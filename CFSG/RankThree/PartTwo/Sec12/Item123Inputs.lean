@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Item123
 public import CFSG.RankThree.PartTwo.Sec12.Item124
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_centralizer_of_isPGroup {c : G} (hc : orderOf c = 3) {P : Subgroup G}
-    (hP : IsPGroup 3 P) (hPH : P ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
-    P ≤ Subgroup.centralizer ({c} : Set G) := by
-  intro g hg
-  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
-  have hg' : g ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hgc : g * c * g⁻¹ ∈ Subgroup.zpowers c :=
-    (Subgroup.mem_normalizer_iff.mp (hPH hg) c).mp (Subgroup.mem_zpowers c)
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj_mem_zpowers hc hgc hg')
 
 omit [Finite G] in
 theorem pCore_centralizer_ne_bot {c : G} (hc : orderOf c = 3) :
@@ -51,7 +42,7 @@ theorem le_normalizer_of_mem_thetaComponentsAt (h45 : Sec4.Item4_5) (hG : Theore
     P ≤ Subgroup.normalizer (L : Set G) := by
   set C := Subgroup.centralizer ({c} : Set G) with hCdef
   have hc1 : c ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hc; norm_num at hc
-  have hS4 : SectionFourHyp C := hG.sectionFourHyp (centralizer_ne_top_of_theoremFourHyp hG hc1)
+  have hS4 : SectionFourHyp C := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hc1)
   obtain ⟨L', hL', rfl⟩ := hL
   have hPC := le_centralizer_of_isPGroup hc hP hPH
   have hres := h45 C hS4 (P.subgroupOf C) hP.comap_subtype
@@ -170,7 +161,7 @@ theorem exists_isPGroup_normalizer_moves (N : Subgroup L) [N.Normal] (hN : ¬ 3 
       hr, Nat.factorization_mul (by
         intro h0
         rw [h0] at hN
-        exact hN (dvd_zero 3)) (by positivity), Finsupp.add_apply,
+        exact hN (dvd_zero 3)) (by positivity), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.prime_three.factorization_pow,
       Finsupp.single_eq_same,
       zero_add]
@@ -206,24 +197,6 @@ theorem isQuasisimple_thetaQuot_of_mem {c : G} {L : Subgroup G}
     (hL : L ∈ thetaComponentsAt 3 c) : IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L) := by
   obtain ⟨L', hL', rfl⟩ := hL
   exact LocalCores.isQuasisimple_of_mulEquiv (Sec13.thetaQuotEquivSub _ L') hL'.2.2
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {c x : G} (hx : x * c = c * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  have hcx : Commute x c := hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨n, rfl⟩
-    rw [(hcx.zpow_right n).eq, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers c n
-  · intro hy
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have : y = c ^ n := by
-      rw [show y = x⁻¹ * (x * y * x⁻¹) * x by group, ← hn, (hcx.inv_left.zpow_right n).eq,
-        inv_mul_cancel_right]
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers c n
 
 theorem Sec12Std.exists_mem_inf_moves (h122 : Item122) (h45 : Sec4.Item4_5)
     (hK : KFacts.KS12NormalizerMoves) {A L : Subgroup G} {c : G} (h : Sec12Std G A c L)
@@ -328,14 +301,14 @@ theorem Sec12Std.exists_mem_inf_moves (h122 : Item122) (h45 : Sec4.Item4_5)
     rw [e, hBx b hb]
     exact A.mul_mem hb.1 ((Subgroup.mem_normalizer_iff.mp hxAL y).mp hy).1
   have hxH : (x : G) ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    mem_normalizer_zpowers_of_commute
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hxL))
   set W := Subgroup.normalizer (A : Set G) with hW
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
   have hPL : P ≤ Subgroup.normalizer (L : Set G) :=
     sylow_le_normalizer_of_item4_5 h45 G A c L h P hP
   set Y := P ⊔ (L ⊓ W) with hY
-  have hLC : L ⊓ W ≤ W ⊓ H := fun y hy => ⟨hy.2, mem_normalizer_zpowers_of_commute
+  have hLC : L ⊓ W ≤ W ⊓ H := fun y hy => ⟨hy.2, LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
     (Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hy.1))⟩
   have hYWH : Y ≤ W ⊓ H := sup_le hP.le hLC
   have hYL : Y ≤ Subgroup.normalizer (L : Set G) :=

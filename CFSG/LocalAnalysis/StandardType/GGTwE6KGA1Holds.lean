@@ -76,7 +76,7 @@ theorem exists_overgroup_of_inf_twInndiagAut_eq_bot (h84 : GGTwE6ThreeToralTypeM
     exact isToralE6_map_baseChange_of_diagramMap_commute hf Ω hXhel hXhc hXhP
   obtain ⟨Y', hY'I, hX'Y', hY'el, hY'c⟩ :=
     exists_overgroup_of_isToral h84 hf h3 Ω Fr hFr Φ hΦinj hΦrange hX'I hX'el hX'c htor
-  have hN := normal_twInndiagAut hf
+  have hN := CFSG.StandardType.NoOffTwE6Three.twInndiagAut_normal hf
   refine ⟨Y'.map (MulAut.conj φ⁻¹).toMonoidHom, ?_, ?_, hY'el.map _, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     exact hN.conj_mem y (hY'I hy) φ⁻¹

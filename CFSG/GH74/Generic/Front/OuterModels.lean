@@ -13,14 +13,6 @@ namespace CFSG.GH74.Generic
 open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.GH74.L5U5 CFSG.LieType.BorelTits
 
-theorem exists_prime_pow_card (F : Type) [Field F] [Finite F] :
-    ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ Nat.card F = p ^ f := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have hpp : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
-  obtain ⟨n, hn, hcard⟩ := FiniteField.card F p
-  exact ⟨p, n, hn, n.pos, by rw [Nat.card_eq_fintype_card, hcard]⟩
-
 theorem outer_solvable_statedSL4 {F : Type} [Field F] [Finite F] :
     Group.IsSolvable (Outer ↥(StatedSL 4 F)) := by
   obtain ⟨p, f, hp, hf, hF⟩ := exists_prime_pow_card F

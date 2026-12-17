@@ -24,7 +24,7 @@ include hA
 theorem ker_tetE_le_of_index_two (hAL : A ≤ L) {H : Subgroup (egNL L A)} (hH : H.index = 2) :
     (tetE hA).ker ≤ H := by
   have hω3 := Certificates.certificate24848.2.1
-  have hcube := Certificates.certificate24864.2.2.2.2.2.2.2.2.2.2
+  have hcube := CertificateChecks.Batch24864.sym6PinData_0.2.2.2.2.2.2.2.2.2.2
   have hwN : qdIota e qdOmega ∈ egNL L A := qdIota_mem_egNL e hAL hA qdNorm_qdOmega
   have hwH : (⟨qdIota e qdOmega, hwN⟩ : egNL L A) ∈ H := by
     refine mem_of_index_two_of_cube hH (Subtype.ext ?_)

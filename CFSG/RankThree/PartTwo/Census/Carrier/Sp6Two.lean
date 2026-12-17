@@ -1,6 +1,5 @@
 module
 
-public import CFSG.RankThree.PartTwo.Census.Carrier.Sp6TwoCert
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryFourThree
@@ -11,12 +10,12 @@ import CFSG.Adapters.LinearFieldTransport
 import CFSG.Adapters.RankTwoModelTransports
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import Certificates.Certificate8151
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -278,7 +277,7 @@ theorem card_H6 : Nat.card H6 = 1451520 := by
 
 theorem cert_parts : pairsOK = true ∧ invsOK = true ∧ commOK = true ∧ orbitsOK = true ∧
     centsOK = true ∧ psOK = true ∧ sylowOK = true ∧ twoOK = true := by
-  have h := cert
+  have h := Certificates.certificate8151
   simp only [certAll, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
@@ -518,7 +517,7 @@ theorem SH_index : ¬ 2 ∣ SH.index := by
 
 theorem eq_conj_of_found (i : Fin 4) {c : List ℕ} {u : H6} (hc : mat6 u = dec6 c)
     (h : found (orbTab i) (indexMap (orbTab i)) c = true) : ∃ g, u = g * tH i * g⁻¹ := by
-  obtain ⟨k, hk, hck⟩ := found_spec h
+  obtain ⟨k, hk, hck⟩ := CFSG.RankThree.PartTwo.Census.Carrier.G2Three.found_spec h
   obtain ⟨g, hg⟩ := exists_conj_of_orbit i hk
   refine ⟨g, mat6_injective ?_⟩
   rw [hc, ← hck, hg]
@@ -700,7 +699,7 @@ theorem statedScalars_subgroupOf_sp6 :
 theorem nonempty_typeBGroupEquiv_sp6 (q : PrimePower) (hv : (LieTypeIndex.B 3 q).Valid)
     (hp : q.p = 2) (he : q.exponent = 1) :
     Nonempty (ValidLieTypeIndex.Group ⟨.B 3 q, hv⟩ ≃* Carrier.Sp6Two.H6) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 3 q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 3 q, hv⟩
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩) = 2 ^ 1 := by
     rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
@@ -724,3 +723,28 @@ theorem excluded433_B_three_two (q : PrimePower) (hv : (LieTypeIndex.B 3 q).Vali
   exact hG.false_of_localRank_three_le_two (e.trans φ) Carrier.Sp6Two.localRank_three_sp6
 
 end CFSG.RankThree.PartTwo.Census
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+
+public theorem card_cen_conj (g x : H6) :
+    Nat.card (Subgroup.centralizer {g * x * g⁻¹}) = Nat.card (Subgroup.centralizer {x}) := by
+  have e : Subgroup.centralizer {g * x * g⁻¹} =
+      (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom := by
+    ext y
+    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
+      Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
+    constructor
+    · intro h
+      calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
+        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
+        _ = x * (g⁻¹ * y * g) := by group
+    · intro h
+      calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
+        _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
+        _ = g * x * g⁻¹ * y := by group
+  rw [e, Subgroup.card_map_of_injective (MulAut.conj g).injective]
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi

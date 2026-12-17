@@ -72,13 +72,6 @@ namespace ElevenTwoFrame
 variable {hC : HypothesisC D} {S : Sylow 2 G} {T : Sylow 2 (Halpha D hC.alpha)}
   {r : Fin 3 → Halpha D hC.alpha}
 
-private lemma d_notMem_DalphaStar (hC : HypothesisC D) : hC.d ∉ DalphaStar D hC.alpha := by
-  intro hmem
-  have hdE : hC.d ∈ hC.E := by rwa [hC.DalphaStar_alpha] at hmem
-  have hdα : hC.d ∈ hC.alpha := hC.d_mem_alpha
-  rw [hC.alpha_eq_normSet_diff] at hdα
-  exact hdα.2 hdE
-
 omit [Finite G] in
 private lemma mem_DalphaStar_of_mem_range (hF : ElevenTwoFrame hC S T r) (i : Fin 3) :
     ((r i : Halpha D hC.alpha) : G) ∈ DalphaStar D hC.alpha := by
@@ -93,7 +86,7 @@ private lemma mem_DalphaStar_of_mem_range (hF : ElevenTwoFrame hC S T r) (i : Fi
 private lemma frame_ne_d (hF : ElevenTwoFrame hC S T r) (i : Fin 3) :
     hC.d ≠ ((r i : Halpha D hC.alpha) : G) := by
   intro h
-  exact d_notMem_DalphaStar hC (h ▸ mem_DalphaStar_of_mem_range hF i)
+  exact d_not_mem_DalphaStar hC (h ▸ mem_DalphaStar_of_mem_range hF i)
 
 private lemma exists_mul_mem_centralizer_d_inf (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r)
     {x : G} (hx : x ∈ Subgroup.centralizer {hC.d} ⊓ Subgroup.centralizer {frameE hC r}) :
@@ -212,7 +205,7 @@ private lemma localGroup_centralizes_oddCore_image (h : ElevenTwoHyp hC)
         Subgroup.card_map_of_injective (K := CFSG.oddCore KG) (f := KG.subtype)
           Subtype.coe_injective
       rw [hcard]
-      exact ABGLocalTools.odd_card_oddCore
+      exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
     exact hNGodd.of_dvd_nat hdvd
   have hdvd : Nat.card ↥PG ∣ 4095 := by
     have hM : PG ≤ Subgroup.centralizer {hC.d} ⊓ Subgroup.centralizer {frameE hC r} := by
@@ -393,7 +386,7 @@ theorem oddCore_localGroup (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) 
       have h : orderOf (m : KG) ∣ Nat.card ↥N := Subgroup.orderOf_dvd_natCard N hmN
       have h' : orderOf (m : G) ∣ Nat.card ↥N := by
         rwa [← Subgroup.orderOf_coe (m : KG)] at h
-      exact (ABGLocalTools.odd_card_oddCore (H := KG)).of_dvd_nat h'
+      exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := KG)).of_dvd_nat h'
     have hord1 : orderOf (m : G) = 1 := by
       have hdvd : orderOf (m : G) ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hm2
       rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
@@ -463,7 +456,7 @@ theorem oddCore_localGroup (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) 
   have hn_odd : Odd (orderOf nG) := by
     have h : orderOf (n : KG) ∣ Nat.card ↥N := Subgroup.orderOf_dvd_natCard N hn
     have h' : orderOf nG ∣ Nat.card ↥N := by rwa [← Subgroup.orderOf_coe (n : KG)] at h
-    exact (ABGLocalTools.odd_card_oddCore (H := KG)).of_dvd_nat h'
+    exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := KG)).of_dvd_nat h'
   have hux : uG * nG = nG⁻¹ * uG := by
     calc uG * nG = uG * nG * uG⁻¹ * uG := by group
       _ = nG⁻¹ * uG := by rw [hn_inv_u]

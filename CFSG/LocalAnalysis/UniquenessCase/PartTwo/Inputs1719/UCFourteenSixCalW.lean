@@ -46,7 +46,7 @@ theorem o2Trivial_autI_of_calC {M K V : Subgroup G} (hV : IsElemAbelian 2 V) (hK
   have : Finite (MulAut (IntMod V hV)) :=
     Finite.of_injective (fun e : MulAut (IntMod V hV) => (e : IntMod V hV → IntMod V hV))
       (fun e₁ e₂ h => DFunLike.ext e₁ e₂ fun x => congrFun h x)
-  rcases CFSG.CGT.PushingUpLit.CGT6.Diag.Cons.normal_le_center_or_eq_top hK.2.2 N with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK.2.2 N with
     hNcent | hNtop
   · let g : Bar2 K →* MulAut (IntMod V hV) := QuotientGroup.lift (CFSG.pCore 2 ↥K) f hBker
     have hg : g.comp π = f := QuotientGroup.lift_comp_mk' _ f hBker
@@ -146,7 +146,7 @@ theorem twoReduced_of_min_of_o2Trivial_autI {D : Data G} {K V : Subgroup G}
   have hAB : ∀ a ∈ autI hV R, ∀ b ∈ autI hV K, a * b = b * a :=
     CFSG.Quasithin.H13.autOn_commute (by rwa [Subgroup.commutator_comm] at hcomm)
   have hW2 : IsPGroup 2 (IntMod V hV) :=
-    CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV
+    G92.isPGroup_two_of_elem hV
   have hkN : (k : G) ∈ Subgroup.normalizer (V : Set G) := hKleN hkK
   let kN : Subgroup.normalizer (V : Set G) := ⟨k, hkN⟩
   have hb : convI hV kN ∈ autI hV K := convI_mem_autI hV hkK hkN
@@ -178,13 +178,13 @@ theorem exists_inCalW_min_of_normal {D : Data G} {K : Subgroup G} (hK : K ∈ ca
   have hKM : K ≤ D.M := hK.1.le
   have hVM : V ≤ D.M := hVU.trans (uc22p22e_uCore_le D.sylowM.le)
   have hVel : IsElemAbelian 2 V :=
-    uc22p22n_isElemAbelian_of_le hVU (uc22p22e_inCalV_U D).2.2.2
+    RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hVU (uc22p22e_inCalV_U D).2.2.2
   have hVne : V ≠ ⊥ := by
     intro h
     exact hKV (by rw [h, Subgroup.commutator_bot_right])
   have h8 : 8 ≤ Nat.card V := by
     by_contra hlt
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hVel)
+    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hVel)
     have h4 : Nat.card V ≤ 4 := by
       rw [hn] at hlt ⊢
       have h2 : n ≤ 2 := by

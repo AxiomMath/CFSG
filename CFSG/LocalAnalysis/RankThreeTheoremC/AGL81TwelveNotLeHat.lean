@@ -14,24 +14,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.HardMathSupport.Cooperstein.Proving Subgro
 variable {G : Type} [Group G] [Finite G] {M D : Subgroup G}
 
 omit [Finite G] in
-theorem inf_pCoreOf_le_of_le (hDM : D ≤ M) : D ⊓ pCoreOf 2 M ≤ pCoreOf 2 D := by
-  intro x hx
-  obtain ⟨hxD, hxT⟩ := mem_inf.mp hx
-  obtain ⟨y, hy, hyx⟩ := mem_pCoreOf_iff.mp hxT
-  let ι : ↥D →* ↥M := inclusion hDM
-  let N : Subgroup ↥D := (CFSG.pCore 2 ↥M).comap ι
-  have hNn : N.Normal := (CFSG.pCore_normal (p := 2) (G := ↥M)).comap ι
-  have hNp : IsPGroup 2 ↥N :=
-    (CFSG.pCore_isPGroup (p := 2) (G := ↥M)).comap_of_injective ι (inclusion_injective _)
-  have hN : N ≤ CFSG.pCore 2 ↥D := le_sSup ⟨hNn, hNp⟩
-  have hz : (⟨x, hxD⟩ : ↥D) ∈ N := by
-    show ι ⟨x, hxD⟩ ∈ CFSG.pCore 2 ↥M
-    have : ι ⟨x, hxD⟩ = y := Subtype.ext hyx.symm
-    rw [this]
-    exact hy
-  exact mem_pCoreOf_iff.mpr ⟨⟨x, hxD⟩, hN hz, rfl⟩
-
-omit [Finite G] in
 theorem barMHomSub_mem_pCore_iff (hDM : D ≤ M) (d : ↥D) :
     barMHomSub hDM d ∈ CFSG.pCore 2 ↥(barM M D) ↔ (d : G) ∈ pCoreOf 2 D := by
   have hP : pCoreOf 2 (barM M D) = barM M (pCoreOf 2 D) :=
@@ -55,7 +37,7 @@ theorem barMHomSub_mem_pCore_iff (hDM : D ≤ M) (d : ↥D) :
       refine ⟨D.mul_mem (D.inv_mem
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 D hm)) d.2, ?_⟩
       exact mem_pCoreOf_iff.mpr ⟨_, hq, rfl⟩
-    have h2 := inf_pCoreOf_le_of_le hDM hdM
+    have h2 := AscEightSix.inf_twoCore_le_twoCore hDM hdM
     have he : (d : G) = (m : G) * ((m : G)⁻¹ * (d : G)) := by group
     rw [he]
     exact (pCoreOf 2 D).mul_mem hm h2
@@ -97,7 +79,7 @@ theorem isSubnormal_hatOf (_hDM : D ≤ M) {X : Subgroup G} (hX : IsSubnormal X 
 omit [Finite G] in
 theorem inf_pCoreOf_eq_of_isSubnormal {X : Subgroup G} (hX : IsSubnormal X D) :
     X ⊓ pCoreOf 2 D = pCoreOf 2 X :=
-  le_antisymm (inf_pCoreOf_le_of_le hX.le)
+  le_antisymm (AscEightSix.inf_twoCore_le_twoCore hX.le)
     (le_inf (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 X)
       (pCoreOf_le_pCoreOf_of_isSubnormal 2 hX))
 

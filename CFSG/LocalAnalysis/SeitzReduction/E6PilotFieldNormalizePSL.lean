@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDetSix
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -73,10 +78,6 @@ theorem map_std_apply (ι : k →+* K) (A : GL (Fin n) k) {ρ : k ≃+* k} {ρ' 
 
 end Entrywise
 
-theorem mulAut_congr_apply_apply {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (f : MulAut X)
-    (y : Y) : MulAut.congr φ f y = φ (f (φ.symm y)) :=
-  rfl
-
 section Model
 
 variable (K : Type) [Field K] [Finite K] [CharP K 2]
@@ -99,7 +100,7 @@ theorem a5LeviProjEquiv_proj (g : Matrix.SpecialLinearGroup (Fin 6) K) :
 theorem a5LeviFieldAut_apply (σ : K ≃+* K) (x : a5Levi K) :
     a5LeviFieldAut σ x = a5LeviBaseChange (σ : K →+* K) x := by
   obtain ⟨g, rfl⟩ := slToA5Levi_surjective x
-  rw [a5LeviBaseChange_slToA5Levi, a5LeviFieldAut, mulAut_congr_apply_apply,
+  rw [a5LeviBaseChange_slToA5Levi, a5LeviFieldAut, congr_apply',
     ← a5LeviProjEquiv_proj g, MulEquiv.symm_apply_apply, fieldAut_proj, a5LeviProjEquiv_proj]
   rfl
 
@@ -126,22 +127,15 @@ theorem exists_mulAut_a5LeviBaseChange_comm {k : Type} [Field k] [Finite k] [Cha
   obtain ⟨g, rfl⟩ := slToA5Levi_surjective x
   have hδg : δ (slToA5Levi g) = a5LeviProjEquiv k
       ((conjAut 6 k A * fieldAut 6 k ρ * dualAut 6 k ^ ε) (proj 6 k g)) := by
-    rw [← hδ, mulAut_congr_apply_apply, MulEquiv.symm_symm, MulEquiv.apply_symm_apply,
+    rw [← hδ, congr_apply', MulEquiv.symm_symm, MulEquiv.apply_symm_apply,
       a5LeviProjEquiv_proj]
-  rw [hδg, a5LeviBaseChange_slToA5Levi, mulAut_congr_apply_apply,
+  rw [hδg, a5LeviBaseChange_slToA5Levi, congr_apply',
     ← a5LeviProjEquiv_proj (Matrix.SpecialLinearGroup.map ι g), MulEquiv.symm_apply_apply,
     conjAut_mul_fieldAut_mul_dualAut_pow_eq, descendAut_proj,
     conjAut_mul_fieldAut_mul_dualAut_pow_eq, descendAut_proj, a5LeviProjEquiv_proj,
     a5LeviProjEquiv_proj, a5LeviBaseChange_slToA5Levi, map_std_apply ι A hρ' hε]
 
 end Model
-
-theorem fixedSubgroup_mulAut_conj {X : Type*} [Group X] (z : X) :
-    fixedSubgroup (MulAut.conj z) = centralizer ({z} : Set X) := by
-  ext y
-  change z * y * z⁻¹ = y ↔ y ∈ centralizer ({z} : Set X)
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 section Descent
 
@@ -180,7 +174,7 @@ theorem not_mem_range_conj_of_isComponent [CharP K 2] {e f₀ : ℕ} (he : 1 ≤
     have hCtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hC
     let εC : C ≃* a5Levi K := ((MulEquiv.subgroupCongr hCtop).trans Subgroup.topEquiv).trans ε₀
     have hCe : LieModel C .PSL 6 2 e :=
-      LieType.CurtisTits.lieModel_of_mulEquiv εC.symm (lieModel_a5Levi hK)
+      LieModel.of_mulEquiv εC.symm (lieModel_a5Levi hK)
     have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL 6 2 e :=
       ⟨Nat.prime_two, he, by norm_num, by simp, by simp⟩
     obtain ⟨-, -, he'⟩ := LinearPilot.slmEvenTypeDetAt_six C f₀ .PSL 6 e hCm hadm hCe
@@ -188,7 +182,7 @@ theorem not_mem_range_conj_of_isComponent [CharP K 2] {e f₀ : ℕ} (he : 1 ≤
   ·
     have hzord : orderOf z = 2 := orderOf_eq_prime (by rw [sq, hzz]) hz1
     let Ψ : fixedSubgroup (MulAut.conj z) ≃* centralizer ({z} : Set (projectiveSL 6 K)) :=
-      MulEquiv.subgroupCongr (fixedSubgroup_mulAut_conj z)
+      MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z)
     exact OutcomeLocal.even_linear_involution_centralizers_component_free he (by norm_num) hK z
       hzord _ (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hC)
 
@@ -217,9 +211,9 @@ theorem exists_eq_conj_mul_fieldAut_mul_conj_inv_of_isComponent {e f₀ : ℕ} (
       (fixedSubgroupCongrEquiv ν β).trans (MulEquiv.subgroupCongr (congrArg fixedSubgroup hγ))
     have hC' := CFSG.LocalCores.isComponent_map_mulEquiv Ψ hC
     have hm : LieModel (C.map Ψ.toMonoidHom) .PSL 6 2 f₀ :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (C.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hCm
+      LieModel.of_mulEquiv (C.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hCm
     exact ⟨_, hC', hm, LinearPilot.lieModel_quotient_center_of_center_eq_bot
-      (F4Pilot.center_eq_bot_of_isQuasisimple hC'.1 (LinearPilot.isSimpleGroup_of_lieModel_PSL hm))
+      (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hC'.1 (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hm))
         hm⟩
   have hordν : ∀ γ : MulAut (Matrix.ProjectiveSpecialLinearGroup (Fin 6) K),
       MulAut.congr ν β = γ → orderOf γ = 2 := fun γ hγ => by
@@ -254,13 +248,13 @@ theorem exists_eq_conj_mul_fieldAut_mul_conj_inv_of_isComponent {e f₀ : ℕ} (
         ⟨r, hr, -, ⟨Φ⟩⟩ | hch
       · exact LinearPilot.no_component_statedSp LinearPilot.slmEvenTypeDetAt_six hK hr Φ hC'
           (by norm_num) hC'q
-      · exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch C'
-          (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hC')
+      · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch C'
+          (GH74.E2.isPComponent_two_of_component hC')
     · have hγ : MulAut.congr ν β = CatalogueBGraphField.graphFieldAction 6 K A ρ := by
         rw [hβA, CatalogueBLinearHigherB.congr_graphField]
       obtain ⟨C', hC', -, hC'q⟩ := htrans _ hγ
       obtain ⟨hadm', hmD⟩ := LinearPilot.psl_graphField_pComponents (by norm_num) he hK A ρ hρ
-        (hordν _ hγ) C' (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hC')
+        (hordν _ hγ) C' (GH74.E2.isPComponent_two_of_component hC')
       obtain ⟨htt, -, -⟩ := LinearPilot.typeDet_of_simple LinearPilot.slmEvenTypeDetAt_six hC'.1
         (LinearPilot.isSimpleGroup_of_lieModel_PSU hmD) hC'q hadm' hmD
       exact absurd htt (by decide)
@@ -294,8 +288,8 @@ theorem exists_mulEquiv_a5LeviBaseChange_eq {k : Type} [Field k] [Finite k] [Cha
     exact absurd hσ (by norm_num)
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hσσx : ∀ x : K, σ (σ x) = x := fun x => by rw [← RingAut.mul_apply, hσσ]; rfl
-  obtain ⟨e, he, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
-  obtain ⟨f₀, -, hk⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨e, he, hK⟩ := spFlag_card_eq_two_pow (K := K)
+  obtain ⟨f₀, -, hk⟩ := spFlag_card_eq_two_pow (K := k)
   have hf₀ : f₀ ≠ e := by
     rintro rfl
     exact absurd (hk.trans hK.symm) (natCard_lt_of_fix ι hσ1 hfix).ne
@@ -313,24 +307,24 @@ theorem exists_mulEquiv_a5LeviBaseChange_eq {k : Type} [Field k] [Finite k] [Cha
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv eD₀ isQuasisimple_a5Levi,
       (CFSG.Quasithin.perfectCore_normal F).isSubnormal⟩
   have hm : LieModel (D₀.subgroupOf F) .PSL 6 2 f₀ :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eD₀ (lieModel_a5Levi hk)
+    LieModel.of_mulEquiv eD₀ (lieModel_a5Levi hk)
   let Ψ := fixedSubgroupCongrEquiv χ θ
   obtain ⟨H, hH⟩ := exists_eq_conj_mul_fieldAut_mul_conj_inv_of_isComponent he hK hσ hβ₀
     (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hcomp)
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (LieModel.of_mulEquiv
       ((D₀.subgroupOf F).equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hm) hf₀
   set γ := MulAut.congr Λ (conjAut 6 K H) with hγ
   set ψ₁ : a5Levi K ≃* M := γ.trans ψ with hψ₁
   have hχψ₁ : ∀ y, χ (ψ₁ y) = conjAut 6 K H (Λ.symm y) := fun y => by
     rw [hχ, hψ₁, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, hγ,
-      mulAut_congr_apply_apply, MulEquiv.symm_apply_apply]
+      congr_apply', MulEquiv.symm_apply_apply]
   have hθψ₁ : ∀ x, θ (ψ₁ x) = ψ₁ (a5LeviFieldAut σ x) := by
     intro x
     apply χ.injective
     have h1 : χ (θ (ψ₁ x)) = β₀ (χ (ψ₁ x)) := by
-      rw [hβ₀def, mulAut_congr_apply_apply, MulEquiv.symm_apply_apply]
+      rw [hβ₀def, congr_apply', MulEquiv.symm_apply_apply]
     rw [h1, hH, hχψ₁, hχψ₁, MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply,
-      MulEquiv.symm_apply_apply, a5LeviFieldAut, mulAut_congr_apply_apply,
+      MulEquiv.symm_apply_apply, a5LeviFieldAut, congr_apply',
       MulEquiv.symm_apply_apply]
   have hfixθ : MonoidHom.eqLocus θ.toMonoidHom (MonoidHom.id M) =
       (a5LeviBaseChange ι).range.map ψ₁.toMonoidHom := by

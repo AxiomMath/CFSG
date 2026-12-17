@@ -77,17 +77,6 @@ theorem s16c1_G47_normCl {Hs : Type} [Group Hs] [Finite Hs] (hO2 : CFSG.pCore 2 
   have huX : u ∈ X := Subgroup.subset_normalClosure (Set.mem_singleton u)
   exact Subgroup.mem_bot.1 (hXle huX)
 
-theorem s16c1_G47_two_elems {Hs : Type} [Group Hs] {W : Subgroup Hs} (h : Nat.card ↥W = 2)
-    {u : Hs} (hu : u ∈ W) (hu1 : u ≠ 1) : ∀ v ∈ W, v = 1 ∨ v = u := by
-  obtain ⟨⟨u', hu'⟩, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥W)).1 h
-  intro v hv
-  by_cases hv1 : v = 1
-  · exact Or.inl hv1
-  · refine Or.inr ?_
-    have h1 := huniq ⟨v, hv⟩ (fun h' => hv1 (congrArg Subtype.val h'))
-    have h2 := huniq ⟨u, hu⟩ (fun h' => hu1 (congrArg Subtype.val h'))
-    exact (congrArg Subtype.val h1).trans (congrArg Subtype.val h2).symm
-
 theorem s16c1_G47_conj_eq_of_two {Hs : Type} [Group Hs] {W : Subgroup Hs} {u : Hs} (hu1 : u ≠ 1)
     (hW : ∀ v ∈ W, v = 1 ∨ v = u) {b : Hs} (hb : b * u * b⁻¹ ∈ W) : b * u * b⁻¹ = u := by
   refine (hW _ hb).resolve_left fun h => hu1 ?_

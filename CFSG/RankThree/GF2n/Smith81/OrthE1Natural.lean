@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
 public import CFSG.RankThree.GF2n.Smith81.OrthE2PlusTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -96,7 +97,7 @@ theorem e1Natural_plus_of_nt (h34 : Stroth34Statement) (h310 : Stroth310Statemen
       ((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t))
     have h2 : Nat.card ↥((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) =
         Nat.card ↥(Nt M (LB M Q B) t) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (orth_Nt_le_Rt M (LB M Q B) t)).toEquiv
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (SubCfg.Nt_le_Rt M (LB M Q B) t)).toEquiv
     rw [h2, Nat.card_congr e.toEquiv] at h1
     exact h1
   exact orth_e2Natural_plus_two h34 h310 hc hs hNtCN hKE hRN

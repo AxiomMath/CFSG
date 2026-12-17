@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Sec3.MinimalCommutatorTwoGroup
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.CoreFree
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -24,99 +27,6 @@ namespace ProofDeltaSz166
 section Cores
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem map_pCore_le_pCore_of_isSubnormal {p : ℕ} {Z : Subgroup H} (hZ : Z.IsSubnormal) :
-    (CFSG.pCore p Z).map Z.subtype ≤ CFSG.pCore p H := by
-  have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ Subgroup.normalizer (X : Set H) →
-      (CFSG.pCore p X).map X.subtype ≤ (CFSG.pCore p Y).map Y.subtype := by
-    intro X Y hXY hYN
-    have hLY : (CFSG.pCore p X).map X.subtype ≤ Y := (Subgroup.map_subtype_le _).trans hXY
-    have hle : ((CFSG.pCore p X).map X.subtype).subgroupOf Y ≤ CFSG.pCore p Y := by
-      apply le_sSup
-      refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        obtain ⟨x, hx, hxl⟩ := hl
-        have hyN : (y : H) ∈ Subgroup.normalizer (X : Set H) := hYN y.2
-        let φ := Subgroup.normalizerMonoidHom X ⟨(y : H), hyN⟩
-        have hfix : (CFSG.pCore p X).map φ.toMonoidHom = CFSG.pCore p X :=
-          (Subgroup.characteristic_iff_map_eq.mp inferInstance) φ
-        refine ⟨φ x, ?_, ?_⟩
-        · rw [← hfix]
-          exact Subgroup.mem_map_of_mem _ hx
-        · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-          simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-          rw [← hxl]
-          rfl
-      · exact ((CFSG.pCore_isPGroup).map X.subtype).of_equiv
-          (Subgroup.subgroupOfEquivOfLe hLY).symm
-    calc (CFSG.pCore p X).map X.subtype
-        = (((CFSG.pCore p X).map X.subtype).subgroupOf Y).map Y.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLY).symm
-      _ ≤ (CFSG.pCore p Y).map Y.subtype := Subgroup.map_mono hle
-  induction hZ with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => ?_⟩, (CFSG.pCore_isPGroup).map _⟩
-    obtain ⟨x, hx, rfl⟩ := hl
-    let φ := Subgroup.normalizerMonoidHom (⊤ : Subgroup H) ⟨g, by
-      rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]; exact Subgroup.mem_top g⟩
-    have hfix : (CFSG.pCore p (⊤ : Subgroup H)).map φ.toMonoidHom = CFSG.pCore p _ :=
-      (Subgroup.characteristic_iff_map_eq.mp inferInstance) φ
-    refine ⟨φ x, ?_, ?_⟩
-    · rw [← hfix]
-      exact Subgroup.mem_map_of_mem _ hx
-    · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-  | step X Y hXY hY hN ih =>
-    exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
-
-theorem map_pPrimeCore_le_pPrimeCore_of_isSubnormal {p : ℕ} [Fact p.Prime] {Z : Subgroup H}
-    (hZ : Z.IsSubnormal) : (CFSG.pPrimeCore p Z).map Z.subtype ≤ CFSG.pPrimeCore p H := by
-  have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ Subgroup.normalizer (X : Set H) →
-      (CFSG.pPrimeCore p X).map X.subtype ≤ (CFSG.pPrimeCore p Y).map Y.subtype := by
-    intro X Y hXY hYN
-    have hLY : (CFSG.pPrimeCore p X).map X.subtype ≤ Y := (Subgroup.map_subtype_le _).trans hXY
-    have hle : ((CFSG.pPrimeCore p X).map X.subtype).subgroupOf Y ≤ CFSG.pPrimeCore p Y := by
-      apply le_sSup
-      refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        obtain ⟨x, hx, hxl⟩ := hl
-        have hyN : (y : H) ∈ Subgroup.normalizer (X : Set H) := hYN y.2
-        let φ := Subgroup.normalizerMonoidHom X ⟨(y : H), hyN⟩
-        have hfix : (CFSG.pPrimeCore p X).map φ.toMonoidHom = CFSG.pPrimeCore p X :=
-          (Subgroup.characteristic_iff_map_eq.mp inferInstance) φ
-        refine ⟨φ x, ?_, ?_⟩
-        · rw [← hfix]
-          exact Subgroup.mem_map_of_mem _ hx
-        · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-          simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-          rw [← hxl]
-          rfl
-      · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLY).toEquiv,
-          Subgroup.card_map_of_injective X.subtype_injective]
-        exact CFSG.pPrimeCore_coprime_card
-    calc (CFSG.pPrimeCore p X).map X.subtype
-        = (((CFSG.pPrimeCore p X).map X.subtype).subgroupOf Y).map Y.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLY).symm
-      _ ≤ (CFSG.pPrimeCore p Y).map Y.subtype := Subgroup.map_mono hle
-  induction hZ with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => ?_⟩, ?_⟩
-    · obtain ⟨x, hx, rfl⟩ := hl
-      let φ := Subgroup.normalizerMonoidHom (⊤ : Subgroup H) ⟨g, by
-        rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]; exact Subgroup.mem_top g⟩
-      have hfix : (CFSG.pPrimeCore p (⊤ : Subgroup H)).map φ.toMonoidHom =
-          CFSG.pPrimeCore p _ :=
-        (Subgroup.characteristic_iff_map_eq.mp inferInstance) φ
-      refine ⟨φ x, ?_, ?_⟩
-      · rw [← hfix]
-        exact Subgroup.mem_map_of_mem _ hx
-      · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-    · rw [Subgroup.card_map_of_injective (⊤ : Subgroup H).subtype_injective]
-      exact CFSG.pPrimeCore_coprime_card
-  | step X Y hXY hY hN ih =>
-    exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
 
 theorem le_pPrimeCore_of_isSubnormal {p : ℕ} [Fact p.Prime] {Z : Subgroup H}
     (hZ : Z.IsSubnormal) (hcop : Nat.Coprime p (Nat.card Z)) : Z ≤ CFSG.pPrimeCore p H := by
@@ -139,7 +49,7 @@ theorem mem_aschbacherSolvableCore_iff {K : Subgroup H} (hKs : K.IsSubnormal)
   rw [hθ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   constructor
   · intro hl
-    exact map_pCore_le_pCore_of_isSubnormal hKs ⟨l, hl, rfl⟩
+    exact LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal hKs ⟨l, hl, rfl⟩
   · intro hl
     have h2 : (CFSG.pCore 2 H).subgroupOf K ≤ CFSG.pCore 2 ↥K :=
       le_sSup ⟨Subgroup.normal_subgroupOf,
@@ -156,25 +66,6 @@ theorem isComponent_map_mk_pCore {K : Subgroup H} (hK : K ∈ thetaComponents 3 
     (aschbacherSolvableCore 3 ↥K) (mem_aschbacherSolvableCore_iff hK.2.1 hθ)
   exact ⟨⟨LocalCores.isQuasisimple_of_mulEquiv η hK.2.2,
     hK.2.1.map (QuotientGroup.mk'_surjective _)⟩, ⟨η⟩⟩
-
-theorem eq_of_map_mk_pCore_eq {K₁ K₂ : Subgroup H} (h₁ : K₁ ∈ thetaComponents 3 H)
-    (h₂ : K₂ ∈ thetaComponents 3 H)
-    (h : K₁.map (QuotientGroup.mk' (CFSG.pCore 2 H)) =
-      K₂.map (QuotientGroup.mk' (CFSG.pCore 2 H))) : K₁ = K₂ := by
-  set N := CFSG.pCore 2 H with hNdef
-  have hNΘ : N ≤ aschbacherSolvableCore 3 H :=
-    (solvable_prime_complement_core_characterization (H := H) Nat.prime_three).2.2.2.2.2.2 2
-      Nat.prime_two (by norm_num)
-  have hsup : K₁ ⊔ N = K₂ ⊔ N := by
-    have := congrArg (Subgroup.comap (QuotientGroup.mk' N)) h
-    rwa [Subgroup.comap_map_eq, Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at this
-  have hN0 : N.map (QuotientGroup.mk' (aschbacherSolvableCore 3 H)) = ⊥ :=
-    (Subgroup.map_eq_bot_iff _).mpr (by rw [QuotientGroup.ker_mk']; exact hNΘ)
-  have e : ∀ K : Subgroup H, K.map (QuotientGroup.mk' (aschbacherSolvableCore 3 H)) =
-      (K ⊔ N).map (QuotientGroup.mk' (aschbacherSolvableCore 3 H)) := fun K => by
-    rw [Subgroup.map_sup, hN0, sup_bot_eq]
-  exact (theta_component_quotient_correspondence Nat.prime_three).1.injOn h₁ h₂
-    (show K₁.map _ = K₂.map _ by rw [e K₁, e K₂, hsup])
 
 @[expose] noncomputable def quotAut (α : MulAut H) : MulAut (H ⧸ CFSG.pCore 2 H) :=
   QuotientGroup.congr (CFSG.pCore 2 H) (CFSG.pCore 2 H) α
@@ -273,7 +164,7 @@ theorem three_le_localRank_of_components {C : Subgroup Γ}
       Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective]
     exact hZ0
   have hy₁N : y₁ ∈ Subgroup.normalizer (Zh : Set Γ) := by
-    apply Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨w, ⟨z₀, hz₀, rfl⟩, rfl⟩
     refine ⟨e.symm.toMonoidHom (t * z₀ * t⁻¹),
       ⟨_, (Subgroup.mem_normalizer_iff.mp htN z₀).mp hz₀, rfl⟩, ?_⟩
@@ -287,7 +178,7 @@ theorem three_le_localRank_of_components {C : Subgroup Γ}
   have hcentN : ∀ {D : Subgroup Γ}, IsComponent D → D ≠ C → ∀ y ∈ D,
       y ∈ Subgroup.normalizer (Zh : Set Γ) := by
     intro D hD hne y hy
-    apply Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro z hz
     rw [hcomm hD hC hne y hy z (hZhC hz), mul_inv_cancel_right]
     exact hz
@@ -402,7 +293,7 @@ theorem mem_normalizer_of_suzukiModel
   have hne : K'.map α.toMonoidHom ≠ K' := by
     intro heq
     apply hna
-    apply Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro k hk
     have hkK' : (⟨k, hKX hk⟩ : ↥X) ∈ K' := Subgroup.mem_subgroupOf.mpr hk
     have h1 : α ⟨k, hKX hk⟩ ∈ K'.map α.toMonoidHom := Subgroup.mem_map_of_mem α.toMonoidHom hkK'
@@ -434,9 +325,9 @@ theorem mem_normalizer_of_suzukiModel
       β.toMonoidHom = K₃.map (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) := by
     rw [hC₂, ← map_map_mk_pCore α K₂]
   obtain ⟨p, hp, hp3, hle⟩ := three_le_localRank_of_components hC ha' hF eC β
-    (by rw [hC₂]; exact fun h => hne (eq_of_map_mk_pCore_eq hmem₂ hK' h))
-    (by rw [hC₃]; exact fun h => hne31 (eq_of_map_mk_pCore_eq hmem₃ hK' h))
-    (by rw [hC₃, hC₂]; exact fun h => hne32 (eq_of_map_mk_pCore_eq hmem₃ hmem₂ h))
+    (by rw [hC₂]; exact fun h => hne (Proof166Three.eq_of_map_pCore_eq hmem₂ hK' h))
+    (by rw [hC₃]; exact fun h => hne31 (Proof166Three.eq_of_map_pCore_eq hmem₃ hK' h))
+    (by rw [hC₃, hC₂]; exact fun h => hne32 (Proof166Three.eq_of_map_pCore_eq hmem₃ hmem₂ h))
   have hN : ¬ p ∣ Nat.card ↥(CFSG.pCore 2 ↥X) := by
     obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).exists_card_eq
     rw [hk]
@@ -553,17 +444,17 @@ theorem eq_delta_of_le_normalizer (hA : IsE27 A) (hbot : ∃ B, IsHyperplane A B
   have hfac := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
     3 Nat.prime_three A K hA.isPGroup hK3 hAK
   have hle : K ≤ (K ⊓ Subgroup.centralizer (A : Set G)) ⊔ (K ⊓ I) :=
-    le_sup_of_isPerfect ⁅K, A⁆ (isPerfect_of_mem_thetaComponentsIn hK) hfac.le hKAK inf_le_left
-      inf_le_left (Late.le_normalizer_inf Subgroup.le_normalizer (hKX.trans hXI)) hDK
+    le_sup_of_isPerfect ⁅K, A⁆ (Sec18.isPerfect_of_mem_thetaComponentsIn189 hK) hfac.le hKAK inf_le_left
+      inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hKX.trans hXI)) hDK
   have hK3' : IsPiSubgroup (piCompl 3) K := (isPiSubgroup_piCompl_iff Nat.prime_three K).mpr hK3
   have hAC : A ≤ Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr hA.1.1).trans Subgroup.le_normalizer
   have hCQ : K ⊓ Subgroup.centralizer (A : Set G) ∈ scriptQ A (lB A) := by
     refine mem_scriptQ_of_le (Proof17Q0.inf_centralizer_mem_scriptQ_of_concl142 hA h142 hc hK3' hAK)
-      (inf_le_inf_left K ?_) (Late.le_normalizer_inf hAK hAC)
+      (inf_le_inf_left K ?_) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK hAC)
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (zpowers_mem_omegaA_iff.mp hc).1)
   have hJQ : K ⊓ I ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hIQ inf_le_right (Late.le_normalizer_inf hAK hIQ.1.2.2)
+    mem_scriptQ_of_le hIQ inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK hIQ.1.2.2)
   exact le_antisymm (hle.trans (sup_le (le_delta hCQ inf_le_left) (le_delta hJQ inf_le_left)))
     (delta_le K)
 

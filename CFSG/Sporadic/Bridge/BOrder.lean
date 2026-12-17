@@ -11,26 +11,16 @@ public import CFSG.Sporadic.Bridge.BSeven
 public import CFSG.Sporadic.Bridge.BOrderInputs
 public import Certificates.Certificate16002
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3159
 public import Certificates.Certificate3160
-public import Certificates.Certificate3161
 public import CFSG.Monster.Existence.BabyOrder
 public import Certificates.Certificate16008
 public import Certificates.Certificate16027
@@ -40,7 +30,6 @@ public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.Monster.B.TwoA.Unitary.Action
@@ -101,22 +90,6 @@ theorem coe_wordProd_K (w : List (ℕ × Bool)) (hw : ∀ l ∈ w, l.1 < 2) :
       _ (by rw [lmul_length, hacc])
     rw [Units.val_mul, hg, coe_genK_letter l (hw l List.mem_cons_self), rowsMat_lmul hacc]
 
-theorem w1_lt : ∀ l ∈ w1, l.1 < 2 :=
-  Certificates.certificate16002.1
-
-theorem w2_lt : ∀ l ∈ w2, l.1 < 2 :=
-  Certificates.certificate16002.2.1
-
-theorem rows_facts :
-    lpow (wordRows w1) 3 = lpow (wordRows w1) 0 ∧ lpow (wordRows w2) 3 = lpow (wordRows w2) 0 ∧
-    lvecMul 3 8 orbitBase (wordRows w1) = orbitBase ∧
-    lvecMul 3 8 orbitBase (wordRows w2) = orbitBase ∧
-    lmul (wordRows w1) (wordRows w2) = lmul (wordRows w2) (wordRows w1) ∧
-    rowsMat 3 8 (wordRows w1) ≠ 1 ∧ rowsMat 3 8 (wordRows w2) ≠ 1 ∧
-    rowsMat 3 8 (wordRows w2) ≠ rowsMat 3 8 (wordRows w1) ∧
-    rowsMat 3 8 (wordRows w2) ≠ rowsMat 3 8 (lpow (wordRows w1) 2) :=
-  Certificates.certificate16002.2.2
-
 theorem wordRows_length (w : List (ℕ × Bool)) : (wordRows w).length = 8 :=
   wordRows_length_aux w _ (lpow_length _ 0)
 
@@ -145,12 +118,12 @@ theorem fix_of_rows {s : GL (Fin 8) (ZMod 3)} {R : List (List ℕ)}
 theorem coe_s1 :
     ((s1 : GL (Fin 8) (ZMod 3)) : Matrix (Fin 8) (Fin 8) (ZMod 3)) =
     rowsMat 3 8 (wordRows w1) :=
-  coe_wordProd_K w1 w1_lt
+  coe_wordProd_K w1 CertificateChecks.Batch16002.w1_lt_0
 
 theorem coe_s2 :
     ((s2 : GL (Fin 8) (ZMod 3)) : Matrix (Fin 8) (Fin 8) (ZMod 3)) =
     rowsMat 3 8 (wordRows w2) :=
-  coe_wordProd_K w2 w2_lt
+  coe_wordProd_K w2 CertificateChecks.Batch16002.w2_lt_1
 
 theorem mem_stabilizer_of_fix (g : KThree)
     (h : vThree ᵥ* ((g : GL (Fin 8) (ZMod 3)) : Matrix (Fin 8) (Fin 8) (ZMod 3)) = vThree) :
@@ -169,7 +142,7 @@ theorem three_four_dvd_card_KThree : 3 ^ 4 ∣ Nat.card KThree := by
   rw [ncard_orbit_vRow] at hidx
   have hcard := (MulAction.stabilizer KThree vRow).card_mul_index
   rw [hidx] at hcard
-  obtain ⟨hc3a, hc3b, hfa, hfb, hcomm, hne1, hne2, hne21, hne2sq⟩ := rows_facts
+  obtain ⟨hc3a, hc3b, hfa, hfb, hcomm, hne1, hne2, hne21, hne2sq⟩ := CertificateChecks.Batch16002.rows_facts_2
   have h1 : (s1 : GL (Fin 8) (ZMod 3)) ^ 3 = 1 := pow_three_of_rows coe_s1 hc3a
   have h2 : (s2 : GL (Fin 8) (ZMod 3)) ^ 3 = 1 := pow_three_of_rows coe_s2 hc3b
   have hK1 : s1 ^ 3 = 1 := Subtype.ext (by simpa using h1)

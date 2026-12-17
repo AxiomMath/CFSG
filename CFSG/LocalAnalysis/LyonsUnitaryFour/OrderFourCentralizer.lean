@@ -395,7 +395,7 @@ theorem unitary_four_order_four_centralizer_odd_complement {T : Type} [Group T]
       rwa [← Subgroup.index_eq_card, hK₀idx] at h
     have hq' : orderOf (QuotientGroup.mk' K₀ k) ∣ orderOf k := orderOf_map_dvd _ k
     have hodd : Odd (orderOf (QuotientGroup.mk' K₀ k)) :=
-      (CFSG.Adapters.odd_orderOf_of_mem_oddCore hk).of_dvd_nat hq'
+      (OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hk).of_dvd_nat hq'
     have hcop : Nat.Coprime (orderOf (QuotientGroup.mk' K₀ k)) (2 ^ 4) :=
       (Nat.coprime_two_right.mpr hodd).pow_right 4
     have h1 := Nat.Coprime.eq_one_of_dvd hcop hq

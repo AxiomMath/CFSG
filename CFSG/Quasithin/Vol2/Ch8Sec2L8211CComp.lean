@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8211Wire
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8211CRow
 public import CFSG.Quasithin.EmptyFaithful.S152He9W
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

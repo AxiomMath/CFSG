@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Decomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,7 +22,7 @@ theorem orbitClosure_le_outsideOrbit {B G J J' : Subgroup Γ}
   refine sSup_le_sSup fun K hK => ⟨conjOrbit_subset_lcal hBG hJ' hK, fun hKJ => h ?_⟩
   obtain ⟨b, hb, rfl⟩ := hK
   have := map_conj_mem_conjOrbit hKJ (inv_mem hb)
-  rwa [map_conj_map_conj_inv] at this
+  rwa [conj_conj_inv] at this
 
 omit [Finite Γ] in
 theorem not_mem_conjOrbit_of_ne {B J J' : Subgroup Γ} (h : orbitClosure J' B ≠ orbitClosure J B) :
@@ -95,7 +97,7 @@ theorem kOf_inf_centralizer_le_kOf_of_free {B G : Subgroup Γ}
   rintro _ ⟨J, hJ, rfl⟩
   obtain ⟨e⟩ := nonempty_mulEquiv_smear_of_le_centralizer hBG hJ (hfree J hJ)
   obtain ⟨-, -, hs, hnc⟩ := mem_lcal_iff.mp hJ
-  exact L511.le_kOf_of_mem_lcal (mem_lcal_iff.mpr
+  exact Near.Thm52Aux.le_kOf_of_mem_lcal (mem_lcal_iff.mpr
     ⟨T515f.smear_le_kOf_inf_centralizer hBG hsol hJ,
       (T515f.normal_smear_subgroupOf hBG hsol hJ).isSubnormal, e.isSimpleGroup,
       fun hc => hnc ((isMulCommutative_congr e).mp hc)⟩)

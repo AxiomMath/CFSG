@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419CoverCore
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -30,7 +32,7 @@ theorem lieIndex_isBOfTwo {S : Type} [Group S] {ℓ : ℕ} (h : catalogIs S (isB
 theorem statedClassicalModel_PSp_of_isBOfTwo {S : Type} [Group S] {ℓ : ℕ}
     (h : catalogIs S (isBOfTwo ℓ)) : StatedClassicalModel S .PSp ℓ 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isBOfTwo h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   rcases CFSG.Models.lieModel_B ℓ q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -41,7 +43,7 @@ theorem statedClassicalModel_PSp_of_isBOfTwo {S : Type} [Group S] {ℓ : ℕ}
 theorem iso_sp_of_isBOfTwo {S : Type} [Group S] {ℓ : ℕ} (h : catalogIs S (isBOfTwo ℓ)) :
     Nonempty (S ≃* ↥(StatedSp ℓ (ZMod 2))) := by
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := statedClassicalModel_PSp_of_isBOfTwo h
-  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (K := K) (by rw [hK]; norm_num)
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (F := K) (by rw [hK]; norm_num)
   exact ⟨e'.trans (statedProjEquivZMod2 φ
     (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSp φ ℓ))⟩
 
@@ -65,7 +67,7 @@ theorem center_eq_bot_of_isBOfTwo
     simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional, hg, he]
     first
       | exact Nat.card_unique
-  have hdvd := CFSG.RankThree.PerfectCover.card_center_dvd_hopf hperf
+  have hdvd := EvenBN.UnitaryFiveTwo.card_center_dvd_card_hopfMultiplier_of_perfect hperf
   rw [hcard] at hdvd
   exact Subgroup.card_eq_one.1 (Nat.dvd_one.1 hdvd)
 

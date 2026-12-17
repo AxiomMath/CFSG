@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.MSide
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointAbelianAux
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PSLTwoPElements
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,7 +39,7 @@ theorem fr_perfect_le [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p P M x
     rw [mul_inv_eq_iff_eq_mul] at h
     exact h.symm
   have hJN : J ≤ normalizer ((layerOf x : Subgroup G) : Set G) :=
-    hJ.trans (fr_layer_normal_in_centralizer x)
+    hJ.trans (centralizer_le_normalizer_layerOf x)
   let ρ : J →* MulAut (layerOf x) := (layerOf x).normalizerMonoidHom.comp (Subgroup.inclusion hJN)
   have : Group.IsPerfect J := Subgroup.isPerfect_iff.mpr hJp
   have hρ : ∀ j : J, ρ j ∈ (MulAut.conj : layerOf x →* MulAut (layerOf x)).range := fun j => by
@@ -78,7 +79,7 @@ theorem fr_perfect_le [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p P M x
         _ = (ℓ a : G)⁻¹ * a * ((ℓ b : G)⁻¹ * b) := by group
   have : Group.IsSolvable (centralizer ((layerOf x : Subgroup G) : Set G)) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (fr_centralizer_layer_odd hG hl)
-  have hμ1 : μ = 1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one μ
+  have hμ1 : μ = 1 := hom_eq_one μ
   intro j hj
   have h1 : μ ⟨j, hj⟩ = 1 := by
     rw [hμ1]

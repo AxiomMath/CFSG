@@ -16,7 +16,7 @@ theorem exists_fix3_of_realizes {W : Type} [CommGroup W] {D : FFModel} (hD : D.F
     (h : D.RealizesVia K U ⊥ π)
     (hfix : ∀ m ∈ D.sec, ∃ γ : D.Gam, γ ^ 3 = 1 ∧ γ ≠ 1 ∧ D.act γ m * m⁻¹ ∈ D.ker) :
     ∀ u ∈ U, ∃ e ∈ K, e ^ 3 = 1 ∧ e ≠ 1 ∧ e u = u := by
-  have hπi := FFC.injective_of_faithful_sec hD h
+  have hπi := FFModel.RealizesVia.injective_of_faithful_on hD h
   obtain ⟨-, -, -, hKU, -, hsec, -, β, -, hβk, hβe⟩ := h
   intro u hu
   obtain ⟨m, hm⟩ := QuotientGroup.mk_surjective (β ⟨u, hu⟩)

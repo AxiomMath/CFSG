@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.RootGroup
 public import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.F4Eigen
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutL3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,15 +27,7 @@ theorem Dhom_injective (K : Type) [Field K] : Function.Injective (Dhom K) := by
   have h' : descendAut 3 K (MulAut.congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL
       3 K).symm a) = descendAut 3 K (MulAut.congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL
       3 K).symm b) := hab
-  exact (MulAut.congr _).injective (descendAut_three_injective h')
-
-theorem two_eq_zero_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hF : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := 2) (hF.trans (by norm_num))
-  exact_mod_cast CharP.cast_eq_zero K 2
+  exact (MulAut.congr _).injective (Quasithin.F6.G22M12Ident.descendAut_injective_three h')
 
 theorem ident_matrix (g : MulAut (CFSG.Open.StatedSL 3 K)) (A : GL (Fin 3) K)
     (hg : Dhom K g = conjAut 3 K A) (x : CFSG.Open.StatedSL 3 K) :
@@ -41,7 +37,7 @@ theorem ident_matrix (g : MulAut (CFSG.Open.StatedSL 3 K)) (A : GL (Fin 3) K)
   have hT : descendAut 3 K (MulAut.congr E.symm g) =
       descendAut 3 K (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 K A) :=
     hg
-  have hT2 := descendAut_three_injective hT
+  have hT2 := Quasithin.F6.G22M12Ident.descendAut_injective_three hT
   have h1 : E.symm (g x) = CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation
       3 K A (E.symm x) := by
     have := congrArg (fun φ : MulAut (Matrix.SpecialLinearGroup (Fin 3) K) => φ (E.symm x)) hT2
@@ -63,27 +59,6 @@ theorem three_ne_zero_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.car
   have h1 : (1 : K) = 0 := by linear_combination h - h2
   exact one_ne_zero h1
 
-theorem pow_three_units {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) (c : Kˣ) :
-    c ^ 3 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one (c : K) c.ne_zero
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  ext
-  simpa using h
-
-theorem card_units_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    Nat.card Kˣ = 3 := by
-  have h1 : Nat.card Kˣ = Nat.card K - 1 := by
-    classical
-    have : Fintype K := Fintype.ofFinite K
-    simpa [Nat.card_eq_fintype_card] using Fintype.card_units K
-  rw [h1, hK]
-
-theorem det_scalar_three {K : Type} [Field K] (c : Kˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin 3) c) = c ^ 3 := by
-  ext
-  simp
-
 theorem det_eq_of_conjAut_eq {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     {A B : GL (Fin 3) K} (h : conjAut 3 K A = conjAut 3 K B) :
     Matrix.GeneralLinearGroup.det A = Matrix.GeneralLinearGroup.det B := by
@@ -95,7 +70,7 @@ theorem det_eq_of_conjAut_eq {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
   have hA : A = Matrix.GeneralLinearGroup.scalar (Fin 3) c * B := by
     rw [hc]
     group
-  rw [hA, map_mul, det_scalar_three, pow_three_units hK c, one_mul]
+  rw [hA, map_mul, det_scalar_three, StandardType.USixTwo.cube_unit_eq_one hK c, one_mul]
 
 theorem ringAut_orderOf_ne_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     (σ : K ≃+* K) : orderOf σ ≠ 3 := by
@@ -137,16 +112,9 @@ theorem sq_eq_one_rootGL {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) {
   rw [Units.val_pow_eq_pow_val, Units.val_one, pow_two, hgψ, elemMat_mul u ψ ψ hψ,
     ← two_smul K ψ, h2, zero_smul, elemMat_zero]
 
-theorem isPGroup_two_of_sq_eq_one {G : Type} [Group G] {V : Subgroup G}
-    (h : ∀ x ∈ V, x ^ 2 = 1) : IsPGroup 2 V := by
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  exact Subtype.ext (by simpa using h g.1 g.2)
-
 theorem isPGroup_two_rootSL {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) (u : Fin 3 → K) :
     IsPGroup 2 (rootSL u) := by
-  apply isPGroup_two_of_sq_eq_one
+  apply OddStandard.Solomon75.isPGroup_two_of_sq
   intro x hx
   apply Subtype.ext
   rw [Subgroup.coe_pow, Subgroup.coe_one]
@@ -203,7 +171,7 @@ theorem card_le_three_of_no_kernel {K : Type} [Field K] [Finite K] (hK : Nat.car
 theorem card_le_nine_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     (F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K))) (hF : CFSG.Assembly.IsElemAbelian 3 F) :
     Nat.card F ≤ 9 := by
-  have hB : CFSG.Assembly.IsElemAbelian 3 (F.map (Dhom K)) := isElemAbelian_map _ hF
+  have hB : CFSG.Assembly.IsElemAbelian 3 (F.map (Dhom K)) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF
   have hle : F.map (Dhom K) ≤ linearAutGroup 3 K := by
     rintro _ ⟨f, hf, rfl⟩
     exact mem_linearAutGroup_of_pow_three hK (by rw [← map_pow, hF.2 f hf, map_one])
@@ -217,12 +185,7 @@ theorem mem_range_of_mem_elemAb {K : Type} [Field K] [Finite K] (hK : Nat.card K
     Dhom K f ∈ (conjAut 3 K).range := by
   have hlin := mem_linearAutGroup_of_pow_three hK (b := Dhom K f)
     (by rw [← map_pow, hF.2 f hf, map_one])
-  rwa [linearAutGroup_three_eq_range] at hlin
-
-theorem card_zpowers_eq_three {G : Type} [Group G] {f : G} (h3 : f ^ 3 = 1) (h1 : f ≠ 1) :
-    Nat.card (Subgroup.zpowers f) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime h3 h1]
+  rwa [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hlin
 
 theorem stab_zpowers {X : Type} [Group X] {f0 : MulAut X} (h3 : f0 ^ 3 = 1) {V : Subgroup X}
     (hs : ∀ v ∈ V, f0 v ∈ V) : ∀ f ∈ Subgroup.zpowers f0, ∀ v ∈ V, f v ∈ V := by
@@ -276,7 +239,7 @@ theorem caseA_zpowers {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     stab_zpowers h3 hstab⟩
   · rw [Subgroup.zpowers_le]
     exact hf0
-  · rw [card_zpowers_eq_three h3 hf1]
+  · rw [Sec13.card_zpowers_of_pow_three h3 hf1]
     have := card_le_nine_of_card_four hK F hF
     omega
 
@@ -335,7 +298,7 @@ theorem ks1012AutHyp_sl34_of_mulEquiv {K : Type} [Field K] [Finite K] (hK : Nat.
     ∃ F' ≤ F, Nat.card F ≤ 3 * Nat.card F' ∧ ∃ V : Subgroup Q, V ≠ ⊥ ∧ IsPGroup 2 V ∧
       ∀ f ∈ F', ∀ v ∈ V, f v ∈ V := by
   obtain ⟨F₁, hF₁, hcard₁, V₁, hV₁ne, hV₁p, hV₁st⟩ :=
-    ks1012AutHyp_sl34 hK (F.map (MulAut.congr e).toMonoidHom) (isElemAbelian_map _ hF)
+    ks1012AutHyp_sl34 hK (F.map (MulAut.congr e).toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF)
   have hid : ∀ f : MulAut Q,
       (MulAut.congr e.symm).toMonoidHom ((MulAut.congr e).toMonoidHom f) = f := by
     intro f

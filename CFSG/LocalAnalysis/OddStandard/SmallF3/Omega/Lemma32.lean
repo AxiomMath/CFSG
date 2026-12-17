@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Transport
 public import CFSG.ClassicalInvolution.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,28 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem centralizer_pair_le_left (x y : G) :
-    Subgroup.centralizer ({x, y} : Set G) ≤ Subgroup.centralizer ({x} : Set G) :=
-  Subgroup.centralizer_le (by
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz]
-    exact Set.mem_insert x {y})
-
-private theorem le_centralizer_pair {K : Subgroup G} {x y : G}
-    (hx : K ≤ Subgroup.centralizer ({x} : Set G))
-    (hy : K ≤ Subgroup.centralizer ({y} : Set G)) :
-    K ≤ Subgroup.centralizer ({x, y} : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-  rcases hw with hwx | hwy
-  · rw [hwx]
-    exact Subgroup.mem_centralizer_iff.mp (hx hz) x (Set.mem_singleton x)
-  · rw [hwy]
-    exact Subgroup.mem_centralizer_iff.mp (hy hz) y (Set.mem_singleton y)
 
 theorem inFStar_of_inF {X : Subgroup G} (h : InF X) : InFStar X :=
   Or.inl h
@@ -146,7 +125,7 @@ theorem inFStar_of_walterArrow (hA : AschA2 G) {X Y : Subgroup G} (h : WalterArr
   unfold WalterArrow at h
   obtain ⟨x, y, hx, hy, hxy, hXc, hYc, hXY, -⟩ := h
   exact hA x y hx hy hxy X Y
-    (hXc.mono (le_centralizer_pair hXc.le (hXY.trans hYc.le)) (centralizer_pair_le_left x y))
+    (hXc.mono (le_centralizer_pair_clB hXc.le (hXY.trans hYc.le)) (centralizer_pair_le_left' x y))
     hYc (hXY.trans le_sup_left) hX
 
 theorem inFStar_of_walterArrowDiag (hA : AschA2 G) {X Y : Subgroup G} (h : WalterArrowDiag X Y)
@@ -163,7 +142,7 @@ theorem inFStar_of_walterArrowDiag (hA : AschA2 G) {X Y : Subgroup G} (h : Walte
     hYc.conjugate hxCy
   have hXCy : X ≤ Subgroup.centralizer ({y} : Set G) := hle.trans (sup_le hYc.le hconj.le)
   exact hA x y hx hy hxy X Y
-    (hXc.mono (le_centralizer_pair hXc.le hXCy) (centralizer_pair_le_left x y))
+    (hXc.mono (le_centralizer_pair_clB hXc.le hXCy) (centralizer_pair_le_left' x y))
     hYc hle hX
 
 theorem inFStar_of_walterChain (hA : AschA2 G) {X Y : Subgroup G} (h : WalterChain X Y)

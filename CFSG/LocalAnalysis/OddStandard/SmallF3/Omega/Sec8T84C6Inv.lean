@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B0ModRes
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Ker
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Facts
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -135,7 +137,7 @@ theorem HCtx.card_fix_of_invol (hInv : Sec8T84FactInv) (S : HCtx E B u A H)
   have hfixE : ∀ e : ↥E, u e = e ↔ e ∈ B.subgroupOf E :=
     fun e => (S.fix e).trans Subgroup.mem_subgroupOf.symm
   have hconj : Nat.card {e : ↥E // h e = e} = Nat.card {e : ↥E // c e = e} := by
-    have := card_fix_conj g c
+    have := card_fix_conj_uc6 g c
     rwa [← hh_eq] at this
   rw [hconj]
   have hcmem : c ∈ A ⊔ zpowers u := S.cent c hcH hcu
@@ -143,7 +145,7 @@ theorem HCtx.card_fix_of_invol (hInv : Sec8T84FactInv) (S : HCtx E B u A H)
     intro x hx y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact Commute.zpow_right ((commute_iff_eq x u).mpr (S.A_comm x hx)) m
-  obtain ⟨a, haA, v, hv, hcv⟩ := A3.exists_mul_of_comm hcomm hcmem
+  obtain ⟨a, haA, v, hv, hcv⟩ := exists_mul_of_mem_sup_of_comm hcomm hcmem
   have hv1u : v = 1 ∨ v = u := by
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hv
     have hu2z : u ^ (2 : ℤ) = 1 := by

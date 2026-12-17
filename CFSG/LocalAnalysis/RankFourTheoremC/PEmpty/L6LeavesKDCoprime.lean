@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDOrbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -102,10 +103,6 @@ theorem isSylowOf_two_map_surjective {G H : Type} [Group G] [Group H] [Finite G]
   rw [hidx] at h2
   exact hdvd (h2.trans hdiv)
 
-theorem centralizer_le_normalizer_sub {G : Type} [Group G] (K : Subgroup G) :
-    Subgroup.centralizer (K : Set G) ≤ Subgroup.normalizer (K : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-
 theorem component_normal_layer {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hK : IsComponent K) : (K.subgroupOf (layer G)).Normal := by
   have hKle : K ≤ layer G := by
@@ -123,7 +120,7 @@ theorem component_normal_layer {G : Type} [Group G] [Finite G] {K : Subgroup G}
         rw [Subgroup.commutator_comm]
         exact h
       exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h').trans
-        (centralizer_le_normalizer_sub K)
+        (centralizer_le_normalizer_self K)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hKle).mpr hN
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6KD

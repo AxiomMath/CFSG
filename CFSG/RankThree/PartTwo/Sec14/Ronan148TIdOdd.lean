@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148TOddL3
 import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenL3
 import CFSG.RankThree.PartTwo.Sec14.Ronan148AL3Unique
 import CFSG.RankThree.SubgroupLists.RationalFiveExclusions
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -22,7 +24,7 @@ theorem odd_ident {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime] (hp
       Nonempty (↥K₀ ≃* alternatingGroup (Fin 7)) := by
   have hp : p.Prime := Fact.out
   have := hKs
-  have hKp : Group.IsPerfect K₀ := isPerfect_of_simple hKs hnab
+  have hKp : Group.IsPerfect K₀ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hKs hnab
   have hrank : CFSG.Assembly.twoRank K₀ = 2 := by
     refine le_antisymm (oddTwoRank X p e hp2 he hiso K₀) ?_
     refine CFSG.Assembly.LowTwoRank.two_le_twoRank K₀ hnab ?_
@@ -75,7 +77,7 @@ theorem odd_ident {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime] (hp
     subst hp5
     apply not_eleven_dvd_of_five he he2 hiso
     have h11 : 11 ∣ Nat.card K₀ := by
-      rw [Nat.card_congr φ.toEquiv, CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11]
+      rw [Nat.card_congr φ.toEquiv, CFSG.Semidihedral.GL2Recognition.card_statedM11]
       norm_num
     exact h11.trans (Subgroup.card_subgroup_dvd_card K₀)
 

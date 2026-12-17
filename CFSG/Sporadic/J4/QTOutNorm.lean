@@ -12,8 +12,6 @@ theorem Hj_normalizes_Eg (hM : MatFacts) : ∀ g ∈ Hj, ∀ x ∈ Eg uJ 11, g *
   eg_normalizes (elem_uJ hM) Hj XJ act letters (fun _ hℓ c => hX_all hM hℓ c)
     (fun _ hℓ => XJ_inv hℓ) Hj_le_closure
 
-theorem isCoatom_Hj (hF : J4Facts) : IsCoatom Hj := hF.coatom
-
 theorem normalizer_Eg_eq_Hj (hF : J4Facts) : Subgroup.normalizer (Eg uJ 11 : Set J) = Hj := by
   have hM := hF.mat
   have hle : Hj ≤ Subgroup.normalizer (Eg uJ 11 : Set J) := by
@@ -27,16 +25,16 @@ theorem normalizer_Eg_eq_Hj (hF : J4Facts) : Subgroup.normalizer (Eg uJ 11 : Set
       have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       rw [e] at h1
       exact h1
-  rcases (isCoatom_Hj hF).le_iff.1 hle with h | h
+  rcases (J4Facts.coatom hF).le_iff.1 hle with h | h
   · exfalso
     have hnorm : (Eg uJ 11).Normal := Subgroup.normalizer_eq_top_iff.1 h
-    have := isSimpleGroup_J hF
+    have := J4Facts.simple hF
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Eg uJ 11) with h1 | h1
     · have := card_Eg_uJ hM
       rw [h1, Subgroup.card_bot] at this
       norm_num at this
     · have h2 := card_Eg_uJ hM
-      rw [h1, Subgroup.card_top, card_J hF] at h2
+      rw [h1, Subgroup.card_top, J4Facts.cardJ hF] at h2
       norm_num at h2
   · exact h
 

@@ -36,7 +36,7 @@ private theorem gke_at_x11
   have hp : Nat.Prime 11 := by norm_num
   have hpK : 11 ∣ Nat.card m12K := by rw [card_m12K]; norm_num
   have hZ : Subgroup.center m12K = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnab
+    center_eq_bot_of_nonabelian hnab
   have hLq : CFSG.Open.IsQuasisimple m12K := by
     refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).isSimpleGroup⟩
@@ -49,7 +49,7 @@ private theorem gke_at_x11
       exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
     · exact h'
   have hcoreK : CFSG.Open.GLAPPrimeCore 11 m12K = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_simple hp hpK
+    LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpK
   have hcoreX := CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_normal_quasisimple hp
     m12K_le_centralizer (conj_mem_m12K_of_bound h) hLq hpK (isPGroup_inf_centralizer_m12K h)
   have hC : LargeEvenPComponent 11 (Subgroup.centralizer {gw gen11W0}) m12K :=
@@ -71,19 +71,11 @@ private theorem gke_map_at {K K' : Type} [Group K] [Finite K] [Group K'] [Finite
   obtain ⟨C, hC, hnot⟩ := h
   refine ⟨C.map e.toMonoidHom, ?_, ?_⟩
   · have h1 := (largeEvenPComponent_map_mulEquiv 11 e (Subgroup.centralizer {y}) C).mpr hC
-    rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e y] at h1
+    rwa [Walter.map_centralizer_singleton_mulEquiv e y] at h1
   · intro hmark'
     obtain ⟨iso⟩ := bmPSubquot_mulEquiv 11 e (x := y) (x' := e y) rfl
       (C := C) (C' := C.map e.toMonoidHom) rfl
     exact hnot (largeEvenMarking_true_of_mulEquiv iso.symm hmark')
-
-private theorem gke_conj_pow
-    {k : Gmat} (hk : orderOf k = 11) :
-    ∃ g : Gmat, ∃ j : ℕ, k = g * gw gen11W0 ^ j * g⁻¹ ∧ gw gen11W0 ^ j ≠ 1 :=
-  exists_conj_pow_x11 hk
-
-private theorem gke_bound
-    : CentElevenBound := centElevenBound_holds
 
 private theorem gke_cen
     {j : ℕ} (hj1 : gw gen11W0 ^ j ≠ 1) :
@@ -95,8 +87,8 @@ private theorem gke_cen
 private theorem gke_main
     (k : Gmat) (hk : orderOf k = 11) :
     ∃ C : Subgroup Gmat, gke_P 11 (Subgroup.centralizer {k}) C := by
-  obtain ⟨g, j, hgj, hj1⟩ := gke_conj_pow hk
-  have h0 := gke_at_x11 gke_bound
+  obtain ⟨g, j, hgj, hj1⟩ := HardMathSupport.Dickson.BMRows.M11.exists_conj_pow_x11 hk
+  have h0 := gke_at_x11 HardMathSupport.Dickson.BMRows.M11.centElevenBound_holds
   have h1 : ∃ C : Subgroup Gmat, gke_P 11 (Subgroup.centralizer {gw gen11W0 ^ j}) C := by
     rw [gke_cen hj1]; exact h0
   have h2 := gke_map_at (MulAut.conj g) _ h1

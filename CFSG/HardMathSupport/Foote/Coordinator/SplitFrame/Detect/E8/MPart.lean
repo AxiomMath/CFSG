@@ -76,3 +76,25 @@ theorem mem_X1_of_coord_M_zero {q : ModGL Tag.E8 K} (hq : q ∈ Qθ Tag.E8 K)
   exact CoordAux.prodX_mem_rootSpan (fun α hα => (sRootsList_data α hα).2.2) _
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8.Case3Aux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open Heis
+set_option linter.unusedSectionVars false
+variable (K : Type) [Field K]
+
+public theorem c3_commute_theta {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ) (hd : γ 7 = 0)
+    (s t : K) : Commute (pinnedX Tag.E8 K theta s) (pinnedX Tag.E8 K γ t) := by
+  obtain ⟨hne, hne'⟩ := theta_ne_of_deg γ (mem_rootFinset.2 hγ) (Or.inl hd)
+  refine Heis.commute_pinnedX_of_commPairs_nil Tag.E8 K (mem_rootFinset.1 theta_mem) hγ hne hne'
+    ?_ s t
+  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
+  rw [mem_commPairs] at hp
+  exact commCandidates_theta_data γ (mem_rootFinset.2 hγ) (Or.inl hd) p hp.1
+    (mem_rootFinset.2 hp.2)
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8.Case3Aux

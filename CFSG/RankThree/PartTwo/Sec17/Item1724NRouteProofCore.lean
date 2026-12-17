@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1724Two
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaTools
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailEnd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,13 +60,13 @@ theorem card_omegaOneZ (h1725 : Item1725) {s : G} (h : Sec17S G A c L Y₀ Y₁ 
     intro hbot
     rw [hbot, Subgroup.card_bot, one_pow] at hcard3
     exact hZ1 (Subgroup.card_eq_one.mp hcard3)
-  have hZ₁e : CFSG.Assembly.IsElemAbelian p Z₁ := isElemAbelian_of_le hZe inf_le_left
+  have hZ₁e : CFSG.Assembly.IsElemAbelian p Z₁ := Quasithin.S153D.isElemAbelian_mono_152 hZe inf_le_left
   have hAY : A ≤ Subgroup.normalizer (Y₁ : Set G) := h.mem_y1Star.prop.1.1.1.2
   have hcZ₁ : c ∈ Subgroup.normalizer (Z₁ : Set G) :=
-    le_normalizer_inf (Subgroup.zpowers_le.mpr (hNZ (h.le_normalizer_Q h.c_mem)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (hNZ (h.le_normalizer_Q h.c_mem)))
       (Subgroup.zpowers_le.mpr (hAY h.c_mem)) (Subgroup.mem_zpowers c)
   have hsZ₁ : s ∈ Subgroup.normalizer (Z₁ : Set G) :=
-    le_normalizer_inf (Subgroup.zpowers_le.mpr (hNZ h.s_normalizes_Q))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (hNZ h.s_normalizes_Q))
       (Subgroup.zpowers_le.mpr h.s_normalizes_y1) (Subgroup.mem_zpowers s)
   have hfix : Z₁ ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
     le_bot_iff.mp ((inf_le_inf_right _ (inf_le_left.trans hZQ)).trans hQc.le)
@@ -84,7 +87,7 @@ theorem card_omegaOneZ (h1725 : Item1725) {s : G} (h : Sec17S G A c L Y₀ Y₁ 
         (by rw [hk]; exact pow_dvd_pow p (by omega))
       refine h.not_card_cube (E := E'.map Z₁.subtype)
         ((Subgroup.map_subtype_le E').trans inf_le_right)
-        (isElemAbelian_of_le hZ₁e (Subgroup.map_subtype_le E')) ?_
+        (Quasithin.S153D.isElemAbelian_mono_152 hZ₁e (Subgroup.map_subtype_le E')) ?_
       rw [Subgroup.card_map_of_injective Z₁.subtype_injective, hE']
   refine ⟨by rw [hk, hk2], ?_⟩
   rw [hcard3, hk, hk2, ← pow_mul]
@@ -99,10 +102,10 @@ theorem mem_omegaOneZ_of_pow_eq_one (h1725 : Item1725) {s : G}
   have hx1 : x ≠ 1 := fun h1 => hx (h1 ▸ one_mem _)
   have hord : orderOf x = p := orderOf_eq_prime hxp hx1
   have hZ₁e : CFSG.Assembly.IsElemAbelian p Z₁ :=
-    isElemAbelian_of_le (isElemAbelian_omegaOneZ p Q) inf_le_left
+    Quasithin.S153D.isElemAbelian_mono_152 (isElemAbelian_omegaOneZ p Q) inf_le_left
   have hxc : ∀ e ∈ Z₁, e * x = x * e := fun e he =>
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp he).1.2.1 x hxQ).symm
-  have hsupe := isElemAbelian_sup_zpowers hZ₁e hxp hxc
+  have hsupe := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hZ₁e hxp hxc
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (Z₁ : Set G) := by
     refine Subgroup.zpowers_le.mpr (Subgroup.mem_normalizer_fintype fun e he => ?_)
     rw [← hxc e he, mul_inv_cancel_right]
@@ -133,12 +136,12 @@ theorem le_omegaOneZ_of_invariant (h1725 : Item1725) {s : G}
   have hX3 : X ⊓ yI Y₁ w 3 ≤ Z := by
     have h1 := hXi 1 le_rfl (by norm_num)
     have h3 : X ⊓ yI Y₁ w 3 = (X ⊓ yI Y₁ w 1).map (MulAut.conj w⁻¹).toMonoidHom := by
-      rw [h1, pow_one, map_conj_map_conj, inv_mul_cancel, map_conj_one]
-    rw [h3, ← Late.map_conj_eq_of_mem_normalizer (inv_mem hwZ)]
+      rw [h1, pow_one, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
+    rw [h3, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hwZ)]
     exact Subgroup.map_mono hX1
   have hX2 : X ⊓ yI Y₁ w 2 ≤ Z := by
     rw [hXi 2 (by norm_num) (by norm_num),
-      ← Late.map_conj_eq_of_mem_normalizer (pow_mem hwZ 2)]
+      ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (pow_mem hwZ 2)]
     exact Subgroup.map_mono hX3
   rw [hXeq]
   exact sup_le (sup_le hX1 hX2) hX3
@@ -153,7 +156,7 @@ theorem omegaOneZTwo_le (h1725 : Item1725) {s : G} (h : Sec17S G A c L Y₀ Y₁
     have hCn : n ∈ Subgroup.normalizer
         ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
       refine mem_normalizer_of_map_conj_eq' ?_
-      rw [map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer hn]
+      rw [burnsideMag568_map_conj_centralizer, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hn]
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
     obtain ⟨hxQ, hxp, hxc⟩ := hx
     refine ⟨(Subgroup.mem_normalizer_iff.mp hn x).mp hxQ, by rw [conj_pow, hxp, mul_one,

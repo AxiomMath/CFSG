@@ -201,3 +201,62 @@ structure FieldFusionConclusion {G : Type} [Group G] {L : Subgroup G} {K : Type}
 end SingleCommParts
 
 end CFSG.LocalAnalysis.SymplecticFourStandard
+
+end
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+open Subgroup
+open GomiFusion
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] [Finite K] {n : ℕ} {φ : L ≃* antiSp K} {t : G} {i : Axis}
+
+omit [IsSimpleGroup G] in
+public theorem sixK_k2_aux_K_le_Mhat (hS : SCSetting L K n φ t i) : Kc φ t i ≤ Mhat φ t i i := by
+  refine sup_le ?_ ?_
+  · exact (le_of_eq (SixF.Mhat_inf_C hS.fc i hS.ne_bot hS.eq_bot).symm).trans inf_le_left
+  · exact inf_le_left.trans ((NextCores.F_le_M hS.fc i hS.ne_bot hS.eq_bot).trans le_sup_left)
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] [Finite K] {φ : L ≃* antiSp K} {t : G} {i : Axis}
+
+omit [Finite G] [IsSimpleGroup G] [Finite K] in
+public theorem sixK_k2_aux_U_le_Mhat (hH : SixHConclusion φ t i) : U φ i ≤ Mhat φ t i i := by
+  rw [← hH.sq_Mhat_i]
+  refine (Subgroup.closure_le _).mpr ?_
+  rintro x ⟨y, hy, rfl⟩
+  exact mul_mem hy hy
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] [Finite K] {φ : L ≃* antiSp K} {t : G} {i : Axis}
+
+omit [Finite G] [IsSimpleGroup G] [Finite K] in
+public theorem sixK_Mhat_le_S (k : Axis) : Mhat φ t i k ≤ S φ t i := by
+  cases k
+  · exact le_sup_left
+  · exact le_sup_right
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] [Finite K] {φ : L ≃* antiSp K} {t : G} {i : Axis}
+
+omit [Finite G] [IsSimpleGroup G] [Finite K] in
+public theorem sixEmb_e3_aux_S_le_Tplus (hH : SixHConclusion φ t i) : S φ t i ≤ Tplus φ t i := by
+  rw [← hH.sup_t]
+  exact le_sup_left
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts

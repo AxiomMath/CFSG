@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxDich
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -17,7 +18,7 @@ theorem not_tightInO2_of_fstar_simple (hs : IsSimpleGroup ↥(genFittingFStar X)
     (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) {z : X} (hz : z ≠ 1) :
     ¬ TightInO2 z := by
   rintro ⟨P, hPn, hP2, hzP⟩
-  have hFn := genFittingFStar_normal X
+  have hFn := Quasithin.G11.SzG11S.B5b.fstar_normal X
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P.subgroupOf (genFittingFStar X)) with h | h
   · have hdis : Disjoint P (genFittingFStar X) := Subgroup.subgroupOf_eq_bot.mp h
     have hzc : z ∈ Subgroup.centralizer (genFittingFStar X : Set X) := by
@@ -43,11 +44,6 @@ theorem not_tightInO2_of_fstar_simple (hs : IsSimpleGroup ↥(genFittingFStar X)
     · exact (Subgroup.nontrivial_iff_ne_bot _).mp hZ hc
     · exact hab ((Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top b)) a)
 
-theorem center_eq_bot_of_fstar_simple (hs : IsSimpleGroup ↥(genFittingFStar X))
-    (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) : Subgroup.center X = ⊥ :=
-  le_bot_iff.mp ((centralizer_genFittingFStar_eq_bot hnab) ▸
-    Subgroup.center_le_centralizer (genFittingFStar X : Set X))
-
 end Simple
 
 section Cit3
@@ -68,7 +64,7 @@ theorem tightLargeHypR_of_class (hA : CIT3Below n) (hb : TightBelowR 3 n) (hX : 
   have hcore : tightCore K = K := hΦ.closure_twoElts hK
   refine ⟨⟨hA, hb, hX, Vtx.tightDatum_of_mem hΦ hK hz S,
     ⟨Vtx.nonempty_sylow_equiv hΦ hK S, ?_, hO⟩, not_tightInO2_of_fstar_simple hs hnab hz.ne_one,
-    isQuasisimple_of_simple_nonabelian' hnab, hlarge, ?_, center_eq_bot_of_fstar_simple hs hnab⟩,
+    LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab, hlarge, ?_, center_eq_bot_of_fstar_simple hs hnab⟩,
     hcore⟩
   · show (⨆ g : X, conjSub g (tightCore K)) = ⊤
     rw [hcore]

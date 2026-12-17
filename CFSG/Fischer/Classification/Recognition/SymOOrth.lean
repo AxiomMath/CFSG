@@ -5,6 +5,10 @@ public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 import CFSG.ClassicalGroups.Symplectic.Simple
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,14 +23,6 @@ open LinearMap (BilinForm)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-theorem zmod_two_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod_two_mul_self (a : ZMod 2) : a * a = a := by
-  revert a
-  decide
-
 variable (Q) in
 abbrev bil : BilinForm (ZMod 2) V := polarBilin Q
 
@@ -34,15 +30,12 @@ theorem bil_apply (x y : V) : bil Q x y = polar Q x y := polarBilin_apply_apply 
 
 variable (Q) in
 theorem bil_isAlt : (bil Q).IsAlt := fun x => by
-  rw [bil_apply, polar_self_eq_two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul]
-
-theorem polar_self_zmod_two (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul]
+  rw [bil_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, show (2 : ZMod 2) = 0 from rfl, zero_mul]
 
 theorem map_add_smul {x v : V} (hv : Q v = 1) (hxv : polar Q x v = 0) (c : ZMod 2) :
     Q (x + c • v) = Q x + c := by
   rw [QuadraticMap.map_add (⇑Q), QuadraticMap.map_smul, hv, polar_smul_right, hxv, smul_zero,
-    add_zero, smul_eq_mul, mul_one, zmod_two_mul_self]
+    add_zero, smul_eq_mul, mul_one, zmod2_mul_self]
 
 section Fix
 
@@ -55,7 +48,7 @@ theorem exists_polar_eq_one : ∃ y, polar Q y v = 1 := by
     rw [QuadraticMap.map_zero] at hv
     exact zero_ne_one hv
   obtain ⟨y, hy⟩ := exists_polar_ne_zero hnd hv0
-  exact ⟨y, by rw [polar_comm]; exact (zmod_two_eq_zero_or_eq_one _).resolve_left hy⟩
+  exact ⟨y, by rw [polar_comm]; exact (zmod2_cases _).resolve_left hy⟩
 
 theorem apply_eq_self_of_commute {g t : V ≃ₗ[ZMod 2] V}
     (ht : ∀ x, t x = x + polar Q x v • v) (hgt : g * t = t * g) : g v = v := by
@@ -64,7 +57,7 @@ theorem apply_eq_self_of_commute {g t : V ≃ₗ[ZMod 2] V}
   rw [mul_apply_eq_comp, mul_apply_eq_comp, ht, ht, map_add, map_smul, hx, one_smul]
     at key
   have key' := add_left_cancel key
-  rcases zmod_two_eq_zero_or_eq_one (polar Q (g x) v) with h | h
+  rcases zmod2_cases (polar Q (g x) v) with h | h
   · rw [h, zero_smul, LinearEquiv.map_eq_zero_iff] at key'
     rw [key', QuadraticMap.map_zero] at hv
     exact absurd hv zero_ne_one
@@ -125,7 +118,7 @@ theorem polar_apply_fix' (x : V) : polar Q (g x) v = polar Q x v := by
 
 theorem coe_restr (w : perp Q v y) :
     (restr hyv g w : V) = g w - polar Q y (g w) • v := by
-  rw [restr_apply, coe_proj, LinearEquiv.coe_coe, polar_apply_fix hg hgv, (mem_perp.mp w.2).1,
+  rw [restr_apply, coe_proj, LinearEquiv.coe_toLinearMap, polar_apply_fix hg hgv, (mem_perp.mp w.2).1,
     zero_smul, add_zero]
 
 theorem isIsometry_restr :
@@ -137,7 +130,7 @@ theorem isIsometry_restr :
   have h2 : polar Q v (g w') = 0 := by rw [polar_apply_fix hg hgv, polar_comm, polar_perp_left]
   rw [coe_restr hyv hg hgv, coe_restr hyv hg hgv, polar_sub_left, polar_sub_right,
     polar_sub_right, polar_smul_left, polar_smul_right, polar_smul_right, polar_smul_left, h1, h2,
-    polar_self_zmod_two, polar_map_of_mem hg]
+    polar_self_YR, polar_map_of_mem hg]
   simp
 
 omit hg in
@@ -145,8 +138,8 @@ theorem restr_mul (hh : h ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hhv : h v
     (w : perp Q v y) :
     restr hyv ((g * h : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) w =
       restr hyv g (restr hyv h w) := by
-  rw [restr_apply, restr_apply hyv g, coe_restr hyv hh hhv, LinearEquiv.coe_coe,
-    LinearEquiv.coe_coe, map_sub, map_smul, hgv, map_sub, map_smul, proj_left, smul_zero, sub_zero,
+  rw [restr_apply, restr_apply hyv g, coe_restr hyv hh hhv, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, map_sub, map_smul, hgv, map_sub, map_smul, proj_left, smul_zero, sub_zero,
     mul_apply_eq_comp]
 
 end Restr
@@ -207,7 +200,7 @@ theorem map_lift (w : perp Q v y) : Q (lift Q v w) = 1 := by
 
 omit hv in
 theorem polar_lift (w : perp Q v y) : polar Q (lift Q v w) v = 0 := by
-  rw [lift, polar_add_left, polar_smul_left, polar_perp_left, polar_self_zmod_two, smul_zero,
+  rw [lift, polar_add_left, polar_smul_left, polar_perp_left, polar_self_YR, smul_zero,
     add_zero]
 
 omit hv in
@@ -216,7 +209,7 @@ theorem polar_lift_right (w x : perp Q v y) : polar Q x (lift Q v w) = polar Q x
 
 theorem reflect_lift_apply (w : perp Q v y) (x : V) :
     reflect Q (lift Q v w) x = x + polar Q x (lift Q v w) • lift Q v w :=
-  reflect_apply_of_map_eq_one (map_lift hv w) x
+  LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (map_lift hv w) x
 
 variable (hyv : polar Q y v = 1)
 include hyv
@@ -227,7 +220,7 @@ theorem proj_lift (w : perp Q v y) : proj hyv (lift Q v w) = w := by
 
 theorem restr_reflect_lift (w x : perp Q v y) :
     restr hyv (reflect Q (lift Q v w) : V →ₗ[ZMod 2] V) x = x + polar Q x w • w := by
-  rw [restr_apply, LinearEquiv.coe_coe, reflect_lift_apply hv, map_add, map_smul, proj_coe,
+  rw [restr_apply, LinearEquiv.coe_toLinearMap, reflect_lift_apply hv, map_add, map_smul, proj_coe,
     proj_lift hyv, polar_lift_right]
 
 omit hyv in
@@ -262,7 +255,7 @@ theorem separatingLeft_restrict : ((bil Q).restrict (perp Q v y)).SeparatingLeft
   ((bil_isAlt Q).restrict_nondegenerate_orthogonal_span_pair (bil_eq_one hyv) hnd).1
 
 noncomputable def rhoFun (c : Subgroup.centralizer {t}) :
-    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+    LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) :=
   TauCeti.BilinForm.IsIsometry.toIsometryGroup (separatingLeft_restrict hnd hyv)
     (isIsometry_restr hyv (c : TauCeti.QuadraticMap.orthogonalGroup Q).2
       (apply_eq_self_of_mem_centralizer hnd hv t ht c.2))
@@ -273,7 +266,7 @@ theorem rhoFun_apply (c : Subgroup.centralizer {t}) (w : perp Q v y) :
   TauCeti.BilinForm.IsIsometry.toIsometryGroup_apply _ _ _
 
 noncomputable def rho : Subgroup.centralizer {t} →*
-    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) where
+    LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) where
   toFun := rhoFun hnd hv hyv t ht
   map_one' := by
     refine Subtype.ext (LinearEquiv.ext fun w => ?_)
@@ -314,9 +307,9 @@ theorem exists_rho_eq (w : perp Q v y) : ∃ c, ∀ x,
     exact restr_reflect_lift hv hyv w x
 
 theorem rho_surjective
-    (hS : IsSimpleGroup (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))))
+    (hS : IsSimpleGroup (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))))
     (hW : ∃ w : perp Q v y, w ≠ 0) : Function.Surjective (rho hnd hv hyv t ht) := by
-  set T : Set (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
+  set T : Set (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) :=
     {σ | ∃ w : perp Q v y, ∀ x, (σ : perp Q v y ≃ₗ[ZMod 2] perp Q v y) x = x + polar Q x w • w}
   have hTρ : T ⊆ (rho hnd hv hyv t ht).range := by
     rintro σ ⟨w, hw⟩
@@ -329,7 +322,7 @@ theorem rho_surjective
     refine ⟨(s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w, fun x => ?_⟩
     have key : polar Q ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x : V) w =
         polar Q x ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w) := by
-      have := LinearMap.BilinForm.mem_isometryGroup_iff.mp s.2
+      have := LinearMap.mem_isometryGroup_iff.mp s.2
         ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x) w
       simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, bil_apply,
         LinearEquiv.apply_inv_apply'] at this
@@ -342,7 +335,7 @@ theorem rho_surjective
     refine hw0 (separatingLeft_restrict hnd hyv w fun x => ?_)
     simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, bil_apply]
     rw [polar_comm]
-    exact (zmod_two_eq_zero_or_eq_one _).resolve_right (h x)
+    exact (zmod2_cases _).resolve_right (h x)
   obtain ⟨c, hc⟩ := exists_rho_eq hnd hv hyv t ht w
   have hne : Subgroup.normalClosure T ≠ ⊥ := by
     intro h
@@ -368,12 +361,12 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZM
 include hB hnd hk
 
 theorem card_isometryGroup_two :
-    Nat.card (LinearMap.BilinForm.isometryGroup B) =
+    Nat.card (LinearMap.isometryGroup B) =
       2 ^ (k ^ 2) * ∏ j ∈ Finset.Icc 1 k, (2 ^ (2 * j) - 1) := by
   rw [card_isometryGroup k B hB hnd hk, Nat.card_zmod]
 
 theorem isSimpleGroup_isometryGroup (hk3 : 3 ≤ k) :
-    IsSimpleGroup (LinearMap.BilinForm.isometryGroup B) := by
+    IsSimpleGroup (LinearMap.isometryGroup B) := by
   obtain ⟨k', b, hk', hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hnd
   obtain rfl : k' = k := by omega
@@ -416,7 +409,7 @@ theorem componentOrder_orthogonal [Finite V] [FiniteDimensional (ZMod 2) V]
   have : Finite (V ≃ₗ[ZMod 2] V) := Finite.of_injective _ DFunLike.coe_injective
   have : Finite (perp Q v y ≃ₗ[ZMod 2] perp Q v y) := Finite.of_injective _ DFunLike.coe_injective
   set ρ := rho hnd hv hyv t ht
-  set f : K →* LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+  set f : K →* LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) :=
     ρ.comp (Subgroup.inclusion hK.1)
   have hf : ∀ a ∈ f.ker, ∀ b ∈ f.ker, a * b = b * a := fun a ha b hb =>
     Subgroup.inclusion_injective hK.1 (by
@@ -434,7 +427,7 @@ theorem componentOrder_orthogonal [Finite V] [FiniteDimensional (ZMod 2) V]
     have hsurj := rho_surjective hnd hv hyv t ht hS (exists_ne 0)
     have hfsurj : Function.Surjective f := by
       rcases IsSubnormal.map_eq_bot_or_eq_top hK.2.1 hS ρ hsurj with h | h
-      · refine (IsQuasisimple.not_le_of_comm hK.2.2 (A := K) ?_ le_rfl).elim
+      · refine (HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hK.2.2 (A := K) ?_ le_rfl).elim
         have hker : ∀ a (ha : a ∈ K), (⟨a, hK.1 ha⟩ : Subgroup.centralizer {t}) ∈ ρ.ker := by
           intro a ha
           rw [MonoidHom.mem_ker, ← Subgroup.mem_bot, ← h]

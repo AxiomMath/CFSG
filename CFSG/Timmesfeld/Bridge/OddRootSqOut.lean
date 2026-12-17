@@ -25,7 +25,7 @@ theorem mem_pCore_of_mem_zStar_of_two_pow {H : Type*} [Group H] {x : H}
   have hKn : ((Subgroup.zpowers (ρ x)).comap ρ).Normal := hnormal.comap ρ
   have hK2 : IsPGroup 2 ((Subgroup.zpowers (ρ x)).comap ρ) :=
     hp.comap_of_ker_isPGroup ρ (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup)
-  exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hKn hK2 (by
+  exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hKn hK2 (by
     rw [Subgroup.mem_comap]
     exact Subgroup.mem_zpowers (ρ x))
 
@@ -50,7 +50,7 @@ theorem SqOut.map {Y' : Type*} [Group Y'] (φ : Y →* Y') (hφ : IsPGroup 2 φ.
   have hKn : ((CFSG.pCore 2 Y').comap φ).Normal := inferInstance
   have hK2 : IsPGroup 2 ((CFSG.pCore 2 Y').comap φ) :=
     (CFSG.pCore_isPGroup (p := 2) (G := Y')).comap_of_ker_isPGroup φ hφ
-  exact hg (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hKn hK2 hmem')
+  exact hg (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hKn hK2 hmem')
 
 theorem SqOut.of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y') (h : SqOut Y) :
     SqOut Y' := by
@@ -155,7 +155,7 @@ theorem not_sqOut_of_map_le {H : Type*} [Group H] {Y : Subgroup H}
   have hKn : ((CFSG.pCore 2 H).comap Y.subtype).Normal :=
     (CFSG.pCore_normal (p := 2) (G := H)).comap Y.subtype
   have hle : (CFSG.pCore 2 H).comap Y.subtype ≤ CFSG.pCore 2 Y :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hKn hK2
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hKn hK2
   have hmem : (g : Y) ^ 2 ∈ (CFSG.pCore 2 H).comap Y.subtype := by
     rw [Subgroup.mem_comap]
     simpa [x] using hpc
@@ -166,8 +166,8 @@ theorem not_sqOut_of_isPGroup {Y : Type*} [Group Y] (hY : IsPGroup 2 Y) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rintro ⟨g, -, hg⟩
   have htop : CFSG.pCore 2 Y = ⊤ :=
-    eq_top_iff.mpr (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (G := Y) (p := 2)
-      (H := ⊤) inferInstance (hY.to_subgroup ⊤))
+    eq_top_iff.mpr (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := Y) (p := 2)
+      (N := ⊤) inferInstance (hY.to_subgroup ⊤))
   exact hg (by rw [htop]; exact Subgroup.mem_top _)
 
 theorem sqOut_subgroupOf_iff {G : Type*} [Group G] {X H : Subgroup G} (hXH : X ≤ H) :

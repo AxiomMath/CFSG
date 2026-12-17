@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec12.Item128Bar
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 public import CFSG.RankThree.PartTwo.Sec17.Item171Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,8 +56,8 @@ theorem delta_le_of_not_mem_omegaAQ {A L : Subgroup G} {c : G} (h : Sec14Std G A
         exact le_sup_left
       have hLBK := lB_le_oPrimeResidualOf h hB (hLBX.trans hXD)
       have hXp : Group.IsPerfect ↥X := Sec6.isPerfect_of_mem_thetaComponentsAt hXθ
-      refine le_of_isPerfect_of_le_sup hXp hLBX (le_normalizer_theta X) (isSolvable_theta X)
-        (theta_le X) hXeq.le hLBK ?_
+      refine le_of_isPerfect_of_le_sup hXp hLBX (le_normalizer_theta X) (Sec11.isSolvable_inSubgroup_theta X)
+        (RonanStep131b.s1gen_theta_le X) hXeq.le hLBK ?_
       exact hXD.trans (le_normalizer_oPrimeResidualOf Subgroup.le_normalizer)
     ·
       have hXp : Group.IsPerfect ↥X := by
@@ -115,7 +116,7 @@ theorem deltaZero_le_yb171_of_itemsQ {A L : Subgroup G} {c : G} (h : Sec15R G A 
     have hb3 : orderOf b = 3 := orderOf_eq_prime (hD.isElemAbelian.2 b hb) hb1
     set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hHdef
     have hCH : C ≤ H := by
-      rw [hC, hHdef, ← centralizer_zpowers148]
+      rw [hC, hHdef, ← centralizer_zpowers']
       exact Subgroup.centralizer_le_normalizer _
     have hΔH : delta A (lB A) H ≤ D := delta_normalizer_le hb hb3
     have hOH : pPrimeCoreOf 3 H ≤ O := pPrimeCoreOf_normalizer_le hb hb3 hAb

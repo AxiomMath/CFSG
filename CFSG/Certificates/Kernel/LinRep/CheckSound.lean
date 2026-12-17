@@ -129,11 +129,6 @@ theorem key_lt (s : Nat) : key s < 2 ^ 36 := by
   rw [Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (by norm_num)
 
-theorem bIf_true_or {c e : Bool} (h : bIf(c, true, e) = true) : c = true ∨ e = true := by
-  cases c
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem lexB_iff (a b c d : Nat) : lexB a b c d = true ↔ LexLt a b c d := by
   have e1 : Nat.blt a c = decide (a < c) := Bool.eq_iff_iff.2 (by rw [Nat.blt_eq, decide_eq_true_iff])
   have e2 : Nat.beq a c = decide (a = c) := Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, decide_eq_true_iff])
@@ -239,7 +234,7 @@ theorem closeJ_gen {E : Nat → Nat} {cnt w h r : Nat} (F : List Nat → Nat →
       · exact Or.inl hp
       · right
         intro hl
-        rcases bIf_true_or h3 with h3 | h3
+        rcases KS.MaxD2.bor_e h3 with h3 | h3
         · exact hp (Nat.eq_of_beq_eq_true h3)
         · rw [(lexB_iff _ _ _ _).2 hl] at h3
           exact Bool.false_ne_true h3
@@ -292,11 +287,11 @@ theorem rec_of_checks {E R : Nat → Nat} {GW GT ORD : List Nat} {cnt k : Nat}
     simp only [CFSG.KS.PK.strictB_eq, CFSG.KS.PK.bAnd_eq, Bool.and_eq_true] at e
     obtain ⟨e1, e2, e3⟩ := e
     refine ⟨fun h0 => ?_, fun h0 h1 => ?_, e3⟩
-    · rcases bIf_true_or e1 with e1 | e1
+    · rcases KS.MaxD2.bor_e e1 with e1 | e1
       · exact absurd (Nat.eq_of_beq_eq_true e1) h0
       · simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at e1
         exact e1
-    · rcases bIf_true_or e2 with e2 | e2
+    · rcases KS.MaxD2.bor_e e2 with e2 | e2
       · exact absurd (Nat.eq_of_beq_eq_true e2) h0
       · have hb : Nat.blt (Nat.succ h) cnt = true := by
           rw [Nat.blt_eq]

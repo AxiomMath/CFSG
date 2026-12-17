@@ -14,6 +14,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -153,7 +154,7 @@ theorem exists_inv_of_star {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G A c 
       rw [← this, mul_inv_cancel_right]
     have := orderOf_le_of_pow_eq_one (by norm_num) hσ2
     omega
-  exact ⟨l, hlL, inv_of_orderFour (Late.isElemAbelian_of_le hA.1 inf_le_left) h9 hlB hl4 hl2⟩
+  exact ⟨l, hlL, inv_of_orderFour (Sec5.isElemAbelian_of_le hA.1 inf_le_left) h9 hlB hl4 hl2⟩
 
 theorem false_of_inv_of_mulEquiv {Q : Type} [Group Q] [Finite Q] {n : ℕ} (hn : 1 ≤ n)
     (hn3 : 2 ^ n % 3 = 1) (ψ : Q ≃* projSL 3 (GaloisField 2 n)) {P : Subgroup Q}
@@ -201,7 +202,7 @@ theorem false_of_star {A L E M K : Subgroup G} {c : G}
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨_, hO⟩
     have h2 : (a : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have h3 : (a : G) ^ 3 ^ 1 = 1 := by rw [pow_one]; exact hA.1.2 _ ha.1
-    exact Subtype.ext (eq_one_of_pow_two_pow_of_pow_three_pow h2 h3)
+    exact Subtype.ext (Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three h2 h3)
   have hB9 : Nat.card B = 9 := by
     have hbij : Function.Bijective (φ.subgroupMap S) := by
       refine ⟨fun x y hxy => ?_, φ.subgroupMap_surjective S⟩
@@ -330,7 +331,7 @@ theorem false_of_typeThree
     ·
       rw [QuotientGroup.mk'_apply] at hl₀l ⊢
       rw [QuotientGroup.eq] at hl₀l ⊢
-      rw [Sec18.mem_pCore_iff_mem_pCoreOf] at hl₀l ⊢
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hl₀l ⊢
       have hxO : x ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 L : Set G) :=
         CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L hxL
       have h1 := (Subgroup.mem_normalizer_iff.mp hxO _).mp hl₀l

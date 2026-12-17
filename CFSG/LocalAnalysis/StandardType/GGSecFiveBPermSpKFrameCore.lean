@@ -18,13 +18,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
 
-private theorem ggSecFiveBPermSpK_zmodPowHom_injective {L' : Type} [Group L'] {p : ℕ} [NeZero p]
-    {t : L'} (ht : t ^ p = 1) (hto : orderOf t = p) :
-    Function.Injective (TableBSymp.zmodPowHom ht) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  exact (TableBSymp.zmodPowHom_eq_one_iff ht hto).mp ha
-
 theorem ggSecFiveBPermSpK_zeta_injective {F : Type} [Field F] {p r : ℕ}
     {ζ : Multiplicative (ZMod p) →* Matrix.SpecialLinearGroup (Fin 2) F}
     (hD : Function.Injective (SpJoin.spPlaneTorus (r + 1) ζ)) : Function.Injective ζ := by
@@ -38,16 +31,6 @@ theorem ggSecFiveBPermSpK_center_statedSp_galoisField_eq_bot (f n : ℕ) :
     Subgroup.center (StatedSp n (GaloisField 2 f)) = ⊥ := by
   rw [CFSG.LieType.Universal.Symplectic.center_eq,
     CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
-
-private theorem ggSecFiveBPermSpK_equivStatedSp_diagonal {F : Type} [Field F] {n : ℕ}
-    (s : Fin n → Fˣ) :
-    CFSG.LieType.Universal.Symplectic.equivStatedSp n F
-        (TauCeti.GLSymplecticFin.diagonal s) =
-      CFSG.SeitzReduction.SymplecticPilot.diagSp F n s := by
-  apply CFSG.LieType.Universal.Symplectic.SpExtras.mat_injective
-  rw [CFSG.SeitzReduction.SymplecticPilot.mat_diagSp,
-    CFSG.LieType.Universal.Symplectic.SpExtras.mat_equiv_diagonal]
-  rfl
 
 theorem ggSecFiveBPermSpK_eq_of_conj_eq {G S : Type} [Group G] [Group S] {p r : ℕ}
     {D : (Fin (r + 1) → Multiplicative (ZMod p)) →* S} (hD : Function.Injective D)

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2HLU
 public import CFSG.Quasithin.Vol2.Ch8Sec2D3Inputs
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828E
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828G
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -97,59 +98,6 @@ theorem exists_y_828 {J P : Subgroup G} {Q : Type*} [Group Q] (f : ↥J →* Q)
       have := (Nat.prime_three.dvd_of_dvd_pow h4)
       omega
     · rw [← map_pow, ← pow_mul, mul_comm, pow_mul, hc', map_one]
-
-theorem succ_le_pRank_of_commute_828 {p : ℕ} (hp : p.Prime) {E H : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) {r : ℕ} (hEcard : Nat.card E = p ^ r) {b : G}
-    (hbc : ∀ e ∈ E, Commute e b) (hbp : b ^ p = 1) (hbE : b ∉ E) (hEH : E ≤ H) (hbH : b ∈ H) :
-    r + 1 ≤ CFSG.Open.pRank p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hb1 : b ≠ 1 := fun h => hbE (h ▸ one_mem E)
-  have hbord : orderOf b = p := orderOf_eq_prime hbp hb1
-  have hcomm : ∀ (e : E) (c : Subgroup.zpowers b),
-      Commute (E.subtype e) ((Subgroup.zpowers b).subtype c) := by
-    rintro e ⟨c, k, rfl⟩
-    exact (hbc e e.2).zpow_right k
-  let f : E × Subgroup.zpowers b →* G :=
-    MonoidHom.noncommCoprod E.subtype (Subgroup.zpowers b).subtype hcomm
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨e, c⟩ hx
-    have hx' : (e : G) * c = 1 := hx
-    have hcE : (c : G) ∈ E := by
-      rw [eq_inv_of_mul_eq_one_right hx']
-      exact inv_mem e.2
-    have hc1 : c = 1 := by
-      by_contra hc
-      have htop := zpowers_eq_top_of_prime_card (G := Subgroup.zpowers b)
-        (by rw [Nat.card_zpowers, hbord]) hc
-      have hbmem : (⟨b, Subgroup.mem_zpowers b⟩ : Subgroup.zpowers b) ∈ Subgroup.zpowers c :=
-        htop ▸ Subgroup.mem_top _
-      obtain ⟨m, hm⟩ := hbmem
-      apply hbE
-      have : (c : G) ^ m = b := congrArg Subtype.val hm
-      rw [← this]
-      exact zpow_mem hcE m
-    rw [hc1, OneMemClass.coe_one, mul_one] at hx'
-    have he1 : e = 1 := Subtype.ext hx'
-    rw [he1, hc1]
-    rfl
-  have hEc := hE.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp.one_lt (A := E × Subgroup.zpowers b) ?_ ?_ ?_
-    f hf ?_
-  · rintro ⟨e₁, c₁⟩ ⟨e₂, c₂⟩
-    refine Prod.ext (mul_comm' e₁ e₂) ?_
-    obtain ⟨c₁, k₁, rfl⟩ := c₁
-    obtain ⟨c₂, k₂, rfl⟩ := c₂
-    exact Subtype.ext (Commute.zpow_zpow_self b k₁ k₂).eq
-  · rintro ⟨e, c⟩
-    refine Prod.ext (Subtype.ext (hE.2 e e.2)) ?_
-    obtain ⟨c, k, rfl⟩ := c
-    apply Subtype.ext
-    change (b ^ k) ^ p = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbp, one_zpow]
-  · rw [Nat.card_prod, hEcard, Nat.card_zpowers, hbord, pow_succ]
-  · rintro _ ⟨⟨e, c⟩, rfl⟩
-    exact H.mul_mem (hEH e.2) ((Subgroup.zpowers_le.mpr hbH) c.2)
 
 theorem step828OneA_holds
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal)
@@ -324,7 +272,7 @@ theorem step828OneA_holds
       intro e he
       obtain ⟨s, -, rfl⟩ := hmemE e he
       exact hcent _ s.2
-    have h3 := succ_le_pRank_of_commute_828 Nat.prime_three hE hEcard hbc hy3
+    have h3 := ComponentClassification.FooteLit.succ_le_open_pRank_of_commute Nat.prime_three hE hEcard hbc hy3
       (fun hyE => hyK (hEK hyE)) (hEK.trans hKN) ((Subgroup.centralizer_le_normalizer _) hyC)
     have h2 := CFSG.Quasithin.pRank_le_two_of_pCoreOf_ne_bot hyp.fsu.qtke hH2 Nat.prime_three
       (by norm_num)
@@ -347,7 +295,7 @@ theorem step828OneA_holds
     intro x w
     show (((eW.symm (conjAct (ch82U (fsuV T I) h) (Subgroup.inclusion hKN x) (eW w)) :
       ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I)))) : ↥(fsuV T I)) : G) = _
-    rw [heWs, CFSG.QuasithinUnique.Setup.coe_conjAct_apply, heW]
+    rw [heWs, F95gens_conjAct_apply, heW]
     rfl
   have hXalt := (hlu82_82 hLU82_holds hcard hrow hL0 hV hLN hC5 hAN hAL hAp hAe).2.1 hr
   have hXY : autSub (autOn (ch82LU L (ch82U (fsuV T I) h)) (fsuV T I))
@@ -358,7 +306,7 @@ theorem step828OneA_holds
     have hbLU : (b : G) ∈ ch82LU L (ch82U (fsuV T I) h) := Subgroup.mem_subgroupOf.mp hb
     refine ⟨⟨b, hLUK hbLU⟩, ?_⟩
     ext w
-    rw [hψ, resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [hψ, resHom_apply, ← hgb, F95gens_conjAct_apply]
   have hYp : ⁅ψ.range, ψ.range⁆ = ψ.range := by
     have hKp : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hK)
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
@@ -421,7 +369,7 @@ theorem step828OneA_holds
     have h1 := congrArg (fun φ : MulAut ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I))) =>
       (((φ (eW.symm ⟨u, hu⟩) : ↥(fixV (autOn (ch82A (fsuV T I) h) (fsuV T I)))) :
         ↥(fsuV T I)) : G)) hgψ
-    rw [resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply, hψ, heWs] at h1
+    rw [resHom_apply, ← hgb, F95gens_conjAct_apply, hψ, heWs] at h1
     calc u * ((b : G)⁻¹ * x) = (b : G)⁻¹ * (b * u * (b : G)⁻¹) * x := by group
       _ = (b : G)⁻¹ * (x * u * x⁻¹) * x := by rw [h1]
       _ = (b : G)⁻¹ * x * u := by group

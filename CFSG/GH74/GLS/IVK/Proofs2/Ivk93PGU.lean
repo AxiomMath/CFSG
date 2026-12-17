@@ -61,7 +61,7 @@ theorem Ivk93Cfg.exists_unitary {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : T
 theorem ivk93_u3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk93Empty (fun X _ => LieModel X .PSU 3 p f) := by
   intro p f hp hp2 hf J _ _ hJ x hx q L₁ L₂ h
-  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have : Finite (StatedProj (StatedSU (2 * 1 + 1) (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   obtain ⟨hud, A, hA, M₁, M₂, h₁, h₂, hne⟩ :=
     (h.of_equiv (J' := StatedProj (StatedSU (2 * 1 + 1) (p ^ f) K)) φ).exists_unitary hp hf hK

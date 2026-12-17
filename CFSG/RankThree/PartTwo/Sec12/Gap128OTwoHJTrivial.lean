@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Gap128OTwoHJCases
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.RankThree.PartTwo.Sec12.Gap128OTwoHJE8
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,10 +73,6 @@ theorem omegaOneCenter_ne_bot {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
   exact absurd hc' (by norm_num)
 
 theorem fin_three_sq : ∀ a : Multiplicative (Fin 3 → ZMod 2), a ^ 2 = 1 := by decide
-
-theorem card_fin_three : Nat.card (Multiplicative (Fin 3 → ZMod 2)) = 8 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
 
 theorem ker_eq_bot_of_localRank
     {Y : Type} [Group Y] [Finite Y] [Group.IsPerfect Y]
@@ -176,7 +174,7 @@ theorem ker_eq_bot_of_localRank
   ·
     obtain ⟨E, hE⟩ := Sylow.exists_subgroup_card_pow_prime 2 (n := 3)
       (by rw [hk]; exact pow_dvd_pow 2 hk3)
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := E)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := E)
       (fun a b => Subtype.ext (hZ₀comm a b)) (fun a => Subtype.ext (hZ₀sq a)) hE
     exact he8 fin_three_sq card_fin_three
       ((L.subtype.comp Z₀.subtype).comp (E.subtype.comp e.symm.toMonoidHom))

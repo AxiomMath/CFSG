@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallProductLocalCommutators
 public import CFSG.LocalAnalysis.SignalizerFunctor.ConjugateIntersections
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem incomplete_hall_product_local_core_commutator_facts (fixedActor target :
   change commutators ≤ target ∧ IsPGroup sylowPrime commutators ∧
     actor ≤ Subgroup.normalizer (commutators : Set GroupType) ∧
     localFactor ≤ Subgroup.normalizer (commutators : Set GroupType) ∧ ⁅commutators, localFactor⁆ = commutators
-  have contained : commutators ≤ target := commutator_le_of_normalizing target localFactor factor_normalized
+  have contained : commutators ≤ target := commutator_le_of_normalized target localFactor factor_normalized
   have factor_actor_normalized : actor ≤ Subgroup.normalizer (localFactor : Set GroupType) :=
     normalizer_inf_of_le actor _ _ datum.factor_compatible.1
       ((elementary_abelian_le_centralizer prime actor fixedActor datum.elementary fixedActor_le).trans Subgroup.le_normalizer)

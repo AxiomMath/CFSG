@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.Sporadic.HNSchreier.Algebra
 public import CFSG.Sporadic.Suz.Simple
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,11 +50,11 @@ theorem tabLy_five_aux {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') {y₁
     (hall : ∀ y : K', orderOf y = 5 → IsConj y y₁ ∨ IsConj y y₂) {u : K} (hu : orderOf u = 5) :
     ¬ 243 ∣ Nat.card ↥(centralizer ({u} : Set K)) := by
   have heu : orderOf (e u) = 5 := by rw [MulEquiv.orderOf_eq]; exact hu
-  rw [← card_centralizer_mulEquiv e u]
+  rw [← card_centralizer_map_equiv e u]
   rcases hall _ heu with h | h
-  · rw [CFSG.Sporadic.Recognition.LyonsSims.card_centralizer_eq_of_isConj h, c₁]
+  · rw [natCard_centralizer_eq_of_isConj h, c₁]
     norm_num
-  · rw [CFSG.Sporadic.Recognition.LyonsSims.card_centralizer_eq_of_isConj h, c₂]
+  · rw [natCard_centralizer_eq_of_isConj h, c₂]
     norm_num
 
 omit [Finite G] in

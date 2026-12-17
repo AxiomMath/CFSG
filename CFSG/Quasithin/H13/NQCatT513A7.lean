@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQCatT513Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
+import CFSG.Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import CFSG.Mathlib.Dynamics.PeriodicPts.Lemmas
 
 public section
 
@@ -17,7 +19,7 @@ theorem perm7_not_dvd (σ : Perm (Fin 7)) : ¬ 15 ∣ orderOf σ ∧ ¬ 21 ∣ o
   have htwo : ∀ a ∈ σ.cycleType, 2 ≤ a := fun a ha => Equiv.Perm.two_le_of_mem_cycleType ha
   have hp : ∀ p, p.Prime → p ∣ orderOf σ → ∃ a ∈ σ.cycleType, p ∣ a := fun p hp h => by
     rw [← Equiv.Perm.lcm_cycleType] at h
-    exact prime_dvd_of_dvd_lcm hp h
+    exact exists_mem_dvd_of_prime_dvd_lcm hp h
   constructor
   · intro h15
     obtain ⟨a, ha, h5⟩ := hp 5 (by norm_num) ((by norm_num : 5 ∣ 15).trans h15)
@@ -53,7 +55,7 @@ theorem cycOddPerm_alt7 :
   obtain ⟨i, hi, hZ⟩ := overgroup_Z (M := Dc ⊔ T7) le_sup_right
   have hYc : Nat.card ↥(Dc ⊔ T7) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
-    rw [← card_map_subtype, hZ, card_Z hi]
+    rw [← card_map_subtype, hZ, H23P4.card_lat_a7 hi]
   rw [hY, hT] at hYc
   obtain ⟨g, -, hgo⟩ := exists_orderOf_eq_card hcyc
   have hord : orderOf ((g : alternatingGroup (Fin 7)) : Perm (Fin 7)) = Nat.card ↥Dc := by

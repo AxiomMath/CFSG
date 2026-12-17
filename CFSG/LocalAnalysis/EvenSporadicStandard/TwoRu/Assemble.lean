@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -11,29 +13,9 @@ namespace CFSG.EvenSporadicStandard.TwoRu
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Sporadic.RuSchreier
   CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 
-theorem forall_eq_conj_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ α : MulAut X, ∃ g, α = MulAut.conj g) : ∀ α : MulAut Y, ∃ g, α = MulAut.conj g := by
-  intro α
-  obtain ⟨g, hg⟩ := h ((MulAut.congr e).symm α)
-  refine ⟨e g, ?_⟩
-  have := congrArg (MulAut.congr e) hg
-  rw [MulEquiv.apply_symm_apply] at this
-  rw [this]
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem exists_surjection_ker_eq {L Y : Type*} [Group L] [Group Y] {N : Subgroup L} [N.Normal]
-    (f : L ⧸ N ≃* Y) : ∃ q : L →* Y, Function.Surjective q ∧ q.ker = N := by
-  refine ⟨f.toMonoidHom.comp (QuotientGroup.mk' N),
-    f.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
-  ext x
-  simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    QuotientGroup.mk'_apply]
-  rw [map_eq_one_iff _ f.injective, QuotientGroup.eq_one_iff]
-
 theorem allInner_of_mulEquiv_ruP
     {Y : Type*} [Group Y] (f : ruP ≃* Y) : ∀ α : MulAut Y, ∃ g, α = MulAut.conj g :=
-  forall_eq_conj_of_mulEquiv' f fun α => mulAut_inner α
+  forall_eq_conj_of_mulEquiv f fun α => mulAut_inner α
 
 theorem nonempty_mulEquiv_ruP_of_isSporadic
     {Y : Type} [Group Y]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.PSL2Table
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,18 +49,6 @@ theorem mul_self_of_card_two (hZ : Nat.card Z = 2) (a : Z) : a * a = 1 := by
   rw [← sq, ← hZ]
   exact pow_card_eq_one'
 
-omit [Fintype Z] [DecidableEq Z] in
-theorem eq_of_ne_one_of_card_two (hZ : Nat.card Z = 2) {a b : Z} (ha : a ≠ 1) (hb : b ≠ 1) :
-    a = b := by
-  obtain ⟨x, y, hxy, hxy'⟩ := Nat.card_eq_two_iff.mp hZ
-  have hmem : ∀ z : Z, z = x ∨ z = y := by
-    intro z
-    have : z ∈ ({x, y} : Set Z) := by rw [hxy']; trivial
-    simpa using this
-  have h1 : (1 : Z) = x ∨ (1 : Z) = y := hmem 1
-  rcases hmem a with rfl | rfl <;> rcases hmem b with rfl | rfl <;> rcases h1 with h | h
-  all_goals first | rfl | exact (ha h.symm).elim | exact (hb h.symm).elim
-
 omit [Fintype Z] in
 theorem signChar_mul (hZ : Nat.card Z = 2) (a b : Z) :
     signChar Z (a * b) = signChar Z a * signChar Z b := by
@@ -69,7 +58,7 @@ theorem signChar_mul (hZ : Nat.card Z = 2) (a b : Z) :
   · simp [ha, hb]
   · simp [ha, hb]
   · have hab : a * b = 1 := by
-      rw [eq_of_ne_one_of_card_two hZ hb ha] at *
+      rw [cxw_eq_of_ne_one hZ hb ha] at *
       exact mul_self_of_card_two hZ a
     simp [ha, hb, hab]
 

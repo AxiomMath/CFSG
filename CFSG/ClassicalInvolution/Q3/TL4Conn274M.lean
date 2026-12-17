@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn274MLift
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Main
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 
 public section
 
@@ -51,7 +52,7 @@ theorem dConnected_secFam_of_eight {n : ℕ} (h5 : TightSec5CliqueR r n) (h : Ty
     have hS' : IsSylow2In (e j).1 (M i) := by
       rw [← hMM]
       exact hMS j
-    exact hne i j hij (eq_of_commutes_isSylow2In (hMS i) hS' (hcm i j hij)).symm
+    exact hne i j hij (T8.eq_of_commutes_isSylow2InE (hMS i) hS' (hcm i j hij)).symm
   have himg : ∀ i j, i ≠ j → secImg Ω x (M i) ≠ secImg Ω x (M j) := fun i j hij =>
     secImg_ne h (hMX i) (hMX j) (hzi i) (hzi j) (hcm i j hij _ (hziX i) _ (hziX j))
       (hzne i j hij)
@@ -87,7 +88,7 @@ theorem TightStd8R.oddCoreOf_layerY_le_H274 (hs : TightStd8R r n Rd Sd z J S R T
   have h := TightLargeHypR.typeRFam hs.large
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore Rd)) := hs.hyp
   have hRsyl : IsSylow2In R (tightCore Rd) :=
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ hs.hR.1
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRsyl.1 hRsyl.2.1 (by omega)
   have hzz₂ : z * z₂ = z₂ * z := hcomm z hzR z₂ hz₂X
@@ -96,7 +97,7 @@ theorem TightStd8R.oddCoreOf_layerY_le_H274 (hs : TightStd8R r n Rd Sd z J S R T
   have hM₂K : M₂ ≠ tightCore Rd := by
     intro he
     rw [he] at hX₂M₂
-    exact hRX₂ (eq_of_commutes_isSylow2In hRsyl hX₂M₂ hcomm).symm
+    exact hRX₂ (T8.eq_of_commutes_isSylow2InE hRsyl hX₂M₂ hcomm).symm
   have hM₂nbr : M₂ ∈ omegaNbr (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) :=
     ⟨hM₂.1, hM₂K, X₂, hX₂, hX₂M₂.1, hX₂N⟩
   have hzne : z ≠ z₂ := ne_of_mem_omegaNbr hs.noTwins hM₂nbr hs.hz hz₂
@@ -106,7 +107,7 @@ theorem TightStd8R.oddCoreOf_layerY_le_H274 (hs : TightStd8R r n Rd Sd z J S R T
   have hHz₂ : Subgroup.centralizer ({z₂} : Set Y) ≤
       H274 (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) z :=
     ((h.tight M₂ hM₂.1 z₂ hz₂).trans (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hs.mem
-      (mem_dComp_of_mem_omegaNbr hM₂nbr))).trans (sigmaNorm_le_H274 _ z)
+      (T7A.mem_dComp_of_mem_omegaNbr hM₂nbr))).trans (sigmaNorm_le_H274 _ z)
   exact oddCoreOf_layerY_le_of_good_pair hΩ.conjInvariant hs.hz.sq hz₂.sq hzz₂ hs.hz.ne_one
     hz₂.ne_one hzne (Subgroup.mem_centralizer_singleton_iff.mpr (hRx z hzR).symm)
     (Subgroup.mem_centralizer_singleton_iff.mpr (hX₂x z₂ hz₂X).symm) hHz hHz₂
@@ -134,7 +135,7 @@ theorem TightStd8R.centralizer_le_H274_of_eight (h5 : TightSec5CliqueR r n)
     hs.large.card ▸ TL4.natCard_secQuot_lt hnc
   have hconn := dConnected_secFam_of_eight h5 h hn S₂ hcount hcent
   have hRsyl : IsSylow2In R (tightCore Rd) :=
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ hs.hR.1
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRsyl.1 hRsyl.2.1 (by omega)
   have hRx : ∀ y ∈ R, x * y = y * x := hcent R hs.hR.1 hRS₂

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Cfg
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -218,25 +220,6 @@ private theorem nine3_sl2_exists_ne_one (F : Type) [Field F] :
     have h10 : (1 : F) = 0 := by simp at h01
     exact one_ne_zero h10
 
-private theorem nine3_swap_fixed_four {k l n : Fin m} (hkl : k ≠ l)
-    (h : Equiv.swap k l n = n) : n ≠ k ∧ n ≠ l := by
-  constructor
-  · intro hnk
-    rw [hnk, Equiv.swap_apply_left] at h
-    exact hkl h.symm
-  · intro hnl
-    rw [hnl, Equiv.swap_apply_right] at h
-    exact hkl h
-
-private theorem nine3_swap_mul_comm_of_disjoint {k l k' l' : Fin m}
-    (hk1 : k ≠ k') (hk2 : k ≠ l') (hl1 : l ≠ k') (hl2 : l ≠ l') :
-    Equiv.swap k l * Equiv.swap k' l' = Equiv.swap k' l' * Equiv.swap k l := by
-  ext x
-  simp only [Equiv.Perm.mul_apply]
-  by_cases hx1 : x = k <;> by_cases hx2 : x = l <;>
-    by_cases hx3 : x = k' <;> by_cases hx4 : x = l' <;>
-    simp_all [Equiv.swap_apply_def, hk1.symm, hk2.symm, hl1.symm, hl2.symm]
-
 private theorem nine3_wr_comm_of_disjoint {k l k' l' : Fin m} (_hkl : k ≠ l) (hk'l' : k' ≠ l')
     (hk1 : k ≠ k') (hk2 : k ≠ l') (hl1 : l ≠ k') (hl2 : l ≠ l') (y y' : L) :
     nine3_wr k l y * nine3_wr k' l' y' = nine3_wr k' l' y' * nine3_wr k l y := by
@@ -256,7 +239,7 @@ private theorem nine3_wr_comm_of_disjoint {k l k' l' : Fin m} (_hkl : k ≠ l) (
               hk'l'.symm]
           · simp [h1, h2, h3, h4, Equiv.swap_apply_of_ne_of_ne h1 h2,
               Equiv.swap_apply_of_ne_of_ne h3 h4]
-  · exact nine3_swap_mul_comm_of_disjoint hk1 hk2 hl1 hl2
+  · exact LieType.Universal.Unitary.swap_mul_swap_comm hk1 hk2 hl1 hl2
 
 theorem nine3_prop710_wreath {n m : ℕ} (_hn : 1 < n) {F : Type} [Field F] [Finite F]
     (_hF : Nat.card F = 2 ^ n)
@@ -419,10 +402,10 @@ theorem nine3_prop710_wreath {n m : ℕ} (_hn : 1 < n) {F : Type} [Field F] [Fin
         nine3_swap_commute_apply_eq_self hklv.symm hkle
           (by simpa [Equiv.swap_comm] using hcomm_ev)
           (by simpa [Equiv.swap_comm] using hev_ne)
-      obtain ⟨hk1, hk2⟩ := nine3_swap_fixed_four hkla hfix_ak
-      obtain ⟨hl1, hl2⟩ := nine3_swap_fixed_four hkla hfix_al
-      obtain ⟨hk1', hk2'⟩ := nine3_swap_fixed_four hkle hfix_ek
-      obtain ⟨hl1', hl2'⟩ := nine3_swap_fixed_four hkle hfix_el
+      obtain ⟨hk1, hk2⟩ := zs4d_ne_of_swap_eq hkla hfix_ak
+      obtain ⟨hl1, hl2⟩ := zs4d_ne_of_swap_eq hkla hfix_al
+      obtain ⟨hk1', hk2'⟩ := zs4d_ne_of_swap_eq hkle hfix_ek
+      obtain ⟨hl1', hl2'⟩ := zs4d_ne_of_swap_eq hkle hfix_el
       obtain ⟨x, hx⟩ := nine3_sl2_exists_ne_one F
       refine ⟨nine3_wr k_v l_v (y_v * x),
         hc.trans (nine3_isConj_wr_of_swap hij hklv (y_v * x)), ?_, ?_, ?_⟩
@@ -483,10 +466,10 @@ theorem nine3_prop710_wreath {n m : ℕ} (_hn : 1 < n) {F : Type} [Field F] [Fin
       nine3_swap_commute_apply_eq_self hklv.symm hkle
         (by simpa [Equiv.swap_comm] using hcomm_ev)
         (by simpa [Equiv.swap_comm] using hev_ne)
-    obtain ⟨hk1, hk2⟩ := nine3_swap_fixed_four hkla hfix_ak
-    obtain ⟨hl1, hl2⟩ := nine3_swap_fixed_four hkla hfix_al
-    obtain ⟨hk1', hk2'⟩ := nine3_swap_fixed_four hkle hfix_ek
-    obtain ⟨hl1', hl2'⟩ := nine3_swap_fixed_four hkle hfix_el
+    obtain ⟨hk1, hk2⟩ := zs4d_ne_of_swap_eq hkla hfix_ak
+    obtain ⟨hl1, hl2⟩ := zs4d_ne_of_swap_eq hkla hfix_al
+    obtain ⟨hk1', hk2'⟩ := zs4d_ne_of_swap_eq hkle hfix_ek
+    obtain ⟨hl1', hl2'⟩ := zs4d_ne_of_swap_eq hkle hfix_el
     obtain ⟨x, hx⟩ := nine3_sl2_exists_ne_one F
     refine ⟨nine3_wr k_v l_v (y_v * x),
       hc.trans (nine3_isConj_wr_of_swap hij hklv (y_v * x)), ?_, ?_, ?_⟩

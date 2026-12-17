@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBSeven
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndOddLayer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -34,13 +35,13 @@ theorem bar_centralizer_equiv (hyM : y ∈ M) (hy2 : y ^ 2 = 1) :
   refine ⟨?_, ?_⟩
   · change Nonempty (Bar (centralizer ({π y'} : Set (↥M ⧸ pPrimeCore 2 ↥M))) ≃* _)
     rw [hCbar, ← hYmap]
-    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π not_two_dvd_card_ker_mk' Y'
+    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π GSThmB.OddQuot.not_two_dvd_card_ker Y'
     obtain ⟨e₂⟩ := nonempty_bar_map_equiv M.subtype (not_two_dvd_card_ker_subtype M) Y'
     exact ⟨e₁.trans e₂.symm⟩
   · change Nonempty (Bar (GSThmB.layerIn (centralizer ({π y'} : Set (↥M ⧸ pPrimeCore 2 ↥M)))) ≃* _)
-    rw [hCbar, ← hYmap, ← GSThmB.OddQuot.map_layerIn π not_two_dvd_card_ker_mk' Y',
+    rw [hCbar, ← hYmap, ← GSThmB.OddQuot.map_layerIn π GSThmB.OddQuot.not_two_dvd_card_ker Y',
       ← GSThmB.OddQuot.map_layerIn M.subtype (not_two_dvd_card_ker_subtype M) Y']
-    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π not_two_dvd_card_ker_mk' (GSThmB.layerIn Y')
+    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π GSThmB.OddQuot.not_two_dvd_card_ker (GSThmB.layerIn Y')
     obtain ⟨e₂⟩ := nonempty_bar_map_equiv M.subtype (not_two_dvd_card_ker_subtype M)
       (GSThmB.layerIn Y')
     exact ⟨e₁.trans e₂.symm⟩
@@ -156,7 +157,7 @@ theorem dvd_card_of_le (hJ : JLayer hs π)
         (zpowers (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) := by
       rw [disjoint_iff, eq_bot_iff]
       intro g hg
-      rcases eq_one_or_eq_of_mem_zpowers hβ1 (mem_inf.mp hg).2 with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two hβ1 (mem_inf.mp hg).2 with h | h
       · exact (mem_bot).mpr h
       · exact absurd (h ▸ (mem_inf.mp hg).1) hbE
     have hn : zpowers (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ≤

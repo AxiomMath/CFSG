@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.SetupCore
 public import CFSG.GH74.Generic.S1.Exo.Growth
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ theorem iso_xbar_eq_neg (mo : ModelOps S) {y : G} (D : LayerData y S) (hy : orde
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (xbar_comm y (g : CentralizerBar y))
-  have h1 := (mem_center_iff_of_mulEquiv D.iso _).2 hz
+  have h1 := (mem_center_iff_equiv D.iso _).2 hz
   rcases (mo.neg_center _).1 h1 with h | h
   · exfalso
     have : (⟨xbar y, hxK⟩ : ↥D.K) = 1 := D.iso.injective (by rw [h, map_one])

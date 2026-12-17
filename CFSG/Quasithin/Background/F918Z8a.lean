@@ -74,11 +74,6 @@ theorem d321a_conjAutSub_mul (a b : MulAut W) (X : Subgroup (MulAut W)) :
   have e : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
   rw [e]
 
-theorem d321a_conjAutSub_inj {a : MulAut W} {X Y : Subgroup (MulAut W)}
-    (h : conjAutSub a X = conjAutSub a Y) : X = Y := by
-  have := congrArg (conjAutSub a⁻¹) h
-  rwa [conjAutSub_inv_conjAutSub, conjAutSub_inv_conjAutSub] at this
-
 theorem d321a_mem_normalizer_iff {g : MulAut W} {X : Subgroup (MulAut W)} :
     g ∈ Subgroup.normalizer (X : Set (MulAut W)) ↔ conjAutSub g X = X :=
   Subgroup.mem_normalizer_iff_map_conj_eq
@@ -86,16 +81,6 @@ theorem d321a_mem_normalizer_iff {g : MulAut W} {X : Subgroup (MulAut W)} :
 theorem d321a_card_conjAutSub (g : MulAut W) (X : Subgroup (MulAut W)) :
     Nat.card ↥(conjAutSub g X) = Nat.card ↥X :=
   Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem d321a_le_stabSub_of_inv {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ∀ x ∈ X, ∀ w ∈ U, x w ∈ U) : X ≤ stabSub U := by
-  intro x hx u
-  refine ⟨fun hxu => ?_, h x hx u⟩
-  have := h x⁻¹ (X.inv_mem hx) (x u) hxu
-  simpa using this
-
-theorem d321a_fixV_sup (X Y : Subgroup (MulAut W)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
 
 theorem d321a_commOf_eq_commSub (H : Subgroup (MulAut W)) (I : Subgroup W) :
     XMod.commOf ↥H I = commSub I H := by
@@ -107,11 +92,6 @@ theorem d321a_commOf_eq_commSub (H : Subgroup (MulAut W)) (I : Subgroup W) :
     exact ⟨a, a.2, l, hl, rfl⟩
   · rintro ⟨x, hx, w, hw, rfl⟩
     exact ⟨⟨x, hx⟩, w, hw, rfl⟩
-
-theorem d321a_commV_stable {L : Subgroup (MulAut W)} {m : MulAut W}
-    (hm : m ∈ Subgroup.normalizer (L : Set (MulAut W))) {u : W} (hu : u ∈ commV L) :
-    m u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hm hu
 
 def d321a_actTriv (V C : Subgroup W) : Subgroup (MulAut W) where
   carrier := {x | x ∈ stabSub V ∧ ∀ v ∈ V, x v * v⁻¹ ∈ C}
@@ -161,7 +141,7 @@ theorem d321_comm_eq (hstd : D3Std M Mp T L V) (hMp : Mp = L ⊔ conjAutSub t L)
     exact hirr.2.2.1
   have hstab : L ⊔ conjAutSub t L ≤ stabSub V := by
     rw [← hMp]
-    exact d321a_le_stabSub_of_inv hinv
+    exact RonanD34.leStab_of_inv hinv
   have hLMp : L ≤ Mp := by
     rw [hMp]
     exact le_sup_left
@@ -295,7 +275,7 @@ theorem d321a_core
       _ = commV L := (commV_eq_commSub L).symm
   have hU0comm : U₀ ≤ commV L := by
     refine hU0le _ fun m hm v hv => ?_
-    exact d321a_commV_stable (Subgroup.mem_inf.mp hm).2 (hVU hv)
+    exact LRed4.commV_invariant_of_normalizer (Subgroup.mem_inf.mp hm).2 (hVU hv)
   have hU0L : ∀ l ∈ L, ∀ u ∈ U₀, l u ∈ U₀ := by
     intro l hl u hu
     have hlP : l ∈ M ⊓ Subgroup.normalizer (L : Set (MulAut W)) :=
@@ -345,7 +325,7 @@ theorem d321a_core
     rw [map_mul, map_mul, hbL b hb l hl, hc' l (hLMp hl), hc l (hLMp hl)] at h1
     exact mul_right_cancel (h1.trans (hbc.trans hac.symm))
   have ha' : a ∈ fixV Mp := by
-    rw [hMp, d321a_fixV_sup]
+    rw [hMp, LocalAnalysis.RankThreeUC.fixV_sup_RT]
     exact ⟨haL, hU0Lt ha⟩
   rw [← hac]
   exact (fixV Mp).mul_mem ha' hc
@@ -368,5 +348,43 @@ theorem d321_struct (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     (d321_comm_eq hstd hMp htriv) htriv
 
 end Helpers
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
+
+public theorem d321d_perm (hL38 : D3L38) (hstd : D3Std M Mp T L V)
+    (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))
+    (hMp : Mp = L ⊔ conjAutSub t L) :
+    ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L := by
+  obtain ⟨hA38, hcomm, -, -⟩ := hL38 W M Mp T L V hstd t htT htL hMp
+  have hLs : IsSimpleGroup ↥L := Vol2Native.L122A.isSimpleGroup_of_a38Types hA38
+  have hD := hstd.hyp
+  have hnab : ∃ a b : ↥L, a * b ≠ b * a := by
+    obtain ⟨a, b, hab⟩ := hD.quasi.2.2
+    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
+    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
+    exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
+  exact fun g hg => d321a_perm hLs hnab hcomm hMp hD.Mp_normal hg
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] {M : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {t : MulAut W}
+
+public theorem d321e_perm_Lt
+    (hperm : ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L) (htM : t ∈ M)
+    (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W))) {m : MulAut W} (hm : m ∈ M)
+    (hmL : conjAutSub m L = L) : conjAutSub m (conjAutSub t L) = conjAutSub t L := by
+  rcases hperm (m * t) (M.mul_mem hm htM) with h | h
+  · exfalso
+    apply htL
+    rw [d321a_conjAutSub_mul] at h
+    exact d321a_mem_normalizer_iff.mpr (d321a_conjAutSub_inj (h.trans hmL.symm))
+  · rwa [d321a_conjAutSub_mul] at h
 
 end CFSG.Quasithin

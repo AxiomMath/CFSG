@@ -19,7 +19,7 @@ theorem cube_le_of_index_five {P : Type*} [Group P] [Finite P] (A : Subgroup P) 
     (E : Subgroup P) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ 5 = 1)
     (hc : Nat.card E = 5 ^ 3) : E ≤ A := by
   by_contra hnot
-  obtain ⟨y, hyE, hyA⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨y, hyE, hyA⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hrel : A.relIndex E = 5 := by
     have hdvd : A.relIndex E ∣ A.index := Subgroup.relIndex_dvd_index_of_normal A E
     rw [hidx] at hdvd
@@ -70,20 +70,6 @@ theorem exists_conj_le_of_factorization_eq {G : Type*} [Group G] [Finite G] (p :
   obtain ⟨h, -, hh⟩ := Subgroup.mem_map.1 h2
   rw [← hh]
   exact h.2
-
-theorem factorization_five_eq_of_ordProj {q : ℕ} (C N : ℕ)
-    (hC : ordProj[5] C = 5 * ordProj[5] ((q * q + 1) ^ 4)) (hN : N = (q * q + 1) ^ 4 * 5) :
-    N.factorization 5 = C.factorization 5 := by
-  have h0 : (q * q + 1) ^ 4 ≠ 0 := by positivity
-  have h2 : ordProj[5] N = ordProj[5] ((q * q + 1) ^ 4) * 5 := by
-    rw [hN, Nat.ordProj_mul 5 h0 (by norm_num)]
-    have : ordProj[5] 5 = 5 := by
-      simpa using Nat.ordProj_self_pow (p := 5) (k := 1) Nat.prime_five
-    rw [this]
-  have h3 : 5 ^ N.factorization 5 = 5 ^ C.factorization 5 := by
-    show ordProj[5] N = ordProj[5] C
-    rw [h2, hC, mul_comm]
-  exact Nat.pow_right_injective (by norm_num) h3
 
 end Four
 

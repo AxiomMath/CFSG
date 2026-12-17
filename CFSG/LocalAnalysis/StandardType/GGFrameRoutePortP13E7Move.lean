@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP13E7Hyp
 import CFSG.LocalAnalysis.StandardType.GGFinModelG5Orbit
 import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionE7
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -57,7 +58,7 @@ private theorem p13e7Aux_exists_conj_tE_eq_of_torusWord (hK : Nat.card K = 2)
   obtain ⟨n, hn⟩ := exists_adjointMap_eq_of_frob (Or.inl rfl)
     (adjointMap_frob_conj_langElt hK frameE7 frameE7_reflections
       TableBExc.Three.cartan_symm_E7
-      (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three det_cartan_E7 (by norm_num))
+      (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.LieType.Chevalley.det_cartan_E7 (by norm_num))
       (TableBExc.card_torusPow_E7 (K := L) Nat.prime_three
         (three_dvd_natCard_ext_sub_one hK)) hωo
       (m := m) (CFSG.LieType.Chevalley.canonicalRep_mem_monomialSubgroup L

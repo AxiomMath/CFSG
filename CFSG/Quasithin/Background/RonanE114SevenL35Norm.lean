@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE114SevenL35Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,7 +52,7 @@ theorem x1_conj_s35 : x1 * s35 * x1⁻¹ = (u35 ^ 2)⁻¹ := by decide
 theorem p23_mem_normalizer35 :
     p23 ∈ Subgroup.normalizer
       ((modelBase sylowS35 e35 : Subgroup SL(3, ZMod 5)) : Set SL(3, ZMod 5)) := by
-  apply mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   rw [modelBase_eq35] at hx ⊢
   refine conj_mem_closure_L35 ({u35, v35} : Set SL(3, ZMod 5)) p23 ?_ hx
@@ -65,7 +66,7 @@ theorem p23_mem_normalizer35 :
 theorem c3_mem_normalizer35 :
     c3 ∈ Subgroup.normalizer
       ((modelBase sylowS35 e35 : Subgroup SL(3, ZMod 5)) : Set SL(3, ZMod 5)) := by
-  apply mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   rw [modelBase_eq35] at hx ⊢
   refine conj_mem_closure_L35 ({u35, v35} : Set SL(3, ZMod 5)) c3 ?_ hx
@@ -79,7 +80,7 @@ theorem c3_mem_normalizer35 :
 theorem x1_mem_normalizer35 :
     x1 ∈ Subgroup.normalizer
       ((modelV sylowS35 e35 : Subgroup SL(3, ZMod 5)) : Set SL(3, ZMod 5)) := by
-  apply mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   rw [modelV_eq35] at hx ⊢
   refine conj_mem_closure_L35 ({u35 * v35, u35 ^ 2, s35} : Set SL(3, ZMod 5)) x1 ?_ hx

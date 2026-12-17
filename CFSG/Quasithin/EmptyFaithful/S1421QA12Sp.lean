@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12Lin
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,8 +66,8 @@ theorem sp_false_01 {π : StatedSp 2 K →* X} (h : SpData π) (hK : 4 ≤ Nat.c
         perfectCore ((Q2 K 0).map π) =
       Subgroup.normalizer (((unipotent 2 K).map π : Subgroup X) : Set X) ⊓
         perfectCore ((Q2 K 1).map π)) : False := by
-  obtain ⟨u, hu⟩ := exists_unit_ne_one hK
-  have hK4 := exists_finset_card_four hK
+  obtain ⟨u, hu⟩ := exists_units_ne_one_of_four_le hK
+  have hK4 := exists_finset_four hK
   have ht0 : spLevi 0 (F146Field.Case2b.diagSL u) ∈ perfectCore (Q2 K 0) :=
     spLevi_mem_perfectCore hK4 0 _
   have h1 : π (spLevi 0 (F146Field.Case2b.diagSL u)) ∈ perfectCore ((Q2 K 0).map π) := by
@@ -116,7 +120,7 @@ theorem false_of_isPSp4 {n : ℕ} (hn : 2 ≤ n) (hX : IsPSp4 2 n X) {U P P' : S
     rfl
   have hVπ : (unipotent 2 K).map π = U := by
     rw [hπU, ← hφU]
-    exact map_equiv_symm_map φ U
+    exact map_symm_map_mulEquiv φ U
   have hQ : ∀ j : Fin 2, (Q2 K j).map π =
       (projStabilizer 2 K (flag 2 K ((j : ℕ) + 1))).map φ.symm.toMonoidHom := fun j => by
     rw [hπ, ← Subgroup.map_map]

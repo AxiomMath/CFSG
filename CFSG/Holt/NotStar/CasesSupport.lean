@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,11 +34,11 @@ theorem not_mem_commutator_of_index_two {P Q : Subgroup X} (hP : IsPGroup 2 P)
       by_cases htQ : t ∈ Q
       · exact ⟨0, by simpa using htQ⟩
       · exact ⟨1, by
-          simpa using CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hQidx haP ht haQ htQ⟩⟩
+          simpa using inv_mul_mem_of_not_mem hQidx haP ht haQ htQ⟩⟩
     haP haQ (fun g k _ => by
       rw [pow_mul, pow_two, ha2, one_pow, mul_one, inv_mul_cancel]
       exact one_mem _)
-    (fun g hgP _ => Or.inr (CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hQidx haP hgP haQ
+    (fun g hgP _ => Or.inr (inv_mul_mem_of_not_mem hQidx haP hgP haQ
       (hconj g)))
   · obtain ⟨N, hN, hcyc, -, haN⟩ := h
     intro hc

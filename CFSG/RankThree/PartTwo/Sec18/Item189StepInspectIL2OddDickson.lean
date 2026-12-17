@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIL2OddTorus
 import CFSG.RankThree.PartTwo.Sec18.Item189StepL16Omega
 import CFSG.Walter.PSL2Facts.OddMaximal
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +35,7 @@ theorem eq_top_l2odd189 (hp2 : p ≠ 2) (hp3 : p ≠ 3)
   have hK : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
   have hT4 := card_sylow_eq_four_l2odd189 hp2 hp3 hf hT hx hxT
   have h8 := mod_eight_l2odd189 hp2 hf hT hT4
-  have hfodd : Odd f := CFSG.Walter.odd_of_pow_mod_eight hpodd h8
+  have hfodd : Odd f := odd_of_pow_mod_eight hpodd h8
   obtain ⟨hTc, -⟩ := not_isCyclic_sylow_l2odd189 hp2 hf hT
   have hT2 : IsPGroup 2 T := IsPGroup.of_card hT
   have hp5 : 5 ≤ p := by
@@ -60,13 +65,13 @@ theorem eq_top_l2odd189 (hp2 : p ≠ 2) (hp3 : p ≠ 3)
       have h : w⁻¹ * x⁻¹ * w = x := by rw [← hwx]; group
       calc w⁻¹ * x * w = (w⁻¹ * x⁻¹ * w)⁻¹ := by group
         _ = x⁻¹ := by rw [h]
-    refine hN (mem_normalizer_zpowers189 ?_ ?_)
+    refine hN (mem_normalizer_zpowers_of_conj ?_ ?_)
     · rw [hwx]
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers x)
     · rw [h1]
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers x)
   have hyH : y ∈ H := by
-    refine hN (mem_normalizer_zpowers189 ?_ ?_)
+    refine hN (mem_normalizer_zpowers_of_conj ?_ ?_)
     · rw [hyx, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers x
     · rw [mul_assoc, ← hyx, inv_mul_cancel_left]
@@ -98,7 +103,7 @@ theorem eq_top_l2odd189 (hp2 : p ≠ 2) (hp3 : p ≠ 3)
   ·
     exfalso
     rw [pow_mul'] at h16
-    have := CFSG.Walter.sq_mod_sixteen_of_mod_eight h8
+    have := sq_mod_sixteen h8
     omega
   ·
     by_cases hq : p ^ f = 5
@@ -112,7 +117,7 @@ theorem eq_top_l2odd189 (hp2 : p ≠ 2) (hp3 : p ≠ 3)
       have hk6 : 6 ≤ orderOf y := by omega
       have hko : orderOf (e ⟨y, hyH⟩) = orderOf y := by
         rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
-      rcases CFSG.Walter.alternatingGroup_five_pow_eq_one (e ⟨y, hyH⟩) with h | h | h <;>
+      rcases alt_five_orders (e ⟨y, hyH⟩) with h | h | h <;>
       · have := Nat.le_of_dvd (by norm_num) (hko ▸ orderOf_dvd_of_pow_eq_one h)
         omega
   · have := hPn

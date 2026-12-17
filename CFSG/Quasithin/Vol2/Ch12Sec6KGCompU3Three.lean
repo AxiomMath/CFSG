@@ -8,6 +8,8 @@ public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompDescend
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompL3Small
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsAction
 
 public section
 
@@ -18,30 +20,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LinearGroups.UnitaryThreeOverNine Matrix
 
 variable {F : Type} [Field F]
-
-theorem card_centralizer_su33 (hF : Nat.card F = 9) {a : ↥(StatedSU 3 3 F)}
-    (ha : orderOf a = 2) :
-    Nat.card (Subgroup.centralizer ({a} : Set ↥(StatedSU 3 3 F))) = 96 := by
-  have h := unitaryFieldData_of_card hF
-  have hv : gramForm h (1 : Matrix (Fin 3) (Fin 3) F) ![1, 0, 0] ![1, 0, 0] ≠ 0 := by
-    rw [gramForm_e0_left]
-    exact one_ne_zero
-  obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_of_orderOf_eq_two hF ha
-    (tauLine h hF (lineOf _ hv)).2)
-  rw [← card_centralizer_tauLine (h := h) (hF := hF) (L₀ := lineOf _ hv) rfl, ← hc]
-  refine Nat.card_congr
-    { toFun := fun x => ⟨c * x * c⁻¹, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      invFun := fun y => ⟨c⁻¹ * y * c, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      left_inv := fun x => Subtype.ext (by simp only; group)
-      right_inv := fun y => Subtype.ext (by simp only; group) }
-  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    calc c * x * c⁻¹ * (c * a * c⁻¹) = c * (x * a) * c⁻¹ := by group
-      _ = c * (a * x) * c⁻¹ := by rw [hx]
-      _ = c * a * c⁻¹ * (c * x * c⁻¹) := by group
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    calc c⁻¹ * y * c * a = c⁻¹ * (y * (c * a * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * a * c⁻¹ * y) * c := by rw [hy]
-      _ = a * (c⁻¹ * y * c) := by group
 
 omit [Field F] in
 theorem charP_three_of_card_nine [Field F] (hF : Nat.card F = 9) : CharP F 3 := by
@@ -209,7 +187,7 @@ theorem not_autConf_su33 (hF : Nat.card F = 9) {ν : MulAut ↥(StatedSU 3 3 F)}
   obtain ⟨l, hl⟩ := CFSG.QuasithinUnique.Ch1.oddAutInner_psu3 Nat.prime_three (by norm_num) hm ν
     (apply_apply_of_sq h.sq) h.exists_sylow_fixed
   obtain ⟨hl2, hfix⟩ := h.involution_of_inner hZ hl
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hPin : Pb ≤ (MulAut.conj : ↥(StatedSU 3 3 F) →* MulAut ↥(StatedSU 3 3 F)).range :=
     fun π hπ => mem_range_conj_su33 hF (h.elem.2 π hπ)
   have hE9 : Nat.card (Pb.comap
@@ -219,7 +197,7 @@ theorem not_autConf_su33 (hF : Nat.card F = 9) {ν : MulAut ↥(StatedSU 3 3 F)}
       Subgroup.centralizer ({l} : Set ↥(StatedSU 3 3 F)) := fun e he =>
     (hfix e).mp (h.fix_of_mem_innerPart hZ (h.le he))
   have hdvd := Subgroup.card_dvd_of_le hEC
-  rw [hE9, card_centralizer_su33 hF hl2] at hdvd
+  rw [hE9, NQBlock.card_centralizer_of_orderOf_eq_two hF hl2] at hdvd
   norm_num at hdvd
 
 variable {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}

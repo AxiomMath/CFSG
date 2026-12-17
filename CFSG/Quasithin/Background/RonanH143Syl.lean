@@ -10,11 +10,6 @@ namespace CFSG.Quasithin.RonanH143
 
 open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.Mathieu.H16Pf CFSG.Quasithin
 
-theorem mem_conjSubg_sylw {c x : P24} {A : Subgroup P24} :
-    x ∈ conjSubg c A ↔ c⁻¹ * x * c ∈ A := by
-  unfold conjSubg
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem P2_le_mog22plus_sylw : P2 ≤ mog22plus := by
   rintro x ⟨y, hy, rfl | rfl⟩
   · exact mog22_le_mog22plus (PO_le_mog22 hy)
@@ -82,7 +77,7 @@ theorem exists_conj_of_isSylowIn_sylw {Γ T Q : Subgroup P24} (hT : IsSylowIn 2 
     simpa only [Sylow.coe_subgroup_smul, IsSylowIn.coe_toSylow] using h
   refine ⟨(g : P24), g.2, ?_⟩
   ext x
-  rw [mem_conjSubg_sylw]
+  rw [mem_conjSubg_iff]
   constructor
   · intro hx
     have e : (g : P24) * ((g : P24)⁻¹ * x * (g : P24)) * (g : P24)⁻¹ = x := by group

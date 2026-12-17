@@ -15,6 +15,9 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
 public import CFSG.Certificates.Kernel.Spor.ClassOneH
 public import Certificates.Kernel.LocalQT.HSAut.F4146
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Misc.RuInvCov
 
 set_option maxRecDepth 400000
 
@@ -29,11 +32,6 @@ open CFSG.Quasithin.B45Exc.HS CFSG.Quasithin.B45Exc.Tab CFSG.QuasithinUnique.Set
 open CFSG.KLie.CT (fget)
 
 abbrev CK (p : Nat) : Prop := canonK 3850 12 (mask 12) (3850 * 12) p = true
-
-theorem and_of {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by simpa using h
-
-theorem allLt_iff {n : Nat} {p : Nat → Bool} : allLt n p = true ↔ ∀ i < n, p i = true :=
-  CFSG.KS.MulH.allLt_iff' n p
 
 theorem bbeq {a b : Bool} (h : Bool.beq a b = true) : a = b := by
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
@@ -97,7 +95,7 @@ theorem sylE_canon {n w N ng K L : Nat} {G GI : List Nat} {E PT LT TB : Nat → 
     have h1 := allBlk_spec h (k % L) (Nat.mod_lt _ hL0)
     beta_reduce at h1
     rw [show Nat.add (Nat.mul (k / L) L) (k % L) = k from Nat.div_add_mod' k L] at h1
-    have h2 := (bIf_true h1).1 (by rw [Nat.blt_eq]; exact hk)
+    have h2 := (CFSG.KC.Co2R3.Snd.bif_true h1).1 (by rw [Nat.blt_eq]; exact hk)
     unfold eltSV at h2
     obtain ⟨h3, -⟩ := (bAnd_iff _ _).1 h2
     rcases Nat.eq_zero_or_pos k with rfl | hk0
@@ -105,10 +103,10 @@ theorem sylE_canon {n w N ng K L : Nat} {G GI : List Nat} {E PT LT TB : Nat → 
       have e : E 0 = pidn n w := Nat.eq_of_beq_eq_true h3'
       rw [e]
       exact hid
-    · have h4 := (bIf_true h3).2 (by
+    · have h4 := (CFSG.KC.Co2R3.Snd.bif_true h3).2 (by
         rw [Bool.eq_false_iff]
         exact fun h' => Nat.ne_of_gt hk0 (Nat.eq_of_beq_eq_true h'))
-      simp only [CFSG.KC.LQT.SV.strictB_eq] at h4
+      simp only [Orb.strictB_eq] at h4
       obtain ⟨h5, h4⟩ := (bAnd_iff _ _).1 h4
       obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h4
       rw [Nat.blt_eq] at h5 h6
@@ -148,9 +146,9 @@ theorem pc_ptw {p q e : Nat} (cp : CK p) (cq : CK q) (ce : CK e)
   apply Nat.eq_of_beq_eq_true
   rw [← eqA_unpack cpq ce]
   unfold eqA
-  rw [allLt_iff]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro x hx
-  simp only [CFSG.KC.BfsPin.unpack_getElem!, ite_eq_left hx, beq_iff_eq]
+  simp only [WordF.getElem!_unpack, ite_eq_left hx, beq_iff_eq]
   unfold pc
   rw [CFSG.KS.PackFld.pg_pcomp (by norm_num) hx]
   exact h x hx
@@ -164,11 +162,11 @@ theorem sort_injSV {N : Nat} {E IS SR : Nat → Nat} (hs : sortAllSV N E IS SR =
     have := h i hi
     rw [show Nat.add 0 i = i from Nat.zero_add i] at this
     unfold sortSV at this
-    rw [CFSG.KC.LQT.SV.strictB_eq] at this
+    rw [Orb.strictB_eq] at this
     obtain ⟨h1, h23⟩ := (bAnd_iff _ _).1 this
     obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h23
     exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2,
-      fun hi1 => Nat.blt_eq.mp ((bIf_true h3).1 (by rw [Nat.blt_eq]; exact hi1))⟩
+      fun hi1 => Nat.blt_eq.mp ((CFSG.KC.Co2R3.Snd.bif_true h3).1 (by rw [Nat.blt_eq]; exact hi1))⟩
   have mono : ∀ a b, a < b → b < N → E (IS a) < E (IS b) := by
     intro a b hab hb
     induction b with
@@ -197,7 +195,7 @@ theorem eltY {k : Nat} (hk : k < 1024) :
   have h1 := allBlk_spec h (k % 8) (Nat.mod_lt _ (by norm_num))
   beta_reduce at h1
   rw [show Nat.add (Nat.mul (k / 8) 8) (k % 8) = k from Nat.div_add_mod' k 8] at h1
-  exact (bIf_true h1).1 (by rw [Nat.blt_eq]; exact hk)
+  exact (CFSG.KC.Co2R3.Snd.bif_true h1).1 (by rw [Nat.blt_eq]; exact hk)
 
 theorem cGY {l : Nat} (hl : l < 4) : CK (CFSG.KC.LQT.TC.getTc 0 SY.G l) := headSV_gen hSY l hl
 
@@ -207,7 +205,7 @@ theorem e0Y : SY.E 0 = idn := by
     have h := eltY hk
     unfold eltSV at h
     obtain ⟨h3, -⟩ := (bAnd_iff _ _).1 h
-    have e := Nat.eq_of_beq_eq_true ((bIf_true h3).1 (by rw [hk0]; rfl))
+    have e := Nat.eq_of_beq_eq_true ((CFSG.KC.Co2R3.Snd.bif_true h3).1 (by rw [hk0]; rfl))
     rw [hk0]
     exact e
   exact key 0 (by norm_num) rfl
@@ -217,10 +215,10 @@ theorem parY {k : Nat} (hk : k < 1024) (h0 : k ≠ 0) : SY.PT k < k ∧ SY.LT k 
   have h := eltY hk
   unfold eltSV at h
   obtain ⟨h3, -⟩ := (bAnd_iff _ _).1 h
-  have h4 := (bIf_true h3).2 (by
+  have h4 := (CFSG.KC.Co2R3.Snd.bif_true h3).2 (by
     rw [Bool.eq_false_iff]
     exact fun h' => h0 (Nat.eq_of_beq_eq_true h'))
-  simp only [CFSG.KC.LQT.SV.strictB_eq] at h4
+  simp only [Orb.strictB_eq] at h4
   obtain ⟨h5, h4⟩ := (bAnd_iff _ _).1 h4
   obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h4
   exact ⟨Nat.blt_eq.mp h5, Nat.blt_eq.mp h6, Nat.eq_of_beq_eq_true h7⟩
@@ -232,12 +230,12 @@ theorem gstep {k l : Nat} (hk : k < 1024) (hl : l < 4) :
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   have h1 := allBlk_spec h l hl
   beta_reduce at h1
-  rw [show Nat.add 0 l = l from Nat.zero_add l, CFSG.KC.LQT.SV.strictB_eq] at h1
+  rw [show Nat.add 0 l = l from Nat.zero_add l, Orb.strictB_eq] at h1
   generalize SY.TB (Nat.add (Nat.mul k 4) l) = t at h1
   obtain ⟨ht, h2⟩ := (bAnd_iff _ _).1 h1
   have ht := Nat.blt_eq.mp ht
   refine ⟨t, ht, ?_⟩
-  rcases (bIf_true h2) with ⟨-, hf⟩
+  rcases (CFSG.KC.Co2R3.Snd.bif_true h2) with ⟨-, hf⟩
   cases hc : bAnd(bIf(Nat.beq t (nat_lit 0), false, true),
       bAnd(Nat.beq (SY.PT t) k, Nat.beq (SY.LT t) l))
   · exact Nat.eq_of_beq_eq_true (hf hc)
@@ -273,10 +271,6 @@ theorem kk_pc (p q : Nat) : kk (pc p q) =
   unfold kk img pc
   rw [CFSG.KS.PackFld.pg_pcomp (by norm_num) (by norm_num : (0 : Nat) < 3850),
     CFSG.KS.PackFld.pg_pcomp (by norm_num) (by norm_num : (5 : Nat) < 3850)]
-
-theorem img_idn {y : Nat} (hy : y < 3850) : img idn y = y := by
-  unfold img idn
-  exact CFSG.KS.PF.pg_pidn (by norm_num) (by norm_num) hy
 
 theorem img_pc (p q y : Nat) (hy : y < 3850) : img p (img q y) = img (pc p q) y := by
   unfold img pc
@@ -394,13 +388,13 @@ theorem keyMul_eq {p q : Nat} (hq : CK q) :
       [pg 12 (mask 12) p (pg 12 (mask 12) q 0), pg 12 (mask 12) p (pg 12 (mask 12) q 5)] := by
   unfold keyMulB
   simp only [List.map_cons, List.map_nil]
-  rw [unpack_get' (by norm_num : 0 < 3850), unpack_get' (by norm_num : 5 < 3850),
-    unpack_get' (pg_lt hq (by norm_num)), unpack_get' (pg_lt hq (by norm_num))]
+  rw [SporSch.unpack_getT (by norm_num : 0 < 3850), SporSch.unpack_getT (by norm_num : 5 < 3850),
+    SporSch.unpack_getT (pg_lt hq (by norm_num)), SporSch.unpack_getT (pg_lt hq (by norm_num))]
 
 theorem keyOf_eq (p : Nat) : ([0, 5].map fun i => (unpack 3850 12 p)[i]!) =
     [pg 12 (mask 12) p 0, pg 12 (mask 12) p 5] := by
   simp only [List.map_cons, List.map_nil]
-  rw [unpack_get' (by norm_num : 0 < 3850), unpack_get' (by norm_num : 5 < 3850)]
+  rw [SporSch.unpack_getT (by norm_num : 0 < 3850), SporSch.unpack_getT (by norm_num : 5 < 3850)]
 
 theorem list2_beq (a b c d : Nat) : ([a, b] == [c, d]) = (Nat.beq a c && Nat.beq b d) := by
   apply Bool.eq_iff_iff.2
@@ -534,7 +528,7 @@ theorem pg_swap {f g e : Nat → Nat} {n : Nat} (hg : ∀ x < n, g x < n) (he : 
 theorem uX_invol {i : Nat} (hi : i < 191) :
     ∀ y < 3850, pg 12 (mask 12) (X i) (pg 12 (mask 12) (X i) y) = y := by
   intro y hy
-  have h := (and_of (inv_mem hi).2).2
+  have h := (CFSG.and_of (inv_mem hi).2).2
   have e : pc (X i) (X i) = idn := Nat.eq_of_beq_eq_true h
   have c : pg 12 (mask 12) (pc (X i) (X i)) y = pg 12 (mask 12) idn y := by rw [e]
   unfold pc idn at c
@@ -593,7 +587,7 @@ theorem check_true : hsUTab.check 4 = true := by
   unfold InvTab.check
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨rfl, ?_⟩, ?_⟩, ?_⟩
-  · rw [allLt_iff, hm]
+  · rw [CFSG.Monster.B.Co2.allLt_iff, hm]
     intro i hi
     have hx : hsUTab.xs[i]! = unpack 3850 12 (X i) := by
       unfold hsUTab
@@ -601,19 +595,19 @@ theorem check_true : hsUTab.check 4 = true := by
     rw [hx]
     have h2 : isInvA 3850 (unpack 3850 12 (X i)) (unpack 3850 12 (X i)) = true := by
       unfold isInvA
-      rw [allLt_iff]
+      rw [CFSG.Monster.B.Co2.allLt_iff]
       intro p hp
       have h1 := pg_lt (cX hi) hp
-      rw [unpack_get' hp, unpack_get' h1, uX_invol hi p hp]
+      rw [SporSch.unpack_getT hp, SporSch.unpack_getT h1, uX_invol hi p hp]
       simp [h1]
     rw [Bool.and_eq_true]
     refine ⟨h2, ?_⟩
-    have hn := and_of (inv_mem hi).2
+    have hn := CFSG.and_of (inv_mem hi).2
     rw [hidA, eqA_unpack (cX hi) cidn]
     exact hn.1
-  · rw [allLt_iff, hm]
+  · rw [CFSG.Monster.B.Co2.allLt_iff, hm]
     intro i hi
-    rw [allLt_iff]
+    rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
     have hx : ∀ k < 191, hsUTab.xs[k]! = unpack 3850 12 (X k) := fun k hk => by
       unfold hsUTab
@@ -626,10 +620,10 @@ theorem check_true : hsUTab.check 4 = true := by
       rw [Nat.blt_eq.mpr hi, Nat.blt_eq.mpr (by omega : j < 191)]
       exact e
     exact absurd (keyOf_inj (by omega) (by omega) e') (by omega)
-  · apply CFSG.KS.Raw.Orb.parLt_of_forall
+  · apply CFSG.KC.Fi22Snd.parLt_of_all
     rw [hm]
     intro i hi
-    rw [allLt_iff]
+    rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
     have hi' : i < hsUInv.size := by rw [uinv_size]; exact hi
     have hj' : j < hsUInv.size := by rw [uinv_size]; exact hj
@@ -663,7 +657,7 @@ theorem check_true : hsUTab.check 4 = true := by
           rw [build_xs, uinv_get hk]
         rw [hx i hi, hx j hj, elt_eq]
         unfold prodOK
-        rw [allLt_iff]
+        rw [CFSG.Monster.B.Co2.allLt_iff]
         intro p hp
         have c1 := congrArg (fun a => a[p]!) (compA_unpack (cX hi) (cX hj))
         have c2 := congrArg (fun a => a[p]!) (compA_unpack (cX hj) (cX hi))
@@ -734,8 +728,8 @@ theorem nfix_X {s : Nat} (hs : s < 191) : CFSG.KC.PkPow.nfix 3850 12 (X s) = FX 
     (fun y hy => by rw [img_pc _ _ y hy, img_pc _ _ y hy, hc])
   have u : ∀ p : Nat, (List.range 3850).countP (fun x => (unpack 3850 12 p)[x]! == x) =
       (List.range 3850).countP (fun x => img p x == x) := fun p =>
-    List.countP_congr fun x hx => by simp only [unpack_get' (List.mem_range.1 hx), img]
-  rw [← hfx, ← rep _ hr hrr, ← CFSG.KD.HS3850.countP_nfix, ← CFSG.KD.HS3850.countP_nfix, u, u]
+    List.countP_congr fun x hx => by simp only [SporSch.unpack_getT (List.mem_range.1 hx), img]
+  rw [← hfx, ← rep _ hr hrr, ← KernelSporSch.J3KT.countP_fix, ← KernelSporSch.J3KT.countP_fix, u, u]
   exact hcount
 
 theorem fix_get {s : Nat} (hs : s < 191) : hsUFix[s]! = FX s := by
@@ -744,7 +738,7 @@ theorem fix_get {s : Nat} (hs : s < 191) : hsUFix[s]! = FX s := by
   rw [getElem!_pos _ s (by simpa using hsz), Array.getElem_map, ← getElem!_pos _ s hsz,
     uinv_get hs]
   unfold fixCountA
-  rw [CFSG.KD.HS3850.countP_nfix]
+  rw [KernelSporSch.J3KT.countP_fix]
   exact nfix_X hs
 
 theorem search_eq (pred : List Nat → Bool) (k : Nat) :
@@ -792,14 +786,14 @@ theorem gen_canon : (∀ k, CK (L0.getD k idn)) ∧ ∀ k, CK (LI0.getD k idn) :
   have h := gcanon
   refine ⟨fun k => ?_, fun k => ?_⟩ <;> rcases Nat.lt_or_ge k 2 with hk | hk
   · interval_cases k
-    · exact (and_of (allN_spec h 0 (by norm_num))).1
-    · exact (and_of (allN_spec h 1 (by norm_num))).1
+    · exact (CFSG.and_of (allN_spec h 0 (by norm_num))).1
+    · exact (CFSG.and_of (allN_spec h 1 (by norm_num))).1
   · unfold L0
     rw [List.getD_eq_default _ _ (by simpa using hk)]
     exact cidn
   · interval_cases k
-    · exact (and_of (allN_spec h 0 (by norm_num))).2
-    · exact (and_of (allN_spec h 1 (by norm_num))).2
+    · exact (CFSG.and_of (allN_spec h 0 (by norm_num))).2
+    · exact (CFSG.and_of (allN_spec h 1 (by norm_num))).2
   · unfold LI0
     rw [List.getD_eq_default _ _ (by simpa using hk)]
     exact cidn

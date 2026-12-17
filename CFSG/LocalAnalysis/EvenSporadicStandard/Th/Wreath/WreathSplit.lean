@@ -415,7 +415,7 @@ theorem Hn_le_wComm (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : ThLocalI
     (H.mem_normalizer_W5_of_mem_normInL W W2 hD hn')
 
 omit [Finite G] in
-private theorem w_conj_apply (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD)} {n : G}
+public theorem w_conj_apply (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD)} {n : G}
     (hn : n ∈ wComm hD w) (x : VSub hD) : w (vConj hD n x) = vConj hD n (w x) := by
   calc w (vConj hD n x) = (w * vConj hD n) x := by
         rw [AddMonoid.End.coe_mul]; rfl

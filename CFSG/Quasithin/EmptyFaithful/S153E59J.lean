@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E59I
 public import CFSG.Quasithin.EmptyFaithful.S153EInputs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -29,7 +30,7 @@ theorem klein_autOn_U (c : Chain15358 cx N₁ N₂ g s y t₁) :
   · exact h.2.1
   · exfalso
     obtain ⟨a, ha, b, hb, hab⟩ := c.h52
-    exact hab (B2F.isElemAbelian_comm h.1 ha hb)
+    exact hab (LocalAnalysis.RankThreeTheoremC.parity_comm h.1 ha hb)
 
 theorem Pgp_eq (c : Chain15358 cx N₁ N₂ g s y t₁) :
     Pgp153 T M V₁ Mc g = pCoreOf 2 (IYU T Mc M V₁) := by
@@ -94,8 +95,8 @@ theorem conj_W_sup_eq (c : Chain15358 cx N₁ N₂ g s y t₁) :
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hb)
 theorem card_P (h113 : StageLemma14113) (c : Chain15358 cx N₁ N₂ g s y t₁) :
     Nat.card ↥(Pgp153 T M V₁ Mc g) = 2 ^ 8 := by
-  have h := card_sup_mul_card_inf_of_normalizes (conj_W_le_normalizer cx c)
-  rw [conj_W_sup_eq cx c, card_W_inf cx c, card_conjSubgroup', card_W cx h113 c] at h
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (conj_W_le_normalizer cx c)
+  rw [conj_W_sup_eq cx c, card_W_inf cx c, S153E.card_conjSubgroup153, card_W cx h113 c] at h
   omega
 
 theorem card_autOn_IYU (c : Chain15358 cx N₁ N₂ g s y t₁) :
@@ -115,7 +116,7 @@ theorem card_autOn_IYU (c : Chain15358 cx N₁ N₂ g s y t₁) :
     obtain ⟨e⟩ := c.h53one.iso₂
     rw [Nat.card_congr e.toEquiv]
     simp [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
-  have h2 := B2F.card_sup_mul_card_inf_of_commute c.h53one.comm
+  have h2 := card_sup_mul_card_inf_of_comm c.h53one.comm
   rw [c.h53one.inf, Subgroup.card_bot, hc1, hc2] at h2
   rw [h1]
   omega

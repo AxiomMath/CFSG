@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,6 +15,6 @@ theorem mcltf_facts_perm {n : ℕ} (hn : 5 ≤ n) : mcltf_Facts (Equiv.Perm (Fin
     alternatingGroup.index_eq_two
   · rw [Subgroup.derivedSeries_one]
     exact alternatingGroup.commutator_perm_eq h5
-  · exact mcltf_exists_ne_of_perfect (commutator_alternatingGroup_eq_top h5)
+  · exact exists_mul_ne_of_perfect (commutator_alternatingGroup_eq_top h5)
 
 end CFSG.HardMathSupport.Solomon.Coordinator

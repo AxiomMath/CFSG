@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.B433Alt.Base
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 set_option maxRecDepth 100000
 
@@ -40,8 +41,6 @@ theorem prod_range_eq (f : ℕ → ℕ) : ∀ n,
       Finset.prod_range_succ]
     simp
 
-theorem sN_eq' (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
 theorem genW_spec {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ} (h : 0 < genW RD RW EL EW j l G nG k) :
     (l = 0 → isStab (dKind (RD (fld G (20 * k) (ones 20)))) = true ∧
       dN2 (RD (fld G (20 * k) (ones 20))) = j ∧
@@ -50,7 +49,7 @@ theorem genW_spec {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ} (h : 0 < genW R
       genWord RD RW EL EW j l G nG k = EW (fld G (20 * k) (ones 20))) := by
   unfold genWord
   unfold genW at h ⊢
-  simp only [sN_eq'] at h ⊢
+  simp only [CFSG.KC.B4A.sN_eq] at h ⊢
   cases h1 : Nat.blt k nG
   · simp only [h1] at h
     exact absurd h (lt_irrefl 0)
@@ -63,7 +62,7 @@ theorem genW_spec {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ} (h : 0 < genW R
           (Nat.beq (dN2 (RD (fld G (Nat.mul 20 k) (ones 20)))) j)
       · rw [h3] at h
         exact absurd h (lt_irrefl 0)
-      · rw [andB_iff] at h3
+      · rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h3
         refine ⟨fun _ => ⟨h3.1, Nat.eq_of_beq_eq_true h3.2, ?_⟩, fun h => absurd rfl h⟩
         simp only
         rfl
@@ -76,7 +75,7 @@ theorem genW_spec {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ} (h : 0 < genW R
           (Nat.beq (elL (EL (fld G (Nat.mul 20 k) (ones 20)))) l)
       · rw [h3] at h
         exact absurd h (lt_irrefl 0)
-      · rw [andB_iff] at h3
+      · rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h3
         refine ⟨fun h => absurd h hl, fun _ =>
           ⟨Nat.eq_of_beq_eq_true h3.1, Nat.eq_of_beq_eq_true h3.2, ?_⟩⟩
         simp only
@@ -113,7 +112,7 @@ theorem lvlOK_spec {j l : ℕ} (h : lvlOK j l = true) :
     orbCount (if LK (16 * j + l) = 0 then orbInit (LB (16 * j + l))
       else CT (LC (16 * j + l) + LK (16 * j + l) - 1)) = LO (16 * j + l) := by
   unfold lvlOK at h
-  simp only [andB_iff, list_all_iff] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true, list_all_iff] at h
   obtain ⟨h1, -, h3, h4, h5, h6, h7, h8⟩ := h
   refine ⟨Nat.blt_eq.mp h1, fun k hk => Nat.blt_eq.mp (h3 k hk),
     fun i hi => Nat.eq_of_beq_eq_true (h4 i hi), Nat.ble_eq.mp h5, ⟨fun hn => ?_,
@@ -160,7 +159,7 @@ theorem lvl {j l : ℕ} (hl : l < 16) (h : lvlOK j l = true)
       have hk : LC (16 * j + l) + i < 824 := by omega
       have h := orb_all (LC (16 * j + l) + i) hk
       unfold orbChk at h
-      rw [sB_eq, hcl i hi, shr4 j l hl, land15 j l hl] at h
+      rw [CFSG.KC.B4A.ar_sB, hcl i hi, shr4 j l hl, land15 j l hl] at h
       exact Nat.eq_of_beq_eq_true h) hrun hcnt hbs
 
 theorem node_card {j : ℕ} (hj : j < 64) (hlive : liveB j = true) :
@@ -168,7 +167,7 @@ theorem node_card {j : ℕ} (hj : j < 64) (hlive : liveB j = true) :
   have hn := node_all j hj
   unfold nodeOK at hn
   rw [hlive] at hn
-  simp only [andB_iff] at hn
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at hn
   obtain ⟨hLF, hlv, hmj⟩ := hn
   rw [list_all_iff] at hlv
   rw [Nat.eq_of_beq_eq_true hmj, prod_range_eq]

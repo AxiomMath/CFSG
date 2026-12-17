@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitBasic
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -11,25 +13,6 @@ open Subgroup Matrix CFSG.EvenSmallLie.OmegaEight.Stage2
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_conj (g t : G) :
-    centralizer ({g * t * g⁻¹} : Set G) =
-      (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_centralizer_singleton_iff] at hx
-    refine ⟨g⁻¹ * x * g, mem_centralizer_singleton_iff.2 ?_, by simp [mul_assoc]⟩
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-      _ = t * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * t = t * y := mem_centralizer_singleton_iff.1 hy
-    rw [mem_centralizer_singleton_iff]
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
-    calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-      _ = g * (t * y) * g⁻¹ := by rw [hy']
-      _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
 
 theorem eq_map_of_smul_eq {K A B : Subgroup G} (hA : A ≤ K) (hB : B ≤ K) {c : K}
     (hc : MulAut.conj c • (B.subgroupOf K) = A.subgroupOf K) :
@@ -69,7 +52,7 @@ theorem exists_extremal_of_odd [Finite G] (h : Stage2Hyp M t TH W φ) {T : Subgr
   set P := T ⊓ K with hP
   set P' := TH.map (MulAut.conj g).toMonoidHom with hP'
   have hKeq : K = (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [hK, hu, centralizer_conj]
+    rw [hK, hu, Assembly.Dichotomy.centralizer_conj_eq]
   have hP'K : P' ≤ K := by
     rw [hKeq]
     exact map_mono h.TH_le

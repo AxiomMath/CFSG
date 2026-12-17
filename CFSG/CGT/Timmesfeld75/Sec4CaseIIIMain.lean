@@ -29,7 +29,7 @@ theorem sec4CaseIII_of_inputs (h214 : Lemma214) (hInv : InvolutionClassInput)
       rw [e]
       exact htT)⟩
   have hLP : IsPGroup 2 (normIn T T₁) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_of_le hy.pair.wc.1 (normIn_le T T₁))
+    Quasithin.G92.isPGroup_two_of_elem (Quasithin.S153D.isElemAbelian_mono_152 hy.pair.wc.1 (normIn_le T T₁))
   obtain ⟨m, hm⟩ := hLP.exists_card_eq
   have h4 : 4 ≤ Nat.card T := hy.card
   rcases Nat.lt_or_ge m 3 with hm3 | hm3

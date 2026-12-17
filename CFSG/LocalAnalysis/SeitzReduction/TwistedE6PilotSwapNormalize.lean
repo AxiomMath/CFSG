@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapNormalizeBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotBLiftY
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -70,7 +75,7 @@ theorem nonempty_swapCover_2E6_X (hset : SeitzSetting G L) (hf2 : 2 ≤ f)
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G)))))) :
     Nonempty (SwapCover t X D (centralizerPerfectCore X)) := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨hcomp, hsyl, -⟩ := neighbour_standard_2E6_X hset hf2 hk hK hσ e htC ht hX htX hDe
   obtain ⟨-, -, hDX, -, -, -⟩ := neighbour_data_2E6_X hset hf2 hk hK hσ e htC ht hX hDe
@@ -123,8 +128,8 @@ theorem nonempty_swapCover_2E6_X (hset : SeitzSetting G L) (hf2 : 2 ≤ f)
     rw [hDe]
     rw [hX] at hPX
     exact perfect_le_map_symm_of_centralizer_eq e
-      (subgroupOf_le_centralizer_subgroupOf hWD)
-      (subgroupOf_le_centralizer_subgroupOf (thetaTorus_le_centralizer_self _))
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hWD)
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (thetaTorus_le_centralizer_self _))
       (centralizer_thetaTorus_subgroupOf hf2 hk hK hσ) hPL hPX hPp
   exact nonempty_swapCover_of_decomposition htt hperf hc hsup hnorm hDp hDt hDE hPD
 
@@ -150,7 +155,7 @@ theorem nonempty_swapCover_2E6_Y (hset : SeitzSetting G L) [CharP K 2] (hf2 : 2 
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G)))))) :
     Nonempty (SwapCover t X D (centralizerPerfectCore X)) := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨hcomp, hsyl, -⟩ := neighbour_standard_2E6_Y hset hf2 hk hK hσ e htC ht hX htX hDe
   obtain ⟨-, -, hDX, -, -, -⟩ := neighbour_data_2E6_Y hset hf2 hk hK hσ e htC ht hX hDe
@@ -245,9 +250,9 @@ theorem false_of_swapRow_2E6_of_components (hset : SeitzSetting G L) (hf2 : 2 �
     (hφY : Nonempty (KY ≃* (DY.subgroupOf (centralizer (Y : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (Y : Set G)))))) :
     False := by
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow
     (show Nat.card K = 2 ^ (2 * f) by rw [hK, ← pow_mul, mul_comm])
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hXc⟩ := nonempty_swapCover_2E6_X hset hf2 hk hK hσ e htC ht hX htX hDe hKc hDKK hne
     hcomm hZ hφ
   obtain ⟨hYc⟩ := nonempty_swapCover_2E6_Y hset hf2 hk hK hσ e htC ht hY htY hDYe hKY hDKY hneY

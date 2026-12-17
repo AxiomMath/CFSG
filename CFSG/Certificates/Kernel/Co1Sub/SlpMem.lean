@@ -8,12 +8,6 @@ namespace CFSG.KC.Co1Sub
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.F2W CFSG.KC.TabMatGrp
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem invsK_spec : ∀ {B Bi : List Nat}, invsK B Bi = true →
     Bi.length = B.length ∧ ∀ i < B.length, mulS (B.getD i 0) (Bi.getD i 0) = oneS
   | [], [], _ => ⟨rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩
@@ -21,7 +15,7 @@ theorem invsK_spec : ∀ {B Bi : List Nat}, invsK B Bi = true →
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | m :: B, mi :: Bi, h => by
     change andB (Nat.beq (mulS m mi) oneS) (invsK B Bi) = true at h
-    rw [andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq] at h
     obtain ⟨l, hs⟩ := invsK_spec h.2
     refine ⟨by simp [l], fun i hi => ?_⟩
     rcases i with _ | i
@@ -38,7 +32,7 @@ theorem slpK_spec {B Bi M Mi : List Nat} {W : List (List Nat)} (h : slpK B Bi W 
     M.length = W.length ∧ Mi.length = W.length ∧
       ∀ t < W.length, ∀ c ∈ W.getD t [], c / 2 < B.length + t := by
   unfold slpK at h
-  rw [strictB_eq, lenL_eq_length] at h
+  rw [SurjK.Pf.strictB_m, lenL_eq_length] at h
   obtain ⟨h1, h2, hs⟩ := slpAt_spec W 0 h
   exact ⟨by simpa using h1, by simpa using h2, fun t ht => by simpa using (hs t ht).1⟩
 

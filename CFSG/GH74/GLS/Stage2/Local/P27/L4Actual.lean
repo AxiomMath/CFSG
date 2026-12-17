@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Class
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Iface
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,7 +18,7 @@ theorem card_sup_zpowers_two [Finite G] {K : Subgroup G} {a : G} (hconj : ∀ k 
     (hsq : a * a ∈ K) (ha : a ∉ K) : Nat.card ↥(K ⊔ zpowers a) = 2 * Nat.card ↥K := by
   have h2 : K.relIndex (K ⊔ zpowers a) = 2 := by
     rw [Subgroup.relIndex_eq_two_iff]
-    refine ⟨a, mem_sup_right (mem_zpowers a), fun b hb => ?_⟩
+    refine ⟨a, Subgroup.mem_sup_right (mem_zpowers a), fun b hb => ?_⟩
     rcases (Psp4.mem_sup_zpowers_iff hconj hsq).1 hb with hbK | ⟨k, hk, rfl⟩
     · refine Or.inr ⟨hbK, fun hba => ha ?_⟩
       have := mul_mem (inv_mem hbK) hba
@@ -28,20 +31,6 @@ theorem card_sup_zpowers_two [Finite G] {K : Subgroup G} {a : G} (hconj : ∀ k 
   have h3 := Subgroup.relIndex_mul_card K (K ⊔ zpowers a)
   rw [h2, inf_eq_left.2 le_sup_left] at h3
   exact h3.symm
-
-theorem mem_zpowers_sq_iff {y x : G} (hy : y * y = 1) : x ∈ zpowers y ↔ x = 1 ∨ x = y := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-    have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-    have hk : y ^ k = y ^ (k % 2) := by
-      conv_lhs => rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left; rw [hk, h, zpow_zero]
-    · right; rw [hk, h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 theorem comm_AA {g : G} (hz : z * g = g * z) (ht : t * g = g * t) :
     ∀ x ∈ zpowers z ⊔ zpowers t, x * g = g * x := by
@@ -123,7 +112,7 @@ theorem usHom_range : (usHom h).range = US P₁ t := by
 theorem usHom_ker : (usHom h).ker = (zpowers z).subgroupOf P₁ := by
   have hd := h.toPsp4
   ext q
-  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_zpowers_sq_iff h.z_sq]
+  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_zpowers_sq h.z_sq]
   have hq := q.2
   have e : (usHom h) q = 1 ↔ rr t q.1 q.1 = rr t 1 1 := by
     show rr t q.1 q.1 = 1 ↔ _
@@ -168,8 +157,8 @@ theorem zpowers_z_inf_t : zpowers z ⊓ zpowers t = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxz, hxt⟩ := Subgroup.mem_inf.1 hx
-  rw [mem_zpowers_sq_iff h.z_sq] at hxz
-  rw [mem_zpowers_sq_iff h.t_inv] at hxt
+  rw [mem_zpowers_sq h.z_sq] at hxz
+  rw [mem_zpowers_sq h.t_inv] at hxt
   rcases hxz with rfl | rfl
   · exact one_mem _
   · rcases hxt with h1 | h1
@@ -211,11 +200,11 @@ theorem mem_AA_iff {x : G} : x ∈ zpowers z ⊔ zpowers t ↔ x = 1 ∨ x = z �
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hg
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg'
     exact (Commute.zpow_zpow (show Commute z t from h.z_comm_t) m n).eq
-  rw [mem_sup_iff_of_commute hcomm]
+  rw [mem_sup_iff_mul_of_commute hcomm]
   constructor
   · rintro ⟨p, hp, q, hq, rfl⟩
-    rw [mem_zpowers_sq_iff h.z_sq] at hp
-    rw [mem_zpowers_sq_iff h.t_inv] at hq
+    rw [mem_zpowers_sq h.z_sq] at hp
+    rw [mem_zpowers_sq h.t_inv] at hq
     rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
     · exact Or.inl (mul_one _)
     · exact Or.inr (Or.inr (Or.inl (one_mul _)))
@@ -293,13 +282,13 @@ theorem CSt_eq : S ⊓ centralizer ({t} : Set G) = (zpowers z ⊔ zpowers t) ⊔
     have hAB : ∀ g : G, g ∈ zpowers z → ∀ g' ∈ US P₁ t, ∀ τ' ∈ ({1, t, w, t * w} : Set G),
         g * g' * τ' ∈ (zpowers z ⊔ zpowers t) ⊔ (US P₁ t ⊔ zpowers w) := by
       intro g hg g' hg' τ' hτ'
-      have hgA : g ∈ (zpowers z ⊔ zpowers t) ⊔ (US P₁ t ⊔ zpowers w) := mem_sup_left (mem_sup_left hg)
+      have hgA : g ∈ (zpowers z ⊔ zpowers t) ⊔ (US P₁ t ⊔ zpowers w) := Subgroup.mem_sup_left (Subgroup.mem_sup_left hg)
       have hg'B : g' ∈ (zpowers z ⊔ zpowers t) ⊔ (US P₁ t ⊔ zpowers w) :=
-        mem_sup_right (mem_sup_left hg')
+        Subgroup.mem_sup_right (Subgroup.mem_sup_left hg')
       have ht' : t ∈ (zpowers z ⊔ zpowers t) ⊔ (US P₁ t ⊔ zpowers w) :=
-        mem_sup_left (mem_sup_right (mem_zpowers t))
+        Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))
       have hw' : w ∈ (zpowers z ⊔ zpowers t) ⊔ (US P₁ t ⊔ zpowers w) :=
-        mem_sup_right (mem_sup_right (mem_zpowers w))
+        Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers w))
       refine mul_mem (mul_mem hgA hg'B) ?_
       rcases hτ' with rfl | rfl | rfl | rfl
       · exact one_mem _
@@ -350,16 +339,16 @@ theorem BB_conj_US {y d : G} (hy : y ∈ US P₁ t ⊔ zpowers w) (hd : d ∈ US
 theorem US_normal {c d : G} (hc : c ∈ S ⊓ centralizer ({t} : Set G)) (hd : d ∈ US P₁ t) :
     c * d * c⁻¹ ∈ US P₁ t := by
   rw [h.CSt_eq] at hc
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_commute h.AA_comm_BB).1 hc
+  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_mul_of_commute h.AA_comm_BB).1 hc
   have hg : y * d * y⁻¹ ∈ US P₁ t := h.BB_conj_US hy hd
-  have hgB : y * d * y⁻¹ ∈ US P₁ t ⊔ zpowers w := mem_sup_left hg
+  have hgB : y * d * y⁻¹ ∈ US P₁ t ⊔ zpowers w := Subgroup.mem_sup_left hg
   have hxg : x * (y * d * y⁻¹) = (y * d * y⁻¹) * x := h.AA_comm_BB x hx _ hgB
   have e : x * y * d * (x * y)⁻¹ = x * (y * d * y⁻¹) * x⁻¹ := by group
   rw [e, hxg]
   simpa using hg
 
 theorem US_inter {y : G} (hy : y ∈ US P₁ t) (hyA : y ∈ zpowers z ⊔ zpowers t) : y = 1 := by
-  have : y ∈ (zpowers z ⊔ zpowers t) ⊓ (US P₁ t ⊔ zpowers w) := ⟨hyA, mem_sup_left hy⟩
+  have : y ∈ (zpowers z ⊔ zpowers t) ⊓ (US P₁ t ⊔ zpowers w) := ⟨hyA, Subgroup.mem_sup_left hy⟩
   rw [h.AA_inf_BB, mem_bot] at this
   exact this
 
@@ -434,7 +423,7 @@ theorem US_eq_sup {a₀ b₀ : G} {M : ℕ} (ha : a₀ ∈ P₁) (hb : b₀ ∈ 
         unfold rr
         rw [Commute.mul_pow hrel.commute_a_a', conj_pow]
       rw [e]
-      exact mem_sup_left (pow_mem (mem_zpowers _) k)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers _) k)
     · subst hk
       have e : rr t (a₀ ^ k * b₀) (a₀ ^ k * b₀) =
           (a₀ * (t * a₀ * t⁻¹)) ^ k * (b₀ * (t * b₀ * t⁻¹)) := by
@@ -449,7 +438,7 @@ theorem US_eq_sup {a₀ b₀ : G} {M : ℕ} (ha : a₀ ∈ P₁) (hb : b₀ ∈ 
           _ = a₀ ^ k * ((t * a₀ * t⁻¹) ^ k * b₀) * (t * b₀ * t⁻¹) := by rw [e2]
           _ = a₀ ^ k * (t * a₀ * t⁻¹) ^ k * (b₀ * (t * b₀ * t⁻¹)) := by simp only [mul_assoc]
       rw [e]
-      exact mul_mem (mem_sup_left (pow_mem (mem_zpowers _) k)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) k)) (Subgroup.mem_sup_right (mem_zpowers _))
   · refine sup_le ?_ ?_ <;> rw [zpowers_le]
     · exact h.rr_mem_US ha
     · exact h.rr_mem_US hb

@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co1P.C21158
 public import Certificates.Kernel.Co1P.Chk21152
 public import Certificates.Kernel.Co1P.Chk21152L
 public import Certificates.Kernel.Co1P.PinEGlue
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -11,23 +12,6 @@ namespace CertificateChecks.KernelCo1P
 
 open CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KC.Co1P CFSG.KD.Co1P CFSG.KLie.CT CFSG.KC.TreeK
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Patterson.Native CertificateChecks.KernelCo1B
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem lenL_eq' : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => by
-    change Nat.succ (lenL L) = _
-    rw [lenL_eq' L]
-    rfl
-
-theorem getL_eq' (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.getD x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => by
-    change getL x L i = _
-    rw [getL_eq' x L i]
-    rfl
 
 theorem bitsOf_testBit (k : Nat) : ∀ ns : List Nat, (bitsOf ns).testBit k = ns.contains k
   | [] => Nat.zero_testBit k
@@ -42,7 +26,7 @@ theorem bitsOf_testBit (k : Nat) : ∀ ns : List Nat, (bitsOf ns).testBit k = ns
 
 theorem bit_bitsOf (ns : List Nat) (k : Nat) : bit (bitsOf ns) k = ns.contains k := by
   unfold bit
-  rw [bit_eq, bitsOf_testBit]
+  rw [CFSG.beq_bit, bitsOf_testBit]
 
 theorem xeK_eq {n : Nat} (hn : n < 12600) : xeK orbE n = unpackR 24 (xeP n) := by
   rw [xeK, orbE_hs' hn, repX_eq, CFSG.KC.F2W.mul_unpackW]
@@ -68,26 +52,26 @@ theorem treeIn_of {ns ps : List Nat} {P Q PK : Nat → Bool} (hP : ∀ n < 12600
   obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true ht
   obtain ⟨h3, h4⟩ := CFSG.KC.TreeK.andB_true h1
   have h0 : 0 < ns.length := by
-    have := lt_of_blt' h3
-    rwa [lenL_eq'] at this
+    have := CFSG.KS.Co2LE.blt_lt' h3
+    rwa [CFSG.KC.Co1Sub.lenL_eq_length] at this
   have hl : ps.length = ns.length := by
     have := Nat.eq_of_beq_eq_true h4
-    rwa [lenL_eq', lenL_eq'] at this
+    rwa [CFSG.KC.Co1Sub.lenL_eq_length, CFSG.KC.Co1Sub.lenL_eq_length] at this
   have hr := allN_true h2
-  rw [lenL_eq'] at hr
+  rw [CFSG.KC.Co1Sub.lenL_eq_length] at hr
   have hnode : ∀ r < ns.length, ns[r]?.getD 0 < 12600 ∧ PK (ns[r]?.getD 0) = true ∧
       (r = 0 ∨ (ps[r]?.getD 0 < r ∧ adjP (xeP (ns[r]?.getD 0)) (xeiP (ns[r]?.getD 0))
         (ptPE (ns[ps[r]?.getD 0]?.getD 0)) = true)) := by
     intro r hr'
     have e := hr r hr'
-    simp only [getL_eq'] at e
+    simp only [CFSG.KC.Co1B.getL_eq] at e
     obtain ⟨e1, e2⟩ := CFSG.KC.TreeK.andB_true e
     obtain ⟨e3, e4⟩ := CFSG.KC.TreeK.andB_true e1
-    refine ⟨lt_of_blt' e3, e4, ?_⟩
-    rcases orB_true e2 with e5 | e5
+    refine ⟨CFSG.KS.Co2LE.blt_lt' e3, e4, ?_⟩
+    rcases CFSG.KC.Co1M.orB_true e2 with e5 | e5
     · exact Or.inl (Nat.eq_of_beq_eq_true e5)
     · obtain ⟨e6, e7⟩ := CFSG.KC.TreeK.andB_true e5
-      exact Or.inr ⟨lt_of_blt' e6, e7⟩
+      exact Or.inr ⟨CFSG.KS.Co2LE.blt_lt' e6, e7⟩
   have hget : ∀ (L : List Nat) (r : Nat) (hr : r < L.length), L.toArray[r]! = L[r]?.getD 0 := by
     intro L r hr
     rw [getElem!_pos L.toArray r (by simpa using hr), List.getElem_toArray,
@@ -125,11 +109,11 @@ theorem ronan_all {k : Nat} (hk : k < 12600) :
     intro c hc
     have h := RonanE.all c hc
     unfold ronanChunk at h
-    simp only [strictB_eq'] at h
+    simp only [KernelCo1B.strictB_eq] at h
     exact h
   have h := chunks_all (by decide) hc k hk
   unfold ronanAtW at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [KernelCo1B.strictB_eq, KernelCo1B.strictB_eq] at h
   obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
   refine ⟨fun t ht => ?_, allN_true h2⟩
   have e := allN_true h1 t ht
@@ -137,7 +121,7 @@ theorem ronan_all {k : Nat} (hk : k < 12600) :
 
 theorem not_eqK {A B : Nat} (h : notB (eqK A B) = true) : (unpackR 24 A != unpackR 24 B) = true := by
   rw [bne, beq_unpack]
-  rw [notB_eq] at h
+  rw [CFSG.KC.O8.PA.ctNotB_eq] at h
   exact h
 
 theorem lvl2 : ((List.range 7).all fun t => lvl2Check orbE (ptSet orbE) t) = true := by
@@ -151,12 +135,12 @@ theorem lvl2 : ((List.range 7).all fun t => lvl2Check orbE (ptSet orbE) t) = tru
   unfold lvl2Check
   simp only [Bool.and_eq_true]
   rw [repRows_eq, iotaA_K, orbE_mem]
-  refine ⟨⟨not_eqK h3, by rw [notB_eq] at h4; exact h4⟩, ?_⟩
+  refine ⟨⟨not_eqK h3, by rw [CFSG.KC.O8.PA.ctNotB_eq] at h4; exact h4⟩, ?_⟩
   refine treeIn_of (PK := fun n => adjP (xeP n) (xeiP n) (RB t)) (fun n hn => adjK_eq hn _) h2
     fun k hk => ?_
   rw [adjK_eq hk]
   have e := (ronan_all hk).1 t ht'
-  rw [orB_eq, notB_eq, maskL2, bit_bitsOf] at e
+  rw [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, maskL2, bit_bitsOf] at e
   exact e
 
 theorem far : ((List.range 2).all fun t => farCheck orbE (ptSet orbE) t) = true := by
@@ -169,19 +153,19 @@ theorem far : ((List.range 2).all fun t => farCheck orbE (ptSet orbE) t) = true 
   obtain ⟨h3, h4⟩ := CFSG.KC.TreeK.andB_true h1
   obtain ⟨h5, h6⟩ := CFSG.KC.TreeK.andB_true h2
   obtain ⟨h7, h8⟩ := CFSG.KC.TreeK.andB_true h5
-  have hc := lt_of_blt' h7
-  have hm := lt_of_blt' h8
+  have hc := CFSG.KS.Co2LE.blt_lt' h7
+  have hm := CFSG.KS.Co2LE.blt_lt' h8
   unfold farCheck
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   rw [repRows_eq, iotaA_K, orbE_mem, orbE_size', nbrX, xeK_eq hc, xeiK_eq hc, xeK_eq hm, xeiK_eq hm,
     CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, adjC_eq']
-  refine ⟨⟨⟨⟨⟨not_eqK h3, by rw [notB_eq] at h4; exact h4⟩, ?_⟩, hc⟩, hm⟩, h6⟩
+  refine ⟨⟨⟨⟨⟨not_eqK h3, by rw [CFSG.KC.O8.PA.ctNotB_eq] at h4; exact h4⟩, ?_⟩, hc⟩, hm⟩, h6⟩
   rw [List.all_eq_true]
   intro k hk
   have hk' := List.mem_range.1 hk
   rw [adjK_eq hk']
   have e := (ronan_all hk').2 t ht'
-  rw [notB_eq] at e
+  rw [CFSG.KC.O8.PA.ctNotB_eq] at e
   exact e
 
 theorem ae : aeCheck = true := by
@@ -194,17 +178,14 @@ theorem ae : aeCheck = true := by
   rw [hi, conjA, gEl_eq, gElInv_eq, iotaA_K, repRows_eq, repXi_eq, repX_eq, CFSG.KC.F2W.mul_unpackW,
     CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW,
     CFSG.KC.F2W.mul_unpackW, qPts_contains]
-  refine ⟨⟨⟨by decide, by decide⟩, unpack_eq h1⟩, ?_⟩
-  rw [notB_eq] at h2
+  refine ⟨⟨⟨by decide, by decide⟩, CFSG.KC.Co1BSpin.beq_of_eqK h1⟩, ?_⟩
+  rw [CFSG.KC.O8.PA.ctNotB_eq] at h2
   exact h2
 
 theorem ronan1 : ronanCheck1 = true := by
   unfold ronanCheck1
   simp only [Bool.and_eq_true]
   exact ⟨⟨ae, lvl2⟩, far⟩
-
-open Certificates in
-theorem c21152 : CFSG.Sporadic.Co1Patterson.Native.ronanCheck1 = true := ronan1
 
 end CertificateChecks.KernelCo1P
 

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -67,10 +68,10 @@ variable {L : Subgroup (MulAut W)} {I J : Subgroup W} {k : ℕ}
 private theorem inf_fixV_eq_bot_of_natOmegaMinus (hΩ : IsOmegaMinus ↥L 4 k)
     (hI : NatOmegaMinus L I ⊥ 4 k) : I ⊓ fixV L = ⊥ := by
   have hk : 1 ≤ k := one_le_of_natOmegaMinus_sec hI
-  have := uc22p22r_lieModel_isSimple_classical (Or.inl rfl) (isL2_two_mul_of_isOmegaMinus_four hk hΩ)
+  have := uc22p22r_lieModel_isSimple_classical (Or.inl rfl) (KOB.isL2_of_isOmegaMinus_four hk hΩ)
   have hst : StableUnder L (I ⊓ fixV L) := by
     intro x hx v hv
-    refine ⟨stableUnder_of_natOmegaMinus hI x hx v hv.1, fun y hy => ?_⟩
+    refine ⟨s16c167_stable_natOmegaMinus hI x hx v hv.1, fun y hy => ?_⟩
     rw [hv.2 x hx]
     exact hv.2 y hy
   rcases eq_bot_or_eq_of_natOmegaMinus hI _ hst inf_le_left with h | h
@@ -123,8 +124,8 @@ private theorem sup_inf_fixV_eq_bot (hIJ : I ⊓ J = ⊥) (hIs : StableUnder L I
 private theorem eq_or_isCompl_of_le_sup (hI : NatOmegaMinus L I ⊥ 4 k)
     (hJ : NatOmegaMinus L J ⊥ 4 k) {M : Subgroup W} (hM : StableUnder L M) (hMle : M ≤ I ⊔ J) :
     M = ⊥ ∨ M = J ∨ M = I ⊔ J ∨ (M ⊓ J = ⊥ ∧ M ⊔ J = I ⊔ J) := by
-  have hIs := stableUnder_of_natOmegaMinus hI
-  have hJs := stableUnder_of_natOmegaMinus hJ
+  have hIs := s16c167_stable_natOmegaMinus hI
+  have hJs := s16c167_stable_natOmegaMinus hJ
   have hinfst : ∀ {A B : Subgroup W}, StableUnder L A → StableUnder L B → StableUnder L (A ⊓ B) :=
     fun hA hB x hx v hv => ⟨hA x hx v hv.1, hB x hx v hv.2⟩
   have hsupst : ∀ {A B : Subgroup W}, StableUnder L A → StableUnder L B → StableUnder L (A ⊔ B) := by
@@ -211,8 +212,8 @@ private theorem natOmegaMinus_of_isCompl (hI : NatOmegaMinus L I ⊥ 4 k)
     (hJ : NatOmegaMinus L J ⊥ 4 k) (hIJ : I ⊓ J = ⊥) {M : Subgroup W} (hM : StableUnder L M)
     (hMJ : M ⊓ J = ⊥) (hMIJ : M ⊔ J = I ⊔ J) : NatOmegaMinus L M ⊥ 4 k := by
   obtain ⟨f, hf⟩ := exists_mulEquiv_of_isCompl hIJ hMJ hMIJ
-  have hIs := stableUnder_of_natOmegaMinus hI
-  have hJs := stableUnder_of_natOmegaMinus hJ
+  have hIs := s16c167_stable_natOmegaMinus hI
+  have hJs := s16c167_stable_natOmegaMinus hJ
   exact natOmegaMinus_transfer hI (MonoidHom.id ↥L) Function.surjective_id
     (fun x u hu => hM x x.2 u hu) f fun x u =>
       hf x (le_stabSub_of_stableUnder hIs x.2) (le_stabSub_of_stableUnder hJs x.2) u _
@@ -280,8 +281,8 @@ theorem aParam_autSub_le_of_natOmegaMinus_sum [Finite W]
         NatOmegaMinus L A ⊥ 4 k → NatOmegaMinus (autSub L (I ⊔ J)) (A.subgroupOf (I ⊔ J)) ⊥ 4 k :=
       fun hAle hA h => natOmegaMinus_transfer h eL.toMonoidHom eL.surjective (hst hA)
         (Subgroup.subgroupOfEquivOfLe hAle) fun _ _ => rfl
-    have hI' := htr le_sup_left (stableUnder_of_natOmegaMinus hI) hI
-    have hJ' := htr le_sup_right (stableUnder_of_natOmegaMinus hJ) hJ
+    have hI' := htr le_sup_left (s16c167_stable_natOmegaMinus hI) hI
+    have hJ' := htr le_sup_right (s16c167_stable_natOmegaMinus hJ) hJ
     have hIJ' : I.subgroupOf (I ⊔ J) ⊓ J.subgroupOf (I ⊔ J) = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -320,7 +321,7 @@ theorem aParam_autSub_le_of_natOmegaMinus_sum [Finite W]
         fin_cases i
         · exact hI'
         · exact hJ'
-    have hΩ' : IsOmegaMinus ↥(autSub L (I ⊔ J)) 4 k := IsOmegaMinus.of_mulEquiv eL hΩ
+    have hΩ' : IsOmegaMinus ↥(autSub L (I ⊔ J)) 4 k := s15_Three_isOmegaMinus_of_mulEquiv eL hΩ
     have hN : autSub X (I ⊔ J) ⊔ autSub L (I ⊔ J) ≤
         normalizer ((autSub L (I ⊔ J) : Subgroup (MulAut ↥(I ⊔ J))) : Set (MulAut ↥(I ⊔ J))) :=
       sup_le (autSub_le_normalizer hXN) Subgroup.le_normalizer
@@ -333,8 +334,8 @@ theorem exists_compl_of_natOmegaMinus_sum {L : Subgroup (MulAut W)} {I J M : Sub
     (hJ : NatOmegaMinus L J ⊥ 4 k) (hIJ : I ⊓ J = ⊥) (hM : StableUnder L M)
     (hMle : M ≤ I ⊔ J) :
     ∃ M' : Subgroup W, StableUnder L M' ∧ M ⊓ M' = ⊥ ∧ M ⊔ M' = I ⊔ J ∧ M' ⊓ fixV L = ⊥ := by
-  have hIs := stableUnder_of_natOmegaMinus hI
-  have hJs := stableUnder_of_natOmegaMinus hJ
+  have hIs := s16c167_stable_natOmegaMinus hI
+  have hJs := s16c167_stable_natOmegaMinus hJ
   have hIf := inf_fixV_eq_bot_of_natOmegaMinus hΩ hI
   have hJf := inf_fixV_eq_bot_of_natOmegaMinus hΩ hJ
   rcases eq_or_isCompl_of_le_sup hI hJ hM hMle with hM0 | hMJ' | hMIJ' | ⟨hMJ, hMIJ⟩

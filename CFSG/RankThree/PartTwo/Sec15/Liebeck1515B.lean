@@ -34,13 +34,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res11ProofQ
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res11ProofZLoc
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res3Proof159NT
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res3Proof159W
-public import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofInner
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofY0Gen
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
-public import Certificates.Certificate10021
 public import Certificates.Certificate14995
-public import Certificates.Certificate8136
-public import Certificates.Certificate9566
 public import Certificates.Data.Item434SporWords
 import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
 import CFSG.Dihedral.FourgroupCycleControl
@@ -69,7 +65,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B5FinOut
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Hyp
@@ -114,12 +109,17 @@ import CFSG.RankThree.PartTwo.Sec16.Item16TailMore
 import CFSG.RankThree.PartTwo.Sec17.RouteWire16
 import CFSG.Sporadic.Schreier.J4SSylow
 import CFSG.Sporadic.Schreier.M11
-import CFSG.Walter.J1
 import CFSG.Walter.JRFacts
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate12642
-import Certificates.Certificate12643
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523.SCentInputs
+public import CFSG.RankThree.Native.ONTripleA6Inputs
+public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Sound
+import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4Data
+meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4Data
+public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelNative
+import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -129,12 +129,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank CFSG.GH74.GLS
   CFSG.RankThree.PartTwo.Sec15.Liebeck1515
 
-private theorem mul_conj_mul_inv {Q : Type*} [Group Q] (σ : MulAut Q) (v : Q) :
-    σ * MulAut.conj v * σ⁻¹ = MulAut.conj (σ v) := by
-  ext q
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [MulAut.inv_apply, MulEquiv.apply_symm_apply]
-
 private theorem map_mem_centralizer {Q : Type*} [Group Q] {U : Subgroup Q} (σ : MulAut Q)
     (hσ : ∀ u ∈ U, σ u = u) {v : Q} (hv : v ∈ Subgroup.centralizer (U : Set Q)) :
     σ v ∈ Subgroup.centralizer (U : Set Q) := by
@@ -143,15 +137,6 @@ private theorem map_mem_centralizer {Q : Type*} [Group Q] {U : Subgroup Q} (σ :
   have := congrArg σ (hv u hu)
   rw [map_mul, map_mul, hσ u hu] at this
   exact this
-
-private theorem mul_comm_of_sq_eq_one {G : Type*} [Group G] {R : Subgroup G}
-    (hR : ∀ r ∈ R, r ^ 2 = 1) : ∀ u ∈ R, ∀ v ∈ R, u * v = v * u := by
-  have hinv : ∀ r ∈ R, r⁻¹ = r := fun r hr => by
-    rw [inv_eq_iff_mul_eq_one, ← sq, hR r hr]
-  intro u hu v hv
-  calc u * v = (u * v)⁻¹ := (hinv _ (mul_mem hu hv)).symm
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev u v
-    _ = v * u := by rw [hinv v hv, hinv u hu]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -321,7 +306,7 @@ theorem false_of_ctxB
   obtain ⟨vc, hvcV, hvc⟩ := exists_mem_eq_conj hUV' hcUV' h3' hU' hV' (κ cE) hκc3 (hκU cE)
   have hκc : κ cE = MulAut.conj vc := MulEquiv.ext fun q => hvc q
   have hcR : c ∈ Subgroup.normalizer (R : Set G) :=
-    Proof15Res4.mem_normalizer_commutator
+    q15_mem_normalizer_commutator
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N (hD.le_normalizer hD.mem_A))
       (Subgroup.le_normalizer (Subgroup.mem_zpowers c))
   have hκc1 : κ cE ≠ 1 := by
@@ -369,7 +354,7 @@ theorem false_of_ctxB
     refine ⟨κ g vc, ?_, ?_⟩
     · rw [← hCV']
       exact map_mem_centralizer (κ g) (hκU g) (hCV' ▸ hvcV)
-    · rw [map_mul, map_mul, map_inv, hκc, mul_conj_mul_inv]
+    · rw [map_mul, map_mul, map_inv, hκc, Fischer.mul_conj_mul_inv]
   have hcyc : ∀ S : Subgroup ↥E, IsPGroup 3 S → IsCyclic ↥S := by
     intro S hS
     have hS' : IsPGroup 3 ↥(S.map E.subtype) := hS.map _
@@ -454,7 +439,7 @@ theorem false_of_ctxB
     congr 1
     exact Subtype.ext hcr
   have hA4 : CFSG.Quasithin.S14110.A4Data (R ⊔ Subgroup.zpowers c) R c :=
-    CFSG.Quasithin.H13.A5.A4Data.of_fpf hR4 hRsq (mul_comm_of_sq_eq_one hRsq) hc3 hcR hfpf
+    CFSG.Quasithin.H13.A5.A4Data.of_fpf hR4 hRsq (HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hRsq) hc3 hcR hfpf
   set Γ₀ : Subgroup ↥E := (R ⊔ Subgroup.zpowers c).subgroupOf E with hΓ₀
   have hRcE : R ⊔ Subgroup.zpowers c ≤ E := sup_le hRE (Subgroup.zpowers_le.mpr CFSG.RankThree.PartTwo.Sec15.Liebeck1515B.CtxB.mem_E_c)
   have h12 : Nat.card (Γ₀.map κ) = 12 := by
@@ -514,7 +499,7 @@ theorem false_of_ctxB
     have hEZκ : ∀ (z : G) (hz : z ∈ EZ), κ ⟨z, hz.1⟩ = 1 := fun z hz =>
       (hmemK₀ ⟨z, hz.1⟩).mp hz.2
     have hEZn : E ≤ Subgroup.normalizer (EZ : Set G) :=
-      Late.le_normalizer_inf Subgroup.le_normalizer (hEN.trans hK₀n)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hEN.trans hK₀n)
     have hcEZ : c ∉ EZ := fun hcZ => hκc1 ((hmemK₀ cE).mp hcZ.2)
     have hEZ3 : ¬ 3 ∣ Nat.card EZ := h.three_not_dvd_of_normal h152 h153 EZ hEZE hEZn hcEZ
     have hdec : E ≤ EZ ⊔ (R ⊔ Subgroup.zpowers c) := by
@@ -561,7 +546,7 @@ theorem false_of_ctxB
     have hEZπ : IsPiSubgroup (piCompl 3) EZ :=
       (isPiSubgroup_piCompl_iff Nat.prime_three EZ).mpr hEZ3
     have hAEZ : A ≤ Subgroup.normalizer (EZ : Set G) :=
-      Late.le_normalizer_inf (hD.le_normalizer.trans CFSG.RankThree.PartTwo.Sec15.Liebeck1515B.CtxB.le_normalizer_E)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hD.le_normalizer.trans CFSG.RankThree.PartTwo.Sec15.Liebeck1515B.CtxB.le_normalizer_E)
         ((hAd.trans (le_inf hCH hCM)).trans hK₀n)
     have hQ := Sec17.Proof17Q0.inf_centralizer_mem_scriptQ_of_concl142 hA h142 hFΩ hEZπ hAEZ
     have hEZa : EZ ⊓ Subgroup.centralizer ({a} : Set G) = EZ := by

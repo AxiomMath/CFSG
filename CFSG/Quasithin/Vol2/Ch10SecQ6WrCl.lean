@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrMN
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem gP_m0 {y : SymFiveWrTwo} (hy : y ∈ Y0) : gP y m0 = m0 := by
   have h1 : y.left 1 4 = 4 := hy 1
   have hz : y.left zs 4 = 4 := hy zs
   unfold m0
-  rcases zmod2_cases y.right with hr | hr
+  rcases zmodTwo_cases y.right with hr | hr
   · rw [gP_sumv_base hr, pv_wv, pv_wv, h1, hz]
   · rw [gP_sumv_swap hr, pv_wv, pv_wv, h1, hz]
 
@@ -34,7 +35,7 @@ theorem gP_n0 {y : SymFiveWrTwo} (hy : y ∈ Y0) : gP y n0 = n0 := by
   have h1 : y.left 1 4 = 4 := hy 1
   have hz : y.left zs 4 = 4 := hy zs
   unfold n0
-  rcases zmod2_cases y.right with hr | hr
+  rcases zmodTwo_cases y.right with hr | hr
   · rw [gP_tens_base hr, pv_wv, pv_wv, h1, hz]
   · rw [gP_tens_swap hr, pv_wv, pv_wv, h1, hz]
 

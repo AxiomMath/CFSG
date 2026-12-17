@@ -4,20 +4,11 @@ public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.StandardType.GGHalf
-
-private lemma inv_comm {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    a * b⁻¹ = b⁻¹ * a := by
-  have h1 : a * b⁻¹ * b = a := by rw [mul_assoc, inv_mul_cancel, mul_one]
-  have h2 : b⁻¹ * a * b = a := by rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-  exact mul_right_cancel (by rw [h1, h2])
-
-private lemma inv_comm' {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    a⁻¹ * b = b * a⁻¹ := by
-  exact (inv_comm h.symm).symm
 
 private lemma comm_of_generators {E : Type*} [Group E] (e : Fin 4 → E)
     (hcomm : ∀ i j, e i * e j = e j * e i)
@@ -38,7 +29,7 @@ private lemma comm_of_generators {E : Type*} [Group E] (e : Fin 4 → E)
         _ = a * (b * e i) := by rw [hb']
         _ = (a * b) * e i := by rw [mul_assoc]
     · intro a ha ha'
-      exact inv_comm ha'
+      exact comm_inv_of_comm ha'
   intro x y
   have hx : x ∈ Subgroup.closure (Set.range e) := by rw [hgen]; exact Subgroup.mem_top x
   refine Subgroup.closure_induction (k := Set.range e) (p := fun z _ => z * y = y * z)
@@ -54,7 +45,7 @@ private lemma comm_of_generators {E : Type*} [Group E] (e : Fin 4 → E)
       _ = (y * a) * b := by rw [ha']
       _ = y * (a * b) := by rw [mul_assoc]
   · intro a ha ha'
-    exact inv_comm' ha'
+    exact inv_comm_of ha'
 
 private lemma indep_prod {E : Type*} [CommGroup E] (e : Fin 4 → E)
     (hindep : ∀ a b c d : ℤ, e 0 ^ a * e 1 ^ b * e 2 ^ c * e 3 ^ d = 1 →

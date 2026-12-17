@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -70,19 +71,11 @@ theorem fixes_transvection [CharP K 2] (hn : 1 ≤ n) (Φ : MulAut (SpecialLinea
   refine eq_of_proj_eq_of_mul_self_eq_one hn ?_ hTT h1
   rw [← map_mul, hTT, map_one]
 
-theorem coe_mul_coe_inv (A : GL (Fin n) K) :
-    (A : Matrix (Fin n) (Fin n) K) * ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem coe_inv_mul_coe (A : GL (Fin n) K) :
-    ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 theorem conj_eq_of_conj_one_add (A : GL (Fin n) K) {X Y : Matrix (Fin n) (Fin n) K}
     (h : (A : Matrix (Fin n) (Fin n) K) * (1 + X) *
       ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 + Y) :
     (A : Matrix (Fin n) (Fin n) K) * X * ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = Y := by
-  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, coe_mul_coe_inv] at h
+  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv'] at h
   exact add_left_cancel h
 
 theorem mul_eq_mul_of_conj_eq (A : GL (Fin n) K) {E : Matrix (Fin n) (Fin n) K}
@@ -92,14 +85,8 @@ theorem mul_eq_mul_of_conj_eq (A : GL (Fin n) K) {E : Matrix (Fin n) (Fin n) K}
   calc (A : Matrix (Fin n) (Fin n) K) * E
       = ((A : Matrix (Fin n) (Fin n) K) * E *
         ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) * (A : Matrix (Fin n) (Fin n) K) := by
-        rw [Matrix.mul_assoc _ _ (A : Matrix (Fin n) (Fin n) K), coe_inv_mul_coe, Matrix.mul_one]
+        rw [Matrix.mul_assoc _ _ (A : Matrix (Fin n) (Fin n) K), RankThree.PartOne.KCUnitaryLog.coe_inv_mul, Matrix.mul_one]
     _ = E * (A : Matrix (Fin n) (Fin n) K) := by rw [h]
-
-theorem map_one_add_single (σ : K ≃+* K) (i j : Fin n) (t : K) :
-    ((1 : Matrix (Fin n) (Fin n) K) + single i j t).map σ = 1 + single i j (σ t) := by
-  ext k l
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
-  split_ifs <;> simp
 
 theorem coe_stdAut_zero (A : GL (Fin n) K) (σ : K ≃+* K) (g : SpecialLinearGroup (Fin n) K) :
     ((stdAut A σ 0 g : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
@@ -154,7 +141,7 @@ theorem false_of_fixes_one (hn : 3 ≤ n) (A : GL (Fin n) K) (σ : K ≃+* K)
   have e12 := conj_single_of_fixes_one A σ hfix h12
   have hprod : single (⟨0, by omega⟩ : Fin n) (⟨1, by omega⟩ : Fin n) (1 : K) *
       single (⟨1, by omega⟩ : Fin n) (⟨2, by omega⟩ : Fin n) (1 : K) = 0 := by
-    rw [← e01, ← e12, conj_mul_conj _ _ _ _ (coe_inv_mul_coe A),
+    rw [← e01, ← e12, conj_mul_conj _ _ _ _ (RankThree.PartOne.KCUnitaryLog.coe_inv_mul A),
       single_mul_single_of_ne _ _ _ _ (fin_mk_ne _ _ (by omega)), Matrix.mul_zero,
       Matrix.zero_mul]
   rw [single_mul_single_same] at hprod

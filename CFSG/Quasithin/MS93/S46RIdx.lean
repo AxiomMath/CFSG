@@ -356,9 +356,9 @@ theorem relIndex_bloc_le (h467 : I467) (d : X3Data c α β γ ψ)
     intro q
     obtain ⟨⟨v, hv⟩, rfl⟩ := QuotientGroup.mk_surjective q
     obtain ⟨y, hy, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_conj
-      (A := N₁ ⊔ N₂) (B := Bloc c.pu.le L α)
+      (S := N₁ ⊔ N₂) (T := Bloc c.pu.le L α)
       (fun b hb a ha => hNn b (d.lh.vK (hBV hb)) a ha) (hVle hv)
-    obtain ⟨m, hm, m', hm', rfl⟩ := exists_mul_eq_of_mem_sup_of_conj (A := N₁) (B := N₂)
+    obtain ⟨m, hm, m', hm', rfl⟩ := exists_mul_eq_of_mem_sup_of_conj (S := N₁) (T := N₂)
       (fun b hb a ha => (Subgroup.mem_normalizer_iff.mp (hd₁.1 (d.lh.vK (hN₂V hb))) a).mp ha) hy
     refine ⟨((NatSec.ofIsSum hd₁).coord m, (NatSec.ofIsSum hd₂).coord m'), ?_⟩
     apply QuotientGroup.eq.mpr

@@ -60,8 +60,8 @@ theorem ggNSPosPA_permAutHom_eq_one {G : Type} [Group G] [Finite G] {p : ℕ}
       omega
     rw [hsum]
   let t : Su K 2 f n :=
-    ⟨TauCeti.diagGL (fun i => ζ ^ (v i)), ggNSPosPA_diag_mem_SUid hζp hζq hv⟩
-  have ht_coe : (t : GL (Fin n) K) = TauCeti.diagGL (fun i => ζ ^ (v i)) := rfl
+    ⟨Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (v i)), ggNSPosPA_diag_mem_SUid hζp hζq hv⟩
+  have ht_coe : (t : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (v i)) := rfl
   have ht_diag : ∃ d : Fin n → K, (t : GL (Fin n) K) = Matrix.diagonal d ∧ ∀ i, d i ^ p = 1 := by
     refine ⟨fun i => (ζ : K) ^ (v i), ?_, ?_⟩
     · rw [ht_coe, ggNSPosPA_coe_diagGL]
@@ -83,9 +83,9 @@ theorem ggNSPosPA_permAutHom_eq_one {G : Type} [Group G] [Finite G] {p : ℕ}
   rw [largeEvenScalars_def, MonoidHom.mem_range] at hzscal
   obtain ⟨c, hc⟩ := hzscal
   let u : Fin n → Kˣ := fun i => ζ ^ (v (σ⁻¹ i)) * (ζ ^ (v i))⁻¹
-  have hz_diag : (z : GL (Fin n) K) = TauCeti.diagGL u := by
+  have hz_diag : (z : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal u := by
     show (P : GL (Fin n) K) * (t : GL (Fin n) K) * (P : GL (Fin n) K)⁻¹ *
-        (t : GL (Fin n) K)⁻¹ = TauCeti.diagGL u
+        (t : GL (Fin n) K)⁻¹ = Matrix.GeneralLinearGroup.diagonal u
     rw [ht_coe, show (P : GL (Fin n) K) = TauCeti.permutationGL σ from
         ggNSPosPA_permSU_inv_eq_permutationGL σ,
       TauCeti.permutationGL_mul_diagGL_mul_inv]

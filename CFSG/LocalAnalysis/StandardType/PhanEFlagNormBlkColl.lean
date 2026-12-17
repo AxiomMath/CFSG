@@ -12,35 +12,10 @@ open Module CFSG.Monster.B.Geometry CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2] {n : ℕ} {d : List ℕ}
 
-private theorem q2cFNC_sgS_eq_map (hK : Nat.card K = (2 ^ f) ^ 2)
-    (U : Submodule K (Fin n → K)) :
-    sgS K f n U = U.map (sgv K f n) := by
-  ext v
-  rw [mem_sgS, Submodule.mem_map]
-  constructor
-  · intro hv
-    exact ⟨sgv K f n v, hv, sgv_sgv hK v⟩
-  · rintro ⟨u, hu, rfl⟩
-    rw [sgv_sgv hK]
-    exact hu
-
 private theorem q2cFNC_coordSigma_sgv (n : ℕ) :
     CFSG.ClassicalInvolution.Phan.PhanE.Norm.coordSigma (sg K f) n = sgv K f n := by
   ext v i
   rfl
-
-private theorem q2cFNC_sg_sq (hK : Nat.card K = (2 ^ f) ^ 2) :
-    (sg K f : K ≃+* K) ^ 2 = 1 := by
-  ext a
-  change sg K f (sg K f a) = a
-  rw [sg_sg hK]
-
-private theorem q2cFNC_sg_ne_one (hK : Nat.card K = (2 ^ f) ^ 2) :
-    (sg K f : K ≃+* K) ≠ 1 := by
-  obtain ⟨a, ha⟩ := CFSG.LieType.BorelTits.exists_unitaryInvolution_ne (K := K) (p := 2)
-    (f := f) hK
-  intro h
-  exact ha (by simpa using congrArg (fun φ : K ≃+* K => φ a) h)
 
 omit [Finite K] [CharP K 2] in
 private theorem q2cFNC_glLin_inv_apply (e : GL (Fin n) K) (v : Fin n → K) :
@@ -164,8 +139,8 @@ private theorem q2cFNC_block_invol (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut n
     Submodule.map_comp (sgv K f (blockSize d b)) (blkMat d b M)
       ((U.map (sgv K f (blockSize d b))).map (blkMat d b M))
   rw [h1', h2']
-  rw [← q2cFNC_sgS_eq_map (hK := hK) (U := U)]
-  rw [← q2cFNC_sgS_eq_map (hK := hK)
+  rw [← pls2_sgS_eq_map (hK := hK) (U := U)]
+  rw [← pls2_sgS_eq_map (hK := hK)
       (U := (sgS K f (blockSize d b) U).map (blkMat d b M))]
   exact hQ
 
@@ -228,9 +203,9 @@ theorem exists_blockEquiv_coll (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut n d) 
     rw [q2cFNC_coordSigma_sgv] at h
     rw [Submodule.map_comp (sgv K f (blockSize d b)) (blkMat d b M)
       (W.map E.symm.toLinearMap)] at h
-    rw [← q2cFNC_sgS_eq_map (hK := hK) (U := W.map E.symm.toLinearMap)] at h
+    rw [← pls2_sgS_eq_map (hK := hK) (U := W.map E.symm.toLinearMap)] at h
     rw [q2cFNC_map_symm_map E W] at h
-    rw [← q2cFNC_sgS_eq_map (hK := hK) (U := W)] at h
+    rw [← pls2_sgS_eq_map (hK := hK) (U := W)] at h
     exact h
   have hright : sgS K f n X = Vsub n (d.getD b 0) ⊔
       (sgS K f (blockSize d b) W).map (blkIn n d b) := by

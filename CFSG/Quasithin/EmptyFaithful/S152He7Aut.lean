@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He5Aut
 public import CFSG.Quasithin.EmptyFaithful.S152He6IiiAbs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,20 +36,6 @@ theorem eq_one_of_commute_innP {y : MulAut (projectiveSL n K2)}
     group
   exact conj_injective n h2
 
-theorem eq_bot_or_eq_of_normal' {Y : Type*} [Group Y] {A N : Subgroup Y} (hA : IsSimpleGroup ↥A)
-    (hNA : N ≤ A) (hN : ∀ g ∈ A, ∀ m ∈ N, g * m * g⁻¹ ∈ N) : N = ⊥ ∨ N = A := by
-  have hnorm : (N.subgroupOf A).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff hNA]
-    exact fun h g hh hg => hN g hg h hh
-  have := hnorm
-  rcases hA.eq_bot_or_eq_top_of_normal (N.subgroupOf A) with h | h
-  · left
-    rw [Subgroup.subgroupOf_eq_bot] at h
-    exact h.eq_bot_of_le hNA
-  · right
-    rw [Subgroup.subgroupOf_eq_top] at h
-    exact le_antisymm hNA h
-
 theorem hom_injective_or_exp_two (hn : 3 ≤ n) {H : Type*} [Group H]
     (φ : MulAut (projectiveSL n K2) →* H) : Function.Injective φ ∨ ∀ y, φ y * φ y = 1 := by
   have hker : ∀ g : MulAut (projectiveSL n K2), ∀ k ∈ φ.ker, g * k * g⁻¹ ∈ φ.ker := fun g k hk => by
@@ -55,7 +43,7 @@ theorem hom_injective_or_exp_two (hn : 3 ≤ n) {H : Type*} [Group H]
     rw [map_mul, map_mul, hk, mul_one, map_inv, mul_inv_cancel]
   have hN : ∀ g ∈ InnP n, ∀ m ∈ φ.ker ⊓ InnP n, g * m * g⁻¹ ∈ φ.ker ⊓ InnP n := fun g hg m hm =>
     ⟨hker g m hm.1, (InnP n).mul_mem ((InnP n).mul_mem hg hm.2) ((InnP n).inv_mem hg)⟩
-  rcases eq_bot_or_eq_of_normal' (isSimpleGroup_innP hn) inf_le_right hN with h | h
+  rcases a10t1_sub_simple_normal (isSimpleGroup_innP hn) inf_le_right hN with h | h
   · left
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro k hk
@@ -161,7 +149,7 @@ theorem eq_inn_of_commute_sylow (hn : 3 ≤ n) {T : Subgroup (MulAut (projective
   obtain ⟨hU2, hUi⟩ := projUpperTriangular_sylow n (by omega)
   have hS₁ : IsPGroup 2 ↥((projUpperTriangular n K2).map
       (MulAut.conj : projectiveSL n K2 →* MulAut (projectiveSL n K2))) := hU2.map _
-  obtain ⟨g, hg⟩ := exists_conj_le_of_two_sylow hT hTi hS₁
+  obtain ⟨g, hg⟩ := exists_conj_le_of_two hT hTi hS₁
   have hfix1 : ∀ u ∈ projUpperTriangular n K2, y (g u) = g u := by
     intro u hu
     have h1 := hg (MulAut.conj u) ⟨u, hu, rfl⟩
@@ -178,7 +166,7 @@ theorem eq_inn_of_commute_sylow (hn : 3 ≤ n) {T : Subgroup (MulAut (projective
     have : S.index = (projUpperTriangular n K2).index := Subgroup.index_map_equiv (projUpperTriangular n K2) g
     rw [this]
     exact hUi
-  obtain ⟨c, hc⟩ := exists_conj_le_of_two_sylow hS2 hSi hU2
+  obtain ⟨c, hc⟩ := exists_conj_le_of_two hS2 hSi hU2
   have hy'fix : ∀ u ∈ projUpperTriangular n K2,
       (MulAut.conj c⁻¹ * y * MulAut.conj c : MulAut (projectiveSL n K2)) u = u := by
     intro u hu

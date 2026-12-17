@@ -14,13 +14,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
 include h in
-theorem four_le_card : 4 ≤ Nat.card K := by
-  rw [h.card]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ p ^ 2 := Nat.pow_le_pow_left h.prime.two_le 2
-    _ ≤ p ^ (2 * f) := Nat.pow_le_pow_right h.prime.pos (by have := h.one_le; omega)
-
-include h in
 theorem exists_pair_frame (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (X : unitarySU p f K 4)
     (hX : ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * (X : GL (Fin 4) K) = -1) :
     ∃ (P : GL (Fin 4) K) (l : K), uStar h (P : Matrix (Fin 4) (Fin 4) K) *

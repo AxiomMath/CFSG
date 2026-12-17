@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {H R M L V K : Subgroup G}
 
 theorem M0R_le_normalizer_V (h : HypC28 H R M L V) :
     conjClosure L M ⊔ R ≤ Subgroup.normalizer (V : Set G) :=
-  sup_le (M0_le_normalizer_V h) ((C48Pf.le_centralizer_V h).trans
+  sup_le (M0_le_normalizer_V h) ((C48.le_centralizer_V h).trans
     (Subgroup.centralizer_le_normalizer _))
 
 @[expose] noncomputable def modO2EquivL (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) :
@@ -55,7 +55,7 @@ theorem c48Case1_of_img (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
   rw [← img_sup (M0_le_sporX h h31) (R_le_sporX h h31)] at hmod
   refine ⟨n, ?_, ?_⟩
   · rw [hL0]
-    exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hn
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hn
   · rcases hmod with ⟨F, hF, hFt, hcard, hnat⟩ | ⟨hn2, halt⟩
     · left
       refine ⟨F, hF, hFt, hcard, ?_⟩
@@ -95,7 +95,7 @@ theorem c48Case2_of_img (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
   rw [← img_sup (M0_le_sporX h h31) (R_le_sporX h h31)] at hmod
   refine ⟨m, hm, ?_, ?_⟩
   · rw [hL0]
-    exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsl
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsl
   · rcases hmod with ⟨k, hk, hs⟩ | ⟨hm4, halt⟩
     · left
       refine ⟨k, hk, ?_⟩

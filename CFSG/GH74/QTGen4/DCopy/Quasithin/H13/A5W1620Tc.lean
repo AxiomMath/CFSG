@@ -3,14 +3,16 @@ module
 public import CFSG.Quasithin.H13.A5W1620Tc
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1620P
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622r
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
 namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top card_range_dvd
-  quotPCore_subgroupOf_equiv pRank_subgroupOf_eq map_oPrimeResidualOf_top)
+open CFSG.Quasithin.Vol2.Ch11.SecA (quotPCore_subgroupOf_equiv pRank_subgroupOf_eq
+  map_oPrimeResidualOf_top)
 
 namespace Setting
 
@@ -125,7 +127,7 @@ theorem Lv_le_of_exclusion_big_F4 (h1222 : Stmt12_2_2_F4)
         rcases Nat.lt_or_ge q 2 with hlt | hge
         · interval_cases q <;> simp at h1
         · exact hge
-      have h2 := card_statedSU_three_of hK'
+      have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK'
       rw [← Nat.card_congr eK.toEquiv, hcK] at h2
       rcases hcard with h | h <;> rw [h] at h2
       · exact (sl3_su3_card_big hq2).1 h2.symm
@@ -152,7 +154,7 @@ theorem lemma13620L45_of_F4 (h1222 : Stmt12_2_2_F4)
   have hF := hH.hF
   rcases h45 with h4 | h5
   · obtain ⟨e4⟩ := h4
-    have hl := SBc5.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
+    have hl := R3c2.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
     have hX := hKF.l42 _ hl
     have hcard : Nat.card ↥(S.plus K) = 20160 := by
       rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr
@@ -162,7 +164,7 @@ theorem lemma13620L45_of_F4 (h1222 : Stmt12_2_2_F4)
     exact S.Lv_le_of_exclusion_big_F4 h1222 h517 hF318 h36 h37 h38 hF hK hYz hT hX
       (quotCenterEquivOfEqBot hX.center_eq_bot) (Or.inl hcard)
   · obtain ⟨e5⟩ := h5
-    have hl := SBc5.isPSL_two_of_statedSL (n := 5) (by norm_num) e5
+    have hl := R3c2.isPSL_two_of_statedSL (n := 5) (by norm_num) e5
     have hX := hKF.l52 _ hl
     have hcard : Nat.card ↥(S.plus K) = 9999360 := by
       rw [Nat.card_congr e5.toEquiv, ← Nat.card_congr

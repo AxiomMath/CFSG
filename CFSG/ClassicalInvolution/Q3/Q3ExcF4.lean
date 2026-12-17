@@ -17,7 +17,7 @@ theorem classicalMembersFundamental3Tag_F4 : ClassicalMembersFundamental3Tag .F4
   obtain ⟨g, b, γ, hγ, hLeq, hclass⟩ := exc3_exists_conj_rootGroup_of_member
     (τ := .F4) (Or.inr (Or.inl rfl)) uniqIsolated_F4 hL hO
   have hlong : iform γ γ = 4 := by
-    rcases iform_self_F4 hγ.1 with h2 | h4
+    rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ.1 with h2 | h4
     · exfalso
       obtain ⟨δ, hδ, hδγ, hδγ', hδker, hδ0⟩ :=
         F4_short_root_has_nonorthogonal_kernel_root (signTupleBits b) hγ.1 h2 hγ.2

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.Automorphisms
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CommutatorMap
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Perfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,7 +65,7 @@ theorem mem_sectionCentralizer_inn_iff {H₁ H₂ : Subgroup (ModGL .G2 K)} (h :
   have : Finite (MulAut (adjointGroup .G2 K)) := MulEquiv.finite_left
   have e : ∀ x : adjointGroup .G2 K, (MulAut.conj x)⁻¹ * α⁻¹⁻¹ * MulAut.conj x * α⁻¹ =
       MulAut.conj (x⁻¹ * α x) := fun x => by
-    rw [inv_inv, map_mul, map_inv, ← mulAut_mul_conj_mul_inv, mul_assoc, mul_assoc, mul_assoc]
+    rw [inv_inv, map_mul, map_inv, ← Fischer.mul_conj_mul_inv, mul_assoc, mul_assoc, mul_assoc]
   rw [← inv_mem_iff, mem_sectionCentralizer_iff_of_le (inn_mono h)]
   constructor
   · intro hα x hx
@@ -172,36 +175,12 @@ end ToolsF
 
 section RankOne
 
-theorem SL2_eq_one_of_commute {K : Type} [Field K] [CharP K 2] {m : SL2 K}
-    (hu : m * uSL 1 = uSL 1 * m) (hv : m * vSL 1 = vSL 1 * m) : m = 1 := by
-  have hu' : ((m * uSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
-      ((uSL 1 * m : SL2 K) : Matrix (Fin 2) (Fin 2) K) := by rw [hu]
-  have hv' : ((m * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
-      ((vSL 1 * m : SL2 K) : Matrix (Fin 2) (Fin 2) K) := by rw [hv]
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at hu' hv'
-  have e1 := congrFun (congrFun hu' 0) 0
-  have e2 := congrFun (congrFun hu' 0) 1
-  have e3 := congrFun (congrFun hv' 0) 0
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at e1 e2 e3
-  have hdet := m.2
-  rw [Matrix.det_fin_two, e1, e3] at hdet
-  simp only [mul_zero, sub_zero] at hdet
-  rw [e3, add_zero, zero_add] at e2
-  rw [← e2] at hdet
-  have h00 : (m : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := eq_one_of_mul_self_eq_one_two hdet
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simpa using h00
-  · simpa using e3
-  · simpa using e1
-  · simpa [← e2] using h00
-
 theorem eq_one_of_commute_of_mem_range {K : Type} {G : Type*} [Field K] [CharP K 2] [Group G]
     {ρ : SL2 K →* G} (hρ : Function.Injective ρ) {l : G} (hl : l ∈ ρ.range)
     (hu : l * ρ (uSL 1) = ρ (uSL 1) * l) (hv : l * ρ (vSL 1) = ρ (vSL 1) * l) : l = 1 := by
   obtain ⟨m, rfl⟩ := hl
   rw [← map_mul ρ, ← map_mul ρ] at hu hv
-  rw [SL2_eq_one_of_commute (hρ hu) (hρ hv), map_one]
+  rw [StandardType.ExcFramesHalf.eq_one_of_commute_uSL_vSL_charTwo (hρ hu) (hρ hv), map_one]
 
 end RankOne
 
@@ -494,7 +473,7 @@ theorem centralizer_Y_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     mem_torusFix_of (m₁ := -1) (m₂ := 3) isRoot_g2b t₁ t₂ (by decide) (by decide)
       (Units.ext (by rw [Units.val_one]; exact hχb))
   rw [pow_zero, mul_one]
-  exact conj_mem_inn (mul_mem (mem_sup_right ⟨hJ1, hJ5⟩) (mem_sup_left (g2N_mem_M_iff.2 rfl)))
+  exact conj_mem_inn (mul_mem (Subgroup.mem_sup_right ⟨hJ1, hJ5⟩) (Subgroup.mem_sup_left (g2N_mem_M_iff.2 rfl)))
 
 theorem yamada_3_23_Y {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     centralizer (inn (Y K) : Set (MulAut (adjointGroup .G2 K))) = inn (M K ⊔ (J₁ K ⊓ J₅ K)) := by
@@ -519,7 +498,7 @@ theorem sectionCentralizer_W_Y_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
     rw [← (yamada_3_13_3 (K := K)).2.1]
     exact ⟨hgC, hgN⟩
   have hJ4M : J₄ K ≤ normalizer (M K : Set (ModGL .G2 K)) := fun j hj =>
-    borelGroup_le_normalizer_M (mem_sup_left hj.1)
+    borelGroup_le_normalizer_M (Subgroup.mem_sup_left hj.1)
   have hJ4B : J₄ K ≤ normalizer (leviB K : Set (ModGL .G2 K)) := fun j hj =>
     centralizer_le_normalizer (leviB K) (J₄_le_centralizer_leviB hj)
   obtain ⟨m, hm, a, ha, rfl⟩ := Common.exists_mul_of_le_normalizer
@@ -564,7 +543,7 @@ theorem sectionCentralizer_W_Y_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
   rw [pow_zero, mul_one]
   refine conj_mem_inn ?_
   simp only [torusElt_one, mul_one]
-  exact mul_mem (mem_sup_left (g2N_mem_M_iff.2 rfl)) (mem_sup_right hl)
+  exact mul_mem (Subgroup.mem_sup_left (g2N_mem_M_iff.2 rfl)) (Subgroup.mem_sup_right hl)
 
 theorem yamada_3_23_W_Y {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     sectionCentralizer (inn (W K)) (inn (Y K)) = inn (M K ⊔ leviB K) := by
@@ -659,7 +638,7 @@ theorem sectionCentralizer_DA_D_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
     rw [← (yamada_3_13_2 (K := K)).2.1]
     exact ⟨hgC, hgN⟩
   have hJ3D : J₃ K ≤ normalizer (Model.D K : Set (ModGL .G2 K)) := fun j hj =>
-    borelGroup_le_normalizer_D (mem_sup_left hj.1)
+    borelGroup_le_normalizer_D (Subgroup.mem_sup_left hj.1)
   have hJ3A : J₃ K ≤ normalizer (leviA K : Set (ModGL .G2 K)) := fun j hj =>
     centralizer_le_normalizer (leviA K) (J₃_le_centralizer_leviA hj)
   obtain ⟨d, hd, a, ha, rfl⟩ := Common.exists_mul_of_le_normalizer
@@ -672,7 +651,7 @@ theorem sectionCentralizer_DA_D_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
       l * Units.map (entrywiseHom (frobeniusEquiv K 2 ^ k).toRingHom) (x : ModGL .G2 K) * l⁻¹ =
         x := by
     intro x hx
-    have h1 := hα x (mem_sup_right hx)
+    have h1 := hα x (Subgroup.mem_sup_right hx)
     rw [coe_mul, coe_inv, coe_conj_mul_fieldAut_pow_apply] at h1
     have hyA := units_map_entrywise_mem_leviA (frobeniusEquiv K 2 ^ k) hx
     set y := Units.map (entrywiseHom (frobeniusEquiv K 2 ^ k).toRingHom) (x : ModGL .G2 K)
@@ -725,9 +704,9 @@ theorem sectionCentralizer_DA_D_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
     pinnedX_injective .G2 K g2r (by simpa using hr c)
   subst hk0
   rw [pow_zero, mul_one]
-  refine conj_mem_inn (mul_mem (mem_sup_left hd) ?_)
+  refine conj_mem_inn (mul_mem (Subgroup.mem_sup_left hd) ?_)
   rw [one_mul]
-  exact mem_sup_right hj
+  exact Subgroup.mem_sup_right hj
 
 theorem sectionCentralizer_MB_M_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     sectionCentralizer (inn (M K ⊔ leviB K)) (inn (M K)) ≤ inn (M K ⊔ J₄ K) := by
@@ -739,7 +718,7 @@ theorem sectionCentralizer_MB_M_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
     rw [← (yamada_3_13_3 (K := K)).2.2.1]
     exact ⟨hgC, hgN⟩
   have hJ4M : J₄ K ≤ normalizer (M K : Set (ModGL .G2 K)) := fun j hj =>
-    borelGroup_le_normalizer_M (mem_sup_left hj.1)
+    borelGroup_le_normalizer_M (Subgroup.mem_sup_left hj.1)
   have hJ4B : J₄ K ≤ normalizer (leviB K : Set (ModGL .G2 K)) := fun j hj =>
     centralizer_le_normalizer (leviB K) (J₄_le_centralizer_leviB hj)
   obtain ⟨m, hm, a, ha, rfl⟩ := Common.exists_mul_of_le_normalizer
@@ -752,7 +731,7 @@ theorem sectionCentralizer_MB_M_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
       l * Units.map (entrywiseHom (frobeniusEquiv K 2 ^ k).toRingHom) (x : ModGL .G2 K) * l⁻¹ =
         x := by
     intro x hx
-    have h1 := hα x (mem_sup_right hx)
+    have h1 := hα x (Subgroup.mem_sup_right hx)
     rw [coe_mul, coe_inv, coe_conj_mul_fieldAut_pow_apply] at h1
     have hyB := units_map_entrywise_mem_leviB (frobeniusEquiv K 2 ^ k) hx
     set y := Units.map (entrywiseHom (frobeniusEquiv K 2 ^ k).toRingHom) (x : ModGL .G2 K)
@@ -802,9 +781,9 @@ theorem sectionCentralizer_MB_M_le {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 �
     pinnedX_injective .G2 K g2a (by simpa using ha' c)
   subst hk0
   rw [pow_zero, mul_one]
-  refine conj_mem_inn (mul_mem (mem_sup_left hm) ?_)
+  refine conj_mem_inn (mul_mem (Subgroup.mem_sup_left hm) ?_)
   rw [one_mul]
-  exact mem_sup_right hj
+  exact Subgroup.mem_sup_right hj
 
 theorem yamada_3_23_3 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     ⁅adjointGroup .G2 K ⊓ normalizer (U K : Set (ModGL .G2 K)),
@@ -843,7 +822,7 @@ theorem yamada_3_23_3 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
         g2RankOne_r_le_normalizer y hy
       have hjl : j * l = l * j := (mem_centralizer_iff.1 (J₃_le_centralizer_leviA hj) l hl).symm
       have hjd : j * d * j⁻¹ ∈ Model.D K :=
-        (mem_normalizer_iff.1 (borelGroup_le_normalizer_D (mem_sup_left hj.1)) d).1 hd
+        (mem_normalizer_iff.1 (borelGroup_le_normalizer_D (Subgroup.mem_sup_left hj.1)) d).1 hd
       have e : (d * l)⁻¹ * (j * (d * l) * j⁻¹) = l⁻¹ * (d⁻¹ * (j * d * j⁻¹)) * l := by
         calc (d * l)⁻¹ * (j * (d * l) * j⁻¹) = l⁻¹ * d⁻¹ * (j * d * j⁻¹) * (j * l) * j⁻¹ := by
               group
@@ -863,7 +842,7 @@ theorem yamada_3_23_3 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     · obtain ⟨m, hm, l, hl, rfl⟩ := Common.exists_mul_of_le_normalizer leviB_le_normalizer_M y hy
       have hjl : j * l = l * j := (mem_centralizer_iff.1 (J₄_le_centralizer_leviB hj) l hl).symm
       have hjm : j * m * j⁻¹ ∈ M K :=
-        (mem_normalizer_iff.1 (borelGroup_le_normalizer_M (mem_sup_left hj.1)) m).1 hm
+        (mem_normalizer_iff.1 (borelGroup_le_normalizer_M (Subgroup.mem_sup_left hj.1)) m).1 hm
       have e : (m * l)⁻¹ * (j * (m * l) * j⁻¹) = l⁻¹ * (m⁻¹ * (j * m * j⁻¹)) * l := by
         calc (m * l)⁻¹ * (j * (m * l) * j⁻¹) = l⁻¹ * m⁻¹ * (j * m * j⁻¹) * (j * l) * j⁻¹ := by
               group
@@ -1034,7 +1013,7 @@ theorem pCoreOf_normalizer_eq {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
       · refine ⟨fun h => absurd (hO₀C h) hy, fun h => absurd ?_ hy⟩
         have := mul_mem (mul_mem (inv_mem hgC) (hO₀C h)) hgC
         rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
-    have hO₀R := hcore O₀ hO₀C ((hOp.comap_of_injective _ conj_injective).map _) hO₀N
+    have hO₀R := hcore O₀ hO₀C ((hOp.comap_of_injective _ Quasithin.G11.Harris.G2.conj_injective_adjoint).map _) hO₀N
     have hOinner : O ⊓ inner (adjointGroup .G2 K) ≤ inn R := by
       rintro α ⟨hαO, ⟨g, rfl⟩⟩
       exact conj_mem_inn (hO₀R ((hmem g).2 hαO))
@@ -1051,10 +1030,10 @@ theorem pCoreOf_normalizer_eq {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
             (mem_normalizer_iff.1 (hPO hhP) _).1 (inv_mem hα)
           have := mul_mem hα h1
           simpa only [mul_assoc] using this
-        · rw [mulAut_mul_conj_mul_inv, ← map_inv, ← map_mul]
+        · rw [Fischer.mul_conj_mul_inv, ← map_inv, ← map_mul]
           exact ⟨_, rfl⟩
       have h2 := hOinner hc
-      rw [mulAut_mul_conj_mul_inv, ← map_inv, ← map_mul, conj_mem_inn_iff] at h2
+      rw [Fischer.mul_conj_mul_inv, ← map_inv, ← map_mul, conj_mem_inn_iff] at h2
       rwa [coe_mul, coe_inv, coe_conj_mul_fieldAut_pow_apply] at h2
     subst hk0
     rw [pow_zero, mul_one] at hα ⊢
@@ -1097,7 +1076,7 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
     rw [← (adjointGroup_inf_normalizer_S (K := K)).1]
     exact inf_le_right
   have hJS : ∀ {s : Fin Tag.G2.rank → ℤ}, torusFix K s ≤ borelGroup .G2 K := fun h =>
-    mem_sup_left h.1
+    Subgroup.mem_sup_left h.1
   have hentJ : ∀ (k : ℕ) {h : ModGL .G2 K}, h ∈ Model.J K →
       Units.map (entrywiseHom (frobeniusEquiv K 2 ^ k).toRingHom) h ∈ Model.J K :=
     fun k h hh => entrywise_mem_torusGroup hh
@@ -1114,7 +1093,7 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
     have hσh := hentJ k hh.1
     set σh := Units.map (entrywiseHom (frobeniusEquiv K 2 ^ k).toRingHom) (h : ModGL .G2 K)
     have h1 : ⁅(g : ModGL .G2 K), σh⁆ ∈ S K :=
-      commutator_borelGroup_le (commutator_mem_commutator hgB (mem_sup_left hσh))
+      commutator_borelGroup_le (commutator_mem_commutator hgB (Subgroup.mem_sup_left hσh))
     have h2 := hfix h hh
     have h3 : σh * (h : ModGL .G2 K)⁻¹ ∈ S K ⊓ Model.J K := by
       refine mem_inf.2 ⟨?_, mul_mem hσh (inv_mem hh.1)⟩
@@ -1128,10 +1107,10 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
         adjointGroup .G2 K ⊓ normalizer (Model.D K : Set (ModGL .G2 K)) :=
       (yamada_3_13_2 (K := K)).1.trans (yamada_3_13_2 (K := K)).2.1.symm
     have hSU : S K ≤ normalizer (U K : Set (ModGL .G2 K)) := fun x hx =>
-      borelGroup_le_normalizer_U (mem_sup_right hx)
+      borelGroup_le_normalizer_U (Subgroup.mem_sup_right hx)
     have hwa : wa K ∈ adjointGroup .G2 K ⊓ normalizer (U K : Set (ModGL .G2 K)) := by
       rw [(yamada_3_13_2 (K := K)).1]
-      exact mem_sup_right (mem_sup_left (weylElt_mem_g2RankOne g2ir 1))
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (weylElt_mem_g2RankOne g2ir 1))
     refine pCoreOf_normalizer_eq hK hn hB (U_le_adjointGroup K) (fun k => map_entrywise_U _)
       D_le_S (fun k => map_entrywise_D _) (D_le_S.trans hSU) (hUN ▸ inf_le_right)
       (fun O hOC hp hN => le_D_of_isPGroup hOC hp ((le_inf (S_le_adjointGroup K) hSU).trans hN)
@@ -1142,7 +1121,7 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
       rw [← (yamada_3_13_2 (K := K)).1]
       exact ⟨g.2, hgU⟩
     have hJ3D : J₃ K ≤ normalizer (Model.D K : Set (ModGL .G2 K)) := fun j hj =>
-      borelGroup_le_normalizer_D (mem_sup_left hj.1)
+      borelGroup_le_normalizer_D (Subgroup.mem_sup_left hj.1)
     have hJ3A : J₃ K ≤ normalizer (leviA K : Set (ModGL .G2 K)) := fun j hj =>
       centralizer_le_normalizer (leviA K) (J₃_le_centralizer_leviA hj)
     obtain ⟨d, hd, a, ha, hga⟩ := Common.exists_mul_of_le_normalizer
@@ -1163,7 +1142,7 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
         _ = d * σh * d⁻¹ * (h : ModGL .G2 K)⁻¹ := by rw [hlσ]; group
     rw [e] at h2
     have h3 : σh * d * σh⁻¹ ∈ Model.D K :=
-      (mem_normalizer_iff.1 (borelGroup_le_normalizer_D (mem_sup_left hσh.1)) d).1 hd
+      (mem_normalizer_iff.1 (borelGroup_le_normalizer_D (Subgroup.mem_sup_left hσh.1)) d).1 hd
     have h4 : σh * (h : ModGL .G2 K)⁻¹ ∈ S K ⊓ Model.J K := by
       refine mem_inf.2 ⟨D_le_S ?_, mul_mem hσh.1 (inv_mem hh.1)⟩
       have := mul_mem (mul_mem h3 (inv_mem hd)) h2
@@ -1176,10 +1155,10 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
       (yamada_3_13_3 (K := K)).1.trans (yamada_3_13_3 (K := K)).2.2.1.symm
     have hBY := AS81.G2.borelGroup_le_normalizer_g2BCGroup (K := K)
     have hSY : S K ≤ normalizer (Y K : Set (ModGL .G2 K)) := fun x hx =>
-      hBY (mem_sup_right hx)
+      hBY (Subgroup.mem_sup_right hx)
     have hwb : wb K ∈ adjointGroup .G2 K ⊓ normalizer (Y K : Set (ModGL .G2 K)) := by
       rw [(yamada_3_13_3 (K := K)).1]
-      exact mem_sup_right (mem_sup_left (weylElt_mem_g2RankOne g2ia 1))
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (weylElt_mem_g2RankOne g2ia 1))
     refine pCoreOf_normalizer_eq hK hn hB Y_le_adjointGroup (fun k => map_entrywise_Y _)
       M_le_S (fun k => map_entrywise_M _) (M_le_S.trans hSY) (hYN ▸ inf_le_right)
       (fun O hOC hp hN => le_M_of_isPGroup hOC hp ((le_inf (S_le_adjointGroup K) hSY).trans hN)
@@ -1189,7 +1168,7 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
       rw [← (yamada_3_13_3 (K := K)).1]
       exact ⟨g.2, hgY⟩
     have hJ4M : J₄ K ≤ normalizer (M K : Set (ModGL .G2 K)) := fun j hj =>
-      borelGroup_le_normalizer_M (mem_sup_left hj.1)
+      borelGroup_le_normalizer_M (Subgroup.mem_sup_left hj.1)
     have hJ4B : J₄ K ≤ normalizer (leviB K : Set (ModGL .G2 K)) := fun j hj =>
       centralizer_le_normalizer (leviB K) (J₄_le_centralizer_leviB hj)
     obtain ⟨m, hm, a, ha, hga⟩ := Common.exists_mul_of_le_normalizer
@@ -1210,7 +1189,7 @@ theorem yamada_3_23_1 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
         _ = m * σh * m⁻¹ * (h : ModGL .G2 K)⁻¹ := by rw [hlσ]; group
     rw [e] at h2
     have h3 : σh * m * σh⁻¹ ∈ M K :=
-      (mem_normalizer_iff.1 (borelGroup_le_normalizer_M (mem_sup_left hσh.1)) m).1 hm
+      (mem_normalizer_iff.1 (borelGroup_le_normalizer_M (Subgroup.mem_sup_left hσh.1)) m).1 hm
     have h4 : σh * (h : ModGL .G2 K)⁻¹ ∈ S K ⊓ Model.J K := by
       refine mem_inf.2 ⟨M_le_S ?_, mul_mem hσh.1 (inv_mem hh.1)⟩
       have := mul_mem (mul_mem h3 (inv_mem hm)) h2

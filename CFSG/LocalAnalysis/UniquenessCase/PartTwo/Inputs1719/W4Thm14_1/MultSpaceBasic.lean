@@ -53,7 +53,7 @@ private theorem msb_rk_span_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     (hT : ∀ I ∈ irrSet L, Nat.card ↥(I ⊓ fixV T) = 2) {A : Subgroup W}
     (hA : A ≤ fixV T) :
     rk ↥(⨆ g ∈ L, A.map (g : MulAut W).toMonoidHom) ≤ 3 * rk ↥A := by
-  have h := rk_iSup_map_le (W := W) hW hfix hspan (J := J) hJ hhom hTL hT hA
+  have h := rk_iSup_map_le_aux (W := W) hW hfix hspan (J := J) hJ hhom hTL hT hA
   rwa [h3 J hJ] at h
 
 private theorem msb_eq_top_of_span_eq_top [Finite W] (hW : ∀ w : W, w ^ 2 = 1)

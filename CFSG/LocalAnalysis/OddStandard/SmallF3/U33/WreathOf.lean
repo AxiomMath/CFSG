@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,26 +13,14 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-private lemma zpow_eq_one_or_self_of_sq_eq_one {y : G} (h : y ^ 2 = 1) (i : ℤ) :
-    y ^ i = 1 ∨ y ^ i = y := by
-  have hmod : y ^ i = y ^ (i % 2) := zpow_eq_zpow_emod' i h
-  have hnn : 0 ≤ i % 2 := Int.emod_nonneg i (by norm_num)
-  have hlt : i % 2 < 2 := Int.emod_lt_of_pos i (by norm_num)
-  rcases (by omega : i % 2 = 0 ∨ i % 2 = 1) with h0 | h1
-  · left; rw [hmod, h0]; simp
-  · right; rw [hmod, h1]; simp
-
 private lemma zpow_sq (x : G) (i : ℤ) : (x ^ i) ^ 2 = (x ^ 2) ^ i := by
   rw [← zpow_natCast, ← zpow_mul, zpow_mul', zpow_natCast]
-
-theorem orderOf_eq_four_of_pow {x : G} (h4 : x ^ 4 = 1) (h2 : x ^ 2 ≠ 1) : orderOf x = 4 :=
-  orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using h2) (by simpa using h4)
 
 theorem WreathRel.of_pow {x₁ x₂ lam : G} (h1 : x₁ ^ 4 = 1) (h1' : x₁ ^ 2 ≠ 1) (h2 : x₂ ^ 4 = 1)
     (h2' : x₂ ^ 2 ≠ 1) (hc : x₁ * x₂ = x₂ * x₁) (hne : x₁ ^ 2 ≠ x₂ ^ 2) (hl : lam ^ 2 = 1)
     (hl' : lam ≠ 1) (hconj : lam * x₁ * lam⁻¹ = x₂) : WreathRel x₁ x₂ lam := by
-  have hord1 : orderOf x₁ = 4 := orderOf_eq_four_of_pow h1 h1'
-  have hord2 : orderOf x₂ = 4 := orderOf_eq_four_of_pow h2 h2'
+  have hord1 : orderOf x₁ = 4 := Outside.orderOf_eq_four h1 h1'
+  have hord2 : orderOf x₂ = 4 := Outside.orderOf_eq_four h2 h2'
   refine ⟨hord1, hord2, hc, ?_, orderOf_eq_prime hl hl', hconj⟩
   rw [Subgroup.eq_bot_iff_forall]
   intro g hg
@@ -44,8 +35,8 @@ theorem WreathRel.of_pow {x₁ x₂ lam : G} (h1 : x₁ ^ 4 = 1) (h1' : x₁ ^ 2
     rw [h, h2]
   have hsq : (x₁ ^ 2) ^ i = (x₂ ^ 2) ^ j := by
     rw [← zpow_sq x₁ i, ← zpow_sq x₂ j, heq]
-  have hA := zpow_eq_one_or_self_of_sq_eq_one h1sq i
-  have hB := zpow_eq_one_or_self_of_sq_eq_one h2sq j
+  have hA := zpow_sq_eq h1sq i
+  have hB := zpow_sq_eq h2sq j
   have hA1 : (x₁ ^ 2) ^ i = 1 := by
     rcases hA with hA | hA
     · exact hA
@@ -66,7 +57,7 @@ theorem WreathRel.of_pow {x₁ x₂ lam : G} (h1 : x₁ ^ 4 = 1) (h1' : x₁ ^ 2
     calc x₁ ^ (2 * k) = (x₁ ^ (2 : ℤ)) ^ k := zpow_mul x₁ 2 k
       _ = (x₁ ^ 2) ^ k := congrArg (fun y => y ^ k) (zpow_natCast x₁ 2)
   have hcase1 : x₁ ^ i = 1 ∨ x₁ ^ i = x₁ ^ 2 := by
-    rcases zpow_eq_one_or_self_of_sq_eq_one h1sq k with h | h
+    rcases zpow_sq_eq h1sq k with h | h
     · exact Or.inl (by rw [hi2, h])
     · exact Or.inr (by rw [hi2, h])
   have hB1 : (x₂ ^ 2) ^ j = 1 := by
@@ -87,7 +78,7 @@ theorem WreathRel.of_pow {x₁ x₂ lam : G} (h1 : x₁ ^ 4 = 1) (h1' : x₁ ^ 2
     calc x₂ ^ (2 * m) = (x₂ ^ (2 : ℤ)) ^ m := zpow_mul x₂ 2 m
       _ = (x₂ ^ 2) ^ m := congrArg (fun y => y ^ m) (zpow_natCast x₂ 2)
   have hcase2 : x₂ ^ j = 1 ∨ x₂ ^ j = x₂ ^ 2 := by
-    rcases zpow_eq_one_or_self_of_sq_eq_one h2sq m with h | h
+    rcases zpow_sq_eq h2sq m with h | h
     · exact Or.inl (by rw [hj2, h])
     · exact Or.inr (by rw [hj2, h])
   rw [← hi]

@@ -7,7 +7,6 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzFuse
 public import CFSG.Sporadic.Fi22.Simple
 public import CFSG.Sporadic.SuzOddCore.Outer
-public import CFSG.Mathlib.GroupTheory.FiniteCentralizerImage
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.CoprimeAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
@@ -18,6 +17,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalS
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.Sporadic.Co1Block.TwoBTri
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -81,7 +82,7 @@ private theorem actsTrivially_of_frattini_three {G A : Type*} [Group G] [Finite 
     exact h a x
   have htop : CFSG.fixedPointSubgroup A G ⊔ frattini G = ⊤ :=
     eq_top_iff.mpr (hsup.symm.le.trans (sup_le_sup_left hle _))
-  have hfix := CFSG.lemma_1_7_a (R := G) (p := 3) (CFSG.fixedPointSubgroup A G) htop
+  have hfix := frattini_nongenerating_of_isPGroup (R := G) (p := 3) (CFSG.fixedPointSubgroup A G) htop
   intro a x
   have hx : x ∈ CFSG.fixedPointSubgroup A G := by rw [hfix]; exact Subgroup.mem_top x
   exact (FixedPoints.mem_subgroup A G x).mp hx a
@@ -259,38 +260,6 @@ private theorem group_rank_closure_permsA_le (n : ℕ) (gs : Array (Array ℕ))
     _ ≤ (Finset.univ : Finset (Fin 4)).card := Finset.card_image_le
     _ = 4 := by simp
 
-private theorem map_centralizer_singleton_subtype {G : Type*} [Group G] (P : Subgroup G) (x : ↥P) :
-    (Subgroup.centralizer ({x} : Set ↥P)).map P.subtype =
-      P ⊓ Subgroup.centralizer ({(x : G)} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨z.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    exact congrArg Subtype.val hz
-  · intro hy
-    rw [Subgroup.mem_inf] at hy
-    obtain ⟨hyP, hyC⟩ := hy
-    refine ⟨⟨y, hyP⟩, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
-    exact Subtype.ext hyC
-
-private theorem centralizer_pow_eq_local {P : Type*} [Group P] {c : P} (hc : c ^ 3 = 1)
-    {e : ℕ} (he : e = 1 ∨ e = 2) :
-    Subgroup.centralizer ({c ^ e} : Set P) = Subgroup.centralizer ({c} : Set P) := by
-  rcases he with rfl | rfl
-  · rw [pow_one]
-  · have hc2 : c ^ 2 = c⁻¹ := by
-      rw [pow_two]
-      exact eq_inv_of_mul_eq_one_left (by
-        simpa [pow_succ, pow_two, mul_assoc] using hc)
-    ext x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, hc2]
-    exact Iff.intro (fun hx => Commute.inv_right_iff.mp hx)
-      (fun hx => Commute.inv_right_iff.mpr hx)
-
 open CFSG.Sporadic.SuzOddCore
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
 open CFSG.HardMathSupport.Dickson.I271
@@ -300,22 +269,11 @@ private theorem card_centralizer_fuseXA :
       ({⟨CFSG.HardMathSupport.Dickson.I271.fuseXA,
         CFSG.HardMathSupport.Dickson.I271.fuseXA_mem⟩} : Set ↥suzM)) = 9797760 := by
   rw [← Subgroup.card_map_of_injective suzM.subtype_injective,
-    map_centralizer_singleton_subtype (P := suzM)
+    map_subtype_centralizer (K := suzM)
       (x := ⟨CFSG.HardMathSupport.Dickson.I271.fuseXA,
         CFSG.HardMathSupport.Dickson.I271.fuseXA_mem⟩)]
   rw [inf_comm, ← CFSG.HardMathSupport.Dickson.I271.aSub_eq,
     CFSG.HardMathSupport.Dickson.I271.card_aSub]
-
-private theorem card_centralizer_yPerm :
-    Nat.card (Subgroup.centralizer
-      ({⟨CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.yPerm,
-        CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.yPerm_mem⟩} : Set ↥suzM)) = 3240 := by
-  rw [← Subgroup.card_map_of_injective suzM.subtype_injective,
-    map_centralizer_singleton_subtype (P := suzM)
-      (x := ⟨CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.yPerm,
-        CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.yPerm_mem⟩)]
-  rw [inf_comm, ← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.Cy_eq.1,
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.Cy_eq.2]
 
 private theorem not_eleven_dvd_centralizer_xB_ambient :
     ¬ 11 ∣ Nat.card (↥(Subgroup.centralizer
@@ -421,7 +379,7 @@ private theorem not_eleven_dvd_centralizer_xB :
         CFSG.HardMathSupport.Dickson.I271.fuseXB_mem⟩} : Set ↥suzM)) := by
   intro h11
   rw [← Subgroup.card_map_of_injective suzM.subtype_injective,
-    map_centralizer_singleton_subtype (P := suzM)
+    map_subtype_centralizer (K := suzM)
       (x := ⟨CFSG.HardMathSupport.Dickson.I271.fuseXB,
         CFSG.HardMathSupport.Dickson.I271.fuseXB_mem⟩)] at h11
   exact not_eleven_dvd_centralizer_xB_ambient (by
@@ -459,8 +417,8 @@ private theorem not_eleven_dvd_card_centralizer_suzM (x : ↥suzM) (hx : orderOf
   have hcard : Nat.card (Subgroup.centralizer ({x} : Set ↥suzM)) =
       Nat.card (Subgroup.centralizer ({c' ^ e} : Set ↥suzM)) := by
     rw [hxeq]
-    exact CFSG.HardMathSupport.Dickson.I271.TabFi23.card_centralizer_conj K (c' ^ e)
-  rw [hcard, centralizer_pow_eq_local hc3 he]
+    exact natCard_centralizer_conj K (c' ^ e)
+  rw [hcard, centralizer_pow_eq_of_pow_three hc3 he]
   rcases hc with rfl | rfl | rfl
   · have hc'eq : c' = ⟨CFSG.HardMathSupport.Dickson.I271.fuseXA,
         CFSG.HardMathSupport.Dickson.I271.fuseXA_mem⟩ := Subtype.ext hc'val
@@ -472,7 +430,7 @@ private theorem not_eleven_dvd_card_centralizer_suzM (x : ↥suzM) (hx : orderOf
     exact not_eleven_dvd_centralizer_xB
   · have hc'eq : c' = ⟨CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.yPerm,
         CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.yPerm_mem⟩ := Subtype.ext hc'val
-    rw [hc'eq, card_centralizer_yPerm]
+    rw [hc'eq, LocalAnalysis.GLTheoremB.MovingAround.Inputs2711d.suz_card_centralizer_y]
     norm_num
 
 private theorem noOrder33_suzM : ∀ g : ↥suzM, orderOf g ≠ 33 :=

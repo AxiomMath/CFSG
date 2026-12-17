@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.BProg.B2.T4OutCore
 public import CFSG.GH74.Generic.BProg.B2.FixFourS45
 public import CFSG.GH74.Generic.BProg.B2.PumpupTable
 public import CFSG.ClassicalInvolution.Orders.Basic
+import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -54,7 +56,7 @@ theorem exists_lift_sylow_aux {G H : Type*} [Group G] [Finite G] [Group H] (ρ :
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 P'))
   have hScard : Nat.card S = 2 ^ k := by
     rw [Sylow.card_eq_multiplicity, hPc, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero k hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero k hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp]
     simp
   have key : ∀ x ∈ S.map P'.subtype, ρ x = 1 → x = 1 := by
@@ -308,9 +310,9 @@ theorem no_E8_seven_psl {J : Type} [Group J] {n p f : ℕ} (hn3 : 3 ≤ n) (hn6 
     (hR8 : Nat.card R = 8) (hR2 : ∀ r : R, r * r = 1) (hRc : ∀ r s : R, r * s = s * r)
     (ρ : R →* J) (hρ : Function.Injective ρ) (σ : MulAut R) (hσ : orderOf σ = 7) (g : J)
     (hg : ∀ r : R, g * ρ r * g⁻¹ = ρ (σ r)) : False := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := T4OutCore.linear_model hL
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have : NeZero n := ⟨by omega⟩
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   refine no_E8_seven_of_scalarQuot h2 hn6 (S₀ := Matrix.SpecialLinearGroup (Fin n) F)
     Matrix.SpecialLinearGroup.toGL (LinearFlag.proj n F) (LinearFlag.proj_surjective n F) ?_ ?_ hR8 hR2
     hRc ((e : J →* LinearFlag.projectiveSL n F).comp ρ) (e.injective.comp hρ) σ hσ (e g) ?_

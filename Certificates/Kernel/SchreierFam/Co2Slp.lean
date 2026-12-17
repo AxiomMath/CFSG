@@ -102,7 +102,7 @@ theorem rep_wd {A : Array (Array ℕ)} {T : List (ℕ × ℕ)} (hT : RepT 22 co2
     {w : List ℤ} (hw : lettersOK T.length w = true) :
     Rep 22 co2PackedVecs (wordA 2300 A (rawInvs 2300 A) w) (wP T w).1 (wP T w).2 := by
   have h := rep_word good mmK_eq I22_eq hT hw
-  rw [V_size] at h
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok] at h
   exact h
 
 theorem slpOK_of {B : Array (Array ℕ)} {E T : List (ℕ × ℕ)} (hB : RepT 22 co2PackedVecs B T)
@@ -112,7 +112,7 @@ theorem slpOK_of {B : Array (Array ℕ)} {E T : List (ℕ × ℕ)} (hB : RepT 22
   unfold slpM at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨hx, he⟩, hq⟩, hn⟩ := h
-  have hE := repT_extend good V_size mmK_eq I22_eq ds hB he
+  have hE := repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq ds hB he
   have hs : (extendArrs B ds).size = (extP mmK I22 T ds).length := hE.1
   unfold slpOK
   rw [slpFinal_eq]
@@ -135,7 +135,7 @@ theorem slpTargets2_of {B : Array (Array ℕ)} {E T : List (ℕ × ℕ)}
   unfold slpT2 at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨hx, he⟩, h0⟩, h0'⟩, h1⟩, h1'⟩ := h
-  have hE := repT_extend good V_size mmK_eq I22_eq ds hB he
+  have hE := repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq ds hB he
   have hs : (extendArrs B ds).size = (extP mmK I22 T ds).length := hE.1
   unfold slpTargets
   rw [slpFinal_eq]

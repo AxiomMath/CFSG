@@ -16,8 +16,9 @@ public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
-public import Certificates.Certificate2274
 public import CFSG.Sporadic.SmallOddCore.HSCheckInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.PairHS.Check2274
 
 public section
 
@@ -28,16 +29,16 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 
 theorem hs_wOrderOK : ordB PairHS.bs (patW PairHS.wA PairHS.wB [false, true, true]) 10 = true :=
-  Certificates.certificate2274.1
+  CertificateChecks.KernelSporSch.PHS2274.facts.1
 
 theorem hs_wCountOK : countPair PairHS.bs 5 PairHS.wA hsWConds PairHS.blocks = 15360 :=
-  Certificates.certificate2274.2
+  CertificateChecks.KernelSporSch.PHS2274.facts.2
 
 theorem hs_word_order_ab2 : orderOf (hsGen 0 * hsGen 1 ^ 2) = 10 := by
   have h1 := (ordB_iff hs_baseFaithful hs_bs_lt (repW_patW repW_hswA repW_hswB
     [false, true, true]) (patProd_mem _ (hsGen_mem 0 (by norm_num)) (hsGen_mem 1 (by norm_num)) _)
     (by norm_num)).1 hs_wOrderOK
-  simpa [pow_two, mul_assoc] using h1
+  simpa -implicitDefEqProofs [pow_two, mul_assoc] using h1
 
 theorem hs_card_wordConds : Nat.card {y : hsP // HSWordConds hsa0 y} = 15360 := by
   classical
@@ -59,7 +60,7 @@ theorem hs_card_mulAut_le : Nat.card (MulAut hsP) ≤ 88704000 := by
   classical
   obtain ⟨-, -, -, hrows, -, -, -, -⟩ := hs_involution_centralizers
   have hgen : closure ({hsa0, hsa1} : Set hsP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   obtain ⟨-, hb, hab, hc⟩ := hs_word_orders
   have hab' : HSWordConds hsa0 hsa1 := by
     refine (hsWordConds_map hsP.subtype hsP.subtype_injective hsa0 hsa1).1 ?_

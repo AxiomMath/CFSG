@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCZ1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -9,14 +12,14 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private lemma ggQ2xA_sum_single {m : ℕ} (i : Fin m) (c : ZMod 3) :
+public lemma ggQ2xA_sum_single {m : ℕ} (i : Fin m) (c : ZMod 3) :
     ∑ j, (Pi.single i c : GGBCV m) j = c := by
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hj; rw [Pi.single_eq_of_ne (M := fun _ => ZMod 3) hj]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-private lemma ggQ2xA_sum_sub_single {m : ℕ} (a b : Fin m) :
+public lemma ggQ2xA_sum_sub_single {m : ℕ} (a b : Fin m) :
     ∑ i, (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m) i = 0 := by
   have h : (∑ i, (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m) i)
       = (∑ i, (Pi.single a (1 : ZMod 3) : GGBCV m) i)
@@ -57,12 +60,6 @@ private lemma ggQ2xA_wt_le_union {m : ℕ} {u v w : GGBCV m}
     _ ≤ (Finset.univ.filter fun i => v i ≠ 0).card +
           (Finset.univ.filter fun i => w i ≠ 0).card := Finset.card_union_le _ _
 
-private lemma ggQ2xA_sq_eq_one {x : ZMod 3} (hx : x ≠ 0) : x * x = 1 := by
-  revert hx; revert x; decide
-
-private lemma ggQ2xA_eq_one_or_neg_one {x : ZMod 3} (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
-  revert hx; revert x; decide
-
 private lemma ggQ2xA_dot_self_full {m : ℕ} {w : GGBCV m} (hfull : ∀ i, w i ≠ 0) :
     w ⬝ᵥ w = (m : ZMod 3) := by
   rw [ggQ2x_dot_self_eq_wt, ggQ2x_wt_eq_of_full hfull]
@@ -80,17 +77,7 @@ private lemma ggQ2xA_natCast_eq_one {m : ℕ} (h : m % 3 = 1) : (m : ZMod 3) = 1
   rw [ZMod.val_natCast, h]
   decide
 
-private lemma ggQ2xA_natCast_eq_two {m : ℕ} (h : m % 3 = 2) : (m : ZMod 3) = 2 := by
-  apply ZMod.val_injective
-  rw [ZMod.val_natCast, h]
-  decide
-
-private lemma ggQ2xA_natCast_eq_zero {m : ℕ} (h : m % 3 = 0) : (m : ZMod 3) = 0 := by
-  apply ZMod.val_injective
-  rw [ZMod.val_natCast, h]
-  decide
-
-private lemma ggQ2xA_swap_mem {m : ℕ} (Z : Set (GGBCV m)) (hZroots : ggARoots m ⊆ Z)
+public lemma ggQ2xA_swap_mem {m : ℕ} (Z : Set (GGBCV m)) (hZroots : ggARoots m ⊆ Z)
     (hZcl : ∀ c ∈ Z, ∀ w ∈ Z, ∀ hc : c ⬝ᵥ c ≠ 0, ggBCRefl c hc w ∈ Z)
     {z : GGBCV m} (hz : z ∈ Z) {a b : Fin m} (hab : a ≠ b) :
     (fun i => z (Equiv.swap a b i)) ∈ Z := by
@@ -130,7 +117,7 @@ private lemma ggQ2xA_zero_at_zero_root (m : ℕ) [NeZero m] (hm : 6 ≤ m)
   push Not at hgt
   by_cases halleq : ∀ i j, z i ≠ 0 → z j ≠ 0 → z i = z j
   · have hnonempty : (Finset.univ.filter fun i => z i ≠ 0).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro he
       have : ggBCWt z = 0 := by simp [ggBCWt, he]
       omega
@@ -261,7 +248,7 @@ private lemma ggQ2xA_zero_at_zero_root (m : ℕ) [NeZero m] (hm : 6 ≤ m)
           · rw [hka]
             rw [Pi.sub_apply, Pi.single_eq_same,
               Pi.single_eq_of_ne (M := fun _ => ZMod 3) hat]
-            rw [ggQ2xA_sq_eq_one hza]
+            rw [sign_sq hza]
             decide
           · have hkt : k ≠ t := by intro h; rw [h] at hzk; exact hzk hzt
             rw [Pi.sub_apply, Pi.single_eq_of_ne (M := fun _ => ZMod 3) hka,
@@ -301,7 +288,7 @@ private lemma ggQ2xA_type4_m_eq_eight {m : ℕ} {z : GGBCV m} (hz : ggAType4 z) 
     apply Finset.eq_univ_of_forall
     intro i
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ggQ2xA_eq_one_or_neg_one (hfull i) with h | h
+    rcases eq_one_or_of_ne_zero (hfull i) with h | h
     · exact Or.inl h
     · exact Or.inr h
   have hdisj : Disjoint (Finset.univ.filter fun i => z i = 1)
@@ -342,8 +329,8 @@ private lemma ggQ2xA_full_support_mod3 (m : ℕ) [NeZero m] (hm : 6 ≤ m) (h3 :
     obtain ⟨a, b, hab0⟩ := hex
     have hab : a ≠ b := by rintro rfl; exact hab0 rfl
     have hzb_eq : z b = -z a := by
-      have h1a := ggQ2xA_eq_one_or_neg_one (hfull a)
-      have h1b := ggQ2xA_eq_one_or_neg_one (hfull b)
+      have h1a := eq_one_or_of_ne_zero (hfull a)
+      have h1b := eq_one_or_of_ne_zero (hfull b)
       rcases h1a with h1a | h1a
       · rcases h1b with h1b | h1b
         · exact absurd (by rw [h1a, h1b]) hab0
@@ -359,23 +346,23 @@ private lemma ggQ2xA_full_support_mod3 (m : ℕ) [NeZero m] (hm : 6 ≤ m) (h3 :
       · rw [hrho, ggQ2xA_sum_sub_single]
     have hzrho : z ⬝ᵥ rho = 2 * z a := by
       rw [hrho, dotProduct_comm, ggQ2x_sub_single_dot, hzb_eq]
-      rcases ggQ2xA_eq_one_or_neg_one (hfull a) with hza1 | hza1 <;> rw [hza1] <;> decide
+      rcases eq_one_or_of_ne_zero (hfull a) with hza1 | hza1 <;> rw [hza1] <;> decide
     have hm1 : (m : ZMod 3) = 1 := ggQ2xA_natCast_eq_one h1
     have hzz : z ⬝ᵥ z = (1 : ZMod 3) := by rw [ggQ2xA_dot_self_full hfull, hm1]
     have hs_apply : ∀ k, (ggBCRefl z hz0ne rho) k = rho k + (2 * z a) * z k := by
       intro k
       rw [ggQ2x_ggBCRefl_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hzrho, hzz]
       ring_nf
-    have hza_sq : z a * z a = 1 := ggQ2xA_sq_eq_one (hfull a)
+    have hza_sq : z a * z a = 1 := sign_sq (hfull a)
     have hb_zero : (ggBCRefl z hz0ne rho) b = 0 := by
       rw [hs_apply b, hrho, Pi.sub_apply,
         Pi.single_eq_of_ne (M := fun _ => ZMod 3) (Ne.symm hab),
         Pi.single_eq_same, hzb_eq]
-      rcases ggQ2xA_eq_one_or_neg_one (hfull a) with hza1 | hza1 <;> rw [hza1] <;> decide
+      rcases eq_one_or_of_ne_zero (hfull a) with hza1 | hza1 <;> rw [hza1] <;> decide
     have ha_zero : (ggBCRefl z hz0ne rho) a = 0 := by
       rw [hs_apply a, hrho, Pi.sub_apply, Pi.single_eq_same,
         Pi.single_eq_of_ne (M := fun _ => ZMod 3) hab]
-      rcases ggQ2xA_eq_one_or_neg_one (hfull a) with hza1 | hza1 <;> rw [hza1] <;> decide
+      rcases eq_one_or_of_ne_zero (hfull a) with hza1 | hza1 <;> rw [hza1] <;> decide
     have hsupp : (Finset.univ.filter fun k => (ggBCRefl z hz0ne rho) k ≠ 0)
         = (Finset.univ.erase a).erase b := by
       ext k
@@ -496,7 +483,7 @@ private lemma ggQ2xA_not_both (m : ℕ) [NeZero m] (hm : 6 ≤ m) (_h3 : m % 3 �
         rw [hs_apply, ite_eq_right hki]
         exact ggQ2xA_sub_ne_zero hkw
   have hS_card : (Finset.univ.filter fun k => w k ≠ w i0).card = 4 := by
-    have hwi : w i0 = 1 ∨ w i0 = -1 := ggQ2xA_eq_one_or_neg_one (hwt4_full i0)
+    have hwi : w i0 = 1 ∨ w i0 = -1 := eq_one_or_of_ne_zero (hwt4_full i0)
     rcases hwi with hwi | hwi
     · have heq : (Finset.univ.filter fun k => w k ≠ w i0) =
           Finset.univ.filter fun k => w k = -1 := by
@@ -505,7 +492,7 @@ private lemma ggQ2xA_not_both (m : ℕ) [NeZero m] (hm : 6 ≤ m) (_h3 : m % 3 �
         rw [hwi]
         constructor
         · intro h
-          rcases ggQ2xA_eq_one_or_neg_one (hwt4_full k) with h1 | hm1
+          rcases eq_one_or_of_ne_zero (hwt4_full k) with h1 | hm1
           · exact absurd h1 h
           · exact hm1
         · intro h h1; rw [h1] at h; exact (by decide : (1 : ZMod 3) ≠ -1) h
@@ -517,7 +504,7 @@ private lemma ggQ2xA_not_both (m : ℕ) [NeZero m] (hm : 6 ≤ m) (_h3 : m % 3 �
         rw [hwi]
         constructor
         · intro h
-          rcases ggQ2xA_eq_one_or_neg_one (hwt4_full k) with h1 | hm1
+          rcases eq_one_or_of_ne_zero (hwt4_full k) with h1 | hm1
           · exact h1
           · exact absurd hm1 h
         · intro h hm1; rw [hm1] at h; exact (by decide : (-1 : ZMod 3) ≠ 1) h
@@ -529,7 +516,7 @@ private lemma ggQ2xA_not_both (m : ℕ) [NeZero m] (hm : 6 ≤ m) (_h3 : m % 3 �
     unfold ggBCWt
     rw [hsupp, Finset.card_insert_of_notMem hnotmem, hS_card]
   have hzeros_card : (Finset.univ.filter fun k => w k = w i0).card = 4 := by
-    have hwi : w i0 = 1 ∨ w i0 = -1 := ggQ2xA_eq_one_or_neg_one (hwt4_full i0)
+    have hwi : w i0 = 1 ∨ w i0 = -1 := eq_one_or_of_ne_zero (hwt4_full i0)
     rcases hwi with hwi | hwi
     · have heq : (Finset.univ.filter fun k => w k = w i0) =
           Finset.univ.filter fun k => w k = 1 := by
@@ -649,11 +636,6 @@ private lemma ggQ2xA_refl_root_add {m : ℕ} (w : GGBCV m) {a b : Fin m}
 private lemma ggQ2xA_eq_of_add_neg_eq_zero (a b : ZMod 3) (h : a + -b = 0) : a = b := by
   revert a b; decide
 
-private lemma ggQ2xA_mul_neg_one (x : ZMod 3) : x * -1 = -x := by revert x; decide
-
-private lemma ggQ2xA_two_mul_eq_two (x : ZMod 3) (h : 2 * x = 2) : x = 1 := by
-  revert x; decide
-
 private lemma ggQ2xA_full_support_classify (m : ℕ) [NeZero m] (hm : 6 ≤ m) (h3 : m % 3 ≠ 0)
     (Z : Set (GGBCV m))
     (hZ0 : ∀ z ∈ Z, z ⬝ᵥ z ≠ 0) (hZsum : ∀ z ∈ Z, ∑ i, z i = 0)
@@ -683,7 +665,7 @@ private lemma ggQ2xA_full_support_classify (m : ℕ) [NeZero m] (hm : 6 ≤ m) (
     apply Finset.eq_univ_of_forall
     intro i
     rw [Finset.mem_union]
-    rcases ggQ2xA_eq_one_or_neg_one (hfull i) with h | h
+    rcases eq_one_or_of_ne_zero (hfull i) with h | h
     · exact Or.inl ((hS1mem i).mpr h)
     · exact Or.inr ((hS2mem i).mpr h)
   have hcard : S1.card + S2.card = m := by
@@ -695,7 +677,7 @@ private lemma ggQ2xA_full_support_classify (m : ℕ) [NeZero m] (hm : 6 ≤ m) (
     rw [Finset.sum_const, nsmul_eq_mul, mul_one]
   have hS2sum : (∑ i ∈ S2, z i) = -(S2.card : ZMod 3) := by
     rw [Finset.sum_congr rfl (fun i hi => hS2v i hi)]
-    rw [Finset.sum_const, nsmul_eq_mul, ggQ2xA_mul_neg_one]
+    rw [Finset.sum_const, nsmul_eq_mul, zmod_mul_neg_one]
   have htotal : (∑ i ∈ S1, z i) + (∑ i ∈ S2, z i) = 0 := by
     rw [← Finset.sum_union hdisj, hcover]
     simpa using hZsum z hz
@@ -713,7 +695,7 @@ private lemma ggQ2xA_full_support_classify (m : ℕ) [NeZero m] (hm : 6 ≤ m) (
   have hk1 : (S1.card : ZMod 3) = 1 := by
     have h2c : (2 : ZMod 3) * (S1.card : ZMod 3) = 2 := by
       rw [two_mul]; exact hdouble
-    exact ggQ2xA_two_mul_eq_two _ h2c
+    exact zmod3_two_mul_eq_two _ h2c
   have hk1mod : S1.card % 3 = 1 := by
     have hv := congrArg ZMod.val hk1
     rw [ZMod.val_natCast] at hv
@@ -935,7 +917,7 @@ private lemma ggQ2xA_full_support_classify (m : ℕ) [NeZero m] (hm : 6 ≤ m) (
           have hjm : j ∈ S1 := (hS1mem j).mpr h
           rw [hi, Finset.mem_singleton] at hjm
           exact hj hjm
-        rcases ggQ2xA_eq_one_or_neg_one (hfull j) with h | h
+        rcases eq_one_or_of_ne_zero (hfull j) with h | h
         · exact absurd h hzj
         · exact h
     · have hk4 : 4 ≤ S1.card := by omega
@@ -953,7 +935,7 @@ private lemma ggQ2xA_full_support_classify (m : ℕ) [NeZero m] (hm : 6 ≤ m) (
           have hjm : j ∈ S2 := (hS2mem j).mpr h
           rw [hi, Finset.mem_singleton] at hjm
           exact hj hjm
-        rcases ggQ2xA_eq_one_or_neg_one (hfull j) with h | h
+        rcases eq_one_or_of_ne_zero (hfull j) with h | h
         · exact h
         · exact absurd h hzj
 
@@ -987,8 +969,17 @@ theorem ggQ2_A_Z_II (m : ℕ) [NeZero m] (hm : 6 ≤ m) (h3 : m % 3 = 0) (Z : Se
   · exact ⟨ggQ2xA_zero_coord_root m hm Z hZ0 hZsum hZroots hZcl hHL hz hzero, hZsum z hz⟩
   · exfalso
     push Not at hzero
-    exact hZ0 z hz (by rw [ggQ2xA_dot_self_full hzero, ggQ2xA_natCast_eq_zero h3])
+    exact hZ0 z hz (by rw [ggQ2xA_dot_self_full hzero, dkHH_cast_eq_zero_of_mod_eq h3])
 
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma ggQ2xCA_aroots_norm_ne {m : ℕ} {z : GGBCV m} (hz : z ∈ ggARoots m) :
+    z ⬝ᵥ z ≠ 0 := by
+  rw [ggQ2x_dot_self_eq_wt, hz.1]
+  decide
+
+end CFSG.StandardType

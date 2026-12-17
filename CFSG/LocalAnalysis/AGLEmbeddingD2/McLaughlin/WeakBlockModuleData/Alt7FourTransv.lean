@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourInvol
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourAlg
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open Module
 
 variable {G : Type*} [Group G] {Q : Type} [AddCommGroup Q] [Module (ZMod 2) Q]
-
-theorem end_add_self (x : Module.End (ZMod 2) Q) : x + x = 0 := by
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [← two_smul (ZMod 2) x, this, zero_smul]
 
 theorem nilMap_mul_self (ρ : Representation (ZMod 2) G Q) {g : G} (hg : g ^ 2 = 1) :
     nilMap ρ g * nilMap ρ g = 0 := by

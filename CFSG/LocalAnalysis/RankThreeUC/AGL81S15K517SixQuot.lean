@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LieType.SeitzGeneration.ExcPlanePair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,7 +32,7 @@ theorem two_le_pRank_three_of_quotient (q : G →* Y) {A : Subgroup G} {α β : 
   have hEel : CFSG.Open.IsElemAbelian 3 (Subgroup.closure ({q α, q β} : Set Y)) :=
     CFSG.LieType.SeitzGeneration.isElemAbelian_closure_pair hcomm' hα3 hβ3
   have hEcard : Nat.card ↥(Subgroup.closure ({q α, q β} : Set Y)) = 3 ^ 2 :=
-    CFSG.LieType.SeitzGeneration.card_closure_pair_sq Nat.prime_three hcomm' hoα hoβ hβn
+    card_closure_pair_sq Nat.prime_three hcomm' hoα hoβ hβn
   have hmem : ∀ y : Y, y ∈ f.range ↔ y ∈ Subgroup.closure ({q α, q β} : Set Y) := fun y => by
     rw [hrange]
   have : Finite ↥f.range := Finite.of_surjective f.rangeRestrict

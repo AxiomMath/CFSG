@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65AbsHyp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,14 +16,6 @@ open scoped commutatorElement
 section Transfer
 
 variable {F C : Type*} [Group F] [Group C]
-
-theorem isComponent_map_of_injective_of_normal (φ : F →* C) (hφ : Function.Injective φ)
-    (hn : φ.range.Normal) {B : Subgroup F} (hB : CFSG.IsComponent B) :
-    CFSG.IsComponent (B.map φ) := by
-  refine ⟨LocalCores.isQuasisimple_of_mulEquiv (B.equivMapOfInjective φ hφ) hB.1, ?_⟩
-  have h1 : (B.map φ.rangeRestrict).IsSubnormal := hB.2.map φ.rangeRestrict_surjective
-  have h2 := Subgroup.IsSubnormal.trans' h1 hn.isSubnormal
-  rwa [Subgroup.map_map, MonoidHom.subtype_comp_rangeRestrict] at h2
 
 theorem isComponent_comap_of_injective (φ : F →* C) (hφ : Function.Injective φ)
     {B : Subgroup C} (hle : B ≤ φ.range) (hB : CFSG.IsComponent B) :
@@ -142,10 +138,6 @@ section CenterTransport
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem natCard_center_eq_of_mulEquiv (e : A ≃* B) : Nat.card (center A) = Nat.card (center B) := by
-  rw [← Subgroup.map_center_eq e]
-  exact (Subgroup.card_map_of_injective e.injective).symm
-
 theorem nonempty_centerQuot_equiv_of_mulEquiv {S : Type*} [Group S] (e : A ≃* B)
     (h : Nonempty (B ⧸ center B ≃* S)) : Nonempty (A ⧸ center A ≃* S) :=
   h.elim fun f => ⟨(QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)).trans f⟩
@@ -178,7 +170,7 @@ theorem ivk714Hyp_centralizer {s : X} {L A : Subgroup X}
       (↥(A.subgroupOf L) ⧸ center ↥(A.subgroupOf L) ≃* alternatingGroup (Fin 7)) :=
     nonempty_centerQuot_equiv_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAL) hA7
   have hZodd' : Odd (Nat.card (center ↥(A.subgroupOf L))) := by
-    rw [natCard_center_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAL)]
+    rw [card_center_congr (Subgroup.subgroupOfEquivOfLe hAL)]
     exact hZodd
   refine ivk714Hyp_of_unique_component hL α (A.subgroupOf L) ?_ hA7' hZodd' ?_ ?_
   · rw [hF]
@@ -279,8 +271,8 @@ theorem fixed_of_centerQuotAut_eq_one {L : Type} [Group L] (hL : Group.IsPerfect
     rw [Subgroup.commutator_le]
     rintro x - y -
     have key : ⁅α x * ((α x)⁻¹ * x), α y * ((α y)⁻¹ * y)⁆ = ⁅α x, α y⁆ := by
-      rw [AbsHyp.commutatorElement_mul_central_left (hfix x),
-        AbsHyp.commutatorElement_mul_central_right (hfix y)]
+      rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hfix x),
+        StandardType.TwoLocalAt.commutatorElement_mul_center_right (hfix y)]
     have e1 : α x * ((α x)⁻¹ * x) = x := by group
     have e2 : α y * ((α y)⁻¹ * y) = y := by group
     rw [e1, e2] at key

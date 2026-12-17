@@ -13,10 +13,6 @@ namespace BK10
 
 variable {G : Type} [Group G]
 
-theorem mem_map_conj_iff {t x : G} {K : Subgroup G} :
-    x ∈ K.map (MulAut.conj t).toMonoidHom ↔ t⁻¹ * x * t ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 section Sup
 
 variable {J M : Subgroup G}

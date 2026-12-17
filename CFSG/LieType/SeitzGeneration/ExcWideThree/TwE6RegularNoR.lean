@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularInputs
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagTorus
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem twE6_rootChar_eq_one_iff_triPairing
     (hak : ∀ i, a i = ω ^ k i) (v : Fin τ.rank → ℤ) :
     rootChar a v = 1 ↔ triPairing (fun i => ((k i : ℕ) : ZMod 3)) v = 0 := by
   have h1 : rootChar a v = ω ^ (∑ i, v i * (k i : ℤ)) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_sum_of_group]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [hak i, ← zpow_natCast, ← zpow_mul, mul_comm]
   have h2 : rootChar a v = 1 ↔ (3 : ℤ) ∣ ∑ i, v i * (k i : ℤ) := by

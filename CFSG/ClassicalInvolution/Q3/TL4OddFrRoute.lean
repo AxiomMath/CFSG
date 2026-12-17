@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OddProp
 public import CFSG.ClassicalInvolution.Asc77.AscT8T1
 public import CFSG.ClassicalInvolution.Q3.TL4OddDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -42,13 +43,6 @@ theorem triFrame_conj {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {M : Fin 
     calc y * (g * x j * g⁻¹) = g * ((g⁻¹ * y * g) * x j) * g⁻¹ := by group
       _ = g * (x j * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
       _ = g * x j * g⁻¹ * y := by group
-
-theorem map_conj_closure_three (g a b c : G) :
-    (Subgroup.closure ({a, b, c} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹, g * c * g⁻¹} : Set G) := by
-  rw [MonoidHom.map_closure]
-  congr 1
-  simp [Set.image_insert_eq, Set.image_singleton]
 
 theorem map_conj_closure_two (g a b : G) :
     (Subgroup.closure ({a, b} : Set G)).map (MulAut.conj g).toMonoidHom =

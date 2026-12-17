@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma137
 
 public section
 
@@ -45,16 +47,6 @@ theorem uc22r3e5c_exists_elt_of_order_five {D : Data G} {Ch : Choice2011 G} (c :
     (hn3 : 3 ≤ c.n) (hpow : IsPowTwo c.n) : ∃ a ∈ c.B0, orderOf a = 5 :=
   uc22p22i_exists_elt_of_mem_piSet (uc22r3e5c_five_mem_piSet c hn3 hpow)
 
-theorem uc22r3e5c_odd_of_isSz {X : Type} [Group X] {n : ℕ} (h : IsSz X n) : Odd n := by
-  obtain ⟨-, -, a, -, -, -, -, rfl, -, -⟩ := CFSG.Blueprint.LieModel.suzukiModel h
-  exact ⟨a, rfl⟩
-
-theorem uc22r3e5c_not_five_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) : ¬ 5 ∣ 2 ^ n - 1 := by
-  intro h
-  have h4 := CFSG.Assembly.e6Four_five_dvd_two_pow_sub_one.1 h
-  obtain ⟨k, rfl⟩ := hn
-  omega
-
 theorem uc22r3e5c_eq_one_of_mem_normalizer_sylow
     {X : Type} [Group X] [Finite X] {n : ℕ} (hSz : IsSz X n) (hn : Odd n)
     (Q : Sylow 2 X) {s : X} (hs5 : s ^ 5 = 1)
@@ -74,7 +66,7 @@ theorem uc22r3e5c_eq_one_of_mem_normalizer_sylow
     intro h
     rw [← pow_mul] at h
     exact absurd (Nat.prime_five.dvd_of_dvd_pow h) (by norm_num)
-  have h1 : ¬ 5 ∣ 2 ^ n - 1 := uc22r3e5c_not_five_dvd_two_pow_sub_one hn
+  have h1 : ¬ 5 ∣ 2 ^ n - 1 := five_not_dvd_two_pow_sub_one hn
   rcases (Nat.Prime.dvd_mul Nat.prime_five).1 hdvd with h | h
   · exact h2 h
   · exact h1 h
@@ -115,7 +107,7 @@ omit [Finite G] in
 theorem uc22r3e5c_pow_five_of_conj_eq {L : Subgroup G} {s : Bar2 L} {ρ : MulAut (Bar2 L)}
     (hZ : Subgroup.center (Bar2 L) = ⊥) (hs : MulAut.conj s = ρ) (hρ : ρ ^ 5 = 1) :
     s ^ 5 = 1 :=
-  CFSG.mulAutConj_injective_of_center_eq_bot hZ (by
+  conj_injective_of_center_bot hZ (by
     calc MulAut.conj (s ^ 5) = MulAut.conj s ^ 5 := by rw [map_pow]
       _ = ρ ^ 5 := by rw [hs]
       _ = 1 := hρ
@@ -126,7 +118,7 @@ theorem uc22r3e5c_exists_sylow_barImage {D : Data G} {L : Subgroup G} (hL : L �
   have hT2 : CFSG.QuasithinUnique.IsSylowTwoOf D.T D.M :=
     CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM
   have hSylL : CFSG.QuasithinUnique.IsSylowTwoOf (D.T ⊓ L) L :=
-    CFSG.CGT.PushingUpLit.BHS7.isSylowTwoOf_inf_of_isSubnormal hL.1 hT2
+    QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.1 hT2
   let QL : Sylow 2 ↥L := CFSG.Quasithin.A4.toSylow hSylL
   let π : ↥L →* Bar2 L := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -210,19 +202,6 @@ theorem uc22r3e5c_centralizes_x
       (le_iSup₂ (f := fun Y (_ : Y ∈ conjSetOf D.M L) => Y) K' hK')
   exact uc22p2214_pCoreOf_inf_le hXM ⟨h1 (hCK.2 k hk), h2 (hCK.2 k hk)⟩
 
-theorem uc22r3e5c_one_le_pRank_of_dvd_card {p : ℕ} (hp : p.Prime)
-    {H : Subgroup G} (hdvd : p ∣ Nat.card H) : 1 ≤ CFSG.Open.pRank (G := G) p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥H) p hdvd
-  have hcard : Nat.card ↥(Subgroup.zpowers g) = p := by
-    rw [Nat.card_zpowers, hg]
-  have hel : IsElemAbelian p (Subgroup.zpowers g) :=
-    CFSG.GroupTheory.isElemAbelian_of_card_prime hcard
-  refine CFSG.SectionRank.le_pRank hp.one_lt (H := H)
-    (E := (Subgroup.zpowers g).map H.subtype) (Subgroup.map_subtype_le _) ?_ (k := 1) ?_
-  · exact hel.map H.subtype
-  · rw [Subgroup.card_map_of_injective H.subtype_injective, hcard, pow_one]
-
 theorem uc22r3e5c_dvd_card_bar2 {D : Data G} {Ch : Choice2011 G} (h15 : S21_15C D Ch)
     (h1930 : H1930 D) (c : Ctx21 D Ch) {L : Subgroup G} (hL : L ∈ calC D.M)
     (hc2 : (conjSetOf D.M L).ncard = 2) {n : ℕ} (hSz : IsSz (Bar2 L) n) {p : ℕ}
@@ -266,11 +245,11 @@ theorem uc22r3e5c_two_le_pRank_barImage_x {D : Data G} {Ch : Choice2011 G}
     obtain ⟨e, -⟩ := uc22p22l_barImage_equiv (L := D.M) (K := K) hK
     exact (Nat.card_congr e.toEquiv).symm
   have h1 : 1 ≤ CFSG.Open.pRank p (barImage D.M L) :=
-    uc22r3e5c_one_le_pRank_of_dvd_card hpp (by rwa [hcardL])
+    GLTheoremB.MovingAround.Lemma137.one_le_pRank_of_dvd hpp (by rwa [hcardL])
   have h2 : 1 ≤ CFSG.Open.pRank p (barImage D.M K) :=
-    uc22r3e5c_one_le_pRank_of_dvd_card hpp (by rwa [hcardK])
+    GLTheoremB.MovingAround.Lemma137.one_le_pRank_of_dvd hpp (by rwa [hcardK])
   obtain ⟨hcomm, hinf, -, -, hXc, -, -⟩ := u4x_bar_structure hL hK hne hset (Or.inr hSz)
-  have hsum := CFSG.Quasithin.pRank_add_le_pRank_sup (p := p) hpp hcomm hinf
+  have hsum := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' (p := p) hpp hcomm hinf
   rw [hXc]
   omega
 
@@ -281,7 +260,7 @@ theorem uc22r3e5c_exists_mul_of_mem_sup {X A : Subgroup G}
     ∃ c ∈ X ⊓ centralizer (A : Set G), ∃ o ∈ CFSG.Open.pCoreOf 2 X, c * o = x := by
   have hOXeq : (CFSG.Open.pCoreOf 2 X).subgroupOf X = CFSG.pCore 2 ↥X := by
     ext o
-    rw [Subgroup.mem_subgroupOf, CFSG.mem_openPCoreOf_iff]
+    rw [Subgroup.mem_subgroupOf, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   have htop : (X ⊓ centralizer (A : Set G)).subgroupOf X ⊔ CFSG.pCore 2 ↥X = ⊤ := by
     rw [← hOXeq]
     change (X ⊓ centralizer (A : Set G)).subgroupOf X ⊔
@@ -296,7 +275,7 @@ theorem uc22r3e5c_exists_mul_of_mem_sup {X A : Subgroup G}
     (Subgroup.mem_sup_of_normal_right (s := (X ⊓ centralizer (A : Set G)).subgroupOf X)
       (t := CFSG.pCore 2 ↥X)).mp hmem
   exact ⟨(c : G), Subgroup.mem_subgroupOf.mp hc, (o : G),
-    (CFSG.mem_openPCoreOf_iff o).mpr ho, congrArg Subtype.val hco⟩
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff o).mpr ho, congrArg Subtype.val hco⟩
 
 omit [Finite G] in
 theorem uc22r3e5c_barImage_inf_centralizer {M X A : Subgroup G} (hXM : X ≤ M)
@@ -311,7 +290,7 @@ theorem uc22r3e5c_barImage_inf_centralizer {M X A : Subgroup G} (hXM : X ≤ M)
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.mp hq
     obtain ⟨c, hc, o, ho, hco⟩ := uc22r3e5c_exists_mul_of_mem_sup hsup hm
     have h1 : uc22p21cPi M ⟨o, hXM (Subgroup.map_subtype_le _ ho)⟩ = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff _).mp (hOX ho))
+      (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp (hOX ho))
     refine uc22p21c_mem_barImage.mpr
       ⟨⟨c, hXM (Subgroup.mem_inf.mp hc).1⟩, hc, ?_⟩
     have hm' : m = ⟨c, hXM (Subgroup.mem_inf.mp hc).1⟩ *

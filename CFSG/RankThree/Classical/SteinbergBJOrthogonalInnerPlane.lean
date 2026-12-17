@@ -4,6 +4,7 @@ public import CFSG.RankThree.Classical.SteinbergBJOrthogonalAveraging
 public import CFSG.RankThree.Classical.SteinbergBJCharacterSpaces
 public import CFSG.RankThree.Classical.SteinbergBJCentralCoprimeLift
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -819,3 +820,34 @@ theorem orthogonal_inner_plane_kernel_line_quadratic_decomposition {ℓ p : ℕ}
       exact ⟨span_zmod_eq_top_of_closure_eq_top hcl', fun M hM => hlines' ⟨M, hM⟩⟩
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.RankThree.PartOne.KCOrthogonal
+open QuadraticMap
+open CFSG.RankThree.Classical
+open CFSG.RankThree.Classical2
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {Ã : Subgroup (orthDerived Q)}
+
+public theorem stable_lineSpace (hcomm : ∀ x y : Ã, x * y = y * x) (M : Subgroup Ã) (a : Ã)
+    {v : V} (hv : v ∈ lineSpace M) : ((a : orthDerived Q) : V ≃ₗ[K] V) v ∈ lineSpace M := by
+  obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.mp hv
+  refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
+  · rw [lineFixSpace_eq_fixSub, mem_fixSub] at hv1
+    show orthRep Ã a v ∈ lineFixSpace M
+    rw [lineFixSpace_eq_fixSub, mem_fixSub]
+    intro m hm
+    rw [← mul_apply_eq_comp, ← map_mul, hcomm m a, map_mul, mul_apply_eq_comp,
+      hv1 m hm]
+  · rw [LinearMap.BilinForm.mem_orthogonal_iff]
+    intro u hu
+    have hu1 := hu
+    rw [planeFixSpace_eq_fixSub, mem_fixSub] at hu1
+    have hu2 := LinearMap.BilinForm.mem_orthogonal_iff.mp hv2 u hu
+    have h3 := polar_orthRep Ã a u v
+    rw [hu1 a trivial] at h3
+    show polarBilin Q u (orthRep Ã a v) = 0
+    rw [h3]
+    exact hu2
+
+end CFSG.RankThree.PartOne.KCOrthogonal

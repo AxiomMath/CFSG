@@ -35,19 +35,6 @@ theorem sec7_mem_H0_of_mul_Q (hc : Ctx M Q Z B) {u s : G} (hu : u ∈ H0 M Z)
     _ = (s * u⁻¹) * (u * z) := by rw [h1]
     _ = s * z := by group
 
-omit [Finite G] in
-theorem sec7_conj_mem_H0 (hc : Ctx M Q Z B) {g h : G} (hg : g ∈ M) (hh : h ∈ H0 M Z) :
-    g * h * g⁻¹ ∈ H0 M Z := by
-  refine ⟨M.mul_mem (M.mul_mem hg hh.1) (M.inv_mem hg),
-    Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-  have hz' : g⁻¹ * z * g ∈ Z := by
-    have : z ∈ conjSubgroup g Z := by rw [hc.conj_Z_eq hg]; exact hz
-    exact mem_conjSubgroup.mp this
-  have h1 := Subgroup.mem_centralizer_iff.mp hh.2 _ hz'
-  calc z * (g * h * g⁻¹) = g * ((g⁻¹ * z * g) * h) * g⁻¹ := by group
-    _ = g * (h * (g⁻¹ * z * g)) * g⁻¹ := by rw [h1]
-    _ = g * h * g⁻¹ * z := by group
-
 
 theorem sec7_pair_psi [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {t : G} {K : Type}
     [Field K] [Finite K] {γ : G → K} (M₀ : Tim79.QuadModel Q Z K γ)
@@ -63,7 +50,7 @@ theorem sec7_pair_psi [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {t 
   classical
   have htM : t ∈ M := hc.LB_le_M ht
   have htH : t ∈ H0 M Z := hc.LB_le_H0 ht
-  have hguH : g * t * g⁻¹ ∈ H0 M Z := sec7_conj_mem_H0 hc hgM htH
+  have hguH : g * t * g⁻¹ ∈ H0 M Z := Ctx.conj_mem_H0 hc hgM htH
   have hsH : s ∈ H0 M Z := sec7_mem_H0_of_mul_Q hc hguH hs1
   have hsbar : (QuotientGroup.mk ⟨s, hsM⟩ : Mbar M Q) ∈ bar M Q (H0 M Z) :=
     Subgroup.mem_map.mpr ⟨⟨s, hsM⟩, Subgroup.mem_subgroupOf.mpr hsH, rfl⟩
@@ -89,7 +76,7 @@ theorem sec7_pair_psi [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {t 
   have hps : ∀ e, ψs e = ν (ψ (ν.symm e)) := by
     intro e
     rw [hψs, hmk, sec7_psi_conj ρ (QuotientGroup.mk ⟨t, htM⟩) (QuotientGroup.mk ⟨g, hgM⟩) e, hψ]
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   intro e
   have h1 : e ∈ LinearMap.range ψs ↔ ν.symm e ∈ LinearMap.range ψ := by
     constructor
@@ -117,7 +104,7 @@ theorem sec7_pair_card_meet [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : �
       (Module.finrank K ↥(hc.VtSub hS.model t ⊓ LinearMap.range ψs) = 4 →
         conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t) := by
   classical
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hZVg : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     intro z hz
@@ -167,7 +154,7 @@ theorem sec7_pair_card_meet [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : �
         (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hx hxQ)
       have hU' : M₀.π x ∈ hc.VtSub hS.model t ⊓ LinearMap.range ψs := by rw [hUR]; exact hU
       exact (Tim79.QuadModel.mem_img_iff M₀ hZVg hxQ).mp ((hrs _).mp hU'.2)
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
 
 
 theorem sec7_ker_psi_eq_orth [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {t : G}
@@ -221,7 +208,7 @@ theorem step77OneMeet_facts_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth3
   obtain ⟨-, hUcard⟩ := sec7_Hset_card h34 hRoot hc hs hom M₀ ρ b hS
   obtain ⟨hc1, hd4, hd⟩ := sec7_pair_card_meet hc M₀ ρ b hS hgM ψs hrs hUcard
   obtain ⟨hf, hr⟩ := sec7_model_form M₀
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have : Finite M₀.E := Module.finite_of_finite K
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
   refine ⟨Module.finrank K ↥(hc.VtSub hS.model t ⊓ LinearMap.range ψs), hd4, ?_, hd, ?_⟩

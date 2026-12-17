@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Prod32.Out
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +24,7 @@ theorem lift_inner {K T : Subgroup H} (hT : IsPGroup 2 T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk, hkx⟩ := hin
   obtain ⟨Q, hQ⟩ := hSyl.exists_sylow_eq_subgroupOf
-  have hsNorm : s ∈ normalizer (K : Set H) := mem_normalizer_of_conj_le hsN
+  have hsNorm : s ∈ normalizer (K : Set H) := mem_normalizer_of_forall_conj_mem hsN
   set kb : ↥K := ⟨k, hk⟩ with hkb
   have hnorm : kb ∈ normalizer ((Q : Subgroup ↥K) : Set ↥K) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -94,7 +97,7 @@ theorem lift_inner {K T : Subgroup H} (hT : IsPGroup 2 T)
 
 theorem Setting.center_sq₁ (hS : Setting H K₁ K₂ z) {w : ↥K₁} (hw : w ∈ Subgroup.center ↥K₁) :
     (w : H) * w = 1 := by
-  rcases eq_one_or_eq_of_mem_zpowers hS.z_ord (hS.center_mem₁ hw) with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hS.z_ord (hS.center_mem₁ hw) with h | h
   · rw [h]; simp
   · rw [h]
     have := hS.z_ord
@@ -129,7 +132,7 @@ theorem Hyp.inner_iff_mem_P (h : Hyp H K₁ K₂ z T a)
       have h2 : k₀ ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left hk₀.2
       exact (K₁ ⊔ K₂).mul_mem h1 h2⟩
   · intro hsP
-    obtain ⟨k₁, hk₁, k₂, hk₂, hsk⟩ := (mem_sup_of_comm hS.comm s).mp hsP.2
+    obtain ⟨k₁, hk₁, k₂, hk₂, hsk⟩ := (mem_sup_iff_of_comm' hS.comm s).mp hsP.2
     refine ⟨k₁, hk₁, fun y hy => ?_⟩
     have := hS.comm y hy k₂ hk₂
     rw [hsk]

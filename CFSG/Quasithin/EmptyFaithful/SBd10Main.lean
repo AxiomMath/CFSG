@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd10Env
 public import CFSG.Quasithin.EmptyFaithful.SBd9Borel
 public import CFSG.Quasithin.EmptyFaithful.SBd10U34
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -192,18 +193,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem mem_map_conj_iff {L : Subgroup G} {t g : G} :
-    g ∈ L.map (MulAut.conj t).toMonoidHom ↔ t⁻¹ * g * t ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    have : t⁻¹ * (t * l * t⁻¹) * t = l := by group
-    simpa [this] using hl
-  · intro h
-    refine ⟨t⁻¹ * g * t, h, ?_⟩
-    show t * (t⁻¹ * g * t) * t⁻¹ = g
-    group
-
 theorem conj_mem_normalizer_V₁ (D : Decomp153 T M V₁ V₂ t) {x : G}
     (hx : x ∈ Subgroup.normalizer (V₂ : Set G)) :
     t⁻¹ * x * t ∈ Subgroup.normalizer (V₁ : Set G) := by
@@ -223,7 +212,7 @@ theorem normalizer_V₂_le_normalizer_conj (D : Decomp153 T M V₁ V₂ t)
   have hy := hN (conj_mem_normalizer_V₁ D hx)
   rw [Subgroup.mem_normalizer_iff]
   intro g
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_conj_map, mem_conj_map]
   have e : t⁻¹ * (x * g * x⁻¹) * t = (t⁻¹ * x * t) * (t⁻¹ * g * t) * (t⁻¹ * x * t)⁻¹ := by group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp hy _
@@ -282,11 +271,11 @@ theorem input15340U34Rest_holds
   have hBender : fusionIsBenderGroup ↥L :=
     K1.fusionIsBenderGroup_of_stated_psu_three (by norm_num) hU'
   have hZ1 : centerOf L = ⊥ := by
-    have h0 := CFSG.Quasithin.R3c3.center_eq_bot_of_simple_perfect hLs hperf
+    have h0 := w183_center_eq_bot_of_simple_perfect hLs hperf
     rw [eq_bot_iff]
     intro x hx
     have hxL : x ∈ L := hx.1
-    have : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L := SBc2.mem_centerOf_iff_center.mp hx
+    have : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L := C35Pf.mem_centerOf_iff.mp hx
     rw [h0] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subgroup.mem_bot.mp this))
   have hLcen : ∀ g ∈ L, g ∈ Subgroup.centralizer (L : Set G) → g = 1 := fun g hgL hgC => by
@@ -337,18 +326,18 @@ theorem input15340U34Rest_holds
   have hV₂Lt : ∀ v ∈ V₂, ∀ w ∈ Lt, v * w = w * v := by
     intro v hv w hw
     have hv₁ : t⁻¹ * v * t ∈ V₁ := (mem_V₂_iff_conj_mem_V₁ hh.decomp v).mp hv
-    have hwL : t⁻¹ * w * t ∈ L := mem_map_conj_iff.mp hw
+    have hwL : t⁻¹ * w * t ∈ L := mem_conj_map.mp hw
     have hcomm := hC _ hv₁ _ hwL
     calc v * w = t * ((t⁻¹ * v * t) * (t⁻¹ * w * t)) * t⁻¹ := by group
       _ = t * ((t⁻¹ * w * t) * (t⁻¹ * v * t)) * t⁻¹ := by rw [hcomm]
       _ = w * v := by group
   have hLt1 : ∀ w ∈ Lt, (∀ w' ∈ Lt, w * w' = w' * w) → w = 1 := by
     intro w hw hwc
-    have hwL : t⁻¹ * w * t ∈ L := mem_map_conj_iff.mp hw
+    have hwL : t⁻¹ * w * t ∈ L := mem_conj_map.mp hw
     have hc : t⁻¹ * w * t ∈ Subgroup.centralizer (L : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
-      have hlLt : t * l * t⁻¹ ∈ Lt := mem_map_conj_iff.mpr (by
+      have hlLt : t * l * t⁻¹ ∈ Lt := mem_conj_map.mpr (by
         rw [show t⁻¹ * (t * l * t⁻¹) * t = l by group]
         exact hl)
       have := hwc _ hlLt

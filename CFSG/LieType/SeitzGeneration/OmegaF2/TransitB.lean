@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OmegaF2.TransitA2
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Good
 public import CFSG.LieType.SeitzGeneration.RootPairOrthTailCenter
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -118,7 +119,7 @@ theorem coord_closure_perp (hk : Nat.card k = 2) (hext : IsExtension k Q₀ Q)
     · by_cases hQc : Q (Pi.single c 1 : Fin d → K) = 0
       · exact AddSubgroup.subset_closure ⟨isRat_single k c, hQc, hz0a, hz0b⟩
       · have hQk := Q_isRat_mem hext (isRat_single k c)
-        have hQ1 := (eq_zero_or_eq_one_of_card_two' hk hQk).resolve_left hQc
+        have hQ1 := (zero_or_one_of_mem_card_two hk hQk).resolve_left hQc
         obtain ⟨j, hj, hja, hjsa, hjb, hjsb⟩ := exists_fresh_hyp S a b
         exact tail_single_mem S ha hb hj hja hjsa hjb hjsb hc hQ1
   have hdec : v = ∑ c : Fin d, v c • (Pi.single c 1 : Fin d → K) := by
@@ -127,7 +128,7 @@ theorem coord_closure_perp (hk : Nat.card k = 2) (hext : IsExtension k Q₀ Q)
   rw [hdec]
   apply AddSubgroup.sum_mem
   intro c _
-  rcases eq_zero_or_eq_one_of_card_two' hk (hv c) with h0 | h1
+  rcases zero_or_one_of_mem_card_two hk (hv c) with h0 | h1
   · rw [h0, zero_smul]
     exact zero_mem _
   · rw [h1, one_smul]

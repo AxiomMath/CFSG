@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32A768j
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Quasithin.H13.L32A768g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem isSimpleGroup_of_psl {X : Type} [Group X] {n p f : ℕ}
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL n p f) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ h).2
 
 omit [Finite G] in
 theorem false_of_simple_of_mem_center {I : Subgroup G} (hs : IsSimpleGroup ↥I)
@@ -79,12 +77,12 @@ theorem lemma115Hyp_centralizer {z : G} (hzV1 : z ∈ fsuV1 T V) (hz1 : z ≠ 1)
     rw [(hxc.zpow_right k).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers _ k
   have hzu2 : IsPGroup 2 (Subgroup.zpowers u) := fun y =>
-    ⟨1, Subtype.ext (by simpa using (isElemAbelian_zpowers_of_pow hu2).2 y y.2)⟩
+    ⟨1, Subtype.ext (by simpa using (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hu2).2 y y.2)⟩
   have huO : u ∈ pCoreOf 2 (Subgroup.centralizer ({u} : Set G) ⊓ hz T V) :=
     le_pCoreOf_of_le_normalizer 2 hzu hzuN hzu2 (Subgroup.mem_zpowers u)
   have hzZ : z ∈ quasithinOmegaOneCenter T := (Subgroup.mem_inf.mp hzV1).2
   have hzT : z ∈ T := (Subgroup.mem_closure.mp hzZ) T fun _ hx => hx.1.1
-  have hzCT : z ∈ Subgroup.centralizer (T : Set G) := quasithinOmegaOneCenter_le_centralizer T hzZ
+  have hzCT : z ∈ Subgroup.centralizer (T : Set G) := N1246.Z_le_CT T hzZ
   refine ⟨pCoreOf_centralizer_ne_bot hu1 (by rw [← pow_two]; exact hu2), hS, hchar, hO2H,
     inf_le_left.trans (T_le_hz h C.h63), fun x hx => ?_, hHz.ge, hz1,
     Subgroup.mem_inf.mpr ⟨hzT, ?_⟩, Subgroup.centralizer_le inf_le_left hzCT, hVe.2 z hzV⟩

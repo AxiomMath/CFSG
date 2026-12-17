@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueGWCommon
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,9 +19,9 @@ theorem isKleinFour_T : IsKleinFour D.T := by
   refine CFSG.Wreathed.isKleinFour_closure_pair D.x_order D.z_order D.z_comm ?_
   rw [Subgroup.disjoint_def]
   intro g hg1 hg2
-  rcases eq_one_or_eq_of_mem_zpowers D.x_order hg1 with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements D.x_order hg1 with h | h
   · exact h
-  · rcases eq_one_or_eq_of_mem_zpowers D.z_order hg2 with h' | h'
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements D.z_order hg2 with h' | h'
     · exact h'
     · exact absurd (h'.symm.trans h) D.z_ne
 
@@ -43,7 +45,7 @@ theorem U_eq_T (hm : D.m = 2) : D.U = D.T := by
     have hodd : Odd (Nat.card D.A * k₀) := D.A_odd.mul hk₀odd
     rw [hsplit, Nat.factorization_mul (by positivity) (by
         rintro h0; rw [h0] at hodd; exact absurd hodd (by decide)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hodd)
         (even_iff_two_dvd.mpr h)), add_zero]
     norm_num

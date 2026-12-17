@@ -80,7 +80,7 @@ theorem preTil_fixV_inf_sup_eq_centralizer (h1 : W16One G) (h5 : W16Five G) (h15
     rw [Set.mem_singleton_iff] at hb
     rw [hb]
     have hwa : ⁅w, a⁆ ∈ V₀ := by
-      rw [mem_preTil_iff_of_mem V₀ V hV _ (hU'V haU'), mem_fixV_zpowers, actTil_mk,
+      rw [mem_preTil_iff_of_mem V₀ V hV _ (hU'V haU'), ASVolI.ChH.mem_fixV_zpowers, actTil_mk,
         mkTil_eq_iff, actStab_apply_val] at haC
       simpa only [commutatorElement_def, IntMod.mk, IntMod.val] using haC
     have haw : ⁅a, w⁆ ∈ V₀ := by
@@ -98,7 +98,7 @@ theorem preTil_fixV_inf_sup_eq_centralizer (h1 : W16One G) (h5 : W16Five G) (h15
     refine ⟨?_, haU'⟩
     rw [Subgroup.mem_centralizer_iff] at hac
     have hwa : w * a = a * w := hac w (Set.mem_singleton w)
-    rw [mem_preTil_iff_of_mem V₀ V hV _ (hU'V haU'), mem_fixV_zpowers, actTil_mk,
+    rw [mem_preTil_iff_of_mem V₀ V hV _ (hU'V haU'), ASVolI.ChH.mem_fixV_zpowers, actTil_mk,
       mkTil_eq_iff, actStab_apply_val]
     simp only [IntMod.mk, IntMod.val]
     have hone : w * a * w⁻¹ * a⁻¹ = 1 := by

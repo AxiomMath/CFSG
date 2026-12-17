@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Misc.GL52MatProved
 import CFSG.Certificates.Kernel.Misc.GL52MatElimProved
 public import CFSG.Certificates.Kernel.Misc.KGrpSound
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -12,25 +13,8 @@ namespace CFSG.KC.Misc.GLM
 
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.Clos
 
-theorem mmulK_mcode (A B : Mat) : mmulK (mcode A) (mcode B) = mcode (A * B) :=
-  mmulK_mcode_proved A B
-
 theorem mcode_one : mcode 1 = idK := by
   decide +kernel
-
-theorem mcode_add (A B : Mat) : Nat.xor (mcode A) (mcode B) = mcode (A + B) :=
-  mcode_add_proved A B
-
-theorem mcode_inj : Function.Injective mcode :=
-  mcode_inj_proved
-
-theorem rankK_mcode (A : Mat) : rankK (mcode A) = A.rank :=
-  rankK_mcode_proved A
-
-theorem solCnt_sound (ps : List (Mat × Mat)) :
-    Nat.card {g : GL (Fin 5) (ZMod 2) // ∀ p ∈ ps, (g : Mat) * p.1 = p.2 * (g : Mat)} =
-      unitCntK (elimK (ps.map fun p => (mcode p.1, mcode p.2)) (25 * ps.length) 25).2 :=
-  solCnt_sound_proved ps
 
 theorem mcode_zero : mcode 0 = 0 := by
   simp [mcode]
@@ -47,13 +31,13 @@ theorem pevalK_mcode (A : Mat) (bs : List Bool) :
   | cons b bs ih =>
     change Nat.xor (mmulK (pevalK (mcode A) bs) (mcode A))
       (Bool.rec (motive := fun _ => ℕ) 0 idK b) = _
-    rw [ih, mmulK_mcode]
+    rw [ih, mmulK_mcode_proved]
     cases b
     · change Nat.xor _ 0 = _
       rw [show ∀ x : ℕ, Nat.xor x 0 = x from fun x => Nat.xor_zero x]
       simp [peval, bitZ]
     · change Nat.xor _ idK = _
-      rw [← mcode_one, mcode_add]
+      rw [← mcode_one, mcode_add_proved]
       simp [peval, bitZ]
 
 @[expose] noncomputable def invS (A : Mat) : ℕ :=
@@ -71,7 +55,7 @@ theorem invK_mcode (A : Mat) : invK (mcode A) = invS A := by
     | succ k ih =>
       change Nat.add (Nat.mul _ 8) (rankK (pevalK (mcode A) (polyBits (Nat.succ k)))) =
         _ * 8 + _
-      rw [ih, pevalK_mcode, rankK_mcode]
+      rw [ih, pevalK_mcode, rankK_mcode_proved]
       rfl
   exact key 63
 
@@ -83,7 +67,7 @@ theorem ordGoK_iff (g : GL (Fin 5) (ZMod 2)) (k j : ℕ) :
     rw [← mcode_one, beq_iff_eq']
     constructor
     · intro e
-      exact Units.ext (by simpa using mcode_inj e)
+      exact Units.ext (by simpa using mcode_inj_proved e)
     · rintro rfl
       simp
   induction k generalizing j with
@@ -94,7 +78,7 @@ theorem ordGoK_iff (g : GL (Fin 5) (ZMod 2)) (k j : ℕ) :
   | succ k ih =>
     change letB (mcode ((g ^ j : GL (Fin 5) (ZMod 2)) : Mat)) (fun a => andB (notB (Nat.beq a idK))
       (ordGoK (mcode (g : Mat)) k (mmulK a (mcode (g : Mat))))) = true ↔ _
-    rw [letB_eq, mmulK_mcode, ← Units.val_mul, ← pow_succ, KG.andB_iff, KG.notB_iff, hc]
+    rw [E6Std.letB_eq', mmulK_mcode_proved, ← Units.val_mul, ← pow_succ, LQT.P.andB_iff, LQT.P.notB_iff, hc]
     refine (and_congr_right fun _ => ih (j + 1)).trans ?_
     constructor
     · rintro ⟨h0, h1, h2⟩

@@ -66,31 +66,6 @@ theorem commutator_eq_one_of_mem_center_of_odd {Q : Type*} [Group Q] {x v : Q} {
   rw [← hzm]
   exact hzm1
 
-theorem mem_sup_of_le_centralizer {Q : Type*} [Group Q] {A B : Subgroup Q}
-    (hBA : B ≤ Subgroup.centralizer (A : Set Q)) {y : Q} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hAB : A ≤ Subgroup.normalizer (B : Set Q) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      have hc : a * h = h * a := Subgroup.mem_centralizer_iff.mp (hBA hh) a ha
-      have e : a * h * a⁻¹ = h := by rw [hc, mul_inv_cancel_right]
-      rw [e]
-      exact hh
-    · intro hh
-      have hc : a⁻¹ * (a * h * a⁻¹) = (a * h * a⁻¹) * a⁻¹ :=
-        Subgroup.mem_centralizer_iff.mp (hBA hh) a⁻¹ (Subgroup.inv_mem _ ha)
-      have e : h = a⁻¹ * (a * h * a⁻¹) * a := by group
-      have e' : a⁻¹ * (a * h * a⁻¹) * a = a * h * a⁻¹ := by rw [hc, inv_mul_cancel_right]
-      rw [e, e']
-      exact hh
-  have hy' : y ∈ ((A ⊔ B : Subgroup Q) : Set Q) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hy'
-  obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hy'
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
 theorem mem_normalizer_inf_centralizer {G : Type*} [Group G] {I : Subgroup G}
     (hI : IsMulCommutative I) {g x : G} (hg : g ∈ Subgroup.normalizer (I : Set G))
     (hc : ⁅x, g⁆ ∈ I) :
@@ -136,22 +111,10 @@ theorem mem_normalizer_inf_centralizer {G : Type*} [Group G] {I : Subgroup G}
   have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
   rwa [e] at h2
 
-theorem conjSubgroup_inf_eq {G : Type*} [Group G] (g : G) (U V : Subgroup G) :
-    CFSG.Quasithin.conjSubgroup (U ⊓ V) g =
-      CFSG.Quasithin.conjSubgroup U g ⊓ CFSG.Quasithin.conjSubgroup V g :=
-  Subgroup.map_inf_eq U V (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
-
 theorem conjSubgroup_inf_of_mem_normalizer {G : Type*} [Group G] {I : Subgroup G} {a : G}
     (ha : a ∈ Subgroup.normalizer (I : Set G)) (V : Subgroup G) :
     CFSG.Quasithin.conjSubgroup (V ⊓ I) a = CFSG.Quasithin.conjSubgroup V a ⊓ I := by
   rw [conjSubgroup_inf_eq, CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mpr ha]
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {a : G}
-    (hA : a ∈ Subgroup.normalizer (A : Set G)) (hB : a ∈ Subgroup.normalizer (B : Set G)) :
-    a ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer] at hA hB ⊢
-  unfold CFSG.Quasithin.conjSubgroup at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G}
 
@@ -202,7 +165,7 @@ theorem isElemAbelian_iSub (h : Hyp716 V H E) : IsElemAbelian 2 (iSub V H E) :=
 
 theorem iSub_le_normalizer_of_mem_omegaSet (h : Hyp716 V H E) {U : Subgroup G}
     (hU : U ∈ omegaSet V H E) : iSub V H E ≤ Subgroup.normalizer (U : Set G) := by
-  have hUab := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+  have hUab := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
   have hUTI := isTI_of_mem_omegaSet hU h.ti
   have hΩ := omegaSet_eq_of_mem hU
   have hI := iSub_eq_of_mem hU

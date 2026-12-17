@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec41iiLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,7 +35,7 @@ structure TensorSide {K : Type*} [Field K] [Module K E] (ρ : Γ →* Multiplica
   d3 : d = 3 → ∀ p ∈ P, ∀ w ∈ W, (ρ p).toAdd w - w ∈ Submodule.span K {b}
 
 
-private theorem toAdd_mul_apply (ρ : Γ →* Multiplicative (AddAut E)) (g h : Γ) (x : E) :
+public theorem toAdd_mul_apply (ρ : Γ →* Multiplicative (AddAut E)) (g h : Γ) (x : E) :
     (ρ (g * h)).toAdd x = (ρ g).toAdd ((ρ h).toAdd x) := by
   rw [map_mul, toAdd_mul, AddAut.add_apply]
 
@@ -54,12 +55,6 @@ private theorem toAdd_comm_apply (ρ : Γ →* Multiplicative (AddAut E)) {g h :
     (hgh : g * h = h * g) (x : E) :
     (ρ g).toAdd ((ρ h).toAdd x) = (ρ h).toAdd ((ρ g).toAdd x) := by
   rw [← toAdd_mul_apply, ← toAdd_mul_apply, hgh]
-
-private theorem commute_inv_of_comm {x y : Γ} (h : x * y = y * x) :
-    x * y⁻¹ = y⁻¹ * x := by
-  calc x * y⁻¹ = y⁻¹ * (y * x) * y⁻¹ := by simp
-    _ = y⁻¹ * (x * y) * y⁻¹ := by rw [h]
-    _ = y⁻¹ * x := by simp [mul_assoc]
 
 private theorem comp_subtype_apply (ρ : Γ →* Multiplicative (AddAut E)) (X : Subgroup Γ)
     (s : X) : (ρ.comp X.subtype) s = ρ (s : Γ) := by
@@ -130,7 +125,7 @@ theorem actImage_invariant (ρ : Γ →* Multiplicative (AddAut E)) {X : Subgrou
   intro x hx v hv
   rw [mem_actImage_iff] at hv ⊢
   have hc : (ρ y⁻¹).toAdd ((ρ x).toAdd v) = (ρ x).toAdd ((ρ y⁻¹).toAdd v) :=
-    toAdd_comm_apply ρ (commute_inv_of_comm (hy x hx)).symm v
+    toAdd_comm_apply ρ (comm_inv_of_comm (hy x hx)).symm v
   rw [hc]
   exact hW x hx _ hv
 
@@ -142,7 +137,7 @@ theorem actImage_simple (ρ : Γ →* Multiplicative (AddAut E)) {X : Subgroup �
     ∀ T : AddSubgroup E, T ≤ actImage ρ y W → (∀ x ∈ X, ∀ v ∈ T, (ρ x).toAdd v ∈ T) →
       T = ⊥ ∨ T = actImage ρ y W := by
   intro T hT hTinv
-  have hy' : ∀ x ∈ X, x * y⁻¹ = y⁻¹ * x := fun x hx => commute_inv_of_comm (hy x hx)
+  have hy' : ∀ x ∈ X, x * y⁻¹ = y⁻¹ * x := fun x hx => comm_inv_of_comm (hy x hx)
   have hle : actImage ρ y⁻¹ T ≤ W :=
     calc actImage ρ y⁻¹ T ≤ actImage ρ y⁻¹ (actImage ρ y W) := actImage_mono ρ y⁻¹ hT
       _ = W := actImage_inv_actImage ρ y W
@@ -168,7 +163,7 @@ theorem fixedIn_actImage (ρ : Γ →* Multiplicative (AddAut E)) (X : Subgroup 
     refine AddSubgroup.mem_map.2 ⟨(ρ y⁻¹).toAdd v, ⟨hv', fun s hs => ?_⟩, ?_⟩
     · have h := hfix s hs
       rw [comp_subtype_apply] at h
-      rw [comp_subtype_apply, toAdd_comm_apply ρ (commute_inv_of_comm (hy (s : Γ) s.2)) v, h]
+      rw [comp_subtype_apply, toAdd_comm_apply ρ (comm_inv_of_comm (hy (s : Γ) s.2)) v, h]
     · rw [AddEquiv.coe_toAddMonoidHom]
       exact apply_toAdd_inv_apply ρ y v
   · intro h

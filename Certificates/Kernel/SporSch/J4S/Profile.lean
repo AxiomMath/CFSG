@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.SporSch.J4SSylowSound
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,8 +17,6 @@ namespace CertificateChecks.KernelSporSch.J4Profile
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.C11
 open CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.J4Five
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
 
 theorem PT_get {b j : Nat} (hb : b < 32) (hj : j < 5) : (profTable[b]!)[j]! = ent 24 (J4PT b) j := by
   rw [(bind2_sound J4PT.bind).2 b hb, unpackW_get hj]
@@ -29,8 +28,8 @@ theorem hs : ∀ s < 128, Nat.beq (sliceB J4E.T J4SQ.T J4CT.T s) (J4PS s) = true
 
 theorem prof : (∀ e < 1024, ∀ n < 2048, kfun n e < 5) ∧
     ∀ b < 32, ∀ j < 5, profCount b j = ent 24 (J4PT b) j :=
-  prof_sound (fun _ he => E_eq he) SQ_eq (fun e he => lt_of_blt (allN_spec sqb e he))
-    CT_eq (fun e he => lt_of_blt (allN_spec ctb e he)) hs tot
+  prof_sound (fun _ he => E_eq he) SQ_eq (fun e he => CFSG.lt_of_blt (allN_spec sqb e he))
+    CT_eq (fun e he => CFSG.lt_of_blt (allN_spec ctb e he)) hs tot
 
 theorem dK_sound {a b : Nat} (ha : a < 32) (hb : b < 32) (h : dK a b = true)
     (he : profTable[b]! = profTable[a]!) : b = a := by

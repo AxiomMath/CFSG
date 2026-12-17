@@ -56,7 +56,7 @@ theorem sq_card_le_natCard_of_ne_one {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hm, GaloisField.card 2 m hm0]
   let σ : K ≃+* GaloisField 2 m := FiniteField.ringEquivOfCardEq hcard
   let eG : SL(2, K) ≃* SL(2, GaloisField 2 m) := slRingEquiv σ
-  have : IsSimpleGroup SL(2, K) := CFSG.Quasithin.C126.Nat.isSimpleGroup_sl2 hK
+  have : IsSimpleGroup SL(2, K) := isSimpleGroup_SL_two_of_charTwo hK
   have hperf : Group.IsPerfect SL(2, K) :=
     CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK
   have hρ' : ∃ g, linearOfEnd ρ g ≠ 1 := by

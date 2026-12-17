@@ -45,6 +45,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -65,16 +66,6 @@ theorem exists_pow_pow_eq {M : Type*} [Monoid M] {a : M} {p m : ℕ} (hp : p.Pri
   have h2 : m * ((m : ZMod p)⁻¹).val % p = 1 := by
     rw [← ZMod.val_natCast, h1, ZMod.val_one]
   rw [h2, pow_one]
-
-theorem one_add_pow_of_mul_self_eq_zero {R : Type*} [Ring R] {E : R} (hE : E * E = 0)
-    (m : ℕ) : (1 + E) ^ m = 1 + (m : R) * E := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, ih, Nat.cast_succ]
-    calc (1 + (m : R) * E) * (1 + E) = 1 + (m : R) * E + E + (m : R) * (E * E) := by
-          noncomm_ring
-      _ = 1 + ((m : R) + 1) * E := by rw [hE, mul_zero, add_zero]; noncomm_ring
 
 theorem eq_one_of_pow_eq_one_of_sq {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]
     {D : Matrix n n K} {p : ℕ} (hp : (p : K) ≠ 0) (hDp : D ^ p = 1)

@@ -1,6 +1,6 @@
 module
+public import CFSG.CharacterTheory.FrobeniusKernel.Frobenius
 
-public import CFSG.CharacterTheory.FrobeniusKernel
 
 public section
 
@@ -70,7 +70,7 @@ theorem frobenius_kernel {G : Type} [Group G] [Finite G] (H : Subgroup G)
     rw [hfrob _ hab, Subgroup.mem_bot] at hmem
     exact hg (by simpa [mul_assoc] using congrArg (fun t => a * t * a⁻¹) hmem)
   obtain ⟨K, hKn, hKset⟩ :=
-    CFSG.FrobeniusKernel.frobenius_kernel_isNormal G (G ⧸ H) hcard htrans hstab
+    FrobeniusKernel.Frobenius.frobenius_kernel_isNormal G (G ⧸ H) hcard htrans hstab
       hfrob'
   have hK : ∀ g : G, g ∈ K ↔ g = 1 ∨ ∀ x : G ⧸ H, g • x ≠ x := by
     intro g

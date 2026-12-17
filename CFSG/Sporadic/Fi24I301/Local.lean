@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Defs
 import CFSG.RankThree.GF2n.Parrott.Section1Extraspecial
 import CFSG.LargeExtraspecial.DWTim79.Bridge
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Solv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Sporadic.Fi24F4.JFinal
 
 public section
 
@@ -27,12 +29,6 @@ theorem conj_pow_eq_of_conj {G : Type*} [Group G] {c d z : G} (hz : d * z = z * 
       _ = z ^ n * (d * c * d⁻¹) := by rw [hdz]; group
       _ = z ^ (n + 1) * c := by rw [h, pow_succ, mul_assoc]
 
-theorem mem_centralizer_singleton_subtype_iff {G : Type*} [Group G] {C : Subgroup G} {c d : C} :
-    c ∈ Subgroup.centralizer ({d} : Set C) ↔
-      (c : G) ∈ Subgroup.centralizer ({(d : G)} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.map C.subtype, fun h => h.of_map C.subtype_injective⟩
-
 theorem map_subtype_inf_centralizer {G : Type*} [Group G] {C : Subgroup G} (Q : Subgroup C)
     (d : C) : Q.map C.subtype ⊓ Subgroup.centralizer ({(d : G)} : Set G) =
       (Q ⊓ Subgroup.centralizer ({d} : Set C)).map C.subtype := by
@@ -40,9 +36,9 @@ theorem map_subtype_inf_centralizer {G : Type*} [Group G] {C : Subgroup G} (Q : 
   simp only [Subgroup.mem_inf, Subgroup.mem_map]
   constructor
   · rintro ⟨⟨c, hc, rfl⟩, hcd⟩
-    exact ⟨c, ⟨hc, mem_centralizer_singleton_subtype_iff.2 hcd⟩, rfl⟩
+    exact ⟨c, ⟨hc, mem_centralizer_subtype_iff.2 hcd⟩, rfl⟩
   · rintro ⟨c, ⟨hc, hcd⟩, rfl⟩
-    exact ⟨⟨c, hc, rfl⟩, mem_centralizer_singleton_subtype_iff.1 hcd⟩
+    exact ⟨⟨c, hc, rfl⟩, mem_centralizer_subtype_iff.1 hcd⟩
 
 end Generic
 
@@ -93,7 +89,7 @@ theorem card_fi24N_inf_centralizer_dJ :
     Nat.card ↥(fi24N ⊓ Subgroup.centralizer
       ({fi24Rho ⟨dJ, xJ_mem 0⟩} : Set (Equiv.Perm (Fin 504)))) = 256 := by
   rw [fi24Rho_xJ 0, fi24KLetterG_eq]
-  exact rowFacts.2.2.2.2.1
+  exact KD.Fi24F4.rowFacts_of.2.2.2.2.1
 
 end D
 
@@ -147,7 +143,7 @@ theorem card_fi24QC_inf_centralizer {d : ↥fi24C} (hd : d ^ 3 = 1)
   have hle : fi24N ⊓ Subgroup.centralizer ({fi24Rho d} : Set (Equiv.Perm (Fin 504))) ≤
       fi24Rho.range := by
     rw [fi24Rho_range_card.1]
-    exact inf_le_left.trans (fi24N_le_fi24K fi24_twoBKCheck)
+    exact inf_le_left.trans (fi24N_le_fi24K Certificates.certificate15027)
   rw [hX, card_comap_of_le_range _ _ hle, fi24Rho_range_card.2, hN]
   norm_num
 
@@ -228,7 +224,7 @@ theorem rowR0_fi24_extraspecial :
   rcases CFSG.RankThree.GF2n.Parrott.prop5_centralizer Nat.prime_three (by norm_num) hR hP hPne
     hNP with h | h
   · rw [hcent] at h
-    exact (CFSG.LargeExtraspecial.DWTim79.timmesfeldIsExtraspecial_iff_isExtraspecialPGroup _).2
+    exact (LargeExtraspecial.Bridge.timmesfeldIsExtraspecial_iff _).2
       ((CFSG.LargeExtraspecial.DWTim79.isExtraspecialPGroup_iff_isExtraspecial2 _).2 h)
   · exfalso
     rw [hcent] at h
@@ -248,11 +244,11 @@ theorem isSolvable_centralizer_dJ_inf
   let f : ↥(Subgroup.centralizer ({(⟨dJ, xJ_mem 0⟩ : ↥fi24C)} : Set ↥fi24C)) →*
       ↥(Subgroup.centralizer ({dJ} : Set J) ⊓ fi24C) :=
     (fi24C.subtype.comp (Subgroup.centralizer _).subtype).codRestrict _ fun x => by
-      have hx := mem_centralizer_singleton_subtype_iff.1 x.2
+      have hx := mem_centralizer_subtype_iff.1 x.2
       exact Subgroup.mem_inf.2 ⟨hx, x.1.2⟩
   refine Group.isSolvable_of_surjective (f := f) fun y => ?_
   have hy := Subgroup.mem_inf.1 y.2
-  exact ⟨⟨⟨y.1, hy.2⟩, mem_centralizer_singleton_subtype_iff.2 hy.1⟩, rfl⟩
+  exact ⟨⟨⟨y.1, hy.2⟩, mem_centralizer_subtype_iff.2 hy.1⟩, rfl⟩
 
 end C
 

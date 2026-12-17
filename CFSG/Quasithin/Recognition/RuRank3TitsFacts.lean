@@ -9,12 +9,6 @@ namespace CFSG.Quasithin.RuRank3
 
 open CFSG.Sporadic.Schreier.Tits
 
-theorem commutator_titsA_eq
-    : commutator titsA = titsD.subgroupOf titsA := by
-  apply Subgroup.map_injective titsA.subtype_injective
-  rw [map_subtype_commutator', titsA_commutator, Subgroup.subgroupOf_map_subtype,
-    inf_of_le_left titsD_le_titsA]
-
 theorem eq_titsD_of_index_eq_two
     {H : Subgroup titsA} (hH : H.index = 2) :
     H = titsD.subgroupOf titsA := by
@@ -26,7 +20,7 @@ theorem eq_titsD_of_index_eq_two
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hcyc : IsCyclic (titsA ⧸ H) := isCyclic_of_prime_card hc2
     exact ⟨⟨fun a b => hcyc.commGroup.mul_comm a b⟩⟩
-  rw [commutator_titsA_eq] at hcomm
+  rw [CFSG.Sporadic.Schreier.Tits.commutator_titsA] at hcomm
   symm
   apply Subgroup.eq_of_le_of_card_ge hcomm
   have h1 := Subgroup.card_mul_index H

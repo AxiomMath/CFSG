@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx14
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx6
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,12 +21,12 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ W₁ W₂ U : Subg
 theorem S1_normal (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {t s : G} (ht : t ∈ S) (hs1 : s ∈ S1 S K₁) :
     t * s * t⁻¹ ∈ S1 S K₁ := by
   have hle : (S1 S K₁).relIndex S ≤ 2 := hs.fused.p66.2.1.1
-  have hpos : (S1 S K₁).relIndex S ≠ 0 := Basic.relIndex_ne_zero' _ _
+  have hpos : (S1 S K₁).relIndex S ≠ 0 := relIndex_ne_zero_of_finite' _ _
   rcases (show (S1 S K₁).relIndex S = 1 ∨ (S1 S K₁).relIndex S = 2 by omega) with h1 | h1
   · have hSS : S ≤ S1 S K₁ := Subgroup.relIndex_eq_one.1 h1
     exact mul_mem (mul_mem (hSS ht) hs1) (inv_mem (hSS ht))
   · have hN : ((S1 S K₁).subgroupOf S).Normal := Subgroup.normal_of_index_eq_two h1
-    exact hN.conj_mem ⟨s, S1_le_S hs1⟩ hs1 ⟨t, ht⟩
+    exact hN.conj_mem ⟨s, Sec7.Cfg7.S1_le_S hs1⟩ hs1 ⟨t, ht⟩
 
 theorem conj_V₁_eq_V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (he : (Pz S z).relIndex (S1 S K₁) = 2)
@@ -44,7 +46,7 @@ theorem conj_V₁_eq_V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
   have hC'P : conjugate (Vof S K₁ W₂) t⁻¹ ≤ Pof S K₂ := by
     intro x hx
     have hx' : t⁻¹ * x * t ∈ Vof S K₁ W₂ := by
-      have := mem_conjugate_iff.1 hx
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
       rwa [inv_inv] at this
     have h1 := hs.swap_P₁ hII ht hn hx'.2
     have e : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
@@ -57,13 +59,13 @@ theorem conj_V₁_eq_V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
       s * x * s⁻¹ ∈ conjugate (Vof S K₁ W₂) t⁻¹ := by
     intro s hs1 x hx
     have hx' : t⁻¹ * x * t ∈ Vof S K₁ W₂ := by
-      have := mem_conjugate_iff.1 hx
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
       rwa [inv_inv] at this
     have hs' : t⁻¹ * s * t ∈ S1 S K₁ := by
       have := hs.S1_normal htinv hs1
       rwa [inv_inv] at this
     have h1 := hs.V₁_normal hII _ hs' _ hx'
-    rw [mem_conjugate_iff, inv_inv]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
     have e : t⁻¹ * (s * x * s⁻¹) * t = (t⁻¹ * s * t) * (t⁻¹ * x * t) * (t⁻¹ * s * t)⁻¹ := by group
     rw [e]; exact h1
   have hall : ∀ s ∈ S1 S K₁, ∀ p ∈ Pof S K₂, s * p * s⁻¹ * p⁻¹ ∈ zpowers z := fun s hs1 =>
@@ -112,7 +114,7 @@ theorem conj_V₁_eq_V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
     obtain ⟨a₀, ha₀, rfl⟩ := Subgroup.mem_map.1 hr
     have ha₀' : (a₀ : G) ∈ Pz S z := ha₀
     rw [hs.Pz_eq_sup hII] at ha₀'
-    obtain ⟨p₁, hp₁, p₂, hp₂, hdec⟩ := Basic.mem_sup_of_commute' (hs.P_comm hII) ha₀'
+    obtain ⟨p₁, hp₁, p₂, hp₂, hdec⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hs.P_comm hII) ha₀'
     have hp₂S1 : p₂ ∈ S1 S K₁ := hs.P_le_S1 hII (Or.inr rfl) hp₂
     have hpi : π a₀ = π ⟨p₂, hp₂S1⟩ := by
       show (QuotientGroup.mk a₀ : _) = QuotientGroup.mk ⟨p₂, hp₂S1⟩
@@ -159,13 +161,13 @@ theorem swap_V_small (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
   constructor
   · intro x hx
     have hxc : t * x * t⁻¹ ∈ conjugate (Vof S K₁ W₂) t⁻¹ := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
       rw [e]; exact hx
     rwa [h1] at hxc
   · intro x hx
     rw [← h2] at hx
-    exact mem_conjugate_iff.1 hx
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
 
 theorem A_normedBy_S_e1_small (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (he : (Pz S z).relIndex (S1 S K₁) = 2)

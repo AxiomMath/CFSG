@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem sup_oddCoreIn_inf {J V W : Subgroup G} (hJV : J ≤ V) (hVW : V ≤ W)
     have hoO : o ∈ oddCoreIn V := by
       rw [← inf_oddCoreIn_eq hVW hWN]
       exact mem_inf.mpr ⟨hoV, ho⟩
-    exact mul_mem (mem_sup_left hj) (mem_sup_right hoO)
+    exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hoO)
   · exact le_inf (sup_le_sup_left (B5a.oddCoreIn_le_of_le_normalizer hVW hWN) _)
       (sup_le hJV (map_subtype_le _))
 
@@ -46,7 +47,7 @@ theorem mem_normalizer_sup_oddCoreIn_iff {J V W : Subgroup G} (hJV : J ≤ V) (h
   · intro hN
     have hO : v ∈ normalizer (oddCoreIn W : Set G) :=
       B5a.mem_normalizer_oddCoreIn (le_normalizer (hVW hv))
-    have h1 := B5a.mem_normalizer_sup hN hO
+    have h1 := mem_normalizer_sup' hN hO
     rwa [sup_assoc, sup_eq_right.mpr (B5a.oddCoreIn_le_of_le_normalizer hVW hWN)] at h1
 
 theorem exists_sylow_subgroupOf {R M H : Subgroup G} (hRM : R ≤ M) (hMH : M ≤ H)
@@ -72,12 +73,6 @@ end SubL9Aux
 variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
 
 namespace Hyp52
-
-private theorem fixedLayer_subJ (hc : h.SecCond y) :
-    GSLit.fixedLayer (h.subJ y) (h.subB y) =
-      (h.secImage y (GSLit.fixedLayer h.J h.B)).subgroupOf (h.secSubImg y) := by
-  rw [← secFixedLayer_B hc]
-  exact B5a.fixedLayer_subgroupOf (h.secImage_secJ0_le y) (h.secImage_B_le y)
 
 private theorem oddCoreIn_normalizer_subB :
     oddCoreIn (normalizer ((h.subB y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y))) =

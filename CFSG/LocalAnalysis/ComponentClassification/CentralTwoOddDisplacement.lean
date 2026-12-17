@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.MappedCenter
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,11 +19,11 @@ theorem centralizes {G : Type*} [Group G] [Finite G]
   let product := acting ⊔ image
   have hcommutes : ⁅acting, image⁆ = ⊥ := MappedCenter.commute ambient acting image hcentral
     (MappedCenter.conjugate_le ambient acting hcentral actor hactorAmbient)
-  have htwoProduct : IsPGroup 2 product := BlockTwoProductAction.two_join acting image htwo
+  have htwoProduct : IsPGroup 2 product := two_join acting image htwo
     (htwo.map (MulAut.conj actor).toMonoidHom) hcommutes
   have hproductBound : product ≤ first ⊔ first.map (MulAut.conj actor).toMonoidHom :=
     sup_le (hcontained.trans le_sup_left) ((Subgroup.map_mono hcontained).trans le_sup_right)
-  have hbot := TwoActionOddIntersection.two_in_odd_eq_bot (second ⊓ product)
+  have hbot := two_in_odd_eq_bot (second ⊓ product)
     (second ⊓ (first ⊔ first.map (MulAut.conj actor).toMonoidHom)) (htwoProduct.to_le inf_le_right)
       hodd (inf_le_inf_left _ hproductBound)
   apply Subgroup.mem_centralizer_iff.mpr

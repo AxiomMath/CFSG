@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsF5Ai
 public import CFSG.Quasithin.Background.SimsF5Par
 public import CFSG.Quasithin.Background.SimsF5Main
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,9 +90,9 @@ theorem m7_offdiag {M : Matrix (Fin 6) (Fin 6) (ZMod 3)}
   have e₁ := congrFun h₁ i
   have e₂ := congrFun h₂ i
   rw [Matrix.mulVec_add, Pi.add_apply, mulVec_xvec, mulVec_xvec, Pi.smul_apply, Pi.add_apply,
-    mono_xvec_apply, mono_xvec_apply, ite_eq_right hij, ite_eq_right hik] at e₁
+    xvec_apply, xvec_apply, ite_eq_right hij, ite_eq_right hik] at e₁
   rw [Matrix.mulVec_sub, Pi.sub_apply, mulVec_xvec, mulVec_xvec, Pi.smul_apply, Pi.sub_apply,
-    mono_xvec_apply, mono_xvec_apply, ite_eq_right hij, ite_eq_right hik] at e₂
+    xvec_apply, xvec_apply, ite_eq_right hij, ite_eq_right hik] at e₂
   have key : ∀ a b c d : ZMod 3, a + b = c • (0 + 0) → a - b = d • (0 - 0) → a = 0 := by decide
   exact key _ _ c₁ c₂ e₁ e₂
 
@@ -103,9 +104,9 @@ theorem m7_diag_eq {M : Matrix (Fin 6) (Fin 6) (ZMod 3)}
   have e₁ := congrFun hc j
   have e₂ := congrFun hc k
   rw [Matrix.mulVec_add, Pi.add_apply, mulVec_xvec, mulVec_xvec, Pi.smul_apply, Pi.add_apply,
-    mono_xvec_apply, mono_xvec_apply, ite_eq_left rfl, ite_eq_right hjk, off j k hjk] at e₁
+    xvec_apply, xvec_apply, ite_eq_left rfl, ite_eq_right hjk, off j k hjk] at e₁
   rw [Matrix.mulVec_add, Pi.add_apply, mulVec_xvec, mulVec_xvec, Pi.smul_apply, Pi.add_apply,
-    mono_xvec_apply, mono_xvec_apply, ite_eq_left rfl, ite_eq_right hjk.symm, off k j hjk.symm] at e₂
+    xvec_apply, xvec_apply, ite_eq_left rfl, ite_eq_right hjk.symm, off k j hjk.symm] at e₂
   have key : ∀ a b c : ZMod 3, a + 0 = c • (1 + 0) → 0 + b = c • (0 + 1) → a = b := by decide
   exact key _ _ c e₁ e₂
 
@@ -118,7 +119,7 @@ theorem m7_diag_eq_x6 {M : Matrix (Fin 6) (Fin 6) (ZMod 3)}
   have e₂ := congrFun hc 5
   clear hc hq h
   simp only [x1, x2, x3, x6, Matrix.mulVec_add, Pi.add_apply, mulVec_xvec, Pi.smul_apply,
-    mono_xvec_apply, off 0 1 (by decide), off 0 2 (by decide), off 0 5 (by decide),
+    xvec_apply, off 0 1 (by decide), off 0 2 (by decide), off 0 5 (by decide),
     off 5 0 (by decide), off 5 1 (by decide), off 5 2 (by decide)] at e₁ e₂
   revert e₁ e₂
   generalize M 0 0 = a
@@ -136,7 +137,7 @@ theorem m7_scalar {M : Matrix (Fin 6) (Fin 6) (ZMod 3)}
       obtain ⟨c, hc⟩ := h x6 qV_x6
       have := congrFun hc i
       have h5 : x6 = xvec 5 := rfl
-      rw [h5, mulVec_xvec, Pi.smul_apply, mono_xvec_apply, ite_eq_right hij] at this
+      rw [h5, mulVec_xvec, Pi.smul_apply, xvec_apply, ite_eq_right hij] at this
       simpa using this
     · have hjv : j.val < 5 := by
         have : j.val ≠ 5 := fun h => hj5 (Fin.ext h)
@@ -156,7 +157,7 @@ theorem m7_scalar {M : Matrix (Fin 6) (Fin 6) (ZMod 3)}
       exact m7_diag_eq h off hjv (by decide) hj0
   refine ⟨M 0 0, fun j => ?_⟩
   funext i
-  rw [mulVec_xvec, Pi.smul_apply, mono_xvec_apply]
+  rw [mulVec_xvec, Pi.smul_apply, xvec_apply]
   by_cases hij : i = j
   · subst hij
     rw [ite_eq_left rfl, hdiag i, smul_eq_mul, mul_one]
@@ -188,8 +189,6 @@ theorem m7_f_eigen : ∀ v : V6, qV v = -1 → fMat *ᵥ v = -v →
 
 theorem m7_fMat_x6 : fMat *ᵥ x6 = -x6 := by
   rw [fMat_mulVec_x6, neg_one_smul]
-
-theorem m7_fMat_u : fMat *ᵥ (x1 - x2) = -(x1 - x2) := by decide
 
 theorem m7_cen_vec {g : ↥MDot} (hg : (g : GL6) * fDot = fDot * (g : GL6)) {w : V6}
     (hw : fMat *ᵥ w = -w) (hq : qV w = -1) :
@@ -224,7 +223,7 @@ theorem smul_xDot_of_cen {g : ↥MDot} (hg : (g : GL6) * fDot = fDot * (g : GL6)
 
 theorem m7_cen_fix_yDot {g : ↥MDot} (hg : (g : GL6) * fDot = fDot * (g : GL6))
     (hx : g • xDot = xDot) : g • yDot = yDot := by
-  rcases m7_cen_pt hg (P := yDot) (w := x1 - x2) rfl m7_fMat_u qV_x1_sub_x2 with h | h
+  rcases m7_cen_pt hg (P := yDot) (w := x1 - x2) rfl s6_fMat_mulVec_d qV_x1_sub_x2 with h | h
   · exfalso
     apply m7_xDot_ne_yDot
     apply smul_left_cancel g
@@ -233,9 +232,6 @@ theorem m7_cen_fix_yDot {g : ↥MDot} (hg : (g : GL6) * fDot = fDot * (g : GL6))
   · exact h
 
 @[expose] def m7R (c x : V6) : V6 := x - (qV c * bil x c) • c
-
-theorem m7_inv_self : ∀ c : ZMod 3, c ≠ 0 → c⁻¹ = c := fun c hc =>
-  inv_eq_of_mul_eq_one_right (by revert c; decide)
 
 theorem m7_refl_apply (c x : V6) (hc : qV c ≠ 0) : mat(refl6 c hc) *ᵥ x = m7R c x := by
   rw [refl6_mulVec, m7_inv_self _ hc]
@@ -302,11 +298,11 @@ theorem m7_orth_smul (g : ↥MDot) (S S' : PtX) :
   · intro h v hv w hw
     have := h ((g : GL6) • v) ((quat_mem_smul_iff _ _ _).2 ⟨v, hv, rfl⟩) ((g : GL6) • w)
       ((quat_mem_smul_iff _ _ _).2 ⟨w, hw, rfl⟩)
-    rwa [quat_smul_def, quat_smul_def, bil_mulVec_of_mem_OVq hO] at this
+    rwa [mono_smul_xvec, mono_smul_xvec, bil_mulVec_of_mem_OVq hO] at this
   · intro h v hv w hw
     obtain ⟨v', hv', rfl⟩ := (quat_mem_smul_iff _ _ _).1 hv
     obtain ⟨w', hw', rfl⟩ := (quat_mem_smul_iff _ _ _).1 hw
-    rw [quat_smul_def, quat_smul_def, bil_mulVec_of_mem_OVq hO]
+    rw [mono_smul_xvec, mono_smul_xvec, bil_mulVec_of_mem_OVq hO]
     exact h v' hv' w' hw'
 
 theorem m7_graphAction : CFSG.Quasithin.GraphAction ↥MDot DeltaDot where
@@ -365,7 +361,7 @@ theorem m7_mem_stab_V3 {g : GL6}
       (v 2 = 0 ∧ v 3 = 0 ∧ v 4 = 0)) :
     g ∈ MulAction.stabilizer GL6 V3plus :=
   (quat_mem_stabilizer_iff g V3plus).2 fun v => by
-    rw [ai_mem_V3plus_iff, quat_smul_def, ai_mem_V3plus_iff]
+    rw [ai_mem_V3plus_iff, mono_smul_xvec, ai_mem_V3plus_iff]
     exact (h v).symm
 
 theorem m7_HDot_smul_mem {h : ↥MDot} (hh : h ∈ HDot) {P : PtX} (hP : P ∈ DeltaDotH) :
@@ -415,18 +411,18 @@ theorem m7T_coord (v : V6) :
   have hq : qV x3 = 1 := by decide
   have hb : bil v x3 = 2 * v 2 := by
     rw [bil_coord]
-    simp only [x3, mono_xvec_apply]
+    simp only [x3, xvec_apply]
     simp
   rw [m7T_apply]
   refine ⟨?_, ?_, ?_⟩
   · rw [m7R_apply, hc.1, mul_zero, sub_zero, m7R_apply, hb, hq]
-    simp only [x3, mono_xvec_apply]
+    simp only [x3, xvec_apply]
     simp
     ring
   · rw [m7R_apply, hc.2.1, mul_zero, sub_zero, m7R_apply]
-    simp [x3, mono_xvec_apply]
+    simp [x3, xvec_apply]
   · rw [m7R_apply, hc.2.2, mul_zero, sub_zero, m7R_apply]
-    simp [x3, mono_xvec_apply]
+    simp [x3, xvec_apply]
 
 theorem m7T_stab : m7T ∈ MulAction.stabilizer GL6 V3plus := by
   refine m7_mem_stab_V3 fun v => ?_
@@ -456,7 +452,7 @@ theorem m7_E_mem : eJ {1, 2} ∈ MDot := eJ_mem_MDot {1, 2} (by decide) (by deci
 
 theorem m7_eJ_stab_V3 (J : Finset (Fin 6)) : eJ J ∈ MulAction.stabilizer GL6 V3plus := by
   refine m7_mem_stab_V3 fun v => ?_
-  rw [mono_eJ_mulVec]
+  rw [eJ_mulVec]
   simp only [mul_eq_zero, mono_eJd_ne_zero J, false_or]
 
 @[expose] def m7e : ↥MDot := ⟨eJ {1, 2}, m7_E_mem⟩

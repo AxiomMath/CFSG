@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec20.OneStepsProof
 public import CFSG.RankThree.PartTwo.Sec20.KFactL3OddRank
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 public import CFSG.RankThree.PartTwo.Sec20.OneStepsProofX
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +101,7 @@ theorem mem_zpowers_of_commute_of_hom {K V : Subgroup G} {F : Type} [Field F] [F
     have hw3' : (w : G) ^ 3 = 1 := by
       have := congrArg Subtype.val hw3
       simpa using this
-    exact Subtype.ext (Sec18.eq_one_of_pow_three_of_pow_two_pow hw3' hj')
+    exact Subtype.ext (eq_one_of_pow_three_of_pow_two_pow hw3' hj')
   have ha1 : α x' ≠ 1 := fun h => hx1 (congrArg Subtype.val (hker x' hx'3 h))
   have hc : Commute x' z' := Subtype.ext hxz
   have hab : α x' * α z' = α z' * α x' := by
@@ -150,11 +153,11 @@ theorem exists_mem_zpowers_conj {K V Y : Subgroup G} {F : Type} [Field F] [Finit
     (haY : a ∈ Y) (hbY : b ∈ Y) (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (ha1 : a ≠ 1) :
     ∃ y ∈ Y, b ∈ Subgroup.zpowers (y * a * y⁻¹) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hP, hbP⟩ := exists_isSylowOf_le (isPGroup_zpowers_of_pow_three hb3)
+  obtain ⟨P, hP, hbP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (isPGroup_three_zpowers hb3)
     (Subgroup.zpowers_le.mpr hbY)
-  obtain ⟨P', hP', haP'⟩ := exists_isSylowOf_le (isPGroup_zpowers_of_pow_three ha3)
+  obtain ⟨P', hP', haP'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (isPGroup_three_zpowers ha3)
     (Subgroup.zpowers_le.mpr haY)
-  obtain ⟨y, hyY, hPy⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hP' hP
+  obtain ⟨y, hyY, hPy⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP' hP
   refine ⟨y, hyY, ?_⟩
   have ha'P : y * a * y⁻¹ ∈ P := by
     rw [hPy]
@@ -194,7 +197,7 @@ theorem step209LNormal_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have : CharP F 2 := charP_of_card_eq_prime_pow hF
   have hq : Nat.card F % 3 = 2 := by
     rw [Nat.card_eq_fintype_card, hF]
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   have hV2 : IsPGroup 2 (vTwenty M c T) :=
     hVO ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (kTwenty M c)
   by_cases hc1 : c = 1
@@ -205,7 +208,7 @@ theorem step209LNormal_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       exact Subgroup.one_mem _
     intro l _
     rw [hX]
-    exact mem_normalizer_of_map_conj_le (le_of_eq (Subgroup.map_bot _))
+    exact Sec21.Item2113Proof.mem_normalizer_of_map_le (le_of_eq (Subgroup.map_bot _))
   have hcA : c ∈ A := mem_of_hyp201 hT.toHyp201
   have hc3 : c ^ 3 = 1 := hT.mem_partTwoE.1.2 c hcA
   have hcK : c ∈ kTwenty M c := self_mem_normalClosureIn M c
@@ -224,8 +227,8 @@ theorem step209LNormal_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hTX : T ≤ Subgroup.normalizer (normalClosureIn (kTwenty M c ⊓ N) c : Set G) := by
     intro t ht
     have htKN : t ∈ Subgroup.normalizer ((kTwenty M c ⊓ N : Subgroup G) : Set G) :=
-      mem_normalizer_inf_of_mem (hMK (hT.sylow.le ht)) (Subgroup.le_normalizer (hTN ht))
-    apply mem_normalizer_of_map_conj_le
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMK (hT.sylow.le ht)) (Subgroup.le_normalizer (hTN ht))
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
     have hkcKN : k * c * k⁻¹ ∈ kTwenty M c ⊓ N :=
@@ -239,7 +242,7 @@ theorem step209LNormal_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     (pCoreOf_le_core hT hN hO2L hTN).trans hTX
   have hLXO := le_normalizer_normalClosureIn_sup_pCoreOf_core hT hN hAL
   intro l hl
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
   have hmem : k * c * k⁻¹ ∈ normalClosureIn (kTwenty M c ⊓ N) c ⊔ CFSG.Open.pCoreOf 2 L :=

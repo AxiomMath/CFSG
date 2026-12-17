@@ -265,7 +265,7 @@ theorem step828SixB_holds (hE214 : ASInputs.AS_E_2_14)
   have hchar : (2 : K) = 0 := by
     have : Fintype K := Fintype.ofFinite K
     have hc4 : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK4
-    have h4 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+    have h4 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
     rw [hc4] at h4
     have h4' : (4 : K) = 0 := by exact_mod_cast h4
     have h22 : (2 : K) * 2 = 0 := by linear_combination h4'

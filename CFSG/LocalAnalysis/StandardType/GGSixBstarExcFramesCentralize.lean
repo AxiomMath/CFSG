@@ -11,15 +11,17 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -158,14 +160,6 @@ theorem centralizes_of_fixedConj (Δ : Subgroup Γ) [Finite Δ]
   have h1 : (MulAut.conj c).toMonoidHom e = c * e * c⁻¹ := rfl
   rw [h1, key e he, hfin e he]
 
-theorem mem_of_pow_eq_one_of_pow_mem (H : Subgroup Γ) {z : Γ} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : z ^ a = 1) (hb : z ^ b ∈ H) : z ∈ H := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hab
-  have h1 : z = z ^ ((a : ℤ) * u + (b : ℤ) * v) := by
-    rw [mul_comm (a : ℤ) u, mul_comm (b : ℤ) v, huv, zpow_one]
-  rw [h1, zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, ha, one_zpow, one_mul]
-  exact Subgroup.zpow_mem _ hb v
-
 theorem pow_mem_of_mem_normalizer {C : Subgroup Γ} {d c : Γ}
     (_hd : d ∈ Subgroup.normalizer (C : Set Γ)) (hc : c ∈ C) (hdk : ∀ j : ℕ, d ^ j ∈ Subgroup.normalizer (C : Set Γ))
     (k : ℕ) (hk : d ^ k ∈ C) : (d * c) ^ k ∈ C := by
@@ -244,11 +238,11 @@ theorem fixes_of_sylowTorus_of_fixedSubgroup {C Dg : Subgroup Γ}
     isElemAbelian_comap_frame C.subtype Subtype.val_injective hBs
   have hEc' : p ^ m ≤ Nat.card (E.subgroupOf C) := by
     rw [show E.subgroupOf C = E.comap C.subtype from rfl,
-      card_comap_of_le_range C.subtype Subtype.val_injective (by rwa [Subgroup.range_subtype])]
+      ktw_card_comap C.subtype Subtype.val_injective (by rwa [Subgroup.range_subtype])]
     exact hEcard
   have hBc' : p ^ m ≤ Nat.card (Bs.subgroupOf C) := by
     rw [show Bs.subgroupOf C = Bs.comap C.subtype from rfl,
-      card_comap_of_le_range C.subtype Subtype.val_injective (by rwa [Subgroup.range_subtype])]
+      ktw_card_comap C.subtype Subtype.val_injective (by rwa [Subgroup.range_subtype])]
     exact hBscard
   obtain ⟨c', hc'⟩ := exists_conj_eq_of_le_card_of_sylowTorus hSyl hE' hEc' hB' hBc'
   have hBsE : Bs = E.map (MulAut.conj (c' : Γ)).toMonoidHom := by
@@ -267,7 +261,7 @@ theorem fixes_of_sylowTorus_of_fixedSubgroup {C Dg : Subgroup Γ}
       exact h1
   have hc'Δ : (c' : Γ) ∈ C ⊔ Dg := Subgroup.mem_sup_left c'.2
   have hsc'Δ : s (c' : Γ) ∈ C ⊔ Dg := Subgroup.mem_sup_left (hsC _ c'.2)
-  exact centralizes_of_fixedConj (C ⊔ Dg) hab s (isPGroup_of_isElemAbelian hE)
+  exact centralizes_of_fixedConj (C ⊔ Dg) hab s (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     (hEC.trans le_sup_left) hEs hc'Δ hsc'Δ hx hBsE hnorm hord
 
 end Master

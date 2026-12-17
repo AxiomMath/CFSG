@@ -169,7 +169,7 @@ theorem pCoreOf_Lgen_le_Q [Finite G]
     rw [← hker]
     exact hPker
   have hQL : Q ≤ L :=
-    (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_self M (LB M Q B))
+    (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_aux M (LB M Q B))
   calc pCoreOf 2 L = P.map L.subtype := rfl
     _ ≤ Q := by
       simpa only [Subgroup.map_subgroupOf_eq_of_le hQL] using
@@ -256,7 +256,7 @@ theorem _root_.CFSG.RankThree.GF2n.Smith81.LinSetup.mem_Z_of_orderOf_three [Fini
         rw [hker, Subgroup.mem_subgroupOf] at hk
         exact hk
       have ht1 : t = 1 := CFSG.RankThree.GF2n.Smith81.eq_one_of_mem_of_orderOf_dvd_odd
-        (isPGroup_Q hc.hyp) htQ (m := 3) (by decide) (by rw [ht3])
+        (Stroth80.isPGroup_Q hc.hyp) htQ (m := 3) (by decide) (by rw [ht3])
       rw [ht1, orderOf_one] at ht3
       omega
     by_cases haZ : a ∈ Z

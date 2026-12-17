@@ -10,40 +10,6 @@ namespace CFSG.Sporadic.Co2I301
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Co2Cert CFSG.Sporadic.Co2Schreier
   CFSG.HardMathSupport.Dickson.I271 CFSG.LocalAnalysis.GLTheoremA.H301
 
-private theorem wordVal_mem_of {M : Type*} [Group M] (H : Subgroup M) {g : List M}
-    (hg : ∀ x ∈ g, x ∈ H) (w : List ℕ) : wordVal g w ∈ H := by
-  refine H.list_prod_mem fun x hx => ?_
-  obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-  rw [List.getD_eq_getElem?_getD]
-  cases h : g[i]? with
-  | none => exact H.one_mem
-  | some y => exact hg y (List.mem_of_getElem? h)
-
-private theorem mem_locC_of_conj_mem
-    {x : Equiv.Perm (Fin 2300)} (hx : x ∈ co2P) (h : ∀ q ∈ locQ, x * q * x⁻¹ ∈ locQ)
-    (h' : ∀ q ∈ locQ, x⁻¹ * q * x ∈ locQ) : x ∈ locC := by
-  have hz := locZ_mem_centerIn_Q
-  have hc : x * locZ * x⁻¹ ∈ CFSG.centerIn locQ := by
-    refine Subgroup.mem_inf.2 ⟨h _ (Subgroup.mem_inf.1 hz).1,
-      Subgroup.mem_centralizer_iff.2 fun q hq => ?_⟩
-    have h1 := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 _ (h' q hq)
-    calc q * (x * locZ * x⁻¹) = x * (x⁻¹ * q * x * locZ) * x⁻¹ := by group
-      _ = x * (locZ * (x⁻¹ * q * x)) * x⁻¹ := by rw [h1]
-      _ = x * locZ * x⁻¹ * q := by group
-  have hne : x * locZ * x⁻¹ ≠ 1 := by
-    intro h0
-    apply locZ_ne_one
-    calc locZ = x⁻¹ * (x * locZ * x⁻¹) * x := by group
-      _ = 1 := by rw [h0]; group
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : CFSG.centerIn locQ)).1 card_centerIn_Q
-  have e1 := huniq ⟨_, hc⟩ fun h0 => hne (congrArg Subtype.val h0)
-  have e2 := huniq ⟨_, hz⟩ fun h0 => locZ_ne_one (congrArg Subtype.val h0)
-  have heq : x * locZ * x⁻¹ = locZ := congrArg Subtype.val (e1.trans e2.symm)
-  rw [locC_eq_centralizer]
-  refine Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  calc x * locZ = x * locZ * x⁻¹ * x := by group
-    _ = locZ * x := by rw [heq]
-
 private theorem exists_mem_locC_of_not_le
     {R : Subgroup co2P} (hR : IsPGroup 2 R) (hQR : locQ.subgroupOf co2P ≤ R)
     (hne : ¬ R ≤ locQ.subgroupOf co2P) :
@@ -56,7 +22,7 @@ private theorem exists_mem_locC_of_not_le
     refine lt_top_iff_ne_top.2 fun htop => hne fun r hr => ?_
     have h1 : (⟨r, hr⟩ : R) ∈ Q' := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.1 h1
-  obtain ⟨y, hyN, hyQ⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
+  obtain ⟨y, hyN, hyQ⟩ := _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
   have hconj : ∀ u : R, u ∈ Subgroup.normalizer (Q' : Set R) → ∀ q ∈ locQ,
       ((u : co2P) : Equiv.Perm (Fin 2300)) * q * ((u : co2P) : Equiv.Perm (Fin 2300))⁻¹ ∈
         locQ := by
@@ -66,21 +32,10 @@ private theorem exists_mem_locC_of_not_le
     have h1 := (Subgroup.mem_normalizer_iff.1 hu ⟨⟨q, hqP⟩, hqR⟩).1
       (Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.2 hq))
     exact Subgroup.mem_subgroupOf.1 (Subgroup.mem_subgroupOf.1 h1)
-  refine ⟨y, y.2, mem_locC_of_conj_mem (y : co2P).2 (hconj y hyN) fun q hq => ?_,
+  refine ⟨y, y.2, LocalAnalysis.GLTheoremA.H301B.Co2Nrm.mem_locC_of_conj_mem (y : co2P).2 (hconj y hyN) fun q hq => ?_,
     fun h => hyQ (Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.2 h))⟩
   have h1 := hconj y⁻¹ (Subgroup.inv_mem _ hyN) q hq
   simpa only [InvMemClass.coe_inv, inv_inv] using h1
-
-private theorem toPerm63_sixAction_mem
-    (c : locC) :
-    toPerm63 (sixAction c) ∈ Subgroup.closure {π | ∃ i < 2, sixPi i = π} := by
-  have h : sixAction c ∈ sixAction.range := ⟨c, rfl⟩
-  rw [sixAction_range] at h
-  have h2 := Subgroup.mem_map_of_mem toPerm63 h
-  rw [MonoidHom.map_closure] at h2
-  refine Subgroup.closure_mono ?_ h2
-  rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-  exact ⟨i, hi, (toPerm63_sixAction_cGen hi).symm⟩
 
 theorem eq_locQ_of_invariant
     (R : Subgroup co2P) (hR : IsPGroup 2 R)
@@ -125,7 +80,7 @@ theorem eq_locQ_of_invariant
   obtain ⟨t, -, rfl⟩ := Subgroup.mem_map.1 hXS
   obtain ⟨w, -, hw⟩ := six_facts ⟨k1P, hg.2.2.2.2.1⟩ ⟨k2P, hg.2.2.2.2.2⟩ ⟨dP, hg.1⟩ rfl rfl rfl
     (φ t) (toPerm63_sixAction_mem t) hX2 hX1
-  have hW := wordVal_mem_of (Subgroup.normalizer (S : Set (Equiv.Perm (Fin 63))))
+  have hW := LocalAnalysis.GLTheoremA.H301B.Co2Nrm.wordVal_mem_of (Subgroup.normalizer (S : Set (Equiv.Perm (Fin 63))))
     (g := [φ ⟨k1P, hg.2.2.2.2.1⟩, φ ⟨k2P, hg.2.2.2.2.2⟩, φ ⟨dP, hg.1⟩])
     (by
       intro y hy

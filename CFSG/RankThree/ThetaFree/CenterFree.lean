@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.RankThree.ThinCatalog.OuterThreeFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -20,23 +27,6 @@ theorem center_eq_bot_of_pCore_eq_bot (hθ : aschbacherSolvableCore 3 G = ⊥)
   rw [h3, le_bot_iff] at h
   exact (map_eq_bot_iff_of_injective _ K.subtype_injective).1 h
 
-omit [Finite G] in
-theorem eq_one_of_mem_centralizer_of_center_eq_bot {K : Subgroup G} (hZ : center K = ⊥) :
-    ∀ y ∈ K, y ∈ centralizer (K : Set G) → y = 1 := fun y hy hyc => by
-  have h : (⟨y, hy⟩ : K) ∈ center K := mem_center_iff_coe_mem_centralizer.2 hyc
-  rw [hZ, mem_bot] at h
-  exact congrArg Subtype.val h
-
-omit [Finite G] in
-theorem isSimpleGroup_of_center_eq_bot {K : Subgroup G} (hK : IsComponent K)
-    (hZ : center K = ⊥) : IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, hs, a, b, hab⟩ := hK.1
-  have : IsSimpleGroup (K ⧸ center K) := hs
-  let e : K ⧸ center K ≃* K := (QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h]
-
 theorem exists_triple_of_not_le_normalizer {A : Subgroup G} (hA : IsPGroup 3 A) {L : Subgroup G}
     (hLA : ¬ A ≤ normalizer (L : Set G)) :
     ∃ g₁ ∈ A, ∃ g₂ ∈ A, L ≠ L.map (MulAut.conj g₁).toMonoidHom ∧
@@ -46,8 +36,8 @@ theorem exists_triple_of_not_le_normalizer {A : Subgroup G} (hA : IsPGroup 3 A) 
   have hstab : MulAction.stabilizer A L = (normalizer (L : Set G)).subgroupOf A := by
     ext a
     rw [MulAction.mem_stabilizer_iff, mem_subgroupOf]
-    exact ⟨fun h => Theta.mem_normalizer_of_map_conj_eq_self h,
-      fun h => Theta.map_conj_eq_of_mem_normalizer h⟩
+    exact ⟨fun h => mem_normalizer_of_map_conj_eq' h,
+      fun h => map_conj_eq_of_mem_normalizer' h⟩
   have hidx := MulAction.index_stabilizer A L
   obtain ⟨j, hj⟩ := hA.index (MulAction.stabilizer A L)
   have hj0 : j ≠ 0 := by
@@ -171,7 +161,7 @@ theorem pRank_le_one_of_triple (hL : IsComponent L) (hZ : center L = ⊥)
     rw [mem_bot]
     exact hc1 y (hE₁L hy.1) (le_centralizer_iff.1 c12 (hE₂L hy.2))
   have hcard : Nat.card (E₁ ⊔ E₂ : Subgroup G) = r ^ (Assembly.pRank r L + Assembly.pRank r L) := by
-    rw [CentralCover.card_sup_eq_mul_of_le_normalizer (h21.trans (centralizer_le_normalizer _))
+    rw [inv_card_sup (h21.trans (centralizer_le_normalizer _))
       hdisj, card_map_of_injective (MulAut.conj g₁).injective,
       card_map_of_injective (MulAut.conj g₂).injective, hEcard, pow_add]
   obtain ⟨hWc, hWq⟩ := isMulCommutative_sup_and_pow_eq_one hE₁.1 hE₂.1 h21 hE₁.2 hE₂.2
@@ -179,7 +169,7 @@ theorem pRank_le_one_of_triple (hL : IsComponent L) (hZ : center L = ⊥)
     have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
     have : Group.IsPerfect L := hL.1.1
     exact Group.IsPerfect.not_isSolvable L
-  obtain ⟨u, hu⟩ := Theta.exists_orderOf_eq_two_of_not_isSolvable hLns
+  obtain ⟨u, hu⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.exists_involution_of_not_solvable hLns
   have hu' : orderOf (u : G) = 2 := by rw [Subgroup.orderOf_coe, hu]
   obtain ⟨hU, hU2⟩ := zpowers_ne_bot_and_isPGroup_two hu'
   have hWU : E₁ ⊔ E₂ ≤ normalizer (zpowers (u : G) : Set G) := by
@@ -257,8 +247,8 @@ theorem stabilizer_conjAction_eq (A L : Subgroup G) :
   let := Theta.conjAction A
   ext a
   rw [MulAction.mem_stabilizer_iff, mem_subgroupOf]
-  exact ⟨fun h => Theta.mem_normalizer_of_map_conj_eq_self h,
-    fun h => Theta.map_conj_eq_of_mem_normalizer h⟩
+  exact ⟨fun h => mem_normalizer_of_map_conj_eq' h,
+    fun h => map_conj_eq_of_mem_normalizer' h⟩
 
 theorem orbit_ncard_eq_three_of_center_free {A : Subgroup G} (hA : IsPGroup 3 A)
     {L : Subgroup G} (hL : IsComponent L) (hLA : ¬ A ≤ normalizer (L : Set G))
@@ -299,7 +289,7 @@ theorem orbit_ncard_eq_three_of_center_free {A : Subgroup G} (hA : IsPGroup 3 A)
       have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
       have : Group.IsPerfect L := hL.1.1
       exact Group.IsPerfect.not_isSolvable L
-    obtain ⟨u, hu⟩ := Theta.exists_orderOf_eq_two_of_not_isSolvable hLns
+    obtain ⟨u, hu⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.exists_involution_of_not_solvable hLns
     let ι := ↥(MulAction.orbit A L \ {L})
     let : Fintype ι := Fintype.ofFinite ι
     have hι : ∀ i : ι, (i : Subgroup G) ∈ MulAction.orbit A L ∧ (i : Subgroup G) ≠ L :=
@@ -396,12 +386,12 @@ theorem elementary_card_le_three_of_triple {G : Type} [Group G] [Finite G]
     (hq : ∀ q : ℕ, q.Prime → 3 < q → localRank q G ≤ 2) (hrank3 : localRank 3 G ≤ 3)
     {x₀ : G} (hx₀L : x₀ ∈ L) (hx₀ : orderOf x₀ = 3) :
     ∀ E : Subgroup (MulAut L), IsElementaryAbelian 3 E → Nat.card E ≤ 3 := by
-  obtain ⟨hs, hnab⟩ := isSimpleGroup_of_center_eq_bot hL hZ
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hL hZ
   have hcat : Blueprint.Catalog L := by
     have : IsSimpleGroup (L ⧸ (⊥ : Subgroup L)) := QuotientGroup.quotientBot.isSimpleGroup
     exact SectionRank.catalog_of_mulEquiv QuotientGroup.quotientBot.symm (hK L ⊥ this)
   have hodd : ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pRank r L ≤ 1 := fun r hr hr2 => by
-    rw [pRank_coe_eq_assembly_pRank]
+    rw [SectionRank.pRank_coe_eq_openPRank]
     have hr3 : r = 3 ∨ 3 < r := by
       have := hr.two_le
       omega
@@ -412,9 +402,9 @@ theorem elementary_card_le_three_of_triple {G : Type} [Group G] [Finite G]
         (fun _ => hq r hr hr3') (Or.inr hr3')
   have h3 : CFSG.pRank 3 L = 1 := by
     refine le_antisymm (hodd 3 Nat.prime_three (by norm_num)) ?_
-    rw [pRank_coe_eq_assembly_pRank]
+    rw [SectionRank.pRank_coe_eq_openPRank]
     exact SectionRank.le_pRank (by norm_num) (zpowers_le.2 hx₀L)
-      ⟨inferInstance, fun w hw => hx₀ ▸ pow_orderOf_eq_one_of_mem_zpowers hw⟩
+      ⟨inferInstance, fun w hw => hx₀ ▸ pow_orderOf_of_mem hw⟩
       (by rw [Nat.card_zpowers, hx₀, pow_one])
   exact (ThinCatalog.thin_catalog_two_local_prime_support_outer_three_free L hnab hcat hodd h3
     fun V hV hV2 r hr hrd => prime_dvd_card_normalizer_of_triple hL hZ h01 h02 h12 hq hV hV2 hr

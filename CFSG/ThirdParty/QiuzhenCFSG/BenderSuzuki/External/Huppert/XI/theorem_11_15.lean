@@ -16,6 +16,22 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1c
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.lemma_3_2_a
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Orthogonality
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.FixedPointFree
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction.OfStabilizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Defs
 
 namespace CFSG
 end CFSG
@@ -38,72 +54,6 @@ attribute [local simp] MulAction.subgroup_smul_def Subgroup.orderOf_coe
 set_option synthInstance.maxHeartbeats 40000
 
 universe u v
-
-private theorem xi1115_exists_quadratic_refinement
-    {V W : Type*}
-    [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-    [AddCommGroup W] [Module (ZMod 2) W]
-    (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] W)
-    (hB_self : ∀ x : V, B x x = 0) :
-    ∃ f : V → W, f 0 = 0 ∧
-      ∀ x y : V, f (x + y) = f x + f y + B x y := by
-  classical
-  let d := Module.finrank (ZMod 2) V
-  let basis : Module.Basis (Fin d) (ZMod 2) V :=
-    Module.finBasis (ZMod 2) V
-  have hadd_self (z : W) : z + z = 0 := by
-    nth_rw 2 [← ZModModule.neg_eq_self z]
-    exact add_neg_cancel z
-  have hB_symm (x y : V) : B x y = B y x := by
-    have hsum : B x y + B y x = 0 := by
-      have h := hB_self (x + y)
-      simp only [map_add, LinearMap.add_apply] at h
-      rw [hB_self, hB_self] at h
-      simpa only [zero_add, add_zero, add_assoc, add_comm] using h
-    calc
-      B x y = B x y + (B y x + B y x) := by
-        rw [hadd_self, add_zero]
-      _ = (B x y + B y x) + B y x := by abel
-      _ = B y x := by rw [hsum, zero_add]
-  let A : V →ₗ[ZMod 2] V →ₗ[ZMod 2] W :=
-    basis.constr (S := ZMod 2) fun i =>
-      basis.constr (S := ZMod 2) fun j =>
-        if i < j then B (basis i) (basis j) else 0
-  have hA_basis (i j : Fin d) :
-      A (basis i) (basis j) =
-        if i < j then B (basis i) (basis j) else 0 := by
-    change
-      (basis.constr (S := ZMod 2) fun i =>
-        basis.constr (S := ZMod 2) fun j =>
-          if i < j then B (basis i) (basis j) else 0)
-        (basis i) (basis j) = _
-    rw [basis.constr_basis, basis.constr_basis]
-  have hA_polar : A + LinearMap.flip A = B := by
-    apply basis.ext
-    intro i
-    apply basis.ext
-    intro j
-    simp only [LinearMap.add_apply, LinearMap.flip_apply]
-    rw [hA_basis, hA_basis]
-    by_cases hij : i = j
-    · subst j
-      simp [hB_self]
-    · rcases lt_or_gt_of_ne hij with hij | hji
-      · have hnji : ¬j < i := not_lt_of_ge hij.le
-        simp [hij, hnji]
-      · have hnij : ¬i < j := not_lt_of_ge hji.le
-        simp [hji, hnij, hB_symm]
-  let f : V → W := fun x => A x x
-  refine ⟨f, by simp [f], ?_⟩
-  intro x y
-  have hp := LinearMap.congr_fun (LinearMap.congr_fun hA_polar x) y
-  change A x y + A y x = B x y at hp
-  change A (x + y) (x + y) = A x x + A y y + B x y
-  calc
-    A (x + y) (x + y) =
-        A x x + A y x + (A x y + A y y) := by
-          simp only [map_add, LinearMap.add_apply]
-    _ = A x x + A y y + B x y := by rw [← hp]; abel
 
 private theorem xi1115_normalize_typeA_coordinates
     {P : Type*} [Group P] {n : ℕ}
@@ -214,7 +164,7 @@ private theorem xi1115_normalize_typeA_coordinates
     rw [hdiag]
     exact CharTwo.add_self_eq_zero _
   obtain ⟨f, hf_zero, hf_add⟩ :=
-    xi1115_exists_quadratic_refinement B hB_self
+    exists_quadratic_refinement B hB_self
   let pairA : K → K → P := fun a z => pairLift a (z + f a)
   refine ⟨pairA, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa [pairA, hf_zero] using hone
@@ -1192,7 +1142,7 @@ private theorem xi1115_theta_relation_of_generator
     (haRelation : theta (theta a) = a ^ 2) :
     ∀ x : K, theta (theta x) = x ^ 2 := by
   let thetaAlg : K ≃ₐ[ZMod 2] K :=
-    AlgEquiv.ofRingEquiv (f := theta) (fun z => by
+    AlgEquiv.ofCommutes (e := theta) (fun z => by
       have hcomp :
           theta.toRingHom.comp (algebraMap (ZMod 2) K) =
             algebraMap (ZMod 2) K := Subsingleton.elim _ _
@@ -1400,7 +1350,7 @@ private theorem xi1115_exists_binary_generator_ne_zero_one
     intro haOne
     have hagenOne : agen = 1 := Units.ext haOne
     rw [hagenOne, orderOf_one, hcardUnits] at horder
-    have hpow : 2 ^ 3 ≤ 2 ^ n := pow_le_pow_right' (by omega) hn
+    have hpow : 2 ^ 3 ≤ 2 ^ n := pow_le_pow_right (by omega) hn
     norm_num at hpow
     omega
   exact ⟨a, hgenerate, ha, haOne⟩
@@ -1560,31 +1510,6 @@ private theorem xi1115_pointStabilizer_embedding_of_compatible
     simp [phiH, psi]
   · intro d
     simp [phiH, psi]
-
-private theorem xi1115_suzukiMatrixGroup_card_formula
-    (m : ℕ) (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) *
-        (2 ^ (2 * m + 1)) ^ 2 *
-          (2 ^ (2 * m + 1) - 1) := by
-  let K := PFAppendixIII.BinaryGaloisField (2 * m + 1)
-  let pi : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
-  have hpi : ∀ x : K, pi x = x ^ (2 ^ (m + 1)) := by
-    intro x
-    exact iterateFrobeniusEquiv_def K 2 (m + 1) x
-  rcases huppert_blackburn_XI_3_3 m hm pi hpi with
-    ⟨_, _, _, _, _, _, hcard, _⟩
-  exact hcard
-
-private theorem xi1115_suzukiTorusGL_mul
-    (m : ℕ)
-    (x y : (PFAppendixIII.BinaryGaloisField (2 * m + 1))ˣ) :
-    SuzukiTorusGL m x * SuzukiTorusGL m y =
-      SuzukiTorusGL m (x * y) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [SuzukiTorusGL, SuzukiTorusMatrix, Matrix.mul_apply,
-      Fin.sum_univ_four, mul_pow, mul_comm]
 
 private theorem xi1115_suzukiTorusGL_injective (m : ℕ) :
     Function.Injective (SuzukiTorusGL m) := by
@@ -1759,7 +1684,7 @@ private theorem xi1115_torus_embedding
         intro x y
         apply Subtype.ext
         rw [map_mul]
-        exact (xi1115_suzukiTorusGL_mul m (eK x) (eK y)).symm }
+        exact (suzukiTorusGL_mul m (eK x) (eK y)).symm }
   refine ⟨phiD, ?_, ?_⟩
   · intro x y hxy
     apply eK.injective
@@ -2449,53 +2374,6 @@ private theorem xi1115_complement_card_odd
     (hphi_fixedPointFree.commute_all_of_involutive
       hphi_involutive x y).eq⟩⟩
 
-private theorem xi1115_actor_card_dvd_group_card_sub_one
-    {A V : Type*} [Group A] [Finite A] [Group V] [Finite V]
-    [MulDistribMulAction A V]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ v : V, a • v = v → v = 1) :
-    Nat.card A ∣ Nat.card V - 1 := by
-  classical
-  let V0 := {v : V // v ≠ 1}
-  let : MulAction A V0 :=
-    { smul := fun a v => ⟨a • (v : V), by
-        intro h
-        apply v.2
-        have h' := congrArg (fun x : V => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro v
-        apply Subtype.ext
-        change (1 : A) • (v : V) = (v : V)
-        simp
-      mul_smul := by
-        intro a b v
-        apply Subtype.ext
-        change (a * b) • (v : V) = a • (b • (v : V))
-        rw [mul_smul] }
-  have hstab : ∀ v : V0, MulAction.stabilizer A v = ⊥ := by
-    intro v
-    rw [eq_bot_iff]
-    intro a ha
-    have hav : a • v = v := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha1
-    have hane : a ≠ 1 := by
-      intro h
-      apply ha1
-      simp [h]
-    exact v.2 (hfree a hane (v : V) (congrArg Subtype.val hav))
-  have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardV0 : Nat.card V0 = Nat.card V - 1 := by
-    let : Fintype V := Fintype.ofFinite V
-    let : Fintype V0 := Fintype.ofFinite V0
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {v : V // v ≠ 1} = Fintype.card V - 1
-    simp
-  rw [hcardV0, Nat.card_prod] at hcard
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A V0)), by
-    rw [mul_comm]
-    exact hcard⟩
-
 
 private theorem xi1115_complement_card_dvd_kernel_card_sub_one
     {H : Type*} [Group H] [Finite H]
@@ -2506,7 +2384,7 @@ private theorem xi1115_complement_card_dvd_kernel_card_sub_one
   let : MulDistribMulAction D F :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer D F
       (Subgroup.le_normalizer_of_normal (H := F))
-  apply xi1115_actor_card_dvd_group_card_sub_one
+  apply Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one
   intro d hd f hfix
   have hconj : (d : H) * (f : H) * (d : H)⁻¹ = (f : H) := by
     simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
@@ -2522,205 +2400,6 @@ private theorem xi1115_complement_card_dvd_kernel_card_sub_one
   have hfbot : (f : H) ∈ (⊥ : Subgroup H) := by
     simpa [hcent] using hfcent
   exact Subtype.ext (by simpa using hfbot)
-
-private theorem xi1115_action_parameters_core
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [Fintype Omega]
-    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a))) :
-    Fintype.card Omega = Nat.card F + 1 ∧
-      Nat.card (MulAction.stabilizer G a) =
-        Nat.card F * Nat.card
-          (MulAction.stabilizer (MulAction.stabilizer G a)
-            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
-      Nat.card G = Fintype.card Omega * Nat.card F * Nat.card
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
-      Nat.card
-          (MulAction.stabilizer (MulAction.stabilizer G a)
-            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∣
-        Nat.card F - 1 := by
-  classical
-  let H := MulAction.stabilizer G a
-  let b' : SubMulAction.ofStabilizer G a := ⟨b, hab.symm⟩
-  let D := MulAction.stabilizer H b'
-  change Fintype.card Omega = Nat.card F + 1 ∧
-    Nat.card H = Nat.card F * Nat.card D ∧
-    Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D ∧
-    Nat.card D ∣ Nat.card F - 1
-  have hOmegaCard : 1 < Fintype.card Omega :=
-    Fintype.one_lt_card_iff.mpr ⟨a, b, hab⟩
-  let n := Fintype.card Omega - 1
-  have hdegree : Fintype.card Omega = n + 1 := by
-    dsimp [n]
-    omega
-  have hFcard : Nat.card F = n :=
-    huppert_blackburn_XI_pointStabilizer_frobeniusKernel_card
-      n hdegree htwo a b hab F hFrob
-  have hOmegaEq : Fintype.card Omega = Nat.card F + 1 := by
-    rw [hFcard, ← hdegree]
-  have hHcard : Nat.card H = Nat.card F * Nat.card D :=
-    hFrob.isComplement'.card_mul_card.symm
-  have hGcard : Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D := by
-    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
-    let : MulAction.IsPretransitive G Omega :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hindex : H.index = Fintype.card Omega := by
-      calc
-        H.index = Nat.card Omega := MulAction.index_stabilizer_of_transitive G a
-        _ = Fintype.card Omega := Nat.card_eq_fintype_card
-    have hmul := H.card_mul_index
-    rw [hindex] at hmul
-    calc
-      Nat.card G = Nat.card H * Fintype.card Omega := hmul.symm
-      _ = Fintype.card Omega * Nat.card F * Nat.card D := by
-        rw [hHcard]
-        ac_rfl
-  have hdiv : Nat.card D ∣ Nat.card F - 1 := by
-    let : F.Normal := hFrob.normal
-    let : MulDistribMulAction D F :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer D F
-        (Subgroup.le_normalizer_of_normal (H := F))
-    apply xi1115_actor_card_dvd_group_card_sub_one
-    intro d hd f hfix
-    have hconj : (d : H) * (f : H) * (d : H)⁻¹ = (f : H) := by
-      simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
-        congrArg Subtype.val hfix
-    have hcomm : (d : H) * (f : H) = (f : H) * (d : H) := by
-      have h := congrArg (fun x : H => x * (d : H)) hconj
-      simpa [mul_assoc] using h
-    have hfcent : (f : H) ∈ elementCentralizerIn F (d : H) :=
-      ⟨f.property, Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm⟩
-    have hcent : elementCentralizerIn F (d : H) = ⊥ :=
-      (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-        hFrob.normal hFrob.isComplement').mp hFrob d hd
-    have hfbot : (f : H) ∈ (⊥ : Subgroup H) := by
-      simpa [hcent] using hfcent
-    exact Subtype.ext (by simpa using hfbot)
-  exact ⟨hOmegaEq, hHcard, hGcard, hdiv⟩
-
-/-- Membership in the ambient image of a two-point stabilizer is exactly
-fixing both distinguished points. -/
-private theorem xi1115_twoPointStabilizer_map_mem_iff
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (a b : Omega) (hab : a ≠ b) (g : G) :
-    g ∈
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype ↔
-      g • a = a ∧ g • b = b := by
-  constructor
-  · rintro ⟨h, hhD, rfl⟩
-    exact ⟨h.property,
-      congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp hhD)⟩
-  · rintro ⟨hga, hgb⟩
-    let h : MulAction.stabilizer G a := ⟨g, hga⟩
-    let d : MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a) :=
-      ⟨h, by
-        rw [MulAction.mem_stabilizer_iff]
-        apply Subtype.ext
-        exact hgb⟩
-    exact ⟨d, d.property, rfl⟩
-
-/-- An ambient normalizer element outside the two-point stabilizer
-interchanges the two distinguished points. -/
-private theorem xi1115_twoPointStabilizer_normalizer_notMem_swaps
-    {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c))
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (x : G)
-    (hxnorm :
-      x ∈ Subgroup.normalizer
-        (((MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype : Subgroup G) : Set G))
-    (hxnot :
-      x ∉
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype) :
-    x • a = b ∧ x • b = a := by
-  let H := MulAction.stabilizer G a
-  let D := MulAction.stabilizer H
-    (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
-  let Dg : Subgroup G := D.map H.subtype
-  obtain ⟨z, hz⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp hFrob.complement_ne_bot
-  let zg : G := ((z : H) : G)
-  have hzgD : zg ∈ Dg := by
-    exact ⟨(z : H), z.property, rfl⟩
-  have hzgne : zg ≠ 1 := by
-    intro h
-    apply hz
-    apply Subtype.ext
-    apply Subtype.ext
-    exact h
-  have hzga : zg • a = a := (z : H).property
-  have hzgb : zg • b = b :=
-    congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp z.property)
-  have hxconjD : x * zg * x⁻¹ ∈ Dg :=
-    (Subgroup.mem_normalizer_iff.mp (by simpa [H, D, Dg] using hxnorm) zg).mp hzgD
-  have hxconjne : x * zg * x⁻¹ ≠ 1 := by
-    intro h
-    apply hzgne
-    have := congrArg (fun q : G => x⁻¹ * q * x) h
-    simpa [mul_assoc] using this
-  have hxconjfix :=
-    (xi1115_twoPointStabilizer_map_mem_iff a b hab (x * zg * x⁻¹)).mp (by
-      simpa [H, D, Dg] using hxconjD)
-  have himage (c : Omega) (hzc : zg • c = c) :
-      x • c = a ∨ x • c = b := by
-    by_cases hca : x • c = a
-    · exact Or.inl hca
-    by_cases hcb : x • c = b
-    · exact Or.inr hcb
-    exfalso
-    apply
-      (hat_most_two_fixed_points
-        (x * zg * x⁻¹) hxconjne a b (x • c)
-        hab (Ne.symm hca) (Ne.symm hcb))
-    refine ⟨hxconjfix.1, hxconjfix.2, ?_⟩
-    calc
-      (x * zg * x⁻¹) • (x • c) = x • (zg • c) := by
-        simp only [mul_smul, inv_smul_smul]
-      _ = x • c := by rw [hzc]
-  have hxa := himage a hzga
-  have hxb := himage b hzgb
-  rcases hxa with hxa | hxa
-  · have hxb' : x • b = b := by
-      rcases hxb with hxba | hxbb
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxa, hxba]
-      · exact hxbb
-    exfalso
-    apply hxnot
-    apply (xi1115_twoPointStabilizer_map_mem_iff a b hab x).mpr
-    exact ⟨hxa, hxb'⟩
-  · have hxb' : x • b = a := by
-      rcases hxb with hxba | hxbb
-      · exact hxba
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxa, hxbb]
-    exact ⟨hxa, hxb'⟩
 
 /-- The ambient normalizer of a nontrivial two-point stabilizer has index two
 over that stabilizer: its elements either fix or interchange the two points. -/
@@ -2775,11 +2454,11 @@ private theorem xi1115_twoPointStabilizer_normalizer_index_two
       Subgroup.mem_normalizer_iff]
     intro g
     rw [show g ∈ Dg ↔ g • a = a ∧ g • b = b by
-      simpa [H, D, Dg] using xi1115_twoPointStabilizer_map_mem_iff a b hab g]
+      simpa [H, D, Dg] using twoPointStabilizer_map_mem_iff a b hab g]
     rw [show s * g * s⁻¹ ∈ Dg ↔
         (s * g * s⁻¹) • a = a ∧ (s * g * s⁻¹) • b = b by
       simpa [H, D, Dg] using
-        xi1115_twoPointStabilizer_map_mem_iff a b hab (s * g * s⁻¹)]
+        twoPointStabilizer_map_mem_iff a b hab (s * g * s⁻¹)]
     constructor
     · rintro ⟨hga, hgb⟩
       constructor
@@ -2804,7 +2483,7 @@ private theorem xi1115_twoPointStabilizer_normalizer_index_two
     intro hsD
     have hsDg : s ∈ Dg := hsD
     have hsfix :=
-      (xi1115_twoPointStabilizer_map_mem_iff a b hab s).mp (by
+      (twoPointStabilizer_map_mem_iff a b hab s).mp (by
         simpa [H, D, Dg] using hsDg)
     exact hab (hsfix.1.symm.trans hsa)
   apply Subgroup.index_eq_two_iff_exists_notMem_and.mpr
@@ -2814,12 +2493,12 @@ private theorem xi1115_twoPointStabilizer_normalizer_index_two
   · exact Or.inr hxD
   · have hxswap :
         (x : G) • a = b ∧ (x : G) • b = a := by
-      exact xi1115_twoPointStabilizer_normalizer_notMem_swaps
+      exact zassenhaus_twoPointStabilizer_normalizer_notMem_swaps
         hat_most_two_fixed_points a b hab F hFrob (x : G)
         (by exact x.property) (by exact hxD)
     left
     change ((x * sT : T) : G) ∈ Dg
-    apply (xi1115_twoPointStabilizer_map_mem_iff a b hab ((x * sT : T) : G)).mpr
+    apply (twoPointStabilizer_map_mem_iff a b hab ((x * sT : T) : G)).mpr
     constructor
     · change ((x : G) * s) • a = a
       rw [mul_smul, hsa, hxswap.2]
@@ -2865,7 +2544,7 @@ private theorem xi1115_odd_twoPointStabilizer_exists_swap_involution
   have hDsubcard : Nat.card Dsub = Nat.card D := by
     calc
       Nat.card Dsub = Nat.card Dg :=
-        natCard_subgroupOf_eq Dg T Subgroup.le_normalizer
+        rankThree_card_subgroupOf_eq Dg T Subgroup.le_normalizer
       _ = Nat.card D := hDgcard
   have hcop : (Nat.card Dsub).Coprime Dsub.index := by
     rw [hindex, hDsubcard]
@@ -2891,157 +2570,13 @@ private theorem xi1115_odd_twoPointStabilizer_exists_swap_involution
   have hcswap :
       (((c : C) : T) : G) • a = b ∧
         (((c : C) : T) : G) • b = a := by
-    apply xi1115_twoPointStabilizer_normalizer_notMem_swaps
+    apply zassenhaus_twoPointStabilizer_normalizer_notMem_swaps
       hat_most_two_fixed_points a b hab F hFrob
     · exact (c : T).property
     · intro hcDg
       apply hcnotD
       exact hcDg
   exact ⟨(((c : C) : T) : G), hcpowG, hcswap⟩
-
-/-- The normalizer of a nontrivial subgroup of the two-point stabilizer
-already normalizes the whole two-point stabilizer.  This is the fixed-point
-argument used in XI.1.5 before applying Burnside transfer. -/
-private theorem xi1115_zassenhaus_twoPointSubgroup_normalizer_le
-    {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c))
-    (a b : Omega) (hab : a ≠ b)
-    (Q : Subgroup G)
-    (hQle :
-      Q ≤
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype)
-    (hQne : Q ≠ ⊥) :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer
-        (((MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype : Subgroup G) : Set G) := by
-  let H := MulAction.stabilizer G a
-  let D := MulAction.stabilizer H
-    (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
-  let Dg : Subgroup G := D.map H.subtype
-  change Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (Dg : Set G)
-  intro x hx
-  obtain ⟨⟨z, hzQ⟩, hzne⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp hQne
-  have hzD : z ∈ Dg := by simpa [H, D, Dg] using hQle hzQ
-  have hzfix : z • a = a ∧ z • b = b :=
-    (xi1115_twoPointStabilizer_map_mem_iff a b hab z).mp (by
-      simpa [H, D, Dg] using hzD)
-  have hxzQ : x * z * x⁻¹ ∈ Q :=
-    (Subgroup.mem_normalizer_iff.mp hx z).mp hzQ
-  have hxzD : x * z * x⁻¹ ∈ Dg := by
-    simpa [H, D, Dg] using hQle hxzQ
-  have hxzne : x * z * x⁻¹ ≠ 1 := by
-    intro h
-    apply hzne
-    have := congrArg (fun q : G => x⁻¹ * q * x) h
-    simpa [mul_assoc] using this
-  have hxzfix :
-      (x * z * x⁻¹) • a = a ∧ (x * z * x⁻¹) • b = b :=
-    (xi1115_twoPointStabilizer_map_mem_iff a b hab (x * z * x⁻¹)).mp (by
-      simpa [H, D, Dg] using hxzD)
-  have himage (c : Omega) (hzc : z • c = c) :
-      x • c = a ∨ x • c = b := by
-    by_cases hca : x • c = a
-    · exact Or.inl hca
-    by_cases hcb : x • c = b
-    · exact Or.inr hcb
-    exfalso
-    apply
-      (hat_most_two_fixed_points (x * z * x⁻¹) hxzne a b (x • c)
-        hab (Ne.symm hca) (Ne.symm hcb))
-    refine ⟨hxzfix.1, hxzfix.2, ?_⟩
-    calc
-      (x * z * x⁻¹) • (x • c) = x • (z • c) := by
-        simp only [mul_smul, inv_smul_smul]
-      _ = x • c := by rw [hzc]
-  have hxa := himage a hzfix.1
-  have hxb := himage b hzfix.2
-  have hxpair :
-      (x • a = a ∧ x • b = b) ∨ (x • a = b ∧ x • b = a) := by
-    rcases hxa with hxaa | hxab
-    · left
-      refine ⟨hxaa, ?_⟩
-      rcases hxb with hxba | hxbb
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxaa, hxba]
-      · exact hxbb
-    · right
-      refine ⟨hxab, ?_⟩
-      rcases hxb with hxba | hxbb
-      · exact hxba
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxab, hxbb]
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [show g ∈ Dg ↔ g • a = a ∧ g • b = b by
-    simpa [H, D, Dg] using xi1115_twoPointStabilizer_map_mem_iff a b hab g]
-  rw [show x * g * x⁻¹ ∈ Dg ↔
-      (x * g * x⁻¹) • a = a ∧ (x * g * x⁻¹) • b = b by
-    simpa [H, D, Dg] using
-      xi1115_twoPointStabilizer_map_mem_iff a b hab (x * g * x⁻¹)]
-  rcases hxpair with ⟨hxa, hxb⟩ | ⟨hxa, hxb⟩
-  · have hxinva : x⁻¹ • a = a := by
-      calc
-        x⁻¹ • a = x⁻¹ • (x • a) := congrArg (fun y => x⁻¹ • y) hxa.symm
-        _ = a := inv_smul_smul x a
-    have hxinvb : x⁻¹ • b = b := by
-      calc
-        x⁻¹ • b = x⁻¹ • (x • b) := congrArg (fun y => x⁻¹ • y) hxb.symm
-        _ = b := inv_smul_smul x b
-    constructor
-    · rintro ⟨hga, hgb⟩
-      constructor
-      · simp only [mul_smul, hxinva, hga, hxa]
-      · simp only [mul_smul, hxinvb, hgb, hxb]
-    · rintro ⟨hcga, hcgb⟩
-      constructor
-      · calc
-          g • a = x⁻¹ • ((x * g * x⁻¹) • (x • a)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • a) := by rw [hxa]
-          _ = x⁻¹ • a := by rw [hcga]
-          _ = a := hxinva
-      · calc
-          g • b = x⁻¹ • ((x * g * x⁻¹) • (x • b)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • b) := by rw [hxb]
-          _ = x⁻¹ • b := by rw [hcgb]
-          _ = b := hxinvb
-  · have hxinva : x⁻¹ • a = b := by rw [← hxb, inv_smul_smul]
-    have hxinvb : x⁻¹ • b = a := by rw [← hxa, inv_smul_smul]
-    constructor
-    · rintro ⟨hga, hgb⟩
-      constructor
-      · simp only [mul_smul, hxinva, hgb, hxb]
-      · simp only [mul_smul, hxinvb, hga, hxa]
-    · rintro ⟨hcga, hcgb⟩
-      constructor
-      · calc
-          g • a = x⁻¹ • ((x * g * x⁻¹) • (x • a)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • b) := by rw [hxa]
-          _ = x⁻¹ • b := by rw [hcgb]
-          _ = a := hxinvb
-      · calc
-          g • b = x⁻¹ • ((x * g * x⁻¹) • (x • b)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • a) := by rw [hxb]
-          _ = x⁻¹ • a := by rw [hcga]
-          _ = b := hxinva
 
 /-- For odd two-point-stabilizer order, its index-two ambient normalizer is a
 Z-group.  This packages the coprime extension step in XI.1.5. -/
@@ -3087,7 +2622,7 @@ private theorem xi1115_odd_twoPointNormalizer_isZGroup
   have hDsubcard : Nat.card Dsub = Nat.card D := by
     calc
       Nat.card Dsub = Nat.card Dg :=
-        natCard_subgroupOf_eq Dg T Subgroup.le_normalizer
+        rankThree_card_subgroupOf_eq Dg T Subgroup.le_normalizer
       _ = Nat.card D := hDgcard
   let : IsZGroup D :=
     isZGroup_of_frobenius_complement_of_odd F D (by simpa [D] using hFrob) hodd
@@ -3158,7 +2693,7 @@ private theorem xi1115_odd_twoPointStabilizer_cyclic_and_commutator_eq
   have hDsubcard : Nat.card Dsub = Nat.card D := by
     calc
       Nat.card Dsub = Nat.card Dg :=
-        natCard_subgroupOf_eq Dg T Subgroup.le_normalizer
+        rankThree_card_subgroupOf_eq Dg T Subgroup.le_normalizer
       _ = Nat.card D := hDgcard
   have hTcard : Nat.card T = 2 * Nat.card D := by
     calc
@@ -3328,7 +2863,7 @@ private theorem xi1115_odd_twoPointStabilizer_cyclic_and_commutator_eq
       exact Sylow.ne_bot_of_dvd_card QG hqG
     have hnormalizerLeT : Subgroup.normalizer (Qg : Set G) ≤ T := by
       simpa [H, D, Dg, T] using
-        xi1115_zassenhaus_twoPointSubgroup_normalizer_le
+        zassenhaus_twoPointSubgroup_normalizer_le
           hat_most_two_fixed_points a b hab Qg hQgDg hQgNe
     have hnormalizerCentralG :
         Subgroup.normalizer (Qg : Set G) ≤
@@ -3367,7 +2902,7 @@ private theorem xi1115_odd_twoPointStabilizer_cyclic_and_commutator_eq
         rw [← hQGcoe, htop]
         trivial
       have hsfix :=
-        (xi1115_twoPointStabilizer_map_mem_iff a b hab s).mp (hQgDg hsQg)
+        (twoPointStabilizer_map_mem_iff a b hab s).mp (hQgDg hsQg)
       exact hab (hsfix.1.symm.trans hsa)
     by_cases hKbot : K = ⊥
     · apply hQGtop
@@ -3426,57 +2961,6 @@ private theorem xi1115_odd_twoPointStabilizer_cyclic_and_commutator_eq
   let eD : Dsub ≃* D := eDsub.trans eDg.symm
   exact ⟨isCyclic_of_surjective eD eD.surjective, hcommEq⟩
 
-/-- Any element interchanging the distinguished points normalizes their
-pointwise stabilizer. -/
-private theorem xi1115_swap_mem_twoPointStabilizer_normalizer
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (a b : Omega) (hab : a ≠ b) (s : G)
-    (hsa : s • a = b) (hsb : s • b = a) :
-    s ∈ Subgroup.normalizer
-      (((MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-          (MulAction.stabilizer G a).subtype : Subgroup G) : Set G) := by
-  let H := MulAction.stabilizer G a
-  let D := MulAction.stabilizer H
-    (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
-  let Dg : Subgroup G := D.map H.subtype
-  have hsinva : s⁻¹ • a = b := by
-    calc
-      s⁻¹ • a = s⁻¹ • (s • b) := by rw [hsb]
-      _ = b := inv_smul_smul s b
-  have hsinvb : s⁻¹ • b = a := by
-    calc
-      s⁻¹ • b = s⁻¹ • (s • a) := by rw [hsa]
-      _ = a := inv_smul_smul s a
-  change s ∈ Subgroup.normalizer (Dg : Set G)
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [show g ∈ Dg ↔ g • a = a ∧ g • b = b by
-    simpa [H, D, Dg] using xi1115_twoPointStabilizer_map_mem_iff a b hab g]
-  rw [show s * g * s⁻¹ ∈ Dg ↔
-      (s * g * s⁻¹) • a = a ∧ (s * g * s⁻¹) • b = b by
-    simpa [H, D, Dg] using
-      xi1115_twoPointStabilizer_map_mem_iff a b hab (s * g * s⁻¹)]
-  constructor
-  · rintro ⟨hga, hgb⟩
-    constructor
-    · simp only [mul_smul, hsinva, hgb, hsb]
-    · simp only [mul_smul, hsinvb, hga, hsa]
-  · rintro ⟨hcga, hcgb⟩
-    constructor
-    · calc
-        g • a = s⁻¹ • ((s * g * s⁻¹) • (s • a)) := by
-          simp only [mul_smul, inv_smul_smul]
-        _ = s⁻¹ • ((s * g * s⁻¹) • b) := by rw [hsa]
-        _ = s⁻¹ • b := by rw [hcgb]
-        _ = a := hsinvb
-    · calc
-        g • b = s⁻¹ • ((s * g * s⁻¹) • (s • b)) := by
-          simp only [mul_smul, inv_smul_smul]
-        _ = s⁻¹ • ((s * g * s⁻¹) • a) := by rw [hsb]
-        _ = s⁻¹ • a := by rw [hcga]
-        _ = b := hsinva
-
 
 /-- XI.1.5, cyclicity part: in a simple Zassenhaus group the odd two-point
 stabilizer is cyclic. -/
@@ -3504,26 +2988,6 @@ private theorem xi1115_odd_twoPointStabilizer_isCyclic
         (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) :=
   (xi1115_odd_twoPointStabilizer_cyclic_and_commutator_eq
     htwo hat_most_two_fixed_points hsimple a b hab F hFrob hodd).1
-
-private theorem xi1115_isMulCommutative_sup_of_le_centralizer
-    {Q : Type*} [Group Q] {A B : Subgroup Q}
-    (hAcomm : IsMulCommutative A) (hBcomm : IsMulCommutative B)
-    (hBcentral : B ≤ Subgroup.centralizer (A : Set Q)) :
-    IsMulCommutative (A ⊔ B : Subgroup Q) := by
-  rw [Subgroup.sup_eq_closure]
-  have : IsMulCommutative (Subgroup.closure ((A : Set Q) ∪ (B : Set Q))) :=
-    Subgroup.isMulCommutative_closure (by
-      intro x hx y hy _
-      rcases hx with hxA | hxB
-      · rcases hy with hyA | hyB
-        · exact setLike_mul_comm
-            (s := A) hxA hyA
-        · exact Subgroup.mem_centralizer_iff.mp (hBcentral hyB) x hxA
-      · rcases hy with hyA | hyB
-        · exact (Subgroup.mem_centralizer_iff.mp (hBcentral hxB) y hyA).symm
-        · exact setLike_mul_comm
-            (s := B) hxB hyB)
-  exact inferInstance
 
 /-- XI.1.5, inversion part: every element interchanging the two points acts
 by inversion on the odd cyclic two-point stabilizer. -/
@@ -3587,13 +3051,13 @@ private theorem xi1115_odd_twoPointStabilizer_swap_inverts
       htwo hat_most_two_fixed_points a b hab F hFrob hodd
   have hcTmem : c ∈ T := by
     simpa [H, D, Dg, T] using
-      xi1115_swap_mem_twoPointStabilizer_normalizer a b hab c hca hcb
+      zassenhaus_swap_mem_twoPointStabilizer_normalizer a b hab c hca hcb
   let cT : T := ⟨c, hcTmem⟩
   have hcTnotD : cT ∉ Dsub := by
     intro hcD
     have hcDg : c ∈ Dg := hcD
     have hcfix :=
-      (xi1115_twoPointStabilizer_map_mem_iff a b hab c).mp hcDg
+      (twoPointStabilizer_map_mem_iff a b hab c).mp hcDg
     exact hab (hcfix.1.symm.trans hca)
   have hcTne : cT ≠ 1 := by
     intro hcOne
@@ -3621,11 +3085,11 @@ private theorem xi1115_odd_twoPointStabilizer_swap_inverts
         have hxnotDg : ((x : T) : G) ∉ Dg := by
           intro hxDg
           exact hxD hxDg
-        exact xi1115_twoPointStabilizer_normalizer_notMem_swaps
+        exact zassenhaus_twoPointStabilizer_normalizer_notMem_swaps
           hat_most_two_fixed_points a b hab F hFrob ((x : T) : G)
           (by exact x.property) hxnotDg
       have hxcDg : (((x * cT : T) : G)) ∈ Dg := by
-        apply (xi1115_twoPointStabilizer_map_mem_iff a b hab ((x * cT : T) : G)).mpr
+        apply (twoPointStabilizer_map_mem_iff a b hab ((x * cT : T) : G)).mpr
         constructor
         · change (((x : T) : G) * c) • a = a
           rw [mul_smul, hca, hxswap.2]
@@ -3698,7 +3162,7 @@ private theorem xi1115_odd_twoPointStabilizer_swap_inverts
       _ = pi.range := (MonoidHom.range_eq_map pi).symm
       _ = ⊤ := MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)
   have hquotComm : IsMulCommutative (T ⧸ N) := by
-    have h := xi1115_isMulCommutative_sup_of_le_centralizer hAcomm hBcomm hBcentralA
+    have h := xi91_isMulCommutative_sup_of_le_centralizer hAcomm hBcomm hBcentralA
     rw [hABtop] at h
     let : IsMulCommutative (⊤ : Subgroup (T ⧸ N)) := h
     refine ⟨⟨fun x y => ?_⟩⟩
@@ -3785,14 +3249,14 @@ private theorem xi1115_odd_twoPointStabilizer_swap_inverts
     simpa [phi, cN, Subgroup.normalizerMonoidHom_apply_apply_coe] using hx
   have hsTmem : s ∈ T := by
     simpa [H, D, Dg, T] using
-      xi1115_swap_mem_twoPointStabilizer_normalizer a b hab s hsa hsb
+      zassenhaus_swap_mem_twoPointStabilizer_normalizer a b hab s hsa hsb
   let sT : T := ⟨s, hsTmem⟩
   intro x
   let xDg : Dg := ⟨((x : H) : G), ⟨(x : H), x.property, rfl⟩⟩
   let xT : T := ⟨(xDg : G), Subgroup.le_normalizer xDg.property⟩
   let xDsub : Dsub := ⟨xT, xDg.property⟩
   have hscDg : (((sT * cT : T) : G)) ∈ Dg := by
-    apply (xi1115_twoPointStabilizer_map_mem_iff a b hab ((sT * cT : T) : G)).mpr
+    apply (twoPointStabilizer_map_mem_iff a b hab ((sT * cT : T) : G)).mpr
     constructor
     · change (s * c) • a = a
       rw [mul_smul, hca, hsb]
@@ -4014,176 +3478,6 @@ private theorem xi1115_frobenius_normal_subgroup_le_kernel_or_kernel_le
       exact Group.IsNilpotent.to_isSolvable
     exact lemma_3_2_a F D N hFrob hFsolv hFN
 
-private theorem xi1115_frobeniusKernel_uniqueFixedPoint
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob :
-      IsFrobeniusGroupWithKernelComplement F
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (z : F) (hzne : z ≠ 1) :
-    ∀ c : Omega,
-      ((((z : MulAction.stabilizer G a) : G) • c = c) ↔ c = a) := by
-  intro c
-  constructor
-  · intro hzc
-    by_contra hca
-    let cSub : SubMulAction.ofStabilizer G a := ⟨c, hca⟩
-    have hzcSub :
-        (z : MulAction.stabilizer G a) • cSub = cSub := by
-      exact Subtype.ext hzc
-    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
-    let : MulAction.IsPretransitive G Omega :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hstab_multi :
-        MulAction.IsMultiplyPretransitive
-            (MulAction.stabilizer G a)
-            (SubMulAction.ofStabilizer G a) 1 :=
-      (SubMulAction.ofStabilizer.isMultiplyPretransitive
-        (G := G) (a := a)).mp htwo
-    have hpretrans :
-        MulAction.IsPretransitive
-          (MulAction.stabilizer G a)
-          (SubMulAction.ofStabilizer G a) :=
-      (MulAction.is_one_pretransitive_iff
-        (G := MulAction.stabilizer G a)
-        (α := SubMulAction.ofStabilizer G a)).mp hstab_multi
-    have hregular :
-        ∀ x y : SubMulAction.ofStabilizer G a,
-          ∃! f : F, (f : MulAction.stabilizer G a) • x = y :=
-      huppert_blackburn_XI_regular_of_isComplement_stabilizer
-        hFrob.isComplement' hpretrans
-    obtain ⟨k, _hk, hunique⟩ := hregular cSub cSub
-    have hzk : z = k := hunique z hzcSub
-    have honek : (1 : F) = k := hunique 1 (by simp)
-    exact hzne (hzk.trans honek.symm)
-  · intro hca
-    rw [hca]
-    exact (z : MulAction.stabilizer G a).property
-
-
-private theorem xi1115_frobenius_not_mem_kernel_conjugate_mem_complement
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    {x : H} (hxnotF : x ∉ F) :
-    ∃ a : F, ∃ r : D,
-      (a : H)⁻¹ * x * (a : H) = (r : H) := by
-  classical
-  let : F.Normal := hFrob.normal
-  have hxSup : x ∈ F ⊔ D := by
-    simp [hFrob.isComplement'.sup_eq_top]
-  rcases (Subgroup.mem_sup_of_normal_left (s := F) (t := D) (x := x)).1 hxSup with
-    ⟨k, hkF, r, hrD, hkr⟩
-  let rD : D := ⟨r, hrD⟩
-  have hrne : rD ≠ 1 := by
-    intro hr1
-    apply hxnotF
-    rw [← hkr]
-    have hr_eq : r = 1 := by
-      simpa [rD] using congrArg Subtype.val hr1
-    simp [hr_eq, hkF]
-  have hcent : elementCentralizerIn F (rD : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob rD hrne
-  let delta : F → F := fun a =>
-    ⟨(a : H) * r * (a : H)⁻¹ * r⁻¹, by
-      have hconjF : r * (a : H)⁻¹ * r⁻¹ ∈ F :=
-        hFrob.normal.conj_mem ((a : H)⁻¹) (F.inv_mem a.2) r
-      simpa [mul_assoc] using F.mul_mem a.2 hconjF⟩
-  have hdelta_inj : Function.Injective delta := by
-    intro a b hab
-    have habH :
-        (a : H) * r * (a : H)⁻¹ * r⁻¹ =
-          (b : H) * r * (b : H)⁻¹ * r⁻¹ :=
-      congrArg Subtype.val hab
-    have hcomm :
-        (b : H)⁻¹ * (a : H) * r =
-          r * ((b : H)⁻¹ * (a : H)) := by
-      have hab1 :
-          (a : H) * r * (a : H)⁻¹ =
-            (b : H) * r * (b : H)⁻¹ := by
-        simpa [mul_assoc] using congrArg (fun t : H => t * r) habH
-      have hab2 := congrArg (fun t : H => (b : H)⁻¹ * t * (a : H)) hab1
-      simpa [mul_assoc] using hab2
-    let c : F :=
-      ⟨(b : H)⁻¹ * (a : H), F.mul_mem (F.inv_mem b.2) a.2⟩
-    have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
-      refine ⟨c.2, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c, rD, Commute, SemiconjBy] using hcomm)
-    have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
-      simpa [hcent] using hcCent
-    have hc_eq : (c : H) = 1 := by simpa using hcBot
-    apply Subtype.ext
-    have := congrArg (fun t : H => (b : H) * t) hc_eq
-    simpa [c, mul_assoc] using this
-  have hdelta_surj : Function.Surjective delta :=
-    Finite.surjective_of_injective hdelta_inj
-  rcases hdelta_surj ⟨k, hkF⟩ with ⟨a, ha⟩
-  have haH : (a : H) * r * (a : H)⁻¹ * r⁻¹ = k :=
-    congrArg Subtype.val ha
-  have hconj_x : (a : H)⁻¹ * x * (a : H) = r := by
-    rw [← hkr]
-    have hk_eq : k = (a : H) * r * (a : H)⁻¹ * r⁻¹ := haH.symm
-    rw [hk_eq]
-    group
-  exact ⟨a, rD, by simpa [rD] using hconj_x⟩
-
-/-- The centralizer in a Frobenius group of a nonidentity kernel element is
-contained in the kernel. -/
-private theorem xi1115_frobenius_kernel_centralizer_le
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    (z : F) (hzne : z ≠ 1) :
-    Subgroup.centralizer ({(z : H)} : Set H) ≤ F := by
-  intro x hx
-  by_contra hxF
-  obtain ⟨a, r, hconj⟩ :=
-    xi1115_frobenius_not_mem_kernel_conjugate_mem_complement
-      F D hFrob hxF
-  let za : F :=
-    ⟨(a : H)⁻¹ * (z : H) * (a : H), by
-      simpa using hFrob.normal.conj_mem (z : H) z.property (a : H)⁻¹⟩
-  have hza_ne : za ≠ 1 := by
-    intro hza
-    apply hzne
-    apply Subtype.ext
-    have hzaH : (a : H)⁻¹ * (z : H) * (a : H) = 1 :=
-      congrArg Subtype.val hza
-    have := congrArg (fun y : H => (a : H) * y * (a : H)⁻¹) hzaH
-    simpa [za, mul_assoc] using this
-  have hxcomm : x * (z : H) = (z : H) * x :=
-    Subgroup.mem_centralizer_singleton_iff.mp hx
-  have hrcomm : (r : H) * (za : H) = (za : H) * (r : H) := by
-    rw [← hconj]
-    dsimp [za]
-    calc
-      (a : H)⁻¹ * x * (a : H) * ((a : H)⁻¹ * (z : H) * (a : H)) =
-          (a : H)⁻¹ * (x * (z : H)) * (a : H) := by group
-      _ = (a : H)⁻¹ * ((z : H) * x) * (a : H) := by rw [hxcomm]
-      _ = (a : H)⁻¹ * (z : H) * (a : H) *
-          ((a : H)⁻¹ * x * (a : H)) := by group
-  have hzaCent : (za : H) ∈ elementCentralizerIn F (r : H) :=
-    ⟨za.property, Subgroup.mem_centralizer_singleton_iff.mpr hrcomm.symm⟩
-  have hrne : r ≠ 1 := by
-    intro hr
-    have hrH : (r : H) = 1 := congrArg Subtype.val hr
-    have hconjOne : (a : H)⁻¹ * x * (a : H) = 1 := hconj.trans hrH
-    have := congrArg (fun y : H => (a : H) * y * (a : H)⁻¹) hconjOne
-    have hxone : x = 1 := by simpa [mul_assoc] using this
-    exact hxF (by simp [hxone])
-  have hcent : elementCentralizerIn F (r : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob r hrne
-  have hzaOne : za = 1 := by
-    apply Subtype.ext
-    have : (za : H) ∈ (⊥ : Subgroup H) := by simpa [hcent] using hzaCent
-    simpa using this
-  exact hza_ne hzaOne
 
 private theorem xi1115_frobeniusKernel_ambient_centralizer_le
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
@@ -4215,7 +3509,7 @@ private theorem xi1115_frobeniusKernel_ambient_centralizer_le
         rw [mul_smul]
       _ = x • a := by rw [(z : MulAction.stabilizer G a).property]
   have hxa : x • a = a :=
-    (xi1115_frobeniusKernel_uniqueFixedPoint
+    (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
       htwo a b hab F hFrob z hzne (x • a)).mp hzfixXa
   let xa : MulAction.stabilizer G a := ⟨x, hxa⟩
   have hxaCent :
@@ -4231,55 +3525,6 @@ private theorem xi1115_frobeniusKernel_ambient_centralizer_le
         (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a))
       hFrob z hzne hxaCent
   exact ⟨xa, hxaF, rfl⟩
-private theorem xi1115_frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
-    {H X : Type*} [Group H] [Finite H] [MulAction H X]
-    (htrans : MulAction.IsPretransitive H X) (a : X)
-    (F : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer H a)) (x : H) :
-    x ∈ F ↔ x = 1 ∨ ∀ y : X, x • y ≠ y := by
-  let : MulAction.IsPretransitive H X := htrans
-  constructor
-  · intro hx
-    by_cases hxone : x = 1
-    · exact Or.inl hxone
-    right
-    intro y hxy
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H a y
-    have hfix : (g⁻¹ * x * g) • a = a := by
-      calc
-        (g⁻¹ * x * g) • a = g⁻¹ • (x • (g • a)) := by
-          simp only [mul_smul]
-        _ = g⁻¹ • (x • y) := by rw [hg]
-        _ = g⁻¹ • y := by rw [hxy]
-        _ = a := by rw [← hg, inv_smul_smul]
-    have hmemD : g⁻¹ * x * g ∈ MulAction.stabilizer H a :=
-      MulAction.mem_stabilizer_iff.mpr hfix
-    have hmemF : g⁻¹ * x * g ∈ F := by
-      simpa using hFrob.normal.conj_mem x hx g⁻¹
-    have hconjOne : g⁻¹ * x * g = 1 :=
-      Subgroup.disjoint_def.mp hFrob.isComplement'.disjoint hmemF hmemD
-    apply hxone
-    have := congrArg (fun z : H => g * z * g⁻¹) hconjOne
-    simpa [mul_assoc] using this
-  · rintro (rfl | hfree)
-    · simp
-    by_contra hxF
-    obtain ⟨f, r, hconj⟩ :=
-      xi1115_frobenius_not_mem_kernel_conjugate_mem_complement
-        F (MulAction.stabilizer H a) hFrob hxF
-    have hxEq : x = (f : H) * (r : H) * (f : H)⁻¹ := by
-      have := congrArg (fun z : H => (f : H) * z * (f : H)⁻¹) hconj
-      simpa [mul_assoc] using this
-    apply hfree ((f : H) • a)
-    calc
-      x • ((f : H) • a) =
-          ((f : H) * (r : H) * (f : H)⁻¹) • ((f : H) • a) := by
-            rw [hxEq]
-      _ = (f : H) • ((r : H) • a) := by
-        simp only [mul_smul, inv_smul_smul]
-      _ = (f : H) • a := by
-        rw [MulAction.mem_stabilizer_iff.mp r.property]
 
 
 private theorem xi1115_involution_mem_frobeniusKernel_of_fixedPoint
@@ -4316,7 +3561,7 @@ private theorem xi1115_involution_mem_frobeniusKernel_of_fixedPoint
     (MulAction.is_one_pretransitive_iff
       (G := MulAction.stabilizer G a)
       (α := SubMulAction.ofStabilizer G a)).mp hstabMulti
-  apply (xi1115_frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
+  apply (frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
     hpretrans bA F (by simpa [bA] using hFrob) tA).mpr
   right
   intro y hty
@@ -4328,48 +3573,6 @@ private theorem xi1115_involution_mem_frobeniusKernel_of_fixedPoint
   have hyc : (y : Omega) = c := hcunique (y : Omega) hyfix
   have hac : a = c := hcunique a htfix
   exact y.property (hyc.trans hac.symm)
-private theorem xi1115_frobenius_kernel_map_normal_of_ambient_normal
-    {G X : Type*} [Group G] [Finite G] [MulAction G X]
-    (N : Subgroup G) (hN : N.Normal) (a : X)
-    (K : Subgroup N) (htrans : MulAction.IsPretransitive N X)
-    (hFrob : IsFrobeniusGroupWithKernelComplement K
-      (MulAction.stabilizer N a)) :
-    (K.map N.subtype).Normal := by
-  let Kmap : Subgroup G := K.map N.subtype
-  change Kmap.Normal
-  refine ⟨?_⟩
-  intro x hx g
-  rcases hx with ⟨k, hkK, hkx⟩
-  have hxN : x ∈ N := by
-    rw [← hkx]
-    exact k.property
-  let yN : N := ⟨g * x * g⁻¹, hN.conj_mem x hxN g⟩
-  have hyK : yN ∈ K := by
-    apply (xi1115_frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
-      htrans a K hFrob yN).2
-    rcases (xi1115_frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
-      htrans a K hFrob k).1 hkK with hkone | hkfree
-    · left
-      apply Subtype.ext
-      have hxone : x = 1 := by
-        calc
-          x = (k : G) := hkx.symm
-          _ = 1 := by simpa using congrArg Subtype.val hkone
-      simp [yN, hxone]
-    · right
-      intro z hyfix
-      apply hkfree (g⁻¹ • z)
-      have hyfixG : (g * x * g⁻¹) • z = z := by
-        simpa [yN] using hyfix
-      have hkxG : (k : G) = x := hkx
-      change (k : G) • (g⁻¹ • z) = g⁻¹ • z
-      rw [hkxG]
-      calc
-        x • (g⁻¹ • z) = (x * g⁻¹) • z := by rw [mul_smul]
-        _ = (g⁻¹ * (g * x * g⁻¹)) • z := by group
-        _ = g⁻¹ • ((g * x * g⁻¹) • z) := by rw [mul_smul]
-        _ = g⁻¹ • z := by rw [hyfixG]
-  exact ⟨yN, hyK, rfl⟩
 
 
 private theorem xi1115_distinctFixedPoint_involution_centralizers_inf_eq_bot
@@ -4747,7 +3950,7 @@ private theorem xi1115_frobeniusKernel_involutions_D_orbit
       _ = g⁻¹ • a := by rw [(w : H).property]
   have hzneq : z ≠ 1 := (orderOf_eq_prime_iff.mp hzorder).2
   have hginvFix : g⁻¹ • a = a :=
-    (xi1115_frobeniusKernel_uniqueFixedPoint
+    (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
       htwo a b hab F hFrob z hzneq (g⁻¹ • a)).mp hzfixGa
   have hgfix : g • a = a := by
     have h := congrArg (fun x : Omega => g • x) hginvFix
@@ -4947,7 +4150,7 @@ private theorem xi1115_normal_stabilizer_contains_frobeniusKernel
             simp only [mul_smul, inv_smul_smul]
           _ = ((g : N) : G) • a := by rw [hrfixG]
       have hga : ((g : N) : G) • a = a :=
-        (xi1115_frobeniusKernel_uniqueFixedPoint
+        (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
           htwo a b hab F hFrob xF hxFne (((g : N) : G) • a)).mp (by simpa [xF, rToH] using hxfixga)
       apply hgR
       exact MulAction.mem_stabilizer_iff.mpr (by simpa using hga)
@@ -5200,7 +4403,7 @@ private theorem xi1115_one_fixed_mem_normal
       _ = t • (x0 : X) := by rw [hwx0val]
       _ = a := ht
   have hyF : yH ∈ F :=
-    (xi1115_frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
+    (frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
       hHtrans b' F (by simpa [H, X0, b'] using hFrob) yH).2 (Or.inr hyfree)
   have hyN : yG ∈ N := hFNa hyF
   have hconj : t⁻¹ * yG * (t⁻¹)⁻¹ = g := by
@@ -5242,10 +4445,10 @@ private theorem xi1115_derangement_mem_normal
   let D := MulAction.stabilizer (MulAction.stabilizer G a)
     (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
   let σ : Equiv.Perm X := MulAction.toPerm g
-  have hsupport : σ.support = Finset.univ := by
+  have hsupport : σ.supportFinset = Finset.univ := by
     rw [Finset.eq_univ_iff_forall]
     intro x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact hfree x
   have hsum : σ.cycleType.sum = Fintype.card X := by
     rw [Equiv.Perm.sum_cycleType, hsupport, Finset.card_univ]
@@ -5269,12 +4472,12 @@ private theorem xi1115_derangement_mem_normal
   rw [Equiv.Perm.cycleType_def, Multiset.mem_map] at hmFactor
   obtain ⟨c, hc, hcard⟩ := hmFactor
   have hcFin : c ∈ σ.cycleFactorsFinset := Finset.mem_def.mpr hc
-  have hcard' : c.support.card = m := by simpa using hcard
-  have hcycle : σ.IsCycleOn c.support :=
-    Equiv.Perm.isCycleOn_support_of_mem_cycleFactorsFinset hcFin
+  have hcard' : c.supportFinset.card = m := by simpa using hcard
+  have hcycle : σ.IsCycleOn c.supportFinset :=
+    Equiv.Perm.isCycleOn_supportFinset_of_mem_cycleFactorsFinset hcFin
   obtain ⟨x, y, z, hx, hy, hz, hxy, hxz, hyz⟩ :=
-    Finset.two_lt_card_iff.mp (by omega : 2 < c.support.card)
-  have hσpowFix (w : X) (hw : w ∈ c.support) : (σ ^ m) w = w := by
+    Finset.two_lt_card_iff.mp (by omega : 2 < c.supportFinset.card)
+  have hσpowFix (w : X) (hw : w ∈ c.supportFinset) : (σ ^ m) w = w := by
     rw [← hcard']
     exact hcycle.pow_card_apply hw
   have hpermPow : MulAction.toPerm (g ^ m) = σ ^ m := by
@@ -6123,34 +5326,13 @@ private theorem xi1115_odd_of_not_three_dvd_two_pow_sub_one
   change 1 % 3 = 2 ^ l % 3
   norm_num [hmod]
 
-private theorem xi1115_pow_two_mod_five_of_odd (l : ℕ) (hl : Odd l) :
-    2 ^ l % 5 = 2 ∨ 2 ^ l % 5 = 3 := by
-  rcases hl with ⟨k, hk⟩
-  rcases Nat.even_or_odd' k with ⟨r, hr | hr⟩
-  · left
-    rw [hk, hr]
-    have hexp : 2 * (2 * r) + 1 = 4 * r + 1 := by omega
-    rw [hexp, pow_add, pow_mul, Nat.mul_mod]
-    have h16 : 16 ^ r % 5 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    norm_num [h16]
-  · right
-    rw [hk, hr]
-    have hexp : 2 * (2 * r + 1) + 1 = 4 * r + 3 := by omega
-    rw [hexp, pow_add, pow_mul, Nat.mul_mod]
-    have h16 : 16 ^ r % 5 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    norm_num [h16]
-
 private theorem xi1115_not_five_dvd_cube_order_of_odd
     (l : ℕ) (hl : Odd l) :
     ¬ 5 ∣ ((2 ^ l) ^ 3 + 1) * (2 ^ l) ^ 3 * (2 ^ l - 1) := by
   intro hfive
   let q := 2 ^ l
   have hqmod : q % 5 = 2 ∨ q % 5 = 3 := by
-    simpa [q] using xi1115_pow_two_mod_five_of_odd l hl
+    simpa [q] using odd_pow_mod_five l hl
   rcases Nat.prime_five.dvd_mul.mp hfive with hleft | hsub
   · rcases Nat.prime_five.dvd_mul.mp hleft with hplus | hpow
     · have hzero : (q ^ 3 + 1) % 5 = 0 :=
@@ -6213,100 +5395,6 @@ private theorem xi1115_kernel_card_eq_center_sq_of_structureEquation
     rw [hGcard, hcube, hZcard] at hfive
     exact hfive
 
-private theorem xi1115_sharpTriple_of_card_eq_descFactorial
-    {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
-    [Fintype Omega]
-    (hcard : Nat.card G = (Fintype.card Omega).descFactorial 3)
-    (hatMostTwoFixedPoints :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c)) :
-    ∀ a b c a' b' c' : Omega,
-      a ≠ b → a ≠ c → b ≠ c →
-        a' ≠ b' → a' ≠ c' → b' ≠ c' →
-          ∃! g : G,
-            g • a = a' ∧ g • b = b' ∧ g • c = c' := by
-  classical
-  intro a b c a' b' c' hab hac hbc ha'b' ha'c' hb'c'
-  let source : Fin 3 ↪ Omega :=
-    ⟨![a, b, c], by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all⟩
-  let target : Fin 3 ↪ Omega :=
-    ⟨![a', b', c'], by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all⟩
-  let orbit : G → (Fin 3 ↪ Omega) := fun g =>
-    source.trans (MulAction.toPermHom G Omega g).toEmbedding
-  have horbitInjective : Function.Injective orbit := by
-    intro g h hgh
-    have hga : g • a = h • a := by
-      have hcoord := congrArg (fun e : Fin 3 ↪ Omega => e 0) hgh
-      change g • a = h • a at hcoord
-      exact hcoord
-    have hgb : g • b = h • b := by
-      have hcoord := congrArg (fun e : Fin 3 ↪ Omega => e 1) hgh
-      change g • b = h • b at hcoord
-      exact hcoord
-    have hgc : g • c = h • c := by
-      have hcoord := congrArg (fun e : Fin 3 ↪ Omega => e 2) hgh
-      change g • c = h • c at hcoord
-      exact hcoord
-    have hfixa : (h⁻¹ * g) • a = a := by
-      rw [mul_smul, hga, inv_smul_smul]
-    have hfixb : (h⁻¹ * g) • b = b := by
-      rw [mul_smul, hgb, inv_smul_smul]
-    have hfixc : (h⁻¹ * g) • c = c := by
-      rw [mul_smul, hgc, inv_smul_smul]
-    have hone : h⁻¹ * g = 1 := by
-      by_contra hne
-      exact hatMostTwoFixedPoints (h⁻¹ * g) hne a b c hab hac hbc
-        ⟨hfixa, hfixb, hfixc⟩
-    exact (inv_mul_eq_one.mp hone).symm
-  have horbitCard : Nat.card G = Nat.card (Fin 3 ↪ Omega) := by
-    calc
-      Nat.card G = (Fintype.card Omega).descFactorial 3 := hcard
-      _ = Fintype.card (Fin 3 ↪ Omega) := by
-        rw [Fintype.card_embedding_eq, Fintype.card_fin]
-      _ = Nat.card (Fin 3 ↪ Omega) := Nat.card_eq_fintype_card.symm
-  have horbitSurjective : Function.Surjective orbit :=
-    ((Nat.bijective_iff_injective_and_card orbit).2
-      ⟨horbitInjective, horbitCard⟩).2
-  rcases horbitSurjective target with ⟨g, hg⟩
-  refine ⟨g, ?_, ?_⟩
-  · have h0 := congrArg (fun e : Fin 3 ↪ Omega => e 0) hg
-    have h1 := congrArg (fun e : Fin 3 ↪ Omega => e 1) hg
-    have h2 := congrArg (fun e : Fin 3 ↪ Omega => e 2) hg
-    change g • a = a' at h0
-    change g • b = b' at h1
-    change g • c = c' at h2
-    exact ⟨h0, ⟨h1, h2⟩⟩
-  · intro h hh
-    have hg0 : g • a = a' := by
-      have hcoord := congrArg (fun e : Fin 3 ↪ Omega => e 0) hg
-      change g • a = a' at hcoord
-      exact hcoord
-    have hg1 : g • b = b' := by
-      have hcoord := congrArg (fun e : Fin 3 ↪ Omega => e 1) hg
-      change g • b = b' at hcoord
-      exact hcoord
-    have hg2 : g • c = c' := by
-      have hcoord := congrArg (fun e : Fin 3 ↪ Omega => e 2) hg
-      change g • c = c' at hcoord
-      exact hcoord
-    apply horbitInjective
-    ext i
-    fin_cases i
-    · have hcoord := hh.1.trans hg0.symm
-      change h • a = g • a at hcoord
-      exact hcoord
-    · have hcoord := hh.2.1.trans hg1.symm
-      change h • b = g • b at hcoord
-      exact hcoord
-    · have hcoord := hh.2.2.trans hg2.symm
-      change h • c = g • c at hcoord
-      exact hcoord
 private theorem xi1115_rankOneOrbit_sharpTriple
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
     [Fintype Omega]
@@ -6381,7 +5469,7 @@ private theorem xi1115_rankOneOrbit_sharpTriple
     exact ⟨congrArg Subtype.val hfix.1,
       congrArg Subtype.val hfix.2.1,
       congrArg Subtype.val hfix.2.2⟩
-  exact xi1115_sharpTriple_of_card_eq_descFactorial hMdesc hOrbitAtMostTwo
+  exact sharpTriple_of_card_eq_descFactorial hMdesc hOrbitAtMostTwo
 private theorem xi1115_centralizer_card_eq_of_isConj
     {G : Type*} [Group G] [Finite G]
     (t z : G) (hconj : IsConj t z) :
@@ -7327,7 +6415,7 @@ private theorem xi1115_swap_mul_kernelInvolution_sq_ne_one
       _ = b := by rw [hjfixa, hsa]
   have hjne : j ≠ 1 := (orderOf_eq_prime_iff.mp hjorder).2
   have hbEq :=
-    (xi1115_frobeniusKernel_uniqueFixedPoint
+    (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
       htwo a b hab F hFrob j hjne b).mp hjfixb
   exact hab hbEq.symm
 
@@ -7530,7 +6618,7 @@ private theorem xi1115_swap_mul_kernelInvolution_isConj_iff
         _ = w • a := by rw [hj1fixa]
     have hj2ne : j2 ≠ 1 := (orderOf_eq_prime_iff.mp hj2order).2
     have hwfixa : w • a = a :=
-      (xi1115_frobeniusKernel_uniqueFixedPoint
+      (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
         htwo a b hab F hFrob j2 hj2ne (w • a)).mp hj2fixwa
     have hwcommS : w * s = s * w := by
       have h := congrArg (fun q : G => q * w) hwS
@@ -7720,36 +6808,6 @@ private theorem xi1115_stronglyReal_class_mem_codeRange
     refine ⟨some jJ, ?_⟩
     exact ConjClasses.mk_eq_mk_iff_isConj.mpr (by simpa [code, jJ] using hxj)
 
-private theorem xi1115_centralizer_conj_eq
-    {G : Type*} [Group G] (x g : G) :
-    Subgroup.centralizer ({g * x * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map
-        (MulAut.conj g).toMonoidHom := by
-  apply le_antisymm
-  · intro y hy
-    let z : G := g⁻¹ * y * g
-    have hycomm : y * (g * x * g⁻¹) = (g * x * g⁻¹) * y :=
-      Subgroup.mem_centralizer_singleton_iff.mp hy
-    have hzcomm : z * x = x * z := by
-      dsimp [z]
-      calc
-        (g⁻¹ * y * g) * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hycomm]
-        _ = x * (g⁻¹ * y * g) := by group
-    refine ⟨z, Subgroup.mem_centralizer_singleton_iff.mpr hzcomm, ?_⟩
-    dsimp [z]
-    group
-  · rintro y ⟨z, hz, rfl⟩
-    have hzcomm : z * x = x * z :=
-      Subgroup.mem_centralizer_singleton_iff.mp hz
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    change (g * z * g⁻¹) * (g * x * g⁻¹) =
-      (g * x * g⁻¹) * (g * z * g⁻¹)
-    calc
-      (g * z * g⁻¹) * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-      _ = g * (x * z) * g⁻¹ := by rw [hzcomm]
-      _ = (g * x * g⁻¹) * (g * z * g⁻¹) := by group
-
 private theorem xi1115_centralizer_TI_core
     {G : Type*} [Group G] [Finite G]
     (x : G)
@@ -7850,7 +6908,7 @@ private theorem xi1115_centralizer_card_coprime_index_core
   let : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
   have hnormalizer : K < Subgroup.normalizer (K : Set Q) :=
     Group.normalizerCondition_of_isNilpotent K hKlt
-  obtain ⟨b, hbNormalizer, hbNotK⟩ := _root_.IsConcreteLE.exists_of_lt hnormalizer
+  obtain ⟨b, hbNormalizer, hbNotK⟩ := _root_.exists_mem_notMem_of_lt hnormalizer
   have hPne : (P : Subgroup A) ≠ ⊥ :=
     P.ne_bot_of_dvd_card hpCard
   have hPmap_ne : Pmap ≠ ⊥ := by
@@ -8271,34 +7329,6 @@ private theorem xi1115_rankOneSet_card_of_conj_intersection
     exact Prod.ext hfirst hsecond
   exact
     xi1115_rankOneSet_card B I M s hM hdisjoint hinjective
-open scoped Pointwise in
-private theorem xi1115_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (F H : Subgroup G)
-    (hnormal : H ≤ Subgroup.normalizer F)
-    (hdisjoint : Disjoint F H) :
-    Nat.card (F ⊔ H : Subgroup G) = Nat.card F * Nat.card H := by
-  let toB : F × H → ↥(F ⊔ H) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have htoB_injective : Function.Injective toB := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have htoB_surjective : Function.Surjective toB := by
-    intro b
-    have hb : (b : G) ∈ (F : Set G) * (H : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left
-        F H hnormal]
-      exact b.property
-    rcases hb with ⟨f, hf, h, hh, hfh⟩
-    refine ⟨(⟨f, hf⟩, ⟨h, hh⟩), ?_⟩
-    exact Subtype.ext hfh
-  calc
-    Nat.card (F ⊔ H : Subgroup G) = Nat.card (F × H) :=
-      Nat.card_congr
-        (Equiv.ofBijective toB
-          ⟨htoB_injective, htoB_surjective⟩).symm
-    _ = Nat.card F * Nat.card H := Nat.card_prod F H
 private theorem xi1115_center_rankOneSubgroup_of_self
     {G : Type*} [Group G] [Finite G]
     (H : Subgroup G) (F D : Subgroup H)
@@ -9061,31 +8091,6 @@ private noncomputable def xi1115_rightNearFieldFieldOfComm
 
 set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem xi1115_fixedPointFree_of_odd_card_fixed_triple
-    {H : Type*} [Group H] [Finite H]
-    (phi : MulAut H) (hodd : Odd (Nat.card H))
-    (hfixed3 : ∀ x y z : H,
-      phi x = x → phi y = y → phi z = z →
-        x = y ∨ x = z ∨ y = z) :
-    MonoidHom.FixedPointFree phi := by
-  intro x hx
-  by_contra hx1
-  have hxpow : phi (x ^ 2) = x ^ 2 := by simp [hx]
-  rcases hfixed3 1 x (x ^ 2) (by simp) hx hxpow with
-    h1x | h1sq | hxsq
-  · exact hx1 h1x.symm
-  · have hsq : x ^ 2 = 1 := h1sq.symm
-    have hord_dvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-    rcases (Nat.dvd_prime Nat.prime_two).mp hord_dvd with hord | hord
-    · exact hx1 (orderOf_eq_one_iff.mp hord)
-    · exact hodd.not_two_dvd_nat (hord ▸ orderOf_dvd_natCard x)
-  · have hx_eq_one : x = 1 := by
-      apply mul_left_cancel (a := x)
-      simpa [pow_two] using hxsq
-    exact hx1 hx_eq_one
-
-set_option maxHeartbeats 800000 in
-set_option backward.isDefEq.respectTransparency false in
 private theorem xi1115_sharpSwap_nearField_inverse_and_commutative
     {G Omega K : Type*} [Group G] [MulAction G Omega]
     [Fintype Omega] [PFAppendixII.RightNearField K] [Finite K] [DecidableEq K]
@@ -9265,7 +8270,7 @@ private theorem xi1115_sharpSwap_nearField_inverse_and_commutative
     rw [Nat.card_units]
     exact Nat.Even.sub_odd Nat.card_pos hKcardEven odd_one
   have hthetaFree : MonoidHom.FixedPointFree theta :=
-    xi1115_fixedPointFree_of_odd_card_fixed_triple
+    huppert_XI_2_1_fixedPointFree_of_odd_card_fixed_triple
       theta hUnitsOdd hthetaFixedTriple
   have hthetaEqInv : ∀ u : Kˣ, theta u = u⁻¹ := by
     intro u
@@ -9628,68 +8633,6 @@ private theorem xi1115_sharpTriple_charTwo_pgl
   let eRange : G ≃* rho.range := MonoidHom.ofInjective hrhoInjective
   exact ⟨K, fieldInst, hKfinite, hKcard, ⟨eRange.trans ePGL⟩⟩
 
-private theorem xi1115_card_pgl2
-    {K : Type u} [Field K] [Finite K] :
-    Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
-      Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  let GL2 := GL (Fin 2) K
-  let PGL2 := Matrix.ProjGenLinGroup (Fin 2) K
-  let centerGL := Subgroup.center GL2
-  have hscalar_inj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) : Kˣ → GL2) := by
-    intro x y hxy
-    apply Units.ext
-    have h := congrArg (fun A : GL2 =>
-      ((A : Matrix (Fin 2) (Fin 2) K) 0 0)) hxy
-    simpa [Matrix.GeneralLinearGroup.scalar] using h
-  have hcenter : Nat.card centerGL = Nat.card K - 1 := by
-    dsimp [centerGL, GL2]
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    calc
-      Nat.card
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)).range =
-          Nat.card Kˣ :=
-        (Nat.card_congr (Equiv.ofInjective
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)) hscalar_inj)).symm
-      _ = Nat.card K - 1 := by
-        simpa [Nat.card_eq_fintype_card] using Fintype.card_units K
-  have hGL : Nat.card GL2 =
-      (Nat.card K ^ 2 - 1) *
-        (Nat.card K ^ 2 - Nat.card K) := by
-    simpa [GL2, Fin.prod_univ_two] using
-      (Matrix.card_GL_field (𝔽 := K) 2)
-  let mkPGL : GL2 →* PGL2 := Matrix.ProjGenLinGroup.mk
-  have hrange : mkPGL.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr Matrix.ProjGenLinGroup.mk_surjective
-  have hindex : centerGL.index = Nat.card PGL2 := by
-    calc
-      centerGL.index = mkPGL.ker.index := by
-        rw [Matrix.ProjGenLinGroup.ker_mk]
-      _ = Nat.card mkPGL.range := Subgroup.index_ker mkPGL
-      _ = Nat.card PGL2 := by rw [hrange]; simp
-  have hmul := centerGL.index_mul_card
-  rw [hindex, hcenter, hGL] at hmul
-  have hdiff : Nat.card K ^ 2 - Nat.card K =
-      Nat.card K * (Nat.card K - 1) := by
-    rw [pow_two]
-    calc
-      Nat.card K * Nat.card K - Nat.card K =
-          Nat.card K * Nat.card K - Nat.card K * 1 := by simp
-      _ = Nat.card K * (Nat.card K - 1) :=
-        (Nat.mul_sub_left_distrib _ _ _).symm
-  rw [hdiff] at hmul
-  apply Nat.eq_of_mul_eq_mul_left
-    (Nat.sub_pos_iff_lt.mpr (Finite.one_lt_card (α := K)))
-  calc
-    (Nat.card K - 1) * Nat.card PGL2 =
-        Nat.card PGL2 * (Nat.card K - 1) := by ac_rfl
-    _ = (Nat.card K ^ 2 - 1) *
-        (Nat.card K * (Nat.card K - 1)) := hmul
-    _ = (Nat.card K - 1) *
-        (Nat.card K * (Nat.card K ^ 2 - 1)) := by ring
-
 private theorem xi1115_charTwo_pslEquivPgl
     {K : Type u} [Field K] [Finite K] {f : ℕ}
     (hKcard : Nat.card K = 2 ^ f) :
@@ -9718,7 +8661,7 @@ private theorem xi1115_charTwo_pslEquivPgl
   have hPSLPGLcard :
       Nat.card (PSL2MatrixGroup K) =
         Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) :=
-    hPSLcard.trans (xi1115_card_pgl2 (K := K)).symm
+    hPSLcard.trans (huppertXI13_card_pgl2 (K := K)).symm
   obtain ⟨_, _, iota, _, hiota, _⟩ :=
     huppert_blackburn_XI_example_1_3_a K
   exact ⟨MulEquiv.ofBijective iota
@@ -10108,25 +9051,6 @@ private theorem xi1115_rankOneOrbit_charTwo_pgl
     htwoO hsharpO hAtMostO aO bO habO
     (K0.subgroupOf H) hFrobH hKHcomm hf
     (hKHcard.trans hIcard) hMcard
-private theorem xi1115_punctured_subgroup_card
-    {G : Type*} [Group G] [Finite G] (A : Subgroup G) :
-    Nat.card {x : A // (x : G) ≠ 1} = Nat.card A - 1 := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  let : Fintype {x : A // (x : G) ≠ 1} := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  simp
-
-private theorem xi1115_eq_one_of_sq_eq_one_of_odd_card
-    {G : Type*} [Group G] [Finite G]
-    (hodd : Odd (Nat.card G)) (x : G) (hx : x ^ 2 = 1) :
-    x = 1 := by
-  have hordTwo : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have hcop : Nat.Coprime 2 (Nat.card G) := hodd.coprime_two_left
-  have hordOne : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd hordTwo (orderOf_dvd_natCard x)
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hordOne)
 
 private theorem xi1115_nonsplit_count_arithmetic
     (q split nonsplit : ℕ)
@@ -10190,53 +9114,6 @@ private theorem xi1115_descFactorial_three
     show n + 1 - 2 = n - 1 by omega]
   ring
 
-private theorem xi1115_mem_eq_one_of_coprime_card
-    {G : Type*} [Group G] [Finite G]
-    (A B : Subgroup G) (hcoprime : Nat.Coprime (Nat.card A) (Nat.card B))
-    {x : G} (hxA : x ∈ A) (hxB : x ∈ B) :
-    x = 1 := by
-  have horderA : orderOf x ∣ Nat.card A := by
-    simpa [Subgroup.orderOf_coe] using
-      (orderOf_dvd_natCard (⟨x, hxA⟩ : A))
-  have horderB : orderOf x ∣ Nat.card B := by
-    simpa [Subgroup.orderOf_coe] using
-      (orderOf_dvd_natCard (⟨x, hxB⟩ : B))
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes hcoprime horderA horderB)
-
-private theorem xi1115_cyclic_le_unique_partition_family
-    {G : Type*} [Group G]
-    (Family : Subgroup G → Prop)
-    (hpartition : ∀ x : G, x ≠ 1 →
-      ∃! T : Subgroup G, x ∈ T ∧ Family T)
-    {x : G} (hx : x ≠ 1)
-    {T V : Subgroup G}
-    (hxT : x ∈ T) (hTfamily : Family T)
-    (hxV : x ∈ V) (hVcyclic : IsCyclic V) :
-    V ≤ T := by
-  let : IsCyclic V := hVcyclic
-  rcases IsCyclic.exists_zpow_surjective (G := V) with ⟨v, hv⟩
-  have hvne : (v : G) ≠ 1 := by
-    intro hvone
-    obtain ⟨n, hn⟩ := hv ⟨x, hxV⟩
-    have hnval : (v : G) ^ n = x := congrArg Subtype.val hn
-    simp [hvone] at hnval
-    exact hx hnval.symm
-  obtain ⟨Tv, hvTv, _hTvUnique⟩ := hpartition (v : G) hvne
-  have hxTv : x ∈ Tv := by
-    obtain ⟨n, hn⟩ := hv ⟨x, hxV⟩
-    have hnval : (v : G) ^ n = x := congrArg Subtype.val hn
-    have hvpow : (v : G) ^ n ∈ Tv := Tv.zpow_mem hvTv.1 n
-    rwa [hnval] at hvpow
-  have hTvT : Tv = T :=
-    (hpartition x hx).unique ⟨hxTv, hvTv.2⟩ ⟨hxT, hTfamily⟩
-  intro y hyV
-  obtain ⟨n, hn⟩ := hv ⟨y, hyV⟩
-  have hnval : (v : G) ^ n = y := congrArg Subtype.val hn
-  have hypow : (v : G) ^ n ∈ Tv := Tv.zpow_mem hvTv.1 n
-  rw [hTvT, hnval] at hypow
-  exact hypow
-
 private theorem xi1115_cyclic_align_partition_middle
     {G : Type*} [Group G] [Finite G]
     (P U S A : Subgroup G)
@@ -10264,7 +9141,7 @@ private theorem xi1115_cyclic_align_partition_middle
     exact hane (Subtype.ext h)
   obtain ⟨T, haT, hTfamily⟩ := (hpartition' (a : G) haGne).exists
   have hAleT : A ≤ T :=
-    xi1115_cyclic_le_unique_partition_family Family hpartition'
+    cyclic_le_unique_partition_family Family hpartition'
       haGne haT hTfamily a.property hAcyclic
   rcases hTfamily with ⟨g, rfl⟩ | ⟨g, rfl⟩ | ⟨g, rfl⟩
   · exfalso
@@ -10272,7 +9149,7 @@ private theorem xi1115_cyclic_align_partition_middle
         (Nat.card (P.map (MulAut.conj g).toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hAPcoprime
-    exact haGne (xi1115_mem_eq_one_of_coprime_card A
+    exact haGne (hmem_eq_one_of_coprime_card A
       (P.map (MulAut.conj g).toMonoidHom) hcop a.property (hAleT a.property))
   · exact ⟨g, Subgroup.eq_of_le_of_card_ge hAleT (by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective,
@@ -10282,7 +9159,7 @@ private theorem xi1115_cyclic_align_partition_middle
         (Nat.card (S.map (MulAut.conj g).toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hAScoprime
-    exact haGne (xi1115_mem_eq_one_of_coprime_card A
+    exact haGne (hmem_eq_one_of_coprime_card A
       (S.map (MulAut.conj g).toMonoidHom) hcop a.property (hAleT a.property))
 
 private theorem xi1115_cyclic_align_partition_right
@@ -10448,7 +9325,7 @@ private theorem xi1115_conjClass_range_card_of_fusion_inverse
       have hxsq : x.1 ^ 2 = 1 := by
         simpa [pow_two] using (eq_inv_iff_mul_eq_one.mp hxinv)
       have hxone : x.1 = 1 :=
-        xi1115_eq_one_of_sq_eq_one_of_odd_card hodd x.1 hxsq
+        endpoint_eq_one_of_sq_eq_one_of_odd_card hodd x.1 hxsq
       exact x.2 (congrArg Subtype.val hxone)
     apply (Nat.card_eq_two_iff).2
     refine ⟨u, v, huv, ?_⟩
@@ -10487,7 +9364,7 @@ private theorem xi1115_conjClass_range_card_of_fusion_inverse
   have hcardSigma' : Nat.card (Set.range cls) * 2 = Nat.card X := by
     simpa only [Nat.card_eq_fintype_card, nsmul_eq_mul, Nat.cast_id] using hcardSigma
   simpa [X, cls] using hcardSigma'.trans
-    (xi1115_punctured_subgroup_card A)
+    (huppert_II_8_22_punctured_subgroup_card A)
 
 private theorem xi1115_fusion_inverse_of_conjClass_range_card
     {G : Type*} [Group G] [Finite G]
@@ -10513,7 +9390,7 @@ private theorem xi1115_fusion_inverse_of_conjClass_range_card
     have hxsq : x.1 ^ 2 = 1 := by
       simpa [pow_two] using (eq_inv_iff_mul_eq_one.mp hxinv)
     have hxone : x.1 = 1 :=
-      xi1115_eq_one_of_sq_eq_one_of_odd_card hodd x.1 hxsq
+      endpoint_eq_one_of_sq_eq_one_of_odd_card hodd x.1 hxsq
     exact x.2 (congrArg Subtype.val hxone)
   have hclsInv (x : X) : cls (invX x) = cls x := by
     apply ConjClasses.mk_eq_mk_iff_isConj.mpr
@@ -10550,7 +9427,7 @@ private theorem xi1115_fusion_inverse_of_conjClass_range_card
   have hpairCard :
       Nat.card (Set.range cls × Bool) = Nat.card X := by
     rw [Nat.card_prod]
-    have hXcard := xi1115_punctured_subgroup_card A
+    have hXcard := huppert_II_8_22_punctured_subgroup_card A
     change
       Nat.card (Set.range fun x : {x : A // (x : G) ≠ 1} =>
           ConjClasses.mk (x : G)) * Nat.card Bool =
@@ -10624,42 +9501,6 @@ private theorem xi1115_fusion_inverse_of_conjClass_range_card
     · rw [isConj_iff]
       exact ⟨w, hwinv x hxA⟩
 
-private theorem xi1115_conjugacy_orbit_card
-    {G : Type*} [Group G] [Finite G] (A : Subgroup G) :
-    Nat.card {W : Subgroup G // ∃ g : G,
-      W = A.map (MulAut.conj g).toMonoidHom} =
-      (Subgroup.normalizer (A : Set G)).index := by
-  classical
-  let : MulAction G (Subgroup G) := MulAction.compHom _ MulAut.conj
-  have horbit :
-      MulAction.orbit G A =
-        {W : Subgroup G | ∃ g : G,
-          W = A.map (MulAut.conj g).toMonoidHom} := by
-    ext W
-    constructor
-    · intro hW
-      rcases hW with ⟨g, rfl⟩
-      exact ⟨g, rfl⟩
-    · rintro ⟨g, rfl⟩
-      exact ⟨g, rfl⟩
-  have hstab : MulAction.stabilizer G A =
-      Subgroup.normalizer (A : Set G) := by
-    ext g
-    change g • A = A ↔ g ∈ Subgroup.normalizer (A : Set G)
-    rw [eq_comm, SetLike.ext_iff,
-      ← inv_mem_iff (G := G) (H := Subgroup.normalizer A),
-      Subgroup.mem_normalizer_iff, inv_inv]
-    exact
-      forall_congr' fun h =>
-        iff_congr Iff.rfl
-          ⟨fun ⟨a, b, c⟩ => c ▸ by simpa [mul_assoc] using b,
-            fun hh => ⟨(MulAut.conj g)⁻¹ h, hh,
-              MulAut.apply_inv_self G (MulAut.conj g) h⟩⟩
-  change Nat.card ↥{W : Subgroup G | ∃ g : G,
-    W = A.map (MulAut.conj g).toMonoidHom} = _
-  rw [← horbit, Nat.card_coe_set_eq,
-    ← MulAction.index_stabilizer G A, hstab]
-
 private theorem xi1115_conjugate_family_punctured_card
     {G : Type*} [Group G] [Finite G] (A : Subgroup G) :
     Nat.card (Σ W : {W : Subgroup G // ∃ g : G,
@@ -10678,10 +9519,10 @@ private theorem xi1115_conjugate_family_punctured_card
     Fintype.ofFinite _
   change Nat.card (Σ W : Family, {x : W.1 // (x : G) ≠ 1}) = _
   rw [Nat.card_sigma]
-  simp_rw [xi1115_punctured_subgroup_card, hWcard]
+  simp_rw [huppert_II_8_22_punctured_subgroup_card, hWcard]
   rw [Finset.sum_const, Finset.card_univ]
   change Fintype.card Family * (Nat.card A - 1) = _
-  rw [← Nat.card_eq_fintype_card, xi1115_conjugacy_orbit_card]
+  rw [← Nat.card_eq_fintype_card, conjugate_family_card]
 
 private theorem xi1115_conjugates_disjoint_of_TI
     {G : Type*} [Group G] (A : Subgroup G)
@@ -10982,101 +9823,6 @@ private theorem xi1115_pgl_charTwo_threeFamilyPartition
     V = V0.map e.toMonoidHom := (hmapBack V).symm
     _ = T0.map e.toMonoidHom := by rw [hV0eq]
     _ = T := rfl
-/-- A finite Frobenius complement contains at most one involution.  Both
-involutions would act as inversion on the kernel, and the conjugation action
-of the complement on the nontrivial kernel is faithful. -/
-private theorem xi1115_frobenius_complement_involutions_eq
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    (t u : D) (htorder : orderOf t = 2) (huorder : orderOf u = 2) :
-    t = u := by
-  let : F.Normal := hFrob.normal
-  have hconjInv : ∀ r : D, orderOf r = 2 → ∀ x : F,
-      (r : H) * (x : H) * (r : H)⁻¹ = (x⁻¹ : F) := by
-    intro r hrorder x
-    have hrne : r ≠ 1 := by
-      intro hr
-      subst r
-      simp at hrorder
-    have hrsqD : r ^ 2 = 1 := by
-      rw [← hrorder]
-      exact pow_orderOf_eq_one r
-    have hrsqH : (r : H) ^ 2 = 1 := by
-      simpa using congrArg Subtype.val hrsqD
-    let phi : MulAut F := MulAut.conjNormal (H := F) (r : H)
-    have hphi_sq : phi ^ 2 = 1 := by
-      change (MulAut.conjNormal (H := F) (r : H)) ^ 2 = 1
-      rw [← map_pow, hrsqH, map_one]
-    have hphi_involutive : Function.Involutive phi := by
-      intro y
-      have hy := congrArg (fun psi : MulAut F => psi y) hphi_sq
-      simpa [pow_two] using hy
-    have hphi_fixedPointFree : MonoidHom.FixedPointFree phi := by
-      intro y hy
-      have hyconj :
-          (r : H) * (y : H) * (r : H)⁻¹ = (y : H) := by
-        simpa [phi] using congrArg Subtype.val hy
-      have hycomm : (r : H) * (y : H) = (y : H) * (r : H) := by
-        have := congrArg (fun z : H => z * (r : H)) hyconj
-        simpa [mul_assoc] using this
-      have hycent : (y : H) ∈ elementCentralizerIn F (r : H) :=
-        ⟨y.property, Subgroup.mem_centralizer_singleton_iff.mpr hycomm.symm⟩
-      have hcent : elementCentralizerIn F (r : H) = ⊥ :=
-        (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-          hFrob.normal hFrob.isComplement').mp hFrob r hrne
-      have hybot : (y : H) ∈ (⊥ : Subgroup H) := by
-        simpa [hcent] using hycent
-      exact Subtype.ext (by simpa using hybot)
-    have hinv := hphi_fixedPointFree.coe_eq_inv_of_involutive hphi_involutive
-    simpa [phi] using congrArg Subtype.val (congrFun hinv x)
-  have htInv := hconjInv t htorder
-  have huInv := hconjInv u huorder
-  let v : D := t⁻¹ * u
-  by_contra htu
-  have hvne : v ≠ 1 := by
-    intro hv
-    apply htu
-    have := congrArg (fun z : D => t * z) hv
-    simpa [v, mul_assoc] using this.symm
-  obtain ⟨x, hx⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp hFrob.kernel_ne_bot
-  have hvcomm : (v : H) * (x : H) = (x : H) * (v : H) := by
-    have ht := htInv x
-    have hu := huInv x
-    have ht' : (t : H) * (x : H) * (t : H)⁻¹ = (x : H)⁻¹ := by
-      simpa using ht
-    have hu' : (u : H) * (x : H) * (u : H)⁻¹ = (x : H)⁻¹ := by
-      simpa using hu
-    have huMove : (u : H) * (x : H) = (x : H)⁻¹ * (u : H) := by
-      calc
-        (u : H) * (x : H) =
-            ((u : H) * (x : H) * (u : H)⁻¹) * (u : H) := by group
-        _ = (x : H)⁻¹ * (u : H) := by rw [hu']
-    have htMove : (t : H)⁻¹ * (x : H)⁻¹ =
-        (x : H) * (t : H)⁻¹ := by
-      calc
-        (t : H)⁻¹ * (x : H)⁻¹ =
-            (t : H)⁻¹ * ((t : H) * (x : H) * (t : H)⁻¹) := by rw [ht']
-        _ = (x : H) * (t : H)⁻¹ := by group
-    change ((t : H)⁻¹ * (u : H)) * (x : H) =
-      (x : H) * ((t : H)⁻¹ * (u : H))
-    calc
-      ((t : H)⁻¹ * (u : H)) * (x : H) =
-          (t : H)⁻¹ * ((x : H)⁻¹ * (u : H)) := by
-            rw [mul_assoc, huMove]
-      _ = (x : H) * ((t : H)⁻¹ * (u : H)) := by
-            rw [← mul_assoc, htMove, mul_assoc]
-  have hxcent : (x : H) ∈ elementCentralizerIn F (v : H) :=
-    ⟨x.property, Subgroup.mem_centralizer_singleton_iff.mpr hvcomm.symm⟩
-  have hcent : elementCentralizerIn F (v : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob v hvne
-  have hxbot : (x : H) ∈ (⊥ : Subgroup H) := by
-    simpa [hcent] using hxcent
-  apply hx
-  apply Subtype.ext
-  simpa using hxbot
 
 set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -11173,7 +9919,7 @@ private theorem xi1115_global_class_count_tail
             _ = g • ((g⁻¹ * zG * g) • a) := by rw [mul_smul]
             _ = g • a := by rw [hconjFix]
         have hga : g • a = a :=
-          (xi1115_frobeniusKernel_uniqueFixedPoint
+          (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
             htwo_transitive a b hab F hFrob z hzne (g • a)).mp
               (by simpa [zG] using hzFixGa)
         simpa [H0] using hga
@@ -11228,7 +9974,7 @@ private theorem xi1115_global_class_count_tail
       have hzFixKa' := hzFixKa
       rw [← hz0eq] at hzFixKa'
       have hka : k • a = a :=
-        (xi1115_frobeniusKernel_uniqueFixedPoint
+        (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
           htwo_transitive a b hab F hFrob zF hzFne (k • a)).mp
             (by simpa [zF] using hzFixKa')
       apply hk
@@ -11365,7 +10111,7 @@ private theorem xi1115_global_class_count_tail
         rw [Subgroup.card_map_of_injective (MulAut.conj g).injective,
           Subgroup.card_map_of_injective (MulAut.conj h).injective]
         exact hcop
-      exact xi1115_mem_eq_one_of_coprime_card
+      exact hmem_eq_one_of_coprime_card
         (U.map (MulAut.conj g).toMonoidHom)
         (V.map (MulAut.conj h).toMonoidHom) hcopMap hxU hxV
     intro i j hij g h
@@ -11518,7 +10264,7 @@ private theorem xi1115_global_class_count_tail
               have hnOne : 1 < 2 ^ f :=
                 Nat.one_lt_pow hf.ne' (by norm_num : 1 < (2 : ℕ))
               omega)).symm
-  exact xi1115_sharpTriple_of_card_eq_descFactorial
+  exact sharpTriple_of_card_eq_descFactorial
     hSharpCard hat_most_two_fixed_points
 
 set_option maxHeartbeats 800000 in
@@ -11939,7 +10685,7 @@ private theorem xi1115_nonsplit_centralizer_eq
       rw [hRangeEq] at htemp
       exact htemp
     have hpunctured : Nat.card X = Nat.card C - 1 := by
-      simpa [X] using xi1115_punctured_subgroup_card C
+      simpa [X] using huppert_II_8_22_punctured_subgroup_card C
     calc
       (Nat.card C - 1) * 2 = Nat.card X * 2 := by rw [hpunctured]
       _ = (Nat.card NonsplitClasses * Nat.card R) * 2 := by rw [hXcard]
@@ -11986,7 +10732,7 @@ private theorem xi1115_nonsplit_centralizer_eq
       rw [← hmapCentralizer]
       exact Subgroup.mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom
         (by rw [hCy]; exact hA_le_C hu0A)
-    obtain ⟨b0, hb0C, hb0A⟩ := _root_.IsConcreteLE.exists_of_lt hAltC
+    obtain ⟨b0, hb0C, hb0A⟩ := _root_.exists_mem_notMem_of_lt hAltC
     have hb0ne : (b0 : G) ≠ 1 := by
       intro hb0one
       apply hb0A
@@ -14873,7 +13619,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
       Nat.card Bcenter =
         Nat.card Icenter * Nat.card Dg := by
     exact
-      xi1115_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      lemma101_natCard_sup_eq_mul
         Icenter Dg hDg_normalizes_Icenter hIcenterDgDisjoint
   have hsnotBcenter : s ∉ Bcenter := by
     intro hsB
@@ -15056,7 +13802,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
         ∀ x : G, x ∈ Dg ↔ x • a = a ∧ x • b = b := by
       intro x
       simpa [H0, D, b', Dg] using
-        (xi1115_twoPointStabilizer_map_mem_iff a b hab x)
+        (twoPointStabilizer_map_mem_iff a b hab x)
     have hIcenterNe : Icenter ≠ ⊥ := by
       intro hbot
       have hone : Nat.card Icenter = 1 := by rw [hbot]; simp
@@ -15111,7 +13857,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
             x ∈ Dg ↔ x • a = a ∧ x • b = b := by
           intro x
           simpa [H0, D, b', Dg] using
-            (xi1115_twoPointStabilizer_map_mem_iff a b hab x)
+            (twoPointStabilizer_map_mem_iff a b hab x)
         have hsInvertsDg : ∀ x : G, x ∈ Dg →
             s * x * s⁻¹ = x⁻¹ := by
           rintro x ⟨d, hd, rfl⟩
@@ -15530,7 +14276,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
             x ∈ Dg ↔ x • a = a ∧ x • b = b := by
           intro x
           simpa [H0, D, b', Dg] using
-            (xi1115_twoPointStabilizer_map_mem_iff a b hab x)
+            (twoPointStabilizer_map_mem_iff a b hab x)
         have hsInvertsDg : ∀ x : G, x ∈ Dg →
             s * x * s⁻¹ = x⁻¹ := by
           rintro x ⟨d, hd, rfl⟩
@@ -15748,7 +14494,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
             z ∈ Dg ↔ z • a = a ∧ z • b = b := by
           intro z
           simpa [H0, D, b', Dg] using
-            (xi1115_twoPointStabilizer_map_mem_iff a b hab z)
+            (twoPointStabilizer_map_mem_iff a b hab z)
         have hsInvertsDg : ∀ z : G, z ∈ Dg →
             s * z * s⁻¹ = z⁻¹ := by
           rintro z ⟨d, hd, rfl⟩
@@ -15824,7 +14570,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
               apply Subtype.ext
               exact hxsq
             have hxDone : xD = 1 :=
-              xi1115_eq_one_of_sq_eq_one_of_odd_card hDgOdd xD hxDsq
+              endpoint_eq_one_of_sq_eq_one_of_odd_card hDgOdd xD hxDsq
             exact False.elim (hxne (congrArg Subtype.val hxDone))
         · intro z hzD
           apply Subgroup.mem_centralizer_singleton_iff.mpr
@@ -15856,7 +14602,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
             apply Subtype.ext
             exact hsq
           have hagenone : agen = 1 :=
-            xi1115_eq_one_of_sq_eq_one_of_odd_card hAOdd agen hsqA
+            endpoint_eq_one_of_sq_eq_one_of_odd_card hAOdd agen hsqA
           exact hx0ne (congrArg Subtype.val hagenone)
         have hwNe : w ≠ 1 := by
           intro hwone
@@ -16035,7 +14781,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
               apply Subtype.ext
               exact hzsq
             have zCone : zC = 1 :=
-              xi1115_eq_one_of_sq_eq_one_of_odd_card hCodd zC hzCsq
+              endpoint_eq_one_of_sq_eq_one_of_odd_card hCodd zC hzCsq
             exact hzne (congrArg Subtype.val zCone)
           obtain ⟨o, ho⟩ :=
             xi1115_stronglyReal_class_mem_codeRange
@@ -16361,7 +15107,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
         ∀ x : G, x ∈ Dg ↔ x • a = a ∧ x • b = b := by
       intro x
       simpa [H0, D, b', Dg] using
-        (xi1115_twoPointStabilizer_map_mem_iff a b hab x)
+        (twoPointStabilizer_map_mem_iff a b hab x)
     have hIcenterNe : Icenter ≠ ⊥ := by
       intro hbot
       have hone : Nat.card Icenter = 1 := by rw [hbot]; simp
@@ -17907,7 +16653,7 @@ public theorem huppert_XI_11_15_suzukiRecognition
       Nat.card G = ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
         rw [hGcardMain, hFcard]
       _ = Nat.card (SuzukiMatrixGroup m) := by
-        rw [xi1115_suzukiMatrixGroup_card_formula m hm]
+        rw [lemma114_suzukiMatrixGroup_card_formula m hm]
   have hPhiBijective : Function.Bijective Phi := by
     exact (Nat.bijective_iff_injective_and_card Phi).2
       ⟨hPhiInjective, hSuzukiCard⟩

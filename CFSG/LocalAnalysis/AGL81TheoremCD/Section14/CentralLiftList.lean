@@ -17,6 +17,8 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67ReeMain
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.Open.GriessSchurMultipliersMilestoneDefs
 import CFSG.Adapters.TauCetiExceptional.B1Exceptional
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -39,7 +41,7 @@ private theorem false_of_alternating_six (hK : CFSG.IsQuasisimple K) {n : ℕ} (
     (CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput) hK (by norm_num) e
   rw [ite_eq_left (Or.inl rfl)] at hdvd
   have hp3 : p = 3 :=
-    GL83.I243.CoverList.eq_three_of_dvd_twelve hp hp2 (hpZ.trans hdvd |>.trans (by norm_num))
+    eq_three_of_dvd_twelve hp hp2 (hpZ.trans hdvd |>.trans (by norm_num))
   exact hqZ (hp3 ▸ hpZ)
 
 private theorem false_of_alternating_ten (hK : CFSG.IsQuasisimple K) {n : ℕ} (hn : n = 10)
@@ -124,7 +126,7 @@ private theorem false_of_linTwo_ne_nine (hK : CFSG.IsQuasisimple K)
   obtain ⟨-, ⟨hM⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.SLClosed.psl_two_hopfMultiplier_of_mulEquiv
       (k := GaloisField Q.p Q.exponent) hk5 hk9 (e.trans eP).symm
-  have hdvd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess hK.1
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hK.1
     (MulEquiv.refl (K ⧸ Subgroup.center K))
   have hcardM : Nat.card (CFSG.Open.griessHopfMultiplier (K ⧸ Subgroup.center K)) =
       Nat.gcd 2 (Fintype.card (GaloisField Q.p Q.exponent) - 1) := by
@@ -227,7 +229,7 @@ private theorem false_of_linThree_four (hK : CFSG.IsQuasisimple K) (hq3 : q = 3)
       Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2) := e.trans eP
   obtain ⟨-, ⟨hM⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.SLClosed.psl_three_four_hopfMultiplier
-  have hdvd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess hK.1 eK
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hK.1 eK
   have hcardM : Nat.card (CFSG.Open.griessHopfMultiplier
       (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2))) = 48 := by
     rw [Nat.card_congr hM.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_prod,
@@ -404,7 +406,7 @@ private theorem false_of_J4 (hK : CFSG.IsQuasisimple K)
       change eN (QuotientGroup.mk x) = 1
       rw [h1, map_one]
   have hZ : Subgroup.center K = ⊥ := by
-    have h := CFSG.SectionRank.J4_perfect_odd_cover_trivial CFSG.SectionRank.j4OrderHyp
+    have h := CFSG.SectionRank.J4_perfect_odd_cover_trivial RankThree.OddKernel.j4OrderHyp
       π hπ (by rw [hker]) (by rw [hker]; exact hodd)
     rwa [hker] at h
   have hcard : Nat.card (Subgroup.center K) = 1 := by rw [hZ, Subgroup.card_bot]

@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -35,7 +36,7 @@ private theorem pCoreOf_commutator_mem_scriptQ {A Q D : Subgroup G} {c : G}
   have hWQ : Q ⊓ Subgroup.centralizer (D : Set G) ≤ Q := inf_le_left
   have hAW : A ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAQ hACD
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ hACD
   have hcW : Subgroup.zpowers c ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (hAW hcA)
@@ -59,7 +60,7 @@ private theorem pCoreOf_commutator_mem_scriptQ {A Q D : Subgroup G} {c : G}
       (Subgroup.centralizer_le_normalizer _)
   have hAU₀ : A ≤ Subgroup.normalizer (U₀ : Set G) := by
     rw [hU₀def]
-    exact GorensteinWalter.le_normalizer_commutator_of_le_normalizer A
+    exact normalizes_commutator_pair A
       (Q ⊓ Subgroup.centralizer (D : Set G)) (Subgroup.zpowers c) hAW hAc
   have hU₀idem : ⁅U₀, Subgroup.zpowers c⁆ = U₀ := by
     rw [hU₀def]
@@ -237,7 +238,7 @@ theorem exists_hyperplane_scriptQZero (h : Conf685 A c L Y S)
   set D := S ⊓ L with hDdef
   have hY4 : Y ∈ scriptY4 A (lB A) := h.mem_y.prop.1
   have hQmem : Q ∈ scriptQ A (lB A) :=
-    ProofVB167.pCoreOf_mem_scriptQ_of_cover h.sec15R.toSec14Std h.item1444 h.item146 h.bot
+    Sec17.Proof17Q0.pCoreOf_mem_scriptQ_of_cover h.sec15R.toSec14Std h.item1444 h.item146 h.bot
       h.concl142 hY4 hcov
   obtain ⟨hQpi, hAQ, -⟩ := mem_scriptQ_iff.mp hQmem
   have hQ3 : ¬ 3 ∣ Nat.card ↥Q := (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQpi

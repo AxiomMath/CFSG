@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourPinOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.U34InvolCentFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourInnerTwo
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem pin_one_U34_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hAM : ¬ A ≤ pCoreOf 2 D.M := by
     intro hle
@@ -45,7 +46,7 @@ theorem pin_one_U34_19 (D : Data G)
       hLM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅L, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hLN'
+      exact F112W.commutator_le_self_of_le_normalizer hLN'
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   have hAQ : ¬ A ≤ Q := by
     intro hle
@@ -76,7 +77,7 @@ theorem pin_one_U34_19 (D : Data G)
   have hZ : A ⊓ centerOf (E3.wClos V₀ 2 Q) ≠ ⊥ :=
     inf_centerOf_wClos_two_ne_bot_19 h.hyp.hyp125 hm hsp hN2 hHM hQH hHQ hQT hAH hAgamma hAM
       hAQ (by rw [hqH]; norm_num) hC2 hP5
-  obtain ⟨v, hvA, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨v, hvA, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hvv : v * v = 1 := by simpa [pow_two] using hAel.2 v hvA
   have hQn : Q ≤ Subgroup.normalizer ((D.T ⊓ L : Subgroup G) : Set G) := by
     intro q hq
@@ -114,7 +115,7 @@ theorem pin_one_U34_19 (D : Data G)
   let uL : ↥L := ⟨u, huL⟩
   have hubar : (uL : Bar2 L) * (uL : Bar2 L) = 1 := by
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-    exact (CFSG.mem_openPCoreOf_iff (uL * uL)).mp huu
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (uL * uL)).mp huu
   obtain ⟨xbar, hxo, hxc⟩ := hU5 (Bar2 L) hU3 (uL : Bar2 L) hubar
   obtain ⟨xL, rfl⟩ := QuotientGroup.mk_surjective xbar
   have hxH : (xL : G) ∈ H := Subgroup.mem_sup_left xL.2
@@ -122,14 +123,14 @@ theorem pin_one_U34_19 (D : Data G)
     have h1 : ((xL ^ 5 : ↥L) : Bar2 L) = 1 := by
       rw [QuotientGroup.mk_pow, ← hxo, pow_orderOf_eq_one]
     rw [QuotientGroup.eq_one_iff] at h1
-    have h2 := (CFSG.mem_openPCoreOf_iff (xL ^ 5)).mpr h1
+    have h2 := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (xL ^ 5)).mpr h1
     rw [Subgroup.coe_pow] at h2
     exact hO2LQ h2
   have hxQ : (xL : G) ∉ Q := by
     intro hxQ
     have h1 : (xL : G) ∈ pCoreOf 2 L := hLQ (Subgroup.mem_inf.mpr ⟨xL.2, hxQ⟩)
     have h2 : ((xL : ↥L) : Bar2 L) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff xL).mp h1)
+      (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff xL).mp h1)
     rw [h2, orderOf_one] at hxo
     omega
   have hux : u * (xL : G) * u⁻¹ * (xL : G)⁻¹ ∈ pCoreOf 2 L := by
@@ -138,7 +139,7 @@ theorem pin_one_U34_19 (D : Data G)
         QuotientGroup.mk_inv, ← hxc]
       group
     rw [QuotientGroup.eq_one_iff] at h1
-    exact (CFSG.mem_openPCoreOf_iff _).mpr h1
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr h1
   have hvx : v * (xL : G) * v⁻¹ * (xL : G)⁻¹ ∈ Q := by
     rw [← huq]
     have h1 : (xL : G) * q⁻¹ * (xL : G)⁻¹ ∈ Q :=
@@ -171,8 +172,8 @@ theorem gap19_4_PinRoot_holds
   have h5sig : 5 ∈ D.sig := h.p_eq ▸ h.hyp.hp
   have hsp : IsStronglyPEmbedded 5 D.M :=
     UC6S846.sp_of_mem_sig hSg (UC6S846.not_solvable_of_mem_calC h.hyp.hL.1) h5sig
-  have hO2L : pCoreOf 2 L ≤ pCoreOf 2 D.M := UC22.P22s.pCoreOf_le_of_isSubnormal hLc.1
-  have hO2K : pCoreOf 2 K ≤ pCoreOf 2 D.M := UC22.P22s.pCoreOf_le_of_isSubnormal h.hK.1
+  have hO2L : pCoreOf 2 L ≤ pCoreOf 2 D.M := H13.A5.pCoreOf_two_le_of_subnormal hLc.1
+  have hO2K : pCoreOf 2 K ≤ pCoreOf 2 D.M := H13.A5.pCoreOf_two_le_of_subnormal h.hK.1
   have hJM : J ≤ D.M := by
     rcases hJ with ⟨rfl | rfl, -⟩ | ⟨rfl, -⟩
     · exact hLM
@@ -185,7 +186,7 @@ theorem gap19_4_PinRoot_holds
       hJM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅J, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+      exact F112W.commutator_le_self_of_le_normalizer hJN
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   by_cases hLN : (L.subgroupOf D.M).Normal
   ·
@@ -203,7 +204,7 @@ theorem gap19_4_PinRoot_holds
       intro F hFM hTF hFA hle
       apply hFA
       have h1 : ⁅F, A⁆ ≤ F :=
-        CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer (hAT.trans hTF)
+        F112W.commutator_le_self_of_le_normalizer (hAT.trans hTF)
       exact (le_inf h1 hle).trans (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hFM)
     have htriv : ∀ F : Subgroup G, ((J = L ∧ F = K) ∨ (J = K ∧ F = L)) →
         ⁅F, A⁆ ≤ pCoreOf 2 F → False := by
@@ -222,10 +223,10 @@ theorem gap19_4_PinRoot_holds
         intro hle
         apply hJA
         have h1 : ⁅J, A⁆ ≤ J :=
-          CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer (hAT.trans hTJ)
+          F112W.commutator_le_self_of_le_normalizer (hAT.trans hTJ)
         have h2 : ⁅J, pCoreOf 2 (L ⊔ K ⊔ D.T)⁆ ≤ pCoreOf 2 (L ⊔ K ⊔ D.T) := by
           rw [Subgroup.commutator_comm]
-          exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer
+          exact F112W.commutator_le_self_of_le_normalizer
             (hJX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
         have h3 : ⁅J, A⁆ ≤ pCoreOf 2 J :=
           (le_inf h1 ((Subgroup.commutator_mono le_rfl hle).trans h2)).trans

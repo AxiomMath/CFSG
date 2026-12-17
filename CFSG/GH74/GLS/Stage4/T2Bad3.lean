@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.RestCases
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage4.T2Cent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +77,7 @@ theorem t2_bad3 (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hBad : C
     have hdvd : orderOf (f y) ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one (by
       rw [← map_pow, hk, map_one])
     exact Odd.of_dvd_nat (Odd.pow (by decide)) hdvd
-  exact t2C_odd_mem_of_index_two hSet.index_two hxC₁ hxodd
+  exact mem_of_relIndex_eq_two_of_odd hSet.index_two hxC₁ hxodd
 
 theorem t2_card3 (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hBad : Ch6Bad3 G) :
     (Nat.card G).factorization 3 = (Nat.card (centralizer ({z} : Set G))).factorization 3 := by

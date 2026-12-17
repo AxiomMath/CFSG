@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinParts
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -28,13 +29,13 @@ theorem sylow_R (hl : d.LinCtx) (k : d.Know12) (c : d.CaseBData) :
   have htD := hd.t_mem_normalizer_D
   have htS : d.t ∈ normalizer (c.S : Set G) := by
     rw [hSeq]
-    exact Common.mem_normalizer_sup htE htD
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes htE htD
   have htt : d.t * d.t = 1 := by rw [← sq, ← hd.t_two, pow_orderOf_eq_one]
   have hS2 : IsPGroup 2 c.S := c.S_syl.isPGroup
   have hP2 : IsPGroup 2 (c.S ⊔ zpowers d.t : Subgroup G) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hS2
     have hz : Nat.card (zpowers d.t) = 2 := by rw [Nat.card_zpowers, hd.t_two]
-    have hcard := Common.card_sup_mul_card_inf_eq (A := c.S) (B := zpowers d.t)
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := c.S) (B := zpowers d.t)
       (zpowers_le.2 htS)
     have hdvd : Nat.card (c.S ⊔ zpowers d.t : Subgroup G) ∣ 2 ^ (n + 1) := by
       refine Dvd.intro (Nat.card (c.S ⊓ zpowers d.t : Subgroup G)) ?_
@@ -48,8 +49,8 @@ theorem sylow_R (hl : d.LinCtx) (k : d.Know12) (c : d.CaseBData) :
   obtain ⟨Q, hQ⟩ := hP2'.exists_le_sylow
   refine ⟨(Q : Subgroup (normalizer (d.D : Set G))).map (normalizer (d.D : Set G)).subtype,
     ⟨Q, rfl⟩, fun x hx => ?_, ?_⟩
-  · exact ⟨⟨x, hSD hx⟩, hQ (mem_subgroupOf.2 (mem_sup_left hx)), rfl⟩
-  · exact ⟨⟨d.t, htD⟩, hQ (mem_subgroupOf.2 (mem_sup_right (mem_zpowers _))), rfl⟩
+  · exact ⟨⟨x, hSD hx⟩, hQ (mem_subgroupOf.2 (Subgroup.mem_sup_left hx)), rfl⟩
+  · exact ⟨⟨d.t, htD⟩, hQ (mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_zpowers _))), rfl⟩
 
 end Data
 

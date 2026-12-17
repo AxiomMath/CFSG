@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec5.Items52
 import CFSG.RankThree.PartTwo.Sec5.Faithful
 import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem rank3II_5_5 {A S : Subgroup G} (h : SectionFiveHyp A S)
     exact Subgroup.mem_top g
   have hfaith : S ⊓ Subgroup.centralizer (P : Set G) = ⊥ := rank3II_5_3 h
   have hBel : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le h.elemAbelian hBA
-  have hB3' : IsPGroup 3 B := isPGroup_of_isElemAbelian hBel
+  have hB3' : IsPGroup 3 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBel
   have hBcen : B ≤ Subgroup.centralizer (B : Set G) := fun b hb =>
     Subgroup.mem_centralizer_iff.mpr fun c hc =>
       congrArg Subtype.val (hBel.1.is_comm.comm ⟨c, hc⟩ ⟨b, hb⟩)
@@ -38,7 +40,7 @@ theorem rank3II_5_5 {A S : Subgroup G} (h : SectionFiveHyp A S)
   have hBnorm : B ≤ Subgroup.normalizer
       ((P ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) := fun b hb =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hNP b, normalizer_le_normalizer_centralizer B (Subgroup.le_normalizer hb)⟩
+      ⟨hNP b, normalizer_le_centralizer_normalizer B (Subgroup.le_normalizer hb)⟩
   have hQ3 : IsPGroup 3 Q := IsPGroup.to_sup_of_normal_left' (hP3.to_le inf_le_left) hB3' hBnorm
   have hQB : Q ≤ Subgroup.centralizer (B : Set G) := sup_le inf_le_right hBcen
   obtain ⟨D, hBD, hDQ, hD3, hDnorm, hDfaith⟩ :=
@@ -49,14 +51,14 @@ theorem rank3II_5_5 {A S : Subgroup G} (h : SectionFiveHyp A S)
     have hsB : s ∈ Subgroup.normalizer (B : Set G) := Subgroup.centralizer_le_normalizer _ hs.2
     exact Subgroup.inf_normalizer_le_normalizer_sup _ B
       ⟨Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hNP s, normalizer_le_normalizer_centralizer B hsB⟩, hsB⟩
+        ⟨hNP s, normalizer_le_centralizer_normalizer B hsB⟩, hsB⟩
   have hSBD : S ⊓ Subgroup.centralizer (B : Set G) ≤ Subgroup.normalizer (D : Set G) :=
     fun s hs => hDnorm s (hSBQ hs) hs.2
   have hfaithQ : ∀ K : Subgroup G, K ≤ S ⊓ Subgroup.centralizer (B : Set G) →
       K ≤ Subgroup.centralizer (Q : Set G) → K = ⊥ := by
     intro K hKS hKQ
     have hK3 : ¬ 3 ∣ Nat.card K :=
-      Source.not_three_dvd_card_of_isPGroup_two (h.isPGroup.to_le (hKS.trans inf_le_left))
+      not_three_dvd_of_isPGroup_two (h.isPGroup.to_le (hKS.trans inf_le_left))
     have hPB3 : IsPGroup 3 ((P ⊔ B : Subgroup G)) :=
       IsPGroup.to_sup_of_normal_left' hP3 hB3' (fun b _ => hNP b)
     have hKT : K ≤ Subgroup.normalizer ((P ⊔ B : Subgroup G) : Set G) := fun k hk =>
@@ -73,7 +75,7 @@ theorem rank3II_5_5 {A S : Subgroup G} (h : SectionFiveHyp A S)
     exact le_bot_iff.mp hKC
   have hfaithD : ∀ K : Subgroup G, K ≤ S ⊓ Subgroup.centralizer (B : Set G) →
       K ≤ Subgroup.centralizer (D : Set G) → K = ⊥ := fun K hKS hKD =>
-    hfaithQ K hKS (hDfaith K (Source.not_three_dvd_card_of_isPGroup_two
+    hfaithQ K hKS (hDfaith K (not_three_dvd_of_isPGroup_two
       (h.isPGroup.to_le (hKS.trans inf_le_left))) (hKS.trans hSBQ) hKD)
   have hcopD : Nat.Coprime 2 (Nat.card D) := by
     obtain ⟨k, hk⟩ := hD3'.exists_card_eq

@@ -50,7 +50,7 @@ theorem comm_of_mem_gnImg {s : X} (hs : QuotientGroup.mk' (gnC T) s ∈ gnImg T 
   have hzV : z ∈ gnV T := Subgroup.subset_normalClosure hz
   have h1 : t * z = z * t :=
     Subgroup.mem_centralizer_iff.1
-      (A4.centerOf_le_centralizer T (A4.omegaOneCenterOf_le_centerOf T hz)) t ht
+      (A4.centerOf_le_centralizer T (Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz)) t ht
   have h2 : z * c = c * z := Subgroup.mem_centralizer_iff.1 hc' z hzV
   have hcz : c * z * c⁻¹ = z := by
     rw [mul_inv_eq_iff_eq_mul]; exact h2.symm

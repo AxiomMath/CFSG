@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.LocalCor97
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -403,7 +404,7 @@ theorem root_le_normalizer [Finite G] {i j i' j' k : ℤ} (hi' : 1 ≤ i') (hii'
     have h1 : root k ≤ Cor97.Zij root i' j' := Cor97.le_Zij hkV'
     rw [← heq] at h1
     exact (D.root_le_Zij_iff hi hij hj hk).1 h1
-  obtain ⟨x₀, hx₀V', hx₀n, hx₀V⟩ := exists_mem_normalizer_of_lt hp' hlt
+  obtain ⟨x₀, hx₀V', hx₀n, hx₀V⟩ := kx_exists_mem_normalizer_not_mem_of_lt hp' hlt
   by_cases hkN : root k ≤ normalizer (Cor97.Zij root i j : Set G) ⊓ Cor97.Zij root i' j'
   · exact hkN.trans inf_le_left
   · exfalso

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModU
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModR
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem app_ne_zero_of_oPts {C : Coding ↥V} (m : MulAut ↥V) {p : ℕ} (hp : 
     (C.cB m).app p ≠ 0 := by
   intro h0
   have := C.cB_app_injective m (oPts_lt p hp) (by norm_num : 0 < 64)
-    (by rw [h0, B6.app_zero])
+    (by rw [h0, KS.C7214.app_zero])
   exact oPts_ne_zero p hp this
 
 theorem pn_comp_app
@@ -62,16 +63,16 @@ theorem pn_comp_app
       left_inv := fun p => Subtype.ext (by
         show pn ((C.cB ((m⁻¹ : ↥h.hyp.MVbar) : MulAut ↥V)).app (pn ((C.cB m).app p))) = p
         rw [pn_comp_app h hC (m⁻¹).2 p.2, Subgroup.coe_inv, inv_mul_cancel, C.cB_one,
-          B6.id_app _ (oPts_lt _ p.2), pn_oPts _ p.2])
+          KS.S1277Q.id_app _ (oPts_lt _ p.2), pn_oPts _ p.2])
       right_inv := fun p => Subtype.ext (by
         show pn ((C.cB (m : MulAut ↥V)).app (pn ((C.cB ((m⁻¹ : ↥h.hyp.MVbar) :
           MulAut ↥V)).app p))) = p
         rw [pn_comp_app h hC m.2 p.2, Subgroup.coe_inv, mul_inv_cancel, C.cB_one,
-          B6.id_app _ (oPts_lt _ p.2), pn_oPts _ p.2]) }
+          KS.S1277Q.id_app _ (oPts_lt _ p.2), pn_oPts _ p.2]) }
   map_one' := by
     ext p
     show pn ((C.cB 1).app p) = p
-    rw [C.cB_one, B6.id_app _ (oPts_lt _ p.2), pn_oPts _ p.2]
+    rw [C.cB_one, KS.S1277Q.id_app _ (oPts_lt _ p.2), pn_oPts _ p.2]
   map_mul' m n := by
     ext p
     show pn ((C.cB ((m : MulAut ↥V) * n)).app p) =

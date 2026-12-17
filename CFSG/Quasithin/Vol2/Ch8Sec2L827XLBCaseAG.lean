@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XLBCaseA
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XLBCaseAGK
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,10 +106,6 @@ theorem rep_mul_eq_of_mul_eq_caseAG {W : Type} [AddCommGroup W] [Module (ZMod 2)
   have e : a * b = o * (c * d) := Subtype.ext h
   rw [e, rep_mul_caseAG, rep_eq_one_of_mem_O_caseAG hR ho, one_mul]
 
-theorem coe_commutator_sub_caseAG {X : Subgroup G} (a b : ↥X) :
-    ((⁅a, b⁆ : ↥X) : G) = ⁅(a : G), (b : G)⁆ :=
-  rfl
-
 theorem caseA_core {G : Type} [Group G] [Finite G] {T X K U V X₁ W₀ W₁ : Subgroup G} {v : G}
     (h : CFSG.Quasithin.H13.L827X.LBDefs.XiHyp T X K U V X₁ W₀ W₁ v)
     {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W]
@@ -125,7 +122,7 @@ theorem caseA_core {G : Type} [Group G] [Finite G] {T X K U V X₁ W₀ W₁ : S
   obtain ⟨hKne, hKperf, -, -⟩ := hK
   have hKN : K ≤ Subgroup.normalizer (X : Set G) := Subgroup.le_normalizer.trans hNKX
   have hXΛ : X ≤ Λ := hXK.trans hKΛ
-  have hOΛ : pCoreOf 2 X ≤ Λ := (CFSG.Quasithin.RonanD33.pCoreOf_le X).trans hXΛ
+  have hOΛ : pCoreOf 2 X ≤ Λ := (StandardType.RCKC1.rckGL1_pCoreOf_le X).trans hXΛ
   have hYΛ : XiY X ≤ Λ :=
     sup_le (Subgroup.commutator_le.mpr fun a ha b hb =>
       Λ.mul_mem (Λ.mul_mem (Λ.mul_mem (hXΛ ha) (hXΛ hb)) (Λ.inv_mem (hXΛ ha))) (Λ.inv_mem (hXΛ hb)))
@@ -133,7 +130,7 @@ theorem caseA_core {G : Type} [Group G] [Finite G] {T X K U V X₁ W₀ W₁ : S
   have hYX : XiY X ≤ X :=
     sup_le (Subgroup.commutator_le.mpr fun a ha b hb =>
       X.mul_mem (X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb))
-      (CFSG.Quasithin.RonanD33.pCoreOf_le X)
+      (StandardType.RCKC1.rckGL1_pCoreOf_le X)
   have hvv : v * v = 1 := by rw [← pow_two]; exact hVsq v hvV
   have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
   have hvN : v ∈ Subgroup.normalizer (X : Set G) := hTN (hVT hvV)
@@ -253,14 +250,14 @@ theorem caseA_core {G : Type} [Group G] [Finite G] {T X K U V X₁ W₀ W₁ : S
   have hZp : ((τ zΛ : W ≃ₗ[ZMod 2] W).toLinearMap) ^ p = 1 := by
     have hzp : ((zΛ ^ p : Λ) : G) ∈ pCoreOf 2 X := by
       have h1 := pow_mem_of_mem_Yof hS hzY
-      rw [Subgroup.mem_subgroupOf, SubgroupClass.coe_pow, coe_commutator_sub_caseAG] at h1
+      rw [Subgroup.mem_subgroupOf, SubgroupClass.coe_pow, commutator_coe] at h1
       rw [SubgroupClass.coe_pow]
       exact h1
     rw [rep_pow_caseAG, rep_eq_one_of_mem_O_caseAG hR hzp]
   have hZA : (τ zΛ : W ≃ₗ[ZMod 2] W).toLinearMap * (τ yΛ : W ≃ₗ[ZMod 2] W).toLinearMap =
       (τ yΛ : W ≃ₗ[ZMod 2] W).toLinearMap * (τ zΛ : W ≃ₗ[ZMod 2] W).toLinearMap := by
     have hc := comm_mem_of_mem_Yof hS hzY y
-    rw [Subgroup.mem_subgroupOf, coe_commutator_sub_caseAG] at hc
+    rw [Subgroup.mem_subgroupOf, commutator_coe] at hc
     have hoΛ : ⁅⁅(y : G), (b : G)⁆, (y : G)⁆ ∈ Λ := hOΛ hc
     exact rep_mul_eq_of_mul_eq_caseAG hR (a := zΛ) (b := yΛ) (c := yΛ) (d := zΛ)
       (o := ⟨⁅⁅(y : G), (b : G)⁆, (y : G)⁆, hoΛ⟩) hc (by
@@ -271,7 +268,7 @@ theorem caseA_core {G : Type} [Group G] [Finite G] {T X K U V X₁ W₀ W₁ : S
   have hZB : (τ zΛ : W ≃ₗ[ZMod 2] W).toLinearMap * (τ bΛ : W ≃ₗ[ZMod 2] W).toLinearMap =
       (τ bΛ : W ≃ₗ[ZMod 2] W).toLinearMap * (τ zΛ : W ≃ₗ[ZMod 2] W).toLinearMap := by
     have hc := comm_mem_of_mem_Yof hS hzY b
-    rw [Subgroup.mem_subgroupOf, coe_commutator_sub_caseAG] at hc
+    rw [Subgroup.mem_subgroupOf, commutator_coe] at hc
     have hoΛ : ⁅⁅(y : G), (b : G)⁆, (b : G)⁆ ∈ Λ := hOΛ hc
     exact rep_mul_eq_of_mul_eq_caseAG hR (a := zΛ) (b := bΛ) (c := bΛ) (d := zΛ)
       (o := ⟨⁅⁅(y : G), (b : G)⁆, (b : G)⁆, hoΛ⟩) hc (by

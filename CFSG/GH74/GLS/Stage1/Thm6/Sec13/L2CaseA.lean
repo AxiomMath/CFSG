@@ -37,7 +37,7 @@ theorem card_Hs_cases [Finite G] :
       have := Subgroup.card_le_of_le this
       rw [c.c2.c3.out.card_EV] at this
       omega
-    obtain ⟨t, htT, htH⟩ := IsConcreteLE.not_le_iff_exists.1 hTH
+    obtain ⟨t, htT, htH⟩ := not_le_iff_exists_mem_notMem.1 hTH
     have hne : H.relIndex (H ⊔ T) ≠ 1 := by
       intro h1
       rw [relIndex_eq_one] at h1

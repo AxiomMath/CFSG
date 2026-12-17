@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicRootR
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Roots
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Tests
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.SporSch.Co2M.Chains2049
 
 public section
 
@@ -157,7 +159,7 @@ theorem rep_co2X₀ {j : ℕ} (hj : j < 3) : Rep 2300 (co2Xs.getD j #[]) (co2X�
   · simp only [co2Xs, co2X₀, List.getD_cons_zero]
     exact rep_z
   · simp only [co2Xs, co2X₀, List.getD_cons_succ, List.getD_cons_zero]
-    exact rep_t
+    exact CertificateChecks.KernelSporSch.Co2M.repK_t
   · simp only [co2Xs, co2X₀, List.getD_cons_succ, List.getD_cons_zero]
     exact rep_u
 
@@ -172,13 +174,13 @@ theorem card_co2X₀ {j : ℕ} (hj : j < 3) :
   interval_cases j
   · change (Nat.card ↥(co2P ⊓ centralizer {locZ})).factorization 2 = 18
     rw [card_centralizer_locZ, show (743178240 : ℕ) = 2 ^ 18 * 2835 by norm_num,
-      factorization_two_pow_mul 18 2835 (by decide)]
+      factorization_two_mul 18 2835 (by decide)]
   · change (Nat.card ↥(co2P ⊓ centralizer {locT})).factorization 2 = 17
     rw [card_centralizer_locT, show (41287680 : ℕ) = 2 ^ 17 * 315 by norm_num,
-      factorization_two_pow_mul 17 315 (by decide)]
+      factorization_two_mul 17 315 (by decide)]
   · change (Nat.card ↥(co2P ⊓ centralizer {locU})).factorization 2 = 15
     rw [card_centralizer_locU, show (1474560 : ℕ) = 2 ^ 15 * 45 by norm_num,
-      factorization_two_pow_mul 15 45 (by decide)]
+      factorization_two_mul 15 45 (by decide)]
 
 set_option maxRecDepth 100000 in
 theorem co2_yCensus17R {L : ℕ → ℕ} {pxs : List ℕ} {rs : List RootR}

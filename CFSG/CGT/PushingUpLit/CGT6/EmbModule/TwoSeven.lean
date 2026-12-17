@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModDefs
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.NormMap
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

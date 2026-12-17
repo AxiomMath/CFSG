@@ -6,6 +6,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -110,16 +111,6 @@ set_option exponentiation.threshold 1024 in
 theorem testBit_m1024 (k : ℕ) : m1024.testBit k = decide (k < 1024) := by
   rw [m1024, Nat.testBit_two_pow_sub_one]
 
-theorem testBit_beq_land_one (e z : ℕ) : Nat.beq (Nat.land (Nat.shiftRight e z) 1) 1 = e.testBit z := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((e >>> z) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  cases h : Nat.beq (e / 2 ^ z % 2) 1
-  · have := Nat.ne_of_beq_eq_false h
-    simp [this]
-  · have := Nat.eq_of_beq_eq_true h
-    simp [this]
-
 theorem faOK_iff {FA AT RT o : ℕ} (h : faOK FA AT RT o = true) (κ : ℕ) :
     (fld FA (1024 * o) m1024).testBit κ = true ↔ κ < 1024 ∧ aAct AT κ (vO RT o) = vO RT o := by
   rw [faOK, Nat.beq_eq] at h
@@ -132,8 +123,6 @@ theorem fbOK_iff {FB BT z : ℕ} (h : fbOK FB BT z = true) (κ : ℕ) :
 
 theorem vO_lt (RT o : ℕ) : vO RT o < 2 ^ 16 :=
   Nat.and_lt_two_pow _ (by norm_num : (65535 : ℕ) < 2 ^ 16)
-
-theorem emb_lt' (z : ℕ) : emb z < 2 ^ 9 := colsAct_lt (cs := embCols) (w := 9) (by decide) z
 
 theorem faOK_iff_actK {FA AT RT o : ℕ} {GC : List (List ℕ)} (h : faOK FA AT RT o = true)
     (h0 : at0OK AT GC = true) (hrows : ∀ t < 10, atOK AT GC t = true)
@@ -153,9 +142,9 @@ theorem fbOK_iff_actK {FB BT z : ℕ} {BG : List (List ℕ)} (h : fbOK FB BT z =
   rw [fbOK_iff h]
   constructor
   · rintro ⟨hκ, hfix⟩
-    exact ⟨hκ, by rwa [← bAct_eq_actK h0 hrows hBG κ hκ _ (emb_lt' z)]⟩
+    exact ⟨hκ, by rwa [← bAct_eq_actK h0 hrows hBG κ hκ _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z)]⟩
   · rintro ⟨hκ, hfix⟩
-    exact ⟨hκ, by rwa [bAct_eq_actK h0 hrows hBG κ hκ _ (emb_lt' z)]⟩
+    exact ⟨hκ, by rwa [bAct_eq_actK h0 hrows hBG κ hκ _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z)]⟩
 
 @[expose] noncomputable def cuN (FB e n : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => Nat) m1024
@@ -172,7 +161,7 @@ theorem testBit_cuN (FB e κ : ℕ) : ∀ n, (cuN FB e n).testBit κ = true ↔
     change (Nat.land (cuN FB e n) (bif Nat.beq (Nat.land (Nat.shiftRight e n) 1) 1 then
       fld FB (1024 * n) m1024 else m1024)).testBit κ = true ↔ _
     change (cuN FB e n &&& _).testBit κ = true ↔ _
-    rw [Nat.testBit_and, Bool.and_eq_true, testBit_cuN FB e κ n, testBit_beq_land_one]
+    rw [Nat.testBit_and, Bool.and_eq_true, testBit_cuN FB e κ n, beq_bit]
     constructor
     · rintro ⟨⟨hκ, hz⟩, hn⟩
       refine ⟨hκ, fun z hz' he => ?_⟩

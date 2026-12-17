@@ -57,17 +57,6 @@ theorem le_centralizer_of_mem_zStarOf {H T : Subgroup G} {z : G} (hz : z ∈ zSt
   exact h6
 
 
-theorem comm_of_sq_eq_one {A : Subgroup G} (hA : ∀ x ∈ A, x * x = 1) {x y : G} (hx : x ∈ A)
-    (hy : y ∈ A) : x * y = y * x := by
-  have h1 := hA (x * y) (A.mul_mem hx hy)
-  have h2 := hA x hx
-  have h3 := hA y hy
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right h2
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right h3
-  have h4 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, hxi, hyi] at h4
-  exact h4.symm
-
 theorem eq_one_or_eq_of_isPGroup {B : Subgroup G} (hB : IsPGroup 2 B) {z : G}
     (hnosq : ∀ b ∈ B, b * b ≠ z)
     (hinv : ∀ c ∈ B, c * c = 1 → c ≠ 1 → c ≠ z → False) :

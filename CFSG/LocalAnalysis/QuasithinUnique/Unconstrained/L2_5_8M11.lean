@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L2p
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6Out
 public import CFSG.Sporadic.Schreier.M11
 public import Certificates.Certificate110
-public import Certificates.Certificate2191
 public import Certificates.Certificate3120
 public import Certificates.Certificate4154
 public import CFSG.CGT.Timmesfeld75.L2Pair
@@ -14,7 +13,6 @@ public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
@@ -23,8 +21,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Sylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFacts
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -159,25 +160,6 @@ theorem normalizer_le_P0
     (Subgroup.mem_normalizer_iff.mp hg gb).mp (mem_P0.mpr sb_mem_P0L)
   exact mem_P0.mpr (normProp_all g.1 g.2 (mem_P0.mp h1) (mem_P0.mp h2))
 
-theorem mem_normalizer_of_conj_le {X : Type} [Group X] [Finite X] {F : Subgroup X} {w : X}
-    (h : ∀ f ∈ F, w * f * w⁻¹ ∈ F) : w ∈ Subgroup.normalizer (F : Set X) := by
-  have hle : F.map (MulAut.conj w).toMonoidHom ≤ F := by
-    rintro _ ⟨f, hf, rfl⟩
-    exact h f hf
-  have hcard : Nat.card (F.map (MulAut.conj w).toMonoidHom) = Nat.card F :=
-    Subgroup.card_map_of_injective (MulAut.conj w).injective
-  have heq : F.map (MulAut.conj w).toMonoidHom = F :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro f
-  refine ⟨h f, fun hf => ?_⟩
-  have hf' : w * f * w⁻¹ ∈ F.map (MulAut.conj w).toMonoidHom := by
-    rw [heq]
-    exact hf
-  obtain ⟨f', hf'F, hf'f⟩ := hf'
-  have : f' = f := (MulAut.conj w).injective hf'f
-  rwa [← this]
-
 theorem four_P0 :
     ∀ F : Subgroup MG, F ≤ P0 → IsFourSubgroup F →
     Subgroup.centralizer (F : Set MG) = F ∧
@@ -240,7 +222,7 @@ theorem four_P0 :
     have hWs : W * s * W⁻¹ ∈ kleinFourOfCommutingInvolutions t s ht hs hc := hlist _ hws
     have hnorm : W ∈ Subgroup.normalizer
         ((kleinFourOfCommutingInvolutions t s ht hs hc : Subgroup MG) : Set MG) := by
-      refine mem_normalizer_of_conj_le fun f hf => ?_
+      refine mem_normalizer_of_forall_conj_mem fun f hf => ?_
       rw [hmem] at hf
       rcases hf with rfl | rfl | rfl | rfl
       · have : W * (t * s) * W⁻¹ = (W * t * W⁻¹) * (W * s * W⁻¹) := by group

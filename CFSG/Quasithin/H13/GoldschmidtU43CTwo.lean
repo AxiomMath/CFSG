@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43CBr
 public import CFSG.Quasithin.H13.GoldschmidtU43BA
 public import CFSG.Quasithin.H13.GoldschmidtU43CTheta
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -177,7 +178,7 @@ theorem br_ne_one {v v' : G} (hv : v ∈ Vg z t) (hv' : v' ∈ Vg z t) (i i' : Z
   have hA : z * t * t = z := by rw [mul_assoc, ht2, mul_one]
   have hB : z * (z * t) = t := by rw [← mul_assoc, hz2, one_mul]
   rcases e.zeta_cases with hζ | hζ <;> rw [hζ] <;>
-    rcases zmod_two_cases i with rfl | rfl <;> rcases zmod_two_cases i' with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i' with rfl | rfl <;>
     simp only [zp_zero, zp_one, one_mul, mul_one]
   all_goals first
     | exact ht1

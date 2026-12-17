@@ -94,10 +94,10 @@ theorem ker_toAutI_eq_pCore {V K : Subgroup G} (hV : IsElemAbelian 2 V) (hshort 
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
   constructor
   · rintro ⟨-, hc⟩
-    exact (L246.mem_blockQ_iff k).1
+    exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff k).1
       (C1.inf_centralizer_blockU_le hshort ⟨k.2, Subgroup.centralizer_le hUV hc⟩)
   · intro h
-    exact ⟨k.2, hQ ((L246.mem_blockQ_iff k).2 h)⟩
+    exact ⟨k.2, hQ ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff k).2 h)⟩
 
 omit [Finite G] in
 theorem isQuasisimple_autI_of_ker {V K : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -176,10 +176,6 @@ theorem isLin2Type_of_natural {V K : Subgroup G} (hV : IsElemAbelian 2 V)
 section A5
 
 open CFSG.Quasithin.C126.A5
-
-theorem commV_le_of_le {W : Type} [CommGroup W] {A B : Subgroup (MulAut W)} (h : A ≤ B) :
-    commV A ≤ commV B :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hxv⟩ => ⟨x, h hx, v, hxv⟩
 
 end A5
 

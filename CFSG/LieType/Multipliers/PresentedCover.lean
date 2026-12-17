@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -92,33 +94,10 @@ end IsPresentation
 
 section Hom
 
-private theorem map_mem_commutator {G H : Type*} [Group G] [Group H] (f : G →* H) {x : G}
-    (hx : x ∈ commutator G) : f x ∈ commutator H := by
-  have h := mem_map_of_mem f hx
-  rw [map_commutator_eq] at h
-  rw [_root_.commutator_def]
-  exact commutator_mono le_top le_top h
-
-private theorem eq_of_mem_commutator {G E S : Type*} [Group G] [Group E] [Group S] (q : E →* S)
-    (hker : q.ker ≤ center E) (φ φ' : G →* E) (h : q.comp φ = q.comp φ') {x : G}
-    (hx : x ∈ commutator G) : φ x = φ' x := by
-  have hc : ∀ y, (φ y)⁻¹ * φ' y ∈ center E := fun y => hker <| by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, ← MonoidHom.comp_apply, h, MonoidHom.comp_apply,
-      inv_mul_cancel]
-  have hle : commutator G ≤ MonoidHom.eqLocus φ φ' := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    change φ ⁅a, b⁆ = φ' ⁅a, b⁆
-    rw [map_commutatorElement, map_commutatorElement]
-    have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
-    have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc a) (hc b)]
-  exact hle hx
-
-private theorem hom_ext_of_perfect {G E S : Type*} [Group G] [Group E] [Group S]
+public theorem hom_ext_of_perfect {G E S : Type*} [Group G] [Group E] [Group S]
     [Group.IsPerfect G] (q : E →* S) (hker : q.ker ≤ center E) {φ φ' : G →* E}
     (h : q.comp φ = q.comp φ') : φ = φ' :=
-  MonoidHom.ext fun _ => eq_of_mem_commutator q hker φ φ' h (by simp)
+  MonoidHom.ext fun _ => L34Upper.eq_of_mem_commutator q hker φ φ' h (by simp)
 
 end Hom
 
@@ -238,7 +217,7 @@ private theorem lift_hopfGen_coverRelators :
       rw [hq]
       refine FreeGroup.ext_hom _ _ fun j => ?_
       simp [l, Function.surjInv_eq hopfCoverMap_surjective]
-    exact eq_of_mem_commutator _ hopfMultiplier_le_center _ _ hl (hw i)
+    exact L34Upper.eq_of_mem_commutator _ hopfMultiplier_le_center _ _ hl (hw i)
 
 private def toHopfCover : PresentedCover R w →* HopfCover X :=
   PresentedGroup.toGroup (lift_hopfGen_coverRelators hP hw hwg)
@@ -348,3 +327,20 @@ theorem nonempty_griessHopfMultiplier_mulEquiv_closure [Finite (PresentedCover R
 end Cover
 
 end CFSG.LieType.Multipliers
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271
+open CFSG.LieType.Multipliers
+open scoped commutatorElement
+
+public theorem nonempty_mulEquiv_of_isPresentation {X Y : Type*} [Group X] [Group Y] {ι : Type*}
+    {g : ι → X} {h : ι → Y} {R : Set (FreeGroup ι)} (hX : IsPresentation g R)
+    (hY : IsPresentation h R) : Nonempty (X ≃* Y) := by
+  have e1 := QuotientGroup.quotientKerEquivOfSurjective (FreeGroup.lift g) hX.lift_surjective
+  have e2 := QuotientGroup.quotientKerEquivOfSurjective (FreeGroup.lift h) hY.lift_surjective
+  have e3 : (FreeGroup ι ⧸ (FreeGroup.lift g).ker) ≃* (FreeGroup ι ⧸ (FreeGroup.lift h).ker) :=
+    QuotientGroup.quotientMulEquivOfEq (hX.ker_lift.trans hY.ker_lift.symm)
+  exact ⟨e1.symm.trans (e3.trans e2)⟩
+
+end CFSG.HardMathSupport.Dickson.I271

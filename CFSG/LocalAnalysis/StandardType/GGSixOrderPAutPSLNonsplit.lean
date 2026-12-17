@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitGroup
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestMain
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -165,7 +166,7 @@ theorem exists_conj_mem_centralizer_field
     intro b A hA
     ext x
     obtain ⟨u, rfl⟩ := proj_surjective (m + 1) F x
-    rw [hχα b u _ (hA u).symm, conjAut_proj, RootPlaneA.slConjugation_eq_conjSL]
+    rw [hχα b u _ (hA u).symm, conjAut_proj, LinModel.slConjugation_eq_conjSL]
   have hψN : ∀ s : Matrix.SpecialLinearGroup (Fin (m + 1)) F, ψ s ∈ N := fun s =>
     Subgroup.le_normalizer ⟨s, rfl⟩
   have hχψ : ∀ s : Matrix.SpecialLinearGroup (Fin (m + 1)) F,

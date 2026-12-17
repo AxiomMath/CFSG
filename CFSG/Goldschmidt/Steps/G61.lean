@@ -3,6 +3,7 @@ module
 public import CFSG.Goldschmidt.StatementsG2
 import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Goldschmidt.StatementsG
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,28 +54,6 @@ theorem mem_of_benderM_conj_eq [IsSimpleGroup G] {b n : G} (hb : b ≠ 1) {H : S
   exact (Subgroup.inv_mem_iff H).mp (mem_of_map_conj_eq (isCoatom_of_mem_benderM hH) hH1 h)
 
 omit [Finite G] in
-theorem centralizer_le_of_conj {H : Subgroup G} {b n : G} (hn : n ∈ H)
-    (h : Subgroup.centralizer ({n⁻¹ * b * n} : Set G) ≤ H) :
-    Subgroup.centralizer ({b} : Set G) ≤ H := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx
-  have hx' : n⁻¹ * x * n ∈ Subgroup.centralizer ({n⁻¹ * b * n} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc n⁻¹ * x * n * (n⁻¹ * b * n) = n⁻¹ * (x * b) * n := by group
-      _ = n⁻¹ * (b * x) * n := by rw [hx]
-      _ = n⁻¹ * b * n * (n⁻¹ * x * n) := by group
-  have hmem := H.mul_mem (H.mul_mem hn (h hx')) (H.inv_mem hn)
-  have he : n * (n⁻¹ * x * n) * n⁻¹ = x := by group
-  rwa [he] at hmem
-
-theorem false_of_forall_centralizer_le {S : Sylow 2 G} {A : Subgroup G}
-    (hset : GoldSetting G S A) {H : Subgroup G} (hH : H ≠ ⊤)
-    (h : ∀ b ∈ A, b ≠ 1 → Subgroup.centralizer ({b} : Set G) ≤ H) : False := by
-  apply hH
-  rw [eq_top_iff, ← hset.gen]
-  exact iSup_le fun b => h b.1 b.2.1 b.2.2
-
-omit [Finite G] in
 theorem conj_ne_one {x : G} (g : G) (hx : x ≠ 1) : g⁻¹ * x * g ≠ 1 := by
   intro h
   apply hx
@@ -112,7 +91,7 @@ theorem G61_of (h28 : S_G28) : S_G61 := by
       exact ho ▸ Subgroup.orderOf_dvd_natCard A haA
     have hne : Nat.card A ≠ 2 := by
       intro hA2
-      apply G61.false_of_forall_centralizer_le hset hHco.1
+      apply Sec8.false_of_centralizer_le hset hHco.1
       intro b hb hb1
       obtain ⟨y, -, hyu⟩ := (Nat.card_eq_two_iff' (1 : A)).mp hA2
       have e1 := hyu ⟨b, hb⟩ (fun h => hb1 (congrArg Subtype.val h))
@@ -124,13 +103,13 @@ theorem G61_of (h28 : S_G28) : S_G61 := by
     omega
   have hNA : ¬ Subgroup.normalizer (A : Set G) ≤ H := by
     intro hle
-    apply G61.false_of_forall_centralizer_le hset hHco.1
+    apply Sec8.false_of_centralizer_le hset hHco.1
     intro b hb hb1
     obtain ⟨n, hnN, hnb⟩ := h28 G A (Subgroup.normalizer (A : Set G)) A₁ hset.elem h4 le_rfl
       hset.irreducible hA₁A hA₁i b hb hb1
-    exact G61.centralizer_le_of_conj (hle hnN)
+    exact centralizer_le_of_conj (hle hnN)
       (centralizer_le_of_mem_benderM (hMH _ hnb (G61.conj_ne_one n hb1)))
-  obtain ⟨n, hnN, hnH⟩ := IsConcreteLE.not_le_iff_exists.mp hNA
+  obtain ⟨n, hnN, hnH⟩ := not_le_iff_exists_mem_notMem.mp hNA
   have hout : ∀ y ∈ A₁, y ≠ 1 → n⁻¹ * y * n ∉ A₁ := fun y hy hy1 hyn =>
     hnH (G61.mem_of_benderM_conj_eq hy1 (hMH y hy hy1) (hM _ hyn (G61.conj_ne_one n hy1)))
   have huniq : ∀ x ∈ A₁, ∀ y ∈ A₁, x ≠ 1 → y ≠ 1 → x = y := by
@@ -209,12 +188,12 @@ theorem G61_of (h28 : S_G28) : S_G61 := by
       G61.mem_of_benderM_conj_eq ha1 hH (by rw [hu]; exact hM a₁ ha₁ ha₁1)
     have hF2 : ∀ u ∈ H, u⁻¹ * c * u = a ∨ u⁻¹ * c * u = a₁ → False := by
       intro u hu h
-      apply G61.false_of_forall_centralizer_le hset hHco.1
+      apply Sec8.false_of_centralizer_le hset hHco.1
       have hCa : Subgroup.centralizer ({a} : Set G) ≤ H := centralizer_le_of_mem_benderM hH
       have hCa₁ : Subgroup.centralizer ({a₁} : Set G) ≤ H :=
         centralizer_le_of_mem_benderM (hMH a₁ ha₁ ha₁1)
       have hCc : Subgroup.centralizer ({c} : Set G) ≤ H := by
-        refine G61.centralizer_le_of_conj hu ?_
+        refine centralizer_le_of_conj hu ?_
         rcases h with h | h
         · rw [h]; exact hCa
         · rw [h]; exact hCa₁

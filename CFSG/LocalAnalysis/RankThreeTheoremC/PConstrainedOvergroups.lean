@@ -8,6 +8,8 @@ import CFSG.GroupTheory.SteinbergBKOddMetacyclicTorsion
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 import CFSG.LocalAnalysis.ABGTheoremB.Basic
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalHallConfinement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,24 +18,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_subtype_le_normalizer_map_subtype {H : Subgroup G} {X K : Subgroup H}
-    (hXK : X ≤ normalizer (K : Set H)) :
-    X.map H.subtype ≤ normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [mem_normalizer_iff]
-  intro g
-  have hxK := mem_normalizer_iff.mp (hXK hx)
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨x * k * x⁻¹, (hxK k).1 hk, rfl⟩
-  · rintro ⟨k, hk, hkg⟩
-    refine ⟨x⁻¹ * k * x, (hxK (x⁻¹ * k * x)).2 ?_, ?_⟩
-    · rwa [show x * (x⁻¹ * k * x) * x⁻¹ = k by group]
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
-      rw [hkg]
-      group
 
 theorem card_le_of_isCyclic_of_centralizer_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {P R A : Subgroup G} (hP : IsPGroup p P) (hRP : R ≤ P)
@@ -108,7 +92,7 @@ theorem le_normalizer_inf_Op_p'p {p : ℕ} {P : Sylow p G} {H : Subgroup G}
     rw [normalizer_eq_top_iff.mpr hL₀n]
     exact le_top
   intro g hg
-  exact map_subtype_le_normalizer_map_subtype hPQ ⟨⟨g, hPH hg⟩, (hmemPH g (hPH hg)).2 hg, rfl⟩
+  exact normalizer_map_subtype hPQ ⟨⟨g, hPH hg⟩, (hmemPH g (hPH hg)).2 hg, rfl⟩
 
 omit [Finite G] in
 theorem map_inf_Op_p'p_le {p : ℕ} {P : Sylow p G} {H : Subgroup G}
@@ -163,7 +147,7 @@ theorem le_of_normalizer_inf_Op_p'p_le {p : ℕ} [Fact p.Prime] {P : Sylow p G} 
   have himage : h ∈ (normalizer (Q₀ : Set H) ⊔ CFSG.pPrimeCore p H).map H.subtype :=
     ⟨⟨h, hh⟩, htop (mem_top _), rfl⟩
   rw [Subgroup.map_sup] at himage
-  exact (sup_le ((map_subtype_le_normalizer_map_subtype le_rfl).trans hNR) hKM) himage
+  exact (sup_le ((normalizer_map_subtype le_rfl).trans hNR) hKM) himage
 
 theorem ExtremalObstruction.le_of_two_le_pRank_inf_Op_p'p (hS : Setting G) {p : ℕ}
     (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M D : Subgroup G}
@@ -183,7 +167,7 @@ theorem ExtremalObstruction.le_of_two_le_pRank_inf_Op_p'p (hS : Setting G) {p : 
       rw [card_map_of_injective H.subtype_injective]
       exact (Nat.Prime.coprime_iff_not_dvd hprime).1 CFSG.pPrimeCore_coprime_card
     exact le_of_elemAbelian_normalizes hS hp hM hAP hA hAc hcop
-      ((hAP.trans hPH).trans (CFSG.ABGTheoremB.le_normalizer_map_subtype H _))
+      ((hAP.trans hPH).trans (le_normalizer_map_subtype' H _))
   exact le_of_normalizer_inf_Op_p'p_le hPH hKM
     (hext.normalizer_le_of_normal hPD (map_inf_Op_p'p_le hPH) (le_normalizer_inf_Op_p'p hPH) hR2)
 

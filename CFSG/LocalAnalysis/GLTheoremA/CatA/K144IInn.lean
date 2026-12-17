@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnOrth
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnExc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416RBridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem i144InnFact_holds : I144InnFact := by
     hasLabel_mono (T := fun lab => lab.n = 1) (fun l hl => by rw [hl]; exact hn) hXK
   by_contra hn1
   have hn2 : 2 ≤ labK.n := by have := hlam.1; omega
-  have hqK := isQuasisimple_of_openQuasisimple hK
+  have hqK := Quasithin.E2.isQuasisimple_of_open hK
   have hsimple : IsSimpleGroup (K ⧸ Subgroup.center K) := hqK.2.1
   have hna : ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := hqK.2.2
   have hcen : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := center_centerQuot_eq_bot hK

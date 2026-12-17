@@ -176,7 +176,7 @@ theorem isTypeScriptL_of_transvectionData {X S L : Subgroup G}
   have hset := TransvIrr.setting_of hX hA hL hsS hgen hsn hZs
   have hSL := CFSG.HardMathSupport.Cooperstein.Coordinator.le_normalizer_of_isWeakSBlock hX hA hL
   have hV2 : ∀ v ∈ blockV S L, v * v = 1 := fun v hv => by
-    have := (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v hv
+    have := (Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v hv
     simpa [pow_two] using this
   obtain ⟨W, _, _, _, _, cls, ρ, hadd, hsurj, hclsker, hact, hirr, htr, hgenρ, hM, hperf, hL1,
       hs, hC⟩ :=
@@ -211,7 +211,7 @@ theorem isTypeScriptL_of_transvectionData {X S L : Subgroup G}
     refine Units.ext (LinearMap.ext fun w => ?_)
     obtain ⟨u, rfl⟩ := hsurj w
     have hqQ : (q : G) ∈ pCoreOf 2 (L ⊔ S) :=
-      pCoreOf_le_pCoreOf_sup hSL (mem_pCoreOf_of_mem_pCore hq')
+      pCoreOf_le_pCoreOf_sup hSL (Quasithin.H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hq')
     have hc := commute_of_mem_pCoreOf_blockV hqQ (hset.U_le_V u.2)
     have huq : (u : G) = ((Subgroup.inclusion hset.le q : ↥(L ⊔ S)) : G) * (u : G) *
         ((Subgroup.inclusion hset.le q : ↥(L ⊔ S)) : G)⁻¹ := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCentralizerHullKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHullAutomorphisms
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingConsequences
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -28,22 +30,6 @@ theorem center_odd_of_strong_embedding [Finite G] (P : Subgroup G)
   exact no_central_involution_of_strong_embedding hP
     ⟨(orderOf_eq_prime_iff.mp hxG).2, (orderOf_eq_prime_iff.mp hxG).1⟩ x.property
 
-theorem inner_conjugation_ker : (MulAut.conj : G →* MulAut G).ker = Subgroup.center G := by
-  ext x
-  constructor
-  · intro hx
-    apply Subgroup.mem_center_iff.mpr
-    intro y
-    have hxy := congrArg (fun a : MulAut G => a y) hx
-    have hconj : x * y * x⁻¹ = y := hxy
-    have hm := congrArg (fun a : G => a * x) hconj
-    simpa only [mul_assoc, inv_mul_cancel, mul_one] using hm.symm
-  · intro hx
-    apply MulEquiv.ext
-    intro y
-    change x * y * x⁻¹ = y
-    rw [← Subgroup.mem_center_iff.mp hx y, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem inner_square_one_lift [Finite G]
     (hodd : Odd (Nat.card (Subgroup.center G))) (a : MulAut G)
     (ha : a ∈ innerAutomorphismSubgroup G) (hsq : a ^ 2 = 1) :
@@ -53,7 +39,7 @@ theorem inner_square_one_lift [Finite G]
   · let f : G →* innerAutomorphismSubgroup G := (MulAut.conj : G →* MulAut G).rangeRestrict
     have hker : f.ker = Subgroup.center G := by
       change (MulAut.conj : G →* MulAut G).rangeRestrict.ker = Subgroup.center G
-      rw [MonoidHom.ker_rangeRestrict, inner_conjugation_ker]
+      rw [MonoidHom.ker_rangeRestrict, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     have haI : IsInvolution (⟨a, ha⟩ : innerAutomorphismSubgroup G) :=
       ⟨fun h => haone (congrArg Subtype.val h), Subtype.ext hsq⟩
     obtain ⟨x, hx, hfx⟩ := involution_lift_of_central_odd_kernel f

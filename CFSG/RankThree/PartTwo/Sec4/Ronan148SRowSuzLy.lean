@@ -35,7 +35,7 @@ theorem good425_suz_A : Good425 (centralizer ({fuseXA} : Set (Equiv.Perm (Fin 17
       exact orderOf_eq_prime fuseXA_pow fuseXA_ne_one
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hord, pow_one]
-  exact good425_of_isQuasisimple (B := 214) (RonanK429H.isQuasisimple_of_open hq) hZ3
+  exact good425_of_isQuasisimple (B := 214) (Quasithin.B1Red.isQuasisimple_of_open hq) hZ3
     (by rw [card_aSub]; norm_num) (by rw [card_aSub]; decide +kernel)
 
 theorem good425_suz_B : Good425 (centralizer ({fuseXB} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) := by
@@ -86,7 +86,7 @@ theorem good425_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 
     Good425 (centralizer ({k} : Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (Blueprint.NativeSporadic.Carrier .Ly ≃*
       Blueprint.NativeSporadic.Carrier .Ly) := ⟨MulEquiv.refl _⟩
@@ -95,7 +95,7 @@ theorem good425_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 
   obtain ⟨x₁, x₂, x₃, St⟩ := D.exists_lyStd
   have hA : Good425 (centralizer ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
       Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
-    have hq := RonanK429H.isQuasisimple_of_open (tabLy_quasisimple D St)
+    have hq := Quasithin.B1Red.isQuasisimple_of_open (Sporadic.LyI301.isQuasisimple_centralizer D St)
     have hZ : IsPGroup 3 (Subgroup.center ↥(centralizer
         ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
           Set (Blueprint.NativeSporadic.Carrier .Ly)))) := by
@@ -119,7 +119,7 @@ theorem good425_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 
 theorem noCC425_ly : NoCC425 (Blueprint.NativeSporadic.Carrier .Ly) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   exact noCC425_of_good425 good425_ly
 

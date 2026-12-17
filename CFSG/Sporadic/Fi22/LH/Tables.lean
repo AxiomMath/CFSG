@@ -66,8 +66,6 @@ theorem conjPt_commute_iff
           rw [mul_assoc (conjPt c * conjPt i), hcc, mul_one]
       _ = conjPt i * conjPt c := by rw [h]
 
-theorem ptD_val' (i : Fin 3510) : (ptD i : J) = conjPt i.val := rfl
-
 theorem ptD_commute_iff (i j : Fin 3510) :
     (ptD i : J) * ptD j = ptD j * ptD i ↔ ap tT[i.val]! j.val = j.val :=
   conjPt_commute_iff i.2 j.2
@@ -108,11 +106,11 @@ theorem bitAt_eq_of_dset_eq
 theorem conjPerm_ptD
     (g : J) (i : Fin 3510) : Pair.conjPerm pair_D g (ptD i) = ptD (g • i) := by
   apply Subtype.ext
-  rw [Pair.conjPerm_apply, ptD_val', ptD_val', conjPt_smul]
+  rw [Pair.conjPerm_apply, CFSG.Sporadic.Fi22.ptD_val, CFSG.Sporadic.Fi22.ptD_val, conjPt_smul]
 
 theorem mapsOnto_spec {T : Table} {A B : Bits} (h : mapsOnto T A B = true) {x : ℕ}
     (hx : x < 3510) : bitAt B (ap T x) = bitAt A x := by
-  have := allIn_eq_true.1 h x (Nat.zero_le _) hx
+  have := KS.PK.mth_allIn_iff.1 h x (Nat.zero_le _) hx
   simpa using this
 
 section Generic

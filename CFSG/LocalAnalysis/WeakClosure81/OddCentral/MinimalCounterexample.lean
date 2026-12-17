@@ -1,6 +1,9 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Combined
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.HyperplaneNormal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
@@ -28,9 +31,9 @@ theorem frame_facts {d : Fin 3 → G} {t : G} (hd : ∀ i, d i * d i = 1)
     ((hdc' i k).mul_right (hdc' i l)).mul_left ((hdc' j k).mul_right (hdc' j l))
   have hc : c * c = 1 := by
     rw [hcdef]
-    exact mul_sq_eq_one (mul_sq_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
+    exact mul_mul_self_eq_one (mul_mul_self_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
       ((hdc' 0 2).mul_left (hdc' 1 2))
-  have hz : ∀ a, z a * z a = 1 := fun a => by rw [hzdef]; exact mul_sq_eq_one (hd _) (hd _) (hdc _ _)
+  have hz : ∀ a, z a * z a = 1 := fun a => by rw [hzdef]; exact mul_mul_self_eq_one (hd _) (hd _) (hdc _ _)
   have hz2 : z 2 = z 0 * z 1 := by
     rw [hz0, hz1, hz2', show d 1 * d 2 * (d 2 * d 0) = d 1 * (d 2 * d 2) * d 0 by group, hd 2,
       mul_one, hdc 1 0]

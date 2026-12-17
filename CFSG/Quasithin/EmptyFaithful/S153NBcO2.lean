@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.S1567Z4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -173,7 +174,7 @@ theorem bridgeC_o2 (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ E t) {
   have _ := k
   have hKC : S1567.K167 T M E ≤ Subgroup.centralizer (E : Set G) := S1567.K167_le_centralizer
   have hD := hH3 (BridgeC.preimagePCore (Subgroup.centralizer (E : Set G)) φ) BridgeC.preimagePCore_le
-    (BridgeC.normalizer_le_normalizer_preimagePCore φ hker (S1567.normalizer_le_normalizer_CE E)
+    (BridgeC.normalizer_le_normalizer_preimagePCore φ hker (normalizer_le_normalizer_CE E)
       (S1567.normalizer_le_normalizer_K167 T M E))
     (BridgeC.le_preimagePCore φ hker hKC)
     (fun d hd => BridgeC.exists_pow_mem_of_mem_preimagePCore φ hker hd)

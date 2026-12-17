@@ -18,21 +18,6 @@ open CFSG.HardMathSupport.Dickson.Sec6.I923
 section TriD4
 
 
-theorem ssTw_exists_graphFixed_of_exceptionalModel {T : Type} [Group T] {ℓ f : ℕ}
-    (hm : ChevalleyExceptionalModel T .trialityD4 ℓ f) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K), Nat.card K = (ℓ ^ f) ^ 3 ∧
-      (∀ c, σ c = c ^ (ℓ ^ f)) ∧ Nonempty (T ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨hadm, hmod⟩ := hm
-  obtain ⟨K, _, _, σ₀, hK, hσ₀, ⟨e⟩⟩ :=
-    CFSG.RankThree.Chevalley.exists_mulEquiv_graphFixedRootGroup_of_twisted_prime hadm.1 hadm.2.1
-      hmod
-  have hbij : Function.Bijective σ₀ := ⟨σ₀.injective, Finite.surjective_of_injective σ₀.injective⟩
-  let σ : K ≃+* K := RingEquiv.ofBijective σ₀ hbij
-  have hσ : ∀ c, σ c = c ^ (ℓ ^ f) := hσ₀
-  have hK3 : Nat.card K = (ℓ ^ f) ^ 3 := hK
-  let e' : graphFixedRootGroup TwistTag.D4 K σ.toRingHom ≃* T := e
-  exact ⟨K, inferInstance, inferInstance, σ, hK3, hσ, ⟨e'.symm⟩⟩
-
 theorem noL34InnAt_triD4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInput) :
     NoL34InnAt FamTriD4 := by
   intro P _ _ t n p f hadm ht hF hp5 hm ψ hψ3 hψ
@@ -43,7 +28,7 @@ theorem noL34InnAt_triD4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasI
     · exact hexc
     · exact absurd hree (by decide)
     · exact absurd h (by decide)
-  obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := ssTw_exists_graphFixed_of_exceptionalModel hexc
+  obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := RankThree.PartTwo.Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
   obtain ⟨hp, hf, -⟩ := hadm
   refine noL34Layer_congr e ?_
   obtain ⟨c, hc⟩ := hψ

@@ -34,7 +34,7 @@ theorem Ctx.exists_form_ne_zero_of_not_cmSpTransvAt [Finite G]
         (Fin m ⊕ Fin m → K) →ₗ[K] (Fin m ⊕ Fin m → K)) - 1) v) ≠ 0 := by
   intro h4
   have hm : m = 2 := by
-    rw [finrank_spSpace] at h4
+    rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h4
     omega
   subst hm
   obtain ⟨-, v, hv⟩ := hc.type_c2_of_not_cmSpTransvAt hLm hnT hK ψ
@@ -166,9 +166,9 @@ theorem cmSpNotTransv_of_negT
     hc.exists_negT_input hLm ha2 hnT hD hK φ hφπ hφk hφQ
   obtain ⟨h6, h8, hirr⟩ := hNegT K (Fin m ⊕ Fin m → K) (spForm m K)
     (cmComm M Q Z B K γ M₀ φ) hq4 spForm_isAlt spForm_nondegenerate
-    (by rw [finrank_spSpace]; omega) (cmCommQf B φ) (hc.cmCommQf_nondegenerate hD φ hφπ) ρV hρQ
+    (by rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split]; omega) (cmCommQf B φ) (hc.cmCommQf_nondegenerate hD φ hφπ) ρV hρQ
     t₀ ht₀sq ht₀1 hsieg hT hA2 hC hV
-  rw [finrank_spSpace] at h6
+  rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h6
   refine ⟨by omega, hc.card_sup_commXbarPre_eq_pow_nine hD φ hφπ h8, ?_⟩
   intro W hZW hWY hinv
   exact hc.eq_or_eq_of_invariant hD φ hφπ ((spEquiv (m := m) (K := K)).toMonoidHom.comp Θ)

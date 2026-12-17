@@ -13,10 +13,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 
-theorem Uθ_comm_Qθ' {τ : Tag} {K : Type} [Field K] {u q : ModGL τ K} (hu : u ∈ Uθ τ K)
-    (hq : q ∈ Qθ τ K) : u * q = q * u :=
-  CoordAux.Uθ_comm hu (parabolicRadical_le_posUnipotent (Jθ τ) hq)
-
 section Reduce
 
 variable (c : TwClass) {K : Type} [Field K] [Finite K] (D : LangLevi c.tag K c.w)
@@ -36,7 +32,7 @@ theorem opposite_reduce (hb : TwBasic (c.X₁ D) (c.X₂ D))
   have hsig := CoordsAux.κ_isSig D hw hε' hq
   obtain ⟨qS, hqS, hκS⟩ : ∃ qS : ModGL c.tag K, qS ∈ Qθ c.tag K ∧
       CoordsAux.κ D qS = fun β => if β ∈ CoordsAux.Bset c then CoordsAux.κ D q β else 0 :=
-    CoordsAux.exists_lift D hw hε' (TwCoordsAux.isSig_pB c D hsig)
+    CoordsAux.exists_lift D hw hε' (CoordsAux.isSig_pB c D hsig)
   obtain ⟨qM, hqM, hκM⟩ : ∃ qM : ModGL c.tag K, qM ∈ Qθ c.tag K ∧
       CoordsAux.κ D qM = fun β => if β ∈ CoordsAux.Bset c then 0 else CoordsAux.κ D q β :=
     CoordsAux.exists_lift D hw hε' (TwCoordsAux.isSig_pM c D hsig)
@@ -56,7 +52,7 @@ theorem opposite_reduce (hb : TwBasic (c.X₁ D) (c.X₂ D))
       rw [hv]
       group
     rw [e]
-    have hc : (q * (qS * qM)⁻¹) * qS = qS * (q * (qS * qM)⁻¹) := Uθ_comm_Qθ' hU hqS
+    have hc : (q * (qS * qM)⁻¹) * qS = qS * (q * (qS * qM)⁻¹) := E8Two.Uθ_comm_Qθ hU hqS
     have e2 : qS⁻¹ * (q * (qS * qM)⁻¹) * qS = q * (qS * qM)⁻¹ := by
       calc qS⁻¹ * (q * (qS * qM)⁻¹) * qS = qS⁻¹ * ((q * (qS * qM)⁻¹) * qS) := by group
         _ = qS⁻¹ * (qS * (q * (qS * qM)⁻¹)) := by rw [hc]
@@ -75,7 +71,7 @@ theorem opposite_reduce (hb : TwBasic (c.X₁ D) (c.X₂ D))
     rw [hv, conjSub_mul]
   have hB'H : conjSub v (Heis.Uneg c.tag K) ≤ H := by
     rw [hB'eq]
-    exact conjSub_le_of_mem_of_le (inv_mem hqSH) hBH
+    exact EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hqSH) hBH
   have hB'X : ¬ conjSub v (Heis.Uneg c.tag K) ≤ c.X₁ D ⊔ c.X₂ D := by
     intro hle
     apply hBX
@@ -83,7 +79,7 @@ theorem opposite_reduce (hb : TwBasic (c.X₁ D) (c.X₂ D))
       rw [hB'eq]
       exact (conjSub_conjSub_inv qS _).symm
     rw [e]
-    exact conjSub_le_of_mem_of_le (hX₁X hqSX) hle
+    exact EqTopAux.conjSub_le_of_mem_of_le' (hX₁X hqSX) hle
   refine ⟨v, hvQ, hB'H, fun β hβ => ?_, ?_⟩
   · have hβ' : CoordsAux.κ D qM β ≠ 0 := by rw [← hκv]; exact hβ
     rw [hκM] at hβ'
@@ -99,7 +95,7 @@ theorem opposite_reduce (hb : TwBasic (c.X₁ D) (c.X₂ D))
     have hvU' : v ∈ Uθ c.tag K := (CoordsAux.κ_eq_zero_iff D hvQ).1 hv0
     apply hB'X
     have hvX : v ∈ c.X₁ D ⊔ c.X₂ D := hX₁X (TwCoordsAux.Uθ_le_X₁ c D hvU')
-    exact conjSub_le_of_mem_of_le hvX (hb.Uneg_le.trans hX₁X)
+    exact EqTopAux.conjSub_le_of_mem_of_le' hvX (hb.Uneg_le.trans hX₁X)
 
 end Reduce
 

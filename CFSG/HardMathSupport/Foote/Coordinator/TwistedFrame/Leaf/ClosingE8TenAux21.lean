@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux20
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -22,7 +24,7 @@ variable {K : Type} [Field K] [Finite K] (D : LangLevi TwClass.e8Ten.tag K TwCla
 theorem sg_eq_one (hK : Nat.card K = 2) {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β) :
     (toSetup D ⊥).sg β = 1 := by
   have := charP_L D hK
-  exact E8TwoD.eq_one_of_mul_self_eq_one ((toSetup D ⊥).hm β hβ).1
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one ((toSetup D ⊥).hm β hβ).1
 
 theorem ΨE_comm (a b : ModGL Tag.E8 K) : ΨE D ⁅a, b⁆ = ⁅ΨE D a, ΨE D b⁆ := by
   simp only [commutatorElement_def, ΨE_mul, ΨE_inv]
@@ -59,7 +61,7 @@ theorem exists_rho (hK : Nat.card K = 2) {β₀ β₁ : Fin Tag.E8.rank → ℤ}
   have hβ₀D : β₀ ∈ Deg1 Tag.E8 := CoordAux.mem_Deg1.2 ⟨hr₀, hA.d₀⟩
   have hβ₁D : β₁ ∈ Deg1 Tag.E8 := CoordAux.mem_Deg1.2 ⟨hr₁, hA.d₁⟩
   have hQ : pinnedX Tag.E8 D.L β₀ s * pinnedX Tag.E8 D.L β₁ (s ^ 2) ∈ Qθ Tag.E8 D.L :=
-    mul_mem (pinnedX_mem_Qθ_of_mem_Deg1 hβ₀D _) (pinnedX_mem_Qθ_of_mem_Deg1 hβ₁D _)
+    mul_mem (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ₀D _) (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ₁D _)
   refine ⟨l, ⟨?_, ?_⟩, hΨ⟩
   · refine (mem_frame_iff' D TwClass.e8Ten.S₁ l).2 ⟨hlA, ?_⟩
     have h1 : ΨE D l ∈ rootSpan Tag.E8 D.L TwClass.e8Ten.S₁ := by

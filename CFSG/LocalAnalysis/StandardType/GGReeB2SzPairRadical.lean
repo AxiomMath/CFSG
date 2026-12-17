@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGReeB2SzPairDefs
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,11 +55,6 @@ private theorem reeSz₁_mem_parabolicSubgroup
     (((r2EquivSuzuki K m hK hm).symm.toMonoidHom).comp
       ((MulAut.conj (CFSG.LieType.Ree.suzukiWElt m K)).toMonoidHom) x), Subtype.mem _, rfl⟩
 
-private theorem conj_mem_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (H : Set G)) {x : G} (hx : x ∈ H) :
-    y * x * y⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hy x).mp hx
-
 private theorem reeFixedEmb_relNrepHom
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {m : ℕ}
     (w : ReeTag.F4.relWeylRee) :
@@ -76,7 +72,7 @@ private theorem blockElt_zero_smul_mem
   refine ⟨(largeReeRoot_pos i).1, ?_⟩
   change (coxeterSystem F4.tag).wordProd (ReeTag.F4.reeOrbitWord (0 : Fin 4)) •
       reeRoot i ∈ parabolicRadicalRoots F4.tag reeJ
-  rw [CFSG.LieType.Chevalley.wordProd_smul, mem_parabolicRadicalRoots_iff]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', mem_parabolicRadicalRoots_iff]
   fin_cases i <;>
     exact ⟨RootOps.isRootB_iff.1 (by decide +kernel), by decide +kernel, by
       simp only [reeJ, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -88,7 +84,7 @@ private theorem blockElt_one_zero_smul_mem
   change ((coxeterSystem F4.tag).wordProd (ReeTag.F4.reeOrbitWord (1 : Fin 4)) *
       (coxeterSystem F4.tag).wordProd (ReeTag.F4.reeOrbitWord (0 : Fin 4))) •
         reeRoot i ∈ parabolicRadicalRoots F4.tag reeJ
-  rw [← CoxeterSystem.wordProd_append, CFSG.LieType.Chevalley.wordProd_smul,
+  rw [← CoxeterSystem.wordProd_append, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul',
     mem_parabolicRadicalRoots_iff]
   fin_cases i <;>
     exact ⟨RootOps.isRootB_iff.1 (by decide +kernel), by decide +kernel, by
@@ -209,7 +205,7 @@ theorem reeUb_norm
   have hP : reeFixedEmb K m (reeSz₁ hK hm x) ∈ parabolicSubgroup F4.tag K reeJ :=
     reeSz₁_mem_parabolicSubgroup hK hm x
   have huQ : reeFixedEmb K m u ∈ parabolicRadical F4.tag K reeJ := hu
-  have hconj := conj_mem_of_mem_normalizer
+  have hconj := conj_mem_of_norm
     (parabolicSubgroup_le_normalizer_parabolicRadical reeJ hP) huQ
   change reeFixedEmb K m (reeSz₁ hK hm x * u * (reeSz₁ hK hm x)⁻¹) ∈
     parabolicRadical F4.tag K reeJ

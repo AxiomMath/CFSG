@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitaryShear
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -102,7 +104,7 @@ theorem exists_transvection_of_mem_radical_of_commute {w : Fin n → K} (hw0 : w
     exact (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr hl)
   have hdW : d ∈ W := by
     rw [← SesqShear.gramForm_orthogonalBilin_orthogonalBilin h (hC.barTranspose h)
-      (primeFormGram_det_ne_zero C) W]
+      (det_ne_zero_of_gl C) W]
     exact Submodule.mem_orthogonalBilin.mpr fun y hy => hs y hy
   obtain ⟨c', hc'⟩ := Submodule.mem_span_singleton.1 hdW
   refine ⟨c' * t⁻¹, ?_, fun v => ?_⟩
@@ -147,12 +149,6 @@ end Center
 section Sylow
 
 variable (h : UnitaryFieldData 2 f K)
-
-theorem det_coe_scalar (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
-      (c : K) ^ n := by
-  rw [GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin]
 
 theorem exists_eq_mk_transvection_of_commute_sylow (hn : 2 ≤ n)
     (U : Sylow 2 (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)))

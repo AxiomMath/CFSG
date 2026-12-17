@@ -7,22 +7,15 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossE
 public import CFSG.RankThree.PartOne.KGD.D4Weyl
 public import CFSG.RankThree.PartOne.K133H.G2Plane
 public import CFSG.RankThree.PartOne.K133H.F4Weyl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Quasithin.KGC31
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
-
-theorem zpowers_isPGroup_of_pow {G : Type*} [Group G] {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hx' : x ^ (p : ℤ) = 1 := by exact_mod_cast hx
-  rw [SubgroupClass.coe_pow, pow_one, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, hx',
-    one_zpow]
-  rfl
 
 theorem sylow_mem_of_comm {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
     {D : Subgroup G} (hPD : (P : Subgroup G) ≤ D) (hD : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a)
@@ -35,7 +28,7 @@ theorem sylow_mem_of_comm {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (P : Sy
     intro h hh
     exact hD h (hzD hh) g (hPD hg)
   have hN : (P : Subgroup G) ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    hC.trans (centralizer_le_normalizer_of_set _)
+    hC.trans (Subgroup.centralizer_le_normalizer _)
   have hsup : IsPGroup p ((P : Subgroup G) ⊔ Subgroup.zpowers x : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' P.isPGroup hxp hN
   have hle : Subgroup.zpowers x ≤ (P : Subgroup G) :=
@@ -67,7 +60,7 @@ theorem torus_single_eq {τ : Tag}
     rw [h1]
     simp
   · have h2 := hroot β hβ
-    rw [rootVec_eq_single_of_isRoot hβ] at h2
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot hβ] at h2
     rw [h2]
     simp
 
@@ -126,8 +119,8 @@ theorem iotaM_coeff_root {τ : Tag} {K : Type} [Field K] (ζ : Kˣ) (k : Fin τ.
     ((iotaM τ K ζ k : Module.End K (RootModule τ K)) (Finsupp.single (Sum.inr ⟨β, hβ⟩) 1))
       (Sum.inr ⟨β, hβ⟩) = ((ζ ^ Nexp τ k β : Kˣ) : K) := by
   have hr : rootVec τ K β (Sum.inr ⟨β, hβ⟩) = 1 := by
-    rw [rootVec_eq_single_of_isRoot hβ, Finsupp.single_eq_same]
-  rw [← rootVec_eq_single_of_isRoot hβ, iotaM_rootVec ζ k β hβ, Finsupp.smul_apply, hr,
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Finsupp.single_eq_same]
+  rw [← Chevalley.rootVec_eq_basisVec_of_isRoot hβ, iotaM_rootVec ζ k β hβ, smul_apply, hr,
     smul_eq_mul, mul_one]
   exact prod_zpow_pow_coe ζ (fun i => ∑ l, τ.cartan i l * β l) (fun i => (k i).val)
 
@@ -225,7 +218,7 @@ theorem sylow_hN {τ : Tag} (hτ : τ = .G2 ∨ τ = .D4 ∨ τ = .F4)
     rw [SubgroupClass.coe_pow]
     exact iotaM_pow_eleven hζ k
   have hiotaR : ∀ k, iotaG τ K ζ k ∈ (P : Subgroup ↥(adjointGroup τ K)) := fun k =>
-    sylow_mem_of_comm P hPD hcomm (hiotaD k) (zpowers_isPGroup_of_pow (hiota11 k))
+    sylow_mem_of_comm P hPD hcomm (hiotaD k) (isPGroup_zpowers_four (hiota11 k))
   have hchi_root : ∀ k (β : Fin τ.rank → ℤ) (hβ : IsRoot τ β),
       χ (Sum.inr ⟨β, hβ⟩) (iotaG τ K ζ k) = ((ζ ^ Nexp τ k β : Kˣ) : K) := fun k β hβ =>
     iotaM_coeff_root ζ k β hβ
@@ -265,7 +258,7 @@ theorem sylow_hN {τ : Tag} (hτ : τ = .G2 ∨ τ = .D4 ∨ τ = .F4)
       ((u⁻¹ * iotaG τ K ζ k * u : ↥(adjointGroup τ K)) : ModGL τ K) = iotaM τ K ζ k' := by
     intro k
     have hmem : u⁻¹ * iotaG τ K ζ k * u ∈ (P : Subgroup ↥(adjointGroup τ K)) :=
-      conj_inv_mem_of_mem_normalizer hu (hiotaR k)
+      Asc94.conj_mem_of_normalizer hu (hiotaR k)
     have hT := hxT _ hmem
     have hpow11 : (u⁻¹ * iotaG τ K ζ k * u) ^ 11 = 1 := by
       have h := conj_pow (a := u⁻¹) (b := iotaG τ K ζ k) (i := 11)
@@ -321,7 +314,7 @@ theorem sylow_hN {τ : Tag} (hτ : τ = .G2 ∨ τ = .D4 ∨ τ = .F4)
     rw [hwπ, hBpow, Matrix.one_mulVec]
   have hpow : ∀ n : ℕ, ∀ y ∈ (P : Subgroup ↥(adjointGroup τ K)),
       (u ^ n)⁻¹ * y * u ^ n ∈ (P : Subgroup ↥(adjointGroup τ K)) := fun n y hy =>
-    conj_inv_mem_of_mem_normalizer (pow_mem hu n) hy
+    Asc94.conj_mem_of_normalizer (pow_mem hu n) hy
   have hiter : ∀ (n : ℕ) (β : {v : Fin τ.rank → ℤ // IsRoot τ v}) (y : ↥(adjointGroup τ K)),
       y ∈ (P : Subgroup ↥(adjointGroup τ K)) →
       χ (Sum.inr ((π^[n]) β)) y = χ (Sum.inr β) ((u ^ n)⁻¹ * y * u ^ n) := by
@@ -366,7 +359,7 @@ theorem sylowAutBoundAll_adjointGroup_split {τ : Tag}
     · rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_G2]
       norm_num
     · exact CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 (by norm_num) (by norm_num)
-    · rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+    · rw [Monster.B.Geometry.card_f4WeylGroup]
       norm_num
   apply SylowAutBoundAll.of_abelian_index (D := (torusGroup τ K).subgroupOf (adjointGroup τ K))
   · intro a ha c hc
@@ -398,7 +391,7 @@ theorem sylowAutBoundAll_adjointGroup {τ : Tag}
     rw [GaloisField.card ℓ (f * (11 - 1)) hfm, pow_mul, hKf]
   have hdvd : 11 ∣ Nat.card (GaloisField ℓ (f * (11 - 1))) - 1 := by
     rw [hK']
-    exact CFSG.LocalAnalysis.RankFourTheoremC.crossExc_dvd_pow_pred_sub_one (by norm_num) hK
+    exact dvd_pow_pred_sub_one (by norm_num) hK
   obtain ⟨ι⟩ : Nonempty (K →ₐ[ZMod ℓ] GaloisField ℓ (f * (11 - 1))) :=
     FiniteField.nonempty_algHom_of_finrank_dvd (by
       rw [GaloisField.finrank ℓ hfm]

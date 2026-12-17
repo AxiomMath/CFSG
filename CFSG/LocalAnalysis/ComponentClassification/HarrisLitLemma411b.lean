@@ -34,7 +34,7 @@ structure IsBeta411 (t : X) (L S : Subgroup X) (w z : X) (V : Subgroup X) (β : 
 
 theorem card_le_twoPart [Finite X] {P K : Subgroup X} (hP : IsPGroup 2 P) (hPK : P ≤ K) :
     Nat.card P ≤ twoPart K := by
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_ge hP hPK
+  obtain ⟨Q, hQ, hPQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hP hPK
   calc Nat.card P ≤ Nat.card Q := Subgroup.card_le_of_le hPQ
     _ = twoPart K := hQ.card_eq
 
@@ -116,8 +116,8 @@ theorem isSylowOf_inf_centralizer [Finite X] (hKF : AutPSL2FusionInput)
   have hPK : V ⊓ centralizer ({β} : Set X) ≤ centralizer ({β} : Set X) ⊓
       normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) :=
     fun y hy => Subgroup.mem_inf.mpr ⟨hy.2, hV.le hy.1⟩
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_ge (hV.isPGroup.to_le inf_le_left) hPK
-  obtain ⟨Q', hQ', hQQ'⟩ := exists_isSylowOf_ge hQ.isPGroup (hQ.le.trans inf_le_right)
+  obtain ⟨Q, hQ, hPQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hV.isPGroup.to_le inf_le_left) hPK
+  obtain ⟨Q', hQ', hQQ'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hQ.isPGroup (hQ.le.trans inf_le_right)
   obtain ⟨k, hk, hkQ⟩ := hV.exists_mem_conj hQ'
   obtain ⟨P₀, hP₀⟩ := hV.exists_sylow_eq_subgroupOf
   obtain ⟨x, hxP, hx⟩ := exists_eq_of_isPGroup_range hσ.normalizerTAction

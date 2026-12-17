@@ -118,9 +118,9 @@ theorem fixAlt_perfect' {S : Finset (Fin 11)} (hS : S.card ≤ 6) :
     omega
   rw [fixAlt, ← Subgroup.map_commutator, commutator_alternatingGroup_eq_self h5]
 
-theorem fixAlt_support_commute {σ f : Perm (Fin 11)} (hf : f ∈ fixAlt σ.support) :
+theorem fixAlt_support_commute {σ f : Perm (Fin 11)} (hf : f ∈ fixAlt σ.supportFinset) :
     f * σ = σ * f := by
-  have hfix : ∀ x, σ x ≠ x → f x = x := fun x hx => fixAlt_fixes hf (Perm.mem_support.2 hx)
+  have hfix : ∀ x, σ x ≠ x → f x = x := fun x hx => fixAlt_fixes hf (Perm.mem_supportFinset_iff.2 hx)
   refine Equiv.ext fun x => ?_
   rw [Perm.mul_apply, Perm.mul_apply]
   by_cases hx : σ x = x
@@ -134,17 +134,17 @@ theorem fixAlt_support_commute {σ f : Perm (Fin 11)} (hf : f ∈ fixAlt σ.supp
     rw [hfix x hx, hfix (σ x) hsx]
 
 theorem badCent_of_few_moved {σ : Perm (Fin 11)} (hσ : σ * σ = 1) (hσ1 : σ ≠ 1)
-    (hs : σ.support.card ≤ 6) : BadCent σ := by
-  have hcard : 4 ≤ Fintype.card {x : Fin 11 // x ∉ σ.support} := by
+    (hs : σ.supportFinset.card ≤ 6) : BadCent σ := by
+  have hcard : 4 ≤ Fintype.card {x : Fin 11 // x ∉ σ.supportFinset} := by
     rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_coe]
     omega
-  obtain ⟨e⟩ : Nonempty (Fin 4 ↪ {x : Fin 11 // x ∉ σ.support}) :=
+  obtain ⟨e⟩ : Nonempty (Fin 4 ↪ {x : Fin 11 // x ∉ σ.supportFinset}) :=
     Function.Embedding.nonempty_of_card_le (by simpa using hcard)
   have hne : ∀ i j : Fin 4, i ≠ j → (e i : Fin 11) ≠ e j := fun i j h h' =>
     h (e.injective (Subtype.ext h'))
   have h01 : (e 0 : Fin 11) ≠ e 1 := hne _ _ (by decide)
   have h23 : (e 2 : Fin 11) ≠ e 3 := hne _ _ (by decide)
-  have hmem : swap (e 0 : Fin 11) (e 1) * swap (e 2 : Fin 11) (e 3) ∈ fixAlt σ.support :=
+  have hmem : swap (e 0 : Fin 11) (e 1) * swap (e 2 : Fin 11) (e 3) ∈ fixAlt σ.supportFinset :=
     swap_mul_swap_mem_fixAlt h01 h23 (e 0).2 (e 1).2 (e 2).2 (e 3).2
   have hv1 : swap (e 0 : Fin 11) (e 1) * swap (e 2 : Fin 11) (e 3) ≠ 1 := by
     intro h
@@ -152,15 +152,15 @@ theorem badCent_of_few_moved {σ : Perm (Fin 11)} (hσ : σ * σ = 1) (hσ1 : σ
     simp only [Perm.mul_apply, Perm.one_apply] at h'
     rw [swap_apply_of_ne_of_ne (hne 0 2 (by decide)) (hne 0 3 (by decide)), swap_apply_left] at h'
     exact h01 h'.symm
-  have hLb : fixAlt σ.support ≤ centAlt σ := fun f hf =>
+  have hLb : fixAlt σ.supportFinset ≤ centAlt σ := fun f hf =>
     mem_centAlt.2 ⟨fixAlt_le_alt _ hf, fixAlt_support_commute hf⟩
   exact badCent_of_fixes hσ hσ1 hLb (fixAlt_perfect' hs) hmem hv1
-    (fun l hl x hx => fixAlt_fixes hl (Perm.mem_support.2 hx))
+    (fun l hl x hx => fixAlt_fixes hl (Perm.mem_supportFinset_iff.2 hx))
 
 theorem badCent_of_odd {σ : Perm (Fin 11)} (hσ : σ * σ = 1) (hodd : σ ∉ alternatingGroup (Fin 11)) :
     BadCent σ := by
   obtain ⟨k, hk5, hct⟩ := invol_cycleType σ hσ
-  have hsum : σ.support.card = 2 * k := by
+  have hsum : σ.supportFinset.card = 2 * k := by
     rw [← sum_cycleType, hct, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hσ1 : σ ≠ 1 := fun h => hodd (h ▸ one_mem _)
   have hk_odd : Odd k := by

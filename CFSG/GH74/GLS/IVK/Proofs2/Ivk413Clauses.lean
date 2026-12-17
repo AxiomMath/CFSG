@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk413Comps
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk413Gen
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVK410
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -15,7 +17,7 @@ variable {F : Type} [Field F] {M : ModelData F} {H : Type} [Group H] (K : Subgro
 
 theorem map_centralizer_Phi {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M) (hΦ : Φ ⟨z, hz⟩ = yP M) :
     (centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K)).map Φ.toMonoidHom = Cg M := by
-  rw [ModelLT.centralizer_map_equiv Φ ⟨z, hz⟩, hΦ]
+  rw [map_centralizer_singleton_eq Φ ⟨z, hz⟩, hΦ]
 
 theorem Ez_map_Phi [Finite F] {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M) (hΦ : Φ ⟨z, hz⟩ = yP M)
     (hG : GoodModel M) :
@@ -40,12 +42,12 @@ theorem clause2 [Finite F] (hG : GoodModel M) {z : H} (hz : z ∈ K) (Φ : ↥K 
 theorem pPrimeCoreOf_inf_eq_map {z : H} (hz : z ∈ K) :
     pPrimeCoreOf 2 (centralizer ({z} : Set H) ⊓ K) =
       (pPrimeCoreOf 2 (centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K))).map K.subtype := by
-  rw [centralizer_inf_eq_map K hz, pPrimeCoreOf_map_injective K.subtype K.subtype_injective]
+  rw [centralizer_inf_eq_map K hz, Stage2.Signalizer.Odd87.subsec_pPrimeCoreOf_map K.subtype K.subtype_injective]
 
 theorem pPrimeCoreOf_map_Phi {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M) (hΦ : Φ ⟨z, hz⟩ = yP M) :
     (pPrimeCoreOf 2 (centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K))).map Φ.toMonoidHom =
       pPrimeCoreOf 2 (Cg M) := by
-  rw [← map_centralizer_Phi K hz Φ hΦ, pPrimeCoreOf_map_injective Φ.toMonoidHom Φ.injective]
+  rw [← map_centralizer_Phi K hz Φ hΦ, Stage2.Signalizer.Odd87.subsec_pPrimeCoreOf_map Φ.toMonoidHom Φ.injective]
 
 theorem isCompIn_Phi {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M) (hΦ : Φ ⟨z, hz⟩ = yP M)
     {K₁ : Subgroup H} (hK₁ : K₁ ≤ centralizer ({z} : Set H) ⊓ K)
@@ -66,8 +68,8 @@ theorem isCompIn_Phi {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M) (hΦ : Φ ⟨z
   have hc : IsComponent ((K₁.subgroupOf K).subgroupOf (centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K))) := by
     rw [← hmap]
     exact CFSG.LocalCores.isComponent_map_mulEquiv _ hcomp
-  have := ModelLUT.isCompIn_map Φ (X := centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K))
-    (K := K₁.subgroupOf K) ⟨hle, hc⟩
+  have := Generic.BProg.B2.PuL4Inner.isCompIn_map_mulEquiv Φ (C := centralizer ({(⟨z, hz⟩ : ↥K)} : Set ↥K))
+    (S := K₁.subgroupOf K) ⟨hle, hc⟩
   rwa [map_centralizer_Phi K hz Φ hΦ] at this
 
 theorem clause4 [Finite F] (hG : GoodModel M) {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M)
@@ -107,12 +109,12 @@ theorem aut_odd_normalizes [Finite F] (hG : GoodModel M) (β : MulAut (PG M))
     (hβy : β (yP M) = yP M) (hodd : Odd (orderOf β)) :
     (K1 M).map β.toMonoidHom = K1 M ∧ (K2 M).map β.toMonoidHom = K2 M := by
   have hC : (Cg M).map β.toMonoidHom = Cg M := by
-    rw [ModelLT.centralizer_map_equiv β (yP M), hβy]
+    rw [map_centralizer_singleton_eq β (yP M), hβy]
   have h1 : IsCompIn (Cg M) ((K1 M).map β.toMonoidHom) := by
-    have := ModelLUT.isCompIn_map β (isCompIn_K1 hG)
+    have := Generic.BProg.B2.PuL4Inner.isCompIn_map_mulEquiv β (isCompIn_K1 hG)
     rwa [hC] at this
   have h2 : IsCompIn (Cg M) ((K2 M).map β.toMonoidHom) := by
-    have := ModelLUT.isCompIn_map β (isCompIn_K2 hG)
+    have := Generic.BProg.B2.PuL4Inner.isCompIn_map_mulEquiv β (isCompIn_K2 hG)
     rwa [hC] at this
   have hne : (K1 M).map β.toMonoidHom ≠ (K2 M).map β.toMonoidHom := fun h =>
     K1_ne_K2 hG (Subgroup.map_injective β.injective h)
@@ -271,7 +273,7 @@ theorem clause3 [Finite F] [Finite H] (hG : GoodModel M) (hAut : AutInner M)
     {z : H} (hz : z ∈ K) (Φ : ↥K ≃* PG M) (hΦ : Φ ⟨z, hz⟩ = yP M) :
     pPrimeCoreOf 2 (centralizer ({z} : Set H) ⊓ K) = pPrimeCoreOf 2 (centralizer ({z} : Set H)) := by
   apply le_antisymm
-  · refine le_pPrimeCoreOf_of_normal_odd ?_ ?_ (odd_card_pPrimeCoreOf _)
+  · refine SP.Local.fitK2_le_pPrimeCoreOf ?_ ?_ (odd_card_pPrimeCoreOf _)
     · exact (pPrimeCoreOf_le _).trans inf_le_left
     · intro x hx n hn
       refine conj_mem_pPrimeCoreOf ?_ ?_ hn
@@ -287,7 +289,7 @@ theorem clause3 [Finite F] [Finite H] (hG : GoodModel M) (hAut : AutInner M)
         simpa using (inferInstance : K.Normal).conj_mem w hwK x⁻¹
   · have hK : pPrimeCoreOf 2 (centralizer ({z} : Set H)) ≤ K := fun y hy =>
       oddCore_le_K hG hAut K hC hz Φ hΦ hy
-    refine le_pPrimeCoreOf_of_normal_odd (le_inf (pPrimeCoreOf_le _) hK) ?_ (odd_card_pPrimeCoreOf _)
+    refine SP.Local.fitK2_le_pPrimeCoreOf (le_inf (pPrimeCoreOf_le _) hK) ?_ (odd_card_pPrimeCoreOf _)
     intro x hx n hn
     exact pPrimeCoreOf_conj (Subgroup.mem_inf.1 hx).1 hn
 

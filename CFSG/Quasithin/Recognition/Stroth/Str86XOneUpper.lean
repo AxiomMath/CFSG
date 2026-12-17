@@ -20,7 +20,7 @@ theorem u3Z1_le_u3Y {L1 L2 S : Subgroup G}
     Z1 L1 L2 S ≤ u3Y L1 L2 S := by
   have hZ1Z2 : Z1 L1 L2 S ≤ Z2 L1 L2 S :=
     (str86_caseI_basics hF hSB h1 hB2 h2 hZI).2.1
-  exact le_inf hZ1Z2 (omegaOneCenterOf_le (Q1 L1 L2 S))
+  exact le_inf hZ1Z2 (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S))
 
 theorem u3_commutator_q1_z2_le_u3Y {L1 L2 S : Subgroup G}
     (hF : F112Hyp L1 L2 S) :
@@ -28,7 +28,7 @@ theorem u3_commutator_q1_z2_le_u3Y {L1 L2 S : Subgroup G}
   have hQ1S : Q1 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
   have hZ2S : Z2 L1 L2 S ≤ S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW))
   have hleft : ⁅Q1 L1 L2 S, Z2 L1 L2 S⁆ ≤ Q1 L1 L2 S :=
     (Subgroup.le_normalizer_iff_commutator_le_left).mp
@@ -80,7 +80,7 @@ theorem u3_exists_mem_L1_not_normalizer {L1 L2 S : Subgroup G}
     (hSB : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G)) :
     ∃ g ∈ L1, g ∉ Subgroup.normalizer (S : Set G) := by
   have hR : Hyp111R L1 L2 S := Hyp111R.of_hyp111 rankOneListedFacts hF.1
-  obtain ⟨g, hgL1, hgb⟩ := _root_.IsConcreteLE.exists_of_lt (F1.lt_borelOf hR)
+  obtain ⟨g, hgL1, hgb⟩ := _root_.exists_mem_notMem_of_lt (F1.lt_borelOf hR)
   refine ⟨g, hgL1, fun hgN => hgb ?_⟩
   rw [← u3L1_inf_normalizer_eq_borelOf hF hSB]
   exact Subgroup.mem_inf.mpr ⟨hgL1, hgN⟩

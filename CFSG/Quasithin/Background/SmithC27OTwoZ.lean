@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.B6Sections
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.C2Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -14,50 +20,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 section Basic
-
-theorem mem_pCore_iff_mem_pCoreOf {K : Subgroup G} (y : ↥K) :
-    y ∈ CFSG.pCore 2 ↥K ↔ (y : G) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff y).symm
-
-private theorem mk_commute_iff {H : Type*} [Group H] (N : Subgroup H) [N.Normal] (a b : H) :
-    (QuotientGroup.mk a : H ⧸ N) * QuotientGroup.mk b = QuotientGroup.mk b * QuotientGroup.mk a ↔
-      a * b * a⁻¹ * b⁻¹ ∈ N := by
-  have e : (QuotientGroup.mk (a * b * a⁻¹ * b⁻¹) : H ⧸ N) =
-      ⁅(QuotientGroup.mk a : H ⧸ N), (QuotientGroup.mk b : H ⧸ N)⁆ := by
-    simp [commutatorElement_def]
-  rw [← QuotientGroup.eq_one_iff, e]
-  exact commutatorElement_eq_one_iff_mul_comm.symm
-
-theorem mem_oTwoZIn_iff {K : Subgroup G} {x : G} :
-    x ∈ oTwoZIn K ↔ x ∈ K ∧ ∀ w ∈ K, x * w * x⁻¹ * w⁻¹ ∈ pCoreOf 2 K := by
-  unfold oTwoZIn preimageModTwoCore
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun w hw => ?_⟩
-    have hy' := Subgroup.mem_center_iff.mp (Subgroup.mem_comap.mp hy)
-      (QuotientGroup.mk (⟨w, hw⟩ : ↥K))
-    have := (mk_commute_iff (CFSG.pCore 2 ↥K) y ⟨w, hw⟩).mp hy'.symm
-    exact (mem_pCore_iff_mem_pCoreOf _).mp this
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
-    exact ((mk_commute_iff (CFSG.pCore 2 ↥K) ⟨x, hx⟩ w).mpr
-      ((mem_pCore_iff_mem_pCoreOf _).mpr (hc w w.2))).symm
-
-theorem oTwoZIn_le (K : Subgroup G) : oTwoZIn K ≤ K := fun _ hx => (mem_oTwoZIn_iff.mp hx).1
-
-theorem pCoreOf_le_oTwoZIn (K : Subgroup G) : pCoreOf 2 K ≤ oTwoZIn K := by
-  intro x hx
-  have hxK : x ∈ K := pCoreOf_le 2 K hx
-  refine mem_oTwoZIn_iff.mpr ⟨hxK, fun w hw => ?_⟩
-  have h1 : w * x⁻¹ * w⁻¹ ∈ pCoreOf 2 K :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 K hw) _).mp
-      ((pCoreOf 2 K).inv_mem hx)
-  have e : x * w * x⁻¹ * w⁻¹ = x * (w * x⁻¹ * w⁻¹) := by group
-  rw [e]
-  exact (pCoreOf 2 K).mul_mem hx h1
 
 theorem normalizer_le_normalizer_oTwoZIn (K : Subgroup G) :
     Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (oTwoZIn K : Set G) := by
@@ -101,31 +63,6 @@ theorem mem_oTwoZIn_of_mk_mem_center {K : Subgroup G} {y : ↥K}
   unfold oTwoZIn preimageModTwoCore
   exact Subgroup.mem_map.mpr ⟨y, Subgroup.mem_comap.mpr hy, rfl⟩
 
-private theorem eq_of_central_ratio {P : Type*} [Group P] (hP : commutator P = ⊤) (φ : P →* P)
-    (h : ∀ x, φ x * x⁻¹ ∈ Subgroup.center P) (x : P) : φ x = x := by
-  have hcomm : ∀ a b : P, φ ⁅a, b⁆ = ⁅a, b⁆ := by
-    intro a b
-    obtain ⟨z₁, hz₁, ha⟩ : ∃ z₁ ∈ Subgroup.center P, φ a = z₁ * a :=
-      ⟨φ a * a⁻¹, h a, by group⟩
-    obtain ⟨z₂, hz₂, hb⟩ : ∃ z₂ ∈ Subgroup.center P, φ b = z₂ * b :=
-      ⟨φ b * b⁻¹, h b, by group⟩
-    have k1 : ∀ g : P, z₁ * g * z₁⁻¹ = g := fun g => by
-      rw [← Subgroup.mem_center_iff.1 hz₁ g]; group
-    have k2 : ∀ g : P, z₂ * g * z₂⁻¹ = g := fun g => by
-      rw [← Subgroup.mem_center_iff.1 hz₂ g]; group
-    rw [map_commutatorElement, ha, hb]
-    calc ⁅z₁ * a, z₂ * b⁆ = (z₁ * (a * z₂ * b * a⁻¹) * z₁⁻¹) * b⁻¹ * z₂⁻¹ := by
-          rw [commutatorElement_def]; group
-      _ = a * z₂ * b * a⁻¹ * b⁻¹ * z₂⁻¹ := by rw [k1]
-      _ = a * (z₂ * (b * a⁻¹ * b⁻¹) * z₂⁻¹) := by group
-      _ = a * (b * a⁻¹ * b⁻¹) := by rw [k2]
-      _ = ⁅a, b⁆ := by rw [commutatorElement_def]; group
-  have hle : commutator P ≤ φ.eqLocus (MonoidHom.id P) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    exact hcomm g₁ g₂
-  exact hle (by rw [hP]; trivial)
-
 variable [Finite G]
 
 theorem normal_le_oTwoZIn_or_eq {K N : Subgroup G} (hperf : ⁅K, K⁆ = K)
@@ -138,7 +75,7 @@ theorem normal_le_oTwoZIn_or_eq {K N : Subgroup G} (hperf : ⁅K, K⁆ = K)
     exact ⟨Group.IsPerfect.commutator_eq_top, hq.2.1⟩
   have hmapn : ((N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).Normal :=
     Subgroup.Normal.map hNn _ (QuotientGroup.mk'_surjective _)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq'
       ((N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))) with h | h
   · left
     intro x hx
@@ -151,11 +88,11 @@ theorem normal_le_oTwoZIn_or_eq {K N : Subgroup G} (hperf : ⁅K, K⁆ = K)
         (N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) := h ▸ Subgroup.mem_top _
     obtain ⟨n, hnN, hnk⟩ := Subgroup.mem_map.mp hk'
     have hq2 : n⁻¹ * ⟨k, hk⟩ ∈ CFSG.pCore 2 ↥K := QuotientGroup.eq.mp hnk
-    have hq3 : (n : G)⁻¹ * k ∈ pCoreOf 2 K := (mem_pCore_iff_mem_pCoreOf _).mp hq2
+    have hq3 : (n : G)⁻¹ * k ∈ pCoreOf 2 K := (szN4_mem_pCore_iff _).mp hq2
     obtain ⟨a, ha⟩ := pCoreOf_isPGroup 2 K ⟨_, hq3⟩
     have ha' : ((n : G)⁻¹ * k) ^ 2 ^ a = 1 := congrArg Subtype.val ha
     have hnN' : (n : G) ∈ N := Subgroup.mem_subgroupOf.mp hnN
-    obtain ⟨n', hn'N, hpow⟩ := A4.exists_pow_mul_eq hnN'
+    obtain ⟨n', hn'N, hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hnN'
       (hn (K.mul_mem (K.inv_mem n.2) hk)) (2 ^ a)
     refine ⟨a, ?_⟩
     have e : k = (n : G) * ((n : G)⁻¹ * k) := by group
@@ -186,13 +123,13 @@ theorem commutator_mem_pCoreOf_of_mem_oTwoZIn {K : Subgroup G} {c : G}
       have := h y y.2
       simpa [hψ y, mul_assoc] using this
   have : Group.IsPerfect (↥K ⧸ CFSG.pCore 2 ↥K) := hq.1
-  have hid := eq_of_central_ratio Group.IsPerfect.commutator_eq_top ψ' key
+  have hid := eq_of_central_aut Group.IsPerfect.commutator_eq_top ψ' key
   intro k hk
   have h1 := hid (QuotientGroup.mk ⟨k, hk⟩)
   rw [hψ'] at h1
   have h2 : (QuotientGroup.mk (ψ ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹) : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 := by
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1, mul_inv_cancel]
-  have h3 := (mem_pCore_iff_mem_pCoreOf _).mp ((QuotientGroup.eq_one_iff _).mp h2)
+  have h3 := (szN4_mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h2)
   simpa [hψ, mul_assoc] using h3
 
 theorem inf_le_oTwoZIn_of_not_le {X K D : Subgroup G} (hperf : ⁅K, K⁆ = K)
@@ -225,23 +162,6 @@ end Quasisimple
 section Centralizing
 
 variable [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_of_conj {S : Subgroup G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) (h' : ∀ x ∈ S, g⁻¹ * x * g ∈ S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  have := h' _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {e : G} {k : ℕ} (he : e ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers e) := by
-  have hd : orderOf e ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one he
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem exists_odd_mul_two_elt (c : G) :
     ∃ a b : G, c = b * a ∧ a ∈ Subgroup.zpowers c ∧ b ∈ Subgroup.zpowers c ∧
@@ -302,7 +222,7 @@ theorem isSylowTwoOf_pCoreOf_and_le_of_centralizes {X K E : Subgroup G}
     (hEX : E ≤ X) (hcent : ∀ e ∈ E, ∀ k ∈ K, e * k * e⁻¹ * k⁻¹ ∈ pCoreOf 2 K) :
     IsSylowTwoOf (pCoreOf 2 E) E ∧ E ≤ (E ⊓ K) ⊔ pCoreOf 2 E := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ E)
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ E)
     IsPGroup.of_bot
   have hEN : E ≤ Subgroup.normalizer ((E ⊓ K : Subgroup G) : Set G) := fun e he =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer he, hXK (hEX he)⟩
@@ -315,7 +235,7 @@ theorem isSylowTwoOf_pCoreOf_and_le_of_centralizes {X K E : Subgroup G}
         Subgroup.inf_normalizer_le_normalizer_inf
           ⟨normalizer_le_normalizer_pCoreOf 2 K (hXK (hEX he)), Subgroup.le_normalizer he⟩)
       ((pCoreOf_isPGroup 2 K).to_le inf_le_left)
-  have hPT : pCoreOf 2 E ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hPT : pCoreOf 2 E ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hconjN : ∀ y ∈ E ⊓ K, ∀ t ∈ T, y * t * y⁻¹ ∈ T := by
     intro y hy t ht
     have htE : t ∈ E := hT.1 ht
@@ -337,7 +257,7 @@ theorem isSylowTwoOf_pCoreOf_and_le_of_centralizes {X K E : Subgroup G}
     rw [e]
     exact hconjN y hy _ (T.mul_mem (T.mul_mem hs ht) (T.inv_mem hs))
   have hEnT : E ≤ Subgroup.normalizer (T : Set G) := fun e he =>
-    mem_normalizer_of_conj (hconjE e he) fun t ht => by
+    mem_normalizer_of_conj' (hconjE e he) fun t ht => by
       simpa using hconjE e⁻¹ (E.inv_mem he) t ht
   have hTP : T ≤ pCoreOf 2 E := le_pCoreOf_of_le_normalizer 2 hT.1 hEnT hT.2.1
   have heq : pCoreOf 2 E = T := le_antisymm hPT hTP
@@ -351,7 +271,7 @@ theorem mem_pCoreOf_of_centralizes {X K E : Subgroup G}
     (hek : e ^ 2 ^ k = 1) : e ∈ pCoreOf 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS := (isSylowTwoOf_pCoreOf_and_le_of_centralizes hXK hpow hEX hcent).1
-  have hzp := isPGroup_zpowers_of_pow_eq_one hek
+  have hzp := ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hek
   have hsup : IsPGroup 2 (pCoreOf 2 E ⊔ Subgroup.zpowers e : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' hS.2.1 hzp
       (Subgroup.zpowers_le.mpr (le_normalizer_pCoreOf 2 E he))
@@ -385,7 +305,7 @@ theorem exists_odd_pow_mem_pCoreOf_of_mem_oTwoZIn {K : Subgroup G} {z : G}
   have hKE : K ≤ Subgroup.normalizer (oTwoZIn K : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoZIn K)
   exact mem_pCoreOf_of_centralizes Subgroup.le_normalizer (fun x hx => ⟨0, by simpa using hx⟩)
-    (oTwoZIn_le K) hKE (fun e he w hw => (mem_oTwoZIn_iff.mp he).2 w hw)
+    (oTwoZIn_le_self K) hKE (fun e he w hw => (mem_oTwoZIn_iff.mp he).2 w hw)
     ((oTwoZIn K).pow_mem hz m) h2
 
 end Centralizing

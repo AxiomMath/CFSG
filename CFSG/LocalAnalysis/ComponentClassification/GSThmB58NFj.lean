@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecCorr
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma517
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Prop
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB71Step2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -62,27 +64,16 @@ theorem mem_normalizer_secJ0_of_sup {g : X}
     exact Subgroup.map_mono le_sup_left
   have h1 := CFSG.SeitzReduction.perfect_le_of_le_sup hBN hBs hP hle
   have heq : conjugate (h.secJ0 y) g = h.secJ0 y :=
-    eq_of_le_of_card_ge h1 (le_of_eq (card_conjugate_eq (h.secJ0 y) g).symm)
-  exact mem_normalizer_of_conjugate_eq heq
+    eq_of_le_of_card_ge h1 (le_of_eq (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (h.secJ0 y) g).symm)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq
 
 namespace SecCond
 
 variable (hc : h.SecCond y)
 include hc
 
-theorem y_normalizes_T : y ∈ normalizer (h.T : Set X) := by
-  have hP : y ∈ normalizer (h.P : Set X) := by
-    rw [mem_normalizer_iff]
-    intro w
-    constructor
-    · exact B5a.conj_mem_P h (mem_S hc)
-    · intro hw
-      have := B5a.conj_mem_P h (inv_mem (mem_S hc)) hw
-      rwa [show y⁻¹ * (y * w * y⁻¹) * y⁻¹⁻¹ = w by group] at this
-  exact Six.mem_normalizer_inf hc.mem_normalizer_Q hP
-
 theorem relIndex_secB0 (hT : h.T = h.B ⊔ zpowers h.a) : (h.secB0 y).relIndex h.B = 2 :=
-  h.relIndex_inf_conjugate (nP_of_T_eq hT) (y_normalizes_T hc) (y_not_mem_normalizer hc)
+  h.relIndex_inf_conjugate (nP_of_T_eq hT) (mem_normalizer_T hc) (y_not_mem_normalizer hc)
 
 theorem B_le_secP0 : h.B ≤ h.secP0 y :=
   le_inf (le_inf (h.B_le.trans inf_le_left) (B_le_G0 hc)) h.B_le

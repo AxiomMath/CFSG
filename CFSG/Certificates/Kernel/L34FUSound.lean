@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L34FU
 public import CFSG.Certificates.Kernel.L34W.RealBSound
 public import Certificates.Data.FooteLitL34FUCheck
+import CFSG.Certificates.Kernel.Spor.RawSlSound
 
 public section
 
@@ -24,7 +25,7 @@ theorem mem_penumRec {n w cnt : ℕ} {T PL : ℕ → ℕ} {t : Tab}
 theorem ex8_of {x : ℕ} {g : Equiv.Perm (Fin 42)} (hx : Cn x) (hg : TabRep (unpack 42 6 x) g)
     (h : ex8K x = true) : g ^ 8 = 1 := by
   unfold ex8K at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have h2 := hg.comp hg
   rw [comp_eq hx hx] at h2
   have h4 := h2.comp h2
@@ -59,8 +60,8 @@ theorem sixK_spec {T A Y OT W : ℕ → ℕ} {R2 : ℕ} (h : sixK T A Y OT W R2 
     witK T A t i (pg 11 (mask 11) (W i) t) = true := by
   unfold sixK at h
   have h1 := allN_spec h i hi
-  rw [strictB_eq'] at h1
-  exact bIf_true hc (allN_spec h1 t ht)
+  rw [CFSG.KS.PF.strictB_eqP] at h1
+  exact Raw.bIf_of_true hc (allN_spec h1 t ht)
 
 variable {T A : ℕ → ℕ}
 
@@ -68,7 +69,7 @@ theorem witness_of (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) {t i f
     (ht : t < 64) (hi : i < 36) (h : witK T A t i f = true) :
     ∃ x ∈ allM, betaRepM 1 x = x ∧ pow4X (mulM x (betaYM t i x)) = (0, 2, 0) := by
   unfold witK at h
-  simp only [bAnd_iff, strictB_eq'] at h
+  simp only [bAnd_iff, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hx, h1, h2⟩ := h
   generalize f = x at hx h1 h2
   have hx' : x < 1024 := by simpa using hx

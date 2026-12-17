@@ -15,10 +15,6 @@ local notation "F3" => GaloisField 3 1
 
 variable {m : ℕ} {G : Type} [Group G]
 
-theorem conjInvariant_conjClass3 (K₀ : Subgroup G) : ConjInvariant (conjClass3 K₀) := by
-  rintro n _ ⟨g, rfl⟩
-  exact ⟨n * g, conjSub_mul n g K₀⟩
-
 theorem nonab_conjClass3 {K₀ : Subgroup G} (hK₀ : ¬ Commutes K₀ K₀) :
     ∀ M ∈ conjClass3 K₀, ¬ Commutes M M := by
   rintro _ ⟨g, rfl⟩ h
@@ -105,12 +101,12 @@ theorem exists_nodeDataW [NeZero m] (hm : 3 ≤ m) {Ω : Set (Subgroup G)} (hΩ 
         rw [hc1]
         exact fun y hy => (hΘ l1).loc.comm ((Θ l1) (swapElt F3 (plane0 : Fin m) planeL))
           ⟨swapElt F3 (plane0 : Fin m) planeL, rfl⟩ y hy
-      exact map_conj_eq_of_forall_commute _ hcomm
+      exact CFSG.ClassicalInvolution.Models.SymplecticPairs.map_conj_eq_of_forall_commute _ hcomm
     · have hc0v := val_ne_zero_of_ne_zero hc0
-      have hclv := val_lt_of_ne_last hcl
+      have hclv := Fin.val_lt_last hcl
       have hc1v : c.val ≠ 1 := fun h => hc1 (Fin.ext (by rw [hl1]; exact h))
       rw [← hL c hc1]
-      refine map_conj_eq_of_forall_commute _ (commute_map_swapElt_longBlock (Θ l1) ?_ ?_)
+      refine CFSG.ClassicalInvolution.Models.SymplecticPairs.map_conj_eq_of_forall_commute _ (commute_map_swapElt_longBlock (Θ l1) ?_ ?_)
       · exact fun e => by
           have h := congrArg Fin.val e
           rw [posB_val, plane0_val] at h

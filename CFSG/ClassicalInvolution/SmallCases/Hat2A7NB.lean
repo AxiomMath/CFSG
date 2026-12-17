@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7NDefs
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7LocalB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem oddCore_normalClosure_le_center_of_family {C L M : Subgroup F} {u v : F}
         N.map (MulAut.conj c).toMonoidHom ≤ Subgroup.centralizer ({(e : F)} : Set F) := by
       intro N w hPN hN n hn
       have h1 := hN.conj c
-      rw [map_conj_eq_of_mem hc] at h1
+      rw [ggRCS_map_conj_eq_of_mem hc] at h1
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := h _ _ (hP N hPN c hc) h1 ⟨(e : F), heC⟩ ⟨n, h1.le hn⟩ heO hn
       exact congrArg Subtype.val this

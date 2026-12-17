@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146yCom
 public import CFSG.Quasithin.EmptyFaithful.S146xRk
 public import CFSG.Quasithin.EmptyFaithful.S146F22
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,7 +24,7 @@ local notation "Zz" => quasithinOmegaOneCenter T
 omit [Finite G] in
 theorem commutator_le_U (T M : Subgroup G) {K : Subgroup G} (hK : K ≤ mcOf T) :
     ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M :=
-  S145.commutator_le_of_le_normalizer (hK.trans (le_normalizer_conjClosure _ _))
+  commutator_le_left_of_le_normalizer (hK.trans (le_normalizer_conjClosure _ _))
 
 theorem inf_commutator_le_of_ne (S : Setting146 G T M) (c23 : Conc14623 T M) {K K' : Subgroup G}
     (hK : K ∈ cComp (mcOf T)) (hK' : K' ∈ cComp (mcOf T)) (hne : K' ≠ K) :
@@ -146,7 +150,7 @@ theorem swap_of_not_mem_normalizer {K Kp : Subgroup G}
     Subgroup.map_injective (f := (MulAut.conj x).toMonoidHom) (MulAut.conj x).injective h
   have h1 : conjSub x K = Kp := by
     rcases hcomps _ (map_conj_mem_cComp hK hxH) with h | h
-    · exact absurd (mem_normalizer_of_conjSub_eq h) hxn
+    · exact absurd (SBc13.mem_normalizer_of_conjSub_eq_self h) hxn
     · exact h
   refine ⟨h1, ?_⟩
   rcases hcomps _ (map_conj_mem_cComp hKp hxH) with h | h
@@ -156,8 +160,8 @@ theorem swap_of_not_mem_normalizer {K Kp : Subgroup G}
 theorem conjSub_commutator_sup (S : Setting146 G T M) {K : Subgroup G} {a : G} (haH : a ∈ mcOf T) :
     conjSub a (⁅uOfL22 T M, K⁆ ⊔ Zz) = ⁅uOfL22 T M, conjSub a K⁆ ⊔ Zz := by
   have haU : a ∈ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _ haH
-  rw [conjSub_sup, ← conjSub_commutator, conjSub_eq_of_mem_normalizer haU,
-    conjSub_eq_of_mem_normalizer (S.normalizer_Z.ge haH)]
+  rw [conjSub_sup, ← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' haU,
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S.normalizer_Z.ge haH)]
 
 theorem sixtyfour_le_relIndex (S : Setting146 G T M) (c23 : Conc14623 T M) {K Kp : Subgroup G}
     (hK : K ∈ cComp (mcOf T)) (hKp : Kp ∈ cComp (mcOf T)) (hne : Kp ≠ K)
@@ -198,7 +202,7 @@ theorem sixtyfour_le_relIndex (S : Setting146 G T M) (c23 : Conc14623 T M) {K Kp
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ haZ) _).mp h3
     simpa [mul_assoc] using this
   have hpg : IsPGroup 2 Uk := by
-    have hQ : IsPGroup 2 (uOfL22 T M) := (isPGroup_of_isElemAbelian hUab)
+    have hQ : IsPGroup 2 (uOfL22 T M) := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab)
     exact hQ.to_le hkU
   have h64 : (quasithinOmegaOneCenter T).relIndex Uk = 64 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx hpg, hrank]
@@ -228,16 +232,16 @@ theorem relIndex_inf_pCoreOf_le_eight (S : Setting146 G T M) (hB : HypB146 T M) 
     · left
       refine ⟨A.mul_mem hx haA, ?_⟩
       obtain ⟨-, h2⟩ := swap_of_not_mem_normalizer hK hKp hne hcomps (hAH hx) hxn
-      apply mem_normalizer_of_conjSub_eq
+      apply SBc13.mem_normalizer_of_conjSub_eq_self
       rw [conjSub_mul, hswa, h2]
   have hdvd2 : A₀.relIndex A ∣ 2 := Subgroup.relIndex_dvd_two_iff.mpr ⟨a, haA, hcos⟩
-  have hA₀ab : IsElemAbelian 2 A₀ := isElemAbelian_two_of_le hAab hA₀A
+  have hA₀ab : IsElemAbelian 2 A₀ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAab hA₀A
   let Φ : ↥A₀ →* MulAut (KBar K) := (kbarActHom K).comp (Subgroup.inclusion hA₀N)
   have hΦmk : ∀ (x : ↥A₀) (k : ↥K), Φ x (QuotientGroup.mk k) =
       QuotientGroup.mk (conjAutOn K (x : G) (hA₀N x.2) k) := fun x k =>
     kbarActHom_mk K (Subgroup.inclusion hA₀N x) k
   have hcommX : ∀ x y : ↥A₀, x * y = y * x := fun x y =>
-    Subtype.ext (isElemAbelian_comm hA₀ab x.2 y.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem hA₀ab x.2 y.2)
   have hsqX : ∀ x : ↥A₀, x ^ 2 = 1 := fun x =>
     Subtype.ext (by simpa using isElemAbelian_pow_eq_one hA₀ab x.2)
   have hEA : CFSG.IsElementaryAbelian 2 ↥(Φ.range) := by
@@ -283,7 +287,7 @@ theorem relIndex_inf_pCoreOf_le_eight (S : Setting146 G T M) (hB : HypB146 T M) 
         rw [← hswa] at hk'
         exact mem_conjSub.mp hk'
       have h1 := hcommK _ hk
-      have hya : (y : G) * a = a * (y : G) := isElemAbelian_comm hAab hyA haA
+      have hya : (y : G) * a = a * (y : G) := StandardType.a8nr_comm_of_mem hAab hyA haA
       have h2 := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (mcOf T) haH) _).mp h1
       have e1 : a * (y : G) * a⁻¹ = y := by rw [← hya]; group
       have e2 : a * (y : G)⁻¹ * a⁻¹ = (y : G)⁻¹ := by
@@ -301,7 +305,7 @@ theorem relIndex_inf_pCoreOf_le_eight (S : Setting146 G T M) (hB : HypB146 T M) 
   have h1 : A₂.relIndex A₀ ≤ 4 := by
     have : A₂.relIndex A₀ = Nat.card Φ.range := by
       unfold Subgroup.relIndex
-      rw [hA₂, map_subtype_subgroupOf', Subgroup.index_ker]
+      rw [hA₂, map_subtype_subgroupOf_eq, Subgroup.index_ker]
     rw [this]
     simpa using hcard4
   have h2 : A₀.relIndex A ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd2
@@ -350,13 +354,13 @@ theorem two_mul_relIndex_le (S : Setting146 G T M) (c23 : Conc14623 T M) {K Kp A
     · exact ⟨b, hbA, hbn, fun h => hb2 ⟨hbA, h⟩⟩
     · refine ⟨b * a, A.mul_mem hbA haA, ?_, fun h => hb1 ⟨A.mul_mem hbA haA, h⟩⟩
       obtain ⟨-, h2⟩ := swap_of_not_mem_normalizer hK hKp hne hcomps (hAH hbA) hbn
-      apply mem_normalizer_of_conjSub_eq
+      apply SBc13.mem_normalizer_of_conjSub_eq_self
       rw [conjSub_mul, hswa, h2]
   obtain ⟨b, hbA, hbK, hbQ⟩ := hb
   have hbH : b ∈ mcOf T := hAH hbA
   have hbU : b ∈ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _ hbH
   have hbZ : b ∈ Subgroup.normalizer (Zz : Set G) := S.normalizer_Z.ge hbH
-  have hba : b * a = a * b := isElemAbelian_comm hAab hbA haA
+  have hba : b * a = a * b := StandardType.a8nr_comm_of_mem hAab hbA haA
   obtain ⟨x, hxUk, hbx⟩ : ∃ x ∈ Uk, b * x * b⁻¹ * x⁻¹ ∉ Zz := by
     by_contra hcon
     push Not at hcon
@@ -403,8 +407,8 @@ theorem two_mul_relIndex_le (S : Setting146 G T M) (c23 : Conc14623 T M) {K Kp A
     set c : G := b * x * b⁻¹ * x⁻¹ with hc_def
     have hbxUk : b * x * b⁻¹ ∈ Uk := by
       have hcb : conjSub b Uk = Uk := by
-        rw [hUk, conjSub_sup, ← conjSub_commutator, conjSub_eq_of_mem_normalizer hbU,
-          conjSub_eq_of_mem_normalizer hbK, conjSub_eq_of_mem_normalizer hbZ]
+        rw [hUk, conjSub_sup, ← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbU,
+          SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbK, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbZ]
       have h1 : b * x * b⁻¹ ∈ conjSub b Uk := mul_mem_conjSub hxUk
       rwa [hcb] at h1
     have hcUk : c ∈ Uk := Uk.mul_mem hbxUk (Uk.inv_mem hxUk)

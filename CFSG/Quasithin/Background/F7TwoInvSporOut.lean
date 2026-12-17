@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Quasithin.Background.F7TwoInvSeed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,7 +19,7 @@ theorem invAutGen_of_inner_involutory (N : Subgroup M) (reps : Set M)
       InvAutGen N (MulAut.conj x)) :
     ∀ φ : MulAut N, φ ∈ inner N → φ * φ = 1 → φ ≠ 1 → InvAutGen N φ := by
   rintro φ ⟨x, rfl⟩ hφ2 hφ1
-  have hxx := mul_self_eq_one_of_conj_mul_self hZ hφ2
+  have hxx := mul_self_eq_one_of_conj hZ hφ2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf (x : M) = 2 := by
     refine orderOf_eq_prime ?_ ?_

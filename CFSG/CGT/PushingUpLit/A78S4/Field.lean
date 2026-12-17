@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.H1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -67,8 +69,8 @@ theorem exists_involution (hTJ : T ≠ V ⊔ W) : ∃ f ∈ T, f ∉ V ⊔ W ∧
     obtain ⟨v, hv, w, hw, rfl⟩ := (P.side₁.jst.mem_sup_iff).1 hj
     have e1 : x * (v * w) * x⁻¹ = (x * v * x⁻¹) * (x * w * x⁻¹) := by group
     rw [e1]
-    exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_normalizer (P.side₁.T_le_V hx) hv))
-      (Subgroup.mem_sup_right (conj_mem_of_mem_normalizer (P.side₁.T_le_W hx) hw))
+    exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_normalizer' (P.side₁.T_le_V hx) hv))
+      (Subgroup.mem_sup_right (conj_mem_of_mem_normalizer' (P.side₁.T_le_W hx) hw))
   have hs : ν * σ (fr.b (x * x)) = fr.b (x * x) := by
     have h1 := hν _ hxx
     rw [show x * (x * x) * x⁻¹ = x * x by group] at h1
@@ -89,7 +91,7 @@ theorem exists_involution (hTJ : T ≠ V ⊔ W) : ∃ f ∈ T, f ∉ V ⊔ W ∧
     linear_combination -hr + CharTwo.add_self_eq_zero (r + ν * σ r)
   have hfix : x' * (x' * x') * x'⁻¹ = x' * x' := by group
   obtain ⟨u, huV, hu⟩ := P.exists_mul_conj_eq hZ hx'T hx'J hx'V hx'V hfix
-  have hau : x' * u * x'⁻¹ ∈ V := conj_mem_of_mem_normalizer (P.side₁.T_le_V hx'T) huV
+  have hau : x' * u * x'⁻¹ ∈ V := conj_mem_of_mem_normalizer' (P.side₁.T_le_V hx'T) huV
   refine ⟨x' * u, mul_mem hx'T (P.side₁.V_le_T huV), fun h1 => hx'J (by
     simpa using mul_mem h1 (inv_mem (Subgroup.mem_sup_left huV))), ?_⟩
   have hcomm : u * (x' * u * x'⁻¹) = (x' * u * x'⁻¹) * u :=
@@ -115,8 +117,8 @@ theorem inv_conj {f : G} (hf : f ∈ T) (hfJ : f ∉ V ⊔ W) (hff : f * f = 1) 
     obtain ⟨v, hv, w, hw, rfl⟩ := (P.side₁.jst.mem_sup_iff).1 hj
     have e1 : f * (v * w) * f⁻¹ = (f * v * f⁻¹) * (f * w * f⁻¹) := by group
     rw [e1]
-    exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_normalizer (P.side₁.T_le_V hf) hv))
-      (Subgroup.mem_sup_right (conj_mem_of_mem_normalizer (P.side₁.T_le_W hf) hw))
+    exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_normalizer' (P.side₁.T_le_V hf) hv))
+      (Subgroup.mem_sup_right (conj_mem_of_mem_normalizer' (P.side₁.T_le_W hf) hw))
   have hfm : f * m * f⁻¹ = m⁻¹ := by
     have h1 : f * m * (f * m) = 1 := by rw [← hxm]; exact hxx
     rw [hfi]
@@ -172,7 +174,7 @@ theorem inv_conj {f : G} (hf : f ∈ T) (hfJ : f ∉ V ⊔ W) (hff : f * f = 1) 
       _ = d := by rw [h1, one_mul, hd1]
   obtain ⟨u, huV, hu⟩ := P.exists_mul_conj_eq hZ hf'T hf'J (by rw [hf'f']; exact V.one_mem)
     hdV hfd
-  have hcv : f' * u * f'⁻¹ ∈ V := conj_mem_of_mem_normalizer (P.side₁.T_le_V hf'T) huV
+  have hcv : f' * u * f'⁻¹ ∈ V := conj_mem_of_mem_normalizer' (P.side₁.T_le_V hf'T) huV
   have hcomm : (f' * u * f'⁻¹) * u = u * (f' * u * f'⁻¹) :=
     (P.side₁.jst.abelian_V _ hcv u huV).eq
   refine ⟨k₁ * u, mul_mem hk₁J (Subgroup.mem_sup_left huV), ?_⟩
@@ -208,9 +210,9 @@ theorem exists_lift (D : NatCoordK G L₁ V Z (GaloisField 2 e))
   have hfL := P.side₁.T_le_L hf
   have hfK := P.side₁.T_le_NVK hf
   obtain ⟨l, hl, hlM⟩ := D.ρ_surj M
-  have hfl : f * l * f⁻¹ ∈ L₁ := conj_mem_of_mem_normalizer hfL hl
+  have hfl : f * l * f⁻¹ ∈ L₁ := conj_mem_of_mem_normalizer' hfL hl
   have hρ : D.ρ (f * l * f⁻¹) = D.ρ l := by
-    apply CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec
+    apply eq_of_forall_mulVec
     intro w
     have h1 := NatCoordK.act_twist (D := D) hfL hfK hl (D.act f⁻¹ w)
     rw [NatCoordK.act_act_inv hfK] at h1
@@ -233,7 +235,7 @@ theorem exists_lift (D : NatCoordK G L₁ V Z (GaloisField 2 e))
         _ = l * f * l⁻¹ * f := by rw [hff, one_mul]
     rw [e1, hv₁1]
   obtain ⟨u, huV, hu⟩ := P.exists_mul_conj_eq hZ hf hfJ (by rw [hff]; exact V.one_mem) hv₁ hfv
-  have hfu : f * u * f⁻¹ ∈ V := conj_mem_of_mem_normalizer hfK.1 huV
+  have hfu : f * u * f⁻¹ ∈ V := conj_mem_of_mem_normalizer' hfK.1 huV
   have hfu1 : (f * u * f⁻¹) * (f * u * f⁻¹) = 1 := P.side₁.jst.sq_V _ hfu
   have hcomm : (f * u * f⁻¹) * u = u * (f * u * f⁻¹) := (P.side₁.jst.abelian_V _ hfu u huV).eq
   refine ⟨u * l, Subgroup.mem_inf.2 ⟨mul_mem (P.side₁.V_le_L huV) hl,

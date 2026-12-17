@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S19GC3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -74,8 +75,8 @@ theorem exists_rank_three_of_sl2_pair {K : Type} [Group K] {F₀ F : Type} [Fiel
     have := FiniteField.odd_card_of_char_ne_two hch
     rw [Nat.card_eq_fintype_card]
     exact Nat.odd_iff.mpr this
-  obtain ⟨a₀, b₀, hab₀⟩ := exists_sq_add_sq_eq_neg_one hodd₀
-  obtain ⟨a₁, b₁, hab₁⟩ := exists_sq_add_sq_eq_neg_one hodd₁
+  obtain ⟨a₀, b₀, hab₀⟩ := exists_sq_add_sq_neg_one' hodd₀
+  obtain ⟨a₁, b₁, hab₁⟩ := exists_sq_add_sq_neg_one' hodd₁
   set a : K := φ quatI with ha
   set a' : K := φ (quatJ hab₀) with ha'
   set bS : ↥(Subgroup.centralizer (R : Set K)) := ε.symm quatI with hbS

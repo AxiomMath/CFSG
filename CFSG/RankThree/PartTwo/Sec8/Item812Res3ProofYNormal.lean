@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem normalizer_zpowers_le_normalizer_of_isYModel (h3 : localRank 3 G ≤ 3) 
   set H := Subgroup.centralizer ({a} : Set G) with hH
   obtain ⟨Y₀, hY₀, rfl⟩ := hY
   have hgH : g ∈ Subgroup.normalizer (H : Set G) :=
-    Item812Res2.mem_normalizer_centralizer_of_mem_normalizer_zpowers hg
+    mem_normalizer_centralizer_of_mem_normalizer_zpowers hg
   set σ : MulAut H := H.normalizerMonoidHom ⟨g, hgH⟩ with hσ
   set Y₀' := Y₀.map σ.toMonoidHom with hY₀'
   have hY₀'mem : Y₀' ∈ thetaComponents 3 H := map_mulEquiv_mem_thetaComponents hp σ hY₀

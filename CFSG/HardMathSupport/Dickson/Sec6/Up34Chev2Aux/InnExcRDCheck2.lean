@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDCheck
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -198,10 +199,6 @@ section FastRows
 
 variable {τ : Tag}
 
-theorem noG2_E6 : NoG2 .E6 := fun i => Or.inl (by simp [Tag.symmetrizer])
-
-theorem noG2_E7 : NoG2 .E7 := fun i => Or.inl (by simp [Tag.symmetrizer])
-
 theorem three_dvd_aux {p q s : ℤ} (hp : p = 2 ∨ p = 4) (hq : q = 2 ∨ q = 4)
     (hsq : s ^ 2 < p * q) (hps : p ∣ 2 * s) (hqs : q ∣ 2 * s) (h3 : (3 : ℤ) ∣ s) : s = 0 := by
   rcases hp with rfl | rfl <;> rcases hq with rfl | rfl <;>
@@ -218,7 +215,7 @@ theorem three_dvd_iform_iff (hτ : NoG2 τ) {a b : Fin τ.rank → ℤ} (ha : Is
   · subst hab; omega
   · by_cases hab' : a = -b
     · subst hab'
-      have : iform (-b) b = -iform b b := iform_neg_left' b b
+      have : iform (-b) b = -iform b b := Timmesfeld.CrossChar.iform_neg_fst b b
       omega
     · exact three_dvd_aux hpa hpb (iform_sq_lt ha hb hab hab') (iform_dvd_of_isRoot ha b)
         (by rw [iform_comm a b]; exact iform_dvd_of_isRoot hb a) h3
@@ -479,11 +476,6 @@ end Bfs2
 
 section Loop2
 
-theorem beq0_false {n : ℕ} (h : n ≠ 0) : Nat.beq n 0 = false := by
-  cases hb : Nat.beq n 0
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 @[expose] def compLoop2 (rowM : ℕ → ℕ) (K bf : ℕ) (okC : ℕ → Bool) : ℕ → ℕ → Bool
   | 0, rem => Nat.beq rem 0
   | f + 1, rem =>
@@ -508,7 +500,7 @@ theorem compLoop2_sound {rowM row : ℕ → ℕ} (hrow : ∀ x, rowM (2 ^ x) = r
     have hrem : rem ≠ 0 := by
       rintro rfl
       simp at hx
-    have hb0 : Nat.beq rem 0 = false := beq0_false hrem
+    have hb0 : Nat.beq rem 0 = false := beq_ne hrem
     rw [hb0] at h
     simp only [Bool.cond_false] at h
     obtain ⟨b, hb1, hb2⟩ := lowbit_spec rem hrem
@@ -560,7 +552,7 @@ theorem cnt2_spec : ∀ (f V : ℕ), (cnt2 f V = f → f ≤ (bitsSet V).ncard) 
       simp [cnt2, bitsSet]
     · obtain ⟨x, hx1, hx2⟩ := lowbit_spec V hV
       have hc : cnt2 (f + 1) V = cnt2 f (V ^^^ 2 ^ x) + 1 := by
-        have hb : Nat.beq V 0 = false := beq0_false hV
+        have hb : Nat.beq V 0 = false := beq_ne hV
         simp only [cnt2, hb, Bool.cond_false, hx1]
         rfl
       obtain ⟨h1, h2⟩ := cnt2_spec f (V ^^^ 2 ^ x)
@@ -588,7 +580,7 @@ theorem testBit_of_mem_memb2 : ∀ (f V x : ℕ), x ∈ memb2 f V → V.testBit 
     by_cases hV : V = 0
     · subst hV
       simp at h
-    · have hb : Nat.beq V 0 = false := beq0_false hV
+    · have hb : Nat.beq V 0 = false := beq_ne hV
       rw [hb] at h
       simp only [Bool.cond_false] at h
       obtain ⟨y, hy1, hy2⟩ := lowbit_spec V hV

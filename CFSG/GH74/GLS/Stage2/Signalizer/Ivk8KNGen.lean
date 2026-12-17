@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Stmt813
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2Three
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs11
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,7 +77,7 @@ theorem ka_hRp_of_noP [Finite Y] {α : MulAut Y} (hNoP : KANoP α) :
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2.symm
   have hXOp : X ≤ Op p (kaOddHull α) := le_Op_of_normal hXR (fun r hr => hXN r hr) hX
   have hbot : Op p (kaOddHull α) = ⊥ :=
-    hNoP p hp hp2 _ ((Op_le p _).trans (kaOddHull_le α))
+    hNoP p hp hp2 _ ((Bender.Thm2.Op_le' p _).trans (kaOddHull_le α))
       (fun c hc n hn => (Subgroup.mem_normalizer_iff.1 (hOpN c hc) n).1 hn)
       (isPGroup_Op p hp _)
   exact eq_bot_iff.2 (hXOp.trans hbot.le)
@@ -185,13 +186,6 @@ theorem kn_mem_innSub {Y : Type} [Group Y] {x : MulAut Y} :
     x ∈ innSub Y ↔ ∃ y : Y, MulAut.conj y = x :=
   MonoidHom.mem_range
 
-theorem kn_congr_conj (e : Y ≃* Γ) (y : Y) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  apply MulEquiv.ext
-  intro g
-  change e (y * e.symm g * y⁻¹) = e y * g * (e y)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
 theorem kn_hom_of_mulEquiv (e : Y ≃* Γ) (Θ : MulAut Γ →* E) (hker : Θ.ker = innSub Γ) :
     ∃ Θ' : MulAut Y →* E, Θ'.ker = innSub Y := by
   refine ⟨Θ.comp (MulAut.congr e).toMonoidHom, ?_⟩
@@ -204,10 +198,10 @@ theorem kn_hom_of_mulEquiv (e : Y ≃* Γ) (Θ : MulAut Γ →* E) (hker : Θ.ke
     refine ⟨e.symm g, ?_⟩
     apply (MulAut.congr e).injective
     show MulAut.congr e (MulAut.conj (e.symm g)) = MulAut.congr e x
-    rw [kn_congr_conj, e.apply_symm_apply]
+    rw [congr_conj', e.apply_symm_apply]
     exact hg'
   · rintro ⟨y, rfl⟩
-    exact ⟨e y, (kn_congr_conj e y).symm⟩
+    exact ⟨e y, (congr_conj' e y).symm⟩
 
 theorem kn_fixSub_congr (e : Y ≃* Γ) (α : MulAut Y) :
     Nonempty (↥(fixSub α) ≃* ↥(fixSub (MulAut.congr e α))) := by
@@ -226,20 +220,6 @@ theorem kn_fixSub_congr (e : Y ≃* Γ) (α : MulAut Y) :
       apply e.injective
       rw [hz', e.apply_symm_apply]
   exact ⟨(Subgroup.equivMapOfInjective _ _ e.injective).trans (MulEquiv.subgroupCongr hmap)⟩
-
-theorem kn_conj_injective_of_center_bot (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun φ : MulAut Y => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = (g * x * g⁻¹) * g := by rw [h1]
-      _ = g * x := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.mp hmem
 
 end Transport
 

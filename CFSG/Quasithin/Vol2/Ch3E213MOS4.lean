@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.GH74.GLS.IVK.Statements.Sec1
 public import CFSG.Quasithin.Background.E2TwoProofFam
 public import CFSG.Quasithin.Vol2.Ch3E213MOS1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,12 +14,6 @@ namespace CFSG.Quasithin.Ch3E213M.OS
 open CFSG.GH74.GLS.IVK CFSG.GH74.GLS
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K] {e : K ≃* L2 F}
-
-omit [Finite F] [Finite K] in
-theorem mul_conj_mul_inv (u : MulAut K) (x : K) :
-    u * MulAut.conj x * u⁻¹ = MulAut.conj (u x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 omit [Finite F] [Finite K] in
 theorem conj_mem_centralizer_iff (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
@@ -79,7 +75,7 @@ theorem mem_innDiag_or {f₀ : MulAut K} (hf₀2 : orderOf f₀ = 2)
   have hFN : fieldAutSub e ≤ Subgroup.normalizer (innDiagSub e : Set (MulAut K)) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hn]
     exact le_top
-  obtain ⟨d, hd, φ, hφ, rfl⟩ := E2P.exists_mul_of_mem_sup_of_le_normalizer' hFN
+  obtain ⟨d, hd, φ, hφ, rfl⟩ := sixK_mem_sup_factor hFN
     ((innDiagSub_sup_fieldAutSub e).symm ▸ Subgroup.mem_top x)
   have hff : f₀ * f₀ = 1 := by rw [← pow_two, ← hf₀2, pow_orderOf_eq_one]
   rcases hF φ hφ with h | h

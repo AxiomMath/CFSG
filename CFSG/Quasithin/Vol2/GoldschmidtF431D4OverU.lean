@@ -260,23 +260,10 @@ end Normalizer
 
 section Zeta
 
-theorem rep_unique {n : ℕ} {a : Array ℕ} {σ τ : Equiv.Perm (Fin n)} (h1 : Rep n a σ)
-    (h2 : Rep n a τ) : σ = τ :=
-  Equiv.ext fun x => Fin.ext ((h1 x).symm.trans (h2 x))
-
 theorem rep_ptPowArr {a : Array ℕ} {σ : Equiv.Perm (Fin 819)} (h : Rep 819 a σ) :
     ∀ k : ℕ, Rep 819 (ptPowArr a k) (σ ^ k)
   | 0 => by simpa [ptPowArr] using rep_idA (n := 819)
   | k + 1 => by simpa [ptPowArr, pow_succ'] using rep_compA h (rep_ptPowArr h k)
-
-theorem gen_mem_d4U {k : ℕ} (hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 6) : d4GenG k ∈ d4U := by
-  have key : ∀ i < 4, uGH i ∈ d4U := fun i hi =>
-    Subgroup.subset_closure ⟨i, by rw [uGens_size]; exact hi, rfl⟩
-  rcases hk with rfl | rfl | rfl | rfl
-  · exact key 0 (by norm_num)
-  · exact key 1 (by norm_num)
-  · exact key 2 (by norm_num)
-  · exact key 3 (by norm_num)
 
 theorem d4Word_mem_d4U : ∀ w : List ℕ, (∀ k ∈ w, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 6) →
     d4Word w ∈ d4U
@@ -287,14 +274,6 @@ theorem d4Word_mem_d4U : ∀ w : List ℕ, (∀ k ∈ w, k = 0 ∨ k = 1 ∨ k =
     exact d4U.mul_mem (gen_mem_d4U (hw k List.mem_cons_self))
       (d4Word_mem_d4U w fun k' hk' => hw k' (List.mem_cons_of_mem _ hk'))
 
-theorem d4U_le_d4B' : d4U ≤ d4B := by
-  rw [d4U, Subgroup.closure_le]
-  rintro _ ⟨k, hk, rfl⟩
-  have hk' : k < 4 := by simpa [uGens_size] using hk
-  show uGH k ∈ d4B
-  rw [← uGen_eq_uGH hk']
-  exact uGen_mem_B hk'
-
 variable (hs : IsSimpleGroup D)
 include hs
 
@@ -304,7 +283,7 @@ theorem d4Zeta_pow_seven : d4Zeta ^ 7 = 1 := by
   have hr := rep_ptPowArr (rep_ptWordArr (w := [3, 2, 4, 2]) (by decide)) 7
   rw [h3] at hr
   rw [map_pow, map_one]
-  exact rep_unique hr (rep_idA (n := 819))
+  exact Rep.unique hr (rep_idA (n := 819))
 
 theorem zeta_conj_aux {j : ℕ} (hj : j < 8) {w : List ℕ} (hw : ∀ k ∈ w, k < 8)
     (h : compA 819 (ptWordArr [3, 2, 4, 2]) permArrs[j]! =
@@ -315,7 +294,7 @@ theorem zeta_conj_aux {j : ℕ} (hj : j < 8) {w : List ℕ} (hw : ∀ k ∈ w, k
   have h2 := rep_compA (rep_ptWordArr hw) (rep_ptWordArr (w := [3, 2, 4, 2]) (by decide))
   rw [h] at h1
   rw [map_mul, map_mul]
-  exact rep_unique h1 h2
+  exact Rep.unique h1 h2
 
 theorem zeta_conj_gen {k : ℕ} (hk : k < 4) : ∃ u ∈ d4U, d4Zeta * uGen k * d4Zeta⁻¹ = u := by
   obtain ⟨-, -, -, h4, h5, h6, h7, -⟩ := ovZeta_parts

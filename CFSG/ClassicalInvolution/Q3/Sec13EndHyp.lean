@@ -110,3 +110,111 @@ theorem exists_wSet_of_le {K : Subgroup G} (hK : K ∈ Ω) (S : Sylow 2 G)
 end EndHyp
 
 end CFSG.ClassicalInvolution.Q3.Sec13
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem perpW_isSylow2In_self (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) :
+    IsSylow2In K K :=
+  ⟨le_rfl, h.thmD.two K hK, fun _ hVK _ hKV => le_antisymm hVK hKV⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem dict_involution_mem {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subgroup G}
+    (hW : W ∈ WSet Ω) {K : Subgroup G} (hK : K ∈ DSet Ω W) {z : G}
+    (hz : IsUniqueInvolution K z) : z ∈ W := by
+  have hKΩ : K ∈ Ω := (h.mem_dSet_iff.mp hK).1
+  have hKK : IsSylow2In K K :=
+    ⟨le_rfl, h.thmD.two K hKΩ, fun _ hV' _ hKV' => le_antisymm hV' hKV'⟩
+  obtain ⟨-, -, -, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D h.thmD.hyp hW hK hKΩ hKK
+  exact (hz.mem_of_le inf_le_left ((h.thmD.two K hKΩ).to_le inf_le_left) (by omega)).2
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem perpW_card_of_mem_RSet (h : EndHyp Ω) {R : Subgroup G} (hR : R ∈ RSet Ω) :
+    Nat.card R = 8 := by
+  obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
+  have hJR : J = R := hRJ.2.2 J le_rfl (h.thmD.two J hJ) hRJ.1
+  rw [← hJR]
+  exact h.card_eq_eight hJ
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem deb_zGroup_normal_of (hΩ : ConjInvariant Ω) : (zGroup Ω).Normal := by
+  refine ⟨fun n hn g => ?_⟩
+  have hn' : n ∈ Subgroup.closure {u : G | ∃ L ∈ Ω, IsUniqueInvolution L u} := hn
+  clear hn
+  induction hn' using Subgroup.closure_induction with
+  | mem x hx =>
+    obtain ⟨L, hL, hu⟩ := hx
+    exact Subgroup.subset_closure ⟨conjSub g L, hΩ g L hL, hu.conj g⟩
+  | one =>
+    rw [mul_one, mul_inv_cancel]
+    exact (zGroup Ω).one_mem
+  | mul x y _ _ hx hy =>
+    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
+    rw [e]
+    exact (zGroup Ω).mul_mem hx hy
+  | inv x _ hx =>
+    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
+    rw [e]
+    exact (zGroup Ω).inv_mem hx
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem e18b_mem_zGroup {L : Subgroup G} {u : G} (hL : L ∈ Ω)
+    (hu : IsUniqueInvolution L u) : u ∈ zGroup Ω :=
+  Subgroup.subset_closure ⟨L, hL, hu⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem twinSet_subset_dSet (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) {R : Subgroup G}
+    (hR : R ∈ DSet Ω W) : twinSet Ω R ⊆ DSet Ω W := by
+  rintro M ⟨hM, z, hzR, hzM⟩
+  exact h.mem_dSet_of_mem hW hM hzM (dict_involution_mem h hW hR hzR)
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp

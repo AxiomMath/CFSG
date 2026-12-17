@@ -1,52 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.Orth6Minus.Defs
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Orth6Minus
 
 open Matrix CFSG.ClassicalGroups.Orthogonal
-
-private lemma three_eq_zero {F : Type*} [Field F] [Fintype F] (hF : Fintype.card F = 3) :
-    (3 : F) = 0 := by
-  have h := FiniteField.cast_card_eq_zero (K := F)
-  rwa [hF] at h
-
-private lemma eq_zero_or_eq_one_or_eq_neg_one {F : Type*} [Field F] [Fintype F]
-    (hF : Fintype.card F = 3) (x : F) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have h3 : (3 : F) = 0 := three_eq_zero hF
-  have h2 : (2 : F) = -1 := by linear_combination h3
-  have h0 : (0 : F) ≠ 1 := zero_ne_one
-  have h0' : (0 : F) ≠ -1 := fun h => one_ne_zero (neg_eq_zero.mp h.symm)
-  have h1' : (1 : F) ≠ -1 := by
-    intro h
-    have h2z : (2 : F) = 0 := by linear_combination h
-    rw [h2] at h2z
-    exact one_ne_zero (neg_eq_zero.mp h2z)
-  have hset : ({0, 1, -1} : Finset F) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_triple_eq_three_iff.mpr ⟨h0, h0', h1'⟩, hF]
-  have hx : x ∈ ({0, 1, -1} : Finset F) := by
-    rw [hset]
-    exact Finset.mem_univ x
-  simpa using hx
-
-private lemma coeff_eq_one_add_sq {F : Type*} [Field F] [Fintype F] (hF : Fintype.card F = 3)
-    {b c : F} (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : c = 1 + b ^ 2 := by
-  have h3 : (3 : F) = 0 := three_eq_zero hF
-  rcases eq_zero_or_eq_one_or_eq_neg_one hF b with rfl | rfl | rfl <;>
-    rcases eq_zero_or_eq_one_or_eq_neg_one hF c with rfl | rfl | rfl
-  · exfalso; exact hbc 0 (by norm_num)
-  · norm_num
-  · exfalso; exact hbc 1 (by norm_num)
-  · exfalso; exact hbc 0 (by norm_num)
-  · exfalso; exact hbc 1 (by linear_combination h3)
-  · linear_combination -h3
-  · exfalso; exact hbc 0 (by norm_num)
-  · exfalso; exact hbc (-1) (by linear_combination h3)
-  · linear_combination -h3
 
 private def coordEquiv : Fin 6 ≃ Six where
   toFun := ![Sum.inl 0, Sum.inr (Sum.inl 0), Sum.inl 1, Sum.inr (Sum.inl 1),
@@ -107,7 +68,7 @@ theorem exists_minusQuadForm_mulVec_eq_sumSqForm {F : Type*} [Field F] [Finite F
   have hcard : Fintype.card F = 3 := by
     rw [← Nat.card_eq_fintype_card]
     exact hF
-  have h3 : (3 : F) = 0 := three_eq_zero hcard
+  have h3 : (3 : F) = 0 := uc22s2112r34q35_three_eq_zero hcard
   have hcq : c = 1 + b ^ 2 := coeff_eq_one_add_sq hcard hbc
   have hMM' : transportMat b * transportMatInv b = 1 := transportMat_mul_transportMatInv h3 b
   have hPunit : IsUnit (Matrix.reindex coordEquiv coordEquiv (transportMat b)) := by

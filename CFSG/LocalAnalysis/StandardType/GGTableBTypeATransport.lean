@@ -107,12 +107,6 @@ theorem ker_comp_mulEquiv (e : R ≃* R') {L' : Type} [Group L'] (ψ : L' →* R
   ext l
   simp [MonoidHom.mem_ker]
 
-theorem ggTorusLift_of_mulEquiv (e : R ≃* R') (h : GGTorusLift p r R') : GGTorusLift p r R := by
-  intro L' _ _ ψ hψ hker hperf
-  obtain ⟨U, E, hU, hU2, hEU, hE, hcard, hEker⟩ := h L' (e.toMonoidHom.comp ψ)
-    (e.surjective.comp hψ) ((ker_comp_mulEquiv e ψ).symm ▸ hker) hperf
-  exact ⟨U, E, hU, hU2, hEU, hE, hcard, ker_comp_mulEquiv e ψ ▸ hEker⟩
-
 variable {I : Set (MulAut R)} {I' : Set (MulAut R')}
 
 theorem ggEndNode_of_mulEquiv (e : R ≃* R') (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I')
@@ -166,3 +160,27 @@ theorem ggBstarBound_of_mulEquiv (e : R ≃* R') (hI : ∀ φ ∈ I, MulAut.cong
 end Transport
 
 end CFSG.StandardType.TypeA
+
+end
+
+namespace CFSG.StandardType.NbrGraphLinear
+open CFSG.Assembly
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {d : ℕ} {K : Type} [Field K]
+
+public theorem symm_congr_conjAut_mem (A : GL (Fin d) K) :
+    (MulAut.congr (TypeA.recipeEquiv d K)).symm (conjAut d K A) ∈
+      LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ := by
+  refine ⟨A, Set.mem_univ _, fun h h' hh' => ?_⟩
+  rw [MulAut.congr_symm_apply]
+  change (TypeA.recipeEquiv d K).symm
+    (conjAut d K A (TypeA.recipeEquiv d K (LargeEvenProjMk _ h))) = LargeEvenProjMk _ h'
+  rw [TypeA.recipeEquiv_mk, conjAut_proj, MulEquiv.symm_apply_eq, TypeA.recipeEquiv_mk]
+  congr 1
+  ext i j
+  rw [coe_slConjugation, TypeA.coe_slKerEquiv, TypeA.coe_slKerEquiv, hh', Units.val_mul,
+    Units.val_mul]
+
+end CFSG.StandardType.NbrGraphLinear

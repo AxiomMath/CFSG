@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGHVI218A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

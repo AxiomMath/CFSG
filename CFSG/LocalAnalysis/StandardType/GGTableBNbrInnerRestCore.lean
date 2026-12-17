@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInner
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenUnitaryIrred
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,7 +66,7 @@ theorem forall_comm_of_irred {p : ℕ} (hp : p.Prime) {L' : Type} [Group L'] [Fi
       have : 1 < p ^ 3 := Nat.one_lt_pow (by norm_num) hp.one_lt
       omega
     obtain ⟨a, ha, ha1, hac⟩ :=
-      exists_ne_one_forall_comm_of_pGroup (isPGroup_of_isElemAbelian hA) hA1 hYA hYp
+      exists_ne_one_forall_comm_of_pGroup (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) hA1 hYA hYp
     have haA' : a ∈ A' := ⟨ha, Subgroup.mem_centralizer_iff.mpr hac⟩
     rw [hbot] at haA'
     exact ha1 (Subgroup.mem_bot.mp haA')

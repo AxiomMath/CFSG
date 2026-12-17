@@ -18,36 +18,6 @@ section Semidirect
 variable {N Q : Type*} [Group N] [Group Q] [Finite N] [Finite Q] {φ : Q →* MulAut N}
   {r : ℕ} [Fact r.Prime]
 
-private theorem finite_semidirect : Finite (N ⋊[φ] Q) :=
-  Finite.of_equiv _ SemidirectProduct.equivProd.symm
-
-private theorem exists_sylow_comap_inl (P : Sylow r (N ⋊[φ] Q)) :
-    ∃ S : Sylow r N, ∀ n : N, n ∈ (S : Subgroup N) ↔
-      (SemidirectProduct.inl n : N ⋊[φ] Q) ∈ (P : Subgroup (N ⋊[φ] Q)) := by
-  have := finite_semidirect (N := N) (Q := Q) (φ := φ)
-  let W' : Subgroup (N ⋊[φ] Q) := (SemidirectProduct.inl : N →* N ⋊[φ] Q).range
-  have hW' : W'.Normal := by
-    have h : W' = (SemidirectProduct.rightHom : N ⋊[φ] Q →* Q).ker :=
-      SemidirectProduct.range_inl_eq_ker_rightHom
-    rw [h]
-    infer_instance
-  have hPsyl : IsSylowOf r (P : Subgroup (N ⋊[φ] Q)) ⊤ := by
-    rw [isSylowOf_iff, Subgroup.relIndex_top_right]
-    exact ⟨le_top, P.isPGroup, P.not_dvd_index⟩
-  have hPW := hPsyl.inf_of_le_normalizer le_top (Subgroup.normalizer_eq_top_iff.mpr hW').ge
-  have hcardW : Nat.card W' = Nat.card N := by
-    change Nat.card (SemidirectProduct.inl : N →* N ⋊[φ] Q).range = _
-    rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective SemidirectProduct.inl_injective,
-      Subgroup.card_top]
-  have hmap : ((P : Subgroup (N ⋊[φ] Q)).comap SemidirectProduct.inl).map
-      (SemidirectProduct.inl : N →* N ⋊[φ] Q) = (P : Subgroup (N ⋊[φ] Q)) ⊓ W' := by
-    rw [Subgroup.map_comap_eq, inf_comm]
-  have hcard : Nat.card ((P : Subgroup (N ⋊[φ] Q)).comap SemidirectProduct.inl) =
-      r ^ (Nat.card N).factorization r := by
-    rw [← Subgroup.card_map_of_injective (f := (SemidirectProduct.inl : N →* N ⋊[φ] Q))
-      SemidirectProduct.inl_injective, hmap, hPW.card_eq, hcardW]
-  exact ⟨Sylow.ofCard _ hcard, fun n => Iff.rfl⟩
-
 private theorem semidirect_sylow_dichotomy (hN : ∀ a b : N, a * b = b * a)
     (hfaith : ∀ q : Q, orderOf q = r → ∀ S : Sylow r N,
       (∀ n ∈ (S : Subgroup N), φ q n = n) → (S : Subgroup N) = ⊥)
@@ -55,7 +25,7 @@ private theorem semidirect_sylow_dichotomy (hN : ∀ a b : N, a * b = b * a)
     (∀ x ∈ (P : Subgroup (N ⋊[φ] Q)), (∀ y ∈ (P : Subgroup (N ⋊[φ] Q)), x * y = y * x) →
       x.right = 1) ∨
     (∀ y ∈ (P : Subgroup (N ⋊[φ] Q)), y.right = 1 → y = 1) := by
-  have := finite_semidirect (N := N) (Q := Q) (φ := φ)
+  have := r1n_finite_semidirect (N := N) (Q := Q) (φ := φ)
   by_contra hcon
   push Not at hcon
   obtain ⟨⟨x, hxP, hxc, hxr⟩, ⟨y, hyP, hyr, hy1⟩⟩ := hcon
@@ -106,7 +76,7 @@ private theorem semidirect_sylow_conj (P : Sylow r (N ⋊[φ] Q))
     ∃ (k : N ⋊[φ] Q) (Qr : Sylow r Q),
       (P : Subgroup (N ⋊[φ] Q)) =
         ((Qr : Subgroup Q).map SemidirectProduct.inr).map (MulAut.conj k).toMonoidHom := by
-  have := finite_semidirect (N := N) (Q := Q) (φ := φ)
+  have := r1n_finite_semidirect (N := N) (Q := Q) (φ := φ)
   obtain ⟨SN, hSN⟩ := exists_sylow_comap_inl P
   have hSN1 : (SN : Subgroup N) = ⊥ := by
     rw [eq_bot_iff]
@@ -124,7 +94,7 @@ private theorem semidirect_sylow_conj (P : Sylow r (N ⋊[φ] Q))
       r ^ (Nat.card (N ⋊[φ] Q)).factorization r := by
     rw [Subgroup.card_map_of_injective SemidirectProduct.inr_injective, Qr.card_eq_multiplicity,
       hcardK, Nat.factorization_mul (Nat.card_pos (α := N)).ne' (Nat.card_pos (α := Q)).ne',
-      Finsupp.add_apply, hN0, zero_add]
+      add_apply, hN0, zero_add]
   let P₀ : Sylow r (N ⋊[φ] Q) := Sylow.ofCard _ hcard
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq (N ⋊[φ] Q) P₀ P
   refine ⟨k, Qr, ?_⟩
@@ -133,25 +103,7 @@ private theorem semidirect_sylow_conj (P : Sylow r (N ⋊[φ] Q))
 
 end Semidirect
 
-private theorem isSylowOf_map_hom {X Y : Type*} [Group X] [Group Y] [Finite X] {r : ℕ}
-    [Fact r.Prime] (ψ : X →* Y) {P K : Subgroup X} (h : IsSylowOf r P K) :
-    IsSylowOf r (P.map ψ) (K.map ψ) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (ψ.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 section Arithmetic
-
-private theorem pow_mod_four_of_odd {x r : ℕ} (hx : Odd x) (hr : Odd r) : x ^ r % 4 = x % 4 := by
-  obtain ⟨k, rfl⟩ := hr
-  have h2 : x ^ 2 % 4 = 1 := by
-    obtain ⟨m, rfl⟩ := hx
-    have : (2 * m + 1) ^ 2 = 4 * (m * m + m) + 1 := by ring
-    rw [this]
-    omega
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod, h2, one_pow]
-  omega
 
 private theorem padicValNat_half {r m : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) (hm : m % 4 = 2) :
     padicValNat r (m / 2) = padicValNat r m := by
@@ -170,7 +122,7 @@ private theorem factorization_torusSize_pow {r x : ℕ} [Fact r.Prime] (hr2 : r 
     (MatrixTorus.torusSize (x ^ r) / 2).factorization r = 0 := by
   have hr : r.Prime := Fact.out
   have hrodd : Odd r := hr.eq_two_or_odd'.resolve_left hr2
-  have hmod := pow_mod_four_of_odd hx hrodd
+  have hmod := Wreathed.OddFieldTorus.pow_mod_four hx hrodd
   have hxr1 : 1 ≤ x ^ r := Nat.one_le_pow _ _ (by omega)
   have hT := MatrixTorus.torusSize_mod_four (hx.pow (n := r))
   have hT₀ := MatrixTorus.torusSize_mod_four hx
@@ -267,7 +219,7 @@ private theorem torus_sylow_eq_bot_of_fixed {p f : ℕ} (hp : p.Prime) (hpodd : 
   have hFix : Nat.card Fix = MatrixTorus.torusSize x / 2 := by
     have h : Nat.card Fix = Nat.card {X : MatrixTorus.W F b //
         FixedTorusDerived.torusFieldAction F b A hfix σ X = X} := rfl
-    rw [h, hfixcard, hpow, pow_mod_four_of_odd hxodd hrodd]
+    rw [h, hfixcard, hpow, Wreathed.OddFieldTorus.pow_mod_four hxodd hrodd]
     rfl
   have hle : (S : Subgroup (MatrixTorus.W F b)) ≤ Fix := fun X hX => hS X hX
   have hSdvd := Subgroup.card_dvd_of_le hle
@@ -282,28 +234,6 @@ end Torus
 section Model
 
 variable {G : Type} [Group G]
-
-private theorem frontierSetting_C_eq {n : ℕ} (S : Sylow 2 G)
-    (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (t : G) (p f : ℕ) (sC : C t)
-    (hsC : (sC : G) = (fS (s n) : G)) :
-    (frontierSetting S fS t p f).C =
-      (Subgroup.centralizer ({sC} : Set (C t))).map (C t).subtype := by
-  ext g
-  change g ∈ Subgroup.centralizer (Subgroup.closure ({t, (fS (s n) : G)} : Set G) : Set G) ↔ _
-  rw [Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    have hgt : g ∈ C t :=
-      Subgroup.mem_centralizer_singleton_iff.mpr (h t (Set.mem_insert _ _)).symm
-    refine ⟨⟨g, hgt⟩, Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    change g * (sC : G) = (sC : G) * g
-    rw [hsC]
-    exact (h _ (Set.mem_insert_of_mem _ rfl)).symm
-  · rintro ⟨c, hc, rfl⟩ x hx
-    rcases hx with rfl | rfl
-    · exact (Subgroup.mem_centralizer_singleton_iff.mp c.2).symm
-    · rw [← hsC]
-      exact (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc)).symm
 
 private theorem frontier_torus_model [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a)
@@ -475,7 +405,7 @@ private theorem frontier_sylow_model [Finite G] [IsSimpleGroup G]
     rw [Subgroup.orderOf_mk] at hk
     rw [hk]
     exact ((Fact.out : ℓ.Prime).eq_two_or_odd'.resolve_left hℓ2).pow
-  have hPB := isSylowOf_map_hom (nu t) (hPD.of_le hPR (Subgroup.map_subtype_le _))
+  have hPB := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (nu t) (hPD.of_le hPR (Subgroup.map_subtype_le _))
   rw [← hrange] at hPB
   have hPBle := hPB.le
   set ι := Psi.toMonoidHom.comp (ActualFourGroupCentralizer.originalOddInclusion F A b hfix)
@@ -490,27 +420,6 @@ private theorem frontier_sylow_model [Finite G] [IsSimpleGroup G]
     hlayer, hPBle, fun x => ?_⟩
   rw [Sylow.coe_mapSurjective, Subgroup.mem_map_equiv, MulEquiv.symm_symm, ← hQB]
   exact (Subgroup.mem_map_iff_mem ι.range.subtype_injective).symm
-
-private theorem inr_conj_originalSlInH (F : Type) [Field F] (A : Subgroup (F ≃+* F)) (b : Fˣ)
-    (hfix : ∀ σ : A, (σ : F ≃+* F) (b : F) = b) (q : A) (X : MatrixCoverData.SL F) :
-    (SemidirectProduct.inr q : MatrixTorus.OriginalH F b A hfix) *
-        MatrixTorus.originalSlInH F b A hfix X * (SemidirectProduct.inr q)⁻¹ =
-      MatrixTorus.originalSlInH F b A hfix
-        (Matrix.SpecialLinearGroup.map (q : F ≃+* F).toRingHom X) := by
-  change (SemidirectProduct.inr q : MatrixTorus.OriginalH F b A hfix) *
-      SemidirectProduct.inl (MatrixCoverData.inclusion F b X) * (SemidirectProduct.inr q)⁻¹ =
-    SemidirectProduct.inl (MatrixCoverData.inclusion F b
-      (Matrix.SpecialLinearGroup.map (q : F ≃+* F).toRingHom X))
-  rw [← map_inv, ← SemidirectProduct.inl_aut]
-  rfl
-
-private theorem originalSlInH_commute_inr_iff (F : Type) [Field F] (A : Subgroup (F ≃+* F))
-    (b : Fˣ) (hfix : ∀ σ : A, (σ : F ≃+* F) (b : F) = b) (q : A) (X : MatrixCoverData.SL F) :
-    MatrixTorus.originalSlInH F b A hfix X * SemidirectProduct.inr q =
-        SemidirectProduct.inr q * MatrixTorus.originalSlInH F b A hfix X ↔
-      Matrix.SpecialLinearGroup.map (q : F ≃+* F).toRingHom X = X := by
-  rw [← (MatrixFourGroupNormalizer.originalSlInH_injective F b A hfix).eq_iff,
-    ← inr_conj_originalSlInH, mul_inv_eq_iff_eq_mul, eq_comm]
 
 private theorem frontier_mem_layer_of_odd {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G)
     (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (t : G)

@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.KGFactC31M22RefBase
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31E8
 public import Certificates.Certificate7203
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import Certificates.Kernel.KGC31M22.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,41 +17,6 @@ namespace CFSG.Quasithin.KGC31.M22
 open CFSG.Open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Mathieu
   CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31 Matrix _root_.Certificates
-
-theorem c_ord5 :
-    ordTest 22 5 x5T = true := by
-  obtain ⟨h, -⟩ := Certificates.certificate7203
-  exact h
-
-theorem c_ord7 :
-    ordTest 22 7 x7T = true := by
-  obtain ⟨-, h, -⟩ := Certificates.certificate7203
-  exact h
-
-theorem c_ord11 :
-    ordTest 22 11 x11T = true := by
-  obtain ⟨-, -, h, -⟩ := Certificates.certificate7203
-  exact h
-
-theorem c_orb5 :
-    orbCheck 22 5 (orderTables m22Certificate 2) (powTabs 22 x5T 5) cands5 = true := by
-  obtain ⟨-, -, -, h, -⟩ := Certificates.certificate7203
-  exact h
-
-theorem c_orb7 :
-    orbCheck 22 7 (orderTables m22Certificate 2) (powTabs 22 x7T 7) cands7 = true := by
-  obtain ⟨-, -, -, -, h, -⟩ := Certificates.certificate7203
-  exact h
-
-theorem c_act11 :
-    actCheck 22 11 (orderTables m22Certificate 2) (powTabs 22 x11T 11) = true := by
-  obtain ⟨-, -, -, -, -, h, -⟩ := Certificates.certificate7203
-  exact h
-
-theorem c_invConj :
-    invOK 22 hexConjT (invT 22 hexConjT) = true := by
-  obtain ⟨-, -, -, -, -, -, h, -⟩ := Certificates.certificate7203
-  exact h
 
 theorem c_eb_hex :
     ebasisOK 22 hexT = true := by
@@ -119,25 +87,6 @@ theorem c_duadChain_order :
     Certificates.certificate7203
   exact h
 
-theorem c_duad_in_chain :
-    (duadT.all fun b => countProducts 22 (tblEq 22 b) (levelTables duadChain) (idT 22) == 1) =
-      true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
-    Certificates.certificate7203
-  exact h
-
-theorem c_masks_hex :
-    (hexGen.zip hexMasks).all (fun p => masksOK 22 hexT (toTable p.1) p.2) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
-    Certificates.certificate7203
-  exact h
-
-theorem c_masks_duad :
-    (duadGen.zip duadMasks).all (fun p => masksOK 22 duadT (toTable p.1) p.2) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ :=
-    Certificates.certificate7203
-  exact h
-
 theorem basis_hex : EBasis vHex :=
   EBasis.of_map (f := NativeSporadic.M22.subtype) Subtype.val_injective
     (ebasis_of_ebasisOK hn22 forall₂_hex c_eb_hex)
@@ -159,13 +108,13 @@ theorem card_Mduad : Nat.card Mduad = 960 := by
 theorem conj_hex {j : ℕ} (hj : j < 2) (i : Fin 4) :
     elt (hexGenW.getD j []) * vHex i * (elt (hexGenW.getD j []))⁻¹ =
       eElt vHex fun r => matOf hexMasks j r i :=
-  conj_gen forall₂_hex c_masks_hex (by rw [hexGenW_length]; exact hj)
+  conj_gen forall₂_hex CertificateChecks.KernelKGC31M22.mHex (by rw [hexGenW_length]; exact hj)
     (by rw [hexMasks_length]; exact hj) i
 
 theorem conj_duad {j : ℕ} (hj : j < 2) (i : Fin 4) :
     elt (duadGenW.getD j []) * vDuad i * (elt (duadGenW.getD j []))⁻¹ =
       eElt vDuad fun r => matOf duadMasks j r i :=
-  conj_gen forall₂_duad c_masks_duad (by rw [duadGenW_length]; exact hj)
+  conj_gen forall₂_duad CertificateChecks.KernelKGC31M22.mDuad (by rw [duadGenW_length]; exact hj)
     (by rw [duadMasks_length]; exact hj) i
 
 theorem hexGen_norm {j : ℕ} (hj : j < 2) :
@@ -212,7 +161,7 @@ theorem refData_hex : RefData (eSub basis_hex) Mhex where
     have hVL : eSub basis_hex ≤ Mhex := Mhex_eq ▸ Subgroup.le_normalizer
     obtain ⟨α, hα, hker, -⟩ := Hex.exists_ovAlt basis_hex Mhex_le_ovStab hVL
       (inf_le_right.trans cent_hex) (by rw [card_Mhex])
-    have := Hex.alt6_simple
+    have := isSimpleGroup_alt6
     exact simple_of_surj α hα hker
 
 theorem Mduad_le_f4Stab : Mduad ≤ Duad.f4Stab basis_duad :=
@@ -260,7 +209,7 @@ theorem card_eNorm_duad :
 
 theorem vDuad_mem (i : Fin 4) : vDuad i ∈ Mduad := by
   classical
-  have h := c_duad_in_chain
+  have h := CertificateChecks.KernelKGC31M22.duadIn
   rw [List.all_eq_true] at h
   obtain ⟨b, hb, hbi⟩ := exists_tab_of_mem forall₂_duad (List.mem_ofFn.mpr ⟨i, rfl⟩)
   have h1 := h b hb
@@ -268,7 +217,7 @@ theorem vDuad_mem (i : Fin 4) : vDuad i ∈ Mduad := by
   have hQ : ValidSchreier duadChain := c_duadChain_check
   have hc := card_subtype_eq_countProducts hn22 duadChain hQ
     (P := fun g => ((vDuad i : G₀) : Equiv.Perm (Fin 22)) = g)
-    (fun T g hT => tblEq_iff_eq hbi hT)
+    (fun T g hT => KS.Tbl.tblEq_iff_eq hbi hT)
   rw [h1] at hc
   have hne : Nonempty {x : duadChain.originalSubgroup //
       ((vDuad i : G₀) : Equiv.Perm (Fin 22)) = x} := by
@@ -346,15 +295,15 @@ theorem refData_e8 :
       have h1 := card_range_eq Subgroup.le_normalizer φ hker
       rw [card_eSub, card_eNorm_e8] at h1
       have h2 : Nat.card φ.range = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
-        rw [E8.card_statedSL3]; omega
+        rw [StatedAPI.card_statedSL_three_zmod_two]; omega
       rw [← MonoidHom.range_eq_top]
       exact Subgroup.eq_top_of_card_eq _ h2
     have := E8.isSimpleGroup_statedSL3
     exact simple_of_surj φ hsurj hker
 
-theorem orderOf_x5 : orderOf x5 = 5 := orderOf_elt (by norm_num) c_ord5
-theorem orderOf_x7 : orderOf x7 = 7 := orderOf_elt (by norm_num) c_ord7
-theorem orderOf_x11 : orderOf x11 = 11 := orderOf_elt (by norm_num) c_ord11
+theorem orderOf_x5 : orderOf x5 = 5 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M22.ord5
+theorem orderOf_x7 : orderOf x7 = 7 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M22.ord7
+theorem orderOf_x11 : orderOf x11 = 11 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M22.ord11
 
 theorem orbSub_cases5 {y t : G₀}
     (hy : y ∈ Subgroup.zpowers x5) (ht : orderOf t = 2) (hmove : y * t * y⁻¹ ≠ t)
@@ -370,7 +319,7 @@ theorem orbSub_cases5 {y t : G₀}
       zpow_natCast, ← orderOf_x5, pow_orderOf_eq_one, _root_.one_zpow, Subgroup.coe_one]
   have hc : Rep 22 hexConjT ((cHex : G₀) : Equiv.Perm (Fin 22)) := rep_elt hexConjW
   have hci : Rep 22 (invT 22 hexConjT) ((cHex : G₀) : Equiv.Perm (Fin 22))⁻¹ :=
-    Rep.inv_of_invOK hc c_invConj
+    Rep.inv_of_invOK hc CertificateChecks.KernelKGC31M22.hcInv
   have hcands : List.Forall₂ (List.Forall₂ (Rep 22)) cands5
       [List.ofFn fun i => ((vDuad i : G₀) : Equiv.Perm (Fin 22)),
         List.ofFn fun i => ((vHex i : G₀) : Equiv.Perm (Fin 22)),
@@ -386,7 +335,7 @@ theorem orbSub_cases5 {y t : G₀}
     rw [h2, hex2T]
     rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
     exact forall₂_hex.imp fun b g hb => Rep.compT (Rep.compT hc hb) hci
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn22 c_orb5 hcands he hT hey hTt (by norm_num)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn22 CertificateChecks.KernelKGC31M22.orb5 hcands he hT hey hTt (by norm_num)
     hy5 hmove' hcomm'
   have hmap : (orbSub y t).map NativeSporadic.M22.subtype =
       orbSub (y : Equiv.Perm (Fin 22)) (t : Equiv.Perm (Fin 22)) := orbSub_map _ y t
@@ -411,7 +360,7 @@ theorem orbSub_cases7 {y t : G₀}
   have hcands : List.Forall₂ (List.Forall₂ (Rep 22)) cands7
       [List.ofFn fun i => ((vE8 i : G₀) : Equiv.Perm (Fin 22))] :=
     .cons forall₂_e8 .nil
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn22 c_orb7 hcands he hT hey hTt (by norm_num)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn22 CertificateChecks.KernelKGC31M22.orb7 hcands he hT hey hTt (by norm_num)
     hy7 hmove' hcomm'
   have hmap : (orbSub y t).map NativeSporadic.M22.subtype =
       orbSub (y : Equiv.Perm (Fin 22)) (t : Equiv.Perm (Fin 22)) := orbSub_map _ y t
@@ -426,7 +375,7 @@ theorem not_bad11 {y t : G₀}
   obtain ⟨e, he, hey⟩ := exists_powTab rfl orderOf_x11 hy
   obtain ⟨T, hT, hTt⟩ := exists_invTab ht
   obtain ⟨hmove', hcomm'⟩ := perm_facts hmove hcomm
-  exact false_of_actCheck hn22 c_act11 hT he hey hTt hmove' hcomm'
+  exact false_of_actCheck hn22 CertificateChecks.KernelKGC31M22.act11 hT he hey hTt hmove' hcomm'
 
 end CFSG.Quasithin.KGC31.M22
 

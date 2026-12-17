@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Sporadic.Fi22.HypW
 public import Certificates.Kernel.Sporadic.Fi22.HypCBGlue
 public import CFSG.Monster.B.Fischer.Fi22ModelBase1
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 public section
 
@@ -16,10 +18,6 @@ theorem prep_GO : PRep 3510 12 Fi22X.GO fi22U := by
   rw [Fi22X.go_eq] at h
   exact prep_of_rep h
 
-private theorem prep_c {P Q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
-    (hQ : PRep 3510 12 Q h) : PRep 3510 12 (Fi22X.c P Q) (g * h) :=
-  prep_pcomp (by norm_num) hP hQ
-
 theorem exists_of_zOK
     {P T : ℕ}
     {t : Equiv.Perm (Fin 3510)} (ht : PRep 3510 12 T t) (h : zOK P T = true) :
@@ -27,9 +25,9 @@ theorem exists_of_zOK
   simp only [zOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hc, hp, hs, e⟩ := h
   obtain ⟨g, hg, rg⟩ := Fi22R1.exists_mem_P hc hp hs
-  have rz : PRep 3510 12 (Fi22X.c P Fi22X.GO) (g * fi22U) := prep_c rg prep_GO
+  have rz : PRep 3510 12 (Fi22X.c P Fi22X.GO) (g * fi22U) := A54F22G.prep_c rg prep_GO
   refine ⟨g * fi22U, fi22R.mul_mem (fi22P_le_R hg) fi22U_mem_R, fun hm => fi22U_not_mem ?_,
-    prep_unique (prep_c rz ht) (by rw [e]; exact prep_c ht rz)⟩
+    Suz27216.suzPrep_eq (A54F22G.prep_c rz ht) (by rw [e]; exact A54F22G.prep_c ht rz)⟩
   simpa using fi22P.mul_mem (fi22P.inv_mem hg) hm
 
 theorem orderOf_of_invoOK {C : ℕ} {g : Equiv.Perm (Fin 3510)} (hg : PRep 3510 12 C g)
@@ -37,10 +35,10 @@ theorem orderOf_of_invoOK {C : ℕ} {g : Equiv.Perm (Fin 3510)} (hg : PRep 3510 
   simp only [invoOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hm, hsq⟩ := h
   have h2 : g ^ 2 = 1 := by
-    have hgg := prep_c hg hg
+    have hgg := A54F22G.prep_c hg hg
     rw [hsq] at hgg
     rw [sq]
-    exact prep_unique hgg (prep_pidn (by norm_num) (by norm_num))
+    exact Suz27216.suzPrep_eq hgg (prep_pidn (by norm_num) (by norm_num))
   refine orderOf_eq_prime h2 fun h1 => ?_
   rw [h1] at hg
   have hf := notB_true hm
@@ -54,8 +52,8 @@ theorem exists_of_foursOK
   simp only [foursOK, bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hc, hp, hpt, hs, hi⟩ := h
   obtain ⟨l, hl, rl⟩ := Fi22R1.exists_mem_P hc hp hs
-  exact ⟨l, hl, orderOf_of_invoOK (prep_c (prep_c (prep_c rl ht) (prep_inv_of_permOK rl hp))
-    (prep_inv_of_permOK ht hpt)) hi⟩
+  exact ⟨l, hl, orderOf_of_invoOK (A54F22G.prep_c (A54F22G.prep_c (A54F22G.prep_c rl ht) (SporSch.MOC.prep_inv_of_permOK rl hp))
+    (SporSch.MOC.prep_inv_of_permOK ht hpt)) hi⟩
 
 theorem exists_comm_not_mem
     {k : ℕ} (hk : k < 6) :

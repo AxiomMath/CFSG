@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
 import CFSG.RankThree.PartTwo.Sec15.HypS
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,7 +75,7 @@ theorem le_inf_centralizer_sup_of_le_cQuot {B Q : Subgroup G} (hB : IsPGroup 3 B
       rw [hk]
       exact ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀).comap_subtype).comap_of_injective
         _ (Subgroup.inclusion_injective hQM)
-    exact Proof171.not_three_dvd_of_isPGroup_two h2
+    exact Sec21.FF84.S4.not_three_dvd_of_isPGroup_two h2
   have htriv : ∀ (b : ↥B) (x : ↥Q), f ⟨b * x * (b : G)⁻¹,
       Subgroup.le_normalizer_iff.mp hBQ b b.property x x.property⟩ = f x := by
     intro b x
@@ -133,7 +134,7 @@ theorem claim1716Odd_proof (h9 : CardInfNineS17) : Claim1716Odd := by
     (card_sup_dvd_card_mul hFO).trans
       (Nat.mul_dvd_mul_right ((Subgroup.card_dvd_of_le inf_le_left).trans hFdvd) _)
   have hO3 : ¬ 3 ∣ Nat.card O :=
-    Proof171.not_three_dvd_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀)
+    Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀)
   have hP₁3 : ¬ 3 ∣ Nat.card P₁ :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
   have hP₂3 : ¬ 3 ∣ Nat.card P₂ :=

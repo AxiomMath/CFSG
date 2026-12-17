@@ -12,16 +12,6 @@ open CFSG.Quasithin CFSG.Open
 
 variable {m : ℕ}
 
-theorem mem_centSub_zpowers_iff {V : Type*} [CommGroup V] {g : MulAut V} {v : V} :
-    g ∈ centSub (Subgroup.zpowers v) ↔ g v = v := by
-  constructor
-  · intro h
-    exact (mem_centSub.mp h) v (Subgroup.mem_zpowers v)
-  · intro h
-    refine mem_centSub.mpr fun u hu => ?_
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    rw [map_zpow, h]
-
 theorem ez_ne_zero : ez m ≠ 0 := by
   intro h
   have h0 := congrFun h 0
@@ -33,7 +23,7 @@ theorem pairActN_mem_centSub_iff (A : GL (Fin (m + 1)) (ZMod 2)) :
   have key : (pairActN (m + 1) A (pairVec (ez m) 0) = pairVec (ez m) 0) ↔ A ∈ stabGL m := by
     rw [pairActN_pairVec, Matrix.mulVec_zero, pairVec_inj, mem_stabGL_iff]
     simp
-  exact mem_centSub_zpowers_iff.trans key
+  exact H.Coc24.mem_centSub_zpowers.trans key
 
 theorem Lg_inf_centSub_eq_map (m : ℕ) :
     Lg (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) 0)) =

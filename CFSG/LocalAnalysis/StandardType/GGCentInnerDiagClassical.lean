@@ -62,7 +62,7 @@ theorem ggCentInnerDiagAt_PSp :
   obtain ⟨-, -, hn, -⟩ := hctx.2.2.2.1.1
   exact ggE0Concl_inf_centralizer_of_presents (U := ↥(StatedSp n (GaloisField 2 f))) ψ
     hctx.2.2.2.2.1.2
-    (CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by omega))
+    (Timmesfeld.Transvection.center_statedSp_eq_bot (by omega))
     hctx.range_eq hbG0 hodd (fun u hu C hC => ggE0Concl_centralizer_statedSp u hu C hC) hC₀
 
 theorem ggCentInnerDiagAt_POmegaPlus :

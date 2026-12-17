@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalF11
 public import CFSG.Quasithin.EmptyFaithful.S152He9Y2
 public import CFSG.Quasithin.Background.F918H3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,92 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_le_of_isCyclic {D E : Subgroup G} (hD : IsCyclic ↥D) (hED : E ≤ D)
-    {g : G} (hgD : g ∈ Subgroup.normalizer (D : Set G)) :
-    g ∈ Subgroup.normalizer (E : Set G) := by
-  have := hD
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : E.map (MulAut.conj g).toMonoidHom ≤ D := by
-    rw [← Subgroup.mem_normalizer_iff_map_conj_eq.mp hgD]
-    exact Subgroup.map_mono hED
-  have hcard : Nat.card ((E.map (MulAut.conj g).toMonoidHom).subgroupOf D) =
-      Nat.card (E.subgroupOf D) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hED).toEquiv,
-      Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have h := (IsCyclic.subgroup_eq_iff_card_eq).mpr hcard
-  rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hle, inf_eq_left.mpr hED] at h
-  exact h
-
-theorem mem_normalizer_sup_of_le_of_isCyclic {P D E Bo : Subgroup G} (hPB : P ≤ Bo)
-    (hBP : Bo ≤ Subgroup.normalizer (P : Set G)) (hDP : D ⊔ P = Bo) (hD : IsCyclic ↥D)
-    (hED : E ≤ D) {g : G} (hgB : g ∈ Subgroup.normalizer (Bo : Set G))
-    (hgP : g ∈ Subgroup.normalizer (P : Set G)) :
-    g ∈ Subgroup.normalizer ((P ⊔ E : Subgroup G) : Set G) := by
-  have hDB : D ≤ Bo := hDP ▸ le_sup_left
-  set N : Subgroup ↥Bo := P.subgroupOf Bo with hN
-  have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hPB).mpr hBP
-  set π := QuotientGroup.mk' N with hπ
-  have hcyc : IsCyclic (↥Bo ⧸ N) := by
-    have := hD
-    refine isCyclic_of_surjective (π.comp (Subgroup.inclusion hDB)) ?_
-    intro q
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective N q
-    have hb : (b : G) ∈ ((D ⊔ P : Subgroup G) : Set G) := by rw [hDP]; exact b.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right D P (hDB.trans hBP)] at hb
-    obtain ⟨d, hd, p, hp, hdp⟩ := hb
-    refine ⟨⟨d, hd⟩, ?_⟩
-    show π ⟨d, hDB hd⟩ = π b
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    have e : (⟨d, hDB hd⟩ : ↥Bo)⁻¹ * b = ⟨p, hPB hp⟩ := Subtype.ext (by simp [← hdp])
-    rw [e]
-    exact hp
-  set Z := P ⊔ E with hZ
-  have hEB : E ≤ Bo := hED.trans hDB
-  have hZB : Z ≤ Bo := sup_le hPB hEB
-  set Z' := Z.map (MulAut.conj g).toMonoidHom with hZ'
-  have hZ'B : Z' ≤ Bo := by
-    rw [← Subgroup.mem_normalizer_iff_map_conj_eq.mp hgB]
-    exact Subgroup.map_mono hZB
-  have hPZ' : P ≤ Z' := by
-    rw [← Subgroup.mem_normalizer_iff_map_conj_eq.mp hgP]
-    exact Subgroup.map_mono le_sup_left
-  have hker : π.ker = N := QuotientGroup.ker_mk' N
-  have hcomap : ∀ W : Subgroup G, P ≤ W →
-      ((W.subgroupOf Bo).map π).comap π = W.subgroupOf Bo := by
-    intro W hPW
-    rw [Subgroup.comap_map_eq, hker, sup_eq_left]
-    exact fun x hx => Subgroup.mem_subgroupOf.mpr (hPW (Subgroup.mem_subgroupOf.mp hx))
-  have hidx : ∀ W : Subgroup G, P ≤ W →
-      ((W.subgroupOf Bo).map π).index = (W.subgroupOf Bo).index := by
-    intro W hPW
-    rw [← Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective N), hcomap W hPW]
-  have hcardZ : Nat.card (Z'.subgroupOf Bo) = Nat.card (Z.subgroupOf Bo) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZ'B).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZB).toEquiv, hZ',
-      Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have hindex : (Z'.subgroupOf Bo).index = (Z.subgroupOf Bo).index := by
-    have h1 := (Z'.subgroupOf Bo).card_mul_index
-    have h2 := (Z.subgroupOf Bo).card_mul_index
-    rw [hcardZ] at h1
-    have hpos : 0 < Nat.card (Z.subgroupOf Bo) := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans h2.symm)
-  have heq : (Z'.subgroupOf Bo).map π = (Z.subgroupOf Bo).map π :=
-    (IsCyclic.subgroup_eq_iff_index_eq).mpr
-      (by rw [hidx Z' hPZ', hidx Z le_sup_left, hindex])
-  have h2 : Z'.subgroupOf Bo = Z.subgroupOf Bo := by
-    rw [← hcomap Z' hPZ', heq, hcomap Z le_sup_left]
-  rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hZ'B, inf_eq_left.mpr hZB] at h2
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2
-
-omit [Finite G] in
-theorem le_normalizer_sup_of_le_of_le {X A C : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hC : X ≤ Subgroup.normalizer (C : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := fun g hg => by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hC hg)]
 
 theorem oTwoQuot_sup_iso_three {Y R : Subgroup G} (hR2 : IsPGroup 2 R)
     (hRY : R ≤ Subgroup.normalizer (Y : Set G))
@@ -117,7 +35,7 @@ theorem oTwoQuot_sup_iso_three {Y R : Subgroup G} (hR2 : IsPGroup 2 R)
   have hIY : I ≤ Y := inf_le_left
   have hIR : I ≤ R := inf_le_right
   have hPI : P ≤ I := le_inf hPY hOR
-  have h1 : Y.relIndex (R ⊔ Y) = Y.relIndex R := F1.relIndex_sup_eq_of_le_normalizer hRY
+  have h1 : Y.relIndex (R ⊔ Y) = Y.relIndex R := Lin2.relIndex_sup_of_le_normalizer hRY
   rw [sup_comm] at h1
   have h2 : I.relIndex R = Y.relIndex R := Subgroup.inf_relIndex_right Y R
   have hm1 := Subgroup.relIndex_mul_relIndex I R Q hIR hRQ
@@ -258,7 +176,7 @@ theorem T_le_normalizer_Y (hF : L2TorusFact) :
       (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTL ht))
   have hB : t ∈ Subgroup.normalizer (borelL T L : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hTLN ht, hNN⟩
-  exact mem_normalizer_sup_of_le_of_isCyclic (le_inf inf_le_right Subgroup.le_normalizer)
+  exact mem_normalizer_sup_of_isCyclic (le_inf inf_le_right Subgroup.le_normalizer)
     inf_le_right
     (hh.borelL_eq_sup hyp.notation59.2.1) (hyp.isCyclic_D hF) hyp.Dp_le hB (hTL ht)
 
@@ -273,12 +191,12 @@ theorem B_le_normalizer_Y (hF : L2TorusFact) (h510 : Stmt5_1_10) (h331 : Stmt3_3
     exact fun b hb =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hBS hb, hh.normal (hBM hb)⟩
   have hBD : B ≤ Subgroup.normalizer (Dp : Set G) := fun b hb =>
-    mem_normalizer_of_le_of_isCyclic (hyp.isCyclic_D hF) hyp.Dp_le (hyp.notation59.2.2 hb)
-  exact le_normalizer_sup_of_le_of_le hBL hBD
+    mem_normalizer_of_le_cyclic (hyp.isCyclic_D hF) hyp.Dp_le (hyp.notation59.2.2 hb)
+  exact Ch4.CentK.le_normalizer_sup_centKU5 hBL hBD
 
 theorem relIndex_Y : (T ⊓ L).relIndex ((T ⊓ L) ⊔ Dp) = p := by
   have hh := hyp.toHyp5_0_1
-  have h1 := A4.relIndex_sup_eq_of_le_normalizer' hyp.Dp_le_normalizer_inf
+  have h1 := relIndex_sup_of_le_normalizer_ctl hyp.Dp_le_normalizer_inf
   rw [sup_comm] at h1
   rw [h1, ← Subgroup.inf_relIndex_right, inf_comm,
     hyp.Dp_inf_eq_bot (hh.sylow.1.to_le inf_le_left), Subgroup.relIndex_bot_left, hyp.card_Dp]
@@ -440,10 +358,10 @@ theorem hyp111 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h510 : Stmt5_1_10)
   have hQeq : (T ⊓ L) ⊔ Dp ⊔ S = Q₁ := hyp.sup_Y_eq h510 h331 hR
   have hTQ : T ≤ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hQeq]
-    exact le_normalizer_sup_of_le_of_le (hyp.T_le_normalizer_Y hF) hTS
+    exact Ch4.CentK.le_normalizer_sup_centKU5 (hyp.T_le_normalizer_Y hF) hTS
   have hBQ : B ≤ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hQeq]
-    exact le_normalizer_sup_of_le_of_le (hyp.B_le_normalizer_Y hF h510 h331 hR) hBS
+    exact Ch4.CentK.le_normalizer_sup_centKU5 (hyp.B_le_normalizer_Y hF h510 h331 hR) hBS
   have hMKQ : M ⊓ oTwoUpper H ≤ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hMKeq]
     exact sup_le hBQ (inf_le_left.trans hTQ)

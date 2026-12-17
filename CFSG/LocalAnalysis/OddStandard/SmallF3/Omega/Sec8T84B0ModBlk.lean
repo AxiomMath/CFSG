@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B0ModFox
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,12 +20,8 @@ private theorem two (a : Mat4) : a + a = 0 := by
 private theorem eq_of_add_eq_zero {a b : Mat4} (h : a + b = 0) : a = b :=
   add_right_cancel (h.trans (two b).symm)
 
-private theorem twoVec (v : Fin 4 → ZMod 2) : v + v = 0 := by
-  ext i
-  exact (by decide : ∀ x : ZMod 2, x + x = 0) (v i)
-
 private theorem eq_of_add_eq_zero_vec {a b : Fin 4 → ZMod 2} (h : a + b = 0) : a = b :=
-  add_right_cancel (h.trans (twoVec b).symm)
+  add_right_cancel (h.trans (A2_add_self b).symm)
 
 private theorem add_add_add_cancel (A B C : Mat4) : (A + B) + (B + C) = A + C := by
   rw [add_assoc, ← add_assoc B B C, two B, zero_add]
@@ -170,7 +168,7 @@ private theorem Dm_fix_iff (m X : Mat4) (x y : Fin 4 → ZMod 2) :
     calc (X *ᵥ x + X *ᵥ (m *ᵥ y)) + (x + m *ᵥ y)
         = ((X *ᵥ x + X *ᵥ (m *ᵥ y)) + m *ᵥ y) + x := by abel
       _ = x + x := by rw [hx']
-      _ = 0 := twoVec x
+      _ = 0 := A2_add_self x
   · rintro ⟨hu, hy⟩
     rw [Dm_mulVec]
     have e1 : (X * m + m * X) *ᵥ y = X *ᵥ (m *ᵥ y) + m *ᵥ y := by
@@ -179,7 +177,7 @@ private theorem Dm_fix_iff (m X : Mat4) (x y : Fin 4 → ZMod 2) :
       rw [e1]
       have hu' : X *ᵥ x + X *ᵥ (m *ᵥ y) = x + m *ᵥ y := by
         simpa only [Matrix.mulVec_add] using hu
-      rw [← add_assoc, hu', add_assoc, twoVec, add_zero]
+      rw [← add_assoc, hu', add_assoc, A2_add_self, add_zero]
     rw [hx, hy]
 
 private def phi (m : Mat4) :
@@ -188,14 +186,14 @@ private def phi (m : Mat4) :
   invFun p := Sum.elim (p.1 + m *ᵥ p.2) p.2
   left_inv v := by
     have h1 : (v ∘ Sum.inl + m *ᵥ (v ∘ Sum.inr)) + m *ᵥ (v ∘ Sum.inr) = v ∘ Sum.inl := by
-      rw [add_assoc, twoVec, add_zero]
+      rw [add_assoc, A2_add_self, add_zero]
     change Sum.elim ((v ∘ Sum.inl + m *ᵥ (v ∘ Sum.inr)) + m *ᵥ (v ∘ Sum.inr)) (v ∘ Sum.inr) = v
     rw [h1]
     ext s
     cases s <;> rfl
   right_inv p := by
     have h1 : p.1 + m *ᵥ p.2 + m *ᵥ p.2 = p.1 := by
-      rw [add_assoc, twoVec, add_zero]
+      rw [add_assoc, A2_add_self, add_zero]
     have hc : Sum.elim (p.1 + m *ᵥ p.2) p.2 ∘ Sum.inl = p.1 + m *ᵥ p.2 := by
       ext i; simp
     have hd : Sum.elim (p.1 + m *ᵥ p.2) p.2 ∘ Sum.inr = p.2 := by

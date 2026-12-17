@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolMoved
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -101,7 +103,7 @@ theorem moved_facts {X R V : Subgroup G} (hRX : R ≤ twoLayerIn X) (hR : ⁅R, 
   have hZE : Z ≤ E := inf_le_left
   have hZn : (Z.subgroupOf E).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer hZE]
-    refine Sol76.le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
     obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
     refine mem_inf.mpr ⟨mul_mem (mul_mem hc hxE) (inv_mem hc), ?_⟩
     rw [mem_centralizer_iff]
@@ -147,7 +149,7 @@ theorem moved_facts {X R V : Subgroup G} (hRX : R ≤ twoLayerIn X) (hR : ⁅R, 
   have hRN : ∀ r ∈ R, r ∈ normalizer (V : Set G) := by
     intro r hr
     obtain ⟨y, hy, rfl⟩ := hRX hr
-    exact mem_normalizer_of_subgroupOf hVX (GrSLit.pLayer_le_normalizer_of_isPComponent hVp hy)
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hVX (FooteLit.pLayer_le_normalizer_of_isPComponent hVp hy)
   have hcV : ∀ g ∈ normalizer (V : Set G), ∀ v ∈ V, v⁻¹ * g⁻¹ * v * g ∈ V := by
     intro g hg v hv
     have h2 : g⁻¹ * v * g ∈ V := by
@@ -221,7 +223,7 @@ theorem moved_facts {X R V : Subgroup G} (hRX : R ≤ twoLayerIn X) (hR : ⁅R, 
     obtain ⟨x, hx, rfl⟩ := hk
     exact ⟨⟨x, mem_subgroupOf.mp hx⟩, rfl⟩
   have hVperf : Group.IsPerfect ↥V :=
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hVX hVp)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hVX hVp)
   have hVq : IsQuasisimple (↥V ⧸ pPrimeCore 2 ↥V) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 V X hVX).1 hVp).2.2
   obtain ⟨e₂⟩ := GrSLit.nonempty_fusionZStar_equiv_of_surjective' (φK.comp fVK)

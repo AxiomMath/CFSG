@@ -8,18 +8,6 @@ namespace CFSG.StandardType.TableCRes
 
 open CFSG.Open
 
-private lemma commutator_mul_aux' {G : Type*} [Group G] {n x y : G}
-    (hzx : (n * y * n⁻¹ * y⁻¹) * x = x * (n * y * n⁻¹ * y⁻¹)) :
-    n * (x * y) * n⁻¹ * (x * y)⁻¹ = (n * x * n⁻¹ * x⁻¹) * (n * y * n⁻¹ * y⁻¹) := by
-  have h : (n * x * n⁻¹ * x⁻¹) * (n * y * n⁻¹ * y⁻¹) * x
-      = n * (x * y) * n⁻¹ * (x * y)⁻¹ * x := by
-    calc (n * x * n⁻¹ * x⁻¹) * (n * y * n⁻¹ * y⁻¹) * x
-        = (n * x * n⁻¹ * x⁻¹) * ((n * y * n⁻¹ * y⁻¹) * x) := by group
-      _ = (n * x * n⁻¹ * x⁻¹) * (x * (n * y * n⁻¹ * y⁻¹)) := by rw [hzx]
-      _ = n * x * n⁻¹ * (n * y * n⁻¹ * y⁻¹) := by group
-      _ = n * (x * y) * n⁻¹ * (x * y)⁻¹ * x := by group
-  exact (mul_right_cancel h).symm
-
 theorem commute_of_central_commutator' {G : Type*} [Group G] {J Z : Subgroup G}
     (hJ : commutator ↥J = ⊤) (hZJ : ∀ z ∈ Z, ∀ j ∈ J, z * j = j * z)
     (hZZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z) {n : G}
@@ -28,7 +16,7 @@ theorem commute_of_central_commutator' {G : Type*} [Group G] {J Z : Subgroup G}
   have hmul : ∀ a b : ↥J, f (a * b) = f a * f b := by
     intro a b
     apply Subtype.ext
-    exact commutator_mul_aux' (x := (a : G)) (y := (b : G))
+    exact w183K3Quasi_comm_comm_mul (x := (a : G)) (y := (b : G))
       (hZJ _ (hn (b : G) b.2) (a : G) a.2)
   let cmap : ↥J →* ↥Z := MonoidHom.mk' f hmul
   have hker : commutator ↥J ≤ cmap.ker := by
@@ -119,7 +107,7 @@ theorem isComponentOf_JimgO {D J : Subgroup X}
   set T : Subgroup (↥G₀ ⧸ Subgroup.center ↥G₀) :=
     Subgroup.comap fr.Θ (Subgroup.centralizer ((fr.DimgO D : Subgroup Y) : Set Y)) with hT
   set C : Subgroup ↥G₀ := (G₀ ⊓ Subgroup.centralizer (D : Set X)).subgroupOf G₀ with hC
-  have h1 : IsComponentOf (J.subgroupOf G₀) C := isComponentOf_subgroupOf_of_le hJ hJG
+  have h1 : IsComponentOf (J.subgroupOf G₀) C := CGT.Foote82.BranchAAux.isComponentOf_subgroupOf_of hJ hJG
   have hCT : C.map (QuotientGroup.mk' (Subgroup.center ↥G₀)) ≤ T := by
     rintro _ ⟨y, hy, rfl⟩
     have hyD : (y : X) ∈ Subgroup.centralizer (D : Set X) := (Subgroup.mem_inf.1 hy).2
@@ -333,7 +321,7 @@ theorem uframeO_conclude
       exact image_ne_of_two_le_componentOrbitLength h2 hj
     intro γ hγ δ hδ
     rw [hj] at hδ
-    refine ⟨iform_eq_zero_of_mem_componentRoots' hij hγ hδ, ?_⟩
+    refine ⟨LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδ, ?_⟩
     obtain ⟨hγk, hγi⟩ := hγ
     obtain ⟨hδk, hδi⟩ := hδ
     have := not_isRoot_of_mk_ne (χ := famCharHom a) (α := ⟨γ, hγk⟩) (β := ⟨δ, hδk⟩)

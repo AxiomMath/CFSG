@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Rep4371.PacketCert
 public import CFSG.Monster.B.Rep4371.GlueDefs
+import Certificates.Kernel.MonsterB.Packet3050
 
 public section
 
@@ -29,7 +30,7 @@ theorem genCheck_all
   · have := List.all_eq_true.1 genCheck_sign (i - 35) (List.mem_range.2 (by omega))
     rwa [show 35 + (i - 35) = i by omega] at this
   · rw [show i = 46 by omega]
-    exact genCheck_xi
+    exact CertificateChecks.KernelBM.Pkt3050.genCheck_xi
 
 theorem genOK_packet {i : Nat} (hi : i < 47) :
     Model.genOK (genActM i) CFSG.Monster.B.Native.packetRows[i]! = true := by
@@ -43,22 +44,18 @@ theorem rowOK_packet {i k : Nat} (hi : i < 47) (hk : k < 4371) :
 
 theorem packetRows_tau {k : Nat} (hk : k < 4371) :
     CFSG.Monster.B.Native.packetRows[47]![k]! = Model.tauRow k := by
-  have h := List.all_eq_true.1 tauCheck_eq_true k (List.mem_range.2 hk)
+  have h := List.all_eq_true.1 CertificateChecks.KernelBM.Pkt3050.tauCheck_true k (List.mem_range.2 hk)
   rw [beq_iff_eq, native_tauRow] at h
   exact h
 
 theorem octDataOK_true : Model.octDataOK = true := by
   rw [← native_octDataOK]
-  exact octCheck_eq_true.1
-
-theorem octSignOK_true : Model.octSignOK = true := by
-  rw [← native_octSignOK]
-  exact octCheck_eq_true.2
+  exact CertificateChecks.KernelBM.Pkt3050.oct_ok.1
 
 theorem labelsCheck_model :
-    Native.labelsCheck = true := labelsCheck_eq_true.1
+    Native.labelsCheck = true := CertificateChecks.KernelBM.Pkt3050.labels_ok.1
 
 theorem spinIndexCheck_model :
-    Native.spinIndexCheck = true := labelsCheck_eq_true.2
+    Native.spinIndexCheck = true := CertificateChecks.KernelBM.Pkt3050.labels_ok.2
 
 end CFSG.Monster.B.Rep4371

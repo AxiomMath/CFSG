@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Inputs
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Frame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -27,7 +29,7 @@ theorem localHypotheses_of_frame {K : Subgroup G} {z : G} (hb : Branch p f K z) 
     (hfacts : RankThreeFrameFacts p f F (conjClass K) A S) : LocalHypotheses p f (conjClass K) A :=
   ⟨inClass_conjugates hb.member, hb.odd, hb.five,
     fun a _ ha1 hmem => ha1 (by
-      rw [center_eq_bot hb.nonabelian, Subgroup.mem_bot] at hmem
+      rw [center_eq_bot_of_nonabelian hb.nonabelian, Subgroup.mem_bot] at hmem
       exact hmem),
     localLieSystems_of_citBelowU (inClass_conjugates hb.member) hb.below, hfacts.single⟩
 
@@ -50,7 +52,7 @@ theorem oddLieType_of_frame {K : Subgroup G} {z : G} (hb : Branch p f K z)
   have hq := hb.five
   have hz := hb.member
   have hf : 0 < f := pos_of_five_le hq
-  have hZ : Subgroup.center G = ⊥ := center_eq_bot hb.nonabelian
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hb.nonabelian
   have hcard8 : Nat.card A = 8 :=
     le_antisymm (card_le_eight_of_not_bootData hz Fr rfl ⟨K₁, h₁⟩ hb.noBoot) Fr.card
   have hnc' : ∃ K' ∈ S, ∃ L' ∈ S, K' ≠ L' ∧ ¬ Commutes K' L' := ⟨K₁, h₁, K₂, h₂, hne, hnc⟩
@@ -97,7 +99,7 @@ theorem smallConnectedA2_of_inputs (h : ConnectedA2Inputs p f) : SmallConnectedA
   rcases hLD with hLD | hLD
   · have hF : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf.ne'
     obtain ⟨A, Fr, hs₁, hs₂, hne, hnc, -⟩ := hLD.exists_rankFrame
-      (CFSG.ClassicalInvolution.Generic.DeltaClosure.odd_card_galoisField hb.odd hb.five)
+      (odd_card_galoisField hb.odd hb.five)
       (by rw [hF]; exact hb.five) hΩ.conjInvariant h₁ h₂
     exact oddLieType_of_frame hb hD h.p1 h.frame h.orth hF Fr hs₁ hs₂ hne hnc
   · have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := by

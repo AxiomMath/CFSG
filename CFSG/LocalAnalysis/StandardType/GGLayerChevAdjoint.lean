@@ -61,7 +61,7 @@ theorem adjointGroup_isSimple_nonabelian {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6
     · exact CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K
     · exact CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K
     · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K
-  exact CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.isSimple_of_isQuasisimple_center_bot hq
+  exact LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
 
 theorem isChevSimple_adjointGroup_charTwo {τ : Tag}

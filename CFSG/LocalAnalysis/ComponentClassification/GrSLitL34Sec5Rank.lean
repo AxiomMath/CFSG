@@ -16,21 +16,13 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_le_of_injective' {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (f : X →* Y) (hf : Function.Injective f) : pRank 2 X ≤ pRank 2 Y := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
-  exact SectionRank.pRank_top_le_of_injective (by norm_num) f hf
-
-theorem pRank_le_of_le {H K : Subgroup G} (h : H ≤ K) : pRank 2 ↥H ≤ pRank 2 ↥K :=
-  pRank_le_of_injective' (inclusion h) (inclusion_injective h)
-
 theorem three_le_pRank_of_card_eight {X : Type*} [Group X] [Finite X] {E : Subgroup X}
     (hE : IsElemTwo E) (h8 : Nat.card E = 8) : 3 ≤ pRank 2 X :=
   (hE.three_le_pRank h8.ge).trans (pRank_le_of_injective' E.subtype E.subtype_injective)
 
 theorem three_le_pRank_of_eight {H E : Subgroup G} (hEH : E ≤ H) (hE : IsEightGroup E) :
     3 ≤ pRank 2 ↥H :=
-  (hE.1.three_le_pRank hE.2.ge).trans (pRank_le_of_le hEH)
+  (hE.1.three_le_pRank hE.2.ge).trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hEH)
 
 theorem exists_involution_commute_of_mem {H : Subgroup G} {t k : G} (ht : t * t = 1)
     (htH : t ∈ normalizer (H : Set G)) (hkH : k ∈ H) (hk : k * k = 1) (hk1 : k ≠ 1) :

@@ -48,7 +48,7 @@ theorem stmt13_2_2_8Nat_holds :
     refine le_antisymm (fun x hx => ?_) (le_inf hQR (hQ ▸ inf_le_right))
     rw [← hQ]
     exact mem_inf.2 ⟨hRT (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩
-  refine ⟨(B6.thompsonJ_eq_of_le (S := R) (R := Q) (hJ.trans hRC.le) hQR).symm, ?_⟩
+  refine ⟨(GammaExtra.thompsonJ_eq_of_le (S := R) (R := Q) (hJ.trans hRC.le) hQR).symm, ?_⟩
   rw [baum_eq_baum_centralizer hVab hVR hJ, hRC]
 
 theorem false_of_thompsonJ_le (S : Setting4 G T L V)
@@ -56,7 +56,7 @@ theorem false_of_thompsonJ_le (S : Setting4 G T L V)
     (hJY : thompsonJ (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) ≤ Y)
     (hYR : Y ≤ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) (hKY : K ≤ normalizer (Y : Set G)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJ := B6.thompsonJ_eq_of_le hJY hYR
+  have hJ := GammaExtra.thompsonJ_eq_of_le hJY hYR
   have h8 := (stmt13_2_2_8Nat_holds G T L V S hhat).1
   set X := thompsonJ (pCoreOf 2 (L ⊔ T)) with hX
   have hKX : K ≤ normalizer (X : Set G) := by
@@ -79,7 +79,7 @@ theorem false_of_thompsonJ_le (S : Setting4 G T L V)
     have h1 := hA.2.2 V hVO hVab
     rw [le_bot_iff.1 hAX, Subgroup.card_bot, S.card_V] at h1
     omega
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨X, hX1, S.h13.sylow.1.to_le hXT, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
   have hM := S.uniqueM.2 M' ⟨hM', ((LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
     (normalizer_le_normalizer_thompsonJ _)).trans hle⟩
@@ -105,7 +105,7 @@ theorem normalizer_L1_le_of_hat (S : Setting4 G T L V)
     rw [oTwoRes_eq_oTwoUpper] at h1
     exact le_antisymm h1 (oTwoUpper_le _)
   have hsub : IsSubnormal L₁ N :=
-    A4.subnormal_of_normal Subgroup.le_normalizer (normal_subgroupOf_of_le_normalizer le_rfl)
+    A3.subnormal_of_normal Subgroup.le_normalizer (normal_subgroupOf_of_le_normalizer le_rfl)
   have hTsyl : IsSylowTwoOf T (N ⊓ normalizer (L₁ : Set G)) := by
     rw [inf_idem]
     exact A5.isSylowTwoOf_of_le S.h13.sylow hTN

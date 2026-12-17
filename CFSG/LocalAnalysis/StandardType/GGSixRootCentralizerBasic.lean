@@ -5,6 +5,9 @@ public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.Assembly.Subnormal
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -51,82 +54,6 @@ theorem ggControlsStrongFusion_of_forall_zpowers {H E : Subgroup G} (hEH : E ≤
   exact ⟨hEH, fun f hf hf1 g hg =>
     (h f hf hf1).mem_of_conj_mem (Subgroup.mem_zpowers f) hf1 hg⟩
 
-theorem ggNormalizer_zpowers_eq_centralizer {r : G} (hr : orderOf r = 2) :
-    Subgroup.normalizer (Subgroup.zpowers r : Set G) = Subgroup.centralizer {r} := by
-  have hr2 : r ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← hr, pow_orderOf_eq_one]
-  apply le_antisymm
-  · intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : g * r * g⁻¹ ∈ Subgroup.zpowers r :=
-      (Subgroup.mem_normalizer_iff.mp hg r).mp (Subgroup.mem_zpowers r)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-    rw [zpow_eq_zpow_emod k hr2] at hk
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h0
-    · rw [h0, zpow_zero] at hk
-      have hr1 : r = 1 := by
-        have h' := congrArg (fun y => g⁻¹ * y * g) hk
-        simp only [mul_one, inv_mul_cancel] at h'
-        rw [h']
-        group
-      rw [hr1, orderOf_one] at hr
-      exact absurd hr (by norm_num)
-    · rw [h0, zpow_one] at hk
-      calc g * r = g * r * g⁻¹ * g := by group
-        _ = r * g := by rw [← hk]
-  · intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg
-    have hc : ∀ k : ℤ, g * r ^ k * g⁻¹ = r ^ k := by
-      intro k
-      have hcomm : Commute g (r ^ k) := Commute.zpow_right hg k
-      rw [hcomm.eq, mul_inv_cancel_right]
-    refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨fun hy => ?_, fun hy => ?_⟩
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      rw [hc k]
-      exact Subgroup.zpow_mem_zpowers r k
-    · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-      have hcomm : Commute g (r ^ k) := Commute.zpow_right hg k
-      have : y = r ^ k := by
-        calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
-          _ = g⁻¹ * (r ^ k * g) := by rw [← hk, mul_assoc]
-          _ = r ^ k := by rw [← hcomm.eq]; group
-      rw [this]
-      exact Subgroup.zpow_mem_zpowers r k
-
-theorem ggIsTwoLocal_centralizer {r : G} (hr : orderOf r = 2) :
-    IsTwoLocal (Subgroup.centralizer {r}) := by
-  refine ⟨Subgroup.zpowers r, ?_, ?_, (ggNormalizer_zpowers_eq_centralizer hr).symm⟩
-  · intro h
-    have h1 : r = 1 := by
-      have := Subgroup.mem_zpowers r
-      rw [h, Subgroup.mem_bot] at this
-      exact this
-    rw [h1, orderOf_one] at hr
-    exact absurd hr (by norm_num)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr, pow_one])
-
-theorem ggMem_normalizer_pCoreOf {p : ℕ} {H : Subgroup G} {n : G} (hn : n ∈ H) :
-    n ∈ Subgroup.normalizer (pCoreOf p H : Set G) := by
-  have key : ∀ m ∈ H, ∀ h ∈ pCoreOf p H, m * h * m⁻¹ ∈ pCoreOf p H := by
-    intro m hm h hh
-    obtain ⟨h', hh', rfl⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨⟨m, hm⟩ * h' * ⟨m, hm⟩⁻¹, ?_, rfl⟩
-    exact (Dichotomy.CentralizerContainment.pCore_normal_assembly p H).conj_mem h' hh' _
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨key n hn h, fun hh => ?_⟩
-  have := key n⁻¹ (H.inv_mem hn) _ hh
-  simpa [mul_assoc] using this
-
-theorem ggIsPGroup_pCoreOf (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) :=
-  (Dichotomy.CentralizerContainment.pCore_isPGroup_assembly p H).map H.subtype
-
-theorem ggNot_dvd_card_of_isPGroup_two [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {P : Subgroup G} (hP : IsPGroup 2 P) : ¬ p ∣ Nat.card P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  rw [hk]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 theorem ggLe_of_plane_centralizers [Finite G] {p : ℕ} (hp : p.Prime) {E P M : Subgroup G}
     (hE : IsElemAbelian p E) (hEcard : Nat.card E = p ^ 2)
     (hEP : E ≤ Subgroup.normalizer (P : Set G)) (hcop : ¬ p ∣ Nat.card P)
@@ -140,7 +67,7 @@ theorem ggPCoreOf_centralizer_le [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p �
     (hfus : GGControlsStrongFusion M E) (hEr : E ≤ Subgroup.centralizer {r}) :
     pCoreOf 2 (Subgroup.centralizer {r}) ≤ M :=
   ggLe_of_plane_centralizers hp hE hEcard (fun _ he => ggMem_normalizer_pCoreOf (hEr he))
-    (ggNot_dvd_card_of_isPGroup_two hp hp2 (ggIsPGroup_pCoreOf 2 _))
+    (ggNot_dvd_card_of_isPGroup_two hp hp2 (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 _))
     fun _ he he1 => inf_le_right.trans (hfus.centralizer_le he he1)
 
 theorem ggPCoreOf_le_pCoreOf_of_le {p : ℕ} {N V : Subgroup G} (hVN : V ≤ N)
@@ -149,7 +76,7 @@ theorem ggPCoreOf_le_pCoreOf_of_le {p : ℕ} {N V : Subgroup G} (hVN : V ≤ N)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPV).mpr fun _ hv =>
       ggMem_normalizer_pCoreOf (hVN hv)
   have hpg : IsPGroup p ((pCoreOf p N).subgroupOf V) :=
-    (ggIsPGroup_pCoreOf p N).comap_of_injective V.subtype Subtype.coe_injective
+    (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup p N).comap_of_injective V.subtype Subtype.coe_injective
   have hle := Dichotomy.CentralizerContainment.le_pCore_assembly hnorm hpg
   intro x hx
   exact ⟨⟨x, hPV hx⟩, hle (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
@@ -162,7 +89,7 @@ theorem ggInf_centralizer_pCoreOf_le (hchar : IsCharTwoType G) {r : G} (hr : ord
     Subgroup.centralizer {r} ⊓
         Subgroup.centralizer (pCoreOf 2 (Subgroup.centralizer {r}) : Set G) ≤
       pCoreOf 2 (Subgroup.centralizer {r}) :=
-  hchar _ (ggIsTwoLocal_centralizer hr)
+  hchar _ (Quasithin.I4.isTwoLocal_centralizer hr)
 
 theorem ggInf_centralizer_le_pCoreOf (hchar : IsCharTwoType G) {r : G} (hr : orderOf r = 2)
     {Q : Subgroup G} (hQN : Q ≤ Subgroup.centralizer {r})
@@ -258,14 +185,6 @@ theorem ggExists_mem_inf_of_le_sup_zpowers {p : ℕ} (hp : p.Prime) {E K : Subgr
     exact hcon e e.2 (fun h => he1 (Subtype.ext h)) heK
   exact ggNot_isCyclic_of_card_sq hp hE hEcard (isCyclic_of_injective φ hinj)
 
-theorem ggIsSubnormal_comap {H : Type*} [Group H] (φ : G →* H) {A B : Subgroup H}
-    (h : IsSubnormal A B) : IsSubnormal (A.comap φ) (B.comap φ) :=
-  h.comap φ
-
-theorem ggIsSubnormal_map {H : Type*} [Group H] (φ : G →* H) {A B : Subgroup G}
-    (h : IsSubnormal A B) : IsSubnormal (A.map φ) (B.map φ) :=
-  h.map φ
-
 theorem ggControlsStrongFusion_quotient {H E N : Subgroup G} (h : GGControlsStrongFusion H E)
     (K : Subgroup N) [K.Normal] (hK : K ≤ H.subgroupOf N) :
     GGControlsStrongFusion ((H.subgroupOf N).map (QuotientGroup.mk' K))
@@ -305,7 +224,20 @@ theorem ggExists_subnormal_of_quotient {N M : Subgroup G} (hPM : pCoreOf 2 N ≤
     have hmM : (m : G) ∈ M := Subgroup.mem_subgroupOf.mp hm
     have := M.mul_mem hmM hkM
     simpa using this
-  · have h1 := ggIsSubnormal_map N.subtype (ggIsSubnormal_comap (QuotientGroup.mk' _) hX)
+  · have h1 := LayerCores.ggSubnormal_map N.subtype (LayerCores.ggSubnormal_comap (QuotientGroup.mk' _) hX)
     rwa [Subgroup.comap_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public lemma qtwoDOrthLe_oTwoPrime_mono {H K : Subgroup G} (h : H ≤ K) :
+    ggOTwoPrime H ≤ ggOTwoPrime K :=
+  Subgroup.closure_mono fun _ hy => ⟨h hy.1, hy.2⟩
+
+end CFSG.StandardType.QTwo

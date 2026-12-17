@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaXInnerBCDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaXInnerCell
 public import CFSG.LocalAnalysis.StandardType.GGWAutModelNorm
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -23,25 +24,6 @@ private lemma ggQ2xb_entry_of_reindex {n : ℕ} {ι : Type} (e : Fin n ≃ ι)
     intro i j
     rw [h]
     exact congrArg₂ C₀ (Equiv.symm_apply_apply e j) (Equiv.symm_apply_apply e i)
-
-private lemma ggQ2xb_det_of_reindex {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
-    (e : Fin n ≃ ι) {C : Matrix ι ι ℤ} {C₀ : Matrix (Fin n) (Fin n) ℤ}
-    (h : C = Matrix.reindex e e C₀ ∨ C = (Matrix.reindex e e C₀).transpose) :
-    C.det = C₀.det := by
-  rcases h with h | h
-  · rw [h, Matrix.det_reindex_self e C₀]
-  · rw [h, Matrix.det_transpose, Matrix.det_reindex_self e C₀]
-
-private theorem ggQ2xb_cell_of_inputs (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
-    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hS : GGQTwoSetting 3 B Bs x L D J) (hCav : 4 ∣ Nat.card (ggAutomizer J Bs))
-    (M : GGQ2LDatum 3 Bs L x) {n : ℕ} (C₀ : Matrix (Fin n) (Fin n) ℤ) (e : Fin n ≃ M.Λ)
-    (hC : ∀ i j, M.cartan (e i) (e j) = C₀ i j) (hW : GGQ2WeylInner n C₀)
-    (hdet : ((M.cartan.det : ℤ) : ZMod 3) ≠ 0) (hcard : 3 ≤ Fintype.card M.Λ) :
-    GGQ2GammaX 3 B Bs x L D J := by
-  refine ggQ2xd_gammaX_of_datumPM hLB hP hS rfl hCav M ?_
-  intro u₀ hu₀ hfix hdim h4 hTF T hTnorm
-  exact GGQ2WDatum.pmW_of_det M.toWDatum u₀ hfix hcard hdet C₀ e hC hW T hTnorm
 
 private theorem ggQ2xb_cell_of_BC (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -66,7 +48,7 @@ private theorem ggQ2xb_cell_of_BC (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInp
       intro hz
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
       norm_num at hz
-    exact ggQ2xb_cell_of_inputs hLB hP hS hCav M (CartanMatrix.B r) e hentry
+    exact ggQ2xi_cell_of_inputs hLB hP hS hCav M (CartanMatrix.B r) e hentry
       (ggQ2WeylInner_B (by omega)) hdet hcard
   · have hentryC : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.C r i j := by
       intro i j
@@ -77,7 +59,7 @@ private theorem ggQ2xb_cell_of_BC (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInp
       intro hz
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
       norm_num at hz
-    exact ggQ2xb_cell_of_inputs hLB hP hS hCav M (CartanMatrix.C r) e hentryC
+    exact ggQ2xi_cell_of_inputs hLB hP hS hCav M (CartanMatrix.C r) e hentryC
       (ggQ2WeylInner_C (by omega)) hdet hcard
 
 theorem ggQ2_gammaX_of_innerBCLabel (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
@@ -99,25 +81,31 @@ theorem ggQ2_gammaX_of_innerBCLabel (hLB : GGLBalanceInput) (hP : GGStdSubPrimeI
     have hC : GGIntCartan ((ggCoxeterMatrixD lab.rank).reindex e) M.cartan := by
       rw [← he]; exact M.isCartan
     have hC0 : GGIntCartan ((ggCoxeterMatrixD lab.rank).reindex e)
-        (Matrix.reindex e e (CartanMatrix.D lab.rank)) := (ggIntCartan_D lab.rank).reindex e
+        (Matrix.reindex e e ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev)) :=
+      (ggIntCartan_D lab.rank).reindex e
     have hone : GGAtMostOneMultipleEdge ((ggCoxeterMatrixD lab.rank).reindex e) :=
       (ggAtMostOneMultipleEdge_D lab.rank).reindex e
     have heq := hC.eq_or_eq_transpose hC0 hone
     have hcard : 3 ≤ Fintype.card M.Λ := by
       rw [← Fintype.card_congr e, Fintype.card_fin]
       omega
-    have hentry : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D lab.rank i j := by
+    have hentry : ∀ i j,
+        M.cartan (e i) (e j) = (CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev i j := by
       rcases ggQ2xb_entry_of_reindex e heq with h | h
       · exact h
       · intro i j
         rw [h i j]
-        exact congrFun (congrFun (CartanMatrix.D_transpose lab.rank) i) j
+        exact ((CartanMatrix.D_isSymm lab.rank).submatrix Fin.rev).apply i j
     have hdet : ((M.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
-      rw [ggQ2xb_det_of_reindex e heq, CartanMatrix.D_det (show 2 ≤ lab.rank by omega)]
+      rw [ggQ2xb_det_of_reindex e heq,
+        show (CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D lab.rank).submatrix Fin.revPerm Fin.revPerm from rfl,
+        Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (show 2 ≤ lab.rank by omega)]
       intro hz
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
       norm_num at hz
-    exact ggQ2xb_cell_of_inputs hLB hP hS hCav M (CartanMatrix.D lab.rank) e hentry
+    exact ggQ2xi_cell_of_inputs hLB hP hS hCav M
+      ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) e hentry
       (ggQ2WeylInner_D_odd (by omega) hodd) hdet hcard
 
 end CFSG.StandardType

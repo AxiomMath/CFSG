@@ -13,6 +13,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCover
 import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLInner
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -195,7 +196,7 @@ theorem Ctx4443.exists_mem_thetaComponents_of_commutator_eq (hSz : KFacts.KPSz)
   rw [← hIsQ, commutator_le]
   intro i hi q hq
   rw [commutatorElement_def]
-  exact mul_mem (conj_mem_centralizer (hIsL hi) (hsC hq)) (inv_mem (hsC hq))
+  exact mul_mem (conj_mem_centralizer_of_mem_normalizer (hIsL hi) (hsC hq)) (inv_mem (hsC hq))
 
 end Ctx
 

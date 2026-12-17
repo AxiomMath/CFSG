@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Uni
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Off3
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,13 +48,6 @@ theorem card_fix_sq_le [Finite F] (Y : AddSubgroup (Fin 3 → F))
 section Ut
 
 variable {u u' : SpecialLinearGroup (Fin 3) F}
-
-theorem ut_entries (hu : u ∈ unitriangular 3 F) :
-    (u : Matrix (Fin 3) (Fin 3) F) = !![1, (u : Matrix (Fin 3) (Fin 3) F) 0 1,
-      (u : Matrix (Fin 3) (Fin 3) F) 0 2; 0, 1, (u : Matrix (Fin 3) (Fin 3) F) 1 2; 0, 0, 1] := by
-  obtain ⟨h1, h2⟩ := hu
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h2] <;> exact h1 _ _ (by decide)
 
 theorem ut_mulVec (hu : u ∈ unitriangular 3 F) (v : Fin 3 → F) :
     (u : Matrix (Fin 3) (Fin 3) F) *ᵥ v = ![v 0 + (u : Matrix (Fin 3) (Fin 3) F) 0 1 * v 1 +
@@ -432,10 +428,6 @@ theorem lin_offender [Finite F] [CharP F 2] {Pg : Subgroup (SpecialLinearGroup (
 
 section Semi
 
-omit [Field F] in
-theorem card_fun3' [Finite F] : Nat.card (Fin 3 → F) = Nat.card F ^ 3 := by
-  rw [Nat.card_fun, Nat.card_fin]
-
 variable {E : Type*} [Group E]
 
 abbrev fixAll (ρ : E →* Equiv.Perm (Fin 3 → F)) : Type _ := {v : Fin 3 → F // ∀ x, ρ x v = v}
@@ -498,7 +490,7 @@ theorem tri_offender [Finite F] [CharP F 2] (ρ₀ ρ₁ ρ₂ : E →* Equiv.Pe
   choose! P hP using hlin
   have hPunique : ∀ {A B : SpecialLinearGroup (Fin 3) F},
       (∀ v, (A : Matrix (Fin 3) (Fin 3) F) *ᵥ v = (B : Matrix (Fin 3) (Fin 3) F) *ᵥ v) → A = B :=
-    fun h => Subtype.ext (matrix_eq_of_mulVec_eq h)
+    fun h => Subtype.ext (matrix_eq_of_mulVec h)
   let PH : ↥EL →* SpecialLinearGroup (Fin 3) F :=
     { toFun := fun x => P x
       map_one' := hPunique fun v => by

@@ -85,7 +85,7 @@ theorem k424SLThree_of (h45 : Item4_5) : K424SLThree := by
   ·
     exfalso
     obtain ⟨π, p, f, Kf, _, hK, hq, hq2, ⟨e₁⟩⟩ :=
-      exists_slPi_model (Sec13.isSLThreePi_of_mulEquiv Φ₀ hSL) hLq
+      exists_slPi_model (Sec19.SimsC198.iso_isSLThreePi Φ₀ hSL) hLq
     have hθ₁ := aschbacherSolvableCore_eq_bot_of_slPi hK hq hLq e₁
     have hπ : π = false → UnitaryFieldData p f Kf := fun h => by subst h; exact hK.unitary
     have hcy : ∃ y, IsPGLAt e₁ c₁ y := by
@@ -120,7 +120,7 @@ theorem k424SLThree_of (h45 : Item4_5) : K424SLThree := by
     exact hk
   ·
     obtain ⟨π, Kf, _, hK, hq, hq2, ⟨e₁⟩⟩ :=
-      exists_pslPi_model he (Sec21.Item211Proof.isoLThreePi_of_mulEquiv Φ₀ hiso) hLq
+      exists_pslPi_model he (Sec15.isoLThreePi_of_mulEquiv' Φ₀ hiso) hLq
     have hθ₁ := aschbacherSolvableCore_eq_bot_proj hK hq hLq e₁
     have := isPerfect_projImage_of_equiv e₁
     have hπ : π = false → UnitaryFieldData p e Kf := fun h => by subst h; exact hK.unitary

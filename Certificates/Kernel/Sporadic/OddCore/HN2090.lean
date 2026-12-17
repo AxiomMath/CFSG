@@ -110,28 +110,23 @@ theorem bs3 : blkB 81 = true := by quickRfl
 theorem pl1 : plettersOK 17 InvData.t2Word = true := by decide
 theorem pl2 : plettersOK 17 InvData.t4Word = true := by decide
 
-theorem pay (R : Nat → Nat) {s : String} {cs : List Char} (hs : s = String.ofList cs)
-    (h : pay5K R cs = true) : rowsOf 5 133 s = rows5 R := by
-  rw [hs]
-  exact pay5_sound h
-
 theorem cert1 : invRankRows[0]! =
     #[rows5 (sr 63), rows5 (sr (63 + 1)), rows5 (sr (63 + 2)), rows5 (sr (63 + 3))] := by
   have e : invRankRows[0]! = #[rowsOf 5 133 RankData.rankT2P, rowsOf 5 133 RankData.rankT2Pi,
       rowsOf 5 133 RankData.rankT2Q, rowsOf 5 133 RankData.rankT2Qi] := rfl
-  rw [e, pay _ HNI1P.eq p1P, pay _ HNI1Pi.eq p1Pi, pay _ HNI1Q.eq p1Q, pay _ HNI1Qi.eq p1Qi]
+  rw [e, CertificateChecks.KernelSporSch.HNRank.pay _ HNI1P.eq p1P, CertificateChecks.KernelSporSch.HNRank.pay _ HNI1Pi.eq p1Pi, CertificateChecks.KernelSporSch.HNRank.pay _ HNI1Q.eq p1Q, CertificateChecks.KernelSporSch.HNRank.pay _ HNI1Qi.eq p1Qi]
 
 theorem cert2 : invRankRows[1]! =
     #[rows5 (sr 72), rows5 (sr (72 + 1)), rows5 (sr (72 + 2)), rows5 (sr (72 + 3))] := by
   have e : invRankRows[1]! = #[rowsOf 5 133 RankData.rankT4P, rowsOf 5 133 RankData.rankT4Pi,
       rowsOf 5 133 RankData.rankT4Q, rowsOf 5 133 RankData.rankT4Qi] := rfl
-  rw [e, pay _ HNI2P.eq p2P, pay _ HNI2Pi.eq p2Pi, pay _ HNI2Q.eq p2Q, pay _ HNI2Qi.eq p2Qi]
+  rw [e, CertificateChecks.KernelSporSch.HNRank.pay _ HNI2P.eq p2P, CertificateChecks.KernelSporSch.HNRank.pay _ HNI2Pi.eq p2Pi, CertificateChecks.KernelSporSch.HNRank.pay _ HNI2Q.eq p2Q, CertificateChecks.KernelSporSch.HNRank.pay _ HNI2Qi.eq p2Qi]
 
 theorem cert3 : invRankRows[2]! =
     #[rows5 (sr 81), rows5 (sr (81 + 1)), rows5 (sr (81 + 2)), rows5 (sr (81 + 3))] := by
   have e : invRankRows[2]! = #[rowsOf 5 133 RankData.rankT6P, rowsOf 5 133 RankData.rankT6Pi,
       rowsOf 5 133 RankData.rankT6Q, rowsOf 5 133 RankData.rankT6Qi] := rfl
-  rw [e, pay _ HNI3P.eq p3P, pay _ HNI3Pi.eq p3Pi, pay _ HNI3Q.eq p3Q, pay _ HNI3Qi.eq p3Qi]
+  rw [e, CertificateChecks.KernelSporSch.HNRank.pay _ HNI3P.eq p3P, CertificateChecks.KernelSporSch.HNRank.pay _ HNI3Pi.eq p3Pi, CertificateChecks.KernelSporSch.HNRank.pay _ HNI3Q.eq p3Q, CertificateChecks.KernelSporSch.HNRank.pay _ HNI3Qi.eq p3Qi]
 
 theorem len1 : 34 + InvData.t2Word.length - 1 = 51 := by decide
 theorem len2 : 52 + InvData.t4Word.length - 1 = 61 := by decide

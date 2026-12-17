@@ -75,9 +75,9 @@ theorem leftRegular_weightedCharacterOperator_faithful {G : Type*} [Group G] [Fi
   ext element
   have hcoefficient := congrArg (fun value : MonoidAlgebra ℂ G => value.coeff element⁻¹) heval
   simpa only [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_smul, MonoidAlgebra.coeff_single,
-    Finsupp.finsetSum_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, inv_inv,
-    MonoidAlgebra.coeff_zero, Finsupp.zero_apply, Pi.zero_apply]
+    sum_apply, smul_apply, Finsupp.single_apply, smul_eq_mul,
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, inv_inv,
+    MonoidAlgebra.coeff_zero, zero_apply, Pi.zero_apply]
     using hcoefficient
 
 set_option backward.isDefEq.respectTransparency false in
@@ -182,3 +182,59 @@ theorem finiteIrreducibleCharacterBasis_reconstruction {G : Type groupUniverse} 
   exact sub_eq_zero.mp (congrFun hzero element)
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.Semidihedral.Principal.KleinFourColumns
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+
+public theorem pairing_basis {H : Type*} [Group H] [Fintype H] (basis : FiniteIrreducibleCharacterBasis H)
+    (χ ψ : basis.index) :
+    characterPairing (basis.representation χ).character (basis.representation ψ).character =
+      if χ = ψ then 1 else 0 := by
+  rw [characterPairing_irreducible _ _ (basis.irreducible χ) (basis.irreducible ψ)]
+  by_cases h : χ = ψ
+  · subst h
+    simp
+  · rw [ite_eq_right (fun hc => h (basis.distinct hc)), ite_eq_right h]
+
+end CFSG.Semidihedral.Principal.KleinFourColumns
+
+namespace CFSG.Semidihedral.Principal.CyclicInversion
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+universe u
+variable {G : Type u} [Group G] [Fintype G] {p : ℕ} [Fact p.Prime]
+
+omit [Fact p.Prime] in
+public theorem character_pairing_nat (basis : FiniteIrreducibleCharacterBasis G)
+    (data : FiniteComplexRepresentation G) (θ : basis.index) :
+    ∃ m : ℕ, characterPairing data.character (basis.representation θ).character = m := by
+  obtain ⟨size, summand, hirr, hsum⟩ :=
+    finiteComplexRepresentation_exists_irreducible_character_sum data
+  have hfun : data.character = fun g => ∑ k, (1 : ℂ) * (summand k).character g := by
+    funext g
+    simp only [one_mul]
+    exact hsum g
+  refine ⟨(Finset.univ.filter fun k => (summand k).character =
+    (basis.representation θ).character).card, ?_⟩
+  rw [hfun, characterPairing_expansion_left]
+  simp only [one_mul]
+  rw [Finset.card_filter, Nat.cast_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [characterPairing_irreducible _ _ (hirr k) (basis.irreducible θ)]
+  split_ifs <;> simp
+
+end CFSG.Semidihedral.Principal.CyclicInversion
+
+namespace CFSG.Semidihedral.GL2Recognition
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+
+public theorem _root_.CFSG.GH74.GLS.Stage4.Q3n.character_one_eq_finrank' {G : Type} [Group G] [Fintype G]
+    (basis : FiniteIrreducibleCharacterBasis G) (l : basis.index) :
+    (basis.representation l).character 1 = (Module.finrank ℂ (basis.representation l).vector : ℂ) :=
+  by simp [FiniteComplexRepresentation.character, Representation.char_one]
+
+end CFSG.Semidihedral.GL2Recognition

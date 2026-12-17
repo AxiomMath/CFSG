@@ -156,12 +156,12 @@ theorem coe_toMat_diagUnit
     ((toMat lab A (diagUnit f) : Matrix.GeneralLinearGroup (Fin n) A) :
         Matrix (Fin n) (Fin n) A) = Matrix.diagonal fun a => ((f (lab a) : Aˣ) : A) := by
   ext r s
-  rw [toMat_apply, diagUnit_single, Matrix.diagonal_apply, Finsupp.smul_apply, smul_eq_mul,
+  rw [toMat_apply, diagUnit_single, Matrix.diagonal_apply, smul_apply, smul_eq_mul,
     Finsupp.single_apply]
   by_cases h : s = r
   · subst h
     simp
-  · simp [Ne.symm h, lab.injective.ne h]
+  · simp [Ne.symm h]
 
 theorem toMat_mem_of_simple
     {τ : Tag} {D : MinData τ} (hV : D.Valid) (lab : Fin n ≃ Fin D.d)
@@ -254,12 +254,12 @@ theorem toMat_one_add_smul {g : (Module.End A (Fin D.d →₀ A))ˣ} {X : Module
       1 + c • E.map (Int.cast : ℤ → A) := by
   ext r s
   rw [toMat_apply, hg, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
-    Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, ← hE, Matrix.add_apply, Matrix.one_apply,
+    add_apply, smul_apply, smul_eq_mul, ← hE, Matrix.add_apply, Matrix.one_apply,
     Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, Finsupp.single_apply]
   by_cases h : s = r
   · subst h
     simp
-  · simp [Ne.symm h, M.lab.injective.ne h]
+  · simp [Ne.symm h]
 
 theorem toMat_rootUnit_single
     (i : B) (c : A) :

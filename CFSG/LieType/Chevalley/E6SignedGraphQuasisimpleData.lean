@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.E6SignedGraphBruhatMul
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -66,7 +67,7 @@ theorem exists_adj_of_ne : ∀ f : Fin 4 → Bool, (∃ i, f i = true) → (∃ 
 
 theorem nSL_one_eq_mul : nSL (1 : Kˣ) = uSL 1 * vSL (-1) * uSL 1 := by
   rw [nSL_one]
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [SL2_mul_apply, coe_uSL, coe_vSL, coe_WSL]
+  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [E6GraphRootSL2.entry_mul, coe_uSL, coe_vSL, coe_WSL]
 
 theorem orbitFixed_simpleOrbit_le_posFixed
     (i : Fin 4) :

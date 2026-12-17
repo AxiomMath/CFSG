@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelAction
 public import CFSG.LieType.Multipliers.U62Bridge
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,33 +16,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.ABGLocalTools
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_of_lieModel_PSU
-    {X : Type} [Group X] (h : LieModel X .PSU 6 2 1) :
-    Nat.card X = 9196830720 := by
-  obtain ⟨e⟩ := CFSG.LieType.Multipliers.U62.nonempty_mulEquiv_T46 h
-  rw [Nat.card_congr e.toEquiv, CFSG.Fischer.card_T46]
-
-theorem card_outer_of_lieModel_PSU {X : Type} [Group X] (h : LieModel X .PSU 6 2 1) :
-    Nat.card (Outer X) = 6 := by
-  have hc : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSU 6 2 1 := by
-    rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · exact h
-    all_goals exact absurd h0 (by norm_num)
-  have := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound X 6 2 1 hc).2.2.1
-  rw [this]
-  norm_num
-
-theorem card_mulAut_dvd {X : Type} [Group X] [Finite X] :
-    Nat.card (MulAut X) ∣ Nat.card (Outer X) * Nat.card X := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun e : MulAut X => (e : X → X)) fun a b hab => MulEquiv.ext (congrFun hab)
-  rw [card_eq_card_quotient_mul_card_subgroup
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner X)]
-  refine Nat.mul_dvd_mul_left _ ?_
-  change Nat.card (MulAut.conj : X →* MulAut X).range ∣ _
-  rw [← Subgroup.index_ker]
-  exact Subgroup.index_dvd_card _
 
 theorem card_centralizer_dvd
     {L : Subgroup G} (hL : standardComponentIsStandard L)
@@ -64,7 +38,7 @@ theorem card_centralizer_dvd
     rw [hkerθ, Nat.card_congr (subgroupOfEquivOfLe htC).toEquiv, Nat.card_zpowers, ht]
   have hrange : Nat.card θ.range ∣ 6 * 9196830720 := by
     have h1 := card_mulAut_dvd (X := L ⧸ center L)
-    rw [card_outer_of_lieModel_PSU lie, card_of_lieModel_PSU lie] at h1
+    rw [card_outer_of_lieModel lie, Fischer.Classification.Recognition.card_of_lieModel_PSU_six lie] at h1
     exact (Subgroup.card_subgroup_dvd_card _).trans h1
   rw [card_eq_card_quotient_mul_card_subgroup θ.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivRange θ).toEquiv, hcardker]
@@ -96,7 +70,7 @@ theorem le_of_perfect_of_isSolvable_quotient {A N X : Subgroup G} [(N.subgroupOf
     apply map_injective A.subtype_injective
     rw [map_commutator, hX', subgroupOf_map_subtype, inf_of_le_left hXA, hX]
   have himg : ⁅X'.map q, X'.map q⁆ = X'.map q := by rw [← map_commutator, hX'perf]
-  have hbot := eq_bot_of_perfect_of_isSolvable himg
+  have hbot := eq_bot_of_commutator_eq himg
   intro x hx
   have h1 : q ⟨x, hXA hx⟩ = 1 := by
     have : q ⟨x, hXA hx⟩ ∈ X'.map q := mem_map_of_mem q (show (⟨x, hXA hx⟩ : A) ∈ X' from hx)
@@ -104,15 +78,6 @@ theorem le_of_perfect_of_isSolvable_quotient {A N X : Subgroup G} [(N.subgroupOf
   have h2 : (⟨x, hXA hx⟩ : A) ∈ N.subgroupOf A := by
     rwa [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact h2
-
-theorem isSolvable_of_card_dvd {X : Type*} [Group X] [Finite X] {a b : ℕ}
-    (h : Nat.card X ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable X := by
-  obtain ⟨d₁, d₂, h₁, h₂, hd⟩ := Nat.dvd_mul.mp h
-  obtain ⟨m₁, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h₁
-  obtain ⟨m₂, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h₂
-  have := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hd])
 
 variable {L : Subgroup G} {t : G}
 
@@ -125,7 +90,7 @@ theorem relIndex_dvd_twelve
   have hLH : L ≤ centralizer ({t} : Set G) := fun l hl =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp htL l hl)
   have hcardL : Nat.card L = 9196830720 := by
-    rw [card_eq_card_quotient_mul_card_subgroup (center L), card_of_lieModel_PSU lie, hZ,
+    rw [card_eq_card_quotient_mul_card_subgroup (center L), Fischer.Classification.Recognition.card_of_lieModel_PSU_six lie, hZ,
       card_bot, mul_one]
   have h1 := Subgroup.relIndex_mul_card L (centralizer ({t} : Set G))
   rw [inf_of_le_left hLH, hcardL] at h1
@@ -147,7 +112,7 @@ theorem le_of_perfect
     (normal_subgroupOf_iff_le_normalizer hLH).mpr hHN
   have : Group.IsSolvable
       (centralizer ({t} : Set G) ⧸ L.subgroupOf (centralizer ({t} : Set G))) := by
-    apply isSolvable_of_card_dvd (a := 2) (b := 1)
+    apply HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 2) (b := 1)
     have h12 := relIndex_dvd_twelve hL hZ lie ht htL hker
     rw [Subgroup.relIndex, Subgroup.index] at h12
     exact h12.trans (by norm_num)
@@ -173,7 +138,7 @@ theorem isSolvable_normalizer
     rw [← Subgroup.relIndex_subgroupOf hNH]
     exact Subgroup.relIndex_dvd_index_of_normal _ _
   have h1 := Subgroup.relIndex_mul_card L N
-  apply isSolvable_of_card_dvd (a := 17) (b := 2)
+  apply HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 17) (b := 2)
   rw [← h1, hLN, hS]
   have h3 := h2.trans (relIndex_dvd_twelve hL hZ lie ht htL hker)
   calc L.relIndex N * (2 ^ 15 * 3) ∣ 12 * (2 ^ 15 * 3) := Nat.mul_dvd_mul_right h3 _

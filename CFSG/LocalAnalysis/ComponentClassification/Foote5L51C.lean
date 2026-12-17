@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5GH74
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -15,27 +21,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {S : Subgroup G} {y : G}
-    (hy : y ∈ normalizer (S : Set G)) : S.map (MulAut.conj y).toMonoidHom = S := by
-  ext a
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact (mem_normalizer_iff.mp hy s).mp hs
-  · intro ha
-    refine ⟨y⁻¹ * a * y, conj_mem_of_mem_normalizer hy ha, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-omit [Finite G] in
-theorem conj_mem_commutator_of_mem_normalizer {S : Subgroup G} {y c : G}
-    (hy : y ∈ normalizer (S : Set G)) (hc : c ∈ ⁅S, S⁆) : y * c * y⁻¹ ∈ ⁅S, S⁆ := by
-  have h1 : (MulAut.conj y).toMonoidHom c ∈ ⁅S, S⁆.map (MulAut.conj y).toMonoidHom :=
-    mem_map_of_mem _ hc
-  rwa [map_commutator, map_conj_eq_of_mem_normalizer hy, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply] at h1
 
 namespace Sec5
 
@@ -101,9 +86,9 @@ theorem exists_conj_t_not_mem_R (hB4 : GoldschmidtCorB4) (hST : IsSylowOf 2 S �
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy2, pow_one])
     have hRy : IsPGroup 2 ↥(S ⊓ L ⊔ zpowers y) :=
       hR2.to_sup_of_normal_left' hy2' (zpowers_le.mpr hyN)
-    obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf hST le_top hRy
+    obtain ⟨c, -, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hST le_top hRy
     have hcy : c⁻¹ * y * c ∈ S ⊓ L := by
-      have hcyS : c⁻¹ * y * c ∈ S := hc y (mem_sup_right (mem_zpowers y))
+      have hcyS : c⁻¹ * y * c ∈ S := hc y (Subgroup.mem_sup_right (mem_zpowers y))
       have h1 : c⁻¹ * y * c = ((g * k)⁻¹ * c)⁻¹ * t * ((g * k)⁻¹ * c) := by
         rw [← hk, ← hgd]
         group
@@ -111,13 +96,13 @@ theorem exists_conj_t_not_mem_R (hB4 : GoldschmidtCorB4) (hST : IsSylowOf 2 S �
       exact hno' _ hcyS
     have hcR : conjugate (S ⊓ L) c ≤ S ⊓ L := by
       intro w hw
-      rw [mem_conjugate_iff] at hw
-      have h1 := hR c (fun r hr => hc r (mem_sup_left hr)) _ hw
+      rw [SolAltLit.mem_conjugate_iff_conj] at hw
+      have h1 := hR c (fun r hr => hc r (Subgroup.mem_sup_left hr)) _ hw
       rwa [show c⁻¹ * (c * w * c⁻¹) * c = w by group] at h1
     have heq : conjugate (S ⊓ L) c = S ⊓ L :=
-      eq_of_le_of_card_ge hcR (card_conjugate_eq_card _ c).ge
+      eq_of_le_of_card_ge hcR (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ c).ge
     have hyR' : c⁻¹ * y * c ∈ conjugate (S ⊓ L) c := heq.symm ▸ hcy
-    rw [mem_conjugate_iff, show c * (c⁻¹ * y * c) * c⁻¹ = y by group] at hyR'
+    rw [SolAltLit.mem_conjugate_iff_conj, show c * (c⁻¹ * y * c) * c⁻¹ = y by group] at hyR'
     exact hyR hyR'
   have hncl : normalClosure ((S ⊓ L : Subgroup G) : Set G) = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -136,9 +121,9 @@ theorem exists_conj_t_not_mem_R (hB4 : GoldschmidtCorB4) (hST : IsSylowOf 2 S �
 
 theorem conj_t_mem_R_of_mem_normalizer_Q {n : G} (hnS : n ∈ normalizer (S : Set G))
     (hnQ : n ∈ normalizer (Q : Set G)) : n⁻¹ * t * n ∈ S ⊓ L := by
-  have hz1Q : n⁻¹ * z * n ∈ Q := conj_mem_of_mem_normalizer hnQ h.zQ
+  have hz1Q : n⁻¹ * z * n ∈ Q := conj_inv_mem_of_mem_normalizer hnQ h.zQ
   have hz12 : orderOf (n⁻¹ * z * n) = 2 := by
-    rw [show n⁻¹ * z * n = n⁻¹ * z * n⁻¹⁻¹ by rw [inv_inv], orderOf_conj', h.z2]
+    rw [show n⁻¹ * z * n = n⁻¹ * z * n⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.z2]
   have hz1S : ∀ s ∈ S, s * (n⁻¹ * z * n) = n⁻¹ * z * n * s := by
     intro s hs
     have h1 := h.zS _ ((mem_normalizer_iff.mp hnS s).mp hs)
@@ -146,7 +131,7 @@ theorem conj_t_mem_R_of_mem_normalizer_Q {n : G} (hnS : n ∈ normalizer (S : Se
       _ = n⁻¹ * (z * (n * s * n⁻¹)) * n := by rw [h1]
       _ = n⁻¹ * z * n * s := by group
   rw [← h.inf_footeF_eq hz1Q hz12 hz1S, footeF_conj h.sec4.huniq, h.footeF_z]
-  exact mem_inf.mpr ⟨conj_mem_of_mem_normalizer hnS h.tS, conj_mem_conjugate h.tL n⟩
+  exact mem_inf.mpr ⟨conj_inv_mem_of_mem_normalizer hnS h.tS, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc h.tL n⟩
 
 variable {𝕊 : Type} [Group 𝕊] [Finite 𝕊] (ε : L ⧸ pPrimeCore 2 L ≃* 𝕊)
   {Lin : Subgroup (MulAut 𝕊)}
@@ -155,7 +140,7 @@ omit [Finite 𝕊] in
 theorem eq_of_psi_eq {a b : G} (ha : a ∈ S ⊓ L) (hb : b ∈ S ⊓ L)
     (hab : psi L ε ⟨a, (mem_inf.mp ha).2⟩ = psi L ε ⟨b, (mem_inf.mp hb).2⟩) : a = b := by
   rw [psi_eq_iff] at hab
-  have h1 := eq_one_of_mem_of_odd h.R_sylow.isPGroup (odd_card_oddCoreIn L)
+  have h1 := eq_one_of_pgroup_of_odd h.R_sylow.isPGroup (odd_card_oddCoreIn L)
     (mul_mem (inv_mem ha) hb) hab
   rw [inv_mul_eq_one] at h1
   exact h1
@@ -189,7 +174,7 @@ theorem exists_mul_of_mem_commutator (hD : Foote5AutData 𝕊 Lin) {c : G} (hc :
       exact hD.commutator_mem _ _
     obtain ⟨q, hq, r, hr, hqr⟩ := h.exists_mul_of_inner ε habS hinn
     rw [hqr]
-    exact mul_mem (mem_sup_left hq) (mem_sup_right hr)
+    exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hr)
   have h1 := hle hc
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right Q (S ⊓ L)
     (h.QS.trans h.S_le_normalizer_R)] at h1

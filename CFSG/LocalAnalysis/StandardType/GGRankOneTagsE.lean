@@ -27,7 +27,7 @@ private theorem rankOneModel_e7 (k : Type) [Field k] :
   refine ⟨e7Data_valid.xm k, e7Data_valid.commC k, O, hE, fun h hh i => ?_⟩
   refine PsiDiag.Minu.conj_xm_eq_of_mem_normalizer e7Data_valid k ?_
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
 
 private theorem rankOneModel_e6 (k : Type) [Field k] :
     GGRankOneModel (e6Datum k) k := by
@@ -38,7 +38,7 @@ private theorem rankOneModel_e6 (k : Type) [Field k] :
   refine ⟨e6Data_valid.xm k, e6Data_valid.commC k, O, hE, fun h hh i => ?_⟩
   refine PsiDiag.Minu.conj_xm_eq_of_mem_normalizer e6Data_valid k ?_
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
 
 end Minuscule
 

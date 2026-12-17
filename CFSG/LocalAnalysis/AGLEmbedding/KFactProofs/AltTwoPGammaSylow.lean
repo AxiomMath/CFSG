@@ -12,22 +12,6 @@ namespace AltTwoPGammaSylow
 
 open CFSG.Open CFSG.Quasithin Equiv
 
-theorem one_le_pRank_zpowers {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) {y : X}
-    (hy : orderOf y = p) : 1 ≤ Open.pRank p (Subgroup.zpowers y) := by
-  apply le_csSup
-  · refine ⟨Nat.card X, fun k hk => ?_⟩
-    obtain ⟨E, -, -, hE⟩ := hk
-    have h1 : p ^ k ≤ Nat.card X := hE ▸ Subgroup.card_le_card_group E
-    have h2 : k < p ^ k := Nat.lt_pow_self hp.one_lt
-    omega
-  · have hel : IsElemAbelian p (Subgroup.zpowers y) := by
-      refine ⟨inferInstance, fun x hx => ?_⟩
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hy, pow_orderOf_eq_one,
-        one_zpow]
-    have hc : Nat.card (Subgroup.zpowers y) = p ^ 1 := by rw [Nat.card_zpowers, hy, pow_one]
-    exact ⟨Subgroup.zpowers y, le_rfl, hel, hc⟩
-
 theorem not_cube_dvd_factorial_two_mul {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     ¬ p ^ 3 ∣ (2 * p).factorial := by
   intro h
@@ -141,7 +125,7 @@ theorem kFactAltTwoPGammaSylow : KFactAltTwoPGammaSylow := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp T'.isPGroup
     have hdvd : p ^ k ∣ Nat.card K := hk ▸ Subgroup.card_subgroup_dvd_card _
     rw [Nat.card_congr e.toEquiv] at hdvd
-    have h2 := two_mul_card_alternatingGroup_fin (n := 2 * p) (by omega)
+    have h2 := card_alt_two_mul_factorial (m := 2 * p) (by omega)
     have hk2 : k ≤ 2 := by
       by_contra h3
       exact not_cube_dvd_factorial_two_mul hp hp5
@@ -192,7 +176,7 @@ theorem kFactAltTwoPGammaSylow : KFactAltTwoPGammaSylow := by
         GLBCore p 1 (T : Subgroup K) := by
       unfold GLBCore
       exact le_sSup ⟨Subgroup.zpowers w, Subgroup.zpowers_le.mpr hwT,
-        one_le_pRank_zpowers hp hw, rfl⟩
+        Vol2.Ch10.SecB.one_le_pRank_zpowers hp hw, rfl⟩
     exact hmem hN
   have hB₁ := hcore hyT hy ((altOn (half p)).map φ)
     (by rw [← Subgroup.map_commutator, altOn_perfect (by rw [card_half]; exact hp5)])

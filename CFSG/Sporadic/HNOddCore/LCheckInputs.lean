@@ -1,10 +1,10 @@
 
 module
+public import CFSG.Sporadic.HNOddCore.PCheckInputs
+public meta import CFSG.Sporadic.HNOddCore.PCheckInputs
+public import Certificates.Kernel.SporSch.HN.CTab
+public meta import Certificates.Kernel.SporSch.HN.CTab
 
-public import CFSG.Sporadic.HNOddCore.XCheckBase
-public import CFSG.Sporadic.HNOddCore.PCheckBase
-public meta import CFSG.Sporadic.HNOddCore.XCheckBase
-public meta import CFSG.Sporadic.HNOddCore.PCheckBase
 
 public section
 

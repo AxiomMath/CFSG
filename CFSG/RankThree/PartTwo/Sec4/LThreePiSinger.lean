@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseA
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -9,16 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open Matrix Polynomial
 
 variable {K : Type} [Field K]
-
-theorem irreducible_X_pow_three_sub_C {ℓ : K} (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ) :
-    Irreducible (X ^ 3 - C ℓ : K[X]) := by
-  apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot
-  · rw [natDegree_X_pow_sub_C]
-    simp
-  · intro μ hμ
-    apply hℓ μ
-    simp only [IsRoot, eval_sub, eval_pow, eval_X, eval_C] at hμ
-    exact sub_eq_zero.mp hμ
 
 variable {y : Matrix (Fin 3) (Fin 3) K} {ℓ : K}
 
@@ -44,7 +37,7 @@ theorem linearIndependent_cyclic (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ) (hy : y ^ 3
     · rw [natDegree_C]; omega
     · exact lt_of_le_of_lt ((natDegree_C_mul_le _ _).trans natDegree_X_le) (by norm_num)
     · exact lt_of_le_of_lt (natDegree_C_mul_X_pow_le _ 2) (by omega)
-  have hirr := irreducible_X_pow_three_sub_C hℓ
+  have hirr := X3subC_irreducible hℓ
   have hcop : IsCoprime (X ^ 3 - C ℓ) P := by
     rw [hirr.coprime_iff_not_dvd]
     intro hdvd
@@ -239,7 +232,7 @@ theorem mem_range_cubeHom (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ) (hy : y ^ 3 = ℓ 
 
 theorem cubeHom_injective (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ) (hy : y ^ 3 = ℓ • 1) :
     Function.Injective (cubeHom hy) := by
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   exact (cubeHom hy).toRingHom.injective
 
 end CubeField
@@ -268,7 +261,7 @@ theorem cubeUnitsHom_injective (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ)
 theorem range_cubeUnitsHom (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ)
     (hy : (yG : Matrix (Fin 3) (Fin 3) K) ^ 3 = ℓ • 1) :
     (cubeUnitsHom hy).range = Subgroup.centralizer {yG} := by
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff]
   constructor
@@ -294,7 +287,7 @@ theorem centralizer_cyclic_card [Finite K] (hℓ : ∀ μ : K, μ ^ 3 ≠ ℓ)
     (hy : (yG : Matrix (Fin 3) (Fin 3) K) ^ 3 = ℓ • 1) :
     IsCyclic (Subgroup.centralizer {yG}) ∧
       Nat.card (Subgroup.centralizer {yG}) = Nat.card K ^ 3 - 1 := by
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   have : Finite (cubeField ℓ) := by
     have := card_cubeField ℓ
     exact Nat.finite_of_card_ne_zero (by
@@ -394,7 +387,7 @@ theorem range_detCent (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     refine ⟨⟨_, hsc⟩, Subtype.ext (Units.ext ?_)⟩
     simp only [detCent, MonoidHom.coe_mk, OneHom.coe_mk, GeneralLinearGroup.val_det_apply,
       SubgroupClass.coe_pow, Units.val_pow_eq_pow_val]
-    exact det_scalar _
+    exact det_scalar_val _
   · apply hℓ ((t : Kˣ) : K)
     have := congrArg (fun t : rootsOfUnity _ K => ((t : Kˣ) : K)) ht
     simp only [detCent, MonoidHom.coe_mk, OneHom.coe_mk, GeneralLinearGroup.val_det_apply,
@@ -670,7 +663,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank
 theorem scalar_mem_slPi_of_cube (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {ζ : Kˣ}
     (hζ : (ζ : K) ^ 3 = 1) : GeneralLinearGroup.scalar (Fin 3) ζ ∈ slPi π 3 (p ^ f) K := by
   have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
-  rw [mem_slPi_iff hπ, det_scalar]
+  rw [mem_slPi_iff hπ, det_scalar_val]
   refine ⟨?_, hζ⟩
   cases π
   · rw [scalar_mem_glPi_false_iff hK.unitary]
@@ -730,7 +723,7 @@ theorem irreducible_centMod_structure (hK : PiField π p f K) (hq : ModThree π 
       obtain ⟨hlL, z, ⟨c, rfl⟩, hz⟩ := mem_centMod_iff_scalar.mp hl
       have hc3 : (c : K) ^ 3 = 1 := by
         have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K).det) hz
-        simp only [Units.val_mul, det_mul, det_scalar] at h1
+        simp only [Units.val_mul, det_mul, det_scalar_val] at h1
         have hli : (l : Matrix (Fin 3) (Fin 3) K).det *
             ((l⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
           rw [← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]

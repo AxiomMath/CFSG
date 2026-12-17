@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.CGT.PushingUpLit.BlocksCommuteDefs
 public import CFSG.CGT.PushingUpLit.SubnormalTwoGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,24 +13,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit
 open scoped commutatorElement
 
 section Quotient
-
-theorem center_sl2_eq_bot (F : Type) [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : F) = 0 := by
-    have := CharP.cast_eq_zero F 2
-    simpa using this
-  have hsq : (r - 1) ^ 2 = 0 := by
-    have : (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-    rw [this, hr2, h2, zero_mul, sub_zero, one_add_one_eq_two]
-    exact h2
-  have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff (two_ne_zero) |>.1 hsq)
-  subst hr1
-  apply Subtype.ext
-  rw [← hrA]
-  simp
 
 theorem quot_normal_bot_or_top {L : Type} [Group L] [Finite L] (h : InClassX L)
     (N : Subgroup (L ⧸ pCore 2 L)) [N.Normal] : N = ⊥ ∨ N = ⊤ := by
@@ -49,7 +32,7 @@ theorem quot_normal_bot_or_top {L : Type} [Group L] [Finite L] (h : InClassX L)
   · rcases h.1.quotient_type with hqs | hprime
     · have hc : Subgroup.center (L ⧸ pCore 2 L) = ⊥ := by
         have h1 := Subgroup.map_center_eq φ
-        rw [center_sl2_eq_bot (GaloisField 2 n)] at h1
+        rw [center_specialLinear_two_eq_bot (GaloisField 2 n)] at h1
         exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).1 h1
       have : IsSimpleGroup ((L ⧸ pCore 2 L) ⧸ Subgroup.center (L ⧸ pCore 2 L)) := hqs.2.1
       let f : (L ⧸ pCore 2 L) →* (L ⧸ pCore 2 L) ⧸ Subgroup.center (L ⧸ pCore 2 L) :=
@@ -89,7 +72,7 @@ theorem inClassX_normal_le_or_sup {X N : Subgroup G} (hX : InClassX ↥X) (hNX :
     have hx : (⟨g, hgX⟩ : ↥X) ∈ N.subgroupOf X := hg
     exact ⟨⟨g, hgX⟩, hle hx, rfl⟩
   · right
-    refine le_antisymm (sup_le hNX (oTwoIn_le X)) fun g hg => ?_
+    refine le_antisymm (sup_le hNX (SixThree.oTwoIn_le X)) fun g hg => ?_
     have hmem : f ⟨g, hg⟩ ∈ (N.subgroupOf X).map f := by
       rw [h1]
       trivial
@@ -106,7 +89,7 @@ theorem inClassX_normal_le_or_sup {X N : Subgroup G} (hX : InClassX ↥X) (hNX :
 theorem isShortGroup_eq_of_sup_oTwoIn {X N : Subgroup G} (hX : IsShortGroup ↥X) (hNX : N ≤ X)
     (hn : X ≤ Subgroup.normalizer (N : Set G)) (hsup : N ⊔ oTwoIn X = X) : N = X := by
   have hNP : N ≤ Subgroup.normalizer (oTwoIn X : Set G) :=
-    hNX.trans (normalizer_le_normalizer_oTwoIn X |> fun h => Subgroup.le_normalizer.trans h)
+    hNX.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn X |> fun h => Subgroup.le_normalizer.trans h)
   have hdec : ∀ b ∈ X, ∃ y ∈ N, ∃ q ∈ oTwoIn X, q ∈ X ∧ y * q = b := by
     intro b hb
     have hb' : b ∈ ((N ⊔ oTwoIn X : Subgroup G) : Set G) := by
@@ -115,24 +98,13 @@ theorem isShortGroup_eq_of_sup_oTwoIn {X N : Subgroup G} (hX : IsShortGroup ↥X
       exact hb
     rw [Subgroup.coe_mul_of_left_le_normalizer_right N (oTwoIn X) hNP] at hb'
     obtain ⟨y, hy, q, hq, hyq⟩ := hb'
-    exact ⟨y, hy, q, hq, oTwoIn_le X hq, hyq⟩
+    exact ⟨y, hy, q, hq, SixThree.oTwoIn_le X hq, hyq⟩
   refine le_antisymm hNX (noTwoQuot_of_short hX N (fun g hg n hn' => ?_) fun g hg => ?_)
   · exact (Subgroup.mem_normalizer_iff.1 (hn hg) n).1 hn'
-  · exact SubTwo.exists_pow_mem_of_decomp hn (isPGroup_oTwoIn X) hdec g hg
+  · exact SubTwo.exists_pow_mem_of_decomp hn (SixThree.isPGroup_oTwoIn X) hdec g hg
 
 theorem isShortGroup_ne_bot {X : Subgroup G} (hX : IsShortGroup ↥X) : X ≠ ⊥ := fun h =>
   blockU_ne_bot_of_short hX (le_bot_iff.1 (h ▸ blockU_le X))
-
-theorem isShortGroup_not_isPGroup {X : Subgroup G} (hX : IsShortGroup ↥X) : ¬ IsPGroup 2 X := by
-  intro hp
-  have hle : X ≤ ⊥ := noTwoQuot_of_short hX ⊥
-    (fun g _ n hn => by
-      rw [Subgroup.mem_bot] at hn
-      simp [hn])
-    (fun g hg => by
-      obtain ⟨k, hk⟩ := hp ⟨g, hg⟩
-      exact ⟨k, by simpa using congrArg Subtype.val hk⟩)
-  exact isShortGroup_ne_bot hX (le_bot_iff.1 hle)
 
 theorem isShortGroup_not_commutative {X : Subgroup G} (hX : IsShortGroup ↥X) :
     ¬ ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := by
@@ -141,7 +113,7 @@ theorem isShortGroup_not_commutative {X : Subgroup G} (hX : IsShortGroup ↥X) :
   unfold blockU
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro a ha
-  exact Subgroup.mem_centralizer_iff.2 fun b hb => h b hb a (oTwoIn_le X ha)
+  exact Subgroup.mem_centralizer_iff.2 fun b hb => h b hb a (SixThree.oTwoIn_le X ha)
 
 end Ambient
 

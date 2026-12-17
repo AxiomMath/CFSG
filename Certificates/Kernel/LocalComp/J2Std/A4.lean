@@ -89,28 +89,28 @@ theorem elts4 : j2A4Elts = true := by
   unfold j2A4Elts
   simp only [Bool.and_eq_true, beq_iff_eq, allLt_iff]
   and_intros
-  · rw [hR1]; exact okU (by quickRfl)
-  · rw [hR2]; exact okU (by quickRfl)
-  · rw [hF]; exact okU (by quickRfl)
-  · rw [hZ3]; exact okU (by quickRfl)
+  · rw [hR1]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hR2]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hF]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
+  · rw [hZ3]; exact CertificateChecks.KernelLC.J2Std.okK_sound (by quickRfl)
   · intro i hi
     rw [bCR.1] at hi
     have h := allN_spec kCR i hi
     simp only [Bool.and_eq_true] at h
     rw [bCR.2 i hi, hR1, hR2, commA_unpack (cCR i hi) cR1, commA_unpack (cCR i hi) cR2]
-    exact ⟨⟨okU h.1.1.1.1, h.1.1.1.2⟩, h.1.1.2⟩
+    exact ⟨⟨CertificateChecks.KernelLC.J2Std.okK_sound h.1.1.1.1, h.1.1.1.2⟩, h.1.1.2⟩
   · intro i hi
     rw [bL.1] at hi
     have h := allN_spec kL i hi
     simp only [Bool.and_eq_true] at h
     rw [bL.2 i hi, inCert_unpack setCR.2.1 (cL i hi) tCR]
-    exact ⟨okU h.1.1, h.1.2⟩
+    exact ⟨CertificateChecks.KernelLC.J2Std.okK_sound h.1.1, h.1.2⟩
   · intro i hi
     rw [bC3.1] at hi
     have h := allN_spec kC3 i hi
     simp only [Bool.and_eq_true] at h
     rw [bC3.2 i hi, hZ3, commA_unpack (cC3 i hi) cZ3]
-    exact ⟨okU h.1, h.2⟩
+    exact ⟨CertificateChecks.KernelLC.J2Std.okK_sound h.1, h.2⟩
   · exact setR.1
   · exact setR.2.2
   · exact setCR.1
@@ -134,7 +134,7 @@ theorem elts4 : j2A4Elts = true := by
     have h := allN_spec kCR k hk
     have h' := allN_spec kCR l hl
     simp only [Bool.and_eq_true] at h h'
-    rw [bCR.2 k hk, bCR.2 l hl, commutatorA_unpack h.1.2 h'.1.2 (cCR k hk) (cCR l hl) h.2 h'.2,
+    rw [bCR.2 k hk, bCR.2 l hl, CertificateChecks.KernelLC.J2Std.cmt_eq h.1.2 h'.1.2 (cCR k hk) (cCR l hl) h.2 h'.2,
       inCert_unpack setL.2.1 (cmt_can (cCR k hk) (cCR l hl) h.2 h'.2) tL]
     exact allN_spec (OCC.all k (by rw [crng] at hk; exact hk)) l hl
   · rw [hF, powArr_unpack cF 3, hid, eqU (pw_can cF 3) kPid]; quickRfl

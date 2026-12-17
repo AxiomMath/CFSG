@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightM
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -42,7 +44,7 @@ theorem le_zpowers_of_le_centralizer_six
     (hHN : normalizer (Sol78.signalizerCompletion E E : Set X) ≤ normalizer (M : Set X))
     (hsup : J ⊔ FooteLit.oddCoreIn M = M) (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ)
-    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
         IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
         IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)))
@@ -58,7 +60,7 @@ theorem le_zpowers_of_le_centralizer_six
     (hCQ : ∀ y ∈ Q, orderOf y = 2 →
       centralizer ({y} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {s g : X} (hsS : s ∈ Sc) (hsQ : s ∉ Q) (hgs : g⁻¹ * t * g = s) (hs2 : s * s = 1)
-    (hσ6 : ∀ hsN : s ∈ normalizer (M : Set X), (ρ ⟨s, hsN⟩).support.card = 6)
+    (hσ6 : ∀ hsN : s ∈ normalizer (M : Set X), (ρ ⟨s, hsN⟩).supportFinset.card = 6)
     {R : Subgroup X} (hRK : R ≤ normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
       UnbalancedLayer.coreActionKernel M) (hRs : R ≤ centralizer ({s} : Set X))
     (hRt : R ≤ centralizer ({t} : Set X)) (hR2 : IsPGroup 2 R) : R ≤ zpowers t := by
@@ -70,13 +72,13 @@ theorem le_zpowers_of_le_centralizer_six
   have hCt : centralizer ({t} : Set X) ≤ H := hCQ t htQ hto
   have hst : s * t = t * s := htZ s hsS
   have hB2 : IsPGroup 2 (R ⊔ zpowers s : Subgroup X) :=
-    isPGroup_sup_zpowers_of_le_centralizer hR2 (isPGroup_zpowers_of_mul_self hs2) hRs
+    isPGroup_sup_zpowers_of_le_centralizer hR2 (isPGroup_two_zpowers_of_mul_self hs2) hRs
   have hBC : R ⊔ zpowers s ≤ centralizer ({t} : Set X) :=
     sup_le hRt (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hst))
   have hSC : Sc ≤ centralizer ({t} : Set X) := fun y hy =>
     mem_centralizer_singleton_iff.mpr (htZ y hy)
   have hScard' := card_eq_two_pow_factorization_of_le_of_le hSC hCt hScard
-  obtain ⟨c, hc, hcB⟩ := exists_conj_le_of_card_eq_of_le hSC hScard' hBC hB2
+  obtain ⟨c, hc, hcB⟩ := NineE32.exists_conj_le_of_card hSC hScard' hBC hB2
   have hcH : c ∈ H := hCt hc
   have hct : c * t = t * c := mem_centralizer_singleton_iff.mp hc
   have hQeq : Sc ⊓ Kst = Q := by
@@ -94,7 +96,7 @@ theorem le_zpowers_of_le_centralizer_six
     Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hcH (Subgroup.mem_inf.mp hk).1) (inv_mem hcH),
       hρ.conj_mem_coreActionKernel (by norm_num) (hHN hcH) (Subgroup.mem_inf.mp hk).2⟩
   set s' := c * s * c⁻¹ with hs'def
-  have hs'S : s' ∈ Sc := hcB s (mem_sup_right (mem_zpowers s))
+  have hs'S : s' ∈ Sc := hcB s (Subgroup.mem_sup_right (mem_zpowers s))
   have hs'H : s' ∈ H := hSH hs'S
   have hs'Q : s' ∉ Q := by
     intro h
@@ -115,7 +117,7 @@ theorem le_zpowers_of_le_centralizer_six
   have hs't : s' * t = t * s' := htZ s' hs'S
   have hd4' : ∀ y ∈ Q, y * s' = s' * y → y ≠ 1 →
       ∀ hy : g * c⁻¹ * y * (g * c⁻¹)⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * c⁻¹ * y * (g * c⁻¹)⁻¹, hy⟩).support.card := fun y hyQ hys hy1 hyN =>
+        6 ≤ (ρ ⟨g * c⁻¹ * y * (g * c⁻¹)⁻¹, hy⟩).supportFinset.card := fun y hyQ hys hy1 hyN =>
     S₀.six_le_card_support_of_commute h33 h35 hT13 hML hSch hMH hMpc hJM hHN hsup θ hρ hQK hQ2
       hQcard htQ hQS hSH hS2 hCQ hs'S hs'Q htQ hgs' hs'2 hyQ hys hy1 hyN
   have hσ2' : ρ ⟨s', hHN hs'H⟩ * ρ ⟨s', hHN hs'H⟩ = 1 := by
@@ -123,18 +125,18 @@ theorem le_zpowers_of_le_centralizer_six
     have h1 : (⟨s', hHN hs'H⟩ : ↥(normalizer (M : Set X))) * ⟨s', hHN hs'H⟩ = 1 :=
       Subtype.ext hs'2
     rw [h1, map_one]
-  have hσ6' : (ρ ⟨s', hHN hs'H⟩).support.card = 6 := by
+  have hσ6' : (ρ ⟨s', hHN hs'H⟩).supportFinset.card = 6 := by
     have h1 : (⟨s', hHN hs'H⟩ : ↥(normalizer (M : Set X))) =
         ⟨c, hHN hcH⟩ * ⟨s, hHN (hSH hsS)⟩ * (⟨c, hHN hcH⟩ : ↥(normalizer (M : Set X)))⁻¹ :=
       Subtype.ext rfl
-    rw [h1, map_mul, map_mul, map_inv, Perm.card_support_conj]
+    rw [h1, map_mul, map_mul, map_inv, Perm.card_supportFinset_conj]
     exact hσ6 _
   have hR6 := S₀.inf_centralizer_le_zpowers_of_six hT13 hML hSch hPump hN1 hJM hsup hρ hNoA9 hHN
     hQK hQ2 htQ hCt hs'H hs't hs'2 hgs' hd4' hσ2' hσ6'
   intro r hr
   have hcr : c * r * c⁻¹ ∈ Q ⊓ centralizer ({s'} : Set X) := by
     refine Subgroup.mem_inf.mpr
-      ⟨hQeq ▸ Subgroup.mem_inf.mpr ⟨hcB r (mem_sup_left hr), hcK r (hRK hr)⟩, ?_⟩
+      ⟨hQeq ▸ Subgroup.mem_inf.mpr ⟨hcB r (Subgroup.mem_sup_left hr), hcK r (hRK hr)⟩, ?_⟩
     rw [mem_centralizer_singleton_iff, hs'def]
     have hrs : r * s = s * r := mem_centralizer_singleton_iff.mp (hRs hr)
     calc c * r * c⁻¹ * (c * s * c⁻¹) = c * (r * s) * c⁻¹ := by group
@@ -163,7 +165,7 @@ end Sig36
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -183,12 +185,12 @@ end Sig36
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 →
-      (ρ ⟨s, hsN⟩).support.card = 6 → (∃ y ∈ Q, orderOf y = 2 ∧ y ≠ t) →
+      (ρ ⟨s, hsN⟩).supportFinset.card = 6 → (∃ y ∈ Q, orderOf y = 2 ∧ y ≠ t) →
       Q ⊓ centralizer ({s} : Set X) ≤ zpowers t →
       (∀ ht₁N : g * t * g⁻¹ ∈ normalizer (M : Set X),
-        (ρ ⟨g * t * g⁻¹, ht₁N⟩).support.card = 6) →
+        (ρ ⟨g * t * g⁻¹, ht₁N⟩).supportFinset.card = 6) →
       (∀ R : Subgroup X, R ≤ normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
           UnbalancedLayer.coreActionKernel M → R ≤ centralizer ({s} : Set X) →
           R ≤ centralizer ({t} : Set X) → IsPGroup 2 R → R ≤ zpowers t) →

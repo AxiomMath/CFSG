@@ -46,7 +46,7 @@ theorem d4BlockType_holds : D4BlockType := by
       hchev hx1 hx3
     apply hN J
     show GLAPComponent 3 (fixSubgroup (MulAut.conj x)) J
-    rw [CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj]
+    rw [Coordinator.b3Lie_fixSubgroup_conj]
     exact hJ
   · obtain ⟨K, E, _, _, _, _, m, hcardK, h3m, h2m, hcases⟩ :=
       orth_blockIdentification .POmegaPlus (Or.inr (Or.inl rfl)) S 4 (ringChar F) (n : ℕ) hmodel

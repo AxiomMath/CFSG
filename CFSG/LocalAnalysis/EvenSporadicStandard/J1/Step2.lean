@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Step
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.EvenSporadicStandard.J1Std
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem relIndex_sup_right_of_le_normalizer {H K : Subgroup G}
-    (hH : H ≤ normalizer (K : Set G)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hH).toEquiv.symm
 
 theorem conj_coset_fixed {R S : Subgroup G} (hidx : S.relIndex R ≤ 6) {σ : G}
     (hσ7 : σ ^ 7 = 1) (hσR : σ ∈ normalizer (R : Set G)) (hσS : σ ∈ normalizer (S : Set G))

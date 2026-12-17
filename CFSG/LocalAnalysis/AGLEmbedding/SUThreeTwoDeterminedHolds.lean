@@ -308,8 +308,8 @@ theorem subnormalSUThreeTwoDetermined_holds : SubnormalSUThreeTwoDetermined := b
   rw [← hA] at hH₂ hs₂O hd₂O
   have h₁ : IsSubnormal T₁ ⊤ := IsSubnormal.of_mathlib hs₁
   have h₂ : IsSubnormal T₂ ⊤ := IsSubnormal.of_mathlib hs₂
-  have hAT₁ : A ≤ T₁ := oUpperTwo_le T₁
-  have hAT₂ : A ≤ T₂ := by rw [hA]; exact oUpperTwo_le T₂
+  have hAT₁ : A ≤ T₁ := oUpperTwo_le_self T₁
+  have hAT₂ : A ≤ T₂ := by rw [hA]; exact oUpperTwo_le_self T₂
   set D : Subgroup Y := pCoreOf 3 (⊤ : Subgroup Y) with hDdef
   have hD3 : IsPGroup 3 D := CFSG.LieType.BorelTits.pCoreOf_isPGroup 3 ⊤
   have hDN : ∀ g : Y, g ∈ normalizer (D : Set Y) := fun g =>

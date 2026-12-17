@@ -27,26 +27,13 @@ theorem autOn_eq_bot_iff {X V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V :
     autOn X V = ⊥ ↔ X ≤ Subgroup.centralizer (V : Set G) := by
   constructor
   · intro h x hx
-    have hmem : conjAct V ⟨x, hX hx⟩ ∈ autOn X V := mem_autOn_iff_exists.mpr ⟨x, hX hx, hx, rfl⟩
+    have hmem : conjAct V ⟨x, hX hx⟩ ∈ autOn X V := FLc.mem_autOn_iff.mpr ⟨x, hX hx, hx, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
     exact A4.conjAct_eq_one_iff.mp hmem
   · intro h
     refine eq_bot_iff.mpr fun a ha => ?_
-    obtain ⟨x, hxV, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨x, hxV, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
     exact Subgroup.mem_bot.mpr (A4.conjAct_eq_one_iff.mpr (h hxX))
-
-theorem isTwoReducedIn_VZ_of_inM {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc)
-    (hM : InM T M) : IsTwoReducedIn M (VZ T M) ∧ VZ T M ≤ T := by
-  obtain ⟨S, hS⟩ := h.exists_sylow
-  have hSM : (S : Subgroup G) ≤ M := hS ▸ hM.2
-  have hF : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M :=
-    h.qtke.2.1 M hM.1.1 ⟨S, hSM⟩
-  have hVred : IsTwoReducedIn M (VZ T M) := by
-    have := isTwoReducedIn_conjClosure M S hSM hF le_rfl
-    rwa [hS] at this
-  refine ⟨hVred, ?_⟩
-  have := le_sylow_of_isTwoReducedIn S hSM hVred
-  rwa [hS] at this
 
 structure Hyp14118 (T Mc M : Subgroup G) : Prop where
   qtfe : quasithinQTFE14Cat G T Mc
@@ -63,10 +50,10 @@ theorem ne (hyp : Hyp14118 T Mc M) : M ≠ Mc := hyp.isMf.2.1
 theorem inM (hyp : Hyp14118 T Mc M) : InM T M := hyp.isMf.1.1
 
 theorem twoReduced (hyp : Hyp14118 T Mc M) : IsTwoReducedIn M (VZ T M) :=
-  (isTwoReducedIn_VZ_of_inM hyp.qtfe hyp.inM).1
+  (s14118_isTwoReducedIn hyp.qtfe hyp.inM).1
 
 theorem VZ_le (hyp : Hyp14118 T Mc M) : VZ T M ≤ T :=
-  (isTwoReducedIn_VZ_of_inM hyp.qtfe hyp.inM).2
+  (s14118_isTwoReducedIn hyp.qtfe hyp.inM).2
 
 theorem le_normalizer (hyp : Hyp14118 T Mc M) :
     M ≤ Subgroup.normalizer (VZ T M : Set G) := hyp.twoReduced.2.1
@@ -191,15 +178,15 @@ theorem exists_Y₀ (hyp : Hyp14118 T Mc M) :
     ext a
     constructor
     · intro ha
-      obtain ⟨y, hyV, hyY, rfl⟩ := mem_autOn_iff_exists.mp ha
+      obtain ⟨y, hyV, hyY, rfl⟩ := FLc.mem_autOn_iff.mp ha
       obtain ⟨hyM, hyP⟩ := (hmem y).mp hyY
       exact hyP
     · intro ha
       have ha' : a ∈ autOn M (VZ T M) := by
         rw [hyp.autOn_eq_top]
         trivial
-      obtain ⟨m, hmV, hmM, rfl⟩ := mem_autOn_iff_exists.mp ha'
-      exact mem_autOn_iff_exists.mpr ⟨m, hmV, (hmem m).mpr ⟨hmM, ha⟩, rfl⟩
+      obtain ⟨m, hmV, hmM, rfl⟩ := FLc.mem_autOn_iff.mp ha'
+      exact FLc.mem_autOn_iff.mpr ⟨m, hmV, (hmem m).mpr ⟨hmM, ha⟩, rfl⟩
   have hPT : P ⊔ autOn T (VZ T M) = ⊤ := by
     have h3 : 3 ∣ Nat.card (P ⊔ autOn T (VZ T M) : Subgroup _) :=
       hP3 ▸ Subgroup.card_dvd_of_le le_sup_left
@@ -221,8 +208,8 @@ theorem exists_Y₀ (hyp : Hyp14118 T Mc M) :
   have hp' : p ∈ autOn Y₀ (VZ T M) := by
     rw [hY₀P]
     exact hp
-  obtain ⟨y, hyV, hyY, rfl⟩ := mem_autOn_iff_exists.mp hp'
-  obtain ⟨t, htV, htT, rfl⟩ := mem_autOn_iff_exists.mp htb
+  obtain ⟨y, hyV, hyY, rfl⟩ := FLc.mem_autOn_iff.mp hp'
+  obtain ⟨t, htV, htT, rfl⟩ := FLc.mem_autOn_iff.mp htb
   have hyM : y ∈ M := hY₀M hyY
   have htM : t ∈ M := hTM htT
   have hcM : (y * t)⁻¹ * m ∈ M := M.mul_mem (M.inv_mem (M.mul_mem hyM htM)) hm
@@ -270,7 +257,7 @@ theorem lemma_14_1_18_two (h113 : StageLemma14113) (hyp : Hyp14118 T Mc M) :
       ∃ ρ ∈ pCoreOf 2 (M ⊓ Mc), ρ⁻¹ * x ∈ Subgroup.centralizer (VZ T M : Set G) := by
     intro x hx hxT
     rw [← hbar] at hxT
-    obtain ⟨ρ, hρV, hρR, hρeq⟩ := mem_autOn_iff_exists.mp hxT
+    obtain ⟨ρ, hρV, hρR, hρeq⟩ := FLc.mem_autOn_iff.mp hxT
     refine ⟨ρ, hρR, ?_⟩
     have hρM : ρ ∈ M := hRcM hρR
     have hρxV : ρ⁻¹ * x ∈ Subgroup.normalizer (VZ T M : Set G) := hMV (M.mul_mem (M.inv_mem hρM) hx)
@@ -285,7 +272,7 @@ theorem lemma_14_1_18_two (h113 : StageLemma14113) (hyp : Hyp14118 T Mc M) :
     hyp.hyp1417.centralizer_le hyp.qtfe
   refine ⟨?_, ?_⟩
   · refine le_antisymm (sup_le hRcT inf_le_left) fun t ht => ?_
-    have hρ := hfac t (hTM ht) (mem_autOn_iff_exists.mpr ⟨t, hMV (hTM ht), ht, rfl⟩)
+    have hρ := hfac t (hTM ht) (FLc.mem_autOn_iff.mpr ⟨t, hMV (hTM ht), ht, rfl⟩)
     obtain ⟨ρ, hρR, hρc⟩ := hρ
     have : t = ρ * (ρ⁻¹ * t) := by group
     rw [this]
@@ -306,8 +293,8 @@ theorem lemma_14_1_18_two (h113 : StageLemma14113) (hyp : Hyp14118 T Mc M) :
         intro m' hm'
         have hmem : conjAct (VZ T M) ⟨m', hMV hm'⟩ ∈ K := by
           rw [hKtop]
-          exact mem_autOn_iff_exists.mpr ⟨m', hMV hm', hm', rfl⟩
-        obtain ⟨x, hxV, hxMc, hxeq⟩ := mem_autOn_iff_exists.mp hmem
+          exact FLc.mem_autOn_iff.mpr ⟨m', hMV hm', hm', rfl⟩
+        obtain ⟨x, hxV, hxMc, hxeq⟩ := FLc.mem_autOn_iff.mp hmem
         have hxM : x ∈ M := hxMc.1
         have hcM : x⁻¹ * m' ∈ M := M.mul_mem (M.inv_mem hxM) hm'
         have hcV : x⁻¹ * m' ∈ Subgroup.normalizer (VZ T M : Set G) := hMV hcM
@@ -341,7 +328,7 @@ theorem lemma_14_1_18_two (h113 : StageLemma14113) (hyp : Hyp14118 T Mc M) :
       · exact absurd h6 hKne6
     have hmem : conjAct (VZ T M) ⟨m, hMV hm.1⟩ ∈ autOn T (VZ T M) := by
       rw [← hKT]
-      exact mem_autOn_iff_exists.mpr ⟨m, hMV hm.1, hm, rfl⟩
+      exact FLc.mem_autOn_iff.mpr ⟨m, hMV hm.1, hm, rfl⟩
     obtain ⟨ρ, hρR, hρc⟩ := hfac m hm.1 hmem
     have : m = ρ * (ρ⁻¹ * m) := by group
     rw [this]
@@ -379,7 +366,7 @@ theorem nonempty_mulAut_mulEquiv_perm_three {V : Subgroup G} (hV : IsElemAbelian
   let f : MulAut ↥V →* Equiv.Perm {v : V // v ≠ 1} :=
     { toFun := fun a => Equiv.Perm.subtypePerm a.toEquiv (by intro v; simp)
       map_one' := by ext v; simp
-      map_mul' := fun a b => by ext v; simp }
+      map_mul' := fun a b => by ext v; rfl }
   have hf : Function.Injective f := by
     intro a b hab
     ext v

@@ -44,10 +44,6 @@ theorem vec_neg' (B : Basis3 G k) (e : Coords k) : B.vec (-e) = (B.vec e)⁻¹ :
   refine eq_inv_of_mul_eq_one_right ?_
   rw [← B.vec_add, add_neg_cancel, B.vec_zero]
 
-theorem vec_smul' (B : Basis3 G k) (c : ZMod 3) (e : Coords k) :
-    B.vec (c • e) = B.vec e ^ c.val := by
-  rw [← B.vec_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val]
-
 theorem acts_vec' (B : Basis3 G k) {g : G} (hg : g ∈ Subgroup.normalizer (B.span : Set G))
     {M : Matrix (Fin k) (Fin k) (ZMod 3)} (h : B.Acts g M) (e : Coords k) :
     g * B.vec e * g⁻¹ = B.vec (M *ᵥ e) := by

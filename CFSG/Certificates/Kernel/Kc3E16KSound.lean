@@ -13,8 +13,6 @@ namespace CFSG.KC.Kc3K
 
 open CFSG.KC.Enum
 
-theorem strictB_eqK (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem packL_cons (w x : Nat) (l : List Nat) : packL w (x :: l) = x + 2 ^ w * packL w l := by
   have e : packL w (x :: l) = x + (packL w l <<< w) := rfl
   rw [e, Nat.shiftLeft_eq, Nat.mul_comm]
@@ -93,7 +91,7 @@ theorem elK_spec {NN N M : Nat} {B gs : List Nat} {eu ev ky iv kv : Nat → Nat}
     ((∀ b ∈ B, exK w m TF (eu k) (ev k) (exK w m TF (eu k) (ev k) b) = b) →
       (∃ b ∈ B, exK w m TF (eu k) (ev k) b ≠ b) → iv k < M ∧ kv (iv k) = k) := by
   unfold elK at h
-  rw [strictB_eqK, strictB_eqK] at h
+  rw [C690.gcSB, C690.gcSB] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hu, hv⟩, hk⟩, hc⟩, hi⟩ := h
   refine ⟨of_decide_eq_true hu, of_decide_eq_true hv, beq_iff_eq.1 hk, fun c hc' => ?_,
@@ -121,7 +119,7 @@ theorem ivK_spec {N M R : Nat} {B : List Nat} {eu ev ky kv vu vv rt cj ri : Nat 
   unfold ivK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  rw [strictB_eqK, strictB_eqK, strictB_eqK] at h8
+  rw [C690.gcSB, C690.gcSB, C690.gcSB] at h8
   simp only [Bool.and_eq_true] at h8
   obtain ⟨⟨h8a, h8b⟩, h8c⟩ := h8
   refine ⟨of_decide_eq_true h1, beq_iff_eq.1 h2, beq_iff_eq.1 h3, fun hi => ?_,
@@ -139,7 +137,7 @@ theorem rtK_spec {n M : Nat} {vu vv ri : Nat → Nat} {FR : Nat → List Nat} {�
     ((List.range n).filter fun p => exK w m TF (vu (ri ρ)) (vv (ri ρ)) p == p).length =
       (FR ρ).length := by
   unfold rtK at h
-  rw [Bool.and_eq_true, strictB_eqK, strictB_eqK] at h
+  rw [Bool.and_eq_true, C690.gcSB, C690.gcSB] at h
   obtain ⟨h1, h2⟩ := h
   simp only [Bool.and_eq_true] at h2
   obtain ⟨⟨h2, h3⟩, h4⟩ := h2
@@ -159,7 +157,7 @@ theorem prK_spec {M : Nat} {B : List Nat} {ky kv vu vv : Nat → Nat} {pr ct : N
         exK w m TF (vu j) (vv j) (exK w m TF (vu i) (vv i) b))) := by
   intro j hj
   unfold prK at h
-  simp only [strictB_eqK, List.all_eq_true, List.mem_range] at h
+  simp only [C690.gcSB, List.all_eq_true, List.mem_range] at h
   have hj' := h j hj
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hj'

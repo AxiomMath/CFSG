@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1.A5Inv
 public import CFSG.Walter.J1.Signalizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +36,7 @@ theorem ncard_commute_t : {u : G | orderOf u = 2 ∧ u * h.t = h.t * u}.ncard = 
     simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_image, A, A₁]
     constructor
     · rintro ⟨hu, hut⟩
-      obtain ⟨hu2, hu1⟩ := orderOf_eq_two_iff.mp hu
+      obtain ⟨hu2, hu1⟩ := orderOf_two_iff.mp hu
       rcases h.mem_centralizer_t.mp (Subgroup.mem_centralizer_singleton_iff.mpr hut) with
         huF | huF
       · exact Or.inl ⟨huF, by rw [pow_two]; exact hu2, hu1⟩
@@ -46,9 +47,9 @@ theorem ncard_commute_t : {u : G | orderOf u = 2 ∧ u * h.t = h.t * u}.ncard = 
             _ = 1 := by rw [← mul_assoc, ht2, one_mul, hu2]
         · rw [← mul_assoc, ht2, one_mul]
     · rintro (⟨hf, hf2, hf1⟩ | ⟨f, ⟨hf, hf2⟩, rfl⟩)
-      · exact ⟨orderOf_eq_two_iff.mpr ⟨by rw [← pow_two]; exact hf2, hf1⟩, h.commute_of_mem_F hf⟩
+      · exact ⟨orderOf_two_iff.mpr ⟨by rw [← pow_two]; exact hf2, hf1⟩, h.commute_of_mem_F hf⟩
       · have hft := h.commute_of_mem_F hf
-        refine ⟨orderOf_eq_two_iff.mpr ⟨?_, fun h1 => h.t_not_mem ?_⟩, ?_⟩
+        refine ⟨orderOf_two_iff.mpr ⟨?_, fun h1 => h.t_not_mem ?_⟩, ?_⟩
         · calc h.t * f * (h.t * f) = h.t * (f * h.t) * f := by group
             _ = h.t * (h.t * f) * f := by rw [hft]
             _ = 1 := by rw [← mul_assoc, ht2, one_mul, ← pow_two, hf2]
@@ -87,7 +88,7 @@ theorem ncard_commute_t_inv {x : G} (hxF : x ∈ h.F) (hx3 : x ^ 3 = 1) (hx1 : x
     simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_image, A]
     constructor
     · rintro ⟨hu, hut, hux⟩
-      obtain ⟨hu2, hu1⟩ := orderOf_eq_two_iff.mp hu
+      obtain ⟨hu2, hu1⟩ := orderOf_two_iff.mp hu
       rcases h.mem_centralizer_t.mp (Subgroup.mem_centralizer_singleton_iff.mpr hut) with
         huF | huF
       · exact Or.inl ⟨huF, by rw [pow_two]; exact hu2, hu1, hux⟩
@@ -110,10 +111,10 @@ theorem ncard_commute_t_inv {x : G} (hxF : x ∈ h.F) (hx3 : x ^ 3 = 1) (hx1 : x
             group, hux, show h.t * x⁻¹ * h.t⁻¹ = (h.t * x * h.t⁻¹)⁻¹ by group, htx]
         · rw [← mul_assoc, ht2, one_mul]
     · rintro (⟨hf, hf2, hf1, hfx⟩ | ⟨f, ⟨hf, hf2, hf1, hfx⟩, rfl⟩)
-      · exact ⟨orderOf_eq_two_iff.mpr ⟨by rw [← pow_two]; exact hf2, hf1⟩,
+      · exact ⟨orderOf_two_iff.mpr ⟨by rw [← pow_two]; exact hf2, hf1⟩,
           h.commute_of_mem_F hf, hfx⟩
       · have hft := h.commute_of_mem_F hf
-        refine ⟨orderOf_eq_two_iff.mpr ⟨?_, fun h1 => h.t_not_mem ?_⟩, ?_, ?_⟩
+        refine ⟨orderOf_two_iff.mpr ⟨?_, fun h1 => h.t_not_mem ?_⟩, ?_, ?_⟩
         · calc h.t * f * (h.t * f) = h.t * (f * h.t) * f := by group
             _ = h.t * (h.t * f) * f := by rw [hft]
             _ = 1 := by rw [← mul_assoc, ht2, one_mul, ← pow_two, hf2]
@@ -147,7 +148,7 @@ theorem ncard_inv_six {w : G} (hw : orderOf w = 6) :
     simp only [x, s]
     rw [← pow_add, show 4 + 3 = 6 + 1 by norm_num, pow_succ, ← hw, pow_orderOf_eq_one, one_mul]
   have hcomm : x * s = s * x := by simp only [x, s]; rw [← pow_add, ← pow_add, add_comm]
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (orderOf_eq_two_iff.mp hs).1
+  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (orderOf_two_iff.mp hs).1
   have hset : {u : G | orderOf u = 2 ∧ u * w * u⁻¹ = w⁻¹} =
       {u : G | orderOf u = 2 ∧ u * s = s * u ∧ u * x * u⁻¹ = x⁻¹} := by
     ext u

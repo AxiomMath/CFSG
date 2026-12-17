@@ -6,6 +6,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,19 +46,6 @@ theorem eq_bot_of_normal_odd (h : Setting K R S) (N : Subgroup G) [hN : N.Normal
   have h1 : N ≤ standardComponentOddCore G := le_sSup ⟨hN, hodd⟩
   rw [h.odd] at h1
   exact le_bot_iff.mp h1
-
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {c : G}
-    (hc : c ∈ normalizer (A : Set G)) : A.map (MulAut.conj c).toMonoidHom = A := by
-  ext y
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact (mem_normalizer_iff.mp hc a).mp ha
-  · intro hy
-    refine ⟨c⁻¹ * y * c, ?_, ?_⟩
-    · have h1 := (mem_normalizer_iff.mp (inv_mem hc) y).mp hy
-      simpa using h1
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 variable [Finite G]
 
@@ -177,7 +165,7 @@ theorem eq_top_of_normal (h : Setting K R S) (L : Subgroup G) [hL : L.Normal] (h
         _ = (l : G)⁻¹ * g * x := by group
     have e : g = (l : G) * ((l : G)⁻¹ * g) := by group
     rw [e]
-    exact mul_mem (mem_sup_left l.2) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right hc)
   have hLC : L ⊔ C = ⊤ := by
     rw [eq_top_iff, ← h.top]
     exact normalClosure_le_normal fun x hx => hker (hKker hx)
@@ -191,7 +179,7 @@ theorem eq_top_of_normal (h : Setting K R S) (L : Subgroup G) [hL : L.Normal] (h
       rw [normalizer_eq_top_iff.mpr hL]
       exact mem_top c
     have hmap : (K ⊔ L).map (MulAut.conj c).toMonoidHom = K ⊔ L := by
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hcK, map_conj_eq_of_mem_normalizer hcL]
+      rw [Subgroup.map_sup, map_conj_eq_self hcK, map_conj_eq_self hcL]
     rw [mem_normalizer_iff]
     intro y
     constructor
@@ -207,7 +195,7 @@ theorem eq_top_of_normal (h : Setting K R S) (L : Subgroup G) [hL : L.Normal] (h
       rwa [← this]
   have hKL : K ⊔ L = ⊤ := by
     rw [eq_top_iff, ← h.top]
-    exact normalClosure_le_normal fun x hx => mem_sup_left hx
+    exact normalClosure_le_normal fun x hx => Subgroup.mem_sup_left hx
   have hGL : Odd (Nat.card (G ⧸ L)) := by
     have h1 : K.map (QuotientGroup.mk' L) = ⊤ := by
       have h2 := congrArg (Subgroup.map (QuotientGroup.mk' L)) hKL

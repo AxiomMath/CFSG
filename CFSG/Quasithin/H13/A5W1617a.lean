@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Core
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -27,12 +29,6 @@ theorem smul_eq_of_perfect {K X : Type*} [Group K] [MulAction K X] [Finite X]
     exact this
   have := congrArg (fun e : Equiv.Perm X => e x) hk
   simpa [hf] using this
-
-theorem commutator_eq_top_of_perfect {G : Type*} [Group G] {K : Subgroup G} (hKp : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    hKp]
 
 theorem le_normalizer_conj_of_perfect {G : Type*} [Group G] [Finite G] {K O : Subgroup G}
     (hKp : ⁅K, K⁆ = K) (hKO : K ≤ Subgroup.normalizer (O : Set G))
@@ -87,7 +83,7 @@ theorem le_normalizer_conj_of_perfect {G : Type*} [Group G] [Finite G] {K O : Su
         rfl) }
   have : Finite ↥X := Set.toFinite X |>.to_subtype
   intro k hk
-  have h := @smul_eq_of_perfect ↥K ↥X _ act _ (commutator_eq_top_of_perfect hKp) hcard ⟨k, hk⟩
+  have h := @smul_eq_of_perfect ↥K ↥X _ act _ (Ch4.E443.F4411.commutator_eq_top_of_perfect hKp) hcard ⟨k, hk⟩
     ⟨K.map (MulAut.conj o).toMonoidHom, o, ho, rfl⟩
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   exact congrArg Subtype.val h

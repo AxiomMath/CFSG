@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2AnisoMain
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3G2E9
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public section
 
@@ -50,10 +52,10 @@ theorem exists_root_rootChar_eq_one
   · exact ⟨g2a, isRoot_g2a, by rw [rootChar_g2a]; exact h⟩
   · exact ⟨g2r, isRoot_g2r, by rw [rootChar_g2r]; exact h⟩
   · refine ⟨g2u, isRoot_g2u, ?_⟩
-    rw [rootChar_G2, hgu.1, hgu.2, zpow_one, zpow_one]
+    rw [RankThree.PartOne.KFU.rootChar_g2, hgu.1, hgu.2, zpow_one, zpow_one]
     exact h
   · refine ⟨g2v, isRoot_g2v, ?_⟩
-    rw [rootChar_G2, hgv.1, hgv.2, zpow_one]
+    rw [RankThree.PartOne.KFU.rootChar_g2, hgv.1, hgv.2, zpow_one]
     exact h
 
 
@@ -68,7 +70,7 @@ theorem exists_rgroup_of_inner_twist {K : Type} [Field K] [Finite K] {r f : ℕ}
     rw [hK]
     exact (hr.odd_of_ne_two hr2).pow
   have hK2 : ringChar K ≠ 2 :=
-    CFSG.RankThree.Chevalley.ringChar_ne_two_of_odd_natCard hKodd
+    char_ne_two_of_odd_card hKodd
   obtain ⟨K₂, _, _, hdeg, σ, hσ⟩ := exists_quadratic_frobenius hK2
   have : Module.Finite K K₂ := Module.finite_of_finrank_pos (by omega)
   have hfin : Finite K₂ := Module.finite_of_finite K
@@ -81,7 +83,7 @@ theorem exists_rgroup_of_inner_twist {K : Type} [Field K] [Finite K] {r f : ℕ}
     rw [hq2]
     zify [hK1.le, Nat.one_le_pow 2 _ hK1.le]
     ring
-  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (k := K₂) Nat.prime_three h3₂
+  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (K := K₂) Nat.prime_three h3₂
   obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   have hcent : ∀ y ∈ adjointGroup .G2 K₂, (∀ v ∈ torusTorsion K₂ 3, y * v = v * y) →
       y ∈ torusGroup .G2 K₂ := fun y hy hc =>

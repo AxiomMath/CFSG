@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem c23_wSub_sup_v1Sub_le (D : Data G) {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
     (hV : IsElemAbelian 2 V) : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-  sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h hV)
+  sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h hV)
 
 theorem c23_third_of_unique₁ (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G}
     (h16 : Hyp16 D V₀ V) (h151 : Hyp151 D V₀ V L)
@@ -36,7 +36,7 @@ theorem c23_third_of_unique₁ (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup
   have hYV : conjSubgroup (wSub V₀ V h151.isElemAbelian L) m' ≤ V :=
     s15_Tools_conj_wSub_le D h151.hyp125 h151.isElemAbelian hm'
   have hV1V : v1Sub D.M V₀ V h151.isElemAbelian L ≤ V :=
-    s15_Infra_v1Sub_le h151.hyp125 h151.isElemAbelian
+    s15_LP_v1Sub_le h151.hyp125 h151.isElemAbelian
   have hWV : wSub V₀ V h151.isElemAbelian L ⊔ v1Sub D.M V₀ V h151.isElemAbelian L ≤ V :=
     c23_wSub_sup_v1Sub_le D h151.hyp125 h151.isElemAbelian
   have hbot : V ⊓ conjSubgroup

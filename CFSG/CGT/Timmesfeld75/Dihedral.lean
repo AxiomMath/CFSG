@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -46,28 +48,13 @@ section Involutions
 
 variable {Y : Type*} [Group Y]
 
-private theorem involution_conj_pow {a w : Y} (ha : a * a = 1) (hinv : a * w * a = w⁻¹) (k : ℕ) :
-    a * w ^ k * a = (w ^ k)⁻¹ := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h : (a * w * a⁻¹) ^ k = a * w ^ k * a⁻¹ := conj_pow
-  rw [hai, hinv, inv_pow] at h
-  exact h.symm
-
-private theorem pow_val_add {w : Y} {n : ℕ} [NeZero n] (hw : w ^ n = 1) (i j : ZMod n) :
-    w ^ (i + j).val = w ^ i.val * w ^ j.val := by
-  rw [ZMod.val_add, ← pow_add, ← pow_eq_pow_mod _ hw]
-
 private theorem pow_val_zero {w : Y} {n : ℕ} : w ^ (0 : ZMod n).val = 1 := by
   rw [ZMod.val_zero, pow_zero]
 
 private theorem pow_val_neg {w : Y} {n : ℕ} [NeZero n] (hw : w ^ n = 1) (i : ZMod n) :
     w ^ (-i).val = (w ^ i.val)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
-  rw [← pow_val_add hw, neg_add_cancel, pow_val_zero]
-
-private theorem pow_val_sub {w : Y} {n : ℕ} [NeZero n] (hw : w ^ n = 1) (i j : ZMod n) :
-    w ^ (j - i).val = w ^ (-i).val * w ^ j.val := by
-  rw [← pow_val_add hw, neg_add_eq_sub]
+  rw [← t2H_dih_pow_val_add hw, neg_add_cancel, pow_val_zero]
 
 private theorem pow_val_natCast {w : Y} {n : ℕ} (hw : w ^ n = 1) (k : ℕ) :
     w ^ (k : ZMod n).val = w ^ k := by
@@ -84,16 +71,16 @@ private theorem dihedralLift_mul {a w : Y} {n : ℕ} [NeZero n] (ha : a * a = 1)
     intro i
     rw [pow_val_neg hw]
     calc w ^ i.val * a = a * (a * w ^ i.val * a) := by rw [← mul_assoc, ← mul_assoc, ha, one_mul]
-      _ = a * (w ^ i.val)⁻¹ := by rw [involution_conj_pow ha hinv]
+      _ = a * (w ^ i.val)⁻¹ := by rw [conj_pow_of_inv ha hinv]
   rcases x with i | i <;> rcases y with j | j
   · simp only [DihedralGroup.r_mul_r, dihedralLift]
-    exact pow_val_add hw i j
+    exact t2H_dih_pow_val_add hw i j
   · simp only [DihedralGroup.r_mul_sr, dihedralLift]
-    rw [pow_val_sub hw, ← mul_assoc (w ^ i.val), hcomm, mul_assoc]
+    rw [GH74.GLS.Stage4.Rest.t2H_dih_pow_val_sub hw, ← mul_assoc (w ^ i.val), hcomm, mul_assoc]
   · simp only [DihedralGroup.sr_mul_r, dihedralLift]
-    rw [pow_val_add hw, mul_assoc]
+    rw [t2H_dih_pow_val_add hw, mul_assoc]
   · simp only [DihedralGroup.sr_mul_sr, dihedralLift]
-    rw [pow_val_sub hw, pow_val_neg hw, ← mul_assoc, involution_conj_pow ha hinv]
+    rw [GH74.GLS.Stage4.Rest.t2H_dih_pow_val_sub hw, pow_val_neg hw, ← mul_assoc, conj_pow_of_inv ha hinv]
 
 end Involutions
 

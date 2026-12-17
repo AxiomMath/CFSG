@@ -18,6 +18,9 @@ import CFSG.FeitThompson.Local.MixedFittingCentralizerConstrained
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.ControlledNormalElementaryPlane
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -35,11 +38,6 @@ open CFSG.FeitThompson.Prep09 (centIn_def)
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_le_of_isMulCommutative {K X : Subgroup G} [IsMulCommutative ↥K]
-    (hXK : X ≤ K) : K ≤ normalizer (X : Set G) :=
-  le_trans (fun _ hk => mem_centralizer_iff.2 fun _ hh =>
-    mul_comm_of_mem_of_isMulCommutative (hXK hh) hk) (centralizer_le_normalizer _)
 
 theorem inf_centralizer_sup_eq_bot_of_coordinates {D B Y : Subgroup G}
     (hBD : B ≤ normalizer (D : Set G)) (hDB : D ⊓ B = ⊥)
@@ -208,7 +206,7 @@ theorem FNI_kappa_first_supported_complement_action
     intro q hq
     have hqp : q.Prime := prime_of_mem_kappaPrimes hq
     have hqM : q ∣ Nat.card ↥M := (mem_kappaPrimes_iff.1 hq).2.1
-    have hmul : Nat.card ↥K * K.relIndex M = Nat.card ↥M := natCard_mul_relIndex hKM
+    have hmul : Nat.card ↥K * K.relIndex M = Nat.card ↥M := ComponentClassification.AutL2Facts.card_mul_relIndex hKM
     have hqK : q ∣ Nat.card ↥K := by
       rcases (Nat.Prime.dvd_mul hqp).1 (hmul ▸ hqM) with h | h
       · exact h
@@ -380,7 +378,7 @@ theorem FNI_kappa_first_supported_complement_action
       have hidx : (E₃ ⊔ E₂ : Subgroup G).relIndex M
           = Nat.card ↥(sigmaCore M) * Nat.card ↥K := by
         have h1 : Nat.card ↥(E₃ ⊔ E₂ : Subgroup G) * (E₃ ⊔ E₂ : Subgroup G).relIndex M
-            = Nat.card ↥M := natCard_mul_relIndex hUM
+            = Nat.card ↥M := ComponentClassification.AutL2Facts.card_mul_relIndex hUM
         have h2 : Nat.card ↥M = Nat.card ↥(sigmaCore M) * Nat.card ↥E := hdecomp.natCard_eq_mul
         have hUpos : 0 < Nat.card ↥(E₃ ⊔ E₂ : Subgroup G) := Nat.card_pos
         have h3 : Nat.card ↥(E₃ ⊔ E₂ : Subgroup G) * (E₃ ⊔ E₂ : Subgroup G).relIndex M
@@ -400,7 +398,7 @@ theorem FNI_kappa_first_supported_complement_action
     · rw [hsupUK]; exact hsetup.decomp.2.2.2.1
     · rw [hsupUK]; exact hsetup.decomp.2.2.2.2
   · exact ⟨le_sup_left, le_sup_right, by rw [hsupUK]; exact hENorm, rfl, hinfUK⟩
-  · exact fun X hXK _ => le_normalizer_of_le_of_isMulCommutative hXK
+  · exact fun X hXK _ => CFSG.le_normalizer_of_le_of_isMulCommutative hXK
   · rw [hKE₁']
     exact hE₁ne
   · intro X hXK hXne

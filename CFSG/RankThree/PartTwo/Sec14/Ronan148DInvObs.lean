@@ -10,6 +10,13 @@ import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.Sec10.Item1015Proof
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 public import CFSG.RankThree.PartTwo.Sec14.Item143DescProofOne
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,26 +27,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_conj_eq_of_center_eq_bot {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥)
-    {y z : Q} (hyz : MulAut.conj y = MulAut.conj z) : y = z := by
-  have hc : z⁻¹ * y ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have h1 := congrArg (fun σ : MulAut Q => σ w) hyz
-    simp only [MulAut.conj_apply] at h1
-    calc w * (z⁻¹ * y) = z⁻¹ * (z * w * z⁻¹) * y := by group
-      _ = z⁻¹ * (y * w * y⁻¹) * y := by rw [h1]
-      _ = z⁻¹ * y * w := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  calc y = z * (z⁻¹ * y) := by group
-    _ = z := by rw [hc, mul_one]
-
-theorem conj_apply_eq_mul {Q : Type*} [Group Q] (σ : MulAut Q) (x : Q) :
-    MulAut.conj (σ x) = σ * MulAut.conj x * σ⁻¹ := by
-  ext z
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 omit [Finite G] in
 theorem eq_one_of_act_of_mem_zpowers {e α : G} {X : Subgroup G}
@@ -82,7 +69,7 @@ theorem exists_inner_e9 {A L : Subgroup G} {c e : G} (h : Sec14Std G A c L) (heA
     congrArg Subtype.val (hA.1.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   set θ := aschbacherSolvableCore 3 ↥X with hθdef
   have hZ : Subgroup.center (↥X ⧸ θ) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv φJ
+    GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   set N := Subgroup.normalizer (X : Set G) with hNdef
   set ψ : ↥N →* MulAut (↥X ⧸ θ) := (Sec4.thetaQuotMulAut ↥X).comp X.normalizerMonoidHom
@@ -144,7 +131,7 @@ theorem exists_inner_e9 {A L : Subgroup G} {c e : G} (h : Sec14Std G A c L) (heA
   have hrange_inner : f.range ≤ (MulAut.conj : (↥X ⧸ θ) →* MulAut (↥X ⧸ θ)).range :=
     fun σ hσ => hinn (↥X ⧸ θ) ⟨φJ⟩ σ (hf3 σ hσ)
   have hinj : Function.Injective (MulAut.conj : (↥X ⧸ θ) →* MulAut (↥X ⧸ θ)) :=
-    fun y z hyz => eq_of_conj_eq_of_center_eq_bot hZ hyz
+    fun y z hyz => conj_eq_conj_of_center_eq_bot hZ hyz
   refine ⟨f.range.comap (MulAut.conj : (↥X ⧸ θ) →* MulAut (↥X ⧸ θ)), ?_, ?_, ?_, ?_⟩
   · have hc := Subgroup.card_map_of_injective
         (K := f.range.comap (MulAut.conj : (↥X ⧸ θ) →* MulAut (↥X ⧸ θ))) hinj
@@ -196,7 +183,7 @@ theorem le_theta_of_act {e e' : G} {X : Subgroup G}
   set D := Subgroup.closure {e', e} with hD
   have hCD : Subgroup.centralizer (D : Set G) =
       Subgroup.centralizer ({e'} : Set G) ⊓ Subgroup.centralizer ({e} : Set G) :=
-    Main148.centralizer_closure_pair148 _ e
+    ggCentralizer_closure_pair _ e
   set Nb := Subgroup.normalizer (Subgroup.zpowers eb :
     Set (↥X ⧸ aschbacherSolvableCore 3 ↥X)) with hNb
   set Wb := (CFSG.pCore 2 ↥Nb).map Nb.subtype with hWb
@@ -219,7 +206,7 @@ theorem le_theta_of_act {e e' : G} {X : Subgroup G}
     have h1 : ψ ⟨g, hgN⟩ * MulAut.conj eb * (ψ ⟨g, hgN⟩)⁻¹ = MulAut.conj eb := by
       rw [← hψe, ← map_inv, ← map_mul, ← map_mul, hge'c]
     have hσe : ψ ⟨g, hgN⟩ eb = eb :=
-      eq_of_conj_eq_of_center_eq_bot hZ ((conj_apply_eq_mul _ eb).trans h1)
+      conj_eq_conj_of_center_eq_bot hZ ((conj_apply_eq _ eb).trans h1)
     refine ⟨⟨X.normalizerMonoidHom ⟨g, hgN⟩ x', ?_, rfl⟩, ?_⟩
     · show π (X.normalizerMonoidHom ⟨g, hgN⟩ x') ∈ Wb
       rw [← hψ]
@@ -293,7 +280,7 @@ theorem false_of_j2_of_inner {A L : Subgroup G} {c e : G} (h : Sec14Std G A c L)
   set π := QuotientGroup.mk' θ with hπ
   obtain ⟨φJ⟩ := hφ
   have hZ : Subgroup.center (↥X ⧸ θ) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv φJ
+    GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   have hXe : X ≤ Subgroup.centralizer ({e} : Set G) := le_centralizer_of_mem_thetaComponentsAt hX
   have hAN : A ≤ Subgroup.normalizer (X : Set G) :=
@@ -329,8 +316,8 @@ theorem false_of_j2_of_inner {A L : Subgroup G} {c e : G} (h : Sec14Std G A c L)
   have hBN : Subgroup.zpowers e' ≤
       Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) X : Set G) :=
     Subgroup.zpowers_le.mpr
-      (mem_normalizer_of_conj_mem fun t ht => Sec12.conj_mem_inSubgroup_theta he'N ht)
-  have hB3 : IsPGroup 3 (Subgroup.zpowers e') := isPGroup_three_of_pow148 fun β hβ => by
+      (mem_normalizer_of_forall_conj_mem fun t ht => Sec12.conj_mem_inSubgroup_theta he'N ht)
+  have hB3 : IsPGroup 3 (Subgroup.zpowers e') := isPGroup_three_of_pow_three fun β hβ => by
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hβ
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hA3 e' he'A, one_zpow]
   set N := Subgroup.normalizer (X : Set G) with hNdef

@@ -28,6 +28,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,30 +42,9 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_mul_eq_mul_of_commute {a a' b b' : G} (h1 : Commute a b)
-    (h2 : Commute a b') (h3 : Commute a' b) (h4 : Commute a' b') :
-    ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ * ⁅b, b'⁆ := by
-  have hd : Commute (b * b' * b⁻¹) a⁻¹ :=
-    ((h1.mul_right h2).mul_right h1.inv_right).inv_left.symm
-  have hc : Commute (b * b' * b⁻¹ * b'⁻¹) a'⁻¹ :=
-    (((h3.mul_right h4).mul_right h3.inv_right).mul_right h4.inv_right).inv_left.symm
-  simp only [commutatorElement_def]
-  calc a * b * (a' * b') * (a * b)⁻¹ * (a' * b')⁻¹
-      = a * (b * a') * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by group
-    _ = a * (a' * b) * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by rw [h3.eq]
-    _ = a * a' * ((b * b' * b⁻¹) * a⁻¹) * b'⁻¹ * a'⁻¹ := by group
-    _ = a * a' * (a⁻¹ * (b * b' * b⁻¹)) * b'⁻¹ * a'⁻¹ := by rw [hd.eq]
-    _ = a * a' * a⁻¹ * ((b * b' * b⁻¹ * b'⁻¹) * a'⁻¹) := by group
-    _ = a * a' * a⁻¹ * (a'⁻¹ * (b * b' * b⁻¹ * b'⁻¹)) := by rw [hc.eq]
-    _ = a * a' * a⁻¹ * a'⁻¹ * (b * b' * b⁻¹ * b'⁻¹) := by group
-
 theorem commutator_closure_eq_self_of_subset {S : Set G}
     (h : S ⊆ (⁅closure S, closure S⁆ : Subgroup G)) : ⁅closure S, closure S⁆ = closure S :=
   le_antisymm (Subgroup.commutator_le_self _) ((closure_le _).2 h)
-
-theorem coe_commutatorElement_subgroup {H : Subgroup G} (u v : H) :
-    ((⁅u, v⁆ : H) : G) = ⁅(u : G), (v : G)⁆ :=
-  map_commutatorElement H.subtype u v
 
 end Group
 
@@ -176,8 +157,8 @@ theorem commutator_a2Pair (φ : K →+* K) {D : Set K} (hD : (1 : K) ∈ D) :
   obtain ⟨β₁, h₁, β₂, h₂, hsum, hne, hne', hρne, hρne'⟩ := a2Roots_split hβ
   have key : ⁅a2Gen φ β₁ c, a2Gen φ β₂ 1⁆ = a2Gen φ β c := by
     apply Subtype.ext
-    rw [coe_commutatorElement_subgroup, coe_a2Gen, coe_a2Gen,
-      coe_a2Gen, commutatorElement_mul_mul_eq_mul_of_commute (commute_a2Roots h₁ h₁ _ _)
+    rw [coe_commutatorElement', coe_a2Gen, coe_a2Gen,
+      coe_a2Gen, commutatorElement_mul_mul_eq_mul (commute_a2Roots h₁ h₁ _ _)
         (commute_a2Roots h₁ h₂ _ _) (commute_a2Roots h₂ h₁ _ _) (commute_a2Roots h₂ h₂ _ _)]
     have hr : IsRoot TwistTag.E6.tag (β₁ + β₂) := hsum ▸ (a2Roots_isRoot hβ).1
     have hρr : IsRoot TwistTag.E6.tag (ρ β₁ + ρ β₂) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iRels
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,16 +21,6 @@ theorem pow_n1 (hn : 3 ≤ n) : 2 ^ (n - 1) = 2 * 2 ^ (n - 2) := by
   have h1 : e + 3 - 1 = (e + 3 - 2) + 1 := by omega
   rw [h1, pow_succ]
   ring
-
-theorem pow_n2 (hn : 3 ≤ n) : 2 ^ (n - 2) = 2 * 2 ^ (n - 3) := by
-  obtain ⟨e, rfl⟩ : ∃ e, n = e + 3 := ⟨n - 3, by omega⟩
-  have h1 : e + 3 - 2 = (e + 3 - 3) + 1 := by omega
-  rw [h1, pow_succ]
-  ring
-
-theorem two_le_pow (hn : 3 ≤ n) : 2 ≤ 2 ^ (n - 2) :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ (n - 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
 
 theorem commute_dd' (h : Rels n z t d j d' j') : Commute d d' := h.dd'
 
@@ -93,11 +85,8 @@ theorem t_zpow_d (h : Rels n z t d j d' j') (k : ℤ) : t * d ^ k * t⁻¹ = d' 
 theorem t_zpow_d' (h : Rels n z t d j d' j') (k : ℤ) : t * d' ^ k * t⁻¹ = d ^ k := by
   rw [← conj_zpow, h.td']
 
-theorem conj_mul (x X Y : G) : x * (X * Y) * x⁻¹ = (x * X * x⁻¹) * (x * Y * x⁻¹) := by
-  group
-
 theorem t_conj_a (h : Rels n z t d j d' j') : t * (d * d') * t⁻¹ = d * d' := by
-  rw [conj_mul, h.td, h.td']
+  rw [conj_mul_eq_mul_conj, h.td, h.td']
   exact h.dd'.symm
 
 theorem t_conj_b (h : Rels n z t d j d' j') : t * (d * d'⁻¹) * t⁻¹ = (d * d'⁻¹)⁻¹ := by
@@ -128,7 +117,7 @@ theorem s_conj_d' (h : Rels n z t d j d' j') : (j * j' * t) * d' * (j * j' * t)�
 
 theorem s_conj_a (h : Rels n z t d j d' j') :
     (j * j' * t) * (d * d') * (j * j' * t)⁻¹ = (d * d')⁻¹ := by
-  rw [conj_mul, s_conj_d h, s_conj_d' h, mul_inv_rev]
+  rw [conj_mul_eq_mul_conj, s_conj_d h, s_conj_d' h, mul_inv_rev]
 
 theorem s_conj_b (h : Rels n z t d j d' j') :
     (j * j' * t) * (d * d'⁻¹) * (j * j' * t)⁻¹ = d * d'⁻¹ := by
@@ -297,8 +286,8 @@ theorem mem_B₁_iff (h : Rels n z t d j d' j') (x : G) :
     · exact ⟨k, Or.inl hk⟩
     · exact ⟨k, Or.inr hk⟩
   · rintro ⟨k, rfl | rfl⟩
-    · exact zpow_mem (mem_sup_left (mem_zpowers _)) k
-    · exact mul_mem (zpow_mem (mem_sup_left (mem_zpowers _)) k) (mem_sup_right (mem_zpowers _))
+    · exact zpow_mem (Subgroup.mem_sup_left (mem_zpowers _)) k
+    · exact mul_mem (zpow_mem (Subgroup.mem_sup_left (mem_zpowers _)) k) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mem_B₂_iff (h : Rels n z t d j d' j') (x : G) :
     x ∈ B₂ d d' t ↔ ∃ l : ℤ, x = (d * d'⁻¹) ^ l ∨ x = (d * d'⁻¹) ^ l * t := by
@@ -308,8 +297,8 @@ theorem mem_B₂_iff (h : Rels n z t d j d' j') (x : G) :
     · exact ⟨l, Or.inl hl⟩
     · exact ⟨l, Or.inr hl⟩
   · rintro ⟨l, rfl | rfl⟩
-    · exact zpow_mem (mem_sup_left (mem_zpowers _)) l
-    · exact mul_mem (zpow_mem (mem_sup_left (mem_zpowers _)) l) (mem_sup_right (mem_zpowers _))
+    · exact zpow_mem (Subgroup.mem_sup_left (mem_zpowers _)) l
+    · exact mul_mem (zpow_mem (Subgroup.mem_sup_left (mem_zpowers _)) l) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem s_not_mem (h : Rels n z t d j d' j') : j * j' * t ∉ zpowers (d * d') := by
   intro hs
@@ -383,7 +372,7 @@ theorem a_pow_eq_b_pow (h : Rels n z t d j d' j') (k l : ℤ)
     rw [← a_zpow_mul_b_zpow h k (-l), zpow_neg, ← hkl, mul_inv_cancel]
   have h1' : d' ^ (k + -l) * d ^ (k - -l) = 1 := by
     have e : t * (d ^ (k + -l) * d' ^ (k - -l)) * t⁻¹ = d' ^ (k + -l) * d ^ (k - -l) := by
-      rw [conj_mul, t_zpow_d h, t_zpow_d' h]
+      rw [conj_mul_eq_mul_conj, t_zpow_d h, t_zpow_d' h]
     rw [← e, h1]
     group
   have h2 : d ^ (k + -l) = d' ^ (-(k - -l)) := by

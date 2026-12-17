@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.LyDoubleCover
 public import CFSG.Sporadic.Schreier.LySevenProof
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyAbstract
 public import CFSG.RankThree.PartOne.KS.LyFiveGeneric
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -11,25 +12,6 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native CFSG.Sporadic.Ly.Omega MulAction
 open Certificates.certificate3085 (lySeed)
-
-theorem card_centralizer_conj_eq {G : Type*} [Group G] (v x : G) :
-    Nat.card (Subgroup.centralizer ({v * x * v⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨v⁻¹ * y * v, ?_⟩
-      invFun := fun y => ⟨v * y * v⁻¹, ?_⟩
-      left_inv := fun y => Subtype.ext (by group)
-      right_inv := fun y => Subtype.ext (by group) }
-  · have hy := Subgroup.mem_centralizer_singleton_iff.1 y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc v⁻¹ * y * v * x = v⁻¹ * (y * (v * x * v⁻¹)) * v := by group
-      _ = v⁻¹ * ((v * x * v⁻¹) * y) * v := by rw [hy]
-      _ = x * (v⁻¹ * y * v) := by group
-  · have hy := Subgroup.mem_centralizer_singleton_iff.1 y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc v * y * v⁻¹ * (v * x * v⁻¹) = v * (y * x) * v⁻¹ := by group
-      _ = v * (x * y) * v⁻¹ := by rw [hy]
-      _ = v * x * v⁻¹ * (v * y * v⁻¹) := by group
 
 theorem full_involution_centralizer :
     lyC lySeed = Subgroup.centralizer ({lyz lySeed} : Set (J lySeed)) ∧
@@ -64,7 +46,7 @@ theorem full_involution_centralizer :
         lyv lySeed * ((lyv lySeed)⁻¹ * lyz lySeed * lyv lySeed) * (lyv lySeed)⁻¹
       group
     rw [e]
-    exact card_centralizer_conj_eq (lyv lySeed) (lyt lySeed)
+    exact natCard_centralizer_conj (lyv lySeed) (lyt lySeed)
   have hle : Nat.card (Subgroup.centralizer ({lyz lySeed} : Set (J lySeed))) ≤
       Nat.card (lyC lySeed) := by
     rw [hcard, hzt]

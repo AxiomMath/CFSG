@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO7m
 public import CFSG.Quasithin.EmptyFaithful.T1515M11
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts6
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
 
 public section
 
@@ -29,7 +31,7 @@ theorem a312A5Fact_holds : A312A5Fact := by
   have h7 : ∀ (Q : Type) [Group Q], IsPSL 3 2 1 Q → 7 ∣ Nat.card Q := fun Q _ hq => by
     rw [SecA.C10KH.card_of_isPSL_three_two_one hq]; norm_num
   have h27 : ∀ (Q : Type) [Group Q], IsHat Q (alternatingGroup (Fin 6)) → 27 ∣ Nat.card Q :=
-    fun Q _ hq => by rw [C10KH.card_of_isHatAlt6 hq]; norm_num
+    fun Q _ hq => by rw [H13.card_hat_six hq]; norm_num
   rcases h with rfl | h | h
   ·
     intro hT
@@ -44,25 +46,25 @@ theorem a312A5Fact_holds : A312A5Fact := by
       obtain ⟨f, hf, -⟩ := h
       obtain ⟨a', -, hfa, hcard⟩ := H13.card_of_suzukiModel hf
       exfalso
-      apply SecA.C10KH.not_three_dvd_suzuki a'
+      apply not_three_dvd_suzuki_order a'
       rw [← hfa, ← hcard, hMc]
       exact Dvd.dvd.mul_left (by norm_num) _
     · exact absurd (h7 _ h.1) (hMd 7 ⟨3, rfl⟩ (by norm_num))
     · exact absurd (by rw [C10KH.card_of_isPSL421 h.1]; norm_num) (hMd 7 ⟨3, rfl⟩ (by norm_num))
     · rcases h.2 with hL | hL
-      · exact hfix 2520 (C10KH.card_of_isAlt7 hL) (by norm_num)
+      · exact hfix 2520 (S146zX.card_isAlt_seven hL) (by norm_num)
           (by simp only [Nat.primeFactorsList_ofNat]; decide)
-      · exact hfix 7560 (C10KH.card_of_isHatAlt7 hL) (by norm_num)
+      · exact hfix 7560 (H13.HatA7L.card_hatA7 hL) (by norm_num)
           (by simp only [Nat.primeFactorsList_ofNat]; decide)
     · rcases h with ⟨-, hL⟩ | ⟨-, hL⟩
-      · exact hfix 2520 (C10KH.card_of_isAlt7 hL) (by norm_num)
+      · exact hfix 2520 (S146zX.card_isAlt_seven hL) (by norm_num)
           (by simp only [Nat.primeFactorsList_ofNat]; decide)
-      · exact hfix 7560 (C10KH.card_of_isHatAlt7 hL) (by norm_num)
+      · exact hfix 7560 (H13.HatA7L.card_hatA7 hL) (by norm_num)
           (by simp only [Nat.primeFactorsList_ofNat]; decide)
     ·
       rcases h with ⟨r, hr, hr3, hB, hL⟩ | ⟨-, r, hr, hL, -, h8⟩
       · rcases C10KH.eq_three_or_five hr (by omega)
-          (hBa ▸ C10KH.prime_dvd_card_psl2 hr (by omega) hB) with rfl | rfl
+          (hBa ▸ H13.Case4Fix.prime_dvd_card_of_isPSL_two hr (by omega) hB) with rfl | rfl
         · omega
         · exact hfix 7800 (by rw [H13.NotLie.card_psl2 hL]; norm_num) (by norm_num)
             (by simp only [Nat.primeFactorsList_ofNat]; decide)
@@ -79,7 +81,7 @@ theorem a312A5Fact_holds : A312A5Fact := by
         (hBa ▸ (dvd_pow_self r two_ne_zero).trans hrB) with rfl | rfl
       · omega
       · exact (hBd 25 ⟨12, rfl⟩ (by norm_num) (by norm_num at hrB; exact hrB)).elim
-    · exact absurd (by rw [C10KH.card_of_isAlt6 h.1]; norm_num) (hBd 9 ⟨4, rfl⟩ (by norm_num))
+    · exact absurd (by rw [SBc11.card_of_isAlt_six h.1]; norm_num) (hBd 9 ⟨4, rfl⟩ (by norm_num))
     ·
       rcases h with ⟨-, ⟨e⟩⟩ | ⟨-, hL⟩
       · exact hfix 443520 ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M22)
@@ -88,7 +90,7 @@ theorem a312A5Fact_holds : A312A5Fact := by
           (NativeSporadic.Carrier .M22) = 443520 from CFSG.Sporadic.Mathieu.card_M22])
           (by norm_num) (by simp only [Nat.primeFactorsList_ofNat]; decide)
     · obtain ⟨-, ⟨e⟩⟩ := h
-      exact hfix 10200960 ((Nat.card_congr e.toEquiv).trans card_nativeM23_1522) (by norm_num)
+      exact hfix 10200960 ((Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m23_card) (by norm_num)
         (by simp only [Nat.primeFactorsList_ofNat]; decide)
     ·
       exfalso

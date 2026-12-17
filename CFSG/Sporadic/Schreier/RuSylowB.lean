@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuSylowA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -26,16 +27,6 @@ theorem quotient_comm_of_gens {G : Type*} [Group G] (N : Subgroup G) [N.Normal] 
   have ha : a ∈ Subgroup.closure (q '' X) := htop ▸ Subgroup.mem_top a
   have hb : b ∈ Subgroup.closure (q '' X) := htop ▸ Subgroup.mem_top b
   exact congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem commutator_le_of_quotient_comm {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (h : ∀ a b : G ⧸ N, a * b = b * a) : commutator G ≤ N := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [← QuotientGroup.eq_one_iff (N := N)]
-  have hab := h (a : G ⧸ N) (b : G ⧸ N)
-  simp only [commutatorElement_def, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-  rw [hab]
-  group
 
 theorem sq_eq_one_of_gens {Q : Type*} [Group Q] (hcomm : ∀ a b : Q, a * b = b * a) {X : Set Q}
     (hX : Subgroup.closure X = ⊤) (h : ∀ x ∈ X, x ^ 2 = 1) : ∀ q : Q, q ^ 2 = 1 := by

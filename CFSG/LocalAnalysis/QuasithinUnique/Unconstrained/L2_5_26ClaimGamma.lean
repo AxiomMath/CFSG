@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraConfining
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingComponents
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -46,16 +47,6 @@ section Component
 
 variable {G : Type} [Group G]
 
-theorem isSubnormal_subgroupOf_of_le {L C A : Subgroup G} (hCA : C ≤ A)
-    (h : (L.subgroupOf A).IsSubnormal) : (L.subgroupOf C).IsSubnormal := by
-  have h1 : ((L.subgroupOf A).subgroupOf (C.subgroupOf A)).IsSubnormal := h.subgroupOf
-  have hcomap : L.subgroupOf C = ((L.subgroupOf A).subgroupOf (C.subgroupOf A)).comap
-      (Subgroup.subgroupOfEquivOfLe hCA).symm.toMonoidHom := by
-    ext x
-    rfl
-  rw [hcomap]
-  exact h1.comap _
-
 variable [Finite G]
 
 theorem no_component_in_charTwo {M' : Subgroup G} (hM : CharTwo M') {i : G} (hiM : i ∈ M')
@@ -84,7 +75,7 @@ theorem no_component_in_charTwo {M' : Subgroup G} (hM : CharTwo M') {i : G} (hiM
     le_inf hKiM (hKi.1.trans hcent')
   have hYC : M' ⊓ Subgroup.centralizer ((Subgroup.zpowers i : Subgroup G) : Set G) ≤
       Subgroup.centralizer ({i} : Set G) := inf_le_right.trans hcent
-  have hsub := isSubnormal_subgroupOf_of_le hYC hKi.2.2
+  have hsub := isSubnormal_subgroupOf_mono hYC hKi.2.2
   have hKchar := EscapingComponents.charTwo_of_isSubnormal hY hKiY hsub
   have hP2 : IsPGroup 2 (pCoreOf 2 Ki) := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 Ki
   have hPle : pCoreOf 2 Ki ≤ Ki := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Ki

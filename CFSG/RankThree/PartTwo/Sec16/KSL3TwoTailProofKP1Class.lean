@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofKP1Two
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,29 +16,16 @@ open Matrix Module
 
 variable {F : Type} [Field F]
 
-theorem transpose_inv_eq (g : SpecialLinearGroup (Fin 3) F) :
-    SpecialLinearGroup.transpose g⁻¹ = (SpecialLinearGroup.transpose g)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_left
-  apply Subtype.ext
-  show ((g⁻¹).val)ᵀ * (g.val)ᵀ = 1
-  rw [← Matrix.transpose_mul,
-    show g.val * (g⁻¹).val = 1 from congrArg Subtype.val (mul_inv_cancel g),
-    Matrix.transpose_one]
-
-theorem transpose_transpose' (g : SpecialLinearGroup (Fin 3) F) :
-    SpecialLinearGroup.transpose (SpecialLinearGroup.transpose g) = g :=
-  Subtype.ext (Matrix.transpose_transpose g.val)
-
 @[expose] def thetaSL (F : Type) [Field F] :
     SpecialLinearGroup (Fin 3) F ≃* SpecialLinearGroup (Fin 3) F where
   toFun g := SpecialLinearGroup.transpose g⁻¹
   invFun g := SpecialLinearGroup.transpose g⁻¹
   left_inv g := by
     show SpecialLinearGroup.transpose (SpecialLinearGroup.transpose g⁻¹)⁻¹ = g
-    rw [transpose_inv_eq g, inv_inv, transpose_transpose']
+    rw [slTranspose_inv g, inv_inv, transpose_transpose']
   right_inv g := by
     show SpecialLinearGroup.transpose (SpecialLinearGroup.transpose g⁻¹)⁻¹ = g
-    rw [transpose_inv_eq g, inv_inv, transpose_transpose']
+    rw [slTranspose_inv g, inv_inv, transpose_transpose']
   map_mul' g h := by
     apply Subtype.ext
     show (((g * h)⁻¹).val)ᵀ = ((g⁻¹).val)ᵀ * ((h⁻¹).val)ᵀ
@@ -137,7 +126,7 @@ theorem exists_mulEquiv_normalizer_le [Finite F] [CharP F 2] {V0 : Subgroup (pro
     apply hV1
     rw [← hSR, eq_bot_iff]
     rintro _ ⟨s, hs, rfl⟩
-    have : s = 1 := Subtype.ext (eq_one_of_forall_mulVec' fun w =>
+    have : s = 1 := Subtype.ext (eq_one_of_forall_mulVec fun w =>
       (show w ∈ fixVec S by rw [h]; exact Submodule.mem_top) s hs)
     rw [this, map_one]
     exact one_mem _

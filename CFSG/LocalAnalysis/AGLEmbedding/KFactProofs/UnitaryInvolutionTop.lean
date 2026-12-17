@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -48,12 +51,12 @@ theorem exists_involution_sup_eq_top_of_lieModel {L : Type} [Group L] [Finite L]
     rw [Subgroup.map_equiv_normalizer_eq, hU]
   have hC : (Subgroup.centralizer ({e'.symm (invol J hJ)} : Set L)).map e'.toMonoidHom =
       Subgroup.centralizer ({invol J hJ} : Set _) := by
-    rw [map_centralizer_singleton, MulEquiv.apply_symm_apply]
+    rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply]
   have hinf : ((U : Subgroup L) ⊓ Subgroup.centralizer ({e'.symm (invol J hJ)} : Set L)).map
       e'.toMonoidHom = rootGroup J hJ ⊓ Subgroup.centralizer ({invol J hJ} : Set _) := by
     rw [Subgroup.map_inf _ _ e'.toMonoidHom e'.injective, hU, hC]
   refine ⟨e'.symm (invol J hJ), ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← mem_map_iff e', hN, MulEquiv.apply_symm_apply]
+  · rw [← mem_map_equiv_iff e', hN, MulEquiv.apply_symm_apply]
     exact invol_mem_normalizer J hJ
   · rw [MulEquiv.orderOf_eq]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

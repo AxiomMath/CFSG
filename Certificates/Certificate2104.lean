@@ -1,10 +1,8 @@
 
 module
 
-public import Certificates.Certificate2104Base
 
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 import Certificates.Kernel.SporSch.HN.Prim2104

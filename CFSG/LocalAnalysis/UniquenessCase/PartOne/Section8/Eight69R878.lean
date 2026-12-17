@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.A3FactsRank
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPCenter
 public import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_13
 
 public section
 
@@ -65,7 +66,7 @@ private theorem false_of_prime_dvd_card_center_of_pCoreOf_eq_bot
     rw [hcomm]
     exact ⟨k, rfl⟩
   have hle : N ≤ pCoreOf p X :=
-    CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hNX hnorm hNp
+    ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hNX hnorm hNp
   rw [hcore] at hle
   have hwN : ((w : ↥X) : G) ∈ N := Subgroup.mem_zpowers _
   have hwbot : ((w : ↥X) : G) ∈ (⊥ : Subgroup G) := hle hwN
@@ -146,93 +147,6 @@ theorem one_le_pRank_zpowers_of_mem_isPGroup
     rw [← Subgroup.orderOf_coe (⟨y, Subgroup.mem_zpowers y⟩ : ↥(Subgroup.zpowers y))]
     exact hyorder
   exact h1.trans (CFSG.SectionRank.pRank_mono (by norm_num) hyzp)
-
-private theorem normal_of_isComponentOf_of_center_eq_bot
-    {G : Type} [Group G] [Finite G] {X K : Subgroup G}
-    (hcomp : CFSG.Open.IsComponentOf X K) (hZ : Subgroup.center ↥X = ⊥)
-    (hrank : 2 ≤ CFSG.Open.pRank 3 X) (hKrank : CFSG.Open.pRank 3 K ≤ 3) :
-    (X.subgroupOf K).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hcomp.1]
-  by_contra hnot
-  simp only [_root_.IsConcreteLE.le_iff, not_forall] at hnot
-  obtain ⟨g, hgK, hgnorm⟩ := hnot
-  set Xg : Subgroup G := X.map (MulAut.conj g).toMonoidHom with hXg
-  have hKg : K.map (MulAut.conj g).toMonoidHom = K :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hgK)
-  have hXgK : Xg ≤ K := by
-    rw [hXg]
-    exact (Subgroup.map_mono hcomp.1).trans hKg.le
-  have hXgNe : Xg ≠ X := fun h =>
-    hgnorm (Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hXg.symm.trans h))
-  have hsubXg : CFSG.Open.IsSubnormal Xg K := by
-    rw [hXg]
-    have h := CFSG.Open.IsSubnormal.map (MulAut.conj g).toMonoidHom hcomp.2.1
-    rwa [hKg] at h
-  have hqXg : CFSG.Open.IsQuasisimple ↥Xg := by
-    rw [hXg]
-    exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (Subgroup.equivMapOfInjective X (MulAut.conj g).toMonoidHom
-        (MulAut.conj g).injective).symm hcomp.2.2
-  have hcompXg : CFSG.Open.IsComponentOf Xg K := ⟨hXgK, hsubXg, hqXg⟩
-  have hXKcomp : CFSG.IsComponent (X.subgroupOf K) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hcomp.1).1
-      (CFSG.Assembly.isComponentOf_iff_open.mpr hcomp)
-  have hXgKcomp : CFSG.IsComponent (Xg.subgroupOf K) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hXgK).1
-      (CFSG.Assembly.isComponentOf_iff_open.mpr hcompXg)
-  rcases CFSG.LocalCores.distinct_components_commute hXKcomp hXgKcomp with heq | hcom
-  · exfalso
-    apply hXgNe
-    have h1 : (X.subgroupOf K).map K.subtype = (Xg.subgroupOf K).map K.subtype := by rw [heq]
-    rw [Subgroup.map_subgroupOf_eq_of_le hcomp.1,
-      Subgroup.map_subgroupOf_eq_of_le hXgK] at h1
-    exact h1.symm
-  · have hcommX : ⁅X, Xg⁆ = ⊥ := by
-      have hmap : (⁅X.subgroupOf K, Xg.subgroupOf K⁆).map K.subtype = ⁅X, Xg⁆ := by
-        rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hcomp.1,
-          Subgroup.map_subgroupOf_eq_of_le hXgK]
-      rw [← hmap, hcom, Subgroup.map_bot]
-    have hcommX' : ∀ x ∈ X, ∀ y ∈ Xg, x * y = y * x := by
-      have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommX
-      intro x hx y hy
-      exact (Subgroup.mem_centralizer_iff.mp (hle hx) y hy).symm
-    have hinfX : X ⊓ Xg = ⊥ := by
-      apply le_antisymm _ bot_le
-      intro z hz
-      rw [Subgroup.mem_bot]
-      have hzc : (⟨z, hz.1⟩ : ↥X) ∈ Subgroup.center ↥X := by
-        rw [Subgroup.mem_center_iff]
-        intro y
-        exact Subtype.ext (hcommX' (y : G) y.2 z hz.2)
-      rw [hZ, Subgroup.mem_bot] at hzc
-      exact Subtype.ext_iff.mp hzc
-    obtain ⟨E, hEX, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) X
-    obtain ⟨F, hFXg, hFel, hFcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) Xg
-    have h2Xg : 2 ≤ CFSG.Open.pRank 3 Xg := by
-      rw [hXg]
-      exact hrank.trans (CFSG.SectionRank.pRank_le_map (by norm_num)
-        (MulAut.conj g).toMonoidHom (MulAut.conj g).injective X)
-    have hcommEF : ∀ e ∈ E, ∀ f ∈ F, e * f = f * e :=
-      fun e he f hf => hcommX' e (hEX he) f (hFXg hf)
-    have hEsup_el : IsElemAbelian 3 (E ⊔ F) := hEel.sup_of_commute hFel hcommEF
-    have hEFbot : E ⊓ F = ⊥ := by
-      apply le_antisymm _ bot_le
-      intro z hz
-      have h1 : z ∈ X ⊓ Xg := ⟨hEX hz.1, hFXg hz.2⟩
-      rw [hinfX, Subgroup.mem_bot] at h1
-      exact h1
-    have hcard_sup : Nat.card ↥(E ⊔ F) = Nat.card E * Nat.card F := by
-      have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E F hcommEF).1
-      rwa [hEFbot, Subgroup.card_bot, mul_one] at h
-    have hcardEF : Nat.card ↥(E ⊔ F) =
-        3 ^ (CFSG.Open.pRank 3 X + CFSG.Open.pRank 3 Xg) := by
-      rw [hcard_sup, hEcard, hFcard, ← pow_add]
-    have hle := CFSG.SectionRank.le_pRank (p := 3) (by norm_num)
-      (le_rfl : E ⊔ F ≤ E ⊔ F) hEsup_el hcardEF
-    have h4 : 4 ≤ CFSG.Open.pRank 3 (E ⊔ F) := by omega
-    have hleK : CFSG.Open.pRank 3 (E ⊔ F) ≤ CFSG.Open.pRank 3 K :=
-      CFSG.SectionRank.pRank_mono (by norm_num) (sup_le (hEX.trans hcomp.1) (hFXg.trans hXgK))
-    omega
 
 theorem strongly_closed_of_controlsFusion
     {G : Type} [Group G] [Finite G]
@@ -381,7 +295,7 @@ theorem r878_of_inputs {G : Type} [Group G] [Finite G]
   rcases hSL3_or_SU3 with hSL3 | hSU3
   ·
     exfalso
-    have hL3X : IsL3 ↥X 2 := CFSG.Blueprint.LieModel.of_quotient_center hZ hSL3.2
+    have hL3X : IsL3 ↥X 2 := GH74.E2.lieModel_of_center_bot hZ hSL3.2
     have h2X : 2 ≤ CFSG.Open.pRank 3 X := by
       rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup X]
       exact two_le_pRank_three_of_isL3 hL3X
@@ -409,7 +323,7 @@ theorem r878_of_inputs {G : Type} [Group G] [Finite G]
       rw [pRank_eq_pRank_of_isSylowOf hPX]
       omega
     have hNPM : Subgroup.normalizer (Q ⊓ X : Set G) ≤ D.M :=
-      (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore le_rfl hPQrank).trans hGammaM
+      (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' le_rfl hPQrank).trans hGammaM
     have hCen : ∀ x ∈ Q ⊓ X, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ D.M := by
       intro x hx hx1
       have hxX : x ∈ X := hx.2
@@ -417,7 +331,7 @@ theorem r878_of_inputs {G : Type} [Group G] [Finite G]
       have hrankx : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers x) :=
         one_le_pRank_zpowers_of_mem_isPGroup hPX.isPGroup hx hx1
       have hnorm_le : Subgroup.normalizer (Subgroup.zpowers x : Set G) ≤ D.M :=
-        (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hzp_le hrankx).trans hGammaM
+        (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hzp_le hrankx).trans hGammaM
       have hceq : Subgroup.centralizer ({x} : Set G) =
           Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
         rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -448,7 +362,7 @@ theorem r878_of_inputs {G : Type} [Group G] [Finite G]
         Subgroup.normalizer ((X.subgroupOf H) : Set ↥H) := by
       change GLBCore 3 1 ((Q ⊓ X).subgroupOf H) ≤
         Subgroup.normalizer ((X.subgroupOf H) : Set ↥H)
-      refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+      refine UniqueFourCatalog.glbCore_le_of ?_
       intro Y' hY'P' hY'rank
       set Y : Subgroup G := Y'.map H.subtype with hY
       have hYleP : Y ≤ Q ⊓ X := by
@@ -460,7 +374,7 @@ theorem r878_of_inputs {G : Type} [Group G] [Finite G]
         exact hY'rank.trans (CFSG.SectionRank.pRank_le_map (by norm_num)
           H.subtype H.subtype_injective Y')
       have hYnormM : Subgroup.normalizer (Y : Set G) ≤ D.M :=
-        (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hYleP hYrank').trans hGammaM
+        (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hYleP hYrank').trans hGammaM
       have h1 : (Subgroup.normalizer (Y : Set G)).subgroupOf H ≤
           (Subgroup.normalizer (X : Set G)).subgroupOf H := by
         intro z hz
@@ -538,6 +452,6 @@ theorem r878_of_inputs {G : Type} [Group G] [Finite G]
       (fun h => h.1)
     exact hKnotM (hXeqK ▸ (hmin.hyp.2.1.trans hLleM))
   ·
-    exact CFSG.Blueprint.LieModel.of_quotient_center hZ hSU3.2
+    exact GH74.E2.lieModel_of_center_bot hZ hSU3.2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

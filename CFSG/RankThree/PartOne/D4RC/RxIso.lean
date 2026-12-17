@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KGD.D4T36Family
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -18,17 +19,6 @@ set_option linter.unusedSectionVars false
 section Helpers
 
 variable {L : Type} [Field L]
-
-theorem rcl_map_transvection {k : Type} [Field k] [Algebra k L] {i j : Fin 3} (hij : i ≠ j)
-    (t : k) :
-    Matrix.SpecialLinearGroup.map (algebraMap k L) (Matrix.SpecialLinearGroup.transvection hij t) =
-      Matrix.SpecialLinearGroup.transvection hij (algebraMap k L t) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
-    Matrix.SpecialLinearGroup.transvection_coe]
-  ext a b
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-  split_ifs <;> simp_all
 
 theorem rcl_conj_T10_T01 [CharP L 2] (t : L) :
     ((Matrix.SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) (1 : L) *

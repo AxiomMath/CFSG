@@ -14,6 +14,11 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Vol2.Ch1Sec3Solvable
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -255,7 +260,7 @@ theorem eq_one_of_mem_sup_zpowers_te6SL2 (hF2 : ringChar F = 2) {x : fixedGroup 
       ∀ b ∈ Subgroup.zpowers (te6SL2 θ j hj (2 : Fin 4) g), Commute a b := by
     intro a ha b hb
     obtain ⟨a0, ha0, a1, ha1, hxeq⟩ :=
-      CFSG.Quasithin.G8.mem_sup_of_commute
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun u hu v hv => (hc01 u hu v hv).eq) ha
     rw [Subgroup.mem_zpowers_iff] at ha0 ha1 hb
     obtain ⟨m, rfl⟩ := ha0
@@ -267,9 +272,9 @@ theorem eq_one_of_mem_sup_zpowers_te6SL2 (hF2 : ringChar F = 2) {x : fixedGroup 
       ((show Commute (te6SL2 θ j hj (1 : Fin 4) g)
         (te6SL2 θ j hj (2 : Fin 4) g) from te6SL2_commute θ j hj h10 g g).zpow_zpow k n)
   obtain ⟨xa, hxa, x2, hx2, hxeq⟩ :=
-    CFSG.Quasithin.G8.mem_sup_of_commute (fun u hu v hv => (hcA2 u hu v hv).eq) hx
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu v hv => (hcA2 u hu v hv).eq) hx
   obtain ⟨x0, hx0, x1, hx1, hxaeq⟩ :=
-    CFSG.Quasithin.G8.mem_sup_of_commute (fun u hu v hv => (hc01 u hu v hv).eq) hxa
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu v hv => (hc01 u hu v hv).eq) hxa
   have hx' : x0 * x1 * x2 = x := by rw [hxeq, hxaeq]
   have hx1c0 : ∀ C, Commute x1 (te6SL2 θ j hj (0 : Fin 4) C) :=
     fun C => zpowers_te6SL2_commute θ j hj h01 hx1 C
@@ -410,7 +415,7 @@ theorem inf_sup_two_te6SL2_eq_bot (hF2 : ringChar F = 2) (_hg : orderOf g = r) :
       ∀ b ∈ Subgroup.zpowers (te6SL2 θ j hj 1 g), Commute a b :=
     fun a ha b hb => commute_zpowers_te6SL2 θ j hj ha hb
   obtain ⟨a0, ha0, a1, ha1, hxeq⟩ :=
-    CFSG.Quasithin.G8.mem_sup_of_commute (fun u hu v hv => (hcomm u hu v hv).eq) hxA
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu v hv => (hcomm u hu v hv).eq) hxA
   rw [hxeq] at hx2 ⊢
   have h20 : (2 : Fin 4) ≠ 0 := by decide
   have h21 : (2 : Fin 4) ≠ 1 := by decide
@@ -445,7 +450,7 @@ theorem card_sup_three_te6SL2 (hF2 : ringChar F = 2) (hg : orderOf g = r) :
   · ring
   · intro a ha b hb
     obtain ⟨a0, ha0, a1, ha1, hxeq⟩ :=
-      CFSG.Quasithin.G8.mem_sup_of_commute
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun a ha b hb => (commute_zpowers_te6SL2 θ j hj ha hb).eq) ha
     rw [hxeq]
     exact ((commute_zpowers_te6SL2 θ j hj ha0 hb).mul_left
@@ -548,14 +553,14 @@ theorem isElemAbelian_te6WA (_hF2 : ringChar F = 2) (hg : orderOf g = r) :
   have h2 : (te6SL2 θ j hj 2 g) ^ r = 1 := by
     rw [← zpowers_te6SL2_order θ j hj hg]; exact pow_orderOf_eq_one _
   rw [te6WA]
-  refine IsElemAbelian.sup_of_commute (p := r) ?_ (isElemAbelian_zpowers h2) ?_
-  · refine IsElemAbelian.sup_of_commute (p := r) (isElemAbelian_zpowers h0)
-      (isElemAbelian_zpowers h1) ?_
+  refine IsElemAbelian.sup_of_commute (p := r) ?_ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h2) ?_
+  · refine IsElemAbelian.sup_of_commute (p := r) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h0)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h1) ?_
     intro a ha b hb
     exact (commute_zpowers_te6SL2 θ j hj ha hb).eq
   · intro a ha b hb
     obtain ⟨a0, ha0, a1, ha1, hxeq⟩ :=
-      CFSG.Quasithin.G8.mem_sup_of_commute
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun u hu v hv => (commute_zpowers_te6SL2 θ j hj hu hv).eq) ha
     rw [hxeq]
     exact ((commute_zpowers_te6SL2 θ j hj ha0 hb).mul_left
@@ -569,8 +574,8 @@ theorem isElemAbelian_te6WB (hr : r.Prime) (hr2 : r ≠ 2) (hμ : orderOf t = r)
   have h1 : (te6TorusB θ hθ t) ^ r = 1 := by
     rw [← te6TorusB_orderOf θ hθ hr hr2 hμ]; exact pow_orderOf_eq_one _
   rw [te6WB]
-  refine IsElemAbelian.sup_of_commute (p := r) (isElemAbelian_zpowers h0)
-    (isElemAbelian_zpowers h1) ?_
+  refine IsElemAbelian.sup_of_commute (p := r) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h0)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h1) ?_
   intro a ha b hb
   exact (commute_zpowers_tori θ hθ ha hb).eq
 
@@ -583,7 +588,7 @@ theorem zpowers_te6SL2_le_centralizer_te6WB
   intro b hb
   rw [te6WB] at hb
   obtain ⟨b1, hb1, b2, hb2, hxeq⟩ :=
-    CFSG.Quasithin.G8.mem_sup_of_commute
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun u hu v hv => (commute_zpowers_tori θ hθ hu hv).eq) hb
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   obtain ⟨n1, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb1
@@ -775,16 +780,6 @@ theorem te6WA_inf_center_eq_bot (hF2 : ringChar F = 2) :
 
 end Target
 
-theorem lieModel_of_markedModel_twE6 {X : Type} [Group X] {lab : GLALabel}
-    (htag : lab.tag = .twE6) (h : CFSG.StandardType.MarkedModel lab X) :
-    CFSG.Blueprint.LieModel X .twistedE6 0 2 lab.n := by
-  obtain ⟨t, l, n⟩ := lab
-  simp only at htag
-  subst htag
-  simpa [CFSG.StandardType.MarkedModel, CFSG.StandardType.markTag,
-    CFSG.StandardType.markRank, CFSG.StandardType.markChar,
-    CFSG.StandardType.markDeg] using h
-
 theorem card_griessHopfMultiplier_twE6 {k : Type} [Field k] [Finite k] {σ : k →+* k}
     {q : ℕ} (hq : 3 ≤ q) (hkq : Nat.card k = q ^ 2) (hσ : ∀ c, σ c = c ^ q) :
     Nat.card (CFSG.Open.griessHopfMultiplier
@@ -865,7 +860,7 @@ theorem rk2_low_twe6_of_ne_three (K : Type) [Group K] [Finite K] (lab : GLALabel
     rw [hfac]
     exact Dvd.dvd.mul_right hrdvd _
   obtain ⟨t, hμ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.exists_orderOf_units (K := k) hdvdK
+    RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := k) hdvdK
   have htq : t ^ (2 ^ lab.n + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hμ ▸ hrdvd)
   have hθt : Units.map (σ : k →* k) t = t⁻¹ :=
     CFSG.HardMathSupport.Timmesfeld.Tables.T1b.units_map_eq_inv (σ := σ) hσ htq
@@ -946,7 +941,7 @@ theorem rk2_low_twe6_of_ne_three (K : Type) [Group K] [Finite K] (lab : GLALabel
   refine le_evenRank_of_center_quotient θm hrr hr2 hZcop hXmap (hX2.map ψ)
     (CFSG.SectionRank.isElemAbelian_map hE ψ) ?_
     ((Subgroup.map_mono hEnorm).trans (X.le_normalizer_map ψ))
-  rw [CFSG.Quasithin.Ch1Sec3.card_map_of_inf_ker_eq_bot (φ := ψ) (P := E) hEker, hEcard]
+  rw [card_map_of_inf_ker (φ := ψ) (P := E) hEker, hEcard]
 
 theorem four_le_localRank_three_twDerived {k : Type} [Field k] [Finite k]
     (σ : k →+* k) (hθ : ∀ c, σ (σ c) = c) (hk : 4 ≤ Nat.card k)
@@ -1134,7 +1129,7 @@ theorem exists_twDerived_data_one (K : Type) [Group K] [Finite K] (lab : GLALabe
       rw [hn]; norm_num
     exact Dvd.dvd.mul_right h3 _
   obtain ⟨t, hμ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.exists_orderOf_units (K := k) hdvd
+    RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := k) hdvd
   have htq : t ^ (2 ^ lab.n + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hμ ▸ (by
     rw [hn]; norm_num : (3 : ℕ) ∣ 2 ^ lab.n + 1))
   have hθt : Units.map (σ : k →* k) t = t⁻¹ :=
@@ -1166,7 +1161,7 @@ theorem odd_card_map_center_quotient_sylow (K : Type) [Group K] [Finite K]
   let Z : Subgroup K := Subgroup.center K
   let N' : Subgroup K := (P : Subgroup Z).map Z.subtype
   have hNZ : N' ≤ Z := Subgroup.map_subtype_le _
-  have : N'.Normal := CFSG.GroupTheory.normal_of_le_center hNZ
+  have : N'.Normal := Subgroup.normal_of_le_center hNZ
   change Odd (Nat.card (Z.map (QuotientGroup.mk' N')))
   let f : Z →* (Z.map (QuotientGroup.mk' N')) :=
     ((QuotientGroup.mk' N').comp Z.subtype).codRestrict _
@@ -1278,7 +1273,7 @@ private theorem four_le_evenRank_of_two_part_center (K : Type) [Group K] [Finite
   let P : Sylow 2 Z := default
   let N : Subgroup K := (P : Subgroup Z).map Z.subtype
   have hNZ : N ≤ Z := Subgroup.map_subtype_le _
-  have hNnormal : N.Normal := CFSG.GroupTheory.normal_of_le_center hNZ
+  have hNnormal : N.Normal := Subgroup.normal_of_le_center hNZ
   have : N.Normal := hNnormal
   have hNP2 : IsPGroup 2 N := P.isPGroup.map Z.subtype
   have hN3 : ¬ 3 ∣ Nat.card N := by

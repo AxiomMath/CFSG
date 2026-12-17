@@ -109,7 +109,7 @@ theorem evenLieOrder_ne_ordTits {t : StatedLieTag} {n f : ℕ}
   | E7 => exact (profile_ordE7' hf).ne_of_ne tits_odd (by omega)
   | E8 => exact (profile_ordE8' hf).ne_of_ne tits_odd (by omega)
   | twistedE6 => exact (profile_ordTwistedE6' hf).ne_of_ne tits_odd (by omega)
-  | G2 => exact (profile_ordG2' hf).ne_of_ne tits_odd (by omega)
+  | G2 => exact (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hf).ne_of_ne tits_odd (by omega)
   | trialityD4 => exact (profile_ordTrialityD4' hf).ne_of_ne tits_odd (by omega)
   | twistedB2 => exact (profile_ordSuzuki' hf).ne_of_ne tits_odd (by omega)
   | twistedG2 => exact absurd hadm.2.2.2.1 (by norm_num)
@@ -172,7 +172,7 @@ theorem derived_labelUniq {lab lab' : LargeEvenLabel} (hd : DerivedLab lab)
       exact hM
     have hodd : OddLieType R' :=
       ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num, ⟨Nat.prime_three, le_rfl, by norm_num,
-        by norm_num⟩, lieModel_of_mulEquiv' σ hMod⟩
+        by norm_num⟩, LieModel.of_mulEquiv σ hMod⟩
     rcases CFSG.SeitzReduction.CrossChar.eq_of_lieModel_two_of_oddLieType_of_ne_Tits hY hT hodd with
       ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
     · rw [h1, h2, h3] at hcardR'
@@ -197,7 +197,7 @@ theorem derived_labelUniq {lab lab' : LargeEvenLabel} (hd : DerivedLab lab)
     have hY := lieModel_of_markedModel (markChar_eq_two_of_ne hb hg) hM'
     have hcardR' := CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hY
     have hT : markTag lab' ≠ .Tits := markTag_ne_Tits ht
-    exact evenLieOrder_ne_ordTits (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hY) hT
+    exact evenLieOrder_ne_ordTits (LieModel.admissible hY) hT
       (by omega)
 
 end MI

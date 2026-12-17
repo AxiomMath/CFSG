@@ -53,7 +53,7 @@ theorem card_frattini_quotient_le {p : ℕ} (hp : p.Prime) {P : Type} [Group P] 
     have hk' : Nat.card (⊤ : Subgroup (P ⧸ commutator P)) = p ^ k := by
       rw [Subgroup.card_top]
       exact hk
-    have := CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian hp.one_lt hEl hk'
+    have := GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hEl hk'
     rw [hk]
     exact Nat.pow_le_pow_right hp.pos (this.trans hQr)
   have : Fact (IsPGroup p P) := ⟨hPp⟩

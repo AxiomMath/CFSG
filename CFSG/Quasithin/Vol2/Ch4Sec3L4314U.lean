@@ -145,7 +145,7 @@ theorem mem_cComp_of_inM
   have hKH₁ : K ≤ H₁ := le_sup_left.trans hH₁.2
   have hH₁loc : pCoreOf 2 H₁ ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hH₁.1.1
   have hK : K ∈ lFamily (T ⊓ H) :=
-    cComp_subset_lFamily le_sup_right (mem_cComp_sup s.sk.cComp s.sk.S_le_normalizer)
+    cComp_subset_lFamily le_sup_right (S151TC.mem_cComp_sup_of_normalizer s.sk.cComp s.sk.S_le_normalizer)
   have hyp := s.sk.base.hyp
   obtain ⟨K', hK', hKK'⟩ :=
     lemma_1_2_4_exists hyp.qtke hyp.simple hyp.nonabelian h37 h39 hH₁loc hS₁ hKH₁ hK
@@ -158,7 +158,7 @@ theorem mem_cComp_of_inM
     · exact absurd h (not_a312Case_of_sl3 hD)
     · exact absurd h (not_a312Nonquasi_of_sl3 hD (Subgroup.map_mono fun x hx => hKK' hx))
   have hO₁ : pCoreOf 2 H₁ ≤ K := by
-    have h1 : pCoreOf 2 H₁ ≤ T ⊓ H := pCoreOf_two_le_of_isSylowTwoOf hS₁
+    have h1 : pCoreOf 2 H₁ ≤ T ⊓ H := F53Push.pCoreOf_le_of_sylow hS₁
     have h2 : pCoreOf 2 H₁ ≤ pCoreOf 2 (K ⊔ T ⊓ H) :=
       le_pCoreOf_of_le_normalizer 2 (h1.trans le_sup_right)
         (hH₁.2.trans (le_normalizer_pCoreOf 2 H₁)) (pCoreOf_isPGroup 2 H₁)
@@ -172,7 +172,7 @@ theorem mem_cComp_of_inM
       exact ⟨⟨x, hK'H₁ hx⟩, hx, rfl⟩
     obtain ⟨z, hz, hzx⟩ := hxb
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hzx
-    have hq : (z : G)⁻¹ * x ∈ K := hO₁ ((mem_pCoreOf_iff' _).mpr hzx)
+    have hq : (z : G)⁻¹ * x ∈ K := hO₁ ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hzx)
     have e : x = (z : G) * ((z : G)⁻¹ * x) := by group
     rw [e]
     exact K.mul_mem hz hq

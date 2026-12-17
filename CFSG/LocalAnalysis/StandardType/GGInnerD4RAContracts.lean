@@ -47,7 +47,7 @@ theorem innerOnD4_of_noD4 {S : LargeEvenLabel → Prop} (h : NoD4On S) : GGInner
   intro X _ _ A sigma J hA hsigma hJ _hN hmark labJ hΛ htag hrk hlab a ha
   exact (h X A sigma J hA hsigma hJ hmark labJ hΛ htag hrk hlab).elim
 
-private theorem not_ggLabelIso_of_d4_typeA {labJ labC : LargeEvenLabel}
+public theorem not_ggLabelIso_of_d4_typeA {labJ labC : LargeEvenLabel}
     (htagJ : labJ.tag = .D) (hrkJ : labJ.rank = 4) (hTypeA : TypeALabel labC) :
     ¬ GGLabelIso labJ labC := by
   intro hIso
@@ -162,9 +162,6 @@ theorem centralFixedComponentTransfer_of_normal :
   refine ⟨CFSG.Assembly.isComponentOf_iff_open.2 hcompopen, ?_⟩
   exact (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256e.centralImage_facts pi hk
     hJ.2.2).2
-
-theorem centralFixedComponentTransfer_holds : CentralFixedComponentTransfer :=
-  centralFixedComponentTransfer_of_normal
 
 end CFSG.StandardType.S2MathAs51600
 

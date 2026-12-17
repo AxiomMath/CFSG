@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingInvolutionClass
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingCentralBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingCentralQuotient
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -24,7 +26,7 @@ theorem stronglyEmbedded_of_isolated {Y : Type} [Group Y] [Finite Y] {H : Subgro
     intro g hg
     exact hiso _ (class_conj_mem (distinguished_mem_pointClass y) g) (hycomm _ hg)
   obtain ⟨-, hycenter⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution S ⟨y, hyS⟩ hyc hyorder hwc
+    Adapters.glauberman_zStar S ⟨y, hyS⟩ hyc hyorder hwc
   let q := QuotientGroup.mk' (CFSG.oddCore Y)
   have hq : Function.Surjective q := QuotientGroup.mk'_surjective _
   have hodd : Odd (Nat.card q.ker) := by
@@ -52,7 +54,7 @@ theorem stronglyEmbedded_of_isolated {Y : Type} [Group Y] [Finite Y] {H : Subgro
     have hiI := isInvolution_of_orderOf hi
     have hqiI := CFSG.ProperTwoGeneratedCore.involution_image_of_odd_kernel q hodd hiI
     have hqi : q i = q y := by
-      rcases (mem_zpowers_of_orderOf_two hqy2).mp (hall i) with h | h
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hqy2).mp (hall i) with h | h
       · exact absurd h hqiI.ne_one
       · exact h
     obtain ⟨n, -, hn⟩ := CFSG.ProperTwoGeneratedCore.involutions_kernel_conjugate q hodd
@@ -73,7 +75,7 @@ theorem stronglyEmbedded_of_isolated {Y : Type} [Group Y] [Finite Y] {H : Subgro
     have hbase : (i : Y) • (QuotientGroup.mk 1 : Y ⧸ H) = QuotientGroup.mk 1 :=
       class_mem_iff_fixes_base.mp i.property.1
     have hgfix : (i : Y) • (QuotientGroup.mk g⁻¹ : Y ⧸ H) = QuotientGroup.mk g⁻¹ := by
-      rw [smul_mk_eq_mk_iff, inv_inv]
+      rw [smul_mk_eq_iff, inv_inv]
       obtain ⟨h, hh, hhi⟩ := i.property.2
       rw [← hhi]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, mul_assoc,

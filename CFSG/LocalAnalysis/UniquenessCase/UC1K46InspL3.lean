@@ -7,6 +7,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Abs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -228,18 +229,6 @@ theorem cube_eq_one_of_no_root {K : Type} [Field K] (hω : ∀ c : K, c ^ 2 + c 
     rw [e, hc, sub_self]
   exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hc1)
 
-theorem center_SL3_eq_bot {K : Type} [Field K] (hcube : ∀ c : K, c ^ 3 = 1 → c = 1) :
-    Subgroup.center SL(3, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  rw [Subgroup.mem_bot]
-  have hr1 : r = 1 := hcube r hr
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 theorem cycMat_cube {K : Type} [Field K] : cycMat (F := K) * cycMat * cycMat = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -313,7 +302,7 @@ theorem insp2L3_psl (G : Type) [Group G] [Finite G] (p f : ℕ) (hq : p ^ f % 3 
     let e₁ : G ≃* PSL(3, K) :=
       e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K).symm
     let e₂ : PSL(3, K) ≃* SL(3, K) :=
-      (QuotientGroup.quotientMulEquivOfEq (InspL3.center_SL3_eq_bot hcube)).trans
+      (QuotientGroup.quotientMulEquivOfEq (center_SL3_eq_bot hcube)).trans
         QuotientGroup.quotientBot
     let e' : G ≃* SL(3, K) := e₁.trans e₂
     have hstd : ∃ S : Subgroup (SL(3, K)),

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSpinRoots
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSLGraph
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCenter
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -23,11 +24,6 @@ theorem d4Embed_add_ne_zero {α β : Fin 4 → ℤ} (h : α + β ≠ 0) : d4Embe
   rw [← d4Embed_add, ← d4Embed_zero]
   exact fun h' => h (d4Embed_injective h')
 
-theorem commC_cast_eq_one_D4 {K : Type} [Field K] [CharP K 2] (α β : Fin 4 → ℤ) (p : ℕ × ℕ) :
-    ((SpinPlus.commC α β p : ℤ) : K) = 1 :=
-  intCast_eq_one_of_sign_charTwo (Int.natAbs_eq_iff.1 (SpinPlus.commC_natAbs α β p) |>.imp
-    (by simp) (by simp))
-
 theorem exists_d4Node_eq : ∀ j ∈ e6D4Nodes, ∃ k : Fin 4, d4Node k = j := by
   decide
 
@@ -35,7 +31,7 @@ theorem d4Node_mem : ∀ k : Fin 4, d4Node k ∈ e6D4Nodes := by
   decide
 
 theorem d4Embed_neg_single (k : Fin 4) : d4Embed (-Pi.single k 1) = -Pi.single (d4Node k) 1 := by
-  rw [d4Embed_neg, d4Embed_single]
+  rw [d4Embed_neg, CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
 
 section Levi
 
@@ -78,7 +74,7 @@ theorem commutatorFormula_d4Par [CharP K 2] (O : CommOrder (SpinPlus.Φ 4 K thre
   by_cases hr : α + β ∈ (SpinPlus.Φ 4 K three_le_rank_D4).roots
   · rw [(SpinPlus.commOrder_list_eq three_le_rank_D4 O hα hβ hαβ).1 hr, List.map_singleton,
       List.prod_singleton, one_smul, one_smul, pow_one, pow_one,
-      commutator_d4Par_of_mem hα hβ hαβ hr, commC_cast_eq_one_D4, one_mul]
+      commutator_d4Par_of_mem hα hβ hαβ hr, OmegaPilot.intCast_commC_eq_one, one_mul]
   · rw [(SpinPlus.commOrder_list_eq three_le_rank_D4 O hα hβ hαβ).2 hr, List.map_nil,
       List.prod_nil]
     exact commutator_d4Par_of_not_mem hα hβ hαβ hr c d
@@ -136,13 +132,13 @@ theorem range_spinToE6Sc : (spinToE6Sc K).range = e6ScLevi K e6D4Nodes := by
     · rintro _ ⟨g, hg, rfl⟩
       obtain ⟨c, rfl⟩ := ((SpinPlus.isParametrization (K := K) three_le_rank_D4 _
         (hsingle k)).1 g).1 hg
-      refine hrank (mem_sup_left ?_)
-      rw [spinToE6Sc_x (hsingle k), d4Embed_single]
+      refine hrank (Subgroup.mem_sup_left ?_)
+      rw [spinToE6Sc_x (hsingle k), CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
       exact e6Data_valid.xm_mem_rootGroup K _ c
     · rintro _ ⟨g, hg, rfl⟩
       obtain ⟨c, rfl⟩ := ((SpinPlus.isParametrization (K := K) three_le_rank_D4 _
         (hneg k)).1 g).1 hg
-      refine hrank (mem_sup_right ?_)
+      refine hrank (Subgroup.mem_sup_right ?_)
       rw [spinToE6Sc_x (hneg k), d4Embed_neg_single]
       exact e6Data_valid.xm_mem_rootGroup K _ c
   · refine iSup₂_le fun j hj => ?_
@@ -151,7 +147,7 @@ theorem range_spinToE6Sc : (spinToE6Sc K).range = e6ScLevi K e6D4Nodes := by
     · intro g hg
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hg
       exact ⟨SpinPlus.x 4 K three_le_rank_D4 (Pi.single k 1) c, by
-        rw [spinToE6Sc_x (hsingle k), d4Embed_single]⟩
+        rw [spinToE6Sc_x (hsingle k), CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]⟩
     · intro g hg
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hg
       exact ⟨SpinPlus.x 4 K three_le_rank_D4 (-Pi.single k 1) c, by
@@ -200,7 +196,7 @@ theorem sigma_spinToE6Sc_x {γ : Fin 4 → ℤ} (hγ : γ ∈ roots (isFiniteTyp
       spinToE6Sc K (SpinPlus.x 4 K three_le_rank_D4 (d4Swap γ) c) := by
   rw [spinToE6Sc_x hγ, spinToE6Sc_x (d4Swap_mem_roots hγ),
     CFSG.LieType.Steinberg.TwistedE6.sigma_xm (RingHom.id K) (isRoot_d4Embed hγ), rho_d4Embed,
-    intCast_eq_one_of_sign_charTwo (CFSG.LieType.Steinberg.TwistedE6.twistSign_eq_one_or _),
+    intCast_eq_one_of_charTwo (CFSG.LieType.Steinberg.TwistedE6.twistSign_eq_one_or _),
     one_mul, RingHom.id_apply]
 
 omit [Finite K] [CharP K 2]

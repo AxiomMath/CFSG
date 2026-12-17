@@ -189,3 +189,21 @@ theorem e7Isogeny_not_dvd_card_ker : ¬ p ∣ Nat.card (e7Isogeny F).ker := by
 end E7
 
 end CFSG.ClassicalInvolution.ModelFacts.ChevAut
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Levi
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedE6
+open CFSG.LieType.Steinberg.Exceptional
+open CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType.Steinberg.Minuscule
+variable {p : ℕ} {e : ℕ} [Fact p.Prime]
+
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.finite_twistedE6Group_three : Finite (twistedE6Group p e) := by
+  have : Finite ↥(e6Data_valid.minGroup (GaloisField p (2 * e))) :=
+    ChevAut.finite_minGroup e6Data_valid (GaloisField p (2 * e))
+  exact Subtype.finite
+
+end CFSG.ClassicalInvolution.ModelFacts.Levi

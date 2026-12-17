@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.TableC.POmegaBlockElement
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoOneLinear
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoUnitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.LieType.Universal CFSG.RankThree.Classical2
 open CFSG.StandardType.ClassicalPosition
 open CFSG.StandardType.ClassicalBlocks
 
-private lemma j1c_pairwise_commute {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {S : Set (GL ι K)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    (Units.val '' S : Set (Matrix ι ι K)).Pairwise Commute := by
-  rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-  show (s : Matrix ι ι K) * (s' : Matrix ι ι K) =
-    (s' : Matrix ι ι K) * (s : Matrix ι ι K)
-  rw [← Units.val_mul, ← Units.val_mul]
-  exact congrArg Units.val (hS s hs s' hs').eq
-
 private lemma j1c_prim_orthogonal {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {S : Set (GL ι K)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     {ε e e' : Matrix ι ι K}
@@ -31,7 +23,7 @@ private lemma j1c_prim_orthogonal {ι K : Type} [Fintype ι] [DecidableEq ι] [F
     (hne : e ≠ e') (hεe : ε = e + e') :
     e * e' = 0 ∧ e * ε = e ∧ e' * ε = e' := by
   let A : Subalgebra K (Matrix ι ι K) := Algebra.adjoin K (Units.val '' S)
-  have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K (j1c_pairwise_commute hS)
+  have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K (gbd_pairwise_commute hS)
   let : CommRing A := IsMulCommutative.instCommRing
   have heA : IsIdempotentElem (⟨e, he.1⟩ : A) := by
     rw [isIdempotentElem_iff]
@@ -70,7 +62,7 @@ private lemma j1c_fixed_prim_idem_eq {ι K : Type} [Fintype ι] [DecidableEq ι]
     (hfix : ∀ s ∈ S, (s : Matrix ι ι K) * e = e ∧ (s : Matrix ι ι K) * e' = e') :
     e = e' := by
   let A : Subalgebra K (Matrix ι ι K) := Algebra.adjoin K (Units.val '' S)
-  have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K (j1c_pairwise_commute hS)
+  have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K (gbd_pairwise_commute hS)
   let : CommRing A := IsMulCommutative.instCommRing
   have hP : ∀ x ∈ A, ∃ c : K, x * e = c • e ∧ x * e' = c • e' := by
     intro x hx
@@ -110,7 +102,7 @@ private lemma j1c_nontrivial_of_dual {ι K : Type} [Fintype ι] [DecidableEq ι]
     ∃ s ∈ S, (s : Matrix ι ι K) * ε ≠ ε := by
   by_contra h
   push Not at h
-  have hcommP := j1c_pairwise_commute hS
+  have hcommP := gbd_pairwise_commute hS
   let A : Subalgebra K (Matrix ι ι K) := Algebra.adjoin K (Units.val '' S)
   have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K hcommP
   let : CommRing A := IsMulCommutative.instCommRing

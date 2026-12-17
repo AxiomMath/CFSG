@@ -15,16 +15,6 @@ open CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.RootSystem
 variable {G : Type} [Group G] {R : Set (Subgroup G)} {K : Type*} [Group K] {A A₀ : Subgroup G}
   {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {Ψ : K →* G}
 
-private theorem conjSub_conjSub_inv_aux (X : Subgroup G) (g : G) :
-    conjSub (conjSub X g) g⁻¹ = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-private theorem commuting_conjSub_iff {X Y : Subgroup G} (g : G) :
-    Commuting (conjSub X g) (conjSub Y g) ↔ Commuting X Y := by
-  refine ⟨fun h => ?_, fun h => h.conjSub g⟩
-  have h1 := h.conjSub g⁻¹
-  rwa [conjSub_conjSub_inv_aux, conjSub_conjSub_inv_aux] at h1
-
 
 theorem exists_caseENode_highest (h : Hyp G R) (hA : A ∈ R)
     (hAne : sigmaSet R A ≠ lambdaSet R A) (hmax : IsSigmaMaximal R (centralGroup R A))
@@ -96,7 +86,7 @@ theorem exists_caseENode_highest (h : Hyp G R) (hA : A ∈ R)
   have hQσ : ∀ k, conjSub (Q k) (Ψ n₀) = P (σ k) := fun k => by
     rw [hQdef, map_conjSub_eq, hact _ (Φ.neg_mem _ (hk k)), map_neg, hσ k, neg_neg]
   have hCQ : ∀ k, Commuting C (Q k) ↔ σ k ≠ j := fun k => by
-    rw [← commuting_conjSub_iff (Ψ n₀), hCE, hQσ k, ne_eq, ← hj (σ k), not_not]
+    rw [← CGT.PushingUpLit.A78.commuting_conjSub_iff (Ψ n₀), hCE, hQσ k, ne_eq, ← hj (σ k), not_not]
   have hCP : ∀ k, Commuting C (P k) := fun k => hCU.mono le_rfl
     (Subgroup.map_mono (rootGroup_le_posUnipotent (hk k) (ht_single_pos k)))
   obtain ⟨hF', hFC, hAFC, hFlevi⟩ := CaseD4.commutator_props h hA hA₀ hC

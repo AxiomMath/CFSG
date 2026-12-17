@@ -154,7 +154,7 @@ theorem exists_sylow {P : Subgroup X} (hPL : P ≤ L) (hP : IsPGroup 2 P) :
       (sup_le hT₀N.le (zpowers_le.mpr (hLN h.mem)))
       (IsPGroup.to_sup_of_normal_left' hT₀N.isPGroup hz2 hzN)
     rw [← heq]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hT₀L : T₀ ≤ L := h.le_of_isPGroup hT₀N.le hT₀N.isPGroup
   have hT₀X : IsSylowOf 2 T₀ ⊤ := by
     obtain ⟨Q, hQ⟩ := hT₀N.isPGroup.exists_le_sylow
@@ -169,7 +169,7 @@ theorem exists_sylow {P : Subgroup X} (hPL : P ≤ L) (hP : IsPGroup 2 P) :
         refine lt_of_le_of_ne le_top fun hW => (ne_of_lt hlt) (le_antisymm hQ fun x hx => ?_)
         have : (⟨x, hx⟩ : (Q : Subgroup X)) ∈ T₀.subgroupOf (Q : Subgroup X) := hW ▸ mem_top _
         exact this
-      obtain ⟨y, hyN, hyT⟩ := IsConcreteLE.exists_of_lt
+      obtain ⟨y, hyN, hyT⟩ := exists_mem_notMem_of_lt
         (Group.normalizerCondition_of_isNilpotent (G := (Q : Subgroup X)) _ hW)
       have hyN' : (y : X) ∈ normalizer (T₀ : Set X) := by
         rw [mem_normalizer_iff]
@@ -191,7 +191,7 @@ theorem exists_sylow {P : Subgroup X} (hPL : P ≤ L) (hP : IsPGroup 2 P) :
         (IsPGroup.to_sup_of_normal_left' hT₀N.isPGroup hy2 (zpowers_le.mpr hyN'))
       have hyT₀ : (y : X) ∈ T₀ := by
         rw [← heq]
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
       exact hyT hyT₀
   have hPN : P ≤ N := hPL.trans hLN
   obtain ⟨B, hB, hPB⟩ : ∃ B : Subgroup X, IsSylowOf 2 B N ∧ P ≤ B := by
@@ -277,7 +277,7 @@ theorem isSylowOf_centralizer {u : X} (hu : u ∈ L) (hu2 : orderOf u = 2) {T : 
     have heq := hP.eq_of_le le_sup_left (sup_le hP.le (zpowers_le.mpr huC))
       (IsPGroup.to_sup_of_normal_left' hP.isPGroup hu2' huN)
     rw [← heq]
-    exact mem_sup_right (mem_zpowers u)
+    exact Subgroup.mem_sup_right (mem_zpowers u)
   obtain ⟨S, -, hSL, -⟩ := h.exists_sylow (zpowers_le.mpr hu) hu2'
   have hSX : IsSylowOf 2 (S : Subgroup X) ⊤ :=
     isSylowOf_iff.mpr ⟨le_top, S.isPGroup, by rw [relIndex_top_right]; exact S.not_dvd_index⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.FrameE78.Glue
 public import Certificates.Data.Kernel.FrameWholeK
 import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,7 +18,7 @@ theorem connK_sound {n m RP LV : ℕ} (h : connK n m RP LV = true) :
   have h1 := allN_iff.1 h a ha
   rw [orB_eq, Bool.or_eq_true] at h1
   rcases h1 with h1 | h1
-  · exact Or.inl (beqT.1 h1)
+  · exact Or.inl (beq_eq_true.1 h1)
   · right
     rw [strictB_eq] at h1
     by_contra hc
@@ -26,7 +28,7 @@ theorem connK_sound {n m RP LV : ℕ} (h : connK n m RP LV = true) :
       refine allN_iff.2 fun p hp => ?_
       cases e1 : Nat.blt (vget LV p) (vget LV a)
       · rfl
-      · rw [beqT.2 (hc p hp (bltT.1 e1))]
+      · rw [beq_eq_true.2 (hc p hp (blt_eq_true.1 e1))]
         rfl
     have h3 : notB (allN m (fun p => notB (bAnd(Nat.blt (vget LV p) (vget LV a),
         notB (Nat.beq (FrameE78.bf n RP p a) 0))))) = true := h1

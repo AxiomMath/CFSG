@@ -27,7 +27,7 @@ theorem isLThreeTwo_map_equiv {K G : Type} [Group K] [Group G] (e : K ≃* G) (Y
     exact Subgroup.sSup_normal _ fun _ hN => hN.1
   exact isLThreeTwo_of_mulEquiv
     (QuotientGroup.congr (CFSG.pCore 2 ↥Y) (CFSG.pCore 2 ↥(Y.map e.toMonoidHom)) eY
-      (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eY)).symm hY
+      (pCore_map_iso 2 eY)).symm hY
 
 @[expose] def OvergroupL32Core (G : Type) [Group G] [Finite G] : Prop :=
   (∀ X : Subgroup G, IsPGroup 3 X → IsCyclic X) →
@@ -77,7 +77,7 @@ theorem overgroupL32Core_SL3 (hq : Nat.card F % 3 = 2) (h5 : 5 ≤ Nat.card F)
     have hsY : Group.IsSolvable ↥(Y.map cg) :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hYW')
         (Subgroup.inclusion_injective hYW')
-    exact CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5.isPSolvable_of_isSolvable Nat.prime_three hsY
+    exact HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three hsY
   have hidx : (W.map cg).index = W.index := Subgroup.index_map_equiv W (MulAut.conj g)
   have hlev : ∀ X : GL (Fin 2) F,
       (X : Matrix (Fin 2) (Fin 2) F) * cMat = cMat * (X : Matrix (Fin 2) (Fin 2) F) →

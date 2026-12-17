@@ -1,9 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofTypeC
-import CFSG.RankThree.PartTwo.Sec15.KL3FactsProofTools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
 import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCountP27
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -206,10 +207,10 @@ theorem exists_typeC_of_pgl_nonabelian (hK : PiField π p f K) (hq : ModThree π
     exact this.symm
   have hconj : ∀ g : GL (Fin 3) K, ProjGenLinGroup.mk g ∈ R →
       ∃ s : Kˣ, g * Y * g⁻¹ = GeneralLinearGroup.scalar (Fin 3) s * Y := fun g hg =>
-    Sec15.KL3FactsProof.exists_scalar_of_mk_commute (hYc _ hg)
+    exists_conj_of_mk_comm (hYc _ hg)
   have hcube : ∀ g : GL (Fin 3) K, ProjGenLinGroup.mk g ∈ R → g ^ 3 ∈ StatedScalars (Fin 3) K := by
     intro g hg
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', map_pow]
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, map_pow]
     exact hR3 _ hg
   obtain ⟨sA, hsA⟩ := hconj A hAR
   obtain ⟨sB, hsB⟩ := hconj B hBR
@@ -222,7 +223,7 @@ theorem exists_typeC_of_pgl_nonabelian (hK : PiField π p f K) (hq : ModThree π
   have hYL : Y ∈ slPi π 3 (p ^ f) K :=
     (mem_slPi_iff hπ).mpr ⟨hYH, by rw [← GeneralLinearGroup.val_det_apply, hdetY, Units.val_one]⟩
   have hYZ : Y ∉ zPi π 3 (p ^ f) K := fun h =>
-    hY1 (KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_mem_zPi hK hq hτ hτ1 h))
+    hY1 (Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_mem_zPi hK hq hτ hτ1 h))
   obtain ⟨bb, d, hbli, hd, hbz⟩ := exists_regular_eigenbasis hK hq hYL hYZ hY3
   have key : ∃ g₀ : GL (Fin 3) K, g₀ ∈ glPi π 3 (p ^ f) K ∧ ProjGenLinGroup.mk g₀ ∈ R ∧
       g₀ * Y = Y * g₀ ∧ ∃ r ∈ R, ProjGenLinGroup.mk g₀ * r ≠ r * ProjGenLinGroup.mk g₀ := by
@@ -319,7 +320,7 @@ theorem exists_typeC_of_pgl_nonabelian (hK : PiField π p f K) (hq : ModThree π
     ext y
     simp only [MonoidHom.mem_ker, MonoidHom.coe_comp, Function.comp_apply,
       Subgroup.coe_subtype, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      KFacts.mk_eq_one_iff_mem_statedScalars']
+      Sec4.mk_eq_one_iff_mem_statedScalars]
   have h1 := card_range_eq_of_ker_eq _ _ hker
   rw [MonoidHom.range_comp, MonoidHom.range_comp, Subgroup.range_subtype] at h1
   rw [← h1]

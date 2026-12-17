@@ -22,7 +22,7 @@ theorem fixCount_eq_of_imgCheckW {t : ℕ} {X : ℕ → ℕ} (hinv : invPair t t
   have hneg : ∀ w : Vec12, -w = w := fun w => funext fun i => ZMod.neg_eq_self_mod_two (w i)
   let f : Vec12 →ₗ[ZMod 2] Vec12 := Matrix.toLin' (toMatK t + 1)
   have hf : ∀ v, f v = toMatK t *ᵥ v + v := fun v => by
-    simp only [f, Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec]
+    simp only [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.one_mulVec]
   have hker : ∀ v, v ∈ LinearMap.ker f ↔ v ∈ fixM (toMatK t) := by
     intro v
     rw [LinearMap.mem_ker, hf, fixM, Set.mem_ofPred_eq, add_eq_zero_iff_eq_neg, hneg]

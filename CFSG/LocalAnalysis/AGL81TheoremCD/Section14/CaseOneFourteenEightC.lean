@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.LocalAnalysis.AGL81TheoremCD.CStarGenRank
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15O82
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -364,12 +365,12 @@ private theorem stronglyPEmbedded_and_perfect_of_caseOneCtx {M H E Q J R T : Sub
     exact h1.trans (Subgroup.card_subgroup_dvd_card E)
   have hPne : (P : Subgroup G) ≠ ⊥ := Sylow.ne_bot_of_dvd_card P hpG
   have hMne : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top c.choice.cstar.nonab M
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top c.choice.cstar.nonab M
       c.choice.maxLocal.1
   have hstrong : CFSG.RankThree.PartOne.IsStronglyPEmbedded p M :=
     (CFSG.LocalAnalysis.RankThreeUC.gamma_one_le_iff_isStronglyPEmbedded hPM hMne hPne).mp hΓ
   have hperf : commutator G = ⊤ :=
-    CFSG.LocalAnalysis.RankThreeUC.commutator_eq_top_of_standing c.choice.cstar.nonab
+    commutator_eq_top_of_nonabelian c.choice.cstar.nonab
   exact ⟨hstrong, hperf⟩
 
 private theorem quotient_component_data {M L : Subgroup G} {p : ℕ} (hp1 : 1 < p)
@@ -424,7 +425,7 @@ theorem CaseOneCtx.fourteenEight_five
   obtain ⟨x, hxpow, hxout⟩ := exists_pElement_not_mem_of_pRank hp_prime hmbar hrankLbar
   have : IsSimpleGroup G := c.choice.cstar.simple
   have hMne : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top c.choice.cstar.nonab M
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top c.choice.cstar.nonab M
       c.choice.maxLocal.1
   have hKGroup : CFSG.Open.IsKGroup X :=
     (c.choice.cstar.kProper.isKGroup M hMne).quotient (CFSG.pPrimeCore 3 ↥M)

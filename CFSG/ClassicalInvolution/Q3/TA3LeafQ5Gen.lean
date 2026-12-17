@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDefs
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQuot
 public import CFSG.ClassicalInvolution.SmallCases.NobqSmall
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -21,14 +22,9 @@ theorem smallSimpleLeaf_of_noQ8Datum {P : ∀ (F : Type) [Group F], Prop}
     (h : ∀ (F : Type) [Group F], P F → NoQ8Datum F) : SmallSimpleLeaf P := by
   intro Y _ _ _ _ hnab hG hPF R S t hd hc _
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hG R S t hd hc.1
-
-theorem smallSimpleLeaf_of_split {P Q₃ Q : ∀ (F : Type) [Group F], Prop}
-    (hsplit : ∀ (F : Type) [Group F], P F → Q₃ F ∨ Q F) (h₃ : SmallSimpleLeaf Q₃)
-    (h : SmallSimpleLeaf Q) : SmallSimpleLeaf P :=
-  fun Y _ _ _ hA hnab hG hPF => (hsplit _ hPF).elim (h₃ Y hA hnab hG) (h Y hA hnab hG)
+    (centralizer_genFittingFStar_eq_bot hnab) hG R S t hd hc.1
 
 section Outer
 

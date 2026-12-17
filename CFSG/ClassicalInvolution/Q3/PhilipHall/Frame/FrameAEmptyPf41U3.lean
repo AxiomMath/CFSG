@@ -31,7 +31,7 @@ theorem layerU3_normalizer {H : Subgroup T} {g : T} (hg : g ∈ Subgroup.normali
     g ∈ Subgroup.normalizer (layerU3 H : Set T) := by
   have key : conjSub g (layerU3 H) ≤ layerU3 H := by
     unfold layerU3
-    rw [conjSub_sup g, Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer hg]
+    rw [Sec7.conjSub_sup_eq g, Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer hg]
     refine sup_le_sup_right ?_ _
     have hH : conjSub g H = H := mem_normalizer_iff_conjSub_eq.mp hg
     have : conjSub g ⁅H, H⁆ = ⁅conjSub g H, conjSub g H⁆ := Subgroup.map_commutator _ _ _

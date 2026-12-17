@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangUnitFix
 public import CFSG.LieType.Steinberg.CentralExt.HermitianBasis
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -52,16 +53,6 @@ theorem exists_unit_norm_prod [Finite K] {σ bar : K ≃+* K} (hbar : IsUnitaryI
     exact (mul_inv_eq_iff_eq_mul₀ hbρ0).2 hcρ.symm
 
 variable {d : ℕ}
-
-theorem conjTr_conjTr' (bar : K ≃+* K) (hbb : ∀ x, bar (bar x) = x) (M : Matrix (Fin d) (Fin d) K) :
-    conjTr bar (conjTr bar M) = M := by
-  ext i j
-  simp [conjTr, hbb]
-
-theorem conjTr_smul' (bar : K ≃+* K) (c : K) (M : Matrix (Fin d) (Fin d) K) :
-    conjTr bar (c • M) = bar c • conjTr bar M := by
-  ext i j
-  simp [conjTr]
 
 theorem map_conjTr (bar σ : K ≃+* K) (hcomm : ∀ x, σ (bar x) = bar (σ x)) (M : Matrix (Fin d) (Fin d) K) :
     (conjTr bar M).map σ = conjTr bar (M.map σ) := by
@@ -147,13 +138,6 @@ theorem exists_fixed_orthonormal {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK :
   rw [h1]
   simpa using h2
 
-theorem coe_scalar_mul (l : Kˣ) (A : GL (Fin d) K) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) l * A : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
-      (l : K) • (A : Matrix (Fin d) (Fin d) K) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  ext i j
-  simp [Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.mul_apply]
-
 theorem exists_unitary_cocycle {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : Nat.card K = p ^ e)
     {σ bar : K ≃+* K} (hbar : IsUnitaryInvolution bar) (hcomm : ∀ x, σ (bar x) = bar (σ x))
     (hodd : Odd (orderOf σ)) [NeZero d] (A : GL (Fin d) K) {μ c : K} (hμ : bar μ = μ) (hμ0 : μ ≠ 0)
@@ -179,7 +163,7 @@ theorem exists_unitary_cocycle {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : N
     exact (inv_ne_zero hμ0) hl₁.symm
   set A₁ : Matrix (Fin d) (Fin d) K := l₁ • Am with hA₁
   have hA₁iso : conjTr bar A₁ * A₁ = 1 := by
-    rw [hA₁, conjTr_smul' bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hA, smul_smul, hl₁,
+    rw [hA₁, LocalAnalysis.RankThreeUC.qd_conjTr_smul bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hA, smul_smul, hl₁,
       inv_mul_cancel₀ hμ0, one_smul]
   have hdet : Am.det ≠ 0 := A.det_ne_zero
   have hA₁det : A₁.det ≠ 0 := by
@@ -193,7 +177,7 @@ theorem exists_unitary_cocycle {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : N
   have hc₁σ : σ c₁ = c₁ := fixed_of_Ai_scalar σ A₁ hA₁det c₁ hAi₁
   have hc₁n : bar c₁ * c₁ = 1 := by
     have h := conjTr_Ai_mul bar σ hcomm A₁ hA₁iso m
-    rw [hAi₁, conjTr_smul' bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, conjTr_one,
+    rw [hAi₁, LocalAnalysis.RankThreeUC.qd_conjTr_smul bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, conjTr_one,
       Matrix.one_mul] at h
     have := congrFun (congrFun h 0) 0
     simpa using this
@@ -206,14 +190,14 @@ theorem exists_unitary_cocycle {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : N
   have hl : t⁻¹ * l₁ ≠ 0 := mul_ne_zero (inv_ne_zero ht0) hl₁0
   set A₂g : GL (Fin d) K := Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 (t⁻¹ * l₁) hl) * A with hA₂g
   have hA₂ : (A₂g : Matrix (Fin d) (Fin d) K) = t⁻¹ • A₁ := by
-    rw [hA₂g, coe_scalar_mul, Units.val_mk0, hA₁, smul_smul]
+    rw [hA₂g, val_scalar_mul_eq_smul, Units.val_mk0, hA₁, smul_smul]
   have hAi₂ : Ai σ (A₂g : Matrix (Fin d) (Fin d) K) m = 1 := by
     rw [hA₂, Ai_smul, hAi₁, smul_smul]
     have : ∏ i ∈ Finset.range m, (σ ^ i) t⁻¹ = c₁⁻¹ := by
       simp only [map_inv₀, Finset.prod_inv_distrib, htN]
     rw [this, inv_mul_cancel₀ hc₁0, one_smul]
   have hA₂iso : conjTr bar (A₂g : Matrix (Fin d) (Fin d) K) * (A₂g : Matrix (Fin d) (Fin d) K) = 1 := by
-    rw [hA₂, conjTr_smul' bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hA₁iso]
+    rw [hA₂, LocalAnalysis.RankThreeUC.qd_conjTr_smul bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hA₁iso]
     have : bar t⁻¹ * t⁻¹ = 1 := by
       rw [map_inv₀, ← mul_inv, htn, inv_one]
     rw [this, one_smul]
@@ -239,7 +223,7 @@ theorem exists_unitary_cocycle {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : N
           rw [conjTr_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (conjTr bar (A₂g : Matrix (Fin d) (Fin d) K)),
             hA₂iso, Matrix.one_mul]
       _ = H := by rw [← hBm']
-  have hHherm : conjTr bar H = H := by rw [hH, conjTr_mul, conjTr_conjTr' bar hbb]
+  have hHherm : conjTr bar H = H := by rw [hH, conjTr_mul, LocalAnalysis.RankThreeUC.qd_conjTr_conjTr bar hbb]
   have hHdet : H.det ≠ 0 := by
     rw [hH, Matrix.det_mul]
     refine mul_ne_zero ?_ Bg.det_ne_zero
@@ -264,7 +248,7 @@ theorem exists_unitary_cocycle {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : N
         _ = ((W⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) := by rw [hWiso, Matrix.one_mul]
     have h2 : conjTr bar ((W⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
         (W : Matrix (Fin d) (Fin d) K) := by
-      rw [← h1, conjTr_conjTr' bar hbb]
+      rw [← h1, LocalAnalysis.RankThreeUC.qd_conjTr_conjTr bar hbb]
     rw [h2, ← Units.val_mul, mul_inv_cancel, Units.val_one]
   · rw [inv_inv, map_inv]
     exact eq_mul_inv_of_mul_eq hWσ

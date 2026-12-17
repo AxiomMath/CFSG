@@ -120,3 +120,29 @@ theorem anyK_iff {f : ℕ → Bool} {L : List ℕ} : anyK f L = true ↔ ∃ a �
     simp
 
 end CFSG.Permutation.FinPack
+
+end
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.Alt7KleinHypK
+
+public theorem _root_.CFSG.Quasithin.H13.VolI.A7WordsK.hn7 : 7 ≤ 16 := by norm_num
+
+end CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.Alt7KleinHypK
+
+namespace CFSG.Quasithin.S146D6K
+open Equiv
+open CFSG.Permutation.FinPack
+
+public theorem _root_.CFSG.GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 (σ : Perm (Fin 6)) (i : Fin 6) : rd (enc σ) i = σ i := rd_enc (by norm_num) σ i
+
+end CFSG.Quasithin.S146D6K
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3A2K
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S3A2K
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK
+
+public theorem hn5 : (5 : ℕ) ≤ 16 := by norm_num
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK

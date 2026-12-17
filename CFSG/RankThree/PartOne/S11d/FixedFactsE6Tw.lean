@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S11c.Sec66E6Tw
 public import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalTwistedE6Main
 public import CFSG.SignalizerFunctorTheorem.NonLocal.TwistedE6Small
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,7 +17,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley SteinbergBT CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic)
 open CFSG.RankThree.Classical2 (twisted_E6_full_rational_fixed_group_order)
 
@@ -111,11 +113,11 @@ theorem tagFixedFacts_twistedE6 :
   obtain ⟨κ, hκdef⟩ : ∃ κ, φ ^ (2 * f') = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ 2 ^ (2 * f') := fun c => by
     rw [← hκdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   obtain ⟨T₁, hTdef⟩ : ∃ T₁, φ ^ f' = T₁ := ⟨_, rfl⟩
   have hT : ∀ c, T₁ c = c ^ 2 ^ f' := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   set σ₀ : fixSubfield κ ≃+* fixSubfield κ := fixSubfieldRestrict T₁ κ with hσ₀def
   have hσ₀ : ∀ c : fixSubfield κ, (σ₀ c : K) = (c : K) ^ 2 ^ f' := fun c => by
     rw [hσ₀def, coe_fixSubfieldRestrict, hT]
@@ -145,7 +147,7 @@ theorem tagFixedFacts_twistedE6 :
     push Not at hnc
     exact hnc
   have hNperf : Group.IsPerfect ↥N :=
-    have : Group.IsPerfect ↥J := isPerfect_of_simple_nonabelian hnc'
+    have : Group.IsPerfect ↥J := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc'
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJC).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hJC).symm.surjective
   have hZk : Subgroup.center (twistedE6RootGroup (fixSubfield κ) σ₀) = ⊥ :=
@@ -204,6 +206,6 @@ theorem tagFixedFacts_twistedE6 :
   have hΓφ : fixSub (MulAut.congr φ' α) = Γ := by rw [hφα, hfix_eq]
   exact fixedFacts_of_iso_of_eq φ' α hM hf₀ Γ N hΓφ hNΓ hNnormal hNperf hsolv hNL
     (hPq p hp (by omega)) (Or.inl (hPq 2 Nat.prime_two (by norm_num)))
-    (Or.inl (lieModel_of_mulEquiv eN.symm hXmodel))
+    (Or.inl (LieModel.of_mulEquiv eN.symm hXmodel))
 
 end CFSG.RankThree.PartOne.FieldFix

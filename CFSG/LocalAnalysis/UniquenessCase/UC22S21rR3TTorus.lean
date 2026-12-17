@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rHpCartan
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -56,7 +60,7 @@ theorem uc22r3t_theta_ne_one_of_mem {M L : Subgroup G} (hL : L ∈ calC M) {q : 
       rw [← h2, ← hn]
       exact orderOf_dvd_natCard _
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h3))
-  rw [uc22r3t_theta_eq_conj hxL hxn]
+  rw [inducedQuotInfAut_eq_conj_piBarInf hxL hxn]
   rintro h1
   apply hne
   have hmem : piBarInf L ⟨x, hxL⟩ ∈ center (BarInf L ⧸ center (BarInf L)) := by
@@ -73,7 +77,7 @@ theorem uc22r3t_exists_swap_mem_T {D : Data G} {L K : Subgroup G}
     (hne : K ≠ L) (hset : conjSetOf D.M L = {L, K}) (hTL : ¬ D.T ≤ normalizer (L : Set G)) :
     ∃ t ∈ D.T, L.map (MulAut.conj t).toMonoidHom = K ∧
       K.map (MulAut.conj t).toMonoidHom = L := by
-  obtain ⟨t, htT, htN⟩ := IsConcreteLE.not_le_iff_exists.1 hTL
+  obtain ⟨t, htT, htN⟩ := not_le_iff_exists_mem_notMem.1 hTL
   have htM : t ∈ D.M := D.sylowM.le htT
   have hLt : L.map (MulAut.conj t).toMonoidHom = K := by
     have hmem : L.map (MulAut.conj t).toMonoidHom ∈ conjSetOf D.M L := ⟨t, htM, rfl⟩
@@ -122,24 +126,10 @@ theorem uc22r3t_conj_eq_one_iff {M L : Subgroup G} (hL : L ∈ calC M) {q : ℕ}
   · rintro rfl
     exact map_one _
 
-omit [Finite G] in
-theorem uc22r3t_conjClosure_eq_sup {M L K : Subgroup G} (hset : conjSetOf M L = {L, K}) :
-    conjClosure M L = L ⊔ K := by
-  have hL : L ∈ conjSetOf M L := by rw [hset]; simp
-  have hK : K ∈ conjSetOf M L := by rw [hset]; simp
-  refine le_antisymm ?_ (sup_le (le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf M L) => A) L hL
-    le_rfl) (le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf M L) => A) K hK le_rfl))
-  refine iSup₂_le fun A hA => ?_
-  rw [hset] at hA
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hA
-  rcases hA with rfl | rfl
-  · exact le_sup_left
-  · exact le_sup_right
-
 theorem uc22r3t_mem_pCore_of_theta_eq_one {M L : Subgroup G} (hL : L ∈ calC M) {q : ℕ}
     (hSz : IsSz (Bar2 L) q) {a : G} (haL : a ∈ L) (han : a ∈ normalizer (L : Set G))
     (hθ : inducedQuotInfAut L a han = 1) : a ∈ pCoreOf 2 L := by
-  rw [uc22r3t_theta_eq_conj haL han] at hθ
+  rw [inducedQuotInfAut_eq_conj_piBarInf haL han] at hθ
   have hpi : piBarInf L ⟨a, haL⟩ = 1 := (uc22r3t_conj_eq_one_iff hL hSz).1 hθ
   have hmem : (⟨a, haL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
     rw [← solvableRadical_eq_pCore_of_center_bar2_eq_bot hL.2.2
@@ -155,7 +145,7 @@ theorem uc22r3t_mem_normalizer_inf_of_mem_conjClosure {M L K : Subgroup G} (hL :
   have hKL : K ≤ normalizer (L : Set G) := uc22p22u_calC_normalizes hL hK (Ne.symm hne)
   have hxmem : x ∈ (L : Set G) * (K : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right L K hLK,
-      ← uc22r3t_conjClosure_eq_sup hset]
+      ← PartTwo.Inputs1719.FourteenEight.conjClosure_eq_sup_of_conjSetOf_eq hset]
     exact hx
   obtain ⟨l, hl, k, hk, rfl⟩ := Set.mem_mul.1 hxmem
   exact ⟨(normalizer (L : Set G)).mul_mem (Subgroup.le_normalizer hl) (hKL hk),
@@ -167,9 +157,9 @@ private theorem uc22r3t_theta_eq_one_of_mul_mem {M L K : Subgroup G} (hL : L ∈
     (hkn : k ∈ normalizer (L : Set G)) (hmuln : l * k ∈ normalizer (L : Set G))
     (hθ : inducedQuotInfAut L (l * k) hmuln = 1) : l ∈ pCoreOf 2 L := by
   have hθl : inducedQuotInfAut L l hln = 1 := by
-    rw [uc22r3t_theta_eq_conj hlL hln]
+    rw [inducedQuotInfAut_eq_conj_piBarInf hlL hln]
     have hm := inducedQuotInfAut_mul L hln hkn hmuln
-    rw [hm, uc22r3t_theta_eq_conj hlL hln,
+    rw [hm, inducedQuotInfAut_eq_conj_piBarInf hlL hln,
       uc22r3t_theta_eq_one_of_mem_ne hL hK (Ne.symm hne) hkK hkn, mul_one] at hθ
     exact hθ
   exact uc22r3t_mem_pCore_of_theta_eq_one hL hSz hlL hln hθl
@@ -217,7 +207,7 @@ theorem uc22r3t_theta_conj_ne_one {M L K : Subgroup G} (hL : L ∈ calC M) (hK :
   have hLK : L ≤ normalizer (K : Set G) := uc22p22u_calC_normalizes hK hL hne
   have hxmem : x ∈ (L : Set G) * (K : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right L K hLK,
-      ← uc22r3t_conjClosure_eq_sup hset]
+      ← PartTwo.Inputs1719.FourteenEight.conjClosure_eq_sup_of_conjSetOf_eq hset]
     exact hxX
   obtain ⟨l, hlL, k, hkK, rfl⟩ := Set.mem_mul.1 hxmem
   have hln : l ∈ normalizer (L : Set G) := Subgroup.le_normalizer hlL
@@ -227,14 +217,14 @@ theorem uc22r3t_theta_conj_ne_one {M L K : Subgroup G} (hL : L ∈ calC M) (hK :
   have hℓO : t * k * t⁻¹ ∈ pCoreOf 2 L :=
     uc22r3t_theta_conj_mem_pCore hL hK hne hSz hlL hkK hLt hKt hyn hyθ
   have hℓM : t * k * t⁻¹ ∈ pCoreOf 2 M :=
-    (uc22ine229_pCoreOf_le_of_isSubnormal hL.1) hℓO
+    (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.1) hℓO
   have hkO : k ∈ pCoreOf 2 M := by
-    have h1 := uc22p21c_conj_mem_pCoreOf_self (K := M) (M.inv_mem htM) hℓM
+    have h1 := Quasithin.H13.kzPCoreOfConj_kz3 (N := M) (M.inv_mem htM) hℓM
     convert h1 using 1
     group
-  have hlM : l ∈ pCoreOf 2 M := (uc22ine229_pCoreOf_le_of_isSubnormal hL.1) hlO
+  have hlM : l ∈ pCoreOf 2 M := (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.1) hlO
   have hxO : l * k ∈ pCoreOf 2 M := (pCoreOf 2 M).mul_mem hlM hkO
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (uc22p21c_isPGroup_pCoreOf M)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (Quasithin.H13.I1277.pcore_isPGroup M)
   have hdvd : r ∣ 2 ^ n := by
     have h1 : orderOf (l * k) ∣ Nat.card ↥(pCoreOf 2 M) :=
       Subgroup.orderOf_dvd_natCard (pCoreOf 2 M) hxO
@@ -252,7 +242,7 @@ theorem uc22r3t_exists_rElt_of_le_normalizer {D : Data G}
   have hr2 : r ≠ 2 := uc22ine229_ne_two hqodd hrq
   obtain ⟨x, hxL, hxo, hxT⟩ :=
     uc22ine229_exists_mem_normalizer_of_isSz D.sylowM.isPGroup hTL
-      (uc22p2214_isSylowOf_inf D.sylowM hL.1) hSz hqodd dvd_rfl hr hrq
+      (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) hSz hqodd dvd_rfl hr hrq
   have hxn : x ∈ normalizer (L : Set G) := Subgroup.le_normalizer hxL
   have hxX : x ∈ conjClosure D.M L :=
     le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf D.M L) => A) L
@@ -345,7 +335,7 @@ theorem uc22r3t_split {D : Data G} {H₁ H₂ : Subgroup G} (hH₁ : H₁ ∈ hS
   have hsolvR : Group.IsSolvable ↥R := CFSG.GorensteinWalter.isSolvable_of_isPGroup hR
   have hsolv : Group.IsSolvable ↥(R ⊔ D.T) := by
     rw [sup_comm]
-    exact CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hRT hsolvT hsolvR
+    exact RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hRT hsolvT hsolvR
   have hodd : Odd (Nat.card R) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hR
     rw [hn]

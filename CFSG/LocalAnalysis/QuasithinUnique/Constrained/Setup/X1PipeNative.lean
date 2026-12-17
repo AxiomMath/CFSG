@@ -173,3 +173,19 @@ instance (N : Nat) (blocks : Array (Array Bool)) : Decidable (shapeOK N blocks) 
   unfold shapeOK; infer_instance
 
 end CFSG.QuasithinUnique.Setup.X1
+
+end
+
+namespace CFSG.KC.LQT.PPC
+open CFSG.QuasithinUnique.Setup.X1
+
+public theorem blocksOf_getD' (ROm : List (Array Nat)) (N : Nat) (Aa Ab par gen : Array Nat)
+    (xs : Array (List Nat)) {h : Nat} (hh : h < xs.size) :
+    (blocksOf ROm N Aa Ab par gen xs).getD h #[] =
+      bfsVis N (gensOm ROm N Aa Ab par gen (xs.getD h [])) 0 := by
+  unfold blocksOf
+  rw [Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?, Array.getElem?_map,
+    Array.getElem?_eq_getElem hh]
+  rfl
+
+end CFSG.KC.LQT.PPC

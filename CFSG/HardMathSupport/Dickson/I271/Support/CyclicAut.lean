@@ -7,6 +7,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,12 +30,6 @@ theorem coe_glToEnd'_scalar (u : Fˣ) :
   ext v i
   simp [glToEnd', Matrix.GeneralLinearGroup.coe_toLin, Matrix.GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply, Matrix.mulVec_diagonal]
-
-omit hp in
-theorem pow_prime_eq_self (hF : Nat.card F = p) (x : F) : x ^ p = x := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [← hF, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card x
 
 omit [Finite F] in
 theorem exists_scalar_of_mk_eq_one {g : GL (Fin 2) F} (h : Matrix.ProjGenLinGroup.mk g = 1) :
@@ -66,7 +62,7 @@ theorem pgl2_eq_bot_of_normalized (hF : Nat.card F = p) (hp5 : 5 ≤ p) [CharP F
     intro a
     rw [← map_pow]
     congr 1
-    exact Units.ext (pow_prime_eq_self hF (a : F))
+    exact Units.ext (pow_card_eq hF (a : F))
   have hgp : g ^ p = 1 := by
     have hc : Commute (Matrix.GeneralLinearGroup.scalar (Fin 2) s⁻¹) g₀ :=
       Matrix.GeneralLinearGroup.scalar_commute s⁻¹ g₀
@@ -137,11 +133,6 @@ section Aut
 
 variable {F : Type} [Field F] [Finite F] {p : ℕ} [hp : Fact p.Prime]
 
-theorem conj_congr {G H : Type*} [Group G] [Group H] (ε : G ≃* H) (g : G) :
-    MulAut.congr ε (MulAut.conj g) = MulAut.conj (ε g) := by
-  ext x
-  simp [MulAut.congr, MulAut.conj_apply]
-
 theorem pgl2InnerAut_toPGL (hodd : IsOddPrimePower (Nat.card F)) (hcard : 3 < Nat.card F)
     (u : PSL2 F) : pgl2InnerAutPSL2 F hodd hcard (Matrix.ProjectiveSpecialLinearGroup.toPGL u) =
       MulAut.conj u := by
@@ -205,7 +196,7 @@ theorem kdHallHigmanL2_holds :
       intro t'
       rw [hT₀, Subgroup.mem_map_equiv]
       simp
-    rw [key, key, map_mul, map_mul, map_inv, conj_congr]
+    rw [key, key, map_mul, map_mul, map_inv, congr_conj_eq]
     simpa using Subgroup.mem_normalizer_iff.1 hnorm (MulAut.congr ε t)
   have hT₀bot := hh_psl2 hF hp5 (ε.symm u) hu₀ T₀ (by rwa [hcard]) hnorm₀
   rw [eq_bot_iff]

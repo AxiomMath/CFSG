@@ -9,7 +9,7 @@ namespace CFSG.ClassicalInvolution.RouteD.Gaps
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthogonal QuadraticMap
 open CFSG.LieType.Universal.Spin CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.Generic (Commutes conjSub fundamentalSubgroups)
-open CFSG.ClassicalInvolution.ModelFacts (map_conj_map map_longSL2_range La_range_eq_map_conj)
+open CFSG.ClassicalInvolution.ModelFacts (map_longSL2_range La_range_eq_map_conj)
 open scoped MatrixGroups commutatorElement
 
 section Commute
@@ -116,7 +116,7 @@ theorem rootSL2_conj_mem_gen (hq : 4 ≤ p ^ f) {𝓕 : Set (Subgroup (spinGroup
     Frame.map_La _ hg A
   have himg : ((rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom).map
       (spinAction Q) = ((F₀.toFrame hij s t).map hg).La.range := by
-    rw [La_range_eq_map_conj hLa, map_conj_map]
+    rw [La_range_eq_map_conj hLa, k330c_map_conj_map]
     congr 1
     exact map_longSL2_range F₀ hij s t
   have hL : ((rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom).map
@@ -125,7 +125,7 @@ theorem rootSL2_conj_mem_gen (hq : 4 ≤ p ^ f) {𝓕 : Set (Subgroup (spinGroup
     exact ⟨_, IsFundamental.of_frame ((F₀.toFrame hij s t).map hg)⟩
   obtain ⟨R, hR, hRe⟩ := cq.surj _ hL
   have hperf := rootSL2_map_conj_perfect_gen hq F₀ a b ha hb hab s t x
-  have hRR := CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q)
+  have hRR := StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q)
     cq.ker_le (cq.perf R hR) hperf hRe
   rw [← hRR]
   exact hR

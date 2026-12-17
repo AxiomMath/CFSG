@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveLayer.PrintFam
 public import CFSG.Quasithin.Background.RonanE111Diag
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem eTwoPrint_of_semiFam {Q : Type} [Group Q] [Finite Q] {𝒟 : Set (Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hR := E111R.solvableRadical_eq h𝒟 hEn hC
   set π := QuotientGroup.mk' (CFSG.solvableRadical Q) with hπ
-  have h2 := E111R.pow_mem_of_sup hEn hEB hB₀
+  have h2 := pow_mem_of_sup hEn hEB hB₀
   refine ⟨?_, ?_, ?_, D₀.map π, E111R.isComponent_map h𝒟 hEn hC hD₀, ?_, ?_⟩
   · rw [hR]
     refine ⟨_, ⟨le_rfl, hC, by rw [Subgroup.relIndex_self]; norm_num⟩, ?_⟩
@@ -118,7 +119,7 @@ private theorem diagK_centralizer_isPGroup_diagP [Finite G] {X T A S C : Subgrou
   set E := E111R.diagE T A S C h.diagComm with hE
   intro x
   have hx : (x : ↥K) ∈ Subgroup.centralizer ((E.subgroupOf K : Subgroup ↥K) : Set ↥K) := x.2
-  rw [E111R.mem_centralizer_subgroupOf_iff h.diagE_le_diagK] at hx
+  rw [C58.mem_centralizer_subgroupOf_iff' h.diagE_le_diagK] at hx
   obtain ⟨m, hm⟩ := h.isPGroup_inf_centralizer ⟨((x : ↥K) : G), (x : ↥K).2, hx⟩
   refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
   simpa using congrArg Subtype.val hm
@@ -178,7 +179,7 @@ private theorem diagK_case_diagP [Finite G] {X T A S C : Subgroup G}
   have hdK : E111R.diagSub S C h.diagComm ≤ K := h.diag_le_diagE.trans h.diagE_le_diagK
   rcases hcase with h1 | ⟨h1, h2⟩
   · left
-    rw [E111R.commutator_subgroupOf hdK h.A_le_diagK, ← h1]
+    rw [c23ne_subgroupOf_commutator hdK h.A_le_diagK, ← h1]
   · right
     refine ⟨fun hle => h1 fun a ha => ?_, h2⟩
     have h3 := hle (Subgroup.mem_subgroupOf.mpr ha :
@@ -271,7 +272,7 @@ theorem exists_memberG_comp [Finite G] {X T : Subgroup G}
       by_contra hc
       push Not at hc
       exact hZ1 ((Subgroup.eq_bot_iff_forall Z).mpr hc)
-    have hZe := E111R.isElemAbelian_of_le hA hZA
+    have hZe := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hZA
     obtain ⟨C, hCZ, hCz, hCzZ⟩ := E111R.exists_compl hZe (Subgroup.zpowers_le.mpr hzZ)
     have hidx := E111R.relIndex_eq_two hA hZA hZV inf_le_left hzZ hz1 hCZ hCz hCzZ hZVA
     have hset : E111R.DiagSetting X T A S C :=

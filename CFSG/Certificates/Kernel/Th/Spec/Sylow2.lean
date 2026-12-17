@@ -80,7 +80,7 @@ private theorem mark_pcSub (D : Sylow2Data)
   have hstart : ∀ k, marked 4845166530511870126718976 k = true →
       RegIn U D.ThS_RBp2 k := by
     intro k hkmark
-    rw [marked_iff] at hkmark
+    rw [ThU.marked_iff] at hkmark
     have hk83 : k < 83 := by
       by_contra hge
       have hle : 2 ^ 83 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Der6DAux
 public import CFSG.Quasithin.Background.A3StructureBasic
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -28,7 +29,7 @@ namespace Der6D
 variable {G : Type} [Group G] [Finite G]
 
 noncomputable def oTwoQuotEquiv (L : Subgroup G) : OTwoQuot L ≃* (↥L ⧸ CFSG.pCore 2 ↥L) :=
-  QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥L).symm
+  QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥L).symm
 
 omit [Finite G] in
 theorem conjClosure_eq_sup_of_orbit {Mc L : Subgroup G} {t : G} (htMc : t ∈ Mc)

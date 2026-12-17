@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalF4Short
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalRootGrading
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem iform_weylAction {τ : Tag} (hA : TauCeti.IsFiniteType τ.cartan)
   induction w using (coxeterMatrix hA).toCoxeterSystem.simple_induction_left with
   | one => simp
   | mul_simple_left w i ih =>
-    rw [weylAction_mul_apply, weylAction_simple_eq_reflect hA, iform_reflect, ih]
+    rw [weylAction_mul_apply, LieType.Steinberg.Minuscule.weylAction_simple_apply hA, iform_reflect, ih]
 
 theorem lt_two_of_iform_single_F4 {j : Fin Tag.F4.rank}
     (h : iform (Pi.single j 1 : Fin Tag.F4.rank → ℤ) (Pi.single j 1) = 4) : j.val < 2 := by
@@ -51,7 +52,7 @@ theorem classicalMembersFundamental_f4 {n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
   obtain ⟨g, b, γ, hγ, hLeq, hclass⟩ := exists_conj_eq_rootGroup_sup_of_isClassicalMember
     (τ := .F4) (Or.inr (Or.inl rfl)) hp2 hq hL
   have hlong : iform γ γ = 4 := by
-    rcases iform_self_F4 hγ.1 with h2 | h4
+    rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ.1 with h2 | h4
     · exfalso
       obtain ⟨δ, hδ, hδγ, hδγ', hδker, hδ0⟩ :=
         F4_short_root_has_nonorthogonal_kernel_root (signTupleBits b) hγ.1 h2 hγ.2

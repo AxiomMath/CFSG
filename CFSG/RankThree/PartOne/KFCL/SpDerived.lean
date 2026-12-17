@@ -177,7 +177,7 @@ theorem mem_Jjoin_of_dets (hodd : Odd p) (hST : S ≤ spTorus p 3 K) (hS0 : S �
     intro c hc hdet hcard
     by_cases h0 : badClasses S c = ∅
     · exact suppGroup_triv_le_Jjoin hST hS0 (mem_suppGroup_of_badClasses_empty hST hc h0)
-    · obtain ⟨κ, hκ⟩ := Finset.nonempty_iff_ne_empty.2 h0
+    · obtain ⟨κ, hκ⟩ := Finset.ne_empty_iff_nonempty.1 h0
       obtain ⟨hκ1, -⟩ := mem_badClasses.1 hκ
       have hd : (blkS S κ c).det = 1 := hdet κ hκ1
       obtain ⟨h, hJ, hC, hbh, hother⟩ := peel_step hodd hST hκ1 ⟨blkS S κ c, hd⟩

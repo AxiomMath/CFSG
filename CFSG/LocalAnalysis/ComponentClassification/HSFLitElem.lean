@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSevenPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -10,15 +13,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {g x : G} (hg : g ^ 2 = 1) (hx : x ∈ zpowers g) :
-    x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ← sq, hg, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ← sq, hg, one_zpow, one_mul, zpow_one]
 
 structure ElemAbelianTwo (V : Subgroup G) : Prop where
   comm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a
@@ -43,7 +37,7 @@ theorem ElemAbelianTwo.sup_zpowers [Finite G] {V : Subgroup G} (hV : ElemAbelian
       rw [← coe_mul_of_right_le_normalizer_left V _ hN]
       exact ha
     obtain ⟨v, hv, k, hk, rfl⟩ := ha'
-    rcases eq_one_or_eq_of_mem_zpowers hg2 hk with rfl | rfl
+    rcases mem_zpowers_of_sq hg2 hk with rfl | rfl
     · exact ⟨v, hv, Or.inl (mul_one v)⟩
     · exact ⟨v, hv, Or.inr rfl⟩
   have hgg : g * g = 1 := by rw [← pow_two, hg2]
@@ -78,11 +72,11 @@ theorem ElemAbelianTwo.sup_zpowers [Finite G] {V : Subgroup G} (hV : ElemAbelian
   · have hdisj : V ⊓ zpowers g = ⊥ := by
       rw [eq_bot_iff]
       rintro a ⟨haV, hag⟩
-      rcases eq_one_or_eq_of_mem_zpowers hg2 hag with rfl | rfl
+      rcases mem_zpowers_of_sq hg2 hag with rfl | rfl
       · exact one_mem _
       · exact absurd haV hgV
     have hg1 : g ≠ 1 := fun h => hgV (h ▸ one_mem V)
-    rw [card_sup_eq_mul_of_le_normalizer hN hdisj, Nat.card_zpowers, orderOf_eq_prime hg2 hg1,
+    rw [inv_card_sup hN hdisj, Nat.card_zpowers, orderOf_eq_prime hg2 hg1,
       mul_comm]
 
 theorem mem_or_mul_mem_of_mem_sup_zpowers {P : Subgroup G} {u : G} (hu2 : u ^ 2 = 1)
@@ -94,7 +88,7 @@ theorem mem_or_mul_mem_of_mem_sup_zpowers {P : Subgroup G} {u : G} (hu2 : u ^ 2 
   obtain ⟨p, hp, v, hv, hpv⟩ := hh'
   simp only at hpv
   subst hpv
-  rcases eq_one_or_eq_of_mem_zpowers hu2 hv with rfl | rfl
+  rcases mem_zpowers_of_sq hu2 hv with rfl | rfl
   · left
     rw [mul_one]
     exact hp
@@ -112,3 +106,43 @@ theorem commute_of_index_eq_two {H : Subgroup G} (hH : H.index = 2) (hHc : H ≤
   exact this.is_comm.comm a b
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSDihedral
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.HSFLit (ElemAbelianTwo)
+variable {G : Type} [Group G] [Finite G]
+
+public theorem elem_sup_zpowers {V : Subgroup G} (hV : ElemAbelianTwo V) {g : G} (hg2 : g ^ 2 = 1)
+    (hgc : ∀ a ∈ V, g * a = a * g) : ElemAbelianTwo (V ⊔ zpowers g) := by
+  by_cases hgV : g ∈ V
+  · rwa [sup_eq_left.mpr (zpowers_le.mpr hgV)]
+  · exact (hV.sup_zpowers hg2 hgV hgc).1
+
+end CFSG.ComponentClassification.HSDihedral
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem elemAbelianTwo_zpowers {g : X} (hg : g ^ 2 = 1) : ElemAbelianTwo (zpowers g) := by
+  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+  · obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp ha
+    obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
+    rw [← zpow_add, ← zpow_add, add_comm]
+  · rcases mem_zpowers_of_sq hg ha with rfl | rfl
+    · exact one_pow 2
+    · exact hg
+
+end CFSG.ComponentClassification.HSFLit.KD7
+
+namespace CFSG.ComponentClassification.HSFLit.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.ComponentClassification.HSFLit.KD46

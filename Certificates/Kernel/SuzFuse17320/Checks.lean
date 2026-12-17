@@ -51,8 +51,6 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT (digit3)
 
 @[expose] noncomputable def fuseS (j : Nat) : Bool := walkD0 (27 * j) (EP (27 * j))
 
-theorem rbB : (reb xBTuple).2.2 = true := by quickRfl
-
 theorem pXB : permB 1782 11 XB = true := by quickRfl
 
 theorem pD : allN 5 (fun i => permB 1782 11 (DK i)) = true := by quickRfl

@@ -1,7 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo3Check
 public import CFSG.Sporadic.Schreier.Co3First
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Co3K.Glue
+public meta import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo3CheckInputs
+public import Certificates.Certificate1264303
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public noncomputable section
 
@@ -28,13 +33,9 @@ private theorem co3K_parts :
     co3KFix1 (co3KKappa co3KX7) = true ∧
     co3KK3Check co3TLevels co3KGens co3KGensInv co3KD = true ∧
     co3KK5Check co3KD co3KW co3ZArr = true := by
-  have h := co3K_check
+  have h := CertificateChecks.KernelCo3K.check
   simp only [co3KCheck, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at h
   exact h
-
-private theorem getElem!_ofFn' {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 private theorem iff_of_beq_beq {x y u v : ℕ} (h : ((x == y) == (u == v)) = true) :
     x = y ↔ u = v := by
@@ -73,20 +74,14 @@ theorem rep_co3Kx5 : Rep 276 co3KX5 co3Kx5 :=
 theorem rep_co3Kx7 : Rep 276 co3KX7 co3Kx7 :=
   rep_co3KPerm (L := 4) (by norm_num)
 
-theorem co3KD_size : co3KD.size = 23 := by
-  simp [co3KD]
-
 theorem co3KD_get {i : ℕ} (hi : i < 23) : co3KD[i]! = co3KArr (5 + i) := by
   rw [co3KD]
-  exact getElem!_ofFn' _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem rep_co3KD {i : ℕ} (hi : i < 23) :
     Rep 276 co3KD[i]! (co3Kd i) := by
   rw [co3KD_get hi]
   exact rep_co3KPerm (by omega)
-
-theorem co3KGens_size : co3KGens.size = 8 := by
-  simp [co3KGens, co3TArrs_size]
 
 theorem rep_co3KGens {k : ℕ} (hk : k < 8) :
     Rep 276 co3KGens[k]! (co3TGen k) := by
@@ -96,13 +91,13 @@ theorem rep_co3KGens {k : ℕ} (hk : k < 8) :
 theorem rep_invCand_co3KGens {k : ℕ} (hk : k < 8) :
     Rep 276 (invCand 276 co3KGens[k]!) (co3TGen k)⁻¹ := by
   have h := (rep_permOfArr (co3TArrs_inv k (by rw [co3TArrs_size]; omega))).2
-  rw [rawInvs, co3_getElem!_map (by rw [co3TArrs_size]; omega)] at h
+  rw [rawInvs, map_getElem! (by rw [co3TArrs_size]; omega)] at h
   rw [co3KGens, co3TExtract_get hk]
   exact h
 
 theorem rep_co3KGensInv {k : ℕ} (hk : k < 8) :
     Rep 276 co3KGensInv[k]! (co3TGen k)⁻¹ := by
-  rw [co3KGensInv, co3_getElem!_map (by rw [co3KGens_size]; exact hk)]
+  rw [co3KGensInv, map_getElem! (by rw [CertificateChecks.KernelCo3K.gens_size]; exact hk)]
   exact rep_invCand_co3KGens hk
 
 theorem rep_co3KPow {a : Array ℕ} {g : Equiv.Perm (Fin 276)} (h : Rep 276 a g) :
@@ -118,12 +113,9 @@ theorem rep_co3KPow {a : Array ℕ} {g : Equiv.Perm (Fin 276)} (h : Rep 276 a g)
   if t < 64 then co3TGen (t % 8) * co3TGen (t / 8) * (co3TGen (t % 8))⁻¹ * (co3TGen (t / 8))⁻¹
   else co3TGen (t - 64) ^ 4
 
-theorem co3KW_size : co3KW.size = 72 := by
-  simp [co3KW]
-
 theorem rep_co3KW {t : ℕ} (ht : t < 72) :
     Rep 276 co3KW[t]! (co3Kw t) := by
-  rw [co3KW, getElem!_ofFn' _ ht]
+  rw [co3KW, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
   dsimp only
   by_cases h : t < 64
   · rw [ite_eq_left h, co3Kw, ite_eq_left h, commA]
@@ -196,14 +188,14 @@ theorem co3Kg1_mul_e :
     co3K_parts.2.2.2.2.2.2.2.2.2.1
 
 theorem card_support_of_fix_one {σ : Equiv.Perm (Fin 36)} {p : Fin 36}
-    (h : ∀ i, σ i = i ↔ i = p) : σ.support.card = 35 := by
-  have : σ.support = Finset.univ.erase p := by
+    (h : ∀ i, σ i = i ↔ i = p) : σ.supportFinset.card = 35 := by
+  have : σ.supportFinset = Finset.univ.erase p := by
     ext i
-    simp [Equiv.Perm.mem_support, h]
+    simp [Equiv.Perm.mem_supportFinset_iff, h]
   rw [this, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
 
 theorem fix_one_of_co3KFix1 {a : Array ℕ} {σ : Equiv.Perm (Fin 36)} (ha : Rep 36 a σ)
-    (h : co3KFix1 a = true) : σ.support.card = 35 := by
+    (h : co3KFix1 a = true) : σ.supportFinset.card = 35 := by
   rw [co3KFix1, anyLt_iff] at h
   obtain ⟨p, hp, h⟩ := h
   refine card_support_of_fix_one (p := ⟨p, hp⟩) fun i => ?_
@@ -226,7 +218,7 @@ theorem co3Kx5_ne_one : co3Kx5 ≠ 1 := by
   exact absurd h1 (by decide)
 
 theorem co3Kx5_support :
-    (co3Kappa ⟨co3Kx5, co3Kx5_mem⟩).support.card = 35 :=
+    (co3Kappa ⟨co3Kx5, co3Kx5_mem⟩).supportFinset.card = 35 :=
   fix_one_of_co3KFix1 (rep_kappa (m := ⟨co3Kx5, co3Kx5_mem⟩) rep_co3Kx5)
     co3K_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
@@ -244,7 +236,7 @@ theorem co3Kx7_ne_one : co3Kx7 ≠ 1 := by
   exact absurd h1 (by decide)
 
 theorem co3Kx7_support :
-    (co3Kappa ⟨co3Kx7, co3Kx7_mem⟩).support.card = 35 :=
+    (co3Kappa ⟨co3Kx7, co3Kx7_mem⟩).supportFinset.card = 35 :=
   fix_one_of_co3KFix1 (rep_kappa (m := ⟨co3Kx7, co3Kx7_mem⟩) rep_co3Kx7)
     co3K_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
@@ -265,7 +257,7 @@ theorem co3K_inv_cases
         (compA 276 (compA 276 co3KGens[k]! a) co3KGensInv[k]!)) = true := by
       rw [allLt_iff]
       intro k hk
-      rw [co3KGens_size] at hk
+      rw [CertificateChecks.KernelCo3K.gens_size] at hk
       have hr := rep_compA (rep_compA (rep_co3KGens hk) ha) (rep_co3KGensInv hk)
       rw [commutesA]
       exact (eqA_iff (rep_compA ha hr) (rep_compA hr ha)).2 (hc k hk)
@@ -273,7 +265,7 @@ theorem co3K_inv_cases
     exact absurd hp (by decide)
   · simp only [anyLt_iff] at hp
     obtain ⟨i, hi, hp⟩ := hp
-    rw [co3KD_size] at hi
+    rw [CertificateChecks.KernelCo3K.d_size] at hi
     exact ⟨i, hi, eq_of_eqA ha (rep_co3KD hi) hp⟩
 
 theorem co3K_witness
@@ -286,8 +278,8 @@ theorem co3K_witness
       ¬ (w * co3Kd i = co3Kd i * w ∧ w * co3Kd j = co3Kd j * w) := by
   have hK := co3K_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   rw [co3KK5Check] at hK
-  have hp := allLt_spec (allLt_spec hK (show i < co3KD.size by rw [co3KD_size]; exact hi))
-    (show j < co3KD.size by rw [co3KD_size]; exact hj)
+  have hp := allLt_spec (allLt_spec hK (show i < co3KD.size by rw [CertificateChecks.KernelCo3K.d_size]; exact hi))
+    (show j < co3KD.size by rw [CertificateChecks.KernelCo3K.d_size]; exact hj)
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hp
   have ri := rep_co3KD hi
   have rj := rep_co3KD hj
@@ -300,7 +292,7 @@ theorem co3K_witness
   · exact absurd (eq_of_eqA rj (rep_compA ri rep_co3Z) hp) hjiz
   · simp only [anyLt_iff] at hp
     obtain ⟨t, ht, hp⟩ := hp
-    rw [co3KW_size] at ht
+    rw [CertificateChecks.KernelCo3K.w_size] at ht
     refine ⟨co3Kw t, co3Kw_cases ht, fun ⟨h1, h2⟩ => ?_⟩
     have rw' := rep_co3KW ht
     rw [commutesA, commutesA, (eqA_iff (rep_compA rw' ri) (rep_compA ri rw')).2 h1,

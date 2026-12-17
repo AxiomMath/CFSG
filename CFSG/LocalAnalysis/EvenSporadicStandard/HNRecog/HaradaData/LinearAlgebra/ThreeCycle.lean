@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra.Defs
 public import Std.Tactic.BVDecide.Normalize.Prop
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra.ThreeCycleK
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -80,13 +81,13 @@ theorem w3_moves_ch1 : w3 ch1 ≠ ch1 ∧ (w3 * w3) ch1 ≠ ch1 := by decide +ke
 private theorem A5g_eq :
     A5g = Subgroup.closure ({gA, gB, gC} : Set (Equiv.Perm V6)) := rfl
 
-private theorem gA_mem : gA ∈ A5g :=
+public theorem gA_mem : gA ∈ A5g :=
   Subgroup.subset_closure (show gA ∈ ({gA, gB, gC} : Set (Equiv.Perm V6)) by simp)
 
-private theorem gB_mem : gB ∈ A5g :=
+public theorem gB_mem : gB ∈ A5g :=
   Subgroup.subset_closure (show gB ∈ ({gA, gB, gC} : Set (Equiv.Perm V6)) by simp)
 
-private theorem gC_mem : gC ∈ A5g :=
+public theorem gC_mem : gC ∈ A5g :=
   Subgroup.subset_closure (show gC ∈ ({gA, gB, gC} : Set (Equiv.Perm V6)) by simp)
 
 private theorem qp_ch4 : qp ch4 = 1 := chain_facts.2.2.2.1
@@ -370,7 +371,7 @@ theorem mem_Vg_iff {g : Equiv.Perm V6} : g ∈ Vg ↔ g = 1 ∨ g = uV ∨ g = w
       · exact Or.inr (Or.inr (Or.inl rfl))
     · exact Or.inl rfl
     · intro x y hx hy hpx hpy
-      exact ThreeCycleK.klein_mul uV_wV_facts.1 uV_wV_facts.2.1 uV_wV_facts.2.2.1 hpx hpy
+      exact klein_mul uV_wV_facts.1 uV_wV_facts.2.1 uV_wV_facts.2.2.1 hpx hpy
     · intro x hx hpx
       exact ThreeCycleK.klein_inv uV_wV_facts.1 uV_wV_facts.2.1 uV_wV_facts.2.2.1 hpx
   · rintro (rfl | rfl | rfl | rfl)

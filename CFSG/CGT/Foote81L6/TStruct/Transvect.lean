@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Foote81L6.TStruct.Lemma2Two
 public import CFSG.CGT.Foote81L6.TStruct.TypeT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -115,7 +117,7 @@ theorem transvection_E64_center {E : Subgroup G} (hE : IsE64 T E) {x c : G} (hx 
         by_contra hy'
         simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy'
         exact hno ⟨y, hy, hy'.1, hy'.2⟩
-      have h1 := card_le_of_forall_mem_finset' _ hsub
+      have h1 := card_le_of_forall_mem_finset _ hsub
       rw [hB₀.2.2] at h1
       have h2 : ({1, D.b₀} : Finset G).card ≤ 2 := Finset.card_le_two
       omega
@@ -173,7 +175,7 @@ theorem transvection_E64_center {E : Subgroup G} (hE : IsE64 T E) {x c : G} (hx 
         obtain ⟨v, hv, hvx⟩ := hmove
         apply hvx
         have hxE : α * (w₀ * w₁) ∈ E := mul_mem hαE (mul_mem hw₀E hw₁E)
-        rw [comm_of_mul_self hE.mul_self hxE hv, mul_inv_cancel_right]
+        rw [comm_of_sq hE.mul_self hxE hv, mul_inv_cancel_right]
       · refine Or.inr (Or.inr ⟨w₁, hw₁, ?_, hcB₁ hw₁E⟩)
         rw [show α * (w₀ * w₁) * w₁⁻¹ = α * w₀ by group]
         exact mul_mem hαE hw₀E
@@ -194,7 +196,7 @@ theorem transvection_E64_center {E : Subgroup G} (hE : IsE64 T E) {x c : G} (hx 
       exact ha1 (hca.symm.trans (hcB₁ h))
     refine Or.inl ⟨α, hα, ?_, hca⟩
     have hcw : α * (w₀ * w₁) = (w₀ * w₁) * α :=
-      D.A_comm_B₀B₁ α hα _ (mul_mem (mem_sup_left hw₀) (mem_sup_right hw₁))
+      D.A_comm_B₀B₁ α hα _ (mul_mem (Subgroup.mem_sup_left hw₀) (Subgroup.mem_sup_right hw₁))
     rw [hcw, mul_inv_cancel_right]
     exact mul_mem hw₀E hw₁E
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OrthNonsplitTools
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

@@ -12,7 +12,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MInn
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Uni
 public import CFSG.GroupTheory.SupCommute
 import CFSG.Adapters.Certificate43Check
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -57,7 +61,7 @@ theorem t158SetupLU_of_mi (hMI : T158MISetup) (hC : T158CompLU) (hCl : T158Claim
 section CertsSetup
 
 theorem t158MISetup_holds : T158MISetup := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   exact ⟨fun _ _ _ _ _ _ hA h => MI.innDiag_unif_holds (L := _) (A := _) hA h,
     fun _ _ _ _ _ _ _ hL hF => (MI.field_nonInnDiag_any hL hF).2⟩
 
@@ -87,7 +91,7 @@ private theorem shape_lin_or_uni {p N : ℕ} {S : Type} [Group S]
     (h : catalogIs S (onLie fun i => ∃ q,
       (i = .A (N - 1) q ∨ i = .twistedA (N - 1) q) ∧ I171.I171LieShape p i)) :
     catalogIs S l154Lin ∨ catalogIs S l154Uni := by
-  obtain ⟨d, hv, hd, ⟨e⟩⟩ := K144I.exists_lieIndex_of_catalogIs_onLie h
+  obtain ⟨d, hv, hd, ⟨e⟩⟩ := CatB.exists_lieIndex h
   obtain ⟨q, hq, hshape⟩ := hd
   rcases hq with rfl | rfl
   · exact Or.inl ⟨TauCeti.CFSGIndex.lie ⟨.A (N - 1) q, hv⟩, hshape.1, ⟨e⟩⟩
@@ -101,7 +105,7 @@ private theorem fieldOn_of_notInnDiag_of_shape {G : Type} [Group G] [Finite G] {
     (haN : a ∈ Subgroup.normalizer (L : Set G)) (hap : a ^ p = 1)
     (hnon : ¬ InnDiagOn p (Subgroup.zpowers a) L) :
     FieldOn p a L := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   rcases (i91_holds G p) hp hp2 L L a hL hchev haN hap ⟨haN, hnon⟩ with hF | ⟨hp3, hD | hT⟩
   · exact hF
   · subst hp3
@@ -124,7 +128,7 @@ private theorem shape_catalog_of_J {p N : ℕ} {S : Type} [Group S]
   | sporadic _ => simp [onLie] at hi
 
 theorem t158ClaimLU_of (hc : CatDistinct.Ctx) : T158ClaimLU := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   intro G _ _ p L J A d b N hpre hcatL hJlayer hcatJ a ha
   by_contra hnot
   have : Fact p.Prime := ⟨hpre.prime⟩
@@ -150,10 +154,10 @@ theorem t158ClaimLU_of (hc : CatDistinct.Ctx) : T158ClaimLU := by
   have horda : orderOf a = p := orderOf_eq_prime hap ha1
   have hnotab : a ∉ Subgroup.zpowers b := fun h =>
     hnot (S10.innDiagOn_mono hbInn (Subgroup.zpowers_le.2 h))
-  have hab : a * b = b * a := isElemAbelian_commute hpre.elem ha hbA
+  have hab : a * b = b * a := RankThreeUC.S15.tiPair_comm hpre.elem ha hbA
   have haN_J : a ∈ Subgroup.normalizer (J : Set G) := by
-    have hX := CFSG.LocalAnalysis.GLTheoremA.H1431c.normalizer_inf_centralizer haN_L
-      (isElemAbelian_commute hpre.elem ha hdA)
+    have hX := fiveCyc_mem_normalizer_inf haN_L
+      (RankThreeUC.S15.tiPair_comm hpre.elem ha hdA)
     simpa [hJlayer] using CFSG.LocalAnalysis.GLTheoremA.S12.mem_normalizer_glaLayer' hX
   have hfield_a : FieldOn p a L :=
     fieldOn_of_notInnDiag_of_shape hc hp hp2 hLself hpre.chev2 hcatL haN_L hap hnot
@@ -231,7 +235,7 @@ theorem t158ClaimLU_of (hc : CatDistinct.Ctx) : T158ClaimLU := by
     have hbjInn : InnDiagOn p (Subgroup.zpowers (b ^ j)) L :=
       S10.innDiagOn_mono hbInn (Subgroup.zpowers_le.2 (Subgroup.zpow_mem_zpowers b j))
     have hcb : c * b ^ j = b ^ j * c :=
-      isElemAbelian_commute hpre.elem hcA (Subgroup.zpow_mem _ hbA j)
+      RankThreeUC.S15.tiPair_comm hpre.elem hcA (Subgroup.zpow_mem _ hbA j)
     have hsupInn : InnDiagOn p (Subgroup.zpowers c ⊔ Subgroup.zpowers (b ^ j)) L :=
       t158_innDiagOn_sup hp hLself hpre.chev2 hcb hcInn hbjInn
     have hai_mem : a ^ i ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers (b ^ j) := by
@@ -255,10 +259,10 @@ theorem t158ClaimLU_of (hc : CatDistinct.Ctx) : T158ClaimLU := by
     exact hnot (by rwa [← hzy])
   have hfield_c : FieldOn p c L :=
     fieldOn_of_notInnDiag_of_shape hc hp hp2 hLself hpre.chev2 hcatL hcN_L hcp hcNotInnL
-  have hcd : c * d = d * c := isElemAbelian_commute hpre.elem hcA hdA
+  have hcd : c * d = d * c := RankThreeUC.S15.tiPair_comm hpre.elem hcA hdA
   have hcN_J : c ∈ Subgroup.normalizer (J : Set G) := by
-    have hX := CFSG.LocalAnalysis.GLTheoremA.H1431c.normalizer_inf_centralizer hcN_L
-      (isElemAbelian_commute hpre.elem hcA hdA)
+    have hX := fiveCyc_mem_normalizer_inf hcN_L
+      (RankThreeUC.S15.tiPair_comm hpre.elem hcA hdA)
     simpa [hJlayer] using CFSG.LocalAnalysis.GLTheoremA.S12.mem_normalizer_glaLayer' hX
   have hc1 : c ≠ 1 := fun h1 => hc_not_b (h1 ▸ Subgroup.one_mem _)
   have hd_not_c : d ∉ Subgroup.zpowers c := by

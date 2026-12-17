@@ -5,6 +5,7 @@ import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614ExtDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -94,50 +95,6 @@ theorem isMaxTwoInvariantIn_map (hp : p.Prime) (hp2 : p ≠ 2) {D B T : Subgroup
       exact ⟨s, hsP, rfl⟩
     exact ⟨s, hsT, congrArg Subtype.val hs⟩
 
-omit [Finite X] in
-theorem mem_map_conj_iff {S : Subgroup X} {w x : X} :
-    x ∈ S.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * x * w ∈ S := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨w⁻¹ * x * w, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite X] in
-theorem fusionIsSylowIn_map_conj {q : ℕ} {S K : Subgroup X} (hS : fusionIsSylowIn q S K) {w : X}
-    (hw : w ∈ normalizer (K : Set X)) :
-    fusionIsSylowIn q (S.map (MulAut.conj w).toMonoidHom) K := by
-  obtain ⟨hSK, hSq, hmax⟩ := hS
-  have hconj : ∀ y ∈ K, w * y * w⁻¹ ∈ K ∧ w⁻¹ * y * w ∈ K := by
-    intro y hy
-    refine ⟨(mem_normalizer_iff.mp hw y).mp hy, ?_⟩
-    have := (mem_normalizer_iff.mp (Subgroup.inv_mem _ hw) y).mp hy
-    simpa using this
-  refine ⟨?_, hSq.map _, fun P hPK hPq hSP => ?_⟩
-  · rintro _ ⟨s, hs, rfl⟩
-    exact (hconj s (hSK hs)).1
-  · have hP' : P.map (MulAut.conj w⁻¹).toMonoidHom = S := by
-      refine hmax _ ?_ (hPq.map _) ?_
-      · rintro _ ⟨y, hy, rfl⟩
-        simpa [MulAut.conj_apply] using (hconj y (hPK hy)).2
-      · intro s hs
-        refine ⟨w * s * w⁻¹, hSP ⟨s, hs, rfl⟩, ?_⟩
-        simp [mul_assoc]
-    ext y
-    constructor
-    · intro hy
-      have h1 : (MulAut.conj w⁻¹).toMonoidHom y ∈ P.map (MulAut.conj w⁻¹).toMonoidHom :=
-        ⟨y, hy, rfl⟩
-      rw [hP'] at h1
-      exact mem_map_conj_iff.mpr (by simpa [MulAut.conj_apply] using h1)
-    · rintro ⟨s, hs, rfl⟩
-      rw [← hP'] at hs
-      obtain ⟨u, hu, rfl⟩ := hs
-      have e : (MulAut.conj w).toMonoidHom ((MulAut.conj w⁻¹).toMonoidHom u) = u := by
-        simp [MulAut.conj_apply, mul_assoc]
-      rw [e]
-      exact hu
-
 theorem normalizer_map_le_map_normalizer (hp : p.Prime) (hp2 : p ≠ 2) {D T : Subgroup X}
     [D.Normal] (hD : ¬ p ∣ Nat.card D) (hT2 : IsPGroup 2 T)
     (hsyl : fusionIsSylowIn 2 T ((T.map (QuotientGroup.mk' D)).comap (QuotientGroup.mk' D))) :
@@ -154,7 +111,7 @@ theorem normalizer_map_le_map_normalizer (hp : p.Prime) (hp2 : p ≠ 2) {D T : S
   obtain ⟨c, hcK, hc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows (r := p) (q := 2)
     hp Nat.prime_two (A := ⊥) (M := (T.map (QuotientGroup.mk' D)).comap (QuotientGroup.mk' D))
     (S := T) (S' := T.map (MulAut.conj w).toMonoidHom)
-    hbotp hK3 bot_le hsyl (fusionIsSylowIn_map_conj hsyl hwK) bot_le bot_le
+    hbotp hK3 bot_le hsyl (p65_fusionIsSylowIn_conj hsyl hwK) bot_le bot_le
   have hcK' := (Subgroup.mem_inf.mp hcK).1
   have hn : c⁻¹ * w ∈ normalizer (T : Set X) := by
     rw [mem_normalizer_iff]
@@ -165,12 +122,12 @@ theorem normalizer_map_le_map_normalizer (hp : p.Prime) (hp2 : p ≠ 2) {D T : S
     constructor
     · intro hx
       have h1 : w * x * w⁻¹ ∈ T.map (MulAut.conj w).toMonoidHom :=
-        mem_map_conj_iff.mpr (by rw [e1]; exact hx)
-      rw [hc, mem_map_conj_iff] at h1
+        mem_conj_map.mpr (by rw [e1]; exact hx)
+      rw [hc, mem_conj_map] at h1
       exact h1
     · intro hx
-      have h1 : w * x * w⁻¹ ∈ T.map (MulAut.conj c).toMonoidHom := mem_map_conj_iff.mpr hx
-      rw [← hc, mem_map_conj_iff, e1] at h1
+      have h1 : w * x * w⁻¹ ∈ T.map (MulAut.conj c).toMonoidHom := mem_conj_map.mpr hx
+      rw [← hc, mem_conj_map, e1] at h1
       exact h1
   obtain ⟨t, ht, htc⟩ : ∃ t ∈ T, QuotientGroup.mk' D t = QuotientGroup.mk' D c := hcK'
   refine ⟨t * (c⁻¹ * w), ?_, ?_⟩

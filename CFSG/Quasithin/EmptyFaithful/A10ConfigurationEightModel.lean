@@ -107,7 +107,7 @@ theorem Vh_le_Th : Vh ≤ Th := by
   · exact Th.mul_mem (Jh_le_Th (T1h_le_Jh t0_mem_T1h)) z0_mem_Th
 
 theorem isElemAbelian_Vh : IsElemAbelian 2 Vh := by
-  refine isElemAbelian_of_forall Vh ?_ ?_
+  refine LocalAnalysis.GLTheoremA.I107X2.isElemAbelian_two_of_comm_sq Vh ?_ ?_
   · intro x hx y hy
     rcases mem_Vh.1 hx with rfl | rfl | rfl | rfl <;>
       rcases mem_Vh.1 hy with rfl | rfl | rfl | rfl <;> decide +kernel

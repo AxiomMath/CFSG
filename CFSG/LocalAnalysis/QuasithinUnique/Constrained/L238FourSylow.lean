@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourConj
 public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxCommute
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,9 +31,6 @@ theorem not_isPGroup_two_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) : ¬ IsP
   have h1 : (⟨x, hx⟩ : ↥L) ∈ (⊥ : Subgroup ↥L) := h ▸ Subgroup.mem_top _
   have h2 := Subgroup.mem_bot.1 h1
   exact Subgroup.mem_bot.2 (congrArg Subtype.val h2)
-
-theorem isPGroup_two_bot : IsPGroup 2 (⊥ : Subgroup G) := fun x =>
-  ⟨0, Subtype.ext (by simpa using Subgroup.mem_bot.1 x.2)⟩
 
 section Components
 
@@ -164,7 +162,7 @@ theorem sylow_dichotomy {X T L : Subgroup G} (h38 : A38Part3 (↥X ⧸ CFSG.pCor
           have h1 : modO2Image X (L.map (MulAut.conj s).toMonoidHom) = modO2Image X L := by
             rw [hconj]
             exact h
-          exact A38.map_conj_eq_iff.mp (modO2Image_injOn X hLs hL h1)
+          exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn X hLs hL h1)
         · intro g hg
           have hgX : g ∈ X := hLX hg.1
           have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨g, hgX⟩ ∈ modO2Image X L := by
@@ -237,8 +235,8 @@ theorem le_normalizer_of_commutator_le_alt3 {X L K J : Subgroup G} (hX : CharTwo
   have hLjb : IsBlock2 X (L.map (MulAut.conj j).toMonoidHom) :=
     CFSG.Quasithin.IsBlock2.conjByElt_of_mem hL hjX
   have hLj3 : IsAltType (L.map (MulAut.conj j).toMonoidHom) 3 :=
-    IsAltType.map_equiv hL3 (MulAut.conj j)
-  have hne : L ≠ L.map (MulAut.conj j).toMonoidHom := fun h => hjN (A38.map_conj_eq_iff.mp h.symm)
+    AppCS2.isAltType_map_equiv hL3 (MulAut.conj j)
+  have hne : L ≠ L.map (MulAut.conj j).toMonoidHom := fun h => hjN (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   obtain ⟨c, hc⟩ := S14110.A4Data.of_isShort2 hL.1 hL3
   obtain ⟨c', hc'⟩ := S14110.A4Data.of_isShort2 hLjb.1 hLj3
   rcases S14110.commute_or_eq_of_isSubnormal hX hL.2.1 hLjb.2.1 hL.2.2 hLjb.2.2 hc hc' with

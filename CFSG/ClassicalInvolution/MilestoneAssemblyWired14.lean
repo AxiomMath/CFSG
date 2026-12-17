@@ -1,7 +1,5 @@
 module
 
-public import CFSG.ClassicalInvolution.MilestoneAssemblyWired12
-public import CFSG.ClassicalInvolution.Phan.PhanS29Q7Cert
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCFinal
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Goldschmidt
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian
@@ -20,7 +18,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3EMain
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR14
 public import CFSG.ClassicalInvolution.Asc77.AscT8RFinal
 public import CFSG.ClassicalInvolution.Asc77.WP3SCRBoot
-public import CFSG.ClassicalInvolution.Asc77.WP3SCRP1
 public import CFSG.ClassicalInvolution.Asc77.AscT7S2RL
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15SCall
 public import CFSG.ClassicalInvolution.Q3.Q3PWeak
@@ -68,7 +65,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7W13
 public import CFSG.ClassicalInvolution.Asc77.WP3SCSGenT
 public import CFSG.ClassicalInvolution.Q3.Q3MMain
 public import CFSG.ClassicalInvolution.Asc77.AscT8S2Final
-public import CFSG.ClassicalInvolution.RouteD.TWRExoticMain
 public import CFSG.ClassicalInvolution.Q3.Q3LFinal
 public import CFSG.ClassicalInvolution.Q3.Q3TMain
 public import CFSG.ClassicalInvolution.Q3.Q3SCert
@@ -156,8 +152,6 @@ public import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.ClassicalInvolution.AschTight.S19RMain
 public import CFSG.ClassicalInvolution.AschTight.Thm6TightB3
 public import CFSG.ClassicalInvolution.AschTight.S19FFactM1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -260,7 +254,6 @@ import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
 import CFSG.ClassicalInvolution.Balance.PassTwoModelFacts
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameBootTwinMain
 import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
-public import CFSG.ClassicalInvolution.Asc77.WP3TWXExotic
 public import CFSG.ClassicalInvolution.RouteD.TWZMinus
 public import CFSG.ClassicalInvolution.RouteD.TWZSu4Odd
 public import CFSG.ClassicalInvolution.Phan.PhanB12Geometry
@@ -279,7 +272,6 @@ public import CFSG.ClassicalInvolution.RouteD.TWEClose
 public import CFSG.ClassicalInvolution.Asc77.AscR10Plus
 public import CFSG.ClassicalInvolution.Asc77.AscR10Viol
 public import CFSG.ClassicalInvolution.Phan.PhanH9Final
-public import CFSG.ClassicalInvolution.RouteD.TWT4Final
 public import CFSG.ClassicalInvolution.Asc77.AscC25V23
 public import CFSG.ClassicalInvolution.Asc77.AscR10Fin
 public import CFSG.ClassicalInvolution.Phan.PhanQ26Wire
@@ -329,7 +321,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3JIWeak
 public import CFSG.ClassicalInvolution.Q3.Q3JIJoint
 public import CFSG.ClassicalInvolution.Q3.Q3JIDiscProved
 public import CFSG.ClassicalInvolution.ModelFacts.MF15Sign
-public import CFSG.ClassicalInvolution.Phan.Geometry
 public import CFSG.ClassicalInvolution.Q3.Q3AM710Img
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7LemmaS
 public import CFSG.LieType.Ree.LargeReeEightTorus
@@ -338,7 +329,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
@@ -367,6 +357,12 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.ThSchreier.AutCore
+import Certificates.Kernel.Q7Bits.Facts
+public import CFSG.ClassicalInvolution.Asc77.AscT3CoreMain
+public import CFSG.ClassicalInvolution.MilestoneAssemblyWired9
+public import CFSG.ClassicalInvolution.SmallCases.SmallConnAssembly
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -389,31 +385,23 @@ structure CoreOpenWired₁₄ (p f : ℕ) [Fact p.Prime] : Prop where
   thm7Rest : Thm7Rest₁₄ p f
 
 theorem thm7Rest₁₄_proved (p f : ℕ) [Fact p.Prime] : Thm7Rest₁₄ p f :=
-  ⟨fun _ => PhanB3.S.q7MuCheck_certified⟩
+  ⟨fun _ => KD.Q7Bits.q7MuCheck_kernel⟩
 
 theorem coreOpenWired₁₄_proved (p f : ℕ) [Fact p.Prime] : CoreOpenWired₁₄ p f :=
   ⟨thm7Rest₁₄_proved p f⟩
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem twinSmallInner_proved (p : ℕ) [Fact p.Prime] : Asc77.TwinSmallInner p :=
-  Asc77.twinSmallInner_of_rows (Asc77.twinSmallInnerSp p) (Asc77.twinSmallInnerSL p)
-    (Asc77.twinSmallInnerSU p) (G2D4Models.Twin.twinSmallInnerD4 p)
-
-theorem twinSmallOuter_proved (p : ℕ) [Fact p.Prime] : Asc77.TwinSmallOuter p :=
-  Asc77.twinSmallOuter_of_d4 (G2D4Models.Twin.twinSmallOuterD4_of_fixLift p
-    (fun e => G2D4Models.Twin.d4FixLift_proved (p := p) (f := e)))
-
 theorem twinDExists_proved (p f : ℕ) [Fact p.Prime] : RouteD.TwinY.TwinDExistsSmall₄₆ p f :=
   RouteD.TWE.twinDExistsSmall₄₆_of_four_Y4 RouteD.TWS7.twinDExistsCase_four
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
     Asc77.S28.twinInvolution_proved
     (RouteD.TWE.D6.twinYPatternAt_d6
       (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
       G2D4Models.ih8G2D4_unconditional
-      (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+      (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
       Asc77.S28.twinInvolution_proved)
 
 theorem CoreOpenWired₁₄.twinDExists (_h : CoreOpenWired₁₄ p f) :
@@ -424,7 +412,7 @@ theorem twinVisNC_proved (p f : ℕ) [Fact p.Prime] : RouteD.TwinY.TwinVisNCOpen
   RouteD.TWT6.twinVisNCOpen_of_noCentral
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
     Asc77.S28.twinInvolution_proved RouteD.TWS8.twinYNoCentralOn_odd3
     RouteD.TWS8.twinYNoCentralOn_minus4
 
@@ -437,12 +425,12 @@ theorem CoreOpenWired₁₄.twinBExists (h : CoreOpenWired₁₄ p f) :
     (RouteD.TWE.B3.twinBExistsCase_three_of_visible_noCentral_YL
       (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
       G2D4Models.ih8G2D4_unconditional
-      (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+      (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
       Asc77.S28.twinInvolution_proved h.twinVisNC.visB3 h.twinVisNC.ncB3
       RouteD.TWE.B3.twinYPatternAtL_b3)
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
     Asc77.S28.twinInvolution_proved
 
 theorem CoreOpenWired₁₄.twinTDExists4 (h : CoreOpenWired₁₄ p f) :
@@ -450,7 +438,7 @@ theorem CoreOpenWired₁₄.twinTDExists4 (h : CoreOpenWired₁₄ p f) :
   RouteD.TWT9.twinTDExistsCase_four_of_visible_noCentral_YL
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
     Asc77.S28.twinInvolution_proved h.twinVisNC.visTD4 h.twinVisNC.ncTD4
     (RouteD.TWU.twinYPatternAtL_td4_proved Asc77.S28.twinInvolution_proved)
 
@@ -459,14 +447,14 @@ theorem CoreOpenWired₁₄.twinSU4Three (_h : CoreOpenWired₁₄ p f) : RouteD
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     (Asc77.AscAET.aEmptyTwinExact_of_fusionCore p f) Asc77.S28.twinInvolution_proved
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
 
 theorem CoreOpenWired₁₄.twinTDExists5 (_h : CoreOpenWired₁₄ p f) :
     RouteD.TwinY.TwinTDExistsCase p f 5 :=
   RouteD.TWT8.twinTDExistsCase_five
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p))
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p))
     Asc77.S28.twinInvolution_proved
 
 theorem twinSp2Linked_proved (p f : ℕ) [Fact p.Prime] : TwinSp2Linked p f :=
@@ -474,18 +462,18 @@ theorem twinSp2Linked_proved (p f : ℕ) [Fact p.Prime] : TwinSp2Linked p f :=
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     (Asc77.AscAET.aEmptyTwinExact_of_fusionCore p f) Asc77.S28.twinInvolution_proved
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p)) G hnab K z S
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p)) G hnab K z S
 
 theorem twinSU4Linked_of_three (h3 : RouteD.TWZ.TwinSU4Three p f) : TwinSU4Linked p f :=
   fun G _ _ _ hnab K z S => RouteD.TWZ.twinSU4Linked_of_three_residuals S.odd S.five
     (Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f))
     (Asc77.AscAET.aEmptyTwinExact_of_fusionCore p f) Asc77.S28.twinInvolution_proved
     G2D4Models.ih8G2D4_unconditional
-    (Asc77.twinFrameHyp51_proved (twinSmallInner_proved p) (twinSmallOuter_proved p)) h3
+    (Asc77.twinFrameHyp51_proved (Asc77.T7K.twinSmallInner_K p) (Asc77.twinSmallOuter_rows_proved p)) h3
     G hnab K z S
 
 theorem ih8Rest_proved : Asc77.IH8Rest p f :=
-  Asc77.ih8Rest_of (Asc77.ih8Thm5_of_twinSmall (twinSmallInner_proved p)) Asc77.ih8MuTable_proved
+  Asc77.ih8Rest_of (Asc77.ih8Thm5_of_twinSmall (Asc77.T7K.twinSmallInner_K p)) Asc77.ih8MuTable_proved
     (G2D4Models.ih8Thm3Exact_of_nonToral_free G2D4Models.g2NonToralGenerate_all)
     G2D4Models.ih8G2D4_unconditional
 
@@ -502,7 +490,7 @@ theorem CoreOpenWired₁₄.productP1Rows (_h : CoreOpenWired₁₄ p f) (hp2 : 
     ProductOfTwoP1Rows p f :=
   Asc77.productOfTwoP1Rows_of_fusionCoreW hp2 hq (Asc77.AscFusion.fusionCoreStmt p f)
     ⟨Asc77.chainFrameGenT_proved p f, Asc77.chainFrameHyp51t_proved p f,
-      twinSmallInner_proved p, twinSmallOuter_proved p,
+      Asc77.T7K.twinSmallInner_K p, Asc77.twinSmallOuter_rows_proved p,
       Asc77.g2d4VertexExcl_proved, Asc77.AscAET.aEmptyTwinExact_of_fusionCore p f,
       Asc77.S28.twinInvolution_proved⟩
 
@@ -725,7 +713,7 @@ theorem WiredInputs₁₄.a7ThmI (h : WiredInputs₁₄) : Hat2A7R.A7ThmI :=
 theorem WiredInputs₁₄.normalOdd (h : WiredInputs₁₄) : NormalOddByQuaternion :=
   normalOddByQuaternion_of_large_small
     (Q3.normalOddByQuaternionLarge_of_tightHasMember3Large h.cit3Inductive
-      ModelFacts.modelClauseZero Q3.m11Facts (h.tightLift h.gh74 h.cit3Inductive))
+      ModelFacts.modelClauseZero m11Facts (h.tightLift h.gh74 h.cit3Inductive))
     (Nobq.normalOddByQuaternionSmall_of_gh74' h.gh74)
 
 theorem models_of_wired_inputs₁₄

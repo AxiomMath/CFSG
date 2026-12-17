@@ -72,6 +72,6 @@ theorem card_H1_natural_odd {n : ℕ} (hn : n = 5 ∨ n = 7) :
 
 theorem card_H1_natural_even {n : ℕ} (hn : n = 6 ∨ n = 8) :
     Nat.card (H1 (actL n Mod.ut0)) = 2 :=
-  (H1_natural_even hn).card_H1 (V_sq' _)
+  (H1_natural_even hn).card_H1 (CFSG.Quasithin.B3.V_sq _)
 
 end CFSG.Quasithin.B3

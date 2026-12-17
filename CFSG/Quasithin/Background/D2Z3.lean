@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Z2
 public import CFSG.Quasithin.Background.D2Z1
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,24 +26,6 @@ theorem three_group_card_dvd_nine_le (hV : ∀ v : V, v ^ 2 = 1) (hrk : rk V ≤
     have hprod : ∀ d ≤ 4, ¬ (27 ∣ ∏ i : Fin d, (2 ^ d - 2 ^ (i : ℕ))) := by decide
     exact hprod (rk V) hrk (by simpa using h4)
   exact pow_dvd_pow 3 ha2
-
-omit [Finite V] in
-theorem comm_of_card_dvd_nine {G : Type*} [Group G] (h : Nat.card G ∣ 9) (x y : G) :
-    x * y = y * x := by
-  have h9 : (9 : ℕ) = 3 ^ 2 := by norm_num
-  rw [h9] at h
-  have hp : Nat.Prime 3 := by norm_num
-  obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow hp).mp h
-  have : Fact (Nat.Prime 3) := ⟨hp⟩
-  interval_cases i
-  · have h1 : Nat.card G = 1 := by simpa using hi'
-    have := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact Subsingleton.elim _ _
-  · have : IsCyclic G := isCyclic_of_prime_card (p := 3) (by simpa using hi')
-    exact (inferInstance : IsMulCommutative G).is_comm.comm x y
-  · have : IsMulCommutative G := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
-      (by simpa using hi')
-    exact this.is_comm.comm x y
 
 theorem comm_mem_centSub_of_small (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V} (hU : rk U ≤ 4)
     {Pp : Subgroup (MulAut V)} (hP : IsPGroup 3 Pp) (hinv : ∀ g ∈ Pp, ∀ u ∈ U, g u ∈ U)
@@ -137,7 +120,7 @@ theorem commV_centR_facts (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {a b :
   rw [hE] at hrk2
   have hinv : ∀ x ∈ Subgroup.zpowers a, ∀ w ∈ commV (centR X a), x w ∈ commV (centR X a) := by
     intro x hx w hw
-    refine commV_smul_mem (fun q hq => ?_) hw
+    refine commV_apply_mem_of_normalizes (fun q hq => ?_) hw
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have hc : Commute a q := (hcomm q hq).symm
     have : a ^ j * q * (a ^ j)⁻¹ = q := by
@@ -225,7 +208,7 @@ theorem pCoreOf_comm (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) :
   obtain ⟨-, hU4, -, -⟩ := commV_centR_facts hV h kt hCne
   have hUinv : ∀ g ∈ P, ∀ u ∈ commV (centR X t), g u ∈ commV (centR X t) := by
     intro g hg u hu
-    refine commV_smul_mem (fun q hq => ?_) hu
+    refine commV_apply_mem_of_normalizes (fun q hq => ?_) hu
     have hc := Subgroup.mem_centralizer_iff.mp (hQN hq).2.2 g hg
     rw [hc, mul_inv_cancel_right]
     exact hq

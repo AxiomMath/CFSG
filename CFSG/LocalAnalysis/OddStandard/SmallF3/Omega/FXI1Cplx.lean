@@ -2,30 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FXI1Lin
 public import Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
-
-private theorem fx_even_of_sq_neg_one {M : Type*} [AddCommGroup M] [Module (ZMod 3) M]
-    [FiniteDimensional (ZMod 3) M] (g : Module.End (ZMod 3) M) (hg : g * g = -1) :
-    Even (Module.finrank (ZMod 3) M) := by
-  have hsq : ∀ y : ZMod 3, y * y ≠ -1 := by decide
-  have hneg : (-1 : Module.End (ZMod 3) M) = (-1 : ZMod 3) • (1 : Module.End (ZMod 3) M) := by
-    simp
-  have hdet : LinearMap.det g * LinearMap.det g = (-1) ^ Module.finrank (ZMod 3) M := by
-    have h := congrArg LinearMap.det hg
-    rw [Module.End.mul_eq_comp, LinearMap.det_comp, hneg, LinearMap.det_smul,
-      Module.End.one_eq_id, LinearMap.det_id, mul_one] at h
-    exact h
-  rcases Nat.even_or_odd (Module.finrank (ZMod 3) M) with he | ho
-  · exact he
-  · exfalso
-    have hodd : (-1 : ZMod 3) ^ Module.finrank (ZMod 3) M = -1 := ho.neg_one_pow
-    rw [hodd] at hdet
-    exact hsq _ hdet
 
 theorem fx_even_finrank_of_sq_neg_one (g : Module.End (ZMod 3) V) (hg : g * g = -1)
     {W : Submodule (ZMod 3) V} (hW : ∀ w ∈ W, g w ∈ W) :
@@ -34,7 +17,7 @@ theorem fx_even_finrank_of_sq_neg_one (g : Module.End (ZMod 3) V) (hg : g * g = 
     ext w
     have h := congrArg (fun e : Module.End (ZMod 3) V => e (w : V)) hg
     simpa [mul_apply_eq_comp] using h
-  exact fx_even_of_sq_neg_one (g.restrict hW) hf
+  exact l10b_even_of_sq_eq_neg_one (g.restrict hW) hf
 
 theorem fx_step5 (hdim : Module.finrank (ZMod 3) V = 6) {g U : Module.End (ZMod 3) V}
     (hg : g * g = -1) (hgU : g * U = U * g) (hU9 : U ^ 9 = 1) (hU3 : U ^ 3 ≠ 1) : False := by

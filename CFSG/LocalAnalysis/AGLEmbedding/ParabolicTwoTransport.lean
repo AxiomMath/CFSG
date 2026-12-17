@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeAux
 public import CFSG.LocalAnalysis.ComponentClassification.OddKernelNormalizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,7 +17,7 @@ theorem IsParabolicTwo.subgroupOf_top {X : Type*} [Group X] {L J : Subgroup X}
   intro x hx
   rw [Subgroup.mem_inf] at hx
   refine Subgroup.mem_subgroupOf.mpr (hNJ (Subgroup.mem_inf.mpr ⟨x.2, ?_⟩))
-  exact coe_mem_normalizer_of_subgroupOf hT.1 hx.2
+  exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 hx.2
 
 theorem IsParabolicTwo.map_top_of_surjective_of_odd_ker {A B : Type*} [Group A] [Finite A]
     [Group B] {J : Subgroup A}
@@ -24,7 +25,7 @@ theorem IsParabolicTwo.map_top_of_surjective_of_odd_ker {A B : Type*} [Group A] 
     (φ : A →* B) (hφ : Function.Surjective φ) (hodd : Odd (Nat.card φ.ker)) :
     CFSG.AGLEmbedding.IsParabolicTwo (⊤ : Subgroup B) (J.map φ) := by
   obtain ⟨-, T, hT, hNJ⟩ := hpar
-  refine ⟨le_top, T.map φ, isSylowTwoOf_map_top_of_surjective hT hφ, ?_⟩
+  refine ⟨le_top, T.map φ, Quasithin.H13.Ch4.L3M.isSylowTwoOf_map_top hT hφ, ?_⟩
   intro x hx
   rw [Subgroup.mem_inf] at hx
   rw [← CFSG.ComponentClassification.OddKernelNormalizers.image φ hφ hodd T hT.2.1] at hx

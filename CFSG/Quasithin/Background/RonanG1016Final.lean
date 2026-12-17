@@ -62,7 +62,7 @@ theorem g10_16_final :
     have hT₂ := inducesTransvection_of_finrank_raU haJ₂ hf2
     have ha2 : a * a = 1 := hyp.X_sq a ha
     have haΓ : a ∈ Γ := hyp.X_le ha
-    have hHΓ : normalClosure Γ L ≤ Γ := normalClosure_le hyp.component.1
+    have hHΓ : normalClosure Γ L ≤ Γ := CGT.Foote82.BridgeG.normalClosure_le hyp.component.1
     have hHK : normalClosure Γ L ≤ normalClosure Γ L ⊔ Subgroup.zpowers a := le_sup_left
     have haK : a ∈ normalClosure Γ L ⊔ Subgroup.zpowers a :=
       Subgroup.mem_sup_right (Subgroup.mem_zpowers a)

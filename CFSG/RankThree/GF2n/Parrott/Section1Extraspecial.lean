@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.Timmesfeld.FStar
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeDecomp
 public import CFSG.Foundations.MaxCardThompson
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -90,36 +93,6 @@ private lemma normalizer_le_normalizer_centreImage (J : Subgroup H) :
     exact hzj
 
 omit [Finite H] in
-private lemma normalizer_le_centralizer_of_card_two {Z : Subgroup H} (hZ : Nat.card Z = 2) :
-    Subgroup.normalizer (Z : Set H) ≤ Subgroup.centralizer (Z : Set H) := by
-  intro n hn
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hconj : n * z * n⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp hn z).mp hz
-  by_cases hz1 : z = 1
-  · subst hz1
-    group
-  · obtain ⟨t, ht_ne, ht_unique⟩ := (Nat.card_eq_two_iff' (1 : Z)).mp hZ
-    have hz_eq : (⟨z, hz⟩ : Z) = t :=
-      ht_unique ⟨z, hz⟩ (by simpa using hz1)
-    have hconj_ne : (⟨n * z * n⁻¹, hconj⟩ : Z) ≠ 1 := by
-      intro h
-      have h1 : n * z * n⁻¹ = 1 := congrArg Subtype.val h
-      have hz1' : z = 1 := by
-        have := congrArg (fun x => n⁻¹ * x * n) h1
-        simpa [mul_assoc] using this
-      exact hz1 hz1'
-    have hconj_eq : (⟨n * z * n⁻¹, hconj⟩ : Z) = t :=
-      ht_unique ⟨n * z * n⁻¹, hconj⟩ hconj_ne
-    have hconjH : n * z * n⁻¹ = z := by
-      have h1 : n * z * n⁻¹ = (t : H) := congrArg Subtype.val hconj_eq
-      have h2 : z = (t : H) := congrArg Subtype.val hz_eq
-      exact h1.trans h2.symm
-    calc
-      z * n = (n * z * n⁻¹) * n := by rw [hconjH]
-      _ = n * z := by group
-
-omit [Finite H] in
 private lemma normalizer_le_centralizer_centreImage {J : Subgroup H} (hJ : IsExtraspecial2 J) :
     Subgroup.normalizer (J : Set H) ≤ Subgroup.centralizer (centreImage J : Set H) :=
   (normalizer_le_normalizer_centreImage J).trans
@@ -139,8 +112,8 @@ private lemma sup_centralizer_commutator_eq {p : ℕ} (hp : p.Prime) (hp2 : p �
   refine le_antisymm ?_ ?_
   · refine sup_le inf_le_left ?_
     simpa only [Subgroup.commutator_comm] using
-      (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.commutator_le_of_normalizer
-        (Y := J) (B := P) hNP)
+      (comm_le_of_le_normalizer
+        (H := J) (L := P) hNP)
   · let : Fact p.Prime := ⟨hp⟩
     have hcop : Nat.Coprime p (Nat.card J) := by
       let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -205,12 +178,12 @@ private lemma centreImage_le_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set K : Subgroup H := ⁅P, J⁆
   have hK_le_J : K ≤ J := by
     simpa only [K, Subgroup.commutator_comm] using
-      (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.commutator_le_of_normalizer
-        (Y := J) (B := P) hNP)
+      (comm_le_of_le_normalizer
+        (H := J) (L := P) hNP)
   have hJnormK : J ≤ Subgroup.normalizer (K : Set H) := le_normalizer_commutator hp hp2 hJ hP hNP
   have hKJ_le_K : ⁅K, J⁆ ≤ K :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.commutator_le_of_normalizer
-      (Y := K) (B := J) hJnormK
+    comm_le_of_le_normalizer
+      (H := K) (L := J) hJnormK
   have hKJ_le_Z : ⁅K, J⁆ ≤ centreImage J := by
     calc
       ⁅K, J⁆ ≤ ⁅J, J⁆ := Subgroup.commutator_mono hK_le_J le_rfl
@@ -345,8 +318,8 @@ omit [Finite H] in
 private lemma commutator_le {J P : Subgroup H}
     (hNP : P ≤ Subgroup.normalizer (J : Set H)) : ⁅P, J⁆ ≤ J := by
   simpa only [Subgroup.commutator_comm] using
-    (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.commutator_le_of_normalizer
-      (Y := J) (B := P) hNP)
+    (comm_le_of_le_normalizer
+      (H := J) (L := P) hNP)
 
 omit [Finite H] in
 private lemma commutator_ne_bot_of_not_centralizes {J P : Subgroup H}

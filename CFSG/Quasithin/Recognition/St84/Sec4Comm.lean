@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Sec4Bounds
 public import CFSG.Quasithin.Recognition.St84.Sec4Local
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -118,7 +119,7 @@ theorem s45_Z_zero_not_central (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.
         (X.s45_Z_one_le_Gi hd₁).1
       have hzL : z ∈ X.L ((d₁ : ℤ) + 1) :=
         le_oTwoPrime_of_isPGroup
-          ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)) hZG hz
+          ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)) hZG hz
       have hcC : c ∈ Subgroup.centralizer (X.L ((d₁ : ℤ) + 1) : Set G) :=
         (Subgroup.mem_inf.mp hc).2
       exact (Subgroup.mem_centralizer_iff.mp hcC z hzL).symm

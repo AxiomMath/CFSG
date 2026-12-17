@@ -103,7 +103,7 @@ theorem involution_det_eq (h2 : (2 : F) ≠ 0)
         E.symm.toLinearMap = f := by
     ext v
     obtain ⟨⟨a, b⟩, rfl⟩ := E.surjective v
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, E.symm_apply_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, E.symm_apply_apply,
       LinearMap.prodMap_apply, LinearMap.smul_apply, LinearMap.id_apply]
     change (-1 : F) • (a : V) + (b : V) = f ((a : V) + (b : V))
     rw [map_add, Module.End.mem_eigenspace_iff.mp a.property,
@@ -600,7 +600,7 @@ theorem matrixScalar_action (c : Fˣ) (hc : c ^ 3 = 1) :
   apply LinearEquiv.ext
   intro v
   change Matrix.toLin' ((c : F) • (1 : Matrix (Fin 3) (Fin 3) F)) v = (c : F) • v
-  rw [Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
 
 theorem center_eq_matrixScalar (g : SL3 F) (hg : g ∈ Subgroup.center (SL3 F)) :
     ∃ (c : Fˣ) (hc : c ^ 3 = 1), matrixScalar F c hc = g := by

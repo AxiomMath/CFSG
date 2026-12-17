@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep7B
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIEnv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,39 +29,6 @@ theorem rel_arith (r s : ℕ) (h : r * s = 4) (hs : s ≠ 1) : r = 1 ∨ r = 2 :
   have hd : s ∣ 4 := ⟨r, by rw [← h, mul_comm]⟩
   have hle : s ≤ 4 := Nat.le_of_dvd (by norm_num) hd
   interval_cases s <;> omega
-
-omit [Finite G] in
-theorem mem_sup_decomp {I W : Subgroup G} (hc : ∀ i ∈ I, ∀ w ∈ W, i * w = w * i) :
-    ∀ x ∈ I ⊔ W, ∃ i ∈ I, ∃ w ∈ W, x = i * w := by
-  intro x hx
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with hz | hz
-    · exact ⟨z, hz, 1, W.one_mem, by simp⟩
-    · exact ⟨1, I.one_mem, z, hz, by simp⟩
-  | one => exact ⟨1, I.one_mem, 1, W.one_mem, by simp⟩
-  | mul a b _ _ ha hb =>
-    obtain ⟨i1, hi1, w1, hw1, rfl⟩ := ha
-    obtain ⟨i2, hi2, w2, hw2, rfl⟩ := hb
-    refine ⟨i1 * i2, I.mul_mem hi1 hi2, w1 * w2, W.mul_mem hw1 hw2, ?_⟩
-    have := hc i2 hi2 w1 hw1
-    calc i1 * w1 * (i2 * w2) = i1 * (w1 * i2) * w2 := by group
-      _ = i1 * (i2 * w1) * w2 := by rw [this]
-      _ = i1 * i2 * (w1 * w2) := by group
-  | inv a _ ha =>
-    obtain ⟨i, hi, w, hw, rfl⟩ := ha
-    refine ⟨i⁻¹, I.inv_mem hi, w⁻¹, W.inv_mem hw, ?_⟩
-    have := hc i hi w hw
-    calc (i * w)⁻¹ = w⁻¹ * i⁻¹ := by group
-      _ = i⁻¹ * w⁻¹ := by
-        have h2 : i⁻¹ * w = w * i⁻¹ := by
-          calc i⁻¹ * w = i⁻¹ * (w * i) * i⁻¹ := by group
-            _ = i⁻¹ * (i * w) * i⁻¹ := by rw [this]
-            _ = w * i⁻¹ := by group
-        calc w⁻¹ * i⁻¹ = (i * w)⁻¹ := by group
-          _ = (w * i)⁻¹ := by rw [this]
-          _ = i⁻¹ * w⁻¹ := by group
 
 end Helpers
 
@@ -141,9 +113,9 @@ theorem DIEnv.conj_Dg_of_L (E : DIEnv T L V V₁ V₂ K₁ g D) {y : G}
     (hy : y ∈ L ⊓ Subgroup.centralizer (V₂ : Set G)) (hy3 : orderOf y = 3) :
     ∀ d ∈ CFSG.conjugate (zU128 V V₁) g, y * d * y⁻¹ ∈ CFSG.conjugate (zU128 V V₁) g := by
   intro d hd
-  rw [mem_conj'] at hd ⊢
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hd ⊢
   have hy₂ := (y0_conj_mem E.hcx E.hs E.hgP hy).1
-  have hy₂3 : orderOf (g * y * g⁻¹) = 3 := by rw [conj_orderOf]; exact hy3
+  have hy₂3 : orderOf (g * y * g⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hy3
   have hy₂K := K1_mem_of_L E.hLK E.hs hy₂ hy₂3
   have hN : g * y * g⁻¹ ∈ Subgroup.normalizer (zU128 V V₁ : Set G) :=
     CFSG.Quasithin.A4.normalizer_le_normalizer_centerOf (u128 V V₁) (E.hK₁U hy₂K)
@@ -285,7 +257,7 @@ theorem DIEnv.plane_false (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2
     (hpl : kmapOf (D.img K₁) E.kap (stabS E.S) = stabS E.fPl) : False := by
   have hcard : Nat.card ↥(E.I ⊓ wcSub T L V V₁) = 8 := by
     rw [natCard_inf_eq_submodule E.fPl (fun i hi => E.plane_fix h1222 h12213 h1289 h12810 h12813 F2 F3 hpl i hi),
-      natCard_submodule_two, E.hPl]
+      natCard_submodule_eq, E.hPl]
     norm_num
   have hrel2 : (E.I ⊓ wcSub T L V V₁).relIndex E.I = 2 := by
     have h1 := Subgroup.relIndex_mul_card (H := E.I ⊓ wcSub T L V V₁) (K := E.I)
@@ -323,10 +295,10 @@ theorem DIEnv.zU_eq_I_mul (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2
     (F2 : FactF2) (F3 : FactF3) (hpt : kmapOf (D.img K₁) E.kap (stabS E.S) = stabS E.fp) :
     ∀ z ∈ zU128 V V₁, ∃ i ∈ E.I, ∃ w ∈ wcSub T L V V₁, z = i * w := by
   have hZc : ∀ x ∈ zU128 V V₁, ∀ y ∈ zU128 V V₁, x * y = y * x := fun x hx y hy =>
-    (mem_centerOf_iff'.1 hy).2 x (zU_le_u128 hx)
+    (AGLEmbedding.mem_centerOf_iff_commute.1 hy).2 x (zU_le_u128 hx)
   have hIW : Nat.card ↥(E.I ⊓ wcSub T L V V₁) = 4 := by
     rw [natCard_inf_eq_submodule E.fl (fun i hi => E.point_fix h1222 h12213 h1289 h12810 h12813 F2
-      F3 hpt i hi), natCard_submodule_two, E.hℓ]
+      F3 hpt i hi), natCard_submodule_eq, E.hℓ]
     norm_num
   have hsup : E.I ⊔ wcSub T L V V₁ = zU128 V V₁ :=
     sup_eq_of_card (zU128 V V₁) E.I (wcSub T L V V₁) hZc E.hIZ
@@ -336,7 +308,7 @@ theorem DIEnv.zU_eq_I_mul (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2
     hZc i (E.hIZ hi) w (wcSub_le_zU h1222 h12213 h12810 E.hs E.hgP E.hgN hw)
   intro z hz
   have hzs : z ∈ E.I ⊔ wcSub T L V V₁ := by rw [hsup]; exact hz
-  exact mem_sup_decomp hcomm z hzs
+  exact keyRR_mem_sup_of_comm hcomm z hzs
 
 theorem DIEnv.Dg_comm (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2_2)
     (h12213 : Stmt12_2_13) (h1289 : Lemma12_8_9W) (h12810 : Lemma12_8_10) (h12813 : Lemma12_8_13)

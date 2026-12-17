@@ -97,13 +97,13 @@ theorem mem_altSub {S : Finset α} {g : Perm α} :
     have hsupp := (alternatingGroup.mem_range_ofSubtype_iff S k).1 hk
     refine ⟨Perm.mem_alternatingGroup.1 k.2, fun i hi => ?_⟩
     by_contra hne
-    exact hi (hsupp (Perm.mem_support.2 hne))
+    exact hi (hsupp (Perm.mem_supportFinset_iff.2 hne))
   · rintro ⟨hs, hfix⟩
     refine ⟨⟨g, Perm.mem_alternatingGroup.2 hs⟩, ?_, rfl⟩
     refine (alternatingGroup.mem_range_ofSubtype_iff S _).2 ?_
     intro i hi
     by_contra hiS
-    exact (Perm.mem_support.1 hi) (hfix i hiS)
+    exact (Perm.mem_supportFinset_iff.1 hi) (hfix i hiS)
 
 theorem altSub_le_alternatingGroup (S : Finset α) : altSub S ≤ alternatingGroup α := by
   intro g hg

@@ -250,7 +250,7 @@ theorem leaf13 {k j : Nat} (hk : k < 512) (hj : j < 512) :
 theorem syl_ok (chunks : Nat) : sylChecks orbLit chunks = true := by
   rw [sylChecks_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨⟨⟨words_ok, syl_chain.2 chunks⟩, sizes_ok⟩, inv_ok⟩, ?_⟩
-  apply parAll_of
+  apply CFSG.KC.VecK.parAll_of
   intro k hk
   rw [treeTabs_size (by decide)] at hk
   rw [Array.all_eq_true]

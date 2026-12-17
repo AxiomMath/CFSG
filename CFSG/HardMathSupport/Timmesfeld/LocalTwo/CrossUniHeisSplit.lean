@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniHeisPair
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniHeisCount
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniHeisTau
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniHeisField
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -21,13 +22,6 @@ open Polynomial Module Matrix CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalanc
   CFSG.HardMathSupport.Timmesfeld.Balance CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
-
-theorem mulVec_pow_eigen {m : ℕ} {Xm : Matrix (Fin m) (Fin m) K} {v : Fin m → K} {lam : K}
-    (hv : Xm *ᵥ v = lam • v) (k : ℕ) : Xm ^ k *ᵥ v = lam ^ k • v := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hv, smul_smul, pow_succ]
 
 theorem mulVec_pow_shift {m : ℕ} {Xm Ym : Matrix (Fin m) (Fin m) K} {κ : K}
     (hXY : Xm * Ym = κ • (Ym * Xm)) {v : Fin m → K} {lam : K} (hv : Xm *ᵥ v = lam • v) (k : ℕ) :
@@ -126,7 +120,7 @@ theorem eq_one_of_mem_localDeltaIn_heis (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^
         ∀ Y ∈ gBlock h A (X - C (μ i)), Ψ * primeFormConjHom h (idGram K n) Y =
           primeFormConjHom h (idGram K n) Y * Ψ := by
     intro i j hij hμij
-    have hμ : h.bar (μ i) * μ i = 1 := bar_eq_inv_of_pow_eq_one h hpq (hμp i)
+    have hμ : h.bar (μ i) * μ i = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq (hμp i)
     have hx₁ := hAe i
     have hx₂ : ((toLinU h n A : LinearMap.GeneralLinearGroup K (Fin n → K)) :
         Module.End K (Fin n → K)) (b j) = μ i • b j := by rw [hμij]; exact hAe j
@@ -249,12 +243,12 @@ theorem eq_one_of_mem_localDeltaIn_heis (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^
   have hlin : Matrix.toLin' ((M'' : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (μ ⟨0, hn0⟩ ^ (p - j) * d0) • LinearMap.id := by
     refine b.ext fun i => ?_
-    rw [Matrix.toLin'_apply, hM''b]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM''b]
     simp
   have hρM'' : primeFormConjHom h (idGram K n) M'' = 1 := by
     have h1 := psi_eq_one_of_scalar hn hne M'' (μ ⟨0, hn0⟩ ^ (p - j) * d0) (fun v => by
       have := LinearMap.congr_fun hlin v
-      simpa [Matrix.toLin'_apply] using this)
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this)
     rwa [psi_refl_eq] at h1
   have hM'eq : M' = M'' * A ^ j := by
     rw [hM'', mul_assoc, ← pow_add, Nat.sub_add_cancel hj.le, hA, mul_one]

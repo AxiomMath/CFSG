@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ZpFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeCycSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT7Aut
 public import CFSG.Quasithin.Background.Asc81cPfBasic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -35,7 +36,7 @@ theorem s16h_e3_CycTwoP7M6A_pRank_three_le_one
   set Lb : Subgroup (MulAut (Vtil V₀ V hV)) := lBar V₀ V hV L with hLbdef
   set B : Subgroup (MulAut (Vtil V₀ V hV)) :=
     Mbar D.M V₀ V hV ⊓ normalizer (Lb : Set (MulAut (Vtil V₀ V hV))) with hBdef
-  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hWsq : ∀ w : W, w ^ 2 = 1 := fun w => Subtype.ext (hsq (w : Vtil V₀ V hV))
   have hodd7 : Odd 7 := by decide
   have hLbcard : Nat.card ↥Lb = 7 := by
@@ -136,14 +137,14 @@ theorem s16h_e3_CycTwoP7M6A_pRank_three_le_one
       rw [mem_fixV]
       intro x hx
       exact (mem_fixV_autSub.mp hw) x hx (hLstab hx)
-    have hbot := CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot'
+    have hbot := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot
       (W := Vtil V₀ V hV) hsq (Y := Lb) hoddLb
     rw [hbot, Subgroup.mem_bot] at hmem
     rw [Subgroup.mem_bot]
     exact Subtype.ext hmem
   have hoddAut : Odd (Nat.card ↥(autSub Lb W)) := by rw [hKcard]; exact hodd7
   have hWL : commSub (⊤ : Subgroup W) (autSub Lb W) = ⊤ := by
-    have h := CFSG.Quasithin.Asc81c.fixV_sup_commSub_eq_top' (W := W) hWsq hoddAut
+    have h := EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top (W := W) hWsq hoddAut
     rwa [hfixVbot, bot_sup_eq] at h
   have hfpf : ∀ w : W, X w = w → w = 1 :=
     s168e3_cyc_fpf (W := W) hWsq hLz (by rw [hXorder]; decide) hWL
@@ -166,7 +167,7 @@ theorem s16h_e3_CycTwoP7M6A_pRank_three_le_one
   have htmap : W.map t.toMonoidHom = W := by
     have hLmap : Lb.map (MulAut.conj t).toMonoidHom = Lb :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp ht0norm
-    have h := CFSG.Quasithin.Asc81c.commSub_map_conj Lb t
+    have h := s15_Infra_commSub_top_map_conj Lb t
     rw [hLmap] at h
     exact h.symm
   have ht2' : t * t = 1 := by simpa [pow_two] using ht2

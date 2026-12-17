@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14333
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems143c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14333d
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -43,7 +44,7 @@ theorem fsuU_eq_pCoreOf_of_le_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (
       calc 2 ^ m * T.relIndex L = T.relIndex L * 2 ^ m := mul_comm _ _
         _ = 168 * 64 := hL
         _ = 2 ^ 9 * 21 := by norm_num
-    exact two_pow_eq_of_mul_odd hoddL (by decide) h'
+    exact eq_of_pow_mul_odd hoddL (by decide) h'
 
   obtain ⟨q, hq⟩ := (pCoreOf_isPGroup 2 (l32nH T V)).exists_card_eq
   have hH : Nat.card ↥(l32nH T V) = Nat.card ↥(pCoreOf 2 (l32nH T V)) * 120 := by
@@ -59,7 +60,7 @@ theorem fsuU_eq_pCoreOf_of_le_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (
       calc 2 ^ (q + 3) * 15 = 2 ^ q * 120 := by rw [pow_add]; ring
         _ = T.relIndex (l32nH T V) * 2 ^ 9 := hHT.symm
         _ = 2 ^ 9 * T.relIndex (l32nH T V) := mul_comm _ _
-    exact two_pow_eq_of_mul_odd (by decide) hoddH h'
+    exact eq_of_pow_mul_odd (by decide) hoddH h'
   have hQ64 : Nat.card ↥(pCoreOf 2 (l32nH T V)) = 64 := by
     rw [hq, show q = 6 by omega]
     norm_num

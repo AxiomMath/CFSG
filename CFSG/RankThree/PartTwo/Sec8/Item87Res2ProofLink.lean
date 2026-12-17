@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.KFacts.K71Residual
 import CFSG.RankThree.PartTwo.KFacts.K71Item119
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -16,14 +18,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 namespace Item87Res2Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_self_eq_of_isPerfect {H : Subgroup G} (hH : Group.IsPerfect H) :
-    ⁅H, H⁆ = H := by
-  have h := congrArg (Subgroup.map H.subtype) hH.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 
 theorem not_le_theta_of_isPerfect {T M : Subgroup G} (hT : Group.IsPerfect T) (hT1 : T ≠ ⊥) :
     ¬ T ≤ inSubgroup (aschbacherSolvableCore 3) M := by
@@ -49,7 +43,7 @@ theorem quot_cases_of_isGammaIndex {A Le : Subgroup G} {d : G} {m : ℕ}
             (inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({d} : Set G))) ≃*
         projSL 2 (GaloisField 2 (3 * m))) := by
   set K := inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({d} : Set G)) with hK
-  have hKL : K ≤ Le := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ Le := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   obtain ⟨-, -, hm, hcases⟩ := Item87Proof.isGammaIndex_cases h
   have hm3 : 2 ≤ 3 * m := by omega
   rcases hcases with ⟨hRee, F, hF, hFf, hFc, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
@@ -138,9 +132,9 @@ theorem kF87Link_of (hF : KF84Field) (h1 : KF87LinkOne) : KF87Link := by
     have ha3 : a ^ 3 = 1 := hAel.2 a h.a_mem
     set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
     set T := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({a} : Set G)) with hT
-    have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+    have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hKX : K ≤ X := h.pairRel.2.2.2.1
-    have hTK : T ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := Item87Proof.residual_le _
+    have hTK : T ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
     have hTp : Group.IsPerfect T := Item87Proof.isPerfect_residual _
     have hIdef : sec8I L a = inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({a} : Set G)) :=
       by simp only [sec8I, hU, ↓reduceIte]
@@ -160,7 +154,7 @@ theorem kF87Link_of (hF : KF84Field) (h1 : KF87LinkOne) : KF87Link := by
     intro hle
     apply Item87Res2Proof.not_le_theta_of_isPerfect hTp hT1
       (M := Subgroup.centralizer ({a} : Set G))
-    calc T = ⁅T, T⁆ := (Item87Res2Proof.commutator_self_eq_of_isPerfect hTp).symm
+    calc T = ⁅T, T⁆ := (commutator_eq_self_of_perfect hTp).symm
       _ ≤ ⁅sec8I L a, sec8J X a⁆ := Subgroup.commutator_mono hTI hTJ
       _ ≤ _ := hle
 

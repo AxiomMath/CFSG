@@ -43,7 +43,7 @@ theorem card_inf_le_two_mul {G : Type*} [Group G] [Finite G] (X H N : Subgroup G
   · have hle : X ⊓ H ≤ X ⊓ N := le_inf inf_le_left hXH
     have := Subgroup.card_le_of_le hle
     omega
-  · obtain ⟨a, haXH, haN⟩ := IsConcreteLE.not_le_iff_exists.1 hXH
+  · obtain ⟨a, haXH, haN⟩ := not_le_iff_exists_mem_notMem.1 hXH
     obtain ⟨haX, haH⟩ := Subgroup.mem_inf.1 haXH
     obtain ⟨na, hna, hacn⟩ : ∃ n ∈ N, a = c * n := (hc a haH).resolve_left haN
     have hsub : ((X ⊓ H : Subgroup G) : Set G) ⊆

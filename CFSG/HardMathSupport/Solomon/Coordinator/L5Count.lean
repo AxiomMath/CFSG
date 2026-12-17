@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LpUpper
 public import CFSG.HardMathSupport.Solomon.Proving.LowerFixed
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LpEpsLower
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

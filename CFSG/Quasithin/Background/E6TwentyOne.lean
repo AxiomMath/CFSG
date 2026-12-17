@@ -88,7 +88,7 @@ theorem e621_of (h620 : E620Stmt) : E621Stmt := by
   set H := Subgroup.centralizer (A : Set G) with hHdef
   set O := oddCoreIn H with hOdef
   have hVH : V ≤ H := fun v hv => Subgroup.mem_centralizer_iff.2 fun a ha =>
-    B2F.isElemAbelian_comm h.isElemAbelian (hAV ha) hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hAV ha) hv
   have hVN : V ≤ Subgroup.normalizer (O : Set G) := hVH.trans (E3.le_normalizer_oddCoreIn H)
   have hgen := E3.le_iSup_hyperplane_inf_centralizer (E3.odd_card_oddCoreIn' H) h.isElemAbelian
     h.ne_bot hVN
@@ -102,7 +102,7 @@ theorem e621_of (h620 : E620Stmt) : E621Stmt := by
   · have hCS : Subgroup.centralizer (S : Set G) ≤ H := Subgroup.centralizer_le hAS
     have hle : O ⊓ Subgroup.centralizer (S : Set G) ≤
         oddCoreIn (Subgroup.centralizer (S : Set G)) :=
-      le_oddCoreIn_of_odd inf_le_right (B2F.le_normalizer_inf
+      Out21.le_oddCoreIn' inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
         (hCS.trans (E3.le_normalizer_oddCoreIn H)) Subgroup.le_normalizer) hodd
     rwa [h620 G T M V S hV h h15 hSV (mQuot_eq_one_of_card hSV hScard)] at hle
   · have hSA : S ⊔ A = V := sup_eq_of_card hSV hAV hScard hAS
@@ -122,7 +122,7 @@ theorem e621_of (h620 : E620Stmt) : E621Stmt := by
     have hCVH : Subgroup.centralizer (V : Set G) ≤ H := Subgroup.centralizer_le hAV
     have hle : O ⊓ Subgroup.centralizer (S : Set G) ≤
         oddCoreIn (Subgroup.centralizer (V : Set G)) :=
-      le_oddCoreIn_of_odd hCV (B2F.le_normalizer_inf
+      Out21.le_oddCoreIn' hCV (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
         (hCVH.trans (E3.le_normalizer_oddCoreIn H)) (hCVS.trans Subgroup.le_normalizer)) hodd
     rwa [oddCoreIn_centralizer_V h] at hle
 

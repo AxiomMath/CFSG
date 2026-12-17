@@ -5,6 +5,7 @@ import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.CGT.Foote82.T66.CaseIClimb
 public import CFSG.CGT.Foote82.T66.CaseIEnd
 public import CFSG.CGT.Foote82.T66.Overgroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -63,7 +64,7 @@ theorem Hyp.relIndex_layerIn (h : Hyp G L z v H₁ m ψ)
     infer_instance
   have hzG : Subgroup.zpowers z ≤ G := Subgroup.zpowers_le.2 h.z_mem_G
   have hsup : (Subgroup.zpowers z).subgroupOf G ⊔ (layerIn G).subgroupOf G = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hzG (layerIn_le G), sup_comm, ← h.std.eq_layerIn_sup]
+    rw [← Subgroup.subgroupOf_sup hzG (BranchB.layerIn_le G), sup_comm, ← h.std.eq_layerIn_sup]
     exact Subgroup.subgroupOf_self G
   have h1 : (layerIn G).relIndex G = ((layerIn G).subgroupOf G).relIndex
       ((Subgroup.zpowers z).subgroupOf G) := by
@@ -92,7 +93,7 @@ theorem Hyp.card_G_eq (h : Hyp G L z v H₁ m ψ)
     (hK2 : ∀ Q : Subgroup (GLV V), Q ≤ KK G L → IsPGroup 2 Q → Nat.card Q ≤ 2)
     (h25 : CaseIFooteLemma25) : Nat.card G = 2 * Nat.card (layerIn G) := by
   have := Subgroup.relIndex_mul_card (layerIn G) G
-  rw [h.relIndex_layerIn hK2 h25, inf_eq_left.2 (layerIn_le G)] at this
+  rw [h.relIndex_layerIn hK2 h25, inf_eq_left.2 (BranchB.layerIn_le G)] at this
   exact this.symm
 
 noncomputable abbrev PP (ψ : ↥H₁ ≃* Equiv.Perm (Fin (m + 6 + 2)))
@@ -153,7 +154,7 @@ theorem Hyp.center_H_eq_bot (h : Hyp G L z v H₁ m ψ) :
     simp only [Subgroup.coe_mul] at h2
     rw [← hσx, ← map_mul, ← map_mul] at h2
     exact (pe_injective h2).symm
-  have h1 := CaseIAut.eq_one_of_commute_alternatingGroup (by omega) hc
+  have h1 := eq_one_of_commute_alternatingGroup (by omega) hc
   rw [Subgroup.mem_bot]
   apply Subtype.ext
   rw [← hσx, h1, map_one]
@@ -164,7 +165,7 @@ theorem Hyp.H_le_or_inf_eq_bot (h : Hyp G L z v H₁ m ψ) {K : Subgroup (GLV V)
     HH G L v ≤ K ∨ HH G L v ⊓ K = ⊥ := by
   have hn : (K.subgroupOf (HH G L v)).Normal :=
     ⟨fun y hy x => Subgroup.mem_subgroupOf.2 (hK x x.2 y (Subgroup.mem_subgroupOf.1 hy))⟩
-  rcases normal_eq_top_or_le_center' h.H_isComponentOf.2.2 hn with h1 | h1
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal h.H_isComponentOf.2.2 hn with h1 | h1
   · left
     intro x hx
     have : (⟨x, hx⟩ : ↥(HH G L v)) ∈ K.subgroupOf (HH G L v) := by rw [h1]; trivial
@@ -193,7 +194,7 @@ theorem Hyp.exists_component_eq (h : Hyp G L z v H₁ m ψ)
     have hle : layerIn G ≤ Subgroup.centralizer (HH G L v : Set (GLV V)) := by
       rw [layerIn_eq_sSup]
       exact sSup_le fun J hJ => Subgroup.le_centralizer_iff.1 (hc J hJ)
-    obtain ⟨hperf, hne⟩ := perfect_ne_bot_of_isQuasisimple h.H_isComponentOf.2.2
+    obtain ⟨hperf, hne⟩ := CaseIClimbAux.perfect_ne_bot h.H_isComponentOf.2.2
     apply hne
     have hcomm : ⁅HH G L v, HH G L v⁆ = ⊥ :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hHE.trans hle)
@@ -202,7 +203,7 @@ theorem Hyp.exists_component_eq (h : Hyp G L z v H₁ m ψ)
   have hother : ∀ J' : Subgroup (GLV V), IsComponentOf J' G → J' ≠ J →
       J' ≤ Subgroup.centralizer (J : Set (GLV V)) := by
     intro J' hJ' hne
-    have hc := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hJ' hJ hne
+    have hc := LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hJ' hJ hne
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
   have hEnorm : layerIn G ≤ Subgroup.normalizer (J : Set (GLV V)) := by
     rw [layerIn_eq_sSup]
@@ -328,7 +329,7 @@ theorem Hyp.odd_card_center_layerIn (h : Hyp G L z v H₁ m ψ) :
   have hle : (Subgroup.center ↥(layerIn G)).map (layerIn G).subtype ≤
       G ⊓ Subgroup.centralizer (layerIn G : Set (GLV V)) := by
     rintro _ ⟨c, hc, rfl⟩
-    refine ⟨layerIn_le G c.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
+    refine ⟨BranchB.layerIn_le G c.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.1 hc ⟨g, hg⟩))
   have h1 := Odd.of_dvd_nat hext.setup.odd_card_centralizer_layerIn (Subgroup.card_dvd_of_le hle)
   rwa [Subgroup.card_map_of_injective (layerIn G).subtype_injective] at h1
@@ -351,8 +352,8 @@ theorem Hyp.finrank_eq_two (h : Hyp G L z v H₁ m ψ) (c : ↥L)
   refine le_antisymm (h.finrank_jL_le_two hc) ?_
   obtain ⟨β, hβ⟩ := h.heartFor
   have hι : (iota2 (m + 6) (a : Perm (Fin (m + 6)))).IsThreeCycle := by
-    rw [← card_support_eq_three_iff, ← Equiv.Perm.sum_cycleType, cycleType_iota2,
-      Equiv.Perm.sum_cycleType, card_support_eq_three_iff]
+    rw [← card_supportFinset_eq_three_iff, ← Equiv.Perm.sum_cycleType, cycleType_iota2,
+      Equiv.Perm.sum_cycleType, card_supportFinset_eq_three_iff]
     exact hc
   have e : ψ.toMonoidHom ⟨jL ψ a, pe_mem _⟩ = iota2 (m + 6) (a : Perm (Fin (m + 6))) := psi_jL a
   obtain ⟨p, hp⟩ : ∃ p, iota2 (m + 6) (a : Perm (Fin (m + 6))) p ≠ p := by

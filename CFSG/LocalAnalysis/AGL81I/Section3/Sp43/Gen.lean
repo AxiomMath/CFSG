@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -153,39 +155,16 @@ theorem index_ne_of_dvd_normalizer {X : Type*} [Group X] [Finite X]
   rw [← Subgroup.card_mul_index (normalizer (P : Set X))]
   exact (show 256 = 16 * 16 by norm_num) ▸ Nat.mul_dvd_mul (hN P) h16
 
-private theorem card_mul_le {X : Type*} [Group X] [Finite X] (H K : Subgroup X) :
-    Nat.card H * Nat.card K ≤ Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) := by
-  have hK : H.relIndex K * Nat.card ↥(H ⊓ K) = Nat.card K := Subgroup.relIndex_mul_card H K
-  have hHK : H.relIndex (H ⊔ K) * Nat.card H = Nat.card ↥(H ⊔ K) := by
-    have := Subgroup.relIndex_mul_card H (H ⊔ K)
-    rwa [inf_of_le_left (le_sup_left : H ≤ H ⊔ K)] at this
-  have hne : H.relIndex (H ⊔ K) ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at hHK
-    exact Nat.card_pos.ne' hHK.symm
-  have hle : H.relIndex K ≤ H.relIndex (H ⊔ K) :=
-    Subgroup.relIndex_le_of_le_right le_sup_right hne
-  rw [← hK, ← hHK]
-  calc Nat.card H * (H.relIndex K * Nat.card ↥(H ⊓ K))
-      = Nat.card ↥(H ⊓ K) * (Nat.card H * H.relIndex K) := by ring
-    _ ≤ Nat.card ↥(H ⊓ K) * (Nat.card H * H.relIndex (H ⊔ K)) := by gcongr
-    _ = H.relIndex (H ⊔ K) * Nat.card H * Nat.card ↥(H ⊓ K) := by ring
-
 theorem index_ne_of_card_inf {X : Type*} [Group X] [Finite X] (D : Sylow 5 X) (P : Sylow 3 X)
     (h : Nat.card X * Nat.card ↥(normalizer (D : Set X) ⊓ normalizer (P : Set X)) <
       16 * (Nat.card (normalizer (D : Set X)) * Nat.card (normalizer (P : Set X)))) :
     (normalizer (D : Set X) ⊔ normalizer (P : Set X)).index ≠ 16 := by
   intro h16
-  have hle := card_mul_le (normalizer (D : Set X)) (normalizer (P : Set X))
+  have hle := card_mul_card_le_sup (normalizer (D : Set X)) (normalizer (P : Set X))
   have hX := Subgroup.card_mul_index (normalizer (D : Set X) ⊔ normalizer (P : Set X))
   rw [h16] at hX
   rw [← hX] at h
   nlinarith
-
-private theorem sup_closure_insert' {G : Type*} [Group G] (K : Subgroup G) (a : G) (t : Set G) :
-    K ⊔ Subgroup.closure (insert a t) = (K ⊔ Subgroup.closure t) ⊔ Subgroup.zpowers a := by
-  rw [Set.insert_eq, Subgroup.closure_union, Subgroup.zpowers_eq_closure a,
-    sup_comm (Subgroup.closure {a}) (Subgroup.closure t), ← sup_assoc]
 
 theorem mem_of_join_closed_pElt {G : Type*} [Group G] [Finite G] {p : ℕ}
     (𝓜 : Set (Subgroup G))
@@ -204,7 +183,7 @@ theorem mem_of_join_closed_pElt {G : Type*} [Group G] [Finite G] {p : ℕ}
       rw [Finset.coe_insert] at hsub
       have haS : a ∈ S := hsub (Set.mem_insert a (t : Set G))
       have htS : (t : Set G) ⊆ S := fun x hx => hsub (Set.mem_insert_of_mem a hx)
-      rw [Finset.coe_insert, sup_closure_insert']
+      rw [Finset.coe_insert, sup_closure_insert]
       exact hjoin _ (ih htS) a haS.2
   have hfin : ((Finset.univ.filter (· ∈ S) : Finset G) : Set G) = S := by
     ext x

@@ -16,9 +16,6 @@ import CFSG.GH74.Generic.S3.Front
 import CFSG.GH74.Generic.Sections
 import CFSG.Walter.Models
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GH74.GLS.C3.Layer1.Back112Iv2
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
@@ -35,8 +32,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -73,7 +68,18 @@ public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate5007
-public import Certificates.Certificate5125
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.GH74.E2.CompCertsJ3
+import CFSG.GH74.E2.CompCertsMathieu
+public import CFSG.GH74.KGroups.ClassCount
+public import CFSG.GH74.KGroups.M11Inputs
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GH74.Generic.Context
 
 public section
 
@@ -84,27 +90,12 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
 
 namespace SDSmallComp
 
-theorem three_le_prime_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have h2 := hp.two_le
-  have : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  omega
-
-theorem odd_prime_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : Odd (p ^ f) :=
-  (hp.odd_of_ne_two hp2).pow
-
 theorem three_lt_or_eq {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     (p = 3 ∧ f = 1) ∨ 3 < p ^ f := by
   by_cases hq3 : p ^ f = 3
-  · exact Or.inl (CFSG.GH74.Generic.eq_three_of_pow_eq_three hp hf hq3)
+  · exact Or.inl (eq_three_of_pow_eq_three hp hf hq3)
   · have := three_le_prime_pow hp hp2 hf
     exact Or.inr (by omega)
-
-theorem prime_ne_two_of_pow_mod_four {p f : ℕ} (hf : 1 ≤ f) {r : ℕ} (hr : r = 1 ∨ r = 3)
-    (h : p ^ f % 4 = r) : p ≠ 2 := by
-  rintro rfl
-  obtain ⟨k, rfl⟩ : ∃ k, f = k + 1 := ⟨f - 1, by omega⟩
-  rw [pow_succ] at h
-  omega
 
 theorem rankCertified_of_isSporadic_J1 {S : Type} [Group S]
     (h : NativeSporadic.IsSporadic S .J1) : RankCertified S 2 := by
@@ -125,12 +116,12 @@ theorem smallComp_of_ghList
     · exact (F3 ((rankCertified_alternating (by omega)).of_mulEquiv e.symm)).elim
   · rcases hsp with h | h | h | h | h | h | h | h | h
     · exact Or.inr (Or.inr h)
-    · exact (F3 (CFSG.GH74.E2.rank3_M12 h)).elim
-    · exact (F3 (CFSG.GH74.E2.rank3_M22 h)).elim
-    · exact (F3 (CFSG.GH74.E2.rank3_M23 h)).elim
+    · exact (F3 (E2.rankCertified_of_isSporadic_M12 h)).elim
+    · exact (F3 (E2.rankCertified_of_isSporadic_M22 h)).elim
+    · exact (F3 (E2.rankCertified_of_isSporadic_M23 h)).elim
     · exact (F2 (rankCertified_of_isSporadic_J1 h)).elim
-    · exact (F3 (CFSG.GH74.E2.rank3_J2 h)).elim
-    · exact (F3 (CFSG.GH74.E2.rank3_J3 h)).elim
+    · exact (F3 (E2.rankCertified_of_isSporadic_J2 h)).elim
+    · exact (F3 (E2.rankCertified_of_isSporadic_J3 h)).elim
     · exact (F3 (rankCertified_of_isSporadic_McL h)).elim
     · exact (F3 (rankCertified_of_isSporadic_Ly h)).elim
   · rcases hL with ⟨hp2, h | h | h | h | h | h⟩ | ⟨hp2, -, h⟩ | ⟨hp2, -, h⟩ | ⟨hq, h⟩ | ⟨hq, h⟩ | h |
@@ -143,29 +134,29 @@ theorem smallComp_of_ghList
       · exact (F2 (CFSG.GH74.E2.rank2_U3_3 h)).elim
       · exact Or.inl (Or.inr (Or.inr ⟨p, f, hp, hp2, h3, Or.inr h⟩))
     · obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psp_data h
-      exact (F3 ((rankCertified_PSp4 (ringChar_ne_two_of_card_eq hp hp2 hFc)).of_mulEquiv
+      exact (F3 ((rankCertified_PSp4 (ringChar_ne_two_of_card hp hp2 hFc)).of_mulEquiv
         eS.symm)).elim
     · exact (F3 (rankCertified_of_lieModel_G2 hp hp2 h)).elim
     · exact (F3 (rankCertified_of_lieModel_3D4 hp hp2 h)).elim
     · obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psl_data h
-      exact (F3 ((rankCertified_PSL4 (ringChar_ne_two_of_card_eq hp hp2 hFc)).of_mulEquiv
+      exact (F3 ((rankCertified_PSL4 (ringChar_ne_two_of_card hp hp2 hFc)).of_mulEquiv
         eS.symm)).elim
     · obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psu_data h
-      exact (F3 ((rankCertified_PSU4 hFc (Nat.odd_iff.1 (odd_prime_pow hp hp2))).of_mulEquiv
+      exact (F3 ((rankCertified_PSU4 hFc (Nat.odd_iff.1 (Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2))).of_mulEquiv
         eS.symm)).elim
-    · have hp2 : p ≠ 2 := prime_ne_two_of_pow_mod_four hf (Or.inr rfl) hq
+    · have hp2 : p ≠ 2 := CFSG.GH74.Generic.prime_ne_two_of_pow_mod_four hf (Or.inr rfl) hq
       obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psl_data h
-      exact (F3 ((rankCertified_PSL5 (ringChar_ne_two_of_card_eq hp hp2 hFc)).of_mulEquiv
+      exact (F3 ((rankCertified_PSL5 (ringChar_ne_two_of_card hp hp2 hFc)).of_mulEquiv
         eS.symm)).elim
-    · have hp2 : p ≠ 2 := prime_ne_two_of_pow_mod_four hf (Or.inl rfl) hq
+    · have hp2 : p ≠ 2 := CFSG.GH74.Generic.prime_ne_two_of_pow_mod_four hf (Or.inl rfl) hq
       obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psu_data h
-      exact (F3 ((rankCertified_PSU5 hFc (Nat.odd_iff.1 (odd_prime_pow hp hp2))).of_mulEquiv
+      exact (F3 ((rankCertified_PSU5 hFc (Nat.odd_iff.1 (Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2))).of_mulEquiv
         eS.symm)).elim
     · exact (F2 (B1.rankCertified_reeModel_two h)).elim
     · exact (F2 (CFSG.GH74.E2.rank2_L2_8 h)).elim
     · exact (F3 (CFSG.GH74.E2.rank3_L2_16 h)).elim
     · exact (F3 (CFSG.GH74.E2.rank3_L3_4 h)).elim
-    · exact (F3 (CFSG.GH74.E2.rank3_U3_4 h)).elim
+    · exact (F3 (B3.S1IdentTable.rankCertified_u34 h)).elim
     · exact (F2 (CFSG.GH74.E2.rank2_Sz8 h)).elim
 
 section Components

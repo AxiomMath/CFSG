@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Diag.Delta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.PerfectCover
 public import CFSG.GroupTheory.ConjugatePairSubnormality
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -83,7 +86,7 @@ theorem DiagData.cqEquiv_diagX (h : DiagData T W W' M K s) :
 theorem DiagData.diagX_ne (h : DiagData T W W' M K s) :
     (diagX h).map (MulAut.conj s).toMonoidHom ≠ diagX h := by
   intro heq
-  refine not_forall_commute_of_isQuasisimple h.quasisimple_diagX fun a ha b hb => ?_
+  refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple h.quasisimple_diagX fun a ha b hb => ?_
   have hbP₂ : b ∈ diagP₂ M W' s := by
     rw [← heq] at hb
     obtain ⟨c, hc, rfl⟩ := hb
@@ -99,7 +102,7 @@ theorem DiagData.K_le_sup_X (h : DiagData T W W' M K s) :
 omit [Finite H] in
 theorem DiagData.diagA_le_centralizer (h : DiagData T W W' M K s) :
     diagA M W' ≤ centralizer ((W' ⊔ T : Subgroup H) : Set H) := fun _ hx =>
-  mem_centralizer_sup.2 ⟨hx.2, h.P₁_le_centralizer hx.1⟩
+  n1_mem_centralizer_sup.2 ⟨hx.2, h.P₁_le_centralizer hx.1⟩
 
 theorem DiagData.subnormal_diagX (h : DiagData T W W' M K s) :
     ((diagX h).subgroupOf (centralizer ((W' ⊔ T : Subgroup H) : Set H))).IsSubnormal := by
@@ -127,11 +130,11 @@ theorem DiagData.subnormal_diagX (h : DiagData T W W' M K s) :
     simp only [Subgroup.mem_subgroupOf]
     constructor
     · exact fun hx => hx.1
-    · exact fun hx => ⟨hx, (mem_centralizer_sup.1 x.2).1⟩
+    · exact fun hx => ⟨hx, (n1_mem_centralizer_sup.1 x.2).1⟩
   have hAY : ((diagA M W').subgroupOf Y').IsSubnormal := by
     rw [hAeq]
     exact hP₁Y
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans h.diagX_le_A h.diagA_le_centralizer
+  exact fj_isSubnormal_subgroupOf_trans h.diagX_le_A h.diagA_le_centralizer
     (by rw [hXA]; exact hXsub) hAY
 
 theorem DiagData.isComp_diagX (h : DiagData T W W' M K s) :

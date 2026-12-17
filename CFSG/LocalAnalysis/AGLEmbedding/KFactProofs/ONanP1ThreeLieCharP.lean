@@ -13,6 +13,7 @@ import CFSG.RankThree.PartOne.KFOUT3.SLCard
 import CFSG.RankThree.PartOne.K133B.NC5Cover
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,10 +31,6 @@ private theorem not_dvd_pow_sub_one {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) : 
   have h1 : 1 ≤ p ^ n := Nat.one_le_pow _ _ hp.pos
   have hq : p ∣ (p ^ n - 1) + 1 := by rw [Nat.sub_add_cancel h1]; exact dvd_pow_self p hn
   exact hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h).mp hq))
-
-private theorem not_dvd_pow_add_one {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) : ¬ p ∣ p ^ n + 1 := by
-  intro h
-  exact hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right (dvd_pow_self p hn)).mp h))
 
 private theorem not_dvd_card_sub_one {q : TauCeti.PrimePower} {p : ℕ} (hqp : q.p = p) :
     ¬ p ∣ q.card - 1 := by
@@ -71,7 +68,7 @@ theorem exceptional_of_center_ne_bot {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       (∃ q : TauCeti.PrimePower, d.1 = .B 3 q ∧ q.card = 3) ∨
       ∃ q : TauCeti.PrimePower, d.1 = .G2 q ∧ q.card = 3) := by
   have hp : p.Prime := Fact.out
-  have hq' : CFSG.IsQuasisimple K := KFactProofs.CoverFive.isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have hpZ : p ∣ Nat.card (Subgroup.center K) :=
     KFactProofs.CoverFive.dvd_card_center_of_isPGroup hp hZ hZp
   obtain ⟨dd, hv⟩ := d

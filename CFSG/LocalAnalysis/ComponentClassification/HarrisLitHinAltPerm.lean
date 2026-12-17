@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10Perm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit.Hin
 open Equiv Equiv.Perm Subgroup CFSG.ComponentClassification.GSThmB.Catalog82A10
 
 variable {α : Type*} {σ : Perm α}
-
-theorem apply_apply_of_mul_self (hσ : σ * σ = 1) (a : α) : σ (σ a) = a := by
-  have := congrArg (fun g : Perm α => g a) hσ
-  simpa [Perm.mul_apply] using this
 
 @[expose] def pairSub (hσ : σ * σ = 1) : Subgroup (Perm α) where
   carrier := {x | ∀ a, x a = a ∨ x a = σ a}
@@ -153,12 +150,12 @@ theorem fixes_support_of_normal [DecidableEq α] [Fintype α] {L : Subgroup (Per
     (hLs : IsSimpleGroup L) (hLnab : ∃ a b : L, a * b ≠ b * a)
     (hLC : ∀ g ∈ L, g * σ = σ * g)
     (hLn : ∀ x ∈ pairSub hσ, x ∈ alternatingGroup α → ∀ g ∈ L, x * g * x⁻¹ ∈ L) :
-    ∀ g ∈ L, ∀ a ∈ σ.support, g a = a := by
+    ∀ g ∈ L, ∀ a ∈ σ.supportFinset, g a = a := by
   classical
-  have hpres : ∀ g ∈ L, ∀ x, g x ∈ σ.support ↔ x ∈ σ.support := fun g hg x =>
+  have hpres : ∀ g ∈ L, ∀ x, g x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := fun g hg x =>
     GSThmB.Catalog82A10.mem_support_iff_of_commute (hLC g hg) x
-  by_cases hS : σ.support.card ≤ 4
-  · exact perfect_fix_small L hLperf σ.support hS hpres
+  by_cases hS : σ.supportFinset.card ≤ 4
+  · exact perfect_fix_small L hLperf σ.supportFinset hS hpres
   push Not at hS
   have hLB : ∀ y ∈ L, y ∈ pairSub hσ → y = 1 := by
     have hn : ((pairSub hσ).subgroupOf L).Normal := by
@@ -185,11 +182,11 @@ theorem fixes_support_of_normal [DecidableEq α] [Fintype α] {L : Subgroup (Per
     have h4 := hLB _ h1 h3
     calc g * x = g * x * g⁻¹ * x⁻¹ * (x * g) := by group
       _ = x * g := by rw [h4, one_mul]
-  have hsw : ∀ a ∈ σ.support, ∀ b ∈ σ.support, b ≠ a → b ≠ σ a → ∀ g ∈ L,
+  have hsw : ∀ a ∈ σ.supportFinset, ∀ b ∈ σ.supportFinset, b ≠ a → b ≠ σ a → ∀ g ∈ L,
       g a = a ∨ g a = σ a ∨ g a = b ∨ g a = σ b := by
     intro a ha b hb hba hbσa g hg
-    have hσa : σ a ≠ a := Perm.mem_support.mp ha
-    have hσb : σ b ≠ b := Perm.mem_support.mp hb
+    have hσa : σ a ≠ a := Perm.mem_supportFinset_iff.mp ha
+    have hσb : σ b ≠ b := Perm.mem_supportFinset_iff.mp hb
     set e := swap a (σ a) * swap b (σ b) with he
     have heB : e ∈ pairSub hσ := swap_mul_swap_mem_pairSub hσ hba hbσa
     have heA : e ∈ alternatingGroup α := by
@@ -208,29 +205,29 @@ theorem fixes_support_of_normal [DecidableEq α] [Fintype α] {L : Subgroup (Per
     refine mem_of_swap_mul_swap_ne fun h => ?_
     rw [h1] at h
     exact hσa (g.injective h)
-  have hkey : ∀ a ∈ σ.support, ∀ g ∈ L, g a = a ∨ g a = σ a := by
+  have hkey : ∀ a ∈ σ.supportFinset, ∀ g ∈ L, g a = a ∨ g a = σ a := by
     intro a ha g hg
-    have hcard1 : σ.support.card - 4 ≤
-        ((((σ.support.erase a).erase (σ a)).erase a).erase (σ a)).card := by
-      have := Finset.pred_card_le_card_erase (s := σ.support) (a := a)
-      have := Finset.pred_card_le_card_erase (s := σ.support.erase a) (a := σ a)
-      have := Finset.pred_card_le_card_erase (s := (σ.support.erase a).erase (σ a)) (a := a)
+    have hcard1 : σ.supportFinset.card - 4 ≤
+        ((((σ.supportFinset.erase a).erase (σ a)).erase a).erase (σ a)).card := by
+      have := Finset.pred_card_le_card_erase (s := σ.supportFinset) (a := a)
+      have := Finset.pred_card_le_card_erase (s := σ.supportFinset.erase a) (a := σ a)
+      have := Finset.pred_card_le_card_erase (s := (σ.supportFinset.erase a).erase (σ a)) (a := a)
       have := Finset.pred_card_le_card_erase
-        (s := ((σ.support.erase a).erase (σ a)).erase a) (a := σ a)
+        (s := ((σ.supportFinset.erase a).erase (σ a)).erase a) (a := σ a)
       omega
-    obtain ⟨b, hb⟩ : (((((σ.support.erase a).erase (σ a)).erase a).erase (σ a))).Nonempty :=
+    obtain ⟨b, hb⟩ : (((((σ.supportFinset.erase a).erase (σ a)).erase a).erase (σ a))).Nonempty :=
       Finset.card_pos.mp (by omega)
     simp only [Finset.mem_erase] at hb
     obtain ⟨-, -, hbσa, hba, hbs⟩ := hb
-    have hcard2 : σ.support.card - 4 ≤
-        ((((σ.support.erase a).erase (σ a)).erase b).erase (σ b)).card := by
-      have := Finset.pred_card_le_card_erase (s := σ.support) (a := a)
-      have := Finset.pred_card_le_card_erase (s := σ.support.erase a) (a := σ a)
-      have := Finset.pred_card_le_card_erase (s := (σ.support.erase a).erase (σ a)) (a := b)
+    have hcard2 : σ.supportFinset.card - 4 ≤
+        ((((σ.supportFinset.erase a).erase (σ a)).erase b).erase (σ b)).card := by
+      have := Finset.pred_card_le_card_erase (s := σ.supportFinset) (a := a)
+      have := Finset.pred_card_le_card_erase (s := σ.supportFinset.erase a) (a := σ a)
+      have := Finset.pred_card_le_card_erase (s := (σ.supportFinset.erase a).erase (σ a)) (a := b)
       have := Finset.pred_card_le_card_erase
-        (s := ((σ.support.erase a).erase (σ a)).erase b) (a := σ b)
+        (s := ((σ.supportFinset.erase a).erase (σ a)).erase b) (a := σ b)
       omega
-    obtain ⟨c, hc⟩ : ((((σ.support.erase a).erase (σ a)).erase b).erase (σ b)).Nonempty :=
+    obtain ⟨c, hc⟩ : ((((σ.supportFinset.erase a).erase (σ a)).erase b).erase (σ b)).Nonempty :=
       Finset.card_pos.mp (by omega)
     simp only [Finset.mem_erase] at hc
     obtain ⟨hcσb, hcb, hcσa, hca, hcs⟩ := hc
@@ -266,12 +263,12 @@ theorem le_altOn_of_normal [DecidableEq α] [Fintype α] {L : Subgroup (Perm α)
     (hLs : IsSimpleGroup L) (hLnab : ∃ a b : L, a * b ≠ b * a)
     (hLC : ∀ g ∈ L, g * σ = σ * g)
     (hLn : ∀ x ∈ pairSub hσ, x ∈ alternatingGroup α → ∀ g ∈ L, x * g * x⁻¹ ∈ L) :
-    L ≤ altOn σ.supportᶜ := by
+    L ≤ altOn σ.supportFinsetᶜ := by
   have hfix := fixes_support_of_normal hσ hLperf hLs hLnab hLC hLn
   intro g hg
   refine mem_altOn.mpr ⟨perfect_le_alternating L hLperf hg, fun x hx => ?_⟩
   rw [Finset.mem_compl]
   intro hxs
-  exact (Perm.mem_support.mp hx) (hfix g hg x hxs)
+  exact (Perm.mem_supportFinset_iff.mp hx) (hfix g hg x hxs)
 
 end CFSG.ComponentClassification.HarrisLit.Hin

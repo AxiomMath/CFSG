@@ -17,7 +17,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -53,19 +53,6 @@ private theorem mul_comm_of_unitary_conj {Ω : Type} [Field Ω] {ν : ℕ} (φ :
     _ = G * ((M.map φ)ᵀ * M) := by
         rw [Matrix.mul_assoc G, Matrix.mul_assoc G, hX]
 
-private theorem map_map_eq_of_unitary {Ω : Type} [Field Ω] {ν : ℕ} (φ : Ω →+* Ω)
-    {N : Matrix (Fin ν) (Fin ν) Ω} (hN : (N.map φ)ᵀ * N = 1) : (N.map φ).map φ = N := by
-  have h1 : N.map φ * Nᵀ = 1 := by
-    have h := congrArg transpose (mul_eq_one_comm.1 hN)
-    rwa [transpose_mul, transpose_transpose, transpose_one] at h
-  have h2 : ((N.map φ).map φ)ᵀ * N.map φ = 1 := by
-    have h := congrArg (fun X : Matrix (Fin ν) (Fin ν) Ω => X.map φ) hN
-    simp only [Matrix.map_mul, transpose_map] at h
-    rw [h, Matrix.map_one _ (map_zero φ) (map_one φ)]
-  rw [← transpose_inj]
-  calc ((N.map φ).map φ)ᵀ = ((N.map φ).map φ)ᵀ * (N.map φ * Nᵀ) := by rw [h1, Matrix.mul_one]
-    _ = Nᵀ := by rw [← Matrix.mul_assoc, h2, Matrix.one_mul]
-
 theorem exists_smul_unitary_of_normalizes_statedSU {Ω : Type} [Field Ω] [IsAlgClosed Ω]
     [CharP Ω 2] {ν f : ℕ} (hν : 2 ≤ ν) (hf : 1 ≤ f) {W : GL (Fin ν) Ω}
     (hW : ∀ g ∈ CFSG.Open.StatedSU ν (2 ^ f) Ω, W * g * W⁻¹ ∈ CFSG.Open.StatedSU ν (2 ^ f) Ω) :
@@ -85,8 +72,8 @@ theorem exists_smul_unitary_of_normalizes_statedSU {Ω : Type} [Field Ω] [IsAlg
   have hD := CFSG.ComponentClassification.RankTwoClassical.eq_smul_one_of_commute_statedSU hν
     hζ hζ1 (D := ((W : Matrix (Fin ν) (Fin ν) Ω).map φ)ᵀ * W) fun g =>
       mul_comm_of_unitary_conj φ hMiM hq1
-        (CFSG.HardMathSupport.Foote.ModuleExclusions.unitary_of_mem_statedSU φ hφ g.2).1 (by
-          have h := (CFSG.HardMathSupport.Foote.ModuleExclusions.unitary_of_mem_statedSU φ hφ
+        (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU φ hφ g.2).1 (by
+          have h := (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU φ hφ
             (hW _ g.2)).1
           rwa [Units.val_mul, Units.val_mul] at h)
   obtain ⟨l, hl⟩ : ∃ l : Ω, ((W : Matrix (Fin ν) (Fin ν) Ω).map φ)ᵀ * W = l • 1 := ⟨_, hD⟩

@@ -87,15 +87,6 @@ theorem exists_ne_one_mem_range_conj_of_four {Y M : Type} [Group Y] [Group M] [I
     rw [← hΘ]
     simpa [hψ] using ha
 
-private theorem centralizer_sup_eq_top_of_mulEquiv {X Z : Type} [Group X] [Group Z]
-    (e : X ≃* Z) {u v : X}
-    (h : Subgroup.centralizer ({e u} : Set Z) ⊔ Subgroup.centralizer ({e v} : Set Z) = ⊤) :
-    Subgroup.centralizer ({u} : Set X) ⊔ Subgroup.centralizer ({v} : Set X) = ⊤ := by
-  have hmap := congrArg (Subgroup.map e.symm.toMonoidHom) h
-  rw [Subgroup.map_sup, Subgroup.map_top_of_surjective _ e.symm.surjective,
-    CFSG.centralizer_singleton_map, CFSG.centralizer_singleton_map] at hmap
-  simpa using hmap
-
 theorem centralizer_sup_centralizer_eq_top_g2_td4
     {Y : Type} [Group Y] {p f : ℕ}
     (hp2 : p ≠ 2)
@@ -160,7 +151,7 @@ private theorem exists_ne_one_mem_range_conj_of_four_of_congr {Y C M : Type} [Gr
   rw [← MonoidHom.comap_ker, hΘ]
   ext α
   rw [Subgroup.mem_comap]
-  exact CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e α
+  exact HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α
 
 theorem exists_ne_one_mem_range_conj_of_four_g2_td4
     {Y : Type} [Group Y] [Finite Y] {p f : ℕ}
@@ -322,7 +313,7 @@ private theorem exists_conj_ne_commute_of_outer_involution_g2_ne_three
     rw [pow_two, ← map_mul, show α * α = 1 from hα, map_one]
   have hα'inn : ¬ IsInnerAut α' := by
     intro hin
-    exact hout ((CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e α).mp hin)
+    exact hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   have hα'1 : α' ≠ 1 := by
     intro h
     exact hα'inn (by rw [h]; exact Subgroup.one_mem _)
@@ -372,7 +363,7 @@ private theorem exists_conj_ne_commute_of_outer_involution_g2_three
     rw [pow_two, ← map_mul, show α * α = 1 from hα, map_one]
   have hα'inn : ¬ IsInnerAut α' := by
     intro hin
-    exact hout ((CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e α).mp hin)
+    exact hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   have hα'1 : α' ≠ 1 := by
     intro h
     exact hα'inn (by rw [h]; exact Subgroup.one_mem _)
@@ -420,7 +411,7 @@ private theorem exists_conj_ne_commute_of_outer_involution_g2_three
             (MulEquiv.subgroupCongr hmap))
         have hZ0 : Subgroup.center
             ↥(fixSub (MulAut.conj g * ReeTag.G2.finiteReeAut K 0)) = ⊥ :=
-          center_eq_bot_of_mulEquiv_target Ψ (ReeTag.center_reeGamma_G2_eq_bot (a := 0) hK0)
+          center_bot_of_mulEquiv Ψ (ReeTag.center_reeGamma_G2_eq_bot (a := 0) hK0)
         have hZ : Subgroup.center ↥(fixSub α') = ⊥ := by
           rw [hαβ]
           exact hZ0
@@ -485,7 +476,7 @@ theorem seitzFourOuter_g2_td4 :
   set A : Subgroup (MulAut ↥L) := E.map (MulAut.conjNormal : G →* MulAut ↥L) with hAdef
   have hA : IsElemAbelian 2 A := hE.map _
   have hA4 : Nat.card A = 4 := by
-    rw [Subgroup.card_map_of_injective (conjNormal_injective_of_centralizer_eq_bot hC), h4]
+    rw [Subgroup.card_map_of_injective (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   obtain ⟨a, haA, ha1, hainn⟩ :=
     exists_ne_one_mem_range_conj_of_four_g2_td4 hp2 hY A hA hA4
   obtain ⟨u, huE, haeq⟩ := haA
@@ -498,7 +489,7 @@ theorem seitzFourOuter_g2_td4 :
     rw [MulAut.conjNormal_apply, MulAut.conj_apply]
     rfl
   have hinj : Function.Injective (MulAut.conjNormal : G →* MulAut ↥L) :=
-    conjNormal_injective_of_centralizer_eq_bot hC
+    CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC
   have huL : u ∈ L := by
     have hlu : (l : G) = u := hinj (by rw [hconjN l]; exact hl)
     exact hlu ▸ l.2

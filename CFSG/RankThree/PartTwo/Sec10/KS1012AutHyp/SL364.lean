@@ -32,7 +32,7 @@ theorem ks1012AutHyp_sl364 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 64
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK, card_K64]
   let ε : K ≃+* K64 := FiniteField.ringEquivOfCardEq hcard
   refine conc_of_conc_map (statedSLEquivOfRingEquiv ε) F ?_
-  exact ks1012AutHyp_sl364_K64 _ (CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map _ hF)
+  exact ks1012AutHyp_sl364_K64 _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF)
 
 theorem ks1012AutHyp_sl364_of_mulEquiv {K : Type} [Field K] [Finite K] (hK : Nat.card K = 64)
     (Q : Type) [Group Q] (e : Q ≃* CFSG.Open.StatedSL 3 K) (F : Subgroup (MulAut Q))
@@ -40,7 +40,7 @@ theorem ks1012AutHyp_sl364_of_mulEquiv {K : Type} [Field K] [Finite K] (hK : Nat
     ∃ F' ≤ F, Nat.card F ≤ 3 * Nat.card F' ∧ ∃ V : Subgroup Q, V ≠ ⊥ ∧ IsPGroup 2 V ∧
       ∀ f ∈ F', ∀ v ∈ V, f v ∈ V := by
   refine conc_of_conc_map e F ?_
-  exact ks1012AutHyp_sl364 hK _ (CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map _ hF)
+  exact ks1012AutHyp_sl364 hK _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF)
 
 end CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp
 

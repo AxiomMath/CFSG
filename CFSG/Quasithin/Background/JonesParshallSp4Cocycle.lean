@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallSp4
 public import CFSG.Quasithin.Background.JonesParshallSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem spF0_sq (g : ↥(sp4 F)) (i : Ix) :
 omit [Fintype F] in
 theorem sum_sq_ix (c : Ix → F) : (∑ j, c j) ^ 2 = ∑ j, c j ^ 2 := by
   simp only [Fintype.sum_sum_type, Fin.sum_univ_two]
-  rw [add_sq_F, add_sq_F, add_sq_F]
+  rw [sq_add_char2, sq_add_char2, sq_add_char2]
 
 theorem spF0_mem : spF0 ∈ Z1A (muSp (F := F)) := by
   intro g h
@@ -58,7 +59,7 @@ theorem spF0_mem : spF0 ∈ Z1A (muSp (F := F)) := by
   funext i
   rw [Pi.add_apply, muSp_apply]
   apply sq_inj
-  rw [add_sq_F, spF0_sq, spF0_sq, hgh]
+  rw [sq_add_char2, spF0_sq, spF0_sq, hgh]
   change quadQ ((G * H) i) = quadQ (G i) + ((G *ᵥ spF0 h) i) ^ 2
   have hv : ((G *ᵥ spF0 h) i) ^ 2 = ∑ j, G i j ^ 2 * quadQ (H j) := by
     rw [mulVec, dotProduct, sum_sq_ix]

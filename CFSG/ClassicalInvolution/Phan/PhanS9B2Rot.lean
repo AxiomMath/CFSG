@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS9B1Formula
 public import CFSG.ClassicalInvolution.Phan.PhanS7Ctx
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -51,24 +52,14 @@ section Theta
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
 
-theorem two_ne_zero_K (h2 : (2 : F) ≠ 0) : (2 : K) ≠ 0 := by
-  intro h
-  exact h2 ((algebraMap F K).injective (by rw [map_ofNat, map_zero]; exact h))
-
-theorem theta_ne_zero : D.θ ≠ 0 := by
-  intro h
-  have := D.theta_sq
-  rw [h] at this
-  simp at this
-
 theorem eq_zero_of_add_theta (h2 : (2 : F) ≠ 0) {p q : F}
     (h : algebraMap F K p + algebraMap F K q * D.θ = 0) : p = 0 ∧ q = 0 := by
   have h' := congrArg D.τ h
   simp only [map_add, map_mul, D.tau_alg, D.tau_theta, map_zero] at h'
   have h1 : (2 : K) * (algebraMap F K q * D.θ) = 0 := by linear_combination h - h'
   have hq : algebraMap F K q = 0 :=
-    (mul_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left (two_ne_zero_K (K := K) h2))).resolve_right
-      (theta_ne_zero D)
+    (mul_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left (CFSG.two_ne_zero_of (K := K) h2))).resolve_right
+      (A0.theta_ne D)
   have hp : algebraMap F K p = 0 := by simpa [hq] using h
   exact ⟨(map_eq_zero_iff _ (algebraMap F K).injective).mp hp,
     (map_eq_zero_iff _ (algebraMap F K).injective).mp hq⟩
@@ -124,7 +115,7 @@ theorem La1_fix_vXi (A : SL(2, F)) : extK (La1 h2 A).toLinearMap (vXi D) = vXi D
 theorem La1_mem_l23 (A : SL(2, F)) : ∃ a b c d : K,
     extK (La1 h2 A).toLinearMap (vE2 D) = a • vE2 D + b • vE3 D ∧
     extK (La1 h2 A).toLinearMap (vE3 D) = c • vE2 D + d • vE3 D := by
-  have h2K := HA1.two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   have hi : 2 * (2 : K)⁻¹ = 1 := mul_inv_cancel₀ h2K
   refine ⟨(2 : K)⁻¹ * ((algebraMap F K (A 0 0) - 2 * algebraMap F K (A 0 1) * D.θ) -
       (-algebraMap F K (A 1 1) - algebraMap F K (A 1 0) * D.θ / 2)),
@@ -154,7 +145,7 @@ theorem La1_mem_l23 (A : SL(2, F)) : ∃ a b c d : K,
 theorem La1_rotSL1_vE2 (a b : F) (h : a ^ 2 + 4 * b ^ 2 = 1) :
     extK (La1 h2 (rotSL1 a b h)).toLinearMap (vE2 D) =
       (algebraMap F K a - 2 * algebraMap F K b * D.θ) • vE2 D := by
-  have h2K := HA1.two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   have hi : 2 * (2 : K)⁻¹ = 1 := mul_inv_cancel₀ h2K
   rw [HA1.extK_La1_vE2, vE2, HA1.smul_mk7, HA1.mk7_eq_iff]
   have e00 : (rotSL1 a b h : Matrix (Fin 2) (Fin 2) F) 0 0 = a := rfl
@@ -169,7 +160,7 @@ theorem La1_rotSL1_vE2 (a b : F) (h : a ^ 2 + 4 * b ^ 2 = 1) :
 theorem La1_rotSL1_vE3 (a b : F) (h : a ^ 2 + 4 * b ^ 2 = 1) :
     extK (La1 h2 (rotSL1 a b h)).toLinearMap (vE3 D) =
       (algebraMap F K a + 2 * algebraMap F K b * D.θ) • vE3 D := by
-  have h2K := HA1.two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   have hi : 2 * (2 : K)⁻¹ = 1 := mul_inv_cancel₀ h2K
   rw [HA1.extK_La1_vE3, vE3, HA1.smul_mk7, HA1.mk7_eq_iff]
   have e00 : (rotSL1 a b h : Matrix (Fin 2) (Fin 2) F) 0 0 = a := rfl

@@ -7,6 +7,7 @@ public import CFSG.GH74.Generic.BProg.B2.T4PGVTU3Out
 public import CFSG.GH74.Generic.BProg.B2.T4PGVTSp4
 public import CFSG.GH74.Generic.BProg.B2.T4PGVTExc
 public import CFSG.GH74.Generic.BProg.B2.T4PGVTG2Three
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -75,9 +76,9 @@ theorem q3Table_holds :
     · exact (q3_d4 hp hp2 hf N H t K hs hm).elim
     · exact Or.inr (Or.inr ⟨p, f, hp, hp2, hf, Or.inl hm⟩)
     · exact Or.inr (Or.inr ⟨p, f, hp, hp2, hf, Or.inr hm⟩)
-    · exact Or.inl ⟨p, f, hp, PumpupTableAux.ne_two_of_pow_mod_four hf (Or.inl hmod), hf,
+    · exact Or.inl ⟨p, f, hp, CFSG.ne_two_of_pow_mod_four hf (Or.inl hmod), hf,
         Or.inl ⟨hmod, hm⟩⟩
-    · exact Or.inl ⟨p, f, hp, PumpupTableAux.ne_two_of_pow_mod_four hf (Or.inr hmod), hf,
+    · exact Or.inl ⟨p, f, hp, CFSG.ne_two_of_pow_mod_four hf (Or.inr hmod), hf,
         Or.inr ⟨hmod, hm⟩⟩
     · exact (q3_ree f N H t K hs hm).elim
     · exact (q3_l28 N H t K hs hm).elim

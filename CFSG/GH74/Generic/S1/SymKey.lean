@@ -20,10 +20,10 @@ theorem resCent_le (T : Set G) : resCent T ≤ centralizer T :=
 
 theorem le_resCent {T : Set G} {P : Subgroup G} (hP : P ≤ centralizer T) (hperf : ⁅P, P⁆ = P) :
     P ≤ resCent T :=
-  le_perfectResidualOf hP hperf
+  AGLEmbedding.le_perfectResidualOf_of_perfect' hP hperf
 
 theorem resCent_perfect [Finite G] (T : Set G) : ⁅resCent T, resCent T⁆ = resCent T :=
-  perfectResidualOf_perfect _
+  QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf _
 
 @[expose] noncomputable def pairRes (X : Fin 5 → G) (A B : Fin 5) : Subgroup G :=
   resCent (X '' {k | k ≠ A ∧ k ≠ B})

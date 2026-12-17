@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD17A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD16
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD10
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD15
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,17 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y z v₁ v₂ : H}
-
-private theorem rho_conj_sq' {G : Type*} [Group G] {r g : G} (h : r ^ 3 = 1) :
-    r * (r * g * r⁻¹) * r⁻¹ = r⁻¹ * g * r := by
-  have h2 : r * r = r⁻¹ := by
-    have h3 : r * (r * r) = 1 := by
-      rw [show r * (r * r) = r ^ 3 by
-        rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_add, pow_two, pow_one]
-        group]
-      exact h
-    exact eq_inv_of_mul_eq_one_right h3
-  rw [show r * (r * g * r⁻¹) * r⁻¹ = (r * r) * g * (r * r)⁻¹ by group, h2, inv_inv]
 
 namespace ZJData
 
@@ -45,7 +35,7 @@ theorem no_T_invol_Mc {T : H → Prop} (hT : ZJClass T Q t τ l)
   have hα''Mc : α'' ∈ Mc := by
     have hρ : ρ * α' * ρ⁻¹ = α'' := by
       rw [hα'def, hα''def]
-      exact rho_conj_sq' h.rho_pow_three
+      exact rho_conj_sq h.rho_pow_three
     rw [← hρ]
     exact h.Mc_conj_rho hMh hMc hα'Mc
   have hα'2 : α' * α' = 1 := by

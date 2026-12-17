@@ -10,49 +10,12 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] [Finite G] {a z : G}
 
-private theorem invFourACount_card_elem2_two : Nat.card (Elem2 2) = 4 := by
-  change Nat.card (Multiplicative (Fin 2 → ZMod 2)) = 4
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
 private theorem invFourACount_card_shape_s4 {X : Type*} [Group X]
     (h : IsShapeTwoTwoTimesS4 X) : Nat.card X = 96 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, invFourACount_card_elem2_two, Nat.card_perm,
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Section4.natCard_elem2_two, Nat.card_perm,
     Nat.card_fin]
   norm_num
-
-omit [Finite G] in
-private theorem invFourACount_fourA_setup (H : GammaHyps a z) {y zz b : G}
-    (hy : y ∈ orb4A a z a) (hzz : zz = (a * y) ^ 2) (hb : b = zz * y) :
-    IsConj a b ∧ b * y = zz ∧ y * b = zz ∧ IsConj a (y * zz) ∧ y * zz = zz * y ∧
-      y * zz = b ∧ orderOf (a * y) = 4 := by
-  have hyA : IsConj a y := hy.1
-  have ha2 : a ^ 2 = 1 := H.sq_a (IsConj.refl a)
-  have hy2 : y ^ 2 = 1 := H.sq_a hyA
-  have hy2' : y * y = 1 := H.mul_self_a hyA
-  have hord : orderOf (a * y) = 4 := tableV_orderOf_orb4A H.h hy
-  obtain ⟨-, hyy, -, hcc⟩ :=
-    tableV_dihedral ha2 hy2 hyA (m := 2) (by rw [hord])
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hord⟩
-  · rw [hb, hzz, ← hyy]
-    exact hcc
-  · rw [hb, hzz, mul_assoc, hy2', mul_one]
-  · rw [hb, hzz, ← mul_assoc, hyy, mul_assoc, hy2', mul_one]
-  · rw [hzz]
-    exact hcc
-  · rw [hzz]
-    exact hyy
-  · rw [hb, hzz]
-    exact hyy
-
-omit [Finite G] in
-private lemma invFourACount_inf_leq (a b y t : G) :
-    Gxy a y ⊓ Gxyz b y t ≤ Gxyz a y t := by
-  intro g hg
-  rw [Subgroup.mem_inf] at hg
-  rw [mem_Gxyz] at hg ⊢
-  exact ⟨(mem_Gxy.mp hg.1).1, hg.2.2⟩
 
 omit [Finite G] in
 theorem gamma_card_fourB_five (H : GammaHyps a z) {b x y : G} (hb : IsConj a b)
@@ -62,7 +25,7 @@ theorem gamma_card_fourB_five (H : GammaHyps a z) {b x y : G} (hb : IsConj a b)
   have hP := F.classes x hx'
   have hy5 : y ∈ fourBSet b z x 5 := by
     show y ∈ orb2A b x ∩ orb2B b z b
-    exact ⟨(gamma_orb2A_eq hb x).symm ▸ hy.1, (gamma_orb2B_eq hb z b).symm ▸ hy.2⟩
+    exact ⟨(AutGamma.orb2A_rep hb x).symm ▸ hy.1, (gamma_orb2B_eq hb z b).symm ▸ hy.2⟩
   obtain ⟨t, ht6⟩ := (hP.orbit 6).nonempty
   have ht6' : t ∈ orb2AB b z x ∩ orb2BB b z b := ht6
   obtain ⟨ht'mem, hGxyz_eq, hshape⟩ := F.case_iii x hx' t ht6'
@@ -130,7 +93,7 @@ theorem gamma_fourA_row4B (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4A a z a)
   let zz : G := (a * y) ^ 2
   let b : G := zz * y
   obtain ⟨hbA, hb_mul_y, hy_mul_b, -, -, -, -⟩ :=
-    invFourACount_fourA_setup (zz := zz) (b := b) H hy rfl rfl
+    gamma_fourA_setup (zz := zz) (b := b) H hy rfl rfl
   have hyA : IsConj a y := hy.1
   have hzzZ : IsConj z zz := hy.2
   have hy_2At : y ∈ orb2A a t := H.orb2A_symm hy.1 ht

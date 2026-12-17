@@ -42,7 +42,7 @@ theorem cs6_axes_facts
     intro h0
     have h1 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = 0 := ι.injective (by simpa using h0)
     have h2 : (⟨x, hxBs⟩ : ↥Bs) = 1 := congrArg Additive.toMul h1
-    exact l05nDD1_x_ne_one hH (congrArg (fun z : ↥Bs => (z : G)) h2)
+    exact l6aF_x_ne_one hH (congrArg (fun z : ↥Bs => (z : G)) h2)
   have hxker : ∀ i : Λ, α (Sum.inl i) (ι (Additive.ofMul (⟨x, hxBs⟩ : ↥Bs))) = 0 := by
     let φ' : Option Λ → MulAut ↥Bs := fun o => match o with
       | none => 1

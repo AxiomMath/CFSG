@@ -12,17 +12,14 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
@@ -30,8 +27,10 @@ public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate899101
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -44,20 +43,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open P51 (V e)
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ t₀ s₀ : G}
-
-omit [Finite G] in
-theorem S57.card_sup_le {N H : Subgroup G} (hLE : H ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(N ⊔ H) ≤ Nat.card N * Nat.card H := by
-  have h := Set.natCard_mul_le (s := (N : Set G)) (t := (H : Set G))
-  rw [← Subgroup.coe_mul_of_right_le_normalizer_left N H hLE] at h
-  exact h
-
-omit [Finite G] in
-theorem S57.conj_comm {g x y : G} (h : x * y = y * x) :
-    g * x * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * x * g⁻¹) := by
-  calc g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-    _ = g * (y * x) * g⁻¹ := by rw [h]
-    _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
 
 omit [Finite G] in
 theorem S57.card_J {J : Subgroup G} (e : ↥J ≃* Equiv.Perm (Fin 6)) : Nat.card J = 720 := by
@@ -157,9 +142,9 @@ theorem FF81Sec5.t₃_cenS {x : G} (hx : x ∈ CenS (Subgroup.closure {b₂, b�
       rw [h5.ε_e3, show S57.f3 (e 3) = -e 3 by decide, h5.ε_neg, h5.ε_e3] at this
       rw [inv_inv]; exact this
   refine mem_cenS_pair_iff.mpr ⟨?_, ?_⟩
-  · have := S57.conj_comm (g := g) h2
+  · have := conj_commute (g := g) h2
     rwa [hb2] at this
-  · have := S57.conj_comm (g := g) h3
+  · have := conj_commute (g := g) h3
     rw [hb3] at this
     have h' : Commute (g * x * g⁻¹) b₃⁻¹ := this
     exact (h'.inv_right).eq.trans (by rw [inv_inv]) |>.trans rfl |> fun h => by
@@ -275,7 +260,7 @@ theorem FF81Sec5.card_cen_β_sstar (c6 : IsElemAb 2 5 (Op 2 (Cen s₀) ⊓ Cen (
   set u := b₂ * b₃ with hu
   have hc : ∀ {y z : G}, y * z = z * y →
       t⁻¹ * y * t * (t⁻¹ * z * t) = t⁻¹ * z * t * (t⁻¹ * y * t) :=
-    fun h => by simpa using S57.conj_comm (g := t⁻¹) h
+    fun h => by simpa using conj_commute (g := t⁻¹) h
   have hle : Cen (β' b₂ b₃) ⊓ Cen (t * s₀ * t⁻¹) ≤
       (Cen s₀ ⊓ Cen u).map (MulAut.conj t).toMonoidHom := by
     intro y hy
@@ -298,7 +283,7 @@ theorem FF81Sec5.card_cen_β_sstar (c6 : IsElemAb 2 5 (Op 2 (Cen s₀) ⊓ Cen (
     fun y hy => Subgroup.mem_normalizer_fintype fun x hx => by
       obtain ⟨hys, hyu⟩ := Subgroup.mem_inf.mp hy
       obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
-      exact Subgroup.mem_inf.mpr ⟨op_two_conj hys hx1, (Cen u).mul_mem ((Cen u).mul_mem hyu hx2)
+      exact Subgroup.mem_inf.mpr ⟨FF79.op2_conj_mem hys hx1, (Cen u).mul_mem ((Cen u).mul_mem hyu hx2)
         ((Cen u).inv_mem hyu)⟩
   have hJcard : Nat.card J = 720 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]

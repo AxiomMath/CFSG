@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A6S1372EighteenG2
 public import CFSG.Quasithin.Background.InternalSecAlt
 public import CFSG.Quasithin.Background.B5FinSp
 public import CFSG.Quasithin.Background.B5Models
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -105,7 +106,7 @@ theorem alternatingNatural_of_symmetricNatural (hV : ∀ v : V, v ^ 2 = 1)
     hLF ▸ le_normalizer_quasithinGenFitting G
   have hHG : (ffJ G) ≤ G := B6.ffJ_le G
   have hGH : G ≤ Subgroup.normalizer ((ffJ G) : Set (MulAut V)) := B6.le_normalizer_ffJ G
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hLH : L ≤ (ffJ G) := by
     by_contra hLH
     have hcomm := B1Red.commute_of_normal_not_le hqo
@@ -115,7 +116,7 @@ theorem alternatingNatural_of_symmetricNatural (hV : ∀ v : V, v ^ 2 = 1)
       intro x hx a p
       exact congrArg (fun f : MulAut V => f p) (hcomm x hx a a.2)
     have hodd := InternalSec.odd_card_eqvAut_of_irr hV hirr
-      (InternalSec.exists_noncomm_of_isQuasisimple hq)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
     have hdvd := Subgroup.card_dvd_of_le hHe
     have hcardH : Nat.card ↥(ffJ G) = n.factorial := by
       rw [← Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
@@ -234,9 +235,9 @@ theorem KData.lem13718 (hhat : ¬ IsHatA6 L)
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H)) with hKp
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hVp := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hVp := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))
-  have hVs := Bridge.sec_sq_eq_one hVp (commV Kp) (fixV Kp ⊓ commV Kp)
+  have hVs := CGT.PushingUpLit.BHS.sec_sq_eq_one' hVp (commV Kp) (fixV Kp ⊓ commV Kp)
   have hb51 := S.b51Hyp_J hNS h13315 h1356two hH hab hhat hNU hLem hK.1 hK.2.2.2.1 hK.2.2.2.2.1
     hK.2.2.2.2.2.1 hK.2.2.2.2.2.2.2.2.1
   have hn : ∀ g ∈ Kp, ∀ l ∈ Kp, g * l * g⁻¹ ∈ Kp := fun g hg l hl =>
@@ -291,7 +292,7 @@ theorem KData.lem13718 (hhat : ¬ IsHatA6 L)
         subst hn'
         have hlt := asB46ThirteenG2Two_holds _ hVs _ _ _ hb4 hB'off hg2
         have hle : Nat.card (commV B') ≤ 4 :=
-          (Subgroup.card_le_of_le (G6.commV_mono hB'B)).trans
+          (Subgroup.card_le_of_le (Mat.commV_mono_mat hB'B)).trans
             ((A6FifteenB.card_commV_autSec_le B _ _).trans hK.2.2.2.2.2.2.2.2.2.1)
         exact absurd hlt (not_lt.mpr hle)
     ·

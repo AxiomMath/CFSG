@@ -58,7 +58,7 @@ private theorem nbrpmmx_base :
   let j : spinGroup (Spin.quadMinus n F (minusCoeffs 2 f).1 (minusCoeffs 2 f).2) →*
       GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F :=
     Spin.spinMatrix (Spin.quadMinus n F (minusCoeffs 2 f).1 (minusCoeffs 2 f).2)
-  have hinj : Function.Injective j := nbrpom_spinMatrix_injective n f
+  have hinj : Function.Injective j := bmstm_hinj n f
   let P : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F → Prop := fun s => s ∈ j.range
   let S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) :=
     {s | P s ∧ ∃ d ∈ D, IsGLLift j ψ s d}

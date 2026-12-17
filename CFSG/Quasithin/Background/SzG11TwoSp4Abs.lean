@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SzG11TwoCommonForm
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

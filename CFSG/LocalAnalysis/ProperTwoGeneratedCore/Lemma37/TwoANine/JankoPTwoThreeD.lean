@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThree
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -20,9 +24,6 @@ theorem ybar_mul_sbar₂_ne : ybar * sbar₂ ≠ sbar₂ * ybar := fun h =>
 theorem tbar_mul_ybar_mul_sbar₂_ne : tbar * ybar * sbar₂ ≠ sbar₂ * (tbar * ybar) := fun h =>
   absurd (congrArg Subtype.val h) (by decide)
 
-theorem conj_ne_one {X : Type*} [Group X] {b s : X} (hs : s ≠ 1) : b * s * b⁻¹ ≠ 1 := fun h =>
-  hs (mul_eq_left.mp (mul_inv_eq_one.mp h))
-
 theorem odd_orderOf_sbar₂ : Odd (orderOf sbar₂) := by
   rw [orderOf_sbar₂]
   exact ⟨1, rfl⟩
@@ -39,22 +40,6 @@ theorem mem_normalizer_zpowers {X : Type*} [Group X] {g s : X} (h₁ : g * s * g
   refine ⟨key g h₁ y, fun hy => ?_⟩
   have := key g⁻¹ h₂ _ hy
   rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at this
-
-theorem mem_normalizer_zpowers_of_conj_eq_inv {X : Type*} [Group X] {g s : X}
-    (h : g * s * g⁻¹ = s⁻¹) : g ∈ normalizer (zpowers s : Set X) := by
-  refine mem_normalizer_zpowers (by rw [h]; exact inv_mem (mem_zpowers s)) ?_
-  have h' : g⁻¹ * s * g⁻¹⁻¹ = s⁻¹ := by
-    calc g⁻¹ * s * g⁻¹⁻¹ = g⁻¹ * (s⁻¹)⁻¹ * g := by rw [inv_inv, inv_inv]
-      _ = g⁻¹ * (g * s * g⁻¹)⁻¹ * g := by rw [h]
-      _ = s⁻¹ := by group
-  rw [h']
-  exact inv_mem (mem_zpowers s)
-
-theorem mem_normalizer_zpowers_of_commute {X : Type*} [Group X] {g s : X} (h : g * s = s * g) :
-    g ∈ normalizer (zpowers s : Set X) := by
-  refine mem_normalizer_zpowers (by rw [h, mul_inv_cancel_right]; exact mem_zpowers s) ?_
-  rw [show g⁻¹ * s * g⁻¹⁻¹ = s by rw [inv_inv, mul_assoc, ← h, inv_mul_cancel_left]]
-  exact mem_zpowers s
 
 variable {J : Type*} [Group J] (hJ : IsTwoANine J) (e : J ⧸ center J ≃* alternatingGroup (Fin 9))
 
@@ -82,10 +67,10 @@ theorem card_normalizer_liftOdd_sbar₂ :
     rw [hs] at this
     exact absurd this (by norm_num)
   have h : ∀ b ∈ normalizer (zpowers s : Set J), b * s * b⁻¹ = s ∨ b * s * b⁻¹ = s⁻¹ :=
-    fun b hb => eq_or_eq_inv_of_mem_zpowers hs ((mem_normalizer_iff.mp hb s).mp (mem_zpowers s))
-      (conj_ne_one hs1)
+    fun b hb => eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hs ((mem_normalizer_iff.mp hb s).mp (mem_zpowers s))
+      (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hs1)
   have h2 := card_eq_two_mul_card_inf_centralizer hne h
-    (mem_normalizer_zpowers_of_conj_eq_inv (conj_liftOdd_sbar₂_eq_inv hJ e))
+    (GroupTheory.mem_normalizer_zpowers_of_inv (conj_liftOdd_sbar₂_eq_inv hJ e))
     (conj_liftOdd_sbar₂_eq_inv hJ e)
   have hle : centralizer ({s} : Set J) ≤ normalizer (zpowers s : Set J) := by
     rw [← centralizer_closure, ← zpowers_eq_closure]
@@ -96,7 +81,7 @@ theorem card_normalizer_liftOdd_sbar₂ :
 theorem zbar_mem_closure_t_y :
     zbar J ∈ closure ({someLift e tbar, someLift e ℓbar ^ 2} : Set J) := by
   rw [← hJ.sq_eq_zbar_of_cycleType_two_two e (x := someLift e ℓbar ^ 2)
-    (by rw [proj_someLift_ℓbar_sq]; exact cycleType_ybar)]
+    (by rw [proj_someLift_ℓbar_sq]; exact JankoF.cycleType_ybar)]
   exact pow_mem (subset_closure (by simp)) 2
 
 omit hJ in
@@ -191,10 +176,10 @@ include hH
 theorem D_le_normalizer : closure {t e, ℓ e ^ 2} ≤ normalizer (zpowers (s₂ e) : Set G) := by
   rw [closure_le]
   rintro x (rfl | rfl)
-  · refine mem_normalizer_zpowers_of_commute ?_
+  · refine normalizer_zpowers_of_commute ?_
     exact congrArg Subtype.val (mem_centralizer_singleton_iff.mp
       (liftOdd_sbar₂_mem_centralizer hH e (proj_someLift e tbar))).symm
-  · exact mem_normalizer_zpowers_of_conj_eq_inv
+  · exact GroupTheory.mem_normalizer_zpowers_of_inv
       (congrArg Subtype.val (conj_liftOdd_sbar₂_eq_inv hH e))
 
 theorem card_normalizer_P₂ :

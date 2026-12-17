@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangReeF4
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclicLabels
 import CFSG.LocalAnalysis.StandardType.KGLangTorusDatumOfModels
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -22,33 +23,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.RankThree.PerfectCover CFSG.HardMathSupport.C14Exc
   CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.RankThree.PartOne.TCX.Ree
   CFSG.StandardType.LieCore
-
-private theorem kgLangReeAsmAux_exists_ne_comm_of_isPerfect {X : Type*} [Group X] [Nontrivial X]
-    (hX : Group.IsPerfect X) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hab
-  push Not at hab
-  have hc : commutator X = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hab y x
-  rw [hX.commutator_eq_top] at hc
-  exact top_ne_bot hc
-
-private lemma kgLangReeAsmAux_pow_apply (Γ : Type*) [Group Γ] (e : MulAut Γ) (n : ℕ) :
-    ∀ x : Γ, ((e ^ n : MulAut Γ) : Γ → Γ) x = e^[n] x := by
-  induction n with
-  | zero => intro x; rfl
-  | succ n ih =>
-    intro x
-    rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
-
-private lemma kgLangReeAsmAux_endPow_toMonoidHom (Γ : Type*) [Group Γ] (e : MulAut Γ) (n : ℕ) :
-    endPow e.toMonoidHom n = ((e ^ n).toMonoidHom : Γ →* Γ) := by
-  ext x
-  rw [endPow_apply]
-  simpa using (kgLangReeAsmAux_pow_apply Γ e n x).symm
 
 private theorem kgLangReeAsmAux_datumCont
     {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (ha : 1 ≤ a)
@@ -76,7 +50,7 @@ private theorem kgLangReeAsmAux_datumCont
   have hperf : Group.IsPerfect ↥(ReeTag.F4.reeGamma K a) :=
     ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) ha hK⟩
   have hna : ∃ x y : LargeEvenCenterQuot (LargeEvenTwF4H a K), x * y ≠ y * x :=
-    nonabelian_of_mulEquiv eR.symm (kgLangReeAsmAux_exists_ne_comm_of_isPerfect hperf)
+    exists_noncomm_of_mulEquiv' eR.symm (exists_ne_comm_of_isPerfect hperf)
   have hp5 : 5 ≤ p := by
     obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
     have hp2le : 2 ≤ p := hp.two_le
@@ -93,14 +67,14 @@ private theorem kgLangReeAsmAux_datumCont
           (MonoidHom.id (adjointGroup ReeTag.F4.tag L))),
           (C.Φ * C.Fr ^ b).toMonoidHom g ∈ (((C.Φ * C.Fr ^ b) ^ p).toMonoidHom.eqLocus
             (MonoidHom.id (adjointGroup ReeTag.F4.tag L))) := by
-        rw [← kgLangReeAsmAux_endPow_toMonoidHom (adjointGroup ReeTag.F4.tag L)
+        rw [← kgLangReeBridgeAux_endPow_toMonoidHom (adjointGroup ReeTag.F4.tag L)
           (C.Φ * C.Fr ^ b) p]
         exact eqLocus_endPow_stab ((C.Φ * C.Fr ^ b).toMonoidHom) p
       have hfix : ∀ g ∈ (((C.Φ * C.Fr ^ b) ^ p).toMonoidHom.eqLocus
           (MonoidHom.id (adjointGroup ReeTag.F4.tag L))),
           endPow ((C.Φ * C.Fr ^ b).toMonoidHom) p g = g := by
         intro g hg
-        rw [kgLangReeAsmAux_endPow_toMonoidHom (adjointGroup ReeTag.F4.tag L)
+        rw [kgLangReeBridgeAux_endPow_toMonoidHom (adjointGroup ReeTag.F4.tag L)
           (C.Φ * C.Fr ^ b) p]
         simpa using hg
       have := hfin'

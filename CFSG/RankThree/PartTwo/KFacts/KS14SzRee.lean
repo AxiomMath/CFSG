@@ -96,41 +96,6 @@ section Tits
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime]
 
-theorem center_commutator_reeFixed_tits_eq_bot (hK : Nat.card K = 2) :
-    Subgroup.center (commutator (reeFixed F4 K 0)) = ⊥ := by
-  set D := commutator (reeFixed F4 K 0)
-  set N : Subgroup (reeFixed F4 K 0) := (Subgroup.center D).map D.subtype
-  have hN : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨z, hz, rfl⟩ := hn
-    have hgz : g * (z : reeFixed F4 K 0) * g⁻¹ ∈ D :=
-      (Subgroup.commutator_normal ⊤ ⊤).conj_mem _ z.2 g
-    refine ⟨⟨_, hgz⟩, Subgroup.mem_center_iff.2 fun d => ?_, rfl⟩
-    have hd : g⁻¹ * (d : reeFixed F4 K 0) * g ∈ D := by
-      have := (Subgroup.commutator_normal ⊤ ⊤).conj_mem _ d.2 g⁻¹
-      rwa [inv_inv] at this
-    have hc' := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨_, hd⟩)
-    simp only [Subgroup.coe_mul] at hc'
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    calc (d : reeFixed F4 K 0) * (g * z * g⁻¹) = g * ((g⁻¹ * d * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * d * g)) * g⁻¹ := by rw [hc']
-      _ = g * z * g⁻¹ * d := by group
-  rcases (CFSG.LieType.Simplicity.titsData K hK).le_of_normal hK N with h | h
-  · rw [eq_bot_iff]
-    intro z hz
-    have : (z : reeFixed F4 K 0) ∈ N := ⟨z, hz, rfl⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (Subtype.ext this)
-  · exfalso
-    obtain ⟨x, hx, y, hy, hxy⟩ := (CFSG.LieType.Simplicity.titsData K hK).nonabelian
-    obtain ⟨z, hz, hzx⟩ := h hx
-    apply hxy
-    have := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨y, hy⟩)
-    simp only [Subgroup.coe_mul] at this
-    rw [← hzx]
-    exact this.symm
-
 end Tits
 
 theorem orderOf_mk_center_eq_three {Γ : Type*} [Group Γ] {y : Γ} (hy : orderOf y = 3) {x : Γ}
@@ -196,7 +161,7 @@ theorem three_dvd_card_of_reeTitsModel_tits {S : Type} [Group S] [Finite S] {p f
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     refine orderOf_eq_prime ?_ ?_
     · rw [← QuotientGroup.mk_pow, ← hy, pow_orderOf_eq_one, QuotientGroup.mk_one]
-    · rw [Ne, QuotientGroup.eq_one_iff, center_commutator_reeFixed_tits_eq_bot hK2,
+    · rw [Ne, QuotientGroup.eq_one_iff, LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2,
         Subgroup.mem_bot]
       intro h1
       rw [h1, orderOf_one] at hy

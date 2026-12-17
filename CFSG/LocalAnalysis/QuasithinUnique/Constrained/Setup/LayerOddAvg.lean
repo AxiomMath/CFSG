@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,41 +21,6 @@ theorem pow_zpow_eq_self {N : Type*} [CommGroup N] [Finite N] (a : ℕ) (u v : �
     rw [zpow_natCast]; exact pow_card_eq_one'
   rw [h1, h2, zpow_sub, zpow_one, mul_comm v, zpow_mul, h3, one_zpow]
   simp
-
-theorem commutator_le_left {N A : Subgroup Γ} (hAN : A ≤ Subgroup.normalizer (N : Set Γ)) :
-    ⁅N, A⁆ ≤ N := by
-  refine Subgroup.commutator_le.2 fun n hn a ha => ?_
-  have h := (Subgroup.mem_normalizer_iff.1 (hAN ha) n⁻¹).1 (N.inv_mem hn)
-  have e : ⁅n, a⁆ = n * (a * n⁻¹ * a⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact N.mul_mem hn h
-
-theorem le_normalizer_commutator {N A : Subgroup Γ} (hAN : A ≤ Subgroup.normalizer (N : Set Γ)) :
-    A ≤ Subgroup.normalizer ((⁅N, A⁆ : Subgroup Γ) : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ g ∈ A, ∀ x ∈ ⁅N, A⁆, g * x * g⁻¹ ∈ ⁅N, A⁆ := by
-    intro g hg x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨n, hn, a, ha, rfl⟩ := hy
-      have h1 : g * n * g⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.1 (hAN hg) n).1 hn
-      have h2 : g * a * g⁻¹ ∈ A := A.mul_mem (A.mul_mem hg ha) (A.inv_mem hg)
-      have e : g * ⁅n, a⁆ * g⁻¹ = ⁅g * n * g⁻¹, g * a * g⁻¹⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator h1 h2
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [e]; exact (⁅N, A⁆).mul_mem hx hy
-    | inv x _ hx =>
-      have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [e]; exact (⁅N, A⁆).inv_mem hx
-  intro x
-  exact ⟨fun hx => key g hg x hx, fun hx => by
-    have := key g⁻¹ (A.inv_mem hg) _ hx
-    simpa [mul_assoc] using this⟩
 
 theorem coprime_abelian_decomp (N A : Subgroup Γ) [Finite N] [Finite A]
     (hAN : A ≤ Subgroup.normalizer (N : Set Γ)) (hNab : ∀ x y : N, x * y = y * x)
@@ -167,7 +134,7 @@ theorem coprime_abelian_decomp (N A : Subgroup Γ) [Finite N] [Finite A]
       show (((⟨n, hn⟩ : N) * (act ((⟨a, ha⟩ : A)⁻¹) ⟨n, hn⟩)⁻¹ : N) : Γ) = ⁅n, a⁆
       rw [Subgroup.coe_mul, Subgroup.coe_inv, h1, commutatorElement_def]
       group
-  refine ⟨le_antisymm (sup_le inf_le_left (commutator_le_left hAN)) ?_, ?_⟩
+  refine ⟨le_antisymm (sup_le inf_le_left (comm_le_of_le_normalizer hAN)) ?_, ?_⟩
   · intro x hx
     let x' : N := ⟨x, hx⟩
     have h1 : ((π x' : N) : Γ) ∈ N ⊓ Subgroup.centralizer (A : Set Γ) := hπ_mem x'
@@ -201,8 +168,8 @@ theorem commutator_commutator_eq (N A : Subgroup Γ) [Finite N] [Finite A]
     (hAN : A ≤ Subgroup.normalizer (N : Set Γ)) (hNab : ∀ x y : N, x * y = y * x)
     (hcop : Nat.Coprime (Nat.card A) (Nat.card N)) : ⁅⁅N, A⁆, A⁆ = ⁅N, A⁆ := by
   obtain ⟨h1, h2⟩ := coprime_abelian_decomp N A hAN hNab hcop
-  have hLN : ⁅N, A⁆ ≤ N := commutator_le_left hAN
-  have hAL : A ≤ Subgroup.normalizer ((⁅N, A⁆ : Subgroup Γ) : Set Γ) := le_normalizer_commutator hAN
+  have hLN : ⁅N, A⁆ ≤ N := comm_le_of_le_normalizer hAN
+  have hAL : A ≤ Subgroup.normalizer ((⁅N, A⁆ : Subgroup Γ) : Set Γ) := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hAN
   have hLab : ∀ x y : (⁅N, A⁆ : Subgroup Γ), x * y = y * x := fun x y => by
     apply Subtype.ext
     have h := congrArg Subtype.val (hNab ⟨x, hLN x.2⟩ ⟨y, hLN y.2⟩)

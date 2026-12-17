@@ -34,7 +34,7 @@ theorem s16h_H5O4a_cover_torus {K : Type} [Field K] [Finite K] [CharP K 2]
             (h * z * h⁻¹) v = mu v := by
   classical
   obtain ⟨z, hzΩ, hz1, hz3, ⟨e, he_ne, he_Q, ω, hω0, hz_e⟩, hfix⟩ :=
-    s16h_H5O4a_torus (K := K) hK (b := b) (c := c)
+    s16h_H5O4a_torus_proof (K := K) hK (b := b) (c := c)
   refine ⟨z, hzΩ, hz1, hz3, ?_⟩
   intro v hv
   have hv0 : Multiplicative.toAdd v ≠ 0 := fun h => hv ((toAdd_eq_zero).mp h)

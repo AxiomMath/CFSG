@@ -166,7 +166,7 @@ theorem ord3_psu3 {r : ℕ} (h : UnitaryFieldData r f K) (hr2 : r ≠ 2) (_hr3 :
         obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
         rw [Matrix.mulVec_smul, hAinv, smul_smul]
         exact Submodule.smul_mem _ _ hwW
-      obtain ⟨b, hb0, hb⟩ := exists_bar_eq_neg h
+      obtain ⟨b, hb0, hb⟩ := Generic.S45.Uni.exists_bar_neg h
       refine ⟨uElatImage W, ?_, isPGroup_uElatImage W, fun x hx =>
         uConjAut_mem_uElatImage h hn1 A hAW hAW' hx⟩
       intro hbot
@@ -196,7 +196,7 @@ theorem ord3_psu3 {r : ℕ} (h : UnitaryFieldData r f K) (hr2 : r ≠ 2) (_hr3 :
       rw [← hαeq] at this
       exact this
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      unitary_prime_descent_char h hn hq Nat.prime_three (by norm_num) a' ha' φ hσa hφord
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq Nat.prime_three (by norm_num) a' ha' φ hσa hφord
     have hαh : α = uConjAut h hn1 M * uFieldAut h hn1 φ * (uConjAut h hn1 M)⁻¹ := by
       have h1 : a' = primeFormConjHom h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) M *
           primeFormFieldHom h isPrimeFormGram_one φ *
@@ -229,7 +229,7 @@ theorem noR_two_of_psu3
   obtain ⟨-, ⟨e'⟩⟩ := CFSG.LieType.Steinberg.CentralExt.SUOdd.psu_odd_hopfMultiplier
     (F := K) (p := r) (f := f) hK h.one_le (n := 3) le_rfl (by decide) hq
   have : Group.IsPerfect L := hL.1
-  have hd := StepH3L.card_center_dvd_hopf e
+  have hd := StandardType.l05nL4s_card_center_dvd_hopfMultiplier e
   have hcard : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
       (StatedProj (StatedSU 3 (r ^ f) K))) = Nat.gcd 3 (r ^ f + 1) := by
     rw [← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv,

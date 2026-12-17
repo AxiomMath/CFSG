@@ -37,7 +37,7 @@ theorem case_one (hZ : Z37 D X G T' s) {a : ℕ} (ha : 1 ≤ a) (hDpsl : IsPSL 2
       rkIdx (fixV (Subgroup.zpowers j)) = 8 * a := fun j hjA hjDX hj1 =>
     rkIdx_fixV_zpowers_eq hZ hV (hH2 j hjDX hj1 (hsq j hjA))
   have hle : ∀ j ∈ A, rkIdx (fixV (Subgroup.zpowers j)) ≤ rkIdx (fixV A) := fun j hj =>
-    rkIdx_anti (fixV_le_fixV_of_le (Subgroup.zpowers_le.2 hj))
+    rkIdx_anti (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti (Subgroup.zpowers_le.2 hj))
   obtain ⟨⟨j, hjA, hjDX⟩, hj1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hY
   have hj1' : j ≠ 1 := fun h => hj1 (Subtype.ext h)
   have h8j := h8 j hjA hjDX hj1'
@@ -66,7 +66,7 @@ theorem case_one (hZ : Z37 D X G T' s) {a : ℕ} (ha : 1 ≤ a) (hDpsl : IsPSL 2
     have h1 := rk_add_rkIdx (fixV A)
     have h2 := rk_add_rkIdx (fixV (Subgroup.zpowers j))
     have h3 := h8 j hjA hjDX hj1
-    exact eq_of_le_of_rk_le hZ.exp (fixV_le_fixV_of_le (Subgroup.zpowers_le.2 hjA)) (by omega)
+    exact eq_of_le_of_rk_le hZ.exp (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti (Subgroup.zpowers_le.2 hjA)) (by omega)
   exact hH3 g hgD hg1 (hsq g hgA) g' hg'X hg'1 (hsq g' hg'A)
     ((hfix g hgA (Subgroup.mem_sup_left hgD) hg1).symm.trans
       (hfix g' hg'A (Subgroup.mem_sup_right hg'X) hg'1))

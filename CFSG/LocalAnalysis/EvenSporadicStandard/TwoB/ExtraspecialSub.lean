@@ -26,7 +26,7 @@ theorem exists_centralizer_eq_prod_subgroup {Q : Subgroup G} (hQ : IsExtraspecia
   refine ⟨E₀.map Q.subtype, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact x.2
-  · exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (E₀.equivMapOfInjective Q.subtype Q.subtype_injective) hE
   · rw [Subgroup.card_map_of_injective Q.subtype_injective]
     exact hcardE

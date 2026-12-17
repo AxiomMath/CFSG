@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactNineFourSylowIrredProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourSolvThreeDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

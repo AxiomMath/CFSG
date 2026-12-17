@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.SubgroupLists.SymplecticTransvections
 import CFSG.ClassicalGroups.SpecialLinear.Transitive
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,51 +12,11 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 open CFSG.Open CFSG.RankThree.SubgroupLists
 open scoped Matrix
 
-private theorem k328r2g_exists_blk {F : Type} [Field F] {X Y : Matrix (Fin 3) (Fin 3) F}
-    (h : Xᵀ * Y = 1) :
-    ∃ A : GL (Fin 3 ⊕ Fin 3) F,
-      (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.fromBlocks X 0 0 Y := by
-  have hY : Y * Xᵀ = 1 := mul_eq_one_comm.mp h
-  have hX : X * Yᵀ = 1 := by
-    simpa [Matrix.transpose_mul] using congrArg Matrix.transpose hY
-  have hYX : Yᵀ * X = 1 := mul_eq_one_comm.mp hX
-  refine ⟨⟨Matrix.fromBlocks X 0 0 Y, Matrix.fromBlocks Yᵀ 0 0 Xᵀ, ?_, ?_⟩, rfl⟩
-  · simp [Matrix.fromBlocks_multiply, hX, hY]
-  · simp [Matrix.fromBlocks_multiply, hYX, h]
-
-private theorem k328r2g_mem_sp {F : Type} [Field F] {A : GL (Fin 3 ⊕ Fin 3) F}
-    {X Y : Matrix (Fin 3) (Fin 3) F}
-    (hA : (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.fromBlocks X 0 0 Y)
-    (h : Xᵀ * Y = 1) : A ∈ StatedSp 3 F := by
-  rw [StatedAPI.mem_statedSp_iff, hA]
-  have hYX : Yᵀ * X = 1 := by simpa [Matrix.transpose_mul] using congrArg Matrix.transpose h
-  simp [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, h, hYX]
-
-private theorem k328r2g_comm_z {F : Type} [Field F] {ω : F} {z A : GL (Fin 3 ⊕ Fin 3) F}
-    (hz : (z : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) =
-      Matrix.diagonal (Sum.elim ![ω, ω, ω] ![ω ^ 2, ω ^ 2, ω ^ 2]))
-    {X Y : Matrix (Fin 3) (Fin 3) F}
-    (hA : (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.fromBlocks X 0 0 Y) :
-    A ∈ Subgroup.centralizer {z} := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  rw [Set.mem_singleton_iff] at hg
-  subst hg
-  have hz' : (g : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) =
-      Matrix.fromBlocks (Matrix.scalar (Fin 3) ω) 0 0 (Matrix.scalar (Fin 3) (ω ^ 2)) := by
-    rw [hz, ← Matrix.fromBlocks_diagonal]
-    congr 2 <;> (funext i; fin_cases i <;> rfl)
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hz', hA, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
-  simp only [Matrix.zero_mul, Matrix.mul_zero, add_zero]
-  rw [(Matrix.scalar_commute ω (fun r => Commute.all ω r) X).eq,
-    (Matrix.scalar_commute (ω ^ 2) (fun r => Commute.all (ω ^ 2) r) Y).eq]
-
 private theorem k328r2g_diag_mem {F : Type} [Field F] {D : GL (Fin 3 ⊕ Fin 3) F}
     {d e : Fin 3 → F}
     (hD : (D : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.diagonal (Sum.elim d e))
     (h : ∀ i, d i * e i = 1) : D ∈ StatedSp 3 F := by
-  refine k328r2g_mem_sp (X := Matrix.diagonal d) (Y := Matrix.diagonal e) ?_ ?_
+  refine k328r2f_mem_sp (X := Matrix.diagonal d) (Y := Matrix.diagonal e) ?_ ?_
   · rw [hD, Matrix.fromBlocks_diagonal]
   · rw [Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
@@ -109,9 +70,9 @@ private theorem k328r2g_W {F : Type} [Field F] {ω : F} {z₀ : GL (Fin 3 ⊕ Fi
   have h1 : (A : Matrix (Fin 3) (Fin 3) F)ᵀ * ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)ᵀ =
       1 := by
     rw [← Matrix.transpose_mul, Units.inv_mul, Matrix.transpose_one]
-  obtain ⟨D, hD⟩ := k328r2g_exists_blk h1
+  obtain ⟨D, hD⟩ := k328r2f_exists_blk h1
   have hDL : D ∈ L :=
-    hC (Subgroup.mem_inf.mpr ⟨k328r2g_mem_sp hD h1, k328r2g_comm_z hz hD⟩)
+    hC (Subgroup.mem_inf.mpr ⟨k328r2f_mem_sp hD h1, k328r2f_comm_z hz hD⟩)
   have hDv : (D : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) *ᵥ Sum.elim (Pi.single 0 1) 0 =
       Sum.elim w (0 : Fin 3 → F) := by
     rw [hD, Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr]
@@ -131,9 +92,9 @@ private theorem k328r2g_Wd {F : Type} [Field F] {ω : F} {z₀ : GL (Fin 3 ⊕ F
   have h1 : ((B⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)ᵀᵀ * (B : Matrix (Fin 3) (Fin 3) F) =
       1 := by
     rw [Matrix.transpose_transpose, Units.inv_mul]
-  obtain ⟨D, hD⟩ := k328r2g_exists_blk h1
+  obtain ⟨D, hD⟩ := k328r2f_exists_blk h1
   have hDL : D ∈ L :=
-    hC (Subgroup.mem_inf.mpr ⟨k328r2g_mem_sp hD h1, k328r2g_comm_z hz hD⟩)
+    hC (Subgroup.mem_inf.mpr ⟨k328r2f_mem_sp hD h1, k328r2f_comm_z hz hD⟩)
   have hDv : (D : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) *ᵥ Sum.elim 0 (Pi.single 0 1) =
       Sum.elim (0 : Fin 3 → F) w := by
     rw [hD, Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr]

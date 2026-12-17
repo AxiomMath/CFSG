@@ -4,6 +4,7 @@ module
 public import CFSG.Sporadic.J4.QT2LocFiveProofBase
 
 public import CFSG.Sporadic.J4.QT2LocProof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

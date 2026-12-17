@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeQuotientNormalizers
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedEmbedded
 import CFSG.GroupTheory.ComponentCovering
 import CFSG.RankThree.PartOne.CTP.StrongPQuotient
+import CFSG.Shared.Open.Defs_8
 
 public section
 

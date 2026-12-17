@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEO8
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowGF2
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Shape
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,16 +23,12 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 section O8p
 
 
-theorem fixSubgroup_conj' {X : Type} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  rw [← autFix_eq_fixSubgroup, autFix_conj]
-
 theorem noCfgS427_o8p {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* projOmegaPlus 4 (GaloisField 2 1)) :
     NoCfgS427 S := by
   obtain ⟨eT⟩ := RonanK429E.nonempty_mulEquiv_omegaT_projOmegaPlus
   let φT : S ≃* omegaT := e.trans eT
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hna
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_nonabelian hna
   have hM : CFSG.Open.StatedClassicalModel S .POmegaPlus 4 2 1 :=
     ⟨⟨Nat.prime_two, le_rfl, le_refl 4⟩, GaloisField 2 1, inferInstance, inferInstance,
       GaloisField.card 2 1 one_ne_zero, ⟨e.trans Item434SmallTwoIV.statedOmegaPlusEquiv.symm⟩⟩
@@ -63,7 +60,7 @@ theorem noCfgS427_o8p {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       (by norm_num : 0 < 2 * 4) hQ hT rfl (le_refl 4) hV (t := eQ s)
       (by rwa [MulEquiv.orderOf_eq])
     have hg := good427_of_layer_type not_isA5Type_of_orthCompType hsh.layer hsh.type
-    rwa [fixSubgroup_conj'] at hg
+    rwa [LocalAnalysis.GLTheoremA.u42_fix_conj] at hg
   · set τ := MulAut.congr φT σ with hτ
     have hτ3 : τ ^ 3 = 1 := by rw [hτ, ← map_pow, h3, map_one]
     have hτout : τ ∉ (MulAut.conj : omegaT →* MulAut omegaT).range := by
@@ -71,7 +68,7 @@ theorem noCfgS427_o8p {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       apply hin
       refine ⟨φT.symm y, ?_⟩
       have h2 : MulAut.congr φT (MulAut.conj (φT.symm y)) = MulAut.congr φT σ := by
-        rw [RonanK429E.congr_conj, MulEquiv.apply_symm_apply]
+        rw [congr_conj', MulEquiv.apply_symm_apply]
         exact hy
       exact (MulAut.congr φT).injective h2
     have hg : Good427 (Sec4.autFix τ) :=
@@ -86,7 +83,7 @@ theorem rowOf427_o8p
   rowOf427_of_noCfgS fun S _ _ hs hna ⟨e⟩ => by
     have := hs
     refine ⟨noCfgS427_o8p hna e, noONS427_of_card ?_⟩
-    rw [Nat.card_congr e.toEquiv, CFSG.RankThree.PartTwo.Sec4.RonanEps.card_projOmegaPlus_four_two_gf2]
+    rw [Nat.card_congr e.toEquiv, RonanK429E.O8.card_projOmegaPlus]
     norm_num
 
 end O8p

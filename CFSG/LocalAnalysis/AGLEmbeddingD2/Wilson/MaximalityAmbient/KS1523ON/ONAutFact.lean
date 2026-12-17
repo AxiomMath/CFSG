@@ -7,28 +7,14 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofHJList
 public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
 public import CFSG.Sporadic.ON
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523ON
 
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.Blueprint.NativeSporadic
-
-theorem conj_injective_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  have hZ : Subgroup.center G = ⊥ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).2
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgZ : g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h2 : g * h * g⁻¹ = h := by
-      have := congrArg (fun φ : MulAut G => φ h) hg
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-    calc h * g = g * h * g⁻¹ * g := by rw [h2]
-      _ = g * h := by group
-  rw [hZ] at hgZ
-  exact Subgroup.mem_bot.1 hgZ
 
 theorem nonabelian_of_simple_card {G : Type*} [Group G] [IsSimpleGroup G]
     (hcard : Nat.card G = 460815505920) : ∃ a b : G, a * b ≠ b * a := by
@@ -54,7 +40,7 @@ theorem onAutFact_generic {G : Type} [Group G] (e : G ≃* ON)
       ∃ f : ↥X →* alternatingGroup (Fin 7), Function.Surjective f))
     (hnorm : ∀ x ∈ X, MulAut.conj x ∈ Subgroup.normalizer (R : Set (MulAut G))) : R = ⊥ := by
   have hcardG : Nat.card G = 460815505920 := by
-    rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.ON.card_ON
+    rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.ON.card_ON_eq
   have hfin : Finite G := Nat.finite_of_card_ne_zero (by rw [hcardG]; norm_num)
   have hsG : IsSimpleGroup G := by
     exact @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.ON.isSimpleGroup_ON e

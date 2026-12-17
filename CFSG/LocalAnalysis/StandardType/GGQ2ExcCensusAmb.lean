@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusLabel
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusLin
 import CFSG.LocalAnalysis.StandardType.GGCartanALinear
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -57,23 +58,14 @@ private theorem val_succAbove_offN {n : ℕ} (a : ℕ) (ha : a < n + 1) (i : Fin
   · have h' : ¬ i.val < a := by simp only [Fin.lt_def, Fin.val_castSucc] at h; exact h
     simp [Chk.offN, h']
 
-private theorem nat_all_true {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h x _
-    exact h x.1 x.2
-
 private theorem typeOK_pairing {r : ℕ} {w : Chk.LinW} (h : Chk.typeOK T r w = true)
     (i j : Fin (Chk.rkN w.tc w.n)) :
     Chk.sgnN w i * Chk.sgnN w j * (T.pair[Chk.nodeN w i]!)[Chk.nodeN w j]! =
       Chk.cartanN w.tc w.n i j := by
   have hh := h
   simp only [Chk.typeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hh
-  have h1 := (nat_all_true.mp hh.2 i i.isLt)
-  have h2 := (nat_all_true.mp h1 j j.isLt)
+  have h1 := (nat_all_iff.mp hh.2 i i.isLt)
+  have h2 := (nat_all_iff.mp h1 j j.isLt)
   simpa only [beq_iff_eq] using h2
 
 private theorem sgnN_eq_one_of_unsignedN {w : Chk.LinW} (h : Chk.unsignedN w = true) (i : ℕ) :
@@ -288,17 +280,17 @@ theorem extAmbDAt_of_ambDOK (hT : Chk.tabsOK m T = true) {cv cz ℓ k : ℕ} {W 
     Equiv.ofBijective g (Fintype.bijective_iff_injective_and_card g |>.mpr ⟨hinj, hcard⟩)
   have hentries : ∀ i j, (linOf m T hT W.w hlin).cartan
       ((g i : Fin (Chk.rkN W.w.tc W.w.n))) ((g j : Fin (Chk.rkN W.w.tc W.w.n))) =
-      CartanMatrix.D (2 * half) i j := by
+      (CartanMatrix.D (2 * half)).submatrix Fin.rev Fin.rev i j := by
     intro i j
     have hp := hcart
-    have h1 := (nat_all_true.mp hp i i.isLt)
-    have h2 := (nat_all_true.mp h1 j j.isLt)
+    have h1 := (nat_all_iff.mp hp i i.isLt)
+    have h2 := (nat_all_iff.mp h1 j j.isLt)
     have h2' : Chk.cartanN W.w.tc W.w.n (perm.getD i.val 0) (perm.getD j.val 0) =
         Chk.cartanN 3 (2 * half) i.val j.val := by
       simpa only [beq_iff_eq] using h2
     rw [linOf_cartan]
     show Chk.cartanN W.w.tc W.w.n (perm.getD i.val 0) (perm.getD j.val 0) =
-      CartanMatrix.D (2 * half) i j
+      (CartanMatrix.D (2 * half)).submatrix Fin.rev Fin.rev i j
     rw [h2']
     exact cartanOf_D (2 * half) i j
   refine ⟨linOf m T hT W.w hlin, ha1, ha2, ha3, ha4, ha5, half, h3, f, ?_⟩
@@ -712,7 +704,7 @@ private theorem d5_cartan_of_e (hT : Chk.tabsOK m T = true) {W : Chk.AmbW}
     {e : Fin 5 ≃ Fin (Chk.rkN W.w.tc W.w.n)}
     (he : ∀ i : Fin 5, (e i).val = i.val) :
     ∀ i j : Fin 5, (linOf m T hT W.w hlin).cartan (e i) (e j) =
-      CartanMatrix.D 5 i j := by
+      (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j := by
   intro i j
   set x : ℕ := (e i).val with hx
   set y : ℕ := (e j).val with hy
@@ -780,7 +772,7 @@ theorem extD5At_of_d5OK (hT : Chk.tabsOK m T = true) {cv cz ℓ j k : ℕ} {W : 
       left_inv := by intro i; ext; rfl
       right_inv := by intro i; ext; rfl }
   have he : ∀ i : Fin 5, (e i).val = i.val := fun i => rfl
-  have hentries : ∀ i j, Wl.cartan (e i) (e j) = CartanMatrix.D 5 i j :=
+  have hentries : ∀ i j, Wl.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j :=
     d5_cartan_of_e hT hlin htc hn5 he
   have hae : Wl.a = e 0 := by
     apply Fin.ext
@@ -854,7 +846,7 @@ theorem inLSelD6Raw_of_selD6OK (hT : Chk.tabsOK m T = true) {j k : ℕ} {L L' : 
     split_ifs <;> simp
   have hpairs : ∀ i i' : Fin 6,
       Chk.sgnN w (Fin.cast hrk.symm i) * Chk.sgnN w (Fin.cast hrk.symm i') *
-        pairing m (e i) (e i') = CartanMatrix.D 6 i i' := by
+        pairing m (e i) (e i') = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i i' := by
     intro i i'
     have hpair := typeOK_pairing (T := T) htype (Fin.cast hrk.symm i) (Fin.cast hrk.symm i')
     have htabs : (T.pair[Chk.nodeN w (Fin.cast hrk.symm i)]!)[
@@ -862,7 +854,7 @@ theorem inLSelD6Raw_of_selD6OK (hT : Chk.tabsOK m T = true) {j k : ℕ} {L L' : 
       tabsOK_pair hT (e i) (e i')
     rw [htabs] at hpair
     have h4 : Chk.cartanN w.tc w.n (Fin.cast hrk.symm i : ℕ) (Fin.cast hrk.symm i' : ℕ) =
-        CartanMatrix.D 6 i i' := by
+        (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i i' := by
       rw [show Chk.cartanN w.tc w.n (Fin.cast hrk.symm i : ℕ) (Fin.cast hrk.symm i' : ℕ)
           = Chk.cartanN 3 6 (i : ℕ) (i' : ℕ) from by simp only [htc, hn, _root_.Fin.val_cast]]
       exact cartanOf_D 6 i i'

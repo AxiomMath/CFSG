@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Wt
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticCentralProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -59,16 +61,6 @@ theorem card_le_two_mul_card_inf [Finite G] {U W : Subgroup G} {g : G}
   · push Not at hU
     rw [inf_eq_left.mpr hU]
     omega
-
-theorem le_normalizer_of_conj {X Y : Subgroup G} (h : ∀ y ∈ Y, ∀ q ∈ X, y * q * y⁻¹ ∈ X) :
-    Y ≤ normalizer (X : Set G) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨h y hy n, fun hn => ?_⟩
-  have h1 := h y⁻¹ (Y.inv_mem hy) _ hn
-  have e : y⁻¹ * (y * n * y⁻¹) * y⁻¹⁻¹ = n := by group
-  rwa [e] at h1
 
 variable {S Z H : Subgroup G} {x t z : G}
 
@@ -352,7 +344,7 @@ theorem Coord.le_normalizer_Qt [Finite G] (C : Coord S Z H) (hS : Special S Z)
     (hTH : ∀ τ ∈ T, τ ∈ H ∨ t * τ ∈ H) :
     H ⊔ T ≤ normalizer (hS.Qt ht.normS ht.sq : Set G) := by
   have hH : H ≤ normalizer (hS.Qt ht.normS ht.sq : Set G) :=
-    le_normalizer_of_conj fun h hh q hq => C.conj_mem_Qt hS hHS ht hh hq
+    W_le_normalizer_of fun h hh q hq => C.conj_mem_Qt hS hHS ht hh hq
   refine sup_le hH fun τ hτ => ?_
   rcases hTH τ hτ with h | h
   · exact hH h

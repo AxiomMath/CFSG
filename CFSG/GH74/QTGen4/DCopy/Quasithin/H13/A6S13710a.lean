@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S13710a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1379c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -146,7 +150,7 @@ theorem cLT_le_normalizer_VHg_F4 :
   have hgN : (C.g : G) ∈ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     S.le_normalizer_cLT (le_sup_left (a := L) C.g_mem)
-  refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
   rw [mem_VHg] at hx ⊢
   have hq' : (C.g : G) * q * (C.g : G)⁻¹ ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) :=
     (Subgroup.mem_normalizer_iff.mp hgN q).mp hq
@@ -162,7 +166,7 @@ omit hab in
 
 theorem cLT_le_normalizer_I_F4 :
     (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (C.I : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
   have h1 := S.cLT_le_normalizer_VH_F4 hNS h13315 h1356two hH hhat hq
   have h2 := C.cLT_le_normalizer_VHg_F4 hNS h13315 h1356two hH hhat hq
   have hle : conjClosure V H ⊔ C.VHg ≤ C.I.comap (MulAut.conj q).toMonoidHom := by
@@ -189,10 +193,10 @@ theorem W_le_normalizer_A_F4 :
   constructor
   · rintro ⟨ha1, ha2⟩
     exact ⟨(Subgroup.mem_normalizer_iff.mp h1 a).mp ha1,
-      A5.conj_mem_centralizer_of_mem_normalizer hxN ha2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN ha2⟩
   · rintro ⟨ha1, ha2⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp h1 a).mpr ha1, ?_⟩
-    have := A5.conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ hxN) ha2
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hxN) ha2
     simpa [mul_assoc] using this
 
 end Hat

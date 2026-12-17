@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318Lift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,10 +26,10 @@ theorem le_twoLocalRank_of_pair {K C : Subgroup X} (hC : IsElemAbelian 3 C)
     (hEN : E ≤ Subgroup.normalizer (P : Set ↥K)) :
     CFSG.Open.pRank 3 E + CFSG.Open.pRank 3 C ≤ GLATwoLocalRank 3 X := by
   have hp : Nat.Prime 3 := Nat.prime_three
-  obtain ⟨e, he⟩ := i271_exists_card_eq hp hE
-  obtain ⟨c, hc⟩ := i271_exists_card_eq hp hC
-  have her : CFSG.Open.pRank 3 E = e := i271_pRank_eq hp hE he
-  have hcr : CFSG.Open.pRank 3 C = c := i271_pRank_eq hp hC hc
+  obtain ⟨e, he⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
+  obtain ⟨c, hc⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hC
+  have her : CFSG.Open.pRank 3 E = e := LocalBalance.pRank_eq_of_card hp hE he
+  have hcr : CFSG.Open.pRank 3 C = c := LocalBalance.pRank_eq_of_card hp hC hc
   set P' : Subgroup X := P.map K.subtype with hP'
   set E' : Subgroup X := E.map K.subtype with hE'
   have hE'K : E' ≤ K := Subgroup.map_subtype_le E
@@ -70,7 +73,7 @@ theorem le_twoLocalRank_of_pair {K C : Subgroup X} (hC : IsElemAbelian 3 C)
       have e1 : Commute x u := hcomm x hx u hu
       rw [e1.mul_pow, hxp, hup, one_mul]
   have hTcard : Nat.card ↥(E' ⊔ C) = 3 ^ (e + c) := by
-    rw [i224_card_sup hcomm hdisj', hE'card, hc, pow_add]
+    rw [card_sup_of_comm hcomm hdisj', hE'card, hc, pow_add]
   have hTN : E' ⊔ C ≤ Subgroup.normalizer (P' : Set X) := by
     refine sup_le ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
@@ -314,7 +317,7 @@ theorem gen2318_of_inputs (hGA : CFSG.Open.GriessAllModelsStatement) (hStar : St
     ·
       obtain ⟨E₀, hE₀A, hrel, U, hU0, hU2, hUinv⟩ := hStar _ d hd ⟨e⟩ (autImage B K) hAel
       have hE₀el : IsElemAbelian 3 E₀ := i271_isElemAbelian_of_le hAel hE₀A
-      obtain ⟨m, hm'⟩ := i271_exists_card_eq Nat.prime_three hE₀el
+      obtain ⟨m, hm'⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hE₀el
       have h1 := Subgroup.relIndex_mul_card E₀ (autImage B K)
       rw [inf_of_le_left hE₀A, hm', hAcard] at h1
       have h3 : 3 ^ r ≤ 3 ^ (m + 2) := by
@@ -341,12 +344,12 @@ theorem gen2318_of_inputs (hGA : CFSG.Open.GriessAllModelsStatement) (hStar : St
         have := rho2318_E6Four he64
         omega
       have hrank : 5 ≤ CFSG.Open.pRank 3 (autImage B K) := by
-        rw [i271_pRank_eq Nat.prime_three hAel hAcard]
+        rw [LocalBalance.pRank_eq_of_card Nat.prime_three hAel hAcard]
         exact h5
       obtain ⟨E₀, hE₀A, hE₀rank, U, hU0, hU2, hUinv⟩ := hE64 _ d he64 ⟨e⟩ (autImage B K) hAel hrank
       have hE₀el : IsElemAbelian 3 E₀ := i271_isElemAbelian_of_le hAel hE₀A
-      obtain ⟨m, hm'⟩ := i271_exists_card_eq Nat.prime_three hE₀el
-      have hmr : CFSG.Open.pRank 3 E₀ = m := i271_pRank_eq Nat.prime_three hE₀el hm'
+      obtain ⟨m, hm'⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hE₀el
+      have hmr : CFSG.Open.pRank 3 E₀ = m := LocalBalance.pRank_eq_of_card Nat.prime_three hE₀el hm'
       exact ⟨m, E₀, hE₀A, hE₀el, hm', by omega, U, hU0, hU2, hUinv⟩
   exact le_gammaPrime_of_seitz seitz2313Even_holds hperf hBel hodd hs e hE₀A hE₀el hE₀card
     (by omega) (by omega) ⟨U, hU0, hU2, hUinv⟩

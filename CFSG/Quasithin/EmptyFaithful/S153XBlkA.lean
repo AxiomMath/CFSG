@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153XLoc
 public import CFSG.Quasithin.EmptyFaithful.S153VRz
 public import CFSG.Quasithin.EmptyFaithful.S153XBlkFin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.ModF CFSG.Quas
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by
-  fin_cases a <;> rfl
 
 omit [Finite G] in
 theorem pf_eq_toPerm {L : Subgroup G} (P : AppC.A5Pi L) {ℓ : G} (hℓ : ℓ ∈ L) :
@@ -96,7 +94,7 @@ theorem exists_lift_B {v : Perm (Fin 5)} (hv : v ∈ klein p) :
 
 theorem mem_U_of_pf {x : G} (hx : x ∈ K₁) (h : P.toPiData.pf x = 1) : x ∈ blockU K₁ := by
   have hα : P.α ⟨x, hx⟩ = 1 := Subtype.ext (by rw [← pf_eq_alpha P hx]; exact h)
-  have hQ : x ∈ blockQ K₁ := (AppC.mem_pCore_iff_mem_blockQ _).mp (by rw [← P.hαk]; exact hα)
+  have hQ : x ∈ blockQ K₁ := (ModA5.mem_pCore_iff_mem_blockQ' _).mp (by rw [← P.hαk]; exact hα)
   obtain ⟨u, hu, d, hd, rfl⟩ := X.cfg.exists_U_mul_D hQ
   have hd' : d ∈ (⊥ : Subgroup G) := by
     rw [← X.hD]
@@ -106,7 +104,7 @@ theorem mem_U_of_pf {x : G} (hx : x ∈ K₁) (h : P.toPiData.pf x = 1) : x ∈ 
 
 omit [Finite G] in
 theorem pf_U {u : G} (hu : u ∈ blockU K₁) : P.toPiData.pf u = 1 :=
-  pf_eq_one_of_mem_blockQ P (C1.blockU_le_blockQ X.cfg.blk₁.1 hu)
+  pf_eq_one_of_mem_blockQ P (H13.Ch4.G2Ru.blockU_le_blockQ X.cfg.blk₁.1 hu)
 
 theorem mem_Z_iff {u : G} : u ∈ Zsub S K₁ ↔
     u ∈ blockU K₁ ∧ ((P.toPiData.bf u).1 = 0 ∨ (P.toPiData.bf u).1 = zvec p) := by
@@ -153,7 +151,7 @@ theorem mem_E_iff {e : G} : e ∈ Esub K₁ Iz ↔ e ∈ blockU K₁ ∧ (P.toPi
         exact ((X.mem_Iz_iff hy.1).mp hy.2).symm
       show (P.toPiData.bf u).1 p + (P.toPiData.bf u).1 ((P.toPiData.pf y)⁻¹ p) = 0
       rw [hfix]
-      exact zmod_two_add_self _
+      exact two_add_self _
     exact hle he
   · rintro ⟨hu, h0⟩
     obtain ⟨σ, hσs, hσp, w, hw, hx⟩ :=

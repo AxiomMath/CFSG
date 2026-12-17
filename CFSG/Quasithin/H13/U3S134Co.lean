@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.U3S134Defs
 public import CFSG.Quasithin.H13.U3S1343
 public import CFSG.Quasithin.H13.Sp62S6Over
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -73,11 +74,6 @@ theorem c2_noncentral :
     (¬ InW2 (A6.pv 0 2 * (G6.permAct 6 c2perm (A6.pv 0 2))⁻¹) ∧ A6.pv 0 2 ∈ G6.coreMod 6) := by
   refine ⟨by decide, by decide, G6.mem_coreMod.2 (by decide)⟩
 
-theorem four_pow_mod_three (a : ℕ) : 4 ^ a % 3 = 1 := by
-  induction a with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, Nat.mul_mod, ih]
-
 theorem comm_c2_tau : c2perm * (swap 0 1 * swap 2 3) * c2perm⁻¹ * (swap 0 1 * swap 2 3)⁻¹ =
     swap 0 1 * swap 4 5 ∧ A6.InD6 (swap 0 1 * swap 2 3) ∧
     swap (0 : Fin 6) 1 * swap 2 3 ∈ alternatingGroup (Fin 6) := by
@@ -136,14 +132,9 @@ theorem exists_lift_odd (S : A6.Setting134 G T L V) {σ : Perm (Fin 6)}
     rw [h1, map_pow, hgσ]
     obtain ⟨k, hk⟩ : ∃ k, 4 ^ a = 3 * k + 1 := ⟨4 ^ a / 3, by
       have := Nat.div_add_mod (4 ^ a) 3
-      rw [four_pow_mod_three] at this
+      rw [ggNbrLSideRSExc_four_pow_mod] at this
       omega⟩
     rw [hk, pow_succ, pow_mul, hσ3, one_pow, one_mul]
-
-omit [Finite G] in
-theorem mem_oTwoRes_of_odd {X : Subgroup G} {y : G} (hy : y ∈ X) {m : ℕ} (hm : Odd m)
-    (hym : y ^ m = 1) : y ∈ oTwoRes X :=
-  subset_closure ⟨hy, m, hm, hym⟩
 
 theorem s134_mem_normalizer_pre_iff (S : A6.Setting134 G T L V) (Y : Subgroup ↥(G6.coreMod 6))
     {g : G} (hg : g ∈ normalizer (V : Set G)) :
@@ -225,7 +216,7 @@ theorem s134_exists_c2_mem_L2 (S : A6.Setting134 G T L V) :
     ∃ y ∈ l2Of S, ∃ hy : y ∈ normalizer (V : Set G), S.frame.ρ ⟨y, hy⟩ = c2perm := by
   obtain ⟨hA, h3, -, hP⟩ := c2perm_props
   obtain ⟨y, hyL, ⟨m, hm, hym⟩, hy, hρ⟩ := exists_lift_odd S hA h3
-  refine ⟨y, mem_oTwoRes_of_odd (mem_inf.2 ⟨hyL, ?_⟩) hm hym, hy, hρ⟩
+  refine ⟨y, A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hyL, ?_⟩) hm hym, hy, hρ⟩
   rw [s134_normalizer_V2_iff S hy, hρ]
   exact hP
 
@@ -233,7 +224,7 @@ theorem s134_exists_mem_L1 (S : A6.Setting134 G T L V) {σ : Perm (Fin 6)}
     (hσA : σ ∈ alternatingGroup (Fin 6)) (hσ3 : σ ^ 3 = 1) (hσ : InA4 σ) :
     ∃ y ∈ L₁Of L (fsuV1 T V), ∃ hy : y ∈ normalizer (V : Set G), S.frame.ρ ⟨y, hy⟩ = σ := by
   obtain ⟨y, hyL, ⟨m, hm, hym⟩, hy, hρ⟩ := exists_lift_odd S hσA hσ3
-  refine ⟨y, mem_oTwoRes_of_odd (mem_inf.2 ⟨hyL, ?_⟩) hm hym, hy, hρ⟩
+  refine ⟨y, A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hyL, ?_⟩) hm hym, hy, hρ⟩
   have hp : Pres45 (S.frame.ρ ⟨y, hy⟩) := by
     rw [hρ]
     exact Or.inl ⟨hσ.1, hσ.2.1⟩
@@ -385,7 +376,7 @@ theorem s134_mem_ZV_iff_psi (S : A6.Setting134 G T L V) {x : G} (hx : x ∈ V) :
 
 theorem s134_V_le_pCoreOf_L2 (S : A6.Setting134 G T L V) : V ≤ pCoreOf 2 (l2Of S) := by
   have hVL2 := s134_V_le_L2 S
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 V _ hVL2 ?_
+  refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 V _ hVL2 ?_
     S.isPGroup_V
   exact (normal_subgroupOf_iff_le_normalizer hVL2).2 ((s134_L2_le_L S).trans S.frame.L_le)
 
@@ -428,7 +419,7 @@ theorem s134_chief_L2 (S : A6.Setting134 G T L V) : HasTwoNoncentralChiefFactors
       have h5 : Nat.card ↥C ∣ 8 := h1
       have h6 : Nat.card ↥C ≤ 8 := Nat.le_of_dvd (by norm_num) h5
       interval_cases h : Nat.card ↥C <;> simp_all
-    obtain ⟨v, hvC, hvZ⟩ := IsConcreteLE.exists_of_lt hZC
+    obtain ⟨v, hvC, hvZ⟩ := exists_mem_notMem_of_lt hZC
     have hvV2 := hCV.le hvC
     obtain ⟨hvV, hvW⟩ := (s134_mem_V2_iff S).1 hvV2
     have hψv1 : (S.frame.ψ ⟨v, hvV⟩ : A6.P6) ≠ 1 := fun h =>
@@ -479,7 +470,7 @@ theorem s134_chief_L2 (S : A6.Setting134 G T L V) : HasTwoNoncentralChiefFactors
       rw [hk] at h5 h6 h3 h4 ⊢
       have hk4 : k ≤ 4 := by omega
       interval_cases k <;> simp_all
-    obtain ⟨v, hvC, hvV2⟩ := IsConcreteLE.exists_of_lt hVC
+    obtain ⟨v, hvC, hvV2⟩ := exists_mem_notMem_of_lt hVC
     have hvV := hCV.le hvC
     have hvW : ¬ InW2 (S.frame.ψ ⟨v, hvV⟩ : A6.P6) := fun h =>
       hvV2 ((s134_mem_V2_iff S).2 ⟨hvV, h⟩)
@@ -538,7 +529,7 @@ theorem s134_oTwoRes_L2T (S : A6.Setting134 G T L V) : oTwoRes (l2Of S ⊔ T) = 
   refine le_antisymm (oTwoRes_le_of_le_sup le_rfl (S.h13.faithful.1.1)
     (s134_T_le_normalizer_L2 S)) ?_
   calc l2Of S ≤ oTwoRes (l2Of S) := oTwoRes_le_oTwoRes _
-    _ ≤ oTwoRes (l2Of S ⊔ T) := oTwoRes_mono' le_sup_left
+    _ ≤ oTwoRes (l2Of S ⊔ T) := ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
 
 theorem s134_cZ_L2T (S : A6.Setting134 G T L V)
     (hZ : Nat.card ↥(quasithinOmegaOneCenter T) =
@@ -554,7 +545,7 @@ theorem s134_cZ_L2T (S : A6.Setting134 G T L V)
       exact ((mem_centralizer_iff.mp (mem_inf.1 hy).2) x (s134_L2_le_L S hx)).symm
     · rw [mem_centralizer_iff]
       intro y hy
-      exact ((mem_centralizer_iff.mp (s134_Z_le_center T (mem_inf.1 hy).1).2) t ht).symm
+      exact ((mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T (mem_inf.1 hy).1).2) t ht).symm
   obtain ⟨c, hcL2, hcN, hcρ⟩ := s134_exists_c2_mem_L2 S
   set z : G := (S.frame.ψ.symm ⟨A6.e45, A6.e45_mem⟩ : G) with hz
   have hzV1 : z ∈ fsuV1 T V := s134_e45_mem_V1 S

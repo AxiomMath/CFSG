@@ -126,7 +126,7 @@ theorem ly_K (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     rowKOf Row.ly.prime (x₁ : G) (lyR ρ) = ⊥ := by
   have : Group.IsSolvable ↥(rowIOf Row.ly.prime (x₁ : G) ⊓
       Subgroup.normalizer (lyR ρ : Set G)) := isSolvable_of_pow_two_mul_three 4 1 fun g => by
-    have hgI := CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le Row.ly.prime
+    have hgI := HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le Row.ly.prime
       (centralizer ({(x₁ : G)} : Set G)) (Subgroup.mem_inf.1 g.2).1
     have hgx := (Subgroup.mem_centralizer_singleton_iff (G := G)).1 hgI
     apply Subtype.ext

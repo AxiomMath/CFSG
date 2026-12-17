@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS62Model
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Idx2
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 

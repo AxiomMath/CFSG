@@ -21,13 +21,6 @@ theorem injective_of_isSimpleGroup_of_ne_one [IsSimpleGroup P] (φ : P →* N) (
   · exact hk
   · exact absurd (MonoidHom.ext fun x => MonoidHom.mem_ker.1 (hk ▸ Subgroup.mem_top x)) h
 
-theorem injective_of_isSimpleGroup_of_surjective [IsSimpleGroup P] [Nontrivial N] (φ : P →* N)
-    (hφ : Function.Surjective φ) : Function.Injective φ := by
-  refine injective_of_isSimpleGroup_of_ne_one φ fun h => ?_
-  obtain ⟨y, hy⟩ := exists_ne (1 : N)
-  obtain ⟨x, rfl⟩ := hφ y
-  exact hy (by rw [h]; rfl)
-
 @[expose] noncomputable def mulEquivOfSurjective [IsSimpleGroup P] [Nontrivial N] (φ : P →* N)
     (hφ : Function.Surjective φ) : P ≃* N :=
   MulEquiv.ofBijective φ ⟨injective_of_isSimpleGroup_of_surjective φ hφ, hφ⟩

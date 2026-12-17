@@ -27,7 +27,7 @@ private theorem le_centOverO2_of_map_conj {M L : Subgroup G} {t : G} (hL : L ∈
     (htM : t ∈ M) (hne : L.map (MulAut.conj t).toMonoidHom ≠ L) :
     L.map (MulAut.conj t).toMonoidHom ≤ F08.CentOverO2 M L := by
   rintro _ ⟨l, hl, rfl⟩
-  rw [PartTwo.mem_centOverO2_iff]
+  rw [UC410.mem_centOverO2_iff_uc410]
   refine ⟨M.mul_mem (M.mul_mem htM (hL.1.le hl)) (M.inv_mem htM), ?_⟩
   intro l' hl'
   have hmem := (PartTwo.calC_commutator_le_of_ne (map_conj_mem_calC hL htM) hL hne
@@ -122,7 +122,7 @@ theorem normalizer_le_of_maximal {D : Data G} (h869 : F08.R869 D)
     exists_char_normal_of_isSz hSzK hR hRnK hCharKR hKR_sylowTwo
   have hNR : normalizer (R : Set G) ≤ normalizer (C : Set G) := by
     have : (C.subgroupOf R).Characteristic := hCchar
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf R)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCR] at h
   have hLNC : L ≤ normalizer (C : Set G) := hLR.trans hNR

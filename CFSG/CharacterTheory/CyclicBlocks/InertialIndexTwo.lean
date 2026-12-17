@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.CyclicBlocks.AbelianInertialIndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,19 +10,6 @@ open scoped BigOperators Classical
 namespace CFSG.CyclicBlocks
 
 open CFSG.TwoRankLowerBound.Helpers CFSG.RankTwoShapes CFSG.Semidihedral.Principal
-
-theorem exists_eq_zpowers_of_isCyclic {G : Type*} [Group G] (H : Subgroup G) [IsCyclic H] :
-    ∃ u : G, H = Subgroup.zpowers u := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  refine ⟨g, ?_⟩
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [← Subgroup.coe_zpow, hk]⟩
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact Subgroup.zpow_mem _ g.2 k
 
 theorem principal_block_cyclic_sylow_inertial_index_two {G : Type} [Group G] [Fintype G]
     (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
@@ -46,7 +34,7 @@ theorem principal_block_cyclic_sylow_inertial_index_two {G : Type} [Group G] [Fi
       (Nat.card P = 3 → ∀ g : G, p ∣ orderOf g →
         (basis.representation (ψ 1)).character g = -δ) := by
   have hpp : p.Prime := Fact.out
-  obtain ⟨u, hPu⟩ := exists_eq_zpowers_of_isCyclic (P : Subgroup G)
+  obtain ⟨u, hPu⟩ := exists_eq_zpowers (P : Subgroup G)
   have hindex : (Subgroup.centralizer (Subgroup.zpowers u : Set G)).relIndex
       (Subgroup.normalizer (Subgroup.zpowers u : Set G)) = 2 := by
     rw [← hPu]

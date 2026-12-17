@@ -22,7 +22,7 @@ theorem isInnDiagPSL3_of_diagProp {F : Type} [Field F] [Finite F]
       (M' : GL (Fin 3) F) = A * M * A⁻¹ → θ (QuotientGroup.mk (α y)) = QuotientGroup.mk M') :
     Lemma54Ns.IsInnDiagPSL3 α := by
   refine ⟨F, inferInstance, inferInstance, θ, MulAut.congr θ (centerDescend Y α),
-    ⟨A, mem_normalizer_statedSL A, ?_⟩, fun y => (descend_apply_mk θ α y).symm⟩
+    ⟨A, LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL A, ?_⟩, fun y => (descend_apply_mk θ α y).symm⟩
   intro M M' hM'
   obtain ⟨z, hz⟩ := θ.surjective (QuotientGroup.mk M)
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z

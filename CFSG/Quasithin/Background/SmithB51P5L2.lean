@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.B5Irr
 public import CFSG.Quasithin.Background.FFC5Ext
 public import CFSG.Quasithin.Background.SmithB51P5Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -24,23 +26,11 @@ section L2
 
 variable {V : Type} [CommGroup V]
 
-theorem det_statedSL {n : ℕ} {K : Type} [Field K] (γ : ↥(StatedSL n K)) :
-    ((γ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have h := (specialLinearGroupEquivStatedSL n K).apply_symm_apply γ
-  rw [← h, specialLinearGroupEquivStatedSL_coe]
-  exact ((specialLinearGroupEquivStatedSL n K).symm γ).2
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hc : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hc])
-
 theorem mul_self_eq_one_of_fixed_class {L : Subgroup (MulAut V)} {U Z : Subgroup V} {n : ℕ}
     (hnat : BinaryNaturalSL L U Z 2 n) {l : MulAut V} (hl : l ∈ L) {s : V} (hs : s ∈ U)
     (hsZ : s ∉ Z) (hfix : l s * s⁻¹ ∈ Z) : l * l = 1 := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := hnat
-  have := charP_two_of_card hc
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   obtain ⟨f, -, hfk, hfe⟩ := G64.exists_natMap hπ
   obtain ⟨γ, hγ⟩ := hπ.1 ⟨l, hl⟩
   have hγl : ((π γ : ↥L) : MulAut V) = l := by rw [hγ]
@@ -62,7 +52,7 @@ theorem mul_self_eq_one_of_fixed_class {L : Subgroup (MulAut V)} {U Z : Subgroup
     exact this
   have hx : Multiplicative.toAdd (f ⟨s, hs⟩) ≠ 0 := fun h0 =>
     h4 (Multiplicative.toAdd.injective (by rw [h0, toAdd_one]))
-  have hMM := mul_self_eq_one_of_mulVec_eq (det_statedSL (show ↥(StatedSL 2 K) from γ)) hx hMx
+  have hMM := sl2_mul_self_of_fix (det_statedSL (show ↥(StatedSL 2 K) from γ)) hx hMx
   have hγγ : γ * γ = 1 := by
     apply Subtype.ext
     apply Units.ext
@@ -97,7 +87,7 @@ theorem sup_fixV_eq_top_of_l2 (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L) (h1 :
     commV L ⊔ fixV G = ⊤ := by
   have hGL := eq_of_binaryNaturalSL_two h h1 hnat
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := hnat
-  have := charP_two_of_card hc
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   obtain ⟨f, hfs, hfk, hfe⟩ := G64.exists_natMap hπ
   set ψ := specialLinearGroupEquivStatedSL 2 K with hψ
   set π' : SL2 K →* ↥L := π.comp ψ.toMonoidHom with hπ'
@@ -195,7 +185,7 @@ theorem sup_fixV_eq_top_of_l2 (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L) (h1 :
           invFun := fun z => ⟨⟨z, z.2.2⟩, (hfk ⟨z, z.2.2⟩).2 z.2⟩
           left_inv := fun u => rfl
           right_inv := fun z => rfl }
-    have h3 := B1More.card_map_mul_card_inf_ker Hs f
+    have h3 := S143.card_map_mul_card_inf_ker_of_hom Hs f
     rw [← hHscard, ← h3, mul_comm]
     exact Nat.mul_le_mul hker ((Subgroup.card_le_of_le hmap).trans hFxK)
   obtain ⟨hsupA, hcardA⟩ := sup_fixV_eq_top_of_card_le hA (U := commV L) (by

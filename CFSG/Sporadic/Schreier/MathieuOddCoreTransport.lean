@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,19 +21,6 @@ theorem oddCore_eq_bot_of_map {K : Subgroup G} (ψ : G ≃* H)
   rw [hid, Subgroup.map_id] at h'
   exact oddCore_eq_bot_of_noOddNormal h'
 
-theorem map_centralizer_equiv (ψ : G ≃* H) (t : G) :
-    (Subgroup.centralizer ({t} : Set G)).map ψ.toMonoidHom =
-      Subgroup.centralizer ({ψ t} : Set H) := by
-  ext h
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact hg.map ψ.toMonoidHom
-  · intro hh
-    refine ⟨ψ.symm h, ?_, by simp⟩
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hh]
-
 theorem map_fixSub_equiv (ψ : G ≃* H) (α : MulAut G) :
     (fixSub α).map ψ.toMonoidHom = fixSub (MulAut.congr ψ α) := by
   ext h
@@ -50,7 +38,7 @@ theorem inner_of_equiv (ψ : G ≃* H)
     ∀ t : G, orderOf t = 2 → CFSG.oddCore (Subgroup.centralizer ({t} : Set G)) = ⊥ := by
   intro t ht
   apply oddCore_eq_bot_of_map ψ
-  rw [map_centralizer_equiv]
+  rw [map_centralizer_singleton_eq]
   exact h (ψ t) (by rw [MulEquiv.orderOf_eq]; exact ht)
 
 theorem mulAut_card_of_equiv (ψ : G ≃* H) {k : ℕ}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOdd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOmega
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -83,7 +85,7 @@ theorem cube_dvd_natCard_pieceCore_zero_of_odd_twisted {f : ℕ} (hKc : Nat.card
     (hf : 2 ≤ f) {e : L ≃* StatedSp 3 K} (hn : SpThreeOddNormalized e f 2 true) :
     (Nat.card K) ^ 3 ∣ Nat.card (pieceCore e ({0} : Finset (Fin 3))) := by
   obtain ⟨F, _, _, _, σ, Φ, hF, hrange, hker, hN1⟩ := hn
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have hFK : Nat.card F = Nat.card K := (Nat.card_congr σ.toEquiv).symm
   have hF4 : 4 ≤ Nat.card F := hFK ▸ hK4
@@ -104,7 +106,7 @@ theorem cube_dvd_natCard_pieceCore_zero_of_odd_twisted {f : ℕ} (hKc : Nat.card
     (by
       rw [← UnitaryPilot.modelToG_sup]
       exact UnitaryPilot.modelToG_mono e leviTorusSp_zero_le_sup),
-    perfectCore_inf_centralizer_eq_map hY,
+    F4Pilot.perfectCore_inf_centralizer_eq_map hY,
     Subgroup.card_map_of_injective (neighbourCore e 2).subtype_injective]
   have hTY := map_ctEmbed_eq_of_N1 e 2 σ tauSp Φ hΦE (fun x => hN1 x) (siegelTorus K 2)
   rw [map_tauSp_siegelTorus_eq σ, ← hΦ'] at hTY
@@ -119,9 +121,6 @@ theorem cube_dvd_natCard_pieceCore_zero_of_odd_twisted {f : ℕ} (hKc : Nat.card
   rw [natCard_map_blockSpecialLinear_oddFix Φ' hker'] at h3
   rw [← hFK]
   exact (cube_dvd_natCard_SL_three).trans h3
-
-theorem ordSL_two_eq (q : ℕ) : ordSL 2 q = q * (q ^ 2 - 1) := by
-  simp [ordSL]
 
 theorem not_cube_dvd_sq_mul_fourth_sub_one {q : ℕ} (hq2 : 2 ∣ q) (hq : 0 < q) :
     ¬ q ^ 3 ∣ q ^ 2 * ((q ^ 2) ^ 2 - 1) := by
@@ -141,7 +140,7 @@ theorem false_of_siegelFieldParam_of_cube_dvd [Finite K] (hK : 4 ≤ Nat.card K)
     {ι : K →+* F'} {σ' : F' ≃+* F'} (S : SiegelFieldParam e t ι σ')
     (h3 : (Nat.card K) ^ 3 ∣ Nat.card (pieceCore e ({0} : Finset (Fin 3)))) : False := by
   have h2 := S.natCard_pieceCore_singleton hK (by norm_num) (j := 0) (by decide)
-  rw [h2, ordSL_two_eq, hF'] at h3
+  rw [h2, CFSG.SeitzReduction.F4Pilot.ordSL_two, hF'] at h3
   exact not_cube_dvd_sq_mul_fourth_sub_one hq2 (by omega) h3
 
 omit [CharP K 2] in
@@ -149,7 +148,7 @@ theorem false_of_siegelSwapParam_of_cube_dvd [Finite K] (hK : 4 ≤ Nat.card K)
     (hq2 : 2 ∣ Nat.card K) {e : L ≃* StatedSp 3 K} {t : G} (S : SiegelSwapParam e t)
     (h3 : (Nat.card K) ^ 3 ∣ Nat.card (pieceCore e ({0} : Finset (Fin 3)))) : False := by
   have h2 := S.natCard_pieceCore_singleton hK (by norm_num) (j := 0) (by decide)
-  rw [h2, ordSL_two_eq, sq] at h3
+  rw [h2, CFSG.SeitzReduction.F4Pilot.ordSL_two, sq] at h3
   exact not_cube_dvd_sq_mul_sq_sub_one hq2 (by omega) h3
 
 end Piece

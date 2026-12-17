@@ -10,12 +10,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem factorization_two_pow_mul {m n : ℕ} (hn : ¬ 2 ∣ n) (hn0 : n ≠ 0) :
-    (2 ^ m * n).factorization 2 = m := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hn0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
-
 theorem card_modEq_card_centralizer {q : ℕ} [Fact q.Prime] {V : Subgroup X} {y : X}
     (hy : orderOf y = q) (hyV : y ∈ Subgroup.normalizer (V : Set X)) :
     Nat.card V ≡ Nat.card ↥((Subgroup.centralizer ({y} : Set X)).subgroupOf V) [MOD q] := by

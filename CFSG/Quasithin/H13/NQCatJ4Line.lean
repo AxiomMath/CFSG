@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQCatJ4Exclusion
 public import CFSG.Quasithin.H13.NQCatUniqueModels
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -15,7 +18,7 @@ open scoped Pointwise commutatorElement
 
 theorem eq_eleven_of_sq_dvd {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (h : p ^ 2 ∣ Nat.card Sporadic.J4.J) : p = 11 := by
-  rw [card_J4J, show (86775571046077562880 : ℕ) =
+  rw [CertificateChecks.KernelJ4Hub.card_J', show (86775571046077562880 : ℕ) =
     2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43 by norm_num] at h
   have hpd := (dvd_pow_self p two_ne_zero).trans h
   have hq : ∀ q : ℕ, q.Prime → ∀ n : ℕ, p ∣ q ^ n → p = q := fun q hq n hn =>
@@ -117,7 +120,7 @@ theorem J4_noncyclic_prime_sylow_product_full_normalizer_preserves_line
         rw [this, map_id]
       rw [hback] at hperm
       apply not_permutable_j4Q (g⁻¹ • U)
-      rw [CFSG.LieType.Chevalley.coe_smul_sylow_eq_map]
+      rw [Glauberman.sylow_smul_subgroup_eq_map_conj]
       exact hperm
   subst hk2
   have hAcomm := IsPGroup.isMulCommutative_of_card_eq_prime_sq hk

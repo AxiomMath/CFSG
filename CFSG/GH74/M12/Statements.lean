@@ -137,3 +137,18 @@ theorem bfF_pow_mem (n : ℕ) : bfF ^ n ∈ bfS :=
   ∀ x y : ↥bfS, IsConj ((ψ x : ↥P) : G) ((ψ y : ↥P) : G) ↔ R x y
 
 end CFSG.GH74.M12
+
+end
+
+namespace CFSG.GH74.M12.Hyp
+
+public theorem exists_q8_normal_of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
+    (h : ∃ K ∈ q8Subgroups (pCore 2 H), K.Normal) :
+    ∃ K' ∈ q8Subgroups (pCore 2 H'), K'.Normal := by
+  obtain ⟨K, ⟨hle, ⟨iso⟩⟩, hnorm⟩ := h
+  refine ⟨K.map e.toMonoidHom, ⟨?_, ⟨(e.subgroupMap K).symm.trans iso⟩⟩,
+    hnorm.map _ e.surjective⟩
+  rw [← pCore_map_iso 2 e]
+  exact Subgroup.map_mono hle
+
+end CFSG.GH74.M12.Hyp

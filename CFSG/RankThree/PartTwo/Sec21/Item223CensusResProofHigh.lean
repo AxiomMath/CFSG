@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofOuterLin
 public import CFSG.RankThree.PartTwo.Sec4.Item426RestInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Models.PGLOrders
+import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -25,7 +30,7 @@ theorem finite (h : HighInv Y) : Finite Y :=
 
 theorem of_mulEquiv {M : Type} [Group M] (e : Y ≃* M) (h : HighInv M) : HighInv Y := by
   obtain ⟨⟨E, hE, hE81, hEZ⟩, ⟨g, hg⟩, hcard⟩ := h
-  refine ⟨⟨E.map e.symm.toMonoidHom, Item223CensusResProof.isElemAbelian_map_hom _ hE, ?_, ?_⟩,
+  refine ⟨⟨E.map e.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_, ?_⟩,
     ⟨e.symm g, by rw [MulEquiv.orderOf_eq]; exact hg⟩,
     by rw [Nat.card_congr e.toEquiv]; exact hcard⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective, hE81]
@@ -51,14 +56,14 @@ theorem exists_inner (h : HighInv Y) : ∃ B : Subgroup (MulAut Y),
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
-      Sec4.ker_conj_eq_center] at hx
+      conj_ker_eq_center] at hx
     have : (x : Y) ∈ E ⊓ Subgroup.center Y := Subgroup.mem_inf.mpr ⟨x.2, hx⟩
     rw [hEZ, Subgroup.mem_bot] at this
     rw [Subgroup.mem_bot]
     exact Subtype.ext this
   refine ⟨φ.range, ?_, ?_, ?_⟩
   · rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact Item223CensusResProof.isElemAbelian_map_hom _ hE
+    exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE
   · rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, hE81]
   · rw [MonoidHom.range_comp]
     exact Subgroup.map_le_range _ _
@@ -68,10 +73,10 @@ theorem false_of_inner (h : HighInv Y) {M : Type*} [Group M] (e : Y ≃* M)
       F ≤ (MulAut.conj : M →* MulAut M).range → Nat.card F ≤ 27) : False := by
   obtain ⟨B, hB, hB81, hBi⟩ := h.exists_inner
   have h1 := hM (B.map (MulAut.congr e).toMonoidHom)
-    (Item223CensusResProof.isElemAbelian_map_hom _ hB) (by
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB) (by
       rintro _ ⟨σ, hσ, rfl⟩
       obtain ⟨y, rfl⟩ := hBi hσ
-      exact ⟨e y, (KFacts.congr_mulAutConj e y).symm⟩)
+      exact ⟨e y, (congr_mulAutConj e y).symm⟩)
   rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, hB81] at h1
   norm_num at h1
 
@@ -94,7 +99,7 @@ theorem false_of_hom (h : HighInv Y) {G' : Type*} [Group G'] (φ : Y →* G')
     (hG : ∀ P : Subgroup G', P ≤ φ.range → (∀ x ∈ P, ∀ y ∈ P, x * y = y * x) →
       (∀ x ∈ P, x ^ 3 = 1) → Nat.card P ≤ 27) : False := by
   obtain ⟨E, hE, hE81, -⟩ := h.elem
-  have hEm := Item223CensusResProof.isElemAbelian_map_hom φ hE
+  have hEm := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ hE
   have h1 := hG (E.map φ) (Subgroup.map_le_range _ _)
     (fun x hx y hy => congrArg Subtype.val (hEm.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩)) hEm.2
   rw [Subgroup.card_map_of_injective hφ, hE81] at h1
@@ -162,15 +167,6 @@ theorem orderOf_ne_nine_PSL2 {K : Type*} [Field K] [CharP K 3]
   rw [h9] at this
   norm_num at this
 
-theorem det_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (hA : A ∈ CFSG.Assembly.LowTwoRank.StatedSL n K) : (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
-theorem det_of_mem_statedSU {n q : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (hA : A ∈ CFSG.Assembly.LowTwoRank.StatedSU n q K) :
-    (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hA
-
 theorem false_of_det_three {Y : Type} [Group Y] (h : HighInv Y) {K : Type} [Field K] [Finite K]
     (h3 : (3 : K) ≠ 0) {H : Subgroup (GL (Fin 3) K)}
     (hH : ∀ A ∈ H, (A : Matrix (Fin 3) (Fin 3) K).det = 1) (e : Y ≃* H) : False := by
@@ -195,7 +191,7 @@ theorem pRank_projSp_two_le {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) (hf : 1 �
       (Or.inl (Or.inr (by rw [hF]; exact hq)))
     exact (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage
       (CFSG.Assembly.LowTwoRank.StatedSp 2 F)).symm.isSimpleGroup
-  refine le_trans (Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+  refine le_trans (Sec4.vacPRank_le_two_of_card_le fun B hB =>
     Sec4.card_le_of_projImage _ hs (m := 2) (by norm_num)
       (fun c hc => Sec4.sq_of_scalar_mem_closure_sp (by norm_num) hc) (by norm_num)
       (fun P hPH hcomm hexp => by
@@ -240,10 +236,10 @@ theorem not_highInv_of_isList46 (hG2 : G2OddThreeRankTwo) (hExc : ExcEvenThreeRa
   ·
     obtain ⟨K, _, _, ⟨hK, ⟨eY⟩⟩ | ⟨hK, ⟨eY⟩⟩⟩ := hSL
     · exact false_of_det_three h (Sec4.three_ne_zero_of_card Fact.out (by omega) hK)
-        (fun A hA => det_of_mem_statedSL hA) eY
+        (fun A hA => Open.StatedAPI.det_of_mem_statedSL hA) eY
     · exact false_of_det_three h (Sec4.three_ne_zero_of_card Fact.out (by omega)
         (show Nat.card K = p ^ (2 * e) by rw [hK, ← pow_mul, mul_comm]))
-        (fun A hA => det_of_mem_statedSU hA) eY
+        (fun A hA => Open.StatedAPI.det_of_mem_statedSU hA) eY
   ·
     exact h.false_of_inner (eY.trans (Sec4.projSLEquivProjectiveSL 3 _)) fun F hF hFi =>
       (Item223CensusProof.card_le_nine_inner_projectiveSL3 (Sec4.three_ne_zero_of_card Fact.out
@@ -322,7 +318,7 @@ theorem not_highInv_of_isList46 (hG2 : G2OddThreeRankTwo) (hExc : ExcEvenThreeRa
     · have h1 : Nat.card (NativeSporadic.Carrier .McL) = 898128000 := CFSG.Sporadic.McL.card_McL
       exact h.false_of_card_lt (by rw [hc, h1]; norm_num)
     · have h1 : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 :=
-        CFSG.Sporadic.ON.card_ON
+        CFSG.Sporadic.ON.card_ON_eq
       exact h.false_of_card_lt (by rw [hc, h1]; norm_num)
   ·
     rcases hchev with ⟨n, hn, ⟨⟨eY⟩⟩ | ⟨⟨eY⟩⟩ | ⟨⟨eY⟩⟩ | ⟨⟨eY⟩⟩ | ⟨⟨eY⟩⟩⟩ |
@@ -347,7 +343,7 @@ theorem not_highInv_of_isList46 (hG2 : G2OddThreeRankTwo) (hExc : ExcEvenThreeRa
       rcases Nat.lt_or_ge n 2 with hn1 | hn2
       · obtain rfl : n = 1 := by omega
         exact h.false_of_card_lt (by
-          rw [Nat.card_congr eY.toEquiv, Item223CensusProof.card_projSp_two_two]; norm_num)
+          rw [Nat.card_congr eY.toEquiv, PGLModel.card_projSp_two_two]; norm_num)
       · exact h.false_of_pRank (Sec4.quotientCenterCongr eY) (pRank_projSp_two_le (by norm_num)
           hn ((Nat.pow_le_pow_right (by norm_num) hn2).trans' (by norm_num)))
     · exact h.false_of_pRank (Sec4.quotientCenterCongr eY) (Sec4.rankU4Even_holds n hn)
@@ -364,10 +360,10 @@ theorem not_highInv_of_isList46 (hG2 : G2OddThreeRankTwo) (hExc : ExcEvenThreeRa
   ·
     obtain ⟨K, _, _, ⟨hK, ⟨eY⟩⟩ | ⟨hK, ⟨eY⟩⟩⟩ := hSL
     · exact false_of_det_three h (Sec4.three_ne_zero_of_card Nat.prime_two (by norm_num) hK)
-        (fun A hA => det_of_mem_statedSL hA) eY
+        (fun A hA => Open.StatedAPI.det_of_mem_statedSL hA) eY
     · exact false_of_det_three h (Sec4.three_ne_zero_of_card Nat.prime_two (by norm_num)
         (show Nat.card K = 2 ^ (2 * n) by rw [hK, ← pow_mul, mul_comm]))
-        (fun A hA => det_of_mem_statedSU hA) eY
+        (fun A hA => Open.StatedAPI.det_of_mem_statedSU hA) eY
   ·
     have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
     have h1 := card_projSL_dvd_formula 5 (GaloisField 2 1)
@@ -376,7 +372,7 @@ theorem not_highInv_of_isList46 (hG2 : G2OddThreeRankTwo) (hExc : ExcEvenThreeRa
     exact h.false_of_card_lt ((card_le_of_dvd_of_mulEquiv eY h1 (by norm_num)).trans_lt
       (by norm_num))
   ·
-    exact h.false_of_card_lt (by rw [Nat.card_congr eY.toEquiv, card_projSp_three_two]; norm_num)
+    exact h.false_of_card_lt (by rw [Nat.card_congr eY.toEquiv, PGLModel.card_projSp_three_two]; norm_num)
   ·
     have hU := Sec4.unitaryFieldData_galoisField 2 2 (by norm_num)
     have hSU := CFSG.RankThree.PartTwo.Census.card_statedSU_five_four hU
@@ -426,7 +422,7 @@ theorem not_highInv_of_isList46 (hG2 : G2OddThreeRankTwo) (hExc : ExcEvenThreeRa
   ·
     refine h.false_of_card_lt ?_
     have h1 : Nat.card (Y ⧸ Subgroup.center Y) = 3265920 := by
-      rw [Nat.card_congr eY.toEquiv, Sec4.Item426Rest.card_projSU_four_three]
+      rw [Nat.card_congr eY.toEquiv, PGLModel.card_projSU_four_three]
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y)
     rw [h2, h1]
     calc 3265920 * Nat.card (Subgroup.center Y) ≤ 3265920 * 3 := Nat.mul_le_mul_left _ hZ3

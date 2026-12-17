@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.AmalgamKey
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +62,7 @@ theorem edgeFun_mul : ∀ x ∈ B, ∀ y ∈ B,
   have hK : ∀ x ∈ B, x ∉ C[a] → x * τ⁻¹ ∈ C[a] ⊓ C[e] := fun x hx hxa =>
     mem_inf.2 ⟨hB2 x hx hxa, hB1 _ (mul_mem hx (inv_mem hτB)) (hB2 x hx hxa)⟩
   have hτ2 : τ * τ ∈ C[a] := by
-    rw [mem_cent_iff]
+    rw [mem_cent_iff']
     calc τ * τ * a = τ * (τ * a * τ⁻¹) * τ⁻¹ * (τ * τ) := by group
       _ = a * (τ * τ) := by rw [hτa, hτe]
   have hτ2w : τ * τ ∈ C[a] ⊓ C[w] := mem_inf.2 ⟨hτ2, mul_mem hτw hτw⟩

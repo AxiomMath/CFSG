@@ -24,7 +24,7 @@ open CFSG.RankThree.Classical2
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] [CharP K 2] in
-private theorem exists_totallySingular_three :
+public theorem exists_totallySingular_three :
     ∃ T : Submodule K (Fin 4 ⊕ Fin 4 → K), Module.finrank K T = 3 ∧
       ∀ v ∈ T, TableBOrth.qPlusForm K 4 v = 0 := by
   classical
@@ -345,27 +345,6 @@ open CFSG.StandardType.OrthTorus
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-private theorem mem_normalizer_map_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (E : Subgroup G) (g : G) :
-    e g ∈ Subgroup.normalizer ((E.map e.toMonoidHom : Subgroup G') : Set G') ↔
-      g ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    rw [← Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective (K := E),
-      ← Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective (K := E),
-      show e.toMonoidHom (g * x * g⁻¹) =
-        e.toMonoidHom g * e.toMonoidHom x * (e.toMonoidHom g)⁻¹ by simp]
-    exact h (e x)
-  · intro h y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [show e g * e x * (e g)⁻¹ = e (g * x * g⁻¹) by simp]
-    change e.toMonoidHom x ∈ Subgroup.map e.toMonoidHom E ↔
-      e.toMonoidHom (g * x * g⁻¹) ∈ Subgroup.map e.toMonoidHom E
-    rw [Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective (K := E),
-      Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective (K := E)]
-    exact h x
-
 public theorem frameSignedData_RPlus (hK : Nat.card K = 2)
     {E : Subgroup (OrthRest.RPlus K 4)} (hE : IsElemAbelian 3 E)
     (hcardE : Nat.card E = 3 ^ 4)
@@ -425,7 +404,7 @@ public theorem frameSignedData_RPlus (hK : Nat.card K = 2)
     rw [← h2, h1]
   refine ⟨Θ, ?_, ?_, ?_, ?_⟩
   · intro g hgN w hw
-    refine hsigned (e g) ((mem_normalizer_map_iff e E g).mpr hgN) w ?_
+    refine hsigned (e g) ((mem_normalizer_map_mulEquiv e E g).mpr hgN) w ?_
     intro f
     have h1 := congrArg e (hw f)
     simpa [map_mul, hΘe f, hΘe (w f)] using h1
@@ -437,7 +416,7 @@ public theorem frameSignedData_RPlus (hK : Nat.card K = 2)
   · intro x
     obtain ⟨g', hgN', hconj⟩ := hlifts x
     refine ⟨e.symm g', ?_, ?_⟩
-    · refine (mem_normalizer_map_iff e E (e.symm g')).mp ?_
+    · refine (mem_normalizer_map_mulEquiv e E (e.symm g')).mp ?_
       simpa [hE'def] using hgN'
     · intro f
       refine e.injective ?_

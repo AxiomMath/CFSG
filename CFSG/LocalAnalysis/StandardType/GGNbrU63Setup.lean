@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInner937Defs
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Marking
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

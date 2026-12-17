@@ -316,7 +316,7 @@ theorem isSylow_S [Finite G] (hF1 : F1Prop) : ∃ P : Sylow 2 G, (P : Subgroup G
       have hd : 2 ^ 14 ∣ 3317760 := (pow_dvd_pow 2 h14).trans hkdvd
       exact absurd hd (by norm_num)
     rw [hk]
-    calc 2 ^ k ≤ 2 ^ 13 := pow_le_pow_right' (by norm_num) hk13
+    calc 2 ^ k ≤ 2 ^ 13 := pow_le_pow_right (by norm_num) hk13
       _ = 8192 := by norm_num
   have hltT : D.S < D.S ⊔ Subgroup.zpowers l := by
     refine lt_of_le_of_ne le_sup_left ?_
@@ -530,14 +530,14 @@ theorem exists_mem_normalizer_M [Finite G] (hF1 : F1Prop) (hF1M : F1MProp) (hF2 
       _ = (g * x * g⁻¹) * (g * m * g⁻¹) := by group
       _ = y * (MulAut.conj g) m := by
           rw [MulAut.conj_apply, ← hxy]
-  obtain ⟨P, hPK, hMP⟩ := CFSG.Sporadic.SuzRecog.LocalR.exists_isSylowOf_le hML hM2
+  obtain ⟨P, hPK, hMP⟩ := LocalAnalysis.EvenBN.G2.LocalN60FourAux.exists_isSylowOf_ge hML hM2
   obtain ⟨P₂, hP₂K, hMgP₂⟩ :=
-    CFSG.Sporadic.SuzRecog.LocalR.exists_isSylowOf_le hMgK (hM2.map _)
+    LocalAnalysis.EvenBN.G2.LocalN60FourAux.exists_isSylowOf_ge hMgK (hM2.map _)
   obtain ⟨c, hcK, hconj⟩ := hPK.exists_mem_conj hP₂K
   have hcM : ∀ m ∈ (D.M : Subgroup G), c⁻¹ * (g * m * g⁻¹) * c ∈ P := fun m hm =>
     (hconj _).mp (hMgP₂ ⟨m, hm, rfl⟩)
   obtain ⟨Pstar, hPstar, hPPstar⟩ :=
-    CFSG.Sporadic.SuzRecog.LocalR.exists_isSylowOf_le (K := ⊤) le_top hPK.isPGroup
+    LocalAnalysis.EvenBN.G2.LocalN60FourAux.exists_isSylowOf_ge (B := ⊤) le_top hPK.isPGroup
   obtain ⟨P₁, hP₁⟩ := D.isSylow_S hF1
   have hSstar : IsSylowOf 2 (D.S : Subgroup G) ⊤ := by
     refine ⟨P₁.subtype le_top, ?_⟩

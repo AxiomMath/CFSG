@@ -24,7 +24,7 @@ theorem sec7E_A_elem [Finite G] (h78 : Asc82Lemma78) {t : G} {L S : Subgroup G} 
   rw [h78 G t L S z g B hc]
   have ht2 : t ^ 2 = 1 := by rw [← hc.ctx.involution]; exact pow_orderOf_eq_one t
   have hzt : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers t) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) ht2
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ht2
   have hB : CFSG.Open.IsElemAbelian 2 B := hc.normalE16.2.1.1
   have hcomm : ∀ a ∈ Subgroup.zpowers t, ∀ b ∈ B, a * b = b * a := by
     intro a ha b hb

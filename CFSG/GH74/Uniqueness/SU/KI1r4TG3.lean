@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4Parts
 public import CFSG.GH74.Uniqueness.SU.KI1r4TG2a
 public import CFSG.GH74.Uniqueness.SU.KI1r4TG2b
 public import CFSG.GH74.Uniqueness.SU.KI1r4TKQ
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -93,8 +95,8 @@ theorem ki1r4TwoGroup_of (h85 : Lemma85) (h87 : KI1r4Q64) : KI1r4TwoGroup := by
         intro h1
         have := (Subgroup.relIndex_eq_one.mp h1) h.xT
         exact hR.x_not_mem this
-      have hTR0 : R.relIndex (T : Subgroup H) ≠ 0 := SU1.relIndex_ne_zero_of_finite _ _
-      have hQR0 : Q.relIndex R ≠ 0 := SU1.relIndex_ne_zero_of_finite _ _
+      have hTR0 : R.relIndex (T : Subgroup H) ≠ 0 := relIndex_ne_zero_of_finite' _ _
+      have hQR0 : Q.relIndex R ≠ 0 := relIndex_ne_zero_of_finite' _ _
       have hQRone : Q.relIndex R = 1 := by
         have h1 : Q.relIndex R * R.relIndex (T : Subgroup H) ≤ 2 := by
           rw [hmul]; exact hidx
@@ -126,7 +128,7 @@ theorem ki1r4TwoGroup_of (h85 : Lemma85) (h87 : KI1r4Q64) : KI1r4TwoGroup := by
     by_contra hno
     push Not at hno
     have hEsq : ∀ e ∈ E, e * e = 1 := fun e he => by
-      have := (SU1.isElemAbelian_iff.mp hEel).2 e he
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2 e he
       rwa [pow_two] at this
     let g : ↥(E ⊓ R) → center ↥R := fun k =>
       ⟨⟨k, (Subgroup.mem_inf.mp k.2).2⟩, hno ⟨k, (Subgroup.mem_inf.mp k.2).2⟩

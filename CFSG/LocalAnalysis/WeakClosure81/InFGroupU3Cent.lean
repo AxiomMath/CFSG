@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.InFGroupNormalQuasisimple
 import CFSG.Goldschmidt.Steps.G37Proj
 import CFSG.Quasithin.Vol2.E2SevenPairN
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Bridge
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -44,7 +45,7 @@ private theorem tA_le_normalizer_perfectCore (h : Setting C n) {T A : Subgroup Q
     have hz : tA T A ≤ Subgroup.centralizer (Subgroup.zpowers s : Set Q) := by
       simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using hTAc
     have h := (hz.trans (Subgroup.centralizer_le_normalizer (Subgroup.zpowers s : Set Q))).trans
-      (CFSG.Goldschmidt.G37.normalizer_le_normalizer_centralizer' (Subgroup.zpowers s))
+      (normalizer_le_centralizer_normalizer (Subgroup.zpowers s))
     simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using h
   exact ((le_inf hn1 hn2).trans Subgroup.inf_normalizer_le_normalizer_inf).trans
     (CFSG.Quasithin.normalizer_le_normalizer_perfectCore _)
@@ -219,7 +220,7 @@ private theorem exists_pow_mem_perfectCore_sup (h : Setting C n) {T A : Subgroup
     ∃ k : ℕ, x ^ 2 ^ k ∈ perfectCore (C ⊓ centralizer {s}) := by
   have hTAp : IsPGroup 2 (tA T A) :=
     hT.isPGroup.to_le (E1.tauOf_le (⊤ : Subgroup Q) T A)
-  exact E1.exists_pow_mem_of_mem_sup hTAp (tA_le_normalizer_perfectCore h hsA hsC) hx
+  exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hTAp (tA_le_normalizer_perfectCore h hsA hsC) hx
 
 private theorem isTwoClosed_solvableRadical
     (h : Setting C n)
@@ -290,7 +291,7 @@ private theorem not_le_pCoreOf
     have hp : IsPGroup 2 ↥(CFSG.Open.pCoreOf 2 K) :=
       (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
     have hsolv : Group.IsSolvable ↥(CFSG.Open.pCoreOf 2 K) :=
-      CFSG.Quasithin.E1.isSolvable_of_isPGroup_two hp
+      H13.S126T2.isSolvable_of_isPGroup hp
     have hnorm : ((CFSG.Open.pCoreOf 2 K).subgroupOf K).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le _)).mpr
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)

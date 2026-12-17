@@ -17,17 +17,6 @@ variable {W : Type} [CommGroup W] [Finite W]
   ∀ U : s13IsoComps X, Function.Surjective (lam U) ∧
     ∀ x : ↥X, lam U (Additive.ofMul x) = 0 ↔ (x : MulAut W) ∈ s13KerOn X (U : Subgroup W)
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Finite X := inferInstance
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p X := fun x => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (hX.2 (x : MulAut W) x.2)⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hpg
-  rw [hn]
-  exact Odd.pow (hp.odd_of_ne_two hp2)
-
 private theorem w16g_exists_coord_one (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) (U : s13IsoComps X) :
     ∃ lam : Additive ↥X →+ ZMod p, Function.Surjective lam ∧
@@ -73,7 +62,7 @@ theorem coord_injective (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp
     {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) {lam : s13IsoComps X → Additive ↥X →+ ZMod p}
     (hl : IsCoord X p lam) {x y : ↥X}
     (h : ∀ U, lam U (Additive.ofMul x) = lam U (Additive.ofMul y)) : x = y := by
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 hX
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 hX
   have hzmem : ∀ U : s13IsoComps X,
       ((x * y⁻¹ : ↥X) : MulAut W) ∈ s13KerOn X (U : Subgroup W) := by
     intro U
@@ -168,13 +157,13 @@ theorem rk_commSub_top_eq_sum (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prim
     {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) {L : Subgroup (MulAut W)} (hLX : L ≤ X) :
     rk ↥(commSub ⊤ L) = ∑ᶠ (U : Subgroup W) (_ : U ∈ s13Supp X L), rk ↥U := by
   classical
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 hX
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 hX
   have : Finite (Subgroup W) :=
     Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
   have : Fintype {U : Subgroup W // U ∈ s13Supp X L} := Fintype.ofFinite _
   have hind : sSupIndep (s13Supp X L) :=
     (s13IsoComps_sSupIndep hW hodd).mono (fun U hU => hU.1)
-  rw [commSub_top_eq_iSup_s13Supp hW hp hp2 hX hLX, iSup_subtype']
+  rw [w16g_commSub_top_eq_iSup_s13Supp hW hp hp2 hX hLX, iSup_subtype']
   rw [w16g_rk_iSup_eq_sum (fun w => by rw [pow_two]; exact hW w)
     (fun U : {U : Subgroup W // U ∈ s13Supp X L} => (U : Subgroup W))
     ((sSupIndep_iff _).mp hind)]
@@ -183,7 +172,7 @@ theorem rk_commSub_top_eq_sum (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prim
 theorem rk_s13IsoComps_eq (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) {U : Subgroup W} (hU : U ∈ s13IsoComps X) :
     ∃ s : ℕ, 0 < s ∧ rk ↥U = dParam p * s := by
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 hX
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 hX
   obtain ⟨hne, -⟩ := s13IsoComps_le_commSub hW hodd hU
   obtain ⟨s, hs⟩ := dParam_dvd_rk_s13IsoComps hW hp hp2 hX hU
   refine ⟨s, ?_, hs⟩
@@ -191,5 +180,26 @@ theorem rk_s13IsoComps_eq (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (
   have hs0 : s = 0 := Nat.eq_zero_of_not_pos h0
   rw [hs0, mul_zero] at hs
   exact hne ((rk_eq_zero_iff (fun v => by rw [pow_two]; exact hW v)).mp hs)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement
+variable {W : Type} [CommGroup W] [Finite W] {X : Subgroup (MulAut W)}
+
+omit [Finite W] in
+public theorem w16g_mem_supp_zpow_coord {lam : s13IsoComps X → Additive ↥X →+ ZMod 3}
+    (hl : IsCoord X 3 lam) (q : ↥X) (U : s13IsoComps X) :
+    (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (q : MulAut W)) ↔
+      lam U (Additive.ofMul q) ≠ 0 := by
+  have h1 : (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (q : MulAut W)) ↔
+      commSub (U : Subgroup W) (Subgroup.zpowers (q : MulAut W)) ≠ ⊥ := by
+    simp only [s13Supp, Set.mem_ofPred_eq, U.2, true_and]
+  rw [h1]
+  exact (coord_ne_zero_iff hl q U).symm
 
 end CFSG.LocalAnalysis.WeakClosure81

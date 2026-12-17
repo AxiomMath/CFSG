@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieU5
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -86,7 +87,7 @@ theorem exists_last_node_le (hF : Nat.card F = (2 ^ 1) ^ 2) {n : ℕ} {Y : Type}
     mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
   have hxyc : x * y ∉ Subgroup.center (SU (unitaryInvolution F 2 1) n) := fun hcen =>
     hc (Subgroup.mem_center_iff.1 hcen c).symm
-  have hp := commutator_eq_self_of_isPerfect (su_short_isPerfect hF hk)
+  have hp := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hk)
   have hord : orderOf (π' (x * y)) = 3 :=
     orderOf_eq_prime (by rw [← map_pow, h3, map_one]) fun h1 => hxyc (hQ.ker_central _ h1)
   have hdvd : 3 ∣ Nat.card ((rankOne (rootDatum hF n).rootGroup i).map π') := by

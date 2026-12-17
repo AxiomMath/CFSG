@@ -27,7 +27,7 @@ theorem s16h_e3_CycTwoP3M4A_pCoreOf_selfCentralizing
     Subgroup.centralizer (pCoreOf 3 (Mbar D.M V₀ V hV) : Set (MulAut (Vtil V₀ V hV))) ⊓
       Mbar D.M V₀ V hV ≤ pCoreOf 3 (Mbar D.M V₀ V hV) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hchar := s16h_e3_CycTwoP3M4A_isCharacteristicP D S hr3 hσ hV h hc hp hLp hχ
+  have hchar := s16h_e3_CycTwoP3M4AA2AACA_characteristicP D S hr3 hσ hV h hc hp hLp hχ
     hs2 hres hp3 hm hW
   rw [inf_comm]
   exact CFSG.RankThree.PartTwo.Sec15.Sylow155R1.inf_centralizer_le_pCoreOf hchar le_rfl

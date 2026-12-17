@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCTFieldCenter
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotClassesRoots
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainSetup
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -59,7 +60,7 @@ theorem kernelRoots_subset_of_d4
       exact hi ((mk_eq_of_iform_ne_zero (α := ⟨γ, hγ⟩) (β := ⟨_, hβ⟩) hne).trans hβi)
     rw [← iform_smul v, smul_inv_smul]
     exact h0
-  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq e6Certificate_check (IsRoot.smul hγ.1 v⁻¹)
+  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check (IsRoot.smul hγ.1 v⁻¹)
   have hc := d4Perp_check
   rw [List.all_eq_true] at hc
   have hck := hc k (List.mem_range.2 hk)
@@ -99,7 +100,7 @@ theorem exists_theta_of_component_triD4
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_three (by rw [ringChar.eq (AlgebraicClosure K) 2]; norm_num)
   obtain ⟨i, hQS, hlab'⟩ :=
     CFSG.StandardType.TwE6TwA2K.exists_rationalComponent_label_of_langSetup hK S ι hinj hrange h

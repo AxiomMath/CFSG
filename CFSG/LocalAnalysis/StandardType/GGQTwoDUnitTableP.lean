@@ -114,12 +114,6 @@ theorem ggQTwoDUnit_label_J (hm : 5 ≤ m) (hbase : QTwoUnitBase p B Bs x L ψ �
     (by omega : 4 ≤ m - 1) hθinj hθrange
   simpa only [show (m - 1) - 1 = m - 2 by omega] using hlab
 
-private theorem qtwoDB18_labelIso_twA_left {r n : ℕ} (hr : 4 ≤ r) {lab : LargeEvenLabel}
-    (h : GGLabelIso ⟨.twA, r, n⟩ lab) : lab = ⟨.twA, r, n⟩ := by
-  obtain ⟨t, l, m⟩ := lab
-  simp only [GGLabelIso] at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
-
 private theorem qtwoDB18_label_eq {t : LargeEvenLieTag} {r r' n : ℕ} (h : r = r') :
     (⟨t, r, n⟩ : LargeEvenLabel) = ⟨t, r', n⟩ := by
   subst h
@@ -168,7 +162,7 @@ theorem ggQTwoDUnit_candidate
   have hiso : GGLabelIso ⟨.twA, m - 2, 1⟩ labJ' :=
     hRig ⟨.twA, m - 2, 1⟩ labJ'
       (↥(qtwoDelJ ψ c) ⧸ Subgroup.center ↥(qtwoDelJ ψ c)) hΛJ hΛJ' hhJ hhasJ'
-  have hlabJ' : labJ' = ⟨.twA, m - 2, 1⟩ := qtwoDB18_labelIso_twA_left (by omega) hiso
+  have hlabJ' : labJ' = ⟨.twA, m - 2, 1⟩ := ggLabelIso_twA_left (by omega) hiso
   rw [hlabJ'] at hrow
   have hrow' : GGTablePRow 3 ⟨.twA, (m - 1) - 1, 1⟩ labK' := by
     have hlab : (⟨.twA, (m - 1) - 1, 1⟩ : LargeEvenLabel) = ⟨.twA, m - 2, 1⟩ :=

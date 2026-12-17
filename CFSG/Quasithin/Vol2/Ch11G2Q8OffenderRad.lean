@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11G2Q8OffRealRad
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffLines
 public import CFSG.Quasithin.Vol2.Ch10SecABasicAut
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParsha
 open scoped IsMulCommutative commutatorElement
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem qr_tL (s : K) (x : Ix3 → K) : qr (tL s) x = 0 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  conv_lhs => rw [q6_eta x]
-  simp only [qr, g2Act_tL, polarQ, q6_apply_inl0, q6_apply_inl1, q6_apply_inl2, q6_apply_inr0,
-    q6_apply_inr1, q6_apply_inr2]
-  linear_combination (x (.inl 0) * x (.inr 0) + s * x (.inl 2) * x (.inr 0) +
-    x (.inl 1) * x (.inr 1) + x (.inl 2) * x (.inr 2)) * h2
 
 theorem qr_A1_eq_zero {d : Option K} {w : Ix3 → K} (hw : FixD d w) {γ : ↥(cayleyGroup K)}
     (hγ : γ ∈ A1 K) : qr γ w = 0 := by
@@ -137,7 +130,7 @@ theorem factG2OffenderRad_holds : FactG2OffenderRad := by
   have hI := subgroupOf_conjSubgroup_eq hf hc0 hc1 hV₂ (hLV hxL) hax
   obtain ⟨c, hc⟩ : ∃ c, c = ax⁻¹ * g := ⟨_, rfl⟩
   rw [← hc] at hI
-  have hIV : conjSubgroup V₂ x ≤ V := conjSubgroup_le_of_le h₂ (hLV hxL)
+  have hIV : conjSubgroup V₂ x ≤ V := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₂ (hLV hxL)
   have hmemI : ∀ v : ↥V, (v : G) ∈ conjSubgroup V₂ x ↔ f v ∈ gmapG c (stdF K 2) := by
     intro v
     have h1 : v ∈ (conjSubgroup V₂ x).subgroupOf V ↔ (v : G) ∈ conjSubgroup V₂ x := Iff.rfl
@@ -158,7 +151,7 @@ theorem factG2OffenderRad_holds : FactG2OffenderRad := by
     have h1 : g2Act x₀ z ∈ gmapG x₀ (stdF K 1) := by
       rw [mem_gmapG, g2Act_inv_apply]
       exact hz
-    have h3 := hle (conjSubgroup_le_of_le h₁ hlV) hP₁ (Or.inr trivial) hx1 rfl rfl h1
+    have h3 := hle (LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₁ hlV) hP₁ (Or.inr trivial) hx1 rfl rfl h1
     rw [mem_gmapG] at h3 ⊢
     rwa [_root_.mul_inv_rev, inv_inv, g2Act_mul_apply]
   have hy3 : gmapG (x₀⁻¹ * c) (stdF K 2) ≤ stdF K 3 := by

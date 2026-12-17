@@ -33,6 +33,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCFOddG2SplitInnerActor
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -86,7 +89,7 @@ theorem d4_card_fixSubfield {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K :
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 3 * f) hK3
   have hσfr : σ = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ = 3 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 3 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -116,14 +119,14 @@ theorem d4_comp5_block {p f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : p.Prime)
     CFSG.RankThree.Chevalley.triality_D4_commuting_faithful_extension_and_fixed_SL2 K σ hσ3
   have : Finite (fixSubfield σ) := Subtype.finite
   obtain ⟨k, hk1, hk2, hidx⟩ := index_mul_of_commute ι η hι hη hc
-  have hk2' : k ≤ 2 := hk2.trans card_center_SL2_le
+  have hk2' : k ≤ 2 := hk2.trans card_center_SL_le_two
   rw [CFSG.ClassicalInvolution.card_graphFixedRootGroup_D4_of_ne_two hr hr2 hf hK σ.toRingHom hσ,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK,
     d4_card_fixSubfield hr hf hK σ hσ] at hidx
   set q := r ^ f with hqdef
   have hq1 : 1 ≤ q := Nat.one_le_pow _ _ hr.pos
-  have hq2 : 2 ≤ q := by have := three_le_pow hr hr2 hf; omega
+  have hq2 : 2 ≤ q := by have := three_le_prime_pow hr hr2 hf; omega
   have hind : (ι.range ⊔ η.range).index = q ^ 8 * (q ^ 8 + q ^ 4 + 1) * k := by
     have hq2' : 0 < q ^ 2 - 1 := by
       have : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
@@ -148,7 +151,7 @@ theorem d4_comp5_block {p f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : p.Prime)
   have hq27 : r ^ (3 * f) ≠ 3 := by
     rw [← hK', hK]
     intro h
-    have h3 : 3 ≤ q := three_le_pow hr hr2 hf
+    have h3 : 3 ≤ q := three_le_prime_pow hr hr2 hf
     have : 3 ^ 3 ≤ q ^ 3 := Nat.pow_le_pow_left h3 3
     omega
   obtain ⟨hQ, hC, hrL⟩ := typ_sl hr hr2 (by omega : 1 ≤ 3 * f) (Or.inl rfl) hK' (Or.inr hq27)
@@ -202,7 +205,7 @@ theorem comp5_fd4d : Comp5 FD4d := by
   obtain ⟨f, hf, hm⟩ := hY
   have hR := noR_two_of_lieModel_D4 hr hr2 hf hm
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ :=
-    exists_mulEquiv_graphFixedRootGroup_card .D4 hr hf (twistedChevalleyModel_of_lieModel hm)
+    exists_mulEquiv_graphFixedRootGroup_card .D4 hr hf (GH74.GLS.IVK.Proofs2.Ivk47.twisted_of_lieModel_D4 hm)
   exact comp5Concl_of_mulEquiv e (fun hy' hyr' hJ' =>
     d4_comp5 σ hr hr2 hp hp5 hrp hf hK hσ ((noR_congr e).1 hR) (e g) hy' hyr' hJ') hy hyr hJ
 

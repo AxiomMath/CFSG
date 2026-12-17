@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3YNA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,7 +95,7 @@ theorem inf_Vv_le_sup_Theta {β a a' t t' : CosetGeom (A ⊔ B) A B}
     have hle : Zv z t' ⊔ Subgroup.zpowers d ≤ Theta z V a' t' :=
       sup_le hZΘ (Subgroup.zpowers_le.mpr hdΘ)
     have h2 : 2 * Nat.card ↥(Zv z t') ≤ Nat.card ↥(Zv z t' ⊔ Subgroup.zpowers d) :=
-      two_mul_card_le_of_lt le_sup_left (k := d)
+      two_mul_card_le_of_not_mem le_sup_left (x := d)
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers d)) (fun hdZ => hdu hdZ)
     rw [h.card_Zv ht'] at h2
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hΘc]; omega)).symm
@@ -107,7 +108,7 @@ theorem inf_Vv_le_sup_Theta {β a a' t t' : CosetGeom (A ⊔ B) A B}
   have hQCx : Q ≤ Cx := sup_le hVCx hΘCx
   have hQU : Q ≤ Vv V t' := sup_le hVa'U hΘle
   have hQ8 : 8 ≤ Nat.card ↥Q := by
-    have := two_mul_card_le_of_lt (le_sup_left : Vv V a' ≤ Q) (k := d)
+    have := two_mul_card_le_of_not_mem (le_sup_left : Vv V a' ≤ Q) (x := d)
       (Subgroup.mem_sup_right hdΘ) hdV
     rw [h.card_Vv_A ha'] at this
     omega
@@ -157,7 +158,7 @@ theorem inf_Vv_le_sup_Theta {β a a' t t' : CosetGeom (A ⊔ B) A B}
     have hL : Zv z β ⊔ Subgroup.zpowers e ≤ Vv V t ⊓ Vv V t' :=
       sup_le hZβ (Subgroup.zpowers_le.mpr heX)
     have hL4 : 2 * Nat.card ↥(Zv z β) ≤ Nat.card ↥(Zv z β ⊔ Subgroup.zpowers e) :=
-      two_mul_card_le_of_lt le_sup_left (k := e)
+      two_mul_card_le_of_not_mem le_sup_left (x := e)
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers e)) heZ
     rw [h.card_Zv hβ] at hL4
     have hLX : Zv z β ⊔ Subgroup.zpowers e = Vv V t ⊓ Vv V t' :=

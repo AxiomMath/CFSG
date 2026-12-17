@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TorusPackageP4
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RankXTriality
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,61 +12,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggL45_exists_mul_ne {R : Type*} [Group R] [IsSimpleGroup R]
-    (hperf : commutator R = ⊤) : ∃ a b : R, a * b ≠ b * a := by
-  have : Group.IsPerfect R := Group.isPerfect_def.mpr hperf
-  have : Nontrivial R := IsSimpleGroup.toNontrivial
-  have hnc : ¬ IsMulCommutative R := Group.IsPerfect.not_isMulCommutative R
-  rw [isMulCommutative_iff] at hnc
-  push Not at hnc
-  exact hnc
-
-private theorem ggL45_conj_injective {R : Type*} [Group R] [IsSimpleGroup R]
-    (hnc : ∃ a b : R, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  have hcenter : Subgroup.center R = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab (Subgroup.mem_center_iff.mp (by rw [h]; exact Subgroup.mem_top b) a)
-  rw [injective_iff_map_eq_one]
-  intro r hr
-  have hmem : r ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro s
-    have h := congrArg (fun f : MulAut R => f s) hr
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc s * r = (r * s * r⁻¹) * r := by rw [h]
-      _ = r * s := by group
-  rwa [hcenter, Subgroup.mem_bot] at hmem
-
-private lemma ggL45_conj_conj {R : Type*} [Group R] (α : MulAut R) (r : R) :
-    α * MulAut.conj r * α⁻¹ = MulAut.conj (α r) := by
-  ext s
-  simp only [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem ggL45_commutator_eq_top_of_centerQuot {K R : Type*} [Group K] [Group R]
-    (hK : commutator K = ⊤) (θ : K ⧸ Subgroup.center K ≃* R) : commutator R = ⊤ := by
-  have : Group.IsPerfect K := Group.isPerfect_def.mpr hK
-  have hQ : Group.IsPerfect (K ⧸ Subgroup.center K) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center K))
-      (QuotientGroup.mk'_surjective (Subgroup.center K))
-  exact (Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective).commutator_eq_top
-
-private theorem ggL45_isElemAbelian_comap {H G : Type*} [Group H] [Group G] {p : ℕ}
-    {ψ : H →* G} (hψ : Function.Injective ψ) {B : Subgroup G}
-    (hB : IsElemAbelian p B) : IsElemAbelian p (B.comap ψ) := by
-  obtain ⟨hcomm, hexp⟩ := hB
-  refine ⟨isMulCommutative_iff.mpr (fun a b => Subtype.ext (hψ ?_)), fun x hx => ?_⟩
-  · simpa [Subgroup.coe_mul, map_mul] using
-      congrArg Subtype.val (isMulCommutative_iff.mp hcomm ⟨ψ a, a.2⟩ ⟨ψ b, b.2⟩)
-  · apply hψ
-    rw [map_pow, map_one]
-    exact hexp (ψ x) hx
-
-private theorem ggL45_isSimpleGroup_recipe (K : Type) [Field K] [Finite K] [CharP K 2] :
+public theorem ggL45_isSimpleGroup_recipe (K : Type) [Field K] [Finite K] [CharP K 2] :
     IsSimpleGroup (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4))) :=
   CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadPlus
     (K := K) (n := 4) (by norm_num)
@@ -84,8 +33,8 @@ private theorem ggL45HFour_d4_three_H4 {R : Type} [Group R] {I F : Set (MulAut R
   classical
   have : IsSimpleGroup R := hsimple
   have hperfR : commutator R = ⊤ := ggL45_commutator_eq_top_of_centerQuot hK θ
-  have hnc : ∃ a b : R, a * b ≠ b * a := ggL45_exists_mul_ne hperfR
-  have hconj_inj : Function.Injective (MulAut.conj : R →* MulAut R) := ggL45_conj_injective hnc
+  have hnc : ∃ a b : R, a * b ≠ b * a := exists_ne_comm hperfR
+  have hconj_inj : Function.Injective (MulAut.conj : R →* MulAut R) := conj_injective_of_simple hnc
   obtain ⟨hIeq, S, hInnS, hcyc, hSfix⟩ := hfix hsimple hnc
   refine ⟨S, ?_, ?_, ?_⟩
   · intro u hu
@@ -107,7 +56,7 @@ private theorem ggL45HFour_d4_three_H4 {R : Type} [Group R] {I F : Set (MulAut R
       rw [hIeq] at hmem
       simpa [LargeEvenInnSet, MonoidHom.mem_range] using hmem
     have hUab : IsElemAbelian 3 U := ggIsElemAbelian_map hE (ggInducedAut θ)
-    have hE₀ab : IsElemAbelian 3 E₀ := ggL45_isElemAbelian_comap hconj_inj hUab
+    have hE₀ab : IsElemAbelian 3 E₀ := LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj_inj hUab
     have hcardU : Nat.card U = Nat.card E :=
       Subgroup.card_map_of_injective (ggInducedAut_injective_of_perfect hK θ)
     have hcardE₀ : Nat.card E₀ = Nat.card U := by
@@ -128,7 +77,7 @@ private theorem ggL45HFour_d4_three_H4 {R : Type} [Group R] {I F : Set (MulAut R
         rw [← heq]
         exact hαE e he
       have hconj : MulAut.conj (α r) = MulAut.conj r := by
-        calc MulAut.conj (α r) = α * MulAut.conj r * α⁻¹ := (ggL45_conj_conj α r).symm
+        calc MulAut.conj (α r) = α * MulAut.conj r * α⁻¹ := (Fischer.mul_conj_mul_inv α r).symm
           _ = (MulAut.conj r * α) * α⁻¹ := by rw [hcomm]
           _ = MulAut.conj r := by group
       exact hconj_inj hconj
@@ -144,7 +93,7 @@ private theorem ggL45HFour_d4_three_H4Mod {R : Type} [Group R] {I F : Set (MulAu
     GGL45HFourMod 3 I θ E f := by
   have : IsSimpleGroup R := hsimple
   have hperfR : commutator R = ⊤ := ggL45_commutator_eq_top_of_centerQuot hK θ
-  have hnc : ∃ a b : R, a * b ≠ b * a := ggL45_exists_mul_ne hperfR
+  have hnc : ∃ a b : R, a * b ≠ b * a := exists_ne_comm hperfR
   obtain ⟨hIeq, S, hInnS, hcyc, hSfix⟩ := hfix hsimple hnc
   let I' : Subgroup (MulAut R) := (MulAut.conj : R →* MulAut R).range
   have hI'eq : (I' : Set (MulAut R)) = I := by

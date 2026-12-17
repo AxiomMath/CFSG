@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.PermSylowTwo.Pairing
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -61,16 +62,6 @@ theorem not_three_cycle_pattern {Q : Subgroup (Perm ((β × Bool) ⊕ γ))}
   have h3 : 3 ∣ orderOf (x * y) :=
     three_dvd_orderOf_mul hab hae hbe hxa hxb hxe hya hye hyb
   exact hQ (h3.trans (Subgroup.orderOf_dvd_natCard Q (Q.mul_mem hx hy)))
-
-theorem exists_ne_of_card_three {β : Type*} [Fintype β] [DecidableEq β]
-    (hβ : 3 ≤ Fintype.card β) (a b : β) : ∃ c, c ≠ a ∧ c ≠ b := by
-  have hcard : ({a, b} : Finset β).card < (Finset.univ : Finset β).card := by
-    rw [Finset.card_univ]
-    calc ({a, b} : Finset β).card ≤ 2 := Finset.card_le_two
-      _ < 3 := by norm_num
-      _ ≤ Fintype.card β := hβ
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨c, by simpa using hc⟩
 
 omit [Fintype β] [DecidableEq β] [Fintype γ] [DecidableEq γ] in
 theorem notMem_pair_of_ne_firstCoord {b' b₀ : β} {z : (β × Bool) ⊕ γ}

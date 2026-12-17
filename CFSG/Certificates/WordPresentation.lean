@@ -154,3 +154,27 @@ theorem signedProd_neg_one (w : List (Fin m × Bool)) :
     split <;> simp
 
 end CFSG.Certificates
+
+end
+
+namespace CertificateChecks.KernelCosetJ.SuzTab
+open CFSG.Certificates
+set_option maxRecDepth 400000
+
+public theorem signedProd_map {G : Type*} [Group G] {m k : ℕ} (σ : Fin m → G) (f : Fin k → Fin m)
+    (w : List (Fin k × Bool)) :
+    signedProd σ (w.map fun l => (f l.1, l.2)) = signedProd (fun h => σ (f h)) w := by
+  induction w with
+  | nil => rfl
+  | cons l w ih => rw [List.map_cons, signedProd_cons, signedProd_cons, ih]
+
+end CertificateChecks.KernelCosetJ.SuzTab
+
+namespace CFSG.KC.Misc.RuCover
+open CFSG.Certificates
+
+public theorem signedProd_invRev {m : ℕ} {G : Type*} [Group G] (τ : Fin m → G)
+    (u : List (Fin m × Bool)) : signedProd τ (FreeGroup.invRev u) = (signedProd τ u)⁻¹ := by
+  rw [← lift_mk_eq_signedProd, ← lift_mk_eq_signedProd, ← FreeGroup.inv_mk, map_inv]
+
+end CFSG.KC.Misc.RuCover

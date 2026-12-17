@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructN0CycleMain
 public import CFSG.Timmesfeld.Bridge.RootStructN0Fix
 public import CFSG.Timmesfeld.Bridge.RootStructN0CycleRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +57,7 @@ theorem false_of_thinAllBad (hOdd : ∀ (G : Type) [Group G] (D : Set G), Hyp G 
     rw [this] at hoddbx
     exact absurd hoddbx (by decide)
   have hcx : ¬ Commute c x :=
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hcD) (hD.mul_self_eq_one hx) h4cx
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hcD) (hD.mul_self_eq_one hx) h4cx
   obtain ⟨hwD, hcw, hxw, -⟩ := sq_mem_of_orderOf_eq_four hD hcD hx h4cx
   have hcwD : c * (c * x) ^ 2 ∈ D := mul_sq_mem_of_orderOf_eq_four hclass hD hcD hx h4cx
   have hxwD : x * (c * x) ^ 2 ∈ D := by
@@ -165,7 +167,7 @@ theorem false_of_thinAllBad (hOdd : ∀ (G : Type) [Group G] (D : Set G), Hyp G 
     hN4.2 (Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hh₀4) (hN4.1 ht₂4))
       (Subgroup.inv_mem _ (Subgroup.inv_mem _ hh₀4)))
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1
-    (htor₂ _ ht'Y ht'1 ht'4 (orderOf_conj_eq h₀⁻¹ t₂))
+    (htor₂ _ ht'Y ht'1 ht'4 (Monster.GMS.orderOf_conj_aux h₀⁻¹ t₂))
   have hzp : t₂ ∈ Subgroup.zpowers (h₀ * t₂ * h₀⁻¹) := by
     refine Subgroup.mem_zpowers_iff.2 ⟨n, ?_⟩
     rw [conj_zpow, hn]

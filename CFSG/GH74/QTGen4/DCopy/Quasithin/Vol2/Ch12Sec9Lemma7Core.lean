@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Final1291
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma7Act
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma7Mod
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma7Red
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -76,7 +79,7 @@ theorem core1297_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
     · exact Or.inl ⟨⟨e⟩, by norm_num, h3 rfl⟩
     · exact Or.inr ⟨⟨e⟩, by norm_num⟩
   have hO₂L₁ : pCoreOf 2 L₁ ≤ Y :=
-    (L1296.le_of_isPGroup hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 L₁)
+    (le_of_le_normalizer_82 hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 L₁)
       (hL₁T.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L₁))).trans hTY
   obtain ⟨hB3, hYiso, hHiso, hmax⟩ := hLat G (K₁ ⊔ T) K₁ T L₁ Y le_sup_left
     (sup_le Subgroup.le_normalizer hTK)
@@ -92,8 +95,8 @@ theorem core1297_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
       subst h5
       have h1 := Nat.card_congr (e.symm.trans e').toEquiv
       have h2 : Nat.card (Matrix.SpecialLinearGroup (Fin (5 - 1)) (ZMod 2)) = 20160 :=
-        card_sl_four
-      rw [h2, card_sl_three] at h1
+        card_SL_four_two
+      rw [h2, E9P2.FinL3.card_sl3] at h1
       norm_num at h1
   subst hn4
 
@@ -116,7 +119,7 @@ theorem core1297_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
     obtain ⟨hsH, -⟩ := isSimpleGroup_and_nonabelian_of_mulEquiv
       (hHiso.elim Or.inl fun h1 => Or.inr (Or.inl h1))
     have hO₂T : pCoreOf 2 H ≤ T :=
-      pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH)
+      F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH)
     rcases le_pCoreOf_or_le_sup hsH hL₁H hHL₁ with h1 | h1
     · exact hL₁N₂ ((h1.trans hO₂T).trans hV₂.2.2)
     · exact hY (hYH.trans (h1.trans (sup_le_sup_left hO₂T _)))
@@ -142,7 +145,7 @@ theorem core1297_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
   have hNVM := normalizer_le_of_hyp1223 h37 h38 h39 hyp hTV (hT2.to_le hVT)
   have hL₁M : L₁ ≤ Subgroup.normalizer (L : Set G) := hL₁L.trans Subgroup.le_normalizer
   have hYV : ¬ Y ≤ Subgroup.normalizer (V : Set G) := fun h1 => hHM (sup_le hL₁M (h1.trans hNVM))
-  obtain ⟨y, hyY, hyV⟩ := IsConcreteLE.not_le_iff_exists.1 hYV
+  obtain ⟨y, hyY, hyV⟩ := not_le_iff_exists_mem_notMem.1 hYV
 
   set W := V.map (MulAut.conj y).toMonoidHom with hWdef
   have hWU : W ≤ U := by
@@ -201,7 +204,7 @@ theorem core1297_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
     group
   have hI₂U : I₂ ≤ Subgroup.normalizer (U : Set G) := by
     rw [← hVWU]
-    exact le_normalizer_sup hI₂V hI₂W
+    exact Ch4.CentK.le_normalizer_sup_centKU5 hI₂V hI₂W
 
   obtain ⟨g, hgP, hgN⟩ := exist1282g_F4 h1222 G T L V 4 h V₁ hV₁
   have hgX : g ∈ (L ⊔ T) ⊓ Subgroup.normalizer (U : Set G) := by

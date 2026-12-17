@@ -135,7 +135,7 @@ theorem sec715Split_of_comm (hComm : Sec715ZNCommStatement) (h51 : Stroth51State
   have hQM : ∀ g ∈ M, ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hg) y).mp hy
   have hQn : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ => hQM ρ (hRM hρ)
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hQZn : Q ≤ Zn := hZn.Q_le hQN fun ρ hρ => hQn ρ (hCNR hρ)
   have hLA : LB M Q (conjSubgroup r B) = conjSubgroup r (LB M Q B) :=
     hc.LB_conj (hRM hr.mem)
@@ -263,7 +263,7 @@ theorem sec715Split_of_comm (hComm : Sec715ZNCommStatement) (h51 : Stroth51State
         exact U.mul_mem (hQU hq) hy
       · exact hnormL _ hLR fun l hl y hy => hYinv l (Or.inl hl) y hy
       · exact hnormL _ hL2R fun l hl y hy => hYinv l (Or.inr hl) y hy
-    exact conjSubgroup_eq_self_iff.mpr (hnorm hρ)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hnorm hρ)
   · have h1 : secSub κ (U ⊓ Z0) = secSub κ Q := by
       rw [secSub_inf hκ hQU, hUY, hYinf, secSub_eq_bot hκ]
     exact (secSub_inj hκ (le_inf hQU hQZ0) (inf_le_left.trans hUZn) le_rfl hQZn).mp h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofE9
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem su_mul_inv_zpow_not_mem_center (h : UnitaryFieldData p f K) (hq : 2 < p 
     (k : ℤ) : y * (x ^ k)⁻¹ ∉ Subgroup.center (unitarySU p f K 3) := by
   intro hc
   obtain ⟨c, hc'⟩ := exists_scalar_of_mem_center_su h hq hc
-  obtain ⟨m, hm, hk⟩ := exists_pow_eq_zpow_of_pow_three hx3 k
+  obtain ⟨m, hm, hk⟩ := exists_pow_eq_zpow hx3 k
   obtain ⟨i, j, hxij, hyij⟩ := hxy m hm
   have hy' : y = (y * (x ^ k)⁻¹) * x ^ m := by rw [← hk]; group
   apply hyij

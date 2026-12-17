@@ -133,3 +133,47 @@ theorem mem_closure_of_stepOK
       exact inv_mem (ih i hik (by omega))
 
 end CFSG.AGLEmbedding.Norton.MON5_7
+
+end
+
+namespace CFSG.AGLEmbedding.Norton.MON11_13
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+open CFSG.Monster.Generated
+open CFSG.YGroups.Y443
+open CFSG.AGLEmbedding.Norton
+open CFSG.AGLEmbedding.Norton.MON5_7
+
+public theorem gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
+  Subtype.ext (by simpa using wordLin_powL k w)
+
+end CFSG.AGLEmbedding.Norton.MON11_13
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabMSeven
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+open CFSG.Monster.Generated
+open CFSG.AGLEmbedding.Norton.MON5_7
+
+public theorem gw_reverse_flatten (ws : List (List Native.Gen)) :
+    gw ws.reverse.flatten = (ws.map gw).prod := by
+  induction ws with
+  | nil => exact gw_nil
+  | cons w ws ih =>
+    rw [List.reverse_cons, List.flatten_append, List.flatten_cons, List.flatten_nil,
+      List.append_nil, gw_append, ih, List.map_cons, List.prod_cons]
+
+end CFSG.HardMathSupport.Dickson.I271.TabMSeven
+
+namespace CertificateChecks.KernelKDenseP.MonFive
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+open CFSG.AGLEmbedding.Norton.MON5_7
+set_option maxRecDepth 100000
+
+public theorem agreeAll_app {l l' : List (List Native.Gen × List Native.Gen)} (h : agreeAll l = true)
+    (h' : agreeAll l' = true) : agreeAll (l ++ l') = true := by
+  simp only [agreeAll, List.all_append, Bool.and_eq_true] at *
+  exact ⟨h, h'⟩
+
+end CertificateChecks.KernelKDenseP.MonFive

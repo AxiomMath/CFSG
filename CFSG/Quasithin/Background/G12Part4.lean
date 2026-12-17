@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G12Twelve
 public import CFSG.Quasithin.Background.G12Facts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +52,7 @@ theorem g12_exists_perp_not_mem_span (hf : IsSymplectic f) {v a : V} (hv0 : v �
   classical
   by_contra hcon
   simp only [not_exists, not_and, not_not] at hcon
-  have hle : perp f v ≤ Submodule.span (ZMod 2) {a, v} := fun x hx => hcon x (mem_perp_iff.1 hx)
+  have hle : perp f v ≤ Submodule.span (ZMod 2) {a, v} := fun x hx => hcon x (mem_perp_iff_decomp.1 hx)
   have h1 := Submodule.finrank_mono hle
   have h2 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {a, v}) ≤ 2 := by
     have h3 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2) (↑({a, v} : Finset V) : Set V)) ≤
@@ -180,7 +182,7 @@ theorem g12_eq_id_of_commQ (hf : IsSymplectic f) (hd : 4 ≤ Module.finrank (ZMo
   obtain ⟨α2, β2, h2⟩ := Submodule.mem_span_pair.1 (key a2 hva2 ha20 ha2v)
   have hα2 : α2 = 0 := by
     by_contra hne
-    have hα : α2 = 1 := g12_eq_one_of_ne_zero _ hne
+    have hα : α2 = 1 := zmod2_eq_one _ hne
     apply ha2
     rw [Submodule.mem_span_pair]
     refine ⟨α1, β1 + β2, ?_⟩
@@ -189,10 +191,10 @@ theorem g12_eq_id_of_commQ (hf : IsSymplectic f) (hd : 4 ≤ Module.finrank (ZMo
     calc α1 • a1 + (β1 + β2) • v = (α1 • a1 + β1 • v) + β2 • v := by rw [add_smul]; abel
       _ = (a2 + β2 • v) + β2 • v := by rw [h3]
       _ = a2 + (β2 • v + β2 • v) := by rw [add_assoc]
-      _ = a2 := by rw [g12_vadd_self, add_zero]
+      _ = a2 := by rw [add_self_V, add_zero]
   have hTv : T v = v := by
     rw [hα2, zero_smul, zero_add] at h2
-    rcases g12_eq_zero_or_one β2 with h0 | h1'
+    rcases zmod2_cases β2 with h0 | h1'
     · exfalso
       rw [h0, zero_smul] at h2
       exact hv0 (hinj (h2.symm.trans (map_zero T).symm))
@@ -228,7 +230,7 @@ theorem g12_exists_commK_of_not_preserved (hf : IsSymplectic f) {h : GLV V}
       apply hf.2
       intro y
       rw [map_add, LinearMap.add_apply, huw y, g12_add_self]
-    calc u = u + (w + w) := by rw [g12_vadd_self, add_zero]
+    calc u = u + (w + w) := by rw [add_self_V, add_zero]
       _ = (u + w) + w := by rw [add_assoc]
       _ = w := by rw [h0, zero_add]
   refine ⟨T, ?_, ?_, ?_⟩

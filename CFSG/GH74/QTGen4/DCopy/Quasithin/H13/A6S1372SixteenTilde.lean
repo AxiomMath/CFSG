@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372SixteenTilde
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372SixteenLf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -127,9 +128,9 @@ theorem exists_isFFStarMin_UHg_tilde_F4
   have hV : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
   have hA := C.isA2_UHg_tilde_F4 hNS h13315 h1356two hH hab hhat hna h13314
-  have hr := (rAV_le_one_iff (Bridge.sec_sq_eq_one hV _ _) hA).2
+  have hr := (rAV_le_one_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hA).2
     (C.card_sec_le_UHg_tilde_F4 hNS h13315 h1356two hH hab hhat hna)
-  obtain ⟨D, hDA, hD, -⟩ := B1_4_4_le (Bridge.sec_sq_eq_one hV _ _) hA hr
+  obtain ⟨D, hDA, hD, -⟩ := B1_4_4_le (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hA hr
   obtain ⟨D', hD', hD'D⟩ := B1Red.exists_isFFStarMin_below hD
   exact ⟨D', hD', hD'D.trans hDA⟩
 
@@ -165,9 +166,9 @@ theorem KData.le_normalizer_tilde_F4 (hhat : ¬ IsHatA6 L)
   have hHN := hK.le_normalizer_F4 hNS h13315 h1356two hH hab hhat hNU hLem
   rw [← S.range_secAct_tilde hH]
   rintro _ ⟨h, rfl⟩
-  refine B19.mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [← A6Mod.autSec_map_conj (le_normalizer_conjClosure S.V3 H) (S.le_normalizer_UV1 hH)
-    (le_of_mem_cComp hK.2.2.1) h, B19.map_conj_eq_of_mem_normalizer (hHN h.2)]
+    (le_of_mem_cComp hK.2.2.1) h, map_conj_eq_of_mem_normalizer' (hHN h.2)]
 
 theorem KData.nonempty_mulEquiv_tilde_F4 (hhat : ¬ IsHatA6 L)
     (hNU : ¬ LieModel G .PSU 4 3 1) (hLem : Lem1374One_F4) (hK : C.KData B K) :

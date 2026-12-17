@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.FixedReduction
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2Alt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicNoA6
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,52 +19,19 @@ namespace CFSG.ComponentClassification.CatFC
 open Subgroup CFSG CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem alt6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt6_nonab : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 6)) := by
-    rw [alternatingGroup.isMulCommutative_iff_card_le_three]
-    simp
-  exact hnc ⟨⟨fun a b => hcon a b⟩⟩
-
-theorem alt6_card : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
-theorem center_eq_bot_of_alt6 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
-    center X = ⊥ := by
-  have := alt6_simple
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have h1 : e x = 1 := by
-    apply eq_one_of_central_of_simple alt6_nonab
-    intro b
-    obtain ⟨y, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-  exact e.injective (h1.trans e.map_one.symm)
-
-theorem quotient_center_iso_alt6 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
-    Nonempty (X ⧸ center X ≃* alternatingGroup (Fin 6)) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_alt6 e)).trans
-    ((QuotientGroup.quotientBot : X ⧸ (⊥ : Subgroup X) ≃* X).trans e)⟩
-
 theorem card_quotient_center_alt6 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
     Nat.card (X ⧸ center X) = 360 := by
-  obtain ⟨eQ⟩ := quotient_center_iso_alt6 e
-  rw [Nat.card_congr eQ.toEquiv, alt6_card]
+  obtain ⟨eQ⟩ := Quasithin.H13.U3.GC137.isAlt6_central_quotient e
+  rw [Nat.card_congr eQ.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem isComponent_of_alt6 {G : Type} [Group G] (D : Subgroup G) [D.Normal]
     (e : ↥D ≃* alternatingGroup (Fin 6)) : CFSG.IsComponent D := by
-  have := alt6_simple
+  have := isSimpleGroup_alt6
   have hs : IsSimpleGroup ↥D := e.isSimpleGroup
   have hna : ∃ a b : ↥D, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt6_nonab
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  exact ⟨CFSG.EvenSporadicStandard.Induction.Hyp.isQuasisimple_of_simple_nonabelian hs hna,
+  exact ⟨Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hna,
     Subgroup.Normal.isSubnormal inferInstance⟩
 
 theorem exists_normal_alt6_of_prod {G : Type} [Group G]
@@ -110,13 +82,13 @@ theorem noInnerZ2_alt6_of_lie (hL : A6InnerOddLie) : NoInnerZ2 (alternatingGroup
       heven z hz B (isComponent_of_alt6 B eB)
   ·
     have hI : Function.Injective (MulAut.conj : S →* MulAut S) :=
-      CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna
+      conj_injective_of_simple hna
     have hσ : orderOf (MulAut.conj z : MulAut S) = 2 :=
       (orderOf_injective (MulAut.conj : S →* MulAut S) hI z).trans hz
     have hσr : (MulAut.conj z : MulAut S) ∈ (MulAut.conj : S →* MulAut S).range :=
       MonoidHom.mem_range.mpr ⟨z, rfl⟩
     have hfix : fixedSubgroup (MulAut.conj z : MulAut S) = centralizer ({z} : Set S) :=
-      CFSG.SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf z
+      AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
     obtain ⟨D, hDn, ⟨eD⟩⟩ := exists_normal_alt6_of_prod ((MulEquiv.subgroupCongr hfix).trans e)
     have := hDn
     have hD : CFSG.IsComponent D := isComponent_of_alt6 D eD
@@ -125,7 +97,7 @@ theorem noInnerZ2_alt6_of_lie (hL : A6InnerOddLie) : NoInnerZ2 (alternatingGroup
     ·
       have h720 : Nat.card ↥(centralizer ({z} : Set S)) = 720 := by
         have h := Nat.card_congr e.toEquiv
-        rw [Nat.card_prod, natCard_multiplicative_zmod_two, alt6_card] at h
+        rw [Nat.card_prod, card_multiplicative_zmod_two, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
         omega
       exact hs_card_centralizer_ne_720 es z hz h720
     ·
@@ -152,13 +124,13 @@ theorem noOuterFixed_alt6_of_lie (hL : A6OuterLie) : NoOuterFixed (alternatingGr
     ·
       have h1 := he_outer_fixedSubgroup_card es hσ hout
       have h2 := Nat.card_congr e.toEquiv
-      rw [alt6_card] at h2
+      rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
       omega
 
 theorem catZ2A6_of_lie (hI : A6InnerOddLie) (hO : A6OuterLie) :
     CFSG.EvenSporadicStandard.CatNoAlmostSimpleZ2 (alternatingGroup (Fin 6)) := by
-  have := alt6_simple
-  exact catNoAlmostSimpleZ2_of_noInner_noOuter alt6_nonab (noInnerZ2_alt6_of_lie hI)
+  have := isSimpleGroup_alt6
+  exact catNoAlmostSimpleZ2_of_noInner_noOuter LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian (noInnerZ2_alt6_of_lie hI)
     (noOuterFixed_alt6_of_lie hO)
 
 end CFSG.ComponentClassification.CatFC

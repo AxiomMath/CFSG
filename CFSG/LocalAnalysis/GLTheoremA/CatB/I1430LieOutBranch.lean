@@ -68,7 +68,7 @@ theorem lieSOut_tits_of_inner : TypeOuterAt T Pc FamTits := by
   | tits =>
     exfalso
     obtain ⟨e'⟩ := titsModelEquiv S 2 1 (CFSG.Blueprint.LieModel.reeTitsModel
-      (CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_tits hv e) (by decide)).2
+      (LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv e) (by decide)).2
     have hβ3 : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     obtain ⟨hO, -⟩ := AT_Tits_derived_group_Schreier
     obtain ⟨k, hk⟩ := hO (QuotientGroup.mk' (inner titsD) (MulAut.congr e' α))

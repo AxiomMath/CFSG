@@ -176,3 +176,56 @@ theorem pslFieldAut_two (K : Type u) [Field K] :
 end
 
 end CFSG.ComponentClassification.CatalogueBHigherLinearField
+
+end
+
+namespace CFSG.AGLEmbedding.ParabAutIrr
+open scoped commutatorElement
+open Matrix
+open CFSG.ComponentClassification.CatalogueBHigherLinearField
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem glFieldAut_val {ι : Type} [Fintype ι] [DecidableEq ι] (σ : K ≃+* K) (B : GL ι K) :
+    ((glFieldAut ι K σ B : GL ι K) : Matrix ι ι K) = (B : Matrix ι ι K).map σ := rfl
+
+end CFSG.AGLEmbedding.ParabAutIrr
+
+namespace CFSG.Quasithin.H13.Ch4.KGSL3
+open CFSG.Open hiding StatedSL
+open Matrix
+open CFSG.ComponentClassification.CatalogueBHigherLinearField
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply (φ : F ≃+* F) (g : SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
+    ((slFieldAut (Fin 3) F φ g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j =
+      φ ((g : Matrix (Fin 3) (Fin 3) F) i j) := rfl
+
+end CFSG.Quasithin.H13.Ch4.KGSL3
+
+namespace CFSG.RankThree.PartTwo.Sec6.BThreeCensus
+open Matrix
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem slFieldAut_eq_map (σ : K ≃+* K) (A : SpecialLinearGroup (Fin 3) K) :
+    CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 3) K σ A =
+      SpecialLinearGroup.map σ.toRingHom A := by
+  ext i j
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec6.BThreeCensus
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15
+open scoped commutatorElement
+open CFSG.ComponentClassification.CatalogueBHigherLinearField
+open Matrix
+variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
+
+public theorem glFieldEquiv_refl (g : GL ι F) : glFieldEquiv ι (RingEquiv.refl F) g = g := by
+  apply Units.ext
+  ext i j
+  exact glFieldEquiv_entry ι (RingEquiv.refl F) g i j
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15

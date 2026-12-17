@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrLSideRSCore
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
-
-theorem ggNbrLSideRSExc_four_pow_mod (k : ℕ) : 4 ^ k % 3 = 1 := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ]; omega
 
 theorem ggNbrLSideRSExc_three_dvd_two_pow_add_one_iff (e : ℕ) : 3 ∣ 2 ^ e + 1 ↔ Odd e := by
   rcases Nat.even_or_odd' e with ⟨k, rfl | rfl⟩

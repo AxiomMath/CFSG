@@ -28,22 +28,11 @@ theorem c_mem_of_hyp91 {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Su
   rw [← hQ]
   exact ⟨⟨c, hcH⟩, hle (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers c)), rfl⟩
 
-theorem c_mem_thetaQuotCentralizer {c : G} {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 c) :
-    c ∈ Sec4.thetaQuotCentralizer L := by
-  have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt hL
-  have hcN : c ∈ Subgroup.normalizer (L : Set G) := Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      Subgroup.mem_centralizer_singleton_iff.mp (hLc hy))
-  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hcN, fun l hl => ?_⟩
-  rw [← Subgroup.mem_centralizer_singleton_iff.mp (hLc hl), mul_inv_cancel_right,
-    inv_mul_cancel]
-  exact Subgroup.one_mem _
-
 theorem Sec11Data.c_mem_zpowers_s {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
     {R Y : Subgroup G} {d x s r g : G} (h : Sec11Data G A c L a R Y d x s r g) :
     c ∈ Subgroup.zpowers s := by
   rw [← h.inf_centralizer_eq]
-  exact ⟨c_mem_of_hyp91 h.toHyp91, c_mem_thetaQuotCentralizer h.mem_thetaComponentsAt⟩
+  exact ⟨c_mem_of_hyp91 h.toHyp91, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt⟩
 
 theorem Sec11Std.a_facts {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R Y : Subgroup G}
     (h : Sec11Std G A c L a R Y) :
@@ -109,7 +98,7 @@ theorem Sec11Std.mem_normalizer_Y {A : Subgroup G} {c : G} {L : Subgroup G} {a :
     change t * (t⁻¹ * k * t) * t⁻¹ = k
     group
   have hYeq := eq_of_perfect_le_of_mem_thetaComponentsAt Nat.prime_three hYt
-    h.mem_thetaComponentsAt_Y hK1 (Sec6.isPerfect_inSubgroup_perfectResidual _) hKYt h.sec11K_le
+    h.mem_thetaComponentsAt_Y hK1 (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hKYt h.sec11K_le
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hYeq
 
 theorem mem_thetaComponentsIn_sec11K_inf {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
@@ -123,7 +112,7 @@ theorem mem_thetaComponentsIn_sec11K_inf {A : Subgroup G} {c : G} {L : Subgroup 
   set T := K.subgroupOf Z with hT
   set e : T ≃* K := Subgroup.subgroupOfEquivOfLe hKZ with he
   refine mem_thetaComponentsIn_iff.mpr ⟨hKZ, ?_, ?_, ?_⟩
-  · have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+  · have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   · set ι : Z →* Subgroup.centralizer ({c} : Set G) :=
       Z.subtype.codRestrict _ (fun z => z.2.2) with hι
@@ -227,7 +216,7 @@ theorem Sec11Data.closure_rs_le_normalizer (h45 : Sec4.Item4_5) (h113 : Item113)
   have hcA := h.mem_A
   have haA := h.a_mem
   have hc3 : orderOf c = 3 := orderOf_eq_prime (hexp c hcA) h.ne_one
-  have hRc := le_centralizer_of_le_normalizer_zpowers hc3 h.isSylowOf.isPGroup h.isSylowOf.le
+  have hRc := Sec12.le_centralizer_of_isPGroup hc3 h.isSylowOf.isPGroup h.isSylowOf.le
   have hRL := le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp (hexp c hcA)
     h.ne_one h.isSylowOf.isPGroup hRc L h.mem_thetaComponentsAt
   have hRA : R ≤ Subgroup.normalizer (A : Set G) :=

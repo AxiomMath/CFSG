@@ -44,22 +44,13 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 variable {L L₁ L₂ : Subgroup (V ≃ₗ[ZMod 2] V)}
 
-theorem tw12_sub_mem_commSpanOf {γ : V ≃ₗ[ZMod 2] V} (hγ : γ ∈ L) (v : V) :
-    γ v - v ∈ commSpanOf L :=
-  Submodule.subset_span ⟨γ, hγ, v, rfl⟩
-
-theorem tw12_apply_mem_commSpanOf {γ : V ≃ₗ[ZMod 2] V} (hγ : γ ∈ L) {u : V}
-    (hu : u ∈ commSpanOf L) : γ u ∈ commSpanOf L := by
-  have := Submodule.add_mem _ (tw12_sub_mem_commSpanOf hγ u) hu
-  simpa using this
-
 theorem tw12_apply_eq_of_mem_commSpanOf (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
     (hdisj : Disjoint (commSpanOf L₁) (commSpanOf L₂)) {a : V ≃ₗ[ZMod 2] V} (ha : a ∈ L₁)
     {w : V} (hw : w ∈ commSpanOf L₂) : a w = w := by
   have hle : commSpanOf L₂ ≤ LinearMap.ker (a.toLinearMap - LinearMap.id) := by
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨b, hb, v, rfl⟩
-    have h1 : a (b v - v) - (b v - v) ∈ commSpanOf L₁ := tw12_sub_mem_commSpanOf ha _
+    have h1 : a (b v - v) - (b v - v) ∈ commSpanOf L₁ := G112A2.mem_commSpanOf ha _
     have h2 : a (b v - v) - (b v - v) ∈ commSpanOf L₂ := by
       have hab : a (b v) = b (a v) := by
         have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) (hcomm a ha b hb)
@@ -67,7 +58,7 @@ theorem tw12_apply_eq_of_mem_commSpanOf (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂,
       have : a (b v - v) - (b v - v) = (b (a v) - a v) - (b v - v) := by
         rw [map_sub, hab]
       rw [this]
-      exact Submodule.sub_mem _ (tw12_sub_mem_commSpanOf hb _) (tw12_sub_mem_commSpanOf hb _)
+      exact Submodule.sub_mem _ (G112A2.mem_commSpanOf hb _) (G112A2.mem_commSpanOf hb _)
     have h0 := (Submodule.disjoint_def.mp hdisj) _ h1 h2
     simpa [sub_eq_zero] using h0
   have := hle hw
@@ -91,7 +82,7 @@ theorem tw12_conj_apply_mem {x : V ≃ₗ[ZMod 2] V} (hx2 : x * x = 1) {w : V}
       rw [tw12_conj_apply, hinv, map_sub, h1, h2]
     show x (((MulAut.conj x).toMonoidHom γ) v - v) ∈ commSpanOf L
     rw [h]
-    exact tw12_sub_mem_commSpanOf hγ _
+    exact G112A2.mem_commSpanOf hγ _
   exact hle hw
 
 theorem tw12_exists_decomp {x : V ≃ₗ[ZMod 2] V} (hx2 : x * x = 1) {v₁ : V} (hv₁ : v₁ ≠ 0)
@@ -131,7 +122,7 @@ theorem tw12_exists_three_of_mem
   · have : (φ.symm σ) ^ 3 = 1 := by rw [← map_pow, hσ3, map_one]
     exact congrArg Subtype.val this
   · set t := φ.symm σ with ht
-    have hmem : (t : V ≃ₗ[ZMod 2] V) u ∈ commSpanOf L := tw12_apply_mem_commSpanOf t.2 hu
+    have hmem : (t : V ≃ₗ[ZMod 2] V) u ∈ commSpanOf L := G112A2.map_mem_commSpanOf_self t.2 hu
     have h1 := hψ t v ⟨(t : V ≃ₗ[ZMod 2] V) u, hmem⟩ rfl
     rw [show φ t = σ from φ.apply_symm_apply σ] at h1
     have h2 : ψ ⟨(t : V ≃ₗ[ZMod 2] V) u, hmem⟩ = ψ v := Subtype.ext (h1.trans hσfix)

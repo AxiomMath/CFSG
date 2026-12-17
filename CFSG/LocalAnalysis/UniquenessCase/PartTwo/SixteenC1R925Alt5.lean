@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 public import CFSG.Goldschmidt.J1ModelTransport
 public import CFSG.LocalAnalysis.OddStandard.L2Ree.SporadicJ3
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Blueprint (LieModel)
-
-private lemma r925_ordA_one_eq (q : ℕ) :
-    CFSG.Open.ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  norm_num [CFSG.Open.ordA, Finset.Icc_self]
-
-private lemma r925_ordA_two_eq (q : ℕ) :
-    CFSG.Open.ordA 2 q =
-      q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold CFSG.Open.ordA
-  rw [show Finset.Icc 2 (2 + 1) = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
 
 theorem r925_alt5_of_psl2_dvd
     {X : Type} [Group X] [Finite X] {p f : ℕ}
@@ -48,7 +39,7 @@ theorem r925_alt5_of_psl2_dvd
       rw [Nat.pow_two_sub_pow_two, Nat.mul_comm]
     exact (Nat.gcd_dvd_right 2 (q - 1)).trans (h2.trans (dvd_mul_left _ _))
   have hmul : q * (q ^ 2 - 1) = CFSG.Open.ordA 1 q * Nat.gcd 2 (q - 1) := by
-    rw [r925_ordA_one_eq]
+    rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]
     exact (Nat.div_mul_cancel hg_dvd).symm
   have hle : CFSG.Open.ordA 1 q ≤ 51840 := Nat.le_of_dvd (by norm_num) hd
   have hgle : Nat.gcd 2 (q - 1) ≤ 2 := Nat.gcd_le_left (q - 1) (by norm_num)
@@ -64,17 +55,17 @@ theorem r925_alt5_of_psl2_dvd
     norm_num at h1
     omega
   have hq_cases : q = 4 ∨ q = 5 ∨ q = 9 := by
-    rw [r925_ordA_one_eq] at hd
+    rw [ComponentClassification.GSThmB.Cov.ordA_one_formula] at hd
     interval_cases q <;> first | decide | (exfalso; norm_num at hd)
   rcases hq_cases with hq4 | hq5 | hq9
   · have hc : Nat.card X = 60 := by
       rw [hcard, hq, hq4]
-      norm_num [r925_ordA_one_eq]
+      norm_num [ComponentClassification.GSThmB.Cov.ordA_one_formula]
     exact CFSG.OddStandard.L2Ree.nonempty_mulEquiv_alternatingGroup_five_of_lieModel_card_sixty
       hp hX hc
   · have hc : Nat.card X = 60 := by
       rw [hcard, hq, hq5]
-      norm_num [r925_ordA_one_eq]
+      norm_num [ComponentClassification.GSThmB.Cov.ordA_one_formula]
     exact CFSG.OddStandard.L2Ree.nonempty_mulEquiv_alternatingGroup_five_of_lieModel_card_sixty
       hp hX hc
   · exfalso
@@ -117,7 +108,7 @@ theorem r925_not_dvd_psl3 {X : Type} [Group X] [Finite X] {p f : ℕ}
     · exact h1
     · exact absurd (h3' ▸ Nat.gcd_dvd_right 3 (q - 1)) h3
   have hord : CFSG.Open.ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-    rw [r925_ordA_two_eq, hgcd, Nat.div_one]
+    rw [Vol2.Ch11.SecB.ordA_two_eq_formula, hgcd, Nat.div_one]
   rw [hord] at hd
   have hle : q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) ≤ 51840 :=
     Nat.le_of_dvd (by norm_num) hd

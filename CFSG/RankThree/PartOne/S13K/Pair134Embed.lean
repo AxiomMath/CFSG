@@ -19,10 +19,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
   CFSG.RankThree.PartOne
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
-theorem isElementaryAbelian_of_le' {G : Type} [Group G] {p : ℕ} {A K : Subgroup G}
-    (hA : IsElementaryAbelian p ↥A) (hKA : K ≤ A) : IsElementaryAbelian p ↥K :=
-  CFSG.IsElementaryAbelian.of_le hA hKA
-
 theorem exists_thetaComponentsAt_ge {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) (hS : SchreierFor InCatalog) (hKG : ∀ H : Subgroup G, H ≠ ⊤ → CFSG.IsKGroup ↥H)
     (hrk : CFSG.Assembly.evenRank G ≤ 3)
@@ -69,7 +65,7 @@ theorem exists_thetaComponentsAt_ge {G : Type} [Group G] [Finite G] {p : ℕ} (h
     set D' : Subgroup G := M.map D.subtype with hD'def
     have hD'D : D' ≤ D := Subgroup.map_subtype_le M
     have heD' : e ∈ D' := ⟨⟨e, heD⟩, hZM (Subgroup.mem_zpowers _), rfl⟩
-    have hD'el : IsElementaryAbelian p ↥D' := isElementaryAbelian_of_le' hDel hD'D
+    have hD'el : IsElementaryAbelian p ↥D' := AlphaTheory.isElementaryAbelian_of_le_alpha hDel hD'D
     have hcardlt : Nat.card ↥D' < n := by
       rw [← hDn, hD'def, Subgroup.card_map_of_injective D.subtype_injective]
       refine lt_of_le_of_ne (Subgroup.card_le_card_group M) fun h => hMc.1 ?_
@@ -124,7 +120,7 @@ theorem exists_thetaComponentsAt_ge {G : Type} [Group G] [Finite G] {p : ℕ} (h
     set x : ↥H := ⟨a, haH⟩ with hx
     have hxord : orderOf x = p := by
       rw [← Subgroup.orderOf_coe]
-      exact EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp haD ha1
+      exact SteinbergBY.orderOf_eq_of_isElementaryAbelian hp haD ha1
     have hHK : CFSG.IsKGroup ↥H := hKG H hHne
     have hHE : CFSG.Assembly.evenRank ↥H ≤ 3 := (Sec9A.evenRank_subgroup_le _).trans hrk
     set Cx : Subgroup ↥H := Subgroup.centralizer ({x} : Set ↥H) with hCx
@@ -183,7 +179,7 @@ theorem exists_thetaComponentsAt_ge_of_hyp {G : Type} [Group G] [Finite G] {p : 
     ∃ I ∈ thetaComponentsAt p e, Y ≤ I := by
   have : IsSimpleGroup G := h.setup.1
   exact exists_thetaComponentsAt_ge h.prime h.three_lt hS h.setup.2.2.1 h.evenRank_eq.le
-    (fun a ha => EmbeddingFixedResidual.centralizer_ne_top_of_simple h.setup.2.1 ha) he1 _ D rfl hD
+    (fun a ha => HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.setup.2.1 ha) he1 _ D rfl hD
     heD Y hYD hYmem
 
 end CFSG.RankThree.PartOne.S13K

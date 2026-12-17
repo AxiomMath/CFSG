@@ -50,7 +50,7 @@ theorem prod_word (f : Nat → Equiv.Perm (Fin 360)) {F : Fin 8 → List (Fin 8)
 
 theorem gRepD (k : Nat) : GRep (nthD dg [] k) (dlP k) := by
   intro c
-  rw [nthD_eq]
+  rw [CFSG.KC.AE6Tri.nthD_getD]
   exact dRepK k c
 
 theorem dW' (k : Fin 3) (n : Nat) (hn : k.val = n) (w : List (Fin 8)) :
@@ -61,7 +61,7 @@ theorem dW' (k : Fin 3) (n : Nat) (hn : k.val = n) (w : List (Fin 8)) :
 theorem delta_get'' (k : Fin 3) (n : Nat) (hn : k.val = n) (i : Fin 8) :
     (nthD delta [] n).getD i.val [] = (ae6Delta k i).map Fin.val := by
   subst hn
-  rw [nthD_eq, delta_get']
+  rw [CFSG.KC.AE6Tri.nthD_getD, delta_get']
 
 theorem dd_word (k k' : Fin 3) (n n' : Nat) (hn : k.val = n) (hn' : k'.val = n') (c : Fin 8) :
     wv (dlP n) ((nthD delta [] n').getD c.val []) =

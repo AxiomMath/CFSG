@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.L3EpsWreath
 public import CFSG.GH74.KGroups.L3EpsLinSyl
 public import CFSG.GH74.KGroups.L3EpsUniSyl
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -106,7 +107,7 @@ theorem uni_wr (hp2 : p ≠ 2) (h3 : p ^ f % 4 = 3) (hX : StatedClassicalModel X
   have hdet : (1 : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by rw [Matrix.det_one]; exact one_ne_zero
   set D := (StatedScalars (Fin 3) K).subgroupOf (SUgram hU.bar (1 : Matrix (Fin 3) (Fin 3) K)) with hD
   have hmodels := odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2 (G₀ := 1)
-    (bar_one_apply' hU) hdet D le_rfl
+    (Quasithin.SteinbergCD.bar_one_apply hU) hdet D le_rfl
   obtain ⟨⟨P, hP⟩, -, -, -, h3part, -⟩ := hmodels
   obtain ⟨⟨l, hl, hlo⟩, hall⟩ := h3part h3
   obtain ⟨u, v, τ, -, -, -, hvu, huv, hou, hov, hτ2, -, -, hφ, hnf, hW2, -, hinj, hWbar2,
@@ -178,22 +179,6 @@ theorem l3eps_wreathed {t : StatedLieTag} (ht : t = .PSL ∨ t = .PSU) (hp2 : p 
     rw [← hn]
     exact uni_wr hp2 (hcong.2 rfl) hX hR hmax
 
-theorem eq_of_mul_self_eq_one_of_cyclic {Z : Type*} [Group Z] [Finite Z] [IsCyclic Z] {x y : Z}
-    (hx : x * x = 1) (hy : y * y = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype Z := Fintype.ofFinite Z
-  have hx2 : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx) hx1
-  have hy2 : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hy) hy1
-  have hdvd : 2 ∣ Fintype.card Z := hx2 ▸ orderOf_dvd_card
-  have hc := IsCyclic.card_orderOf_eq_totient hdvd
-  rw [Nat.totient_two] at hc
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.1 hc
-  have hxa : x ∈ ({a} : Finset Z) := by rw [← ha]; simp [hx2]
-  have hya : y ∈ ({a} : Finset Z) := by rw [← ha]; simp [hy2]
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
-
 theorem l3eps_unique_central_involution {t : StatedLieTag} (ht : t = .PSL ∨ t = .PSU) (hp2 : p ≠ 2)
     (hX : StatedClassicalModel X t 3 p f) {R : Subgroup X} (hR : IsPGroup 2 R)
     (hmax : ∀ T : Subgroup X, IsPGroup 2 T → R ≤ T → T ≤ R) :
@@ -232,7 +217,7 @@ theorem l3eps_unique_central_involution {t : StatedLieTag} (ht : t = .PSL ∨ t 
     apply Subtype.ext
     have h' : (y : X) = 1 := congrArg Subtype.val h
     exact h'
-  have key := eq_of_mul_self_eq_one_of_cyclic hx2' hy2' hx1' hy1'
+  have key := eq_of_mul_self_eq_one_of_isCyclic hx2' hy2' hx1' hy1'
   exact Subtype.ext (Subtype.mk.inj key)
 
 end Models

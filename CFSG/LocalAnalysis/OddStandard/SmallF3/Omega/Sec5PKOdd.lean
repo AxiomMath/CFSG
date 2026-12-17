@@ -45,7 +45,7 @@ theorem sec5pk_oddCoreIn_cent_le (hD : Asc82FactQCentOrd6) (h : Sec5Ctx G t L S 
       hk.q.not_central U hUnorm hUcent).1
   have hrel : (centralizer (L : Set G)).relIndex U = 1 := by
     have hodd : Odd ((centralizer (L : Set G)).relIndex U) :=
-      (odd_card_oddCoreIn X).of_dvd_nat
+      (s888GT3_odd_card_oddCoreIn X).of_dvd_nat
         (Subgroup.relIndex_dvd_card (centralizer (L : Set G)) U)
     have hdvd' : (centralizer (L : Set G)).relIndex U ∣ 2 ^ 3 := by
       rw [show (2 : ℕ) ^ 3 = 8 by norm_num]
@@ -66,7 +66,7 @@ theorem sec5pk_oddCoreIn_cent_le (hD : Asc82FactQCentOrd6) (h : Sec5Ctx G t L S 
     have hc : l * u = u * l := (Subgroup.mem_centralizer_iff.mp (hUcentL hu)) l hl
     rw [hc, mul_assoc, mul_inv_cancel, mul_one]
     exact hu
-  exact le_oddCoreIn_of_normal hUL hN (odd_card_oddCoreIn X)
+  exact le_oddCoreIn_of_normal hUL hN (s888GT3_odd_card_oddCoreIn X)
 
 theorem sec5pk_oddCoreIn_pocket_le (hD : Asc82FactQCentOrd6) (h : Sec5Ctx G t L S z)
     {K₁ K₂ K : Subgroup G} (hk : Sec510Pk G t L S z K₁ K₂) (hK : K = K₁ ∨ K = K₂) :

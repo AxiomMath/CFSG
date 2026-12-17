@@ -20,40 +20,12 @@ variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
     Nat.card (Multiplicative (ZMod x)) = x :=
   (Nat.card_congr (Multiplicative.toAdd (α := ZMod x))).trans (Nat.card_zmod x)
 
-private theorem s16t3_special_statedClassicalModel_two {K : Type} [Field K] [Finite K]
-    {n : ℕ} (hn : 3 ≤ n) (hK : Nat.card K = 2) :
-    StatedClassicalModel (StatedSL n K) .PSL n 2 1 := by
-  have hbot : (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro g hg
-    obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 hg
-    have hc1 : c = 1 := by
-      have hsub : Subsingleton Kˣ :=
-        (Nat.card_eq_one_iff_unique.mp (by simp [Nat.card_units, hK])).1
-      exact hsub.allEq c 1
-    exact Subtype.ext (by rw [← hc, hc1, map_one]; rfl)
-  have hproj : StatedProj (StatedSL n K) ≃* StatedSL n K :=
-    (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  refine ⟨⟨Nat.prime_two, le_refl 1, by omega, ?_, ?_⟩, K, inferInstance, inferInstance,
-    by rw [hK]; norm_num, ⟨hproj.symm⟩⟩
-  · rintro h; exact absurd (congrArg Prod.fst h) (by omega)
-  · rintro h; exact absurd (congrArg Prod.snd h) (by norm_num)
-
-private theorem s16t3_special_statedSL_three_zmod_two_eq_top :
-    StatedSL 3 (ZMod 2) = ⊤ := by
-  have hK : Nat.card (ZMod 2) = 2 := by simp
-  have : Subsingleton (ZMod 2)ˣ :=
-    (Nat.card_eq_one_iff_unique.mp (by rw [Nat.card_units, hK])).1
-  refine eq_top_iff.mpr fun A _ => CFSG.Open.StatedAPI.mem_statedSL_iff.mpr ?_
-  have h : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  simpa [Units.ext_iff] using h
-
 private theorem s16t3_special_griessHopfMultiplier_gl3_card
     (hGA : CFSG.Open.GriessAllModelsStatement) :
     Nat.card (CFSG.Open.griessHopfMultiplier
       (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))) = 2 := by
   have hclassSL : StatedClassicalModel (StatedSL 3 (ZMod 2)) .PSL 3 2 1 :=
-    s16t3_special_statedClassicalModel_two (n := 3) (by norm_num) (by simp)
+    s16t3_statedClassicalModel_statedSL_two (n := 3) (by norm_num) (by simp)
   let e : Matrix.GeneralLinearGroup (Fin 3) (ZMod 2) ≃* StatedSL 3 (ZMod 2) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr
       s16t3_special_statedSL_three_zmod_two_eq_top.symm)
@@ -218,7 +190,7 @@ theorem S16gRowCtx.false_of_special_shape (h : S16gRowCtx D V₀ V L hV)
             exact h.false_of_count h3 hT hIrr7
               (Or.inl ⟨Or.inr (Or.inr (by simpa [hn4] using hOmn)), Or.inr hK168⟩)
         · obtain ⟨hAltn, hSsum⟩ := hAlt
-          have h5n : 5 ≤ n' := s16k_five_le_of_isAlt hT.quasi hAltn
+          have h5n : 5 ≤ n' := s16h_five_le_of_isAlt hT.quasi hAltn
           by_cases hn : 8 ≤ n'
           · exact s16t3_special_false_of_parabolic_three h h3 hT hIrr7 hK168 hsimple hmult
               hKsimple hKnc hKmult hLK (hT.parab_alt hn hAltn hTI hSsum) (by omega)

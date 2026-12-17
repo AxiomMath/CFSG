@@ -21,7 +21,7 @@ theorem range_commProd {H : Type} [Group H] {A₁ A₂ : Subgroup H} (hc : ∀ a
   apply le_antisymm
   · rintro _ ⟨p, rfl⟩
     rw [commProd_apply]
-    exact mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)
+    exact mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)
   · apply sup_le
     · intro a ha
       exact ⟨(⟨a, ha⟩, 1), by rw [commProd_apply]; simp⟩
@@ -34,8 +34,8 @@ theorem exists_mulEquiv_sup_of_commute {H H' : Type} [Group H] [Group H'] {A₁ 
     (hker : ∀ (a : ↥A₁) (b : ↥A₂),
       (a : H) * (b : H) = 1 ↔ ((η₁ a : ↥A₁') : H') * ((η₂ b : ↥A₂') : H') = 1) :
     ∃ θ : ↥(A₁ ⊔ A₂) ≃* ↥(A₁' ⊔ A₂'),
-      (∀ a : ↥A₁, ((θ ⟨a, mem_sup_left a.2⟩ : ↥(A₁' ⊔ A₂')) : H') = ((η₁ a : ↥A₁') : H')) ∧
-      (∀ b : ↥A₂, ((θ ⟨b, mem_sup_right b.2⟩ : ↥(A₁' ⊔ A₂')) : H') = ((η₂ b : ↥A₂') : H')) := by
+      (∀ a : ↥A₁, ((θ ⟨a, Subgroup.mem_sup_left a.2⟩ : ↥(A₁' ⊔ A₂')) : H') = ((η₁ a : ↥A₁') : H')) ∧
+      (∀ b : ↥A₂, ((θ ⟨b, Subgroup.mem_sup_right b.2⟩ : ↥(A₁' ⊔ A₂')) : H') = ((η₂ b : ↥A₂') : H')) := by
   classical
   let μ := commProd A₁ A₂ hc
   let μ' := commProd A₁' A₂' hc'
@@ -87,11 +87,11 @@ theorem exists_mulEquiv_sup_of_commute {H H' : Type} [Group H] [Group H'] {A₁ 
     rw [this]
     exact hθ₀ p
   refine ⟨θ, fun a => ?_, fun b => ?_⟩
-  · rw [hθ a (mem_sup_left a.2) (a, 1) (by rw [commProd_apply]; simp)]
+  · rw [hθ a (Subgroup.mem_sup_left a.2) (a, 1) (by rw [commProd_apply]; simp)]
     rw [commProd_apply]
     show ((η₁ a : ↥A₁') : H') * ((η₂ 1 : ↥A₂') : H') = _
     simp
-  · rw [hθ b (mem_sup_right b.2) (1, b) (by rw [commProd_apply]; simp)]
+  · rw [hθ b (Subgroup.mem_sup_right b.2) (1, b) (by rw [commProd_apply]; simp)]
     rw [commProd_apply]
     show ((η₁ 1 : ↥A₁') : H') * ((η₂ b : ↥A₂') : H') = _
     simp

@@ -7,16 +7,8 @@ import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Chevalley.RootCommutator
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
@@ -24,9 +16,13 @@ import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -34,10 +30,6 @@ namespace CFSG.StandardType.FF81.CatQ1
 
 open CFSG.Open
 open CFSG.EvenSmallLie.CatalogOrders
-
-private theorem lieMin_le_of_admissible {t : StatedLieTag} {n p f : ℕ}
-    (h : StatedLieAdmissible t n p f) : lieMin t ≤ n := by
-  cases t <;> simp only [StatedLieAdmissible, lieMin] at h ⊢ <;> omega
 
 theorem twentySeven_dvd_card_of_charThree {K : Type} [Group K] {t : StatedLieTag} {n f : ℕ}
     (h : StatedClassicalModel K t n 3 f) (hn : t = .PSL → 3 ≤ n) : 27 ∣ Nat.card K := by

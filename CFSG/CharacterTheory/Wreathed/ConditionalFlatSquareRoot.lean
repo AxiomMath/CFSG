@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalFlatSquareRootRows
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCentralFourier
 public import CFSG.CharacterTheory.Wreathed.ConditionalSquareRoot
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatSquareRootColumns
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -186,7 +187,7 @@ theorem conditional_flat_square_root_columns_and_parity
           θ' ∈ coefficientBlock lb (localizedComplexIntegerRing ideal) ℓ := by
       intro lb ℓ hℓ
       obtain ⟨-, hlb⟩ := hloc lb
-      obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_exists_principal_label lb
+      obtain ⟨principal, hprincipal⟩ := FiveKernel.exists_principal_label lb
       have hℓ' : ∀ c, (lb.representation ℓ).character c =
           lam (Subgroup.inclusion (FlatTwistedBases.centralizer_zpowers_le_involutionCentralizer
             S e hxu) c) := fun c => by
@@ -213,7 +214,7 @@ theorem conditional_flat_square_root_columns_and_parity
     obtain ⟨h1, h2, h3⟩ := singleton_section_column basis ideal B (by omega : 1 ≤ n + 1) hyh
       hgroup lamN hlam1 hlocal lb ℓ hℓN (2 * 2 ^ n) hdata
     refine ⟨fun χ hχ z hz hzodd => h1 χ hχ z ?_ hzodd, ?_, h3⟩
-    · rw [FlatTwistedBases.centralizer_zpowers_eq_singleton, hcent' h hh]
+    · rw [centralizer_zpowers', hcent' h hh]
       exact hz
     · rw [h2]
       push_cast
@@ -264,10 +265,10 @@ theorem conditional_flat_square_root_columns_and_parity
   let _ : Fintype (centralizerOddCoreQuotient n S e) := Fintype.ofFinite _
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := centralizerOddCoreQuotient n S e)
   obtain ⟨principalH, hprincipalH⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisH
+    FiveKernel.exists_principal_label basisH
   obtain ⟨basisN⟩ := finiteIrreducibleCharacterBasis_exists (G := involutionCentralizer n S e)
   obtain ⟨principalN, hprincipalN⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisN
+    FiveKernel.exists_principal_label basisN
   obtain ⟨-, -, -, hpow⟩ :=
     (conditional_actual_central_power_principal_regular_integral_bases.{0} hnonab n hn S e
       hfour p f hp hpodd hf hmodel ideal basisH principalH hprincipalH basisN principalN
@@ -275,7 +276,7 @@ theorem conditional_flat_square_root_columns_and_parity
   have h1m : 1 ∈ Finset.Ico 1 m := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
   obtain ⟨lb₁⟩ := finiteIrreducibleCharacterBasis_exists
     (G := centralSylowPowerCentralizer n S e (1 : ℕ))
-  obtain ⟨l₁, hl₁⟩ := finiteIrreducibleCharacterBasis_exists_principal_label lb₁
+  obtain ⟨l₁, hl₁⟩ := FiveKernel.exists_principal_label lb₁
   obtain ⟨-, hP₁, -⟩ := hpow (1 : ℕ) (hkdvd 1 h1m) lb₁ l₁ hl₁
   have hΦ1 : ΦN 1 = Nat.card F := by
     have h := hP₁.degree

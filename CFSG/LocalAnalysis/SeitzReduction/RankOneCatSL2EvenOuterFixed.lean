@@ -40,10 +40,10 @@ theorem pslOuterFixedRank_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X �
   rcases h with h | h | h
   · refine Or.inl fun P hP => ?_
     obtain ⟨hadm, hm, he⟩ := h _ (hmap P hP)
-    exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv (heq P).symm hm, he⟩
+    exact ⟨hadm, LieModel.of_mulEquiv (heq P).symm hm, he⟩
   · refine Or.inr (Or.inl fun P hP => ?_)
     obtain ⟨hadm, hm⟩ := h _ (hmap P hP)
-    exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv (heq P).symm hm⟩
+    exact ⟨hadm, LieModel.of_mulEquiv (heq P).symm hm⟩
   · exact Or.inr (Or.inr (spFixedRankOrNoPComponent_of_mulEquiv e h))
 
 theorem psl_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
@@ -56,7 +56,7 @@ theorem psl_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
     (orderOf_injective (MulAut.congr eJ).toMonoidHom (MulAut.congr eJ).injective α).trans hα
   have hβ2 : MulAut.congr eJ α ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one _
   have hβo : MulAut.congr eJ α ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have key : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K), MulAut.congr eJ α = γ →
       PSLOuterFixedRank (fixedSubgroup γ) n e → PSLOuterFixedRank (fixedSubgroup α) n e :=
@@ -99,7 +99,7 @@ theorem psl_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
         · exact Or.inr (Or.inr (Or.inl
             ⟨K, inferInstance, inferInstance, r, hK, hr1, ⟨hn3, hnr⟩, ⟨Φ⟩⟩))
         · exact Or.inr (Or.inr (Or.inr
-            (ComponentClassification.CatLeafProof.not_isPComponent_of_isCharacteristicP hch)))
+            (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch)))
       · rw [CatalogueBLinearHigherB.congr_graphField] at hβ'
         exact key _ hβ' (Or.inr (Or.inl
           (LinearPilot.psl_graphField_pComponents hn3 hf hK A σ hσ (hβ' ▸ hβ))))
@@ -125,7 +125,7 @@ theorem psu_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
     (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective α).trans hα
   have hβo : MulAut.congr ψ α ∉
       inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨hcases, -, -, hDinner⟩ := even_unitary_involution_matrix_lifts h hC hn hq _ hβ
   rcases hcases with hid | hbar
@@ -145,7 +145,7 @@ theorem psu_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
   rcases F4Pilot.psu_fieldBar_cases h hn hq hC₀ hcase₀ _ hbar with ⟨r, hr1, hnr, ⟨Φ⟩⟩ | hch
   · exact Or.inl ⟨h.fixedField, inferInstance, inferInstance, r, h.card_fixedField, hr1, hnr,
       ⟨Φ⟩⟩
-  · exact Or.inr (CatLeafProof.not_isPComponent_of_isCharacteristicP hch)
+  · exact Or.inr (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch)
 
 end Unitary
 
@@ -173,7 +173,7 @@ theorem psp_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
   have hβ2 : MulAut.congr eJ α * MulAut.congr eJ α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr eJ α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let Ψ := fixedSubgroupCongrEquiv eJ α
   have hE : MulAut.congr eJ α ∈ spSemilinearAutGroup n K →
@@ -204,7 +204,7 @@ theorem psp_outer_fixed_rank {J : Type} [Group J] {n e : ℕ}
         exact hnf rfl
       rw [eq_exceptionalAut hγ] at hs
       obtain ⟨hS, hadmB, hLie⟩ := LinearPilot.psp_suzuki_fixed hm hK hβ2 s hs
-      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieType.CurtisTits.lieModel_of_mulEquiv Ψ.symm hLie⟩
+      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieModel.of_mulEquiv Ψ.symm hLie⟩
 
 end Symplectic
 

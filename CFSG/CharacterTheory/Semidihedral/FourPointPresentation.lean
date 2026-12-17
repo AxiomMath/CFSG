@@ -340,3 +340,72 @@ theorem equivOfSurjectiveCard48_apply {Q : Type*} [Group Q] {a b c z : P}
     equivOfSurjectiveCard48 h hgen f hf hQ x = f x := rfl
 
 end CFSG.Semidihedral.FourPointPresentation
+
+end
+
+namespace CFSG.ComponentClassification.Sol76.Sig.GSYard02
+open Subgroup
+open scoped Pointwise
+variable {G : Type*} [Group G]
+
+public theorem natCard_sup_of_le_normalizer (E K : Subgroup G)
+    (hK : K ≤ normalizer (E : Set G)) (hdisj : ∀ x ∈ E, x ∈ K → x = 1) :
+    Nat.card ↥(E ⊔ K) = Nat.card E * Nat.card K := by
+  have hset : ((E ⊔ K : Subgroup G) : Set G) = (E : Set G) * (K : Set G) :=
+    Subgroup.coe_mul_of_right_le_normalizer_left E K hK
+  rw [← Nat.card_prod]
+  refine (Nat.card_eq_of_bijective (fun p : E × K => (⟨(p.1 : G) * p.2,
+    mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥(E ⊔ K)))
+    ⟨?_, ?_⟩).symm
+  · rintro ⟨⟨e₁, he₁⟩, ⟨k₁, hk₁⟩⟩ ⟨⟨e₂, he₂⟩, ⟨k₂, hk₂⟩⟩ h
+    have h' : e₁ * k₁ = e₂ * k₂ := congrArg Subtype.val h
+    have hmem : e₂⁻¹ * e₁ ∈ E := mul_mem (inv_mem he₂) he₁
+    have hmem' : e₂⁻¹ * e₁ ∈ K := by
+      have : e₂⁻¹ * e₁ = k₂ * k₁⁻¹ := by
+        calc e₂⁻¹ * e₁ = e₂⁻¹ * (e₁ * k₁) * k₁⁻¹ := by group
+          _ = e₂⁻¹ * (e₂ * k₂) * k₁⁻¹ := by rw [h']
+          _ = k₂ * k₁⁻¹ := by group
+      rw [this]
+      exact mul_mem hk₂ (inv_mem hk₁)
+    have he : e₁ = e₂ := (inv_mul_eq_one.mp (hdisj _ hmem hmem')).symm
+    subst he
+    have hk : k₁ = k₂ := mul_left_cancel h'
+    subst hk
+    rfl
+  · rintro ⟨x, hx⟩
+    have hx' : x ∈ (E : Set G) * (K : Set G) := hset ▸ hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
+    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
+
+end CFSG.ComponentClassification.Sol76.Sig.GSYard02
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+public theorem mem_of_congr_eq_conj {G : Type} [Group G] {L : Subgroup G} [L.Normal]
+    (hC : Subgroup.centralizer (L : Set G) = ⊥) {X : Type} [Group X] (ψ : ↥L ≃* X) {t : G}
+    {g' : X} (h : MulAut.congr ψ (MulAut.conjNormal t) = MulAut.conj g') : t ∈ L := by
+  set l₀ : ↥L := ψ.symm g' with hl₀
+  have hσx : ∀ x : ↥L, MulAut.conjNormal t x = l₀ * x * l₀⁻¹ := by
+    intro x
+    have h1 : ψ (MulAut.conjNormal t x) = MulAut.congr ψ (MulAut.conjNormal t) (ψ x) := by
+      simp [MulAut.congr_apply]
+    rw [h, MulAut.conj_apply] at h1
+    apply ψ.injective
+    rw [h1, map_mul, map_mul, map_inv, hl₀, MulEquiv.apply_symm_apply]
+  have hc : (l₀ : G)⁻¹ * t ∈ Subgroup.centralizer (L : Set G) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro x hx
+    have h1 := congrArg Subtype.val (hσx ⟨x, hx⟩)
+    rw [MulAut.conjNormal_apply] at h1
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h1
+    calc x * ((l₀ : G)⁻¹ * t) = (l₀ : G)⁻¹ * ((l₀ : G) * x * (l₀ : G)⁻¹) * t := by group
+      _ = (l₀ : G)⁻¹ * (t * x * t⁻¹) * t := by rw [h1]
+      _ = (l₀ : G)⁻¹ * t * x := by group
+  rw [hC, Subgroup.mem_bot] at hc
+  have ht : t = l₀ := by
+    calc t = (l₀ : G) * ((l₀ : G)⁻¹ * t) := by group
+      _ = l₀ := by rw [hc, mul_one]
+  rw [ht]
+  exact l₀.2
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter

@@ -107,24 +107,6 @@ theorem mem_normalizer_conj_of_mem_W [IsSimpleGroup G] {K K' : Subgroup G} {z u 
   · rw [h, ← hρ'K]
     exact conjSub_rep_eq_of_mem_W c (T7D.conjRep c.hΩ hn ρ') hw
 
-omit [Finite G] in
-theorem nf_mul {x₁ x₂ x₃ : G} (c12 : Commute x₁ x₂) (c13 : Commute x₁ x₃)
-    (c23 : Commute x₂ x₃) (i j k i' j' k' : ℤ) :
-    (x₁ ^ i * x₂ ^ j * x₃ ^ k) * (x₁ ^ i' * x₂ ^ j' * x₃ ^ k') =
-      x₁ ^ (i + i') * x₂ ^ (j + j') * x₃ ^ (k + k') := by
-  have hc12 : ∀ a b : ℤ, x₁ ^ a * x₂ ^ b = x₂ ^ b * x₁ ^ a := fun a b => (c12.zpow_zpow a b).eq
-  have hc13 : ∀ a b : ℤ, x₁ ^ a * x₃ ^ b = x₃ ^ b * x₁ ^ a := fun a b => (c13.zpow_zpow a b).eq
-  have hc23 : ∀ a b : ℤ, x₂ ^ a * x₃ ^ b = x₃ ^ b * x₂ ^ a := fun a b => (c23.zpow_zpow a b).eq
-  calc x₁ ^ i * x₂ ^ j * x₃ ^ k * (x₁ ^ i' * x₂ ^ j' * x₃ ^ k')
-      = x₁ ^ i * x₂ ^ j * (x₃ ^ k * x₁ ^ i') * x₂ ^ j' * x₃ ^ k' := by group
-    _ = x₁ ^ i * x₂ ^ j * (x₁ ^ i' * x₃ ^ k) * x₂ ^ j' * x₃ ^ k' := by rw [← hc13 i' k]
-    _ = x₁ ^ i * (x₂ ^ j * x₁ ^ i') * x₃ ^ k * x₂ ^ j' * x₃ ^ k' := by group
-    _ = x₁ ^ i * (x₁ ^ i' * x₂ ^ j) * x₃ ^ k * x₂ ^ j' * x₃ ^ k' := by rw [← hc12 i' j]
-    _ = x₁ ^ i * x₁ ^ i' * x₂ ^ j * (x₃ ^ k * x₂ ^ j') * x₃ ^ k' := by group
-    _ = x₁ ^ i * x₁ ^ i' * x₂ ^ j * (x₂ ^ j' * x₃ ^ k) * x₃ ^ k' := by rw [← hc23 j' k]
-    _ = x₁ ^ (i + i') * x₂ ^ (j + j') * x₃ ^ (k + k') := by
-      rw [zpow_add, zpow_add, zpow_add]; group
-
 theorem exists_mem_dGrp24_of_gt [IsSimpleGroup G] {K K' : Subgroup G} {S : Sylow 2 G}
     {R R' : Subgroup G} {z u g : G} (hyp : Hyp24 p f Ω K K' W S R R' z u)
     (hg : g⁻¹ * z * g = u) (h8R : 8 < Nat.card ↥R) :

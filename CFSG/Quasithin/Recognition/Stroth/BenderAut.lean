@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.Bender.Sylow2Special
 public import CFSG.Quasithin.Background.GoldschmidtRankOneUnitary
 public import CFSG.Quasithin.Background.RonanF13Defs
 public import CFSG.GroupTheory.CoprimeQuotientNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

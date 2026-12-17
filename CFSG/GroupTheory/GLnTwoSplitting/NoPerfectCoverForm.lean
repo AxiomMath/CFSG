@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.GroupTheory.GLnTwoSplitting.FirstCohomology
 public import CFSG.GroupTheory.GLnTwoSplitting.NoPerfectCoverAbelian
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -35,7 +37,7 @@ theorem exists_contragredient_eq_transvection [FiniteDimensional (ZMod 2) E] {L 
   have hdw : d w = 0 := (hev d).symm.trans h
   obtain ⟨l, hl⟩ := hρ (LinearEquiv.transvection hdw)
   refine ⟨l, LinearEquiv.ext fun f => LinearMap.ext fun x => ?_⟩
-  rw [contragredient_apply, map_inv, hl, transvection_inv, transvection_apply, transvection_apply,
+  rw [contragredient_apply, map_inv, hl, GF2Type.Smith1979.Case2.Sp.transvection_inv, transvection_apply, transvection_apply,
     map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hev, smul_eq_mul, smul_eq_mul,
     mul_comm]
 
@@ -231,7 +233,7 @@ theorem exists_normal_complement [FiniteDimensional (ZMod 2) E] (hE : 4 ≤ finr
   · by_cases h0 : Ψ v = 0
     · exact Or.inl ((hW v).2 ⟨hv, h0⟩)
     · refine Or.inr ((hW _).2 ⟨hmul v ζ hv hζπ, ?_⟩)
-      rw [hΨ v ζ hv hζπ, hΨζ, zmod_two_eq_one_of_ne_zero h0, zmod_two_add_self]
+      rw [hΨ v ζ hv hζπ, hΨζ, zmod_two_eq_one h0, zmod_two_add_self]
 
 end NatExt
 

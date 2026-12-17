@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.ParabolicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -81,10 +82,6 @@ theorem coe_miyamotoR2 : ((miyamotoR2 K : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4)
     !![1, 0, 0, 0; 0, 0, 1, 0; 0, 1, 0, 0; 0, 0, 0, 1] :=
   rfl
 
-theorem mem_map_conj_inv_iff {G : Type*} [Group G] {A : Subgroup G} {g y : G} :
-    y ∈ A.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ A := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
 theorem miyamotoN1Hom_lowerSL2 (a : K) :
     miyamotoN1Hom h (lowerSL2 a) = miyamotoXGL h a 0 0 0 := by
   apply Units.ext
@@ -133,7 +130,7 @@ theorem mem_miyamotoUpper2_iff {y : GL (Fin 4) K} :
   have hw : (miyamotoR2 K * miyamotoR1 K * miyamotoR2 K)⁻¹ =
       miyamotoR2 K * miyamotoR1 K * miyamotoR2 K := by
     rw [_root_.mul_inv_rev, _root_.mul_inv_rev, miyamotoR1_inv, miyamotoR2_inv, mul_assoc]
-  rw [mem_inf, mem_map_conj_inv_iff, mem_map_conj_inv_iff, hw, miyamotoR2_inv]
+  rw [mem_inf, mem_conjMap, mem_conjMap, hw, miyamotoR2_inv]
   constructor
   · rintro ⟨h1, h2⟩
     obtain ⟨b, c, d, hb, hd, e1⟩ := (mem_A1 h).1 h1
@@ -176,7 +173,7 @@ theorem mem_miyamotoUpper1_iff {y : GL (Fin 4) K} :
       ∃ a d : K, h.bar d = d ∧ y = miyamotoN1Hom h (upperSL2 a) * miyamotoXGL h 0 d 0 0 := by
   have hw : (miyamotoR2 K * miyamotoR1 K)⁻¹ = miyamotoR1 K * miyamotoR2 K := by
     rw [_root_.mul_inv_rev, miyamotoR1_inv, miyamotoR2_inv]
-  rw [mem_inf, mem_map_conj_inv_iff, mem_map_conj_inv_iff, hw, miyamotoR1_inv]
+  rw [mem_inf, mem_conjMap, mem_conjMap, hw, miyamotoR1_inv]
   have key : ∀ a d : K, miyamotoR1 K * miyamotoXGL h a 0 0 d * miyamotoR1 K =
       miyamotoN1Hom h (upperSL2 a) * miyamotoXGL h 0 d 0 0 := by
     intro a d
@@ -233,16 +230,16 @@ theorem miyamotoA2_sup_N2_eq :
   apply le_antisymm
   · refine sup_le ((miyamotoA2_le_P h).trans le_sup_left) ?_
     rintro _ ⟨m, rfl⟩
-    refine mem_of_lowerSL2_upperSL2 (miyamotoN2Hom h) (fun b => mem_sup_left ?_)
-      (fun s => mem_sup_right ((mem_miyamotoUpper2_iff h).2 ⟨s, rfl⟩)) m
+    refine mem_of_lowerSL2_upperSL2 (miyamotoN2Hom h) (fun b => Subgroup.mem_sup_left ?_)
+      (fun s => Subgroup.mem_sup_right ((mem_miyamotoUpper2_iff h).2 ⟨s, rfl⟩)) m
     rw [miyamotoN2Hom_lowerSL2]
     exact (miyamotoRootB_le_A1 h).trans (miyamotoA1_le_P h) ⟨b, b.2, rfl⟩
   · refine sup_le (fun x hx => ?_) fun y hy => ?_
     · rw [← SetLike.mem_coe, ← miyamotoA2_mul_rootB h] at hx
       obtain ⟨a, ha, b, hb, rfl⟩ := hx
-      exact mul_mem (mem_sup_left ha) (mem_sup_right (miyamotoRootB_le_N2 h hb))
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (miyamotoRootB_le_N2 h hb))
     · obtain ⟨s, rfl⟩ := (mem_miyamotoUpper2_iff h).1 hy
-      exact mem_sup_right ⟨_, rfl⟩
+      exact Subgroup.mem_sup_right ⟨_, rfl⟩
 
 theorem miyamotoA1_sup_N1_eq :
     miyamotoA1 h ⊔ miyamotoN1 h = miyamotoP h ⊔
@@ -251,18 +248,18 @@ theorem miyamotoA1_sup_N1_eq :
   apply le_antisymm
   · refine sup_le ((miyamotoA1_le_P h).trans le_sup_left) ?_
     rintro _ ⟨m, rfl⟩
-    refine mem_of_lowerSL2_upperSL2 (miyamotoN1Hom h) (fun a => mem_sup_left ?_)
-      (fun a => mem_sup_right ((mem_miyamotoUpper1_iff h).2 ⟨a, 0, map_zero _, ?_⟩)) m
+    refine mem_of_lowerSL2_upperSL2 (miyamotoN1Hom h) (fun a => Subgroup.mem_sup_left ?_)
+      (fun a => Subgroup.mem_sup_right ((mem_miyamotoUpper1_iff h).2 ⟨a, 0, map_zero _, ?_⟩)) m
     · rw [miyamotoN1Hom_lowerSL2]
       exact (miyamotoRootA_le_A2 h).trans (miyamotoA2_le_P h) ⟨a, rfl⟩
     · rw [miyamotoXGL_zero, mul_one]
   · refine sup_le (fun x hx => ?_) fun y hy => ?_
     · rw [← SetLike.mem_coe, ← miyamotoA1_mul_rootA h] at hx
       obtain ⟨a, ha, b, hb, rfl⟩ := hx
-      exact mul_mem (mem_sup_left ha) (mem_sup_right (miyamotoRootA_le_N1 h hb))
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (miyamotoRootA_le_N1 h hb))
     · obtain ⟨a, d, hd, rfl⟩ := (mem_miyamotoUpper1_iff h).1 hy
-      exact mul_mem (mem_sup_right ⟨_, rfl⟩)
-        (mem_sup_left ((miyamotoXGL_mem_A1 h).2 ⟨rfl, hd, map_zero _⟩))
+      exact mul_mem (Subgroup.mem_sup_right ⟨_, rfl⟩)
+        (Subgroup.mem_sup_left ((miyamotoXGL_mem_A1 h).2 ⟨rfl, hd, map_zero _⟩))
 
 end LeviGeneration
 
@@ -297,7 +294,7 @@ theorem miyamotoI_le_N1_sup_N2 : miyamotoI h ≤ miyamotoN1 h ⊔ miyamotoN2 h :
     field_simp
     first | linear_combination hF | linear_combination -hF
   rw [e]
-  exact mul_mem (mem_sup_left hn₁) (mem_sup_right hn₂)
+  exact mul_mem (Subgroup.mem_sup_left hn₁) (Subgroup.mem_sup_right hn₂)
 
 variable [CharP K 2]
 
@@ -401,10 +398,10 @@ theorem miyamotoPull_map_conj (M : Subgroup (GL (Fin 4) K)) (g : gramSU h (miyam
     miyamotoPull h L η (M.map (MulAut.conj (g : GL (Fin 4) K)⁻¹).toMonoidHom) =
       (miyamotoPull h L η M).map (MulAut.conj ((η.symm g : L) : G)⁻¹).toMonoidHom := by
   ext x
-  rw [mem_map_conj_inv_iff, mem_miyamotoPull]
+  rw [mem_conjMap, mem_miyamotoPull]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [mem_map_conj_inv_iff] at hy
+    rw [mem_conjMap] at hy
     have hy' : ((g * y * g⁻¹ : gramSU h (miyamotoJ4 K)) : GL (Fin 4) K) ∈ M := by
       rw [coe_mul, coe_mul, coe_inv]
       exact hy
@@ -417,7 +414,7 @@ theorem miyamotoPull_map_conj (M : Subgroup (GL (Fin 4) K)) (g : gramSU h (miyam
       rwa [show ((η.symm g : L) : G)⁻¹ * (((η.symm g : L) : G) * x * ((η.symm g : L) : G)⁻¹) *
         ((η.symm g : L) : G) = x by group] at this
     refine ⟨η ⟨x, hxL⟩, ?_, by rw [MulEquiv.symm_apply_apply]⟩
-    rw [mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     have hx' : x = ((η.symm (η ⟨x, hxL⟩) : L) : G) := by rw [MulEquiv.symm_apply_apply]
     rw [hx', ← coe_symm_conj, symm_mem_miyamotoPull_iff] at hx
     simpa using hx

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.Setting
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.U33Proved
 import CFSG.Quasithin.Recognition.M12AmalAutIso
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Foundations.Catalog
 
 
 public section
@@ -94,10 +95,6 @@ theorem le_normalizer_comap_gnImg {W : Subgroup X} (hWV : W ≤ gnV T)
       rw [← h2]
       exact hw
   exact Subgroup.mul_mem _ (hW hl) hcW
-
-theorem commutator_gnV_le : ⁅gnV T, L'⁆ ≤ gnV T := by
-  have : (gnV T).Normal := Subgroup.normalClosure_normal
-  exact Subgroup.commutator_le_left _ _
 
 theorem commutator_inf_centralizer_comap_gnImg :
     ⁅gnV T, (gnImg T L').comap (QuotientGroup.mk' (gnC T))⁆ ⊓
@@ -203,7 +200,7 @@ theorem relIndex_sup_le_of_le_normalizer {H K : Subgroup G}
         exact Subgroup.mem_subgroupOf.mpr (by simpa using this.2))
   have hf : Function.Surjective f := by
     intro q
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h x =>
       have hx : (x : G) ∈ ((H ⊔ K : Subgroup G) : Set G) := x.2
       rw [Subgroup.coe_mul_of_right_le_normalizer_left H K hK] at hx
@@ -256,7 +253,7 @@ variable {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
 omit [Finite G] in
 theorem thompsonJ_subgroupOf (hSM : S ≤ M) :
     thompsonJ (S.subgroupOf M) = (thompsonJ S).subgroupOf M := by
-  have hJS : thompsonJ S ≤ S := CFSG.Quasithin.C1GN.thompsonJ_le S
+  have hJS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   apply Subgroup.map_injective M.subtype_injective
   rw [← CFSG.Quasithin.AmalTransport.thompsonJ_map_of_injective M.subtype M.subtype_injective,
     Subgroup.map_subgroupOf_eq_of_le hSM, Subgroup.map_subgroupOf_eq_of_le (hJS.trans hSM)]
@@ -268,7 +265,7 @@ theorem fiveStar_commutator_thompsonJ (hA : Asc81bHyp M S) (hL : IsWeakSBlock M 
       gnImg (S.subgroupOf M) (L.subgroupOf M) := by
   have hSM := hA.twoRadical.1
   have hQS : pCoreOf 2 M ≤ S := CFSG.Quasithin.c2_1_pCore_le hA.twoRadical
-  have hJS : thompsonJ S ≤ S := CFSG.Quasithin.C1GN.thompsonJ_le S
+  have hJS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hbar := commutator_barM_thompsonJ_eq hL hSM hSL hJ
   rw [← map_subgroupOf_rhoX le_rfl hL.le, ← map_subgroupOf_rhoX le_rfl (hJS.trans hSM),
     ← Subgroup.map_commutator] at hbar

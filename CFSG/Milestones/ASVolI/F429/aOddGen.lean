@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,8 +21,8 @@ theorem burnsideF429a_mem_of_model₂ {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x : C, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hG₁ : Gp ⊓ M₁ = P₁.map φ := burnsideF429_inf_eq_map Ψ h₁
-  have hG₂ : Gp ⊓ M₂ = P₂.map φ := burnsideF429_inf_eq_map Ψ h₂
+  have hG₁ : Gp ⊓ M₁ = P₁.map φ := burnsideF4m_inf_eq_map Ψ h₁
+  have hG₂ : Gp ⊓ M₂ = P₂.map φ := burnsideF4m_inf_eq_map Ψ h₂
   let β : MulAut C := (Ψ.trans (burnsideF4d_rho Gp r)).trans Ψ.symm
   have hβφ : ∀ x : C, φ (β x) = r * φ x * r⁻¹ := by
     intro x

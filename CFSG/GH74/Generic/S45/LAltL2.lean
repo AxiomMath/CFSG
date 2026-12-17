@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Classes
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
+import CFSG.Adapters.StatedSmallProjOrders
 
 public section
 
@@ -15,7 +16,7 @@ theorem hasL2Model_data {L : Type} [Group L] (h : HasL2Model L Odd) :
         ∀ P : ℕ → Prop, P q → HasL2Model L P := by
   obtain ⟨p, f, hp, hf, hodd, hL⟩ := h
   obtain ⟨⟨hp', hf', hn2, h22, h23⟩, F, hFfield, hFfin, hF, ⟨e⟩⟩ :=
-    CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+    BProg.B2.T4.T4OutCore.stated_PSL hL
   have hq3 : p ^ f ≠ 3 := fun h3 => h23 (by rw [h3])
   have hq2 : 2 ≤ p ^ f := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
   have hq5 : 5 ≤ p ^ f := by
@@ -29,7 +30,7 @@ theorem hasL2Model_data {L : Type} [Group L] (h : HasL2Model L Odd) :
   have hoddF : Odd (Nat.card F) := hF ▸ hodd
   have hcard : Nat.card L = Nat.card F * (Nat.card F ^ 2 - 1) / 2 := by
     rw [Nat.card_congr e.toEquiv,
-      CFSG.ComponentClassification.CatFactsSp4.card_statedProj_statedSL_two_odd hoddF]
+      Open.StatedAPI.card_statedProj_statedSL_two_of_odd hoddF]
   have hcard2 : Nat.card L * 2 = Nat.card F * (Nat.card F ^ 2 - 1) := by
     have h2 : 2 ∣ Nat.card F * (Nat.card F ^ 2 - 1) := by
       have h3 : Even (Nat.card F ^ 2 - 1) := Nat.Odd.sub_odd hoddF.pow odd_one

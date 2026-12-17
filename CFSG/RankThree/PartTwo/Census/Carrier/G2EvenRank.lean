@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -171,15 +174,6 @@ theorem threeRankLeOne_SL2 : ThreeRankLeOne (Matrix.SpecialLinearGroup (Fin 2) K
 
 end SL2
 
-theorem eq_one_of_mem_of_pow_three {G : Type*} [Group G] {Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    {x : G} (hx : x ∈ Q) (h3 : x ^ 3 = 1) : x = 1 := by
-  have hco := hQ.orderOf_coprime (n := 3) (by norm_num) ⟨x, hx⟩
-  have hdvd : orderOf (⟨x, hx⟩ : Q) ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h3))
-  have h1 := Nat.Coprime.eq_one_of_dvd hco hdvd
-  have := orderOf_eq_one_iff.mp h1
-  exact congrArg Subtype.val this
-
 theorem ThreeRankLeOne.sup {G : Type*} [Group G] {Q R : Subgroup G} (hQ : IsPGroup 2 Q)
     (hRQ : R ≤ Subgroup.normalizer (Q : Set G)) (hQR : Q ⊓ R = ⊥) (hR : ThreeRankLeOne R) :
     ThreeRankLeOne (Q ⊔ R : Subgroup G) := by
@@ -213,7 +207,7 @@ theorem ThreeRankLeOne.sup {G : Type*} [Group G] {Q R : Subgroup G} (hQ : IsPGro
   intro a b ha hb hab ha1
   have hpa : π a ≠ 1 := by
     intro h1
-    exact ha1 (Subtype.ext (eq_one_of_mem_of_pow_three hQ (hmemN a h1)
+    exact ha1 (Subtype.ext (S4Free.eq_one_of_pow_three hQ (hmemN a h1)
       (by rw [← Subgroup.coe_pow, ha, Subgroup.coe_one])))
   have key := hR (e.symm (π a)) (e.symm (π b)) (by rw [← map_pow, ← map_pow, ha, map_one,
     map_one]) (by rw [← map_pow, ← map_pow, hb, map_one, map_one])
@@ -232,7 +226,7 @@ theorem ThreeRankLeOne.sup {G : Type*} [Group G] {Q R : Subgroup G} (hQ : IsPGro
   have h3 : ((a ^ k)⁻¹ * b) ^ 3 = 1 := by
     rw [hc.mul_pow, inv_pow, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha,
       one_zpow, inv_one, one_mul, hb]
-  have h1 : (a ^ k)⁻¹ * b = 1 := Subtype.ext (eq_one_of_mem_of_pow_three hQ
+  have h1 : (a ^ k)⁻¹ * b = 1 := Subtype.ext (S4Free.eq_one_of_pow_three hQ
     (Subgroup.mem_subgroupOf.mp hx) (by rw [← Subgroup.coe_pow, h3, Subgroup.coe_one]))
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, (inv_mul_eq_one.mp h1)⟩
 
@@ -245,7 +239,7 @@ theorem localRank_three_le_two_of_centralizers {H : Type} [Group H] [Finite H]
   change CFSG.Assembly.pRank 3 L = localRank 3 H at hLr
   obtain ⟨E, hEL, hE, hEc⟩ : ∃ E : Subgroup H, E ≤ L ∧ CFSG.Assembly.IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ CFSG.Assembly.pRank 3 L :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three L
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three L
   obtain ⟨P, hP, hP2, rfl⟩ := hL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

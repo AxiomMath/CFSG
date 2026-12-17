@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.Fischer.InducedCode
 public import CFSG.Monster.B.Fischer.InducedEncodingInputs
+import CFSG.Mathlib.Data.Fintype.Perm
 
 @[expose] public section
 
@@ -121,10 +122,6 @@ theorem zMk_eq_iff
     exact (zRel_equivalence.eqvGen_iff).1 (Quot.eqvGen_exact h)
   · intro h
     exact Quot.sound h
-
-theorem hexadOf_zMk
-    (k : CFSG.Blueprint.NativeSporadic.M22) (q : Q₀) :
-    hexadOf (zMk k q) = B₀.map (psiHom k).toEmbedding := rfl
 
 def decZ
     (p : Fin 77 × Q₀) : Z := zMk (hRep p.1) p.2

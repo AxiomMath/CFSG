@@ -10,6 +10,13 @@ import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.LieType.Universal.Spin.Twisted.Short
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalOrthogonalBlocks
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -51,7 +58,7 @@ private noncomputable abbrev k328r3p_Y {F : Type} [Field F] (b c : F) :
 private theorem k328r3p_Y_perfect {F : Type} [Field F] (b c : F) :
     ⁅k328r3p_Y b c, k328r3p_Y b c⁆ = k328r3p_Y b c := by
   rw [← Subgroup.map_commutator,
-    commutator_self_of_perfect
+    commutator_self_eq_of_perfect
       (StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) (by norm_num) F).1.1]
 
 private theorem k328r3p_Y_le {F : Type} [Field F] (b c : F) :
@@ -115,14 +122,9 @@ private theorem k328r3p_mem_OD {F : Type} [Field F] (b c : F) (D : GL (Fin 2) F)
     rw [MulEquiv.coe_toMonoidHom, toLinEquiv_apply, minusTailForm_apply, minusTailForm_apply]
     rfl
 
-private theorem k328r3p_charTwo {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by rw [hF]; norm_num)
-
 private theorem k328r3p_card_OD {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
     (b c : F) (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : Nat.card (k328r3p_OD b c) = 10 := by
-  have := k328r3p_charTwo hF
+  have := burnsideB4h_unq_charP hF
   have h := CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_of_anisotropic
     (Q := minusTailForm F b c) finrank_fin_two_fun
     (fun x hx hq => hx (anisotropic_minusTailForm hbc x hq))
@@ -198,70 +200,6 @@ private theorem k328r3p_reflect_D0 {F : Type} [Field F] (h2 : (2 : F) = 0) (b c 
       linear_combination (b * w (Sum.inr (Sum.inr 1))) * h2
     · simp [planeVec]
 
-private theorem k328r3p_blocks_iso {F : Type} [Field F] {b c : F}
-    {Mm Nm : Matrix (Fin 3) (Fin 3) F} {Pm : Matrix (Fin 2) (Fin 2) F}
-    (h : ∀ v, StatedQuadMinus 4 F b c
-      ((fromBlocks Mm 0 0 (fromBlocks Nm 0 0 Pm) : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2)
-        (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) *ᵥ v) = StatedQuadMinus 4 F b c v) :
-    Mmᵀ * Nm = 1 ∧ ∀ p : Fin 2 → F, planeNorm b c (Pm *ᵥ p) = planeNorm b c p := by
-  refine ⟨?_, fun p => ?_⟩
-  · refine Matrix.ext fun i j => ?_
-    have := h (Sum.elim (Pi.single i 1) (Sum.elim (Pi.single j 1) 0))
-    simp [statedQuadMinus_eq_sum_planeNorm (n := 4), fromBlocks_mulVec, Matrix.mul_apply,
-      Matrix.one_apply, Pi.single_apply] at this ⊢
-    rw [this]
-    exact if_congr eq_comm rfl rfl
-  · have := h (Sum.elim 0 (Sum.elim 0 p))
-    simpa [statedQuadMinus_eq_sum_planeNorm (n := 4), fromBlocks_mulVec] using this
-
-private theorem k328r3p_inv_transpose_eq {F : Type} [Field F] (M : GL (Fin 3) F)
-    {N : Matrix (Fin 3) (Fin 3) F} (h : (M : Matrix (Fin 3) (Fin 3) F)ᵀ * N = 1) :
-    ((M⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)ᵀ = N := by
-  calc ((M⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)ᵀ
-      = ((M⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)ᵀ *
-          ((M : Matrix (Fin 3) (Fin 3) F)ᵀ * N) := by rw [h, Matrix.mul_one]
-    _ = (((M : Matrix (Fin 3) (Fin 3) F) * ((M⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))ᵀ) *
-          N := by rw [← Matrix.mul_assoc, ← Matrix.transpose_mul]
-    _ = N := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.transpose_one, Matrix.one_mul]
-
-private theorem k328r3p_zero_of {F : Type} [Field F] {x p q : F} (h : x * p = q * x)
-    (hpq : p ≠ q) : x = 0 := by
-  by_contra hx
-  exact hpq (mul_left_cancel₀ hx (h.trans (mul_comm q x)))
-
-private theorem k328r3p_block_diag {F : Type} [Field F] {ω : F} (h21 : ω ^ 2 ≠ ω) (h10 : ω ≠ 1)
-    (h20 : ω ^ 2 ≠ 1)
-    {g : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
-    (hg : g * Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1])) =
-      Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1])) * g) :
-    g = fromBlocks (Matrix.of fun a b => g (Sum.inl a) (Sum.inl b)) 0 0
-      (fromBlocks (Matrix.of fun a b => g (Sum.inr (Sum.inl a)) (Sum.inr (Sum.inl b))) 0 0
-        (Matrix.of fun a b => g (Sum.inr (Sum.inr a)) (Sum.inr (Sum.inr b)))) := by
-  have hd : (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1]) :
-      Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) =
-      Sum.elim (fun _ => ω) (Sum.elim (fun _ => ω ^ 2) fun _ => 1) := by
-    funext i
-    rcases i with i | i | i <;> fin_cases i <;> rfl
-  rw [hd] at hg
-  have hent : ∀ i j, g i j * (Sum.elim (fun _ : Fin 3 => ω) (Sum.elim (fun _ : Fin 3 => ω ^ 2)
-      fun _ : Fin 2 => (1 : F)) : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) j =
-      (Sum.elim (fun _ : Fin 3 => ω) (Sum.elim (fun _ : Fin 3 => ω ^ 2)
-        fun _ : Fin 2 => (1 : F)) : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) i * g i j := fun i j => by
-    have := congrFun (congrFun hg i) j
-    rwa [Matrix.mul_diagonal, Matrix.diagonal_mul] at this
-  ext i j
-  rcases i with a | a | a <;> rcases j with b | b | b
-  · simp
-  · simpa using k328r3p_zero_of (hent (Sum.inl a) (Sum.inr (Sum.inl b))) h21
-  · simpa using k328r3p_zero_of (hent (Sum.inl a) (Sum.inr (Sum.inr b))) h10.symm
-  · simpa using k328r3p_zero_of (hent (Sum.inr (Sum.inl a)) (Sum.inl b)) h21.symm
-  · simp
-  · simpa using k328r3p_zero_of (hent (Sum.inr (Sum.inl a)) (Sum.inr (Sum.inr b))) h20.symm
-  · simpa using k328r3p_zero_of (hent (Sum.inr (Sum.inr a)) (Sum.inl b)) h10
-  · simpa using k328r3p_zero_of (hent (Sum.inr (Sum.inr a)) (Sum.inr (Sum.inl b))) h20
-  · simp
-
 private theorem k328r3p_of_blocks {F : Type} [Field F] (b c : F)
     {Mm Nm : Matrix (Fin 3) (Fin 3) F} {Pm : Matrix (Fin 2) (Fin 2) F}
     (hdet : IsUnit (fromBlocks Mm 0 0 (fromBlocks Nm 0 0 Pm) :
@@ -305,27 +243,6 @@ private theorem k328r3p_decomp {F : Type} [Field F] (b c : F) {ω : F} (h21 : ω
   rw [hblock] at hdet
   obtain ⟨M, D, hD, hMD⟩ := k328r3p_of_blocks b c hdet hMN hP
   exact ⟨M, D, hD, Units.ext (hblock.trans hMD.symm)⟩
-
-private theorem k328r3p_mem_SL {F : Type} [Field F] (M : GL (Fin 3) F)
-    (h : Matrix.GeneralLinearGroup.det M = 1) : M ∈ StatedSL 3 F := by
-  refine Subgroup.subset_closure ?_
-  have h' := congrArg (fun u : Fˣ => (u : F)) h
-  simpa [Matrix.GeneralLinearGroup.val_det_apply] using h'
-
-private theorem k328r3p_cube_mem {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
-    (M : GL (Fin 3) F) : M ^ 3 ∈ StatedSL 3 F := by
-  refine k328r3p_mem_SL _ ?_
-  have h3 : Nat.card Fˣ = 3 := by
-    rw [Nat.card_units, Nat.card_eq_fintype_card, hF]
-  have h := pow_card_eq_one' (G := Fˣ) (x := Matrix.GeneralLinearGroup.det M)
-  rw [h3] at h
-  rw [map_pow, h]
-
-private theorem k328r3p_commutator_mem_SL {F : Type} [Field F] (M₁ M₂ : GL (Fin 3) F) :
-    ⁅M₁, M₂⁆ ∈ StatedSL 3 F := by
-  refine k328r3p_mem_SL _ ?_
-  rw [map_commutatorElement]
-  exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
 
 private noncomputable def k328r3p_ιO {F : Type} [Field F] (b c : F) :
     GL (Fin 3) F →* k328r3p_O b c :=
@@ -375,11 +292,6 @@ private theorem k328r3p_Omega_le_O {F : Type} [Field F] (b c : F) :
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
     (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
 
-private theorem k328r3p_two_eq_zero {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    (2 : F) = 0 := by
-  have := k328r3p_charTwo hF
-  exact_mod_cast CharP.cast_eq_zero F 2
-
 private theorem k328r3p_Q_planeVec {F : Type} [Field F] (b c : F) :
     k328r3p_Qa b c (planeVec 4 (![1, 0] : Fin 2 → F)) ≠ 0 := by
   rw [quadMinus_planeVec' 4 b c]
@@ -392,7 +304,7 @@ private theorem k328r3p_comm_le {F : Type} [Field F] [Fintype F] (hF : Fintype.c
       Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1]))) :
     stdComp (StatedOmega (StatedQuadMinus 4 F b c)) z₀ ≤ k328r3p_Y b c := by
   obtain ⟨χ, hχΩ, hχr⟩ := k328r3p_exists_chi b c hbc
-  have h2 := k328r3p_two_eq_zero hF
+  have h2 := two_eq_zero_of_card_eq_four hF
   have hneg : ∃ D, (χ.comp (k328r3p_δO b c)) D = -1 :=
     ⟨⟨k328r3p_D0 b, k328r3p_D0_mem h2 b c⟩,
       hχr _ (k328r3p_Q_planeVec b c) _ (k328r3p_reflect_D0 h2 b c)⟩
@@ -414,7 +326,7 @@ private theorem k328r3p_comm_le {F : Type} [Field F] [Fintype F] (hF : Fintype.c
   obtain ⟨M₂, D₂, hφ₂, rfl⟩ := key g₂ hg₂
   have hcomm := k328r3p_plane_comm hF b c hbc (χ.comp (k328r3p_δO b c)) hneg hφ₁ hφ₂
   rw [k328r3p_commutator b c M₁ M₂ D₁ D₂ (congrArg Subtype.val hcomm)]
-  exact ⟨⁅M₁, M₂⁆, k328r3p_commutator_mem_SL M₁ M₂, rfl⟩
+  exact ⟨⁅M₁, M₂⁆, k328r2p_commutator_mem M₁ M₂, rfl⟩
 
 private theorem k328r3p_ι_injective {F : Type} [Field F] (b c : F) :
     Function.Injective (k328r3p_ι b c) := by
@@ -431,35 +343,6 @@ private theorem k328r3p_diag_mem_Y {F : Type} [Field F] (b c : F) (d : Fin 3 →
   show ((diagGL d : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1
   rw [coe_diagGL, Matrix.det_diagonal, Fin.prod_univ_three]
   simpa using congrArg Units.val hd
-
-private theorem k328r3p_z_eq {F : Type} [Field F] {ω : F} (hω0 : ω ≠ 0) (h3 : ω ^ 3 = 1)
-    {z₀ : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
-    (hz : (z₀ : Matrix _ _ F) =
-      Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1]))) :
-    z₀ = diagGL (torusEntMinus 3 F fun _ => Units.mk0 ω hω0) := by
-  have hinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact h3)
-  apply Units.ext
-  rw [hz, coe_diagGL]
-  congr 1
-  funext i
-  rcases i with i | i | i <;> fin_cases i <;> simp [torusEntMinus, hinv]
-
-private theorem k328r3p_pow_three {F : Type} [Field F] (d : Fin 3 → Fˣ) (h : ∀ i, d i ^ 3 = 1) :
-    (diagGL (torusEntMinus 3 F d) : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) ^ 3 = 1 := by
-  rw [← map_pow, ← map_one (diagGL (ι := Fin 3 ⊕ Fin 3 ⊕ Fin 2) (K := F))]
-  congr 1
-  funext j
-  rcases j with i | i | i <;> simp [torusEntMinus, inv_pow, h]
-
-private theorem k328r3p_orderOf_three {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
-    {g : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F} (h3 : g ^ 3 = 1)
-    (h : (g : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) (Sum.inl 0) (Sum.inl 0) =
-      ω) :
-    orderOf g = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime h3 fun h1 => hω1 ?_
-  rw [h1] at h
-  simpa using h.symm
 
 private theorem k328r3p_Y_le_stdComp {F : Type} [Field F] (b c : F) {ω : F} (hω0 : ω ≠ 0)
     {z₀ : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
@@ -485,7 +368,7 @@ private theorem k328r3p_Y_le_stdComp {F : Type} [Field F] (b c : F) {ω : F} (h�
 private theorem k328r3p_omega_facts {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
     (ω : F) (hω : ω ^ 2 + ω + 1 = 0) :
     ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 2 ≠ ω ∧ ω ^ 2 ≠ 1 ∧ ω ^ 3 = 1 := by
-  have h2 := k328r3p_two_eq_zero hF
+  have h2 := two_eq_zero_of_card_eq_four hF
   have hω0 : ω ≠ 0 := fun h => by
     rw [h] at hω
     exact one_ne_zero (by linear_combination hω)
@@ -503,7 +386,7 @@ private theorem k328r3p_stdComp_eq {F : Type} [Field F] [Fintype F] (hF : Fintyp
     stdComp (StatedOmega (StatedQuadMinus 4 F b c)) z₀ = k328r3p_Y b c := by
   obtain ⟨hω0, h10, h21, h20, hω3⟩ := k328r3p_omega_facts hF ω hω
   exact le_antisymm (k328r3p_comm_le hF b c hbc h21 h10 h20 hz)
-    (k328r3p_Y_le_stdComp b c hω0 (k328r3p_z_eq hω0 hω3 hz))
+    (k328r3p_Y_le_stdComp b c hω0 (k328r3f_z_eq hω0 hω3 hz))
 
 private theorem k328r3p_model {G : Type} [Group G] {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 4) {S : Subgroup G} (e : S ≃* StatedSL 3 F) :
@@ -527,7 +410,7 @@ private theorem k328r3p_model {G : Type} [Group G] {F : Type} [Field F] [Fintype
     norm_num
   have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥S)
   rw [hcardS, hlie.card_psl_three_four] at hmul
-  exact ⟨isQuasisimple_of_mulEquiv' e.symm ⟨hq.1.1, hq.2.1⟩, by omega, hlie⟩
+  exact ⟨GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm ⟨hq.1.1, hq.2.1⟩, by omega, hlie⟩
 
 private theorem k328r3p_subgroupOf_eq {M : Type} [Group M] {H : Subgroup M} {z₀ : M}
     (hz₀ : z₀ ∈ H) :
@@ -546,14 +429,6 @@ private theorem k328r3p_subgroupOf_eq {M : Type} [Group M] {H : Subgroup M} {z�
   apply Subgroup.map_injective H.subtype_injective
   rw [Subgroup.map_commutator, hC, Subgroup.map_subgroupOf_eq_of_le (stdComp_le H z₀), stdComp]
 
-private theorem k328r3p_subnormal {M : Type} [Group M] (C : Subgroup M) :
-    ((⁅C, C⁆ : Subgroup M).subgroupOf C).IsSubnormal := by
-  have h : (⁅C, C⁆ : Subgroup M).subgroupOf C = _root_.commutator ↥C := by
-    rw [← Subgroup.map_subtype_commutator]
-    exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-  rw [h]
-  exact Subgroup.Normal.isSubnormal inferInstance
-
 private theorem k328r3p_pos_of {M : Type} [Group M] [Finite M] {H : Subgroup M} {z₀ : M}
     (hz₀ : z₀ ∈ H) (hord : orderOf z₀ = 3) (hzX : z₀ ∈ stdComp H z₀)
     (hqs : CFSG.Open.IsQuasisimple ↥(stdComp H z₀))
@@ -562,7 +437,7 @@ private theorem k328r3p_pos_of {M : Type} [Group M] [Finite M] {H : Subgroup M} 
     Pos ↥H (Subgroup.zpowers (⟨z₀, hz₀⟩ : H)) ((stdComp H z₀).subgroupOf H) := by
   let eX : ↥((stdComp H z₀).subgroupOf H) ≃* ↥(stdComp H z₀) :=
     Subgroup.subgroupOfEquivOfLe (stdComp_le H z₀)
-  refine ⟨?_, Subgroup.zpowers_le.2 hzX, ?_, ?_, isQuasisimple_of_mulEquiv' eX.symm hqs, ?_,
+  refine ⟨?_, Subgroup.zpowers_le.2 hzX, ?_, ?_, GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX.symm hqs, ?_,
     Or.inl (LieModel.of_mulEquiv (QuotientGroup.congr (Subgroup.center ↥(stdComp H z₀))
       (Subgroup.center ↥((stdComp H z₀).subgroupOf H)) eX.symm
       (Subgroup.map_center_eq eX.symm)) hlie)⟩
@@ -587,11 +462,11 @@ theorem row3_pos (F : Type) [Field F] [Fintype F] [DecidableEq F]
   have _ := ht
   intro hz₀
   obtain ⟨hω0, h10, -, -, hω3⟩ := k328r3p_omega_facts hF ω hω
-  have hzE := k328r3p_z_eq hω0 hω3 hz
+  have hzE := k328r3f_z_eq hω0 hω3 hz
   have hS := k328r3p_stdComp_eq hF b c hbc hω hz
   have hz3 : z₀ ^ 3 = 1 := by
     rw [hzE]
-    exact k328r3p_pow_three _ fun i => Units.ext (by simpa using hω3)
+    exact k328r3f_pow_three _ fun i => Units.ext (by simpa using hω3)
   have hzY : z₀ ∈ k328r3p_Y b c := by
     rw [hzE]
     exact k328r3p_diag_mem_Y b c _ (Units.ext (by simpa [pow_succ] using hω3))
@@ -599,6 +474,6 @@ theorem row3_pos (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (MulEquiv.subgroupCongr hS).trans
       ((StatedSL 3 F).equivMapOfInjective (k328r3p_ι b c) (k328r3p_ι_injective b c)).symm
   obtain ⟨hqs, hcen, hlie⟩ := k328r3p_model hF e
-  exact k328r3p_pos_of hz₀ (k328r3p_orderOf_three h10 hz3 (by simp [hz])) (hS ▸ hzY) hqs hcen hlie
+  exact k328r3p_pos_of hz₀ (k328r3f_orderOf_three h10 hz3 (by simp [hz])) (hS ▸ hzY) hqs hcen hlie
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328

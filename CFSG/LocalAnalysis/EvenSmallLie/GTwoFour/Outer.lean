@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.Inner
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.CanonicalLifts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -135,7 +136,7 @@ theorem mem_sup_of_isConj
       _ = ((Ĉ 1 : L) : G) * y₁ := by rw [← Subgroup.coe_mul, ← hĈadd, h1ω]
   set S₂X := (longF2 K).subgroupOf (adjointGroup .G2 K) with hS₂X
   have hS₂perf : ⁅S₂X, S₂X⁆ = S₂X :=
-    commutator_subgroupOf_eq longF2_le_adjointGroup commutator_longF2
+    perfect_subgroupOf longF2_le_adjointGroup commutator_longF2
   set Q := S₂X.comap S.π with hQ
   obtain ⟨ea, hea⟩ := S.π_surjective (rootX rootA 1)
   obtain ⟨eb, heb⟩ := S.π_surjective (rootX rootB 1)

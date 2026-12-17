@@ -3,7 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.ONanItem434SporJ4Sound
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporWords
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
-public import Certificates.Certificate9715
+import Certificates.Kernel.MatCert.Glue
+public import CFSG.RankThree.PartTwo.Sec4.T444.ONanItem434SporJ4Data
 
 public section
 
@@ -58,7 +59,7 @@ theorem fixGen_j4
     (hL : (Nat.card NativeSporadic.J4).factorization 3 = 3) (P : Subgroup NativeSporadic.J4)
     (hP9 : Nat.card P = 9) : FixGen P := by
   obtain ⟨x, y, hx, hy, hzx, hzy, hz1, h0, h1, h2, h3⟩ :=
-    fixSpec_sound (CFSG.SectionRank.spec2 112) Certificates.certificate9715
+    fixSpec_sound (CFSG.SectionRank.spec2 112) CertificateChecks.KernelMC.j4Fix
   exact fixGen_nine_of_core hx hy hzx hzy hz1 hL h0 h1 h2 h3 P hP9
 
 end ONanJ4Nine

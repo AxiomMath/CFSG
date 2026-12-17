@@ -29,6 +29,7 @@ import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Arith
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.Models.Transport
 import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -236,19 +237,19 @@ theorem uc22s2112r34_deg5_inner_of_pow_five {D : Data G} {Ch : Choice2011 G}
     rw [show (Subgroup.inclusion hHN ⟨x, hx⟩ : ↥(normalizer (L : Set G))) =
       ⟨x, le_normalizer x.2⟩ from Subtype.ext rfl]
     exact uc22s2113_inducedBarInfAutHom_of_mem x.2
-  have hbφ : φ ⟨b, mem_sup_right (Subgroup.mem_zpowers b)⟩ = α := by
+  have hbφ : φ ⟨b, Subgroup.mem_sup_right (Subgroup.mem_zpowers b)⟩ = α := by
     change inducedBarInfAutHom L
-      (Subgroup.inclusion hHN ⟨b, mem_sup_right (Subgroup.mem_zpowers b)⟩) =
+      (Subgroup.inclusion hHN ⟨b, Subgroup.mem_sup_right (Subgroup.mem_zpowers b)⟩) =
         inducedBarInfAutHom L ⟨b, hbN⟩
-    rw [show (Subgroup.inclusion hHN ⟨b, mem_sup_right (Subgroup.mem_zpowers b)⟩ :
+    rw [show (Subgroup.inclusion hHN ⟨b, Subgroup.mem_sup_right (Subgroup.mem_zpowers b)⟩ :
       ↥(normalizer (L : Set G))) = ⟨b, hbN⟩ from Subtype.ext rfl]
   have hle : I ⊔ Subgroup.zpowers α ≤ φ.range := by
     refine sup_le ?_ ?_
     · rintro - ⟨x, rfl⟩
       obtain ⟨x₀, rfl⟩ := QuotientGroup.mk_surjective x
-      exact ⟨⟨x₀, mem_sup_left x₀.2⟩, hinclL x₀ (mem_sup_left x₀.2)⟩
+      exact ⟨⟨x₀, Subgroup.mem_sup_left x₀.2⟩, hinclL x₀ (Subgroup.mem_sup_left x₀.2)⟩
     · rw [Subgroup.zpowers_le]
-      exact ⟨⟨b, mem_sup_right (Subgroup.mem_zpowers b)⟩, hbφ⟩
+      exact ⟨⟨b, Subgroup.mem_sup_right (Subgroup.mem_zpowers b)⟩, hbφ⟩
   have hker_le : φ.ker.map H.subtype ≤ (CFSG.solvableRadical ↥L).map L.subtype := by
     rintro g ⟨h, hh, rfl⟩
     have hφ1 : φ h = 1 := hh
@@ -266,16 +267,16 @@ theorem uc22s2112r34_deg5_inner_of_pow_five {D : Data G} {Ch : Choice2011 G}
     have hdecomp : φ h =
         MulAut.conj (QuotientGroup.mk (s := CFSG.solvableRadical ↥L) l) * α ^ k := by
       have h1 : (⟨(h : G), h.2⟩ : ↥H) =
-          ⟨(l : G), mem_sup_left l.2⟩ * ⟨(c' : G), mem_sup_right c'.2⟩ :=
+          ⟨(l : G), Subgroup.mem_sup_left l.2⟩ * ⟨(c' : G), Subgroup.mem_sup_right c'.2⟩ :=
         Subtype.ext hlc.symm
-      have h2 : (⟨(c' : G), mem_sup_right c'.2⟩ : ↥H) =
-          ⟨b, mem_sup_right (Subgroup.mem_zpowers b)⟩ ^ k := Subtype.ext hk.symm
-      calc φ h = φ (⟨(l : G), mem_sup_left l.2⟩ * ⟨(c' : G), mem_sup_right c'.2⟩) :=
+      have h2 : (⟨(c' : G), Subgroup.mem_sup_right c'.2⟩ : ↥H) =
+          ⟨b, Subgroup.mem_sup_right (Subgroup.mem_zpowers b)⟩ ^ k := Subtype.ext hk.symm
+      calc φ h = φ (⟨(l : G), Subgroup.mem_sup_left l.2⟩ * ⟨(c' : G), Subgroup.mem_sup_right c'.2⟩) :=
             congrArg φ h1
-        _ = φ ⟨(l : G), mem_sup_left l.2⟩ * φ ⟨(c' : G), mem_sup_right c'.2⟩ :=
+        _ = φ ⟨(l : G), Subgroup.mem_sup_left l.2⟩ * φ ⟨(c' : G), Subgroup.mem_sup_right c'.2⟩ :=
             map_mul _ _ _
         _ = MulAut.conj (QuotientGroup.mk (s := CFSG.solvableRadical ↥L) l) * α ^ k := by
-              rw [hinclL l (mem_sup_left l.2), h2, map_zpow, hbφ]
+              rw [hinclL l (Subgroup.mem_sup_left l.2), h2, map_zpow, hbφ]
     have hprod : MulAut.conj (QuotientGroup.mk (s := CFSG.solvableRadical ↥L) l) * α ^ k = 1 := by
       rw [← hdecomp]
       exact hφ1
@@ -502,7 +503,7 @@ theorem uc22s2112r34_false_deg5_f2 (hKS : KFunSplit) (hKC : KFunCount) (hFC : K_
   obtain ⟨P, ψ, hψ, hperm⟩ := uc22s2112r34_exists_innerHom_permutes hZ hRN
     (fun x hx => uc22s2112r34_deg5_inner_of_pow_five hσ hH c h5π hL hp ht hX h5 h5f h5N
       (hRN hx) (c.hBM (hRB hx)) (hR5 x hx))
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT
   have hψinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro x hx

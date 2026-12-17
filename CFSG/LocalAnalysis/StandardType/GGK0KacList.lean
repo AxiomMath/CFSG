@@ -2,26 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGK0MarkedKacIface1587
 import CFSG.LocalAnalysis.StandardType.GGKacCompsSpec
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.StandardType.GGK0MarkedKacIface1587
 
 open CFSG.Assembly
-
-private theorem k0lst_getD_set_ne {l : List ℕ} {i j : ℕ} (h : i ≠ j) (a d : ℕ) :
-    (l.set i a).getD j d = l.getD j d := by
-  by_cases hj : j < l.length
-  · rw [List.getD_eq_getElem (hn := by simpa [List.length_set] using hj),
-      List.getElem_set_ne h (by simpa [List.length_set] using hj),
-      List.getD_eq_getElem (hn := hj)]
-  · have hj' : (l.set i a).length ≤ j := by simpa [List.length_set] using Nat.le_of_not_lt hj
-    rw [List.getD_eq_default _ _ hj', List.getD_eq_default _ _ (Nat.le_of_not_lt hj)]
-
-private theorem k0lst_getD_set_self {l : List ℕ} {i : ℕ} (h : i < l.length) (a d : ℕ) :
-    (l.set i a).getD i d = a := by
-  rw [List.getD_eq_getElem (hn := by simpa [List.length_set] using h)]
-  exact List.getElem_set_self (by simpa [List.length_set] using h)
 
 private theorem k0lstAct_go_length (s : List ℕ) :
     ∀ (l : List ℕ) (i : ℕ) (acc : List ℕ), (k0pAct.go s i l acc).length = acc.length := by
@@ -118,13 +105,6 @@ private theorem k0lstInv_go_getD_mem :
             ih (i + 1) (acc.set x i) hnd' hlt' k (by simpa using hk)]
           omega
 
-private theorem k0lst_map_range_getD (a : List ℕ) :
-    (List.range a.length).map (fun i => a.getD i 0) = a := by
-  apply List.ext_getElem
-  · simp
-  · intro j hj hj'
-    rw [List.getElem_map, List.getElem_range, List.getD_eq_getElem (hn := hj')]
-
 private theorem k0lst_exists_getD {n : ℕ} {a : List ℕ} (ha : a.Perm (List.range n)) {j : ℕ}
     (hj : j < n) : ∃ i, i < a.length ∧ a.getD i 0 = j := by
   have hmem : j ∈ a := ha.mem_iff.mpr (List.mem_range.mpr hj)
@@ -151,25 +131,13 @@ theorem k0pAct_getD_of_perm {n : ℕ} {a s : List ℕ} (ha : a.Perm (List.range 
   rw [k0pAct]
   simpa using h
 
-theorem k0pMul_getD (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
-    (k0pMul a b).getD i 0 = a.getD (b.getD i 0) 0 := by
-  induction b generalizing i with
-  | nil => simp at hi
-  | cons x xs ih =>
-      cases i with
-      | zero => rfl
-      | succ i =>
-          have hi' : i < xs.length := by simpa using hi
-          show (xs.map (fun j => a.getD j 0)).getD i 0 = a.getD (xs.getD i 0) 0
-          exact ih hi'
-
 theorem k0pMul_perm {n : ℕ} {a b : List ℕ} (ha : a.Perm (List.range n))
     (hb : b.Perm (List.range n)) : (k0pMul a b).Perm (List.range n) := by
   have h1 : (k0pMul a b).Perm ((List.range n).map (fun i => a.getD i 0)) := by
     rw [k0pMul]; exact hb.map _
   have h2 : (List.range n).map (fun i => a.getD i 0) = a := by
     have hlen : a.length = n := ha.length_eq.trans List.length_range
-    simpa [hlen] using k0lst_map_range_getD a
+    simpa [hlen] using map_getD_range a
   rw [h2] at h1
   exact h1.trans ha
 

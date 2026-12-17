@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -27,39 +29,14 @@ variable {K : Type} [Group K]
 theorem autFixSub_eq (x : MulAut K) : Prop126.autFixSub x = fixSubgroup x :=
   Subgroup.ext fun _ => Iff.rfl
 
-theorem lemma1314_fixSub_eq (x : MulAut K) : Lemma1314.fixSub x = fixSubgroup x :=
-  Subgroup.ext fun _ => Iff.rfl
-
 theorem fixSub_eq (x : MulAut K) : MovingAround.fixSub x = fixSubgroup x :=
   Subgroup.ext fun _ => Iff.rfl
-
-theorem fixSubgroup_conj (s : K) :
-    fixSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set K) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 end Fix
 
 section Transfer
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
-
-theorem center_transfer (hp : p.Prime) (x : MulAut K) {J : Subgroup K}
-    (hJ : GLAPComponent p (fixSubgroup x) J) :
-    GLAPComponent p (fixSubgroup (centerQuotientHom K x))
-        (J.map (QuotientGroup.mk' (Subgroup.center K))) ∧
-      Nonempty (PSimple p J ≃* PSimple p (J.map (QuotientGroup.mk' (Subgroup.center K)))) := by
-  have hπs : Function.Surjective (QuotientGroup.mk' (Subgroup.center K)) :=
-    QuotientGroup.mk'_surjective _
-  have hker : (QuotientGroup.mk' (Subgroup.center K)).ker ≤ Subgroup.center K :=
-    (QuotientGroup.ker_mk' _).le
-  have hαβ : ∀ k, QuotientGroup.mk' (Subgroup.center K) (x k) =
-      centerQuotientHom K x (QuotientGroup.mk' (Subgroup.center K) k) :=
-    fun k => (onCenterQuotient_apply_mk x k).symm
-  have hJ' := glaPComponent_map_fixSubgroup _ hker x _ hαβ hπs hp hJ
-  exact ⟨hJ', CFSG.LocalAnalysis.GLTheoremA.nonempty_pSimple_equiv_map hp _ hJ hJ'⟩
 
 omit [Finite K] in
 theorem centerQuotientHom_pow_eq_one {x : MulAut K} (hx : x ^ p = 1) :
@@ -80,7 +57,7 @@ theorem comp_transport {T Q : Type} [Group T] [Group Q] [Finite T] (hp : p.Prime
     GLAPComponent p (Subgroup.centralizer ({e s} : Set Q)) (I.map e.toMonoidHom) ∧
       Nonempty (PSimple p I ≃* PSimple p (I.map e.toMonoidHom)) := by
   have h := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp e hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv] at h
+  rw [map_centralizer_singleton_eq] at h
   exact ⟨h, ⟨CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p (e.subgroupMap I)⟩⟩
 
 end Transfer
@@ -97,7 +74,7 @@ theorem alt_chev_degree (hnl : Prop1116Design.InputAltNotLie) {r m : ℕ} (hm : 
     · exact hi.elim
   · rcases i with ⟨q, hq⟩ | ⟨n, hn⟩ | idx | s
     · exact hi.elim
-    · have hmn : m = n := Prop1116Design.alt_iso_degree hm hn (e.symm.trans g)
+    · have hmn : m = n := Prop95Iv.alt_deg_eq hm hn (e.symm.trans g)
       subst hmn
       rcases hi with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨h8, -⟩
       · exact Or.inl h5
@@ -138,26 +115,26 @@ theorem alt_family (hp : p.Prime) (hp2 : p ≠ 2) (hq : CFSG.Open.IsQuasisimple 
     intro h1
     have : x' = 1 := hτinj (by rw [← ht, h1, map_one])
     exact hx1 (congrArg Subtype.val this)
-  have hZ : IsPGroup p ↥(Subgroup.center K) := AltFacts2.isPGroup_center_of_core_eq_bot hp hO
+  have hZ : IsPGroup p ↥(Subgroup.center K) := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   have hJ₁' : GLAPComponent p (MovingAround.fixSub x) J₁ := by rwa [fixSub_eq]
   obtain ⟨h5, ⟨eA⟩⟩ := AltFacts5.component_alt hp hp2 (AltFacts5.isAltRep_of_equiv f) hZ
     (α := x) (τ := t) (fun y => hτ x' y) htp hJ₁'
   obtain ⟨eJ⟩ := hJt
-  have hmF : m = t.supportᶜ.card :=
-    Prop1116Design.alt_iso_degree hm h5 (eJ.symm.trans eA)
-  have hmod : t.supportᶜ.card ≡ n [MOD p] := by
-    have := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := t) (by rw [pow_one]; exact htp)
+  have hmF : m = t.supportFinsetᶜ.card :=
+    Prop95Iv.alt_deg_eq hm h5 (eJ.symm.trans eA)
+  have hmod : t.supportFinsetᶜ.card ≡ n [MOD p] := by
+    have := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := t) (by rw [pow_one]; exact htp)
     rwa [Fintype.card_fin] at this
-  have hsupp : t.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, Equiv.Perm.support_eq_empty_iff]
+  have hsupp : t.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty, Ne, Equiv.Perm.supportFinset_eq_empty_iff]
     exact ht1
-  have hcard : t.supportᶜ.card + t.support.card = n := by
-    have := Finset.card_compl t.support
+  have hcard : t.supportFinsetᶜ.card + t.supportFinset.card = n := by
+    have := Finset.card_compl t.supportFinset
     rw [Fintype.card_fin] at this
-    have hle : t.support.card ≤ n := by
-      simpa using Finset.card_le_univ t.support
+    have hle : t.supportFinset.card ≤ n := by
+      simpa using Finset.card_le_univ t.supportFinset
     omega
-  have hpos : 0 < t.support.card := Finset.card_pos.2 hsupp
+  have hpos : 0 < t.supportFinset.card := Finset.card_pos.2 hsupp
   rw [← hmF] at hmod hcard
   have hlt : m < n := by omega
   obtain ⟨k, hk⟩ : p ∣ n - m := (Nat.modEq_iff_dvd' hlt.le).1 hmod
@@ -215,7 +192,7 @@ theorem spor_family (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporadic
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq
   have hcen : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut (K ⧸ Subgroup.center K) inferInstance hnab name ⟨f⟩
   have hxp : x ^ p = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := by
@@ -230,7 +207,7 @@ theorem spor_family (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporadic
     rw [map_one] at hs
     exact centerQuotientHom_ne_one hq.1 hx1 hs.symm
   have hso : orderOf s = p := orderOf_eq_prime hsp hs1
-  rw [← hs, fixSubgroup_conj] at hJ'
+  rw [← hs, GLTheoremA.u42_fix_conj] at hJ'
   obtain ⟨eA⟩ := hJt
   exact (hS _ ⟨f⟩ s hso _ hJ').false (eJ.symm.trans eA)
 
@@ -341,7 +318,7 @@ theorem mul_card_alt_dvd {T : Type} [Group T] [Finite T] {p m : ℕ} (hp : p.Pri
     exact (Nat.mul_dvd_mul_right hAI p).trans h1
   ·
     have hZp : IsPGroup p ↥(Subgroup.center (PQuot p I)) :=
-      AltFacts2.isPGroup_center_of_core_eq_bot hp (glaPPrimeCore_quotient_eq_bot hp)
+      HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp (glaPPrimeCore_quotient_eq_bot hp)
     have hpZ : p ∣ Nat.card ↥(Subgroup.center (PQuot p I)) := by
       rcases hZp.card_eq_or_dvd with h1 | h1
       · exact absurd (Subgroup.eq_bot_of_card_eq _ h1) hZ
@@ -358,10 +335,6 @@ theorem centNoAlt_of_card {p m : ℕ} (hp : p.Prime) {Q : Type} [Group Q] [Finit
     CentNoAlt p m Q :=
   fun s hs _ hI => ⟨fun e => h s hs (mul_card_alt_dvd hp hs hI e)⟩
 
-theorem card_alt (m : ℕ) (hm : 2 ≤ m) : Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-
 theorem sporNoAltDown_of_not_dvd
     (hOrd : CFSG.HardMathSupport.Solomon.Coordinator.SporadicOrdersTable) {p m : ℕ} (hp : p.Prime)
     (hm : 2 ≤ m) {name : TauCeti.SporadicName}
@@ -370,7 +343,7 @@ theorem sporNoAltDown_of_not_dvd
   intro T _ _ ⟨f⟩ s hs I hI
   refine ⟨fun e => h ?_⟩
   have h1 := mul_card_alt_dvd hp hs hI e
-  rw [card_alt m hm] at h1
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m hm] at h1
   have h2 : Nat.card (Subgroup.centralizer ({s} : Set T)) ∣ Nat.card T :=
     Subgroup.card_subgroup_dvd_card _
   rw [Nat.card_congr f.toEquiv, hOrd name] at h2
@@ -381,21 +354,6 @@ end SporTools
 section Rank
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
-
-theorem center_eq_bot_of_alt {X : Type*} [Group X] {m : ℕ} (hm : 4 ≤ m)
-    (e : X ≃* alternatingGroup (Fin m)) : Subgroup.center X = ⊥ := by
-  have h2 : Subgroup.center (alternatingGroup (Fin m)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm)
-  rw [eq_bot_iff]
-  intro z hz
-  have : e z ∈ Subgroup.center (alternatingGroup (Fin m)) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz) g']
-  rw [h2, Subgroup.mem_bot] at this
-  rw [Subgroup.mem_bot]
-  exact (MulEquiv.map_eq_one_iff e).1 this
 
 theorem eq_one_of_central_of_alt (hp : p.Prime) {J : Subgroup K} {m : ℕ} (hm : 4 ≤ m)
     (e : CFSG.HardMathSupport.Solomon.LocalBalance.barOf p J ≃* alternatingGroup (Fin m)) {c : K}
@@ -409,7 +367,7 @@ theorem eq_one_of_central_of_alt (hp : p.Prime) {J : Subgroup K} {m : ℕ} (hm :
   have hq : (QuotientGroup.mk c' : CFSG.HardMathSupport.Solomon.LocalBalance.barOf p J) ∈
       Subgroup.center (CFSG.HardMathSupport.Solomon.LocalBalance.barOf p J) :=
     Subgroup.map_center_le_center (QuotientGroup.mk'_surjective _) ⟨_, hcen, rfl⟩
-  rw [center_eq_bot_of_alt hm e, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hq
+  rw [center_eq_bot_of_mulEquiv_alt hm e, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hq
   have h1 : orderOf c' ∣ Nat.card (GLAPPrimeCore p ↥J) := Subgroup.orderOf_dvd_natCard _ hq
   have h2 : orderOf c' ∣ p := orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hcp))
   have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥J)) := CFSG.pPrimeCore_coprime_card
@@ -563,23 +521,6 @@ end Classify
 
 section SevenThree
 
-theorem nonempty_center_quot_of_alt {X : Type*} [Group X] {m : ℕ} (hm : 4 ≤ m)
-    (e : X ≃* alternatingGroup (Fin m)) : Nonempty ((X ⧸ Subgroup.center X) ≃* alternatingGroup (Fin m)) := by
-  have hZ : Subgroup.center X = ⊥ := by
-    have h2 : Subgroup.center (alternatingGroup (Fin m)) = ⊥ :=
-      alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm)
-    rw [eq_bot_iff]
-    intro z hz
-    have : e z ∈ Subgroup.center (alternatingGroup (Fin m)) := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      obtain ⟨g', rfl⟩ := e.surjective g
-      rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz) g']
-    rw [h2, Subgroup.mem_bot] at this
-    rw [Subgroup.mem_bot]
-    exact (MulEquiv.map_eq_one_iff e).1 this
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
-
 @[expose] def HeNoAltSevenDown : Prop :=
   ∀ (K : Type) [Group K] [Finite K], CFSG.Open.IsQuasisimple K → GLAPPrimeCore 3 K = ⊥ →
     IsSporType .He (K ⧸ Subgroup.center K) → ∀ x : MulAut K, orderOf x = 3 →
@@ -661,7 +602,7 @@ theorem alt_of_center_odd (hq : CFSG.Open.IsQuasisimple K) {n : ℕ} (hn : 8 ≤
 theorem odd_card_center {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hO : GLAPPrimeCore p K = ⊥) :
     Odd (Nat.card (Subgroup.center K)) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, ha⟩ := (AltFacts2.isPGroup_center_of_core_eq_bot hp hO).exists_card_eq
+  obtain ⟨a, ha⟩ := (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO).exists_card_eq
   rw [ha]
   exact (hp.odd_of_ne_two hp2).pow
 
@@ -684,7 +625,7 @@ theorem i1415At_of_spor (hnl : Prop1116Design.InputAltNotLie)
     apply CFSG.LocalAnalysis.GLTheoremA.AltDown.not_coprime_card_of_glaPComponent hp hJ
     have h1 : Nat.card ↥J = Nat.card (PQuot p J) * Nat.card (GLAPPrimeCore p ↥J) :=
       Subgroup.card_eq_card_quotient_mul_card_subgroup _
-    rw [h1, Nat.card_congr eA.toEquiv, card_alt m (by omega)]
+    rw [h1, Nat.card_congr eA.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]
     refine Nat.Coprime.mul_right ?_ CFSG.pPrimeCore_coprime_card
     refine (Nat.Coprime.coprime_dvd_right (Nat.div_dvd_of_dvd (Nat.dvd_factorial (by norm_num)
       (by omega))) ?_)
@@ -692,14 +633,14 @@ theorem i1415At_of_spor (hnl : Prop1116Design.InputAltNotLie)
       have := (Nat.Prime.dvd_factorial hp).1 h
       omega
   have hy : IsPGroup p (Subgroup.zpowers y) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hyp
+    ggIsPGroup_zpowers hyp
   obtain ⟨Q, _, _, K', y', ⟨eK⟩, hnorm, hpow, hcm, hcomp⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.exists_pQuot_transfer hp hy hyN
   obtain ⟨J', hJ', ⟨eJ⟩⟩ := hcomp J hJ
   have hqP : CFSG.Open.IsQuasisimple (PQuot p K) :=
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hK
   have hq' : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm hqP
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hqP
   have hKG : CFSG.Open.IsKGroup (PQuot p K) := (hX.of_le hK.1).quotient _
   have hKG' : CFSG.Open.IsKGroup ↥K' := hKG.of_injective eK.toMonoidHom eK.injective
   have hcat : IsCatalogGroup (↥K' ⧸ Subgroup.center ↥K') :=

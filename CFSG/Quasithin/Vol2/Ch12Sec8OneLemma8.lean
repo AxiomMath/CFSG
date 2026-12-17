@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4
 public import CFSG.Quasithin.Background.G2L2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -16,6 +15,7 @@ public import CFSG.Quasithin.H13.LinearOrders
 public import CFSG.Quasithin.H13.StatementsVocab
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +50,7 @@ theorem le_centralizer_normalizer_of_card_eq_two {D : Subgroup G} (hD : Nat.card
     have h2 : g * d * g⁻¹ ≠ 1 := fun h => hd1 (by
       have := congrArg (fun x => g⁻¹ * x * g) h
       simpa [mul_assoc] using this)
-    have e := SteinbergBS.eq_of_card_le_two hD.le h1 hd h2 hd1
+    have e := eq_of_mem_of_card_le_two hD.le h1 hd h2 hd1
     calc g * d = (g * d * g⁻¹) * g := by group
       _ = d * g := by rw [e]
 
@@ -170,7 +170,7 @@ theorem exists_extraspecial_sup_centerOf {U D : Subgroup G} (hU : IsPGroup 2 U) 
     simp only [Subgroup.coe_mul]
     exact Subgroup.mem_centralizer_iff.1 (hDc (Subgroup.mem_subgroupOf.1 hx)) y (hU₀U y.2)
   have hext : IsExtraspecialPGroup 2 ↥U₀ :=
-    CFSG.RankThree.PartOne.PlaneCommuting.isExtraspecialPGroup_of_pairing hU₀p
+    RonanF95.isExtraspecial_of_pairing hU₀p
       (Z := D.subgroupOf U₀) ?_ hZc' ?_ ?_ ?_ ?_
   · refine ⟨U₀, hU₀U, hext, ?_, hU₀sup, hinf⟩
     have hΦ : frattini ↥U₀ = D.subgroupOf U₀ := le_antisymm hΦD (hext.2.2.1 ▸ hZc')

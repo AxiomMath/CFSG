@@ -10,16 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.L29GW
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local CFSG.GorensteinWalter
 
-theorem pPrimeCore_eq_bot_of_normal {D : Type} [Group D] [Finite D] (hO : pPrimeCore 2 D = ⊥)
-    (M : Subgroup D) [M.Normal] : pPrimeCore 2 ↥M = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [pPrimeCore_eq_bot_iff] at hO
-  have hN : ((pPrimeCore 2 ↥M).map M.subtype).Normal := inferInstance
-  have h := hO _ hN (by
-    rw [Subgroup.card_map_of_injective M.subtype_injective]
-    exact pPrimeCore_coprime_card)
-  exact (Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective).1 h
-
 theorem isSolvable_of_cyclic_sylow_two {M : Type} [Group M] [Finite M] (S : Sylow 2 M)
     (hS : IsCyclic ↥S) : Group.IsSolvable M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

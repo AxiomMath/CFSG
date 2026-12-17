@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangCover
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangI5Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,7 +79,7 @@ theorem fixed_of_perfect_fixed {L : Type} [Group L] (β : MulAut L)
     have hβa : β a = a * (a⁻¹ * β a) := by group
     have hβb : β b = b * (b⁻¹ * β b) := by group
     rw [map_commutatorElement, hβa, hβb]
-    exact commutatorElement_mul_central_mul_central (hdisp a ha) (hdisp b hb)
+    exact commutatorElement_mul_center (hdisp a ha) (hdisp b hb)
   have hmap : P.map π = J := Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) J
   have hJmap : (⁅P, P⁆).map π = J := by
     rw [Subgroup.map_commutator, hmap, hJ]
@@ -186,7 +187,7 @@ theorem exists_elemAbelian_of_perfect_fixed_subgroup {L : Type} [Group L] [Finit
   have : Finite P := inferInstance
   obtain ⟨EP, -, hEPab, m, hEPcard, hm⟩ :=
     exists_elemAbelian_of_le_pRank (⊤ : Subgroup P) (hrank P π' hπ's hker h3)
-  refine ⟨EP.map P.subtype, ?_, isElemAbelian_map_of_injective _ hEPab, m, ?_, hm⟩
+  refine ⟨EP.map P.subtype, ?_, SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hEPab, m, ?_, hm⟩
   · rintro _ ⟨x, -, rfl⟩
     exact fixed_of_perfect_fixed β (fun z hz => apply_eq_of_mem_center_of_card_three β hβ3 hZ hz) hJ hfix
       x x.2

@@ -22,7 +22,7 @@ theorem gen_get {g y : ℕ} (hg : g < 2) (hy : y < 3510) : (indM22Gen g)[y]! = f
   have h := CFSG.KC.Misc.HexFlat.hexTable3_sound IG.all g hg
   rw [← IG.eq] at h
   change (hexTable3 3510 (3510 * g) indM22GenHex)[y]! = _
-  rw [h, CFSG.KS.Raw.Orb.unpack_get hy, pg_eq]
+  rw [h, CFSG.KS.SporSch.unpack_getT hy, pg_eq]
 
 theorem gen2_get {g y : ℕ} (hg : g < 2) (hy : y < 3510) :
     (indM22Gen g)[y]! = fget (gen2 (IG.F 0) (IG.F 1) g) y 12 := by
@@ -204,12 +204,12 @@ theorem hex1 {s : String} {i : ℕ} (n : ℕ) (hi : i < n) :
 theorem sig_get {i : ℕ} (hi : i < 1540) : (hexTable3 1 i indSigmaHex)[0]! = fget (ISg.F 0) i 12 := by
   have h := CFSG.KC.Misc.HexFlat.hexTable3_sound ISg.all 0 (by norm_num)
   rw [← ISg.eq, Nat.mul_zero] at h
-  rw [hex1 1540 hi, h, CFSG.KS.Raw.Orb.unpack_get hi, pg_eq]
+  rw [hex1 1540 hi, h, CFSG.KS.SporSch.unpack_getT hi, pg_eq]
 
 theorem tau_get {i : ℕ} (hi : i < 2464) : (hexTable3 1 i indTauHex)[0]! = fget (ITa.F 0) i 12 := by
   have h := CFSG.KC.Misc.HexFlat.hexTable3_sound ITa.all 0 (by norm_num)
   rw [← ITa.eq, Nat.mul_zero] at h
-  rw [hex1 2464 hi, h, CFSG.KS.Raw.Orb.unpack_get hi, pg_eq]
+  rw [hex1 2464 hi, h, CFSG.KS.SporSch.unpack_getT hi, pg_eq]
 
 theorem indSigma_eq :
     indSigma = (List.range 770).map fun i => (fget (ISg.F 0) i 12, fget (ISg.F 0) (770 + i) 12) := by

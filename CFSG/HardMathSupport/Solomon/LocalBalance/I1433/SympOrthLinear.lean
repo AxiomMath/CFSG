@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -137,23 +138,19 @@ section LowRank
 
 variable {E U ι : Type*} [Field E] [AddCommGroup U] [Module E U]
 
-theorem gl_apply_inv_apply (g : LinearMap.GeneralLinearGroup E U) (x : U) :
-    (g : Module.End E U) (((g⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) x) = x := by
-  rw [← mul_apply_eq_comp, Units.mul_inv]; rfl
-
 theorem commutator_pseudoReflection_apply (g h : LinearMap.GeneralLinearGroup E U) (φ : U →ₗ[E] E)
     (v : U) (hh : ∀ x, (h : Module.End E U) x = x + φ x • v) (x : U) :
     ∃ c₁ c₂ : E, ((g * h * g⁻¹ * h⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) x - x =
       c₁ • v + c₂ • (g : Module.End E U) v := by
   set y : U := ((h⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) x with hy
-  have hhy : (h : Module.End E U) y = x := gl_apply_inv_apply h x
+  have hhy : (h : Module.End E U) y = x := gl_apply_inv_apply' h x
   refine ⟨-φ y, φ (((g⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) y), ?_⟩
   have h1 : y + φ y • v = x := by rw [← hh y]; exact hhy
   have h2 : ((g * h * g⁻¹ * h⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) x =
       (g : Module.End E U) ((h : Module.End E U)
         (((g⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) y)) := by
     simp [Units.val_mul, hy]
-  rw [h2, hh, map_add, map_smul, gl_apply_inv_apply g y]
+  rw [h2, hh, map_add, map_smul, gl_apply_inv_apply' g y]
   rw [← h1]
   module
 

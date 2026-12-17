@@ -35,8 +35,6 @@ theorem decP_keyP {x : Array ℕ} (hx : PermArr x = true) : decP (keyP x) = x :=
     simp only [decP, List.getElem_toArray, List.getElem_map, List.getElem_range]
     rw [fget_keyP hx (by simpa [decP] using h1), getElem!_pos x i h2]
 
-theorem orN_succ' (m : ℕ) (f : ℕ → ℕ) : orN (m + 1) f = Nat.lor (f m) (orN m f) := rfl
-
 theorem packL_append (w x : ℕ) : ∀ L : List ℕ,
     packL w (L ++ [x]) = packL w L ||| (x <<< (w * L.length))
   | [] => by
@@ -55,7 +53,7 @@ theorem packF_eq (f : ℕ → ℕ) : ∀ m, orN m (fun i => Nat.shiftLeft (f i) 
     packL 5 ((List.range m).map f)
   | 0 => rfl
   | m + 1 => by
-    rw [orN_succ', packF_eq f m, List.range_succ, List.map_append, List.map_cons, List.map_nil,
+    rw [CertificateChecks.Batch3056.orN_succ, packF_eq f m, List.range_succ, List.map_append, List.map_cons, List.map_nil,
       packL_append, List.length_map, List.length_range]
     change f m <<< (5 * m) ||| _ = _
     rw [Nat.or_comm]

@@ -133,3 +133,20 @@ theorem levelSubgroup_eq_pointwise_stabilizer {n : ℕ} (Q : RawSchreierDatum n)
   exact Q.mem_levelSubgroup_iff hQ i hi g
 
 end CFSG.Certificates.RawSchreierDatum
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoRu.HypOne
+open CFSG.Certificates
+
+public theorem eq_one_of_fix_base {n : ℕ} {Q : RawSchreierDatum n} (hQ : ValidSchreier Q)
+    {g : Equiv.Perm (Fin n)} (hg : g ∈ Q.originalSubgroup) (hfix : ∀ b ∈ Q.base.toList, g b = b) :
+    g = 1 := by
+  have hmem : g ∈ Q.levelSubgroup Q.baseCount := by
+    rw [Q.mem_levelSubgroup_iff hQ Q.baseCount le_rfl]
+    refine ⟨hg, fun b hb => hfix b ?_⟩
+    rwa [List.take_of_length_le (by simp)] at hb
+  rw [Q.levelSubgroup_terminal_eq_bot hQ] at hmem
+  exact hmem
+
+end CFSG.EvenSporadicStandard.TwoRu.HypOne

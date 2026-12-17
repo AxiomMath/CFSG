@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -19,7 +22,7 @@ section RootData
 variable {S : Type} [Group S] {ψ : ↥(kGenIn V H) →* S} {ρ : ↥H →* MulAut S}
   {R Sy : Subgroup S} {e : ℕ}
 
-private theorem wc85fx_map_rho_barSub (D : RootData V H T S ψ ρ R Sy e) {a : G} (ha : a ∈ H)
+public theorem wc85fx_map_rho_barSub (D : RootData V H T S ψ ρ R Sy e) {a : G} (ha : a ∈ H)
     {A : Subgroup G} (_hA : A ≤ kGenIn V H) :
     Subgroup.map (ρ ⟨a, ha⟩).toMonoidHom (barSub (kGenIn V H) ψ A) =
       barSub (kGenIn V H) ψ (conjSubgroup A a⁻¹) := by
@@ -49,23 +52,6 @@ private theorem wc85fx_map_rho_barSub (D : RootData V H T S ψ ρ R Sy e) {a : G
       mem_barSub.mpr ⟨_, hk', rfl⟩, ?_⟩
     exact D.act ⟨a, ha⟩ ⟨a⁻¹ * (k : G) * a, hk'K⟩ k
       (by simp only [Subgroup.coe_inv]; group)
-
-private theorem wc85fx_eq_one_of_mem_center_of_sq_eq_one {Y : Type} [Group Y] [Finite Y]
-    (hodd : Odd (Nat.card (Subgroup.center Y))) {z : Y}
-    (hz : z ∈ Subgroup.center Y) (hz2 : z * z = 1) : z = 1 := by
-  have hz2' : z ^ 2 = 1 := by rwa [pow_two]
-  have hdvd : orderOf z ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hz2'
-  have hodd' : Odd (orderOf z) := by
-    rw [← Subgroup.orderOf_mk z hz]
-    exact hodd.of_dvd_nat (orderOf_dvd_natCard (⟨z, hz⟩ : Subgroup.center Y))
-  have hle : orderOf z ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have hge : 1 ≤ orderOf z := orderOf_pos z
-  have h1 : orderOf z = 1 := by
-    rcases Nat.eq_or_lt_of_le hle with h | h
-    · rw [h] at hodd'
-      norm_num at hodd'
-    · omega
-  exact orderOf_eq_one_iff.mp h1
 
 omit [Finite G] in
 private theorem wc85fx_barSub_mem_center_iff {K N : Subgroup G} {Y : Type} [Group Y]
@@ -135,7 +121,7 @@ theorem wc85fx_conjSubgroup_eq_of_barSub_eq (D : RootData V H T S ψ ρ R Sy e) 
     have hkC : (k : G) ∈ centerPre (kGenIn V H) (eCentSet V H T) := (D.ker k).mp hψk
     exact (wc85fx_barSub_mem_center_iff hφ₀ k).mpr (by simpa only [eCentSet] using hkC)
   have hinv : ∀ z ∈ π.ker, z * z = 1 → z = 1 := fun z hz hz2 =>
-    wc85fx_eq_one_of_mem_center_of_sq_eq_one (odd_card_center_bar hts) (hcen z hz) hz2
+    HardMathSupport.Meierfrankenfeld.Proving.eq_one_of_mem_center_of_mul_self (odd_card_center_bar hts) (hcen z hz) hz2
   have hstep : ∀ {b b' : G}, barSub (kGenIn V H) ψ (conjSubgroup V b) ≤
       barSub (kGenIn V H) ψ (conjSubgroup V b') →
       barSub (kGenIn V H) φ₀ (conjSubgroup V b) ≤
@@ -146,10 +132,10 @@ theorem wc85fx_conjSubgroup_eq_of_barSub_eq (D : RootData V H T S ψ ρ R Sy e) 
       hleψ (mem_barSub.mpr ⟨k, hkA, rfl⟩)
     obtain ⟨k', hkA', hk'ψ⟩ := mem_barSub.mp hψk
     have hk2 : k * k = 1 := Subtype.ext (by
-      have h := (isElemAbelian_conjSubgroup' D.hyp.elemAbelian b).2 (k : G) hkA
+      have h := (Quasithin.conjSubgroup_isElemAbelian D.hyp.elemAbelian b).2 (k : G) hkA
       simpa [pow_two] using h)
     have hk'2 : k' * k' = 1 := Subtype.ext (by
-      have h := (isElemAbelian_conjSubgroup' D.hyp.elemAbelian b').2 (k' : G) hkA'
+      have h := (Quasithin.conjSubgroup_isElemAbelian D.hyp.elemAbelian b').2 (k' : G) hkA'
       simpa [pow_two] using h)
     have ht : φ₀ k * φ₀ k = 1 := by rw [← map_mul, hk2, map_one]
     have hs : φ₀ k' * φ₀ k' = 1 := by rw [← map_mul, hk'2, map_one]
@@ -172,7 +158,7 @@ theorem wc85fx_exists_conjSubgroup_le_T_barSub_eq (D : RootData V H T S ψ ρ R 
   have hW0K : conjSubgroup V (k : G) ≤ kGenIn V H :=
     conjSubgroup_le_kGenIn_of_mem_H D.hyp D.eq_sup hkH
   have hbar0 : barSub (kGenIn V H) ψ (conjSubgroup V (k : G)) = X := by
-    rw [barSub_conjSubgroup ψ V k, D.root, hk]
+    rw [DichCfg.w16q_barSub_conjSubgroup ψ V k, D.root, hk]
     exact hs.symm
   have hW0Y : conjSubgroup V (k : G) ≤ barPre (kGenIn V H) ψ Sy := by
     intro w hw
@@ -182,8 +168,8 @@ theorem wc85fx_exists_conjSubgroup_le_T_barSub_eq (D : RootData V H T S ψ ρ R 
     rw [hbar0] at hmem
     exact hX.2 hmem
   have hW0p : IsPGroup 2 (conjSubgroup V (k : G)) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
-      (isElemAbelian_conjSubgroup' D.hyp.elemAbelian k)
+    G92.isPGroup_two_of_elem
+      (Quasithin.conjSubgroup_isElemAbelian D.hyp.elemAbelian k)
   have hSylK : IsSylowIn 2 (T ⊓ kGenIn V H) (kGenIn V H) :=
     D.hyp.sylow_H.inf_normal (kGenIn_le_H D.hyp.le_H)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (kGenIn_le_H D.hyp.le_H)).mpr
@@ -239,7 +225,7 @@ theorem wc85fx_exists_conjSubgroup_le_T_barSub_eq (D : RootData V H T S ψ ρ R 
     rw [h1]
     exact conjSubgroup_le_of_le (hcT.trans inf_le_left) (T.inv_mem htT)
   have hbar_a : barSub (kGenIn V H) ψ (conjSubgroup V ((k : G) * (k' : G))) = X := by
-    rw [ha_eq, barSub_conjSubgroup ψ (conjSubgroup V (k : G)) k', hbar0]
+    rw [ha_eq, DichCfg.w16q_barSub_conjSubgroup ψ (conjSubgroup V (k : G)) k', hbar0]
     have hψk' : ψ k' = 1 := by
       have hk'eq : k' = (⟨c, hcK⟩ : ↥(kGenIn V H)) * t⁻¹ := Subtype.ext (by rfl)
       rw [hk'eq, map_mul, map_inv, htψ, mul_inv_cancel]

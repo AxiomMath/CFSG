@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

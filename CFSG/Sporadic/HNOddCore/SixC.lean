@@ -1,15 +1,8 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.SixB
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2092
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 
@@ -21,16 +14,10 @@ open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native CFSG.Monster.B.Co2.Native
 open CFSG.Certificates CFSG.Certificates.Native Equiv
 
-theorem pinvs_get {n : ℕ} {S : Array (Array ℕ)} {s : ℕ} (hs : s < S.size) :
-    (pinvs n S)[s]! = pinvCand n S[s]! := by
-  rw [pinvs, getElem!_pos _ s (by simpa using hs), Array.getElem_map, ← getElem!_pos S s hs]
-
-theorem om0Gens_size : om0Gens.size = 12 := six_parts.1
-
 theorem prep_om0_inv
     {s : ℕ} (hs : s < 12) :
     PRep 1100 (pinvs 1100 om0Gens)[s]! (om0Perm s)⁻¹ := by
-  rw [pinvs_get (by rw [om0Gens_size]; exact hs)]
+  rw [KS.HNArr.pinvs_get (by rw [ComponentClassification.RankTwoSporadic.HN.om0Gens_size]; exact hs)]
   exact prep_inv_of_pisInv (prep_om0 hs) (six_parts.2.1 s hs)
 
 theorem word_spec
@@ -43,13 +30,13 @@ theorem a_spec :
     ∃ σ ∈ phi6.range, PRep 1100 aArr σ := by
   rw [aArr_eq]
   obtain ⟨σ, hσ, hp⟩ := word_spec six_parts.2.2.1
-  exact ⟨σ ^ SixData.ea, pow_mem hσ _, prep_ppowN hp _⟩
+  exact ⟨σ ^ SixData.ea, pow_mem hσ _, HNSchreier.prep_ppow_of_rep hp _⟩
 
 theorem b_spec :
     ∃ σ ∈ phi6.range, PRep 1100 bArr σ := by
   rw [bArr_eq]
   obtain ⟨σ, hσ, hp⟩ := word_spec six_parts.2.2.2.1
-  exact ⟨σ ^ SixData.eb, pow_mem hσ _, prep_ppowN hp _⟩
+  exact ⟨σ ^ SixData.eb, pow_mem hσ _, HNSchreier.prep_ppow_of_rep hp _⟩
 
 @[expose] def aD : Perm (Fin 1100) := Monster.B.Co2.permOfArr 1100 aArr
 
@@ -95,14 +82,14 @@ theorem aD_ne_one :
 
 theorem bD_pow :
     bD ^ 5 = 1 :=
-  eq_of_peq (prep_ppowN prep_bD 5) prep_pid six_parts.2.2.2.2.2.2.1
+  eq_of_peq (HNSchreier.prep_ppow_of_rep prep_bD 5) prep_pid six_parts.2.2.2.2.2.2.1
 
 theorem bD_ne_one :
     bD ≠ 1 := ne_of_peq_false prep_bD prep_pid six_parts.2.2.2.2.2.2.2.1
 
 theorem abD_pow :
     (aD * bD) ^ 11 = 1 :=
-  eq_of_peq (prep_ppowN (prep_pcomp prep_aD prep_bD) 11) prep_pid
+  eq_of_peq (HNSchreier.prep_ppow_of_rep (prep_pcomp prep_aD prep_bD) 11) prep_pid
     six_parts.2.2.2.2.2.2.2.2.1
 
 theorem abD_ne_one :

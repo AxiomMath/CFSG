@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec1Frobenius
 import CFSG.RankThree.GF2n.Stroth80.Sec41Alg
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -52,10 +55,10 @@ theorem perfect_centralizes_of_semilinAct {N Y P : Subgroup G} (hS : SemilinAct 
     rw [key, map_mul, mul_assoc]
     rfl
   let sgm : ↥N →* (K ≃+* K) := MonoidHom.mk' σ hσmul
-  have : IsMulCommutative (K ≃+* K) := (Stroth80.isCyclic_ringEquiv K).isMulCommutative
+  have : IsMulCommutative (K ≃+* K) := (isCyclic_ringEquiv K).isMulCommutative
   have : Group.IsPerfect ↥P := hP
   have hσ1 : ∀ (p : G) (hp : p ∈ P), σ ⟨p, hPN hp⟩ = 1 := fun p hp =>
-    Stroth80.hom_eq_one_of_perfect_of_comm (fun a b => Std.Commutative.comm (op := (· * ·)) a b)
+    hom_eq_one_of_perfect_of_comm (fun a b => Std.Commutative.comm (op := (· * ·)) a b)
       (sgm.comp (Subgroup.inclusion hPN)) ⟨p, hp⟩
   let lam : ↥P →* Kˣ := MonoidHom.mk' (fun p : ↥P => a ⟨(p : G), hPN p.2⟩) (fun p p' => by
     apply Units.ext
@@ -64,7 +67,7 @@ theorem perfect_centralizes_of_semilinAct {N Y P : Subgroup G} (hS : SemilinAct 
     exact this)
   intro p hp y hy
   have ha1 : a ⟨p, hPN hp⟩ = 1 :=
-    Stroth80.hom_eq_one_of_perfect_of_comm (fun a b => mul_comm a b) lam ⟨p, hp⟩
+    hom_eq_one_of_perfect_of_comm (fun a b => mul_comm a b) lam ⟨p, hp⟩
   let z : ↥Y := ⟨y, hy⟩
   let w : ↥Y := ⟨p * y * p⁻¹, hN p (hPN hp) y hy⟩
   have h1 := hasig ⟨p, hPN hp⟩ z w rfl

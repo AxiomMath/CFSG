@@ -50,7 +50,7 @@ theorem kf1_pointwise
     ·
       obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hG2
       have hcX : IsCyclic (Outer X) :=
-        isCyclic_outer_of_mulEquiv e (hGtwo K n hK)
+        LocalAnalysis.GLTheoremA.KDRank3SmallF3.isCyclic_outer_of_equiv e (hGtwo K n hK)
       exact ⟨outTwoAbelian_of_outTwoCyclic (outTwoCyclic_of_isCyclic_outer hcX),
         fun _ => outTwoCyclic_of_isCyclic_outer hcX⟩
     ·

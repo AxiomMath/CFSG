@@ -88,18 +88,6 @@ public def Theorem4bLemma311Output
         t • theorem4bSection7Base = beta ∧
         t • beta = theorem4bSection7Base)
 
-theorem rightConjugateSet_comp_section7
-    {G : Type*} [Group G] (K : Set G) (a b : G) :
-    rightConjugateSet (rightConjugateSet K a) b =
-      rightConjugateSet K (a * b) := by
-  ext y
-  constructor
-  · rintro ⟨x, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, by simp [rightConjugateElem, mul_assoc]⟩
-  · rintro ⟨k, hk, rfl⟩
-    refine ⟨rightConjugateElem k a, ⟨k, hk, rfl⟩, ?_⟩
-    simp [rightConjugateElem, mul_assoc]
-
 theorem Theorem4bSixA.invertedSet_rightConjugate_z_section7
     {X : Type u} [Group X] [Finite X] {M : Subgroup X}
     (d : Theorem4bSixA M) :
@@ -353,7 +341,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_le
         (theorem4bSection7Base (X := X) (M := M)) =
           theorem4bSection7Base (X := X) (M := M) := by
       apply MulAction.mem_stabilizer_iff.mp
-      rw [baseCoset_stabilizer]
+      rw [MulAction.stabilizer_quotient]
       exact d.data.hzM
     have huBase : u • theorem4bSection7Base = d.data.z • beta := by
       simp [u, rightConjugateElem, d.data.hz.inv_eq_self,
@@ -361,7 +349,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_le
     have hCbase : Subgroup.centralizer d.data.invertedSet ≤
         MulAction.stabilizer X
           (theorem4bSection7Base (X := X) (M := M)) := by
-      simpa [theorem4bSection7Base, baseCoset_stabilizer] using hC
+      simpa [theorem4bSection7Base, MulAction.stabilizer_quotient] using hC
     have hCzBeta :
         Subgroup.centralizer (rightConjugateSet d.data.invertedSet u) ≤
           MulAction.stabilizer X (d.data.z • beta) := by
@@ -372,7 +360,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_le
           theorem4bSection7Base beta ≤ E := by
       intro x hx
       have hxM : x ∈ M := by
-        rw [← baseCoset_stabilizer M]
+        rw [← MulAction.stabilizer_quotient M]
         exact hx.1.2
       exact ⟨⟨hxM, hx.2⟩, hCzBeta hx.1.1⟩
     let g : X := t * d.data.z
@@ -402,7 +390,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_le
         _ = rightConjugateSet
               (rightConjugateSet d.data.invertedSet d.data.z)
               (t * d.data.z) :=
-                (rightConjugateSet_comp_section7
+                (PFchapter1section3.lemma_2_rightConjugateSet_comp
                   d.data.invertedSet d.data.z (t * d.data.z)).symm
         _ = rightConjugateSet d.data.invertedSet (t * d.data.z) := by
               rw [hKz]
@@ -741,14 +729,14 @@ public theorem theorem4b_lemma311_output_of_source
       have hfix : h • alphaH = alphaH :=
         MulAction.mem_stabilizer_iff.mp hh
       have hfixX : (h : X) • alpha = alpha := congrArg Subtype.val hfix
-      rw [← baseCoset_stabilizer M]
+      rw [← MulAction.stabilizer_quotient M]
       exact MulAction.mem_stabilizer_iff.mpr hfixX
     · intro hh
       apply MulAction.mem_stabilizer_iff.mpr
       apply Subtype.ext
       have hmem : (h : X) ∈ MulAction.stabilizer X alpha := by
         dsimp [alpha]
-        rw [baseCoset_stabilizer]
+        rw [MulAction.stabilizer_quotient]
         exact hh
       exact MulAction.mem_stabilizer_iff.mp hmem
   have hYproper : YH ≠ ⊤ := by
@@ -959,7 +947,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_not_le
           theorem4bSection7Base (X := X) (M := M) := by
       intro a ha
       apply MulAction.mem_stabilizer_iff.mp
-      rw [baseCoset_stabilizer]
+      rw [MulAction.stabilizer_quotient]
       exact d.data.hWM ((d.data.mem_invertedSet_iff a).mp ha).1
     have hqX : (q : X) • theorem4bSection7Base = beta := hq
     calc
@@ -994,7 +982,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_not_le
         (MulAction.mem_stabilizer_iff.mp hx.1.2)
         (MulAction.mem_stabilizer_iff.mp hx.2)
         _ hbase
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact hxbase
   refine ⟨Gamma, hGammaK, hbase, hcard, hzGamma, ?_, ?_⟩
   · intro beta gamma hbeta hgamma hne
@@ -1035,7 +1023,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition74_of_centralizer_not_le
           (MulAction.mem_stabilizer_iff.mp hx.2)
           _ hbase
       have hxM : x ∈ M := by
-        rw [← baseCoset_stabilizer M]
+        rw [← MulAction.stabilizer_quotient M]
         exact hxbase
       have hzbetaGamma : d.data.z • beta ∈ Gamma :=
         hzGammaForward beta hbeta
@@ -1189,7 +1177,7 @@ public theorem IsStronglyEmbedded.theorem4b_proposition72_theta_chain_of_prop74
       (theorem4bSection7Base (X := X) (M := M)) =
       theorem4bSection7Base (X := X) (M := M) := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact d.data.hzM
   have hzMoves : d.data.z • beta ≠ beta := by
     intro hzBeta
@@ -1219,7 +1207,7 @@ public theorem IsStronglyEmbedded.theorem4b_proposition72_theta_chain_of_prop74
     intro x hx
     apply hpairK1E
     exact ⟨⟨hx.2, by simpa [theorem4bSection7Base,
-      baseCoset_stabilizer] using hx.1.1⟩, hx.1.2⟩
+      MulAction.stabilizer_quotient] using hx.1.1⟩, hx.1.2⟩
   have hED := hM.theorem4b_lemma76 d.data hbetaNe t hK1E hcent
   let beta1 : conjugateCosetSpace M := g • beta
   have hbeta1Gamma : beta1 ∈ Gamma := by

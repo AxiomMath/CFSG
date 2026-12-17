@@ -6,6 +6,7 @@ public meta import CFSG.GH74.KGroups.A6
 public import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
 public import CFSG.Certificates.Kernel.Census.CatFacts.PkWordSound
 public import Certificates.Kernel.Census.CatFacts.C2006K
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -150,7 +151,7 @@ theorem diag2006_of(A P I O : List V10) (hI : diagI2006 A = I) (hO : diagO2006 A
   have e : diagK2006 A P = forceL (diagI2006 A) fun I => forceL (diagO2006 A) fun O =>
       I.all (diagX2006 P O) := rfl
   rw [forceL_eq, forceL_eq, e, forceL_eq, forceL_eq, hI, hO]
-  refine all_of_chunks _ _ 28 4 hlen fun j hj => ?_
+  refine CFSG.all_of_keyChunks _ _ 28 4 hlen fun j hj => ?_
   have hj' := h j hj
   rwa [forceL_eq, forceL_eq, forceL_eq, diagC2006] at hj'
 
@@ -175,7 +176,7 @@ theorem inner2006_of (A P N X : List V10) (hN : innerN2006 A = N) (hX : innerI20
     funext x
     simp only [innerX2006, centrev2006]
   rw [forceL_eq, forceL_eq, e, forceL_eq, hN, hX]
-  refine all_of_chunks _ _ 24 2 hlen fun j hj => ?_
+  refine CFSG.all_of_keyChunks _ _ 24 2 hlen fun j hj => ?_
   have hj' := h j hj
   rwa [forceL_eq, forceL_eq, forceL_eq, forceL_eq, innerC2006] at hj'
 

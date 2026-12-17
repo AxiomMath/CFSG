@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.Quasithin.EmptyFaithful.S153QPA1
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27E
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

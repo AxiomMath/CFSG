@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46TE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_conj_B_of_mem_E₁ {j : X} (hj : j ∈ S.E S.y) :
   obtain ⟨g, hgC, -, hgz, hgy, hgk⟩ := S.d_y
   have hgt : g * t * g⁻¹ = t := by rw [mem_centralizer_singleton_iff.mp hgC, mul_inv_cancel_right]
   have hyR := S.y_mem
-  rcases conj_mem_of_cycle (z_sq S) S.y_sq (t_sq' (A := A)) (k_sq S) (z_comm_y S) (z_comm_t S)
+  rcases conj_mem_of_cycle (KD7.z_sq S) S.y_sq (L2K.t_sq (A := A)) (k_sq S) (z_comm_y S) (z_comm_t S)
       (z_comm_k S) (comm_t hyR.1) (k_comm_R S hyR).symm (k_comm_t S).symm hgz hgy hgt hgk
       (show j ∈ closure ({S.z, S.y, t, S.k} : Set X) from hj) with h | h | h
   · exact ⟨1, one_mem _, by rw [one_mul, inv_one, mul_one]; exact h⟩
@@ -128,7 +129,7 @@ theorem exists_conj_B_of_mem_E₂ {j : X} (hj : j ∈ S.E (S.x * S.y)) :
   have hj' : j ∈ closure ({S.z, S.x * S.y, t, S.z * S.k} : Set X) := by
     rw [closure_zk_eq]
     exact hj
-  rcases conj_mem_of_cycle (z_sq S) (xy_sq S) (t_sq' (A := A)) hzk2 (z_comm_xy S) (z_comm_t S)
+  rcases conj_mem_of_cycle (KD7.z_sq S) (xy_sq S) (L2K.t_sq (A := A)) hzk2 (z_comm_xy S) (z_comm_t S)
       hzzk (comm_t hxyR.1) hxyzk htzk hgz hgy hgt hgk hj' with h | h | h <;>
     rw [closure_zk_eq_B] at h
   · exact ⟨1, one_mem _, by rw [one_mul, inv_one, mul_one]; exact h⟩
@@ -148,7 +149,7 @@ theorem mem_E_of_mem_TE {j : X} (hj : j ∈ S.TE) (hj2 : j ^ 2 = 1) :
 theorem exists_conj_B_or_out {i : X} (hi : i ∈ centralizer ({t} : Set X)) (hi2 : i ^ 2 = 1) :
     ∃ g ∈ centralizer ({t} : Set X),
       g * i * g⁻¹ ∈ S.B ∨ (g * i * g⁻¹ ∈ A.T ∧ g * i * g⁻¹ ∉ S.TE) := by
-  obtain ⟨h, hh, hhT⟩ := exists_conj_le_T (A := A) (isPGroup_zpowers_of_sq hi2)
+  obtain ⟨h, hh, hhT⟩ := exists_conj_le_T (A := A) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hi2)
     (zpowers_le.mpr hi)
   have hjT : h * i * h⁻¹ ∈ A.T := hhT ⟨i, mem_zpowers i, rfl⟩
   have hj2 : (h * i * h⁻¹) ^ 2 = 1 := by rw [conj_pow, hi2]; group

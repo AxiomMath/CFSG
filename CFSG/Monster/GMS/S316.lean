@@ -4,6 +4,7 @@ public import CFSG.Monster.GMS.S347
 public import CFSG.Monster.GMS.Leech.OddLift
 public import CFSG.Monster.GMS.Leech.TypeUniqueSystem
 public import CFSG.Monster.GMS.Facts.Co1TwoB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ theorem two_pow_twelve_le_ncard_co1Fix {g : Co1} (hg : g * g = 1) :
   let T : Module.End (ZMod 2) (Fin 24 → ZMod 2) := co1Act g - (1 : Module.End (ZMod 2) _)
   have hT : ∀ x, T x = co1Act g x + x := fun x => by
     simp only [T, LinearMap.sub_apply, one_apply_eq_self]
-    exact Leech.sub_eq_add _ _
+    exact sub_eq_add2 _ _
   have hker : (co1Fix g) = (LinearMap.ker T : Set (Fin 24 → ZMod 2)) := by
     ext v
     simp only [co1Fix, Set.mem_ofPred_eq, SetLike.mem_coe, LinearMap.mem_ker, hT]

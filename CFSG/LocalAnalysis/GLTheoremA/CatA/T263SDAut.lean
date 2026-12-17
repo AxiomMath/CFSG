@@ -44,7 +44,7 @@ theorem sd_center_two_trivial {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Type
     (hG : GLAPPrimeCore p G = ⊥) {z : G} (hz : z ∈ Subgroup.center G) {k : ℕ}
     (hzk : z ^ (2 ^ k) = 1) : z = 1 := by
   have hpg : IsPGroup p (Subgroup.center G) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot hp hG
+    HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hG
   obtain ⟨m, hm⟩ := hpg ⟨z, hz⟩
   have hm' : z ^ (p ^ m) = 1 := congrArg Subtype.val hm
   have h1 : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hzk
@@ -54,27 +54,6 @@ theorem sd_center_two_trivial {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Type
   have h3 : orderOf z ∣ Nat.gcd (2 ^ k) (p ^ m) := Nat.dvd_gcd h1 h2
   rw [hcop, Nat.dvd_one] at h3
   exact orderOf_eq_one_iff.1 h3
-
-theorem sd_centFix_zpowers_eq {X : Type*} [Group X] (β : MulAut X) :
-    CFSG.LocalAnalysis.GLTheoremA.I142.centFix (Subgroup.zpowers β) = fixSubgroup β := by
-  ext x
-  rw [CFSG.LocalAnalysis.GLTheoremA.I142.mem_centFix, mem_fixSubgroup]
-  constructor
-  · intro h
-    exact h β (Subgroup.mem_zpowers β)
-  · intro hx e he
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    have hβs : β ∈ MulAction.stabilizer (MulAut X) x := MulAction.mem_stabilizer_iff.2 hx
-    exact MulAction.mem_stabilizer_iff.1 ((MulAction.stabilizer (MulAut X) x).zpow_mem hβs k)
-
-theorem sd_center_eq_bot_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases (Subgroup.center X).normal_of_le_center le_rfl |>.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : a ∈ Subgroup.center X := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 end CFSG.LocalAnalysis.GLTheoremA.T263.SD
 

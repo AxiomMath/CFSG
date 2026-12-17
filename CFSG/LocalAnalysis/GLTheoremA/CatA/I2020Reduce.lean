@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2020Transfer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,7 +59,7 @@ private theorem i2020FixCentAt_linear (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Pri
       · push Not at hinn
         exact hLO p Q.p hp hp2 hq hq2 hqp F (r + 1) hr3 hr4 (MulAut.congr e β) hβp hinn
     exact i2020FixCentAt_of_fixCent_map hp e
-      (glaPComponent_chevTransfer hp hyN (isPGroup_zpowers_of_pow_eq_one hyp) hJ) hinner
+      (glaPComponent_chevTransfer hp hyN (ggIsPGroup_zpowers hyp) hJ) hinner
   · exact absurd hi id
 
 
@@ -115,7 +117,7 @@ private theorem i2020FixCentAt_unitary (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Pr
         exact hUO p Q.p hp hp2 hq hq2 hqp Q.exponent Kf hU (r + 1) hr3 hr4
           (MulAut.congr e β) hβp hinn
     exact i2020FixCentAt_of_fixCent_map hp e
-      (glaPComponent_chevTransfer hp hyN (isPGroup_zpowers_of_pow_eq_one hyp) hJ) hinner
+      (glaPComponent_chevTransfer hp hyN (ggIsPGroup_zpowers hyp) hJ) hinner
   · exact absurd hi id
 
 private theorem i2020FixCent_of_orth_model {Y : Type} [Group Y] [Finite Y]
@@ -166,7 +168,7 @@ private theorem i2020FixCentAt_case_iii (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.P
   have hcenter : Subgroup.center (PSimple p K) = ⊥ := by
     obtain ⟨hs, hna⟩ := chev_pSimple_simple_nonabelian hp hK
     have := hs
-    exact chev_center_eq_bot_of_simple_nonabelian hna
+    exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hJType' : JType p q (chevTransfer p K J) := jType_chevTransfer hp hZ hJK hJType
   rcases hcase with ⟨hB | hTD, hdiv⟩
   · obtain ⟨i, hi, ⟨e₀⟩⟩ := hB
@@ -184,7 +186,7 @@ private theorem i2020FixCentAt_case_iii (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.P
       have hfc := i2020FixCent_of_orth_model hp hp2 hq hq2 hqp hcenter
         (t := .POmegaOdd) (n := 3) (f := Q.exponent) (Or.inl ⟨rfl, rfl⟩) hModel hdiv'
         hOI hOO hD (chevAut_pow_eq_one p K hyN hyp)
-      exact hfc _ (glaPComponent_chevTransfer hp hyN (isPGroup_zpowers_of_pow_eq_one hyp) hJ)
+      exact hfc _ (glaPComponent_chevTransfer hp hyN (ggIsPGroup_zpowers hyp) hJ)
         hJType'
     · exact absurd hi id
   · obtain ⟨i, hi, ⟨e₀⟩⟩ := hTD
@@ -201,7 +203,7 @@ private theorem i2020FixCentAt_case_iii (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.P
       have hfc := i2020FixCent_of_orth_model hp hp2 hq hq2 hqp hcenter
         (t := .POmegaMinus) (n := 4) (f := Q.exponent) (Or.inr ⟨Or.inr rfl, rfl⟩) hModel
         hdiv' hOI hOO hD (chevAut_pow_eq_one p K hyN hyp)
-      exact hfc _ (glaPComponent_chevTransfer hp hyN (isPGroup_zpowers_of_pow_eq_one hyp) hJ)
+      exact hfc _ (glaPComponent_chevTransfer hp hyN (ggIsPGroup_zpowers hyp) hJ)
         hJType'
     · exact absurd hi id
 
@@ -218,7 +220,7 @@ private theorem i2020FixCentAt_case_iv (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Pr
   have hcenter : Subgroup.center (PSimple p K) = ⊥ := by
     obtain ⟨hs, hna⟩ := chev_pSimple_simple_nonabelian hp hK
     have := hs
-    exact chev_center_eq_bot_of_simple_nonabelian hna
+    exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hJType' : JType p q (chevTransfer p K J) := jType_chevTransfer hp hZ hJK hJType
   obtain ⟨hD4, hdiv⟩ := hcase
   obtain ⟨i, hi, ⟨e₀⟩⟩ := hD4
@@ -235,7 +237,7 @@ private theorem i2020FixCentAt_case_iv (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Pr
     have hfc := i2020FixCent_of_orth_model hp hp2 hq hq2 hqp hcenter
       (t := .POmegaPlus) (n := 4) (f := Q.exponent) (Or.inr ⟨Or.inl rfl, rfl⟩) hModel
       hdiv' hOI hOO hD (chevAut_pow_eq_one p K hyN hyp)
-    exact hfc _ (glaPComponent_chevTransfer hp hyN (isPGroup_zpowers_of_pow_eq_one hyp) hJ)
+    exact hfc _ (glaPComponent_chevTransfer hp hyN (ggIsPGroup_zpowers hyp) hJ)
       hJType'
   · exact absurd hi id
 

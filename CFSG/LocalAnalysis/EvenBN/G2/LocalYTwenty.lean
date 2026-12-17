@@ -55,7 +55,7 @@ theorem yamada_5_23_1 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
     le_antisymm (h.yamadaL₃_inf_le d hK hD)
       (le_inf ((h.yamadaL₂_le_translationsW₂ hW d hK hD).trans hL₃.ge) (yamadaL₂_le d t))⟩
   · have hgt : g * t * g⁻¹ ∈ d.W ⊔ zpowers t :=
-      (mem_normalizer_iff.1 hg t).1 (mem_sup_right (mem_zpowers t))
+      (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right (mem_zpowers t))
     have hκ : t * g * t * g⁻¹ ∈ d.W := by
       rcases (h.mem_sup_zpowers_iff (d.image_le _)).1 hgt with h1 | h1
       · exact absurd ((le_sup_left : d.W ≤ yamadaW₂ d t) h1)
@@ -71,8 +71,8 @@ theorem yamada_5_23_1 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
       (Subgroup.mem_inf.2 ⟨hc, hcY⟩)))
     rwa [mul_inv_cancel_left] at this
   · obtain ⟨p, hp, hpg⟩ := hfac g hg
-    have := mul_mem (mem_sup_left hp)
-      (mem_sup_right hpg : p⁻¹ * g ∈ yamadaL₃ d t ⊔ normalizer ((d.Y ⊔ zpowers t :
+    have := mul_mem (Subgroup.mem_sup_left hp)
+      (Subgroup.mem_sup_right hpg : p⁻¹ * g ∈ yamadaL₃ d t ⊔ normalizer ((d.Y ⊔ zpowers t :
         Subgroup G) : Set G))
     rwa [mul_inv_cancel_left] at this
 
@@ -206,7 +206,7 @@ theorem yamada_5_23_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
     (Subgroup.mem_inf.1 (h.yamadaR₃star_le_normalizer hW d hK hD hg)).1
   have hSH₀ : d.S ≤ normalizer ((d.Y ⊔ zpowers t : Subgroup G) : Set G) := fun s hs =>
     (h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₂ d hK hD).2
-      (mem_sup_left (mem_sup_right hs))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right hs))
   have hH₀V := (h.normalizer_tY_le d hK hD).2.2
   obtain ⟨hR₂eq, -⟩ := h.yamada_5_21_2 hW d hK hD
   have hR₂R₃ : yamadaR₂ d t ≤ yamadaR₃star d t := by
@@ -237,7 +237,7 @@ theorem yamada_5_23_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
           _ = l⁻¹ * (p⁻¹ * g) := by rw [e']
           _ = (p * l)⁻¹ * g := by group
       rw [hbe]
-      exact mul_mem (inv_mem (mem_sup_left (mul_mem hp' hlL₃))) (mem_sup_right hg)
+      exact mul_mem (inv_mem (Subgroup.mem_sup_left (mul_mem hp' hlL₃))) (Subgroup.mem_sup_right hg)
     have hLT : L ⊓ (yamadaL₃ d t ⊔ yamadaR₃star d t) = d.S :=
       d.isSylowOf_S.eq_of_le (le_inf (d.image_le _) (hSR₃.trans le_sup_right)) inf_le_left
         (hTp.to_le inf_le_right)
@@ -249,12 +249,12 @@ theorem yamada_5_23_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
         _ = p * (l * b) := by rw [e']
         _ = p * l * b := by group
     rw [hge]
-    exact mul_mem (mul_mem (mem_sup_left hp') (mem_sup_left hlL₃)) (mem_sup_right hbS)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hp') (Subgroup.mem_sup_left hlL₃)) (Subgroup.mem_sup_right hbS)
   refine le_antisymm (fun z hz => ?_) h1
   have hSV : d.S ≤ normalizer (yamadaV₂ d t : Set G) := hSH₀.trans hH₀V
   have hzV : z ∈ normalizer (yamadaV₂ d t : Set G) := (sup_le hL₃V hSV) hz
   have hκz := h.crossed_mem_W hW d hK hD hzV
-  obtain ⟨g, hg, u, hu, e⟩ := (h.yamada_5_21_1 d hK hD).1.2 _ (mem_sup_left hκz)
+  obtain ⟨g, hg, u, hu, e⟩ := (h.yamada_5_21_1 d hK hD).1.2 _ (Subgroup.mem_sup_left hκz)
   have hgV := hR₃V hg
   have hκg : t * g * t * g⁻¹ = (t * z * t * z⁻¹) * u := by
     rw [show t * g * t * g⁻¹ = t * (g * t * g⁻¹) by group, e, ← mul_assoc, ← mul_assoc,
@@ -275,7 +275,7 @@ theorem yamada_5_23_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
   have hp'L₂ := h.yamadaL₃_inf_le d hK hD (Subgroup.mem_inf.2 ⟨hp', hp'H⟩)
   have hcR₂ : g⁻¹ * z ∈ yamadaR₂ d t := by
     rw [e₂]
-    exact mul_mem (mem_sup_left hp'L₂) (mem_sup_right hs)
+    exact mul_mem (Subgroup.mem_sup_left hp'L₂) (Subgroup.mem_sup_right hs)
   have := mul_mem hg (hR₂R₃ hcR₂)
   rwa [mul_inv_cancel_left] at this
 

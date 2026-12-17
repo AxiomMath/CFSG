@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Background.G117Lt3
 public import CFSG.Quasithin.Background.G117Lt4
 public import CFSG.Quasithin.Background.G117NoE9
 public import CFSG.Quasithin.Background.G117StepsA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,7 +56,7 @@ theorem ltFacts (hE11 : E11Stmt) (hN6 : A6NormalizerBound) (hA6 : A6Facts)
   obtain ⟨hAut, hD8, hE9⟩ := hA6
   have h108 := c.h108
   have hIplus : IrrPlus (normalClosure Γ L) I := props_irrPlus c.props
-  have hhom := props_homogeneous c.props
+  have hhom := G116Props.homogeneous c.props
   have hfaithH : FaithfulOn (normalClosure Γ L) I := props_faithful c.props
   have hHΓ : normalClosure Γ L ≤ Γ := h108.H_le
   have hNorm := normalClosure_normal Γ L
@@ -62,7 +65,7 @@ theorem ltFacts (hE11 : E11Stmt) (hN6 : A6NormalizerBound) (hA6 : A6Facts)
   let e : ↥(normalClosure Γ L) ≃* ↥(alternatingGroup (Fin 6)) :=
     (restrictRangeEquiv hH hfaithH).trans φ'
   have hH360 : Nat.card ↥(normalClosure Γ L) = 360 := by
-    rw [Nat.card_congr e.toEquiv, natCard_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hX8 : Nat.card ↥X = 8 := by
     rw [c.card, hm3]
     norm_num
@@ -400,7 +403,7 @@ theorem ltFacts (hE11 : E11Stmt) (hN6 : A6NormalizerBound) (hA6 : A6Facts)
           have := pow_card_eq_one' (G := ↥Cg) (x := yc)
           rwa [hC3] at this
         rw [this, map_one]
-      have hconj := perm3_conj_inv _ _ hτ2 hτ1 hσ3 hσ1
+      have hconj := perm3_inv _ _ hτ2 hτ1 hσ3 hσ1
       have heq : ρ ⟨((xΓ * (⟨y, hyΓ⟩ : ↥Γ) * xΓ⁻¹ : ↥Γ) : GLV V), hzC⟩ =
           ρ ⟨(((⟨y, hyΓ⟩ : ↥Γ)⁻¹ : ↥Γ) : GLV V), hwC⟩ := by
         rw [hρ, hρ]

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
 import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieRed
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.MaxParabolicTransport
 import CFSG.Quasithin.Background.RonanF918Four
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem isSU3_modO2_perfectCore_u5PtP {f : ℕ} {K : Type} [Field K]
     (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mpr hq
   refine ⟨(CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mp
     (CFSG.IsQuasisimple.of_mulEquiv eQ hq'), ?_⟩
-  obtain ⟨eZ⟩ := uc22p20p_quotCenter_equiv eQ
+  obtain ⟨eZ⟩ := psimple_equiv eQ
   have hZ := CFSG.Quasithin.H13.P31X.u3_hypScalars_eq_center h hf
   let eC : (↥(hypSU h 1 1) ⧸ Subgroup.center ↥(hypSU h 1 1)) ≃* hypPSU h 1 1 :=
     QuotientGroup.quotientMulEquivOfEq hZ.symm
@@ -113,7 +114,7 @@ theorem k_U5ParabolicGen_holds :
     exact uc22p20p_isSU3_of_mulEquiv e2.symm (isSU3_modO2_perfectCore_u5PtP h hn)
   · obtain ⟨e2⟩ :=
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.nonempty_bar2_map φ (perfectCore P2)
-    exact LieModel.of_mulEquiv e2.symm (CFSG.Quasithin.RonanF918.lieModel_of_isPSL
+    exact LieModel.of_mulEquiv e2.symm (Quasithin.H13.T326.lieModel_of_isPSL
       (CFSG.Quasithin.H13.U5Par.isPSL_modO2_perfectCore_u5LnP h hn))
   · rw [← hφ, ← Subgroup.map_sup, ← Subgroup.map_sup, hgen, top_sup_eq,
       Subgroup.map_top_of_surjective _ φ.surjective]

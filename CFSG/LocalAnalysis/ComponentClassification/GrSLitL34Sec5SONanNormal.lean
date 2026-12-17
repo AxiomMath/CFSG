@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -133,13 +135,13 @@ private theorem false_of_onan_normal_component_core
     intro x hx
     exact Subgroup.mem_map.mpr ⟨⟨x, hTM hx⟩, hTMS₁ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hRS : R ≤ S := (le_sup_left : R ≤ T).trans hST
-  have hztS : t ∈ S := hST (mem_sup_right (mem_zpowers t))
+  have hztS : t ∈ S := hST (Subgroup.mem_sup_right (mem_zpowers t))
   have hSM : S ≤ M := hS.1
   have hS2 : IsPGroup 2 S := hS.isPGroup
   have hB : ∀ E : Subgroup G, E ≤ S → IsElemTwo E → TwoBalancedWrt E :=
     hBal S hS hztS
   have hHcard : Nat.card H = Nat.card (pPrimeCore 2 ↥M) * Nat.card L := by
-    have h1 := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (f := π)
+    have h1 := Semidihedral.FixedFieldCentralizer.preimage_card (f := π)
       (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M)) L
     have hHcard' : Nat.card H = Nat.card ↥(L.comap π) := by
       show Nat.card ↥(HM.map M.subtype) = Nat.card ↥(L.comap π)
@@ -265,7 +267,7 @@ private theorem false_of_onan_normal_component_core
     have hπL : π m ∈ L := hmH
     have hπC : π m ∈ centralizer (L : Set X) := hmK
     have hZinf : L ⊓ centralizer (L : Set X) = ⊥ := by
-      rw [CFSG.GroupTheory.inf_centralizer_eq_map_center L, hZ, Subgroup.map_bot]
+      rw [inf_centralizer_self_eq L, hZ, Subgroup.map_bot]
     have hπbot : π m ∈ (⊥ : Subgroup X) := by
       rw [← hZinf]
       exact mem_inf.mpr ⟨hπL, hπC⟩

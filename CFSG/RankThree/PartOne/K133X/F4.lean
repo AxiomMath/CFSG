@@ -10,6 +10,9 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,16 +43,11 @@ theorem reeTitsModel_twistedF4_of_isoLie {X : Type} [Group X] {m : ℕ} (hiso : 
     ⟨(ReeF4LieIndex.of m hv).1.fixedField, inferInstance, inferInstance, hK,
       ⟨(e.trans e₁).trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv m).symm⟩⟩⟩
 
-theorem generalizedFitting_subgroup_eq_top_of_simple' {X : Type*} [Group X] [Finite X] [IsSimpleGroup X] :
-    GeneralizedFitting.subgroup X = ⊤ :=
-  (CFSG.generalizedFitting_eq_componentClassification X).symm.trans
-    (CFSG.Adapters.generalizedFitting_eq_top_of_isSimpleGroup X)
-
 theorem charTwoCent_twistedF4 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hne : ∃ a b : X, a * b ≠ b * a) {f : ℕ} (hmodel : ReeTitsModel X .twistedF4 2 f) :
     CharTwoCent X := by
   intro u hu2
-  have hF : GeneralizedFitting.subgroup X = ⊤ := generalizedFitting_subgroup_eq_top_of_simple'
+  have hF : GeneralizedFitting.subgroup X = ⊤ := GSLit.generalizedFitting_eq_top_of_simple
   let eF : GeneralizedFitting.subgroup X ≃* X :=
     (MulEquiv.subgroupCongr hF).trans Subgroup.topEquiv
   have hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X) := eF.isSimpleGroup
@@ -71,7 +69,7 @@ theorem goodResV_twistedF4 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hne : ∃ a b : X, a * b ≠ b * a) {m : ℕ} (hiso : IsoLie X (.reeF4 m)) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : GoodResV p X := by
   obtain ⟨-, hmodel⟩ := reeTitsModel_twistedF4_of_isoLie hiso
-  exact goodResV_of_charTwoCent hp hp2 (center_eq_bot_of_simple_of_nonabelian hne)
+  exact goodResV_of_charTwoCent hp hp2 (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne)
     (outPNice_twistedF4 hp hmodel).toChain (charTwoCent_twistedF4 hne hmodel)
 
 theorem kf133ResMaxAt_leaf7_nine (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132Types r) :

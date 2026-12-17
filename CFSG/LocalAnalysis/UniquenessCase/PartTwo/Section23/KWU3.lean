@@ -15,7 +15,7 @@ open CFSG.RankThree.PartTwo.KFacts
 
 theorem kWU3_holds : KWU3 W2111 := by
   intro X _ _ a hU3 θ hodd hW S hS q hq hq3 hqd
-  have hn : 2 ≤ a := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hU3
+  have hn : 2 ≤ a := InS3.two_le_of_lieModel_psu3 hU3
   obtain ⟨-, K, hField, hFin, hK, ⟨e₁⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hU3
   let hu : @UnitaryFieldData 2 a K hField :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTwisted
 public import CFSG.LieType.ChevTwo.OppositeFixedExcWrap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -290,7 +291,7 @@ theorem oppositeFixed_C0 [Finite K] [CharP K 2]
     obtain ⟨g, hg, J, hP, hQJ⟩ := exists_optimal_radical_fixed TwistTag.E6 σ₀ hσ₀'
       (Subgroup.map_subtype_le Q) (hQ2.map (C0 σ₀).subtype) hQ₀ne
     refine ⟨⟨g, hg⟩, J, fun x hx => Subgroup.mem_subgroupOf.2
-      (hP x x.2 (mem_normalizer_map_subtype hx)), fun q hq =>
+      (hP x x.2 (coe_mem_normalizer_map hx)), fun q hq =>
       Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)⟩
   · exact autCentralizer_inf_rad0_eq_bot hσ₀ hσ₀c J hp hp2 hR (hNF p hp hp2 R hR) hQR hNQ hC
 

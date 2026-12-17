@@ -1,21 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Totient
 
 public section
 
 namespace CFSG.HardMathSupport.Malle.Coordinator
 
 variable {G : Type*} [Group G]
-
-theorem relIndex_centralizer_normalizer_dvd_totient' [Finite G] (Q : Subgroup G) [IsCyclic Q] :
-    (Subgroup.centralizer (Q : Set G)).relIndex (Subgroup.normalizer (Q : Set G)) ∣
-      (Nat.card Q).totient := by
-  have key := Subgroup.card_dvd_of_injective _ (QuotientGroup.kerLift_injective
-    Q.normalizerMonoidHom)
-  rw [Subgroup.normalizerMonoidHom_ker, ← Subgroup.index, ← Subgroup.relIndex,
-    IsCyclic.card_mulAut] at key
-  exact key
 
 theorem card_div_card_inf_normalizer_modEq [Finite G] {p : ℕ} [Fact p.Prime] {S L : Subgroup G}
     (hSL : S ≤ L) (hS : IsPGroup p S) (hidx : ¬ p ∣ S.relIndex L) :
@@ -74,7 +66,7 @@ theorem exists_sylow_test {Γ : Type*} [Group Γ] [Finite Γ] (M : Subgroup Γ) 
   have hSC : S ≤ C := by
     rw [hCw, hS, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
   have : IsCyclic S := by rw [hS]; exact Subgroup.isCyclic_zpowers w
-  have hr := relIndex_centralizer_normalizer_dvd_totient' S
+  have hr := relIndex_centralizer_normalizer_dvd_totient S
   rw [hScard, Nat.totient_prime hp.out] at hr
   have hcr : Nat.card C * C.relIndex N = Nat.card N := by
     have h := C.relIndex_mul_card (K := N)

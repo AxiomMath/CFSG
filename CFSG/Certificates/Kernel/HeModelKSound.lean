@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.HeAutKLoops
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsTests
 import CFSG.Certificates.Kernel.HeModelKGlue
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -162,7 +163,7 @@ theorem cntRange_eq (d : D32) : ∀ N, cntRange d 0 N =
     rw [cntRange_succ, cntRange_eq d N, Nat.zero_add]
     simp only [length_filter_range_succ]
     unfold cntAt CFSG.KC.Q47K.bn
-    simp only [strictN_eq', Nat.add_eq, Nat.mul_eq]
+    simp only [CFSG.KS.PF.strictN_eqP, Nat.add_eq, Nat.mul_eq]
     omega
 
 theorem cnt_decode {a b c d e f : Nat} (ha : a ≤ 21504) (hb : b ≤ 21504) (hc : c ≤ 21504)
@@ -305,16 +306,16 @@ theorem heModelK_sound {h : HD} {k : HK}
   rw [gU0] at cU0
   rw [gU1] at cU1
   unfold zetaK at hZ
-  simp only [andB_eq, Bool.and_eq_true] at hZ
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hZ
   obtain ⟨z1, z2, z3, z4, z5, z6⟩ := hZ
   unfold b0K at hB0
-  simp only [andB_eq, Bool.and_eq_true] at hB0
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hB0
   obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14⟩ := hB0
   unfold cK at hC
-  simp only [andB_eq, Bool.and_eq_true] at hC
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hC
   obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14⟩ := hC
   unfold countK at hCount
-  simp only [andB_eq, Bool.and_eq_true] at hCount
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hCount
   obtain ⟨k1, k2, k3, k4, k5⟩ := hCount
   have cA : ∀ i < k.d32.NC,
       CFSG.KLie.CT.orB (CFSG.KLie.CT.notB (allN k.d32.gPC fun j => comm 32 6 (k.d32.TC i) (k.d32.GPC j)))
@@ -327,7 +328,7 @@ theorem heModelK_sound {h : HD} {k : HK}
     have c := allR_spec hCA i hi
     rw [Nat.zero_add] at c
     unfold cAt at c
-    simp only [strictB_eq', andB_eq, Bool.and_eq_true] at c
+    simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at c
     exact c
   have hle : ∀ p : Nat → Bool, ((List.range k.d32.NC).filter p).length ≤ 21504 := fun p => by
     have := List.length_filter_le p (List.range k.d32.NC)
@@ -357,31 +358,31 @@ theorem heModelK_sound {h : HD} {k : HK}
   · exact validA_unpack ht0.2
   · exact validA_unpack htc.2
   · exact all_map_allN (fun i hi => by
-      rw [inLN_eq (sT i hi) sM, eqA_id_PP (sT i hi), strictB_eq', orB_eq, notB_eq]) z1
+      rw [inLN_eq (sT i hi) sM, eqA_id_PP (sT i hi), CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, O8.PA.ctNotB_eq]) z1
   · rw [inLN_eq pz sM]
     exact z2
   · rw [powN_PP pz, eqA_id_PP (pz.pwK 3)]
     exact z3
   · rw [eqA_id_PP pz]
-    rw [notB_eq] at z4
+    rw [O8.PA.ctNotB_eq] at z4
     exact z4
   · exact all_map_allN (fun i hi => by
-      rw [commN_PP pz (sT i hi), eqA_id_PP (sT i hi), strictB_eq', orB_eq, notB_eq]) z5
+      rw [commN_PP pz (sT i hi), eqA_id_PP (sT i hi), CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, O8.PA.ctNotB_eq]) z5
   · exact all_map_allN (fun i hi => by
       rw [conjA_PP (sM i hi) pz, eqA_PP ((sM i hi).conjK pz) pz, powN_PP pz,
-        eqA_PP ((sM i hi).conjK pz) (pz.pwK 2), strictB_eq', orB_eq]) z6
+        eqA_PP ((sM i hi).conjK pz) (pz.pwK 2), CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq]) z6
   · refine all_map_intro fun i hi => ?_
     have o := hO i hi
     unfold orbAt at o
-    rw [strictB_eq', orB_eq, Bool.or_eq_true] at o
+    rw [CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, Bool.or_eq_true] at o
     rw [eqA_id_PP (sT i hi)]
     simp only [Bool.or_eq_true]
     rcases o with o | o
     · exact Or.inl (Or.inl o)
-    · rw [strictB_eq', strictB_eq', andB_eq, Bool.and_eq_true] at o
+    · rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at o
       obtain ⟨hj, o⟩ := o
       have hj' := Nat.blt_eq.mp hj
-      rw [strictB_eq'] at o
+      rw [CFSG.KS.PF.strictB_eqP] at o
       have pm := sM _ hj'
       cases hb : Nat.beq (Nat.land (WO.getD i 0) 1) 1
       · rw [hb] at o
@@ -389,13 +390,13 @@ theorem heModelK_sound {h : HD} {k : HK}
         rw [conjA_PP pm (sT i hi), eqA_PP (pm.conjK (sT i hi)) p0]
         exact o
       · rw [hb] at o
-        simp only [andB_eq, notB_eq] at o
+        simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq] at o
         refine Or.inr (any_map_intro hj' ?_)
         rw [commN_PP pm (sT i hi), powN_PP pm, eqA_id_PP (pm.pwK 5), eqA_id_PP pm, Bool.and_assoc]
         exact o
   · refine all_map_allN (fun a ha => ?_) b1
     rw [allN_eq']
-    exact all_map_congr fun b hb => commN_PP (qT a ha) (qT b (List.mem_range.1 hb))
+    exact all_mapL fun b hb => commN_PP (qT a ha) (qT b (List.mem_range.1 hb))
   · rw [inLN_eq p0 sT]
     exact b2
   · exact all_map_allN (fun j hj => inLN_eq (qCg j hj) sM) b3
@@ -404,14 +405,14 @@ theorem heModelK_sound {h : HD} {k : HK}
   · exact all_map_allN (fun j hj => inLN_eq (qT j hj) sB) b6
   · exact all_map_allN (fun j hj => inLN_eq (qF j hj) sB) b7
   · exact all_map_allN (fun i hi => by
-      rw [mulN_PP (sF i hi) (sF i hi), eqA_id_PP ((sF i hi).mul (sF i hi)), strictB_eq',
+      rw [mulN_PP (sF i hi) (sF i hi), eqA_id_PP ((sF i hi).mul (sF i hi)), CFSG.KS.PF.strictB_eqP,
         mul_eq']) b8
-  · exact any_map_anyN (fun i hi => by rw [inLN_eq (sF i hi) sT, notB_eq]) b9
+  · exact any_map_anyN (fun i hi => by rw [inLN_eq (sF i hi) sT, O8.PA.ctNotB_eq]) b9
   · exact all_map_allN (fun j hj => normsN_eq sF qF (qB j hj)) b10
   · exact uniqEN_of sB sT sF hFB hUB
   · refine all_map_allN (fun j hj => ?_) b11
-    rw [strictB_eq', anyN_eq]
-    refine any_map_congr fun i hi => ?_
+    rw [CFSG.KS.PF.strictB_eqP, anyN_eq]
+    refine any_mapL fun i hi => ?_
     have pi := sT i (List.mem_range.1 hi)
     rw [invCand_PP pi, compA_PP pi.inv (qP23 j hj), inLN_eq (pi.inv.mul (qP23 j hj)) sM, mul_eq',
       inv_eq']
@@ -425,7 +426,7 @@ theorem heModelK_sound {h : HD} {k : HK}
     exact c1
   · refine all_map_intro fun i hi => ?_
     rw [all_commN_eq (sC i hi) qC, eqA_id_PP (sC i hi), eqA_PP (sC i hi) ptc, Bool.or_assoc]
-    simpa only [orB_eq, notB_eq] using (cA i hi).1
+    simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq] using (cA i hi).1
   · exact all_map_allN (fun j hj => inLN_eq (qBC j hj) sP0) (allN_and c2).1
   · exact all_map_allN (fun j hj => inLN_eq (qBC j hj) sP1) (allN_and c2).2
   · exact all_map_allN (fun j hj => inLN_eq (qP0 j hj) sC) c3
@@ -435,10 +436,10 @@ theorem heModelK_sound {h : HD} {k : HK}
   · exact all_map_allN (fun j hj => inLN_eq (qU0 j hj) sBC) (allN_and c5).2
   · exact all_map_allN (fun j hj => inLN_eq (qU1 j hj) sBC) (allN_and c6).2
   · exact all_map_allN (fun i hi => by
-      rw [mulN_PP (sU0 i hi) (sU0 i hi), eqA_id_PP ((sU0 i hi).mul (sU0 i hi)), strictB_eq',
+      rw [mulN_PP (sU0 i hi) (sU0 i hi), eqA_id_PP ((sU0 i hi).mul (sU0 i hi)), CFSG.KS.PF.strictB_eqP,
         mul_eq']) c7
   · exact all_map_allN (fun i hi => by
-      rw [mulN_PP (sU1 i hi) (sU1 i hi), eqA_id_PP ((sU1 i hi).mul (sU1 i hi)), strictB_eq',
+      rw [mulN_PP (sU1 i hi) (sU1 i hi), eqA_id_PP ((sU1 i hi).mul (sU1 i hi)), CFSG.KS.PF.strictB_eqP,
         mul_eq']) c8
   · rw [inLN_eq ptc sU0]
     exact c9
@@ -447,20 +448,20 @@ theorem heModelK_sound {h : HD} {k : HK}
   · exact uniqEN_of sBC sU0 sU1 hFBC hUBC
   · refine any_map_anyN (fun j hj => ?_) c11
     rw [anyN_eq]
-    refine any_map_congr fun f hf => ?_
+    refine any_mapL fun f hf => ?_
     have pf := qU1 f (List.mem_range.1 hf)
-    rw [conjA_PP (qP0 j hj) pf, inLN_eq ((qP0 j hj).conjK pf) sU1, notB_eq]
+    rw [conjA_PP (qP0 j hj) pf, inLN_eq ((qP0 j hj).conjK pf) sU1, O8.PA.ctNotB_eq]
   · refine any_map_anyN (fun j hj => ?_) c12
     rw [anyN_eq]
-    refine any_map_congr fun f hf => ?_
+    refine any_mapL fun f hf => ?_
     have pf := qU0 f (List.mem_range.1 hf)
-    rw [conjA_PP (qP1 j hj) pf, inLN_eq ((qP1 j hj).conjK pf) sU0, notB_eq]
+    rw [conjA_PP (qP1 j hj) pf, inLN_eq ((qP1 j hj).conjK pf) sU0, O8.PA.ctNotB_eq]
   · refine all_map_intro fun i hi => ?_
     rw [all_commN_eq (sC i hi) qU0, inLN_eq (sC i hi) sU0]
-    simpa only [orB_eq, notB_eq] using (cA i hi).2.1
+    simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq] using (cA i hi).2.1
   · refine all_map_intro fun i hi => ?_
     rw [all_commN_eq (sC i hi) qU1, inLN_eq (sC i hi) sU1]
-    simpa only [orB_eq, notB_eq] using (cA i hi).2.2
+    simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq] using (cA i hi).2.2
   · exact all_map_allN (fun j hj => normsN_eq sU0 qU0 (qP0 j hj)) c13
   · exact all_map_allN (fun j hj => normsN_eq sU1 qU1 (qP1 j hj)) c14
   · refine beq_iff_eq.2 ((filter_map_length ?_).trans n1)
@@ -481,13 +482,13 @@ theorem heModelK_sound {h : HD} {k : HK}
   · refine beq_iff_eq.2 ((filter_map_length ?_).trans n5)
     intro i hi
     rw [allN_eq']
-    exact all_map_congr fun j hj => by
+    exact all_mapL fun j hj => by
       have pj := qU0 j (List.mem_range.1 hj)
       rw [conjA_PP (sC i hi) pj, unipW_eq (by decide)]
   · refine beq_iff_eq.2 ((filter_map_length ?_).trans n6)
     intro i hi
     rw [allN_eq']
-    exact all_map_congr fun j hj => by
+    exact all_mapL fun j hj => by
       have pj := qU1 j (List.mem_range.1 hj)
       rw [conjA_PP (sC i hi) pj, unipW_eq (by decide)]
 

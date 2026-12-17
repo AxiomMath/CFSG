@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.PRankCommuteMod
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829C
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 

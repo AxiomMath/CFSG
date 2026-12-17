@@ -9,6 +9,7 @@ public import Certificates.Data.Kernel.KDense.LetterOK
 public import Certificates.Data.Kernel.KDense.Plan
 public import Certificates.Data.Kernel.KDenseP.Chunk
 public import Certificates.Data.Kernel.KDenseP.MonoBind
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -324,16 +325,13 @@ theorem tb_S {k : ℕ} (hk : k < 4096) :
 
 variable {np : ℕ} {O : POps}
 
-theorem res_of_zero {S x p : ℕ} (h : Zero np S x p) : resPN np S x p = 0 :=
-  (resPN_congr (y := 0) fun b hb => by rw [h b hb, Nat.zero_testBit]).trans (resPN_zero np S p)
-
 theorem res_lor_l {S x y p : ℕ} (hp : p < S) (hy : Zero np S y p) :
     resPN np S (Nat.lor x y) p = resPN np S x p := by
-  rw [show Nat.lor x y = x ||| y from rfl, res_lor hp (Or.inr hy), res_of_zero hy, add_zero]
+  rw [show Nat.lor x y = x ||| y from rfl, res_lor hp (Or.inr hy), CFSG.KC.KStep.LawAux.res_of_zero hy, add_zero]
 
 theorem res_lor_r {S x y p : ℕ} (hp : p < S) (hx : Zero np S x p) :
     resPN np S (Nat.lor x y) p = resPN np S y p := by
-  rw [show Nat.lor x y = x ||| y from rfl, res_lor hp (Or.inl hx), res_of_zero hx, zero_add]
+  rw [show Nat.lor x y = x ||| y from rfl, res_lor hp (Or.inl hx), CFSG.KC.KStep.LawAux.res_of_zero hx, zero_add]
 
 theorem zero_lor {S x y p : ℕ} (hx : Zero np S x p) (hy : Zero np S y p) :
     Zero np S (Nat.lor x y) p := fun b hb => by
@@ -372,25 +370,14 @@ theorem testBit_dsw_rep (hO : PLaw np O) {S d m : ℕ} (hv : Benes.ValidIn S d m
   have hR := rep_Rep hO (Benes.lt_of_validIn hv) hS (np := np)
   rw [Benes.testBit_dsw (Benes.rep_disj hR hv), Benes.swp_rep hR hv hu hr]
 
-theorem SX_eq : SX = 2 ^ 17 := rfl
-
-theorem SA_eq : SA = 2 ^ 10 := rfl
-
 theorem recS_succ (g : ℕ → ℕ → ℕ) (n x : ℕ) :
     (Nat.rec (motive := fun _ => ℕ → ℕ) (fun y => y) (fun k ih y => CFSG.KC.Loop.strictN (g k y) ih)
       (n + 1) x) = Nat.rec (motive := fun _ => ℕ → ℕ) (fun y => y)
         (fun k ih y => CFSG.KC.Loop.strictN (g k y) ih) n (g n x) :=
-  Benes.strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 open CFSG.KC.KDense.InitAux in
 theorem lo16_bit (p : ℕ) : lo16.testBit p = decide (p < 65536) := testBit_ones' _ _
-
-theorem lt_of_bits {x S : ℕ} (h : ∀ p, x.testBit p = true → p < S) : x < 2 ^ S :=
-  Nat.lt_pow_two_of_testBit _ fun p hp => by
-    cases e : x.testBit p
-    · rfl
-    · have := h p e
-      omega
 
 theorem lo16_lt : lo16 < 2 ^ SX := lt_of_bits fun p hp => by
   rw [lo16_bit] at hp
@@ -456,15 +443,15 @@ theorem Hn_bd (hO : PLaw np O) : ∀ n ≤ 6, ∀ x, Bd np SX x → Bd np SX (Hn
   | 0, _, _, hx => hx
   | n + 1, hn, x, hx => by
     rw [Hn_succ]
-    exact Hn_bd hO n (by omega) _ (hO.bfly_bd (k := 17) (b := n) SX_eq (by omega) regOct_lt hx)
+    exact Hn_bd hO n (by omega) _ (hO.bfly_bd (k := 17) (b := n) PermAux.SX_eq (by omega) regOct_lt hx)
 
 theorem Hn_zero (hO : PLaw np O) {p : ℕ} (hp : p < SX) (hr : regOct.testBit p = false) :
     ∀ n ≤ 6, ∀ x, Bd np SX x → Zero np SX x p → Zero np SX (Hn O n x) p
   | 0, _, _, _, hz => hz
   | n + 1, hn, x, hx, hz => by
     rw [Hn_succ]
-    exact Hn_zero hO hp hr n (by omega) _ (hO.bfly_bd (k := 17) (b := n) SX_eq (by omega) regOct_lt hx)
-      (hO.bfly_zero (k := 17) (b := n) SX_eq (by omega) regOct_lt (oct_closed (by omega)) hx hp hr hz)
+    exact Hn_zero hO hp hr n (by omega) _ (hO.bfly_bd (k := 17) (b := n) PermAux.SX_eq (by omega) regOct_lt hx)
+      (hO.bfly_zero (k := 17) (b := n) PermAux.SX_eq (by omega) regOct_lt (oct_closed (by omega)) hx hp hr hz)
 
 theorem bit_blk {B c : ℕ} (hc : c < 64) {n : ℕ} (hn : n < 6) :
     (64 * B + c).testBit n = c.testBit n := by
@@ -479,7 +466,7 @@ theorem bfly_blk (hO : PLaw np O) {n x B c : ℕ} (hn : n < 6) (hx : Bd np SX x)
         resPN np SX x (64 * B + (c ^^^ 2 ^ n)) := by
   obtain ⟨-, h1, h2⟩ := xor_bit n hn c hc
   have r1 : regOct.testBit (64 * B + c) = true := by rw [testBit_regOct]; omega
-  rw [hO.bfly_res (k := 17) SX_eq (by omega) regOct_lt (oct_closed hn) hx (by change _ < 131072; omega),
+  rw [hO.bfly_res (k := 17) PermAux.SX_eq (by omega) regOct_lt (oct_closed hn) hx (by change _ < 131072; omega),
     r1, bit_blk hc hn]
   rw [ite_eq_right (by simp)]
   cases e : c.testBit n
@@ -506,7 +493,7 @@ theorem Hn_res (hO : PLaw np O) : ∀ n ≤ 6, ∀ x, Bd np SX x → ∀ B, 1024
       Finset.sum_ite_eq, Finset.mem_range, ite_eq_left hq]
     rfl
   | n + 1, hn, x, hx, B, hB1, hB2, q, hq => by
-    have hy := hO.bfly_bd (k := 17) (b := n) SX_eq (by omega) regOct_lt hx
+    have hy := hO.bfly_bd (k := 17) (b := n) PermAux.SX_eq (by omega) regOct_lt hx
     rw [Hn_succ, Hn_res hO n (by omega) _ hy B hB1 hB2 q hq]
     rw [Finset.sum_congr rfl fun c hc => by
       rw [bfly_blk hO (by omega) hx hB1 hB2 (Finset.mem_range.1 hc), mul_add]]
@@ -537,15 +524,22 @@ theorem testBit_xorP : ∀ k ≤ 17, ∀ s < SX,
   | k + 1, hk, s, hs => by
     change (Nat.xor (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (idPlane SX i)) k)
       (idPlane SX k)).testBit s = (xs s k ^^ s.testBit k)
-    rw [show Nat.xor _ _ = _ ^^^ _ from rfl, Nat.testBit_xor, testBit_xorP k (by omega) s hs, SX_eq,
-      Benes.idPlane_testBit (by omega), decide_eq_true (by rw [← SX_eq]; exact hs), Bool.true_and]
+    rw [show Nat.xor _ _ = _ ^^^ _ from rfl, Nat.testBit_xor, testBit_xorP k (by omega) s hs, PermAux.SX_eq,
+      Benes.idPlane_testBit (by omega), decide_eq_true (by rw [← PermAux.SX_eq]; exact hs), Bool.true_and]
 
 open CFSG.KC.KDense.InitAux in
+set_option maxRecDepth 100000 in
 theorem testBit_idP17 {u r : ℕ} (hu : u < 17) (hr : r < SX) :
     (idP 17).testBit (SX * u + r) = r.testBit u := by
-  have e : idP 17 = Nat.rec (motive := fun _ => ℕ) 0 (fun b a => Nat.lor a
-      ((fun b => Nat.shiftLeft (idPlane (2 ^ 17) b) (b * 2 ^ 17)) b)) 17 := rfl
-  rw [e, Bool.eq_iff_iff, testBit_foldOr]
+  have gen : ∀ k : ℕ, idP k = Nat.rec (motive := fun _ => ℕ) 0 (fun b a => Nat.lor a
+        ((fun b => Nat.shiftLeft (idPlane (2 ^ k) b) (b * 2 ^ k)) b)) k := by
+      intro k
+      unfold idP
+      have h : Nat.shiftLeft (nat_lit 1) k = 2 ^ k := by
+        exact (Nat.shiftLeft_eq 1 k).trans (Nat.one_mul _)
+      rw [h]
+      rfl
+  rw [gen 17, Bool.eq_iff_iff, testBit_foldOr]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or, testBit_shl]
   change r < 131072 at hr
   constructor
@@ -629,17 +623,20 @@ theorem mk6_phi {r : ℕ} (hr : r < SX) : mk6.testBit (phi r) = mk6.testBit r :=
   · rfl
 
 open CFSG.KC.KDense.InitAux in
+set_option shiftLeft.threshold 100000000 in
+set_option maxRecDepth 100000 in
 theorem pi6_perm {F : Fix} (h6 : pi6OK F = true) {r : ℕ} (hr : r < SX) :
     Benes.benesPerm 17 F.pi6 r = phi r := by
+  unfold pi6OK andB at h6
   obtain ⟨hok, heq⟩ := Benes.andB_true h6
   rw [Nat.beq_eq] at heq
   change netP SX 17 17 F.pi6 (Nat.xor (idP 17) (repP SX 6 mk6)) = idP 17 at heq
-  have hnet := (Benes.testBit_netP (S := SX) (n := 17) SX_eq hok
+  have hnet := (Benes.testBit_netP (S := SX) (n := 17) PermAux.SX_eq hok
     (Nat.xor (idP 17) (repP SX 6 mk6))).1
   rw [heq] at hnet
   have hsv := Benes.stagesValid_of_netOK hok
   set s := Benes.benesPerm 17 F.pi6 r with hs_def
-  have hs : s < SX := Benes.benesPerm_lt hsv (by rw [← SX_eq]; exact hr)
+  have hs : s < SX := Benes.benesPerm_lt hsv (by rw [← PermAux.SX_eq]; exact hr)
   have hmk : ∀ p, mk6.testBit p = true → p < SX := by
     intro p hp
     unfold mk6 at hp
@@ -666,7 +663,7 @@ theorem pi6_perm {F : Fix} (h6 : pi6OK F = true) {r : ℕ} (hr : r < SX) :
       rw [Nat.mul_succ] at this
       omega
   have hbig : ∀ x, x < SX → ∀ u, 17 ≤ u → x.testBit u = false := fun x hx u hu =>
-    Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (by rw [SX_eq]; exact Nat.pow_le_pow_right (by decide) hu))
+    Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (by rw [PermAux.SX_eq]; exact Nat.pow_le_pow_right (by decide) hu))
   cases hm : mk6.testBit s
   · have ers : r = s := by
       apply Nat.eq_of_testBit_eq
@@ -774,6 +771,7 @@ theorem testBit_rowF {g : ℕ → ℕ} {n : ℕ} (hg : ∀ t < n, g t < 2 ^ 24) 
     rw [e2]
     exact h3
 
+set_option maxRecDepth 100000 in
 theorem tw_ok : ∀ t < 2048, wordT (Nat.shiftLeft t 1) = wordN (2 * t) ∧ wordN (2 * t) < 2 ^ 24 ∧
     pT (Nat.shiftLeft t 1) = (pN (2 * t)).toNat := by
   decide +kernel
@@ -912,13 +910,16 @@ theorem oct_matrix : ∀ q < 64, ∀ c < 64,
   Nat.land (O.half SX (nat_lit 3) (O.neg SX F.doct (O.net SX (nat_lit 17) F.pi6 (wht6G O X))))
     (O.rep SX regOct)
 
+set_option shiftLeft.threshold 100000000 in
+set_option maxRecDepth 100000 in
 theorem octZ_bd (hO : PLaw np O) {F : Fix} (h6 : pi6OK F = true) (hm : tauMasksOK F = true) {X : ℕ}
     (hX : Bd np SX X) : Bd np SX (octZ O F X) := by
+  unfold pi6OK andB at h6
   obtain ⟨hk, -⟩ := Benes.andB_true h6
   have hd := (masks_spec hm).1
   unfold octZ
   rw [hd]
-  exact bdL (hO.half_bd (by decide) (by decide) (hO.neg_bd doct_lt (hO.net_bd (k := 17) SX_eq hk
+  exact bdL (hO.half_bd (by decide) (by decide) (hO.neg_bd doct_lt (hO.net_bd (k := 17) PermAux.SX_eq hk
     (Hn_bd hO 6 le_rfl _ hX))))
 
 theorem octZ_zero (hO : PLaw np O) {F : Fix} (_h6 : pi6OK F = true) (_hm : tauMasksOK F = true)
@@ -929,11 +930,14 @@ theorem octZ_zero (hO : PLaw np O) {F : Fix} (_h6 : pi6OK F = true) (_hm : tauMa
     exact hr
   exact zero_land_rep hO regOct_lt hp hro
 
+set_option shiftLeft.threshold 100000000 in
+set_option maxRecDepth 100000 in
 theorem octZ_res (hO : PLaw np O) {F : Fix} (h6 : pi6OK F = true) (hm : tauMasksOK F = true) {X : ℕ}
     (hX : Bd np SX X) {B q : ℕ} (hB1 : 1024 ≤ B) (hB2 : B < 1783) (hq : q < 64) :
     resPN np SX (octZ O F X) (64 * B + q) = hN np ^ 3 * ∑ c ∈ Finset.range 64,
       ((octSign (2 * c + (xs c 6).toNat) (2 * q + (xs q 6).toNat) : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SX X (64 * B + c) := by
+  unfold pi6OK andB at h6
   obtain ⟨hk, -⟩ := Benes.andB_true h6
   have hd := (masks_spec hm).1
   have hpS : 64 * B + q < SX := by change _ < 131072; omega
@@ -942,9 +946,9 @@ theorem octZ_res (hO : PLaw np O) {F : Fix} (h6 : pi6OK F = true) (hm : tauMasks
   rw [res_land_rep' hO regOct_lt hpS,
     (CFSG.KC.KDense.InitAux.testBit_regOct _).mpr ⟨by omega, by omega⟩, ite_eq_left rfl]
   rw [hd, wht6G_eq, hO.half_res (by decide) (by decide)
-    (hO.neg_bd doct_lt (hO.net_bd (k := 17) SX_eq hk hy)) hpS,
-    hO.neg_res doct_lt (hO.net_bd (k := 17) SX_eq hk hy) hpS,
-    hO.net_res (k := 17) SX_eq hk hy hpS, pi6_perm h6 hpS, phi_blk hB1 hB2 hq,
+    (hO.neg_bd doct_lt (hO.net_bd (k := 17) PermAux.SX_eq hk hy)) hpS,
+    hO.neg_res doct_lt (hO.net_bd (k := 17) PermAux.SX_eq hk hy) hpS,
+    hO.net_res (k := 17) PermAux.SX_eq hk hy hpS, pi6_perm h6 hpS, phi_blk hB1 hB2 hq,
     Hn_res hO 6 le_rfl X hX B hB1 hB2 _ (phi6_lt hq),
     doct_bit,
     decide_eq_true (by omega), Bool.true_and, show (64 * B + q) % 64 = q by omega]
@@ -1066,8 +1070,6 @@ theorem tauG_eq (O : POps) (F : Fix) (X A W : ℕ) : tauG O F X A W =
      Nat.lor (P1 O F W) (Nat.shiftLeft (P0 O F X) (nat_lit 65536))) := rfl
 
 theorem SA_v : SA = 1024 := rfl
-
-theorem SX_v : SX = 131072 := rfl
 
 section Comp
 
@@ -1296,7 +1298,7 @@ theorem XN_zero {p : ℕ} (hp : p < SX) (h0 : 65536 ≤ p) (h1 : ¬ (65536 ≤ p
     (h3 : ¬ (114688 ≤ p ∧ p < 115712 ∧ upA.testBit (p - 114688) = true))
     (h4 : ¬ (115712 ≤ p ∧ p < 116736 ∧ upA.testBit (p - 115712) = true)) :
     resPN np SX XN p = 0 :=
-  res_of_zero (zero_lor (T1_zero hO hm hW hp h0) (zero_lor (octZ_zero hO h6 hm hX hp h1)
+  CFSG.KC.KStep.LawAux.res_of_zero (zero_lor (T1_zero hO hm hW hp h0) (zero_lor (octZ_zero hO h6 hm hX hp h1)
     (zero_lor (T3_zero hO hA hp h3) (T4_zero hO hA hp h4))))
 
 local notation "WN" => Nat.lor (P1 O F W) (Nat.shiftLeft (P0 O F X) (nat_lit 65536))
@@ -1406,7 +1408,7 @@ theorem AN_zero {p : ℕ} (hp : p < SA) (h : 24 ≤ p % 32 ∨ 24 ≤ p / 32) :
     simp only [decide_eq_false_iff_not]
     omega
   unfold AN
-  exact res_of_zero (zero_lor (zero_land_rep hO diagA_lt hpS d1)
+  exact CFSG.KC.KStep.LawAux.res_of_zero (zero_lor (zero_land_rep hO diagA_lt hpS d1)
     (zero_lor (UU_zero hO hpS u1) (transp_zero hO hp (UU_zero hO hp' u2))))
 
 end NewA
@@ -1447,15 +1449,6 @@ theorem not_xpos {p : ℕ} (h : validX.testBit p = false) : ∀ q < 98280, xposK
 theorem sgn_cast {M : ℕ} (b : Bool) : ((sgnI b : ℤ) : ZMod M) = if b then -1 else 1 := by
   cases b <;> simp [sgnI]
 
-theorem h2_of {np : ℕ} (hnp : 1 ≤ np) : (2 : ZMod (2 ^ np - 1)) * hN np = 1 := by
-  unfold hN
-  rw [← pow_succ', Nat.sub_add_cancel hnp]
-  have h1 := Nat.one_le_two_pow (n := np)
-  have : ((2 ^ np : ℕ) : ZMod (2 ^ np - 1)) = 1 := by
-    rw [show 2 ^ np = (2 ^ np - 1) + 1 by omega, Nat.cast_add, ZMod.natCast_self, zero_add,
-      Nat.cast_one]
-  exact_mod_cast this
-
 end TauAux
 
 theorem tau_sound {np : ℕ} {O : POps} (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix}
@@ -1469,7 +1462,7 @@ theorem tau_sound {np : ℕ} {O : POps} (hO : PLaw np O) (hnp : 2 ≤ np) {F : F
   change Bd np SX X at hXb
   change Bd np SA A at hAb
   change Bd np SX W at hWb
-  have h2 := h2_of (np := np) (by omega)
+  have h2 := PermAux.two_hN (np := np) (by omega)
   have c8 : hN np ^ 3 * 8 = 1 := by linear_combination (4 * hN np ^ 2 + 2 * hN np + 1) * h2
   have c4 : hN np ^ 3 * 4 = hN np := by linear_combination (2 * hN np ^ 2 + hN np) * h2
   have hnat : ∀ k < 196884, resN np (Native.applyGen (Native.mkCtx ()) .tau v) k =

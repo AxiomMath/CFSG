@@ -15,24 +15,6 @@ section Transport
 
 variable {F : Type} [Field F] {X : Type} [Group X]
 
-theorem linearBlockStandardPair_map_conj {W U V : Subgroup X}
-    (h : LinearBlockStandardPair F W U V) (g : X) :
-    LinearBlockStandardPair F (W.map (MulAut.conj g).toMonoidHom)
-      (U.map (MulAut.conj g).toMonoidHom) (V.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨θ, c, hW, hker, hUV⟩ := h
-  refine ⟨(MulAut.conj g).toMonoidHom.comp θ, c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_comp, hW]
-  · rw [MonoidHom.ker_comp_of_injective θ (g := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).injective]
-    exact hker
-  · rcases hUV with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-    · right
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-
 end Transport
 
 section Levi
@@ -117,7 +99,7 @@ theorem exists_standardPair_partner
   refine exists_forall_longest_partner hct hirr hD hγ₀ hδ₀ hp
     (fun U V => ∃ W, LinearBlockStandardPair F W U V) ?_ h₀ hγ
   rintro g U V ⟨W, hW⟩
-  exact ⟨_, linearBlockStandardPair_map_conj hW g⟩
+  exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 end Group
 

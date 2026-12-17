@@ -118,7 +118,7 @@ theorem commutator_mem_Bgrp (h : PairCtx X n z s A A' M M') {y x : X} (hy : y �
   exact h.Bgrp_conj hcD_z hcD_s h3
 
 theorem Bgrp_le_Bn [NeZero n] (h : PairCtx X n z s A A' M M')
-    (hσ8 : (M.permX s).support.card = 8) (hfcb : FCB n (M.permX s)) : h.Bgrp ≤ Bn n := by
+    (hσ8 : (M.permX s).supportFinset.card = 8) (hfcb : FCB n (M.permX s)) : h.Bgrp ≤ Bn n := by
   have hoddB : ∀ b ∈ h.Bgrp, Odd (orderOf b) := fun b hb => by
     have h1 : orderOf (⟨b, hb⟩ : h.Bgrp) ∣ Nat.card h.Bgrp := orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at h1
@@ -143,7 +143,7 @@ theorem Bgrp_le_Bn [NeZero n] (h : PairCtx X n z s A A' M M')
   exact (Nat.not_even_iff_odd.2 (hoddB _ h2)) hev
 
 theorem permX_Y_mem_Gamma [NeZero n] (h : PairCtx X n z s A A' M M')
-    (hσ8 : (M.permX s).support.card = 8) (hfcb : FCB n (M.permX s)) {x : X} (hx : x ∈ h.R)
+    (hσ8 : (M.permX s).supportFinset.card = 8) (hfcb : FCB n (M.permX s)) {x : X} (hx : x ∈ h.R)
     {j : ℕ} (hj : x ^ (2 ^ j) = 1) {S : Set (Perm (Fin n))}
     (hS : S ⊆ conjSet (H0 (M.permX s)) (M.permX x)) {y : X} (hy : y ∈ h.Y) :
     M.permX y ∈ {g | g ∈ centralizer ({M.permX s} : Set (Perm (Fin n))) ∧

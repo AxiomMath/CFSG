@@ -19,7 +19,7 @@ theorem alternating_no_classical (n : ℕ) (z : alternatingGroup (Fin n)) (hz : 
     have := pow_orderOf_eq_one z
     rwa [hz, pow_two] at this
   have hzP : (z : Perm (Fin n)) * z = 1 := by simpa using congrArg Subtype.val hzz
-  have hKC : K ≤ Subgroup.centralizer {z} := isSubnormal_le hK
+  have hKC : K ≤ Subgroup.centralizer {z} := IsSubnormal.le hK
   obtain ⟨a₀, ha₀⟩ : ∃ a : Fin n, (z : Perm (Fin n)) a ≠ a := by
     by_contra h
     push Not at h

@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Recognition.LyonsAS4Local
 public import CFSG.Sporadic.Recognition.LyonsAS4Sylow
 public import CFSG.Sporadic.Recognition.LyonsAS4E8
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -75,7 +77,7 @@ theorem not_isConj_x1p_y12p (D : LyData G t ρ) {x y : ↥(centralizer ({t} : Se
       exact hcov.ne_one this.symm
   obtain ⟨m, hm, hmeq⟩ := exists_odd_card_mul_of_centralizer_sylow D.order_t hty S hSle hSt hS2
     (by decide : Odd 135) hTK hZ
-  have hcard := card_centralizer_eq_of_isConj hconj
+  have hcard := natCard_centralizer_eq_of_isConj hconj
   rw [hScard] at hmeq
   rw [← hmeq] at hcard
   rw [hcard] at h128

@@ -112,7 +112,7 @@ theorem character_multiplicity_inputs (hn : 4 â‰¤ n) (fS : SemidihedralGroup n â
         rw [hM4]
         push_cast
         ring
-      rw [h2, h3, Int.natCast_mod, Nat.cast_mul, Nat.cast_sub h1]
+      rw [h2, h3, Int.natCast_emod, Nat.cast_mul, Nat.cast_sub h1]
       push_cast
       exact Int.mod_modEq _ _
     rw [multiplicityColumn_congr basis _ _ hcong]

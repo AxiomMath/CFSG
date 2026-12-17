@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightSLPkg
 public import CFSG.CGT.PushingUpLit.EightOneWindowBasic
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -21,7 +23,7 @@ theorem EightCtx.mem_sup_R_of_act {Y R : Subgroup G} {T : Sylow 2 G} (h : EightC
   classical
   have hRn := h.hRn
   have hOR : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   have hyN : y ∈ Subgroup.normalizer (Y : Set G) := Subgroup.le_normalizer hy
   have hyU : y ∈ Subgroup.normalizer (blockU Y : Set G) := normalizer_le_normalizer_blockU Y hyN
   have hjU : j ∈ Subgroup.normalizer (blockU Y : Set G) := normalizer_le_normalizer_blockU Y hjN
@@ -41,10 +43,10 @@ theorem EightCtx.mem_sup_R_of_act {Y R : Subgroup G} {T : Sylow 2 G} (h : EightC
   have hjk : j ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hconj : conjAct (blockU Y) ⟨y, hyU⟩ = conjAct (blockU Y) ⟨j, hjU⟩ := by
     refine MulEquiv.ext fun u => Subtype.ext ?_
-    rw [conjAct_apply', conjAct_apply']
+    rw [AutOn.coe_conjAct_apply, AutOn.coe_conjAct_apply]
     exact (hact u u.2).symm
   have hyk : y ^ 2 ^ k ∈ Subgroup.centralizer (blockU Y : Set G) := by
-    rw [← conjAct_eq_one_iff (blockU Y) ⟨y ^ 2 ^ k, Subgroup.pow_mem _ hyU _⟩]
+    rw [← Quasithin.conjAct_eq_one_iff''' (blockU Y) ⟨y ^ 2 ^ k, Subgroup.pow_mem _ hyU _⟩]
     have e1 : (⟨y ^ 2 ^ k, Subgroup.pow_mem _ hyU _⟩ :
         ↥(Subgroup.normalizer (blockU Y : Set G))) = ⟨y, hyU⟩ ^ 2 ^ k := rfl
     have e2 : (⟨j ^ 2 ^ k, Subgroup.pow_mem _ hjU _⟩ :
@@ -112,7 +114,7 @@ theorem eight_sl_J {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n : 
       B ≤ R ∨ (¬ B ≤ centralizerModCore Y ∧ autOn B (blockU Y) = 𝔘) := by
     intro B hBm
     by_cases hBC : B ≤ centralizerModCore Y
-    · exact Or.inl (h.le_R_of_le_centralizerModCore (isPGroup_two_of_isElemAbelian hBm.2.1) hBC)
+    · exact Or.inl (h.le_R_of_le_centralizerModCore (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hBm.2.1) hBC)
     · exact Or.inr ⟨hBC, (hmain B hBm hBC).1⟩
   have hJA : jIn (T : Subgroup G) ≤ A ⊔ R := by
     rw [jIn_eq_thompsonJ]
@@ -131,7 +133,7 @@ theorem eight_sl_J {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n : 
         rw [Subgroup.mem_centralizer_iff]
         intro u hu
         have h1 := congrArg (fun φ : MulAut ↥(blockU Y) => ((φ ⟨u, hu⟩ : ↥(blockU Y)) : G)) hab
-        simp only [conjAct_apply'] at h1
+        simp only [AutOn.coe_conjAct_apply] at h1
         calc u * ((a : G)⁻¹ * b) = (a : G)⁻¹ * ((a : G) * u * (a : G)⁻¹) * b := by group
           _ = (a : G)⁻¹ * (b * u * b⁻¹) * b := by rw [h1]
           _ = ((a : G)⁻¹ * b) * u := by group
@@ -163,7 +165,7 @@ theorem eight_sl_J {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n : 
       refine h.mem_sup_R_of_act hC (hBm.1 hb) hbN hyY ?_
       intro u hu
       have h1 := congrArg (fun φ : MulAut ↥(blockU Y) => ((φ ⟨u, hu⟩ : ↥(blockU Y)) : G)) hyb
-      simp only [conjAct_apply'] at h1
+      simp only [AutOn.coe_conjAct_apply] at h1
       exact h1.symm
   have hCVJ : omegaOneCenterIn R ⊓ Subgroup.centralizer (jIn (T : Subgroup G) : Set G) =
       omegaOneCenterIn R ⊓ Subgroup.centralizer (A : Set G) := by

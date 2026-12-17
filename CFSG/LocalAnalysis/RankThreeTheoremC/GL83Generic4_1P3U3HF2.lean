@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Aux
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Nongeneration
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Abel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,9 +27,9 @@ theorem u3_hF {P : Sylow 3 G} {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : Is
   intro F hFp hUF _ hFrk
   obtain ⟨hxP, ⟨-, hx1, hx3, -, -⟩, -, -⟩ := hgen
   obtain ⟨hPC, -, hexp, -, ⟨Z, hZc, hxZ, hZcomm, hTZ, hPeq⟩, hwc⟩ := hR1
-  have hxF : x ∈ F := hUF (mem_sup_right (mem_zpowers x))
+  have hxF : x ∈ F := hUF (Subgroup.mem_sup_right (mem_zpowers x))
   obtain ⟨Q, hFQ⟩ := hFp.exists_le_sylow
-  refine ⟨?_, fun g hg => weakClosed_sylow3 hwc Q (hFQ hxF) g (hg.trans hFQ)⟩
+  refine ⟨?_, fun g hg => weakClosed_sylow hwc Q (hFQ hxF) g (hg.trans hFQ)⟩
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G P Q
   have h : ((c • P : Sylow 3 G) : Subgroup G) = (Q : Subgroup G) := by rw [hc]
   rw [Sylow.coe_subgroup_smul] at h
@@ -58,7 +60,7 @@ theorem u3_hF {P : Sylow 3 G} {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : Is
     have hx'1 : c⁻¹ * x * c ≠ 1 := fun h1 => hx1 (by
       have : x = c * (c⁻¹ * x * c) * c⁻¹ := by group
       rw [this, h1]; group)
-    have hzp := p34_zpowers_eq_of_mem hxo hx'mem hx'1
+    have hzp := zpowers_eq_of_mem hxo hx'mem hx'1
     have : x ∈ zpowers (c⁻¹ * x * c) := by rw [hzp]; exact mem_zpowers x
     exact zpowers_le.mpr (hF'mem x hxF) this
   have hF'p : IsPGroup 3 F' := hFp.map _

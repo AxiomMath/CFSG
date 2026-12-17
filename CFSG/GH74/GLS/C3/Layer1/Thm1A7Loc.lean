@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Normal
 public import CFSG.GH74.GLS.C3.Layer1.St1P14Uniq
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem normal_of_rank_le_one (hrk : pRank 2 ↥(CxK x K) ≤ 1) (h𝒰 : Is2Ter
   have hK : IsPCompIn 2 (centralizer ({x} : Set G)) K := h𝒰.1.1.2
   have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (K.map (MulAut.conj c).toMonoidHom) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : K.map (MulAut.conj c).toMonoidHom ≠ K := by
     intro h
     apply hkc
@@ -74,7 +75,7 @@ theorem card_le_two_of_rank_le_one (hrk : pRank 2 ↥(CxK x K) ≤ 1) :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC').toEquiv]
     exact hr
   have h2 : 2 ≤ pRank 2 ↥(CxK x K) :=
-    hr2.trans (LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hA' hcard)
+    hr2.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hA' hcard)
   omega
 
 theorem unique_of_rank_le_one

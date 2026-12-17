@@ -12,7 +12,6 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.QuaternionStructure
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -44,7 +43,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -57,6 +55,7 @@ import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -187,7 +186,7 @@ theorem isIndecomposable_of_factorShape22 {Z : Type} [Group Z] [Finite Z] (h : F
     IsIndecomposableGroup Z := by
   rcases h with ⟨n, h⟩ | h | h
   · exact P22y.isIndecomposable_of_isL2Ev h
-  · have := PartTwo.isSimpleGroup_of_isL3 h
+  · have := PartTwo.s168e3_isSimpleGroup_of_isL3 h
     exact P22y.isIndecomposable_of_isSimpleGroup
   · obtain ⟨e⟩ := h
     exact Sigma3Dec.isIndecomposableGroup_of_mulEquiv e isIndecomposable_perm_five

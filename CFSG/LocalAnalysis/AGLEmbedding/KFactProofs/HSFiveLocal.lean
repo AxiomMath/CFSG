@@ -7,8 +7,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveLocalEq
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisCaseFor
 public import CFSG.RankThree.PartOne.KS.HSMcL
 public import CFSG.Sporadic.Bridge.HSSurj
-public import Certificates.Certificate19831
-public import Certificates.Certificate19832
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.MaxD2.HSU35E.HeisEqGlue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSOverDefs
 
 public section
 
@@ -20,11 +21,11 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem hs_heisData_P :
     ∃ R₀ : Subgroup (Equiv.Perm (Fin 100)), HeisDataEq 5 2 3 12 hs100P R₀ :=
-  ⟨_, Certificates.certificate19831.1⟩
+  ⟨_, CertificateChecks.KernelMaxD2.HSU35E.hsP_heisEq.1⟩
 
 theorem hs_heisData_R :
     ∃ R₀ : Subgroup (Equiv.Perm (Fin 100)), HeisDataEq 5 2 3 12 hs100R R₀ :=
-  ⟨_, Certificates.certificate19832.1⟩
+  ⟨_, CertificateChecks.KernelMaxD2.HSU35E.hsR_heisEq.1⟩
 
 theorem heisLocalEq_hsP
     {X : Type*} [Group X] [Finite X] (e : X ≃* hs100P)
@@ -76,7 +77,7 @@ theorem d2HeisLocalEqAt_hs :
     have hcard2 : Nat.card hs100R = 2 * Nat.card hs100P := by
       rw [hcardR, card_hs100P]
     let eX : X ≃* ι.range := MonoidHom.ofInjective hinj
-    rcases eq_or_eq_of_index_two hPB hBR hcard2 with hB | hB
+    rcases eq_or_eq_of_between hPB hBR hcard2 with hB | hB
     · exact heisLocalEq_hsP (eX.trans (MulEquiv.subgroupCongr hB)) R
     · exact heisLocalEq_hsR (eX.trans (MulEquiv.subgroupCongr hB)) R
 

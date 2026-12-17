@@ -31,10 +31,6 @@ private theorem conjAut_le_Mg {g : MulAut (PairN 5)} (hg : g ∈ Mg 5)
   have h3 : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   rwa [h3] at h2
 
-private theorem conjAut_inv_conjAut' {V : Type*} [CommGroup V] (g : MulAut V)
-    (A : Subgroup (MulAut V)) : conjAut g⁻¹ (conjAut g A) = A := by
-  rw [← conjAut_mul, inv_mul_cancel, conjAut_one]
-
 private theorem part345 (U : Subgroup (PairN 5)) (hU : U ≤ V1n 5) (hrk : rk ↥U = 3)
     (A₀ : Subgroup (MulAut (PairN 5))) (hA₀ : A₀ = RadV1 5 U) :
     ((∀ B : Subgroup (MulAut (PairN 5)),
@@ -69,7 +65,7 @@ private theorem part345 (U : Subgroup (PairN 5)) (hU : U ≤ V1n 5) (hrk : rk �
       have hBeq : B = RadV1 5 D := Subgroup.eq_of_le_of_card_ge hBD (by omega)
       obtain ⟨g, hg, hgc⟩ := exists_conj_radV1 U D hU hD hrk hDr
       exact ⟨g⁻¹, (Mg 5).inv_mem hg,
-        hBeq.trans ((conjAut_inv_conjAut' g (RadV1 5 D)).symm.trans
+        hBeq.trans ((Transport.conjAut_inv_conjAut g (RadV1 5 D)).symm.trans
           (congrArg (conjAut g⁻¹) hgc))⟩
   ·
     intro A hAM hAab hr5

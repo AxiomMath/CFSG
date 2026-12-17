@@ -14,6 +14,8 @@ import CFSG.LieType.Universal.Spin.Twisted.Generation
 import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
+import CFSG.Mathlib.Data.Fintype.Sum
+import CFSG.Shared.RankThree.OrthogonalInvolutions.Basic_2
 
 public section
 
@@ -62,21 +64,13 @@ private theorem w135c2_omfMC2_sign_card (n : ℕ) (hn : 4 ≤ n) :
       · rw [ite_eq_left (show n ≤ (n : ℕ) - 3 + 3 by omega)]
       · rw [ite_eq_left (show n ≤ (n : ℕ) - 2 + 3 by omega)]
 
-private theorem w135c2_omfMC2_card_sum {m : ℕ} (p : Fin m → Prop) [DecidablePred p] :
-    (Finset.univ.filter fun x : Fin m ⊕ Fin m => p (Sum.elim id id x)).card =
-      2 * (Finset.univ.filter p).card := by
-  rw [Finset.card_filter, Finset.card_filter, Fintype.sum_sum_type]
-  simp only [Sum.elim_inl, Sum.elim_inr, id_eq]
-  rw [two_mul]
-  congr 1
-
 private theorem w135c2_omfMC2_support_card (n : ℕ) (hn : 4 ≤ n) :
-    (spMonoPerm (1 : Equiv.Perm (Fin (n - 1))) (w135c2_omfMC2_sign n)).support.card = 4 := by
-  have hmoved : (spMonoPerm (1 : Equiv.Perm (Fin (n - 1))) (w135c2_omfMC2_sign n)).support =
+    (spMonoPerm (1 : Equiv.Perm (Fin (n - 1))) (w135c2_omfMC2_sign n)).supportFinset.card = 4 := by
+  have hmoved : (spMonoPerm (1 : Equiv.Perm (Fin (n - 1))) (w135c2_omfMC2_sign n)).supportFinset =
       Finset.univ.filter fun x : Fin (n - 1) ⊕ Fin (n - 1) =>
         w135c2_omfMC2_sign n (Sum.elim id id x) ≠ 1 := by
     ext x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     rcases x with a | a
     · rw [spMonoPerm_inl]
@@ -88,7 +82,7 @@ private theorem w135c2_omfMC2_support_card (n : ℕ) (hn : 4 ≤ n) :
       · simp [h]
       · simp [h]
   rw [hmoved]
-  rw [w135c2_omfMC2_card_sum (p := fun a => w135c2_omfMC2_sign n a ≠ 1)]
+  rw [omqnfdf_card_sum (p := fun a => w135c2_omfMC2_sign n a ≠ 1)]
   have hcompl : (Finset.univ.filter fun a : Fin (n - 1) =>
       ¬ (w135c2_omfMC2_sign n a = 1)).card =
       (Finset.univ.filter fun a : Fin (n - 1) => w135c2_omfMC2_sign n a = -1).card := by

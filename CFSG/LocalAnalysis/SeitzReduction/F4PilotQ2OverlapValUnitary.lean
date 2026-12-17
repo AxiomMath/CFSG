@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValSU5U
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOMain
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValSU4U
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -136,10 +137,10 @@ theorem twoSUCentValues_unitary6 (hF : Nat.card F = (2 ^ 1) ^ 2) (ι : K →+* F
     (hι : ∀ c, unitaryInvolution F 2 1 (ι c) = ι c) :
     TwoSUCentValues .unitary6 (Nat.zero_le 1) ι hι := by
   refine ⟨?_, ?_⟩
-  · rw [← card_centralizer_mulEquiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
+  · rw [← card_centralizer_equiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
       (2 * 2 + 0)), suCongr_twoSUTransvection_zero]
     exact su4_card_centralizer_t
-  · rw [← card_centralizer_mulEquiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
+  · rw [← card_centralizer_equiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
       (2 * 2 + 0)), suCongr_twoSURankTwo_zero]
     exact su4_card_centralizer_u
 
@@ -178,10 +179,10 @@ theorem twoSUCentValues_unitary7 (hF : Nat.card F = (2 ^ 1) ^ 2) (ι : K →+* F
     (hι : ∀ c, unitaryInvolution F 2 1 (ι c) = ι c) :
     TwoSUCentValues .unitary7 le_rfl ι hι := by
   refine ⟨?_, ?_⟩
-  · rw [← card_centralizer_mulEquiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
+  · rw [← card_centralizer_equiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
       (2 * 2 + 1)), suCongr_twoSUTransvection_one]
     exact su5_card_centralizer_t
-  · rw [← card_centralizer_mulEquiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
+  · rw [← card_centralizer_equiv (suCongr (ringEquivF4c hF) (ringEquivF4c_frob hF)
       (2 * 2 + 1)), suCongr_twoSURankTwo_one]
     exact su5_card_centralizer_u
 

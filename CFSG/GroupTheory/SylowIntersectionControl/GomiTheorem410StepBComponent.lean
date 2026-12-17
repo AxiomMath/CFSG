@@ -13,12 +13,6 @@ open CFSG CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.RankThree.PartOne S
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {G : Subgroup Ω}
 
-omit [Finite Ω] in
-private lemma gomiV_le_pCoreOf_bcomp (G : Subgroup Ω) : gomiV G ≤ pCoreOf 2 G := by
-  rw [gomiV, omegaOneCenterOf, omegaOneOf]
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact hx.1.1
-
 private lemma oResidualTwo_eq_top_of_twoResidual_eq_self_bcomp {B : Subgroup Ω}
     (hB : twoResidual B = B) : oResidualTwo ↥B = ⊤ := by
   rw [eq_top_iff]
@@ -105,7 +99,7 @@ theorem IsGomi410bSetting.isGomi410bComponent {S L H W : Subgroup Ω}
   have hBW : B ≤ normalizer (W : Set Ω) := hBL.trans (hLH.trans hset.le_normalizer_W)
   have hBtop : oResidualTwo ↥B = ⊤ := oResidualTwo_eq_top_of_twoResidual_eq_self_bcomp hBres
   have hQ2 : IsPGroup 2 (pCoreOf 2 G) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G
-  have hWQ : W ≤ pCoreOf 2 G := hset.le_gomiV.trans (gomiV_le_pCoreOf_bcomp G)
+  have hWQ : W ≤ pCoreOf 2 G := hset.le_gomiV.trans (gomiV_le_pCoreOf_eoff G)
   have hQBleW : ⁅pCoreOf 2 G, B⁆ ≤ W :=
     (Subgroup.commutator_mono le_rfl hBL).trans hset.commutator_le
   have hQW : ⁅pCoreOf 2 G, B⁆ = ⁅W, B⁆ :=
@@ -115,7 +109,7 @@ theorem IsGomi410bSetting.isGomi410bComponent {S L H W : Subgroup Ω}
   have hVB : ⁅gomiV G, B⁆ = ⁅W, B⁆ := by
     refine le_antisymm ?_ (Subgroup.commutator_mono hset.le_gomiV le_rfl)
     calc ⁅gomiV G, B⁆ ≤ ⁅pCoreOf 2 G, B⁆ :=
-          Subgroup.commutator_mono (gomiV_le_pCoreOf_bcomp G) le_rfl
+          Subgroup.commutator_mono (gomiV_le_pCoreOf_eoff G) le_rfl
       _ = ⁅W, B⁆ := hQW
   have hNQ : B ⊓ centralizer (W : Set Ω) ≤ pCoreOf 2 G :=
     (inf_le_inf hBL le_rfl).trans hset.inf_centralizer_le

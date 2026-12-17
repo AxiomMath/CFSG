@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
 public import CFSG.Quasithin.EmptyFaithful.S143Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -44,7 +48,7 @@ theorem partner_unique' {U₁ U₂ E : Subgroup W} (hE : IsLine U₁ U₂ E) {x 
 theorem exists_partner_aux [Finite W] {E B : Subgroup W} (hW : Nat.card W = 16)
     (hE : Nat.card E = 4) (hB : Nat.card B = 4) (hEB : E ⊓ B = ⊥) (x : W) :
     ∃ y ∈ B, x * y ∈ E := by
-  have h := S143.card_sup_mul_card_inf_of_le_normalizer (le_normalizer_of_comm E B)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (le_normalizer_of_comm E B)
   rw [hEB, Subgroup.card_bot, hE, hB] at h
   have htop : E ⊔ B = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
@@ -62,7 +66,7 @@ variable [Finite W] {X L₁ L₂ : Subgroup (MulAut W)} {t : MulAut W}
 
 omit [Finite W] in
 theorem card_W (hS : OfourStruct X L₁ L₂ t) : Nat.card W = 16 := by
-  have h := S143.card_sup_mul_card_inf_of_le_normalizer
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (le_normalizer_of_comm (commV L₁) (commV L₂))
   rw [hS.inf, hS.sup, Subgroup.card_bot, hS.card_U₁, (card_of_actsAsNaturalL2 hS.nat₂).2] at h
   have e : Nat.card (⊤ : Subgroup W) = Nat.card W := Subgroup.card_top
@@ -179,24 +183,9 @@ theorem eq_one_of_mem_stab_L₂ (hS : OfourStruct X L₁ L₂ t) {E : Subgroup W
   exact partner_unique hE (commV_stable L₂ hl hu) hu h1 hxy
 
 omit [Finite W] in
-theorem mul_self_mem_sup (hS : OfourStruct X L₁ L₂ t) {g : MulAut W} (hg : g ∈ X) :
-    g * g ∈ L₁ ⊔ L₂ := by
-  rcases hS.mem_or_mul_t_mem hg with h | h
-  · exact (L₁ ⊔ L₂).mul_mem h h
-  · have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right hS.tsq
-    have hN := Subgroup.mem_normalizer_iff.mp (hS.normalizer_sup hS.t_mem) (g * t)
-    have h2 : t * (g * t) * t⁻¹ ∈ L₁ ⊔ L₂ := (hN).mp h
-    have e : g * g = (g * t) * (t * (g * t) * t⁻¹) := by
-      have h' : (g * t) * (t * (g * t) * t⁻¹) = g * (t * t) * g * (t * t⁻¹) := by group
-      rw [h', hS.tsq]
-      group
-    rw [e]
-    exact (L₁ ⊔ L₂).mul_mem h h2
-
-omit [Finite W] in
 theorem mem_sup_of_cube (hS : OfourStruct X L₁ L₂ t) {g : MulAut W} (hg : g ∈ X)
     (h3 : g ^ 3 = 1) : g ∈ L₁ ⊔ L₂ := by
-  have hsq := mul_self_mem_sup hS hg
+  have hsq := OfourStruct.sq_mem_sup' hS hg
   have e : (g * g)⁻¹ = g := inv_eq_of_mul_eq_one_right ((pow_three' g).symm.trans h3)
   rw [← e]
   exact (L₁ ⊔ L₂).inv_mem hsq
@@ -205,14 +194,14 @@ theorem eq_one_of_cube_of_fix (hS : OfourStruct X L₁ L₂ t) {E : Subgroup W}
     (hE : IsLine (commV L₁) (commV L₂) E) {g : MulAut W} (hg : g ∈ X) (h3 : g ^ 3 = 1)
     (hfix : ∀ e ∈ E, g e = e) : g = 1 := by
   have hgs := mem_sup_of_cube hS hg h3
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hS.comm hgs
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm hS.comm hgs
   have h1 : l₁ = 1 := by
     refine eq_one_of_forall_apply_eq hS.nat₁ (fun l hl u hu => commV_stable L₁ hl hu) hl₁ ?_
     intro u hu
     obtain ⟨y, hy, hxy⟩ := exists_partner₂ hS hE u
     have h2 := hfix _ hxy
     rw [mul_apply_prod hS hl₁ hl₂ hu hy] at h2
-    exact (eq_of_mul_eq_of_inf_eq_bot hS.inf (commV_stable L₁ hl₁ hu) hu
+    exact (eq_of_mul_eq_mul hS.inf (commV_stable L₁ hl₁ hu) hu
       (commV_stable L₂ hl₂ hy) hy h2).1
   have h2 : l₂ = 1 := by
     refine eq_one_of_forall_apply_eq hS.nat₂ (fun l hl u hu => commV_stable L₂ hl hu) hl₂ ?_
@@ -220,14 +209,9 @@ theorem eq_one_of_cube_of_fix (hS : OfourStruct X L₁ L₂ t) {E : Subgroup W}
     obtain ⟨x, hx, hxy⟩ := exists_partner₁ hS hE u
     have h2 := hfix _ hxy
     rw [mul_apply_prod hS hl₁ hl₂ hx hu] at h2
-    exact (eq_of_mul_eq_of_inf_eq_bot hS.inf (commV_stable L₁ hl₁ hx) hx
+    exact (eq_of_mul_eq_mul hS.inf (commV_stable L₁ hl₁ hx) hx
       (commV_stable L₂ hl₂ hu) hu h2).2
   rw [h1, h2, mul_one]
-
-theorem odd_orderOf_of_pow_three {α : Type*} [Monoid α] {a : α} (h : a ^ 3 = 1) :
-    Odd (orderOf a) := by
-  have hd : orderOf a ∣ 3 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h1 <;> rw [h1] <;> decide
 
 theorem exists_L₂_of_pair (hS : OfourStruct X L₁ L₂ t) {E E' : Subgroup W}
     (hE : IsLine (commV L₁) (commV L₂) E) (hE' : IsLine (commV L₁) (commV L₂) E') {a : MulAut W}
@@ -300,7 +284,7 @@ theorem exists_cube_stab (hS : OfourStruct X L₁ L₂ t) {E : Subgroup W}
   · obtain ⟨y, hy, hxy⟩ := exists_partner₂ hS hE x
     refine ⟨x * y, hxy, fun h => hax ?_⟩
     rw [mul_apply_prod hS ha hl₂ hx hy] at h
-    exact (eq_of_mul_eq_of_inf_eq_bot hS.inf (commV_stable L₁ ha hx) hx
+    exact (eq_of_mul_eq_mul hS.inf (commV_stable L₁ ha hx) hx
       (commV_stable L₂ hl₂ hy) hy h).1
   · intro w hw
     obtain ⟨hwa, hwl⟩ := hS.fix_of_fix_mul ha hl₂ hw
@@ -308,14 +292,14 @@ theorem exists_cube_stab (hS : OfourStruct X L₁ L₂ t) {E : Subgroup W}
     have hu₁1 : u₁ = 1 := by
       by_contra hne
       refine ha1 (eq_one_of_odd_of_fixed hS.nat₁ (fun l hl u hu => commV_stable L₁ hl hu) ha
-        (odd_orderOf_of_pow_three ha3) hu₁ hne ?_)
+        (ComponentClassification.HarrisLit.P1.odd_orderOf_of_pow_three ha3) hu₁ hne ?_)
       have h2 : a (u₁ * u₂) = a u₁ * u₂ := by rw [map_mul, hS.L₁_fix₂ ha hu₂]
       rw [h2] at hwa
       exact mul_right_cancel hwa
     have hu₂1 : u₂ = 1 := by
       by_contra hne
       refine hl₂1 (eq_one_of_odd_of_fixed hS.nat₂ (fun l hl u hu => commV_stable L₂ hl hu) hl₂
-        (odd_orderOf_of_pow_three hl₂3) hu₂ hne ?_)
+        (ComponentClassification.HarrisLit.P1.odd_orderOf_of_pow_three hl₂3) hu₂ hne ?_)
       have h2 : l₂ (u₁ * u₂) = u₁ * l₂ u₂ := by rw [map_mul, hS.L₂_fix₁ hl₂ hu₁]
       rw [h2] at hwl
       exact mul_left_cancel hwl

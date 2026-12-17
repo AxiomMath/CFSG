@@ -42,6 +42,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_3
 
 public section
 
@@ -52,32 +57,6 @@ open scoped commutatorElement MatrixGroups
 section Commuting
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_eq_of_mem_sup_of_forall_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  have comm : ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n =>
-    hAB m m.2 n n.2
-  have h := MonoidHom.noncommCoprod_range A.subtype B.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at h
-  have hg' : g ∈ (MonoidHom.noncommCoprod A.subtype B.subtype comm).range := by
-    rw [h]
-    exact hg
-  obtain ⟨⟨a, b⟩, rfl⟩ := hg'
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
-theorem commutatorElement_mul_mul_of_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {a₁ a₂ : G} (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A) {b₁ b₂ : G}
-    (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) : ⁅a₁ * b₁, a₂ * b₂⁆ = ⁅a₁, a₂⁆ * ⁅b₁, b₂⁆ := by
-  have comm : ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n =>
-    hAB m m.2 n n.2
-  set φ := MonoidHom.noncommCoprod A.subtype B.subtype comm with hφ
-  have h := map_commutatorElement φ (⟨a₁, ha₁⟩, ⟨b₁, hb₁⟩) (⟨a₂, ha₂⟩, ⟨b₂, hb₂⟩)
-  have e : (⁅((⟨a₁, ha₁⟩ : A), (⟨b₁, hb₁⟩ : B)), ((⟨a₂, ha₂⟩ : A), (⟨b₂, hb₂⟩ : B))⁆ : A × B) =
-      (⁅(⟨a₁, ha₁⟩ : A), ⟨a₂, ha₂⟩⁆, ⁅(⟨b₁, hb₁⟩ : B), ⟨b₂, hb₂⟩⁆) := by
-    ext <;> simp [commutatorElement_def]
-  rw [e] at h
-  simpa [hφ, commutatorElement_def] using h.symm
 
 theorem commute_commutator_of_central_commutators {A : Subgroup G} {a u v : G} (ha : a ∈ A)
     (hu : u ∈ A) (hv : v ∈ A) (hzu : ∀ w ∈ A, ⁅u, a⁆ * w = w * ⁅u, a⁆)
@@ -194,7 +173,7 @@ theorem commute_of_mem_center_of_isPerfect_of_le_sup {A B P : Subgroup G}
       v * a = a * v → u * v = v * u)
     (hP : P ≤ A ⊔ B) (hperf : ⁅P, P⁆ = P) {c : G} (hc : c ∈ P) (hcP : ∀ y ∈ P, c * y = y * c) :
     ∀ u ∈ A, c * u = u * c := by
-  obtain ⟨a, haA, b, hbB, rfl⟩ := exists_mul_eq_of_mem_sup_of_forall_commute hAB (hP hc)
+  obtain ⟨a, haA, b, hbB, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hP hc)
   suffices hz : ∀ w ∈ A, a * w = w * a by
     intro u hu
     have e1 : a * b * u = (a * u) * b := by
@@ -228,8 +207,8 @@ theorem commute_of_mem_center_of_isPerfect_of_le_sup {A B P : Subgroup G}
   have hPQ : P ≤ C ⊔ B := by
     rw [← hperf]
     refine Subgroup.commutator_le.2 fun g hg h hh => ?_
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_eq_of_mem_sup_of_forall_commute hAB (hP hg)
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_eq_of_mem_sup_of_forall_commute hAB (hP hh)
+    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hP hg)
+    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hP hh)
     rw [commutatorElement_mul_mul_of_commute hAB ha₁ ha₂ hb₁ hb₂]
     have hbb : ⁅b₁, b₂⁆ ∈ B := by
       rw [commutatorElement_def]
@@ -245,8 +224,8 @@ theorem commute_of_mem_center_of_isPerfect_of_le_sup {A B P : Subgroup G}
   have hPB : P ≤ B := by
     rw [← hperf]
     refine Subgroup.commutator_le.2 fun g hg h hh => ?_
-    obtain ⟨c₁, hc₁, b₁, hb₁, hg'⟩ := exists_mul_eq_of_mem_sup_of_forall_commute hCB (hPQ hg)
-    obtain ⟨c₂, hc₂, b₂, hb₂, hh'⟩ := exists_mul_eq_of_mem_sup_of_forall_commute hCB (hPQ hh)
+    obtain ⟨c₁, hc₁, b₁, hb₁, hg'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hCB (hPQ hg)
+    obtain ⟨c₂, hc₂, b₂, hb₂, hh'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hCB (hPQ hh)
     rw [hg', hh', commutatorElement_mul_mul_of_commute hCB hc₁ hc₂ hb₁ hb₂,
       commutatorElement_eq_one_iff_mul_comm.2 (hCA' c₁ hc₁ c₂ hc₂), one_mul]
     rw [commutatorElement_def]
@@ -306,7 +285,7 @@ theorem eq_one_or_eq_of_mem_center_of_le_iSup [Finite ι] (A : ι → Subgroup G
           intro u hu
           exact hcomm (show j ≠ i from fun h => hj (by rw [h]; exact hi)) u hu v hv
         exact Subgroup.mem_centralizer_iff.1 (hle hb) a ha
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_forall_commute hAB hc'
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hc'
       have haZ : ∀ u ∈ A j, a * u = u * a := by
         intro u hu
         have h1 := hc'comm j (Finset.mem_insert_self j S) u hu
@@ -343,93 +322,10 @@ section SL2
 
 variable {F : Type*} [Field F]
 
-theorem matrix_commute_of_commute_of_not_scalar {a u v : Matrix (Fin 2) (Fin 2) F}
-    (ha : ¬(a 0 1 = 0 ∧ a 1 0 = 0 ∧ a 0 0 = a 1 1)) (hu : u * a = a * u) (hv : v * a = a * v) :
-    u * v = v * u := by
-  have eu := fun i j => congrFun (congrFun hu i) j
-  have ev := fun i j => congrFun (congrFun hv i) j
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at eu ev
-  have u1 := eu 0 0
-  have u2 := eu 0 1
-  have u3 := eu 1 0
-  have v1 := ev 0 0
-  have v2 := ev 0 1
-  have v3 := ev 1 0
-  ext i j
-  simp only [Matrix.mul_apply, Fin.sum_univ_two]
-  by_cases hb : a 0 1 = 0
-  · by_cases hg : a 1 0 = 0
-    · have hd : a 0 0 ≠ a 1 1 := fun h => ha ⟨hb, hg, h⟩
-      have hd' : a 0 0 - a 1 1 ≠ 0 := sub_ne_zero.2 hd
-      have hq : u 0 1 = 0 := by
-        have : u 0 1 * (a 0 0 - a 1 1) = 0 := by rw [hb] at u2; linear_combination -u2
-        exact (mul_eq_zero.1 this).resolve_right hd'
-      have hr : u 1 0 = 0 := by
-        have : u 1 0 * (a 0 0 - a 1 1) = 0 := by rw [hg] at u3; linear_combination u3
-        exact (mul_eq_zero.1 this).resolve_right hd'
-      have hq' : v 0 1 = 0 := by
-        have : v 0 1 * (a 0 0 - a 1 1) = 0 := by rw [hb] at v2; linear_combination -v2
-        exact (mul_eq_zero.1 this).resolve_right hd'
-      have hr' : v 1 0 = 0 := by
-        have : v 1 0 * (a 0 0 - a 1 1) = 0 := by rw [hg] at v3; linear_combination v3
-        exact (mul_eq_zero.1 this).resolve_right hd'
-      fin_cases i <;> fin_cases j <;> simp [hq, hr, hq', hr'] <;> ring
-    ·
-      have hq : u 0 1 = 0 := by
-        have : u 0 1 * a 1 0 = 0 := by rw [hb] at u1; linear_combination u1
-        exact (mul_eq_zero.1 this).resolve_right hg
-      have hq' : v 0 1 = 0 := by
-        have : v 0 1 * a 1 0 = 0 := by rw [hb] at v1; linear_combination v1
-        exact (mul_eq_zero.1 this).resolve_right hg
-      have hs : u 1 1 = u 0 0 + u 1 0 * (a 1 1 - a 0 0) / a 1 0 := by
-        field_simp
-        linear_combination u3
-      have hs' : v 1 1 = v 0 0 + v 1 0 * (a 1 1 - a 0 0) / a 1 0 := by
-        field_simp
-        linear_combination v3
-      fin_cases i <;> fin_cases j <;> simp [hq, hq', hs, hs']
-      all_goals ring
-  · have hr : u 1 0 = u 0 1 * a 1 0 / a 0 1 := by
-      field_simp
-      linear_combination -u1
-    have hr' : v 1 0 = v 0 1 * a 1 0 / a 0 1 := by
-      field_simp
-      linear_combination -v1
-    have hs : u 1 1 = u 0 0 + u 0 1 * (a 1 1 - a 0 0) / a 0 1 := by
-      field_simp
-      linear_combination -u2
-    have hs' : v 1 1 = v 0 0 + v 0 1 * (a 1 1 - a 0 0) / a 0 1 := by
-      field_simp
-      linear_combination -v2
-    fin_cases i <;> fin_cases j <;> simp [hr, hr', hs, hs'] <;> field_simp <;> ring
-
-theorem sl2_mem_center_iff_one_or_neg_one {A : SL(2, F)} :
-    A ∈ Subgroup.center SL(2, F) ↔ A = 1 ∨ A = -1 := by
-  constructor
-  · intro hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    simp only [Fintype.card_fin] at hr
-    have : (r - 1) * (r + 1) = 0 := by linear_combination hr
-    rcases mul_eq_zero.mp this with h | h
-    · left
-      apply Subtype.ext
-      rw [← hrA, sub_eq_zero.mp h, Matrix.SpecialLinearGroup.coe_one, map_one]
-    · right
-      apply Subtype.ext
-      rw [← hrA, eq_neg_of_add_eq_zero_left h, Matrix.SpecialLinearGroup.coe_neg, map_neg,
-        map_one]
-      simp
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · rw [Matrix.SpecialLinearGroup.mem_center_iff]
-      refine ⟨-1, by simp, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-
 theorem sl2_commute_of_commute_of_not_mem_center {a u v : SL(2, F)}
     (ha : a ∉ Subgroup.center SL(2, F)) (hu : u * a = a * u) (hv : v * a = a * v) :
     u * v = v * u := by
-  refine Subtype.ext (matrix_commute_of_commute_of_not_scalar ?_ (congrArg Subtype.val hu)
+  refine Subtype.ext (mul_comm_of_mul_eq_mul ?_ (congrArg Subtype.val hu)
     (congrArg Subtype.val hv))
   rintro ⟨hb, hg, hd⟩
   apply ha
@@ -454,7 +350,7 @@ theorem eq_one_or_eq_of_isPerfect_of_le_iSup_range [Finite ι] (φ : ∀ i, SL(2
     {P : Subgroup G} (hP : P ≤ ⨆ i, (φ i).range) (hperf : ⁅P, P⁆ = P) {c : G} (hc : c ∈ P)
     (hcP : ∀ y ∈ P, c * y = y * c) : c = 1 ∨ c = x := by
   have hneg : ∀ (i) (B : SL(2, F i)), (-1 : SL(2, F i)) * B = B * (-1) := fun i B => by
-    have := (sl2_mem_center_iff_one_or_neg_one (A := (-1 : SL(2, F i)))).2 (Or.inr rfl)
+    have := (mem_center_specialLinearGroup_two_iff (A := (-1 : SL(2, F i)))).2 (Or.inr rfl)
     exact Subgroup.mem_center_iff.1 this B |>.symm
   refine eq_one_or_eq_of_mem_center_of_le_iSup (fun i => (φ i).range) x ?_ ?_ hx2 ?_ ?_ ?_ hP
     hperf hc hcP
@@ -475,7 +371,7 @@ theorem eq_one_or_eq_of_isPerfect_of_le_iSup_range [Finite ι] (φ : ∀ i, SL(2
       apply hinj i
       rw [map_mul, map_mul]
       exact (hzc (φ i B) ⟨B, rfl⟩).symm
-    rcases (sl2_mem_center_iff_one_or_neg_one).1 hZ with rfl | rfl
+    rcases (mem_center_specialLinearGroup_two_iff).1 hZ with rfl | rfl
     · left
       exact map_one _
     · right

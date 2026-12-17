@@ -43,20 +43,6 @@ theorem decomp_character_involution_int {G V : Type*} [Group G] [AddCommGroup V]
   · rw [abs_le]
     constructor <;> omega
 
-theorem decomp_one_mem_blocksIrr (G : Type) [Group G] : (1 : G → ℂ) ∈ BlocksIrr G := by
-  rw [blocksIrr_eq_irreducible_characters]
-  exact ⟨principalFiniteComplexRepresentation G,
-    principalFiniteComplexRepresentation_isIrreducible G,
-    principalFiniteComplexRepresentation_character G⟩
-
-theorem decomp_irr_degree {G : Type} [Group G] {Ψ : G → ℂ} (hΨ : Ψ ∈ BlocksIrr G) :
-    ∃ n : ℕ, 1 ≤ n ∧ Ψ 1 = n := by
-  have hpos : 0 < (Ψ 1).re := blocksIrr_identity_re_pos ⟨Ψ, hΨ⟩
-  obtain ⟨V, _, _, _, ρ, -, rfl⟩ := hΨ
-  refine ⟨Module.finrank ℂ V, ?_, Representation.char_one ρ⟩
-  rw [Representation.char_one, Complex.natCast_re] at hpos
-  exact_mod_cast hpos
-
 theorem decomp_irr_involution {G : Type} [Group G] {z : G} (hz : z ^ 2 = 1) {Ψ : G → ℂ}
     (hΨ : Ψ ∈ BlocksIrr G) :
     ∃ (x : ℕ) (a : ℤ), 1 ≤ x ∧ Ψ 1 = x ∧ Ψ z = a ∧ |a| ≤ (x : ℤ) := by
@@ -125,7 +111,7 @@ theorem decomp_norm_three {G : Type} [Group G] [Fintype G] {Θ : G → ℂ} (hΘ
   have h1 : (1 : G → ℂ) ∈ BlocksVChar G := blocksVChar_one G
   have hf : Θ - 1 ∈ BlocksVChar G := (BlocksVChar G).sub_mem hΘ h1
   have h11 : BlocksInnerProduct (1 : G → ℂ) 1 = 1 := by
-    have h := blocksInnerProduct_irreducible_principal ⟨1, decomp_one_mem_blocksIrr G⟩
+    have h := blocksInnerProduct_irreducible_principal ⟨1, DirectProduct.one_mem_blocksIrr G⟩
     simpa using h
   have hΘ1 : characterPairing Θ 1 = 1 := by
     rw [← blocksInnerProduct_eq_characterPairing Θ h1]
@@ -166,7 +152,7 @@ theorem decomp_sum_bound {G : Type} [Group G] [Finite G] (z : G) {Ψ Φ : G → 
     1 + Complex.normSq (Ψ z) + Complex.normSq (Φ z) ≤
       (Nat.card {x : G // x * z = z * x} : ℝ) := by
   obtain ⟨ι, hι, χ, hχ, horth⟩ := CFSG.Theory.Character.second_orthogonality (G := G)
-  obtain ⟨i₀, h₀⟩ := decomp_exists_index hχ (decomp_one_mem_blocksIrr G)
+  obtain ⟨i₀, h₀⟩ := decomp_exists_index hχ (DirectProduct.one_mem_blocksIrr G)
   obtain ⟨i₁, h₁⟩ := decomp_exists_index hχ hΨ
   obtain ⟨i₂, h₂⟩ := decomp_exists_index hχ hΦ
   have h01 : i₀ ≠ i₁ := by

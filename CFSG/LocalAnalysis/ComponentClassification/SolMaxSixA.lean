@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightK
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem inf_centralizer_le_zpowers_of_pair
     {M : Subgroup X} (hJM : J ≤ M) (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ)
-    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
         IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
         IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)))
@@ -31,13 +32,13 @@ theorem inf_centralizer_le_zpowers_of_pair
     (hCt : centralizer ({t} : Set X) ≤ H) {s g : X} (hsH : s ∈ H) (hst : s * t = t * s)
     (hs2 : s * s = 1) (hgs : g⁻¹ * t * g = s)
     (hd4 : ∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-      6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card)
+      6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card)
     {b₁ b₂ : Perm (Fin 9)} (hb₁A : b₁ ∈ alternatingGroup (Fin 9))
     (hb₂A : b₂ ∈ alternatingGroup (Fin 9))
     (hb₁σ : b₁ * ρ ⟨s, hHN hsH⟩ = ρ ⟨s, hHN hsH⟩ * b₁)
     (hb₂σ : b₂ * ρ ⟨s, hHN hsH⟩ = ρ ⟨s, hHN hsH⟩ * b₂) (hb₁3 : orderOf b₁ = 3)
     (hb₂3 : orderOf b₂ = 3) (hb₁₂2 : b₁ * b₂ * (b₁ * b₂) = 1)
-    (hb₁₂4 : (b₁ * b₂).support.card = 4) :
+    (hb₁₂4 : (b₁ * b₂).supportFinset.card = 4) :
     Q ⊓ centralizer ({s} : Set X) ≤ zpowers t := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -52,7 +53,7 @@ theorem inf_centralizer_le_zpowers_of_pair
       (mem_centralizer_iff.mpr fun y hy => ((hyC y).mp hy).2)
   set B := C ⊔ zpowers s with hBdef
   have hB2 : IsPGroup 2 B :=
-    hC2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNC)
+    hC2.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNC)
   have hBN : B ≤ normalizer (M : Set X) := sup_le hCN (zpowers_le.mpr (hHN hsH))
   set σ := ρ ⟨s, hHN hsH⟩ with hσdef
   have hbB : ∀ b : Perm (Fin 9), b * σ = σ * b →
@@ -92,10 +93,10 @@ theorem inf_centralizer_le_zpowers_of_pair
   obtain ⟨x₁, hx₁M, hx₁B, ⟨a₁, hx₁a⟩, hx₁ρ⟩ := hlift _ hb₁A hb₁σ hb₁3
   obtain ⟨x₂, hx₂M, hx₂B, ⟨a₂, hx₂a⟩, hx₂ρ⟩ := hlift _ hb₂A hb₂σ hb₂3
   have hxs : ∀ x ∈ centralizer (B : Set X), x * s = s * x := fun x hx =>
-    (mem_centralizer_iff.mp hx s (mem_sup_right (mem_zpowers s))).symm
+    (mem_centralizer_iff.mp hx s (Subgroup.mem_sup_right (mem_zpowers s))).symm
   have hxC : ∀ x ∈ centralizer (B : Set X), ∀ y ∈ Q, y * s = s * y → x * y = y * x :=
     fun x hx y hyQ hys =>
-      (mem_centralizer_iff.mp hx y (mem_sup_left ((hyC y).mpr ⟨hyQ, hys⟩))).symm
+      (mem_centralizer_iff.mp hx y (Subgroup.mem_sup_left ((hyC y).mpr ⟨hyQ, hys⟩))).symm
   have hto : orderOf t = 2 := S₀.pair.1.1
   have hts : t = g * s * g⁻¹ := by rw [← hgs]; group
   have hgC : ∀ y : X, y * s = s * y → g * y * g⁻¹ ∈ H := by
@@ -147,7 +148,7 @@ theorem inf_centralizer_le_zpowers_of_pair
       exact orderOf_eq_one_iff.mp hj
     · rw [hj, pow_succ] at hodd
       exact absurd hodd (by simp [Nat.odd_mul])
-  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4 := by rw [hfρ, hb₁₂4]
+  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4 := by rw [hfρ, hb₁₂4]
   have hfs : f * s = s * f := hxs f hfB
   have hft : g * f * g⁻¹ * t = t * (g * f * g⁻¹) := by
     rw [hts]
@@ -183,7 +184,7 @@ theorem inf_centralizer_le_zpowers_of_six
     {M : Subgroup X} (hJM : J ≤ M) (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ)
-    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
         IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
         IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)))
@@ -192,14 +193,14 @@ theorem inf_centralizer_le_zpowers_of_six
     (hCt : centralizer ({t} : Set X) ≤ H) {s g : X} (hsH : s ∈ H) (hst : s * t = t * s)
     (hs2 : s * s = 1) (hgs : g⁻¹ * t * g = s)
     (hd4 : ∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-      6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card)
-    (hσ2 : ρ ⟨s, hHN hsH⟩ * ρ ⟨s, hHN hsH⟩ = 1) (hσ6 : (ρ ⟨s, hHN hsH⟩).support.card = 6) :
+      6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card)
+    (hσ2 : ρ ⟨s, hHN hsH⟩ * ρ ⟨s, hHN hsH⟩ = 1) (hσ6 : (ρ ⟨s, hHN hsH⟩).supportFinset.card = 6) :
     Q ⊓ centralizer ({s} : Set X) ≤ zpowers t := by
   classical
   set σ := ρ ⟨s, hHN hsH⟩ with hσdef
   set σ₀ : Perm (Fin 9) := SixGen.permOf [(0, 1), (2, 3), (4, 5)] with hσ₀def
   have hσ₀2 : σ₀ * σ₀ = 1 := by decide
-  have hσ₀6 : σ₀.support.card = 6 := by decide
+  have hσ₀6 : σ₀.supportFinset.card = 6 := by decide
   have hct : σ.cycleType = σ₀.cycleType := by
     rw [SixGen.cycleType_of_mul_self (k := 3) hσ2 (by norm_num) hσ6,
       SixGen.cycleType_of_mul_self (k := 3) hσ₀2 (by norm_num) hσ₀6]
@@ -215,7 +216,7 @@ theorem inf_centralizer_le_zpowers_of_six
   have hc₁A : c₁ ∈ alternatingGroup (Fin 9) := by rw [Perm.mem_alternatingGroup]; decide
   have hc₂A : c₂ ∈ alternatingGroup (Fin 9) := by rw [Perm.mem_alternatingGroup]; decide
   have hc₁₂ : c₁ * c₂ * (c₁ * c₂) = 1 := by decide
-  have hc₁₂4 : (c₁ * c₂).support.card = 4 := by decide
+  have hc₁₂4 : (c₁ * c₂).supportFinset.card = 4 := by decide
   have hconj : ∀ c : Perm (Fin 9), c ^ 3 = 1 → c ≠ 1 → c * σ₀ = σ₀ * c →
       c ∈ alternatingGroup (Fin 9) → π * c * π⁻¹ ∈ alternatingGroup (Fin 9) ∧
         π * c * π⁻¹ * σ = σ * (π * c * π⁻¹) ∧ orderOf (π * c * π⁻¹) = 3 := by
@@ -235,8 +236,8 @@ theorem inf_centralizer_le_zpowers_of_six
     rw [show π * (c₁ * c₂) * π⁻¹ * (π * (c₁ * c₂) * π⁻¹) =
       π * (c₁ * c₂ * (c₁ * c₂)) * π⁻¹ by group, hc₁₂]
     group
-  have hb₁₂4 : (π * (c₁ * c₂) * π⁻¹).support.card = 4 := by
-    rw [Perm.card_support_conj]
+  have hb₁₂4 : (π * (c₁ * c₂) * π⁻¹).supportFinset.card = 4 := by
+    rw [Perm.card_supportFinset_conj]
     exact hc₁₂4
   exact S₀.inf_centralizer_le_zpowers_of_pair hT13 hML hSch hPump hN1 hJM hsup hρ hNoA9 hHN hQK
     hQ2 htQ hCt hsH hst hs2 hgs hd4 hb₁A hb₂A hb₁σ hb₂σ hb₁3 hb₂3 (by rw [hb₁₂]; exact hb₁₂2)

@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.KDenseP.Init
 public import CFSG.Certificates.Kernel.KDense.Sound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -51,14 +55,6 @@ open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.KDense.InitAux
 theorem listPl_cons (n lo k : ℕ) (z : ℤ) (L : List (ℕ × ℤ)) :
     listPl n ((k, z) :: L) lo =
       stepPl n lo k (resMI (Nat.sub (Nat.shiftLeft 1 n) 1) z) (listPl n L (k + 1)) := rfl
-
-theorem blt_f {a b : ℕ} (h : b ≤ a) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.blt_eq]
-  omega
-
-theorem blt_t {a b : ℕ} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
 
 theorem stepPl_W {n lo k r : ℕ} (ok : Bool) (X A W : ℕ) (h : 98580 ≤ k) :
     stepPl n lo k r (ok, X, A, W) = (andB ok (andB (Nat.ble lo k) (Nat.blt k 196884)), X, A,
@@ -121,7 +117,7 @@ theorem planeChar_cons {n S : ℕ} {Q : ℕ → ℕ → Prop} {r : ℤ → ℕ} 
 
 theorem testBit_lor (a b y : ℕ) :
     (Nat.lor a b).testBit y = true ↔ a.testBit y = true ∨ b.testBit y = true := by
-  rw [lor_eq, Nat.testBit_or, Bool.or_eq_true]
+  rw [raw_lor, Nat.testBit_or, Bool.or_eq_true]
 
 theorem upd_none {x S n r : ℕ} {Q : ℕ → Prop} (hQ : ∀ q, ¬ Q q) (y : ℕ) :
     x.testBit y = true ↔ x.testBit y = true ∨
@@ -356,10 +352,6 @@ theorem resMI_cast {M : ℕ} (hM : 0 < M) (z : ℤ) : (resMI M z : ZMod M) = (z 
     have hl : (a + 1) % M ≤ M := (Nat.mod_lt _ hM).le
     rw [ZMod.natCast_mod, Nat.cast_sub hl, ZMod.natCast_mod, ZMod.natCast_self, zero_sub,
       Int.cast_negSucc]
-
-theorem M_eq (n : ℕ) : Nat.sub (Nat.shiftLeft 1 n) 1 = 2 ^ n - 1 := by
-  change 1 <<< n - 1 = _
-  rw [Nat.one_shiftLeft]
 
 theorem rep_read {n S : ℕ} (hn : 2 ≤ n) {Q : ℕ → ℕ → Prop} {L : List (ℕ × ℤ)} {x p k₀ : ℕ}
     (hc : PlaneChar n S Q (resMI (Nat.sub (Nat.shiftLeft 1 n) 1)) L x)

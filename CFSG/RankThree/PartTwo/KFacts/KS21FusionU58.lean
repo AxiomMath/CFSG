@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21FusionCore
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionDFT
 public import CFSG.RankThree.PartTwo.KFacts.KS21U58
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Open.PGLModelStated
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ theorem scalars_eq_bot_SUI : (StatedScalars (Fin 5) K).subgroupOf SUI = ⊥ := b
   rfl
 
 @[expose] def equivSUI : projSU 5 2 3 ≃* SUI :=
-  (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 5 2 3)).symm.trans
+  (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 5 2 3)).symm.trans
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq scalars_eq_bot_SUI).trans QuotientGroup.quotientBot))
 
@@ -146,10 +148,10 @@ theorem pow_eight_mul_self {t : Kˣ} (ht : t ^ 9 = 1) : (t : K) ^ (2 ^ 3) * t = 
     Units.val_one]
 
 theorem unitary_diagGL {t : Fin 3 → Kˣ} (ht : ∀ i, t i ^ 9 = 1) :
-    (((TauCeti.diagGL t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map (· ^ (2 ^ 3)))ᵀ *
-      (TauCeti.diagGL t : GL (Fin 3) K) = 1 := by
+    (((Matrix.GeneralLinearGroup.diagonal t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map (· ^ (2 ^ 3)))ᵀ *
+      (Matrix.GeneralLinearGroup.diagonal t : GL (Fin 3) K) = 1 := by
   have h0 : ((0 : K) ^ (2 ^ 3)) = 0 := by norm_num
-  rw [TauCeti.diagGL_coe, diagonal_map (f := fun x : K => x ^ (2 ^ 3)) h0, diagonal_transpose,
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (f := fun x : K => x ^ (2 ^ 3)) h0, diagonal_transpose,
     diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext i
@@ -232,3 +234,25 @@ theorem hasFusionTarget_projSU : HasFusionTarget (projSU 5 2 3) :=
   hasFusionTarget_SUI.of_mulEquiv equivSUI.symm
 
 end CFSG.RankThree.PartTwo.KFacts.KS21.U58
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198.U48Out
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K hK card_K card_units_K)
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.CatB.U48.exists_fixField {φ : K ≃+* K} (hφ : orderOf φ = 3) :
+    ∃ k₀ : Subfield K, (∀ a, a ∈ k₀ ↔ φ a = a) ∧ Nat.card k₀ = 4 := by
+  have hK6 : Nat.card K = 2 ^ 6 := by rw [card_K]; norm_num
+  obtain ⟨-, -, -, -, -, hfix⟩ :=
+    finite_field_automorphism_fixed_field_cardinality Nat.prime_two (n := 6) (by norm_num) hK6
+  obtain ⟨-, S, hS, hScard⟩ := hfix (Subgroup.zpowers φ)
+  refine ⟨S, fun a => ?_, ?_⟩
+  · rw [← SetLike.mem_coe, hS]
+    refine ⟨fun h => h φ (Subgroup.mem_zpowers φ), fun h τ hτ => ?_⟩
+    have hle : Subgroup.zpowers φ ≤ MulAction.stabilizer (K ≃+* K) a :=
+      Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)
+    exact MulAction.mem_stabilizer_iff.mp (hle hτ)
+  · rw [hScard, Nat.card_zpowers, hφ]; norm_num
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198.U48Out

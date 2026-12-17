@@ -75,7 +75,7 @@ theorem eq_inr_of_orthLeviBlock_u42 {f : ℕ} (hK : Nat.card K = 2 ^ f)
       Subgroup.center ↥(Matrix.SpecialLinearGroup.toGL :
         Matrix.SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →* _).range) = 25920 at h
     have h2 := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq)
+      (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq)
     rw [card_range_toGL_quotient_center (by omega), hK] at h
     exact absurd h (ordA_ne_u42 rfl)
   · obtain rfl : u = () := rfl

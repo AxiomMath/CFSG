@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,9 +30,9 @@ theorem P_inf_conjugate_eq_bot' (hC : h.P ⊓ centralizer (h.S : Set X) = zpower
     have hv : v ∈ h.P ⊓ centralizer (h.S : Set X) :=
       mem_inf.mpr ⟨hvP, mem_centralizer_iff.mpr hvZ⟩
     rw [hC] at hv
-    exact (eq_one_or_of_mem_zpowers h.orderOf_a hv).resolve_left hv1
+    exact (eq_one_or_eq_of_mem_zpowers_two h.orderOf_a hv).resolve_left hv1
   have hwa := hPZ w hwP hwZ hw1
-  rw [mem_conjugate_iff] at hwg
+  rw [SolAltLit.mem_conjugate_iff_conj] at hwg
   have hpZ : ∀ t ∈ h.S, t * (g * w * g⁻¹) = g * w * g⁻¹ * t := by
     intro t ht
     have htg : g⁻¹ * t * g ∈ h.S := by
@@ -88,7 +91,7 @@ theorem not_conj_a_az (Z : ZData h) (hSa : IsSylowIn h.S (centralizer ({h.a} : S
       (fun t ht v hv => mem_inf.mpr ⟨h.sec8_conj_mem_D ht (mem_inf.mp hv).1,
         h.sec8_conj_mem_conjugate_P hg'N ht (mem_inf.mp hv).2⟩) hne
     obtain ⟨hwD, hwg⟩ := mem_inf.mp hw
-    rw [mem_conjugate_iff] at hwg
+    rw [SolAltLit.mem_conjugate_iff_conj] at hwg
     have hpZ : ∀ t ∈ h.S, t * (g' * w * g'⁻¹) = g' * w * g'⁻¹ * t := by
       intro t ht
       have htg : g'⁻¹ * t * g' ∈ h.S := by
@@ -101,7 +104,7 @@ theorem not_conj_a_az (Z : ZData h) (hSa : IsSylowIn h.S (centralizer ({h.a} : S
     have hv : g' * w * g'⁻¹ ∈ h.P ⊓ centralizer (h.S : Set X) :=
       mem_inf.mpr ⟨hwg, mem_centralizer_iff.mpr hpZ⟩
     rw [hC] at hv
-    rcases eq_one_or_of_mem_zpowers h.orderOf_a hv with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.orderOf_a hv with h1 | h1
     · apply hw1
       calc w = g'⁻¹ * (g' * w * g'⁻¹) * g' := by group
         _ = 1 := by rw [h1]; group
@@ -146,28 +149,8 @@ theorem not_conj_a_az (Z : ZData h) (hSa : IsSylowIn h.S (centralizer ({h.a} : S
       h.isPGroup_S.to_le (h.sec8_conjugate_P_le_S hg'N)
     exact (hW2.of_equiv (subgroupOfEquivOfLe hWN).symm).map _
   have h4 := Z.hC4 _ hR2 hle
-  rw [card_rhoImg hWN hW le_rfl, card_conjugate] at h4
+  rw [card_rhoImg hWN hW le_rfl, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h4
   omega
-
-omit [Finite X] in
-theorem conj_mem_comm_of_normalizer {S : Subgroup X} {u w : X} (hu : u ∈ normalizer (S : Set X))
-    (hw : w ∈ ⁅S, S⁆) : u⁻¹ * w * u ∈ ⁅S, S⁆ := by
-  have hS : S.map (MulAut.conj u⁻¹).toMonoidHom = S := by
-    ext v
-    constructor
-    · rintro ⟨v', hv', rfl⟩
-      change u⁻¹ * v' * u⁻¹⁻¹ ∈ S
-      exact (mem_normalizer_iff.mp (inv_mem hu) v').mp hv'
-    · intro hv
-      refine ⟨u * v * u⁻¹, (mem_normalizer_iff.mp hu v).mp hv, ?_⟩
-      change u⁻¹ * (u * v * u⁻¹) * u⁻¹⁻¹ = v
-      group
-  have h1 : ⁅S, S⁆.map (MulAut.conj u⁻¹).toMonoidHom = ⁅S, S⁆ := by
-    rw [map_commutator, hS]
-  rw [← h1]
-  refine ⟨w, hw, ?_⟩
-  change u⁻¹ * w * u⁻¹⁻¹ = u⁻¹ * w * u
-  rw [inv_inv]
 
 omit [Finite X] in
 theorem conj_mem_center' {S : Subgroup X} {u w : X} (hu : u ∈ normalizer (S : Set X))

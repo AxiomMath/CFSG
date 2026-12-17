@@ -28,7 +28,7 @@ theorem exists_frameElt {K : Type} [Field K] [Finite K] [CharP K 2]
     have hdeg : p.natDegree = Nat.card K := by
       dsimp only [p]
       compute_degree!
-      · have hq1 : (1 : ℕ) ≠ Nat.card K := by omega
+      · have hq1 : Nat.card K ≠ 1 := by omega
         have hq0 : Nat.card K ≠ 0 := by omega
         simp [hq1, hq0]
       · omega
@@ -81,7 +81,7 @@ private theorem ggKGE6a_canonicalRep_list_prod
   | cons a l ih =>
     rw [List.map_cons]
     simp only [List.prod_cons]
-    rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, ih]
+    rw [KG87B.canonicalRep_mul_two, ih]
 
 private theorem ggKGE6a_frame_foldr_nonpos :
     ∀ α ∈ rootFinset Tag.E6,

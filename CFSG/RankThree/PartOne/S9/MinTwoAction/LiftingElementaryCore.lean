@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingFixedPoints
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingSign
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -56,12 +57,6 @@ section Family
 
 variable {p q d : ℕ} {S : Type*} [Group S] {A : Type*} [Group A] {φ : A →* MulAut S}
 
-theorem neg_one_ne_one_of_two_ne_zero {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) :
-    (-1 : K) ≠ 1 := by
-  intro h
-  apply h2
-  rw [show (2 : K) = 1 - (-1) by ring, h, sub_self]
-
 theorem abelian_of_family {D : Type*} [Group D] [Finite D] [MulDistribMulAction (S ⋊[φ] A) D]
     [Fact q.Prime] [Fact (IsPGroup q D)] (hq2' : (2 : ZMod q) ≠ 0) (hq2 : q ≠ 2)
     (hDexp : ∀ x : D, x ^ q = 1) (hDcl : commutator D ≤ Subgroup.center D)
@@ -72,7 +67,7 @@ theorem abelian_of_family {D : Type*} [Group D] [Finite D] [MulDistribMulAction 
     (hsign : ∀ i s, c i s = 1 ∨ c i s = -1) (hdist : ∀ i j, i ≠ j → ∃ s, c i s ≠ c j s) :
     ∀ a b : D, ⁅a, b⁆ = 1 := by
   classical
-  have hm1 : (-1 : ZMod q) ≠ 1 := neg_one_ne_one_of_two_ne_zero hq2'
+  have hm1 : (-1 : ZMod q) ≠ 1 := k328dr_neg_one_ne_one' hq2'
   obtain ⟨x, hx⟩ : ∃ x : Option (Fin n) → D, ∀ i, (x i : D ⧸ frattini D) = Additive.toMul (v i) :=
     ⟨fun i => (QuotientGroup.mk_surjective (Additive.toMul (v i))).choose,
       fun i => (QuotientGroup.mk_surjective (Additive.toMul (v i))).choose_spec⟩

@@ -40,7 +40,7 @@ theorem slEps3CoverFact_holds : SLEps3CoverFact := by
           (Or.inl ⟨rfl, hF', rfl⟩) π hπ hC hodd'
         exact ⟨s, fun g => DFunLike.congr_fun hs g⟩
     have hbij := bijective_of_scalar_cover_of_map_ne_bot hφ hker
-      (card_scalars_dvd_three (p := p) (f := 1) (Or.inl ⟨hF, rfl⟩)) (by rw [hmap]; exact hZ)
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (p := p) (f := 1) (Or.inl ⟨hF, rfl⟩)) (by rw [hmap]; exact hZ)
     exact ⟨F, inferInstance, inferInstance, hF', ⟨(MulEquiv.ofBijective φ hbij).symm⟩⟩
   · rintro ⟨-, F, _, _, hF, ⟨e⟩⟩
     have := Fintype.ofFinite F
@@ -58,7 +58,7 @@ theorem slEps3CoverFact_holds : SLEps3CoverFact := by
     obtain ⟨φ, hφ, hker, hmap⟩ := exists_cover_map_of_odd_splitting hodd e
       (hsplit (p ^ 1) (pow_one p))
     have hbij := bijective_of_scalar_cover_of_map_ne_bot hφ hker
-      (card_scalars_dvd_three (p := p) (f := 1) (Or.inr ⟨hF, rfl⟩)) (by rw [hmap]; exact hZ)
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (p := p) (f := 1) (Or.inr ⟨hF, rfl⟩)) (by rw [hmap]; exact hZ)
     refine ⟨F, inferInstance, inferInstance, hF', ⟨?_⟩⟩
     rw [← pow_one p]
     exact (MulEquiv.ofBijective φ hbij).symm

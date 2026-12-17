@@ -81,7 +81,7 @@ theorem uni_lift_data_three (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
       have h5 := hcl2.orderOf_eq_two
       rw [h4, orderOf_one] at h5
       exact absurd h5 (by norm_num)
-  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have h1 := hform z₀
   rw [hαz, S19K.coe_rootInvSU_three] at h1
   have hτz : τ.mapMatrix !![(-1 : K), 0, 0; 0, -1, 0; 0, 0, 1] =

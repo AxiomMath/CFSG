@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.NoA5.Algebra
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -198,8 +199,8 @@ theorem PureClass.c0_comm {a p q r : S} (ha : E a) (hp : E p) (hq : E q) (hr : E
   simp only [inv_mul_cancel_left] at hpq hpr ⊢
   have ht : t * t = 1 := by rw [← pow_two]; exact hpq
   have hs : s * s = 1 := by rw [← pow_two]; exact hpr
-  have hsinv := eq_inv_of_mul_self hs
-  have htinv := eq_inv_of_mul_self ht
+  have hsinv := inv_eq_of_sq hs
+  have htinv := inv_eq_of_sq ht
   have hp3 := hE.cube p hp
   have hq3 := hE.cube (p * t) hq
   have h1 : (s * (p⁻¹ * t * p)) ^ 2 = 1 := by

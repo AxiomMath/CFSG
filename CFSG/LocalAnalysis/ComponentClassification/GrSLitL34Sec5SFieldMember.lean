@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem mem_solomonKStar_of_field_mirror
   have hrank : ∀ {K : Subgroup G},
       Nonempty (P ⧸ Open.fusionZStar P ≃* K ⧸ Open.fusionZStar K) → 3 ≤ pRank 2 ↥K :=
     fun ⟨e⟩ => three_le_pRank_of_lieModel_fusionZStar (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv e htype)
+      (Blueprint.LieModel.of_mulEquiv e htype)
   refine ⟨⟨hsol, hsol.1, fun K hK => ?_⟩, hrank ⟨MulEquiv.refl _⟩⟩
   exact (by norm_num : 2 ≤ 3).trans (hrank (Sol76.nonempty_fusionZStar_equiv_of_reflTransGen hK.2))
 
@@ -36,7 +38,7 @@ private theorem inf_le_sup_of_sup_eq {K P C : Subgroup G} (hPC : P ≤ C)
     K ⊓ C ≤ (FooteLit.oddCoreIn K ⊓ C) ⊔ P := by
   have hPK : P ≤ K := hsup ▸ le_sup_left
   have hPn : P ≤ normalizer (FooteLit.oddCoreIn K : Set G) := fun p hp =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 ↥K)
+    normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 ↥K)
       (le_normalizer (hPK hp))
   intro x hx
   have hxK : x ∈ (P : Set G) * (FooteLit.oddCoreIn K : Set G) := by
@@ -46,7 +48,7 @@ private theorem inf_le_sup_of_sup_eq {K P C : Subgroup G} (hPC : P ≤ C)
   have hoC : o ∈ C := by
     have h := mul_mem (inv_mem (hPC hp)) (mem_inf.mp hx).2
     rwa [inv_mul_cancel_left] at h
-  exact mul_mem (mem_sup_right hp) (mem_sup_left (mem_inf.mpr ⟨ho, hoC⟩))
+  exact mul_mem (Subgroup.mem_sup_right hp) (Subgroup.mem_sup_left (mem_inf.mpr ⟨ho, hoC⟩))
 
 private theorem oddResidualIn_eq_of_fixed {t : G} {P K M : Subgroup G} (ht : orderOf t = 2)
     (hPt : P ≤ centralizer ({t} : Set G))
@@ -76,8 +78,8 @@ private theorem oddResidualIn_eq_of_fixed {t : G} {P K M : Subgroup G} (ht : ord
     rw [FooteLit.oddCoreIn, Subgroup.card_map_of_injective C.subtype_injective]
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp fun h =>
       Nat.not_coprime_of_dvd_of_dvd one_lt_two (dvd_refl 2) h (pPrimeCore_coprime_card))
-  have hAodd : Odd (Nat.card A) := FooteLit.odd_card_sup_of_le_normalizer
-    (fun x hx => UnbalancedGS.normalizer_le_normalizer_map_of_characteristic C (pPrimeCore 2 ↥C)
+  have hAodd : Odd (Nat.card A) := odd_card_sup_of_le_normalizer
+    (fun x hx => normalizer_le_normalizer_map_characteristic C (pPrimeCore 2 ↥C)
       (le_normalizer (mem_inf.mp hx).2)) hoddK hoddC
   have hAP : A ≤ normalizer (P : Set G) :=
     (sup_le inf_le_right (map_subtype_le _)).trans hPn
@@ -122,7 +124,7 @@ theorem solomon_member_of_same_field_host
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
   have hTK : zpowers t ≤ coreActionKernel K := zpowers_le.mpr htK
   have hKmem : FooteLit.IsSolomonMember K := by
-    refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2, zpowers t, ?_, hT2, hTK, ?_⟩
+    refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2, zpowers t, ?_, hT2, hTK, ?_⟩
     · intro h
       rw [zpowers_eq_bot] at h
       rw [h, orderOf_one] at ht

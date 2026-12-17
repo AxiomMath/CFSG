@@ -27,7 +27,7 @@ theorem noL2At_uConjAut_split [Finite K] (hp2 : p ≠ 2) {n : ℕ} (hn : 3 ≤ n
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1)
     (hns : ∀ c : Kˣ, (A : GL (Fin n) K) ≠ GeneralLinearGroup.scalar (Fin n) c) :
     Burgoyne.Cl.NoL2At (uConjAut hu (by omega) A) := by
-  have h2 := CatLeafProof.EndOddLin.two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   have hn1 : 1 ≤ n := by omega
   set Am := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hAm
   have hU : (Am.map hu.bar)ᵀ * Am = 1 := (mem_uU hu).1 A.2
@@ -134,7 +134,7 @@ theorem noConfig_PSU_four : Harris82Lemma58bNoConfig .PSU 4 := by
   have hinj : ∀ z, α z = 1 → z = 1 := by
     intro z hz
     obtain ⟨ζ, hzζ⟩ := hβ1 z (by rw [← hαβ, hz, map_one])
-    have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
     rw [hzζ, scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin] at hdet
     have h4 : ((ζ : K₀) * ζ) * ((ζ : K₀) * ζ) = 1 := by linear_combination hdet
@@ -170,7 +170,7 @@ theorem noConfig_PSU_four : Harris82Lemma58bNoConfig .PSU 4 := by
     simpa only [Subgroup.coe_mul, Units.val_mul, Subgroup.coe_one, Units.val_one] using h
   have hNo := noL2At_uConjAut_split hu hp2 (by norm_num : 3 ≤ 4)
     (A := ⟨(g : GL (Fin 4) K₀), statedSU_le_uU hu g.2⟩) hAA hns
-  rw [uConjAut_of_mem_SU hu] at hNo
+  rw [LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore.uConjAut_coe_SU_eq_conjProjH hu] at hNo
   refine Burgoyne.Cl.NoL2At.of_congr θ ?_
   have e : MulAut.congr θ (MulAut.conj (β g)) =
       MulAut.conj (projH (StatedSU 4 (p ^ f) K₀) g) :=

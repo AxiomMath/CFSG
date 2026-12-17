@@ -12,6 +12,7 @@ public import CFSG.FeitThompson.Representations.UnitInnerProductSignedPair
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -216,7 +217,7 @@ theorem sum_sq_apply_one_centralIrrFinset [Finite P] {Z : Subgroup P}
     ∑ θ ∈ centralIrrFinset Z lam, θ 1 ^ 2 = (Z.index : ℂ) := by
   have : Fintype P := Fintype.ofFinite P
   have h := congrFun (indClassFun_eq_sum_centralIrrFinset hZ hlam) 1
-  rw [NormalInducedFamily.indClassFun_one_eq_index_mul, hlam1, mul_one, Finset.sum_apply] at h
+  rw [indClassFun_apply_one, hlam1, mul_one, Finset.sum_apply] at h
   rw [h]
   exact Finset.sum_congr rfl fun θ _ => by rw [Pi.smul_apply, smul_eq_mul, sq]
 

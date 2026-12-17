@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.OrthCases
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.OrthCW
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

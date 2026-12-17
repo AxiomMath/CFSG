@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 public import CFSG.FeitThompson.Foundations.HallImageQuotient
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -91,7 +92,7 @@ theorem elementaryAbelianPRank_eq_of_natCard_eq_pow_factorization [Finite X] (hp
   refine le_antisymm (elementaryAbelianPRank_subgroup_le hp.one_lt P) ?_
   obtain ⟨E, ⟨e⟩⟩ := exists_subgroup_mulEquiv_of_elementaryAbelianPRank (p := p) (X := X) hp.one_lt
   have hE : IsPGroup p E :=
-    IsPGroup.of_card (by rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod])
+    IsPGroup.of_card (by rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame])
   obtain ⟨g, hg⟩ := exists_le_conj_smul_of_isPGroup hP hE
   calc elementaryAbelianPRank p X
       = elementaryAbelianPRank p E := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.RootGroupSL.NormalizerYW
 public import CFSG.LinearAlgebra.RootGroupSL.SLFacts
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -13,31 +14,12 @@ open CFSG.Open
 variable {k E X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Module k X]
   [Finite k] [Finite E] [Module.Finite k X] [CharP k 2]
 
-omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
-private lemma flagW_coord (v : DSpace E X) :
-    v ∈ flagW k E X ↔ v.2.1 = 0 ∧ v.2.2 = 0 := by
-  simp [flagW, Prod.ext_iff]
-
-omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
-private lemma flagK_coord (v : DSpace E X) :
-    v ∈ flagK k E X ↔ v.2.2 = 0 := by
-  simp [flagK]
-
 private abbrev rootNorm (k E X : Type) [Field k] [Field E] [Algebra k E] [AddCommGroup X]
     [Module k X] : Subgroup (SpecialLinearGroup k (DSpace E X)) :=
   Subgroup.normalizer (rootSL k E X : Set (SpecialLinearGroup k (DSpace E X)))
 
 private abbrev rhoApply (n : rootNorm k E X) (v : DSpace E X) : DSpace E X :=
   SpecialLinearGroup.toLinearEquiv (n : SpecialLinearGroup k (DSpace E X)) v
-
-private lemma pCoreOf_conj_mem {G : Type*} [Group G] (p : ℕ) {H : Subgroup G} {n o : G}
-    (hn : n ∈ H) (ho : o ∈ CFSG.Open.pCoreOf p H) :
-    n * o * n⁻¹ ∈ CFSG.Open.pCoreOf p H := by
-  obtain ⟨h, hh, heq⟩ := Subgroup.mem_map.mp ho
-  rw [← heq]
-  refine Subgroup.mem_map.mpr ⟨⟨n, hn⟩ * h * ⟨n, hn⟩⁻¹, ?_, ?_⟩
-  · exact (CFSG.pCore_normal (p := p) (G := ↥H)).conj_mem h hh ⟨n, hn⟩
-  · rfl
 
 private def rhoLinearMap (n : rootNorm k E X) : X →ₗ[k] X where
   toFun x := (rhoApply n (0, x, 0)).2.1

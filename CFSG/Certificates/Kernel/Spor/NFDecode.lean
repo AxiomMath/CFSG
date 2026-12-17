@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import Certificates.Data.CFSGNative.PairSchreier.Core
 public import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -24,16 +26,6 @@ structure LvOK (n : Nat) (L : Array Level) (bs : List Nat) : Prop where
 
 @[expose] def tw (L : Array Level) (nf : Array Nat) (d : Nat) : List (Array Nat) :=
   (List.range' d (nf.size - d)).reverse.map fun i => L[i]!.tr[nf[i]!]!
-
-theorem evR_append_one (A : List (Array Nat)) (t : Array Nat) (x : Nat) :
-    evR (A ++ [t]) x = t[evR A x]! := by
-  unfold evR
-  rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
-
-theorem evR_cons (t : Array Nat) (A : List (Array Nat)) (x : Nat) :
-    evR (t :: A) x = evR A t[x]! := by
-  unfold evR
-  rw [List.foldl_cons]
 
 theorem nfWord_eq_tw (L : Array Level) (nf : Array Nat) : nfWord L nf = tw L nf 0 := by
   unfold nfWord tw
@@ -139,7 +131,7 @@ theorem decodeNF_nfWord {n : Nat} {L : Array Level} {bs : List Nat} (hL : LvOK n
     decodeNF L (baseImgs bs (nfWord L nf)).toArray = nf := by
   obtain ⟨hs, hv⟩ := nfOK_spec hnf
   rw [decodeNF_eq]
-  have := CFSG.KS.BfsReplay.forIn_range'_yield L.size 0
+  have := forIn_range'_yield L.size 0
     ((baseImgs bs (nfWord L nf)).toArray, (#[] : Array Nat)) (decBody L)
     (fun d r => r.1 = (bs.map (evR (tw L nf d))).toArray ∧ r.2 = nf.extract 0 d)
     (fun d hd r hr => by
@@ -234,7 +226,7 @@ theorem lvOK_rawLevels (hbl : ∀ t < nb, base[t]! < n) :
         rw [beq_iff_eq, idA_get hbm] at e
         exact e
       · have e := allLt_spec ((F i hi).tr_step k hk hk0) hbm
-        rw [beq_iff_eq, compA_get hbm] at e
+        rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get hbm] at e
         rw [e, ih _ ((F i hi).par_lt k hk hk0) (by have := (F i hi).par_lt k hk hk0; omega) m hm]
         exact steps_fix hI hbl' ((F i hi).lab_lt k hk hk0) hm (by omega)
   have hroot : ∀ i < nb, ∀ k < (rawLevels n S base)[i]!.pts.size,
@@ -249,7 +241,7 @@ theorem lvOK_rawLevels (hbl : ∀ t < nb, base[t]! < n) :
         rw [beq_iff_eq, idA_get hbi] at e
         rw [e, (F i hi).root]
       · have e := allLt_spec ((F i hi).tr_step k hk hk0) hbi
-        rw [beq_iff_eq, compA_get hbi] at e
+        rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get hbi] at e
         have hp' := (F i hi).par_lt k hk hk0
         rw [e, ih _ hp' (by omega)]
         exact (F i hi).edge k hk hk0

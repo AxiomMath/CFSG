@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthCoordMatrix
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -223,7 +227,7 @@ theorem exists_isPairShape_of_actsAs {a b : Fin n} (hab : a ≠ b) (hφ' : Funct
   refine isPairShape_of_conjAut_eq hab A hE fun X hX => ?_
   have h1 : φ' (proj n K X) ∈ ((pairPlacement hab).radicalP K).map φ ⊔
       (blockSL (K := K) ({a, b}ᶜ : Finset (Fin n))).map φ :=
-    hsup ▸ mem_sup_right ⟨proj n K X, ⟨X, hX, rfl⟩, rfl⟩
+    hsup ▸ Subgroup.mem_sup_right ⟨proj n K X, ⟨X, hX, rfl⟩, rfl⟩
   have hBN : (blockSL (K := K) ({a, b}ᶜ : Finset (Fin n))).map φ ≤
       normalizer ((((pairPlacement hab).radicalP K).map φ : Subgroup G) : Set G) :=
     (map_mono (blockSL_compl_le_normalizer_radicalP hab)).trans (le_normalizer_map φ)
@@ -290,17 +294,6 @@ theorem false_of_actsAs_of_isPairShape_self [CharP K 2] (hn : 3 ≤ n) {a b : Fi
 end Shape
 
 section BlockScalar
-
-theorem map_conj_eq_of_mem {H' : Type*} [Group H'] {H : Subgroup H'} {h : H'} (hh : h ∈ H) :
-    H.map (MulAut.conj h).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem hh hy) (inv_mem hh)
-  · intro hx
-    refine ⟨h⁻¹ * x * h, mul_mem (mul_mem (inv_mem hh) hx) hh, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem map_le_centralizer_singleton_of_mem {G H' : Type*} [Group G] [Group H'] (φ : H' →* G)
     {H : Subgroup H'} {y : H'} (hy : y ∈ centralizer (H : Set H')) :
@@ -415,7 +408,7 @@ theorem exists_coords_blockScalar_of_map (hq : 4 ≤ Nat.card K) (hn : 4 ≤ n)
   have hΛ'' : (perfectCore (centralizer ({xab hab 1} : Set (projectiveSL n K)))).map φ =
       (perfectCore (centralizer ({xab hab 1} : Set (projectiveSL n K)))).map φ'' := by
     rw [hΛ, hφ''def, ← Subgroup.map_map,
-      map_conj_eq_of_mem (radicalP_le_perfectCore_centralizer_xab hq hn hab hWQ)]
+      map_conj_self_of_mem (radicalP_le_perfectCore_centralizer_xab hq hn hab hWQ)]
   have hQ'' := map_radicalP_eq_of_map_perfectCore_eq hq hn hφ hφ'' hab hΛ''
   have hX'' := map_rootGroup_eq_of_map_perfectCore_eq hq hn hφ hφ'' hab hΛ''
   have hsup'' := sup_map_blockSL_eq_of_map_perfectCore_eq hq hn hφ hφ'' hab hΛ''
@@ -439,7 +432,7 @@ theorem exists_coords_blockScalar_of_map (hq : 4 ≤ Nat.card K) (hn : 4 ≤ n)
     intro x hx
     have hx1 : x ∈ (Q₀ ⊔ blockSL (K := K) J).map φ'' := by
       rw [Subgroup.map_sup, hQ'', ← hsup'']
-      exact mem_sup_right hx
+      exact Subgroup.mem_sup_right hx
     obtain ⟨p, hp, rfl⟩ := hx1
     exact ⟨p, ⟨hp, (hy₀act.mem_fixAut_iff hφ'' p).2 (hYB _ hy₀Y hx)⟩, rfl⟩
   have hB2 := hB1.trans

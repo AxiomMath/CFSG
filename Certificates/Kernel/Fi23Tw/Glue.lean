@@ -128,8 +128,6 @@ theorem chainQ_get : ∀ t < chainQ.size, chainQ[t]! = t := by decide
 
 theorem TG_len : CFSG.KD.Fi23Tw.TG.length = 6 := by decide
 
-theorem chainQ_size : chainQ.size = 6 := by decide
-
 theorem cPt4_val (t : Fin chainQ.size) : (cPt 4 t).val = tA G 4 t.val := by
   unfold cPt
   rw [← idx_of_lt _ (chainQ_lt t.2), conjPt_acts (by norm_num) _ (chainQ_lt t.2),
@@ -146,7 +144,7 @@ theorem tg_head {t : ℕ} (ht : t < 6) :
   rw [e, List.getD_map, nthL_eq]
 
 theorem x_cube (y : Fin 31671) : t3 2 • t3 2 • t3 2 • y = y := by
-  have hx : orderOf (t3 2) = 3 := Certificates.certificate17338.2.2.1.1
+  have hx : orderOf (t3 2) = 3 := KernelFi23Cls.classFacts.2.2.1.1
   have h1 := pow_orderOf_eq_one (t3 2)
   rw [hx, pow_three'] at h1
   rw [← mul_smul, ← mul_smul, h1, one_smul]

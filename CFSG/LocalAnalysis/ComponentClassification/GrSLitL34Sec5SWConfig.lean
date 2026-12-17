@@ -81,7 +81,7 @@ theorem normalizer_ne_top (hc : L34WConfigAt τ G t P W) : normalizer (W : Set G
 theorem isKGroupCat (hc : L34WConfigAt τ G t P W) :
     SectionRank.IsKGroupCat ↥(normalizer (W : Set G)) :=
   UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-    (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hc.base.2.2.1
+    (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hc.base.2.2.1
     _ hc.normalizer_ne_top
 
 theorem isPerfect (hc : L34WConfigAt τ G t P W) : Group.IsPerfect ↥P := by

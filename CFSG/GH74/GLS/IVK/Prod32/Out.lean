@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.IVK.Prod32.Basic
 public import CFSG.GH74.GLS.IVK.Lifted.CentSylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Lifted.SL2Aut
 
 public section
 
@@ -16,20 +23,6 @@ variable {F : Type} [Field F]
 
 @[expose] def uSL (t : F) : SpecialLinearGroup (Fin 2) F := ⟨!![1, t; 0, 1], by simp [Matrix.det_fin_two]⟩
 @[expose] def vSL (t : F) : SpecialLinearGroup (Fin 2) F := ⟨!![1, 0; t, 1], by simp [Matrix.det_fin_two]⟩
-
-theorem scalar_of_commute_two (M : Matrix (Fin 2) (Fin 2) F)
-    (h1 : M * !![1, 1; 0, 1] = !![1, 1; 0, 1] * M) (h2 : M * !![1, 0; 1, 1] = !![1, 0; 1, 1] * M) :
-    ∃ μ : F, M = μ • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.eta_fin_two M] at h1 h2
-  simp only [Matrix.mul_fin_two] at h1 h2
-  have a1 := congrArg (fun N : Matrix (Fin 2) (Fin 2) F => N 0 0) h1
-  have a2 := congrArg (fun N : Matrix (Fin 2) (Fin 2) F => N 0 1) h1
-  have a3 := congrArg (fun N : Matrix (Fin 2) (Fin 2) F => N 0 0) h2
-  simp at a1 a2 a3
-  have c11 : M 1 1 = M 0 0 := by linear_combination -a2
-  refine ⟨M 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [a1, a3, c11]
 
 
 theorem map_toGL_uSL (σ : F ≃+* F) (t : F) :
@@ -195,9 +188,6 @@ open CFSG.Semidihedral.SemilinearOuterQuotient (SquareClass squareClassMap)
     ↥(normalizer (K : Set H)) →* SquareClass F × (F ≃+* F) :=
   (outHom hF).comp ((MulAut.congr ê).toMonoidHom.comp K.normalizerMonoidHom)
 
-theorem congr_apply_eq {G L : Type*} [Group G] [Group L] (e : G ≃* L) (φ : MulAut G) (b : L) :
-    MulAut.congr e φ b = e (φ (e.symm b)) := rfl
-
 theorem coordHom_eq_one_iff (K : Subgroup H) (ê : ↥K ≃* SpecialLinearGroup (Fin 2) F) (hF : GoodF F)
     (x : ↥(normalizer (K : Set H))) :
     coordHom K ê hF x = 1 ↔ ∃ k ∈ K, ∀ y ∈ K, (x : H) * y * (x : H)⁻¹ = k * y * k⁻¹ := by
@@ -207,7 +197,7 @@ theorem coordHom_eq_one_iff (K : Subgroup H) (ê : ↥K ≃* SpecialLinearGroup 
     refine ⟨(ê.symm s : K), (ê.symm s).2, fun y hy => ?_⟩
     have h1 := congrArg (fun f : MulAut (SpecialLinearGroup (Fin 2) F) => f (ê ⟨y, hy⟩)) hs
     simp only [MulAut.conj_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at h1
-    rw [congr_apply_eq, MulEquiv.symm_apply_apply] at h1
+    rw [congr_apply', MulEquiv.symm_apply_apply] at h1
     have h2 : K.normalizerMonoidHom x ⟨y, hy⟩ = ê.symm s * ⟨y, hy⟩ * (ê.symm s)⁻¹ := by
       apply ê.injective
       rw [← h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
@@ -218,7 +208,7 @@ theorem coordHom_eq_one_iff (K : Subgroup H) (ê : ↥K ≃* SpecialLinearGroup 
     apply MulEquiv.ext
     intro b
     simp only [MulAut.conj_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [congr_apply_eq]
+    rw [congr_apply']
     have h2 : K.normalizerMonoidHom x (ê.symm b) = ⟨k, hk⟩ * ê.symm b * ⟨k, hk⟩⁻¹ := by
       apply Subtype.ext
       simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_mul,
@@ -232,17 +222,6 @@ section SLAct
 
 variable {H : Type} [Group H]
 
-theorem sl2_card_inj {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) :
-    a = b := by
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-  · have h1 : a ^ 2 - 1 < b ^ 2 - 1 :=
-      Nat.sub_lt_sub_right (Nat.one_le_pow _ _ (by omega)) (Nat.pow_lt_pow_left hlt (two_ne_zero))
-    exact absurd h (ne_of_lt (Nat.mul_lt_mul'' hlt h1))
-  · have h1 : b ^ 2 - 1 < a ^ 2 - 1 :=
-      Nat.sub_lt_sub_right (Nat.one_le_pow _ _ (by omega)) (Nat.pow_lt_pow_left hgt (two_ne_zero))
-    exact absurd h (ne_of_gt (Nat.mul_lt_mul'' hgt h1))
-
 omit [Group H] in
 theorem card_eq_of_sl2_equiv {F F' : Type} [Field F] [Field F'] [Finite F] [Finite F']
     (e : SL2 F ≃* SL2 F') : Nat.card F = Nat.card F' := by
@@ -253,20 +232,12 @@ theorem card_eq_of_sl2_equiv {F F' : Type} [Field F] [Field F'] [Finite F] [Fini
     rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 2 F').toEquiv,
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
   rw [Nat.card_congr e.toEquiv] at h1
-  exact sl2_card_inj Finite.one_lt_card Finite.one_lt_card (h1.symm.trans h2)
+  exact ggPhanNSAPairAux_card_fun_eq Finite.one_lt_card Finite.one_lt_card (h1.symm.trans h2)
 
 structure SLAct (K : Subgroup H) (a : H) {F : Type} [Field F] [Finite F]
     (ê : ↥K ≃* SpecialLinearGroup (Fin 2) F) (σ : F ≃+* F) : Prop where
   norm : ∀ x ∈ K, a * x * a⁻¹ ∈ K
   act : ∀ (x : ↥K) (hx : a * (x : H) * a⁻¹ ∈ K), ê ⟨a * x * a⁻¹, hx⟩ = slFieldAut σ (ê x)
-
-theorem stableAut_eq_slFieldAut {F : Type} [Field F] [Finite F] (σ : F ≃+* F) (g : SpecialLinearGroup (Fin 2) F) :
-    stableAut (StatedSL 2 F) (fieldStable_statedSL 2) σ (specialLinearGroupEquivStatedSL 2 F g) =
-      specialLinearGroupEquivStatedSL 2 F (slFieldAut σ g) := by
-  apply Subtype.ext
-  apply Units.ext
-  ext i j
-  rfl
 
 theorem IndFAut.exists_slAct {K : Subgroup H} {a : H} (h : IndFAut K a)
     (htype : HasSL2Model ↥K (fun q => Odd q ∧ 5 ≤ q)) :
@@ -291,25 +262,6 @@ theorem IndFAut.exists_slAct {K : Subgroup H} {a : H} (h : IndFAut K a)
   · obtain ⟨F', _, _, _, ⟨e'⟩⟩ := htype
     exact (CFSG.GH74.GLS.IVK.Lifted.not_sl2_of_double_cover_alt7 h7 e').elim
 
-omit [Group H] in
-theorem mem_normalizer_of_conj_le {H : Type} [Group H] [Finite H] {K : Subgroup H} {a : H}
-    (h : ∀ x ∈ K, a * x * a⁻¹ ∈ K) : a ∈ normalizer (K : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h z, fun hz => ?_⟩
-  let f : K → K := fun x => ⟨a * x * a⁻¹, h x x.2⟩
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    have := congrArg Subtype.val hxy
-    simp only [f] at this
-    apply Subtype.ext
-    simpa using this
-  obtain ⟨x, hx⟩ := Finite.injective_iff_surjective.mp hinj ⟨a * z * a⁻¹, hz⟩
-  have := congrArg Subtype.val hx
-  simp only [f] at this
-  have hxz : (x : H) = z := by simpa using this
-  rw [← hxz]; exact x.2
-
 theorem coordHom_slAct {K : Subgroup H} {a : H} {F : Type} [Field F] [Finite F]
     {ê : ↥K ≃* SpecialLinearGroup (Fin 2) F} {σ : F ≃+* F} (hF : GoodF F)
     (h : SLAct K a ê σ) (ha : a ∈ normalizer (K : Set H)) :
@@ -318,7 +270,7 @@ theorem coordHom_slAct {K : Subgroup H} {a : H} {F : Type} [Field F] [Finite F]
     apply MulEquiv.ext
     intro b
     show MulAut.congr ê (K.normalizerMonoidHom ⟨a, ha⟩) b = slFieldAut σ b
-    rw [congr_apply_eq]
+    rw [congr_apply']
     have hx : a * ((ê.symm b : ↥K) : H) * a⁻¹ ∈ K := h.norm _ (ê.symm b).2
     have h1 := h.act (ê.symm b) hx
     rw [MulEquiv.apply_symm_apply] at h1
@@ -342,7 +294,7 @@ theorem IndFAut.inner_trivial {K : Subgroup H} {a : H} (h : IndFAut K a)
     · exact htr
     · exact (hni hin).elim
   · obtain ⟨F, _, _, ê, σ, hF, hact⟩ := h.exists_slAct (htype.resolve_right h7)
-    have ha : a ∈ normalizer (K : Set H) := mem_normalizer_of_conj_le hact.norm
+    have ha : a ∈ normalizer (K : Set H) := mem_normalizer_of_forall_conj_mem hact.norm
     have h1 := coordHom_slAct hF hact ha
     obtain ⟨k, hk, hkx⟩ := hin
     have h2 : coordHom K ê hF ⟨a, ha⟩ = 1 :=
@@ -363,7 +315,7 @@ theorem Hyp.a_not_mem_K {K₁ K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H
     (h : Hyp H K₁ K₂ z T a) : a ∉ K₁ ⊔ K₂ := by
   intro haK
   have hS := h.setting
-  obtain ⟨k₁, hk₁, k₂, hk₂, hak⟩ := (mem_sup_of_comm hS.comm a).mp haK
+  obtain ⟨k₁, hk₁, k₂, hk₂, hak⟩ := (mem_sup_iff_of_comm' hS.comm a).mp haK
   have h1 : ∀ y ∈ K₁, a * y * a⁻¹ = y := by
     refine h.f₁.inner_trivial hS.type₁ ⟨k₁, hk₁, fun y hy => ?_⟩
     have := hS.comm y hy k₂ hk₂
@@ -384,7 +336,7 @@ theorem Hyp.a_not_mem_K {K₁ K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H
         exact h3
   have hcent : ∀ m ∈ K₁ ⊔ K₂, a * m = m * a := by
     intro m hm
-    obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := (mem_sup_of_comm hS.comm m).mp hm
+    obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := (mem_sup_iff_of_comm' hS.comm m).mp hm
     have e1 := h1 m₁ hm₁
     have e2 := h2 m₂ hm₂
     have f1 : a * m₁ = m₁ * a := mul_inv_eq_iff_eq_mul.mp e1
@@ -399,7 +351,7 @@ theorem Hyp.a_not_mem_K {K₁ K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H
     intro g
     exact Subtype.ext (hcent g g.2).symm
   rw [hS.zK] at hmem
-  rcases eq_one_or_eq_of_mem_zpowers hS.z_ord hmem with h3 | h3
+  rcases eq_one_or_eq_of_mem_zpowers_two hS.z_ord hmem with h3 | h3
   · have := h.a_ord
     rw [h3, orderOf_one] at this
     omega

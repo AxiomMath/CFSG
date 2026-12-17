@@ -11,22 +11,11 @@ namespace CertificateChecks.KernelSporSch.PJ3Cert
 
 open CFSG.KS.SporSch CFSG.Sporadic.Schreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem le70Str_hexAt_lt {s : String} (h : Le70Str s) (o d : Nat) :
-    hexAt s.toUTF8 o d < 2 ^ (4 * d) := by
-  obtain ⟨cs, rfl, hc⟩ := h
-  exact hexAt_lt_le70 hc o d
-
-theorem invWord_lt : decide (j3InvWord < 2 ^ 3240) = true := by
-  have h := le70Str_hexAt_lt PJ3F.j3InvHex.ok 0 810
-  rewrite [(by norm_num : 4 * 810 = 3240)] at h
-  rewrite [j3InvWord]
-  exact decide_eq_true h
-
 theorem formWords_lt (h : Le70Str j3FormsHex) :
     allLt 6156 (fun r => decide (hexAt j3FormsHex.toUTF8 (810 * r) 810 < 2 ^ 3240)) = true := by
   rewrite [allLt_iff]
   intro r _
-  have h' := le70Str_hexAt_lt h (810 * r) 810
+  have h' := CFSG.KS.SporSch.Le70Str.hexAt_lt h (810 * r) 810
   rewrite [(by norm_num : 4 * 810 = 3240)] at h'
   exact decide_eq_true h'
 
@@ -34,7 +23,7 @@ theorem certOK_of_le70 (h : Le70Str j3FormsHex) : j3CertOK = true := by
   obtain ⟨h7, h8, h9, h10, h11, h12⟩ := stab_checks PJ3Cert.stab
   unfold j3CertOK
   exact with_of _ _ PJ3St.R stab_eq monomials_checks.1 monomials_checks.2 (formWords_lt h)
-    invWord_lt (by simp [j3StrongArrs]) gens_ok h7 h8 h9 h10 h11 h12
+    CertificateChecks.KernelSporSch.PJ3Cert.inv_lt (by simp [j3StrongArrs]) gens_ok h7 h8 h9 h10 h11 h12
 
 open PJ3FT in
 theorem forms_le70 : Le70Str j3FormsHex := by

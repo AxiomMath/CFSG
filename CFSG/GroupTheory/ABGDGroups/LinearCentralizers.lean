@@ -8,9 +8,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.PSL2ReflectedTorusCard
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearRingEquiv
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -22,18 +22,6 @@ open CFSG.GorensteinWalter (PGammaL2 PSL2 PGL2 IsOddPrimePower pGammaL2PSLRange
 section General
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem map_inf_centralizer_of_injective (f : G →* G') (hf : Function.Injective f)
-    (A : Subgroup G) (x : G) :
-    (A ⊓ Subgroup.centralizer ({x} : Set G)).map f =
-      A.map f ⊓ Subgroup.centralizer ({f x} : Set G') := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨a, ⟨ha, hax⟩, rfl⟩
-    exact ⟨⟨a, ha, rfl⟩, hax.map f⟩
-  · rintro ⟨⟨a, ha, rfl⟩, h⟩
-    exact ⟨a, ⟨ha, Commute.of_map hf h⟩, rfl⟩
 
 theorem nonempty_mulEquiv_dihedral_of_reflected [Finite G] {T : Subgroup G} [hT : IsCyclic T]
     {s : G} (hsT : s ∉ T) (hs : s * s = 1) (hinv : ∀ x ∈ T, s * x * s⁻¹ = x⁻¹) :
@@ -237,7 +225,7 @@ theorem pgl2_inf_centralizer_outer_involution_dihedral (hF : IsOddPrimePower (Na
       have hπ : π ∈ J.map E.toMonoidHom := by rw [hJE]; exact h
       obtain ⟨g', hg', hgg'⟩ := hπ
       rwa [← E.injective hgg']
-    have hmap := map_inf_centralizer_of_injective E.toMonoidHom E.injective J g
+    have hmap := map_inf_centralizer_singleton E.toMonoidHom E.injective J g
     rw [hJE] at hmap
     have hcard : Nat.card ↥(J ⊓ Subgroup.centralizer ({g} : Set (PGL2 F))) = 2 := by
       rw [← Subgroup.card_map_of_injective (f := E.toMonoidHom) E.injective, hmap]
@@ -300,9 +288,9 @@ theorem pgl2_inf_centralizer_outer_involution_dihedral (hF : IsOddPrimePower (Na
     have hsI : CFSG.BenderSuzuki.PFAppendixIII.IsInvolution s := ⟨hs1, by rw [sq]; exact hss⟩
     obtain ⟨c, hc⟩ := isConj_iff.mp (CFSG.GorensteinWalter.pgl2_outer_involutions_conjugate F hF
       h3' hgI hsI (by rwa [hJc]) (by rwa [hJc]))
-    have hmap := map_inf_centralizer_of_injective (MulAut.conj c).toMonoidHom
+    have hmap := map_inf_centralizer_singleton (MulAut.conj c).toMonoidHom
       (MulAut.conj c).injective J g
-    rw [map_conj_eq_of_normal hJn, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hc] at hmap
+    rw [map_conj_of_normal hJn, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hc] at hmap
     refine ⟨Nat.card U / 2, ?_, ⟨((Subgroup.equivMapOfInjective _ _ (MulAut.conj c).injective).trans
       (MulEquiv.subgroupCongr (hmap.trans hDeq.symm))).trans eD⟩⟩
     obtain ⟨a, ha⟩ := hqodd
@@ -343,8 +331,8 @@ theorem centralizer_dihedral_of_mem_linearCore (hd : IsLinearDecomposition ι L 
   obtain ⟨m, hm, ⟨e⟩⟩ := psl2_centralizer_involution_dihedral hF hε hε1 hx'2
   have hmap : (linearCore ι ⊓ Subgroup.centralizer ({x} : Set H)).map ι =
       (⊤ ⊓ Subgroup.centralizer ({x'} : Set (PSL2 F))).map f' := by
-    rw [map_inf_centralizer_of_injective ι hd.injective, hd.map_linearCore,
-      map_inf_centralizer_of_injective f' hf', hx'', ← MonoidHom.range_eq_map]
+    rw [map_inf_centralizer_singleton ι hd.injective, hd.map_linearCore,
+      map_inf_centralizer_singleton f' hf', hx'', ← MonoidHom.range_eq_map]
     rfl
   refine ⟨m, hm, ⟨((Subgroup.equivMapOfInjective _ ι hd.injective).trans
     (MulEquiv.subgroupCongr hmap)).trans
@@ -375,8 +363,8 @@ theorem centralizer_dihedral_of_not_mem_linearCore (hd : IsLinearDecomposition �
   have hmap : (linearCore ι ⊓ Subgroup.centralizer ({x} : Set H)).map ι =
       ((Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range ⊓
         Subgroup.centralizer ({g} : Set (PGL2 F))).map SemidirectProduct.inl := by
-    rw [map_inf_centralizer_of_injective ι hd.injective, hd.map_linearCore, ← hg,
-      map_inf_centralizer_of_injective _ SemidirectProduct.inl_injective, pGammaL2PSLRange,
+    rw [map_inf_centralizer_singleton ι hd.injective, hd.map_linearCore, ← hg,
+      map_inf_centralizer_singleton _ SemidirectProduct.inl_injective, pGammaL2PSLRange,
       MonoidHom.range_comp]
   exact ⟨m, hm, ⟨((Subgroup.equivMapOfInjective _ ι hd.injective).trans
     (MulEquiv.subgroupCongr hmap)).trans

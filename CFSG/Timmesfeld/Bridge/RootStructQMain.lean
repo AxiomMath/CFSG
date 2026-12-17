@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructQCenter
 public import CFSG.Timmesfeld.Bridge.RootStructW96
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,25 +16,9 @@ variable {G : Type*} [Group G] {D : Set G}
 
 namespace RootStructQ
 
-theorem pow_three_mul_comm {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 3 = 1) :
-    (y * x) ^ 3 = 1 := by
-  have e : y * x = (x * y)⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
-  rw [e, inv_pow, h, inv_one]
-
-theorem braid_of_pow_three {a z : G} (ha : a * a = 1) (hz : z * z = 1) (h : (a * z) ^ 3 = 1) :
-    z * a * z = a * z * a := by
-  have e : a * z * a * (z * a * z) = 1 := by rw [← h, pow_three]; simp only [mul_assoc]
-  rw [eq_inv_of_mul_eq_one_right e]
-  simp only [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hz,
-    mul_assoc]
-
-theorem odd_orderOf_of_pow_three {x : G} (h : x ^ 3 = 1) : Odd (orderOf x) :=
-  Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one h)
-
 theorem eq_of_pow_three_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (h : (x * y) ^ 3 = 1) (hc : Commute x y) : x = y := by
-  have hsq : (x * y) ^ 2 = 1 := (commute_iff_mul_sq_eq_one hx hy).1 hc
+  have hsq : (x * y) ^ 2 = 1 := (commute_iff_sq_eq_one hx hy).1 hc
   have h1 : x * y = 1 := by
     have e : (x * y) ^ 3 = (x * y) ^ 2 * (x * y) := pow_succ _ 2
     rw [h, hsq, one_mul] at e
@@ -54,10 +40,6 @@ theorem orderOf_mul_eq_four_of_pow_four (hD : IsRootInvolutionSet D) {z p : G} (
     apply hzp
     rw [eq_inv_of_mul_eq_one_left (orderOf_eq_one_iff.1 h1), hD.inv_eq hp]
 
-theorem mul_inv_mul_inv_eq_sq_of_mem (hD : IsRootInvolutionSet D) {s t : G} (hs : s ∈ D)
-    (ht : t ∈ D) : s * t * s⁻¹ * t⁻¹ = (s * t) ^ 2 := by
-  rw [hD.inv_eq hs, hD.inv_eq ht, sq, ← mul_assoc]
-
 variable [Finite G]
 
 theorem sq_conj_mul_eq_of_pow_three (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
@@ -77,7 +59,7 @@ theorem sq_conj_mul_eq_of_pow_three (hclass : ∃ d₀ : G, D = {g | IsConj d₀
     conj_mem_twoCore_of_orderOf_eq_four hclass hD hz hd h4
   have hfw : ¬ Commute f (z * d * z) :=
     not_commute_conj_of_odd_special hD hf hz hd hfz (odd_orderOf_of_pow_three h3) h4 hfd
-  have hbraid := braid_of_pow_three hf2 hz2 h3
+  have hbraid := braid_of_order_three hf2 hz2 h3
   set w := z * d * z with hw
   clear_value w
   have hw2 := hD.mul_self_eq_one hwD
@@ -99,7 +81,7 @@ theorem sq_conj_mul_eq_of_pow_three (hclass : ∃ d₀ : G, D = {g | IsConj d₀
     rw [hr]
     exact (hfd.symm.mul_right hdw).mul_right hfd.symm
   have czd : z * d * z⁻¹ = w := by rw [hz', hw]
-  have czw : z * w * z⁻¹ = d := by rw [← czd, conj_conj_of_sq hz2]
+  have czw : z * w * z⁻¹ = d := by rw [← czd, gconj_cancel hz2]
   have czr : z * r * z⁻¹ = r := by
     rw [hz', hr, hw]
     calc z * (f * (z * d * z) * f) * z = (z * f * z) * d * (z * f * z) := by group
@@ -107,13 +89,13 @@ theorem sq_conj_mul_eq_of_pow_three (hclass : ∃ d₀ : G, D = {g | IsConj d₀
       _ = f * z * (f * d * f) * z * f := by group
       _ = f * (z * d * z) * f := by rw [hfd.eq, mul_assoc d f f, hf2, mul_one]; group
   have hzπ : Commute z (d * (f * w) ^ 2) := by
-    apply commute_of_conj_eq
+    apply Monster.B.CTIB.commute_of_conj_eq
     rw [hfwr]
     calc z * (d * (r * w)) * z⁻¹ = (z * d * z⁻¹) * (z * r * z⁻¹) * (z * w * z⁻¹) := by group
       _ = w * r * d := by rw [czd, czr, czw]
       _ = d * (r * w) := by
           rw [mul_assoc w r d, ← hdr.eq, ← mul_assoc, ← hdw.eq, mul_assoc, ← hrw]
-  exact not_commute_of_orderOf_mul_eq_four hz2 hd2 h4 ((hmem.2 z hz).1 hzπ.symm).symm
+  exact Moufang.not_commute_of_orderOf_eq_four hz2 hd2 h4 ((hmem.2 z hz).1 hzπ.symm).symm
 
 theorem mem_nCoreZ_two_of_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     (hD : IsRootInvolutionSet D) (hc : RootClosure D) (hOD : OppositeDetermines D)
@@ -165,7 +147,7 @@ theorem mem_nCoreZ_two_of_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsCo
   have h1 : (z * (fb * d)) ^ 3 = 1 := pow_three_eq_one_of_orbit hclass hD hfb.1 hz hd h3fb
     (fun h => hzfb h.symm) hfbd hfbdD h4
   have h2 : (z * (y * d)) ^ 3 = 1 := pow_three_eq_one_of_orbit hclass hD hy hz hd
-    (pow_three_mul_comm hz2 hy2 h3) (fun h => hzy h.symm) hyd hydD h4
+    (vtri_cube_swap hz2 hy2 h3) (fun h => hzy h.symm) hyd hydD h4
   have hfby : Commute fb y := (hfb.2 y hy).2 hfy
   obtain ⟨hg, hconj⟩ := conj_eq_of_wStarD4' hfb2 hz2 hy2 hd2 h3fb h3
     (by rw [← h4]; exact pow_orderOf_eq_one _) hfby hfbd hyd h1 h2
@@ -306,7 +288,7 @@ theorem exists_opposite_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsConj
   have hz'f4 : orderOf (z' * f) ≠ 4 := by
     intro h4z'f
     have hfp : Commute f p := by
-      apply commute_of_conj_eq
+      apply Monster.B.CTIB.commute_of_conj_eq
       calc f * p * f⁻¹ = (f * w * f) * (f * a * f) := by
             rw [← hwaD, hD.inv_eq hf]
             simp only [mul_assoc, ← mul_assoc f f, hf2, one_mul]
@@ -321,7 +303,7 @@ theorem exists_opposite_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsConj
       have hsq : (z' * p) ^ 2 = a * p := by
         rw [sq, show z' * p * (z' * p) = (z' * p * z') * p by simp only [mul_assoc], hz'p]
       rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hsq]
-      exact (commute_iff_mul_sq_eq_one ha2 hp2).1 hpa.symm
+      exact (commute_iff_sq_eq_one ha2 hp2).1 hpa.symm
     have hyf : Commute y f := hfy.symm
     have hyfD : y * f ∈ D := by rw [← hfy.eq]; exact hfyD
     have e1 : (z' * (y * p)) ^ 3 = 1 := pow_three_eq_one_of_orbit hclass hD hy hz'D hpD h3'
@@ -351,7 +333,7 @@ theorem exists_opposite_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsConj
       exact conj_mem_of_isClass hclass w hfydD
     have hfyp : Commute (f * y) p := hfp.mul_left hyp
     have e3 : (z' * (f * y * p)) ^ 3 = 1 := pow_three_eq_one_of_orbit hclass hD hfyD hz'D hpD
-      (pow_three_mul_comm hz'2 (hD.mul_self_eq_one hfyD) e2)
+      (vtri_cube_swap hz'2 (hD.mul_self_eq_one hfyD) e2)
       (by rw [hfy.eq]; exact hyfz') hfyp hfypD h4z'p
     obtain ⟨hcomm, -⟩ := conj_eq_mul_of_wStarD4 hy2 hz'2 hf2 hp2 h3'
       (by rw [← h4z'f]; exact pow_orderOf_eq_one _) (by rw [← h4z'p]; exact pow_orderOf_eq_one _)
@@ -364,7 +346,7 @@ theorem exists_opposite_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsConj
     have e : a * d = a := by rw [← hfa, hfa'.eq, mul_assoc, hf2, mul_one]
     calc d = a * (a * d) := by rw [← mul_assoc, ha2, one_mul]
       _ = 1 := by rw [e, ha2]
-  refine ⟨z', hz'D, ⟨hz'f, ?_⟩, h4z'd, pow_three_mul_comm hy2 hz'2 h3', hz'y⟩
+  refine ⟨z', hz'D, ⟨hz'f, ?_⟩, h4z'd, vtri_cube_swap hy2 hz'2 h3', hz'y⟩
   rcases commute_or_orderOf_mul_eq_four_or_odd hD hz'D hf with h | h | ⟨h, -⟩
   · exact absurd h hz'f
   · exact absurd h hz'f4
@@ -397,7 +379,7 @@ theorem mem_nCoreZ_two_of_collinear (hclass : ∃ d₀ : G, D = {g | IsConj d₀
     have hfyz : ¬ Commute (f * y) z := (opposite_of_opposite_of_special_of_line hclass hD hf hy
       hfy hfyD hz hfz hoddfz h4zy).1
     have e3' : (z * (f * y * d)) ^ 3 = 1 := pow_three_eq_one_of_orbit hclass hD hfyD hz hd
-      (pow_three_mul_comm hz2 (hD.mul_self_eq_one hfyD) e2') hfyz (hfd'.mul_left hyd) hfydD h4
+      (vtri_cube_swap hz2 (hD.mul_self_eq_one hfyD) e2') hfyz (hfd'.mul_left hyd) hfydD h4
     obtain ⟨hg, hconj⟩ := conj_eq_mul_of_wStarD4 hf2 hz2 hy2 hd2 h3
       (by rw [← h4zy]; exact pow_orderOf_eq_one _) (by rw [← h4]; exact pow_orderOf_eq_one _)
       hfy hfd' hyd e1 (by rw [← hfy.eq]; exact e2') (by rw [← hfy.eq]; exact e3')
@@ -423,15 +405,15 @@ theorem mem_nCoreZ_two_of_mem_nCoreZ_three (hclass : ∃ d₀ : G, D = {g | IsCo
   have hxQ := mem_twoCore_of_mem_nCore hxN
   obtain ⟨t, ht, htQ, hnot⟩ := exists_commutator_not_mem_nCoreZ (k := 1) hxN hx2
   have htN := mem_nCore_of_mem_twoCore ht htQ
-  rw [mul_inv_mul_inv_eq_sq_of_mem hD hx ht] at hnot
+  rw [ClassTwo.commutator_eq_sq hD hx ht] at hnot
   have hxt : ¬ Commute x t := fun h => hnot (by
-    rw [(commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx) (hD.mul_self_eq_one ht)).1 h]
+    rw [(commute_iff_sq_eq_one (hD.mul_self_eq_one hx) (hD.mul_self_eq_one ht)).1 h]
     exact one_mem _)
   have h4 := orderOf_mul_eq_four_of_mem_twoCore hD hx ht hxQ htQ hxt
   obtain ⟨hαD, hxα, -, htxt⟩ := sq_mem_of_orderOf_eq_four hD hx ht h4
   have hαZ : (x * t) ^ 2 ∈ nCoreZ D d 2 := by
     have h := commutator_mem_nCoreZ (k := 2) hx3 htN
-    rwa [mul_inv_mul_inv_eq_sq_of_mem hD hx ht] at h
+    rwa [ClassTwo.commutator_eq_sq hD hx ht] at h
   have hαT : (x * t) ^ 2 ∉ rootSet D d := fun h =>
     hnot (mem_nCoreZ_one_of_mem_rootSet hclass hD hd h)
   have htd : Commute t d := Moufang.commute_of_mem_twoCore htQ
@@ -462,15 +444,15 @@ theorem upperCentralSeries_nCore_two_eq_top_of_rootClosure
   obtain ⟨x, hx, hxQ, hnot⟩ := exists_commutator_not_mem_nCoreZ (k := 1) heN he2'
   have hxN := mem_nCore_of_mem_twoCore hx hxQ
   have hxd : Commute x d := Moufang.commute_of_mem_twoCore hxQ
-  rw [mul_inv_mul_inv_eq_sq_of_mem hD he hx] at hnot
+  rw [ClassTwo.commutator_eq_sq hD he hx] at hnot
   have hex : ¬ Commute e x := fun h' => hnot (by
-    rw [(commute_iff_mul_sq_eq_one he2v (hD.mul_self_eq_one hx)).1 h']
+    rw [(commute_iff_sq_eq_one he2v (hD.mul_self_eq_one hx)).1 h']
     exact one_mem _)
   have h4ex := orderOf_mul_eq_four_of_mem_twoCore hD he hx heQ hxQ hex
   obtain ⟨hαD, heα, -, hxex⟩ := sq_mem_of_orderOf_eq_four hD he hx h4ex
   have hαZ : (e * x) ^ 2 ∈ nCoreZ D d 2 := by
     have h' := commutator_mem_nCoreZ (k := 2) he3' hxN
-    rwa [mul_inv_mul_inv_eq_sq_of_mem hD he hx] at h'
+    rwa [ClassTwo.commutator_eq_sq hD he hx] at h'
   have hαT : (e * x) ^ 2 ∉ rootSet D d := fun h' =>
     hnot (mem_nCoreZ_one_of_mem_rootSet hclass hD hd h')
   have hαN := nCoreZ_le_nCore D d 2 hαZ
@@ -504,7 +486,7 @@ theorem upperCentralSeries_nCore_two_eq_top_of_rootClosure
     have he'Q : e * (e * x) ^ 2 ∈ Moufang.twoCore d := (Moufang.twoCore d).mul_mem heQ hαQ
     have he'y : ¬ Commute (e * (e * x) ^ 2) y := fun h' => hD.ne_one hd₁.1 (by
       rw [← hsq]
-      exact (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one he'D) hy2).1 h')
+      exact (commute_iff_sq_eq_one (hD.mul_self_eq_one he'D) hy2).1 h')
     have h4e'y := orderOf_mul_eq_four_of_mem_twoCore hD he'D hy he'Q hyQ he'y
     obtain ⟨-, he'd₁, -, hye'y⟩ := sq_mem_of_orderOf_eq_four hD he'D hy h4e'y
     rw [hsq] at he'd₁ hye'y
@@ -523,7 +505,7 @@ theorem upperCentralSeries_nCore_two_eq_top_of_rootClosure
     have hyN := mem_nCore_of_mem_twoCore hy hyQ
     have hβZ : (e * y) ^ 2 ∈ nCoreZ D d 2 := by
       have h' := commutator_mem_nCoreZ (k := 2) he3' hyN
-      rwa [mul_inv_mul_inv_eq_sq_of_mem hD he hy] at h'
+      rwa [ClassTwo.commutator_eq_sq hD he hy] at h'
     by_cases hβT : (e * y) ^ 2 ∈ rootSet D d
     ·
       have heβD : e * (e * y) ^ 2 ∈ D := by
@@ -549,7 +531,7 @@ theorem upperCentralSeries_nCore_two_eq_top_of_rootClosure
       have hyZ := mem_nCoreZ_two_of_collinear hclass hD hc hOD hd hβD hβZ hβT hy hyβ.symm hβyD
         hyd (hyX d (mem_rootSet_self hd)) hβydD
       have h' := commutator_mem_nCoreZ (k := 1) hyZ heN
-      rw [mul_inv_mul_inv_eq_sq_of_mem hD hy he, ← mul_sq_eq_mul_sq_comm he2v hy2 h4ey] at h'
+      rw [ClassTwo.commutator_eq_sq hD hy he, ← mul_sq_eq_mul_sq_comm he2v hy2 h4ey] at h'
       exact hβT (mem_rootSet_of_mem_nCoreZ_one hclass hD hOD hd hβD h')
 
 theorem commutator_mem_rootGroup_of_mem_nCore (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
@@ -568,9 +550,9 @@ theorem commutator_mem_rootGroup_of_mem_nCore (hclass : ∃ d₀ : G, D = {g | I
   have hgen : ∀ s ∈ D, s ∈ Moufang.twoCore d → ∀ t ∈ D, t ∈ Moufang.twoCore d →
       s * t * s⁻¹ * t⁻¹ ∈ rootGroup D d := by
     intro s hs hsQ t ht htQ
-    rw [mul_inv_mul_inv_eq_sq_of_mem hD hs ht]
+    rw [ClassTwo.commutator_eq_sq hD hs ht]
     by_cases hst : Commute s t
-    · rw [(commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hs) (hD.mul_self_eq_one ht)).1 hst]
+    · rw [(commute_iff_sq_eq_one (hD.mul_self_eq_one hs) (hD.mul_self_eq_one ht)).1 hst]
       exact one_mem _
     · have hsZ : s ∈ nCoreZ D d 2 := ⟨⟨s, mem_nCore_of_mem_twoCore hs hsQ⟩, by
         rw [upperCentralSeries_nCore_two_eq_top_of_rootClosure hclass hD hc hOD hd]

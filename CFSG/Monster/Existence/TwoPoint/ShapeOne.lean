@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.TwoPointTwoB
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,26 +46,16 @@ theorem commute_of_eq_or {c e : G} (hca : c * a = a * c) (he : e = 1 ∨ e = a) 
   · rw [mul_one, one_mul]
   · exact hca
 
-theorem inv_mul_comm_of_mul_comm {c : G} (hca : c * a = a * c) : c⁻¹ * a = a * c⁻¹ := by
-  calc c⁻¹ * a = c⁻¹ * (a * c) * c⁻¹ := by group
-    _ = c⁻¹ * (c * a) * c⁻¹ := by rw [hca]
-    _ = a * c⁻¹ := by group
-
 theorem inv_commute_of_eq_or {c e : G} (hca : c * a = a * c) (he : e = 1 ∨ e = a) :
     c⁻¹ * e = e * c⁻¹ :=
   commute_of_eq_or (inv_mul_comm_of_mul_comm hca) he
-
-theorem sign_mul_self (ha : a * a = 1) {e : G} (he : e = 1 ∨ e = a) : e * e = 1 := by
-  rcases he with rfl | rfl
-  · rw [mul_one]
-  · exact ha
 
 theorem commutator_conj_self (ha : a * a = 1) {c₁ c₂ e₁ e₂ : G} (hc₁ : c₁ * a = a * c₁)
     (hc₂ : c₂ * a = a * c₂) (he₁ : e₁ = 1 ∨ e₁ = a) (he₂ : e₂ = 1 ∨ e₂ = a)
     (h₁ : c₁ * u * c₁⁻¹ = e₁ * u) (h₂ : c₂ * u * c₂⁻¹ = e₂ * u) :
     ⁅c₁, c₂⁆ * u * ⁅c₁, c₂⁆⁻¹ = u := by
-  have i₁ := conj_sign_inv h₁ (inv_commute_of_eq_or hc₁ he₁) (sign_mul_self ha he₁)
-  have i₂ := conj_sign_inv h₂ (inv_commute_of_eq_or hc₂ he₂) (sign_mul_self ha he₂)
+  have i₁ := conj_sign_inv h₁ (inv_commute_of_eq_or hc₁ he₁) (mem_pair_sq ha he₁)
+  have i₂ := conj_sign_inv h₂ (inv_commute_of_eq_or hc₂ he₂) (mem_pair_sq ha he₂)
   have hc₁₂ : (c₁ * c₂) * a = a * (c₁ * c₂) := by
     rw [mul_assoc, hc₂, ← mul_assoc, hc₁, mul_assoc]
   have hc₁₂₁ : (c₁ * c₂ * c₁⁻¹) * a = a * (c₁ * c₂ * c₁⁻¹) := by
@@ -82,7 +73,7 @@ theorem commutator_conj_self (ha : a * a = 1) {c₁ c₂ e₁ e₂ : G} (hc₁ :
   have h1 : e₂ * (e₁ * (e₂ * e₁)) = 1 := by
     calc e₂ * (e₁ * (e₂ * e₁)) = e₂ * (e₂ * e₁ * e₁) := by rw [← mul_assoc e₁, hcomm]
       _ = 1 := by
-        rw [mul_assoc e₂ e₁ e₁, sign_mul_self ha he₁, mul_one, sign_mul_self ha he₂]
+        rw [mul_assoc e₂ e₁ e₁, mem_pair_sq ha he₁, mul_one, mem_pair_sq ha he₂]
   rw [h1, one_mul]
 
 end Conj
@@ -339,10 +330,10 @@ theorem twoPointShape_one
     (MulEquiv.subgroupCongr D.ker_toQuot).trans (Subgroup.subgroupOfEquivOfLe D.four_le_cent2)
   refine ⟨D.toQuot.ker, inferInstance, ?_, ?_, ?_⟩
   · have : IsElementaryAbelian 2 ↥D.four := isElementaryAbelian_kleinSubgroup
-    exact isElementaryAbelian_of_mulEquiv eF.symm
+    exact Quasithin.H13.NQRigid.isElementaryAbelian_congr eF.symm
   · rw [Nat.card_congr eF.toEquiv, four, natCard_kleinSubgroup D.ha1 D.hu1 D.hua.symm]
     norm_num
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv D.quotEquiv.symm hL
+  · exact Blueprint.LieModel.of_mulEquiv D.quotEquiv.symm hL
 
 end ShapeOneData
 

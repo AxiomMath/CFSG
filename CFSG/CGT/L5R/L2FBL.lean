@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.L5R.L2InputsL
 public import CFSG.CGT.M24R.L2Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,14 +18,6 @@ theorem card_le_of_forall_mem {K : Type*} [Group K] [Finite K] {S : Subgroup K} 
   calc (S : Set K).ncard ≤ (L.toFinset : Set K).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
     _ = L.toFinset.card := Set.ncard_coe_finset _
     _ ≤ L.length := List.toFinset_card_le L
-
-theorem comm_of_sq {K : Type*} [Group K] {S : Subgroup K} (hexp : ∀ x ∈ S, x * x = 1) {a b : K}
-    (ha : a ∈ S) (hb : b ∈ S) : a * b = b * a := by
-  have h1 := hexp _ (S.mul_mem ha hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by
-      rw [inv_eq_of_mul_eq_one_right (hexp a ha), inv_eq_of_mul_eq_one_right (hexp b hb)]
 
 section FB
 

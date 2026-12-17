@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Vol2.KGFact1291S3A7
 public import CFSG.Quasithin.Vol2.KGFact1295Cls
 public import CFSG.Quasithin.Vol2.KGFact1295Ct
 public import CFSG.Quasithin.Vol2.KGFact1296
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -18,12 +25,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 section OTwo
 
 variable {M : Type} [Group M]
-
-theorem oTwoUpper_oTwoUpper (B : Subgroup M) : oTwoUpper (oTwoUpper B) = oTwoUpper B := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  rw [oTwoUpper, Subgroup.closure_le]
-  intro x hx
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
 
 theorem nonempty_modO2_oTwoUpper [Finite M] {B : Subgroup M} {Q : Type} [Group Q]
     (e : ModO2 B ≃* Q) (hQ : IsSimpleGroup Q) (h2 : ¬ IsPGroup 2 Q) :
@@ -147,14 +148,14 @@ theorem inner_five_three [Finite G] {X K S B : Subgroup G} (hKX : K ≤ X)
   set B₁ := Bb.map ι.toMonoidHom with hB₁
   have hTB : (T : Subgroup _) ≤ Subgroup.normalizer (Bb : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
     rw [hT]
-    refine le_normalizer_of_forall ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨s, hs, rfl⟩ _ ⟨b, hb, rfl⟩
     refine ⟨s * b * s⁻¹, (Subgroup.mem_normalizer_iff.1 (hSB hs) b).1 hb, ?_⟩
     rw [map_mul, map_mul, map_inv]
   have hUB : unitriangular 5 (ZMod 2) ≤
       Subgroup.normalizer (B₁ : Set (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))) := by
     rw [← hιT]
-    exact map_le_normalizer_map ι hTB
+    exact map_le_normalizer_map_of_le ι hTB
   have hB₁mod : Nonempty (ModO2 B₁ ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
     obtain ⟨e1⟩ := nonempty_modO2_barOf (K := K) hBK
     obtain ⟨e2⟩ := nonempty_modO2_map ι Bb
@@ -163,13 +164,13 @@ theorem inner_five_three [Finite G] {X K S B : Subgroup G} (hKX : K ≤ X)
   have hUB₀ : unitriangular 5 (ZMod 2) ≤
       Subgroup.normalizer (B₀ : Set (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))) :=
     hUB.trans (normalizer_le_normalizer_oTwoUpper B₁)
-  have hB₀O : oTwoUpper B₀ = B₀ := oTwoUpper_oTwoUpper B₁
+  have hB₀O : oTwoUpper B₀ = B₀ := S15221.oTwoUpper_idem_eq B₁
   have hs3 : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+    ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hn2 : ¬ IsPGroup 2 (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
     intro h
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h
-    rw [CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree] at hk
+    rw [E9P2.FinL3.card_sl3] at hk
     have h7 : 7 ∣ 2 ^ k := hk ▸ (by norm_num : 7 ∣ 168)
     have := (Nat.prime_dvd_prime_iff_eq (by norm_num) Nat.prime_two).1
       ((by norm_num : Nat.Prime 7).dvd_of_dvd_pow h7)
@@ -246,7 +247,7 @@ theorem s3OvergroupFact_holds :
     have hsurj : Function.Surjective (e.toMonoidHom : (↥K ⧸ CFSG.pCore 2 ↥K) → M) := e.surjective
     refine ⟨⟨T.mapSurjective hsurj, ?_⟩, ?_⟩
     · rw [Sylow.coe_mapSurjective hsurj T]
-      exact map_le_normalizer_map e hT
+      exact map_le_normalizer_map_of_le e hT
     · obtain ⟨e'⟩ := nonempty_modO2_map e (barOf K B)
       exact ⟨eB.trans e'⟩
   have hBB : ∀ {M : Type} [Group M] (e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* M),
@@ -277,12 +278,12 @@ theorem s3OvergroupFact_holds :
           Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ⟨e'.symm.trans e3⟩
       exact KG1291S.reduction hKX hXN hS hKS hBK
         (inner_of_innClosed hKX hXN hBK hSB hinn (innOf e (innClosed_A7 hB'))) e.isSimpleGroup
-        (center_eq_bot_of_mulEquiv e hA7Z) (S3Hyp.of_map e (s3Hyp_A7 hB')) hBSY hYX hYne
+        (GorensteinWalter.center_eq_bot_of_mulEquiv e hA7Z) (S3Hyp.of_map e (s3Hyp_A7 hB')) hBSY hYX hYne
     · exact (not_modO2_SL4_of_A7 ⟨e'.symm.trans e4⟩).elim
   ·
     obtain ⟨⟨T', hT'⟩, ⟨e'⟩⟩ := key e
     have hS3 : S3Hyp (barOf K B) := S3Hyp.of_map e (s3Hyp_SL (by norm_num) _)
-    have hZ := center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot
     rcases hBiso with ⟨⟨e3⟩⟩ | ⟨⟨e4⟩⟩
     · have hB' : Nonempty (ModO2 ((barOf K B).map e.toMonoidHom) ≃*
           Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ⟨e'.symm.trans e3⟩
@@ -301,7 +302,7 @@ theorem s3OvergroupFact_holds :
   ·
     obtain ⟨⟨T', hT'⟩, ⟨e'⟩⟩ := key e
     have hS3 : S3Hyp (barOf K B) := S3Hyp.of_map e (s3Hyp_SL (by norm_num) _)
-    have hZ := center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot
     rcases hBiso with ⟨⟨e3⟩⟩ | ⟨⟨e4⟩⟩
     · exact KG1291S.reduction hKX hXN hS hKS hBK (inner_five_three hKX hXN hS hBK hSB hinn e e3)
         e.isSimpleGroup hZ hS3 hBSY hYX hYne

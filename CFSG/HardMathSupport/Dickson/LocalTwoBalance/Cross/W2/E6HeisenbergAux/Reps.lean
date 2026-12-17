@@ -14,10 +14,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
 
 @[expose] def repA : Fin Tag.E6.rank → ZMod 3 := ![0, 0, 0, 1, 0, 0]
 
-private theorem vec3_e6ThreeStab6 : vec3 (τ := .E6) e6ThreeStab6.vec = repD := by
+public theorem vec3_e6ThreeStab6 : vec3 (τ := .E6) e6ThreeStab6.vec = repD := by
   decide +kernel
 
-private theorem vec3_e6ThreeStab7 : vec3 (τ := .E6) e6ThreeStab7.vec = repA := by
+public theorem vec3_e6ThreeStab7 : vec3 (τ := .E6) e6ThreeStab7.vec = repA := by
   decide +kernel
 
 private theorem triPairing_e6Shift_eq_zero_of_passing
@@ -26,11 +26,11 @@ private theorem triPairing_e6Shift_eq_zero_of_passing
     {w : WeylGroup Tag.E6} (hw : w ∈ charStabilizer (triChar (vec3 (τ := .E6) S.vec))) :
     triPairing (vec3 (τ := .E6) S.vec) (e6Shift w) = 0 := by
   obtain ⟨u, hu, hwu⟩ := exists_mul_mem_kernelPosStabilizer hw
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check
     (e6ThreeScCheck_spec.2 S hS).1 hwu
   rw [hpass, List.mem_singleton] at ht
   subst ht
-  have h1 : w * u = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  have h1 : w * u = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   have h2 := triPairing_e6Shift_mul hw u
   rw [h1, e6Shift_one, triPairing_zero, triPairing_e6Shift_of_mem_kernelWeylGroup hu,
     zero_add] at h2

@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate2031Base
 
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22HexadsInputs
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count

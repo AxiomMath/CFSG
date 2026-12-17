@@ -24,11 +24,6 @@ theorem smat_inj {n : ℕ} {g h : SU σ n} (e : smat g = smat h) : g = h := Subt
 
 theorem smat_one {n : ℕ} : smat (1 : SU σ n) = 1 := rfl
 
-theorem antidiag_four : (antidiag 4 : Matrix (Fin 4) (Fin 4) K) =
-    !![0, 0, 0, 1; 0, 0, 1, 0; 0, 1, 0, 0; 1, 0, 0, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [antidiag, Fin.rev]
-
 
 @[expose] noncomputable def diagSU {n : ℕ} (d d' : Fin n → K) (h1 : ∀ i, d i * d' i = 1)
     (hdet : ∏ i, d i = 1) (hiso : ∀ i, σ (d i) * d (Fin.rev i) = 1) : SU σ n :=

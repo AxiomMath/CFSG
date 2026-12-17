@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ210d
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,17 +55,6 @@ theorem conj_mem_P5_of_normalizes [Finite G] {b c x : G}
   obtain ⟨y, hy, rfl⟩ := hx
   exact ⟨_, oddCore_map α hy, rfl⟩
 
-theorem conj_pow_sq {b h : G} (hh : h * b * h⁻¹ = b ^ 2) (n : ℕ) :
-    h ^ n * b * (h ^ n)⁻¹ = b ^ (2 ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc h ^ (n + 1) * b * (h ^ (n + 1))⁻¹ = h * (h ^ n * b * (h ^ n)⁻¹) * h⁻¹ := by
-          rw [pow_succ']; group
-      _ = h * b ^ (2 ^ n) * h⁻¹ := by rw [ih]
-      _ = (h * b * h⁻¹) ^ (2 ^ n) := by rw [conj_pow]
-      _ = b ^ (2 ^ (n + 1)) := by rw [hh, ← pow_mul, pow_succ, mul_comm]
-
 namespace RuDataM
 
 variable (M : RuDataM G) [Finite G]
@@ -96,7 +89,7 @@ theorem exists_conj_sq : ∃ h ∈ ruH M.T, h * b * h⁻¹ = b ^ 2 := by
     exact Subgroup.npow_mem_zpowers _ 2
   have hβo : orderOf β = 5 := by rw [Subgroup.orderOf_mk, hb5]
   have hco : orderOf (h0 * β * h0⁻¹) = 5 := by
-    rw [orderOf_conj_eq, hβo]
+    rw [Monster.GMS.orderOf_conj_aux, hβo]
   have hsyl : ∀ y : X, orderOf y = 5 → ∀ P : Sylow 5 X, Subgroup.zpowers y ≤ P →
       (P : Subgroup X) = Subgroup.zpowers y := by
     intro y hy P hP
@@ -157,7 +150,7 @@ theorem card_normalizer_B5 :
   have hcard := card_normalizer_eq_mul (Subgroup.zpowers b)
   rw [centralizer_zpowers_eq, (lemma_J27_5 hbH hb5).2.2.2.1] at hcard
   have hhN : h ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, hh]
     exact Subgroup.zpow_mem _ (Subgroup.npow_mem_zpowers b 2) k
@@ -172,7 +165,7 @@ theorem card_normalizer_B5 :
     have e : (((⟨h, hhN⟩ : Subgroup.normalizer (Subgroup.zpowers b : Set G)) ^ n :
       Subgroup.normalizer (Subgroup.zpowers b : Set G)) : G) = h ^ n := by simp
     rw [e]
-    exact conj_pow_sq hh n
+    exact OddStandard.SmallF3.Omega.conj_pow_two_iterate hh n
   have hb4 : b ^ 4 ≠ b := by
     intro h4
     have : b ^ 3 = 1 := by

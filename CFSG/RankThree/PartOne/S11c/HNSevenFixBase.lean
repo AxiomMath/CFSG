@@ -57,8 +57,8 @@ def sigma7 : Perm (Fin 12) := List.formPerm [(1 : Fin 12), 4, 3, 7, 6, 2, 11]
 theorem sigma7_isCycle : sigma7.IsCycle :=
   List.isCycle_formPerm (by decide) (by decide)
 
-theorem sigma7_support_card : sigma7.support.card = 7 := by
-  rw [sigma7, List.support_formPerm_of_nodup _ (by decide) (by decide)]
+theorem sigma7_support_card : sigma7.supportFinset.card = 7 := by
+  rw [sigma7, List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
   decide
 
 theorem sigma7_cycleType : sigma7.cycleType = {7} := by
@@ -77,9 +77,5 @@ theorem prep_sigma7 : PRep 12 (natArr cyc7) sigma7 := by
   decide
 
 abbrev sevenJ : JH := hWordJ sevenWord
-
-theorem thetaHom_injective :
-    Function.Injective thetaHom :=
-  Subtype.val_injective.comp thetaJ.injective
 
 end CFSG.RankThree.PartOne.HNRed

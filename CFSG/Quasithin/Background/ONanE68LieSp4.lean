@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.ONanE68LieRank1
 public import CFSG.Quasithin.Background.ONanE68LieRank2
 public import CFSG.Quasithin.Background.ONanE68LieSp4Alg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 
@@ -86,7 +88,7 @@ theorem not_inf_le_borOf_of_Zx (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
   have hinj : Function.Injective (piBar L) := by
     rw [← MonoidHom.ker_eq_bot_iff, ker_piBar, hZ0L]
   obtain ⟨hCX, -, -⟩ := sandwich h hU hL
-  obtain ⟨y', hy'C, hy'N⟩ := IsConcreteLE.not_le_iff_exists.1 hcent
+  obtain ⟨y', hy'C, hy'N⟩ := not_le_iff_exists_mem_notMem.1 hcent
   obtain ⟨l, rfl⟩ := piBar_surjective (L := L) y'
   have hl : (l : G) ∈ L ⊓ Subgroup.centralizer (V : Set G) := by
     refine ⟨l.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
@@ -131,7 +133,7 @@ theorem case2b_of_Zx (hV : CFSG.Open.IsElemAbelian 2 V) (h : HypE61 T M V) (hU :
   have hodd := odd_card_autI hV hXN (hres.trans inf_le_right)
   have hBW : Subgroup.normalizer (sylowBar T V L : Set (Bar.Qbar L)) ≤
       Subgroup.normalizer (Zx : Set (Bar.Qbar L)) :=
-    fun b hb => mem_normalizer_of_conj_le fun z hz => hxS.inv b hb z hz
+    fun b hb => mem_normalizer_of_forall_conj_mem fun z hz => hxS.inv b hb z hz
   have hW0 : Zx ≠ ⊥ := by
     intro h0
     rw [h0, Subgroup.card_bot] at hcard
@@ -142,7 +144,7 @@ theorem case2b_of_Zx (hV : CFSG.Open.IsElemAbelian 2 V) (h : HypE61 T M V) (hU :
       ∀ w ∈ Zx, piG L y * w * (piG L y)⁻¹ = b * w * b⁻¹ := by
     intro y hy
     have hyN : piG L y ∈ Subgroup.normalizer (Zx : Set (Bar.Qbar L)) :=
-      mem_normalizer_of_conj_le fun w hw => hW ▸ theta_range_invariant hVN θ hθ hZ0 hy.1
+      mem_normalizer_of_forall_conj_mem fun w hw => hW ▸ theta_range_invariant hVN θ hθ hZ0 hy.1
         (hXN hy) w (hW ▸ hw)
     exact hauto _ hyN
   obtain ⟨hcyc, hcard'⟩ := autI_cyclic_of_singerHyp hV hXN inf_le_left hodd hVN θ hθ hZ0 hperf
@@ -242,7 +244,7 @@ theorem exists_A_of_range_eq (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     exact (Nat.pow_right_injective le_rfl h6).symm
   ·
     intro hle
-    obtain ⟨y', hy'C, hy'N⟩ := IsConcreteLE.not_le_iff_exists.1 hcent
+    obtain ⟨y', hy'C, hy'N⟩ := not_le_iff_exists_mem_notMem.1 hcent
     obtain ⟨l, rfl⟩ := piBar_surjective (L := L) y'
     have hl : (l : G) ∈ L ⊓ Subgroup.centralizer (A : Set G) := by
       refine ⟨l.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.LiebeckY4ProdDefs
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiag
 import CFSG.RankThree.PartTwo.Sec17.Item1722ProofHJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -118,12 +120,12 @@ private theorem eq_bot_of_normal_typeA {W : Subgroup Γ} (hW : FacA5 ↥W ∨ Fa
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf W) with h | h
     · exact hbot h
     · exfalso
-      rw [h, Subgroup.card_top, card_five e] at hcard
+      rw [h, Subgroup.card_top, Semidihedral.Principal.FiveKernel.card_eq_sixty e] at hcard
       exact h3 (by rw [← hcard]; norm_num)
   · have hq := isQuasisimple_tripleCover hp ⟨hcard3, hφ⟩
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hnorm with h | h
     · exfalso
-      rw [h, Subgroup.card_top, card_tripleCover ⟨hcard3, hφ⟩] at hcard
+      rw [h, Subgroup.card_top, Res7DescFix.card_eq_of_isTripleCover_a6 ⟨hcard3, hφ⟩] at hcard
       exact h3 (by rw [← hcard]; norm_num)
     · apply hbot
       have h1 : Nat.card (N.subgroupOf W) ∣ 3 := hcard3 ▸ Subgroup.card_dvd_of_le h
@@ -143,7 +145,7 @@ private theorem core_left (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
     {Q : Subgroup Γ} (hQD : Q ≤ U ⊔ V) (hQ3 : ¬ 3 ∣ Nat.card Q)
     (hBQ : E ⊓ Subgroup.centralizer (U : Set Γ) ≤ Subgroup.centralizer (Q : Set Γ)) : Q ≤ U := by
   intro q hq
-  obtain ⟨u, hu, v, hv, hqe⟩ := exists_mul_eq_of_mem_sup hc (hQD hq)
+  obtain ⟨u, hu, v, hv, hqe⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hQD hq)
   have hvfix : ∀ b ∈ E ⊓ Subgroup.centralizer (U : Set Γ), b * v * b⁻¹ = v := by
     intro b hb
     have h1 : q * b = b * q := Subgroup.mem_centralizer_iff.mp (hBQ hb) q hq
@@ -169,7 +171,7 @@ private theorem core_right (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
     {Q : Subgroup Γ} (hQD : Q ≤ U ⊔ V) (hQ3 : ¬ 3 ∣ Nat.card Q)
     (hbQ : ∀ q ∈ Q, q * b = b * q) : Q ≤ V := by
   intro q hq
-  obtain ⟨u, hu, v, hv, hqe⟩ := exists_mul_eq_of_mem_sup hc (hQD hq)
+  obtain ⟨u, hu, v, hv, hqe⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hQD hq)
   have hbu : b * u * b⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hEU hbE) u).mp hu
   have hbv : b * v * b⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hEV hbE) v).mp hv
   have hz : u⁻¹ * (b * u * b⁻¹) ∈ U ⊓ V := by
@@ -212,7 +214,7 @@ private theorem core_pcore (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
         (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hNcop) h3
   rw [eq_bot_iff]
   intro n hn
-  obtain ⟨u, hu, v, hv, hne⟩ := exists_mul_eq_of_mem_sup hc (hNT hn).1
+  obtain ⟨u, hu, v, hv, hne⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hNT hn).1
   have hnU : ∀ x ∈ U, x * n = n * x := by
     intro x hx
     have h1 : x * n * x⁻¹ * n⁻¹ ∈ N ⊓ U := by
@@ -312,7 +314,7 @@ private theorem nine_le_card_inf_centralizer (hs : ProdSetting U V E)
       rw [hs.card, hker] at h1
       omega
     have hrange3 : IsPGroup 3 ρ.range :=
-      (isPGroup_of_isElemAbelian hs.elem).of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+      (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hs.elem).of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
     have hQV : ∀ Q : Subgroup Γ, Q ≤ U ⊔ V → E ≤ Subgroup.normalizer (Q : Set Γ) →
         ¬ 3 ∣ Nat.card Q → Q ≤ V := by
       intro Q hQD hEQ hQ3
@@ -381,7 +383,7 @@ private theorem card_center_le {F₁ F₂ S : Subgroup Γ} (hs : ProdSetting U V
   have hFD : F₁ ⊔ F₂ ≤ U ⊔ V := sup_le_sup h₁ h₂
   set Z := (E ⊓ Subgroup.centralizer (U : Set Γ)) ⊓ (E ⊓ Subgroup.centralizer (V : Set Γ))
   have hZE : CFSG.Assembly.IsElemAbelian 3 Z :=
-    isElemAbelian_of_le hs.elem (inf_le_left.trans inf_le_left)
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le hs.elem (inf_le_left.trans inf_le_left)
   have hZU : Z ≤ Subgroup.centralizer (U : Set Γ) := inf_le_left.trans inf_le_right
   have hZV : Z ≤ Subgroup.centralizer (V : Set Γ) := inf_le_right.trans inf_le_right
   have hG := card_mul_le_of_comm hs.rank hZE hFab (comm_of_centralizes hs.comm hZU hZV hFD)
@@ -455,7 +457,7 @@ private theorem rank_six_six (hs : ProdSetting U V E) (h3 : Nat.card ↥(U ⊓ V
   obtain ⟨hVp, hZV3, hφV⟩ := hV
   have hcV : ∀ v ∈ V, ∀ u ∈ U, v * u = u * v := fun v hv u hu => (hs.comm u hu v hv).symm
   have hUV : ⁅U, V⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (le_centralizer_of_comm hcV)
+    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Quasithin.EmptyFaithfulMultiple.L1547.le_centralizer_of_comm hcV)
   have hZU := Item148PtRes.inf_eq_centerIn_left hUV h3 hZU3
   have hZV := Item148PtRes.inf_eq_centerIn_right hUV h3 hZV3
   obtain ⟨F₁, hF₁, hF₁9⟩ := exists_elemAbelian_nine_tripleCover hUp ⟨hZU3, hφU⟩
@@ -526,7 +528,7 @@ private theorem fixV_of_j2 (hFJ : CentJ2E9) (hE : CFSG.Assembly.IsElemAbelian 3 
       congrArg Subtype.val (hE.1.is_comm.comm (⟨b, hBE b.2⟩ : ↥E) ⟨b', hBE b'.2⟩)
     exact Subtype.ext h
   have hinj : Function.Injective (MulAut.conj : ↥V →* MulAut ↥V) :=
-    conj_injective (center_eq_bot_j2 eV)
+    conj_injective_of_center_bot (center_eq_bot_j2 eV)
   have hRle : ρ.range ≤ (MulAut.conj : ↥V →* MulAut ↥V).range := by
     rintro _ ⟨b, rfl⟩
     exact Sec17.j2_mem_range_conj_of_pow_eq_one ⟨eV⟩ (k := 1) (by rw [pow_one]; exact hρ3 b)

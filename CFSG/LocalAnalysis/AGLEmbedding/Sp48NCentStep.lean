@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.PreuniquenessRankFour.AlternatingForm
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralPerfectLifts
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,25 +90,6 @@ theorem Sp48NCent.mul_not_mem_zpowers {a b : G} (ha1 : a ≠ 1) (hb1 : b ≠ 1)
     rw [hbot, Subgroup.mem_bot] at this
     exact ha1 this
 
-omit [Finite G] in
-theorem Sp48NCent.eq_inv_of_mem_zpowers {b w : G} (hb : orderOf b = 3)
-    (hw : w ∈ Subgroup.zpowers b) (hw1 : w ≠ 1) (hwb : w ≠ b) : w = b⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hk : b ^ k = b ^ (k % 3) := by
-    have := (zpow_mod_orderOf b k).symm
-    rwa [hb, Nat.cast_ofNat] at this
-  have h3 : b ^ (3 : ℤ) = 1 := by
-    have := pow_orderOf_eq_one b
-    rw [hb] at this
-    exact_mod_cast this
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with h | h | h
-  · exact absurd (by rw [hk, h, zpow_zero]) hw1
-  · exact absurd (by rw [hk, h, zpow_one]) hwb
-  · rw [hk, h]
-    have : b ^ (2 : ℤ) * b = 1 := by rw [← zpow_add_one]; exact h3
-    exact eq_inv_of_mul_eq_one_left this
-
 theorem Sp48NCent.exists_outside_of_le_centralizer {R Q : Subgroup G} {a b σ : G}
     (hQ : IsPGroup 3 Q) (hRQ : R < Q) (hQN : Q ≤ Subgroup.normalizer (R : Set G))
     (ha : a ∈ centerOf R) (hb : b ∈ centerOf R) (hoa : orderOf a = 3) (hob : orderOf b = 3)
@@ -154,7 +136,7 @@ theorem Sp48NCent.exists_outside_of_le_centralizer {R Q : Subgroup G} {a b σ : 
         have h'' : x * b * x⁻¹ = b := h'
         calc x * b = x * b * x⁻¹ * x := by group
           _ = b * x := by rw [h''])
-      have hinv := Sp48NCent.eq_inv_of_mem_zpowers hob h hw1 hwb'
+      have hinv := eq_inv_of_mem_zpowers hob h hw1 hwb'
       have hsq : Commute (x ^ 2) b := by
         show x ^ 2 * b = b * x ^ 2
         have e1 : x * b = b⁻¹ * x := by

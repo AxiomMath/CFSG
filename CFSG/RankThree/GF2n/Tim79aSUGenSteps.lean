@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79aSUGenFour
 public import CFSG.Timmesfeld.Transvection.ModelSUTransitiveWitt
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SUEmbed
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -208,7 +209,7 @@ theorem suFrameGen_add_two (hF : Nat.card F = (2 ^ f) ^ 2) {m k : ℕ} (hm : 2 �
     extByZero_apply_of_not_mem _ (last_not_mem_range_innerEmb m)
   have hw₀ : w₀ ∈ perpPair (unitaryInvolution F 2 f) a d :=
     ⟨by rw [ha_x, hw₀l], by rw [hd_x, hw₀0']⟩
-  have hw₀0 : w₀ ≠ 0 := extByZero_ne_zero hτ (single_one_ne_zero i₀)
+  have hw₀0 : w₀ ≠ 0 := extByZero_ne_zero hτ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero i₀)
   have hw₀w₀ : uForm (unitaryInvolution F 2 f) w₀ w₀ = 0 := by
     rw [hw₀def, uForm_extByZero hτ hr, uForm_single_self hi₀r]
   have hsum_iso : ∀ c : F, uForm (unitaryInvolution F 2 f) (a + c • w₀) (a + c • w₀) = 0 := by
@@ -227,8 +228,8 @@ theorem suFrameGen_add_two (hF : Nat.card F = (2 ^ f) ^ 2) {m k : ℕ} (hm : 2 �
   · intro u hu
     simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map] at hu
     rcases hu with ((rfl | rfl | rfl | rfl) | ⟨u', hu', rfl⟩)
-    · exact ⟨single_one_ne_zero _, haa⟩
-    · exact ⟨single_one_ne_zero _, hdd⟩
+    · exact ⟨LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _, haa⟩
+    · exact ⟨LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _, hdd⟩
     · exact ⟨hsum_ne 1, hsum_iso 1⟩
     · exact ⟨hsum_ne l, hsum_iso l⟩
     · exact ⟨extByZero_ne_zero hτ (hUiso u' hu').1, by rw [uForm_extByZero hτ hr, (hUiso u' hu').2]⟩

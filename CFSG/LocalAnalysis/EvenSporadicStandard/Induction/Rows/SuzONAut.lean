@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Embed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

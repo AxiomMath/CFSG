@@ -79,10 +79,10 @@ theorem exists_singular_G2_qplus {k : Type} [Field k] [Finite k] [CharP k 2] {p 
     rw [hq2]
     zify [hq1, Nat.one_le_pow 2 _ hq1]
     ring
-  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (k := KFQ.Qext k) hp hpk₂
+  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (K := KFQ.Qext k) hp hpk₂
   set a : Fin Tag.G2.rank → (KFQ.Qext k)ˣ := ![1, ζ] with ha
   have hxT : rootDiagUnit .G2 a ∈ torusGroup .G2 (KFQ.Qext k) :=
-    CFSG.ClassicalInvolution.G2D4Models.g2_rootDiagUnit_mem_torusGroup a
+    Chevalley.rootDiagUnit_mem_torusGroup_G2 a
   have hap : a ^ p = 1 := by
     funext i
     rw [Pi.pow_apply, Pi.one_apply]
@@ -91,18 +91,18 @@ theorem exists_singular_G2_qplus {k : Type} [Field k] [Finite k] [CharP k 2] {p 
     · rw [← hζ]
       exact pow_orderOf_eq_one ζ
   have hxp : rootDiagUnit .G2 a ^ p = 1 := by
-    rw [← CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_pow', hap, rootDiagUnit_one]
+    rw [← StandardType.SmallExcC12.rootDiagUnit_pow_eq, hap, rootDiagUnit_one]
   have hx1 : rootDiagUnit .G2 a ≠ 1 := by
     intro h1
     rw [← rootDiagUnit_one] at h1
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1
+    have h2 := HardMathSupport.C14W1.rootDiagUnit_injective' h1
     have h3 : ζ = 1 := by simpa [ha] using congrFun h2 1
     rw [h3, orderOf_one] at hζ
     exact hp.one_lt.ne hζ
   have hxo : orderOf (rootDiagUnit .G2 a) = p := orderOf_eq_prime hxp hx1
   have hxE : rootDiagUnit .G2 a ∈ E := (hEdef _).mpr ⟨hxT, hxp⟩
   have hker : rootCharKernel a ≠ ∅ := by
-    rw [← Set.nonempty_iff_ne_empty]
+    rw [Set.ne_empty_iff_nonempty]
     refine ⟨Pi.single 0 1, IsRoot.basis 0, Finset.prod_eq_one fun i _ => ?_⟩
     by_cases hi : i = 0
     · subst hi

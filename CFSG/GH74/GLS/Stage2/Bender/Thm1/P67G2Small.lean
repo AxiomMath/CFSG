@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +31,7 @@ theorem g2_three_false_of_n2 {r : ℕ} (K : Type) [Field K] [Finite K] (hK : Nat
   have hcen : Subgroup.center (adjointGroup Tag.G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.G2 K →* MulAut (adjointGroup Tag.G2 K)) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨-, hrodd, hVe, hVc, hZab, hZodd, hZcop, hZbot, hcomm⟩ := id h2
   have := hVe
   have hKodd : Odd (Nat.card K) := by rw [hK]; decide

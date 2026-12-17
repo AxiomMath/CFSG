@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.OddSylowCentralizerDichotomySupport
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.Semidihedral.Local
 open CFSG.Open CFSG.Semidihedral.InvolutionFusion
 
 universe u
-
-theorem eq_of_card_eq_two {X : Type*} [Group X] {P : Subgroup X} (hP : Nat.card P = 2) {a b : X}
-    (ha : a ∈ P) (hb : b ∈ P) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : P)).mp hP
-  have h1 : (⟨a, ha⟩ : P) = y := huniq _ fun h => ha1 (congrArg Subtype.val h)
-  have h2 : (⟨b, hb⟩ : P) = y := huniq _ fun h => hb1 (congrArg Subtype.val h)
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem normalizer_le_centralizer_of_card_eq_two {X : Type*} [Group X] {P : Subgroup X}
     (hP : Nat.card P = 2) : Subgroup.normalizer (P : Set X) ≤ Subgroup.centralizer (P : Set X) := by
@@ -29,7 +26,7 @@ theorem normalizer_le_centralizer_of_card_eq_two {X : Type*} [Group X] {P : Subg
     have hy1 : g * x * g⁻¹ ≠ 1 := fun h => hx1 (by
       rw [mul_inv_eq_one, mul_eq_left] at h
       exact h)
-    have h := eq_of_card_eq_two hP hy hx hy1 hx1
+    have h := LieType.Multipliers.L34Upper.eq_of_card_two hP hy hx hy1 hx1
     calc x * g = (g * x * g⁻¹) * g := by rw [h]
       _ = g * x := by group
 
@@ -62,10 +59,6 @@ theorem involution_mem_of_normal {L : Subgroup Q} (hL : L.Normal) {v : Q} (hvL :
   obtain ⟨g, hg⟩ := isConj_iff.mp (h2.trans h1.symm)
   rw [← hg]
   exact hL.conj_mem v hvL g
-
-include fQ hn in
-theorem factorization_two_card_quotient : (Nat.card Q).factorization 2 = n :=
-  factorization_two_card_eq hn SQ fQ
 
 include hQ2 hn SQ fQ in
 theorem dvd_card_of_involution_mem {L : Subgroup Q} (hL : L.Normal) {v : Q} (hvL : v ∈ L)
@@ -103,11 +96,11 @@ include hQ2 hn SQ fQ in
 theorem odd_index_of_involution_mem {L : Subgroup Q} (hL : L.Normal) {v : Q} (hvL : v ∈ L)
     (hv : orderOf v = 2) : Odd L.index := by
   have hdvd := dvd_card_of_involution_mem hQ2 hn SQ fQ hL hvL hv
-  have hQn := factorization_two_card_quotient hn SQ fQ
+  have hQn := factorization_two_card_eq hn SQ fQ
   have hL0 : Nat.card L ≠ 0 := Nat.card_pos.ne'
   have hi0 : L.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hfac : (Nat.card L).factorization 2 + L.index.factorization 2 = n := by
-    rw [← Finsupp.add_apply, ← Nat.factorization_mul hL0 hi0, L.card_mul_index, hQn]
+    rw [← add_apply, ← Nat.factorization_mul hL0 hi0, L.card_mul_index, hQn]
   have hge : n - 1 ≤ (Nat.card L).factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hL0).mp hdvd
   by_contra heven
@@ -124,26 +117,6 @@ theorem odd_index_of_involution_mem {L : Subgroup Q} (hL : L.Normal) {v : Q} (hv
     CFSG.GroupTheory.burnside_normal_complement P (normalizer_le_centralizer_of_card_eq_two hP)
   apply hQ2 (K.comap (QuotientGroup.mk' L))
   rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective L), hKidx, hP]
-
-omit [Finite Q] in
-theorem le_of_isPGroup_of_odd_index {L : Subgroup Q} [L.Normal] (hodd : Odd L.index)
-    {P : Subgroup Q} (hP : IsPGroup 2 P) : P ≤ L := by
-  have hmap := hP.map (QuotientGroup.mk' L)
-  rcases hmap.card_eq_or_dvd with h1 | h2
-  · have hbot : P.map (QuotientGroup.mk' L) = ⊥ := Subgroup.card_eq_one.mp h1
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-    exact hbot
-  · exfalso
-    have h3 : 2 ∣ L.index := by
-      rw [Subgroup.index_eq_card]
-      exact h2.trans (Subgroup.card_subgroup_dvd_card _)
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h3)
-
-theorem factorization_two_card_of_odd_index {L : Subgroup Q} (hodd : Odd L.index) :
-    (Nat.card L).factorization 2 = (Nat.card Q).factorization 2 := by
-  rw [← L.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)), add_zero]
 
 @[expose] noncomputable def sylowOfOddIndex {L : Subgroup Q} (hodd : Odd L.index) (T : Sylow 2 Q)
     (hT : (T : Subgroup Q) ≤ L) : Sylow 2 L :=
@@ -230,7 +203,7 @@ theorem isSimpleGroup_of_minimal_normal (hcore : CFSG.pPrimeCore 2 Q = ⊥) {L :
     have hz1 : fu (z n) ≠ 1 := fun h =>
       z_ne_one n (by omega) (fu.injective (h.trans (map_one fu).symm))
     have hweq : (w : Su) = fu (z n) :=
-      eq_of_card_eq_two hZcard w.2.2 hzc (fun h => hw1 (Subtype.ext h)) hz1
+      LieType.Multipliers.L34Upper.eq_of_card_two hZcard w.2.2 hzc (fun h => hw1 (Subtype.ext h)) hz1
     have hwM := w.2.1
     rw [hweq] at hwM
     rw [← hfu]
@@ -254,17 +227,6 @@ theorem isSimpleGroup_of_minimal_normal (hcore : CFSG.pPrimeCore 2 Q = ⊥) {L :
   rw [← Subtype.ext hyx]
   exact hy
 
-theorem exists_noncomm_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (h4 : 4 ∣ Nat.card L) : ∃ a b : L, a * b ≠ b * a := by
-  by_contra h
-  have hcomm : ∀ a b : L, a * b = b * a := fun a b => not_not.mp fun hab => h ⟨a, b, hab⟩
-  let _ : CommGroup L := { (inferInstance : Group L) with mul_comm := hcomm }
-  have hp : (Nat.card L).Prime := IsSimpleGroup.prime_card
-  rcases hp.eq_one_or_self_of_dvd 4 h4 with h1 | h1
-  · norm_num at h1
-  · rw [← h1] at hp
-    norm_num at hp
-
 include hQ2 hn SQ fQ in
 theorem unique_minimal_normal_of_semidihedral (hcore : CFSG.pPrimeCore 2 Q = ⊥) :
     ∃ L : Subgroup Q, (L.Normal ∧ L ≠ ⊥ ∧ ∀ K : Subgroup Q, K.Normal → K ≤ L → K = ⊥ ∨ K = L) ∧
@@ -278,7 +240,7 @@ theorem unique_minimal_normal_of_semidihedral (hcore : CFSG.pPrimeCore 2 Q = ⊥
     have h1 := Nat.card_congr (Subgroup.topEquiv (G := Q)).toEquiv
     rw [h, Subgroup.card_bot] at h1
     have h2 := Sylow.card_eq_multiplicity SQ
-    rw [← h1, Nat.factorization_one, Finsupp.zero_apply, pow_zero,
+    rw [← h1, Nat.factorization_one, zero_apply, pow_zero,
       ← Nat.card_congr fQ.toEquiv, card n (by omega)] at h2
     have h3 : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
     omega
@@ -341,9 +303,9 @@ theorem unique_minimal_normal_of_semidihedral (hcore : CFSG.pPrimeCore 2 Q = ⊥
     · rwa [Subgroup.map_eq_bot_iff_of_injective _ φ.injective] at h
     · have hle : K.map φ.symm.toMonoidHom ≤ L := by
         have h1 := Subgroup.map_mono (f := φ.symm.toMonoidHom) hKle
-        rwa [CFSG.LocalCores.map_map_symm] at h1
+        rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
       have hK' : K = (K.map φ.symm.toMonoidHom).map φ.toMonoidHom := by
-        have h1 := CFSG.LocalCores.map_map_symm φ.symm K
+        have h1 := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm K
         rw [MulEquiv.symm_symm] at h1
         exact h1.symm
       rcases hmin _ (hK.map _ φ.symm.surjective) hle with h | h

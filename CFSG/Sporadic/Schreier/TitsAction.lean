@@ -1,8 +1,11 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsLocal
-public import CFSG.Sporadic.Schreier.TitsActionCheck
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.SporSch.Tits.Action2262
+import Certificates.Kernel.Sporadic.Tits.Final2268
+public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 
 public noncomputable section
 
@@ -85,44 +88,40 @@ end Induced
 
 theorem titsP_rep
     {i : ℕ} (hi : i < 4) : Rep 8775 titsFlagArrs[i]! (titsP i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.1
-    (by rw [titsLocalData_check.1]; exact hi)
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.1
+    (by rw [CertificateChecks.KernelSpor.Tits2268.data.1]; exact hi)
 
 theorem titsAStar_rep
     {i : ℕ} (hi : i < 4) : Rep 2925 titsAStarArrs[i]! (titsAStar i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.1
-    (by rw [titsLocalData_check.2.1]; exact hi)
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.1
+    (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.1]; exact hi)
 
 theorem titsBetaArr_lt
     {j : ℕ} (hj : j < 8775) : titsBetaArr[j]! < 1755 :=
   of_decide_eq_true
-    (allLt_spec titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hj)
+    (allLt_spec CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hj)
 
 theorem titsKappaArr_lt
     {j : ℕ} (hj : j < 8775) : titsKappaArr[j]! < 2925 :=
   of_decide_eq_true
-    (allLt_spec titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hj)
+    (allLt_spec CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hj)
 
 theorem titsBeta_val
     (j : Fin 8775) : (titsBeta j : ℕ) = titsBetaArr[(j : ℕ)]! :=
   finPt_val (titsBetaArr_lt j.2)
 
-theorem titsKappa_val
-    (j : Fin 8775) : (titsKappa j : ℕ) = titsKappaArr[(j : ℕ)]! :=
-  finPt_val (titsKappaArr_lt j.2)
-
 theorem titsBeta_titsP
     {i : ℕ} (hi : i < 4) (j : Fin 8775) :
     titsBeta (titsP i j) = titsGen i (titsBeta j) := by
   apply Fin.ext
-  rw [titsBeta_val, ← titsP_rep hi j, titsLines_check.1 i hi j j.2, ← titsBeta_val,
+  rw [titsBeta_val, ← titsP_rep hi j, CertificateChecks.KernelSporSch.TitsAction.facts.1 i hi j j.2, ← titsBeta_val,
     titsGen_rep hi]
 
 theorem titsKappa_titsP
     {i : ℕ} (hi : i < 4) (j : Fin 8775) :
     titsKappa (titsP i j) = titsAStar i (titsKappa j) := by
   apply Fin.ext
-  rw [titsKappa_val, ← titsP_rep hi j, titsLines_check.2.1 i hi j j.2, ← titsKappa_val,
+  rw [CFSG.Sporadic.Schreier.Tits.titsKappa_rep, ← titsP_rep hi j, CertificateChecks.KernelSporSch.TitsAction.facts.2.1 i hi j j.2, ← CFSG.Sporadic.Schreier.Tits.titsKappa_rep,
     titsAStar_rep hi]
 
 @[expose] def titsLine (v : Fin 2925) : Finset (Fin 1755) :=
@@ -133,7 +132,7 @@ theorem titsKappa_titsP
 
 theorem titsLinePt_val (v : Fin 2925) {k : ℕ} (hk : k < 3) :
     (titsLinePt v k : ℕ) = titsLinePtArr[3 * (v : ℕ) + k]! := by
-  have h := titsLines_check.2.2.2.1 v v.2
+  have h := CertificateChecks.KernelSporSch.TitsAction.facts.2.2.2.1 v v.2
   apply finPt_val
   interval_cases k <;> first | omega | (rw [Nat.add_zero]; omega)
 
@@ -143,20 +142,20 @@ theorem titsLinePt_val (v : Fin 2925) {k : ℕ} (hk : k < 3) :
 theorem titsLineFlag_spec
     (v : Fin 2925) {k : ℕ} (hk : k < 3) :
     titsKappa (titsLineFlag v k) = v ∧ titsBeta (titsLineFlag v k) = titsLinePt v k := by
-  obtain ⟨hlt, hκ, hβ⟩ := titsLines_check.2.2.1 v v.2 k hk
+  obtain ⟨hlt, hκ, hβ⟩ := CertificateChecks.KernelSporSch.TitsAction.facts.2.2.1 v v.2 k hk
   have hval : (titsLineFlag v k : ℕ) = titsLineFlagArr[3 * (v : ℕ) + k]! := finPt_val hlt
   refine ⟨Fin.ext ?_, Fin.ext ?_⟩
-  · rw [titsKappa_val, hval, hκ]
+  · rw [CFSG.Sporadic.Schreier.Tits.titsKappa_rep, hval, hκ]
   · rw [titsBeta_val, hval, hβ, titsLinePt_val v hk]
 
 theorem titsLineFlag_pos
     (j : Fin 8775) :
     ∃ k < 3, titsLineFlag (titsKappa j) k = j ∧ titsLinePt (titsKappa j) k = titsBeta j := by
-  obtain ⟨hk, hj⟩ := titsLines_check.2.2.2.2.1 j j.2
+  obtain ⟨hk, hj⟩ := CertificateChecks.KernelSporSch.TitsAction.facts.2.2.2.2.1 j j.2
   have hflag : titsLineFlag (titsKappa j)
       (titsLinePos titsKappaArr[(j : ℕ)]! titsBetaArr[(j : ℕ)]!) = j := by
     apply Fin.ext
-    rw [titsLineFlag, titsKappa_val, finPt_val (by rw [hj]; exact j.2), hj]
+    rw [titsLineFlag, CFSG.Sporadic.Schreier.Tits.titsKappa_rep, finPt_val (by rw [hj]; exact j.2), hj]
   refine ⟨_, hk, hflag, ?_⟩
   rw [← (titsLineFlag_spec (titsKappa j) hk).2, hflag]
 
@@ -182,7 +181,7 @@ theorem titsLine_eq (v : Fin 2925) :
 
 theorem titsLinePt_lt (v : Fin 2925) :
     titsLinePt v 0 < titsLinePt v 1 ∧ titsLinePt v 1 < titsLinePt v 2 := by
-  obtain ⟨h1, h2, -⟩ := titsLines_check.2.2.2.1 v v.2
+  obtain ⟨h1, h2, -⟩ := CertificateChecks.KernelSporSch.TitsAction.facts.2.2.2.1 v v.2
   rw [Fin.lt_def, Fin.lt_def, titsLinePt_val v (by norm_num), titsLinePt_val v (by norm_num),
     titsLinePt_val v (by norm_num)]
   exact ⟨by simpa using h1, h2⟩
@@ -221,7 +220,7 @@ theorem titsLine_injective :
   have hnd : ((List.range 2925).map titsLineKey).Nodup := by
     have hp := List.mergeSort_perm ((List.range 2925).map titsLineKey)
       (fun a b => decide (a ≤ b))
-    exact hp.nodup_iff.1 (titsLines_check.2.2.2.2.2.imp ne_of_lt)
+    exact hp.nodup_iff.1 (CertificateChecks.KernelSporSch.TitsAction.facts.2.2.2.2.2.imp ne_of_lt)
   exact Fin.ext (List.inj_on_of_nodup_map hnd (List.mem_range.2 v.2) (List.mem_range.2 w.2) hkey)
 
 theorem titsGen_smul_titsLine
@@ -237,8 +236,8 @@ theorem titsGen_smul_titsLine
   · rintro ⟨j, hj, rfl⟩
     refine ⟨(titsP i)⁻¹ j, ?_, ?_⟩
     · apply (titsAStar i).injective
-      rw [← titsKappa_titsP hi, perm_apply_inv, hj]
-    · rw [← titsBeta_titsP hi, perm_apply_inv]
+      rw [← titsKappa_titsP hi, perm_apply_inv_self, hj]
+    · rw [← titsBeta_titsP hi, perm_apply_inv_self]
 
 theorem titsLine_mapsRange :
     ∀ g ∈ titsA, MapsRange titsLine g :=

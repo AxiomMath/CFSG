@@ -2,8 +2,10 @@ module
 
 public import CFSG.GF2Type.Smith1979.GammaU.ThetaFree
 public import CFSG.GF2Type.Smith1979.GammaU.FrameFix
-public import Certificates.Certificate16974
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Certificates.Kernel.GammaUStepA.Sound
+import Certificates.Kernel.Census.Small.C16974
+public import CFSG.GF2Type.Smith1979.GammaU.SingCountInputs
 
 public section
 
@@ -50,24 +52,6 @@ theorem card_cases_of_orbits {P X : Type*} [Group P] [MulAction P X] :
       have := ih _ hlt _ rfl hinv2 horb2 (by omega)
       omega
 
-theorem theta0_fix {v : V12} (h : theta0 v = v) : v = 0 := by
-  refine ext_lo_hi (fun j => ?_) (fun j => ?_)
-  · have h1 := congrFun h (lo j)
-    have h2 := congrFun h (hi j)
-    rw [theta0_lo] at h1
-    rw [theta0_hi, h1] at h2
-    simpa using h2
-  · have h1 := congrFun h (lo j)
-    rw [theta0_lo] at h1
-    have h2 := congrFun h (hi j)
-    rw [theta0_hi, h1] at h2
-    have hz : ∀ a : ZMod 2, a + a = a → a = 0 := by decide
-    rw [h1, hz _ h2]
-    rfl
-
-theorem vecOf_a0_ne_zero : vecOf a0 ≠ 0 := fun h =>
-  absurd ((vecOf_eq_zero a0_lt).1 h) (by norm_num [a0])
-
 theorem not_anti_of_pow_three {τ : V12 ≃ₗ[ZMod 2] V12} (h3 : τ ^ 3 = 1)
     (ha : ∀ x, τ (theta0 x) = theta0 (theta0 (τ x))) : False := by
   have h3v : ∀ v, τ (τ (τ v)) = v := fun v => by
@@ -86,7 +70,7 @@ theorem not_anti_of_pow_three {τ : V12 ≃ₗ[ZMod 2] V12} (h3 : τ ^ 3 = 1)
     have h' : vecOf a0 + theta0 (vecOf a0) - theta0 (vecOf a0) = vecOf a0 := by abel
     rw [← h0, sub_self] at h'
     exact h'.symm
-  exact vecOf_a0_ne_zero this
+  exact KC.GUA.a0_ne this
 
 structure Step6Hyp (i : ℕ) (M : Subgroup (V12 ≃ₗ[ZMod 2] V12)) : Prop where
   isom : ∀ m ∈ M, ∀ v, q0 (m v) = q0 v
@@ -190,7 +174,7 @@ end
 theorem ncard_sing :
     ({v : V12 | v ≠ 0 ∧ q0 v = 0} : Set V12).ncard = 2079 := by
   classical
-  have h := Certificates.certificate16974
+  have h := CertificateChecks.KernelCensus.check16974
   simp only [singCount, beq_iff_eq] at h
   have hnd : (singCodes ()).Nodup := List.nodup_range.filter _
   have hmem : ∀ n, n ∈ singCodes () ↔ n < 4096 ∧ n ≠ 0 ∧ q0b n = false := fun n => by
@@ -282,7 +266,7 @@ theorem card_orbit_a0 :
 theorem index_le : (gammaU.subgroupOf M).index ≤ 46 := by
   have hsub : (orbit ↥M (vecOf a0) : Set V12) ⊆ {v | v ≠ 0 ∧ q0 v = 0} := by
     rintro _ ⟨m, rfl⟩
-    refine ⟨fun h0 => vecOf_a0_ne_zero ?_, ?_⟩
+    refine ⟨fun h0 => KC.GUA.a0_ne ?_, ?_⟩
     · have : (m : V12 ≃ₗ[ZMod 2] V12) (vecOf a0) = 0 := h0
       exact (m : V12 ≃ₗ[ZMod 2] V12).injective (this.trans (map_zero _).symm)
     · change q0 ((m : V12 ≃ₗ[ZMod 2] V12) (vecOf a0)) = 0
@@ -381,7 +365,7 @@ theorem le_gammaU : M ≤ gammaU := by
     set T : Set V12 := {v | v ≠ 0 ∧ q0 v = 0} \ Ω with hT
     have hΩsub : Ω ⊆ {v | v ≠ 0 ∧ q0 v = 0} := by
       rintro _ ⟨m, rfl⟩
-      refine ⟨fun h0 => vecOf_a0_ne_zero ?_, ?_⟩
+      refine ⟨fun h0 => KC.GUA.a0_ne ?_, ?_⟩
       · have : (m : V12 ≃ₗ[ZMod 2] V12) (vecOf a0) = 0 := h0
         exact (m : V12 ≃ₗ[ZMod 2] V12).injective (this.trans (map_zero _).symm)
       · change q0 ((m : V12 ≃ₗ[ZMod 2] V12) (vecOf a0)) = 0
@@ -434,7 +418,7 @@ theorem false_of_step6Hyp : False := by
     exact SigmaP.orbit_mem_sigma hi y hy
   rcases H.irred _ hinv with hbot | htop
   · rw [hbot, Submodule.mem_bot] at ha0
-    exact vecOf_a0_ne_zero ha0
+    exact KC.GUA.a0_ne ha0
   · have h6 := SigmaP.finrank_sigma hi
     rw [htop, finrank_top, Module.finrank_fin_fun] at h6
     omega

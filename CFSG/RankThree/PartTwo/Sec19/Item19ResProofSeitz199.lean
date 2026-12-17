@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19ResProofSeitzInner
 import CFSG.Adapters.ClassicalCatalogLinearUnitary
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenCoverUni
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_unitary_model {X : Type} [Group X] (hX : CFSG.IsQuasisimple X) {q
   have hp2 : 2 ≤ p ^ f := hU.prime.two_le.trans (Nat.le_self_pow (by have := hU.one_le; omega) p)
   by_contra h
   have hpf : p ^ f = 2 := by omega
-  obtain ⟨rfl, rfl⟩ := CFSG.ClassicalModels.eq_two_one_of_pow_eq_two hU.prime hU.one_le hpf
+  obtain ⟨rfl, rfl⟩ := prime_pow_eq_two hU.prime hU.one_le hpf
   have hcard := CFSG.RankThree.CentralLiftU.card_statedSU_three_two hU rfl
   have := Fintype.ofFinite (StatedSU 3 (2 ^ 1) K)
   have hsolv : Group.IsSolvable (StatedSU 3 (2 ^ 1) K) :=

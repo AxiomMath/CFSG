@@ -4,7 +4,6 @@ public import CFSG.HardMathSupport.C14IdxDet
 public import CFSG.HardMathSupport.C14F4LatticeK3
 public import CFSG.HardMathSupport.C14F4LatticeK2
 public import CFSG.HardMathSupport.C14F4LatticeK1
-public import CFSG.HardMathSupport.C14F4LatticeRootCert
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIdxRee
 
 public section
@@ -74,11 +73,9 @@ theorem roots_all : f4Roots.all (fun q =>
     (List.range 48).any fun k => beq q (ofF (f4Certificate.root k))) = true := by
   decide +kernel
 
-theorem certRoots_length : f4Certificate.roots.length = 48 := rfl
-
 theorem isRoot_iff (v : Fin Tag.F4.rank → ℤ) : IsRoot Tag.F4 v ↔ ∃ q ∈ f4Roots, toF q = v := by
   rw [RootCertificate.isRoot_iff (C := f4Certificate)
-    CFSG.HardMathSupport.C14F4LatticeRootCert.f4Certificate_check', certRoots_length]
+    CertificateChecks.Batch113.f4Certificate_check, CFSG.RankThree.PartOne.KF4.f4_roots_length]
   constructor
   · rintro ⟨k, hk, rfl⟩
     obtain ⟨q, hq, hqk⟩ :=

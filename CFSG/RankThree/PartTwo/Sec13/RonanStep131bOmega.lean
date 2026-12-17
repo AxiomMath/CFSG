@@ -5,35 +5,15 @@ import CFSG.RankThree.PartTwo.Sec4.Item422Proof
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.Implications
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem mem_sup_of_forall_comm {H : Type*} [Group H] {S T : Subgroup H}
-    (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : H} (hx : x ∈ S ⊔ T) :
-    ∃ y ∈ S, ∃ z ∈ T, y * z = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, T.one_mem, mul_one x⟩
-    · exact ⟨1, S.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, S.one_mem, 1, T.one_mem, mul_one 1⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨y1, hy1, z1, hz1, rfl⟩ := ihx
-    obtain ⟨y2, hy2, z2, hz2, rfl⟩ := ihy
-    have h := hcomm y2 hy2 z1 hz1
-    refine ⟨y1 * y2, S.mul_mem hy1 hy2, z1 * z2, T.mul_mem hz1 hz2, ?_⟩
-    calc y1 * y2 * (z1 * z2) = y1 * (y2 * z1) * z2 := by simp only [mul_assoc]
-      _ = y1 * (z1 * y2) * z2 := by rw [h]
-      _ = y1 * z1 * (y2 * z2) := by simp only [mul_assoc]
-  | inv x _ ih =>
-    obtain ⟨y, hy, z, hz, rfl⟩ := ih
-    refine ⟨y⁻¹, S.inv_mem hy, z⁻¹, T.inv_mem hz, ?_⟩
-    rw [hcomm y hy z hz, mul_inv_rev]
 
 theorem sup_zpowers_eq_of_card {G : Type} [Group G] [Finite G] {F K : Subgroup G} {b : G}
     (hKF : K ≤ F) (hF : Nat.card F = 27) (hK : Nat.card K = 9) (hbF : b ∈ F) (hbK : b ∉ K) :
@@ -159,7 +139,7 @@ theorem ronan131b_centralizes {X : Type} [Group X] [Finite X] {Rp Bc : Subgroup 
   have hQodd : Odd (Nat.card ↥(⁅Rp, Subgroup.zpowers cX⁆)) :=
     Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le hQθ)
   have hQbot : ⁅Rp, Subgroup.zpowers cX⁆ = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec21.eq_bot_of_isPGroup_two_of_odd (hRp2.to_le hQle) hQodd
+    eq_bot_of_two_group_odd (hRp2.to_le hQle) hQodd
   have hcent := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hQbot
   intro r hr
   exact Subgroup.mem_centralizer_iff.mp (hcent hr) cX (Subgroup.mem_zpowers cX)
@@ -189,7 +169,7 @@ theorem ronan131b_H1 {G : Type} [Group G] [Finite G] {F Bs : Subgroup G} {b : G}
   have hdec : ∀ f ∈ F, ∃ x ∈ Bs, ∃ z ∈ Subgroup.zpowers b, x * z = f := by
     intro f hf
     rw [← hFsup] at hf
-    exact mem_sup_of_forall_comm (fun s hs t ht => hFcomm s (hBsF hs) t (hbZF ht)) hf
+    exact mem_sup_of_comm (fun s hs t ht => hFcomm s (hBsF hs) t (hbZF ht)) hf
   obtain ⟨bC, hbCdef⟩ : ∃ x : ↥(Subgroup.centralizer ({b} : Set G)), (x : G) = b :=
     ⟨⟨b, hbC⟩, rfl⟩
   have hNdef : centralLine b = Subgroup.zpowers bC := by

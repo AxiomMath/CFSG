@@ -32,7 +32,7 @@ private theorem uniqueTwoLocal_sup_of_isMuStar {Y : Subgroup G} (hY : t.IsMuStar
   have hR2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 Y) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 Y
   have hRY : CFSG.Open.pCoreOf 2 Y ≤ Y :=
-    CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y
   have hYR : Y ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 Y) : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRY).mp
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_normal 2 Y)
@@ -45,7 +45,7 @@ private theorem uniqueTwoLocal_sup_of_isMuStar {Y : Subgroup G} (hY : t.IsMuStar
   have hWT : W ≤ CFSG.Open.pCoreOf 2 (Y ⊔ W) :=
     CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 W (Y ⊔ W) hWH hWn hW2
   have hTH : CFSG.Open.pCoreOf 2 (Y ⊔ W) ≤ Y ⊔ W :=
-    CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 (Y ⊔ W)
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (Y ⊔ W)
   have hT2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 (Y ⊔ W)) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 (Y ⊔ W)
   have hTnorm : (CFSG.Open.pCoreOf 2 (Y ⊔ W)).subgroupOf (Y ⊔ W) |>.Normal :=
@@ -170,7 +170,7 @@ theorem exists_isMuStar (hne : ¬ UniqueTwoLocal c.S.M t.Ky) : ∃ Y : Subgroup 
       (le_bot_iff.mp (hcomm_le.trans (le_of_eq hA_bot)))
   have hKyMu : t.IsMu t.Ky := by
     refine ⟨(t.Ky_le.trans inf_le_left).trans c.hyp81.1, ?_, hO2, hne⟩
-    exact (sup_eq_left.mpr (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 t.Ky)).symm
+    exact (sup_eq_left.mpr (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 t.Ky)).symm
   obtain ⟨Y, hKY, hmax⟩ :=
     (Set.toFinite {Y : Subgroup G | t.IsMu Y}).exists_le_maximal hKyMu
   exact ⟨Y, hmax.prop, fun Y' hY' hle => (hmax.eq_of_le hY' hle).symm⟩
@@ -184,7 +184,7 @@ theorem normalizer_le_of_le_pCoreOf (hη : t.KyInEta) {Y : Subgroup G} (hY : t.I
   have hR2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 Y) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 Y
   have hRM : CFSG.Open.pCoreOf 2 Y ≤ c.S.M :=
-    (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y).trans hY.1.1
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y).trans hY.1.1
   have hC2 : IsPGroup 2 C := hR2.to_le hCR
   have hloc : CFSG.Open.IsTwoLocal (Subgroup.normalizer (C : Set G)) :=
     ⟨C, hC1, hC2, rfl⟩
@@ -273,9 +273,9 @@ theorem le_pCoreOf_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t.IsMuStar
     exact hH.2.1 (hHN.trans hNM)
   have hTsup2 : IsPGroup 2 ((T ⊔ CFSG.Open.pCoreOf 2 Y : Subgroup G)) :=
     IsPGroup.to_sup_of_normal_left' hT (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 Y)
-      ((CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y).trans hYT)
+      ((RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y).trans hYT)
   have hTsupH : T ⊔ CFSG.Open.pCoreOf 2 Y ≤ H :=
-    sup_le hTH ((CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y).trans hH.1)
+    sup_le hTH ((RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y).trans hH.1)
   have hYTsup : Y ≤ Subgroup.normalizer ((T ⊔ CFSG.Open.pCoreOf 2 Y : Subgroup G) : Set G) := by
     intro y hy
     exact Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hYT hy, hYR hy⟩
@@ -287,7 +287,7 @@ theorem charTwo_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t.IsMuStar Y)
   have hO2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H
   have hO2le : CFSG.Open.pCoreOf 2 H ≤ H :=
-    CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 H
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H
   have hHN : H ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 H) : Set G) :=
     CFSG.PreuniquenessRankFour.Helpers.subgroup_normalizes_pCoreOf 2 H
   have hloc : CFSG.Open.IsTwoLocal
@@ -314,11 +314,11 @@ theorem charTwo_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t.IsMuStar Y)
       (Subgroup.normalizer ((CFSG.Open.pCoreOf 2 H) : Set G)) ≤
       CFSG.Open.pCoreOf 2 Y :=
     t.le_pCoreOf_of_isCalH hη hY hcalH hO2N
-      (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 _)
+      (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _)
       ((hH.1.trans hHN).trans (CFSG.PreuniquenessRankFour.Helpers.subgroup_normalizes_pCoreOf 2 _))
   have hleH : CFSG.Open.pCoreOf 2
       (Subgroup.normalizer ((CFSG.Open.pCoreOf 2 H) : Set G)) ≤ H :=
-    hleR.trans ((CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y).trans hH.1)
+    hleR.trans ((RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y).trans hH.1)
   have hleO2H : CFSG.Open.pCoreOf 2
       (Subgroup.normalizer ((CFSG.Open.pCoreOf 2 H) : Set G)) ≤
       CFSG.Open.pCoreOf 2 H := by
@@ -341,12 +341,12 @@ theorem pCoreOf_le_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t.IsMuStar
   have hO2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H
   have hO2H : CFSG.Open.pCoreOf 2 H ≤ H :=
-    CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 H
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H
   have hleR : CFSG.Open.pCoreOf 2 H ≤ CFSG.Open.pCoreOf 2 Y :=
     t.le_pCoreOf_of_isCalH hη hY hH hO2 hO2H
       (hH.1.trans (CFSG.PreuniquenessRankFour.Helpers.subgroup_normalizes_pCoreOf 2 H))
   have hleM : CFSG.Open.pCoreOf 2 H ≤ c.S.M :=
-    hleR.trans ((CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y).trans hY.1.1)
+    hleR.trans ((RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y).trans hY.1.1)
   have hleHM : CFSG.Open.pCoreOf 2 H ≤ H ⊓ c.S.M := le_inf hO2H hleM
   refine CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ (H ⊓ c.S.M)
     hleHM ?_ hO2
@@ -364,7 +364,7 @@ theorem normalizer_le_of_le_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t
   have hR2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 Y) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 Y
   have hRM : CFSG.Open.pCoreOf 2 Y ≤ c.S.M :=
-    (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y).trans hY.1.1
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y).trans hY.1.1
   have hP2' : IsPGroup 2 P := hR2.to_le hP2
   have hPM : P ≤ c.S.M := hP2.trans hRM
   have hPC : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (C : Set G) := by
@@ -416,7 +416,7 @@ theorem normalizer_le_of_le_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t
       fun hle => hWnotP ((le_inf inf_le_left hle).trans hQY_le)
     have hWnotR : ¬ ((c.L ⊓ t.d.N) ⊓ Subgroup.normalizer (P : Set G)) ≤
         CFSG.Open.pCoreOf 2 Y :=
-      fun hle => hWnotY (hle.trans (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 Y))
+      fun hle => hWnotY (hle.trans (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y))
     have hWM : ((c.L ⊓ t.d.N) ⊓ Subgroup.normalizer (P : Set G)) ≤ c.S.M :=
       inf_le_left.trans (t.inf_N_le_M)
     have hW2 : IsPGroup 2 (((c.L ⊓ t.d.N) ⊓ Subgroup.normalizer (P : Set G) : Subgroup G)) :=
@@ -436,7 +436,7 @@ theorem asc81bHyp_of_isCalH (hη : t.KyInEta) {Y : Subgroup G} (hY : t.IsMuStar 
   have hS2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 (H ⊓ c.S.M)) :=
     CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 _
   have hSH : CFSG.Open.pCoreOf 2 (H ⊓ c.S.M) ≤ H :=
-    (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 _).trans inf_le_left
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_left
   have hO2H : CFSG.Open.pCoreOf 2 H ≤ CFSG.Open.pCoreOf 2 (H ⊓ c.S.M) :=
     t.pCoreOf_le_of_isCalH hη hY hH
   have hS1 : CFSG.Open.pCoreOf 2 (H ⊓ c.S.M) ≠ ⊥ := by

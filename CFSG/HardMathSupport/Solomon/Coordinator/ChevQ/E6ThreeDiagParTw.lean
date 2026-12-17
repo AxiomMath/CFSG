@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeDiagPar
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagParabolicTw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,21 +17,6 @@ open CFSG.Open CFSG.LieType.Seitz CFSG.LieType.Chevalley CFSG.LieType.Chevalley.
 open scoped Pointwise
 
 section Light
-
-theorem prime_ringChar_and_eq_pow_of_card_sq (K : Type) [Field K] [Finite K] (q : ℕ)
-    (hKq : Nat.card K = q ^ 2) (hq2 : 2 ≤ q) :
-    (ringChar K).Prime ∧ ∃ f : ℕ, 1 ≤ f ∧ q = ringChar K ^ f := by
-  let : Fintype K := Fintype.ofFinite K
-  have hp : (ringChar K).Prime := CharP.char_is_prime K (ringChar K)
-  obtain ⟨n, -, hn⟩ := FiniteField.card K (ringChar K)
-  have hcard : q ^ 2 = ringChar K ^ (n : ℕ) := by rw [← hKq, Nat.card_eq_fintype_card, hn]
-  have hdvd : q ∣ ringChar K ^ (n : ℕ) := hcard ▸ dvd_pow_self q two_ne_zero
-  obtain ⟨f, -, hf⟩ := (Nat.dvd_prime_pow hp).1 hdvd
-  refine ⟨hp, f, ?_, hf⟩
-  rcases Nat.eq_zero_or_pos f with h0 | h0
-  · rw [h0, pow_zero] at hf
-    omega
-  · exact h0
 
 theorem exists_radical_pair_of_map_conj {G : Type*} [Group G] {r : ℕ} {C A : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (C : Set G))
@@ -109,11 +97,11 @@ theorem exists_radical_pair_of_levi_sup_torus (k : Type) [Field k] [Finite k]
   have hpos' : ∀ i, (rootSubgroup TwistTag.E6.tag k (Pi.single i 1)).map (MulAut.conj
       n⁻¹).toMonoidHom =
       rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
+    rw [← conj_conj_inv (rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
   have hneg' : ∀ i, (rootSubgroup TwistTag.E6.tag k (-Pi.single i 1)).map (MulAut.conj
       n⁻¹).toMonoidHom =
       rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
+    rw [← conj_conj_inv (rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
   set J' := (fun i => TwistTag.E6.orbitIndex (δ i)) '' TwistTag.E6.orbitUnion J
   have hJJ' : δ '' TwistTag.E6.orbitUnion J = TwistTag.E6.orbitUnion J' := image_orbitUnion_eq
       hcomm J
@@ -174,7 +162,7 @@ theorem exists_radical_pair_of_levi_sup_torus (k : Type) [Field k] [Finite k]
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL TwistTag.E6.tag k)) : Set (ModGL
       TwistTag.E6.tag k)) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        mem_normalizer_sup_of_mem (hLQ hm) (hLQ' hm))
+        mem_normalizer_sup' (hLQ hm) (hLQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -213,7 +201,7 @@ theorem exists_radical_pair_twE6Inndiag (K : Type) [Field K] [Finite K] (σ : K 
   have hperf := finite_fixed_root_group_perfect TwistTag.E6 hp hf K hcardTw σ.toRingHom hσq
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := CFSG.LieType.SeitzGeneration.nonempty_derivedCentralQuotient_equiv _ _
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _
     hperf.2.2.1 hZ
   have hSimple : IsSimpleGroup ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) :=
     (CFSG.LieType.Simplicity.fam_2e6_simplicity
@@ -322,7 +310,7 @@ theorem exists_radical_pair_twE6Inndiag (K : Type) [Field K] [Finite K] (σ : K 
     exact h
   have hA0p : IsPGroup 3 (A.map (MulAut.conj g₀⁻¹).toMonoidHom) := hAp.map _
   have hindex := not_three_dvd_index_graphFixed_sup K σ hK3 J₀
-  obtain ⟨y, hyPh, hyA⟩ := exists_conj_le_of_not_dvd_index hA0 hA0p hindex
+  obtain ⟨y, hyPh, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA0 hA0p hindex
   set A₁ := (A.map (MulAut.conj g₀⁻¹).toMonoidHom).map (MulAut.conj y).toMonoidHom with hA₁
   obtain ⟨Q, Q', hQC, hQ'C, hQp, hQ'p, hCQ, hAQ, hAQ'⟩ :=
     exists_radical_pair_of_levi_sup_torus (k := K) (r := ringChar K) σ hσ hJ hyA
@@ -377,7 +365,7 @@ theorem twE6DiagParCubes_holds : E6ThreeDefs.TwE6DiagParCubes := by
       nlinarith [Nat.zero_le q]
     have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
     omega
-  obtain ⟨hp, f, hf, rfl⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq hq2
+  obtain ⟨hp, f, hf, rfl⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq hq2
   have hσ : σ ^ TwistTag.E6.order = 1 := by
     have hsq : σ ^ 2 = 1 := by
       refine RingEquiv.ext fun c => ?_

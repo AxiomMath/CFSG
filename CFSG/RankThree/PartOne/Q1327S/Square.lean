@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327S.Witness
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,7 +52,7 @@ theorem not_perm3_of_square_witness {p : ℕ} [Fact p.Prime] [Finite Q] {Ē : Su
     rw [hhy]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ hxQ _) (Subgroup.pow_mem _ hyQ _)
   have hnorm : h ∈ Subgroup.normalizer (Subgroup.closure ({x, y} : Set Q) : Set Q) :=
-    mem_normalizer_of_conj_le (conj_closure_le hx' hy')
+    mem_normalizer_of_forall_conj_mem (conj_closure_le hx' hy')
   refine not_perm3_of_witness hEcard hQ hcard hnorm ?_
   intro heq
   rw [conj_iter hxy hhx hhy 6, pow_eq_pow_mod _ hx, pow_eq_pow_mod _ hy] at heq

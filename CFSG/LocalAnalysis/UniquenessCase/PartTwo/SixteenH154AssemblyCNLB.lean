@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154AssemblyCNLA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKSchur2
 public import CFSG.GroupTheory.PRankBound
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -12,49 +13,30 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have hnc : ¬ IsMulCommutative X := by
-    rw [← Subgroup.center_eq_top_iff]
-    exact QuotientGroup.nontrivial_iff.mp h.2.toNontrivial
-  rw [← not_subsingleton_iff_nontrivial]
-  intro hsub
-  exact hnc (IsMulCommutative.of_comm fun a b => by rw [Subsingleton.elim a b])
-
-private theorem s16h_false_of_isCyclicOrd_of_quasisimple {X : Type} [Group X]
+public theorem s16h_false_of_isCyclicOrd_of_quasisimple {X : Type} [Group X]
     (hq : CFSG.Open.IsQuasisimple X) {n : ℕ} (h : IsCyclicOrd X n) : False := by
   have : Group.IsPerfect X := Group.isPerfect_def.mpr hq.1
   have : Nontrivial X := s16h_nontrivial_of_isQuasisimple hq
   have : IsCyclic X := h.1
   exact Group.IsPerfect.not_isMulCommutative X inferInstance
 
-private theorem s16h_false_of_isElemAbelianOfRank_of_quasisimple {X : Type} [Group X]
-    (hq : CFSG.Open.IsQuasisimple X) {p r : ℕ} (h : IsElemAbelianOfRank p r X) : False := by
-  have : Group.IsPerfect X := Group.isPerfect_def.mpr hq.1
-  have : Nontrivial X := s16h_nontrivial_of_isQuasisimple hq
-  obtain ⟨e⟩ := h
-  exact Group.IsPerfect.not_isMulCommutative X
-    (IsMulCommutative.of_comm fun a b => e.injective (by
-      rw [map_mul, map_mul]
-      exact mul_comm _ _))
-
-private theorem s16h_pRank_le_one_of_isAlt_five_or_isL3_one {X : Type} [Group X] [Finite X]
+public theorem s16h_pRank_le_one_of_isAlt_five_or_isL3_one {X : Type} [Group X] [Finite X]
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : IsAlt X 5 ∨ IsL3 X 1) :
     CFSG.Open.pRank q (⊤ : Subgroup X) ≤ 1 := by
   refine CFSG.GroupTheory.pRank_le_of_not_dvd_pow_succ (H := ⊤) hq ?_
   simpa [Subgroup.card_top] using s15k_schur2_not_sq_dvd h hq hq2
 
-private theorem s16h_pRank_le_one_of_isL2 {X : Type} [Group X] [Finite X]
+public theorem s16h_pRank_le_one_of_isL2 {X : Type} [Group X] [Finite X]
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {a : ℕ} (h : IsL2 X a) :
     CFSG.Open.pRank q (⊤ : Subgroup X) ≤ 1 :=
   UC22.pRank_le_one_of_isL2_or_isSz (Or.inl h) hq hq2
 
-private theorem s16h_pRank_le_one_of_isOmegaMinus_four {X : Type} [Group X] [Finite X]
+public theorem s16h_pRank_le_one_of_isOmegaMinus_four {X : Type} [Group X] [Finite X]
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {k : ℕ} (h : IsOmegaMinus X 4 k) (hk : 1 ≤ k) :
     CFSG.Open.pRank q (⊤ : Subgroup X) ≤ 1 :=
-  UC22.pRank_le_one_of_isL2_or_isSz (Or.inl (S18.isL2_of_isOmegaMinus_four hk h)) hq hq2
+  UC22.pRank_le_one_of_isL2_or_isSz (Or.inl (KOB.isL2_of_isOmegaMinus_four hk h)) hq hq2
 
-private theorem s16h_false_of_pRank_top_le_one {X : Type} [Group X] [Finite X] {q : ℕ}
+public theorem s16h_false_of_pRank_top_le_one {X : Type} [Group X] [Finite X] {q : ℕ}
     {H : Subgroup X} (hle : CFSG.Open.pRank q (⊤ : Subgroup H) ≤ 1)
     (hr : 2 ≤ CFSG.Open.pRank q H) : False := by
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := q) H] at hr
@@ -96,9 +78,9 @@ theorem s16h_nonthin_shape_concl163 (D : Data G) {V₀ V L : Subgroup G}
   · obtain ⟨hcyc, -⟩ := h9
     exact (s16h_false_of_isCyclicOrd_of_quasisimple hcomp.2.2 hcyc).elim
   · obtain ⟨hE, -⟩ := h10
-    exact (s16h_false_of_isElemAbelianOfRank_of_quasisimple hcomp.2.2 hE).elim
+    exact (s16h_false_of_isElemAbelianOfRank hcomp.2.2 hE).elim
   · obtain ⟨r, hE, -⟩ := h11
-    exact (s16h_false_of_isElemAbelianOfRank_of_quasisimple hcomp.2.2 hE).elim
+    exact (s16h_false_of_isElemAbelianOfRank hcomp.2.2 hE).elim
   · obtain ⟨hcyc, -⟩ := h12
     exact (s16h_false_of_isCyclicOrd_of_quasisimple hcomp.2.2 hcyc).elim
 

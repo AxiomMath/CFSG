@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_5
+import CFSG.Mathlib.Algebra.Module.Submodule.LinearMap
 
 namespace CFSG
 end CFSG
@@ -25,31 +26,6 @@ namespace CFSG.BenderSuzuki
 namespace External
 namespace Isaacs
 namespace VII
-
-private lemma sum_eq_sum_subgroup_of_supported
-    {G M : Type*} [Group G] [Fintype G] [AddCommMonoid M]
-    (H : Subgroup G) [Fintype H] (f : G -> M)
-    (hzero : forall g : G, g ∉ H -> f g = 0) :
-    (∑ g : G, f g) = ∑ h : H, f h := by
-  classical
-  let s : Finset G := Finset.univ.filter fun g : G => g ∈ H
-  have hs : forall g : G, g ∈ s ↔ g ∈ H := by
-    intro g
-    simp [s]
-  have hsub : ∑ g ∈ s, f g = ∑ h : H, f h :=
-    Finset.sum_subtype (s := s) (p := fun g : G => g ∈ H) hs f
-  calc
-    (∑ g : G, f g) = ∑ g : G, if g ∈ H then f g else 0 := by
-      refine Finset.sum_congr rfl ?_
-      intro g _hg
-      by_cases hgH : g ∈ H
-      · simp [hgH]
-      · simp [hgH, hzero g hgH]
-    _ = ∑ g ∈ s, f g := by
-      simpa [s] using
-        (Finset.sum_filter (s := (Finset.univ : Finset G))
-          (p := fun g : G => g ∈ H) f).symm
-    _ = ∑ h : H, f h := hsub
 
 private lemma mem_normalizer_of_conj_image_eq
     {G : Type*} [Group G] {X : Set G} {g : G}

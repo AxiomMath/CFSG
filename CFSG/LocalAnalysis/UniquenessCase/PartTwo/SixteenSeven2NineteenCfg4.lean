@@ -68,7 +68,7 @@ private theorem s16c167_cfg4_swap {X L : Subgroup (MulAut W)} {Z : Subgroup W}
   have hnotin : ∀ Y ∈ conjSubs X Z \ {Y₁, Y₂},
       Y.map t.toMonoidHom ∈ ({Y₃, Y₄} : Set (Subgroup W)) := by
     intro Y hY
-    have hmap : Y.map t.toMonoidHom ∈ conjSubs X Z := s16c167_cfg4_map_mem htX hY.1
+    have hmap : Y.map t.toMonoidHom ∈ conjSubs X Z := SevenCfg.map_mem htX hY.1
     have hnot : Y.map t.toMonoidHom ∉ ({Y₁, Y₂} : Set (Subgroup W)) := by
       intro hmem
       rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
@@ -190,6 +190,6 @@ theorem s16c167_cfg4_two19 {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cfg
   intro E hEX hE2 hEc hrk
   exact s16c167_two_bad_four (𝒴 := conjSubs X Z)
     ⟨F.sq, hE2, hEc, F.ncard_eq, fun Y hY => by rw [s16c167_cfg4_rk_mem hY, F.rk_eq],
-      F.indep, F.sup_eq, fun e he Y hY => s16c167_cfg4_map_mem (hEX he) hY⟩ hrk
+      F.indep, F.sup_eq, fun e he Y hY => SevenCfg.map_mem (hEX he) hY⟩ hrk
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

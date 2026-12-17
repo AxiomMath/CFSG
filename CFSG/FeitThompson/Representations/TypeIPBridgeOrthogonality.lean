@@ -26,13 +26,6 @@ noncomputable local instance subgroupFintype {H : Type*} [Group H] [Fintype H] (
 
 variable {G : Type*} [Group G]
 
-theorem extendSub_eq_extendByZero (K : Subgroup G) (θ : ↥K → ℂ) :
-    extendSub K θ = extendByZero K θ := by
-  funext x
-  by_cases hx : x ∈ K
-  · rw [show x = ((⟨x, hx⟩ : ↥K) : G) from rfl, extendSub_apply_coe, extendByZero_apply_coe]
-  · rw [extendSub_apply_of_notMem K θ hx, extendByZero_of_notMem K θ hx]
-
 theorem prep03_sat_eq_satSet (A : Set G) : Prep03.sat A = satSet A :=
   Set.iUnion_congr fun _ => (rfl)
 
@@ -43,7 +36,7 @@ theorem prep03_sigR_eq_sigCoreSignalizer [Finite G] (a : G) :
 
 theorem tauDade_eq_tauHall [Finite G] (L : Subgroup G) (f : ↥L → ℂ) :
     tauDade L f = Prep03.tauHall L f := by
-  rw [tauDade, Prep03.tauHall, extendSub_eq_extendByZero]
+  rw [tauDade, Prep03.tauHall, CrossedTypeI.extendSub_eq_extendByZero]
   rfl
 
 theorem dadeDomain_eq_hallDadeSupport [Finite G] (L : Subgroup G) :
@@ -53,7 +46,7 @@ theorem indTop_eq_indG [Fintype G] (K : Subgroup G) (θ : ↥K → ℂ) :
     indTop K θ = Prep03.indG K θ := by
   classical
   funext y
-  rw [indTop_apply, Prep03.indG, indClassFun_apply, extendSub_eq_extendByZero]
+  rw [indTop_apply, Prep03.indG, indClassFun_apply, CrossedTypeI.extendSub_eq_extendByZero]
   simp only [extendByZero_apply_dite]
 
 theorem indBetween_eq_indClassFun_subgroupOf [Fintype G] {K S : Subgroup G} (hKS : K ≤ S)
@@ -65,7 +58,7 @@ theorem indBetween_eq_indClassFun_subgroupOf [Fintype G] {K S : Subgroup G} (hKS
   rw [indBetween_apply, indClassFun_apply]
   have hcard : Nat.card ↥(K.subgroupOf S) = Nat.card ↥K :=
     Nat.card_eq_of_bijective _ (Subgroup.subgroupOfEquivOfLe hKS).bijective
-  rw [hcard, extendSub_eq_extendByZero]
+  rw [hcard, CrossedTypeI.extendSub_eq_extendByZero]
   congr 1
   refine Finset.sum_congr rfl fun t _ => ?_
   simp only [extendByZero_apply_dite]
@@ -180,12 +173,6 @@ theorem isTIExtension_omega [Fintype G] {W₁ W₂ : Subgroup G}
     rw [hω.eq_ind f hf, indTop_eq_indBetween_top,
       indBetween_eq_indClassFun_subgroupOf (le_top : W₁ ⊔ W₂ ≤ ⊤)]
 
-theorem sup_le_of_isWitnessedPConfiguration [Finite G] {S U W₁ W₂ : Subgroup G}
-    (h : IsWitnessedPConfiguration S U W₁ W₂) : W₁ ⊔ W₂ ≤ S := by
-  refine sup_le ?_ ?_
-  · rw [← h.sup_commutator_W₁]; exact le_sup_right
-  · exact le_trans h.le_W₂ (le_trans inf_le_left (Subgroup.map_subtype_le _))
-
 theorem cyclicTIDiff_eq_cyclicTIset (W₁ W₂ : Subgroup G) :
     cyclicTIDiff (W₁ ⊔ W₂) W₁ W₂ = cyclicTIset W₁ W₂ := by
   ext x; rw [mem_cyclicTIDiff, mem_cyclicTIset]
@@ -221,7 +208,7 @@ theorem isCyclicTIIsometry_omegaCF [Fintype G] {W₁ W₂ : Subgroup G}
 
 theorem conj_image_inv_eq (D : Set G) (g : G) :
     (MulAut.conj g⁻¹) '' D = (fun x => g⁻¹ * x * g) '' D := by
-  apply Set.image_congr'; intro x; simp [MulAut.conj]
+  refine Set.image_congr' rfl ?_; intro x; simp [MulAut.conj]
 
 theorem isCyclicTIPair_of_isWitnessedPConfiguration [Finite G] (hodd : Odd (Nat.card G))
     {S E W₁ W₂ : Subgroup G} (h : IsWitnessedPConfiguration S E W₁ W₂) :
@@ -268,7 +255,7 @@ theorem indBetween_eq_indClassFun_of_map [Fintype G] (L : Subgroup G) (K : Subgr
   funext y
   rw [indBetween_apply, indClassFun_apply]
   have hcard : Nat.card ↥M = Nat.card ↥K := (Nat.card_eq_of_bijective _ e.bijective).symm
-  rw [hcard, extendSub_eq_extendByZero]
+  rw [hcard, CrossedTypeI.extendSub_eq_extendByZero]
   congr 1
   refine Finset.sum_congr rfl fun t _ => ?_
   simp only [extendByZero_apply_dite]
@@ -370,7 +357,7 @@ theorem coe_dadeMap_eq_tauDade [Finite G] (L : Subgroup G)
     (hD : IsDadeData L ((hallCoreIn L : Set G) \ {1}) Prep03.sigR)
     (f : ↥(CFSG.FeitThompson.dadeDomain L ((hallCoreIn L : Set G) \ {1}))) :
     ((dadeMap hD f : ↥(classFun G)) : G → ℂ) = tauDade L (f : ↥L → ℂ) := by
-  rw [dadeMap_apply_coe, tauDade, extendSub_eq_extendByZero]
+  rw [dadeMap_apply_coe, tauDade, CrossedTypeI.extendSub_eq_extendByZero]
   rfl
 
 theorem cfInner_nu_eta_eq_zero
@@ -483,7 +470,7 @@ theorem cfInner_indTop_tauDade_eq_zero
   obtain ⟨-, -, hsep⟩ := h₁ G hamb S U W₁ W₂ hconf L hdata.isCoatom_L hdata.isTypeI_L
   set eI := Fintype.equivFin I with heI
   set eJ := Fintype.equivFin J with heJ
-  have hWS : W₁ ⊔ W₂ ≤ S := sup_le_of_isWitnessedPConfiguration hdata.isPConfig
+  have hWS : W₁ ⊔ W₂ ≤ S := IsWitnessedPConfiguration.le_M_sup_W₁_W₂ hdata.isPConfig
   have hcoreS : hallCoreIn S ⊔ W₁ ≤ S :=
     sup_le (Subgroup.map_subtype_le _) (le_trans le_sup_left hWS)
   have hirr₁ := hdata.isIrrIndexing_W₁

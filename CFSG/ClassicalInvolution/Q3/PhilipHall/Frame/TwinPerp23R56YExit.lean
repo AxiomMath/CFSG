@@ -33,7 +33,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
@@ -99,7 +98,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEW189a
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEW189b
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWLift
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuot
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 public import CFSG.ClassicalInvolution.Q3.Q3AMDBStmt
 public import CFSG.ClassicalInvolution.Q3.Q3MTShapeA
 public import CFSG.ClassicalInvolution.Q3.Q3T6D8
@@ -134,7 +132,6 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7LemmaS
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S3Main
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCollapse
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -147,11 +144,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf1
 
 public section
 
@@ -254,7 +251,7 @@ theorem p23_gamma_u_of_zstar (hT : Thm4RTwinBelow 3 n) (hc : P23Cfg n Y R S t K'
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hoC) hx
   have hmG : o⁻¹ * x ∈ gamma2 (Subgroup.closure ({u * e, u, t} : Set Y))
       (Subgroup.centralizer ({u} : Set Y)) :=
-    T7K.le_gamma2 hBle hAue ⟨hmC, T7B.mem_centralizer_closure_pair
+    T7K.le_gamma2 hBle hAue ⟨hmC, mem_centralizer_closure_pair
       (Subgroup.mem_centralizer_singleton_iff.mp hm).symm
       (Subgroup.mem_centralizer_singleton_iff.mp hmC).symm⟩
   have := Subgroup.mul_mem _ hoG hmG

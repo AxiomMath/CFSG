@@ -33,10 +33,10 @@ private theorem MX_le_normalizer_EX (t : Track L1 L2 S) (X : Subgroup G) :
   rintro m hm
   obtain ⟨hmN, hmG⟩ := Subgroup.mem_inf.mp hm
   have hQ : conjSub m (t.Qv 1) = t.Qv 1 :=
-    F7.conjSub_eq_of_mem_normalizer (t.Gv_le_normalizer_Qv 1 hmG)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (t.Gv_le_normalizer_Qv 1 hmG)
   have hX : conjSub m (Subgroup.normalizer (X : Set G)) =
       Subgroup.normalizer (X : Set G) := by
-    rw [← conjSub_normalizer m X, F7.conjSub_eq_of_mem_normalizer hmN]
+    rw [← conjSub_normalizer m X, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hmN]
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   show conjSub m (t.Qv 1 ⊓ Subgroup.normalizer (X : Set G)) = _
   rw [conjSub_inf, hQ, hX]
@@ -115,7 +115,7 @@ private theorem le_Gnbr_one_of_le_MX {a f : ℕ}
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show conjSub (t.x₂ * z * t.x₂⁻¹) (conjSub t.x₂ E) = conjSub t.x₂ E
     rw [show t.x₂ * z * t.x₂⁻¹ = t.x₂ * (z * t.x₂⁻¹) by group, conjSub_mul, conjSub_mul,
-      conjSub_conjSub_inv, F7.conjSub_eq_of_mem_normalizer (hEN hz)]
+      conjSub_conjSub_inv, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hEN hz)]
   have htr' : CosetTrans H' (t.Gv 1) (t.Gv 2) := by
     have h := CosetTrans.map_conj htr t.x₂
     have h1 : (t.Gv 1).map (MulAut.conj t.x₂).toMonoidHom = t.Gv 1 := by
@@ -196,36 +196,6 @@ theorem ArcL.pCoreOf_MX_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
       (MX_le_normalizer_EX t X) ((t.isPGroup_Qv 1).to_le inf_le_left)
   exact le_antisymm (pCoreOf_MX_one_le_EX t hfr hX) hEX
 
-theorem ArcL.EX_one_le_pX {a f : ℕ} (hfr : Frame L1 L2 S a f)
-    (hX : t.ArcL X) : t.EX X 1 ≤ t.PX X := by
-  have hEX2 : IsPGroup 2 (t.EX X 1) := (t.isPGroup_Qv 1).to_le inf_le_left
-  have hEXm : t.EX X 1 ≤ t.Gv (-1) := by
-    intro e he
-    obtain ⟨heQ, heN⟩ := Subgroup.mem_inf.mp he
-    have heG0 : e ∈ t.Gv 0 := (t.Qv_le_Gv hfr 1).1 heQ
-    have heG1 : e ∈ t.Gv 1 := t.Qv_le_Gv_self 1 heQ
-    rcases hX.pair e (Subgroup.mem_inf.mpr ⟨heN, heG0⟩) with h | h
-    · exact h.2
-    · exfalso
-      have hx1inv : t.x₁⁻¹ ∈ t.Gv 1 := by
-        have hmem : (t.x₁⁻¹ * e) * e⁻¹ ∈ t.Gv 1 :=
-          (t.Gv 1).mul_mem h.1 ((t.Gv 1).inv_mem heG1)
-        simpa [mul_assoc] using hmem
-      exact t.x₁_not_mem_Gv_one (by simpa using (t.Gv 1).inv_mem hx1inv)
-  have hEXw : t.EX X 1 ≤ t.Gw (-1) 1 := by
-    have hwin : t.Gw (-1) 1 = t.Gv (-1) ⊓ t.Gv 0 ⊓ t.Gv 1 := by
-      have h := t.Gw_sub_one_add_one (c := 0)
-      norm_num at h
-      exact h
-    rw [hwin]
-    exact le_inf (le_inf hEXm
-      ((inf_le_left : t.EX X 1 ≤ t.Qv 1).trans (t.Qv_le_Gv hfr 1).1))
-      ((inf_le_left : t.EX X 1 ≤ t.Qv 1).trans (t.Qv_le_Gv_self 1))
-  have hEX0 : t.EX X 1 ≤ t.Qv 0 :=
-    t.le_Qv_of_le_Gw hfr (u := -1) (w := 1) (j := 0) (by norm_num) (by norm_num) hEX2 hEXw
-  exact le_inf hEX0 (le_inf inf_le_right
-    ((inf_le_left : t.EX X 1 ≤ t.Qv 1).trans (t.Qv_le_Gv_self 1)))
-
 theorem LX_one_le_sup {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     t.LX X 1 ≤ L2 ⊔ t.Qv 1 := by
   refine (CFSG.Quasithin.St84.oTwoPrime_mono
@@ -298,8 +268,8 @@ theorem ArcL.noCharNormal_pX_LX_one {a f : ℕ}
     have : (C.subgroupOf (t.PX X)).Characteristic := hCchar
     have hmap : (C.subgroupOf (t.PX X)).map (t.PX X).subtype = C :=
       Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := t.PX X) (K := C.subgroupOf (t.PX X))
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := t.PX X) (K := C.subgroupOf (t.PX X))
     rwa [hmap] at h
   rw [← hfratt]
   exact sup_le hLXnorm (inf_le_right.trans hcharN)

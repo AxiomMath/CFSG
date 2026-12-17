@@ -104,7 +104,7 @@ theorem D1OneSmallData.card_le_of_le_centralizer (hd : D1OneSmallData p P M H R 
   have h1 : Nat.card Q ≤ Nat.card ((Rbar : Subgroup _) ⊓ C : Subgroup _) := by
     rw [← hTc]
     exact card_le_card_map_sylow Tc hQp hQC
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hd.center
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hd.center
   have hdisj : ((Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) ⊓ K) ⊓
       ((Rbar : Subgroup _) ⊓ C) = ⊥ := by
     rw [eq_bot_iff, ← hKC]

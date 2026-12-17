@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S14C12E6Stmt
 public import CFSG.LargeExtraspecial.S14C12E6Center
 public import CFSG.Monster.B.E6.StdF4FiberCount
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoCyclicKernel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.LieType.Chevalley.C2E6Overlap (K barHom)
 open CFSG.LieType.Chevalley.C2E6Std (stdGroup stdUnipotent0 nativeParabolic firstJ
   nativeParabolic_le_stdGroup card_stdUnipotent0 barHom_surjective)
 open CFSG.Monster.B.E6.StdF4 (rootInv centralizer_rootInv card_nativeParabolic_firstJ)
-
-theorem card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (centralizer ({e x} : Set H)) = Nat.card (centralizer ({x} : Set G)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv]
-  exact ⟨fun h => h.map e, fun h => h.of_map e.injective⟩
 
 theorem mem_sylow_centralizer {G : Type*} [Group G] [Finite G] {x : G} (hx : orderOf x = 2)
     (T : Sylow 2 (centralizer ({x} : Set G))) :
@@ -111,7 +105,7 @@ theorem card_centralizer_stdGroup
       rw [hy1, orderOf_one] at hx
       exact absurd hx (by norm_num)
     · exact Subtype.ext ht
-  rw [← card_centralizer_mulEquiv (MulAut.conj g) x, MulAut.conj_apply, ← hydef, hyt,
+  rw [← card_centralizer_equiv (MulAut.conj g) x, MulAut.conj_apply, ← hydef, hyt,
     centralizer_rootInv, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (nativeParabolic_le_stdGroup firstJ)).toEquiv, card_nativeParabolic_firstJ]
   norm_num
@@ -122,7 +116,7 @@ theorem twoE6TwoCentralInput_holds :
   obtain ⟨L, _, _, σ, hL, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_E6 hX
   obtain ⟨e'⟩ := nonempty_mulEquiv_stdGroup_of_card_eq_four (by rw [hL]; norm_num) σ.toRingHom
     fun c => by simpa using hσ c
-  rw [← card_centralizer_mulEquiv (e.trans e') z] at hdvd ⊢
+  rw [← card_centralizer_equiv (e.trans e') z] at hdvd ⊢
   exact card_centralizer_stdGroup (by rw [MulEquiv.orderOf_eq]; exact hz) hdvd
 
 theorem claim14_12U_of_reifartSmith

@@ -4,6 +4,7 @@ module
 public import CFSG.Sporadic.Co1.Module.OrbitsBase
 public import CFSG.Certificates.Kernel.Co1M.VOrbitFull
 import CFSG.Perm.OrbitTree
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 public section
 
@@ -12,45 +13,11 @@ namespace CFSG.KC.Co1Orb
 open CFSG.Sporadic.Co1.Module CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Th.Native CFSG.KC.VOrbFull CFSG.KC.VecK
 
-theorem toVecD_surj24 (w : Vec24) : ∃ x < 2 ^ 24, toVecD 24 x = w := by
-  refine ⟨ofBits 24 fun j => if h : j < 24 then decide (w ⟨j, h⟩ = 1) else false,
-    ofBits_lt 24 _, ?_⟩
-  funext j
-  rw [toVecD_ofBits]
-  simp only [j.isLt, dite_true]
-  have hz : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases hz (w j) with h | h <;> simp [h]
-
-theorem vecMulN_lt24 (R : Array Nat) (hR : ∀ j : Nat, R[j]?.getD 0 < 2 ^ 24) (v : Nat) :
-    vecMulN 24 R v < 2 ^ 24 := by
-  have key : ∀ (m acc : Nat), acc < 2 ^ 24 →
-      (List.range m).foldl (fun acc j => if v.testBit j then acc ^^^ (R[j]?.getD 0) else acc)
-        acc < 2 ^ 24 := by
-    intro m
-    induction m with
-    | zero => intro acc h; simpa using h
-    | succ m ih =>
-      intro acc h
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      have := ih acc h
-      split_ifs
-      · exact Nat.xor_lt_two_pow this (hR m)
-      · exact this
-  exact key 24 0 (by norm_num)
-
-theorem cols_lt (M : Array Nat) (j : Nat) :
-    (CFSG.Sporadic.SmallF2.Native.transposeRows 24 M)[j]?.getD 0 < 2 ^ 24 := by
-  unfold CFSG.Sporadic.SmallF2.Native.transposeRows
-  by_cases hj : j < 24
-  · simp only [Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some]
-    exact ofBits_lt _ _
-  · simp [hj]
-
 theorem fA_lt (x : Nat) : vecMulN 24 dat.colsA x < 2 ^ 24 :=
-  vecMulN_lt24 _ (cols_lt _) x
+  vecMulN_lt24 _ (Sporadic.Co1.Module.transposeRows_lt _) x
 
 theorem fB_lt (x : Nat) : vecMulN 24 dat.colsB x < 2 ^ 24 :=
-  vecMulN_lt24 _ (cols_lt _) x
+  vecMulN_lt24 _ (Sporadic.Co1.Module.transposeRows_lt _) x
 
 theorem smul_orbit {g : Jmat} {y v : Vec24} (hy : y ∈ MulAction.orbit Jmat v) :
     g • y ∈ MulAction.orbit Jmat v := by

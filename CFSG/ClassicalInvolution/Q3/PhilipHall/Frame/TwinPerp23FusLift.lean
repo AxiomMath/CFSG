@@ -38,7 +38,7 @@ theorem lift_odd_normalizing (hN : Odd (Nat.card N)) {A B : Subgroup H} (hA : Is
       obtain ⟨b, hb, rfl⟩ := hy
       exact (hxB b hb).symm
   have hxD : conjSub xb (D.map π) = D.map π := by
-    rw [hD, Subgroup.map_sup, conjSub_sup,
+    rw [hD, Subgroup.map_sup, Disconnected.AschTight.Sec7.conjSub_sup_eq,
       mem_normalizer_iff_conjSub_eq.mp hxA, mem_normalizer_iff_conjSub_eq.mp hxB']
   obtain ⟨x₁, hx₁⟩ := QuotientGroup.mk'_surjective N xb
   set D₁ : Subgroup H := conjSub x₁ D with hD₁

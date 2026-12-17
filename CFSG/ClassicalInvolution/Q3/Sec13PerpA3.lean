@@ -12,12 +12,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-private theorem perpA3_mem_USet_of_etaG {η : Set (Subgroup G)} (hη : η ∈ etaG Ω) {U : Subgroup G}
-    (hU : U ∈ η) : U ∈ USet Ω := by
-  obtain ⟨S, hS, -⟩ := hη
-  exact (hS.1 hU).1
-
 private theorem perpA3_natCard_of_mem_USet (h : EndHyp Ω) {U : Subgroup G} (hU : U ∈ USet Ω) :
     Nat.card U = 4 := by
   obtain ⟨R, -, J, hJ, hRJ, -, -, hcard, -⟩ := Sec6Gen.exists_data_of_mem_USet h.thmD.hyp hU
@@ -82,7 +76,7 @@ theorem exists_wSet_of_omegaStar (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ 
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := TC.etaSpan_comm hyp hη
   have hWW : Commutes W W := fun x hx y hy => hWab x hx y hy
   have hcard4 : ∀ Y ∈ η, Nat.card ↥Y = 4 := fun Y hY =>
-    perpA3_natCard_of_mem_USet h (perpA3_mem_USet_of_etaG hη hY)
+    perpA3_natCard_of_mem_USet h (Sec7.mem_USet_of_mem_etaG hη hY)
   have hJc4 : Nat.card ↥(J ⊓ (S : Subgroup G)) = 4 := by rw [hJSV, hV4]
   have hJη : J ⊓ W ∈ η :=
     Sec6Gen.l6_11Gen G Ω hyp S η hη hηS J hJΩ (by omega)
@@ -142,7 +136,7 @@ theorem exists_wSet_of_omegaStar (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ 
   have hgWo : IsPGroup 2 (conjSub g W) := hWo.map (MulAut.conj g).toMonoidHom
   obtain ⟨R₁, hR₁, hWR₁⟩ := IsSylow2In.exists_ge hWo hWC
   obtain ⟨R₂, hR₂, hgWR₂⟩ := IsSylow2In.exists_ge hgWo hgWC
-  obtain ⟨c, hcC, hcR⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hR₂ hR₁
+  obtain ⟨c, hcC, hcR⟩ := Thompson.exists_conj_of_isSylow2In hR₂ hR₁
   obtain ⟨S', hR₁S'⟩ := IsPGroup.exists_le_sylow hR₁.2.1
   have hWS' : W ≤ (S' : Subgroup G) := hWR₁.trans hR₁S'
   have hcgS' : conjSub (c * g) W ≤ (S' : Subgroup G) := by

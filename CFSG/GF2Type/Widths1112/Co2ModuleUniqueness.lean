@@ -15,7 +15,7 @@ open CFSG.GF2Type.Widths1112.Co2Module
 
 theorem gen_zero_ne_one :
     gen 0 ≠ 1 := by
-  have h : w12UCheck1 () = true := Certificates.certificate38957
+  have h : w12UCheck1 () = true := CertificateChecks.KernelCo2U.check1
   unfold w12UCheck1 at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   intro h0

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Section
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Aut
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
 public import CFSG.RankThree.Native.DerivedGenerators
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -136,7 +138,7 @@ theorem orderOf_sectionMk (hz2 : z * z = 1) {p : ℕ} [Fact p.Prime] (hp : p ≠
   have hgz : g ∈ zpowers z := mem_zpowers_iff.2 ⟨k, by simpa [vElem] using congrArg Subtype.val hk⟩
   have hsq : g * g = 1 := by
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hgz
-    rcases zpow_eq_one_or_self hz2 j with h | h <;> rw [h]
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 j with h | h <;> rw [h]
     · simp
     · exact hz2
   have : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)

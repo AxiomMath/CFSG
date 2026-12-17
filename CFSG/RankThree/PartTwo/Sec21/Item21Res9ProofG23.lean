@@ -44,7 +44,7 @@ theorem toM_tH : toM tH = decR tLit := by
 theorem xb_pow_three : xb ^ 3 = 1 := pow_three_of_rows toM_xb xb_cube
 
 theorem tH_sq : tH * tH = 1 :=
-  toM_injective (by rw [toM_mul toM_tH toM_tH, t_sq, decR_oneR, map_one])
+  toM_injective (by rw [toM_mul toM_tH toM_tH, t_sq, CertificateChecks.Batch8176.decR_oneR_0, map_one])
 
 theorem tH_conj : tH * xb * tH⁻¹ = xb⁻¹ := by
   have hinv : tH⁻¹ = tH := inv_eq_of_mul_eq_one_right tH_sq
@@ -57,9 +57,9 @@ theorem tH_conj : tH * xb * tH⁻¹ = xb⁻¹ := by
 theorem inv_eq_sq_of_cube {g : H3} (h : g ^ 3 = 1) : g⁻¹ = g * g :=
   inv_eq_of_mul_eq_one_right (by rw [← pow_two, ← pow_succ', h])
 
-theorem x13_pow_three : x13 ^ 3 = 1 := pow_three_of_rows toM_x13 cubes.2.2.1
+theorem x13_pow_three : x13 ^ 3 = 1 := pow_three_of_rows toM_x13 CertificateChecks.Batch8176.cubes_10.2.2.1
 
-theorem xu_pow_three : xu ^ 3 = 1 := pow_three_of_rows toM_xu cubes.2.1
+theorem xu_pow_three : xu ^ 3 = 1 := pow_three_of_rows toM_xu CertificateChecks.Batch8176.cubes_10.2.1
 
 theorem xb_x13_comm : xb * x13 * xb⁻¹ * x13⁻¹ = xu := by
   rw [inv_eq_sq_of_cube xb_pow_three, inv_eq_sq_of_cube x13_pow_three]
@@ -68,7 +68,7 @@ theorem xb_x13_comm : xb * x13 * xb⁻¹ * x13⁻¹ = xu := by
       (toM_mul toM_x13 toM_x13), comm_rows, toM_xu])
 
 theorem xu_comm_x13 : xu * x13 = x13 * xu :=
-  mul_eq_mul_of_rows toM_xu toM_x13 toM_x13 toM_xu comms.2.1.symm
+  mul_eq_mul_of_rows toM_xu toM_x13 toM_x13 toM_xu CertificateChecks.Batch8176.comms_11.2.1.symm
 
 theorem xu_comm_xb : xu * xb = xb * xu :=
   mul_eq_mul_of_rows toM_xu toM_xb toM_xb toM_xu u_x0_rows

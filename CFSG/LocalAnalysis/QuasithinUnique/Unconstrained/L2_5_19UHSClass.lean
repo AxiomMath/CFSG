@@ -5,10 +5,8 @@ public import CFSG.Sporadic.Schreier.PairClassCover
 public meta import CFSG.Sporadic.Schreier.PairHSCheck
 public meta import CFSG.Sporadic.Schreier.PairHSCert
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
-public import Certificates.Certificate2219
-public import Certificates.Certificate2220
 public import Certificates.Certificate4081
-public import Certificates.Certificate2218
+import Certificates.Kernel.SporSch.PairHS.Check2219
 
 public noncomputable section
 
@@ -29,27 +27,23 @@ theorem repW_hswC : RepW 3850 PairHS.wC hsC := by
   have hp := repW_patW repW_hswA repW_hswB [false, true, true]
   have e : ([false, true, true].map fun b => if b then hsGen 1 else hsGen 0).prod =
       hsGen 0 * hsGen 1 * hsGen 1 := by
-    simp [mul_assoc]
+    simp -implicitDefEqProofs [mul_assoc]
   rw [e] at hp
   have h5 := RepW.flatten (List.Forall₂.cons hp (List.Forall₂.cons hp (List.Forall₂.cons hp
     (List.Forall₂.cons hp (List.Forall₂.cons hp List.Forall₂.nil)))))
   have e5 : [hsGen 0 * hsGen 1 * hsGen 1, hsGen 0 * hsGen 1 * hsGen 1,
       hsGen 0 * hsGen 1 * hsGen 1, hsGen 0 * hsGen 1 * hsGen 1,
       hsGen 0 * hsGen 1 * hsGen 1].reverse.prod = hsC := by
-    simp only [hsC, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+    simp -implicitDefEqProofs only [hsC, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
       List.prod_cons, List.prod_nil, mul_one, pow_succ, pow_zero, one_mul, mul_assoc]
   rw [e5] at h5
   exact h5
 
 theorem orderOf_hsGen_zero : orderOf (hsGen 0) = 2 := hs_word_orders.1
 
-theorem cl_eq : PairHS.cl = [(PairHS.wA, PairHS.closureOf PairHS.wA),
-    (PairHS.wC, PairHS.closureOf PairHS.wC)] :=
-  rfl
-
 theorem orderOf_hsC : orderOf hsC = 2 := by
   have h := PairHS.classes.1
-  rw [cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHSCheck.cl_eq] at h
   exact (ordB_iff hs_baseFaithful hs_bs_lt repW_hswC hsC_mem (by norm_num)).1
     (h (PairHS.wC, PairHS.closureOf PairHS.wC) (List.mem_cons_of_mem _ List.mem_cons_self))
 
@@ -81,7 +75,7 @@ theorem cl_sizes : (PairHS.closureOf PairHS.wA).1.size = 5775 ∧
     (PairHS.closureOf PairHS.wC).1.size = 15400 := by
   have h : PairHS.cl.map (fun c => c.2.1.size) = [5775, 15400] :=
     Certificates.certificate4081
-  rw [cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHSCheck.cl_eq] at h
   simpa only [List.map_cons, List.map_nil, List.cons.injEq, and_true] using h
 
 @[expose] def hsE1 : List (Equiv.Perm (Fin 3850)) :=
@@ -106,7 +100,7 @@ theorem hs_entries_perm : (hsE1 ++ hsE2).Perm hsInvols := by
       (MulEquiv.orderOf_eq (MulAut.conj c) x).trans hxo⟩
   have h1 : ∀ c ∈ PairHS.cl, ∃ x ∈ hsInvols, RepW 3850 c.1 x ∧ x ∈ PP := by
     intro c hc
-    rw [cl_eq] at hc
+    rw [CertificateChecks.KernelSporSch.PHSCheck.cl_eq] at hc
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl
     · exact ⟨hsGen 0, mem_hsInvols.2 ⟨hsGen_mem 0 (by norm_num), orderOf_hsGen_zero⟩, repW_hswA,
@@ -116,7 +110,7 @@ theorem hs_entries_perm : (hsE1 ++ hsE2).Perm hsInvols := by
     rw [hsize, hsInvols_length]
   have h := closureEntries_perm hsChainArrays (chainCheckFacts PairHS.chain_check.1)
     hsChain_valid.1 hs_baseFaithful hs_bs_lt hs_gens hsInvols hclosed PairHS.cl h1 hok hkeys h4
-  rw [cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHSCheck.cl_eq] at h
   simpa only [hsE1, hsE2, List.flatMap_cons, List.flatMap_nil, List.append_nil,
     List.map_append] using h
 
@@ -141,13 +135,13 @@ theorem hs_closure_conj {w : List (Array ℕ)} {x₀ : Equiv.Perm (Fin 3850)}
 
 theorem hsE1_conj : ∀ e ∈ hsE1, ∃ d ∈ PP, e = d * hsGen 0 * d⁻¹ := by
   have h := PairHS.classes.2.1
-  rw [cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHSCheck.cl_eq] at h
   exact hs_closure_conj repW_hswA (hsGen_mem 0 (by norm_num))
     (h (PairHS.wA, PairHS.closureOf PairHS.wA) List.mem_cons_self)
 
 theorem hsE2_conj : ∀ e ∈ hsE2, ∃ d ∈ PP, e = d * hsC * d⁻¹ := by
   have h := PairHS.classes.2.1
-  rw [cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHSCheck.cl_eq] at h
   exact hs_closure_conj repW_hswC hsC_mem
     (h (PairHS.wC, PairHS.closureOf PairHS.wC) (List.mem_cons_of_mem _ List.mem_cons_self))
 

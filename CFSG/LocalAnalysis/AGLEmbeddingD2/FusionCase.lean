@@ -8,6 +8,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.CTP.FusionSound
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,26 +20,6 @@ open CFSG.RankThree.PartOne.CTP.Fus (FusionGenerationOf)
 section Fusion
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} {R : Sylow p X} {A X₀ K : Subgroup X}
-
-theorem mem_normalizer_zpowers_of_commute {Y : Type*} [Group Y] {x y : Y} (h : Commute x y) :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have hk : ∀ k : ℤ, x * y ^ k * x⁻¹ = y ^ k := fun k => by
-    rw [(h.zpow_right k).eq, mul_inv_cancel_right]
-  constructor
-  · intro hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [hk k]
-    exact Subgroup.zpow_mem_zpowers y k
-  · intro hz
-    obtain ⟨k, hk'⟩ := Subgroup.mem_zpowers_iff.mp hz
-    have : z = y ^ k := by
-      calc z = x⁻¹ * (x * z * x⁻¹) * x := by group
-        _ = x⁻¹ * y ^ k * x := by rw [← hk']
-        _ = y ^ k := by rw [mul_assoc, ← (h.zpow_right k).eq, inv_mul_cancel_left]
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers y k
 
 theorem D2AlmostSimple.mem_of_fusion (hK : D2AlmostSimple p X R A X₀ K)
     (hRA : (R : Subgroup X) = A) {g e : X} (he : e ∈ A) (he1 : e ≠ 1)
@@ -56,7 +37,7 @@ theorem D2AlmostSimple.mem_of_fusion (hK : D2AlmostSimple p X R A X₀ K)
   have hAp : IsPGroup p A := hRA ▸ R.isPGroup
   have hA' : A.map (MulAut.conj g).toMonoidHom ≤ X₀ := by
     rintro _ ⟨a, ha, rfl⟩
-    refine hNY (mem_normalizer_zpowers_of_commute ?_)
+    refine hNY (zElement_mem_normalizer_zpowers_of_commute ?_)
     have h1 := hcomm a ha e he
     change g * a * g⁻¹ * (g * e * g⁻¹) = g * e * g⁻¹ * (g * a * g⁻¹)
     calc g * a * g⁻¹ * (g * e * g⁻¹) = g * (a * e) * g⁻¹ := by group

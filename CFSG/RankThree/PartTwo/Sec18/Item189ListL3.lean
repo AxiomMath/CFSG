@@ -10,6 +10,8 @@ public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 public import CFSG.Models.PGL
 public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
 public import CFSG.RankThree.PartTwo.Sec18.Item189StepProofOddL2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -22,31 +24,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section L3
 
 
-theorem card_outer_projSL_three_dvd {n : ℕ} (hn : Odd n) :
-    Nat.card (Outer ↥(projSL 3 (GaloisField 2 n))) ∣ 2 * n := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn1 : 1 ≤ n := hn.pos
-  have hadm : CFSG.Open.StatedLieAdmissible .PSL 3 2 n := by
-    unfold CFSG.Open.StatedLieAdmissible
-    refine ⟨Nat.prime_two, hn1, ?_⟩
-    simp
-  have hT := CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm
-    (MulEquiv.refl (projSL 3 (GaloisField 2 n)))
-  have hdvd : Nat.card (Outer (projSL 3 (GaloisField 2 n))) ∣ 2 * n * Nat.gcd 3 (2 ^ n - 1) :=
-    (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
-      (Or.inl rfl) (le_refl 3) Nat.prime_two hn1 hT).1
-  have hg : Nat.gcd 3 (2 ^ n - 1) = 1 :=
-    Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (not_three_dvd_two_pow_sub_one189 hn))
-  rwa [hg, mul_one] at hdvd
-
 theorem lieModel_projSL_three {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (e : X ≃* projSL 3 (GaloisField 2 n)) : Blueprint.LieModel X .PSL 3 2 n := by
   refine Or.inl ⟨by decide, ?_, ?_⟩
   · exact ⟨Nat.prime_two, hn, by norm_num, by simp, by simp⟩
   · exact ⟨GaloisField 2 n, inferInstance, inferInstance, GaloisField.card 2 n (by omega),
       ⟨e.trans (CFSG.RankThree.PartOne.statedProjEquivRefl
-        (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 3 _)).symm⟩⟩
+        (PGLModel.projImage_statedSL 3 _)).symm⟩⟩
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem isCoatom_of_projUpperTriangular_lt {F : Type} [Field F] {P : Subgroup (projectiveSL 3 F)}
@@ -279,7 +263,7 @@ theorem list189L3Even_of :
     · have hout : Nat.card (Outer ↥X) ∣ 2 ^ 1 * n := by
         rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv,
           pow_one]
-        exact card_outer_projSL_three_dvd hn
+        exact Late.card_outer_projSL_three_odd hn
       have hd := h.card_dvd_two_pow hR hout rfl hn
       rw [pow_one] at hd
       rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2

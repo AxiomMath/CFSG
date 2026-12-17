@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Torus
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -13,10 +15,6 @@ open Matrix CFSG.Open CFSG.ComponentClassification.Burgoyne.U
 open CFSG.LocalAnalysis.ComponentInitial CFSG.SectionRank.ClassicalEven
 
 variable {K : Type} [Field K]
-
-private theorem u5Syl3_bar_eq (h : UnitaryFieldData 2 2 K) (c : K) : h.bar c = c ^ 4 := by
-  rw [h.bar_apply]
-  norm_num
 
 private theorem u5Syl3_card (h : UnitaryFieldData 2 2 K) : Nat.card K = 16 := by
   rw [h.card]
@@ -54,7 +52,7 @@ private theorem u5Syl3_lam_add_one_ne_zero {lam : K} (h2 : (2 : K) = 0) (h1 : la
 
 private theorem u5Syl3_bar_lam {h : UnitaryFieldData 2 2 K} {lam : K} (h5 : lam ^ 5 = 1) :
     h.bar lam = lam⁻¹ := by
-  rw [u5Syl3_bar_eq h]
+  rw [LieType.SeitzGeneration.ug88_bar h]
   have h : lam ^ 4 * lam = 1 := by
     rw [← pow_succ]
     norm_num
@@ -66,7 +64,7 @@ private theorem u5Syl3_bar_root3 {h : UnitaryFieldData 2 2 K} (a : rootsOfUnity 
   have ha : ((a : Kˣ) : K) ^ 3 = 1 := by
     have h := (mem_rootsOfUnity 3 (a : Kˣ)).mp a.2
     simpa using congrArg (fun u : Kˣ => (u : K)) h
-  rw [u5Syl3_bar_eq h, show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, ha, one_mul]
+  rw [LieType.SeitzGeneration.ug88_bar h, show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, ha, one_mul]
 
 private def u5Syl3_G (lam : K) : Matrix (Fin 2) (Fin 2) K := !![1, 1; 1, lam]
 
@@ -222,12 +220,6 @@ private theorem u5Syl3_M_unitary (h : UnitaryFieldData 2 2 K) {lam : K}
     _ = ((Gi.map h.bar)ᵀ * (G.map h.bar)ᵀ) * (G * Gi) := by noncomm_ring
     _ = 1 := by rw [hGiG, hGG, one_mul]
 
-private theorem u5Syl3_reindex_mul {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [DecidableEq κ] (e : ι ≃ κ) (A B : Matrix ι ι K) :
-    Matrix.reindex e e (A * B) = Matrix.reindex e e A * Matrix.reindex e e B := by
-  rw [Matrix.reindex_apply, Matrix.reindex_apply, Matrix.reindex_apply]
-  exact (Matrix.submatrix_mul_equiv A B e.symm e.symm e.symm).symm
-
 private theorem u5Syl3_reindex_one {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (e : ι ≃ κ) :
     Matrix.reindex e e (1 : Matrix ι ι K) = 1 := by
@@ -366,7 +358,7 @@ private theorem u5Syl3_map_pow_four (h : UnitaryFieldData 2 2 K) {ι : Type}
     (M : Matrix ι ι K) :
     M.map (fun x => x ^ 2 ^ 2) = M.map h.bar := by
   ext i j
-  simp [u5Syl3_bar_eq h]
+  simp [LieType.SeitzGeneration.ug88_bar h]
 
 private theorem u5Syl3_Bhom_mem_SU (h : UnitaryFieldData 2 2 K) {lam : K}
     (h2 : (2 : K) = 0) (hlam : lam + 1 ≠ 0) (h5 : lam ^ 5 = 1)
@@ -374,7 +366,7 @@ private theorem u5Syl3_Bhom_mem_SU (h : UnitaryFieldData 2 2 K) {lam : K}
     u5Syl3_Bhom lam h2 hlam x ∈ StatedSU 5 (2 ^ 2) K := by
   refine Subgroup.subset_closure ⟨?_, ?_⟩
   · rw [u5Syl3_coe_Bhom, u5Syl3_det_reindex, u5Syl3_det_block]
-  · rw [u5Syl3_coe_Bhom, u5Syl3_reindex_map, Matrix.transpose_reindex, ← u5Syl3_reindex_mul,
+  · rw [u5Syl3_coe_Bhom, u5Syl3_reindex_map, Matrix.transpose_reindex, ← bmstm_reindex_mul,
       u5Syl3_map_pow_four h, u5Syl3_block_unitary h h2 hlam h5 x, u5Syl3_reindex_one]
 
 private theorem u5Syl3_Bhom_apply (lam : K) (h2 : (2 : K) = 0) (hlam : lam + 1 ≠ 0)
@@ -489,7 +481,7 @@ private theorem u5Syl3_projB_injective (h : UnitaryFieldData 2 2 K) {lam : K}
 private theorem u5Syl3_card_rootsOfUnity_three (h : UnitaryFieldData 2 2 K) :
     Nat.card (rootsOfUnity 3 K) = 3 := by
   have : Finite K := h.finite
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, u5Syl3_card h]
+  rw [natCard_rootsOfUnity_eq_gcd, u5Syl3_card h]
   norm_num
 
 private theorem u5Syl3_card_range (h : UnitaryFieldData 2 2 K) {lam : K}
@@ -513,7 +505,7 @@ private theorem u5Syl3_factorization_statedProj (h : UnitaryFieldData 2 2 K) :
     (Nat.card (StatedProj (StatedSU 5 (2 ^ 2) K))).factorization 3 = 2 := by
   rw [u5Syl3_card_statedProj h,
     Nat.factorization_mul (by norm_num : (9 : ℕ) ≠ 0)
-      (by norm_num : (4 ^ 10 * 5663125 : ℕ) ≠ 0), Finsupp.add_apply]
+      (by norm_num : (4 ^ 10 * 5663125 : ℕ) ≠ 0), add_apply]
   have h9 : (9 : ℕ).factorization 3 = 2 := by
     rw [show (9 : ℕ) = 3 ^ 2 by norm_num]
     exact Nat.factorization_pow_self (p := 3) (n := 2) Nat.prime_three
@@ -565,7 +557,7 @@ private theorem u5Syl3_commute_diag (h : UnitaryFieldData 2 2 K) {lam : K}
     ((u5Syl3_Bhom lam h2 hlam x : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *
       ((A : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K)
   rw [hd, u5Syl3_coe_Bhom, ← u5Syl3_reindex_Dblocks d h01 h23,
-    ← u5Syl3_reindex_mul, ← u5Syl3_reindex_mul,
+    ← bmstm_reindex_mul, ← bmstm_reindex_mul,
     u5Syl3_Dblocks_comm d lam h2 hlam x]
 
 theorem exists_u5_sylow_three_fix (h : UnitaryFieldData 2 2 K) :

@@ -76,10 +76,10 @@ theorem false_of_isSz_eq
   have hW2 : ∀ w : ↥(tildeOf V₁ (conjClosure I H)), w ^ 2 = 1 := fun w =>
     Subtype.ext (by simpa using hFI.out.2 w.1 w.2)
   have hVinv : autIH V₁ I H (conjClosure K T) ≤ stabSub (subM V₁ (conjClosure I H) I) :=
-    B1.le_stabSub_of_invariant fun g hg w hw => hirr'.1.2.1 ⟨g, hg⟩ w hw
+    le_stabSub_of_forall fun g hg w hw => hirr'.1.2.1 ⟨g, hg⟩ w hw
   have hCinv : autIH V₁ I H (conjClosure K T) ≤
       stabSub (XMod.fixed ↥(autIH V₁ I H (conjClosure K T)) (subM V₁ (conjClosure I H) I)) :=
-    B1.le_stabSub_of_invariant fun g hg w hw => XMod.isInv_fixed _ ⟨g, hg⟩ w hw
+    le_stabSub_of_forall fun g hg w hw => XMod.isInv_fixed _ ⟨g, hg⟩ w hw
   have hCV := hirr'.1.2.2.2.1
   have hirrM : ∀ J : Subgroup ↥(tildeOf V₁ (conjClosure I H)),
       (∀ x ∈ autIH V₁ I H (conjClosure K T), ∀ w ∈ J, x w ∈ J) →
@@ -129,9 +129,9 @@ theorem false_of_isSz_eq
     exact false_of_normalizer KGSz.szEnd_holds h hIU hIT hKK hinv hnat E hE3 hEC hfpf
   ·
     have hTV : autIH V₁ I H T ≤ stabSub (subM V₁ (conjClosure I H) I) := by
-      refine B1.le_stabSub_of_invariant fun t ht w hw => ?_
+      refine le_stabSub_of_forall fun t ht w hw => ?_
       rw [hVT] at hw ⊢
-      exact A6.SzSec.map_mem_orbSup ht hw
+      exact mem_orbSup_of_mem_map ht hw
     have hTC : autIH V₁ I H T ≤
         stabSub (XMod.fixed ↥(autIH V₁ I H (conjClosure K T)) (subM V₁ (conjClosure I H) I)) :=
       fun t ht => A6.SzSec.mem_stabSub_fixed (hTV ht) (hTMp ht)

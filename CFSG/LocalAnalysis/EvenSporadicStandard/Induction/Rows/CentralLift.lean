@@ -11,10 +11,6 @@ open Subgroup
 
 variable {X : Type*} [Group X]
 
-theorem isElementaryAbelian_of_sq_eq_one {Y : Type*} [Group Y] (A : Subgroup Y)
-    (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hs : ∀ a ∈ A, a * a = 1) :
-    IsElementaryAbelian 2 A := CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
-
 structure CentralLift (Z E : Subgroup X) (r : ℕ) : Prop where
   central : Z ≤ center X
   le : Z ≤ E
@@ -295,7 +291,7 @@ theorem exists_elementaryAbelian_of_abelian [Finite X] (h : CentralLift Z E r) {
     rintro _ ⟨w, hw, rfl⟩
     exact hw
   refine ⟨A, hAW, ?_, ?_⟩
-  · exact isElementaryAbelian_of_sq_eq_one A (fun a ha b hb => hab a (hAW ha) b (hAW hb)) hsq
+  · exact GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq A (fun a ha b hb => hab a (hAW ha) b (hAW hb)) hsq
   · have h1 := Subgroup.card_mul_index φ.ker
     rw [Subgroup.index_ker] at h1
     have h2 : Nat.card A = Nat.card φ.ker :=

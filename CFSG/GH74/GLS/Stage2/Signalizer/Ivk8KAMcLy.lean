@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87QuotTools
 public import CFSG.Sporadic.Schreier.PairMcLOut
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.Sporadic.SmallOddCore.HSMcL
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +26,7 @@ theorem kaAll_of_McL
   have hc : Nat.card Y = 898128000 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.McL.card_McL
   have hna : ∃ a b : Y, a * b ≠ b * a :=
-    exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num)
+    nonab_of_simple hs (by rw [hc]; norm_num)
   have hY : OddCoreAut Y := fun X _ _ S _ hS hC t ht => by
     obtain ⟨ψ⟩ := hS
     exact
@@ -81,12 +85,12 @@ theorem kaAll_of_Ly
     KAAll α := by
   obtain ⟨e⟩ := hYs
   have hc : Nat.card Y = 51765179004000000 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly'
   have hna : ∃ a b : Y, a * b ≠ b * a :=
-    exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num)
+    nonab_of_simple hs (by rw [hc]; norm_num)
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot
-      (CFSG.GH74.GLS.Stage2.Bender.Thm2.P911.center_eq_bot_of_simple hs hna)
+    conj_inj_of_center_bot
+      (center_eq_bot_of_simple' hs hna)
   have hinnerT : ∀ φ : MulAut NativeSporadic.Ly, ∃ g : NativeSporadic.Ly, φ = MulAut.conj g :=
     fun φ => by
       obtain ⟨g, hg⟩ := (Subgroup.eq_top_iff' _).mp

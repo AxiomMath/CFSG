@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteenFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeLift
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -58,14 +59,14 @@ private theorem s15_Three_barHom_ker (D : Data G) {W₀ V : Subgroup G}
     rw [show (⟨(m : G), hMs m.2⟩ : stabTil W₀ V) = ⟨(m : G), hst⟩ from Subtype.ext rfl]
     exact hact
 
-private theorem s15_Three_cyclic_quotient {D : Data G} {V₀ V L : Subgroup G}
+public theorem s15_Three_cyclic_quotient {D : Data G} {V₀ V L : Subgroup G}
     (h61 : UC6.R6_1 D) (h : Hyp151 D V₀ V L) (h127 : R127 D)
     {p : ℕ} (hp : p ∈ D.sig) {X : Subgroup G} (hXM : X ≤ D.M) (hXp : IsPGroup p X)
     [((X ⊓ centralizer (V₀ : Set G)).subgroupOf X).Normal] :
     IsCyclic (↥X ⧸ (X ⊓ centralizer (V₀ : Set G)).subgroupOf X) :=
   ElevenFourteen.eleven_four_one_of_sig D h61 (Hyp125.hyp11 h127 h.hyp125) hp hXM hXp
 
-private theorem s15_Three_inf_centralizer_le_centralizer {D : Data G} {V₀ V L : Subgroup G}
+public theorem s15_Three_inf_centralizer_le_centralizer {D : Data G} {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {E : Subgroup G}
     (hEC : E ≤ F11.CTilde D.M V₀ V) (hE : CFSG.Open.IsElemAbelian 3 E) :
     (E ⊓ centralizer (V₀ : Set G)) ≤ centralizer (V : Set G) := by
@@ -189,7 +190,7 @@ private theorem s15_Three_not_three_sig_core_gap {D : Data G} {V₀ V L K₀ : S
     interval_cases j <;> norm_num
 
   have hMs₁ : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   let φ₀ := s15_Three_barHom D hV hMs
   let φ₁ := s15_Three_barHom D hV hMs₁
   have hφ₀ : Function.Surjective φ₀ := s15_Three_barHom_surjective D hV hMs
@@ -218,7 +219,7 @@ private theorem s15_Three_not_three_sig_core_gap {D : Data G} {V₀ V L K₀ : S
   have hconj3 := s15_Three_conj_order_three (H := ↥(Mbar D.M (v1Sub D.M V₀ V hV L) V hV)) hbar₁
 
   have hV2 : ∀ w : vStar D.M V₀ V hV L, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+    s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
   have hwstar : wStar D.M V₀ V hV L = ⊤ := s15_Three_wStar_eq_top D h1217 h hV hL hs
   by_cases hv0 : v ∈ V₀
   ·
@@ -247,7 +248,7 @@ private theorem s15_Three_not_three_sig_core_gap {D : Data G} {V₀ V L K₀ : S
       (hYle.trans inf_le_left).trans (barSub_mono (v1Sub D.M V₀ V hV L) V hV h.le)
     let YH : Subgroup ↥(Mbar D.M (v1Sub D.M V₀ V hV L) V hV) :=
       Y.subgroupOf (Mbar D.M (v1Sub D.M V₀ V hV L) V hV)
-    have hYHel : IsElemAbelian 3 YH := CFSG.SectionRank.isElemAbelian_subgroupOf hYel _
+    have hYHel : IsElemAbelian 3 YH := HardMathSupport.Timmesfeld.Tables.T1b.isElemAbelian_subgroupOf hYel _
     have hYHcard : Nat.card YH = 3 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYleM).toEquiv, hYcard]
       norm_num
@@ -329,7 +330,7 @@ private theorem s15_Three_not_three_sig_core_gap {D : Data G} {V₀ V L K₀ : S
         rw [← h1]; group
       have hq3 : ∃ n, ((f : ↥D.M) : G) ^ (3 ^ n) = 1 := ⟨1, by simpa using hf3⟩
       have hfixv : ((f : ↥D.M) : G) * v * ((f : ↥D.M) : G)⁻¹ = v :=
-        s15_Three_cocycle_fixes hV (s15_Infra_v1Sub_le h.hyp125 hV) hq1 hq3 h1
+        s15_Three_cocycle_fixes hV (s15_LP_v1Sub_le h.hyp125 hV) hq1 hq3 h1
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc ((f : ↥D.M) : G) * v
           = (((f : ↥D.M) : G) * v * ((f : ↥D.M) : G)⁻¹) * ((f : ↥D.M) : G) := by group

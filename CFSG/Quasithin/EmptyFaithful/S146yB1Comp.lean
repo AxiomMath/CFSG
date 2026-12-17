@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -23,6 +22,10 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -90,22 +93,6 @@ theorem cComp_eq_of_le_iSup {H L : Subgroup G} {ι : Type} {F : ι → Subgroup 
   exact not_isSolvable_of_mem_cComp hL hsolv
 
 omit [Finite G] in
-theorem cjSub_one_eq (K : Subgroup G) : cjSub 1 K = K := by
-  ext x
-  simp [mem_cjSub]
-
-omit [Finite G] in
-theorem conjSub_eq_cjSub (t : G) (K : Subgroup G) : B6.conjSub t K = cjSub t K := by
-  ext x
-  rw [B6.mem_conjSub, mem_cjSub]
-
-omit [Finite G] in
-theorem cjSub_mem_cComp {H K : Subgroup G} (hK : K ∈ cComp H) {t : G} (ht : t ∈ H) :
-    cjSub t K ∈ cComp H := by
-  rw [← conjSub_eq_cjSub]
-  exact conjSub_mem_cComp_of_mem hK ht
-
-omit [Finite G] in
 theorem cjSub_cjSub_eq (s t : G) (K : Subgroup G) : cjSub s (cjSub t K) = cjSub (s * t) K := by
   ext x
   simp [mem_cjSub, mul_assoc]
@@ -115,11 +102,11 @@ theorem exists_cjSub_eq_of_cComp {I S K L : Subgroup G} (hK : K ∈ cComp I) (hI
   have hKI : K ≤ I := le_of_mem_cComp hK
   have hSI : S ≤ I := hIK ▸ le_sup_right
   set K₀ : Subgroup G := ⨆ s : S, cjSub (s : G) K with hK₀
-  have hF : ∀ s : S, cjSub (s : G) K ∈ cComp I := fun s => cjSub_mem_cComp hK (hSI s.2)
+  have hF : ∀ s : S, cjSub (s : G) K ∈ cComp I := fun s => E2.cjSub_mem_cComp hK (hSI s.2)
   have hK₀I : K₀ ≤ I := iSup_le fun s => le_of_mem_cComp (hF s)
   have hKK₀ : K ≤ K₀ := by
     refine le_trans ?_ (le_iSup (fun s : S => cjSub (s : G) K) ⟨1, S.one_mem⟩)
-    rw [show ((⟨1, S.one_mem⟩ : S) : G) = 1 from rfl, cjSub_one_eq]
+    rw [show ((⟨1, S.one_mem⟩ : S) : G) = 1 from rfl, H13.U3.GC137.cjSub_one_gc]
   have hcj : ∀ s ∈ S, cjSub s K₀ ≤ K₀ := by
     intro s hs
     rw [hK₀, cjSub, Subgroup.map_iSup]

@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcParabolicTits
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeSuzuki
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 public import CFSG.LieType.BorelTits.Suzuki
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem excPlaneSuzuki : ExcPlaneSuzuki := by
   exfalso
   apply hr
   have hmodel : SuzukiModel (Cat ⟨.suzuki m, hv⟩) 2 (2 * m + 1) :=
-    CFSG.SectionRank.suzukiModel_of_mulEquiv (MulEquiv.refl _)
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (MulEquiv.refl _)
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
   obtain ⟨-, a, ha, F, _, _, hfa, hF, ⟨e⟩⟩ := hmodel
   have hF' : Nat.card F = 2 ^ (2 * a + 1) := by rw [hF, hfa]
@@ -48,7 +49,7 @@ theorem excPlaneTits : ExcPlaneTits := by
   have : Finite (Cat ⟨.tits, hv⟩) := Nat.finite_of_card_ne_zero (by rw [hT]; norm_num)
   have h3 : p ≠ 3 := fun h => hex (Or.inl ⟨h, Or.inr (Or.inr (Or.inr (Or.inr rfl)))⟩)
   have h5 : p ≠ 5 := fun h => hex (Or.inr ⟨h, Or.inl rfl⟩)
-  refine not_sq_dvd_card_tits hp hp2 h3 h5 ?_
+  refine not_sq_dvd_card_tits_of_ne hp hp2 h3 h5 ?_
   rw [← hT, ← hE]
   exact Subgroup.card_subgroup_dvd_card E
 

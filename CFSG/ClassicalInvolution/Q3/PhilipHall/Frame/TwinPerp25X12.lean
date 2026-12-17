@@ -142,7 +142,7 @@ theorem isSimpleGroup_of_hom_psl4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : 
   have he : 1 ≤ e := hadm.2.1
   have hodd : p ^ e % 2 = 1 := Nat.odd_iff.mp ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   obtain ⟨rfl, rfl, h4⟩ := hcase
-  have h2 : (2 : GaloisField p e) ≠ 0 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 : (2 : GaloisField p e) ≠ 0 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have hsq : ¬ IsSquare (-1 : GaloisField p e) := by
     have : Fintype (GaloisField p e) := Fintype.ofFinite _
     rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card,
@@ -237,7 +237,7 @@ theorem secFacts_five {Xs : Type} [Group Xs] [Finite Xs] {Φ : Set (Subgroup Xs)
   have hLT := CFSG.ClassicalInvolution.Q3.Q3T7P25.layerTwinFactsFive3_proved D hD1 hi htw
   have hfix : ∀ β ∈ P, β = 1 ∨ β = MulAut.conj z' := by
     intro β hβ
-    rcases CFSG.ClassicalInvolution.Q3.Q3T7P25.cent5Three_proved Xs Φ D A A' z' a₀ b₀ hD1 hi htw β
+    rcases CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C25W.cent5_proved Xs Φ D A A' z' a₀ b₀ hD1 hi htw β
       (hPfix β hβ).1 (hPfix β hβ).2 with h | h
     · exact Or.inl h
     · right

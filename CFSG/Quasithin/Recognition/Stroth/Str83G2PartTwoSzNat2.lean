@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G2PartTwoSz2
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2SzModule2
 public import CFSG.RankThree.GF2n.Tim81.Sec2.NaturalFixed
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzCor23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -176,7 +179,7 @@ theorem str83_partTwo_z1_main
   have hQ1S : Q1 L1 L2 S ≤ S := by
     conv_rhs => rw [hS1]
     exact le_sup_right
-  have hZ1S : Z1 L1 L2 S ≤ S := (omegaOneCenterOf_le _).trans hQ1S
+  have hZ1S : Z1 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hQ1S
   have hHZ1 : L1 ⊔ S ≤ Subgroup.normalizer (Z1 L1 L2 S : Set G) := by
     have hP1 : L1 ⊔ S ≤ P1 L1 L2 S :=
       sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)
@@ -219,7 +222,7 @@ theorem str83_partTwo_z1_main
     rw [hWdef]; exact isElemAbelian_chiefMod_bot hZ1ea
   let : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod ⊥ W)) := l2ChiefSectionModule hE
-  let ρ := sectionRep (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO D.e
+  let ρ := sectionRep (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO D.e
   have hcentW : W ⊓ Subgroup.centralizer (H : Set G) = ⊥ := by
     rw [hWdef, hHdef]; exact hcent
   have hcentρ : fixedSub ρ ⊤ = ⊥ := by
@@ -238,7 +241,7 @@ theorem str83_partTwo_z1_main
         Subgroup.map_top_of_surjective _ D.e.surjective]
     have hsubtop : (⊤ : Subgroup ↥H).map H.subtype = H := by
       simpa using Subgroup.subgroupOf_map_subtype (⊤ : Subgroup G) H
-    have hiff := (mem_fixSub_sectionRep_bot_iff (H := H) (W := W) (D14.le_normalizer_bot H)
+    have hiff := (mem_fixSub_sectionRep_bot_iff (H := H) (W := W) (le_normalizer_bot_subgroup H)
       hHW hE hO D.e (⊤ : Subgroup ↥H) w)
     rw [htopmap, hsubtop] at hiff
     have hwC : (w : G) ∈ Subgroup.centralizer (H : Set G) := hiff.1 hx
@@ -254,7 +257,7 @@ theorem str83_partTwo_z1_main
       Subgroup.centralizer (D.X0 : Set G)) := by
     have hmap1 : (D.X0.subgroupOf H).map H.subtype = D.X0 :=
       Subgroup.map_subgroupOf_eq_of_le hX0H
-    have h := card_fixSub_sectionRep_bot (H := H) (W := W) (D14.le_normalizer_bot H)
+    have h := card_fixSub_sectionRep_bot (H := H) (W := W) (le_normalizer_bot_subgroup H)
       hHW hE hO D.e (D.X0.subgroupOf H)
     rw [hmap1] at h
     have hmap3 : ((D.X0.subgroupOf H).map (QuotientGroup.mk' (pCore 2 ↥H))).map
@@ -309,7 +312,7 @@ theorem str83_partTwo_z1_main
     exact hYne ((Subgroup.card_eq_one).mp h2)
 
   have hNirr : Nsub.toRepresentation.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    rw [Setup.SL2Modules.isIrreducible_iff]
     refine ⟨hNnl, ?_⟩
     intro U hU
     let Uamb : ChiefSubmodule (W := W) hE := U.map Nsub.toSubmodule.subtype
@@ -324,7 +327,7 @@ theorem str83_partTwo_z1_main
         _ = Y := subZPre_subZ hZ1ea hYW
     have hUamb_inv : ∀ (g : ↥(suzukiGroup a K))
         (x : Additive (Ch3z.chiefMod ⊥ W)), x ∈ Uamb →
-        sectionRep (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO D.e g x ∈
+        sectionRep (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO D.e g x ∈
           Uamb := by
       intro g x hx
       obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hx
@@ -570,13 +573,13 @@ theorem str83_partTwo_z1_main
       rw [show D.e (QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S)) h) =
         D.e (QuotientGroup.mk h) from rfl]
       rw [sectionRep_apply]
-      have hact' : sectionAction (D14.le_normalizer_bot H) hHW hE h
+      have hact' : sectionAction (le_normalizer_bot_subgroup H) hHW hE h
           (chiefModBotMulEquiv W z) =
           chiefModBotMulEquiv W
             ⟨(h : G) * (z : G) * (h : G)⁻¹,
               (Subgroup.mem_normalizer_iff.mp (hHW h.2) (z : G)).mp z.2⟩ := by
         exact
-          sectionAction_bot_apply (H := H) (W := W) (D14.le_normalizer_bot H) hHW hE h z
+          sectionAction_bot_apply (H := H) (W := W) (le_normalizer_bot_subgroup H) hHW hE h z
       rw [hact']
       rw [show (⟨(h : G) * (z : G) * (h : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hHW h.2) (z : G)).mp z.2⟩ : ↥W) = w from

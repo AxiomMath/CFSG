@@ -32,13 +32,6 @@ private theorem e18c_exists_rep (h : EndHyp Ω) {W R : Subgroup G} (hW : W ∈ W
     ⟨le_rfl, h.thmD.two R hRΩ, fun _ hVR _ hRV => le_antisymm hVR hRV⟩
   exact ⟨⟨R, R, r, hRΩ, hR, hRR, hr, hrW⟩, rfl⟩
 
-omit [Finite G] in
-private theorem e18c_rep_mem (h : EndHyp Ω) {W : Subgroup G} (ρ : Asc77.Thompson.Rep Ω W) :
-    ρ.K ∈ DSet Ω W := by
-  have hKR : ρ.K = ρ.R := ρ.hRK.2.2 ρ.K le_rfl (h.thmD.two ρ.K ρ.hK) ρ.hRK.1
-  rw [hKR]
-  exact ρ.hR
-
 private theorem e18c_kPerp_of_twin (H : Hyp Ω) {K A B : Subgroup G} (hA : A ∈ twinSet Ω K)
     (hB : B ∈ twinSet Ω K) : B ∈ KPerp Ω A := by
   rw [H.kPerp_eq_twinSet hA.1]
@@ -78,8 +71,8 @@ private theorem e18c_not_conn (H : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {W :
       obtain ⟨hbΔ, -, hbc_comm⟩ := hbc
       obtain ⟨σ₀, hσ₀⟩ := MuTab.exists_rep_of_mem_muDelta hbΔ
       have hK₀ : σ₀.K ∈ KPerp Ω K := ih σ₀ hσ₀.symm
-      have hτD := e18c_rep_mem H.endHyp τ
-      have hσD := e18c_rep_mem H.endHyp σ₀
+      have hτD := perpD_rep_K_mem H.endHyp τ
+      have hσD := perpD_rep_K_mem H.endHyp σ₀
       have hTU : τ.K ∈ KPerp Ω σ₀.K := by
         by_cases hne : σ₀.K = τ.K
         · rw [hne]
@@ -154,7 +147,7 @@ theorem mem_pSpan_twinSet_of_omegaStar (H : Hyp Ω) {K J : Subgroup G} (hK : K �
   obtain ⟨w, hwJ, hw4⟩ :=
     CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Thompson.exists_orderOf_four H.endHyp.thmD.hyp hW hJD
   have hw2 : w * w = j :=
-    Asc77.Thompson.sq_eq_involution_of_orderOf_four hj (Subgroup.mem_inf.mp hwJ).1 hw4
+    Uniform.U4.mul_self_eq_of_orderOf_four hj (Subgroup.mem_inf.mp hwJ).1 hw4
   have hwS : w ∈ ρS.K ⊓ W := by
     rw [hρS]
     exact hwJ

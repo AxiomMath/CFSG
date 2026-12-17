@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24CW1
 public import CFSG.ClassicalInvolution.Asc77.AscS24BIV
 public import CFSG.ClassicalInvolution.Asc77.AscS24CGraph
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,10 +70,6 @@ theorem centralizes_conj_z {S₁ : Subgroup G} {z : G} (hz : ∀ s ∈ S₁, s *
   calc v * (g * z * g⁻¹) = g * ((g⁻¹ * v * g) * z) * g⁻¹ := by group
     _ = g * (z * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
     _ = (g * z * g⁻¹) * v := by group
-
-theorem card_conjSub (n : G) (H : Subgroup G) : Nat.card ↥(conjSub n H) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.equivMapOfInjective H (MulAut.conj n).toMonoidHom
-    (MulAut.conj n).injective).symm.toEquiv
 
 end General
 
@@ -425,9 +424,9 @@ include C in
 theorem conj_R_cases {h : G} (hh : h ∈ Subgroup.centralizer ({z} : Set G))
     (hR : conjSub h R ≤ (S : Subgroup G)) (hR' : conjSub h R' ≤ (S : Subgroup G)) :
     (conjSub h R = R ∧ conjSub h R' = R') ∨ (conjSub h R = R' ∧ conjSub h R' = R) := by
-  have h8R : Nat.card ↥(conjSub h R) = 8 := by rw [card_conjSub, C.h8]
+  have h8R : Nat.card ↥(conjSub h R) = 8 := by rw [NDB.NDBG.card_conjSub, C.h8]
   have h8R' : Nat.card ↥(conjSub h R') = 8 := by
-    rw [card_conjSub, C.card_R', Nat.card_zpowers, C.orderOf_x₂]
+    rw [NDB.NDBG.card_conjSub, C.card_R', Nat.card_zpowers, C.orderOf_x₂]
   rcases twin_cases C hh with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · left
     have hRK : conjSub h R ≤ K := h1 ▸ conjSub_mono C.hd.hR.2.1
@@ -628,8 +627,8 @@ theorem innerOn_R'_of_conj_z {c : G} (hcS : c ∈ (S : Subgroup G)) (hcK' : conj
   have hor : orderOf C.D.F.ρ.r = 4 :=
     orderOf_of_member hp hΩ hst.mem C.hzK C.hRsyl C.x₁_mem_R C.card_R C.D.F.ρ.r C.r_mem_R
       C.r_not_mem_zpowers
-  have hr2 : IsPGroup 2 ↥(Subgroup.zpowers C.D.F.ρ.r) := T7A.isPGroup_zpowers_of_orderOf_four hor
-  have hzh2' : IsPGroup 2 ↥(Subgroup.zpowers zh) := isPGroup_zpowers_of_mul_self hzh2
+  have hr2 : IsPGroup 2 ↥(Subgroup.zpowers C.D.F.ρ.r) := isPGroup_zpowers_of_orderOf_four hor
+  have hzh2' : IsPGroup 2 ↥(Subgroup.zpowers zh) := isPGroup_two_zpowers_of_sq hzh2
   have hN : Subgroup.zpowers C.D.F.ρ.r ≤
       Subgroup.normalizer ((Subgroup.zpowers zh : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
@@ -785,14 +784,14 @@ theorem hfus_II {c : G} (hcS : c ∈ (S : Subgroup G)) (hc2 : c * c = 1)
       C.r_mem_R C.r_not_mem_zpowers
   have hor' : orderOf r' = 4 := by
     rw [hr'def, show g⁻¹ * C.D.F.ρ.r * g = g⁻¹ * C.D.F.ρ.r * g⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj', hor]
+      orderOf_conj_mul_inv_eq, hor]
   have hr'K : r' ∈ conjSub g⁻¹ K := by
     rw [hr'def, show g⁻¹ * C.D.F.ρ.r * g = g⁻¹ * C.D.F.ρ.r * g⁻¹⁻¹ by rw [inv_inv]]
     exact conj_mem_conjSub C.r_mem_K
   have hxno : ∀ b ∈ conjSub g⁻¹ K', orderOf b = 4 → x * b ≠ b * x := by
     intro b hb hb4 hxb
     rw [mem_conjSub_iff, inv_inv] at hb
-    refine hcK'4 _ hb (by rw [orderOf_conj', hb4]) ?_
+    refine hcK'4 _ hb (by rw [orderOf_conj_mul_inv_eq, hb4]) ?_
     calc c * (g * b * g⁻¹) = g * (x * b) * g⁻¹ := by rw [hxdef]; group
       _ = g * (b * x) * g⁻¹ := by rw [hxb]
       _ = g * b * g⁻¹ * c := by rw [hxdef]; group

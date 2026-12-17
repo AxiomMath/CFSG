@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXWFam
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXHardExc
 public import CFSG.RankThree.PartOne.KF.ClsExcF4Two
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -46,7 +47,7 @@ theorem t263SelWP_excHard2F :
     | lie d =>
       obtain ⟨d, hv⟩ := d
       cases d <;> simp only [t263GExcHard2F, t263GExcInner, onLie] at hi ⊢ <;>
-        exact (K144I.p_eq_two_of_card_eq_two hi.1).1
+        exact (primePower_card_two hi.1).1
     | cyclic r hr => exact hi.elim
     | alternating n hn => exact hi.elim
     | sporadic s => exact hi.elim

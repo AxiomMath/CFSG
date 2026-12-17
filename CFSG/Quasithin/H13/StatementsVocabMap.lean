@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SimsD1TransMod
 public import CFSG.Quasithin.Background.HLUBase
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -94,15 +95,15 @@ theorem IsNaturalSumUnder.map {n : ℕ} {L V : Subgroup A} (φ : A →* G) (hφ 
     obtain ⟨hWV, hLW, hcomm, hBN⟩ := hW i
     have : IsMulCommutative ↥(W i) := hcomm
     have : IsMulCommutative ↥((W i).map φ) :=
-      CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+      LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
         ((W i).equivMapOfInjective φ hφ) hcomm
     let : CommGroup ↥(W i) := IsMulCommutative.instCommGroup
     let : CommGroup ↥((W i).map φ) := IsMulCommutative.instCommGroup
     refine ⟨Subgroup.map_mono hWV, ?_, ?_, ?_⟩
     · intro x hx
       obtain ⟨l, hlL, rfl⟩ := Subgroup.mem_map.mp hx
-      exact (CFSG.Quasithin.SimsD1.TransMod.map_mem_normalizer_iff φ hφ (W i) l).2 (hLW hlL)
-    · exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+      exact (map_mem_normalizer_iff φ hφ (W i) l).2 (hLW hlL)
+    · exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
         ((W i).equivMapOfInjective φ hφ) hcomm
     · obtain ⟨K, hKfield, hKfinite, hKcard, hReal⟩ := hBN
       refine ⟨K, hKfield, hKfinite, hKcard, ?_⟩

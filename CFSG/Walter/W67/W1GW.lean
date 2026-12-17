@@ -11,42 +11,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups
 open CFSG.GorensteinWalter
 
-theorem pPrimeCore_quotient_eq_bot {X : Type*} [Group X] [Finite X] :
-    CFSG.pPrimeCore 2 (X ⧸ CFSG.pPrimeCore 2 X) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set O := CFSG.pPrimeCore 2 X
-  set π := QuotientGroup.mk' O
-  have hO : Nat.Coprime 2 (Nat.card O) := CFSG.pPrimeCore_coprime_card
-  rw [CFSG.pPrimeCore_eq_bot_iff]
-  intro W hWn hW
-  set V := W.comap π
-  have hVcard : Nat.card V = Nat.card W * Nat.card O := by
-    have h1 := card_eq_card_map_mul_card_inf_ker π V
-    rw [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O),
-      QuotientGroup.ker_mk', inf_eq_right.mpr] at h1
-    · exact h1
-    · intro x hx
-      change π x ∈ W
-      have : π x = 1 := (QuotientGroup.eq_one_iff x).mpr hx
-      rw [this]
-      exact W.one_mem
-  have hVO : V ≤ O := le_sSup ⟨hWn.comap π, by rw [hVcard]; exact Nat.Coprime.mul_right hW hO⟩
-  rw [eq_bot_iff]
-  intro w hw
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective O w
-  have : x ∈ O := hVO hw
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff x).mpr this
-
-theorem mem_of_index_two_of_odd {X : Type*} [Group X] {N : Subgroup X} (hN : N.index = 2)
-    {x : X} (hx : Odd (orderOf x)) : x ∈ N := by
-  obtain ⟨j, hj⟩ := hx
-  have : x = (x ^ (j + 1)) ^ 2 := by
-    rw [← pow_mul, show (j + 1) * 2 = 2 * j + 1 + 1 by ring, pow_succ, ← hj, pow_orderOf_eq_one,
-      one_mul]
-  rw [this]
-  exact Subgroup.sq_mem_of_index_two hN _
-
 theorem exists_psl2_of_kleinFour
     {X : Type} [Group X] [Finite X]
     (hO : CFSG.pPrimeCore 2 X = ⊥) (hS : ∀ P : Sylow 2 X, IsKleinFour (P : Subgroup X))
@@ -111,7 +75,7 @@ theorem exists_psl2_of_kleinFour
       obtain ⟨eL2⟩ := hPGL
       have h8 : 8 ∣ Nat.card L' := by
         rw [Nat.card_congr (eL.trans eL2).toEquiv, pgl2_card_formula K']
-        exact Dvd.dvd.mul_left (Suzuki.eight_dvd_sq_sub_one (by rw [hcard]; exact hp'odd.pow))
+        exact Dvd.dvd.mul_left (Nat.eight_dvd_sq_sub_one_of_odd (by rw [hcard]; exact hp'odd.pow))
           _
       obtain ⟨Q, hQ⟩ := Sylow.exists_subgroup_card_pow_prime (G := L') 2 (n := 3)
         (by norm_num; exact h8)

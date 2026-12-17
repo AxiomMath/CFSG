@@ -103,7 +103,7 @@ theorem alpha_g2d4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {z₁ z₂ s : G}
     intro x hxB hxC
     rw [← map_mul]
     have e : (⟨x, hxC⟩ * ⟨x, hxC⟩ : ↥(Subgroup.centralizer ({s} : Set G))) = 1 :=
-      Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hA hxB)
+      Subtype.ext (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hxB)
     rw [e, map_one]
   have hne1 : ∀ {x : G} (hxB : x ∈ B) (hxC : x ∈ Subgroup.centralizer ({s} : Set G)), x ≠ 1 →
       oddQuotMk s ⟨x, hxC⟩ ≠ 1 := by

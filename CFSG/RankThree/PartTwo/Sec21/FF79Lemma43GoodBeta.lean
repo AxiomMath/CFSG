@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF79Lemma44
 import CFSG.RankThree.PartTwo.Sec15.Liebeck155KFacts
 import CFSG.GF2Type.Smith1979.CaseIIExclL52
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Cb
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -14,10 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem s43_Bcomm {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b₁ b₂) :
-    ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv =>
-  congrArg Subtype.val (h4.mono.1.1.toIsMulCommutative.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
 
 theorem s43_hbB {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b₁ b₂) : b ∈ B :=
   h4.mono.2.1 ▸ Subgroup.subset_closure (by simp)
@@ -29,22 +26,10 @@ theorem s43_cenS_of {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b 
   have : B ≤ Cen c := by
     rw [h4.mono.2.1, Subgroup.closure_le]
     rintro y (rfl | rfl | rfl)
-    · exact s43_mem_cen hb
-    · exact s43_mem_cen h1
-    · exact s43_mem_cen h2
-  exact (s43_cen_comm (this hx)).symm
-
-omit [Finite G] in
-theorem s43_gen {z b₁ b₂ : G} (h1 : z * (b₁ * b₂) = (b₁ * b₂) * z)
-    (h2 : z * (b₁ ^ 2 * b₂) = (b₁ ^ 2 * b₂) * z) : z * b₁ = b₁ * z ∧ z * b₂ = b₂ * z := by
-  have c1 : Commute z (b₁ * b₂) := h1
-  have c2 : Commute z (b₁ ^ 2 * b₂) := h2
-  have e1 : b₁ = (b₁ ^ 2 * b₂) * (b₁ * b₂)⁻¹ := by group
-  have d1 : Commute z b₁ := by rw [e1]; exact c2.mul_right c1.inv_right
-  refine ⟨d1.eq, ?_⟩
-  have e2 : b₂ = b₁⁻¹ * (b₁ * b₂) := by group
-  have d2 : Commute z b₂ := by rw [e2]; exact d1.inv_right.mul_right c1
-  exact d2.eq
+    · exact m42_mem_cen hb
+    · exact m42_mem_cen h1
+    · exact m42_mem_cen h2
+  exact (cen_comm (this hx)).symm
 
 theorem s43_beta_gamma {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b₁ b₂) :
     (b₁ * b₂) ^ 3 = 1 ∧ orderOf (b₁ ^ 2 * b₂) = 3 := by
@@ -83,7 +68,7 @@ theorem good_beta {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J 
   have hσc : ∀ x ∈ B, x * σ = σ * x := fun x hx => Subgroup.mem_centralizer_iff.mp hσB x hx
   have hσ2 : σ * σ = 1 := by rw [← pow_two]; exact hσo ▸ pow_orderOf_eq_one σ
   have hHβ : OUp 3 (Cen (b₁ * b₂)) ≤ Cen (b₁ * b₂) := Subgroup.map_subtype_le _
-  have hσβ : σ ∈ Cen (b₁ * b₂) := s43_mem_cen (hσc _ hβB)
+  have hσβ : σ ∈ Cen (b₁ * b₂) := m42_mem_cen (hσc _ hβB)
   have hσH : σ ∈ OUp 3 (Cen (b₁ * b₂)) :=
     mem_H_of_2el hβ3 hHβ hsup hinf hσβ ⟨1, by simpa [pow_two] using hσ2⟩
   have hσb : σ * b = b * σ := (hσc b hbB).symm
@@ -96,7 +81,7 @@ theorem good_beta {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J 
       (Subgroup.mem_centralizer_iff.mp hcC b (Subgroup.subset_closure (by simp))).symm
     have hcγ : c * (b₁ ^ 2 * b₂) = (b₁ ^ 2 * b₂) * c :=
       (Subgroup.mem_centralizer_iff.mp hcC _ (Subgroup.subset_closure (by simp))).symm
-    have hcβ : c * (b₁ * b₂) = (b₁ * b₂) * c := (s43_cen_comm (hHβ hcH)).symm
+    have hcβ : c * (b₁ * b₂) = (b₁ * b₂) * c := (cen_comm (hHβ hcH)).symm
     obtain ⟨hc1, hc2⟩ := s43_gen hcβ hcγ
     exact s43_cenS_of h4 hcb hc1 hc2
   refine good_beta_core (γ := b₁ ^ 2 * b₂) (b := b)
@@ -106,8 +91,8 @@ theorem good_beta {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J 
     (fun x hx => by
       have hx' : x ∈ (↑(OUp 3 (Cen (b₁ * b₂))) : Set G) := hx
       rw [← hdec] at hx'; exact hx') ?_ eK eL hγK hγ3 hbL h4.hyp.ord hσo hσβ hσγ hσb
-    (lay_mem_nor (Subgroup.mem_inf.mpr ⟨hσH, s43_mem_cen hσb.symm⟩))
-    (lay_mem_nor (Subgroup.mem_inf.mpr ⟨hσH, s43_mem_cen hσγ.symm⟩)) hA5 hL3
+    (lay_mem_nor (Subgroup.mem_inf.mpr ⟨hσH, m42_mem_cen hσb.symm⟩))
+    (lay_mem_nor (Subgroup.mem_inf.mpr ⟨hσH, m42_mem_cen hσγ.symm⟩)) hA5 hL3
   intro k hk
   exact hdvd k ((hk.trans (Subgroup.card_dvd_of_le hDB)))
 

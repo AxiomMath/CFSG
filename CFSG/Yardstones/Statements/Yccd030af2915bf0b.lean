@@ -67,7 +67,6 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.D14Normal
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.F1Amalgam
 public import CFSG.Quasithin.Background.F2Equiv
@@ -83,7 +82,6 @@ public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.ThSchreier.Max3Action
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 import CFSG.YardstoneContract
 
 public section

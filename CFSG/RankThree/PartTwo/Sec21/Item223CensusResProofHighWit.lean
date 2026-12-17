@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,12 +35,6 @@ theorem zpow3_add {ω : K} (hω : ω ^ 3 = 1) (s t : ZMod 3) :
 theorem zpow3_zero (ω : K) : zpow3 ω 0 = 1 := by
   simp [zpow3]
 
-theorem sq_ne_one_of_cube {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
-  intro h2
-  apply hω1
-  rw [pow_succ, h2, one_mul] at hω
-  exact hω
-
 theorem zpow3_eq_one_iff {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {t : ZMod 3} :
     zpow3 ω t = 1 ↔ t = 0 := by
   refine ⟨fun h => ?_, fun h => h ▸ zpow3_zero ω⟩
@@ -50,17 +46,6 @@ theorem zpow3_eq_one_iff {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {t : ZMod
     rwa [pow_one] at h'
   · exfalso
     exact sq_ne_one_of_cube hω hω1 h
-
-theorem exists_cube_root {K : Type*} [Field K] [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hu : 3 ∣ Nat.card Kˣ := by rwa [Nat.card_units]
-  obtain ⟨u, hu3⟩ := exists_prime_orderOf_dvd_card' 3 hu
-  refine ⟨u, ?_, fun h1 => ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hu3, pow_orderOf_eq_one, Units.val_one]
-  · have : u = 1 := Units.ext h1
-    rw [this, orderOf_one] at hu3
-    norm_num at hu3
 
 end Roots
 
@@ -309,20 +294,6 @@ section Witness
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-theorem isElemAbelian_map_hom {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {B : Subgroup X}
-    (hB : CFSG.Assembly.IsElemAbelian 3 B) : CFSG.Assembly.IsElemAbelian 3 (B.map f) :=
-  CFSG.Open.IsElemAbelian.map hB _
-
-theorem four_le_card (h : 3 ∣ Nat.card K - 1) : 4 ≤ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : 1 < Nat.card K := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  obtain ⟨k, hk⟩ := h
-  rcases k with _ | k
-  · omega
-  · omega
-
 theorem card_projectiveSL_ge (hn : 6 ≤ n) (hq : 4 ≤ Nat.card K) :
     10 ^ 13 ≤ Nat.card (projectiveSL n K) := by
   have : Fintype K := Fintype.ofFinite K
@@ -387,8 +358,8 @@ theorem card_projectiveSL_ge (hn : 6 ≤ n) (hq : 4 ≤ Nat.card K) :
 
 theorem highInv_SL (hn : 6 ≤ n) (hK : 3 ∣ Nat.card K - 1) :
     HighInv (SpecialLinearGroup (Fin n) K) := by
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root hK
-  refine ⟨⟨(diagE hω).map (blockSL hn), isElemAbelian_map_hom _ (isElemAbelian_diagE hω), ?_,
+  obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity hK
+  refine ⟨⟨(diagE hω).map (blockSL hn), LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_diagE hω), ?_,
     ?_⟩, ⟨blockSL hn (gSL hω), ?_⟩, ?_⟩
   · rw [Subgroup.card_map_of_injective (blockSL_injective hn), card_diagE hω hω1]
   · rw [eq_bot_iff]
@@ -400,7 +371,7 @@ theorem highInv_SL (hn : 6 ≤ n) (hK : 3 ∣ Nat.card K - 1) :
     rw [hy1, map_one]
     exact Subgroup.one_mem _
   · rw [orderOf_injective _ (blockSL_injective hn), orderOf_gSL hω hω1]
-  · have h1 := card_projectiveSL_ge (K := K) hn (four_le_card hK)
+  · have h1 := card_projectiveSL_ge (K := K) hn (four_le_card_of_three_dvd hK)
     have h2 : Nat.card (projectiveSL n K) ≤ Nat.card (SpecialLinearGroup (Fin n) K) := by
       have : Fintype K := Fintype.ofFinite K
       have := Subgroup.card_eq_card_quotient_mul_card_subgroup (scalars n K)
@@ -417,7 +388,7 @@ theorem isSimpleGroup_projectiveSL' (hn : 3 ≤ n) : IsSimpleGroup (projectiveSL
 
 theorem highInv_projectiveSL (hn : 6 ≤ n) (hK : 3 ∣ Nat.card K - 1) :
     HighInv (projectiveSL n K) := by
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root hK
+  obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity hK
   set E := (diagE hω).map (blockSL (K := K) hn)
   have hEZ : E ⊓ Subgroup.center (SpecialLinearGroup (Fin n) K) = ⊥ := by
     rw [eq_bot_iff]
@@ -463,9 +434,9 @@ theorem highInv_projectiveSL (hn : 6 ≤ n) (hK : 3 ∣ Nat.card K - 1) :
     rw [← h3] at h9
     norm_num at h9
   refine ⟨⟨φ.range, ?_, ?_, ?_⟩, ⟨proj n K (blockSL hn (gSL hω)), ?_⟩,
-    card_projectiveSL_ge hn (four_le_card hK)⟩
+    card_projectiveSL_ge hn (four_le_card_of_three_dvd hK)⟩
   · rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact isElemAbelian_map_hom _ (isElemAbelian_map_hom _ (isElemAbelian_diagE hω))
+    exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_diagE hω))
   · rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv,
       Subgroup.card_map_of_injective (blockSL_injective hn), card_diagE hω hω1]
   · rw [hZ, inf_bot_eq]

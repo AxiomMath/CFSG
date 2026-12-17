@@ -5,6 +5,7 @@ import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
 public import CFSG.Quasithin.EmptyFaithful.S14113Stage
 public import CFSG.Quasithin.EmptyFaithful.S146A1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,10 +28,6 @@ private theorem le_normalizer_oTwoFstarIn_aux (H : Subgroup G) :
     infer_instance
   exact normalizer_preimH (N := CFSG.generalizedFitting (OTwoQuot H))
 
-
-omit [Finite G] in
-private theorem mem_pCore_of_mem_pCoreOf {H : Subgroup G} {y : ↥H} (hy : (y : G) ∈ pCoreOf 2 H) :
-    y ∈ CFSG.Open.pCore 2 ↥H := (CFSG.mem_openPCoreOf_iff_open y).mp hy
 
 omit [Finite G] in
 theorem isElemAbelian_conjClosure_of_le_center (hF : HypF91 T V L V₁ Vp H)
@@ -59,13 +56,13 @@ theorem centralizerMod_UC_le_pCoreOf (hF : HypF91 T V L V₁ Vp H)
   have hHU : H ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure Vp H
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 H
   have hHCQ : H ≤ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) :=
-    hHQ.trans (normalizer_le_normalizer_centralizer Q)
-  have hHUC : H ≤ Subgroup.normalizer (UC : Set G) := le_normalizer_inf hHU hHCQ
+    hHQ.trans (normalizer_le_centralizer_normalizer Q)
+  have hHUC : H ≤ Subgroup.normalizer (UC : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHU hHCQ
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
     le_normalizer_centralizerMod hHUC Subgroup.le_normalizer hHU
   have hHF : H ≤ Subgroup.normalizer (F : Set G) := le_normalizer_oTwoFstarIn_aux H
   have hKH : K ≤ H := centralizerMod_le_left _ _ _
-  have hFH : F ≤ H := oTwoFstarIn_le H
+  have hFH : F ≤ H := C2ThirteenStep.oTwoFstarIn_le H
   have step1 : ∀ x ∈ K ⊓ F, x ^ 2 ∈ Q := by
     rintro x ⟨hxK, hxF⟩
     have hxH : x ∈ H := hKH hxK
@@ -91,8 +88,8 @@ theorem centralizerMod_UC_le_pCoreOf (hF : HypF91 T V L V₁ Vp H)
     rw [hcom u hu]
     simp
   have step2 : K ⊓ F ≤ Q := by
-    refine le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans hKH) (le_normalizer_inf hHK hHF) ?_
-    refine isPGroup_two_of_forall fun x hx => ?_
+    refine le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans hKH) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHK hHF) ?_
+    refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => ?_
     obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 H ⟨x ^ 2, step1 x hx⟩
     refine ⟨k + 1, ?_⟩
     have := congrArg Subtype.val hk
@@ -121,7 +118,7 @@ theorem centralizerMod_UC_le_pCoreOf (hF : HypF91 T V L V₁ Vp H)
             (Subgroup.mem_normalizer_iff.mp (hHF hxH) f).mp hfF
           exact F.mul_mem h1 (F.inv_mem hfF)
       have hmem : (⟨x, hxH⟩ * f * ⟨x, hxH⟩⁻¹ * f⁻¹ : ↥H) ∈ CFSG.Open.pCore 2 ↥H :=
-        mem_pCore_of_mem_pCoreOf (step2 hcomm)
+        E2.BorelLift.mem_pCore_of_coe (step2 hcomm)
       have h1 : (QuotientGroup.mk (⟨x, hxH⟩ * f * ⟨x, hxH⟩⁻¹ * f⁻¹) : OTwoQuot H) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr hmem
       simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
@@ -140,8 +137,8 @@ omit [Finite G] in
 private theorem le_normalizer_conjClosure_inf_centralizer (H Vp : Subgroup G) :
     H ≤ Subgroup.normalizer
       ((conjClosure Vp H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf (le_normalizer_conjClosure Vp H)
-    ((le_normalizer_pCoreOf 2 H).trans (normalizer_le_normalizer_centralizer _))
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_conjClosure Vp H)
+    ((le_normalizer_pCoreOf 2 H).trans (normalizer_le_centralizer_normalizer _))
 
 theorem commutator_V_U_comm_Q (hF : HypF91 T V L V₁ Vp H)
     (hcU : conjClosure Vp H ≤ centerOf (omegaOneOf (pCoreOf 2 H)))

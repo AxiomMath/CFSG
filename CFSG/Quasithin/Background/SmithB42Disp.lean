@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithB42Vacuous
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,35 +85,11 @@ theorem commute_of_comm_mem_center {H : Type*} [Group H]
     have h4 : z * z * w = 1 * w := by rw [mul_assoc, h3, one_mul]
     exact mul_right_cancel h4
   have hz1 : z = 1 := by
-    have := eq_one_of_involution_mem_odd hodd (C := Subgroup.center H) hc hz2
+    have := eq_one_of_involution_mem_odd hodd (Z := Subgroup.center H) hc hz2
     exact this
   have : u * w * u⁻¹ = w := by rw [huw, hz1, one_mul]
   calc u * w = u * w * u⁻¹ * u := by group
     _ = w * u := by rw [this]
-
-theorem sq_eq_one_of_mem_closure {H : Type*} [Group H] {S : Set H}
-    (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hsq : ∀ x ∈ S, x * x = 1) :
-    (∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x) ∧
-      ∀ x ∈ Subgroup.closure S, x * x = 1 := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S :=
-    (Subgroup.closure_le _).2 fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => hcomm y hy x hx
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure S : Set H) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_iff.1 (h1 hy) x hx).symm
-  have hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x :=
-    fun x hx y hy => (Subgroup.mem_centralizer_iff.1 (h2 hy) x hx)
-  refine ⟨hc, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hsq x hx
-  | one => exact mul_one 1
-  | mul x y hx hy ihx ihy =>
-    calc x * y * (x * y) = x * x * (y * y) := by
-          rw [mul_assoc, ← mul_assoc y x y, ← hc x hx y hy]; group
-      _ = 1 := by rw [ihx, ihy, one_mul]
-  | inv x hx ihx => rw [← mul_inv_rev, ihx, inv_one]
 
 section Space
 
@@ -128,12 +107,6 @@ theorem mem_fixV_closure {S : Set (MulAut V)} {v : V} :
     intro x hx
     have := hle hx
     rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
-theorem fixV_sup (X Y : Subgroup (MulAut V)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
-
-theorem finite_mulAut [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective (fun σ : MulAut V => (σ : V → V)) DFunLike.coe_injective
 
 theorem index_fixV_conjAut (k : MulAut V) (X : Subgroup (MulAut V)) :
     (fixV (B1.conjAut k X)).index = (fixV X).index := by
@@ -159,7 +132,7 @@ theorem two_pow_le_index_of_dvd_orderOf (hV : ∀ v : V, v * v = 1) {ℓ : ℕ} 
     (hℓ2 : ℓ ≠ 2) {g : MulAut V} (hg : ℓ ∣ orderOf g) :
     2 ^ orderOf (2 : ZMod ℓ) ≤ (fixV (Subgroup.zpowers g)).index := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   obtain ⟨k, hk⟩ := hg
   have hpos : 0 < orderOf g := orderOf_pos g
   have hk0 : 0 < k := by
@@ -184,14 +157,14 @@ theorem index_fixV_prod_conj_le (x : MulAut V) (hs : List (MulAut V)) :
     (fixV (Subgroup.zpowers (hs.map fun h => h * x * h⁻¹).prod)).index ≤
       (fixV (Subgroup.zpowers x)).index ^ hs.length := by
   induction hs with
-  | nil => simp [B1.fixV_bot]
+  | nil => simp [S146zU.UF0.fixV_bot]
   | cons h t ih =>
     rw [List.map_cons, List.prod_cons, List.length_cons, pow_succ']
     calc _ ≤ (fixV (Subgroup.zpowers (h * x * h⁻¹))).index *
           (fixV (Subgroup.zpowers (t.map fun h => h * x * h⁻¹).prod)).index :=
           index_fixV_mul_le _ _
       _ ≤ _ := by
-          rw [index_fixV_conj]
+          rw [FixVLat.index_fixV_zpowers_conj]
           exact Nat.mul_le_mul_left _ ih
 
 theorem two_pow_le_index_pow (hV : ∀ v : V, v * v = 1) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
@@ -228,11 +201,11 @@ theorem index_fixV_closure_conj_elt_le (x : MulAut V) (hs : List (MulAut V)) :
     rw [mem_fixV_closure]
     rintro y ⟨h, hh, rfl⟩
     obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hh
-    exact mem_fixV_zpowers.1 ((Subgroup.mem_iInf.1 hv) i)
+    exact mem_fixV_zpowers_iff_apply.1 ((Subgroup.mem_iInf.1 hv) i)
   calc _ ≤ (⨅ i, f i).index := Subgroup.index_antitone hle
     _ ≤ ∏ i, (f i).index := Subgroup.index_iInf_le f
     _ = (fixV (Subgroup.zpowers x)).index ^ hs.length := by
-        simp only [hf, index_fixV_conj, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+        simp only [hf, FixVLat.index_fixV_zpowers_conj, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 theorem index_fixV_closure_conj_le (X : Subgroup (MulAut V)) (ks : List (MulAut V)) :
     (fixV (Subgroup.closure {y | ∃ k ∈ ks, ∃ a ∈ X, y = k * a * k⁻¹})).index ≤
@@ -259,15 +232,15 @@ theorem weight_le_weight_sup {G B Λ : Subgroup (MulAut V)} (hB : IsFFStarOffend
     (hc : ∀ x ∈ Λ, ∀ b ∈ B, x * b = b * x) :
     Nat.card Λ * Nat.card (fixV Λ) ≤ Nat.card (Λ ⊔ B : Subgroup (MulAut V)) *
       Nat.card (fixV (Λ ⊔ B)) := by
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   obtain ⟨h1, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Λ B hc
   obtain ⟨h2, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (fixV Λ) (fixV B)
     (fun x _ y _ => mul_comm x y)
   have hle : fixV Λ ⊔ fixV B ≤ fixV (Λ ⊓ B) :=
-    sup_le (fixV_antitone inf_le_left) (fixV_antitone inf_le_right)
+    sup_le (fixV_anti inf_le_left) (fixV_anti inf_le_right)
   have h3 := Subgroup.card_le_of_le hle
   have h4 := hB.card_le (B := Λ ⊓ B) inf_le_right
-  rw [fixV_sup]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
   have hpos1 : 0 < Nat.card (Λ ⊓ B : Subgroup (MulAut V)) := Nat.card_pos
   have hpos2 : 0 < Nat.card (fixV Λ ⊔ fixV B : Subgroup V) := Nat.card_pos
   have hbd : Nat.card (Λ ⊓ B : Subgroup (MulAut V)) * Nat.card (fixV Λ ⊔ fixV B : Subgroup V) ≤
@@ -432,19 +405,6 @@ theorem restrictAct_injective [Group.IsPerfect L]
 
 end Model
 
-theorem conj_injective {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hg' : g ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h1 := congrArg (fun φ : MulAut M => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc h * g = g * h * g⁻¹ * g := by rw [h1]
-      _ = g * h := by group
-  rwa [hZ, Subgroup.mem_bot] at hg'
-
 @[expose] def IsElem2 {X : Type*} [Group X] (F : Subgroup X) : Prop :=
   (∀ a ∈ F, ∀ b ∈ F, a * b = b * a) ∧ ∀ a ∈ F, a ^ 2 = 1
 
@@ -502,7 +462,7 @@ theorem dispAt_conj {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) {ξ : M
     congr 1
     refine List.map_congr_left fun m _ => ?_
     simp [map_mul, map_inv]
-  rw [h, orderOf_injective _ (conj_injective hZ)]
+  rw [h, orderOf_injective _ (conj_injective_of_center_bot hZ)]
   exact hdvd
 
 theorem dispAt_of_inverts {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) {α : MulAut M}
@@ -521,19 +481,19 @@ theorem dispAt_of_inverts {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) {
       map_inv, inv_inv, hα', hc, hci]
     rw [sq]
     group
-  rw [h, orderOf_injective _ (conj_injective hZ)]
+  rw [h, orderOf_injective _ (conj_injective_of_center_bot hZ)]
   exact dvd_orderOf_sq hℓ hℓ2 hdvd
 
 theorem card_comap_conj {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥)
     {F : Subgroup (MulAut M)} (hF : F ≤ (MulAut.conj : M →* MulAut M).range) :
     Nat.card (F.comap MulAut.conj) = Nat.card F := by
-  have h := Subgroup.card_map_of_injective (K := F.comap MulAut.conj) (conj_injective hZ)
+  have h := Subgroup.card_map_of_injective (K := F.comap MulAut.conj) (conj_injective_of_center_bot hZ)
   rw [Subgroup.map_comap_eq_self hF] at h
   exact h.symm
 
 theorem isElem2_comap_conj {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥)
     {F : Subgroup (MulAut M)} (hF : IsElem2 F) : IsElem2 (F.comap MulAut.conj) := by
-  refine ⟨fun a ha b hb => conj_injective hZ ?_, fun a ha => conj_injective hZ ?_⟩
+  refine ⟨fun a ha b hb => conj_injective_of_center_bot hZ ?_, fun a ha => conj_injective_of_center_bot hZ ?_⟩
   · rw [map_mul, map_mul]
     exact hF.1 _ ha _ hb
   · rw [map_pow, map_one]
@@ -567,7 +527,7 @@ theorem dispCriterion_of_classes {M : Type*} [Group M] (hZ : Subgroup.center M =
   have hmemE₀ : ∀ ξ : M, ξ ∈ E₀ ↔ MulAut.conj ξ ∈ F := fun ξ =>
     ⟨fun h => h.1, fun h => ⟨h, ξ, rfl⟩⟩
   have hconj1 : ∀ ξ : M, ξ ≠ 1 → MulAut.conj ξ ≠ 1 := fun ξ hξ h =>
-    hξ (conj_injective hZ (by rw [h, map_one]))
+    hξ (conj_injective_of_center_bot hZ (by rw [h, map_one]))
   by_cases hexB : ∃ ξ ∈ E₀, ξ ≠ 1 ∧ B ξ
   ·
     obtain ⟨ξ, hξ, hξ1, hξB⟩ := hexB
@@ -669,7 +629,7 @@ theorem false_of_lineGenAt [Nontrivial V] (hV : ∀ v : V, v * v = 1) (L : Subgr
     (hLG : L ≤ G) (hA : IsFFStarOffender G A) (hAL : A ≤ L)
     (hE : LineGenAt M ((A.subgroupOf L).map (modelProj L e))) : False := by
   obtain ⟨ℓ, hs, gs, hℓ, hℓ2, hcomm, ⟨c, hc, hdvd⟩, hlt⟩ := hE
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   have : Finite M := Finite.of_equiv _ e.toEquiv
   set π := modelProj L e with hπdef
   set E := (A.subgroupOf L).map π with hEdef
@@ -731,8 +691,8 @@ theorem false_of_lineGenAt [Nontrivial V] (hV : ∀ v : V, v * v = 1) (L : Subgr
       have hxy' : π (x * y⁻¹) = 1 := by rw [map_mul, map_inv, hxy, mul_inv_cancel]
       have hz := mem_center_of_modelProj_eq_one L e hxy'
       have hmem : x * y⁻¹ ∈ Subgroup.closure SL := mul_mem hx (inv_mem hy)
-      have h2 := (sq_eq_one_of_mem_closure hSLcomm hSLsq).2 _ hmem
-      have h1 := eq_one_of_involution_mem_odd hZodd (C := Subgroup.center L) hz h2
+      have h2 := (burnsideJ4NP_closure_elemAb hSLcomm hSLsq).2 _ hmem
+      have h1 := eq_one_of_involution_mem_odd hZodd (Z := Subgroup.center L) hz h2
       exact mul_inv_eq_one.1 h1
     have hle : (Subgroup.closure SL).map π ≤ Λ := by
       rw [MonoidHom.map_closure, Subgroup.closure_le]
@@ -846,7 +806,7 @@ theorem not_isFFStarOffender_of_dispCriterion (hV : ∀ v : V, v * v = 1)
       ext m
       constructor
       · rintro ⟨⟨a, ha⟩, ham⟩
-        refine ⟨⟨a, hAL ha⟩, ha, conj_injective hZ ?_⟩
+        refine ⟨⟨a, hAL ha⟩, ha, conj_injective_of_center_bot hZ ?_⟩
         rw [← ham, modelProj_apply, ← modelAct_of_mem L e (hAL ha)]
         rfl
       · rintro ⟨a, ha, rfl⟩

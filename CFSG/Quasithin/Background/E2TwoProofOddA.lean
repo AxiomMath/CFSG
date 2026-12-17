@@ -5,6 +5,7 @@ public import CFSG.Goldschmidt.Steps.G3bL2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Over
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -209,7 +210,7 @@ theorem ASHyp.false_of_psl2_three_mod_eight
   have hC := Goldschmidt.G3b.centralizer_sylow_of_mulEquiv e hp hf h8 S
   obtain ⟨eA⟩ := Goldschmidt.G3b.normalizer_sylow_mulEquiv_of_mulEquiv e hp hf h8 S
   have h12 : Nat.card (Subgroup.normalizer ((S : Subgroup ↥K) : Set ↥K)) = 12 := by
-    rw [Nat.card_congr eA.toEquiv, Goldschmidt.G3b.card_alternatingGroup_four']
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_four]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 (by rw [h12]; norm_num)
   have hg3 : (g : ↥K) ^ 3 = 1 := by

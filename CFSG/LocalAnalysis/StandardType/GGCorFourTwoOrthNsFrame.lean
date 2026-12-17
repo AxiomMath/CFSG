@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsModel
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailSupp
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalBasic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -172,7 +173,7 @@ theorem monoEquiv_torEquiv_sgn {σ : L ≃ₗ[K] L} (hσζ : ∀ u, σ (ζ * u) 
         rw [Nat.sub_one_mul, Nat.sub_add_cancel (Nat.le_mul_of_pos_left _ hpos)]
       rw [← pow_add, e, pow_mul, hζ, one_pow]
     have h2 : ζ ^ (-toAdd (f j)).val * ζ ^ (toAdd (f j)).val = 1 := by
-      rw [← CoordSL.pow_val_add hζ, neg_add_cancel, ZMod.val_zero, pow_zero]
+      rw [← pow_val_add_of_pow_eq_one hζ, neg_add_cancel, ZMod.val_zero, pow_zero]
     exact mul_right_cancel₀ (root_pow_ne_zero hζ _) (h1.trans h2.symm)
   · simp only [hj, ↓reduceIte, LinearEquiv.refl_apply]
 

@@ -10,9 +10,6 @@ namespace CFSG.LieType.Chevalley
 open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups
 
-theorem Tag.rank_pos (τ : Tag) : 0 < τ.rank := by
-  cases τ <;> decide
-
 theorem eq_of_cartan_edges
     {τ : Tag} {β : Type*} (σ : Fin τ.rank → β)
     (hedge : ∀ i j, τ.cartan i j = -1 → σ i = σ j) (i j : Fin τ.rank) : σ i = σ j := by
@@ -345,3 +342,21 @@ theorem ordinary_Chevalley_root_pair_common_field_parameter
 end RootPairs
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.LieType.Chevalley
+open Matrix
+open scoped Pointwise commutatorElement
+variable {K : Type} [Field K]
+
+public theorem sixTorus_hom_ext {G : Type*} [Group G] {φ ψ : SL2 K →* G}
+    (hu : ∀ c, φ (uSL c) = ψ (uSL c)) (hv : ∀ c, φ (vSL c) = ψ (vSL c)) : φ = ψ := by
+  apply MonoidHom.eq_of_eqOn_dense
+    (CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := K))
+  rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
+  · exact hu c
+  · exact hv c
+
+end CFSG.RankThree.Chevalley

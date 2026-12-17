@@ -27,7 +27,7 @@ theorem pRank_Suz_le :
     CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.Suz) ≤ 7 := by
   have hN : Nat.card NativeSporadic.Suz = 448345497600 := CFSG.Sporadic.Suz.card_Suz
   have : Finite NativeSporadic.Suz := Nat.finite_of_card_ne_zero (by rw [hN]; norm_num)
-  refine pRank_le_of_not_dvd (G := NativeSporadic.Suz) (k := 7) Nat.prime_three ?_
+  refine LocalAnalysis.RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card (G := NativeSporadic.Suz) (k := 7) Nat.prime_three ?_
   rw [hN]
   norm_num
 

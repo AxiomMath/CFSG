@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaExchange
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,18 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F112R
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem centralizer_zpowers_eq_singleton (t : G) :
-    Subgroup.centralizer (Subgroup.zpowers t : Set G) =
-      Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
-private theorem relIndex_cjSub {A B : Subgroup G} (g : G) :
-    (cjSub g A).relIndex (cjSub g B) = A.relIndex B := by
-  unfold cjSub
-  exact Subgroup.relIndex_map_map_of_injective A B (MulAut.conj g).injective
 
 omit [Finite G] in
 private theorem le_centralizer_conjClosure_of_conj {B Z H : Subgroup G}
@@ -150,7 +139,7 @@ theorem str86_two_equality_chain
       refine ⟨?_, hyU⟩
       have hy2 : y ^ 2 = 1 := by rw [hUe'.2 y hyU]
       have hEA : IsElemAbelian 2 (A ⊔ Subgroup.zpowers y) :=
-        IsElemAbelian.sup_of_commute hAe (isElemAbelian_zpowers hy2)
+        IsElemAbelian.sup_of_commute hAe (isElemAbelian_zpowers_of_pow_eq_one hy2)
           (fun a ha b hb =>
             Subgroup.mem_centralizer_iff.mp
               (Subgroup.zpowers_le.mpr hyC hb) a ha)
@@ -196,7 +185,7 @@ theorem str86_two_equality_chain
         exact IsElemAbelian.comm hAe hcA (hB0A hbb)
       exact hB0C.trans (Subgroup.centralizer_le_normalizer (C : Set G))
     have hsup : C.relIndex (B0 ⊔ C) = C.relIndex B0 :=
-      A4.relIndex_sup_eq_of_le_normalizer' hCN
+      relIndex_sup_of_le_normalizer_ctl hCN
     have hmul : C.relIndex (B0 ⊔ C) * (B0 ⊔ C).relIndex A = C.relIndex A :=
       Subgroup.relIndex_mul_relIndex C (B0 ⊔ C) A hCle hsupA
     have hle : (B0 ⊔ C).relIndex A ≤ B0.relIndex A :=
@@ -399,7 +388,7 @@ theorem str86_caseIIa_two_small_involution
     show (g⁻¹ * t1 * g) * (g⁻¹ * t1 * g) = 1
     calc (g⁻¹ * t1 * g) * (g⁻¹ * t1 * g) = g⁻¹ * (t1 * t1) * g := by group
       _ = 1 := by rw [ht1sq]; group
-  · rw [← centralizer_zpowers_eq_singleton]
+  · rw [← centralizer_zpowers']
     have hZp : cjSub g (Subgroup.zpowers (g⁻¹ * t1 * g)) = Subgroup.zpowers t1 := by
       rw [cjSub, MonoidHom.map_zpowers]
       congr 1
@@ -445,7 +434,7 @@ theorem str86_caseIIa_two_z1_series
   have hQ1S : Q1 L1 L2 S ≤ S := by
     conv_rhs => rw [hS1]
     exact le_sup_right
-  have hZ1S : Z1 L1 L2 S ≤ S := (omegaOneCenterOf_le (Q1 L1 L2 S)).trans hQ1S
+  have hZ1S : Z1 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans hQ1S
   have hZ1H : Z1 L1 L2 S ≤ L1 ⊔ S := hZ1S.trans le_sup_right
   have hZ1e : IsElemAbelian 2 (Z1 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
@@ -491,7 +480,7 @@ theorem str86_caseIIa_two_z1_series
   have htO' : t ∉ pCoreOf 2 (L1 ⊔ S) := by rwa [hpCore1]
   have hpow := pow_sq_le_relIndex_centralizer hqS hZ1pg hZ1H hser htH1 ht2' htO'
   have hpow2 : ((2 ^ k) ^ 2) ^ c ≤ (2 ^ k) ^ 2 := by
-    rw [centralizer_zpowers_eq_singleton] at hpow
+    rw [centralizer_zpowers'] at hpow
     exact hpow.trans hbound
   have hcle : c ≤ 1 := by
     have hb : 1 < (2 ^ k) ^ 2 := by

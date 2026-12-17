@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDInter
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.LemmaQ
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

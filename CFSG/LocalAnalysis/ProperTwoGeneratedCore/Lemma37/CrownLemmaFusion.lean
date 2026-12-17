@@ -33,7 +33,7 @@ theorem exists_pow_eq_one_mem_normalizer_not_mem [Finite G] {p : ℕ} [Fact p.Pr
     omega
   have : Group.IsNilpotent P := P.isPGroup.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent _ (lt_top_iff_ne_top.2 hne)
-  obtain ⟨x, hxN, hxE⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxE⟩ := exists_mem_notMem_of_lt hlt
   have hxN' : (x : K) ∈ Subgroup.normalizer ((E.subgroupOf K : Subgroup K) : Set K) := by
     rw [← Subgroup.subgroupOf_normalizer_eq hP] at hxN
     exact Subgroup.mem_subgroupOf.1 hxN

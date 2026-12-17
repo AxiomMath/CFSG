@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.AGLEmbedding.RankOneAutomizer
 import CFSG.LocalAnalysis.RankThreeTheoremC.OuterExtraspecial
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_mem_inf_not_mem_centralizer (R : Sylow p X) {K : Subgroup X} [K.N
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp (orderOf_dvd_of_pow_eq_one hxm)
     rw [hj, Nat.Prime.factorization_pow (Fact.out : p.Prime)]
     simp
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup R hQ
+  obtain ⟨g, hg⟩ := LieType.BorelTits.exists_conj_mem_sylow R hQ
   refine ⟨g⁻¹ * x * g, ⟨hg _ (Subgroup.mem_zpowers _), ?_⟩, fun hC => ?_⟩
   · simpa using ‹K.Normal›.conj_mem (x : X) x.2 g⁻¹
   · have hxC : (x : X) ∈ Subgroup.centralizer (K : Set X) := by
@@ -96,7 +98,7 @@ theorem three_le_pRank_mulAut_of_inf_sup_le (R : Sylow p X) {K : Subgroup X} [K.
   have hEC := inf_centralizer_eq_center_map_of_omega hER hEexp hEZ hz hC
   set ρ : X →* MulAut K := MulAut.conjNormal (H := K) with hρ
   have hker : ρ.ker = Subgroup.centralizer (K : Set X) :=
-    CFSG.AGLEmbedding.ker_conjNormal_eq_centralizer K
+    ker_conjNormal K
   have hAel : IsElemAbelian p (E.map ρ) :=
     CFSG.AGLEmbedding.isElemAbelian_map_conjNormal hEexp hEC e
   have hAcard : Nat.card (E.map ρ) = p ^ 2 := CFSG.AGLEmbedding.card_map_conjNormal hEcard hEC e
@@ -113,7 +115,7 @@ theorem three_le_pRank_mulAut_of_inf_sup_le (R : Sylow p X) {K : Subgroup X} [K.
         Set (MulAut K)) := by
     rintro _ ⟨r, hr, rfl⟩
     exact Subgroup.le_normalizer_map ρ
-      ⟨r, le_normalizer_inf_of_normal_right (R : Subgroup X) K hr, rfl⟩
+      ⟨r, le_normalizer_inf_normal (R : Subgroup X) K hr, rfl⟩
   obtain ⟨y, hyS, hyp, hyc⟩ := exists_orderOf_eq_prime_commute (R.isPGroup.map ρ)
     (Subgroup.map_mono inf_le_left) hSn hSne
   obtain ⟨w, ⟨-, hwK⟩, hwy⟩ := Subgroup.mem_map.mp hyS

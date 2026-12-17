@@ -73,11 +73,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem kgFieldCompContExcAux_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
-
 private noncomputable def kgFieldCompContExcAux_fixEquiv {R : Type} [Group R]
     (φ u f : MulAut R) (hφ : φ = u * f * u⁻¹) :
     MonoidHom.eqLocus (φ : R →* R) (MonoidHom.id R) ≃* ↥(ggFixSub f) where
@@ -131,7 +126,7 @@ theorem kgFieldCompCont_E6Three {lab : LargeEvenLabel} (hlab : LargeEvenInLambda
     exact eQ.isSimpleGroup
   have hRnab : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false),
       a * b ≠ b * a :=
-    kgFieldCompContExcAux_nonabelian eQ.symm hq.2.2
+    exists_noncomm_of_mulEquiv' eQ.symm hq.2.2
   obtain ⟨f', hf'F, u', hu'I, hord', heq⟩ :=
     hconj hRsimple hRnab u hu f hf hufI hufp
   have hφu' : φ = u' * f' * u'⁻¹ := hφeq.trans heq
@@ -153,9 +148,9 @@ theorem kgFieldCompCont_E6Three {lab : LargeEvenLabel} (hlab : LargeEvenInLambda
   have hDerSimple : IsSimpleGroup ↥(ggFixDer f') := eDerR.isSimpleGroup
   have hR₀nab : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) k false),
       a * b ≠ b * a :=
-    kgFieldCompContExcAux_nonabelian eQ₀.symm hq₀.2.2
+    exists_noncomm_of_mulEquiv' eQ₀.symm hq₀.2.2
   have hDerNab : ∃ a b : ↥(ggFixDer f'), a * b ≠ b * a :=
-    kgFieldCompContExcAux_nonabelian eDerR.symm hR₀nab
+    exists_noncomm_of_mulEquiv' eDerR.symm hR₀nab
   let C : Subgroup (LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false)) :=
     MonoidHom.eqLocus (φ : LargeEvenCenterQuot
         (LargeEvenChevH (LargeEvenCartanE 6) K false) →*
@@ -174,10 +169,10 @@ theorem kgFieldCompCont_E6Three {lab : LargeEvenLabel} (hlab : LargeEvenInLambda
   let eJ₀ : ↥J₀ ≃* ↥⁅C, C⁆ := MulEquiv.subgroupCongr hJ₀eq
   have : IsSimpleGroup ↥J₀ := eJ₀.isSimpleGroup
   have hnabJ : ∃ a b : ↥J₀, a * b ≠ b * a :=
-    kgFieldCompContExcAux_nonabelian eJ₀.symm
-      (kgFieldCompContExcAux_nonabelian eJiso.symm hDerNab)
+    exists_noncomm_of_mulEquiv' eJ₀.symm
+      (exists_noncomm_of_mulEquiv' eJiso.symm hDerNab)
   have hcenterJ : Subgroup.center ↥J₀ = ⊥ :=
-    CFSG.ComponentClassification.ExcSelector.center_eq_bot_of_isSimpleGroup' hnabJ
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabJ
   let eCent : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* ↥J₀ :=
     (QuotientGroup.quotientMulEquivOfEq hcenterJ).trans QuotientGroup.quotientBot
   let eFull : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃*
@@ -222,7 +217,7 @@ theorem kgFieldCompCont_twE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Lar
       CFSG.Blueprint.Chevalley.TwistTag.E6 K σ hperfG).1
   have hcenterG : Subgroup.center (CFSG.LieType.Chevalley.graphFixedRootGroup
       CFSG.Blueprint.Chevalley.TwistTag.E6 K σ.toRingHom) = ⊥ :=
-    CFSG.ComponentClassification.ExcSelector.center_eq_bot_of_isSimpleGroup' hnaSub
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnaSub
   have eSub : ↥⁅CFSG.Blueprint.twistedFixedGroup CFSG.Blueprint.Chevalley.TwistTag.E6 K
       σ.toRingHom, CFSG.Blueprint.twistedFixedGroup CFSG.Blueprint.Chevalley.TwistTag.E6 K
       σ.toRingHom⁆ ≃* ↥(CFSG.LieType.Chevalley.graphFixedRootGroup
@@ -242,7 +237,7 @@ theorem kgFieldCompCont_twE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Lar
       (LargeEvenTwistedH (LargeEvenCartanE 6) K LargeEvenRhoE6 n)) := eR.isSimpleGroup
   have hRnab : ∃ a b : LargeEvenCenterQuot
       (LargeEvenTwistedH (LargeEvenCartanE 6) K LargeEvenRhoE6 n), a * b ≠ b * a :=
-    kgFieldCompContExcAux_nonabelian (eR.trans eD).symm hnaSub
+    exists_noncomm_of_mulEquiv' (eR.trans eD).symm hnaSub
   intro φ hφ hφI hφp J₀ hJ₀
   obtain ⟨u, hu, f, hf, hφeq⟩ := hφ
   have hufI : u * f ∉ LargeEvenChevIDImage (LargeEvenCartanE 6) K
@@ -289,11 +284,11 @@ theorem kgFieldCompCont_twE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Lar
   let eJ₀ : ↥J₀ ≃* ↥⁅C, C⁆ := MulEquiv.subgroupCongr hJ₀eq
   have : IsSimpleGroup ↥J₀ := eJ₀.isSimpleGroup
   have hnabJ : ∃ a b : ↥J₀, a * b ≠ b * a :=
-    kgFieldCompContExcAux_nonabelian eJ₀.symm
-      (kgFieldCompContExcAux_nonabelian eJiso.symm
-        (kgFieldCompContExcAux_nonabelian θ₀.symm hR₀nab))
+    exists_noncomm_of_mulEquiv' eJ₀.symm
+      (exists_noncomm_of_mulEquiv' eJiso.symm
+        (exists_noncomm_of_mulEquiv' θ₀.symm hR₀nab))
   have hcenterJ : Subgroup.center ↥J₀ = ⊥ :=
-    CFSG.ComponentClassification.ExcSelector.center_eq_bot_of_isSimpleGroup' hnabJ
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabJ
   let eCent : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* ↥J₀ :=
     (QuotientGroup.quotientMulEquivOfEq hcenterJ).trans QuotientGroup.quotientBot
   let eFull : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* LargeEvenCenterQuot

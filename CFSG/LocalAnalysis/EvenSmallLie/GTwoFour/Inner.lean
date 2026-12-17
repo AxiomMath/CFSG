@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.Standard
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.CoverRoots
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.TwoToOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 
@@ -37,7 +42,7 @@ theorem exists_eq_map_conj_posU
   obtain ⟨Q, hPQ⟩ := hP2.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (adjointGroup .G2 K) U₀ Q
   have hQ : (Q : Subgroup (adjointGroup .G2 K)) = (posU K).map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, coe_smul_sylow_eq_map, hU₀]
+    rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj, hU₀]
   have hcardQ : Nat.card (Q : Subgroup (adjointGroup .G2 K)) = 2 ^ 12 := by
     rw [hQ, card_map_of_injective (MulAut.conj g).injective, card_posU hK]
   exact ⟨g, (eq_of_le_of_card_ge hPQ (by rw [hcardQ, hcard])).trans hQ⟩
@@ -124,7 +129,7 @@ theorem card_sq_lt
   refine ⟨?_, ?_⟩
   ·
     calc Nat.card {s : S // s * s = a}
-        ≤ Nat.card {s : S // π s * π s = π a} := card_subtype_le_of_imp fun s hs => by
+        ≤ Nat.card {s : S // π s * π s = π a} := OddStandard.SmallF3.Omega.sec12J_card_subtype_le fun s hs => by
           rw [← map_mul, ← hs]; rfl
       _ ≤ 2 * Nat.card {q // q ∈ P ∧ q * q = π a} :=
           card_le_two_mul hπ hz S (fun q => q * q = π a)
@@ -140,7 +145,7 @@ theorem card_sq_lt
           exact Nat.mul_le_mul_left 2 (le_card_isConj_rootX_v hK)
       _ ≤ Nat.card {s : S // IsConj (π s) (rootX rootV 1)} :=
           two_mul_card_le hz hz1 S hzS (fun q => IsConj q (rootX rootV 1))
-      _ ≤ Nat.card {s : S // s * s = ⟨z, hzS⟩} := card_subtype_le_of_imp fun s hs =>
+      _ ≤ Nat.card {s : S // s * s = ⟨z, hzS⟩} := OddStandard.SmallF3.Omega.sec12J_card_subtype_le fun s hs =>
           Subtype.ext (hF2 s hs)
 
 end Count
@@ -184,21 +189,6 @@ theorem commutator_comap_le_centralizer (hker : ∀ k, π k = 1 → k ∈ center
 end Preimage
 
 namespace Setup
-
-theorem centralizer_conj {X : Type*} [Group X] (k x : X) :
-    centralizer {k * x * k⁻¹} = (centralizer {x}).map (MulAut.conj k).toMonoidHom := by
-  ext w
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  change w * (k * x * k⁻¹) = k * x * k⁻¹ * w ↔ k⁻¹ * w * k * x = x * (k⁻¹ * w * k)
-  constructor
-  · intro h
-    calc k⁻¹ * w * k * x = k⁻¹ * (w * (k * x * k⁻¹)) * k := by group
-      _ = k⁻¹ * (k * x * k⁻¹ * w) * k := by rw [h]
-      _ = x * (k⁻¹ * w * k) := by group
-  · intro h
-    calc w * (k * x * k⁻¹) = k * (k⁻¹ * w * k * x) * k⁻¹ := by group
-      _ = k * (x * (k⁻¹ * w * k)) * k⁻¹ := by rw [h]
-      _ = k * x * k⁻¹ * w := by group
 
 end Setup
 
@@ -253,7 +243,7 @@ theorem eq_t_of_isConj
   obtain ⟨k, hk⟩ := isConj_iff.1 hconj.symm
   set Z : Subgroup (adjointGroup .G2 K) := centralizer {S.π yL} with hZdef
   have hZ : Z = (centralizer {rootX rootC (1 : K)}).map (MulAut.conj k).toMonoidHom := by
-    rw [hZdef, ← hk, Setup.centralizer_conj]
+    rw [hZdef, ← hk, Assembly.Dichotomy.centralizer_conj_eq]
   have hZperf : ⁅Z, Z⁆ = Z := by
     rw [hZ, ← map_commutator, commutator_centralizer_rootX_c S.card_field]
   obtain ⟨m₀, hm₀⟩ := S.π_surjective (k * rootX rootV 1 * k⁻¹)

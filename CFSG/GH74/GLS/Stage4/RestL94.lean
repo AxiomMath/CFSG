@@ -83,20 +83,6 @@ theorem Ch6Notation.A_true : D.A true = D.X₁' := by simp [Ch6Notation.A]
 theorem Ch6Notation.B_false : D.B false = D.X₂ := by simp [Ch6Notation.B]
 theorem Ch6Notation.B_true : D.B true = D.X₂' := by simp [Ch6Notation.B]
 
-theorem Ch6Basics.A_le (h : Ch6Basics D) (b : Bool) : D.A b ≤ D.K₁ := by
-  cases b
-  · rw [Ch6Notation.A_false, h.K₁_eq]
-    exact le_sup_left
-  · rw [Ch6Notation.A_true, h.K₁_eq]
-    exact le_sup_right
-
-theorem Ch6Basics.B_le (h : Ch6Basics D) (b : Bool) : D.B b ≤ D.K₂ := by
-  cases b
-  · rw [Ch6Notation.B_false, h.K₂_eq]
-    exact le_sup_left
-  · rw [Ch6Notation.B_true, h.K₂_eq]
-    exact le_sup_right
-
 theorem Ch6Basics.hInv_A (h : Ch6Basics D) (b : Bool) : HInv D.H (D.A b) := by
   cases b
   · rw [Ch6Notation.A_false]
@@ -118,13 +104,6 @@ theorem Ch6Basics.A_ne_bot (h : Ch6Basics D) (b : Bool) : D.A b ≠ ⊥ := by
     exact ne_bot_of_card (by omega) h.card_X₁
   · rw [Ch6Notation.A_true]
     exact ne_bot_of_card (by omega) h.card_X₁'
-
-theorem Ch6Basics.A_exp (h : Ch6Basics D) (b : Bool) : ∀ x ∈ D.A b, x ^ D.p = 1 := by
-  cases b
-  · rw [Ch6Notation.A_false]
-    exact h.X₁_exp
-  · rw [Ch6Notation.A_true]
-    exact h.X₁'_exp
 
 theorem Ch6PreP.A_inv (h : Ch6PreP D) (b : Bool) : ∀ x ∈ D.A b, D.u * x * D.u⁻¹ = x⁻¹ := by
   cases b

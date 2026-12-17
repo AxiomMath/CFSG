@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4KInter
 public import CFSG.Quasithin.EmptyFaithful.SBc16GAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -78,7 +81,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem S_le_normalizer_Csub (c : P4Ctx T Mc M H B₀ I X)
     (hXI : I ≤ Subgroup.normalizer (X : Set G)) :
     sOf152 T Mc M B₀ ≤ Subgroup.normalizer (Csub H X : Set G) := fun _ hs =>
-  mem_normalizer_sup (mem_normalizer_K0 (S_le_normalizer_X c hXI hs) (S_le_normalizer_K c hs))
+  mem_normalizer_sup_of_mem (mem_normalizer_K0 (S_le_normalizer_X c hXI hs) (S_le_normalizer_K c hs))
     (S_le_normalizer_Q c hs)
 
 theorem exists_mem_K0_of_E (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.normalizer (X : Set G))
@@ -86,7 +89,7 @@ theorem exists_mem_K0_of_E (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.n
     (hE9 : Nat.card E = 3 ^ 2) : ∃ x ∈ E, x ≠ 1 ∧ x ∈ K0 X (oTwoUpper H) := by
   have hEN : E ≤ Subgroup.normalizer (X : Set G) := hEK.trans (K_le_normalizer_X c hXI)
   let ρ : ↥E →* MulAut (OTwoQuot X) := (SBc16.actHom X).comp (Subgroup.inclusion hEN)
-  have h1 := SBc16.card_eq_card_range_mul_card_ker ρ
+  have h1 := ClassicalInvolution.RouteD.Gaps.card_eq_range_mul_ker ρ
   have h2 : Nat.card ρ.range ∣ 336 := by
     rw [← card_mulAut_quot_X hq]
     exact Subgroup.card_subgroup_dvd_card _
@@ -145,7 +148,7 @@ theorem not_mem_Csub (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.normali
     refine eq_one_of_central_quot_X hq fun t => ?_
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective t
     exact (mk_commute_iff ⟨k₀ * o, heX⟩ ⟨x, hx⟩).2 (hcomm x hx)
-  exact B.false_of_orderOf_three_mem (pCoreOf_isPGroup 2 X)
+  exact false_of_orderOf_three_mem (pCoreOf_isPGroup 2 X)
     ((mk_eq_one_iff_mem_pCoreOf ⟨k₀ * o, heX⟩).1 hcentral) he3
 
 theorem relIndex_Csub (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.normalizer (X : Set G))
@@ -160,7 +163,7 @@ theorem relIndex_Csub (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.normal
     intro h1
     have hle := Subgroup.relIndex_eq_one.1 h1
     have hxC : x ∈ pCoreOf 2 (oTwoUpper H) := hle (Subgroup.mem_sup_left hxK0)
-    exact B.false_of_orderOf_three_mem (pCoreOf_isPGroup 2 _) hxC
+    exact false_of_orderOf_three_mem (pCoreOf_isPGroup 2 _) hxC
       (orderOf_eq_prime (hE.2 x hxE) hx1)
   have hb : (Csub H X).relIndex (oTwoUpper H) ≠ 1 := by
     intro h1

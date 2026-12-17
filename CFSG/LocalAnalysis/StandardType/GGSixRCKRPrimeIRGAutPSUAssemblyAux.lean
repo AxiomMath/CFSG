@@ -142,7 +142,7 @@ theorem irgUM_longRootHom_map_entrywise {F : Type} [Field F] {σ : F ≃+* F}
     ext p q
     rw [coe_suCongr, Unitary.coe_longRootHom, Unitary.coe_longRootHom]
     simpa [Matrix.map_apply] using
-      (congrFun (congrFun (irgU_map_longRootMatrix (F := F) (n := n) φ i (z.toAdd : F)) p) q).symm
+      (congrFun (congrFun (OrdPGraph.map_longRootMatrix (F := F) (n := n) φ i (z.toAdd : F)) p) q).symm
   have hle' : (longRootHom σ hi).range.map
       (suCongr φ.symm hφ' n).toMonoidHom ≤
       (longRootHom σ hi).range := by
@@ -157,7 +157,7 @@ theorem irgUM_longRootHom_map_entrywise {F : Type} [Field F] {σ : F ≃+* F}
     rw [coe_suCongr, Unitary.coe_longRootHom, Unitary.coe_longRootHom]
     simpa [Matrix.map_apply] using
       (congrFun (congrFun
-        (irgU_map_longRootMatrix (F := F) (n := n) φ.symm i (z.toAdd : F)) p) q).symm
+        (OrdPGraph.map_longRootMatrix (F := F) (n := n) φ.symm i (z.toAdd : F)) p) q).symm
   apply le_antisymm hle
   intro x hx
   have hx' : (suCongr φ.symm hφ' n) x ∈

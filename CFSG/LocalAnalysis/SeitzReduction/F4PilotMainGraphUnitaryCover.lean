@@ -9,7 +9,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.LieType.CurtisTits.Adjoint
 public import CFSG.LieType.Ree.LargeReeEightTorus
@@ -48,7 +47,6 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.Sporadic.Schreier.TitsIso
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -62,7 +60,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -75,6 +72,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,7 +143,7 @@ theorem exists_su7_cover_neighbourCore {t : G} {f : ℕ} (hw : F4Work L K t f) (
     rcases hS with ⟨-, -, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact h
     all_goals exact absurd h0 (by norm_num)
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (f := 2 * f) (by rw [hF, ← pow_mul,
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow (f := 2 * f) (by rw [hF, ← pow_mul,
     mul_comm])
   set M := StatedSU 7 (2 ^ f) F
   set π : M →* StatedProj M := QuotientGroup.mk' ((StatedScalars (Fin 7) F).subgroupOf M)
@@ -165,7 +165,7 @@ theorem exists_su7_cover_neighbourCore {t : G} {f : ℕ} (hw : F4Work L K t f) (
     have hg₀ : Φ₀ g = 1 := (neighbourCore e N).subtype_injective (by rw [map_one]; exact hg)
     have h1 := hΦ₀ g
     rw [hg₀, map_one, eq_comm, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact statedScalars_subgroupOf_le_center M h1
+    exact HardMathSupport.Solomon.Coordinator.VacAut.scalars_subgroupOf_le_center M h1
 
 end Neighbour
 

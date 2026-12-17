@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.ExcCensus.Core
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofBCDExt
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -67,12 +68,13 @@ private theorem cartanOf_eq_C (n : ℕ) : cartanOf 2 n = CartanMatrix.C n := by
     CartanMatrix.C n (Fin.cast h i) (Fin.cast h j)
   simp only [Chk.cartanN, CartanMatrix.C, Matrix.of_apply, Fin.ext_iff, Fin.val_cast]
 
-private theorem cartanOf_eq_D (n : ℕ) : cartanOf 3 n = CartanMatrix.D n := by
+private theorem cartanOf_eq_D (n : ℕ) :
+    cartanOf 3 n = (CartanMatrix.D n).submatrix Fin.rev Fin.rev := by
   ext i j
   have h : Chk.rkN 3 n = n := rfl
   show Chk.cartanN 3 n (i : ℕ) (j : ℕ) =
-    CartanMatrix.D n (Fin.cast h i) (Fin.cast h j)
-  simp only [Chk.cartanN, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_cast]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev (Fin.cast h i) (Fin.cast h j)
+  simp only [Chk.cartanN, D_apply', Fin.val_cast]
 
 private theorem cartanOf_eq_E6 (n : ℕ) : cartanOf 4 n = CartanMatrix.E 6 := by
   ext i j
@@ -117,8 +119,9 @@ theorem ggIntCartan_coxOf {tc n : ℕ} (h : Chk.validN tc n = true) :
   · rw [cartanOf_eq_G2]; exact ggIntCartan_G₂
   · simp [Chk.validN] at h
 
-theorem cartanOf_D (n : ℕ) (i j : Fin n) : cartanOf 3 n i j = CartanMatrix.D n i j := by
-  simp only [cartanOf, Chk.cartanN, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+theorem cartanOf_D (n : ℕ) (i j : Fin n) :
+    cartanOf 3 n i j = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j := by
+  simp only [cartanOf, Chk.cartanN, D_apply']
 
 theorem cartanOf_E (n : ℕ) (i j : Fin 6) : cartanOf 4 n i j = CartanMatrix.E 6 i j := by
   simp only [cartanOf, Chk.cartanN, CartanMatrix.E, Matrix.of_apply, Fin.ext_iff]

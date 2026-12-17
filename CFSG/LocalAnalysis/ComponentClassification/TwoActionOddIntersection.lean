@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorInvolutions
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,16 +9,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 namespace CFSG.ComponentClassification.TwoActionOddIntersection
-
-theorem two_in_odd_eq_bot {G : Type*} [Group G] [Finite G]
-    (twoSubgroup oddSubgroup : Subgroup G) (htwo : IsPGroup 2 twoSubgroup)
-    (hodd : Odd (Nat.card oddSubgroup)) (hle : twoSubgroup ≤ oddSubgroup) :
-    twoSubgroup = ⊥ := by
-  apply twoSubgroup.eq_bot_iff_card.mpr
-  have htwoOdd := hodd.of_dvd_nat (Subgroup.card_dvd_of_le hle)
-  rcases htwo.card_eq_or_dvd with hone | hdivides
-  · exact hone
-  · exact (htwoOdd.not_two_dvd_nat hdivides).elim
 
 theorem commutator_le_core {G : Type*} [Group G] [Finite G]
     (first second overgroup twoSubgroup : Subgroup G)

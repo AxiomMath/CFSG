@@ -88,8 +88,8 @@ theorem rk_fix_reflection₂_le (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W 
   have hinf : F ⊓ F' = ⊥ := by
     rw [eq_bot_iff]
     rintro w ⟨hwF, f, hf, rfl⟩
-    have hxf : x f = f := mem_fixV_zpowers_iff.mp hf.2
-    have hxw : x (S.a₂ f) = S.a₂ f := mem_fixV_zpowers_iff.mp hwF.2
+    have hxf : x f = f := mem_fixV_zpowers_iff_apply.mp hf.2
+    have hxw : x (S.a₂ f) = S.a₂ f := mem_fixV_zpowers_iff_apply.mp hwF.2
     have hw2 : S.a₂ f ∈ S.W₂ := hF'le ⟨f, hf, rfl⟩
     have hfix2 : (S.a₂ * S.a₂) (S.a₂ f) = S.a₂ f := by
       rw [← hrel]
@@ -97,7 +97,7 @@ theorem rk_fix_reflection₂_le (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W 
       rw [hxw]
       show S.a₂ (x (S.a₂⁻¹ (S.a₂ f))) = S.a₂ f
       rw [MulAut.inv_apply_self, hxf]
-    have hmem : S.a₂ f ∈ fixV (Subgroup.zpowers (S.a₂ * S.a₂)) := mem_fixV_zpowers_iff.mpr hfix2
+    have hmem : S.a₂ f ∈ fixV (Subgroup.zpowers (S.a₂ * S.a₂)) := mem_fixV_zpowers_iff_apply.mpr hfix2
     have h6 : S.a₂ = (S.a₂ * S.a₂) ^ 3 := by
       have h5 : S.a₂ ^ 5 = 1 := S.a₂_pow (Or.inr rfl)
       have h66 : S.a₂ ^ 6 = S.a₂ := by rw [pow_succ, h5, one_mul]
@@ -107,7 +107,7 @@ theorem rk_fix_reflection₂_le (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W 
       have := mem_fixV.mp hmem ((S.a₂ * S.a₂) ^ 3) (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 3)
       rwa [← h6] at this
     have hbot : S.a₂ f ∈ S.W₂ ⊓ fixV (Subgroup.zpowers S.a₂) :=
-      ⟨hw2, mem_fixV_zpowers_iff.mpr hfix1⟩
+      ⟨hw2, mem_fixV_zpowers_iff_apply.mpr hfix1⟩
     rw [S.fixV_inf_a₂ (Or.inr rfl) hW] at hbot
     exact hbot
   have hcardF' : rk F' = rk F := by

@@ -11,6 +11,7 @@ import CFSG.Walter.AStar.Subnormal
 import CFSG.LieType.BorelTits.Basic
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -133,7 +134,7 @@ theorem concl_of_projectiveSL
   subst hp
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hk : Nat.card F4 = 4 := CFSG.RankThree.PartTwo.KFacts.L34.card_galoisField_two_two
+  have hk : Nat.card F4 = 4 := card_galoisField_two_two
   have hσ : ∀ a : F4, frobeniusEquiv F4 2 a = a ^ 2 := fun a => frobeniusEquiv_apply F4 2 a
   have hLc : commutator ↥L = ⊤ := hL.1.1.commutator_eq_top
   set β := CFSG.RankThree.PartTwo.KFacts.L34.betaAut (frobeniusEquiv F4 2) with hβ

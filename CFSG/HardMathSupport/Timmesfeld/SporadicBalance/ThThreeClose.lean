@@ -3,9 +3,15 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThThree
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThLocalSound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PrimeCommute
-public import Certificates.Certificate13650
 public import Certificates.Certificate13651
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.ThLocal.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,50 +24,6 @@ open scoped Pointwise
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_centralizer (d a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj d).toMonoidHom =
-      Subgroup.centralizer ({d * a * d⁻¹} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    calc d * x * d⁻¹ * (d * a * d⁻¹) = d * (x * a) * d⁻¹ := by group
-      _ = d * (a * x) * d⁻¹ := by rw [hx]
-      _ = d * a * d⁻¹ * (d * x * d⁻¹) := by group
-  · intro hy
-    refine ⟨d⁻¹ * y * d, ?_, by group⟩
-    calc d⁻¹ * y * d * a = d⁻¹ * (y * (d * a * d⁻¹)) * d := by group
-      _ = d⁻¹ * ((d * a * d⁻¹) * y) * d := by rw [hy]
-      _ = a * (d⁻¹ * y * d) := by group
-
-theorem map_conj_le_centralizer {K : Subgroup G} {a : G} (d : G)
-    (hK : K ≤ Subgroup.centralizer ({a} : Set G)) :
-    K.map (MulAut.conj d).toMonoidHom ≤ Subgroup.centralizer ({d * a * d⁻¹} : Set G) := by
-  rw [← map_conj_centralizer]
-  exact Subgroup.map_mono hK
-
-theorem card_map_conj (K : Subgroup G) (d : G) :
-    Nat.card (K.map (MulAut.conj d).toMonoidHom) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj d).injective
-
-theorem isElemAbelian_map_conj {p : ℕ} {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E)
-    (d : G) : CFSG.Open.IsElemAbelian p (E.map (MulAut.conj d).toMonoidHom) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
-theorem centralizer_sq_eq {z : G} (hz : z ^ 3 = 1) :
-    Subgroup.centralizer ({z ^ 2} : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  apply le_antisymm
-  · intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    have hz4 : z = (z ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hz, one_mul, pow_one]
-    rw [hz4]
-    exact ((Commute.pow_right (show Commute y (z ^ 2) from hy) 2)).eq
-  · intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    exact ((Commute.pow_right (show Commute y z from hy) 2)).eq
 
 @[expose] def ResAt (s : G) : Prop :=
   (∃ P : Subgroup G, P ≤ Subgroup.centralizer ({s} : Set G) ∧ IsPGroup 3 P ∧
@@ -77,16 +39,16 @@ theorem resAt_of_isConj {s t : G} (hst : IsConj s t) (ht : ResAt t) : ResAt s :=
   obtain ⟨⟨P, hPt, hP, hP7⟩, hA⟩ := ht
   refine ⟨⟨P.map (MulAut.conj d).toMonoidHom, ?_, hP.map _, ?_⟩, fun q hq hq5 hqs => ?_⟩
   · rw [← hd]
-    exact map_conj_le_centralizer d hPt
+    exact GH74.GLS.Stage2.Bender.Thm2.IVK812.map_conj_le_centralizer d hPt
   · rw [card_map_conj]
     exact hP7
   · have hqt : q ∣ Nat.card (Subgroup.centralizer ({t} : Set G)) := by
-      rw [← hd, card_centralizer_conj] at hqs
+      rw [← hd, natCard_centralizer_conj] at hqs
       exact hqs
     obtain ⟨A, hAt, hAe, hA9, hAx⟩ := hA q hq hq5 hqt
-    refine ⟨A.map (MulAut.conj d).toMonoidHom, ?_, isElemAbelian_map_conj hAe d, ?_, ?_⟩
+    refine ⟨A.map (MulAut.conj d).toMonoidHom, ?_, StandardType.GGSFCore.isElemAbelian_map_conj hAe d, ?_, ?_⟩
     · rw [← hd]
-      exact map_conj_le_centralizer d hAt
+      exact GH74.GLS.Stage2.Bender.Thm2.IVK812.map_conj_le_centralizer d hAt
     · rw [card_map_conj]
       exact hA9
     · rintro _ ⟨x, hx, rfl⟩ hx1
@@ -98,25 +60,11 @@ theorem resAt_of_isConj {s t : G} (hst : IsConj s t) (ht : ResAt t) : ResAt s :=
           Subgroup.centralizer ({x} : Set G)).map (MulAut.conj d).toMonoidHom =
           Subgroup.centralizer ({s} : Set G) ⊓
             Subgroup.centralizer ({(MulAut.conj d).toMonoidHom x} : Set G) := by
-        rw [Subgroup.map_inf _ _ _ (MulAut.conj d).injective, map_conj_centralizer,
-          map_conj_centralizer, hd]
+        rw [Subgroup.map_inf _ _ _ (MulAut.conj d).injective, map_conj_cen,
+          map_conj_cen, hd]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← e, card_map_conj] at hdvd
       exact hdvd
-
-theorem exists_conj_mem_sylow_three [Finite G] (P : Sylow 3 G) {s : G} (hs : orderOf s = 3) :
-    ∃ g : G, g * s * g⁻¹ ∈ (P : Subgroup G) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hsP : IsPGroup 3 (Subgroup.zpowers s) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs, pow_one])
-  obtain ⟨R, hR⟩ := hsP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G R P
-  refine ⟨g, ?_⟩
-  have h1 : s ∈ (R : Subgroup G) := hR (Subgroup.mem_zpowers s)
-  have h2 := Subgroup.smul_mem_pointwise_smul s (MulAut.conj g) (R : Subgroup G) h1
-  have h3 : ((g • R : Sylow 3 G) : Subgroup G) = MulAut.conj g • (R : Subgroup G) := rfl
-  rw [← h3, hg] at h2
-  simpa [MulAut.smul_def] using h2
 
 end Conj
 
@@ -176,7 +124,7 @@ theorem not_dvd_card_centralizer_zJ {q : ℕ} (hq : q.Prime)
 theorem thThreeResidual_holds :
     ThThreeResidual := by
   have := finite_J
-  obtain ⟨Q, hQ, -, hz3, hQz, ⟨u, hu, huz⟩, hloc⟩ := Certificates.certificate13650
+  obtain ⟨Q, hQ, -, hz3, hQz, ⟨u, hu, huz⟩, hloc⟩ := CertificateChecks.KernelThLocal.th_local13650
   have hnd : ∀ q : ℕ, q.Prime → 5 ≤ q →
       ¬ q ∣ Nat.card (Subgroup.centralizer ({zJ} : Set ↥CFSG.Sporadic.Th.J)) :=
     fun q hq hq5 => not_dvd_card_centralizer_zJ hq hq5 hQ hQz hu huz
@@ -185,8 +133,8 @@ theorem thThreeResidual_holds :
   let QS : Sylow 3 ↥CFSG.Sporadic.Th.J := Sylow.ofCard Q hsyl
   intro s hs
   show ResAt s
-  obtain ⟨g, hsQ⟩ := exists_conj_mem_sylow_three QS hs
-  have hs' : orderOf (g * s * g⁻¹) = 3 := by rw [orderOf_conj_eq]; exact hs
+  obtain ⟨g, hsQ⟩ := exists_conj_mem_sylow_three' QS hs
+  have hs' : orderOf (g * s * g⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux]; exact hs
   obtain ⟨t, hst, hPt, E, hEt, hEe, hE9, hEz⟩ := hloc _ hsQ hs'
   have hs_t : IsConj s t := (isConj_iff.2 ⟨g, rfl⟩).trans hst
   have hEe' : CFSG.Open.IsElemAbelian 3 E := hEe
@@ -199,10 +147,10 @@ theorem thThreeResidual_holds :
       hdvd.trans (Subgroup.card_dvd_of_le inf_le_right)
     rcases hEz x hx hx1 with hxz | hxz
     · obtain ⟨c, hc⟩ := isConj_iff.1 hxz.symm
-      rw [← hc, card_centralizer_conj] at hdx
+      rw [← hc, natCard_centralizer_conj] at hdx
       exact hnd q hq hq5 hdx
     · obtain ⟨c, hc⟩ := isConj_iff.1 hxz.symm
-      rw [← hc, card_centralizer_conj, centralizer_sq_eq hz3] at hdx
+      rw [← hc, natCard_centralizer_conj, centralizer_sq_eq hz3] at hdx
       exact hnd q hq hq5 hdx
 
 theorem sporadicOPrimeHolds_Th_three :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,7 @@ theorem le_perfectCore_of_le_commutator {M : Type} [Group M] {Q P : Subgroup M} 
   have hQN : Q ≤ Subgroup.normalizer (CFSG.Quasithin.perfectCore P : Set M) :=
     hQP.trans (Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_perfectCore P))
   exact h.trans ((Subgroup.commutator_le).2 fun q hq p hp =>
-    G2.commutator_mem_of_normalizes (hQN hq) hp)
+    commutator_mem_of_normalizes (hQN hq) hp)
 
 theorem posUnipotent_le_perfectCore
     (hK4 : 4 ≤ Nat.card K) (i : Fin Tag.G2.rank) :

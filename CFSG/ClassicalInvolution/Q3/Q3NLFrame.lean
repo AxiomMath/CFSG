@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NLExact
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +33,7 @@ theorem FuzzyFrame3.exists_vertex (h : FuzzyFrame3 Ω A) : ∃ z, z ∈ fuzzyVer
 theorem isPGroup_zpowers_of_mem_isElemAbelian3 {B : Subgroup G} (hB : IsElemAbelian 2 B) {c : G}
     (hc : c ∈ B) : IsPGroup 2 (Subgroup.zpowers c) := by
   have hsq : c * c = 1 := by simpa only [pow_two] using hB.2 c hc
-  refine isPGroup_two_of_sq_eq_one fun x hx => ?_
+  refine isPGroup_two_of_sq fun x hx => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← (Commute.refl c).mul_zpow, hsq, one_zpow]
 
@@ -45,7 +46,7 @@ theorem IndepTriple3.fuzzyFrame3 (h : IndepTriple3 Ω) : ∃ A : Subgroup G, Fuz
   by_cases hji : j = i
   · subst hji
     exact (Subgroup.mem_centralizer_singleton_iff.mp
-      (isSubnormal_le (hmem j).2.subnormal hx)).symm
+      (IsSubnormal.le (hmem j).2.subnormal hx)).symm
   · exact (hcomm i j (Ne.symm hji) x hx _ (hmem j).2.mem).symm
 
 theorem FuzzyFrame3.conj (hΩ : ConjInvariant Ω) (h : FuzzyFrame3 Ω A) (g : G) :

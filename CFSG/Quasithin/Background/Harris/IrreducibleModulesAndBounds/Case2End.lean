@@ -135,16 +135,6 @@ theorem exists_algEquiv_galoisField_of_card (K : Type) [Ring K] [IsDomain K] [Fi
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact ⟨GaloisField.algEquivGaloisField 2 _ h⟩
 
-theorem endIsField_of_natCard {L : Subgroup (GLV V)} (hirr : IsIrr L ⊤) {e : ℕ}
-    (hcard : Nat.card (endCommutant L) = 2 ^ e) : EndIsField L e := by
-  have := endCommutant_nontrivial hirr
-  have := endCommutant_noZeroDivisors hirr
-  have : IsDomain (endCommutant L) := NoZeroDivisors.to_isDomain _
-  have : Finite (Module.End (ZMod 2) V) :=
-    Finite.of_injective (fun f : Module.End (ZMod 2) V => (f : V → V)) LinearMap.coe_injective
-  have : Finite (endCommutant L) := Subtype.finite
-  exact exists_algEquiv_galoisField_of_card (endCommutant L) hcard
-
 theorem centralizer_eq_center_of_card {L : Subgroup (GLV V)}
     (hF : Nat.card (endCommutant L) = 4) (hZ : Nat.card (Subgroup.center ↥L) = 3) :
     Subgroup.centralizer (L : Set (GLV V)) = (Subgroup.center ↥L).map L.subtype := by

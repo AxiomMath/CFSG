@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryAffineEightLinearStabilizer
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullCosetMiddleSubgroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -19,20 +21,12 @@ theorem finrank_symProd : finrank (ZMod 2) (↥(binarySymMatrices 3) × ZMod 2) 
   rw [Nat.card_prod, SymThreeCosetData.card_sym, Nat.card_zmod] at h
   exact Nat.pow_right_injective le_rfl (h.symm.trans (by norm_num : 64 * 2 = 2 ^ 7))
 
-theorem f2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 @[expose] def label (v : Fin 3 → ZMod 2) : binarySymMatrices 3 :=
   ⟨vecMulVec v v, MatrixExtension.vecMulVec_self_mem_binarySymMatrices v⟩
 
 theorem coe_label (v : Fin 3 → ZMod 2) :
     (label v : Matrix (Fin 3) (Fin 3) (ZMod 2)) = vecMulVec v v :=
   rfl
-
-theorem diag_vecMulVec_self (v : Fin 3 → ZMod 2) : symThreeDiag (vecMulVec v v) = v := by
-  funext k
-  exact symThree_zmod_mul_self (v k)
 
 theorem label_injective : Function.Injective label := fun u v h => by
   have h' := congrArg
@@ -79,8 +73,8 @@ theorem binaryOff_eq_label (i j : Fin 3) :
       vecMulVec (Pi.single i 1) (Pi.single i 1) + vecMulVec (Pi.single j 1) (Pi.single j 1)
   rw [MatrixExtension.vecMulVec_single_add_single, vecMulVec_single_single,
     vecMulVec_single_single]
-  have hi := binary_add_self (single i i (1 : ZMod 2))
-  have hj := binary_add_self (single j j (1 : ZMod 2))
+  have hi := mat_add_self (single i i (1 : ZMod 2))
+  have hj := mat_add_self (single j j (1 : ZMod 2))
   calc MatrixExtension.binaryOff i j
       = single i i 1 + single j j 1 + MatrixExtension.binaryOff i j +
           single i i 1 + single j j 1 - (single i i 1 + single i i 1) -
@@ -123,7 +117,7 @@ theorem prod_eq_top_of_label_mem {S : AddSubgroup (binarySymMatrices 3 × ZMod 2
     rw [Prod.mk_add_mk, add_zero, zero_add]
   rw [hx]
   refine add_mem (hB B) ?_
-  rcases f2_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact zero_mem S
   · exact h0
 
@@ -188,14 +182,14 @@ theorem affineAdd_label (a : Fin 3 → ZMod 2) (L : Matrix (Fin 3) (Fin 3) (ZMod
     (Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (L : Matrix (Fin 3) (Fin 3) (ZMod 2)))
     (Matrix.toLin' (↑L⁻¹ : Matrix (Fin 3) (Fin 3) (ZMod 2)))
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul,
+      mul_inv_cancel, Units.val_one, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul,
+      inv_mul_cancel, Units.val_one, Matrix.mulVecLin_one])
 
 theorem glEquiv_apply (L : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
     glEquiv L v = (L : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 @[expose] noncomputable def toGL (A : (Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2)) :
     GL (Fin 3) (ZMod 2) :=
@@ -227,17 +221,6 @@ theorem ell_zero : ell θ 0 = θ.symm (.ofAdd (0, 1)) := by
 theorem ell_injective : Function.Injective (ell θ) := fun u v h => by
   have h1 := θ.symm.injective (Subtype.ext h)
   exact label_injective (congrArg (fun x => (Multiplicative.toAdd x).1) h1)
-
-include θ in
-theorem comm_of_mem {r s : G} (hr : r ∈ R) (hs : s ∈ R) : r * s = s * r := by
-  have h : (⟨r, hr⟩ : R) * ⟨s, hs⟩ = ⟨s, hs⟩ * ⟨r, hr⟩ :=
-    θ.injective (by rw [map_mul, map_mul, mul_comm])
-  exact congrArg Subtype.val h
-
-include θ in
-theorem card_R : Nat.card R = 128 := by
-  rw [Nat.card_congr (θ.toEquiv.trans Multiplicative.toAdd), Nat.card_prod,
-    SymThreeCosetData.card_sym, Nat.card_zmod]
 
 structure IsAffineOrbit : Prop where
   maps : ∀ (m : G) (v : Fin 3 → ZMod 2), ∃ w, m⁻¹ * ell θ v * m = ell θ w
@@ -344,7 +327,7 @@ theorem mem_ker_permHom {m : G} : m ∈ H.permHom.ker ↔ m ∈ R := by
     rw [H.conj_ell, h', Equiv.Perm.coe_one, id]
   · intro h
     refine Equiv.ext fun v => ?_
-    rw [Equiv.Perm.coe_one, id, H.permHom_eq_iff, comm_of_mem θ h (ell_mem θ v),
+    rw [Equiv.Perm.coe_one, id, H.permHom_eq_iff, SymThreeFullCoset.mul_comm_of_mem θ h (ell_mem θ v),
       mul_inv_cancel_right]
 
 theorem ker_permHom : H.permHom.ker = R := by
@@ -384,7 +367,7 @@ theorem range_permHom : H.permHom.range = affinePerms (Fin 3 → ZMod 2) ∧
 theorem card_eq : Nat.card G = 128 * 1344 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup H.permHom.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange H.permHom).toEquiv,
-    H.ker_permHom, card_R θ, H.range_permHom.2] at h1
+    H.ker_permHom, SymThreeFullCoset.card_R_of_equiv θ, H.range_permHom.2] at h1
   rw [h1, mul_comm]
 
 theorem exists_affine (m : G) : ∃ (a : Fin 3 → ZMod 2) (L : GL (Fin 3) (ZMod 2)),

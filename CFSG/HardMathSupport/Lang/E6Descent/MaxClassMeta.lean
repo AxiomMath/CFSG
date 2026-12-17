@@ -112,8 +112,8 @@ theorem surj_comm {G : Type*} [Group G] [Finite G] (a : G) (B T : Subgroup G)
       exact (QuotientGroup.leftRel_apply.mp h))
   have hFinj : Function.Injective F := by
     intro q q' hq
-    induction q using Quotient.inductionOn' with | _ b =>
-    induction q' using Quotient.inductionOn' with | _ b' =>
+    induction q using Quotient.inductionOn with | _ b =>
+    induction q' using Quotient.inductionOn with | _ b' =>
     have hE : ⁅a, (b : G)⁆ = ⁅a, (b' : G)⁆ := congrArg Subtype.val hq
     apply Quotient.sound'
     apply QuotientGroup.leftRel_apply.mpr
@@ -140,7 +140,7 @@ theorem surj_comm {G : Type*} [Group G] [Finite G] (a : G) (B T : Subgroup G)
   have hbij := hFinj.bijective_of_nat_card_le hTle
   intro t ht
   obtain ⟨q, hq⟩ := hbij.2 ⟨t, ht⟩
-  induction q using Quotient.inductionOn' with | _ b =>
+  induction q using Quotient.inductionOn with | _ b =>
   exact ⟨b, b.2, congrArg Subtype.val hq⟩
 
 theorem exists_decomp_grp {G : Type*} [Group G] [Finite G] {H₁ H₂ : Subgroup G} [H₂.Normal]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverStated
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

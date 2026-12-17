@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2Ih
 public import CFSG.Quasithin.EmptyFaithful.SzN17Aut
 public import CFSG.Quasithin.H13.L32AL2Ig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem autOn_l1_le_sup_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
   have hzN : Subgroup.zpowers x' ≤ Subgroup.normalizer (pCoreOf 2 (l1 T L V) : Set G) :=
     Subgroup.zpowers_le.mpr (le_normalizer_pCoreOf 2 _ hx'L)
   intro φ hφ
-  obtain ⟨⟨g, hgN⟩, hgL, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+  obtain ⟨⟨g, hgN⟩, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
   obtain ⟨q, hq, w, hw, hqw⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hzN).1 (hle hgL)
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   have hqN : q ∈ Subgroup.normalizer (vI T L V z z' : Set G) :=
@@ -78,13 +80,13 @@ theorem odd_mem_normalizer_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
     let : CommGroup ↥(vI T L V z z') := IsMulCommutative.instCommGroup
     exact hK.three_centralizer hKI hX hb.1 hb'.1 hb.2 hb'.2 hb3 hb'3 hc
   have hΘΛ : Θ ≤ Subgroup.normalizer (Λ : Set (MulAut ↥(vI T L V z z'))) :=
-    le_normalizer_of_conj (InternalSec.autOn_normal_of (Setting147.T_le_N_l1_F4 D.S h1332))
+    CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of (Setting147.T_le_N_l1_F4 D.S h1332))
   have hQΘ : Qp ≤ Θ := InternalSec.autOn_le_autOn_of_le (D.pCoreOf_l1_le_T_F4 h1332)
   have hQΛ : Qp ≤ Λ := InternalSec.autOn_le_autOn_of_le (pCoreOf_le 2 _)
   have hQ2 : IsPGroup 2 Qp := hΘ2.to_le hQΘ
   have hΛI : Λ ≤ Ip := InternalSec.autOn_le_autOn_of_le l1_le_iI
   have hΛQ : Λ ≤ Subgroup.normalizer (Qp : Set (MulAut ↥(vI T L V z z'))) :=
-    le_normalizer_of_conj (InternalSec.autOn_normal_of (le_normalizer_pCoreOf 2 _))
+    CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of (le_normalizer_pCoreOf 2 _))
 
   have hl1eq : l1 T L V = Subgroup.closure {x | x ∈ l1 T L V ∧ orderOf x = 3} :=
     le_antisymm (D.l1_le_closure_F4 h1222 h1332 h1334)
@@ -137,7 +139,7 @@ theorem false_of_goodK_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
   have hl1 : l1 T L V ≤ Nt := fun g hg =>
     hmem (hIW (l1_le_iI hg)) (Subgroup.le_normalizer (A1b.conjAct_mem_autOn _ hg))
   have hT : T ≤ Nt := fun g hg => hmem (hIW (T_le_iI hg))
-    (le_normalizer_of_conj (InternalSec.autOn_normal_of (Setting147.T_le_N_l1_F4 D.S h1332))
+    (CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of (Setting147.T_le_N_l1_F4 D.S h1332))
       (A1b.conjAct_mem_autOn _ hg))
   have hY : a114Y z z' ≤ Nt := by
     refine D.a114Y_le_sup.trans (sup_le ?_ (D.hTY.trans hT))
@@ -146,7 +148,7 @@ theorem false_of_goodK_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
     exact hmem _ (D.odd_mem_normalizer_F4 h1222 h1332 h1334 hK hKI hK3 hSyl hy ho)
   have hI : iI T L V z z' ≤ Nt := sup_le (sup_le hl1 hT) hY
   refine D.false_of_le_normalizer_F4 h1222 h1332 h1334 fun φ hφ => ?_
-  obtain ⟨⟨g, hgN⟩, hgI, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+  obtain ⟨⟨g, hgN⟩, hgI, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
   obtain ⟨⟨g', hg'N⟩, hg', hgg'⟩ := hI hgI
   have e : (⟨g, hgN⟩ : ↥(Subgroup.normalizer ((vI T L V z z') : Set G))) = ⟨g', hg'N⟩ :=
     Subtype.ext hgg'.symm

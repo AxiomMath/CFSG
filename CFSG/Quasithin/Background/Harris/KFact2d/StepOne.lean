@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.Harris.KFact2d.F4Apply
 public import CFSG.Quasithin.Background.Harris.KFact2d.OddStep
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Background.Harris.KFact2d.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,10 +35,10 @@ theorem stepOne (hF4 : F4Stmt) {T N K K0 V : Subgroup G} (hmp : MinParabolic K T
   have hQleK : pCoreOf 2 K ≤ K := pCoreOf_le 2 K
   have hDK : K0 ⊔ pCoreOf 2 K ≤ K := D_le_K hK0
   have hDn : K ≤ Subgroup.normalizer ((K0 ⊔ pCoreOf 2 K : Subgroup G) : Set G) :=
-    le_normalizer_sup₂ (K0_le_normalizer hKK0 hTn) hQK
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (K0_le_normalizer hKK0 hTn) hQK
   have hQJ : pCoreOf 2 K ≤ kerIn N K := Q_le_J hK0 hker
   have hodd := odd_of_J hker hJK
-  have hQT : pCoreOf 2 K ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQT : pCoreOf 2 K ≤ T := F53Push.pCoreOf_le_of_sylow hmp.isSylow
   have hQlt : pCoreOf 2 K < kerIn N K :=
     lt_of_le_of_ne hQJ (fun h => hJT (h ▸ hQT))
   have hTJ : T ≤ Subgroup.normalizer (kerIn N K : Set G) :=
@@ -66,7 +67,7 @@ theorem stepOne (hF4 : F4Stmt) {T N K K0 V : Subgroup G} (hmp : MinParabolic K T
       apply hnot
       have : y = ⟨(y : G), y.2⟩ := rfl
       rwa [← this] at hmem)
-  obtain ⟨j, hjJ1, hjQ⟩ := IsConcreteLE.exists_of_lt hQJ1
+  obtain ⟨j, hjJ1, hjQ⟩ := exists_mem_notMem_of_lt hQJ1
   have h1 := hinv j (hJ1J hjJ1)
   have h2 := hcomm (y : G) hv j hjJ1
   have hj2 : j ^ 2 ∈ pCoreOf 2 K := by

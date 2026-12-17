@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_conj_borel_le_normalizer (S : Sylow 2 (adjointGroup τ K)) :
   have hSmap : (S : Subgroup (adjointGroup τ K)) =
       (PU : Subgroup (adjointGroup τ K)).map (MulAut.conj c).toMonoidHom := by
     rw [← hc]
-    exact coe_smul_sylow_eq_map c PU
+    exact Glauberman.sylow_smul_subgroup_eq_map_conj c PU
   refine ⟨c, fun b hb hbC => ?_⟩
   rw [hSmap]
   exact mem_normalizer_map_conj _ c _ (mem_normalizer_of_mem_borelGroup hb hbC hPU)

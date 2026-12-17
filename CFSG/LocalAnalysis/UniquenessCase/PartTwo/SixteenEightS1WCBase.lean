@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
 
 theorem S16gRowCtx.k_eq_one_of_three_mem (h : S16gRowCtx D V₀ V L hV) (h3 : 3 ∈ D.sig) :
     D.k = 1 :=
-  Data.k_eq_one_of_three_mem D h.std.hSg (h.std.h1219 V₀ V h.setting.hyp16.hyp125) h3
+  s16c13beta_main_k_eq_one D h.std.hSg (h.std.h1219 V₀ V h.setting.hyp16.hyp125) h3
 
 theorem S16gRowCtx.isStronglyPEmbedded_three (h : S16gRowCtx D V₀ V L hV) (h3 : 3 ∈ D.sig) :
     CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M :=

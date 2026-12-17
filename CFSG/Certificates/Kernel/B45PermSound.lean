@@ -59,7 +59,7 @@ theorem rs_ppw (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) (hid : RS n w (pidn n w) 1)
     exact hid
   | e + 1 => by
     have r : ppw n w X (e + 1) = strictN (ppw n w X e) (fun q => pcomp n w (mask w) X q) := rfl
-    rw [r, sN, pow_succ']
+    rw [r, CFSG.KS.PF.strictN_eqP, pow_succ']
     exact rs_pcomp hn hnw hX (rs_ppw hn hnw hid hX e)
 
 theorem ordK_sound (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) (hid : RS n w (pidn n w) 1) {p idn X : ℕ}
@@ -77,7 +77,7 @@ theorem invProdP_sound (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) {idn : ℕ} (hidn :
     ∃ Z ZI, k Z ZI = true ∧ PrP n w (pMul n t (pConj n (pWord n (unpackP n w G GI) wd) t)) Z ZI := by
   unfold invProdP at h
   obtain ⟨g, gi, h1, hg⟩ := wordP_sound hn hnw hidn hl hz wd _ h
-  rw [sB, sB, sB, sB] at h1
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
   exact ⟨_, _, h1, hT.mul hn hnw (prp_conj hn hnw hg hT)⟩
 
 theorem b45OrdK_sound {p : ℕ} {G GI : List ℕ} {T TI : ℕ} {wd : List ℤ}
@@ -91,7 +91,7 @@ theorem b45OrdK_sound {p : ℕ} {G GI : List ℕ} {T TI : ℕ} {wd : List ℤ}
   obtain ⟨hn, hnw, -⟩ := idK_facts hid
   have hidn := rs_idn hid
   obtain ⟨hl, hz⟩ := gensTc_sound G GI hg
-  rw [sB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨Z, ZI, hk, c, hc, hZ, -⟩ := invProdP_sound hn hnw hidn hl hz (prp_of_permOK hT) wd _ h
   obtain ⟨h1, h2⟩ := ordK_sound hn hnw hidn hidn hZ hk
   exact orderCheck_of hc h1 h2
@@ -108,7 +108,7 @@ theorem b45CfgK_sound {p : ℕ} {G GI : List ℕ} {T TI : ℕ} {wg wx wy : List 
   obtain ⟨hn, hnw, -⟩ := idK_facts hid
   have hidn := rs_idn hid
   obtain ⟨hl, hz⟩ := gensTc_sound G GI hg
-  rw [sB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨Z, ZI, h1, c, hc, hZ, -⟩ := invProdP_sound hn hnw hidn hl hz (prp_of_permOK hT) wg _ h
   obtain ⟨X, XI, h2, g, hgx, hX, hXI⟩ := wordP_sound hn hnw hidn hl hz wx _ h1
   obtain ⟨Y, YI, h3, k, hky, hY, hYI⟩ := wordP_sound hn hnw hidn hl hz wy _ h2
@@ -132,7 +132,7 @@ theorem foldr_fix (P : ℕ) : ∀ l : List ℕ, (∀ i ∈ l, i < n) →
   | [], _ => rfl
   | x :: l, hl => by
     rw [List.foldr_cons, List.countP_cons, foldr_fix P l fun i hi => hl i (List.mem_cons_of_mem _ hi),
-      Orb.unpack_get (hl x List.mem_cons_self)]
+      SporSch.unpack_getT (hl x List.mem_cons_self)]
     cases h : Nat.beq (pg w (mask w) P x) x
     · have h' := Nat.ne_of_beq_eq_false h
       simp [h']

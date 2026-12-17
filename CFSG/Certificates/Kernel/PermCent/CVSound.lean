@@ -198,3 +198,31 @@ theorem eq_ev_cOf (σ : Equiv.Perm (Fin n)) : σ = ev (cOf σ) := (ev_cOf σ).sy
 end CFSG.Certificates.Kernel.PkCV
 
 end
+
+namespace CFSG.Certificates.Kernel.PkCV.Gs03
+open CFSG.Certificates
+variable {n : Nat} [Small n]
+
+public theorem map_ev_cOf (L : List (Equiv.Perm (Fin n))) : (L.map cOf).map ev = L := by
+  rw [List.map_map]
+  conv_rhs => rw [← List.map_id L]
+  exact List.map_congr_left fun σ _ => ev_cOf σ
+
+end CFSG.Certificates.Kernel.PkCV.Gs03
+
+namespace CFSG.Certificates.Kernel.PkCV
+
+public theorem getD_map_ev {n : ℕ} [Small n] (L : List (CV n)) (i : ℕ) :
+    (L.map ev).getD i 1 = ev (L.getD i 1) := by
+  rw [one_eq_ev, List.getD_map]
+
+end CFSG.Certificates.Kernel.PkCV
+
+namespace Certificates
+open CFSG.Certificates
+open CFSG.Certificates.Kernel.PkCV
+
+public theorem cOf_one' : cOf (1 : Equiv.Perm (Fin 42)) = 1 :=
+  ev_injective (by rw [ev_cOf, ev_one])
+
+end Certificates

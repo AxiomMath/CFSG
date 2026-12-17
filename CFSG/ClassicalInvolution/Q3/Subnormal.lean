@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem commutator_le_of_isSubnormal {p : ℕ} (hp : p.Prime) {J H N P : Subgrou
   | @step J M H hJM hJn hMH ih =>
     have hHN : H ≤ Subgroup.normalizer (N : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hN
-    have hMH' : M ≤ H := isSubnormal_le hMH
+    have hMH' : M ≤ H := IsSubnormal.le hMH
     have hPM : P ≤ M := hPJ.trans hJM
     have h1 : ⁅N, P⁆ ≤ M := ih hNH hN hPM hP
     have hPnorm : P ≤ Subgroup.normalizer (N : Set G) := fun x hx => hHN (hMH' (hPM hx))
@@ -46,7 +47,7 @@ theorem commutator_le_inf_of_isSubnormal {p : ℕ} (hp : p.Prime) {J H N P : Sub
   refine le_inf (commutator_le_of_isSubnormal hp hJ hNH hN hcop hPJ hP) ?_
   have hHN : H ≤ Subgroup.normalizer (N : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hN
-  have hJH : J ≤ H := isSubnormal_le hJ
+  have hJH : J ≤ H := IsSubnormal.le hJ
   exact Subgroup.le_normalizer_iff_commutator_le_left.mp ((hPJ.trans hJH).trans hHN)
 
 theorem commutator_oddCoreIn_le {J H P : Subgroup G} (hJ : IsSubnormal J H) (hPJ : P ≤ J)
@@ -57,7 +58,7 @@ theorem commutator_oddCoreIn_le {J H P : Subgroup G} (hJ : IsSubnormal J H) (hPJ
   have hcop : ¬ 2 ∣ Nat.card (oddCoreIn H) := fun h =>
     (Nat.not_even_iff_odd.mpr (odd_card_oddCoreIn H)) (even_iff_two_dvd.mpr h)
   have h1 := commutator_le_inf_of_isSubnormal Nat.prime_two hJ (oddCoreIn_le H) hN hcop hPJ hP
-  have hJH : J ≤ H := isSubnormal_le hJ
+  have hJH : J ≤ H := IsSubnormal.le hJ
   refine h1.trans ?_
   refine le_oddCoreIn_of_normalizes inf_le_left ?_ ?_
   · intro x hx
@@ -76,21 +77,13 @@ theorem commutator_oddCoreIn_le {J H P : Subgroup G} (hJ : IsSubnormal J H) (hPJ
   · exact (odd_card_oddCoreIn H).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
 
 
-theorem not_three_dvd_card_of_isPGroup_two {U : Subgroup G} (hU : IsPGroup 2 U) :
-    ¬ 3 ∣ Nat.card U := by
-  obtain ⟨k, hk⟩ := hU.exists_card_eq
-  rw [hk]
-  intro h
-  have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
-  omega
-
 theorem le_normalizer_of_isSubnormal {K H U Q : Subgroup G} {g : G} (hK : IsSubnormal K H)
     (hUH : U ≤ H) (hUn : (U.subgroupOf H).Normal) (hU : IsPGroup 2 U) (hgK : g ∈ K)
     (hg : IsPGroup 3 (Subgroup.zpowers g)) (hKQ : K = Q ⊔ Subgroup.zpowers g)
     (hKU : K ⊓ U = Q) (hQ : ⁅Q, Subgroup.zpowers g⁆ = Q) :
     U ≤ Subgroup.normalizer (K : Set G) := by
-  have hcop := not_three_dvd_card_of_isPGroup_two hU
-  have hKH : K ≤ H := isSubnormal_le hK
+  have hcop := not_three_dvd_of_isPGroup_two hU
+  have hKH : K ≤ H := IsSubnormal.le hK
   have hHU : H ≤ Subgroup.normalizer (U : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUH).mp hUn
   have hgU : Subgroup.zpowers g ≤ Subgroup.normalizer (U : Set G) := by

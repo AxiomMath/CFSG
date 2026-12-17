@@ -100,7 +100,7 @@ theorem ggK1A_uni_commute_of_conj_mul_inv_mem_scalars {p nf N : ℕ} {K : Type} 
     rw [hc]
     group
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * nf) (by
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * nf) (by
       rw [hK, ← pow_mul, Nat.mul_comm])
   have hconjSU : A * x * A⁻¹ ∈ LargeEvenSUGroup (Fin N) K (2 ^ nf) :=
     CFSG.LocalAnalysis.GLTheoremA.T156.Uni.conj_mem_su (j := nf) hA hx

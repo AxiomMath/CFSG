@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.C2Six
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -17,23 +18,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem charTwo_of_isSubnormal_of_charTwo {H K : Subgroup G} (hK : CharTwo K) (h : IsSubnormal H K) :
-    CharTwo H := by
-  induction h with
-  | refl => exact hK
-  | step hle hN _ ih => exact CFSG.Quasithin.CT.CharTwo.of_normal (ih hK) hle hN
-
 theorem charTwo_of_inM {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) :
     CharTwo M := by
   obtain ⟨S, hS⟩ := h.exists_sylow
   have hSM : (S : Subgroup G) ≤ M := hS ▸ hM.2
   exact h.qtke.2.1 M hM.1.1 ⟨S, hSM⟩
-
-omit [Finite G] in
-theorem inf_normalizer_le_cgsIn_of_char {M R C : Subgroup G} (hCR : C ≤ R) (hC : C ≠ ⊥)
-    (hchar : (C.subgroupOf R).Characteristic) :
-    M ⊓ Subgroup.normalizer (C : Set G) ≤ cgsIn M R :=
-  le_iSup_of_le C (le_iSup_of_le hCR (le_iSup_of_le hC (le_iSup_of_le hchar le_rfl)))
 
 omit [Finite G] in
 theorem vY_ne_bot_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) : VY L ≠ ⊥ := by
@@ -97,7 +86,7 @@ theorem le_of_mem_cComp_of_hypC23 {T Mc M H R : Subgroup G} (h : quasithinQTFE14
     by_contra hne
     exact h.faithful_empty L (isFaithfulLocal_iff_isXf.mpr ⟨hloc, hXc, hne⟩)
   have hsub : IsSubnormal L (L ⊔ R) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hRN))
   have hcomm1 : ⁅omegaOneCenterOf (pCoreOf 2 (L ⊔ R)), L⁆ = ⊥ := by
@@ -114,7 +103,7 @@ theorem le_of_mem_cComp_of_hypC23 {T Mc M H R : Subgroup G} (h : quasithinQTFE14
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm2
   have hLM : L ≤ M := le_of_mem_cComp hL
   have hLcgs : L ≤ cgsIn M R := fun x hx =>
-    inf_normalizer_le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZRne
+    L246.C123.le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZRne
       (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf R)
       ⟨hLM hx, Subgroup.centralizer_le_normalizer _ (hLcent hx)⟩
   exact hLH (hLcgs.trans hyp.cgs)
@@ -124,7 +113,7 @@ theorem isQuasisimple_pCore_quotient {M L : Subgroup G} {L' : Subgroup ↥M}
     (hK : CFSG.IsQuasisimple ↥(L'.map (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥M))))
     (hsub : IsSubnormal L M) :
     CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  have hLM : L ≤ M := A4.subnormal_le hsub
+  have hLM : L ≤ M := IsSubnormal.le hsub
   have hLmem : ∀ x : G, x ∈ L ↔ ∃ l' ∈ L', (l' : G) = x := by
     intro x
     rw [hL]
@@ -147,7 +136,7 @@ theorem isQuasisimple_pCore_quotient {M L : Subgroup G} {L' : Subgroup ↥M}
       exact hle ⟨l.2, hl⟩
   have hker : CFSG.pCore 2 ↥L = ψ.ker := by
     ext l
-    rw [C2Six.mem_pCore_two_iff, hPL, MonoidHom.mem_ker, hψ]
+    rw [H13.KGFFZ.mem_pCore_iff', hPL, MonoidHom.mem_ker, hψ]
     exact (mk_eq_one_iff_mem_pCoreOf (Subgroup.inclusion hLM l)).symm
   have hrange : ψ.range = L'.map (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥M)) := by
     ext q

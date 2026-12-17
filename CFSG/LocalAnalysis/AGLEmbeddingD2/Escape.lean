@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,25 +35,6 @@ structure D2Escape {G : Type*} [Group G] [Finite G] (p : ℕ) (P : Sylow p G)
   not_le : ¬ H ≤ M
 
 variable {G : Type*} [Group G]
-
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem normalizer_map_conj (g : G) (Y : Subgroup G) :
-    Subgroup.normalizer ((Y.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (Y : Set G)).map (MulAut.conj g).toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq Y (MulAut.conj g)).symm
-
-theorem centralizer_singleton_le_normalizer_zpowers (t : G) :
-    Subgroup.centralizer ({t} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-  have hcent : Subgroup.centralizer ({t} : Set G) ≤
-      Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-    intro x hx y hy
-    rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-    have htx : t * x = x * t := Subgroup.mem_centralizer_iff.mp hx t (by simp)
-    exact ((show Commute x t from htx.symm).zpow_right n).symm
-  exact hcent.trans (Subgroup.centralizer_le_normalizer _)
 
 variable [Finite G]
 
@@ -120,11 +103,11 @@ theorem normalizer_R_le (h : D2Escape p P M A H R) : Subgroup.normalizer (R : Se
 theorem normalizer_le_of_le_A (h : D2Escape p P M A H R) {Y : Subgroup G} (hYA : Y ≤ A)
     (hY : Y ≠ ⊥) : Subgroup.normalizer (Y : Set G) ≤ M :=
   (normalizer_le_glbCore p 1 hYA
-    (one_le_pRank_of_isElemAbelian h.prime (isElemAbelian_of_le h.elem hYA) hY)).trans h.core_A
+    (one_le_pRank_of_isElemAbelian h.prime (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le h.elem hYA) hY)).trans h.core_A
 
 theorem centralizer_le (h : D2Escape p P M A H R) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     Subgroup.centralizer ({a} : Set G) ≤ M := by
-  refine (centralizer_singleton_le_normalizer_zpowers a).trans
+  refine (ggSix_centralizer_le_normalizer_zpowers a).trans
     (h.normalizer_le_of_le_A ((Subgroup.zpowers_le).mpr ha) ?_)
   rwa [Ne, Subgroup.zpowers_eq_bot]
 

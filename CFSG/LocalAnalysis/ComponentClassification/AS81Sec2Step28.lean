@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step26V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -86,7 +88,7 @@ theorem card_commutator_mul_card_le {d : G} (hd : d ∈ normalizer (S : Set G)) 
     exact hcommn n s hs
   have hcardW : Nat.card W = Nat.card F.range * Nat.card Z := by
     rw [hWdef, Subgroup.card_map_of_injective S.subtype_injective,
-      CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.card_comap_of_surjective
+      FeitThompson.natCard_comap_of_surjective
         (f := Group.Abelianization.of) (fun x => QuotientGroup.mk_surjective x),
       Group.Abelianization.ker_of]
     congr 1
@@ -170,7 +172,7 @@ theorem mem_of_forall_inv_mul_conj_mem {t : G} (ht : t ∈ T₀)
     hT₀.isPGroup.to_le (sup_le (zpowers_le.mpr ht) hST₀)
   have h3 := hc6.eq_of_le le_sup_right (sup_le (zpowers_le.mpr htC) hc6.le) h2
   rw [← h3]
-  exact mem_sup_left (mem_zpowers t)
+  exact Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem centerIn_le_of_isSylowOf : centerIn T₀ ≤ Z := fun z hz => by
   have hST₀ := le_of_isSylowOf_normalizer hc6 hT₀
@@ -369,7 +371,7 @@ theorem isSylowOf_top_of_isSylowOf
   have hT2 : IsPGroup 2 T := hT.isPGroup
   have : Group.IsNilpotent ↥T := hT2.isNilpotent
   obtain ⟨⟨g, hgT⟩, hgN, hgT₀⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥T) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥T) _ hlt)
   have hgT₀' : g ∉ T₀ := fun h => hgT₀ (mem_subgroupOf.mpr h)
   have hgN' : g ∈ normalizer (T₀ : Set G) := by
     refine mem_normalizer_fintype fun y hy => ?_
@@ -409,7 +411,7 @@ theorem isSylowOf_top_of_isSylowOf
   have h2 : IsPGroup 2 (zpowers g ⊔ T₀ : Subgroup G) :=
     hT2.to_le (sup_le (zpowers_le.mpr hgT) hT₀T)
   have h3 := hT₀.eq_of_le le_sup_right (sup_le (zpowers_le.mpr hgS) hT₀.le) h2
-  exact hgT₀' (h3 ▸ mem_sup_left (mem_zpowers g))
+  exact hgT₀' (h3 ▸ Subgroup.mem_sup_left (mem_zpowers g))
 
 end Offender
 

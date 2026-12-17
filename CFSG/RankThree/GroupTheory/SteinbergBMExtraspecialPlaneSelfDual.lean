@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.ExtraspecialCyclotomicModule
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -410,19 +412,19 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
     · intro a ha
       have h : L.symm a = 0 := hB₀l _ fun β => by
         have h' := ha (L β)
-        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.symm_apply_apply] at h'
         exact h'
       rw [← L.apply_symm_apply a, h, map_zero]
     · intro b hb
       have h : L.symm b = 0 := hB₀r _ fun α => by
         have h' := hb (L α)
-        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.symm_apply_apply] at h'
         exact h'
       rw [← L.apply_symm_apply b, h, map_zero]
     · intro e he a b
-      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
       rw [hact e he a, hact e he b]
       exact hB₀inv _ (hκq e he) _ _
   exact ⟨M, hM, hindep, hsup, hMdim, hirr, hnoniso, hself⟩

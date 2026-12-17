@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Torus
 import CFSG.CharacterTheory.PSL2Table.Basic
 import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,13 +25,6 @@ variable {F : Type} [Field F]
 
 theorem coe_antiW (b : Fˣ) : ((antiW b : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
     !![0, (b : F); -((b⁻¹ : Fˣ) : F), 0] := rfl
-
-theorem exists_sq_add_sq [Finite F] (h2 : ringChar F ≠ 2) (c : F) :
-    ∃ x y : F, x ^ 2 + y ^ 2 = c := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨x, y, h⟩ := CFSG.PSL2Table.exists_normForm_eq h2 (ν := (-1 : F)) (by simp) c
-  exact ⟨x, y, by linear_combination h⟩
 
 theorem antiW_isConj [Finite F] (h2 : ringChar F ≠ 2) (b b' : Fˣ) :
     IsConj (antiW b) (antiW b') := by
@@ -65,7 +60,7 @@ theorem sq_eq_neg_one_of_orderOf_four (h2 : (2 : F) ≠ 0) {x : SL(2, F)} (hx : 
     have := orderOf_dvd_of_pow_eq_one h
     rw [hx] at this
     omega
-  have := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (x ^ 2) h4 h1
+  have := SL2_coe_eq_neg_one_of_sq h2 (x ^ 2) h4 h1
   rw [sq, Matrix.SpecialLinearGroup.coe_mul] at this
   exact this
 

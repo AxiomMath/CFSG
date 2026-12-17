@@ -87,7 +87,7 @@ theorem restricted_abelian_hall_product_solvable_compatible
         (signalizerSpectrum prime rank actor values \ {groupPrime})) factor = (parent : Set GroupType)) :
     solvableSignalizerCompatible prime rank actor values parent := by
   have generation_large : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   let : Fact groupPrime.Prime := ⟨groupPrime_prime⟩
   have factor_divides : groupPrime ∣ Nat.card factor := by
     rcases factor_pgroup.card_eq_or_dvd with cardinality | divides

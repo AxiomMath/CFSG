@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.HNF26729K
 public import CFSG.Certificates.Kernel.HNF26720Sound
 public import CFSG.Certificates.Kernel.J4Hub.BlockSound
+import CFSG.Certificates.Kernel.HNLocal.Gat
 
 public section
 
@@ -174,7 +175,7 @@ theorem wgoR_sound {R : Int → Nat} :
     obtain ⟨h1, h2⟩ := mul_sound hc h (hw l List.mem_cons_self)
     have e : wgoR (mulR 5 13 1729 133 9 L H CM RM) R (l :: w) acc =
         wgoR (mulR 5 13 1729 133 9 L H CM RM) R w (mulR 5 13 1729 133 9 L H CM RM acc (R l)) :=
-      strictN_eq _ _
+      Ord.strictN_eqO _ _
     obtain ⟨h3, h4⟩ := wgoR_sound w (fun x hx => hw x (List.mem_cons_of_mem l hx)) _ h1
     rw [e]
     exact ⟨h3, by rw [h4, h2, List.map_cons, List.prod_cons, mul_assoc]⟩

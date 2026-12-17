@@ -20,7 +20,7 @@ theorem prop9_11core_of_cells (h43E : Prop4_3E) (hAlt : Core911Alt) (hSpor : Cor
     (hRee : Core911Ree) : Prop9_11Core :=
   prop9_11core_of_leaves
     (cf911_of_families hAlt hSpor hMcLy hTwo hL2 hL3 hU3 hSp4 hG2 hD4 hL4 hU4 hL5 hU5 hRee)
-    (lemma913a_of h43E ig_5_12_thm ig_11_8_thm) (end911_of h43E) ig_5_12_thm
+    (lemma913a_of h43E CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm ig_11_8_thm) (end911_of h43E) CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm
 
 theorem prop9_11core_of_lie_cells
     (h43E : Prop4_3E) (hLyA : LyAllInner) (hL2 : Core911L2) (hL3 : Core911L3)

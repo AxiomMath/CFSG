@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.M22TenPointTh
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.M22ReducibleBoundHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HSRuParabolicsProof
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowRu
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -48,7 +49,7 @@ theorem gap17_21_irr_holds (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D V�
   have hnt : ¬ F08.Thin8 L := by
     obtain ⟨hm3, -, -⟩ := h17_20 L c
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hL1 : barSub V₀ V hV.isElemAbelian L ≠ ⊥ := by
     by_cases hV0 : V₀ = ⊥
@@ -79,7 +80,7 @@ theorem gap17_21_M22Todd_holds (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D
   have hnt : ¬ F08.Thin8 L := by
     obtain ⟨hm3, -, -⟩ := h17_20 L c
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hL1 : barSub V₀ V hV.isElemAbelian L ≠ ⊥ := by
     by_cases hV0 : V₀ = ⊥
@@ -127,7 +128,7 @@ theorem gap17_21_M22Point_holds (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 
   have hnt : ¬ F08.Thin8 L := by
     obtain ⟨hm3, -, -⟩ := h17_20 L c
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hL1 : barSub V₀ V hV.isElemAbelian L ≠ ⊥ := by
     by_cases hV0 : V₀ = ⊥

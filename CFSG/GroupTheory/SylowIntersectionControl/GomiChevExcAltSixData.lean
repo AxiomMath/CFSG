@@ -6,7 +6,6 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevAtomTransport
 public import CFSG.Mathlib.Decide.Bounded
 import CFSG.LocalAnalysis.ComponentClassification.Sol78AltCentralizer
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction

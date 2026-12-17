@@ -80,22 +80,6 @@ theorem thetaQuotientAction_mk {A L : Subgroup Γ} (hAL : A ≤ Subgroup.normali
         ↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
   rfl
 
-omit [Finite Γ] in
-theorem mem_center_of_conj_eq_one {X : Type*} [Group X] {x : X} (h : MulAut.conj x = 1) :
-    x ∈ Subgroup.center X := by
-  refine Subgroup.mem_center_iff.mpr fun y => ?_
-  have h1 := congrArg (fun f : MulAut X => f y) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
-
-omit [Finite Γ] in
-theorem conj_eq_one_of_mem_center {X : Type*} [Group X] {x : X} (h : x ∈ Subgroup.center X) :
-    MulAut.conj x = 1 := by
-  ext y
-  rw [MulAut.conj_apply, MulAut.one_apply, ← Subgroup.mem_center_iff.mp h y, mul_assoc,
-    mul_inv_cancel, mul_one]
-
 end Res9ON
 
 end CFSG.RankThree.PartTwo.Sec14

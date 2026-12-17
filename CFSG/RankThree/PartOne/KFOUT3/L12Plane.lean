@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.R9Plane
 public import CFSG.RankThree.PartOne.KF.R9Perm
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -33,12 +34,6 @@ theorem mem_piGL_iff {g : GL (Fin 5) K} :
     exact ⟨d, h1, h2, h3, rfl⟩
   · rintro ⟨d, h1, h2, h3, rfl⟩
     exact ⟨d, ⟨h1, h2, h3⟩, rfl⟩
-
-theorem eq_of_sq_eq_of_pow_five {x y : Kˣ} (hx : x ^ 5 = 1) (hy : y ^ 5 = 1) (h : x * x = y * y) :
-    x = y := by
-  calc x = x ^ 5 * ((x * x)⁻¹) ^ 2 := by group
-    _ = y ^ 5 * ((y * y)⁻¹) ^ 2 := by rw [hx, hy, h]
-    _ = y := by group
 
 theorem card_torusPi_le [Finite K] : Nat.card (torusPi K) ≤ 5 ^ 3 := by
   classical

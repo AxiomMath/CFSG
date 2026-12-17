@@ -32,7 +32,7 @@ theorem faithful_of_simple_d3Std [Finite W] (hD : D3Std M Mp T L V) (hMp : Mp = 
     (hs : IsSimpleGroup ↥L) : L ⊓ centSub V = ⊥ := by
   have hLs : L ≤ stabSub V := insp5a_le_stabSub hD.hyp
   obtain ⟨l₀, hl₀, v₀, hv₀, hne⟩ : ∃ l ∈ L, ∃ v ∈ V, l v ≠ v := by
-    obtain ⟨w, hwV, hwf⟩ := IsConcreteLE.not_le_iff_exists.mp (not_le_of_gt hD.irrT.1.2.2.2.1)
+    obtain ⟨w, hwV, hwf⟩ := not_le_iff_exists_mem_notMem.mp (not_le_of_gt hD.irrT.1.2.2.2.1)
     by_contra hcon
     push Not at hcon
     exact hwf ⟨hwV, fun a => hcon a (hMp ▸ a.2) w hwV⟩

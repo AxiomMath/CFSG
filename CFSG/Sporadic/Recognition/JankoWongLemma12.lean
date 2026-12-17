@@ -133,7 +133,7 @@ theorem mem_P_of_three_power {y : S.H} (hy : y * c.x = c.x * y) {n : ℕ} (hn : 
   have hQcard : Nat.card Q = 9 := by
     rw [Q.card_eq_multiplicity, hcard]
     have : (36 : ℕ) = 3 ^ 2 * 4 := by norm_num
-    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three]
     have h4 : (4 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     simp [h4]
@@ -373,7 +373,7 @@ theorem exists_odd_complement (hN : CFSG.HasNormalPComplement 2 ↥c.Cg) :
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup X, hk]
   have hk2 : k = 2 := by
     have hf := c.card_Cg_factorization_two
-    rw [hCcard, Nat.factorization_mul (by positivity) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hCcard, Nat.factorization_mul (by positivity) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two] at hf
     have h0 : (Nat.card X).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h =>

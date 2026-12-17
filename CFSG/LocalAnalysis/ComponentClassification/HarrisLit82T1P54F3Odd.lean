@@ -28,7 +28,7 @@ theorem rowOddThree (hG : GriessNativeTable) : RowOddThree := by
   exfalso
   obtain ⟨-, ⟨eM⟩⟩ := hG _ τ n 3 1 hlie
   have hodd : Odd (Nat.card (Open.griessHopfMultiplier (Y ⧸ center Y))) := by
-    rw [Nat.card_congr eM.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr eM.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     exact odd_card_table_three hR
   have : Group.IsPerfect Y := hq.1
   have hdvd := Subgroup.card_dvd_of_surjective

@@ -135,7 +135,7 @@ theorem Conf12626.false_of_residual_sl2 (hQ : Vol2Native.SQTKHypCat Q)
   have hRc : Nat.card R = 120 := by
     rw [Nat.card_congr eR.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
     norm_num
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       ⟨Group.isPerfect_def.mp hRq.1, hRq.2.1⟩ (L.comap ι) with hcen | htop
   ·
     have hcentral : ∀ l ∈ L, ∀ r : ↥R, l * ι r = ι r * l := by

@@ -45,7 +45,7 @@ theorem mem_Uc_iff_of_mem_Zv_nbr (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype 
 
 theorem π_eq_vp_of_mem_Zv_nbr {δ : Geo H M} (c : Chart2 δ) (hS : Sit H M S)
     (hδ : vtype δ = false) {l : Geo H M} (hl : l ∈ nbrs δ) {z : G} (hz : z ∈ Zv l)
-    (hzZ : z ∉ Zv δ) : c.π ⟨z, Std.Zv_le_Vn hl hz⟩ = vp (c.pt l) :=
+    (hzZ : z ∉ Zv δ) : c.π ⟨z, S34.Zv_le_Vn_nbr hl hz⟩ = vp (c.pt l) :=
   π_eq_vp c hS hδ hl hz fun h => hzZ (by
     have : z ∈ Cb δ ⊓ Zv l := ⟨h, hz⟩
     rwa [S34.Cb_inf_Zv_eq hS.glob hδ hl] at this)

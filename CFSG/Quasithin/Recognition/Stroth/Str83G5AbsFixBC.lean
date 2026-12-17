@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5AbsFixA
 import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,16 +18,9 @@ namespace Conf
 
 variable [Finite G] (c : Conf G n)
 
-private theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  refine ⟨2 ^ m - 1, ?_⟩
-  have h : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ]; ring
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  omega
-
 private theorem odd_card_of_le_H {R : Subgroup G} (hR : R ≤ c.H) : Odd (Nat.card R) := by
   have hn : 1 ≤ n := by have := c.three_le; omega
-  have hoddN : Odd (2 ^ n - 1) := odd_two_pow_sub_one hn
+  have hoddN : Odd (2 ^ n - 1) := odd_two_pow_sub_one' hn
   have hcent : zpowers c.d₁ ≤ Subgroup.centralizer (zpowers c.d₂ : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro h hh

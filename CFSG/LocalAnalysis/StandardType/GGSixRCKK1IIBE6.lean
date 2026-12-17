@@ -8,6 +8,7 @@ public import CFSG.LieType.HighestRoot.Gen
 public import CFSG.LieType.HighestRoot.RootsBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LongRootPairsRoots
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,26 +36,6 @@ private theorem rckp6_card_rootGroup_E6
   rw [Set.ncard_range_of_injective hinj]
   exact (Nat.card_congr (Multiplicative.ofAdd)).symm
 
-private theorem rckp6_mul_mem_four {G : Type*} [Group G] {x y : G}
-    (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x) :
-    ∀ {a b : G}, a ∈ ({1, x, y, x * y} : Set G) → b ∈ ({1, x, y, x * y} : Set G) →
-      a * b ∈ ({1, x, y, x * y} : Set G) := by
-  have hxy' : y * x = x * y := hxy.symm
-  have hxxy : x * (x * y) = y := by rw [← mul_assoc, hx2, one_mul]
-  have hxyx : (x * y) * x = y := by rw [mul_assoc, hxy', ← mul_assoc, hx2, one_mul]
-  have hyxy : y * (x * y) = x := by rw [← mul_assoc, hxy', mul_assoc, hy2, mul_one]
-  have hxyy : (x * y) * y = x := by rw [mul_assoc, hy2, mul_one]
-  have hxyxy : (x * y) * (x * y) = 1 := by
-    calc (x * y) * (x * y) = x * (y * x) * y := by group
-      _ = x * (x * y) * y := by rw [hxy']
-      _ = (x * x) * (y * y) := by group
-      _ = 1 := by rw [hx2, hy2, one_mul]
-  intro a b ha hb
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb ⊢
-  rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
-    simp only [one_mul, mul_one, hx2, hy2, hxy', hxxy, hxyx, hyxy, hxyy, hxyxy] <;>
-    tauto
-
 private theorem rckp6_inv_mem_four {G : Type*} [Group G] {x y : G}
     (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x) :
     ∀ {a : G}, a ∈ ({1, x, y, x * y} : Set G) → a⁻¹ ∈ ({1, x, y, x * y} : Set G) := by
@@ -71,60 +52,12 @@ private theorem rckp6_inv_mem_four {G : Type*} [Group G] {x y : G}
   · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hy2)))
   · exact Or.inr (Or.inr (Or.inr (inv_eq_of_mul_eq_one_right hxyxy)))
 
-private theorem rckp6_closure_pair_eq {G : Type*} [Group G] {x y : G}
-    (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x) :
-    (Subgroup.closure ({x, y} : Set G) : Set G) = {1, x, y, x * y} := by
-  let T : Subgroup G :=
-    { carrier := {1, x, y, x * y}
-      mul_mem' := rckp6_mul_mem_four hx2 hy2 hxy
-      one_mem' := by simp
-      inv_mem' := rckp6_inv_mem_four hx2 hy2 hxy }
-  have hxT : x ∈ T := by simp [T]
-  have hyT : y ∈ T := by simp [T]
-  have hVT : Subgroup.closure ({x, y} : Set G) = T := by
-    apply le_antisymm
-    · rw [Subgroup.closure_le]
-      intro z hz
-      rcases hz with rfl | rfl
-      · exact hxT
-      · exact hyT
-    · intro z hz
-      have hz' : z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by simpa [T] using hz
-      rcases hz' with rfl | rfl | rfl | rfl
-      · exact Subgroup.one_mem _
-      · exact Subgroup.subset_closure (by simp)
-      · exact Subgroup.subset_closure (by simp)
-      · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-          (Subgroup.subset_closure (by simp))
-  rw [hVT]
-  rfl
-
 private theorem rckp6_mem_closure_iff {G : Type*} [Group G] {x y z : G}
     (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x) :
     z ∈ ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) ↔
       z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-  rw [rckp6_closure_pair_eq hx2 hy2 hxy]
+  rw [coe_closure_pair hx2 hy2 hxy]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-
-private theorem rckp6_mem_closure_iff' {G : Type*} [Group G] {x y z : G}
-    (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x) :
-    z ∈ Subgroup.closure ({x, y} : Set G) ↔ z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-  change z ∈ ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) ↔ _
-  exact rckp6_mem_closure_iff hx2 hy2 hxy
-
-private theorem rckp6_mul_self_mem_closure {G : Type*} [Group G] {x y : G}
-    (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x) :
-    ∀ {z : G}, z ∈ Subgroup.closure ({x, y} : Set G) → z * z = 1 := by
-  intro z hz
-  rw [rckp6_mem_closure_iff' hx2 hy2 hxy] at hz
-  rcases hz with rfl | rfl | rfl | rfl
-  · rw [one_mul]
-  · exact hx2
-  · exact hy2
-  · calc (x * y) * (x * y) = x * (y * x) * y := by group
-      _ = x * (x * y) * y := by rw [hxy.symm]
-      _ = (x * x) * (y * y) := by group
-      _ = 1 := by rw [hx2, hy2, one_mul]
 
 private theorem rckp6_comm_mem_closure {G : Type*} [Group G] {x y a b : G}
     (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x)
@@ -140,7 +73,7 @@ private theorem rckp6_comm_mem_closure {G : Type*} [Group G] {x y a b : G}
       _ = x * (x * y) * y := by rw [hxy']
       _ = (x * x) * (y * y) := by group
       _ = 1 := by rw [hx2, hy2, one_mul]
-  rw [rckp6_mem_closure_iff' hx2 hy2 hxy] at ha hb
+  rw [mem_closure_pair_of_invol hx2 hy2 hxy] at ha hb
   rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
     simp only [one_mul, mul_one, hxy', hxxy, hxyx, hyxy, hxyy, hxyxy]
 
@@ -350,7 +283,7 @@ theorem rckIIPair_E6
   have hconj : ∀ v ∈ V, v ≠ 1 → ∃ j : (ggU .E6 n 1).K, v = j * x * j⁻¹ := by
     intro v hv hv1
     change v ∈ Subgroup.closure ({x, y} : Set _) at hv
-    rw [rckp6_mem_closure_iff' hx2 hy2 hxy] at hv
+    rw [mem_closure_pair_of_invol hx2 hy2 hxy] at hv
     rcases hv with rfl | rfl | rfl | rfl
     · exact absurd rfl hv1
     · exact ⟨1, by simp⟩
@@ -404,7 +337,7 @@ theorem rckIIPair_E6
           exact neg_eq_iff_add_eq_zero.mpr (CharTwo.add_self_eq_zero (1 : K))
       rw [hsum, hsign, mul_one, mul_one] at hc
       have hzx : z * x * z⁻¹ = x * y := by
-        rw [CFSG.LieType.Steinberg.conj_eq_commutatorElement_mul,
+        rw [conj_eq_commutator_mul,
           show ⁅z, x⁆ = e6Data_valid.xm K α 1 from hc]
         change y * x = x * y
         exact hxy.symm

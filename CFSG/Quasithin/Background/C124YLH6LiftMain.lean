@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C124YLH6LiftA5
 public import CFSG.Quasithin.Background.C124YLH6Lift
 public import CFSG.Quasithin.Background.C124YLH6Ov
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
 
 set_option maxRecDepth 100000
 set_option linter.unusedSectionVars false

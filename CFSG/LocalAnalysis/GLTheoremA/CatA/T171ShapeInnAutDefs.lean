@@ -19,3 +19,18 @@ open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 end CFSG.LocalAnalysis.GLTheoremA.T171Sh
 
 end
+
+namespace CFSG.StandardType
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA (chevQuotHom chevAut chevAut_chevQuotHom)
+open CFSG.LocalAnalysis.GLTheoremA.MI
+
+public theorem indAut_pow_eq_one {G : Type} [Group G] {q k : ℕ} {L : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hgp : g ^ k = 1) :
+    indAut q L g hg ^ k = 1 := by
+  have e : (⟨g⁻¹, Subgroup.inv_mem _ hg⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ k = 1 :=
+    Subtype.ext (by simp [inv_pow, hgp])
+  show chevAut q L ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ ^ k = 1
+  rw [← map_pow, e, map_one]
+
+end CFSG.StandardType

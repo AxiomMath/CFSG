@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FKCoreBlock
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FKFrame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FJKGAEng
 import CFSG.GH74.Uniqueness.Bender.Frame311
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,7 +60,7 @@ theorem fkFj53 (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1) : Fj53 hQ 
       have hlcm := Prod.orderOf (p, (1 : OGroup (Q.restrict (commSp s))))
       exact (h1 ▸ hkodd).of_dvd_nat (hlcm ▸ Nat.dvd_lcm_left _ _)
     have hp : p ∈ omegaGroup (nondegenerate_restrict_fixSp hQ hs) :=
-      CFSG.GH74.Uniqueness.Bender.mem_of_mul_self_mem_of_odd hpodd (mul_self_mem_omegaGroup _ p)
+      mem_of_mul_self_mem hpodd (mul_self_mem_omegaGroup _ p)
     exact ⟨⟨p, hp⟩, Subtype.ext hpc⟩
   ·
     obtain ⟨a, c, hac, hcases⟩ := fj_pocket_dichotomy hQ (by omega) hs hKs hP.2.2.2 hP.1 hz2 hzπ
@@ -99,7 +101,7 @@ theorem fkFj53 (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1) : Fj53 hQ 
       have hlcm := Prod.orderOf ((1 : OGroup (Q.restrict (fixSp s))), c')
       exact (h1 ▸ hkodd).of_dvd_nat (hlcm ▸ Nat.dvd_lcm_right _ _)
     have hc' : c' ∈ omegaGroup (nondegenerate_restrict_commSp hQ hs) :=
-      CFSG.GH74.Uniqueness.Bender.mem_of_mul_self_mem_of_odd hcodd (mul_self_mem_omegaGroup _ c')
+      mem_of_mul_self_mem hcodd (mul_self_mem_omegaGroup _ c')
     exact ⟨⟨c', hc'⟩, Subtype.ext hpc⟩
 
 end CFSG.OddStandard.SmallF3.Omega

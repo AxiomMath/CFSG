@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFw
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -112,20 +113,14 @@ theorem card_le_index_of_inf_eq_bot {G : Type*} [Group G] [Finite G] {U Z V : Su
     exact Subtype.ext hvc
   exact Nat.card_le_card_of_injective q hq
 
-theorem swap_mul_swap_mem {a b c d : Fin 7} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 7) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  decide
-
 @[expose] def a7 : ↥(alternatingGroup (Fin 7)) :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 2 3, swap_mul_swap_mem (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 1 * Equiv.swap 2 3, HardMathSupport.RichardWeiss.Coordinator.swap_mul_swap_mem_alternatingGroup_fin_seven (by decide) (by decide)⟩
 
 @[expose] def b7 : ↥(alternatingGroup (Fin 7)) :=
-  ⟨Equiv.swap 0 2 * Equiv.swap 1 3, swap_mul_swap_mem (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 2 * Equiv.swap 1 3, HardMathSupport.RichardWeiss.Coordinator.swap_mul_swap_mem_alternatingGroup_fin_seven (by decide) (by decide)⟩
 
 @[expose] def t7 : ↥(alternatingGroup (Fin 7)) :=
-  ⟨Equiv.swap 4 5 * Equiv.swap 5 6, swap_mul_swap_mem (by decide) (by decide)⟩
+  ⟨Equiv.swap 4 5 * Equiv.swap 5 6, HardMathSupport.RichardWeiss.Coordinator.swap_mul_swap_mem_alternatingGroup_fin_seven (by decide) (by decide)⟩
 
 @[expose] def k7 : Multiplicative (Fin 2 → ZMod 2) →* ↥(alternatingGroup (Fin 7)) where
   toFun v := a7 ^ (Multiplicative.toAdd v 0).val * b7 ^ (Multiplicative.toAdd v 1).val
@@ -168,7 +163,7 @@ theorem pCoreOf_LH_le : pCoreOf 2 (perfectCore (L ⊓ H)) ≤ pCoreOf 2 L := by
     _root_.sup_le ((pCoreOf_le 2 LH).trans hLHL) (pCoreOf_le 2 L)
   have hLN : L ≤ Subgroup.normalizer ((pCoreOf 2 LH ⊔ pCoreOf 2 L : Subgroup G) : Set G) := by
     refine c.L_le.trans (_root_.sup_le ?_ ?_)
-    · exact le_normalizer_sup_of_le (le_normalizer_pCoreOf 2 LH) (hLHL.trans hOL)
+    · exact CentK.le_normalizer_sup_centKU5 (le_normalizer_pCoreOf 2 LH) (hLHL.trans hOL)
     · exact (le_sup_right : pCoreOf 2 L ≤ pCoreOf 2 LH ⊔ pCoreOf 2 L).trans
         Subgroup.le_normalizer
   exact le_sup_left.trans (le_pCoreOf_of_le_normalizer 2 hNL hLN hN2)
@@ -192,7 +187,7 @@ theorem ff_of_case4
     intro ℓ hℓ
     rw [hker] at hℓ
     rw [MonoidHom.mem_ker, Setup.rho_eq_one_iff]
-    exact T4213N.pCore_le_subgroupOf hO2 hℓ
+    exact ASVolI.shultE67_pCore_le hO2 hℓ
   set e := QuotientGroup.quotientKerEquivOfSurjective α hα with he
   set π : ↥(alternatingGroup (Fin 7)) →* MulAut ↥V :=
     (QuotientGroup.lift α.ker ρ hkerρ).comp e.symm.toMonoidHom with hπ
@@ -269,7 +264,7 @@ theorem ff_of_case4
     · rw [hcE]
       omega
   refine ⟨hV, B1Red.isFFModule_mono ?_ hFF⟩
-  exact T4213N.autOn_le_of_acts c.sup_le_normalizer_V fun a ha =>
+  exact Vol2.Ch10.SecC.autOn_le_of_acts c.sup_le_normalizer_V fun a ha =>
     ⟨a, (((perfectCore_le _).trans inf_le_left).trans le_sup_left) ha, fun _ _ => rfl⟩
 
 end Conf4212

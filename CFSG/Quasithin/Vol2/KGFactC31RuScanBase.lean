@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31RuCand
 public import CFSG.Quasithin.Vol2.KGFactC31RuHyp
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 @[expose] public section
 
@@ -125,7 +126,7 @@ theorem conj_facts {U : Subgroup (Equiv.Perm (Fin 4060))} {L : List (Equiv.Perm 
   · have hN : c * y * c⁻¹ ∈ Subgroup.normalizer
         ((U.map (MulAut.conj k).toMonoidHom : Subgroup _) : Set (Equiv.Perm (Fin 4060))) := by
       rw [← hcl]
-      refine mem_normalizer_of_conj_le fun u hu => ?_
+      refine CFSG.mem_normalizer_of_forall fun u hu => ?_
       have hle : Subgroup.closure {x | x ∈ L.map (fun b => k * b * k⁻¹)} ≤
           (Subgroup.closure {x | x ∈ L.map (fun b => k * b * k⁻¹)}).comap
             (MulAut.conj (c * y * c⁻¹)).toMonoidHom := by
@@ -203,10 +204,6 @@ theorem badConcl_of_cand {i q : ℕ} {c₁ y τ : Equiv.Perm (Fin 4060)} (hc₁ 
   obtain ⟨hF, hT⟩ := conj_facts (closure_refG (candData_lt cd hcdF)) hcτ h1 h2
   exact ⟨c₁⁻¹ * wG cd.2, ruP.mul_mem (ruP.inv_mem hc₁) (wG_mem _), cd, hcdF,
     beq_iff_eq.mp hq, hF, hT⟩
-
-theorem hWordsZ_length : hWordsZ.length = 4 := rfl
-
-theorem hWordsA_length : hWordsA.length = 5 := rfl
 
 theorem cosetH_Z {i : ℕ} (hi : i < 4) : cosetH i = abG (hWordsZ.getD i []) := by
   rw [cosetH, cosetWords, List.getD_append _ _ _ _ (by rw [hWordsZ_length]; exact hi)]

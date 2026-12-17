@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -17,17 +18,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Matrix
-
-private theorem s16k_tri8_two_eq_zero_or_one {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have hsub : Subsingleton Kˣ := by
-      have hunits : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-      exact (Nat.card_eq_one_iff_unique.mp hunits).1
-    have := hsub
-    exact congrArg Units.val (Subsingleton.elim (Units.mk0 c hc) (1 : Kˣ))
 
 theorem s16k_tri8_statedOmega_stable_eq_bot_or_top {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2)
@@ -44,7 +34,7 @@ theorem s16k_tri8_statedOmega_stable_eq_bot_or_top {K : Type} [Field K] [Finite 
       add_mem' := fun {a b} ha hb => S.mul_mem ha hb
       zero_mem' := S.one_mem
       smul_mem' := fun c w hw => by
-        rcases s16k_tri8_two_eq_zero_or_one hK c with hc | hc
+        rcases eq_zero_or_one_of_card_two hK c with hc | hc
         · rw [hc, zero_smul]
           exact S.one_mem
         · rw [hc, one_smul]
@@ -134,32 +124,6 @@ theorem s16k_tri8_isIrrOn_of_realizes {V : Type} [CommGroup V] [Finite V]
       rw [show ((x * (x⁻¹ * ⟨u, hu⟩) : ↥U) : V) =
           (x : V) * ((x⁻¹ * ⟨u, hu⟩ : ↥U) : V) from rfl]
       exact J.mul_mem hxJ h3
-
-theorem s16k_tri8_map_fixV_le {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
-    {s : MulAut V} (hs : s ∈ Subgroup.normalizer (H : Set (MulAut V))) :
-    (fixV H).map s.toMonoidHom ≤ fixV H := by
-  rintro w ⟨v, hv, rfl⟩
-  refine mem_fixV.2 fun x hx => ?_
-  have hconj : s * (s⁻¹ * x * s) * s⁻¹ = x := by group
-  have hxt : s⁻¹ * x * s ∈ H :=
-    (Subgroup.mem_normalizer_iff.1 hs (s⁻¹ * x * s)).2 (hconj.symm ▸ hx)
-  have h1 : x * s = s * (s⁻¹ * x * s) := by group
-  calc x (s v) = (x * s) v := rfl
-    _ = (s * (s⁻¹ * x * s)) v := by rw [h1]
-    _ = s ((s⁻¹ * x * s) v) := rfl
-    _ = s v := by rw [hv (s⁻¹ * x * s) hxt]
-
-theorem s16k_tri8_map_fixV_eq {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
-    {s : MulAut V} (hs : s ∈ Subgroup.normalizer (H : Set (MulAut V))) :
-    (fixV H).map s.toMonoidHom = fixV H := by
-  refine le_antisymm (s16k_tri8_map_fixV_le hs) ?_
-  have hsin : s⁻¹ ∈ Subgroup.normalizer (H : Set (MulAut V)) := Subgroup.inv_mem _ hs
-  have hcomp : ((fixV H).map s⁻¹.toMonoidHom).map s.toMonoidHom = fixV H := by
-    rw [Subgroup.map_map]
-    have hone : s.toMonoidHom.comp s⁻¹.toMonoidHom = MonoidHom.id V := by ext v; simp
-    rw [hone, Subgroup.map_id]
-  calc fixV H = ((fixV H).map s⁻¹.toMonoidHom).map s.toMonoidHom := hcomp.symm
-    _ ≤ (fixV H).map s.toMonoidHom := Subgroup.map_mono (s16k_tri8_map_fixV_le hsin)
 
 theorem s16k_tri8_isIrrOn_map {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
     {I Z : Subgroup V} {g : MulAut V}

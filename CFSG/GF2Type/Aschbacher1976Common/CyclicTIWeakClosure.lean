@@ -11,36 +11,17 @@ open Subgroup CFSG CFSG.LocalAnalysis.GorensteinLyons
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem ti_conjugate_inf (X Y : Subgroup G) (g : G) :
-    conjugate (X ⊓ Y) g = conjugate X g ⊓ conjugate Y g := by
-  ext x
-  simp only [Subgroup.mem_inf, mem_conjugate_iff_conj_mem]
-
-omit [Finite G] in
-private theorem ti_conjugate_bot (g : G) : conjugate (⊥ : Subgroup G) g = ⊥ := by
-  ext x
-  simp only [mem_conjugate_iff_conj_mem, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    rw [this, h]
-    group
-  · intro h
-    rw [h]
-    group
-
-omit [Finite G] in
 private theorem ti_conjugate_pair {A : Subgroup G}
     (hTI : ∀ g : G, conjugate A g = A ∨ A ⊓ conjugate A g = ⊥) (x y : G) :
     conjugate A x = conjugate A y ∨ conjugate A x ⊓ conjugate A y = ⊥ := by
   rcases hTI (x * y⁻¹) with h | h
   · left
     calc conjugate A x = conjugate (conjugate A (x * y⁻¹)) y := by
-          rw [conjugate_conjugate, inv_mul_cancel_right]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right]
       _ = conjugate A y := by rw [h]
   · right
     have h2 : conjugate (A ⊓ conjugate A (x * y⁻¹)) y = conjugate ⊥ y := by rw [h]
-    rw [ti_conjugate_inf, conjugate_conjugate, inv_mul_cancel_right, ti_conjugate_bot] at h2
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right, ASVolI.burnsideJ4_conjugate_bot] at h2
     rw [inf_comm]
     exact h2
 
@@ -108,7 +89,7 @@ theorem commute_of_mem_conjugate_of_mem_normalizer {A : Subgroup G} (hA : IsCycl
     simpa using this
   have hzG1 : (z : G) ≠ 1 := fun h => hz1 (Subtype.ext h)
   have hαz : α z = z := by
-    apply eq_of_orderOf_eq_two_of_isCyclic _ hzord
+    apply Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic _ hzord
     apply orderOf_eq_prime
     · rw [← map_pow, hz2, map_one]
     · intro h
@@ -142,23 +123,23 @@ theorem commute_of_mem_conjugate_of_mem_normalizer {A : Subgroup G} (hA : IsCycl
   have hcon : a₀ * (k * k) * a₀⁻¹ = k * k := by
     rw [hcomm2, mul_inv_cancel_right]
   have hmemk : k * k ∈ conjugate (conjugate A g) a₀ := by
-    rw [mem_conjugate_iff_conj_mem, hcon]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hcon]
     exact hkk
   have hconjB : conjugate (conjugate A g) a₀ = conjugate A g := by
     rcases ti_conjugate_pair hTI g (g * a₀) with h | h
-    · rw [conjugate_conjugate]
+    · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact h.symm
     · exfalso
       have hm1 : k * k ∈ conjugate A g ⊓ conjugate A (g * a₀) := by
         refine Subgroup.mem_inf.mpr ⟨hkk, ?_⟩
-        rw [← conjugate_conjugate]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         exact hmemk
       rw [h] at hm1
       exact hkk1 (Subgroup.mem_bot.mp hm1)
   have hbot : A ⊓ conjugate A g = ⊥ := (hTI g).resolve_left hne
   have hw : ∀ w : G, w ∈ conjugate A g ↔ a₀ * w * a₀⁻¹ ∈ conjugate A g := by
     intro w
-    rw [← mem_conjugate_iff_conj_mem, hconjB]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hconjB]
   have hwB : a₀⁻¹ * k⁻¹ * a₀ ∈ conjugate A g := by
     rw [hw, show a₀ * (a₀⁻¹ * k⁻¹ * a₀) * a₀⁻¹ = k⁻¹ by group]
     exact inv_mem hk
@@ -189,29 +170,29 @@ theorem conjugate_inv_le_normalizer {A : Subgroup G} (hA : IsCyclic A) (hA2 : Is
     have hcb : Commute b k := hcomm_k b hb
     have h2 : b * (k * k) = k * k * b := (hcb.mul_right hcb).eq
     have hmemk : k * k ∈ conjugate (conjugate A g) b := by
-      rw [mem_conjugate_iff_conj_mem, show b * (k * k) * b⁻¹ = k * k by
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show b * (k * k) * b⁻¹ = k * k by
         rw [h2, mul_inv_cancel_right]]
       exact hkk
     rcases ti_conjugate_pair hTI g (g * b) with h | h
-    · rw [conjugate_conjugate]
+    · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact h.symm
     · exfalso
       have hm1 : k * k ∈ conjugate A g ⊓ conjugate A (g * b) := by
         refine Subgroup.mem_inf.mpr ⟨hkk, ?_⟩
-        rw [← conjugate_conjugate]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         exact hmemk
       rw [h] at hm1
       exact hkk1 (Subgroup.mem_bot.mp hm1)
   intro x hx
-  have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ A := mem_conjugate_iff_conj_mem.mp hx
+  have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ A := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
   obtain ⟨a, ha, rfl⟩ : ∃ a ∈ A, x = g * a * g⁻¹ :=
     ⟨g⁻¹ * x * g⁻¹⁻¹, hx', by group⟩
   rw [mem_normalizer_iff_conjugate_eq]
   calc conjugate A (g * a * g⁻¹) = conjugate (conjugate A g) (a * g⁻¹) := by
-        rw [conjugate_conjugate, mul_assoc]
-    _ = conjugate (conjugate (conjugate A g) a) g⁻¹ := (conjugate_conjugate _ a g⁻¹).symm
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
+    _ = conjugate (conjugate (conjugate A g) a) g⁻¹ := (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ a g⁻¹).symm
     _ = conjugate (conjugate A g) g⁻¹ := by rw [hB a ha]
-    _ = conjugate A (g * g⁻¹) := conjugate_conjugate A g g⁻¹
+    _ = conjugate A (g * g⁻¹) := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul A g g⁻¹
     _ = A := by
         rw [mul_inv_cancel]
         exact (mem_normalizer_iff_conjugate_eq (H := A) (g := 1)).mp (one_mem _)

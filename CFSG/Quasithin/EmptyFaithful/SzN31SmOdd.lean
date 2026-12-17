@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmallStmt
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntM3p
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,15 +17,6 @@ namespace SmOdd
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-theorem not_three_dvd_two_pow_sub_one_of_odd {d : ℕ} (hd : Odd d) : ¬ 3 ∣ 2 ^ d - 1 := by
-  obtain ⟨k, rfl⟩ := hd
-  have h : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hpos : 1 ≤ 2 ^ (2 * k + 1) := Nat.one_le_two_pow
-  generalize 2 ^ (2 * k + 1) = x at h hpos ⊢
-  omega
-
 theorem pCoreOf_three_eq_bot_of_odd {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     (hodd : Odd (Module.finrank (ZMod 2) V)) : pCoreOf 3 Γ = ⊥ := by
   by_contra hne
@@ -35,7 +27,7 @@ theorem pCoreOf_three_eq_bot_of_odd {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G
       rw [hfix] at hv'
       simpa using hv')
   rw [finrank_top] at hdvd
-  exact not_three_dvd_two_pow_sub_one_of_odd hodd hdvd
+  exact not_three_dvd_two_pow_sub_one hodd hdvd
 
 end SmOdd
 

@@ -343,3 +343,36 @@ abbrev Key : Type := Nat × Nat × Nat
 @[expose] def frameCode (w : List Int) : Nat := w.foldl (fun a k => a ^^^ 2 ^ (k.toNat - 3)) 0
 
 end CFSG.Monster.B.Model
+
+end
+
+namespace CFSG.KC.Rep4371Row
+open CFSG.Monster.B
+
+public theorem pi0_testBit (c : Nat) : (Model.pi0N c).testBit 0 = false := by
+  unfold Model.pi0N
+  cases h : c.testBit 0
+  · rw [ite_eq_right (by simp), Nat.xor_zero, h]
+  · rw [ite_eq_left rfl, Nat.testBit_xor, h]
+    decide
+
+end CFSG.KC.Rep4371Row
+
+namespace CFSG.KC.WordRelK
+open CFSG.Monster.B
+
+public theorem pairN_zero_left (d : Nat) : Model.pairN 0 d = false := by
+  simp only [Model.pairN, Nat.zero_and]
+  rfl
+
+end CFSG.KC.WordRelK
+
+namespace CFSG.KC.Rep4371X
+open CFSG.Monster.B
+
+public theorem pairN_zero (x : Nat) : Model.pairN x 0 = false := by
+  unfold Model.pairN
+  rw [Nat.and_zero]
+  rfl
+
+end CFSG.KC.Rep4371X

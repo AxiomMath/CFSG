@@ -146,8 +146,8 @@ private theorem gomi_bound_sec {W : Type} [CommGroup W] [Finite W]
         ≤ Nat.card ↥(autSec A I Z) * Nat.card ↥(fixV (autSec A I Z)) * f₂ := hcost
       _ ≤ Nat.card ↥(autSec A I Z) * Nat.card ↥(fixV (autSec A I Z)) * v₂ :=
           Nat.mul_le_mul_left _ hf₂
-  have hLI : L ≤ stabSub I := B1.le_stabSub_of_invariant fun l hl w hw => hNF.1 ⟨l, hl⟩ w hw
-  have hLZ : L ≤ stabSub Z := B1.le_stabSub_of_invariant fun l hl w hw => hNF.2.1 ⟨l, hl⟩ w hw
+  have hLI : L ≤ stabSub I := Quasithin.le_stabSub_of_forall fun l hl w hw => hNF.1 ⟨l, hl⟩ w hw
+  have hLZ : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall fun l hl w hw => hNF.2.1 ⟨l, hl⟩ w hw
   have hfaith : L ⊓ centSec I Z = ⊥ := IsGomiNatural.inf_centSec_eq_bot hnat
   have hQS : CFSG.IsQuasisimple ↥(autSec L I Z) :=
     B5.isQuasisimple_autSec hLI hLZ hfaith hChev.1
@@ -182,10 +182,10 @@ private theorem secIsoL_of_both_binaryNaturalSL {W : Type} [CommGroup W] [Finite
     (hff' : Nat.card (Sec I' Z') ≤
       Nat.card ↥(autSec A I' Z') * Nat.card ↥(fixV (autSec A I' Z'))) :
     SecIsoL L I Z I' Z' := by
-  have hLI : L ≤ stabSub I := B1.le_stabSub_of_invariant fun l hl w hw => hNF.1 ⟨l, hl⟩ w hw
-  have hLZ : L ≤ stabSub Z := B1.le_stabSub_of_invariant fun l hl w hw => hNF.2.1 ⟨l, hl⟩ w hw
-  have hLI' : L ≤ stabSub I' := B1.le_stabSub_of_invariant fun l hl w hw => hNF'.1 ⟨l, hl⟩ w hw
-  have hLZ' : L ≤ stabSub Z' := B1.le_stabSub_of_invariant fun l hl w hw => hNF'.2.1 ⟨l, hl⟩ w hw
+  have hLI : L ≤ stabSub I := Quasithin.le_stabSub_of_forall fun l hl w hw => hNF.1 ⟨l, hl⟩ w hw
+  have hLZ : L ≤ stabSub Z := Quasithin.le_stabSub_of_forall fun l hl w hw => hNF.2.1 ⟨l, hl⟩ w hw
+  have hLI' : L ≤ stabSub I' := Quasithin.le_stabSub_of_forall fun l hl w hw => hNF'.1 ⟨l, hl⟩ w hw
+  have hLZ' : L ≤ stabSub Z' := Quasithin.le_stabSub_of_forall fun l hl w hw => hNF'.2.1 ⟨l, hl⟩ w hw
   have hfaith : L ⊓ centSec I Z = ⊥ := IsGomiNatural.inf_centSec_eq_bot hnat
   have hfaith' : L ⊓ centSec I' Z' = ⊥ := IsGomiNatural.inf_centSec_eq_bot hnat'
   have hEN : autSec A I Z ≤ Subgroup.normalizer (autSec L I Z : Set (MulAut (Sec I Z))) :=

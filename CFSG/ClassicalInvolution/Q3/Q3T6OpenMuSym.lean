@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3CLBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem omegaNbr_subset_omegaStarNbr (hΩ : HypOmegaGen Ω) (K : Subgroup G) :
-    omegaNbr Ω K ⊆ omegaStarNbr Ω K := by
-  rintro J ⟨hJ, hJK, R, hR, hRJ, hRN⟩
-  obtain ⟨U, hUR, hUc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR).exists_cyclic_index_two
-  have hrel : U.relIndex R = 2 := by
-    have h1 := Subgroup.relIndex_mul_card U R
-    rw [inf_eq_left.mpr hUR, hcard] at h1
-    have hU0 : 0 < Nat.card U := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hU0 h1
-  exact ⟨hJ, hJK, U, ⟨R, hR, hUR, hUc, hrel⟩, hUR.trans hRJ, hUR.trans hRN⟩
 
 theorem exists_wreathed_of_omegaStar (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ Ω) {z j : G} (hz : IsUniqueInvolution K z) (hj : IsUniqueInvolution J j)
@@ -58,7 +48,7 @@ theorem exists_wreathed_of_omegaStar (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (
   · exact ⟨V, R, hVJ, hjV, hVU, hVN, hR, hRK, hVR, hwr, hjz⟩
   · exfalso
     have hVN : V ≤ Subgroup.normalizer (K : Set G) :=
-      Asc77.T3.le_normalizer_of_commutator_le' (hcomm.trans (oddCoreOf_le_self K))
+      late_le_normalizer_of_comm_le (hcomm.trans (oddCoreOf_le_self K))
     exact hnot ⟨hJ, hne, V, hVR, hVJ, hVN⟩
 
 theorem omegaStarNbr_symm (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
@@ -70,7 +60,7 @@ theorem omegaStarNbr_symm (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ 
     obtain ⟨zJ, hzJ⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJ
     obtain ⟨V, R, hVJ, hjV, hVU, hVN, hR, hRK, hVR, hwr, hjz⟩ :=
       exists_wreathed_of_omegaStar hΩ hK hJ hzK hzJ h hnbr
-    have hRs : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hR hRK
+    have hRs : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hR hRK
     have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR
     have hzR : zK ∈ R := Asc77.T3.mem_of_isPGroup hzK hRK hRs.2.1 (by omega)
     have hzR' : IsUniqueInvolution R zK :=
@@ -92,3 +82,33 @@ theorem omegaStarNbr_symm (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ 
     exact ⟨hK, Ne.symm h.2.1, U, ⟨R, hR, hUR, hUc, hrel⟩, hUR.trans hRs.1, hUN⟩
 
 end CFSG.ClassicalInvolution.Q3.Q3T6.Mu
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Φ : Set (Subgroup G)}
+
+public theorem aViol_symm (hΦ : HypOmegaGen Φ) {K J : Subgroup G} {zK zJ : G} (hK : K ∈ Φ)
+    (h : AViol Φ K J zK zJ) : AViol Φ J K zJ zK where
+  star := Q3T6.Mu.omegaStarNbr_symm hΦ hK h.mem h.star
+  not_nbr := fun hn => h.not_nbr (Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΦ h.mem hK hn)
+  hzK := h.hzJ
+  hzJ := h.hzK
+  no_conj := by
+    intro g hg hcon
+    have hg' : g ∈ pairNormalizers K J zK zJ := by
+      unfold pairNormalizers at hg ⊢
+      rw [Set.pair_comm, sup_comm]
+      exact hg
+    apply h.no_conj g⁻¹ ((pairNormalizers K J zK zJ).inv_mem hg')
+    rw [← hcon, conjSub_inv_conjSub]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightLocalIH
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightElem
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -101,11 +102,11 @@ theorem le_normalizer_sup_oddCore (c : ElemCtx G T S Q H g y) {C : Subgroup X} (
   set O := (CFSG.oddCore C).map C.subtype with hOdef
   have hOodd : Odd (Nat.card O) := by
     rw [hOdef, Subgroup.card_map_of_injective C.subtype_injective]
-    exact odd_card_oddCore C
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C
   have hCTN : C ⊔ T ≤ Subgroup.normalizer (O : Set X) := by
     have : (CFSG.oddCore C).Characteristic := OddCore.characteristic C
-    exact sup_le (fun x hx => mem_normalizer_map_of_characteristic _ (Subgroup.le_normalizer hx))
-      (fun x hx => mem_normalizer_map_of_characteristic _ (hTN hx))
+    exact sup_le (fun x hx => mem_normalizer_map_subtype_of_characteristic _ (Subgroup.le_normalizer hx))
+      (fun x hx => mem_normalizer_map_subtype_of_characteristic _ (hTN hx))
   rcases conclusion_mod_odd c.ih hcard h₁ h43₁ hidx₁ c.pRank_lt with hN | hab
   swap
   · exact absurd hab (c.not_isMulCommutative_of_le (relative_weak_closure_le _ _ _))
@@ -206,7 +207,7 @@ theorem le_normalizer_R (c : ElemCtx G T S Q H g y) {C : Subgroup X} (hCG : C �
   set O := (CFSG.oddCore C).map C.subtype with hOdef
   have hOodd : Odd (Nat.card O) := by
     rw [hOdef, Subgroup.card_map_of_injective C.subtype_injective]
-    exact odd_card_oddCore C
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C
   have hWS : W ≤ S := c.elem.A_le_S
   have hWN : W ≤ Subgroup.normalizer (O : Set X) := by
     have : (CFSG.oddCore C).Characteristic := OddCore.characteristic C
@@ -214,8 +215,8 @@ theorem le_normalizer_R (c : ElemCtx G T S Q H g y) {C : Subgroup X} (hCG : C �
     obtain ⟨t, ht, k, hk, rfl⟩ := c.frame.mem_sup_iff.mp (c.elem.hyp45.le_sup (hWS hw))
     have hkS : k ∈ S := by simpa using S.mul_mem (S.inv_mem (h.le ht)) (hWS hw)
     exact Subgroup.mul_mem _
-      (mem_normalizer_map_of_characteristic _ (hTN ht))
-      (mem_normalizer_map_of_characteristic _ (Subgroup.le_normalizer (hPC ⟨hkS, hk⟩)))
+      (mem_normalizer_map_subtype_of_characteristic _ (hTN ht))
+      (mem_normalizer_map_subtype_of_characteristic _ (Subgroup.le_normalizer (hPC ⟨hkS, hk⟩)))
   have hkey : ∀ x ∈ C, ∀ r ∈ W ⊓ G, x⁻¹ * r * x ∈ W ⊓ G := by
     intro x hx r hr
     have hrP : r ∈ S ⊓ G := ⟨hWS hr.1, hr.2⟩

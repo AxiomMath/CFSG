@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderDefs
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG.RankThree.FFModules CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem rep_apply_inv_apply (ρ : Representation (ZMod 2) G W) (g : G) (v : W) :
-    ρ g (ρ g⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
-
-theorem rep_inv_apply_apply (ρ : Representation (ZMod 2) G W) (g : G) (v : W) :
-    ρ g⁻¹ (ρ g v) = v := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 @[expose] def fixCen (ρ : Representation (ZMod 2) G W) (K B : Subgroup G) :
     Submodule (ZMod 2) W where
@@ -49,7 +42,7 @@ theorem ms24 (ρ : Representation (ZMod 2) G W) {K B : Subgroup G} {U : Submodul
         (ρ b (ρ b⁻¹ u) - ρ b⁻¹ u) := by
       rw [commutatorElement_def]
       simp only [map_mul, mul_apply_eq_comp, map_sub]
-      rw [rep_apply_inv_apply ρ k, rep_apply_inv_apply ρ b]
+      rw [rho_apply_inv_apply ρ k, rho_apply_inv_apply ρ b]
       abel
     rw [e]
     have hv' : ρ b⁻¹ u ∈ U := hUB b⁻¹ (B.inv_mem hb) u hu
@@ -65,7 +58,7 @@ theorem ms24 (ρ : Representation (ZMod 2) G W) {K B : Subgroup G} {U : Submodul
       one_mem' := ⟨K.one_mem, fun u _ => by simp⟩
       inv_mem' := fun {a} ha => ⟨K.inv_mem ha.1, fun u hu => by
         have e : ρ a⁻¹ u - u = -ρ a⁻¹ (ρ a u - u) := by
-          rw [map_sub, rep_inv_apply_apply ρ a]; abel
+          rw [map_sub, rep_inv_apply ρ a]; abel
         rw [e]
         exact F.neg_mem (fixCen_invariant ρ K B (K.inv_mem ha.1) (ha.2 u hu))⟩ }
   have hKS : K ≤ S := by
@@ -93,7 +86,7 @@ theorem isInvariant_commOn_top (ρ : Representation (ZMod 2) G W) {K B : Subgrou
     have hkK : b * k * b⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (hBN hb) k).1 hk
     have e : ρ b (ρ k v - v) = ρ (b * k * b⁻¹) (ρ b v) - ρ b v := by
       simp only [map_mul, mul_apply_eq_comp, map_sub]
-      rw [rep_inv_apply_apply ρ b]
+      rw [rep_inv_apply ρ b]
     rw [e]
     exact Submodule.subset_span ⟨_, hkK, _, Submodule.mem_top, rfl⟩
   | zero => simp

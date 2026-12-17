@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8212C
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8212B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -116,11 +117,11 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     rw [commutatorElement_def]
     exact R.mul_mem ((Subgroup.mem_normalizer_iff.mp (hVR hv) r).mp hr) (R.inv_mem hr)
   have hLzVz : Lz ≤ Subgroup.normalizer (Vz : Set G) := fun l hl =>
-    mem_normalizer_commutator_82 (hLzN hl) (hLzR hl)
+    mem_normalizer_commutator_of_mem (hLzN hl) (hLzR hl)
   have hTVz : T ≤ Subgroup.normalizer (Vz : Set G) := fun t ht =>
-    mem_normalizer_commutator_82 (hTV ht) (hTR ht)
+    mem_normalizer_commutator_of_mem (hTV ht) (hTR ht)
   have hCLzV : IsPGroup 2 ↥(Lz ⊓ Subgroup.centralizer (V : Set G)) :=
-    (isPGroup_of_isElemAbelian_two hV).to_le
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).to_le
       ((inf_le_inf_right _ hLzL).trans hCLV.le)
   have hPbar : autOn Lz V = parz82 (autOn L V) z' := autOn_ch8Lz_82 hLN z'
   have hRbar : autOn R V = radz82 (autOn L V) z' := by
@@ -198,7 +199,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
       have hl' : (l : G) ∈ Lz := hl
       rw [mem_stabSub]
       intro u
-      rw [hY, hY, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      rw [hY, hY, F95gens_conjAct_apply]
       have hlC : (l : G) ∈ C := hLzC hl'
       constructor
       · rintro ⟨hu1, hu2⟩
@@ -298,7 +299,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     intro x hx
     have h1 : conjAct V ⟨x, hEN hx⟩ ∈ autOn E V := ⟨_, hx, rfl⟩
     rw [h, Subgroup.mem_bot] at h1
-    exact (conjAct_eq_one_iff_82 _).mp h1
+    exact (a6br_conjAct_eq_one_iff _).mp h1
   have hEbarP : parz82 (autOn L V) z' ≤
       Subgroup.normalizer (autOn E V : Set (MulAut ↥V)) := by
     rw [← hPbar]
@@ -320,7 +321,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
         refine ⟨T.mul_mem (T.inv_mem (hET he'E)) (hRT hρ), ?_⟩
         have h2 : conjAct V (e'⁻¹ * ⟨ρ, hRN hρ⟩) = 1 := by
           rw [map_mul, map_inv, he'ρ, inv_mul_cancel]
-        exact (conjAct_eq_one_iff_82 _).mp h2
+        exact (a6br_conjAct_eq_one_iff _).mp h2
       have hxq := hQMab x _ hx hqM
       set q := (e' : G)⁻¹ * ρ with hqdef
       have hqx' : q * x⁻¹ = x⁻¹ * q := by
@@ -357,7 +358,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     le_antisymm (le_inf hVzE hVzV) fun x hx => hEcV ⟨hx.1, hVC' hx.2⟩
   have hVLzR : V ⊓ Lz ≤ R := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-      ((isPGroup_of_isElemAbelian_two hV).to_le inf_le_left)
+      ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).to_le inf_le_left)
     intro l hl
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -369,7 +370,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     have h2 : conjAct V (⟨ρ, hRN hρ⟩⁻¹ * ⟨l, hLzN hl⟩) = 1 := by
       rw [map_mul, map_inv, he', inv_mul_cancel]
     have h1 : ρ⁻¹ * l ∈ V ⊓ Lz :=
-      ⟨hCLV.le ⟨L.mul_mem (L.inv_mem (hRL hρ)) (hLzL hl), (conjAct_eq_one_iff_82 _).mp h2⟩,
+      ⟨hCLV.le ⟨L.mul_mem (L.inv_mem (hRL hρ)) (hLzL hl), (a6br_conjAct_eq_one_iff _).mp h2⟩,
         Lz.mul_mem (Lz.inv_mem (hRLz hρ)) hl⟩
     have h3 : l = ρ * (ρ⁻¹ * l) := by group
     rw [h3]
@@ -412,14 +413,14 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
   have hER : E ≤ R := by
     intro x hx
     have hxbar : conjAct V ⟨x, hEN hx⟩ ∈ autOn ⁅E, Lz⁆ V := by
-      rw [autOn_commutator_82 hEN hLzN, hEbar, hPbar, hRP, ← hEbar]
+      rw [CGT.PushingUpLit.BHS7.autOn_commutator_eq hEN hLzN, hEbar, hPbar, hRP, ← hEbar]
       exact ⟨_, hx, rfl⟩
     obtain ⟨y, hy, hyx⟩ := hxbar
     have hy' : (y : G) ∈ ⁅E, Lz⁆ := hy
     have hyE : (y : G) ∈ E := hELzE hy'
     have h2 : conjAct V (y⁻¹ * ⟨x, hEN hx⟩) = 1 := by rw [map_mul, map_inv, hyx, inv_mul_cancel]
     have h1 : (y : G)⁻¹ * x ∈ E ⊓ Subgroup.centralizer (V : Set G) :=
-      ⟨E.mul_mem (E.inv_mem hyE) hx, (conjAct_eq_one_iff_82 _).mp h2⟩
+      ⟨E.mul_mem (E.inv_mem hyE) hx, (a6br_conjAct_eq_one_iff _).mp h2⟩
     have h3 : x = (y : G) * ((y : G)⁻¹ * x) := by group
     rw [h3]
     exact R.mul_mem (hELz hy') (hVzR (hEcV h1))
@@ -441,7 +442,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     exact Lz.mul_mem ((Subgroup.mem_normalizer_iff.mp (hVLz hv) l).mp hl) (Lz.inv_mem hl)
   have hVR' : V ≤ R :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVLz' hLzN
-      (isPGroup_of_isElemAbelian_two hV)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV)
   have hREV : R = E ⊔ V := by
     apply le_antisymm
     · intro ρ hρ
@@ -452,7 +453,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
       have hx' : (x : G) ∈ E := hx
       have h2 : conjAct V (x⁻¹ * ⟨ρ, hRN hρ⟩) = 1 := by rw [map_mul, map_inv, hxρ, inv_mul_cancel]
       have h3 : (x : G)⁻¹ * ρ ∈ V :=
-        hCLV.le ⟨L.mul_mem (L.inv_mem (hRL (hER hx'))) (hRL hρ), (conjAct_eq_one_iff_82 _).mp h2⟩
+        hCLV.le ⟨L.mul_mem (L.inv_mem (hRL (hER hx'))) (hRL hρ), (a6br_conjAct_eq_one_iff _).mp h2⟩
       have h4 : ρ = (x : G) * ((x : G)⁻¹ * ρ) := by group
       rw [h4]
       exact Subgroup.mul_mem_sup hx' h3
@@ -474,7 +475,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     have hx' : (x : G) ∈ E := hx
     have h2' : conjAct V (x⁻¹ * ⟨q, hqN⟩) = 1 := by rw [map_mul, map_inv, hxq, inv_mul_cancel]
     have h3 : (x : G)⁻¹ * q ∈ T ⊓ Subgroup.centralizer (V : Set G) :=
-      ⟨T.mul_mem (T.inv_mem (hET hx')) (hQT hq), (conjAct_eq_one_iff_82 _).mp h2'⟩
+      ⟨T.mul_mem (T.inv_mem (hET hx')) (hQT hq), (a6br_conjAct_eq_one_iff _).mp h2'⟩
     have h4 := hstep4 _ h3 (Q.mul_mem (Q.inv_mem (hEQ hx')) hq)
     have h5 : q = (x : G) * ((x : G)⁻¹ * q) := by group
     rw [h5]
@@ -545,7 +546,7 @@ theorem structure_E_82 {T L V : Subgroup G} {z : G} {e : ℕ} [hc : IsMulCommuta
     obtain ⟨x, hx, rfl⟩ := hr
     refine ⟨x, hx, fun h1 => hra ?_⟩
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     rw [commutatorElement_eq_one_iff_mul_comm] at h1
     show (x : G) * a * (x : G)⁻¹ = a
     rw [← h1, mul_inv_cancel_right]

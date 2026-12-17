@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S8KP
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,29 +28,6 @@ theorem finrank_commSpace_of_mem_conjD (H : Hyp4 S g) (C : Cons311 S g) (ht : t 
   obtain ⟨x, -, rfl⟩ := hd
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, finrank_commSpace_conj',
     (commSpace_t_eq H C ht ht1 hVQ).1]
-
-theorem exists_mul_of_mem_sup_of_commute {X : Type*} [Group X] {P K : Subgroup X}
-    (hc : ∀ p ∈ P, ∀ k ∈ K, p * k = k * p) {x : X} (hx : x ∈ P ⊔ K) :
-    ∃ p ∈ P, ∃ k ∈ K, x = p * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, one_mem _, (mul_one y).symm⟩
-    · exact ⟨1, one_mem _, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨p₁, hp₁, k₁, hk₁, rfl⟩ := iha
-    obtain ⟨p₂, hp₂, k₂, hk₂, rfl⟩ := ihb
-    refine ⟨p₁ * p₂, mul_mem hp₁ hp₂, k₁ * k₂, mul_mem hk₁ hk₂, ?_⟩
-    calc p₁ * k₁ * (p₂ * k₂) = p₁ * (k₁ * p₂) * k₂ := by group
-      _ = p₁ * (p₂ * k₁) * k₂ := by rw [hc p₂ hp₂ k₁ hk₁]
-      _ = p₁ * p₂ * (k₁ * k₂) := by group
-  | inv a _ ih =>
-    obtain ⟨p₁, hp₁, k₁, hk₁, rfl⟩ := ih
-    refine ⟨p₁⁻¹, inv_mem hp₁, k₁⁻¹, inv_mem hk₁, ?_⟩
-    calc (p₁ * k₁)⁻¹ = (k₁ * p₁)⁻¹ := by rw [hc p₁ hp₁ k₁ hk₁]
-      _ = p₁⁻¹ * k₁⁻¹ := by group
 
 namespace Bad4
 
@@ -113,7 +92,7 @@ theorem mul_mem_conjD_or {ρ σ : S.O} (hρ : ρ ∈ conjD S t) (hσ : σ ∈ co
       rw [e, h]
       group
     have hσ'z : σ' ∉ zpowers t := fun h => by
-      rcases eq_one_or_eq_of_mem_zpowers htt h with h | h
+      rcases mem_zpowers_involution htt h with h | h
       · exact hσ'1 h
       · exact hσ't1 h
     obtain ⟨n, hn, hnσ⟩ : ∃ n ∈ Nbar S g t, n * σ' * n⁻¹ = t * σ' := by
@@ -122,7 +101,7 @@ theorem mul_mem_conjD_or {ρ σ : S.O} (hρ : ρ ∈ conjD S t) (hσ : σ ∈ co
       push Not at hnc
       obtain ⟨n, hn, hnσ⟩ := hnc
       refine ⟨n, hn, ?_⟩
-      rcases eq_one_or_eq_of_mem_zpowers htt (D.hNc n hn σ' hσ'N) with h | h
+      rcases mem_zpowers_involution htt (D.hNc n hn σ' hσ'N) with h | h
       · exfalso
         apply hnσ
         calc n * σ' = (n * σ' * n⁻¹ * σ'⁻¹) * (σ' * n) := by group
@@ -143,7 +122,7 @@ theorem mul_mem_conjD_or {ρ σ : S.O} (hρ : ρ ∈ conjD S t) (hσ : σ ∈ co
         rw [← (commSpace_t_eq H C ht ht1 hVQ).2] at hvW
         exact mem_fixSpace.mp hvW)
     rw [(commSpace_t_eq H C ht ht1 hVQ).1, B.sup_eq hσ'C hσ'N] at h1
-    rw [hρσ, S7.commSpace_conj, h1, hYy]
+    rw [hρσ, commSpace_conj, h1, hYy]
 
 theorem commSpace_le_of_mem_N1bar {ν : S.O} (hν : ν ∈ N1bar S g t τ) :
     commSpace (ν : S.Qt ≃ₗ[ZMod 2] S.Qt) ≤ Vt S g t ⊔ commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) :=
@@ -169,7 +148,7 @@ theorem N1bar_le_Fbar_sup : N1bar S g t τ ≤
     exact (nConj ⟨S.ρ D.h, D.hh⟩ ⟨f, hFN hf⟩).2
   have hPN := sup_le hFN hFhN
   have htP : t ∈ S9.Fbar S g t ⊔ (S9.Fbar S g t).map (MulAut.conj (S.ρ D.h)).toMonoidHom :=
-    mem_sup_left (S9.self_mem_Fbar ht)
+    Subgroup.mem_sup_left (S9.self_mem_Fbar ht)
   have h2 : (nqSub S g t (S9.Fbar S g t)).map
       (nqHom S g t ⟨S.ρ D.h, D.hh⟩ : NQ S g t →ₗ[ZMod 2] NQ S g t) ≤ nqSub S g t
         (S9.Fbar S g t ⊔ (S9.Fbar S g t).map (MulAut.conj (S.ρ D.h)).toMonoidHom) := by
@@ -178,7 +157,7 @@ theorem N1bar_le_Fbar_sup : N1bar S g t τ ≤
     change nqHom S g t ⟨S.ρ D.h, D.hh⟩ (nqMk n) ∈ nqSub S g t
       (S9.Fbar S g t ⊔ (S9.Fbar S g t).map (MulAut.conj (S.ρ D.h)).toMonoidHom)
     rw [nqHom_mk]
-    exact ⟨_, mem_sup_right ⟨n, hnF, rfl⟩, rfl⟩
+    exact ⟨_, Subgroup.mem_sup_right ⟨n, hnF, rfl⟩, rfl⟩
   have hle : nqSub S g t (N1bar S g t τ) ≤ nqSub S g t
       (S9.Fbar S g t ⊔ (S9.Fbar S g t).map (MulAut.conj (S.ρ D.h)).toMonoidHom) :=
     (le_of_eq (B.red.nqSub_N1bar_eq B.mem B.not_mem)).trans

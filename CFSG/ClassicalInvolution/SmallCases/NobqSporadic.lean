@@ -19,8 +19,8 @@ namespace CFSG.ClassicalInvolution.Nobq
 open CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem outTwoCyclic_M22 : OutTwoCyclic NativeSporadic.M22 :=
-  OutTwoCyclic.of_card_le_two (card_outer_le_two_of_card_mulAut_le
-    CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card)
+  OutTwoCyclic.of_card_le_two (HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot
+    Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card)
 
 theorem outTwoCyclic_M23 : OutTwoCyclic NativeSporadic.M23 :=
   OutTwoCyclic.of_card_le_two CFSG.Sporadic.Schreier.at_m23_schreier.1

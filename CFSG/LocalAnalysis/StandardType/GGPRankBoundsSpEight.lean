@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsSp
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsEigen
 public import CFSG.LieType.BorelTits.Symplectic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,7 +14,7 @@ namespace PRankBounds
 open Matrix CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.BorelTits
 
 theorem sq_eq_self_galoisField_two (x : GaloisField 2 1) : x ^ 2 = x := by
-  rcases eq_zero_or_eq_one_galoisField_two x with rfl | rfl <;> simp
+  rcases gf2_eq_zero_or_one x with rfl | rfl <;> simp
 
 theorem eq_of_sq_eq_of_pow_three {L : Type*} [Field L] {s t : L} (hs : s ^ 3 = 1)
     (ht : t ^ 3 = 1) (h : s ^ 2 = t ^ 2) : s = t := by
@@ -198,7 +199,7 @@ theorem eq_zero_of_orbit_spEight (E : Subgroup (StatedSp 4 (GaloisField 2 1)))
     have h1 : b.repr ((x : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) L) *ᵥ w) c =
         b.repr w c * d x c := by
       rw [hxw, b.repr_sum_self]
-    rw [hw x hx, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+    rw [hw x hx, map_smul, smul_apply, smul_eq_mul] at h1
     exact mul_right_cancel₀ hc (h1.trans (mul_comm _ _))
   have hF5 : ∀ a, ∀ x ∈ EL, (x : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) L) *ᵥ vF (b a) =
       (d x a) ^ 2 • vF (b a) := by
@@ -261,7 +262,7 @@ theorem eq_zero_of_orbit_spEight (E : Subgroup (StatedSp 4 (GaloisField 2 1)))
       calc b.repr vL c = b.repr (vF vL) c := by rw [hF2]
         _ = ∑ a', φ (b.repr vL a') * b.repr (vF (b a')) c := by
             rw [hvFsum, map_sum]
-            simp only [map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+            simp only [map_smul, FunLike.coe_sum, Finset.sum_apply, smul_apply,
               smul_eq_mul]
         _ = φ (b.repr vL a) * b.repr (vF (b a)) c := by
             refine Finset.sum_eq_single a (fun a' _ ha' => ?_) (by simp)

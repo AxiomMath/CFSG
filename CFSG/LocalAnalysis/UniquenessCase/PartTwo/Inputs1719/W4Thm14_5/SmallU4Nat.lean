@@ -10,6 +10,8 @@ import CFSG.Quasithin.H13.VolIAltCoverUniversal
 import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.HardMathSupport.U4FF.Defs
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Orthogonal
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -53,7 +55,7 @@ theorem statedScalars_subgroupOf_statedOmega_quadMinus_three_eq_bot {K : Type} [
 theorem isOmegaMinus_natOmegaMinus_of_naturalOmega6 {L : Subgroup (MulAut I)} {e : ℕ}
     (h : NaturalOmega6 e L) : IsOmegaMinus ↥L 6 e ∧ NatOmegaMinus L ⊤ ⊥ 6 e := by
   obtain ⟨F, _, _, b, c, hF, hirr, ε, ψ, hψ⟩ := h
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hbot := statedScalars_subgroupOf_statedOmega_quadMinus_three_eq_bot (K := F) b c
   let eP : StatedProj (StatedOmega (StatedQuadMinus 3 F b c)) ≃*
       ↥(StatedOmega (StatedQuadMinus 3 F b c)) :=
@@ -61,10 +63,6 @@ theorem isOmegaMinus_natOmegaMinus_of_naturalOmega6 {L : Subgroup (MulAut I)} {e
   exact ⟨⟨⟨3, rfl⟩, F, inferInstance, inferInstance, b, c, hF, hirr, ⟨ε.trans eP.symm⟩⟩,
     ⟨⟨3, rfl⟩, F, inferInstance, inferInstance, b, c, hF, hirr,
       realizes_nat_of_mulEquiv ε ψ hψ⟩⟩
-
-private theorem natCard_eq_two_pow_finrank' (V : Type) [AddCommGroup V] [Module (ZMod 2) V]
-    [Module.Finite (ZMod 2) V] : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), Nat.card_zmod]
 
 theorem rkIdx_fixV_zpowers_eq_disp [Finite I] [Fact (∀ s : I, s * s = 1)] (t : MulAut I) :
     rkIdx (fixV (Subgroup.zpowers t)) = disp t := by
@@ -86,8 +84,8 @@ theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp (binaryLin.comp L.subtype)
   have hρ : ∀ (l : ↥L) (w : Additive I), ρ l w = binaryLin (l : MulAut I) w := fun _ _ => rfl
   have hirrρ : Fact ρ.IsIrreducible := by
-    refine ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mpr ⟨?_, fun U hU => ?_⟩⟩
-    · obtain ⟨x, -, hx⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    refine ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mpr ⟨?_, fun U hU => ?_⟩⟩
+    · obtain ⟨x, -, hx⟩ := _root_.exists_mem_notMem_of_lt hirr.1
       refine ⟨⟨Additive.ofMul x, 0, fun h0 => hx ?_⟩⟩
       have : x = 1 := congrArg Additive.toMul h0
       rw [this]
@@ -168,7 +166,7 @@ theorem two_mul_le_disp_of_naturalSU4 [Finite I] [Fact (∀ s : I, s * s = 1)]
     have hRμ : ∀ c, ∀ r ∈ R, μ c r ∈ R := by
       rintro c _ ⟨x, rfl⟩
       refine ⟨μ c x, ?_⟩
-      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm']
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hcomm']
     let N : Submodule F (Fin 4 → F) :=
       { carrier := β '' R
         add_mem' := by

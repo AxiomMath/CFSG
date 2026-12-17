@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirtyFourBound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.U3IndexNormalHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFive
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -24,7 +25,7 @@ theorem isSylowIn_barSub_T_sup_of_le_stabTil {D : Data G} {V₀ V L : Subgroup G
       Subgroup.map_subgroupOf_eq_of_le hLT]
     exact CFSG.ABGLocalTools.isSylowOf_iff.2 (S17.isSylowIn_T_sup hLM)
   exact CFSG.ABGLocalTools.isSylowOf_iff.1
-    (s16c7_isSylowOf_map h1 (actTil V₀ V hV))
+    (RankThreeUC.S15.kSecLift_isSylowOf_map h1 (actTil V₀ V hV))
 
 theorem fixV_barSub_T_ne_fixV_barSub_sup {D : Data G} {V Y : Subgroup G}
     (hV : IsElemAbelian 2 V) (hYV : Y ≤ stabTil ⊥ V) (hTV : D.T ≤ stabTil ⊥ V)
@@ -36,7 +37,7 @@ theorem fixV_barSub_T_ne_fixV_barSub_sup {D : Data G} {V Y : Subgroup G}
     exact ⟨IntMod.mk hV ⟨v, hvV⟩, ⟨hvV, hvT⟩, rfl⟩
   have hqY : mkTil ⊥ V hV (IntMod.mk hV ⟨v, hvV⟩) ∉
       fixV (barSub ⊥ V hV Y ⊔ barSub ⊥ V hV D.T) := by
-    rw [← s16c7_barSub_sup ⊥ V hV hYV hTV,
+    rw [← s16h_uelem_barSub_sup ⊥ V hV hYV hTV,
       fixV_barSub_eq_imgTil_centralizer hV (sup_le hYV hTV), mem_imgTil]
     rintro ⟨x, hx, hxq⟩
     obtain ⟨-, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -83,7 +84,7 @@ theorem bBar_le_of_not_inf_centralizer_le
       (barSub ⊥ V hV Y ⊔ barSub ⊥ V hV D.T) := by
     have h := isSylowIn_barSub_T_sup_of_le_stabTil (V₀ := ⊥) hV hY.1.le
       (sup_le hYstab hTstab)
-    rwa [s16c7_barSub_sup ⊥ V hV hYstab hTstab] at h
+    rwa [s16h_uelem_barSub_sup ⊥ V hV hYstab hTstab] at h
   have hsylMbar : CFSG.Quasithin.IsSylowIn 2 (barSub ⊥ V hV D.T) (Mbar D.M ⊥ V hV) :=
     s16c1_barSub_sylow hMstab ((CFSG.ABGLocalTools.isSylowOf_iff (p := 2)).1 D.sylowM)
   have hperf : ⁅barSub ⊥ V hV Y, barSub ⊥ V hV Y⁆ = barSub ⊥ V hV Y := by
@@ -109,7 +110,7 @@ theorem bBar_le_of_not_inf_centralizer_le
     exact fixV_barSub_T_ne_fixV_barSub_sup hV hYstab hTstab hvV hvT hvY
   have hbound : bParam (barSub ⊥ V hV Y)
       (barSub ⊥ V hV Y ⊔ barSub ⊥ V hV D.T) ≤ n :=
-    (w4Lem4_16b_of_w4Lem4_16 h416) (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    (w4Lem4_16b_of_w4Lem4_16 h416) (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
       (barSub ⊥ V hV Y ⊔ barSub ⊥ V hV D.T) (barSub ⊥ V hV Y) (barSub ⊥ V hV D.T)
       {(barSub ⊥ V hV Y ⊔ barSub ⊥ V hV D.T)} n le_sup_left le_sup_right rfl hcomp hsyl
       (Set.finite_singleton _) (by rintro H rfl; exact ⟨le_rfl, le_sup_right⟩) (by simp) hsum

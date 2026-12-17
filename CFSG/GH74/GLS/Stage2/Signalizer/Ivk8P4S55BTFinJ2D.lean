@@ -2,8 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinFour
 public import CFSG.Sporadic.SmallOddCore.J2
-public import Certificates.Certificate55106
 public import Certificates.Data.GH74.BTFinCk
+import Certificates.Kernel.J2Five.Final
 
 public section
 
@@ -11,8 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2
 
 open Subgroup CFSG CFSG.Certificates CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native Certificates.BTFinCk
-
-theorem le_j2R : j2P ≤ j2R := le_sup_left
 
 theorem mem_j2P_of_odd
     {x : Equiv.Perm (Fin 315)} (hx : x ∈ j2R)
@@ -61,7 +59,7 @@ theorem not_seven_dvd {t : Equiv.Perm (Fin 315)} (ht : t ∈ j2P)
 theorem not_eight_dvd
     {x : Equiv.Perm (Fin 315)} (hx : x ∈ j2R) (ho : orderOf x = 5) :
     ¬ 8 ∣ Nat.card ↥(j2R ⊓ centralizer ({x} : Set (Equiv.Perm (Fin 315)))) :=
-  Certificates.certificate55106.2 x (mem_j2P_of_odd hx (by rw [ho]; exact ⟨2, by norm_num⟩))
+  KD.J2Five.facts.2 x (mem_j2P_of_odd hx (by rw [ho]; exact ⟨2, by norm_num⟩))
     ho
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2

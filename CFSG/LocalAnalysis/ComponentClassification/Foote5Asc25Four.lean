@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Asc25Psu
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitF5B4Four
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -20,7 +21,7 @@ theorem le_normalizer_of_conj_closed {𝒞 : Set G} (h𝒞 : ∀ g y, y ∈ 𝒞
   by_contra hle
   have hlt : T ⊓ normalizer (D : Set G) < T :=
     lt_of_le_of_ne inf_le_left fun h => hle (h ▸ inf_le_right)
-  obtain ⟨n, hnT, hnN, hnnot⟩ := Lemma25Proof.exists_mem_normalizer_not_mem hT hlt
+  obtain ⟨n, hnT, hnN, hnnot⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hT hlt
   apply hnnot
   refine mem_inf.mpr ⟨hnT, ?_⟩
   have hconj : ∀ d ∈ D, n * d * n⁻¹ ∈ D := by
@@ -49,7 +50,7 @@ theorem fourgroup_cases
     · rw [hd1, mul_one]
     · exact Lemma25Proof.sq_eq_one_of_isConj hx (hD𝒞 d hd hd1)
   have hDp : IsPGroup 2 D := IsPGroup.of_card (n := 2) (by rw [hD4]; norm_num)
-  obtain ⟨T, hT, hDT⟩ := FooteLit.exists_isSylowOf_ge_of_le (le_top : D ≤ ⊤) hDp
+  obtain ⟨T, hT, hDT⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : D ≤ ⊤) hDp
   have hTN : T ≤ normalizer (D : Set G) :=
     le_normalizer_of_conj_closed (𝒞 := {u | IsConj (x ^ 2) u})
       (fun g y hy => Lemma25Proof.isConj_conj g hy) hD𝒞 hsic hT.isPGroup hDT

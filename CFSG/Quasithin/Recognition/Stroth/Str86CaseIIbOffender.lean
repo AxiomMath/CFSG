@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.PerfectGen
 public import CFSG.Quasithin.Background.Harris.R1.Q8Ker
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexM6
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoBound
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,7 +34,7 @@ theorem str86_inf_centralizer_z2_of_caseIIb
   have hSH : S ≤ u3H L1 L2 S := str86_s_le_u3H hF hSB hm hL2
   have hQH : Q2 L1 L2 S ≤ u3H L1 L2 S := q2_le_u3H L1 L2 S
   have hZcentQ : Z2 L1 L2 S ≤ Subgroup.centralizer (Q2 L1 L2 S : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S)).trans
       (A4.centerOf_le_centralizer (Q2 L1 L2 S))
   have hQcent : Q2 L1 L2 S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) :=
     Subgroup.le_centralizer_iff.mp hZcentQ
@@ -52,7 +53,7 @@ theorem str86_inf_centralizer_z2_of_caseIIb
   have hQK : Q2 L1 L2 S ≤ K := le_inf hQH hQcent
   have hpCore : pCoreOf 2 H = Q2 L1 L2 S := str86_pCoreOf_u3H hF
   have hsimple : IsSimpleGroup (oTwoQuot ↥H) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hm (str86_isL2Quot_u3H hF hL2)
+    Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hm (str86_isL2Quot_u3H hF hL2)
   rcases CFSG.Quasithin.Background.Harris.R1.normal_eq_pCore_or_top hsimple hKH hKn
     (by rw [hpCore]; exact hQK) with hK | hK
   · rw [hpCore] at hK
@@ -95,9 +96,9 @@ theorem str86_caseIIb_offender
   have hZH : Z ≤ H := (A4.omegaOneCenterOf_le Q).trans hQH
   have hZQ : Z ≤ Q := A4.omegaOneCenterOf_le Q
   have hZleS : Z ≤ S := hZQ.trans hQS
-  have hZea : IsElemAbelian 2 Z := B2F.isElemAbelian_omegaOneCenterOf Q
+  have hZea : IsElemAbelian 2 Z := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
   have hZcentQ : Z ≤ Subgroup.centralizer (Q : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf Q).trans (A4.centerOf_le_centralizer Q)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q).trans (A4.centerOf_le_centralizer Q)
   have hQcent : Q ≤ Subgroup.centralizer (Z : Set G) :=
     Subgroup.le_centralizer_iff.mp hZcentQ
   have hL2H : IsL2Quot m (oTwoQuot ↥H) := str86_isL2Quot_u3H hF hL2
@@ -149,7 +150,7 @@ theorem str86_caseIIb_offender
     let π : ↥H →* oTwoQuot ↥H := QuotientGroup.mk' (pCore 2 ↥H)
     have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
     have htop : oTwoUpper (⊤ : Subgroup (oTwoQuot ↥H)) = ⊤ :=
-      C2Nine.oTwoUpper_eq_of_perfect (Subgroup.commutator_eq_self (H := ⊤))
+      H13.A5.oTwoUpper_eq_of_perfect' (Subgroup.commutator_eq_self (H := ⊤))
     have hmap := oTwoUpper_map (G' := oTwoQuot ↥H) π (⊤ : Subgroup ↥H)
     rw [Subgroup.map_top, MonoidHom.range_eq_top_of_surjective π hsurj, htop] at hmap
     have hKtop : Subgroup.map π (oTwoUpper (⊤ : Subgroup ↥H)) = ⊤ := hmap.symm
@@ -204,7 +205,7 @@ theorem str86_caseIIb_offender
     inf_le_inf_left Z (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr htA))
   have h2 : (Z ⊓ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G)).relIndex Z ≤
       (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z :=
-    Subgroup.relIndex_le_of_le_left hmono (CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hmono (relIndex_ne_zero_of_finite' _ _)
   have h6 : 2 ^ m ≤ (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z := h1.trans h2
   have hTR := card_le_relIndex_mul_card hZea hZleS hA
   have hZcard : (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z *
@@ -244,7 +245,7 @@ theorem str86_caseIIb_offender
     hAS.trans (le_normalizer_q2_of_sylow (L1 := L1) (L2 := L2) (S := S))
   have hrelAQ : Q.relIndex (A ⊔ Q) = 2 ^ m := by
     have h1 : Q.relIndex (A ⊔ Q) = Q.relIndex A :=
-      F1.relIndex_sup_eq_of_le_normalizer hAnorm
+      Lin2.relIndex_sup_of_le_normalizer hAnorm
     have h2 : Q.relIndex A = 2 ^ m := by
       rw [← Subgroup.inf_relIndex_right (H := Q) (K := A), inf_comm]
       exact hAQrel

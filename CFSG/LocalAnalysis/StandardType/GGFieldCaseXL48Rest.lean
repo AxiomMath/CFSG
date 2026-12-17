@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48Homocyclic
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48RestTransfer
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,39 +16,6 @@ open scoped commutatorElement
 namespace GGL48
 
 variable {G : Type} [Group G]
-
-theorem commutator_sup_le_sup {H₀ C₀ : Subgroup G}
-    (hHC : H₀ ≤ Subgroup.normalizer (C₀ : Set G)) : ⁅H₀ ⊔ C₀, H₀ ⊔ C₀⁆ ≤ ⁅H₀, H₀⁆ ⊔ C₀ := by
-  have hN : H₀ ⊔ C₀ ≤ Subgroup.normalizer (C₀ : Set G) := sup_le hHC Subgroup.le_normalizer
-  have hdec : ∀ g ∈ H₀ ⊔ C₀, ∃ h ∈ H₀, ∃ c ∈ C₀, h * c = g := by
-    intro g hg
-    have hg' : g ∈ ((H₀ ⊔ C₀ : Subgroup G) : Set G) := hg
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right H₀ C₀ hHC] at hg'
-    obtain ⟨h, hh, c, hc, hgc⟩ := hg'
-    exact ⟨h, hh, c, hc, hgc⟩
-  have hconj : ∀ n ∈ H₀ ⊔ C₀, ∀ c ∈ C₀, n * c * n⁻¹ ∈ C₀ := fun n hn c hc =>
-    (Subgroup.mem_normalizer_iff.mp (hN hn) c).mp hc
-  set S : Subgroup G := ⁅H₀, H₀⁆ ⊔ C₀ with hS
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  obtain ⟨h₁, hh₁, c₁, hc₁, rfl⟩ := hdec a ha
-  obtain ⟨h₂, hh₂, c₂, hc₂, rfl⟩ := hdec b hb
-  have e : ⁅h₁ * c₁, h₂ * c₂⁆ =
-      (h₁ * ⁅c₁, h₂ * c₂⁆ * h₁⁻¹) * ⁅h₁, h₂⁆ * (h₂ * ⁅h₁, c₂⁆ * h₂⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  have hm1 : ⁅c₁, h₂ * c₂⁆ ∈ C₀ := by
-    rw [commutatorElement_def]
-    have := C₀.mul_mem hc₁ (hconj _ hb _ (C₀.inv_mem hc₁))
-    simpa [mul_assoc] using this
-  have hm2 : ⁅h₁, c₂⁆ ∈ C₀ := by
-    rw [commutatorElement_def]
-    exact C₀.mul_mem (hconj _ (Subgroup.mem_sup_left hh₁) _ hc₂) (C₀.inv_mem hc₂)
-  rw [e]
-  exact S.mul_mem (S.mul_mem
-    (Subgroup.mem_sup_right (hconj _ (Subgroup.mem_sup_left hh₁) _ hm1))
-    (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hh₁ hh₂)))
-    (Subgroup.mem_sup_right (hconj _ (Subgroup.mem_sup_left hh₂) _ hm2))
 
 theorem not_mem_sup_of_not_mem_sup_inf {H₀ C₀ : Subgroup G}
     (hHC : H₀ ≤ Subgroup.normalizer (C₀ : Set G)) {x : G} (hx : x ∈ H₀)
@@ -94,7 +64,7 @@ theorem not_mem_commutator_of_not_dvd_relIndex [Finite G] {p : ℕ} [Fact p.Prim
         C₀.subgroupOf N₀).map N₀.subtype := ⟨⟨x, hxN⟩, h, rfl⟩
     rw [Subgroup.map_sup, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKN,
       Subgroup.map_subgroupOf_eq_of_le hC₀] at hmap
-    exact (sup_le (commutator_sup_le_sup hHC) le_sup_right) hmap
+    exact (sup_le (Quasithin.H13.commutator_sup_sup_le hHC) le_sup_right) hmap
   have hmain := not_mem_commutator_of_not_dvd_index hCK hxK hxp' hconj' hind hxK'
   intro hxc
   apply hmain
@@ -124,7 +94,7 @@ theorem not_mem_commutator_of_not_dvd_relIndex' {p : ℕ} {B Bs : Subgroup G} {x
   have hxH : x ∈ ggL48H0 x U₁ := ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, hxN⟩
   have hNC : Subgroup.normalizer (U₁ : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (U₁ : Set G) : Set G) :=
-    ggNormalizer_le_normalizer_centralizer U₁
+    normalizer_le_centralizer_normalizer U₁
   have hHN : ggL48H0 x U₁ ≤ Subgroup.normalizer (U₁ : Set G) := inf_le_right
   have hU₂n : ggL48H0 x U₁ ≤ Subgroup.normalizer (ggL48U2 x U₁ : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hg.2, Subgroup.le_normalizer hg.1⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalLinearAugmentationTwistsBlocks
 public import CFSG.CharacterTheory.CentralInvolutionParity
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -18,10 +20,6 @@ theorem blocksIsPPart_two_of_orderOf_eq_two {g : E} (hg : orderOf g = 2) : Block
   ⟨1, mul_one g, one_mul g, ⟨1, by rw [hg, pow_one]⟩, by rw [orderOf_one]; exact one_pos,
     by rw [orderOf_one]; exact Nat.coprime_one_left 2⟩
 
-theorem blocksIsPPart_two_of_odd {w : E} (hw : Odd (orderOf w)) : BlocksIsPPart 2 w 1 :=
-  ⟨w, one_mul w, mul_one w, ⟨0, by rw [orderOf_one, pow_zero]⟩, orderOf_pos w,
-    Nat.coprime_two_right.mpr hw⟩
-
 theorem blockOf_eq_image_coefficientBlock (basis : FiniteIrreducibleCharacterBasis E)
     (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] (principal : basis.index) :
     BlocksBlockOf ideal E (basis.representation principal).character =
@@ -30,7 +28,7 @@ theorem blockOf_eq_image_coefficientBlock (basis : FiniteIrreducibleCharacterBas
   ext χ
   constructor
   · intro hχ
-    obtain ⟨l, hl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis hχ.1
+    obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basis hχ.1
     refine ⟨l, ?_, hl⟩
     rw [Finset.mem_coe, mem_coefficientBlock_iff_mem_blockOf, hl]
     exact hχ
@@ -46,7 +44,7 @@ theorem sum_coefficientBlock_mul_star_eq_zero (basis : FiniteIrreducibleCharacte
         starRingEnd ℂ ((basis.representation l).character w) = 0 := by
   have hB : BlocksIsBlock ideal E
       (BlocksBlockOf ideal E (basis.representation principal).character) :=
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis principal, rfl⟩
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis principal, rfl⟩
   have h := CFSG.BlockSectionOrthogonality.block_section_orthogonality 2 Nat.prime_two ideal
     inferInstance (CFSG.BlockBasics.prime_mem_of_charP 2 ideal) E _ hB g w gp wp hg hw hgw
   rw [blockOf_eq_image_coefficientBlock basis ideal principal,
@@ -105,14 +103,14 @@ theorem sum_involution_moment_eq (basis : FiniteIrreducibleCharacterBasis E)
       (basis.representation l).character z := by
     intro l
     rw [CFSG.BlockSectionOrthogonality.Helpers.irreducible_character_inversion
-      (CFSG.BlockBasics.basis_character_mem_irr basis l), Complex.conj_conj]
+      (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l), Complex.conj_conj]
   have hx0 := sum_coefficientBlock_mul_star_eq_zero basis ideal principal
-    (blocksIsPPart_two_of_orderOf_eq_two hx2) (blocksIsPPart_two_of_odd hzinv) (hne hx2)
+    (blocksIsPPart_two_of_orderOf_eq_two hx2) (BrauerWreathedOrder.isPPart_one_of_odd hzinv) (hne hx2)
   have hy0 := sum_coefficientBlock_mul_star_eq_zero basis ideal principal
-    (blocksIsPPart_two_of_orderOf_eq_two hy2) (blocksIsPPart_two_of_odd hzinv) (hne hy2)
+    (blocksIsPPart_two_of_orderOf_eq_two hy2) (BrauerWreathedOrder.isPPart_one_of_odd hzinv) (hne hy2)
   simp only [hconj] at hx0 hy0
   rw [Finset.sum_congr rfl fun l _ => involution_moment_term
-    (CFSG.BlockBasics.basis_character_mem_irr basis l) hx hx2 hy D z]
+    (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l) hx hx2 hy D z]
   have hsplit : ∀ l, ((basis.representation l).character x +
       2 * D * (basis.representation l).character y +
       D ^ 2 * (basis.representation l).character y ^ 2 / (basis.representation l).character 1) *

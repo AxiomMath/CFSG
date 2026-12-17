@@ -20,6 +20,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVStarRes
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataAt
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -184,7 +185,7 @@ theorem D1CaseTwoDataAt.false_of_twoA_cyc (hAut : KFactCycAut) (hS : KFactSeitzC
     have huH := (hUHM (Subgroup.mem_subgroupOf.mp hu)).1
     have huS : (u : G) ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
       localGroup_le_normalizer_pCoreOf 2 H huH
-    have h1 := mem_normalizer_barM u.2 huS
+    have h1 := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM u.2 huS
     have h2 := hKN u u.2 huH
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -197,7 +198,7 @@ theorem D1CaseTwoDataAt.false_of_twoA_cyc (hAut : KFactCycAut) (hS : KFactSeitzC
         (Subgroup.mem_normalizer_iff.mp h2 x).mpr hxL⟩
   have hzV : zb ∈ V := ⟨⟨(z : G), hzM⟩, Subgroup.mem_subgroupOf.mpr hzU, rfl⟩
   have hzN : zb ∈ Subgroup.normalizer (barM M Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hzM (h.mem_normalizer_block_of_five_of_pRank hrk3 h85 h86 h93 hD2 hK2 hC3'
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (h.mem_normalizer_block_of_five_of_pRank hrk3 h85 h86 h93 hD2 hK2 hC3'
         hK5' hp5
       hzK hzo hLb)
   have hin := D1PhaseThree.mem_sup_of_perfect h h85 h93 hD2 hOP hSch hp5 hLb hzN hzbp hVp hVL

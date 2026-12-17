@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9List
 public import CFSG.Quasithin.Background.G11BridgeSQTK
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneSixStmt
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma7Red
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -319,10 +321,10 @@ theorem lemma12_9_4_of (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h5 : Lemma12
         have hyO : (y : G) ∈ pCoreOf 2 L := by
           rw [← inf_centralizer_eq_pCoreOf h1222 h]
           exact ⟨(oTwoUpper_le _).trans inf_le_left y.2, hyC⟩
-        have h1 := eq_one_of_odd_orderOf_of_mem (LieType.BorelTits.pCoreOf_isPGroup 2 L) hyO
+        have h1 := eq_one_of_odd_of_mem (LieType.BorelTits.pCoreOf_isPGroup 2 L) hyO
           hodd'
         exact Subtype.ext h1
-      exact isPGroup_two_of_odd_orderOf_eq_one hodd
+      exact isPGroup_two_of_forall_odd hodd
     obtain ⟨e⟩ := exists_pCore_quotient_mulEquiv f hfs hk
     obtain ⟨e'⟩ := lOne_quotient_mulEquiv h1222 h hn hV₁
     rw [img_eq_range D hL₁U]

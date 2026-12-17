@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQCatT3J2
 public import CFSG.Quasithin.Recognition.CertTitsAmalgamLocal
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM12
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem not_five_dvd_member_m12 {Y : Type} [Group Y]
     (hY : Nonempty (Y ≃* CFSG.Open.quasithinM12)) {T M₁ M₂ : Subgroup Y}
     (hpair : IsYAmalgamPair T M₁ M₂) : ¬ 5 ∣ Nat.card M₁ ∧ ¬ 5 ∣ Nat.card M₂ := by
   obtain ⟨e⟩ := hY
-  have hck := M12Lat.cert_check
+  have hck := Certificates.certificate4079
   have hU := M12Lat.cert.isSylowTwoOf_top (rawIsEnc 12) hck (k := 6) (m := 1485) (by decide)
     (by decide) (by omega)
   have hM : Nat.card (Subgroup.closure {g | g ∈ M12Lat.cert.mGens}) = 95040 :=
@@ -82,7 +83,7 @@ theorem eq_of_five_dvd_overgroup_lattice {Γ P : Type} [Group Γ] [Finite Γ] [G
       Z = ⊤ ∨ ∃ j < 5, Z = Yl j ∧ Nat.card ↥Z = #[1, 3, 9, 15, 3][j]! * 2 ^ 7)
     {T₀ Z₁ Z₂ : Subgroup P} (hT : IsSylowTwoOf T₀ ⊤) (h1 : T₀ ≤ Z₁) (h2 : T₀ ≤ Z₂)
     (hZ1 : Z₁ ≠ ⊤) (hZ2 : Z₂ ≠ ⊤) (h51 : 5 ∣ Nat.card Z₁) (h52 : 5 ∣ Nat.card Z₂) : Z₁ = Z₂ := by
-  obtain ⟨ρ, hρ⟩ := exists_mulEquiv_map_sylow hS₀ (isSylowTwoOf_top_map ψ hT)
+  obtain ⟨ρ, hρ⟩ := exists_mulEquiv_map_sylow hS₀ (F431.U42.isSylowTwoOf_top_map' ψ hT)
   let f : P ≃* Γ := ψ.trans ρ
   have hS : T₀.map f.toMonoidHom = S₀ := by
     rw [← hρ, Subgroup.map_map]
@@ -121,7 +122,7 @@ theorem false_of_five_dvd_members_of_index_two
     rwa [e1] at hTi
   have hTc : Nat.card T = 2 ^ 8 := by
     rw [card_eq_two_pow_of_odd_index hT2 hTi', hYc,
-      factorization_two_of_eq (k := 8) (m := 4725) (by norm_num) (by norm_num)]
+      OddStandard.AltStdSmall4.factorization_two_of_eq (k := 8) (r := 4725) (by norm_num) (by norm_num)]
   obtain ⟨t, htT, htJ⟩ : ∃ t ∈ T, t ∉ J₀ := by
     by_contra h
     push Not at h

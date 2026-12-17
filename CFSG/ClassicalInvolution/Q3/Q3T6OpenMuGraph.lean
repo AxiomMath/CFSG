@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuSym
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuCtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_boundary_of_dComp_ne (hΩ : HypOmegaGen Ω) {K : Subgroup G} (hK 
       · refine ⟨b, hbd, c, ?_, hc⟩
         obtain ⟨hcΩ, h | h⟩ := hbc
         · exact h
-        · exact omegaStarNbr_symm hΩ hcΩ (mem_of_mem_dComp' hK hbd) h
+        · exact omegaStarNbr_symm hΩ hcΩ (T7A.mem_of_mem_dComp hK hbd) h
       · exact ih hbd
   exact key J hJ hJn
 
@@ -63,7 +64,7 @@ theorem ctx_mem_dComp_of_connected (hconn : DbarConnected Ω W) {K₁ J₁ R T :
     | refl => exact ⟨hR, K₁, self_mem_dComp' K₁, hRK⟩
     | @tail b d _ hbd ih =>
       obtain ⟨hbD, K', hK'd, hbK'⟩ := ih
-      have hK'Ω : K' ∈ Ω := mem_of_mem_dComp' hK₁ hK'd
+      have hK'Ω : K' ∈ Ω := T7A.mem_of_mem_dComp hK₁ hK'd
       obtain ⟨hdD, hadj⟩ := hbd
       obtain ⟨K'', hK''Ω, hdK''⟩ := exists_isSylow2In_of_mem_RSet hdD.1
       refine ⟨hdD, ?_⟩
@@ -81,7 +82,7 @@ theorem ctx_mem_dComp_of_connected (hconn : DbarConnected Ω W) {K₁ J₁ R T :
         · exact absurd (c.K_eq_of_img_eq σ ρ
             (Q3CL.Thompson.piG_eq_of_le_sup c.hΩ c.hW hbD hdD hle hrb hrd hrbW hrdW)) hKeq
   obtain ⟨-, K'', hK''d, hTK''⟩ := key T (hconn R hR T hT)
-  have hK''Ω : K'' ∈ Ω := mem_of_mem_dComp' hK₁ hK''d
+  have hK''Ω : K'' ∈ Ω := T7A.mem_of_mem_dComp hK₁ hK''d
   have hT8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet c.hΩ hT.1
   have hKJ : K'' = J₁ :=
     Sec6Gen.eq_of_le_of_le c.hΩ hK''Ω hJ₁ hTK''.2.1 (by omega) hTK''.1 hTJ.1
@@ -93,7 +94,7 @@ theorem not_connected_of_dComp_ne {K : Subgroup G} (hK : K ∈ Ω)
   have hΩ := c.hΩ
   have hW := c.hW
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := exists_boundary_of_dComp_ne hΩ hK hne
-  have hK₁ : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁ : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨hJ₁Ω, -, U, hU, hUJ₁, hUN⟩ := hJ₁
   have hU2 : IsPGroup 2 U := Sec6Gen.isPGroup_of_mem_USet hΩ hU
   obtain ⟨R, hRK, hRU⟩ := Asc77.T3.exists_sylow_normalized hU2 hUN
@@ -101,7 +102,7 @@ theorem not_connected_of_dComp_ne {K : Subgroup G} (hK : K ∈ Ω)
     mem_normalizer_iff_conjSub_eq.mpr (hRU u hu)
   obtain ⟨S₁, hS₁⟩ := (hU2.to_sup_of_normal_right' hRK.2.1 hUR).exists_le_sylow
   obtain ⟨S, hWS⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₁ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S
   have hUS : conjSub g U ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := g) (le_sup_left.trans hS₁)
     rwa [hg] at this

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -31,7 +34,7 @@ theorem ggStepTwo_exists_sylow [Fact p.Prime] (hBsEl : IsElemAbelian p Bs)
       (ggM p B x L D J).subtype : Subgroup G) : Set G) ≤ ggM p B x L D J := by
     intro n hn
     apply hNM
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     refine huniq _ ?_ (isElemAbelian_map_hom hBsEl _)
       (Subgroup.card_map_of_injective (MulAut.conj n).injective)
     rintro _ ⟨a, ha, rfl⟩
@@ -48,16 +51,6 @@ theorem ggStepTwo_mem_of_conj_mem_bstar (hp : p.Prime) (hBsEl : IsElemAbelian p 
   obtain ⟨P, -, huniq⟩ := ggStepTwo_exists_sylow hBsEl hNM h1
   exact mem_of_conj_mem_bstar
     (fun _ hb' _ hg' => exists_mem_normalizer_conj_eq hBsEl P huniq hb' hg') hNM hb hC hm hy
-
-omit [Finite G] in
-theorem ggStepTwo_centralizer_ne_top [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
-    {b : G} (hb1 : b ≠ 1) : Subgroup.centralizer {b} ≠ ⊤ := by
-  intro htop
-  apply hb1
-  have hz : b ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
-    Subgroup.mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
-  rw [CFSG.RankThree.PartTwo.Sec21.center_eq_bot_of_simple hnonab] at hz
-  exact Subgroup.mem_bot.mp hz
 
 omit [Finite G] in
 theorem ggStepTwo_kGroup_of_ne_top (hK : KProper InCatalog G) {X : Subgroup G} (hX : X ≠ ⊤) :
@@ -107,10 +100,10 @@ theorem ggStepTwoSubnormalInput_of_split (h314 : GGLemmaThreeFourteenInput)
     exact congrArg Subtype.val (mul_comm' (⟨d, hBBs (hDB hd)⟩ : Bs) ⟨b, hpair.1⟩)
   obtain ⟨K, hKc, hLK⟩ := h314 G p hctx.1.2.2.2.2.2.1.1 hctx.1.2.2.2.2.2.1.2.1
     (Subgroup.centralizer {b}) _ D
-    (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+    (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hpair.2.1))
     hDel hDcard (s1.2.1.inf_in hDN) L₁ hpair.isComponentOf_inf
   have hKM := hK G p B Bs x L D J t n f ψ hctx s1 hlin b L₁ hpair K hKc hLK
-  exact ggIsSubnormal_trans
+  exact IsSubnormal.trans
     (ggIsSubnormal_of_le_of_le hpair.isComponentOf_inf.2.1 hLK (le_inf hKM hKc.1)) hKc.2.1
 
 theorem ggSixStepTwoV2Input_of_split (hfus : GGStepTwoBstarFusionInput)

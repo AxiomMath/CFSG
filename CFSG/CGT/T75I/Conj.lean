@@ -11,9 +11,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
 
-theorem normIn_le_normalizer' : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) :=
-  fun _ hx => (mem_normIn.1 hx).2
-
 theorem hSub_le_normalizer' : hSub T (normIn T₁ T) ≤ Subgroup.normalizer (T : Set G) :=
   hSub_le_normalizer normIn_le_normalizer'
 

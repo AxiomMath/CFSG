@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L74n
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -42,7 +46,7 @@ theorem conj_eq_of_two_lines {σ a b : Γ} (hσ : σ ^ 3 = 1) (ha3 : a ^ 3 = 1) 
     rw [h3]
     exact (Subgroup.zpowers b).zpow_mem h _
   ·
-    have hb : b ∈ Subgroup.zpowers (σ * b * σ⁻¹) := mem_zpowers_of_mem_zpowers hb3 h' hσb1
+    have hb : b ∈ Subgroup.zpowers (σ * b * σ⁻¹) := mem_zpowers_of_mem_zpowers_of_ne_one hb3 h' hσb1
     have h1 : σ * a * σ⁻¹ ∈ Subgroup.zpowers (σ * b * σ⁻¹) := Subgroup.zpowers_le.2 hb h
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
     rw [conj_zpow] at hk
@@ -97,7 +101,7 @@ theorem comm_of_two_blocks {K L₁ L₂ : Subgroup Γ} (e₁ : ↥L₁ ≃* S141
   have hnotP : ∀ u ∈ Subgroup.zpowers d₁, ∀ v ∈ Subgroup.zpowers d₂, u ≠ 1 → v ≠ 1 →
       ∀ t ∈ L₁ ⊔ L₂, t ^ 2 = 1 → t * (u * v) = (u * v) * t → t = 1 := by
     intro u hu v hv hu1 hv1 t ht ht2 htc
-    obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc ht
+    obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ := mem_sup_of_comm hc ht
     have huL := hz₁ hu
     have hvL := hz₂ hv
     have hu3 : u ^ 3 = 1 := hK3 u (Subgroup.zpowers_le.2 hd₁K hu)
@@ -111,7 +115,7 @@ theorem comm_of_two_blocks {K L₁ L₂ : Subgroup Γ} (e₁ : ↥L₁ ≃* S141
         _ = u * (t₁ * v) * t₂ := by rw [hc t₁ ht₁ v hvL]
         _ = (u * t₁) * (v * t₂) := by group
     rw [e1, e2] at htc
-    obtain ⟨h1, h2⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot hinf (L₁.mul_mem ht₁ huL)
+    obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul hinf (L₁.mul_mem ht₁ huL)
       (L₁.mul_mem huL ht₁) (L₂.mul_mem ht₂ hvL) (L₂.mul_mem hvL ht₂) htc
     have ht₁3 := cube_of_comm_of_equiv e₁ huL ht₁ hu3 hu1 h1
     have ht₂3 := cube_of_comm_of_equiv e₂ hvL ht₂ hv3 hv1 h2
@@ -139,7 +143,7 @@ theorem comm_of_two_blocks {K L₁ L₂ : Subgroup Γ} (e₁ : ↥L₁ ≃* S141
       z ∈ Subgroup.zpowers d₁ ∨ z ∈ Subgroup.zpowers d₂ := by
     rintro z hz ⟨t, ht, ht2, ht1, htz⟩
     rw [← hK] at hz
-    obtain ⟨u, hu, v, hv, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm
       (fun a ha b hb => hKc a (Subgroup.zpowers_le.2 hd₁K ha) b (Subgroup.zpowers_le.2 hd₂K hb))
       hz
     by_cases hu1 : u = 1
@@ -162,7 +166,7 @@ theorem comm_of_two_blocks {K L₁ L₂ : Subgroup Γ} (e₁ : ↥L₁ ≃* S141
     · calc σ * t * σ⁻¹ * (σ * w * σ⁻¹) = σ * (t * w) * σ⁻¹ := by group
         _ = σ * (w * t) * σ⁻¹ := by rw [htw]
         _ = σ * w * σ⁻¹ * (σ * t * σ⁻¹) := by group
-  obtain ⟨t₀, ht₀2, ht₀1⟩ := SL2_exists_two
+  obtain ⟨t₀, ht₀2, ht₀1⟩ := S1417.SL2_exists_sq
   have hinv : ∀ {L : Subgroup Γ} (f : ↥L ≃* S1417.SL2), ∃ t ∈ L, t ^ 2 = 1 ∧ t ≠ 1 := by
     intro L f
     refine ⟨(f.symm t₀ : Γ), (f.symm t₀).2, ?_, ?_⟩

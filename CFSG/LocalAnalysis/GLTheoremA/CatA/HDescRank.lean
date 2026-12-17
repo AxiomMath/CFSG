@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bLoc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,14 +15,11 @@ section Generic
 
 variable {S : Type} [Group S] [Finite S]
 
-theorem finite_mulAut_of_finite : Finite (MulAut S) :=
-  Finite.of_injective (fun α : MulAut S => (α : S → S)) DFunLike.coe_injective
-
 theorem card_le_prime_mul_inf_inner {p : ℕ} (hp : p.Prime) (hcyc : IsCyclic (Outer S))
     {A : Subgroup (MulAut S)} (hA : IsElemAbelian p A) :
     Nat.card A ≤ p * Nat.card ↥(A ⊓ inner S) := by
   classical
-  have : Finite (MulAut S) := finite_mulAut_of_finite
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   have := hcyc
   let φ : ↥A →* Outer S := (QuotientGroup.mk' (inner S)).comp A.subtype
   have h1 := Subgroup.card_ker_mul_card_range φ
@@ -55,13 +53,13 @@ theorem inner_part_elemAbelian {p : ℕ} (hZ : Subgroup.center S = ⊥) {A : Sub
     IsElemAbelian p (A.comap (MulAut.conj : S →* MulAut S)) ∧
       Nat.card (A.comap (MulAut.conj : S →* MulAut S)) = Nat.card ↥(A ⊓ inner S) := by
   have hcjinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
   · apply Subtype.ext
     apply hcjinj
     change MulAut.conj ((a : S) * b) = MulAut.conj ((b : S) * a)
     rw [map_mul, map_mul]
-    exact isElemAbelian_commute hA a.2 b.2
+    exact RankThreeUC.S15.tiPair_comm hA a.2 b.2
   · apply hcjinj
     rw [map_pow, map_one]
     exact hA.2 _ hx

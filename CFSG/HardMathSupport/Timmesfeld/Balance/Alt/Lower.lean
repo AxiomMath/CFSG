@@ -14,32 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem barX_gLBConj (p : ℕ) {X : Subgroup G} {g : G} (hg : g ∈ X) (K : Subgroup G) :
-    barX p X (GLBConj g K) =
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨g, hg⟩) (barX p X K) := by
-  ext y
-  rw [mem_gLBConj]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹, (Subgroup.mem_subgroupOf).2 ?_, by simp [map_mul]⟩
-    have := mem_gLBConj.1 ((Subgroup.mem_subgroupOf).1 hx)
-    simpa using this
-  · rintro ⟨w, hw, hwy⟩
-    have hw' : (w : G) ∈ K := (Subgroup.mem_subgroupOf).1 hw
-    refine ⟨⟨g, hg⟩⁻¹ * w * ⟨g, hg⟩, (Subgroup.mem_subgroupOf).2 ?_, ?_⟩
-    · rw [mem_gLBConj]
-      show g * (g⁻¹ * (w : G) * g) * g⁻¹ ∈ K
-      have e : g * (g⁻¹ * (w : G) * g) * g⁻¹ = w := by group
-      rw [e]
-      exact hw'
-    · rw [map_mul, map_mul, map_inv]
-      have : QuotientGroup.mk' (GLAPPrimeCore p ↥X) w =
-          QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨g, hg⟩ * y *
-            (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨g, hg⟩)⁻¹ := hwy
-      rw [this]
-      group
-
-omit [Finite G] in
 theorem gLBConj_eq_iff_mem_normalizer (L : Subgroup G) (a b : G) :
     GLBConj a L = GLBConj b L ↔ b * a⁻¹ ∈ Subgroup.normalizer (L : Set G) := by
   rw [mem_normalizer_iff_gLBConj_eq]
@@ -137,7 +111,7 @@ theorem exists_twoLocal_lower {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X B L : 
   let E : I → Subgroup (↥X ⧸ GLAPPrimeCore p ↥X) := fun i => E'.map (ψ i)
   have hYbar : ∀ i, Y i = barX p X (GLBConj ((r i : ↥B) : G) L) := by
     intro i
-    rw [barX_gLBConj p (hBX (r i).2) L, ← barTheta_range p hL.1 hL.2.1]
+    rw [ComponentBalance.i113g_barX_gLBConj_eq p (hBX (r i).2) L, ← barTheta_range p hL.1 hL.2.1]
     exact MonoidHom.range_comp _ _
   have hcomp : ∀ i, GLAPComponent p X (GLBConj ((r i : ↥B) : G) L) := by
     intro i

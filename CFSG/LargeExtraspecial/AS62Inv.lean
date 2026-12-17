@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS62O4b
 public import CFSG.LargeExtraspecial.AS35DSixThreeC
 public import CFSG.LargeExtraspecial.AS35CS64Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

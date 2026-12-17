@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.CharacterTheory.TwoRankLowerBound.CommutingInvolutions
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -73,27 +74,6 @@ theorem odd_relIndex_of_mul_odd_normal {J M O : Subgroup G} (hJM : J ≤ M) (hOM
   change Odd J'.index
   rw [← heq]
   exact Odd.of_dvd_nat hOodd (hO'card ▸ Subgroup.relIndex_dvd_card J' O')
-
-theorem exists_sylow_map_eq_of_odd_relIndex {J M : Subgroup G} (hJM : J ≤ M)
-    (hodd : Odd (J.relIndex M)) (T : Sylow 2 J) :
-    ∃ P : Sylow 2 M, (P : Subgroup M).map M.subtype = (T : Subgroup J).map J.subtype := by
-  let TG := (T : Subgroup J).map J.subtype
-  have hTGJ : TG ≤ J := Subgroup.map_subtype_le _
-  have hTGM : TG ≤ M := hTGJ.trans hJM
-  have htwo : IsPGroup 2 (TG.subgroupOf M) := (T.isPGroup.map J.subtype).comap_subtype
-  have hTindex : TG.relIndex J = (T : Subgroup J).index := by
-    change (TG.comap J.subtype).index = _
-    rw [Subgroup.comap_map_eq_self_of_injective J.subtype_injective]
-  have hindex : ¬ 2 ∣ (TG.subgroupOf M).index := by
-    change ¬ 2 ∣ TG.relIndex M
-    rw [← Subgroup.relIndex_mul_relIndex TG J M hTGJ hJM, hTindex]
-    intro hdvd
-    rcases (Nat.prime_two.dvd_mul).mp hdvd with h | h
-    · exact T.not_dvd_index h
-    · exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
-  refine ⟨htwo.toSylow hindex, ?_⟩
-  change (TG.subgroupOf M).map M.subtype = TG
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTGM]
 
 theorem odd_factor_rank_one_intersections_force_three_involutions
     {H M O : Subgroup G} (hMH : ¬ M ≤ H) {u z : G} (huH : u ∈ H) (huM : u ∈ M)

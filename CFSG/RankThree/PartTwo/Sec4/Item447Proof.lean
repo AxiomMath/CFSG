@@ -10,6 +10,7 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.RankThree.LocalRank.ThetaCoreQuotients
 import CFSG.RankThree.PerfectCover.CentralQuotientPrimeSupport
 import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,27 +25,6 @@ open Subgroup CFSG.RankThree.Coprime CFSG.RankThreeEvenClassification.Helpers
 section Component
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem center_component_le_pCore_three (hθ : aschbacherSolvableCore 3 X = ⊥) {K : Subgroup X}
-    (hK : IsComponent K) : (center K).map K.subtype ≤ CFSG.pCore 3 X := by
-  have hZKE : (center K).map K.subtype ≤ layer X := (map_subtype_le _).trans (le_sSup hK)
-  have hZKC : (center K).map K.subtype ≤ centralizer (layer X : Set X) := by
-    rw [le_centralizer_iff]
-    refine sSup_le fun K' hK' => ?_
-    rw [← le_centralizer_iff]
-    rcases LocalCores.distinct_components_commute hK hK' with rfl | hcomm
-    · rintro _ ⟨z, hz, rfl⟩
-      rw [mem_centralizer_iff]
-      intro k hk
-      exact congrArg Subtype.val (mem_center_iff.mp hz ⟨k, hk⟩)
-    · exact (map_subtype_le _).trans (commutator_eq_bot_iff_le_centralizer.mp hcomm)
-  have : (layer X).Characteristic := LocalCores.layer_characteristic
-  have hWn : (layer X ⊓ centralizer (layer X : Set X)).Normal := normal_inf_normal _ _
-  have hWcomm : IsMulCommutative (layer X ⊓ centralizer (layer X : Set X) : Subgroup X) :=
-    ⟨⟨fun x y => Subtype.ext (mem_centralizer_iff.mp x.2.2 y y.2.1).symm⟩⟩
-  have hWF : layer X ⊓ centralizer (layer X : Set X) ≤ fittingSubgroup X :=
-    LocalCores.fitting_characteristic.2.2 _ hWn inferInstance
-  exact (le_inf hZKE hZKC).trans (hWF.trans (fittingSubgroup_le_pCore_three hθ))
 
 theorem inSubgroup_pPrimeCore_centralizer_le_normalizer {p : ℕ} [hp : Fact p.Prime]
     {K B : Subgroup X} (hK : IsComponent K) (hZp : IsPGroup p ((center K).map K.subtype))
@@ -78,8 +58,8 @@ theorem inSubgroup_pPrimeCore_centralizer_le_normalizer {p : ℕ} [hp : Fact p.P
     omega
   obtain ⟨P, hPK, hPp, hPW, hPZ⟩ := exists_pgroup_le_normalizer hQK hQp hBp hBQ hZQ hQZ
   have hPD : P ≤ normalizer (D : Set X) :=
-    (normalizes_centralizer_of_normalizes P W hPW).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (normalizer_normalizes_centralizer P W hPW).trans
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (pPrimeCore p (centralizer (W : Set X))))
   have hDp : ¬ p ∣ Nat.card D := by
     rw [hDdef, inSubgroup, card_map_of_injective (subtype_injective _)]
@@ -148,7 +128,7 @@ theorem inf_centralizer_le_normalizer (h45 : Item4_5) (h : Ctx444 G A M) {L : Su
   have hK : IsComponent K := isComponent_map_of_mem_thetaComponents Nat.prime_three hL
   have hθ : aschbacherSolvableCore 3 (G ⧸ N) = ⊥ :=
     (solvable_prime_complement_core_quotient_centralizers Nat.prime_three N hNs hN3).2.2.1
-  have hZO : Z ≤ CFSG.pCore 3 (G ⧸ N) := center_component_le_pCore_three hθ hK
+  have hZO : Z ≤ CFSG.pCore 3 (G ⧸ N) := Theta.center_map_le_pCore_three hθ hK
   have hZp : IsPGroup 3 Z := CFSG.pCore_isPGroup.to_le hZO
   have h3L : 3 ∣ Nat.card L := by
     by_contra h3

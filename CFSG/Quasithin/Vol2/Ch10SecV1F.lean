@@ -80,7 +80,7 @@ theorem card_of_natural (hV : ∀ v : V, v ^ 2 = 1) (D : L3Data G W₂ W₁) {U 
     have e : g a = (g a * a⁻¹) * a := by group
     rw [e]
     exact A.mul_mem (hUA (hUc g hg a)) ha
-  have hFinv : ∀ g ∈ G, ∀ x ∈ fixV G, g x ∈ fixV G := fixV_invariant G
+  have hFinv : ∀ g ∈ G, ∀ x ∈ fixV G, g x ∈ fixV G := isInv_fixV G
   have hUne : U ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hU8

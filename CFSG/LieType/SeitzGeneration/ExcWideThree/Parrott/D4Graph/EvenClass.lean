@@ -99,28 +99,6 @@ theorem sl2At_two_eq_d4TrialityY0 :
   rw [map_mul, Subgroup.coe_mul, coe_sl2At, coe_sl2At, simpleRootSL2_uSL, simpleRootSL2_vSL]
   rfl
 
-omit [Finite K] in
-theorem uSL_mul_vSL_pow_three [CharP K 2] : (uSL (1 : K) * vSL 1) ^ 3 = 1 := by
-  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  have e : (((uSL (1 : K) * vSL 1) ^ 3 : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
-      (!![1, 1; 0, 1] * !![1, 0; 1, 1]) * (!![1, 1; 0, 1] * !![1, 0; 1, 1]) *
-        (!![1, 1; 0, 1] * !![1, 0; 1, 1]) := by
-    simp only [pow_succ, pow_zero, one_mul, Matrix.SpecialLinearGroup.coe_mul]
-    rfl
-  ext i j
-  rw [e]
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
-
-omit [Finite K] in
-theorem uSL_mul_vSL_ne_one : uSL (1 : K) * vSL 1 ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  have e : ((uSL (1 : K) * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
-      !![1, 1; 0, 1] * !![1, 0; 1, 1] := rfl
-  simp only [e] at this
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-
 theorem cube_mul_inv_of_pow_three {M : Type*} [Group M] {P x : M} (hP : P ^ 3 = 1) :
     (x * P⁻¹) ^ 3 = x * (P ^ 2 * x * (P ^ 2)⁻¹) * (P ^ 1 * x * (P ^ 1)⁻¹) := by
   have hPinv : P⁻¹ = P ^ 2 := by
@@ -176,8 +154,8 @@ theorem classify_conj_d4Graph_two (h2 : ringChar K = 2) (x : ↥(adjointGroup Ta
     refine MulEquiv.ext fun h => Subtype.ext ?_
     rw [hconj, hys', coe_d4Graph, hP2]
   · right
-    refine ⟨(uSL 1 * vSL 1)⁻¹, by rw [inv_pow, uSL_mul_vSL_pow_three, inv_one],
-      inv_ne_one.2 uSL_mul_vSL_ne_one, ?_⟩
+    refine ⟨(uSL 1 * vSL 1)⁻¹, by rw [inv_pow, HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three, inv_one],
+      inv_ne_one.2 HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_ne_one, ?_⟩
     rw [gammaP_inv, inv_inv]
     refine MulEquiv.ext fun h => Subtype.ext ?_
     rw [hconj, hys']

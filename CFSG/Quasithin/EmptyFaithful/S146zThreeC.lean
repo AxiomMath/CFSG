@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zClaim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,13 +24,13 @@ theorem mem_normalizer_commutator_sup {a : G} (haK : a ∈ Subgroup.normalizer (
     (haU : a ∈ Subgroup.normalizer (uOfL22 T M : Set G))
     (haZ : a ∈ Subgroup.normalizer (Zz : Set G)) :
     a ∈ Subgroup.normalizer ((⁅uOfL22 T M, K⁆ ⊔ Zz : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjSub_eq
-  rw [conjSub_sup, conjSub_commutator', conjSub_eq_of_mem_normalizer haU,
-    conjSub_eq_of_mem_normalizer haK, conjSub_eq_of_mem_normalizer haZ]
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
+  rw [conjSub_sup, H13.conjSub_commutator', SzVB.OddAux.conjSub_eq_of_mem_normalizer' haU,
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' haK, SzVB.OddAux.conjSub_eq_of_mem_normalizer' haZ]
 
 omit [Finite G] in
 theorem commutator_sup_le_U (hKH : K ≤ mcOf T) : ⁅uOfL22 T M, K⁆ ⊔ Zz ≤ uOfL22 T M :=
-  sup_le (S145.commutator_le_of_le_normalizer (hKH.trans (le_normalizer_conjClosure _ _)))
+  sup_le (commutator_le_left_of_le_normalizer (hKH.trans (le_normalizer_conjClosure _ _)))
     (Z_le_conjClosure_VZ T M (mcOf T))
 
 theorem exists_decomp_two (S : Setting146 G T M) (hc23 : Conc14623 T M)
@@ -67,13 +71,13 @@ theorem exists_decomp_two (S : Setting146 G T M) (hc23 : Conc14623 T M)
     S.comm_of_mem_conjClosure (sup_le hUKU hUpU ha) (cuOf_le T M hb)
   have hN12 : (⁅uOfL22 T M, K⁆ ⊔ Zz) ⊔ (⁅uOfL22 T M, Kp⁆ ⊔ Zz) ≤
       Subgroup.normalizer ((cuOf T M : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_commute hcomm12
+    CFSG.q_normalizes_of_comm hcomm12
   have h7 : v ∈ ((((⁅uOfL22 T M, K⁆ ⊔ Zz) ⊔ (⁅uOfL22 T M, Kp⁆ ⊔ Zz)) ⊔ cuOf T M :
       Subgroup G) : Set G) := h6
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN12] at h7
   obtain ⟨a, ha, d, hd, rfl⟩ := Set.mem_mul.mp h7
   have hN₁₂ : ⁅uOfL22 T M, K⁆ ⊔ Zz ≤ Subgroup.normalizer ((⁅uOfL22 T M, Kp⁆ ⊔ Zz : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy =>
+    CFSG.q_normalizes_of_comm fun x hx y hy =>
       S.comm_of_mem_conjClosure (hUKU hx) (hUpU hy)
   have ha' : a ∈ (((⁅uOfL22 T M, K⁆ ⊔ Zz) ⊔ (⁅uOfL22 T M, Kp⁆ ⊔ Zz) : Subgroup G) : Set G) := ha
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN₁₂] at ha'

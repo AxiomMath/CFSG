@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Struct
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Fixed
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.ToralCore
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -26,7 +29,7 @@ theorem card_le_three_mul_inf (h3 : 3 ∣ Nat.card K - 1)
     (A : Subgroup (MulAut (projectiveSL 3 K))) (hA : IsElemAbelian 3 A) :
     Nat.card A ≤ 3 * Nat.card (A ⊓ linearAutGroup 3 K : Subgroup (MulAut (projectiveSL 3 K))) := by
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : Finite (K ≃+* K) := inferInstance
   set F := l3FrameLinear h3 with hF
   have hle : A ≤ F.E := by
@@ -46,7 +49,7 @@ theorem card_le_three_mul_inf (h3 : 3 ∣ Nat.card K - 1)
     have : (x : ↥A) ^ 3 = 1 := Subtype.ext (hA.2 x x.2)
     rw [this, map_one]
   have hrcard : Nat.card ρ.range ≤ 3 :=
-    card_le_three_of_pow (fun c => Subtype.ext (by simpa using hcube c c.2))
+    Quasithin.card_le_three_OrbI151c (fun c => Subtype.ext (by simpa using hcube c c.2))
   have hmul := Subgroup.card_ker_mul_card_range ρ
   have hkercard : Nat.card ρ.ker ≤ Nat.card (A ⊓ linearAutGroup 3 K :
       Subgroup (MulAut (projectiveSL 3 K))) := by
@@ -134,7 +137,7 @@ theorem gen_toral_of_field (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : o
     (A : Subgroup (MulAut (projectiveSL 3 F))) (hAel : IsElemAbelian 3 A) (hA27 : Nat.card A = 27)
     (hf : fieldAut 3 F σ ∈ A) (hL : LiftsCommute A) : GenP A := by
   classical
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_unity h3
+  obtain ⟨ω, hω3, hω1⟩ := rcfa_cube_root h3
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
   have hωσ : σ ω = ω := ringEquiv_fix_cube_root hσ3 hω3 hω1
   have hω0 : ω ≠ 0 := by rintro rfl; simp at hω3
@@ -251,7 +254,7 @@ theorem gen_toral_of_field (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : o
       exact h2
     · show τ * (τ⁻¹ * vC w c * τ) * τ⁻¹ = vC w c
       group
-  have hel₂ : IsElemAbelian 3 A₂ := isElemAbelian_map _ hAel
+  have hel₂ : IsElemAbelian 3 A₂ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hAel
   have hcard₂ : Nat.card A₂ = 27 := by
     rw [hA₂, Subgroup.card_map_of_injective (MulAut.conj τ).injective, hA27]
   have hw₁ : ((w : Fˣ) : F) ^ 3 = 1 := hω3
@@ -298,7 +301,7 @@ theorem gen_toral (h3 : 3 ∣ Nat.card F - 1)
         _ = (H * g' * H⁻¹) * (H * g * H⁻¹) := this
         _ = H * (g' * g) * H⁻¹ := by group
     simpa using h2
-  have hel' : IsElemAbelian 3 A' := isElemAbelian_map _ hAel
+  have hel' : IsElemAbelian 3 A' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hAel
   have hcard' : Nat.card A' = 27 := by
     rw [hA', Subgroup.card_map_of_injective (MulAut.conj τ).injective, hA27]
   have hσ : orderOf c = 3 := hc3

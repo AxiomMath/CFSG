@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Bg.Statements
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -177,12 +178,6 @@ section Ambient
 
 variable {A : Type} [Group A] {p : ℕ}
 
-theorem mem_normalizer_subgroupOf_iff {U K : Subgroup A} (hUK : U ≤ K) (g : ↥K) :
-    g ∈ normalizer ((U.subgroupOf K : Subgroup ↥K) : Set ↥K) ↔
-      (g : A) ∈ normalizer (U : Set A) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUK]
-  rfl
-
 theorem isParabolicP_iff_subgroupOf {K Q : Subgroup A} :
     IsParabolicP p K Q ↔ Q ≤ K ∧ IsParabolicGrp p (Q.subgroupOf K) := by
   constructor
@@ -191,7 +186,7 @@ theorem isParabolicP_iff_subgroupOf {K Q : Subgroup A} :
     have hUK : U ≤ K := hSU ▸ Subgroup.map_subtype_le _
     have hSU' : U.subgroupOf K = (S : Subgroup ↥K) := by
       rw [← hSU, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective K.subtype_injective]
-    rw [← hSU', mem_normalizer_subgroupOf_iff hUK] at hg
+    rw [← hSU', mem_normalizer_subgroupOf_iff' hUK] at hg
     exact hle ⟨g.2, hg⟩
   · rintro ⟨hQK, S, hS⟩
     refine ⟨hQK, (S : Subgroup ↥K).map K.subtype, ⟨S, rfl⟩, ?_⟩
@@ -199,7 +194,7 @@ theorem isParabolicP_iff_subgroupOf {K Q : Subgroup A} :
     have hUK : (S : Subgroup ↥K).map K.subtype ≤ K := Subgroup.map_subtype_le _
     have hSU' : ((S : Subgroup ↥K).map K.subtype).subgroupOf K = (S : Subgroup ↥K) := by
       rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective K.subtype_injective]
-    have := (mem_normalizer_subgroupOf_iff hUK ⟨x, hxK⟩).mpr hxN
+    have := (mem_normalizer_subgroupOf_iff' hUK ⟨x, hxK⟩).mpr hxN
     rw [hSU'] at this
     exact hS this
 
@@ -235,8 +230,6 @@ theorem Op_subgroupOf (M : Subgroup A) : (Op p M).subgroupOf M = pCore p ↥M :=
 
 theorem Op_le (M : Subgroup A) : Op p M ≤ M := Subgroup.map_subtype_le _
 
-theorem isPGroup_Op (M : Subgroup A) : IsPGroup p ↥(Op p M) := (pCore_isPGroup).map M.subtype
-
 theorem le_normalizer_Op (M : Subgroup A) : M ≤ normalizer ((Op p M : Subgroup A) : Set A) :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (Op_le M)).mp
     (by rw [Op_subgroupOf]; exact pCore_normal)
@@ -256,9 +249,9 @@ theorem eq_Op_iff {M Q : Subgroup A} :
       ∀ R : Subgroup A, R ≤ M → IsPGroup p ↥R → M ≤ normalizer (R : Set A) → R ≤ Q := by
   constructor
   · rintro rfl
-    exact ⟨Op_le M, isPGroup_Op M, le_normalizer_Op M, fun R hRM hRp hRn => le_Op hRM hRp hRn⟩
+    exact ⟨Op_le M, Bender.Thm2.op_isPGroup M, le_normalizer_Op M, fun R hRM hRp hRn => le_Op hRM hRp hRn⟩
   · rintro ⟨hQM, hQp, hQn, hmax⟩
-    exact le_antisymm (le_Op hQM hQp hQn) (hmax _ (Op_le M) (isPGroup_Op M) (le_normalizer_Op M))
+    exact le_antisymm (le_Op hQM hQp hQn) (hmax _ (Op_le M) (Bender.Thm2.op_isPGroup M) (le_normalizer_Op M))
 
 end Ambient
 
@@ -375,7 +368,7 @@ theorem central_quotient_parabolic {A B : Type} [Group A] [Finite A] [Group B] [
       have hnX' : φ ⟨c, hcJ⟩ ∈ normalizer ((Xg.map φ : Subgroup B) : Set B) := by
         rw [← hX'φ]
         exact hnormX' hφg
-      exact (CentralQuotient.mem_normalizer_subgroupOf_iff hXJ _).mp
+      exact (mem_normalizer_subgroupOf_iff' hXJ _).mp
         (CentralQuotient.mem_normalizer_of_map_mem_normalizer φ hcenφ hcopφ hXg hnX')
     · intro R hRP hRp hRn
       have hRJ : R ≤ J := hRP.trans hPJ
@@ -394,7 +387,7 @@ theorem central_quotient_parabolic {A B : Type} [Group A] [Finite A] [Group B] [
           rw [← Subgroup.mem_subgroupOf, hPg]
           exact hy
         exact Subgroup.le_normalizer_map φ (Subgroup.mem_map_of_mem φ
-          ((CentralQuotient.mem_normalizer_subgroupOf_iff hRJ y).mpr (hRn hyP)))
+          ((mem_normalizer_subgroupOf_iff' hRJ y).mpr (hRn hyP)))
       have hR'X' := hmaxX' _ hR'le (hRg.map φ) hR'n
       intro r hr
       have hrg : (⟨r, hRJ hr⟩ : ↥J) ∈ R.subgroupOf J := hr
@@ -440,6 +433,6 @@ theorem lieModel_quotient_center {J K' : Type} [Group J] [Finite J] [Group K'] (
   let e : K' ≃* J ⧸ center J :=
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hker.symm)
-  exact Transport.lieModel_of_mulEquiv e h
+  exact LieModel.of_mulEquiv e h
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

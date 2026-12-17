@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflInner
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenLift
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDatum
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -126,7 +128,7 @@ theorem sectionFrame_model (hBs : IsElemAbelian p Bs)
       rw [h2] at h1
       calc b * ((σ f : ↥X) : G) = b * ((σ f : ↥X) : G) * b⁻¹ * b := by group
         _ = ((σ f : ↥X) : G) * b := by rw [h1]
-    · rw [← Subgroup.coe_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod f, map_one,
+    · rw [← Subgroup.coe_pow, ← map_pow, pow_eq_one_of_fin f, map_one,
         Subgroup.coe_one]
   refine ⟨hmem, ?_⟩
   let Θ₁ : (Fin r → Multiplicative (ZMod p)) →* G := X.subtype.comp σ
@@ -228,7 +230,7 @@ theorem exists_sectionFrameAut (hBsN : Bs ≤ Subgroup.normalizer (X : Set G))
     rw [← hΘA (τ v), hτv, ← hΘA v]
     exact (ggConjAut_apply (ggGamma X hBsN).range hnorm (ΘA v)).symm
   have hpσ : ∀ w, (σ w) ^ p = 1 := fun w => by
-    rw [← map_pow, ReflInner.pow_eq_one_of_zmod w, map_one]
+    rw [← map_pow, pow_eq_one_of_fin w, map_one]
   have h2 : x' * σ v * x'⁻¹ = σ (τ v) := by
     refine eq_of_conj_eq_of_center_prime hZ ?_ (hpσ _) ?_
     · rw [conj_pow, hpσ, mul_one, mul_inv_cancel]
@@ -355,11 +357,6 @@ theorem mem_centralizer_of_automizer_fixed
     _ = ((σ f : ↥X) : G) * (j * c) := by group
     _ = ((σ f : ↥X) : G) * (c * j) := by rw [← h2]
     _ = ((σ f : ↥X) : G) * c * j := by group
-
-theorem card_zmodFrame (p r : ℕ) :
-    Nat.card (Fin r → Multiplicative (ZMod p)) = p ^ r := by
-  rw [Nat.card_fun, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem card_centralizer_frame
     (Θ : ((Fin r → Multiplicative (ZMod p)) × ↥(Bs ⊓ Subgroup.centralizer (X : Set G))) ≃*

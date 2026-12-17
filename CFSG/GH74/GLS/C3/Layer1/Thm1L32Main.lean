@@ -84,7 +84,7 @@ theorem b_thm1_L32'_rel_proved
   have hKcen : Subgroup.center (kBar K) = ⊥ := by
     rcases hshape with hL2 | h7
     · exact Stage1.Thm6.Glue.center_eq_bot_of_isL2Model
-        (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (Bk.B810.hasL2Model_gt_three' hL2))
+        (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (S1.Exo.nb_hasL2Model_gt_three hL2))
     · exact Stage1.Thm6.Glue.center_eq_bot_of_isA7Model h7
   have tail : ∀ (r : ℕ) (Λ : Subgroup G), Odd r → 5 ≤ r →
       IsPCompIn 2 (centralizer ({x} : Set G) ⊓ centralizer ({f} : Set G)) Λ → Λ ≤ K →

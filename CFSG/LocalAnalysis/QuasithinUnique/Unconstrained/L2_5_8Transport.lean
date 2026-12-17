@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,11 +32,6 @@ theorem mem_innerAut_of_congr (e : X ≃* Y) {φ : MulAut X} (h : MulAut.congr e
   simp only [MulAut.conj_apply, MulAut.congr_apply] at this
   simpa using this
 
-theorem mem_map_iff (e : X ≃* Y) {P : Subgroup X} (x : X) :
-    e x ∈ P.map e.toMonoidHom ↔ x ∈ P := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
 theorem isFourSubgroup_map (e : X ≃* Y) {F : Subgroup X} (hF : IsFourSubgroup F) :
     IsFourSubgroup (F.map e.toMonoidHom) := by
   obtain ⟨⟨hc, hexp⟩, hcard⟩ := hF
@@ -54,27 +50,6 @@ theorem isFourSubgroup_map (e : X ≃* Y) {F : Subgroup X} (hF : IsFourSubgroup 
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hcard
 
-theorem isSylowTwoOf_top_map' [Finite X] [Finite Y] (e : X ≃* Y) {P : Subgroup X}
-    (hP : IsSylowTwoOf P ⊤) : IsSylowTwoOf (P.map e.toMonoidHom) ⊤ :=
-  Unc25K1.isSylowTwoOf_top_map e hP
-
-theorem normalizer_map (e : X ≃* Y) (P : Subgroup X) :
-    (Subgroup.normalizer (P : Set X)).map e.toMonoidHom =
-      Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  simp only [MulEquiv.symm_apply_apply]
-  constructor
-  · intro h z
-    obtain ⟨z', rfl⟩ := e.surjective z
-    rw [mem_map_iff, ← map_mul, ← map_inv, ← map_mul, mem_map_iff]
-    exact h z'
-  · intro h z
-    have := h (e z)
-    rw [mem_map_iff, ← map_mul, ← map_inv, ← map_mul, mem_map_iff] at this
-    exact this
-
 theorem SmallListFacts.of_mulEquiv [Finite X] (e : X ≃* Y) (h : SmallListFacts Y) :
     SmallListFacts X := by
   have : Finite Y := Finite.of_equiv X e.toEquiv
@@ -92,25 +67,25 @@ theorem SmallListFacts.of_mulEquiv [Finite X] (e : X ≃* Y) (h : SmallListFacts
     rw [map_pow]
     exact hk
   · intro P hP
-    have hP' := isSylowTwoOf_top_map' e hP
+    have hP' := GoldS146R.isSylowTwoOf_map_equiv' e hP
     let eP : ↥P ≃* ↥(P.map e.toMonoidHom) := Subgroup.equivMapOfInjective P e.toMonoidHom e.injective
     rcases h.sylow_shape _ hP' with ⟨n, hn, ⟨e'⟩⟩ | ⟨⟨e'⟩⟩
     · exact Or.inl ⟨n, hn, ⟨eP.trans e'⟩⟩
     · exact Or.inr ⟨eP.trans e'⟩
   · intro P hP n hn
-    have hP' := isSylowTwoOf_top_map' e hP
+    have hP' := GoldS146R.isSylowTwoOf_map_equiv' e hP
     have h1 : e n ∈ Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-      rw [← normalizer_map]
+      rw [← map_normalizer_equiv]
       exact Subgroup.mem_map_of_mem e.toMonoidHom hn
     have h2 := h.sylow_normalizer _ hP' h1
     exact (mem_map_iff e n).mp h2
   · intro F hF
     have hF' := isFourSubgroup_map e hF
     obtain ⟨e'⟩ := h.four_normalizer _ hF'
-    rw [← normalizer_map] at e'
+    rw [← map_normalizer_equiv] at e'
     exact ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans e'⟩
   · intro P hP F hFP hF φ hφ y
-    have hP' := isSylowTwoOf_top_map' e hP
+    have hP' := GoldS146R.isSylowTwoOf_map_equiv' e hP
     have hF' := isFourSubgroup_map e hF
     have hFP' : F.map e.toMonoidHom ≤ P.map e.toMonoidHom := Subgroup.map_mono hFP
     have hfix : ∀ f ∈ F.map e.toMonoidHom, MulAut.congr e φ f = f := by
@@ -129,7 +104,7 @@ theorem FixPointwiseInner.of_mulEquiv [Finite X] (e : X ≃* Y) (h : FixPointwis
     FixPointwiseInner X := by
   have : Finite Y := Finite.of_equiv X e.toEquiv
   intro P hP α hα
-  have hP' := isSylowTwoOf_top_map' e hP
+  have hP' := GoldS146R.isSylowTwoOf_map_equiv' e hP
   refine mem_innerAut_of_congr e (h _ hP' (MulAut.congr e α) ?_)
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy

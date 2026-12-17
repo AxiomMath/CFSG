@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Cen3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,13 +16,8 @@ open CFSG.ComponentClassification.RankTwoExceptional.F4Sec8
 
 theorem conjBy_one' {G : Type} [Group G] (H : Subgroup G) : conjBy (1 : G) H = H := by
   ext x
-  rw [mem_conjBy_iff]
+  rw [StandardType.GGFF.mem_conjBy]
   simp
-
-theorem conjBy_zpowers {G : Type} [Group G] (y x : G) :
-    conjBy y (Subgroup.zpowers x) = Subgroup.zpowers (y * x * y⁻¹) := by
-  have := MonoidHom.map_zpowers (MulAut.conj y).toMonoidHom x
-  simp [MulAut.conj_apply]
 
 theorem isElemAb_conjBy_three {G : Type} [Group G] [Finite G] {k : ℕ} {B : Subgroup G}
     (h : IsElemAb 3 k B) (c : G) : IsElemAb 3 k (conjBy c B) := by
@@ -55,7 +52,7 @@ theorem L5_C {Q : Subgroup F42C}
     apply e81_P0 _ (isElemAb_conjBy_three hB a⁻¹)
     rintro _ ⟨b, hb, rfl⟩
     have hbQ : b ∈ conjBy a P0 := ha ▸ hBQ hb
-    rw [mem_conjBy_iff] at hbQ
+    rw [StandardType.GGFF.mem_conjBy] at hbQ
     simpa [MulAut.conj_apply] using hbQ
   have h1 := key B₁ h₁ e₁
   have h2 := key B₂ h₂ e₂
@@ -79,7 +76,7 @@ theorem order_three_AB {x : F42C} (hx : orderOf x = 3)
   · exact Or.inr h
   · exfalso
     apply hnd
-    rw [card_cen_isConj (isConj_iff.2 ⟨c, hcx⟩)]
+    rw [natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, hcx⟩)]
     exact three_pow_dvd_cen_zE
 
 theorem L6_star_C {t x : F42C} (ht : orderOf t = 2)
@@ -118,7 +115,7 @@ theorem L6_star_C {t x : F42C} (ht : orderOf t = 2)
       interval_cases j
       · exact Or.inl (ite_eq_left rfl)
       · exact Or.inr (ite_eq_right (by norm_num))
-    obtain ⟨w, hcomm⟩ := inv_comm_C _ hrep _ hrho
+    obtain ⟨w, hcomm⟩ := CFSG.KC.F4Syl3.inv_comm_F42 _ hrep _ hrho
     refine ⟨a * w * b, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff, ← ha]
     calc a * w * b * x * (a * w * b)⁻¹ * (a * repE i * a⁻¹)
@@ -165,7 +162,7 @@ theorem L4_star_C {B : Subgroup F42C} (hB : IsElemAb 3 4 B)
     omega
   have hA : tgE 0 = rAE := ite_eq_left rfl
   have hB0 : tgE 1 = rBE := by unfold tgE; rw [ite_eq_right (by norm_num), ite_eq_left rfl]
-  obtain ⟨nAB, nAZ, nBZ⟩ := rho_not_conj
+  obtain ⟨nAB, nAZ, nBZ⟩ := CFSG.KC.F4Inv.rho_not_conj
   obtain ⟨LA, LB, hLA, hLB, hL⟩ := t0_lines
   obtain ⟨L, hLc, hLm⟩ : ∃ L : Finset (Subgroup F42C), L.card ≤ 12 ∧ ∀ d ∈ T0, d ≠ 1 →
       IsConj d (tgE a) → Subgroup.zpowers d ∈ L := by
@@ -191,7 +188,7 @@ theorem L4_star_C {B : Subgroup F42C} (hB : IsElemAb 3 4 B)
         ⟨x, Subgroup.mem_zpowers x, rfl⟩
       have hdT : k⁻¹ * (y * x * y⁻¹) * k ∈ T0 := by
         have := hDB hyx
-        rw [hk, mem_conjBy_iff] at this
+        rw [hk, StandardType.GGFF.mem_conjBy] at this
         exact this
       set d := k⁻¹ * (y * x * y⁻¹) * k with hd
       have hdconj : d = (k⁻¹ * y) * x * (k⁻¹ * y)⁻¹ := by rw [hd]; group
@@ -204,7 +201,7 @@ theorem L4_star_C {B : Subgroup F42C} (hB : IsElemAb 3 4 B)
         rw [hdconj, ← hcx]
         group
       refine Finset.mem_coe.2 (Finset.mem_image.2 ⟨Subgroup.zpowers d, hLm d hdT hd1 hkd, ?_⟩)
-      rw [conjBy_zpowers, conjBy_zpowers]
+      rw [S36.conjBy_zp, S36.conjBy_zp]
       congr 1
       rw [hd]
       group

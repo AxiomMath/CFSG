@@ -49,7 +49,7 @@ theorem bijective_restriction_to_maximalTorus_of_section
       simp
     rw [hid, inv_inv] at h
     simpa only [qconj, BialgHom.mapDomain_apply, ofConv_toConv, BialgHom.comp_toAlgHom,
-      AlgHom.comp_assoc, BialgEquiv.toBialgHom_eq_coe,
+      AlgHom.comp_assoc,
       HopfAlgebra.pointConjugationBialgEquiv_toAlgHom] using h
   have hjconj : j' = qconj := by
     apply BialgHom.ext
@@ -131,7 +131,7 @@ theorem exists_section_with_maximalTorus_image_of_section
       BialgHom.mapDomain jI t = BialgHom.mapDomain q (E.symm t) := by
     ext x
     simp only [jI, E, BialgHom.mapDomain_apply_apply, BialgEquiv.mapDomainMulEquiv_symm_apply,
-      BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_coe]
+      BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_ofClass]
   apply Subgroup.ext
   intro x
   constructor

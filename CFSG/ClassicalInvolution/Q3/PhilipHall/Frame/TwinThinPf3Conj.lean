@@ -124,10 +124,6 @@ theorem perm_target8 : ∀ α ∈ affinePlanes, ∃ t ∈ permsTo, (∀ x ∈ α
       s.map (pc t)⁻¹.toEmbedding ∈ affinePlanes) ∧ Equiv.Perm.sign (pc t) = 1 := by
   decide +kernel
 
-theorem exists_local' {n : ℕ} (ι ι' : Fin 4 ↪ Fin n) (σ : Equiv.Perm (Fin n))
-    (h : ∀ i, σ (ι i) ∈ Set.range ι') : ∃ c : Equiv.Perm (Fin 4), ∀ i, σ (ι i) = ι' (c i) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.exists_local ι ι' σ h
-
 theorem bool_aux1 : ∀ b b' e0 : Bool, b' ≠ b →
     ((xor true e0 = b ∧ xor false e0 = b') ∨ ((!(xor true e0)) = b ∧ (!(xor false e0)) = b')) := by
   decide
@@ -161,8 +157,8 @@ theorem pair_conj {α β : Finset (Fin 8)} (hα : α ∈ affinePlanes) (h4 : α.
     have : emb α1 α1_card i ∈ Set.range (emb α1 α1_card) := Set.mem_range_self i
     rw [range_emb] at this
     exact this
-  obtain ⟨c0, hc0⟩ := exists_local' _ _ σ hmem0
-  obtain ⟨c1, hc1⟩ := exists_local' _ _ σ hmem1
+  obtain ⟨c0, hc0⟩ := CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.exists_local _ _ σ hmem0
+  obtain ⟨c1, hc1⟩ := CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.exists_local _ _ σ hmem1
   have hemb0 : (emb α0 α0_card).trans σ.toEmbedding = c0.toEmbedding.trans (emb α h4) :=
     Function.Embedding.ext fun i => hc0 i
   have hemb1 : (emb α1 α1_card).trans σ.toEmbedding = c1.toEmbedding.trans (emb αᶜ h4c) :=

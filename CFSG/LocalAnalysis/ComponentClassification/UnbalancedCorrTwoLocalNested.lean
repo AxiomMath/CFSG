@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalOrbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
 
 public section
 
@@ -10,16 +15,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem nested_le_normalizer_map_pPrimeCore (T : Subgroup G) :
-    T ≤ normalizer (((pPrimeCore 2 ↥T).map T.subtype : Subgroup G) : Set G) := by
-  have hle : (pPrimeCore 2 ↥T).map T.subtype ≤ T := map_subtype_le _
-  rw [← normal_subgroupOf_iff_le_normalizer hle]
-  have h : ((pPrimeCore 2 ↥T).map T.subtype).subgroupOf T = pPrimeCore 2 ↥T :=
-    comap_map_eq_self_of_injective T.subtype_injective _
-  rw [h]
-  infer_instance
 
 theorem map_primeResidual_eq_closure (X : Subgroup G) :
     (CatalogueBPrimeJoin.primeResidual 2 ↥X).map X.subtype =
@@ -63,9 +58,9 @@ theorem primeResidual_le_sup_of_commutator_le {U O R : Subgroup G}
           show o * u * o⁻¹ = _
           group
         rw [h2]
-        exact mul_mem (mem_sup_left hu) (mem_sup_right h1)
+        exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right h1)
       · rintro _ ⟨r, hr, rfl⟩
-        exact mem_sup_right ((mem_normalizer_iff.mp (hXR (mem_sup_right ho)) r).mp hr)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hXR (Subgroup.mem_sup_right ho)) r).mp hr)
     exact hmap ⟨y, hy, rfl⟩
   have hON : O ≤ normalizer ((U ⊔ R : Subgroup G) : Set G) := by
     intro o ho
@@ -75,7 +70,7 @@ theorem primeResidual_le_sup_of_commutator_le {U O R : Subgroup G}
     have h1 := hconj o⁻¹ (inv_mem ho) _ hy
     rwa [show o⁻¹ * (o * y * o⁻¹) * o⁻¹⁻¹ = y by group] at h1
   have hUN : U ≤ normalizer ((U ⊔ R : Subgroup G) : Set G) := fun u hu =>
-    mem_normalizer_sup (le_normalizer hu) (hXR (mem_sup_left hu))
+    mem_normalizer_sup' (le_normalizer hu) (hXR (Subgroup.mem_sup_left hu))
   have hXN : X ≤ normalizer ((U ⊔ R : Subgroup G) : Set G) := sup_le hUN hON
   set N := (U ⊔ R).subgroupOf X with hNdef
   have hNn : N.Normal := by
@@ -89,12 +84,12 @@ theorem primeResidual_le_sup_of_commutator_le {U O R : Subgroup G}
       rw [← coe_mul_of_right_le_normalizer_left O U hUO, sup_comm]
       exact x.2
     obtain ⟨o, ho, u, hu, hou⟩ := Set.mem_mul.mp hx
-    refine ⟨⟨⟨o, mem_sup_right ho⟩, ho⟩, ?_⟩
-    show ((⟨o, mem_sup_right ho⟩ : X) : ↥X ⧸ N) = (x : ↥X ⧸ N)
+    refine ⟨⟨⟨o, Subgroup.mem_sup_right ho⟩, ho⟩, ?_⟩
+    show ((⟨o, Subgroup.mem_sup_right ho⟩ : X) : ↥X ⧸ N) = (x : ↥X ⧸ N)
     rw [QuotientGroup.eq, hNdef, mem_subgroupOf]
     show o⁻¹ * (x : G) ∈ U ⊔ R
     rw [← hou, inv_mul_cancel_left]
-    exact mem_sup_left hu
+    exact Subgroup.mem_sup_left hu
   have hdvd : Nat.card (↥X ⧸ N) ∣ Nat.card ↥(O.subgroupOf X) :=
     Subgroup.card_dvd_of_surjective hsurj
   have hcardO : Nat.card ↥(O.subgroupOf X) = Nat.card O :=
@@ -134,7 +129,7 @@ theorem commutator_pLayer_pPrimeCore_le_of_inputs
     simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
   set K := H ⊓ normalizer (D : Set G) with hKdef
   have hV : normalizer ((D.subgroupOf H : Subgroup H) : Set H) = K.subgroupOf H := by
-    rw [normalizer_subgroupOf_eq hDH, hKdef, inf_subgroupOf_left]
+    rw [Asc76.Sec5.normalizer_subgroupOf hDH, hKdef, inf_subgroupOf_left]
   simp only [hoc] at h1
   rw [hV] at h1
   have h2 := map_mono (f := H.subtype) h1
@@ -263,7 +258,7 @@ theorem nested_two_local_full_core_residual_identities_of_inputs
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
     have hcomm0 := commutator_pLayer_pPrimeCore_le_of_inputs hS hU hheld hKH
       (zpowers_le.mpr haN) (zpowers_ne_bot.mpr ha1) hza2
-    rw [normalizer_zpowers_eq_centralizer ha,
+    rw [normalizer_zpowers_eq ha,
       inf_comm (normalizer (B : Set G)) (centralizer ({a} : Set G)), ← hRf] at hcomm0
     have hTE : T B ≤ (pLayer ↥(centralizer ({a} : Set G) ⊓ normalizer (B : Set G)) 2).map
         (centralizer ({a} : Set G) ⊓ normalizer (B : Set G)).subtype := by
@@ -308,15 +303,15 @@ theorem nested_two_local_full_core_residual_identities_of_inputs
     set K := normalizer (B : Set G) ⊓ normalizer (D : Set G) with hKdef
     have hCDB : centralizer (D : Set G) ≤ centralizer (B : Set G) := centralizer_le hBD
     have hCDH : centralizer (D : Set G) ≤ normalizer (B : Set G) :=
-      hCDB.trans (centralizer_le_normalizer' B)
-    have hCDK : centralizer (D : Set G) ≤ K := le_inf hCDH (centralizer_le_normalizer' D)
+      hCDB.trans (centralizer_le_normalizer_set B)
+    have hCDK : centralizer (D : Set G) ≤ K := le_inf hCDH (centralizer_le_normalizer_set D)
     have hKtop : K ≠ ⊤ := fun h => hHtop (top_unique (h ▸ inf_le_left))
-    have hKK := isKGroupCat_of_ne_top hK hKtop
+    have hKK := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hKtop
     have hTDK : T D ≤ centralizer ({a} : Set G) ⊓ K := fun t ht =>
       ⟨(hTaBD ht).1, hCDK (hTaBD ht).2⟩
     have hpcK : IsPComponent 2 ((T D).subgroupOf (centralizer ({a} : Set G) ⊓ K)) :=
-      isPComponent_subgroupOf_of_le hTDK (inf_le_inf_left _ inf_le_right) hpcND
-    have hTDE := le_pLayer_of_isPComponent_centralizer hS hKK ⟨haN, haND⟩ ha hTDK hpcK
+      GSThmB.B5a.isPComponent_subgroupOf_of_le hTDK (inf_le_inf_left _ inf_le_right) hpcND
+    have hTDE := TBLit.le_pLayer_of_isPComponent_inf hS hKK ⟨haN, haND⟩ ha hTDK hpcK
     have hRDC : R D ≤ centralizer (D : Set G) := by
       rw [hRf]
       exact pPrimeCore_normalizer_le_centralizer hD2
@@ -360,7 +355,7 @@ theorem nested_two_local_full_core_residual_identities_of_inputs
     obtain ⟨hTn2, -, -, -, hRTnC, -, -, hTaTn, -, -, -, -⟩ :=
       two_local_layer_facts hS hnonab hK ha hJa hJ hSX hS2 hTn1 hTnP (hT Tn)
     have hCB : centralizer (Tn : Set G) ≤ normalizer (B : Set G) :=
-      (centralizer_le hBTn).trans (centralizer_le_normalizer' B)
+      (centralizer_le hBTn).trans (centralizer_le_normalizer_set B)
     have hTTnC : T Tn ≤ centralizer (Tn : Set G) := hTaTn.trans inf_le_right
     have hTTnXB : T Tn ≤ X B := hXB ▸ le_sup_left
     have hCX : X B ⊓ centralizer (Tn : Set G) ≤ T Tn ⊔ (R B ⊓ centralizer (Tn : Set G)) := by
@@ -372,13 +367,13 @@ theorem nested_two_local_full_core_residual_identities_of_inputs
       have hrC : r ∈ centralizer (Tn : Set G) := by
         have h1 := mul_mem (inv_mem (hTTnC hu)) hxC
         rwa [inv_mul_cancel_left] at h1
-      exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_inf.mpr ⟨hr, hrC⟩))
+      exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hr, hrC⟩))
     have hRR : R B ⊓ centralizer (Tn : Set G) ≤ R Tn := by
       rw [hRf Tn, hRTnC]
       have hle : R B ⊓ centralizer (Tn : Set G) ≤ centralizer (Tn : Set G) := inf_le_right
       have hn : ((R B ⊓ centralizer (Tn : Set G)).subgroupOf (centralizer (Tn : Set G))).Normal :=
         (normal_subgroupOf_iff_le_normalizer hle).mpr fun g hg =>
-          UnbalancedLayer.normalizer_inf_mem (hRN B (hCB hg)) (le_normalizer hg)
+          mem_normalizer_inf_of_mem (hRN B (hCB hg)) (le_normalizer hg)
       have hcop : Nat.Coprime 2 (Nat.card ((R B ⊓ centralizer (Tn : Set G)).subgroupOf
           (centralizer (Tn : Set G)))) := by
         rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS116ProofTools
 public import CFSG.RankThree.PartTwo.KFacts.KS116
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -70,31 +73,6 @@ theorem card_le_two_mul_card_image_trace [Fintype F] [DecidableEq F] {T : Subgro
         rcases eq_or_eq_inv_of_trace_eq hodd hcomm hAT hB.1.2 hB.2.symm with h | h <;>
           simp [h]
     _ ≤ 2 := Finset.card_le_two
-
-theorem card_fix_sq_le {K : Type} [Field K] [Fintype K] [DecidableEq K] (σ : K ≃+* K)
-    (hσ : σ ≠ 1) : (Finset.univ.filter (fun x => σ x = x)).card ^ 2 ≤ Fintype.card K := by
-  obtain ⟨y, hy⟩ : ∃ y, σ y ≠ y := by
-    by_contra h
-    push Not at h
-    exact hσ (RingEquiv.ext h)
-  set E := Finset.univ.filter (fun x => σ x = x)
-  rw [pow_two, ← Finset.card_product, ← Finset.card_univ]
-  refine Finset.card_le_card_of_injOn (fun p => p.1 + p.2 * y) (fun _ _ => Finset.mem_univ _) ?_
-  rintro ⟨a, b⟩ hab ⟨a', b'⟩ hab' h
-  simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, E, Finset.mem_filter,
-    Finset.mem_univ, true_and] at hab hab'
-  simp only at h
-  by_cases hb : b = b'
-  · subst hb
-    simp only [Prod.mk.injEq, and_true]
-    linear_combination h
-  · exfalso
-    have hb' : b - b' ≠ 0 := sub_ne_zero.mpr hb
-    have hy' : y = (a' - a) / (b - b') := by
-      field_simp
-      linear_combination h
-    apply hy
-    rw [hy', map_div₀, map_sub, map_sub, hab.1, hab.2, hab'.1, hab'.2]
 
 theorem fieldAut_eq_one_of_fix [Fintype F] [DecidableEq F] (h8 : 8 ≤ Fintype.card F)
     {T : Subgroup SL(2, F)} (hodd : Odd (Nat.card T)) (hcomm : ∀ A ∈ T, ∀ B ∈ T, A * B = B * A)
@@ -174,7 +152,7 @@ theorem card_centralizer_le [Fintype F] [DecidableEq F] {t₀ : SL(2, F)} (ht : 
   have hX : ¬ (X 0 1 = 0 ∧ X 1 0 = 0 ∧ X 0 0 = X 1 1) := by
     rintro ⟨hq, hr, hps⟩
     apply ht
-    have hd := det_entries t₀
+    have hd := sp4e0_sl2_det t₀
     change X 0 0 * X 1 1 + X 0 1 * X 1 0 = 1 at hd
     rw [hq, zero_mul, add_zero, ← hps, ← pow_two] at hd
     have h1 := eq_one_of_sq_eq_one hd

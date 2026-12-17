@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.G2.Extras
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -41,17 +42,6 @@ theorem zpow_eq_self_of_sq_eq_one {G : Type*} [Group G] {u : G} (hu : u ^ 2 = 1)
     (hn : Odd n) : u ^ n = u := by
   obtain ⟨k, rfl⟩ := hn
   rw [zpow_add, zpow_mul, zpow_one, zpow_ofNat, hu, one_zpow, one_mul]
-
-theorem exists_ne_zero_ne_one_of_three_le_card (hK : 3 ≤ Nat.card K) :
-    ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  by_contra! h
-  have hs : Function.Surjective fun b : Bool => if b then (1 : K) else 0 := fun t => by
-    by_cases ht : t = 0
-    · exact ⟨false, by simp [ht]⟩
-    · exact ⟨true, by simp [h t ht]⟩
-  have := Nat.card_le_card_of_surjective _ hs
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
 
 theorem exists_odd_cartan_G2 (i : Fin (Tag.rank .G2)) : ∃ l, Odd (Tag.cartan .G2 l i) := by
   fin_cases i
@@ -97,11 +87,11 @@ theorem isQuasisimple_g2
 theorem isPerfect_g2_of_three_le_card
     (hK : 3 ≤ Nat.card K) :
     Group.IsPerfect ↥(adjointGroup .G2 K) :=
-  isPerfect_g2 K (exists_ne_zero_ne_one_of_three_le_card hK)
+  isPerfect_g2 K (exists_ne_zero_ne_one_of_three_le hK)
 
 theorem isQuasisimple_g2_of_three_le_card
     (hK : 3 ≤ Nat.card K) :
     IsQuasisimple ↥(adjointGroup .G2 K) :=
-  isQuasisimple_g2 K (exists_ne_zero_ne_one_of_three_le_card hK)
+  isQuasisimple_g2 K (exists_ne_zero_ne_one_of_three_le hK)
 
 end CFSG.LieType.Steinberg.Adjoint

@@ -112,7 +112,7 @@ theorem d4_distinct0 : distinctCheck d4Certificate d4OmegaWords0 = true := by
 
 theorem d4_card0
     : Nat.card (kernelPosStabilizer (signMaskChar .D4 0)) ≤ 1 :=
-  (natCard_kernelPosStabilizer_le_of_stabCert d4Certificate_check d4SignStab0_check
+  (natCard_kernelPosStabilizer_le_of_stabCert CertificateChecks.Batch113.d4Certificate_check d4SignStab0_check
     (by decide)).trans (by decide +kernel)
 
 theorem d4_orbit0_0 :
@@ -137,7 +137,7 @@ theorem d4_distinct4 : distinctCheck d4Certificate d4OmegaWords4 = true := by
 
 theorem d4_card4
     : Nat.card (kernelPosStabilizer (signMaskChar .D4 4)) ≤ 4 :=
-  (natCard_kernelPosStabilizer_le_of_stabCert d4Certificate_check d4SignStab4_check
+  (natCard_kernelPosStabilizer_le_of_stabCert CertificateChecks.Batch113.d4Certificate_check d4SignStab4_check
     (by decide)).trans (by decide +kernel)
 
 theorem d4_orbit4_0 :
@@ -181,14 +181,14 @@ theorem rationalToralSignDiagram_D4 :
   rw [d4OrbitCert_reps] at he
   simp only [d4SignDiagramReps, List.mem_cons, List.mem_nil_iff, or_false] at he
   rcases he with rfl | rfl
-  · refine repClaims_of_check d4Certificate_check (TwistTag.cartan_perm .D4) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.d4Certificate_check (TwistTag.cartan_perm .D4) (Matrix.one_mul _)
       (by decide) hχ d4_rhoCheck d4_splus0 d4_delta0 d4_omega0 d4_distinct0
       rfl d4_card0 ?_
     · intro l hl
       simp only [d4OmegaWords0, List.mem_cons, List.mem_nil_iff, or_false] at hl
       subst hl
       exact ⟨_, d4_orbit0_0, d4_path0_0⟩
-  · refine repClaims_of_check d4Certificate_check (TwistTag.cartan_perm .D4) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.d4Certificate_check (TwistTag.cartan_perm .D4) (Matrix.one_mul _)
       (by decide) hχ d4_rhoCheck d4_splus4 d4_delta4 d4_omega4 d4_distinct4
       rfl d4_card4 ?_
     · intro l hl

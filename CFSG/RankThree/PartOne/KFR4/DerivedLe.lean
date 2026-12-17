@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.KFR4.CentDecomp
 public import CFSG.RankThree.PartOne.KFR4.UniGen
 public import CFSG.RankThree.PartOne.KFR4.Flip
 public import CFSG.RankThree.PartOne.KFCL.Core
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 set_option linter.unusedSectionVars false
 
@@ -21,13 +25,6 @@ variable {p : ℕ}
 
 def Bad (A : AddSubgroup (Fin 3 → ZMod p)) (s t : ZMod p) (i j : Fin 3) : Prop :=
   (∀ a ∈ A, s * a i = -(t * a j)) ∧ ∃ a ∈ A, a i ≠ 0
-
-theorem zmod_mul_eq_zero (hp : p.Prime) {a b : ZMod p} (h : a * b = 0) : a = 0 ∨ b = 0 := by
-  have := Fact.mk hp
-  exact mul_eq_zero.1 h
-
-theorem zmod_mul_ne_zero (hp : p.Prime) {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0) :
-    a * b ≠ 0 := fun h => (zmod_mul_eq_zero hp h).elim ha hb
 
 theorem bad_diag (hp : p.Prime) (h2 : (2 : ZMod p) ≠ 0) {A : AddSubgroup (Fin 3 → ZMod p)}
     {s : ZMod p} (hs : s ≠ 0) (i : Fin 3) : ¬ Bad A s s i i := by
@@ -178,7 +175,7 @@ theorem stm_conj (k : Fin 3) {R : Subgroup (Vs K E ≃ₗ[K] Vs K E)} (h : Stm S
       Om S.D = (Subgroup.centralizer (R : Set (Vs K E ≃ₗ[K] Vs K E)) ⊓ Om S.D).map
         φ.toMonoidHom := by
     rw [Subgroup.map_inf _ _ φ.toMonoidHom φ.injective,
-      KFCL.map_centralizer_equiv, map_conj_orthDerived _ hτ]
+      map_centralizer_of_equiv, map_conj_orthDerived _ hτ]
     rfl
   unfold Stm at h ⊢
   rw [hC, ← Subgroup.map_commutator]
@@ -197,13 +194,6 @@ theorem flipVec_apply (k i : Fin 3) (a : Fin 3 → ZMod p) :
     simp [flipVec]
   · simp [flipVec, h]
 
-theorem flipVec_flipVec (k : Fin 3) (a : Fin 3 → ZMod p) : flipVec k (flipVec k a) = a := by
-  funext i
-  by_cases h : i = k
-  · subst h
-    simp [flipVec_apply]
-  · simp [flipVec_apply, h]
-
 omit [Module.Finite K E] in
 theorem mem_coords_mapConj (k : Fin 3) (R : Subgroup (Vs K E ≃ₗ[K] Vs K E))
     (a : Fin 3 → ZMod p) : a ∈ coords S (mapConj S k R) ↔ flipVec k a ∈ coords S R := by
@@ -221,7 +211,7 @@ theorem mem_coords_mapConj (k : Fin 3) (R : Subgroup (Vs K E ≃ₗ[K] Vs K E))
   · intro h
     refine ⟨tor S (flipVec k a), h, ?_⟩
     show conjCoord S.D k * tor S (flipVec k a) * (conjCoord S.D k)⁻¹ = tor S a
-    rw [conj_tor, flipVec_flipVec]
+    rw [conj_tor, CFSG.RankThree.PartOne.KFR4.Wey.flipVec_flipVec]
 
 noncomputable def flipList : List (Fin 3) → Subgroup (Vs K E ≃ₗ[K] Vs K E) →
     Subgroup (Vs K E ≃ₗ[K] Vs K E)
@@ -321,14 +311,6 @@ theorem exists_flipList_coherent (R : Subgroup (Vs K E ≃ₗ[K] Vs K E)) :
   · rw [hflip]
     exact (Signs.zmod_mul_ne_zero S.hp (hsne i) hbi)
 
-theorem commutator_mul_of_commute {G : Type*} [Group G] {f₁ f₂ m₁ m₂ : G}
-    (h11 : Commute f₁ m₁) (h12 : Commute f₁ m₂) (h21 : Commute f₂ m₁) (h22 : Commute f₂ m₂) :
-    ⁅f₁ * m₁, f₂ * m₂⁆ = ⁅f₁, f₂⁆ * ⁅m₁, m₂⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-  rw [h21.symm.left_comm, h11.inv_inv.symm.left_comm, h12.symm.inv_right.left_comm,
-    h11.symm.inv_right.left_comm, h22.inv_inv.symm.eq, h21.inv_inv.symm.left_comm,
-    h22.symm.inv_right.left_comm, h21.symm.inv_right.left_comm]
-
 omit [Module.Finite K E] in
 theorem tor_mem_Tstd' (a : Fin 3 → ZMod p) : tor S a ∈ Tstd S := ⟨Multiplicative.ofAdd a, rfl⟩
 
@@ -405,7 +387,7 @@ theorem stm_of_coherent {R : Subgroup (Vs K E ≃ₗ[K] Vs K E)} (hRT : R ≤ Ts
   intro g₁ hg₁ g₂ hg₂
   obtain ⟨f₁, M₁, hf₁, hf₁O, hM₁, rfl⟩ := decomp g₁ hg₁
   obtain ⟨f₂, M₂, hf₂, hf₂O, hM₂, rfl⟩ := decomp g₂ hg₂
-  rw [commutator_mul_of_commute (supp_commute_matToG S _ hf₁ hM₁) (supp_commute_matToG S _ hf₁ hM₂)
+  rw [commutatorElement_mul_mul_eq_mul (supp_commute_matToG S _ hf₁ hM₁) (supp_commute_matToG S _ hf₁ hM₂)
     (supp_commute_matToG S _ hf₂ hM₁) (supp_commute_matToG S _ hf₂ hM₂)]
   refine mul_mem (hJ (supp_commutator_mem S _ hA f₁ f₂ ⟨hf₁, hf₁O⟩ ⟨hf₂, hf₂O⟩)) ?_
   rw [← map_commutatorElement]

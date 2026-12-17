@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.J1Recog.Coord
 public import CFSG.Walter.J1Recog.Tools
 public import CFSG.Walter.J1.CardEq
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,10 +70,10 @@ theorem exists_setup {G : Type} [Group G] [Finite G] (h : JankoHyp G) : Nonempty
     (by norm_num)
   have ht₀S : t₀ ∈ S := ht₀.1
   have ht₀m : t₀ * m = m * t₀ := Subgroup.mem_centralizer_singleton_iff.mp ht₀.2
-  have ht₀2 : orderOf t₀ = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' S ht₀S, ht₀1⟩
+  have ht₀2 : orderOf t₀ = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' S ht₀S, ht₀1⟩
   have hfree : ∀ v ∈ (S : Subgroup G), v ≠ 1 → y * v ≠ v * y := by
     intro v hv hv1 hcv
-    have hv2 : orderOf v = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' S hv, hv1⟩
+    have hv2 : orderOf v = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' S hv, hv1⟩
     apply h.not_seven_mul_dvd_orderOf (q := 2) (Or.inl rfl) (y * v)
     rw [(Commute.orderOf_mul_eq_mul_orderOf_of_coprime hcv (by rw [hy, hv2]; norm_num)), hy, hv2]
   have hc : IsCoord (S : Subgroup G) t₀ y := ⟨h.card_sylow' S,
@@ -189,7 +190,7 @@ theorem t_ne_one : X.t ≠ 1 := X.h.t_ne_one
 theorem free_of_seven {y : G} (hy : orderOf y = 7) {v : G} (hv : v ∈ (X.S : Subgroup G))
     (hv1 : v ≠ 1) : y * v ≠ v * y := by
   intro hcv
-  have hv2 : orderOf v = 2 := orderOf_eq_two_iff.mpr ⟨X.mem_mul_self hv, hv1⟩
+  have hv2 : orderOf v = 2 := orderOf_two_iff.mpr ⟨X.mem_mul_self hv, hv1⟩
   apply X.h.not_seven_mul_dvd_orderOf (q := 2) (Or.inl rfl) (y * v)
   rw [(Commute.orderOf_mul_eq_mul_orderOf_of_coprime hcv (by rw [hy, hv2]; norm_num)), hy, hv2]
 

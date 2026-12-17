@@ -48,12 +48,10 @@ theorem mem_frLam {a : Fin 306936} :
 
 section Parts
 
-theorem scan_parts : FreeLamFacts := Certificates.certificate17569
-
 theorem inLam_smul {g : J} (hg : xJ * g = g * xJ) {a : Fin 306936} (ha : InLam a) :
     InLam (g • a) := by
   have h : jR g * xFr = xFr * jR g := by rw [← jR_xJ, ← map_mul, ← map_mul, hg]
-  exact scan_parts g h a ha
+  exact Certificates.certificate17569 g h a ha
 
 end Parts
 

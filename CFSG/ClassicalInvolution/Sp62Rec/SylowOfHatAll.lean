@@ -119,7 +119,7 @@ theorem exists_conj_of_hat {G : Type} [Group G] [Finite G] {E B : Subgroup G}
     ⟨(MonoidHom.ofInjective hθ').trans (MulEquiv.subgroupCongr hrange), fun _ => rfl⟩
   have hA0f : A0 ≤ θ'.range := hrange ▸ A0_le_S0
   have hAE : IsE64 ((A0.comap θ').map T.subtype) :=
-    isE64_map_of_injective T.subtype_injective (isE64_comap_of_injective hθ' isE64_A0 hA0f)
+    I1.isE64_map T.subtype_injective (isE64_comap_of_injective hθ' isE64_A0 hA0f)
   have hmem : ∀ x (hx : x ∈ T),
       x ∈ (A0.comap θ').map T.subtype ↔ (θ ⟨x, hx⟩ : StatedSp 3 (ZMod 2)) ∈ A0 := by
     intro x hx
@@ -144,7 +144,7 @@ theorem exists_conj_of_hat {G : Type} [Group G] [Finite G] {E B : Subgroup G}
     have hA'' : IsE64 (A'.comap T.subtype) :=
       isE64_comap_of_injective T.subtype_injective hA' (by rw [Subgroup.range_subtype]; exact hA'T)
     have himg := eq_A0_of_isE64 _ (by rw [← hrange]; exact Subgroup.map_le_range θ' _)
-      (isE64_map_of_injective hθ' hA'')
+      (I1.isE64_map hθ' hA'')
     have hle : A' ≤ (A0.comap θ').map T.subtype := by
       intro x hx
       refine ⟨⟨x, hA'T hx⟩, ?_, rfl⟩

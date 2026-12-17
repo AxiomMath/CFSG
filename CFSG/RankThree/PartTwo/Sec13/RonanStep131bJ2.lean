@@ -6,33 +6,13 @@ import CFSG.Models.PGLOrders
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.OutSmallBasic
 import CFSG.Sporadic.Schreier.PairJ2Pairs
+import CFSG.Shared.Sporadic.J2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-private theorem j2_center_eq_bot :
-    Subgroup.center CFSG.Blueprint.NativeSporadic.J2 = ⊥ := by
-  have : Finite CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.fam_j2_simplicity.1
-  have hsimple : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 :=
-    CFSG.Sporadic.J2.isSimpleGroup_J2
-  have hcard : Nat.card CFSG.Blueprint.NativeSporadic.J2 = 604800 := CFSG.Sporadic.J2.card_J2
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center CFSG.Blueprint.NativeSporadic.J2)
-    with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : CFSG.Blueprint.NativeSporadic.J2, a * b = b * a := by
-      intro a b
-      have hb : b ∈ Subgroup.center CFSG.Blueprint.NativeSporadic.J2 := by
-        rw [h]
-        exact Subgroup.mem_top b
-      exact Subgroup.mem_center_iff.1 hb a
-    have : IsMulCommutative CFSG.Blueprint.NativeSporadic.J2 := ⟨⟨hcomm⟩⟩
-    have hp := Group.is_simple_iff_prime_card.1 hsimple
-    rw [hcard] at hp
-    exact absurd hp (by norm_num)
 
 private theorem j2_card_mulAut_le :
     Nat.card (MulAut CFSG.Blueprint.NativeSporadic.J2) ≤
@@ -49,7 +29,7 @@ private theorem j2_sylow3_card
   have hfac3 : (604800 : ℕ).factorization 3 = 3 := by
     rw [show (604800 : ℕ) = 3 ^ 3 * 22400 by norm_num,
       Nat.factorization_mul (a := 3 ^ 3) (b := 22400) (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (n := 22400) (p := 3) (by norm_num)]; simp
   rw [Sylow.card_eq_multiplicity S, CFSG.Sporadic.J2.card_J2, hfac3]; norm_num
 
@@ -62,7 +42,7 @@ private theorem sylow_two_projSL_card
   have hfac2 : (20160 : ℕ).factorization 2 = 6 := by
     rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
       Nat.factorization_mul (a := 2 ^ 6) (b := 315) (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (n := 315) (p := 2) (by norm_num)]; simp
   rw [Sylow.card_eq_multiplicity T, CFSG.PGLModel.card_projSL_three_four, hfac2]; norm_num
 

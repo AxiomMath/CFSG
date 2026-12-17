@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure320Radical
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.A3Structure320Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,11 +25,7 @@ theorem zpowers_inf_radical {L : Subgroup G} {x : G} (hx : orderOf x = 3)
     y = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hy1
-  exact hxR ((Subgroup.zpowers_le.2 hyR) (mem_zpowers_of_mem_zpowers_prime hx hy hy1))
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
+  exact hxR ((Subgroup.zpowers_le.2 hyR) (mem_zpowers_of_orderOf_eq_prime hx hy hy1))
 
 theorem pRank_centralizer_le {L : Subgroup G} [L.Normal] (hL : L ∈ cComp (⊤ : Subgroup G))
     (hG : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 2) (hR : RadicalShape L)
@@ -79,7 +76,7 @@ theorem pRank_centralizer_le {L : Subgroup G} [L.Normal] (hL : L ∈ cComp (⊤ 
     have hxo : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe]; exact hx3
     have hxL : (x : G) ∈ L := x.2
     have hxp : (x : G) ^ 3 = 1 := by rw [← hxo]; exact pow_orderOf_eq_one _
-    have hmain := pRank_add_le (⊥ : Subgroup G) (by simp) (isElemAbelian_zpowers hxp) hEel
+    have hmain := pRank_add_le (⊥ : Subgroup G) (by simp) (isElemAbelian_zpowers_of_pow_eq_one hxp) hEel
       (fun y hy e he => by
         have hyL : y ∈ L := (Subgroup.zpowers_le.2 hxL) hy
         have h1 := centralizes_of_central_radical hperf hRc (hEC he) hyL
@@ -125,7 +122,7 @@ theorem no_s3_of_centralizer {L : Subgroup G} [L.Normal] (hL : L ∈ cComp (⊤ 
   ·
     have hxp : (f y) ^ 3 = 1 := by rw [← hfy]; exact pow_orderOf_eq_one _
     have hmain := pRank_add_le (solvRad L) hR3 (X := Subgroup.zpowers (f y)) (E := E)
-      (isElemAbelian_zpowers hxp) hEel
+      (isElemAbelian_zpowers_of_pow_eq_one hxp) hEel
       (fun x hx e he => ((Subgroup.zpowers_le.2 (hfC y)) hx).2 e (hEL he))
       (fun x hx e he hxe => by
         have hxC := (Subgroup.zpowers_le.2 (hfC y)) hx
@@ -135,7 +132,7 @@ theorem no_s3_of_centralizer {L : Subgroup G} [L.Normal] (hL : L ∈ cComp (⊤ 
           exact Subgroup.mul_mem _ (solvRad_le L hxe) (Subgroup.inv_mem _ (hEL he))
         have hxR : x ∈ solvRad L := hinfL ⟨hxC, hxL⟩
         have hx1 := eq_one_of_pow_eq_one_of_not_dvd hR3 hxR
-          ((isElemAbelian_zpowers hxp).2 x hx)
+          ((isElemAbelian_zpowers_of_pow_eq_one hxp).2 x hx)
         rw [hx1, one_mul] at hxe
         exact ⟨hx1, eq_one_of_pow_eq_one_of_not_dvd hR3 hxe (hEel.2 e he)⟩)
       (a := 1) (b := 2) (by simp [Nat.card_zpowers, hfy]) hEcard
@@ -151,7 +148,7 @@ theorem no_s3_of_centralizer {L : Subgroup G} [L.Normal] (hL : L ∈ cComp (⊤ 
       have hxp : (f y') ^ 3 = 1 := by rw [← hfy']; exact pow_orderOf_eq_one _
       by_contra hnot
       have hmain := pRank_add_le (⊥ : Subgroup G) (by simp) (X := Subgroup.zpowers (f y'))
-        (E := E) (isElemAbelian_zpowers hxp) hEel
+        (E := E) (isElemAbelian_zpowers_of_pow_eq_one hxp) hEel
         (fun x hx e he => by
           have hxC := (Subgroup.zpowers_le.2 (hfC y')) hx
           have h1 := centralizes_of_central_radical hperf hRc hxC (hEL he)

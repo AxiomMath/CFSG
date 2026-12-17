@@ -5,6 +5,8 @@ public import CFSG.LieType.Universal.SpecialLinearExtras
 public import CFSG.Open.StatedDefs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.LinearAlgebra.RootGroupSL.SLTransitive
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Universal.SpecialLinearRoots
 
 public section
 
@@ -267,17 +269,6 @@ private theorem gSLr_exists_lin (m : ℕ) (F : Type) [Field F] (hm2 : 2 ≤ m)
     rw [k_psi]
 
 
-private theorem gSLr_transvection_coe {m : ℕ} {F : Type} [Field F]
-    {i j : Fin (m + 1)} (hij : i ≠ j) (b : F) :
-    ((Matrix.SpecialLinearGroup.transvection hij b :
-      Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-      Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
-      1 + b • Matrix.vecMulVec (Pi.single i 1) (Pi.single j 1) := by
-  rw [Matrix.SpecialLinearGroup.transvection_coe,
-    show Matrix.single i j b = b • Matrix.single i j 1 by
-      rw [smul_single, smul_eq_mul, mul_one],
-    Matrix.single_eq_single_vecMulVec_single]
-
 private theorem gSLr_toLin_matrix_apply (m : ℕ) (F : Type) [Field F]
     (um : Matrix.SpecialLinearGroup (Fin (m + 1)) F)
     (u : SpecialLinearGroup F (gSLr_V m F))
@@ -288,7 +279,7 @@ private theorem gSLr_toLin_matrix_apply (m : ℕ) (F : Type) [Field F]
     (Pi.basisFun F (Fin (m + 1))) um
   rw [hum] at h
   have h2 := LinearMap.congr_fun h.symm z
-  rw [Matrix.toLin_eq_toLin', Matrix.toLin'_apply] at h2
+  rw [Matrix.toLin_eq_toLin', Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h2
   simpa using h2
 
 private theorem gSLr_matrix_props (m : ℕ) (F : Type) [Field F]
@@ -381,75 +372,6 @@ private theorem gSLr_conj_vecMulVec (m : ℕ) (F : Type) [Field F]
     rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
   rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hwu, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, hx, hy]
-
-private theorem gSLr_map_conj (m : ℕ) (F : Type) [Field F]
-    {i j : Fin (m + 1)} (hij : i ≠ j)
-    {β : Fin m → ℤ} (hroot : SpecialLinear.toStd m β = Pi.single i 1 - Pi.single j 1)
-    (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F)
-    (M : Matrix (Fin (m + 1)) (Fin (m + 1)) F)
-    (hconj : ∀ c : F, (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-        (1 + c • Matrix.vecMulVec (Pi.single i 1) (Pi.single j 1)) *
-        ((u⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-          Matrix (Fin (m + 1)) (Fin (m + 1)) F) = 1 + c • M) :
-    (((SpecialLinear.rootGroup m F β).map (MulAut.conj u).toMonoidHom).map
-        Matrix.SpecialLinearGroup.toGL) =
-      Subgroup.closure {g : GL (Fin (m + 1)) F | ∃ c : F,
-        (g : Matrix (Fin (m + 1)) (Fin (m + 1)) F) = 1 + c • M} := by
-  rw [SpecialLinear.rootGroup_eq m F hij hroot]
-  apply le_antisymm
-  · rintro g ⟨x, hx, rfl⟩
-    change x ∈ Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj u))
-      (SpecialLinear.rootSubgroup m F hij) at hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    rw [SpecialLinear.mem_rootSubgroup] at hy
-    obtain ⟨c, rfl⟩ := hy
-    refine Subgroup.subset_closure ⟨c, ?_⟩
-    have hcoe : ((Matrix.SpecialLinearGroup.toGL
-        ((MulAut.conj u) (Matrix.SpecialLinearGroup.transvection hij c)) :
-          GL (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
-        (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-          (1 + c • Matrix.vecMulVec (Pi.single i 1) (Pi.single j 1)) *
-          ((u⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-            Matrix (Fin (m + 1)) (Fin (m + 1)) F) := by
-      rw [MulAut.conj_apply, map_mul, map_mul]
-      change (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-          ((Matrix.SpecialLinearGroup.transvection hij c :
-            Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-            Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-          ((u⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-            Matrix (Fin (m + 1)) (Fin (m + 1)) F) = _
-      rw [gSLr_transvection_coe hij c]
-    exact hcoe.trans (hconj c)
-  · rw [Subgroup.closure_le]
-    rintro g ⟨c, hc⟩
-    change g ∈ Subgroup.map Matrix.SpecialLinearGroup.toGL
-      (Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj u)) (SpecialLinear.rootSubgroup m F hij))
-    rw [Subgroup.mem_map]
-    refine ⟨(MulAut.conj u) (Matrix.SpecialLinearGroup.transvection hij c), ?_, ?_⟩
-    · change (MulAut.conj u) (Matrix.SpecialLinearGroup.transvection hij c) ∈
-        Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj u)) (SpecialLinear.rootSubgroup m F hij)
-      rw [Subgroup.mem_map]
-      exact ⟨Matrix.SpecialLinearGroup.transvection hij c,
-        SpecialLinear.transvection_mem_rootSubgroup hij c, rfl⟩
-    · apply Units.ext
-      have hcoe : ((Matrix.SpecialLinearGroup.toGL
-          ((MulAut.conj u) (Matrix.SpecialLinearGroup.transvection hij c)) :
-            GL (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
-          (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-            (1 + c • Matrix.vecMulVec (Pi.single i 1) (Pi.single j 1)) *
-            ((u⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-              Matrix (Fin (m + 1)) (Fin (m + 1)) F) := by
-        rw [MulAut.conj_apply, map_mul, map_mul]
-        change (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-            ((Matrix.SpecialLinearGroup.transvection hij c :
-              Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-              Matrix (Fin (m + 1)) (Fin (m + 1)) F) *
-            ((u⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-              Matrix (Fin (m + 1)) (Fin (m + 1)) F) = _
-        rw [gSLr_transvection_coe hij c]
-      rw [hcoe, hconj c]
-      exact hc.symm
 
 private theorem gSLr_main_ge2 (m : ℕ) (F : Type) [Field F] (hm2 : 2 ≤ m)
     (v φ v' φ' : gSLr_V m F) (h1 : φ ⬝ᵥ v = 0) (h2 : φ' ⬝ᵥ v' = 0) (h3 : φ ⬝ᵥ v' = 1)

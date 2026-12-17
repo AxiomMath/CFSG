@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.BorelTits.CentralQuotient
 public import CFSG.CGT.PushingUpLit.CGT6.TwoFivePerm
 import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem pCoreOf_ne_bot_of_commute_conj {H : Subgroup G} {t : G} (ht : t ∈ H) (
     pCoreOf 2 H ≠ ⊥ := by
   obtain ⟨hinv, hcomm⟩ := conj_facts ht ht2 hc
   have hp : IsPGroup 2 (normalClosure ({⟨t, ht⟩} : Set H)) :=
-    CFSG.CGT.PushingUpLit.CGT6.isPGroup_closure_of_commuting_involutions hinv hcomm
+    isPGroup_two_closure hinv hcomm
   have hN := CFSG.LieType.BorelTits.le_pCore 2 normalClosure_normal hp
   intro hbot
   have h1 : (pCore 2 H) = ⊥ := by

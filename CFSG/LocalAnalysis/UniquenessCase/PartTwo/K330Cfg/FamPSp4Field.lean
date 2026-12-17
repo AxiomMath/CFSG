@@ -5,6 +5,7 @@ import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 import CFSG.LieType.SeitzGeneration.SpF2.Main
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticDescent
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherOuterQuotient
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,24 +21,10 @@ open CFSG.RankThree.PartOne.KCSpComm
 open CFSG.RankThree.PartOne.CTP
 open CFSG.RankThree.CASymplecticSubfield
 
-private theorem k330c_mem_fixedBy_zpowers_iff {T : Type*} [Group T] (f : MulAut T) (x : T) :
-    x ∈ fixedBy (Subgroup.zpowers f) ↔ f x = x := by
-  rw [mem_fixedBy]
-  refine ⟨fun h => h f (Subgroup.mem_zpowers f), fun h w hw => ?_⟩
-  have h1 : w • x = x :=
-    smul_eq_self_of_mem_zpowers hw (by simpa [MulAut.smul_def] using h)
-  simpa [MulAut.smul_def] using h1
-
 private theorem k330c_congr_conj_apply {J T : Type} [Group J] [Group T] (e : J ≃* T)
     (g x : MulAut J) :
     MulAut.congr e (MulAut.conj g x) = MulAut.conj (MulAut.congr e g) (MulAut.congr e x) := by
   simp only [MulAut.conj_apply, map_mul, map_inv]
-
-private theorem k330c_congr_congr_symm {J T : Type} [Group J] [Group T] (e : J ≃* T)
-    (x : MulAut T) : MulAut.congr e (MulAut.congr e.symm x) = x := by
-  ext y
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulEquiv.apply_symm_apply]
 
 private theorem k330c_fixedBy_conj_map {J T : Type} [Group J] [Group T] (e : J ≃* T)
     (φ : MulAut J) (n : J) :
@@ -65,8 +52,8 @@ private theorem k330c_hasFieldRP_of_mulEquiv {J T : Type} [Group J] [Finite J] [
     h (W.map (MulAut.congr e).toMonoidHom) hW' h7T
   let g : MulAut J := MulAut.congr e.symm g'
   let φ : MulAut J := MulAut.congr e.symm φ'
-  have hge : MulAut.congr e g = g' := k330c_congr_congr_symm e g'
-  have hφe : MulAut.congr e φ = φ' := k330c_congr_congr_symm e φ'
+  have hge : MulAut.congr e g = g' := OddStandard.SmallF3.Omega.fk_congr_congr_symm e g'
+  have hφe : MulAut.congr e φ = φ' := OddStandard.SmallF3.Omega.fk_congr_congr_symm e φ'
   have hfixmap : (fixedBy (Subgroup.zpowers φ)).map e.toMonoidHom =
       fixedBy (Subgroup.zpowers φ') := by
     rw [fixedBy_map_congr e (Subgroup.zpowers φ), MonoidHom.map_zpowers,
@@ -194,12 +181,12 @@ private theorem k330c_hasFieldRP_projectiveSp {K : Type} [Field K]
   have hfixeq : fixedBy (Subgroup.zpowers (fieldAut 2 K σ)) =
       subfieldFixedGroup K 2 σ := by
     ext x
-    rw [k330c_mem_fixedBy_zpowers_iff]
+    rw [Seven.ksl2f_mem_fixedBy_zpowers_iff]
     exact (hfixpts x).symm
   have hfixsub : fixedBy (Subgroup.zpowers (fieldAut 2 K σ)) =
       fixedSubgroup (fieldAut 2 K σ) := by
     ext x
-    rw [k330c_mem_fixedBy_zpowers_iff, mem_fixedSubgroup]
+    rw [Seven.ksl2f_mem_fixedBy_zpowers_iff, mem_fixedSubgroup]
   have hφconj : h * fieldAut 2 K σ * h⁻¹ = MulAut.conj h (fieldAut 2 K σ) := by
     rw [MulAut.conj_apply]
   refine ⟨h, fieldAut 2 K σ, hφord, ?_, ?_, ?_, Nat.card (descentField σ), ?_, ?_⟩
@@ -240,7 +227,7 @@ private theorem k330c_hasFieldRP_projectiveSp {K : Type} [Field K]
     have hfixinj : fixedBy (Subgroup.zpowers (fieldAut 2 K σ)) =
         (subfieldSpProj 2 (descentField σ)).range := by
       ext x
-      rw [k330c_mem_fixedBy_zpowers_iff]
+      rw [Seven.ksl2f_mem_fixedBy_zpowers_iff]
       exact (hfixpts x).symm
     rw [hfixinj]
     have h1 : Nat.card ((subfieldSpProj 2 (descentField σ)).range) =

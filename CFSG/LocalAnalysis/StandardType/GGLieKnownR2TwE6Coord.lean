@@ -19,10 +19,10 @@ open scoped commutatorElement
     (∀ g ∈ twE6Rad θ, (Φ g = 0 ↔ g ∈ twE6Cen θ)) ∧
     (∀ (i : Fin 8) (c : k), Φ (twE6X θ hθ i c) = Pi.single i c)
 
-private theorem twE6Gamma_last (i : Fin 8) : twE6Gamma i twE6Last = 1 := by
+public theorem twE6Gamma_last (i : Fin 8) : twE6Gamma i twE6Last = 1 := by
   fin_cases i <;> decide +kernel
 
-private theorem twE6Gamma_isRoot
+public theorem twE6Gamma_isRoot
     (i : Fin 8) : IsRoot .F4 (twE6Gamma i) := by
   rw [← twE6_proj_lift i]
   exact isRoot_proj (twE6Lift_isRoot i)
@@ -103,7 +103,7 @@ private theorem twE6L2_complete
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv
     exact ⟨i, of_decide_eq_true hv2⟩
 
-private theorem twE6X_mem_rootGroup
+public theorem twE6X_mem_rootGroup
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) (c : k) :
     twE6X θ hθ i c ∈ (twistedDatum k θ).rootGroup (twE6Gamma i) := by
   show twE6X θ hθ i c ∈ twistedRootGroup k θ (twE6Gamma i)
@@ -158,7 +158,7 @@ private theorem twE6X_mul
           e6Data_valid.xm k (rho (twE6Lift i)) ((twistSign (twE6Lift i) : k) * θ (c + d)) := by
         rw [map_add, mul_add]
 
-private theorem twE6X_zero
+public theorem twE6X_zero
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (i : Fin 8) :
     twE6X θ hθ i 0 = 1 := by
   apply Subtype.ext
@@ -274,7 +274,7 @@ private theorem list_zipWith_ofFn {α β γ : Type*} (f : α → β → γ) :
       rw [List.ofFn_succ, List.ofFn_succ, List.zipWith_cons_cons, List.ofFn_succ,
         list_zipWith_ofFn f n (fun i => x i.succ) (fun i => y i.succ)]
 
-private theorem twE6Cen_le_rad
+public theorem twE6Cen_le_rad
     {k : Type} [Field k] (θ : k →+* k) : twE6Cen θ ≤ twE6Rad θ := by
   rw [twE6Cen, twE6Rad]
   refine iSup₂_le fun γ hγ => rootGroup_le_ggSub ⟨hγ.1, ?_⟩
@@ -288,7 +288,7 @@ private theorem twE6Cen_subgroupOf_le_center
   intro q
   apply Subtype.ext
   exact Subgroup.mem_centralizer_iff.mp
-    (twE6Cen_le_centralizer_rad θ hθ (Subgroup.mem_subgroupOf.mp hz))
+    (teRad_cen_le_centralizer_rad θ hθ (Subgroup.mem_subgroupOf.mp hz))
     (q : fixedGroup k θ) q.2
 
 private theorem twE6Cen_subgroupOf_normal
@@ -306,7 +306,7 @@ private theorem twE6Cen_comm
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
     {x y : fixedGroup k θ} (hx : x ∈ twE6Cen θ) (hy : y ∈ twE6Cen θ) : x * y = y * x := by
   have hyQ : y ∈ twE6Rad θ := twE6Cen_le_rad θ hy
-  exact (Subgroup.mem_centralizer_iff.mp (twE6Cen_le_centralizer_rad θ hθ hx) y hyQ).symm
+  exact (Subgroup.mem_centralizer_iff.mp (teRad_cen_le_centralizer_rad θ hθ hx) y hyQ).symm
 
 private theorem twE6L2vec_mem_cen
     {k : Type} [Field k] (θ : k →+* k) (i : Fin 7) :
@@ -445,7 +445,7 @@ private theorem twE6Xprod_add
   funext i
   exact Subtype.ext (twE6X_mul θ hθ i (c i) (d i))
 
-private theorem twE6Gamma_injective : Function.Injective twE6Gamma := by
+public theorem twE6Gamma_injective : Function.Injective twE6Gamma := by
   intro i j h
   fin_cases i <;> fin_cases j <;>
     first

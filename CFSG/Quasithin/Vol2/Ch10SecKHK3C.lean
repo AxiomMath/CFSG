@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHK3B
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4I
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -43,7 +46,7 @@ theorem wZ_congr {x y r x' y' r' : K} (hx : x = x') (hy : y = y') (hr : r = r') 
 
 theorem wZ_zero : wZ (0 : K) 0 0 = 1 := by
   rw [wZ, tau_congr _ (transpose_zero (m := Fin 2) (n := Fin 2) (α := K))
-    (by ext i j; fin_cases i <;> fin_cases j <;> rfl), tau_zero, lam_zero, mul_one]
+    (by ext i j; fin_cases i <;> fin_cases j <;> rfl), LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.tau_zero, lam_zero, mul_one]
 
 theorem wZ_mul_self [CharP K 2] (x y r : K) : wZ x y r * wZ x y r = 1 := by
   rw [wZ_mul, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero,

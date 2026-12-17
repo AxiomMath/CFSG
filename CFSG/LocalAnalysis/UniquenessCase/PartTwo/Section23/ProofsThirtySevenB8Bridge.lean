@@ -26,7 +26,7 @@ theorem nonempty_psl_oTwoQuot_of_isL2 {K : Subgroup G} {f : ℕ} (h : IsL2 (Bar2
     Nonempty (CFSG.Quasithin.oTwoQuot ↥K ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) := by
   have hf : 1 ≤ f := le_trans (by norm_num)
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 h)
+    (two_le_of_isL2 h)
   exact CFSG.Quasithin.H13.nonempty_equiv_psl_of_lieModel hf
     (CFSG.Blueprint.LieModel.of_mulEquiv (barTwoEquivOTwoQuot K) h)
 
@@ -81,7 +81,7 @@ private theorem hyp111At_of_shape_left {D : Data G} {Ch : Choice2011 G} (c : Ctx
   have hlisted : CFSG.Quasithin.IsRankOneListed (CFSG.Quasithin.oTwoQuot ↥K) := by
     rcases hKf with hL2 | hSz
     · exact IsRankOneField.isRankOneListed (le_trans (by norm_num)
-        (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 hL2))
+        (two_le_of_isL2 hL2))
         (isRankOneField_oTwoQuot_of_isL2 hL2)
     · exact IsRankOneField.isRankOneListed (le_trans (by norm_num)
         (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_odd_three_le_of_isSz hSz).2)
@@ -92,7 +92,7 @@ private theorem hyp111At_of_shape_left {D : Data G} {Ch : Choice2011 G} (c : Ctx
   · exact hN3M.trans hMleNK
   · refine CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le
       (D.standing.charTwo D.M D.maxLocal.1) (sup_le (sup_le hKM D.sylowM.le) hN3M) ?_
-    exact (uc22p22e_pCoreOf_le_T D).trans
+    exact (uc22p22c_pCoreOf_le_T D).trans
       ((le_sup_right : D.T ≤ K ⊔ D.T).trans le_sup_left)
 
 private theorem hyp111At_of_shape_right {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
@@ -116,7 +116,7 @@ private theorem hyp111At_of_shape_right {D : Data G} {Ch : Choice2011 G} (c : Ct
   · exact CFSG.ABGLocalTools.isSylowOf_iff.mp
       ((D.sylowG.of_le c.hL.1.1 le_top).inf_of_le_normalizer Subgroup.le_normalizer le_rfl)
   · exact IsRankOneField.isRankOneListed (le_trans (by norm_num)
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 hL2n))
+      (two_le_of_isL2 hL2n))
       (isRankOneField_oTwoQuot_of_isL2 hL2n)
   · refine CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le
       (D.standing.charTwo c.N (Ctx23L.N_mem_calMOf_T c).1.1)

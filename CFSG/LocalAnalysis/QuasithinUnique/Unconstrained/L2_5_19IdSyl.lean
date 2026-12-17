@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,7 +28,7 @@ theorem not_isComponentIn_of_charTwo' {X : Subgroup G} (hX : CharTwo X) (K : Sub
     ¬ IsComponentIn K X := by
   intro hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CFSG.IsCharacteristicP 2 ↥X := EscapingLocal.isCharacteristicP_of_charTwo hX
+  have hchar : CFSG.IsCharacteristicP 2 ↥X := Ch3E213M.isCharacteristicP_of_charTwo hX
   have hlayer := CFSG.layer_eq_bot_of_isCharacteristicP ↥X 2 hchar
   have hle0 : K.subgroupOf X ≤ CFSG.layer ↥X := le_sSup hK.2
   have hle : K.subgroupOf X ≤ ⊥ := by rw [← hlayer]; exact hle0
@@ -57,14 +62,6 @@ theorem Gt_le_normalizer_K (h : Lv2518 N t zK) (hK0 : N.K0 = N.K) :
       rwa [hK0] at this
     exact Subgroup.centralizer_le_normalizer _ hx2
 
-omit [Finite G] in
-theorem conj_mem_of_mem_normalizer {K : Subgroup G} {m : G}
-    (hm : m ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) : m⁻¹ * k * m ∈ K := by
-  have := (Subgroup.mem_normalizer_iff.mp hm (m⁻¹ * k * m)).mpr (by
-    have e : m * (m⁻¹ * k * m) * m⁻¹ = k := by group
-    rw [e]; exact hk)
-  exact this
-
 theorem card_le_four (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
     (hR : ∀ i' : G, Hyp2519 N i' → Rgrp2519 N i' = Subgroup.closure ({t, i'} : Set G))
     {i : G} (hi : Hyp2519 N i) {P : Subgroup G} (hP : IsPGroup 2 P)
@@ -84,7 +81,7 @@ theorem card_le_four (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
   obtain ⟨m, hm, hms⟩ := EscapingLocal.exists_conj_mem_of_isPGroup (M := Subgroup.centralizer ({t} : Set G))
     (T := N.S) hf.sylow.1 hf.sylow.2.1 hf.sylow.2.2 hP'le hP'
   have hmK : m ∈ Subgroup.normalizer (N.K : Set G) := Gt_le_normalizer_K h hK0 hm
-  have hconj := fun {k : G} (hk : k ∈ N.K) => conj_mem_of_mem_normalizer hmK hk
+  have hconj := fun {k : G} (hk : k ∈ N.K) => inv_conj_mem_of_mem_normalizer hmK hk
   have hi'S : m * i * m⁻¹ ∈ N.S := hms i (Subgroup.mem_sup_right (Subgroup.mem_zpowers i))
   have hi'K : m * i * m⁻¹ ∈ Subgroup.centralizer (N.K : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -106,7 +103,7 @@ theorem card_le_four (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
     intro hcomp
     apply hi.not_comp
     have h1 := isComponentIn_conjugate_pair hcomp m
-    have hKm : CFSG.conjugate N.K m = N.K := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hmK
+    have hKm : CFSG.conjugate N.K m = N.K := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hmK
     have hCm : CFSG.conjugate (Subgroup.centralizer ({m * i * m⁻¹} : Set G)) m =
         Subgroup.centralizer ({i} : Set G) := by
       rw [BenderBranch.conjugate_centralizer_singleton]
@@ -149,7 +146,7 @@ theorem exists_swap (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
     refine ⟨hi.mem_S, Subgroup.mem_centralizer_iff.mpr fun s hs => ?_⟩
     have hs' : s ∈ N.S ⊓ Subgroup.centralizer ({i} : Set G) := by rw [heq]; exact hs
     exact Subgroup.mem_centralizer_singleton_iff.mp hs'.2
-  obtain ⟨s, hs, hsn⟩ := EscapingLocal.exists_mem_inf_normalizer_not_mem
+  obtain ⟨s, hs, hsn⟩ := A10.exists_mem_inf_normalizer_not_mem
     (U := N.S ⊓ Subgroup.centralizer ({i} : Set G)) (V := N.S) N.tuple.sylow.isPGroup inf_le_left hne
   have hsS : s ∈ N.S := hs.1
   have hsni : ¬ s * i = i * s := fun hc =>
@@ -165,7 +162,7 @@ theorem exists_swap (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
   have hsiK : s * i * s⁻¹ ∈ Subgroup.centralizer (N.K : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    have hk' : s⁻¹ * k * s ∈ N.K := conj_mem_of_mem_normalizer hsK hk
+    have hk' : s⁻¹ * k * s ∈ N.K := inv_conj_mem_of_mem_normalizer hsK hk
     have h1 := Subgroup.mem_centralizer_iff.mp hi.mem_centralizer_K _ hk'
     calc k * (s * i * s⁻¹) = s * ((s⁻¹ * k * s) * i) * s⁻¹ := by group
       _ = s * (i * (s⁻¹ * k * s)) * s⁻¹ := by rw [h1]
@@ -173,7 +170,7 @@ theorem exists_swap (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
   have hmem : s * i * s⁻¹ ∈ Rgrp2519 N i := ⟨⟨hsiS, hsiU.2⟩, hsiS, hsiK⟩
   rw [hR] at hmem
   refine ⟨s, hsS, ?_⟩
-  rcases mem_closure_pair_of_involutions (N.t_mul_self' hf) hi.mul_self hti hmem with
+  rcases closure_pair_subset (N.t_mul_self' hf) hi.mul_self hti hmem with
     h1 | h1 | h1 | h1
   · exfalso
     apply hi.ne_one
@@ -201,7 +198,7 @@ theorem not_conj_t_i (h : Lv2518 N t zK) (hK0 : N.K0 = N.K) {Ki : Subgroup G}
   rcases BenderBranch.eq_or_commute_of_isComponentIn hKg hKi with heq | hcomm
   · apply hne
     refine Subgroup.eq_of_le_of_card_ge hKKi ?_
-    rw [← heq, BenderBranch.card_conjugate]
+    rw [← heq, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   · have hCi : CFSG.conjugate (Subgroup.centralizer ({i} : Set G)) g⁻¹ =
         Subgroup.centralizer ({t} : Set G) := by
       rw [BenderBranch.conjugate_centralizer_singleton]
@@ -211,9 +208,9 @@ theorem not_conj_t_i (h : Lv2518 N t zK) (hK0 : N.K0 = N.K) {Ki : Subgroup G}
       have := isComponentIn_conjugate_pair hKi g⁻¹
       rwa [hCi] at this
     have hJK : ⁅CFSG.conjugate Ki g⁻¹, N.K⁆ = ⊥ := by
-      have h1 := conjugate_commutator (CFSG.conjugate N.K g) Ki g⁻¹
-      rw [hcomm, BenderBranch.conjugate_conjugate, mul_inv_cancel,
-        BenderBranch.conjugate_one] at h1
+      have h1 := CGT.PushingUpLit.CGT6.Nine7.conjugate_commutator (CFSG.conjugate N.K g) Ki g⁻¹
+      rw [hcomm, H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel,
+        ComponentClassification.LiteratureLocal.conjugate_one'] at h1
       have h2 : CFSG.conjugate (⊥ : Subgroup G) g⁻¹ = ⊥ := Subgroup.map_bot _
       rw [h2] at h1
       rw [Subgroup.commutator_comm]

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bDiagram
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyDisplacement
 import CFSG.LocalAnalysis.SectionRank.QTK.EvenMinus8
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusOuter
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem omMinus_two_outer_four_le (hK : Nat.card K = 2) {V : Type} [AddCommGroup
       have := hj h (j y)
       rwa [LinearEquiv.symm_apply_apply, hjy] at this
     simp only [T, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, repLinEquiv_apply, hsymm, map_sub]
+      LinearEquiv.coe_toLinearMap, repLinEquiv_apply, hsymm, map_sub]
     rw [hj', hjh, hρmul, ρ.inv_self_apply]
   have hcoef : ∀ a h, f (ρ a (T (ρ h y))) =
       φ (o8mMinorProd J (mat 4 (a * (u * o8mOuterAut hirrQ h)))) +
@@ -111,6 +112,6 @@ theorem omMinus_two_outer_four_le (hK : Nat.card K = 2) {V : Type} [AddCommGroup
     simp only [Matrix.of_apply, LinearMap.comp_apply]
     exact hcoef (a i) (h j)
   exact h4.trans_eq
-    (CFSG.QuasithinUnique.Setup.Family.finrank_range_conj (repLinEquiv ρ x).symm _)
+    (CFSG.finrank_range_conj (repLinEquiv ρ x).symm _)
 
 end CFSG.LocalAnalysis.WeakClosure81

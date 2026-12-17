@@ -7,6 +7,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralNormalSubgrou
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_4
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG

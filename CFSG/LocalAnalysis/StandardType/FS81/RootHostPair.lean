@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.RootHost
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1Subtype
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -22,7 +23,7 @@ private theorem cubeSL_ne_one : cubeSL ≠ 1 := by decide
 theorem sl3Two_le_closure_cube :
     (⊤ : Subgroup SL(3, ZMod 2)) ≤ Subgroup.closure {A : SL(3, ZMod 2) | A ^ 3 = 1} := by
   have hs : IsSimpleGroup SL(3, ZMod 2) :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+    ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   set S : Set SL(3, ZMod 2) := {A | A ^ 3 = 1} with hS
   have hN : (Subgroup.closure S).Normal := by
     refine ⟨fun n hn g => ?_⟩
@@ -46,7 +47,7 @@ theorem le_of_rootHost_of_pair {G : Type} [Group G] {x : G} {L : Subgroup G}
     (h : RootHost x L) {W U V : Subgroup G} (hp : LinearBlockStandardPair (ZMod 2) W U V)
     (hU : U ≤ Subgroup.centralizer ({x} : Set G))
     (hV : V ≤ Subgroup.centralizer ({x} : Set G)) : U ≤ L ∧ V ≤ L := by
-  have hWsup : W = U ⊔ V := CFSG.StandardType.linearBlockStandardPair_eq_sup hp
+  have hWsup : W = U ⊔ V := ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup hp
   obtain ⟨θ, c, hrange, -, -⟩ := hp
   have hWC : W ≤ Subgroup.centralizer ({x} : Set G) := hWsup ▸ sup_le hU hV
   have hperf : ⁅W, W⁆ = W := by

@@ -5,6 +5,8 @@ import Certificates.Kernel.Sporadic.Suz.E8K23310
 import Certificates.Kernel.Sporadic.OddCore.Suz2302
 import Certificates.Kernel.Sporadic.OddCore.CentGlue
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 namespace CertificateChecks.Batch23310
 
@@ -28,23 +30,11 @@ theorem hyp_eq {k : Nat} (hk : k < 10) : hypTbl k = tabT (unpack 1782 11 (SuzHyp
     exact h
   rw [← tabT_natArr (hypTbl k), h]
 
-theorem idA_eq' : idA 1782 = unpack 1782 11 (pidn 1782 11) := idA_eq base.1
-
 theorem idT_eq : idT 1782 = tabT (unpack 1782 11 (pidn 1782 11)) := by
-  rw [idT_tabT, idA_eq']
-
-theorem strictN_id (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
+  rw [idT_tabT, S8147.idU]
 
 theorem pows (P : Nat) : Pows 1782 11 P (ppw 1782 11 P) :=
-  ⟨rfl, fun e => strictN_id (ppw 1782 11 P e) (fun q => pcomp 1782 11 (mask 11) P q)⟩
-
-theorem not_of_bIf {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
-theorem divParts_two : divParts 2 = [1] := by decide
+  ⟨rfl, fun e => PF.strictN_eqP (ppw 1782 11 P e) (fun q => pcomp 1782 11 (mask 11) P q)⟩
 
 theorem elt_ok {P : Nat} (h : invK P = true) : Cn P ∧
     CFSG.Sporadic.SmallOddCore.permOK 1782 (tabT (unpack 1782 11 P)) = true ∧
@@ -55,7 +45,7 @@ theorem elt_ok {P : Nat} (h : invK P = true) : Cn P ∧
     Nat.beq (ppw 1782 11 P 2) (pidn 1782 11) = true ∧
     bIf(Nat.beq (ppw 1782 11 P 1) (pidn 1782 11), false, true) = true ∧ Nat.beq (fixK P) 54 = true)
   refine ⟨hc, permOK_unpack hc hi, ?_, ?_⟩
-  · simp only [ordTest_unpack (pows P) idA_eq' base.2.1 hc, divParts_two, h2, not_of_bIf h1,
+  · simp only [ordTest_unpack (pows P) S8147.idU base.2.1 hc, CFSG.KC.Child3.divParts_two, h2, MaxD2.bnot_e h1,
       List.all_cons, List.all_nil, Bool.not_false, Bool.and_true]
   · have e : CertificateChecks.KernelSpor.OddCore.fixCntK 1782 11 (mask 11) P = 54 :=
       Nat.eq_of_beq_eq_true hf
@@ -75,7 +65,7 @@ theorem comm_ok {P Q : Nat} (hp : Cn P) (hq : Cn Q)
   rw [compT_unpack hp hq, compT_unpack hq hp, tblEq_unpack (canonK_pcomp hp hq) (canonK_pcomp hq hp)]
   exact h
 
-theorem holds : suzE8Check = true := by
+public theorem holds : suzE8Check = true := by
   obtain ⟨sx, sy, sz, cxy, cxz, cyz, ix, iy, iz, ixy, ixz, iyz, ixyz⟩ :=
     (by simpa only [e8K, bAnd_iff] using k23310 :
       Suz2306.sift X = true ∧ Suz2306.sift Y = true ∧ Suz2306.sift Z = true ∧
@@ -128,9 +118,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.ComponentClassification.Sol76T13.R12.Pcls.SuzE8 in
-theorem certificate23310 : suzE8Check = true :=
-  CertificateChecks.Batch23310.holds
 
 end Certificates

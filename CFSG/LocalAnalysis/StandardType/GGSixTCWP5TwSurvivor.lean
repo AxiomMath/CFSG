@@ -38,57 +38,12 @@ open CFSG.Blueprint.Chevalley (Tag TwistTag ModGL adjointGroup IsRoot permLattic
 
 section Glue
 
-private theorem w5T_two_pow_cast_three {f : ℕ} (hf : f % 2 = 1) :
-    (((2 ^ f : ℕ)) : ZMod 3) = 2 := by
-  have h := tc_two_pow_mod_three f
-  rw [ite_eq_right (by omega)] at h
-  rw [← ZMod.natCast_mod, h]
-  rfl
-
 private theorem w5T_two_pow_cast_three_even {f : ℕ} (hf : f % 2 = 0) :
     (((2 ^ f : ℕ)) : ZMod 3) = 1 := by
   have h := tc_two_pow_mod_three f
   rw [ite_eq_left hf] at h
   rw [← ZMod.natCast_mod, h]
   rfl
-
-private theorem w5T_range_rootDiagUnit_eq {τ : Tag} {Lf : Type} [Field Lf]
-    {Dg : Subgroup (ModGL τ Lf)}
-    (a : ↥Dg → Fin τ.rank → Lfˣ) (ha : ∀ u : ↥Dg, (u : ModGL τ Lf) = rootDiagUnit τ (a u)) :
-    (Set.range fun u : ↥Dg => rootDiagUnit τ (a u)) = (Dg : Set (ModGL τ Lf)) := by
-  ext x
-  constructor
-  · rintro ⟨u, rfl⟩
-    show rootDiagUnit τ (a u) ∈ (Dg : Set (ModGL τ Lf))
-    rw [← ha u]
-    exact u.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, (ha ⟨x, hx⟩).symm⟩
-
-private theorem w5T_component_eq_of_mem {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i j : KernelComponent χ}
-    {γ : Fin τ.rank → ℤ} (hi : γ ∈ componentRoots χ i) (hj : γ ∈ componentRoots χ j) : i = j := by
-  obtain ⟨h1, rfl⟩ := hi
-  obtain ⟨h2, rfl⟩ := hj
-  rfl
-
-private theorem w5T_componentRoots_nonempty {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    ∃ γ, γ ∈ componentRoots χ i := by
-  obtain ⟨x, rfl⟩ := Quotient.exists_rep i
-  exact ⟨x, x.2, rfl⟩
-
-private theorem w5T_finite_of_le_gamma
-    {τ : Tag} {Lf : Type} [Field Lf] [IsAlgClosed Lf] {p₀ : ℕ} (S : LangSetup τ Lf p₀)
-    {Y : Subgroup (ModGL τ Lf)} (hY : Y ≤ S.Γ) : Finite ↥Y := by
-  have := S.finite
-  have hΓ : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
-  exact Finite.of_injective (Subgroup.inclusion (hY.trans hΓ)) (Subgroup.inclusion_injective _)
-
-private theorem w5T_centralizer_zpowers_eq_single {G : Type*} [Group G] (y : G) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) =
-      Subgroup.centralizer ({y} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 end Glue
 
@@ -120,7 +75,7 @@ theorem GGTCHyp.survivor_twE6
   obtain ⟨t', m, f', hlt, hm, -⟩ := id hF
   obtain ⟨S₁, hq, ⟨w, hρw⟩, fr, hΘ, hBimg, hDT, g₀, hg₀, hν⟩ :=
     exists_frameO_twE6_sub hf act hDB htor
-  obtain ⟨w', hρ⟩ := rho_eq_neg_smul_of_twE6 hρw
+  obtain ⟨w', hρ⟩ := LocalAnalysis.GLTheoremA.I167.exc_negRho_twE6 hρw
   have hnotW := langSetup_rho_not_weyl_twE6 S₁ hρw
   set K : Type := GaloisField 2 (2 * f) with hKdef
   have : CharP (AlgebraicClosure K) 2 :=
@@ -163,13 +118,13 @@ theorem GGTCHyp.survivor_twE6
   have hJG : J ≤ G₀ := h.j_comp.1.trans inf_le_left
   have hJc : IsComponentOf (fr.JimgO J) (S₁.Γ ⊓ Subgroup.centralizer
       (Set.range fun u : ↥(fr.DimgO D) => rootDiagUnit .E6 (a u))) := by
-    rw [w5T_range_rootDiagUnit_eq a ha, ← hΘ]
+    rw [tc_range_rootDiagUnit_eq a ha, ← hΘ]
     exact fr.isComponentOf_JimgO h.b_norm h.d_le hJG (Assembly.isComponentOf_iff_open.1 h.j_comp)
   have hLG : L ≤ G₀ := h.l_le
   have hLq : CFSG.Open.IsQuasisimple ↥L := (Assembly.isComponentOf_iff_open.1 h.l_comp).2.2
   have hLc0 := fr.isComponentOf_JimgO h.b_norm (D := Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxB)
     hLG (by
-      rw [w5T_centralizer_zpowers_eq_single]
+      rw [centralizer_zpowers_om]
       exact Assembly.isComponentOf_iff_open.1 h.l_comp)
   rw [fr.centralizer_DimgO_zpowers hxB, ← hax, hΘ] at hLc0
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := fun h0 =>
@@ -179,7 +134,7 @@ theorem GGTCHyp.survivor_twE6
     hT hap xg h1x i hJc (hJc.1.trans inf_le_left) hspan
   have : Finite ↥(S₁.Γ ⊓ Subgroup.centralizer
       ({rootDiagUnit .E6 (a xg)} : Set (ModGL .E6 (AlgebraicClosure K)))) :=
-    w5T_finite_of_le_gamma S₁ inf_le_left
+    tc_finite_of_le_gamma S₁ inf_le_left
   have hLeq : fr.JimgO L = rationalComponent S₁.ρ S₁.Γ (rootCharHom (a xg)) ix₀ :=
     tc_components_eq hLc0 hRC (fr.JimgO_mono h.j_le_l) hJle₀
       (tc_exists_noncomm_of_isComponentOf hJc)
@@ -232,7 +187,7 @@ theorem GGTCHyp.survivor_twE6
       (componentRoots (tcChiLn Tag.E6 3 (tcExpVec hζ (a xg) (hap xg))) ix)) ∧
       LargeEvenSplit 3 lab' := by
     obtain ⟨e⟩ := fr.nonempty_equiv_JimgO hLG hLq
-    have hlabL2 := ggHasLabel_of_mulEquiv e.symm hlabL.2.2.1
+    have hlabL2 := ggTP_hasLabel_of_mulEquiv e.symm hlabL.2.2.1
     obtain ⟨lab', hiso, hs⟩ := exists_labelIso_of_marking ggLabelRigidInput_holds h.l_split
       hlabL.1 hlabL2
     exact ⟨lab', ggLabelIso_symm hiso, hs⟩
@@ -281,11 +236,11 @@ theorem GGTCHyp.survivor_twE6
       a hT hap ud h1d i hJc (hJc.1.trans inf_le_left) hspan
     obtain ⟨ik', hik'⟩ := exists_componentRoots_eq
       (kernelRoots_rootCharHom_eq_line hζ (a ud) (hap ud)).symm ik
-    obtain ⟨γ, hγ⟩ := w5T_componentRoots_nonempty iJ
+    obtain ⟨γ, hγ⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots iJ
     have hγ1 : γ ∈ componentRoots (famCharHom a) i := by
       rw [hiJ]
       exact hγ
-    have hik'id : ik' = id₀ := w5T_component_eq_of_mem (by rw [← hik']; exact hik hγ) (hsubd hγ1)
+    have hik'id : ik' = id₀ := LieType.Chevalley.eq_of_mem_componentRoots (by rw [← hik']; exact hik hγ) (hsubd hγ1)
     subst hik'id
     obtain ⟨idp, hidp⟩ := exists_componentRoots_eq (kernelRoots_famChar_punit_eq (a ud)).symm ik'
     have hΨd : componentRoots (famCharHom (fun _ : PUnit.{1} => a ud)) idp =
@@ -315,7 +270,7 @@ theorem GGTCHyp.survivor_twE6
         rw [fr.centralizer_DimgO_zpowers hdB, ← hdud, hΘ]
         exact hRCd)
     have hKdc : IsComponentOf Kd (G₀ ⊓ Subgroup.centralizer ({(b : X)} : Set X)) := by
-      rw [← w5T_centralizer_zpowers_eq_single]
+      rw [← centralizer_zpowers_om]
       exact hKdc0
     have hKdq : CFSG.Open.IsQuasisimple ↥Kd := hKdc.2.2
     have hJperf : commutator ↥J = ⊤ := (Assembly.isComponentOf_iff_open.1 h.j_comp).2.2.1
@@ -347,7 +302,7 @@ theorem GGTCHyp.survivor_twE6
         hJcard hinner
       rw [← hKdL] at hlabRC
       obtain ⟨e⟩ := fr.nonempty_equiv_JimgO hKdG hKdq
-      have hhas := ggHasLabel_of_mulEquiv e.symm hlabRC.2.2.1
+      have hhas := ggTP_hasLabel_of_mulEquiv e.symm hlabRC.2.2.1
       obtain ⟨lab', hiso, hs⟩ := exists_labelIso_of_marking ggLabelRigidInput_holds hnbr hlabRC.1
         hhas
       exact ⟨_, lab', ggLabelIso_symm hiso, hs⟩
@@ -372,19 +327,19 @@ theorem GGTCHyp.survivor_twE6
     obtain ⟨hrJ, hNJ, heJ, hkJ, hxrow⟩ := hrow
     have hmodJ : LieModel (↥(fr.JimgO J) ⧸ Subgroup.center ↥(fr.JimgO J)) .PSL 2 2 3 :=
       tc_lieModel_of_labAt (r := 1) (e := 3) (f := 1) hrJ (by omega) hkJ heJ hlabJ
-    refine ⟨rfl, lieModel_of_mulEquiv' eJ.symm hmodJ, ?_⟩
+    refine ⟨rfl, LieModel.of_mulEquiv eJ.symm hmodJ, ?_⟩
     obtain ⟨eL, -⟩ := fr.exists_centerQuotEquivO hLG hLq.1
     rcases hxrow with ⟨hrx, hNx, hex, hkx⟩ | ⟨hrx, hNx, hex, hkx⟩ | ⟨hrx, hNx, hex, hkx⟩
     · left
-      exact lieModel_of_mulEquiv' eL.symm
+      exact LieModel.of_mulEquiv eL.symm
         (tc_lieModel_of_labAt_suN (r := 2) (e := 3) (f := 1) hrx hkx hex hlabL)
     · right
       left
-      exact lieModel_of_mulEquiv' eL.symm
+      exact LieModel.of_mulEquiv eL.symm
         (tc_lieModel_of_labAt_exc (e := 1) (f := 1) hrx hkx hex hlabL)
     · right
       right
-      exact lieModel_of_mulEquiv' eL.symm
+      exact LieModel.of_mulEquiv eL.symm
         (tc_lieModel_of_labAt_suN (r := 5) (e := 1) (f := 1) hrx hkx hex hlabL)
   · exfalso
     have hf2 : 2 ≤ f ∧ f % 2 = 0 := by omega
@@ -402,7 +357,7 @@ theorem GGTCHyp.survivor_twE6
     have hlab2 := hlabJ.2.2.1
     rw [hLab] at hlab2
     exact false_of_fieldExt_label_A1_twE6 hJcomp.2.2 hf
-      (ggHasLabel_of_mulEquiv eJ.symm hlab2) hF
+      (ggTP_hasLabel_of_mulEquiv eJ.symm hlab2) hF
 
 end Survivor
 

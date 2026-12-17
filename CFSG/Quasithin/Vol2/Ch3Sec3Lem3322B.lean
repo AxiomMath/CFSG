@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7Nat1236Theta
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317C
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -276,7 +277,7 @@ theorem mul_mem_pCore_of_natLam_eq_one (hLV : L ≤ Subgroup.normalizer (V : Set
       have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥L).map lam) := CFSG.pCore_isPGroup.map lam
       rw [h] at h2
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-      rw [Subgroup.card_top, A7.coord_card_alternating_seven] at hk
+      rw [Subgroup.card_top, card_alt7] at hk
       have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   set lam' : (↥L ⧸ CFSG.pCore 2 ↥L) →* alternatingGroup (Fin 7) :=
@@ -293,7 +294,7 @@ theorem mul_mem_pCore_of_natLam_eq_one (hLV : L ≤ Subgroup.normalizer (V : Set
         exact (MonoidHom.mem_ker).1 (h ▸ Subgroup.mem_top x)
       have h2 : Nat.card (alternatingGroup (Fin 7)) = 1 :=
         Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h1 a).trans (h1 b).symm⟩, inferInstance⟩
-      rw [A7.coord_card_alternating_seven] at h2
+      rw [card_alt7] at h2
       norm_num at h2
     · exact h
   have hxc : π x ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := hK (show lam' (π x) = 1 from hx)

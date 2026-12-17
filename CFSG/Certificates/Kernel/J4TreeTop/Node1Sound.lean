@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.J4TreeTop.CoverKSound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -94,7 +95,7 @@ theorem c1Glob_sound {T : Tabs} (hT : tabsOK T = true) {z : ℕ} (hz : coordOK (
   have hZ : PK (burnsideJ4NP_treeElt (z, 0)) (ccT T (z, 0)) := pk_cc hT hz
   refine ⟨hG2, hGI2, (Subgroup.closure_le _).mpr fun s hs => ?_,
     forall₂_cc hT _ (List.all_eq_true.mp h4), h8⟩
-  obtain ⟨X, hX, hsX⟩ := forall₂_exists hG2 s hs
+  obtain ⟨X, hX, hsX⟩ := forall₂_mem_left hG2 s hs
   refine Subgroup.mem_inf.mpr ⟨hsX.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
   exact (pk_comm hsX hZ).mpr (List.all_eq_true.mp h7 X hX)
 

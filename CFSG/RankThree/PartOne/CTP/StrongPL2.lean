@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.CTP.OutEmbed
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtension
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -57,22 +60,6 @@ theorem uniPSL_pow (p : ℕ) [CharP K p] (t : Multiplicative K) : (uniPSL K t) ^
 end Uni
 
 section Aut
-
-theorem subsingleton_ringEquiv_of_card_eq_prime {K : Type*} [Field K] [Finite K] {p : ℕ}
-    [Fact p.Prime] (hK : Nat.card K = p) : Subsingleton (K ≃+* K) := by
-  have hord : addOrderOf (1 : K) = p := by
-    have hdvd : addOrderOf (1 : K) ∣ p := hK ▸ addOrderOf_dvd_natCard (1 : K)
-    rcases (Nat.dvd_prime Fact.out).mp hdvd with h | h
-    · simp at h
-    · exact h
-  have htop : AddSubgroup.zmultiples (1 : K) = ⊤ := by
-    apply AddSubgroup.eq_top_of_card_eq
-    rw [Nat.card_zmultiples, hord, hK]
-  refine ⟨fun σ τ => ?_⟩
-  ext x
-  have hx : x ∈ AddSubgroup.zmultiples (1 : K) := htop ▸ AddSubgroup.mem_top x
-  obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
-  simp
 
 end Aut
 

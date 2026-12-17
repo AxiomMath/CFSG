@@ -66,7 +66,7 @@ theorem sq_eq_one_of_represents_unip [CharP K 2] (hZ : Odd (Nat.card (center ↥
     have h : (1 + a • E) * (1 + a • E) = 1 + (a • E + a • E) + (a • E) * (a • E) := by
       rw [add_mul, mul_add, mul_add, one_mul, mul_one, one_mul]
       abel
-    rw [Units.val_mul, hN, Units.val_one, h, matrix_add_self, smul_mul_smul_comm, hE, smul_zero,
+    rw [Units.val_mul, hN, Units.val_one, h, matrix_add_self_wedge, smul_mul_smul_comm, hE, smul_zero,
       add_zero, add_zero]
   have hrep : Represents e (y * y) 1 := by
     have h := hyN.mul hyN
@@ -158,23 +158,23 @@ theorem deltaNormal_alpha (D : ClassicalModel A) (hZ : Odd (Nat.card (center ↥
   have hp2' : p ^ 2 = 1 := by rw [← hp2]; exact pow_orderOf_eq_one p
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact deltaNormal_alphaGroup hZ hM hM2
   | unitary n m hn hm K hK e =>
-    have := charP_two_of_card (k := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact deltaNormal_alphaGroup hZ hM hM2
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact deltaNormal_alphaGroup hZ hM hM2
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact deltaNormal_alphaGroup hZ hM hM2
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact deltaNormal_alphaGroup hZ hM hM2
 
@@ -188,20 +188,20 @@ theorem exists_suzukiType_of_family (D : ClassicalModel A)
   | linear => simp [family] at hfam
   | unitary => simp [family] at hfam
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     obtain ⟨L, hLM⟩ := exists_letterHolds (commRank M)
       (fun v => sympForm n K v ((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ v))
     exact ⟨L, _, hp2, M, hM', hM2, rfl, hLM⟩
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     obtain ⟨L, hLM⟩ := exists_letterHolds (commRank M) fun v =>
       Assembly.LowTwoRank.StatedQuadPlus n K
         (((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) - 1) *ᵥ v)
     exact ⟨L, _, hp2, M, hM', hM2, rfl, hLM⟩
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     obtain ⟨L, hLM⟩ := exists_letterHolds (commRank M) fun v =>
       Assembly.LowTwoRank.StatedQuadMinus n K b c
@@ -242,7 +242,7 @@ theorem card_le_of_sup [Finite G] {U W : Subgroup G} (hWU : W ≤ normalizer (U 
     (hU : ∀ t ∈ T, t ≠ 1 → ∀ p, IsAPart A t p → p ∉ U) : Nat.card T ≤ Nat.card W := by
   choose f hf using fun t : T => hH.exists_aPart hZ t.2
   choose u hu w hw huw using fun t : T =>
-    exists_mul_of_mem_sup_of_le_normalizer hWU (hmem t t.2 (f t) (hf t))
+    ABGTheoremB.exists_mul_of_mem_sup hWU (hmem t t.2 (f t) (hf t))
   refine Nat.card_le_card_of_injective (fun t => ⟨w t, hw t⟩) ?_
   intro t t' h
   have h' : w t = w t' := congrArg Subtype.val h
@@ -296,7 +296,7 @@ theorem conjCommuting_le_centralizer {t p : G} (ht : t ∈ T) (ht1 : t ≠ 1) (h
       _ = p * (c⁻¹ * (b * p * b⁻¹)) * c⁻¹ := by rw [h2]
       _ = p * c⁻¹ * (b * p * b⁻¹ * c⁻¹) := by group
   have ht₁TA : t₁ ∈ T ⊔ A :=
-    mul_mem (mul_mem (mem_sup_right hb) (mem_sup_left ht)) (mem_sup_right (inv_mem hb))
+    mul_mem (mul_mem (Subgroup.mem_sup_right hb) (Subgroup.mem_sup_left ht)) (Subgroup.mem_sup_right (inv_mem hb))
   have ht₁N : t₁ ∈ normalizer (T : Set G) :=
     hH.mem_normalizer ht₁TA ht ht1 (by rw [hcomm, mul_inv_cancel_right]; exact ht)
   have ht₁R : t₁ ∈ rightConjugate T b⁻¹ := by
@@ -304,7 +304,7 @@ theorem conjCommuting_le_centralizer {t p : G} (ht : t ∈ T) (ht1 : t ≠ 1) (h
     have h : b⁻¹ * (b * t * b⁻¹) * b = t := by group
     rw [h]
     exact ht
-  have ht₁C := h212 b⁻¹ (mem_sup_right (inv_mem hb)) (mem_inf.mpr ⟨ht₁R, ht₁N⟩)
+  have ht₁C := h212 b⁻¹ (Subgroup.mem_sup_right (inv_mem hb)) (mem_inf.mpr ⟨ht₁R, ht₁N⟩)
   have hd : b * p * b⁻¹ = t₁ * (t⁻¹ * p) := by
     rw [ht₁', show t⁻¹ * p = c by rw [ht']; group]
     group

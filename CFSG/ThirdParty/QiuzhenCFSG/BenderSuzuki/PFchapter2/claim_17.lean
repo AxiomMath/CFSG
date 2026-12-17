@@ -8,6 +8,15 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.TBS.TBS
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.Semidirect
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_5
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.lemma_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 
 namespace CFSG
 end CFSG
@@ -26,110 +35,6 @@ attribute [local instance] commutatorElement
 # Peterfalvi, Part II, Chapter II, Claim (17), conclusion
 -/
 
-private theorem claim_17_B2_excludes_normal_index_p
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 P : Subgroup G) (t s : G) (p : ℕ)
-    (hch : (((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-  K ≤ D ∧
-    (∀ x : G, x ∈ K ↔ x ∈ D ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
-      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
-        W ≤ V ∧
-          W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
-            Q0 ≤ Q ∧
-              (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
-                S ≤ Q ∧
-                  Q1 ≤ Q ∧
-                    (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-                      Odd (Nat.card Q1) ∧
-                        Disjoint S Q1 ∧
-                          (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-                            S ⊔ Q1 = Q) ∧
-  s ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution s ∧
-    ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r) ∧
-  _root_.CFSG.BenderSuzuki.PFchapter2.HypothesisB1 G V P p ∧
-    _root_.CFSG.BenderSuzuki.PFchapter2.HypothesisB2 G p))
-    (hN : ∃ N : Subgroup G, N.Normal ∧ Nat.card (G ⧸ N) = p) :
-    False := by
-  rcases hN with ⟨N, hNnormal, hNindex⟩
-  exact hch.B2 N hNnormal hNindex
-
-private theorem chapter2_claim17_stronglyReal_rightConjugateElem
-    {G : Type*} [Group G] {x : G} (g : G) (hx : IsStronglyReal x) :
-    IsStronglyReal (rightConjugateElem x g) := by
-  rcases hx with ⟨u, v, hu, hv, huv⟩
-  refine ⟨rightConjugateElem u g, rightConjugateElem v g,
-    isInvolution_rightConjugateElem hu, isInvolution_rightConjugateElem hv, ?_⟩
-  calc
-    rightConjugateElem x g = rightConjugateElem (u * v) g := by rw [huv]
-    _ = rightConjugateElem u g * rightConjugateElem v g := by
-      simp [rightConjugateElem, mul_assoc]
-private theorem chapter2_claim17_strongly_real_of_inverted_by_involution
-    {G : Type*} [Group G] {x s : G}
-    (hs : IsInvolution s) (hxinv : rightConjugateElem x s = x⁻¹)
-    (hx2 : x ^ 2 ≠ 1) :
-    IsStronglyReal x := by
-  have hs_inv : s⁻¹ = s := by
-    have hs_mul : s * s = 1 := by
-      simpa [pow_two] using hs.sq_eq_one
-    calc
-      s⁻¹ = s⁻¹ * 1 := by simp
-      _ = s⁻¹ * (s * s) := by rw [hs_mul]
-      _ = s := by simp
-  have hs_mul : s * s = 1 := by
-    simpa [pow_two] using hs.sq_eq_one
-  have hconj : s * x * s = x⁻¹ := by
-    simpa [rightConjugateElem, hs_inv, mul_assoc] using hxinv
-  have hxs_sq : (x * s) ^ 2 = 1 := by
-    calc
-      (x * s) ^ 2 = x * (s * x * s) := by
-        simp [pow_two, mul_assoc]
-      _ = 1 := by
-        rw [hconj]
-        simp
-  have hxs_ne : x * s ≠ 1 := by
-    intro hxs
-    have hx_eq_s : x = s := by
-      calc
-        x = x * 1 := by simp
-        _ = x * (s * s) := by rw [hs_mul]
-        _ = (x * s) * s := by simp [mul_assoc]
-        _ = s := by rw [hxs]; simp
-    exact hx2 (by simpa [hx_eq_s] using hs.sq_eq_one)
-  refine ⟨x * s, s, ⟨hxs_ne, hxs_sq⟩, hs, ?_⟩
-  simp [hs_mul, mul_assoc]
-
-private theorem chapter2_claim17_Z1_stronglyReal
-    {G : Type*} [Group G] (Z1 : Subgroup G) (s t : G)
-    (hZ1 : Z1 = Subgroup.zpowers (s * t))
-    (hst3 : orderOf (s * t) = 3)
-    (hs : IsInvolution s) (ht : IsInvolution t) :
-    ∀ z : G, z ∈ Z1 → z ≠ 1 → IsStronglyReal z := by
-  intro z hzZ1 hzne
-  have hzpow : z ∈ Subgroup.zpowers (s * t) := by simpa [hZ1] using hzZ1
-  have hzinv : rightConjugateElem z s = z⁻¹ := by
-    rw [Subgroup.mem_zpowers_iff] at hzpow
-    rcases hzpow with ⟨n, rfl⟩
-    have hss : s * s = 1 := by simpa [pow_two] using hs.sq_eq_one
-    have hgen : (MulAut.conj s⁻¹) (s * t) = (s * t)⁻¹ := by
-      simp only [MulAut.conj_apply, hs.inv_eq_self, mul_inv_rev, ht.inv_eq_self]
-      calc
-        s * (s * t) * s = (s * s) * t * s := by simp [mul_assoc]
-        _ = t * s := by rw [hss]; simp
-    have hmap :
-        (MulAut.conj s⁻¹) ((s * t) ^ n) = ((s * t) ^ n)⁻¹ := by
-      rw [map_zpow, hgen]
-      exact inv_zpow (s * t) n
-    simpa [rightConjugateElem, MulAut.conj_apply] using hmap
-  apply chapter2_claim17_strongly_real_of_inverted_by_involution hs hzinv
-  intro hz2
-  have hdvd2 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
-  have hdvd3 : orderOf z ∣ 3 := by
-    rw [← hst3]
-    exact orderOf_dvd_of_mem_zpowers hzpow
-  have hdvd1 : orderOf z ∣ 1 := by
-    simpa using Nat.dvd_gcd hdvd2 hdvd3
-  exact hzne (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd1))
-
 
 private theorem chapter2_claim17_natCard_rightConjugate
     {G : Type*} [Group G] (X : Subgroup G) (g : G) :
@@ -139,135 +44,6 @@ private theorem chapter2_claim17_natCard_rightConjugate
     (Subgroup.equivMapOfInjective X
       (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective).symm.toEquiv
-
-private theorem chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (F H : Subgroup G)
-    (hnormal : H ≤ Subgroup.normalizer (F : Set G)) (hdisjoint : Disjoint F H) :
-    Nat.card (F ⊔ H : Subgroup G) = Nat.card F * Nat.card H := by
-  let toB : F × H → ↥(F ⊔ H) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have htoB_injective : Function.Injective toB := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have htoB_surjective : Function.Surjective toB := by
-    intro b
-    have hb : (b : G) ∈ (F : Set G) * (H : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left F H hnormal]
-      exact b.property
-    rcases hb with ⟨f, hf, h, hh, hfh⟩
-    refine ⟨(⟨f, hf⟩, ⟨h, hh⟩), ?_⟩
-    exact Subtype.ext hfh
-  calc
-    Nat.card (F ⊔ H : Subgroup G) = Nat.card (F × H) :=
-      Nat.card_congr (Equiv.ofBijective toB ⟨htoB_injective, htoB_surjective⟩).symm
-    _ = Nat.card F * Nat.card H := Nat.card_prod F H
-
-private theorem chapter2_claim17_rightConjugate_rightConjugate
-    {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    rightConjugate (rightConjugate H a) b = rightConjugate H (a * b) := by
-  ext x
-  constructor
-  · intro hx
-    change x ∈ (rightConjugate H a).map (MulAut.conj b⁻¹).toMonoidHom at hx
-    rcases hx with ⟨y, hy, rfl⟩
-    change y ∈ H.map (MulAut.conj a⁻¹).toMonoidHom at hy
-    rcases hy with ⟨z, hz, rfl⟩
-    change (MulAut.conj b⁻¹) ((MulAut.conj a⁻¹) z) ∈
-      H.map (MulAut.conj (a * b)⁻¹).toMonoidHom
-    refine ⟨z, hz, ?_⟩
-    simp [mul_assoc]
-  · intro hx
-    change x ∈ H.map (MulAut.conj (a * b)⁻¹).toMonoidHom at hx
-    rcases hx with ⟨z, hz, rfl⟩
-    change (MulAut.conj (a * b)⁻¹) z ∈
-      (rightConjugate H a).map (MulAut.conj b⁻¹).toMonoidHom
-    refine ⟨(MulAut.conj a⁻¹) z, ?_, ?_⟩
-    · change (MulAut.conj a⁻¹) z ∈ H.map (MulAut.conj a⁻¹).toMonoidHom
-      exact ⟨z, hz, rfl⟩
-    · simp [mul_assoc]
-
-private theorem chapter2_claim17_rightConjugate_one
-    {G : Type*} [Group G] (H : Subgroup G) :
-    rightConjugate H 1 = H := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using hy
-  · intro hx
-    exact ⟨x, hx, by simp⟩
-
-private theorem chapter2_claim17_mem_normalizer_of_conjBy_eq
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hxconj : g * x * g⁻¹ ∈ H.conjBy g := by
-      rw [Subgroup.conjBy, Subgroup.mem_map]
-      exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [h] using hxconj
-  · intro hx
-    have hxconj : g * x * g⁻¹ ∈ H.conjBy g := by
-      simpa [h] using hx
-    rw [Subgroup.conjBy, Subgroup.mem_map] at hxconj
-    rcases hxconj with ⟨y, hy, hyx⟩
-    have : y = x := by
-      apply (MulAut.conj g).injective
-      simpa [MulAut.conj_apply] using hyx
-    simpa [this] using hy
-
-private theorem chapter2_claim17_mem_normalizer_of_rightConjugate_eq_self
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : rightConjugate H g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  have hgInv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
-    apply chapter2_claim17_mem_normalizer_of_conjBy_eq
-    simpa [rightConjugate] using h
-  simpa using (Subgroup.normalizer (H : Set G)).inv_mem hgInv
-
-private theorem chapter2_claim17_rightConjugate_eq_self_of_mem_normalizer
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    rightConjugate H g = H := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨y, hy, rfl⟩
-    have hg_inv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem hg
-    exact (Subgroup.mem_normalizer_iff.mp hg_inv y).1 hy
-  · intro hx
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hg x).1 hx
-    · calc
-        (MulAut.conj g⁻¹) (g * x * g⁻¹) =
-            g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ := rfl
-        _ = x := by group
-
-private theorem chapter2_claim17_disjoint_of_card_three_of_not_le
-    {G : Type*} [Group G] [Finite G] (A B : Subgroup G)
-    (hAcard : Nat.card A = 3) (hnot : ¬ A ≤ B) :
-    Disjoint A B := by
-  rw [disjoint_iff_inf_le]
-  let K : Subgroup A := (A ⊓ B).subgroupOf A
-  have : Fact (Nat.card A).Prime := ⟨by simpa [hAcard] using Nat.prime_three⟩
-  rcases K.eq_bot_or_eq_top_of_prime_card with hK | hK
-  · intro x hx
-    have hxK : (⟨x, hx.1⟩ : A) ∈ K := by
-      exact hx
-    rw [hK] at hxK
-    simpa using hxK
-  · exfalso
-    apply hnot
-    intro x hxA
-    have hxK : (⟨x, hxA⟩ : A) ∈ K := by
-      rw [hK]
-      trivial
-    exact hxK.2
 
 
 private theorem chapter2_claim17_zpowers_stronglyReal_of_generator
@@ -294,7 +70,7 @@ private theorem chapter2_claim17_zpowers_stronglyReal_of_generator
         simpa [rightConjugateElem, MulAut.conj_apply] using hconj_x]
       exact inv_zpow x n
     simpa [rightConjugateElem, MulAut.conj_apply] using hmap
-  apply chapter2_claim17_strongly_real_of_inverted_by_involution hu hzinv
+  apply claim_13_strongly_real_of_inverted_by_involution hu hzinv
   intro hz2
   have hdvd2 : orderOf (x ^ n) ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
   have hdvd3 : orderOf (x ^ n) ∣ 3 := by
@@ -326,7 +102,7 @@ private theorem chapter2_claim17_unique_stronglyReal_three_subgroup_rightConjuga
     calc
       rightConjugate X g⁻¹ ≤ rightConjugate (rightConjugate Q g) g⁻¹ := hmap
       _ = rightConjugate Q (g * g⁻¹) :=
-        chapter2_claim17_rightConjugate_rightConjugate Q g g⁻¹
+        PFchapter1section1.rightConjugate_rightConjugate Q g g⁻¹
       _ = rightConjugate Q 1 := by
         congr 1
         simp
@@ -344,7 +120,7 @@ private theorem chapter2_claim17_unique_stronglyReal_three_subgroup_rightConjuga
       apply hne
       simp [hy1]
     simpa [rightConjugateElem, MulAut.conj_apply] using
-      (chapter2_claim17_stronglyReal_rightConjugateElem g⁻¹
+      (claim_13_stronglyReal_rightConjugateElem g⁻¹
         (hXstrong y hy hyne))
   have hX0eq : X0 = Z1 := huniq X0 hX0_le hX0card hX0strong
   have hconj := congrArg (fun Y : Subgroup G => rightConjugate Y g) hX0eq
@@ -352,155 +128,13 @@ private theorem chapter2_claim17_unique_stronglyReal_three_subgroup_rightConjuga
     calc
       rightConjugate (rightConjugate X g⁻¹) g =
           rightConjugate X (g⁻¹ * g) :=
-        chapter2_claim17_rightConjugate_rightConjugate X g⁻¹ g
+        PFchapter1section1.rightConjugate_rightConjugate X g⁻¹ g
       _ = rightConjugate X 1 := by
         congr 1
         simp
       _ = X := chapter2_claim17_rightConjugate_one X
   exact hback.symm.trans hconj
 
-private theorem chapter2_claim17_centralizer_le_normalizer
-    {G : Type*} [Group G] (A : Subgroup G) :
-    Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (A : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hxy : y * g = g * y := (Subgroup.mem_centralizer_iff.mp hg) y hy
-    have hconj : g * y * g⁻¹ = y := by
-      calc
-        g * y * g⁻¹ = (g * y) * g⁻¹ := by simp [mul_assoc]
-        _ = (y * g) * g⁻¹ := by rw [hxy.symm]
-        _ = y := by simp [mul_assoc]
-    simpa [hconj] using hy
-  · intro hy
-    have hginv : g⁻¹ ∈ Subgroup.centralizer (A : Set G) :=
-      (Subgroup.inv_mem_iff (H := Subgroup.centralizer (A : Set G))).2 hg
-    have hyback : g⁻¹ * (g * y * g⁻¹) * g ∈ A := by
-      have hyc : g * y * g⁻¹ ∈ A := hy
-      have hxy : (g * y * g⁻¹) * g⁻¹ = g⁻¹ * (g * y * g⁻¹) :=
-        (Subgroup.mem_centralizer_iff.mp hginv) (g * y * g⁻¹) hyc
-      have hconj : g⁻¹ * (g * y * g⁻¹) * g = g * y * g⁻¹ := by
-        calc
-          g⁻¹ * (g * y * g⁻¹) * g =
-              (g⁻¹ * (g * y * g⁻¹)) * g := by simp [mul_assoc]
-          _ = ((g * y * g⁻¹) * g⁻¹) * g := by rw [hxy]
-          _ = g * y * g⁻¹ := by simp [mul_assoc]
-      simpa [hconj] using hyc
-    simpa [mul_assoc] using hyback
-
-private theorem chapter2_claim17_normal_of_index_eq_prime_of_isPGroup
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hGp : IsPGroup p G) (A : Subgroup G) (hindex : A.index = p) :
-    A.Normal := by
-  rcases hGp.exists_card_eq with ⟨n, hGcard⟩
-  have hn_ne : n ≠ 0 := by
-    intro hn
-    have hcard_one : Nat.card G = 1 := by simpa [hn] using hGcard
-    have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp hcard_one).1
-    have hAtop : A = ⊤ := by
-      apply le_antisymm le_top
-      intro x hx
-      have hxone : x = 1 := Subsingleton.elim x 1
-      simp [hxone]
-    have hp_one : p = 1 := by simpa [hAtop] using hindex.symm
-    exact (Fact.out : Nat.Prime p).ne_one hp_one
-  apply Subgroup.normal_of_index_eq_minFac_card
-  rw [hindex, hGcard]
-  exact ((Fact.out : Nat.Prime p).pow_minFac hn_ne).symm
-
-private theorem chapter2_claim17_not_stronglyReal_of_mem_peterfalviV_order_three
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 : Subgroup G) (t s x : G)
-    (hsec : ((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-      K ≤ D ∧
-      (∀ x : G, x ∈ K ↔ x ∈ D ∧ rightConjugateElem x t = x⁻¹) ∧
-      V = peterfalviV D t ∧ W ≤ V ∧
-      W = peterfalviW V (K : Set G) ∧ Q0 ≤ Q ∧
-      (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x)) ∧
-      S ≤ Q ∧ Q1 ≤ Q ∧
-      (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-      Odd (Nat.card Q1) ∧ Disjoint S Q1 ∧
-      (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-      S ⊔ Q1 = Q) ∧
-      s ∈ H ∧ IsInvolution s ∧
-      ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r))
-    (hxV : x ∈ V) (hxne : x ≠ 1) (hx3 : x ^ 3 = 1) :
-    ¬ IsStronglyReal x := by
-  intro hxstrong
-  have hx2 : x ^ 2 ≠ 1 := by
-    intro hx2
-    have hdvd2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-    have hdvd3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-    have hdvd1 : orderOf x ∣ 1 := by
-      simpa using Nat.dvd_gcd hdvd2 hdvd3
-    exact hxne (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd1))
-  have hodd := (lemma_3 H D Q K V W Q0 S Q1 t s hsec x hxstrong hx2).2
-  have htC : t ∈ Subgroup.centralizer ({x} : Set G) := by
-    have hxCt : x ∈ Subgroup.centralizer ({t} : Set G) := by
-      rw [hsec.1.2.2.2.1] at hxV
-      exact hxV.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hxCt).symm
-  let tC : Subgroup.centralizer ({x} : Set G) := ⟨t, htC⟩
-  have htC_order : orderOf tC = 2 := by
-    have ht_order : orderOf t = 2 :=
-      orderOf_eq_prime hsec.1.1.A1.involution_t.sq_eq_one
-        hsec.1.1.A1.involution_t.ne_one
-    simpa [tC] using (Subgroup.orderOf_coe tC).symm.trans ht_order
-  have htwo_dvd : 2 ∣ Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-    rw [← htC_order]
-    exact orderOf_dvd_natCard tC
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr htwo_dvd)
-
-
-private theorem chapter2_claim17_commutative
-    {G : Type*} [Group G] (P Sigma Z1 LV : Subgroup G)
-    (hPcard : Nat.card P = 3)
-    (hP_le_LV : P ≤ LV)
-    (hcenter : LV ⊓ Subgroup.centralizer (LV : Set G) = Z1 ⊔ Sigma) :
-    IsMulCommutative (Z1 ⊔ P ⊔ Sigma : Subgroup G) := by
-  let A : Subgroup G := Z1 ⊔ Sigma
-  have hA_le_LV : A ≤ LV := by
-    change Z1 ⊔ Sigma ≤ LV
-    rw [← hcenter]
-    exact inf_le_left
-  have hA_le_CLV : A ≤ Subgroup.centralizer (LV : Set G) := by
-    change Z1 ⊔ Sigma ≤ Subgroup.centralizer (LV : Set G)
-    rw [← hcenter]
-    exact inf_le_right
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let : IsMulCommutative P :=
-    (isCyclic_of_prime_card hPcard).isMulCommutative
-  have hA_le_CA : A ≤ Subgroup.centralizer (A : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact Subgroup.mem_centralizer_iff.mp (hA_le_CLV ha) b (hA_le_LV hb)
-  have hA_le_CP : A ≤ Subgroup.centralizer (P : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact Subgroup.mem_centralizer_iff.mp (hA_le_CLV ha) b (hP_le_LV hb)
-  have hP_le_CA : P ≤ Subgroup.centralizer (A : Set G) := by
-    intro p hp
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact (Subgroup.mem_centralizer_iff.mp (hA_le_CP ha) p hp).symm
-  have hP_le_CP : P ≤ Subgroup.centralizer (P : Set G) :=
-    Subgroup.le_centralizer_iff_isMulCommutative.mpr inferInstance
-  have hA_le_Csup :
-      A ≤ Subgroup.centralizer ((A ⊔ P : Subgroup G) : Set G) :=
-    Subgroup.le_centralizer_sup_of_le_centralizers hA_le_CA hA_le_CP
-  have hP_le_Csup :
-      P ≤ Subgroup.centralizer ((A ⊔ P : Subgroup G) : Set G) :=
-    Subgroup.le_centralizer_sup_of_le_centralizers hP_le_CA hP_le_CP
-  rw [show Z1 ⊔ P ⊔ Sigma = A ⊔ P by
-    simp only [A]
-    ac_rfl]
-  exact Subgroup.le_centralizer_iff_isMulCommutative.mp
-    (sup_le hA_le_Csup hP_le_Csup)
 
 private theorem chapter2_claim17_weakly_closed_Z1PSigma
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -562,7 +196,7 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
     simpa [hp3] using hch.B1.P_card
   have hZ1card : Nat.card Z1 = 3 := by
     rw [hZ1, Nat.card_zpowers, hst3]
-  have hZstrong := chapter2_claim17_Z1_stronglyReal Z1 s t hZ1 hst3
+  have hZstrong := chapter2_claim16_Z1_stronglyReal Z1 s t hZ1 hst3
     hch.section3.2.2.1 hch.section3.section2.hA.A1.involution_t
   have hSigma_le_V : Sigma ≤ V := by
     rw [hSigma]
@@ -587,14 +221,14 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
     exact hP_le.trans ((by rw [hSigma]; exact inf_le_left : Sigma ≤ W).trans
       h15.2.2.2.2.1)
   have hPdisjSigma : Disjoint P Sigma :=
-    chapter2_claim17_disjoint_of_card_three_of_not_le P Sigma hPcard hP_not_le_Sigma
+    chapter2_claim16_disjoint_of_card_three_of_not_le P Sigma hPcard hP_not_le_Sigma
   have hSigma_le_CP : Sigma ≤ Subgroup.centralizer (P : Set G) := by
     rw [hSigma]
     exact inf_le_right
   have hB0card : Nat.card B0 = 9 := by
     dsimp [B0]
-    rw [chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer P Sigma
-      (hSigma_le_CP.trans (chapter2_claim17_centralizer_le_normalizer P))
+    rw [lemma101_natCard_sup_eq_mul P Sigma
+      (hSigma_le_CP.trans (centralizer_le_normalizer P))
       hPdisjSigma, hPcard, hSigmaCard]
   have hB0_le_A : B0 ≤ A := by
     dsimp [A, B0]
@@ -609,7 +243,7 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
     intro z hz
     by_contra hzne
     exact
-      (chapter2_claim17_not_stronglyReal_of_mem_peterfalviV_order_three
+      (chapter2_claim16_not_stronglyReal_of_mem_peterfalviV_order_three
         H D Q K V W Q0 S Q1 t s z hch.section3
         (hB0_le_V hz.2) hzne (hB0pow z hz.2))
       (hZstrong z hz.1 hzne)
@@ -626,8 +260,8 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
       dsimp [A, B0]
       ac_rfl
     rw [← hZA,
-      chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer Z1 B0
-        (hB0_le_CZ1.trans (chapter2_claim17_centralizer_le_normalizer Z1))
+      lemma101_natCard_sup_eq_mul Z1 B0
+        (hB0_le_CZ1.trans (centralizer_le_normalizer Z1))
         hZ1disjB0,
       hZ1card, hB0card]
   have hApow : ∀ a : G, a ∈ A → a ^ 3 = 1 := by
@@ -665,7 +299,7 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
       subst z
       simp at hxne
     simpa [rightConjugateElem, MulAut.conj_apply] using
-      (chapter2_claim17_stronglyReal_rightConjugateElem g (hZstrong z hz hzne))
+      (claim_13_stronglyReal_rightConjugateElem g (hZstrong z hz hzne))
   have hAgcard : Nat.card Ag = 27 := by
     dsimp [Ag]
     rw [chapter2_claim17_natCard_rightConjugate, hAcard]
@@ -686,29 +320,29 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
       exact hxmem
     have hXeq : X = Z1 := h16.2.2.1 X (by simpa [A] using hX_le_A) hXcard hXstrong
     have hgZ1 : g ∈ Subgroup.normalizer (Z1 : Set G) :=
-      chapter2_claim17_mem_normalizer_of_rightConjugate_eq_self
+      ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer.invariant_subgroup_mem_normalizer
         (by simpa [X] using hXeq)
     have hgA : g ∈ Subgroup.normalizer (A : Set G) := by
       rw [h16.2.2.2.1]
       exact hgZ1
     simpa [Ag] using
-      (chapter2_claim17_rightConjugate_eq_self_of_mem_normalizer hgA)
+      (PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hgA)
   · have hXdisjLV : Disjoint X LV :=
-      chapter2_claim17_disjoint_of_card_three_of_not_le X LV hXcard hX_le_LV
+      chapter2_claim16_disjoint_of_card_three_of_not_le X LV hXcard hX_le_LV
     have hLV_le_R2 : LV ≤ R2 := h15.2.2.2.2.2.2.1
     have hLVindex : (LV.subgroupOf R2).index = 3 := by
       have hmul := (LV.subgroupOf R2).index_mul_card
-      rw [natCard_subgroupOf_eq LV R2 hLV_le_R2,
+      rw [rankThree_card_subgroupOf_eq LV R2 hLV_le_R2,
         h15.2.2.2.2.2.2.2.1] at hmul
       exact Nat.mul_right_cancel (Nat.card_pos (α := LV)) hmul
     let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hLVnormal : (LV.subgroupOf R2).Normal :=
-      chapter2_claim17_normal_of_index_eq_prime_of_isPGroup hR2p
+      chapter2_claim12_normal_of_index_eq_prime_of_isPGroup hR2p
         (LV.subgroupOf R2) hLVindex
     have hR2_norm_LV : R2 ≤ Subgroup.normalizer (LV : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLV_le_R2).mp hLVnormal
     have hLVXcard : Nat.card (LV ⊔ X : Subgroup G) = Nat.card LV * 3 := by
-      rw [chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer LV X
+      rw [lemma101_natCard_sup_eq_mul LV X
         (hX_le_R2.trans hR2_norm_LV) hXdisjLV.symm, hXcard]
     have hLVXeq : LV ⊔ X = R2 := by
       apply Subgroup.eq_of_le_of_card_ge (sup_le hLV_le_R2 hX_le_R2)
@@ -757,7 +391,7 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
       simpa [Ksub, Subgroup.relIndex] using hrel
     have hAg2card : Nat.card Ag2 = 27 := by
       simpa [Ag2] using
-        (natCard_subgroupOf_eq Ag R2 hg_le).trans hAgcard
+        (rankThree_card_subgroupOf_eq Ag R2 hg_le).trans hAgcard
     have hKcard : Nat.card Ksub = 9 := by
       have hmul := Ksub.card_mul_index
       rw [hKindex, hAg2card] at hmul
@@ -818,8 +452,8 @@ private theorem chapter2_claim17_weakly_closed_Z1PSigma
             exact Subgroup.mem_sup_left (Subgroup.mem_sup_left hz))⟩
           ⟨b, hbA⟩)
     have hZBcard : Nat.card (Z1 ⊔ B : Subgroup G) = 27 := by
-      rw [chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer Z1 B
-        (hB_le_CZ1.trans (chapter2_claim17_centralizer_le_normalizer Z1))
+      rw [lemma101_natCard_sup_eq_mul Z1 B
+        (hB_le_CZ1.trans (centralizer_le_normalizer Z1))
         hBdisjZ1.symm, hZ1card, hBcard]
     have hZB_eq_A : Z1 ⊔ B = A := by
       apply Subgroup.eq_of_le_of_card_ge
@@ -915,22 +549,22 @@ private theorem chapter2_claim17_commutator_le_zpowers_of_center_sup_two_generat
           simp [C]
       · simp [C]
       · intro a b _ _ ha hb
-        rw [TBSBaer.commutator_mul_right_of_commutator_le_center hcomm]
+        rw [commutatorElement_mul_right_of_commutator_le_center_local hcomm]
         exact C.mul_mem ha hb
       · intro a _ ha
         have hprod : ⁅u, a⁆ * ⁅u, a⁻¹⁆ = 1 := by
-          rw [← TBSBaer.commutator_mul_right_of_commutator_le_center hcomm]
+          rw [← commutatorElement_mul_right_of_commutator_le_center_local hcomm]
           simp
         rw [eq_inv_of_mul_eq_one_right hprod]
         exact C.inv_mem ha
     · intro v hv
       simp [C]
     · intro a b _ _ ha hb v hv
-      rw [TBSBaer.commutator_mul_left_of_commutator_le_center hcomm]
+      rw [commutatorElement_mul_left_of_commutator_le_center_local hcomm]
       exact C.mul_mem (ha v hv) (hb v hv)
     · intro a _ ha v hv
       have hprod : ⁅a, v⁆ * ⁅a⁻¹, v⁆ = 1 := by
-        rw [← TBSBaer.commutator_mul_left_of_commutator_le_center hcomm]
+        rw [← commutatorElement_mul_left_of_commutator_le_center_local hcomm]
         simp
       rw [eq_inv_of_mul_eq_one_right hprod]
       exact C.inv_mem (ha v hv)
@@ -948,50 +582,14 @@ private theorem chapter2_claim17_commutator_le_zpowers_of_center_sup_two_generat
   rcases (Subgroup.mem_sup_of_normal_left (s := Subgroup.center G) (t := U)).mp hbTop with
     ⟨zb, hzb, ub, hub, hzbb⟩
   rw [← hzaa, ← hzbb,
-    TBSBaer.commutator_mul_left_of_commutator_le_center hcomm,
-    TBSBaer.commutator_mul_right_of_commutator_le_center hcomm,
-    TBSBaer.commutator_mul_right_of_commutator_le_center hcomm,
+    commutatorElement_mul_left_of_commutator_le_center_local hcomm,
+    commutatorElement_mul_right_of_commutator_le_center_local hcomm,
+    commutatorElement_mul_right_of_commutator_le_center_local hcomm,
     TBSBaer.commutator_eq_one_of_left_mem_center hza,
     TBSBaer.commutator_eq_one_of_left_mem_center hza,
     TBSBaer.commutator_eq_one_of_right_mem_center hzb]
   simpa using hUU ua hua ub hub
 
-
-private theorem chapter2_claim17_commutator_pow_left_of_commutator_le_center
-    {G : Type*} [Group G]
-    (hcomm : _root_.commutator G ≤ Subgroup.center G) (x y : G) :
-    ∀ n : ℕ, ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, TBSBaer.commutator_mul_left_of_commutator_le_center hcomm,
-        ih, pow_succ]
-
-private theorem chapter2_claim17_card_sup_eq_mul_of_disjoint_of_commutative
-    {G : Type*} [Group G] [Finite G] [IsMulCommutative G]
-    (A B : Subgroup G) (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B]
-      · exact z.property
-      · let : A.Normal := inferInstance
-        rw [Subgroup.normalizer_eq_top]
-        exact le_top
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 private theorem chapter2_claim17_commutator_card_le_three_of_center_index_le_nine
     {G : Type*} [Group G] [Finite G]
@@ -1076,7 +674,7 @@ private theorem chapter2_claim17_commutator_card_le_three_of_center_index_le_nin
         rw [Nat.card_zpowers, hxbOrder]
       obtain ⟨Y, hXY⟩ := IsElementaryAbelian.exists_isCompl 3 (G ⧸ Z) X
       have hYcard : Nat.card Y = 3 := by
-        have hsupCard := chapter2_claim17_card_sup_eq_mul_of_disjoint_of_commutative X Y hXY.disjoint
+        have hsupCard := ii1Hering31_card_sup_eq_mul_of_disjoint_of_commutative X Y hXY.disjoint
         rw [hXY.sup_eq_top] at hsupCard
         have htopCard : Nat.card (⊤ : Subgroup (G ⧸ Z)) = 9 := by
           simpa using hVcard
@@ -1133,7 +731,7 @@ private theorem chapter2_claim17_commutator_card_le_three_of_center_index_le_nin
           _ = xb ^ 3 := by rw [hx]
           _ = 1 := hxb3
       have hc3 : ⁅x, y⁆ ^ 3 = 1 := by
-        rw [← chapter2_claim17_commutator_pow_left_of_commutator_le_center hcomm]
+        rw [← class_two_commutator_pow_left hcomm]
         exact TBSBaer.commutator_eq_one_of_left_mem_center hx3Z
       calc
         Nat.card (_root_.commutator G) ≤ Nat.card (Subgroup.zpowers ⁅x, y⁆) :=
@@ -1141,37 +739,6 @@ private theorem chapter2_claim17_commutator_card_le_three_of_center_index_le_nin
         _ = orderOf ⁅x, y⁆ := Nat.card_zpowers ⁅x, y⁆
         _ ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hc3)
 
-
-private theorem chapter2_claim17_internalSemidirect_mul_unique
-    {G : Type*} [Group G] {C H K : Subgroup G}
-    (h : Section2.IsInternalSemidirectProduct C H K)
-    {h₁ h₂ k₁ k₂ : G}
-    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
-    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
-    (hmul : h₁ * k₁ = h₂ * k₂) :
-    h₁ = h₂ ∧ k₁ = k₂ := by
-  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
-    calc
-      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by simp [mul_assoc]
-      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by rw [hmul]
-      _ = k₂ * k₁⁻¹ := by simp
-  have hmemH : h₂⁻¹ * h₁ ∈ H := H.mul_mem (H.inv_mem hh₂) hh₁
-  have hmemK : h₂⁻¹ * h₁ ∈ K := by
-    rw [hleft_eq_right]
-    exact K.mul_mem hk₂ (K.inv_mem hk₁)
-  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
-    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K := ⟨hmemH, hmemK⟩
-    rw [h.inf_eq_bot] at hinf
-    exact hinf
-  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by simpa using hbot
-  have hh : h₁ = h₂ := by
-    calc
-      h₁ = h₂ * (h₂⁻¹ * h₁) := by simp
-      _ = h₂ := by simp [hh_eq_one]
-  have hk : k₁ = k₂ := by
-    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
-    simpa [hh, mul_assoc] using hmul'
-  exact ⟨hh, hk⟩
 
 private theorem chapter2_claim17_internalSemidirect_top
     {G : Type*} [Group G] (H V : Subgroup G)
@@ -1267,7 +834,7 @@ private theorem chapter2_claim17_internalLeft_of_mul
   apply Subtype.ext
   have hdec := chapter2_claim17_internalLeft_mul_right h ((h0 : L) * (k0 : L))
   exact
-    (chapter2_claim17_internalSemidirect_mul_unique h
+    (Section2.internalSemidirectProduct_mul_unique h
       (chapter2_claim17_internalLeft h ((h0 : L) * (k0 : L))).2 h0.2
       (chapter2_claim17_internalRight h ((h0 : L) * (k0 : L))).2 k0.2 hdec).1
 
@@ -1311,7 +878,7 @@ private noncomputable def chapter2_claim17_internalInvariantCharacter
           ⟨(lx : L) * Section2.conjBy (rx : L) (ly : L), hleft_mem⟩ := by
       apply Subtype.ext
       exact
-        (chapter2_claim17_internalSemidirect_mul_unique h
+        (Section2.internalSemidirectProduct_mul_unique h
           (chapter2_claim17_internalLeft h (x * y)).2 hleft_mem
           (chapter2_claim17_internalRight h (x * y)).2 hright_mem
           (by simpa [hprod] using hdec_xy)).1
@@ -1376,31 +943,6 @@ private theorem chapter2_claim17_local_index_of_invariant_character
     (Nat.card_congr
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv).trans rfl
 
-
-private theorem chapter2_claim17_mem_normalizer_centralizer_of_mem_normalizer
-    {G : Type*} [Group G] (A : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro a ha
-    have ha_back : g⁻¹ * a * g ∈ A := by
-      apply (hg (g⁻¹ * a * g)).mpr
-      simpa [mul_assoc] using ha
-    calc
-      a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [hx _ ha_back]
-      _ = (g * x * g⁻¹) * a := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro a ha
-    have hga : g * a * g⁻¹ ∈ A := (hg a).mp ha
-    have hcomm := hx (g * a * g⁻¹) hga
-    have h := congrArg (fun z : G => g⁻¹ * z * g) hcomm
-    simpa [mul_assoc] using h
 
 private theorem chapter2_claim17_fixed_subgroup_of_inverted_semidirect
     {G : Type*} [Group G] [Finite G]
@@ -1532,66 +1074,6 @@ private theorem chapter2_claim17_hallWielandt_data
   exact External.hallWielandt_residual_intersection
     3 R2s Q H17 hH hweak' hcondition
 
-private theorem chapter2_claim17_global_index_from_local_hall_data
-    {G H A : Type*} [Group G] [Finite G] [Group H] [Group A]
-    (p : ℕ) (K : Subgroup G) [K.Normal] (L : Subgroup H) [L.Normal]
-    (hquot : Nonempty ((G ⧸ K) ≃* (H ⧸ L)))
-    (phi : (H ⧸ L) →* A) (hphi : Function.Surjective phi)
-    (hcard : Nat.card A = p) :
-    ∃ N : Subgroup G, N.Normal ∧ Nat.card (G ⧸ N) = p := by
-  classical
-  let e : (G ⧸ K) ≃* (H ⧸ L) := Classical.choice hquot
-  let psi : G →* A :=
-    phi.comp (e.toMonoidHom.comp (QuotientGroup.mk' K))
-  have hpsi : Function.Surjective psi :=
-    hphi.comp (e.surjective.comp (QuotientGroup.mk'_surjective K))
-  refine ⟨psi.ker, inferInstance, ?_⟩
-  exact
-    (Nat.card_congr
-      (QuotientGroup.quotientKerEquivOfSurjective psi hpsi).toEquiv).trans hcard
-
-private theorem chapter2_claim17_hallPResidual_le_of_quotient_card_eq
-    {H : Type*} [Group H] (p : ℕ) (M : Subgroup H) [M.Normal]
-    (hcard : Nat.card (H ⧸ M) = p) :
-    External.hallPResidual p H ≤ M := by
-  change Subgroup.closure {x : H | Nat.Coprime p (orderOf x)} ≤ M
-  rw [Subgroup.closure_le]
-  intro x hx
-  change Nat.Coprime p (orderOf x) at hx
-  let q : H →* H ⧸ M := QuotientGroup.mk' M
-  have hq_dvd_p : orderOf (q x) ∣ p := by
-    rw [← hcard]
-    exact orderOf_dvd_natCard (q x)
-  have hq_dvd_x : orderOf (q x) ∣ orderOf x :=
-    orderOf_map_dvd q x
-  have hq_dvd_one : orderOf (q x) ∣ 1 := by
-    rw [← hx.gcd_eq_one]
-    exact Nat.dvd_gcd hq_dvd_p hq_dvd_x
-  have hq_order : orderOf (q x) = 1 := Nat.dvd_one.mp hq_dvd_one
-  exact (QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp hq_order)
-
-
-private theorem chapter2_claim17_sylow_card_from_factorization
-    {G : Type*} [Group G] [Finite G] (S : Sylow 3 G)
-    (k u : ℕ) (hk : Nat.card G = 3 ^ k * u) (hu : ¬ 3 ∣ u) :
-    Nat.card (S : Subgroup G) = 3 ^ k := by
-  have hu0 : u ≠ 0 := by
-    intro h
-    subst u
-    exact hu (dvd_zero 3)
-  rw [Sylow.card_eq_multiplicity S, hk,
-    Nat.factorization_mul (pow_ne_zero k (by norm_num)) hu0,
-    Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_three]
-  have hufac : u.factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd hu
-  rw [hufac]
-  simp
-
-private theorem chapter2_claim17_closure_involution_card
-    {G : Type*} [Group G] (s : G) (hs : IsInvolution s) :
-    Nat.card (Subgroup.closure ({s} : Set G)) = 2 := by
-  rw [← Subgroup.zpowers_eq_closure, Nat.card_zpowers,
-    orderOf_eq_prime hs.sq_eq_one hs.ne_one]
 
 private theorem chapter2_claim17_mem_closure_involution_eq_one_or_eq
     {G : Type*} [Group G] [Finite G] (s : G) (hs : IsInvolution s) :
@@ -1612,7 +1094,7 @@ private theorem chapter2_claim17_mem_closure_involution_eq_one_or_eq
     fin_cases i <;> fin_cases j <;>
       simp [f, sC, Subtype.ext_iff, hx1, hxs, hs.ne_one, eq_comm] at hij ⊢
   have hle := Nat.card_le_card_of_injective f hf
-  have hCcard := chapter2_claim17_closure_involution_card s hs
+  have hCcard := chapter2_claim15_closure_involution_card s hs
   simp [C, hCcard] at hle
 
 private theorem chapter2_claim17_R1_card
@@ -1633,11 +1115,11 @@ private theorem chapter2_claim17_R1_card
   let N : Subgroup G := Subgroup.normalizer (RS : Set G)
   let C : Subgroup G := Subgroup.closure ({s} : Set G)
   have hCcard : Nat.card C = 2 := by
-    simpa [C] using chapter2_claim17_closure_involution_card s hs
+    simpa [C] using chapter2_claim15_closure_involution_card s hs
   have hrange : phi.range = ⊤ := MonoidHom.range_eq_top.mpr hphi
   have hkerCard : Nat.card phi.ker = 81 := by
     rw [hker]
-    exact (natCard_subgroupOf_eq RS N (by
+    exact (rankThree_card_subgroupOf_eq RS N (by
       dsimp [N]
       exact Subgroup.le_normalizer)).trans hRScard
   have hrangeCard : Nat.card phi.range = 6 := by
@@ -1657,7 +1139,7 @@ private theorem chapter2_claim17_R1_card
       _ = Subgroup.normalizer (RS : Set G) := hN.symm
       _ ≤ Subgroup.normalizer (R1 : Set G) := hN_le_NR1
   have hsupCard : Nat.card (R1 ⊔ C : Subgroup G) = Nat.card R1 * 2 := by
-    rw [chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+    rw [lemma101_natCard_sup_eq_mul
       R1 C hC_norm_R1 hdisj, hCcard]
   rw [← hN] at hsupCard
   change Nat.card N = Nat.card R1 * 2 at hsupCard
@@ -1708,9 +1190,9 @@ private theorem chapter2_claim17_perm_fin_three_eq_one_of_cube_commute_involutio
     rcases hw with ⟨n, rfl⟩
     exact (habComm.zpow_zpow m n).symm.eq
   have hB_le_NA : B ≤ Subgroup.normalizer (A : Set (Equiv.Perm (Fin 3))) :=
-    hB_le_CA.trans (chapter2_claim17_centralizer_le_normalizer A)
+    hB_le_CA.trans (centralizer_le_normalizer A)
   have hsupCard : Nat.card (A ⊔ B : Subgroup (Equiv.Perm (Fin 3))) = 6 := by
-    rw [chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+    rw [lemma101_natCard_sup_eq_mul
       A B hB_le_NA hdisj, hAcard, hBcard]
   have htopCard : Nat.card (⊤ : Subgroup (Equiv.Perm (Fin 3))) = 6 := by
     norm_num [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
@@ -1847,7 +1329,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
     have hCcard : Nat.card C = 2 := by
       calc
         Nat.card C = Nat.card (Subgroup.closure ({s} : Set G)) := by simp [C]
-        _ = 2 := chapter2_claim17_closure_involution_card s hsI
+        _ = 2 := chapter2_claim15_closure_involution_card s hsI
     have hCp : IsPGroup 2 C := IsPGroup.of_card (n := 1) (by rw [hCcard]; norm_num)
     rcases hphiPack with ⟨phi, hphiSurj, hphiKer⟩
     have hR1card : Nat.card R1 = 243 :=
@@ -1859,7 +1341,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
     have hR2card : Nat.card R2 = 3 ^ 4 * Nat.card W := by
       calc
         Nat.card R2 = Nat.card (R2Sylow : Subgroup G) := by rw [hR2Sylow]
-        _ = 3 ^ k := chapter2_claim17_sylow_card_from_factorization R2Sylow k u
+        _ = 3 ^ k := chapter2_claim15_sylow_card_from_factorization R2Sylow k u
           (by rw [← hku]; exact hGcard) hu
         _ = 3 ^ 4 * Nat.card W := hku.symm
     have hSigma_le_W : Sigma ≤ W := by rw [hSigma]; exact inf_le_left
@@ -1874,14 +1356,14 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
       rw [hPeq] at hPcard
       norm_num at hPcard
     have hPdisjSigma : Disjoint P Sigma :=
-      chapter2_claim17_disjoint_of_card_three_of_not_le P Sigma hPcard hP_not_le_Sigma
+      chapter2_claim16_disjoint_of_card_three_of_not_le P Sigma hPcard hP_not_le_Sigma
     have hSigma_le_CP : Sigma ≤ Subgroup.centralizer (P : Set G) := by
       rw [hSigma]
       exact inf_le_right
     have hB0card : Nat.card B0 = 9 := by
       dsimp [B0]
-      rw [chapter2_claim17_natCard_sup_eq_mul_of_disjoint_of_le_normalizer P Sigma
-        (hSigma_le_CP.trans (chapter2_claim17_centralizer_le_normalizer P))
+      rw [lemma101_natCard_sup_eq_mul P Sigma
+        (hSigma_le_CP.trans (centralizer_le_normalizer P))
         hPdisjSigma, hPcard, hSigmaCard]
     have hB0_le_V : B0 ≤ V := sup_le hch.B1.P_le_V hSigma_le_V
     have hV_eq : V = D ⊓ Subgroup.centralizer ({s} : Set G) := by
@@ -1911,7 +1393,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
         Subgroup.eq_of_le_of_card_ge h14.2.2.2.2.2.2.2.2 (by rw [hR1card, hR2card3])
       have hZ1card : Nat.card Z1 = 3 := by
         rw [hZ1, Nat.card_zpowers, hst3]
-      have hZstrong := chapter2_claim17_Z1_stronglyReal Z1 s t hZ1 hst3
+      have hZstrong := chapter2_claim16_Z1_stronglyReal Z1 s t hZ1 hst3
         hsI hch.section3.section2.hA.A1.involution_t
       have hB0_le_LV : B0 ≤ L ⊔ V := hB0_le_V.trans le_sup_right
       have hB0_le_A : B0 ≤ Z1 ⊔ P ⊔ Sigma := by
@@ -1927,7 +1409,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
         intro z hz
         by_contra hzne
         exact
-          (chapter2_claim17_not_stronglyReal_of_mem_peterfalviV_order_three
+          (chapter2_claim16_not_stronglyReal_of_mem_peterfalviV_order_three
             H D Q K V W Q0 S Q1 t s z hch.section3
             (hB0_le_V hz.2) hzne (hB0pow z hz.2))
           (hZstrong z hz.1 hzne)
@@ -1951,7 +1433,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
       let Bsub : Subgroup R1 := B0.subgroupOf R1
       have hB0_le_R1 : B0 ≤ R1 := hB0_le_A.trans h16.1
       have hBsubCard : Nat.card Bsub = 9 := by
-        exact (natCard_subgroupOf_eq B0 R1 hB0_le_R1).trans hB0card
+        exact (rankThree_card_subgroupOf_eq B0 R1 hB0_le_R1).trans hB0card
       let fB : Bsub →* R1 ⧸ Zsub := qZ.comp Bsub.subtype
       have hfB_inj : Function.Injective fB := by
         intro x y hxy
@@ -1990,7 +1472,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
         rw [hcenterR1] at hcommMem
         exact hcommMem
       have hZsubCard : Nat.card Zsub = 3 :=
-        (natCard_subgroupOf_eq Z1 R1 hZ1_le_R1).trans hZ1card
+        (rankThree_card_subgroupOf_eq Z1 R1 hZ1_le_R1).trans hZ1card
       have hQcard : Nat.card (R1 ⧸ Zsub) = 81 := by
         have hmul := Zsub.index_mul_card
         rw [Subgroup.index_eq_card Zsub, hZsubCard, hR1card] at hmul
@@ -2202,12 +1684,12 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
         exact hindex.resolve_left (by
           intro hindex1
           have hmul := (R1.subgroupOf R2).index_mul_card
-          rw [hindex1, natCard_subgroupOf_eq R1 R2 hR1_le_R2,
+          rw [hindex1, rankThree_card_subgroupOf_eq R1 R2 hR1_le_R2,
             hR1card, hR2card9] at hmul
           omega)
       let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       have hR1normal : (R1.subgroupOf R2).Normal :=
-        chapter2_claim17_normal_of_index_eq_prime_of_isPGroup hR2p
+        chapter2_claim12_normal_of_index_eq_prime_of_isPGroup hR2p
           (R1.subgroupOf R2) hindex3
       have hP_le_CT : P ≤ Subgroup.centralizer (T : Set G) := by
         intro x hx
@@ -2216,12 +1698,12 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
         exact ((Subgroup.mem_centralizer_iff.mp (hTleCP hy)) x hx).symm
       have hB0_norm_T : B0 ≤ Subgroup.normalizer (T : Set G) := by
         apply sup_le
-        · exact hP_le_CT.trans (chapter2_claim17_centralizer_le_normalizer T)
+        · exact hP_le_CT.trans (centralizer_le_normalizer T)
         · exact hSigmaNormT
       have hT_le_R : T ≤ R := by rw [hRT]; exact le_sup_left
       have hP_le_R : P ≤ R := by rw [hRT]; exact le_sup_right
       have hSigma_norm_P : Sigma ≤ Subgroup.normalizer (P : Set G) :=
-        hSigma_le_CP.trans (chapter2_claim17_centralizer_le_normalizer P)
+        hSigma_le_CP.trans (centralizer_le_normalizer P)
       have hTdisjB0 : Disjoint T B0 := by
         apply disjoint_iff.mpr
         apply le_antisymm
@@ -2484,7 +1966,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
     External.hallPResidual_normal p H17
   let : M.Normal := hM_normal
   have hres_le : External.hallPResidual p H17 ≤ M :=
-    chapter2_claim17_hallPResidual_le_of_quotient_card_eq p M hM_index
+    chapter2_claim12_hallPResidual_le_of_quotient_card_eq p M hM_index
   have hres_le' :
       External.hallPResidual p H17 ≤ M.comap (MonoidHom.id H17) := by
     simpa [Subgroup.comap_id] using hres_le
@@ -2496,7 +1978,7 @@ private theorem chapter2_claim17_normal_index_from_hallWielandt_cases_source_int
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective M y
     exact ⟨QuotientGroup.mk' (External.hallPResidual p H17) x, rfl⟩
   exact
-    chapter2_claim17_global_index_from_local_hall_data
+    chapter2_claim12_global_index_from_local_hall_data
       p (External.hallPResidual p G) (External.hallPResidual p H17)
       hquot phi hphi hM_index
 
@@ -2624,7 +2106,7 @@ public theorem claim_17
         (↥H17 ⧸ External.hallPResidual p H17)) := by
     simpa [H17] using (hhall.2)
   exact
-    claim_17_B2_excludes_normal_index_p H D Q K V W Q0 S Q1 P t s p hch
+    claim_12_B2_excludes_normal_index_p H D Q K V W Q0 S Q1 P t s p hch
       (chapter2_claim17_normal_index_from_hallWielandt_cases_source_interface
         H D Q K V W Q0 S Q1 P Sigma Z1 R T R1 R2 L t s p hch h14 h15 h16
         hSigma hp3 hSigmaCard hZ1 hst3 hR2p hR2s

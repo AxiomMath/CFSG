@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Misc.E6StdRoot
 public import Certificates.Kernel.Misc.E6Std
 public import CFSG.LieType.Chevalley.C2E6StdMatrixModelBase
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -45,13 +46,6 @@ theorem code_lt_of_codesOK {codes : ℕ} (h : codesOK codes = true) {r l : ℕ} 
   rw [Nat.blt_eq, codeK_eq] at this
   exact this
 
-theorem getD_push_of_lt {α : Type*} (G : Array α) (x d : α) {i : ℕ} (hi : i < G.size) :
-    (G.push x).getD i d = G.getD i d := by
-  simp [Array.getD_eq_getD_getElem?, Array.getElem?_push, hi, Nat.ne_of_lt hi]
-
-theorem getD_push_size {α : Type*} (G : Array α) (x d : α) : (G.push x).getD G.size d = x := by
-  simp [Array.getD_eq_getD_getElem?]
-
 theorem toMat_getD (A : Array Native.Mat) (i : ℕ) :
     toMat (A.getD i Native.one) = (A.map toMat).getD i 1 := by
   rw [← toMat_one, getD_map]
@@ -69,7 +63,7 @@ theorem rep_nB {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ) {j : ℕ} 
     rep_rootB codes bits (12 + 2 * j) true false (by omega)
       fun _ hl => code_lt_of_codesOK hc (by omega) hl
   unfold nB Native.nMat
-  rw [letN_eq, toMat_mul, toMat_mul]
+  rw [KS.PK.letN_val, toMat_mul, toMat_mul]
   exact rep_mulB (rep_mulB hx hy) hx
 
 theorem rep_letterB {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ) {j : ℕ} (hj : j < 12) :
@@ -151,7 +145,7 @@ theorem rep_slp (V : List ℕ) (prog : List (List ℕ)) :
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
       · rw [getD_push_of_lt _ _ _ (by omega)]
         exact hV i hi
-      · rw [← hG, getD_push_size, hG]
+      · rw [← hG, getD_push_self, hG]
         exact hx
     have hlines' : ∀ t < lenLL prog, slpLine V prog (g + 1) t = true := by
       intro t ht

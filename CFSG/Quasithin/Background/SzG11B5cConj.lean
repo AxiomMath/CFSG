@@ -9,17 +9,13 @@ public section
 
 namespace CFSG.Quasithin.G11.SzG11S.B5c
 
-theorem layer_layer_eq_top (Y : Type*) [Group Y] [Finite Y] :
-    CFSG.layer ↥(CFSG.layer Y) = ⊤ :=
-  CFSG.WholeGroup.layer_layer_eq_top
-
 theorem not_three_conjugates (hA21 : CFSG.Quasithin.AsA21SQTKSection) {Y S : Type} [Group Y]
     [Finite Y] [Group S] [Finite S] (hS : CFSG.Quasithin.SQTKGroup S) (φ : S →* Y)
     (hφ : Function.Surjective φ) {K : Subgroup Y} (hK : CFSG.IsComponent K) (y : Fin 3 → Y)
     (hne : ∀ i j, i ≠ j →
       K.map (MulAut.conj (y i)).toMonoidHom ≠ K.map (MulAut.conj (y j)).toMonoidHom) : False := by
   set E : Subgroup Y := CFSG.layer Y with hEdef
-  have hlayerE : CFSG.layer ↥E = ⊤ := layer_layer_eq_top Y
+  have hlayerE : CFSG.layer ↥E = ⊤ := ComponentClassification.Asc75T4.layer_layer_eq_top Y
   have hlayerQ : CFSG.layer (↥E ⧸ Subgroup.center ↥E) = ⊤ :=
     CFSG.LocalCores.layer_eq_top_of_surjective hlayerE (QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)

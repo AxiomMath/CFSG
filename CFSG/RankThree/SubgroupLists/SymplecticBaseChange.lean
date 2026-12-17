@@ -110,7 +110,7 @@ theorem exists_isNCInv_smul_map [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
     ∃ (K' : Type) (_ : Field K') (_ : Finite K') (_ : CharP K' p) (φ : K →+* K')
       (u' : GL V₄ K'), IsNCInv u' ∧ ∃ s : K', s ≠ 0 ∧ (u' : Matrix V₄ V₄ K') = s • u.map φ := by
   classical
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have huu : u * u = cliffB u u • (1 : Matrix V₄ V₄ K) := by
     rw [mul_self_of_mem h2 hu, cliffB_self h2]
   by_cases hsq : IsSquare (cliffB u u)
@@ -166,7 +166,7 @@ theorem exists_isNCInv_smul_map [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
       rw [Matrix.map_smul' _ _ _ (fun a b => by simp), Matrix.map_one _ φ.map_zero φ.map_one,
         smul_smul, ← hξ, ← mul_inv, inv_mul_cancel₀ (mul_ne_zero hξ0 hξ0), one_smul]
     let v' : GL V₄ K' := ⟨v, v, hvv, hvv⟩
-    have h2' : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+    have h2' : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
     refine ⟨K', inferInstance, inferInstance, inferInstance, φ, v', ?_, ξ⁻¹, inv_ne_zero hξ0, rfl⟩
     exact isNCInv_of_mem_cliffSpace h2' (Submodule.smul_mem _ _ (map_mem_cliffSpace φ hu)) hvv
 

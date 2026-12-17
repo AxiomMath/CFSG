@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaPU
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

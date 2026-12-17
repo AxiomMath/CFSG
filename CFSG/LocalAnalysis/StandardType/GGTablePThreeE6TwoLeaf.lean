@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLow2Z
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoCompLabCat
 import CFSG.LocalAnalysis.StandardType.KGCoverLift
 import CFSG.LocalAnalysis.StandardType.GGTCJDivLin
-public import Certificates.Certificate707002
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLeafCells
 
 public section
@@ -21,7 +20,7 @@ private theorem e6TwoLeaf_knownOverSix_W :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro X _ _ hX A δ J hD
     obtain ⟨hDat, _⟩ := hD
-    exact kg5a_exc hX (e6TwoLeaf_datumOn_mono (fun t ht => Or.inl ht) hDat)
+    exact kg5a_exc hX (datumOn_mono (fun t ht => Or.inl ht) hDat)
   · intro X _ _ hX A δ J hD hJ hcent
     obtain ⟨hDat, hsmall⟩ := hD
     obtain ⟨lab', hlab', hhas', hW, hcent'⟩ := e6TwoLeaf_label_W hDat hsmall
@@ -30,7 +29,7 @@ private theorem e6TwoLeaf_knownOverSix_W :
     have hHasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawJ
     have hpropJ : GGLabelA2 labJ :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawJ)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso labJ lab' := hrigid labJ lab' _ hlabJ hlab' hHasJ hhas'
@@ -44,7 +43,7 @@ private theorem e6TwoLeaf_knownOverSix_W :
     have hHasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawJ
     have hpropJ : GGLabelA2 labJ ∧ labJ.tag = .twA :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawJ)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso labJ lab' := hrigid labJ lab' _ hlabJ hlab' hHasJ hhas'
@@ -58,7 +57,7 @@ private theorem e6TwoLeaf_knownOverSix_W :
     have hHasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawJ
     have hpropJ : labJ.tag = .triD4 :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawJ)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso labJ lab' := hrigid labJ lab' _ hlabJ hlab' hHasJ hhas'
@@ -71,7 +70,7 @@ private theorem e6TwoLeaf_knownOverSix_W :
     have hHasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawJ
     have hpropJ : labJ.tag = .D ∧ labJ.rank = 4 ∧ Odd labJ.n :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawJ)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso labJ lab' := hrigid labJ lab' _ hlabJ hlab' hHasJ hhas'
@@ -84,7 +83,7 @@ private theorem e6TwoLeaf_knownOverSix_W :
     have hHasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawJ
     have hpropJ : labJ.tag = .A ∧ labJ.rank = 1 :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawJ)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso labJ lab' := hrigid labJ lab' _ hlabJ hlab' hHasJ hhas'
@@ -95,12 +94,12 @@ private theorem e6TwoLeaf_knownOverSix_T
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro X _ _ hX A δ J hD
     obtain ⟨hDat, _⟩ := hD
-    exact kg5a_exc hX (e6TwoLeaf_datumOn_mono (fun t ht => Or.inr (Or.inl ht)) hDat)
+    exact kg5a_exc hX (datumOn_mono (fun t ht => Or.inr (Or.inl ht)) hDat)
   · intro X _ _ hX A δ J hD hJ hcent
     obtain ⟨hDat, _⟩ := hD
     have hD6 : DatumOn (fun t => t = .E6 ∨ t = .twE6) X A δ J :=
-      e6TwoLeaf_datumOn_mono (fun t ht => Or.inr ht) hDat
-    refine ggMarkingAll_mono (fun lab R _ I F θ h hs => ?_)
+      datumOn_mono (fun t ht => Or.inr ht) hDat
+    refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hs => ?_)
       (e6eps_marking_labels hX hD6 (e6TwoLeaf_marking_E6_deg hDat))
     rcases h hs with h | h
     · exact Or.inl h
@@ -114,7 +113,7 @@ private theorem e6TwoLeaf_knownOverSix_T
     have hHas0 : GGHasLabel lab0 (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw0
     have hprop0 : GGLabelA2 lab0 ∧ lab0.tag = .twA :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hraw0)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso lab0 lab' := hrigid lab0 lab' _ hlab0 hlab' hHas0 hhas'
@@ -133,17 +132,17 @@ private theorem e6TwoLeaf_knownOverSix_T
   · intro X _ _ hX A δ J hD hJ
     obtain ⟨hDat, _⟩ := hD
     have hD6 : DatumOn (fun t => t = .E6 ∨ t = .twE6) X A δ J :=
-      e6TwoLeaf_datumOn_mono (fun t ht => Or.inr ht) hDat
-    refine ggMarkingAll_mono (fun lab R _ I F θ h hs => ?_)
+      datumOn_mono (fun t ht => Or.inr ht) hDat
+    refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hs => ?_)
       (e6eps_marking_labels hX hD6 (e6TwoLeaf_marking_E6_deg hDat))
     exact h hs
   · intro X _ _ hX A δ J hD hJ
     obtain ⟨hDat, _⟩ := hD
     have hD6 : DatumOn (fun t => t = .E6 ∨ t = .twE6) X A δ J :=
-      e6TwoLeaf_datumOn_mono (fun t ht => Or.inr ht) hDat
-    refine ggMarkingAll_mono (fun lab R _ I F θ h hs => ?_)
-      (ggMarkingAll_and (e6eps_marking_labels hX hD6 (e6TwoLeaf_marking_E6_deg hDat))
-        (e6TwoLeaf_marking_tag hX hDat))
+      datumOn_mono (fun t ht => Or.inr ht) hDat
+    refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hs => ?_)
+      (ggL45_markingAll_and (e6eps_marking_labels hX hD6 (e6TwoLeaf_marking_E6_deg hDat))
+        (twE6_marking_tag hX hDat))
     obtain ⟨h1, h2⟩ := h
     rcases h1 hs with hE6 | htw
     · exact absurd (hE6.1.symm.trans (h2 hs)) (by decide)
@@ -156,7 +155,7 @@ private theorem e6TwoLeaf_knownOverSix_T
     have hHasA : GGHasLabel labA (↥J ⧸ Subgroup.center ↥J) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawA
     have hpropA : labA.tag = .A ∧ labA.rank = 1 :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawA)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso labA lab' := hrigid labA lab' _ hlabA hlab' hHasA hhas'

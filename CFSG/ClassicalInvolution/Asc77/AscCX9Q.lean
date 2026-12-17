@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX6
 public import CFSG.ClassicalInvolution.Asc77.AscCX9P
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,15 +20,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Act
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type} [Group M] {β γ : M} (hβ : β * β = 1)
-    (hγ : γ ∈ Subgroup.zpowers β) : γ = 1 ∨ γ = β := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hγ
-  rcases Int.even_or_odd' k with ⟨k', hk | hk⟩
-  · left
-    rw [hk, zpow_mul, zpow_two, hβ, one_zpow]
-  · right
-    rw [hk, zpow_add_one, zpow_mul, zpow_two, hβ, one_zpow, one_mul]
 
 @[expose] noncomputable def actW (hc : ConjInvariant Ω) (w : G) :
     ↥(Subgroup.centralizer ({w} : Set G)) →*
@@ -196,7 +189,7 @@ theorem good_iff_actW (h6 : Layer6Twin p f) (hyp : Hyp25 p f Ω K K' W S R R' z 
       exact hgood
     have hpow : ∀ e (he : e ∈ F), actW hΩ.conjInvariant w ⟨e, hFb he⟩ = 1 ∨
         actW hΩ.conjInvariant w ⟨e, hFb he⟩ = actW hΩ.conjInvariant w ⟨x, hx⟩ := fun e he =>
-      eq_one_or_eq_of_mem_zpowers hβ2 (actW_mem_zpowers hΩ.conjInvariant hx he (hFb he))
+      eq_one_or_eq_of_mem_zpowers_of_mul_self hβ2 (actW_mem_zpowers hΩ.conjInvariant hx he (hFb he))
     by_cases hβ1 : actW hΩ.conjInvariant w ⟨x, hx⟩ = 1
     · refine not_mem_zStarOf_of_layerAut_trivial hΩ hF2 hFb hzF hzY hz2 hz1 hcen ?_ hgoodF
       intro e he y

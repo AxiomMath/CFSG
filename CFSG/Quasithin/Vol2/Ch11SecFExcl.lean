@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecFCase2
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.Assembly.LowTwoRank (StatedSL StatedSp StatedSU)
 open scoped Pointwise
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin] at h
-  have h6 : Nat.factorial 6 = 720 := by decide
-  omega
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -86,7 +82,7 @@ theorem isSp4Block_of_isMSPair (h132 : ASInputs.AS_C_1_32) (hset : SecD.NatSetti
     have e₁ : ↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6) :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)
-    rw [Nat.card_congr e₁.toEquiv, card_alt_six] at hlt
+    rw [Nat.card_congr e₁.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hlt
     omega
   · exact hb
   ·
@@ -94,7 +90,7 @@ theorem isSp4Block_of_isMSPair (h132 : ASInputs.AS_C_1_32) (hset : SecD.NatSetti
     obtain ⟨-, ⟨-, hZ, ⟨e⟩⟩, -⟩ := hb
     have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
-    rw [Nat.card_congr e.toEquiv, card_alt_six, hZ] at hc
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZ] at hc
     omega
   ·
     obtain ⟨m, F, _, _, α, hF, hα, hker⟩ := hb

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaO2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -61,7 +64,7 @@ theorem lagAdapted_mul [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerat
       finrank K (omegaInvSpace (s' * g)) + finrank K (omegaInvSpace g) =
         finrank K (omegaInvSpace s') ∧
       s' = (s' * g) * g := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hk' : ∀ w ∈ omegaInvSpace s, omegaInvNil s' w = 0 := fun w hw =>
     omegaInvNil_eq_zero_of_lagAdapted hQ hs hss h hw
   have hkg : ∀ w ∈ omegaInvSpace s, omegaInvNil g w = 0 := fun w hw =>

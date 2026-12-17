@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.IVK91
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityRelative
 public import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -157,7 +159,7 @@ theorem exists_norm_lift {S₀ : Subgroup Γ} (hP : IsPGroup 2 S₀)
         rw [map_mul, map_mul, map_inv]
       rw [this, hyx]
       group
-  have hOc : Nat.Coprime 2 (Nat.card (oddCore Γ)) := Nat.coprime_two_left.mpr odd_card_oddCore
+  have hOc : Nat.Coprime 2 (Nat.card (oddCore Γ)) := Nat.coprime_two_left.mpr SP.Local.zstar_odd_card_oddCore
   have hsyl0 : IsSylowOf 2 S₀ (oddCore Γ ⊔ S₀) := isSylowOf_sup_of_coprime hOc hP
   have hP1 : IsPGroup 2 (S₀.map (MulAut.conj n).toMonoidHom) := hP.map _
   have hsyl1 : IsSylowOf 2 (S₀.map (MulAut.conj n).toMonoidHom)
@@ -194,7 +196,7 @@ theorem normal_sup_of_E16
     (hcard : Nat.card S₀ = 16) (hact : ActCases S₀) :
     (S₀ ⊔ oddCore Γ).Normal := by
   classical
-  have hodd : Odd (Nat.card (oddCore Γ)) := odd_card_oddCore
+  have hodd : Odd (Nat.card (oddCore Γ)) := SP.Local.zstar_odd_card_oddCore
   have hbot : oddCore Γ ⊓ S₀ = ⊥ := by
     apply disjoint_iff.mp
     apply disjoint_of_coprime_natCard
@@ -258,7 +260,7 @@ theorem normal_sup_of_E16
     rw [hRcoe] at hnb'
     exact exists_norm_lift hP hab n hnb'
   have hRn : (R : Subgroup (Γ ⧸ oddCore Γ)).Normal := by
-    refine sylow_normal_of_fpf_of_not_conj_of_oddCore oddCore_quotient_oddCore_eq_bot R
+    refine sylow_normal_of_fpf_of_not_conj_of_oddCore SeitzReduction.F4Pilot.oddCore_quotient_eq_bot R
       ⟨⟨fun x y => Subtype.ext (by
         have := hRabel x (by rw [← hRcoe]; exact x.2) y (by rw [← hRcoe]; exact y.2)
         exact this)⟩⟩ ?_ (a := QuotientGroup.mk' (oddCore Γ) a) (b := QuotientGroup.mk' (oddCore Γ) b)
@@ -317,43 +319,6 @@ open CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Sec12
 
 variable {Y : Type} [Group Y]
 
-theorem mem_normalizer_subgroupOf_iff {H S : Subgroup Y} (hSH : S ≤ H) (n : ↥H) :
-    n ∈ normalizer ((S.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (n : Y) ∈ normalizer (S : Set Y) := by
-  constructor
-  · intro hn
-    rw [mem_normalizer_iff] at hn ⊢
-    intro y
-    by_cases hy : y ∈ H
-    · exact hn ⟨y, hy⟩
-    · constructor
-      · intro hyS; exact absurd (hSH hyS) hy
-      · intro h2
-        exfalso
-        apply hy
-        have h3 : (n : Y)⁻¹ * ((n : Y) * y * (n : Y)⁻¹) * (n : Y) ∈ H :=
-          mul_mem (mul_mem (inv_mem n.2) (hSH h2)) n.2
-        have e : (n : Y)⁻¹ * ((n : Y) * y * (n : Y)⁻¹) * (n : Y) = y := by group
-        rwa [e] at h3
-  · intro hn
-    rw [mem_normalizer_iff] at hn ⊢
-    intro h
-    exact hn (h : Y)
-
-theorem mem_centralizer_subgroupOf_iff {H S : Subgroup Y} (hSH : S ≤ H) (n : ↥H) :
-    n ∈ centralizer ((S.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (n : Y) ∈ centralizer (S : Set Y) := by
-  constructor
-  · intro hn
-    rw [mem_centralizer_iff] at hn ⊢
-    intro y hy
-    have := hn ⟨y, hSH hy⟩ hy
-    exact congrArg Subtype.val this
-  · intro hn
-    rw [mem_centralizer_iff] at hn ⊢
-    intro h hh
-    exact Subtype.ext (hn (h : Y) hh)
-
 theorem ivk_9_1_proved :
     IVK_9_1 := by
   intro Y _ _ H S _hK hsyl hel hcard hact
@@ -370,18 +335,18 @@ theorem ivk_9_1_proved :
     rcases hact with h1 | ⟨x, hx, p, hp, hxp, hfpf, hall⟩
     · left
       intro n hn
-      have hn' : (n : Y) ∈ normalizer (S : Set Y) := (mem_normalizer_subgroupOf_iff hSH n).mp hn
-      exact (mem_centralizer_subgroupOf_iff hSH n).mpr (h1 n ⟨n.2, hn'⟩)
+      have hn' : (n : Y) ∈ normalizer (S : Set Y) := (kg7One_mem_normalizer_iff hSH n).mp hn
+      exact (Quasithin.E2.mem_centralizer_subgroupOf_iff₄ hSH n).mpr (h1 n ⟨n.2, hn'⟩)
     · right
-      refine ⟨⟨x, hx.1⟩, (mem_normalizer_subgroupOf_iff hSH _).mpr hx.2, p, hp, ?_, ?_, ?_⟩
-      · rw [mem_centralizer_subgroupOf_iff hSH]; simpa using hxp
+      refine ⟨⟨x, hx.1⟩, (kg7One_mem_normalizer_iff hSH _).mpr hx.2, p, hp, ?_, ?_, ?_⟩
+      · rw [Quasithin.E2.mem_centralizer_subgroupOf_iff₄ hSH]; simpa using hxp
       · intro s hs hs1 h
         have hs1' : (s : Y) ≠ 1 := fun h => hs1 (Subtype.ext h)
         exact hfpf (s : Y) hs hs1' (by simpa using congrArg Subtype.val h)
       · intro n hn
-        have hn' : (n : Y) ∈ normalizer (S : Set Y) := (mem_normalizer_subgroupOf_iff hSH n).mp hn
+        have hn' : (n : Y) ∈ normalizer (S : Set Y) := (kg7One_mem_normalizer_iff hSH n).mp hn
         obtain ⟨c, hc, k, hk⟩ := hall (n : Y) ⟨n.2, hn'⟩
-        refine ⟨⟨c, hc.1⟩, (mem_centralizer_subgroupOf_iff hSH _).mpr hc.2, k, Subtype.ext ?_⟩
+        refine ⟨⟨c, hc.1⟩, (Quasithin.E2.mem_centralizer_subgroupOf_iff₄ hSH _).mpr hc.2, k, Subtype.ext ?_⟩
         simpa using hk
   have hnorm := normal_sup_of_E16 hP hidx hel' hab' hcard' hact'
   have hpp : pPrimeCore 2 ↥H = oddCore ↥H :=

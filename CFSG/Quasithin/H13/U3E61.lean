@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3SixAction
 public import CFSG.Quasithin.Background.E6Thirteen
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -86,7 +88,7 @@ omit [Finite G] in
 theorem conjSubgroup_eq_conjugate (V : Subgroup G) (g : G) :
     conjSubgroup V g = CFSG.conjugate V g := by
   ext x
-  rw [mem_conjSubgroup_iff, mem_conjugate_iff']
+  rw [mem_conjSubgroup_iff, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
 
 theorem u3_E61 (h1332 : Stmt13_3_2) {T L V : Subgroup G} {z : G} (hH : QTH13 G T L)
     (hF : QTU3InternalFrame T L V z) : E6.HypE61 T (normalizer (L : Set G)) V := by
@@ -116,7 +118,7 @@ theorem u3_E61 (h1332 : Stmt13_3_2) {T L V : Subgroup G} {z : G} (hH : QTH13 G T
     apply hgN
     rw [mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff', h]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
   · exact h
 
 omit [Finite G] in
@@ -180,7 +182,7 @@ theorem u3_hyperplane_centralizer_eq
   obtain ⟨-, b, -, -, -, hprof⟩ := u3_six_action_profile_producer h1332 G T L V z hH hU3 hF
   have hW1 : W ≠ ⊥ := ne_bot_of_relIndex_eq_two hWV hW2 (by rw [hV64]; norm_num)
   have hWcard : Nat.card W * 2 = 64 := by
-    have h1 := card_mul_relIndex hWV
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hWV
     rw [hW2, hV64] at h1
     exact h1
   have heq : normalizer (L : Set G) ⊓ centralizer (W : Set G) =
@@ -191,12 +193,12 @@ theorem u3_hyperplane_centralizer_eq
       rcases hTIM m hmM with h | h
       · rw [mem_normalizer_iff]
         intro x
-        rw [← mem_conjugate_iff', h]
+        rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
       · exfalso
         apply hW1
         rw [eq_bot_iff, ← h]
         intro w hw
-        refine ⟨hWV hw, mem_conjugate_iff'.2 ?_⟩
+        refine ⟨hWV hw, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
         rw [← (mem_centralizer_iff.1 hmW) w hw, mul_inv_cancel_right]
         exact hWV hw
     set n : normalizer (V : Set G) := ⟨m, hmV⟩
@@ -259,7 +261,7 @@ theorem u3_hyperplane_centralizer
     rw [orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
   have hWcard : Nat.card W * 2 = 64 := by
-    have h1 := card_mul_relIndex hWV
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hWV
     rw [hW2, hV64] at h1
     exact h1
   have hW' : 2 * Nat.card (subOf V W) = Nat.card (Additive V) := by
@@ -281,7 +283,7 @@ theorem u3_hyperplane_centralizer
   have hmemW₅ : ∀ x : G, x ∈ W₅ ↔ ∃ hx : x ∈ V,
       b (Additive.ofMul ⟨z, hzV⟩) (Additive.ofMul ⟨x, hx⟩) = 0 := by
     intro x
-    rw [hW₅, mem_conjugate_iff', inv_inv]
+    rw [hW₅, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
     constructor
     · intro hx
       have hxV : x ∈ V := by
@@ -314,9 +316,9 @@ theorem u3_hyperplane_centralizer
         exact hx
       exact mem_subOf.1 ((hvW _).2 h1)
   have hW₅V : W₅ ≤ V := fun x hx => ((hmemW₅ x).1 hx).1
-  have hW₅card : Nat.card W₅ = Nat.card W := card_conjugate W l⁻¹
+  have hW₅card : Nat.card W₅ = Nat.card W := LocalAnalysis.GorensteinLyons.card_conjugate_wc W l⁻¹
   have hW₅2 : W₅.relIndex V = 2 := by
-    have h1 := card_mul_relIndex hW₅V
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hW₅V
     rw [hW₅card, hV64] at h1
     have hpos : 0 < Nat.card W := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans hWcard.symm)
@@ -358,7 +360,7 @@ theorem u3_hyperplane_centralizer
     intro x hx
     have hx' : l⁻¹ * x * l ∈ W := by
       have := SetLike.mem_coe.1 hx
-      rw [hW₅, mem_conjugate_iff', inv_inv] at this
+      rw [hW₅, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at this
       exact this
     have h1 := (mem_centralizer_iff.1 hc) _ hx'
     calc x * (l * c * l⁻¹) = l * ((l⁻¹ * x * l) * c) * l⁻¹ := by group

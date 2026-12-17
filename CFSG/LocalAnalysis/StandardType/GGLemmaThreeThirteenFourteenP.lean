@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteenFourteen
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import CFSG.Assembly.Subnormal
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -77,7 +78,7 @@ theorem ggLemmaThreeFourteenPInput_of_schreier (hSch : SchreierFor InCatalog) :
   have hLO' : ¬ L₁.subgroupOf X ≤ CFSG.pPrimeCore p ↥X := fun hle =>
     hLO (ggLe_map_pPrimeCore hL₁X hle)
   obtain ⟨K', hK', hLK'⟩ := ggLemmaThreeFourteen_top hfus.subgroupOf
-    (ggIsElemAbelian_subgroupOf hE X) hEcard'
+    (Open.IsElemAbelian.subgroupOf hE X) hEcard'
     (fun K' hK' => ggOuter_solvable_of_catalogue hSch hcat hK')
     (ggIsComponentOf_subgroupOf hL hHX) hLO'
   have hKX : K'.map X.subtype ≤ X := Subgroup.map_subtype_le _

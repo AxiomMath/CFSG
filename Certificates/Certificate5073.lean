@@ -33,23 +33,23 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem mk4_mem_Rlist5_0 : ∀ a b c d : Bool, mk4 e1 e2 f1 f2 a b c d ∈ Rlist5 := by
+public theorem mk4_mem_Rlist5_0 : ∀ a b c d : Bool, mk4 e1 e2 f1 f2 a b c d ∈ Rlist5 := by
   decide +kernel
 
-private theorem Rlist5_mk4_chk_1 : Rlist5.all (fun r => decide (∃ a b c d : Bool,
+public theorem Rlist5_mk4_chk_1 : Rlist5.all (fun r => decide (∃ a b c d : Bool,
     r = mk4 e1 e2 f1 f2 a b c d)) = true := by
   decide +kernel
 
-private theorem R_check_chk_2 : [e2, e1 * e2].all (fun β => [f2, f1 * f2].all fun γ =>
+public theorem R_check_chk_2 : [e2, e1 * e2].all (fun β => [f2, f1 * f2].all fun γ =>
     decide (∀ a b c d : Bool, nmE (mk4 e1 β f1 γ a b c d) = nmE (mk4 e1 e2 f1 f2 a b c d) ∧
       mk4 e1 β f1 γ a b c d ∈ Rlist5)) = true := by
   decide +kernel
 
-private theorem R_surj_chk_3 : [e2, e1 * e2].all (fun β => [f2, f1 * f2].all fun γ => Rlist5.all fun q =>
+public theorem R_surj_chk_3 : [e2, e1 * e2].all (fun β => [f2, f1 * f2].all fun γ => Rlist5.all fun q =>
     decide (∃ a b c d : Bool, q = mk4 e1 β f1 γ a b c d)) = true := by
   decide +kernel
 
-private theorem nm_outside_R_chk_4 : allT5.all (fun t => imp (decide (t * t = 1)) (imp (decide (t ≠ 1))
+public theorem nm_outside_R_chk_4 : allT5.all (fun t => imp (decide (t * t = 1)) (imp (decide (t ≠ 1))
     (imp (decide (t ∉ Rlist5)) (decide (nmE t = 4))))) = true := by
   decide +kernel
 

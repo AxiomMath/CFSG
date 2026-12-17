@@ -48,8 +48,12 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -114,13 +118,6 @@ theorem l154s_tag_of_canonLabel {lab : CFSG.Assembly.LargeEvenLabel} {r m : ℕ}
   · split_ifs at h <;> simp at h
   · exact hne ⟨h.1.symm, h.2.symm⟩
 
-theorem l154s_two_eq_zero {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    (2 : K) = 0 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 section Certs
 
 
@@ -170,7 +167,7 @@ theorem l154s_marking_data (hRig : GGLabelRigidInput) {p : ℕ} (hp : p.Prime)
   obtain ⟨σ, hσf⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GFldSympMark.exists_fieldAut_eq_of_mem_matFieldImage hf
   have hn1 : 1 ≤ lab.n := hΛ.1
-  have h2 : (2 : K) = 0 := l154s_two_eq_zero hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard_pow hK
   have hσ : σ ≠ 1 := by
     rintro rfl
     rw [map_one] at hσf
@@ -181,7 +178,7 @@ theorem l154s_marking_data (hRig : GGLabelRigidInput) {p : ℕ} (hp : p.Prime)
     · exfalso
       have hn' : lab.n = 1 := by omega
       rw [hn', pow_one] at hK
-      exact hσ (CFSG.LocalAnalysis.GLTheoremA.Y10GFldSympMark.ringEquiv_eq_one_of_card_eq_two hK σ)
+      exact hσ (CatB.U42Cat.E81C.ringEquiv_eq_one hK σ)
     · rw [hK]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ lab.n := Nat.pow_le_pow_right (by norm_num) h
@@ -309,7 +306,7 @@ theorem l154s_fieldOn_of_block {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Ty
     obtain ⟨d, hd⟩ := hρΨ l
     have hqd : ΘD d = 1 := by rw [← hΘ l d hd]; exact hl
     have hdc : d ∈ Subgroup.center ↥D := hΘDker hqd
-    refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.mem_center_of_commutator_mem_center hperfJ
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ
       fun j => ?_
     apply hρJker
     rw [MonoidHom.mem_ker, map_commutatorElement]
@@ -405,7 +402,7 @@ theorem l154_symp_fieldOn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [
   have hφx : conjAut r K A = MulAut.congr θ (MI.indAut p S x hxN) :=
     (MI.induces_indRel_iff hxN θ).1 hindx
   have hpow : conjAut r K A ^ p = 1 := by
-    rw [hφx, ← map_pow, l154_indAut_pow_eq_one hxN hxp, map_one]
+    rw [hφx, ← map_pow, FP.indAut_pow_eq_one hxN hxp, map_one]
   obtain ⟨x₀, hx₀⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnSympRed.exists_conjAut_eq_conj h2 A
   have hrq : ¬ (r = 2 ∧ 2 ^ n = 2) := by
     rintro ⟨-, h22⟩
@@ -417,10 +414,10 @@ theorem l154_symp_fieldOn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [
       (by rw [← hx₀]; exact hpow)
   have hxN' : x⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hxN
   have hJ' : GLAPComponent p (S ⊓ Subgroup.centralizer ({x⁻¹} : Set Ω)) J := by
-    rw [l154_centralizer_inv_singleton]
+    rw [centralizer_inv_singleton]
     exact hJ
   have hT := glaPComponent_chevTransfer hp hxN'
-    (l154_isPGroup_zpowers_of_pow_eq_one (by simp [inv_pow, hxp])) hJ'
+    (isPGroup_zpowers_four (by simp [inv_pow, hxp])) hJ'
   have hcompat : ∀ k : PSimple p S,
       θ (MI.indAut p S x hxN k) = MulAut.conj (proj r K x₀) (θ k) := by
     intro k

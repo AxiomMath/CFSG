@@ -206,7 +206,7 @@ theorem exists_weight_projections (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
       (CommAlgCat.of k k) ↔ ∃ σ, BialgHom.mapDomain (A := k) π σ = s :=
     RegularCocharacter.mem_quotientPointsSubgroup_iff_exists_mapDomain M I π hπ hker
   have hSfin := TauCeti.DiagonalizableGroup.finite_setOf_weightSpace_ne_bot (V := W)
-    (π := (π : M →ₗc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))))
+    (π := π.toCoalgHom)
   let S := hSfin.toFinset
   have hS : ∀ χ, CentralizerUnipotent.wt π (W := W) χ ≠ ⊥ → χ ∈ S :=
     fun χ h => hSfin.mem_toFinset.mpr h

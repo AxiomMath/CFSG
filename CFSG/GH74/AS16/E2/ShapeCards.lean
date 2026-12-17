@@ -14,27 +14,6 @@ namespace CFSG.GH74.AS16.E2
 open Subgroup CFSG CFSG.Blueprint
 open CFSG.GH74.E2 hiding Hyp
 
-theorem card_of_shapeL28 {K : Type} [Group K] (h : ShapeL28 K) : Nat.card K = 504 := by
-  rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) h]
-  decide
-
-theorem card_of_shapeL33 {K : Type} [Group K] (h : ShapeL33 K) : Nat.card K = 5616 := by
-  rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) h]
-  decide
-
-theorem card_of_shapeU33 {K : Type} [Group K] (h : ShapeU33 K) : Nat.card K = 6048 := by
-  rw [CFSG.GH74.card_of_lieModel_PSU (by norm_num) (by norm_num) h]
-  decide
-
-theorem card_of_shapeSz8
-    {K : Type} [Group K] (h : ShapeSz8 K) : Nat.card K = 29120 := by
-  rw [CFSG.GH74.card_of_lieModel_twistedB2 h]
-  decide
-
-theorem card_of_shapeM11
-    {K : Type} [Group K] (h : ShapeM11 K) : Nat.card K = 7920 :=
-  CFSG.GH74.card_eq_of_isSporadic (s := .M11) CFSG.Semidihedral.GL2Recognition.card_nativeM11 h
-
 theorem card_of_shape2M12
     {K : Type} [Group K] (h : Shape2M12 K) : Nat.card K = 190080 := by
   obtain ⟨-, hz, hq⟩ := h

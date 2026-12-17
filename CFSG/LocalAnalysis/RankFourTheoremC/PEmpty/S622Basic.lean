@@ -151,13 +151,6 @@ theorem s622_primeCore_two_eq_of_odd {D : Subgroup G} (hD : Odd (Nat.card D)) :
     infer_instance
   · exact Nat.coprime_two_left.mpr hD
 
-omit [Finite G] in
-theorem s622_zpowers_le_normalizer_of_le_centralizer {W : Subgroup G}
-    (hW : W ≤ centralizer ({z} : Set G)) : zpowers z ≤ normalizer (W : Set G) := by
-  rw [zpowers_le]
-  exact Subgroup.centralizer_le_normalizer (W : Set G) (mem_centralizer_iff.mpr fun h hh =>
-    (mem_centralizer_singleton_iff.mp (hW hh)))
-
 theorem s622_card_coprime_odd {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) (hfp : f ≠ p) (hp : p.Prime)
     {F F' : Subgroup G} (hF : IsPGroup f F) (hle : F' ≤ F) :
     Nat.Coprime p (Nat.card F') ∧ Odd (Nat.card F') := by

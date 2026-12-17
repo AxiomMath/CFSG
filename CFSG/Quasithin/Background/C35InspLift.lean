@@ -13,16 +13,6 @@ variable {A : Type} [Group A] {K : Subgroup A} {G' : Type} [Group G']
 
 @[expose] def img (φ : ↥K →* G') (X : Subgroup A) : Subgroup G' := (X.subgroupOf K).map φ
 
-theorem mem_centerOf_iff {x : ↥K} : (x : A) ∈ centerOf K ↔ x ∈ Subgroup.center ↥K := by
-  constructor
-  · rintro ⟨-, hc⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hc y y.2)
-  · intro h
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 h ⟨y, hy⟩)
-
 variable {φ : ↥K →* G'}
 
 theorem mem_of_img_mem (hker : φ.ker ≤ Subgroup.center ↥K) {X : Subgroup A}

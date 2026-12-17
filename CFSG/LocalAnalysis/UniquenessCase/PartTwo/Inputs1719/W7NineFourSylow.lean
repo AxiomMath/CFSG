@@ -11,7 +11,6 @@ public import CFSG.RankThree.PartOne.S12.Equivariance
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -56,7 +55,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -78,16 +76,13 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.FFC7G
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Background.RonanE111Defs
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S151cA2
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
@@ -138,7 +133,6 @@ public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralize
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -179,7 +173,7 @@ theorem isTwoPrimeComponent_of_perfectCore {H L : Subgroup G}
     rw [hLcJ]
     exact CFSG.Quasithin.A3.subnormal_of_normal (CFSG.Quasithin.perfectCore_le J)
       (CFSG.Quasithin.perfectCore_normal J)
-  have hLsn : CFSG.Open.IsSubnormal L H := CFSG.Quasithin.A3.subnormal_trans hLsnJ hsn
+  have hLsn : CFSG.Open.IsSubnormal L H := GLTheoremA.I142N.isSubnormal_trans' hLsnJ hsn
   have hperf : ⁅L, L⁆ = L := by
     rw [hLcJ]; exact CFSG.Quasithin.perfectCore_perfect J
   have hbarQ : barM H (pCoreOf 2 H) = ⊥ := by
@@ -198,7 +192,7 @@ theorem isTwoPrimeComponent_of_perfectCore {H L : Subgroup G}
           rw [Subgroup.subgroupOf_sup hLH hQH, Subgroup.map_sup]
       _ = barM H L := by rw [hbarQ, sup_bot_eq]
   have hsub : CFSG.Open.IsSubnormal (barM H L) ⊤ := by
-    have h := ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLH).1 hLsn).map
+    have h := ((IsSubnormal.iff_subgroupOf hLH).1 hLsn).map
       (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H))
     exact CFSG.Open.IsSubnormal.of_mathlib (by simpa only [barM] using h)
   have hq : CFSG.Open.IsQuasisimple (barM H L) := by
@@ -208,18 +202,6 @@ theorem isTwoPrimeComponent_of_perfectCore {H L : Subgroup G}
     rw [hbar] at hJq
     exact CFSG.Quasithin.A3.isQuasisimple_iff_open.mp hJq
   refine ⟨hLH, hLsn, hperf, le_top, hsub, hq⟩
-
-omit [Finite G] in
-theorem opp_opp (A : Subgroup G) : Opp 2 (Opp 2 A) = Opp 2 A := by
-  apply le_antisymm
-  · unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-    refine (Subgroup.closure_le _).2 ?_
-    rintro x ⟨hx, -⟩
-    exact hx
-  · unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-    refine (Subgroup.closure_le _).2 ?_
-    rintro x ⟨hxA, hx2⟩
-    exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hxA, hx2⟩, hx2⟩
 
 theorem isSylowTwoOf_of_isSylowTwoOf_opp {P A : Subgroup G} (h : IsSylowTwoOf P (Opp 2 A)) :
     IsSylowTwoOf P A := by
@@ -352,10 +334,10 @@ theorem w7_9_mem_pCoreOf_of_mem_conj {H L : Subgroup G} (hL : IsTwoPrimeComponen
   have hLnorm : L ≤ Subgroup.normalizer (T : Set G) :=
     w7_9_le_normalizer_sup_zpowers hL hx hne hkL hkLx
   have hMsn : CFSG.Open.IsSubnormal (L ⊔ pCoreOf 2 H) H := by
-    rw [CFSG.Quasithin.isSubnormal_iff_subgroupOf (sup_le hL.le hQH)]
+    rw [IsSubnormal.iff_subgroupOf (sup_le hL.le hQH)]
     rw [Subgroup.subgroupOf_sup hL.le hQH]
     exact CFSG.GroupTheory.isSubnormal_sup
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hL.le).1 hL.subnormal)
+      ((IsSubnormal.iff_subgroupOf hL.le).1 hL.subnormal)
       (Subgroup.normal_subgroupOf_of_le_normalizer hHQ).isSubnormal
   have hTM : T ≤ L ⊔ pCoreOf 2 H := by
     rw [hTdef]
@@ -366,7 +348,7 @@ theorem w7_9_mem_pCoreOf_of_mem_conj {H L : Subgroup G} (hL : IsTwoPrimeComponen
       Subgroup.le_normalizer
         (le_sup_right (a := Subgroup.zpowers k) (b := pCoreOf 2 H) hq)
   have hTsn : CFSG.Open.IsSubnormal T H :=
-    CFSG.Quasithin.A3.subnormal_trans
+    GLTheoremA.I142N.isSubnormal_trans'
       (CFSG.Quasithin.A3.subnormal_of_normal hTM
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hTM).mpr hMnorm)) hMsn
   have hTle : T ≤ pCoreOf 2 H :=

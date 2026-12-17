@@ -15,15 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
-theorem le_centralizer_of_le_normalizer' {K A : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
-    (h : A ≤ Subgroup.normalizer (K : Set G)) : A ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have := hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp (h ha))
-  calc a * z = (a * z * a⁻¹) * a := by group
-    _ = z * a := by rw [this]
-
-omit [Finite G] in
 theorem not_mem_twinSet {K J : Subgroup G} {z t : G} (hz : IsUniqueInvolution K z)
     (ht : IsUniqueInvolution J t) (hzt : z ≠ t) : J ∉ twinSet Ω K := by
   rintro ⟨-, z', hz', ht'⟩
@@ -63,7 +54,7 @@ theorem not_mem_omegaNbr_symm (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K 
     (hnot : J ∉ omegaNbr Ω K) : K ∉ omegaNbr Ω J := by
   rintro ⟨-, hKJ, R', hR', hR'K, hR'N⟩
   have hR'syl : IsSylow2In R' K := isSylow2In_of_mem_RSet_of_le hΩ hK hR' hR'K
-  have hR'c : R' ≤ Subgroup.centralizer ({t} : Set G) := le_centralizer_of_le_normalizer' ht hR'N
+  have hR'c : R' ≤ Subgroup.centralizer ({t} : Set G) := T3.le_centralizer_of_le_normalizer' ht hR'N
   obtain ⟨V', hV', hR'V'⟩ := IsSylow2In.exists_ge hR'syl.2.1 (le_inf hR'K hR'c)
   have hV'eq : V' = R' := hR'syl.eq_of_le hV'.2.1 (hV'.1.trans inf_le_left) hR'V'
   subst hV'eq

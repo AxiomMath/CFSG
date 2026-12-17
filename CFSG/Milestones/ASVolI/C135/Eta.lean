@@ -200,7 +200,7 @@ theorem burnsideC135_isChiefStep_layer (hVU : V ≤ U) (hLV : L ≤ Subgroup.nor
     have h1 := hv J le_rfl
     rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply,
       hβeq a x ⟨_, hmem⟩ rfl J, ha, hxc, Pi.single_eq_same,
-      CFSG.Quasithin.H13.Ch4.transvection_mulVec] at h1
+      transvection_mulVec_hom] at h1
     have h2 := congrFun h1 1
     simp [he₀] at h2
 
@@ -235,13 +235,6 @@ variable {L U V Z : Subgroup G} {F : Type} [Field F]
 theorem burnsideC135_dualHom_surjective : Function.Surjective (dualHom (F := F)) :=
   fun γ => ⟨dualHom γ, dualHom_dualHom γ⟩
 
-theorem burnsideC135_slNat_surjective {K : Type*} [Group K] {α : K →* ↥(StatedSL 3 F)}
-    (hα : Function.Surjective α) : Function.Surjective (slNat α) := by
-  intro γ
-  obtain ⟨g, hg⟩ := hα (specialLinearGroupEquivStatedSL 3 F γ)
-  refine ⟨g, ?_⟩
-  simp only [slNat, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, hg, MulEquiv.symm_apply_apply]
-
 theorem burnsideC135_isChiefSeriesBetween_of_sum {α : ↥L →* ↥(StatedSL 3 F)}
     (hα : Function.Surjective α) {dual : Bool} {k : ℕ}
     (hN : IsSumOfNaturalModulesVia L V Z α dual k) (hVU : V ≤ U) :
@@ -250,12 +243,12 @@ theorem burnsideC135_isChiefSeriesBetween_of_sum {α : ↥L →* ↥(StatedSL 3 
   cases dual with
   | false =>
     refine burnsideC135_isChiefSeriesBetween_of_coords (ρ := slNat α) hVU hLV hZV
-      (burnsideC135_slNat_surjective hα) hβ hker ?_
+      (burnsideC135_slNat_surj hα) hβ hker ?_
     intro a u v huv i
     rw [hβeq a u v huv i, moduleAct_false_eq]
   | true =>
     refine burnsideC135_isChiefSeriesBetween_of_coords (ρ := dualHom.comp (slNat α)) hVU hLV hZV
-      (burnsideC135_dualHom_surjective.comp (burnsideC135_slNat_surjective hα)) hβ hker ?_
+      (burnsideC135_dualHom_surjective.comp (burnsideC135_slNat_surj hα)) hβ hker ?_
     intro a u v huv i
     rw [hβeq a u v huv i, moduleAct_true_eq]
     rfl

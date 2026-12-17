@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma48
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -49,9 +51,9 @@ theorem theta_mem_inner_iff (hπ : Function.Surjective π)
     rw [hθ1] at h1
     have h2 : g = l * ((l : G)⁻¹ * g) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left l.2) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right h1)
   · intro hg
-    obtain ⟨k, hk, n, hn, rfl⟩ := M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hc hg
+    obtain ⟨k, hk, n, hn, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
     have hn1 : θ n = 1 := (hθ1 n).mpr hn
     rw [map_mul, hn1, mul_one, show k = ((⟨k, hk⟩ : E) : G) from rfl, theta_conj hπ hθ]
     exact ⟨_, rfl⟩
@@ -87,7 +89,7 @@ end Theta
 theorem mem_of_odd_of_mem_sup {G : Type*} [Group G] [Finite G] {E N : Subgroup G}
     (hN : IsPGroup 2 N) (hc : ∀ k ∈ E, ∀ n ∈ N, k * n = n * k) {x : G} (hx : x ∈ E ⊔ N)
     (hodd : Odd (orderOf x)) : x ∈ E := by
-  obtain ⟨e, he, n, hn, rfl⟩ := M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hc hx
+  obtain ⟨e, he, n, hn, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hcomm : Commute e n := hc e he n hn
   set m := orderOf (e * n) with hm
   have hpow : (e * n) ^ m = 1 := pow_orderOf_eq_one _
@@ -132,7 +134,7 @@ theorem not_isPGroup_bar_of_odd_gen {C : Type*} [Group C] [Finite C] {A : Subgro
 theorem isSylowOf_top_of_normalizer_le {X : Type*} [Group X] [Finite X] {W M : Subgroup X}
     (hW : IsSylowOf 2 W M) (hN : normalizer (W : Set X) ≤ M) : IsSylowOf 2 W ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ, hWQ⟩ := exists_isSylowOf_ge hW.isPGroup (le_top : W ≤ ⊤)
+  obtain ⟨Q, hQ, hWQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hW.isPGroup (le_top : W ≤ ⊤)
   by_cases hWQ' : W = Q
   · exact hWQ' ▸ hQ
   · exfalso
@@ -142,7 +144,7 @@ theorem isSylowOf_top_of_normalizer_le {X : Type*} [Group X] [Finite X] {W M : S
       exact this
     have hnil : Group.IsNilpotent Q := hQ.isPGroup.isNilpotent
     have hnc := Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt
-    obtain ⟨y, hyN, hyW⟩ := IsConcreteLE.exists_of_lt hnc
+    obtain ⟨y, hyN, hyW⟩ := exists_mem_notMem_of_lt hnc
     have hyN' : (y : X) ∈ normalizer (W : Set X) := by
       rw [mem_normalizer_iff]
       intro x
@@ -163,6 +165,6 @@ theorem isSylowOf_top_of_normalizer_le {X : Type*} [Group X] [Finite X] {W M : S
       hQ.isPGroup.to_le (sup_le hWQ (zpowers_le.mpr y.2))
     have heq := hW.eq_of_le (le_sup_left : W ≤ W ⊔ zpowers (y : X))
       (sup_le hW.le (zpowers_le.mpr hyM)) hsup
-    exact hyW (show (y : X) ∈ W from heq ▸ mem_sup_right (mem_zpowers _))
+    exact hyW (show (y : X) ∈ W from heq ▸ Subgroup.mem_sup_right (mem_zpowers _))
 
 end CFSG.ComponentClassification.HarrisLit.EndB

@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsU4Odd
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsU3Odd
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowL4p
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowU4p
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,12 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanEps
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.RankThreeEven (projSL projSU)
-
-theorem prime_mod_three_eq {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : p % 3 = 1 ∨ p % 3 = 2 := by
-  have h0 : p % 3 ≠ 0 := by
-    intro h0
-    rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h0) with h | h <;> omega
-  omega
 
 section Rows
 
@@ -42,11 +37,11 @@ theorem kEpsRowsS_holds : KEpsRowsS where
   four_G2 := rowSEpsOf_four_G2
   four_Sp := rowSEpsOf_four_Sp
   four_SL p _ hp := by
-    rcases prime_mod_three_eq Fact.out hp with h | h
+    rcases mod_three_of_prime Fact.out hp with h | h
     · exact rowSEpsOf_four_SL_mod_one p hp h
     · exact rowSEpsOf_four_SL_of_mod_two p hp h
   four_SU p _ hp := by
-    rcases prime_mod_three_eq Fact.out hp with h | h
+    rcases mod_three_of_prime Fact.out hp with h | h
     · exact rowSEpsOf_four_SU_of_mod_one p hp h
     · exact rowSEpsOf_four_SU_mod_two p hp h
   five n h5 h12 := by

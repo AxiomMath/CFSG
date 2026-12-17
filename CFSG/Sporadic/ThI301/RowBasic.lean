@@ -48,31 +48,11 @@ end Catalogue
 
 @[expose] def B1 : Subgroup J := Subgroup.closure {hswJ 6, ((ω₁ : ↥Max3.M) : J), ((ω₂ : ↥Max3.M) : J)}
 
-theorem M_le_normalizer_Q : Max3.M ≤ Subgroup.normalizer (Max3.Q : Set J) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  constructor
-  · intro hq
-    have h := Subgroup.mem_subgroupOf.1 (Max3.normal_Q_subgroupOf_M.conj_mem ⟨q, Max3.Q_le_M hq⟩
-      (Subgroup.mem_subgroupOf.2 hq) ⟨g, hg⟩)
-    rwa [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv] at h
-  · intro hq
-    have h := Subgroup.mem_subgroupOf.1 (Max3.normal_Q_subgroupOf_M.conj_mem
-      ⟨g * q * g⁻¹, Max3.Q_le_M hq⟩ (Subgroup.mem_subgroupOf.2 hq) ⟨g, hg⟩⁻¹)
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, inv_inv] at h
-    have e : g⁻¹ * (g * q * g⁻¹) * g = q := by group
-    rwa [e] at h
-
 theorem row_hR : IsExtraSpec2 Max3.Q ∧ Nat.card Max3.Q = 2 ^ Row.th.rexp := by
   obtain ⟨h2, hc, hf, hz⟩ := Max3.isExtraspecialPGroup_Q
   refine ⟨⟨h2, hc.trans hf.symm, hf, hz⟩, ?_⟩
   rw [Max3.card_Q]
   rfl
-
-private theorem ω₂_pow_three' : ω₂ ^ 3 = 1 := by
-  rw [ω₂, show uM * ω₁ * uM⁻¹ = MulAut.conj uM ω₁ from by rw [MulAut.conj_apply], ← map_pow,
-    ω₁_pow_three, map_one]
 
 private theorem coe_kap_facts :
     ((Max3.InvRep.kap tLetter : alternatingGroup (Fin 9)) : Equiv.Perm (Fin 9)) = permT ∧
@@ -104,7 +84,7 @@ theorem pow_facts : hswJ 6 ^ 3 = 1 ∧ ((ω₁ : ↥Max3.M) : J) ^ 3 = 1 ∧
   · rw [← orderOf_hswJ_six]
     exact pow_orderOf_eq_one _
   · rw [← Subgroup.coe_pow, ω₁_pow_three, Subgroup.coe_one]
-  · rw [← Subgroup.coe_pow, ω₂_pow_three', Subgroup.coe_one]
+  · rw [← Subgroup.coe_pow, MFactsB.ω₂_pow_three, Subgroup.coe_one]
 
 theorem indep_facts : ∀ i j k : ℕ, i < 3 → j < 3 → k < 3 →
     hswJ 6 ^ i * ((ω₁ : ↥Max3.M) : J) ^ j * ((ω₂ : ↥Max3.M) : J) ^ k = 1 →
@@ -138,29 +118,13 @@ theorem B1_le_M : B1 ≤ Max3.M := by
   · exact ω₂.2
 
 theorem row_hBN : B1 ≤ Subgroup.normalizer (Max3.Q : Set J) :=
-  B1_le_M.trans M_le_normalizer_Q
+  B1_le_M.trans CFSG.Sporadic.Th.Max3.M_le_normalizer_Q
 
 theorem row_hd : hswJ 6 ∈ B1 ∧ hswJ 6 ≠ 1 := by
   refine ⟨Subgroup.subset_closure (Set.mem_insert _ _), fun h => ?_⟩
   have h3 := orderOf_hswJ_six
   rw [h, orderOf_one] at h3
   exact absurd h3 (by norm_num)
-
-private theorem conj_mem_commutator {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H)
-    {s : G} (hs : s ∈ ⁅H, H⁆) : g * s * g⁻¹ ∈ ⁅H, H⁆ := by
-  have hH : H.map (MulAut.conj g).toMonoidHom = H := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg)
-    · intro hx
-      refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-  have h1 : (⁅H, H⁆).map (MulAut.conj g).toMonoidHom = ⁅H, H⁆ := by
-    rw [Subgroup.map_commutator, hH]
-  rw [← h1]
-  exact ⟨s, hs, by simp [MulAut.conj_apply]⟩
 
 section Split
 
@@ -180,8 +144,8 @@ theorem split_t : ∃ K : Subgroup J, K ≤ Subgroup.centralizer ({hswJ 6} : Set
                                                      center_t := center_t,
                                                      e8 := ⟨E₀, e₀, e8Facts_of e₀_comm_e₁
                                                          e8_injective nE_comm_tLetter nE_conj_e₀
-                                                         nE_conj_e₁ eq_e8_of_commute_pre_mul
-                                                         cE_comm_e₀ cN_comm_e₀ of_commute_e₀⟩,
+                                                         nE_conj_e₁ MFactsB.check_CE_sound
+                                                         cE_comm_e₀ cN_comm_e₀ MFactsB.check_A_sound⟩,
                                                      seven := seven_of_card_Q_inf_centralizer_s
                                                          card_Q_inf_centralizer_s,
                                                      card_D8 := card_D8M }))
@@ -209,7 +173,7 @@ theorem row_hI : RowI .th Row.th.prime (rowIOf Row.th.prime (hswJ 6)) := by
   have hKn : ∀ g ∈ Subgroup.centralizer ({hswJ 6} : Set J), ∀ s ∈ K, g * s * g⁻¹ ∈ K := by
     intro g hg s hs
     rw [hKc] at hs ⊢
-    exact conj_mem_commutator hg hs
+    exact twE6Two_conj_mem_commutator hg hs
   have hL : GLAPLayer 3 (Subgroup.centralizer ({hswJ 6} : Set J)) = K :=
     glaPLayer_eq_of_isSimple_normal_commutator_le Nat.prime_three hKC hKn hS hnab h3 hKc.ge
   show IsTypeWithCenter 3 (GLAPLayer 3 (Subgroup.centralizer ({hswJ 6} : Set J))) (isG2of 3) 1

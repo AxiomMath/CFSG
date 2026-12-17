@@ -42,7 +42,7 @@ theorem coordImg_injective : Function.Injective coordImg := by
 
 theorem ncard_L1 :
     (Lw 1).ncard = 22 := by
-  rw [L1_eq, ncard_orbitW (by simp), wCert_size.2.1]
+  rw [L1_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.1]
 
 theorem range_coordImg :
     Set.range coordImg = Lw 1 := by
@@ -79,15 +79,15 @@ theorem zero_mem_L0 : (0 : W₀) ∈ Lw 0 := by
 
 theorem ncard_Z462 :
 
-    Z462.ncard = 462 := by rw [Z462, ncard_orbitZ (by simp), zCert_size.1]
+    Z462.ncard = 462 := by rw [Z462, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.1]
 
 theorem ncard_Z770 :
 
-    Z770.ncard = 770 := by rw [Z770, ncard_orbitZ (by simp), zCert_size.2.1]
+    Z770.ncard = 770 := by rw [Z770, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.2.1]
 
 theorem ncard_Z1232 :
     Z1232.ncard = 1232 := by
-  rw [Z1232, ncard_orbitZ (by simp), zCert_size.2.2]
+  rw [Z1232, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.2.2]
 
 theorem orbitZ_eq_of_mem_both
     {z z₁ z₂ : Z} (h1 : z ∈ orbitZ z₁) (h2 : z ∈ orbitZ z₂) :
@@ -299,7 +299,7 @@ theorem coordImg_of_red {x : X₀} {m : ℕ}
 
 theorem ι_tPerm
     (y : Y) : (ι (tPerm y) : ℕ) = indCentral[(ι y : ℕ)]! := by
-  obtain ⟨hX, hL1, h0, h3, hL3, hZ0, hZ7, hZ12⟩ := central_check
+  obtain ⟨hX, hL1, h0, h3, hL3, hZ0, hZ7, hZ12⟩ := CertificateChecks.Batch3036.central_check_0
   rw [tPerm_apply]
   rcases y with x | w | z
   · obtain ⟨h22, hlt, hred⟩ := hX (pos x) (pos x).2

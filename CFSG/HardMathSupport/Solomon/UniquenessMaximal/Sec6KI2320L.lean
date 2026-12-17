@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320F21
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -16,11 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine (rSL coe_rSL)
 local notation "conjAut'" => CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut
 
 variable {k : Type} [Field k]
-
-theorem congr_apply_eq {G : Type*} [Group G] (φ : MulAut G) (α : MulAut G) :
-    MulAut.congr φ α = φ * α * φ⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem yInn_apply (g : projectiveSL 3 k) : (yInn : MulAut (projectiveSL 3 k)) g = bP * g * bP⁻¹ := rfl
 
@@ -55,7 +52,7 @@ theorem map_congr_yInn_eq (i : Fin 4) (hi : i = 0 ∨ i = 2) :
       (MulAut.congr (yInn : MulAut (projectiveSL 3 k))).toMonoidHom ≤ pglSylowMax u i := by
     rw [pglSylowMax, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨a, ha, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, congr_apply_eq, SetLike.mem_coe]
+    simp only [MulEquiv.coe_toMonoidHom, mulAut_congr_eq, SetLike.mem_coe]
     rcases ha with rfl | rfl
     · have : y * z * y⁻¹ = z := by
         rw [← hzy.eq]; group

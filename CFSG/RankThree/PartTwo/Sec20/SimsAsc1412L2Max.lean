@@ -4,6 +4,8 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.Dihedral.Glauberman.DicksonMaxStructure
 public import CFSG.CharacterTheory.PSL2Table.Partition
 public import CFSG.CharacterTheory.PSL2Table.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,14 +17,6 @@ open scoped MatrixGroups
 section Core
 
 variable {G : Type*} [Group G]
-
-private theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) x
-  rwa [MulAut.conj_apply] at this
-
-private theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf y = orderOf x := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc, orderOf_conj_eq]
 
 private theorem isCyclic_map_conj (T : Subgroup G) [IsCyclic T] (d : G) :
     IsCyclic (T.map (MulAut.conj d).toMonoidHom) :=
@@ -45,14 +39,14 @@ private theorem map_conj_normalizer_le [Finite G] {T : Subgroup G} [IsCyclic T] 
       Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
   have := isCyclic_map_conj T d
   intro n hn
-  rw [← CFSG.Glauberman.Dickson.MaxStructure.normalizer_map_conj] at hn
+  rw [← burnsideJ4NP_normalizer_map_conj] at hn
   apply Subgroup.mem_normalizer_fintype
   intro h hh
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (SetLike.mem_coe.mp hh)
   rw [← conj_zpow]
   refine Subgroup.zpow_mem _ ?_ k
   exact mem_zpowers_of_orderOf_eq hxd ((Subgroup.mem_normalizer_iff.mp hn x).mp hxd)
-    (by rw [orderOf_conj_eq])
+    (by rw [Monster.GMS.orderOf_conj_aux])
 
 private theorem normalizer_zpowers_eq [Finite G] {T : Subgroup G} [IsCyclic T]
     (hTI : ∀ (c : G) (R : Subgroup G), R ≤ T.map (MulAut.conj c).toMonoidHom → R ≠ ⊥ →
@@ -87,7 +81,7 @@ private theorem mem_zpowers_of_cyclic_TI [Finite G] {T : Subgroup G} [IsCyclic T
     y ∈ Subgroup.zpowers x := by
   have := isCyclic_map_conj T d
   rw [normalizer_zpowers_eq hTI hx hxd,
-    CFSG.Glauberman.Dickson.MaxStructure.mem_map_conj_iff] at hy
+    ffTorus_mem_map_conj_iff] at hy
   have hyT : d⁻¹ * y * d ∈ T := by
     rcases hN _ hy with h | h
     · exact h
@@ -99,20 +93,20 @@ private theorem mem_zpowers_of_cyclic_TI [Finite G] {T : Subgroup G} [IsCyclic T
         calc w * t * (w * t) = (w * t * w⁻¹) * (w * w) * t := by group
           _ = 1 := by rw [hwinv t ht, hw2]; group
       have hord : orderOf (d⁻¹ * y * d) = 3 := by
-        have := orderOf_conj_eq d⁻¹ y
+        have := Monster.GMS.orderOf_conj_aux d⁻¹ y
         rwa [inv_inv, hy3] at this
       have hdvd := orderOf_dvd_of_pow_eq_one hsq
       rw [hord] at hdvd
       omega
   refine mem_zpowers_of_orderOf_eq hxd ?_ (by rw [hx, hy3])
-  rw [CFSG.Glauberman.Dickson.MaxStructure.mem_map_conj_iff]
+  rw [ffTorus_mem_map_conj_iff]
   exact hyT
 
 private theorem exists_mem_map_conj {T : Subgroup G} {x x₀ : G} (hx₀ : x₀ ∈ T)
     (hc : IsConj x x₀) : ∃ d : G, x ∈ T.map (MulAut.conj d).toMonoidHom := by
   obtain ⟨c, hc⟩ := isConj_iff.mp hc
   refine ⟨c⁻¹, ?_⟩
-  rw [CFSG.Glauberman.Dickson.MaxStructure.mem_map_conj_iff, inv_inv, hc]
+  rw [ffTorus_mem_map_conj_iff, inv_inv, hc]
   exact hx₀
 
 end Core

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.RootAnalysis
 public import CFSG.LinearAlgebra.DesarguesianPlanes.RootRecognition
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -153,9 +156,9 @@ theorem brauerRootRelations_of_pcore [Finite G] [IsSimpleGroup G] : BrauerRootRe
       hc02.symm).symm
   have hNodd : Odd (Nat.card N) := by
     rw [hNcard]
-    exact (odd_card_F h2).pow
+    exact (odd_card_of_two_ne_zero h2).pow
   have hcommIn : ∀ a ∈ N, ∀ b ∈ N, ⁅a, b⁆ ∈ rootX₁ φ :=
-    commutatorElement_mem_of_fixed_le (M := N) (N := rootX₁ φ) hNodd (J_mul_self hJ)
+    commutatorElement_mem_of_fixed_le (M := N) (N := rootX₁ φ) hNodd (mul_self_of_orderOf_eq_two hJ)
       (fun x hx => conj_J_mem_pcore φ N hN hNp hNall hx) hNX
       (fun n hn => commute_J_of_mem_rootX₁ hn)
       (fun x hx hxJ => mem_rootX₁_of_mem_pcore φ hZ hZodd h2 N hN hNp hx hxJ)
@@ -184,27 +187,6 @@ theorem brauerRootRelations_of_local [Finite G] [IsSimpleGroup G]
   exact ⟨Y, hY₁, hY₂,
     brauerRootRelations_of_pcore φ hZ hZodd h2 hJ hcard hcent hY₁ hY₂ N hN hNp hNall⟩
 
-omit [Finite F] in
-theorem card_SL_three [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) =
-      Nat.card F ^ 3 * (Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1) := by
-  let : Fintype F := Fintype.ofFinite F
-  have h := Matrix.card_SL_mul_card_units (n := Fin 3) (R := F)
-  rw [Matrix.card_GL_field, Nat.card_units, Fin.prod_univ_three, ← Nat.card_eq_fintype_card] at h
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one] at h
-  have hq : 2 ≤ Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  apply Nat.eq_of_mul_eq_mul_right (by omega : 0 < Nat.card F - 1)
-  rw [h]
-  have h1 : 1 ≤ Nat.card F := by omega
-  have h2' : Nat.card F ≤ Nat.card F ^ 3 := Nat.le_self_pow (by norm_num) _
-  have h3 : Nat.card F ^ 2 ≤ Nat.card F ^ 3 := Nat.pow_le_pow_right h1 (by norm_num)
-  have h4 : 1 ≤ Nat.card F ^ 3 := Nat.one_le_pow _ _ h1
-  have h5 : 1 ≤ Nat.card F ^ 2 := Nat.one_le_pow _ _ h1
-  zify [h1, h2', h3, h4, h5]
-  ring
-
 include hZ hZodd h2 hJ hcard hcent in
 theorem statedClassicalModel_of_local [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f)
@@ -212,7 +194,7 @@ theorem statedClassicalModel_of_local [Finite G] [IsSimpleGroup G]
   obtain ⟨Y, hY₁, hY₂, hR⟩ := brauerRootRelations_of_local φ hZ hZodd h2 hJ hcard hcent hnonab
   refine statedClassicalModel_of_brauerRootRelations hnonab hZ hZodd h2 hJ hY₁ hY₂ hR ?_ p f hp hf
     hF
-  rw [card_SL_three]
+  rw [card_SL_three_field]
   calc Nat.card G ≤ Nat.card G * Nat.card Z := Nat.le_mul_of_pos_right _ Nat.card_pos
     _ = _ := hcard
 

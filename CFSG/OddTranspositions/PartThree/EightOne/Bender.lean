@@ -6,9 +6,9 @@ public import CFSG.Timmesfeld.Bridge.Asc72Bender
 public import CFSG.Timmesfeld.Closure.Line3
 public import CFSG.GH74.Uniqueness.Section5Prop53
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.Timmesfeld.Opposite.Moufang
-public import CFSG.Timmesfeld.RankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,10 +21,10 @@ theorem orderOf_mul_eq_two_of_commuting_involutions
     (ht : orderOf t = 2) (hs : orderOf s = 2) (hs' : orderOf s' = 2)
     (hst : s * t = t * s) (hs't : s' * t = t * s') (hne : s ≠ s') :
     orderOf (s * s') = 2 ∧ (s * s') * t = t * (s * s') := by
-  have ht2 : t * t = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ht
-  have hs2 : s * s = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hs
-  have hs'2 : s' * s' = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hs'
-  have ht1 : t ≠ 1 := CFSG.GH74.Uniqueness.Sec128B.ne_one_of_orderOf_eq_two ht
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
+  have hs2 : s * s = 1 := mul_self_of_orderOf_eq_two hs
+  have hs'2 : s' * s' = 1 := mul_self_of_orderOf_eq_two hs'
+  have ht1 : t ≠ 1 := fendel_ne_one ht
   have hss' : s * s' = s' * s :=
     BenderType.commute_of_commute_involutions h hs2 ht2 hs'2 ht1 hst hs't
   have hsq : (s * s') * (s * s') = 1 := by
@@ -37,7 +37,7 @@ theorem orderOf_mul_eq_two_of_commuting_involutions
     have hs_inv : s = s'⁻¹ := mul_eq_one_iff_eq_inv.mp h1
     rw [inv_eq_of_mul_eq_one_right hs'2] at hs_inv
     exact hne hs_inv
-  refine ⟨CFSG.GH74.Uniqueness.Sec128B.orderOf_eq_two_of_mul_self hsq hne1, ?_⟩
+  refine ⟨orderOf_eq_two' hsq hne1, ?_⟩
   calc (s * s') * t = s * (s' * t) := by rw [mul_assoc]
     _ = s * (t * s') := by rw [hs't]
     _ = (s * t) * s' := by rw [mul_assoc]
@@ -95,11 +95,11 @@ theorem orderOf_mul_eq_three_of_isConj {L : Type*} [Group L] {a x y : L}
     (hne : ¬ Commute x y) (hmem : orderOf (x * y) ∈ ({1, 2, 3} : Set ℕ)) :
     orderOf (x * y) = 3 := by
   have hx_ord : orderOf x = 2 :=
-    (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hx).symm.trans ha
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans ha
   have hy_ord : orderOf y = 2 :=
-    (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hy).symm.trans ha
-  have hx2 : x * x = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hx_ord
-  have hy2 : y * y = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hy_ord
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hy).symm.trans ha
+  have hx2 : x * x = 1 := mul_self_of_orderOf_eq_two hx_ord
+  have hy2 : y * y = 1 := mul_self_of_orderOf_eq_two hy_ord
   have hcases : orderOf (x * y) = 1 ∨ orderOf (x * y) = 2 ∨ orderOf (x * y) = 3 := by
     simpa using hmem
   rcases hcases with h1 | h2 | h3
@@ -112,7 +112,7 @@ theorem orderOf_mul_eq_three_of_isConj {L : Type*} [Group L] {a x y : L}
   · exfalso
     apply hne
     have hsq : (x * y) ^ 2 = 1 := by rw [← h2, pow_orderOf_eq_one]
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hx2 hy2).mpr hsq
+    exact (commute_iff_sq_eq_one hx2 hy2).mpr hsq
   · exact h3
 
 theorem braid_relations_of_orderOf_mul_eq_three {L : Type*} [Group L] {a t b : L}
@@ -127,8 +127,8 @@ theorem braid_relations_of_orderOf_mul_eq_three {L : Type*} [Group L] {a t b : L
     rw [← orderOf_inv (b * t), mul_inv_rev, inv_eq_of_mul_eq_one_right hb,
       inv_eq_of_mul_eq_one_right ht]
     exact htb
-  exact ⟨CFSG.Timmesfeld.Closure.braid_of_orderOf_eq_three hb ha hba,
-    CFSG.Timmesfeld.Closure.braid_of_orderOf_eq_three hb ht hbt⟩
+  exact ⟨braid_of_orderOf_eq_three hb ha hba,
+    braid_of_orderOf_eq_three hb ht hbt⟩
 
 theorem mul_eq_and_sq_eq_of_braid {L : Type*} [Group L] {a t b : L}
     (ha : a * a = 1) (hb : b * b = 1) (hat : a * t = t * a)
@@ -200,9 +200,9 @@ theorem exists_isConj_orderOf_mul_eq_four {L : Type*} [Group L]
     (hat : a * t = t * a) (hta : t ≠ a)
     (hbraid_ab : b * a * b = a * b * a) (hbraid_tb : b * t * b = t * b * t) :
     ∃ x y : L, IsConj a x ∧ IsConj a y ∧ orderOf (x * y) = 4 := by
-  have ha2 : a * a = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ha
-  have ht2 : t * t = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ht
-  have hb2 : b * b = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hb
+  have ha2 : a * a = 1 := mul_self_of_orderOf_eq_two ha
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
+  have hb2 : b * b = 1 := mul_self_of_orderOf_eq_two hb
   have hx_sq : (a * t) * (a * t) = 1 := by
     calc (a * t) * (a * t) = a * (t * a) * t := by group
       _ = a * (a * t) * t := by rw [← hat]
@@ -214,7 +214,7 @@ theorem exists_isConj_orderOf_mul_eq_four {L : Type*} [Group L]
     calc t = t⁻¹ := (inv_eq_of_mul_eq_one_right ht2).symm
       _ = a := (eq_inv_of_mul_eq_one_left h1).symm
   have hx_ord : orderOf (a * t) = 2 :=
-    CFSG.GH74.Uniqueness.Sec128B.orderOf_eq_two_of_mul_self hx_sq hat_ne_one
+    orderOf_eq_two' hx_sq hat_ne_one
   have hxconj : IsConj a (a * t) :=
     CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isConj_of_orderOf_eq_two hL ha hx_ord
   have hyconj : IsConj a (b * a * b) := by
@@ -232,16 +232,16 @@ theorem exists_isConj_orderOf_mul_not_mem {L : Type} [Group L]
   obtain ⟨b, hbconj, hbnotcomm⟩ := exists_isConj_not_commute hL ha
   obtain ⟨n, i, e, h⟩ := isBenderGroup_iff_exists_benderType.mp hL
   obtain ⟨t, ht_ord, hat, hta⟩ := exists_involution_commute_ne_of_benderType h ha
-  have ha2 : a * a = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ha
-  have ht_sq : t * t = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ht_ord
+  have ha2 : a * a = 1 := mul_self_of_orderOf_eq_two ha
+  have ht_sq : t * t = 1 := mul_self_of_orderOf_eq_two ht_ord
   have hb_ord : orderOf b = 2 :=
-    (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hbconj).symm.trans ha
-  have hb2 : b * b = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hb_ord
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hbconj).symm.trans ha
+  have hb2 : b * b = 1 := mul_self_of_orderOf_eq_two hb_ord
   have hbt : ¬ Commute t b := by
     intro hctb
     have hcomm : b * a = a * b :=
       BenderType.commute_of_commute_involutions h (a := b) (z := t) (y := a)
-        hb2 ht_sq ha2 (CFSG.GH74.Uniqueness.Sec128B.ne_one_of_orderOf_eq_two ht_ord)
+        hb2 ht_sq ha2 (fendel_ne_one ht_ord)
         hctb.eq.symm hat
     exact hbnotcomm hcomm.symm
   have htconj : IsConj a t :=
@@ -272,10 +272,10 @@ theorem exists_two_factors_of_benderType {L : Type*} [Group L]
   have hS3 : 3 ≤ S.ncard := by
     rw [hSn]
     omega
-  have ht_sq : t * t = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ht
+  have ht_sq : t * t = 1 := mul_self_of_orderOf_eq_two ht
   obtain ⟨s₁, hs₁S, hs₁t⟩ := Set.exists_ne_of_one_lt_ncard (by omega : 1 < S.ncard) t
   have hs₁_sq : s₁ * s₁ = 1 :=
-    CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hs₁S.1
+    mul_self_of_orderOf_eq_two hs₁S.1
   have hs₂ : orderOf (s₁ * t) = 2 ∧ (s₁ * t) * t = t * (s₁ * t) :=
     orderOf_mul_eq_two_of_commuting_involutions h ht hs₁S.1 ht hs₁S.2.symm rfl hs₁t
   have hs₂t : s₁ * t ≠ t := by
@@ -283,7 +283,7 @@ theorem exists_two_factors_of_benderType {L : Type*} [Group L]
     have hs₁_one : s₁ = 1 := by
       have hconj := congrArg (fun x => x * t) hst
       simpa [mul_assoc, ht_sq] using hconj
-    exact CFSG.GH74.Uniqueness.Sec128B.ne_one_of_orderOf_eq_two hs₁S.1 hs₁_one
+    exact fendel_ne_one hs₁S.1 hs₁_one
   have hs₁s₂ : s₁ * (s₁ * t) = t := by
     calc s₁ * (s₁ * t) = (s₁ * s₁) * t := by group
       _ = t := by rw [hs₁_sq, one_mul]
@@ -344,7 +344,7 @@ theorem exists_avoiding_commuting_involution {L : Type*} [Group L]
     (hs₁ : orderOf s₁ = 2) (hst : t * s₁ = s₁ * t) (hs₁t : s₁ ≠ t) (hn3 : 3 ≤ n) :
     ∃ s₂ : L, orderOf s₂ = 2 ∧ t * s₂ = s₂ * t ∧ s₂ ≠ t ∧ s₂ ≠ s₁ ∧
       s₂ ≠ s₁ * t ∧ s₁ * s₂ ≠ t := by
-  have hs₁_sq : s₁ * s₁ = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hs₁
+  have hs₁_sq : s₁ * s₁ = 1 := mul_self_of_orderOf_eq_two hs₁
   obtain ⟨s₂, hs₂ord, hs₂comm, hs₂t, hs₂s₁, hs₂prod⟩ :=
     exists_commuting_involution_avoiding h ht hs₁ hst hs₁t hn3
   have hprod_ne_t : s₁ * s₂ ≠ t := by
@@ -370,10 +370,10 @@ theorem exists_three_factors_of_benderType {L : Type*} [Group L]
   have hS3 : 3 ≤ S.ncard := by
     rw [hSn]
     omega
-  have ht_sq : t * t = 1 := CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two ht
+  have ht_sq : t * t = 1 := mul_self_of_orderOf_eq_two ht
   obtain ⟨s₁, hs₁S, hs₁t⟩ := Set.exists_ne_of_one_lt_ncard (by omega : 1 < S.ncard) t
   have hs₁_sq : s₁ * s₁ = 1 :=
-    CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hs₁S.1
+    mul_self_of_orderOf_eq_two hs₁S.1
   obtain ⟨s₂, hs₂ord, hs₂comm, hs₂t, hs₂s₁, hs₂prod, hprod_ne_t⟩ :=
     exists_avoiding_commuting_involution h ht hs₁S.1 hs₁S.2 hs₁t hn3
   have hprod : orderOf (s₁ * s₂) = 2 ∧ (s₁ * s₂) * t = t * (s₁ * s₂) :=
@@ -399,7 +399,7 @@ theorem exists_three_factors_of_benderType {L : Type*} [Group L]
         _ = s₁ := by rw [hprod1, mul_one]
     exact hs₂s₁ hs₂s₁'
   have hprod_sq : (s₁ * s₂) * (s₁ * s₂) = 1 :=
-    CFSG.GH74.Uniqueness.Sec128B.mul_self_of_orderOf_eq_two hprod.1
+    mul_self_of_orderOf_eq_two hprod.1
   have hs₃_prod : s₁ * s₂ * s₃ = t := by
     calc s₁ * s₂ * s₃ = (s₁ * s₂) * ((s₁ * s₂) * t) := rfl
       _ = ((s₁ * s₂) * (s₁ * s₂)) * t := by group

@@ -7,6 +7,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -14,19 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Prop9
 open scoped commutatorElement
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Pure
-
-theorem card_alt5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem not_isPGroup_alt5 : ¬ IsPGroup 2 ↥(alternatingGroup (Fin 5)) := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := h.exists_card_eq
-  rw [card_alt5] at hn
-  have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
 
 theorem oTwo_of_hom_aux {X : Type} [Group X] [Finite X] {I N : Subgroup X} (hNI : N ≤ I)
     (hN : IsPGroup 2 ↥N) (φ : ↥I →* ↥(alternatingGroup (Fin 5))) (hφ : Function.Surjective φ)

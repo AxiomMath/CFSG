@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.BMRows.M11Sylow
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRows
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.KDenseP.Norton41508
 
 public section
 
@@ -25,33 +27,24 @@ open CFSG.LocalAnalysis.GLTheoremA
 section Eleven
 
 
-private theorem factorization_card_Gmat_eleven : (Nat.card Gmat).factorization 11 = 2 := by
-  have h : CFSG.Open.monsterOrder =
-      11 ^ 2 * 6677829956979445255259999214559593033105408000000000 := by
-    norm_num [CFSG.Open.monsterOrder]
-  rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, h,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem not_two_pow_seven_dvd_card_centralizer_eleven {k : Gmat} (hk : orderOf k = 11) :
     ¬ 2 ^ 7 ∣ Nat.card (Subgroup.centralizer ({k} : Set Gmat)) := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   obtain ⟨hx, hy, hxy, hx1, h3, h4, -, -⟩ := eleven_gw_facts
   have hy3 := eleven_data_facts.1
   have hrot := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.eleven_rot_fact
-    Certificates.certificate41508
+    CertificateChecks.KernelKDenseP.Norton41508.c41508
   have hc : Commute (gw gen11W0) (gw gen11W1) := hxy
   obtain ⟨g, j, hgj⟩ := exists_conj_pow_of_eleven_lines (x₃ := gw gen11W2) (x₄ := gw gen11W3) hx hy
     hxy (by rw [h3, mul_inv_cancel_right, ((hc.pow_pow 6 3).symm).eq])
     (by rw [hy3, mul_inv_cancel_right]) (by rw [h4, mul_inv_cancel_right])
-    (by rw [hrot, mul_inv_cancel_right]) hx1 factorization_card_Gmat_eleven hk
+    (by rw [hrot, mul_inv_cancel_right]) hx1 MonsterElevenFinal.factorization_Gmat_eleven hk
   have hj1 : gw gen11W0 ^ j ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hgj
     rw [hgj, orderOf_one] at hk
     norm_num at hk
-  rw [hgj, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq,
+  rw [hgj, natCard_centralizer_conj,
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq_of_prime orderOf_x11 hj1]
   exact M11.not_two_pow_seven_dvd_card_centralizer_x11
 

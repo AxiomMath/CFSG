@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HMathieuFacts
 public import Certificates.Certificate7110
 public import Certificates.Certificate7111
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -59,7 +61,7 @@ theorem code23_not_isFOneModule
     [Finite V] (hLM : IsOver L M) (h : MathieuCode23 L ⊤ ⊥) : ¬ IsFOneModule M := by
   rintro ⟨A, ⟨hAM, hA1, hAe⟩, hoff⟩
   obtain ⟨e, he⟩ := code23_std h
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨k, hk⟩ := exists_card_eq_two_pow_of_isElemAbelian (isElemAbelian2_iff.mp hAe)
   have hk4 := code23_card_le hLM h hAM hAe hk
   have hk1 : 1 ≤ k := by
@@ -106,7 +108,7 @@ theorem oddC23_case
   have hX : ∀ m < 2 ^ 11,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 11 m))) = toW 11 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 11 m)) = e'.symm (toW 11 (act s m)) := by
@@ -161,7 +163,7 @@ theorem code23_six_le_rkIdx_odd
 
 theorem code23_betaH
     [Finite V] (hLM : IsOver L M) (h : MathieuCode23 L ⊤ ⊥) : (6 : ℕ∞) ≤ betaH M := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   refine le_betaH_iff_isPGroup.mpr fun U _ hnp => ?_
   obtain ⟨p, hp, hp2, hpdvd⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ Nat.card ↥(M ⊓ centSub U) := by
     by_contra hno
@@ -175,7 +177,7 @@ theorem code23_betaH
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(M ⊓ centSub U)) p hpdvd
   have hyo : orderOf (y : MulAut V) = p := by rw [Subgroup.orderOf_coe, hy]
   have hUy : U ≤ fixV (Subgroup.zpowers (y : MulAut V)) := fun u hu =>
-    mem_fixV_zpowers_iff.mpr (mem_centSub.mp y.2.2 u hu)
+    mem_fixV_zpowers_iff_apply.mpr (mem_centSub.mp y.2.2 u hu)
   have h6 := code23_six_le_rkIdx_odd hLM h y.2.1 hp hp2 hyo
   have hle : rkIdx (fixV (Subgroup.zpowers (y : MulAut V))) ≤ rkIdx U := by
     unfold rkIdx

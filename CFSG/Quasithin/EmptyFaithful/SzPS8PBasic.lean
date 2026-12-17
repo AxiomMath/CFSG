@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 

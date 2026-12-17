@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6E26C
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6E26D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem y6e_exists_W (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5) :
   obtain ⟨ψ, hsurj, hker, hequi⟩ := y6e_psi c hH
   have := y6e_M3_comm c hF
   have hFM : c.s.fr.F ≤ M3 c.s := le_sup_right
-  have hVF : cen c.s.fr.B ≤ c.s.fr.F := y54_V_le_F hH
+  have hVF : cen c.s.fr.B ≤ c.s.fr.F := y5_V_le_F hH
   let K : Subgroup ↥c.s.fr.F := (cen c.s.fr.B).subgroupOf c.s.fr.F
   let W0 : Subgroup ↥(M3 c.s) := K.comap ψ
   have hWM : W0.map (M3 c.s).subtype ≤ M3 c.s := Subgroup.map_subtype_le W0
@@ -70,14 +71,14 @@ theorem y6e_exists_W (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5) :
   · have hker' : ψ.ker = c.s.fr.F.subgroupOf (M3 c.s) := by
       ext m
       rw [MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-    have hcard := y6e_card_map_mul_card_ker hWM hFW ψ hker'
+    have hcard := y6_card_map_mul_card_ker hWM hFW ψ hker'
     have h1 : (W0.map (M3 c.s).subtype).subgroupOf (M3 c.s) = W0 := by
       rw [← Subgroup.comap_subtype]
       exact W0.comap_map_eq_self_of_injective Subtype.coe_injective
     have h2 : W0.map ψ = K := Subgroup.map_comap_eq_self_of_surjective hsurj K
     rw [h1, h2] at hcard
     have h3 : Nat.card ↥K = 4 := by
-      rw [← y54_V_card hH]
+      rw [← y4_card_V hH]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVF).toEquiv
     rw [h3] at hcard
     omega

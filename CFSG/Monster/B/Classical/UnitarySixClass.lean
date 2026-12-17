@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Classical.UnitarySixGraph
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,10 +106,6 @@ theorem rankOneClass_eq_conj : rankOneClass = {y | IsConj (tPt (stdPt 0)) y} := 
     obtain ⟨x, rfl⟩ := isConj_iff.1 h
     exact ⟨projAct x (stdPt 0), tPt_projAct x _⟩
 
-theorem orderOf_conj_eq {G : Type*} [Group G] (x y : G) : orderOf (x * y * x⁻¹) = orderOf y := by
-  rw [← MulAut.conj_apply]
-  exact orderOf_injective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective y
-
 theorem tPt_mul_projAct (x : ProjSU) (p q : IsoPt) :
     tPt (projAct x p) * tPt (projAct x q) = x * (tPt p * tPt q) * x⁻¹ := by
   rw [tPt_projAct, tPt_projAct]
@@ -173,12 +171,12 @@ theorem orderOf_std_nonadj : orderOf (tPt (stdPt 0) * tPt (stdPt 5)) = 3 := by
 theorem orderOf_tPt_mul_adj {p q : IsoPt} (h : isoGraph.Adj p q) :
     orderOf (tPt p * tPt q) = 2 := by
   obtain ⟨g, rfl, rfl⟩ := exists_SU_smul_adj p q h
-  rw [← projAct_mk, ← projAct_mk, tPt_mul_projAct, orderOf_conj_eq, orderOf_std_adj]
+  rw [← projAct_mk, ← projAct_mk, tPt_mul_projAct, GMS.orderOf_conj_aux, orderOf_std_adj]
 
 theorem orderOf_tPt_mul_nonadj {p q : IsoPt} (hpq : p ≠ q) (h : ¬isoGraph.Adj p q) :
     orderOf (tPt p * tPt q) = 3 := by
   obtain ⟨g, rfl, rfl⟩ := exists_SU_smul_nonadj p q hpq h
-  rw [← projAct_mk, ← projAct_mk, tPt_mul_projAct, orderOf_conj_eq, orderOf_std_nonadj]
+  rw [← projAct_mk, ← projAct_mk, tPt_mul_projAct, GMS.orderOf_conj_aux, orderOf_std_nonadj]
 
 theorem commute_tPt_std : Commute (tPt (stdPt 0)) (tPt (stdPt 1)) := by
   rw [tPt_stdPt, tPt_stdPt]

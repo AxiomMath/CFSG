@@ -18,6 +18,6 @@ theorem le_normalizer_blockV (S L : Subgroup G) :
     (QuasithinUnique.Setup.characteristic_omegaOneCenterOf _))
 
 theorem isElemAbelian_blockV (S L : Subgroup G) : IsElemAbelian 2 (blockV S L) :=
-  isElemAbelian_omegaOneCenterOf _
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
 
 end CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData

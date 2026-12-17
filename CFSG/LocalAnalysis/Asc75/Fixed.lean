@@ -19,13 +19,13 @@ theorem fixedOnly_iff {H X : Subgroup G} :
   constructor
   · rintro ⟨hXH, hfix⟩
     refine ⟨hXH, fun n hn => hfix n ?_, fun g hg => ⟨g, hfix g hg, rfl⟩⟩
-    rw [conjugate_of_mem_normalizer hn]
+    rw [Quasithin.SteinbergBS.conjugate_of_mem_normalizer hn]
     exact hXH
   · rintro ⟨hXH, hN, hfus⟩
     refine ⟨hXH, fun g hg => ?_⟩
     obtain ⟨h, hh, hgh⟩ := hfus g hg
     have hn : g * h⁻¹ ∈ Subgroup.normalizer (X : Set G) := by
-      refine mem_normalizer_of_conjugate_eq ?_
+      refine LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_
       rw [conjugate_mul, hgh, conjugate_inv_conjugate]
     have := hN hn
     have e : g = (g * h⁻¹) * h := by group
@@ -36,7 +36,7 @@ theorem FixedOnly.le {H X : Subgroup G} (h : FixedOnly H X) : X ≤ H := h.1
 
 theorem FixedOnly.mono {H X X' : Subgroup G} (h : FixedOnly H X') (hX' : X' ≤ X) (hXH : X ≤ H) :
     FixedOnly H X :=
-  ⟨hXH, fun g hg => h.2 g ((conjugate_mono hX' g).trans hg)⟩
+  ⟨hXH, fun g hg => h.2 g ((LocalAnalysis.GorensteinLyons.conjugate_mono_wc hX' g).trans hg)⟩
 
 @[expose] def FixedOnlyElt (H : Subgroup G) (a : G) : Prop :=
   a ∈ H ∧ ∀ g : G, g⁻¹ * a * g ∈ H → g ∈ H
@@ -47,10 +47,10 @@ theorem fixedOnlyElt_iff_zpowers {H : Subgroup G} {a : G} :
     intro g
     constructor
     · intro h
-      have : g⁻¹ * a * g ∈ conjugate (Subgroup.zpowers a) g := conj_mem_conjugate (Subgroup.mem_zpowers a) g
+      have : g⁻¹ * a * g ∈ conjugate (Subgroup.zpowers a) g := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_zpowers a) g
       exact h this
     · intro h x hx
-      rw [mem_conjugate_iff] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx
       have : x = (g⁻¹ * a * g) ^ k := by
         have e : (g⁻¹ * a * g) ^ k = g⁻¹ * a ^ k * g := by

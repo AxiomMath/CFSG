@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -78,7 +79,7 @@ private theorem mulHom_injective (h : SwapShape t Sg V) : Function.Injective (mu
   rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
   exact h.inf_eq
 
-private theorem exists_mul_of_mem_centralizer (h : SwapShape t Sg V) {c : X}
+public theorem exists_mul_of_mem_centralizer (h : SwapShape t Sg V) {c : X}
     (hc : c ∈ centralizer ({t} : Set X)) : ∃ v ∈ V, ∃ s ∈ Sg, c = v * s := by
   have hc' : c ∈ (mulHom h).range := by
     rw [mulHom_range h, ← h.cent_eq]
@@ -120,19 +121,6 @@ theorem card_centralizer (h : SwapShape t Sg V) : Nat.card (centralizer ({t} : S
 theorem commutator_sg_le_centralizer (h : SwapShape t Sg V) :
     ⁅Sg, Sg⁆ ≤ centralizer ({t} : Set X) :=
   (Subgroup.commutator_le_self Sg).trans h.sg_le_centralizer
-
-private theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {z₁ z₂ a b : G}
-    (h₁a : Commute z₁ a) (h₁b : Commute z₁ b) (h₂a : Commute z₂ a) (h₂b : Commute z₂ b)
-    (h₁₂ : Commute z₁ z₂) : ⁅z₁ * a, z₂ * b⁆ = ⁅a, b⁆ := by
-  have hcomm : ∀ {z : G}, Commute z a → Commute z b → Commute z ⁅a, b⁆ := by
-    intro z hza hzb
-    rw [commutatorElement_def]
-    exact ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have h2 : ⁅a, z₂ * b⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj, h₂a.symm.commutator_eq, one_mul,
-      (hcomm h₂a h₂b).mul_inv_cancel]
-  rw [commutatorElement_mul_left_eq_conj_mul, h2, (h₁₂.mul_right h₁b).commutator_eq, mul_one,
-    (hcomm h₁a h₁b).mul_inv_cancel]
 
 private noncomputable def commutatorEquivAlt (h : SwapShape t Sg V) :
     (⁅Sg, Sg⁆ : Subgroup X) ≃* alternatingGroup (Fin 8) := by

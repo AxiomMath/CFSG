@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245NaturalSC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Natural
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +49,7 @@ theorem natural_Lin2 {R H L : Subgroup G}
   have hXN : X ≤ normalizer (L : Set G) := sup_le Subgroup.le_normalizer hBN
   have hXU : X ≤ normalizer (U : Set G) := sup_le (C1.le_normalizer_blockU L) hBU
   have hQX : B ⊓ centralizer (U : Set G) = pCoreOf 2 X := baum_inf_centralizer_eq hLsh hB2 hBN hBsyl
-  have hUL : U ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : U ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hUB : U ≤ B := hBsyl.le_of_normalizes (hUL.trans hLX) hXU (C1.isPGroup_blockU hLsh)
   have hXQ : X ≤ normalizer ((pCoreOf 2 X : Subgroup G) : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X
@@ -59,7 +65,7 @@ theorem natural_Lin2 {R H L : Subgroup G}
   set T := B ⊓ L with hTdef
   obtain ⟨hR1, hR2', hR3, hR4, hR5, k, hkL, hkgen⟩ :=
     lin2_module_facts hLsh (by omega) hlinL hTsyl
-  have hQT : blockQ L ≤ T := hTsyl.le_of_normalizes (C1.blockQ_le L) (C1.le_normalizer_blockQ L)
+  have hQT : blockQ L ≤ T := hTsyl.le_of_normalizes (Setup.Campbell.blockQ_le_self L) (C1.le_normalizer_blockQ L)
     (C1.blockQ_isPGroup L)
   have hTB : T ≤ B := inf_le_left
   have hBTQ : B = T ⊔ Q := by
@@ -70,7 +76,7 @@ theorem natural_Lin2 {R H L : Subgroup G}
   have hTQ : T ≤ normalizer (Q : Set G) := fun t ht => by
     rw [hQX]; exact hXQ (hLX (hTL ht))
   have hdecomp : ∀ y ∈ B, ∃ t ∈ T, ∃ c ∈ Q, y = t * c := fun y hy =>
-    C5.mem_sup_of_le_normalizer hTQ (hBTQ ▸ hy)
+    mem_sup_of_normalizer hTQ (hBTQ ▸ hy)
   have hQcomm : ∀ c ∈ Q, ∀ u ∈ U, u * c = c * u := fun c hc u hu =>
     Subgroup.mem_centralizer_iff.mp hc.2 u hu
   have hQTeq : Q ⊓ T = blockQ L := by
@@ -134,8 +140,8 @@ theorem natural_Lin2 {R H L : Subgroup G}
   have hR1struct : C5.Rank1 B Q U (U ⊓ centralizer (T : Set G)) (2 ^ n) :=
     { U_le_Q := hUQ
       Q_le_B := hQB
-      B_le_normQ := fun _ hb => C5.mem_normalizer_inf (Subgroup.le_normalizer hb)
-        (C5.mem_normalizer_centralizer (hBU hb))
+      B_le_normQ := fun _ hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+        (mem_normalizer_centralizer_of_mem (hBU hb))
       B_le_normU := hBU
       Q_eq := rfl
       W_le_U := inf_le_left
@@ -172,14 +178,14 @@ theorem natural_Lin2 {R H L : Subgroup G}
         have := C5.conjSubgroup_mono hQUt k
         rw [C5.conjSubgroup_eq_self hcQ, C5.conjSubgroup_normalizer] at this
         exact this hg
-      exact C1.mem_normalizer_sup (hQUt hg) h2
+      exact mem_normalizer_sup' (hQUt hg) h2
     exact le_of_le_sup_isPGroup hLsh hQ2 hQΛ hLΛQ
   have hSC : ∀ r ∈ R, (∀ b ∈ B, r * b * r⁻¹ * b⁻¹ ∈ pCoreOf 2 H) →
       r ∈ B ⊔ pCoreOf 2 H := by
     intro r hr hcr
     have hHN : H ≤ normalizer (L : Set G) := hHLR ▸ sup_le Subgroup.le_normalizer hRN
     have hHpow : ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun g hg =>
-      C1.exists_pow_mem_of_mem_sup hR2 hRN (hHLR ▸ hg)
+      exists_pow_mem hR2 hRN (hHLR ▸ hg)
     have hC111 : H ⊓ centralizer (U : Set G) = pCoreOf 2 H :=
       C1.inf_centralizer_blockU_eq hLsh (hHLR ▸ le_sup_left) hHN hHpow
     have hPR : pCoreOf 2 H ≤ R := hmin.1.pCoreOf_le
@@ -190,7 +196,7 @@ theorem natural_Lin2 {R H L : Subgroup G}
       refine le_antisymm (fun g hg => ?_) (fun g hg => ⟨hPR hg, hPC hg⟩)
       have : g ∈ H ⊓ centralizer (U : Set G) := ⟨hmin.1.le hg.1, hg.2⟩
       rwa [hC111] at this
-    obtain ⟨m, hm⟩ := C1.exists_pow_eq_one_of_isPGroup hR2 hr
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hR2 hr
     have hcomm' : ∀ t ∈ T, ∀ u ∈ U, (r * t * r⁻¹) * u * (r * t * r⁻¹)⁻¹ = t * u * t⁻¹ := by
       intro t ht u hu
       have hc : r * t * r⁻¹ * t⁻¹ ∈ pCoreOf 2 H := hcr t (hTB ht)

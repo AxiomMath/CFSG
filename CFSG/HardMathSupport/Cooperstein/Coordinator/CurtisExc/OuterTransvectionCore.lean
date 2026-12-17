@@ -43,6 +43,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -53,19 +55,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
 section Core
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by revert c; decide
-
-theorem vec_add_self (x : V) : x + x = 0 := by
-  have : (1 + 1 : ZMod 2) = 0 := by decide
-  calc x + x = ((1 : ZMod 2) + 1) • x := by rw [add_smul, one_smul]
-    _ = 0 := by rw [this, zero_smul]
-
-theorem vec_neg_eq (x : V) : -x = x := by
-  have := vec_add_self x
-  exact neg_eq_of_add_eq_zero_right this
-
-theorem vec_sub_eq (x y : V) : x - y = x + y := by rw [sub_eq_add_neg, vec_neg_eq]
 
 abbrev opA (t : (Module.End (ZMod 2) V)ˣ) : Module.End (ZMod 2) V := (t : Module.End (ZMod 2) V) - 1
 
@@ -78,17 +67,17 @@ theorem unit_inv_apply (g : (Module.End (ZMod 2) V)ˣ) (v : V) : g⁻¹.val (g.v
   rwa [mul_apply_eq_comp, one_apply_eq_self] at this
 
 theorem opA_apply (t : (Module.End (ZMod 2) V)ˣ) (v : V) : opA t v = t.val v + v := by
-  simp [opA, vec_sub_eq]
+  simp [opA, sub_V]
 
 theorem opA_sq (t : (Module.End (ZMod 2) V)ˣ) (ht : t * t = 1) (v : V) : opA t (opA t v) = 0 := by
   have h : t.val (t.val v) = v := by
     have := congrArg (fun x : (Module.End (ZMod 2) V)ˣ => x.val v) ht
     simpa [mul_apply_eq_comp] using this
   rw [opA_apply, opA_apply, map_add, h]
-  have := vec_add_self (t.val v)
-  have h2 := vec_add_self v
+  have := add_self_V (t.val v)
+  have h2 := add_self_V v
   calc v + t.val v + (t.val v + v) = (v + v) + (t.val v + t.val v) := by abel
-    _ = 0 := by rw [vec_add_self, vec_add_self, add_zero]
+    _ = 0 := by rw [add_self_V, add_self_V, add_zero]
 
 
 theorem inv_iff (x : (Module.End (ZMod 2) V)ˣ) :
@@ -104,11 +93,11 @@ theorem inv_iff (x : (Module.End (ZMod 2) V)ˣ) :
     have e : x.val (x.val v) + x.val v + (x.val v + v) = x.val (x.val v) + v := by
       calc x.val (x.val v) + x.val v + (x.val v + v) =
             x.val (x.val v) + (x.val v + x.val v) + v := by abel
-        _ = _ := by rw [vec_add_self, add_zero]
+        _ = _ := by rw [add_self_V, add_zero]
     rw [e] at h1
     have h2 : x.val (x.val v) = v := by
       have := congrArg (fun y => y + v) h1
-      simpa [add_assoc, vec_add_self] using this
+      simpa [add_assoc, add_self_V] using this
     simpa [mul_apply_eq_comp] using h2
 
 def TvW (t : (Module.End (ZMod 2) V)ˣ) (w : V) : Prop :=
@@ -163,7 +152,7 @@ theorem finrank_range_opA_le [Finite V] {s : (Module.End (ZMod 2) V)ˣ} {w : V} 
 
 
 theorem app_eq (t : (Module.End (ZMod 2) V)ˣ) (v : V) : t.val v = opA t v + v := by
-  rw [opA_apply, add_assoc, vec_add_self, add_zero]
+  rw [opA_apply, add_assoc, add_self_V, add_zero]
 
 theorem pair_ne [Finite V] {L : Subgroup (Module.End (ZMod 2) V)ˣ}
     (hrank : ∀ x ∈ L, x ≠ 1 → x * x = 1 → 5 ≤ Module.finrank (ZMod 2) ↥(LinearMap.range (opA x)))
@@ -182,7 +171,7 @@ theorem pair_ne [Finite V] {L : Subgroup (Module.End (ZMod 2) V)ˣ}
     rw [app_eq t v, map_add, app_eq s (opA t v), app_eq s v]
     calc opA s (opA t v) + opA t v + (opA s v + v) + v =
           (opA s (opA t v) + opA t v + opA s v) + (v + v) := by abel
-      _ = opA s v + opA t v + opA s (opA t v) := by rw [vec_add_self, add_zero]; abel
+      _ = opA s v + opA t v + opA s (opA t v) := by rw [add_self_V, add_zero]; abel
   have hxx : ∀ v, opA (s * t) (opA (s * t) v) = opA s (opA t v) := by
     intro v
     rw [hx (opA (s * t) v), hx v]
@@ -203,10 +192,10 @@ theorem pair_ne [Finite V] {L : Subgroup (Module.End (ZMod 2) V)ˣ}
           _ = (opA (s * t) (opA (s * t) v) + opA (s * t) v) + (opA (s * t) v + v) := by
               rw [map_add]
           _ = opA s (opA t v) + (opA (s * t) v + opA (s * t) v) + v := by rw [hxx]; abel
-          _ = opA s (opA t v) + v := by rw [vec_add_self, add_zero]
+          _ = opA s (opA t v) + v := by rw [add_self_V, add_zero]
       rw [opA_apply]
       simp only [Units.val_mul, mul_apply_eq_comp] at h2 ⊢
-      rw [h2, add_assoc, vec_add_self, add_zero]
+      rw [h2, add_assoc, add_self_V, add_zero]
     have hyinv : ((s * t) * (s * t)) * ((s * t) * (s * t)) = 1 :=
       (inv_iff _).2 fun v => by rw [hy, hy, hBA, map_zero]
     have hyne : (s * t) * (s * t) ≠ 1 := by
@@ -214,7 +203,7 @@ theorem pair_ne [Finite V] {L : Subgroup (Module.End (ZMod 2) V)ˣ}
       apply hv₀
       have := hy v₀
       rw [h, opA_apply] at this
-      simpa [vec_add_self] using this.symm
+      simpa [add_self_V] using this.symm
     have hrk : Module.finrank (ZMod 2) ↥(LinearMap.range (opA ((s * t) * (s * t)))) ≤ 1 := by
       refine le_trans (Submodule.finrank_mono ?_) hAr
       rintro _ ⟨v, rfl⟩
@@ -414,7 +403,7 @@ theorem outer_transvection_core [Finite V] {L : Subgroup (Module.End (ZMod 2) V)
       simp only [Units.val_mul, mul_apply_eq_comp]
       rw [hts, map_add, map_smul, hsw, hsu, smul_add]
       calc m • w s + m • w t + (m • w s + u) = (m • w s + m • w s) + m • w t + u := by abel
-        _ = m • w t + u := by rw [vec_add_self, zero_add]
+        _ = m • w t + u := by rw [add_self_V, zero_add]
     have hm0 : m • w t = 0 := by
       have := hx2.symm.trans hx
       simpa using this

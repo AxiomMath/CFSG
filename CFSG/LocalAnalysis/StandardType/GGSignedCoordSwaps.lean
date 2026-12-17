@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordBlocks
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordConj
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordReflGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,50 +15,6 @@ open scoped BigOperators
 
 variable {n p : ℕ}
 
-private theorem prod_toAdd_permAut_coord (σ : Equiv.Perm (Fin n))
-    (f : Fin n → Multiplicative (ZMod p)) :
-    ∏ i, toAdd (permAut σ f i) = ∏ i, toAdd (f i) := by
-  have h : (fun i => toAdd (permAut σ f i)) = fun i => toAdd (f (σ⁻¹ i)) := by
-    funext i
-    rw [permAut_apply, Function.comp_apply]
-  rw [h]
-  exact Equiv.prod_comp σ⁻¹ (fun i => toAdd (f i))
-
-private theorem prod_toAdd_sgnAut_coord (i : Fin n) (f : Fin n → Multiplicative (ZMod p)) :
-    ∏ j, toAdd (sgnAut i f j) = -∏ j, toAdd (f j) := by
-  rw [← Finset.mul_prod_erase Finset.univ (fun j => toAdd (sgnAut i f j))
-      (Finset.mem_univ i),
-    ← Finset.mul_prod_erase Finset.univ (fun j => toAdd (f j)) (Finset.mem_univ i)]
-  have h : ∏ j ∈ Finset.univ.erase i, toAdd (sgnAut i f j) =
-      ∏ j ∈ Finset.univ.erase i, toAdd (f j) := by
-    refine Finset.prod_congr rfl fun j hj => ?_
-    rw [sgnAut_apply, Function.update_of_ne (Finset.ne_of_mem_erase hj)]
-  rw [h, sgnAut_apply, Function.update_self, toAdd_inv]
-  ring
-
-private theorem sgnAut_inv (i : Fin n) :
-    (sgnAut i : MulAut (Fin n → Multiplicative (ZMod p)))⁻¹ = sgnAut i :=
-  inv_eq_of_mul_eq_one_right (by simpa [sq] using sgnAut_sq i)
-
-private theorem negTrans_mem_coordProdStab_coord (a b : Fin n) :
-    sgnAut a * permAut (Equiv.swap a b) * (sgnAut a)⁻¹ ∈ coordProdStab n p := by
-  intro f
-  rw [sgnAut_inv, MulAut.mul_apply, MulAut.mul_apply,
-    prod_toAdd_sgnAut_coord a (permAut (Equiv.swap a b) (sgnAut a f)),
-    prod_toAdd_permAut_coord (Equiv.swap a b) (sgnAut a f),
-    prod_toAdd_sgnAut_coord a f]
-  ring
-
-private theorem prod_toAdd_of_signedPerm_coord {u : MulAut (Fin n → Multiplicative (ZMod p))}
-    {π : Equiv.Perm (Fin n)} {ε : Fin n → ZMod p}
-    (hu : ∀ f i, toAdd (u f (π i)) = ε i * toAdd (f i))
-    (f : Fin n → Multiplicative (ZMod p)) :
-    ∏ i, toAdd (u f i) = (∏ i, ε i) * ∏ i, toAdd (f i) := by
-  rw [← Equiv.prod_comp π (fun i => toAdd (u f i))]
-  rw [show ∏ i, toAdd (u f (π i)) = ∏ i, ε i * toAdd (f i) from
-    Finset.prod_congr rfl fun i _ => hu f i]
-  exact Finset.prod_mul_distrib
-
 private theorem diagAut_mul (d e : Fin n → ZMod p) (hd : ∀ i, d i * d i = 1)
     (he : ∀ i, e i * e i = 1) (hde : ∀ i, (d i * e i) * (d i * e i) = 1) :
     diagAut d hd * diagAut e he = diagAut (fun i => d i * e i) hde := by
@@ -66,17 +23,9 @@ private theorem diagAut_mul (d e : Fin n → ZMod p) (hd : ∀ i, d i * d i = 1)
   rw [MulAut.mul_apply, diagAut_apply, diagAut_apply, diagAut_apply, toAdd_ofAdd,
     mul_assoc]
 
-private theorem diagAut_mul_self (d : Fin n → ZMod p) (hd : ∀ i, d i * d i = 1) :
-    diagAut d hd * diagAut d hd = 1 := by
-  refine MulEquiv.ext fun f => ?_
-  funext i
-  rw [MulAut.mul_apply, diagAut_apply, diagAut_apply, toAdd_ofAdd, ← mul_assoc, hd i,
-    one_mul, ofAdd_toAdd]
-  rfl
-
 private theorem diagAut_inv (d : Fin n → ZMod p) (hd : ∀ i, d i * d i = 1) :
     (diagAut d hd)⁻¹ = diagAut d hd :=
-  inv_eq_of_mul_eq_one_right (diagAut_mul_self d hd)
+  inv_eq_of_mul_eq_one_right (TypeDDatum.tbD3_diagAut_mul_self d hd)
 
 private theorem diagAut_one :
     diagAut (fun _ : Fin n => (1 : ZMod p)) (fun _ => one_mul 1) = 1 := by
@@ -249,15 +198,6 @@ private theorem sign_mul_eq_of_signs {d : Fin n → ZMod p}
     d a * d b = 1 ∨ d a * d b = -1 := by
   rcases hsign a with ha | ha <;> rcases hsign b with hb | hb <;> rw [ha, hb] <;> norm_num
 
-private theorem permAut_conj_sgnAut_coord (σ : Equiv.Perm (Fin n)) (i : Fin n) :
-    (permAut σ : MulAut (Fin n → Multiplicative (ZMod p))) * sgnAut i * (permAut σ)⁻¹ =
-      sgnAut (σ i) := by
-  have h := IsSignedPerm.mul_sgnAut (u := permAut σ) (π := σ) (ε := fun _ => (1 : ZMod p))
-    (fun f j => by simp [permAut_apply]) i
-  calc permAut σ * sgnAut i * (permAut σ)⁻¹
-      = sgnAut (σ i) * permAut σ * (permAut σ)⁻¹ := by rw [h]
-    _ = sgnAut (σ i) := by rw [mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem diagAut_conj_permAut_swap_mem_coordProdStab (d : Fin n → ZMod p)
     (hd : ∀ i, d i * d i = 1) {a b : Fin n} (hab : a ≠ b) :
     diagAut d hd * permAut (Equiv.swap a b) * (diagAut d hd)⁻¹ ∈ coordProdStab n p := by
@@ -278,7 +218,7 @@ private theorem diagAut_conj_permAut_swap_mem_coordProdStab (d : Fin n → ZMod 
       · rw [Equiv.swap_apply_of_ne_of_ne hia hib, hc]
         simp [hia, hib]
   intro f
-  rw [prod_toAdd_of_signedPerm_coord hu f]
+  rw [prod_toAdd_of_isSignedPerm hu f]
   have hcc : c * c = 1 := by
     rw [hc, mul_mul_mul_comm, hd a, hd b, one_mul]
   have hprod : ∏ i, (if i = a ∨ i = b then c else (1 : ZMod p)) = 1 := by
@@ -542,7 +482,7 @@ private theorem negTrans_conj_sgnAut {i0 k : Fin n} :
       sgnAut k * sgnAut i0 := sgnAut_mul_comm i0 k
   have hconjP : (permAut (Equiv.swap i0 k) : MulAut (Fin n → Multiplicative (ZMod p))) *
       sgnAut k * (permAut (Equiv.swap i0 k))⁻¹ = sgnAut i0 := by
-    rw [permAut_conj_sgnAut_coord (Equiv.swap i0 k) k, Equiv.swap_apply_right]
+    rw [TypeDDatum.tbD_permAut_conj_sgnAut (Equiv.swap i0 k) k, Equiv.swap_apply_right]
   rw [hinv]
   calc (sgnAut i0 * permAut (Equiv.swap i0 k) * sgnAut i0) * sgnAut k *
       (sgnAut i0 * permAut (Equiv.swap i0 k) * sgnAut i0)⁻¹
@@ -570,7 +510,7 @@ theorem sgnAut_mem_bCoordinateBlock_sup_of_hasSignedSwap
     Subgroup.mem_sup_left (S := bCoordinateBlock n p i0) (T := Γ) hsk'
   have hconjP : (permAut (Equiv.swap i0 k) : MulAut (Fin n → Multiplicative (ZMod p))) *
       sgnAut k * (permAut (Equiv.swap i0 k))⁻¹ = sgnAut i0 := by
-    rw [permAut_conj_sgnAut_coord (Equiv.swap i0 k) k, Equiv.swap_apply_right]
+    rw [TypeDDatum.tbD_permAut_conj_sgnAut (Equiv.swap i0 k) k, Equiv.swap_apply_right]
   rcases h with hP | hN
   · have hmem : permAut (Equiv.swap i0 k) * sgnAut k * (permAut (Equiv.swap i0 k))⁻¹ ∈
         bCoordinateBlock n p i0 ⊔ Γ :=
@@ -598,7 +538,7 @@ theorem sgnAut_mem_aPermutationFull_sup {Γ : Subgroup (MulAut (Fin n → Multip
       Subgroup.subset_closure ⟨m, k, Ne.symm hk, rfl⟩
     have hconj : (permAut (Equiv.swap m k) : MulAut (Fin n → Multiplicative (ZMod p))) *
         sgnAut m * (permAut (Equiv.swap m k))⁻¹ = sgnAut k := by
-      rw [permAut_conj_sgnAut_coord (Equiv.swap m k) m, Equiv.swap_apply_left]
+      rw [TypeDDatum.tbD_permAut_conj_sgnAut (Equiv.swap m k) m, Equiv.swap_apply_left]
     have hmem : permAut (Equiv.swap m k) * sgnAut m * (permAut (Equiv.swap m k))⁻¹ ∈
         aPermutationFull n p ⊔ Γ :=
       Subgroup.mul_mem _
@@ -627,8 +567,8 @@ theorem IsSignedBlockOn.le_coordProdStab_or {I : Finset (Fin n)}
   · refine Or.inl ?_
     refine (Subgroup.closure_le _).mpr ?_
     rintro r (⟨a, -, b, -, -, rfl⟩ | ⟨a, -, b, -, -, rfl⟩)
-    · exact fun f => prod_toAdd_permAut_coord (Equiv.swap a b) f
-    · exact negTrans_mem_coordProdStab_coord a b
+    · exact fun f => prod_toAdd_permAut (Equiv.swap a b) f
+    · exact negTrans_mem_coordProdStab a b
   · refine Or.inl ?_
     rw [aPermutationOn, MonoidHom.map_closure]
     refine (Subgroup.closure_le _).mpr ?_

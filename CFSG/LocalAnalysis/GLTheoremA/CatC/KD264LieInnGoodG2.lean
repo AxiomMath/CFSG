@@ -10,6 +10,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousG2
 public import CFSG.LocalAnalysis.GL83PartI.I713.ExceptionalOuter
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Bridge
 public import CFSG.HardMathSupport.Lang.Proving.SLTwoThreePrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -101,7 +103,7 @@ theorem perfectCentralizerPlanes_adjointGroup_G2_of_dvd_add_one {p : ℕ} (hp : 
         ← Nat.dvd_iff_mod_eq_zero]
       exact even_iff_two_dvd.mp heven
     have : CharP K 2 := h2 ▸ ringChar.charP K
-    obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := K)
+    obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := K)
     let : Field K₂ := hF₂
     let : Finite K₂ := hfin₂
     let : Algebra K K₂ := hAlg
@@ -182,7 +184,7 @@ theorem perfectCentralizerPlanes_cat_G2 (q : TauCeti.PrimePower)
     · have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
       by_cases hdvd : p ∣ Nat.card K ^ 2 - 1
       · have hfac : p ∣ (Nat.card K - 1) * (Nat.card K + 1) := by
-          rwa [CFSG.RankThree.PartOne.K128.sq_sub_one_eq (Nat.card K)
+          rwa [sq_sub_one (Nat.card K)
             (Nat.card_pos (α := K))] at hdvd
         rcases hp.dvd_mul.mp hfac with hsub | hadd
         · exact perfectCentralizerPlanes_of_conj_into_torus hp hp2 hsub

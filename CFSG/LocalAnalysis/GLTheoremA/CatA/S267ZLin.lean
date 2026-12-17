@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSLDescent
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
 import CFSG.LieType.SeitzGeneration.OutdiagScope
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentI
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
 variable {K : Type} [Field K] [Finite K]
-
-private theorem natCast_eq_one_iff_dvd {p n : ℕ} (hn : 1 ≤ n) :
-    ((n : ℕ) : ZMod p) = 1 ↔ p ∣ n - 1 := by
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hn, Nat.cast_one, sub_eq_zero]
 
 private theorem exists_lam {p : ℕ} (hp : p.Prime) {σ : K ≃+* K}
     (hK0 : p ∣ Nat.card (semilinearFixedSubfield σ) - 1)

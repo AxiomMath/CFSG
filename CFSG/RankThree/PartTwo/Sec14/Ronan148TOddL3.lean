@@ -16,6 +16,7 @@ import CFSG.ClassicalGroups.Unitary.Finite
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bOrd
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -38,7 +39,7 @@ theorem nonempty_projSL_of_statedClassicalModel {G : Type} [Group G] {n p f : �
     (CFSG.Adapters.RankTwoModelTransports.glCongr φ)
     (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSL φ n)
     (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars φ)
-    (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL n _))⟩
+    (PGLModel.projImage_statedSL n _))⟩
 
 theorem nonempty_projSU_of_statedClassicalModel {G : Type} [Group G] {n p f : ℕ} [Fact p.Prime]
     (h : StatedClassicalModel G .PSU n p f) : Nonempty (G ≃* projSU n p f) := by
@@ -162,7 +163,7 @@ theorem diagSU_mem_SU (σ : K ≃+* K) (hσ : ∀ x, σ (σ x) = x) (l : Kˣ) : 
   · rw [coe_diagSU, det_diagonal, Fin.prod_univ_three]
     simp
     field_simp
-  · rw [coe_diagSU, SubgroupLists.antidiag_three]
+  · rw [coe_diagSU, QuasithinUnique.Setup.Family.antidiag_three']
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [conjTr, Matrix.mul_apply, Fin.sum_univ_three, diagonal, hσ, map_div₀, map_inv₀]
@@ -395,7 +396,7 @@ theorem exists_three_square_psu3_three {K : Type} [Field K] [Finite K] [CharP K 
 theorem le_of_pow_dvd_card {X : Type} [Group X] {p e f : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (hiso : Sec4.IsoLThreePi X p e) (h : p ^ (3 * f) ∣ Nat.card X) : f ≤ e := by
   have hp : p.Prime := Fact.out
-  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have hc := Sec13.card_projImage_slPi_mul_three hF hq
   rw [← Nat.card_congr φ.toEquiv] at hc
   set q := p ^ e with hqdef
@@ -461,12 +462,12 @@ theorem oddL3U3 : OddL3U3 := by
   have hp : p.Prime := Fact.out
   obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := exists_slPi_quotient he hiso
   have := hF.finite
-  have := charP_of_piField hF
+  have := PiField.charP hF
   set H := slPi π 3 (p ^ e) F with hH
   have hdet : ∀ x ∈ H, (x : Matrix (Fin 3) (Fin 3) F).det = 1 := fun x hx =>
     det_eq_one_of_mem_slPi hF hx
   have hZ3 : ∀ z ∈ Subgroup.center H, z ^ 3 = 1 := fun z hz =>
-    pow_three_eq_one_of_mem_center_slPi hF hq hz
+    Sec4.pow_three_eq_one_of_mem_center hF hq hz
   have hp3 : p ≠ 3 := by
     rintro rfl
     have : (3 ^ e) % 3 = 0 := by

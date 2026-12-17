@@ -43,7 +43,7 @@ theorem step2 [Finite G] (hB : B3Facts H M S) (hBl : B3Block H M S) (hN : NatFac
   have hFL := stab_le_normalizer_Cv x
   have hRn : stab α ≤ Subgroup.normalizer ((Vn x ⊓ Vn y : Subgroup G) : Set G) :=
     hBl.vn_inf_normal y α x hxy.symm hvα hxα.symm hαy
-  obtain ⟨a, haY, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hBl.not_vn_le_qv y x hy hdist')
+  obtain ⟨a, haY, haQ⟩ := not_le_iff_exists_mem_notMem.mp (hBl.not_vn_le_qv y x hy hdist')
   have haF : a ∈ stab x := hBl.vn_le_stab y x hdist'.le haY
   have ha2 : a ^ 2 ∈ cSecIn (stab x) (Cv x) (Vn x) := by
     rw [hcsec, (hBl.elemAbelian_vn y).2 a haY]
@@ -51,10 +51,10 @@ theorem step2 [Finite G] (hB : B3Facts H M S) (hBl : B3Block H M S) (hN : NatFac
   have h4 := hN.inv4 (stab x) (Cv x) (Vn x) hnat (Cv_le_Vn x) a haF (by rw [hcsec]; exact haQ) ha2
   have hR4 : (Cv x).relIndex (Vn x ⊓ Vn y ⊔ Cv x) = 4 :=
     N37.relIndex_sup_eq_four (Cv_le_Vn x) hXF hFL inf_le_left inf_le_right
-      (fun u hu w hw => elemAbelian_comm (hBl.elemAbelian_vn y) hu hw) haY haF
+      (fun u hu w hw => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hBl.elemAbelian_vn y) hu hw) haY haF
       (hBl.comm_vn_vn x y hdist) (hN.card16 _ _ _ hnat) h4
   have hnorm : stab α ⊓ stab x ≤ Subgroup.normalizer ((Vn x ⊓ Vn y ⊔ Cv x : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (inf_le_left.trans hRn) (inf_le_right.trans hFL)
+    A1a.le_normalizer_sup (inf_le_left.trans hRn) (inf_le_right.trans hFL)
   have hl2 := hN.l2 (stab x) (Cv x) (Vn x) (stab α ⊓ stab x) hnat
     (sylow_inf_stab hB.amalgam hxα) (Vn x ⊓ Vn y ⊔ Cv x) le_sup_right
     (sup_le inf_le_left (Cv_le_Vn x)) hnorm hR4

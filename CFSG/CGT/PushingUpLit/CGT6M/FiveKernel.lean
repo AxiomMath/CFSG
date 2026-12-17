@@ -9,17 +9,8 @@ public import CFSG.Open.StatedAPI
 public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveYSide
 public import CFSG.CGT.PushingUpLit.Statements
-public import CFSG.Foundations
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -41,11 +32,15 @@ public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -77,17 +72,13 @@ theorem not_five_dvd_card_ker_psl2_25 (π : L →* Q) (hπ : Function.Surjective
     (psl_two_sylow_kernel_eq_bot (p := 5) (f := 2) (by norm_num) hK' (by norm_num) π'
       ((pslEquiv K).symm.surjective.comp (e.surjective.comp hπ)) (hker ▸ hK) Cp)
 
-theorem det_eq_one_of_mem_statedSL_five {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    (h : g ∈ StatedSL n K) : (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL h
-
 theorem statedSL_three_five_mk_injective {K : Type} [Field K] [Finite K] (hK : Nat.card K = 5) :
     Function.Injective
       (QuotientGroup.mk' ((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K))) := by
   rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
   refine (Subgroup.eq_bot_iff_forall _).mpr fun g hg => ?_
   obtain ⟨r, hr⟩ := Subgroup.mem_subgroupOf.mp hg
-  have hdet := det_eq_one_of_mem_statedSL_five g.2
+  have hdet := Open.StatedAPI.det_of_mem_statedSL g.2
   rw [← hr] at hdet
   have hr3 : r ^ 3 = 1 := by
     apply Units.ext

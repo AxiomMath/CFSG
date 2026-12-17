@@ -42,7 +42,7 @@ theorem exists_proper_sylow_le {S : Type} [Group S] {t : CFSG.Assembly.LowTwoRan
     ∃ P : Subgroup S, P ≠ ⊤ ∧ Subgroup.normalizer (T : Set S) ≤ P ∧
       ∃ Syl : Sylow 2 S, (Syl : Subgroup S) ≤ P := by
   obtain ⟨Syl, P, hP, hN, -, -, hSN, hST⟩ :=
-    CFSG.Milestones.cl_lit_borel_tits_local_parabolic_all_models S t n 2 f hmodel T hT hT2
+    LieType.BorelTits.lieModel_conclusion S t n 2 f hmodel T hT hT2
   refine ⟨P, hP, hN, Syl, ?_⟩
   by_cases ht : t = .Tits
   · exact hST ht
@@ -126,11 +126,6 @@ theorem u3_order_not_dvd {e N : ℕ} (hN : N ∈ ordFamOrders) (he : 3 ≤ e) (h
   · exact (key N hN).1 hd
   · exact (key N hN).2 hd
 
-theorem primePower_p_eq_two_of_card {q : PrimePower} {k : ℕ} (h : q.card = 2 ^ k) : q.p = 2 := by
-  rw [PrimePower.card_def] at h
-  have h1 : q.p ∣ 2 ^ k := h ▸ dvd_pow_self q.p (Nat.pos_iff_ne_zero.1 q.exponent_pos)
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
-
 end Core3Arith
 
 open Core3Arith
@@ -146,17 +141,17 @@ theorem OrdFam.characteristic_eq {d : LieTypeIndex} (h : OrdFam d) : d.character
   rcases h with ⟨q, rfl, hq⟩ | ⟨q, rfl, hq⟩ | ⟨q, rfl, hq⟩ | ⟨q, rfl, hq⟩ | ⟨q, rfl, hq⟩ |
     ⟨q, rfl, hq⟩ | rfl
   · rw [LieTypeIndex.characteristic_B]
-    exact primePower_p_eq_two_of_card (k := 3) (by rw [hq]; norm_num)
+    exact primePower_p_eq_two_of_card (n := 3) (by rw [hq]; norm_num)
   · rw [LieTypeIndex.characteristic_B]
-    exact primePower_p_eq_two_of_card (k := 1) (by rw [hq]; norm_num)
+    exact primePower_p_eq_two_of_card (n := 1) (by rw [hq]; norm_num)
   · rw [LieTypeIndex.characteristic_D]
-    exact primePower_p_eq_two_of_card (k := 1) (by rw [hq]; norm_num)
+    exact primePower_p_eq_two_of_card (n := 1) (by rw [hq]; norm_num)
   · rw [LieTypeIndex.characteristic_twistedA]
-    exact primePower_p_eq_two_of_card (k := 1) (by rw [hq]; norm_num)
+    exact primePower_p_eq_two_of_card (n := 1) (by rw [hq]; norm_num)
   · rw [LieTypeIndex.characteristic_twistedA]
-    exact primePower_p_eq_two_of_card (k := 1) (by rw [hq]; norm_num)
+    exact primePower_p_eq_two_of_card (n := 1) (by rw [hq]; norm_num)
   · rw [LieTypeIndex.characteristic_trialityD4]
-    exact primePower_p_eq_two_of_card (k := 1) (by rw [hq]; norm_num)
+    exact primePower_p_eq_two_of_card (n := 1) (by rw [hq]; norm_num)
   · exact LieTypeIndex.characteristic_tits
 
 theorem OrdFam.lieOrderFormula_mem {d : LieTypeIndex} (h : OrdFam d) :
@@ -192,7 +187,7 @@ theorem core3At_ord : Core3At OrdFam := by
     rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds d S ⟨e⟩]
     exact hd.lieOrderFormula_mem
   have hQmS : Nat.card Q₀ * m ∣ Nat.card S :=
-    (Nat.mul_dvd_mul_right (card_dvd_of_surjective f hf) m).trans hAm
+    (Nat.mul_dvd_mul_right (GH72.G4c.card_dvd_of_surjective f hf) m).trans hAm
   rcases card_list93three hQ with hfix | ⟨e', he', hev, hcard, hcat⟩ | ⟨e', he', hodd, hcard⟩
   · exact (fixed_order_false hfix hSord hm1 hQmS hSm).elim
   · refine hcat (l3_order_dvd hSord he' hev ?_)

@@ -56,7 +56,7 @@ theorem conj_b_cases {x : X} (hx : x ∈ c.s.h.S) :
     rw [this]
     exact mul_mem c.hbP (c.s.h.conj_mem_P hx' (inv_mem c.hbP))
   have h3 : ⁅c.b, x⁻¹⁆ ∈ c.s.h.upperP 1 := mem_inf.mpr ⟨h1, h2⟩
-  rw [Six.upperP_one_eq c.s.C_eq] at h3
+  rw [Hyp52.upperP_one c.s.C_eq] at h3
   rcases Six.eq_one_or_eq_a h3 with h4 | h4
   · left
     rw [commutatorElement_eq_one_iff_mul_comm] at h4
@@ -76,7 +76,7 @@ theorem conj_x_b : c.s.h.x⁻¹ * c.b * c.s.h.x = c.a * c.b := by
     have hbB : c.b ∈ c.s.h.B := c.s.h.secB0_le_B c.s.y c.hbB
     have hbx : c.b ∈ c.s.h.B ⊓ conjugate c.s.h.B c.s.h.x := by
       refine mem_inf.mpr ⟨hbB, ?_⟩
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       have h1 : c.s.h.x * c.b * c.s.h.x⁻¹ = c.b := by
         calc c.s.h.x * c.b * c.s.h.x⁻¹ =
             c.s.h.x * (c.s.h.x⁻¹ * c.b * c.s.h.x) * c.s.h.x⁻¹ := by rw [h]

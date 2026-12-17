@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEight
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveRoot
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -54,10 +55,10 @@ theorem barSub_omegaUnder_eq (h : Hyp711 V H E) {X : Type} [Group X]
       have hVk : conjSubgroup V (k : G) ∈ omegaSet V H E :=
         conjSubgroup_mem_omegaSet h.le h.normal h.mem (hKH k.2)
       have hbar : barSub (kSub V H E) φ (conjSubgroup V (k : G)) ≤ Lb := by
-        rwa [barSub_conjSubgroup φ V k]
+        rwa [DichCfg.w16q_barSub_conjSubgroup φ V k]
       have hle : conjSubgroup V (k : G) ≤ omegaUnder V H E φ Lb :=
         le_omegaUnder hVk hbar
-      rw [← barSub_conjSubgroup φ V k]
+      rw [← DichCfg.w16q_barSub_conjSubgroup φ V k]
       exact Subgroup.map_mono (Subgroup.subgroupOf_mono (kSub V H E) hle)
     rwa [hc.generated] at key
 
@@ -155,7 +156,7 @@ theorem four_le_ncard_omegaUnder (h : Hyp711 V H E) {X : Type} [Group X]
     refine ⟨conjSubgroup V (k : G) ⊔ pCoreOf 2 (kSub V H E), ⟨(k : G), hkcore, rfl⟩, ?_⟩
     have hVk : conjSubgroup V (k : G) ∈ omegaSet V H E :=
       conjSubgroup_mem_omegaSet h.le h.normal h.mem (hKH k.2)
-    rw [barSub_sup (le_kSub hVk) hJK φ, barSub_conjSubgroup φ V k, hbarJ, sup_bot_eq]
+    rw [barSub_sup (le_kSub hVk) hJK φ, DichCfg.w16q_barSub_conjSubgroup φ V k, hbarJ, sup_bot_eq]
   exact le_trans hc.four_le (le_trans (Set.ncard_le_ncard hsub) Set.ncard_image_le)
 
 theorem hyp78_omegaUnder (h : Hyp711 V H E) {X : Type} [Group X]

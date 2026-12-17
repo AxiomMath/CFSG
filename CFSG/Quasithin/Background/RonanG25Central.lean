@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanG25Defs
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.Quasithin.RonanG25
 section Central
 
 variable {G : Type} [Group G] {F : Type} [Field F] {X : Subgroup G} {ord : Bool}
-
-theorem subgroupOf_normal {A B : Subgroup G} (hnorm : ∀ y ∈ B, ∀ z ∈ A, y * z * y⁻¹ ∈ A) :
-    (A.subgroupOf B).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hnorm (g : G) g.2 n hn⟩
 
 theorem isPGroup_quotient_subgroupOf [Finite G] {A B : Subgroup G} [(A.subgroupOf B).Normal]
     (h2 : ∀ y ∈ B, ∃ k : ℕ, y ^ 2 ^ k ∈ A) : IsPGroup 2 (↥B ⧸ A.subgroupOf B) := by
@@ -32,7 +27,7 @@ theorem exists_central_involution [Finite G] {A B : Subgroup G} (hAB : A ≤ B) 
     (h2 : ∀ y ∈ B, ∃ k : ℕ, y ^ 2 ^ k ∈ A) :
     ∃ z ∈ B, z ∉ A ∧ z ^ 2 ∈ A ∧ ∀ y ∈ B, y * z * y⁻¹ * z⁻¹ ∈ A := by
   classical
-  have := subgroupOf_normal hnorm
+  have := normal_of_conj hnorm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hP : IsPGroup 2 (↥B ⧸ A.subgroupOf B) := isPGroup_quotient_subgroupOf h2
   have hnt : Nontrivial (↥B ⧸ A.subgroupOf B) := by
@@ -236,7 +231,7 @@ theorem chain_central_aux [Finite G] {B : Subgroup G} (hB : Inv X B) (n : ℕ) :
 theorem exists_chain_central [Finite G] {A B : Subgroup G} (hAB : A ≤ B) (hA : Inv X A)
     (hB : Inv X B) (hnorm : ∀ y ∈ B, ∀ z ∈ A, y * z * y⁻¹ ∈ A) (hcen : FactorCentral X A B)
     (h2 : ∀ y ∈ B, ∃ k : ℕ, y ^ 2 ^ k ∈ A) : ChainCounts F X ord A B 0 0 := by
-  have := subgroupOf_normal hnorm
+  have := normal_of_conj hnorm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp (isPGroup_quotient_subgroupOf h2)
   have hsub : Nat.card (A.subgroupOf B) = Nat.card A :=

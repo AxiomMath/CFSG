@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAClose
 public import CFSG.ClassicalInvolution.Q3.Q3URStmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -27,7 +30,7 @@ theorem exists_scalar_of_mem_center_su3 (hK : Nat.card K = (p ^ f) ^ 2) (hq : p 
     (fun h => hq (Prod.mk.inj h).2)).2
   let e := MulEquiv.subgroupCongr (SUid_eq_statedSU hK n)
   have hz' : e z ∈ Subgroup.center (StatedSU n (p ^ f) K) := by
-    rw [← map_center_mulEquiv e]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
     exact ⟨z, hz, rfl⟩
   rw [hZ, Subgroup.mem_subgroupOf] at hz'
   obtain ⟨c, hc⟩ := hz'
@@ -89,7 +92,7 @@ theorem UCore3.ncard_locFamily_le [Finite G] (c : UCore3 m Ω K z) :
       obtain ⟨L, hL, rfl⟩ := mem_locFamily_iff.mp hK'
       have hcL := card_locImg3 c.hΩ c.hex hL
       have hcard := c.d.card_le
-      rw [card_sl2_gf3] at hcard
+      rw [Q3Z.card_sl2_three] at hcard
       exact Subgroup.eq_of_le_of_card_ge h (by rw [hcL]; exact hcard)
     · exact Or.inr ⟨R, hR, rfl⟩
   have himg := Set.ncard_image_le
@@ -118,10 +121,10 @@ theorem UCore3.typeU_centralizingMembers [Finite G] (c : UCore3 m Ω K z)
   have hn : 2 ≤ m + 1 + 2 := by omega
   have hF : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=
     CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
-  have h2 : (2 : GaloisField 3 2) ≠ 0 := two_ne_zero_of_charP_ne_two (K := GaloisField 3 2)
+  have h2 : (2 : GaloisField 3 2) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField 3 2)
     (p := 3) (by norm_num)
   set N := (rootSU2 (GaloisField 3 2) 3 1 hn).map ψ with hNdef
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
   have hNm : N ∈ centralizingMembers Ω {g₀ * z * g₀⁻¹} := by
     rw [centralizingMembers_conj c.hΩ.conjInvariant g₀ z]
     exact ⟨K, hKz, hg₀.symm⟩
@@ -180,7 +183,7 @@ theorem UCore3.typeU_closure [Finite G] (c : UCore3 m Ω K z)
   have hm := c.hm
   have hk : 2 ≤ m + 1 := by omega
   have hn : 2 ≤ m + 1 + 2 := by omega
-  have h2 : (2 : GaloisField 3 2) ≠ 0 := two_ne_zero_of_charP_ne_two (K := GaloisField 3 2)
+  have h2 : (2 : GaloisField 3 2) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField 3 2)
     (p := 3) (by norm_num)
   rintro N ⟨R₀, hR₀, rfl⟩ L hL hLN hcomm
   obtain ⟨g₁, rfl⟩ := (mem_longRootSetU_iff hn).mp hR₀
@@ -188,7 +191,7 @@ theorem UCore3.typeU_closure [Finite G] (c : UCore3 m Ω K z)
   have hN₀Ω : (rootSU2 F 3 1 hn).map ψ ∈ Ω := hΩψ _ ⟨_, isLongRootSU2_standard hn⟩
   obtain ⟨g₀, hg₀⟩ := hsingle _ hN₀Ω
   have hNeq : ((rootSU2 F 3 1 hn).map (MulAut.conj g₁).toMonoidHom).map ψ =
-      conjSub (ψ g₁) ((rootSU2 F 3 1 hn).map ψ) := map_map_conj ψ g₁ _
+      conjSub (ψ g₁) ((rootSU2 F 3 1 hn).map ψ) := map_map_conj_comm ψ g₁ _
   rw [hNeq] at hLN hcomm
   set L' := conjSub (ψ g₁)⁻¹ L with hL'
   have hL'Ω : L' ∈ Ω := c.hΩ.conjInvariant _ L hL
@@ -208,7 +211,7 @@ theorem UCore3.typeU_closure [Finite G] (c : UCore3 m Ω K z)
     · exact longRootSetU_conjInvariant hn g₁ _ (map_tailBlockU_mem_longRootSetU h2 hk hR')
     · have hRL'' : (R'.map (tailBlockU F 3 1 (m + 1))).map ψ = L' := by
         rw [Subgroup.map_map]; exact hRL'
-      rw [map_map_conj, hRL'']
+      rw [map_map_conj_comm, hRL'']
       exact hLL'
 
 end Chain
@@ -278,7 +281,7 @@ theorem exists_psi_of_chainU3 (hP : Phan3Rec) {m : ℕ} (hm : 2 ≤ m) {U : Fin 
         have hWe := typeU_standardPair_eq_sup hK hq2 hWp
         have := typeU_standardPair_subgroupOf (J := Gs)
           (hWe ▸ sup_le (hUle i) (hUle j)) hWp
-        rw [hWe, typeU_subgroupOf_sup_of_le (hUle i) (hUle j)] at this
+        rw [hWe, sup_subgroupOf_eq (hUle i) (hUle j)] at this
         exact this
       gen := iSup_subgroupOf_self U }
   have hT : Phan.Q3G.AdjacentTripleBlocks (GaloisField 3 2) 3 1 (fun i => (U i).subgroupOf Gs)
@@ -298,9 +301,9 @@ theorem exists_psi_of_chainU3 (hP : Phan3Rec) {m : ℕ} (hm : 2 ≤ m) {U : Fin 
           exact ⟨a, rfl⟩
         · rintro ⟨a, h⟩
           exact ⟨a, Subtype.ext h⟩
-      rw [h1, typeU_subgroupOf_sup_of_le (sup_le (hUle i) (hUle j)) (sup_le (hUle j) (hUle k)),
-        typeU_subgroupOf_sup_of_le (hUle i) (hUle j),
-        typeU_subgroupOf_sup_of_le (hUle j) (hUle k)]
+      rw [h1, sup_subgroupOf_eq (sup_le (hUle i) (hUle j)) (sup_le (hUle j) (hUle k)),
+        sup_subgroupOf_eq (hUle i) (hUle j),
+        sup_subgroupOf_eq (hUle j) (hUle k)]
     · intro x hx
       apply hker
       simpa [MonoidHom.mem_ker, Subtype.ext_iff] using hx
@@ -353,7 +356,7 @@ theorem UCore3.typeU_of_chain [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, 
   have hΩψ : ∀ R ∈ longRootSetU (K := F) (p := 3) (f := 1) hn, R.map ψ ∈ Ω := by
     intro R hR
     obtain ⟨g, rfl⟩ := (mem_longRootSetU_iff hn).mp hR
-    rw [map_map_conj, hU0]
+    rw [map_map_conj_comm, hU0]
     exact c.hΩ.conjInvariant _ _ (hUΩ _)
   set 𝔖 : Set (Subgroup G) := {L | ∃ R ∈ longRootSetU (K := F) (p := 3) (f := 1) hn,
     L = R.map ψ} with h𝔖

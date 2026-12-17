@@ -27,7 +27,7 @@ theorem lemma_13_6_4 :
     le_inf inf_le_left (S.baum_le_centralizer_V2.trans hsub)
   have hJT : thompsonJ T ≤ T ⊓ Subgroup.centralizer ({S.v12} : Set G) :=
     le_inf (B6.thompsonJ_le T) (S.thompsonJ_le_centralizer_V2.trans hsub)
-  exact ⟨(baum_eq_of_le hbT inf_le_left).symm, B6.thompsonJ_eq_of_le hJT inf_le_left⟩
+  exact ⟨(baum_eq_of_le hbT inf_le_left).symm, GammaExtra.thompsonJ_eq_of_le hJT inf_le_left⟩
 
 theorem lemma_13_6_5 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one) :
     Subgroup.centralizer ({S.v12} : Set G) ⊓ Subgroup.normalizer (baum T : Set G) ≤

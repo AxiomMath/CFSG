@@ -2,6 +2,9 @@ module
 
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -12,13 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section General
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem not_three_dvd_card_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hX
-  rw [hk]
-  intro h
-  exact absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
 
 theorem not_three_dvd_card_inSubgroup_pPrimeCore (H : Subgroup G) :
     ¬ 3 ∣ Nat.card (inSubgroup (CFSG.pPrimeCore 3) H) := by
@@ -57,7 +53,7 @@ theorem not_three_dvd_card_pPrimeCore : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 G) 
 
 theorem two_le_pRank_of_le {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hBA : B ≤ A) (hB : Nat.card B = 3 ^ 2) : 2 ≤ CFSG.Open.pRank 3 B :=
-  Sec5.le_pRank_of_elemAbelian Nat.prime_three le_rfl (Sec5.isElemAbelian_of_le hA hBA) hB
+  HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three le_rfl (Sec5.isElemAbelian_of_le hA hBA) hB
 
 theorem le_of_le_normalizer_of_gamma_le {A M : Subgroup G} (hA : Late.IsE27 A)
     (hM : gamma 2 A ≤ M) {X : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Set G))
@@ -70,19 +66,6 @@ theorem le_of_le_normalizer_of_gamma_le {A M : Subgroup G} (hA : Late.IsE27 A)
 theorem map_starQuot_ne_bot_iff {G : Type} [Group G] [Finite G] {Q : Subgroup G} :
     Q.map (starQuot G) ≠ ⊥ ↔ ¬ Q ≤ CFSG.pPrimeCore 3 G := by
   rw [Ne, Subgroup.map_eq_bot_iff, starQuot, QuotientGroup.ker_mk']
-
-theorem exists_sylow_le_normalizer {A Q : Subgroup G} (hA : IsPGroup 3 A)
-    (hQ : ¬ 3 ∣ Nat.card Q) (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) (r : ℕ) [Fact r.Prime] :
-    ∃ S : Sylow r Q,
-      A ≤ Subgroup.normalizer (((S : Subgroup Q).map Q.subtype : Subgroup G) : Set G) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 r
-    hA hQ (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ))
-  refine ⟨S, fun a ha => ?_⟩
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  conv_rhs => rw [← hS ⟨a, ha⟩]
-  rw [Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 end General
 
@@ -126,7 +109,7 @@ theorem Ctx444.pCoreOf_eq_of_pPrimeCore_eq (h : Ctx444 G A M)
         have := (Subgroup.mem_normalizer_iff.mp (hn (Subgroup.mem_top g)) x).mp hx
         simpa using this⟩
     have hleP : CFSG.Open.pCoreOf 2 (⊤ : Subgroup G) ≤ P :=
-      le_pPrimeCore_of_normal hnormal (not_three_dvd_card_of_isPGroup_two h2)
+      le_pPrimeCore_of_normal hnormal (not_three_dvd_of_isPGroup_two h2)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hleP.trans h.pPrimeCore_le)
       (le_top.trans hn) h2
   ·
@@ -135,7 +118,7 @@ theorem Ctx444.pCoreOf_eq_of_pPrimeCore_eq (h : Ctx444 G A M)
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M
     have hleQ : CFSG.Open.pCoreOf 2 M ≤ inSubgroup (CFSG.pPrimeCore 3) M :=
       le_inSubgroup_pPrimeCore (CFSG.LieType.BorelTits.pCoreOf_le 2 M) hnM
-        (not_three_dvd_card_of_isPGroup_two h2)
+        (not_three_dvd_of_isPGroup_two h2)
     rw [← hPQ] at hleQ
     have hleOP : CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 P :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hleQ

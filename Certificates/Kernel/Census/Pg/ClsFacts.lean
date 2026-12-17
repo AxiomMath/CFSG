@@ -17,14 +17,11 @@ open CFSG.EvenSporadicStandard.Fin76b CFSG.EvenSporadicStandard.Fin76b.W16 CFSG.
   CFSG.Certificates CFSG.Certificates.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative
   CertificateChecks.KernelPg
 
-theorem sgs_rep {j : ℕ} (hj : j < 36) : Rep 128 sgsArr[j]! (permOfArr 128 sgsArr[j]!) :=
-  (rep_permOfArr ((chainCheckFacts chain_check).strong_inv j (by rw [sgsArr_size]; exact hj))).1
-
 theorem sgs_pr {j : ℕ} (hj : j < 36) :
     PR (C.S j) (permOfArr 128 sgsArr[j]!) ∧ PR (C.SI j) (permOfArr 128 sgsArr[j]!)⁻¹ := by
   have hb : sgsArr[j]! = unpack 128 8 (C.S j) := arrBind_sound (bS j hj)
   have hp := Orb.allN_iff.1 perm j hj
-  have h1 : Rep 128 (unpack 128 8 (C.S j)) (permOfArr 128 sgsArr[j]!) := hb ▸ sgs_rep hj
+  have h1 : Rep 128 (unpack 128 8 (C.S j)) (permOfArr 128 sgsArr[j]!) := hb ▸ W16.rep_gen hj
   exact ⟨Orb.prep_of_rep h1, Orb.prep_of_rep (rep_inv_of_isInvA h1 (Orb.isInvA_unpack hp))⟩
 
 @[expose] noncomputable def ab : Fin 2 → Equiv.Perm (Fin 128) :=

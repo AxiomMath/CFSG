@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGe
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenSmallA6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenSmallU33
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -31,14 +33,14 @@ theorem kFactChevGenThree_proved : KFactChevGenThree := by
     · obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact chevGen_of_hasBorelModel hL hS (hasBorelModel_model_seven h)
     · obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

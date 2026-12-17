@@ -36,17 +36,13 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.GH74.KGroups.TwoA7
 
 open Equiv Equiv.Perm Subgroup
-
-theorem eq_one_of_comm_gens5 : ∀ g : Perm (Fin 5),
-    g * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * g →
-    g * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * g → g = 1 := by
-  decide +kernel
 
 theorem hC_alt5 : ∀ g : Perm (Fin 5), (∀ b ∈ alternatingGroup (Fin 5), g * b = b * g) →
     g ∈ alternatingGroup (Fin 5) := by

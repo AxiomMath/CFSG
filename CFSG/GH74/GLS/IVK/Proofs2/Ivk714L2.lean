@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95XSolv
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Comp
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -10,14 +13,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG CFSG.Blueprint CFSG.GH74.GLS.IVK
 open scoped MatrixGroups
-
-theorem sl2_center_sq_eq_one {k : Type} [Field k] {x : SL(2, k)}
-    (hx : x ∈ Subgroup.center SL(2, k)) : x ^ 2 = 1 := by
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrx, ← map_pow, hr, map_one]
-  rfl
 
 theorem sl2_centralizer_comm {k : Type} [Field k] {g : SL(2, k)}
     (hg : g ∉ Subgroup.center SL(2, k)) {a b : SL(2, k)} (ha : a * g = g * a) (hb : b * g = g * b) :
@@ -38,18 +33,13 @@ theorem sl2_centralizer_comm {k : Type} [Field k] {g : SL(2, k)}
   have hb' := congrArg (fun x : SL(2, k) => (x : Matrix (Fin 2) (Fin 2) k)) hb
   exact CFSG.GH74.Generic.S1.KL3L2.commute_of_commute_nonscalar hG ha' hb'
 
-theorem pow_odd_of_sq_eq_one {G : Type*} [Group G] {ε : G} (h : ε ^ 2 = 1) {r : ℕ} (hr : Odd r) :
-    ε ^ r = ε := by
-  obtain ⟨u, rfl⟩ := hr
-  rw [pow_succ, pow_mul, h, one_pow, one_mul]
-
 theorem IsCentralQuot.centralizer_comm_of_odd {k : Type} [Field k] {J : Type} [Group J]
     {π : SL(2, k) →* J} (hπ : IsCentralQuot π) {x : J} (hx1 : x ≠ 1) {r : ℕ} (hr : Odd r)
     (hxr : x ^ r = 1) {c d : J} (hc : c * x = x * c) (hd : d * x = x * d) : c * d = d * c := by
   obtain ⟨g, hg⟩ := hπ.surj x
   have hgr : g ^ r ∈ Subgroup.center SL(2, k) := by
     rw [← hπ.ker_eq, map_pow, hg, hxr]
-  have hgr2 : (g ^ r) ^ 2 = 1 := sl2_center_sq_eq_one hgr
+  have hgr2 : (g ^ r) ^ 2 = 1 := CFSG.sq_eq_one_of_mem_center hgr
   obtain ⟨t, ht⟩ : ∃ t, r + 1 = 2 * t := ⟨(r + 1) / 2, by obtain ⟨s, hs⟩ := hr; omega⟩
   have hg'π : π (g ^ (r + 1)) = x := by
     rw [map_pow, hg, pow_succ, hxr, one_mul]
@@ -71,7 +61,7 @@ theorem IsCentralQuot.centralizer_comm_of_odd {k : Type} [Field k] {J : Type} [G
       simp only [map_mul, map_inv, hc', hg'π]
       calc c * x * c⁻¹ * x⁻¹ = (x * c) * c⁻¹ * x⁻¹ := by rw [hc]
         _ = 1 := by group
-    have hε2 := sl2_center_sq_eq_one hεmem
+    have hε2 := CFSG.sq_eq_one_of_mem_center hεmem
     have hconj : c' * g ^ (r + 1) * c'⁻¹ =
         (c' * g ^ (r + 1) * c'⁻¹ * (g ^ (r + 1))⁻¹) * g ^ (r + 1) := by group
     have h1 : (c' * g ^ (r + 1) * c'⁻¹) ^ r = 1 := by
@@ -106,7 +96,7 @@ theorem ivk714_l2 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk714Empty (fun X _ => LieModel X .PSL 2 p f) := by
   intro p f hp hp2 hf K _ _ hs hK z hz h
   obtain ⟨k, _, _, hkcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hK
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hK
   have hπ := ivk95x_isCentralQuot_of_equiv e
   obtain ⟨B, -, -, ⟨hq⟩, hodd⟩ := h.exists_component
   obtain ⟨x, a, b, hx1, hx3, hax, hbx, hab⟩ := alt7_exists_noncomm_centralizer

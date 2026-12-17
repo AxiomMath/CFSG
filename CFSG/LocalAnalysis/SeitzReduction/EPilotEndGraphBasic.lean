@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndFieldBasic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -186,25 +187,6 @@ theorem false_of_simple_of_complement_of_fus [IsSimpleGroup G] {t : G}
     (two_lt_card_of_centralizer_eq_bot hC ht htG)
     (exists_normal_index_two_of_complement_of_fus hC e hCInn hNF htN ht htG huniq hfus)
 
-theorem eq_of_sq_eq_one_of_ne_one_of_isCyclic {C' : Type*} [Group C'] [Finite C'] [IsCyclic C']
-    {u z : C'} (hu : u ^ 2 = 1) (hz : z ^ 2 = 1) (hu1 : u ≠ 1) (hz1 : z ≠ 1) : u = z := by
-  classical
-  have := Fintype.ofFinite C'
-  by_contra h
-  have hsub : ({1, z, u} : Finset C') ⊆ Finset.univ.filter (fun a : C' => a ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rw [Finset.mem_filter]
-    rcases hx with rfl | rfl | rfl
-    · exact ⟨Finset.mem_univ _, one_pow 2⟩
-    · exact ⟨Finset.mem_univ _, hz⟩
-    · exact ⟨Finset.mem_univ _, hu⟩
-  have h3 : ({1, z, u} : Finset C').card = 3 :=
-    Finset.card_eq_three.2 ⟨1, z, u, hz1.symm, hu1.symm, fun e => h e.symm, rfl⟩
-  have hle := IsCyclic.card_pow_eq_one_le (α := C') (n := 2) (by norm_num)
-  have := Finset.card_le_card hsub
-  omega
-
 include hC e hCInn hNF in
 theorem exists_normal_index_two_of_complement_of_isConj {t : G}
     (htN : t ∈ normalizer (G₀ : Set G)) (ht : orderOf t = 2) (htG : t ∉ G₀)
@@ -256,7 +238,7 @@ theorem exists_normal_index_two_of_complement_of_isConj {t : G}
     have h1 : (⟨y, hyN⟩ : normalizer (G₀ : Set G)) = 1 := hAinj (h.trans (map_one _).symm)
     exact hyG (by rw [show y = 1 from congrArg Subtype.val h1]; exact G₀.one_mem)
   have hAyι : normalizerMulAut e ⟨y, hyN⟩ = ι := by
-    have h := eq_of_sq_eq_one_of_ne_one_of_isCyclic (C' := C) (u := ⟨_, hyC⟩) (z := ⟨ι, hφC⟩)
+    have h := eq_of_sq_eq_one_of_isCyclic (C := C) (x := ⟨_, hyC⟩) (y := ⟨ι, hφC⟩)
       (Subtype.ext (by rw [SubgroupClass.coe_pow, ← map_pow, hy2', map_one]; rfl))
       (Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hι2))
       (fun h => hAy1 (congrArg Subtype.val h)) (fun h => hι1 (congrArg Subtype.val h))

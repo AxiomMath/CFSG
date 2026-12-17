@@ -59,22 +59,6 @@ namespace S289G
 
 variable {X : Type} [Group X] {Φ : Set (Subgroup X)}
 
-theorem conjSub_centralizer_singleton (g y : X) :
-    conjSub g (Subgroup.centralizer ({y} : Set X)) =
-      Subgroup.centralizer ({g * y * g⁻¹} : Set X) := by
-  ext x
-  rw [mem_conjSub_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hx
-    calc x * (g * y * g⁻¹) = g * ((g⁻¹ * x * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by rw [hx]
-      _ = g * y * g⁻¹ * x := by group
-  · intro hx
-    calc g⁻¹ * x * g * y = g⁻¹ * (x * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * y * g⁻¹) * x) * g := by rw [hx]
-      _ = y * (g⁻¹ * x * g) := by group
-
 theorem starFrameGenAll_conj (hΦ : ConjInvariant Φ) {L L' : Subgroup X} {b : X}
     (hst : L' ∈ omegaStarNbr Φ L) (hn : L' ∉ omegaNbr Φ L) (hb : IsUniqueInvolution L' b)
     (hgen : ∀ a : X, IsUniqueInvolution L a →
@@ -93,7 +77,7 @@ theorem starFrameGenAll_conj (hΦ : ConjInvariant Φ) {L L' : Subgroup X} {b : X
           Subgroup.centralizer ({g⁻¹ * a * g⁻¹⁻¹ * b} : Set X)) = ⊤ := by
       rw [hgen _ ha']
       exact Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
-    have hc := conjSub_centralizer_singleton g
+    have hc := Disconnected.AschTight.Sec6Gen.conjSub_centralizer_singleton g
     simp only [conjSub] at hc
     rw [conjSub, Subgroup.map_sup, Subgroup.map_sup, hc, hc, hc,
       show g * (g⁻¹ * a * g⁻¹⁻¹) * g⁻¹ = a by group,

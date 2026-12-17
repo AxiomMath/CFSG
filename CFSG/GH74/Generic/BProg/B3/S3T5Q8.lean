@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.QuaternionCentral
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Quat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -13,7 +16,7 @@ namespace W
 
 open CFSG CFSG.GH74 Subgroup
 open CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices (quaternionLift quaternionLift_a
-  quaternionLift_xa quaternion_center)
+  quaternionLift_xa)
 
 variable {Q Y : Type*} [Group Q] [Group Y]
 
@@ -273,7 +276,7 @@ theorem mem_range_of_inner_four [Finite Y] (hY : Gen4 Y) (ι : Q →* Y)
   obtain ⟨⟨g₁, g₂⟩, hgβ, hgc⟩ := CFSG.GH74.Generic.q8q8_commuting_two_subgroup_le' hY φ hφ
     (Subgroup.zpowers β) hT hcommT β (Subgroup.mem_zpowers β)
   have hg₂ : g₂ = 1 ∨ g₂ = QuaternionGroup.a 2 := by
-    refine quaternion_center g₂ (fun x => ?_)
+    refine ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g₂ (fun x => ?_)
     have := congrArg Prod.snd (hgc (1, x))
     simpa using this
   rw [← hgβ, hφapp]

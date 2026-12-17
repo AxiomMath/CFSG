@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abBDelta
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abBR2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -214,7 +215,7 @@ theorem false_of_kill {g₀ : X} {fw sp : List MB} {s0 : MB} (hg : B.ActsQ1 g₀
     rw [← hg x hx]
     exact hc' _ ⟨x, hx, rfl⟩
   have hE : c' ∈ normalizer (S.E S.y : Set X) := by
-    refine mem_normalizer_of_conj_le fun e he => ?_
+    refine od_mem_normalizer_of_conj_subset fun e he => ?_
     obtain ⟨x, hx, rfl⟩ := B.mem_E₁_iff.mp he
     obtain ⟨bs, -, rfl⟩ := MB.E1h_span x hx
     have e1 : c' * B.ι (Sec8.nfProd [MB.z, MB.y, MB.t, MB.k] bs) * c'⁻¹ =
@@ -245,7 +246,7 @@ theorem false_of_kill {g₀ : X} {fw sp : List MB} {s0 : MB} (hg : B.ActsQ1 g₀
   have hmax := B.G.D₁.S₁_maximal (B.G.D₁.S₁ ⊔ zpowers c')
     (hP.to_le (sup_le hSP (zpowers_le.mpr hc'P))) le_sup_left
     (sup_le B.G.D₁.S₁_le (zpowers_le.mpr hE))
-  have hc'S : c' ∈ B.G.D₁.S₁ := hmax ▸ mem_sup_right (mem_zpowers c')
+  have hc'S : c' ∈ B.G.D₁.S₁ := hmax ▸ Subgroup.mem_sup_right (mem_zpowers c')
   obtain ⟨x, rfl⟩ := B.exists_ι hc'S
   exact h4 _ (B.ι_mem_S₁ x) fun r hr => (hc' r hr).symm
 

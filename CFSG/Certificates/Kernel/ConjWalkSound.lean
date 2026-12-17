@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.ConjWalk
 public import CFSG.Certificates.Kernel.ConjCountSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -94,20 +95,6 @@ theorem topS_mem : ∀ {l : List ℕ}, l ≠ [] → topS l ∈ l
   | [], h => absurd rfl h
   | _a :: _, _ => List.mem_cons_self
 
-theorem testBit_of_land {S k : ℕ} (h : Nat.land (Nat.shiftRight S k) 1 = 0) :
-    S.testBit k = false := by
-  rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not]
-  have e : Nat.land (Nat.shiftRight S k) 1 = S / 2 ^ k % 2 := by
-    change (S >>> k) &&& (2 ^ 1 - 1) = _
-    rw [Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod, pow_one]
-  omega
-
-theorem testBit_lor_one (S k j : ℕ) :
-    (Nat.lor S (Nat.shiftLeft 1 k)).testBit j = true ↔ S.testBit j = true ∨ j = k := by
-  rw [show Nat.lor S (Nat.shiftLeft 1 k) = S ||| 1 <<< k from rfl, Nat.testBit_lor,
-    Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true, decide_eq_true_iff]
-  exact or_congr Iff.rfl eq_comm
-
 variable {H : Subgroup Γ} {x0 x1 t : Γ} {a b c X0 X0I X1 X1I : ℕ}
 
 theorem walkAux_sound (h0 : x0 ∈ H) (h1 : x1 ∈ H) (hX0 : Rp n X0 x0) (hX0I : Rp n X0I x0⁻¹)
@@ -148,7 +135,7 @@ theorem walkAux_sound (h0 : x0 ∈ H) (h1 : x1 ∈ H) (hX0 : Rp n X0 x0) (hX0I :
       · exact ⟨x0 * g, H.mul_mem h0 hg, conj x0 ▸ rp_cjP hX0 hX0I hpar⟩
     obtain ⟨g', hg', hC'⟩ := hnew (Nat.beq (Nat.land r 1) 0)
     rw [keyP_eq ha hb hc hC'] at hbit hw
-    have hk := testBit_of_land hbit
+    have hk := fld_one_eq_zero hbit
     have hnot : kap n a b c (g' * t * g'⁻¹) ∉ L.map fun g => kap n a b c (g * t * g⁻¹) := by
       intro hm
       rw [← hS] at hm
@@ -165,7 +152,7 @@ theorem walkAux_sound (h0 : x0 ∈ H) (h1 : x1 ∈ H) (hX0 : Rp n X0 x0) (hX0I :
         · exact hg'
         · exact hL x hx)
       (by rw [List.map_cons]; exact List.nodup_cons.2 ⟨hnot, hnd⟩)
-      (fun k => by rw [testBit_lor_one, hS, List.map_cons, List.mem_cons]; exact or_comm)
+      (fun k => by rw [testBit_set, hS, List.map_cons, List.mem_cons]; exact or_comm)
     refine ⟨L', hL', hnd', ?_⟩
     rw [hlen, List.length_cons, List.length_cons]
     omega
@@ -185,7 +172,7 @@ theorem walkK_sound {T : ℕ} {recs : List ℕ} (h0 : x0 ∈ H) (h1 : x1 ∈ H) 
     (fun k => by
       rw [show Nat.shiftLeft 1 (kap n a b c ((1 : Γ) * t * (1 : Γ)⁻¹)) =
         Nat.lor 0 (Nat.shiftLeft 1 (kap n a b c ((1 : Γ) * t * (1 : Γ)⁻¹))) from
-        (Nat.zero_or _).symm, testBit_lor_one, Nat.zero_testBit]
+        (Nat.zero_or _).symm, testBit_set, Nat.zero_testBit]
       simp)
   refine ⟨L, hL, ?_, by rw [hlen, List.length_singleton, Nat.add_comm]⟩
   have e : (L.map fun g => kap n a b c (g * t * g⁻¹)) =

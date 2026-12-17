@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AM50b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -102,7 +103,7 @@ theorem Alt7.card_dvd_72 {N : Subgroup (Perm (Fin 7))} (hNA : N ≤ alternatingG
     (h5 : ∀ x ∈ N, x ^ 5 = 1 → x = 1) (h7 : ∀ x ∈ N, x ^ 7 = 1 → x = 1) :
     Nat.card N ∣ 72 := by
   have hdvd : Nat.card N ∣ 2520 := by
-    rw [← Alt7.card_alt7]
+    rw [← card_alt7]
     exact Subgroup.card_dvd_of_le hNA
   have hp : ∀ p : ℕ, p.Prime → (∀ x ∈ N, x ^ p = 1 → x = 1) → ¬ p ∣ Nat.card N := by
     intro p hp hN hpd

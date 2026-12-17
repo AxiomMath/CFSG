@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalOrthogonalBloc
 import CFSG.CGT.Stroth77.L4Sylow.Sylow
 import CFSG.Adapters.StatedClassicalOrders
 import CFSG.ClassicalInvolution.Asc77.AscSCH20
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -48,8 +50,7 @@ private theorem map_blockDiagHom {m n : Type} [Fintype m] [DecidableEq m]
   apply Matrix.GeneralLinearGroup.ext
   intro i j
   rcases i with i | i <;> rcases j with j | j <;>
-    simp [coe_blockDiagHom, Matrix.GeneralLinearGroup.map_apply, MonoidHom.coe_fst,
-      MonoidHom.coe_snd]
+    simp [coe_blockDiagHom, Matrix.GeneralLinearGroup.map_apply]
 
 private noncomputable def blockGL4 (K : Type) [Field K] :
     GL (Fin 2) K × GL (Fin 2) K →* GL (Fin 4) K :=
@@ -227,17 +228,11 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open CFSG.Open (StatedSL)
 
-private theorem card_statedSL_two_eq {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [← Nat.card_congr
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toEquiv]
-  exact CFSG.ClassicalInvolution.Asc77.SCH.card_sl2 K
-
 private theorem card_factor_three_four {K : Type} [Field K] [Finite K]
     (hK3 : Nat.card K % 3 = 2) :
     (Nat.card (StatedSL 4 K)).factorization 3 ≤
       2 * (Nat.card (StatedSL 2 K)).factorization 3 := by
-  rw [CFSG.ClassicalInvolution.Asc77.SCH.card_statedSL_four, card_statedSL_two_eq]
+  rw [CFSG.ClassicalInvolution.Asc77.SCH.card_statedSL_four, GH74.GLS.Stage4.Rest.ng_card_statedSL]
   exact CFSG.ClassicalInvolution.Asc77.SCH.factorization_sl4_le_two hK3 Finite.one_lt_card
 
 private theorem card_factor_three_five {K : Type} [Field K] [Finite K]
@@ -279,7 +274,7 @@ private theorem card_factor_three_five {K : Type} [Field K] [Finite K]
     exact mul_ne_zero (pow_ne_zero _ (by omega)) h5
   have hB : (Nat.card K ^ 4 * (Nat.card K ^ 5 - 1)).factorization 3 = 0 := by
     have h5 : Nat.card K ^ 5 - 1 ≠ 0 := by have := hpow_ge 5 (by norm_num); omega
-    rw [Nat.factorization_mul (pow_ne_zero _ (by omega)) h5, Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero _ (by omega)) h5, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hq4,
       Nat.factorization_eq_zero_of_not_dvd hq5, add_zero]
   calc (Nat.card (StatedSL 5 K)).factorization 3
@@ -290,7 +285,7 @@ private theorem card_factor_three_five {K : Type} [Field K] [Finite K]
             (Nat.card K ^ 6 * (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1) *
               (Nat.card K ^ 4 - 1)) * (Nat.card K ^ 4 * (Nat.card K ^ 5 - 1)) := by
           ring
-        rw [hsplit, Nat.factorization_mul hA0 hB0, Finsupp.add_apply, hB, add_zero]
+        rw [hsplit, Nat.factorization_mul hA0 hB0, add_apply, hB, add_zero]
     _ ≤ 2 * (Nat.card (StatedSL 2 K)).factorization 3 := card_factor_three_four hK3
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

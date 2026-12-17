@@ -15,7 +15,7 @@ namespace CertificateChecks.Batch9562
 open CFSG.RankThree.PartTwo.Sec4.Item434SporGen
 
 set_option maxHeartbeats 0 in
-private theorem m23_check_0 : m23Check = true := by
+public theorem m23_check_0 : m23Check = true := by
   decide +kernel
 
 end CertificateChecks.Batch9562
@@ -23,9 +23,5 @@ end CertificateChecks.Batch9562
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.RankThree.PartTwo.Sec4.Item434SporGen in
-theorem certificate9562 : m23Check = true :=
-  CertificateChecks.Batch9562.m23_check_0
 
 end Certificates

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldNbrTableB
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -199,7 +200,7 @@ theorem ggStdSubInputs_of_twoTorus {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J 
         _ = (t : G) * b := by rw [h2]
     exact (Commute.zpow_right h1 k)
   have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers (t : G)) :=
-    isElemAbelian_sup hS.1.1 (isElemAbelian_zpowers ht'p) ht'B
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hS.1.1 (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers ht'p) ht'B
   have htN : (t : G) ∈ Subgroup.normalizer (T : Set G) :=
     Subgroup.le_normalizer_map L.subtype ⟨t, htU, rfl⟩
   have hEN : B ⊔ Subgroup.zpowers (t : G) ≤ Subgroup.normalizer (T : Set G) :=

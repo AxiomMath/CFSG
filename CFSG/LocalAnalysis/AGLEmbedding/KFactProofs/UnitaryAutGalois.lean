@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -10,14 +11,11 @@ section FiniteField
 
 variable (K : Type) [Field K] [Finite K]
 
-theorem finite_ringEquiv : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
-
 def ringEquivMulEquiv (p : ℕ) [Fact p.Prime] [CharP K p] :
     letI := ZMod.algebra K p
     (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) :=
   letI := ZMod.algebra K p
-  { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+  { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (fun x => by
       have := RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod p) K)) (algebraMap (ZMod p) K)
       exact RingHom.congr_fun this x)
     invFun := fun τ => τ.toRingEquiv

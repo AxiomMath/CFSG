@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBNComponentLocalCoreReduction
 public import CFSG.RankThree.GroupTheory.SteinbergCDCyclicNormalHall
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,25 +15,12 @@ open CFSG.RankThree.LocalRank CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {C : Type*} [Group C]
 
-theorem conj_injective_of_center_eq_bot (hC : Subgroup.center C = ⊥) :
-    Function.Injective (MulAut.conj : C →* MulAut C) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxc : x ∈ Subgroup.center C := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut C => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    rw [mul_inv_eq_iff_eq_mul] at h
-    exact h.symm
-  rwa [hC, Subgroup.mem_bot] at hxc
-
 theorem not_le_range_conj_of_cyclic [Finite C] {p : ℕ} (hp : p.Prime)
     (hC : Subgroup.center C = ⊥) (hcyc : ∀ Q : Subgroup C, IsPGroup p Q → IsCyclic Q)
     {A : Subgroup (MulAut C)} (hA : ∀ a ∈ A, a ^ p = 1) (hcard : Nat.card A = p ^ 2) :
     ¬ A ≤ (MulAut.conj : C →* MulAut C).range := by
   intro hle
-  have hinj := conj_injective_of_center_eq_bot hC
+  have hinj := conj_injective_of_center_bot hC
   set c : C →* MulAut C := MulAut.conj with hc
   set Q : Subgroup C := A.comap c with hQ
   have hQp : IsPGroup p Q := by
@@ -69,7 +58,7 @@ theorem isCyclic_ker_outerHom (hC : Subgroup.center C = ⊥) {B : Subgroup (MulA
     (hx : IsCyclic (Subgroup.centralizer ({x} : Set C))) :
     IsCyclic (outerHom
       (B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)))).ker := by
-  have hinj := conj_injective_of_center_eq_bot hC
+  have hinj := conj_injective_of_center_bot hC
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
       B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
   rw [← hM]
@@ -107,14 +96,6 @@ theorem isCyclic_ker_outerHom (hC : Subgroup.center C = ⊥) {B : Subgroup (MulA
   apply Subtype.ext
   apply Subtype.ext
   exact hy
-
-theorem card_commutator_dvd_of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) : Nat.card (commutator G) ∣ Nat.card (commutator H) := by
-  have h1 : (commutator G).map f ≤ commutator H := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  have h2 := Subgroup.card_dvd_of_le h1
-  rwa [Subgroup.card_map_of_injective hf] at h2
 
 theorem odd_card_commutator_quotient_ker_outerHom
     (hout : ¬ 2 ∣ Nat.card (commutator (Outer C))) (M : Subgroup (MulAut C)) :
@@ -178,7 +159,7 @@ theorem native_plane_of_cyclic_centralizers_abstract [Finite C] {p : ℕ} (hp : 
   by_cases htn : t ∈ (MulAut.conj : C →* MulAut C).range
   · obtain ⟨x, rfl⟩ := htn
     have hxp : orderOf x = p :=
-      ((orderOf_injective _ (conj_injective_of_center_eq_bot hC) x).symm).trans htp
+      ((orderOf_injective _ (conj_injective_of_center_bot hC) x).symm).trans htp
     obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
         B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
     have hAM : A ≤ M := by

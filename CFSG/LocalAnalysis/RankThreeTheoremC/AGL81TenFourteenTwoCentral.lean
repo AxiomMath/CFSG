@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenFourteenTwoConstraine
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineCompetitorSplit
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeNormalRank
 import CFSG.RankThree.OddKernel.ComponentRanks
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HTriSolv
 public import CFSG.Quasithin.Background.HSL3PairNPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.Quasithin.H.NPrimeHall
 
 open CFSG.Quasithin.E3
 open scoped Pointwise
-
-theorem three_pow_mod_eight (j : ℕ) : 3 ^ j % 8 = 1 ∨ 3 ^ j % 8 = 3 := by
-  induction j with
-  | zero => left; rfl
-  | succ j ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem exists_prime_dvd_ne_three {c : ℕ} (hc : 3 ≤ c) : ∃ p, p.Prime ∧ p ≠ 3 ∧ p ∣ 2 ^ c - 1 := by
   by_contra h

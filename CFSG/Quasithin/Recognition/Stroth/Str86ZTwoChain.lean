@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Recognition.Stroth.BenderChief
 public import CFSG.Quasithin.Recognition.Stroth.BenderOriented
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Induced
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -51,7 +52,7 @@ theorem bigB_le_normalizer_z2_sup_q1 {L1 L2 S : Subgroup G} :
   have hBZ : bigB L1 L2 S ≤ Subgroup.normalizer (Z2 L1 L2 S : Set G) :=
     (hBP2.trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S))).trans
       (normalizer_le_normalizer_omegaOneCenterOf (Q2 L1 L2 S))
-  exact F1.le_normalizer_sup hBZ hBQ
+  exact A1a.le_normalizer_sup hBZ hBQ
 
 omit [Finite G] in
 theorem u3X1_le_q1 {L1 L2 S : Subgroup G} : u3X1 L1 L2 S ≤ Q1 L1 L2 S := by
@@ -185,7 +186,7 @@ theorem str86_z2_sup_q1_eq_X0 {L1 L2 S : Subgroup G} {k : ℕ}
     have hcube : (2 ^ k) ^ 3 = 2 ^ k * (2 ^ k * 2 ^ k) := by ring
     nlinarith
   have hZ2S : Z2 L1 L2 S ≤ S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW))
   have hQ1S : Q1 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
@@ -279,7 +280,7 @@ theorem str86_commutator_u3X1_ne_bot {L1 L2 S : Subgroup G}
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
   have hQ2S : Q2 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
-  have hzS : z ∈ S := (omegaOneCenterOf_le (Q2 L1 L2 S)).trans hQ2S hzZ2
+  have hzS : z ∈ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans hQ2S hzZ2
   have hzP1 : z ∈ P1 L1 L2 S :=
     ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right) hzS
   have hNP1 : P1 L1 L2 S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
@@ -373,7 +374,7 @@ theorem str86_commutator_u3X1_z2_not_le_z1
   have hZ1X1 : Z1 L1 L2 S ≤ u3X1 L1 L2 S := by
     have hZ1Z2 : Z1 L1 L2 S ≤ Z2 L1 L2 S :=
       (str86_caseI_basics hF hSB h1 hB2 h2 hZI).2.1
-    have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := omegaOneCenterOf_le (Q1 L1 L2 S)
+    have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)
     exact (le_inf hZ1Z2 hZ1Q1).trans (u3Y_le_u3X1 (L1 := L1) (L2 := L2) (S := S))
   obtain ⟨z, hzZ2, hzQ1⟩ : ∃ z : G, z ∈ Z2 L1 L2 S ∧ z ∉ Q1 L1 L2 S := by
     by_contra hcon
@@ -384,7 +385,7 @@ theorem str86_commutator_u3X1_z2_not_le_z1
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
   have hQ2S : Q2 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
-  have hzS : z ∈ S := (omegaOneCenterOf_le (Q2 L1 L2 S)).trans hQ2S hzZ2
+  have hzS : z ∈ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans hQ2S hzZ2
   have hz2 : z * z = 1 := by
     simpa [pow_two] using (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 z hzZ2
   let Lh : Subgroup G := L1 ⊔ S
@@ -418,7 +419,7 @@ theorem str86_commutator_u3X1_z2_not_le_z1
   let K : Subgroup G := C ⊔ Q1 L1 L2 S
   have hKH : K ≤ Lh := sup_le hCLh hQ1Lh
   have hKN : Lh ≤ Subgroup.normalizer (K : Set G) :=
-    F1.le_normalizer_sup (X := Lh) hCN hQLh
+    A1a.le_normalizer_sup (K := Lh) hCN hQLh
   have hqLh : IsSzU3Quot (oTwoQuot ↥Lh) (2 ^ k) := by
     have hq : IsSzU3Quot (oTwoQuot ↥L1) (2 ^ k) :=
       Or.inr ⟨k, hk, rfl, F, inferInstance, inferInstance, hFc, hU3⟩
@@ -547,12 +548,6 @@ theorem str86_inf_p1_q1 {L1 L2 S : Subgroup G}
       (inf_le_right : L1 ⊓ Q ≤ Q)
   exact CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left hN hQ2
 
-theorem str86_inf_l2_q2 {L1 L2 S : Subgroup G}
-    (hF : F112HypW L1 L2 S) :
-    L2 ⊓ Q2 L1 L2 S = pCoreOf 2 L2 := by
-  have h := str86_inf_p1_q1 (L1 := L2) (L2 := L1) (S := S) hF.symm
-  simpa [Q1, Q2, P1, P2, bigB_comm] using h
-
 theorem str86_relIndex_q2_s {L1 L2 S : Subgroup G} {n : ℕ}
     (hF : F112HypW L1 L2 S) (hSB : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G))
     (hn : 2 ≤ n) (hL2 : IsL2Quot n (oTwoQuot ↥L2)) :
@@ -565,7 +560,7 @@ theorem str86_relIndex_q2_s {L1 L2 S : Subgroup G} {n : ℕ}
   set Q : Subgroup G := Q2 L1 L2 S with hQ
   have hrel : Q.relIndex S = Q.relIndex (S ⊓ L2) := by
     conv_lhs => rw [hS2]
-    exact F1.relIndex_sup_eq_of_le_normalizer (D := Q) (T := S ⊓ L2) hS2N
+    exact Lin2.relIndex_sup_of_le_normalizer (B := Q) (A := S ⊓ L2) hS2N
   have hQ2S : Q2 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF)
   have hinfQ : (S ⊓ L2) ⊓ Q = pCoreOf 2 L2 := by
@@ -574,7 +569,7 @@ theorem str86_relIndex_q2_s {L1 L2 S : Subgroup G} {n : ℕ}
       refine le_antisymm ?_ ?_
       · exact le_inf (inf_le_left.trans inf_le_right) inf_le_right
       · refine le_inf (le_inf (inf_le_right.trans hQ2S) inf_le_left) inf_le_right
-    rw [hEq, str86_inf_l2_q2 hF]
+    rw [hEq, pu_L2_inf_Q2 hF]
   rw [hrel, ← Subgroup.inf_relIndex_left (H := S ⊓ L2) (K := Q), hinfQ]
   exact relIndex_pCoreOf_sylow_of_isL2Quot hn hL2 hF.1.h2.sylow
 
@@ -627,7 +622,7 @@ theorem str86_chief_count_bound
     exact hZQ fun z hz => by
       by_contra hzq
       exact hcon ⟨z, hz, hzq⟩
-  have hzS : z ∈ S := (omegaOneCenterOf_le (Q2 L1 L2 S)).trans hQ2S hzZ2
+  have hzS : z ∈ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans hQ2S hzZ2
   have hzLh : z ∈ L1 ⊔ S := (le_sup_right : S ≤ L1 ⊔ S) hzS
   have hz2 : z * z = 1 := by
     simpa [pow_two] using (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 z hzZ2
@@ -658,7 +653,7 @@ theorem str86_chief_count_bound
     exact ((Commute.zpow_right (show Commute y z from hzy.symm) j).eq).symm
   have hle1 : (Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G)).relIndex
         (u3X1 L1 L2 S) ≤ (u3X1 L1 L2 S ⊓ Q2 L1 L2 S).relIndex (u3X1 L1 L2 S) :=
-    Subgroup.relIndex_le_of_le_left hinfC (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hinfC (relIndex_ne_zero_of_finite' _ _)
   have hsecond : (Q2 L1 L2 S).relIndex (u3X1 L1 L2 S ⊔ Q2 L1 L2 S) =
       (u3X1 L1 L2 S ⊓ Q2 L1 L2 S).relIndex (u3X1 L1 L2 S) :=
     (CFSG.GroupTheory.relIndex_sup_eq_relIndex_inf_of_le_normalizer
@@ -667,7 +662,7 @@ theorem str86_chief_count_bound
     sup_le (u3X1_le_q1 (L1 := L1) (L2 := L2) (S := S) |>.trans hQ1S) hQ2S
   have hle2 : (Q2 L1 L2 S).relIndex (u3X1 L1 L2 S ⊔ Q2 L1 L2 S) ≤
       (Q2 L1 L2 S).relIndex S :=
-    Subgroup.relIndex_le_of_le_right hsupS (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_right hsupS (relIndex_ne_zero_of_finite' _ _)
   have hq2s : (Q2 L1 L2 S).relIndex S = 2 ^ n := str86_relIndex_q2_s hF.toW hSB hn hL2
   refine ⟨hcpos, ?_⟩
   calc ((2 ^ k) ^ 2) ^ c ≤
@@ -757,17 +752,17 @@ theorem str86_borel_transitive_mod_q2_of_inf
     rw [hPcoe]
     exact Subgroup.mem_map_of_mem π htT1
   have hO2Q2 : pCoreOf 2 L2 ≤ Q2 L1 L2 S := by
-    rw [← str86_inf_l2_q2 hF.toW]
+    rw [← pu_L2_inf_Q2 hF.toW]
     exact inf_le_right
   have hs1 : π ⟨s, hsL2⟩ ≠ 1 := by
     intro h
     apply hsQ
-    exact hO2Q2 ((CFSG.mem_openPCoreOf_iff (⟨s, hsL2⟩ : K1)).mpr
+    exact hO2Q2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨s, hsL2⟩ : K1)).mpr
       ((QuotientGroup.eq_one_iff (⟨s, hsL2⟩ : K1)).mp h))
   have ht1 : π ⟨t, htL2⟩ ≠ 1 := by
     intro h
     apply htQ
-    exact hO2Q2 ((CFSG.mem_openPCoreOf_iff (⟨t, htL2⟩ : K1)).mpr
+    exact hO2Q2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨t, htL2⟩ : K1)).mpr
       ((QuotientGroup.eq_one_iff (⟨t, htL2⟩ : K1)).mp h))
   obtain ⟨d, hdN, hds⟩ := psl2_normalizer_transitive (n := n) (by omega) hL2 P hsP htP hs1 ht1
   have hmap := (F1.map_borelOf_eq_normalizer hF.1.h2.sylow).2.2
@@ -789,7 +784,7 @@ theorem str86_borel_transitive_mod_q2_of_inf
   have hmemO2 : b * (⟨s, hsL2⟩ : K1) * b⁻¹ * (⟨t, htL2⟩ : K1)⁻¹ ∈
       CFSG.pCore 2 K1 := (QuotientGroup.eq_one_iff _).mp hπ1
   have hmemG : (b : G) * s * (b : G)⁻¹ * t⁻¹ ∈ pCoreOf 2 L2 :=
-    (CFSG.mem_openPCoreOf_iff _).mpr hmemO2
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hmemO2
   exact hO2Q2 hmemG
 
 
@@ -882,7 +877,7 @@ theorem str86_u3X1_sup_q2_ne
       exact hcon ⟨z, hz, hzq⟩
   have hQ2S : Q2 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
-  have hzS : z ∈ S := (omegaOneCenterOf_le (Q2 L1 L2 S)).trans hQ2S hzZ2
+  have hzS : z ∈ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans hQ2S hzZ2
   have hzLh : z ∈ L1 ⊔ S := (le_sup_right : S ≤ L1 ⊔ S) hzS
   have hz2 : z * z = 1 := by
     simpa [pow_two] using (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 z hzZ2
@@ -982,7 +977,7 @@ theorem str86_u3X1_sup_q2
   have hB2NQ2 : borelOf L2 S ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     hB2P2.trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
   have hbNY : b ∈ Subgroup.normalizer (Y : Set G) :=
-    F1.le_normalizer_sup (X := borelOf L2 S) hB2NX hB2NQ2 hbB2
+    A1a.le_normalizer_sup (K := borelOf L2 S) hB2NX hB2NQ2 hbB2
   have hbx : b * x * b⁻¹ ∈ Y :=
     (Subgroup.mem_normalizer_iff.mp hbNY x).mp hxY
   have hbxyY : b * x * b⁻¹ * y⁻¹ ∈ Y := hYQ2 hbxy
@@ -1016,7 +1011,7 @@ theorem str86_u3Y_not_normal
   have hXleQ2 : u3X1 L1 L2 S ≤ Q2 L1 L2 S := by
     calc u3X1 L1 L2 S = u3Y L1 L2 S := hXeqY
       _ ≤ Z2 L1 L2 S := hYleZ
-      _ ≤ Q2 L1 L2 S := omegaOneCenterOf_le (Q2 L1 L2 S)
+      _ ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)
   have hsup : u3X1 L1 L2 S ⊔ Q2 L1 L2 S = Q2 L1 L2 S :=
     sup_eq_right.mpr hXleQ2
   exact str86_u3X1_sup_q2_ne hF hSB hk hFc hU3 hn hL2 hZQ hser hsup

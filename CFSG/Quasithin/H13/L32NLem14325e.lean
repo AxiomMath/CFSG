@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Chief
 public import CFSG.Quasithin.H13.L32NLem14325c
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -155,8 +158,8 @@ theorem exists_comp_img (h1332 : Stmt13_3_2) (h1352 : A6.Stmt13_5_2) (h1381 : St
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin] at hdvd
     exact hdvd
   · right
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h3
-    rw [Nat.card_congr e.toEquiv, HSType.card_SL_three_two] at hdvd
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h3
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hdvd
     exact hdvd
 
 end Ctx14325

@@ -110,7 +110,7 @@ theorem normalized_of_u3_component {X : Type} [Group X] [Finite X]
     have := glaPComponent_gLBConj hJ y
     rwa [i116red_gLBConj_top] at this
   refine i116red_unique hp ψ hker' hcomp hJ ?_
-  rw [i116red_map_gLBConj]
+  rw [AGLEmbedding.map_glbConj]
   exact mem_normalizer_iff_gLBConj_eq.1 (hmain ⟨y, hy, rfl⟩)
 
 end Final

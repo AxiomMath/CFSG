@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.QuaternionCentralQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 namespace CFSG.Wreathed.WreathCentralSquare
@@ -34,7 +35,7 @@ theorem originalRoot_pow_modulus (n : ℕ) (hn : 1 ≤ n) :
       ; Multiplicative.ofAdd (ZMod.castHom hm (ZMod 2) (x.1 + x.2.1))) =
       Multiplicative.ofAdd (ZMod.castHom hm (ZMod 2) (a + b)) *
         Multiplicative.ofAdd (ZMod.castHom hm (ZMod 2) (c + d))
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_base_mul]
       apply Multiplicative.toAdd.injective
       change ZMod.castHom hm (ZMod 2) (a + c+(b + d)) =
@@ -77,7 +78,7 @@ theorem originalRoot_orderOf (n : ℕ) (hn : 2 ≤ n) :
 theorem parity_surjective (m : ℕ) (hm : 2 ∣ m) :
     Function.Surjective (parity m hm) := by
   intro c
-  rcases swap_exponent_cases c.toAdd with hc | hc
+  rcases zmod2_cases c.toAdd with hc | hc
   · refine ⟨1, ?_⟩
     rw [map_one]
     apply Multiplicative.toAdd.injective

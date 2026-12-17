@@ -28,7 +28,7 @@ theorem quadOm_kills_iff (s : SL6) (c : F4) :
   have hsupp : ∀ w : V6,
       ((Matrix.toLin' (s : Matrix (Fin 6) (Fin 6) F4) - LinearMap.id : V6 →ₗ[F4] V6) w) =
         (s : Matrix (Fin 6) (Fin 6) F4) *ᵥ w - w := fun w => by
-    rw [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply]
+    rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply]
   have hq : ∀ v : V6, aeval (endo s) (quadOm c) v =
       (s : Matrix (Fin 6) (Fin 6) F4) *ᵥ ((s : Matrix (Fin 6) (Fin 6) F4) *ᵥ v) +
         c • ((s : Matrix (Fin 6) (Fin 6) F4) *ᵥ v) + v := fun v => by
@@ -37,7 +37,7 @@ theorem quadOm_kills_iff (s : SL6) (c : F4) :
   · intro h
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun w => ?_
-    rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply, quadMat_mulVec, ← hq]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply, quadMat_mulVec, ← hq]
     exact h _ ⟨w, hsupp w⟩
   · rintro h v ⟨w, rfl⟩
     rw [hsupp, hq, ← quadMat_mulVec, h, Matrix.zero_mulVec]

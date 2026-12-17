@@ -33,7 +33,7 @@ theorem step174KbOHJ_holdsQ
   have hb3 : orderOf b = 3 := orderOf_eq_prime (pow_three_of_std h hb.1) hb1
   obtain ⟨eJ⟩ := Proof17Res12.nonempty_quotTheta_perfectResidual hcen hθ hn (h.le_y0 hb.2)
     (hAK hb.1) hb3
-  have hJSz := Proof17Res12.suzukiModel_of_mulEquiv' eJ hn
+  have hJSz := EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv eJ hn
   have : Group.IsPerfect ↥J := Item148HJ.residual_isPerfect K b
   have hJ3 : ¬ 3 ∣ Nat.card J := fun h3 => hX3 (h3.trans (Subgroup.card_dvd_of_le
     ((Subgroup.map_subtype_le _).trans (inf_le_left.trans (le_of_mem_thetaComponentsIn hK)))))

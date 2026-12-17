@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4Shape
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -19,10 +24,6 @@ theorem z4Frattini_surjective : Function.Surjective z4Frattini := by decide
 
 theorem z4Frattini_eq_one_of_sq :
     ∀ z : Multiplicative (ZMod 4), z ^ 2 = 1 → z4Frattini z = 1 := by decide
-
-theorem sq_two : ∀ b : Multiplicative (ZMod 2), b ^ 2 = 1 := by decide
-
-theorem z4_pow_four : ∀ m : Multiplicative (ZMod 4), m ^ 4 = 1 := by decide
 
 theorem z4_cases : ∀ m : Multiplicative (ZMod 4), m = 1 ∨ m = Multiplicative.ofAdd 1 ∨
     m = Multiplicative.ofAdd 1 ^ 2 ∨ m = Multiplicative.ofAdd 1 ^ 3 := by decide
@@ -57,8 +58,8 @@ theorem not_gen4_of_q8_q8_z4 {P : Type*} [Group P] (ψ₁ ψ₂ : QuaternionGrou
       Prod.map_surjective.2 ⟨q8Frattini_surjective, z4Frattini_surjective⟩⟩
   · exact fun a b => Prod.ext (q8Frattini_comm _ _) (Prod.ext (q8Frattini_comm _ _)
       (mul_comm _ _))
-  · exact fun a => Prod.ext (q8Frattini_sq _) (Prod.ext (q8Frattini_sq _) (sq_two _))
-  · rw [Nat.card_prod, Nat.card_prod, q8Frattini_card]
+  · exact fun a => Prod.ext (q8Frattini_sq _) (Prod.ext (q8Frattini_sq _) (multiplicative_zmod_two_sq _))
+  · rw [Nat.card_prod, Nat.card_prod, card_klein]
     simp [Nat.card_eq_fintype_card]
   · rintro ⟨x, y, z⟩ hxyz
     rw [MonoidHom.mem_ker, hα] at hxyz
@@ -73,11 +74,11 @@ theorem not_gen4_of_q8_q8_z4 {P : Type*} [Group P] (ψ₁ ψ₂ : QuaternionGrou
       rw [map_mul, map_mul, ey]
       exact (((h12 x w).symm.inv_right).mul_right ((h2χ w z).inv_right)).symm.eq)
     have hx2 : ψ₁ x ^ 2 = 1 := by
-      rcases q8_central x hx with rfl | rfl
+      rcases PhilipHall.Frame.TwinPerpV3.WF.q8_central x hx with rfl | rfl
       · simp
       · rw [← map_pow, show (a 2 : QuaternionGroup 2) ^ 2 = 1 by decide, map_one]
     have hy2 : ψ₂ y ^ 2 = 1 := by
-      rcases q8_central y hy with rfl | rfl
+      rcases PhilipHall.Frame.TwinPerpV3.WF.q8_central y hy with rfl | rfl
       · simp
       · rw [← map_pow, show (a 2 : QuaternionGroup 2) ^ 2 = 1 by decide, map_one]
     have ez : χ z = (ψ₁ x * ψ₂ y)⁻¹ :=
@@ -154,7 +155,7 @@ theorem TightDatum.not_fourGenerated_of_cyclic4 (hD : TightDatum R S t) {N : Sub
   refine Q5Cube.not_gen4_of_q8_q8_z4 ψ₁ ψ₂ χ ?_ ?_ ?_ ?_ ?_ ?_ hgen
   · exact hinj _ (fun _ _ h => hi₁ (congrArg Subtype.val h)) orderOf_q8_dvd
   · exact hinj _ (fun _ _ h => hi₂ (congrArg Subtype.val h)) orderOf_q8_dvd
-  · exact hinj _ hχ₀ fun m => (orderOf_dvd_of_pow_eq_one (Q5Cube.z4_pow_four m)).trans
+  · exact hinj _ hχ₀ fun m => (orderOf_dvd_of_pow_eq_one (z4_pow_four m)).trans
       (by norm_num)
   · intro x y
     show Commute (QuotientGroup.mk' O _) (QuotientGroup.mk' O _)

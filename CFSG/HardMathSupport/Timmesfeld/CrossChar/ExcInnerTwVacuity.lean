@@ -66,7 +66,7 @@ theorem natCast_ne_zero_of_not_dvd_card (K : Type) [Field K] [Finite K] (L : Typ
     [Algebra K L] {p : ℕ} (hp : p.Prime) (hpK : ¬ p ∣ Nat.card K) : (p : L) ≠ 0 := by
   have : Fintype K := Fintype.ofFinite K
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   intro hp0
   have hcop : IsCoprime ((p : ℕ) : ℤ) ((Nat.card K : ℕ) : ℤ) :=
@@ -112,7 +112,7 @@ theorem langTorusPlaneBalance_of_eigenspace_line {τ : Tag} {w : WeylGroup τ}
       change rootDiagUnit τ (a y) ^ p = 1
       rw [ha y]
       exact hDp _ y.2
-    simpa using congrFun (rootDiagUnit_injective h1) i
+    simpa using congrFun (C14W1.rootDiagUnit_injective' h1) i
   have hlog : ∀ (y : D) (i : Fin τ.rank), ∃ k : ℕ, k < p ∧ ζu ^ k = a y i := fun y i => by
     obtain ⟨k, hk, hk'⟩ := hζ.eq_pow_of_pow_eq_one (ξ := (a y i : L))
       (by rw [← Units.val_pow_eq_pow_val, hapow y i, Units.val_one])

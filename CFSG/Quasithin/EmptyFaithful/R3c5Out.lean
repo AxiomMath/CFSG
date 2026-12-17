@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Quasithin.EmptyFaithful.S152O4Mod
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,35 +14,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem exists_mul_of_mem_sup_centralizer {G : Type} [Group G] {L : Subgroup G} {y : G}
-    (hy : y ∈ L ⊔ Subgroup.centralizer (L : Set G)) :
-    ∃ l ∈ L, ∃ c ∈ Subgroup.centralizer (L : Set G), y = l * c := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ l ∈ L, ∃ c ∈ Subgroup.centralizer (L : Set G), x = l * c}
-      one_mem' := ⟨1, L.one_mem, 1, Subgroup.one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨l₁, hl₁, c₁, hc₁, rfl⟩ ⟨l₂, hl₂, c₂, hc₂, rfl⟩
-        refine ⟨l₁ * l₂, L.mul_mem hl₁ hl₂, c₁ * c₂, Subgroup.mul_mem _ hc₁ hc₂, ?_⟩
-        have h := Subgroup.mem_centralizer_iff.mp hc₁ l₂ hl₂
-        calc l₁ * c₁ * (l₂ * c₂) = l₁ * (c₁ * l₂) * c₂ := by group
-          _ = l₁ * (l₂ * c₁) * c₂ := by rw [← h]
-          _ = l₁ * l₂ * (c₁ * c₂) := by group
-      inv_mem' := by
-        rintro _ ⟨l, hl, c, hc, rfl⟩
-        refine ⟨l⁻¹, L.inv_mem hl, c⁻¹, Subgroup.inv_mem _ hc, ?_⟩
-        have h := Subgroup.mem_centralizer_iff.mp hc l hl
-        have h' : c⁻¹ * l⁻¹ = l⁻¹ * c⁻¹ := by
-          rw [← mul_inv_rev, ← mul_inv_rev, h]
-        rw [mul_inv_rev, h'] }
-  have hle : L ⊔ Subgroup.centralizer (L : Set G) ≤ S := by
-    refine sup_le ?_ ?_
-    · intro x hx
-      exact ⟨x, hx, 1, Subgroup.one_mem _, by simp⟩
-    · intro x hx
-      exact ⟨1, L.one_mem, x, hx, by simp⟩
-  exact hle hy
-
 variable [Finite G]
 
 theorem not_mem_sup_centralizer {I L : Subgroup G} (hLI : L ≤ I)
@@ -49,7 +21,7 @@ theorem not_mem_sup_centralizer {I L : Subgroup G} (hLI : L ≤ I)
     (hI3 : CFSG.Open.pRank 3 I ≤ 2) {y : G} (hyI : y ∈ I) (hy3 : orderOf y = 3) (hyL : y ∉ L) :
     y ∉ L ⊔ Subgroup.centralizer (L : Set G) := by
   intro hy
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_centralizer hy
+  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_centralizer' hy
   have hcomm : Commute l c := (Subgroup.mem_centralizer_iff.mp hc l hl)
   have hcI : c ∈ I := by
     have := I.mul_mem (I.inv_mem (hLI hl)) hyI

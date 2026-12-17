@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7C
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -92,21 +95,6 @@ theorem prime_mod_twelve
 
 end JTHyp
 
-theorem card_comap_mk' {K : Type*} [Group K] [Finite K] (L : Subgroup K) [L.Normal]
-    (X : Subgroup (K ⧸ L)) :
-    Nat.card (X.comap (QuotientGroup.mk' L)) = Nat.card X * Nat.card L := by
-  have hidx := Subgroup.index_comap_of_surjective X (QuotientGroup.mk'_surjective L)
-  have h1 := Subgroup.card_mul_index (X.comap (QuotientGroup.mk' L))
-  have h2 := Subgroup.card_mul_index X
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup L
-  rw [hidx] at h1
-  have hpos : 0 < X.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [← h2] at h3
-  have : Nat.card (X.comap (QuotientGroup.mk' L)) * X.index =
-      Nat.card X * Nat.card L * X.index := by
-    rw [h1, h3]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
-
 namespace JTHyp
 
 variable {G : Type} [Group G] [Finite G] (h : JTHyp G) (hp3 : h.p = 3)
@@ -158,7 +146,7 @@ theorem lemma_7_5
   have hmemW : ∀ z, z ∈ Wb ↔ z = v * w ∨ z = v ∨ z = w ∨ z = 1 := fun z => Iff.rfl
   set Pb := Subgroup.zpowers ab with hPbdef
   have hvN : v ∈ Subgroup.normalizer (Pb : Set A) :=
-    mem_normalizer_zpowers_of_commute (hUab v hvU ab habU)
+    normalizer_zpowers_of_commute (hUab v hvU ab habU)
   have hwN : w ∈ Subgroup.normalizer (Pb : Set A) := by
     refine (conj_smul_eq_iff (K := Pb)).mp ?_
     change (Subgroup.zpowers ab).map (MulAut.conj w).toMonoidHom = Subgroup.zpowers ab
@@ -184,13 +172,13 @@ theorem lemma_7_5
   set S₀ := Pb.comap φ with hS₀def
   set Y := Xb.comap φ with hYdef
   have hS₀card : Nat.card S₀ = 3 * Nat.card L := by
-    rw [hS₀def, card_comap_mk', Nat.card_zpowers, hab3]
+    rw [hS₀def, card_comap_mk, Nat.card_zpowers, hab3]
   have hYcard : Nat.card Y = 12 * Nat.card L := by
-    rw [hYdef, card_comap_mk', hXbcard]
+    rw [hYdef, card_comap_mk, hXbcard]
   have hS₀Y : S₀ ≤ Y := Subgroup.comap_mono le_sup_right
   have hS₀n : (S₀.subgroupOf Y).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hS₀Y).mpr fun y hy => ?_
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     change φ (y * z * y⁻¹) ∈ Pb
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hXbN hy) (φ z)).mp hz

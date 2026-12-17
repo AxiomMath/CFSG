@@ -44,7 +44,7 @@ theorem pairOneImagePure_of_alt
     ∃ x ∈ Quasithin.omegaOneCenterOf (pCoreOf 2 H), x ≠ 1 ∧
       3 ≤ Open.pRank 3 (Subgroup.centralizer ({x} : Set G) ⊓ M) := by
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have key : ∀ N : ℕ, 12 ≤ N → Nonempty (↥(barM M L) ≃* alternatingGroup (Fin N)) →
       ∃ x ∈ Quasithin.omegaOneCenterOf (pCoreOf 2 H), x ≠ 1 ∧
         3 ≤ Open.pRank 3 (Subgroup.centralizer ({x} : Set G) ⊓ M) := by
@@ -67,7 +67,7 @@ theorem pairOneImageFix_of_alt (hJ : JordanPrimeCycle)
     (hy : y ∈ Quasithin.omegaOneCenterOf (pCoreOf 2 H)) :
     3 ∣ Nat.card (M ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) := by
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have key : ∀ N : ℕ, (N = 12 ∨ N = 16) → Nonempty (↥(barM M L) ≃* alternatingGroup (Fin N)) →
       3 ∣ Nat.card (M ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) := by
     intro N hN he
@@ -96,7 +96,7 @@ theorem not_rankTwo_of_oneImage (hLF : LargeFieldParabolic) (h418 : Agl418)
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   have hM4 := hctx.esc.four_le_pRank_M hctx.beta

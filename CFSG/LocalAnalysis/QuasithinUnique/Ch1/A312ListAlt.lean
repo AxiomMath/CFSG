@@ -4,18 +4,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFamilies
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsSix
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.QuasithinUnique.Vol2Native.A312L
 
 open CFSG.Quasithin CFSG.QuasithinUnique.Unc25K1.Six
-
-theorem isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  let _ : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem isSylowTwoOf_top_of_card {X : Type} [Group X] [Finite X] {T : Subgroup X} {a m : ℕ}
     (hT : Nat.card T = 2 ^ a) (hX : Nat.card X = 2 ^ a * m) (hm : ¬ 2 ∣ m) :
@@ -29,10 +25,6 @@ theorem isSylowTwoOf_top_of_card {X : Type} [Group X] [Finite X] {T : Subgroup X
   have hidx : T.index = m := Nat.eq_of_mul_eq_mul_left hpos h
   rwa [hidx]
 
-theorem card_alt_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 noncomputable def T6 : Subgroup ↥A6s := D0.subgroupOf A6s
 
 theorem card_T6 : Nat.card T6 = 8 := by
@@ -40,7 +32,7 @@ theorem card_T6 : Nat.card T6 = 8 := by
 
 theorem isSylowTwoOf_T6 : CFSG.QuasithinUnique.IsSylowTwoOf T6 ⊤ :=
   isSylowTwoOf_top_of_card (a := 3) (m := 45) (by rw [card_T6]; norm_num)
-    (by rw [card_alt_six]; norm_num) (by decide)
+    (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num) (by decide)
 
 theorem isSolvable_of_overgroup_six
     (M : Subgroup ↥A6s) (hM : T6 ≤ M) (hne : M ≠ ⊤) :

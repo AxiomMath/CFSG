@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeEmbedding
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch7Sec77Setup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -22,7 +25,7 @@ variable (S : Setup T L I)
 include S
 
 theorem isSylowTwoOf_T : IsSylowTwoOf T ⊤ :=
-  isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow le_top
+  isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow le_top
 
 theorem pCoreOf_fsuM_le :
     pCoreOf 2 (fsuM T L) ≤ T ⊓ Subgroup.centralizer (fsuV T I : Set G) := by
@@ -48,7 +51,7 @@ theorem oddCoreIn_eq_bot {H Vp Vm X : Subgroup G}
     (hXH : X ≤ H) (hXo : Odd (Nat.card X)) (hVmX : ⁅Vm, X⁆ = Vm)
     (hA : Subgroup.centralizer (Vp : Set G) ⊓ Subgroup.centralizer (Vm : Set G) ≤ fsuM T L) :
     oddCoreIn H = ⊥ := by
-  have hVm2 : IsElemAbelian 2 Vm := B2F.isElemAbelian_mono hVmV S.hV
+  have hVm2 : IsElemAbelian 2 Vm := Fan86.Sigma3.elem_mono hVmV S.hV
   have hX : opResidual 2 X = X := by
     refine le_antisymm (opResidual_le 2 _) fun x hx => ?_
     refine mem_opResidual_of_coprime hx ?_
@@ -57,7 +60,7 @@ theorem oddCoreIn_eq_bot {H Vp Vm X : Subgroup G}
     fun p hp hp2 => (CFSG.SectionRank.pRank_mono hp.one_lt (pCoreOf_le p H)).trans
       (pRank_le_two_of_pCoreOf_ne_bot S.hyp.fsu.qtke hH2 hp hp2)
   have hcent : Vm ≤ Subgroup.centralizer (fusionOddCoreOf H : Set G) :=
-    a126_one hXH hX hVmH (B2F.isPGroup_of_isElemAbelian hVm2) hVmX hrank
+    a126_one hXH hX hVmH (G92.isPGroup_two_of_elem hVm2) hVmX hrank
       (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hVm2)
   have hOM : oddCoreIn H ≤ fsuM T L ⊓ H := by
     intro y hy
@@ -82,7 +85,7 @@ theorem oTwoUpper_le_normalizer (h37c : Vol2Native.A37ForSQTKCat)
   have : IsSimpleGroup G := S.hyp.fsu.simple
   have hloc : LocalSQTK G := (qtkeCore_of_cat S.hyp.fsu.nonabelian S.hyp.fsu.qtke).1
   rcases Vol2Native.lemma_1_2_1_three hloc h37c h38c hH2
-      (Vol2Native.mem_cComp_of_isComponentIn hK) with
+      (Sec1216Lv.cComp_of_isComponentIn hK) with
     hn | ⟨h2, -⟩
   · exact (oTwoUpper_le H).trans
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hK.1).mp hn)
@@ -140,11 +143,11 @@ theorem exists_conj_sylow (h3104 : Stmt3_2_10_four) {U : Subgroup G} (hUV : U �
           Set G)) (fsuM T L ⊓ Subgroup.centralizer
           ((U.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : ⊥ ≤ fsuM T L ⊓
+  obtain ⟨P, hP, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : ⊥ ≤ fsuM T L ⊓
     Subgroup.normalizer (U : Set G)) IsPGroup.of_bot
-  obtain ⟨S', hS', hPS'⟩ := A4.exists_isSylowTwoOf_ge (hP.1.trans inf_le_left) hP.2.1
+  obtain ⟨S', hS', hPS'⟩ := Loc442Q.exists_sylowTwo_ge (hP.1.trans inf_le_left) hP.2.1
   have hTM : IsSylowTwoOf T (fsuM T L) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow S.T_le_fsuM
+    isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow S.T_le_fsuM
   obtain ⟨h, hhM, hhS⟩ := A4.exists_conj_of_isSylowTwoOf hTM hS'
   refine ⟨h⁻¹, (fsuM T L).inv_mem hhM, ?_⟩
   set U' := U.map (MulAut.conj h⁻¹).toMonoidHom with hU'

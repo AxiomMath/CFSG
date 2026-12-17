@@ -14,27 +14,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16t3_isPGroup_of_sup_of_normal {A : Type*} [Group A] {p : ℕ}
-    {N P H : Subgroup A} [N.Normal] (hsup : N ⊔ P = ⊤)
-    (hN : IsPGroup p ↥(N ⊓ H)) (hP : IsPGroup p ↥P) : IsPGroup p ↥H := by
-  intro x
-  have hxsup : (x : A) ∈ N ⊔ P := by rw [hsup]; exact Subgroup.mem_top _
-  obtain ⟨n, hn, q, hq, hx⟩ := (Subgroup.mem_sup_of_normal_left (s := N) (t := P)).1 hxsup
-  obtain ⟨k, hk⟩ := hP ⟨q, hq⟩
-  have hqk : q ^ p ^ k = 1 := congrArg Subtype.val hk
-  have hxN : (x : A) ^ p ^ k ∈ N := by
-    rw [← QuotientGroup.eq_one_iff]
-    show (QuotientGroup.mk' N) ((x : A) ^ p ^ k) = 1
-    have hn1 : (QuotientGroup.mk' N) n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
-    rw [map_pow, ← hx, map_mul, hn1, one_mul, ← map_pow, hqk, map_one]
-  obtain ⟨m, hm⟩ := hN ⟨(x : A) ^ p ^ k, hxN, pow_mem x.2 _⟩
-  refine ⟨k + m, ?_⟩
-  have hm' : ((x : A) ^ p ^ k) ^ p ^ m = 1 := congrArg Subtype.val hm
-  apply Subtype.ext
-  show (x : A) ^ p ^ (k + m) = 1
-  rw [pow_add p k m, pow_mul]
-  exact hm'
-
 omit [Finite G] in
 private theorem s16t3_isPGroup_sup_subgroupOf {p : ℕ} {M H K : Subgroup G}
     (hHM : H ≤ M) (hKM : K ≤ M) (hHN : (H.subgroupOf M).Normal)
@@ -49,24 +28,6 @@ private theorem s16t3_isPGroup_sup_subgroupOf {p : ℕ} {M H K : Subgroup G}
       (hK.of_equiv (Subgroup.subgroupOfEquivOfLe hKM).symm)
   rw [hsup] at h'
   exact h'.of_equiv (Subgroup.subgroupOfEquivOfLe (sup_le hHM hKM))
-
-omit [Finite G] in
-private theorem s16t3_barSub_sup {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} {X Y : Subgroup G}
-    (hX : X ≤ stabTil V₀ V) (hY : Y ≤ stabTil V₀ V) :
-    barSub V₀ V hV (X ⊔ Y) = barSub V₀ V hV X ⊔ barSub V₀ V hV Y := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
-
-omit [Finite G] in
-private theorem s16t3_map_subgroupOf_map_inclusion {A B Y : Subgroup G}
-    (hYA : Y ≤ A) (hAB : A ≤ B) :
-    (Y.subgroupOf A).map (Subgroup.inclusion hAB) = Y.subgroupOf B := by
-  ext k
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hk
-    exact ⟨⟨(k : G), hYA hk⟩, hk, Subtype.ext rfl⟩
 
 theorem s16t3_exists_permuting_of_parabolic_two (h : S16gRowCtx D V₀ V L hV)
     (hsimple : IsSimpleGroup ↥(lBar V₀ V hV L))
@@ -154,7 +115,7 @@ theorem s16t3_exists_permuting_of_parabolic_two (h : S16gRowCtx D V₀ V L hV)
     rw [← hEq]
     exact hS0CT.comap_subtype
   have hker2' : IsPGroup 2 ↥((F11.CTilde D.M V₀ V).subgroupOf S) :=
-    s16t3_isPGroup_of_sup_of_normal (p := 2) (N := S0.subgroupOf S)
+    s16w_isPGroup_of_sup_of_normal (p := 2) (N := S0.subgroupOf S)
       (P := D.T.subgroupOf S) (H := (F11.CTilde D.M V₀ V).subgroupOf S) hsup hN2 hT'2
   have hφker : φ.ker = (F11.CTilde D.M V₀ V).subgroupOf S := by
     show ((barHom V₀ V hV hMst).comp (Subgroup.inclusion hSM)).ker = _
@@ -172,17 +133,17 @@ theorem s16t3_exists_permuting_of_parabolic_two (h : S16gRowCtx D V₀ V L hV)
   have hrange : φ.range = lBar V₀ V hV L ⊔ Kb ⊔ barSub V₀ V hV D.T := by
     rw [hφrange]
     show barSub V₀ V hV (S0 ⊔ D.T) = lBar V₀ V hV L ⊔ Kb ⊔ barSub V₀ V hV D.T
-    rw [s16t3_barSub_sup (hS0M.trans hMst) (D.sylowM.le.trans hMst)]
+    rw [s16w_barSub_sup (hS0M.trans hMst) (D.sylowM.le.trans hMst)]
     rw [show S0 = YL ⊔ YK from rfl,
-      s16t3_barSub_sup (hYLM.trans hMst) (hYKM.trans hMst), hYLbar, hYKbar]
+      s16w_barSub_sup (hYLM.trans hMst) (hYKM.trans hMst), hYLbar, hYKbar]
   have hJrange : J ≤ φ.range := by rw [hrange]; exact hJL
   have hT'map : T'.map φ = barSub V₀ V hV D.T := by
     show (D.T.subgroupOf S).map ((barHom V₀ V hV hMst).comp (Subgroup.inclusion hSM)) = _
     rw [← Subgroup.map_map]
-    rw [s16t3_map_subgroupOf_map_inclusion hDTS hSM]
+    rw [s16h_map_subgroupOf_map_inclusion hDTS hSM]
     rw [barHom]
     rw [← Subgroup.map_map]
-    rw [s16t3_map_subgroupOf_map_inclusion D.sylowM.le hMst]
+    rw [s16h_map_subgroupOf_map_inclusion D.sylowM.le hMst]
     rfl
   have hTJ' : T'.map φ ≤ J := by rw [hT'map]; exact hTJ
   have hJcard' : Nat.card ↥J = 3 ^ a * Nat.card ↥(T'.map φ) := by

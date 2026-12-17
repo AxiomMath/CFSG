@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A01
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,16 +21,11 @@ section Algebra
 
 variable {G : Type} [Group G]
 
-theorem exists_mul_of_mem_sup_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ B ⊔ A) :
-    ∃ b ∈ B, ∃ a ∈ A, x = b * a :=
-  CFSG.ClassicalInvolution.Asc77.T7H.exists_mul_of_mem_sup_normalizer hB hx
-
 theorem commutator_mem_of_mem_sup_normalizer {A B : Subgroup G}
     (hB : B ≤ Subgroup.normalizer (A : Set G)) (hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
     {x y : G} (hx : x ∈ B ⊔ A) (hy : y ∈ B ⊔ A) : ⁅x, y⁆ ∈ A := by
-  obtain ⟨b₁, hb₁, a₁, ha₁, rfl⟩ := exists_mul_of_mem_sup_normalizer hB hx
-  obtain ⟨b₂, hb₂, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_normalizer hB hy
+  obtain ⟨b₁, hb₁, a₁, ha₁, rfl⟩ := T7H.exists_mul_of_mem_sup_normalizer hB hx
+  obtain ⟨b₂, hb₂, a₂, ha₂, rfl⟩ := T7H.exists_mul_of_mem_sup_normalizer hB hy
   have hconj : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A := fun b hb a ha =>
     (Subgroup.mem_normalizer_iff.mp (hB hb) a).mp ha
   have hconj' : ∀ b ∈ B, ∀ a ∈ A, b⁻¹ * a * b ∈ A := fun b hb a ha => by
@@ -50,16 +48,6 @@ theorem commutator_mem_of_mem_sup_normalizer {A B : Subgroup G}
     A.mul_mem (A.mul_mem (hconj' b₂ hb₂ a₁ ha₁) ha₂)
       (A.inv_mem (A.mul_mem (hconj' b₁ hb₁ a₂ ha₂) ha₁))
   exact hconj _ (B.mul_mem hb₁ hb₂) _ hA
-
-theorem mem_normalizer_sup' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  CFSG.ClassicalInvolution.Asc77.T7H.mem_normalizer_sup' hA hB
-
-theorem mem_normalizer_inf' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  CFSG.ClassicalInvolution.Asc77.T7H.mem_normalizer_inf' hA hB
 
 end Algebra
 
@@ -134,8 +122,8 @@ theorem c23_7_proved : Q3T8.Asc77.C23_7 := by
     refine hle.trans (sup_le ?_ ?_)
     · exact (le_sup_right : A ≤ V).trans Subgroup.le_normalizer
     · intro x hx
-      refine mem_normalizer_sup' ?_ (hAN x hx.1)
-      exact mem_normalizer_inf' hx.2 (Subgroup.le_normalizer hx.1)
+      refine mem_normalizer_sup_of_mem ?_ (hAN x hx.1)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
   have hcover : ∀ s : SL(2, ZMod 3), ∃ (i : G) (hi : i ∈ K), i ∈ Ke ∧ φ ⟨i, hi⟩ = s := by
     intro s
     obtain ⟨x, rfl⟩ := hφ.surjective s
@@ -150,7 +138,7 @@ theorem c23_7_proved : Q3T8.Asc77.C23_7 := by
   have hQ : Ke ⊓ A ≤ oddCoreOf K := by
     have h1 : Ke ⊓ A ≤ CFSG.ClassicalInvolution.Balance.oddCoreIn Ke :=
       CFSG.ClassicalInvolution.Balance.le_oddCoreIn_of_normalizes inf_le_left
-        (fun x hx => mem_normalizer_inf' (Subgroup.le_normalizer hx) (hAN x (hKeE hx)))
+        (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hAN x (hKeE hx)))
         ((oddCoreOf_odd_natCard E).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
     intro x hx
     have hxO := h1 hx

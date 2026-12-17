@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.DFour.OrderThree
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,9 +14,6 @@ open CFSG.LieType.Universal.Spin CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit CFSG.RankThree.OddD4Centralizer
 
 variable {K : Type} [Field K]
-
-theorem finrank_V8 : finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
 
 theorem quadPlus_one_apply (c : Fin 1 ⊕ Fin 1 → K) :
     quadPlus 1 K c = c (Sum.inl 0) * c (Sum.inr 0) := by
@@ -43,7 +42,7 @@ include h2 h3 hg hg3 hd
 
 theorem finrank_movSp_eq_two : finrank K (movSp g) = 2 := by
   have h := Submodule.finrank_sup_add_finrank_inf_eq (fixSp g) (movSp g)
-  rw [fixSp_sup_movSp h3 hg3, fixSp_inf_movSp h3 hg3, finrank_top, finrank_bot, finrank_V8] at h
+  rw [fixSp_sup_movSp h3 hg3, fixSp_inf_movSp h3 hg3, finrank_top, finrank_bot, ClassicalInvolution.Q3.TL4.finrank_d4] at h
   omega
 
 theorem exists_singular_line_le_fixSp :
@@ -52,7 +51,7 @@ theorem exists_singular_line_le_fixSp :
   obtain ⟨hF4, hFs⟩ := flag_mem_singularSubspaces (K := K) (r := 4) (le_rfl : 4 ≤ 4)
   have h := Submodule.finrank_sup_add_finrank_inf_eq (fixSp g) (flag 4 K 4)
   have hle := Submodule.finrank_le (fixSp g ⊔ flag 4 K 4)
-  rw [finrank_V8] at hle
+  rw [ClassicalInvolution.Q3.TL4.finrank_d4] at hle
   obtain ⟨L, hL, hLle⟩ := exists_singular_line_of_finrank_pos (S := fixSp g ⊓ flag 4 K 4)
     (by omega) fun x hx => hFs x hx.2
   exact ⟨L, hL, hLle.trans inf_le_left⟩
@@ -131,7 +130,7 @@ theorem exists_singular_three_le_fixSp {e f : Fin 4 ⊕ Fin 4 → K} (heW : e �
   set M₁ := (flag 4 K 4).map (h : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) with hM₁
   have hM₁s : ∀ x ∈ M₁, quadPlus 4 K x = 0 := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [LinearEquiv.coe_coe, hhO]
+    rw [LinearEquiv.coe_toLinearMap, hhO]
     exact hFs y hy
   have hM₁d : finrank K M₁ = 4 := by
     rw [hM₁, LinearEquiv.finrank_map_eq, hF4]
@@ -151,7 +150,7 @@ theorem exists_singular_three_le_fixSp {e f : Fin 4 ⊕ Fin 4 → K} (heW : e �
       have hpos : 0 < finrank K (LinearMap.range φ) :=
         Nat.pos_of_ne_zero fun h0 => hne (Submodule.finrank_eq_zero.mp h0)
       omega
-    rw [hr1, finrank_V8] at hrn
+    rw [hr1, ClassicalInvolution.Q3.TL4.finrank_d4] at hrn
     omega
   set N := M₁ ⊓ LinearMap.ker φ with hN
   have hNs : ∀ x ∈ N, quadPlus 4 K x = 0 := fun x hx => hM₁s x hx.1
@@ -188,9 +187,9 @@ theorem exists_singular_three_le_fixSp {e f : Fin 4 ⊕ Fin 4 → K} (heW : e �
     have h1 := Submodule.finrank_sup_add_finrank_inf_eq M₁ (LinearMap.ker φ)
     rw [← hN] at h1
     have h2'' := Submodule.finrank_le (M₁ ⊔ LinearMap.ker φ)
-    rw [finrank_V8] at h2''
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4] at h2''
     have hup := two_mul_finrank_le_fixSp h3 hg3 hg hQ hNB hNs
-    rw [finrank_movSp_eq_two h2 h3 hg hg3 hd, finrank_V8] at hup
+    rw [finrank_movSp_eq_two h2 h3 hg hg3 hd, ClassicalInvolution.Q3.TL4.finrank_d4] at hup
     rw [hM₁d, hker] at h1
     omega
   exact ⟨N, ⟨hN3, hNs⟩, hNB⟩
@@ -207,7 +206,7 @@ theorem exists_emb_fixSp {e f : Fin 4 ⊕ Fin 4 → K} (heW : e ∈ movSp g) (he
   have hpolB : ∀ x y : fixSp g, polar QB x y = polar (quadPlus 4 K) x y := fun x y => by
     simp only [polar, hQB, QuadraticMap.comp_apply, map_add, Submodule.subtype_apply]
   have hnd : (polarBilin QB).Nondegenerate := by
-    refine nondegenerate_polarBilin_of_forall fun x hx => ?_
+    refine nondegenerate_polarBilin fun x hx => ?_
     apply Subtype.ext
     refine hQ.1 (x : Fin 4 ⊕ Fin 4 → K) fun v => ?_
     rw [polarBilin_apply_apply]
@@ -235,7 +234,7 @@ theorem card_maximal_ne_two_mul_card_lines :
         L.map (g : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = L} := by
   have hQ := nondegenerate_polarBilin_quadPlus 4 K
   have hB : finrank K (Fin 4 ⊕ Fin 4 → K) < finrank K (fixSp g) + 4 := by
-    rw [finrank_V8, hd]
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4, hd]
     norm_num
   have hA : ∀ x ∈ movSp g, inv2 h3 hg3 x = -x := fun x hx => inv2_of_movSp h3 hg3 hx
   have hBf : ∀ x ∈ fixSp g, inv2 h3 hg3 x = x := fun x hx => inv2_of_fixSp h3 hg3 hx
@@ -251,13 +250,13 @@ theorem card_maximal_ne_two_mul_card_lines :
       (∀ x ∈ S, quadPlus 4 K x = 0) → finrank K S ≤ 1 := by
     intro S hS hSs
     have := two_mul_finrank_le_movSp h3 hg3 hg hQ hS hSs
-    rw [finrank_V8, hd] at this
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4, hd] at this
     omega
   have hb : ∀ S : Submodule K (Fin 4 ⊕ Fin 4 → K), S ≤ fixSp g →
       (∀ x ∈ S, quadPlus 4 K x = 0) → finrank K S ≤ 3 := by
     intro S hS hSs
     have := two_mul_finrank_le_fixSp h3 hg3 hg hQ hS hSs
-    rw [finrank_V8, finrank_movSp_eq_two h2 h3 hg hg3 hd] at this
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4, finrank_movSp_eq_two h2 h3 hg hg3 hd] at this
     omega
   have hmax : Nat.card {M // M ∈ singularSubspaces (quadPlus 4 K) 4 ∧
         M.map (g : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = M} =

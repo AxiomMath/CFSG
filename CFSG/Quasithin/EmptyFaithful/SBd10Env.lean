@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBd10Row
 public import CFSG.Quasithin.Vol2.Ch1List
 public import CFSG.Quasithin.EmptyFaithful.S153D35
 public import CFSG.Quasithin.EmptyFaithful.SBd10Lie
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -63,7 +64,7 @@ theorem u34Row_modO2Image {G : Type} [Group G] [Finite G] {H L : Subgroup G} (hL
     rw [injective_iff_map_eq_one]
     intro x hx
     have h1 : (x : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp hx
-    have h2 : ((x : ↥H) : G) ∈ pCoreOf 2 H := (S153D.mem_pCore_iff (x : ↥H)).mp h1
+    have h2 : ((x : ↥H) : G) ∈ pCoreOf 2 H := (szN4_mem_pCore_iff (x : ↥H)).mp h1
     have h3 : ((x : ↥H) : G) ∈ L ⊓ pCoreOf 2 H := ⟨x.2, h2⟩
     rw [hLO, Subgroup.mem_bot] at h3
     exact Subtype.ext (Subtype.ext h3)
@@ -94,7 +95,7 @@ theorem normalizer_V₁_le_normalizer_L
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hh : Hyp15310 G T Mc M V₁ V₂ Yp t := c.hyp
   have hq := hh.hyp.qtfe
-  have hcardL : Nat.card ↥L = 62400 := card_u34 hU
+  have hcardL : Nat.card ↥L = 62400 := Vol2.Ch10.SecB.C11AmS.card_of_isPSU_three_two_two hU
   set S := Sgp153 T V₁ with hSdef
   set I₁ : Subgroup G := Subgroup.normalizer (V₁ : Set G) with hI₁
   have hLC : L ≤ Subgroup.centralizer (V₁ : Set G) := fun x hx =>
@@ -147,7 +148,7 @@ theorem normalizer_V₁_le_normalizer_L
     obtain ⟨y, hy, hyx⟩ := hmem
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
     have hv : (((y⁻¹ * ⟨x, hxI⟩ : ↥I₁)) : G) ∈ pCoreOf 2 I₁ :=
-      (S153D.mem_pCore_iff (y⁻¹ * ⟨x, hxI⟩ : ↥I₁)).mp hyx
+      (szN4_mem_pCore_iff (y⁻¹ * ⟨x, hxI⟩ : ↥I₁)).mp hyx
     have hyL : (y : G) ∈ L := Subgroup.mem_subgroupOf.mp hy
     have hxe : x = (y : G) * (((y⁻¹ * ⟨x, hxI⟩ : ↥I₁)) : G) := by
       simp
@@ -156,7 +157,7 @@ theorem normalizer_V₁_le_normalizer_L
   have hLn : (L.subgroupOf L').Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLL').mpr hL'N
   have hsub : IsSubnormal L I₁ :=
-    A3.subnormal_trans (A3.subnormal_of_normal hLL' hLn) (A3.subnormal_of_normal hL'I₁ hnorm)
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLL' hLn) (A3.subnormal_of_normal hL'I₁ hnorm)
   have hLL'eq : L = L' := by
     by_contra hne
     exact not_subnormal_of_mem_cComp hL' (lt_of_le_of_ne hLL' hne)

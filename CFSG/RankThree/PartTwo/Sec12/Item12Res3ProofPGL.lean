@@ -8,6 +8,9 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.PartTwo.Sec12.Item125Act
 public import CFSG.RankThree.PartTwo.Sec12.KS128NotHJTools
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -74,17 +77,9 @@ theorem swapNeg_mem_slPi {π : Bool} (hπ : π = false → UnitaryFieldData p f 
   · rw [mem_slPi_true]
     exact hdet
 
-theorem diagUnits_one₃ : diagUnits (1 : Kˣ) 1 1 = (1 : GL (Fin 3) K) := by
-  rw [show (1 : GL (Fin 3) K) = GeneralLinearGroup.scalar (Fin 3) 1 from (map_one _).symm,
-    ← Sec13.Res2Proof.diagUnits_self_eq_scalar]
-
-theorem diagUnits_inv₃ (a b c : Kˣ) : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel,
-    diagUnits_one₃]
-
 @[expose] noncomputable def diagHom (K : Type) [Field K] : Kˣ × Kˣ × Kˣ →* GL (Fin 3) K where
   toFun x := diagUnits x.1 x.2.1 x.2.2
-  map_one' := diagUnits_one₃
+  map_one' := KS128Move.diagUnits_one
   map_mul' _ _ := (diagUnits_mul _ _ _ _ _ _).symm
 
 @[expose] noncomputable def diagThree (K : Type) [Field K] : Subgroup (GL (Fin 3) K) :=
@@ -124,7 +119,7 @@ theorem isPGroup_monoThree [Finite K] : IsPGroup 3 (monoThree K) := by
     refine ⟨1, Subtype.ext ?_⟩
     simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     rw [← hn, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast,
-      cycThree_pow_three, _root_.one_zpow]
+      Sec13.RonanItem137PGL.cycThree_cube, _root_.one_zpow]
   · rw [Subgroup.zpowers_le]
     refine Subgroup.mem_normalizer_fintype fun M hM => ?_
     obtain ⟨⟨a, b, c⟩, ⟨ha, hb, hc⟩, rfl⟩ := hM
@@ -272,7 +267,7 @@ theorem exists_conj_inv_of_normal_form [Finite 𝕂] (hF : PiField π p f 𝕂) 
     calc u * (diagUnits d₀ d₁ d₂ * cycThree) * u⁻¹ =
         u * diagUnits d₀ d₁ d₂ * (cycThree * u⁻¹ * cycThree⁻¹) * cycThree := by group
       _ = diagUnits (1 * d₀ * (δ₁ * δ₂)⁻¹) (δ₁ * d₁ * 1⁻¹) (δ₁ * δ₂ * d₂ * δ₁⁻¹) * cycThree := by
-        rw [hu, diagUnits_inv₃, cycThree_conj_diagUnits, diagUnits_mul, diagUnits_mul]
+        rw [hu, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, cycThree_conj_diagUnits, diagUnits_mul, diagUnits_mul]
       _ = diagUnits (ρ * l₃) (ρ * 1) (ρ * 1) * cycThree := by
         congr 2
         · apply Units.ext
@@ -286,7 +281,7 @@ theorem exists_conj_inv_of_normal_form [Finite 𝕂] (hF : PiField π p f 𝕂) 
           simp only [hδ₁, hδ₂, Units.val_mul, Units.val_one, Units.val_inv_eq_inv_val]
           field_simp
       _ = GeneralLinearGroup.scalar (Fin 3) ρ * y₀ := by
-        rw [hy₀, ← Sec13.Res2Proof.diagUnits_self_eq_scalar, ← mul_assoc, diagUnits_mul]
+        rw [hy₀, ← Item434L34Seitz.diagUnits_self, ← mul_assoc, diagUnits_mul]
   set g' : GL (Fin 3) 𝕂 := g * u⁻¹ with hg'
   have hg'H : g' ∈ glPi π 3 (p ^ f) 𝕂 := mul_mem hg (inv_mem huH)
   have hg'y : g'⁻¹ * y * g' = GeneralLinearGroup.scalar (Fin 3) ρ * y₀ := by
@@ -296,7 +291,7 @@ theorem exists_conj_inv_of_normal_form [Finite 𝕂] (hF : PiField π p f 𝕂) 
     diagTau_eq_diagUnits hτ hτ0
   have hg's : g'⁻¹ * (s * z) * g' = diagTau hτ := by
     have h1 : g'⁻¹ * (s * z) * g' = u * (g⁻¹ * (s * z) * g) * u⁻¹ := by rw [hg']; group
-    rw [h1, hD, hdT, hu, Sec13.Res2Proof.diagUnits_commute, mul_inv_cancel_right]
+    rw [h1, hD, hdT, hu, KS128Move.diagUnits_comm, mul_inv_cancel_right]
   have hsz : s * z = g' * diagTau hτ * g'⁻¹ := by rw [← hg's]; group
   have hmkz : ProjGenLinGroup.mk z = 1 := mk_eq_one_iff_mem_statedScalars.mpr hz
   have hmks : ProjGenLinGroup.mk s = ProjGenLinGroup.mk (g' * diagTau hτ * g'⁻¹) := by
@@ -321,7 +316,7 @@ theorem exists_conj_inv_of_normal_form [Finite 𝕂] (hF : PiField π p f 𝕂) 
     rw [map_mul, map_mul, map_inv]
   have hτ3 : Units.mk0 τ hτ0 ^ 3 = 1 := Units.ext (by simp [hτ])
   have htd : swapNeg * diagTau hτ * swapNeg⁻¹ = (diagTau hτ)⁻¹ := by
-    rw [hdT, swapNeg_conj_diagUnits, diagUnits_inv₃]
+    rw [hdT, swapNeg_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv]
     congr 1
     · rw [eq_inv_iff_mul_eq_one, ← pow_succ, hτ3]
     · rw [eq_inv_iff_mul_eq_one, ← pow_succ', hτ3]
@@ -458,7 +453,7 @@ theorem exists_conj_inv_of_normal_form [Finite 𝕂] (hF : PiField π p f 𝕂) 
       have h1 : W = g' * ((y₁ * y₀)⁻¹ * (y₀ * y₁)) * g'⁻¹ := by
         rw [hWdef, hY₀, hY₁]
         group
-      rw [h1, e1, e2, diagUnits_inv₃, diagUnits_mul, inv_one, one_mul, inv_mul_cancel, mul_one]
+      rw [h1, e1, e2, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul, inv_one, one_mul, inv_mul_cancel, mul_one]
     have hR : diagUnits l₃ l₃⁻¹ 1 = GeneralLinearGroup.scalar (Fin 3) ζ := by
       have h1 : diagUnits l₃ l₃⁻¹ 1 = g'⁻¹ * W * g' := by rw [hWd]; group
       rw [h1, ← hζ, (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ζ g'⁻¹).eq,
@@ -472,7 +467,7 @@ theorem exists_conj_inv_of_normal_form [Finite 𝕂] (hF : PiField π p f 𝕂) 
       rw [h0, ← h2, Units.val_one]
     apply hni
     refine ⟨g' * cycThree * g'⁻¹, conj_mem_slPi hπ hg'H (cycThree_mem_slPi hπ), fun m _ => ?_⟩
-    have hy₀C : y₀ = cycThree := by rw [hy₀, hl₃1, diagUnits_one₃, one_mul]
+    have hy₀C : y₀ = cycThree := by rw [hy₀, hl₃1, KS128Move.diagUnits_one, one_mul]
     have hY₀C : Y₀ = g' * cycThree * g'⁻¹ := by rw [hY₀, hy₀C]
     have hc : ∀ M : GL (Fin 3) 𝕂, M * GeneralLinearGroup.scalar (Fin 3) ρ =
         GeneralLinearGroup.scalar (Fin 3) ρ * M :=
@@ -541,7 +536,7 @@ theorem exists_conj_inv_of_type3 {a : G} {K : Subgroup G} (hK : K ∈ thetaCompo
   have hcb1 : cb ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (KS128NotHJTC.isPGroup_zpowers_of_pow_three hc'3) (Subgroup.mem_zpowers _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3) (Subgroup.mem_zpowers _)
       (Subgroup.one_mem _) (by rw [map_one]; exact h1)
     exact hc1 (congrArg Subtype.val h2)
   have hsH : s ∈ glPi π 3 (p ^ f) 𝕂 := slPi_le_glPi hπ hs
@@ -560,7 +555,7 @@ theorem exists_conj_inv_of_type3 {a : G} {K : Subgroup G} (hK : K ∈ thetaCompo
     rw [hσdef, hcbdef, thetaBarAct_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, hxc, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hxc, mul_inv_cancel_right]
   have h1 := hσ cb
   rw [hfix, ← hse] at h1
   have hysZ : y * s * y⁻¹ * s⁻¹ ∈ StatedScalars (Fin 3) 𝕂 := by
@@ -621,7 +616,7 @@ theorem exists_conj_inv_of_type3 {a : G} {K : Subgroup G} (hK : K ∈ thetaCompo
     have hwH : ∀ k : ℕ, g⁻¹ * y * g * (cycThree ^ k)⁻¹ ∈ glPi π 3 (p ^ f) 𝕂 := fun k =>
       mul_mem (mul_mem (mul_mem (inv_mem hg) hyH) hg)
         (inv_mem (pow_mem (slPi_le_glPi hπ (cycThree_mem_slPi hπ)) k))
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ' hτ'1 hlam3 with h1 | h1 | h1
+    rcases Sec4.cube_root_cases hτ' hτ'1 hlam3 with h1 | h1 | h1
     · exact absurd (Units.ext h1) hlam1
     ·
       have hl : GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ' hτ'0 ^ (2 * 2)) =
@@ -652,13 +647,13 @@ theorem exists_conj_inv_of_type3 {a : G} {K : Subgroup G} (hK : K ∈ thetaCompo
         rw [← hdw]
         group
       have hC3 : (cycThree : GL (Fin 3) 𝕂) ^ 2 = cycThree⁻¹ := by
-        rw [eq_inv_iff_mul_eq_one, ← pow_succ, cycThree_pow_three]
+        rw [eq_inv_iff_mul_eq_one, ← pow_succ, Sec13.RonanItem137PGL.cycThree_cube]
       calc g⁻¹ * y⁻¹ * g = (g⁻¹ * y * g)⁻¹ := by group
         _ = cycThree * (diagUnits d₀ d₁ d₂)⁻¹ * cycThree⁻¹ * cycThree := by
           rw [hy'', hC3]
           group
         _ = diagUnits d₂⁻¹ d₀⁻¹ d₁⁻¹ * cycThree := by
-          rw [diagUnits_inv₃, cycThree_conj_diagUnits]
+          rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, cycThree_conj_diagUnits]
     ·
       have hl : GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ' hτ'0 ^ (2 * 1)) =
           GeneralLinearGroup.scalar (Fin 3) lam := by

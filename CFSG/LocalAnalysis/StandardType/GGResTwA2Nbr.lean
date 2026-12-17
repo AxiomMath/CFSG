@@ -17,15 +17,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l48gL_dvd_of_split_twE6 {m : ℕ}
-    (h : LargeEvenSplit 3 (⟨.twE6, 0, m⟩ : LargeEvenLabel)) : 3 ∣ 2 ^ m + 1 := by
-  rcases h with ⟨huntw, -⟩ | ⟨-, -, hdvd⟩ | ⟨h, -⟩ | ⟨hn1, -⟩
-  · simp [LargeEvenUntwisted] at huntw
-  · exact hdvd
-  · rcases h with h | h <;> simp at h
-  · have hm1 : m = 1 := by simpa using hn1
-    rw [hm1]; norm_num
-
 theorem ggTwA2_L_absurd
     {G : Type} [Group G] [Finite G] (hKG : GGTwE6TwA2CompKnown)
     (hRig : GGLabelRigidInput) (hRB : GGTwE6ThreeBstarRankInput) {p : ℕ}
@@ -55,7 +46,7 @@ theorem ggTwA2_L_absurd
     eq_of_ggLabelIso_of_twE6 (lab := labX) (lab' := lab) hXtag hiso
   have hsplitX : LargeEvenSplit 3 labX := hlab_eq ▸ hsplit
   have hdvd3 : 3 ∣ 2 ^ labX.n + 1 := by
-    refine l48gL_dvd_of_split_twE6 (m := labX.n) ?_
+    refine l6cL_dvd_of_split_twE6 (m := labX.n) ?_
     rw [← hlabX]
     exact hsplitX
   have hS : GGTableBTwE6ThreeLabel 3 labX := ⟨hXtag, rfl, hdvd3⟩
@@ -125,7 +116,7 @@ theorem ggTwA2_L_absurd
       (↥J ⧸ Subgroup.center ↥J) := hlabJ ▸ hJ
   have hJlab : GGHasLabel (⟨.twA, 2, 3 * labX.n⟩ : LargeEvenLabel)
       (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr (Subgroup.center ↥(J.subgroupOf L))
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr (Subgroup.center ↥(J.subgroupOf L))
       (Subgroup.center ↥J) (Subgroup.subgroupOfEquivOfLe hJL) (Subgroup.map_center_eq _)).symm hJtwA
   have hcard : 3 ^ 5 ≤ Nat.card (ggGamma L hN).range :=
     hRB G 3 B Bs x L D J hcfg hME6 hN
@@ -189,7 +180,7 @@ theorem ggTwA2_K_absurd
       Subtype.ext (by simpa using hx1)
     rw [h1, map_one]
   obtain ⟨R, _, θ, I, F, hBsI, hP⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hinnK hΛX hX (hKG labXn hΛX) hN
+    exists_datum_of_label hRig hinnK hΛX hX (hKG labXn hΛX) hN
   have hφe : ∃ φ ∈ I, ∀ l : ↥K, φ (ggQuotHom θ l) = ggQuotHom θ (e l) := by
     refine ⟨ggLAut K θ ⟨x, hxN⟩, hBsI x hxBs, fun l => ?_⟩
     rw [ggQuotHom_apply, ggQuotHom_apply]
@@ -202,7 +193,7 @@ theorem ggTwA2_K_absurd
     ggIsComponentOf_ggFixSub_normalizerMonoidHom hxN hcomp
   have hHasLabelJ : GGHasLabel (⟨.twA, 2, 3 * labXn⟩ : LargeEvenLabel)
       (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK).symm
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK).symm
       (Subgroup.map_center_eq _)) hJ
   have hPair := hP ↥K (ggQuotHom θ) (ggQuotHom_surjective θ)
     (by rw [ker_ggQuotHom]) hperfK e he3 hφe (J.subgroupOf K) hJcomp hHasLabelJ

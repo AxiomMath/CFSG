@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSLFixed
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,11 +16,6 @@ namespace AutPSL
 section Transport
 
 variable {P H : Type*} [Group P] [Group H] (Θ : P ≃* H)
-
-theorem congr_conj (y : P) : MulAut.congr Θ (MulAut.conj y) = MulAut.conj (Θ y) := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem autStructure_congr {I C : Subgroup (MulAut P)} {r : P} (hI : I.Normal)
     (hKI : (MulAut.conj : P →* MulAut P).range ≤ I)
@@ -39,9 +35,9 @@ theorem autStructure_congr {I C : Subgroup (MulAut P)} {r : P} (hI : I.Normal)
     · rintro ⟨x, rfl⟩
       refine ⟨MulAut.conj (Θ.symm x), ⟨_, rfl⟩, ?_⟩
       change φ (MulAut.conj (Θ.symm x)) = MulAut.conj x
-      rw [congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
-      exact ⟨Θ y, (congr_conj Θ y).symm⟩
+      exact ⟨Θ y, (congr_conj_eq Θ y).symm⟩
   refine ⟨I.map φ.toMonoidHom, C.map φ.toMonoidHom, hI.map _ φ.surjective, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hInn]
     exact Subgroup.map_mono hKI

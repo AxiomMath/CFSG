@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.A6S13821j
 public import CFSG.Quasithin.H13.L32AC47o
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -61,7 +66,7 @@ theorem autSec_eq_of_T_le (hA21 : AsA21SQTKSection) (hSQ : SQTKGroup ↥H)
   have hB4 := lred3_b4Hyp hA21 hD hMp hO2
   have hqh := lred3_qhatOf_autSec hD3 hMp hT
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hS' : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
     ((L32A.C.cStarEquiv K).symm.trans φ).isSimpleGroup
   have hne : autIH V₁ I H K ≠ ⊥ := by
@@ -83,7 +88,7 @@ theorem autSec_eq_of_T_le (hA21 : AsA21SQTKSection) (hSQ : SQTKGroup ↥H)
   let e2 := autSubEquivOfFaithful hLs hfaith
   let e1 := B5.secEquiv _ (InternalSec.le_stabSub_top _) hQS.stabKC hQS.faithful
   let eLs := e1.symm.trans (e2.symm.trans (e3.symm.trans ((L32A.C.cStarEquiv K).symm.trans φ)))
-  have hZ := L32A.C.center_eq_bot_of_mulEquiv eLs L32A.C.sl3_center_eq_bot
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv eLs L32A.C.sl3_center_eq_bot
   have hType : B42TypeL32 _ :=
     ⟨hZ, isPSL_three_two_iff.mpr ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans
       (QuotientGroup.quotientBot.trans eLs)⟩⟩
@@ -194,7 +199,7 @@ theorem actH_mem_stabSub_inf (hF : HypF918 T V L V₁ Vp H K) (hK₀ : conjClosu
     rw [autIH_eq_map hF hF.K₀_le_H, hK₀]
   refine L32A.C.mem_stabSub_inf ((actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
     (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I
-    (le_conjClosure I H) ⟨h, hh⟩).mpr hnI) (L32A.C.mem_stabSub_fixV_of_conj ?_ ?_)
+    (le_conjClosure I H) ⟨h, hh⟩).mpr hnI) (mem_stabSub_fixV ?_ ?_)
   · intro m hm
     rw [hMpK] at hm ⊢
     obtain ⟨k', hk', rfl⟩ := hm
@@ -232,7 +237,7 @@ theorem mem_pCoreOf_of_centSec (hF : HypF918 T V L V₁ Vp H K)
     (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁ (hF.conjClosure_le_normalizer_V₁ hIU)
       (le_normalizer_conjClosure I H) hV₁I (le_conjClosure I H) ⟨h, hh⟩).mpr hn
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   set π₀ : ↥K →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
     φ.toMonoidHom.comp (QuotientGroup.mk' _) with hπ₀
   have hπ₀s : Function.Surjective π₀ := φ.surjective.comp (QuotientGroup.mk'_surjective _)
@@ -243,7 +248,7 @@ theorem mem_pCoreOf_of_centSec (hF : HypF918 T V L V₁ Vp H K)
   have hNn : N.Normal := ⟨fun n hn g => by
     show ψ (Subgroup.inclusion hKH (g * n * g⁻¹)) ∈ centSec V' D
     rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
-    exact L32A.C.conj_mem_centSec (hstab _ _ (hKI' g.2))
+    exact StabLat.conj_mem_centSec (hstab _ _ (hKI' g.2))
       (actH_mem_stabSub_inf hF hK₀ hV₁I hIU _ (hKI' g.2) (Subgroup.le_normalizer g.2)) hn⟩
   have hNm := hNn.map π₀ hπ₀s
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π₀) with hb | htop
@@ -338,7 +343,7 @@ theorem false_of_centSec (hF : HypF918 T V L V₁ Vp H K) (hK₀ : conjClosure K
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   rw [e2, map_mul, map_mul, map_mul, map_inv, map_inv]
-  exact Subgroup.mul_mem _ ha (L32A.C.conj_mem_centSec hbV hb (Subgroup.inv_mem _ ha))
+  exact Subgroup.mul_mem _ ha (StabLat.conj_mem_centSec hbV hb (Subgroup.inv_mem _ ha))
 
 theorem false_of_T_le_normalizer_I (hA21 : AsA21SQTKSection) (hSQ : SQTKGroup ↥H)
     (hF : HypF918 T V L V₁ Vp H K) (hK₀ : conjClosure K T = K)
@@ -417,7 +422,7 @@ theorem false_of_d310Two (hF : HypF918 T V L V₁ Vp H K)
   have hnt := hnt_of_irrSec hF hIU hirr'.1.2.2.2.1
   have hMp : autIH V₁ I H (conjClosure K T) = autIH V₁ I H K := by rw [hK₀]
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hS' : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
     ((L32A.C.cStarEquiv K).symm.trans φ).isSimpleGroup
   have hne : autIH V₁ I H K ≠ ⊥ := by
@@ -426,7 +431,7 @@ theorem false_of_d310Two (hF : HypF918 T V L V₁ Vp H K)
   obtain ⟨e3⟩ := nonempty_mulEquiv_quotient_autI hF hIU hS' hne
   have hcard : Nat.card ↥(autIH V₁ I H K) = 168 := by
     rw [← Nat.card_congr e3.toEquiv, Nat.card_congr ((L32A.C.cStarEquiv K).symm.trans φ).toEquiv,
-      L32A.C.card_sl32]
+      E9P2.FinL3.card_sl3]
   have h8 := L32A.C.relIndex_eq_eight_of_d310Two h3 hcard
   obtain ⟨y, hy3, hcube, hyL⟩ := exists_cube_of_x hF hIU hxH hx3 hθ hxK
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := fun s hs =>
@@ -454,11 +459,6 @@ theorem false_of_d310Two (hF : HypF918 T V L V₁ Vp H K)
   exact L32A.C.false_of_d310Two_of_cube hW hMp hirr'.1.2.2.2
     (autIH_le_stabSub_of hF hIU hV₁I hKH hKI') hTL hTL' h3 h8 hy3 hcube hyL
 
-theorem mem_stabSub_of_eq_orbSup_T {W : Type} [CommGroup W] {T : Subgroup (MulAut W)}
-    {U : Subgroup W} (h : U = orbSup T U) {t : MulAut W} (ht : t ∈ T) :
-    t ∈ CFSG.Quasithin.stabSub U :=
-  CFSG.Quasithin.H13.A6.A6M22.mem_stabSub_of_eq_orbSup h ht
-
 theorem false_of_outer (hA21 : AsA21SQTKSection) (hD310 : D310) (hD391 : D391) (hI4 : Insp4)
     (hSQ : SQTKGroup ↥H) (hF : HypF918 T V L V₁ Vp H K) (hK₀ : conjClosure K T = K)
     (hP : IsPSL 3 2 1 (L32A.cStar K)) {x : G} (hxH : x ∈ H) (hx3 : x ^ 3 = 1)
@@ -476,7 +476,7 @@ theorem false_of_outer (hA21 : AsA21SQTKSection) (hD310 : D310) (hD391 : D391) (
   ·
     have hTI : T ≤ Subgroup.normalizer (I : Set G) := by
       intro t' ht'
-      have hst := mem_stabSub_of_eq_orbSup_T hVT
+      have hst := L32A.C.mem_stabSub_of_eq_orbSup hVT
         (actH_mem_autIH_of_mem (I := I) hF hF.T_le_H ht')
       exact (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
         (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I

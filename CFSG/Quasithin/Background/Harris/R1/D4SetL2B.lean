@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.F112J2Torus
 public import CFSG.Quasithin.Recognition.SzR1MNU
 import CFSG.RankThree.PartOne.SRC.LiftP
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,7 +39,7 @@ theorem sup_bigB_eq (K1 L2 S : Subgroup G) :
 
 theorem bigB_le_normalizer_L2S (h : R1SettingLegacyBare K1 L2 S Zs) (hR : Hyp111R K1 L2 S) (hSK : S ≤ K1) :
     bigB K1 L2 S ≤ Subgroup.normalizer ((L2 ⊔ S : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup (F1.bigB_le_normalizer_left hR).2
+  A1a.le_normalizer_sup (F1.bigB_le_normalizer_left hR).2
     ((bigB_eq_of_le h hR hSK).le.trans inf_le_right)
 
 theorem pCoreOf_L2B (h : R1SettingLegacyBare K1 L2 S Zs) (hR : Hyp111R K1 L2 S) (hSK : S ≤ K1) :
@@ -102,7 +103,7 @@ theorem exists_three_comm (h : R1SettingLegacyBare K1 L2 S Zs) (hR : Hyp111R K1 
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht7, pow_one])
   have hEN : Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set G) :=
     (Subgroup.zpowers_le.mpr (bigB_le_normalizer_L2S h hR hSK ht))
-  obtain ⟨T, hT⟩ := CFSG.RankThree.PartOne.SRC.exists_sylow_fixed (p := 7) 3 hE hEN h7P
+  obtain ⟨T, hT⟩ := exists_sylow_fixed (p := 7) 3 hE hEN h7P
   set T' : Subgroup G := (T : Subgroup P).map P.subtype with hT'
   have hT'P : T' ≤ P := Subgroup.map_subtype_le _
   have hcardT : Nat.card T' = 3 := by

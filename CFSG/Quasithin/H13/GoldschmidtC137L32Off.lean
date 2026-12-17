@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Red
 public import CFSG.Quasithin.H13.GoldschmidtC137L3Off
 public import CFSG.Quasithin.Background.C124AsmNormal
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -12,15 +13,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem cjSub_one_gc (A : Subgroup G) : cjSub 1 A = A := by
-  ext x
-  rw [mem_cjSub]
-  simp
-
-theorem isPGroup_pCoreOf_two_gc [Finite G] (P : Subgroup G) : IsPGroup 2 (pCoreOf 2 P) :=
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P
 
 structure L32Ctx (X T L P W : Subgroup G) (u : G) : Prop where
   hT : IsSylowTwoOf T X
@@ -129,7 +121,7 @@ theorem autI_eq_v4M_of_normal (φ : IntMod W h.hWe ≃* Multiplicative L3.Vec) {
     simpa using hY _ hp _ hy
   · intro k
     obtain ⟨y, hy, hk⟩ := (mem_autI h.hWe).1 k.2
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf_two_gc P ⟨(y : G), hYR hy⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup P ⟨(y : G), hYR hy⟩
     refine ⟨j, Subtype.ext ?_⟩
     have hj' : (y : G) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
     have : convI h.hWe (y ^ 2 ^ j) = 1 := by
@@ -206,7 +198,7 @@ theorem exists_offender_order_two (φ : IntMod W h.hWe ≃* Multiplicative L3.Ve
       rw [hNeq, hB']
       exact Subgroup.zpowers_le.2 a.2
     have hFF : FFLe (autI h.hWe X) B' (autI h.hWe A₁) := by
-      refine ⟨⟨?_, ?_, isElemAbelian2_zpowers_gc ha2⟩, ⟨?_, hN1, ?_⟩, hB'le, ?_⟩
+      refine ⟨⟨?_, ?_, ASVolI.burnsideK312_AS_zpowers_elem ha2⟩, ⟨?_, hN1, ?_⟩, hB'le, ?_⟩
       · rw [h.autI_X_top]; exact le_top
       · intro hb
         rw [hb, Subgroup.card_bot] at hB'card

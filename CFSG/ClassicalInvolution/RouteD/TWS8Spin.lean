@@ -52,6 +52,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -174,19 +176,19 @@ theorem conj_pair_mem (hker : (spinAction Q).ker ≤ Subgroup.center (spinGroup 
   rcases hJ with rfl | hJ'
   · rcases h1 with h | h
     · left
-      exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q) hker
+      exact StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) hker
         (hperf _ hRp) hRp (by rw [hmap, hR, h])
     · right
-      exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q) hker
+      exact StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) hker
         (hperf _ hRp) hR'p (by rw [hmap, hR, h, hR'])
   · rw [Set.mem_singleton_iff] at hJ'
     subst hJ'
     rcases h1' with h | h
     · left
-      exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q) hker
+      exact StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) hker
         (hperf _ hR'p) hRp (by rw [hmap, hR', h, hR])
     · right
-      exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q) hker
+      exact StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) hker
         (hperf _ hR'p) hR'p (by rw [hmap, hR', h])
 
 omit [Finite F] [Fintype ι] in
@@ -214,7 +216,7 @@ theorem stabE_of_mem_conjStabilizer (hodd : Odd (Nat.card F))
     (hR' : R'.map (spinAction Q) = fr.swap.La.range) {g : spinGroup Q}
     (hg : g ∈ CFSG.ClassicalInvolution.G2D4Models.conjStabilizer
       ({R, R'} : Set (Subgroup (spinGroup Q)))) : spinAction Q g ∈ stabE fr := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hgR : conjSub g R ∈ ({R, R'} : Set (Subgroup (spinGroup Q))) :=
     ((CFSG.ClassicalInvolution.G2D4Models.mem_conjStabilizer_iff.mp hg) R).mpr
       (Set.mem_insert _ _)
@@ -273,29 +275,6 @@ variable {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {F : Type} [Field F] [Finit
   [Fintype ι] {Q : QuadraticForm F (ι → F)}
   {D : CFSG.LieType.Universal.UniversalRootDatum (spinGroup Q)}
 
-theorem eq_top_of_sup_center_eq_top_of_isPerfect' {X : Type*} [Group X] [Group.IsPerfect X]
-    {S : Subgroup X} (h : S ⊔ Subgroup.center X = ⊤) : S = ⊤ := by
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X), commutator_def,
-    Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨b, hb, d, hd, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  have : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' b]
-      _ = a * b * (c * (d * c⁻¹)) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (c * (c⁻¹ * d)) * a⁻¹ * d⁻¹ * b⁻¹ := by
-          rw [(Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hc) d).symm]
-      _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [this, commutatorElement_def]
-  exact S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
-
 theorem isCoatom_conjStabilizer (c : TWS6.SpinCtxS t Q D)
     (hA : ∀ fr : OFrame Q, Module.finrank F fr.perp < 4 ∨ NoTotSing Q fr.perp)
     {R R' : Subgroup (spinGroup Q)} {x x' : spinGroup Q}
@@ -305,7 +284,7 @@ theorem isCoatom_conjStabilizer (c : TWS6.SpinCtxS t Q D)
   classical
   have := c.perfect
   have hker := ker_spinAction_le_center Q
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card c.hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card c.hodd
   have hperfS : ∀ S : Subgroup (spinGroup Q), S ≤ ⁅S, S⁆ → ⁅S, S⁆ = S := fun S hS =>
     le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb =>
       S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)) hS
@@ -346,7 +325,7 @@ theorem isCoatom_conjStabilizer (c : TWS6.SpinCtxS t Q D)
       pA_of_mem (e₁_mem_wPlane fr), pA_of_mem_perp ha, fr.polar_f₁_e₁] at h0
     simp at h0
     exact ha0 h0
-  · obtain ⟨h, hhM, hhN⟩ := IsConcreteLE.exists_of_lt hM
+  · obtain ⟨h, hhM, hhN⟩ := exists_mem_notMem_of_lt hM
     have hhE : spinAction Q h ∈ elementaryGroup Q := by
       rw [← c.hrange]
       exact ⟨h, rfl⟩
@@ -372,7 +351,7 @@ theorem isCoatom_conjStabilizer (c : TWS6.SpinCtxS t Q D)
       obtain ⟨m, hm, hmk⟩ := hEle hk
       refine Subgroup.mem_sup_of_normal_right.mpr ⟨m, hm, m⁻¹ * k, hker ?_, mul_inv_cancel_left m k⟩
       rw [MonoidHom.mem_ker, map_mul, map_inv, hmk, inv_mul_cancel]
-    exact eq_top_of_sup_center_eq_top_of_isPerfect' hsup
+    exact eq_top_of_sup_center_eq_top_of_perfect hsup
 
 end Coatom
 

@@ -4,7 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSp62
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4Model
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.LayerCentralizer
-public import Certificates.Certificate12646
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.KS228Sp62.Final
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS228Sp62.Data
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS228Sp62.Data
 
 public section
 
@@ -19,7 +24,7 @@ theorem map_centralizer_inf_normalizer {X Y : Type*} [Group X] [Group Y] (φ : X
     (centralizer ({x} : Set X) ⊓ normalizer ((zpowers k : Subgroup X) : Set X)).map
         φ.toMonoidHom =
       centralizer ({φ x} : Set Y) ⊓ normalizer ((zpowers (φ k) : Subgroup Y) : Set Y) := by
-  rw [Subgroup.map_inf_eq _ _ _ φ.injective, Proving.centralizer_map_mulEquiv_wilson]
+  rw [Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer_singleton_eq]
   congr 1
   rw [Subgroup.map_equiv_normalizer_eq, MonoidHom.map_zpowers]
   rfl
@@ -32,24 +37,19 @@ theorem card_centralizer_inf_normalizer_eq {X Y : Type*} [Group X] [Group Y] (φ
         normalizer ((zpowers (φ k) : Subgroup Y) : Set Y) : Subgroup Y) := by
   rw [← map_centralizer_inf_normalizer φ, Subgroup.card_map_of_injective φ.injective]
 
-theorem card_centralizer_eq {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({x} : Set X)) = Nat.card (centralizer ({φ x} : Set Y)) := by
-  rw [← Proving.centralizer_map_mulEquiv_wilson,
-    Subgroup.card_map_of_injective φ.injective]
-
 theorem threeFiveData228_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
     (h : ThreeFiveData228 Y) : ThreeFiveData228 X := by
   intro x k hx hk hxk
   have h' := h (φ x) (φ k) (by rw [MulEquiv.orderOf_eq]; exact hx)
     (by rw [MulEquiv.orderOf_eq]; exact hk) (by rw [← map_mul, ← map_mul, hxk])
-  rwa [← card_centralizer_inf_normalizer_eq φ, ← card_centralizer_eq φ] at h'
+  rwa [← card_centralizer_inf_normalizer_eq φ, ← card_centralizer_congr φ] at h'
 
 section Model
 
 
 theorem sp62_parts : eltsOK = true ∧
     tabsOK (orbitK ()) (orbitX ()) (tabK ()) (tabX ()) (tabN ()) = true := by
-  have h := Certificates.certificate12646
+  have h := KD.Sp62.sp62OK_ok
   unfold sp62OK at h
   rw [Bool.and_eq_true] at h
   exact h
@@ -80,19 +80,6 @@ theorem tabs_parts :
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
-theorem gpsH_spec' :
-    ∀ gp ∈ gpsH, ∃ g : H6, dec6 (gp.take 36) = mat6 g ∧ dec6 (gp.drop 36) = mat6 g⁻¹ := by
-  have hg := List.all_eq_true.mp elts_parts.1
-  intro gp hgp
-  simp only [gpsH, List.mem_cons, List.not_mem_nil, or_false] at hgp
-  rcases hgp with rfl | rfl
-  · refine ⟨ofCode (aC, aI) (hg _ (List.mem_cons_self ..)), ?_, ?_⟩
-    · rw [List.take_left' (by rfl), mat6_ofCode]
-    · rw [List.drop_left' (by rfl), mat6_ofCode_inv]
-  · refine ⟨ofCode (bC, bI) (hg _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))), ?_, ?_⟩
-    · rw [List.take_left' (by rfl), mat6_ofCode]
-    · rw [List.drop_left' (by rfl), mat6_ofCode_inv]
-
 theorem card_centralizer_mul_le_of_orbit {cc : List ℕ × List ℕ} (hcc : pairCheck cc = true)
     {par : List (ℕ × ℕ)} {n : ℕ} (hok : orbitOK (orbitBuild6 cc.1 gpsH par) n = true) :
     Nat.card (centralizer ({ofCode cc hcc} : Set H6)) * n ≤ Nat.card H6 := by
@@ -105,7 +92,7 @@ theorem card_centralizer_mul_le_of_orbit {cc : List ℕ × List ℕ} (hcc : pair
     have hx : es.getD k [] ∈ es := by
       rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hk, Option.getD_some]
       exact Array.getElem_mem hk
-    exact orbitBuild6_spec mat6 (mat6_ofCode _ _).symm gpsH gpsH_spec' _ _ hx
+    exact orbitBuild6_spec mat6 (mat6_ofCode _ _).symm gpsH CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.gpsH_spec _ _ hx
   choose g hg using hex
   let f : Fin n → H6 := fun k => g k * ofCode cc hcc * (g k)⁻¹
   have hf : Function.Injective f := by
@@ -283,7 +270,7 @@ theorem inf_normalizer_le_NN :
     rw [dec6_mul6, dec6_mul6, hdec, hpdec, ← mat6_k0, ← map_mul, ← map_mul, hyk]
   change (!(normK c) || found (tabN ()) (indexMap (tabN ())) c) = true at hc
   rw [hnorm, Bool.not_true, Bool.false_or] at hc
-  obtain ⟨u, hu, hue⟩ := found_spec hc
+  obtain ⟨u, hu, hue⟩ := CFSG.RankThree.PartTwo.Census.Carrier.G2Three.found_spec hc
   have himg := image_closure_eq dec6 one6 mul6 (gnP.map Prod.fst) mat6 dec6_one6 dec6_mul6
     (genSet gnP elts_parts.2.2.2.2.2.1) (image_genSet gnP _) _
     (by
@@ -303,12 +290,12 @@ theorem threeFiveData228_H6 : ThreeFiveData228 H6 := by
   intro x k hx hk hxk
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hQ : Nat.card (zpowers k0H) = 5 ^ 1 := by rw [Nat.card_zpowers, orderOf_k0, pow_one]
-  obtain ⟨g, hg⟩ := NormalizerAction.exists_conj_mem_of_orderOf_prime 5 1 (zpowers k0H) hQ
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_orderOf_prime 5 1 (zpowers k0H) hQ
     (by rw [card_H6]; norm_num) hk
   let φ : H6 ≃* H6 := MulAut.conj g⁻¹
   have hφ : ∀ z, φ z = g⁻¹ * z * g := fun z => by
     simp only [φ, MulAut.conj_apply, inv_inv]
-  rw [card_centralizer_inf_normalizer_eq φ, card_centralizer_eq φ]
+  rw [card_centralizer_inf_normalizer_eq φ, card_centralizer_congr φ]
   have hk' : φ k ∈ zpowers k0H := by rw [hφ]; exact hg
   have hk'o : orderOf (φ k) = 5 := by rw [MulEquiv.orderOf_eq]; exact hk
   have hx'o : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx

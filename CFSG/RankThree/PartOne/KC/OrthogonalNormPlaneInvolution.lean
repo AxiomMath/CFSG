@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneFactors
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem reflectPair_eq_eichler (h2 : (2 : K) = 0) (hu : Q u = 1) (hv : Q v = 1)
     rw [QuadraticMap.map_add Q u v, hu, hv, huv]
     linear_combination h2
   have hp : polar Q (u + v) u = 0 := by
-    rw [polar_add_left, polar_self_eq_two_mul, hu, hvu]
+    rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hu, hvu]
     linear_combination h2
   refine LinearEquiv.ext fun x => ?_
   rw [reflectPair_apply hu hv huv, eichler_apply hQ hp, polar_add_right, hu, polar_comm Q u x,

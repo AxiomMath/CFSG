@@ -64,7 +64,7 @@ theorem fg_mul_self_of_two_plus (hR : R.Nondegenerate)
     calc (g ^ m) * (g ^ m) = g ^ (m + m) := by rw [← zpow_add]
       _ = g ^ k := by congr 1; omega
       _ = piOrth R := hk
-  have hsign := (exists_mul_self_eq_piOrth_iff hR).mp hexists
+  have hsign := (aux_exists_mul_self_eq_piOrth_iff hR).mp hexists
   have hm1 : quadSign R = -1 := by
     rw [hdim] at hsign
     simpa using hsign.2

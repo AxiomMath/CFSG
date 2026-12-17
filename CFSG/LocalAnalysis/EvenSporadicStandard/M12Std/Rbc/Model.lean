@@ -165,20 +165,12 @@ private theorem emb_D_le_K (hE : IsEmb L t x K D t₀ x₀ ι) : D ≤ K := by
   obtain ⟨c, -, rfl⟩ := (mem_push ι).mp hp
   exact MonoidHom.mem_range.mpr ⟨c, rfl⟩
 
-private theorem emb_push_Cx (hE : IsEmb L t x K D t₀ x₀ ι) :
-    push ι (centralizer ({x} : Set G) ⊓ centralizer ({t} : Set G)) =
-      K ⊓ centralizer ({x₀} : Set P) := by
-  rw [push_inf hE.inj (centralizer ({x} : Set G)) (centralizer ({t} : Set G)),
-    push_centralizer_singleton hE.inj hE.x_mem_C, push_self ι, hE.range_eq,
-    hE.map_x ⟨x, hE.x_mem_C⟩ rfl]
-  rw [inf_assoc, inf_idem, inf_comm]
-
 private theorem emb_push_Y (hE : IsEmb L t x K D t₀ x₀ ι) :
     push ι (centralizer (jOf L x : Set G) ⊓
         (centralizer ({x} : Set G) ⊓ centralizer ({t} : Set G))) =
       centralizer (jOf D x₀ : Set P) ⊓ (K ⊓ centralizer ({x₀} : Set P)) := by
   have hJ_C : jOf L x ≤ centralizer ({t} : Set G) := hE.J_le.trans inf_le_right
-  rw [push_inf hE.inj, push_centralizer hE.inj hJ_C, emb_push_Cx hE,
+  rw [push_inf hE.inj, push_centralizer hE.inj hJ_C, PropA.push_inf_centralizer hE,
     hE.push_jOf (emb_D_le_K hE), hE.range_eq, inf_assoc, inf_left_idem]
 
 private theorem emb_push_jOf (hE : IsEmb L t x K D t₀ x₀ ι) {x' : G} (hx' : x' ∈ L) :
@@ -242,7 +234,7 @@ private theorem emb_normalizer_J (hE : IsEmb L t x K D t₀ x₀ ι) (M : RbcMod
   have hJ_C : jOf L x ≤ centralizer ({t} : Set G) := hE.J_le.trans inf_le_right
   apply push_injective_of_le hE.inj inf_le_left inf_le_right
   rw [push_inf hE.inj, push_normalizer hE.inj hJ_C, hE.push_jOf (emb_D_le_K hE), push_self ι,
-    emb_push_Cx hE, hE.range_eq, inf_comm (normalizer _) K, inf_left_idem]
+    PropA.push_inf_centralizer hE, hE.range_eq, inf_comm (normalizer _) K, inf_left_idem]
   exact M.normalizer_J
 
 private theorem emb_of_exp2 (hE : IsEmb L t x K D t₀ x₀ ι) (M : RbcModel K D t₀ x₀) :
@@ -288,13 +280,13 @@ private theorem emb_of_exp2 (hE : IsEmb L t x K D t₀ x₀ ι) (M : RbcModel K 
     apply push_injective_of_le hE.inj hleft hcl
     have hYK : centralizer (jOf D x₀ : Set P) ⊓ (K ⊓ centralizer ({x₀} : Set P)) ≤ K :=
       inf_le_right.trans inf_le_left
-    rw [push_inf hE.inj, push_centralizer hE.inj hCx_C, emb_push_Cx hE, emb_push_Y hE,
+    rw [push_inf hE.inj, push_centralizer hE.inj hCx_C, PropA.push_inf_centralizer hE, emb_push_Y hE,
       push_closure_pair ι htC hE.x_mem_C, ht0, hx0, hE.range_eq, inf_assoc,
       inf_eq_right.mpr hYK]
     exact hcent
   · rw [← emb_push_Y hE] at ho₀
     obtain ⟨o₁, ho₁, rfl⟩ := (mem_push ι).mp ho₀
-    rw [← emb_push_Cx hE] at hn₀
+    rw [← PropA.push_inf_centralizer hE] at hn₀
     obtain ⟨n₁, hn₁, rfl⟩ := (mem_push ι).mp hn₀
     refine ⟨(o₁ : G), ho₁, (n₁ : G), hn₁, ?_⟩
     have h2 : n₁ * o₁ * n₁⁻¹ = o₁ * ⟨x, hE.x_mem_C⟩ := by
@@ -389,12 +381,12 @@ private theorem emb_normal_small (hE : IsEmb L t x K D t₀ x₀ ι) (M : RbcMod
   have hNC : N ≤ centralizer ({t} : Set G) := hNle.trans inf_le_right
   have hx0 : ι ⟨x, hE.x_mem_C⟩ = x₀ := hE.map_x _ rfl
   have hN₀le : push ι N ≤ K ⊓ centralizer ({x₀} : Set P) := by
-    rw [← emb_push_Cx hE]
+    rw [← PropA.push_inf_centralizer hE]
     exact push_mono ι hNle
   have hN₀norm : ((push ι N).subgroupOf (K ⊓ centralizer ({x₀} : Set P))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hN₀le]
     intro h k hh hk
-    rw [← emb_push_Cx hE] at hk
+    rw [← PropA.push_inf_centralizer hE] at hk
     obtain ⟨b, hb, rfl⟩ := (mem_push ι).mp hk
     obtain ⟨a, ha, rfl⟩ := (mem_push ι).mp hh
     have hconj : (b : G) * (a : G) * (b : G)⁻¹ ∈ N :=

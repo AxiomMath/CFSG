@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.O62WeakCheck
 public import CFSG.LargeExtraspecial.O62Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,27 +82,6 @@ theorem conj_mem_omega {minus : Bool} {g x : V₀ ≃ₗ[ZMod 2] V₀} (hg : g �
   have e : conjL g x = g * x * g⁻¹ := LinearEquiv.ext fun v => rfl
   rwa [e] at h
 
-theorem exists_coded_of_mem_left {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
-    (h : List.Forall₂ Coded gs cs) {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ gs) :
-    ∃ c ∈ cs, Coded g c := by
-  induction h with
-  | nil => simp at hg
-  | cons hab _ ih =>
-    rcases List.mem_cons.mp hg with rfl | hg
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨c, hc, hgc⟩ := ih hg
-      exact ⟨c, List.mem_cons_of_mem _ hc, hgc⟩
-
-theorem exists_coded_of_mem_right {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
-    (h : List.Forall₂ Coded gs cs) {c : ℕ} (hc : c ∈ cs) : ∃ g ∈ gs, Coded g c := by
-  induction h with
-  | nil => simp at hc
-  | cons hab _ ih =>
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨g, hg, hgc⟩ := ih hc
-      exact ⟨g, List.mem_cons_of_mem _ hg, hgc⟩
-
 theorem nodup_of_forall₂ {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
     (h : List.Forall₂ Coded gs cs) (hnd : cs.Nodup) : gs.Nodup := by
   induction h with
@@ -109,23 +89,6 @@ theorem nodup_of_forall₂ {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ
   | cons hab hrest ih =>
     rw [List.nodup_cons] at hnd ⊢
     exact ⟨fun hmem => hnd.1 ((mem_iff_of_forall₂ hrest hab).mp hmem), ih hnd.2⟩
-
-theorem forall_mem_of_nodup {G : Type*} [Group G] [Finite G] {E : Subgroup G} {l : List G}
-    (hl : l.Nodup) (hsub : ∀ g ∈ l, g ∈ E) (hcard : Nat.card E ≤ l.length) :
-    ∀ e ∈ E, e ∈ l := by
-  classical
-  intro e he
-  by_contra hne
-  have hsub' : (↑(insert e l.toFinset) : Set G) ⊆ (E : Set G) := by
-    intro x hx
-    rw [Finset.coe_insert, Set.mem_insert_iff, List.coe_toFinset] at hx
-    rcases hx with rfl | hx
-    · exact he
-    · exact hsub x hx
-  have h1 := Set.ncard_le_ncard hsub' (Set.toFinite _)
-  rw [Set.ncard_coe_finset, Finset.card_insert_of_notMem (by simpa using hne),
-    List.toFinset_card_of_nodup hl, ← Nat.card_coe_set_eq, SetLike.coe_sort_coe] at h1
-  omega
 
 theorem weaklyClosed_core
     {minus : Bool} {H E : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}

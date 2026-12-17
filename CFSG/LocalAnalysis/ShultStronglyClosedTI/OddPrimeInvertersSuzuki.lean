@@ -10,6 +10,7 @@ public import CFSG.LieType.BorelTits.Suzuki
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Models
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Models
 public import Certificates.Certificate43
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public noncomputable section
 

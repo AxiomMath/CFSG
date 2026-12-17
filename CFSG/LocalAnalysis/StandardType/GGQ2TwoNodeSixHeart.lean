@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2TwoNodeSixCell
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 import CFSG.LocalAnalysis.StandardType.GGQ2TwoNodeI1Rank
 import CFSG.LocalAnalysis.StandardType.GGTBJTwoNodeUnitarySides
@@ -21,6 +20,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Facts
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -60,7 +60,7 @@ theorem ggQ2_card_gammaJ_le_of_u42
       have hb : b ^ 3 = 1 := Subtype.ext (hBs.2 b b.2)
       rw [← map_pow, hb, map_one]
   let e : ↥J ⧸ Subgroup.center ↥J ≃* (MulAut.conj : ↥J →* MulAut ↥J).range :=
-    (QuotientGroup.quotientMulEquivOfEq (mulAut_conj_ker (G := ↥J)).symm).trans
+    (QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj (X := ↥J)).symm).trans
       (QuotientGroup.quotientKerEquivRange _)
   have hle := CFSG.LocalAnalysis.GLTheoremA.T171U6.u42Rank_holds _ hcat
     (((ggGamma J hN).range.subgroupOf (MulAut.conj : ↥J →* MulAut ↥J).range).map
@@ -95,7 +95,7 @@ theorem ggQ2_card_bstar_le_of_I1_twA_six
     GGDichotomy.le_normalizer_stdSub
       (fun a ha b hb => congrArg Subtype.val
         (hcfg.tableB_facts.2.1.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩))
-      hcfg.2.1.1 hcfg.2.2.1 (GGDichotomy.le_normalizer_of_innerDiagOn hIDA.1)
+      hcfg.2.1.1 hcfg.2.2.1 (ggInnerDiagOn_le_normalizer hIDA.1)
   have hBsp : ∀ b ∈ Bs, b ^ 3 = 1 := fun b hb => hcfg.tableB_facts.2.1.2 b hb
   have hcap : Nat.card (ggGamma J hBsJ).range ≤ 3 ^ 3 := by
     rcases (show nX = 1 ∨ 2 ≤ nX by have : 1 ≤ nX := hΛX.1; omega) with rfl | h2

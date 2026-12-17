@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaStepOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -120,7 +121,7 @@ theorem false_of_mem_omegaO2Cent (hset : SeitzSetting G L) {n : ℕ} (hn : 3 ≤
   have h1 := mem_closure_odd_centralizer_omega (φ ⟨_, hw⟩).2 h
   have h2 := mem_closure_odd_of_mulEquiv φ h1
   have h3 := mem_closure_odd_inf_of_mem_closure hw h2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   exact conj_not_mem_closure_odd_inf ht hKt hCN hset.center_eq_bot

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentBasic
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -21,10 +23,10 @@ theorem rot_mem : P.rot ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
   mul_mem (reflect_mem_orthogonalGroup Q _) (reflect_mem_orthogonalGroup Q _)
 
 theorem reflect_a_apply (v : V) : reflect Q P.a v = v + polar Q v P.a • P.a :=
-  reflect_apply_of_map_eq_one P.Q_a v
+  LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one P.Q_a v
 
 theorem reflect_b_apply (v : V) : reflect Q P.b v = v + polar Q v P.b • P.b :=
-  reflect_apply_of_map_eq_one P.Q_b v
+  LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one P.Q_b v
 
 theorem rot_apply (v : V) :
     P.rot v = v + polar Q v P.b • (P.a + P.b) + polar Q v P.a • P.a := by
@@ -40,7 +42,7 @@ theorem rot_apply_of_orth {v : V} (ha : polar Q P.a v = 0) (hb : polar Q P.b v =
 theorem rot_a : P.rot P.a = P.b := by
   rw [P.rot_apply, P.polar_aa, P.polar_ab]
   simp only [one_smul, zero_smul, add_zero]
-  rw [← add_assoc, add_self_eq_zero', zero_add]
+  rw [← add_assoc, f2_add_self, zero_add]
 
 theorem rot_a_ne : P.rot P.a ≠ P.a := by
   rw [P.rot_a]

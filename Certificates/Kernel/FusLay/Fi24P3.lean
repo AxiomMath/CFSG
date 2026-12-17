@@ -90,11 +90,39 @@ theorem pr7 : pr (nat_lit 7) = true := fiv_pl prP7
 
 #kc_each fa 0 1
 
-theorem fa1 : fa 1 = true := factL1_ord3 (R := F) (n := betaFi24P3N) (r := 1) rfl pr0 pr1
+theorem faOf {j : Nat} {f : CFSG.RankThree.Asc83Table.Native.MFact}
+    (e : betaFi24P3.facts.getD j default = f)
+    (h : factL1 lay F betaFi24P3N f = true) : fa j = true := by
+  unfold fa
+  rw [e]
+  exact h
 
-theorem fa3 : fa 3 = true := factL1_ord3 (R := F) (n := betaFi24P3N) (r := 32) rfl pr2 pr3
+theorem prE {k a b c : Nat} (hx : pX.getD k 0 = a) (hy : pY.getD k 0 = b) (hz : pZ.getD k 0 = c)
+    (h : pr k = true) : mulEq lay a b c = true := by
+  subst hx hy hz
+  exact h
 
-theorem fa4 : fa 4 = true := factL1_comm (R := F) (n := betaFi24P3N) rfl pr4 pr5
+theorem prEq {k a b c : Nat} (hx : pX.getD k 0 = a) (hy : pY.getD k 0 = b)
+    (hz : pZ.getD k 0 = c) (h : pr k = true) : lay.mul a b = c :=
+  mulEq_eq (prE hx hy hz h)
+
+theorem fa1 : fa 1 = true :=
+  faOf (by simp [Spec.facts, betaFi24P3]) <|
+    factL1_ord3 (R := F) (n := betaFi24P3N) (r := 1) (X2 := QB2.W0) (by decide)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr0)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr1)
+
+theorem fa3 : fa 3 = true :=
+  faOf (by simp [Spec.facts, betaFi24P3]) <|
+    factL1_ord3 (R := F) (n := betaFi24P3N) (r := 32) (X2 := QY2.W0) (by decide)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr2)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr3)
+
+theorem fa4 : fa 4 = true :=
+  faOf (by simp [Spec.facts, betaFi24P3]) <|
+    factL1_comm (R := F) (n := betaFi24P3N) (a := 36) (b := 32) (P := QXY.W0) (by decide)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr4)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr5)
 
 theorem cnA : CFSG.KC.Ord.validM lay.p (lay.d * lay.S) lay.L lay.H (getR lay F 0) = true := by
   quickRfl
@@ -139,23 +167,38 @@ theorem chain : lay.mul (getR lay F 36) (lay.mul (getR lay F 36) (getR lay F 36)
     lay.mul (getR lay F 0) (getR lay F 36) =
       lay.mul (lay.mul (getR lay F 36) (getR lay F 36)) (getR lay F 0) :=
   chain_conj lay_ok (CFSG.KS.Ord.validM_canon lay_ok cnA) (CFSG.KS.Ord.validM_canon lay_ok cnY)
-    chV chW chZ chX chA (mulEq_eq pr2) (mulEq_eq pr3) ((mulEq_eq pr4).trans (mulEq_eq pr5).symm)
+    chV chW chZ chX chA
+    (prEq (a := getR lay F 32) (b := getR lay F 32) (c := QY2.W0)
+      (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr2)
+    (prEq (a := getR lay F 32) (b := QY2.W0) (c := lay.ONE)
+      (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr3)
+    ((prEq (a := getR lay F 36) (b := getR lay F 32) (c := QXY.W0)
+      (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr4).trans
+     (prEq (a := getR lay F 32) (b := getR lay F 36) (c := QXY.W0)
+      (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr5).symm)
 
-theorem fa2 : fa 2 = true := factL1_ord3_eq (R := F) (n := betaFi24P3N) (r := 36) rfl chain.1
+theorem fa2 : fa 2 = true :=
+  faOf (by simp [Spec.facts, betaFi24P3]) <|
+    factL1_ord3_eq (R := F) (n := betaFi24P3N) (r := 36) (by decide) chain.1
 
 #kc_each fa 5 6
 
 theorem fa6 : fa 6 = true := fa0
 
-theorem fa7 : fa 7 = true := factL1_conj_eq (R := F) (n := betaFi24P3N) rfl (powK_one _ _)
-  (powK_two _ _) chain.2
+theorem fa7 : fa 7 = true :=
+  faOf (by simp [Spec.facts, betaFi24P3]) <|
+    factL1_conj_eq (R := F) (n := betaFi24P3N) (by decide) (powK_one _ _) (powK_two _ _) chain.2
 
 theorem fa8 : fa 8 = true := fa5
 
 theorem fa9 : fa 9 = true := fa1
 
-theorem fa10 : fa 10 = true := factL1_conj1 (R := F) (n := betaFi24P3N) rfl (powK_one _ _)
-  (powK_one _ _) pr6 pr7
+theorem fa10 : fa 10 = true :=
+  faOf (by simp [Spec.facts, betaFi24P3]) <|
+    factL1_conj1 (R := F) (n := betaFi24P3N) (h := 1) (a := 32) (e := 1) (b := 32) (f := 1) (P := QBY.W0) (by decide) (powK_one _ _)
+      (powK_one _ _)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr6)
+      (prE (by simp [pX]) (by simp [pY]) (by simp [pZ]) pr7)
 
 #kc_each fa 11 14
 

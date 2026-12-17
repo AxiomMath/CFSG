@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralizerSylow
 public import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,19 +29,15 @@ structure Cfg (H : Type) [Group H] [Finite H] (T : Sylow 2 H) (x : H) : Prop whe
   x2 : orderOf x = 2
   crk : Open.pRank 2 (centralizer ({x} : Set H)) = 2
 
-omit [Finite H] in
-theorem isElemAbelian_map_conj {E : Subgroup H} (hE : Open.IsElemAbelian 2 E) (g : H) :
-    Open.IsElemAbelian 2 (E.map (MulAut.conj g).toMonoidHom) := CFSG.Open.IsElemAbelian.map hE _
-
 theorem Cfg.no_E8 {T : Sylow 2 H} {x : H} (h : Cfg H T x) {E : Subgroup H}
     (hE : Open.IsElemAbelian 2 E) (hcard : 8 ≤ Nat.card E) (g : H) : g⁻¹ * x * g ∉ E := by
   intro hmem
   set E' := E.map (MulAut.conj g).toMonoidHom with hE'
-  have hE'el : Open.IsElemAbelian 2 E' := isElemAbelian_map_conj hE g
+  have hE'el : Open.IsElemAbelian 2 E' := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hE g
   have hxE' : x ∈ E' := ⟨g⁻¹ * x * g, hmem, by simp [MulAut.conj_apply]; group⟩
   have hcardE' : Nat.card E' = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hE'el
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hE'el
   have hk3 : 3 ≤ k := by
     have h8 : 8 ≤ 2 ^ k := hk ▸ hcardE' ▸ hcard
     by_contra hlt
@@ -45,14 +46,14 @@ theorem Cfg.no_E8 {T : Sylow 2 H} {x : H} (h : Cfg H T x) {E : Subgroup H}
   have hle : E' ≤ centralizer ({x} : Set H) := by
     intro e he
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact ((SU1.isElemAbelian_iff.mp hE'el).1 x hxE' e he).symm
+    exact ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE'el).1 x hxE' e he).symm
   have h1 := SU1.le_pRank (p := 2) (by norm_num) hle hE'el hk
   have h2 := h.crk
   omega
 
 theorem card_ge_eight {E : Subgroup H} (hE : Open.IsElemAbelian 2 E) (h4 : 4 < Nat.card E) :
     8 ≤ Nat.card E := by
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hE
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hE
   rw [hk] at h4 ⊢
   by_contra hlt
   push Not at hlt
@@ -70,11 +71,11 @@ theorem sup_zpowers_ge_eight {U : Subgroup H} (hU : Open.IsElemAbelian 2 U) (hU4
   have hcomm' : ∀ u ∈ U, ∀ t ∈ zpowers x', u * t = t * u := by
     rintro u hu t ⟨n, rfl⟩
     exact ((Commute.zpow_right (show Commute u x' from hcomm u hu) n)).eq
-  have hel := SU1.IsElemAbelian.sup hU (SU1.isElemAbelian_zpowers hx2) hcomm'
+  have hel := Open.IsElemAbelian.sup_of_commute hU (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx2) hcomm'
   refine ⟨hel, card_ge_eight hel ?_⟩
   have hlt : U < U ⊔ zpowers x' :=
     lt_of_le_of_ne le_sup_left (fun h => hxU (h ▸ Subgroup.mem_sup_right (mem_zpowers x')))
-  have := SU1.card_lt_of_lt hlt
+  have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   omega
 
 theorem Cfg.mul_self_x {T : Sylow 2 H} {x : H} (h : Cfg H T x) : x * x = 1 := by
@@ -106,7 +107,7 @@ theorem Cfg.exists_normal {T : Sylow 2 H} {x : H} (h : Cfg H T x) :
     have hcomm : ∀ u ∈ U, u * (a⁻¹ * x * a) = (a⁻¹ * x * a) * u :=
       fun u hu => Subgroup.mem_centralizer_iff.mp haC u hu
     by_cases hx'U : a⁻¹ * x * a ∈ U
-    · have hEU := SU1.IsElemAbelian.sup hEel hUel hEcomm
+    · have hEU := Open.IsElemAbelian.sup_of_commute hEel hUel hEcomm
       have hcard : 8 ≤ Nat.card ↥(E ⊔ U) := by
         have h1 : Nat.card E ≤ Nat.card ↥(E ⊔ U) := Subgroup.card_le_of_le le_sup_left
         omega
@@ -115,7 +116,7 @@ theorem Cfg.exists_normal {T : Sylow 2 H} {x : H} (h : Cfg H T x) :
       exact h.no_E8 hel hc8 a (Subgroup.mem_sup_right (mem_zpowers _))
   have hindex : (centralizer (U : Set H) ⊓ (T : Subgroup H)).relIndex (T : Subgroup H) = 2 := by
     rw [Subgroup.inf_relIndex_right]
-    have h0 := SU1.relIndex_ne_zero_of_finite (centralizer (U : Set H)) (T : Subgroup H)
+    have h0 := relIndex_ne_zero_of_finite' (centralizer (U : Set H)) (T : Subgroup H)
     have h1 : (centralizer (U : Set H)).relIndex (T : Subgroup H) ≠ 1 := by
       intro h1
       have hle := (Subgroup.relIndex_eq_one.mp h1) h.xT

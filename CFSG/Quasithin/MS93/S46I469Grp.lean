@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+public import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -11,35 +12,12 @@ open scoped commutatorElement
 
 variable {𝔾 : Type*} [Group 𝔾]
 
-theorem commutatorElement_mul_left_of_comm {a b w : 𝔾} (h : a * ⁅b, w⁆ = ⁅b, w⁆ * a) :
-    ⁅a * b, w⁆ = ⁅b, w⁆ * ⁅a, w⁆ := by
-  have e : ⁅a * b, w⁆ = a * ⁅b, w⁆ * a⁻¹ * ⁅a, w⁆ := by
-    simp only [commutatorElement_def]; group
-  rw [e, h, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_comm {a w w' : 𝔾} (h : w * ⁅a, w'⁆ = ⁅a, w'⁆ * w) :
-    ⁅a, w * w'⁆ = ⁅a, w⁆ * ⁅a, w'⁆ := by
-  have e : ⁅a, w * w'⁆ = ⁅a, w⁆ * (w * ⁅a, w'⁆ * w⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [e, h, mul_inv_cancel_right]
-
-theorem commutatorElement_inv_left_of_comm {c w : 𝔾} (h : c * ⁅c, w⁆ = ⁅c, w⁆ * c) :
-    ⁅c⁻¹, w⁆ = ⁅c, w⁆⁻¹ := by
-  have e : ⁅c⁻¹, w⁆ = c⁻¹ * ⁅c, w⁆⁻¹ * c := by
-    simp only [commutatorElement_def]; group
-  have hc : Commute c ⁅c, w⁆ := h
-  rw [e, mul_assoc, ← hc.inv_right.eq, inv_mul_cancel_left]
-
 theorem conj_commutatorElement_eq {x w g : 𝔾}
     (h : ⁅x, g⁆⁻¹ * ⁅x, g * w * g⁻¹⁆ = ⁅x, g * w * g⁻¹⁆ * ⁅x, g⁆⁻¹) :
     g * ⁅x, w⁆ * g⁻¹ = ⁅x, g * w * g⁻¹⁆ * ⁅⁅x, g⁆⁻¹, g * w * g⁻¹⁆ := by
   have e1 : g * ⁅x, w⁆ * g⁻¹ = ⁅⁅x, g⁆⁻¹ * x, g * w * g⁻¹⁆ := by
     simp only [commutatorElement_def]; group
   rw [e1, commutatorElement_mul_left_of_comm h]
-
-theorem commutatorElement_mul_left_eq (a b c : 𝔾) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]; group
 
 section Odd
 
@@ -127,12 +105,6 @@ theorem commutator_mem_of_odd (hA2 : ∀ a ∈ A, a * a = 1) (hNA : N ≤ A)
   exact this
 
 end Odd
-
-theorem relIndex_sup_of_le_normalizer {H N : Subgroup 𝔾}
-    (h : H ≤ Subgroup.normalizer (N : Set 𝔾)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
 
 @[expose] def commHomOf (V : Subgroup 𝔾) (x : 𝔾)
     (hc : ∀ w ∈ V, ∀ w' ∈ V, w * ⁅x, w'⁆ = ⁅x, w'⁆ * w) : ↥V →* 𝔾 where

@@ -17,20 +17,6 @@ open CFSG.Blueprint
 section A6Distinct
 
 
-private theorem lieModel_psl29_of_alt6'
-    {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
-    CFSG.Blueprint.LieModel X .PSL 2 3 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK : Nat.card (GaloisField 3 2) = 3 ^ 2 := GaloisField.card 3 2 (by norm_num)
-  have hF : Fintype (GaloisField 3 2) := Fintype.ofFinite _
-  obtain ⟨φ⟩ :=
-    LocalAnalysis.ComponentInitial.unique_field_nine_projective_linear_alternating_six_isomorphism
-      (GaloisField 3 2) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-  refine Or.inl ⟨by decide, ?_⟩
-  exact ⟨by norm_num [StatedLieAdmissible], GaloisField 3 2, inferInstance, inferInstance, hK,
-    ⟨e.trans (φ.symm.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2
-      (GaloisField 3 2)))⟩⟩
-
 theorem a6NoChar2Lambda_holds
     : A6NoChar2Lambda := by
   intro lab D _ _ hΛ hch2 hM hA6
@@ -48,10 +34,10 @@ theorem a6NoChar2Lambda_holds
   have hcard360 : Nat.card D = 360 := by
     rw [Nat.card_congr e6.toEquiv, nat_card_alternatingGroup]
     norm_num [Nat.card_eq_fintype_card, Nat.factorial]
-  have h6 := lieModel_psl29_of_alt6' e6
+  have h6 := lieModel_psl29_of_alt6 e6
   have hodd : CFSG.Blueprint.OddLieType D :=
     ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-      CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h6, h6⟩
+      LieModel.admissible h6, h6⟩
   have hX : CFSG.Blueprint.LieModel D (markTag lab) (markRank lab) 2 (markDeg lab) := by
     have h := hM
     unfold MarkedModel at h

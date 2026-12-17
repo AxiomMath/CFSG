@@ -75,3 +75,20 @@ theorem hdRo7SULCoordAux_centralizer {G : Type} [Group G] [Finite G] {p : ℕ}
   hdRo7SULCoordAux_centralizerCfg (hdRo7SULCoordAux_hyp_of_resHyp hH) hp3
 
 end CFSG.StandardType.HdRo7SU
+
+end
+
+namespace CFSG.StandardType.HdRo7SU
+
+public theorem su_labL_of_innerDiag {G : Type} [Group G] [Finite G] {p : ℕ}
+    {Bs L : Subgroup G}
+    (hM : GGInnerDiagOnLabel
+      (fun p lab => p = 3 ∧ lab.tag = .twA ∧ lab.n = 1 ∧ 6 ≤ lab.rank ∧
+        ¬ 3 ∣ lab.rank + 1) p Bs L) :
+    GGHdRo7SULabL p L := by
+  obtain ⟨lab, hlab, hhas, _, _, _, _, _, hS, _, _⟩ :=
+    largeEvenMarking_exists_hasLabel hM
+  obtain ⟨hp3, htag, hn, h6, hndvd⟩ := hS
+  exact ⟨lab, hlab, hhas, hp3, htag, hn, h6, hndvd⟩
+
+end CFSG.StandardType.HdRo7SU

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFact12618
 public import CFSG.Quasithin.EmptyFaithful.S146zGDich
 public import CFSG.Quasithin.Vol2.Ch12Sec6L14d
 public import CFSG.Quasithin.Vol2.KGFact12617List
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,8 +28,8 @@ theorem relIndex_autOn_le {U H K : Subgroup G} (hHK : H ≤ K)
     (autOn H U).relIndex (autOn K U) ≤ H.relIndex K := by
   have hHU : H ≤ Subgroup.normalizer (U : Set G) := hHK.trans hKU
   have hle : autOn H U ≤ autOn K U := InternalSec.autOn_le_autOn_of_le hHK
-  have hcK := CFSG.Quasithin.card_autOn_eq_relIndex hKU
-  have hcH := CFSG.Quasithin.card_autOn_eq_relIndex hHU
+  have hcK := AutOn.card_autOn_eq_relIndex hKU
+  have hcH := AutOn.card_autOn_eq_relIndex hHU
   have h1 := Subgroup.relIndex_mul_card (autOn H U) (autOn K U)
   rw [inf_eq_left.2 hle] at h1
   have h2 := Subgroup.relIndex_mul_card (K ⊓ Subgroup.centralizer (U : Set G)) K
@@ -92,7 +93,7 @@ theorem pCoreOf_autOn_le {U H : Subgroup G} (hHU : H ≤ Subgroup.normalizer (U 
     obtain ⟨hnH, hnP⟩ := hn
     refine ⟨H.mul_mem (H.mul_mem hh hnH) (H.inv_mem hh), ?_⟩
     have hhA : conjAct U ⟨h, hHU hh⟩ ∈ autOn H U :=
-      QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨h, hHU hh⟩, hh, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨h, hHU hh⟩, hh, rfl⟩
     have h1 := (Subgroup.mem_normalizer_iff.1 ((le_normalizer_pCoreOf 2 (autOn H U)) hhA) _).1 hnP
     rw [show (⟨h * n * h⁻¹, hHU (H.mul_mem (H.mul_mem hh hnH) (H.inv_mem hh))⟩ :
         ↥(Subgroup.normalizer (U : Set G))) = ⟨h, hHU hh⟩ * ⟨n, hHU hnH⟩ * (⟨h, hHU hh⟩)⁻¹ from rfl,
@@ -115,8 +116,8 @@ theorem pCoreOf_autOn_le {U H : Subgroup G} (hHU : H ≤ Subgroup.normalizer (U 
   have hNO : N ≤ pCoreOf 2 H := le_pCoreOf_of_le_normalizer 2 hNH hHN hN2
   intro φ hφ
   have hφH : φ ∈ autOn H U := pCoreOf_le 2 _ hφ
-  obtain ⟨⟨h, hhN⟩, hhH, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hφH
-  exact QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨h, hhN⟩, hNO ⟨hhH, hφ⟩, rfl⟩
+  obtain ⟨⟨h, hhN⟩, hhH, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφH
+  exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨h, hhN⟩, hNO ⟨hhH, hφ⟩, rfl⟩
 
 end Index
 
@@ -137,8 +138,8 @@ theorem autOn_Lv_lt_Kv (hD2 : Lemma12_6_4_5) (hD5 : Lemma12_6_11) (hD7 : Lemma12
     have hkN : k ∈ Subgroup.normalizer (Usec Kv S : Set G) := Kv_le_normalizer_Usec hC hk
     have hkA : conjAct (Usec Kv S) ⟨k, hkN⟩ ∈ autOn (Lv L v) (Usec Kv S) := by
       rw [heq]
-      exact QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
-    obtain ⟨⟨l, hlN⟩, hlL, hlk⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hkA
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
+    obtain ⟨⟨l, hlN⟩, hlL, hlk⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkA
     have hc : ((⟨l, hlN⟩⁻¹ * ⟨k, hkN⟩ : ↥(Subgroup.normalizer (Usec Kv S : Set G))) : G) ∈
         Subgroup.centralizer (Usec Kv S : Set G) := by
       rw [← QuasithinUnique.Setup.rho_eq_one_iff (P := Subgroup.normalizer (Usec Kv S : Set G))
@@ -159,7 +160,7 @@ theorem autOn_Lv_lt_Kv (hD2 : Lemma12_6_4_5) (hD5 : Lemma12_6_11) (hD7 : Lemma12
       (sup_le Subgroup.le_normalizer hPN) (hle hk)
     exact (Subgroup.mem_normalizer_iff.1 hkN n).1 hn
   have hP2 : IsPGroup 2 ↥P := (pCoreOf_isPGroup 2 _).to_le inf_le_right
-  exact le_antisymm hC.lv_le (perfect_le_of_le_sup_pGroup (perfect_of_mem_cComp hC.cComp)
+  exact le_antisymm hC.lv_le (perfect_le_of_le_sup_two (perfect_of_mem_cComp hC.cComp)
     hC.lv_le hn hP2 inf_le_left hle)
 
 omit [IsMulCommutative ↥V] in
@@ -183,7 +184,7 @@ theorem pCoreOf_Lv_le_Qv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
   have hXL : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hTL
   have hXV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hRT : Rv T L v ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_Tv h1222 F hH hv hβ)).trans inf_le_left
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_Tv h1222 F hH hv hβ)).trans inf_le_left
   intro x hx
   have hxL : x ∈ L := Lv_le_L L v (pCoreOf_le 2 _ hx)
   have h1 : psiP F hH ⟨x, hxL⟩ = 1 := psi_pCore_eq_one h1222 F hH hv hβ hx
@@ -236,8 +237,8 @@ theorem comm_pCoreOf_autOn_Lv_eq_bot (h1222 : Stmt12_2_2) (hD7 : Lemma12_6_13)
   have hVvU : Vv L V v ≤ U := hVU.trans hUK
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro a ha b hb
-  obtain ⟨⟨x, hxN⟩, hxO, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 (hP ha)
-  obtain ⟨⟨l, hlN⟩, hlL, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hb
+  obtain ⟨⟨x, hxN⟩, hxO, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hP ha)
+  obtain ⟨⟨l, hlN⟩, hlL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hb
   have hxl : x * l * x⁻¹ * l⁻¹ ∈ U := by
     have := hcomm (Subgroup.commutator_mem_commutator hxO hlL)
     rw [commutatorElement_def] at this
@@ -295,7 +296,7 @@ theorem k4_cases (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36ForSQ
     obtain ⟨y, hy, t, ht, hyt⟩ := hx'
     obtain ⟨j, hj⟩ := hC.sylow.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hp⟩ := A4.exists_pow_mul_eq hy (hSK ht) (2 ^ j)
+    obtain ⟨y', hy', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSK ht) (2 ^ j)
     refine ⟨j, ?_⟩
     rw [← hyt, hp, hj', mul_one]
     exact hy'
@@ -321,10 +322,10 @@ theorem k4_cases (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36ForSQ
       (hTvS4.trans (le_of_eq (relIndex_Tv h1222 F hH hv hβ)))
   exact hK4 (MulAut ↥U) (autOn X U) (autOn Kv U) (autOn S U) (autOn (Tv T v) U)
     (autOn (Lv L v) U) (InternalSec.autOn_le_autOn_of_le le_sup_left)
-    (autOn_le_normalizer (sup_le Subgroup.le_normalizer hSK)) hKs hlist
-    (QuasithinUnique.Setup.isSylowTwoOf_autOn hSX hXU) (autOn_sup_eq hKvU hSU) hO2 hBK
+    (autOn_le_normalizer_82 (sup_le Subgroup.le_normalizer hSK)) hKs hlist
+    (AutOn.isSylowTwoOf_autOn hSX hXU) (S127.Mod.autOn_sup hKvU hSU) hO2 hBK
     (InternalSec.autOn_le_autOn_of_le hC.tv_le) hidx
-    (autOn_le_normalizer (Tv_le_normalizer_Lv hH v))
+    (autOn_le_normalizer_82 (Tv_le_normalizer_Lv hH v))
     (autOn_perfect hLvU (perfectCore_perfect _)) hBiso
     (comm_pCoreOf_autOn_Lv_eq_bot h1222 hD7 hC hL)
 

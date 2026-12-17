@@ -56,13 +56,6 @@ theorem exists_semidirectProduct_mulEquiv {G : Type*} [Group G] {K H M : Subgrou
     exact ⟨⟨⟨k, hk⟩, ⟨h, hh⟩⟩, Subtype.ext hkh⟩
   exact ⟨MulEquiv.ofBijective f ⟨hinj, hsurj⟩, fun k h => rfl⟩
 
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 theorem cyclic_standard_full_normalizer_odd_core_splitting {G : Type*} [Group G] [Finite G]
     {L : Subgroup G} (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L)
     (S : Sylow 2 (centralizer (L : Set G)))
@@ -112,7 +105,7 @@ theorem cyclic_standard_full_normalizer_odd_core_splitting {G : Type*} [Group G]
       _ = m * c * m⁻¹ * l := by group
   obtain ⟨-, hprodC, hinterC, ⟨-, hoddC, -, -⟩, hcharC⟩ :=
     CFSG.cyclic_sylow_normal_odd_complement S hS
-  rw [← oddCore_eq_pPrimeCore_two] at hprodC hinterC hoddC hcharC
+  rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hprodC hinterC hoddC hcharC
   have hKC : K ≤ C := map_subtype_le _
   have hKSg : K ⊓ Sg = ⊥ := by
     show (CFSG.oddCore C).map C.subtype ⊓ (S : Subgroup C).map C.subtype = ⊥
@@ -232,7 +225,7 @@ theorem cyclic_standard_full_normalizer_odd_core_splitting {G : Type*} [Group G]
     exact hoddC
   have hoddCore : ∀ (X : Type _) [Group X] [Finite X], Odd (Nat.card (CFSG.oddCore X)) :=
     fun X _ _ => by
-      rw [oddCore_eq_pPrimeCore_two, ← Nat.coprime_two_left]
+      rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, ← Nat.coprime_two_left]
       exact CFSG.pPrimeCore_coprime_card
   have hKle : K ≤ (CFSG.oddCore M).map M.subtype := by
     have hodd' : Odd (Nat.card (K.subgroupOf M)) := by
@@ -316,7 +309,7 @@ theorem cyclic_standard_full_normalizer_odd_core_splitting {G : Type*} [Group G]
   have hMcard : Nat.card M = Nat.card K * Nat.card H := by
     rw [← Nat.card_congr e.toEquiv, SemidirectProduct.card]
   have hfac : (Nat.card M).factorization 2 = (Nat.card H).factorization 2 := by
-    rw [hMcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hMcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hKodd)
         (even_iff_two_dvd.mpr h)), zero_add]
   refine ⟨hSgne, hCH', hSn', hMcore, hab, hinv, hKH, hKSgC, hKHprod, ⟨φ, hφ, e, he⟩, semiC,

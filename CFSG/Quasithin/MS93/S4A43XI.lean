@@ -22,7 +22,7 @@ theorem vv_le_vv_smul_sup {x μ : Vtx X}
       Set X.Universal))
     {k : X.Universal} (hk : k ∈ stab X x) : Vv X μ ≤ Vv X (k • μ) ⊔ Vv X x := by
   have heq : (Vv X μ ⊔ Vv X x).map (MulAut.conj k).toMonoidHom = Vv X μ ⊔ Vv X x :=
-    map_conj_eq_of_mem_normalizer (hN hk)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN hk)
   have hkx : k • x = x := (mem_stab _).mp hk
   rw [Subgroup.map_sup, ← vi_smul, ← vi_smul, hkx] at heq
   rw [heq]
@@ -61,7 +61,7 @@ theorem not_mem_nablaSet_geo_four {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') :
   have hξ : 𝔄 (geo 𝔛 α' α 5) (k • geo 𝔛 α' α 2) := by
     have := (adj_smul _ k _ _).mpr h32
     rwa [hk3] at this
-  have hξM : IsMVtx 𝔛 (k • geo 𝔛 α' α 2) := (isMVtx_smul _ k _).mpr hyM
+  have hξM : IsMVtx 𝔛 (k • geo 𝔛 α' α 2) := (PU.isMVtx_smul _ k _).mpr hyM
   have hd5 := c.dist_geo_rev hs (i := 5) (by omega)
   have hd4 := c.dist_geo_rev hs (i := 4) (by omega)
   have hVξ : Vv 𝔛 (k • geo 𝔛 α' α 2) ≤ Qv 𝔛 α := by
@@ -99,7 +99,7 @@ theorem star_of_crit {z w : Vtx 𝔛} (hc : IsCritical 𝔛 z w) : Star 𝔛 w z
     have := (adj_smul _ k _ _).mpr hw1
     rwa [hk1] at this
   have hwM : IsMVtx 𝔛 w := hcw.1
-  have hkwM : IsMVtx 𝔛 (k • w) := (isMVtx_smul _ k _).mpr hwM
+  have hkwM : IsMVtx 𝔛 (k • w) := (PU.isMVtx_smul _ k _).mpr hwM
   have hz2 : geo 𝔛 z w 2 = geo 𝔛 w z (critDist 𝔛 - 2) := by
     have hdzw : (puAmalgam h.le).treeGraph.dist z w = critDist 𝔛 := hc.2.1
     rw [← geo_symm _ (show 2 ≤ (puAmalgam h.le).treeGraph.dist z w by omega), hdzw]

@@ -82,7 +82,7 @@ private theorem bElt_eq_vElt_mul_phi2_zeta :
     show uElt φ₂ = φ₂ (omegaBlock 5 0) from rfl]
   group
 
-private theorem bElt_conj_phi1 (s : SpecialLinearGroup (Fin 6) F2) :
+public theorem bElt_conj_phi1 (s : SpecialLinearGroup (Fin 6) F2) :
     bElt φ₁ φ₂ * φ₁ s * (bElt φ₁ φ₂)⁻¹ = φ₁ (zeta5 * s * zeta5⁻¹) := by
   have hw : wElt φ₂ * φ₁ s * (wElt φ₂)⁻¹ = φ₁ s := by
     rw [wElt_comm_phi1 h s]; group
@@ -133,10 +133,6 @@ theorem bElt_not_mem_zpowers_x : bElt φ₁ φ₂ ∉ Subgroup.zpowers x := by
     eq_one_of_commute_range h.coords.inj₁ (fun t => by
       rw [← map_mul, ← map_mul, hζcomm t])
   exact zeta5_ne_one hzeta1
-
-theorem bElt_act_L (s : SpecialLinearGroup (Fin 6) F2) :
-    bElt φ₁ φ₂ * φ₁ s * (bElt φ₁ φ₂)⁻¹ = φ₁ (zeta5 * s * zeta5⁻¹) :=
-  bElt_conj_phi1 h s
 
 theorem gElt_comm_b : gElt φ₁ * bElt φ₁ φ₂ = bElt φ₁ φ₂ * gElt φ₁ := by
   have hζcomm : slPerm gf2_two (sigmaPerm 3) * zeta5 = zeta5 * slPerm gf2_two (sigmaPerm 3) :=

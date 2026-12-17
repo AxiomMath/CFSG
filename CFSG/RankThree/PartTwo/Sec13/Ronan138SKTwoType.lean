@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.KFacts.K71Lift
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -139,7 +141,7 @@ theorem type123_two_of_not_mem {A : Subgroup G} {c : G} {L E : Subgroup G}
   have hq2 := Item138Proof.two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL)
     hK hq φ
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
-  have hZL := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZL := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZL
   have hdN : d ∈ Subgroup.normalizer (L : Set G) := hEN hdE
   obtain ⟨yd, hydD, hyd⟩ := hτD _ (Sec4.mem_autThetaQuot_iff.mpr ⟨d, hdN, hdE, rfl⟩)

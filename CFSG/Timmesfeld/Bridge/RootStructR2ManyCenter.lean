@@ -5,6 +5,8 @@ public import CFSG.Timmesfeld.Bridge.RootStructR2ManyNat
 public import CFSG.Timmesfeld.Bridge.RootStructR2ManySmall
 public import CFSG.Timmesfeld.Bridge.RootClosureGen
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModStep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,21 +21,13 @@ namespace RootMany
 
 variable {G : Type} [Group G] {D : Set G}
 
-theorem le_normalizer_of_conj_mem {S T : Subgroup G} (h : ∀ g ∈ S, ∀ t ∈ T, g * t * g⁻¹ ∈ T) :
-    S ≤ Subgroup.normalizer (T : Set G) := fun g hg => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h g hg t, fun ht => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ ht
-  simpa [mul_assoc] using this
-
 variable [Finite G] (C : ThinGateCounter G D) {a d : G} (ha : a ∈ D) (hd : d ∈ D)
   (had : Commute a d) (hadD : a * d ∈ D) (hdT : d ∉ rootSet D a)
 
 include C ha hd had in
 theorem nCore_le_normalizer_line :
     nCore D a ≤ Subgroup.normalizer ((rootGroup D a ⊔ rootGroup D d : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun g hg t ht => ?_
+  refine le_normalizer_of_conj fun g hg t ht => ?_
   have h := (nCore_le_transv C ha hd had hg).2 t ht
   have e : g * t * g⁻¹ = (g * t * g⁻¹ * t⁻¹) * t := by group
   rw [e]
@@ -507,7 +501,7 @@ theorem thinGateCenterStep : ThinGateCenterStep := by
     rwa [hD.inv_eq hx] at this
   have hwT : (e * x) ^ 2 ∉ rootSet D e := fun h => by
     have hex : Commute e x := ((h.2 x hx).1 hxw.symm)
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one he)
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one he)
       (hD.mul_self_eq_one hx)).1 hex)
     rw [h4'] at this
     exact absurd this (by decide)

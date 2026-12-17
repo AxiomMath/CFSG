@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6E4bLift
 public import CFSG.LocalAnalysis.StandardType.GGTwE6E4bTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryLift
 public import CFSG.LieType.CentralExt.CoprimeLift
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -281,7 +282,7 @@ theorem originalH_perfect (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (hσ : ∀ c, σ c = c ^ 2 ^ n) :
     commutator ↥(fixedGroup K σ.toRingHom) = ⊤ := by
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK (hσ_toRingHom hσ)
+    involutive_of_natCard_eq hK (hσ_toRingHom hσ)
   have h4 : 4 ≤ Nat.card K :=
     CFSG.SeitzReduction.F4Pilot.four_le_natCard_of_eq hn hK
   exact (CFSG.LieType.Steinberg.TwistedE6.fixedGroup_isPerfect_of_four_le_card

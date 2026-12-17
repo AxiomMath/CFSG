@@ -158,7 +158,7 @@ theorem genHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
   let P'' : Sylow 2 Q := g₀⁻¹ • P
   have hBq_eq : Bq = (P'' : Subgroup Q) ⊓
       Subgroup.centralizer ((P'' : Subgroup Q) : Set Q) := by
-    rw [show Bq = conjSubgroup A g₀ from hAleB.symm, hAeq', conjSubgroup_inf,
+    rw [show Bq = conjSubgroup A g₀ from hAleB.symm, hAeq', UniquenessCase.PartTwo.s16c1_conjSubgroup_inf,
       CFSG.Quasithin.E3.conjSubgroup_centralizer]
     rfl
   have hPneP'' : P ≠ P'' := by
@@ -209,7 +209,7 @@ theorem genHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
   have hconjA : conjSubgroup A (π x') =
       (((π x')⁻¹ • P : Sylow 2 Q) : Subgroup Q) ⊓
         Subgroup.centralizer ((((π x')⁻¹ • P : Sylow 2 Q) : Subgroup Q) : Set Q) := by
-    rw [hAeq', conjSubgroup_inf, CFSG.Quasithin.E3.conjSubgroup_centralizer]
+    rw [hAeq', UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, CFSG.Quasithin.E3.conjSubgroup_centralizer]
     rfl
   have htop : A ⊔ conjSubgroup A (π x') = ⊤ := by
     have hh := inf_centralizer_sup_inf_centralizer_eq_top ha e hne_conj
@@ -322,7 +322,7 @@ theorem swapHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
   let P'' : Sylow 2 Q := g₀⁻¹ • P
   have hBq_eq : Bq = (P'' : Subgroup Q) ⊓
       Subgroup.centralizer ((P'' : Subgroup Q) : Set Q) := by
-    rw [show Bq = conjSubgroup A g₀ from hAleB.symm, hAeq', conjSubgroup_inf,
+    rw [show Bq = conjSubgroup A g₀ from hAleB.symm, hAeq', UniquenessCase.PartTwo.s16c1_conjSubgroup_inf,
       CFSG.Quasithin.E3.conjSubgroup_centralizer]
     rfl
   have hPneP'' : P ≠ P'' := by
@@ -333,7 +333,7 @@ theorem swapHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
     have h1 : conjSubgroup A z₀ =
         (((z₀⁻¹ • P : Sylow 2 Q) : Subgroup Q) ⊓
           Subgroup.centralizer (((z₀⁻¹ • P : Sylow 2 Q) : Subgroup Q) : Set Q)) := by
-      rw [hAeq', conjSubgroup_inf, CFSG.Quasithin.E3.conjSubgroup_centralizer]
+      rw [hAeq', UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, CFSG.Quasithin.E3.conjSubgroup_centralizer]
       rfl
     have hzP : z₀⁻¹ • P = P'' := by
       rw [← hz₀P'']
@@ -343,7 +343,7 @@ theorem swapHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
     have h1 : conjSubgroup Bq z₀ =
         (((z₀⁻¹ • P'' : Sylow 2 Q) : Subgroup Q) ⊓
           Subgroup.centralizer (((z₀⁻¹ • P'' : Sylow 2 Q) : Subgroup Q) : Set Q)) := by
-      rw [hBq_eq, conjSubgroup_inf, CFSG.Quasithin.E3.conjSubgroup_centralizer]
+      rw [hBq_eq, UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, CFSG.Quasithin.E3.conjSubgroup_centralizer]
       rfl
     have hzP' : z₀⁻¹ • P'' = P := by
       rw [← hz₀P]
@@ -354,7 +354,7 @@ theorem swapHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
     exact h.inCalOStar.1.2.1 (heq ▸ inf_le_right)
   obtain ⟨w, hwπ⟩ := QuotientGroup.mk'_surjective (K.subgroupOf L) z₀
   have hVwL : conjSubgroup V (w : G) ≤ LOf V g :=
-    (conjSubgroup_mono (le_sup_left : V ≤ LOf V g) (w : G)).trans
+    (nineThree_conj_mono (le_sup_left : V ≤ LOf V g) (w : G)).trans
       (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer w.2)))
   have hVw_eq : (((conjSubgroup V (w : G)).subgroupOf L).map L.subtype)
       = conjSubgroup V (w : G) :=
@@ -386,7 +386,7 @@ theorem swapHyp_of_sz {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
       rw [← map_conjSubgroup_of_hom, hwπ, hzconj2]
     have hsup := sup_subgroupOf_eq_of_map_eq (K := K) hAB
     have hVgwL : conjSubgroup (conjSubgroup V g) (w : G) ≤ LOf V g :=
-      (conjSubgroup_mono (le_sup_right : conjSubgroup V g ≤ LOf V g) (w : G)).trans
+      (nineThree_conj_mono (le_sup_right : conjSubgroup V g ≤ LOf V g) (w : G)).trans
         (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer w.2)))
     have hVgw_eq : (((conjSubgroup (conjSubgroup V g) (w : G)).subgroupOf L).map L.subtype)
         = conjSubgroup (conjSubgroup V g) (w : G) :=

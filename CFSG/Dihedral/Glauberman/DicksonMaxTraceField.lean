@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.QuaternionBasis
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -12,16 +13,9 @@ open scoped Quaternion
 
 variable {F : Type*} [Field F]
 
-theorem sq_eq_trace_smul_sub (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two,
-      ] <;> ring
-
 theorem trace_eq_zero_of_sq {A : Matrix (Fin 2) (Fin 2) F}
     (hdet : A.det = 1) (hA : A * A = -1) : A.trace = 0 := by
-  have h := sq_eq_trace_smul_sub A
+  have h := cayley_hamilton_two A
   rw [hA, hdet, one_smul] at h
   have h' : A.trace • A = 0 := by
     have := congrArg (· + (1 : Matrix (Fin 2) (Fin 2) F)) h

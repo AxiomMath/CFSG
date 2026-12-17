@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTri
 public import CFSG.LocalAnalysis.StandardType.MarkingSmall
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.RankThree.PartOne.SEITZ8.D4Order
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,14 +17,10 @@ namespace CFSG.StandardType.S2MathAs4B2der1822
 
 open CFSG CFSG.Assembly
 
-private theorem a1sm_card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 private theorem a1sm_dvd_of_label {R : Type} [Group R] {p : ℕ} (hp : p ∣ 360)
     (h : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel) R) : p ∣ Nat.card R := by
   obtain ⟨e⟩ := ggB2der_label_iso_A6 h
-  rw [Nat.card_congr e.toEquiv, a1sm_card_alt6]
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact hp
 
 private theorem a1sm_false_of_not_dvd {R : Type} [Group R] {p : ℕ} (hp : p ∣ 360)
@@ -37,7 +35,7 @@ private theorem a1sm_b2der_false {R : Type} [Group R] [Finite R] (hcardR : Nat.c
     (hJ : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel) (↥J ⧸ Subgroup.center ↥J)) : False := by
   have hJZ : Nat.card (↥J ⧸ Subgroup.center ↥J) = 360 := by
     obtain ⟨e⟩ := ggB2der_label_iso_A6 hJ
-    rw [Nat.card_congr e.toEquiv, a1sm_card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hJcard : Nat.card J = 360 * Nat.card (Subgroup.center ↥J) := by
     rw [← hJZ, Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J)]
   have hJdvd : Nat.card J ∣ Nat.card R := Subgroup.card_subgroup_dvd_card J
@@ -59,24 +57,6 @@ private theorem a1sm_b2der_false {R : Type} [Group R] [Finite R] (hcardR : Nat.c
     have hx : x ∈ ggFixSub φ := by rw [hfix]; exact Subgroup.mem_top x
     simpa using hx)
 
-private theorem a1sm_not_three_dvd_suzuki (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) *
-      ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq3 : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq1 : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
-  have hq1' : (2 ^ (2 * a + 1) - 1) % 3 = 1 := by omega
-  have hsq : (2 ^ (2 * a + 1)) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq3]
-  have hsq1 : ((2 ^ (2 * a + 1)) ^ 2 + 1) % 3 = 2 := by omega
-  have h1 : (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) % 3 = 1 := by
-    rw [Nat.mul_mod, hsq, hq1']
-  have h2 : (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) *
-      ((2 ^ (2 * a + 1)) ^ 2 + 1) % 3 = 2 := by
-    rw [Nat.mul_mod, h1, hsq1]
-  omega
-
 theorem noB2derInput_twB2 :
     SimpleNoB2derInput fun lab => lab.tag = .twB2 := by
   intro lab _ htag
@@ -90,9 +70,9 @@ theorem noB2derInput_twB2 :
   intro _ _ _ _ J _ hJlabel
   have hnot : ¬ 3 ∣ Nat.card (LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K)) := by
     have hnotSz : ¬ 3 ∣ Nat.card ↥(LargeEvenSzGroup ((n - 1) / 2) K) := by
-      rw [largeEvenSzGroup_eq]
+      rw [Assembly.largeEvenSzGroup_eq_suzukiGroup]
       rw [CFSG.LieType.Ree.suzuki_order (a := (n - 1) / 2) (K := K) hK]
-      exact a1sm_not_three_dvd_suzuki ((n - 1) / 2)
+      exact not_three_dvd_suzuki_order ((n - 1) / 2)
     exact fun h3 => hnotSz (h3.trans
       (Subgroup.card_quotient_dvd_card (Subgroup.center ↥(LargeEvenSzGroup ((n - 1) / 2) K))))
   exact a1sm_false_of_not_dvd (by norm_num : 3 ∣ 360) hnot hJlabel
@@ -105,7 +85,7 @@ theorem noB2derInput_B2der : SimpleNoB2derInput fun lab => lab.tag = .B2der := b
       (⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆ :
         Subgroup (GL (Fin 2 ⊕ Fin 2) K))) = 360 := by
     obtain ⟨e⟩ := nonempty_b2der_equiv_alternatingGroup hK
-    rw [Nat.card_congr e.toEquiv, a1sm_card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact a1sm_b2der_false hcardR hφ hJcomp.1 hJlabel
 
 theorem noB2derInput_G2der :

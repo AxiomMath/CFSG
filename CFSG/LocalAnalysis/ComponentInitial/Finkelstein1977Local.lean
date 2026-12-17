@@ -31,21 +31,6 @@ theorem mem_zpowers_of_orderOf_dvd_of_isCyclic [Finite G] {T : Subgroup G} (hT :
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hle (Subgroup.mem_zpowers _))
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
-theorem normal_index_le_two_of_mul_mem {H : Subgroup G}
-    (h : ∀ a b, a ∉ H → b ∉ H → a * b ∈ H) : H.Normal ∧ H.index ≤ 2 := by
-  by_cases htop : H = ⊤
-  · subst htop
-    exact ⟨inferInstance, by simp⟩
-  · obtain ⟨a, ha⟩ : ∃ a, a ∉ H := by
-      by_contra hcon
-      push Not at hcon
-      exact htop (eq_top_iff.mpr fun x _ => hcon x)
-    have h2 : H.index = 2 := Subgroup.index_eq_two_iff.mpr ⟨a, fun b => by
-      by_cases hb : b ∈ H
-      · exact Or.inr ⟨hb, fun hba => ha (by simpa using H.mul_mem (H.inv_mem hb) hba)⟩
-      · exact Or.inl ⟨by simpa using h b⁻¹⁻¹ a (by simpa using hb) ha, hb⟩⟩
-    exact ⟨Subgroup.normal_of_index_eq_two h2, h2.le⟩
-
 theorem exists_conj_eq_of_mul_self_eq_one [Finite G] {C R : Subgroup G} {t z : G}
     (htC : t ∉ C) (ht : t * t = 1) (htN : t ∈ Subgroup.normalizer (C : Set G))
     (hRC : R ≤ C) (hR : IsPGroup 2 R)

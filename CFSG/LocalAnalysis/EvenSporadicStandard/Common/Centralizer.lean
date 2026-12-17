@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.OddCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Reduction
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -153,15 +156,15 @@ theorem StdHyp.centralizer_eq_zpowers_of_mem_center (h : StdHyp G L)
     (hS : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {t : G}
     (ht2 : orderOf t = 2) (htZ : t ∈ (center L).map L.subtype) :
     centralizer (L : Set G) = zpowers t ∧ (center L).map L.subtype = zpowers t := by
-  have htC : t ∈ centralizer (L : Set G) := ((map_center_eq_inf_centralizer L) ▸ htZ).2
-  have htL : t ∈ L := ((map_center_eq_inf_centralizer L) ▸ htZ).1
+  have htC : t ∈ centralizer (L : Set G) := ((center_map_subtype_eq_inf_centralizer L) ▸ htZ).2
+  have htL : t ∈ L := ((center_map_subtype_eq_inf_centralizer L) ▸ htZ).1
   have hCH : centralizer (L : Set G) ≤ centralizer ({t} : Set G) := fun c hc =>
     mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 hc) t htL).symm
   have hC : centralizer (L : Set G) = zpowers t := by
     have := h.centralizer_inf_centralizer_eq_zpowers hS htC ht2
     rwa [inf_eq_left.2 hCH] at this
   refine ⟨hC, ?_⟩
-  rw [map_center_eq_inf_centralizer, hC]
+  rw [center_map_subtype_eq_inf_centralizer, hC]
   exact inf_eq_right.2 (zpowers_le.2 htL)
 
 theorem StdHyp.centralizer_eq_of_mem_center (h : StdHyp G L)
@@ -169,8 +172,8 @@ theorem StdHyp.centralizer_eq_of_mem_center (h : StdHyp G L)
     (ht2 : orderOf t = 2) (htZ : t ∈ (center L).map L.subtype)
     (hinn : centralizer ({t} : Set G) ≤ L ⊔ centralizer (L : Set G)) :
     centralizer ({t} : Set G) = L := by
-  have htC : t ∈ centralizer (L : Set G) := ((map_center_eq_inf_centralizer L) ▸ htZ).2
-  have htL : t ∈ L := ((map_center_eq_inf_centralizer L) ▸ htZ).1
+  have htC : t ∈ centralizer (L : Set G) := ((center_map_subtype_eq_inf_centralizer L) ▸ htZ).2
+  have htL : t ∈ L := ((center_map_subtype_eq_inf_centralizer L) ▸ htZ).1
   rw [h.centralizer_eq_sup_zpowers hS htC ht2 hinn]
   exact sup_eq_left.2 (zpowers_le.2 htL)
 
@@ -182,7 +185,7 @@ theorem StdHyp.exists_standard_form_of_inner (h : StdHyp G L)
       centralizer (L : Set G) = zpowers t ∧ centralizer ({t} : Set G) = L := by
   obtain ⟨z, hz, hZz⟩ := exists_map_center_eq_zpowers hZ
   have hzZ : z ∈ (center L).map L.subtype := hZz ▸ mem_zpowers z
-  have hzC : z ∈ centralizer (L : Set G) := ((map_center_eq_inf_centralizer L) ▸ hzZ).2
+  have hzC : z ∈ centralizer (L : Set G) := ((center_map_subtype_eq_inf_centralizer L) ▸ hzZ).2
   exact ⟨z, hz, hZz, (h.centralizer_eq_zpowers_of_mem_center hS hz hzZ).1,
     h.centralizer_eq_of_mem_center hS hz hzZ
       (h.centralizer_le_sup_centralizer_of_inner hzC hz hinner)⟩

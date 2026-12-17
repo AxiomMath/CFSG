@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnE2Gen
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnLift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 
 public section
 

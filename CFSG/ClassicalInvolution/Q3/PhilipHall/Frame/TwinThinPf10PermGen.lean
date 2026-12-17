@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Cent
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem aePerm_ge_nine (hn : 9 ≤ n) : TwinThinPf8.AEPerm n := by
   have hep : e.perm = 1 := by
     rcases he with rfl | rfl
     · rfl
-    · exact zOf_perm _
+    · exact CFSG.ClassicalInvolution.Q3.AE.zOf_perm _
   have hwp : w.perm = c.perm := by rw [hw, mul_perm, hep, mul_one]
   have hwS : ∀ x, x ∈ Set.range (emb α hα) → w.perm x = x := fun x hx => by
     rw [hwp]; exact (hc x (by simpa using hx)).2
@@ -93,7 +94,7 @@ theorem aePerm_ge_nine (hn : 9 ≤ n) : TwinThinPf8.AEPerm n := by
     show w.vec t + w.vec (w.perm.symm t) = 0
     have : w.perm.symm t = t := by rw [hw1]; rfl
     rw [this]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   have hpow : w ^ 3 ^ a = w := by
     rw [pow_eq_pow_mod _ hw2]
     have : 3 ^ a % 2 = 1 := Nat.odd_iff.mp (Odd.pow (by decide))

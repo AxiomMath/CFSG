@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FSetup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,20 +16,7 @@ open Subgroup CFSG.Blueprint
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B : Subgroup G}
   {φ : (Fin 7 → ZMod 2) → G}
 
-private lemma sec4F_permVec_add {n : ℕ} (σ : Equiv.Perm (Fin n)) (v w : Fin n → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := by
-  funext k
-  simp only [permVec, Function.comp_apply, Pi.add_apply]
-
-private lemma sec4F_permVec_single {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n) :
-    permVec σ (Pi.single a (1 : ZMod 2)) = Pi.single (σ a) 1 := by
-  funext k
-  simp only [permVec, Function.comp_apply, Pi.single_apply]
-  by_cases h : k = σ a
-  · rw [ite_eq_left h, ite_eq_left ((Equiv.symm_apply_eq σ).mpr h)]
-  · rw [ite_eq_right h, ite_eq_right (fun hh => h ((Equiv.symm_apply_eq σ).mp hh))]
-
-private lemma sec4F_sec4MV_pair (a b : Fin 7) :
+public lemma sec4F_sec4MV_pair (a b : Fin 7) :
     sec4MV (some a) + sec4MV (some b) = Pi.single a (1 : ZMod 2) + Pi.single b 1 := by
   decide +kernel +revert
 
@@ -44,11 +33,11 @@ private lemma sec4F_exists_single_add_single {v : Fin 7 → ZMod 2} (hv : vecWei
   by_cases hka : k = a
   · rw [hka] at hmem ⊢
     have hva : v a ≠ 0 := hmem.mp (by simp)
-    rw [zmod2_eq_one_of_ne_zero hva, Pi.single_eq_same, Pi.single_eq_of_ne hab, add_zero]
+    rw [zmod_two_eq_one hva, Pi.single_eq_same, Pi.single_eq_of_ne hab, add_zero]
   · by_cases hkb : k = b
     · rw [hkb] at hmem ⊢
       have hvb : v b ≠ 0 := hmem.mp (by simp)
-      rw [zmod2_eq_one_of_ne_zero hvb, Pi.single_eq_of_ne (Ne.symm hab), Pi.single_eq_same,
+      rw [zmod_two_eq_one hvb, Pi.single_eq_of_ne (Ne.symm hab), Pi.single_eq_same,
         zero_add]
     · have hvk : v k = 0 := by
         by_contra h
@@ -86,7 +75,7 @@ theorem Sec4FSetup.conj_phi_of_realizes_swap (h : Sec4FSetup t L S z A B φ) {μ
     dsimp only [P] at hPv hPw ⊢
     rw [h.data.bdata.perm.1 v w hv hw, sec4F_permVec_add,
       h.data.bdata.perm.1 (permVec (Equiv.swap i j) v) (permVec (Equiv.swap i j) w)
-        (isEvenVec_permVec (Equiv.swap i j) hv) (isEvenVec_permVec (Equiv.swap i j) hw)]
+        (permVec_even (Equiv.swap i j) hv) (permVec_even (Equiv.swap i j) hw)]
     rw [← hPv, ← hPw]
     group
   have hPgen : ∀ a b : Fin 7, P (Pi.single a (1 : ZMod 2) + Pi.single b 1) := by
@@ -107,7 +96,7 @@ theorem Sec4FSetup.conj_phi_of_realizes_swap (h : Sec4FSetup t L S z A B φ) {μ
     · unfold IsEvenVec
       simp
     · intro x y _ _ hx hy
-      exact isEvenVec_add hx hy
+      exact sec1011_isEvenVec_add hx hy
     · intro x _ hx
       rwa [CharTwo.neg_eq x]
   have hUP : ∀ v, v ∈ AddSubgroup.closure {u : Fin 7 → ZMod 2 | IsEvenVec u ∧

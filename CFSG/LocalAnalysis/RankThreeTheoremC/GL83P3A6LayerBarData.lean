@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerBar
 import CFSG.RankThree.PartTwo.Sec11.Wreath
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerData
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -113,7 +114,7 @@ theorem no3_bar (hJC : J ≤ centralizer ({x} : Set G))
     rwa [e] at this
   have hmqP := hS ▸ hNS hmqN
   obtain ⟨p, hpP, hpM, hp⟩ := mem_img_iff.mp hmqP
-  have hO := (mk_eq_iff hpM hmqM).mp hp
+  have hO := (RankThree.PartTwo.Sec15.Sylow155B3.mk_eq_mk_iff hpM hmqM).mp hp
   have e : m * q * m⁻¹ = p * (p⁻¹ * (m * q * m⁻¹)) := by group
   rw [e]
   exact mul_mem_sup hpP hO
@@ -148,7 +149,7 @@ theorem xdata (hJC : J ≤ centralizer ({x} : Set G))
         (P.inv_mem hpd.x_mem), ?_⟩
       have hM' : g₀ * x * g₀⁻¹ * x⁻¹ ∈ M :=
         M.mul_mem (M.mul_mem (M.mul_mem hg₀M hpd.x_memM) (M.inv_mem hg₀M)) (M.inv_mem hpd.x_memM)
-      rw [← mk_eq_one_iff hM']
+      rw [← mk_eq_one_iff_mem hM']
       have e : (QuotientGroup.mk ⟨g₀ * x * g₀⁻¹ * x⁻¹, hM'⟩ :
           M ⧸ (GLBPrimeCore 3 M).subgroupOf M) =
           QuotientGroup.mk ⟨g₀, hg₀M⟩ * QuotientGroup.mk ⟨x, hpd.x_memM⟩ *

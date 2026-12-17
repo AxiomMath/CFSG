@@ -32,7 +32,7 @@ theorem s24_mul_apply (x y : S24) (i : Fin 24) :
 theorem m24B0_centralizer
     {p : S24} (hp : ∀ b ∈ m24B0l, p * b = b * p) :
     p ∈ m24B0l := by
-  obtain ⟨-, -, -, -, hsq, hcomm⟩ := Certificates.certificate24850
+  obtain ⟨-, -, -, -, hsq, hcomm⟩ := CertificateChecks.Batch24850.b0ListData_0
   obtain ⟨⟨hC1, hC2, hC3⟩, -, -⟩ := Certificates.certificate24851
   have hp' : ∀ b ∈ m24B0l, ∀ i, (p : Equiv.Perm (Fin 24)) ((b : Equiv.Perm (Fin 24)) i) =
       (b : Equiv.Perm (Fin 24)) ((p : Equiv.Perm (Fin 24)) i) := by
@@ -178,7 +178,7 @@ theorem octad_big_N (hB : ListImage L e B m24B0l) :
 
 theorem octadBasics
     (hB : ListImage L e B m24B0l) : OctadBasics L B := by
-  obtain ⟨hlen, hnd, -, -, hsq, hcomm⟩ := Certificates.certificate24850
+  obtain ⟨hlen, hnd, -, -, hsq, hcomm⟩ := CertificateChecks.Batch24850.b0ListData_0
   exact ⟨hB.elemAb hcomm hsq, (hB.card hnd).trans hlen, hB.octad_big_N, hB.octad_cent,
     hB.octad_trans, hB.octad_fix⟩
 

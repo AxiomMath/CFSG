@@ -8,6 +8,9 @@ public import CFSG.Sporadic.Schreier.RuCertData
 public import CFSG.Sporadic.Schreier.RuCheckLocal
 public import CFSG.Sporadic.Schreier.RuCheckChains
 public import CFSG.Sporadic.Schreier.RuReps
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Ru.CNFacts
 
 public noncomputable section
 
@@ -16,10 +19,10 @@ namespace CFSG.Sporadic.RuSchreier
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
 theorem ruChainC_valid :
-    ValidSchreier ruChainC := ruChain_valid ruChainC_check.1
+    ValidSchreier ruChainC := ruChain_valid CertificateChecks.KernelSporSch.RuCNF.factsC.1
 
 theorem ruChainN_valid :
-    ValidSchreier ruChainN := ruChain_valid ruChainN_check.1
+    ValidSchreier ruChainN := ruChain_valid CertificateChecks.KernelSporSch.RuCNF.factsN.1
 
 theorem ruChainJoin_valid :
     ValidSchreier ruChainJoin := ruChain_valid ruChainJoin_check.1
@@ -45,7 +48,7 @@ theorem ruChainR_valid :
 
 theorem ruChainC_original :
     ruChainC.original.toList = [ruC0, ruC1] := by
-  have h := ruChainC_check.1
+  have h := CertificateChecks.KernelSporSch.RuCNF.factsC.1
   rw [show ruChainC.original.toList = (List.range 2).map fun i => permOfArr 4060
     (ruField4060 1)[i]! from ofArrays_original_toList, show List.range 2 = [0, 1] from rfl,
     List.map_cons, List.map_cons, List.map_nil,
@@ -54,7 +57,7 @@ theorem ruChainC_original :
 
 theorem ruChainN_original :
     ruChainN.original.toList = [ruNs0, ruNs1] := by
-  have h := ruChainN_check.1
+  have h := CertificateChecks.KernelSporSch.RuCNF.factsN.1
   rw [show ruChainN.original.toList = (List.range 2).map fun i => permOfArr 4060
     (ruField4060 2)[i]! from ofArrays_original_toList, show List.range 2 = [0, 1] from rfl,
     List.map_cons, List.map_cons, List.map_nil,
@@ -100,21 +103,21 @@ theorem ruChainJoin_sub :
 
 theorem card_ruC :
     Nat.card ruC = 245760 := by
-  have h : Nat.card ruChainC.originalSubgroup = _ := ruChain_card ruChainC_check.1
-  rw [ruChainC_check.2.1, ruChainC_sub] at h
+  have h : Nat.card ruChainC.originalSubgroup = _ := ruChain_card CertificateChecks.KernelSporSch.RuCNF.factsC.1
+  rw [CertificateChecks.KernelSporSch.RuCNF.factsC.2.1, ruChainC_sub] at h
   exact h
 
 theorem card_ruN :
     Nat.card ruN = 344064 := by
-  have h : Nat.card ruChainN.originalSubgroup = _ := ruChain_card ruChainN_check.1
-  rw [ruChainN_check.2, ruChainN_sub] at h
+  have h : Nat.card ruChainN.originalSubgroup = _ := ruChain_card CertificateChecks.KernelSporSch.RuCNF.factsN.1
+  rw [CertificateChecks.KernelSporSch.RuCNF.factsN.2, ruChainN_sub] at h
   exact h
 
 theorem mem_ruC_of_sift
     {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g)
     (h : ruSift 4060 (ruField4060 1) ruCBase t = true) : g ∈ ruC := by
   rw [← ruChainC_sub]
-  exact ((ruChain_sift ruChainC_check.1 ht).1 h : g ∈ ruChainC.originalSubgroup)
+  exact ((ruChain_sift CertificateChecks.KernelSporSch.RuCNF.factsC.1 ht).1 h : g ∈ ruChainC.originalSubgroup)
 
 theorem ruP_eq_sup :
     ruP = ruC ⊔ ruN := by
@@ -127,10 +130,27 @@ theorem ruP_eq_sup :
         ruA1 ∈ ruChainJoin.originalSubgroup)
   · exact sup_le ruC_le ruN_le
 
-theorem card_ruP :
-    Nat.card ruP = 145926144000 := by
-  have h : Nat.card ruChainJoin.originalSubgroup = _ := ruChain_card ruChainJoin_check.1
-  rw [ruChainJoin_check.2.1, ruChainJoin_sub, ← ruP_eq_sup] at h
-  exact h
-
 end CFSG.Sporadic.RuSchreier
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.Ru
+open Subgroup
+open CFSG.Sporadic.RuSchreier
+open CFSG.Monster.B.Co2
+open CFSG.Certificates
+open scoped commutatorElement
+
+public theorem ruStrong_mem {k : ℕ} (hk : k < 18) : permOfArr 4060 (ruField4060 3)[k]! ∈ ruP := by
+  have hc : k < ruChainJoin.strongCount := by
+    change k < (ruField4060 3).size
+    rw [ruField4060, Array.size_ofFn]
+    exact hk
+  have h := CFSG.Certificates.RawSchreierDatum.strong_get_mem_originalSubgroup ruChainJoin
+    (ruChain_valid ruChainJoin_check.1) ⟨k, hc⟩
+  have e : ruChainJoin.strong.get ⟨k, hc⟩ = permOfArr 4060 (ruField4060 3)[k]! :=
+    CFSG.Certificates.RawSchreierDatum.ofArrays_strong_get _
+  rw [ruP_eq_sup, ← ruChainJoin_sub]
+  rwa [e] at h
+
+end CFSG.ComponentClassification.RankTwoSporadic.Ru

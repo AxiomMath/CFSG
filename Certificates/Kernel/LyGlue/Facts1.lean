@@ -22,7 +22,7 @@ theorem pg_of_rep {n w F : Nat} {T : Table} {g : Equiv.Perm (Fin n)} (hsz : T.si
     pg w (mask w) F v = (g ⟨v, hv⟩ : Nat) := by
   have h1 := hr v hv
   rw [idx_of_lt _ hv] at h1
-  rw [← CFSG.KC.Child3.unpack_get' hv, ← hT, natArr_get (by omega)]
+  rw [← SporSch.unpack_getT hv, ← hT, natArr_get (by omega)]
   exact h1
 
 theorem ug_pg (hY : Ly1080.YOK) {k : Nat} (hk : k < 4) {v : Nat} (hv : v < 1080) :

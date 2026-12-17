@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddLinear
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalUniversalPairExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -16,17 +17,13 @@ open TauCeti.QuadraticMap (orthogonalGroup)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
   {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K}
 
-theorem commutator_self_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 @[expose] def toOrth (hQ : ⇑Q = Q₀) : StatedOmega Q₀ →* orthogonalGroup Q :=
   ((toLinEquiv ι K).toMonoidHom.comp (StatedOmega Q₀).subtype).codRestrict _ fun A => by
     have h : (A : GL ι K) ∈ ⁅orthogonalGroup Q, orthogonalGroup Q⁆.comap
         (toLinEquiv ι K).toMonoidHom := by
       rw [← statedOmega_eq_comap hQ]
       exact A.2
-    exact commutator_self_le _ (Subgroup.mem_comap.1 h)
+    exact Subgroup.commutator_le_self _ (Subgroup.mem_comap.1 h)
 
 theorem coe_toOrth (hQ : ⇑Q = Q₀) (A : StatedOmega Q₀) :
     ((toOrth hQ A : orthogonalGroup Q) : (ι → K) ≃ₗ[K] (ι → K)) = toLinEquiv ι K A :=

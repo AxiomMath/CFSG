@@ -63,20 +63,20 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.BorelTits RootOps
   | .E8 => e8Cover
 
 theorem RootOps.repsCheck_repsOf : ∀ τ : Tag, repsCheck τ (repsOf τ) = true
-  | .G2 => g2_repsCheck
-  | .F4 => f4_repsCheck
-  | .D4 => d4_repsCheck
-  | .E6 => e6_repsCheck
-  | .E7 => e7_repsCheck
-  | .E8 => e8_repsCheck
+  | .G2 => CertificateChecks.Batch72.g2_repsCheck
+  | .F4 => CertificateChecks.Batch68.f4_repsCheck
+  | .D4 => CertificateChecks.Batch45.d4_repsCheck
+  | .E6 => CertificateChecks.Batch49.e6_repsCheck
+  | .E7 => CertificateChecks.Batch53.e7_repsCheck
+  | .E8 => CertificateChecks.Batch59.e8_repsCheck
 
 theorem RootOps.coverCheck_coverOf : ∀ τ : Tag, coverCheck τ (repsOf τ) (coverOf τ) = true
-  | .G2 => g2_coverCheck
-  | .F4 => f4_coverCheck
-  | .D4 => d4_coverCheck
-  | .E6 => e6_coverCheck
-  | .E7 => e7_coverCheck
-  | .E8 => e8_coverCheck
+  | .G2 => CertificateChecks.Batch72.g2_coverCheck
+  | .F4 => CertificateChecks.Batch68.f4_coverCheck
+  | .D4 => CertificateChecks.Batch45.d4_coverCheck
+  | .E6 => CertificateChecks.Batch49.e6_coverCheck
+  | .E7 => CertificateChecks.Batch53.e7_coverCheck
+  | .E8 => CertificateChecks.Batch59.e8_coverCheck
 
 theorem commContained_simpleRoot (τ : Tag) (K : Type) [Field K] (i : Fin τ.rank) (β : Root τ)
     (hβ : 0 < height β.1) (hne : β ≠ simpleRoot τ i) :

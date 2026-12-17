@@ -161,7 +161,7 @@ theorem phi3_A2_layer_gen {K : Type} [Field K] [Finite K] [Algebra K Ω]
       (chainRoot13_mem_parabolicRoots hij).1
     refine ⟨e, he, fun c => ?_⟩
     rw [h, hπ]
-  obtain ⟨hmaps, Φ, hΦ₀, b, hΦt⟩ := exists_sl3_root_permuting_of_theta hFrs
+  obtain ⟨hmaps, Φ, hΦ₀, b, hΦt⟩ := Classical2.exists_sl3_root_permuting_of_theta hFrs
     (phi3ThetaConj Ω Fr w) (phi3ThetaConj_injective w) π hθ
   obtain ⟨-, ⟨H', hH'⟩, -, hfin, hqs, -, -, -⟩ := sl3_root_permuting_frobenius_fixed_split hℓ hf hK
     π Φ b (fun i j hij t => by rw [hΦt, hFr])
@@ -174,7 +174,7 @@ theorem phi3_A2_layer_gen {K : Type} [Field K] [Finite K] [Algebra K Ω]
       exact ⟨y, hy, rfl⟩
   have hfinP : Finite ↥P := Finite.of_equiv _ e.symm.toEquiv
   have hqsP : CFSG.IsQuasisimple ↥P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hqs
+    LocalCores.isQuasisimple_of_mulEquiv e.symm hqs
   set m : ModGL Tag.E6 Ω := a2Inv₁ Ω H' with hmdef
   have hmQ : m ∈ subsystemGroup Tag.E6 Ω support13 := (isA2Layer_a2Inv₁ (Ω := Ω)).mem H'
   have hconj : P.map (MulAut.conj n).toMonoidHom =

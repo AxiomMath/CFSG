@@ -13,18 +13,15 @@ namespace CFSG.GF2Type.SmithTypeE.E7
 
 open CFSG.SmithD6 CFSG.GF2Type.SmithTypeE.DMod CFSG.RankThree.OrthogonalInvolutions Module
 
-theorem tr7ChkClass_holds : tr7ChkClass = true :=
-  Certificates.certificate38790
-
 theorem tr7Chk12_of_lt {j : ℕ} (hj : j < 7) :
     tr7Chk12 j = true := by
-  have h := tr7ChkClass_holds
+  have h := CertificateChecks.Batch38790.tr7ChkClass_holds_0
   unfold tr7ChkClass at h
   simp only [Bool.and_eq_true] at h
   exact List.all_eq_true.1 h.1 j (List.mem_range.2 hj)
 
 theorem tr7ChkInt_holds : tr7ChkInt = true := by
-  have h := tr7ChkClass_holds
+  have h := CertificateChecks.Batch38790.tr7ChkClass_holds_0
   unfold tr7ChkClass at h
   simp only [Bool.and_eq_true] at h
   exact h.2
@@ -109,7 +106,7 @@ theorem commSpace_le_span12 :
   rintro _ ⟨v, rfl⟩
   obtain ⟨x, hx, rfl⟩ := dec12_surj v
   have e : ((repV12 j : V12 →ₗ[ZMod 2] V12) - 1) (dec12 x) = dec12 (tr7Rep12 j x ^^^ x) := by
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, repV12_dec12 hj, dec12_xor, sub_eq_add_V12]
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, repV12_dec12 hj, dec12_xor, sub_eq_add_V12]
     rfl
   rw [e]
   refine dec_red_mem dec12_xor (tr7Ech (tr7Cols12 j)) _ (fun e he => ?_) ?_

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigInvA9
 public import CFSG.GH74.GLS.Stage2.Local.P34Sp4OddM
 public import CFSG.GH74.GLS.Stage2.Local.P34Sp4OddN
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4Q3U1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem odd_natCard_of_ringChar_ne_two (hodd : ringChar F ≠ 2) : Odd (Nat.card F) := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.mpr (FiniteField.odd_card_of_char_ne_two hodd)
 
 omit [Finite F] in
 theorem even_natCard_psp4 (h2 : (2 : F) ≠ 0) : Even (Nat.card (StatedProj (StatedSp 2 F))) := by

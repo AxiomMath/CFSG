@@ -18,7 +18,7 @@ theorem k3_ON
     ∀ P : Subgroup (MulAut S), IsPGroup 7 P → 7 ^ 3 ≤ Nat.card P →
       ∀ α : MulAut S, α ^ 3 = 1 → (∀ π ∈ P, α * π = π * α) → α = 1 := by
   have hsimp := CFSG.Sporadic.ON.fam_on_simplicity
-  have hcard : Nat.card NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON
+  have hcard : Nat.card NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON_eq
   have hnp : ¬ Nat.Prime 460815505920 := by norm_num
   have : IsSimpleGroup NativeSporadic.ON := hsimp.2.2
   have : Finite NativeSporadic.ON := hsimp.1

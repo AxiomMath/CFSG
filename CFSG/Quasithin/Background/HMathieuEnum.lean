@@ -46,20 +46,6 @@ theorem isCommInvol_of_indepList {l : List P} (h : IndepList l) : IsCommInvol l 
       · rw [hb']; exact (hc a ha').symm
       · exact ih.2 a ha' b hb'
 
-theorem commute_subprods {y : P} {l : List P} (h : ∀ x ∈ l, y * x = x * y) :
-    ∀ z ∈ subprods l, y * z = z * y := by
-  induction l with
-  | nil =>
-    intro z hz
-    simp only [subprods, List.mem_singleton] at hz
-    rw [hz, mul_one, one_mul]
-  | cons a l ih =>
-    intro z hz
-    have hl : ∀ x ∈ l, y * x = x * y := fun x hx => h x (List.mem_cons_of_mem a hx)
-    rcases mem_subprods_cons.1 hz with hz | ⟨w, hw, rfl⟩
-    · exact ih hl z hz
-    · rw [← mul_assoc, h a List.mem_cons_self, mul_assoc, ih hl w hw, ← mul_assoc]
-
 theorem mul_mem_subprods {l : List P} (h : IsCommInvol l) :
     ∀ s ∈ subprods l, ∀ t ∈ subprods l, s * t ∈ subprods l := by
   induction l with
@@ -79,11 +65,11 @@ theorem mul_mem_subprods {l : List P} (h : IsCommInvol l) :
     · exact Or.inl (ih hl s hs t ht)
     · right
       refine ⟨s * t', ih hl s hs t' ht', ?_⟩
-      rw [← mul_assoc, commute_subprods hyc s hs, mul_assoc]
+      rw [← mul_assoc, KC.LQT.Syl.Pf.commute_subprods hyc s hs, mul_assoc]
     · exact Or.inr ⟨s' * t, ih hl s' hs' t ht, by rw [mul_assoc]⟩
     · left
       have : y * s' * (y * t') = s' * t' := by
-        rw [mul_assoc, ← mul_assoc s', ← commute_subprods hyc s' hs', ← mul_assoc,
+        rw [mul_assoc, ← mul_assoc s', ← KC.LQT.Syl.Pf.commute_subprods hyc s' hs', ← mul_assoc,
           ← mul_assoc, hy, one_mul]
       rw [this]
       exact ih hl s' hs' t' ht'
@@ -103,7 +89,7 @@ theorem sq_eq_one_of_mem_subprods {l : List P} (h : IsCommInvol l) :
     intro s hs
     rcases mem_subprods_cons.1 hs with hs | ⟨w, hw, rfl⟩
     · exact ih hl s hs
-    · rw [mul_assoc, ← mul_assoc w, ← commute_subprods hyc w hw, mul_assoc, ih hl w hw,
+    · rw [mul_assoc, ← mul_assoc w, ← KC.LQT.Syl.Pf.commute_subprods hyc w hw, mul_assoc, ih hl w hw,
         mul_one, hy]
 
 theorem nodup_subprods {l : List P} (h : IndepList l) : (subprods l).Nodup := by

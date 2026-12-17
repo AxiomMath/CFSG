@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.Assembly
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.Coprime
 import CFSG.CharacterTheory.Burnside
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem.McBride
 
 open UnitaryHeisenberg
-
-theorem UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ∣ 72) : Group.IsSolvable G := by
-  have : Fintype G := Fintype.ofFinite G
-  obtain ⟨y, z, hy, hz, hyz⟩ := Nat.dvd_mul.mp (show Nat.card G ∣ 2 ^ 3 * 3 ^ 2 by
-    simpa using h)
-  obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hy
-  obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hz
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact hyz.symm)
 
 theorem psu3_centralizer_eq_of_card_nine {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (P : Subgroup (PSU3 2 p)) (hPe : IsElemAbelian 3 P) (hPc : Nat.card P = 9) :
@@ -65,7 +56,7 @@ theorem psu3_not_normalizes_coprime_six {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     simpa using h36.mul_right h2
   have hcop : Nat.Coprime (Nat.card C) (Nat.card N) := (hN72.symm).coprime_dvd_left hC72
   have hN3 : Nat.Coprime 3 (Nat.card N) := (hN6.symm).coprime_dvd_left (by norm_num)
-  have hsolv : Group.IsSolvable C := isSolvable_of_card_dvd_seventy_two hC72
+  have hsolv : Group.IsSolvable C := AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo hC72
   obtain ⟨a, b, ζ, h, hker, -, hMU, hPeq⟩ := exists_pair_of_card_nine hp h5 P hPc
   have hmem : ∀ g : SU3 hp.one_le, g ∈ h.E → projSU3 hp.one_le g ∈ P := fun g hg => by
     rw [hPeq, ← h.E_eq_closure]

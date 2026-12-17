@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Step450
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -61,7 +62,7 @@ theorem step142PGLKer_of (hNC : Step142PGLNoComp) (hCO : Step142PGLCentO3) : Ste
     exact h1 ▸ Subgroup.card_dvd_of_le inf_le_right
   have hML : M ≤ Subgroup.normalizer (L : Set G) := centralizer_le_normalizer_of_three_dvd h h3L
   have hMT : M ≤ Subgroup.normalizer (T : Set G) :=
-    hML.trans (Proof142Res.normalizer_le_normalizer_thetaQuotCentralizer L)
+    hML.trans (Sec13.RonanStep131b.s1gen_normalizer_le_quot L)
   have hOM : O ≤ M := pPrimeCoreOf_le 3 M
   have hVM : V ≤ M := hV.trans (sup_le inf_le_left hOM)
   have hOsub : O.subgroupOf M = N3 := by
@@ -125,7 +126,7 @@ theorem step142PGLKer_of (hNC : Step142PGLNoComp) (hCO : Step142PGLCentO3) : Ste
     intro w hw
     obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 3) (G := ↥Cs)) ⟨w, hW'le hw⟩
     have hk' : w ^ 3 ^ k = 1 := congrArg Subtype.val hk
-    exact Res2LBal.eq_one_of_mem_of_pow hW'3 hw hk'
+    exact eq_one_of_mem_of_pow hW'3 hw hk'
   intro v hv
   have hvW : ψ ⟨v, hVM hv⟩ ∈ W := ⟨⟨v, hVM hv⟩, Subgroup.mem_subgroupOf.mpr hv, rfl⟩
   have h1 : (⟨ψ ⟨v, hVM hv⟩, hWC hvW⟩ : ↥Cs) = 1 :=
@@ -169,7 +170,7 @@ theorem step142PGLNoComp_of (hSz : KFacts.KPSz) :
     exact h1 ▸ Subgroup.card_dvd_of_le inf_le_right
   have hML : M ≤ Subgroup.normalizer (L : Set G) := centralizer_le_normalizer_of_three_dvd h h3L
   have hMT : M ≤ Subgroup.normalizer (T : Set G) :=
-    hML.trans (Proof142Res.normalizer_le_normalizer_thetaQuotCentralizer L)
+    hML.trans (Sec13.RonanStep131b.s1gen_normalizer_le_quot L)
   set Cs := cStar142 c L with hCs
   have hCn : Cs.Normal := by
     have h1 : ((M ⊓ T).subgroupOf M).Normal := by
@@ -180,7 +181,7 @@ theorem step142PGLNoComp_of (hSz : KFacts.KPSz) :
   have hLM : L ≤ M := le_centralizer_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
   have hθLO : inSubgroup (aschbacherSolvableCore 3) L ≤ pPrimeCoreOf 3 M := by
     rw [Sec6.theta_eq_inf_of_mem_thetaComponentsIn hD.mem_thetaComponentsAt]
-    exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf M)
+    exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le M)
   have hcent : ∀ t ∈ Cs, ∀ l ∈ (L.subgroupOf M).map ψ, t * l = l * t := by
     rintro _ ⟨t, ht, rfl⟩ _ ⟨l, hl, rfl⟩
     obtain ⟨-, htT⟩ := Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp ht)

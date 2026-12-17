@@ -39,7 +39,7 @@ theorem inf_conj_LB_le_Q {ρ : G} (hρ : ρ ∈ Rt M (LB M Q B) t) :
   have hcLB : c ∈ LB M Q B := H.Z0_le_LB hcZ0
   have hcM : c ∈ M := hc.LB_le_M hcLB
   have hcH : c ∈ H0 M Z := hc.LB_le_H0 hcLB
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K', fK', finK', chK', γ, M₀, h⟩ := stroth_globalModelData hc.hyp
   obtain ⟨φ₀, hφπ, hφQ, hφiso⟩ := exists_actionHom_H0 hc.hyp h
   obtain ⟨b, hb0, hbs, hB, hcent, -⟩ := hcP'.dictB h

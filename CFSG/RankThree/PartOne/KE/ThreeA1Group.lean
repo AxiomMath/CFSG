@@ -25,7 +25,7 @@ theorem rootSpan_threeRootSet (h₁ : IsRoot τ r₁) (h₂ : IsRoot τ r₂) (h
       rootRankOneGroup τ L r₁ ⊔ rootRankOneGroup τ L r₂ ⊔ rootRankOneGroup τ L r₃ := by
   have key : ∀ r, IsRoot τ r → rootSubgroup τ L r ≤ rootRankOneGroup τ L r ∧
       rootSubgroup τ L (-r) ≤ rootRankOneGroup τ L r := fun r hr => by
-    rw [rootRankOneGroup, range_rootSL2_of_isRoot hr]
+    rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hr]
     exact ⟨le_sup_left, le_sup_right⟩
   apply le_antisymm
   · refine iSup₂_le fun α hα => ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3Main
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,7 +17,7 @@ theorem isSubnormal_sup_normal {G : Type*} [Group G] {J C N : Subgroup G}
   induction h with
   | refl H => exact IsSubnormal.refl _
   | @step H M K hHM hHn hMK ih =>
-    have hMC : M ≤ K := isSubnormal_le hMK
+    have hMC : M ≤ K := IsSubnormal.le hMK
     refine IsSubnormal.step (sup_le_sup_right hHM N) ?_ (ih hN)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (sup_le_sup_right hHM N)]
     have hHnorm : M ≤ Subgroup.normalizer (H : Set G) :=
@@ -35,9 +36,6 @@ theorem isSubnormal_sup_normal {G : Type*} [Group G] {J C N : Subgroup G}
     have := key m⁻¹ (M.inv_mem hm) _ hy
     simpa [mul_assoc] using this
 
-theorem sl2Three_exists_order_three : ∃ y : SL(2, ZMod 3), y ^ 3 = 1 ∧ y ≠ 1 := by
-  decide +kernel
-
 theorem sl2Three_centralizer_card :
     ∀ y : SL(2, ZMod 3), y ^ 3 = 1 → y ≠ 1 →
       Fintype.card {z : SL(2, ZMod 3) // z * y = y * z} ≤ 6 := by
@@ -55,16 +53,16 @@ theorem exists_threeElement_of_isClassicalMember3 {G : Type} [Group G] [Finite G
         (Subgroup.centralizer ({t} : Set G)) := by
   classical
   set C : Subgroup G := Subgroup.centralizer ({t} : Set G) with hC
-  have hJC : J ≤ C := isSubnormal_le hJ.subnormal
+  have hJC : J ≤ C := IsSubnormal.le hJ.subnormal
   have hCR : C ≤ Subgroup.normalizer (R : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRC).mp hRn
   have hRJn : (R.subgroupOf J).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRJ).mpr (hJC.trans hCR)
   have hOR : oddCoreImg R ≤ oddCoreImg J :=
-    Balance.oddCoreIn_le_of_isSubnormal (isSubnormal_of_normal_subgroupOf hRJ hRJn)
+    Balance.oddCoreIn_le_of_isSubnormal (Quasithin.A3.subnormal_of_normal hRJ hRJn)
   have hOJC : oddCoreImg J ≤ oddCoreImg C := Balance.oddCoreIn_le_of_isSubnormal hJ.subnormal
   obtain ⟨φ⟩ := hJ.nonempty_equiv
-  obtain ⟨y0, hy03, hy01⟩ := sl2Three_exists_order_three
+  obtain ⟨y0, hy03, hy01⟩ := sl_fin_exists_order_three
   obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (φ.symm y0)
   have hNpos : 0 < orderOf g := orderOf_pos g
   obtain ⟨a, b, hb3, hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hNpos.ne' 3 (by norm_num)

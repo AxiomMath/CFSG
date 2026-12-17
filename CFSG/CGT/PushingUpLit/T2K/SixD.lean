@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKBende
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightTypes
 public import CFSG.Walter.W67.Section5.Lemma57
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -12,57 +18,8 @@ namespace CFSG.CGT.PushingUpLit.T2K
 
 open CFSG CFSG.RankThree.PartOne CFSG.Open CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS
 open CFSG.CGT.Timmesfeld75 (Goldschmidt1974 odd_card_goldschmidtOddCore)
-open CFSG.QuasithinUnique.Lin2
-  (exists_fusionBenderBorel_of_fusionIsBenderGroup false_of_benderBorel)
+open CFSG.QuasithinUnique.Lin2 (false_of_benderBorel)
 open scoped commutatorElement MatrixGroups
-
-theorem goldschmidtSimpleType_congr {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
-  unfold goldschmidtSimpleType at h ⊢
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
-
-theorem center_bot_of_nonabelian_simple {B : Type*} [Group B] [IsSimpleGroup B]
-    (hna : ∃ a b : B, a * b ≠ b * a) : Subgroup.center B = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hna
-  rcases (Subgroup.center B).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    apply hab
-    have hb : b ∈ Subgroup.center B := h ▸ Subgroup.mem_top b
-    exact Subgroup.mem_center_iff.mp hb a
-
-theorem quasisimple_of_nonabelian_simple {B : Type*} [Group B] [hs : IsSimpleGroup B]
-    (hna : ∃ a b : B, a * b ≠ b * a) : CFSG.Open.IsQuasisimple B := by
-  have hcen := center_bot_of_nonabelian_simple hna
-  obtain ⟨a, b, hab⟩ := hna
-  have hperf : commutator B = ⊤ := by
-    rcases (Subgroup.commutator_normal (⊤ : Subgroup B) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup B), ⊤⁆ :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    · rw [commutator_def]
-      exact h
-  have e : B ⧸ Subgroup.center B ≃* B :=
-    (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-  exact ⟨hperf, e.isSimpleGroup_congr.mpr hs⟩
-
-theorem nonabelian_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : B, a * b ≠ b * a) : ∃ a b : A, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun h1 => hab ?_⟩
-  apply e.symm.injective
-  rw [map_mul, map_mul, h1]
 
 theorem goldschmidtSimpleType_of_simple (hGold : Goldschmidt1974) {X : Type} [Group X] [Finite X]
     [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) (S : Sylow 2 X) {A : Subgroup X}
@@ -99,13 +56,13 @@ theorem goldschmidtSimpleType_of_simple (hGold : Goldschmidt1974) {X : Type} [Gr
   have : IsSimpleGroup ↥(⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M)) := eT.isSimpleGroup
   have hnabT := nonabelian_of_mulEquiv eT hnab
   have hcomp : CFSG.Open.IsComponentOf (⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M)) ⊤ :=
-    ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, quasisimple_of_nonabelian_simple hnabT⟩
+    ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnabT⟩
   have hty := hc ⊤ hcomp
-  have hZ := center_bot_of_nonabelian_simple hnabT
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabT
   let eZ : (↥(⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M)) ⧸
       Subgroup.center ↥(⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M))) ≃* X :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eT
-  exact goldschmidtSimpleType_congr eZ.symm hty
+  exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv eZ.symm hty
 
 namespace NatBlock
 
@@ -150,7 +107,7 @@ theorem false_of_goldschmidtSimpleType (h : T2Hyp G L M n) (hG : goldschmidtSimp
   have hLP : L ≤ Subgroup.normalizer (P : Set G) := hMP ▸ h.le
   have hLns := h.natBlock.not_isSolvable
   have hbender : fusionIsBenderGroup G → False := fun hB => by
-    obtain ⟨q, k, hq⟩ := exists_fusionBenderBorel_of_fusionIsBenderGroup hB
+    obtain ⟨q, k, hq⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel hB
     exact false_of_benderBorel hq hP1 hP2 hLP hLns
   unfold goldschmidtSimpleType at hG
   rcases hG with ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ |
@@ -162,7 +119,7 @@ theorem false_of_goldschmidtSimpleType (h : T2Hyp G L M n) (hG : goldschmidtSimp
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hodd) even_two
     obtain ⟨k, hk, hkeq⟩ :=
-      CFSG.ComponentClassification.AschbacherTheorem3.FourEight.psl2_card_two_part h8
+      psl2_card_two_part h8
     have h1 := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := p) (m := f) hp2
       (by omega)
     have hcardG : Nat.card G = 4 * k := by
@@ -201,7 +158,7 @@ theorem print64D1_of_goldschmidt (hGold : Goldschmidt1974) : Print64D1 := by
   obtain ⟨S, hQS⟩ := hQp.exists_le_sylow
   have hSM : (S : Subgroup G) ≤ M := T2Hyp.two_le_M hs S.isPGroup hQS
   have hAab : IsMulCommutative (QOf L M) :=
-    ⟨⟨fun a b => Subtype.ext (isElemAbelian_comm' hQab a.2 b.2)⟩⟩
+    ⟨⟨fun a b => Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hQab a.2 b.2)⟩⟩
   have hcl : ∀ a ∈ QOf L M, ∀ g : G, g⁻¹ * a * g ∈ (S : Subgroup G) →
       g⁻¹ * a * g ∈ QOf L M := by
     intro a ha g hg

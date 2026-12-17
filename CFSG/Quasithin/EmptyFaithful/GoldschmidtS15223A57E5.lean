@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SA5Blk
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -53,7 +55,7 @@ theorem commutator_eq_bot_of_alt5_odd {X S J Y : Subgroup G} (hshort : IsShort2 
       Equiv.Perm.sign (P.π j) = -1) : ⁅X, Y⁆ = ⊥ := by
   have hp : (3 : ℕ) = 3 ∨ (3 : ℕ) = 5 := Or.inl rfl
   have hmemQ : ∀ x : ↥X, P.α x = 1 ↔ (x : G) ∈ pCoreOf 2 X := fun x => by
-    rw [← MonoidHom.mem_ker, P.hαk, Lin2.mem_pCoreOf_iff_mem_pCore]
+    rw [← MonoidHom.mem_ker, P.hαk, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have hQS : pCoreOf 2 X ≤ S ⊓ X := pCoreOf_le_of_isSylowTwoOf hsyl
   have hKL : S ⊓ X ≤ X := inf_le_right
   have hker : P.α.ker ≤ (S ⊓ X).subgroupOf X := fun x hx =>
@@ -124,7 +126,7 @@ theorem false_of_centralizes_block {I X P : Subgroup G}
   have hle : P ⊔ Subgroup.zpowers (x : G) ≤ I :=
     sup_le hPI ((Subgroup.zpowers_le.2 (hXI hxX)))
   have h3r : 3 ≤ CFSG.Open.pRank 3 I :=
-    le_pRank Nat.prime_three hle hE' (k := 3) (by rw [hcard', hP9]; norm_num)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hle hE' (k := 3) (by rw [hcard', hP9]; norm_num)
   have htop : CFSG.Open.pRank 3 (⊤ : Subgroup ↥I) = CFSG.Open.pRank 3 I :=
     pRank_top_subtype (p := 3) I
   omega

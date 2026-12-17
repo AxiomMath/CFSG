@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2.Quotient
 import CFSG.Quasithin.EmptyFaithful.SBc17Ent1
 import CFSG.Timmesfeld.RankOne.Quotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -45,7 +46,7 @@ private theorem factorization_three_card_sup {A I : Subgroup H} (hI : I.Normal)
     (Nat.card ↥(A ⊔ I)).factorization 3 = 1 := by
   have hm : Nat.card I ≠ 0 := Nat.card_pos.ne'
   rw [card_sup_prime_of_coprime hI hA3 hAI,
-    Nat.factorization_mul (by norm_num : (3 : ℕ) ≠ 0) hm, Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num : (3 : ℕ) ≠ 0) hm, add_apply,
     Nat.prime_three.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hI3), add_zero]
@@ -94,7 +95,7 @@ private theorem sup_eq_of_le_sup_of_weaklyClosed {A N I : Subgroup H} (hI : I.No
       (h.trans (Subgroup.card_dvd_of_le (H := I ⊓ C) (K := I) inf_le_left))
   have hfacC : (Nat.card C).factorization 3 = 1 := by
     rw [hCcard, Nat.factorization_mul (by norm_num : (3 : ℕ) ≠ 0) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.prime_three.factorization_self,
+      add_apply, Nat.prime_three.factorization_self,
       Nat.factorization_eq_zero_of_not_dvd hCI3, add_zero]
   obtain ⟨S, hS⟩ := CFSG.ABGLocalTools.exists_isSylowOf 3 C
   have hS3 : Nat.card S = 3 := by
@@ -136,13 +137,6 @@ private theorem sup_eq_of_le_sup_of_weaklyClosed {A N I : Subgroup H} (hI : I.No
 
 end WeakClosure
 
-omit [Finite G] in
-private theorem normalClosureIn_subgroupOf_normal (L A : Subgroup G) :
-    ((CFSG.Goldschmidt.normalClosureIn L A).subgroupOf L).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (CFSG.Goldschmidt.Sec8.normalClosureIn_le_self L A)).mpr
-    (CFSG.Goldschmidt.Sec8.le_normalizer_normalClosureIn L A)
-
 private theorem sup_pPrimeCore_eq_top_of_normalClosure {M H L A : Subgroup G}
     (h : Hyp83 M H L A) (hL : IsLThreeTwoPow (↥L ⧸ CFSG.pPrimeCore 3 ↥L)) :
     (CFSG.Goldschmidt.normalClosureIn L A).subgroupOf L ⊔
@@ -153,7 +147,7 @@ private theorem sup_pPrimeCore_eq_top_of_normalClosure {M H L A : Subgroup G}
   let O : Subgroup ↥L := CFSG.pPrimeCore 3 ↥L
   let θ : ↥L →* (↥L ⧸ O) := QuotientGroup.mk' O
   let A_L : Subgroup ↥L := A.subgroupOf L
-  have hJnorm : J.Normal := normalClosureIn_subgroupOf_normal L A
+  have hJnorm : J.Normal := Goldschmidt.G3a.normalClosureIn_normal L A
   have hA_L_card : Nat.card A_L = 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.le_L).toEquiv, h.card]
   have hA_L_le_J : A_L ≤ J := by
@@ -201,7 +195,7 @@ private theorem coprime_index_normalClosure {M H L A : Subgroup G} (_h : Hyp83 M
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let J : Subgroup ↥L := (CFSG.Goldschmidt.normalClosureIn L A).subgroupOf L
   let O : Subgroup ↥L := CFSG.pPrimeCore 3 ↥L
-  have hJnorm : J.Normal := normalClosureIn_subgroupOf_normal L A
+  have hJnorm : J.Normal := Goldschmidt.G3a.normalClosureIn_normal L A
   have : J.Normal := hJnorm
   let ψ : ↥O →* (↥L ⧸ J) := (QuotientGroup.mk' J).comp O.subtype
   have hψ : Function.Surjective ψ := by
@@ -225,7 +219,7 @@ private theorem normalClosureIn_eq_of_isLThreeTwoPow {M H L A : Subgroup G}
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let J : Subgroup ↥L := (CFSG.Goldschmidt.normalClosureIn L A).subgroupOf L
-  have hJnorm : J.Normal := normalClosureIn_subgroupOf_normal L A
+  have hJnorm : J.Normal := Goldschmidt.G3a.normalClosureIn_normal L A
   have hJO : J ⊔ CFSG.pPrimeCore 3 ↥L = ⊤ := sup_pPrimeCore_eq_top_of_normalClosure h hL
   have hcop : Nat.Coprime 3 J.index := coprime_index_normalClosure h hJO
   have hres : CFSG.ComponentClassification.CatalogueBPrimeJoin.primeResidual 3 ↥L = ⊤ :=
@@ -462,7 +456,7 @@ private theorem forall_conj_le_sup_pPrimeCore_of_le_normalizer {M H L A : Subgro
     have hnot3 : ¬ 3 ∣ Nat.card ↥φ.ker := by
       rw [hker_eq]
       intro h3
-      exact CFSG.LocalAnalysis.RankThreeUC.S15.R1511C.not_dvd_card_pPrimeCore ↥H
+      exact UniquenessCase.PartOne.Section8.covtbar_not_dvd_card ↥H
         (h3.trans hdvd)
     exact CFSG.LocalAnalysis.RankThreeUC.S15.R1511C.le_pPrimeCore_of_normal
       (MonoidHom.normal_ker φ) hnot3
@@ -586,11 +580,11 @@ theorem pRank_three_normalClosure_eq_one {M H L A : Subgroup G}
   let X : Subgroup G := CFSG.Goldschmidt.normalClosureIn H A
   have : IsSimpleGroup G := hC.simple
   have hHne : H ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.nonab H h.twoLocal
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.nonab H h.twoLocal
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper hC.kProper hHne
   have hKQ : CFSG.Open.IsKGroup (↥H ⧸ I) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH I
+    Open.IsKGroup.quotient hKH I
   have hOQ : CFSG.pPrimeCore 3 (↥H ⧸ I) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three
   have hwc := (weaklyClosed_quotient_pPrimeCore hM h).2.2

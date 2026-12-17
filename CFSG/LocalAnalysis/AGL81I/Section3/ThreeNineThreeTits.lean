@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTits
 import CFSG.Adapters.CatalogueFieldBridges.Linear
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineOrders
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporHull
+import Certificates.Kernel.TitsOver.Three.Glue
 
 public section
 
@@ -54,7 +55,7 @@ theorem titsThreeOvergroupShape_of_pairP_le
     {Y : Subgroup (Equiv.Perm (Fin 1755))} (hPY : pairP pairData titsS ≤ Y) (hYG : Y ≤ titsD)
     (hY : Y ≠ titsD) : TitsThreeOvergroupShape ↥Y := by
   obtain ⟨k, hk, hYM⟩ := le_pairSide_of_pairP_le hPY hYG hY
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, -, -⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, -, -, -, hSide, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv
@@ -87,7 +88,7 @@ theorem titsThreeOvergroupShape_of_pairP_le
 theorem titsThreeOvergroupShape_of_not_dvd_index
     {Y : Subgroup ↥titsD} (hY : Y ≠ ⊤) (h3 : ¬ 3 ∣ Y.index) : TitsThreeOvergroupShape ↥Y := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, -, -⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, hP, -, -, -, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv

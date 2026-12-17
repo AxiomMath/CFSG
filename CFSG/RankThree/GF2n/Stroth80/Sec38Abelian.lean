@@ -24,7 +24,7 @@ theorem LB_fix_b (hc : Ctx M Q Z B) {b : M₀.E}
   obtain ⟨u, huB, huQ, hu⟩ : b ∈ M₀.img B := (hB b).mpr ⟨1, (one_smul _ b).symm⟩
   rw [← hu, ← hφπ t u huQ]
   exact (Tim79.QuadModel.comm_mem_iff (M₀ := M₀) huQ
-    ((Gl37.conj_mem_Q hc (hc.LB_le_M ht)).1 u huQ)).mp (hc.comm_B_mem_Z ht huB)
+    ((Ctx.conj_mem_Q_of_mem_M hc (hc.LB_le_M ht)).1 u huQ)).mp (hc.comm_B_mem_Z ht huB)
 
 end Model
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Strong
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -22,12 +23,6 @@ theorem zpowers_eq_of_mem_of_ne_one {G : Type*} [Group G] [Finite G] {z x : G} (
   · exact absurd (orderOf_eq_one_iff.1 h) hx1
   · exact Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, Nat.card_zpowers, hz, h])
 
-theorem conj_pow_nat {G : Type*} [Group G] (a b : G) (k : ℕ) :
-    (a * b * a⁻¹) ^ k = a * b ^ k * a⁻¹ := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, pow_succ]; group
-
 theorem iterate_conj_pow {G : Type*} [Group G] (a z : G) (hz : a * z * a⁻¹ = z ^ 2) (k : ℕ) :
     a ^ k * z * (a ^ k)⁻¹ = z ^ (2 ^ k) := by
   induction k with
@@ -35,7 +30,7 @@ theorem iterate_conj_pow {G : Type*} [Group G] (a z : G) (hz : a * z * a⁻¹ = 
   | succ k ih =>
     have : a ^ (k + 1) * z * (a ^ (k + 1))⁻¹ = a * (a ^ k * z * (a ^ k)⁻¹) * a⁻¹ := by
       rw [pow_succ']; group
-    have h2 : a * z ^ (2 ^ k) * a⁻¹ = (a * z * a⁻¹) ^ (2 ^ k) := (conj_pow_nat a z _).symm
+    have h2 : a * z ^ (2 ^ k) * a⁻¹ = (a * z * a⁻¹) ^ (2 ^ k) := (conj_pow_gl a z _).symm
     rw [this, ih, h2, hz, ← pow_mul, ← pow_succ']
 
 

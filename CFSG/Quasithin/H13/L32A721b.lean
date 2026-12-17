@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A721a
 public import CFSG.Quasithin.H13.L32AS4d
+import CFSG.Shared.Mathlib.Data.Set.Card
 
 public section
 
@@ -49,12 +50,6 @@ theorem comm_eq_one_of_fix_of_isPGroup {Z : Subgroup G} (hZ2 : IsPGroup 2 ↥Z) 
   have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right _ (by norm_num)
   have := pow_gcd_eq_one.mpr ⟨h3, hrn⟩
   rwa [hcop.gcd_eq_one, pow_one] at this
-
-theorem card_le_of_forall_mem {Γ : Type} [Group Γ] [Finite Γ] (S : Subgroup Γ) (F : Finset Γ)
-    (h : ∀ b ∈ S, b ∈ F) : Nat.card S ≤ F.card := by
-  have := Nat.card_le_card_of_injective (fun b : ↥S => (⟨b, h b b.2⟩ : ↥(F : Set Γ)))
-    (fun a b e => Subtype.ext (by simpa using congrArg Subtype.val e))
-  rwa [Nat.card_coe_set_eq, Set.ncard_coe_finset] at this
 
 theorem card_inf_centralizer_mul_four_le {V : Subgroup G} (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
     (hV2 : ∀ v ∈ V, v * v = 1) {x a : G} (hxV : x ∈ Subgroup.normalizer (V : Set G))
@@ -185,7 +180,7 @@ omit [Finite G] E in
 theorem mk_eq_one_iff_hz (g : ↥(hz T V)) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥(hz T V)) g = 1 ↔ (g : G) ∈ pCoreOf 2 (hz T V) := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact C2Six.mem_pCore_two_iff
+  exact KGFFZ.mem_pCore_iff'
 
 omit [Finite G] E in
 theorem mk_conj_eq_iff {a x : G} (ha : a ∈ hz T V) (hx : x ∈ hz T V) :
@@ -301,7 +296,7 @@ theorem relIndex_le {x : G} (hxL : x ∈ l1 T L V) (hxH : x ∈ hz T V) (hx3 : x
     rw [this]
   have htwo : (∀ b ∈ φ.range, b * y' * b⁻¹ = y') → Nat.card φ.range ≤ 2 := by
     intro hall
-    refine (card_le_of_forall_mem φ.range {1, y ^ 2} fun b hb => ?_).trans Finset.card_le_two
+    refine (OddStandard.Harada75.dual_card_le_finset φ.range {1, y ^ 2} fun b hb => ?_).trans Finset.card_le_two
     rcases hcen b hb (hall b hb) with rfl | rfl <;> simp
   refine ⟨?_, fun hall => ?_⟩
   · rw [hidx]
@@ -309,7 +304,7 @@ theorem relIndex_le {x : G} (hxL : x ∈ l1 T L V) (hxH : x ∈ hz T V) (hx3 : x
     · obtain ⟨b₀, hb₀, hb₀y⟩ := hex
       have hb₀i : b₀ * y' * b₀⁻¹ = y'⁻¹ :=
         (E.conj_xdot_cases hxL hxH hx3 hx1 b₀).resolve_left hb₀y
-      refine (card_le_of_forall_mem φ.range {1, y ^ 2, b₀, b₀ * y ^ 2}
+      refine (OddStandard.Harada75.dual_card_le_finset φ.range {1, y ^ 2, b₀, b₀ * y ^ 2}
         fun b hb => ?_).trans Finset.card_le_four
       by_cases hby : b * y' * b⁻¹ = y'
       · rcases hcen b hb hby with rfl | rfl <;> simp
@@ -367,11 +362,11 @@ theorem le_centralizer_of_isMaxElemAbelian {x : G} (hxL : x ∈ l1 T L V) (hxH :
   have hAT : A ≤ T := hA.1.trans hR1T
   have hAH : A ≤ hz T V := hAT.trans E.t_le_hz
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hA.2.1 ha hb
+    StandardType.a8nr_comm_of_mem hA.2.1 ha hb
   have hA2 : ∀ a ∈ A, a * a = 1 := fun a ha => by
     rw [← sq]
     exact F7.isElemAbelian_pow_eq_one hA.2.1 ha
-  have hVc : ∀ a ∈ V', ∀ b ∈ V', a * b = b * a := fun a ha b hb => F7.isElemAbelian_comm hV' ha hb
+  have hVc : ∀ a ∈ V', ∀ b ∈ V', a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hV' ha hb
   have hV2 : ∀ v ∈ V', v * v = 1 := fun v hv => by
     rw [← sq]
     exact F7.isElemAbelian_pow_eq_one hV' hv
@@ -392,7 +387,7 @@ theorem le_centralizer_of_isMaxElemAbelian {x : G} (hxL : x ∈ l1 T L V) (hxH :
   have hpos : 0 < Nat.card ↥(V' ⊓ Subgroup.centralizer (A : Set G)) := Nat.card_pos
   by_cases hall : ∀ a ∈ A, a * x * a⁻¹ * x⁻¹ ∈ pCoreOf 2 (hz T V)
   ·
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.mp hAC
     have hnt : ∃ v ∈ V', a * v * a⁻¹ ≠ v := by
       by_contra hno
       push Not at hno

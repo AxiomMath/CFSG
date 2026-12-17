@@ -22,7 +22,7 @@ theorem m11_V_le_nR (h : L41GPh8 t L S x₁ x₂ lam rho) :
 theorem m11_sq_mem_R (h : L41GPh8 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ l41V S t x₁ x₂) :
     g * g ∈ l41R t x₁ x₂ rho := by
   have hl2 : lam * lam = 1 := n4_lam_sq h.toCtx0
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htl : t * lam = lam * t := m13_t_comm_L h.toL41GPh5 (generators_mem_L h.toCtx0).2.2
   have hKinv : ∀ k : G, k ∈ normalizer ((l41R t x₁ x₂ rho : Subgroup G) : Set G) → k * k = 1 →
       ∀ r ∈ l41R t x₁ x₂ rho, (r * k) * (r * k) ∈ l41R t x₁ x₂ rho := by

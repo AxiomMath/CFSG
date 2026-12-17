@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916InvQD
 public import CFSG.ClassicalInvolution.AschTight.S19BFus
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,36 +11,6 @@ namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S19L
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.GorensteinWalter
-
-theorem two_pow_dvd_sub_or_add {n : ℕ} {k : ℤ} (h : (2 : ℤ) ^ (n + 2) ∣ k ^ 2 - 1) :
-    (2 : ℤ) ^ (n + 1) ∣ k - 1 ∨ (2 : ℤ) ^ (n + 1) ∣ k + 1 := by
-  obtain ⟨m, hm⟩ := h
-  rcases Int.even_or_odd k with ⟨b, rfl⟩ | ⟨a, rfl⟩
-  · exfalso
-    have e1 : (b + b) ^ 2 - 1 = 2 * (2 * b * b - 1) + 1 := by ring
-    have e2 : (2 : ℤ) ^ (n + 2) * m = 2 * (2 ^ (n + 1) * m) := by ring
-    rw [e1, e2] at hm
-    generalize 2 * b * b - 1 = B at hm
-    generalize (2 : ℤ) ^ (n + 1) * m = M at hm
-    omega
-  · have hm' : a * (a + 1) = 2 ^ n * m := by
-      have : (4 : ℤ) * (a * (a + 1)) = 4 * (2 ^ n * m) := by
-        rw [show (4 : ℤ) * (a * (a + 1)) = (2 * a + 1) ^ 2 - 1 by ring, hm]
-        ring
-      exact mul_left_cancel₀ (by norm_num) this
-    rcases Int.even_or_odd a with ⟨c, rfl⟩ | ⟨c, rfl⟩
-    · left
-      have hco : IsCoprime ((2 : ℤ) ^ n) (c + c + 1) :=
-        IsCoprime.pow_left ⟨-c, 1, by ring⟩
-      have hdvd : (2 : ℤ) ^ n ∣ (c + c) * (c + c + 1) := ⟨m, hm'⟩
-      obtain ⟨d, hd⟩ := hco.dvd_of_dvd_mul_right hdvd
-      exact ⟨d, by rw [pow_succ]; linear_combination 2 * hd⟩
-    · right
-      have hco : IsCoprime ((2 : ℤ) ^ n) (2 * c + 1) :=
-        IsCoprime.pow_left ⟨-c, 1, by ring⟩
-      have hdvd : (2 : ℤ) ^ n ∣ (2 * c + 1 + 1) * (2 * c + 1) := ⟨m, by rw [← hm']; ring⟩
-      obtain ⟨d, hd⟩ := hco.dvd_of_dvd_mul_right hdvd
-      exact ⟨d, by rw [pow_succ]; linear_combination 2 * hd⟩
 
 variable {G : Type} [Group G]
 
@@ -73,12 +45,12 @@ theorem conj_eq_z_mul_or {u a : G} {N : ℕ} (hN : orderOf u = 2 ^ N) (h4 : 4 �
     rw [← zpow_add, ← mul_two, ← hoz, zpow_natCast, pow_orderOf_eq_one]
   have hzj : ∀ j : ℤ, (u ^ ((2 : ℤ) ^ (n + 1))) ^ j = 1 ∨
       (u ^ ((2 : ℤ) ^ (n + 1))) ^ j = u ^ ((2 : ℤ) ^ (n + 1)) := fun j =>
-    CFSG.ClassicalInvolution.Disconnected.AschTight.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2
+    eq_one_or_eq_of_mem_zpowers_of_mul_self hz2
       (Subgroup.zpow_mem_zpowers _ _)
   have hform : a * u * a⁻¹ = u ^ (orderOf u / 2) * u ∨
       a * u * a⁻¹ = u ^ (orderOf u / 2) * u⁻¹ := by
     rw [hz]
-    rcases two_pow_dvd_sub_or_add hdvd with ⟨j, hj⟩ | ⟨j, hj⟩
+    rcases sq_cases hdvd with ⟨j, hj⟩ | ⟨j, hj⟩
     · have e : a * u * a⁻¹ = (u ^ ((2 : ℤ) ^ (n + 1))) ^ j * u := by
         rw [← hk, ← zpow_mul, ← zpow_add_one, ← hj]
         ring_nf

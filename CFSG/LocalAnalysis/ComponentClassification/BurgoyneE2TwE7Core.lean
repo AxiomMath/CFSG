@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Layer
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Four
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CentData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -75,7 +76,7 @@ theorem exists_twisted_layer (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e)
     refine mem_fixedPointsIn.2 ⟨by rw [hMeq]; exact hnorm, ?_⟩
     rw [hφapp, map_mul, map_mul, map_inv, hFy, hvF]
   have hMG : M ≤ adjointGroup .E7 k :=
-    sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
   have hCmX : ∀ c' ∈ D.orbitGroup, u * c' * u⁻¹ ∈ X₀ := by
     intro c' hc'
     have h1 : c' ∈ D.totalFixedGroup.map (adjointGroup .E7 k).subtype :=
@@ -160,7 +161,7 @@ theorem twisted_two_oddNormal_eq_bot (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e)
   set Y := (twCent p k e x).map φ with hY
   set N' := N.map φ with hN'
   have hMG : torusGroup .E7 k ⊔ rootSpan .E7 k (kernelRoots (signMaskChar .E7 r.mask)) ≤
-      adjointGroup .E7 k := sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
+      adjointGroup .E7 k := sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
   have huG : u ∈ adjointGroup .E7 k := hMG hu
   have hYG : ∀ y ∈ Y, y ∈ adjointGroup .E7 k := by
     rintro _ ⟨y, hy, rfl⟩

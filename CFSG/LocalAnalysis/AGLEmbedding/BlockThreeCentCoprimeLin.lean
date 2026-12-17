@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,7 +17,7 @@ theorem aeval_toLin'_X_pow_three_sub_one {a : GL (Fin n) K} (ha : a ^ 3 = 1) :
   have h3 : (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)) ^ 3 = 1 := by
     rw [← toLinAlgEquiv'_eq_toLin', ← map_pow, ← Units.val_pow_eq_pow_val, ha, Units.val_one,
       map_one]
-  simp [h3]
+  simpa [sub_eq_zero] using h3
 
 theorem squarefree_minpoly_of_pow_three (h3 : (3 : K) ≠ 0) {a : GL (Fin n) K} (ha : a ^ 3 = 1) :
     Squarefree (minpoly K (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K))) := by
@@ -52,14 +54,6 @@ theorem card_efac (x : Module.End K (Fin n → K)) (b : primaryFactors x) :
   rw [Nat.card_congr (AdjoinRoot.powerBasis hb0).basis.equivFun.toEquiv, Nat.card_fun,
     Nat.card_fin, AdjoinRoot.powerBasis_dim]
 
-theorem not_dvd_two_pow_mul_three_pow {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (a b : ℕ) :
-    ¬ p ∣ 2 ^ a * 3 ^ b := fun h => by
-  rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-  · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)
-    omega
-  · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)
-    omega
-
 theorem not_dvd_card_GL_of_small {E : Type*} [Field E] [Fintype E] {m p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p)
     (hm : m = 0 ∨ (m = 1 ∧ Fintype.card E ≤ 4) ∨ (m = 2 ∧ Fintype.card E ≤ 3)) :
@@ -75,19 +69,8 @@ theorem not_dvd_card_GL_of_small {E : Type*} [Field E] [Fintype E] {m p : ℕ} (
     omega
   · simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
     interval_cases hc : Fintype.card E
-    · exact not_dvd_two_pow_mul_three_pow hp hp5 1 1
-    · exact not_dvd_two_pow_mul_three_pow hp hp5 4 1
-
-theorem three_ne_zero_of_card_eq_two [Finite K] (hK : Nat.card K = 2) : (3 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 1)
-    (by rw [← Nat.card_eq_fintype_card, hK, pow_one])
-  have h3 : (3 : K) = 1 := by
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    calc (3 : K) = 2 + 1 := by norm_num
-      _ = 1 := by rw [h2, zero_add]
-  rw [h3]
-  exact one_ne_zero
+    · exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 1 1
+    · exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 4 1
 
 open scoped _root_.Classical in
 theorem eq_one_of_mem_centralizer_of_card_eq_two [Finite K] (hK : Nat.card K = 2)
@@ -124,7 +107,7 @@ theorem eq_one_of_mem_centralizer_of_card_eq_two [Finite K] (hK : Nat.card K = 2
     refine orderOf_eq_prime ?_ hb
     have h1 := congrFun (pow_orderOf_eq_one w) b
     rw [hwp] at h1
-    simpa using h1
+    exact h1
   have hdvd : p ∣ Nat.card (GL (Fin (mult x b)) (Efac x b)) :=
     hbp ▸ orderOf_dvd_natCard (w b)
   have hE := card_efac x b

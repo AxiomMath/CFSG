@@ -16,18 +16,10 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 instance finite_GLV [Finite V] : Finite (GLV V) :=
   Finite.of_injective (fun g : GLV V => (g : V → V)) (fun _a _b h => LinearEquiv.ext (congrFun h))
 
-theorem mul_self_eq_one_multiplicative (w : Multiplicative V) : w * w = 1 := by
-  have h : Multiplicative.toAdd w + Multiplicative.toAdd w = 0 := by
-    rw [← two_smul (ZMod 2)]
-    have h2 : (2 : ZMod 2) = 0 := by decide
-    rw [h2, zero_smul]
-  have h' := congrArg Multiplicative.ofAdd h
-  simpa [ofAdd_add] using h'
-
 theorem orderOf_two_le_finrank_of_orderOf [Finite V] {g : GLV V} {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) (hg : orderOf g = p) :
     orderOf (2 : ZMod p) ≤ Module.finrank (ZMod 2) V := by
-  have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
   have hg' : orderOf (linEquivMulAut g) = p := by rw [MulEquiv.orderOf_eq]; exact hg
   have h1 := CFSG.QuasithinUnique.Setup.X1.two_pow_orderOf_le_index_fixV hW hp2 hg'
   have h2 := CFSG.QuasithinUnique.Setup.X1.index_fixV_le_card

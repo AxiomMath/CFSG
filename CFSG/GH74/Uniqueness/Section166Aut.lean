@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section12Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvolutionInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -30,33 +31,6 @@ section Generic
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem eq_of_mk_eq_of_sq (hodd : Odd (Nat.card (center G))) {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : (a : G ⧸ center G) = (b : G ⧸ center G)) : a = b := by
-  have hz : a⁻¹ * b ∈ center G := QuotientGroup.eq.mp hab
-  set ζ := a⁻¹ * b with hζ
-  have hbζ : b = a * ζ := by rw [hζ]; group
-  have hcomm : a * ζ = ζ * a := Subgroup.mem_center_iff.mp hz a
-  have hζ2 : ζ * ζ = 1 := by
-    have : b * b = (a * a) * (ζ * ζ) := by
-      rw [hbζ]
-      calc a * ζ * (a * ζ) = a * (ζ * a) * ζ := by group
-        _ = a * (a * ζ) * ζ := by rw [hcomm]
-        _ = (a * a) * (ζ * ζ) := by group
-    rwa [hb, ha, one_mul, eq_comm] at this
-  have hord : orderOf (⟨ζ, hz⟩ : center G) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simp [sq, hζ2]
-  have hord2 : orderOf (⟨ζ, hz⟩ : center G) ∣ Nat.card (center G) := orderOf_dvd_natCard _
-  have h1 : orderOf (⟨ζ, hz⟩ : center G) = 1 := by
-    have hcop : Nat.Coprime 2 (Nat.card (center G)) := (Nat.coprime_two_left).mpr hodd
-    exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hord hcop) hord2
-  have hζ1 : ζ = 1 := by
-    have := orderOf_eq_one_iff.mp h1
-    exact congrArg Subtype.val this
-  rw [hbζ, hζ1, mul_one]
-
-omit [Finite G] in
 theorem exists_sq_eq_one_lift (hodd : Odd (Nat.card (center G))) {y : G ⧸ center G}
     (hy : y * y = 1) : ∃ x : G, (x : G ⧸ center G) = y ∧ x * x = 1 := by
   obtain ⟨x₀, rfl⟩ := QuotientGroup.mk_surjective y
@@ -81,7 +55,7 @@ theorem exists_conj_of_isConj_mk (hodd : Odd (Nat.card (center G))) {a b : G} (h
     ∃ c : G, c * a * c⁻¹ = b := by
   obtain ⟨c', hc⟩ := isConj_iff.mp hab
   obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective c'
-  refine ⟨c, eq_of_mk_eq_of_sq hodd ?_ hb ?_⟩
+  refine ⟨c, eq_of_mk_eq_of_mul_self_eq_one hodd ?_ hb ?_⟩
   · calc c * a * c⁻¹ * (c * a * c⁻¹) = c * (a * a) * c⁻¹ := by group
       _ = 1 := by rw [ha]; group
   · rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -128,7 +102,7 @@ theorem mem_centralizer_of_benderAut_eq_one {F : Subgroup X} {S : Set X} (hFS : 
     have h1 := benderAut_mk F g ⟨s, hsF⟩ ⟨_, hgs⟩ rfl
     rw [hg, MulAut.one_apply] at h1
     have h2 : (⟨(g : X) * s * (g : X)⁻¹, hgs⟩ : ↥F) = ⟨s, hsF⟩ := by
-      refine eq_of_mk_eq_of_sq hodd ?_ ?_ h1.symm
+      refine eq_of_mk_eq_of_mul_self_eq_one hodd ?_ ?_ h1.symm
       · apply Subtype.ext
         change (g : X) * s * (g : X)⁻¹ * ((g : X) * s * (g : X)⁻¹) = 1
         calc (g : X) * s * (g : X)⁻¹ * ((g : X) * s * (g : X)⁻¹) =
@@ -211,11 +185,6 @@ end Induced
 section BenderSub
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M F : Subgroup X} {n i e : ℕ}
-
-theorem benderSub_odd_card_center (hB : BenderSub Z M F n i e) : Odd (Nat.card (center ↥F)) := by
-  have h := odd_card_pPrimeCoreIn F
-  rw [hB.core, Subgroup.card_map_of_injective F.subtype_injective] at h
-  exact h
 
 omit [Finite X] in
 theorem benderSub_closure_eq (hB : BenderSub Z M F n i e) : closure (Z ∩ (F : Set X)) = F :=

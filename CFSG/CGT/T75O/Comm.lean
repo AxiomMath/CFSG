@@ -37,7 +37,7 @@ theorem mul_comm_T {x y : G} (hx : x ∈ T) (hy : y ∈ T) : x * y = y * x :=
   elemAbelian_mul_comm c.hy.pair.wc.1 hx hy
 
 theorem mul_self_T {x : G} (hx : x ∈ T) : x * x = 1 :=
-  elemAbelian_mul_self c.hy.pair.wc.1 hx
+  Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.hy.pair.wc.1 hx
 
 theorem conj_comm_cases {a e x : G} (ha : a ∈ secA T T₁) (ha1 : a ≠ 1) (hex : x * a * x⁻¹ = e)
     (hcomm : e * a = a * e) :
@@ -130,7 +130,7 @@ theorem secA_le_normalizer_secR₁ : secA T T₁ ≤ Subgroup.normalizer (secR�
 
 theorem isPGroup_sup : IsPGroup 2 ↥(secA T T₁ ⊔ secR₁ T T₁) := by
   have hA : IsPGroup 2 ↥(secA T T₁) :=
-    (isPGroup_two_of_isElemAbelian c.hy.pair.wc.1).to_le secA_le_left
+    (Quasithin.G92.isPGroup_two_of_elem c.hy.pair.wc.1).to_le secA_le_left
   exact IsPGroup.to_sup_of_normal_right' hA c.h2 c.secA_le_normalizer_secR₁
 
 theorem commutator_sup_mem {x y : G} (hx : x ∈ secA T T₁ ⊔ secR₁ T T₁)

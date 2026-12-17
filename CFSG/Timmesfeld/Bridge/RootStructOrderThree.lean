@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructQD
 public import CFSG.Timmesfeld.Exceptional.Polar
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +54,7 @@ private theorem zpow_eq_one_of_commute [Finite G] {x u d : G} (hx2 : x * x = 1)
     rw [← mul_assoc, ← mul_assoc, hxh, sq, mul_inv_rev]] at hmem
   have hoddh : Odd (orderOf h) :=
     Odd.of_dvd_nat hodd (orderOf_dvd_of_mem_zpowers (Subgroup.zpow_mem_zpowers _ m))
-  have h21 : h ^ 2 = 1 := Special.eq_one_of_mem_of_isPGroup (Moufang.isPGroup_twoCore d)
+  have h21 : h ^ 2 = 1 := eq_one_of_odd_of_mem (Moufang.isPGroup_twoCore d)
     (by simpa using (Moufang.twoCore d).inv_mem hmem) (Odd.of_dvd_nat hoddh (orderOf_pow_dvd 2))
   rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h21) with h1 | h1
   · exact orderOf_eq_one_iff.1 h1

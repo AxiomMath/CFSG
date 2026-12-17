@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim81.Sec5.I6Planes
 public import CFSG.RankThree.GF2n.Tim81.Sec5.Stmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G] [Finite G]
 variable {M V : Subgroup G}
 
 omit [Finite G] in
-private theorem fSet.V_le {A : Subgroup G} (hA : A ∈ fSet M V) : V ≤ A := by
+public theorem fSet.V_le {A : Subgroup G} (hA : A ∈ fSet M V) : V ≤ A := by
   obtain ⟨-, -, U, -, x, -, rfl⟩ := hA
   exact le_sup_left
 
@@ -88,9 +90,9 @@ private theorem fSet.isMulCommutative (hS : Sec5Hyp M V) {A : Subgroup G}
   have hAW : A ≤ Tim79a.xOf V (hOf M V g) := by
     rw [hAplane]
     exact inf_le_left
-  refine isMulCommutative_subgroup_iff.mpr ?_
+  refine wsup_isMulCommutative_iff.mpr ?_
   intro a ha b hb
-  exact (isMulCommutative_subgroup_iff.mp hW.1) a (hAW ha) b (hAW hb)
+  exact (wsup_isMulCommutative_iff.mp hW.1) a (hAW ha) b (hAW hb)
 
 theorem Sec5Hyp.stmt51b (hS : Sec5Hyp M V) :
     ∀ A ∈ fSet M V, ∀ x ∈ A, x ∉ V →
@@ -119,9 +121,9 @@ theorem Sec5Hyp.conj_mem_fSet (hS : Sec5Hyp M V) {m : G} (hm : m ∈ M) {A : Sub
   obtain ⟨hAP, hcard, U, hU, x, hxP, hAeq⟩ := hA
   have h := hS.toRootHyp
   have hVm : conjSubgroup m V = V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer hm)
   have hPm : conjSubgroup m (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hm)
   let x' : G := m * x * m⁻¹
   have hx'P : x' ∈ Pc M V := by
     rw [← hPm]
@@ -129,7 +131,7 @@ theorem Sec5Hyp.conj_mem_fSet (hS : Sec5Hyp M V) {m : G} (hm : m ∈ M) {A : Sub
   refine ⟨?_, ?_, conjSubgroup m U, hS.conj_mem_sigmaSet hm hU, x', hx'P, ?_⟩
   · calc conjSubgroup m A ≤ conjSubgroup m (Pc M V) := Subgroup.map_mono hAP
       _ = Pc M V := hPm
-  · rw [card_conjSubgroup, hcard]
+  · rw [Stroth80.natCard_conjSubgroup, hcard]
   · rw [hAeq, conjSubgroup_sup_eq_sup, hVm]
     congr 1
     change (⁅U, Subgroup.zpowers x⁆).map (MulAut.conj m).toMonoidHom =
@@ -186,11 +188,11 @@ theorem RootHyp.sigmaSet_nonempty (h : RootHyp M V) {H : Subgroup G}
       have hyN : (y : G) ∈ Subgroup.normalizer (Pc M V : Set G) :=
         h.toHyp.le_normalizer_Pc hyM
       have hconjP : conjSubgroup (y : G) (Pc M V) = Pc M V :=
-        conjSubgroup_eq_self_iff.mpr hyN
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyN
       have himg : imgK V H (conjSubgroup (y : G) (Pc M V)) =
           conjSubgroup (piK V H y) (imgK V H (Pc M V)) := imgK_conjSubgroup y.2 hPH
       rw [hconjP] at himg
-      exact conjSubgroup_eq_self_iff.mp himg.symm
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp himg.symm
     have heq := h.weaklyClosed_imgK hPH hgH hnorm
     have hsup : conjSubgroup g (Pc M V) ⊔ kOf V H = Pc M V ⊔ kOf V H :=
       ((imgK_eq_iff_sup_kOf_eq (V := V) (H := H) hPH hPgH).mp heq.symm).symm
@@ -206,7 +208,7 @@ theorem RootHyp.sigmaSet_nonempty (h : RootHyp M V) {H : Subgroup G}
         (inSubgroup_pCore_two H).1.to_le inf_le_left
       have hnorm : hOf M V g ≤ Subgroup.normalizer
           ((inSubgroup (pCore 2) H ⊓ hOf M V g : Subgroup G) : Set G) :=
-        fun x hx => mem_normalizer_inf (hLHnorm hx) (Subgroup.le_normalizer hx)
+        fun x hx => ABGLocalTools.mem_normalizer_inf (hLHnorm hx) (Subgroup.le_normalizer hx)
       exact (le_inf hVH hVLeL).trans
         (Tim78.le_inSubgroup_pCore (M := hOf M V g) inf_le_right hnorm h2)
     intro hbot
@@ -231,7 +233,7 @@ private theorem Sec5Hyp.not_forall_fSet_le_centralizer (hS : Sec5Hyp M V)
     refine iSup_le fun m => ?_
     calc conjSubgroup (m : G) A ≤ conjSubgroup (m : G) (Pc M V) :=
           Subgroup.map_mono (fSet.le_Pc hA)
-      _ = Pc M V := conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc m.2)
+      _ = Pc M V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc m.2)
   have hNleCA : N ≤ Pc M V ⊓ Subgroup.centralizer (A : Set G) := by
     refine iSup_le fun m => hall _ ?_
     exact hS.conj_mem_fSet m.2 hA
@@ -243,7 +245,7 @@ private theorem Sec5Hyp.not_forall_fSet_le_centralizer (hS : Sec5Hyp M V)
     exact (Subgroup.mem_centralizer_iff.mp hnCA a ha).symm
   have hZnorm : M ≤ Subgroup.normalizer
       ((N ⊓ Subgroup.centralizer (N : Set G) : Subgroup G) : Set G) :=
-    fun m hm => mem_normalizer_inf (hMN hm) (mem_normalizer_centralizer (hMN hm))
+    fun m hm => ABGLocalTools.mem_normalizer_inf (hMN hm) (mem_normalizer_centralizer (hMN hm))
   have hZleM : N ⊓ Subgroup.centralizer (N : Set G) ≤ M :=
     inf_le_left.trans (hNP.trans h.toHyp.Pc_le_M)
   have hZcomm : IsMulCommutative ↥(N ⊓ Subgroup.centralizer (N : Set G)) := by
@@ -381,7 +383,7 @@ private theorem Sec5Hyp.stmt51e_product (hS : Sec5Hyp M V) {A C : Subgroup G}
         Nat.card ↥(Pc M V) * Nat.card V := by
       calc Nat.card ↥((C : Set G) * (D : Set G)) * Nat.card V
           = Nat.card C * Nat.card D := by
-              have h' := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf C D
+              have h' := card_setMul_mul_card_inf C D
               rw [show C ⊓ D = V from hCcap'] at h'
               exact h'
         _ = Nat.card V ^ 2 * Nat.card D := by rw [hCcard]

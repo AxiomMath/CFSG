@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.D4EightField
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalD4Eight
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.EvenClass
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreDFour
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -55,7 +57,7 @@ theorem congr_conj_mem {F₀ : Type} [Field F₀]
     (ψ : ↥(adjointGroup Tag.D4 F) ≃* matrixProjectiveDerived (coordinateQuadPlus 4 F₀))
     (g : ↥(adjointGroup Tag.D4 F)) :
     MulAut.congr ψ (MulAut.conj g) ∈ matrixProjectiveImage (coordinateQuadPlus 4 F₀) := by
-  rw [mulAut_congr_conj]
+  rw [congr_conj']
   exact CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _
 
 theorem congr_entrywise_mem (hF : Nat.card F = 8) {F₀ : Type} [Field F₀] [Finite F₀]
@@ -91,7 +93,7 @@ theorem d4Graph_pow_three (ε : ℕ) : d4Graph F ε ^ 3 = 1 := by
   rw [pow_three, ← CFSG.LieType.SeitzGeneration.ExcWideThree.d4Graph_add,
     ← CFSG.LieType.SeitzGeneration.ExcWideThree.d4Graph_add,
     ← CFSG.LieType.SeitzGeneration.ExcWideThree.d4Graph_mod_three,
-    show (ε + (ε + ε)) % 3 = 0 by omega, CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero]
+    show (ε + (ε + ε)) % 3 = 0 by omega, Dickson.LocalTwoBalance.Cross.d4Graph_zero_f]
 
 theorem fixSubgroup_d4Graph_eq {ε : ℕ} (hε : ε = 1 ∨ ε = 2) :
     fixSubgroup (d4Graph F ε) = fixSubgroup (d4Graph F 1) := by
@@ -135,7 +137,7 @@ theorem d4Graph_not_inner (hF : Nat.card F = 2 ^ 3) {ε : ℕ} (hε : ε = 1 ∨
     calc (u : ↥(adjointGroup Tag.D4 F)) * c = c * u * c⁻¹ * c := by rw [hu]
       _ = c * u := by group
   have hZ0 : Subgroup.center ↥(fixSubgroup (d4Graph F ε)) = ⊥ :=
-    D4FixedAux.center_eq_bot_of_mulEquiv (fixSubgroupD4GraphEquivG2 hF hε)
+    center_bot_of_mulEquiv (fixSubgroupD4GraphEquivG2 hF hε)
       center_adjointGroup_eq_bot
   rw [hZ0, Subgroup.mem_bot] at hZ
   have hc1 : c = 1 := congrArg Subtype.val hZ
@@ -295,7 +297,7 @@ theorem sLOB_of_bal207Corr (h207 : CFSG.HardMathSupport.Dickson.Bal207.Bal207Cor
     ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib hJn.isSubnormal,
       CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJY) hJq⟩
   have hBel' : IsElemAbelian 3 (B.subgroupOf Y) :=
-    SeitzHyperGoodInAux.isElemAbelian_comap_of_injective Y.subtype Subtype.val_injective hBel
+    Timmesfeld.CrossChar.isElemAbelian_comap' Y.subtype Subtype.val_injective hBel
   have hSC' : IsSCp 3 ⊤ (B.subgroupOf Y) := by
     refine ⟨le_top, hBel', fun E _ hE hBE => ?_⟩
     have hE' : IsElemAbelian 3 (E.map Y.subtype) := CFSG.SectionRank.isElemAbelian_map hE Y.subtype
@@ -323,7 +325,7 @@ theorem sLOB_of_bal207Corr (h207 : CFSG.HardMathSupport.Dickson.Bal207.Bal207Cor
     intro k
     simpa [Subgroup.mem_subgroupOf] using hN (k : X)
   have hLie' : IsLieQuot ↥(J.subgroupOf Y) P :=
-    Bal209F4Aux.isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJY).symm hJL
+    Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJY).symm hJL
   have hbal := CFSG.HardMathSupport.Dickson.Bal207.Bal207Corr.of_index h207 (hKG.subgroup Y)
     Nat.prime_three (by decide) hcomp hSC' hBN' hP hLie'
   have hS'N : S.subgroupOf Y ≤ Subgroup.normalizer ((J.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
@@ -426,11 +428,6 @@ theorem d4ElemType_of_hasNF [Finite F] {α : MulAut ↥(adjointGroup Tag.D4 F)} 
   exact ⟨g, a, σ, ε % 3, Nat.mod_lt _ (by norm_num),
     CFSG.HardMathSupport.Lang.E6Descent.cube_normal_form_sigma_cube (hα ▸ h3), hc, hα⟩
 
-theorem sigma_cube_of_hasNF [Finite F] {α : MulAut ↥(adjointGroup Tag.D4 F)} {ε : ℕ} {σ : F ≃+* F}
-    (h : HasNF α ε σ) (h3 : α ^ 3 = 1) : σ ^ 3 = 1 := by
-  obtain ⟨g, a, hα⟩ := h
-  exact CFSG.HardMathSupport.Lang.E6Descent.cube_normal_form_sigma_cube (hα ▸ h3)
-
 theorem eq_one_of_entrywise_eq_one [Finite F] {σ : F ≃+* F} (h : entrywiseAdjointAut Tag.D4 σ = 1) :
     σ = 1 := by
   refine RingEquiv.ext fun c => ?_
@@ -469,7 +466,7 @@ theorem isD4Two_bal (d : TauCeti.LieTypeIndex) (hd : IsD4TwoIndex d) :
 theorem center_eq_bot_of_d4EightComp {X : Type} [Group X] [Finite X] {K : Subgroup X}
     (hK : CFSG.Open.IsComponentOf K ⊤) (hLie : IsLieQuot ↥K OuterFourAux.IsD4EightIndex) :
     Subgroup.center ↥K = ⊥ := by
-  have hKq : CFSG.IsQuasisimple K := D4FixedAux.isQuasisimple_of_open_aux hK.2.2
+  have hKq : CFSG.IsQuasisimple K := Quasithin.B1Red.isQuasisimple_of_open hK.2.2
   obtain ⟨d, hdD4, ⟨eL⟩⟩ := hLie
   obtain ⟨d₀, hv⟩ := d
   cases d₀ with
@@ -481,7 +478,7 @@ theorem center_eq_bot_of_d4EightComp {X : Type} [Group X] [Finite X] {K : Subgro
       rw [hq.1, hq.2] at hmod
       exact hmod
     have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hKq eL hLM
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hKq eL hLM
     have h1 : (CFSG.Blueprint.Multiplier.genericOrders .POmegaPlus 4 2 3).1 *
         (CFSG.Blueprint.Multiplier.genericOrders .POmegaPlus 4 2 3).2 *
         ((CFSG.Blueprint.Multiplier.exceptionalOrders .POmegaPlus 4 2 3).1 *
@@ -530,10 +527,10 @@ theorem d4GraphFieldFixed {X : Type} [Group X] [Finite X] {K : Subgroup X} {a : 
       (Subgroup.subgroupOfEquivOfLe inf_le_left)
   have E2 : ↥(fixedSubgroup (D4FixedAux.conjOnNormal K a ha)) ≃* ↥(fixedSubgroup β) :=
     (Subgroup.equivMapOfInjective _ eD.toMonoidHom eD.injective).trans
-      (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_congr eD (D4FixedAux.conjOnNormal K a ha)))
+      (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_congr eD (D4FixedAux.conjOnNormal K a ha)))
   have E3 : ↥(fixedSubgroup β) ≃* ↥(fixedSubgroup (ψ * β * ψ⁻¹)) :=
     (Subgroup.equivMapOfInjective _ ψ.toMonoidHom ψ.injective).trans
-      (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_conj ψ β))
+      (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_conj ψ β))
   let Ffix : ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) ≃*
       (TauCeti.CFSGIndex.lie trialityTwoIndex).Group :=
     E1.symm.trans (E2.trans (E3.trans ((MulEquiv.subgroupCongr hFψ).trans e₀)))
@@ -636,7 +633,7 @@ theorem bal2010D4_of_graphComp (h207 : CFSG.HardMathSupport.Dickson.Bal207.Bal20
     rw [← map_pow, hact3 hyN hy3, map_one]
   have hNF₂ : MulAut.congr e (actHom K ⟨y, hyN⟩) =
       MulAut.conj 1 * (exactNormalAut Tag.D4 F 1 σ 0 * d4Graph F 0) := by
-    rw [hα₂, entrywiseAdjointAut_D4_eq, CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero, map_one,
+    rw [hα₂, entrywiseAdjointAut_D4_eq, Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, map_one,
       one_mul, mul_one]
   have hσ3 : σ ^ 3 = 1 :=
     CFSG.HardMathSupport.Lang.E6Descent.cube_normal_form_sigma_cube (hNF₂ ▸ hy3')
@@ -648,7 +645,7 @@ theorem bal2010D4_of_graphComp (h207 : CFSG.HardMathSupport.Dickson.Bal207.Bal20
     intro h
     apply nonSemilin_of_graphAutD4 (hact3 hxN hx3) hG1
     have h' := h.of_mulEquiv e.symm
-    rwa [CFSG.HardMathSupport.Dickson.Bal207.mulAut_congr_symm_congr] at h'
+    rwa [mulAut_congr_symm_congr] at h'
   obtain ⟨g₁, a₁, σ₁, ε₁, hε₁, hα₁⟩ :=
     CFSG.HardMathSupport.Dickson.Bal207.exists_graph_of_not_semilin_adjoint hF _ hx3' hns
   have hHNF₁ : HasNF (MulAut.congr e (actHom K ⟨x, hxN⟩)) ε₁ σ₁ := ⟨g₁, a₁, hα₁⟩

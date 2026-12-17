@@ -195,7 +195,7 @@ theorem burgoynePropB_PSp4 (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K))
       · rw [h]
         exact one_mem _
       · rw [h]
-        exact mul_mem (mem_sup_left (lrInv_mem 0)) (mem_sup_right (lrInv_mem 1))
+        exact mul_mem (Subgroup.mem_sup_left (lrInv_mem 0)) (Subgroup.mem_sup_right (lrInv_mem 1))
     refine map_mem_sup_of_cover (liftHom K) α hαβ (longRoot_perfect (by omega) 0)
       (longRoot_perfect (by omega) 1) (fun g hg => ?_) (fun g hg => ?_) hgL
     · exact mem_comap_of_factorHom hψ' _ _ ⟨g, hg, rfl⟩

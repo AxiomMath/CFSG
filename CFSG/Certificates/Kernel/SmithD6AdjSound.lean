@@ -47,7 +47,7 @@ theorem adjGo_sound : ∀ l : List Nat, adjGo l = true → ∀ x ∈ l, adjOK x 
   | y :: l, h, x, hx => by
     have e : adjGo (y :: l) = bAnd(adjOK y, adjGo l) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h1
     · exact adjGo_sound l h2 x hx

@@ -2,58 +2,13 @@ module
 
 public import CFSG.ClassicalInvolution.Solomon73.YamakiZRig
 public import CFSG.ClassicalInvolution.Solomon73
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.ClassicalInvolution.Sp62Rec
 
 open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.Open
-
-private theorem isE64_map_inj {H K : Type} [Group H] [Group K] {B : Subgroup H} (hB : IsE64 B)
-    (f : H →* K) (hf : Function.Injective f) : IsE64 (B.map f) := by
-  obtain ⟨hc, hs, hcard⟩ := hB
-  refine ⟨?_, ?_, ?_⟩
-  · intro a ha b hb
-    obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-    obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hb
-    rw [← map_mul, ← map_mul, hc a' ha' b' hb']
-  · intro a ha
-    obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-    rw [← map_mul, hs a' ha', map_one]
-  · rw [Subgroup.card_map_of_injective hf, hcard]
-
-private theorem mem_iff_of_map_eq {M N : Type} [Group M] [Group N] {H P : Subgroup M}
-    {K S : Subgroup N} (φ : ↥H ≃* ↥K)
-    (hφ : (P.subgroupOf H).map φ.toMonoidHom = S.subgroupOf K) (x : M) (hx : x ∈ H) :
-    x ∈ P ↔ ((φ ⟨x, hx⟩ : ↥K) : N) ∈ S := by
-  constructor
-  · intro hxP
-    have h1 : φ ⟨x, hx⟩ ∈ (P.subgroupOf H).map φ.toMonoidHom :=
-      Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hxP)
-    rw [hφ] at h1
-    exact Subgroup.mem_subgroupOf.mp h1
-  · intro hS
-    have h1 : φ ⟨x, hx⟩ ∈ S.subgroupOf K := Subgroup.mem_subgroupOf.mpr hS
-    rw [← hφ] at h1
-    obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp h1
-    have hyx : y = ⟨x, hx⟩ := φ.injective hyeq
-    have hy' : (y : M) ∈ P := Subgroup.mem_subgroupOf.mp hy
-    rw [hyx] at hy'
-    exact hy'
-
-private theorem conj_mem_iff {M : Type} [Group M] {A : Subgroup M} {g : M}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) (x : M) : g * x * g⁻¹ ∈ A ↔ x ∈ A := by
-  constructor
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-    have hyx2 : (MulAut.conj g) y = (MulAut.conj g) x := hyx
-    have hyx' : y = x := (MulAut.conj g).injective hyx2
-    rw [← hyx']
-    exact hy
-  · intro hx
-    rw [← h]
-    exact Subgroup.mem_map_of_mem _ hx
 
 private theorem map_conj_subgroupOf {N A0 : Subgroup (StatedSp 3 (ZMod 2))} (m : ↥N)
     (hm : (m : StatedSp 3 (ZMod 2)) ∈ Subgroup.normalizer (A0 : Set (StatedSp 3 (ZMod 2)))) :
@@ -206,12 +161,12 @@ theorem agree_on_center {X' Ce : Subgroup G} (θ : ↥Ce ≃* ↥Hhat)
     {c : G} (hcT : c ∈ (T : Subgroup G)) (hcZ : ∀ t ∈ (T : Subgroup G), c * t = t * c) :
     ((ν ⟨c, hTX hcT⟩ : ↥N0) : StatedSp 3 (ZMod 2)) = ((θ ⟨c, hTCe hcT⟩ : ↥Hhat) : StatedSp 3 (ZMod 2)) := by
   let ρ : ↥(T : Subgroup G) ≃* ↥S0 :=
-    mulEquivS0OfLe S0_le_N0 ν hTX (fun x hx => mem_iff_of_map_eq ν hνT x hx)
+    mulEquivS0OfLe S0_le_N0 ν hTX (fun x hx => mem_iff_of_map_eq_na ν hνT x hx)
   let σ : ↥(T : Subgroup G) ≃* ↥S0 :=
-    mulEquivS0OfLe S0_le_Hhat θ hTCe (fun x hx => mem_iff_of_map_eq θ hθT x hx)
+    mulEquivS0OfLe S0_le_Hhat θ hTCe (fun x hx => mem_iff_of_map_eq_na θ hθT x hx)
   let f : ↥S0 ≃* ↥S0 := ρ.symm.trans σ
   have hcN : ((ν ⟨c, hTX hcT⟩ : ↥N0) : StatedSp 3 (ZMod 2)) ∈ S0 :=
-    (mem_iff_of_map_eq ν hνT c (hTX hcT)).mp hcT
+    (mem_iff_of_map_eq_na ν hνT c (hTX hcT)).mp hcT
   let z : ↥S0 := ⟨((ν ⟨c, hTX hcT⟩ : ↥N0) : StatedSp 3 (ZMod 2)), hcN⟩
   have hzρ : ρ ⟨c, hcT⟩ = z := rfl
   have hzc : ∀ y : ↥S0, z * y = y * z := by

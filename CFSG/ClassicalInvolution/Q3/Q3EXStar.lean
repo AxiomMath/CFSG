@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticSingleF4
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleE6
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleE8
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleTwistedE6
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -168,7 +169,7 @@ theorem false_of_star3 (c : ETCtx3 tY nY Ω K z) (hsingle : ∀ L ∈ Ω, ∃ g 
       (centralizingLayer_le_centralizer Ω {z} y'.2)
   have hyc : y ∈ Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K := by
     have := c.hY.perfK
-    refine mem_center_of_comm_mem_center fun s => c.d.ker_le ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => c.d.ker_le ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hy]
     rw [commutatorElement_def, ← hcentral (c.d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
   have h2 : orderOf (locElt Ω z z hzY) = 2 := orderOf_locElt hzY c.hz.orderOf_eq_two

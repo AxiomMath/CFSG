@@ -82,9 +82,9 @@ theorem theta_involutive_of_normalForm_one_E6
     congr 1
     calc (coxeterSystem .E6).wordProd (ω.map ρ) • β
         = (ω.map ρ).foldr (reflect .E6) (permLattice ρ (permLattice ρ β)) := by
-          rw [wordProd_smul, hρρ]
+          rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hρρ]
       _ = permLattice ρ (w • permLattice ρ β) := by
-          rw [CFSG.RankThree.Chevalley.foldr_reflect_map_permLattice hρc, hωw, wordProd_smul]
+          rw [CFSG.RankThree.Chevalley.foldr_reflect_map_permLattice hρc, hωw, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   obtain ⟨g, hg⟩ : ∃ g : ModGL .E6 K, g = rootDiagUnit .E6 l *
       canonicalRep (coxeterSystem .E6) K w * rootDiagUnit .E6 a := ⟨_, rfl⟩
   obtain ⟨M, hMdef⟩ : ∃ M : ModGL .E6 K, M = g * P := ⟨_, rfl⟩

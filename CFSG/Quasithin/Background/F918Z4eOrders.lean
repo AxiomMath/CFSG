@@ -7,6 +7,7 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,10 +15,6 @@ namespace CFSG.Quasithin.Z4e
 
 @[expose] def IsEvenPSL2Order (n : ℕ) : Prop :=
   n = 60 ∨ ∃ m : ℕ, 1 ≤ m ∧ n = 2 ^ m * ((2 ^ m) ^ 2 - 1)
-
-theorem not_three_dvd_two_pow (m : ℕ) : ¬ 3 ∣ 2 ^ m := fun h => by
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
 
 theorem three_dvd_of_isEvenPSL2Order {n : ℕ} (h : IsEvenPSL2Order n) : 3 ∣ n := by
   rcases h with rfl | ⟨m, -, rfl⟩

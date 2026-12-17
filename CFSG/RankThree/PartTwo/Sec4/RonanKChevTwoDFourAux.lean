@@ -17,28 +17,6 @@ section D4
 
 variable {K : Type} [Field K]
 
-theorem isQuasisimple_d4Short [Finite K] {σ : K ≃+* K} (hσ : σ ^ 3 = 1) (hK4 : 4 ≤ Nat.card K) :
-    IsQuasisimple (KS11Lie4Proof.d4ShortSL2 K σ.toRingHom) := by
-  have hinj := orbitRankOneHom_injective_D4 hσ KS11Lie4Proof.d4Outer
-  have hle := range_orbitRankOneHom_le (t := TwistTag.D4) (K := K) (σ := σ.toRingHom)
-    KS11Lie4Proof.d4Outer
-  have e : Matrix.SpecialLinearGroup (Fin 2)
-      (orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer) ≃*
-        KS11Lie4Proof.d4ShortSL2 K σ.toRingHom :=
-    (MonoidHom.ofInjective hinj).trans (Subgroup.subgroupOfEquivOfLe hle).symm
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-    rw [← ringEquiv_pow_three_apply, hσ]
-    rfl
-  have hmem : ∀ c : K, c ∈ orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer := by
-    intro c
-    rw [orbitField_D4_zero_eq_top σ h3]
-    exact Subfield.mem_top c
-  have hcard : Nat.card (orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer) =
-      Nat.card K := Nat.card_congr (Equiv.subtypeUnivEquiv hmem)
-  have : Finite (orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer) := Subtype.finite
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e
-    (KS11Lie4Proof.isQuasisimple_sl2 (by rw [hcard]; exact hK4))
-
 theorem d4T0_pow_three {σ : K ≃+* K} (hσ : σ ^ 3 = 1) :
     KS11Lie5Proof.d4T0 σ ^ 3 = 1 ∧ KS11Lie5Proof.d4T0 σ ≠ 1 := by
   have hinj := orbitRankOneHom_injective_D4 hσ KS11Lie5Proof.d4Middle
@@ -238,7 +216,7 @@ theorem not_pullDatum_threeB [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card 
     fun c hc => Subgroup.mem_centralizer_singleton_iff.mpr ((conj_apply_eq_iff z c).mp hc).symm
   have hSfix : ∀ s ∈ KS11Lie4Proof.d4ShortSL2 K σ.toRingHom, MulAut.conj z s = s := fun s hs =>
     (conj_apply_eq_iff z s).mpr (Subgroup.mem_centralizer_iff.mp hzS s hs).symm
-  refine h.false_of_quasisimple _ hSfix (fun c hc s hs => ?_) (isQuasisimple_d4Short hσ3 hK4)
+  refine h.false_of_quasisimple _ hSfix (fun c hc s hs => ?_) (KS11Lie4Proof.isQuasisimple_d4ShortSL2 hσ3 hK4)
     (fun c hc hcS => ?_)
   · have hm := hcomm c (hfixC c hc) s (hfixC s (hSfix s hs))
     have e : c * s * c⁻¹ = c * s * c⁻¹ * s⁻¹ * s := by group

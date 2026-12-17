@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.CF23L34.SuzChecks
 public import CFSG.Certificates.Kernel.CF23L34.WordSound
 import CFSG.Certificates.Kernel.Item434GenSound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -14,8 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.CF23L34 CFSG.KC.BfsPi
 open CFSG.ComponentClassification.GSThmB.CF23L34 CFSG.Monster.B.Co2.Native
 open CFSG.Sporadic.SuzOddCore CFSG.LieType.Multipliers.L34
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.OddCore
-
-theorem szOK1782 : szOK 1782 11 = true := rfl
 
 theorem gen_facts {i : Nat} (hi : i < 3) :
     PP 1782 11 (SuzFus.F i) ∧ pinvS 1782 11 (mask 11) (SuzFus.F i) = SuzFusI i ∧
@@ -65,7 +64,7 @@ theorem gensInv_get :
     have : suzGens.size = 2 := rfl
     omega
   refine ⟨?_, genI_facts (by omega)⟩
-  rw [suzGensInv, CFSG.KC.Item434Gen.map_getElem! _ _ hs, hg, invCand_PP hp, e]
+  rw [suzGensInv, CFSG.arr_map_get! _ _ hs, hg, invCand_PP hp, e]
 
 theorem words_true : ∀ i < 23, wordK i = true := by
   intro i hi
@@ -100,13 +99,13 @@ theorem suzFusOK_true : suzFusOK = true := by
     rw [(gensInv_get 1 (by norm_num)).1, y2_eq, invCand_PP hP1, (gen_facts (i := 1) (by norm_num)).2.1]
   have f1 : isInvA 1782 suzY1Arr suzGensInv[0]! = true := by
     rw [i0, y1_eq]
-    exact CFSG.KC.Item434Gen.isInvA_PP hP0
+    exact CFSG.KC.Fi22RkS.isInvA_PP hP0
   have f2 : isInvA 1782 suzY2Arr suzGensInv[1]! = true := by
     rw [i1, y2_eq]
-    exact CFSG.KC.Item434Gen.isInvA_PP hP1
+    exact CFSG.KC.Fi22RkS.isInvA_PP hP1
   have f3 : isInvA 1782 suzMArr (invCand 1782 suzMArr) = true := by
     rw [m_eq]
-    exact CFSG.KC.Item434Gen.isInvA_PP hP2
+    exact CFSG.KC.Fi22RkS.isInvA_PP hP2
   have f4 : inM suzY1Arr = true := by rw [inM_eq y1_eq hP0.1]; exact hin0
   have f5 : inM suzY2Arr = true := by rw [inM_eq y2_eq hP1.1]; exact hin1
   have f6 : inM suzMArr = true := by rw [inM_eq m_eq hP2.1]; exact hin2

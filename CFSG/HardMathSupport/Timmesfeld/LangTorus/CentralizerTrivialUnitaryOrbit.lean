@@ -79,7 +79,7 @@ theorem step_mem_torusGroup
     rw [hPhi]
     rcases hP with rfl | ⟨t, ht, rfl⟩
     · simp only [one_mul, inv_one, mul_one]
-      rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+      rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit]
       exact rootDiagUnit_mem_torusGroup _
     · subst tau
       change twistHom t L Fr (rootDiagUnit t.tag b) ∈ torusGroup t.tag L

@@ -56,7 +56,7 @@ theorem e8nc_datum_char {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2
     refine eq_inv_of_mul_eq_one_left ?_
     rw [← pow_succ, hA3]
   refine ⟨hcube, fun v => ?_⟩
-  rw [htw v, hFa, rootChar_inv_apply]
+  rw [htw v, hFa, C14Torus.rootChar_inv_left]
 
 theorem e8nc_diagMap_fixed {K : Type} [Field K] [Finite K] {A : Subgroup (adjointGroup Tag.E8 K)}
     (D : LangPlaneData Tag.E8 K A) (x : adjointGroup Tag.E8 K) :

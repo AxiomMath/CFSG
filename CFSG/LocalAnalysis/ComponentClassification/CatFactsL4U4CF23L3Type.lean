@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L3Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -132,7 +136,7 @@ theorem l3_graph_field_false (ha : orderOf a = 2) {ℓ e : ℕ} (hℓ : ℓ.Prim
   have hNs : IsSimpleGroup N := ι.symm.isSimpleGroup
   have hL₀eq : L₀ = N := eq_of_isComponentOf_simple hNs hL₀N
   have hLimg : L.map ρ = N.map (MulAut.conj χ).toMonoidHom := by
-    rw [← hL₀eq, hL₀def, map_conj_inv_map_conj]
+    rw [← hL₀eq, hL₀def, map_conj_map_conj_inv_self]
   have eL : L ≃* unitaryPSU hud 3 :=
     ((L.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hLimg).trans
       ((N.equivMapOfInjective _ (MulAut.conj χ).injective).symm))).trans ι.symm
@@ -144,7 +148,7 @@ theorem l3_graph_field_false (ha : orderOf a = 2) {ℓ e : ℕ} (hℓ : ℓ.Prim
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
   have : IsSimpleGroup L := eL.isSimpleGroup
   have eZ : L ⧸ center L ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hLnab)).trans
+    (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab)).trans
       QuotientGroup.quotientBot
   set ψ := (eZ.trans (eL.trans eU)).symm with hψ
   rcases hsrc with ⟨p, f, hp2, hs⟩ | ⟨e7⟩

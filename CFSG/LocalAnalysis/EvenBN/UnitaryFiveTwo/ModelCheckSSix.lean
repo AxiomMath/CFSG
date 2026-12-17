@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckSTwo
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckA1C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,19 +27,6 @@ theorem conj_mem_commutator_of_mem_normalizer {H : Subgroup G} {n x : G}
     exact commutator_mem_commutator ((mem_normalizer_iff.1 hn g).1 hg)
       ((mem_normalizer_iff.1 hn h).1 hh)
   exact hle hx
-
-theorem conj_mem_inf_centralizer_of_mem_normalizer {H : Subgroup G} {n x : G}
-    (hn : n ∈ normalizer (H : Set G)) (hx : x ∈ H ⊓ centralizer (H : Set G)) :
-    n * x * n⁻¹ ∈ H ⊓ centralizer (H : Set G) := by
-  obtain ⟨hxH, hxC⟩ := mem_inf.1 hx
-  refine mem_inf.2 ⟨(mem_normalizer_iff.1 hn x).1 hxH, mem_centralizer_iff.2 fun y hy => ?_⟩
-  have hy' : n⁻¹ * y * n ∈ H := by
-    have := (mem_normalizer_iff.1 (inv_mem hn) y).1 hy
-    rwa [inv_inv] at this
-  have hc := mem_centralizer_iff.1 hxC _ hy'
-  calc y * (n * x * n⁻¹) = n * (n⁻¹ * y * n * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * y * n)) * n⁻¹ := by rw [hc]
-    _ = n * x * n⁻¹ * y := by group
 
 theorem entry_commutator_eq_zero_of_add {H : Subgroup G} {e : G → F4}
     (hadd : ∀ {g h : G}, g ∈ H → h ∈ H → e (g * h) = e g + e h)
@@ -127,8 +115,8 @@ theorem Ssub_eq_A₁sub_sup_A₂sub : Ssub = A₁sub ⊔ A₂sub := by
 theorem mem_normalizer_Ssub_of_conj {n : SU52} (h₁ : ∀ a ∈ A₁sub, n * a * n⁻¹ ∈ A₁sub)
     (h₂ : ∀ a ∈ A₂sub, n * a * n⁻¹ ∈ A₂sub) : n ∈ normalizer (Ssub : Set SU52) := by
   have hle : A₁sub ⊔ A₂sub ≤ (A₁sub ⊔ A₂sub).comap (MulAut.conj n).toMonoidHom :=
-    sup_le (fun a ha => show n * a * n⁻¹ ∈ A₁sub ⊔ A₂sub from mem_sup_left (h₁ a ha))
-      fun a ha => show n * a * n⁻¹ ∈ A₁sub ⊔ A₂sub from mem_sup_right (h₂ a ha)
+    sup_le (fun a ha => show n * a * n⁻¹ ∈ A₁sub ⊔ A₂sub from Subgroup.mem_sup_left (h₁ a ha))
+      fun a ha => show n * a * n⁻¹ ∈ A₁sub ⊔ A₂sub from Subgroup.mem_sup_right (h₂ a ha)
   refine mem_normalizer_fintype fun x hx => ?_
   rw [Ssub_eq_A₁sub_sup_A₂sub] at hx ⊢
   exact hle hx
@@ -145,13 +133,13 @@ theorem normalizer_commutator_Ssub :
   have hcz : n * zSU = zSU * n := comm_zSU_of_mem (mul_mem (inv_mem zSU_mem) hz)
   have hnF : n ∈ normalizer (Fsub : Set SU52) := mem_normalizer_fintype fun f hf => by
     rw [← commutator_Ssub_inf_centralizer] at hf ⊢
-    exact conj_mem_inf_centralizer_of_mem_normalizer hn hf
+    exact conj_mem_center hn hf
   exact mem_normalizer_Ssub_of_conj (fun a ha => conj_mem_A₁sub_of_comm_z hcz ha)
     fun a ha => conj_mem_A₂sub_of_mem_normalizer hnF ha
 
 theorem normalizer_Ssub_conj_mem_ZX₄sub {n z : SU52} (hn : n ∈ normalizer (Ssub : Set SU52))
     (hz : z ∈ ZX₄sub) : n * z * n⁻¹ ∈ ZX₄sub := by
   rw [← Ssub_inf_centralizer_Ssub] at hz ⊢
-  exact conj_mem_inf_centralizer_of_mem_normalizer hn hz
+  exact conj_mem_center hn hz
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

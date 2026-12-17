@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6ThreeEndCount
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeHat
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -111,11 +112,6 @@ private theorem two_smul_const_add_self :
   funext i
   fin_cases i <;> decide
 
-private theorem zmod_ne_zero_eq_one_or_two (a : ZMod 3) (ha : a ≠ 0) :
-    a = 1 ∨ a = 2 := by
-  revert a
-  decide +kernel
-
 private theorem exists_ne_one_right_eq_one (A' : Subgroup (Model piE7 piE7_pow_three))
     (hA'3 : ∀ y ∈ A', y ^ 3 = 1) (h9 : 9 ≤ Nat.card A')
     {y1 : Model piE7 piE7_pow_three} (hy1 : y1 ∈ A')
@@ -180,7 +176,7 @@ private theorem diag_mem_of_smul_const (A' : Subgroup (Model piE7 piE7_pow_three
       rw [show b.left = Multiplicative.ofAdd b.left.toAdd from (ofAdd_toAdd _).symm]
       rw [ha]
     rw [hb_inl, hleft]
-  rcases zmod_ne_zero_eq_one_or_two a ha0 with rfl | h2
+  rcases zmod3_eq_one_or_two a ha0 with rfl | h2
   · rw [hb_eq, one_smul] at hb
     exact hb
   · rw [hb_eq, h2] at hb

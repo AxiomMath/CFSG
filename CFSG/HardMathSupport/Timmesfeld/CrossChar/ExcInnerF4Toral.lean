@@ -6,6 +6,8 @@ public import CFSG.LieType.AlgebraicGroups.ToralRootCover
 public import CFSG.Quasithin.Background.SmithCurtisChevAmb
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Tables112Families
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -96,13 +98,13 @@ theorem localDeltaIn_eq_bot_of_inner_components (hp : p.Prime)
     ·
       have hyd : (y : MulAut K) d = d := by
         apply hinj
-        rw [← mul_conj_mul_inv, ← hedef, hye, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← hedef, hye, mul_inv_cancel_right]
       have h1 : x * d = d * x := Subgroup.mem_centralizer_singleton_iff.1 hx
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
       have h2 := congrArg (y : MulAut K) h1
       rwa [map_mul, map_mul, hyd] at h2
     · change MulAut.conj ((y : MulAut K) x) = (y : MulAut K) * (n : MulAut K) * (y : MulAut K)⁻¹
-      rw [← mul_conj_mul_inv, ← hxn]
+      rw [← Fischer.mul_conj_mul_inv, ← hxn]
   have hTC : L.map (MulAut.conj : K →* MulAut K) ≤ C :=
     (Subgroup.map_mono hLC).trans hXC
   have hcompL : CFSG.IsComponent ((L.map (MulAut.conj : K →* MulAut K)).subgroupOf C) := by
@@ -193,30 +195,6 @@ theorem isSubnormal_componentRootSpan
   have := hSRn.conj_mem ⟨s, hSR hs⟩ (Subgroup.mem_subgroupOf.2 hs) ⟨y, hy⟩
   exact Subgroup.mem_subgroupOf.1 this
 
-theorem rootDiagUnit_injective :
-    Function.Injective (rootDiagUnit τ : (Fin τ.rank → Kˣ) → ModGL τ K) := by
-  intro b b' h
-  funext i
-  have hv := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))
-    (rootVec τ K (Pi.single i 1))) h
-  change rootDiag b (rootVec τ K _) = rootDiag b' (rootVec τ K _) at hv
-  rw [rootDiag_rootVec _ (isRoot_single τ i), rootDiag_rootVec _ (isRoot_single τ i)] at hv
-  have hne : rootVec τ K (Pi.single i 1 : Fin τ.rank → ℤ) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single τ i)]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h1 := smul_left_injective K hne hv
-  have e : ∀ c : Fin τ.rank → Kˣ, rootChar c (Pi.single i 1) = c i := fun c => by
-    have := rootChar_nsmul_single c i 1
-    rwa [one_nsmul, pow_one] at this
-  rw [e, e] at h1
-  exact Units.ext h1
-
-theorem torusGroup_le_range_rootDiagUnitHom :
-    torusGroup τ K ≤ (rootDiagUnitHom τ K).range := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, u⟩, rfl⟩
-  exact ⟨_, (torusElt_eq_rootDiagUnit i u).symm⟩
-
 theorem exists_rootChar_eq_one
     [Finite K] {p : ℕ} (hp : p.Prime) {B : Subgroup (ModGL τ K)} (hB : B ≤ torusGroup τ K)
     (hpow : ∀ x ∈ B, x ^ p = 1) (hcard : p < Nat.card B) (α : Fin τ.rank → ℤ) :
@@ -240,12 +218,12 @@ theorem exists_rootChar_eq_one
   have hker : ∀ a ∈ T₀, χ a = 1 → a = 1 := by
     intro a ha hχa
     by_contra ha1
-    exact hne a ha (fun h => ha1 (rootDiagUnit_injective (h.trans rootDiagUnit_one.symm))) hχa
+    exact hne a ha (fun h => ha1 (C14W1.rootDiagUnit_injective' (h.trans rootDiagUnit_one.symm))) hχa
   have hpowa : ∀ a ∈ T₀, a ^ p = 1 := by
     intro a ha
     have h2 : rootDiagUnit τ (a ^ p) = rootDiagUnit τ a ^ p := map_pow (rootDiagUnitHom τ K) a p
     have h3 : rootDiagUnit τ a ^ p = 1 := hpow _ ha
-    exact rootDiagUnit_injective (by rw [h2, h3, rootDiagUnit_one])
+    exact C14W1.rootDiagUnit_injective' (by rw [h2, h3, rootDiagUnit_one])
   let f : T₀ → rootsOfUnity p K := fun a => ⟨χ a, by
     rw [mem_rootsOfUnity, ← map_pow, hpowa a a.2, map_one]⟩
   have hf : Function.Injective f := by

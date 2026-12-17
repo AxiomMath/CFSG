@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -57,23 +58,6 @@ theorem eq_bot_of_inf_commutator_eq_bot_of_perfect (hperf : commutator G = ⊤)
   rw [← hinf]
   exact ⟨hz, mem_commutator_sylow_of_mem_center_of_perfect hperf P (hZ hz) (hZP hz)⟩
 
-omit [Finite G] in
-theorem commutatorElement_central_mul_left {z : G} (hz : ∀ g : G, g * z = z * g) (a b : G) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have h : z * a * b * (z * a)⁻¹ = a * b * a⁻¹ := by
-    calc z * a * b * (z * a)⁻¹ = z * (a * b * a⁻¹) * z⁻¹ := by group
-      _ = a * b * a⁻¹ := by rw [← hz, mul_inv_cancel_right]
-  simp only [commutatorElement_def, h]
-
-omit [Finite G] in
-theorem commutatorElement_central_mul_right {z : G} (hz : ∀ g : G, g * z = z * g) (a b : G) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  have h1 : a * (z * b) = z * (a * b) := by rw [← mul_assoc, hz a, mul_assoc]
-  rw [commutatorElement_def, h1, mul_inv_rev]
-  calc z * (a * b) * a⁻¹ * (b⁻¹ * z⁻¹) = z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [← hz, mul_inv_cancel_right]
-    _ = ⁅a, b⁆ := (commutatorElement_def a b).symm
-
 theorem eq_bot_of_complement_of_perfect (hperf : commutator G = ⊤) (P : Sylow p G)
     {Z P₁ : Subgroup G} (hZ : Z ≤ Subgroup.center G) (hZP : Z ≤ P)
     (hdec : ∀ x ∈ (P : Subgroup G), ∃ z ∈ Z, ∃ y ∈ P₁, x = z * y) (hinf : Z ⊓ P₁ = ⊥) :
@@ -84,8 +68,8 @@ theorem eq_bot_of_complement_of_perfect (hperf : commutator G = ⊤) (P : Sylow 
     intro a ha b hb
     obtain ⟨z₁, hz₁, y₁, hy₁, rfl⟩ := hdec a ha
     obtain ⟨z₂, hz₂, y₂, hy₂, rfl⟩ := hdec b hb
-    rw [commutatorElement_central_mul_left (Subgroup.mem_center_iff.mp (hZ hz₁)),
-      commutatorElement_central_mul_right (Subgroup.mem_center_iff.mp (hZ hz₂)),
+    rw [commutator_central_mul_left (Subgroup.mem_center_iff.mp (hZ hz₁)),
+      commutator_central_mul_right (Subgroup.mem_center_iff.mp (hZ hz₂)),
       commutatorElement_def]
     exact P₁.mul_mem (P₁.mul_mem (P₁.mul_mem hy₁ hy₂) (P₁.inv_mem hy₁)) (P₁.inv_mem hy₂)
   exact eq_bot_iff.mpr fun x hx => hinf ▸ ⟨hx.1, hle hx.2⟩

@@ -28,7 +28,7 @@ theorem row8OddAt_leaf8_one : Row8OddAt (K133.leaf8 1) := by
     (by norm_num) e0
   rw [hq2] at hmod
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-  have hchar : CharP K 2 := N143X.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbot := KFU.statedScalars_subgroupOf_statedSp_eq_bot (K := K) (n := 3) (by norm_num)
   obtain ⟨F, hFel, hFM, hFc, hFmax⟩ := R8.exists_lifted_plane (StatedSp 3 K) h hZ e (d := 1)
     (fun c hc => R8.scalar_pow_one_of_bot _ hbot c hc)
@@ -45,7 +45,7 @@ theorem row8OddAt_leaf8_two : Row8OddAt (K133.leaf8 2) := by
   have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even 4 q hv hq2 e0
   rw [hq2] at hmod
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hmod
-  have hchar : CharP K 2 := N143X.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbot := KFU.statedScalars_subgroupOf_statedOmega_quadMinus_eq_bot (K := K) (b := b)
     (c := c)
   obtain ⟨F, hFel, hFM, hFc, hFmax⟩ := R8.exists_lifted_plane

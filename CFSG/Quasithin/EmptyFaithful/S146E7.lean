@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146E6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,12 +49,12 @@ theorem FCtx.exists_decomp (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u)
   have hcomm12 : ∀ a ∈ U₁ ⊔ U₂, ∀ b ∈ cuOf T M, a * b = b * a := fun a ha b hb =>
     S.comm_of_mem_conjClosure (sup_le c.hU₁U c.hU₂U ha) (cuOf_le T M hb)
   have hN12 : U₁ ⊔ U₂ ≤ Subgroup.normalizer ((cuOf T M : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_commute hcomm12
+    CFSG.q_normalizes_of_comm hcomm12
   have h7 : x ∈ (((U₁ ⊔ U₂) ⊔ cuOf T M : Subgroup G) : Set G) := h6
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN12] at h7
   obtain ⟨a, ha, d, hd, rfl⟩ := h7
   have hN₁₂ : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy =>
+    CFSG.q_normalizes_of_comm fun x hx y hy =>
       S.comm_of_mem_conjClosure (c.hU₁U hx) (c.hU₂U hy)
   have ha' : a ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := ha
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN₁₂] at ha'

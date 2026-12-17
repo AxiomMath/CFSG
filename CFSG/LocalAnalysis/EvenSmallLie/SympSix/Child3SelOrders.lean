@@ -240,7 +240,7 @@ theorem card_carrier (s : TauCeti.SporadicName) (hTh : s ≠ .Th) (hM : s ≠ .M
   case He => exact CFSG.Sporadic.He.fam_he_order.1
   case Ru => exact CFSG.Sporadic.Ru.card_Ru
   case Suz => exact CFSG.Sporadic.Suz.card_Suz
-  case ONan => exact CFSG.Sporadic.ON.card_ON
+  case ONan => exact CFSG.Sporadic.ON.card_ON_eq
   case Co1 => exact CFSG.Sporadic.Co1.card_Co1
   case Co2 => exact CFSG.Sporadic.Co2.card_Co2
   case Co3 => exact CFSG.Sporadic.Co3.card_Co3
@@ -248,7 +248,7 @@ theorem card_carrier (s : TauCeti.SporadicName) (hTh : s ≠ .Th) (hM : s ≠ .M
   case Fi23 => exact CFSG.Sporadic.Fi23.card_Fi23
   case Fi24Prime => exact CFSG.Sporadic.Fi24.card_Fi24prime
   case HN => exact CFSG.Sporadic.HN.card_HN
-  case Ly => exact CFSG.Sporadic.Ly.card_Ly
+  case Ly => exact CFSG.Sporadic.Ly.card_Ly'
   case Th => exact absurd rfl hTh
   case B => exact CFSG.Monster.Existence.card_nativeB
   case M => exact absurd rfl hM

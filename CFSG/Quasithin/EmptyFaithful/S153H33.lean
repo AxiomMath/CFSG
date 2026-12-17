@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153D33
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma33
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -37,18 +39,6 @@ theorem exists_generator_Z (h : Hyp153 G T Mc M) :
     have h3 : orderOf z ≠ 1 := fun h1 => hz1' (orderOf_eq_one_iff.mp h1)
     have h4 : 0 < orderOf z := orderOf_pos z
     omega
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (z : G) :
-    Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) = Subgroup.centralizer {z} := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h z (Subgroup.mem_zpowers z)
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (Commute.zpow_left h k).eq
 
 theorem lemma115Hyp_of_ctx (h11 : StageLemma14111) (h113 : StageLemma14113)
     (c : CtxComp T Mc M V₁ V₂ Yp I t) {z : G} (hz : z ∈ quasithinOmegaOneCenter T)
@@ -124,34 +114,13 @@ theorem lemma115Hyp_of_ctx (h11 : StageLemma14111) (h113 : StageLemma14113)
 theorem exists_component (c : CtxComp T Mc M V₁ V₂ Yp I t) : ∃ K : Subgroup G, IsComponentIn K I := by
   by_contra hno
   push Not at hno
-  exact c.notCharTwo (DoubleA3.charTwo_of_no_component hno c.oddCore)
+  exact c.notCharTwo (H13.Sec1216Gen.charTwo_of_no_component hno c.oddCore)
 
 theorem not_le_M_of_isComponentIn (c : CtxComp T Mc M V₁ V₂ Yp I t) {K : Subgroup G}
     (hK : IsComponentIn K I) : ¬ K ≤ M := by
   intro hKM
   exact DoubleA3.not_isComponentIn_of_charTwo c.charTwo_MI K
     (BenderBranch.isComponentIn_of_le hK (le_inf hKM hK.1) inf_le_right)
-
-theorem oddCoreIn_le_of_subnormal {K H : Subgroup G} (hKH : K ≤ H) (hsub : (K.subgroupOf H).IsSubnormal) :
-    oddCoreIn K ≤ oddCoreIn H := by
-  intro y hy
-  have hyK : y ∈ K := oddCoreIn_le K hy
-  have hyH : y ∈ H := hKH hyK
-  let π : Set Nat.Primes := {q | q.val ≠ 2}
-  have h1 : (⟨y, hyK⟩ : K) ∈ CFSG.oddCore ↥K := (mem_oddCoreIn_iff K ⟨y, hyK⟩).mp hy
-  rw [CFSG.oddCore_eq_piCore] at h1
-  let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
-  have h2 : e.symm ⟨y, hyK⟩ ∈ CFSG.piCore π ↥(K.subgroupOf H) := by
-    have := CFSG.LocalCores.piCore_map_mulEquiv π e.symm
-    rw [← this]
-    exact ⟨_, h1, rfl⟩
-  have hmem : (⟨y, hyH⟩ : H) ∈ (K.subgroupOf H) ⊓ CFSG.piCore π H := by
-    rw [← CFSG.LocalCores.prime_set_core_subnormal_intersection π hsub]
-    exact ⟨e.symm ⟨y, hyK⟩, h2, rfl⟩
-  have hodd' : (⟨y, hyH⟩ : H) ∈ CFSG.oddCore H := by
-    rw [CFSG.oddCore_eq_piCore]
-    exact hmem.2
-  exact (mem_oddCoreIn_iff H ⟨y, hyH⟩).mpr hodd'
 
 theorem oddCoreIn_le_of_isComponentIn {K H : Subgroup G} (hK : IsComponentIn K H) :
     oddCoreIn K ≤ oddCoreIn H :=
@@ -166,18 +135,18 @@ theorem charTwo_of_mem_cComp_not_isComponentIn (hI : oddCoreIn I = ⊥) {K : Sub
     have hq' : CFSG.IsQuasisimple ↥K' := BenderBranch.isQuasisimple_of_isComponentIn hK'
     have hperf : ⁅K', K'⁆ = K' := Subgroup.isPerfect_iff.mp hq'.1
     have hne : K' ≠ ⊥ := Unc25G2.isComponentIn_ne_bot hK'
-    have hsub' : CFSG.Open.IsSubnormal K' K := Id2519.open_isSubnormal_of_subgroupOf hK'.1 hK'.2.2
-    have hsubI : CFSG.Open.IsSubnormal K' I := Quasithin.A3.subnormal_trans hsub' hsubK
+    have hsub' : CFSG.Open.IsSubnormal K' K := AGLEmbeddingD2.Tits.GN516.isSubnormal_of_mathlib hK'.1 hK'.2.2
+    have hsubI : CFSG.Open.IsSubnormal K' I := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsub' hsubK
     have hEq : K' = K := by
       by_contra hne'
       exact not_subnormal_of_mem_cComp hK (lt_of_le_of_ne hK'.1 hne') hne hperf hsubI
     subst hEq
     exact hnc ⟨hKI, CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKI).symm hq',
-      Id2519.subgroupOf_isSubnormal_of_open hsubK⟩
+      ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary hsubK⟩
   have hodd : oddCoreIn K = ⊥ :=
-    le_bot_iff.mp ((oddCoreIn_le_of_subnormal hKI (Id2519.subgroupOf_isSubnormal_of_open hsubK)).trans
+    le_bot_iff.mp ((oddCoreIn_le_of_subnormal hKI (ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary hsubK)).trans
       hI.le)
-  exact DoubleA3.charTwo_of_no_component hE hodd
+  exact H13.Sec1216Gen.charTwo_of_no_component hE hodd
 
 theorem centerOf_eq_pCoreOf_of_isComponentIn (hI : oddCoreIn I = ⊥) {K : Subgroup G}
     (hK : IsComponentIn K I) : centerOf K = pCoreOf 2 K := by
@@ -204,7 +173,7 @@ theorem centerOf_eq_pCoreOf_of_isComponentIn (hI : oddCoreIn I = ⊥) {K : Subgr
       exact ⟨k, Subtype.ext (by simpa using hy)⟩
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-        normalizer_le_normalizer_centralizer K (Subgroup.le_normalizer hg)⟩) h2
+        normalizer_le_centralizer_normalizer K (Subgroup.le_normalizer hg)⟩) h2
   · intro x hx
     have hcomm := Unc25G2.commutator_pCoreOf_eq_bot hKK
     have hle : K ≤ Subgroup.centralizer (pCoreOf 2 K : Set G) :=
@@ -264,7 +233,7 @@ theorem input15333_of_charTwoSup (h11 : StageLemma14111) (h113 : StageLemma14113
     have hcent : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) =
         Subgroup.centralizer {z} := by
       rw [hZ]
-      exact centralizer_zpowers_eq z
+      exact centralizer_zpowers' z
     refine ⟨not_le_M_of_isComponentIn c hKc, ?_, ?_, ?_⟩
     · rw [hZ]
       exact hcomm

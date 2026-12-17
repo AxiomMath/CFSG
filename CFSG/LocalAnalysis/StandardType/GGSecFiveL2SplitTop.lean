@@ -22,9 +22,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpupFork
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitWeylEquiv
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpBstar

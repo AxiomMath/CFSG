@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A706b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705a
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -32,7 +33,7 @@ theorem mem_R1_of_involution_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F
       (hinv t ht (by rw [ht2]; exact one_mem _) l hl)).symm
   rw [← R1_star_eq_F4 S h1222 h1332 h1334 hHL] at hc
   obtain ⟨r, hr, hre⟩ := mem_modO2Image'.mp hc
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at hre
   have hq : (r : G)⁻¹ * t ∈ pCoreOf 2 H := by simpa using hre
   rw [show t = r * ((r : G)⁻¹ * t) by group]
@@ -51,7 +52,7 @@ theorem mem_Q_of_involution_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4
   have htop : autOn (L ⊔ T) V = ⊤ := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S14.h1281_F4
     rw [eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   obtain ⟨ψ, hψs, hψk⟩ := L14413.quasithinO2QuotientIso_SL3_of (sup_le S14.LV_F4 S14.TV_F4)
     (fun v hv => S14.sq_V_F4 hv) (by rw [S14.card_V_F4]; norm_num) htop S14.isPGroup_cent_sup_F4
   have hker : ∀ z : ↥(L ⊔ T), ψ z = 1 ↔ (z : G) ∈ pCoreOf 2 (L ⊔ T) := by
@@ -77,7 +78,7 @@ theorem mem_Q_of_involution_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4
     have : r' * r' = 1 := Subtype.ext hr2
     rw [this, map_one]
 
-  have hsyl := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTLT
+  have hsyl := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTLT
   have hP : IsPGroup 2 ↥(T.subgroupOf (L ⊔ T)) :=
     hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTLT).symm
   set PT : Sylow 2 ↥(L ⊔ T) := IsPGroup.toSylow hP hsyl.2.2 with hPT

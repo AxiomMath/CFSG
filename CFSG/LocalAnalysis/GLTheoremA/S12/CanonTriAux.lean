@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -60,21 +61,6 @@ theorem inf_centralizer_eq_of_act {J : Subgroup Γ} {x a : Γ} (h : ∀ j ∈ J,
     calc j * x = x * j * x⁻¹ * x := by rw [h1]
       _ = x * j := by group
 
-theorem eq_of_act_eq {J : Subgroup Γ} (hZ : Subgroup.center ↥J = ⊥) {a a' : Γ} (ha : a ∈ J) (ha' : a' ∈ J)
-    (h : ∀ j ∈ J, a * j * a⁻¹ = a' * j * a'⁻¹) : a = a' := by
-  have hc : (⟨a'⁻¹ * a, J.mul_mem (J.inv_mem ha') ha⟩ : ↥J) ∈ Subgroup.center ↥J := by
-    rw [Subgroup.mem_center_iff]
-    intro j
-    apply Subtype.ext
-    show (j : Γ) * (a'⁻¹ * a) = a'⁻¹ * a * j
-    have h1 := h j j.2
-    calc (j : Γ) * (a'⁻¹ * a) = a'⁻¹ * (a' * j * a'⁻¹) * a := by group
-      _ = a'⁻¹ * (a * j * a⁻¹) * a := by rw [← h1]
-      _ = a'⁻¹ * a * j := by group
-  rw [hZ] at hc
-  have := congrArg Subtype.val (Subgroup.mem_bot.mp hc)
-  simpa [inv_mul_eq_one, eq_comm] using this
-
 theorem pow_eq_one_of_act {J : Subgroup Γ} (hZ : Subgroup.center ↥J = ⊥) {x a : Γ} {q : ℕ} (ha : a ∈ J)
     (h : ∀ j ∈ J, x * j * x⁻¹ = a * j * a⁻¹) (hxq : x ^ q = 1) : a ^ q = 1 := by
   have hpow : ∀ (n : ℕ) (j : Γ), j ∈ J → x ^ n * j * (x ^ n)⁻¹ = a ^ n * j * (a ^ n)⁻¹ := by
@@ -118,19 +104,5 @@ theorem comm_of_act {J : Subgroup Γ} (hZ : Subgroup.center ↥J = ⊥) {x a g :
     _ = a * g := by rw [this]
 
 end InnerPart
-
-theorem exists_mem_not_mem_of_not_le {G : Type} [Group G] {B A M : Subgroup G} (hA : ¬ B ≤ A)
-    (hM : ¬ B ≤ M) : ∃ g ∈ B, g ∉ A ∧ g ∉ M := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨a, haB, haA⟩ := IsConcreteLE.not_le_iff_exists.mp hA
-  obtain ⟨m, hmB, hmM⟩ := IsConcreteLE.not_le_iff_exists.mp hM
-  have haM : a ∈ M := hcon a haB haA
-  have hmA : m ∈ A := by
-    by_contra h
-    exact hmM (hcon m hmB h)
-  have hamA : a * m ∉ A := fun h => haA (by simpa using A.mul_mem h (A.inv_mem hmA))
-  have hamM : a * m ∈ M := hcon _ (B.mul_mem haB hmB) hamA
-  exact hmM (by simpa using M.mul_mem (M.inv_mem haM) hamM)
 
 end CFSG.LocalAnalysis.GLTheoremA

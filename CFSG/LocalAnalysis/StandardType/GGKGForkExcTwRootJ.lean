@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwRootDefs
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwRootJ1
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwRootJ2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -25,7 +29,7 @@ private theorem ggKGTj_w0_smul_single
     (i : Fin TwistTag.E6.tag.rank) :
     ggKGTj_w0 • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) =
       -Pi.single (TwistTag.E6.perm i) 1 := by
-  rw [ggKGTj_w0, wordProd_smul]
+  rw [ggKGTj_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   funext j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
@@ -72,16 +76,12 @@ private theorem ggKGTj_w0_smul
     simp [Pi.smul_apply, hpx]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-private theorem ggKGTj_perm_symm : TwistTag.E6.perm.symm = TwistTag.E6.perm := by
-  ext i
-  fin_cases i <;> decide +kernel
-
 private theorem ggKGTj_smul_permLattice
     (γ : Fin TwistTag.E6.tag.rank → ℤ) :
     ggKGTj_w0 • permLattice TwistTag.E6.perm γ = -γ := by
   rw [ggKGTj_w0_smul]
   have h := permLattice_symm_permLattice (π := TwistTag.E6.perm) γ
-  rw [ggKGTj_perm_symm] at h
+  rw [LieType.Chevalley.E6_perm_symm_eq] at h
   rw [h]
 
 private theorem ggKGTj_twistHom_pinnedX
@@ -93,9 +93,9 @@ private theorem ggKGTj_twistHom_pinnedX
   have hσ : Units.map (entrywiseHom σ) (pinnedX TwistTag.E6.tag K α c) =
       pinnedX TwistTag.E6.tag K α (σ c) := Units.ext (entrywise_pinnedX σ α c)
   rw [twistHom_apply, hσ, h (σ c),
-    CFSG.RankThree.Chevalley.eq_one_of_mul_self_eq_one_of_charTwo hε, one_mul]
+    RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
-private theorem ggKGTj_WSL_mul_uSL_mul_WSL {K : Type} [Field K] [CharP K 2] (c : K) :
+public theorem ggKGTj_WSL_mul_uSL_mul_WSL {K : Type} [Field K] [CharP K 2] (c : K) :
     WSL * uSL c * WSL = (vSL c : SL2 K) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
@@ -103,7 +103,7 @@ private theorem ggKGTj_WSL_mul_uSL_mul_WSL {K : Type} [Field K] [CharP K 2] (c :
   fin_cases i <;> fin_cases j <;>
     simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 
-private theorem ggKGTj_WSL_mul_vSL_mul_WSL {K : Type} [Field K] [CharP K 2] (c : K) :
+public theorem ggKGTj_WSL_mul_vSL_mul_WSL {K : Type} [Field K] [CharP K 2] (c : K) :
     WSL * vSL c * WSL = (uSL c : SL2 K) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
@@ -111,22 +111,10 @@ private theorem ggKGTj_WSL_mul_vSL_mul_WSL {K : Type} [Field K] [CharP K 2] (c :
   fin_cases i <;> fin_cases j <;>
     simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 
-private theorem ggKGTj_WSL_mul_self {K : Type} [Field K] [CharP K 2] :
-    (WSL : SL2 K) * WSL = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [WSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
-
-private theorem ggKGTj_WSL_inv {K : Type} [Field K] [CharP K 2] :
-    (WSL : SL2 K)⁻¹ = WSL :=
-  inv_eq_of_mul_eq_one_right ggKGTj_WSL_mul_self
-
-private theorem ggKGTj_conj_WSL_apply {K : Type} [Field K] [CharP K 2] (y : SL2 K) :
+public theorem ggKGTj_conj_WSL_apply {K : Type} [Field K] [CharP K 2] (y : SL2 K) :
     (MulAut.conj WSL).toMonoidHom y = WSL * y * WSL := by
   show WSL * y * WSL⁻¹ = WSL * y * WSL
-  rw [ggKGTj_WSL_inv]
+  rw [ggKGTj_WSL_inv_eq]
 
 private theorem ggKGTj_step_rootSL2
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
@@ -167,7 +155,7 @@ private theorem ggKGTj_step_rootSL2
       rw [CFSG.LieType.Chevalley.map_uSL, ggKGTj_WSL_mul_uSL_mul_WSL,
         CFSG.RankThree.Chevalley.rootSL2_vSL_of_charTwo hγ (F.Fr c)]
       rw [hv0]
-      rw [CFSG.LieType.Chevalley.canonicalRep_mul_pinnedX_mul_inv_of_two h2L ggKGTj_w0
+      rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L ggKGTj_w0
         (hγ.permLattice TwistTag.E6.cartan_perm) (F.Fr c)]
       rw [ggKGTj_smul_permLattice γ]
     · rw [show CFSG.LocalAnalysis.ComponentInitial.sl2Lower (AlgebraicClosure K) c =
@@ -183,7 +171,7 @@ private theorem ggKGTj_step_rootSL2
       rw [CFSG.LieType.Chevalley.map_vSL, ggKGTj_WSL_mul_vSL_mul_WSL,
         CFSG.RankThree.Chevalley.rootSL2_uSL_of_charTwo hγ (F.Fr c)]
       rw [hv0]
-      rw [CFSG.LieType.Chevalley.canonicalRep_mul_pinnedX_mul_inv_of_two h2L ggKGTj_w0
+      rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L ggKGTj_w0
         (IsRoot.neg (hγ.permLattice TwistTag.E6.cartan_perm)) (F.Fr c)]
       rw [smul_neg, ggKGTj_smul_permLattice γ, neg_neg]
   have hM := congrArg (fun f : SL2 (AlgebraicClosure K) →*
@@ -394,7 +382,7 @@ theorem ggKGTwJ_map_eq
   · rw [ggKGTj_J_of_not_isRoot F hγ, ggKGTj_Lhat_of_not_isRoot F hγ]
     exact ggKGTj_map_eq_of_isRoot hK hσ F hv (isRoot_single Tag.E6 (0 : Fin Tag.E6.rank))
 
-private theorem ggKGTj_Y_injective
+public theorem ggKGTj_Y_injective
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
     {E : Subgroup (twistedE6RootGroup K σ)} (F : TwE6Frame K σ n p E) :
     Function.Injective (ggKGTwY F) := by
@@ -449,12 +437,12 @@ private theorem ggKGTj_Phi_range
       · exact h
       · rw [show WSL * (WSL * Matrix.SpecialLinearGroup.map F.Fr M * WSL) * WSL =
             (WSL * WSL) * Matrix.SpecialLinearGroup.map F.Fr M * (WSL * WSL) from by group,
-          ggKGTj_WSL_mul_self, one_mul, mul_one]
+          ggKGTj_WSL_sq_one, one_mul, mul_one]
     have hYfix : Matrix.SpecialLinearGroup.map F.Fr (P⁻¹ * M * P) = P⁻¹ * M * P := by
       rw [map_mul, map_mul, map_inv, hPq, hM']
-      rw [show (WSL * P)⁻¹ = P⁻¹ * WSL by rw [mul_inv_rev, ggKGTj_WSL_inv]]
+      rw [show (WSL * P)⁻¹ = P⁻¹ * WSL by rw [mul_inv_rev, ggKGTj_WSL_inv_eq]]
       rw [show P⁻¹ * WSL * (WSL * M * WSL) * (WSL * P) =
-          P⁻¹ * (WSL * WSL) * M * (WSL * WSL) * P from by group, ggKGTj_WSL_mul_self]
+          P⁻¹ * (WSL * WSL) * M * (WSL * WSL) * P from by group, ggKGTj_WSL_sq_one]
       group
     obtain ⟨N, hN⟩ := ggKGTj_mem_range_mapF F.Fr F.fr_eq (P⁻¹ * M * P) hYfix
     refine ⟨N, ?_⟩
@@ -507,7 +495,7 @@ private theorem ggKGTj_exists_P_and_pow
   have hω2 : Fr ((algebraMap K (AlgebraicClosure K) ω₀) ^ (2 ^ n)) =
       algebraMap K (AlgebraicClosure K) ω₀ := by
     rw [hFr, ← pow_mul, show 2 ^ n * 2 ^ n = Nat.card K by rw [hK]; ring, ← map_pow,
-      ggKGTj_pow_card' ω₀]
+      pow_natCard ω₀]
   exact ⟨ggKGTj_P hK s (algebraMap K (AlgebraicClosure K) ω₀) ht hss,
     ggKGTj_P_pow hK Fr hs (hFr _) hω2 ht hss⟩
 
@@ -571,7 +559,7 @@ theorem ggKGTwJ_weyl
       change ggKGTwStep F (rootSL2 TwistTag.E6.tag (AlgebraicClosure K) γ WSL) =
         rootSL2 TwistTag.E6.tag (AlgebraicClosure K) γ WSL
       rw [ggKGTj_step_rootSL2 hK F hv hγ WSL,
-        CFSG.LieType.Chevalley.map_WSL, ggKGTj_WSL_mul_self, one_mul]
+        CFSG.LieType.Chevalley.map_WSL, ggKGTj_WSL_sq_one, one_mul]
   have hcanon : canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) (rootReflection γ)
       ∈ ggKGTwLhat F γ :=
     (CFSG.RankThree.Chevalley.EvenF4QPlus.rootWeylSL2_one_eq_canonicalRep_of_charTwo
@@ -599,7 +587,7 @@ theorem ggKGTwJ_dvd_card
   obtain ⟨P, hPq⟩ := ggKGTj_exists_P_and_pow hK hσ F.Fr F.fr_eq
   have eJ : ggKGTwJ F γ ≃* SL2 ↥(ggKGTj_F F.Fr F.fr_eq) :=
     (ggKGTj_J_equiv_Lhat hK hσ F hv γ).trans (ggKGTj_SL2_equiv_Lhat hK F hv hγ hPq).symm
-  rw [Nat.card_congr eJ.toEquiv, CFSG.Wreathed.CentralSL2.card_SL_two,
+  rw [Nat.card_congr eJ.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two,
     ggKGTj_card_F hK hσ F.Fr F.fr_eq]
   have h1 : (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
     have h := Nat.sq_sub_sq (2 ^ n) 1

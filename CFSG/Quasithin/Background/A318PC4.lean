@@ -125,7 +125,7 @@ theorem exists_conj_gu (hK : PiField false p f K) (hq : ModThree false (p ^ f))
     ∃ P : GL (Fin 3) K, P ∈ glPi false 3 (p ^ f) K ∧
       (P : Matrix (Fin 3) (Fin 3) K) * y₁ = y₂ * P := by
   have h := hK.unitary
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   have h3 := unitaryFieldData_cubeField hK ℓ
   have key := cubeHom_bar hK hq hH₁ hℓ h₁ h3
   have ct_mul : ∀ A B : Matrix (Fin 3) (Fin 3) K,

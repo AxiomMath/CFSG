@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage4.T2F1LocTor
 public import CFSG.GH74.GLS.IVK.Prod.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx66
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx71
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -128,7 +129,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
 
 theorem eq_one_of_piC_eq_one {d : ↥(Cz z)} (hd : piC z d = 1) {a : ℕ} (hda : d ^ 2 ^ a = 1) : d = 1 := by
   have hdk : d ∈ pPrimeCore 2 ↥(Cz z) := (QuotientGroup.eq_one_iff d).1 hd
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(Cz z))) := TwoThin.odd_card_pPrimeCore _
+  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(Cz z))) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have h1 : orderOf d ∣ Nat.card ↥(pPrimeCore 2 ↥(Cz z)) := Subgroup.orderOf_dvd_natCard _ hdk
   have h2 : orderOf d ∣ Nat.gcd (Nat.card ↥(pPrimeCore 2 ↥(Cz z))) (2 ^ a) :=
     Nat.dvd_gcd h1 (orderOf_dvd_of_pow_eq_one hda)
@@ -331,7 +332,7 @@ theorem odd_centralizes_W (hII : II4_4_4_center) (h44 : II4_44) (h2A7 : IVK.Lift
   have hfix0 : ∀ v ∈ imgBar z K₁ ⊔ imgBar z K₂, v * a₁ = a₁ * v → v * (a₁ * a₂) = (a₁ * a₂) * v →
       ∀ m : ℕ, v ^ 2 ^ m = 1 → cb * v * cb⁻¹ = v := by
     intro v hv hva₁ hvu m hvm
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Basic.mem_sup_of_commute' hcomm hv
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
     have hx₂a₁ : x₂ * a₁ = a₁ * x₂ := (hcomm a₁ ha₁ x₂ hx₂).symm
     have hx₁a₂ : x₁ * a₂ = a₂ * x₁ := hcomm x₁ hx₁ a₂ ha₂
     have hx₁a : x₁ * a₁ = a₁ * x₁ := by
@@ -383,7 +384,7 @@ theorem odd_centralizes_W (hII : II4_4_4_center) (h44 : II4_44) (h2A7 : IVK.Lift
       _ = x₁ * x₂ := by rw [hf₁, hf₂]
   have hvK₁ : ∀ v ∈ imgBar z K₁ ⊔ imgBar z K₂, ∀ x ∈ imgBar z K₁, v * x * v⁻¹ ∈ imgBar z K₁ := by
     intro v hv x hx
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Basic.mem_sup_of_commute' hcomm hv
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
     have e : x₁ * x₂ * x * (x₁ * x₂)⁻¹ = x₁ * x * x₁⁻¹ := by
       have h1 : x₂ * x = x * x₂ := (hcomm x hx x₂ hx₂).symm
       calc x₁ * x₂ * x * (x₁ * x₂)⁻¹ = x₁ * (x₂ * x) * x₂⁻¹ * x₁⁻¹ := by group
@@ -392,7 +393,7 @@ theorem odd_centralizes_W (hII : II4_4_4_center) (h44 : II4_44) (h2A7 : IVK.Lift
     exact mul_mem (mul_mem hx₁ hx) (inv_mem hx₁)
   have hvK₂ : ∀ v ∈ imgBar z K₁ ⊔ imgBar z K₂, ∀ x ∈ imgBar z K₂, v * x * v⁻¹ ∈ imgBar z K₂ := by
     intro v hv x hx
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Basic.mem_sup_of_commute' hcomm hv
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
     have e : x₁ * x₂ * x * (x₁ * x₂)⁻¹ = x₂ * x * x₂⁻¹ := by
       have h1 : x₁ * (x₂ * x * x₂⁻¹) = (x₂ * x * x₂⁻¹) * x₁ :=
         hcomm x₁ hx₁ _ (mul_mem (mul_mem hx₂ hx) (inv_mem hx₂))

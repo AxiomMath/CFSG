@@ -20,12 +20,6 @@ theorem linearBlockStandardPair_swap {X : Type} [Group X] {W U V : Subgroup X}
   · exact ⟨θ, c, hr, hk, Or.inr h1⟩
   · exact ⟨θ, c, hr, hk, Or.inl h1⟩
 
-theorem unitaryBlockStandardPair_swap {X : Type} [Group X] {W U V : Subgroup X}
-    (h : UnitaryBlockStandardPair K' p f W U V) : UnitaryBlockStandardPair K' p f W V U := by
-  obtain ⟨θ, c, hr, hk, h1 | h1⟩ := h
-  · exact ⟨θ, c, hr, hk, Or.inr h1⟩
-  · exact ⟨θ, c, hr, hk, Or.inl h1⟩
-
 theorem lemma_6_11_signs (hK : Nat.card K = p ^ f) (hK' : Nat.card K' = (p ^ f) ^ 2)
     (hodd : Odd (Nat.card K)) (h₁ : IsFundamental Q L₁ i₁) (h₂ : IsFundamental Q L₂ i₂)
     (h₃ : IsFundamental Q L₃ i₃) (h₁₂ : i₁ * i₂ = i₂ * i₁) (h₃₂ : i₃ * i₂ = i₂ * i₃)
@@ -52,6 +46,6 @@ theorem lemma_6_11_signs (hK : Nat.card K = p ^ f) (hK' : Nat.card K' = (p ^ f) 
     · exact absurd (hiff.mp hs₁) hs₃
   · rcases hd₃₂ with ⟨hs₃, -⟩ | ⟨hs₃, hu₃⟩
     · exact absurd (hiff.mpr hs₃) hs₁
-    · exact Or.inr ⟨hs₁, hs₃, hu₁, unitaryBlockStandardPair_swap hu₃⟩
+    · exact Or.inr ⟨hs₁, hs₃, hu₁, RouteD.typeU_standardPair_symm hu₃⟩
 
 end CFSG.ClassicalInvolution.Models.OrthogonalPairs

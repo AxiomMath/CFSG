@@ -6,6 +6,8 @@ import CFSG.Goldschmidt.Steps.Sec8Tools
 import CFSG.Walter.Bender1970.S4.Rank
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLayerCentralizesSolvableNormalized
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,9 +35,9 @@ theorem eq_oddCoreOf_sup (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a : G
   have hCH := Walter.centralizer_le_of_mem_benderM hH
   obtain ⟨hQ, hHQ⟩ := GLemmaA G S A hset h4 H hHtop (le_of_mem_benderM hset h4 ha hH)
     (inf_normalizer_eq hset h4 ha ha1 hHtop hCH)
-  refine ⟨hQ, le_antisymm ?_ (sup_le (oddCoreOf_le H) ?_)⟩
+  refine ⟨hQ, le_antisymm ?_ (sup_le (G310.oddCoreOf_le H) ?_)⟩
   · refine hHQ.le.trans (sup_le_sup_right ?_ _)
-    exact le_oddCoreOf ((oddCoreOf_le _).trans (normalClosureIn_le_self H A))
+    exact Completion.le_oddCoreOf ((G310.oddCoreOf_le _).trans (normalClosureIn_le_self H A))
       (le_normalizer_oddCoreOf_of_le_normalizer (le_normalizer_normalClosureIn H A))
       (odd_card_oddCoreOf _)
   · exact (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha)).trans hCH
@@ -45,7 +47,7 @@ theorem mem_centralizer_of_conj_mem {n y : G} (hn : n ∈ Subgroup.normalizer (A
     (hy : n⁻¹ * y * n ∈ Subgroup.centralizer (A : Set G)) :
     y ∈ Subgroup.centralizer (A : Set G) := by
   refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-  have hx' : n⁻¹ * x * n ∈ A := by simpa using conj_mem (Subgroup.inv_mem _ hn) hx
+  have hx' : n⁻¹ * x * n ∈ A := by simpa using conj_mem_of_norm (Subgroup.inv_mem _ hn) hx
   have h := Subgroup.mem_centralizer_iff.mp hy _ hx'
   calc x * y = n * ((n⁻¹ * x * n) * (n⁻¹ * y * n)) * n⁻¹ := by group
     _ = n * ((n⁻¹ * y * n) * (n⁻¹ * x * n)) * n⁻¹ := by rw [h]
@@ -93,18 +95,18 @@ theorem mem_qCoreOf_two_and_eq (h64 : S_G64) (hset : GoldSetting G S A) (h4 : Na
       (Subgroup.mem_zpowers a)
   refine ⟨ha2, le_antisymm (hHO.le.trans (sup_le (fun y hy => ?_)
     (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha)))) hCH⟩
-  have hyH : y ∈ H := oddCoreOf_le H hy
+  have hyH : y ∈ H := G310.oddCoreOf_le H hy
   have hc2 : y * a * y⁻¹ * a⁻¹ ∈ GorensteinWalter.qCoreOf H 2 :=
     Subgroup.mul_mem _ ((GorensteinWalter.qCoreOf_normal_in H 2).2 y hyH a ha2)
       (Subgroup.inv_mem _ ha2)
   have haH : a ∈ H := hCH (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hcO : y * a * y⁻¹ * a⁻¹ ∈ oddCoreOf H := by
-    have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf H haH) y⁻¹).mp
+    have := (Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf H haH) y⁻¹).mp
       (Subgroup.inv_mem _ hy)
     simpa [mul_assoc] using Subgroup.mul_mem _ hy this
   obtain ⟨k, hk⟩ := GorensteinWalter.qCoreOf_isPGroup H 2 ⟨_, hc2⟩
-  have h1 := eq_one_of_pow_two_of_odd (odd_card_oddCoreOf H) hcO
-    (k := k) (by simpa using congrArg Subtype.val hk)
+  have h1 := eq_one_of_two_elem (odd_card_oddCoreOf H) hcO
+    (a := k) (by simpa using congrArg Subtype.val hk)
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc y * a = y * a * y⁻¹ * a⁻¹ * (a * y) := by group
     _ = a * y := by rw [h1, one_mul]

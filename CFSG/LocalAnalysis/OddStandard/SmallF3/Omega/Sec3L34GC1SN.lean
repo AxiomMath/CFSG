@@ -9,18 +9,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem conj_mem_map_of_characteristic_aux {G : Type*} [Group G] {X : Subgroup G}
-    {D : Subgroup X} [hD : D.Characteristic] {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) {x : G} (hx : x ∈ D.map X.subtype) :
-    g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
 private theorem map_pCore_le_pCore_of_isSubnormal_aux {H : Type*} [Group H] (p : ℕ)
     {K : Subgroup H} (hK : K.IsSubnormal) : (pCore p K).map K.subtype ≤ pCore p H := by
   have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ normalizer (X : Set H) →
@@ -31,7 +19,7 @@ private theorem map_pCore_le_pCore_of_isSubnormal_aux {H : Type*} [Group H] (p :
       apply le_sSup
       refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
       · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using conj_mem_map_of_characteristic_aux (hYN y.2) hl
+        simpa using conj_mem_map_of_characteristic' (hYN y.2) hl
       · exact ((pCore_isPGroup (p := p) (G := X)).map X.subtype).of_equiv
           (Subgroup.subgroupOfEquivOfLe hLY).symm
     calc (pCore p X).map X.subtype
@@ -41,16 +29,12 @@ private theorem map_pCore_le_pCore_of_isSubnormal_aux {H : Type*} [Group H] (p :
   induction hK with
   | top =>
     apply le_sSup
-    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic_aux ?_ hl⟩,
+    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic' ?_ hl⟩,
       (pCore_isPGroup (p := p) (G := (⊤ : Subgroup H))).map _⟩
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact Subgroup.mem_top g
   | step X Y hXY hY hN ih =>
     exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
-
-private theorem le_pCore_of_normal_aux {X : Type*} [Group X] (p : ℕ) (S : Subgroup X) [S.Normal]
-    (hS : IsPGroup p ↥S) : S ≤ pCore p X :=
-  le_sSup ⟨inferInstance, hS⟩
 
 private lemma map_subgroupOf_subgroupMap {M B : Type} [Group M] [Group B] (f : M →* B)
     {K L : Subgroup M} (hKL : K ≤ L) :
@@ -86,7 +70,7 @@ theorem l34g_exists_normal_pGroup {A : Type} [Group A] [Finite A] {P B : Subgrou
     apply hle
     refine Subgroup.mem_map.mpr ⟨⟨⟨a, hPB ha⟩, ha⟩, ?_, rfl⟩
     have htop : (⊤ : Subgroup ↥(P.subgroupOf B)) ≤ pCore 3 ↥(P.subgroupOf B) :=
-      le_pCore_of_normal_aux 3 ⊤ (hKpg.to_subgroup ⊤)
+      GH74.GLS.Stage2.Signalizer.Odd87.L29E.le_pCore_of_normal 3 ⊤ (hKpg.to_subgroup ⊤)
     exact htop (Subgroup.mem_top _)
   · exact (pCore_isPGroup (p := 3) (G := ↥B)).map B.subtype
   · intro b hb r hr
@@ -130,7 +114,7 @@ theorem l34g_exists_O3 {A : Type} [Group A] [Finite A] {C0 F : Subgroup A} (_hC0
     have hNpg' : IsPGroup 3 ↥(N.subgroupOf C0) :=
       hNpg.of_equiv (Subgroup.subgroupOfEquivOfLe hNle).symm
     have hle : N.subgroupOf C0 ≤ pCore 3 ↥C0 :=
-      le_pCore_of_normal_aux 3 (N.subgroupOf C0) hNpg'
+      GH74.GLS.Stage2.Signalizer.Odd87.L29E.le_pCore_of_normal 3 (N.subgroupOf C0) hNpg'
     intro n hn
     exact Subgroup.map_mono hle (by
       rw [Subgroup.map_subgroupOf_eq_of_le hNle]

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoOBlocks
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -52,7 +53,7 @@ private theorem exists_reciprocalOrbit_eq_of_isComponentOf (hF : Nat.card F = 2)
   have : Finite (reciprocalOrbits (spEnd d)) :=
     (Set.Finite.image _ (Finset.finite_toSet _)).to_subtype
   obtain ⟨hcomm, -, hjoin⟩ := blocks.directProduct
-  have hfix := CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj d
+  have hfix := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj d
   have hcomp' : IsComponentOf Kb (fixSubgroup (MulAut.conj d)) := by
     rw [hfix]
     exact hcomp
@@ -85,7 +86,7 @@ theorem eq_or_of_isComponentOf_centralizer (hF : Nat.card F = 2) (hℓ : 1 ≤ �
     have hset : (fun h => ({h, reciprocalPolynomial h} : Set F[X])) (X ^ 2 + X + 1) =
         {X ^ 2 + X + 1} := by
       show ({X ^ 2 + X + 1, reciprocalPolynomial (X ^ 2 + X + 1)} : Set F[X]) = {X ^ 2 + X + 1}
-      rw [CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one, Set.pair_eq_singleton]
+      rw [HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three, Set.pair_eq_singleton]
     rw [hset] at hi
     exact hi
 

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TIYSu4Fix
 public import CFSG.ClassicalInvolution.Q3.Q3TIYStmt
 public import CFSG.ClassicalInvolution.RouteD.TWT4Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,15 +66,15 @@ theorem twinMF_two_psu4_three (hp2 : p ≠ 2) {e : ℕ} (hq : 3 ≤ p ^ e) (hmod
     (fun h => hd.nx' (φ.injective (h.trans (map_one φ).symm)))
     (by
       rw [← map_inv, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hd.same)
+      exact mem_center_map φ hd.same)
     (a := φ a) (a' := φ a') ⟨a, ha, rfl⟩ ⟨a', ha', rfl⟩
     (by
       rw [← map_inv, ← map_mul, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq)
+      exact mem_center_map φ hsq)
     (by
       rw [← map_inv, ← map_mul, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq')
-  obtain ⟨ι, hι2, hσι⟩ := exists_iota hK hmod
+      exact mem_center_map φ hsq')
+  obtain ⟨ι, hι2, hσι⟩ := RouteD.SU4Pattern.exists_sqrt_neg_one_three hK hmod
   obtain ⟨L₁, L₂, hL₁, hL₂, hne, hcomm, hc₁, hc₂, huniq⟩ :=
     fund_centralizing_su4_three hK hp2 hq hdat.1 hdat.2 hι2 hσι
   have hmapφ : ∀ L : Subgroup (Su (GaloisField p (2 * e)) p e 4),

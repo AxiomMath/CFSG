@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec5Lines
 public import CFSG.Timmesfeld.ARS.Sec3Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,3 +95,16 @@ end Count
 end Sec5
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.Timmesfeld.ARS.CaseB
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem gen_pair (X Y : Subgroup G) : gen {X, Y} = X ⊔ Y := by
+  rw [Sec5.gen_insert]
+  congr 1
+  simp [gen]
+
+end CFSG.Timmesfeld.ARS.CaseB

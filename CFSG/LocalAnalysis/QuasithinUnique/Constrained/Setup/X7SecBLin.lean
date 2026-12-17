@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecBCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X35Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_unique_coatom_of_uniqueMax {X : Type*} [Group X] {S P D : Subgrou
     intro b hb
     apply Subgroup.map_injective D.subtype_injective
     rw [hb]
-    exact (map_subtype_top D).symm
+    exact (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq D).symm
   have hcoatom : IsCoatom (P.subgroupOf D) := by
     refine ⟨fun htop' => hPD.not_ge (Subgroup.subgroupOf_eq_top.1 htop'), fun b hb => ?_⟩
     by_contra hne
@@ -114,7 +115,7 @@ theorem data_linear {H T M E : Subgroup (W ≃ₗ[ZMod 2] W)} (hns : ¬ Group.Is
     intro a ha
     obtain ⟨n, hn, rfl⟩ := hA₀le ha
     have hnN : n ∈ normL (L.subgroupOf H) := hn.2
-    have := map_subtype_mem_normalizer (H := H) (L := L.subgroupOf H) hnN
+    have := coe_mem_normalizer_map (K := H) (T := L.subgroupOf H) hnN
     rwa [hmapL] at this
   let L₁ : Subgroup ↥N' := L.subgroupOf N'
   have hL₁N : L₁.Normal := ⟨fun x hx g => by
@@ -196,7 +197,7 @@ theorem data_linear {H T M E : Subgroup (W ≃ₗ[ZMod 2] W)} (hns : ¬ Group.Is
     rintro _ ⟨α, hα, rfl⟩ 
     obtain ⟨n, hnT, hnN, rfl⟩ := mem_actImg.1 hα
     have hgN : (n : W ≃ₗ[ZMod 2] W) ∈ N' := by
-      have := map_subtype_mem_normalizer (H := H) (L := L.subgroupOf H) hnN
+      have := coe_mem_normalizer_map (K := H) (T := L.subgroupOf H) hnN
       rwa [hmapL] at this
     obtain ⟨b, hb⟩ := hlift ⟨(n : W ≃ₗ[ZMod 2] W), hgN⟩
     refine ⟨b, fun x => ?_⟩

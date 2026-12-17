@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.HeldB.CertPChain
-public import CFSG.Sporadic.HeldB.CertPBridgeCheck
 public import CFSG.Sporadic.He.Simple
+import Certificates.Kernel.He2111.Final
+public import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem heBridge_parts' :
       heBridgeArr[(heGen 0)[i]!]!) ∧
     (∀ i < 8330, ap (CFSG.Sporadic.He.Native.orbitData ()).beta heBridgeArr[i]! =
       heBridgeArr[(heGen 1)[i]!]!) := by
-  have h := heBridge_check
+  have h := KD.He2111.heBridge_ok
   rw [heBridgeOK] at h
   simp only [Bool.and_eq_true, allLt_iff, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩

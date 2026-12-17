@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Facts
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bL34Tools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -97,7 +98,7 @@ theorem tau_not_mem_P (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (F :
       rwa [inv_mul_cancel_left] at this
   have hle : h.Q ⊓ h.M3 ≤ h.D ⊔ zpowers h.a := by
     rw [F.Q1_eq]
-    exact sup_le (sup_le le_sup_left (zpowers_le.mpr (mem_sup_right hτa))) le_sup_right
+    exact sup_le (sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right hτa))) le_sup_right
   have hc : ∀ u ∈ h.D, ∀ v ∈ zpowers h.a, u * v = v * u := by
     intro u hu v hv
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hv
@@ -120,7 +121,7 @@ theorem x_not_mem_Q : h.x ∉ h.Q := by
   symm
   rw [inf_eq_left]
   intro y hy
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   exact (mem_normalizer_iff.mp hxN y).mp hy
 
 theorem x_sq_comm_tau : h.x * h.x * d.tau = d.tau * (h.x * h.x) := by

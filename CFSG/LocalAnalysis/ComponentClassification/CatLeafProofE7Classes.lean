@@ -82,7 +82,7 @@ theorem e7_simple_inter_one
   have hpm : ∀ α ∈ kernelRoots (signMaskChar .E7 1), (α (e7Node 0) ≠ 0 ∨ iform e7Theta α ≠ 0) →
       α = e7Theta ∨ α = -e7Theta := by
     intro α hα h
-    obtain ⟨k, hk, rfl, hker⟩ := (mem_kernelRoots_iff e7Certificate_check).1 hα
+    obtain ⟨k, hk, rfl, hker⟩ := (mem_kernelRoots_iff CertificateChecks.Batch113.e7Certificate_check).1 hα
     exact e7_one_theta_facts k hk hker h
   have hne : (⟦⟨e7Theta, hθ⟩⟧ : KernelComponent (signMaskChar .E7 1)) ≠ ⟦⟨e7D6Root 0, hv 0⟩⟧ := by
     refine mk_ne_of_invariant (fun α => α (e7Node 0) ≠ 0) (fun α β hαβ hα => ?_)

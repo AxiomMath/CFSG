@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19c
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -137,21 +140,6 @@ theorem not_fix_squares {P : Subgroup (Perm (Fin 8))} (hPA : P ≤ alternatingGr
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
-omit [IsMulCommutative ↥V] in
-theorem sq_mem_of_relIndex_le_two {H K : Subgroup G} (h : H.relIndex K ≤ 2)
-    {t : G} (ht : t ∈ K) : t * t ∈ H := by
-  have hpos : 0 < H.relIndex K := by
-    have h1 := Subgroup.relIndex_mul_card H K
-    have h2 : 0 < Nat.card K := Nat.card_pos
-    exact Nat.pos_of_ne_zero fun h0 => by rw [h0, zero_mul] at h1; omega
-  rcases (by omega : H.relIndex K = 1 ∨ H.relIndex K = 2) with h1 | h2
-  · have : K ≤ H := by
-      have := Subgroup.relIndex_eq_one.1 h1
-      exact this
-    exact this (K.mul_mem ht ht)
-  · have := Subgroup.mul_self_mem_of_index_two (H := H.subgroupOf K) h2 ⟨t, ht⟩
-    exact this
-
 theorem not_conj_nonsing (h1262 : Theorem12_6_2) (h1222 : Stmt12_2_2) {F : Frame126 T L V}
     (E : Frame126E F) (hH : Hyp126 G T L V) (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥)
     {h : G} {u : ↥V} (hu : IsNonsing (F.β u)) (hhu : h * ((v4 E : ↥V) : G) * h⁻¹ = u) :
@@ -264,7 +252,7 @@ theorem centralizer_le_M (h331 : Stmt3_3_1) (hH : Hyp126 G T L V) {x : G} (hx1 :
   obtain ⟨-, h331B⟩ := h331 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h331B L hyp.maximal hyp.quasisimple
   rw [hyp.conjClosure_eq] at huniq
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨Subgroup.zpowers x, hP1, hP2, rfl⟩ : IsTwoLocal _)
   have hM'eq := huniq M' hM' (hLT.trans hle)
   exact hCN.trans (hle.trans hM'eq.le)
@@ -364,7 +352,7 @@ theorem exists_L_conj {u w : ↥V} (h : ew E u = ew E w) :
     rcases ew_cases E u with h' | h' | h' | h' | h' <;> omega
   obtain ⟨σ, hσ⟩ := exists_perm (x := ((E.γ u : ↥(coreMod 8)) : PermMod 8))
     (y := ((E.γ w : ↥(coreMod 8)) : PermMod 8)) (k := ew E u) hk rfl h.symm
-  obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π σ).2
+  obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π σ).2
   refine ⟨l, hlL, ?_⟩
   have h1 := E.equi σ u
   rw [← hla] at h1
@@ -648,8 +636,8 @@ theorem part2 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hk, this]
     exact Subgroup.zpow_mem_zpowers v k
   obtain ⟨h, -, hh⟩ := A4.exists_conj_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_top)
-    (isSylowTwoOf_of_quasithinIsSylowTwo hS le_top)
+    (isSylowTwoOf_of_isSylowTwo hyp.sylow le_top)
+    (isSylowTwoOf_of_isSylowTwo hS le_top)
   set x := h⁻¹ * v * h with hxdef
   have hxT : x ∈ T := (hh v).1 hvS
   have hxC : x ∈ Subgroup.centralizer (T : Set G) := by

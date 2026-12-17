@@ -72,3 +72,13 @@ open CFSG.Sporadic.Th.Native (Table)
   rows43.length == 11 && rows43.all rowOK43
 
 end CFSG.EvenSporadicStandard.HSStd.PumpTC7
+
+end
+
+namespace CertificateChecks.KernelHSStd.PumpH43
+open CFSG.EvenSporadicStandard.HSStd.PumpTC7
+set_option maxRecDepth 400000
+
+public theorem hps40 : ∀ p ∈ keys43, p < 40 := by decide
+
+end CertificateChecks.KernelHSStd.PumpH43

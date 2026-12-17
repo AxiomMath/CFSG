@@ -109,7 +109,7 @@ private theorem hs_e9_sixteen
         ≤ (fixV (zpowers (ψ P₁))).index *
             (fixV (zpowers (ψ k' * ψ P₁ * (ψ k')⁻¹))).index := index_fixV_mul_le _ _
       _ = (fixV (zpowers (ψ P₁))).index * (fixV (zpowers (ψ P₁))).index := by
-          rw [CFSG.QuasithinUnique.Setup.X1.index_fixV_conj (ψ k') (ψ P₁)]
+          rw [HatM22.index_fixV_conj (ψ k') (ψ P₁)]
   have hz16 : 2 ^ 16 ≤ (fixV (zpowers z)).index := hs_two_pow_sixteen hW eqv hzL hz5 hz1
   calc 2 ^ 16 ≤ (fixV (zpowers z)).index := hz16
     _ ≤ (fixV (zpowers (ψ P₁))).index * (fixV (zpowers (ψ P₁))).index := hzle
@@ -218,7 +218,7 @@ private theorem hs_inv_index_sq
   have hzidx : (fixV (zpowers (ψ p))).index = (fixV (zpowers (ψ P₁))).index := by
     change (fixV (zpowers (ψ (c * P₁ * c⁻¹)))).index = (fixV (zpowers (ψ P₁))).index
     rw [map_mul, map_mul, map_inv]
-    rw [CFSG.QuasithinUnique.Setup.X1.index_fixV_conj (ψ c) (ψ P₁)]
+    rw [HatM22.index_fixV_conj (ψ c) (ψ P₁)]
   have hsq := index_fixV_le_sq_of_inverts (W := W) (p := 3) (by norm_num) hz.1 ht2 hz.2
   calc 2 ^ 12 ≤ (fixV (zpowers (ψ P₁))).index := ha12
     _ = (fixV (zpowers (ψ p))).index := hzidx.symm

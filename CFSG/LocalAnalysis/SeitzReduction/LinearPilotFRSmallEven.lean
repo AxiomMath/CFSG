@@ -26,7 +26,7 @@ theorem transvection_u_w_mem_commutator_leviOne {a b : Fin k} (hab : a ≠ b) (c
   have key : ⁅P.leviOneHom K (Matrix.SpecialLinearGroup.transvection hab 1),
       Matrix.SpecialLinearGroup.transvection (P.u_ne_w b b) c⁆ =
       Matrix.SpecialLinearGroup.transvection (P.u_ne_w a b) c := by
-    rw [leviOneHom_transvection, commutatorElement_mul_left_of_commute
+    rw [leviOneHom_transvection, Walter.commutatorElement_mul_left_of_commute
       (Matrix.SpecialLinearGroup.commute_transvection _ _ (P.u_ne_w b b).symm
         (P.w_injective.ne hab.symm) 1 c),
       Matrix.SpecialLinearGroup.commutatorElement_transvection _ _ (P.u_ne_w a b) 1 c, one_mul]

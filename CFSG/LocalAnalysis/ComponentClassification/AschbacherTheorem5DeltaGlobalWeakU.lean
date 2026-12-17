@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalAFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,10 +27,10 @@ theorem oddCore_le_core (hC : Counterexample G D r Abar) (i : Fin r) :
   have hDA : D ≤ Subgroup.normalizer (A : Set G) := le_normalizer_factor hC i
   have : (CFSG.oddCore A).Characteristic := CFSG.ComponentClassification.OddCore.characteristic A
   refine SectionSix.Strong.le_core_of_odd ((Subgroup.map_subtype_le _).trans (preimage_le D _))
-    (fun d hd => AschbacherTheorem3.mem_normalizer_map_of_characteristic (CFSG.oddCore A)
+    (fun d hd => mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore A)
       (hDA hd)) ?_
   rw [Subgroup.card_map_of_injective A.subtype_injective]
-  exact AschbacherTheorem3.odd_card_oddCore A
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore A
 
 theorem false_of_weaklyClosed_U (hloc : SectionSixLocalResults)
     (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatum D Abar a)
@@ -55,7 +57,7 @@ theorem false_of_weaklyClosed_U (hloc : SectionSixLocalResults)
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU1
   have hu1' : u ≠ 1 := fun h => hu1 (Subtype.ext h)
   apply not_centralizes_of_mem_conj hC a (datum_g_not_mem d)
-    (twoElt_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu) hu1' (EndHyp.U_le_L hu)
+    (Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu) hu1' (EndHyp.U_le_L hu)
   intro x hx
   have hmem : ⁅u⁻¹, x⁻¹⁆ ∈ ⁅A, U⁆ := by
     rw [Subgroup.commutator_comm]

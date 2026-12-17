@@ -107,7 +107,7 @@ theorem exists_metacyclic_hom_of_isL2 {D : Data G} (h82 : F08.R82 D)
     isSimpleGroup_bar2_of_isL2_or_isSz (Or.inl hL2)
   have hZ : Subgroup.center (Bar2 L) = ⊥ := by
     have := hsimple
-    exact uc22p21k_center_eq_bot hL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hEv : IsL2Ev (Bar2 L) n := (P22fin.isL2Ev_of_isL2 hL2).1
   have hcyc : ∀ S : Subgroup (Bar2 L), IsPGroup 3 S → IsCyclic S := fun S hS =>
     P22y.isCyclic_of_isPGroup_of_isL2Ev hEv Nat.prime_three (by norm_num) S hS

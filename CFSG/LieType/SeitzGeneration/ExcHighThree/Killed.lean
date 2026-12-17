@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Defs
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.RootChecks
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -19,15 +21,6 @@ section Killed
   toFun a := rootChar a α
   map_one' := by simp [rootChar]
   map_mul' a b := by simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem exists_rootDiagUnit_of_mem_torusGroup {τ : Tag} {L : Type} [Field L] {h : ModGL τ L}
-    (hh : h ∈ torusGroup τ L) : ∃ a : Fin τ.rank → Lˣ, rootDiagUnit τ a = h := by
-  have hle : torusGroup τ L ≤ (rootDiagUnitHom τ L).range := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨⟨i, u⟩, rfl⟩
-    exact ⟨fun j => u ^ τ.cartan i j, (torusElt_eq_rootDiagUnit i u).symm⟩
-  obtain ⟨a, ha⟩ := hle hh
-  exact ⟨a, ha⟩
 
 @[expose] def diagMap {τ : Tag} {K : Type} [Field K] [Finite K] {A : Subgroup (adjointGroup τ K)}
     (D : LangPlaneData τ K A) : adjointGroup τ K →* ModGL τ (AlgebraicClosure K) :=
@@ -61,36 +54,12 @@ theorem diagMap_mem_torusGroup {τ : Tag} {K : Type} [Field K] [Finite K]
   rw [this]
   exact (Subgroup.mem_inf.1 ht).1
 
-theorem natCast_three_ne_zero_of_not_dvd {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
-    (h : ¬ 3 ∣ Nat.card K) : ((3 : ℕ) : L) ≠ 0 := by
-  intro h0
-  have hK0 : ((3 : ℕ) : K) = 0 := by
-    rw [← map_natCast (algebraMap K L)] at h0
-    exact (map_eq_zero_iff _ (algebraMap K L).injective).1 h0
-  have hdvd : ringChar K ∣ 3 := (ringChar.spec K 3).1 hK0
-  have := ringChar.charP K
-  have : Fintype K := Fintype.ofFinite K
-  have hne : ringChar K ≠ 0 := CharP.char_ne_zero_of_finite K (ringChar K)
-  have hp : (ringChar K).Prime := (CharP.char_is_prime_or_zero K (ringChar K)).resolve_right hne
-  have h3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hdvd
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K (ringChar K)
-  apply h
-  rw [Nat.card_eq_fintype_card, hcard, h3]
-  exact dvd_pow_self 3 n.ne_zero
-
-theorem prod_zpow_eq_zpow_sum_of_group {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
-
 theorem rootChar_eq_one_of_dvd {τ : Tag} {L : Type} [Field L] {ω : Lˣ} (hω : ω ^ 3 = 1)
     {a : Fin τ.rank → Lˣ} {k : Fin τ.rank → ℕ} (hak : ∀ i, a i = ω ^ k i)
     {α : Fin τ.rank → ℤ} (hd : (3 : ℤ) ∣ ∑ i, α i * (k i : ℤ)) : rootChar a α = 1 := by
   obtain ⟨m, hm⟩ := hd
   have h1 : rootChar a α = ω ^ (∑ i, α i * (k i : ℤ)) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_sum_of_group]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [hak i, ← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h1, hm, zpow_mul]
@@ -103,7 +72,7 @@ theorem langPlaneKilled_of_planeKilled {τ : Tag}
         (3 : ℤ) ∣ ∑ i, α i * (k₂ i : ℤ)) : LangPlaneKilled τ := by
   intro K _ _ hnd A hA hcard D
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hne3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := natCast_three_ne_zero_of_not_dvd (K := K) hnd
+  have hne3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := natCast_three_ne_zero (K := K) hnd
   have : NeZero ((3 : ℕ) : AlgebraicClosure K) := ⟨hne3⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot (AlgebraicClosure K) 3
   have hζu : IsUnit ζ := hζ.isUnit (by norm_num)
@@ -121,7 +90,7 @@ theorem langPlaneKilled_of_planeKilled {τ : Tag}
   have hdiag : ∀ x ∈ A, ∃ a : Fin τ.rank → (AlgebraicClosure K)ˣ,
       rootDiagUnit τ a = diagMap D x ∧ ∀ i, a i ^ 3 = 1 := by
     intro x hx
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     refine ⟨a, ha, fun i => ?_⟩
     have h3 : rootDiagUnit τ (a ^ 3) = rootDiagUnit τ 1 := by
       have e1 : rootDiagUnit τ (a ^ 3) = (rootDiagUnit τ a) ^ 3 :=
@@ -129,7 +98,7 @@ theorem langPlaneKilled_of_planeKilled {τ : Tag}
       have e2 : rootDiagUnit τ (1 : Fin τ.rank → (AlgebraicClosure K)ˣ) = 1 :=
         map_one (rootDiagUnitHom τ (AlgebraicClosure K))
       rw [e1, ha, e2, ← map_pow, hA x hx, map_one]
-    have h4 : a ^ 3 = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h3
+    have h4 : a ^ 3 = 1 := HardMathSupport.C14W1.rootDiagUnit_injective' h3
     simpa using congrFun h4 i
   obtain ⟨a₁, ha₁, hc₁⟩ := hdiag x₁ hx₁
   obtain ⟨a₂, ha₂, hc₂⟩ := hdiag x₂ hx₂
@@ -176,3 +145,27 @@ theorem langPlaneKilled_E8 : LangPlaneKilled .E8 :=
 end Killed
 
 end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.SeitzGeneration
+open CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.RankThree.PartOne.KE
+set_option linter.unusedSectionVars false
+
+public theorem diagMap_mem_twistedTorus {τ : Tag} {K : Type} [Field K] [Finite K]
+    {A : Subgroup (adjointGroup τ K)} (D : LangPlaneData τ K A) {x : adjointGroup τ K}
+    (hx : x ∈ A) :
+    diagMap D x ∈ twistedTorusOf (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) D.w)
+      (Units.map (entrywiseHom D.Fr)) := by
+  obtain ⟨t, ht, hte⟩ := D.hc x hx
+  have : diagMap D x = t := by
+    rw [diagMap_apply, ← hte]
+    simp [MulAut.conj_apply, mul_assoc]
+  rw [this]
+  exact ht
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5

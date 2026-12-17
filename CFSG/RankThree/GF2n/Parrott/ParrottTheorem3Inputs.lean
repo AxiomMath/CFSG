@@ -15,29 +15,6 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K] {w : K}
-omit [Finite K] in
-private theorem H_commute_w {y : K} (hy : y ∈ H w) : y * w = w * y :=
-  Subgroup.mem_centralizer_singleton_iff.mp hy
-
-omit [Finite K] in
-private theorem mem_conjugate_iff_aux {S : Subgroup K} {g x : K} :
-    x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ S
-    rw [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-    exact hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by
-      show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-      group⟩
-
-omit [Finite K] in
-private theorem exists_isSylowOf_ge_aux {p : ℕ} {L P : Subgroup K} (hPL : P ≤ L)
-    (hP : IsPGroup p P) : ∃ R : Subgroup K, IsSylowOf p R L ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := L)).exists_le_sylow
-  exact ⟨(Q : Subgroup L).map L.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPL hx⟩, hQ hx, rfl⟩⟩
 
 section F2
 
@@ -174,7 +151,7 @@ theorem isElemAbelian_parrottE_of_hT3 (h : Tim79a.ParrottHypA w) {E : Subgroup K
       Subgroup.card_map_of_injective e.symm.injective, hAcard]
   obtain ⟨T, hT⟩ := exists_isSylowOf 2 (H w)
   have hTtop := isSylowOf_top_of_isSylowOf_H_A h hT
-  obtain ⟨R, hR, hA₂R⟩ := exists_isSylowOf_ge_aux (le_top : A₂ ≤ ⊤) hA₂ab.isPGroup
+  obtain ⟨R, hR, hA₂R⟩ := exists_isSylowOf_ge'' (le_top : A₂ ≤ ⊤) hA₂ab.isPGroup
   obtain ⟨k, -, hk⟩ := hR.exists_mem_conj hTtop
   set A₃ : Subgroup K := A₂.map (MulAut.conj k).toMonoidHom with hA₃
   have hA₃ab : IsElemAbelian 2 A₃ := hA₂ab.map _
@@ -191,7 +168,7 @@ theorem isElemAbelian_parrottE_of_hT3 (h : Tim79a.ParrottHypA w) {E : Subgroup K
   obtain ⟨x, hxH, hx⟩ := hM3 A₃ (hA₃T.trans hT.le) hA₃ab hA₃card
   have hmem : ∀ a ∈ E, x⁻¹ * a * x ∈ A₃ := by
     intro a ha
-    rw [hx, mem_conjugate_iff_aux]
+    rw [hx, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     rw [show x * (x⁻¹ * a * x) * x⁻¹ = a by group]
     exact ha
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩

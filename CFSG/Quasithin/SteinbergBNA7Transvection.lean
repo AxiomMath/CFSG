@@ -3,6 +3,10 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -10,15 +14,8 @@ namespace CFSG.Quasithin.SteinbergBN
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
 
-theorem isAlt_apply_comm (hβ : β.IsAlt) (x y : V) : β x y = β y x := by
-  rw [← LinearMap.IsAlt.neg hβ x y, ZMod.neg_eq_self_mod_two]
-
 theorem zmod_two_eq_of_iff {x y : ZMod 2} (h : x = 1 ↔ y = 1) : x = y := by
   revert x y
-  decide
-
-theorem zmod_two_eq_zero_of_ne_one {x : ZMod 2} (h : x ≠ 1) : x = 0 := by
-  revert x
   decide
 
 theorem zmod_two_add_self (x : V) : x + x = 0 := by
@@ -67,7 +64,7 @@ theorem transv_isometry (u x y : V) :
     β ((transv hβ u : V →ₗ[ZMod 2] V) x) ((transv hβ u : V →ₗ[ZMod 2] V) y) = β x y := by
   simp only [transv_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     hβ.self_eq_zero, smul_eq_mul, mul_zero, add_zero]
-  rw [isAlt_apply_comm hβ x u, mul_comm (β u x) (β u y), add_assoc, zmod_two_add_self, add_zero]
+  rw [alt_comm hβ x u, mul_comm (β u x) (β u y), add_assoc, zmod_two_add_self, add_zero]
 
 theorem gl_apply_inv_apply (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
     (g : V →ₗ[ZMod 2] V) (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
@@ -123,7 +120,7 @@ variable {I : Type*}
 @[expose] def pairGraph (a : I → V) : SimpleGraph I where
   Adj i j := β (a i) (a j) = 1
   symm := ⟨fun i j h => by
-    rw [isAlt_apply_comm hβ]
+    rw [alt_comm hβ]
     exact h⟩
   loopless := ⟨fun i h => by
     change β (a i) (a i) = 1 at h
@@ -140,7 +137,7 @@ instance (a : I → V) : DecidableRel (pairGraph hβ a).Adj :=
 theorem pairGraph_not_adj (a : I → V) {i j : I} :
     ¬ (pairGraph hβ a).Adj i j ↔ β (a i) (a j) = 0 := by
   rw [pairGraph_adj]
-  exact ⟨zmod_two_eq_zero_of_ne_one, fun h h' => zero_ne_one (h.symm.trans h')⟩
+  exact ⟨eq_zero_of_ne_one, fun h h' => zero_ne_one (h.symm.trans h')⟩
 
 @[expose] def e6Tree : SimpleGraph (Fin 6) where
   Adj x y := s(x, y) ∈ ({s(0, 1), s(1, 2), s(2, 3), s(3, 4), s(2, 5)} : Finset (Sym2 (Fin 6)))

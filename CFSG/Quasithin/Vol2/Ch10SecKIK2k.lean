@@ -26,7 +26,7 @@ theorem y_structure (h36 : A36ForSQTK) (hc : S5Core H R J L V hV)
   set Y := ↥J ⧸ CFSG.pCore 2 ↥J
   set π := piJ hV hJN hO with hπ
   have hπs := piJ_surjective hV hJN hO
-  have hJq := isQuasisimple_of_open hc.2.2.2.2.2.2.2.2.2.1
+  have hJq := B1Red.isQuasisimple_of_open hc.2.2.2.2.2.2.2.2.2.1
   have hker : π.ker ≤ Subgroup.center Y := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (inferInstance : π.ker.Normal) with h | h
     · exfalso
@@ -76,7 +76,7 @@ theorem lbar_ne_top (hc : S5Core H R J L V hV) (hJN : J ≤ Subgroup.normalizer 
     (hO : pCoreOf 2 J ≤ Subgroup.centralizer (V : Set Γ)) : modO2Image J L ≠ ⊤ := by
   intro htop
   apply hc.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  have hJq := isQuasisimple_of_open hc.2.2.2.2.2.2.2.2.2.1
+  have hJq := B1Red.isQuasisimple_of_open hc.2.2.2.2.2.2.2.2.2.1
   have hNs : Group.IsSolvable ↥(⊥ : Subgroup (↥J ⧸ CFSG.pCore 2 ↥J)) :=
     Group.isSolvable_of_comm fun a b => Subsingleton.elim _ _
   exact autI_eq_of_sup hV hJN hO hJq hc.2.2.2.2.2.2.2.2.2.2.2.2.1 hNs (by rw [htop, sup_bot_eq])

@@ -6,6 +6,7 @@ public import
   CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public noncomputable section
 
@@ -138,7 +139,7 @@ variable [CharP F p]
 
 omit [Fact p.Prime] in
 theorem two_ne_zero8 (hp2 : p ≠ 2) : (2 : F) ≠ 0 :=
-  Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
 
 variable [Finite F]
 

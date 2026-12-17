@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Unitary.Extras.RankOne
 import all CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -437,7 +438,7 @@ theorem blkLast_odd_iff (s : Fin n) :
   · rintro (h | h | h)
     · exact Or.inl h
     · exact Or.inr (Or.inr h)
-    · exact Or.inr (Or.inl (middle_unique h (rev_midIdx hn)))
+    · exact Or.inr (Or.inl (eq_of_rev_eq h (rev_midIdx hn)))
   · rintro (h | h | h)
     · exact Or.inl h
     · exact Or.inr (Or.inr (by rw [h]; exact rev_midIdx hn))

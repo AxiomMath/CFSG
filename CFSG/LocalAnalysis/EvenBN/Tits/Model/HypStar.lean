@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.Elementary
 public import CFSG.LocalAnalysis.EvenBN.Tits.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -32,14 +34,6 @@ theorem eq_or_eq_inv_of_sq_eq {G : Type*} [Group G] {u w : G} (hu4 : u ^ 4 = 1)
     rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, ← pow_succ]
     exact hu4
 
-theorem mem_normalizer_sup {G : Type*} [Group G] [Finite G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => mem_comap.2 (le_sup_left (a := A) ((mem_normalizer_iff.1 hA a).1 ha)))
-      (fun b hb => mem_comap.2 (le_sup_right (a := A) ((mem_normalizer_iff.1 hB b).1 hb)))
-  exact CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4 fun x hx => mem_comap.1 (hle hx)
-
 theorem exists_conj_not_mem_zpowers_of_sq_eq_titsZ
     {u : Equiv.Perm (Fin 1755)} (huA : u ∈ titsA) (hu : u ^ 2 = titsZ) :
     ∃ c ∈ titsH, c * u * c⁻¹ ∉ zpowers u := by
@@ -69,7 +63,7 @@ theorem exists_conj_not_mem_zpowers_of_sq_eq_titsZ
     · rw [h, ← mul_inv_rev, ← sq, hu]
       exact inv_mem (mem_zpowers _)
   have hHn : ∀ c ∈ titsH, c ∈ normalizer (zpowers u : Set (Equiv.Perm (Fin 1755))) :=
-    fun c hc => CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4 fun x hx => by
+    fun c hc => mem_normalizer_of_forall fun x hx => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
       rw [← conj_zpow]
       exact zpow_mem (hall c hc) k
@@ -93,8 +87,8 @@ theorem exists_conj_not_mem_zpowers_of_sq_eq_titsZ
     have hQn : twoF4H ≤ normalizer ((zpowers u ⊔ twoF4P : Subgroup _) :
         Set (Equiv.Perm (Fin 1755))) := by
       rintro g (hg | hg)
-      · exact mem_normalizer_sup (hHn g hg) (hPn (CFSG.Quasithin.le_extSub hg))
-      · have h1 := mem_normalizer_sup (hHn _ hg) (hPn (CFSG.Quasithin.le_extSub hg))
+      · exact conj_sup_mem (hHn g hg) (hPn (CFSG.Quasithin.le_extSub hg))
+      · have h1 := conj_sup_mem (hHn _ hg) (hPn (CFSG.Quasithin.le_extSub hg))
         have := mul_mem h1 hπQ
         rwa [inv_mul_cancel_right] at this
     have := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQH hQn hQ2

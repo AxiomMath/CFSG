@@ -214,7 +214,7 @@ private theorem twistedE6PairX_mem_posUnipotent {σ : K →+* K}
     ⟨hγ, hp⟩ c) ?_
   exact pinnedX_mem_rootSpan
     (S := {α : Fin TwistTag.E6.tag.rank → ℤ | IsRoot TwistTag.E6.tag α ∧ 0 < height α})
-    ⟨hγ.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hp⟩ (σ c)
+    ⟨hγ.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hp⟩ (σ c)
 
 open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis in
 private theorem twistedE6PairX_mem_negUnipotent {σ : K →+* K}
@@ -227,7 +227,7 @@ private theorem twistedE6PairX_mem_negUnipotent {σ : K →+* K}
     ⟨hγ, hn⟩ c) ?_
   exact pinnedX_mem_rootSpan
     (S := {α : Fin TwistTag.E6.tag.rank → ℤ | IsRoot TwistTag.E6.tag α ∧ height α < 0})
-    ⟨hγ.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hn⟩ (σ c)
+    ⟨hγ.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hn⟩ (σ c)
 
 open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis in
 private theorem twistedE6PairX_mem_su6Levi [CharP K 2] {σ : K →+* K}

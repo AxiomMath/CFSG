@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.TCP.SurvIso
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
 public import CFSG.RankThree.PartOne.KC.SymplecticTorusSetting
 public import CFSG.RankThree.PartOne.TCP.SurvPrimary
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -17,12 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open scoped commutatorElement
 
 section Elementary
-
-theorem units_eq_one_of_pow_two_pow {E : Type*} [Field E] [CharP E 2] {u : Eˣ} {k : ℕ}
-    (h : u ^ 2 ^ k = 1) : u = 1 := by
-  have h1 : ((u : E) - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow, ← Units.val_pow_eq_pow_val, h, Units.val_one, one_pow, sub_self]
-  exact Units.ext (sub_eq_zero.mp (pow_eq_zero_iff (by positivity) |>.mp h1))
 
 end Elementary
 
@@ -177,7 +172,7 @@ theorem sp4_survivor_component {x : StatedSp 2 K} (hD : SpData 2 f 2 p K x)
       have : Fact (Irreducible (a : K[X])) := ⟨irreducible_of_mem_primaryFactors a.2⟩
       have : CharP (AdjoinRoot (a : K[X])) 2 :=
         charP_of_injective_algebraMap (algebraMap K (AdjoinRoot (a : K[X]))).injective 2
-      refine units_eq_one_of_pow_two_pow (k := k) ?_
+      refine unit_eq_one_of_pow_two (k := k) ?_
       rw [← map_pow]
       have h1 : (⟨spLin 2 K g, (hCM g hg).2⟩ : gl_centralizer (spLin 2 K x)) ^ 2 ^ k = 1 := by
         apply Subtype.ext

@@ -13,23 +13,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem w16f_mem_stabSub_of_mapsTo {U : Subgroup W} {x : MulAut W}
-    (h : ∀ u ∈ U, x u ∈ U) : x ∈ stabSub U := by
-  have hmap : U.map x.toMonoidHom = U := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rw [Subgroup.map_le_iff_le_comap]
-      intro u hu
-      exact h u hu
-    · exact (Subgroup.card_map_of_injective (K := U) x.injective).ge
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    rw [← hmap] at hu
-    obtain ⟨w, hw, hwx⟩ := Subgroup.mem_map.mp hu
-    rwa [x.injective hwx] at hw
-  · exact h u
-
 theorem secCost_mono {t : MulAut W} {U₁ U₂ U₃ : Subgroup W} (h : U₂ ≤ U₃) :
     secCost t U₂ U₁ ≤ secCost t U₃ U₁ := by
   unfold secCost
@@ -46,7 +29,7 @@ theorem secCost_add_le {t : MulAut W} {U₁ U₂ U₃ : Subgroup W} (htU₂ : �
     refine commSub_le_of_invariant ?_
     intro x hx u hu
     have hle : Subgroup.zpowers t ≤ stabSub U₂ :=
-      Subgroup.zpowers_le.mpr (w16f_mem_stabSub_of_mapsTo htU₂)
+      Subgroup.zpowers_le.mpr (Quasithin.suz_field_stab htU₂)
     exact ((mem_stabSub.mp (hle hx)) u).2 hu
   have hP : A ⊔ U₁ ≤ (B ⊔ U₁) ⊓ U₂ :=
     le_inf (sup_le (hAB.trans le_sup_left) le_sup_right) (sup_le hAU₂ h12)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,11 +57,11 @@ theorem H_le_normalizer_conjJoin : H ≤ normalizer (conjJoin S L : Set G) := by
 
 theorem blockQ_le_pCoreOf_conjJoin : blockQ L ≤ pCoreOf 2 (conjJoin S L) := by
   have hLK : L ≤ conjJoin S L := C56.le_conjJoin L (one_mem _)
-  refine C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hLK) ?_ (C1.blockQ_isPGroup L)
+  refine C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hLK) ?_ (C1.blockQ_isPGroup L)
   rw [D.hjoin]
   refine sup_le (C1.le_normalizer_blockQ L) ?_
-  exact C5.le_normalizer_of_commute fun u hu a ha =>
-    (D.comm_elem' a (C1.blockQ_le L ha) u hu).symm
+  exact shift_le_normalizer_of_comm fun u hu a ha =>
+    (D.comm_elem' a (Setup.Campbell.blockQ_le_self L ha) u hu).symm
 
 theorem pCoreOf_conjJoin_le : pCoreOf 2 (conjJoin S L) ≤ pCoreOf 2 H := by
   have hKH : conjJoin S L ≤ H := by
@@ -73,7 +74,7 @@ theorem pCoreOf_conjJoin_le : pCoreOf 2 (conjJoin S L) ≤ pCoreOf 2 H := by
     (D.H_le_normalizer_conjJoin hg)
 
 theorem blockU_le_pCoreOf_general : blockU L ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ D.hcs.isShort).trans
+  (H13.Ch4.G2Ru.blockU_le_blockQ D.hcs.isShort).trans
     (D.blockQ_le_pCoreOf_conjJoin.trans D.pCoreOf_conjJoin_le)
 
 theorem bb1 : ∀ p ∈ pCoreOf 2 H, ∀ l ∈ L, p * l * p⁻¹ * l⁻¹ ∈ blockU L := by

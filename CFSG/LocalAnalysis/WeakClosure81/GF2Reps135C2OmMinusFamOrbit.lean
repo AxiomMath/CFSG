@@ -19,20 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
 
 open CFSG.StandardType in
-private lemma w135c2_omfMOrb_spIsSign_ite_two {m : ℕ} (a b : Fin m) {e e' : ℤ}
-    (he : e = 1 ∨ e = -1) (he' : e' = 1 ∨ e' = -1) :
-    SpIsSign (fun x : Fin m => if x = a then e else if x = b then e' else 1) := by
-  intro x
-  change (if x = a then e else if x = b then e' else 1) = 1 ∨
-    (if x = a then e else if x = b then e' else 1) = -1
-  by_cases hx : x = a
-  · rw [ite_eq_left hx]; exact he
-  · rw [ite_eq_right hx]
-    by_cases hx' : x = b
-    · rw [ite_eq_left hx']; exact he'
-    · rw [ite_eq_right hx']; exact Or.inl rfl
-
-open CFSG.StandardType in
 private lemma w135c2_omfMOrb_spIsSign_ite_three {m : ℕ} (a b d : Fin m) {e e' e'' : ℤ}
     (he : e = 1 ∨ e = -1) (he' : e' = 1 ∨ e' = -1) (he'' : e'' = 1 ∨ e'' = -1) :
     SpIsSign (fun x : Fin m => if x = a then e else if x = b then e'
@@ -267,7 +253,7 @@ private lemma w135c2_omfMOrb_geTwo_horb {l : ℕ} (z p q last : Fin l) (v : Fin 
   · exact ⟨Equiv.swap q last, 1, spIsSign_one, rfl⟩
   · exact ⟨Equiv.swap q last, spSgn z, spIsSign_spSgn z, rfl⟩
   · exact ⟨Equiv.swap q last, (fun b : Fin l => if b = z then -1 else if b = p then -1 else 1),
-      w135c2_omfMOrb_spIsSign_ite_two z p (Or.inr rfl) (Or.inr rfl), rfl⟩
+      c2slomqmfo_spIsSign_ite_two z p (Or.inr rfl) (Or.inr rfl), rfl⟩
 
 open CFSG.StandardType in
 private theorem w135c2_omfMOrb_seven_flag_ge_two {n : ℕ} (hn : 5 ≤ n) {j : ℕ} (hj1 : 2 ≤ j)

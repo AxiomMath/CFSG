@@ -35,9 +35,7 @@ theorem orbit_eq_ne_base {X M : Subgroup G} {g : G} (hg : g ∈ X) (hMX : M ≤ 
   · rintro ⟨m, rfl⟩ h
     have hm : (m : ↥X) • ((1 : ↥X) : ↥X ⧸ M.subgroupOf X) = ((1 : ↥X) : ↥X ⧸ M.subgroupOf X) :=
       by
-      have := toPermHom_apply_one_of_mem (X := X) (M := M) (z := (m : ↥X))
-        (Subgroup.mem_subgroupOf.1 m.2)
-      simpa using this
+      simp
     rw [Subgroup.smul_def, ← hm] at h
     have h2 := MulAction.injective ((m : ↥X)) h
     rw [QuotientGroup.eq] at h2
@@ -139,7 +137,7 @@ theorem mem_kerIn_of_fixed [Finite G] {X M : Subgroup G} {g : G} (hg : g ∈ X) 
     omega
   have hT : Subgroup.zpowers w ≤ kerIn M X := by
     refine B6.le_of_isPGroup_of_odd_relIndex (H := conjSub g M ⊓ M)
-      (Subgroup.zpowers_le.2 hwS) (E2.isPGroup_zpowers_of_pow (k := 1) (by simpa using hw2)) hJS
+      (Subgroup.zpowers_le.2 hwS) (B2F.isPGroup_zpowers (k := 1) (by simpa using hw2)) hJS
       ((inf_le_right.trans hMX).trans (le_normalizer_kerIn M X)) (by rw [h3]; decide)
   have hwJ : w ∈ kerIn M X := hT (Subgroup.mem_zpowers w)
   have h4 := (Subgroup.mem_normalizer_iff.mp (le_normalizer_kerIn M X hm₁X) w).mp hwJ

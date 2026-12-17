@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.ShultG53CoverHx
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.Quasithin.ShultG53
 
 open CFSG.CharacterTheory.SteinbergBY CFSG.CharacterTheory.SteinbergBY.AlternatingSix
   CFSG.Quasithin.H13.A6 CFSG.Quasithin.RonanG51 Equiv
-
-theorem add_self_zmod2 {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x : M) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
 
 theorem ρ_apply_ne_zero {X : Type} [Group X] (W : Md X) (g : X) {v : W.carrier} (hv : v ≠ 0) :
     W.ρ g v ≠ 0 := by
@@ -44,13 +40,13 @@ theorem sum_zero_of_card_four {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [F
   have hc' : c ≠ a + b := by
     intro h
     apply hne
-    rw [h, add_self_zmod2]
+    rw [h, add_self_V]
   have hs0 : (0 : M) ≠ a + b := by
     intro h
     apply hab
     have h2 : a + b = 0 := h.symm
     have h3 : a + b + b = b := by rw [h2, zero_add]
-    rwa [add_assoc, add_self_zmod2, add_zero] at h3
+    rwa [add_assoc, add_self_V, add_zero] at h3
   have hsa : a ≠ a + b := by
     intro h
     apply hb0
@@ -82,11 +78,11 @@ theorem card_closure_le_two {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Fin
       · exact Or.inl (add_zero _)
       · exact Or.inr (zero_add _)
       · exact Or.inr (add_zero _)
-      · exact Or.inl (add_self_zmod2 _)
+      · exact Or.inl (add_self_V _)
     | neg x _ hx =>
       rcases hx with rfl | rfl
       · exact Or.inl neg_zero
-      · exact Or.inr (neg_eq_of_add_eq_zero_right (add_self_zmod2 _))
+      · exact Or.inr (neg_eq_of_add_eq_zero_right (add_self_V _))
   let f : AddSubgroup.closure S → Fin 2 := fun x => if x.1 = 0 then 0 else 1
   have hf : Function.Injective f := by
     intro x y hxy

@@ -2,7 +2,6 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryTwoNonCubeFrame
 public import CFSG.LieType.SeitzGeneration.UnitaryNonCubeMixing
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 

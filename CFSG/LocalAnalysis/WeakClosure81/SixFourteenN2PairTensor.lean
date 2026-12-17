@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 public section
@@ -30,17 +31,6 @@ theorem galoisField_two_two_finrank :
     rw [← h]
     norm_num
   exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) h2
-
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  have hval : a.val < 2 := ZMod.val_lt a
-  have hcases : a.val = 0 ∨ a.val = 1 := by omega
-  rcases hcases with h | h
-  · left
-    rw [← ZMod.natCast_zmod_val a, h]
-    norm_num
-  · right
-    rw [← ZMod.natCast_zmod_val a, h]
-    norm_num
 
 @[expose] def permCoreCoord : ↥(CFSG.Quasithin.permCore 3) →ₗ[ZMod 2]
     (Fin 2 → ZMod 2) where
@@ -138,8 +128,8 @@ theorem exists_eF_of_scalar (c : GaloisField 2 2) (hc3 : c ^ 3 = 1) (hc1 : c ≠
   have hliF : LinearIndependent (ZMod 2) ![1, c] := by
     refine LinearIndependent.pair_iff.mpr ?_
     intro α β h
-    rcases zmod_two_eq_zero_or_one α with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one β with rfl | rfl
+    rcases zmod2_cases α with rfl | rfl <;>
+      rcases zmod2_cases β with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · exfalso
       have h' : c = 0 := by simpa using h
@@ -245,7 +235,7 @@ theorem exists_eF_of_scalar (c : GaloisField 2 2) (hc3 : c ^ 3 = 1) (hc1 : c ≠
     { toFun := fun x => x ^ 2
       map_add' := fun x y => CharTwo.add_sq x y
       map_smul' := fun r x => by
-        rcases zmod_two_eq_zero_or_one r with h | h <;> rw [h] <;> simp }
+        rcases zmod2_cases r with h | h <;> rw [h] <;> simp }
   have hfrob : ∀ x, frobF x = x ^ 2 := fun x => rfl
   have ht_lin : eF.toLinearMap.comp frobF =
       (permActLin 3 (Equiv.swap 0 1)).toLinearMap.comp eF.toLinearMap := by

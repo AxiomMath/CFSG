@@ -12,18 +12,12 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
 omit [Finite G] in
-private theorem nine3_conjSubgroup_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
 private theorem nine3_conj_iSup₂ {ι : Type*} (S : Set ι) (B : ι → Subgroup G) (g : G) :
     conjSubgroup (⨆ i ∈ S, B i) g = ⨆ i ∈ S, conjSubgroup (B i) g := by
   apply le_antisymm
-  · rw [nine3_conjSubgroup_iSup]
+  · rw [conjSubgroup_iSup]
     refine iSup_le fun i => ?_
-    rw [nine3_conjSubgroup_iSup]
+    rw [conjSubgroup_iSup]
     refine iSup_le fun hi => ?_
     exact le_iSup₂_of_le i hi le_rfl
   · refine iSup₂_le fun i hi => ?_
@@ -242,7 +236,7 @@ theorem nine3_delta_zero (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts 
   have hI_le_ker : nineI V K ≤ δ.ker.map (nineI V K).subtype := by
     unfold nineI
     refine iSup₂_le fun U hU => ?_
-    rw [← nine3_comm_of_mem_omegaIn hc hI hU]
+    rw [← nine3_comm_of_mem_omega hc hI hU]
     refine Subgroup.commutator_le.mpr fun i hi u hu => ?_
     have hui : ⁅i, u⁆ ∈ nineI V K := nine3_commutator_mem_nineI_aux hi (hU.2 hu)
     have hδ : δ ⟨⁅i, u⁆, hui⟩ = 1 := by
@@ -254,7 +248,7 @@ theorem nine3_delta_zero (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts 
         rw [hδ_apply, hcomm]
         have hmem : ⁅((δ ⟨i, hi⟩ : ↥(nineI V K)) : G), u⁆ ∈ ⁅nineI V K, U⁆ :=
           Subgroup.commutator_mem_commutator (δ ⟨i, hi⟩).2 hu
-        rw [nine3_comm_of_mem_omegaIn hc hI hU] at hmem
+        rw [nine3_comm_of_mem_omega hc hI hU] at hmem
         exact hmem.1
       have hmem : ((δ ⟨⁅i, u⁆, hui⟩ : ↥(nineI V K)) : G) ∈ N ⊓ U := ⟨hmemN, hmemU⟩
       rw [hN_inf_U U hU] at hmem

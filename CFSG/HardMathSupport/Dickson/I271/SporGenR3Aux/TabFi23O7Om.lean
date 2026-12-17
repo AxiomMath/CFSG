@@ -2,23 +2,14 @@ module
 
 public import CFSG.RankThree.PartOne.N143.O7
 import CFSG.ClassicalInvolution.Orders.Orthogonal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.RankThree.PartOne.N143.O7
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.I271
 
 open CFSG.RankThree.PartOne.N143.O7 (Om modelEquiv)
-
-private theorem card_zmod_three : Nat.card (ZMod 3) = 3 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-
-theorem tabFi23_card_om : Nat.card ↥Om = 4585351680 := by
-  have h := CFSG.ClassicalInvolution.card_statedProj_statedOmega_quadOdd_eq_ordBC (K := ZMod 3)
-    (p := 3) (f := 1) Nat.prime_three (by norm_num) (by rw [card_zmod_three]; norm_num)
-    (n := 3) le_rfl
-  rw [Nat.card_congr (modelEquiv card_zmod_three).toEquiv, pow_one] at h
-  rw [h]
-  decide
 
 theorem tabFi23_isSimpleGroup_om : IsSimpleGroup ↥Om := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -32,7 +23,7 @@ theorem tabFi23_nonabelian_om : ∃ a b : ↥Om, a * b ≠ b * a := by
   have := tabFi23_isSimpleGroup_om
   let : CommGroup ↥Om := { (inferInstance : Group ↥Om) with mul_comm := hc }
   have hp := IsSimpleGroup.prime_card (α := ↥Om)
-  rw [tabFi23_card_om] at hp
+  rw [AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om] at hp
   norm_num at hp
 
 theorem tabFi23_center_om : Subgroup.center ↥Om = ⊥ := by
@@ -58,6 +49,6 @@ theorem tabFi23_nonabelian_of_equiv_om {T : Type*} [Group T] (e : T ≃* ↥Om) 
 
 theorem tabFi23_card_of_equiv_om {T : Type*} [Group T] (e : T ≃* ↥Om) :
     Nat.card T = 4585351680 := by
-  rw [Nat.card_congr e.toEquiv, tabFi23_card_om]
+  rw [Nat.card_congr e.toEquiv, AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om]
 
 end CFSG.HardMathSupport.Dickson.I271

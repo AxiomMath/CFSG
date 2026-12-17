@@ -121,7 +121,7 @@ theorem card_imageModTheta_eq_of_trivial {L : Subgroup G} {b : G}
     Group.IsPerfect.ofSurjective
       (f := (Subgroup.topEquiv (G := L ⧸ aschbacherSolvableCore 3 L)).symm.toMonoidHom)
       (Subgroup.topEquiv (G := L ⧸ aschbacherSolvableCore 3 L)).symm.surjective
-  rw [KFacts.perfectResidual_eq_top_of_isPerfect hperf', Subgroup.card_top, Subgroup.card_top]
+  rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf', Subgroup.card_top, Subgroup.card_top]
 
 end Item812Res11
 
@@ -154,7 +154,7 @@ theorem kF89BNotCentIU38_of (h45 : Sec4.Item4_5) : KF89BNotCentIU38 := by
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu a haA)
   have hbI : b ∈ Subgroup.normalizer (sec8I L a : Set G) :=
     Item812Res7.mem_normalizer_sec8I
-      (Late.le_normalizer_inf hAL (hAa.trans Subgroup.le_normalizer) hbA)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAL (hAa.trans Subgroup.le_normalizer) hbA)
   have hn1 : 1 ≤ n := h.isGammaIndex.2.2.1
   have hU3n := isUnitaryTwo_three_mul_of_isGammaIndex h.isGammaIndex h3
   have hn : n = 1 := by
@@ -177,7 +177,7 @@ theorem kF89BNotCentIU38_of (h45 : Sec4.Item4_5) : KF89BNotCentIU38 := by
       ⟨Nat.prime_two, by norm_num, GaloisField.card 2 (2 * 3) (by norm_num)⟩
     set E := e₁.trans (Sec4.projSUEquivUnitaryPSU 2 3 hU) with hE
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq8)
+      center_eq_bot_congr E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq8)
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = CFSG.Open.ordTwistedA 2 (2 ^ 3) :=
       (Nat.card_congr e₁.toEquiv).trans (KFacts.card_projSU_three_two (by norm_num))
     have hodd := KFacts.not_oddCharStdModel_of_mulEquiv_projSU (by norm_num : 2 ≤ 3) e₁

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -23,7 +26,7 @@ theorem starData (hF : Facts04) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
         ∀ f : X →* S, ¬ Function.Surjective f := by
   obtain ⟨_, -, -, ⟨e⟩, -⟩ := h1102 G T L I n h
   have hn : 2 ≤ n := h.one_lt
-  have h3 : 3 ∣ 2 ^ (2 * n) - 1 := A319.three_dvd_two_pow_sub_one ⟨n, by ring⟩
+  have h3 : 3 ∣ 2 ^ (2 * n) - 1 := three_dvd_two_pow_sub_one_of_even ⟨n, by ring⟩
   rcases hk with ⟨K, _, _, hK, ⟨e'⟩⟩ | ⟨K, _, _, hK, ⟨e'⟩⟩
   · obtain ⟨hZ, -, hS⟩ := hF.excl.1 K n hn hK
     exact ⟨↥(StatedSp 2 K), inferInstance, inferInstance, ⟨e.trans e'⟩, hZ,
@@ -106,7 +109,7 @@ theorem oPrimeResidualOf_eq_of_le (hF : Facts04) (h318 : A318Facts) (h36 : A36Fo
   have hp2 : p ≠ 2 := by
     rintro rfl
     have hodd : ∀ m : ℕ, 1 ≤ m → ¬ 2 ∣ 2 ^ m - 1 := fun m hm hd =>
-      (Nat.not_even_iff_odd.mpr (odd_two_pow_sub_one hm)) (even_iff_two_dvd.mpr hd)
+      (Nat.not_even_iff_odd.mpr (odd_two_pow_sub_one' hm)) (even_iff_two_dvd.mpr hd)
     have hn : 2 ≤ n := h.one_lt
     rcases hcond with ⟨-, hd⟩ | ⟨-, hd, -⟩
     · exact hodd (2 * n) (by omega) hd

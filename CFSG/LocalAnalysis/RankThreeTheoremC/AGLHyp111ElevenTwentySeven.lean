@@ -10,6 +10,11 @@ import CFSG.HardMathSupport.Cooperstein.Proving.TwoPrimeSup
 import CFSG.HardMathSupport.Cooperstein.Proving.A6Z3Kernel
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81JZeroTwoHolds
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 
 public section
 
@@ -81,7 +86,7 @@ theorem not_two_dvd_index_sup_of_centralizes {A T Y : Subgroup G} (hT2 : IsPGrou
     exact ⟨_, h1, rfl⟩
   have hAS : A ≤ Subgroup.normalizer ((S' ⊓ Y : Subgroup G) : Set G) := by
     intro a ha
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hc' := hc a ha x hx.2
     have hy : a * x * a⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (hAY ha) x).mp hx.2
     refine ⟨?_, hy⟩
@@ -90,7 +95,7 @@ theorem not_two_dvd_index_sup_of_centralizes {A T Y : Subgroup G} (hT2 : IsPGrou
     exact S'.mul_mem (hOS hc') hx.1
   have heq := hmax (T ⊔ (S' ⊓ Y)) (sup_le le_sup_left (inf_le_right.trans le_sup_right))
     (hS'2.to_le (sup_le hTS' inf_le_left))
-    (CFSG.Goldschmidt.G310.le_normalizer_sup hAT hAS) le_sup_left
+    (le_normalizer_sup' hAT hAS) le_sup_left
   have hSYT : S' ⊓ Y ≤ T := heq ▸ le_sup_right
   have hS'T : S' ≤ T := by
     intro x hx
@@ -134,7 +139,7 @@ theorem isElemAbelian_sylow_of_isAltTwoP {K : Type} [Group K] [Finite K] (hK : I
     have := congrArg (fun y : alternatingGroup (Fin (2 * 3)) => (y : Equiv.Perm (Fin 6)))
       (show e x ^ 9 = 1 by rw [← map_pow, h9', map_one])
     simpa using this
-  have h3 := CFSG.LocalAnalysis.UniquenessCase.UCK.Insp.perm_six_pow_nine _ h9''
+  have h3 := perm_six_pow_nine _ h9''
   have he3 : e (x ^ 3) = 1 := by
     rw [map_pow]
     exact Subtype.ext (by simpa using h3)
@@ -229,7 +234,7 @@ theorem exists_centralizing_of_three_dvd {A V : Subgroup G} (hA : IsPGroup 3 A)
   have hP'V : P' ≤ Subgroup.normalizer (V : Set G) := hP'W.trans hWV
   have hne : P' ⊓ V ≠ ⊥ := by
     intro hb
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hP'V
+    have hprod := card_sup_mul_card_inf_of_normalizes hP'V
     rw [hb, Subgroup.card_bot, mul_one] at hprod
     have hle : P' ⊔ V ≤ W := sup_le hP'W le_sup_right
     have hri : P'.relIndex (P' ⊔ V) = Nat.card V := by
@@ -365,7 +370,7 @@ theorem isTwoPrimeComponent_of_self {I D : Subgroup G} (hI : IsTwoPrimeComponent
         (CFSG.HardMathSupport.Cooperstein.Proving.pCoreOf_le_pCoreOf_of_isSubnormal 2 hsub))
     · exact le_inf inf_le_left (inf_pCoreOf_le hID)
   have hqs : CFSG.Open.IsQuasisimple ↥(barM D I) :=
-    CFSG.HardMathSupport.Cooperstein.Proving.isQuasisimple_of_mulEquiv'
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (CFSG.HardMathSupport.Cooperstein.Proving.barMEquiv le_rfl hID hh) hI.component.2.2
   have hbarTop : IsSubnormal (barM D I) ⊤ := by
     have h1 := IsSubnormal.of_mathlib (CFSG.Open.IsSubnormal.subgroupOf hsub)
@@ -489,11 +494,11 @@ theorem normalizer_le_of_maxInvariant (hS : Setting G) (h9 : AGL81NineCompetitor
     intro Y hYD hYsub hYX
     have hYJ : Y ≤ J₀ := le_of_le_sup_of_isShort2 hT2 hTJ (sup_comm T J₀ ▸ hYD) hYX.1.1
     have hYsubJ : IsSubnormal Y J₀ := by
-      have h := isSubnormal_inf_of_normal hYsub le_sup_right hJnD
+      have h := RankThreeUC.S15.GN15.isSubnormal_inf_normal hYsub le_sup_right hJnD
       rwa [inf_eq_left.mpr hYJ] at h
     exact hD2 H Y he.maxTwoLocal_H (hYJ.trans hJH)
-      (isSubnormal_of_isSubnormal_of_normal
-        (isSubnormal_of_isSubnormal_of_normal hYsubJ hJX hJnX) hXH hXn) hYX
+      (StandardType.TableCRes.isSubnormal_of_normal_trans
+        (StandardType.TableCRes.isSubnormal_of_normal_trans hYsubJ hJX hJnX) hXH hXn) hYX
   have key : ∃ C : Subgroup G, C ≤ T ∧ C ≠ ⊥ ∧ (C.subgroupOf T).Characteristic ∧
       3 ∣ Nat.card (J₀ ⊓ Subgroup.normalizer (C : Set G) : Subgroup G) := by
     by_contra hno
@@ -505,10 +510,10 @@ theorem normalizer_le_of_maxInvariant (hS : Setting G) (h9 : AGL81NineCompetitor
         (Subgroup.normal_subgroupOf_iff_le_normalizer (jZero_le H L)).mpr
           (Subgroup.le_normalizer.trans (le_normalizer_jZero H L))
       have hIsubJ : IsSubnormal I₀ J₀ := by
-        have h := isSubnormal_inf_of_normal hI₀.subnormal (jZero_le H L) hJn'
+        have h := RankThreeUC.S15.GN15.isSubnormal_inf_normal hI₀.subnormal (jZero_le H L) hJn'
         rwa [inf_eq_left.mpr hIJ] at h
       have hID : IsTwoPrimeComponent D I₀ := isTwoPrimeComponent_of_self hIp
-        (hIJ.trans le_sup_right) (isSubnormal_of_isSubnormal_of_normal hIsubJ le_sup_right hJnD)
+        (hIJ.trans le_sup_right) (StandardType.TableCRes.isSubnormal_of_normal_trans hIsubJ le_sup_right hJnD)
       have h3I : 3 ∣ Nat.card I₀ := (h1031 hS 3 P M H R K hd L hL I₀ hI₀).trans
         (Subgroup.card_dvd_of_le (oUpperTwo_le_self I₀))
       have h5 := h526 hS D T I₀ ⟨le_sup_left, hT2, hTD⟩ hchar hnoblock hID h3I
@@ -584,7 +589,7 @@ theorem isMaxInvariantTwo_of_normalizer_le {A T H X : Subgroup G}
   have hlt : T.subgroupOf S ≠ ⊤ := fun htop =>
     hST (le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hTS)
   have : Group.IsNilpotent S := hS2.isNilpotent
-  obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (T.subgroupOf S) (lt_top_iff_ne_top.mpr hlt))
   have hmapT : (T.subgroupOf S).map S.subtype = T := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTS]
@@ -649,10 +654,10 @@ theorem le_of_maxInvariant (hS : Setting G) (h9 : AGL81NineCompetitorQ G)
     intro Y hYD hYsub hYX
     have hYL : Y ≤ L := le_of_le_sup_of_isShort2 hT2 hTL hYD hYX.1.1
     have hYsubL : IsSubnormal Y L := by
-      have h := isSubnormal_inf_of_normal hYsub le_sup_left hLnD
+      have h := RankThreeUC.S15.GN15.isSubnormal_inf_normal hYsub le_sup_left hLnD
       rwa [inf_eq_left.mpr hYL] at h
     exact hD2 M Y hM (hYL.trans hL.le)
-      (isSubnormal_of_isSubnormal_of_normal hYsubL hL.le hLn) hYX
+      (StandardType.TableCRes.isSubnormal_of_normal_trans hYsubL hL.le hLn) hYX
   have hLc : IsTwoPrimeComponent D L :=
     CFSG.HardMathSupport.Cooperstein.Proving.isTwoPrimeComponent_sup hL.toIsTwoPrimeComponent
       hTM hT2 hTL
@@ -701,7 +706,7 @@ theorem elevenTwentyConcl_of_isAltTwoP (hS : Setting G) (h9 : AGL81NineCompetito
   obtain ⟨-, -, hJ0, hAJ⟩ := h7 hS P M H R K h3σ hd hnc L hL hLn hno
   have hJX : jZero H L ≤ X := by
     refine hJ0.resolve_right fun h => ?_
-    have h1 := card_of_isLinThreeFour h
+    have h1 := AGLEmbedding.card_of_isLinThreeFour h
     rw [card_of_isAltTwoP_three hA6] at h1
     norm_num at h1
   have hAJ' := hAJ hJX
@@ -721,7 +726,7 @@ theorem elevenTwentyConcl_of_isAltTwoP (hS : Setting G) (h9 : AGL81NineCompetito
     · exact hb3
     · exfalso
       have h1 := hKC _ _ _ (hatH.list (d1KBar_ne_bot_of_isAltTwoP hA6)) hL' (le_d1KBar hL' hLX) hLt
-      have h2 := card_of_isLinThreeFour h1
+      have h2 := AGLEmbedding.card_of_isLinThreeFour h1
       rw [card_of_isAltTwoP_three hA6] at h2
       norm_num at h2
   have hAL0 : A ⊓ L = ⊥ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29TwoNilp
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Burnside
 import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +28,7 @@ theorem O2Of_le_of_isPGroup_quotient {G : Type} [Group G] {X X' : Subgroup G}
   rw [Subgroup.closure_le]
   intro y hy
   have hy1 : Odd (orderOf y) := Nat.coprime_two_right.mp hy
-  have hyX : (y : G) ∈ X := L29Burnside.mem_of_odd_orderOf (X.subgroupOf X') hq hy1
+  have hyX : (y : G) ∈ X := mem_of_odd_orderOf_of_isPGroup_quotient (X.subgroupOf X') hq hy1
   refine Subgroup.mem_map.mpr ⟨⟨y, hyX⟩, Subgroup.subset_closure ?_, rfl⟩
   show Nat.Coprime (orderOf (⟨y, hyX⟩ : ↥X)) 2
   rw [Subgroup.orderOf_mk]
@@ -98,7 +99,7 @@ theorem mem_of_two_power_of_mem_oResidual {X A : Type} [Group X] [Finite X] [Gro
     rw [Subgroup.closure_le]
     intro y hy
     have hy1 : Odd (orderOf y) := Nat.coprime_two_right.mp hy
-    exact L29Burnside.mem_of_odd_orderOf N hqN
+    exact mem_of_odd_orderOf_of_isPGroup_quotient N hqN
       (Odd.of_dvd_nat hy1 (orderOf_map_dvd (QuotientGroup.mk' Δ) y))
   have hxN : (QuotientGroup.mk' Δ) x ∈ N := hle hx
   have h1 : orderOf ((QuotientGroup.mk' Δ) x) ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN

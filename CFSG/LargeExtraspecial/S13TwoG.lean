@@ -59,7 +59,7 @@ theorem Fbar_inf_clSub_eq_bot
   have h2 : Nat.card ((ZMod 2) ∙ S.cl ((m : G) * g₁ * S.z * ((m : G) * g₁)⁻¹) :
       Submodule (ZMod 2) S.Qt) = 2 := by
     rw [S.card_submodule, finrank_span_singleton
-      (cl_conj_z_ne_zero S hcQ (conj_ne_z' S m.2 Y₁.hne)), pow_one]
+      (Setting.cl_conj_z_ne_zero S hcQ (conj_ne_z' S m.2 Y₁.hne)), pow_one]
   rw [h2] at hr
   have hr2 : r ≤ 2 := Nat.le_of_dvd (by norm_num) hr
   have hpos : 0 < Nat.card (Ebar S g₁ K ⊓ ptStab S D : Subgroup S.O) := Nat.card_pos
@@ -106,8 +106,8 @@ theorem not_card_Ebar_eq_four_mul
       rw [← ρ_cl_conj_z S m₀ hbQ, hm₀]
       apply hyF
       rw [← ρ_cl_conj_z S m' Y.haQ]
-      exact Hyp13.K_apply_mem_Fbar hm' (cl_mem_Fbar Y.H)
-    obtain ⟨m'', hm'', hcl⟩ := Y₁.exists_eq_cl_of_mem_Fbar hpt (cl_conj_z_ne_zero S hcQ hcz)
+      exact apply_mem_Fbar_of_mem_K hm' (cl_mem_Fbar Y.H)
+    obtain ⟨m'', hm'', hcl⟩ := Y₁.exists_eq_cl_of_mem_Fbar hpt (Setting.cl_conj_z_ne_zero S hcQ hcz)
     have hQQ := clSub_eq_of_cl_eq hcQ hcz (conj_mem_QG' S m''.2 Y₁.haQ) hcl
     have h1 : (c : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ Fbar S g K :=
       Y.Ebar_apply_sub_mem_Fbar (fun f hf => by
@@ -174,7 +174,7 @@ theorem not_card_Ebar_eq_four_mul
       exact add_mem (Submodule.mem_sup_left (Submodule.mem_sup_left
         (Submodule.mem_sup_left this))) hv
     have h2 := hyV h1
-    simp only [Submodule.mem_comap, LinearEquiv.coe_coe] at h2
+    simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at h2
     rwa [apply_inv_apply_O] at h2
   have hPg : P g ≤ fixSub S C₀ := by
     intro w hw c hc

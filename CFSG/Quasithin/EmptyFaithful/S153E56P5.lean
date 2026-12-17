@@ -59,7 +59,7 @@ theorem pi_conj (cx : Ctx15350 T Mc M V₁ V₂ t) (n : NZ T) (hn : (n : G) ∈ 
   rfl
 
 theorem Ut_comm (cx : Ctx15350 T Mc M V₁ V₂ t) (q q' : Ut T M V₁ Mc) : q * q' = q' * q :=
-  Subtype.ext (B2F.isElemAbelian_comm cx.hF.isElemAbelian_tilde q.2 q'.2)
+  Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm cx.hF.isElemAbelian_tilde q.2 q'.2)
 
 theorem Ut_sq (cx : Ctx15350 T Mc M V₁ V₂ t) (q : Ut T M V₁ Mc) : q * q = 1 := by
   apply Subtype.ext

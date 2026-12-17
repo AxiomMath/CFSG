@@ -4,6 +4,7 @@ public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L63
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T613.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T613.Free
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,9 +36,9 @@ theorem kOf_apply_inf_centralizer
         _ = Subgroup.zpowers a := inf_normalizer_eq_zpowers h hS ha ha1 hJ
     rw [h.inf_eq_bot_of_ne_E1 hEa hEb hne] at h1
     exact h1.trans bot_le
-  have h1 := kOf_inf_centralizer_eq_kOf_of_free (h.kSetting_apply ha ha1) (kDown_eq_bot h ha ha1)
+  have h1 := kOf_inf_centralizer_eq_kOf_of_free (h.kSetting_apply ha ha1) (Counterexample.kDown_apply h ha ha1)
     hbA hfree
-  rw [← h.isFunctor.inf_centralizer_eq_thetaOf ha ha1 hbA, ← centralizer_zpowers_eq_singleton b]
+  rw [← h.isFunctor.inf_centralizer_eq_thetaOf ha ha1 hbA, ← centralizer_zpowers_om b]
   exact h1
 
 theorem kOf_apply_balance
@@ -89,7 +90,7 @@ theorem kOf_thetaOf_sup
     kOf (thetaOf θ (Subgroup.zpowers a ⊔ Subgroup.zpowers b)) =
       thetaOf θ (Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
   rw [← kOf_apply_inf_centralizer h hS ha ha1 hb hb1 hne, kOf_apply_eq h hS ha ha1,
-    ← centralizer_zpowers_eq_singleton b,
+    ← centralizer_zpowers_om b,
     h.isFunctor.inf_centralizer_eq_thetaOf ha ha1 (h.zpowers_mem_E1 hb hb1).1]
 
 theorem kOf_thetaOf_plane
@@ -104,7 +105,7 @@ theorem kOf_thetaOf_plane
     rw [hB.2, h.card_zpowers haA ha1'] at h1
     have : p < p ^ 2 := by nlinarith [h.prime.one_lt]
     omega
-  obtain ⟨b, hbB, hbna⟩ := IsConcreteLE.not_le_iff_exists.mp hlt
+  obtain ⟨b, hbB, hbna⟩ := not_le_iff_exists_mem_notMem.mp hlt
   have hb1 : b ≠ 1 := fun h' => hbna (h' ▸ one_mem _)
   have hbA : b ∈ A := hB.1 hbB
   have hne : Subgroup.zpowers a ≠ Subgroup.zpowers b := fun heq =>
@@ -119,7 +120,7 @@ theorem kOf_thetaOf_plane
 theorem isDirectProduct_lcal
     (h : Counterexample p A θ) (hS : sSet p A θ 1 = ∅) {a : G}
     (ha : a ∈ A) (ha1 : a ≠ 1) : IsDirectProduct (lcal (θ a)) (θ a) := by
-  have := isDirectProduct_lcal_kOf (sol_eq_bot h ha ha1)
+  have := isDirectProduct_lcal_kOf (L68.sol_apply h ha ha1)
   rwa [kOf_apply_eq h hS ha ha1] at this
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T613

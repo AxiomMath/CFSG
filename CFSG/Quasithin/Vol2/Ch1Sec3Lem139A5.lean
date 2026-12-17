@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -55,17 +56,13 @@ theorem card_E0 : Nat.card E0 = 4 := by
   rw [Nat.card_eq_of_bijective f hf, Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-theorem card_A5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem exists_conj_E0 {E : Subgroup ↥(alternatingGroup (Fin 5))} (hE : Nat.card E = 4) :
     ∃ g : ↥(alternatingGroup (Fin 5)), E.map (MulAut.conj g).toMonoidHom = E0 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hidx : ∀ H : Subgroup ↥(alternatingGroup (Fin 5)), Nat.card H = 4 → ¬ 2 ∣ H.index := by
     intro H hH h2
     have h := H.card_mul_index
-    rw [hH, card_A5] at h
+    rw [hH, card_alternatingGroup_fin_five] at h
     omega
   have hp : ∀ H : Subgroup ↥(alternatingGroup (Fin 5)), Nat.card H = 4 → IsPGroup 2 H := fun H hH =>
     IsPGroup.of_card (n := 2) (by rw [hH]; norm_num)

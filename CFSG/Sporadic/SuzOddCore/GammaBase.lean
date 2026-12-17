@@ -4,6 +4,7 @@ public import CFSG.Sporadic.SuzOddCore.CertChain
 public import CFSG.Sporadic.FischerOddCore.RefineSpec
 public import CFSG.Sporadic.SuzOddCore.GammaStageInputs
 public import CFSG.Sporadic.SuzOddCore.GraphPerms
+import Certificates.Kernel.Sporadic.OddCore.Suz2295
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem rep_strongWord {w : List ℤ} (hw : lettersOK 10 w = true) :
 
 theorem rep_zArr :
     Rep 22880 zArr suzZ :=
-  rep_powArr (rep_strongWord graphArrays_check.2.2.2.2.2.2.2.2.1) _
+  rep_powArr (rep_strongWord CertificateChecks.KernelSpor.OddCore.facts2295.2.2.2.2.2.2.2.2.1) _
 
 theorem mem_deltaOf
     (i : Fin 22880) : (i : ℕ) ∈ deltaOf zArr ↔ i ∈ suzDeltaΩ := by

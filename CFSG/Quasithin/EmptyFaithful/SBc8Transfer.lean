@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,49 +10,6 @@ namespace CFSG.Quasithin
 namespace SBc8
 
 section Averaging
-
-private theorem exists_coboundary_of_odd_index {X A : Type} [Group X] [Finite X] [Group A]
-    [Finite A] (hAc : ∀ a b : A, a * b = b * a) (hA2 : IsPGroup 2 A) (act : X → A →* A)
-    {P : Subgroup X} (hodd : ¬ 2 ∣ P.index) (δ : X → A)
-    (hδ : ∀ x y : X, δ (x * y) = act x (δ y) * δ x) (hP : ∀ p ∈ P, δ p = 1) :
-    ∃ m : A, ∀ x : X, δ x = act x m * m⁻¹ := by
-  classical
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA2
-  have hcop : (Nat.card A).Coprime P.index := by
-    rw [hk]
-    exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd).pow_left k
-  let _ : CommGroup A := { ‹Group A› with mul_comm := hAc }
-  have : Fintype (X ⧸ P) := Fintype.ofFinite _
-  have hcard : Fintype.card (X ⧸ P) = P.index := by
-    rw [Subgroup.index_eq_card, Nat.card_eq_fintype_card]
-  have hcoset : ∀ x p : X, p ∈ P → δ (x * p) = δ x := fun x p hp => by
-    rw [hδ, hP p hp, map_one, one_mul]
-  have hperm : ∀ g : X, ∏ i : X ⧸ P, δ (g * i.out) = ∏ i : X ⧸ P, δ i.out := by
-    intro g
-    have h1 : ∀ i : X ⧸ P, δ (g * i.out) = δ (g • i).out := fun i => by
-      have hq : (QuotientGroup.mk (g • i).out : X ⧸ P) = QuotientGroup.mk (g * i.out) := by
-        rw [QuotientGroup.out_eq', ← smul_eq_mul, MulAction.Quotient.mk_smul_out]
-      calc δ (g * i.out)
-          = δ ((g • i).out * ((g • i).out⁻¹ * (g * i.out))) := by rw [mul_inv_cancel_left]
-        _ = δ (g • i).out := hcoset _ _ (QuotientGroup.eq.mp hq)
-    simp_rw [h1]
-    exact Equiv.prod_comp (MulAction.toPerm g) (fun i : X ⧸ P => δ i.out)
-  set m₀ : A := ∏ i : X ⧸ P, δ i.out with hm₀
-  have hconj : ∀ g : X, act g m₀ * δ g ^ P.index = m₀ := by
-    intro g
-    have h2 : act g m₀ = ∏ i : X ⧸ P, (δ (g * i.out) * (δ g)⁻¹) := by
-      rw [hm₀, map_prod]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      rw [hδ g i.out, mul_inv_cancel_right]
-    rw [h2, Finset.prod_mul_distrib, hperm g, Finset.prod_const, Finset.card_univ, hcard, inv_pow,
-      inv_mul_cancel_right]
-  obtain ⟨m, hm⟩ := (powCoprime hcop).surjective m₀⁻¹
-  rw [powCoprime_apply] at hm
-  refine ⟨m, fun x => (powCoprime hcop).injective ?_⟩
-  have h3 : (act x m * m⁻¹) ^ P.index = (act x m₀)⁻¹ * m₀ := by
-    rw [mul_pow, inv_pow, ← map_pow, hm, map_inv, inv_inv]
-  rw [powCoprime_apply, powCoprime_apply, h3]
-  exact eq_inv_mul_of_mul_eq (hconj x)
 
 end Averaging
 

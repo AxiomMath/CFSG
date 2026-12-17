@@ -42,13 +42,13 @@ theorem minPar_of_lemma {L M₀ A L₀ T₀ : Subgroup Γ} (hM₀L : M₀ < L)
   have hRT₀ : R ⊓ L₀ ≤ T₀ := by
     refine Nine.le_of_isSylowOf_of_normal hT₀ (hR2.to_le inf_le_left) inf_le_right ?_
     intro x hx
-    apply mem_normalizer_of_conjSub_eq
-    rw [conjSub_inf, conjSub_eq_of_mem_normalizer (hL₀n hx), conjSub_self_of_mem hx]
+    apply FourOneTools.mem_normalizer_of_conjSub_eq
+    rw [E2.E22N.plumb_conj_inf, conjSub_eq_of_mem_normalizer (hL₀n hx), conjSub_self_of_mem hx]
   have hDed : ∀ X : Subgroup Γ, T₀ ≤ X → X ≤ L₀ → X ⊔ R = L → X = L₀ := by
     intro X hTX hXL hXR
     refine le_antisymm hXL fun y hy' => ?_
     have hyL : y ∈ X ⊔ R := hXR ▸ hL₀L hy'
-    obtain ⟨x, hx, r, hr, rfl⟩ := (mem_sup_iff_of_le_normalizer (hXL.trans hL₀n)).1 hyL
+    obtain ⟨x, hx, r, hr, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (hXL.trans hL₀n)).1 hyL
     have hrL₀ : r ∈ L₀ := by
       have := L₀.mul_mem (L₀.inv_mem (hXL hx)) hy'
       simpa using this
@@ -103,7 +103,7 @@ theorem exists_not_centralizes {P T M L L₀ T₀ : Subgroup (MulAut V)} (hT : I
   intro x hx
   have hx' := hx
   rw [hL] at hx'
-  obtain ⟨k, hk, r, hr, rfl⟩ := (mem_sup_iff_of_le_normalizer (hL₀L.trans hRn)).1 hx'
+  obtain ⟨k, hk, r, hr, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (hL₀L.trans hRn)).1 hx'
   rw [mem_conjSub_iff]
   refine hcen ⟨?_, fun z hz => ?_⟩
   · exact P.mul_mem (P.mul_mem (P.inv_mem hhP) (hLP hx)) hhP

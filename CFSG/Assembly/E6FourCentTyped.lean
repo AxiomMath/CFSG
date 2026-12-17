@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.E6FourCentRoots
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -27,8 +28,6 @@ private lemma dualLin_single (u : List ℤ) (p : Fin Tag.E6.rank) :
     rw [Pi.single_apply, ite_eq_right hb, zero_mul]
   · intro hp
     exact absurd (Finset.mem_univ p) hp
-
-private lemma e6rank_eq : Tag.E6.rank = 6 := by decide
 
 private lemma dualLin_ne_zero (u : List ℤ) (hlen : u.length = 6)
     (h : u.any (fun z => z != 0) = true) : dualLin u ≠ 0 := by
@@ -61,7 +60,7 @@ private lemma dualLin_qvec (u : List ℤ) {k : ℕ} (hk : k < 72) :
     dualLin u (qvec (e6RootVec k)) = (dotI (rt k) u : ℚ) := by
   rw [dualLin_apply]
   simp only [qvec]
-  rw [rt_eq_ofFn hk, dotI_ofFn]
+  rw [rt_ofFn_priv hk, dotI_ofFn]
   push_cast
   rfl
 
@@ -79,7 +78,7 @@ private lemma finrank_ker_dual_six (φ : (Fin Tag.E6.rank → ℚ) →ₗ[ℚ] �
     Module.finrank ℚ (LinearMap.ker φ) = 5 := by
   have h := finrank_ker_dual φ hφ
   have hV : Module.finrank ℚ (Fin Tag.E6.rank → ℚ) = 6 := by
-    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, e6rank_eq]
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, StandardType.NTPlane.rank_e6]
   omega
 
 private lemma finrank_ker_inf_add_one {V : Type*} [AddCommGroup V] [Module ℚ V]
@@ -208,13 +207,6 @@ private lemma e6MaskRoots_ncard (c : ℕ) : (e6MaskRoots c).ncard = popc c := by
     simp only [List.mem_toFinset, List.mem_filter, List.mem_range, Finset.mem_filter,
       Finset.mem_range, decide_eq_true_eq]
   rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injOn hinj, hcard]
-
-private lemma lt_of_testBit {c k : ℕ} (hc : c < 2 ^ 72) (h : c.testBit k = true) : k < 72 := by
-  by_contra hk
-  have hk' : 72 ≤ k := by omega
-  have h1 : 2 ^ k ≤ c := Nat.ge_two_pow_of_testBit h
-  have h2 : 2 ^ 72 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk'
-  omega
 
 private lemma dualOK_spec {gs ds : List (List ℤ)} (h : dualOK gs ds = true)
     {i j : ℕ} (hi : i < gs.length) (hj : j < ds.length) :
@@ -364,7 +356,7 @@ theorem e6Four_a5_rank_card {c : ℕ} (hc : c < 2 ^ 72) (hp : popc c = 30)
       le_compRank_of_dual (c := c)
         (g := ![e.g1, e.g2, e.g3, e.g4, e.g5])
         (d := ![e.d1, e.d2, e.d3, e.d4, e.d5])
-        (fun i => lt_of_testBit hc (hgb i)) hgb hdual5
+        (fun i => cbK_lt72 hc (hgb i)) hgb hdual5
     exact ⟨le_antisymm hle hge, hcard⟩
   · omega
 
@@ -380,8 +372,8 @@ theorem e6Four_d4_rank_card {c : ℕ} (hc : c < 2 ^ 72) (hp : popc c = 24)
     have hpq : e.p < 6 ∧ e.q < 6 := by
       have := (List.all_eq_true.mp d4Tab_pq_bound) e he
       exact of_decide_eq_true this
-    have hp6 : e.p < Tag.E6.rank := by rw [e6rank_eq]; exact hpq.1
-    have hq6 : e.q < Tag.E6.rank := by rw [e6rank_eq]; exact hpq.2
+    have hp6 : e.p < Tag.E6.rank := by rw [StandardType.NTPlane.rank_e6]; exact hpq.1
+    have hq6 : e.q < Tag.E6.rank := by rw [StandardType.NTPlane.rank_e6]; exact hpq.2
     have hφ : dualLin e.u1 ≠ 0 :=
       dualLin_ne_zero_of_minor e.u1 e.u2 ⟨e.p, hp6⟩ ⟨e.q, hq6⟩ hminor
     let x : Fin Tag.E6.rank → ℚ :=
@@ -444,7 +436,7 @@ theorem e6Four_d4_rank_card {c : ℕ} (hc : c < 2 ^ 72) (hp : popc c = 24)
       le_compRank_of_dual (c := c)
         (g := ![e.g1, e.g2, e.g3, e.g4])
         (d := ![e.d1, e.d2, e.d3, e.d4])
-        (fun i => lt_of_testBit hc (hgb i)) hgb hdual4
+        (fun i => cbK_lt72 hc (hgb i)) hgb hdual4
     exact ⟨le_antisymm hle hge, hcard⟩
 
 end CFSG.Assembly

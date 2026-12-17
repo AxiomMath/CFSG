@@ -1,18 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixSModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
 namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.LocalAnalysis.ComponentInitial
-
-theorem card_sup_eq_mul_of_le_normalizer_sixS {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ normalizer (A : Set X)) (hinf : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h := card_sup_mul_card_inf_of_le_normalizer_sOne hB
-  rwa [hinf, Subgroup.card_bot, mul_one] at h
 
 variable {n : ℕ} {K : Type*} [Field K]
 
@@ -27,7 +23,7 @@ theorem card_jGroup_sixS (hK : Nat.card K = 2) {a b : Fin n} (hab : a ≠ b)
     {S : Finset (Fin n)} (haS : a ∉ S) (hbS : b ∉ S) :
     Nat.card (pointRadOn (K := K) a (insert b S) ⊔ pointRadOn b S : Subgroup _) =
       2 ^ (S.card + 1) * 2 ^ S.card := by
-  rw [card_sup_eq_mul_of_le_normalizer_sixS (pointRadOn_le_normalizer_insert_sixS hab haS)
+  rw [inv_card_sup (pointRadOn_le_normalizer_insert_sixS hab haS)
     (pointRadOn_inf_pointRadOn_eq_bot_sixS hK hab _ _), card_pointRadOn hK a (by simp [hab, haS]),
     card_pointRadOn hK b hbS, Finset.card_insert_of_notMem hbS]
 
@@ -46,7 +42,7 @@ theorem card_fGroup_sixS (hK : Nat.card K = 2) {d₁ d₂ d₃ : Fin n} (h12 : d
       normalizer (pointRadOn (K := K) d₁ {d₂, d₃} : Set (LinearFlag.projectiveSL n K)) :=
     (pointRadOn_le_blockSL d₂ _).trans
       (blockSL_le_normalizer_pointRadOn_sixS (by simp [h12, h13]) subset_rfl)
-  rw [card_sup_eq_mul_of_le_normalizer_sixS hN (pointRadOn_inf_pointRadOn_eq_bot_sixS hK h12 _ _),
+  rw [inv_card_sup hN (pointRadOn_inf_pointRadOn_eq_bot_sixS hK h12 _ _),
     card_pointRadOn hK d₁ (by simp [h12, h13]), card_pointRadOn hK d₂ (by simp [h23]),
     Finset.card_pair h23, Finset.card_singleton]
   norm_num
@@ -76,7 +72,7 @@ theorem card_unitriangular_sixS (hK : Nat.card K = 2) {a b d₁ d₂ d₃ : Fin 
     rw [eq_bot_iff]
     refine le_trans (inf_le_inf_left _ hle) ?_
     rw [pointRadOn_sup_inf_blockSL_eq_bot_sixS hK hab haS haS hbS]
-  rw [card_sup_eq_mul_of_le_normalizer_sixS hN hinf, card_jGroup_sixS hK hab haS hbS, hS3,
+  rw [inv_card_sup hN hinf, card_jGroup_sixS hK hab haS hbS, hS3,
     card_fGroup_sixS hK h12 h13 h23]
   norm_num
 

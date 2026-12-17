@@ -128,11 +128,11 @@ theorem E6QTwo.endLabel_cases
     obtain ⟨ht, -⟩ := h
     refine Or.inr (Or.inl ⟨_, _, 7, _, _, GGTBTorRowAt.e7 ht ?_, Or.inr ?_⟩)
     · norm_num
-    · exact not_dvd_51840_of_gt (by rw [card_coxeterE7_group]; norm_num)
+    · exact not_dvd_51840_of_gt (by rw [OrthF3.ct_od2_card_coxeterE7]; norm_num)
   ·
     obtain ⟨ht, -⟩ := h
     refine Or.inr (Or.inl ⟨_, _, 8, _, _, GGTBTorRowAt.e8Three ht rfl, Or.inr ?_⟩)
-    exact not_dvd_51840_of_gt (by rw [card_coxeterE8_group]; norm_num)
+    exact not_dvd_51840_of_gt (by rw [OrthF3.ct_od2_card_coxeterE8]; norm_num)
   ·
     obtain ⟨ht, -⟩ := h
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨ht, rfl, by norm_num⟩)))

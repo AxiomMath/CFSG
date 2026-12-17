@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx43
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -54,7 +56,7 @@ theorem t_comm_w (_hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
     t * w = w * t := by
   have hmem : t * w * t⁻¹ ∈ Nh S h ⊓ Wsub S U :=
     Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht hwD) (inv_mem ht), hs.W_normS ht.1 hwW⟩
-  rw [hD₀, Basic.mem_zpowers_of_sq' hw2] at hmem
+  rw [hD₀, mem_zpowers_iff_of_mul_self hw2] at hmem
   rcases hmem with h1 | h1
   · exfalso
     apply hw1

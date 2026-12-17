@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdL316X
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4L2Inv
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdEven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -206,21 +207,6 @@ theorem orderOf_tbar {ζ : Fˣ} (hζ : orderOf ζ = 8) :
   · rw [← QuotientGroup.mk_pow, diagTwo_pow, QuotientGroup.eq_one_iff]
     exact hcen4
 
-theorem map_mem_normalizer {A B : Type*} [Group A] [Group B] (ι : A →* B)
-    {R : Subgroup A} {y : A} (hy : y ∈ normalizer (R : Set A)) :
-    ι y ∈ normalizer ((R.map ι : Subgroup B) : Set B) := by
-  rw [mem_normalizer_iff]
-  intro b
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨y * r * y⁻¹, (mem_normalizer_iff.mp hy r).mp hr, by rw [map_mul, map_mul, map_inv]⟩
-  · rintro ⟨r, hr, hrb⟩
-    refine ⟨y⁻¹ * r * y, ?_, ?_⟩
-    · have := (mem_normalizer_iff.mp (inv_mem hy) r).mp hr
-      rwa [inv_inv] at this
-    · rw [map_mul, map_mul, map_inv, hrb]
-      group
-
 variable {H : Type} [Group H] [Finite H]
 
 theorem l316Row : L316Row := by
@@ -240,7 +226,7 @@ theorem l316Row : L316Row := by
         have := c.one_le; omega))
     omega
   have hp5 : c.p = 5 := by rw [← hq, hf1, pow_one]
-  obtain ⟨-, F', _, _, hF', ⟨φ'⟩⟩ := OddClassSelector.statedClassicalModel_of_lieModel_psl hG
+  obtain ⟨-, F', _, _, hF', ⟨φ'⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hG
   have : Fintype F' := Fintype.ofFinite F'
   have hF'16 : Fintype.card F' = 16 := by rw [← Nat.card_eq_fintype_card, hF']; norm_num
   let θ : ↥(generalizedFitting H) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) F' :=

@@ -30,18 +30,6 @@ theorem isQuasisimple_commutator_statedSp (hK : Nat.card K = 2) {k : ℕ} (hk : 
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm
       (CFSG.LieType.Universal.Symplectic.isQuasisimple k K (by omega) (Or.inr (Or.inr ⟨hK, h⟩)))
 
-theorem center_ne_top_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    Subgroup.center Q ≠ ⊤ := by
-  intro htop
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H x =>
-    induction b using QuotientGroup.induction_on with
-    | H y =>
-      have hx : x ∈ Subgroup.center Q := htop ▸ Subgroup.mem_top x
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (Subgroup.mem_center_iff.mp hx y)]
-
 theorem le_center_of_normal_of_card_le_two {G : Type*} [Group G] {C : Subgroup G} [C.Normal]
     [Finite C] (hC : Nat.card C ≤ 2) : C ≤ Subgroup.center G := by
   intro c hc
@@ -120,7 +108,7 @@ theorem eq_one_of_commute_commutator_statedSp_two (hK : Nat.card K = 2) {y : Sta
     rwa [← Subgroup.index, hidx] at h
   have hCZ := le_center_of_normal_of_card_le_two hCcard
   have hyZ := hCZ hyC
-  rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hyZ
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hyZ
   exact hyZ
 
 theorem eq_one_of_commute_commutator_statedSp (hK : Nat.card K = 2) {k : ℕ} (hk : 2 ≤ k)
@@ -133,7 +121,7 @@ theorem eq_one_of_commute_commutator_statedSp (hK : Nat.card K = 2) {k : ℕ} (h
       rw [Subgroup.mem_center_iff]
       intro g
       exact (hy g (by rw [hperf.commutator_eq_top]; exact Subgroup.mem_top g)).symm
-    rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hyZ
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hyZ
     exact hyZ
 
 section Transport

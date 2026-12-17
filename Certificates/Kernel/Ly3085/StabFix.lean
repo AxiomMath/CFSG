@@ -6,6 +6,10 @@ public import Certificates.Kernel.Ly3085.HEnum
 public import Certificates.Kernel.Ly3085.Omega.HFix
 public import Certificates.Kernel.Ly3085.O2Count
 public import Certificates.Kernel.Ly3085.O34Count
+import CFSG.Certificates.Kernel.LyOmega.SoundC1
+import CFSG.Certificates.Kernel.LyOmega.SoundCNode
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
+import CFSG.Certificates.Kernel.LyOmega.SoundSpread
 
 public section
 
@@ -71,20 +75,18 @@ theorem pairOp_fix
   rw [mem_stabilizer_iff]
   exact Prod.ext hb hi
 
-theorem letB_app (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by cases v <;> rfl
-
 theorem n2_facts
     (hseed : LySeed) : LCanon 12 7 111 CFSG.KD.LyOm.N2 ∧
     (mat hseed (gRep hseed 2) * lyU)ᵀ = firstCols (blkM (bMul CFSG.KD.LyOm.BC CFSG.KD.LyOm.UT2 CFSG.KD.LyOm.T)) *
       (blkM CFSG.KD.LyOm.N2 * TIm) := by
-  obtain ⟨cN, -⟩ := spreadB_sound CFSG.KD.LyO2.consts (getRec_lt _ _ _) (o2_fields 0 (by
+  obtain ⟨cN, -⟩ := SSp.spreadB_sound CFSG.KD.LyO2.consts (getRec_lt _ _ _) (o2_fields 0 (by
     rw [CFSG.KD.LyO2.n_eq]
     norm_num))
   have cN' : LCanon 12 7 111 CFSG.KD.LyOm.N2 := cN
   obtain ⟨cUT, eUT, -⟩ := rep2 hseed
   have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
   have b1 := bmul cUT cT
-  have hs := sameSpan_sound hBC cN' b1.1 CFSG.KD.LyOm.root2
+  have hs := MC.sameSpan_sound hBC cN' b1.1 CFSG.KD.LyOm.root2
   refine ⟨cN', ?_⟩
   have e1 : bigM CFSG.KD.LyOm.T * TIm = 1 := t_facts.1
   rw [← Matrix.mul_assoc, ← hs, b1.2, eUT, Matrix.mul_assoc, e1, Matrix.mul_one]
@@ -100,7 +102,7 @@ theorem wh2_fix
     exact congrArg LySp.mk (rs_eq_of_right_inv (rowU_rinv hseed (gRep hseed 2)) eN)
   unfold CFSG.KD.LyOm.fixSpan at h
   obtain ⟨cY, eY⟩ := bword_facts hseed w CFSG.KD.LyOm.N2 hw cN
-  have hs := sameSpan_sound hBC cN cY h
+  have hs := MC.sameSpan_sound hBC cN cY h
   rw [eY] at hs
   have epw := (pw_facts hseed w hw).2
   refine pairOp_fix hseed (by rw [beta_rep2 hseed]; exact beta2_fixed hseed _) ?_
@@ -131,7 +133,7 @@ theorem whc_fix
   have cP := fvld_canon hP.1
   have cJ := fvld_canon hP.2.1
   have eP : bigM (PI c0) * bigM (PJ c0) = 1 := by
-    rw [← (fmul cP cJ).2, beq_eq hP.2.2, one_facts.2]
+    rw [← (fmul cP cJ).2, Nat.eq_of_beq_eq_true hP.2.2, one_facts.2]
   have eP' : bigM (PJ c0) * bigM (PI c0) = 1 := mul_comm_one eP
   have hsp : imOp (gRep hseed c • opE) = ⟨rs (N * bigM (PJ c0) * TIm)⟩ := by
     rw [imOp_smul_opE hseed]
@@ -140,7 +142,7 @@ theorem whc_fix
   have b1 := bmul cUT cT
   have b2 := bmul b1.1 cP
   unfold rootOK at hroot
-  have hs0 := sameSpanL_sound hBC hcan0.1 b2.1 hroot
+  have hs0 := MC.sameSpanL_sound hBC hcan0.1 b2.1 hroot
   rw [b2.2, b1.2, eUT] at hs0
   have eN : (mat hseed (gRep hseed c) * lyU)ᵀ = lastCols ((mat hseed (gRep hseed c) * lyU)ᵀ * Tm * bigM (PI c0)) *
       (N * bigM (PJ c0) * TIm) := by
@@ -155,11 +157,11 @@ theorem whc_fix
           rfl
   obtain ⟨Z, hZ⟩ := rinv_of_eq hseed _ eN
   unfold rootFix at hfix
-  rw [letB_app] at hfix
+  rw [CFSG.KS.SporSch.HNXP.letB_eq'] at hfix
   have y0 := bmul hcan0.1 cJ
   obtain ⟨cY1, eY1⟩ := bword_facts hseed w _ hw y0.1
   have y2 := bmul cY1 cP
-  have hs := sameSpanL_sound hBC hcan0.1 y2.1 hfix
+  have hs := MC.sameSpanL_sound hBC hcan0.1 y2.1 hfix
   rw [y2.2, eY1, y0.2] at hs
   set M := lastCols (N * bigM (PJ c0) * bigM (CFSG.KD.LyOm.PW w) * bigM (PI c0))
   have hs' : N * bigM (PJ c0) * bigM (CFSG.KD.LyOm.PW w) = M * N * bigM (PJ c0) := by
@@ -217,7 +219,7 @@ theorem f3_root (_hseed : LySeed) :
     LCanon 12 7 111 (getRec CFSG.KD.LyF3.KX 9324 0) ∧
       chartOf (getRec CFSG.KD.LyF3.PT 32 0) < CFSG.KD.LyF3.nc := by
   have hnc := CFSG.KD.LyF3.nc_eq
-  have hs := cNode_sound' hBC (GT := CFSG.KD.LyF3.GT) (WC := CFSG.KD.LyF3.WC)
+  have hs := CN.cNode_sound' hBC (GT := CFSG.KD.LyF3.GT) (WC := CFSG.KD.LyF3.WC)
     (nc := CFSG.KD.LyF3.nc) (i := 0)
     (fun s hs c hc c' hc' => by
       have h1 : c = 0 := by omega
@@ -228,7 +230,7 @@ theorem f3_root (_hseed : LySeed) :
       rw [e3] at this
       simpa using fvld_canon this.1)
     (fun e c hec hc => absurd hc (by omega)) (fun j hj => absurd hj (Nat.not_lt_zero _))
-    (cRange_sound CFSG.KD.LyF3.f30 0 (by change 64 * 0 ≤ 0; omega)
+    (SC1.cRange_sound CFSG.KD.LyF3.f30 0 (by change 64 * 0 ≤ 0; omega)
       (by change 0 < 64 * (0 + 1); omega) (by rw [CFSG.KD.LyF3.n_eq]; norm_num))
   exact ⟨hs.2.1, hs.1⟩
 
@@ -236,7 +238,7 @@ theorem f4_root (_hseed : LySeed) :
     LCanon 12 7 111 (getRec CFSG.KD.LyF4.KX 9324 0) ∧
       chartOf (getRec CFSG.KD.LyF4.PT 32 0) < CFSG.KD.LyF4.nc := by
   have hnc := CFSG.KD.LyF4.nc_eq
-  have hs := cNode_sound' hBC (GT := CFSG.KD.LyF4.GT) (WC := CFSG.KD.LyF4.WC)
+  have hs := CN.cNode_sound' hBC (GT := CFSG.KD.LyF4.GT) (WC := CFSG.KD.LyF4.WC)
     (nc := CFSG.KD.LyF4.nc) (i := 0)
     (fun s hs c hc c' hc' => by
       have h1 : c = 0 := by omega
@@ -247,7 +249,7 @@ theorem f4_root (_hseed : LySeed) :
       rw [e3] at this
       simpa using fvld_canon this.1)
     (fun e c hec hc => absurd hc (by omega)) (fun j hj => absurd hj (Nat.not_lt_zero _))
-    (cRange_sound (CFSG.KD.LyF4.leavesOK 0 (by norm_num)) 0 (by omega)
+    (SC1.cRange_sound (CFSG.KD.LyF4.leavesOK 0 (by norm_num)) 0 (by omega)
       (by omega) (by rw [CFSG.KD.LyF4.n_eq]; norm_num))
   exact ⟨hs.2.1, hs.1⟩
 

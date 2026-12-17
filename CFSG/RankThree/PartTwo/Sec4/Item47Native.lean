@@ -16,6 +16,8 @@ public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.Sporadic.SmallOddCore.McLAut
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.ON
+import CFSG.Shared.Sporadic.Mathieu.M24
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public section
 
@@ -36,10 +38,6 @@ theorem card_outer_J3 : Nat.card (Outer NativeSporadic.J3) ≤ 2 :=
 theorem card_outer_McL : Nat.card (Outer NativeSporadic.McL) ≤ 2 :=
   CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.SmallOddCore.mcl_outer_card_le
     CFSG.Sporadic.Schreier.mclPermEquiv
-
-theorem card_outer_HS : Nat.card (Outer NativeSporadic.HS) ≤ 2 :=
-  CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.SmallOddCore.hs_outer_card_le
-    CFSG.Sporadic.Schreier.hsPermEquiv
 
 theorem card_outer_Ru : Nat.card (Outer NativeSporadic.Ru) ≤ 2 :=
   CFSG.Sporadic.Schreier.outer_card_le_of_equiv
@@ -71,35 +69,26 @@ theorem card_mulAut_carrier_le_two_mul {s : TauCeti.SporadicName} (hs : s = .M22
 theorem center_carrier_M22_M24 {s : TauCeti.SporadicName} (hs : s = .M22 ∨ s = .M24) :
     Subgroup.center (NativeSporadic.Carrier s) = ⊥ := by
   rcases hs with rfl | rfl
-  · exact CFSG.Sporadic.Schreier.m22_center_eq_bot'
-  · exact CFSG.Sporadic.Schreier.m24_center_eq_bot'
-
-theorem center_eq_bot_of_isSimpleGroup_of_not_prime {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hY : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Y :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hY (Group.is_simple_iff_prime_card.mp inferInstance)
+  · exact Quasithin.H13.J4.center_M22
+  · exact Sec21.Item21Early2Proof.center_nativeM24_eq_bot
 
 theorem center_carrier_eq_bot_of_cover {s : TauCeti.SporadicName} (hs : s ∈ sporadicCovers46) :
     Subgroup.center (NativeSporadic.Carrier s) = ⊥ := by
   simp only [sporadicCovers46, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl
-  · exact CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  · exact Quasithin.H13.J4.center_M22
   · have := CFSG.Sporadic.J3.fam_j3_simplicity.2.2
     change Subgroup.center NativeSporadic.J3 = ⊥
-    exact center_eq_bot_of_isSimpleGroup_of_not_prime
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [CFSG.Sporadic.J3.card_J3]; norm_num)
   · have := CFSG.Sporadic.McL.fam_mcl_simplicity.2.2
     change Subgroup.center NativeSporadic.McL = ⊥
-    exact center_eq_bot_of_isSimpleGroup_of_not_prime
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
   · have := CFSG.Sporadic.ON.fam_on_simplicity.2.2
     change Subgroup.center NativeSporadic.ON = ⊥
-    exact center_eq_bot_of_isSimpleGroup_of_not_prime
-      (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
+      (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
 
 theorem card_outer_tits (X : Type) [Group X] (f : ℕ) (h : ReeTitsModel X .Tits 2 f) :
     Nat.card (Outer X) = 2 := by

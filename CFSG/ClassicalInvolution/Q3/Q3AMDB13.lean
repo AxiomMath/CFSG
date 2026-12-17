@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMDB10
 public import CFSG.ClassicalInvolution.Q3.Q3AMDB01
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,12 +21,6 @@ open scoped commutatorElement
 section Elementary
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_of_sq_eq_one_of_mem_odd {N : Subgroup G} (hN : Odd (Nat.card N)) {x : G}
-    (hx : x ∈ N) (hx2 : x * x = 1) : x = 1 := by
-  by_cases hx1 : x = 1
-  · exact hx1
-  · exact eq_one_of_isPGroup_of_mem_odd hN hx (isPGroup_zpowers_of_mul_self_eq_one hx2 hx1)
 
 theorem eq_of_commute_of_mul_mem_odd {N : Subgroup G} (hN : Odd (Nat.card N)) {a b : G}
     (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) (h : a * b ∈ N) : a = b := by

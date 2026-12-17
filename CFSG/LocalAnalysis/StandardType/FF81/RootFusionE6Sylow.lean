@@ -48,7 +48,7 @@ theorem exists_conj_mem_of_card_eq_mul {G : Type} [Group G] [Finite G] {C Q L : 
     exact h
   have hfacH : (Nat.card (Q ⊔ Subgroup.zpowers β : Subgroup G)).factorization 3 = 1 := by
     rw [hHcard, Nat.factorization_mul (by norm_num) (Nat.card_pos (α := ↥Q)).ne',
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hQ3, add_zero]
   have hβsyl : CFSG.ABGLocalTools.IsSylowOf 3 (Subgroup.zpowers β) (Q ⊔ Subgroup.zpowers β) :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_sup_right (by

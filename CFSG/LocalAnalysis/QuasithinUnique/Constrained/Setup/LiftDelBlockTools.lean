@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNatY
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,39 +54,10 @@ theorem eq_of_map_le_of_two_kernel {A : Type} [Group A] (f : G →* A) {LS B D :
   obtain ⟨k, hk⟩ := hker _ (hB hz) hf
   exact ⟨k, pow_mem_of_mul_two_elt hDn hx hz hd (by group) hk⟩
 
-theorem commutator_le_of_le_normalizer {A C : Subgroup G}
-    (h : C ≤ Subgroup.normalizer (A : Set G)) : ⁅A, C⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha c hc
-  have h1 : c * a⁻¹ * c⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 (h hc) a⁻¹).1 (A.inv_mem ha)
-  have : ⁅a, c⁆ = a * (c * a⁻¹ * c⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact A.mul_mem ha h1
-
-theorem le_normalizer_commutator (A C : Subgroup G) :
-    A ⊔ C ≤ Subgroup.normalizer ((⁅A, C⁆ : Subgroup G) : Set G) := by
-  have h : (⁅A, C⁆.subgroupOf (A ⊔ C)).Normal := inferInstance
-  have hle : ⁅A, C⁆ ≤ A ⊔ C := by
-    rw [Subgroup.commutator_le]
-    intro a ha c hc
-    have ha' : a ∈ A ⊔ C := Subgroup.mem_sup_left ha
-    have hc' : c ∈ A ⊔ C := Subgroup.mem_sup_right hc
-    rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha' hc')
-      (Subgroup.inv_mem _ ha')) (Subgroup.inv_mem _ hc')
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).1 h
-
 theorem normal_commutator_subgroupOf {A C : Subgroup G}
     (h : C ≤ Subgroup.normalizer (A : Set G)) : (⁅A, C⁆.subgroupOf A).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer (commutator_le_of_le_normalizer h)]
-  exact le_sup_left.trans (le_normalizer_commutator A C)
-
-theorem commutator_le_of_le_of_le {A B K : Subgroup G} (hA : A ≤ K) (hB : B ≤ K) : ⁅A, B⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha c hc
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hA ha) (hB hc))
-    (Subgroup.inv_mem _ (hA ha))) (Subgroup.inv_mem _ (hB hc))
+  rw [Subgroup.normal_subgroupOf_iff_le_normalizer (commutator_le_left_of_le_normalizer h)]
+  exact le_sup_left.trans (commutator_normalized A C)
 
 theorem perfect_commutator_le_mod {K P X N : Subgroup G} (hPK : P ≤ K) (hXK : X ≤ K)
     (hK : K ≤ Subgroup.normalizer (N : Set G)) (hP : ⁅P, P⁆ = P)
@@ -163,34 +137,18 @@ theorem conj_mem_modComm [V.Normal] {A : Subgroup (MulAut V)} {g : G}
 theorem le_normalizer_modComm [V.Normal] {A : Subgroup (MulAut V)} {K : Subgroup G}
     (h : autOn K V ≤ Subgroup.normalizer (A : Set (MulAut V))) :
     K ≤ Subgroup.normalizer ((modComm V A : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rintro _ ⟨x, hx, rfl⟩
   have hρ : MulAut.conjNormal (H := V) g ∈ autOn K V := by
     rw [autOn_eq_map_conjNormal]
     exact Subgroup.mem_map_of_mem _ hg
   exact conj_mem_modComm (h hρ) hx
 
-theorem conjNormal_eq_one_iff [V.Normal] {x : G} :
-    MulAut.conjNormal (H := V) x = 1 ↔ x ∈ Subgroup.centralizer (V : Set G) := by
-  constructor
-  · intro h
-    refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
-    have h2 := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h2
-    calc v * x = (x * v * x⁻¹) * x := by rw [h2]
-      _ = x * v := by group
-  · intro hc
-    ext v
-    rw [MulAut.conjNormal_apply, MulAut.one_apply]
-    have h := Subgroup.mem_centralizer_iff.mp hc v v.2
-    show x * v * x⁻¹ = v
-    rw [← h, mul_inv_cancel_right]
-
 theorem two_elt_of_conjNormal_eq_one [Finite G] [V.Normal] {LS : Subgroup G}
     (hker : LS ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 LS) {x : G} (hx : x ∈ LS)
     (h1 : MulAut.conjNormal (H := V) x = 1) : ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmem : x ∈ pCoreOf 2 LS := hker ▸ ⟨hx, conjNormal_eq_one_iff.1 h1⟩
+  have hmem : x ∈ pCoreOf 2 LS := hker ▸ ⟨hx, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff.1 h1⟩
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 LS ⟨x, hmem⟩
   exact ⟨k, congrArg Subtype.val hk⟩
 
@@ -225,23 +183,11 @@ end Rho
 
 section Simple
 
-theorem isSimpleGroup_alt_five : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
-
 end Simple
 
 section Normalizer
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_inf_of_le {A X Y : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G))
-    (hY : A ≤ Subgroup.normalizer (Y : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.1 (hX hx) y),
-    (Subgroup.mem_normalizer_iff.1 (hY hx) y)]
 
 end Normalizer
 

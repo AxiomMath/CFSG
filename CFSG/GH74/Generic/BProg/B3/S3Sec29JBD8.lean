@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29JBD7
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D8
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
 
 public section
 
@@ -25,7 +26,7 @@ theorem centralizes_diag_L (hKS : S3Sec29C.S16cKG) (h : Ctx29w G x K A B Q y y D
     ∀ d ∈ (S3Sec29D3.diagHom (S3.imgBar y J) gb hc).range, piC y e * d = d * piC y e := by
   subst hgb
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJ := S3Sec29D2.J_comp h
+  have hJ := S3Sec29Cw.J_comp h
   set JS := Jss y L with hJS
   set φ := S3Sec29D3.diagHom (S3.imgBar y J) (piC y g) hc with hφ
   have hBy := S3Sec29D2.B_le_centralizer_y h
@@ -150,7 +151,7 @@ theorem lemma298wL (hK31e : Kg31e G) (hK21d : Kg21d) (hKS : S3Sec29C.S16cKG) {x 
     (h297c : Q ⊓ ((R ⊓ Zstar (Jstar B J)) ⊔ zpowers y) = ⊥) (hMu : MuPkgL K A Q y L) :
     ¬ HasSL2Model (↥J ⧸ pPrimeCore 2 ↥J) Odd := by
   intro hsl
-  have hJ := S3Sec29D2.J_comp h
+  have hJ := S3Sec29Cw.J_comp h
   have hO := S3Sec29D2.obs52_of_sl2 h hsl
   have hBy := S3Sec29D2.B_le_centralizer_y h
   obtain ⟨hh, hhB0, hh1, hhN⟩ := S3Sec29D2.exists_B0_mem_normalizer h hO
@@ -182,7 +183,7 @@ theorem lemma298wL (hK31e : Kg31e G) (hK21d : Kg21d) (hKS : S3Sec29C.S16cKG) {x 
     rw [h295, Subgroup.mem_bot] at this
     exact hh1 this
   have hgen := S3Sec29D3.le_diag_sup hcc₀ hcc₁' (S3Sec29D5.isQuasisimple_imgBar hJ) hhN' hhne
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := S3Sec29D2.exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := Ctx29w.exists_E h
   have hEA : E ≤ A := hAE ▸ le_sup_left
   have hEcJ : E ≤ B ⊓ cSec J := by
     intro e he

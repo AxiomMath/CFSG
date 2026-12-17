@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp1Base
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafM23Transport
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -14,23 +15,13 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 set_option linter.unusedSectionVars false
 
 
-theorem center_genFittingFStar_eq_bot {Y : Type} [Group Y] [IsSimpleGroup ↥(genFittingFStar Y)]
-    (hnab : ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a) :
-    Subgroup.center ↥(genFittingFStar Y) = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(genFittingFStar Y)) with
-    h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top b) a)
-
 theorem leaf_m23 {n : ℕ} :
     NoTwinS n (fun F _ => CFSG.Blueprint.NativeSporadic.IsSporadic F .M23) := by
   intro Y _ _ R S t h _ hF
   have := h.core.simple
-  have hNn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hNn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   obtain ⟨ψ₀⟩ := hF
   have ψ : ↥(genFittingFStar Y) ≃* ↥CFSG.Blueprint.NativeSporadic.M23 := ψ₀
   have ht : orderOf t = 2 := h.core.datum.order

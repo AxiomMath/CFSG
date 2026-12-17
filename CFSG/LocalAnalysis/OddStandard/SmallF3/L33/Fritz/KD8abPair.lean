@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abSide3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -52,7 +53,7 @@ theorem w₁c_conj_E0 {e : X} (he : e ∈ S.E0 V.yi V.ki) : V.w₁c * e * V.w₁
   rcases V.w₁c_eq with h | h <;> rw [h]
   · exact V.w₁N_conj_E0 he
   · rw [show V.w₁N * V.yi * e * (V.w₁N * V.yi)⁻¹ = V.w₁N * (V.yi * e * V.yi⁻¹) * V.w₁N⁻¹ by
-      group, Sec7.conj_eq_of_comm (V.E0_comm V.yi_mem_E0 he), V.w₁N_conj_E0 he]
+      group, conj_of_comm (V.E0_comm V.yi_mem_E0 he), V.w₁N_conj_E0 he]
 
 theorem w₁c_conj_t : V.w₁c * t * V.w₁c⁻¹ = t * S.z := by
   rcases V.w₁c_eq with h | h <;> rw [h]

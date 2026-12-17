@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfFrame
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfOrth
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +31,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZM
     have h := mem_moveSpace.1 ha
     change x (PsM.get i).b = (PsM.get i).a + (PsM.get i).b
     rw [hb]
-    refine eq_of_add_eq_zero' ?_
+    refine eq_of_add_eq_zero_V ?_
     calc x (x (PsM.get i).a) + ((PsM.get i).a + x (PsM.get i).a)
         = x (x (PsM.get i).a) + x (PsM.get i).a + (PsM.get i).a := by abel
       _ = 0 := h

@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate442001
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameSylow
 public import CFSG.GH74.KGroups.ClassCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,7 +39,7 @@ theorem centralizer_QT0_le
     exact decide_eq_true (h t ((mem_elemsT QT0 QT0_valid.1 t).1 ht))
   rw [hT] at h2
   have h3 : a ∈ elemsT QT0 := by simpa using h2
-  exact mem_centerIn_iff.2 ⟨(mem_elemsT QT0 QT0_valid.1 a).1 h3, h⟩
+  exact sec5_mem_centerIn_iff.2 ⟨(mem_elemsT QT0 QT0_valid.1 a).1 h3, h⟩
 
 theorem wordW_mem {M : Type*} [Group M] {H : Subgroup M} {gs : List M} (hgs : ∀ s ∈ gs, s ∈ H)
     (w : List ℕ) : Certificates.OmegaT0.wordW gs w ∈ H := by
@@ -166,9 +167,6 @@ theorem ncard_conjSet_of_orbTr_aux {M : Type*} [Group M] [DecidableEq M] (cd : M
     · exact hO x
   rw [heq, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd, hk]
 
-theorem QP45_eq_closure : QP45.originalSubgroup = Subgroup.closure {s | s ∈ [x45, y45]} := by
-  rw [QP45, certificate_originalSubgroup, tab_eq, tab_eq]
-
 theorem forall_treeL {M : Type*} [One M] (P : M → Prop) (f : M → M → M) (a : M) (gs : List M)
     (ha : P a) (hf : ∀ k x, P x → P (f (gs.getD k 1) x)) (ps : List (ℕ × ℕ)) :
     ∀ x ∈ Certificates.OmegaT0.treeL f a gs ps, P x := by
@@ -252,13 +250,6 @@ theorem closure_sub_of_mul_mem {M : Type*} [Group M] (gs L : List M) (h1 : (1 : 
   intro g hg
   have := hP g hg 1 h1
   rwa [mul_one] at this
-
-theorem getD_mem_closureW {M : Type*} [Group M] (gs : List M) (k : ℕ) :
-    gs.getD k 1 ∈ Subgroup.closure {s | s ∈ gs} := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : gs[k]? with
-  | none => rw [Option.getD_none]; exact Subgroup.one_mem _
-  | some s => rw [Option.getD_some]; exact Subgroup.subset_closure (List.mem_of_getElem? h)
 
 theorem ncard_conjSet_of_orbTr {M : Type*} [Group M] [DecidableEq M] (cd : M → ℕ) (gs : List M)
     (r : M) (ps : List (ℕ × ℕ)) (ts : List (List ℕ)) (k : ℕ)
@@ -357,7 +348,7 @@ theorem exists_cover {p : P45}
     omega
   have hP : IsPGroup 2 (Subgroup.zpowers p) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h2, pow_one])
-  obtain ⟨Q, hQ, hle⟩ := exists_isSylow2Of_ge hP (Subgroup.zpowers_le.2 hp)
+  obtain ⟨Q, hQ, hle⟩ := sec68_exists_sylow_ge hP (Subgroup.zpowers_le.2 hp)
   obtain ⟨a, ha, hmem⟩ := IsSylow2Of.exists_conj_mem isSylow2Of_QT0 hQ
   have ht : a⁻¹ * p * a ∈ Certificates.OmegaT0.t0L () :=
     (t0L_spec.1 _).2 ((hmem p).1 (hle (Subgroup.mem_zpowers p)))

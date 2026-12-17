@@ -15,11 +15,6 @@ noncomputable def quotCenterEquiv {A Ks : Type} [Group A] [Group Ks] (e : A ≃*
     (A ⧸ Subgroup.center A) ≃* (Ks ⧸ Subgroup.center Ks) :=
   QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
 
-theorem lieModel_quot_of_equiv {A Ks : Type} [Group A] [Group Ks] (e : A ≃* Ks)
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel (Ks ⧸ Subgroup.center Ks) t n p f) :
-    LieModel (A ⧸ Subgroup.center A) t n p f :=
-  LieModel.of_mulEquiv (quotCenterEquiv e).symm h
-
 theorem one_le_of_classical {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
     (h : StatedClassicalModel X t n p f) : 1 ≤ f := h.1.2.1
 
@@ -40,41 +35,41 @@ theorem fourList_target (e : A ≃* Ks) (hq : CFSG.IsQuasisimple A) (hl : IsF918
       h52 | ⟨h7, -⟩ | h22 | ⟨-, hZ, ⟨e'⟩⟩
   ·
     have h' : StatedClassicalModel (A ⧸ Subgroup.center A) .PSL 2 2 n :=
-      (LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h)
+      (LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h)
     exact Or.inl ⟨n, one_le_of_classical h', Or.inl h'⟩
   ·
     have h' : StatedClassicalModel (A ⧸ Subgroup.center A) .PSU 3 2 n :=
-      (LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h)
+      (LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h)
     exact Or.inl ⟨n, one_le_of_classical h', Or.inr (Or.inr (Or.inl h'))⟩
   ·
     have h' : SuzukiModel (A ⧸ Subgroup.center A) 2 n :=
-      (LieModel.twistedB2_iff.1 (lieModel_quot_of_equiv e h)).2
+      (LieModel.twistedB2_iff.1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h)).2
     exact Or.inl ⟨n, one_le_of_suzuki h', Or.inr (Or.inl h')⟩
   ·
     have h' : StatedClassicalModel (A ⧸ Subgroup.center A) .PSL 3 2 n :=
-      (LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h)
+      (LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h)
     exact Or.inl ⟨n, one_le_of_classical h', Or.inr (Or.inr (Or.inr (Or.inl h')))⟩
   ·
     exact Or.inl ⟨1, le_rfl, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       ⟨rfl, ⟨(quotCenterEquiv e).trans h6.some⟩⟩)))))⟩
   ·
     have h' : StatedClassicalModel (A ⧸ Subgroup.center A) .PSp 2 2 n :=
-      (LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h)
+      (LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h)
     exact Or.inl ⟨n, one_le_of_classical h', Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h'))))⟩
   ·
     have h' : StatedClassicalModel (A ⧸ Subgroup.center A) .PSU 3 3 1 :=
-      (LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h33)
+      (LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h33)
     exact Or.inl ⟨1, le_rfl, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       ⟨rfl, h'⟩))))))⟩
   ·
     have h' : ChevalleyExceptionalModel (A ⧸ Subgroup.center A) .G2 2 n :=
-      ((LieModel.chevalleyExceptional_iff (by decide)).1 (lieModel_quot_of_equiv e h)).2
+      ((LieModel.chevalleyExceptional_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h)).2
     exact Or.inl ⟨n, by omega, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h'))))))⟩
   ·
-    exact Or.inr (Or.inl ((LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h42)))
+    exact Or.inr (Or.inl ((LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h42)))
   ·
     exact Or.inr (Or.inr (Or.inl
-      ((LieModel.classical_iff (by decide)).1 (lieModel_quot_of_equiv e h52))))
+      ((LieModel.classical_iff (by decide)).1 (StandardType.ggLieModel_centerQuot_of_mulEquiv e h52))))
   ·
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨(quotCenterEquiv e).trans h7.some⟩)))
   ·

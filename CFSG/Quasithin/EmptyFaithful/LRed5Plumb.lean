@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.LRed5Quot
 public import CFSG.Quasithin.EmptyFaithful.LRed5Simple
 public import CFSG.Quasithin.EmptyFaithful.F918C18
 public import CFSG.Quasithin.Background.A3StructureListNative
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -162,11 +166,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_sl3_zmod : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Nat.card_congr (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toEquiv]
-  rw [card_statedSL_three1527d, Nat.card_zmod]
-  norm_num
-
 theorem false_of_isFFModule_simple
     (h56 : AsB56) {T M : Subgroup G} (S : Setting146 G T M)
     (c19 : Conc14619 T M) (c20 : Conc14620 T M) {K : Subgroup G} (hK : K ∈ cComp (mcOf T))
@@ -214,7 +213,7 @@ theorem false_of_isFFModule_simple
     intro hc
     apply not_isMulCommutative_kbar hK
     exact ⟨⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact mul_comm' _ _)⟩⟩
-  have hcenter : Subgroup.center ↥L = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hcenter : Subgroup.center ↥L = ⊥ := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc
   have hZ : ∀ x ∈ L, (∀ y ∈ L, x * y = y * x) → x = 1 := by
     intro x hx hxc
     have : (⟨x, hx⟩ : ↥L) ∈ Subgroup.center ↥L :=
@@ -236,10 +235,10 @@ theorem false_of_isFFModule_simple
     · left
       obtain ⟨e3⟩ := he3
       rw [Nat.card_congr e3.toEquiv]
-      exact card_sl3_zmod
+      exact E9P2.FinL3.card_sl3
     · right
       obtain ⟨e6⟩ := he6
-      rw [Nat.card_congr e6.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Nat.card_congr e6.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial]
   have hQ : G64.IsQuotientOfSQTKCat ↥Γ :=
     ⟨↥(mcOf T), inferInstance, inferInstance, ρ.ker, inferInstance, SQTKGroup.isSQTKCat hsqtk,
@@ -254,7 +253,7 @@ theorem false_of_isFFModule_simple
     · exfalso
       obtain ⟨e6⟩ := he6
       rw [← Nat.card_congr e.toEquiv, Nat.card_congr e6.toEquiv,
-        card_alternatingGroup1527d 6 (by norm_num)] at h168
+        Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h168
       norm_num [Nat.factorial] at h168
   have hout360 : Nat.card ↥L = 360 → ∃ y ∈ L, y ^ 3 = 1 ∧ y ≠ 1 ∧
       ∀ g ∈ L, ρ s' * y * (ρ s')⁻¹ ≠ g * y * g⁻¹ := by
@@ -262,7 +261,7 @@ theorem false_of_isFFModule_simple
     rcases hdyn with ⟨he3, -⟩ | ⟨-, hf⟩
     · exfalso
       obtain ⟨e3⟩ := he3
-      rw [← Nat.card_congr e.toEquiv, Nat.card_congr e3.toEquiv, card_sl3_zmod] at h360
+      rw [← Nat.card_congr e.toEquiv, Nat.card_congr e3.toEquiv, E9P2.FinL3.card_sl3] at h360
       omega
     · exact fuse_transfer hK ρ hker hsK hf
   have hV : ∀ v : W, v * v = 1 := fun v => by rw [← sq]; exact hW v

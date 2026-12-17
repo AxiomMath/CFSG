@@ -15,10 +15,6 @@ section Aux
 
 open CFSG.KC.Ord
 
-private theorem andB_of {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  rw [ha, hb]
-  rfl
-
 private theorem andB_left {a b : Bool} (h : andB a b = true) : a = true := by
   cases a <;> cases b <;> simp_all [andB]
 
@@ -34,38 +30,10 @@ private theorem allLt_of {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true
     rw [e, h m (Nat.lt_succ_self m), ih fun i hi => h i (by omega)]
     rfl
 
-private theorem allLt_to {m : Nat} {f : Nat → Bool} (h : allLt m f = true) :
-    ∀ i < m, f i = true := by
-  induction m with
-  | zero => intro i hi; omega
-  | succ m ih =>
-    have e : allLt (m + 1) f = andB (f m) (allLt m f) := rfl
-    rw [e] at h
-    intro i hi
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · exact ih (andB_right h) i hi
-    · exact andB_left h
-
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem stepIs_spec {P : Nat → Nat} {N t a b : Nat} (h : stepIs P N t a b = true) :
-    3 ≤ t ∧ t < N ∧ P t = a + 1048576 * b := by
-  unfold stepIs at h
-  have h1 := andB_left h
-  have h2 := andB_left (andB_right h)
-  have h3 := andB_right (andB_right h)
-  refine ⟨Nat.ble_eq.mp h1, Nat.blt_eq.mp h2, ?_⟩
-  have := Nat.eq_of_beq_eq_true h3
-  rw [this]
-  change a + (b <<< 20) = a + 1048576 * b
-  rw [Nat.shiftLeft_eq]
-  omega
-
 private theorem stepIs_val {c : Lay} {V P : Nat → Nat} {N : Nat} (hN : N ≤ 1048576)
     (hs : StepsTo (stepOK c V P) N) {t a b : Nat} (h : stepIs P N t a b = true) (ha : a < N) :
     V t = c.mul (V a) (V b) := by
-  obtain ⟨h3, htN, hP⟩ := stepIs_spec h
+  obtain ⟨h3, htN, hP⟩ := CubParts.ksCP_stepIs_spec h
   exact (CFSG.KC.LocalComp.Ops3Snd.stepOK_of_pair (hs t h3 htN) hP (by omega)).2.2
 
 end Aux
@@ -78,15 +46,15 @@ theorem elemOK_of_parts {c : Lay} {V P O W SQ CU : Nat → Nat} {PP : Nat → Na
     elemOK c V N O W r = true := by
   have hO : ∀ i < r, O i < N := fun i hi => Nat.blt_eq.mp (andB_left (hc i hi))
   unfold elemOK
-  refine andB_of (allLt_of fun i hi => ?_) (andB_of (allLt_of fun i hi => ?_)
-    (andB_of (allLt_of fun i hi => allLt_of fun j hj => ?_) (allLt_of fun n hn => ?_)))
+  refine KD.Hall82R.andB_of (allLt_of fun i hi => ?_) (KD.Hall82R.andB_of (allLt_of fun i hi => ?_)
+    (KD.Hall82R.andB_of (allLt_of fun i hi => allLt_of fun j hj => ?_) (allLt_of fun n hn => ?_)))
   · exact andB_left (hc i hi)
   · have hci := hc i hi
     have h1 := andB_left (andB_right hci)
     have h2 := andB_left (andB_right (andB_right hci))
     have h3 := andB_right (andB_right (andB_right hci))
     have e1 := stepIs_val hN hs h1 (hO i hi)
-    have hsq : SQ i < N := (stepIs_spec h1).2.1
+    have hsq : SQ i < N := (CubParts.ksCP_stepIs_spec h1).2.1
     have e2 := stepIs_val hN hs h2 hsq
     have e3 := Nat.eq_of_beq_eq_true h3
     rw [← e1, ← e2, e3]
@@ -108,11 +76,11 @@ theorem elemOK_of_parts {c : Lay} {V P O W SQ CU : Nat → Nat} {PP : Nat → Na
         omega
       · exact h
     have hs' : n / CH < NS := (Nat.div_lt_iff_lt_mul hCH).2 hn'
-    have hkk := allLt_to (hk (n / CH) hs') (n % CH) (Nat.mod_lt _ hCH)
+    have hkk := SecS.allLt_spec (hk (n / CH) hs') (n % CH) (Nat.mod_lt _ hCH)
     have e : Nat.add (CH * (n / CH)) (n % CH) = n := Nat.div_add_mod n CH
     have hb : Nat.blt n (Nat.sub (Nat.pow 3 r) 1) = true := Nat.blt_eq.mpr hn1
-    simp only [strictB_eq', e, hb] at hkk
-    simp only [strictB_eq']
+    simp only [SecS.strictB_eq, e, hb] at hkk
+    simp only [SecS.strictB_eq]
     exact hkk
 
 end CFSG.KC.LocalComp.ElemParts

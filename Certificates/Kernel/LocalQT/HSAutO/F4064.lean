@@ -21,6 +21,8 @@ import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
 public import CFSG.Sporadic.SmallOddCore.HSAut
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -46,46 +48,15 @@ open CFSG.Sporadic.SmallOddCore.Native
 @[expose] noncomputable def outerE : Subgroup (Equiv.Perm (Fin 3850)) :=
   Subgroup.closure ({e1, e2} : Set (Equiv.Perm (Fin 3850)))
 
-theorem tabRep_natArr {T : CFSG.Sporadic.Th.Native.Table} (hsz : T.size = 3850)
-    (hp : CFSG.Sporadic.SmallOddCore.permOK 3850 T = true) :
-    TabRep (natArr T) (tp 3850 T) :=
-  ⟨by simp [natArr, hsz], fun i =>
-    (co2Rep_natArr_iff (n := 3850)).2 (rep_tp hp) i⟩
-
-theorem e1Letters_lt : ∀ l ∈ e1Letters, l < 4 := by decide
-
-theorem e2Letters_lt : ∀ l ∈ e2Letters, l < 4 := by decide
-
 theorem tabRep_qWordTab' (hq : ∀ l < 4, TabRep (natArr (qGenT l)) (qPerm l)) :
     ∀ {ls : List ℕ}, (∀ l ∈ ls, l < 4) → TabRep (qWordTab ls) (qWordPerm ls)
   | [], _ => by
-    simpa [qWordTab, qWordPerm] using
+    simpa -implicitDefEqProofs [qWordTab, qWordPerm] using
       (TabRep.idTab : TabRep (idTab 3850) (1 : Equiv.Perm (Fin 3850)))
   | l :: ls, h => by
     have h1 := hq l (h l List.mem_cons_self)
     have h2 := tabRep_qWordTab' hq (fun l' hl' => h l' (List.mem_cons_of_mem l hl'))
-    simpa [qWordTab, qWordPerm] using h1.comp h2
-
-theorem unpack_getD {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [getElem!_pos _ i (by simp [unpack, hi])]
-  simp [unpack]
-
-theorem unpack_sz (n w P : Nat) : (unpack n w P).size = n := by simp [unpack]
-
-theorem idTab_unp {n w : Nat} (hn : szOK n w = true) : idTab n = unpack n w (pidn n w) := by
-  obtain ⟨h1, h2⟩ := CFSG.KS.Raw.Orb.szOK_facts hn
-  apply Array.ext
-  · simp [idTab, unpack]
-  · intro i hi _
-    have hi' : i < n := by simpa [idTab] using hi
-    rw [← getElem!_pos _ i hi, ← getElem!_pos (unpack n w (pidn n w)) i (by simpa [unpack] using hi'),
-      unpack_getD hi', CFSG.KS.PF.pg_pidn h1 h2 hi', getElem!_pos _ i hi]
-    simp [idTab]
-
-theorem comp_unp {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) :
-    comp n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) :=
-  CFSG.KC.BfsPin.compA_unpack hp hq
+    simpa -implicitDefEqProofs [qWordTab, qWordPerm] using h1.comp h2
 
 theorem comp_inv_idT {n : Nat} {t r : Array Nat} (h : CFSG.Monster.B.Co2.Native.isInvA n t r = true) :
     comp n r t = idTab n := by
@@ -95,24 +66,12 @@ theorem comp_inv_idT {n : Nat} {t r : Array Nat} (h : CFSG.Monster.B.Co2.Native.
   simp only [comp, idTab, Array.getElem_ofFn]
   exact (CFSG.Monster.B.Co2.isInvA_spec h hi).2
 
-theorem canon_lt {n w p i : Nat} (hp : canonK n w (mask w) (n * w) p = true) (hi : i < n) :
-    pg w (mask w) p i < n := by
-  unfold canonK at hp
-  obtain ⟨-, hp⟩ := (bAnd_iff _ _).1 hp
-  obtain ⟨-, hp⟩ := (bAnd_iff _ _).1 hp
-  have := allN_spec hp i hi
-  simpa [Nat.blt_eq] using this
-
-theorem beq_eq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem blt_lt {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa [Nat.blt_eq] using h
-
 theorem sz6 : szOK 35 6 = true := by decide
 
 theorem head_parts : penumHdK (pidn 35 6) A.cnt 20160 A.T A.PL = true ∧ A.cnt = 20160 ∧
     A.k = 2 ∧ repK LAB REP A.cnt = true ∧ r32 LAB 0 = 0 := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := by simpa only [bAnd_iff] using head_ok
-  exact ⟨h1, beq_eq h2, beq_eq h3, h4, beq_eq h5⟩
+  exact ⟨h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, h4, Nat.eq_of_beq_eq_true h5⟩
 
 theorem cnt_eq : A.cnt = 20160 := head_parts.2.1
 
@@ -131,7 +90,7 @@ theorem vc_ok {s : Nat} (hs : s < 315) {l : Nat} (hl : l < 14) :
     cntL LAB l (Nat.mul s 64) 64 = r32 VC (Nat.add (Nat.mul s 14) l) := by
   have h := A.all s hs
   unfold ckO oSlK at h
-  exact beq_eq (allN_spec ((bAnd_iff _ _).1 h).2 l hl)
+  exact Nat.eq_of_beq_eq_true (allN_spec ((bAnd_iff _ _).1 h).2 l hl)
 
 theorem pen_ok {i : Nat} (hi : i < A.cnt) :
     penumPtK 35 6 (mask 6) (35 * 6) false A.G A.GI 2 A.cnt A.T A.PL A.POS A.SRT A.SRI i = true :=
@@ -192,19 +151,19 @@ theorem qGenT_ok {l : Nat} (hl : l < 4) :
   · rw [← CFSG.KS.MulH.tabT_natArr (qGenT l), h1]
     exact CFSG.KS.MulH.permOK_unpack h2 (allN_spec hc_perms (22 + l) (by omega))
   · have := congrArg Array.size h1
-    simpa [natArr, unpack_sz] using this
+    simpa [natArr, SporSch.RuOrbKS.unpack_sizeR] using this
 
 theorem tabRep_q {l : Nat} (hl : l < 4) : TabRep (natArr (qGenT l)) (qPerm l) :=
-  tabRep_natArr (qGenT_ok hl).2 (qGenT_ok hl).1
+  QuasithinUnique.Id2519.HSAut.tabRep_natArr (qGenT_ok hl).2 (qGenT_ok hl).1
 
 theorem wfoldR_cons' (L : Nat → Nat) (l : Nat) (ls : List Nat) :
     wfoldR L (l :: ls) = pc (L l) (wfoldR L ls) :=
-  CFSG.KS.Raw.Orb.strictN_eq _ _
+  QMdlK.strictN_q _ _
 
 theorem foldr_unp {L : Nat → Nat} {F : Nat → Array Nat} : ∀ (ls : List Nat),
     (∀ l ∈ ls, F l = unpack 3850 12 (L l) ∧ Cn (L l)) →
     (ls.map F).foldr (comp 3850) (idTab 3850) = unpack 3850 12 (wfoldR L ls) ∧ Cn (wfoldR L ls)
-  | [], _ => ⟨idTab_unp (by decide), cIdn⟩
+  | [], _ => ⟨PEnum.idTab_unpack (by decide), cIdn⟩
   | l :: ls, h => by
     obtain ⟨ih1, ih2⟩ := foldr_unp ls fun l' hl' => h l' (List.mem_cons_of_mem l hl')
     obtain ⟨h1, h2⟩ := h l List.mem_cons_self
@@ -218,7 +177,7 @@ theorem wordE {ls : List Nat} (hls : ∀ l ∈ ls, l < 4) :
 theorem word_apply {ls : List Nat} (hls : ∀ l ∈ ls, l < 4) (x : Fin 3850) :
     ((qWordPerm ls x : Fin 3850) : Nat) = img (wfoldR lq ls) x := by
   have hr := tabRep_qWordTab' (fun l hl => tabRep_q hl) hls
-  rw [← hr.apply x, (wordE hls).1, unpack_getD x.2]
+  rw [← hr.apply x, (wordE hls).1, SporSch.unpack_getT x.2]
   rfl
 
 theorem e1_apply (x : Fin 3850) : ((e1 x : Fin 3850) : Nat) = img (wfoldR lq e1Letters) x :=
@@ -229,7 +188,7 @@ theorem e2_apply (x : Fin 3850) : ((e2 x : Fin 3850) : Nat) = img (wfoldR lq e2L
 
 theorem q1_apply (x : Fin 3850) : ((qPerm 1 x : Fin 3850) : Nat) = img (lq 1) x := by
   rw [← (tabRep_q (l := 1) (by norm_num)).apply x, (lq_parts (l := 1) (by norm_num)).1,
-    unpack_getD x.2]
+    SporSch.unpack_getT x.2]
   rfl
 
 theorem restr_parts : restrK (wfoldR lq e1Letters) (A.G 0) OP = true ∧
@@ -246,8 +205,8 @@ theorem restrK_parts {E G : Nat} (h : restrK E G OP = true) :
       (∀ i < 34, r32 OP i < r32 OP (i + 1)) ∧ r32 OP 34 < 3850 := by
   unfold restrK at h
   obtain ⟨h1, h2, h3⟩ := by simpa only [bAnd_iff] using h
-  exact ⟨fun i hi => beq_eq (allN_spec h1 i hi), fun i hi => blt_lt (allN_spec h2 i hi),
-    blt_lt h3⟩
+  exact ⟨fun i hi => Nat.eq_of_beq_eq_true (allN_spec h1 i hi), fun i hi => lt_of_blt (allN_spec h2 i hi),
+    lt_of_blt h3⟩
 
 theorem op_mono : ∀ {i d : Nat}, i + d + 1 < 35 → r32 OP i < r32 OP (i + d + 1)
   | i, 0, h => (restrK_parts restr_parts.1).2.1 i (by omega)
@@ -283,7 +242,7 @@ theorem fO_inj : Function.Injective fO := by
 @[expose] noncomputable def Oset : Set (Fin 3850) := Set.range fO
 
 theorem sig_lt {j : Nat} (hj : j < 2) (i : Fin 35) : pg 6 (mask 6) (A.G j) i < 35 :=
-  canon_lt (gens_parts hj).1 i.2
+  KC.L34KSnd.canon_lt (gens_parts hj).1 i.2
 
 theorem e1_f (i : Fin 35) :
     e1 (fO i) = fO ⟨pg 6 (mask 6) (A.G 0) i, sig_lt (by norm_num) i⟩ := by
@@ -333,12 +292,12 @@ theorem e2_memE : e2 ∈ outerE := Subgroup.subset_closure (by simp)
   {rho ⟨e1, e1_memE⟩, rho ⟨e2, e2_memE⟩}
 
 theorem tabRep_r1 : TabRep gensO[0]! (rho ⟨e1, e1_memE⟩) := by
-  refine ⟨by rw [gensO_get (by norm_num), unpack_sz], fun i => ?_⟩
-  rw [gensO_get (by norm_num), unpack_getD i.2, rho_apply (e1_f i)]
+  refine ⟨by rw [gensO_get (by norm_num), SporSch.RuOrbKS.unpack_sizeR], fun i => ?_⟩
+  rw [gensO_get (by norm_num), SporSch.unpack_getT i.2, rho_apply (e1_f i)]
 
 theorem tabRep_r2 : TabRep gensO[1]! (rho ⟨e2, e2_memE⟩) := by
-  refine ⟨by rw [gensO_get (by norm_num), unpack_sz], fun i => ?_⟩
-  rw [gensO_get (by norm_num), unpack_getD i.2, rho_apply (e2_f i)]
+  refine ⟨by rw [gensO_get (by norm_num), SporSch.RuOrbKS.unpack_sizeR], fun i => ?_⟩
+  rw [gensO_get (by norm_num), SporSch.unpack_getT i.2, rho_apply (e2_f i)]
 
 theorem hA : ∀ a ∈ Aset, ∃ j < gensO.size, TabRep gensO[j]! a := by
   intro a ha
@@ -404,11 +363,11 @@ theorem cl_parts {k : Nat} (hk : k < A.cnt) : r32 LAB k < 14 ∧ r32 WIT k < A.c
   unfold clPtK at h
   rw [CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.strictB_eq] at h
   obtain ⟨h1, h2, h3, h4⟩ := by simpa only [bAnd_iff] using h
-  refine ⟨blt_lt h1, blt_lt h2, beq_eq h3, fun j hj => ?_⟩
+  refine ⟨lt_of_blt h1, lt_of_blt h2, Nat.eq_of_beq_eq_true h3, fun j hj => ?_⟩
   have h5 := allN_spec h4 j hj
   rw [CFSG.KS.Raw.Orb.strictB_eq] at h5
   obtain ⟨a, b, c⟩ := by simpa only [bAnd_iff] using h5
-  exact ⟨blt_lt a, beq_eq b, beq_eq c⟩
+  exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c⟩
 
 theorem nodupR : R.tabs.toList.Nodup := enumA.nodup
 
@@ -427,7 +386,7 @@ theorem wit_eq {k : Nat} (hk : k < A.cnt) :
   obtain ⟨hl, hw, he, -⟩ := cl_parts hk
   have hr := allN_spec head_parts.2.2.2.1 (r32 LAB k) hl
   rw [CFSG.KS.Raw.Orb.strictB_eq] at hr
-  have hr' := blt_lt ((bAnd_iff _ _).1 hr).1
+  have hr' := lt_of_blt ((bAnd_iff _ _).1 hr).1
   rw [R_get hw, R_get hr', R_get hk, comp_unp (canonT hw) (canonT hr'),
     comp_unp (canonT hk) (canonT hw)]
   exact congrArg (unpack 35 6) he
@@ -436,7 +395,7 @@ theorem rep_parts {l : Nat} (hl : l < 14) : r32 REP l < A.cnt ∧ r32 LAB (r32 R
   have hr := allN_spec head_parts.2.2.2.1 l hl
   rw [CFSG.KS.Raw.Orb.strictB_eq] at hr
   obtain ⟨a, b⟩ := (bAnd_iff _ _).1 hr
-  exact ⟨blt_lt a, beq_eq b⟩
+  exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b⟩
 
 theorem cntL_eq (l lo : Nat) : ∀ len : Nat,
     cntL LAB l lo len = ((List.range len).filter fun d => r32 LAB (lo + d) == l).length
@@ -445,7 +404,7 @@ theorem cntL_eq (l lo : Nat) : ∀ len : Nat,
     have ih := cntL_eq l lo len
     have e : cntL LAB l lo (len + 1) = strictN (cntL LAB l lo len) (fun a =>
         nIf(Nat.beq (r32 LAB (Nat.add lo len)) l, Nat.succ a, a)) := rfl
-    rw [e, CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.nIf_eq, List.range_succ,
+    rw [e, QMdlK.strictN_q, KC.SlpM.chk_nIf, List.range_succ,
       List.filter_append, List.length_append, ← ih]
     have hbe : (r32 LAB (lo + len) == l) = Nat.beq (r32 LAB (Nat.add lo len)) l := rfl
     cases hb : Nat.beq (r32 LAB (Nat.add lo len)) l
@@ -458,7 +417,7 @@ theorem sumVC_succ (l c : Nat) :
     sumVC VC l (c + 1) = sumVC VC l c + r32 VC (Nat.add (Nat.mul c 14) l) := by
   have e : sumVC VC l (c + 1) = strictN (sumVC VC l c) (fun a =>
       Nat.add a (r32 VC (Nat.add (Nat.mul c (nat_lit 14)) l))) := rfl
-  rw [e, CFSG.KS.Raw.Orb.strictN_eq]
+  rw [e, QMdlK.strictN_q]
   rfl
 
 theorem count_chunks {l : Nat} (hl : l < 14) : ∀ c ≤ 315,
@@ -477,7 +436,7 @@ theorem count_chunks {l : Nat} (hl : l < 14) : ∀ c ≤ 315,
 theorem counts {l : Nat} (hl : l < 14) :
     countBelow R.tabs.size (fun k => CD.lab[k]! == l) = classSizes[l]! := by
   have hs : sumVC VC l 315 = classSizes[l]! :=
-    beq_eq (a := sumVC VC l 315) (b := classSizes[l]!) (allN_spec sum_ok l hl)
+    Nat.eq_of_beq_eq_true (n := sumVC VC l 315) (m := classSizes[l]!) (allN_spec sum_ok l hl)
   rw [← hs, ← count_chunks hl 315 le_rfl, countBelow, R_size, cnt_eq,
     show (64 * 315 : Nat) = 20160 from rfl]
   have e : (List.range 20160).filter (fun k => CD.lab[k]! == l) =
@@ -490,22 +449,22 @@ theorem counts {l : Nat} (hl : l < 14) :
 
 theorem invsO : invsOK 35 gensO ginvO = true := by
   unfold invsOK
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true]
+  simp only [Bool.and_eq_true, beq_iff_eq, BfsReplay.allBelow_iff]
   refine ⟨rfl, fun k hk => ?_⟩
   have hk' : k < 2 := by simpa [gensO_size] using hk
   rw [ginvO_get hk', gensO_get hk']
   have g := gens_parts hk'
-  exact ⟨unpack_sz _ _ _, comp_inv_idT (invEqK_sound g.2.2).2⟩
+  exact ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, comp_inv_idT (invEqK_sound g.2.2).2⟩
 
 theorem T0 : R.tabs[0]! = idTab 35 := by
   have hh := head_parts.1
   unfold penumHdK at hh
   obtain ⟨-, -, h3, -⟩ := by simpa only [bAnd_iff] using hh
-  rw [R_get (by rw [cnt_eq]; norm_num), beq_eq h3, idTab_unp sz6]
+  rw [R_get (by rw [cnt_eq]; norm_num), Nat.eq_of_beq_eq_true h3, PEnum.idTab_unpack sz6]
 
 theorem cls_ok : classOKGen 35 R.tabs gensO ginvO CD classSizes = true := by
   have hsz : classSizes.size = 14 := rfl
-  simp only [classOKGen, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allBelow_eq_true,
+  simp only [classOKGen, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, BfsReplay.allBelow_iff,
     and_assoc]
   refine ⟨invsO, fun k hk => posOf_eq nodupR hk, fun k hk j hj => ?_, by simp [CD, hsz],
     fun l hl => ?_, fun k hk => ?_, fun l hl => counts (by omega),
@@ -570,7 +529,7 @@ theorem outer_facts :
         (∀ l, Nat.card (e l).carrier = classSizes[l.val]!) ∧
         ∃ l₀ : Fin classSizes.size, l₀.val = 0 ∧ e l₀ = ConjClasses.mk 1 := by
   refine ⟨?_, qPerm_one_not_mem, rho, ?_⟩
-  · rw [allBelow_eq_true]
+  · rw [BfsReplay.allBelow_iff]
     intro l hl
     simp only [Bool.and_eq_true, beq_iff_eq]
     exact qGenT_ok hl
@@ -580,3 +539,15 @@ theorem outer_facts :
 end CFSG.KD.LQT.HO
 
 end
+
+namespace CertificateChecks.KernelHS3850.UT
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.HSAutN
+set_option maxRecDepth 400000
+
+public theorem img_idn {y : Nat} (hy : y < 3850) : img idn y = y := by
+  unfold img idn
+  exact CFSG.KS.PF.pg_pidn (by norm_num) (by norm_num) hy
+
+end CertificateChecks.KernelHS3850.UT

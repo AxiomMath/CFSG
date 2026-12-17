@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim77Prop24TwoD
 public import CFSG.RankThree.GF2n.Tim77.Sec3Conj
 public import CFSG.RankThree.GF2n.Tim77.Sec3Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,28 +33,6 @@ theorem sec53_mul_mem_of_relIndex_two {A K : Subgroup G}
   rw [← e]
   exact K.mul_mem (key a ha haK) (key b hb hbK)
 
-theorem sec53_commutator_mul_left {A : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    {x : G} (hx : x ∈ Subgroup.normalizer (A : Set G)) {a b : G} (ha : a ∈ A) (hb : b ∈ A) :
-    a * b * x * (a * b)⁻¹ * x⁻¹ = (a * x * a⁻¹ * x⁻¹) * (b * x * b⁻¹ * x⁻¹) := by
-  have hconj : ∀ y ∈ A, x * y⁻¹ * x⁻¹ ∈ A := fun y hy =>
-    (Subgroup.mem_normalizer_iff.mp hx y⁻¹).mp (A.inv_mem hy)
-  have hα : x * a⁻¹ * x⁻¹ ∈ A := hconj a ha
-  have hβ : x * b⁻¹ * x⁻¹ ∈ A := hconj b hb
-  have hcomm : (b * (x * b⁻¹ * x⁻¹)) * (x * a⁻¹ * x⁻¹) =
-      (x * a⁻¹ * x⁻¹) * (b * (x * b⁻¹ * x⁻¹)) :=
-    hA _ (A.mul_mem hb hβ) _ hα
-  calc a * b * x * (a * b)⁻¹ * x⁻¹
-      = a * ((b * (x * b⁻¹ * x⁻¹)) * (x * a⁻¹ * x⁻¹)) := by group
-    _ = a * ((x * a⁻¹ * x⁻¹) * (b * (x * b⁻¹ * x⁻¹))) := by rw [hcomm]
-    _ = (a * x * a⁻¹ * x⁻¹) * (b * x * b⁻¹ * x⁻¹) := by group
-
-theorem sec53_commutator_mul_right {t n m : G}
-    (hnc : n * (t * m * t⁻¹ * m⁻¹) = (t * m * t⁻¹ * m⁻¹) * n) :
-    t * (n * m) * t⁻¹ * (n * m)⁻¹ = (t * n * t⁻¹ * n⁻¹) * (t * m * t⁻¹ * m⁻¹) := by
-  calc t * (n * m) * t⁻¹ * (n * m)⁻¹
-      = (t * n * t⁻¹ * n⁻¹) * (n * (t * m * t⁻¹ * m⁻¹) * n⁻¹) := by group
-    _ = (t * n * t⁻¹ * n⁻¹) * (t * m * t⁻¹ * m⁻¹) := by rw [hnc]; group
-
 def sec53Chi [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab L Lb M) {t : G}
     (ht : t ∈ A) : Lb →* L where
   toFun n := ⟨t * (n : G) * t⁻¹ * (n : G)⁻¹, S.commutator_mem_L ht n.2⟩
@@ -60,7 +40,7 @@ def sec53Chi [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab L Lb M)
   map_mul' n m := Subtype.ext (by
     show t * ((n : G) * (m : G)) * t⁻¹ * ((n : G) * (m : G))⁻¹ =
       (t * (n : G) * t⁻¹ * (n : G)⁻¹) * (t * (m : G) * t⁻¹ * (m : G)⁻¹)
-    exact sec53_commutator_mul_right (S.comm_L_Lb (S.commutator_mem_L ht m.2) n.2).symm)
+    exact comm_mul_of_comm (S.comm_L_Lb (S.commutator_mem_L ht m.2) n.2).symm)
 
 theorem sec53_hyperplane [Finite G] {A Ab L Lb M Ab' L' Lb' M' : Subgroup G}
     (S : Prop24Setup A Ab L Lb M) (S' : Prop24Setup A Ab' L' Lb' M') (hq : L.relIndex A = 2)
@@ -206,7 +186,7 @@ theorem sec53_hyperplane_sec3 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3C
         Section3.A0 A Abar ⊓ conjSubgroup g (Section3.A0 A Abar)) ∧
       F ≤ Subgroup.normalizer (Section3.A0 A Abar : Set G) ∧
       (F = ⊥ ↔ Nat.card (Section3.A0 A Abar) = 2) := by
-  have hgA : conjSubgroup g A = A := conjSubgroup_eq_self_iff.mpr hg
+  have hgA : conjSubgroup g A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
   have h' : Sec3Ctx A (conjSubgroup g Abar) (conjSubgroup g S₀) (conjSubgroup g B) := by
     have hc := h.conj g
     rwa [hgA] at hc

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem characteristic_map_equiv_pair {P P' : Type*} [Group P] [Group P'] (e : P ≃* P')
-    {D : Subgroup P} (hD : D.Characteristic) : (D.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro ψ
-  have h1 := Subgroup.characteristic_iff_map_eq.mp hD ((e.trans ψ).trans e.symm)
-  calc (D.map e.toMonoidHom).map ψ.toMonoidHom
-      = (D.map ((e.trans ψ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-        ext x
-        simp
-    _ = D.map e.toMonoidHom := by rw [h1]
 
 omit [Finite G] in
 theorem map_subtype_characteristic {M T : Subgroup G} (hTM : T ≤ M) {T₁' : Subgroup ↥M}
@@ -47,7 +35,7 @@ theorem map_subtype_characteristic {M T : Subgroup G} (hTM : T ≤ M) {T₁' : S
         rw [MulEquiv.coe_toMonoidHom, Subgroup.subgroupOfEquivOfLe_apply_coe] at this
         exact this
     rw [heq]
-    exact characteristic_map_equiv_pair _ hchar
+    exact characteristic_map_equiv _ hchar
 
 theorem pRank_normalizer_pair_le_one {M T : Subgroup G} (hTM : T ≤ M) {T₁' : Subgroup ↥M}
     (hle : T₁' ≤ T.subgroupOf M) (hchar : (T₁'.subgroupOf (T.subgroupOf M)).Characteristic)

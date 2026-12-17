@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec4.Ronan148VElation
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148VHeisTorus
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -14,27 +17,6 @@ open Matrix CFSG.RankThree.PartTwo.Sec4 CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Assembly.LowTwoRank
 
 variable {F : Type} [Field F]
-
-theorem exists_cube_root [Finite F] (h9 : 9 ∣ Nat.card F - 1) {s : Fˣ} (hs : s ^ 3 = 1) :
-    ∃ μ : Fˣ, μ ^ 3 = s := by
-  have := Fintype.ofFinite F
-  obtain ⟨γ, hγ⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hγo : orderOf γ = Nat.card F - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hγ, Nat.card_units]
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hγ s)
-  obtain ⟨N9, hN9⟩ := h9
-  have hN : orderOf γ = 9 * N9 := by rw [hγo, hN9]
-  have h3j : (orderOf γ : ℤ) ∣ j * 3 := by
-    rw [orderOf_dvd_iff_zpow_eq_one, _root_.zpow_mul, hj,
-      show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact hs
-  rw [hN] at h3j
-  obtain ⟨t, ht⟩ := h3j
-  refine ⟨γ ^ ((N9 : ℤ) * t), ?_⟩
-  rw [← zpow_natCast, ← _root_.zpow_mul, ← hj]
-  congr 1
-  push_cast at ht ⊢
-  linarith
 
 variable [Finite F] [CharP F 2]
 
@@ -178,7 +160,7 @@ theorem exists_type1_lift {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ (3 * n
       apply Units.ext
       rw [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one]
       exact hs3
-    obtain ⟨μ, hμ⟩ := exists_cube_root h9 hsu3
+    obtain ⟨μ, hμ⟩ := CFSG.exists_pow_three_eq h9 hsu3
     have hμs : (μ : F) ^ 3 = s := by
       have := congrArg Units.val hμ
       rwa [Units.val_pow_eq_pow_val, Units.val_mk0] at this

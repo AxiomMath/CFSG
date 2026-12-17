@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU1ClassBound
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

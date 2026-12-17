@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightA
 public import CFSG.LargeExtraspecial.S10Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -34,7 +36,7 @@ theorem mem_Lbar_mul {τ : S.O} (hτ : τ ∈ S.Lbar g ⊓ Xb) {k : S.M} (hk : S
   rwa [hc] at h
 
 theorem t_mem_Ebar (hCE : CentralExtInput.{u}) : t ∈ S.Lbar g ⊓ Xb :=
-  ⟨X.ht, D.dec.Nbar_le hCE X (self_mem_Nbar X.H X.ht)⟩
+  ⟨X.ht, D.dec.Nbar_le hCE X (S5.mem_Nbar_self X.H X.ht)⟩
 
 theorem Yb_le_Rbar {τ : S.O} (hτ : τ ∈ S.Lbar g ⊓ Xb) : Yb ≤ Rbar S g τ := by
   obtain ⟨y, hyY, hyL, hyN⟩ := D.exists_y
@@ -75,7 +77,7 @@ theorem sup_le_Rbar {τ : S.O} (hτ : τ ∈ S.Lbar g ⊓ Xb) :
 
 theorem conj_mem_sup {u : S.O} (hu : u ∈ Yb) {w : S.O} (hw : w ∈ (S.Lbar g ⊓ Xb) ⊔ Yb) :
     u * w * u⁻¹ ∈ (S.Lbar g ⊓ Xb) ⊔ Yb := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute (A := S.Lbar g ⊓ Xb) (B := Yb)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := S.Lbar g ⊓ Xb) (R := Yb)
     (fun a ha b hb => D.dec.comm a ha.2 b hb) hw
   have hau : a * u = u * a := D.dec.comm a ha.2 u hu
   have e : u * (a * b) * u⁻¹ = a * (u * b * u⁻¹) := by

@@ -25,13 +25,13 @@ theorem t2D_mem_Ehat : t2D ∈ Ehat := by
   exact B7_le_Ehat (PhiD_mem_B7 vPlus)
 
 theorem t2D_ne_one_xhat : t2D ≠ 1 ∧ t2D ≠ xhat :=
-  ⟨fun h => t2D_not_mem_A8 (h ▸ A8.one_mem), fun h => t2D_not_mem_A8 (h ▸ xhat_mem_A8_e0)⟩
+  ⟨fun h => t2D_not_mem_A8 (h ▸ A8.one_mem), fun h => t2D_not_mem_A8 (h ▸ Sp8.xhat_mem_A8)⟩
 
 theorem thirtyTwo_le_card_conj_of_fixes_T9S
     (n : ↥(Subgroup.centralizer ({t2DS} : Set Shat))) (hn : (n : Shat) * n = t2DS)
     (hfix : ∀ x ∈ T9S, (n : Shat) * x * (n : Shat)⁻¹ = x) :
     32 ≤ Nat.card {y : ↥(Subgroup.centralizer ({t2DS} : Set Shat)) // IsConj n y} := by
-  have hxT : xhatS ∈ T9S := mem_T9S.2 (A8_le_T9 xhat_mem_A8_e0)
+  have hxT : xhatS ∈ T9S := mem_T9S.2 (A8_le_T9 Sp8.xhat_mem_A8)
   have hnx : (n : Shat) * xhatS = xhatS * n := by
     have h := hfix xhatS hxT
     rwa [mul_inv_eq_iff_eq_mul] at h

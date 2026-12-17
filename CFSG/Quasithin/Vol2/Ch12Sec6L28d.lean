@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L28b
 public import CFSG.Quasithin.Vol2.Ch12Sec6L28c
 public import CFSG.Quasithin.Vol2.Ch12Sec6L23a
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -103,8 +104,8 @@ theorem mem_aSet_autOn' [Finite G] (hAN : A ≤ Subgroup.normalizer (V : Set G))
     (hAC : ¬ A ≤ Subgroup.centralizer (V : Set G)) :
     autOn A V ∈ E3.aSet (3 - E3.mQuot (conjSubgroup V y) A) (autOn X V) := by
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAy (E3.isElemAbelian_conjSubgroup hV y)
-  refine ⟨A4.autOn_mono hAX, autOn_ne_bot_of_not_le_centralizer hAN hAC,
+    Fan86.Sigma3.elem_mono hAy (E3.isElemAbelian_conjSubgroup hV y)
+  refine ⟨A4.autOn_mono hAX, AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAC,
     isElemAbelian2_autOn hV hAel hAN, fun B hB hBk => ?_⟩
   refine le_antisymm (fun v hv => ?_) (fun v hv x hx => hv x (hB hx))
   have hB'k : E3.mQuot (conjSubgroup V y) (preB V A B) < 3 := by
@@ -141,7 +142,7 @@ theorem card_imgD (F : Frame126 T L V) (hZ : V ⊓ Subgroup.centralizer (L : Set
     {X : Subgroup G} (hX : X ≤ conjSubgroup V y) : Nat.card (imgD F y X) = Nat.card X := by
   rw [imgD, Subgroup.card_map_of_injective (S126L24.beta_injective F hZ),
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (conj_inv_le hX)).toEquiv,
-    E3.card_conjSubgroup]
+    S153E.card_conjSubgroup153]
 
 theorem imgD_mono (F : Frame126 T L V) (y : G) {X X' : Subgroup G} (h : X ≤ X') :
     imgD F y X ≤ imgD F y X' :=
@@ -242,10 +243,10 @@ theorem part4_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hV64 : Nat.card V = 64 := by
     rw [S126L20.card_V F, hZ, Subgroup.card_bot]
   have hVy2 : IsPGroup 2 (conjSubgroup V y) :=
-    E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hVe) y
+    E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hVe) y
   have hA32 : Nat.card A = 32 := by
     have h := E3.card_eq_two_pow_mul hVy2 hAy
-    rw [E3.card_conjSubgroup, hV64, hk] at h
+    rw [S153E.card_conjSubgroup153, hV64, hk] at h
     omega
   have hcard : ∀ P : Subgroup (MulAut ↥V), P ≤ autOn A V →
       Nat.card (preB V A P) * P.relIndex (autOn A V) = 32 := by
@@ -271,7 +272,7 @@ theorem part4_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     intro E hE' a ha ha1
     by_contra h4
     obtain ⟨-, -, -, hlt⟩ := hE'
-    obtain ⟨v, hvE, hvA⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, hvE, hvA⟩ := exists_mem_notMem_of_lt hlt
     have hC := centralizer_le_conj h331 h1222 h1262 F hH (hAy (preB_le E ha)) ha1 h4
     have hvc : (v : G) ∈ Subgroup.centralizer ({a} : Set G) :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.2 ha) (mem_centralizer_of_mem_fixV hvE)

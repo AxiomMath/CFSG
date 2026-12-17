@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32ASecMod
 public import CFSG.Quasithin.H13.L32A58a
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -64,7 +65,7 @@ theorem SecMod.of_nontrivial {L X Y : Subgroup G} {θ : ↥L →* Γ} (hYX : Y �
       group
     rw [e]
     exact hconjY _ g.2 _ h1
-  have hsimp := G58.isSimpleGroup_sl32
+  have hsimp := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hNn : (Kact.map θ).Normal := hKn.map θ hsurj
   refine ⟨hYX, hLX, hLY, hcomm, hsq, hsurj, hker, fun l hl => ?_⟩
   rcases hsimp.eq_bot_or_eq_top_of_normal (Kact.map θ) with hb | ht

@@ -21,7 +21,7 @@ variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 omit [Finite G] [Finite W] in
 theorem mem_traceSpace {ρ : Representation (ZMod 2) G W} {u : G} {w : W} :
     w ∈ traceSpace ρ u ↔ ∃ v : W, ρ u v - v = w := by
-  simp [traceSpace, LinearMap.mem_range]
+  simp [traceSpace]
 
 omit [Finite G] in
 private lemma s763R_mul_eq_mul_inv {u y : G} (hu : u * u = 1) (h : u * y * u⁻¹ = y⁻¹) :

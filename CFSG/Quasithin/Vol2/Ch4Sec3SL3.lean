@@ -2,6 +2,16 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3Ut
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -115,15 +125,6 @@ end Induced
           g ∈ Subgroup.normalizer (Y : Set ↥(StatedSL 3 F))) →
       ∀ σ : MulAut ↥(StatedSL 3 F), σ * σ = 1 → (∀ y ∈ Y, σ y = y) → σ = 1
 
-theorem card_statedSL_three (F : Type) [Field F] [Fintype F] :
-    Nat.card ↥(StatedSL 3 F) =
-      Fintype.card F ^ 3 * ((Fintype.card F ^ 2 - 1) * (Fintype.card F ^ 3 - 1)) := by
-  rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 3 F).toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num),
-    Nat.card_eq_fintype_card]
-  have : Finset.Icc 2 3 = {2, 3} := by decide
-  rw [this, Finset.prod_pair (by norm_num)]
-
 theorem sl3_card_ne {m N : ℕ} (hN : N = 2520 ∨ N = 20160 ∨ N = 9999360) :
     (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) ≠ N := by
   intro h
@@ -163,9 +164,6 @@ theorem card_blockU_eq [Finite G] {L : Subgroup G} {ι F : Type} [Fintype ι] [F
       Nat.card_eq_fintype_card, Fintype.card_fun]
   rw [h1, h2, mul_comm]
 
-theorem mem_pCoreOf_iff' {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
-
 theorem commutator_le_pCoreOf_of_le [Finite G] {K R X : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hR : R ≤ Subgroup.normalizer (K : Set G)) (hX : X ≤ pCoreOf 2 (K ⊔ R)) :
     ⁅X, K⁆ ≤ pCoreOf 2 K ∧ ⁅X, K⁆ ≤ blockU K := by
@@ -183,7 +181,7 @@ theorem commutator_le_pCoreOf_of_le [Finite G] {K R X : Subgroup G} (hK : ⁅K, 
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
   have h4 : ⁅X, K⁆ ≤ pCoreOf 2 K := (le_inf h1 h2).trans h3
   refine ⟨h4, ?_⟩
-  rw [commutator_eq_commutator_commutator_of_perfect' hK hXN]
+  rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hK hXN]
   exact Subgroup.commutator_mono h4 le_rfl
 
 theorem not_le_centralizer_of_naturalSection {K W : Subgroup G} {F : Type} [Field F]
@@ -222,7 +220,7 @@ theorem le_pCoreOf_of_isStabilizedLine {F : Type} [Field F]
   have hRK : pCoreOf 2 I ≤ Subgroup.normalizer (K : Set G) :=
     sk.base.pCoreOf_le_S.trans sk.S_le_normalizer
   exact hline.1.trans (hWle.trans (commutator_le_pCoreOf_of_le (perfect_of_mem_cComp sk.cComp)
-    hRK (omegaOneCenterOf_le _)).1)
+    hRK (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).1)
 
 theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37ForSQTK)
     (h38 : A38ForSQTK) (h39 : A39ForSQTK) (hKG : SL3ParabolicAutFact) (hchar : CharTwo K)
@@ -245,7 +243,7 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
     · exfalso
       obtain ⟨m, hm, -, -, ⟨-, α₁, hα₁, hker₁, -⟩, -, -⟩ := c1
       have h1 := card_modO2_of_surjective α₁ hα₁ hker₁
-      rw [card_of_alt' (by omega) (MulEquiv.refl _), hcardK] at h1
+      rw [card_of_alt (by omega) (MulEquiv.refl _), hcardK] at h1
       rcases hm with rfl | rfl
       · exact sl3_card_ne (N := (5 + 2).factorial / 2) (Or.inl (by decide)) h1
       · exact sl3_card_ne (N := (6 + 2).factorial / 2) (Or.inr (Or.inl (by decide))) h1
@@ -265,8 +263,8 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
     · exfalso
       obtain ⟨h4, -, -⟩ := c4
       rcases h4 with h | h
-      · exact sl3_card_ne (Or.inr (Or.inl rfl)) (hcardK.symm.trans (F420.card_of_l42 h))
-      · exact sl3_card_ne (Or.inr (Or.inr rfl)) (hcardK.symm.trans (F420.card_of_l52 h))
+      · exact sl3_card_ne (Or.inr (Or.inl rfl)) (hcardK.symm.trans (Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h))
+      · exact sl3_card_ne (Or.inr (Or.inr rfl)) (hcardK.symm.trans (Open.StatedAPI.card_of_statedClassicalModel_psl_five_two h))
   obtain ⟨n', F, _, _, hn', hF, -, -, -, -, -, hline⟩ := hc3
   have key : ∃ V₁ : Subgroup G, IsStabilizedLineOfNatural F (pCoreOf 2 I) (H ⊓ M) K V₁ ∧
       V₁ ≤ V ∧ V ≤ pCoreOf 2 K := by
@@ -283,7 +281,7 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
   have hRK : pCoreOf 2 I ≤ Subgroup.normalizer (K : Set G) :=
     sk.base.pCoreOf_le_S.trans hSK
   have hWU : W ≤ blockU K :=
-    hWle.trans (commutator_le_pCoreOf_of_le hperf hRK (omegaOneCenterOf_le _)).2
+    hWle.trans (commutator_le_pCoreOf_of_le hperf hRK (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).2
   have hUO : blockU K ≤ pCoreOf 2 K :=
     commutator_le_left_of_le_normalizer (le_normalizer_pCoreOf 2 K)
   have hLHM : L ≤ H ⊓ M :=
@@ -295,7 +293,7 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
   have hZC : blockZ K ≤ Subgroup.centralizer (K : Set G) := inf_le_right
   have hKZ : K ≤ Subgroup.normalizer (blockZ K : Set G) := by
     intro k hk
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨z, hz, rfl⟩
     have hzk := Subgroup.mem_centralizer_iff.mp (hZC hz) k hk
     have e : (MulAut.conj k).toMonoidHom z = z := by
@@ -307,9 +305,9 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
   have hWZ : W ⊔ blockZ K = blockU K := by
     have hKWZ : K ≤ Subgroup.normalizer ((W ⊔ blockZ K : Subgroup G) : Set G) := by
       intro k hk
-      apply mem_normalizer_of_map_conj_le
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hKW hk),
-        map_conj_eq_of_mem_normalizer (hKZ hk)]
+      apply mem_normalizer_of_map_le
+      rw [Subgroup.map_sup, map_conj_eq_self (hKW hk),
+        map_conj_eq_self (hKZ hk)]
     rcases hshort.2.2.2.2.2 (W ⊔ blockZ K) le_sup_right (_root_.sup_le hWU inf_le_left)
       hKWZ with h | h
     · exact absurd ((le_sup_left.trans h.le).trans hZC) hnot
@@ -382,32 +380,32 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
   have htL : t ∈ Subgroup.normalizer (L : Set G) :=
     sk.base.hyp.normal (sk.base.hyp.T_le sk.t_mem)
   have htV : t ∈ Subgroup.normalizer (V : Set G) :=
-    mem_normalizer_commutator
+    mem_normalizer_commutator'
       (normalizer_le_normalizer_omegaOneCenterOf _ (sk.base.le_normalizer_Rp sk.t_mem)) htL
   have hUtL : ⁅(blockU K).map φt, L⁆ ≤ V := by
-    have hLt : L.map φt = L := map_conj_eq_of_mem_normalizer htL
+    have hLt : L.map φt = L := map_conj_eq_self htL
     calc ⁅(blockU K).map φt, L⁆ = ⁅(blockU K).map φt, L.map φt⁆ := by rw [hLt]
       _ = (⁅blockU K, L⁆).map φt := (Subgroup.map_commutator _ _ _).symm
       _ ≤ V.map φt := map_conj_mono (hUL.trans hV1V) t
-      _ = V := map_conj_eq_of_mem_normalizer htV
+      _ = V := map_conj_eq_self htV
   have hY₀ne : Y₀ ≠ ⊥ := by
     intro hbot
     apply hyp501_L_ne_bot sk.base.hyp
-    apply eq_bot_of_perfect_of_isPGroup_two sk.base.hyp.commutator_eq
+    apply eq_bot_of_perfect_two sk.base.hyp.commutator_eq
     refine (pCoreOf_isPGroup 2 K).to_le ?_
     intro l hl
     have h1 : α ⟨l, hLK hl⟩ ∈ Y₀ := ⟨⟨l, hLK hl⟩, hl, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : (⟨l, hLK hl⟩ : ↥K) ∈ α.ker := h1
     rw [hkerα] at h2
-    exact (mem_pCoreOf_iff' _).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   have hPnorm : ∀ g : ↥(StatedSL 3 F),
       (∀ w ∈ W', ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec w ∈ W') →
         g ∈ Subgroup.normalizer (Y₀ : Set ↥(StatedSL 3 F)) := by
     intro g hg
     obtain ⟨k', rfl⟩ := hα g
     have hk'V : (k' : G) ∈ Subgroup.normalizer (V₁ : Set G) := by
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rintro _ ⟨v, hv, rfl⟩
       have hvW : v ∈ W := hV1W hv
       let vW : ↥W := ⟨v, hvW⟩
@@ -445,8 +443,8 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
     have hle : α.ker.map (conjOn K (φt x) huN).toMonoidHom ≤ α.ker := by
       rintro _ ⟨y, hy, rfl⟩
       rw [hkerα] at hy ⊢
-      have hy' := (mem_pCoreOf_iff' y).mpr hy
-      apply (mem_pCoreOf_iff' _).mp
+      have hy' := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 y).mpr hy
+      apply (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp
       show φt x * (y : G) * (φt x)⁻¹ ∈ pCoreOf 2 K
       exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_pCoreOf 2 K huN) y).mp hy'
     exact Subgroup.eq_of_le_of_card_ge hle
@@ -468,14 +466,14 @@ theorem not_isSL3Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A3
     have hcomm : ⁅φt x, (l : G)⁆ ∈ pCoreOf 2 K :=
       hVO (hUtL (Subgroup.commutator_mem_commutator ⟨x, hx, rfl⟩ hl))
     rw [← mul_inv_eq_one, ← map_inv, ← map_mul, ← MonoidHom.mem_ker, hkerα,
-      ← mem_pCoreOf_iff']
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     simpa [conjOn_apply, commutatorElement_def, mul_assoc] using hcomm
   have hσ1 := hKG F n' (by omega) hF W' hW' Y₀ hY₀ne hY₀perf hstab₀ hPnorm _ hσσ hσY
   have h1 := hσapp ⟨k, hk⟩
   rw [hσ1, MulAut.one_apply] at h1
   have h2 : α (conjOn K (φt x) huN ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹) = 1 := by
     rw [map_mul, map_inv, ← h1, mul_inv_cancel]
-  rw [← MonoidHom.mem_ker, hkerα, ← mem_pCoreOf_iff'] at h2
+  rw [← MonoidHom.mem_ker, hkerα, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h2
   have e : ⁅φt x, k⁆ = ((conjOn K (φt x) huN ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹ : ↥K) : G) := by
     rw [commutatorElement_def]
     rfl

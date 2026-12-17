@@ -25,7 +25,7 @@ theorem exists_statedSL_mulVec_eq_transvection {v : Fin m → K} (f : Module.Dua
   refine ⟨A, mem_statedSL_of_det ?_, fun z => (hAz z).trans rfl⟩
   have h1 : (A : Matrix (Fin m) (Fin m) K).det =
       LinearMap.det (T : (Fin m → K) →ₗ[K] Fin m → K) := by
-    rw [← LinearMap.det_toLin']
+    rw [← Matrix.det_mulVecLin]
     congr 1
     refine LinearMap.ext fun z => ?_
     exact (hAz z).trans rfl

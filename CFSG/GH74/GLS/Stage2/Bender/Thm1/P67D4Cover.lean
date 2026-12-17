@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47eOmega
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.LieType.Steinberg.CentralExt.GriessExceptional
 public import CFSG.LieType.Steinberg.CentralExt.TrialityClosed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +24,7 @@ theorem triality_hopfMultiplier_of_three_le {K : Type} [Field K] [Finite K]
   have : Group.IsPerfect (twistedGroup σ) := twistedGroup_isPerfect_of_card (by omega) hK hσq
   have : Group.IsPerfect ↥⁅twistedFixedGroup .D4 K σ, twistedFixedGroup .D4 K σ⁆ :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have hZ := SectionRank.center_eq_bot_of_mulEquiv' e
+  have hZ := center_eq_bot_congr e
     (TrialityClosed.twistedGroup_center_eq_bot_of_card (by omega) hK hσq)
   refine (FieldFour.hopfMultiplier_subsingleton hZ fun E _ _ π hπ hcen => ?_).2
   set π' : E →* twistedGroup σ := e.symm.toMonoidHom.comp π

@@ -10,6 +10,11 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -18,45 +23,13 @@ namespace CFSG.QuasithinUnique.Vol2Native
 open CFSG.SectionRank CFSG.Blueprint
 open scoped commutatorElement
 
-theorem two_le_pRank_of_gens {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {x y : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : Commute x y) (hx1 : x ≠ 1)
-    (hy1 : ∀ n : ℕ, x ^ n ≠ y) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) :=
-  CFSG.SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 hy1
-
-theorem two_le_pRank_of_square_witness {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
-    {x y : G} (hx : x ^ r = 1) (hy : y ^ r = 1) (hxy : x * y = y * x)
-    (hcard : Nat.card (Subgroup.closure ({x, y} : Set G)) = r ^ 2) :
-    2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
-  have : Fact r.Prime := ⟨hr⟩
-  have hr2 := hr.two_le
-  have hcyc : ∀ z : G, z ^ r = 1 → Nat.card (Subgroup.zpowers z) ≤ r := fun z hz => by
-    rw [Nat.card_zpowers]
-    exact Nat.le_of_dvd hr.pos (orderOf_dvd_of_pow_eq_one hz)
-  refine two_le_pRank_of_gens hx hy hxy ?_ fun n hn => ?_
-  · rintro rfl
-    have hle : Subgroup.closure ({1, y} : Set G) ≤ Subgroup.zpowers y := by
-      rw [Subgroup.closure_le]
-      rintro _ (rfl | rfl)
-      · exact one_mem _
-      · exact Subgroup.mem_zpowers _
-    have := Subgroup.card_le_of_le hle
-    nlinarith [hcyc y hy]
-  · have hle : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.zpowers x := by
-      rw [Subgroup.closure_le]
-      rintro _ (rfl | rfl)
-      · exact Subgroup.mem_zpowers _
-      · rw [← hn]
-        exact Subgroup.npow_mem_zpowers x n
-    have := Subgroup.card_le_of_le hle
-    nlinarith [hcyc x hx]
-
 theorem two_le_pRank_of_cubic_witness {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
     {x y : G} (hx : x ^ r = 1) (hz1 : ⁅x, y⁆ ≠ 1) (hzx : Commute ⁅x, y⁆ x)
     (hzy : Commute ⁅x, y⁆ y) : 2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
   have : Fact r.Prime := ⟨hr⟩
   have hzr : ⁅x, y⁆ ^ r = 1 := by
     rw [LocalWitness.commutator_pow_eq hzx, hx, commutatorElement_one_left]
-  refine two_le_pRank_of_gens hx hzr hzx.symm ?_ fun n hn => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hzr hzx.symm ?_ fun n hn => ?_
   · rintro rfl
     exact hz1 (commutatorElement_one_left y)
   ·
@@ -74,12 +47,6 @@ theorem two_le_pRank_of_cubic_witness {G : Type*} [Group G] [Finite G] {r : ℕ}
       exact hzy.pow_left m
     exact commutatorElement_eq_one_iff_mul_comm.2 hxy.eq
 
-
-theorem two_le_pRank_of_mulEquiv {S G : Type} [Group S] [Finite S] [Group G] [Finite G] {r : ℕ}
-    (hr : r.Prime) (e : S ≃* G) (h : 2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G)) :
-    2 ≤ CFSG.pRank r S := by
-  rw [pRank_eq_open_pRank_top, pRank_top_eq_of_mulEquiv hr.one_lt e]
-  exact h
 
 section Sporadic
 
@@ -140,7 +107,7 @@ theorem two_le_pRank_three_M11 {S : Type} [Group S] [Finite S] (e : S ≃* Nativ
   have hy1 : y ≠ 1 := fun h => m11Y_ne_one (congrArg Subtype.val h)
   have hyx : y ≠ x := fun h => m11Y_ne_X (congrArg Subtype.val h)
   have hyx2 : y ≠ x ^ 2 := fun h => m11Y_ne_X_sq (congrArg Subtype.val h)
-  refine two_le_pRank_of_mulEquiv Nat.prime_three e (two_le_pRank_of_gens hx3 hy3 hxy hx1 ?_)
+  refine EvenWit.two_le_pRank_of_mulEquiv Nat.prime_three e (SectionRank.two_le_pRank_top_of_commute hx3 hy3 hxy hx1 ?_)
   intro n hn
   have hn' : x ^ (n % 3) = y := by
     rw [← pow_eq_pow_mod n hx3]
@@ -157,7 +124,7 @@ theorem two_le_pRank_three_M12
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.M12 := Finite.of_equiv S e.toEquiv
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := M12_sylow3_cubic_witness
-  exact two_le_pRank_of_mulEquiv Nat.prime_three e
+  exact EvenWit.two_le_pRank_of_mulEquiv Nat.prime_three e
     (two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy)
 
 theorem two_le_pRank_three_M24
@@ -165,15 +132,15 @@ theorem two_le_pRank_three_M24
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.M24 := Finite.of_equiv S e.toEquiv
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := M24_sylow3_cubic_witness
-  exact two_le_pRank_of_mulEquiv Nat.prime_three e
+  exact EvenWit.two_le_pRank_of_mulEquiv Nat.prime_three e
     (two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy)
 
 theorem two_le_pRank_three_J2
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.J2) :
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.J2 := Finite.of_equiv S e.toEquiv
-  obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := J2_sylow3_cubic_witness
-  exact two_le_pRank_of_mulEquiv Nat.prime_three e
+  obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
+  exact EvenWit.two_le_pRank_of_mulEquiv Nat.prime_three e
     (two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy)
 
 theorem two_le_pRank_three_J4
@@ -181,31 +148,31 @@ theorem two_le_pRank_three_J4
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.J4 := Finite.of_equiv S e.toEquiv
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := J4_sylow3_cubic_witness
-  refine two_le_pRank_of_mulEquiv (G := NativeSporadic.J4) Nat.prime_three e ?_
+  refine EvenWit.two_le_pRank_of_mulEquiv (G := NativeSporadic.J4) Nat.prime_three e ?_
   exact two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy
 
 theorem two_le_pRank_three_HS
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.HS) :
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.HS := Finite.of_equiv S e.toEquiv
-  obtain ⟨x, y, h, hx, hy, hxy, hQ, -⟩ := HS_sylow3_square_witness
-  refine two_le_pRank_of_mulEquiv (G := NativeSporadic.HS) Nat.prime_three e ?_
+  obtain ⟨x, y, h, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
+  refine EvenWit.two_le_pRank_of_mulEquiv (G := NativeSporadic.HS) Nat.prime_three e ?_
   exact two_le_pRank_of_square_witness Nat.prime_three hx hy hxy hQ
 
 theorem two_le_pRank_three_He
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.He) :
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.He := Finite.of_equiv S e.toEquiv
-  obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := He_sylow3_cubic_witness
-  refine two_le_pRank_of_mulEquiv (G := NativeSporadic.He) Nat.prime_three e ?_
+  obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
+  refine EvenWit.two_le_pRank_of_mulEquiv (G := NativeSporadic.He) Nat.prime_three e ?_
   exact two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy
 
 theorem two_le_pRank_three_Ru
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.Ru) :
     2 ≤ CFSG.pRank 3 S := by
   have : Finite NativeSporadic.Ru := Finite.of_equiv S e.toEquiv
-  obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := Ru_sylow3_cubic_witness
-  refine two_le_pRank_of_mulEquiv (G := NativeSporadic.Ru) Nat.prime_three e ?_
+  obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
+  refine EvenWit.two_le_pRank_of_mulEquiv (G := NativeSporadic.Ru) Nat.prime_three e ?_
   exact two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy
 
 end Sporadic
@@ -215,25 +182,6 @@ end Sporadic
 section Small
 
 open CFSG.Assembly.LowTwoRank CFSG.Quasithin
-
-theorem statedClassicalModel_psl_two_five_of_alternating
-    {S : Type} [Group S]
-    (e : S ≃* alternatingGroup (Fin 5)) : StatedClassicalModel S .PSL 2 5 1 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five (ZMod 5)
-    (Or.inr (Nat.card_zmod 5))
-  exact ⟨⟨Nat.prime_five, le_rfl, le_rfl, by decide, by decide⟩, ZMod 5, inferInstance,
-    inferInstance, by rw [Nat.card_zmod, pow_one], ⟨e.trans e5.symm⟩⟩
-
-theorem statedClassicalModel_psl_two_seven_of_three_two {S : Type} [Group S]
-    (h : StatedClassicalModel S .PSL 3 2 1) : StatedClassicalModel S .PSL 2 7 1 := by
-  have h' : CFSG.Blueprint.LieModel S .PSL 3 2 1 := Or.inl ⟨by decide, h⟩
-  rcases CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism S h' with
-    ⟨-, hc⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact hc
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
 
 theorem two_le_pRank_three_of_alternating {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 6 ≤ n)
     (e : S ≃* alternatingGroup (Fin n)) : 2 ≤ CFSG.pRank 3 S := by
@@ -277,7 +225,7 @@ theorem a134RankOne_of_inputs
     by_cases h5 : n = 5
     · subst h5
       exact Or.inr (Or.inr (Or.inr ⟨5, 1, by norm_num, by norm_num, le_rfl, by norm_num,
-        statedClassicalModel_psl_two_five_of_alternating e⟩))
+        A3Facts.statedPSL_two_five_of_alt_five e⟩))
     · exact (hfalse Nat.prime_three (by norm_num)
         (two_le_pRank_three_of_alternating (by omega) e)).elim
   ·
@@ -298,7 +246,7 @@ theorem a134RankOne_of_inputs
       · have hf1' : f = 1 := by omega
         subst hf1'
         exact Or.inr (Or.inr (Or.inr ⟨7, 1, by norm_num, by norm_num, le_rfl, by norm_num,
-          statedClassicalModel_psl_two_seven_of_three_two hm⟩))
+          Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hm⟩))
     · obtain ⟨r, hr, hr2, h2⟩ := hPSU3 S f hf2 hm
       exact (hfalse hr hr2 h2).elim
     · obtain ⟨r, hr, hr2, h2⟩ := hPSp4 S f hf2 hm
@@ -347,3 +295,75 @@ theorem a134RankOneFact_of_triality
 end Main
 
 end CFSG.QuasithinUnique.Vol2Native
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.A312C
+open CFSG.Quasithin
+open CFSG.Blueprint
+variable {Y : Type} [Group Y]
+
+public theorem card_he (h : IsSporadic .He Y) :
+    Nat.card Y = 4030387200 := by
+  obtain ⟨φ⟩ := h; rw [Nat.card_congr φ.toEquiv]; exact CFSG.Sporadic.He.card_He
+
+end CFSG.Quasithin.Vol2.Ch10.A312C
+
+namespace CFSG.Quasithin.Vol2.Ch10.A312C
+open CFSG.Quasithin
+open CFSG.Blueprint
+variable {Y : Type} [Group Y]
+
+public theorem card_hs (h : IsSporadic .HS Y) :
+    Nat.card Y = 44352000 := by
+  obtain ⟨φ⟩ := h; rw [Nat.card_congr φ.toEquiv]; exact CFSG.Sporadic.HS.card_HS
+
+end CFSG.Quasithin.Vol2.Ch10.A312C
+
+namespace CFSG.Quasithin.Vol2.Ch10.A312C
+open CFSG.Quasithin
+open CFSG.Blueprint
+variable {Y : Type} [Group Y]
+
+public theorem card_ru (h : IsSporadic .Ru Y) :
+    Nat.card Y = 145926144000 := by
+  obtain ⟨φ⟩ := h; rw [Nat.card_congr φ.toEquiv]; exact CFSG.Sporadic.Ru.card_Ru
+
+end CFSG.Quasithin.Vol2.Ch10.A312C
+
+namespace CFSG.Quasithin.H13.L829N
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Assembly.LowTwoRank
+
+public theorem isPSL_three_two_of_isPSL_two_seven {X : Type} [Group X] (h : IsPSL 2 7 1 X) :
+    IsPSL 3 2 1 X := by
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
+  have h7 : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
+  have : Fintype K := Fintype.ofFinite K
+  have hcard : Fintype.card K = Fintype.card (ZMod 7) := by
+    rw [ZMod.card, ← Nat.card_eq_fintype_card, hK, pow_one]
+  let φ : K ≃+* ZMod 7 := FiniteField.ringEquivOfCardEq hcard
+  let e₁ : StatedProj (StatedSL 2 K) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 7) :=
+    (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
+      (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv φ (Fin 2))
+  let e₂ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
+      Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
+    (QuotientGroup.quotientMulEquivOfEq center_SL_three_zmod_two_eq_bot).trans
+      QuotientGroup.quotientBot
+  let e₃ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
+    MulEquiv.ofBijective _ bijective_toGL_three_zmod_two
+  obtain ⟨e₄⟩ := nonempty_GL_three_two_equiv_PSL_two_seven
+  have e₅ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
+      StatedProj (StatedSL 3 (ZMod 2)) :=
+    projectiveSpecialLinearGroupEquivStatedProj 3 (ZMod 2)
+  exact ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, ZMod 2, inferInstance,
+    inferInstance, by rw [Nat.card_zmod, pow_one],
+    ⟨(((((e.trans e₁).trans e₄.symm).trans e₃.symm).trans e₂.symm).trans e₅)⟩⟩
+
+end CFSG.Quasithin.H13.L829N
+
+namespace CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp
+
+end CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp

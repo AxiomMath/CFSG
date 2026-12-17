@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4EightRes4
 public import CFSG.LargeExtraspecial.S4EightOdd
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -77,7 +78,7 @@ theorem timmesfeld_4_8_F (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : 
         beta H C ht ht1 hVQ (aV ht) (orbV H.conj_mem ht (hFR hf)) = 0 := by
   rcases timmesfeld_4_8_odd H hNo C ht ht1 hR hFodd hF1 hFR hLF hCF with h3 | ⟨hVQ, h4, hcase, -⟩
   · exact Or.inl h3
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   set P := FhatV S H.conj_mem t F with hPdef
   have hβ := beta_isAlt H C ht ht1 hVQ
   have hnd := beta_nondegenerate H C ht ht1 hVQ
@@ -85,7 +86,7 @@ theorem timmesfeld_4_8_F (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : 
   have hEU := LmodN_le_spPointRadical H C ht ht1 hVQ
   have hidx := card_spPointRadical_le_two_mul H C ht ht1 hVQ
   have hPR : P ≤ RmodN S g t := FhatV_le_RmodN H.conj_mem t F
-  have hPI : P ≤ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
+  have hPI : P ≤ LinearMap.isometryGroup (beta H C ht ht1 hVQ) :=
     hPR.trans (RmodN_le_isometryGroup H C ht ht1 hVQ)
   have hEP := LmodN_le_normalizer_FhatV H.conj_mem ht (F := F) hLF
   have hreg : ∀ p ∈ P, p (aV ht) = aV ht → p = 1 := fun p hp hpa =>

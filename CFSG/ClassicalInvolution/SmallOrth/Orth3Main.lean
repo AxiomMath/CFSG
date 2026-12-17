@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3GaussMain
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

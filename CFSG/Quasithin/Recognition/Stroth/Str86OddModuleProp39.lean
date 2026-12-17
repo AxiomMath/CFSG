@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleFrame
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth2
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoTrans2
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexDisplacement
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,7 +40,7 @@ theorem str86_not_thompsonJ_le_q1_inf_q2 {L1 L2 S : Subgroup G}
       rw [Subgroup.map_subgroupOf_eq_of_le (thompsonJ_le_self (Q1 L1 L2 S))]
       exact hJeq1
     have h := (le_normalizer_pCoreOf 2 (P1 L1 L2 S)).trans
-      (normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((thompsonJ (Q1 L1 L2 S)).subgroupOf (Q1 L1 L2 S)))
     rwa [hmap] at h
   have hP2N : P2 L1 L2 S ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
@@ -50,7 +51,7 @@ theorem str86_not_thompsonJ_le_q1_inf_q2 {L1 L2 S : Subgroup G}
       rw [Subgroup.map_subgroupOf_eq_of_le (thompsonJ_le_self (Q2 L1 L2 S))]
       exact hJeq2
     have h := (le_normalizer_pCoreOf 2 (P2 L1 L2 S)).trans
-      (normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((thompsonJ (Q2 L1 L2 S)).subgroupOf (Q2 L1 L2 S)))
     rwa [hmap] at h
   have hG0N : L1 ⊔ L2 ⊔ S ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
@@ -63,7 +64,7 @@ theorem str86_not_thompsonJ_le_q1_inf_q2 {L1 L2 S : Subgroup G}
   have hSne : S ≠ ⊥ := by
     intro hS
     exact omegaOneCenterOf_ne_bot_of_hyp111 hF.1
-      (le_bot_iff.mp (by simpa [hS] using omegaOneCenterOf_le S))
+      (le_bot_iff.mp (by simpa [hS] using RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le S))
   exact CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hF.1.h1.pgroup hSne
     (le_bot_iff.mp hJleO)
 
@@ -86,7 +87,7 @@ theorem str86_not_le_normalizer_z2
     rw [show L1 ⊔ L2 ⊔ S = (L1 ⊔ S) ⊔ L2 by ac_rfl]
     exact sup_le hle hL2le
   have hZ2S : Z2 L1 L2 S ≤ S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW))
   have hZ2G0 : Z2 L1 L2 S ≤ L1 ⊔ L2 ⊔ S := hZ2S.trans le_sup_right
   have hZ2p : IsPGroup 2 (Z2 L1 L2 S) :=
@@ -243,7 +244,7 @@ theorem str86_exists_conj_not_le
     (inf_le_right.trans hAcent).trans
       (Subgroup.centralizer_le fun x hx => Subgroup.zpowers_le.mpr haA hx)
   have hmono := Subgroup.relIndex_le_of_le_left (L := conjClosure (Z2 L1 L2 S) L1)
-    hsub (D15Proof.relIndex_ne_zero _ _)
+    hsub (relIndex_ne_zero_of_finite' _ _)
   have hfin : (2 ^ k) ^ 2 ≤ 2 ^ k := hP2.trans (hmono.trans hle)
   have hlt : 2 ^ k < (2 ^ k) ^ 2 := by
     rw [pow_two]
@@ -265,7 +266,7 @@ theorem str86_displacement_of_not_le_q2 {L1 L2 S : Subgroup G}
   have hVL2 : VL2 L2 := ⟨m, hL2⟩
   have hQ2S : Q2 L1 L2 S ≤ S :=
     F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
-  have hZ2S : Z2 L1 L2 S ≤ S := (omegaOneCenterOf_le (Q2 L1 L2 S)).trans hQ2S
+  have hZ2S : Z2 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans hQ2S
   have hZ2e : IsElemAbelian 2 (Z2 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)
   have hCS : S ⊓ Subgroup.centralizer (Z2 L1 L2 S : Set G) = Q2 L1 L2 S :=
@@ -481,7 +482,7 @@ theorem str86_exists_displacement
   · have hJQ1 : ¬ thompsonJ S ≤ Q1 L1 L2 S :=
       fun hJQ1 => hJ (le_inf hJQ1 hJQ2)
     obtain ⟨A, hA, hAQ⟩ :=
-      Ch3g316.exists_isMaxElemAbelian_not_le_pCoreOf (T := S) (Q := Q1 L1 L2 S) hJQ1
+      S15223.exists_isMaxElemAbelian_not_le (Q := S) (O := Q1 L1 L2 S) hJQ1
     obtain ⟨g, hgL1, hgA⟩ :=
       str86_exists_conj_not_le hF hSB hk hFc hU3 hZQ hab hA hAQ
     have hg : g ∈ P1 L1 L2 S := (le_sup_left : L1 ≤ P1 L1 L2 S) hgL1
@@ -489,7 +490,7 @@ theorem str86_exists_displacement
       str86_displacement_of_conj hF hSB hk hFc hU3 hZQ hab hA hg hgA
     exact ⟨_, hDS, hDQ, hD⟩
   · obtain ⟨A, hA, hAQ⟩ :=
-      Ch3g316.exists_isMaxElemAbelian_not_le_pCoreOf (T := S) (Q := Q2 L1 L2 S) hJQ2
+      S15223.exists_isMaxElemAbelian_not_le (Q := S) (O := Q2 L1 L2 S) hJQ2
     exact ⟨A, hA.1, hAQ,
       str86_displacement_of_not_le_q2 hF hSB hk hFc hU3 hB2 hL2 hZI hA hAQ⟩
 
@@ -519,7 +520,7 @@ private theorem p5_chief_count_le_one
   have hU : IsPGroup 2 (Z2 L1 L2 S) :=
     (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).isPGroup
   have hUH : Z2 L1 L2 S ≤ u3H L1 L2 S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans (q2_le_u3H L1 L2 S)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans (q2_le_u3H L1 L2 S)
   have hAH : Subgroup.zpowers t ≤ u3H L1 L2 S := Subgroup.zpowers_le.mpr htH
   have hL2u3 : IsL2Quot m (oTwoQuot ↥(u3H L1 L2 S)) := str86_isL2Quot_u3H hF.toW hL2
   have hkstep : ∀ L' N' : Subgroup G,
@@ -540,10 +541,10 @@ private theorem p5_chief_count_le_one
   have hrelS : (Q2 L1 L2 S).relIndex S = 2 ^ m := str86_relIndex_q2_s hF.toW hSB hm hL2
   have hrelD : (Q2 L1 L2 S).relIndex D ≤ 2 ^ m := by
     rw [← hrelS]
-    exact Subgroup.relIndex_le_of_le_right hDS (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hDS (relIndex_ne_zero_of_finite' _ _)
   have hrel_t : (Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G)).relIndex
       (Z2 L1 L2 S) ≤ 2 ^ k * 2 ^ m := by
-    refine (Subgroup.relIndex_le_of_le_left hCD (D15Proof.relIndex_ne_zero _ _)).trans ?_
+    refine (Subgroup.relIndex_le_of_le_left hCD (relIndex_ne_zero_of_finite' _ _)).trans ?_
     exact hD.trans (Nat.mul_le_mul_left _ hrelD)
   have hfin : (2 ^ m) ^ c ≤ 2 ^ k * 2 ^ m := hpow.trans hrel_t
   have hklt : k < m := by omega
@@ -644,7 +645,7 @@ theorem str86_commutator_isChiefStep {L1 L2 S : Subgroup G}
     exact ⟨1, Subtype.ext (by
       simpa using (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 y y.2)⟩
   exact isChiefStep_commutator_of_count_one hZ2
-    (omegaOneCenterOf_le (Q2 L1 L2 S))
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S))
     (q2_le_u3H L1 L2 S)
     (str86_z2_normal_u3H L1 L2 S)
     (SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S))

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCtx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PDiag
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PSmall
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -89,9 +92,9 @@ theorem sec63P_caseA [Finite G] {v y b : G} {V W Y Vb R I J : Subgroup G}
           _ = (g * v) * h * (v⁻¹ * g⁻¹) := by rw [hvg, hvg']
           _ = g * (v * h * v⁻¹) * g⁻¹ := by group
       have h1 : h ∈ J' ↔ v * h * v⁻¹ ∈ J := by
-        rw [hJ'def, sec63P_mem_conjugate_iff]
+        rw [hJ'def, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have h2 : g * h * g⁻¹ ∈ J' ↔ g * (v * h * v⁻¹) * g⁻¹ ∈ J := by
-        rw [hJ'def, sec63P_mem_conjugate_iff, hkey]
+        rw [hJ'def, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hkey]
       rw [h1, h2]
       exact (Subgroup.mem_normalizer_iff.mp hgN) (v * h * v⁻¹)
     have hgW : W ≤ centralizer ({g} : Set G) := by
@@ -108,12 +111,12 @@ theorem sec63P_caseA [Finite G] {v y b : G} {V W Y Vb R I J : Subgroup G}
     have hp2 : ∀ e ∈ J', ∃ a ∈ J, a * e ∈ W := by
       intro e he
       have hve : v * (v * e * v⁻¹) * v⁻¹ = e := by
-        rw [sec63P_inv_eq c.hv]
+        rw [z_inv_eq c.hv]
         calc v * (v * e * v) * v = (v * v) * e * (v * v) := by group
-          _ = e := by rw [sec63P_mul_self c.hv]; simp
-      refine ⟨v * e * v⁻¹, (sec63P_mem_conjugate_iff).mp he, ?_⟩
+          _ = e := by rw [mul_self_eq_one_of_orderOf_eq_two c.hv]; simp
+      refine ⟨v * e * v⁻¹, (ASVolI.ChIJK.burnsideI2BN_mem_conjugate).mp he, ?_⟩
       have h := sec63_diag_full c.hv c.hJc.isQuasisimple hcomm c.hWJ c.hWc
-          (v * e * v⁻¹) ((sec63P_mem_conjugate_iff).mp he)
+          (v * e * v⁻¹) ((ASVolI.ChIJK.burnsideI2BN_mem_conjugate).mp he)
       rwa [hve] at h
     have hD1 := sec63_diag_D1 (c.hJc.isQuasisimple).1 (hJ'c.isQuasisimple).1 hcomm
       hgN hgN' hgW hp1 hp2

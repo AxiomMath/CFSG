@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zXAPq
 public import CFSG.Quasithin.EmptyFaithful.S146zHFaith
 public import CFSG.Quasithin.Background.C1PackS15212A
 public import CFSG.Quasithin.Background.C1PackS15348
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem isXi_oTwoUpper (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     S152Y.pCoreOf_eq_inf_of_normalizer hKH (le_normalizer_oTwoUpper H)
   obtain ⟨hcomm, hpow, -⟩ := pq_section S hred h
   have hsup : oTwoUpper H ⊔ T = H := C1Pack12.oTwoUpper_sup_eq_of_sylow hsyl
-  refine ⟨(C1Pack153.oTwoUpper_idem' H).symm, hTH.trans (le_normalizer_oTwoUpper H), ?_, p,
+  refine ⟨(S15221.oTwoUpper_idem_eq H).symm, hTH.trans (le_normalizer_oTwoUpper H), ?_, p,
     hred.prime, hred.odd, ?_, Or.inl (relIndex_pCoreOf_oTwoUpper_of_isDecP S hred h), ?_⟩
   · rw [hsup]
     exact hH.1.2
@@ -68,7 +69,7 @@ theorem isXi_oTwoUpper (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
       have hkPQ : k ∈ pCoreOf 2 H ⊔ Y := by
         rw [sup_comm, hN]
         exact hKPQ hk
-      obtain ⟨q, hq, a, ha, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer
+      obtain ⟨q, hq, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
         (hY2.trans (hKH.trans hQH))).mp hkPQ
       have hqK : q ∈ oTwoUpper H := by
         have := (oTwoUpper H).mul_mem hk ((oTwoUpper H).inv_mem (hY2 ha))

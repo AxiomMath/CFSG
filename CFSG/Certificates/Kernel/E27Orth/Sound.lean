@@ -42,25 +42,15 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Init
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Misc.Spec.F2Mat
 
 public section
 
 namespace CFSG.KD.E27Orth
 
 open CFSG.KC.Enum CFSG.KC.E27Orth Subgroup
-
-theorem sB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bRec_ite (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem blt_iff (i k : ℕ) : Nat.blt i k = true ↔ i < k := by
-  rw [Nat.blt_eq]
-
-theorem beq_iff (i k : ℕ) : Nat.beq i k = true ↔ i = k :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by rw [h, Nat.beq_refl]⟩
 
 theorem baseI_spec {cn : ℕ → Bool} {one m : ℕ} {G : ℕ → ℕ} (h : baseI cn one m G = true) :
     cn one = true ∧ ∀ j < m, cn (G j) = true := by
@@ -73,26 +63,26 @@ theorem treeI_spec {mul : ℕ → ℕ → ℕ} {cn : ℕ → Bool} {one m : ℕ}
     cn (E i) = true ∧ (i = 0 → E i = one) ∧
       (i ≠ 0 → ∃ p j, p < i ∧ j < m ∧ E i = mul (G j) (E p)) := by
   unfold treeI at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [bRec_ite] at h2
+  rw [KS.ON.bIfE] at h2
   refine ⟨h1, fun h0 => ?_, fun h0 => ?_⟩
   · subst h0
-    simpa [beq_iff] using h2
+    simpa [nat_beq_iff] using h2
   · have hb : Nat.beq i 0 = false := by
       rw [Bool.eq_false_iff]
-      exact fun e => h0 ((beq_iff _ _).1 e)
+      exact fun e => h0 ((nat_beq_iff _ _).1 e)
     rw [hb] at h2
     simp only [Bool.false_eq_true, ↓reduceIte] at h2
     obtain ⟨hp, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     obtain ⟨hj, he⟩ := (CFSG.KS.bAnd_iff _ _).1 h3
-    exact ⟨_, _, (blt_iff _ _).1 hp, (blt_iff _ _).1 hj, (beq_iff _ _).1 he⟩
+    exact ⟨_, _, (cent_blt _ _).1 hp, (cent_blt _ _).1 hj, (nat_beq_iff _ _).1 he⟩
 
 theorem leftI_spec {mul : ℕ → ℕ → ℕ} {N : ℕ} {G E Lf : ℕ → ℕ} {j i : ℕ} (hi : i < N)
     (h : leftI mul N G E Lf (N * j + i) = true) :
     Lf (N * j + i) < N ∧ mul (G j) (E i) = E (Lf (N * j + i)) := by
   unfold leftI at h
-  rw [sB_eq] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   have hN : 0 < N := by omega
   have e1 : Nat.div (N * j + i) N = j := by
@@ -102,25 +92,25 @@ theorem leftI_spec {mul : ℕ → ℕ → ℕ} {N : ℕ} {G E Lf : ℕ → ℕ} 
     change (N * j + i) % N = i
     rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hi]
   rw [e1, e2] at h2
-  exact ⟨(blt_iff _ _).1 h1, (beq_iff _ _).1 h2⟩
+  exact ⟨(cent_blt _ _).1 h1, (nat_beq_iff _ _).1 h2⟩
 
 theorem keyI_spec {N : ℕ} {E S : ℕ → ℕ} {k : ℕ} (h : keyI N E S k = true) :
     S k < N ∧ (k + 1 < N → E (S k) < E (S (k + 1))) := by
   unfold keyI at h
-  rw [sB_eq] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  refine ⟨(blt_iff _ _).1 h1, fun hk => ?_⟩
-  rw [bRec_ite, ite_eq_left ((blt_iff _ _).2 hk)] at h2
-  exact (blt_iff _ _).1 h2
+  refine ⟨(cent_blt _ _).1 h1, fun hk => ?_⟩
+  rw [KS.ON.bIfE, ite_eq_left ((cent_blt _ _).2 hk)] at h2
+  exact (cent_blt _ _).1 h2
 
 theorem conjI_spec {mul : ℕ → ℕ → ℕ} {N nR : ℕ} {E Rp W : ℕ → ℕ} {i : ℕ}
     (h : conjI mul N nR E Rp W i = true) :
     ∃ w r, w < N ∧ r < nR ∧ mul (E w) (E i) = mul (E (Rp r)) (E w) := by
   unfold conjI at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
-  exact ⟨_, _, (blt_iff _ _).1 h1, (blt_iff _ _).1 h3, (beq_iff _ _).1 h4⟩
+  exact ⟨_, _, (cent_blt _ _).1 h1, (cent_blt _ _).1 h3, (nat_beq_iff _ _).1 h4⟩
 
 theorem repI_spec {mul : ℕ → ℕ → ℕ} {cn : ℕ → Bool} {one N c0 : ℕ} {E Rp Cm : ℕ → ℕ} {r : ℕ}
     (h : repI mul cn one N c0 E Rp Cm r = true) :
@@ -133,11 +123,11 @@ theorem repI_spec {mul : ℕ → ℕ → ℕ} {cn : ℕ → Bool} {one N c0 : �
         cn (mul (E (Rp r)) (E (Rp r))) = true ∧
           cn (mul (E (Rp r)) (mul (E (Rp r)) (E (Rp r)))) = true) := by
   unfold repI at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [bRec_ite] at h2
-  refine ⟨(blt_iff _ _).1 h1, fun hy t ht => ?_, fun hy => ?_⟩
-  · rw [ite_eq_left ((beq_iff _ _).2 hy)] at h2
+  rw [KS.ON.bIfE] at h2
+  refine ⟨(cent_blt _ _).1 h1, fun hy t ht => ?_, fun hy => ?_⟩
+  · rw [ite_eq_left ((nat_beq_iff _ _).2 hy)] at h2
     have hall := CFSG.KS.allN_spec h2
     have hs : ∀ u < c0, Cm (c0 * r + u) < N ∧
         (u ≠ 0 → Cm (c0 * r + u - 1) < Cm (c0 * r + u)) ∧
@@ -146,20 +136,20 @@ theorem repI_spec {mul : ℕ → ℕ → ℕ} {cn : ℕ → Bool} {one N c0 : �
       have e := hall u hu
       obtain ⟨e1, e2⟩ := (CFSG.KS.bAnd_iff _ _).1 e
       obtain ⟨e3, e4⟩ := (CFSG.KS.bAnd_iff _ _).1 e2
-      refine ⟨(blt_iff _ _).1 e1, fun hu0 => ?_, (beq_iff _ _).1 e4⟩
+      refine ⟨(cent_blt _ _).1 e1, fun hu0 => ?_, (nat_beq_iff _ _).1 e4⟩
       have hb : Nat.beq u 0 = false := by
         rw [Bool.eq_false_iff]
-        exact fun e => hu0 ((beq_iff _ _).1 e)
-      rw [bRec_ite, hb] at e3
+        exact fun e => hu0 ((nat_beq_iff _ _).1 e)
+      rw [KS.ON.bIfE, hb] at e3
       simp only [Bool.false_eq_true, ↓reduceIte] at e3
-      exact (blt_iff _ _).1 e3
+      exact (cent_blt _ _).1 e3
     obtain ⟨a1, -, a3⟩ := hs t ht
     refine ⟨a1, fun ht1 => ?_, a3⟩
     have := (hs (t + 1) ht1).2.1 (by omega)
     simpa [Nat.add_assoc] using this
   · have hb : Nat.beq (mul (E (Rp r)) (mul (E (Rp r)) (E (Rp r)))) one = false := by
       rw [Bool.eq_false_iff]
-      exact fun e => hy ((beq_iff _ _).1 e)
+      exact fun e => hy ((nat_beq_iff _ _).1 e)
     rw [hb] at h2
     simp only [Bool.false_eq_true, ↓reduceIte] at h2
     exact (CFSG.KS.bAnd_iff _ _).1 h2
@@ -392,30 +382,9 @@ theorem dvd81_of_le {T K : Subgroup H} {k : ℕ} (hT : Nat.card T = 3 ^ k) (hK :
 
 end Tab
 
-open CFSG.KC.Misc.Spec (pkMat pkMat_mulF2) in
-theorem pkMat_inj {n a b : ℕ} (ha : a < 2 ^ (n * n)) (hb : b < 2 ^ (n * n))
-    (h : pkMat n a = pkMat n b) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  rcases Nat.lt_or_ge k (n * n) with hk | hk
-  · have hn : 0 < n := by
-      rcases Nat.eq_zero_or_pos n with h0 | h0
-      · subst h0
-        simp at hk
-      · exact h0
-    have hi : k / n < n := by
-      rw [Nat.div_lt_iff_lt_mul hn]
-      exact hk
-    have hj : k % n < n := Nat.mod_lt _ hn
-    have e := congrFun (congrFun h ⟨k / n, hi⟩) ⟨k % n, hj⟩
-    simp only [pkMat, Matrix.of_apply, Nat.div_add_mod] at e
-    by_cases h1 : a.testBit k <;> by_cases h2 : b.testBit k <;> simp_all
-  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num) hk)),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hb (Nat.pow_le_pow_right (by norm_num) hk))]
-
 theorem cnF2_iff (n x : ℕ) : cnF2 n x = true ↔ x < 2 ^ (n * n) := by
   unfold cnF2
-  rw [blt_iff, CFSG.KC.Misc.Spec.shl1_eq, Nat.mul_eq]
+  rw [cent_blt, CFSG.KC.Misc.Spec.shl1_eq, Nat.mul_eq]
 
 theorem encF2 (n : ℕ) :
     Enc (CFSG.KC.Misc.Spec.pkMat n) (CFSG.KC.Misc.G24.mulF2 n) (cnF2 n) where

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperElt
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestCover
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndElt
 import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ theorem ggEndNodeIOneNonSmall_of_elt {p r : ℕ} {R : Type} [Group R] (hZ : Subg
   rcases hcase with hα | hδ
   swap
   · exact absurd hδ (not_ggDeltaAdm_of_prime (fun φ hφ _ => hφ) hC hψ hker hperf hA hAI)
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker hZ
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
   have hex : ∀ a : As, ∃ t : R, ∀ l, ψ ((a : MulAut L') l) = t * ψ l * t⁻¹ := by
     intro a
     have hap : TableBUR.indAut ψ hψ hkc (a : MulAut L') ^ p = 1 := by
@@ -107,7 +108,7 @@ theorem ggEndNodeIOneNonSmall_of_elt {p r : ℕ} {R : Type} [Group R] (hZ : Subg
   rw [← ht'] at hcomp hcent h7
   obtain ⟨hlayer, hcompL⟩ := layer_centralizer_lift hψ hker hcomp
   set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hmapK := CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ hKbperf
   have hCentEnd : GGCentEnd As (a₀ : MulAut L') := by

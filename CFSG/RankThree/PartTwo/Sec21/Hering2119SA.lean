@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End9ProofShare
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SSyl
 import CFSG.RankThree.PartTwo.Sec21.Item2119End9ProofTools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +63,7 @@ theorem item2119EndSharedA_of_step2 (h2 : Item2119EndStep2Pair) : Item2119EndSha
   have hDc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hD : Hering2119S.IsElem3 D := ⟨hDc, fun x hx => hDe.2 x hx⟩
-  have hD3 : IsPGroup 3 D := Item2119End8Proof.isPGroup_of_pow hDe.2
+  have hD3 : IsPGroup 3 D := isPGroup_of_pow hDe.2
   have hAe : IsElemAbelian 3 A := hE.cfg.pair.mem_S.1.1
   have hA27 : Nat.card A = 27 := by rw [hE.cfg.card]; norm_num
   have hAFQ : ∀ b ∈ A, b ∉ Subgroup.zpowers d → A ⊔ F b ≤ Q := fun b hb hbd =>
@@ -83,7 +85,7 @@ theorem item2119EndSharedA_of_step2 (h2 : Item2119EndStep2Pair) : Item2119EndSha
   have hCt : ∀ z ∈ Subgroup.centralizer (D : Set G), t * z * t⁻¹ = z → z ^ 3 = 1 → z = 1 := by
     intro z hzD hzt hz3
     refine Item2119End9Proof.eq_one_of_mem_centralizer_of_inv (e := e₀) (t := t)
-      (Hering2119S.isPGroup_zpowers_of_pow_three' he₀3) he₀N het ht ?_ hzD ?_ hz3
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three he₀3) he₀N het ht ?_ hzD ?_ hz3
     · intro R hR3 hRe hRD
       exact (Item2119End9Proof.le_of_le_centralizer_of_le hE hLf h26 hF h27 hQ h28 he₀ he₀d hDc
         hFLD he₀C hR3 hRe hRD).trans hFLD

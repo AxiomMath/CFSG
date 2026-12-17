@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootLeviBase
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootLeviEven
 import CFSG.Timmesfeld.Orders.ExceptionalTwistedUnipotent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public section
 
@@ -18,17 +20,10 @@ theorem exists_unit_sq_ne_one_of_four_le {F : Type*} [Field F] [Finite F] (h : 4
   have := Fintype.ofFinite F
   exact exists_unit_sq_ne_one ⟨Finset.univ, by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h⟩
 
-theorem two_le_of_card_eq_sq {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) :
-    2 ≤ q := by
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rw [hK] at h1
-  by_contra h
-  interval_cases q <;> simp at h1
-
 theorem q_cases {K : Type} [Field K] [Finite K] {q : ℕ} (hr : ringChar K ≠ 3)
     (hK : Nat.card K = q ^ 2) :
     ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ q = p ^ f ∧ ((q = 2 ∧ (2 : K) = 0) ∨ 4 ≤ q) := by
-  have hq2 := two_le_of_card_eq_sq hK
+  have hq2 := two_le_of_card_sq hK
   have := Fintype.ofFinite K
   obtain ⟨p, hpK, n, hp, hcard⟩ := FiniteField.card' K
   rw [← Nat.card_eq_fintype_card, hK] at hcard
@@ -84,7 +79,7 @@ theorem xG_mem_levi (hr : ringChar K ≠ 3) (hσ : ∀ c, σ c = c ^ q) (hK : Na
     {a : Fin TwistTag.E6.foldedTag.rank} (ha : a ≠ 3)
     (c : orbitField TwistTag.E6 K σ.toRingHom a) : xG σ a c ∈ LeviJ := by
   obtain ⟨p, f, hp, hf, hq, hcases⟩ := q_cases hr hK
-  have hq2 := two_le_of_card_eq_sq hK
+  have hq2 := two_le_of_card_sq hK
   have h012 : ∀ b : Fin TwistTag.E6.foldedTag.rank, b ≠ 3 → b = 0 ∨ b = 1 ∨ b = 2 := by decide
   rcases h012 a ha with rfl | rfl | rfl
   · obtain ⟨u, hu⟩ := exists_unit_sq_ne_one_of_four_le (F := orbitField TwistTag.E6 K σ.toRingHom 0)

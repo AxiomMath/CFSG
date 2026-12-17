@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryComplements
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenSix
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,13 +20,6 @@ theorem finset_prod_monoidHom_apply {M N ι : Type*} [MulOneClass M] [CommMonoid
   · simp
   · intro a s ha ih
     rw [Finset.prod_insert ha, Finset.prod_insert ha, MonoidHom.mul_apply, ih]
-
-theorem pow_eq_self_of_odd_of_sq_eq_one {V : Type*} [CommGroup V] {v : V} (hv : v ^ 2 = 1)
-    {n : ℕ} (hn : Odd n) : v ^ n = v := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ]
-  rw [show v ^ (2 * k) = (v ^ 2) ^ k by rw [pow_mul]]
-  rw [hv, one_pow, one_mul]
 
 theorem exists_invariant_complement_of_odd_index
     [Group C] [Finite C] [CommGroup V]
@@ -158,7 +152,7 @@ theorem exists_invariant_complement_of_odd_index
     rw [show (∏ q : C ⧸ R, ψ q v) = ∏ _q : C ⧸ R, v from
       Finset.prod_congr rfl (fun q _ => hterm q)]
     rw [Finset.prod_const, Finset.card_univ]
-    exact pow_eq_self_of_odd_of_sq_eq_one (hV2 v) (by
+    exact pow_of_odd_of_sq (hV2 v) (by
       rw [← Nat.card_eq_fintype_card, ← Subgroup.index_eq_card]
       exact hR)
   have hφ_mem : ∀ v : V, φ v ∈ V₀ := by
@@ -257,12 +251,6 @@ theorem exists_mem_normalizer_mul_of_isSylowIn
 variable {G : Type} [Group G] [Finite G]
 
 open CFSG.Open CFSG.Quasithin CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LocalAnalysis.UniquenessCase.PartTwo
-
-omit [Finite G] in
-theorem cTilde_le_M (M V₀ V : Subgroup G) : F11.CTilde M V₀ V ≤ M := by
-  intro g hg
-  rw [F11.CTilde] at hg
-  exact (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hg 1) V.one_mem).1
 
 noncomputable def actMTil {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hM : M ≤ Subgroup.normalizer (V : Set G)) (hM₀ : M ≤ Subgroup.normalizer (V₀ : Set G)) :
@@ -394,12 +382,12 @@ theorem fourteen_four
   let Nn : Subgroup G := M ⊓ Subgroup.normalizer (R : Set G)
   let E : Subgroup G := Subgroup.closure {y : G | ∃ n ∈ Nn, y = n * x * n⁻¹}
   have hMCg : M ≤ Subgroup.normalizer (Cg : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).mp
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).mp
       (cTilde_subgroupOf_normal hV hM hM₀)
   have hfratt : ∀ m ∈ M, ∃ n ∈ Nn, ∃ c ∈ Cg, m = c * n := by
     intro m hm
     obtain ⟨n, hn, c, hc, hmn⟩ := exists_mem_normalizer_mul_of_isSylowIn
-      (C := Cg) (M := M) (R := R) (cTilde_le_M M V₀ V) hMCg hR m hm
+      (C := Cg) (M := M) (R := R) (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V) hMCg hR m hm
     exact ⟨n, hn, c, hc, hmn⟩
   have hE_le_V : E ≤ V := by
     refine (Subgroup.closure_le V).2 ?_
@@ -478,7 +466,7 @@ theorem fourteen_four
     exact hw
   obtain ⟨U, hU_le_V, hUinf, hUsup, hUinv⟩ :=
     exists_invariant_complement_of_odd_index_subgroup (V₀ := V₀) (V := V) (C := Cg) (R := R) (W := W)
-      hV hV₀le (hW_le_E.trans hE_le_V) ((cTilde_le_M M V₀ V).trans hM)
+      hV hV₀le (hW_le_E.trans hE_le_V) ((UniquenessCase.PartTwo.c8_cTilde_le M V₀ V).trans hM)
       (cTilde_le_normalizer₀ hV hM) hR.le hRodd hWinf hWsup hWinv
   have hUne : U ≠ ⊥ := by
     intro hbot

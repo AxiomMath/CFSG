@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL3T43
 public import CFSG.ClassicalInvolution.Q3.AE.Conj
 import CFSG.ClassicalInvolution.Q3.TL4SecIdAE5A
 import CFSG.ClassicalInvolution.Q3.TL4Mdl117Brg
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_aeModel_five : Nat.card (TL4.aeModel 5) = 960 := by
   rw [h1, Nat.card_image_of_injOn hinj]
   exact natCard_aeSub_five
 
-private theorem comm_of_mem {G : Type*} [Group G] {X : Subgroup G} {z : G}
+public theorem comm_of_mem {G : Type*} [Group G] {X : Subgroup G} {z : G}
     (hz : IsUniqueInvolution X z) {g : G} (hg : g ∈ X) : g * z = z * g := by
   have hw : g * z * g⁻¹ ∈ X := X.mul_mem (X.mul_mem hg hz.mem) (X.inv_mem hg)
   have hsq : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
@@ -192,12 +193,9 @@ private theorem q8_check : ∀ x ∈ o4List, ∀ y ∈ o4List, x * x = y * y →
     rw [Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at hb
     exact ⟨p, b, hb.1, hb.2⟩
 
-private theorem card_erase_univ (p : Fin 5) : (Finset.univ.erase p).card = 4 := by
-  simp
-
 private theorem mem_memAt_of_mem_memP (p : Fin 5) (b : Bool) {x : Wr 5} (hx : x ∈ memP p b) :
-    x ∈ memAt (Finset.univ.erase p) (card_erase_univ p) b := by
-  have h := card_erase_univ p
+    x ∈ memAt (Finset.univ.erase p) (card_erase_five p) b := by
+  have h := card_erase_five p
   have hemb : ∀ i, emb (Finset.univ.erase p) h i = p.succAbove i := fun i =>
     (congrFun (Finset.orderEmbOfFin_unique h (f := p.succAbove)
       (fun x => by simp [Fin.succAbove_ne]) (Fin.strictMono_succAbove p)) i).symm
@@ -241,7 +239,7 @@ theorem eq_memBar_of_q8 {X : Subgroup (AEQ 5)} (hX : X ≤ TL4.aeModel 5) (h8 : 
   have e5 : a * b ≠ b * a := fun h => hxy (by rw [← map_mul, ← map_mul, h])
   obtain ⟨p, c, hap, hbp⟩ := q8_check a (mem_o4List ha e3 e4) b
     (mem_o4List hb (by rw [← e1]; exact e3) (by rw [← e1]; exact e4)) e1 e2 e5
-  have h := card_erase_univ p
+  have h := card_erase_five p
   refine ⟨Finset.univ.erase p, h, c, ?_⟩
   refine eq_of_mem_inf h8 (natCard_memBar (by norm_num) _ h c) hx hy
     ⟨a, mem_memAt_of_mem_memP p c hap, rfl⟩ ⟨b, mem_memAt_of_mem_memP p c hbp, rfl⟩ ?_ ?_ hxy
@@ -305,25 +303,10 @@ theorem existsUnique_fixed (u v : alternatingGroup (Fin 5)) (hu : u ≠ 1) (hv :
   obtain ⟨γ, hγ⟩ := existsUnique_fixed_ex u v hu hv huv hu2 hv2 hc
   exact ⟨γ, hγ, fun δ hδ => existsUnique_fixed_uniq u v hu hv huv hu2 hv2 hc δ γ hδ hγ⟩
 
-private theorem exists_cycle_aux : ∀ u v : alternatingGroup (Fin 5), u ≠ 1 → v ≠ 1 →
+public theorem exists_cycle_aux : ∀ u v : alternatingGroup (Fin 5), u ≠ 1 → v ≠ 1 →
     u ≠ v → u * u = 1 → v * v = 1 → u * v = v * u →
     ∃ c : alternatingGroup (Fin 5), c * u * c⁻¹ = v ∧ c * v * c⁻¹ = u * v := by
   decide +kernel
-
-theorem exists_cycle (u v : alternatingGroup (Fin 5)) (hu : u ≠ 1) (hv : v ≠ 1)
-    (huv : u ≠ v) (hu2 : u * u = 1) (hv2 : v * v = 1) (hc : u * v = v * u) :
-    ∃ c : alternatingGroup (Fin 5), c * u * c⁻¹ = v ∧ c * v * c⁻¹ = u * v :=
-  exists_cycle_aux u v hu hv huv hu2 hv2 hc
-
-private theorem exists_two_trans_aux : ∀ γ δ γ' δ' : Fin 5, γ ≠ δ → γ' ≠ δ' →
-    ∃ g : alternatingGroup (Fin 5), (g : Equiv.Perm (Fin 5)) γ = γ' ∧
-      (g : Equiv.Perm (Fin 5)) δ = δ' := by
-  decide +kernel
-
-theorem exists_two_trans (γ δ γ' δ' : Fin 5) (h : γ ≠ δ) (h' : γ' ≠ δ') :
-    ∃ g : alternatingGroup (Fin 5), (g : Equiv.Perm (Fin 5)) γ = γ' ∧
-      (g : Equiv.Perm (Fin 5)) δ = δ' :=
-  exists_two_trans_aux γ δ γ' δ' h h'
 
 theorem card_filter_inv_fix (γ : Fin 5) :
     (Finset.univ.filter fun u : alternatingGroup (Fin 5) =>

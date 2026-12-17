@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtCTKSet
 public import CFSG.Quasithin.H13.GoldschmidtCTKY
 public import CFSG.Quasithin.H13.A5Sit15d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -27,10 +29,6 @@ theorem card_stab5A6 : Nat.card stab5A6 = 60 := by
   have : Fintype.card {σ : Perm (Fin 6) // σ 5 = 5 ∧ Perm.sign σ = 1} = 60 := by decide +kernel
   rw [← this, ← Nat.card_eq_fintype_card]
   rfl
-
-theorem ctk_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem ctk_card_ker_mul_card_range {H H' : Type} [Group H] [Group H'] [Finite H] (φ : H →* H') :
     Nat.card φ.ker * Nat.card φ.range = Nat.card H := by
@@ -91,7 +89,7 @@ theorem Setting4.exists_rho_of_alt5 (S : Setting4 G T L V)
   have h2 := ctk_card_ker_mul_card_range α
   have hrange : Nat.card α.range = 60 := by
     rw [MonoidHom.range_eq_top.2 hαs, Subgroup.card_top]
-    exact ctk_card_alt5
+    exact card_alternatingGroup_fin_five
   rw [hker_eq] at h1
   rw [hrange] at h2
   have hpos : 0 < Nat.card α.ker := Nat.card_pos
@@ -111,7 +109,7 @@ theorem Setting4.eq_L5 (S : Setting4 G T L V) (hhat : ¬ IsHatA6 L)
     {K : Subgroup G} (hKL : K ≤ L ⊓ S.fix5V) (hshort : IsShort2 K) (halt : IsAltType K 5)
     (hO2 : pCoreOf 2 K = V) (hKeq : oTwoRes (pCoreOf 2 (L ⊔ T) ⊔ K) = K) : K = S.L5 := by
   have e : oTwoRes K = K := by
-    have h1 := oTwoRes_oTwoRes (pCoreOf 2 (L ⊔ T) ⊔ K)
+    have h1 := S14.oTwoRes_idem (pCoreOf 2 (L ⊔ T) ⊔ K)
     rw [hKeq] at h1
     exact h1
   apply le_antisymm
@@ -237,13 +235,13 @@ theorem input13515CTK_of (h13315 : Stmt13_3_15)
         show (S.frame.ρ ⟨(t : G) * k * (t : G)⁻¹, hmem⟩) 5 = 5
         rw [e, map_mul, map_mul, map_inv, hρt, Perm.mul_apply, Perm.mul_apply, hs5, hk4, hs4]
     have hshort' : IsShort2 K' := (Lin2.isShort2_map_equiv_iff (MulAut.conj (t : G)) _).2 hshort
-    have halt' : IsAltType K' 5 := L238.IsAltType.map_equiv halt (MulAut.conj (t : G))
+    have halt' : IsAltType K' 5 := AppCS2.isAltType_map_equiv halt (MulAut.conj (t : G))
     have hO2' : pCoreOf 2 K' = V := by
       rw [hK', pCoreOf_map_equiv 2 (MulAut.conj (t : G)), hO2]
-      exact CTK.map_conj_eq_of_mem_normalizer htNV
+      exact map_conj_eq_self htNV
     have hKeq' : oTwoRes (pCoreOf 2 (L ⊔ T) ⊔ K') = K' := by
       have hmapQ : (pCoreOf 2 (L ⊔ T)).map (MulAut.conj (t : G)).toMonoidHom =
-          pCoreOf 2 (L ⊔ T) := CTK.map_conj_eq_of_mem_normalizer hQ
+          pCoreOf 2 (L ⊔ T) := map_conj_eq_self hQ
       have h1 : conjSub (t : G) (pCoreOf 2 (L ⊔ T) ⊔ S.KH H l) =
           pCoreOf 2 (L ⊔ T) ⊔ K' := by
         show (pCoreOf 2 (L ⊔ T) ⊔ S.KH H l).map (MulAut.conj (t : G)).toMonoidHom = _

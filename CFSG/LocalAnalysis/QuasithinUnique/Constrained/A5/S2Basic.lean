@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourConj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -57,36 +59,22 @@ theorem mem_normalizer_iff_cj {x : G} {L : Subgroup G} :
 
 section Blocks
 
-theorem perfect_of_alt5 {L : Subgroup G} (hL : IsShort2 L) (h5 : IsAltType L 5) : ⁅L, L⁆ = L := by
-  obtain ⟨α, hα, hαk, -⟩ := h5
-  have hQ : commutator ↥(alternatingGroup (Fin 5)) = ⊤ :=
-    commutator_alternatingGroup_eq_top (by simp)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-  apply C1GN.isShort2_eq_top_of_sup_pCore hL (commutator ↥L)
-  have hmap : (commutator ↥L).map α = ⊤ := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hα]
-    exact hQ
-  have h := Subgroup.comap_map_eq α (commutator ↥L)
-  rw [hmap, Subgroup.comap_top, hαk] at h
-  exact h.symm
-
 theorem le_or_le_of_normal_block {L L₂ B : Subgroup G} (hL : IsShort2 L) (h5 : IsAltType L 5)
     (hB : IsShort2 B) (hcomm : ∀ a ∈ L, ∀ b ∈ L₂, a * b = b * a) (hBL₀ : B ≤ L ⊔ L₂)
     (hBn : L ⊔ L₂ ≤ Subgroup.normalizer (B : Set G)) : L ≤ B ∨ B ≤ L₂ := by
   classical
-  have hLn₂ : L ≤ Subgroup.normalizer (L₂ : Set G) := C5.le_normalizer_of_commute hcomm
+  have hLn₂ : L ≤ Subgroup.normalizer (L₂ : Set G) := shift_le_normalizer_of_comm hcomm
   have hL₂n : L₂ ≤ Subgroup.normalizer (L : Set G) :=
-    C5.le_normalizer_of_commute fun u hu a ha => (hcomm a ha u hu).symm
+    shift_le_normalizer_of_comm fun u hu a ha => (hcomm a ha u hu).symm
   have hL₀L₂ : L ⊔ L₂ ≤ Subgroup.normalizer (L₂ : Set G) := sup_le hLn₂ Subgroup.le_normalizer
   have hL₀L : L ⊔ L₂ ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hL₂n
   have hLL₀ : L ≤ L ⊔ L₂ := le_sup_left
   have hL₂L₀ : L₂ ≤ L ⊔ L₂ := le_sup_right
   set Y : Subgroup G := B ⊔ L₂ with hYdef
   have hYn : ∀ z ∈ L, z ∈ Subgroup.normalizer (Y : Set G) := fun z hz =>
-    C1.mem_normalizer_sup (hBn (hLL₀ hz)) (hLn₂ hz)
+    mem_normalizer_sup' (hBn (hLL₀ hz)) (hLn₂ hz)
   have hYmem : ∀ y ∈ Y, ∃ b ∈ B, ∃ c ∈ L₂, y = b * c := fun y hy =>
-    (Lin2.mem_sup_iff_of_le_normalizer (hL₂L₀.trans hBn)).1 hy
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hL₂L₀.trans hBn)).1 hy
   by_cases hLY : L ≤ Y
   · left
     have hcl : ∀ ℓ ∈ L, ∀ z ∈ L, ℓ * z * ℓ⁻¹ * z⁻¹ ∈ B := by
@@ -102,7 +90,7 @@ theorem le_or_le_of_normal_block {L L₂ B : Subgroup G} (hL : IsShort2 L) (h5 :
       refine B.mul_mem hb ?_
       have := (Subgroup.mem_normalizer_iff.mp (hBn (hLL₀ hz)) b⁻¹).1 (B.inv_mem hb)
       simpa using this
-    have hperf : ⁅L, L⁆ = L := perfect_of_alt5 hL h5
+    have hperf : ⁅L, L⁆ = L := Vol2.Ch10.SecF.C10E4.perfect_of_isAltType_five hL h5
     have : ⁅L, L⁆ ≤ B := Subgroup.commutator_le.2 fun ℓ hℓ z hz => by
       have := hcl ℓ hℓ z hz
       simpa [commutatorElement_def] using this
@@ -150,7 +138,7 @@ theorem le_or_le_of_normal_block {L L₂ B : Subgroup G} (hL : IsShort2 L) (h5 :
       exact ⟨k, by simpa using congrArg Subtype.val hk⟩
     have hpow : ∀ b ∈ B, ∃ k : ℕ, b ^ 2 ^ k ∈ L₂ := by
       intro b hb
-      obtain ⟨ℓ, hℓ, c, hc, hbc⟩ := (Lin2.mem_sup_iff_of_le_normalizer hL₂n).1 (hBL₀ hb)
+      obtain ⟨ℓ, hℓ, c, hc, hbc⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hL₂n).1 (hBL₀ hb)
       have hℓY : ℓ ∈ Y := by
         have : ℓ = b * c⁻¹ := by rw [hbc]; group
         rw [this]
@@ -212,7 +200,7 @@ theorem isShort : IsShort2 L := h.cs.block.1.1
 
 theorem isShort₂ : IsShort2 (cj t L) := Lin2.IsShort2.map_equiv h.isShort (MulAut.conj t)
 
-theorem alt5₂ : IsAltType (cj t L) 5 := L238.IsAltType.map_equiv h.alt5 (MulAut.conj t)
+theorem alt5₂ : IsAltType (cj t L) 5 := AppCS2.isAltType_map_equiv h.alt5 (MulAut.conj t)
 
 theorem comm_elem : ∀ a ∈ L, ∀ b ∈ cj t L, a * b = b * a := by
   intro a ha b hb
@@ -224,10 +212,10 @@ theorem L_le_L₀ : L ≤ conjJoin S L := by rw [h.join]; exact le_sup_left
 theorem L₂_le_L₀ : cj t L ≤ conjJoin S L := by rw [h.join]; exact le_sup_right
 
 theorem L₂_le_normalizer : cj t L ≤ Subgroup.normalizer (L : Set G) :=
-  C5.le_normalizer_of_commute fun u hu a ha => (h.comm_elem a ha u hu).symm
+  shift_le_normalizer_of_comm fun u hu a ha => (h.comm_elem a ha u hu).symm
 
 theorem L_le_normalizer₂ : L ≤ Subgroup.normalizer (cj t L : Set G) :=
-  C5.le_normalizer_of_commute h.comm_elem
+  shift_le_normalizer_of_comm h.comm_elem
 
 theorem L₀_le_normalizer_L : conjJoin S L ≤ Subgroup.normalizer (L : Set G) := by
   rw [h.join]; exact sup_le Subgroup.le_normalizer h.L₂_le_normalizer
@@ -296,10 +284,6 @@ theorem cj_SI_L {g : G} (hg : g ∈ s2SI S L) : cj g L = L := (mem_SI_iff hg.1).
 
 theorem SI_le_normalizer_L₂ : s2SI S L ≤ Subgroup.normalizer (cj t L : Set G) := fun _ hg =>
   mem_normalizer_iff_cj.2 (h.cj_SI_L₂ hg)
-
-omit [Finite G] h in
-theorem SI_le_normalizer_L : s2SI S L ≤ Subgroup.normalizer (L : Set G) := fun _ hg =>
-  mem_normalizer_iff_cj.2 (cj_SI_L hg)
 
 theorem swap_of_not_mem {g : G} (hg : g ∈ S) (hgn : g ∉ s2SI S L) :
     cj g L = cj t L ∧ cj g (cj t L) = L := by

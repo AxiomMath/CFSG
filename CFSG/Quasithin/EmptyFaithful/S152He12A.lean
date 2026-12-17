@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S152He8D8
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -64,21 +65,6 @@ theorem coprime_three_orderOf_of_mem_inf (h15208 : StageLemma15208) (h15209 : St
   have hord : orderOf (y ^ (orderOf y / 3)) = 3 :=
     orderOf_pow_orderOf_div (orderOf_pos y).ne' h3
   exact not_orderOf_three_of_mem_inf h15208 h15209 hs hH hKK (pow_mem hyM _) (pow_mem hyMc _) hord
-
-omit [Finite G] in
-private theorem conj_mem_inf_centralizer {Mc V : Subgroup G}
-    (hn : Mc ≤ Subgroup.normalizer (V : Set G)) {g d : G} (hg : g ∈ Mc)
-    (hd : d ∈ Mc ⊓ Subgroup.centralizer (V : Set G)) :
-    g * d * g⁻¹ ∈ Mc ⊓ Subgroup.centralizer (V : Set G) := by
-  refine ⟨Mc.mul_mem (Mc.mul_mem hg hd.1) (Mc.inv_mem hg), Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro v hv
-  have h1 : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (hn (Mc.inv_mem hg)) v).mp hv
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.mp hd.2 _ h1
-  calc v * (g * d * g⁻¹) = g * ((g⁻¹ * v * g) * d) * g⁻¹ := by group
-    _ = g * (d * (g⁻¹ * v * g)) * g⁻¹ := by rw [h2]
-    _ = g * d * g⁻¹ * v := by group
 
 omit [Finite G] in
 private theorem pow_mul_mem_aux {D Mc : Subgroup G} (hD : ∀ g ∈ Mc, ∀ d ∈ D, g * d * g⁻¹ ∈ D)

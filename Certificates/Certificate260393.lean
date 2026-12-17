@@ -18,6 +18,7 @@ import CFSG.Certificates.Kernel.LocalQTNatsXSound
 import CFSG.Certificates.Kernel.W4Row.E25KSound
 public import Certificates.Kernel.B45.C260393D
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuCheckInputs
 
 set_option maxRecDepth 400000
 
@@ -30,10 +31,6 @@ open CFSG.KS.Raw CFSG.KC.LQT.TC CFSG.KC.LQT.SV CFSG.KC.LQT.NP CFSG.KC.B45P CFSG.
   CFSG.KC.LQT.Cov CFSG.Quasithin.B45Exc.Ru CFSG.Quasithin.B45Exc.Tab
   CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Bridge.RuExcl
   CFSG.Monster.B.Co2.Native CertificateChecks.KernelSporSch.RuG CFSG.KD.B45.C260393
-
-theorem a0P : ruA0P = (unpack 4060 12 A0, unpack 4060 12 A0I) := by
-  unfold ruA0P
-  rw [(inv_of a0_eq pA0).1, a0_eq]
 
 theorem gens_eq : ruGens = unpackP 4060 12 [A0, A1] [A0I, A1I] := by
   unfold ruGens ruA0P ruA1P
@@ -75,7 +72,7 @@ theorem word {s : ℕ} (hs : s < 7) :
 
 theorem tcomm : ruTCommCheck = true := by
   unfold ruTCommCheck ruTGens
-  rw [words_eq, gens_eq, a0P, List.all_eq_true]
+  rw [words_eq, gens_eq, Batch260392.a0P, List.all_eq_true]
   intro g hg
   obtain ⟨wd, hwd, rfl⟩ := List.mem_map.1 hg
   obtain ⟨s, hs, rfl⟩ := List.mem_iff_getElem.1 hwd

@@ -7,32 +7,14 @@ public import Mathlib.GroupTheory.Coset.Card
 import Mathlib.Tactic.Group
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
 namespace CFSG.Monster
 
 variable {H : Type*} [Group H]
-
-theorem mem_map_center_iff {Q : Subgroup H} {x : H} :
-    x ∈ (Subgroup.center Q).map Q.subtype ↔ x ∈ Q ∧ ∀ y ∈ Q, y * x = x * y := by
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    refine ⟨q.2, fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.1 hq ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxQ, hx⟩
-    refine ⟨⟨x, hxQ⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext (hx y y.2), rfl⟩
-
-theorem normal_map_center (Q : Subgroup H) [hQ : Q.Normal] :
-    ((Subgroup.center Q).map Q.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨hxQ, hxc⟩ := mem_map_center_iff.1 hx
-  refine mem_map_center_iff.2 ⟨hQ.conj_mem x hxQ g, fun y hy => ?_⟩
-  have h1 := hxc (g⁻¹ * y * g) (by simpa using hQ.conj_mem y hy g⁻¹)
-  calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * y := by group
 
 theorem normal_eq_of_prime_central_irreducible {p : ℕ} (hp : p.Prime) {Q Z : Subgroup H}
     [hQ : Q.Normal] (hZ : Z = (Subgroup.center Q).map Q.subtype) (hZp : Nat.card Z = p)
@@ -44,8 +26,8 @@ theorem normal_eq_of_prime_central_irreducible {p : ℕ} (hp : p.Prime) {Q Z : S
       ∀ N : Subgroup H, N.Normal → N = ⊥ ∨ N = Z ∨ N = Q ∨ N = ⊤ := by
   subst hZ
   set Z := (Subgroup.center Q).map Q.subtype with hZdef
-  have hZn : Z.Normal := normal_map_center Q
-  have hZQ : Z ≤ Q := fun x hx => (mem_map_center_iff.1 hx).1
+  have hZn : Z.Normal := map_center_normal Q
+  have hZQ : Z ≤ Q := fun x hx => (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx).1
   have hfin : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZp]; exact hp.ne_zero)
   have hZbot : Z ≠ ⊥ := by
     intro h
@@ -84,7 +66,7 @@ theorem normal_eq_of_prime_central_irreducible {p : ℕ} (hp : p.Prime) {Q Z : S
       have hrN : r ∈ N := (Subgroup.mem_inf.1 hr).1
       have hrQ : r ∈ Q := (Subgroup.mem_inf.1 hr).2
       have hrZ : r ∈ Z := by
-        refine mem_map_center_iff.2 ⟨hrQ, fun y hy => ?_⟩
+        refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hrQ, fun y hy => ?_⟩
         have hc : r * y * r⁻¹ * y⁻¹ ∈ R ⊓ Z := by
           refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨?_, ?_⟩, hcomm r hrQ y hy⟩
           · have := hN.conj_mem r⁻¹ (inv_mem hrN) y
@@ -155,6 +137,6 @@ theorem normal_eq_of_prime_central_irreducible' {p : ℕ} (hp : p.Prime) {Q Z : 
     Z.Normal ∧ ⊥ < Z ∧ Z < Q ∧ Q < ⊤ ∧
       ∀ N : Subgroup H, N.Normal → N = ⊥ ∨ N = Z ∨ N = Q ∨ N = ⊤ :=
   normal_eq_of_prime_central_irreducible hp
-    (Subgroup.ext fun x => (hZ x).trans mem_map_center_iff.symm) hZp hcomm hQZ hsimple hfaith hirr
+    (Subgroup.ext fun x => (hZ x).trans Quasithin.SteinbergBQ.mem_map_center_subtype.symm) hZp hcomm hQZ hsimple hfaith hirr
 
 end CFSG.Monster

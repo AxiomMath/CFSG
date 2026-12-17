@@ -86,25 +86,6 @@ end Generic
 
 section GLevel
 
-theorem s7tg_oddCore_bot {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G) {t : G}
-    (ht : orderOf t = 2) : CFSG.oddCore G = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (CFSG.oddCore G) with h | h
-  · exact h
-  · exfalso
-    have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have heq : CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-      unfold CFSG.oddCore CFSG.pPrimeCore
-      congr 1
-      ext K
-      exact and_congr_right fun _ => Nat.coprime_two_left.symm
-    have hodd : Odd (Nat.card (CFSG.oddCore G)) := by
-      rw [heq]
-      exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hodd
-    have hdvd : orderOf t ∣ Nat.card G := orderOf_dvd_natCard t
-    rw [ht] at hdvd
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hdvd)
-
 end GLevel
 
 section Basic

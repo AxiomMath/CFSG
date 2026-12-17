@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanQuotientBridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanQuotientTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -72,7 +73,7 @@ private theorem card_map_hypUnitriangular {f R ε : ℕ} {L : Type} [Field L] [F
     have hmain := congrArg (fun n : ℕ => n.factorization 2) hmul
     have hk0 : Nat.card α.ker ≠ 0 := Nat.card_pos.ne'
     have hK0 : Nat.card K ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul hk0 hK0, Finsupp.add_apply, hker2, zero_add] at hmain
+    rw [Nat.factorization_mul hk0 hK0, add_apply, hker2, zero_add] at hmain
     exact hmain
   rw [hcardUmap, hUcard, hfacK2]
 
@@ -160,7 +161,7 @@ theorem k_CartanRankLarge_psu :
     simpa [hRdef] using h
   have hm3 : 3 ≤ 2 * R + ε := by omega
   obtain ⟨r, hr, hr2, -, hrd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   obtain ⟨L, hFld, hFin, h, ⟨e⟩⟩ :=
     uc22pwliu_exists_hypPSU (Y := K ⧸ Subgroup.center K) (n := f) (r := R) (ε := ε)
       (by omega) (by omega) (by simpa [hmR] using hL)

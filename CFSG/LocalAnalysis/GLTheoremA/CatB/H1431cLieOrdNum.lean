@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -28,10 +29,6 @@ theorem lieSOrd_mem_of_eq {N : ℕ}
   unfold lieSOrdN
   rcases h with rfl | rfl | rfl | rfl | rfl <;> decide
 
-theorem lieSOrd_eq_of_dvd_pow {p r k : ℕ} (hp : p.Prime) (hr : r.Prime) (h : p ∣ r ^ k) :
-    p = r :=
-  (Nat.prime_dvd_prime_iff_eq hp hr).1 (hp.dvd_of_dvd_pow h)
-
 theorem lieSOrd_prime_dvd_M {p : ℕ} (hp : p.Prime) (h : p ∣ lieSOrdM) :
     p ∈ ([2, 3, 5, 7, 13, 17, 19, 73] : List ℕ) := by
   have hM : lieSOrdM = ([2 ^ 12, 3 ^ 6, 5, 7 ^ 2, 13, 17, 19, 73] : List ℕ).prod := by
@@ -41,13 +38,13 @@ theorem lieSOrd_prime_dvd_M {p : ℕ} (hp : p.Prime) (h : p ∣ lieSOrdM) :
   obtain ⟨a, ha, hpa⟩ := h
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [lieSOrd_eq_of_dvd_pow hp Nat.prime_two hpa]
+  · rw [eq_of_prime_dvd_pow hp Nat.prime_two hpa]
     decide
-  · rw [lieSOrd_eq_of_dvd_pow hp Nat.prime_three hpa]
+  · rw [eq_of_prime_dvd_pow hp Nat.prime_three hpa]
     decide
   · rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).1 hpa]
     decide
-  · rw [lieSOrd_eq_of_dvd_pow hp (by norm_num : Nat.Prime 7) hpa]
+  · rw [eq_of_prime_dvd_pow hp (by norm_num : Nat.Prime 7) hpa]
     decide
   · rw [(Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 13)).1 hpa]
     decide

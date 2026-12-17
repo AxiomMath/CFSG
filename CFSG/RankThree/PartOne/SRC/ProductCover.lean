@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.SRC.ProductCentral
 public import CFSG.RankThree.PartOne.SRC.ProductBig
 public import CFSG.RankThree.PartOne.SRC.CentralizerKer
 public import CFSG.RankThree.PartOne.SRC.ProductNT
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,35 +13,13 @@ namespace CFSG.RankThree.PartOne.SRC
 
 open Matrix CFSG.SL2MinimalFaithful Subgroup
 
-theorem isPerfect_prod {A B : Type*} [Group A] [Group B] (hA : Group.IsPerfect A)
-    (hB : Group.IsPerfect B) : Group.IsPerfect (A × B) := by
-  rw [Group.isPerfect_def, eq_top_iff]
-  rintro ⟨a, b⟩ -
-  have h1 : (a, (1 : B)) ∈ commutator (A × B) := by
-    have ha : a ∈ commutator A := by rw [hA.commutator_eq_top]; exact mem_top a
-    have := Subgroup.mem_map_of_mem (MonoidHom.inl A B) ha
-    rw [_root_.commutator_def, Subgroup.map_commutator] at this
-    refine (Subgroup.commutator_mono le_top le_top) this
-  have h2 : ((1 : A), b) ∈ commutator (A × B) := by
-    have hb : b ∈ commutator B := by rw [hB.commutator_eq_top]; exact mem_top b
-    have := Subgroup.mem_map_of_mem (MonoidHom.inr A B) hb
-    rw [_root_.commutator_def, Subgroup.map_commutator] at this
-    refine (Subgroup.commutator_mono le_top le_top) this
-  have := mul_mem h1 h2
-  simpa using this
-
 theorem card_center_SL2_eq_two_pow (F : Type*) [Field F] [Finite F] :
     ∃ n : ℕ, Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) F)) = 2 ^ n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 (Subgroup.center (SpecialLinearGroup (Fin 2) F)) := by
     intro g
-    exact ⟨1, Subtype.ext (by simpa using sq_eq_one_of_mem_center_SL2 g.2)⟩
+    exact ⟨1, Subtype.ext (by simpa using sq_eq_one_of_mem_center_SL g.2)⟩
   exact hp.exists_card_eq
-
-theorem specialLinear_quasisimple_of_card {F : Type*} [Field F] [Finite F]
-    (hF : 4 ≤ Nat.card F) : CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) F) :=
-  CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 2 F le_rfl
-    (Or.inr (by omega)) (Or.inr (by omega))
 
 
 theorem rank_four_of_cover_SL2_prod {p e₁ e₂ : ℕ} [Fact p.Prime] {F₁ F₂ : Type} [Field F₁]
@@ -63,11 +43,11 @@ theorem rank_four_of_cover_SL2_prod {p e₁ e₂ : ℕ} [Fact p.Prime] {F₁ F�
       _ ≤ 3 ^ e₂ := Nat.pow_le_pow_right (by norm_num) he₂
       _ ≤ p ^ e₂ := Nat.pow_le_pow_left hp3 e₂
   have hQ₁ : CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) F₁) :=
-    specialLinear_quasisimple_of_card (by omega)
+    ComponentClassification.TBLit.isQuasisimple_sl_two (by omega)
   have hQ₂ : CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) F₂) :=
-    specialLinear_quasisimple_of_card (by omega)
+    ComponentClassification.TBLit.isQuasisimple_sl_two (by omega)
   have hXperf : Group.IsPerfect (SpecialLinearGroup (Fin 2) F₁ × SpecialLinearGroup (Fin 2) F₂) :=
-    isPerfect_prod hQ₁.1 hQ₂.1
+    s16c167_frame_isPerfect_prod hQ₁.1 hQ₂.1
   obtain ⟨W₀, -, hW₀min⟩ := Finite.exists_le_minimal (p := fun K : Subgroup W => K.map ρ = ⊤)
     (a := ⊤) (by rw [Subgroup.map_top_of_surjective ρ hρ])
   set ρ₀ : W₀ →* SpecialLinearGroup (Fin 2) F₁ × SpecialLinearGroup (Fin 2) F₂ :=

@@ -75,7 +75,7 @@ theorem conj_mem_mul (h : TwoSys A B z V c V₂) {α α' p₁ μ : CosetGeom (A 
     calc k⁻¹ * u * k = k⁻¹ * (u * k) := by group
       _ = k⁻¹ * (k * u) := by rw [← hc]
       _ = u * 1 := by group
-  · obtain ⟨n₀, hn₀, hn₀α⟩ := IsConcreteLE.not_le_iff_exists.mp hnot'
+  · obtain ⟨n₀, hn₀, hn₀α⟩ := not_le_iff_exists_mem_notMem.mp hnot'
     have hn₀p : n₀ ∈ ballStab 1 p₁ := hα'p hn₀
     have hn₀E : n₀ ∈ stab α ⊓ stab p₁ :=
       ⟨ballStab_le_stab_of_dist_le (n := 1) (γ := p₁) (δ := α) hp1α hn₀p,

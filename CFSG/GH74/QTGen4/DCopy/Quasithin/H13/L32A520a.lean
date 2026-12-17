@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.L32A520a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -110,7 +115,7 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
       refine ⟨1, ?_⟩
       rw [pow_one, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact Subgroup.mem_subgroupOf.mpr (by simpa using hYp y y.2)
-    obtain ⟨y₀, hy₀, hy₀O⟩ := IsConcreteLE.not_le_iff_exists.mp hYO
+    obtain ⟨y₀, hy₀, hy₀O⟩ := not_le_iff_exists_mem_notMem.mp hYO
     have : Nontrivial (↥Y ⧸ (pCoreOf 2 Y).subgroupOf Y) :=
       ⟨⟨QuotientGroup.mk' ((pCoreOf 2 Y).subgroupOf Y) ⟨y₀, hy₀⟩, 1, fun h => hy₀O (by
         rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
@@ -126,7 +131,7 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact h2
     exact Subtype.ext (hy.symm.trans h3)
-  have hYZ1 : oTwoUpper (o2z Y) ≠ ⊥ := oTwoUpper_ne_bot_of_not_le hp hp2 hYp (o2z_le Y) hZ
+  have hYZ1 : oTwoUpper (o2z Y) ≠ ⊥ := oTwoUpper_ne_bot_of_not_le hp hp2 hYp (R727.o2z_le Y) hZ
 
   have hTK : T ≤ Subgroup.normalizer
       ((Y ⊓ Subgroup.normalizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
@@ -142,16 +147,16 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
   have hA : ¬ oTwoUpper (Y ⊓ Subgroup.normalizer (L : Set G)) ≤
       centralizerSection (Subgroup.normalizer (L : Set G)) L (pCoreOf 2 L) := by
     intro hYMC
-    have hN := normalizer_le_of_le_cSec_F4 h1332 S hYMH hTYM (oTwoUpper_oTwoUpper _) hYM1 hYMC
+    have hN := normalizer_le_of_le_cSec_F4 h1332 S hYMH hTYM (S15221.oTwoUpper_idem_eq _) hYM1 hYMC
     have hZN : oTwoUpper (o2z Y) ≤ Subgroup.normalizer (L : Set G) :=
       ((oTwoUpper_le _).trans ((o2z_le_normalizer hOK inf_le_left).trans
         (normalizer_le_normalizer_oTwoUpper _))).trans hN
     have hZM : oTwoUpper (o2z Y) ≤ oTwoUpper (Y ⊓ Subgroup.normalizer (L : Set G)) :=
-      calc oTwoUpper (o2z Y) = oTwoUpper (oTwoUpper (o2z Y)) := (oTwoUpper_oTwoUpper _).symm
+      calc oTwoUpper (o2z Y) = oTwoUpper (oTwoUpper (o2z Y)) := (S15221.oTwoUpper_idem_eq _).symm
         _ ≤ oTwoUpper (Y ⊓ Subgroup.normalizer (L : Set G)) :=
-          oTwoUpper_mono (le_inf ((oTwoUpper_le _).trans (o2z_le Y)) hZN)
+          oTwoUpper_mono (le_inf ((oTwoUpper_le _).trans (R727.o2z_le Y)) hZN)
     have hN' := normalizer_le_of_le_cSec_F4 h1332 S (hZM.trans hYMH) (hTH.trans hHYZ)
-      (oTwoUpper_oTwoUpper _) hYZ1 (hZM.trans hYMC)
+      (S15221.oTwoUpper_idem_eq _) hYZ1 (hZM.trans hYMC)
     exact S.hz.2.2 (hHYZ.trans hN')
 
   have hV1 : fsuV1 T V ≠ ⊥ := fun h => by
@@ -183,7 +188,7 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
       rw [show l * y * l⁻¹ * y⁻¹ = l * (y * l⁻¹ * y⁻¹) by group]
       exact mul_mem hl h2
     · have h2 : l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer _ (S14.LV_F4 hl))
+        (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ (S14.LV_F4 hl))
           y).mp hyV
       exact mul_mem h2 (inv_mem hyV)
 
@@ -211,7 +216,7 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
       have e : (⟨y, hKX y hyK⟩ : ↥(L32NSet14.nX T V)) ^ p = 1 := Subtype.ext (by simpa using hyp1)
       rw [e, map_one]
     have hd := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2)
-      (orderOf_dvd_of_pow_eq_one (L32NSet14.sl2_pow_six (ψ ⟨y, hKX y hyK⟩)))
+      (orderOf_dvd_of_pow_eq_one (sl2_pow_six (ψ ⟨y, hKX y hyK⟩)))
     have hcop : Nat.Coprime p 6 := Nat.Coprime.mul_right
       ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
       ((Nat.coprime_primes hp Nat.prime_three).mpr hp3)
@@ -240,7 +245,7 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
     refine (le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg => ?_)
       S14.isPGroup_cent_sup_F4).trans (pCoreOf_le_of_le S.hyp le_sup_right)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      normalizer_le_normalizer_centralizer _ (hLTV hg)⟩
+      normalizer_le_centralizer_normalizer _ (hLTV hg)⟩
   have hlT : l ∈ T := by
     have h2 : t₀⁻¹ * l ∈ T := hLTC ⟨mul_mem (Subgroup.mem_sup_right (inv_mem ht₀T))
       (Subgroup.mem_sup_left hlL'), hcent⟩
@@ -347,7 +352,7 @@ theorem lemma14_5_20A_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
       exact hx
     obtain ⟨n, hn, q, hq, rfl⟩ := Set.mem_mul.mp hx'
     obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 L₁ ⟨q, hq⟩
-    obtain ⟨n', hn', hnq⟩ := A4.exists_pow_mul_eq hn (hKn hq) (2 ^ j)
+    obtain ⟨n', hn', hnq⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hn (hKn hq) (2 ^ j)
     refine ⟨j, ?_⟩
     have hq1 : q ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
     rw [hnq, hq1, mul_one]

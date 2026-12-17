@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerSubgroups
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantCentralizerImages
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,15 +33,6 @@ theorem mappedSignalizer_apply_eq {G : Type u} {H : Type v} [Group G] [Group H]
     have hequal : preimage = element := hinjective hpreimage hmem heq
     rw [hequal]
   · exact le_iSup_of_le element (le_iSup_of_le hmem (le_iSup_of_le rfl le_rfl))
-
-theorem map_conjugate_subgroup_eq {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G) (element : G) :
-    (subgroup.map (MulAut.conj element).toMonoidHom).map homomorphism =
-      (subgroup.map homomorphism).map (MulAut.conj (homomorphism element)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext member
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
 
 theorem mappedSignalizer_isSolvableSignalizerFunctor
     {G : Type u} {H : Type v} [Group G] [Group H] [Finite G]
@@ -73,7 +65,7 @@ theorem mappedSignalizer_isSolvableSignalizerFunctor
     obtain ⟨memberPreimage, hmemberPreimage, rfl⟩ := hmember
     have hpreimageNe : preimage ≠ 1 := fun heq => hne (heq ▸ map_one homomorphism)
     rw [mappedSignalizer_apply_eq homomorphism actor signalizer hinjective preimage hpreimage,
-      ← map_conjugate_subgroup_eq, hsignalizer.invariant preimage hpreimage hpreimageNe
+      ← Timmesfeld.RankOne.map_map_conj, hsignalizer.invariant preimage hpreimage hpreimageNe
         memberPreimage hmemberPreimage]
   · intro first hfirst hfirstNe second hsecond hsecondNe
     obtain ⟨firstPreimage, hfirstPreimage, rfl⟩ := hfirst

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigS3
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigS4
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem Z2SetR.T₀_actsTriv (hs : Z2SetR r n R S t J u R₀ T₀ P) :
   have hJu : J ≤ Subgroup.centralizer ({u} : Set Y) :=
     (TightLargeHypR.typeRFam hs.large).le_centralizer hs.hJ.1 hs.hu
   obtain ⟨g, hg⟩ := hs.exists_conj_u
-  have hgu : g⁻¹ * u * g⁻¹⁻¹ = t := inv_conj_of_conj hg
+  have hgu : g⁻¹ * u * g⁻¹⁻¹ = t := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hg
   have hΛtu : conjSub g (linkLayer R t) =
       linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u := hs.conjSub_Λt_swap hg
   intro z hz
@@ -35,7 +36,7 @@ theorem Z2SetR.T₀_actsTriv (hs : Z2SetR r n R S t J u R₀ T₀ P) :
   have hzc' : g⁻¹ * z * g⁻¹⁻¹ ∈ coreAt t (tightCore R) := by
     have h1 := conj_mem_conjSub hzc g⁻¹
     rwa [conjSub_coreAt_conj, hgu, hs.conjSub_J_swap hgu] at h1
-  have h2 := actsTriv_conj (fun y hy => commutator_mem_oddCoreOf_linkLayerR hs.large hzc' hy) g
+  have h2 := Z2W.actsTriv_conj (fun y hy => commutator_mem_oddCoreOf_linkLayerR hs.large hzc' hy) g
   rwa [hΛtu, show g * (g⁻¹ * z * g⁻¹⁻¹) * g⁻¹ = z by group] at h2
 
 theorem Z2SetR.exists_S2 (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 ≤ r)
@@ -157,20 +158,20 @@ theorem Z2SetR.exists_Rprime (hs : Z2SetR r n R S t J u R₀ T₀ P) {S₂ : Sub
     intro s hs₂
     rw [mem_normalizer_iff_conjSub_eq, conjSub, Subgroup.map_inf_eq _ _ _ (MulAut.conj s).injective]
     have h1 : conjSub s (tightCore R) = tightCore R := hs.conjSub_K_fix
-      (conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp (hS₂t hs₂)))
+      (conj_of_comm (Subgroup.mem_centralizer_singleton_iff.mp (hS₂t hs₂)))
     have h2 : conjSub s (Subgroup.centralizer ({u} : Set Y)) =
         Subgroup.centralizer ({u} : Set Y) := by
       rw [Balance.conjSub_centralizer_singleton,
-        conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp (hS₂u hs₂))]
+        conj_of_comm (Subgroup.mem_centralizer_singleton_iff.mp (hS₂u hs₂))]
     exact congrArg₂ (· ⊓ ·) h1 h2
   obtain ⟨X₀, hX₀, hS₂X₀⟩ := IsSylow2In.exists_ge hS₂2
     (le_sup_right : S₂ ≤ (tightCore R ⊓ Subgroup.centralizer ({u} : Set Y)) ⊔ S₂)
-  have hR₀' := isSylow2In_inf_of_le_normalizer hX₀ le_sup_left
+  have hR₀' := Sec7.isSylow2In_inf_of_normal hX₀ le_sup_left
     (sup_le Subgroup.le_normalizer hS₂M)
   have hR₀M : IsSylow2In R₀ (tightCore R ⊓ Subgroup.centralizer ({u} : Set Y)) :=
     ⟨le_inf hs.hR₀.1 hs.hR₀u, hs.hR₀.2.1, fun V hVM hV2 hle =>
       hs.hR₀.2.2 V (hVM.trans inf_le_left) hV2 hle⟩
-  obtain ⟨m, hm, hmR⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hR₀M hR₀'
+  obtain ⟨m, hm, hmR⟩ := Thompson.exists_conj_of_isSylow2In hR₀M hR₀'
   have hR₀'K : IsSylow2In (X₀ ⊓ (tightCore R ⊓ Subgroup.centralizer ({u} : Set Y)))
       (tightCore R) := by
     rw [← hmR]

@@ -78,7 +78,7 @@ private theorem c2slomqmw2_shortTorusHom_mul_inv {n : ℕ} {K : Type} [Field K] 
   rw [show (Pi.single x a : Vm n K) = a • Pi.single x 1 by
     funext y
     by_cases h : y = x <;> simp [h]]
-  simp only [LinearEquiv.coe_coe, map_smul]
+  simp only [LinearEquiv.coe_toLinearMap, map_smul]
   congr 1
   rcases x with m | m | s
   · exact hf m true
@@ -245,7 +245,7 @@ theorem omq_omMinus_mem_H_of_toral {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K]
   rw [show (Pi.single x a : Vm n K) = a • Pi.single x 1 by
     funext y
     by_cases h : y = x <;> simp [h]]
-  simp only [LinearEquiv.coe_coe, map_smul]
+  simp only [LinearEquiv.coe_toLinearMap, map_smul]
   congr 1
   rcases x with i | i | s
   · exact (hg.1 i).trans (hg₀.1 i).symm

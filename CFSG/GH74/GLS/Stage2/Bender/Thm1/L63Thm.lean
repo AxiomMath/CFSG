@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Axb
 public import CFSG.GH74.GLS.Stage2.Signalizer.Bridge
 public import CFSG.GH74.GLS.Stage2.Signalizer.L199
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt41
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -53,7 +55,7 @@ theorem op_r_le (h : Hyp62 z M N A B r) : Op r N ≤ M := by
       have : x * b * x⁻¹ * b⁻¹ = x * (b * x⁻¹ * b⁻¹) := by group
       rw [this]
       exact (Op r N).mul_mem hx.1
-        ((mem_normalizer_iff.mp (le_normalizer_Op r N hbN) x⁻¹).mp ((Op r N).inv_mem hx.1))
+        ((mem_normalizer_iff.mp (Thm2.le_normalizer_Op' r N hbN) x⁻¹).mp ((Op r N).inv_mem hx.1))
     have h1 : x * b * x⁻¹ * b⁻¹ = 1 := by
       have := hdisj.le_bot ⟨hc1, hc2⟩
       simpa using this
@@ -61,7 +63,7 @@ theorem op_r_le (h : Hyp62 z M N A B r) : Op r N ≤ M := by
     calc x * b = (x * b * x⁻¹) * x := by group
       _ = b * x := by rw [h2]
   have hB := ig_11_7_thm G r hr B A (Op r N) hRp hAp hBcop
-    (h.B_le.trans (le_normalizer_Op r N)) (h.A_le.trans (le_normalizer_Op r N)) hcomm key
+    (h.B_le.trans (Thm2.le_normalizer_Op' r N)) (h.A_le.trans (Thm2.le_normalizer_Op' r N)) hcomm key
   exact (Subgroup.le_centralizer_iff.mp hB).trans
     ((Subgroup.centralizer_le_normalizer _).trans h.B_mem.2.2.2)
 
@@ -83,10 +85,10 @@ theorem op_two_le (h41c : Prop4_1c) (ctx : Ctx6 G z k S M p) (h : Hyp62 z M N A 
     intro hle
     apply hPcen
     have h1 : ⁅Op 2 N, P1 z M N r⁆ ≤ Op 2 N :=
-      commutator_le_left_of_le_normalizer (hPN.trans (le_normalizer_Op 2 N))
+      commutator_le_left_of_le_normalizer (hPN.trans (Thm2.le_normalizer_Op' 2 N))
     have h2 : ⁅Op 2 N, P1 z M N r⁆ ≤ Op r N :=
       (Subgroup.commutator_mono le_rfl hle).trans
-        (commutator_le_right_of_le_normalizer ((Op_le 2 N).trans (le_normalizer_Op r N)))
+        (commutator_le_right_of_le_normalizer ((Thm2.Op_le' 2 N).trans (Thm2.le_normalizer_Op' r N)))
     have h3 : ⁅Op 2 N, P1 z M N r⁆ = ⊥ := le_bot_iff.mp ((le_inf h1 h2).trans hd.le_bot)
     exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)
   set Q : Subgroup ↥N := pCore r ↥N with hQ
@@ -157,7 +159,7 @@ theorem op_two_le (h41c : Prop4_1c) (ctx : Ctx6 G z k S M p) (h : Hyp62 z M N A 
     exact congrArg _ (Subtype.ext hc)
   have hBN : Bbar ≤ normalizer ((⁅W, xBar r N (P1 z M N r)⁆ : Subgroup (Sec N (pCore r ↥N))) :
       Set (Sec N (pCore r ↥N))) :=
-    le_normalizer_commutator (fun g _ => hNW g) (hBcX.trans (Subgroup.centralizer_le_normalizer _))
+    le_normalizer_commutator_of (fun g _ => hNW g) (hBcX.trans (Subgroup.centralizer_le_normalizer _))
   have hBc := le_centralizer_of_coprime_relIndex hBN (coprime_relIndex_of_alt hBbar_odd hBbar3 halt')
   have hB'c : B' ≤ centralizer ((⁅R', P'⁆ : Subgroup ↥N) : Set ↥N) :=
     le_centralizer_commutator_of_map hQR hBc
@@ -179,7 +181,7 @@ theorem op_two_le (h41c : Prop4_1c) (ctx : Ctx6 G z k S M p) (h : Hyp62 z M N A 
     rw [hn]
     intro hdv
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow hdv))
-  have hdec := le_commutator_sup_inf_centralizer hr hPp (hPN.trans (le_normalizer_Op 2 N)) hRn
+  have hdec := le_commutator_sup_inf_centralizer hr hPp (hPN.trans (Thm2.le_normalizer_Op' 2 N)) hRn
   exact hnot (hdec.trans (sup_le hKM (inf_le_right.trans (centralizer_P1_le h))))
 
 end Cases

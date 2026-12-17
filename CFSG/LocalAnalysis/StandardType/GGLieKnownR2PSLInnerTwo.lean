@@ -111,7 +111,7 @@ theorem exists_additive_equivariant_of_graph_form_two
     intro phi
     rw [Submodule.mem_dualAnnihilator]
     intro v hv
-    rw [mem_flagW_iff] at hv
+    rw [LinearAlgebra.RootGroupSL.flagW_coord] at hv
     simp [f, prX, hv.1]
   have hker : ∀ d : Module.Dual k X, tau d = 0 → d = 0 := by
     intro d hd
@@ -120,13 +120,13 @@ theorem exists_additive_equivariant_of_graph_form_two
     have hTK : T (f d) ∈ flagK k E X :=
       T_mem_flagK_of_mem_dualAnnW α hR T hα (hfW_all d)
     have hTW : T (f d) ∈ flagW k E X := by
-      rw [mem_flagW_iff]
-      exact ⟨hd, (mem_flagK_iff _).mp hTK⟩
+      rw [LinearAlgebra.RootGroupSL.flagW_coord]
+      exact ⟨hd, (LinearAlgebra.RootGroupSL.flagK_coord _).mp hTK⟩
     have hfK : f d ∈ AnnK k E X :=
       mem_dualAnnK_of_T_mem_flagW α hR T hα hTW
     have hx : f d (0, x, 0) = 0 :=
       (Submodule.mem_dualAnnihilator (f d)).mp hfK (0, x, 0)
-        (by rw [mem_flagK_iff])
+        (by rw [LinearAlgebra.RootGroupSL.flagK_coord])
     simpa [f, prX] using hx
   refine ⟨tau, ?_, ?_⟩
   · intro phi psi hphi

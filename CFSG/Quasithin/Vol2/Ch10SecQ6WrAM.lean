@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrA
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrCl
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem projSub_zs_ne_bot {A : Subgroup SymFiveWrTwo} (hbase : ∀ g ∈ A, g.ri
   rw [hD2, Subgroup.mem_bot] at hz
   rw [Subgroup.mem_bot]
   refine RegularWreathProduct.ext (funext fun q => ?_) (hbase g hg)
-  rcases zmod2_cases q with rfl | rfl
+  rcases zmodTwo_cases q with rfl | rfl
   · exact h1
   · exact hz
 
@@ -81,7 +82,7 @@ theorem hypFix_Mcl {A : Subgroup SymFiveWrTwo} (hc : ∀ a ∈ A, ∀ b ∈ A, a
         exact (sumv_inj ((isO_pv _ _).mpr hu) hu h).1
   · push Not at hbase
     obtain ⟨t, htA, ht⟩ := hbase
-    have htz : t.right = zs := (zmod2_cases t.right).resolve_left ht
+    have htz : t.right = zs := (zmodTwo_cases t.right).resolve_left ht
     obtain ⟨u, hu, hu0, hufix⟩ := exists_fix_ne_zero (projSub_comm hc 1) (projSub_sq h2 1)
     let B : Subgroup SymFiveWrTwo :=
       { carrier := {g | g ∈ A ∧ g.right = 1}
@@ -90,7 +91,7 @@ theorem hypFix_Mcl {A : Subgroup SymFiveWrTwo} (hc : ∀ a ∈ A, ∀ b ∈ A, a
         inv_mem' := fun {a} ha => ⟨A.inv_mem ha.1, inv_right_base ha.2⟩ }
     refine ⟨B, fun _ h => h.1, ⟨t, htA, fun h => ht h.2, fun g hg => ?_⟩, sumv u 0,
       sumv_left_mem_Mcl hu, fun b hb => ?_, t, htA, fun h => hu0 ?_⟩
-    · rcases zmod2_cases g.right with hr | hr
+    · rcases zmodTwo_cases g.right with hr | hr
       · exact Or.inl ⟨hg, hr⟩
       · exact Or.inr ⟨A.mul_mem hg htA, by rw [right_mul, hr, htz, zs_mul_zs]⟩
     · rw [gP_sumv_base hb.2, pv_zero, hufix _ ⟨b, hb.1, hb.2, rfl⟩]

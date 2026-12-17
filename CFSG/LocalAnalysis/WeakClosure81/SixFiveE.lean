@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFiveD
 public import CFSG.RankThree.GF2n.Tim78P210Basic
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -30,10 +31,10 @@ theorem le_LOf_of_mem_pairConjOf {V : Subgroup G} {g : G} {A : Subgroup G}
     (hA : A ∈ pairConjOf V g) : A ≤ LOf V g := by
   obtain ⟨x, hxL, hxA | hxA⟩ := hA
   · rw [hxA]
-    exact (conjSubgroup_mono (le_sup_left : V ≤ LOf V g) x).trans
+    exact (nineThree_conj_mono (le_sup_left : V ≤ LOf V g) x).trans
       (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hxL)))
   · rw [hxA]
-    exact (conjSubgroup_mono (le_sup_right : conjSubgroup V g ≤ LOf V g) x).trans
+    exact (nineThree_conj_mono (le_sup_right : conjSubgroup V g ≤ LOf V g) x).trans
       (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hxL)))
 
 namespace Hyp65
@@ -45,9 +46,9 @@ theorem isElemAbelian_of_mem_pairConjOf (h : Hyp65 n M V₀ V g) {A : Subgroup G
     (hA : A ∈ pairConjOf V g) : IsElemAbelian 2 A := by
   obtain ⟨x, -, hxA | hxA⟩ := hA
   · rw [hxA]
-    exact isElemAbelian_conjSubgroup' h.elemAbelian x
+    exact Quasithin.conjSubgroup_isElemAbelian h.elemAbelian x
   · rw [hxA, conjSubgroup_conjSubgroup]
-    exact isElemAbelian_conjSubgroup' h.elemAbelian (g * x)
+    exact Quasithin.conjSubgroup_isElemAbelian h.elemAbelian (g * x)
 
 theorem conjV₀_eq_of_inf_ne_bot (h : Hyp65 n M V₀ V g) {y y' : G}
     (hne : conjSubgroup V₀ y ⊓ conjSubgroup V₀ y' ≠ ⊥) :
@@ -148,9 +149,9 @@ theorem exists_centralizer_L0 (h : Hyp65 n M V₀ V g) {A : Subgroup G}
     refine ⟨x, hxA, ?_, ?_⟩
     · rw [hconj, ← ha'def, hL0]
       intro hbot
-      exact h.Z0_ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+      exact h.Z0_ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hbot)
     · rw [hconj, ← ha'def, hL0]
-      exact conjSubgroup_mono inf_le_left x
+      exact nineThree_conj_mono inf_le_left x
   · have haVg : a ∈ conjSubgroup (conjSubgroup V g) x := hxA ▸ ha
     set a' := x * a * x⁻¹ with ha'def
     have ha'Vg : a' ∈ conjSubgroup V g := mem_conjSubgroup_iff.mp haVg
@@ -166,9 +167,9 @@ theorem exists_centralizer_L0 (h : Hyp65 n M V₀ V g) {A : Subgroup G}
     · rw [hxA, conjSubgroup_conjSubgroup]
     · rw [hconj, ← ha'def, hL0]
       intro hbot
-      exact h.Y_ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+      exact h.Y_ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hbot)
     · rw [hconj, ← ha'def, hL0, ← conjSubgroup_conjSubgroup]
-      exact conjSubgroup_mono inf_le_left x
+      exact nineThree_conj_mono inf_le_left x
 
 theorem eq_of_comm_mod_C (h : Hyp65 n M V₀ V g) {A A' : Subgroup G}
     (hA : A ∈ pairConjOf V g) (hA' : A' ∈ pairConjOf V g) {a a' : G} (ha : a ∈ A)

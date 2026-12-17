@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestScalar
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEvenLabels
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeylTypes
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableBOrderRestOn
+import CFSG.Monster.B.Classical.E6AdjointLie
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -66,8 +68,8 @@ theorem ggTorusAutCardDvdSCr_E6 [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) 
   have hV := TableBExc.card_torusPow_E6 (K := K) hp hp3 hpq
   have hT := TableBExc.ggExcToralRankInput_E6_of_ne_three (K := K) hp hp2 hp3 hpq
   have hN := ggTorusInducedCardElt_adjoint (τ := .E6) hp hp2 hpq hdet hV hT
-    NoOffExc.cartan_symm_E6
-  rw [NoOffExc.card_weyl_E6] at hN
+    LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm
+  rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hN
   exact ggTorusAutCardDvdSCr_of_pow
     (ggTorusAutCardDvdSCr_of_inducedCardElt hp hp2
       (fun _ hφ => mem_range_conj_of_mem_recipeID_E6 hp hp3 hφ.1 hφ.2)

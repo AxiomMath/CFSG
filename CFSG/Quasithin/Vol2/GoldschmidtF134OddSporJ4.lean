@@ -23,7 +23,7 @@ theorem exists_overgroup_model {X Γ : Type} [Group X] [Finite X] [Group Γ] [Fi
     (hS2 : IsPGroup 2 S) (hSi : ¬ 2 ∣ S.index) (hSH : S ≤ H) :
     ∃ K : Subgroup Γ, S₀ ≤ K ∧ Nat.card K = Nat.card H ∧ Nat.card S₀ = Nat.card S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS' := isSylowTwoOf_map e (isSylowTwoOf_top_of hS2 hSi)
+  have hS' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e (isSylowTwoOf_top_of hS2 hSi)
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hS'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS₀
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
@@ -50,13 +50,13 @@ theorem noPowerOvergroup_j4 :
   have hF := j4Facts
   let ψ : X ≃* J := e.trans (seedEquiv hM)
   have hX : Nat.card X = 86775571046077562880 := by
-    rw [Nat.card_congr ψ.toEquiv, card_J hF]
+    rw [Nat.card_congr ψ.toEquiv, J4Facts.cardJ hF]
   by_cases hp11 : p = 11
   · subst hp11
     have hP0card : Nat.card P0 = 2 ^ 21 := card_P0 hM hF
     have hP0i : ¬ 2 ∣ P0.index := by
       have h1 := P0.card_mul_index
-      rw [hP0card, card_J hF] at h1
+      rw [hP0card, J4Facts.cardJ hF] at h1
       have h2 : P0.index = 41377816699065 := by omega
       rw [h2]; norm_num
     have hP0syl : IsSylowTwoOf P0 ⊤ := isSylowTwoOf_top_of (IsPGroup.of_card hP0card) hP0i

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.Block
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem DiagSetting.eq_or_eq_top {p : ℕ} {A K : Subgroup G} (h : DiagSetting p
   have hprojC : ∀ J ∈ lcal K, projIn (lcal K) J (K ⊓ Subgroup.centralizer {a}) = J :=
     fun J hJ => Diag.projIn_inf_centralizer_eq_self h.prime h.direct haK hap hJ (haJ J hJ)
   have hproj : ∀ J ∈ lcal K, projIn (lcal K) J Y = J := fun J hJ =>
-    le_antisymm (projIn_le _ _) ((hprojC J hJ).symm.le.trans (Diag.projIn_mono J hY))
+    le_antisymm (projIn_le _ _) ((hprojC J hJ).symm.le.trans (Near.Thm210.projIn_mono J hY))
   have hcomm : ∀ c ∈ A, c * a = a * c := by
     have := h.elemAbelian.1
     intro c hc
@@ -64,7 +65,7 @@ theorem DiagSetting.eq_or_eq_top {p : ℕ} {A K : Subgroup G} (h : DiagSetting p
       intro J hJ
       obtain ⟨c, hc, rfl⟩ := h.transitive J₀ hJ₀ J hJ
       have h1 := Diag.SameBlock.map_conj (hperm c hc) (hperm c⁻¹ (inv_mem hc)) (hAY hc) hsame_a
-      rw [L514.map_conj_map_conj, hcomm c hc, ← L514.map_conj_map_conj] at h1
+      rw [Subgroup.map_conj_map_conj, hcomm c hc, ← Subgroup.map_conj_map_conj] at h1
       exact h1
     exact le_antisymm (le_inf hYK (Diag.le_centralizer_of_forall_sameBlock h.direct (hperm a ha)
       (hperm a⁻¹ (inv_mem ha)) hYK hY hprojC hall)) hY
@@ -90,7 +91,7 @@ theorem DiagSetting.sup_eq_top {p : ℕ} {A K : Subgroup G} (h : DiagSetting p A
   have hproj : ∀ J ∈ lcal K, projIn (lcal K) J Y = J := fun J hJ =>
     le_antisymm (projIn_le _ _)
       ((Diag.projIn_inf_centralizer_eq_self h.prime h.direct haK hap hJ (haJ J hJ)).symm.le.trans
-        (Diag.projIn_mono J hCa))
+        (Near.Thm210.projIn_mono J hCa))
   refine le_antisymm hYK ?_
   rw [← h.direct.sSup_eq]
   refine sSup_le fun J₀ hJ₀ => ?_
@@ -105,7 +106,7 @@ theorem DiagSetting.sup_eq_top {p : ℕ} {A K : Subgroup G} (h : DiagSetting p A
     have hgA : g ∈ A := Subgroup.zpowers_le.mpr ha hg
     have hg'A : g' ∈ A := Subgroup.zpowers_le.mpr hb hg'
     have hnorm : g'⁻¹ * g ∈ Subgroup.normalizer (J₀ : Set G) :=
-      Diag.mem_normalizer_of_map_conj_eq (hJ₁g.symm.trans hJ₁g')
+      inv_mul_mem_normalizer_of_map_eq (hJ₁g.symm.trans hJ₁g')
     have hmemN : g'⁻¹ * g ∈ N := by
       rw [hN J₀ hJ₀]
       exact Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hg'A) hgA, hnorm⟩
@@ -115,6 +116,6 @@ theorem DiagSetting.sup_eq_top {p : ℕ} {A K : Subgroup G} (h : DiagSetting p A
       rw [hg_eq]
       exact Subgroup.mul_mem_sup hg' hmemN
     rw [hab, hN J₀ hJ₀] at hgmem
-    exact hne (hJ₁g.trans (L514.map_conj_eq_of_mem_normalizer (Subgroup.mem_inf.mp hgmem).2))
+    exact hne (hJ₁g.trans (map_conj_eq_of_mem_normalizer' (Subgroup.mem_inf.mp hgmem).2))
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv

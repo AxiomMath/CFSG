@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -68,7 +70,7 @@ theorem exists_index_two_of_inv {A H : Type*} [Group A] [Group H] {e : ℕ} (he 
   have hneg : ((linearRep 4 ψ σ u : (Fin e → ZMod 4) ≃ₗ[ZMod 4] (Fin e → ZMod 4)) :
       (Fin e → ZMod 4) →ₗ[ZMod 4] (Fin e → ZMod 4)) = (-1 : ZMod 4) • LinearMap.id := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearEquiv.coe_coe, linearRep_apply, hu, map_inv, MulEquiv.apply_symm_apply,
+    rw [LinearEquiv.coe_toLinearMap, linearRep_apply, hu, map_inv, MulEquiv.apply_symm_apply,
       LinearMap.smul_apply, LinearMap.id_apply, neg_one_smul, toAdd_inv, toAdd_ofAdd]
   have hδu : δ u ≠ 1 := by
     intro h1
@@ -126,22 +128,6 @@ theorem pCore_range_eq_bot {p : ℕ} {H L : Type*} [Group H] [Group L] (ρ : H �
   rw [← Subgroup.map_comap_eq_self_of_surjective ρ.rangeRestrict_surjective P,
     Subgroup.map_eq_bot_iff, MonoidHom.ker_rangeRestrict, hker]
   exact hle
-
-theorem card_sup_mul_card_inf {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  have hrel := Subgroup.relIndex_mul_card A B
-  have hrel' := Subgroup.relIndex_mul_card A (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_left] at hrel'
-  have : (A.subgroupOf (B ⊔ A)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hB
-  have : (A.subgroupOf B).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B A hB
-  have hidx : A.relIndex B = A.relIndex (A ⊔ B) := by
-    rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.index, Subgroup.index, sup_comm]
-    exact Nat.card_congr e.toEquiv
-  rw [← hrel', ← hrel, hidx, inf_comm]
-  ring
 
 section Conj
 
@@ -202,7 +188,7 @@ theorem two_core_eq_sup [Finite G] {A J M : Subgroup G} {u : G} (hu2 : orderOf u
     rw [Nat.card_zpowers, hu2, hJcard]
   have hMeq : M = A ⊔ J := le_antisymm (Subgroup.relIndex_eq_one.mp hrel) (sup_le hAM hJM)
   refine ⟨hJz, hJcard, hMeq, ?_⟩
-  have hprod := card_sup_mul_card_inf hJA
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hJA
   rw [hAJ, Subgroup.card_bot, mul_one, hJcard] at hprod
   rw [hMeq, hprod, mul_comm]
 

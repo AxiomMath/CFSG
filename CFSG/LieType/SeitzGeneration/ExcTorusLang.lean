@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusEmbed
 public import CFSG.RankThree.PartOne.KE.CTLang
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -43,7 +44,7 @@ theorem sylowTorus_of_twisted_torus {τ : Tag} {C : Type} [Group C] [Finite C] {
     rw [hcg_apply, map_mul, map_mul, map_inv, hg0]
     calc g0 * n * Φ x * (g0 * n)⁻¹ = g0 * (n * Φ x * n⁻¹) * g0⁻¹ := by group
       _ = g0 * x * g0⁻¹ := by rw [hxfix]
-  have hXcomm : IsMulCommutative X := isMulCommutative_map cg hcomm
+  have hXcomm : IsMulCommutative X := isMulCommutative_map_of_hom cg hcomm
   have hpg := hrat X hXC hXF
   set V : Subgroup (ModGL τ L) := torsionSubgroup X hXcomm p with hV
   have hVX : V ≤ X := fun x hx => hx.1

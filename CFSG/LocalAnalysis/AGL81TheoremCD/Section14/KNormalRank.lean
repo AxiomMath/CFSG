@@ -84,7 +84,7 @@ theorem le_normalizer_kSub_of_fiveTypes (h : HypCGen G M 3 E H) (hfive : FiveTyp
         rwa [hEq]
       have hyz : y * z * y⁻¹ ∈ P.map (MulAut.conj y).toMonoidHom :=
         (hkconj (y * z * y⁻¹)).mpr hz'
-      have h1 := (CFSG.Quasithin.A38.mem_map_conj).mp hyz
+      have h1 := (burnsideJ27_mem_map_conj).mp hyz
       simpa [mul_assoc] using h1
   have hkyM : k⁻¹ * y ∈ M := hPn hkyP
   have hkyH : k⁻¹ * y ∈ H := H.mul_mem (H.inv_mem hk.1) hy

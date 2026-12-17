@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.TenIndex
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.Sporadic.J4
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
@@ -16,31 +20,7 @@ open scoped commutatorElement
 
 namespace NoJ4
 
-theorem pow_mul_mul_inv_pow {X : Type*} [Group X] {x y : X} (h : Commute ⁅x, y⁆ x) (n : ℕ) :
-    x ^ n * y * (x ^ n)⁻¹ = ⁅x, y⁆ ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e1 : x * y * x⁻¹ = ⁅x, y⁆ * y := by
-      rw [commutatorElement_def]
-      group
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x ^ n * (x * y * x⁻¹) * (x ^ n)⁻¹ := by group
-      _ = x ^ n * (⁅x, y⁆ * y) * (x ^ n)⁻¹ := by rw [e1]
-      _ = ⁅x, y⁆ * (x ^ n * y * (x ^ n)⁻¹) := by
-        have hc : Commute ⁅x, y⁆ (x ^ n) := h.pow_right n
-        calc x ^ n * (⁅x, y⁆ * y) * (x ^ n)⁻¹ = (x ^ n * ⁅x, y⁆) * y * (x ^ n)⁻¹ := by group
-          _ = (⁅x, y⁆ * x ^ n) * y * (x ^ n)⁻¹ := by rw [hc.eq]
-          _ = ⁅x, y⁆ * (x ^ n * y * (x ^ n)⁻¹) := by group
-      _ = ⁅x, y⁆ ^ (n + 1) * y := by rw [ih, pow_succ', mul_assoc]
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSimpleGroup_of_isSporadic {X : Type} [Group X]
-    (hX : IsSporadic .J4 X) : IsSimpleGroup X := by
-  obtain ⟨e⟩ := hX
-  have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .J4) :=
-    CFSG.Sporadic.J4.isSimpleGroup_J4
-  exact MulEquiv.isSimpleGroup e
 
 theorem exists_e9 {X : Type} [Group X] (hX : IsSporadic .J4 X) :
     ∃ a b : X, orderOf a = 3 ∧ orderOf b = 3 ∧ Commute a b ∧ b ∉ Subgroup.zpowers a := by
@@ -49,7 +29,7 @@ theorem exists_e9 {X : Type} [Group X] (hX : IsSporadic .J4 X) :
   obtain ⟨x, y, -, hx3, -, hz1, hzx, hzy, -⟩ := CFSG.SectionRank.J4_sylow3_cubic_witness
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hz3 : ⁅x, y⁆ ^ 3 = 1 := by
-    have h := pow_mul_mul_inv_pow hzx 3
+    have h := pow_mul_mul_inv_pow_of_commute hzx 3
     rw [hx3, one_mul, inv_one, mul_one] at h
     have h2 := congrArg (· * y⁻¹) h
     simpa using h2.symm
@@ -124,7 +104,7 @@ theorem normal
   intro h hh
   by_contra hN
   set K' := K.map (MulAut.conj h).toMonoidHom with hK'
-  have hc' : IsComponentOf K' H := B113.isComponentOf_conj hc hh
+  have hc' : IsComponentOf K' H := CGT.Foote82.BranchAAux.isComponentOf_conj hc hh
   have hne : K ≠ K' := by
     intro he
     apply hN
@@ -189,8 +169,8 @@ theorem normal
   have hcard : Nat.card ↥(E₂ ⊔ Subgroup.zpowers w) = 3 ^ 3 := by
     rw [hE₃c, hE₂c, hE₁c]
     norm_num
-  have h3 := le_pRank Nat.prime_three hE₃H hE₃ hcard
-  have h4 := A1b.pRank_le_evenRank Nat.prime_three (by norm_num) hIH.1.1
+  have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hE₃H hE₃ hcard
+  have h4 := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) hIH.1.1
   have h5 : evenRank G ≤ 2 := hy.qtke.2.2
   omega
 

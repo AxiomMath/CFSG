@@ -81,18 +81,6 @@ private theorem s1614e3_prodMap_injective {M N M' N' : Type*} [MulOneClass M] [M
     simpa using this
   exact Prod.ext (hf h1) (hg h2)
 
-private theorem s1614e3_isElemAbelian_range {A G : Type*} [Group A] [Group G] {p : ℕ}
-    (hcomm : ∀ a b : A, a * b = b * a) (hpow : ∀ a : A, a ^ p = 1) (f : A →* G) :
-    IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 a.2
-    obtain ⟨z, hz⟩ := MonoidHom.mem_range.1 b.2
-    apply Subtype.ext
-    change (a : G) * b = b * a
-    rw [← hx, ← hz, ← map_mul, ← map_mul, hcomm]
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 hy
-    rw [← hx, ← map_pow, hpow, map_one]
-
 theorem s1614e3_factorization_seven_le_two {T : Type} [CommGroup T] [Finite T]
     (hT : ∀ t : T, t ^ 2 = 1) (hrk : rk T = 6) (H : Subgroup (MulAut T)) :
     (Nat.card H).factorization 7 ≤ 2 := by

@@ -12,10 +12,6 @@ open CFSG.ClassicalGroups.Alternating (symplecticTransvection)
 
 variable {k : Type} [Field k] [CharP k 2]
 
-omit [CharP k 2] in
-theorem bil_single (x : Fin 4 → k) (i : Fin 4) : spBil x (Pi.single i 1) = x (Fin.rev i) := by
-  fin_cases i <;> simp [bil_apply, Fin.rev]
-
 @[expose] noncomputable def ofBasis (e : Fin 4 → Fin 4 → k)
     (he : ∀ s t, spBil (e s) (e t) = minorJ k s t) : antiSp k :=
   let Z : Matrix (Fin 4) (Fin 4) k := Matrix.of fun r s => e s r

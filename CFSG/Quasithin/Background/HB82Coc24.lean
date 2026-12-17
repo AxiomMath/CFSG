@@ -101,11 +101,11 @@ theorem commutator_trQ : ⁅trQ, trQ⁆ = trQ := by
   rintro _ (rfl | rfl)
   · have h := hw trAWord
     rw [tr_perfect.1] at h
-    have hx := perm_eq_of_hasArr hasArr_trA h
+    have hx := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_trA h
     exact hx ▸ wPerm_mem hc _
   · have h := hw trBWord
     rw [tr_perfect.2] at h
-    have hy := perm_eq_of_hasArr hasArr_trB h
+    have hy := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_trB h
     exact hy ▸ wPerm_mem hc _
 
 theorem commutator_img11_trQ : ⁅img11 trQ, img11 trQ⁆ = img11 trQ := by
@@ -235,7 +235,7 @@ theorem toW_mem_commV_trQ {m : ℕ}
     by_cases hg : g = 0
     · have hx : rho11 AutPerm le_rfl ⟨trA, trA_mem⟩ ∈ img11 trQ :=
         ⟨⟨trA, trA_mem⟩, Subgroup.mem_subgroupOf.2 trA_mem_Q, rfl⟩
-      have h := mem_commV hx (toW 11 (2 ^ j))
+      have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 11 (2 ^ j))
       have e1 : toW 11 (trLAct g (2 ^ j) ^^^ 2 ^ j) =
           rho11 AutPerm le_rfl ⟨trA, trA_mem⟩ (toW 11 (2 ^ j)) * (toW 11 (2 ^ j))⁻¹ := by
         rw [rho11_toW AutPerm le_rfl _ hasArr_trA, toW_inv, toW_xor, trLAct, ite_eq_left hg]
@@ -244,7 +244,7 @@ theorem toW_mem_commV_trQ {m : ℕ}
       exact h
     · have hx : rho11 AutPerm le_rfl ⟨trB, trB_mem⟩ ∈ img11 trQ :=
         ⟨⟨trB, trB_mem⟩, Subgroup.mem_subgroupOf.2 trB_mem_Q, rfl⟩
-      have h := mem_commV hx (toW 11 (2 ^ j))
+      have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 11 (2 ^ j))
       have e1 : toW 11 (trLAct g (2 ^ j) ^^^ 2 ^ j) =
           rho11 AutPerm le_rfl ⟨trB, trB_mem⟩ (toW 11 (2 ^ j)) * (toW 11 (2 ^ j))⁻¹ := by
         rw [rho11_toW AutPerm le_rfl _ hasArr_trB, toW_inv, toW_xor, trLAct, ite_eq_right hg]
@@ -316,7 +316,7 @@ theorem fixV_eq_UT
     hXR (isElemAbelian2_iff.2 hXe) hX
   have hact := chainAct24 e g
   have hlen : l.length = 6 := by
-    have h := card_of_chainSub hchain (chainAut24_injective e g) hind
+    have h := ASVolI.AppH.chain_card hchain (chainAut24_injective e g) hind
     rw [hX] at h
     exact (Nat.pow_right_injective le_rfl h).symm
   have hfm : (fixMasks 11 act24s2 l).length = 8 := by

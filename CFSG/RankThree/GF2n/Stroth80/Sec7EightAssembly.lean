@@ -281,7 +281,7 @@ theorem step76Eight_of_K (hKst : Step76EightKStatement) (h34 : Stroth34Statement
   obtain ⟨hy₂W, hy₂W'⟩ := h₂.conj_Wt hc
   refine hSch G M Q Z B hc n t hs Z0 hZ0 _ hwH
     (commutator_R_comm_of_comm hc hs hZ0 hwM hw3) ?_
-  exact commutator_comm_mem_Z hQn hS.conj sec39_Z_le_Vt hVW hWQ h₁.mem h₂.mem hy₁W hy₁W'
+  exact commutator_comm_mem_Z hQn hS.conj aux_Z_le_Vt hVW hWQ h₁.mem h₂.mem hy₁W hy₁W'
     hy₂W hy₂W' h₁.vanish h₂.vanish h₁.wv h₂.wv
 
 end Assembly

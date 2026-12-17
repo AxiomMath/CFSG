@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBParts
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3EThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -44,14 +49,14 @@ theorem sec52FacFst_sq [Finite G] {A B E V₁ V₂ : Subgroup G} {hAB : ∀ a �
     (hinf : A ⊓ B = ⊥) (hV₁ : V₁ ≤ A) (hV₂ : V₂ ≤ B) (hE : ∀ x ∈ E, x * x ∈ V₁ ⊔ V₂) :
     ∀ x ∈ sec52FacFst A B E hAB, x * x ∈ V₁ := by
   rintro x ⟨hxA, b, hbB, hxb⟩
-  obtain ⟨v₁, hv₁, v₂, hv₂, e⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨v₁, hv₁, v₂, hv₂, e⟩ := y_mem_sup_of_commute
     (fun x hx y hy => hAB x (hV₁ hx) y (hV₂ hy)) (hE _ hxb)
   have e2 : (x * b) * (x * b) = (x * x) * (b * b) := by
     calc (x * b) * (x * b) = x * (b * x) * b := by group
       _ = x * (x * b) * b := by rw [hAB x hxA b hbB]
       _ = (x * x) * (b * b) := by group
   rw [e2] at e
-  have := (eq_of_mul_eq_mul_of_inf_eq_bot hinf (mul_mem hxA hxA) (hV₁ hv₁) (mul_mem hbB hbB)
+  have := (eq_of_mul_eq_mul hinf (mul_mem hxA hxA) (hV₁ hv₁) (mul_mem hbB hbB)
     (hV₂ hv₂) e).1
   rw [this]
   exact hv₁
@@ -123,7 +128,7 @@ theorem sec52_factors (hB : d.CaseBHyp) (c : d.CaseBData) (h11 : CaseBData.Sec52
       _ = x := by rw [hd.t_mul_t, one_mul, mul_one]
   have hES : d.E ≤ c.S := c.E_le_S hB
   have hEt : d.E.map (MulAut.conj d.t).toMonoidHom = d.E :=
-    map_conj_eq_of_mem_normalizer (hd.t_mem_normalizer_E_caseB hB.gms)
+    map_conj_eq_of_mem_normalizer' (hd.t_mem_normalizer_E_caseB hB.gms)
   have hQK : c.Qc ≤ c.Kc := inf_le_right
   have hQtK : c.Qt ≤ c.Kt := Subgroup.map_mono hQK
   have hcomm : ∀ a ∈ c.Qc, ∀ b ∈ c.Qt, a * b = b * a := fun a ha b hb =>
@@ -149,14 +154,14 @@ theorem sec52_factors (hB : d.CaseBHyp) (c : d.CaseBData) (h11 : CaseBData.Sec52
     Subgroup.card_map_of_injective (MulAut.conj d.t).injective
   have hE₁₂inf : E₁ ⊓ E₂ = ⊥ := le_bot_iff.1 ((inf_le_inf hE₁Q hE₂Q).trans hinf.le)
   have hE₂N : E₂ ≤ normalizer (E₁ : Set G) := fun b hb =>
-    mem_normalizer_of_mem_centralizer' (mem_centralizer_iff.2 fun a ha =>
+    mem_normalizer_of_mem_centralizer (mem_centralizer_iff.2 fun a ha =>
       hcomm a (hE₁Q ha) b (hE₂Q hb))
   have hsup : Nat.card (E₁ ⊔ E₂ : Subgroup G) = Nat.card E₁ * Nat.card E₁ := by
-    have := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq hE₂N
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hE₂N
     rwa [hE₁₂inf, Subgroup.card_bot, mul_one, hE₂card] at this
   have hEle : d.E ≤ E₁ ⊔ E₂ := by
     intro e he
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (h11.S_eq ▸ hES he)
+    obtain ⟨a, ha, b, hb, rfl⟩ := y_mem_sup_of_commute hcomm (h11.S_eq ▸ hES he)
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨ha, b, hb, he⟩) (Subgroup.mem_sup_right ?_)
     obtain ⟨q, hq, rfl⟩ := hb
     have h1 := Subgroup.mem_map_of_mem (MulAut.conj d.t).toMonoidHom he

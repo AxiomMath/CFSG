@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.L5U5.ModelsBasic
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -94,25 +96,10 @@ theorem units_pow_four_eq_one_iff (hF : Nat.card F % 4 = 3) (c : Fˣ) :
     · exact one_pow 4
     · norm_num
 
-omit [Finite F] in
-theorem scalar_neg_one_eq (n : ℕ) :
-    (Matrix.GeneralLinearGroup.scalar (Fin n) (-1 : Fˣ) : GL (Fin n) F) = -1 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_neg, Units.val_one, Units.val_neg,
-    Units.val_one, map_neg, map_one]
-
-omit [Finite F] in
-theorem center_statedSL_eq (n : ℕ) :
-    Subgroup.center ↥(StatedSL n F) =
-      (StatedScalars (Fin n) F).subgroupOf (StatedSL n F) := by
-  rw [← map_center_eq_statedScalars n F]
-  exact (CFSG.LieType.Universal.Unitary.map_center_mulEquiv
-    (specialLinearGroupEquivStatedSL n F)).symm
-
 theorem mem_center_statedSL_four_iff (hF : Nat.card F % 4 = 3) (g : ↥(StatedSL 4 F)) :
     g ∈ Subgroup.center ↥(StatedSL 4 F) ↔
       (g : GL (Fin 4) F) = 1 ∨ (g : GL (Fin 4) F) = xGL F := by
-  rw [center_statedSL_eq, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range]
+  rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range]
   constructor
   · rintro ⟨c, hc⟩
     have hdet : (c : F) ^ 4 = 1 := by
@@ -222,24 +209,6 @@ theorem xGL_ne_one (h2 : (2 : F) ≠ 0) : xGL F ≠ 1 := by
   simp only [Units.val_neg, Units.val_one, Matrix.neg_apply, Matrix.one_apply_eq] at h0
   exact h2 (by linear_combination (-1 : F) * h0)
 
-theorem ringChar_ne_two_of_two_ne_zero (h2 : (2 : F) ≠ 0) : ringChar F ≠ 2 := by
-  intro hc
-  have h0 := ringChar.Nat.cast_ringChar (R := F)
-  rw [hc] at h0
-  exact h2 (by exact_mod_cast h0)
-
-theorem mem_center_iff_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    e g ∈ Subgroup.center H ↔ g ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e x)
-  · intro h y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h x]
-
 theorem exists_q8_frame_of_model {K : Type*} [Group K] (M : ModelData F)
     (e : K ≃* ↥M.K4) (h2 : (2 : F) ≠ 0)
     (hcenter : ∀ g : ↥M.K4, g ∈ Subgroup.center ↥M.K4 ↔
@@ -261,7 +230,7 @@ theorem exists_q8_frame_of_model {K : Type*} [Group K] (M : ModelData F)
     · intro h
       exact hx (e.symm.injective (by rw [h, map_one]))
   · intro g
-    rw [← mem_center_iff_of_mulEquiv e, hcenter]
+    rw [← mem_center_iff_equiv e, hcenter]
     constructor
     · rintro (h | h)
       · exact Or.inl (e.injective (by rw [map_one]; exact Subtype.ext h))
@@ -328,14 +297,14 @@ theorem IsSL4Model.exists_q8_frame (h : IsSL4Model K) :
       ∀ g h : Q8, w * φ (g, h) * w⁻¹ = φ (h, g) := by
   rcases h with ⟨F, _, _, hF, ⟨e⟩⟩ | ⟨q, F, _, _, hF, hq, ⟨e⟩⟩
   · have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-    have h2 := two_ne_zero_of_odd_card (F := F) hodd
+    have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := F) hodd
     exact exists_q8_frame_of_model (ModelData.lin F) e h2 (mem_center_lin_iff hF)
-      (exists_q8q8_swap_lin (ringChar_ne_two_of_two_ne_zero h2))
+      (exists_q8q8_swap_lin (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2))
   · obtain ⟨p, f, hp, hchar, rfl⟩ := exists_prime_pow_of_card_eq_sq hF
     have hodd : Odd (Nat.card F) := by
       rw [hF]
       exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-    have h2 := two_ne_zero_of_odd_card (F := F) hodd
+    have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := F) hodd
     have hp2 := prime_ne_two_of_odd_card (F := F) (p := p) hodd
     exact exists_q8_frame_of_model (ModelData.uni hF) e h2 (mem_center_uni_iff hF hq)
       (exists_q8q8_swap_uni hF hp2)

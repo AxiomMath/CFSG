@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TorusHDefs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 section Helpers
-
-private lemma ggL45L976_largeEvenInduces_unique {K : Type*} [Group K] {R : Type} [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) {α : MulAut K} {φ : MulAut R}
-    (hind : LargeEvenInduces θ (fun k k' => k' = α k) φ) : φ = ggInducedAut θ α := by
-  ext r
-  obtain ⟨q, rfl⟩ := θ.surjective r
-  induction q using QuotientGroup.induction_on with
-  | H l => rw [ggInducedAut_apply]; exact hind l _ rfl
 
 private lemma ggL45L976_pow_apply_zpow {K : Type*} [Group K] {α : MulAut K} {h : K} {c : ℤ}
     (hc : α h = h ^ c) (m : ℕ) : (α ^ m) h = h ^ (c ^ m) := by
@@ -56,21 +49,6 @@ private lemma ggL45L976_modEq_pow_pow {p : ℕ} {s : ℕ} (hs : 2 ≤ s) {c₀ :
     convert hdvd using 1
     push_cast
     ring
-
-private lemma ggL45L976_pow_apply_fixed {K : Type*} [Group K] {α : MulAut K} {k : K}
-    (h : α k = k) (m : ℕ) : (α ^ m) k = k := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [pow_succ', MulAut.mul_apply, ih, h]
-
-private lemma ggL45L976_pow_mapsTo {K : Type*} [Group K] {α : MulAut K} {Q : Subgroup K}
-    (h : ∀ g ∈ Q, α g ∈ Q) (m : ℕ) : ∀ g ∈ Q, (α ^ m) g ∈ Q := by
-  induction m with
-  | zero => intro g hg; simpa using hg
-  | succ m ih =>
-    intro g hg
-    rw [pow_succ', MulAut.mul_apply]
-    exact h _ (ih g hg)
 
 end Helpers
 
@@ -145,7 +123,7 @@ theorem ggL45TorusKGHyp_pow {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} {R :
     have hord : orderOf (f ^ j) = p := by
       rw [Nat.Coprime.orderOf_pow hcop, hford]
     have hψeq : ggInducedAut θ ψ = u * f * u⁻¹ :=
-      (ggL45L976_largeEvenInduces_unique θ hind).symm
+      (eq_inducedAut_of_largeEvenInduces θ hind).symm
     have hjeq : ggInducedAut θ (ψ ^ j) = u * f ^ j * u⁻¹ := by
       rw [map_pow, hψeq, conj_pow]
     refine ⟨f ^ j, hF f hf j, u, hu, hord, ?_⟩
@@ -156,16 +134,16 @@ theorem ggL45TorusKGHyp_pow {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} {R :
     exact h7e.pow_right j
   · intro k hkp hfix hk
     refine h8 k hkp hfix ?_
-    have hiter := ggL45L976_pow_apply_fixed (α := ψ ^ j) (k := k) hk j'
+    have hiter := Quasithin.F112Crit.autPow_apply_eq (σ := ψ ^ j) (x := k) hk j'
     rwa [hpow] at hiter
   · intro R₀ Q hR₀ hfix hQ hQne hstab hnorm
     have hfixψ : ∀ r ∈ R₀, ψ r = r := by
       intro r hr
-      have hiter := ggL45L976_pow_apply_fixed (α := ψ ^ j) (k := r) (hfix r hr) j'
+      have hiter := Quasithin.F112Crit.autPow_apply_eq (σ := ψ ^ j) (x := r) (hfix r hr) j'
       rwa [hpow] at hiter
     have hstabψ : ∀ g ∈ Q, ψ g ∈ Q := by
       intro g hg
-      have hiter := ggL45L976_pow_mapsTo (α := ψ ^ j) (Q := Q) hstab j' g hg
+      have hiter := ggL45L976_pow_mapsTo (γ := ψ ^ j) (U := Q) hstab j' g hg
       rwa [hpow] at hiter
     exact h9 R₀ Q hR₀ hfixψ hQ hQne hstabψ hnorm
   · obtain ⟨P, hPle, hPcard, hP⟩ := h10

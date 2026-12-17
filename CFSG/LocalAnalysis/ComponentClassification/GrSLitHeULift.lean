@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import CFSG.LocalAnalysis.ComponentClassification.PrimeComplementQuotientComponents
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
-public import Certificates.Certificate2022
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 
 public section
@@ -49,7 +48,7 @@ theorem exists_lift {u : H} (hu : u * u = 1)
   set π := QuotientGroup.mk' (pPrimeCore 2 H) with hπ
   set X := centralizer ({u} : Set H) with hX
   have hXmap : X.map π = centralizer ({π u} : Set (H ⧸ pPrimeCore 2 H)) :=
-    UnbalancedLayer.map_centralizer_eq GSThmB.OddQuot.odd_card_pPrimeCore hu
+    UnbalancedLayer.map_centralizer_eq Burgoyne.C.odd_card_pPrimeCore hu
   set f := π.subgroupMap X with hf
   have hfs : Function.Surjective f := π.subgroupMap_surjective X
   have hfk : ¬ 2 ∣ Nat.card f.ker :=
@@ -95,7 +94,7 @@ theorem exists_layer_lift {u : H} (hu : u * u = 1)
     rw [← hTK] at hq
     obtain ⟨t, ht, rfl⟩ := hq
     exact ⟨⟨t, ht⟩, rfl⟩
-  have hOodd : Odd (Nat.card (pPrimeCore 2 H)) := GSThmB.OddQuot.odd_card_pPrimeCore
+  have hOodd : Odd (Nat.card (pPrimeCore 2 H)) := Burgoyne.C.odd_card_pPrimeCore
   have hfk : ¬ 2 ∣ Nat.card f.ker := by
     let g : f.ker →* pPrimeCore 2 H :=
       (T.subtype.comp f.ker.subtype).codRestrict (pPrimeCore 2 H) fun k => by
@@ -130,7 +129,7 @@ theorem exists_layer_lift {u : H} (hu : u * u = 1)
   have hZK : Open.fusionZStar ↥K = center ↥K := GrS5.fusionZStar_eq_center_of_le hKperf' hOK
   obtain ⟨eT⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective f hf hfk
   have htype : IsL34Type (↥T ⧸ Open.fusionZStar ↥T) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (eT.trans (QuotientGroup.quotientMulEquivOfEq hZK)).symm hKt
   refine ⟨T, hTX, hTp, htype, fun x hxX hx hxZ => ?_⟩
   obtain ⟨z, hz, hzx⟩ := hxZ
@@ -197,7 +196,7 @@ theorem exists_layer_lift {u : H} (hu : u * u = 1)
     exact hOodd.of_dvd_nat (h2.trans h3)
   have hxN : x ∈ N := by
     rw [show x = t * (t⁻¹ * x) by group]
-    exact mul_mem (mem_sup_left htT) (mem_sup_right ho)
+    exact mul_mem (Subgroup.mem_sup_left htT) (Subgroup.mem_sup_right ho)
   have hxT : x ∈ T := mem_of_odd_index hnorm hodd hxN hx
   have hcomap := GSThmB.OddQuot.comap_fusionZStar_of_surjective f hf hfk
   have hfx : f ⟨x, hxT⟩ ∈ Open.fusionZStar ↥K := by

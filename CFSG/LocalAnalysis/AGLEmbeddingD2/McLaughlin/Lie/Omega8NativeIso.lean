@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Levi
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -89,7 +91,7 @@ theorem range_eq_zpowers_of_card_two {K : Type} {G : Type*} [Field K] [Finite K]
     f.range = Subgroup.zpowers (f (.ofAdd 1)) := by
   apply le_antisymm
   · rintro _ ⟨c, rfl⟩
-    rcases eq_zero_or_eq_one_of_card_eq_two hK (Multiplicative.toAdd c) with h | h
+    rcases eq_zero_or_one_of_card_two hK (Multiplicative.toAdd c) with h | h
     · have hc : c = 1 := by rw [← ofAdd_toAdd c, h, ofAdd_zero]
       rw [hc, f.map_one]
       exact one_mem _

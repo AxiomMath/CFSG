@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.Closed
 public import CFSG.GH74.KGroups.CoverL34
+import Certificates.Kernel.KGroupsE.K5112
 
 public section
 
@@ -20,7 +21,7 @@ theorem l34_cover_any
   have hJ := center_quotient_eq_bot hperf hsimple
   obtain ⟨e⟩ := equiv_of_lieModel h
   have hcard : Nat.card QE.originalSubgroup = 16 := by rw [card_group QE QE_ok, QE_valid.2]
-  have hind := indepCheck_sound indep_ok
+  have hind := indepCheck_sound CertificateChecks.KernelKGroupsE.indep_5112K
   exact (not_genLE4_of_double_cover hperf hZ2 hZ hJ (fun C _ _ hC ⟨eC⟩ =>
     not_genLE4_double_cover hC QP.originalSubgroup (eC.trans e) QE.originalSubgroup QE_le hcard
       (sqOneCheck_sound QE QE_ok QE_sq) eg0 (conj_of_words _ _ gens_mem QE QE_ok conj_ok) eg0 eg1 eg2

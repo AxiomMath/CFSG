@@ -1,36 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
 namespace CFSG.Quasithin.SteinbergBT
 
 open Subgroup
-
-theorem center_quotient_eq_map_center {G : Type*} [Group G] [Group.IsPerfect G]
-    (A : Subgroup G) [A.Normal] (hA : A ≤ center G) :
-    center (G ⧸ A) = (center G).map (QuotientGroup.mk' A) := by
-  refine le_antisymm (fun y hy => ?_) ?_
-  · obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective A y
-    let π : G ⧸ A →* G ⧸ center G :=
-      QuotientGroup.map A (center G) (MonoidHom.id G) fun a ha => hA ha
-    have hπ : Function.Surjective π := fun z => by
-      obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (center G) z
-      exact ⟨QuotientGroup.mk' A w, rfl⟩
-    have h1 : π (QuotientGroup.mk' A x) ∈ center (G ⧸ center G) := by
-      rw [mem_center_iff]
-      intro z
-      obtain ⟨w, rfl⟩ := hπ z
-      rw [← map_mul, ← map_mul, (mem_center_iff.1 hy) w]
-    rw [Group.IsPerfect.center_quotient_center_eq_bot G, mem_bot] at h1
-    have h2 : QuotientGroup.mk' (center G) x = 1 := h1
-    exact ⟨x, (QuotientGroup.eq_one_iff x).1 h2, rfl⟩
-  · rintro _ ⟨z, hz, rfl⟩
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective A y
-    rw [← map_mul, ← map_mul, (mem_center_iff.1 hz) w]
 
 theorem quasisimple_SQTK_center_odd_part_of_catalogStep (hcat : CFSG.SectionRank.CatalogStepHyp)
     {J : Type} [Group J] [Finite J] (hJ : CFSG.IsQuasisimple J)

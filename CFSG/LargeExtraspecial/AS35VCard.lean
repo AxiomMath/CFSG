@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35VFit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

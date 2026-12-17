@@ -1,29 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s16h_subgroupOf_closure {G : Type*} [Group G] {K : Subgroup G} {Y : Set G}
-    (hY : Y ⊆ K) : (closure Y).subgroupOf K = closure (K.subtype ⁻¹' Y) := by
-  have hclK : closure Y ≤ K := (Subgroup.closure_le K).mpr hY
-  have ha : ((closure Y).subgroupOf K).map K.subtype = closure Y := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hclK]
-  have hb : (closure (K.subtype ⁻¹' Y)).map K.subtype = closure Y := by
-    rw [MonoidHom.map_closure]
-    congr 1
-    ext y
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact hg
-    · intro hy
-      exact ⟨⟨y, hY hy⟩, hy, rfl⟩
-  apply (Subgroup.map_subtype_inj (H := K)).mp
-  rw [ha, hb]
 
 theorem s16h_exists_order_three_of_torus_res {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {U : Subgroup W} (hU : rk ↥U = 6) {L : Subgroup (MulAut W)}
@@ -169,7 +153,7 @@ theorem s16h_exists_order_three_of_torus_res {W : Type} [CommGroup W] [Finite W]
       have hg2 : g ^ 2 = 1 := Subtype.ext (by simpa using hYsq (g : MulAut W) hgY)
       rw [← map_pow, hg2, map_one]
     · change (J.subgroupOf (stabSub U)).map (resHom U) = closure Y'
-      rw [hJeq, s16h_subgroupOf_closure hYle, MonoidHom.map_closure]
+      rw [hJeq, closure_subgroupOf hYle, MonoidHom.map_closure]
       rfl
   have hJ'2 : ¬ IsPGroup 2 (autSub J U) := by
     intro hJ'pg

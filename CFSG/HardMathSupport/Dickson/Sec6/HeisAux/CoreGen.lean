@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Toral
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLCore
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.F4Transfer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -129,21 +134,10 @@ theorem toMat_tvM (i j : Fin 3) (hij : i ≠ j) (a : Fin 4) :
     · have : ¬ (i = r ∧ j = c) := fun h => hr ⟨h.1.symm, h.2.symm⟩
       simp [hrc, hr, this, ev]
 
-omit [CharP K 2] in
-theorem ne_zero_of_cube_root (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := fun h => by
-  rw [h] at hω
-  norm_num at hω
-
-theorem ne_one_of_cube_root (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := fun h => by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
-  rw [h] at hω
-  have : (1 : K) = 0 := by linear_combination hω - h2
-  exact one_ne_zero this
-
 theorem ev_injective (hω : ω ^ 2 + ω + 1 = 0) : Function.Injective (ev ω) := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
-  have hω0 := ne_zero_of_cube_root hω
-  have hω1 := ne_one_of_cube_root hω
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
+  have hω0 := root_ne_zero hω
+  have hω1 := omega_ne_one hω
   have hω10 : ω + 1 ≠ 0 := fun h => hω1 (by linear_combination h - h2)
   have hω11 : ω + 1 ≠ 1 := fun h => hω0 (by linear_combination h)
   have hωω : ω + 1 ≠ ω := fun h => one_ne_zero (by linear_combination h)
@@ -158,7 +152,7 @@ theorem ev_injective (hω : ω ^ 2 + ω + 1 = 0) : Function.Injective (ev ω) :=
 
 
 theorem ev_cube (hω : ω ^ 2 + ω + 1 = 0) (a : Fin 4) (ha : a ≠ 0) : ev ω a ^ 3 = 1 := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   fin_cases a
   · exact absurd rfl ha
@@ -171,13 +165,6 @@ theorem ev_cube (hω : ω ^ 2 + ω + 1 = 0) (a : Fin 4) (ha : a ≠ 0) : ev ω a
 section Fixed
 
 variable [Finite K] {σ : K ≃+* K}
-
-omit [CharP K 2] [Finite K] in
-theorem sigma3 (hσ : orderOf σ = 3) (x : K) : σ (σ (σ x)) = x := by
-  have h := congrArg (fun τ : K ≃+* K => τ x)
-    (show σ ^ 3 = 1 by rw [← hσ]; exact pow_orderOf_eq_one σ)
-  simp only [pow_succ, pow_zero, one_mul, RingAut.mul_apply, RingAut.one_apply] at h
-  exact h
 
 omit [CharP K 2] [Finite K] in
 theorem card_fixSub (hK : Nat.card K = 64) (hσ : orderOf σ = 3) : Nat.card (fixSub σ) = 4 := by
@@ -198,21 +185,10 @@ theorem exists_ev_of_fixed (hK : Nat.card K = 64) (hσ : orderOf σ = 3)
   obtain ⟨a, ha⟩ := hbij.2 ⟨c, hc⟩
   exact ⟨a, congrArg Subtype.val ha⟩
 
-omit [CharP K 2] in
-theorem exists_seventh_root (hK : Nat.card K = 64) : ∃ a : K, a ^ 7 = 1 ∧ a ≠ 1 := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have h : 7 ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; norm_num
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 7 h
-  refine ⟨(u : K), ?_, fun h1 => ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  · have : u = 1 := Units.ext h1
-    rw [this, orderOf_one] at hu
-    omega
-
 theorem norm_eq_one_of_pow_seven (hK : Nat.card K = 64) (hσ : orderOf σ = 3)
     (hω : ω ^ 2 + ω + 1 = 0) (hσω : σ ω = ω) {a : K} (ha : a ^ 7 = 1) :
     a * σ a * σ (σ a) = 1 := by
-  have hσ3 := sigma3 hσ
+  have hσ3 := ringAut_apply_three hσ
   have ha0 : a ≠ 0 := by rintro rfl; simp at ha
   set n := a * σ a * σ (σ a) with hn
   have hn0 : n ≠ 0 := by
@@ -329,7 +305,7 @@ theorem ydSL_not_rational (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : �
       c * ((Matrix.SpecialLinearGroup.toGL (ydSL σ a hN) : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) i j := by
   rintro ⟨c, hc0, hc⟩
-  have hσ3 := sigma3 hσ
+  have hσ3 := ringAut_apply_three hσ
   have h0 := hc 0 0
   have h1 := hc 1 1
   have h2 := hc 2 2
@@ -432,8 +408,8 @@ theorem core_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 + �
         have : θ * ev ω (dM z 1 1) = θ * ev ω (dM z 0 0) := e11.symm.trans e00
         simpa [dM, ev, hθ] using this
       rcases hg.1 with rfl | rfl
-      · exact ne_one_of_cube_root hω (by simpa [ev] using hz1)
-      · exact ne_zero_of_cube_root hω (by simpa [ev] using hz1)
+      · exact omega_ne_one hω (by simpa [ev] using hz1)
+      · exact root_ne_zero hω (by simpa [ev] using hz1)
     · intro hmem
       have h1 := (Subgroup.zpowers_le.2 (conjAut_mem_linearAutGroup gd)) hmem
       have h2 := (linearAutGroup 3 K).mul_mem
@@ -452,7 +428,7 @@ theorem core_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 + �
       ext r c
       fin_cases r <;> fin_cases c <;>
         simp [toMat_apply, CM, Matrix.mul_apply, Matrix.diagonal_apply, ev,
-          sigma3 hσ]; ring
+          ringAut_apply_three hσ]; ring
     · exact orderOf_proj_coprime (ydSL_pow_seven σ hN ha7)
   have hjoin := BGL.sl3SubfieldJoin_holds K σ hσ (Matrix.SpecialLinearGroup.toGL (ydSL σ a hN))
     (ydSL_not_rational hK hσ hω hσω ha7 ha1 hN)

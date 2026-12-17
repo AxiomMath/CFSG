@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsFinal
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsSuz
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Final
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -42,7 +45,7 @@ theorem k2_theta_inf_le_theta (hq : QuasisimpleTwoPartInput)
   set Y := theta V b ⊓ Ca with hYdef
   have hV2 := isPGroup_of_isKleinFour hV
   have hVc := comm_of_isKleinFour hV
-  have hVe := isElemAbelian_of_isKleinFour hV
+  have hVe := GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV
   have hV1 : V ≠ ⊥ := fun h => by
     have := hV.card_four
     rw [h, Subgroup.card_bot] at this
@@ -52,7 +55,7 @@ theorem k2_theta_inf_le_theta (hq : QuasisimpleTwoPartInput)
   have hVθ : V ≤ normalizer (theta V b : Set G) :=
     le_normalizer_theta (hbV.trans le_normalizer) le_normalizer (hVCV.trans le_normalizer)
   have hVY : V ≤ normalizer (Y : Set G) := fun v hv =>
-    mem_normalizer_inf (hVθ hv) (le_normalizer (haV hv))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hVθ hv) (le_normalizer (haV hv))
   have hYOb : Y ≤ oddCoreIn (centralizer ({b} : Set G)) :=
     inf_le_left.trans (theta_le_oddCoreIn hbV)
   have hYcop : Nat.Coprime 2 (Nat.card Y) := Nat.Coprime.coprime_dvd_right
@@ -61,40 +64,40 @@ theorem k2_theta_inf_le_theta (hq : QuasisimpleTwoPartInput)
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two V Y hV2 hVY hYcop
   have hba : b ∈ Ca := mem_centralizer_singleton_iff.mpr hab.symm
-  have hSe := isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two hb2)
-  have hTe := isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two ha2)
+  have hSe := Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hb2)
+  have hTe := Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf ha2)
   have hS1 := zpowers_ne_bot_of_orderOf_eq_two hb2
   have hT1 := zpowers_ne_bot_of_orderOf_eq_two ha2
   have hST : zpowers b ≤ centralizer ((zpowers a : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq]; exact zpowers_le.mpr hba
+    rw [centralizer_zpowers']; exact zpowers_le.mpr hba
   rw [← hfac]
   refine sup_le ?_ ?_
   ·
     set X := ⁅Y, V⁆ with hXdef
-    have hXY : X ≤ Y := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y V hVY
+    have hXY : X ≤ Y := commutator_le_of_normalized Y V hVY
     have hXD : X ≤ oddCoreIn (centralizer ({b} : Set G)) ⊓ Ca :=
       le_inf (hXY.trans hYOb) (hXY.trans inf_le_right)
     have hXD' : X ≤ oddCoreIn (centralizer ((zpowers b : Subgroup G) : Set G)) ⊓
         centralizer ((zpowers a : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq, centralizer_zpowers_eq]; exact hXD
+      rw [centralizer_zpowers', centralizer_zpowers']; exact hXD
     have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXY) hYcop)
     have hXX : ⁅X, V⁆ = X :=
       CFSG.ClassicalInvolution.Balance.commutator_commutator_eq_of_isPGroup hV2 hYodd hVY
     have h25 := sol25 hS1 hT1 hSe hTe hST
-    rw [centralizer_zpowers_eq, centralizer_zpowers_eq] at h25
+    rw [centralizer_zpowers', centralizer_zpowers'] at h25
     have hCO : Ca ≤ normalizer (oddCoreIn Ca : Set G) := le_normalizer_oddCoreIn Ca
     have hXO : X ≤ oddCoreIn Ca := by
       refine le_oddCoreIn_of_commutator_le (hXD.trans inf_le_right) hXodd
         ((Subgroup.commutator_mono le_rfl hXD).trans h25.1) fun M hM => ?_
       have hM' : IsTwoComponentIn M (centralizer ((zpowers a : Subgroup G) : Set G)) := by
-        rw [centralizer_zpowers_eq]; exact hM
+        rw [centralizer_zpowers']; exact hM
       rcases pump_moves_of_le hK' haQ ha2 hPa hM with h | h
       · have hVKa : V ≤ twoLayerIn (K' ⊓ Ca) :=
           le_pump_of_isPGroup hK' haQ ha2 hV2 (le_inf hVK' haV)
         have hMV : ⁅M, V⁆ ≤ oddCoreIn Ca :=
           (commutator_le_oddCoreIn_of_le_coreActionKernel (hVKa.trans h)).trans
-            (oddCoreIn_le_of_isTwoComponentIn hM)
+            (FooteLit.oddCoreIn_le_of_isTwoComponentIn hM)
         exact commutator_le_of_eq_commutator (hXD.trans (h25.2 M hM).1)
           ((hXD.trans inf_le_right).trans hCO)
           (haV.trans hCO) (hM.1.trans hCO) hMV hXX
@@ -102,13 +105,13 @@ theorem k2_theta_inf_le_theta (hq : QuasisimpleTwoPartInput)
           (S := zpowers b) (zpowers_le.mpr hbQ) (zpowers_le.mpr hba) h
         have hmove : ⁅M, zpowers b ⊓ normalizer (M : Set G)⁆ ≤ oddCoreIn M := by
           have h1 : ⁅M, zpowers b ⊓ normalizer (M : Set G)⁆ ≤ M :=
-            CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _ inf_le_right
+            commutator_le_of_normalized _ _ inf_le_right
           have h2 : ⁅M, zpowers b ⊓ normalizer (M : Set G)⁆ ≤ oddCoreIn Ca :=
             (Subgroup.commutator_mono le_rfl inf_le_left).trans hMS
           exact (le_inf h2 h1).trans
             (inf_le_oddCoreIn (coprime_card_oddCoreIn Ca) (hM.1.trans hCO))
         exact (commutator_le_oddCoreIn_of_not_moves hS1 hT1 hSe hTe hST hM' hXD'
-          (Or.inr hmove)).trans (oddCoreIn_le_of_isTwoComponentIn hM)
+          (Or.inr hmove)).trans (FooteLit.oddCoreIn_le_of_isTwoComponentIn hM)
     rw [← hXX]
     exact le_sup_of_le_left (Subgroup.commutator_mono hXO le_rfl)
   ·
@@ -117,9 +120,9 @@ theorem k2_theta_inf_le_theta (hq : QuasisimpleTwoPartInput)
       hεK hε2 hεb hVε ⟨hy.1.1, hy.2⟩
     have h2 := inf_inf_le_oddCoreIn_of_le hK' haQ ha2 hPa hV1 hVe hVK' haV hS1 hSe
       (zpowers_le.mpr hbQ) (zpowers_le.mpr hba)
-    rw [centralizer_zpowers_eq] at h2
+    rw [centralizer_zpowers'] at h2
     have hyO : y ∈ oddCoreIn Ca := h2 ⟨⟨h1.2, h1.1⟩, hy.1.2⟩
-    exact mem_sup_right ⟨hyO, h1.2⟩
+    exact Subgroup.mem_sup_right ⟨hyO, h1.2⟩
 
 @[expose] def K2GoodInv (K V : Subgroup G) (t : G) : Prop :=
   ∃ A : Subgroup G, IsKleinFour A ∧ A ≤ K ∧ A ≤ centralizer ({t} : Set G) ∧
@@ -135,7 +138,7 @@ theorem k2_wGroup_le_of_commute (hq : QuasisimpleTwoPartInput)
     (hgC : ∀ t ∈ C, t ≠ 1 → K2GoodInv K V t) (hgD : ∀ t ∈ D, t ≠ 1 → K2GoodInv K V t) :
     wGroup C V ≤ wGroup D V := by
   refine iSup₂_le fun e he => iSup_le fun he1 => ?_
-  have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hC he he1
+  have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hC he he1
   have heV : V ≤ centralizer ({e} : Set G) := le_centralizer_singleton_of_mem hCV he
   have heD : D ≤ centralizer ({e} : Set G) := fun d hd =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hCD he)) d hd)
@@ -147,15 +150,15 @@ theorem k2_wGroup_le_of_commute (hq : QuasisimpleTwoPartInput)
       (fun _ h => Subgroup.centralizer_le_normalizer (V : Set G) (hDV h))
       (fun _ h => le_normalizer (hDV h))
   obtain ⟨A, hA, hAK, hAe, hAV⟩ := hgC e he he1
-  obtain ⟨ε, hεA, hε1⟩ := exists_mem_ne_one_of_isKleinFour hA
+  obtain ⟨ε, hεA, hε1⟩ := exists_ne_one_of_isKleinFour hA
   refine (le_iSup_inf_centralizer_of_isKleinFour hD hDθ hcop).trans ?_
   refine iSup₂_le fun f hf => iSup_le fun hf1 => ?_
-  have hf2 : orderOf f = 2 := orderOf_eq_two_of_isKleinFour hD hf hf1
+  have hf2 : orderOf f = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hD hf hf1
   obtain ⟨B₁, hB₁, hB₁K, hB₁f, -⟩ := hgD f hf hf1
   have hfe : f * e = e * f := mem_centralizer_singleton_iff.mp (heD hf)
   exact (k2_theta_inf_le_theta hq hR1 hG hN hK hK' hne hV hVK' hf2 (hDQ hf) he2 (hCQ he) hfe
     (le_centralizer_singleton_of_mem hDV hf) heV hB₁ hB₁K hB₁f (hAK hεA)
-    (orderOf_eq_two_of_isKleinFour hA hεA hε1) (mem_centralizer_singleton_iff.mp (hAe hεA))
+    (Walter.Bender44.orderOf_eq_two_of_isKleinFour hA hεA hε1) (mem_centralizer_singleton_iff.mp (hAe hεA))
     (le_centralizer_singleton_of_mem hAV hεA)).trans (theta_le_wGroup hf hf1)
 
 theorem k2_wGroup_eq_of_commute (hq : QuasisimpleTwoPartInput)
@@ -191,14 +194,6 @@ theorem k2_wGroup_eq_of_chain (hq : QuasisimpleTwoPartInput)
       hgood t (hDY ht) (by rw [← sq]; exact sq_eq_one_of_isKleinFour hD ht)
     exact (k2_wGroup_eq_of_commute hq hR1 hG hN hK hK' hne hV hVK' hC (hCY.trans hYQ)
       (hCY.trans hYV) hD (hDY.trans hYQ) (hDY.trans hYV) hCDc hgC hgD).symm
-
-private theorem k2_isKleinFour_map_inj {X X' : Type} [Group X] [Group X'] {f : X →* X'}
-    (hf : Function.Injective f) {V : Subgroup X} (hV : IsKleinFour V) :
-    IsKleinFour (V.map f) := by
-  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective hf, hV.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hV hv, map_one]
 
 theorem k2_exists_chain_conj {Q U : Subgroup G} (hU2 : IsPGroup 2 U)
     (hUQ : U ≤ coreActionKernel Q) (hQ : ¬ IsTwoDisconnected ↥Q) {E F : Subgroup G}
@@ -247,7 +242,7 @@ private theorem k2_mem_normalizer_qPrime {g : G} (hgN : g ∈ N)
     (hgK' : g ∈ normalizer (K' : Set G)) :
     g ∈ normalizer ((((oddTwoCoreIn N ⊔ twoLayerIn N) ⊓ coreActionKernel K' : Subgroup G)) :
       Set G) := by
-  refine mem_normalizer_inf ?_ (normalizer_le_normalizer_coreActionKernel K' hgK')
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (normalizer_le_normalizer_coreActionKernel K' hgK')
   have hN : N.map (MulAut.conj g).toMonoidHom = N :=
     mem_normalizer_iff_map_conj_eq.mp (le_normalizer hgN)
   have hM : (oddTwoCoreIn N ⊔ twoLayerIn N).map (MulAut.conj g).toMonoidHom =
@@ -357,7 +352,7 @@ theorem k2_le_normalizer_wGroup_of_wGroup_eq (hq : QuasisimpleTwoPartInput)
       rw [← hWE, map_wGroup, hVg]
       exact hkey Eg hEg4 hEgX
     exact mem_normalizer_iff_map_conj_eq.mpr key
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 
@@ -383,13 +378,6 @@ omit [Finite G] in
 private theorem mem_k2StabOdd {K : Subgroup G} {S : Set G} {d : G} :
     d ∈ k2StabOdd K S ↔
       d ∈ normalizer (K : Set G) ∧ ∀ a ∈ S, a⁻¹ * d⁻¹ * a * d ∈ oddCoreIn K := Iff.rfl
-
-omit [Finite G] in
-private theorem k2_isPGroup_zpowers {t : G} (ht : t * t = 1) : IsPGroup 2 (zpowers t) := by
-  have hord : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ht)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hord with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem k2_exists_isKleinFour_le_inf_centralizer {N K : Subgroup G} (hK : IsTwoComponentIn K N)
     (hF : CentralSquareFour (coreQuot K)) {U : Subgroup G} (hU2 : IsPGroup 2 U)
@@ -443,14 +431,14 @@ theorem k2_exists_isKleinFour_le_inf_centralizer {N K : Subgroup G} (hK : IsTwoC
   have htcU : t ∈ centralizer (U : Set G) :=
     mem_centralizer_iff.mpr fun u hu => mem_centralizer_singleton_iff.mp (htU hu)
   have hD2 : IsPGroup 2 D :=
-    isPGroup_sup_of_le_centralizer (k2_isPGroup_zpowers ht2) hU2 (zpowers_le.mpr htcU)
+    isPGroup_sup_of_le_centralizer (isPGroup_zpowers_of_mul_self ht2) hU2 (zpowers_le.mpr htcU)
   have hDK : D ≤ normalizer (K : Set G) := fun d hd => (mem_k2StabOdd.mp (hDS hd)).1
   have hcomm : ∀ a : ↥K, π a ∈ Ab → ∀ d ∈ D, (a : G)⁻¹ * d⁻¹ * a * d ∈ oddCoreIn K :=
     fun a ha d hd => (mem_k2StabOdd.mp (hDS hd)).2 a ⟨a, ha, rfl⟩
   obtain ⟨A, hA, hAle⟩ := exists_isKleinFour_le_inf_centralizer hD2 hDK hAb hcomm
   refine ⟨A, hA, hAle.trans inf_le_left, fun x hx => ?_, fun x hx => ?_⟩
   · exact centralizer_le (Set.singleton_subset_iff.mpr
-      (show t ∈ (D : Set G) from mem_sup_left (mem_zpowers t))) (hAle hx).2
+      (show t ∈ (D : Set G) from Subgroup.mem_sup_left (mem_zpowers t))) (hAle hx).2
   · exact centralizer_le (by exact_mod_cast (le_sup_right : U ≤ D)) (hAle hx).2
 
 theorem k2_centralSquareFour_coreQuot (hF1 : QuasisimpleCentralSquareFour)
@@ -501,14 +489,6 @@ open CFSG.Open (StatedSp)
 
 variable {F : Type} [Field F]
 
-private theorem k2_J₁_mul_J₁ : (J₁ : Matrix (Fin 2) (Fin 2) F) * J₁ = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [J₁]
-
-private theorem k2_kron_neg_one_neg_one : kron (-1 : Matrix (Fin 2) (Fin 2) F) (-1) = 1 := by
-  rw [kron, ← fromBlocks_one]
-  simp
-
 private theorem k2_kron_J₁_J₁_symplectic :
     (kron (J₁ : Matrix (Fin 2) (Fin 2) F) J₁)ᵀ * formJ 2 F * kron J₁ J₁ = formJ 2 F := by
   refine (kron_symplectic_iff _ _).mpr ?_
@@ -523,7 +503,7 @@ private theorem k2U0_coe : (((k2U0 F : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
 
 private theorem k2U0_mul_self : k2U0 F * k2U0 F = 1 := by
   apply sp_ext
-  simp [k2U0_coe, kron_mul, k2_J₁_mul_J₁, k2_kron_neg_one_neg_one]
+  simp [k2U0_coe, kron_mul, CatFactsSp4.J₁_mul_J₁_eq, CatFactsSp4.kron_neg_one_neg_one]
 
 private theorem k2U0_comm_T2 : k2U0 F * T2 F = T2 F * k2U0 F := by
   apply sp_ext
@@ -618,7 +598,7 @@ theorem k2_quasisimpleRankTwoCentralSquareFour_of_symplectic
     QuasisimpleRankTwoCentralSquareFour := by
   intro Q _ _ hq hO hcat hr hZ _ x hx
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨τ, hτ, hτ2⟩ := exists_orderOf_eq_two_mem_center hO hZ
+  obtain ⟨τ, hτ, hτ2⟩ := GH74.Uniqueness.SU.K.R6.exists_central_involution hO hZ
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_mulEquiv_statedSp_of_symplectic hS hGA hq hO hcat hr hτ hτ2
   by_cases hx1 : x * x = 1
   · have hr2 : 2 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup Q) := by

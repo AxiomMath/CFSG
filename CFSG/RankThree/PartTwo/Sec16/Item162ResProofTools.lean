@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item162StepsProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec4.Steps434
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,12 +36,12 @@ theorem mem_theta_of_cover {Y La : Subgroup G}
   have hM2 : IsPGroup 2 M := (hO2.to_le inf_le_left).to_sup_of_normal_right' hP2 hTP
   have hMLa : M ≤ La := sup_le inf_le_right hPLa
   have hKN : Y ⊓ La ≤ Subgroup.normalizer (M : Set G) :=
-    Sec14.le_normalizer_sup
-      (Late.le_normalizer_inf (inf_le_left.trans hYO) (inf_le_right.trans Subgroup.le_normalizer))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans hYO) (inf_le_right.trans Subgroup.le_normalizer))
       (inf_le_right.trans hLaP)
   have hPN : P ≤ Subgroup.normalizer (M : Set G) := by
     intro p hp
-    apply Sec14.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     have hle : M.map (MulAut.conj p).toMonoidHom ≤ M := by
       rw [Subgroup.map_le_iff_le_comap]
       refine sup_le (fun t ht => ?_) (fun q hq => ?_)
@@ -78,7 +79,7 @@ theorem exists_mem_inf_of_cover {Y La : Subgroup G}
   have hθ : ∀ l : ↥La, (l : G) ∈ O → l ∈ θ := mem_theta_of_cover hcov
   have hPθ : ∀ l : ↥La, (l : G) ∈ P → l ∈ θ := fun l hl =>
     Sec4.le_aschbacherSolvableCore_of_isPGroup Nat.prime_two (by norm_num) CFSG.pCore_normal
-      CFSG.pCore_isPGroup ((Step163Alt.mem_pCore_two_iff l).mpr hl)
+      CFSG.pCore_isPGroup ((Quasithin.szN4_mem_pCore_iff l).mpr hl)
   have hKP : K ≤ Subgroup.normalizer (P : Set G) := inf_le_right.trans hLaP
   have hmul : ∀ l ∈ La, ∃ k ∈ K, ∃ p ∈ P, l = k * p := by
     intro l hl
@@ -95,7 +96,7 @@ theorem exists_mem_inf_of_cover {Y La : Subgroup G}
   have hker : ρ₁.ker ≤ ρ₂.ker := by
     intro k hk
     rw [MonoidHom.mem_ker, hρ₁, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, Step163Alt.mem_pCore_two_iff] at hk
+      QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at hk
     rw [MonoidHom.mem_ker, hρ₂, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
     exact hθ _ hk
@@ -173,7 +174,7 @@ theorem sectionCentralizer_eq_zpowers_of_cover {A Y La : Subgroup G} {a : G}
   have hθ : ∀ l : ↥La, (l : G) ∈ O → l ∈ θ := mem_theta_of_cover hcov
   have hPθ : ∀ l : ↥La, (l : G) ∈ P → l ∈ θ := fun l hl =>
     Sec4.le_aschbacherSolvableCore_of_isPGroup Nat.prime_two (by norm_num) CFSG.pCore_normal
-      CFSG.pCore_isPGroup ((Step163Alt.mem_pCore_two_iff l).mpr hl)
+      CFSG.pCore_isPGroup ((Quasithin.szN4_mem_pCore_iff l).mpr hl)
   have hKP : K ≤ Subgroup.normalizer (P : Set G) := inf_le_right.trans hLaP
   have hmul : ∀ l ∈ La, ∃ k ∈ K, ∃ p ∈ P, l = k * p := by
     intro l hl
@@ -267,7 +268,7 @@ theorem meetsY4_of_alternating_ten {A : Subgroup G} {c : G} {L : Subgroup G}
   have hyW : y ∈ Subgroup.normalizer (A : Set G) := (Subgroup.mem_inf.mp hy).2
   have hLy : Le.map (MulAut.conj y).toMonoidHom = L := map_conj_eq_of_zpowers h he hLe hyW hcy
   have hYy : Y.map (MulAut.conj y).toMonoidHom = Y :=
-    Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (Subgroup.mem_inf.mp hy).1)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (Subgroup.mem_inf.mp hy).1)
   obtain ⟨X, hX, hXLY⟩ := hm
   refine ⟨X.map (MulAut.conj y).toMonoidHom, map_conj_mem_scriptY4 hyW hX, ?_⟩
   rw [← hLy, ← hYy, ← Subgroup.map_inf _ _ _ (MulAut.conj y).injective]

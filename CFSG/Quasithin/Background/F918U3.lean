@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.F918U1
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Matrix.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -10,23 +16,12 @@ namespace CFSG.Quasithin.D35Chk
 
 open scoped Matrix
 
-private theorem testBit_eq_mod (a k : ℕ) : a.testBit k = decide ((a >>> k) % 2 = 1) := by
-  rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-
-private theorem bit_eq_ite (a k : ℕ) : bit a k = if a.testBit k then 1 else 0 := by
+public theorem bit_eq_ite (a k : ℕ) : bit a k = if a.testBit k then 1 else 0 := by
   simp only [bit, Nat.land_eq, Nat.shiftRight_eq', Nat.and_one_is_mod, testBit_eq_mod]
   rcases Nat.mod_two_eq_zero_or_one (a >>> k) with h | h <;> simp [h]
 
 theorem bit_le_one (a k : ℕ) : bit a k ≤ 1 := by
   rw [bit_eq_ite]; split <;> decide
-
-private theorem testBit_bit (a k t : ℕ) : (bit a k).testBit t = (decide (t = 0) && a.testBit k) := by
-  rw [bit_eq_ite]
-  cases a.testBit k
-  · simp
-  · rcases t with _ | t
-    · simp
-    · simp [Nat.testBit_add_one]
 
 private theorem testBit_bit_mul (r k x m : ℕ) :
     (bit r k * x).testBit m = (r.testBit k && x.testBit m) := by
@@ -39,9 +34,6 @@ private theorem testBit_shiftLeft_bit (a k s m : ℕ) :
   constructor
   · rintro ⟨h1, h2, h3⟩; exact ⟨by omega, h3⟩
   · rintro ⟨h1, h3⟩; exact ⟨by omega, by omega, h3⟩
-
-private theorem testBit_lor (x y i : ℕ) : (Nat.lor x y).testBit i = (x.testBit i || y.testBit i) :=
-  Nat.testBit_or x y i
 
 private theorem testBit_rowOf (a i j : ℕ) :
     (rowOf a i).testBit j = (a.testBit (5 * i + j) && decide (j < 5)) := by
@@ -63,16 +55,6 @@ private theorem testBit_bmul (a b : ℕ) {i j : ℕ} (hi : i < 5) (hj : j < 5) :
         (a.testBit (5 * i + 4) && b.testBit (5 * 4 + j))) := by
   rcases i with _ | _ | _ | _ | _ | i <;> rcases j with _ | _ | _ | _ | _ | j <;> (try omega) <;>
     simp [-Nat.testBit_zero, bmul, testBit_vecMul, testBit_rowOf]
-
-private theorem ite_xor_zmod (x y : Bool) :
-    (if (x ^^ y) = true then (1 : ZMod 2) else 0) =
-      (if x = true then 1 else 0) + (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
-private theorem ite_and_zmod (x y : Bool) :
-    (if (x && y) = true then (1 : ZMod 2) else 0) =
-      (if x = true then 1 else 0) * (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
 
 theorem bm_xor (a b : ℕ) : bm (Nat.xor a b) = bm a + bm b := by
   ext i j
@@ -96,7 +78,7 @@ private theorem testBit_foldl_bit (a : ℕ) (h s : ℕ → ℕ) (init n m : ℕ)
   induction n with
   | zero => simp
   | succ n ih =>
-    simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, testBit_lor,
+    simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, tb_lor,
       Bool.or_eq_true, ih, testBit_shiftLeft_bit, Bool.and_eq_true, decide_eq_true_eq]
     constructor
     · rintro ((h0 | ⟨q, hq, h1⟩) | h2)
@@ -150,19 +132,6 @@ theorem bm_inj {a b : ℕ} (ha : a < 2 ^ 25) (hb : b < 2 ^ 25) (h : bm a = bm b)
   · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le ha (Nat.pow_le_pow_right (by decide) hk)),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hb (Nat.pow_le_pow_right (by decide) hk))]
 
-private theorem lor_lt {x y N : ℕ} (hx : x < 2 ^ N) (hy : y < 2 ^ N) : Nat.lor x y < 2 ^ N :=
-  Nat.or_lt_two_pow hx hy
-
-private theorem xor_lt {x y N : ℕ} (hx : x < 2 ^ N) (hy : y < 2 ^ N) : Nat.xor x y < 2 ^ N :=
-  Nat.xor_lt_two_pow hx hy
-
-private theorem shiftLeft_lt {x n s N : ℕ} (hx : x < 2 ^ n) (h : n + s ≤ N) :
-    Nat.shiftLeft x s < 2 ^ N := by
-  rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq]
-  calc x * 2 ^ s < 2 ^ n * 2 ^ s := Nat.mul_lt_mul_of_pos_right hx (Nat.two_pow_pos s)
-    _ = 2 ^ (n + s) := (Nat.pow_add 2 n s).symm
-    _ ≤ 2 ^ N := Nat.pow_le_pow_right (by decide) h
-
 private theorem bit_mul_le (c p x : ℕ) : Nat.mul (bit c p) x ≤ x := by
   have := Nat.mul_le_mul_right x (bit_le_one c p)
   rwa [Nat.one_mul] at this
@@ -175,7 +144,7 @@ private theorem rowOf_lt (a i : ℕ) : rowOf a i < 2 ^ 5 := by
 private theorem vecMul_lt (r b : ℕ) : vecMul r b < 2 ^ 5 := by
   have h : ∀ k, Nat.mul (bit r k) (rowOf b k) < 2 ^ 5 := fun k =>
     Nat.lt_of_le_of_lt (bit_mul_le r k _) (rowOf_lt b k)
-  exact xor_lt (xor_lt (xor_lt (xor_lt (h 0) (h 1)) (h 2)) (h 3)) (h 4)
+  exact KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (h 0) (h 1)) (h 2)) (h 3)) (h 4)
 
 theorem bmul_lt (a b : ℕ) : bmul a b < 2 ^ 25 := by
   have h := fun i => vecMul_lt (rowOf a i) b
@@ -191,20 +160,17 @@ private theorem foldl_lt {f : ℕ → ℕ → ℕ} {N : ℕ} (hf : ∀ acc x, ac
   | [], _, h => h
   | x :: l, init, h => foldl_lt hf l (f init x) (hf init x h)
 
-private theorem getD_of_ge {l : List ℕ} {p : ℕ} (h : l.length ≤ p) : l.getD p 0 = 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none h, Option.getD_none]
-
 private theorem upos_getD_lt (p : ℕ) : upos.getD p 0 < 25 := by
   rcases Nat.lt_or_ge p 10 with hp | hp
   · have key : ∀ p < 10, upos.getD p 0 < 25 := by decide
     exact key p hp
-  · rw [getD_of_ge (by simpa [upos] using hp)]; decide
+  · rw [getD_ge (by simpa [upos] using hp)]; decide
 
 private theorem lpos_getD_lt (p : ℕ) : lpos.getD p 0 < 25 := by
   rcases Nat.lt_or_ge p 10 with hp | hp
   · have key : ∀ p < 10, lpos.getD p 0 < 25 := by decide
     exact key p hp
-  · rw [getD_of_ge (by simpa [lpos] using hp)]; decide
+  · rw [getD_ge (by simpa [lpos] using hp)]; decide
 
 theorem upE_lt (p : ℕ) : upE p < 2 ^ 25 :=
   shiftLeft_lt (n := 1) (by decide) (by have := upos_getD_lt p; omega)
@@ -215,7 +181,7 @@ theorem altE_lt (p : ℕ) : altE p < 2 ^ 25 :=
 theorem colSum_lt {col : ℕ → ℕ} (h : ∀ p, col p < 2 ^ 25) (c : ℕ) : colSum col c < 2 ^ 25 := by
   unfold colSum
   refine foldl_lt (fun acc p hacc => ?_) _ _ (Nat.two_pow_pos 25)
-  exact xor_lt hacc (Nat.lt_of_le_of_lt (bit_mul_le c p (col p)) (h p))
+  exact KS.SporSch.Co1Rank.xor_lt hacc (Nat.lt_of_le_of_lt (bit_mul_le c p (col p)) (h p))
 
 private theorem bm_bit_mul (c p x : ℕ) :
     bm (Nat.mul (bit c p) x) = ((bit c p : ℕ) : ZMod 2) • bm x := by
@@ -249,7 +215,7 @@ private theorem lpos_getD_eq (p : ℕ) :
   rcases Nat.lt_or_ge p 10 with hp | hp
   · have key : ∀ p < 10, lpos.getD p 0 = 5 * (upos.getD p 0 % 5) + upos.getD p 0 / 5 := by decide
     exact key p hp
-  · rw [getD_of_ge (by simpa [lpos] using hp), getD_of_ge (by simpa [upos] using hp)]
+  · rw [getD_ge (by simpa [lpos] using hp), getD_ge (by simpa [upos] using hp)]
 
 private theorem upos_eq_iff (q : ℕ) (i j : Fin 5) :
     upos.getD q 0 = 5 * (i : ℕ) + j ↔ i = upI q ∧ j = upJ q := by
@@ -295,7 +261,7 @@ private theorem bm_upE (q : ℕ) (i j : Fin 5) :
 
 private theorem bm_altE (q : ℕ) (i j : Fin 5) :
     bm (altE q) i j = if (i = upI q ∧ j = upJ q) ∨ (i = upJ q ∧ j = upI q) then 1 else 0 := by
-  simp only [bm, altE, testBit_lor, testBit_upE, Nat.shiftLeft_eq', Nat.one_shiftLeft,
+  simp only [bm, altE, tb_lor, testBit_upE, Nat.shiftLeft_eq', Nat.one_shiftLeft,
     Nat.testBit_two_pow, Bool.or_eq_true, decide_eq_true_eq, upos_eq_iff, lpos_eq_iff]
 
 theorem bm_upSum_upper (c : ℕ) {p : ℕ} (hp : p < 10) :

@@ -52,18 +52,7 @@ private theorem shape_cos (hS : TwoSummands A I I') (hAe : IsElemAbelian2 A) (ha
   · right
     obtain ⟨h1, -⟩ := hS.map_eq_of_swap hg hgI
     obtain ⟨-, h2⟩ := hS.map_eq_of_swap haA haI
-    rw [mem_stabSub_iff_map_eq, map_mul_aut', h1, aut_inv_eq hAe haA, h2]
-
-omit [CommGroup V] in
-private theorem relIndex_le_two_of_cos {G : Type*} [Group G] {A S : Subgroup G} {a : G}
-    (haA : a ∈ A) (hcos : ∀ g ∈ A, g ∈ S ∨ a⁻¹ * g ∈ S) : (A ⊓ S).relIndex A ≤ 2 := by
-  refine relIndex_le_of_cover ![1, a] (fun m => ?_) (fun g hg => ?_)
-  · fin_cases m
-    · exact A.one_mem
-    · exact haA
-  · rcases hcos g hg with h | h
-    · exact ⟨0, by simpa using ⟨hg, h⟩⟩
-    · exact ⟨1, by simpa using ⟨A.mul_mem (A.inv_mem haA) hg, h⟩⟩
+    rw [StabLat.mem_stabSub_iff_map, map_mul_aut', h1, aut_inv_eq hAe haA, h2]
 
 private theorem shape_faithful (hS : TwoSummands A I I') (hAe : IsElemAbelian2 A) (haA : a ∈ A)
     (haI : a ∉ stabSub I) : (A ⊓ stabSub I) ⊓ centSub I = ⊥ := by
@@ -134,7 +123,7 @@ private theorem rk_fixV_B (hS : TwoSummands A I I') (hAe : IsElemAbelian2 A) (ha
   rw [← fixV_eq_sup hS] at h
   have hbot : (I ⊓ fixV (A ⊓ stabSub I)) ⊓ (I' ⊓ fixV (A ⊓ stabSub I)) = ⊥ :=
     disjoint_iff.mp (hS.disj.mono inf_le_left inf_le_left)
-  rw [hbot, rk_bot, ← map_fix_eq hS hAe haA haI, rk_map_aut] at h
+  rw [hbot, rk_bot, ← map_fix_eq hS hAe haA haI, rk_map_aut_eq] at h
   omega
 
 private theorem rk_eq_add_one {A B : Subgroup (MulAut V)} (hBA : B < A)
@@ -295,7 +284,7 @@ theorem d29_shape [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G A : Subgroup (MulAut
         (2 < rk I → rAV (A ⊓ stabSub I) = rAV A ∧ rAV A = 2)) := by
   obtain ⟨⟨⟨hA2, hAr⟩, hAk⟩, hAplus⟩ := hA
   have hAe : IsElemAbelian2 A := hA2.isElemAbelian2
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt hB
+  obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt hB
   have haI : a ∉ stabSub I := fun h => haB ⟨haA, h⟩
   have hcos := shape_cos hS hAe haA haI
   have hrkA : rk A = rk ↥(A ⊓ stabSub I) + 1 :=

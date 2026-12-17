@@ -4,7 +4,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenStructureFacts
 public import Mathlib.GroupTheory.Coset.Card
 public import CFSG.GroupTheory.FixedCosetCard
 public meta import Mathlib.GroupTheory.SpecificGroups.Alternating
-public meta import CFSG.Dihedral.GorensteinWalter.ASevenInvariantOddPSubgroupCertificateDefs
 import Mathlib.Tactic
 public import Certificates.Certificate7
 public import CFSG.Dihedral.GorensteinWalter.A7NormK

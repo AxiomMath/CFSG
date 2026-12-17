@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1RowLieArith
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,25 +14,13 @@ open CFSG
 
 variable {Q : ℕ}
 
-theorem three_dvd_sq_sub_one (hQ : ¬ 3 ∣ Q) : 3 ∣ Q ^ 2 - 1 := by
-  have h0 : Q % 3 ≠ 0 := fun h => hQ (Nat.dvd_of_mod_eq_zero h)
-  have hQ0 : Q ≠ 0 := by
-    rintro rfl
-    exact hQ (dvd_zero 3)
-  have hQ1 : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hQ0)
-  apply (Nat.modEq_iff_dvd' hQ1).mp
-  unfold Nat.ModEq
-  rw [Nat.pow_mod]
-  have h3 := Nat.mod_lt Q (by norm_num : 3 > 0)
-  interval_cases h : Q % 3 <;> simp_all
-
 theorem ordProj_three_sq_pow_sub_one (hQ2 : 2 ≤ Q) (hQ : ¬ 3 ∣ Q) {m : ℕ} (hm : m ≠ 0) :
     ordProj[3] ((Q ^ 2) ^ m - 1) = ordProj[3] (Q ^ 2 - 1) * ordProj[3] m := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : 1 < Q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have hx : ¬ 3 ∣ Q ^ 2 := fun h => hQ (Nat.prime_three.dvd_of_dvd_pow h)
   have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := Q ^ 2) (y := 1) (by decide) h1
-    (three_dvd_sq_sub_one hQ) hx hm
+    (rest_three_dvd_sq_sub_one hQ) hx hm
   rw [one_pow] at h
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.factorization_def _ Nat.prime_three, h, pow_add]
@@ -85,11 +75,11 @@ theorem two_mul_ordProj_three_le (hQ2 : 2 ≤ Q) (hQo : Odd Q) :
   by_cases hd : 3 ∣ Q - 1
   · have hn : ¬ 3 ∣ Q + 1 := fun h' =>
       RowLie.false_of_dvd_sub_of_dvd_add Nat.prime_three (by norm_num) (by omega) hd h'
-    rw [RowLie.ordProj_eq_one_of_not_dvd hn, mul_one]
+    rw [ordProj_eq_one hn, mul_one]
     have := RowLie.two_mul_ordProj_le Nat.prime_three (by norm_num) h1
       (Nat.Odd.sub_odd hQo odd_one).two_dvd
     omega
-  · rw [RowLie.ordProj_eq_one_of_not_dvd hd, one_mul]
+  · rw [ordProj_eq_one hd, one_mul]
     exact RowLie.two_mul_ordProj_le Nat.prime_three (by norm_num) h2 (hQo.add_odd odd_one).two_dvd
 
 theorem two_mul_cube_le_five_pow {e : ℕ} (he : 4 ≤ e) : 2 * e ^ 3 ≤ 5 ^ (2 * e - 4) := by
@@ -179,7 +169,7 @@ theorem ok_factor (hQ : 5 ≤ Q) (hQo : Odd Q) (hQ3 : ¬ 3 ∣ Q) {e F : ℕ} (h
     ordProj_three_le_of_dvd_sq_pow (by omega) hQ3 (by omega) hdvd, ?_⟩
   have hc2 : e = 2 → ordProj[3] e = 1 := by
     rintro rfl
-    exact RowLie.ordProj_eq_one_of_not_dvd (by norm_num)
+    exact ordProj_eq_one (by norm_num)
   rw [pow_one]
   exact (four_mul_cube_le hQ (two_mul_ordProj_three_le (by omega) hQo) he
     (Nat.ordProj_le 3 (by omega)) hc2).trans (Nat.mul_le_mul_left _ hF)
@@ -189,7 +179,7 @@ theorem le_of_ok (hQ1 : 1 ≤ Q) (hQ3 : ¬ 3 ∣ Q) {N a k P d : ℕ} (hok : Ok 
   obtain ⟨hP, C, hC, hC'⟩ := hok
   have hQN : Q ^ N ≠ 0 := pow_ne_zero _ (by omega)
   have h3N : ¬ 3 ∣ Q ^ N := fun h => hQ3 (Nat.prime_three.dvd_of_dvd_pow h)
-  rw [Nat.ordProj_mul 3 hQN hP, RowLie.ordProj_eq_one_of_not_dvd h3N, one_mul]
+  rw [Nat.ordProj_mul 3 hQN hP, ordProj_eq_one h3N, one_mul]
   calc d * (ordProj[3] P) ^ 3 ≤ 4 ^ k * C ^ 3 :=
         Nat.mul_le_mul hd (Nat.pow_le_pow_left hC 3)
     _ ≤ Q ^ a * P := hC'

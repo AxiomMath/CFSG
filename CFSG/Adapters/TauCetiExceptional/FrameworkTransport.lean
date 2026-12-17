@@ -52,7 +52,7 @@ theorem toGeck_apply (g : (Module.End A (RootModule τ A))ˣ) (r s : Fin (t.geck
     EquivLike.coe_coe, LinearMap.toMatrixAlgEquiv_apply, geckBasis, Module.Basis.repr_unitsSMul,
     Module.Basis.unitsSMul_apply, Module.Basis.reindex_apply, Module.Basis.repr_reindex_apply,
     Finsupp.coe_basisSingleOne, Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply,
-    Equiv.symm_symm, map_smul, Finsupp.smul_apply, Units.smul_def, smul_eq_mul,
+    Equiv.symm_symm, map_smul, smul_apply, Units.smul_def, smul_eq_mul,
     coe_unitSign_inv, coe_unitSign]
   ring
 

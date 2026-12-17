@@ -86,7 +86,7 @@ theorem l514y0_barX_inf_cs_cs {K : Subgroup G} {g y : G} (hgN : g ∈ Subgroup.n
         · have := l514y0_commute_conj_of_commute hwg.inv_right (l514y0_mem_cs_iff_commute.1 hm2)
           exact l514y0_mem_cs_iff_commute.2 (by simpa [mul_assoc] using this)
     obtain ⟨m, hm, hcm⟩ := exists_commute_mul hy3 (hnorm y hyK hgyC) hcop (hnorm x hxK hxgC) hfix
-    have hmK : m ∈ K := gLAPPrimeCoreOf_le 3 K hm.1
+    have hmK : m ∈ K := LocalAnalysis.ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 K hm.1
     have hmgC : Commute g m := l514y0_mem_cs_iff_commute.1 hm.2
     refine ⟨⟨x * m, K.mul_mem hxK hmK⟩, ?_, ?_⟩
     · refine Subgroup.mem_subgroupOf.2 ⟨⟨K.mul_mem hxK hmK, l514y0_mem_cs_iff_commute.2 (hxgC.mul_right hmgC)⟩,
@@ -101,10 +101,6 @@ theorem l514y0_barX_inf_cs_cs {K : Subgroup G} {g y : G} (hgN : g ∈ Subgroup.n
 end Pair
 
 section Assembly
-
-theorem l514y0_isTypeL2_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {r : ℕ}
-    (h : IsTypeL2 r A) : IsTypeL2 r B :=
-  p6_isTypeL2_of_equiv e h
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -148,7 +144,7 @@ theorem inputL3y0_of_ylevel (h : Y0Level) : InputL3y0 innAutDerivedVocab := by
   intro G _ _ K g r hq hE hr8 hg3 hfld hnt
   obtain ⟨hgN, hfa⟩ := hfld
   set α := barAut 3 K ⟨g, hgN⟩ with hα
-  have hα3 : α ^ 3 = 1 := Lemma510Ns.barAut_pow_three hgN hg3
+  have hα3 : α ^ 3 = 1 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hgN hg3
   have hα1 : α ≠ 1 := fun h1 => hnt ⟨hgN, h1⟩
   obtain ⟨y, hy3, hy1, hαy, r0, hr, L, hL, hLtype⟩ := h _ hq r hE hr8 α hα3 hα1 hfa
   have hF := fixedSub_barAut_eq hg3 hgN
@@ -199,7 +195,7 @@ theorem inputL3y0_of_ylevel (h : Y0Level) : InputL3y0 innAutDerivedVocab := by
     · rw [hlay]; exact hJ₀
     · have key : ∀ M : Subgroup G, M = J₀ → IsTypeL2 r0 (barOf 3 M) := by
         rintro M rfl
-        exact l514y0_isTypeL2_of_mulEquiv eJ.symm hLtype
+        exact l514vinn_isTypeL2_congr eJ.symm hLtype
       exact key _ hlay
 
 end Assembly

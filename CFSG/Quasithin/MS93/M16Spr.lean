@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.M16Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -195,7 +197,7 @@ theorem card_closure_le :
         Subgroup.card_le_of_le (hS ▸ closure_le_iSup h𝒲 hR hN hW2)
     _ ≤ Nat.card ↥(pt ρ R (Pi.single 0 1)) * Nat.card ↥(pt ρ R (Pi.single 1 1)) *
           Nat.card ↥(pt ρ R (Pi.single 2 1)) :=
-        (card_sup_le_mul _ _).trans (Nat.mul_le_mul_right _ (card_sup_le_mul _ _))
+        (card_sup_le _ _).trans (Nat.mul_le_mul_right _ (card_sup_le _ _))
     _ ≤ Nat.card F * Nat.card F * Nat.card F :=
         Nat.mul_le_mul (Nat.mul_le_mul (hpt 0) (hpt 1)) (hpt 2)
     _ = Nat.card F ^ 3 := by ring
@@ -242,12 +244,12 @@ theorem comm_qPt_pt_e1 (hV : ∀ v : V, v ^ 2 = 1) {x : SL3 F}
   have hzC : z ∈ G6.commOn ((qLn : Subgroup (SL3 F)).map ρ) 𝒲 :=
     Subgroup.mul_mem _ (rho_mem_commOnU h𝒲 hxl (hC0 hy)) (Subgroup.inv_mem _ (hC0 hy))
   have hzfix : ρ x z = z := by
-    rw [hz, map_mul (ρ x), map_inv (ρ x), ← rho_mul, hxx, map_one, MulAut.one_apply,
+    rw [hz, map_mul (ρ x), map_inv (ρ x), ← ML3.rho_mul_apply, hxx, map_one, MulAut.one_apply,
       hinv (ρ x y), hinv y, mul_comm]
   rw [commOnU_eq h𝒲, ← map_commOn02_p01 h𝒲] at hzC
   obtain ⟨r, hr, r₁, hr₁, hzr⟩ := Subgroup.mem_sup.mp hzC
   have hxr : ρ x r = r := by
-    rw [hxdef, rho_mul, rootElt_fix_R h𝒲 hR (by decide) b hr,
+    rw [hxdef, ML3.rho_mul_apply, rootElt_fix_R h𝒲 hR (by decide) b hr,
       rootElt_fix_R h𝒲 hR (by decide) a hr]
   have hxr₁ : ρ x r₁ = r₁ := by
     rw [← hzr, map_mul, hxr] at hzfix
@@ -255,7 +257,7 @@ theorem comm_qPt_pt_e1 (hV : ∀ v : V, v ^ 2 = 1) {x : SL3 F}
   obtain ⟨r', hr', rfl⟩ := Subgroup.mem_map.mp hr₁
   have hmem : ρ x (ρ p01 r') ∈ R.map (ρ (rootElt 0 1 a * p01)).toMonoidHom := by
     have he : ρ x (ρ p01 r') = ρ (rootElt 0 1 a * p01) (ρ (rootElt 1 2 b) r') := by
-      rw [hxdef, ← rho_mul, ← rho_mul, mul_assoc, rootElt02_mul_p01, ← mul_assoc]
+      rw [hxdef, ← ML3.rho_mul_apply, ← ML3.rho_mul_apply, mul_assoc, rootElt02_mul_p01, ← mul_assoc]
     rw [he, rootElt_fix_R h𝒲 hR (by decide) b hr']
     exact rho_mem_map_rho _ hr'
   have hmem' : ρ p01 r' ∈ R.map (ρ (rootElt 0 1 0 * p01)).toMonoidHom := by
@@ -311,7 +313,7 @@ theorem comm_qPt_mem (hV : ∀ v : V, v ^ 2 = 1) {x : SL3 F}
   rw [← e1_eq_single, pt_e1_eq h𝒲 hR hN hW2] at hy₁
   have hxR : ∀ r ∈ R, ρ x r = r := fun r hr => by
     obtain ⟨a, b, rfl⟩ := mem_qPt_iff'.mp hx
-    rw [rho_mul, rootElt_fix_R h𝒲 hR (by decide) b hr, rootElt_fix_R h𝒲 hR (by decide) a hr]
+    rw [ML3.rho_mul_apply, rootElt_fix_R h𝒲 hR (by decide) b hr, rootElt_fix_R h𝒲 hR (by decide) a hr]
   have h1 := comm_qPt_pt_e1 h𝒲 hR hN hV hx hy₁
   have h2 : ρ x y₂ * y₂⁻¹ ∈ R := by
     have hp12 : (pt ρ R (Pi.single 1 1)).map (ρ p12).toMonoidHom = pt ρ R (Pi.single 2 1) := by
@@ -321,7 +323,7 @@ theorem comm_qPt_mem (hV : ∀ v : V, v ^ 2 = 1) {x : SL3 F}
     obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy₂
     have hpp : (p12 : SL3 F) * p12 = 1 := by rw [← mul_inv_cancel (p12 : SL3 F), p12_inv]
     have e : ρ p12 (ρ (p12 * x * p12) y') = ρ x (ρ p12 y') := by
-      rw [← rho_mul, ← rho_mul]
+      rw [← ML3.rho_mul_apply, ← ML3.rho_mul_apply]
       congr 1
       rw [← mul_assoc, ← mul_assoc, hpp, one_mul]
     have he : ρ x (ρ p12 y') * (ρ p12 y')⁻¹ = ρ p12 (ρ (p12 * x * p12) y' * y'⁻¹) := by

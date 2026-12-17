@@ -16,12 +16,4 @@ theorem maximumOrderAbelian_iff_mem_maxOrderAbelianFamily {G : Type u} [Group G]
     MaximumOrderAbelian A ↔ A ∈ CFSG.maxOrderAbelianFamily G :=
   Iff.rfl
 
-theorem thompsonOrderSubgroup_eq_orderThompson (G : Type u) [Group G] :
-    thompsonOrderSubgroup G = CFSG.orderThompson G :=
-  rfl
-
-theorem thompsonOrderCenter_eq_orderZJ (G : Type u) [Group G] :
-    thompsonOrderCenter G = CFSG.orderZJ G :=
-  rfl
-
 end CFSG.RankThreeEvenClassification.Helpers

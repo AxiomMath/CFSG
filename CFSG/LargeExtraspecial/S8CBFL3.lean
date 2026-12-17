@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 public import CFSG.LieType.SteinbergBRTriangularSolvable
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -14,18 +17,6 @@ namespace CFSG.LargeExtraspecial.S8
 
 open Subgroup Matrix Module CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ComponentClassification.OutcomeLocal
-
-theorem isSolvable_centralizer_of_mulEquiv {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
-    {y : Y} (h : Group.IsSolvable (centralizer ({e y} : Set Z))) :
-    Group.IsSolvable (centralizer ({y} : Set Y)) := by
-  let f : centralizer ({y} : Set Y) →* centralizer ({e y} : Set Z) :=
-    (e.toMonoidHom.comp (centralizer ({y} : Set Y)).subtype).codRestrict _ fun c => by
-      have hc := mem_centralizer_singleton_iff.mp c.2
-      rw [mem_centralizer_singleton_iff]
-      change e c * e y = e y * e c
-      rw [← map_mul, ← map_mul, hc]
-  refine Group.isSolvable_of_isSolvable_injective (f := f) fun a b hab => ?_
-  exact Subtype.ext (e.injective (congrArg Subtype.val hab))
 
 variable {K : Type*} [Field K]
 
@@ -92,7 +83,7 @@ theorem isSolvable_centralizer_of_lieModel_psl_three {Y : Type} [Group Y] {f : �
     (h : LieModel Y .PSL 3 2 f) {y : Y} (hy : orderOf y = 2) :
     Group.IsSolvable (centralizer ({y} : Set Y)) := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
-  have hf : 1 ≤ f := (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h).1.2.1
+  have hf : 1 ≤ f := (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h).1.2.1
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hK
   refine isSolvable_centralizer_of_mulEquiv e ?_
   exact isSolvable_centralizer_projectiveSL_three hK (by rw [MulEquiv.orderOf_eq, hy])

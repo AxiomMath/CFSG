@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item89Res2ProofJType
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem three_dvd_ordTwistedF4 (f : ℕ) : 3 ∣ CFSG.Open.ordTwistedF4 (2 ^ f) 
     ring_nf
   have h3 : 3 ∣ (2 ^ f) ^ 4 - 1 := by
     rw [h4]
-    exact Item87Proof.three_dvd_four_pow_sub_one (2 * f)
+    exact three_dvd_four_pow_sub_one (2 * f)
   exact Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_left h3 _) _) _
 
 

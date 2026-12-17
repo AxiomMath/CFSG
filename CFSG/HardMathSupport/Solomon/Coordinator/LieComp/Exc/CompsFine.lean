@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -104,7 +105,7 @@ theorem compsWith_of_perfectResidual {P : (X : Type) → [Group X] → Prop} {C 
   have hRc : IsComponentOf (CFSG.perfectResidual C) ⊤ :=
     ⟨le_top, IsSubnormal.step le_top ((Subgroup.normal_subgroupOf_iff le_top).2
       fun h k hh _ => hRn.conj_mem h hh k) (IsSubnormal.refl _),
-      LieSemisimple.open_isQuasisimple hq⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
   obtain rfl := eq_of_isComponentOf_of_perfect_le hRc
     (fun P _ hP => le_perfectResidual_of_perfect hP) hK
   exact hPJ
@@ -132,30 +133,12 @@ theorem compsFine_of_isSolvable {q : ℕ} {C : Type} [Group C] [Group.IsSolvable
   rw [compsFine_iff_compsWith]
   exact compsWith_of_isSolvable
 
-theorem eq_bot_or_top_of_isSubnormal' {S : Type*} [Group S] [IsSimpleGroup S] {L : Subgroup S}
-    (h : IsSubnormal L ⊤) : L = ⊥ ∨ L = ⊤ := by
-  suffices ∀ M K : Subgroup S, IsSubnormal M K → K = ⊤ → M = ⊥ ∨ M = ⊤ from this L ⊤ h rfl
-  intro M K hMK
-  induction hMK with
-  | refl => intro hK; exact Or.inr hK
-  | @step H M K hle hnormal _ ih =>
-    intro hK
-    rcases ih hK with hM | hM
-    · left
-      exact le_bot_iff.1 (hM ▸ hle)
-    · subst hM
-      have hN : H.Normal := by
-        rw [Subgroup.normal_subgroupOf_iff hle] at hnormal
-        exact ⟨fun x hx g => hnormal x g hx (Subgroup.mem_top g)⟩
-      have := hN
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
-
 theorem compsWith_of_simple {P : (X : Type) → [Group X] → Prop}
     (hP : IsComponentProperty P) {C : Type} [Group C] [Finite C]
     [IsSimpleGroup C] (_hnc : ∃ a b : C, a * b ≠ b * a) (hPJ : P C) : CompsWith P C := by
   intro K hK
   have hKtop : K = ⊤ := by
-    rcases eq_bot_or_top_of_isSubnormal' hK.2.1 with h | h
+    rcases IsSubnormal.eq_bot_or_top hK.2.1 with h | h
     · exfalso
       subst h
       have := hK.2.2.2.toNontrivial
@@ -186,7 +169,7 @@ theorem compsWith_of_commutator {P : (X : Type) → [Group X] → Prop} {C : Typ
   have hRc : IsComponentOf (commutator C) ⊤ :=
     ⟨le_top, IsSubnormal.step le_top ((Subgroup.normal_subgroupOf_iff le_top).2
       fun h k hh _ => hRn.conj_mem h hh k) (IsSubnormal.refl _),
-      LieSemisimple.open_isQuasisimple hq⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
   obtain rfl := eq_of_isComponentOf_of_perfect_le hRc
     (fun P _ hP => by
       calc P = ⁅P, P⁆ := hP.symm
@@ -217,7 +200,7 @@ theorem compsWith_of_normal_quasisimple {P : (X : Type) → [Group X] → Prop} 
   have hJc : IsComponentOf J ⊤ :=
     ⟨le_top, IsSubnormal.step le_top ((Subgroup.normal_subgroupOf_iff le_top).2
       fun h k hh _ => (inferInstance : J.Normal).conj_mem h hh k) (IsSubnormal.refl _),
-      LieSemisimple.open_isQuasisimple hq⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
   obtain rfl := eq_of_isComponentOf_of_perfect_le hJc
     (fun P _ hP => le_of_perfect_of_solvable_quotient hsol hP) hK
   exact hPJ

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveGeometryFrame
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -114,7 +116,7 @@ theorem affinePoint_injective : Function.Injective (affinePoint (K := K) (d := d
 
 theorem point_cases {L : Submodule K (Fin (d + 1) → K)} (hL : finrank K L = 1) :
     (∃ x, L = affinePoint x) ∨ ∃ u : Fin d → K, u ≠ 0 ∧ L = infinityPoint u := by
-  obtain ⟨v, hv0, rfl⟩ := exists_eq_span_singleton hL
+  obtain ⟨v, hv0, rfl⟩ := exists_eq_span_of_finrank_eq_one hL
   by_cases hvl : v (Fin.last d) = 0
   · refine Or.inr ⟨Fin.init v, fun h => hv0 ?_, ?_⟩
     · rw [← extend_init v, h, hvl, extend_zero_zero]

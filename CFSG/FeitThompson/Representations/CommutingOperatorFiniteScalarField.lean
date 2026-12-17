@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -18,12 +19,6 @@ namespace CFSG.FeitThompson
 section Field
 
 variable {k A V : Type*} [Field k] [Monoid A] [AddCommGroup V] [Module k V]
-
-theorem nontrivial_of_isIrreducible (ρ : Representation k A V) [ρ.IsIrreducible] :
-    Nontrivial V :=
-  (Submodule.nontrivial_iff k).mp
-    (nontrivial_of_ne _ _ (Subrepresentation.toSubmodule_injective.ne
-      (bot_ne_top : (⊥ : Subrepresentation ρ) ≠ ⊤)))
 
 theorem mem_adjoin_singleton_iff_exists_aeval (T S : Module.End k V) :
     S ∈ Algebra.adjoin k ({T} : Set (Module.End k V)) ↔ ∃ f : k[X], aeval T f = S := by
@@ -85,7 +80,7 @@ theorem noZeroDivisors_adjoin {ρ : Representation k A V} [ρ.IsIrreducible]
 theorem isDomain_adjoin {ρ : Representation k A V} [ρ.IsIrreducible]
     {T : Module.End k V} (hT : ∀ a, Commute (ρ a) T) :
     IsDomain (Algebra.adjoin k ({T} : Set (Module.End k V))) :=
-  have := nontrivial_of_isIrreducible ρ
+  have := irreducible_module_nontrivial ρ
   have := noZeroDivisors_adjoin hT
   NoZeroDivisors.to_isDomain _
 
@@ -104,7 +99,7 @@ noncomputable def genField [FiniteDimensional k V] {ρ : Representation k A V} [
 theorem algebraMap_adjoin_injective {ρ : Representation k A V} [ρ.IsIrreducible]
     (T : Module.End k V) :
     Function.Injective (algebraMap k (Algebra.adjoin k ({T} : Set (Module.End k V)))) :=
-  have := nontrivial_of_isIrreducible ρ
+  have := irreducible_module_nontrivial ρ
   RingHom.injective _
 
 theorem finite_adjoin [Finite k] [FiniteDimensional k V] (T : Module.End k V) :
@@ -136,7 +131,7 @@ theorem genRepresentation_apply (ρ : Representation k A V) {T : Module.End k V}
 theorem isSimpleOrder_subrepresentation_genRepresentation (ρ : Representation k A V)
     [ρ.IsIrreducible] {T : Module.End k V} (hT : ∀ a, Commute (ρ a) T) :
     IsSimpleOrder (Subrepresentation (genRepresentation ρ hT)) := by
-  have hV := nontrivial_of_isIrreducible ρ
+  have hV := irreducible_module_nontrivial ρ
   have : Nontrivial (Subrepresentation (genRepresentation ρ hT)) :=
     nontrivial_of_ne ⊥ ⊤ fun h =>
       (bot_ne_top (α := Submodule (Algebra.adjoin k ({T} : Set (Module.End k V))) V))
@@ -175,7 +170,7 @@ theorem exists_natCard_adjoin_eq_pow_of_isIrreducible [FiniteDimensional (ZMod p
     (_hT : ∀ a, Commute (ρ a) T) :
     ∃ s : ℕ, 1 ≤ s ∧
       Nat.card (Algebra.adjoin (ZMod p) ({T} : Set (Module.End (ZMod p) V))) = p ^ s :=
-  have := nontrivial_of_isIrreducible ρ
+  have := irreducible_module_nontrivial ρ
   exists_natCard_adjoin_eq_pow T
 
 end ZMod

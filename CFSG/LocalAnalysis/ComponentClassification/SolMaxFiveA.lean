@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33R
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -17,17 +19,17 @@ open CFSG Subgroup Equiv
     ∀ (t : X) (J : Subgroup X), Sol78.IsSolomonPair t J 9 →
     ∀ (θ : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin 9)) (c e₀ : X) (he₀ : e₀ ∈ J),
       orderOf c = 2 → t * c = c * t → c ∈ normalizer (J : Set X) →
-      c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J → (coreImage θ he₀).support.card = 4 →
+      c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J → (coreImage θ he₀).supportFinset.card = 4 →
     ∀ Jc : Subgroup X, Jc ≤ J ⊓ centralizer ({c} : Set X) →
       IsPComponent 2 (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))) →
       (∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-        (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc) →
-      (∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ) →
+        (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc) →
+      (∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ) →
     ∀ χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-        alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)),
+        alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)),
       (∀ (x : ↥Jc) (hx : (x : X) ∈ J),
         Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-          Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx) →
+          Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx) →
     ∀ M : Subgroup X, M ≤ centralizer ({c} : Set X) →
       IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X))) →
       Jc ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom →
@@ -36,10 +38,10 @@ open CFSG Subgroup Equiv
       ¬ Jc ≤ UnbalancedLayer.coreActionKernel M →
     ∀ a : X, orderOf a = 2 → a * c = c * a → a * t = t * a → a ∈ normalizer (J : Set X) →
       (∃ (j₀ : X) (hj₀ : j₀ ∈ J), a * j₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J ∧
-        (coreImage θ hj₀).support.card ≤ 4) →
+        (coreImage θ hj₀).supportFinset.card ≤ 4) →
       (∃ (j : X) (hjJ : j ∈ Jc), a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel Jc ∧
         ((χ ((⟨j, hjJ⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-          Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))).support.card ≤ 4) →
+          Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))).supportFinset.card ≤ 4) →
       ⁅M, (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map
           (centralizer ({a} : Set X)).subtype ⊓ centralizer ({c} : Set X)⁆ ≤
         (pPrimeCore 2 ↥(centralizer ({c} : Set X))).map (centralizer ({c} : Set X)).subtype
@@ -71,7 +73,7 @@ theorem exists_pump_in [Finite X] {Y : Subgroup X} {x : X} (hxY : x ∈ Y) (hx :
   have hTYY : T ≤ Y := hTY.trans inf_le_left
   set T' := T.subgroupOf Y with hT'def
   have hcent : centralizer ({x'} : Set ↥Y) = (Y ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-    rw [centralizer_mk_eq hxY, inf_comm]
+    rw [FooteLit.centralizer_mk_eq hxY, inf_comm]
   have hT'C : T' ≤ centralizer ({x'} : Set ↥Y) := by
     rw [hcent]
     intro y hy
@@ -105,7 +107,7 @@ theorem exists_pump_in [Finite X] {Y : Subgroup X} {x : X} (hxY : x ∈ Y) (hx :
       inf_le_left.trans (sup_le hMY hMxY)
     have heq : (M₀ ⊔ conjugate M₀ x') ⊓ centralizer ({x'} : Set ↥Y) =
         ((M ⊔ Mx) ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-      rw [centralizer_mk_eq hxY, ← hsup]
+      rw [FooteLit.centralizer_mk_eq hxY, ← hsup]
       ext y
       simp only [mem_inf, mem_subgroupOf]
       constructor
@@ -129,11 +131,11 @@ theorem pumpOracle_of_nine (hbal : Sol78.BalanceTwoComponentInput)
     (hPump : Sol78.AlternatingPumpUpInput) (hN1 : TwoGroupAltCoverExclusion)
     (hFP : SignalizerFivePumpBalanceInput) (hn : n = 9) : S.PumpOracle := by
   intro c e₀ hcB htc hcN hc he₀ he₀2 hce hs4 hτc hdich
-  by_cases h0 : (coreImage θ he₀).support.card = 0
+  by_cases h0 : (coreImage θ he₀).supportFinset.card = 0
   · exact S.exists_balanced_pump hbal hPump hN1 hcB htc hcN hc he₀ he₀2 hce (by omega) hτc hdich
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hne1 : coreImage θ he₀ ≠ 1 := fun h => h0 (by rw [h, Perm.support_one, Finset.card_empty])
+  have hne1 : coreImage θ he₀ ≠ 1 := fun h => h0 (by rw [h, Perm.supportFinset_one, Finset.card_empty])
   have hτ2 : coreImage θ he₀ * coreImage θ he₀ = 1 := by
     have h1 : (⟨e₀, he₀⟩ : ↥J) * ⟨e₀, he₀⟩ = 1 := Subtype.ext he₀2
     have h3 : θ ((⟨e₀, he₀⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) *
@@ -141,13 +143,13 @@ theorem pumpOracle_of_nine (hbal : Sol78.BalanceTwoComponentInput)
       rw [← map_mul, ← QuotientGroup.mk_mul, h1, QuotientGroup.mk_one, map_one]
     exact congrArg Subtype.val h3
   have h4 := four_le_card_support_of_mem_alternatingGroup (coreImage_mem θ he₀) hτ2 hne1
-  have hs4' : (coreImage θ he₀).support.card = 4 := by omega
+  have hs4' : (coreImage θ he₀).supportFinset.card = 4 := by omega
   subst hn
   have hc2 : c * c = 1 := by rw [← sq, ← hc, pow_orderOf_eq_one]
   have htcC : t ∈ centralizer ({c} : Set X) := mem_centralizer_singleton_iff.mpr htc
   obtain ⟨Jc, hJcJ, hJcpc, hinv, hsubP, χ, hχ⟩ :=
     exists_fixed_component_of_acts S.pair.1.2.1 S.pair.1.2.2.1 θ hcN hc2 he₀ hce (by omega)
-  have hβ : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hβ : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
     omega
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 5) :=
@@ -155,7 +157,7 @@ theorem pumpOracle_of_nine (hbal : Sol78.BalanceTwoComponentInput)
   have hJcCt : Jc ≤ centralizer ({t} : Set X) := (hJcJ.trans inf_le_left).trans S.pair.1.2.1
   have hJcCc : Jc ≤ centralizer ({c} : Set X) := hJcJ.trans inf_le_right
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) := le_inf hJcCt hJcCc
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
   have hJcq := nontrivial_coreQuot_of_five eJc
   have hTY : Jc ≤ centralizer ({c} : Set X) ⊓ centralizer ({t} : Set X) := by
@@ -169,7 +171,7 @@ theorem pumpOracle_of_nine (hbal : Sol78.BalanceTwoComponentInput)
   set Mt := M.map (MulAut.conj t).toMonoidHom with hMtdef
   obtain ⟨hMtC, hMtpc⟩ := isPComponent_conj hMC hMpc htcC
   have hMtt : Mt.map (MulAut.conj t).toMonoidHom = M :=
-    map_conj_map_conj_of_mul_self S.t_mul_self M
+    map_conj_conj_of_sq S.t_mul_self M
   have hJcMt : Jc ≤ Mt ⊔ Mt.map (MulAut.conj t).toMonoidHom := by
     rw [hMtt, sup_comm]
     exact hJcM
@@ -200,7 +202,7 @@ theorem pumpOracle_of_nine (hbal : Sol78.BalanceTwoComponentInput)
   have hat : a * t = t * a := (S.t_comm ha).symm
   have haJN := S.mem_normalizer ha
   have hj₀ : ∃ (j₀ : X) (hj₀ : j₀ ∈ J), a * j₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J ∧
-      (coreImage θ hj₀).support.card ≤ 4 := by
+      (coreImage θ hj₀).supportFinset.card ≤ 4 := by
     obtain ⟨e₁, he₁, hae₁⟩ := S.exists_acts_like_E ha
     refine ⟨e₁, S.le he₁, hae₁, ?_⟩
     have h1 := Finset.card_le_card (S.supp e₁ (S.le he₁) he₁)
@@ -252,9 +254,9 @@ theorem balanceLemma_of_nine (hbal : Sol78.BalanceTwoComponentInput)
       DaggerAt E a' b' := fun a' ha' ha'1 b' hb' hb'1 L hLC hLpc hLX =>
     S.dagger hbal hPO ha' ha'1 hb' hb'1 hLC hLpc hLX
   have hEC : ∀ c ∈ E ⊔ zpowers y, E ≤ centralizer ({c} : Set X) := fun c hc x hx =>
-    mem_centralizer_singleton_iff.mpr (S.comm_of_mem (mem_sup_left hx) hc)
+    mem_centralizer_singleton_iff.mpr (S.comm_of_mem (Subgroup.mem_sup_left hx) hc)
   exact thetaFunctor_inf_le_of_dagger hbal hE (S.mul_self_of_mem ha) ha1
     (S.mul_self_of_mem hb) hb1 (S.comm_of_mem ha hb) (hEC a ha) (hEC b hb)
-    (hdag a ha ha1 b hb hb1) fun e he he1 => hdag a ha ha1 e (mem_sup_left he) he1
+    (hdag a ha ha1 b hb hb1) fun e he he1 => hdag a ha ha1 e (Subgroup.mem_sup_left he) he1
 
 end CFSG.ComponentClassification.SolMax

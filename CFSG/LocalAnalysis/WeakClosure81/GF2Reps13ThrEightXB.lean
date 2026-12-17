@@ -13,20 +13,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX.isPGroup
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
-omit [Finite W] in
-private theorem w16g_stableUnder_bot {X : Subgroup (MulAut W)} :
-    StableUnder X (⊥ : Subgroup W) := by
-  intro x hx u hu
-  rw [Subgroup.mem_bot] at hu ⊢
-  rw [hu, map_one]
-
 omit [Finite W] in
 private theorem w16g_stableUnder_map_of_commute {X : Subgroup (MulAut W)} {V : Subgroup W}
     {g : MulAut W} (hg : ∀ x ∈ X, g * x = x * g) (hV : StableUnder X V) :
@@ -36,12 +22,6 @@ private theorem w16g_stableUnder_map_of_commute {X : Subgroup (MulAut W)} {V : S
   refine Subgroup.mem_map.mpr ⟨x v, hV x hx v hv, ?_⟩
   have h := congrArg (fun φ : MulAut W => φ v) (hg x hx)
   simpa only [MulAut.mul_apply, MulEquiv.coe_toMonoidHom] using h
-
-omit [Finite W] in
-private theorem w16g_le_s13IsoSum {X : Subgroup (MulAut W)} {U₀ V₁ : Subgroup W}
-    (h : IsIrrOn X V₁ ⊥ ∧ SecIsoOn X V₁ ⊥ U₀ ⊥) : V₁ ≤ s13IsoSum X U₀ := by
-  unfold s13IsoSum
-  exact le_iSup₂ (f := fun W₁ (_ : IsIrrOn X W₁ ⊥ ∧ SecIsoOn X W₁ ⊥ U₀ ⊥) => W₁) V₁ h
 
 omit [Finite W] in
 private theorem w16g_secIsoOn_map_self {X : Subgroup (MulAut W)} {V : Subgroup W}
@@ -135,7 +115,7 @@ theorem s13_eight_W6_comp (h : Cfg133 A t 3) {z : MulAut W} {N : Subgroup (MulAu
   have hoddz : Odd (Nat.card ↥(Subgroup.zpowers z)) := by
     rw [Nat.card_zpowers, hD.hz3]; norm_num
   have hfixz_bot : fixV (Subgroup.zpowers z) ⊓ commSub ⊤ (Subgroup.zpowers z) = ⊥ :=
-    CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hoddz
+    EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hoddz
   have hV_nfix : ¬ ∀ v ∈ V, z v = v := by
     intro hfix
     have hVle : V ≤ fixV (Subgroup.zpowers z) := fun v hv =>
@@ -214,7 +194,7 @@ theorem s13_eight_W6_comp (h : Cfg133 A t 3) {z : MulAut W} {N : Subgroup (MulAu
     have hvU : v ∈ U := (w16g_le_s13IsoSum_self hVirr) hv
     exact (mem_centSub.mp hzcent) v hvU
   have hcommEq : commSub U (Subgroup.zpowers z) = U :=
-    (s13IsoComps_commSub_eq h.hW (p := 3) Nat.prime_three (by norm_num) hXe
+    (w16g_s13IsoComps_commSub_eq h.hW (p := 3) Nat.prime_three (by norm_num) hXe
       (Subgroup.zpowers_le.mpr hzX) hU).2 hznot
   have hUle : U ≤ commSub ⊤ (Subgroup.zpowers z) := by
     rw [← hcommEq]

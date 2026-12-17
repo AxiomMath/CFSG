@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep7C
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem DIEnv.card_DI (E : DIEnv T L V V₁ V₂ K₁ g D)
         (hpt : kmapOf (D.img K₁) E.kap (stabS E.S) = stabS E.fp) :
     Nat.card ↥(E.I ⊓ wcSub T L V V₁) = 4 := by
   rw [natCard_inf_eq_submodule E.fl (fun i hi => E.point_fix h1222 h12213 h1289 h12810 h12813 F2
-    F3 hpt i hi), natCard_submodule_two, E.hℓ]
+    F3 hpt i hi), natCard_submodule_eq, E.hℓ]
   norm_num
 
 end Env

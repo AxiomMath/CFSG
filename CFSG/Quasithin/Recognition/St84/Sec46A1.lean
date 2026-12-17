@@ -11,6 +11,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Recognition.St84.Sec6QQuot
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -37,7 +38,7 @@ theorem caseA_card (X : Setup Γ G) (A : X.CaseA) :
       simpa using h
     rw [hGT, X.GT_eq_K_of_odd H]
     have h := inf_eq_bot_of_odd_of_isPGroup (A := X.K) (B := pCoreOf 2 X.K)
-      X.odd_card_K (pCoreOf_isPGroup' X.K)
+      X.odd_card_K (ASVolI.burnsideI23x_pCoreOf_isPGroup X.K)
     rwa [inf_eq_right.mpr (CFSG.LieType.BorelTits.pCoreOf_le 2 X.K)] at h
   have hcardS : Nat.card X.S = 2 ^ (3 * X.n 0 + 3 * X.n 1) := by
     have h := X.card_S_eq_pow H.sing H.odd_s
@@ -90,7 +91,7 @@ theorem caseA_card (X : Setup Γ G) (A : X.CaseA) :
       rw [hm, show 2 * m + 1 = 1 + 2 * m by ring, X.n_add]
     have hQi : X.Q i = conjSub (X.τ ^ m) (X.Q 0) := by
       rw [show i = 0 + 2 * m by omega, X.Q_add]
-    rw [hQi, card_conjSub, hQ0, hni, hni1]
+    rw [hQi, Loc442Q.card_conjSub_eq, hQ0, hni, hni1]
   · have hni : X.n i = X.n 1 := by
       rw [hm, show 2 * m + 1 = 1 + 2 * m by ring, X.n_add]
     have hni1 : X.n (i + 1) = X.n 0 := by
@@ -98,7 +99,7 @@ theorem caseA_card (X : Setup Γ G) (A : X.CaseA) :
       exact X.n_add (m + 1) 0
     have hQi : X.Q i = conjSub (X.τ ^ m) (X.Q 1) := by
       rw [show i = 1 + 2 * m by omega, X.Q_add]
-    rw [hQi, card_conjSub, hQ1, hni, hni1]
+    rw [hQi, Loc442Q.card_conjSub_eq, hQ1, hni, hni1]
 
 theorem caseA_pos (X : Setup Γ G) (A : X.CaseA) :
     X.Z (-1) ⊔ X.Q 1 = X.S ∧ X.Z 1 ⊔ X.Q (-1) = X.edgeSylow (-1) := by
@@ -201,7 +202,7 @@ theorem caseA_R_elem (X : Setup Γ G) (A : X.CaseA) :
   have hBm : X.HasB (-1) 2 :=
     (X.hasB_iff_of_even (i := -1) (j := 1) (by norm_num) 2).mpr A.b₁
   have hR2 : IsPGroup 2 (⁅X.Z (-1), X.Z 1⁆ : Subgroup G) :=
-    (pCoreOf_isPGroup' (X.Gi 1)).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le
       (fun r hr => X.Z_le_Q 1 ((Subgroup.mem_inf.mp (A.R_le hr)).2))
   have hfix : ⁅X.Z (-1), X.Z 1⁆ ≤ X.arcStab (-3) 3 := by
     refine X.le_arcStab_of_fixSet ?_
@@ -461,7 +462,7 @@ theorem caseA_3b (X : Setup Γ G) (A : X.CaseA) :
     (Z := centerOf (X.L 1)) (T := X.S) (T' := X.edgeSylow 1)
     (le_trans (by norm_num : 1 ≤ 2) (H.two_le_n 1)) hq
     (X.centerOf_L_le_Z H.char 1) hEZ hLE hZLnormL
-      ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)) hcore
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)) hcore
     (X.isSylowTwoOf_edgeSylow_L_succ 0).1 (X.isSylowTwoOf_edgeSylow_L 1).1
     hgen hcent hneZL hT4 hT4'
   have hPre : NatPre (X.Gi 1) (X.L 1) (X.Z 1) (centerOf (X.L 1)) (X.n 1) :=

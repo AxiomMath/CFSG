@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A53b
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_rot_X : ∃ z a x : G, z ∈ fsuV1 T V ∧ z ≠ 1 ∧ a ∈ V₂
 theorem le_centralizer_V1 : Y ≤ Subgroup.centralizer (fsuV1 T V : Set G) := by
   have : IsMulCommutative ↥V := C.isMulCommutative_V
   have S := C.set14
-  rw [← L32A.normalizer_eq_centralizer_of_card_two S.card_V1]
+  rw [← CFSG.normalizer_eq_centralizer_of_card_two S.card_V1]
   exact C.hYG1
 
 theorem exists_comm_not_mem :

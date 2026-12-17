@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S10.FiveCriticalOddCore
 import CFSG.RankThree.PartOne.S10.FiveCriticalResidual
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem five_fixed_residual_fields {G : Type} [Group G] [Finite G] {A L : Subgro
   have hp5 : Nat.Prime 5 := by norm_num
   have hxA : x ∈ A := (mem_thetaQuotientCentralizer_iff.mp hxE).1
   have hx5 : orderOf x = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp5 hxA hx1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp5 hxA hx1
   have hzE : zpowers x ≤ thetaQuotientCentralizer 5 A L := Subgroup.zpowers_le.mpr hxE
   have hzA : zpowers x ≤ A := hzE.trans inf_le_left
   have hUN : zpowers x ≤ normalizer (L : Set G) := hzA.trans hAL
@@ -51,7 +52,7 @@ theorem five_fixed_residual_fields {G : Type} [Group G] [Finite G] {A L : Subgro
   obtain ⟨h1, h2, h3, h4⟩ := odd_core_fixed_residual_ambient hp5 hUN hLperf hLO hUp hUO hUtriv
   have h5 := theta_component_fixed_residual_ambient hp5 hUN hLq hUp hUtrivθ
   have hC : centralizer ({x} : Set G) = centralizer (zpowers x : Set G) :=
-    SteinbergBY.centralizer_singleton_eq_centralizer_zpowers x
+    centralizer_singleton_eq_centralizer_zpowers x
   unfold fiveResidual
   rw [hC]
   exact ⟨h5, h1, h2, fun R hRL hR2 hRC => h3 R (le_inf hRL hRC) hR2, h4⟩

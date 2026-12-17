@@ -128,7 +128,7 @@ theorem blockU_ne_bot : blockU (Khat s d x) ≠ ⊥ := by
     have h2 := hx.four_comm_V
     rw [Set.ncard_singleton] at h1
     omega
-  have hvQ : v ∈ pCoreOf 2 H := MinParabolic.le_pCoreOf_of_isTwoReduced s.red hv
+  have hvQ : v ∈ pCoreOf 2 H := A4.le_pCoreOf_of_isTwoReducedIn s.red hv
   have hvA : v ∈ A₁ s d := Q_le_A₁ hvQ
   have hxK : x ∈ Khat s d x := hx.zpowers_le_Khat (Subgroup.mem_zpowers x)
   have hcK : c ∈ Khat s d x := by

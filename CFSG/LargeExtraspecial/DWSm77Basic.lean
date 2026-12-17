@@ -17,18 +17,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [mul_assoc] using hh
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by simp [mul_assoc]⟩
-
-theorem conj_mem_map_conj {H : Subgroup G} (g : G) {h : G} (hh : h ∈ H) :
-    g * h * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
-  ⟨h, hh, rfl⟩
-
 theorem mem_conjBy_M_iff (S : Setting G) {g m : G} :
     m ∈ (S.conjBy g).M ↔ g⁻¹ * m * g ∈ S.M := by
   rw [(S.conjBy g).mem_M_iff, S.mem_M_iff, Setting.conjBy_z]
@@ -44,15 +32,7 @@ theorem mem_conjBy_M_iff (S : Setting G) {g m : G} :
 
 theorem mem_conjBy_QG_iff [Finite G] (S : Setting G) {g x : G} :
     x ∈ (S.conjBy g).QG ↔ g⁻¹ * x * g ∈ S.QG := by
-  rw [show (S.conjBy g).QG = S.Qa g from rfl, S.Qa_eq_map, mem_map_conj]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {m : G} (h : ∀ x ∈ H, m * x * m⁻¹ ∈ H)
-    (h' : ∀ x ∈ H, m⁻¹ * x * m⁻¹⁻¹ ∈ H) : m ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
+  rw [show (S.conjBy g).QG = S.Qa g from rfl, S.Qa_eq_map, CGT.Foote81L6.TStruct.mem_map_conj]
 
 theorem cover_of_not_commute [Finite G] (S : Setting G) {F : Subgroup G} (hFQ : F ≤ S.QG)
     {e c : G} (he : e ∈ S.QG) (hcF : c ∈ F) (hce : c * e ≠ e * c) :
@@ -116,20 +96,20 @@ variable {G : Type*} [Group G] {S : Setting G} (D : Decomp S)
 @[expose] noncomputable def conj [Finite G] (g : G) : Decomp (S.conjBy g) where
   A := D.A.map (MulAut.conj g).toMonoidHom
   B := D.B.map (MulAut.conj g).toMonoidHom
-  A_le := fun x hx => (mem_conjBy_QG_iff S).mpr (D.A_le (mem_map_conj.mp hx))
-  B_le := fun x hx => (mem_conjBy_QG_iff S).mpr (D.B_le (mem_map_conj.mp hx))
+  A_le := fun x hx => (mem_conjBy_QG_iff S).mpr (D.A_le (CGT.Foote81L6.TStruct.mem_map_conj.mp hx))
+  B_le := fun x hx => (mem_conjBy_QG_iff S).mpr (D.B_le (CGT.Foote81L6.TStruct.mem_map_conj.mp hx))
   conj_A := fun m hm a ha => by
-    rw [mem_map_conj] at ha ⊢
+    rw [CGT.Foote81L6.TStruct.mem_map_conj] at ha ⊢
     have h := D.conj_A _ ((mem_conjBy_M_iff S).mp hm) _ ha
     convert h using 1
     group
   conj_B := fun m hm b hb => by
-    rw [mem_map_conj] at hb ⊢
+    rw [CGT.Foote81L6.TStruct.mem_map_conj] at hb ⊢
     have h := D.conj_B _ ((mem_conjBy_M_iff S).mp hm) _ hb
     convert h using 1
     group
   comm := fun a ha b hb => by
-    have h := D.comm _ (mem_map_conj.mp ha) _ (mem_map_conj.mp hb)
+    have h := D.comm _ (CGT.Foote81L6.TStruct.mem_map_conj.mp ha) _ (CGT.Foote81L6.TStruct.mem_map_conj.mp hb)
     calc a * b = g * (g⁻¹ * a * g * (g⁻¹ * b * g)) * g⁻¹ := by group
       _ = g * (g⁻¹ * b * g * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
       _ = b * a := by group
@@ -139,7 +119,7 @@ variable {G : Type*} [Group G] {S : Setting G} (D : Decomp S)
     calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
       _ = g * a * g⁻¹ * (g * b * g⁻¹) := by rw [h]; group
   inter := fun x ha hb => by
-    rcases D.inter _ (mem_map_conj.mp ha) (mem_map_conj.mp hb) with h | h
+    rcases D.inter _ (CGT.Foote81L6.TStruct.mem_map_conj.mp ha) (CGT.Foote81L6.TStruct.mem_map_conj.mp hb) with h | h
     · left
       calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
         _ = 1 := by rw [h]; group
@@ -164,10 +144,10 @@ variable {G : Type*} [Group G] {S : Setting G} (D : Decomp S)
         _ = S.z := by rw [h, Setting.conjBy_z]; group
 
 theorem mem_conj_A [Finite G] {g y : G} : y ∈ (D.conj g).A ↔ g⁻¹ * y * g ∈ D.A :=
-  mem_map_conj
+  CGT.Foote81L6.TStruct.mem_map_conj
 
 theorem mem_conj_B [Finite G] {g y : G} : y ∈ (D.conj g).B ↔ g⁻¹ * y * g ∈ D.B :=
-  mem_map_conj
+  CGT.Foote81L6.TStruct.mem_map_conj
 
 theorem conj_A_eq [Finite G] {g h : G} (hgh : g * S.z * g⁻¹ = h * S.z * h⁻¹) :
     (D.conj g).A = (D.conj h).A := by

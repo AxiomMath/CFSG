@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma216Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,12 +45,12 @@ theorem SemisimpleAction.exists_core1
     have hN : (signalizerFixedSubgroup f ⊓ CFSG.fittingSubgroupOf (fixedNormalizer f)) ≤
         fixedFitting f := by
       refine le_fittingSubgroupOf_of_nilpotent inf_le_left ?_ ?_
-      · refine le_normalizer_of_conj_mem fun c hc x hx => ?_
+      · refine le_normalizer_of_forall_conj fun c hc x hx => ?_
         obtain ⟨hxC, hxF⟩ := Subgroup.mem_inf.mp hx
         exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hc hxC) (inv_mem hc),
           fittingSubgroupOf_conj_mem (hCM hc) hxF⟩
       · have : Group.IsNilpotent ↥(CFSG.fittingSubgroupOf (fixedNormalizer f)) :=
-          isNilpotent_fittingSubgroupOf _
+          OddStandard.HigherRank.YamadaG23.litFit_nilpotent _
         exact isNilpotent_of_injective (Subgroup.inclusion inf_le_right)
           (Subgroup.inclusion_injective _)
     have hv0 : v ∈ fixedFitting f ⊓ V :=

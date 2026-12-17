@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Bender
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient
 
 public section
 
@@ -12,91 +14,6 @@ open scoped commutatorElement
 namespace SzPS8
 
 section LiftSec
-
-theorem commutator_self_of_simple {Γ : Type} [Group Γ] {K : Subgroup Γ} (hKs : IsSimpleGroup ↥K)
-    (hKnc : ¬ IsMulCommutative ↥K) : ⁅K, K⁆ = K := by
-  have h1 : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = ⊤ := by
-    rcases hKs.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ with h0 | h1
-    · exfalso
-      apply hKnc
-      refine ⟨⟨fun a b => ?_⟩⟩
-      have hle : (⊤ : Subgroup ↥K) ≤ Subgroup.centralizer ((⊤ : Subgroup ↥K) : Set ↥K) :=
-        Subgroup.commutator_eq_bot_iff_le_centralizer.mp h0
-      exact (Subgroup.mem_centralizer_iff.mp (hle (Subgroup.mem_top a)) b
-        (Subgroup.mem_top b)).symm
-    · exact h1
-  have := congrArg (Subgroup.map K.subtype) h1
-  rwa [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at this
-
-theorem exists_cComp_map_eq {Hg Γ : Type} [Group Hg] [Finite Hg] [Group Γ]
-    (hspan : cCompSpan (⊤ : Subgroup Hg) = perfectCore (⊤ : Subgroup Hg))
-    (ρ : Hg →* Γ) (hρ : Function.Surjective ρ)
-    {K : Subgroup Γ} (hKn : K.Normal) (hKs : IsSimpleGroup ↥K) (hKnc : ¬ IsMulCommutative ↥K) :
-    ∃ L ∈ cComp (⊤ : Subgroup Hg), L.map ρ = K := by
-  classical
-  have : Finite Γ := Finite.of_surjective ρ hρ
-  by_contra hcon
-  push Not at hcon
-  set X : Subgroup Hg := K.comap ρ with hX
-  have hXK : X.map ρ = K := Subgroup.map_comap_eq_self_of_surjective hρ K
-  have hKperf : ⁅K, K⁆ = K := commutator_self_of_simple hKs hKnc
-  have key : ∀ L ∈ cComp (⊤ : Subgroup Hg), L.map ρ ≤ Subgroup.centralizer (K : Set Γ) := by
-    intro L hL
-    set A : Subgroup Γ := L.map ρ with hA
-    have hcomm : (⁅L, X⁆).map ρ = ⁅A, K⁆ := by rw [Subgroup.map_commutator, hXK]
-    have hAK_le : ⁅A, K⁆ ≤ K := Subgroup.commutator_le_right A K
-    have hKnormAK : K ≤ Subgroup.normalizer ((⁅A, K⁆ : Subgroup Γ) : Set Γ) :=
-      le_sup_right.trans (A3.sup_le_normalizer_commutator A K)
-    have hnorm : (⁅A, K⁆.subgroupOf K).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hAK_le).mpr hKnormAK
-    have hAsub : IsSubnormal A ⊤ := A3.subnormal_top_map hρ (subnormal_of_mem_cComp hL)
-    rcases hKs.eq_bot_or_eq_top_of_normal (⁅A, K⁆.subgroupOf K) with h0 | h1
-    · have hbot : ⁅A, K⁆ = ⊥ := by
-        rw [eq_bot_iff]
-        intro x hx
-        have : (⟨x, hAK_le hx⟩ : ↥K) ∈ ⁅A, K⁆.subgroupOf K := hx
-        rw [h0, Subgroup.mem_bot] at this
-        simpa using congrArg Subtype.val this
-      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
-    · have hAKeq : ⁅A, K⁆ = K := by
-        have := Subgroup.subgroupOf_eq_top.mp h1
-        exact le_antisymm hAK_le this
-      rcases cComp_commutator_dichotomy hL X with ⟨-, hsolv⟩ | hconj
-      · exfalso
-        have hs : Group.IsSolvable ↥K := by
-          have hs' : Group.IsSolvable ↥((⁅L, X⁆).map ρ) :=
-            haveI := hsolv
-            Group.isSolvable_of_surjective (f := ρ.subgroupMap (⁅L, X⁆))
-              (ρ.subgroupMap_surjective _)
-          rw [hcomm, hAKeq] at hs'
-          exact hs'
-        exact hKnc ⟨⟨fun a b => (IsSimpleGroup.comm_iff_isSolvable.mpr hs) a b⟩⟩
-      · have hAle : A ≤ K := by
-          calc A ≤ conjClosure A K := by
-                intro a ha
-                exact Subgroup.subset_closure ⟨1, K.one_mem, a, ha, by simp⟩
-            _ = ⁅A, K⁆ := by
-                have := congrArg (Subgroup.map ρ) hconj
-                rw [hcomm, A3.map_conjClosure, hXK] at this
-                exact this.symm
-            _ = K := hAKeq
-        have hAsubK : IsSubnormal A K := A3.subnormal_of_le_of_le hAsub hAle le_top
-        by_cases hAbot : A = ⊥
-        · rw [hAbot]; exact bot_le
-        · exfalso
-          have : A = K := eq_of_isSubnormal_of_simple (A := K) hAsubK hAbot
-          exact hcon L hL this
-  have hall : K ≤ Subgroup.centralizer (K : Set Γ) := by
-    have h1 : K ≤ perfectCore (⊤ : Subgroup Γ) := le_perfectCore_of_perfect le_top hKperf
-    have h2 : (perfectCore (⊤ : Subgroup Hg)).map ρ = perfectCore (⊤ : Subgroup Γ) := by
-      rw [map_perfectCore, Subgroup.map_top_of_surjective ρ hρ]
-    rw [← h2, ← hspan] at h1
-    unfold cCompSpan at h1
-    rw [(Subgroup.gc_map_comap ρ).l_sSup] at h1
-    exact h1.trans (iSup₂_le fun L hL => key L hL)
-  refine hKnc ⟨⟨fun a b => ?_⟩⟩
-  have := Subgroup.mem_centralizer_iff.mp (hall a.2) b b.2
-  exact Subtype.ext this.symm
 
 end LiftSec
 
@@ -204,7 +121,7 @@ theorem false_of_good_lift
     refine ⟨le_sup_right, ?_⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h1 : pCoreOf 2 (mcOf T) ≤ pCoreOf 2 (L ⊔ T) :=
-      le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hsylH).trans le_sup_right)
+      le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hsylH).trans le_sup_right)
         (hLTH.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
     intro h0
     exact hH (le_bot_iff.mp (h0 ▸ h1))
@@ -268,7 +185,7 @@ theorem false_of_normal_component
     by_contra htn
     set L₂ : Subgroup G := L.map (MulAut.conj t).toMonoidHom with hL₂def
     have hL₂ : L₂ ∈ cComp (mcOf T) := map_conj_mem_cComp hL (hTH ht)
-    have hne : L ≠ L₂ := fun hLL => htn (A38.map_conj_eq_iff.mp hLL.symm)
+    have hne : L ≠ L₂ := fun hLL => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hLL.symm)
     have hc2 := lemma_1_2_1_two hyp.qtke hyp.simple hyp.nonabelian h37 hH hL hL₂ hne
     have hcomm : ⁅L, L₂⁆ ≤ pCoreOf 2 (mcOf T) := hc2.1.trans hc2.2
     have hL₂H : L₂ ≤ mcOf T := le_of_mem_cComp hL₂

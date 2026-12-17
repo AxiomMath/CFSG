@@ -87,7 +87,7 @@ theorem mat_sq {i : ℕ} (hi : i < 5) :
   obtain ⟨-, -, -, hk⟩ := KernelThCent.fwd_mats
   have h := allS i hi
   rw [ch17307S.eq_1] at h
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
   have e : 5 + i = Nat.add 5 i := rfl
   rw [e]
   refine ⟨?_, ?_⟩
@@ -126,7 +126,7 @@ theorem comm_rU {i j : ℕ} (hi : i < 5) (hj : j < 5) : rU i * rU j = rU j * rU 
       change (5 * i + j) % 5 = j
       omega
     rw [e1, e2] at h
-    have h' := Nat.eq_of_beq_eq_true (impB_eq_true h (Nat.blt_eq.mpr hij))
+    have h' := Nat.eq_of_beq_eq_true (CFSG.KC.LQT.PH.impB_true h (Nat.blt_eq.mpr hij))
     apply mat_injective
     change 𝕄 (rU i) * 𝕄 (rU j) = 𝕄 (rU j) * 𝕄 (rU i)
     rw [mat_rU (by omega), mat_rU hj, ← pkMat_mulB hk, h', pkMat_mulB hk]

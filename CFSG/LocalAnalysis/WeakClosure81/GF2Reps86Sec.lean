@@ -135,7 +135,7 @@ theorem exists_secTransport (hn : 5 ≤ n) (hψ : Function.Injective ψ)
   have hirr : IsIrrOn (autSec H Y₁ Y₀) ⊤ ⊥ := isIrrOn_autSec hY
   have hfix : fixV (altPre φ) = ⊥ := by
     have hst : StableUnder (autSec H Y₁ Y₀) (fixV (altPre φ)) := fun x hx u hu =>
-      (le_stabSub_fixV le_normalizer_altPre hx u).2 hu
+      (FixVLat.le_stabSub_fixV_of_le_normalizer le_normalizer_altPre hx u).2 hu
     rcases hirr.2.2.2 _ hst bot_le le_top with h | h
     · exact h
     · exfalso

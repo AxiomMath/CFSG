@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3UData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43ModelBase
+import Certificates.Kernel.Multipliers.U43BFacts
 
 @[expose] public section
 
@@ -55,7 +56,7 @@ def extSub (hn : rhoPerm ∈ normalizer (P : Set (Equiv.Perm (Fin 820))))
 theorem baseFaithful_P : BaseFaithful P baseArr.toList := by
   have hQb : Q.base.toList.map Fin.val = baseArr.toList := rfl
   rw [← hQb]
-  exact baseFaithful_of_valid (validSchreier_of_chainOK chainArrays (by norm_num) chain_check).1
+  exact baseFaithful_of_valid (validSchreier_of_chainOK chainArrays (by norm_num) CertificateChecks.KernelU43B.chain_check).1
 
 theorem bad16_iff {v : List (Array ℕ)}
     {x : Equiv.Perm (Fin 820)} (hv : RepW 820 v x) (h16 : x ^ 16 ∈ P) (h8 : x ^ 8 ∈ P) :
@@ -90,3 +91,14 @@ theorem bad16_iff {v : List (Array ℕ)}
     · exact absurd ((key 8 h8).1 hb) h8'
 
 end CFSG.EvenSporadicStandard.Fin76b
+
+namespace CFSG.EvenSporadicStandard.Fin76b.TS8J
+open CFSG.EvenSporadicStandard.M24Std.CU43
+
+public theorem P_le_U43Ext :
+    CFSG.EvenSporadicStandard.M24Std.CU43.P ≤ U43Ext := by
+  rw [P_eq_range]
+  rintro _ ⟨x, rfl⟩
+  exact Subgroup.subset_closure (Or.inl ⟨x, rfl⟩)
+
+end CFSG.EvenSporadicStandard.Fin76b.TS8J

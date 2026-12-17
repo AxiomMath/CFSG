@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.A134List0
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
 import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,7 +23,7 @@ theorem two_le_pRank_of_cubic {S : Type} [Group S] [Finite S] {r : ℕ} (hr : r.
   have : Fact r.Prime := ⟨hr⟩
   have hzr : ⁅x, y⁆ ^ r = 1 := by
     rw [CFSG.SectionRank.LocalWitness.commutator_pow_eq hzx, hx, commutatorElement_one_left]
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hzr hzx.symm ?_
+  refine two_le_pRank_top_of_commute hx hzr hzx.symm ?_
     fun n hn => ?_
   · rintro rfl
     exact hz1 (commutatorElement_one_left y)
@@ -54,7 +58,7 @@ theorem two_le_pRank_of_square {S : Type} [Group S] [Finite S] {r : ℕ} (hr : r
     2 ≤ CFSG.Open.pRank r (⊤ : Subgroup S) := by
   have : Fact r.Prime := ⟨hr⟩
   have hlt : r < r ^ 2 := by nlinarith [hr.two_le]
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hy hxy ?_
+  refine two_le_pRank_top_of_commute hx hy hxy ?_
     fun n hn => ?_
   · rintro rfl
     have := card_closure_pair_le hr.pos hy 0 (pow_zero y).symm
@@ -103,7 +107,7 @@ theorem one_le_localRank_of_commute_even {S : Type} [Group S] [Finite S] {r : �
     rw [h1, orderOf_one] at hs
     exact (Nat.one_lt_two_pow ha).ne hs
   exact one_le_localRank_of_mem_normalizer hr hne (IsPGroup.of_card (by rw [Nat.card_zpowers, hs]))
-    (mem_normalizer_zpowers (hc.pow_left m).symm) hw
+    (zElement_mem_normalizer_zpowers_of_commute (hc.pow_left m).symm) hw
 
 theorem commute_iff_conj_eq {G : Type*} [Group G] {a b : G} :
     Commute a b ↔ MulAut.conj a b = b := by
@@ -114,17 +118,12 @@ theorem conj_sq_apply {G : Type*} [Group G] (a b : G) :
     MulAut.conj (a ^ 2) b = MulAut.conj a (MulAut.conj a b) := by
   rw [map_pow, pow_two, MulAut.mul_apply]
 
-theorem mono_mul {G : Type*} [Group G] {x y : G} (hxy : Commute x y) (a b c d : ℕ) :
-    x ^ a * y ^ b * (x ^ c * y ^ d) = x ^ (a + c) * y ^ (b + d) := by
-  simp only [pow_add, mul_assoc]
-  rw [← mul_assoc (y ^ b), ← (hxy.pow_pow c b).eq, mul_assoc]
-
 theorem conj_mono {G : Type*} [Group G] {x y : G} {r : ℕ} (hxy : Commute x y) (hxr : x ^ r = 1)
     (hyr : y ^ r = 1) (c : MulAut G) {p q s t : ℕ} (hx : c x = x ^ p * y ^ q)
     (hy : c y = x ^ s * y ^ t) (a b : ℕ) :
     c (x ^ a * y ^ b) = x ^ ((p * a + s * b) % r) * y ^ ((q * a + t * b) % r) := by
   rw [map_mul, map_pow, map_pow, hx, hy, (hxy.pow_pow p q).mul_pow, (hxy.pow_pow s t).mul_pow,
-    ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, mono_mul hxy, ← pow_eq_pow_mod _ hxr,
+    ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, pow_pair_mul hxy, ← pow_eq_pow_mod _ hxr,
     ← pow_eq_pow_mod _ hyr]
 
 theorem orderOf_commutator_of_cubic {S : Type} [Group S] {r : ℕ} (hr : r.Prime) {x y : S}

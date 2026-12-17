@@ -48,7 +48,7 @@ theorem s168e3_g2_quotient_data
     simpa only [H, wTil, lBar] using wTil_eq_top_of_case163_2 c.conc hs
   obtain ⟨Q, hQc, hQf, q, ρ, hqsurj, hqker, hρinj, heq, -, -, -⟩ :=
     s16k_qm_quotMap (W := Vtil V₀ V hV) (H := H) hqH hcomm
-      (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      (s15_LP_vtil_sq_eq_one V₀ V hV)
   have hqker_eq : q.ker = fixV H := by
     ext x
     rw [MonoidHom.mem_ker, hqker x]
@@ -101,7 +101,7 @@ theorem s168e3_g2_quotient_data
   have hrank3le : CFSG.Open.pRank 3 (Mbar D.M V₀ V hV) ≤ 2 := by
     have h := s16k_pRank_le_of_normalizer (Q := Vtil V₀ V hV) (L' := H)
       (N := Mbar D.M V₀ V hV) hnorm Nat.prime_three
-    rw [hcentH, inf_bot_eq, s13_Rank13_pRank_bot Nat.prime_three, Nat.zero_add] at h
+    rw [hcentH, inf_bot_eq, RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq Nat.prime_three, Nat.zero_add] at h
     have haut := s16k_pRank_aut_u33 hB42 Nat.prime_three (by norm_num)
     rw [ite_eq_left rfl] at haut
     exact h.trans haut
@@ -110,7 +110,7 @@ theorem s168e3_g2_quotient_data
     intro q hq hq2 hq3
     have h := s16k_pRank_le_of_normalizer (Q := Vtil V₀ V hV) (L' := H)
       (N := Mbar D.M V₀ V hV) hnorm hq
-    rw [hcentH, inf_bot_eq, s13_Rank13_pRank_bot hq, Nat.zero_add] at h
+    rw [hcentH, inf_bot_eq, RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hq, Nat.zero_add] at h
     have haut := s16k_pRank_aut_u33 hB42 hq hq2
     rw [ite_eq_right hq3] at haut
     omega

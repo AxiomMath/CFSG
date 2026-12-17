@@ -183,14 +183,10 @@ section TheoremA
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem fixV_antitone' {X X' : Subgroup (MulAut W)} (h : X ≤ X') : fixV X' ≤ fixV X :=
-  fun _ hv x hx => hv x (h hx)
-
 theorem index_fixV_le_of_le {X X' : Subgroup (MulAut W)} (h : X ≤ X') :
     (fixV X).index ≤ (fixV X').index :=
   Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite))
-    (Subgroup.index_dvd_of_le (fixV_antitone' h))
+    (Subgroup.index_dvd_of_le (s16t_blk_fixV_anti h))
 
 theorem index_fixV_le_pow_cardFactors_of_cent {K L : Subgroup (MulAut W)} (hLK : L ≤ K)
     (hn : (L.subgroupOf K).Normal)

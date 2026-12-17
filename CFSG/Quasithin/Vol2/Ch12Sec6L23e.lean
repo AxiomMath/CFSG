@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L23c
 public import CFSG.Quasithin.Vol2.Ch12Sec6L23d
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma1
 public import CFSG.Quasithin.Vol2.Ch12Sec6L22F
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -61,7 +64,7 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
   have h2K : ∀ h ∈ H, ∃ j : ℕ, h ^ 2 ^ j ∈ oTwoUpper H := fun h hh =>
     exists_pow_mem_oTwoUpper H hh
   have hsylH : CFSG.QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTH
   rw [← VZ_eq_VZ_oTwoUpper hsylH] at hsum
   obtain ⟨W, hW, hWle⟩ : ∃ W : Subgroup G, IsA5ModuleUnder (oTwoUpper H) W ∧
       W ≤ ⁅VZ T H, oTwoUpper H⁆ := by
@@ -69,7 +72,7 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
     · exact ⟨_, h, le_rfl⟩
     · exact ⟨W₁, hW₁, hsup ▸ le_sup_left⟩
   have hWV : W ≤ VZ T H :=
-    hWle.trans (commutator_le_of_le_normalizer (hKH.trans hHN))
+    hWle.trans (commutator_le_left_of_le_normalizer (hKH.trans hHN))
   have hO2K : pCoreOf 2 (oTwoUpper H) ≤ Subgroup.centralizer (VZ T H : Set G) := by
     have h1 : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := F7.pCoreOf_mono_of_le_normalizer hKH hHK
     rw [← hCT] at h1
@@ -86,11 +89,11 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
       exact d.q_eq_one k
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup d.q.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective d.q d.q_surj).toEquiv,
-      S126L23b.card_A5, hker, ← Subgroup.inf_subgroupOf_left] at h1
+      card_alternatingGroup_fin_five, hker, ← Subgroup.inf_subgroupOf_left] at h1
     rw [h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
   have hcardK' : Nat.card K = 60 * Nat.card ↥(pCoreOf 2 K) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
-    rw [Nat.card_congr e.toEquiv, S126L23b.card_A5] at h1
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at h1
     rw [h1]
     congr 1
     exact Nat.card_congr (Subgroup.equivMapOfInjective _ K.subtype Subtype.val_injective).toEquiv
@@ -140,11 +143,11 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
       obtain ⟨k, hk⟩ := d.q_surj ⟨p, hp⟩
       exact ⟨k, by simp [ρ, hk]⟩
   set E := ((T ⊓ K).subgroupOf K).map ρ with hEdef
-  have hsylE := S126L23b.isSylowTwoOf_map' hsylTK ρ
+  have hsylE := A38c7.isSylowTwoOf_map_hom_range hsylTK ρ
   rw [hρr] at hsylE
   have hE4 : Nat.card E = 4 := by
     have := S126L1c.card_of_isSylowTwoOf hsylE (a := 2) (m := 15)
-      (by rw [S126L23b.card_A5]; norm_num) (by decide)
+      (by rw [card_alternatingGroup_fin_five]; norm_num) (by decide)
     rw [this]
     norm_num
   have hEA : E ≤ alternatingGroup (Fin 5) := hsylE.1
@@ -247,7 +250,7 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
       rw [← hord]
       exact orderOf_dvd_natCard _
     have h60 : Nat.card ↥(X ⊓ alternatingGroup (Fin 5)) ∣ 60 :=
-      S126L23b.card_A5 ▸ Subgroup.card_dvd_of_le inf_le_right
+      card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_le inf_le_right
     have h12 : 12 ∣ Nat.card ↥(X ⊓ alternatingGroup (Fin 5)) :=
       Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h4 h3
     obtain ⟨k, hk⟩ := h12
@@ -258,7 +261,7 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
     · exfalso
       have hAX : alternatingGroup (Fin 5) ≤ X := by
         have heq : X ⊓ alternatingGroup (Fin 5) = alternatingGroup (Fin 5) :=
-          Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hk, S126L23b.card_A5])
+          Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hk, card_alternatingGroup_fin_five])
         exact heq ▸ inf_le_left
       have hKM : K ≤ H ⊓ M := by
         intro k hk
@@ -314,7 +317,7 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
       obtain ⟨t, ht⟩ := hd
       rw [ht, pow_mul, hg, one_pow]
     have h3 : σ xh ^ 3 = 1 := by
-      rcases S126L23b.odd15 _ h15 with h | h
+      rcases LocalAnalysis.GLTheoremA.kdamb_perm5 _ h15 with h | h
       · exact h
       · rw [hX5 _ hxX h, one_pow]
     have hx3C : x ^ 3 ∈ H ⊓ Subgroup.centralizer (VH : Set G) := by
@@ -337,7 +340,7 @@ theorem centralizer_eq_bot (h331 : Stmt3_3_1)
       refine ⟨a, (H ⊓ M).pow_mem hx _, hodd _ ((H ⊓ M).pow_mem hx _) m hm ?_⟩
       rw [← pow_mul, ← hn, pow_orderOf_eq_one]
   have hHMsyl : CFSG.QuasithinUnique.IsSylowTwoOf T (H ⊓ M) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTHM
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTHM
   have hHMLT : H ⊓ M ≤ L ⊔ T := by
     rw [← sup_twoResidual_eq hHMsyl]
     exact sup_le le_sup_right (hres.trans le_sup_left)

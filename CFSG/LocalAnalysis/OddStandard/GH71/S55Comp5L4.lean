@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5L4Sp
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Tr
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Arith
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Typ
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

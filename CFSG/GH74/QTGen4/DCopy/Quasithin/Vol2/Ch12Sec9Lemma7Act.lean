@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma7Act
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma9W0
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,7 +62,7 @@ theorem centralizerMod_sup_le_T_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} 
     (h : Hyp1281One G T L V n) {V₁ : Subgroup G} (hV₁ : IsTSub T V V₁ 1) :
     centralizerMod V₁ (L ⊔ T) V ≤ T := by
   obtain ⟨-, hTV⟩ := h.hyp.le_and_normalizes_F4 h1222
-  exact L1296.le_of_isPGroup h.hyp.sylow (isPGroup_centralizerMod_sup_F4 h1222 h hV₁)
+  exact le_of_le_normalizer_82 h.hyp.sylow (isPGroup_centralizerMod_sup_F4 h1222 h hV₁)
     (L1296.le_normalizer_centralizerMod (le_sup_right.trans Subgroup.le_normalizer) hV₁.2.2 hTV)
 
 theorem exists_mem_T_conj_mul_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n : ℕ}
@@ -77,7 +80,7 @@ theorem exists_mem_T_conj_mul_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n
   have ha : a₂ ∉ (ZMod 2) ∙ a₁ := by
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       apply huV₁
       have := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) hc
@@ -92,7 +95,7 @@ theorem exists_mem_T_conj_mul_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n
       exact hz
   obtain ⟨f, hf1, hf2⟩ := Submodule.exists_le_ker_of_notMem ha
   have hfa₁ : f a₁ = 0 := LinearMap.mem_ker.1 (hf2 (Submodule.mem_span_singleton_self a₁))
-  have hfa₂ : f a₂ = 1 := Flag.zmod_two_eq_one hf1
+  have hfa₂ : f a₂ = 1 := zmod_two_eq_one hf1
   let τ0 : Additive ↥V →ₗ[ZMod 2] Additive ↥V := LinearMap.id + f.smulRight a₁
   have hτ0 : ∀ x, τ0 x = x + f x • a₁ := fun x => rfl
   have hinv : Function.Involutive τ0 := by
@@ -116,7 +119,7 @@ theorem exists_mem_T_conj_mul_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n
     have e : α x = x * Additive.toMul (f (Additive.ofMul x) • a₁) := by
       show Additive.toMul (τ0 (Additive.ofMul x)) = _
       rw [hτ0, toMul_add, toMul_ofMul]
-    rcases zmod_two_cases (f (Additive.ofMul x)) with h0 | h1
+    rcases zmod2_cases (f (Additive.ofMul x)) with h0 | h1
     · left
       rw [e, h0, zero_smul, toMul_zero, mul_one]
     · right
@@ -140,7 +143,7 @@ theorem exists_mem_T_conj_mul_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n
     by_cases hx1 : x = 1
     · rw [hx1]
       group
-    have e := SteinbergBS.eq_of_card_le_two hV₁2.le hx hz hx1 hz1
+    have e := eq_of_mem_of_card_le_two hV₁2.le hx hz hx1 hz1
     subst e
     rw [hconj x hzV]
     show ((Additive.toMul (τ0 a₁) : ↥V) : G) = x
@@ -202,7 +205,7 @@ theorem sup_le_of_not_le_normalizer_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup
     rw [this, Subgroup.card_bot] at hV₁2
     norm_num at hV₁2
   have hzV := hV₁.1 hz
-  obtain ⟨x, hxX, hxN⟩ := IsConcreteLE.not_le_iff_exists.1 hXN
+  obtain ⟨x, hxX, hxN⟩ := not_le_iff_exists_mem_notMem.1 hXN
   have hxLT := hXLT hxX
   intro l hl
   by_cases hlN : l ∈ Subgroup.normalizer (V₁ : Set G)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CO
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CA
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CB
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -111,7 +112,7 @@ theorem eq_one_of_torus [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 3 �
       have h1 := congrArg (fun φ : MulAut (Matrix.SpecialLinearGroup (Fin 2) F) => φ x) hαr
       simp only [MulAut.conj_apply, MulAut.one_apply] at h1
       exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-    rw [center_sl2_eq_bot, Subgroup.mem_bot, dU_pow] at hcen
+    rw [center_SL2_eq_bot', Subgroup.mem_bot, dU_pow] at hcen
     have har : a ^ r = 1 := dU_injective (hcen.trans dU_one.symm)
     have hcu : Fintype.card Fˣ = 2 ^ n - 1 := by
       rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hF]

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L18a
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3331S
 public import CFSG.Quasithin.Background.C124BlockA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,13 +23,6 @@ namespace S126T2
 section Odd
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_pow_two_pow_odd (x : G) : ∃ k : ℕ, Odd (orderOf (x ^ 2 ^ k)) := by
-  refine ⟨(orderOf x).factorization 2, ?_⟩
-  have hpos : 0 < orderOf x := orderOf_pos x
-  have hdvd : 2 ^ (orderOf x).factorization 2 ∣ orderOf x := Nat.ordProj_dvd _ _
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd]
-  exact Nat.coprime_two_left.1 (Nat.coprime_ordCompl Nat.prime_two hpos.ne')
 
 end Odd
 
@@ -53,7 +49,7 @@ theorem comm_pCoreOf_zpowers_le (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_4_5) (hD7 
   have hsolv : Group.IsSolvable ↥P := by
     have := hP2.isNilpotent
     infer_instance
-  have hdc := Lem3331S.double_commutator_eq Y P hYP hcop hsolv
+  have hdc := F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime Y P hYP hcop hsolv
   have h1 : ⁅P, Y⁆ ≤ pCoreOf 2 (Lv L v) :=
     ((Subgroup.commutator_mono hOR hYL).trans (Subgroup.commutator_comm _ _).le).trans hLR
   rw [← hdc]
@@ -83,9 +79,9 @@ theorem le_centralizer_or_eq_of_normal (h1222 : Stmt12_2_2)
   · left
     intro n hn
     have hnN : n ∈ Subgroup.normalizer (U : Set G) := hKU (hNK hn)
-    have h1 : (⟨conjAct U ⟨n, hnN⟩, hle1 (QuasithinUnique.Setup.mem_autOn_iff.2
+    have h1 : (⟨conjAct U ⟨n, hnN⟩, hle1 (CGT.PushingUpLit.BHS.mem_autOn_iff.2
         ⟨⟨n, hnN⟩, hn, rfl⟩)⟩ : ↥(autOn Kv U)) ∈ (autOn N U).subgroupOf (autOn Kv U) :=
-      QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨n, hnN⟩, hn, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨n, hnN⟩, hn, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     exact (QuasithinUnique.Setup.rho_eq_one_iff (P := Subgroup.normalizer (U : Set G)) le_rfl
       _).1 (congrArg Subtype.val h1)
@@ -94,11 +90,11 @@ theorem le_centralizer_or_eq_of_normal (h1222 : Stmt12_2_2)
       intro k hk
       have hkN : k ∈ Subgroup.normalizer (U : Set G) := hKU hk
       have hkA : conjAct U ⟨k, hkN⟩ ∈ autOn N U := by
-        have hmem : (⟨conjAct U ⟨k, hkN⟩, QuasithinUnique.Setup.mem_autOn_iff.2
+        have hmem : (⟨conjAct U ⟨k, hkN⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.2
             ⟨⟨k, hkN⟩, hk, rfl⟩⟩ : ↥(autOn Kv U)) ∈ (autOn N U).subgroupOf (autOn Kv U) :=
           htop ▸ Subgroup.mem_top _
         exact hmem
-      obtain ⟨⟨c, hcN⟩, hcC, hck⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hkA
+      obtain ⟨⟨c, hcN⟩, hcC, hck⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkA
       have hc : ((⟨c, hcN⟩⁻¹ * ⟨k, hkN⟩ : ↥(Subgroup.normalizer (U : Set G))) : G) ∈
           Subgroup.centralizer (U : Set G) := by
         rw [← QuasithinUnique.Setup.rho_eq_one_iff (P := Subgroup.normalizer (U : Set G)) le_rfl]
@@ -112,7 +108,7 @@ theorem le_centralizer_or_eq_of_normal (h1222 : Stmt12_2_2)
       have e : k = c * (c⁻¹ * k) := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hcC) (Subgroup.mem_sup_right hcP)
-    exact perfect_le_of_le_sup_pGroup (perfect_of_mem_cComp hC.cComp) hNK hKN
+    exact perfect_le_of_le_sup_two (perfect_of_mem_cComp hC.cComp) hNK hKN
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right) inf_le_left hKle
 
 theorem comm_pCoreOf_Kv_le (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36ForSQTKCat)
@@ -126,7 +122,7 @@ theorem comm_pCoreOf_Kv_le (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Nativ
   have hKP : Kv ≤ Subgroup.normalizer (P : Set G) := le_sup_left.trans (le_normalizer_pCoreOf 2 _)
   have hKU : Kv ≤ Subgroup.normalizer (U : Set G) := Kv_le_normalizer_Usec hC
   have hKW : Kv ≤ Subgroup.normalizer ((⁅U, Kv⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le hKU Subgroup.le_normalizer
+    le_normalizer_commutator_of hKU Subgroup.le_normalizer
   set C := C124.cqSub Kv P ⁅U, Kv⁆ hKP hKW with hCdef
   have hCK : C ≤ Kv := fun x hx => hx.1
   have hCn : ∀ k ∈ Kv, ∀ c ∈ C, k * c * k⁻¹ ∈ C := fun k hk c hc => C124.cqSub_conj hc hk
@@ -144,13 +140,13 @@ theorem comm_pCoreOf_Kv_le (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Nativ
     have h2 : IsPGroup 2 (↥(Lv L v) ⧸ (C ⊓ Lv L v).subgroupOf (Lv L v)) := by
       intro q
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨k, hk⟩ := exists_pow_two_pow_odd (x : G)
+      obtain ⟨k, hk⟩ := exists_odd_pow (x : G)
       refine ⟨k, ?_⟩
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
       have hxk : ((x ^ 2 ^ k : ↥(Lv L v)) : G) = (x : G) ^ 2 ^ k := by simp
       rw [hxk]
       exact ⟨hodd _ ((Lv L v).pow_mem x.2 _) hk, (Lv L v).pow_mem x.2 _⟩
-    have htop := C124.noTwoQuot_of_perfect hLp _ h2
+    have htop := noTwoQuotient_of_perfect hLp _ h2
     intro x hx
     have hx' : (⟨x, hx⟩ : ↥(Lv L v)) ∈ (C ⊓ Lv L v).subgroupOf (Lv L v) :=
       htop ▸ Subgroup.mem_top _
@@ -162,7 +158,7 @@ theorem comm_pCoreOf_Kv_le (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Nativ
       have hLv1 : autOn (Lv L v) U = ⊥ := by
         rw [eq_bot_iff]
         intro a ha
-        obtain ⟨⟨l, hlN⟩, hlL, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 ha
+        obtain ⟨⟨l, hlN⟩, hlL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
         rw [Subgroup.mem_bot]
         exact (QuasithinUnique.Setup.rho_eq_one_iff (P := Subgroup.normalizer (U : Set G)) le_rfl
           _).2 (h (hLvC hlL))
@@ -205,7 +201,7 @@ theorem blockU_Kv_eq (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36F
       rw [commutatorElement_def, e]
       exact U.mul_mem hu h1
     have hWQ : ⁅U, Kv⁆ ≤ blockQ Kv :=
-      le_pCoreOf_of_le_normalizer 2 hWK (le_normalizer_commutator_of_le hKU Subgroup.le_normalizer)
+      le_pCoreOf_of_le_normalizer 2 hWK (le_normalizer_commutator_of hKU Subgroup.le_normalizer)
         ((pCoreOf_isPGroup 2 (Kv ⊔ S)).to_le (hWU.trans (Usec_le Kv S)))
     calc ⁅U, Kv⁆ ≤ ⁅⁅U, Kv⁆, Kv⁆ := le_comm_comm_of_perfect hKp hUK hKU
       _ ≤ blockU Kv := Subgroup.commutator_mono hWQ le_rfl

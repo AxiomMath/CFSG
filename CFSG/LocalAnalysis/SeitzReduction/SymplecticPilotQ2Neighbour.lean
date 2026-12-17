@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR8RootTorus
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotBLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,10 +68,10 @@ theorem mem_of_odd_of_mem_centralizer_nsTorusSp [Finite G] {t : G}
       Subgroup.card_map_of_injective e.symm.injective]
     exact odd_card_nsTorusSp k
   refine LinearPilot.mem_of_forall_fix_eq_conj htC ht hLt hKt (D := X ⊔ D) hXo
-    (fun β hβ => ?_) hc.1.2 (mem_centralizer_sup hc.1.1 hc.2) hco
+    (fun β hβ => ?_) hc.1.2 (FeitThompson.mem_centralizer_sup hc.1.1 hc.2) hco
   rw [hXe]
   exact exists_mem_map_nsTorusSp_eq_conj_of_fix hK hn e k (hXe ▸ le_rfl) (hDe ▸ le_rfl) β
-    (fun x hx => hβ x (mem_sup_left hx)) (fun x hx => hβ x (mem_sup_right hx))
+    (fun x hx => hβ x (Subgroup.mem_sup_left hx)) (fun x hx => hβ x (Subgroup.mem_sup_right hx))
 
 end Transport
 
@@ -95,7 +100,7 @@ theorem neighbour_data_nsTorusSp (hK : Nat.card K = 2) (hn : 3 ≤ n)
     le_inf (LinearPilot.map_symm_le_centralizer_map_symm e (complSp_le_centralizer_nsTorusSp k))
       (LinearPilot.map_symm_le_centralizer_singleton e _ htC),
     isQuasisimple_open_map_complSp_two hK hn e k, ⟨ψ⟩,
-    center_eq_bot_of_mulEquiv ψ (center_statedSp_eq_bot n), solvable_of_equiv ψ.symm⟩
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n), solvable_of_equiv ψ.symm⟩
 
 variable [Finite G]
 
@@ -228,7 +233,7 @@ theorem neighbour_overgroup_nsTorusSp_of_not_normal (hcat : Sp2mCatalogueClauses
     rw [hbot, card_bot] at hXcard
     omega
   have hXG : centralizer (X : Set G) ≠ ⊤ :=
-    centralizer_ne_top_of_ne_bot_of_simple hset.standardSetting.simple
+    centralizer_ne_top_of_ne_bot hset.standardSetting.simple
       hset.standardSetting.nonab hXne
   exact ⟨htX, neighbour_overgroup_sp2m hcat hset.standardSetting.kProper hXG htX ht
     (hDXt.trans inf_le_left) hDm hcomp hsyl hstd hnn⟩

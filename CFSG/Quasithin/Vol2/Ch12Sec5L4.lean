@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L8
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -63,15 +68,6 @@ theorem autOn_sup_l3 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
   ⨆ b ∈ B, A.map (MulAut.conj b).toMonoidHom
 
 omit [Finite G] in
-theorem map_conj_map_conj (A : Subgroup G) (b g : G) :
-    (A.map (MulAut.conj b).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj (g * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite G] in
 theorem map_conjSpan_le {A B : Subgroup G} {g : G}
     (h : ∀ b ∈ B, ∃ b' ∈ B, A.map (MulAut.conj (g * b)).toMonoidHom =
       A.map (MulAut.conj b').toMonoidHom) :
@@ -81,28 +77,16 @@ theorem map_conjSpan_le {A B : Subgroup G} {g : G}
   rw [Subgroup.map_iSup]
   refine iSup_le fun hb => ?_
   obtain ⟨b', hb', he⟩ := h b hb
-  rw [map_conj_map_conj, he]
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, he]
   exact le_iSup₂_of_le b' hb' le_rfl
 
 theorem mem_normalizer_conjSpan {A B : Subgroup G} {g : G}
     (h : ∀ b ∈ B, ∃ b' ∈ B, A.map (MulAut.conj (g * b)).toMonoidHom =
       A.map (MulAut.conj b').toMonoidHom) :
     g ∈ Subgroup.normalizer (conjSpan A B : Set G) := by
-  apply S125St.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   exact map_conjSpan_le h ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-    simpa using this
 
 theorem le_normalizer_L (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     {Li : Subgroup G} (hLiL : Li ≤ L) (hTLi : T ≤ Subgroup.normalizer (Li : Set G))
@@ -122,7 +106,7 @@ theorem le_normalizer_L (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G
     exact L.mul_mem (L.mul_mem (hLiL hb) (hL₁L hx)) (L.inv_mem (hLiL hb))
   have hL₁X : L₁ ≤ X := by
     refine le_iSup₂_of_le 1 Li.one_mem ?_
-    rw [map_conj_eq_of_mem_normalizer (Subgroup.one_mem _)]
+    rw [map_conj_eq_self (Subgroup.one_mem _)]
   have hLiN : Li ≤ Subgroup.normalizer (X : Set G) := fun b₀ hb₀ =>
     mem_normalizer_conjSpan fun b hb => ⟨b₀ * b, Li.mul_mem hb₀ hb, rfl⟩
   have hTN : T ≤ Subgroup.normalizer (X : Set G) := fun t ht =>
@@ -130,19 +114,19 @@ theorem le_normalizer_L (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G
       refine ⟨t * b * t⁻¹, (Subgroup.mem_normalizer_iff.mp (hTLi ht) b).mp hb, ?_⟩
       have e : t * b = t * b * t⁻¹ * t := by group
       conv_lhs => rw [e]
-      rw [← map_conj_map_conj, map_conj_eq_of_mem_normalizer (hTL₁ ht)]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_conj_eq_self (hTL₁ ht)]
   have hCN : C ≤ Subgroup.normalizer (X : Set G) := fun c hc =>
     mem_normalizer_conjSpan fun b hb => by
       refine ⟨b, hb, ?_⟩
       have e : c * b = b * (b⁻¹ * c * b) := by group
       conv_lhs => rw [e]
-      rw [← map_conj_map_conj, map_conj_eq_of_mem_normalizer (hCL₁ (hC c hc b hb))]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_conj_eq_self (hCL₁ (hC c hc b hb))]
   have hXV : X ≤ Subgroup.normalizer (V : Set G) := hXL.trans hf.normalizes
   have hNa : autOn L V ≤ Subgroup.normalizer (autOn X V : Set (MulAut ↥V)) := by
     rw [← hsup]
-    exact sup_le (autOn_le_normalizer_autOn hXV (hL₁L.trans hf.normalizes)
+    exact sup_le (autOn_le_normalizer hXV (hL₁L.trans hf.normalizes)
         (hL₁X.trans Subgroup.le_normalizer))
-      (autOn_le_normalizer_autOn hXV (hLiL.trans hf.normalizes) hLiN)
+      (autOn_le_normalizer hXV (hLiL.trans hf.normalizes) hLiN)
   have hXa : autOn X V ≤ autOn L V := A4.autOn_mono hXL
   obtain ⟨eL⟩ := S125Ex.lbar_equiv hH hf
   have hsimp : IsSimpleGroup ↥(autOn L V) := by
@@ -179,17 +163,17 @@ theorem le_normalizer_L (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G
   set Q := pCoreOf 2 (L ⊔ T) with hQ
   have hQT : Q ≤ T := by
     have hS : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
-    exact pCoreOf_two_le_of_isSylowTwoOf hS
+      isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
+    exact F53Push.pCoreOf_le_of_sylow hS
   have hLXQ : L ≤ X ⊔ Q := by
     intro l hl
-    obtain ⟨x, hxN, hxX, hx⟩ := mem_autOn_iff_exists.mp
-      (hLa (conjAct_mem_autOn (hf.normalizes hl) hl))
+    obtain ⟨x, hxN, hxX, hx⟩ := FLc.mem_autOn_iff.mp
+      (hLa (AutOn.conjAct_mem_autOn_of_mem (hf.normalizes hl) hl))
     have hc : x⁻¹ * l ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) := by
       refine ⟨Subgroup.mem_sup_left (L.mul_mem (L.inv_mem (hXL hxX)) hl),
         Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
       have h1 := congrArg (fun a : MulAut ↥V => ((a ⟨v, hv⟩ : ↥V) : G)) hx
-      simp only [S125ZV.coe_conjAct_apply] at h1
+      simp only [Ch4.G2Ru.conjAct_apply_coe] at h1
       calc v * (x⁻¹ * l) = x⁻¹ * (x * v * x⁻¹) * l := by group
         _ = x⁻¹ * (l * v * l⁻¹) * l := by rw [h1]
         _ = x⁻¹ * l * v := by group
@@ -197,7 +181,7 @@ theorem le_normalizer_L (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
         (S125Tr2.isPGroup_centralizer hH hf) hc
       intro g hg
-      apply S125St.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       rintro y ⟨hy, hyC⟩
       have hyC' : y ∈ Subgroup.centralizer (V : Set G) := hyC
       have hgV : g ∈ Subgroup.normalizer (V : Set G) := sup_le hf.normalizes hf.T_le hg
@@ -216,12 +200,12 @@ theorem le_normalizer_L (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G
   have hLperf : Group.IsPerfect ↥L :=
     Subgroup.isPerfect_iff.mpr hH.hyp.maximal.1.2.1.2.1
   have hO : oTwoUpper (X ⊔ Q) ≤ X :=
-    L1295.oTwoUpper_le_of_normal_sup le_sup_left
+    oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer (hQT.trans hTN)))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl
   have hXeq : X = L :=
-    le_antisymm hXL ((CFSG.Quasithin.perfect_le_oTwoUpper hLXQ hLperf).trans hO)
+    le_antisymm hXL ((B1Red.perfect_le_oTwoUpper' hLXQ hLperf).trans hO)
   rw [← hXeq]
   exact hCN
 
@@ -273,7 +257,7 @@ theorem normalizer_V6_le
   have hLM : L ≤ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer
   obtain ⟨-, hG₆N⟩ := S125K6.l6_cComp h1222 h36 h37 h38 h39 h312 F hH
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V6 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTV.2.2.2
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTV.2.2.2
   obtain ⟨e₆⟩ := S125K6.l6_quot_equiv h1222 F hH
   have hO₂C : pCoreOf 2 (li L F.V6) ≤ Subgroup.centralizer (F.V6 : Set G) :=
     (E1.ThinA5.pCoreOf_le_pCoreOf le_sup_left (sup_le Subgroup.le_normalizer hTL₆)).trans hR6
@@ -281,11 +265,11 @@ theorem normalizer_V6_le
     intro t ht
     have hta : conjAct V ⟨t, hf.T_le ht⟩ ∈ autOn (li L F.V6) V := by
       rw [← hmi]
-      exact conjAct_mem_autOn (hf.T_le ht) ⟨Subgroup.mem_sup_right ht, hTV.2.2.2 ht⟩
-    obtain ⟨l, hlN, hlL, hl⟩ := mem_autOn_iff_exists.mp hta
+      exact AutOn.conjAct_mem_autOn_of_mem (hf.T_le ht) ⟨Subgroup.mem_sup_right ht, hTV.2.2.2 ht⟩
+    obtain ⟨l, hlN, hlL, hl⟩ := FLc.mem_autOn_iff.mp hta
     refine ⟨l, hlL, fun v hv => ?_⟩
     have := congrArg (fun a : MulAut ↥V => ((a ⟨v, hv⟩ : ↥V) : G)) hl
-    simp only [S125ZV.coe_conjAct_apply] at this
+    simp only [Ch4.G2Ru.conjAct_apply_coe] at this
     exact this.symm
   have hZV := frame125ZV_of h1222 G T L V F hH
   have hCVT : ∀ v ∈ V, (∀ t ∈ T, t * v * t⁻¹ = v) → v ∈ F.V1 := by
@@ -335,7 +319,7 @@ theorem normalizer_V6_le
     have hWV : W ≤ F.V6 := fun _ hv => hv.1
     have hLW : li L F.V6 ≤ Subgroup.normalizer (W : Set G) := by
       intro l hl
-      apply S125St.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       rintro v ⟨hv, hdv⟩
       refine ⟨(Subgroup.mem_normalizer_iff.mp (hL₆G₆ hl) v).mp hv, ?_⟩
       have h1 := hdl l hl v hv
@@ -351,7 +335,7 @@ theorem normalizer_V6_le
         obtain ⟨l, hlL, hl⟩ := hTact t ht
         have hzT : l * z * l⁻¹ = z := by
           rw [← hl z (hV₆V (hV₁V₆ hz))]
-          exact S125Fin.conj_eq_of_card_two hcard₁ (hTV.1 ht) hz
+          exact conj_eq_of_card_two hcard₁ (hTV.1 ht) hz
         rw [hl _ (hV₆V hdz)]
         have h1 := hdl l hlL z (hV₁V₆ hz)
         have h2 := hdl l hlL (d * z * d⁻¹) hdz

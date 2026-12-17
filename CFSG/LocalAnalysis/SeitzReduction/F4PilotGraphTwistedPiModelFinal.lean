@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedPiModelMain
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedLeviModelFinal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_twistedLeviPiModel {f : ℕ} (hf : 2 ≤ f) {F : Type} [Field F] 
             adjointGroup .F4 K)) := by
   obtain ⟨ω, hω⟩ := h.exists_bar_ne
   have hω' : h.barEquiv ω ≠ ω := hω
-  obtain ⟨ψ, hψ⟩ := exists_ringEquiv_sq_eq_self (K := K)
+  obtain ⟨ψ, hψ⟩ := exists_ringEquiv_sq_eq (K := K)
   refine ⟨_, twMinus_irr h ε hω', twTheta h ε hω' hK hf, twTheta_betaC h ε hω' hK hf, 1, ?_, ?_,
     ⟨ψ, fun sA sD hsA hx => ?_⟩, ⟨RingEquiv.refl K, fun sA sD hsA hx => ?_⟩⟩
   · intro x hx a

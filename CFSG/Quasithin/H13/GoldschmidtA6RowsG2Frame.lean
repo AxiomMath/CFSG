@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.VolIAltCoverG2
 public import CFSG.Quasithin.Background.FFC2Ident
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem g2_frame_data
   let ε : K ≃+* ZMod 2 := (ZMod.ringEquivOfPrime K Nat.prime_two hF).symm
   have hle : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K :=
     (g2Derived_le K).trans (G11.P3G2.quasithinG2_eq_cayleyGroup (K := K)).symm.le
-  have hinj : Function.Injective π := FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ hle) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ hle) hπ
   obtain ⟨hπs, -, -, -, -, hsec, -, β, hβs, hβk, hβe⟩ := hπ
   let β₀ : V →* (FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆).Sec :=
     { toFun := fun v => β ⟨v, Subgroup.mem_top v⟩
@@ -99,17 +101,12 @@ theorem g2_frame_data
   refine ⟨MulEquiv.ofBijective β' ⟨hβ'inj, hβ'surj⟩, π.comp θ.toMonoidHom, ?_, hequiv⟩
   exact ⟨hinj.comp θ.injective, hπs.comp θ.surjective⟩
 
-theorem commutator_range_eq_map' {G H : Type} [Group G] [Group H] (f : G →* H) :
-    ⁅f.range, f.range⁆ = (commutator G).map f := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
-  rfl
-
 theorem g2Derived_of_g2
     {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)} (hB4 : B4Hyp G L)
     (h : G2Natural (ffJ G) ⊤ ⊥ 1) : G2NaturalDerived L ⊤ ⊥ 1 := by
   obtain ⟨K, hKf, hKfin, hKc, π, hπ⟩ := h
   have hK2 : Nat.card K = 2 := by simpa using hKc
-  have hcp : CharP K 2 := FFC.charTwo_of_card_two hK2
+  have hcp : CharP K 2 := charP_two_of_card_two hK2
   have hinj : Function.Injective π := FFC.injective_of_zornQ_realizes hπ
   let e : ↥(quasithinG2 K) ≃* ↥(ffJ G) := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   obtain ⟨-, -, -, hq⟩ := FFC.b4hyp_data hB4
@@ -126,7 +123,7 @@ theorem g2Derived_of_g2
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top_of_surjective π hπs, Subgroup.map_top,
       Subgroup.range_subtype]
   have hLmap : L = (commutator ↥(quasithinG2 K)).map f := by
-    rw [hL, ← hrange, commutator_range_eq_map']
+    rw [hL, ← hrange, commutator_range_eq_map]
   have hN : (commutator ↥(quasithinG2 K)).map (quasithinG2 K).subtype =
       ⁅quasithinG2 K, quasithinG2 K⁆ := by
     rw [commutator, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]

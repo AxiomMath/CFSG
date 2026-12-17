@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerAbs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
 
 public section
 
@@ -12,11 +14,6 @@ open scoped commutatorElement
 section FaithfulInner
 
 variable {X P : Type} [Group X] [Group P] {θ : X →* MulAut P} {ι : P →* X}
-
-theorem mulAut_conj_conj (φ : MulAut P) (p : P) :
-    φ * MulAut.conj p * φ⁻¹ = MulAut.conj (φ p) := by
-  ext q
-  simp [MulAut.conj_apply]
 
 theorem ι_injective (hι : ∀ p, θ (ι p) = MulAut.conj p)
     (hZ : ∀ p : P, (∀ q, p * q = q * p) → p = 1) : Function.Injective ι := by
@@ -34,7 +31,7 @@ theorem conj_ι (hθ : Function.Injective θ) (hι : ∀ p, θ (ι p) = MulAut.c
     x * ι p * x⁻¹ = ι (θ x p) := by
   apply hθ
   rw [map_mul, map_mul, map_inv, hι, hι]
-  exact mulAut_conj_conj (θ x) p
+  exact mul_conj_mul_inv (θ x) p
 
 theorem range_normal (hθ : Function.Injective θ) (hι : ∀ p, θ (ι p) = MulAut.conj p) :
     ι.range.Normal := by
@@ -58,10 +55,6 @@ theorem ι_commute_iff (hθ : Function.Injective θ) (hι : ∀ p, θ (ι p) = M
       _ = ι p * a := by rw [h1]
 
 end FaithfulInner
-
-theorem openQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
 
 section FaithfulInner
 
@@ -97,7 +90,7 @@ theorem layerData_of_fix [Finite X] (hθ : Function.Injective θ)
     · rintro _ ⟨H, hH, rfl⟩
       obtain ⟨hHQ, hHq, hHn⟩ := h𝓗 H hH
       refine ⟨Subgroup.map_mono hHQ, ?_, ?_⟩
-      · exact openQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective H ι hι') hHq
+      · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.equivMapOfInjective H ι hι') hHq
       · rintro _ ⟨q, hq, rfl⟩ _ ⟨h, hh, rfl⟩
         exact ⟨q * h * q⁻¹, hHn q hq h hh, by simp⟩
     · refine (Subgroup.map_mono hQ).trans ?_

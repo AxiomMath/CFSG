@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.A5CentInv
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -24,20 +25,6 @@ private theorem a5CentCard_five :
     ∀ x : alternatingGroup (Fin 5), x ^ 5 = 1 → x ≠ 1 → a5CentCard x = 5 := by
   decide +kernel
 
-private theorem card_centralizer_a5_involution {x : alternatingGroup (Fin 5)} (hx1 : x ≠ 1)
-    (hx2 : x ^ 2 = 1) :
-    Nat.card ↥(Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))) = 4 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have hfilter : (Finset.univ.filter fun y : alternatingGroup (Fin 5) =>
-      y ∈ Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))) =
-      (Finset.univ.filter fun y : alternatingGroup (Fin 5) => y * x = x * y) := by
-    apply Finset.filter_congr
-    intro y _
-    simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-  rw [hfilter]
-  have h := a5CentCard_four x hx1 hx2
-  simpa [a5CentCard] using h
-
 private theorem card_centralizer_a5_five {x : alternatingGroup (Fin 5)} (hx5 : x ^ 5 = 1)
     (hx1 : x ≠ 1) :
     Nat.card ↥(Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))) = 5 := by
@@ -52,44 +39,11 @@ private theorem card_centralizer_a5_five {x : alternatingGroup (Fin 5)} (hx5 : x
   have h := a5CentCard_five x hx5 hx1
   simpa [a5CentCard] using h
 
-private theorem card_centralizer_one_a5 :
-    Nat.card ↥(Subgroup.centralizer ({1} : Set (alternatingGroup (Fin 5)))) = 60 := by
-  have htop : Subgroup.centralizer ({1} : Set (alternatingGroup (Fin 5))) = ⊤ := by
-    rw [Subgroup.centralizer_eq_top_iff_subset]
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact Subgroup.mem_center_iff.mpr fun g => by simp
-  rw [htop, Subgroup.card_top, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  norm_num
-
-private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-    norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [h5, h2]
-  norm_num
-
-private theorem card_centralizer_one_A5WrTwo :
-    Nat.card ↥(Subgroup.centralizer ({1} : Set A5WrTwo)) = 7200 := by
-  have htop : Subgroup.centralizer ({1} : Set A5WrTwo) = ⊤ := by
-    rw [Subgroup.centralizer_eq_top_iff_subset]
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact Subgroup.mem_center_iff.mpr fun g => by simp
-  rw [htop, Subgroup.card_top, natCard_A5WrTwo]
-
 private theorem a5_coord_eq_one_of_commute {r x : alternatingGroup (Fin 5)} (hx2 : x ^ 2 = 1)
     (hx1 : x ≠ 1) (hr5 : r ^ 5 = 1) (hcomm : r * x = x * r) : r = 1 := by
   have hxcard :
       Nat.card ↥(Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))) = 4 :=
-    card_centralizer_a5_involution hx1 hx2
+    card_centralizer_A5_involution hx1 hx2
   have hmem : r ∈ Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5))) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hcomm
   have h4sub :
@@ -179,7 +133,7 @@ theorem card_centralizer_five {u ρ : A5WrTwo} (hu : u ∈ commutator A5WrTwo) (
         intro h
         exact hr2ne (isConj_one_right.mp h)
       rw [hρbase, card_centralizer_baseEmb_of_not_isConj hnot,
-        card_centralizer_one_a5, card_centralizer_a5_five hr2pow hr2ne]
+        cSideShape_card_centralizer_one_a5, card_centralizer_a5_five hr2pow hr2ne]
     ·
       have hcomm_pair : (r1, r2) * (1, x) = (1, x) * (r1, r2) := by
         apply A5WrTwo.baseEmb_injective
@@ -200,7 +154,7 @@ theorem card_centralizer_five {u ρ : A5WrTwo} (hu : u ∈ commutator A5WrTwo) (
         intro h
         exact hr1ne (isConj_one_left.mp h)
       rw [hρbase, card_centralizer_baseEmb_of_not_isConj hnot,
-        card_centralizer_a5_five hr1pow hr1ne, card_centralizer_one_a5]
+        card_centralizer_a5_five hr1pow hr1ne, cSideShape_card_centralizer_one_a5]
   ·
     rw [hu240] at hu32
     norm_num at hu32

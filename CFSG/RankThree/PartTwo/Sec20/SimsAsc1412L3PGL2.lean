@@ -7,6 +7,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerInvolutionFusion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -80,49 +83,33 @@ section GroupSetup
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {H : Subgroup G}
 
-omit [Finite G] in
-private theorem commutator_le_self1412 (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  simp only [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
-omit [Finite G] in
-private theorem conj_mem_commutator1412 {g ω : G} (hg : g ∈ H) (hω : ω ∈ ⁅H, H⁆) :
-    g * ω * g⁻¹ ∈ ⁅H, H⁆ := by
-  have h1 : ⁅g, ω⁆ ∈ ⁅H, ⁅H, H⁆⁆ := Subgroup.commutator_mem_commutator hg hω
-  have h2 : ⁅g, ω⁆ ∈ ⁅H, H⁆ := Subgroup.commutator_mono le_rfl (commutator_le_self1412 H) h1
-  have : g * ω * g⁻¹ = ⁅g, ω⁆ * ω := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact mul_mem h2 hω
-
 private theorem exists_mulEquiv_pgl2_of_commutator1412 (hp5 : 5 ≤ p)
     (e : ↥⁅H, H⁆ ≃* PSL2 (ZMod p))
     (hC : H ⊓ Subgroup.centralizer ((⁅H, H⁆ : Subgroup G) : Set G) = ⊥)
     (hcard : Nat.card H = p * (p ^ 2 - 1)) :
     ∃ Φ : ↥H ≃* PGL2 (ZMod p),
-      ∀ ω : ↥⁅H, H⁆, Φ (Subgroup.inclusion (commutator_le_self1412 H) ω) = toPGL (e ω) := by
+      ∀ ω : ↥⁅H, H⁆, Φ (Subgroup.inclusion (sd_commutator_self_le H) ω) = toPGL (e ω) := by
   set N : Subgroup ↥H := (⁅H, H⁆).subgroupOf H with hN
   have : N.Normal := ⟨fun n hn g => by
     rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    exact conj_mem_commutator1412 g.2 hn⟩
+    exact mul_mul_inv_mem_commutator_of_mem g.2 hn⟩
   let e' : N ≃* PSL2 (ZMod p) :=
-    (Subgroup.subgroupOfEquivOfLe (commutator_le_self1412 H)).trans e
+    (Subgroup.subgroupOfEquivOfLe (sd_commutator_self_le H)).trans e
   have hCN : Subgroup.centralizer (N : Set ↥H) = ⊥ := by
     rw [eq_bot_iff]
     intro h hh
     rw [Subgroup.mem_centralizer_iff] at hh
     have hmem : (h : G) ∈ H ⊓ Subgroup.centralizer ((⁅H, H⁆ : Subgroup G) : Set G) :=
       ⟨h.2, Subgroup.mem_centralizer_iff.2 fun ω hω =>
-        congrArg Subtype.val (hh ⟨ω, commutator_le_self1412 H hω⟩ hω)⟩
+        congrArg Subtype.val (hh ⟨ω, sd_commutator_self_le H hω⟩ hω)⟩
     rw [hC, Subgroup.mem_bot] at hmem
     exact Subtype.ext hmem
   obtain ⟨Φ, hΦ⟩ := exists_mulEquiv_pgl2_of_normal1412 hp5 N e' hCN hcard
   refine ⟨Φ, fun ω => ?_⟩
-  have h1 := hΦ ((Subgroup.subgroupOfEquivOfLe (commutator_le_self1412 H)).symm ω)
-  have h2 : ((Subgroup.subgroupOfEquivOfLe (commutator_le_self1412 H)).symm ω : ↥H) =
-      Subgroup.inclusion (commutator_le_self1412 H) ω := rfl
-  have h3 : e' ((Subgroup.subgroupOfEquivOfLe (commutator_le_self1412 H)).symm ω) = e ω := by
+  have h1 := hΦ ((Subgroup.subgroupOfEquivOfLe (sd_commutator_self_le H)).symm ω)
+  have h2 : ((Subgroup.subgroupOfEquivOfLe (sd_commutator_self_le H)).symm ω : ↥H) =
+      Subgroup.inclusion (sd_commutator_self_le H) ω := rfl
+  have h3 : e' ((Subgroup.subgroupOfEquivOfLe (sd_commutator_self_le H)).symm ω) = e ω := by
     simp only [e', MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
   rw [h2, h3] at h1
   exact h1
@@ -132,7 +119,7 @@ section Engine
 omit [Fact (Nat.Prime p)] [Finite G] in
 private theorem mem_commutator_iff_Φ_mem_range1412
     (e : ↥⁅H, H⁆ ≃* PSL2 (ZMod p)) (Φ : ↥H ≃* PGL2 (ZMod p))
-    (hΦ : ∀ ω : ↥⁅H, H⁆, Φ (Subgroup.inclusion (commutator_le_self1412 H) ω) = toPGL (e ω))
+    (hΦ : ∀ ω : ↥⁅H, H⁆, Φ (Subgroup.inclusion (sd_commutator_self_le H) ω) = toPGL (e ω))
     (x : ↥H) : (x : G) ∈ ⁅H, H⁆ ↔ Φ x ∈ (toPGL : PSL2 (ZMod p) →* PGL2 (ZMod p)).range := by
   constructor
   · intro hx
@@ -140,7 +127,7 @@ private theorem mem_commutator_iff_Φ_mem_range1412
     rw [← hΦ ⟨x, hx⟩]
     rfl
   · rintro ⟨y, hy⟩
-    have h1 : Φ (Subgroup.inclusion (commutator_le_self1412 H) (e.symm y)) = Φ x := by
+    have h1 : Φ (Subgroup.inclusion (sd_commutator_self_le H) (e.symm y)) = Φ x := by
       rw [hΦ, MulEquiv.apply_symm_apply, hy]
     have h2 := Φ.injective h1
     rw [← h2]
@@ -149,19 +136,19 @@ private theorem mem_commutator_iff_Φ_mem_range1412
 omit [Fact (Nat.Prime p)] [Finite G] in
 private theorem exists_word_of_conj_inv1412
     (e : ↥⁅H, H⁆ ≃* PSL2 (ZMod p)) (Φ : ↥H ≃* PGL2 (ZMod p))
-    (hΦ : ∀ ω : ↥⁅H, H⁆, Φ (Subgroup.inclusion (commutator_le_self1412 H) ω) = toPGL (e ω))
+    (hΦ : ∀ ω : ↥⁅H, H⁆, Φ (Subgroup.inclusion (sd_commutator_self_le H) ω) = toPGL (e ω))
     {x : G} (hxH : x ∈ H) (hx2 : x * x = 1) {y : PSL2 (ZMod p)} (hy : Odd (orderOf y))
     (hxy : Φ ⟨x, hxH⟩ * toPGL y * (Φ ⟨x, hxH⟩)⁻¹ = (toPGL y)⁻¹) :
     ∃ g ∈ H, orderOf (x * g * x * g⁻¹) = orderOf y := by
   set ω : ↥⁅H, H⁆ := e.symm y with hω
-  have h1 : (⟨x, hxH⟩ : ↥H) * Subgroup.inclusion (commutator_le_self1412 H) ω *
-      (⟨x, hxH⟩ : ↥H)⁻¹ = (Subgroup.inclusion (commutator_le_self1412 H) ω)⁻¹ := by
+  have h1 : (⟨x, hxH⟩ : ↥H) * Subgroup.inclusion (sd_commutator_self_le H) ω *
+      (⟨x, hxH⟩ : ↥H)⁻¹ = (Subgroup.inclusion (sd_commutator_self_le H) ω)⁻¹ := by
     apply Φ.injective
     rw [map_mul, map_mul, map_inv, map_inv, hΦ ω, hω, MulEquiv.apply_symm_apply, hxy]
   have h1G : x * (ω : G) * x⁻¹ = (ω : G)⁻¹ := congrArg Subtype.val h1
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   rw [hxinv] at h1G
-  refine ⟨(ω : G), commutator_le_self1412 H ω.2, ?_⟩
+  refine ⟨(ω : G), sd_commutator_self_le H ω.2, ?_⟩
   have h2 : x * (ω : G) * x * (ω : G)⁻¹ = ((ω : G) ^ 2)⁻¹ := by
     rw [h1G, pow_two, mul_inv_rev]
   have hord : orderOf (ω : G) = orderOf y := by
@@ -291,7 +278,7 @@ private theorem exists_inv_order_five1412 {g : PGL2 (ZMod 5)}
   have hw : wPGL1412 (ZMod 5) ∈ commutator (PGL2 (ZMod 5)) := by
     rw [hcomm, wPGL1412_mem_range_iff]
     exact ⟨2, by decide⟩
-  obtain ⟨a, -, ha⟩ := pgl2_inner_involutions_conjugate hF h3 hw
+  obtain ⟨a, -, ha⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hF h3 hw
     (isInvolution_wPGL1412 (by decide)) (hcomm ▸ hgJ) hg
   exact exists_inv_order_eq_of_isConj_wPGL1412 (isConj_iff.mpr ⟨a, ha⟩)
 
@@ -358,8 +345,6 @@ private theorem exists_odd_prime_pow_dvd1412 {n : ℕ} (hn : Odd n) (h5 : 5 ≤ 
     exact ⟨t, by rw [hm, ht]; ring⟩
 
 end Fusion
-
-private instance factPrimeTwo1412 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private def fibGL1412 : GL (Fin 2) (ZMod 7) :=
   ⟨!![0, 1; 1, 1], !![-1, 1; 1, 0], by decide, by decide⟩
@@ -543,22 +528,6 @@ private theorem exists_conj_closure_eq1412 {G : Type} [Group G] {Ω : Subgroup G
   rw [himg, hfe] at h2
   exact h2
 
-private theorem exists_ne_of_two_lt_card1412 {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y}
-    (a : Y) (h : 2 < Nat.card N) : ∃ x ∈ N, x ≠ 1 ∧ x ≠ a := by
-  by_contra hall
-  push Not at hall
-  have hsub : (N : Set Y) ⊆ {1, a} := by
-    intro x hx
-    by_cases hx1 : x = 1
-    · exact Or.inl hx1
-    · exact Or.inr (hall x hx hx1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq] at h
-  have h2 : ({1, a} : Set Y).ncard ≤ 2 := by
-    have := Set.ncard_insert_le 1 ({a} : Set Y)
-    rwa [Set.ncard_singleton] at this
-  omega
-
 private theorem exists_ne_one_mem_range1412 {G : Type} [Group G] [Finite G] {p : ℕ}
     {H : Subgroup G}
     (Φ : ↥H ≃* PGL2 (ZMod p)) {E : Subgroup G} (hEH : E ≤ H) (hE : Sec3.IsElemTwo E)
@@ -568,8 +537,8 @@ private theorem exists_ne_one_mem_range1412 {G : Type} [Group G] [Finite G] {p :
       Φ ⟨x, hEH hx⟩ ∈ (toPGL : PSL2 (ZMod p) →* PGL2 (ZMod p)).range := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨a, haE, ha1, -⟩ := exists_ne_of_two_lt_card1412 (N := E) (1 : G) (by omega)
-  obtain ⟨b, hbE, hb1, hba⟩ := exists_ne_of_two_lt_card1412 (N := E) a (by omega)
+  obtain ⟨a, haE, ha1, -⟩ := exists_ne_of_two_lt_card (N := E) (1 : G) (by omega)
+  obtain ⟨b, hbE, hb1, hba⟩ := exists_ne_of_two_lt_card (N := E) a (by omega)
   have hab : a * b ∈ E := E.mul_mem haE hbE
   have hab1 : a * b ≠ 1 := by
     intro h
@@ -624,7 +593,7 @@ theorem words_four_group1412 {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
     CFSG.GorensteinWalter.pgl2_psl2Range_index_eq_two (ZMod p) (isOddPrimePower_zmod1412 hp5)
   by_cases hp11 : 11 ≤ p
   · left
-    obtain ⟨x, hxE, hx1, -⟩ := exists_ne_of_two_lt_card1412 (N := E) (1 : G) (by omega)
+    obtain ⟨x, hxE, hx1, -⟩ := exists_ne_of_two_lt_card (N := E) (1 : G) (by omega)
     have hxH := hEH hxE
     obtain ⟨y, n, hyn, hodd, h5, hxy⟩ := exists_inv_odd_order_large1412 hp11
       (isInvolution_Φ1412 Φ hxH (hx2 x hxE) hx1)
@@ -652,9 +621,9 @@ theorem words_four_group1412 {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
           rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, orderOf_mk_fibGL1412]
         · obtain ⟨g₁, hg₁, g₂, hg₂, hcl⟩ :=
             exists_conj_closure_eq1412 e (hEΩ hxE) (hx2 x hxE) hx1
-          exact ⟨g₁, commutator_le_self1412 H hg₁, g₂, commutator_le_self1412 H hg₂, hcl⟩
+          exact ⟨g₁, sd_commutator_self_le H hg₁, g₂, sd_commutator_self_le H hg₂, hcl⟩
       · left
-        obtain ⟨x, hxE, hxΩ⟩ := IsConcreteLE.not_le_iff_exists.1 hEΩ
+        obtain ⟨x, hxE, hxΩ⟩ := not_le_iff_exists_mem_notMem.1 hEΩ
         have hxH := hEH hxE
         have hx1 : x ≠ 1 := fun h => hxΩ (h ▸ (⁅H, H⁆).one_mem)
         have hxJ : Φ ⟨x, hxH⟩ ∉ (Matrix.ProjectiveSpecialLinearGroup.toPGL :

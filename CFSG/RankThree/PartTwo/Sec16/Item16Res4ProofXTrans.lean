@@ -13,6 +13,10 @@ import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.RankThree.PartTwo.Sec16.Item169GeneralDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -45,7 +49,7 @@ theorem eq_bot_of_le_L (hK : KS163XTransInv) {A : Subgroup G} {c : G} {L : Subgr
     rw [hAb, hπ, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEab : CFSG.Assembly.IsElemAbelian 3 Ab :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π _
-      (isElemAbelian_subgroupOf hD.isElemAbelian)
+      (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hD.isElemAbelian)
   set Ub := (U.subgroupOf L).map π with hUb
   have hUb2 : IsPGroup 2 Ub := (hU2.comap_subtype (K := L)).map π
   have hAbU : Ab ≤ Subgroup.normalizer (Ub : Set (↥L ⧸ θ)) := by
@@ -85,7 +89,7 @@ theorem le_centralizer_A (hK : KS163XTransInv) {A : Subgroup G} {c : G} {L : Sub
     centralizer_le_normalizer_of_three_dvd h.toSec14Std h3
   have hSL : S ⊓ L = ⊥ :=
     eq_bot_of_le_L hK hD hn1 hiso hmod hθ1 h9 inf_le_right (hS2.to_le inf_le_left)
-      (Proof169.le_normalizer_inf hAS hD.le_normalizer)
+      (le_normalizer_inf' hAS hD.le_normalizer)
   have hAC : A ≤ Subgroup.centralizer (S : Set G) := by
     rw [hAc]
     refine sup_le ?_ ?_
@@ -108,13 +112,6 @@ theorem le_centralizer_A (hK : KS163XTransInv) {A : Subgroup G} {c : G} {L : Sub
         _ = b * s := by rw [hz, one_mul]
   exact Subgroup.le_centralizer_iff.mp hAC
 
-omit [Finite G] in
-theorem map_subtype_map_conj (X : Subgroup G) (P : Subgroup X) (x : X) :
-    (P.map (MulAut.conj x).toMonoidHom).map X.subtype =
-      (P.map X.subtype).map (MulAut.conj (x : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem exists_conj_of_max {X S T : Subgroup G} {p : ℕ} [Fact p.Prime] (hSX : S ≤ X)
     (hTX : T ≤ X) (hS : IsPGroup p S) (hT : IsPGroup p T)
     (hSmax : ∀ P : Subgroup G, IsPGroup p P → S ≤ P → P ≤ X → P = S)
@@ -135,7 +132,7 @@ theorem exists_conj_of_max {X S T : Subgroup G} {p : ℕ} [Fact p.Prime] (hSX : 
   have hQ : (Q : Subgroup X) = (P : Subgroup X).map (MulAut.conj x).toMonoidHom := by
     rw [← hx, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
     rfl
-  rw [← hQT, ← hPS, hQ, map_subtype_map_conj]
+  rw [← hQT, ← hPS, hQ, EvenSporadicStandard.Induction.Junction.map_subtype_conj]
 
 end Proof163XTrans
 
@@ -163,7 +160,7 @@ theorem step163XTransH_of
   have hac : Subgroup.zpowers a = Subgroup.zpowers c := by
     rw [hΩ] at ha
     exact ha
-  rw [centralizer_singleton_eq_of_zpowers_eq hac]
+  rw [centralizer_eq_of_zpowers_eq hac]
   have hA3elts : ∀ y ∈ Subgroup.centralizer (A : Set G), y ^ 3 = 1 → y ∈ A := by
     intro y hy hy3
     exact Sec15.mem_of_mem_partTwoF hD.mem_partTwoF hy3 fun x hx =>
@@ -206,7 +203,7 @@ theorem step163XTransH_of
         (Nat.prime_three.dvd_of_dvd_pow h3)
       omega
     have hPQ : P ∈ scriptQ A (lB A) := mem_scriptQ_of_concl142 (h142 G A c L h)
-      h.zpowers_mem_omegaA ⟨hPc.trans (centralizer_singleton_le_normalizer_zpowers c),
+      h.zpowers_mem_omegaA ⟨hPc.trans (ggCentralizer_le_normalizer_zpowers c),
         (isPiSubgroup_piCompl_iff Nat.prime_three P).mpr hP3, hAP⟩
     have hPmem : P ∈ scriptQPi A (lB A) (Subgroup.centralizer ({c} : Set G)) (piOf 2) :=
       ⟨⟨hPQ, hPc⟩, (isPiSubgroup_piOf_iff Nat.prime_two P).mpr hP2⟩
@@ -226,31 +223,13 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
 variable {K : Type} [Field K] {π : Bool} {f : ℕ}
 
-theorem eq_one_of_pow_two_pow_eq_one [CharP K 2] {a : K} {k : ℕ} (h : a ^ 2 ^ k = 1) : a = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h0 : (a - 1) ^ 2 ^ k = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero _ two_ne_zero) |>.mp h0)
-
-theorem charP_two (hK : PiField π 2 f K) : CharP K 2 := by
-  have := hK.finite
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ := Fintype.ofFinite K
-  have hc := hK.card
-  rw [Nat.card_eq_fintype_card] at hc
-  cases π
-  · exact charP_of_card_eq_prime_pow (f := 2 * f) (by
-      rw [hc]
-      change (2 ^ f) ^ 2 = 2 ^ (2 * f)
-      rw [← pow_mul, mul_comm])
-  · exact charP_of_card_eq_prime_pow (f := f) hc
-
 theorem eq_one_of_commute_two (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f))
     (h9 : ¬ 9 ∣ Nat.card K - 1) {w x : ProjGenLinGroup (Fin 3) K}
     (hwS : w ∈ projImage (slPi π 3 (2 ^ f) K)) (hxS : x ∈ projImage (slPi π 3 (2 ^ f) K))
     (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) {k : ℕ} (hxk : x ^ 2 ^ k = 1) (hwx : w * x = x * w) :
     x = 1 := by
   have := hK.finite
-  have : CharP K 2 := charP_two hK
+  have : CharP K 2 := Sec8.LangTwisted3Proof.charP_two_of_piField hK
   have hπ : π = false → UnitaryFieldData 2 f K := fun h => by subst h; exact hK.unitary
   have h3 : (3 : K) ≠ 0 := hK.three_ne_zero hq
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
@@ -271,7 +250,7 @@ theorem eq_one_of_commute_two (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f))
       rw [zero_smul] at hc
       rw [hc, det_zero] at hdet
       exact zero_ne_one hdet
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
   have hy3m : (y : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hy3, Units.val_one]
   have hsy : s * y = y * s :=
@@ -297,7 +276,7 @@ theorem eq_one_of_commute_two (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f))
     intro i
     have h := congrFun (congrFun hMm i) i
     rw [hMdiag, diagonal_pow, diagonal_apply_eq, Matrix.one_apply_eq] at h
-    exact eq_one_of_pow_two_pow_eq_one h
+    exact eq_one_of_pow_two_pow h
   have hM1 : M = 1 := by
     rw [hMdiag]
     ext i j
@@ -317,7 +296,7 @@ end Proof163XInv
 open Proof163XInv in
 theorem ks163XTransInv : KS163XTransInv := by
   intro X _ _ m hm1 hiso hmod D hDE hD9 T hT2 hDT
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hm1 hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hm1 hiso
   have h9K := not_nine_dvd_card_sub_one hK hmod
   have key : ∀ e : X, e ^ 3 = 1 → e ≠ 1 → ∀ t : X, ∀ k : ℕ, t ^ 2 ^ k = 1 → e * t = t * e →
       t = 1 := by

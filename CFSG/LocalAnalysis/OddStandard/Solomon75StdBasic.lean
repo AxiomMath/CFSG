@@ -14,37 +14,6 @@ open Subgroup CFSG.Open CFSG.GH74.GLS
 
 section Cyclic
 
-theorem eq_of_orderOf_two_of_isCyclic {P : Type} [Group P] [Finite P] [IsCyclic P] {a b : P}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have : Fintype P := Fintype.ofFinite P
-  by_contra hab
-  have ha1 : a ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at ha
-    omega
-  have hb1 : b ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hb
-    omega
-  have hsq : ∀ x : P, orderOf x = 2 → x ^ 2 = 1 := fun x hx => by
-    rw [← hx]
-    exact pow_orderOf_eq_one x
-  have hle := IsCyclic.card_pow_eq_one_le (α := P) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset P) ⊆ Finset.univ.filter (fun x : P => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · simp
-    · exact hsq _ ha
-    · exact hsq _ hb
-  have h3 : ({1, a, b} : Finset P).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp [ha1.symm, hb1.symm]
-  have := Finset.card_le_card hsub
-  omega
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem eq_of_involution_of_cyclic_sylow {H : Subgroup G}
@@ -71,7 +40,7 @@ theorem eq_of_involution_of_cyclic_sylow {H : Subgroup G}
   have hPc : IsCyclic (P : Subgroup H) := by
     have e := P.equiv S
     exact isCyclic_of_surjective (e.symm : (S : Subgroup H) →* (P : Subgroup H)) e.symm.surjective
-  have := eq_of_orderOf_two_of_isCyclic (P := (P : Subgroup H)) (a := ⟨x', hx'P⟩)
+  have := eq_of_orderOf_eq_two_of_cyclic (P := (P : Subgroup H)) (a := ⟨x', hx'P⟩)
     (b := ⟨z', hz'P⟩) (by rw [Subgroup.orderOf_mk]; exact hx')
     (by rw [Subgroup.orderOf_mk]; exact hz')
   exact congrArg (fun w : (P : Subgroup H) => ((w : H) : G)) this
@@ -201,7 +170,7 @@ noncomputable def quotEquiv (h : StdSetup G L n z) : ↥L ≃* ↥L ⧸ CFSG.pPr
 
 theorem cover_quot (h : StdSetup G L n z) :
     IsDoubleCoverOfAlt (↥L ⧸ CFSG.pPrimeCore 2 ↥L) n :=
-  isDoubleCoverOfAlt_congr' h.quotEquiv h.cover
+  TwoThin.isDoubleCoverOfAlt_of_mulEquiv h.quotEquiv h.cover
 
 noncomputable def model (h : StdSetup G L n z) : AhatModel G n L :=
   AhatModel.ofCover h.cover_quot

@@ -17,6 +17,6 @@ theorem false_of_exc_cross_reeF4 {X : Type} [Group X] [Finite X] {K R T : Subgro
     (e : Nonempty (↥K ≃* (CFSGIndex.lie ⟨LieTypeIndex.reeF4 m, hv⟩).Group)) : False := by
   obtain ⟨e⟩ := e
   exact false_of_E27_rankLE2 h hz
-    (RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_three_cat_reeF4 hv))
+    (Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_three_cat_reeF4 hv))
 
 end CFSG.HardMathSupport.Curtis.UnitaryLevi

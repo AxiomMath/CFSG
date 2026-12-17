@@ -31,13 +31,13 @@ theorem relIndex_bSub_le_relIndex_centralizer_at (h32 : S32) (h : PUHyp M T L)
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hu
   have hδ' : δ = g • (g⁻¹ • δ) := by rw [smul_inv_smul]
   rw [hδ']
-  have hδ₁M : IsMVtx _ (g⁻¹ • δ) := (isMVtx_smul _ g⁻¹ _).2 hδM
+  have hδ₁M : IsMVtx _ (g⁻¹ • δ) := (PU.isMVtx_smul _ g⁻¹ _).2 hδM
   have hd₁ : (puAmalgam h.le).treeGraph.dist (baseA _) (g⁻¹ • δ) = 2 := by
-    have := dist_smul _ g⁻¹ (g • baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ g⁻¹ (g • baseA (puAmalgam h.le)) δ
     rw [inv_smul_smul] at this
     rw [this, hd]
   have h1 := relIndex_bSub_le_relIndex_centralizer h32 h hb hδ₁M hd₁
-  rw [S5B.bSub_smul h.le hLn, S5B.uSub_smul h.le hLn, qv_smul, PU.centralizer_map_mulEquiv,
+  rw [S5B.bSub_smul h.le hLn, S5B.uSub_smul h.le hLn, qv_smul, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
   exact h1
@@ -68,8 +68,8 @@ theorem relIndex_centralizer_le_of_le (h : PUHyp M T L) {u : Vtx (puAmalgam h.le
   have hadj : (puAmalgam h.le).treeGraph.Adj (g • baseA (puAmalgam h.le))
       (g • baseB (puAmalgam h.le)) := (adj_smul _ g _ _).2 (adj_baseA_baseB _)
   have hη : ¬ IsMVtx _ (g • baseB (puAmalgam h.le)) := by
-    rw [isMVtx_smul]
-    exact not_isMVtx_baseB _
+    rw [PU.isMVtx_smul]
+    exact PU.not_isMVtx_baseB _
   have : Finite ↥(Qv (puAmalgam h.le) (g • baseB (puAmalgam h.le))) :=
     finite_qv _ h.hyp20 hη
   have hUs : S5.uSub h.le L (g • baseA (puAmalgam h.le)) ≤ Qv _ (g • baseB (puAmalgam h.le)) :=
@@ -95,7 +95,7 @@ theorem false_of_not_large (h32 : S32) (h58 : S5B.S58) (hn : S5B.S512Nat) (h310m
   obtain ⟨hc, -, hcμ, hmid, ⟨y, hy, hμy⟩, hc₂', hc₂, hmid₂', hmid₂, ⟨y', hy', hμ₂y⟩⟩ :=
     S512N.chain_geo h hb4 hch
   set δ := geo _ (baseA (puAmalgam h.le)) α' 2 with hδ
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hα' : IsMVtx _ α' := hc.isMVtx_right _ hyp
   have hδM : IsMVtx _ δ := isMVtx_geo_two _ hyp hb0 hc
   have hμ₁M : IsMVtx _ μ₁ := hcμ.1
@@ -107,11 +107,11 @@ theorem false_of_not_large (h32 : S32) (h58 : S5B.S58) (hn : S5B.S512Nat) (h310m
   have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
   have hy'μ : y' • μ₁ = μ₁ := (mem_stab _).1 hy'
   have hdμ₁ : (puAmalgam h.le).treeGraph.dist (baseA _) μ₁ = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) δ
     rw [hyα] at this
     rw [hμy, this, hdδ]
   have hdμ₁μ₂ : (puAmalgam h.le).treeGraph.dist μ₁ μ₂ = 2 := by
-    have := dist_smul _ y' μ₁ (baseA (puAmalgam h.le))
+    have := PU.dist_smul _ y' μ₁ (baseA (puAmalgam h.le))
     rw [hy'μ] at this
     rw [hμ₂y, this, tdist_comm, hdμ₁]
   have hsmμ₁α : ¬ Large h k μ₁ (baseA _) := by

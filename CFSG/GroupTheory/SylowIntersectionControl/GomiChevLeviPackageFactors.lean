@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevLeviPackageCore
 import CFSG.GroupTheory.CommutatorPreimageCenter
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevCentralQuotient
 import CFSG.GH74.BNPair.Lemma3013
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,12 +16,6 @@ open CFSG.Open CFSG.ABGLocalTools CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModule
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {L U P D M : Subgroup G} {ℳ : Set (Subgroup G)}
-
-private theorem relIndex_sup_eq_of_le_normalizer {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
 
 theorem IsGomiLeviPackage.le_normalizer_sup (h : IsGomiLeviPackage L U P ℳ)
     (hD : IsGomiLeviCore P D) (hM : M ∈ ℳ) : P ≤ normalizer ((D ⊔ M : Subgroup G) : Set G) := by
@@ -122,7 +118,7 @@ theorem IsGomiLeviPackage.two_dvd_relIndex [Finite G] (h : IsGomiLeviPackage L U
     (hD : IsGomiLeviCore P D) (hM : M ∈ ℳ) : 2 ∣ D.relIndex (D ⊔ M) := by
   have hMN : M ≤ Subgroup.normalizer (D : Set G) := (h.le_parabolic M hM).trans hD.le_normalizer
   have hrel : D.relIndex (D ⊔ M) = (D ⊓ M).relIndex M := by
-    rw [sup_comm, relIndex_sup_eq_of_le_normalizer hMN, Subgroup.inf_relIndex_right]
+    rw [sup_comm, relIndex_sup_right_of_le_normalizer hMN, Subgroup.inf_relIndex_right]
   have hcenter : ((center ↥M).map M.subtype).relIndex M = (center ↥M).index := by
     change (((center ↥M).map M.subtype).subgroupOf M).index = (center ↥M).index
     rw [← Subgroup.comap_subtype,

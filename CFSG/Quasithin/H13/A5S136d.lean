@@ -22,7 +22,7 @@ theorem hypF98_G1 (h1323 : Input1323Two) (h1336 : Input1336)
   toHypF91 := S.hypF91 h1323 (S.G1_mem_Hz h1336)
   weak_f := fun g hg => by
     by_cases hgN : g ∈ Subgroup.normalizer (V : Set G)
-    · rw [conjSub_self_of_mem (Subgroup.inv_mem _ hgN),
+    · rw [zl_conjSub_eq (Subgroup.inv_mem _ hgN),
         Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x hx
       rw [Subgroup.mem_centralizer_iff]

@@ -23,7 +23,7 @@ theorem torusSU_le_unitarySU (h : UnitaryFieldData ℓ f K) (hpq : p ∣ ℓ ^ f
   · rw [diagU_val, Matrix.diagonal_map (map_zero h.bar), Matrix.diagonal_transpose,
       Matrix.diagonal_mul_diagonal]
     have : (fun i => h.bar (d i : K) * (d i : K)) = fun _ => 1 := funext fun i =>
-      bar_eq_inv_of_pow_eq_one h hpq (by
+      GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq (by
         have := congrArg (fun u : Kˣ => (u : K)) (hd1 i)
         simpa using this)
     rw [this, Matrix.diagonal_one]

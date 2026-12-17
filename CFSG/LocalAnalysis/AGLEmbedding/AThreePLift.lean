@@ -2,37 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Equiv Equiv.Perm
-
-theorem exists_injective_pi_alternatingGroup {k m n : ℕ} (h : k * m ≤ n) :
-    ∃ φ : (Fin k → alternatingGroup (Fin m)) →* alternatingGroup (Fin n),
-      Function.Injective φ := by
-  classical
-  let ψ : (Fin k → Perm (Fin m)) →* Perm (Fin k × Fin m) :=
-    { toFun := fun σ => Equiv.prodCongrRight σ
-      map_one' := Equiv.ext fun _ => rfl
-      map_mul' := fun _ _ => Equiv.ext fun _ => rfl }
-  have hψ : Function.Injective ψ := fun σ τ hστ => funext fun a => Equiv.ext fun b => by
-    have := congrArg (fun f : Perm (Fin k × Fin m) => (f (a, b)).2) hστ
-    simpa [ψ] using this
-  obtain ⟨ι⟩ : Nonempty (Fin k × Fin m ↪ Fin n) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using h)
-  let χ : (Fin k → alternatingGroup (Fin m)) →* Perm (Fin n) :=
-    (viaEmbeddingHom ι).comp (ψ.comp ((alternatingGroup (Fin m)).subtype.compLeft (Fin k)))
-  have hχ : ∀ x, χ x ∈ alternatingGroup (Fin n) := fun x => by
-    rw [mem_alternatingGroup]
-    simp only [χ, MonoidHom.comp_apply, viaEmbeddingHom_apply, viaEmbedding, sign_extendDomain]
-    change sign (Equiv.prodCongrRight _) = 1
-    rw [sign_prodCongrRight]
-    exact Finset.prod_eq_one fun i _ => (x i).2
-  refine ⟨χ.codRestrict _ hχ, (MonoidHom.injective_codRestrict _ _ _).mpr ?_⟩
-  refine (viaEmbeddingHom_injective ι).comp (hψ.comp fun x y hxy => funext fun i => ?_)
-  exact Subtype.ext (congrFun hxy i)
 
 theorem alternatingGroup_three_comm (a b : alternatingGroup (Fin 3)) : a * b = b * a :=
   (alternatingGroup.isMulCommutative_of_card_le_three (by simp)).is_comm.comm a b
@@ -56,17 +32,6 @@ theorem isPGroup_range_rank {V X : Type*} [Group V] [Finite V] [Group X] [Finite
   rw [← Group.rank_congr (MonoidHom.ofInjective hφ)]
   exact rank_eq_of_elementary hq hcomm hexp hcard
 
-theorem isElemAbelian_range_of_comm {V X : Type*} [Group V] [Group X] {q : ℕ} (φ : V →* X)
-    (hcomm : ∀ a b : V, a * b = b * a) (hexp : ∀ a : V, a ^ q = 1) :
-    IsElemAbelian q φ.range := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, a, rfl⟩ := x
-    obtain ⟨_, b, rfl⟩ := y
-    simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul, hcomm]
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, hexp, map_one]
-
 theorem exists_injective_of_center_eq_bot {X : Type*} [Group X] {K : Subgroup X} {n : ℕ}
     (hZ : Subgroup.center K = ⊥)
     (he : Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin n))) :
@@ -79,22 +44,13 @@ theorem exists_injective_of_center_eq_bot {X : Type*} [Group X] {K : Subgroup X}
 theorem exists_rank_seven {X : Type*} [Group X] [Finite X] {p : ℕ} (hp7 : 7 ≤ p)
     {ι : alternatingGroup (Fin (3 * p)) →* X} (hι : Function.Injective ι) :
     ∃ Y : Subgroup X, IsPGroup 3 Y ∧ Group.rank Y = 7 := by
-  obtain ⟨φ, hφ⟩ := exists_injective_pi_alternatingGroup (k := 7) (m := 3) (n := 3 * p)
+  obtain ⟨φ, hφ⟩ := exists_injective_pi_alt (k := 7) (m := 3) (n := 3 * p)
     (by omega)
   exact ⟨_, isPGroup_range_rank Nat.prime_three (φ := ι.comp φ) (hι.comp hφ)
     (fun a b => funext fun i => alternatingGroup_three_comm (a i) (b i))
     (fun a => funext fun i => alternatingGroup_three_pow (a i))
     (by rw [Nat.card_fun, natCard_alternatingGroup_three, Nat.card_eq_fintype_card,
       Fintype.card_fin])⟩
-
-theorem prime_dvd_natCard_alternatingGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p ∣ Nat.card (alternatingGroup (Fin p)) := by
-  have : Nontrivial (Fin p) := Fin.nontrivial_iff_two_le.mpr hp.two_le
-  have h3 : 2 ≤ p - 1 := by have := hp.two_le; omega
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  apply Nat.dvd_div_of_mul_dvd
-  rw [← Nat.mul_factorial_pred hp.ne_zero, mul_comm 2 p]
-  exact Nat.mul_dvd_mul_left p (Nat.dvd_factorial two_pos h3)
 
 theorem exists_rank_six_le {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     (hp7 : 7 ≤ p) {ι : alternatingGroup (Fin (3 * p)) →* X} (hι : Function.Injective ι)
@@ -103,9 +59,9 @@ theorem exists_rank_six_le {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Pr
       ∀ F : Subgroup X, F ≤ E → F.relIndex E = p → Subgroup.centralizer (F : Set X) ≤ X₀) :
     ∃ Y : Subgroup X, Y ≤ X₀ ∧ IsPGroup 3 Y ∧ Group.rank Y = 6 := by
   have hp : p.Prime := Fact.out
-  obtain ⟨Ψ₁, hΨ₁⟩ := exists_injective_pi_alternatingGroup (k := 3) (m := p) (n := 3 * p) le_rfl
+  obtain ⟨Ψ₁, hΨ₁⟩ := exists_injective_pi_alt (k := 3) (m := p) (n := 3 * p) le_rfl
   obtain ⟨c, hc⟩ :=
-    exists_prime_orderOf_dvd_card' p (prime_dvd_natCard_alternatingGroup hp (by omega))
+    exists_prime_orderOf_dvd_card' p (qsAlt_prime_dvd_card hp (by omega))
   set C : Subgroup (alternatingGroup (Fin p)) := Subgroup.zpowers c
   have hCcard : Nat.card C = p := by rw [Nat.card_zpowers, hc]
   have hCcomm : ∀ x y : C, x * y = y * x := (Subgroup.zpowers_isMulCommutative c).is_comm.comm
@@ -132,7 +88,7 @@ theorem exists_rank_six_le {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Pr
     have hx : (ι.comp Ψ₁).comp j x ∈ (S : Subgroup X) := hS ⟨x, rfl⟩
     rw [← hg, Sylow.coe_subgroup_smul]
     exact Subgroup.smul_mem_pointwise_smul _ (MulAut.conj g) _ hx
-  have hEel : IsElemAbelian p ψ.range := isElemAbelian_range_of_comm ψ hjcomm hjexp
+  have hEel : IsElemAbelian p ψ.range := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.isElemAbelian_range_of_comm' ψ hjcomm hjexp
   have hEcard : Nat.card ψ.range = p ^ 3 :=
     (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm.trans hcard3
   let F : Fin 3 → Subgroup X := fun k => (Pi.evalMonoidHom (fun _ : Fin 3 => C) k).ker.map ψ
@@ -157,7 +113,7 @@ theorem exists_rank_six_le {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Pr
       · simp [hjdef, Pi.mulSingle_eq_of_ne hi]
     change Ψ (j f) * Ψ (Pi.mulSingle k u) = Ψ (Pi.mulSingle k u) * Ψ (j f)
     rw [← map_mul, ← map_mul, hcomm]
-  obtain ⟨ιU, hιU⟩ := exists_injective_pi_alternatingGroup (k := 2) (m := 3) (n := p) (by omega)
+  obtain ⟨ιU, hιU⟩ := exists_injective_pi_alt (k := 2) (m := 3) (n := p) (by omega)
   set χ := Ψ.comp (ιU.compLeft (Fin 3))
   have hχ : Function.Injective χ :=
     hΨ.comp fun x y hxy => funext fun i => hιU (congrFun hxy i)

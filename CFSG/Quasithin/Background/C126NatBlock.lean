@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C126NatSL2
 public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.Background.E2Three
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,14 +16,11 @@ section Family
 
 variable {W : Type*} [CommGroup W]
 
-theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]; rfl
-
 theorem twoPart_card_one_hundred_twenty {Γ : Type*} [Group Γ] (L : Subgroup Γ)
     (h : Nat.card L = 120) : twoPart L = 8 := by
   have h120 : (120 : ℕ) = 2 ^ 3 * 15 := by norm_num
   have h3 : Nat.factorization 120 2 = 3 := by
-    rw [h120, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h120, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
   unfold twoPart

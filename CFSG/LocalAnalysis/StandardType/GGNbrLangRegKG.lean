@@ -64,11 +64,6 @@ theorem ggRegKG_markingAll_of_labelAll_simple {K : Type*} [Group K]
   rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
   exact ⟨hs, hna, θ, hθ, hP' hs hna⟩
 
-theorem ggRegKG_markingAll_and {K : Type*} [Group K] {Q₁ Q₂ : LargeEvenMarkProp K}
-    (h₁ : GGMarkingAll Q₁) (h₂ : GGMarkingAll Q₂) :
-    GGMarkingAll fun lab R _ I F θ => Q₁ lab R I F θ ∧ Q₂ lab R I F θ :=
-  NbrLangTypeA.ggMarkingAll_of_and h₁ h₂ fun _ _ _ _ _ _ a b => ⟨a, b⟩
-
 @[expose] def ggBsAut {G : Type} [Group G] {Bs K : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (K : Set G)) : ↥Bs →* MulAut ↥K :=
   K.normalizerMonoidHom.comp (Subgroup.inclusion hN)
@@ -167,5 +162,16 @@ theorem ggNbrLangRegCore_of_data {G : Type} [Group G] [Finite G] {p : ℕ}
 
 @[expose] def GGNbrLangRest12NonRegLabel (p : ℕ) (lab : LargeEvenLabel) : Prop :=
   GGNbrLangRest12Label p lab ∧ ¬ GGNbrLangRegLabel p lab
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem cuq2c_ggBsAut_apply_coe {G : Type} [Group G] {Bs J : Subgroup G}
+    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) (b : ↥Bs) (j : ↥J) :
+    (((ggBsAut hN b) j : ↥J) : G) = (b : G) * (j : G) * (b : G)⁻¹ :=
+  rfl
 
 end CFSG.StandardType

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CI3Sub
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGSolCI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,8 +29,8 @@ theorem false_of_sl23 (hCI : GSLit.ClassicalInvolutionInput)
     (hNs : Open.IsSubnormal N (centralizer ({a} : Set X) ⊓ centralizer ({z} : Set X)))
     (haN : a ∈ N) (eN : ↥N ⧸ pPrimeCore 2 ↥N ≃* SL(2, ZMod 3)) : False := by
   have hAs := isSubnormal_sup hJt hJa hCJ hzJ hzz hz1 hNs eN
-  have hAC := le_of_open hAs
-  have hNJ : N ≤ normalizer (J : Set X) := (le_of_open hNs).trans (inf_le_left.trans hCJ)
+  have hAC := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hAs
+  have hNJ : N ≤ normalizer (J : Set X) := (LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hNs).trans (inf_le_left.trans hCJ)
   obtain ⟨eA⟩ := nonempty_quotient_sup_equiv hNJ
   let eF : Open.genFittingFStar X ≃* X :=
     (MulEquiv.subgroupCongr (StandardRecognition.genFittingFStar_eq_top_of_isSimpleGroup
@@ -41,7 +42,7 @@ theorem false_of_sl23 (hCI : GSLit.ClassicalInvolutionInput)
     rw [map_mul, map_mul]
     exact h
   have hout := HarrisLit.T1.F3FG.oddLieType_or_m11_of_slTwoThree_fstar hCI hFnonab ha hAC
-    (isSubnormal_of_open hAs) (mem_sup_left haN) (eA.trans eN)
+    (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hAs) (Subgroup.mem_sup_left haN) (eA.trans eN)
   have hcatF : Blueprint.Catalog (Open.genFittingFStar X) := by
     rcases hout with ⟨t, m, q, f, -, -, -, hm⟩ | h
     · exact Blueprint.lieModel_catalog _ t m q f hm
@@ -78,8 +79,8 @@ theorem false_of_sl23_conj (hCI : GSLit.ClassicalInvolutionInput)
     group
   have hCmap : (centralizer ({b} : Set X) ⊓ centralizer ({δ} : Set X)).map φ.toMonoidHom =
       centralizer ({a} : Set X) ⊓ centralizer ({z} : Set X) := by
-    rw [Subgroup.map_inf _ _ _ φ.injective, CatFactsSp4.map_centralizer_singleton,
-      CatFactsSp4.map_centralizer_singleton, hφa, hφb, inf_comm]
+    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_eq,
+      map_centralizer_singleton_eq, hφa, hφb, inf_comm]
   have hN' : Open.IsSubnormal (N.map φ.toMonoidHom)
       (centralizer ({a} : Set X) ⊓ centralizer ({z} : Set X)) := by
     have h1 := Three.open_map φ.toMonoidHom (Three.open_of_isSubnormal hNX hNs)

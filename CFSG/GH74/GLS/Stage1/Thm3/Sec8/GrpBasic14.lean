@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic3
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,19 +19,6 @@ open Subgroup
 section Cent16
 
 variable {G : Type*} [Group G]
-
-theorem Cent16.le_normalizer {A B : Subgroup G} (h : ∀ a ∈ A, ∀ y ∈ B, a * y * a⁻¹ ∈ B) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h a ha x hx
-  · intro hx
-    have h1 := h a⁻¹ (inv_mem ha) _ hx
-    have e : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x := by group
-    rwa [e] at h1
 
 theorem Cent16.comm_mem_inf {A B : Subgroup G} (hA : ∀ b ∈ B, ∀ y ∈ A, b * y * b⁻¹ ∈ A)
     (hB : ∀ a ∈ A, ∀ y ∈ B, a * y * a⁻¹ ∈ B) {a b : G} (ha : a ∈ A) (hb : b ∈ B) :
@@ -74,7 +66,7 @@ theorem Cent16.card_inf_le [Finite G] {Q M U : Subgroup G} {z w : G} (hz2 : z * 
   have hne : Nat.card ↥(Q ⊓ U) ≠ 16 := by
     intro h16
     have hEq : Q ⊓ U = Q := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hq, h16])
-    obtain ⟨g, hgM, hgen⟩ := exists_generator_of_cyclic hc
+    obtain ⟨g, hgM, hgen⟩ := exists_eq_zpowers_of_isCyclic hc
     have hgo : orderOf g = 8 := by rw [← hm, hgen, Nat.card_zpowers]
     have hgQ : g ∈ Q := hM hgM
     have hgU : g ∈ Q ⊓ U := by rw [hEq]; exact hgQ
@@ -87,7 +79,7 @@ theorem Cent16.card_inf_le [Finite G] {Q M U : Subgroup G} {z w : G} (hz2 : z * 
         _ = g * g * w := by rw [hwg]
     have h2 : g * g = ζ := mul_right_cancel (h1.symm.trans hgζ)
     have h3 : ζ * ζ = 1 := by
-      rcases (mem_zpowers_of_sq' hz2).1 hζ with h | h
+      rcases (mem_zpowers_iff_of_mul_self hz2).1 hζ with h | h
       · rw [h, one_mul]
       · rw [h]
         exact hz2
@@ -160,7 +152,7 @@ theorem card_cent_le_sixteen {G : Type*} [Group G] [Finite G] {Q₁ Q₂ M₁ M�
   have hT₂ : Nat.card ↥(Q₂ ⊓ U₂) ≤ 8 :=
     Cent16.card_inf_le hz2 hq₂ hM₂ hc₂ hm₂ hout₂ hw₂ hw₂M (fun g _ hg => ((hU₂ g).1 hg).2)
   have hnT : Q₂ ⊓ U₂ ≤ normalizer ((Q₁ ⊓ U₁ : Subgroup G) : Set G) := by
-    apply Cent16.le_normalizer
+    apply le_normalizer_of_forall_conj
     intro t ht x hx
     have htQ : t ∈ Q₂ := (Subgroup.mem_inf.1 ht).1
     have hxQ : x ∈ Q₁ := (Subgroup.mem_inf.1 hx).1
@@ -176,7 +168,7 @@ theorem card_cent_le_sixteen {G : Type*} [Group G] [Finite G] {Q₁ Q₂ M₁ M�
     have := (Subgroup.one_lt_card_iff_ne_bot _).2 hbot
     omega
   have hK : Nat.card ↥((Q₁ ⊓ U₁) ⊔ (Q₂ ⊓ U₂)) ≤ 32 := by
-    have hprod := card_sup_mul_card_inf' hnT
+    have hprod := Sec4.M.card_sup_mul_card_inf hnT
     have h1 : Nat.card ↥(Q₁ ⊓ U₁) * Nat.card ↥(Q₂ ⊓ U₂) ≤ 8 * 8 := Nat.mul_le_mul hT₁ hT₂
     have h2 := Nat.mul_le_mul_left (Nat.card ↥((Q₁ ⊓ U₁) ⊔ (Q₂ ⊓ U₂))) hI
     omega
@@ -208,15 +200,15 @@ theorem card_cent_le_sixteen {G : Type*} [Group G] [Finite G] {Q₁ Q₂ M₁ M�
       group
     have hcU₁ : c ∈ U₁ := (hU₁ c).2 ⟨hcS, ζ, hζ, hcw₁⟩
     have hcU₂ : c ∈ U₂ := (hU₂ c).2 ⟨hcS, ζ⁻¹, inv_mem hζ, hcw₂⟩
-    obtain ⟨c₁, hc₁Q, c₂, hc₂Q, rfl⟩ := mem_sup_of_le_normalizer' (Cent16.le_normalizer hB₁) hcS
+    obtain ⟨c₁, hc₁Q, c₂, hc₂Q, rfl⟩ := mem_sup_of_normalizer (le_normalizer_of_forall_conj hB₁) hcS
     have hc₁U : c₁ ∈ U₁ := by
       have h1 := mul_mem hcU₁ (inv_mem (hQ₂U₁ c₂ hc₂Q))
       rwa [mul_inv_cancel_right] at h1
     have hc₂U : c₂ ∈ U₂ := by
       have h1 := mul_mem (inv_mem (hQ₁U₂ c₁ hc₁Q)) hcU₂
       rwa [inv_mul_cancel_left] at h1
-    exact mul_mem (mem_sup_left (Subgroup.mem_inf.2 ⟨hc₁Q, hc₁U⟩))
-      (mem_sup_right (Subgroup.mem_inf.2 ⟨hc₂Q, hc₂U⟩))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hc₁Q, hc₁U⟩))
+      (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨hc₂Q, hc₂U⟩))
   have hm₁Q₁ : m₁ ∈ Q₁ := hM₁ hm₁Q
   have hwm : w₁ * m₁⁻¹ * w₁⁻¹ = m₁ := by
     have h1 := (hout₁ w₁ hw₁ hw₁M).2 m₁⁻¹ (inv_mem hm₁Q)
@@ -229,7 +221,7 @@ theorem card_cent_le_sixteen {G : Type*} [Group G] [Finite G] {Q₁ Q₂ M₁ M�
     rw [hm₁c w₂ hw₂]
     group
   have hm₁T : m₁ ∈ (Q₁ ⊓ U₁) ⊔ (Q₂ ⊓ U₂) :=
-    mem_sup_left (Subgroup.mem_inf.2 ⟨hm₁Q₁, (hU₁ m₁).2 ⟨hQ₁S hm₁Q₁, z, mem_zpowers z, hm₁w₁⟩⟩)
+    Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hm₁Q₁, (hU₁ m₁).2 ⟨hQ₁S hm₁Q₁, z, mem_zpowers z, hm₁w₁⟩⟩)
   have hm₁C : m₁ ∉ (Q₁ ⊔ Q₂) ⊓ centralizer ({w₁ * w₂} : Set G) := by
     intro h
     have h1 := (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 h).2) (w₁ * w₂)

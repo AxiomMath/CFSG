@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,9 +26,6 @@ structure Split (β : Q → Q → ZMod 2) (E₁ E₂ : Subgroup Q) : Prop where
   iso₂ : ∀ x ∈ E₂, ∀ y ∈ E₂, β x y = 0
   disj : ∀ x ∈ E₁, x ∈ E₂ → x = 1
   dec : ∀ w : Q, ∃ e ∈ E₁, ∃ e' ∈ E₂, w = e * e'
-
-theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x; decide
 
 variable {β : Q → Q → ZMod 2} {E₁ E₂ : Subgroup Q}
 
@@ -70,7 +69,7 @@ theorem pair_inj' (S : Split β E₁ E₂) {x : Q} (hx : x ∈ E₁) (h : ∀ e 
 theorem pair_ext (S : Split β E₁ E₂) {x y : Q} (hx : x ∈ E₂) (hy : y ∈ E₂)
     (h : ∀ e ∈ E₁, β x e = β y e) : x = y := by
   have h1 : x * y⁻¹ = 1 := S.pair_inj (E₂.mul_mem hx (E₂.inv_mem hy)) fun e he => by
-    rw [S.mul_inv_left, h e he, zmod_two_add_self]
+    rw [S.mul_inv_left, h e he, zmod2_add_self]
   exact mul_inv_eq_one.1 h1
 
 end Split
@@ -124,9 +123,6 @@ theorem phi_eq_zero_iff {g : MulAut Q} {e : Q} : phi g e = 0 ↔ g e = e := by
 theorem phi_eq_one_iff {g : MulAut Q} {e : Q} : phi g e = 1 ↔ g e ≠ e := by
   unfold phi
   split_ifs with h <;> simp [h]
-
-theorem zmod_two_eq_one {b : ZMod 2} (h : b ≠ 0) : b = 1 := by
-  revert b; decide
 
 theorem zmod_two_cases (b : ZMod 2) : b = 0 ∨ b = 1 := by revert b; decide
 
@@ -250,7 +246,7 @@ theorem contra_pair (S : Split β E₁ E₂) {g : MulAut Q} (hg : IsOO β E₁ E
   · have h1 : β (g w) e = β w e := by
       have := hg.iso w e
       rwa [h] at this
-    rw [S.mul_inv_left, h1, zmod_two_add_self, phi_eq_zero_iff.2 h, zero_mul]
+    rw [S.mul_inv_left, h1, zmod2_add_self, phi_eq_zero_iff.2 h, zero_mul]
   · have hge : g e = e * a := (htr e he).resolve_left h
     have h1 : β (g w) a = β w a := by
       have := hg.iso w a
@@ -288,7 +284,7 @@ theorem contra_perp (S : Split β E₁ E₂) {g : MulAut Q} (hg : IsOO β E₁ E
   have h1 : β (g w₀) a = β w₀ a := by
     have := hg.iso w₀ a
     rwa [hga] at this
-  rw [S.mul_inv_left, h1, zmod_two_add_self]
+  rw [S.mul_inv_left, h1, zmod2_add_self]
 
 theorem eq_one_or_eq_of_tr (S : Split β E₁ E₂) {g : MulAut Q} {a w₀ : Q}
     (htr : g w₀ = w₀ ∨ g w₀ = w₀ * a) : g w₀ * w₀⁻¹ = 1 ∨ g w₀ * w₀⁻¹ = a := by

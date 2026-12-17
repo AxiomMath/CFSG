@@ -21,7 +21,7 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
   CFSG.LieType CFSG.LieType.RootSystem CFSG.LieType.CurtisTits CFSG.Timmesfeld
 open CFSG.ClassicalInvolution.RouteD.NonClassical (F4Layer f4Core f4Card_of_layer card_f4Layer_eq
   f4Shape_of_layer)
-open CFSG.ClassicalInvolution.Q3.Q3W (modelFacts_isFundTag noTE6Config3_of_hasLayer3)
+open CFSG.ClassicalInvolution.Q3.Q3W (noTE6Config3_of_hasLayer3)
 open scoped MatrixGroups
 
 set_option linter.unusedSectionVars false
@@ -36,7 +36,7 @@ theorem f4Row3 : F4Row3 := by
       exact (hkc r hr).symm
   have h0' : φ ⟨R₀, hR₀, hk⟩ = none := h0 _ rfl
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hfund' : ModelFacts.IsFundTag t := modelFacts_isFundTag hft
+  have hfund' : ModelFacts.IsFundTag t := Asc77.isFundTag_modelFacts hft
   have hfin : Finite (modelUniv t n 3 1 Nat.prime_three).K :=
     ModelFacts.finite_modelUniv hp2 Nat.prime_three hfund' hadm
   have hcount : Nat.card {S : Subgroup (modelUniv t n 3 1 Nat.prime_three).K //

@@ -1,8 +1,11 @@
 module
 
-public import Certificates.Certificate24530
 public import CFSG.Sporadic.Co1.Cover.Eps
 public import CFSG.Sporadic.Co1.Module.TwoB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1Cover.Bridge24530
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ECoreInputs
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -40,7 +43,7 @@ theorem ncard_fix_epsMask
 theorem epsA_facts :
     orderOf (epsMask eMaskA) = 2 ∧
       {v : Vec24 | co1Act (epsMask eMaskA) v = v}.ncard = 2 ^ 16 := by
-  obtain ⟨h1, h2, -, -⟩ := Certificates.certificate24530
+  obtain ⟨h1, h2, -, -⟩ := CertificateChecks.KernelCo1Cover.ECore.facts24530
   exact ⟨orderOf_eq_of_orderIs (matHom_epsMask eMaskA) (by norm_num) h1,
     (ncard_fix_epsMask h2).1⟩
 
@@ -48,14 +51,14 @@ theorem epsC_facts :
     orderOf (epsMask eMaskC) = 2 ∧
       {v : Vec24 | co1Act (epsMask eMaskC) v = v}.ncard = 2 ^ 12 ∧
       {v : Vec24 | co1Act (epsMask eMaskC) v = v ∧ q₀ v = 1}.ncard = 2048 := by
-  obtain ⟨-, -, h1, h2⟩ := Certificates.certificate24530
+  obtain ⟨-, -, h1, h2⟩ := CertificateChecks.KernelCo1Cover.ECore.facts24530
   exact ⟨orderOf_eq_of_orderIs (matHom_epsMask eMaskC) (by norm_num) h1,
     (ncard_fix_epsMask h2).1, (ncard_fix_epsMask h2).2⟩
 
 theorem isConj_epsA_or_epsC
     {s : NativeSporadic.Co1} (hs : orderOf s = 2) (hB : ¬ CFSG.Monster.GMS.IsCo1TwoB s) :
     IsConj s (epsMask eMaskA) ∨ IsConj s (epsMask eMaskC) := by
-  obtain ⟨sA, sB, sC, hrep, hcls⟩ := CFSG.Monster.GMS.co1_involution_classes
+  obtain ⟨sA, sB, sC, hrep, hcls⟩ := Monster.GMS.S365.co1_classes
   obtain ⟨-, -, -, hfA, hfB, hfC, hqA, hqB, hqC, -⟩ := hrep
   obtain ⟨hoA, hfixA⟩ := epsA_facts
   obtain ⟨hoC, hfixC, hqC'⟩ := epsC_facts
@@ -95,7 +98,7 @@ theorem isConj_epsA_or_epsC
     refine ⟨hs, c1.trans hfB, fun v hv => ?_⟩
     by_contra hq
     have h1 : q₀ v = 1 := by
-      rcases CFSG.Sporadic.Co1.Cover.zmod2_cases (q₀ v) with h0 | h1
+      rcases CFSG.zmod2_cases (q₀ v) with h0 | h1
       · exact absurd h0 hq
       · exact h1
     have hmem : v ∈ {v : Fin 24 → ZMod 2 | co1Act s v = v ∧ q₀ v = 1} := ⟨hv, h1⟩

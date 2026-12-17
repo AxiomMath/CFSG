@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1RowL3
 public import CFSG.RankThree.PartTwo.Sec4.T444.Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,13 +27,6 @@ theorem mem_of_pow_three_eq_one_of_index_dvd_two {H : Subgroup G} (hH : H.index 
       rw [eq_inv_iff_mul_eq_one, ← pow_succ', hg]
     rw [hg']
     exact H.inv_mem hsq
-
-theorem commutator_mem_of_index_two {H : Subgroup G} (hH : H.index = 2) (x y : G) :
-    ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hH,
-    Subgroup.mul_mem_iff_of_index_two hH, Subgroup.mul_mem_iff_of_index_two hH,
-    Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-  tauto
 
 theorem perfect_le_of_index_dvd_two {H P : Subgroup G} (hH : H.index ∣ 2)
     (hP : Group.IsPerfect P) : P ≤ H := by

@@ -20,7 +20,7 @@ theorem card_gf9 : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=
   CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
 
 theorem two_ne_zero_gf9 : (2 : GaloisField 3 2) ≠ 0 :=
-  two_ne_zero_of_charP_ne_two (K := GaloisField 3 2) (p := 3) (by norm_num)
+  RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField 3 2) (p := 3) (by norm_num)
 
 theorem card_fixedSubfield_gf9 : Nat.card (fixedSubfield (GaloisField 3 2) 3 1) = 3 := by
   rw [card_fixedSubfield card_gf9]
@@ -36,7 +36,7 @@ theorem centerExp_su3 {n : ℕ} (hn3 : 3 ≤ n) {z : Su (GaloisField 3 2) 3 1 n}
     (fun h => by have := (Prod.mk.inj h).2; norm_num at this)).2
   let e := MulEquiv.subgroupCongr (SUid_eq_statedSU hK n)
   have hz' : e z ∈ Subgroup.center (StatedSU n (3 ^ 1) (GaloisField 3 2)) := by
-    rw [← map_center_mulEquiv e]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
     exact ⟨z, hz, rfl⟩
   rw [hZ, Subgroup.mem_subgroupOf] at hz'
   have he : ((e z : StatedSU n (3 ^ 1) (GaloisField 3 2)) : GL (Fin n) (GaloisField 3 2)) =

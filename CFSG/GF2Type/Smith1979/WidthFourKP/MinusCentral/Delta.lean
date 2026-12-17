@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.MinusCentral.Types
 public import CFSG.GF2Type.Smith1979.WidthFourKP.MinusCentral.CentLbar
 public import CFSG.GF2Type.Smith1979.WidthFourKP.MinusCentral.TwoCubed
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -111,7 +113,7 @@ theorem exists_theta0 : ∃ θ ∈ ⁅Rbar S g t, Rbar S g t⁆, θ ^ 3 = 1 ∧ 
     have hmem : l ∈ S.Lbar g ⊓ centralizer ({θ} : Set S.O) :=
       Subgroup.mem_inf.mpr ⟨hl, mem_centralizer_singleton_iff.mpr hc.symm⟩
     rw [← heq] at hmem
-    exact S8.eq_one_or_eq_of_mem_zpowers htt hmem
+    exact mem_zpowers_involution htt hmem
   · rintro (rfl | rfl)
     · group
     · exact hθt
@@ -127,7 +129,7 @@ theorem delta_dichotomy :
   have hL8 : Nat.card (S.Lbar g) = 8 := by rw [C.card_Lbar, hw]; norm_num
   have hA2 : ∀ a ∈ S.Lbar g, a * a = 1 := fun a ha => mul_self_of_mem_Lbar S H.conj_mem ha
   have hAc : ∀ a ∈ S.Lbar g, ∀ b ∈ S.Lbar g, a * b = b * a := fun a ha b hb =>
-    Lbar_comm S H.conj_mem ha hb
+    Setting.Lbar_comm S H.conj_mem ha hb
   have h1Δ : (1 : S.O) ∉ Delta S g t := by
     rintro ⟨n, -, hn⟩
     apply ht1

@@ -11,10 +11,6 @@ namespace CFSG.RankThree.PartOne.MultRes
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.PartOne.Mult
 open scoped commutatorElement
 
-theorem on_mult_check :
-    (ops3 154).cubicCheck onMultData = true :=
-  Certificates.certificate14995
-
 theorem ON_sylow7_cubic_witness :
     ∃ x y h : NativeSporadic.ON,
       x ^ 7 = 1 ∧ y ^ 7 = 1 ∧ ⁅x, y⁆ ≠ 1 ∧ Commute ⁅x, y⁆ x ∧ Commute ⁅x, y⁆ y ∧
@@ -22,7 +18,7 @@ theorem ON_sylow7_cubic_witness :
       h * x * h⁻¹ = x ^ 0 * y ^ 6 * ⁅x, y⁆ ^ 0 ∧
       h * y * h⁻¹ = x ^ 1 * y ^ 0 * ⁅x, y⁆ ^ 4 ∧
       h * ⁅x, y⁆ * h⁻¹ = ⁅x, y⁆ ^ 1 :=
-  (spec3 154).cubic_of_check onMultData on_mult_check
+  (spec3 154).cubic_of_check onMultData Certificates.certificate14995
 
 theorem sporadicKernelTrivial_on_seven :
     SporadicKernelTrivial .ONan 7 := by

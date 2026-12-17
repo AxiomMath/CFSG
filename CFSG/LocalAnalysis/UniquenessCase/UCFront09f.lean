@@ -34,7 +34,7 @@ theorem le_pCoreOf_of_isAlt_bar2 {L X B : Subgroup G} (hXL : X ≤ L)
     have h1 := Subgroup.mem_map_of_mem (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
       (Subgroup.mem_subgroupOf.2 hy : (⟨y, hBL hy⟩ : ↥L) ∈ B.subgroupOf L)
     rw [h, Subgroup.mem_bot, ← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at h1
-    exact (CFSG.mem_openPCoreOf_iff _).2 h1
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).2 h1
   · exfalso
     have h1 : Nat.card (Bar2 L) ∣ Nat.card (B.subgroupOf L) := by
       rw [← Subgroup.card_top (G := Bar2 L), ← h]

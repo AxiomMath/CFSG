@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Background.SmithB45ExcEngine
 public import CFSG.Quasithin.Background.SmithB45ExcL2Rot
 public import CFSG.Quasithin.Background.SmithB45ExcOrbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Cover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -179,11 +185,6 @@ theorem fact_prime_eleven : Fact (Nat.Prime 11) := ⟨by norm_num⟩
 
 theorem fact_prime_seventeen : Fact (Nat.Prime 17) := ⟨by norm_num⟩
 
-theorem orderOf_two_zmod_13 : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 variable {p : ℕ} [hpf : Fact p.Prime] {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
   [Module.Finite (ZMod 2) E]
 
@@ -207,7 +208,7 @@ theorem p2_half_dvd_rank (hp2 : p ≠ 2) (ρ : projectiveSL 2 (ZMod p) →* (E �
   have hord : orderOf ((k : ℕ) : ZMod p) = (p - 1) / 2 := by
     rw [hkc, ← Units.val_pow_eq_pow_val, orderOf_units, orderOf_pow' c two_ne_zero, hc]
     have hodd : Odd p := hpf.out.odd_of_ne_two hp2
-    rw [gcd_sub_one_two_of_odd' hodd]
+    rw [gcd_sub_one_two_of_odd hodd]
   rw [hord] at h1
   exact h1
 
@@ -242,7 +243,7 @@ theorem p2_not_thirteen [Nontrivial E]
     {a : projectiveSL 2 (ZMod 13)} (ha1 : a ≠ 1) (ha2 : a * a = 1)
     (hrk : finrank (ZMod 2) (LinearMap.range (disp ρ a)) ≤ 4) : False := by
   obtain ⟨-, -, hrkall, hd0, hdE, h2d, -⟩ := p2_context (by norm_num) ρ hE ha1 ha2 hrk
-  rw [orderOf_two_zmod_13] at h2d
+  rw [orderOf_two_zmod_thirteen] at h2d
   have hd12 : finrank (ZMod 2) (LinearMap.range (disp ρ (pU (ZMod 13)))) = 12 := by
     obtain ⟨j, hj⟩ := h2d
     rcases Nat.lt_or_ge j 2 with h | h
@@ -300,7 +301,7 @@ theorem p2_not_nineteen [Nontrivial E]
     {a : projectiveSL 2 (ZMod 19)} (ha1 : a ≠ 1) (ha2 : a * a = 1)
     (hrk : finrank (ZMod 2) (LinearMap.range (disp ρ a)) ≤ 4) : False := by
   obtain ⟨-, -, -, hd0, hdE, h2d, -⟩ := p2_context (by norm_num) ρ hE ha1 ha2 hrk
-  rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_19] at h2d
+  rw [orderOf_two_zmod_nineteen] at h2d
   have := Nat.le_of_dvd hd0 h2d
   omega
 
@@ -423,7 +424,7 @@ theorem eq_one_of_ker_sub1_eq {T : E ≃ₗ[ZMod 2] E} (h4 : T ^ 4 = 1)
   have hD : ∀ v : E, sub1 T (sub1 T v) = sub1 (T ^ 2) v := by
     intro v
     simp only [sub1_apply', map_add, pow_two, mul_apply_eq_comp]
-    rw [add_assoc, ← add_assoc (T v), e_add_self, zero_add]
+    rw [add_assoc, ← add_assoc (T v), f2_add_self, zero_add]
   have hK : ∀ v : E, sub1 T (sub1 T v) = 0 → sub1 T v = 0 := by
     intro v hv
     rw [hD, sub1_apply, sub_eq_zero, pow_two, mul_apply_eq_comp] at hv
@@ -435,7 +436,7 @@ theorem eq_one_of_ker_sub1_eq {T : E ≃ₗ[ZMod 2] E} (h4 : T ^ 4 = 1)
     have h1 : (T ^ 2) ((T ^ 2) v) = v := by
       rw [← mul_apply_eq_comp, ← pow_add, h4]; rfl
     have h2 : ∀ x y : E, x - y - (y - x) = (x + x) - (y + y) := by intro x y; abel
-    rw [sub1_apply, sub1_apply, map_sub, h1, h2, e_add_self, e_add_self, sub_zero]
+    rw [sub1_apply, sub1_apply, map_sub, h1, h2, f2_add_self, f2_add_self, sub_zero]
   ext v
   have := hK v (hK _ (hK _ (h4' v)))
   rw [sub1_apply, sub_eq_zero] at this
@@ -468,7 +469,7 @@ theorem p2_rank_ge_four_seventeen [Nontrivial E]
   have hinj := p2_injective (by norm_num) ρ hE
   have hd0 := rank_pos_of_ne ρ hinj (pU_ne_one (K := ZMod 17) (by decide))
   have h8 := orderOf_two_dvd_rank ρ (q := 17) (by norm_num) (pU_pow_char (K := ZMod 17))
-  rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_17] at h8
+  rw [orderOf_two_zmod_seventeen] at h8
   have hd8 := Nat.le_of_dvd hd0 h8
   set c : (ZMod 17)ˣ := Units.mk0 4 (by decide) with hc
   set s := proj 2 (ZMod 17) (slD c) with hs
@@ -773,7 +774,7 @@ theorem pgl2_offender2F
   have hp2 : p ≠ 2 := by omega
   have hK : ringChar (ZMod p) ≠ 2 := by rwa [ZMod.ringChar_zmod_n]
   obtain ⟨-, hidx, -, -, hpair⟩ := projective_involution_pairing (ZMod p) hK
-  have : CFSG.IsElementaryAbelian 2 B := isElementaryAbelian_two_of hBc hB2
+  have : CFSG.IsElementaryAbelian 2 B := IsElementaryAbelian.two_of_forall_mul_self hBc hB2
   have h4 : Nat.card B ≤ 4 := card_le_four_of_elementaryAbelian hK B
   have : Finite (PGL2 (ZMod p)) := Finite.of_surjective _ ProjGenLinGroup.mk_surjective
   set ρ₀ := ρ.comp (p2PGL (ZMod p)) with hρ₀
@@ -963,7 +964,7 @@ theorem transport_offender2 [Module.Finite (ZMod 2) E] (e' : Hg ≃* G')
   · rintro _ ⟨a, ha, rfl⟩
     show e' a * e' a = 1
     rw [← map_mul, hB2 a ha, map_one]
-  · rwa [fixedSub_comp_equiv, natCard_map_equiv]
+  · rwa [fixedSub_comp_equiv, CFSG.card_map_mulEquiv]
 
 end Transport
 

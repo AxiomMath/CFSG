@@ -138,9 +138,9 @@ theorem commSub_le_of_rk_lt_dMinDeg (hW : ∀ w : W, w ^ 2 = 1)
       rintro _ ⟨k, hk, s, hs, rfl⟩
       exact hall k hk s hs))
   obtain ⟨k, hk, s, hs, hks⟩ := hgen
-  have hKS : K ≤ stabSub S := CFSG.Quasithin.B1.le_stabSub_of_invariant hSK
+  have hKS : K ≤ stabSub S := Quasithin.le_stabSub_of_forall hSK
   have hstab : autSub K S ≤ stabSub (U.subgroupOf S) :=
-    CFSG.Quasithin.autSub_le_stabSub_subgroupOf (CFSG.Quasithin.B1.le_stabSub_of_invariant hUK)
+    CFSG.Quasithin.autSub_le_stabSub_subgroupOf (Quasithin.le_stabSub_of_forall hUK)
   let A := ↥S ⧸ U.subgroupOf S
   let φ : ↥K →* MulAut A := (autQuot (autSub K S) (U.subgroupOf S)).subtype.comp
     ((CFSG.Quasithin.D37Lift.toQuot (U.subgroupOf S) (autSub K S) hstab).comp

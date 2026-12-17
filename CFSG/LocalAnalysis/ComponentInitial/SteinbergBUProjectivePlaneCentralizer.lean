@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.GLADefs
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -21,25 +22,6 @@ theorem mem_center_map_subtype {C : Subgroup G} {x : G} :
     exact ⟨y.2, fun c hc => congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨c, hc⟩)⟩
   · rintro ⟨hxC, hx⟩
     exact ⟨⟨x, hxC⟩, Subgroup.mem_center_iff.2 fun c => Subtype.ext (hx c c.2), rfl⟩
-
-theorem coprime_card_GLAPPrimeCore {p : ℕ} (hp : p.Prime) (X : Type*) [Group X] [Finite X] :
-    Nat.Coprime p (Nat.card (GLAPPrimeCore p X)) := by
-  set π : Set Nat.Primes := {q | q.val ≠ p}
-  have hiff : ∀ N : Subgroup X, Nat.Coprime p (Nat.card N) ↔ CFSG.IsPiSubgroup π N := by
-    intro N
-    rw [hp.coprime_iff_not_dvd]
-    constructor
-    · intro hN q hq hqp
-      exact hN (hqp ▸ hq)
-    · intro hN hdvd
-      exact hN ⟨p, hp⟩ hdvd rfl
-  have heq : GLAPPrimeCore p X = CFSG.piCore π X := by
-    unfold GLAPPrimeCore CFSG.pPrimeCore CFSG.piCore
-    congr 1
-    ext N
-    exact and_congr_right fun _ => hiff N
-  rw [hiff, heq]
-  exact CFSG.LocalCores.piCore_isPiSubgroup π
 
 theorem GLAPPrimeCoreOf_le (p : ℕ) (H : Subgroup G) : GLAPPrimeCoreOf p H ≤ H :=
   Subgroup.map_subtype_le _
@@ -81,10 +63,6 @@ theorem coprime_card_localDelta [Finite G] {p : ℕ} (hp : p.Prime) {H D : Subgr
     exact disjoint_self.1 (h.mono_right hDH))
   rw [localDelta, Subgroup.card_map_of_injective H.subtype_injective]
   exact coprime_card_GLADelta hp hD'
-
-theorem normal_of_commutator_mem {I : Subgroup G} (hcomm : ∀ a b : G, a * b * a⁻¹ * b⁻¹ ∈ I) :
-    I.Normal :=
-  ⟨fun i hi g => by simpa using I.mul_mem (hcomm g i) hi⟩
 
 theorem coprime_centralizer_central [Finite G] {p : ℕ} (hp : p.Prime) (I D : Subgroup G)
     (hcomm : ∀ a b : G, a * b * a⁻¹ * b⁻¹ ∈ I) (hDI : D ≤ I)
@@ -148,3 +126,19 @@ theorem coprime_centralizer_central [Finite G] {p : ℕ} (hp : p.Prime) (I D : S
     (coprime_card_localDelta hp hDH hD)⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.Proving
+open CFSG.Open
+
+public theorem glaPPrimeCore_eq_bot_of_isSimpleGroup {p : ℕ} (hp : p.Prime) {K : Type*} [Group K]
+    [Finite K] [IsSimpleGroup K] (hdvd : p ∣ Nat.card K) : GLAPPrimeCore p K = ⊥ := by
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p K) with h | h
+  · exact h
+  · exfalso
+    have hc := CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp K
+    rw [h, Subgroup.card_top] at hc
+    exact (Nat.Prime.coprime_iff_not_dvd hp).mp hc hdvd
+
+end CFSG.HardMathSupport.Timmesfeld.Proving

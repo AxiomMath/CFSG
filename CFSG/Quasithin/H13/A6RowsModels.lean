@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B5FinS8Schur
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,15 +35,13 @@ theorem sum_pv : ∀ a b : Fin 6, ∑ i, pv a b i = 0 := by decide +kernel
 
 @[expose] def pclass (a b : Fin 6) : Mod6 := QuotientGroup.mk (pelt a b)
 
-theorem vec_add_self : ∀ u : Fin 6 → ZMod 2, u + u = 0 := by decide +kernel
-
 theorem mk_eq_mk_iff (x y : ↥(G6.coreMod 6)) :
     (QuotientGroup.mk x : Mod6) = QuotientGroup.mk y ↔
       (Multiplicative.toAdd x.1 + Multiplicative.toAdd y.1 = 0 ∨
         Multiplicative.toAdd x.1 + Multiplicative.toAdd y.1 = fun _ => 1) := by
   rw [QuotientGroup.eq]
   change x.1⁻¹ * y.1 ∈ Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6 ↔ _
-  rw [Subgroup.mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [Subgroup.mem_inf, L13825.mem_zpowers_allOnes]
   have hcore : x.1⁻¹ * y.1 ∈ G6.coreMod 6 := (x⁻¹ * y).2
   have hneg : ∀ u : Fin 6 → ZMod 2, -u = u := by decide +kernel
   have e1 : Multiplicative.toAdd (x.1⁻¹ * y.1) =
@@ -157,23 +156,23 @@ theorem fix_cb_class (q : Mod6) (hq : act6 cb q = q) :
   · left
     refine (hmk 0 (by decide) (Or.inr (by rw [h, add_zero]))).trans rfl
   · right; left
-    exact hmk (pv 0 1) (sum_pv 0 1) (Or.inl (by rw [h, vec_add_self]))
+    exact hmk (pv 0 1) (sum_pv 0 1) (Or.inl (by rw [h, w6_add_self]))
   · right; left
     refine hmk (pv 0 1) (sum_pv 0 1) (Or.inr ?_)
-    rw [h, add_right_comm, vec_add_self, zero_add]
+    rw [h, add_right_comm, w6_add_self, zero_add]
   · right; right; left
-    exact hmk (pv 1 2) (sum_pv 1 2) (Or.inl (by rw [h, vec_add_self]))
+    exact hmk (pv 1 2) (sum_pv 1 2) (Or.inl (by rw [h, w6_add_self]))
   · right; right; left
     refine hmk (pv 1 2) (sum_pv 1 2) (Or.inr ?_)
-    rw [h, add_right_comm, vec_add_self, zero_add]
+    rw [h, add_right_comm, w6_add_self, zero_add]
   · right; right; right
     have e : pv 0 2 = pv 2 0 := by decide
     refine hmk (pv 2 0) (sum_pv 2 0) (Or.inl ?_)
-    rw [h, e, vec_add_self]
+    rw [h, e, w6_add_self]
   · right; right; right
     have e : pv 0 2 = pv 2 0 := by decide
     refine hmk (pv 2 0) (sum_pv 2 0) (Or.inr ?_)
-    rw [h, e, add_right_comm, vec_add_self, zero_add]
+    rw [h, e, add_right_comm, w6_add_self, zero_add]
 
 theorem fix_ca_class (q : Mod6) (hq : act6 ca q = q) :
     q = 1 ∨ q = pclass 3 4 ∨ q = pclass 4 5 ∨ q = pclass 5 3 := by
@@ -209,23 +208,23 @@ theorem fix_ca_class (q : Mod6) (hq : act6 ca q = q) :
   · left
     refine (hmk 0 (by decide) (Or.inr (by rw [h, add_zero]))).trans rfl
   · right; left
-    exact hmk (pv 3 4) (sum_pv 3 4) (Or.inl (by rw [h, vec_add_self]))
+    exact hmk (pv 3 4) (sum_pv 3 4) (Or.inl (by rw [h, w6_add_self]))
   · right; left
     refine hmk (pv 3 4) (sum_pv 3 4) (Or.inr ?_)
-    rw [h, add_right_comm, vec_add_self, zero_add]
+    rw [h, add_right_comm, w6_add_self, zero_add]
   · right; right; left
-    exact hmk (pv 4 5) (sum_pv 4 5) (Or.inl (by rw [h, vec_add_self]))
+    exact hmk (pv 4 5) (sum_pv 4 5) (Or.inl (by rw [h, w6_add_self]))
   · right; right; left
     refine hmk (pv 4 5) (sum_pv 4 5) (Or.inr ?_)
-    rw [h, add_right_comm, vec_add_self, zero_add]
+    rw [h, add_right_comm, w6_add_self, zero_add]
   · right; right; right
     have e : pv 3 5 = pv 5 3 := by decide
     refine hmk (pv 5 3) (sum_pv 5 3) (Or.inl ?_)
-    rw [h, e, vec_add_self]
+    rw [h, e, w6_add_self]
   · right; right; right
     have e : pv 3 5 = pv 5 3 := by decide
     refine hmk (pv 5 3) (sum_pv 5 3) (Or.inr ?_)
-    rw [h, e, add_right_comm, vec_add_self, zero_add]
+    rw [h, e, add_right_comm, w6_add_self, zero_add]
 
 @[expose] def oneElt : ↥(G6.coreMod 6) :=
   ⟨G6.allOnes 6, (G6.mem_coreMod).2 (by decide +kernel)⟩
@@ -356,10 +355,10 @@ theorem mk_eq_pclass {x : ↥(G6.coreMod 8)} {a b : Fin 8}
   rcases h with h | h
   · left
     change Multiplicative.toAdd x.1 + pv a b = 0
-    rw [h, vec_add_self]
+    rw [h, add_self8]
   · right
     change Multiplicative.toAdd x.1 + pv a b = fun _ => 1
-    rw [h, add_right_comm, vec_add_self, zero_add]
+    rw [h, add_right_comm, add_self8, zero_add]
 
 theorem mk_eq_one {x : ↥(G6.coreMod 8)}
     (h : Multiplicative.toAdd x.1 = 0 ∨ Multiplicative.toAdd x.1 = fun _ => 1) :
@@ -456,7 +455,7 @@ theorem mul_self8 (q : Mod8) : q * q = 1 := by
   rw [← QuotientGroup.mk_mul]
   refine mk_eq_one (Or.inl ?_)
   change Multiplicative.toAdd x.1 + Multiplicative.toAdd x.1 = 0
-  exact vec_add_self _
+  exact add_self8 _
 
 theorem inv8 (q : Mod8) : q⁻¹ = q := inv_eq_of_mul_eq_one_right (mul_self8 q)
 
@@ -478,12 +477,12 @@ theorem fix_t0 : act8 ca tclass = tclass ∧ act8 cb tclass = tclass := by
     left
     rw [toAdd_permAct_cyc ca_inv]
     change (fun i => tv (inv3 0 1 2 i)) + tv = 0
-    rw [tv_fix.1, vec_add_self]
+    rw [tv_fix.1, add_self8]
   · rw [tclass, act8_mk, mk_eq_mk_iff]
     left
     rw [toAdd_permAct_cyc cb_inv]
     change (fun i => tv (inv3 3 4 5 i)) + tv = 0
-    rw [tv_fix.2, vec_add_self]
+    rw [tv_fix.2, add_self8]
 
 theorem rearr (r a b c d : Mod8) :
     r * a * b * 1 * (r * c * d * 1)⁻¹ = (a * c⁻¹) * (b * d⁻¹) := by
@@ -510,10 +509,10 @@ theorem fix_cab_class (q : Mod8) (ha : act8 ca q = q) (hb : act8 cb q = q) :
     rcases h with h | h
     · left
       change Multiplicative.toAdd x.1 + w = 0
-      rw [h, vec_add_self]
+      rw [h, add_self8]
     · right
       change Multiplicative.toAdd x.1 + w = fun _ => 1
-      rw [h, add_right_comm, vec_add_self, zero_add]
+      rw [h, add_right_comm, add_self8, zero_add]
   rcases fixed_cab _ hvsum (fixCond_of_fixed ca_inv x ha) (fixCond_of_fixed cb_inv x hb) with
     h | h | h | h | h | h | h | h
   · exact Or.inl (mk_eq_one (Or.inl h))

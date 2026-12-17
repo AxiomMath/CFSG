@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Uniform.U4Basic
 public import CFSG.ClassicalInvolution.AschTight.S1916F1
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS4
 public import CFSG.ClassicalInvolution.Uniform.USylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -69,12 +72,6 @@ theorem sl23_center_gens :
     ∀ g : SL(2, ZMod 3), g * sl23i = sl23i * g → g * sl23j = sl23j * g → g = 1 ∨ g = -1 := by
   decide
 
-theorem sl23_center_cases (g : SL(2, ZMod 3)) (h : ∀ x : SL(2, ZMod 3), g * x = x * g) :
-    g = 1 ∨ g = -1 :=
-  sl23_center_gens g (h sl23i) (h sl23j)
-
-theorem sl23_sq_one_cases : ∀ x : SL(2, ZMod 3), x * x = 1 → x = 1 ∨ x = -1 := by decide
-
 theorem sl23_conj_sl23i :
     ∀ x : SL(2, ZMod 3), x * x = -1 → ∃ g : SL(2, ZMod 3), g * sl23i * g⁻¹ = x := by decide
 
@@ -89,7 +86,7 @@ theorem equiv_mk_z (h : Mem3 K z) :
     have h1 := Subgroup.mem_center_iff.mp h.mk_mem_center (h.equiv.symm x)
     have := congrArg h.equiv h1
     simpa using this
-  have hz := sl23_center_cases _ (fun x => (Subgroup.mem_center_iff.mp hc x).symm)
+  have hz := Q3.Q3T6.center_aux _ (fun x => (Subgroup.mem_center_iff.mp hc x).symm)
   rcases hz with h1 | h1
   · exact absurd (h.equiv.injective (h1.trans h.equiv.map_one.symm)) h.mk_ne_one
   · exact h1
@@ -97,7 +94,7 @@ theorem equiv_mk_z (h : Mem3 K z) :
 theorem oddQuot_eq_one_or_eq (h : Mem3 K z) {w : OddQuot K} (hw : w * w = 1) :
     w = 1 ∨ w = (QuotientGroup.mk (⟨z, h.mem⟩ : ↥K) : OddQuot K) := by
   have h1 : h.equiv w * h.equiv w = 1 := by rw [← map_mul, hw, map_one]
-  rcases sl23_sq_one_cases _ h1 with h2 | h2
+  rcases eq_of_mul_self _ h1 with h2 | h2
   · left
     exact h.equiv.injective (h2.trans h.equiv.map_one.symm)
   · right
@@ -172,7 +169,7 @@ theorem exists_conj_in_member (h : Mem3 K z) {k₁ k₂ : F} (hk₁K : k₁ ∈ 
   obtain ⟨h', hh, hhx⟩ := AscFusion.exists_conj_of_odd_coset (oddCoreOf_odd_natCard K)
     (AscFusion.isPGroup_zpowers_of_sq_eq h.mul_self hxx)
     (AscFusion.isPGroup_zpowers_of_sq_eq h.mul_self hk₂)
-    (AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hxK)) hxy
+    (Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hxK)) hxy
   have hle : oddCoreOf K ⊔ Subgroup.zpowers x ≤ K :=
     sup_le (oddCoreOf_le_self K) (Subgroup.zpowers_le.mpr hxK)
   refine ⟨h' * g₀, K.mul_mem (hle hh) g₀.2, ?_⟩
@@ -199,7 +196,7 @@ theorem isQuatSub_of_isSylow2In (h : Mem3 K z) {V : Subgroup F} (hV : IsSylow2In
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_sl2ThreeQ_iff]
     obtain ⟨k, hk⟩ := hS2 ⟨x, hx⟩
-    exact sl23_pow_four_of_two_pow (k := k) (by
+    exact Q3.sl23_pow_four_of_two_power (k := k) (by
       have := congrArg (fun y : S => ψ (y : ↥K)) hk
       simpa [map_pow] using this)
   have hcardI : Nat.card (S.map ψ) = 8 := by
@@ -215,26 +212,6 @@ theorem isQuatSub_of_isSylow2In (h : Mem3 K z) {V : Subgroup F} (hV : IsSylow2In
   refine ⟨1, le_rfl, ⟨?_⟩⟩
   exact ((Subgroup.subgroupOfEquivOfLe hV.1).symm.trans
     ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange))).trans e₀.symm
-
-omit [Finite F] in
-theorem forall_comm_of_oddQuotAut_eq_one {g : F} (hg : g ∈ Subgroup.normalizer (K : Set F))
-    (h : oddQuotAut K (conjOn K g hg) = 1) : ∀ k ∈ K, ⁅g, k⁆ ∈ oddCoreOf K := by
-  intro k hk
-  have h1 : oddQuotAut K (conjOn K g hg) ((⟨k, hk⟩ : ↥K) : OddQuot K) =
-      ((⟨k, hk⟩ : ↥K) : OddQuot K) := by
-    rw [h]
-    rfl
-  rw [oddQuotAut_mk] at h1
-  have h2 : conjOn K g hg ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹ ∈ classicalInvolutionOddCore ↥K := by
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1,
-      mul_inv_cancel]
-  have hmem : ⁅g, k⁆ ∈ K := by
-    rw [commutatorElement_def]
-    exact K.mul_mem ((Subgroup.mem_normalizer_iff.mp hg k).mp hk) (K.inv_mem hk)
-  refine mem_oddCoreOf_iff.mpr ⟨hmem, ?_⟩
-  convert h2 using 1
-  apply Subtype.ext
-  simp [conjOn_apply, commutatorElement_def]
 
 theorem oddQuotAut_conjOn_eq_one (h : Mem3 K z) {V : Subgroup F} (hV : IsSylow2In V K) {g : F}
     (hg : g ∈ Subgroup.normalizer (K : Set F)) (hc : ∀ q ∈ V, g * q = q * g) :
@@ -283,7 +260,7 @@ theorem oddQuotAut_conjOn_eq_one (h : Mem3 K z) {V : Subgroup F} (hV : IsSylow2I
 theorem forall_comm_of_centralizes (h : Mem3 K z) {V : Subgroup F} (hV : IsSylow2In V K) {g : F}
     (hg : g ∈ Subgroup.normalizer (K : Set F)) (hc : ∀ q ∈ V, g * q = q * g) :
     ∀ k ∈ K, ⁅g, k⁆ ∈ oddCoreOf K :=
-  forall_comm_of_oddQuotAut_eq_one hg (h.oddQuotAut_conjOn_eq_one hV hg hc)
+  A7Core.forall_comm_of_oddQuotAut_eq_one hg (h.oddQuotAut_conjOn_eq_one hV hg hc)
 
 theorem mem_of_isSylow2In (h : Mem3 K z) {V : Subgroup F} (hV : IsSylow2In V K) : z ∈ V := by
   have hQcard : 2 ≤ Nat.card V := by
@@ -296,7 +273,7 @@ theorem pow_four_of_isPGroup (h : Mem3 K z) {x : F} (hxK : x ∈ K)
   obtain ⟨n, hn⟩ := hx2.exists_card_eq
   rw [Nat.card_zpowers] at hn
   have h1 : h.equiv (QuotientGroup.mk (⟨x, hxK⟩ : ↥K) : OddQuot K) ^ 4 = 1 := by
-    apply sl23_pow_four_of_two_pow (k := n)
+    apply Q3.sl23_pow_four_of_two_power (k := n)
     rw [← map_pow, ← QuotientGroup.mk_pow, ← hn]
     have : (⟨x, hxK⟩ : ↥K) ^ orderOf x = 1 := by
       apply Subtype.ext

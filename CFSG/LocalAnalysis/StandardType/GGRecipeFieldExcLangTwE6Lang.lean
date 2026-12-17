@@ -166,7 +166,7 @@ theorem exists_conj_eq_twInndiagFieldAut_frob {n p e : ℕ} (hn : 1 ≤ n)
         (baseChangeGL (algebraMap K L) (w : ModGL TwistTag.E6.tag K)) =
           baseChangeGL (algebraMap K L)
             (Units.map (entrywiseHom (φ ^ e).toRingHom) (w : ModGL TwistTag.E6.tag K)) := by
-      rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
         baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
     have h2 : diagramMap TwistTag.E6 L = baseChangeGL (algebraMap K L) (diagramMap TwistTag.E6 K) :=
       (baseChangeGL_diagramMap _ TwistTag.E6).symm

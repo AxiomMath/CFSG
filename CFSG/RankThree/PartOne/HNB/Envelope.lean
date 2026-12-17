@@ -8,6 +8,7 @@ import CFSG.RankThree.GroupTheory.SteinbergBYHighTwoRankCover
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import CFSG.RankThree.PartOne.S10.Defs
 import CFSG.RankThree.PartOne.S9.Sylow.ResidualBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ variable {G : Type} [Group G] [Finite G] {A L : Subgroup G} (a : Actor G A L)
 
 theorem H_ne_top (h : SteinbergBM.SectionTenSetup G 5 A) : a.H ≠ ⊤ :=
   haveI : IsSimpleGroup G := h.1
-  centralizer_singleton_ne_top_of_simple h.2.1 a.b_ne_one
+  centralizer_ne_top h.2.1 a.b_ne_one
 
 theorem isKGroup_H (h : SteinbergBM.SectionTenSetup G 5 A) : CFSG.IsKGroup a.H :=
   h.2.2.1 a.H (a.H_ne_top h)

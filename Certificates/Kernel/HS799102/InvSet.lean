@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HS799102.InvData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.KS (mask)
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
     (fun i acc => cond (Nat.beq (Nat.land (Nat.shiftRight m i) (nat_lit 1)) (nat_lit 1))
       (Nat.lor acc (Nat.shiftLeft (nat_lit 1) (pg w (mask w) g i))) acc) t
-
-theorem testBit_eq_beq (m i : Nat) :
-    Nat.testBit m i = Nat.beq (Nat.land (Nat.shiftRight m i) 1) 1 := by
-  have e1 : Nat.testBit m i = Nat.testBit (m >>> i) 0 := by rw [Nat.testBit_shiftRight, Nat.add_zero]
-  have e2 : Nat.land (Nat.shiftRight m i) 1 = (m >>> i) % 2 := Nat.and_one_is_mod _
-  rw [e1, e2, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one (m >>> i) with h | h <;> rw [h] <;> rfl
 
 theorem imgMT_eq_B (w g m : Nat) : ∀ t, imgMT w g m t = imgMTB w g m t
   | 0 => rfl

@@ -242,7 +242,7 @@ public theorem section14_theorem_14_9_late_type_ratio_le_source_bridge
         ⟨_hωData, _hσmap, _hη, _hδ, _hδ', hμirr, _hνirr,
           _hμzero_nonprincipal, _hνzero_nonprincipal, _hμind, _hνind,
           _hμsum, _hνsum⟩
-      exact section14_isClassFunction_of_irreducibleCharacterOnGroup
+      exact Section3.isClassFunction_of_irreducibleCharacterOnGroup
         (hμirr 0 1 hqPrime.pos hp.one_lt)
     intro x g
     simp [βS₁, Pi.sub_apply, hprincipalClass x g, hμClass x g]

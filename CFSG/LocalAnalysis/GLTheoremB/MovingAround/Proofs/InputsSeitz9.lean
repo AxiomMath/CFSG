@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz8b
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4InnerEx
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6FourOut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_3
 
 public section
 
@@ -57,21 +63,21 @@ theorem exists_cartan_hyp_of_four_sl2 {F : Type} [Field F] {G : Type} [Group G] 
       rw [← hs, ← ht, ← map_mul, ← map_mul, mul_comm]
     · obtain ⟨s, rfl⟩ := MonoidHom.mem_range.1 hx
       have hs3 : s ^ 3 = 1 :=
-        Prod.ext (Prod.ext (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.pow_three_eq_one_of_multiplicative_zmod _)
-          (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.pow_three_eq_one_of_multiplicative_zmod _))
-          (Prod.ext (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.pow_three_eq_one_of_multiplicative_zmod _)
-          (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.pow_three_eq_one_of_multiplicative_zmod _))
+        Prod.ext (Prod.ext (pow_three_eq_one_of_multiplicative_zmod _)
+          (pow_three_eq_one_of_multiplicative_zmod _))
+          (Prod.ext (pow_three_eq_one_of_multiplicative_zmod _)
+          (pow_three_eq_one_of_multiplicative_zmod _))
       rw [← map_pow, hs3, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hΦinj).toEquiv]
-    simp only [Nat.card_prod, TwE6FourRankAux.card_multiplicative_zmod_three]
+    simp only [Nat.card_prod, wreath_card_zmod_three]
     norm_num
   · rintro _ ⟨x, rfl⟩
     exact ⟨j x, rfl⟩
   · rw [← Nat.card_congr (MonoidHom.ofInjective hΦjinj).toEquiv]
-    simp only [Nat.card_prod, TwE6FourRankAux.card_multiplicative_zmod_three]
+    simp only [Nat.card_prod, wreath_card_zmod_three]
     norm_num
   · intro h
-    exact F4InnerExAux.u1_ne_one (hψ 3 (h.trans (map_one (ψ 3)).symm))
+    exact Bal209TwoInAux.u1_ne_one (hψ 3 (h.trans (map_one (ψ 3)).symm))
   · rw [← map_mul, ← sq, F4InnerExAux.u1_sq h2, map_one]
   · rintro _ ⟨x, rfl⟩
     rw [hΦj]
@@ -189,7 +195,7 @@ theorem le_glbCore_of_f4Two (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X} (
     by_contra hZ
     exact InputsSeitz7.cen_ne_bot_of_center_ne_bot hcore hB hrk hK hZ hBN hC
   let eK : ↥K ≃* (TauCeti.CFSGIndex.lie d).Group := (InputsSeitz3.equivCenterQuot hZ).trans e
-  have hconj := Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   obtain ⟨d0, hv⟩ := d
   cases d0 with
   | F4 q =>
@@ -198,7 +204,7 @@ theorem le_glbCore_of_f4Two (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X} (
     obtain ⟨eC⟩ := nonempty_equiv_adjointF4_two hv hq2 hqe eK
     have hinn : ∀ E : Subgroup (MulAut ↥K), IsElemAbelian 3 E →
         E ≤ (MulAut.conj : ↥K →* MulAut ↥K).range := fun E hE =>
-      Gen2318OutAux.transport_mem_range (C := ↥(adjointGroup CFSG.LieType.Ree.ReeTag.F4.tag (ZMod 2))) eC
+      transport_mem_range (C := ↥(adjointGroup CFSG.LieType.Ree.ReeTag.F4.tag (ZMod 2))) eC
         (fun β hβ => f4Two_inner_of_cube_one β hβ) E (fun x hx => hE.2 x hx)
     have hAel := InputsSeitz3.isElemAbelian_autIm hB K
     have hAc : Nat.card (InputsSeitz3.autIm B K) = 3 ^ CFSG.Open.pRank 3 B :=
@@ -207,11 +213,11 @@ theorem le_glbCore_of_f4Two (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X} (
     have hDmap : D.map MulAut.conj = InputsSeitz3.autIm B K := Subgroup.map_comap_eq_self (hinn _ hAel)
     have hDc : Nat.card D = 3 ^ CFSG.Open.pRank 3 B := by
       rw [← hAc, ← hDmap, Subgroup.card_map_of_injective hconj]
-    have hDel : IsElemAbelian 3 D := InputsSeitz7.isElemAbelian_comap_of_injective hconj hAel
+    have hDel : IsElemAbelian 3 D := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hAel
     obtain ⟨D₄, hD₄c, -, hD₄D⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_three (n := 4)
       (H := ⊥) (L := D) (by rw [Subgroup.card_bot]; exact one_dvd _)
       (by rw [hDc]; exact Nat.pow_dvd_pow 3 hB4) bot_le
-    have hD₄el : IsElemAbelian 3 D₄ := GL83.CompFam.elem_mono hDel hD₄D
+    have hD₄el : IsElemAbelian 3 D₄ := IsElemAbelian.mono hDel hD₄D
     obtain ⟨H, hHD, hHc, t, ht1, ht2, htH⟩ := (hyp_four_f4Two hv hq2 hqe eK).2 D₄ hD₄el hD₄c
     refine InputsSeitz7.le_glbCore_of_e27_inv hB hs eK le_rfl hC (F := H.map MulAut.conj) ?_ ?_ ht1 ht2 ?_
     · rw [← hDmap]
@@ -243,10 +249,10 @@ theorem le_glbCore_of_twE6Four (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X
   obtain ⟨U, hU0, hU2, hUinv⟩ := hrank E₀ hE₀el hE₀c (hE₀A.trans hinn)
   have hc0 : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = 0 := by
     rw [hC]
-    exact pRank_bot_eq_zero' hp
+    exact AGLEmbedding.pRank_bot_eq_zero hp
   exact (InputsSeitz7.le_gammaPrime_of_seitz_rank seitz2313Even_holds (k := 2) hperf hB
     (InputsSeitz7.odd_card_center_of_core hcore hK) (isTwistedE6FourIndex_evenScope hd) e hE₀A hE₀el hE₀c
-    (by norm_num) (by rw [hc0]; omega) ⟨U, hU0, hU2, hUinv⟩).trans (InputsSeitz7.gammaPrimeIn_le_glbCore le_rfl B K)
+    (by norm_num) (by rw [hc0]; omega) ⟨U, hU0, hU2, hUinv⟩).trans (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 end InnerCases
 
@@ -285,7 +291,7 @@ theorem le_glbCore_of_f4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
     by_contra hZ
     exact InputsSeitz7.cen_ne_bot_of_center_ne_bot hcore hB hrk hK hZ hBN hC
   let eK : ↥K ≃* (TauCeti.CFSGIndex.lie d).Group := (InputsSeitz3.equivCenterQuot hZ).trans e
-  have hconj := Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hs : Seitz2313Cover.EvenScope d.1 := by
     obtain ⟨d0, hv⟩ := d
     cases d0 with
@@ -316,7 +322,7 @@ theorem le_glbCore_of_f4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
   obtain ⟨A₀, hA₀el, hA₀c⟩ := (hyp_four_f4Two hv' hq'2 hq'e eL).1
   have h5 : 5 ≤ CFSG.Open.pRank 3 B := by
     have hbo : orderOf b = 3 := orderOf_eq_prime hb3 hb1
-    have hEel : IsElemAbelian 3 (Subgroup.zpowers b) := F4InnerExAux.isElemAbelian_zpowers hb3
+    have hEel : IsElemAbelian 3 (Subgroup.zpowers b) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hb3
     have hEc : Nat.card (Subgroup.zpowers b) = 3 ^ 1 := by rw [Nat.card_zpowers, hbo, pow_one]
     have hFel : IsElemAbelian 3 (A₀.map L.subtype) := CFSG.SectionRank.isElemAbelian_map hA₀el _
     have hFc : Nat.card (A₀.map L.subtype) = 3 ^ 4 := by
@@ -346,8 +352,8 @@ theorem le_glbCore_of_f4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
     rw [hrk]
     omega
   obtain ⟨-, -, -, -, ⟨Θ, hΘ⟩, -⟩ := F4InnerExAux.chevalley_data hK.2.2 ⟨d, hd, ⟨e⟩⟩
-  have : Finite (MulAut ↥K) := CartanConjAux.finite_mulAut ↥K
-  have := CartanConjAux.inn_normal ↥K
+  have : Finite (MulAut ↥K) := quotFiniteMulAut ↥K
+  have := ggInn_normal ↥K
   have hidx : (MulAut.conj : ↥K →* MulAut ↥K).range.index ∣ 2 * 3 := by
     have h1 : (MulAut.conj : ↥K →* MulAut ↥K).range.index ∣ Θ.ker.index := Subgroup.index_dvd_of_le hΘ
     have h2 : Θ.ker.index ∣ 2 * 3 := by
@@ -366,7 +372,7 @@ theorem le_glbCore_of_f4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
     · rw [h0] at hidx
       norm_num at hidx
   set A₁ := A ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range with hA₁def
-  have hA₁el : IsElemAbelian 3 A₁ := GL83.CompFam.elem_mono hAel inf_le_left
+  have hA₁el : IsElemAbelian 3 A₁ := IsElemAbelian.mono hAel inf_le_left
   obtain ⟨r, hr⟩ := GL83.CompFam.exists_card_eq_pow hA₁el
   have hr4 : 4 ≤ r := by
     rw [hAc, hr, ← pow_succ'] at hle3
@@ -376,7 +382,7 @@ theorem le_glbCore_of_f4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
   have hDmap : D.map MulAut.conj = A₁ := Subgroup.map_comap_eq_self inf_le_right
   have hDc : Nat.card D = 3 ^ r := by
     rw [← hr, ← hDmap, Subgroup.card_map_of_injective hconj]
-  have hDel : IsElemAbelian 3 D := InputsSeitz7.isElemAbelian_comap_of_injective hconj hA₁el
+  have hDel : IsElemAbelian 3 D := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hA₁el
   have hβA : K.normalizerMonoidHom ⟨b, hbN⟩ ∈ A := ⟨⟨b, hbN⟩, Subgroup.mem_subgroupOf.2 hbB, rfl⟩
   have hDL : D.map K.subtype ≤ L := by
     rintro _ ⟨k, hk, rfl⟩
@@ -403,7 +409,7 @@ theorem le_glbCore_of_f4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
       _ = k * y := by rw [h3]
   obtain ⟨D₄, hD₄c, -, hD₄D⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp (n := 4) (H := ⊥) (L := D)
     (by rw [Subgroup.card_bot]; exact one_dvd _) (by rw [hDc]; exact Nat.pow_dvd_pow 3 hr4) bot_le
-  have hD₄el : IsElemAbelian 3 D₄ := GL83.CompFam.elem_mono hDel hD₄D
+  have hD₄el : IsElemAbelian 3 D₄ := IsElemAbelian.mono hDel hD₄D
   obtain ⟨H, hHD, hHc, t, htL, ht1, ht2, htH⟩ := hyp_four_f4Two_sub hv' hq'2 hq'e eL
     ((Subgroup.map_mono hD₄D).trans hDL) (CFSG.SectionRank.isElemAbelian_map hD₄el _)
     (by rw [Subgroup.card_map_of_injective K.subtype_injective, hD₄c])

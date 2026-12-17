@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedOrbitCollection
 public import CFSG.LieType.Chevalley.GraphFixedD4Middle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public noncomputable section
 
@@ -13,12 +15,6 @@ variable {t : TwistTag} {K : Type} [Field K] {σ : K →+* K}
 
 theorem two_le_order_twistTag (t : TwistTag) : 2 ≤ t.order := by
   cases t <;> decide
-
-theorem pow_apply_eq_pow {q : ℕ} (hσ : ∀ c, σ c = c ^ q) (k : ℕ) (c : K) :
-    (σ ^ k) c = c ^ (q ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ', RingHom.coe_mul, Function.comp_apply, ih, hσ, ← pow_mul, pow_succ]
 
 theorem E6_orbitMin_of_card_eq_one {a : Fin TwistTag.E6.foldedTag.rank}
     (h : (TwistTag.E6.orbit a).card = 1) :

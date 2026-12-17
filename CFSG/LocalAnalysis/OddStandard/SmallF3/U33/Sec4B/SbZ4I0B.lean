@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4I0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutAmbient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,44 +10,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 
 open Subgroup
 open scoped commutatorElement
-
-private theorem z4i_conjAut_congr {G : Type*} [Group G] (H : Subgroup G) {g g' : G}
-    (hg : g ∈ normalizer (H : Set G)) (hg' : g' ∈ normalizer (H : Set G)) (h : g = g') :
-    Outside.conjAut H g hg = Outside.conjAut H g' hg' := by
-  subst h
-  ext x
-  rfl
-
-private theorem z4i_card_mod_three_of_fpf {S : Type*} [Group S] [Finite S] (ρ : MulAut S)
-    (hρ : ρ ^ 3 = 1) (hfpf : ∀ g : S, ρ g = g → g = 1) (H : Subgroup S)
-    (hH : ∀ h ∈ H, ρ h ∈ H) : Nat.card H % 3 = 1 := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  let f : Function.End H := fun h => ⟨ρ h, hH h h.2⟩
-  have hf : ∀ k : ℕ, ∀ h : H, ((f ^ k) h : S) = (ρ ^ k) h := by
-    intro k
-    induction k with
-    | zero => intro h; rfl
-    | succ k ih =>
-      intro h
-      rw [pow_succ, pow_succ]
-      show ((f ^ k) (f h) : S) = (ρ ^ k) (ρ h)
-      rw [ih]
-  have hf3 : f ^ 3 ^ 1 = 1 := by
-    funext h
-    apply Subtype.ext
-    rw [pow_one, hf 3 h, hρ]
-    rfl
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) hf3
-  have hfix : Fintype.card f.fixedPoints = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨⟨1, Subtype.ext (map_one ρ)⟩, ?_⟩
-    rintro ⟨y, hy⟩
-    exact Subtype.ext (Subtype.ext (hfpf y (congrArg Subtype.val hy)))
-  rw [Nat.card_eq_fintype_card]
-  have h2 : Fintype.card f.fixedPoints % 3 = 1 := by simp [hfix]
-  have h3 : Fintype.card H % 3 = Fintype.card f.fixedPoints % 3 := hmod
-  omega
 
 theorem z4i_card_mod_three {A : Type*} [Group A] (K : Subgroup A) [Finite K] (σ : A)
     (hσ3 : σ ^ 3 = 1) (hnorm : ∀ k ∈ K, σ * k * σ⁻¹ ∈ K)
@@ -69,7 +32,7 @@ theorem z4i_card_mod_three {A : Type*} [Group A] (K : Subgroup A) [Finite K] (σ
       rwa [heq] at h2
   have hp := Outside.conjAut_pow K hmem 3 (pow_mem hmem 3)
   have h1 : Outside.conjAut K (σ ^ 3) (pow_mem hmem 3) = 1 := by
-    rw [z4i_conjAut_congr K (pow_mem hmem 3) (one_mem _) hσ3]
+    rw [Outside.conjAut_congr K (pow_mem hmem 3) (one_mem _) hσ3]
     exact Outside.conjAut_one K (one_mem _)
   have hρ3 : Outside.conjAut K σ hmem ^ 3 = 1 := by
     rw [← hp]

@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgD4Graph
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8D4Adj
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4Orders
 public import CFSG.LocalAnalysis.ComponentClassification.BFailureSolvableQuotient
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -16,40 +19,13 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner mem_innAutDerived_congr
-  inner_le_innAutDerived congr_mem_inner_iff)
+  inner_le_innAutDerived)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
 open CFSG.Blueprint.Chevalley (adjointGroup Tag TwistTag)
 
 section Basic
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem t158Core_chevAut_mem_stab {K J : Subgroup Γ} {b : Γ} (_hJK : J ≤ K)
-    (hbK : b ∈ Subgroup.normalizer (K : Set Γ)) (hbJ : b ∈ Subgroup.normalizer (J : Set Γ)) :
-    chevAut 3 K ⟨b, hbK⟩ ∈ CFSG.GroupActions.subgroupStabAut (chevTransfer 3 K J) := by
-  have key : ∀ (c : Γ) (hcN : c ∈ Subgroup.normalizer (K : Set Γ))
-      (_ : c ∈ Subgroup.normalizer (J : Set Γ)),
-      (chevTransfer 3 K J).map (chevAut 3 K ⟨c, hcN⟩).toMonoidHom ≤ chevTransfer 3 K J := by
-    intro c hcN hcJ
-    rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    have hkJ : (k : Γ) ∈ J := Subgroup.mem_subgroupOf.1 hk
-    have hck : c * k * c⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.1 hcJ k).1 hkJ
-    refine ⟨K.normalizerMonoidHom ⟨c, hcN⟩ k, Subgroup.mem_subgroupOf.2 ?_, ?_⟩
-    · rw [chev_coe_normalizerMonoidHom]
-      exact hck
-    · exact (chevAut_chevQuotHom 3 K ⟨c, hcN⟩ k).symm
-  have h1 := key b hbK hbJ
-  have h2 := key b⁻¹ (Subgroup.inv_mem _ hbK) (Subgroup.inv_mem _ hbJ)
-  change (chevTransfer 3 K J).map (chevAut 3 K ⟨b, hbK⟩).toMonoidHom = chevTransfer 3 K J
-  refine le_antisymm h1 ?_
-  intro s hs
-  refine ⟨chevAut 3 K ⟨b⁻¹, Subgroup.inv_mem _ hbK⟩ s, h2 ⟨s, hs, rfl⟩, ?_⟩
-  change chevAut 3 K ⟨b, hbK⟩ (chevAut 3 K ⟨b⁻¹, Subgroup.inv_mem _ hbK⟩ s) = s
-  rw [← MulAut.mul_apply, ← map_mul]
-  have : (⟨b, hbK⟩ : ↥(Subgroup.normalizer (K : Set Γ))) * ⟨b⁻¹, Subgroup.inv_mem _ hbK⟩ = 1 :=
-    Subtype.ext (mul_inv_cancel b)
-  rw [this, map_one, MulAut.one_apply]
 
 omit [Finite Γ] in
 theorem t158Core_card_pSimple_dvd (J : Subgroup Γ) : Nat.card (PSimple 3 J) ∣ Nat.card J :=
@@ -155,7 +131,7 @@ theorem t158Core_d4Eight_mem_innAutDerived {K : Type} [Field K] [Finite K] (hK :
   obtain ⟨g, a, σ, ε, hε3, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα3
   interval_cases ε
   · have hα0 : α = MulAut.conj g * exactNormalAut Tag.D4 K a σ 0 := by
-      rw [hαeq, d4Graph_zero, mul_one]
+      rw [hαeq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
     by_cases hσ1 : σ = 1
     · subst hσ1
       rw [hα0] at hα3 hαout
@@ -230,7 +206,7 @@ theorem t158Core_false_of_component_G2_eight {Y : Type} [Group Y] {β : MulAut Y
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF'3 : 3 ≤ Nat.card F' := by rw [hF']; norm_num
   have hG2simple : IsSimpleGroup ↥(adjointGroup Tag.G2 F') :=
-    CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card F' hF'3)
   have hsH : IsSimpleGroup ↥(fixSubgroup β) := (MulEquiv.isSimpleGroup_congr eG).2 hG2simple
   have := hJ.2.2.2
@@ -309,7 +285,7 @@ theorem t158Core_exists_mulEquiv_projImage_slPi {Y : Type} [Group Y] {β : MulAu
         (CFSG.PGLModel.projImage (Sec4.glPi false 3 (2 ^ 3) K)) := by
     intro y
     have hycomm : Subgroup.inclusion hJ.1 y ∈ commutator ↥(fixSubgroup β) := by
-      rw [← CFSG.StandardType.ggCommutator_subgroupOf (fixSubgroup β)]
+      rw [← ggCommutator_subgroupOf (fixSubgroup β)]
       exact hJH ▸ y.2
     have himg : g y ∈ (commutator ↥(fixSubgroup β)).map φ.toMonoidHom :=
       Subgroup.mem_map_of_mem _ hycomm
@@ -419,7 +395,7 @@ theorem t158Core_transfer {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup Ω}
     GLAPComponent 3 (fixSubgroup (chevAut 3 S ⟨x, hxN⟩)) (chevTransfer 3 S L) ∧
       Nonempty (PSimple 3 L ≃* PSimple 3 (chevTransfer 3 S L)) ∧
       Nat.card (PSimple 3 (chevTransfer 3 S L)) = 5515776 := by
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hL
   refine ⟨glaPComponent_chevTransfer Nat.prime_three hxN hxp hL, ⟨eJ⟩, ?_⟩
   rw [← Nat.card_congr eJ.toEquiv]
@@ -443,7 +419,7 @@ theorem t158Core_false_of_restrict {Ω : Type} [Group Ω] [Finite Ω] {S L₁ : 
   have hgS : x₂⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hN2
   have hgJ : x₂⁻¹ ∈ Subgroup.normalizer (L₁ : Set Ω) := Subgroup.inv_mem _ hF21.1
   have hstab : MI.indAut 3 S x₂ hN2 ∈ CFSG.GroupActions.subgroupStabAut (chevTransfer 3 S L₁) :=
-    t158Core_chevAut_mem_stab hJK hgS hgJ
+    I141FU9UC.u9_mem_stab hJK hgS hgJ
   obtain ⟨hT1, -, -⟩ := t158Core_transfer hN1 hx1 hL1 hU1
   let π : ↥L₁ →* ↥(chevTransfer 3 S L₁) :=
     ((chevQuotHom 3 S).comp (Subgroup.inclusion hJK)).codRestrict (chevTransfer 3 S L₁)
@@ -455,7 +431,7 @@ theorem t158Core_false_of_restrict {Ω : Type} [Group Ω] [Finite Ω] {S L₁ : 
     exact ⟨⟨k, Subgroup.mem_subgroupOf.1 hk⟩, rfl⟩
   obtain ⟨ι, hι⟩ := CFSG.LocalAnalysis.GLTheoremA.I141F.u9_exists_pSimple_equiv_centerQuot
     Nat.prime_three (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hL1) hTq
-    (isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hT1)) π hπ
+    (ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hT1)) π hπ
   have hν : MulAut.congr ι.symm (centerQuotientHom ↥(chevTransfer 3 S L₁)
       (CFSG.GroupActions.subgroupStabRestrict (chevTransfer 3 S L₁) ⟨_, hstab⟩)) =
       MI.indAut 3 L₁ x₂ hF21.1 := by
@@ -537,7 +513,7 @@ theorem t158Core_tri_d4 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x�
   have hchev : IsChevSimple 2 (PSimple 3 S) :=
     Or.inl ⟨TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩, hchar, ⟨eS⟩⟩
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hFcard : Nat.card F = 2 ^ 3 := by
     change Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 ^ 3
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
@@ -553,7 +529,7 @@ theorem t158Core_tri_d4 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x�
     refine (mem_innAutDerived_congr e).1 (t158Core_d4Eight_mem_innAutDerived hFcard
       (α := MulAut.congr e α) (by rw [← map_pow, hα3, map_one])
       (P := P.map (e : PSimple 3 S →* adjointGroup Tag.D4 F)) ?_ ?_ ?_)
-    · rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    · rw [MovingAround.Inputs256k.fixSubgroup_congr_k]
       exact Subgroup.map_mono hP
     · rw [← Subgroup.map_commutator, hperf]
     · rw [Subgroup.card_map_of_injective e.injective]
@@ -570,7 +546,7 @@ theorem t158Core_tri_d4 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x�
   obtain ⟨eTZ⟩ := I141F.centerQuot_equiv_pSimple Nat.prime_three hT1 hTc.2.2
   have hCA : KD264Lie.CompAlgAtWith (PSimple 3 S) (fun β _ => β ∉ inner (PSimple 3 S)) :=
     KD264Lie.compAlgAtWith_of_mulEquiv e.symm
-      (fun β _ h hβ => h ((congr_mem_inner_iff e.symm β).2 hβ))
+      (fun β _ h hβ => h ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e.symm β).2 hβ))
       (KD264Lie.compAlgAtWith_d4Eight_graph hFcard)
   refine t158Core_false_of_restrict (hN x₁) (hN x₂) hx1 hL1 hU1 hF21 hTc.2.2 (fun hstab => ?_)
   have hγinv : MI.indAut 3 S x₂ (hN x₂) = γ⁻¹ := t158Core_indAut_eq_inv (hN x₂)
@@ -635,7 +611,7 @@ theorem t158Core_tri_td4 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x
   let Θ' : MulAut (PSimple 3 S) →* (K ≃+* K) := Θ.comp (MulAut.congr e).toMonoidHom
   have hker' : ∀ α : MulAut (PSimple 3 S), Θ' α = 1 ↔ α ∈ inner (PSimple 3 S) := by
     intro α
-    rw [← congr_mem_inner_iff e α]
+    rw [← HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α]
     change Θ (MulAut.congr e α) = 1 ↔ _
     rw [← MonoidHom.mem_ker, hker]
     rfl
@@ -645,7 +621,7 @@ theorem t158Core_tri_td4 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x
   have hβx : β * x = x * β := by
     rw [hγinv]
     exact (Commute.inv_right hβγ).eq
-  have : IsCyclic (K ≃+* K) := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun f : K ≃+* K => (f : K → K)) (fun f g h => RingEquiv.ext (congrFun h))
   have hΘβ1 : Θ' β ≠ 1 := fun h => hβout ((hker' β).1 h)
@@ -669,10 +645,10 @@ theorem t158Core_tri_td4 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {x
         _ = β * (MulAut.conj s * β ^ j) := by group
         _ = (MulAut.conj s * β ^ j) * β := h1
         _ = MulAut.conj s * β ^ (j + 1) := by group
-    exact CFSG.mulAutConj_injective_of_center_eq_bot hcen (mul_right_cancel h2)
+    exact conj_injective_of_center_bot hcen (mul_right_cancel h2)
   have hβ'3 : (MulAut.congr e β) ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   have hβ'out : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut (MulAut.congr e β) :=
-    fun h => hβout ((congr_mem_inner_iff e β).1 h)
+    fun h => hβout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).1 h)
   let eF : ↥(fixSubgroup β) ≃* ↥(fixSubgroup (MulAut.congr e β)) :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroupCongrEquiv e β
   refine t158Core_false_of_restrict (hN x₁) (hN x₂) hx1 hL1 hU1 hF21 hTc.2.2 (fun hstab => ?_)

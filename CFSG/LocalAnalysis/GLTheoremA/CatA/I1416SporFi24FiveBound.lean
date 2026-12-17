@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi23FiveRow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,7 +15,7 @@ theorem card_centralizer_le_of_equiv {G₀ G₁ : Type} [Group G₀] [Group G₁
     (hH : ∀ x : ↥H₁, orderOf x = 5 → Nat.card ↥(Subgroup.centralizer ({x} : Set ↥H₁)) ≤ N)
     (g : ↥H₀) (hg : orderOf g = 5) :
     Nat.card ↥(Subgroup.centralizer ({g} : Set ↥H₀)) ≤ N := by
-  have hmap := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton φ g
+  have hmap := lmap_centralizer φ g
   rw [← Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective, hmap]
   exact hH _ (by rw [MulEquiv.orderOf_eq]; exact hg)
 
@@ -127,7 +128,7 @@ theorem card_centralizer_le_of_ncard (w : J) (hw : orderOf w = 5)
     rw [hm]; exact Nat.mul_le_mul hN (hF ▸ hm36)
   have hmap : (Subgroup.centralizer ({w} : Set J)).map jR =
       Subgroup.centralizer ({r} : Set R) ⊓ JR := by
-    rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Five.map_centralizer_singleton_eq CFSG.Sporadic.Fi24.jR_injective w, CFSG.Sporadic.Fi24.range_jR]
+    rw [map_centralizer_singleton_eq_inf_range CFSG.Sporadic.Fi24.jR_injective w, CFSG.Sporadic.Fi24.range_jR]
   have hcJ : Nat.card ↥(Subgroup.centralizer ({w} : Set J)) =
       Nat.card ↥(JR ⊓ Subgroup.centralizer ({r} : Set R)) := by
     rw [inf_comm, ← hmap, Subgroup.card_map_of_injective CFSG.Sporadic.Fi24.jR_injective]

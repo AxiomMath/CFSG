@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7C22E
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

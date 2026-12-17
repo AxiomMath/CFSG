@@ -149,21 +149,6 @@ section Pair
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {n : ℕ}
 
-omit [Field K] in
-theorem fixedSubgroup_conj_eq_centralizer {X : Type*} [Group X] (y : X) :
-    fixedSubgroup (MulAut.conj y) = centralizer ({y} : Set X) := by
-  ext x
-  rw [mem_centralizer_singleton_iff]
-  change MulAut.conj y x = x ↔ _
-  rw [MulAut.conj_apply]
-  constructor
-  · intro hx
-    calc x * y = (y * x * y⁻¹) * y := by rw [hx]
-      _ = y * x := by group
-  · intro hx
-    rw [← hx]
-    group
-
 theorem inner_or_outer_bound (hI : UnitaryInnerInvolutionTwoPart h n) (hn : 6 ≤ n)
     (φ : MulAut (unitaryPSU h n)) (hφ : φ * φ = 1) (hφ1 : φ ≠ 1) :
     f * (n / 2 * (n / 2 + 2 * (n % 2))) ≤ (Nat.card (fixedSubgroup φ)).factorization 2 ∨
@@ -192,7 +177,7 @@ theorem inner_or_outer_bound (hI : UnitaryInnerInvolutionTwoPart h n) (hn : 6 �
       exact h2
     have hy1 : y ≠ 1 := fun hy => hφ1 (by rw [hy, map_one])
     have hyo : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hyy) hy1
-    rw [fixedSubgroup_conj_eq_centralizer]
+    rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hI y hyo
   · right
     refine ⟨hin, ?_⟩
@@ -223,7 +208,7 @@ theorem unitarySwapPairExclusion_of_innerTwoPart (hI : UnitaryInnerInvolutionTwo
   have hV := factorization_card_mulAut_unitaryPSU_le h (by omega) hnq
   have hV2 : (2 * Nat.card (MulAut (unitaryPSU h n))).factorization 2 =
       1 + (Nat.card (MulAut (unitaryPSU h n))).factorization 2 := by
-    rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two]
   have hvf : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
   have hab : (Nat.card (fixedSubgroup θ)).factorization 2 +

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8Gen
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,7 +59,7 @@ theorem localDeltaIn_eq_bot_of_not_le_primeFormD_all (h : UnitaryFieldData ℓ f
       have hσ : orderOf (primeFormFieldFactor h hC hn hne x) = 3 :=
         orderOf_eq_prime (by rw [← map_pow, hD.2 x hxD, map_one]) hσ1
       obtain ⟨-, -, -, -, -, M, hM⟩ :=
-        unitary_prime_semilinear_field_descent' h hn hne hp hp2 x hxp _ rfl hσ
+        RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2 x hxp _ rfl hσ
       have hpf := (dvd_and_card_fixSubfield_unitary h hp hp2 hσ).1
       have hf3 : f = 3 := by omega
       subst hf3
@@ -82,7 +83,7 @@ theorem localDeltaIn_eq_bot_of_not_le_psuConj {p f : ℕ} {K : Type} [Field K]
     refine ⟨MulAut.conj ((psuToPrimeForm h).symm x), hH ⟨_, rfl⟩, ?_⟩
     change MulAut.congr (psuToPrimeForm h) (MulAut.conj ((psuToPrimeForm h).symm x)) =
       MulAut.conj x
-    rw [congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   have hDl' : ¬ D.map φ.toMonoidHom ≤ primeFormD h (idGram K 3) := by
     intro hle
     apply hDl

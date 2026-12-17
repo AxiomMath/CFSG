@@ -377,16 +377,6 @@ theorem wordTabA_eq (els : Array Γ) (tabs : Array (Array ℕ))
     have hlen : p < (tab n (evalElt els w)).length := by simpa using h2
     simp [act, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen]
 
-theorem eq_of_act_eq_base {B : List ℕ} (hB : ∀ b ∈ B, b < n)
-    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {x y : Γ}
-    (h : ∀ b ∈ B, act n x b = act n y b) : x = y := by
-  have h1 : x⁻¹ * y = 1 := by
-    apply hbase
-    intro b hb
-    rw [act_mul _ _ (hB b hb), ← h b hb, ← act_mul _ _ (hB b hb), inv_mul_cancel,
-      act_one (hB b hb)]
-  exact inv_mul_eq_one.mp h1
-
 
 @[expose] def memberOrTop (J : ℕ) (Y : ℕ → Subgroup Γ) (j : ℕ) : Subgroup Γ :=
   if j < J then Y j else ⊤
@@ -495,3 +485,28 @@ theorem family_complete [Finite Γ] {S : Subgroup Γ} (J : ℕ) (Y : ℕ → Sub
     · exact (hl x).mp hx
 
 end CFSG.QuasithinUnique.Ch1.SporLat
+
+end
+
+namespace CFSG.KD.AutJ2Lat
+open CFSG.QuasithinUnique.Ch1.SporLat
+set_option maxRecDepth 100000
+
+public theorem evalElt_app {Γ : Type} [Group Γ] (els : Array Γ) (u v : List ℕ) :
+    evalElt els (u ++ v) = evalElt els u * evalElt els v := by
+  simp [evalElt, List.map_append, List.prod_append]
+
+end CFSG.KD.AutJ2Lat
+
+namespace CFSG.Quasithin.A312S
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.K1.SporadicPerm
+open CFSG.QuasithinUnique.Ch1.SporLat
+variable {G : Type} [Group G] {n : ℕ} [MulAction G (Fin n)]
+
+public theorem eq_of_tabArr_eq {B : List ℕ} (hB : ∀ b ∈ B, b < n)
+    (hbase : ∀ g : G, (∀ b ∈ B, act n g b = b) → g = 1) {x y : G}
+    (h : (tab n x).toArray = (tab n y).toArray) : x = y :=
+  eq_of_act_eq_base hB hbase fun b _ => by rw [← img_tab, ← img_tab, h]
+
+end CFSG.Quasithin.A312S

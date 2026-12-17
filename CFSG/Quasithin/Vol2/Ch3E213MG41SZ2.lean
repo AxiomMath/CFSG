@@ -59,18 +59,6 @@ theorem exists_pow_conj_eq {G : Type*} [Group G] [Finite G] {x y : G} (hx : x * 
 
 variable {k : Type} [Field k] [CharP k 2]
 
-theorem center_mul_self (β γ : k) : uElt 0 β γ 0 * uElt 0 β γ 0 = (1 : antiSp k) := by
-  have e : uElt (0 + 0 : k) (β + β + 0 * 0) (γ + γ + 0 * β + 0 * 0 * 0 + β * 0) (0 + 0) =
-      uElt 0 0 0 0 := by
-    congr 1 <;> simp [CharTwo.add_self_eq_zero]
-  rw [uElt_mul, e]
-  exact antiSp_ext uMat_zero
-
-theorem center_mul (b c b' c' : k) :
-    uElt 0 b c 0 * uElt 0 b' c' 0 = (uElt 0 (b + b') (c + c') 0 : antiSp k) := by
-  rw [uElt_mul]
-  congr 1 <;> ring
-
 theorem eq_one_of_comm_comm {g : antiSp k} (hg : IsOppStd g) {b c b' c' : k} (hb : b ≠ 0)
     (hc : c ≠ 0) (hb' : b' ≠ 0) (hc' : c' ≠ 0) {t : antiSp k}
     (h1 : t * uElt 0 b c 0 = uElt 0 b c 0 * t)

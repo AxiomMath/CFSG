@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3PPEdgeThird
 public import CFSG.ClassicalInvolution.Q3.Q3NMM11
 public import CFSG.ClassicalInvolution.Q3.Q3NMSl23
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundFix
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -56,7 +57,7 @@ theorem oddCoreIn_layer_fixed_le_of_conj [Finite ι] (hR : RouteD3Setup K z)
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁z : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂z : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   obtain ⟨i₁, i₂', -, hi₁, hi₂', hA1, hcover, -⟩ :=
     h.layer_z₁_two_components_of_third hR hN hXN h1 h2 D
@@ -65,7 +66,7 @@ theorem oddCoreIn_layer_fixed_le_of_conj [Finite ι] (hR : RouteD3Setup K z)
   have hK₁b : K₁ ∈ centralizingMembers (conjClass3 K) {g * z₁ * g⁻¹} := ⟨h.mem₁, hKb⟩
   rw [centralizingMembers_conj hΩ.conjInvariant g z₁] at hK₁b
   obtain ⟨K', hK'm, hK'eq⟩ := hK₁b
-  obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K', hK'm, rfl⟩)
+  obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K', hK'm, rfl⟩)
   have hjeq : j = i₂ := by
     rcases hcover j with hji | hji
     · exfalso
@@ -110,7 +111,7 @@ theorem oddCoreIn_layer_fixed_le_of_conj [Finite ι] (hR : RouteD3Setup K z)
       _ = g⁻¹ * ((z₁ * z₂) * (g * y * g⁻¹)) * g := by rw [hc]
       _ = g⁻¹ * (z₁ * z₂) * g * y := by group
   have hO' := oddCoreIn_layer_fixed_le_of_components hΩ.conjInvariant ModelFacts.modelClauseZero
-    m11Facts hab ha2 D fun i => by
+    MilestoneAssembly.m11Facts hab ha2 D fun i => by
       rcases hcover i with hi | hi
       · subst hi
         exact Or.inl (fixedOddFree_of_kind_sl23 hA1)

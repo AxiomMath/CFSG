@@ -15,7 +15,7 @@ theorem btMulF_succ (k : Nat) (R RT : Nat → Nat) (D a q : Nat) :
       btMulF k R RT D (btPos RT k a (btLab (btRec R q))) (btPar (btRec R q)) := by
   change strictN (btRec R q) (fun r => strictN (btPos RT k a (btLab r)) (fun a' =>
     btMulF k R RT D a' (btPar r))) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem btClsSl_spec {k cnt r0 kw km cntL lo len : Nat} {K R RT KL TG E : Nat → Nat}
     (h : btClsSlK k cnt r0 kw km cntL K R RT KL TG E lo len = true) {i : Nat} (h1 : lo ≤ i)

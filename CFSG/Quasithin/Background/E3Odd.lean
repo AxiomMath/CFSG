@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E3Basic
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.Quasithin.Background.E1Sec7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,27 +19,6 @@ open scoped commutatorElement
 section OddCore
 
 variable {M : Type*} [Group M] [Finite M]
-
-omit [Finite M] in
-theorem oddCoreIn_le (X : Subgroup M) : oddCoreIn X ≤ X := Subgroup.map_subtype_le _
-
-omit [Finite M] in
-theorem le_normalizer_oddCoreIn (X : Subgroup M) :
-    X ≤ Subgroup.normalizer (oddCoreIn X : Set M) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹,
-      Subgroup.Normal.conj_mem k hk ⟨h, hh⟩, rfl⟩
-  · rintro ⟨k, hk, hkg⟩
-    refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem k hk ⟨h, hh⟩⁻¹
-      simpa using this
-    · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
-      rw [hkg]
-      group
 
 theorem odd_card_oddCoreIn' (X : Subgroup M) : Odd (Nat.card (oddCoreIn X)) := by
   rw [oddCoreIn, Nat.card_congr ((fusionOddCore X).equivMapOfInjective X.subtype
@@ -96,29 +77,12 @@ end Hyperplane
 
 section E340
 
-private theorem le_centralizer_iff_comm' {M : Type*} [Group M] {X Y : Subgroup M} :
-    X ≤ Subgroup.centralizer (Y : Set M) ↔ Y ≤ Subgroup.centralizer (X : Set M) := by
-  constructor <;> intro h a ha <;>
-    exact Subgroup.mem_centralizer_iff.2 fun b hb =>
-      (Subgroup.mem_centralizer_iff.1 (h hb) a ha).symm
-
-private theorem eq_bot_of_isPGroup_of_odd {M : Type*} [Group M] [Finite M] {Z P : Subgroup M}
-    (hP : IsPGroup 2 P) (hPZ : P ≤ Z) (hZ : Odd (Nat.card Z)) : P = ⊥ := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hP
-  have hdvd : Nat.card P ∣ Nat.card Z := Subgroup.card_dvd_of_le hPZ
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hZ) (even_iff_two_dvd.mpr ((dvd_pow_self 2 hne).trans hdvd))
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.card_eq_one.mp hk
-
 variable {W : Type*} [CommGroup W] [Finite W]
 
 theorem e3_40 (hW : ∀ w : W, w ^ 2 = 1) {X A : Subgroup (MulAut W)} (hA : A ∈ aSet 2 X) :
     A ≤ Subgroup.centralizer (oddCoreIn X : Set (MulAut W)) := by
   obtain ⟨hAX, hA1, hAab, hAfix⟩ := hA
-  have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian2 hAab
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hAab
   have hAab' : IsElemAbelian 2 A :=
     ⟨⟨⟨fun a b => Subtype.ext (hAab.1 a a.2 b b.2)⟩⟩, fun a ha => hAab.2 a ha⟩
   have hOX : oddCoreIn X ≤ X := oddCoreIn_le X
@@ -132,8 +96,8 @@ theorem e3_40 (hW : ∀ w : W, w ^ 2 = 1) {X A : Subgroup (MulAut W)} (hA : A �
     have hZ : (⨆ S ∈ {S : Subgroup (MulAut W) | S ≤ A ∧ Nat.card A = 2 * Nat.card S},
         oddCoreIn X ⊓ Subgroup.centralizer (S : Set (MulAut W))) ≤
         Subgroup.centralizer (A : Set (MulAut W)) :=
-      iSup₂_le fun S hS => le_centralizer_iff_comm'.1 (key S hS.1 hS.2)
-    exact le_centralizer_iff_comm'.2 (hgen.trans hZ)
+      iSup₂_le fun S hS => Subgroup.le_centralizer_iff.1 (key S hS.1 hS.2)
+    exact Subgroup.le_centralizer_iff.2 (hgen.trans hZ)
   intro S hSA hcard
   by_contra hnot
   have hSX : S ≤ X := hSA.trans hAX
@@ -153,7 +117,7 @@ theorem e3_40 (hW : ∀ w : W, w ^ 2 = 1) {X A : Subgroup (MulAut W)} (hA : A �
     Subgroup.mem_centralizer_iff.2 fun s hs => hAab.1 s (hSA hs) a ha
   set Y : Subgroup (MulAut W) := ⁅C, A⁆ with hY
   have hYO : Y ≤ oddCoreIn X :=
-    (Subgroup.commutator_mono hCO le_rfl).trans (E1.commutator_le_of_le_normalizer hAO)
+    (Subgroup.commutator_mono hCO le_rfl).trans (comm_le_of_le_normalizer hAO)
   have hYS : Y ≤ Subgroup.centralizer (S : Set (MulAut W)) :=
     Subgroup.commutator_le.2 fun c hc a ha => by
       have h1 := hCS hc
@@ -216,7 +180,7 @@ theorem e3_40 (hW : ∀ w : W, w ^ 2 = 1) {X A : Subgroup (MulAut W)} (hA : A �
       have hxfix : x ∈ fixV S := fun s hs => hx ⟨s, hSX hs⟩ hs
       exact hYStab hy x hxfix)
     exact Subgroup.mem_bot.2 (congrArg Subtype.val h)
-  exact hnot (le_centralizer_iff_comm'.2 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hY1))
+  exact hnot (Subgroup.le_centralizer_iff.2 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hY1))
 
 end E340
 

@@ -105,7 +105,7 @@ theorem localDeltaIn_eq_bot_of_not_le_linearAutGroup_three {D : Subgroup (MulAut
     (hD : IsElemAbelian 3 D) (hDl : ¬ D ≤ linearAutGroup 3 F)
     {H : Subgroup (MulAut (projectiveSL 3 F))} (hH : innerAut (projectiveSL 3 F) ≤ H) :
     localDeltaIn 3 H D = ⊥ := by
-  obtain ⟨x, hx, hxl⟩ := IsConcreteLE.not_le_iff_exists.1 hDl
+  obtain ⟨x, hx, hxl⟩ := not_le_iff_exists_mem_notMem.1 hDl
   have hxp := hD.2 x hx
   have hxE : x ∈ semilinearAutGroup 3 F := by
     refine mem_semilinearAutGroup_of_odd (le_refl 3) ?_

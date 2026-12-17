@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.ONKLat.LatChecks
 public import Certificates.Kernel.ONKLat.SelGlue
 public import CFSG.Certificates.Kernel.CosetLat.Sound
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
 
 public section
 
@@ -10,8 +12,7 @@ namespace CertificateChecks.KernelONKLat.Glue
 
 open Equiv CFSG.KC.CosetLat CFSG.KC.Misc.ClosW CertificateChecks.KernelONKLat CFSG.ONSchreier
   CFSG.KC.LQT.P CFSG.KS.PEnum
-open CFSG.KC.Misc.Clos (ClosEnc clos_card treeAt sortAt closedAt letB_eq allN_iff andB_eq_true
-  allR_iff forall_of_chunks)
+open CFSG.KC.Misc.Clos (ClosEnc clos_card treeAt sortAt closedAt allN_iff allR_iff forall_of_chunks)
 
 @[expose] def cl (L : List (Perm (Fin 120))) : Subgroup (Perm (Fin 120)) :=
   Subgroup.closure {g | g ∈ L}
@@ -27,7 +28,7 @@ theorem code_mGen {j : ℕ} (hj : j < 2) :
     wcode 7 (permOfArr 120 Data.M120Chain.generators[j]!) = CertificateChecks.KernelSpor.ON5M.G j := by
   have hk : CertificateChecks.KernelSpor.ON5M.k = 2 := rfl
   obtain ⟨e, hc⟩ := (gensOK_of CertificateChecks.KernelSpor.ON5K.m_gens).2 j (by rw [hk]; exact hj)
-  have hp := prep_smallGen small_chain_certs.2.1 j (by rw [m120_gens_size]; exact hj)
+  have hp := prep_smallGen KernelSpor.ON6K.facts2215.2.1 j (by rw [m120_gens_size]; exact hj)
   have hp' : PRep 120 (CFSG.KS.Raw.unpack 120 7 (CertificateChecks.KernelSpor.ON5M.G j))
       (permOfArr 120 Data.M120Chain.generators[j]!) := fun x => by
     rw [← e]
@@ -64,7 +65,7 @@ theorem getD_mem_cl (L : List (Perm (Fin 120))) {j : ℕ} (hj : j < L.length) : 
 theorem of_wordAt (gens : List (Perm (Fin 120))) {A : ℕ → ℕ}
     (hA : ∀ a < gens.length, A a = wcode 7 (gens.getD a 1)) {w : List ℕ} {c : ℕ}
     (h : wordAt m120 one120 A gens.length w c = true) : ∃ g ∈ cl gens, wcode 7 g = c := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
   obtain ⟨g, hg, hge⟩ := wordG_mem henc gens hA h1
   exact ⟨g, hg, hge.trans (Nat.eq_of_beq_eq_true h2)⟩
 
@@ -72,7 +73,7 @@ theorem of_wordsAt (gens : List (Perm (Fin 120))) {A : ℕ → ℕ}
     (hA : ∀ a < gens.length, A a = wcode 7 (gens.getD a 1)) {ws : List (List ℕ)} {o n : ℕ}
     {G : ℕ → ℕ} (h : wordsAt A gens.length ws o G n = true) :
     ∀ k < n, ∃ g ∈ cl gens, wcode 7 g = G k :=
-  fun k hk => of_wordAt gens hA ((allN_iff _ _).1 h k hk)
+  fun k hk => of_wordAt gens hA ((CFSG.KC.Misc.Clos.allN_iff _ _).1 h k hk)
 
 theorem mem_of_code {X : List (Perm (Fin 120))} {x : Perm (Fin 120)}
     (h : ∃ g ∈ cl X, wcode 7 g = wcode 7 x) : x ∈ cl X := by
@@ -103,7 +104,7 @@ theorem allIx_get {l : List (List (List ℕ))} {f : ℕ → List (List ℕ) → 
   | nil => intro _ _ i hi; exact absurd hi (Nat.not_lt_zero _)
   | cons x xs ih =>
     intro i₀ h i hi
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
     cases i with
     | zero => exact h1
     | succ i =>
@@ -118,7 +119,7 @@ theorem allIx_mem {l : List (List (List ℕ))} {f : List (List ℕ) → Bool} :
   | nil => intro _ _ e he; exact absurd he List.not_mem_nil
   | cons x xs ih =>
     intro i₀ h e he
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
     rcases List.mem_cons.1 he with rfl | he
     · exact h1
     · exact ih h2 e he
@@ -145,7 +146,7 @@ theorem exists_of_notB_allIx {l : List (List (List ℕ))} {P : List (List ℕ) �
 theorem joinW_len : joinW.length = 9 := by decide +kernel
 
 theorem joinAt_of {i : ℕ} (hi : i < 9) : joinAt (joinW.getD i []) = true := by
-  have h := allIx_get (andB_eq_true ch812105join).1 i (by rw [joinW_len]; exact hi)
+  have h := allIx_get (CFSG.KS.Mat3.andB_true3 ch812105join).1 i (by rw [joinW_len]; exact hi)
   exact h
 
 theorem join_words_R {i a o : ℕ} (hi : i < 9)
@@ -153,12 +154,12 @@ theorem join_words_R {i a o : ℕ} (hi : i < 9)
     ∀ k < 3, ∃ g ∈ cl mGens, wcode 7 g = LG a k := by
   have h := joinAt_of hi
   unfold joinAt at h
-  rw [letB_eq, letB_eq, letB_eq, habc] at h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨hw, -⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', habc] at h
+  obtain ⟨-, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hw, -⟩ := CFSG.KS.Mat3.andB_true3 h
   have hw2 : wordsAt (LG 2) mGens.length (joinW.getD i []) 3 (LG a) (lenL a) = true := hw
   have hw' : wordsAt (LG 2) mGens.length (joinW.getD i []) 3 (LG a) 3 = true := by
     rw [hla] at hw2
@@ -254,15 +255,15 @@ theorem Lm_two : Lm 2 = cl mGens := by rw [Lm, Lgens_two]
 
 theorem tTree :
     ∀ k < 128, treeAt m120 one120 EL tGens.length TE TP k = true :=
-  fun k hk => (andB_eq_true ((allN_iff _ _).1 ch812105t k hk)).1
+  fun k hk => (CFSG.KS.Mat3.andB_true3 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 ch812105t k hk)).1
 
 theorem tParts :
     (∀ k < 128, ∃ g ∈ cl tGens, wcode 7 g = TE k) ∧ Nat.card (cl tGens) = 128 := by
   have h := clos_card henc tGens (G := EL) (N := 128) (E := TE) (PA := TP) (SG := TS) hGT
     (by norm_num) tTree
-    (fun k hk => (andB_eq_true (andB_eq_true ((allN_iff _ _).1 ch812105t k hk)).2).1)
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 ch812105t k hk)).2).1)
   exact ⟨h.1, (h.2.2 (CT := TC)
-    (fun k hk => (andB_eq_true (andB_eq_true ((allN_iff _ _).1 ch812105t k hk)).2).2)).1⟩
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 ch812105t k hk)).2).2)).1⟩
 
 theorem hT : ∀ k < 128, ∃ g ∈ cl tGens, wcode 7 g = TE k :=
   tParts.1
@@ -284,10 +285,10 @@ theorem ρ_code : ∀ a < 10, wcode 7 (ρ a) = RC a := fun a ha => by
   rw [ρ, dite_eq_left hex]
   exact hex.choose_spec.2
 
-theorem hUE0 : Nat.beq (UE 0) one120 = true := (andB_eq_true ch812105u).1
+theorem hUE0 : Nat.beq (UE 0) one120 = true := (CFSG.KS.Mat3.andB_true3 ch812105u).1
 
 theorem hTrans : ∀ i < 315, transAt m120 RC 10 TE 128 UE UR i = true :=
-  fun i hi => (allN_iff _ _).1 (andB_eq_true ch812105u).2 i hi
+  fun i hi => (CFSG.KC.Misc.Clos.allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 ch812105u).2 i hi
 
 theorem hCM :
     ∀ i < 315, ctabAt m120 MG mGens.length TE 128 UE 315 CR i = true := by
@@ -321,12 +322,12 @@ theorem join_rec {e : List (List ℕ)} (h : joinAt e = true)
     {a b : ℕ} (hea : nth (getW e 0) 0 = a) (heb : nth (getW e 0) 1 = b) :
     a < 3 ∧ b < 3 ∧ nth (getW e 0) 2 < 3 ∧ Lm a ⊔ Lm b = Lm (nth (getW e 0) 2) := by
   unfold joinAt at h
-  rw [letB_eq, letB_eq, letB_eq, hea, heb] at h
-  obtain ⟨ha', h⟩ := andB_eq_true h
-  obtain ⟨hb', h⟩ := andB_eq_true h
-  obtain ⟨hc', h⟩ := andB_eq_true h
-  obtain ⟨hw1, h⟩ := andB_eq_true h
-  obtain ⟨hw2, hw3⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', hea, heb] at h
+  obtain ⟨ha', h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hb', h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hc', h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hw1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hw2, hw3⟩ := CFSG.KS.Mat3.andB_true3 h
   have ha : a < 3 := Nat.blt_eq.mp ha'
   have hb : b < 3 := Nat.blt_eq.mp hb'
   set c := nth (getW e 0) 2
@@ -348,10 +349,10 @@ theorem join_rec {e : List (List ℕ)} (h : joinAt e = true)
 theorem join_eq :
     ∀ a < 3, ∀ b < 3, ∃ c < 3, Lm a ⊔ Lm b = Lm c := by
   intro a ha b hb
-  obtain ⟨hall, hcov⟩ := andB_eq_true ch812105join
-  have hc := (allN_iff _ _).1 ((allN_iff _ _).1 hcov a ha) b hb
+  obtain ⟨hall, hcov⟩ := CFSG.KS.Mat3.andB_true3 ch812105join
+  have hc := (CFSG.KC.Misc.Clos.allN_iff _ _).1 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 hcov a ha) b hb
   obtain ⟨e, he, hP⟩ := exists_of_notB_allIx hc
-  obtain ⟨hea, heb⟩ := andB_eq_true hP
+  obtain ⟨hea, heb⟩ := CFSG.KS.Mat3.andB_true3 hP
   obtain ⟨-, -, hc3, hj⟩ := join_rec (allIx_mem hall e he) (Nat.eq_of_beq_eq_true hea)
     (Nat.eq_of_beq_eq_true heb)
   exact ⟨_, hc3, hj⟩
@@ -376,14 +377,14 @@ theorem cover :
 theorem rep_join :
     ∀ j < 10, ∃ t < 3, cl tGens ⊔ Subgroup.closure {ρ j} = Lm t := by
   intro j hj
-  obtain ⟨hl0, h⟩ := andB_eq_true ch812105rep
+  obtain ⟨hl0, h⟩ := CFSG.KS.Mat3.andB_true3 ch812105rep
   have hl : repW.length = 10 := Nat.eq_of_beq_eq_true hl0
   have h := allIx_get h j (by rw [hl]; exact hj)
   rw [Nat.zero_add] at h
   unfold repAt at h
-  rw [letB_eq] at h
-  obtain ⟨ht, h⟩ := andB_eq_true h
-  obtain ⟨hr, hw⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  obtain ⟨ht, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hr, hw⟩ := CFSG.KS.Mat3.andB_true3 h
   set t := hd (getW (repW.getD j []) 0)
   have ht' : t < 3 := Nat.blt_eq.mp ht
   rw [← (bridgeL ht').1] at hr hw
@@ -432,8 +433,8 @@ theorem overgroups : ∀ Y : Subgroup (Perm (Fin 120)),
 
 theorem three_dvd_Lm {t : ℕ} (ht1 : 1 ≤ t) (ht : t < 3) :
     3 ∣ Nat.card (Lm t) := by
-  obtain ⟨hw, h⟩ := andB_eq_true ch812105h3
-  obtain ⟨h3, hne⟩ := andB_eq_true h
+  obtain ⟨hw, h⟩ := CFSG.KS.Mat3.andB_true3 ch812105h3
+  obtain ⟨h3, hne⟩ := CFSG.KS.Mat3.andB_true3 h
   have hw' : wordAt m120 one120 (LG 1) (Lgens 1).length h3W (EL 18) = true := hw
   obtain ⟨g, hg, hgc⟩ := of_wordAt (Lgens 1) (hGL (by norm_num)) hw'
   have hg3 : g ^ 3 = 1 := by
@@ -460,10 +461,6 @@ theorem three_dvd_Lm {t : ℕ} (ht1 : 1 ≤ t) (ht : t < 3) :
   rw [← ho]
   exact orderOf_dvd_natCard _
 
-theorem card_R :
-    Nat.card onM120Chain.originalSubgroup = 40320 := by
-  rw [m120_enumerates.card, Array.length_toList, CertificateChecks.KernelSpor.ONKL.m120_size]
-
 theorem S₀_le_R : cl tGens ≤ onM120Chain.originalSubgroup := by
   rw [← cl_mGens]
   exact Lm_le_R (t := 0) (by norm_num)
@@ -478,7 +475,7 @@ theorem card_S₀R : Nat.card S₀R = 2 ^ 7 := by
 theorem index_S₀R :
     ¬ 2 ∣ S₀R.index := by
   have hi := Subgroup.card_mul_index S₀R
-  rw [card_S₀R, card_R] at hi
+  rw [card_S₀R, CFSG.ONSchreier.card_onM120] at hi
   have h315 : S₀R.index = 315 := by omega
   rw [h315]
   decide

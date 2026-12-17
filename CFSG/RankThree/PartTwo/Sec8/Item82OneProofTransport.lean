@@ -19,18 +19,6 @@ section Iso
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isSLThreePiAt_of_mulEquiv (e : X ≃* Y) {q : ℕ} (h : IsSLThreePiAt Y q) :
-    IsSLThreePiAt X q := by
-  obtain ⟨K, _, _, ⟨hK, hq, ⟨f⟩⟩ | ⟨hK, hq, ⟨f⟩⟩⟩ := h
-  · exact ⟨K, inferInstance, inferInstance, Or.inl ⟨hK, hq, ⟨e.trans f⟩⟩⟩
-  · exact ⟨K, inferInstance, inferInstance, Or.inr ⟨hK, hq, ⟨e.trans f⟩⟩⟩
-
-theorem isoLThreePi_of_mulEquiv (e : X ≃* Y) {p f : ℕ} [Fact p.Prime] (h : IsoLThreePi Y p f) :
-    IsoLThreePi X p f := by
-  rcases h with ⟨hq, ⟨g⟩⟩ | ⟨hq, ⟨g⟩⟩
-  · exact Or.inl ⟨hq, ⟨e.trans g⟩⟩
-  · exact Or.inr ⟨hq, ⟨e.trans g⟩⟩
-
 theorem isoGTwoEven_of_mulEquiv (e : X ≃* Y) {m : ℕ} (h : IsoGTwoEven Y m) : IsoGTwoEven X m := by
   obtain ⟨K, _, _, hK, ⟨g⟩⟩ := h
   exact ⟨K, inferInstance, inferInstance, hK, ⟨e.trans g⟩⟩
@@ -120,8 +108,8 @@ theorem alt47_map (L' : Subgroup C) (a' : C) (h : Alt47 L' a') :
   · exact Or.inl ⟨p, e, hp, hp2, he, hiso hX, hk hka⟩
   · refine Or.inr (Or.inl ⟨p, e, hp, hp3, he1, he2, ?_, hk hka⟩)
     rcases hX with hX | hX
-    · exact Or.inl (isSLThreePiAt_of_mulEquiv ε.symm hX)
-    · exact Or.inr (isoLThreePi_of_mulEquiv ε.symm hX)
+    · exact Or.inl (Res417.isSLThreePiAt_congr ε.symm hX)
+    · exact Or.inr (Sec14.isoLThreePi_of_mulEquiv148 ε.symm hX)
   · refine Or.inr (Or.inr (Or.inl ⟨?_, hk hka⟩))
     rcases hX with ⟨m, hm, hX⟩ | ⟨n, hn, hX⟩
     · refine Or.inl ⟨m, hm, ?_⟩
@@ -132,7 +120,7 @@ theorem alt47_map (L' : Subgroup C) (a' : C) (h : Alt47 L' a') :
       · exact Or.inr (Or.inr (Or.inr ⟨K, inferInstance, inferInstance, hK, hiso hX⟩))
     · refine Or.inr ⟨n, hn, ?_⟩
       rcases hX with hX | hX | hX | hX | hX
-      · exact Or.inl (CFSG.SectionRank.suzukiModel_of_mulEquiv ε.symm hX)
+      · exact Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv ε.symm hX)
       · exact Or.inr (Or.inl (hiso hX))
       · exact Or.inr (Or.inr (Or.inl (hiso hX)))
       · exact Or.inr (Or.inr (Or.inr (Or.inl
@@ -141,8 +129,8 @@ theorem alt47_map (L' : Subgroup C) (a' : C) (h : Alt47 L' a') :
           (CFSG.SectionRank.reeTitsModel_of_mulEquiv ε.symm hX))))
   · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, ?_, hk hka⟩)))
     rcases hX with hX | hX
-    · exact Or.inl (isSLThreePiAt_of_mulEquiv ε.symm hX)
-    · exact Or.inr (isoLThreePi_of_mulEquiv ε.symm hX)
+    · exact Or.inl (Res417.isSLThreePiAt_congr ε.symm hX)
+    · exact Or.inr (Sec14.isoLThreePi_of_mulEquiv148 ε.symm hX)
   · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨n, hn,
       CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv ε.symm hX, hk hka, ?_⟩)))
     rcases hC with hC | ⟨σ, x, hσx, hσ, hσC, hxL, hxo, hxσ, hC⟩
@@ -189,7 +177,7 @@ theorem exists_sub_of_hyp81 (h : Hyp81 G A c L a) :
   have hout := h.inducesOuterTheta
   obtain ⟨L', hL', rfl⟩ := h.mem_thetaComponentsAt
   have hC4 : SectionFourHyp C := h.toTheoremFourHyp.sectionFourHyp
-    (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp h.ne_one)
+    (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp h.ne_one)
   set c' : C := ⟨c, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with hc'
   have hc'Z : c' ∈ Subgroup.center C := by
     rw [Subgroup.mem_center_iff]

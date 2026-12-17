@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFamInnerTree
 public import CFSG.LocalAnalysis.StandardType.GGFamIsolation
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDispatch
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTypeA
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -54,7 +55,7 @@ theorem fam_inner_nonA_strongRecogIn
   obtain ⟨N, b, j, hN, hN2, hbN, hsel⟩ :=
     exists_isolating_element hτ a hp hp2 hap i
   have hpN : (N : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
+    famComp_natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
   have hρ : ∀ γ ∈ kernelRoots (famCharHom a), S.ρ γ ∈ kernelRoots (famCharHom a) :=
     fun γ hγ => rho_mem_kernelRoots_famChar S a hT hγ
   rcases hτ with rfl | rfl | rfl
@@ -162,6 +163,6 @@ theorem langFamRatFieldSL_inner
   rw [← hpow]
   exact ggCompFieldAtSL_of_lieModel
     (X := rationalComponentM S.ρ S.Γ (famCharHom a) i)
-    (ggStrongRecog_open_isQuasisimple hq) hmodel ht
+    (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq) hmodel ht
 
 end CFSG.StandardType.TableCRes

@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.SquareZeroPowers
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import CFSG.LinearAlgebra.LinearGroups.UnitaryBasics
+public import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -15,15 +16,6 @@ open scoped IsMulCommutative
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 section Quadratic
-
-theorem generalLinearGroup_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
-theorem generalLinearGroup_apply_inv_apply' (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x :=
-  CFSG.LinearGroups.generalLinearGroup_apply_inv_apply g x
 
 theorem quadratic_linear_p_elements (p : ℕ) [Fact p.Prime] [CharP K p] [FiniteDimensional K V]
     (a : LinearMap.GeneralLinearGroup K V) (ha : ((a : V →ₗ[K] V) - 1) ^ 2 = 0) :
@@ -55,8 +47,8 @@ variable (H : Subgroup (LinearMap.GeneralLinearGroup K V)) (W : Submodule K V)
   toFun g :=
     { val := (g.1 : V →ₗ[K] V).restrict (hW g.1 g.2)
       inv := ((g⁻¹).1 : V →ₗ[K] V).restrict (hW _ (g⁻¹).2)
-      val_inv := LinearMap.ext fun w => Subtype.ext (generalLinearGroup_apply_inv_apply' g.1 w)
-      inv_val := LinearMap.ext fun w => Subtype.ext (generalLinearGroup_inv_apply_apply g.1 w) }
+      val_inv := LinearMap.ext fun w => Subtype.ext (gl_apply_inv_apply' g.1 w)
+      inv_val := LinearMap.ext fun w => Subtype.ext (gl_inv_apply_apply g.1 w) }
   map_one' := Units.ext (LinearMap.ext fun _ => Subtype.ext rfl)
   map_mul' _ _ := Units.ext (LinearMap.ext fun _ => Subtype.ext rfl)
 
@@ -73,10 +65,10 @@ theorem coe_invariantRestrict_apply (hW : ∀ g ∈ H, ∀ w ∈ W, (g : V →�
       inv := W.mapQ W ((g⁻¹).1 : V →ₗ[K] V) (by intro w hw; exact hW _ (g⁻¹).2 w hw)
       val_inv := by
         ext v
-        simp [Submodule.mapQ_apply, generalLinearGroup_apply_inv_apply']
+        simp [Submodule.mapQ_apply, gl_apply_inv_apply']
       inv_val := by
         ext v
-        simp [Submodule.mapQ_apply, generalLinearGroup_inv_apply_apply] }
+        simp [Submodule.mapQ_apply, gl_inv_apply_apply] }
   map_one' := by
     ext v
     simp [Submodule.mapQ_apply]
@@ -178,7 +170,7 @@ theorem inv_mapsTo_of_mapsTo (g : LinearMap.GeneralLinearGroup K V) {W : Submodu
   intro w hw
   rw [← heq] at hw
   obtain ⟨w', hw', rfl⟩ := Submodule.mem_map.mp hw
-  rw [generalLinearGroup_inv_apply_apply]
+  rw [gl_inv_apply_apply]
   exact hw'
 
 theorem mapsTo_of_mem_closure {S : Set (LinearMap.GeneralLinearGroup K V)} {W : Submodule K V}
@@ -212,9 +204,9 @@ theorem two_quadratic_irreducible_dimension [IsAlgClosed K] [Nontrivial V]
   have hμ0 : μ ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hbaw
-    have h1 := generalLinearGroup_inv_apply_apply b ((a : V →ₗ[K] V) w)
+    have h1 := gl_inv_apply_apply b ((a : V →ₗ[K] V) w)
     rw [hbaw, map_zero] at h1
-    have h2 := generalLinearGroup_inv_apply_apply a w
+    have h2 := gl_inv_apply_apply a w
     rw [← h1, map_zero] at h2
     exact hw0 h2.symm
   have hbw : (b : V →ₗ[K] V) w = (μ⁻¹ * (2 * μ)) • w + (-μ⁻¹) • (a : V →ₗ[K] V) w := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -108,7 +109,7 @@ theorem local_theta_component_inner_containment_aux [Finite H] {p : ℕ} (hp : p
   have hCXsubM : (CX.subgroupOf M).IsSubnormal :=
     Subgroup.Normal.isSubnormal (Subgroup.normal_subgroupOf_centralizer_normalizer _)
   have hYMsub : YM.IsSubnormal :=
-    GroupTheory.isSubnormal_subgroupOf_trans hYCX hCXM hYsubCX hCXsubM
+    fj_isSubnormal_subgroupOf_trans hYCX hCXM hYsubCX hCXsubM
   set e : Y ≃* YM := (Y.equivMapOfInjective C.subtype C.subtype_injective).trans
     (Subgroup.subgroupOfEquivOfLe hYM).symm with he
   have hYMtheta : YM ∈ thetaComponents p M := by
@@ -169,7 +170,7 @@ theorem local_theta_component_inner_containment_aux [Finite H] {p : ℕ} (hp : p
           rw [this]
           exact Subgroup.mem_sup_right hz
       have hlM : l ∈ M := by
-        apply mem_normalizer_of_map_conj_eq
+        apply mem_normalizer_of_map_conj_eq'
         exact Subgroup.eq_of_le_of_card_ge hlX (le_of_eq
           (Subgroup.card_map_of_injective (MulAut.conj l).injective).symm)
       refine ⟨⟨l, Subgroup.le_normalizer hl⟩, ⟨hl, hlM⟩, ?_⟩

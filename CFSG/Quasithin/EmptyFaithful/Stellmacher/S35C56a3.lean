@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56a1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -37,7 +40,7 @@ theorem stab_le_normalizer_CVQ (β : Geo H M) :
     refine ⟨((Subgroup.mem_normalizer_iff.mp (Std.Vn_normal β hg) c).mp hc.1), ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr fun q hq => ?_
     have hq' : g⁻¹ * q * g ∈ Qv β := by
-      have := (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Qv β ((stab β).inv_mem hg)) q).mp
+      have := (Subgroup.mem_normalizer_iff.mp (S34.stab_le_normQv β ((stab β).inv_mem hg)) q).mp
         hq
       simpa using this
     have hcq := Subgroup.mem_centralizer_iff.mp hc.2 _ hq'
@@ -45,7 +48,7 @@ theorem stab_le_normalizer_CVQ (β : Geo H M) :
       _ = g * (c * (g⁻¹ * q * g)) * g⁻¹ := by rw [hcq]
       _ = (g * c * g⁻¹) * q := by group
   intro g hg
-  exact mem_normalizer_of_conj (key g hg) (by simpa using key g⁻¹ ((stab β).inv_mem hg))
+  exact mem_normalizer_of_conj' (key g hg) (by simpa using key g⁻¹ ((stab β).inv_mem hg))
 
 theorem mem_CVQ_iff (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β)
     (hK : Qv β ⊓ Qv l ≤ Kb β) {q0 : G} (hq0 : q0 ∈ Qv β) (hq0l : q0 ∉ Qv l) {v : G}
@@ -55,7 +58,7 @@ theorem mem_CVQ_iff (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false) (
   · exact Subgroup.mem_centralizer_iff.mp (hK hqY).2 v hv |>.symm
   · have hq0Y : q0 ∉ Qv β ⊓ Qv l := fun h => hq0l h.2
     have hy : q0⁻¹ * q ∈ Qv β ⊓ Qv l :=
-      EmptyFaithful.Stellmacher.OrdinaryProofs.quot_mem_of_relIndex_two
+      inv_mul_mem_of_relIndex_two
         (Std.relIndex_Qv hS hβ hl) hq0 hq hq0Y hqY
     have hyc := Subgroup.mem_centralizer_iff.mp (hK hy).2 v hv
     have hqe : q = q0 * (q0⁻¹ * q) := by group

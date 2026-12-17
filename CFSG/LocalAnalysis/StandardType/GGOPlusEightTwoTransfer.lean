@@ -11,18 +11,6 @@ open CFSG.Assembly TableBSymp
 
 namespace OPlusEight
 
-theorem ggFix_conj {R : Type} [Group R] (r : R) :
-    ggFix (MulAut.conj r) = Subgroup.centralizer ({r} : Set R) := by
-  ext x
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * r = r * x * r⁻¹ * r := by rw [h]
-      _ = r * x := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem isEndNode_iff_range {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
     {A : Subgroup (MulAut L')} (χ : A →* R) (hχinj : Function.Injective χ)
@@ -31,7 +19,7 @@ theorem isEndNode_iff_range {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
   have hc : ∀ (b : A) (l : L'), MulAut.conj (χ b) (ψ l) = ψ ((b : MulAut L') l) := by
     intro b l
     rw [MulAut.conj_apply, hχ]
-  have hfix := ggFix_conj (χ a)
+  have hfix := E6Nonsplit.ggFix_conj_eq_centralizer (χ a)
   have hmap := USixTwo.layer_map_eq hψ hker (hc a)
   have hone : (a : MulAut L') ≠ 1 ↔ χ a ≠ 1 := by
     constructor
@@ -171,7 +159,7 @@ theorem ggEndNodeRoot_of_eltAll {p r : ℕ} {R : Type} [Group R] {I : Set (MulAu
     have hc : ∀ l, MulAut.conj (χ a) (ψ l) = ψ ((a : MulAut L') l) := fun l => by
       rw [MulAut.conj_apply, hχ]
     have hmap := USixTwo.layer_map_eq hψ hker hc
-    rw [OPlusEight.ggFix_conj] at hmap
+    rw [E6Nonsplit.ggFix_conj_eq_centralizer] at hmap
     have hVX : V ≤ (LargeEvenLayer (ggFix (a : MulAut L'))).map ψ := by
       rw [hmap]
       exact hVL

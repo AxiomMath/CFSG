@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 

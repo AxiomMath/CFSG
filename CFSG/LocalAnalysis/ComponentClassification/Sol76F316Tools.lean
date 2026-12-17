@@ -98,7 +98,7 @@ theorem mem_coreActionKernel_of_commutator_mem_oddCoreIn {N K : Subgroup G}
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       group
     rw [e]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right ha)
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ha)
     have h := htK a⁻¹ (inv_mem ha)
     rwa [inv_inv] at h
   have hinv : ∃ b ∈ K', orderOf b = 2 := by

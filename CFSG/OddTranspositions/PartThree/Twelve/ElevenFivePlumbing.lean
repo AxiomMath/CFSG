@@ -11,6 +11,7 @@ import CFSG.OddTranspositions.PartThree.Twelve.Four
 import CFSG.OddTranspositions.PartThree.Twelve.FiveCount
 import CFSG.OddTranspositions.PartThree.Nine.Setup
 import CFSG.OddTranspositions.PartFour.Fourteen.RootBlockFive
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.Codes
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2ThreeData
 public import Mathlib
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem MUL_canon {a b : ℕ} (ha : Canon3 196 a) (hb : Canon3 196 b) :
 
 theorem MULP_eq (a b : ℕ) :
     MULP a b = MUL (a % 2 ^ 392) (b % 2 ^ 392) + MUL (a / 2 ^ 392) (b / 2 ^ 392) * 2 ^ 392 := by
-  have hLP : LP = 2 ^ 392 - 1 := pow_sub_one_eq 392
+  have hLP : LP = 2 ^ 392 - 1 := KDenseP.ListAux.M_eq 392
   change MUL (a &&& LP) (b &&& LP) + MUL (a >>> 392) (b >>> 392) <<< 392 = _
   rw [hLP, Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod,
     Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq]

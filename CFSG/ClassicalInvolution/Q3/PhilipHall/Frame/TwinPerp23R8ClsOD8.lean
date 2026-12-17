@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoWr
 
 import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -96,7 +97,7 @@ theorem vec_eq_of_sq {β : Finset (Fin 6)} {p q b₀ : Fin 6} (hb₀ : b₀ ∈ 
       apply w.perm.injective
       rw [Equiv.apply_symm_apply, hpβ b₀ hb₀]
     rw [this]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   rcases hmem with h1 | h1
   · have h2 := congrFun (congrArg Wr.vec h1) p
     rw [mul_vec, hperm, Equiv.symm_swap, Equiv.swap_apply_left, one_vec, Pi.zero_apply] at h2

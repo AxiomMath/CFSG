@@ -2,33 +2,13 @@ module
 
 public import CFSG.Adapters.Involutions
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocKlein
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13.F431.U42
 
 open CFSG
-
-theorem odd_card_oddCore (G : Type*) [Group G] [Finite G] : Odd (Nat.card (oddCore G)) := by
-  have hle : oddCore G ≤ pPrimeCore 2 G :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  exact Nat.coprime_two_left.mp (Nat.Coprime.of_dvd_right (Subgroup.card_dvd_of_le hle)
-    (pPrimeCore_coprime_card (p := 2) (G := G)))
-
-theorem mk_comm_iff {H : Type*} [Group H] (N : Subgroup H) [N.Normal] (x y : H) :
-    (QuotientGroup.mk x : H ⧸ N) * QuotientGroup.mk y = QuotientGroup.mk y * QuotientGroup.mk x ↔
-      x * y * x⁻¹ * y⁻¹ ∈ N := by
-  rw [← QuotientGroup.eq_one_iff]
-  simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-  constructor
-  · intro h
-    rw [h]
-    group
-  · intro h
-    calc (QuotientGroup.mk x : H ⧸ N) * QuotientGroup.mk y
-        = ((QuotientGroup.mk x : H ⧸ N) * QuotientGroup.mk y * (QuotientGroup.mk x)⁻¹ *
-          (QuotientGroup.mk y)⁻¹) * (QuotientGroup.mk y * QuotientGroup.mk x) := by group
-      _ = QuotientGroup.mk y * QuotientGroup.mk x := by rw [h, one_mul]
 
 theorem collapse {H : Type} [Group H] [Finite H] (N X Q : Subgroup H)
     (hNc : N ≤ Subgroup.center H) (hN2 : Nat.card N = 2) (hNX : N ≤ X) (hNQ : N ≤ Q)
@@ -63,7 +43,7 @@ theorem collapse {H : Type} [Group H] [Finite H] (N X Q : Subgroup H)
         refine ⟨X.mul_mem (X.mul_mem he hk.1) (X.inv_mem he), ?_⟩
         have := (inferInstance : (oddCore (H ⧸ N)).Normal).conj_mem (mk k) hk.2 (mk e)
         simpa using this
-      · have hodd := odd_card_oddCore (H ⧸ N)
+      · have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (H ⧸ N)
         let f : ↥Kd →* H ⧸ N := mk.comp Kd.subtype
         have h1 := Subgroup.card_ker_mul_card_range f
         have hker : Nat.card f.ker = 2 := by

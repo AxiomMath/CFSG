@@ -18,12 +18,6 @@ private def a7w : A7 :=
   ⟨Equiv.swap (4 : Fin 7) 5 * Equiv.swap 5 6, by
     simp [Equiv.Perm.sign_mul]⟩
 
-private theorem a7v_order_four : orderOf a7v = 4 := by
-  change orderOf a7v = 2 ^ 2
-  apply orderOf_eq_prime_pow (p := 2) (n := 1)
-  · decide
-  · decide
-
 private theorem a7w_order_three : orderOf a7w = 3 := by
   apply orderOf_eq_prime
   · decide

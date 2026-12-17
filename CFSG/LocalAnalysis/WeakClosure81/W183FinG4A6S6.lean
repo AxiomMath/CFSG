@@ -34,20 +34,6 @@ theorem w183finG4A6_mem_autS6_iff {M : Type} [Group M] (e : M ≃* alternatingGr
     simp only [MulEquiv.apply_symm_apply] at h
     simpa [MulAut.conjNormal_apply] using h.symm
 
-theorem w183finG4A6_center_eq_bot {M : Type} [Group M] (e : M ≃* alternatingGroup (Fin 6)) :
-    Subgroup.center M = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    have := congrArg e (hz (e.symm y))
-    simpa using this
-  rw [alternatingGroup.center_eq_bot (by simp)] at hz'
-  have h1 : e z = 1 := hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (by simpa using h1)
-
 private theorem w183finG4A6_relIndex_psl_s6 :
     A6Models.psl29.relIndex A6Facts.s6 = 2 := by
   rw [Subgroup.relIndex_eq_two_iff_exists_notMem_and]

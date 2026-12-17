@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 
 public section
 
@@ -51,11 +52,11 @@ theorem barImage11_hinf_inf_barPreimage11 {Y : Subgroup G} {Lbar : Subgroup (F11
       exact hLperf
     exact h2
   have hres : (CFSG.perfectResidual ↥H).map f = ⊤ := by
-    rw [uc22p21c_map_perfectResidual f hf, hLbarTop]
+    rw [GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective f hf, hLbarTop]
   apply le_antisymm
   · intro q hq
     obtain ⟨m, hm, rfl⟩ := uc22p22u_mem_barImage11.1 hq
-    have hmH : (m : G) ∈ H := uc22p21c_Hinf_le H hm
+    have hmH : (m : G) ∈ H := UC22.uc22s209_hinf_le H hm
     obtain ⟨h', hh'⟩ := uc22p22u_mem_barPreimage11.1 hmH.2
     have hm' : (⟨(m : G), h'⟩ : ↥M) = m := Subtype.ext rfl
     rwa [hm'] at hh'
@@ -97,7 +98,7 @@ theorem isSubnormal_hinf_inf_barPreimage11 {Y : Subgroup G} {Lbar : Subgroup (F1
         (Subgroup.subtype_injective (Y ⊓ F11.barPreimage11 M V₀ V Lbar)) _
     rw [heq]
     infer_instance
-  exact (IsSubnormal.step (uc22p21c_Hinf_le _) hHinfNorm (IsSubnormal.refl _)).trans
+  exact (IsSubnormal.step (UC22.uc22s209_hinf_le _) hHinfNorm (IsSubnormal.refl _)).trans
     (by rw [inf_comm]; exact hPY)
 
 omit [Finite G] in

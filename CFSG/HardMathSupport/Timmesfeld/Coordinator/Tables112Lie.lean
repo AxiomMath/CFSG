@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ElemAbelianComplement
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Tables112Spor
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.T3
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Fields
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -57,7 +58,7 @@ theorem tables112_T1a_lie (hO : LieOuterRank) (hT1b : T1bLie) :
     have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
     have h1 := pRank_mulAut_le_of_quasisimple hp.one_lt hq
     have h2 := pRank_mulAut_le_of_meets hp (center_quotient_eq_bot_of_quasisimple hq) 2
-      (hO (L ⧸ Subgroup.center L) ‹_› (exists_noncomm_quotient_center_of_quasisimple hq) idx he
+      (hO (L ⧸ Subgroup.center L) ‹_› (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) idx he
         p hp hp2)
     have h3 := pRank_quotient_center_eq_of_not_dvd hp hZ
     omega

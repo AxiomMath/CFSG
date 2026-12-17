@@ -33,7 +33,7 @@ theorem caseOutcome'_of_ysl (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBrid
     · exact Or.inl ⟨f, hf, hY, hO,
         Or.inl (stated_psl_congr eL (stated_psl_of_lieModel (by norm_num) h3))⟩
     · exact Or.inr (Or.inr (Or.inl ⟨hY, hO,
-        chevalley_g2_congr eL (chevalley_g2_of_lieModel hg)⟩))
+        chevalley_g2_congr eL (GH74.GLS.IVK.chevalleyExceptionalModel_of_lieModel_G2 hg)⟩))
 
 theorem endGMS'_of_inputs (hM4 : SchurMultL2Two)
     (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridge) (hOut : SimpleOutcome) : EndGMS' := by

@@ -93,7 +93,7 @@ instance wOf_normal (V H : Subgroup G) : ((wOf V H).subgroupOf H).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (wOf_le_H V H)).2 (H_le_normalizer_wOf V H)
 
 theorem H_le_normalizer_eOf (H : Subgroup G) : H ≤ Subgroup.normalizer (eOf H : Set G) :=
-  fun _ hh => mem_normalizer_inf ((inSubgroup_pCore_two H).2.2 hh)
+  fun _ hh => ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two H).2.2 hh)
     (mem_normalizer_centralizer ((inSubgroup_pCore_two H).2.2 hh))
 
 theorem eOf_le_pCore (H : Subgroup G) : eOf H ≤ inSubgroup (pCore 2) H := inf_le_left
@@ -102,9 +102,6 @@ theorem isMulCommutative_eOf (H : Subgroup G) : IsMulCommutative (eOf H) :=
   ⟨⟨fun x y => Subtype.ext
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp x.2).2 y
       (Subgroup.mem_inf.mp y.2).1).symm⟩⟩
-
-theorem isPGroup_pCore (H : Subgroup G) : IsPGroup 2 (inSubgroup (pCore 2) H) :=
-  (inSubgroup_pCore_two H).1
 
 theorem dOf_eq_classDIn (V H : Subgroup G) : dOf V H = classDIn H V := by
   ext d
@@ -138,5 +135,19 @@ theorem piBar_surjective (V H : Subgroup G) : Function.Surjective (piBar V H) :=
 theorem mem_dbarOf_iff {V H : Subgroup G} {y : Hbar V H} :
     y ∈ dbarOf V H ↔ ∃ x : ↥H, (x : G) ∈ dOf V H ∧ (x : G) ∉ wOf V H ∧ piBar V H x = y := by
   simp only [dbarOf, Set.mem_image, Set.mem_ofPred_eq, and_assoc]
+
+end CFSG.RankThree.GF2n.Tim79a
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {H : Subgroup G} {n : ℕ} {f : ℕ} {ψ : (Fin n ⊕ Fin n → GaloisField 2 f) ≃+ Additive ↥(wOf V H)}
+
+public theorem bigRI_psi_injective {u v : Fin n ⊕ Fin n → GaloisField 2 f}
+    (h : ((Additive.toMul (ψ u) : ↥(wOf V H)) : G) = ((Additive.toMul (ψ v) : ↥(wOf V H)) : G)) :
+    u = v :=
+  ψ.injective (Additive.toMul.injective (Subtype.ext h))
 
 end CFSG.RankThree.GF2n.Tim79a

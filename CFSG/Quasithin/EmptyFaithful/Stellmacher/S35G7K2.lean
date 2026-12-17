@@ -21,31 +21,10 @@ namespace S35.G7.K
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem Wl_smul (g : ↥(H ⊔ M)) (l : Geo H M) : Wl (g • l) = conjSub (g : G) (Wl l) := by
-  unfold Wl
-  apply le_antisymm
-  · refine iSup₂_le fun δ hδ => ?_
-    obtain ⟨δ', rfl⟩ : ∃ δ', δ = g • δ' := ⟨g⁻¹ • δ, by simp⟩
-    have hδ' : δ' ∈ nbrs l := (Std.smul_mem_nbrs_iff' g).mp hδ
-    rw [Vn_smul]
-    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs l) => Vn δ)
-      δ' hδ' le_rfl)
-  · rw [conjSub_le_iff]
-    refine iSup₂_le fun δ hδ => ?_
-    rw [← conjSub_le_iff, ← Vn_smul]
-    exact le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs (g • l)) => Vn δ)
-      (g • δ) ((Std.smul_mem_nbrs_iff' g).mpr hδ) le_rfl
-
 @[expose] def toHM (β : Geo H M) {g : G} (hg : g ∈ stab β) : ↥(H ⊔ M) := ⟨g, stab_le β hg⟩
 
 omit [Finite G] in
 theorem coe_toHM (β : Geo H M) {g : G} (hg : g ∈ stab β) : (toHM β hg : G) = g := rfl
-
-theorem Wl_le_Wb (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β) :
-    Wl l ≤ Wb β := by
-  rw [Std.Wb_eq_iSup_Wl hS hβ]
-  exact le_iSup₂_of_le (f := fun (l : Geo H M) (_ : l ∈ nbrs β) => Wl l) l hl le_rfl
 
 theorem Qv_comm_mem (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = false) {E : Subgroup G}
     (hEn : stab β ≤ Subgroup.normalizer (E : Set G)) (ho : IsOrthSec (stab β) E (Wb β)) :
@@ -76,8 +55,8 @@ theorem inf_smul_eq_of_cen {β l : Geo H M} (hl : l ∈ nbrs β) {E : Subgroup G
     simpa [mul_assoc] using this
   have hconj : conjSub c (Wl l ⊓ E) = Wl l ⊓ E :=
     le_antisymm (hle c hc) (le_conjSub_iff c |>.mpr (hle c⁻¹ (inv_mem hc)))
-  have hE : conjSub c E = E := conjSub_eq_of_mem_normalizer (hEn hc.1)
-  rw [Wl_smul, coe_toHM, ← hconj, conjSub_inf, hE]
+  have hE : conjSub c E = E := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hEn hc.1)
+  rw [E10.Wl_smul, coe_toHM, ← hconj, conjSub_inf, hE]
 
 theorem inf_smul_eq (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = false) {E : Subgroup G}
     (hEn : stab β ≤ Subgroup.normalizer (E : Set G)) (hVE : Vn β ≤ E) (hEW : E ≤ Wb β)

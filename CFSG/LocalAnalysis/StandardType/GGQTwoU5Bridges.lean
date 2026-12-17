@@ -2,21 +2,19 @@ module
 
 public import CFSG.Models
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeU52Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType.QTwo.U5
 
 open Subgroup CFSG.Open CFSG.Models
-open CFSG.GGQ2Prime (outThree_of_equiv conjAut U52OrderThreeAutInner lieModel_PSU_five)
+open CFSG.GGQ2Prime (conjAut U52OrderThreeAutInner lieModel_PSU_five)
 
 section Abstract
 
 variable {L : Type*} [Group L]
-
-theorem conj_central_eq {c : L} (hc : c ∈ center L) (g : L) : c * g * c⁻¹ = g := by
-  rw [mem_center_iff] at hc
-  rw [← hc g]; group
 
 theorem eq_of_mul_inv_mem_center (hperf : commutator L = ⊤) (α : MulAut L)
     (h : ∀ y, α y * y⁻¹ ∈ center L) (y : L) : α y = y := by
@@ -34,10 +32,10 @@ theorem eq_of_mul_inv_mem_center (hperf : commutator L = ⊤) (α : MulAut L)
     have hdx : x * d = d * x := (mem_center_iff.1 hz x)
     calc c * x * (d * z) * (c * x)⁻¹ * (d * z)⁻¹
         = c * (x * (d * z) * x⁻¹) * c⁻¹ * (z⁻¹ * d⁻¹) := by group
-      _ = x * (d * z) * x⁻¹ * (z⁻¹ * d⁻¹) := by rw [conj_central_eq hx]
+      _ = x * (d * z) * x⁻¹ * (z⁻¹ * d⁻¹) := by rw [center_conj_eq hx]
       _ = d * (x * z * x⁻¹ * z⁻¹) * d⁻¹ := by
           rw [show x * (d * z) = x * d * z by group, hdx]; group
-      _ = x * z * x⁻¹ * z⁻¹ := conj_central_eq hz _
+      _ = x * z * x⁻¹ * z⁻¹ := center_conj_eq hz _
   have : y ∈ MonoidHom.eqLocus (α : L →* L) (MonoidHom.id L) := key (hperf ▸ mem_top y)
   exact this
 
@@ -120,7 +118,7 @@ theorem bridge_inner_U52 (hU : U52OrderThreeAutInner) (L : Subgroup G)
     {b : G} (hb : b ∈ normalizer (L : Set G)) (hb3 : b ^ 3 = 1) :
     ∃ l ∈ L, ∀ y ∈ L, b * y * b⁻¹ = l * y * l⁻¹ := by
   obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := lieModel_PSU_five hL
-  exact inner_of_normalizer_pow_three L hperf (outThree_of_equiv e (hU K hF hfin hK)) hb hb3
+  exact inner_of_normalizer_pow_three L hperf (out_of_equiv e (hU K hF hfin hK)) hb hb3
 
 theorem bridge_center_U52 [Finite G] (hM : U52MultiplierTrivial) (L : Subgroup G)
     (hperf : commutator L = ⊤) (hL : LieModel (L ⧸ center L) .PSU 5 2 1) :

@@ -50,7 +50,7 @@ theorem hyp51_edgeFrame_of_sylow_four_le (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : Th
   have htu : t ≠ u := fun h' => hJ.2.1 (eq_core_of_isUniqueInvolution hL hJ.1 (h' ▸ hu))
   have he1 : e ≠ 1 := fun h' => heE (h' ▸ Subgroup.one_mem _)
   have hBe : IsElemAbelian 2 (Subgroup.closure ({t, u, e} : Set Y)) :=
-    T8T.isElemAbelian_closure_three ht.sq hu.sq he2 ctu cte cue
+    ConnectedA2.isElemAbelian_closure_triple ht.sq hu.sq he2 ctu cte cue
   have hB8 : Nat.card ↥(Subgroup.closure ({t, u, e} : Set Y)) = 8 :=
     T8T.natCard_closure_three ht.sq hu.sq he2 ctu cte cue ht.ne_one hu.ne_one htu he1 heE
   have htB : t ∈ Subgroup.closure ({t, u, e} : Set Y) := Subgroup.subset_closure (by simp)

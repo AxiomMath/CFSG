@@ -5,10 +5,10 @@ public import CFSG.Sporadic.Co1.Module.FormsBase
 
 public import CFSG.Sporadic.Co1.Module.OrbitsBase
 public import CFSG.Sporadic.Co1.Module.FormsInputs
-public import Certificates.Certificate10069
 public meta import CFSG.Sporadic.Co1.Module.OrbitsBase
 public meta import Certificates.Data.CFSGNative.Co1.Data
-public import Certificates.Certificate10069Base
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1M.C10069
 
 @[expose] public section
 
@@ -16,59 +16,37 @@ namespace CFSG.Sporadic.Co1.Module
 
 open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native Matrix
 
-theorem forms_data :
-    mulRows 24 (mulRows 24 (transposeRows 24 dat.rowsA) f0Rows) dat.rowsA = f0Rows ∧
-    mulRows 24 (mulRows 24 (transposeRows 24 dat.rowsB) f0Rows) dat.rowsB = f0Rows ∧
-    mulRows 24 f0Rows f0InvRows = idRows 24 ∧ mulRows 24 f0InvRows f0Rows = idRows 24 ∧
-    (∀ i < 24, ((mulRows 24 (mulRows 24 (transposeRows 24 dat.rowsA) qRows)
-      dat.rowsA)[i]?.getD 0).testBit i = ((qRows[i]?.getD 0).testBit i)) ∧
-    (∀ i < 24, ((mulRows 24 (mulRows 24 (transposeRows 24 dat.rowsB) qRows)
-      dat.rowsB)[i]?.getD 0).testBit i = ((qRows[i]?.getD 0).testBit i)) ∧
-    vecMulN 24 (transposeRows 24 (wordRows stabWord₁)) 2 = 2 ∧
-    vecMulN 24 (transposeRows 24 (wordRows stabWord₂)) 2 = 2 ∧
-    addRows (mulRows 24 certC1 (addRows (wordRows stabWord₁) (idRows 24)))
-      (mulRows 24 certC2 (addRows (wordRows stabWord₂) (idRows 24))) = projRows ∧
-    addRows (mulRows 24 (addRows (wordRows stabWord₁) (idRows 24)) certD1)
-      (mulRows 24 (addRows (wordRows stabWord₂) (idRows 24)) certD2) = lamRows ∧
-    toVecD 24 (vecMulN 24 dat.rowsA 10379264) ≠ toVecD 24 10379264 ∧
-    (qRows[1]?.getD 0).testBit 1 = false ∧ (qRows[12]?.getD 0).testBit 12 = true ∧
-    (qRows[0]?.getD 0).testBit 0 = false ∧
-    f0Rows = #[8388608, 10379264, 4321280, 1679360, 4710400, 81920, 11182080, 13221888, 16683008,
-      9777152, 8183808, 11567104, 975620, 3397214, 11318454, 15105500, 6169276, 16363858,
-      14276370, 3626442, 3092234, 14347584, 2590100, 2542531] :=
-  Certificates.certificate10069
-
 theorem F₀_invariant_A : matAᵀ * F₀ * matA = F₀ := by
-  have h := congrArg (rowsMatrix 24) forms_data.1
+  have h := congrArg (rowsMatrix 24) CertificateChecks.KernelCo1M.c10069.1
   simpa only [rowsMatrix_mulRows, rowsMatrix_transposeRows, rowsMatrix_f0Rows, matA] using h
 
 theorem F₀_invariant_B : matBᵀ * F₀ * matB = F₀ := by
-  have h := congrArg (rowsMatrix 24) forms_data.2.1
+  have h := congrArg (rowsMatrix 24) CertificateChecks.KernelCo1M.c10069.2.1
   simpa only [rowsMatrix_mulRows, rowsMatrix_transposeRows, rowsMatrix_f0Rows, matB] using h
 
 theorem F₀_mul_inv : F₀ * F₀inv = 1 := by
-  have h := congrArg (rowsMatrix 24) forms_data.2.2.1
+  have h := congrArg (rowsMatrix 24) CertificateChecks.KernelCo1M.c10069.2.2.1
   simpa only [rowsMatrix_mulRows, rowsMatrix_idRows, rowsMatrix_f0Rows, F₀inv] using h
 
 theorem F₀inv_mul : F₀inv * F₀ = 1 := by
-  have h := congrArg (rowsMatrix 24) forms_data.2.2.2.1
+  have h := congrArg (rowsMatrix 24) CertificateChecks.KernelCo1M.c10069.2.2.2.1
   simpa only [rowsMatrix_mulRows, rowsMatrix_idRows, rowsMatrix_f0Rows, F₀inv] using h
 
 theorem wordMat₁_mulVec : wordMat stabWord₁ *ᵥ v₂ = v₂ := by
-  rw [← rowsMatrix_wordRows, ← toVecD_v₂, rowsMatrix_mulVec, forms_data.2.2.2.2.2.2.1]
+  rw [← rowsMatrix_wordRows, ← toVecD_v₂, rowsMatrix_mulVec, CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.1]
 
 theorem wordMat₂_mulVec : wordMat stabWord₂ *ᵥ v₂ = v₂ := by
-  rw [← rowsMatrix_wordRows, ← toVecD_v₂, rowsMatrix_mulVec, forms_data.2.2.2.2.2.2.2.1]
+  rw [← rowsMatrix_wordRows, ← toVecD_v₂, rowsMatrix_mulVec, CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.1]
 
 theorem cert_C : rowsMatrix 24 certC1 * (wordMat stabWord₁ + 1) +
     rowsMatrix 24 certC2 * (wordMat stabWord₂ + 1) = rowsMatrix 24 projRows := by
-  have h := congrArg (rowsMatrix 24) forms_data.2.2.2.2.2.2.2.2.1
+  have h := congrArg (rowsMatrix 24) CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.1
   simpa only [rowsMatrix_addRows, rowsMatrix_mulRows, rowsMatrix_idRows, rowsMatrix_wordRows]
     using h
 
 theorem cert_D : (wordMat stabWord₁ + 1) * rowsMatrix 24 certD1 +
     (wordMat stabWord₂ + 1) * rowsMatrix 24 certD2 = rowsMatrix 24 lamRows := by
-  have h := congrArg (rowsMatrix 24) forms_data.2.2.2.2.2.2.2.2.2.1
+  have h := congrArg (rowsMatrix 24) CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.2.1
   simpa only [rowsMatrix_addRows, rowsMatrix_mulRows, rowsMatrix_idRows, rowsMatrix_wordRows]
     using h
 
@@ -118,7 +96,7 @@ end Generic
 theorem lamVec_not_invariant :
     toVecD 24 10379264 ᵥ* matA ≠ toVecD 24 10379264 := by
   intro h
-  apply forms_data.2.2.2.2.2.2.2.2.2.2.1
+  apply CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.2.2.1
   rw [toVecD_vecMulN]
   exact h
 
@@ -159,7 +137,7 @@ theorem diag_A (i : Fin 24) : (matAᵀ * Qm * matA) i i = Qm i i := by
     rw [rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_transposeRows]
     rfl
   rw [← hX, rowsMatrix_apply]
-  have h := forms_data.2.2.2.2.1 i.val i.isLt
+  have h := CertificateChecks.KernelCo1M.c10069.2.2.2.2.1 i.val i.isLt
   show toVecD 24 _ i = toVecD 24 (qRows[i.val]?.getD 0) i
   simp only [toVecD_apply, h]
 
@@ -169,7 +147,7 @@ theorem diag_B (i : Fin 24) : (matBᵀ * Qm * matB) i i = Qm i i := by
     rw [rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_transposeRows]
     rfl
   rw [← hX, rowsMatrix_apply]
-  have h := forms_data.2.2.2.2.2.1 i.val i.isLt
+  have h := CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.1 i.val i.isLt
   show toVecD 24 _ i = toVecD 24 (qRows[i.val]?.getD 0) i
   simp only [toVecD_apply, h]
 
@@ -192,17 +170,17 @@ theorem q₀_smul
 
 theorem q₀_v₂ : q₀ v₂ = 0 := by
   rw [v₂, q₀_single]
-  have h := forms_data.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.2.2.2.1
   simp [Qm, rowsMatrix_apply, toVecD_apply, h]
 
 theorem q₀_v₃ : q₀ v₃ = 1 := by
   rw [v₃, q₀_single]
-  have h := forms_data.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp [Qm, rowsMatrix_apply, toVecD_apply, h]
 
 theorem q₀_v₄ : q₀ v₄ = 0 := by
   rw [v₄, q₀_single]
-  have h := forms_data.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp [Qm, rowsMatrix_apply, toVecD_apply, h]
 
 theorem q₀_co1Act
@@ -227,7 +205,7 @@ theorem F₀_eq_rows :
     F₀ = rowsMatrix 24 #[8388608, 10379264, 4321280, 1679360, 4710400, 81920,
     11182080, 13221888, 16683008, 9777152, 8183808, 11567104, 975620, 3397214, 11318454, 15105500,
     6169276, 16363858, 14276370, 3626442, 3092234, 14347584, 2590100, 2542531] := by
-  rw [← forms_data.2.2.2.2.2.2.2.2.2.2.2.2.2.2, rowsMatrix_f0Rows]
+  rw [← CertificateChecks.KernelCo1M.c10069.2.2.2.2.2.2.2.2.2.2.2.2.2.2, rowsMatrix_f0Rows]
 
 theorem q₀_ne_zero : q₀ ≠ 0 := by
   intro h

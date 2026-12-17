@@ -6,6 +6,7 @@ import CFSG.LieType.Chevalley.RootLocalComponentFree
 import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
 import CFSG.Adapters.TauCetiExceptional.EvenAll
 import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem not_hasType424_of_isCharacteristicP {Γ : Type} [Group Γ] [Finite Γ]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rintro ⟨L, ⟨hLp, hLsn, hLq⟩, -⟩
   have hθΓ : aschbacherSolvableCore 3 Γ = ⊥ := by
-    have := aschbacherSolvableCore_characteristic Γ
+    have := Sec14.Ronan148B.PS.theta_characteristic Γ
     have hn : (aschbacherSolvableCore 3 Γ).Normal := inferInstance
     exact (characteristic_p_normal_prime_complement_trivial h).1 _ hn
       (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
@@ -80,7 +81,7 @@ theorem nonempty_derivedCentralQuotient_mulEquiv {M : Type} [Group M] (H : Subgr
       exact (Subgroup.mem_center_iff.mp h1 y).symm
   set e1 : ↥⁅H, H⁆ ≃* H := MulEquiv.subgroupCongr hHH
   have hcen' : Subgroup.center ↥⁅H, H⁆ = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e1 hcen
+    GorensteinWalter.center_eq_bot_of_mulEquiv e1 hcen
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hcen').trans (QuotientGroup.quotientBot.trans e1)⟩
 
 section Split
@@ -162,7 +163,7 @@ theorem false_of_isType424_g2_three {Z : Type} [Group Z] [Finite Z] {X : Type} [
       Nonempty (Z ≃* _root_.commutator X) := ⟨X, inferInstance, ⟨q, hq, ⟨f⟩⟩, ⟨e⟩⟩
   have hz1 := ne_one_of_isType424_g2 hZ hJ hJT
   have hz3' : z ^ 3 = 1 := by
-    have h1 := mem_center_of_conj_eq_one (x := z ^ 3) (by rw [map_pow, hz3])
+    have h1 := ii4_mem_center_of_conj_eq_one (c := z ^ 3) (by rw [map_pow, hz3])
     rwa [center_eq_bot_g2 Z hZ, Subgroup.mem_bot] at h1
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set K := GaloisField q.p q.exponent
@@ -386,7 +387,7 @@ theorem false_of_isType424_d4_three {Z : Type} [Group Z] [Finite Z] {X : Type} [
     exact not_hasType424_d4_three σ'.toRingHom hσRH hK4
       ((hT.of_mulEquiv Subgroup.topEquiv).of_mulEquiv E)
   · have hz3' : z ^ 3 = 1 := by
-      have h1 := mem_center_of_conj_eq_one (x := z ^ 3) (by rw [map_pow, hz3])
+      have h1 := ii4_mem_center_of_conj_eq_one (c := z ^ 3) (by rw [map_pow, hz3])
       rwa [center_eq_bot_d4 Z hZ, Subgroup.mem_bot] at h1
     have hT := (KS11Lie2Proof.hasType424_of_mem hJ hJT).of_mulEquiv
       (KS11Lie2Proof.fixSubCongr E (MulAut.conj z))

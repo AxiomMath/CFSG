@@ -6,6 +6,7 @@ public import Certificates.Kernel.Census.J2H.Checks
 public import CFSG.Certificates.Kernel.WitKSound
 public import CFSG.ClassicalInvolution.Q3.Q3SJ2Inputs
 public import CFSG.ClassicalInvolution.Q3.Q3SJ3Inputs
+import CFSG.Shared.Certificates.Kernel.SchreierFam.J3Cq
 
 public section
 

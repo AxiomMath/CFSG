@@ -70,7 +70,7 @@ theorem parent_sylow_of_parent_normalizer_containment (prime : ℕ) (prime_prime
       have embedded_parent : embedded ≤ parent := Subgroup.map_subtype_le _
       have embedded_normalizes : embedded ≤ Subgroup.normalizer (target : Set GroupType) := by
         have mapped := Subgroup.map_mono (f := parent.subtype) subgroup_normalizes
-        have formula := normalizer_subtype_map parent (target.subgroupOf parent)
+        have formula := subgroup_normalizer_map parent (target.subgroupOf parent)
         rw [Subgroup.map_subgroupOf_eq_of_le target_le] at formula
         rw [formula] at mapped
         exact mapped.trans inf_le_right
@@ -80,7 +80,7 @@ theorem parent_sylow_of_parent_normalizer_containment (prime : ℕ) (prime_prime
       have target_embedded : embedded ≤ target := by
         have internal_normalizes : embedded.subgroupOf localParent ≤
             Subgroup.normalizer (sylow : Set localParent) := by
-          have formula := normalizer_subtype_map localParent (sylow : Subgroup localParent)
+          have formula := subgroup_normalizer_map localParent (sylow : Subgroup localParent)
           intro element member
           have image_member : element.val ∈ (Subgroup.normalizer (sylow : Set localParent)).map localParent.subtype := by
             change element.val ∈ (Subgroup.normalizer ((sylow : Subgroup localParent) : Set localParent)).map localParent.subtype

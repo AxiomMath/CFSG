@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Exc
 public import CFSG.GH74.Generic.BProg.B2.PumpupTableL2
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterJ1
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512Alm
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -169,7 +172,7 @@ theorem asch512_quot (hA : Asch80L3EpsWreathed) (hS : L3EpsWreathedNoCalL1)
     obtain ⟨hp, hf1, -⟩ := hm.admissible
     by_cases hp2 : p = 2
     · subst hp2
-      have hodd := odd_of_two_pow_mod_three_eq_two hq3
+      have hodd := odd_of_two_pow_mod_three hq3
       by_cases hf : f = 1
       · subst hf
         exact Or.inl (calL1OverCF_and_shape_of_psl_two_seven

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.A8Three
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.EtaA8
+import CFSG.Mathlib.Algebra.Group.Semigroup
 
 public section
 
@@ -11,11 +12,7 @@ open Section3
 
 variable {G : Type} [Group G] {a z : G}
 
-private theorem mul_self_of_comm {M : Type} [Semigroup M] {x y : M} (hxy : x * y = y * x) :
-    (x * y) * (x * y) = (x * x) * (y * y) :=
-  Commute.mul_mul_mul_comm hxy.symm x y
-
-private theorem mul_self_of_class (h : F5Base a z) {x : G} (hx : IsConj a x ∨ IsConj z x) :
+public theorem mul_self_of_class (h : F5Base a z) {x : G} (hx : IsConj a x ∨ IsConj z x) :
     x * x = 1 := by
   have h2 : x ^ 2 = 1 := by simpa [h.orderOf_eq_two hx] using pow_orderOf_eq_one x
   rwa [pow_two] at h2

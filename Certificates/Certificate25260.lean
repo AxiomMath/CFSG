@@ -15,7 +15,7 @@ theorem frame_ok : (List.range 22).all (fun j =>
 theorem genU_lt : (List.range 22).all (fun j => decide (genU.getD j 0 < 3510)) = true := by
   decide +kernel
 
-theorem genCertA_ok : genCertA = true := by
+public theorem genCertA_ok : genCertA = true := by
   unfold genCertA genChecksA
   rw [CFSG.KD.Fi23K.orbitData_eq']
   refine List.all_eq_true.2 fun j hj => ?_
@@ -30,7 +30,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate25260 : CFSG.EvenSporadicStandard.TwoFi22.DS81.Gen.genCertA = true := CertificateChecks.Batch25260.genCertA_ok
 
 end Certificates

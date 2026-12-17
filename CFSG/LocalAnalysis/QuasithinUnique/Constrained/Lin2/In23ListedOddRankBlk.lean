@@ -20,7 +20,7 @@ theorem two_pow_dvd_card_K [Finite G] (hs : IsShort2 L) (hl : IsLin2Type L n) (h
     (hLK : L ≤ K) : 2 ^ (3 * n) ∣ Nat.card K := by
   have hU : Nat.card (blockU L) = 2 ^ (2 * n) := card_blockU hl hZ
   have h1 : 2 ^ (2 * n) ∣ Nat.card (pCoreOf 2 L) :=
-    hU ▸ Subgroup.card_dvd_of_le (C1.blockU_le_blockQ hs)
+    hU ▸ Subgroup.card_dvd_of_le (H13.Ch4.G2Ru.blockU_le_blockQ hs)
   have h2 := lin2_card_L hl
   have h3 : 2 ^ (3 * n) ∣ Nat.card L := by
     rw [h2, show 3 * n = 2 * n + n by ring, pow_add]
@@ -31,12 +31,9 @@ end Order
 
 section InK
 
-theorem isElemAbelian_subgroupOf {E : Subgroup G} (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hE K
-
 theorem card_blockU_subgroupOf [Finite G] (hl : IsLin2Type L n) (hZ : blockZ L = ⊥)
     (hs : IsShort2 L) (hLK : L ≤ K) : Nat.card ((blockU L).subgroupOf K) = 2 ^ (2 * n) := by
-  have hUK : blockU L ≤ K := (blockU_le_L hs).trans hLK
+  have hUK : blockU L ≤ K := (Quasithin.s151v_blockU_le_L hs).trans hLK
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUK).toEquiv]
   exact card_blockU hl hZ
 
@@ -70,7 +67,7 @@ theorem exists_blockU_K [Finite G] (hs : IsShort2 L) (hl : IsLin2Type L n) (hZ :
     ∃ Ub : Subgroup ↥K, Ub ≠ ⊥ ∧ IsElemAbelian 2 Ub ∧ Nat.card Ub = 2 ^ (2 * n) ∧
       L.subgroupOf K ≤ Subgroup.normalizer (Ub : Set ↥K) ∧ ¬ Group.IsSolvable ↥(L.subgroupOf K) :=
   ⟨(blockU L).subgroupOf K, blockU_subgroupOf_ne_bot hs hl hZ hn hLK,
-    isElemAbelian_subgroupOf (isElemAbelian_blockU hs),
+    RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf (AppC.isElemAbelian_blockU hs),
     card_blockU_subgroupOf hl hZ hs hLK, subgroupOf_le_normalizer,
     not_isSolvable_subgroupOf hl hn hLK⟩
 
@@ -88,23 +85,10 @@ end InK
 
 section Quotient
 
-theorem pCore_le_center {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X) :
-    CFSG.pCore 2 X ≤ Subgroup.center X := by
-  have hq' : CFSG.Open.IsQuasisimple X := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
-      (CFSG.pCore 2 X) with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 (⊤ : Subgroup X) := h ▸ CFSG.pCore_isPGroup (p := 2) (G := X)
-    have := (hp.of_equiv Subgroup.topEquiv).isNilpotent
-    have : Group.IsPerfect X := hq.1
-    have : Nontrivial X := CFSG.ComponentClassification.Quasisimple.nontrivial hq'
-    exact Group.IsPerfect.not_isSolvable X inferInstance
-
 theorem blockU_inf_pCore [Finite G] (hq : CFSG.IsQuasisimple ↥K) (hZ : blockZ L = ⊥) (hLK : L ≤ K) :
     ∀ u ∈ (blockU L).subgroupOf K, u ∈ CFSG.pCore 2 ↥K → u = 1 := by
   intro u hu hN
-  have hc : u ∈ Subgroup.center ↥K := pCore_le_center hq hN
+  have hc : u ∈ Subgroup.center ↥K := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hq hN
   have hc2 : (u : G) ∈ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
@@ -116,9 +100,9 @@ theorem blockU_inf_pCore [Finite G] (hq : CFSG.IsQuasisimple ↥K) (hZ : blockZ 
 theorem exists_blockU_quot [Finite G] (hs : IsShort2 L) (hl : IsLin2Type L n) (hZ : blockZ L = ⊥)
     (hq : CFSG.IsQuasisimple ↥K) (hLK : L ≤ K) :
     ∃ Ub : Subgroup (↥K ⧸ CFSG.pCore 2 ↥K), IsElemAbelian 2 Ub ∧ Nat.card Ub = 2 ^ (2 * n) := by
-  have hUK : blockU L ≤ K := (blockU_le_L hs).trans hLK
+  have hUK : blockU L ≤ K := (Quasithin.s151v_blockU_le_L hs).trans hLK
   refine ⟨((blockU L).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)),
-    isElemAbelian_map' (isElemAbelian_subgroupOf (isElemAbelian_blockU hs)) _, ?_⟩
+    LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf (AppC.isElemAbelian_blockU hs)) _, ?_⟩
   rw [card_map_of_inf_ker_eq_bot _ _ ?_]
   · exact card_blockU_subgroupOf hl hZ hs hLK
   · intro x hx hx1
@@ -130,16 +114,16 @@ theorem exists_norm_elem_quot [Finite G] (hs : IsShort2 L) (hl : IsLin2Type L n)
     ∃ (x : ↥K ⧸ CFSG.pCore 2 ↥K) (Ub : Subgroup (↥K ⧸ CFSG.pCore 2 ↥K)), orderOf x = ℓ ∧
       Ub ≠ ⊥ ∧ IsElemAbelian 2 Ub ∧ x ∈ Subgroup.normalizer (Ub : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
-  have hUK : blockU L ≤ K := (blockU_le_L hs).trans hLK
+  have hUK : blockU L ≤ K := (Quasithin.s151v_blockU_le_L hs).trans hLK
   have hU1 := blockU_subgroupOf_ne_bot hs hl hZ hn hLK
-  have hUe := isElemAbelian_subgroupOf (K := K) (isElemAbelian_blockU hs)
+  have hUe := RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf (Gs := K) (AppC.isElemAbelian_blockU hs)
   obtain ⟨x, hxL, hx⟩ := exists_orderOf_eq_prime hl hℓ hdvd
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   set x' : ↥K := ⟨x, hLK hxL⟩ with hx'
   have hx'ord : orderOf x' = ℓ := ((Subgroup.orderOf_coe x').symm).trans hx
   have hker : ∀ y ∈ (blockU L).subgroupOf K, π y = 1 → y = 1 := fun y hy hy1 =>
     blockU_inf_pCore hq hZ hLK y hy ((QuotientGroup.eq_one_iff y).mp hy1)
-  refine ⟨π x', ((blockU L).subgroupOf K).map π, ?_, ?_, isElemAbelian_map' hUe π, ?_⟩
+  refine ⟨π x', ((blockU L).subgroupOf K).map π, ?_, ?_, LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hUe π, ?_⟩
   · have hpow : (π x') ^ ℓ = 1 := by rw [← map_pow, ← hx'ord, pow_orderOf_eq_one, map_one]
     have hne : π x' ≠ 1 := by
       intro h1

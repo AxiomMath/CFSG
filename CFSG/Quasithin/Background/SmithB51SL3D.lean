@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.VolII16SL3
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.Quasithin.Background.SmithB51SL3B
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -147,19 +148,6 @@ theorem card_sup_zpowers_le (hV : ∀ v : V, v ^ 2 = 1) (H : Subgroup V) (m : V)
         Nat.le_mul_of_pos_right _ h3
     _ = Nat.card H * Nat.card ↥(Subgroup.zpowers m) := h1
     _ ≤ Nat.card H * 2 := Nat.mul_le_mul_left _ h2
-
-theorem eq_one_of_ne_zero_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {k : K} (hk : k ≠ 0) : k = 1 := by
-  classical
-  by_contra h1
-  have := Fintype.ofFinite K
-  have hsub : ({0, 1, k} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm h1)]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, Ne.symm hk⟩
-  have := Finset.card_le_univ ({0, 1, k} : Finset K)
-  rw [hsub, ← Nat.card_eq_fintype_card, hK] at this
-  omega
 
 theorem exists_three_gens {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     ∃ t : Fin 3 → ↥(StatedSL 3 K), Subgroup.closure (Set.range t) = ⊤ ∧

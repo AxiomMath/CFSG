@@ -56,7 +56,7 @@ theorem exactShape_quotient_oddCore {t : H} {B : Subgroup H} {m : ℕ} (ht : ord
       rw [← QuotientGroup.mk_pow, h2]
       rfl
     · intro h1
-      exact ClassicalInvolution.QuaternionStructure.not_mem_oddCore_of_orderOf_eq_two ht
+      exact Adapters.not_mem_oddCore_of_orderOf_eq_two ht
         ((QuotientGroup.eq_one_iff t).1 h1)
   · exact ⟨(ClassicalInvolution.QuaternionStructure.mulEquivMapOfInjective
       (QuotientGroup.mk' P) B hinj).symm.trans e⟩

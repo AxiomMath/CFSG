@@ -17,11 +17,6 @@ variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
   {M : Subgroup X} {e₀ : X} {F : Subgroup X} {DF : Finset (Fin n)} {r : X}
 
 omit [Finite X] [IsSimpleGroup X] in
-private theorem fixA_le_left (M : Subgroup X) (e₀ r : X) : fixA M e₀ r ≤ M :=
-  ((GSLit.fixedLayer_le_inf (GSLit.fixedLayer M (zpowers e₀)) (zpowers r)).trans
-    inf_le_left).trans ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
-
-omit [Finite X] [IsSimpleGroup X] in
 private theorem fixB_le_conjBy (M : Subgroup X) (t e₀ r : X) : fixB M t e₀ r ≤ conjBy M t :=
   ((GSLit.fixedLayer_le_inf (GSLit.fixedLayer (conjBy M t) (zpowers e₀)) (zpowers r)).trans
     inf_le_left).trans ((GSLit.fixedLayer_le_inf (conjBy M t) (zpowers e₀)).trans inf_le_left)
@@ -60,8 +55,8 @@ private theorem fixB_facts (hs : Setting t J n e E D M) (hd : Data t J n e E D M
   obtain ⟨ρt, hρt⟩ := exists_isPermAction (M := conjBy M t) (by omega) (by omega) θt
   obtain ⟨πt, hπt⟩ := S.exists_perm_compat_of_swap hs.cent hMtH hMtpc hne' hJM' hρt
   have he₀Nt : e₀ ∈ normalizer ((conjBy M t : Subgroup X) : Set X) := hJNt he₀J
-  have he₀4 : (ρt ⟨e₀, he₀Nt⟩).support.card = 4 := by
-    rw [hπt e₀ he₀J he₀Nt, Perm.card_support_conj]
+  have he₀4 : (ρt ⟨e₀, he₀Nt⟩).supportFinset.card = 4 := by
+    rw [hπt e₀ he₀J he₀Nt, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E hd.e₀E hd.e₀1
   obtain ⟨hBle, hBpc, ⟨χB⟩⟩ :=
     fixedLayer_facts_of_perm hMtH hMtpc hρt he₀Nt he₀2 he₀4.le (by omega)
@@ -75,7 +70,7 @@ private theorem fixB_facts (hs : Setting t J n e E D M) (hd : Data t J n e E D M
   have hre₀B : r * e₀⁻¹ ∈ normalizer ((B : Subgroup X) : Set X) := by
     refine GSLit.mem_normalizer_fixedLayer (mul_mem hrNt (inv_mem he₀Nt))
       (centralizer_le_normalizer _ ?_)
-    rw [centralizer_zpowers_eq' e₀]
+    rw [centralizer_zpowers' e₀]
     exact mul_mem hre₀ (inv_mem (mem_centralizer_singleton_iff.mpr rfl))
   have hK1 : r * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel B :=
     mem_coreActionKernel_of_le hBMt hd.lift hre₀B
@@ -96,10 +91,10 @@ private theorem fixB_facts (hs : Setting t J n e E D M) (hd : Data t J n e E D M
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2, pow_one])
   have hBrpc := GSLit.fixedLayer_isPComponent hBle hBsub (zpowers_le.mpr hre₀)
     (zpowers_le.mpr hrKB) hR2 hBq
-  rw [centralizer_zpowers_eq' r, inf_comm (centralizer ({e₀} : Set X))] at hBrpc
-  have hcard : Fintype.card ↥((ρt ⟨e₀, he₀Nt⟩).supportᶜ : Finset (Fin n)) = n - 4 := by
+  rw [centralizer_zpowers' r, inf_comm (centralizer ({e₀} : Set X))] at hBrpc
+  have hcard : Fintype.card ↥((ρt ⟨e₀, he₀Nt⟩).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, he₀4]
-  obtain ⟨ψ⟩ := fixedLayer_coreQuot_equiv hBq (zpowers_le.mpr hrKB) hR2
+  obtain ⟨ψ⟩ := GSThmB.QPUJ.nonempty_fixedLayer_quot_equiv hBq (zpowers_le.mpr hrKB) hR2
   exact ⟨hBrpc, ⟨ψ.trans (χB.trans (Equiv.altCongrHom (Fintype.equivFinOfCardEq hcard)))⟩⟩
 
 theorem Setting.fixB_isPComponent (hs : Setting t J n e E D M) (hn : n = 9)
@@ -119,8 +114,8 @@ theorem Setting.fixB_le (_hs : Setting t J n e E D M) (_hd : Data t J n e E D M 
     fixB M t e₀ r ≤ centralizer ({r} : Set X) ⊓ centralizer ({e₀} : Set X) := by
   have h1 := GSLit.fixedLayer_le_inf (GSLit.fixedLayer (conjBy M t) (zpowers e₀)) (zpowers r)
   have h2 := GSLit.fixedLayer_le_inf (conjBy M t) (zpowers e₀)
-  rw [centralizer_zpowers_eq' r] at h1
-  rw [centralizer_zpowers_eq' e₀] at h2
+  rw [centralizer_zpowers' r] at h1
+  rw [centralizer_zpowers' e₀] at h2
   exact le_inf (h1.trans inf_le_right) ((h1.trans inf_le_left).trans (h2.trans inf_le_right))
 
 theorem Setting.fixB_ne_fixA (hs : Setting t J n e E D M) (hn : n = 9)
@@ -138,7 +133,7 @@ theorem Setting.fixB_ne_fixA (hs : Setting t J n e E D M) (hn : n = 9)
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := M) (by omega) (by omega) θ
   have hBpc := hs.fixB_isPComponent hn hd he₀H
   have hBle := hs.fixB_le hd
-  have hBM : fixB M t e₀ r ≤ M := heq.symm.le.trans (fixA_le_left M e₀ r)
+  have hBM : fixB M t e₀ r ≤ M := heq.symm.le.trans (ya_fixA_le M e₀ r)
   have hBO : fixB M t e₀ r ≤ (pPrimeCore 2 ↥M).map M.subtype := fun z hz =>
     mem_core_of_mem_coreActionKernel hρ (by omega) (hBM hz) (hMtK (fixB_le_conjBy M t e₀ r hz))
   have h1 := Subgroup.card_dvd_of_le hBO

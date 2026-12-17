@@ -10,38 +10,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-private theorem exists_pPart_diag_SL_dvd
-    {d p : ℕ} {K : Type} [Field K] [Finite K]
-    {L' : Type} [Group L'] {φ : SpecialLinearGroup (Fin d) K →* L'}
-    (hp : p.Prime) (s0 : SpecialLinearGroup (Fin d) K)
-    (hs0 : ∃ v : Fin d → K, (s0 : Matrix (Fin d) (Fin d) K) = diagonal v)
-    {c : L'} (hc : φ s0 = c) (hcp : ∃ k : ℕ, c ^ p ^ k = 1) :
-    ∃ s : SpecialLinearGroup (Fin d) K,
-      (∃ v : Fin d → K, (s : Matrix (Fin d) (Fin d) K) = diagonal v) ∧
-      (∃ k : ℕ, s ^ p ^ k = 1) ∧ φ s = c := by
-  classical
-  have : Finite (SpecialLinearGroup (Fin d) K) := by infer_instance
-  obtain ⟨m, hm⟩ := hcp
-  have hN : orderOf s0 ≠ 0 := (orderOf_pos s0).ne'
-  obtain ⟨e, n', hn'p, hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
-  have hcop : p.Coprime n' := (Nat.Prime.coprime_iff_not_dvd hp).mpr hn'p
-  have hc' : (p ^ m).Coprime n' := (hcop.symm.pow_right m).symm
-  obtain ⟨t, ht⟩ := Nat.chineseRemainder hc' 1 0
-  have ht1 : t ≡ 1 [MOD p ^ m] := ht.1
-  have ht0 : t ≡ 0 [MOD n'] := ht.2
-  refine ⟨s0 ^ t, ?_, ?_, ?_⟩
-  · obtain ⟨v, hv⟩ := hs0
-    exact ⟨v ^ t, by rw [Matrix.SpecialLinearGroup.coe_pow, hv, diagonal_pow]⟩
-  · obtain ⟨q, hq⟩ := Nat.modEq_zero_iff_dvd.mp ht0
-    refine ⟨e, ?_⟩
-    have hNpow : s0 ^ (p ^ e * n') = 1 := by rw [← hN, pow_orderOf_eq_one]
-    calc (s0 ^ t) ^ p ^ e = s0 ^ (t * p ^ e) := by rw [pow_mul]
-      _ = s0 ^ (n' * q * p ^ e) := by rw [hq]
-      _ = s0 ^ (q * (p ^ e * n')) := by congr 1; ring
-      _ = (s0 ^ (p ^ e * n')) ^ q := by rw [← pow_mul]; congr 1; ring
-      _ = 1 := by rw [hNpow, one_pow]
-  · rw [map_pow, hc, pow_eq_pow_of_modEq ht1 hm, pow_one]
-
 theorem ggTorusGenTableBRk_PSL_dvd
     {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2] (hp : p.Prime)
     (hpK : p ∣ Nat.card K - 1) (hd : 4 ≤ d) (hpd : p ∣ d) :
@@ -84,7 +52,7 @@ theorem ggTorusGenTableBRk_PSL_dvd
     obtain ⟨s0, hs0diag, hs0eq⟩ :=
       mem_diagImage_of_commute_pTorsion_SL_all hp hpK hd5 hφs hker cL hc_comm
     obtain ⟨sp, hspdiag, hspP, hspEq⟩ :=
-      exists_pPart_diag_SL_dvd (p := p) hp s0 hs0diag hs0eq hcpL
+      exists_pPart_diag_SL (p := p) hp s0 hs0diag hs0eq hcpL
     obtain ⟨I₀, hIcard, hJeq⟩ :=
       exists_block_of_isComponentOf_centralizer_SL hφs hker hdiagE hD'E hJ
     let Gen : Set (SpecialLinearGroup (Fin d) K) :=

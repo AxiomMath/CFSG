@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem complement_facts (h8 : Lemma2_4_8) {G : Type} [Group G] [Finite G]
   obtain ⟨-, -, -, -, -, -, -, -, hRT, hRTbot, -⟩ := hB
   obtain ⟨⟨-, -, hTR⟩, ⟨hQL, hUH⟩, ⟨-, hsyl, -⟩, -⟩ := h8 G T M H S L D n hcfg
   set F := S ⊓ Subgroup.normalizer (B : Set G) with hF
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRL : thompsonJ S ≤ L := hsyl.1
   have h1 : thompsonJ S ⊓ F = ⊥ :=
     le_bot_iff.1 (hRTbot ▸ inf_le_inf_left _ (inf_le_inf_right _ hcfg.S_le_T))
@@ -57,8 +58,8 @@ theorem complement_facts (h8 : Lemma2_4_8) {G : Type} [Group G] [Finite G]
     refine le_antisymm (sup_le hRS inf_le_left) fun s hs => ?_
     have hsT : s ∈ thompsonJ S ⊔ (T ⊓ Subgroup.normalizer (B : Set G)) :=
       hRT.ge (hcfg.S_le_T hs)
-    obtain ⟨r, hr, t, ht, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := thompsonJ S)
-      (H := T ⊓ Subgroup.normalizer (B : Set G)) fun t ht => hTR ht.1).1 hsT
+    obtain ⟨r, hr, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := thompsonJ S)
+      (P := T ⊓ Subgroup.normalizer (B : Set G)) fun t ht => hTR ht.1).1 hsT
     have htS : t ∈ S := by
       have := S.mul_mem (S.inv_mem (hRS hr)) hs
       simpa using this

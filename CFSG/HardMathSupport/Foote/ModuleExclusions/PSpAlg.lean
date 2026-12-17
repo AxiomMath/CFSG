@@ -7,6 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -97,10 +98,6 @@ theorem mem_statedSp_of_symp {A : GL (Fin n ⊕ Fin n) K}
     (h : (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * sJ n K *
       (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = sJ n K) : A ∈ StatedSp n K :=
   Subgroup.subset_closure h
-
-theorem sDot_mulVec_left (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)
-    (y w : Fin n ⊕ Fin n → K) : (M *ᵥ y) ⬝ᵥ w = y ⬝ᵥ (Mᵀ *ᵥ w) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, dotProduct_comm]
 
 theorem sLam_symp {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K} (hM : Mᵀ * sJ n K * M = sJ n K)
     (y z : Fin n ⊕ Fin n → K) : sLam (M *ᵥ y) ⬝ᵥ (M *ᵥ z) = sLam y ⬝ᵥ z := by

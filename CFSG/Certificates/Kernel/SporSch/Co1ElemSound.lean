@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SporSch.Co1Elem
 public import CFSG.Sporadic.Schreier.Co1ElemThreeCheckInputs
 import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -45,21 +47,14 @@ namespace ElemL
 
 open CFSG.KC.Enum CFSG.KS.Mathieu
 
-private theorem unpack_powK (X : Nat) : ∀ e, unpack 24 24 (powK X e) = pow (unpack 24 24 X) e
+public theorem unpack_powK (X : Nat) : ∀ e, unpack 24 24 (powK X e) = pow (unpack 24 24 X) e
   | 0 => MatL.unpack_idM
   | e + 1 => by
     change unpack 24 24 (strictN (powK X e) (fun Y => mulK Y X)) =
       mul (pow (unpack 24 24 X) e) (unpack 24 24 X)
-    rw [MatL.strictN_eq, MatL.unpack_mulK, unpack_powK X e]
+    rw [QMdlK.strictN_q, MatL.unpack_mulK, unpack_powK X e]
 
-private theorem rowV_xor (a b i : Nat) :
-    MatL.rowV (a ^^^ b) i = MatL.rowV a i ^^^ MatL.rowV b i := by
-  apply Nat.eq_of_testBit_eq
-  intro t
-  simp only [MatL.rowV, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.testBit_xor]
-  by_cases ht : t < 24 <;> simp [ht]
-
-private theorem unpack_xor (a b : Nat) :
+public theorem unpack_xor (a b : Nat) :
     unpack 24 24 (a ^^^ b) = add (unpack 24 24 a) (unpack 24 24 b) := by
   apply Array.ext
   · simp [add, MatL.unpack_size]
@@ -69,7 +64,7 @@ private theorem unpack_xor (a b : Nat) :
     simp only [add, Array.getElem_ofFn]
     rw [MatL.unpack_getD _ _ hi, MatL.unpack_getD _ _ hi, rowV_xor]
 
-private theorem unpack_inj {X Y : Nat} (hX : Nat.shiftRight X 576 = 0)
+public theorem unpack_inj {X Y : Nat} (hX : Nat.shiftRight X 576 = 0)
     (hY : Nat.shiftRight Y 576 = 0) (h : unpack 24 24 X = unpack 24 24 Y) : X = Y := by
   have hz : ∀ Z : Nat, Nat.shiftRight Z 576 = 0 → ∀ b, 576 ≤ b → Z.testBit b = false := by
     intro Z hZ b hb
@@ -92,7 +87,7 @@ private theorem unpack_inj {X Y : Nat} (hX : Nat.shiftRight X 576 = 0)
     rw [key X, key Y, hr _ (by omega)]
   · rw [hz X hX b (by omega), hz Y hY b (by omega)]
 
-private theorem mulK_shift (X Y : Nat) : Nat.shiftRight (mulK X Y) 576 = 0 := by
+public theorem mulK_shift (X Y : Nat) : Nat.shiftRight (mulK X Y) 576 = 0 := by
   apply Nat.eq_of_testBit_eq
   intro t
   have e : Nat.shiftRight (mulK X Y) 576 = mulK X Y >>> 576 := rfl
@@ -104,19 +99,10 @@ private theorem mulK_shift (X Y : Nat) : Nat.shiftRight (mulK X Y) 576 = 0 := by
   rw [MatL.testBit_false_of_lt (MatL.vmulK_lt _ _) (by omega), Bool.and_false]
   exact Bool.false_ne_true
 
-private theorem wf_unpack (R : Nat) : wf (unpack 24 24 R) = true := by
-  unfold wf
-  rw [Bool.and_eq_true]
-  refine ⟨by simp [MatL.unpack_size], ?_⟩
-  rw [Array.all_eq_true]
-  intro i hi
-  rw [MatL.unpack_getElem]
-  exact decide_eq_true (MatL.rowV_lt R i)
-
-private theorem foldN6_eq (f : Nat → Nat → Nat) (s : Nat) :
+public theorem foldN6_eq (f : Nat → Nat → Nat) (s : Nat) :
     foldN 6 f s = (List.range 6).foldr f s := by
   have h : foldN 6 f s = foldBlk 0 f 6 s := rfl
-  rw [h, MatL.foldBlk_eq]
+  rw [h, LyK.foldBlk_eqL]
   simp only [Nat.zero_add]
 
 private def enc (b : Fin 6 → ZMod 3) : Nat :=
@@ -179,7 +165,7 @@ private theorem distP_spec (MsP : Nat) : ∀ n M, distP MsP n M = true →
       change strictB (idxK MsP n) (fun x => bAnd(Nat.blt x (nat_lit 729),
         bAnd(bIf(hasBit M x, false, true),
           strictB (Nat.lor M (Nat.shiftLeft (nat_lit 1) x)) (distP MsP n)))) = _
-      rw [MatL.strictB_eq, MatL.bAnd_eq, MatL.bAnd_eq, MatL.strictB_eq, MatL.hasBit_eq]
+      rw [KC.C690.gcSB, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcSB, PK.hasBit_eq]
       cases M.testBit (idxK MsP n) <;> rfl
     rw [e, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at h
     obtain ⟨hlt, hb, hr⟩ := h
@@ -213,7 +199,7 @@ private theorem eProdK_inj {A : Nat → Nat} {MsP : Nat} (hd : distP MsP 729 0 =
     rw [MatL.allN_iff] at h0
     have h3 := h0 (k % 81) (Nat.mod_lt _ (by decide))
     have ek : Nat.add (81 * (k / 81)) (k % 81) = k := Nat.div_add_mod k 81
-    rw [MatL.strictB_eq, ek] at h3
+    rw [KC.C690.gcSB, ek] at h3
     have hb : Nat.blt (Nat.succ k) 729 = true := Nat.blt_eq.mpr hk
     rw [hb] at h3
     exact Nat.blt_eq.mp h3
@@ -248,29 +234,19 @@ private theorem eProdK_inj {A : Nat → Nat} {MsP : Nat} (hd : distP MsP 729 0 =
   rw [← ek, ← ek'] at e ⊢
   rw [hinj k.val k.isLt k'.val k'.isLt e]
 
-private theorem nget_eq : ∀ (l : List Nat) (i : Nat), nget l i = l.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => nget_eq l i
-
-private theorem ngetL_eq : ∀ (l : List (List Nat)) (i : Nat), ngetL l i = l.getD i []
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => ngetL_eq l i
-
-private theorem foldN12_eq (f : Nat → Nat → Nat) (s : Nat) :
+public theorem foldN12_eq (f : Nat → Nat → Nat) (s : Nat) :
     foldN 12 f s = (List.range 12).foldr f s := by
   have h : foldN 12 f s = foldBlk 0 f 12 s := rfl
-  rw [h, MatL.foldBlk_eq]
+  rw [h, LyK.foldBlk_eqL]
   simp only [Nat.zero_add]
 
-private theorem finRange12_foldl (F : Nat → Nat → Nat) (a : Nat) :
+public theorem finRange12_foldl (F : Nat → Nat → Nat) (a : Nat) :
     (List.finRange 12).foldl (fun acc k => F acc k.val) a = (List.range 12).foldl F a := by
   have e : (List.finRange 12).map Fin.val = List.range 12 :=
     List.ext_getElem (by simp) (by simp)
   rw [← e, List.foldl_map]
 
-private theorem f4LoK_eq (cs : List Nat) : f4LoK cs = f4Lo cs := by
+public theorem f4LoK_eq (cs : List Nat) : f4LoK cs = f4Lo cs := by
   have key : (List.range 12).foldr
       (fun k s => if (cs.getD k 0 % 2 == 1) = true then s ^^^ (1 <<< k) else s) 0 =
       (List.range 12).foldl
@@ -278,7 +254,7 @@ private theorem f4LoK_eq (cs : List Nat) : f4LoK cs = f4Lo cs := by
     MatL.foldr_xor_eq_foldl (fun k => cs.getD k 0 % 2 == 1) (fun k => 1 <<< k) _
   unfold f4LoK f4Lo
   rw [foldN12_eq]
-  simp only [MatL.nIf_eq, nget_eq]
+  simp only [nIf_eq, PK.nget_eq]
   refine Eq.trans ?_ (key.trans ?_)
   · rfl
   · rw [finRange12_foldl (fun acc k => if cs.getD k 0 % 2 = 1 then acc ^^^ (1 <<< k) else acc)]
@@ -286,7 +262,7 @@ private theorem f4LoK_eq (cs : List Nat) : f4LoK cs = f4Lo cs := by
     intro a k _
     simp
 
-private theorem f4HiK_eq (PZ : Nat) (cs : List Nat) :
+public theorem f4HiK_eq (PZ : Nat) (cs : List Nat) :
     f4HiK PZ cs = f4HiP (unpack 24 24 PZ) cs := by
   have key : (List.range 12).foldr
       (fun k s => if (cs.getD k 0 / 2 % 2 == 1) = true then s ^^^ act (unpack 24 24 PZ) (1 <<< k)
@@ -298,7 +274,7 @@ private theorem f4HiK_eq (PZ : Nat) (cs : List Nat) :
       (fun k => act (unpack 24 24 PZ) (1 <<< k)) _
   unfold f4HiK f4HiP
   rw [foldN12_eq]
-  simp only [MatL.nIf_eq, nget_eq, ← ActL.act_unpack]
+  simp only [nIf_eq, PK.nget_eq, ← ActL.act_unpack]
   refine Eq.trans ?_ (key.trans ?_)
   · rfl
   · rw [finRange12_foldl (fun acc k => if cs.getD k 0 / 2 % 2 = 1 then
@@ -307,28 +283,21 @@ private theorem f4HiK_eq (PZ : Nat) (cs : List Nat) :
     intro a k _
     simp
 
-private theorem qK_eq (PZ : Nat) (fv : List (List Nat)) (j : Nat) :
+public theorem qK_eq (PZ : Nat) (fv : List (List Nat)) (j : Nat) :
     qK PZ fv j = qNatP (unpack 24 24 PZ) fv j := by
   unfold qK qNatP
-  rw [ngetL_eq, f4LoK_eq, f4HiK_eq]
+  rw [StabL.ngetL_eq, f4LoK_eq, f4HiK_eq]
   rfl
 
-private theorem zPowK_eq (PZ v : Nat) : ∀ e, zPowK PZ e v = zPowP (unpack 24 24 PZ) e v
+public theorem zPowK_eq (PZ v : Nat) : ∀ e, zPowK PZ e v = zPowP (unpack 24 24 PZ) e v
   | 0 => rfl
   | e + 1 => by
     change strictN (zPowK PZ e v) (fun u => actK PZ u) = _
-    rw [MatL.strictN_eq, zPowK_eq PZ v e, ← ActL.act_unpack]
+    rw [QMdlK.strictN_q, zPowK_eq PZ v e, ← ActL.act_unpack]
     unfold zPowP
     rw [Function.iterate_succ_apply']
 
-private theorem actK_lt (X v : Nat) : actK X v < 2 ^ 24 := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [ActL.actK_eq_foldr, ActL.testBit_foldr_or]
-  have : ¬ i < 24 := by omega
-  simp [this]
-
-private theorem foldr_xor_lt (p : Nat → Bool) (g : Nat → Nat) :
+public theorem foldr_xor_lt (p : Nat → Bool) (g : Nat → Nat) :
     ∀ l : List Nat, (∀ k ∈ l, g k < 2 ^ 24) →
       l.foldr (fun k s => Bool.rec (motive := fun _ => Nat) s (Nat.xor s (g k)) (p k)) 0 < 2 ^ 24
   | [], _ => Nat.two_pow_pos 24
@@ -339,7 +308,7 @@ private theorem foldr_xor_lt (p : Nat → Bool) (g : Nat → Nat) :
     · exact ih
     · exact Nat.xor_lt_two_pow ih (h k (List.mem_cons_self ..))
 
-private theorem qK_lt (PZ : Nat) (fv : List (List Nat)) (j : Nat) : qK PZ fv j < 2 ^ 24 := by
+public theorem qK_lt (PZ : Nat) (fv : List (List Nat)) (j : Nat) : qK PZ fv j < 2 ^ 24 := by
   unfold qK f4LoK f4HiK
   rw [foldN12_eq, foldN12_eq]
   refine Nat.xor_lt_two_pow (foldr_xor_lt _ (fun k => Nat.shiftLeft 1 k) _ fun k hk => ?_)
@@ -349,39 +318,26 @@ private theorem qK_lt (PZ : Nat) (fv : List (List Nat)) (j : Nat) : qK PZ fv j <
   rw [Nat.one_shiftLeft]
   exact Nat.pow_lt_pow_right (by decide) (by omega)
 
-private theorem bitShift (s x i k : Nat) :
-    Nat.lor s (Nat.shiftLeft (Nat.land (Nat.shiftRight x i) (nat_lit 1)) k) =
-      if x.testBit i = true then Nat.lor s (Nat.shiftLeft 1 k) else s := by
-  have e : Nat.land (Nat.shiftRight x i) 1 = if x.testBit i = true then 1 else 0 := by
-    change (x >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-    rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ i) with h | h <;> simp [h]
-  rw [e]
-  split
-  · rfl
-  · change s ||| 0 <<< k = s
-    rw [Nat.zero_shiftLeft, Nat.or_zero]
-
-private theorem transOK_eq {PZ PQ : Nat} {fv : List (List Nat)} (h : transOK PZ PQ fv = true) :
+public theorem transOK_eq {PZ PQ : Nat} {fv : List (List Nat)} (h : transOK PZ PQ fv = true) :
     qMatP (unpack 24 24 PZ) fv = unpack 24 24 PQ := by
   have hcol : ∀ k < 24, colK PZ fv k < 2 ^ 24 := by
     intro k _
     unfold colK
-    rw [MatL.strictN_eq, MatL.nIf_eq]
+    rw [QMdlK.strictN_q, nIf_eq]
     split
     · exact qK_lt _ _ _
     · exact actK_lt _ _
   have hcolEq : ∀ t < 24, (qColsP (unpack 24 24 PZ) fv)[t]?.getD 0 = colK PZ fv t := by
     intro t ht
     unfold colK
-    rw [MatL.strictN_eq, MatL.nIf_eq, qK_eq]
+    rw [QMdlK.strictN_q, nIf_eq, qK_eq]
     have e1 : Nat.shiftRight t 1 = t / 2 := (Nat.shiftRight_eq_div_pow t 1).trans (by norm_num)
     have e2 : Nat.land t 1 = t % 2 := Nat.and_one_is_mod t
     rw [e1, e2]
     simp only [qColsP, Array.getElem?_ofFn, ht, ↓reduceDIte, Option.getD_some, Nat.beq_eq,
       ActL.act_unpack]
   unfold transOK at h
-  rw [MatL.strictB_eq, MatL.allN_iff] at h
+  rw [KC.C690.gcSB, MatL.allN_iff] at h
   have hrow : ∀ k < 24, rowK (foldN 24 (fun k s => Nat.lor s
       (Nat.shiftLeft (colK PZ fv k) (Nat.mul 24 k))) 0) k = colK PZ fv k := fun k hk => by
     rw [MatL.rowK_eq, MatL.foldN_eq]
@@ -395,7 +351,7 @@ private theorem transOK_eq {PZ PQ : Nat} {fv : List (List Nat)} (h : transOK PZ 
     simp only [transposeRows, Array.getElem_ofFn, bitShift]
     apply Nat.eq_of_testBit_eq
     intro t
-    rw [ActL.testBit_ofBits, ActL.testBit_foldr_or]
+    rw [CFSG.Sporadic.SmallF2.ofBits_testBit, ActL.testBit_foldr_or]
     by_cases ht : t < 24
     · simp only [ht, decide_true, List.mem_range, Bool.true_and]
       rw [hrow t ht, hcolEq t ht]
@@ -411,7 +367,7 @@ theorem elemK_sound {A : Nat → Nat} (h : elemK A = true) :
           mul (unpack 24 24 (A j)) (unpack 24 24 (A i))) &&
       (List.range 6).all fun i => pow (unpack 24 24 (A i)) 3 == one) = true := by
   unfold elemK at h
-  rw [MatL.bAnd_eq, Bool.and_eq_true, MatL.allN_iff, MatL.allN_iff] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, MatL.allN_iff, MatL.allN_iff] at h
   obtain ⟨hc, hp⟩ := h
   rw [Bool.and_eq_true, List.all_eq_true, List.all_eq_true]
   refine ⟨fun i hi => ?_, fun i hi => ?_⟩
@@ -429,13 +385,13 @@ theorem eK_sound {A : Nat → Nat} {MsP : Nat} (h : eK A MsP = true)
     (hs : ∀ s < 9, incSl A MsP (81 * s) 81 = true) :
     eCheckP (fun i => unpack 24 24 (A i)) = true := by
   unfold eK at h
-  rw [MatL.bAnd_eq, Bool.and_eq_true, MatL.allN_iff] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, MatL.allN_iff] at h
   obtain ⟨hd, hg⟩ := h
   unfold eCheckP
   rw [Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨decide_eq_true fun b _ => ?_, decide_eq_true ?_⟩, ?_⟩
   · rw [← eProdK_eq]
-    exact wf_unpack _
+    exact StabL.wf_unpack' _
   · refine Multiset.Nodup.map (fun b b' e => ?_) Finset.univ.nodup
     rw [← eProdK_eq, ← eProdK_eq] at e
     have en := eProdK_inj hd hs (enc_lt b) (enc_lt b')
@@ -452,8 +408,8 @@ theorem eigenK_sound {A : Nat → Nat} {PZ PQ PQI : Nat} {fv ec : List (List Nat
     (h : eigenK A PZ PQ PQI fv ec = true) :
     eigenP (fun i => unpack 24 24 (A i)) (unpack 24 24 PZ) fv ec = true := by
   unfold eigenK at h
-  rw [MatL.bAnd_eq, Bool.and_eq_true, MatL.bAnd_eq, Bool.and_eq_true, MatL.bAnd_eq,
-    Bool.and_eq_true, MatL.bAnd_eq, Bool.and_eq_true, MatL.bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcBA,
+    Bool.and_eq_true, KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   have hQ := transOK_eq h3
   have hI := MatL.invOK_of h4
@@ -467,8 +423,8 @@ theorem eigenK_sound {A : Nat → Nat} {PZ PQ PQI : Nat} {fv ec : List (List Nat
     intro j hj
     have hij := MatL.allN_iff.1 (MatL.allN_iff.1 h1 i (List.mem_range.1 hi)) j
       (List.mem_range.1 hj)
-    rw [MatL.strictB_eq, MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, qK_eq,
-      zPowK_eq, nget_eq, ngetL_eq] at hij
+    rw [KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, qK_eq,
+      zPowK_eq, PK.nget_eq, StabL.ngetL_eq] at hij
     obtain ⟨hg, ha⟩ := hij
     rw [ActL.act_unpack]
     unfold gamP

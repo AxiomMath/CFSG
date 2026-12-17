@@ -33,7 +33,7 @@ theorem comap_pPrimeCore_eq {L : Subgroup H} (hL : IsSubnormal L ⊤)
       intro ht
       rw [ht, Subgroup.card_top] at hMc
       exact absurd (Nat.Coprime.eq_one_of_dvd hMc h3) (by norm_num)
-    have hMZ := Ch11.SecA.le_center_of_normal_ne_top hQ hMt
+    have hMZ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hMt
     have hMb : M = ⊥ := by
       have h1 : Nat.card M ∣ 3 := (Subgroup.card_dvd_of_le hMZ).trans hZ
       exact Subgroup.card_eq_one.mp (Nat.Coprime.eq_one_of_dvd hMc.symm h1)

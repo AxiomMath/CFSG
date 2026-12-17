@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5GL2
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IP
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IQ
 public import CFSG.LocalAnalysis.WeakClosure81.PerfectPSL2Actions
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -80,7 +81,7 @@ theorem nParam_centralizer_le_one_of_rankTwoFrame
   have hCnormJ : C ≤ Subgroup.normalizer (J : Set G) := by
     intro c hc
     rw [hJeqComm]
-    exact Vol2.Ch11.SecU1.L3I.mem_normalizer_commutator (hCnormRange hc)
+    exact elemMod_normalizer_comm (hCnormRange hc)
   have hzJ : z ∈ J := by
     have hN1sl : N1 ∈ ClassicalInvolution.Q3.TA3.Q5GL2.slPart U := by
       rw [ClassicalInvolution.Q3.TA3.Q5GL2.mem_slPart]
@@ -145,7 +146,7 @@ theorem nParam_centralizer_le_one_of_rankTwoFrame
     have hCJsolv : Group.IsSolvable ↥(Subgroup.centralizer (J : Set G)) :=
       Vol2.Ch11.SecU1.L3I.isSolvable_centralizer_of_inf hAS hCLJsolv
     have : Group.IsSolvable ↥(Subgroup.centralizer (J : Set G)) := hCJsolv
-    exact CFSG.GorensteinWalter.isSolvable_of_mulEquiv
+    exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hCJleC).symm
   have hcenterJ : (Subgroup.center U).map π ≤ CLJ := by
     intro x hx

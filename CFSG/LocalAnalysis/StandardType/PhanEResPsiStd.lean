@@ -20,23 +20,6 @@ private theorem pst_mem_perpB_iff {lo hi : ℕ} (U : Submodule K (Fin n → K)) 
     v ∈ perpB K f n lo hi U ↔ ∀ u ∈ U, hermLin K f n lo hi u v = 0 := by
   simp only [perpB, Submodule.mem_iInf, LinearMap.mem_ker]
 
-private theorem pst_hermLin_apply (lo hi : ℕ) (u v : Fin n → K) :
-    hermLin K f n lo hi u v =
-      ∑ i : Fin n, if lo ≤ i.val ∧ i.val < hi then sg K f (u i) * v i else 0 := by
-  rw [hermLin, LinearMap.sum_apply]
-  exact Finset.sum_congr rfl fun i _ => by
-    by_cases h : lo ≤ i.val ∧ i.val < hi <;> simp [h]
-
-private theorem pst_hermLin_single {lo hi : ℕ} {j : Fin n} (hlj : lo ≤ j.val)
-    (hjh : j.val < hi) (v : Fin n → K) :
-    hermLin K f n lo hi (Pi.single j (1 : K)) v = v j := by
-  rw [pst_hermLin_apply, Finset.sum_eq_single_of_mem j (Finset.mem_univ j)]
-  · simp [hlj, hjh]
-  · intro i _ hij
-    by_cases h : lo ≤ i.val ∧ i.val < hi
-    · rw [ite_eq_left h, Pi.single_eq_of_ne' hij.symm]; simp
-    · simp [h]
-
 private theorem pst_mem_perpB_Vsub_iff {lo hi k : ℕ} (_hlo : lo ≤ k) (hk : k ≤ hi)
     (v : Fin n → K) :
     v ∈ perpB K f n lo hi (Vsub n k) ↔ ∀ i : Fin n, lo ≤ i.val → i.val < k → v i = 0 := by
@@ -49,9 +32,9 @@ private theorem pst_mem_perpB_Vsub_iff {lo hi k : ℕ} (_hlo : lo ≤ k) (hk : k
       rintro rfl
       omega
     have h := hv _ hmem
-    rwa [pst_hermLin_single hli (lt_of_lt_of_le hik hk)] at h
+    rwa [q2cFS_hermLin_single hli (lt_of_lt_of_le hik hk)] at h
   · intro hv u hu
-    rw [pst_hermLin_apply]
+    rw [q2cFS_hermLin_apply]
     apply Finset.sum_eq_zero
     intro i _
     by_cases h : lo ≤ i.val ∧ i.val < hi

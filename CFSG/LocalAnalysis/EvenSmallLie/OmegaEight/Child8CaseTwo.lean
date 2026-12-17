@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8UArg
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Frame
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhCaseTwo
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 

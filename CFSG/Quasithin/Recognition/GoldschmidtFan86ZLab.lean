@@ -36,3 +36,16 @@ theorem ZLab.z_mem_zSet (L : ZLab Γ G) {k : ℕ} {α δ : V} (h : Γ.dist α δ
     (hδ : valence Γ δ = 5) : L.z δ ∈ L.zSet k α := ⟨δ, h, hδ, rfl⟩
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.F87
+open SimpleGraph
+open scoped Pointwise
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V} {L : ZLab Γ G} {α : V}
+
+public theorem z_mem_zGroup {δ : V} (hδ : Γ.dist α δ ≤ 2) (hv : valence Γ δ = 5) :
+    L.z δ ∈ L.zGroup 2 α :=
+  Subgroup.subset_closure ⟨δ, hδ, hv, rfl⟩
+
+end CFSG.Quasithin.Fan86.F87

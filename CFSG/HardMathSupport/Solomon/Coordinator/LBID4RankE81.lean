@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankFrame
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -17,9 +18,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 section PowHom
 
 variable {G : Type*} [Monoid G]
-
-theorem pow_eq_pow_mod_three {r : G} (hr : r ^ 3 = 1) (k : ℕ) : r ^ k = r ^ (k % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div k 3, pow_add, pow_mul, hr, one_pow, mul_one]
 
 @[expose] def powHom (r : G) (hr : r ^ 3 = 1) : Multiplicative (ZMod 3) →* G where
   toFun n := r ^ (Multiplicative.toAdd n).val

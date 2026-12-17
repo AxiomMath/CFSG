@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Setup
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Aux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,25 +37,6 @@ theorem isElemAbelian_rightConjugate {W : Subgroup G} (h : CFSG.Open.IsElemAbeli
     rw [conj_pow] at h1
     calc x ^ 2 = g⁻¹ * (g * x ^ 2 * g⁻¹) * g := by group
       _ = 1 := by rw [h1]; group
-
-theorem exists_involution_of_isPGroup {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
-    ∃ w ∈ T, w ≠ 1 ∧ w * w = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card T := by
-    rcases hT.card_eq_or_dvd with h | h
-    · exact absurd ((Subgroup.eq_bot_iff_card T).2 h) hT1
-    · exact h
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥T) 2 h2
-  refine ⟨(x : G), x.2, ?_, ?_⟩
-  · intro h1
-    have : x = 1 := Subtype.ext h1
-    rw [this, orderOf_one] at hx
-    omega
-  · have h3 : (x : G) ^ 2 = 1 := by
-      have := pow_orderOf_eq_one x
-      rw [hx] at this
-      simpa using congrArg Subtype.val this
-    simpa [pow_two] using h3
 
 namespace CE
 
@@ -180,7 +162,7 @@ theorem good_inv (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) {g : G}
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · rw [mem_rightConjugate_iff]
       exact blockU_le J (Subgroup.mem_inf.1 (hWA hyW)).1
-    · have := mem_normalizer_rightConjugate.1 (hWN _ hyW)
+    · have := ComponentClassification.Asc76.Sec5.mem_normalizer_rightConjugate.1 (hWN _ hyW)
       have e : g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y := by group
       rwa [e] at this
   · rw [rightConjugate_card, hW4]
@@ -200,7 +182,7 @@ theorem card_le_of_le_normalizer (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · rw [mem_rightConjugate_iff]
       exact hRJ hyR
-    · have := mem_normalizer_rightConjugate.1 (hRN hyR)
+    · have := ComponentClassification.Asc76.Sec5.mem_normalizer_rightConjugate.1 (hRN hyR)
       have e : g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y := by group
       rwa [e] at this
   have := card_le_of_max hT hmax hinv hle (hR2.map _)

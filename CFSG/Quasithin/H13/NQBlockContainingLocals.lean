@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SteinbergCCTwoSignalizerFaithfulness
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.NQBlockFiveModelRigidity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -161,11 +164,11 @@ theorem containing_normal_facts {T L M : Subgroup G}
     rw [normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro k hk
     have hkC : k ∈ normalizer (centralizer (W : Set G) : Set G) :=
-      mem_normalizer_of_conj_mem (fun c hc => conj_mem_centralizer_of_normalizer (hKW hk) hc)
+      mem_normalizer_of_both (fun c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKW hk) hc)
         fun c hc => by
-          have := conj_mem_centralizer_of_normalizer (hKW (K.inv_mem hk)) hc
+          have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKW (K.inv_mem hk)) hc
           rwa [inv_inv] at this
-    exact mem_normalizer_inf (le_normalizer hk) hkC
+    exact mem_normalizer_inf_of_mem (le_normalizer hk) hkC
   have hCQ : K ⊓ centralizer (W : Set G) ≤ pCoreOf 2 K := by
     rw [← hKC]
     exact inf_le_inf_left K (centralizer_le hDW)
@@ -185,13 +188,6 @@ theorem nqOriginalK_ne {T L M : Subgroup G} (h : QTNQ T L M) :
   apply h.not_quasisimple
   rw [hKL] at hq
   exact hq
-
-theorem exists_maximalLocal_ge {T D : Subgroup G} (hD : quasithinIsLocal T D) :
-    ∃ D' : Subgroup G, quasithinIsMaximalLocal T D' ∧ D ≤ D' := by
-  obtain ⟨D', hD'⟩ := Set.Finite.exists_maximal
-    (s := {Y : Subgroup G | quasithinIsLocal T Y ∧ D ≤ Y}) (Set.toFinite _) ⟨D, hD, le_rfl⟩
-  exact ⟨D', ⟨hD'.1.1, fun Y hY hDY =>
-    le_antisymm (hD'.2 ⟨hY, hD'.1.2.trans hDY⟩ hDY) hDY⟩, hD'.1.2⟩
 
 theorem containing_local_facts
     {T L M : Subgroup G} (h : QTNQ T L M) {R : Subgroup G}

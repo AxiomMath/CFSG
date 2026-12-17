@@ -50,30 +50,6 @@ theorem exists_map_conj_eq (P₁ P₂ : Sylow 2 G) :
     obtain ⟨y, hy, hyx⟩ := hx'
     exact ⟨y, hy, hyx⟩
 
-theorem exists_mem_conj_le {M P Q : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 2 P M)
-    (hQM : Q ≤ M) (hQ : IsPGroup 2 Q) : ∃ m ∈ M, ∀ x ∈ Q, m⁻¹ * x * m ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', rfl⟩ := hP
-  have hQ' : IsPGroup 2 (Q.subgroupOf M) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq (↥M) P' R
-  refine ⟨m, m.2, fun x hx => ?_⟩
-  have h1 : ((R : Subgroup M) : Set M) = MulAut.conj m • ((P' : Subgroup M) : Set M) := by
-    rw [← hm, Sylow.coe_subgroup_smul]
-    rfl
-  have hxR : (⟨x, hQM hx⟩ : M) ∈ ((R : Subgroup M) : Set M) :=
-    hR (Subgroup.mem_subgroupOf.2 hx)
-  rw [h1] at hxR
-  obtain ⟨y, hy, hyx⟩ := hxR
-  have hy' : (y : G) = (m : G)⁻¹ * x * (m : G) := by
-    have h2 : (m : G) * (y : G) * (m : G)⁻¹ = x := by
-      have := congrArg Subtype.val hyx
-      simpa [MulAut.conj_apply] using this
-    rw [← h2]
-    group
-  rw [← hy']
-  exact ⟨y, hy, rfl⟩
-
 theorem weaklyClosedInNormalizer_of_weaklyClosed {T Z : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) (hZT : Z ≤ T)
     (hwc : ∀ g : G, Z.map (MulAut.conj g).toMonoidHom ≤ T →
@@ -108,7 +84,7 @@ theorem weaklyClosedInNormalizer_of_weaklyClosed {T Z : Subgroup G}
   have hTN' : CFSG.ABGLocalTools.IsSylowOf 2 T (normalizer (Z : Set G)) :=
     hT.of_le hTN le_top
   have hZh2 : IsPGroup 2 (Z.map (MulAut.conj h).toMonoidHom) := hZ2.map _
-  obtain ⟨m, hm, hmT⟩ := exists_mem_conj_le hTN' hh hZh2
+  obtain ⟨m, hm, hmT⟩ := GH74.GLS.Bg.Pu5.L295B.exists_conj_forall_mem hTN' hh hZh2
   have hle : Z.map (MulAut.conj (m⁻¹ * h)).toMonoidHom ≤ T := by
     rintro _ ⟨z, hz, rfl⟩
     have h1 : h * z * h⁻¹ ∈ Z.map (MulAut.conj h).toMonoidHom :=

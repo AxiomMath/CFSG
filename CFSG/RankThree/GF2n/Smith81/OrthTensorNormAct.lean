@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormKron
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,11 +15,6 @@ section Perm
 
 variable {K : Type*} [Field K]
 
-theorem perm_invol {n : ℕ} {π : Equiv.Perm (Fin n)} (hππ : π * π = 1) (i : Fin n) :
-    π (π i) = i := by
-  have := congrArg (fun σ : Equiv.Perm (Fin n) => σ i) hππ
-  simpa using this
-
 theorem permMap_sq {n : ℕ} (π : Equiv.Perm (Fin n)) (hππ : π * π = 1) (v : Cube n K) :
     permMap π (permMap π v) = v := by
   have := LinearEquiv.congr_fun (permMap_mul (K := K) π π) v
@@ -29,10 +25,10 @@ theorem permMap_kron {n : ℕ} (π : Equiv.Perm (Fin n)) (hππ : π * π = 1)
     (k : Fin n → Matrix (Fin 2) (Fin 2) K) (w : Cube n K) :
     permMap π (kronMap k w) = kronMap (fun i => k (π i)) (permMap π w) := by
   have hc := LinearMap.congr_fun (kronMap_comp_permMap (fun i => k (π i)) π) w
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hc
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hc
   have hk : (fun i => (fun j => k (π j)) (π i)) = k := by
     funext i
-    simp [perm_invol hππ]
+    simp [sigma_sq_apply hππ]
   rw [hk] at hc
   exact hc.symm
 
@@ -92,8 +88,8 @@ theorem permMap_actMap {n : ℕ} (π : Equiv.Perm (Fin n)) (hππ : π * π = 1)
   funext j
   by_cases hj : j = π i
   · subst hj
-    simp [perm_invol hππ]
-  · have : π j ≠ i := fun h' => hj (by rw [← h', perm_invol hππ])
+    simp [sigma_sq_apply hππ]
+  · have : π j ≠ i := fun h' => hj (by rw [← h', sigma_sq_apply hππ])
     rw [Pi.mulSingle_eq_of_ne this, Pi.mulSingle_eq_of_ne hj]
 
 end Act
@@ -136,12 +132,6 @@ theorem mul_diag_of_upper {A B : Matrix (Fin 2) (Fin 2) K} (hA : A 1 0 = 0) (hB 
 theorem uniMat_diag (β : K) (s : Fin 2) : uniMat β s s = 1 := by
   fin_cases s <;> simp [uniMat]
 
-theorem eq_of_mul_self_eq [CharP K 2] {u v : K} (h : u * u = v * v) : u = v := by
-  have h2 : (u - v) ^ 2 = 0 := by
-    have : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination h + (v * v - u * v) * this
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)
-
 end Diag
 
 section Fin3
@@ -153,11 +143,6 @@ theorem prod_fin3 {M : Type*} [CommMonoid M] {x a b : Fin 3} (hxa : x ≠ a) (hx
   revert hxa hxb hab
   fin_cases x <;> fin_cases a <;> fin_cases b <;> simp <;>
     simp only [mul_comm, mul_left_comm, mul_assoc] <;> exact mul_left_comm _ _ _
-
-theorem fin3_cases {x a b : Fin 3} (hxa : x ≠ a) (hxb : x ≠ b) (hab : a ≠ b) (i : Fin 3) :
-    i = x ∨ i = a ∨ i = b := by
-  have h : ∀ x a b i : Fin 3, x ≠ a → x ≠ b → a ≠ b → i = x ∨ i = a ∨ i = b := by decide
-  exact h x a b i hxa hxb hab
 
 end Fin3
 

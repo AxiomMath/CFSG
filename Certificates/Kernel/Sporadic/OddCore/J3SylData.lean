@@ -10,6 +10,8 @@ public import CFSG.Certificates.Kernel.Spor.ClosedHSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
+import CFSG.Certificates.Kernel.Child3Inv
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -30,8 +32,6 @@ local notation "⟪" x "⟫" => tabT (unpack 6156 13 x)
 
 abbrev Cn (X : Nat) : Prop := canonK 6156 13 (mask 13) (6156 * 13) X = true
 
-theorem hsz : szOK 6156 13 = true := J3HypSyl.base.1
-
 theorem hidc : Cn (pidn 6156 13) := J3HypSyl.base.2.1
 
 theorem hyp_inv {k : Nat} (hk : k < 12) :
@@ -42,9 +42,9 @@ theorem cent_inv {k : Nat} (hk : k < 31) :
     invEqK 6156 13 (mask 13) (6156 * 13) (J3CentP k) (J3CentI k) = true :=
   j3_perm hk
 
-theorem hyp_c {k : Nat} (hk : k < 12) : Cn (J3HypP k) := (canonK_of_invEqK hsz (hyp_inv hk)).1
+theorem hyp_c {k : Nat} (hk : k < 12) : Cn (J3HypP k) := (canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' (hyp_inv hk)).1
 
-theorem cent_c {k : Nat} (hk : k < 31) : Cn (J3CentP k) := (canonK_of_invEqK hsz (cent_inv hk)).1
+theorem cent_c {k : Nat} (hk : k < 31) : Cn (J3CentP k) := (canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' (cent_inv hk)).1
 
 theorem sift_of_word {X : Nat} {wd : List Int} (hX : Cn X) (h : SqrtK26102.j3W wd X = true) :
     j3Sift ⟪X⟫ = true := by
@@ -52,7 +52,7 @@ theorem sift_of_word {X : Nat} {wd : List Int} (hX : Cn X) (h : SqrtK26102.j3W w
   rw [natArr_tabT hX, CertificateChecks.KernelSporSch.J3KT.sift_of h]
 
 theorem u_eq : j3OuterTbl = ⟪J3CentP 0⟫ := by
-  rw [j3OuterTbl, tbl_unpack (by norm_num)]
+  rw [j3OuterTbl, Batch12625.tbl_eq (by norm_num)]
 
 theorem sift_u {X : Nat} {wd : List Int} (hX : Cn X) (h : wu wd X = true) :
     j3Sift (compT 6156 ⟪X⟫ j3OuterTbl) = true := by
@@ -62,7 +62,7 @@ theorem sift_u {X : Nat} {wd : List Int} (hX : Cn X) (h : wu wd X = true) :
 theorem row_of {X XI : Nat} (hi : invEqK 6156 13 (mask 13) (6156 * 13) X XI = true)
     {memK : Table → Bool} (hm : memK ⟪X⟫ = true) :
     (permOK 6156 ⟪X⟫ && invOK 6156 ⟪X⟫ (invT 6156 ⟪X⟫) && memK ⟪X⟫) = true := by
-  have hc := canonK_of_invEqK hsz hi
+  have hc := canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' hi
   rw [invT_unpack (by norm_num) hi, permOK_unpack hc.1 hi, invOK_unpack hc.1 hc.2 hi, hm]
   rfl
 
@@ -93,9 +93,7 @@ theorem reps_of {n : Nat} {sg : Array Table} {memK : Table → Bool}
   rw [getElem!_pos sg j hj]
   exact ⟨rep_tp h1.1.1, rep_invT (rep_tp h1.1.1) h1.1.2⟩
 
-theorem t0_eq : t0 = ⟪J3CentP 9⟫ := tbl_unpack (by norm_num)
-
-theorem t1_eq : t1 = ⟪J3CentP 21⟫ := tbl_unpack (by norm_num)
+theorem t1_eq : t1 = ⟪J3CentP 21⟫ := Batch12625.tbl_eq (by norm_num)
 
 theorem c_t0' : allN 14 (fun k => cm (J3CentP (Nat.add k 1)) (J3CentP 9)) = true ∧
     allN 4 (fun k => cm (J3HypP k) (J3CentP 9)) = true :=
@@ -124,7 +122,7 @@ theorem c21 : Cn (J3CentP 21) := cent_c (by norm_num)
 theorem cRow {k : Nat} (hk : k < 31) {memK : Table → Bool} (hm : memK ⟪J3CentP k⟫ = true) :
     (permOK 6156 (j3CentTbl k) && invOK 6156 (j3CentTbl k) (invT 6156 (j3CentTbl k)) &&
       memK (j3CentTbl k)) = true := by
-  rw [tbl_unpack hk]
+  rw [Batch12625.tbl_eq hk]
   exact row_of (cent_inv hk) hm
 
 theorem hRow {k : Nat} (hk : k < 12) {memK : Table → Bool} (hm : memK ⟪J3HypP k⟫ = true) :
@@ -139,7 +137,7 @@ theorem size_rec {cnt m : Nat} {T PL : Nat → Nat} (hc : cnt = m) :
 
 theorem p0_cg : cgP0.all (fun x => permOK 6156 x && invOK 6156 x (invT 6156 x) && memP t0 x) =
     true := by
-  rw [t0_eq, cgP0, List.all_toArray, List.all_eq_true]
+  rw [CertificateChecks.KernelSpor.J3HypSyl.t0_eq, cgP0, List.all_toArray, List.all_eq_true]
   intro x hx
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl
@@ -156,7 +154,7 @@ theorem p0_cg : cgP0.all (fun x => permOK 6156 x && invOK 6156 x (invT 6156 x) &
 
 theorem p0_sg : sgP0.all (fun x => permOK 6156 x && invOK 6156 x (invT 6156 x) && memP t0 x) =
     true := by
-  rw [t0_eq, sgP0, List.all_toArray, List.all_eq_true]
+  rw [CertificateChecks.KernelSpor.J3HypSyl.t0_eq, sgP0, List.all_toArray, List.all_eq_true]
   intro x hx
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
   rcases hx with rfl | rfl | rfl
@@ -178,13 +176,13 @@ theorem p0_ok : sylowFourOK 6156 128 6 (memP t0) cgP0 sgP0 128 = true := by
   simp only [M.1, p0_cg, p0_sg, M.2.1, hcl, M.2.2, hr, size_rec J3HypSyl.hcnt, Bool.and_self]
 
 theorem z0_row : (permOK 6156 z0 && invOK 6156 z0 (invT 6156 z0) && memR t0 z0) = true := by
-  rw [t0_eq, z0]
+  rw [CertificateChecks.KernelSpor.J3HypSyl.t0_eq, z0]
   exact hRow (by norm_num) (memR_out (hyp_c (by norm_num)) c9 s_hyp0 (ch0 (k := 0) (by norm_num)))
 
 theorem r0_cg : cgR0.all (fun x => permOK 6156 x && invOK 6156 x (invT 6156 x) && memR t0 x) =
     true := by
   have hz := z0_row
-  rw [t0_eq] at hz ⊢
+  rw [CertificateChecks.KernelSpor.J3HypSyl.t0_eq] at hz ⊢
   rw [cgR0, List.all_toArray, List.all_eq_true]
   intro x hx
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
@@ -217,7 +215,7 @@ theorem r0_gen {k : Nat} (hk : k < 8) :
 
 theorem r0_sg : j3SylowGenTbls.toArray.all
     (fun x => permOK 6156 x && invOK 6156 x (invT 6156 x) && memR t0 x) = true := by
-  rw [t0_eq, j3SylowGenTbls, List.all_toArray, List.all_map, List.all_eq_true]
+  rw [CertificateChecks.KernelSpor.J3HypSyl.t0_eq, j3SylowGenTbls, List.all_toArray, List.all_map, List.all_eq_true]
   intro k hk
   have hk' := List.mem_range.1 hk
   rw [Function.comp_apply]
@@ -284,43 +282,37 @@ section Out
 
 theorem out_of {X XI : Nat} {iw : List Int} (hi : invEqK 6156 13 (mask 13) (6156 * 13) X XI = true)
     (h : S16J3.outJ3 iw X = true) : j3Sift ⟪X⟫ = false :=
-  S16J3.sift_false_of_out (canonK_of_invEqK hsz hi).1 hi h
+  S16J3.sift_false_of_out (canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' hi).1 hi h
 
 theorem z_ok {X XI t : Nat} {iw wd : List Int}
     (hi : invEqK 6156 13 (mask 13) (6156 * 13) X XI = true) (ht : Cn t)
     (ho : S16J3.outJ3 iw X = true) (hs : wu wd X = true) (hc : cm X t = true) :
     zOK 6156 j3Sift j3OuterTbl ⟪t⟫ ⟪X⟫ = true := by
-  have hX := (canonK_of_invEqK hsz hi).1
+  have hX := (canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' hi).1
   unfold zOK
   rw [permOK_unpack hX hi, out_of hi ho, sift_u hX hs, commTT_unpack hX ht, Bool.or_true]
   exact hc
 
-theorem perm_cent {k : Nat} (hk : k < 31) : permOK 6156 (j3CentTbl k) = true := by
-  rw [tbl_unpack hk]
-  exact permOK_unpack (cent_c hk) (cent_inv hk)
-
 theorem sylowData_ok : sylowData = true := by
   unfold sylowData
   have hz0 : zOK 6156 j3Sift j3OuterTbl t0 z0 = true := by
-    rw [t0_eq, z0, J3HypSyl.hyp_tab (by norm_num)]
+    rw [CertificateChecks.KernelSpor.J3HypSyl.t0_eq, z0, J3HypSyl.hyp_tab (by norm_num)]
     exact z_ok (hyp_inv (by norm_num)) c9 o_z0 s_hyp0 (ch0 (k := 0) (by norm_num))
   have ht1 : zOK 6156 j3Sift j3OuterTbl t1 t1 = true := by
     rw [t1_eq]
     exact z_ok (cent_inv (by norm_num)) c21 o_t1 s_cent21 (ct1 (k := 0) (by norm_num))
   rw [j3OuterTbl] at hz0 ht1 ⊢
-  rw [perm_cent (by norm_num), perm_cent (k := 9) (by norm_num), perm_cent (k := 21) (by norm_num),
+  rw [KernelC24608.j3_permOK (by norm_num), KernelC24608.j3_permOK (k := 9) (by norm_num), KernelC24608.j3_permOK (k := 21) (by norm_num),
     p0_ok, r0_ok, r1_ok, hz0, ht1]
   rfl
 
 end Out
 
-theorem divParts_two : CFSG.Sporadic.Schreier.Native.divParts 2 = [1] := by decide
-
 theorem ord2 {X : Nat} (hX : Cn X) : ordTest 6156 2 ⟪X⟫ = invo X := by
   have hP : CFSG.KS.MulH.Pows 6156 13 X
       (fun e => Nat.rec (motive := fun _ => Nat) (pidn 6156 13)
         (fun _ acc => pcomp 6156 13 (mask 13) X acc) e) := ⟨rfl, fun _ => rfl⟩
-  rw [ordTest_unpack hP (CFSG.KC.BfsPin.idA_eq hsz) hidc hX 2, divParts_two]
+  rw [ordTest_unpack hP (CFSG.KC.BfsPin.idA_eq CertificateChecks.KernelSporSch.J3KT.szOK') hidc hX 2, CFSG.KC.Child3.divParts_two]
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   change (Nat.beq (pcomp 6156 13 (mask 13) X (pcomp 6156 13 (mask 13) X (pidn 6156 13)))
       (pidn 6156 13) && !Nat.beq (pcomp 6156 13 (mask 13) X (pidn 6156 13)) (pidn 6156 13)) =
@@ -359,8 +351,8 @@ theorem e8_data : e8Data = true := by
 
 theorem fours_data : foursData = true := by
   have hl := hyp_c (k := 11) (by norm_num)
-  have hli := (canonK_of_invEqK hsz (hyp_inv (k := 11) (by norm_num))).2
-  have hti := (canonK_of_invEqK hsz (cent_inv (k := 21) (by norm_num))).2
+  have hli := (canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' (hyp_inv (k := 11) (by norm_num))).2
+  have hti := (canonK_of_invEqK CertificateChecks.KernelSporSch.J3KT.szOK' (cent_inv (k := 21) (by norm_num))).2
   unfold foursData foursWitOK commTable
   rw [J3HypSyl.hyp_tab (by norm_num), t1_eq, invT_unpack (by norm_num) (hyp_inv (by norm_num)),
     invT_unpack (by norm_num) (cent_inv (by norm_num)),

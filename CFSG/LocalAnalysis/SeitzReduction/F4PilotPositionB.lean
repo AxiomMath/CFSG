@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,15 +40,6 @@ theorem conjugate_le_centralizer {L : Subgroup G} {t : G} (htC : t ∈ centraliz
     _ = g⁻¹ * (t * l) * g := by rw [h]
     _ = g⁻¹ * t * g * (g⁻¹ * l * g) := by group
 
-theorem range_subtype_comp_symm {C : Type*} [Group C] {L : Subgroup G} (e : L ≃* C) :
-    (L.subtype.comp e.symm.toMonoidHom).range = L := by
-  ext g
-  constructor
-  · rintro ⟨c, rfl⟩
-    exact (e.symm c).2
-  · intro hg
-    exact ⟨e ⟨g, hg⟩, by simp⟩
-
 end Elementary
 
 section LemmaB
@@ -71,7 +65,7 @@ theorem exists_mulEquiv_le_centralizer_of_conj_eq_mul {G : Type} [Group G] [Fini
   set φ : adjointGroup .F4 K →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
   have hφr : φ.range = L := range_subtype_comp_symm e
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   obtain ⟨U, hU⟩ := hzU
   set zC : adjointGroup .F4 K := e ⟨z, hzL⟩ with hzC
   have hφz : φ zC = z := by simp [hφdef, hzC]
@@ -124,7 +118,7 @@ theorem exists_mulEquiv_le_centralizer_of_conj_eq_mul {G : Type} [Group G] [Fini
       _ = t * y := by rw [hy]
   set Λ := (centralizer ({yRep K κ} : Set (adjointGroup .F4 K))).map φ with hΛdef
   have hΛeq : Λ = L ⊓ centralizer ({y} : Set G) := by
-    rw [hΛdef, map_centralizer_singleton hφ, hφr]
+    rw [hΛdef, map_centralizer_singleton_of_injective' hφ, hφr]
   have hΛperf : ⁅Λ, Λ⁆ = Λ := by rw [hΛdef, ← map_commutator, hF3p κ]
   have hΛt : Λ ≤ centralizer ({t} : Set G) := hΛeq ▸ inf_le_left.trans hLt
   have hΛy : Λ ≤ centralizer ({y} : Set G) := hΛeq ▸ inf_le_right
@@ -202,7 +196,7 @@ theorem exists_mulEquiv_le_centralizer_of_conj_eq_mul {G : Type} [Group G] [Fini
       (centralizer ({yRep K κ'} : Set (adjointGroup .F4 K))).map φ' := by
     have hR : (centralizer ({yRep K κ'} : Set (adjointGroup .F4 K))).map φ' =
         CFSG.conjugate L g₁ ⊓ centralizer ({y} : Set G) := by
-      rw [map_centralizer_singleton hφ', hφ'r, hφ'y]
+      rw [map_centralizer_singleton_of_injective' hφ', hφ'r, hφ'y]
     rw [← hΛdef, hR]
     apply le_antisymm
     · exact le_inf (hΛL'.trans inf_le_right) hΛy

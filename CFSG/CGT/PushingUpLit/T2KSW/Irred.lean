@@ -5,6 +5,8 @@ import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -17,53 +19,11 @@ section Helpers
 
 variable {Y : Type*} [Group Y]
 
-private theorem mem_normalizer_of_forall_conj_mem [Finite Y] {B : Subgroup Y} {m : Y}
-    (h : ∀ y ∈ B, m * y * m⁻¹ ∈ B) : m ∈ Subgroup.normalizer (B : Set Y) := by
-  have hle : B.map (MulAut.conj m).toMonoidHom ≤ B := by
-    rintro _ ⟨y, hy, rfl⟩
-    simpa using h y hy
-  have heq : B.map (MulAut.conj m).toMonoidHom = B :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj m).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have hy' : (MulAut.conj m).toMonoidHom y ∈ B.map (MulAut.conj m).toMonoidHom := by
-    rw [heq]
-    simpa using hy
-  exact (Subgroup.mem_map_iff_mem (MulAut.conj m).injective).1 hy'
-
 private theorem card_dvd_two_of_isCyclic {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1)
     (hP : IsCyclic P) : Nat.card P ∣ 2 := by
   have h := Monoid.exponent_dvd_of_forall_pow_eq_one (G := P) (n := 2) fun a =>
     Subtype.ext (by simpa [pow_two] using hexp a a.2)
   rwa [IsCyclic.exponent_eq_card] at h
-
-private theorem false_of_quaternion_of_mul_self {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1)
-    {n : ℕ} [NeZero n] (e : P ≃* QuaternionGroup n) : False := by
-  have h4 := QuaternionGroup.orderOf_xa (n := n) 0
-  rw [← e.symm.orderOf_eq] at h4
-  have h2 : orderOf (e.symm (QuaternionGroup.xa 0)) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by
-      simpa [pow_two] using hexp _ (e.symm (QuaternionGroup.xa 0)).2))
-  rw [h4] at h2
-  norm_num at h2
-
-private theorem false_of_fusionBenderBorel_of_abelian {K : Type*} [Group K] {q k : ℕ}
-    (hB : fusionBenderBorel K q k) (hq : 2 ≤ q) (hk : 2 ≤ k) (Q : Sylow 2 K)
-    (hQ : ∀ a ∈ (Q : Subgroup K), ∀ b ∈ (Q : Subgroup K), a * b = b * a) : False := by
-  obtain ⟨-, -, -, hZ, hcard⟩ := hB Q
-  have hcenter : Subgroup.center (Q : Subgroup K) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hQ _ y.2 _ x.2)
-  rw [hcenter, Subgroup.card_top, hcard] at hZ
-  have hlt : q < q ^ k :=
-    calc q = q ^ 1 := (pow_one q).symm
-      _ < q ^ k := Nat.pow_lt_pow_right (by omega) (by omega)
-  omega
 
 end Helpers
 
@@ -129,7 +89,7 @@ theorem irreducible_of_bender_section {Z : Type} [Group Z] [Finite Z] {M B : Sub
     have hB₁ : B.map (MulAut.conj m₀).toMonoidHom ≤ B ⊔ M := by
       rintro _ ⟨y, hy, rfl⟩
       simpa using hconj y hy
-    obtain ⟨h, hh, hhB⟩ := exists_mem_conj_mem_of_isSylowOf (hB.of_le le_sup_left le_top)
+    obtain ⟨h, hh, hhB⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup (hB.of_le le_sup_left le_top)
       hB₁ (hB.isPGroup.map _)
     have hm : h⁻¹ * m₀ ∈ Subgroup.normalizer (B : Set Z) :=
       mem_normalizer_of_forall_conj_mem fun y hy => by
@@ -187,7 +147,7 @@ theorem card_eq_two_or_irreducible {X : Type} [Group X] [Finite X]
       · exact h
     · exfalso
       have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ two_ne_zero⟩
-      exact false_of_quaternion_of_mul_self hBexp e
+      exact not_quaternion_of_mul_self hBexp e
   · right
     have hBN : B ≤ N := by
       intro b hb
@@ -229,19 +189,6 @@ theorem card_eq_two_or_irreducible {X : Type} [Group X] [Finite X]
       rw [← h1] at hx'
       exact hx'
 
-private theorem card_eq_card_map_mul_card_inf_ker' {R G : Type*} [Group R] [Group G] (φ : R →* G)
-    (H : Subgroup R) : Nat.card H = Nat.card (H.map φ) * Nat.card (H ⊓ φ.ker : Subgroup R) := by
-  let ψ : H →* G := φ.comp H.subtype
-  have hrange : ψ.range = H.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (H ⊓ φ.ker : Subgroup R) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : H) : R), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
-
 private theorem tr_of_normal_good_Q {Z : Type} [Group Z] [Finite Z]
     {T Q Y : Subgroup Z} [Q.Normal] (hT : IsSylowOf 2 T ⊤) (hQT : Q ≤ T) (hlt : Q < T)
     (hTQ : ∀ x ∈ T, ∀ y ∈ T, x ^ 2 ∈ Q ∧ ⁅x, y⁆ ∈ Q) (hY : Y ≠ ⊤) (hQY : Q ≤ Y)
@@ -272,7 +219,7 @@ private theorem tr_of_normal_good_Q {Z : Type} [Group Z] [Finite Z]
     exact (QuotientGroup.eq_one_iff (x * x)).2 (by simpa [pow_two] using (hTQ x hx x hx).1)
   have hB1 : T.map π ≠ ⊥ := by
     intro h
-    obtain ⟨t, htT, htQ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨t, htT, htQ⟩ := exists_mem_notMem_of_lt hlt
     have h1 : π t = 1 := by
       have := Subgroup.mem_map_of_mem π htT
       rw [h, Subgroup.mem_bot] at this
@@ -320,7 +267,7 @@ private theorem tr_of_normal_good_Q {Z : Type} [Group Z] [Finite Z]
     fusionStronglyEmbedded_of_normalizer_le hB hB1 hH hN
   rcases card_eq_two_or_irreducible hSE hB hBab hBexp hB1 with h2 | hirr
   · left
-    have hcard := card_eq_card_map_mul_card_inf_ker' π T
+    have hcard := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π T
     rw [hker, inf_eq_right.2 hQT, h2] at hcard
     exact hcard
   · right
@@ -387,7 +334,7 @@ theorem tr_of_good_Q_strong {G : Type} [Group G] [Finite G]
     exact hTi (h.trans (Subgroup.relIndex_dvd_index_of_le hTN))
   have hlt₁ : Q.subgroupOf N < T.subgroupOf N := by
     refine lt_of_le_of_ne (fun x hx => hQT hx) fun h => ?_
-    obtain ⟨t, htT, htQ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨t, htT, htQ⟩ := exists_mem_notMem_of_lt hlt
     have ht : (⟨t, hTN htT⟩ : N) ∈ T.subgroupOf N := htT
     rw [← h] at ht
     exact htQ ht
@@ -406,7 +353,7 @@ theorem tr_of_good_Q_strong {G : Type} [Group G] [Finite G]
       · intro q hq
         exact ⟨⟨q, hQN hq⟩, hlt'.le hq, rfl⟩
       · intro h
-        obtain ⟨w, hwQ', hwQ⟩ := IsConcreteLE.exists_of_lt hlt'
+        obtain ⟨w, hwQ', hwQ⟩ := exists_mem_notMem_of_lt hlt'
         apply hwQ
         have hwG : (w : G) ∈ Q := by
           rw [h]

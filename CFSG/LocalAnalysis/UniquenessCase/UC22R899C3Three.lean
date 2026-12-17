@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rj
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ry
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -50,7 +51,7 @@ theorem uc22r899c3_exists_lift_of_third {M K₁ K₂ K₃ : Subgroup G} (h₁ : 
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hy
     have h1 : uc22p21cPi M (⟨c, hcM⟩ * m * ⟨c, hcM⟩⁻¹ * m⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff _).2
-        ((CFSG.mem_openPCoreOf_iff (⟨c, hcM⟩ * m * ⟨c, hcM⟩⁻¹ * m⁻¹ : ↥M)).1 (hc m hm))
+        ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨c, hcM⟩ * m * ⟨c, hcM⟩⁻¹ * m⁻¹ : ↥M)).1 (hc m hm))
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
     exact (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h1)).symm
   set x := uc22p21cPi M ⟨c, hcM⟩ with hx
@@ -146,7 +147,7 @@ theorem uc22r899c3_sp_of_moves {D : Data G}
   have hco : orderOf c = 3 :=
     orderOf_eq_prime (hA₀.2 c hcA₀) fun h => hc1 (Subtype.ext h)
   have hcL : ∀ l ∈ L, c * l * c⁻¹ * l⁻¹ ∈ pCoreOf 2 D.M := fun l hl =>
-    uc22p22r_pCoreOf_le_of_isSubnormal hL.1 ((hCc c hcC).2 l hl)
+    Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.1 ((hCc c hcC).2 l hl)
   have hwc : w * c = c * w := by
     have := hA₀.1
     exact congrArg Subtype.val (mul_comm' (⟨w, hw⟩ : ↥A₀) ⟨c, hcA₀⟩)
@@ -180,7 +181,7 @@ private theorem uc22r899c3_moves_or_fixes {M L A₀ : Subgroup G}
   · refine Or.inr fun K hK a ha => uc22r899_mem_normalizer_of_fix hc3 (hA₀M ha) Nat.prime_three
       (by norm_num) (k := 1) (by rw [pow_one]; exact hA₀.2 a ha)
       (fun _ => ⟨L, ⟨1, M.one_mem, by ext x; simp⟩, hfix ha⟩) K hK
-  · exact Or.inl (IsConcreteLE.not_le_iff_exists.1 hfix)
+  · exact Or.inl (not_le_iff_exists_mem_notMem.1 hfix)
 
 theorem uc22r899c3_sp_three_of_not_dvd {D : Data G}
     (hSg : UC6S846.SigmaStd D) (hfour : ∀ p ∈ D.sig, 4 ≤ CFSG.Open.pRank p D.M)

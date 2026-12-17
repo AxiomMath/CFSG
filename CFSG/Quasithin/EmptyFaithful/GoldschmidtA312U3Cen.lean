@@ -31,7 +31,7 @@ theorem card_perfect_of_le_centralizer_K (hp2 : p ≠ 2)
   set M := L.comap (QuotientGroup.mk' (Subgroup.center H)) with hM
   set D := ⁅M, M⁆ with hD
   have hDp : Group.IsPerfect D := isPerfect_commutator_comap le_rfl L
-  have hDL : D.map (QuotientGroup.mk' (Subgroup.center H)) = L := map_commutator_comap L
+  have hDL : D.map (QuotientGroup.mk' (Subgroup.center H)) = L := CFSG.RankThree.SubgroupLists.map_commutator_comap L
   have hDM : D ≤ M := Subgroup.commutator_le_self M
   have hcomm : ∀ y ∈ D, y * t' = t' * y := by
     intro y hy
@@ -98,7 +98,7 @@ theorem card_perfect_of_le_centralizer_K (hp2 : p ≠ 2)
   · obtain ⟨e5⟩ := h5
     have h120 : Nat.card P = 120 := by
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-      rw [Nat.card_congr e5.toEquiv, card_sl2_field (F := ZMod 5), Nat.card_zmod]
+      rw [Nat.card_congr e5.toEquiv, BenderSuzuki.External.huppert614_card_specialLinearGroup (K := ZMod 5), Nat.card_zmod]
       norm_num
     rw [hcardDP, h120] at hcardL
     rcases (Nat.dvd_prime Nat.prime_three).mp hkerZ with h | h
@@ -122,7 +122,7 @@ theorem card_perfect_of_le_centralizer_K (hp2 : p ≠ 2)
       simpa using this
     have hGF : Nat.card (GaloisField p m) = p ^ m := GaloisField.card p m hm0
     have hcardP : Nat.card P = p ^ m * ((p ^ m) ^ 2 - 1) := by
-      rw [Nat.card_congr em.toEquiv, card_sl2_field, hGF]
+      rw [Nat.card_congr em.toEquiv, BenderSuzuki.External.huppert614_card_specialLinearGroup, hGF]
     rw [hcardDP, hcardP, hker1, mul_one] at hcardL
     have hm12 : m = 1 ∨ m = 2 := by
       have := Nat.le_of_dvd (by norm_num) hm2

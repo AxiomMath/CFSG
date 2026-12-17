@@ -8,7 +8,7 @@ public import Certificates.Certificate10046
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.Orbits
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
+import Certificates.Kernel.Co1M.C10046
 
 public section
 
@@ -21,12 +21,6 @@ open CFSG.Sporadic.Co1.Module (orbitOf)
 @[expose] def Co1FourW : Prop :=
   ∀ a b ω : Fin 24 → ZMod 2, FourPattern a b ω →
     ∃ p ∈ co1Orbit 0, p + a ∈ co1Orbit 0 ∧ p + b ∈ co1Orbit 0 ∧ p + ω ∈ co1Orbit 0
-
-theorem wCheck_ok : wCheck = true :=
-  Certificates.certificate10046.1
-
-theorem baseCheck_ok : baseCheck = true :=
-  Certificates.certificate10046.2
 
 theorem mem_co1Orbit_zero_of_tyLab
     {w : ℕ} (hw : w < 2 ^ 24)
@@ -48,7 +42,7 @@ theorem wData_spec :
     ∀ pω ∈ wData, toVecD 24 pω.1 ∈ co1Orbit 0 ∧
     toVecD 24 pω.1 + toVecD 24 2 ∈ co1Orbit 0 ∧ toVecD 24 pω.1 + toVecD 24 4 ∈ co1Orbit 0 ∧
       toVecD 24 pω.1 + toVecD 24 pω.2 ∈ co1Orbit 0 := by
-  have h := wCheck_ok
+  have h := CertificateChecks.KernelCo1M.wCheck_true
   have hb : ∀ pω ∈ wData, pω.1 < 2 ^ 24 ∧ pω.2 < 2 ^ 24 := by
     intro pω hpω
     simp only [wData, List.mem_cons, List.not_mem_nil, or_false] at hpω
@@ -68,7 +62,7 @@ theorem wData_spec :
 
 theorem fourPattern_base :
     FourPattern (toVecD 24 2) (toVecD 24 4) (toVecD 24 40) := by
-  have h := baseCheck_ok
+  have h := CertificateChecks.KernelCo1M.baseCheck_true
   unfold baseCheck at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -82,11 +76,6 @@ theorem fourPattern_base :
     exact mem_co1Orbit_two_of_tyLab (by norm_num) h6
   · rw [← toVecD_xor, ← toVecD_xor]
     exact mem_co1Orbit_two_of_tyLab (by norm_num) h7
-
-theorem co1Act_inv_co1Act (g : Co1) (v : Fin 24 → ZMod 2) : co1Act g⁻¹ (co1Act g v) = v := by
-  calc co1Act g⁻¹ (co1Act g v) = (co1Act g⁻¹ * co1Act g) v := (mul_apply_eq_comp _ _ _).symm
-    _ = co1Act (g⁻¹ * g) v := by rw [map_mul]
-    _ = v := by rw [inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem exists_fourW_of_smul {g : Co1} {a b ω a₀ b₀ ω' p₀ : Fin 24 → ZMod 2}
     (hga : co1Act g a = a₀) (hgb : co1Act g b = b₀) (hgω : co1Act g ω = ω')

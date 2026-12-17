@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Coord
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Determinant.Basic_2
 
 public noncomputable section
 
@@ -52,9 +54,6 @@ theorem hermM_conj_swap (y₁ y₂ b : K) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hermM, Matrix.mul_apply, Fin.sum_univ_two, hK.bar_bar]
-
-theorem isUnit_det_unip (t : K) : IsUnit (!![1, t; 0, 1] : Matrix (Fin 2) (Fin 2) K).det := by
-  simp [Matrix.det_fin_two]
 
 theorem isUnit_det_diag {m : K} (hm : m ≠ 0) :
     IsUnit (!![m, 0; 0, 1] : Matrix (Fin 2) (Fin 2) K).det := by
@@ -235,32 +234,6 @@ section Trans
 
 variable {hK}
 
-theorem exists_col {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det = 1 ∧ M *ᵥ ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hv (funext fun i => by fin_cases i <;> simp [h0, h1])
-    refine ⟨!![0, -(v 1)⁻¹; v 1, 0], ?_, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, h0]
-  · refine ⟨!![v 0, 0; v 1, (v 0)⁻¹], ?_, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct]
-
-theorem exists_sl2_smul {x y : Fin 2 → K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ A : Matrix (Fin 2) (Fin 2) K, A.det = 1 ∧ A *ᵥ x = y := by
-  obtain ⟨Mx, hMx, hx'⟩ := exists_col hx
-  obtain ⟨My, hMy, hy'⟩ := exists_col hy
-  refine ⟨My * Mx.adjugate, by rw [Matrix.det_mul, hMy, Matrix.det_adjugate, hMx]; simp, ?_⟩
-  calc (My * Mx.adjugate) *ᵥ x = My *ᵥ (Mx.adjugate *ᵥ x) :=
-        (Matrix.mulVec_mulVec x My Mx.adjugate).symm
-    _ = My *ᵥ (Mx.adjugate *ᵥ (Mx *ᵥ ![1, 0])) := by rw [hx']
-    _ = My *ᵥ (((Mx.adjugate * Mx) *ᵥ ![1, 0])) := by
-        rw [Matrix.mulVec_mulVec ![1, 0] Mx.adjugate Mx]
-    _ = My *ᵥ ![1, 0] := by rw [Matrix.adjugate_mul, hMx]; simp
-    _ = y := hy'
-
 end Trans
 
 section Comm
@@ -302,7 +275,7 @@ theorem exists_mem_R_coord (hL : ∀ (A : Matrix (Fin 2) (Fin 2) K) (hA : IsUnit
     lev A hA * r * (lev A hA)⁻¹ ∈ R) {r : hypSU hK 2 1} (hr : r ∈ R) {x : Fin 2 → K}
     {C : Matrix (Fin 2) (Fin 2) K} (hrm : mat r = oddUni hK x C) (hx : x ≠ 0) {y : Fin 2 → K}
     (hy : y ≠ 0) : ∃ r' ∈ R, ∃ C' : Matrix (Fin 2) (Fin 2) K, mat r' = oddUni hK y C' := by
-  obtain ⟨A, hdet, hAx⟩ := exists_sl2_smul hx hy
+  obtain ⟨A, hdet, hAx⟩ := GF2n.Smith81.exists_det_one_mulVec_eq hx hy
   have hA : IsUnit A.det := by rw [hdet]; exact isUnit_one
   refine ⟨lev A hA * r * (lev A hA)⁻¹, hL A hA r hr, A * C * (A.map hK.bar)ᵀ, ?_⟩
   rw [lev_conj A hA hrm]

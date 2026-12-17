@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Avg
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Factors
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,15 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 namespace C421
 
-theorem two_dvd_card_of_isQuasisimple {Q : Type} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : 2 ∣ Nat.card Q := by
-  by_contra h
-  have hodd : Odd (Nat.card Q) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)
-  have : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard Q hodd
-  have : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q inferInstance
-
 theorem exists_sq_eq_one {Q : Type} [Group Q] [Finite Q] (h : 2 ∣ Nat.card Q) :
     ∃ x : Q, x ^ 2 = 1 ∧ x ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -31,29 +24,6 @@ theorem exists_sq_eq_one {Q : Type} [Group Q] [Finite Q] (h : 2 ∣ Nat.card Q) 
   refine ⟨x, by rw [← hx, pow_orderOf_eq_one], fun h1 => ?_⟩
   rw [h1, orderOf_one] at hx
   omega
-
-theorem center_statedSL_two_eq_bot (K : Type) [Field K] [CharP K 2] :
-    Subgroup.center ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  set e := specialLinearGroupEquivStatedSL 2 K
-  have hB : e.symm A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff] at hA ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hA (e g)
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hB
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hr0 : (r + 1) ^ 2 = 0 := by linear_combination hr + (r + 1) * h2
-  have hr1 : r = 1 := by
-    have h := pow_eq_zero_iff (two_ne_zero) |>.mp hr0
-    have : r = -1 := eq_neg_of_add_eq_zero_left h
-    rw [this, CharTwo.neg_eq]
-  rw [hr1, map_one] at hrA
-  have h1 : e.symm A = 1 := Subtype.ext hrA.symm
-  rw [Subgroup.mem_bot, ← e.apply_symm_apply A, h1, map_one]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -90,24 +60,15 @@ section Psi
 variable {I V : Subgroup G} (hV : IsElemAbelian 2 V) (hIV : I ≤ Subgroup.normalizer (V : Set G))
   (hC : I ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 I)
 
-omit [Finite G] in
-theorem mem_pCore_iff {k : ↥I} : k ∈ Open.pCore 2 ↥I ↔ (k : G) ∈ pCoreOf 2 I := by
-  constructor
-  · intro h
-    exact ⟨k, h, rfl⟩
-  · rintro ⟨k', hk', he⟩
-    have : k' = k := Subtype.ext he
-    rwa [← this]
-
 include hC in
 omit [Finite G] in
 theorem conjI_eq_one_iff_mem (k : ↥I) : conjI hV hIV k = 1 ↔ k ∈ Open.pCore 2 ↥I := by
-  rw [conjI_eq_one_iff, mem_pCore_iff, ← hC]
+  rw [conjI_eq_one_iff, H13.KGFFZ.mem_pCore_iff', ← hC]
   exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
 
 include hC in
 theorem ker_conjI_le : (conjI hV hIV).ker ≤ CFSG.pPrimeCore 3 ↥I := fun k hk =>
-  F6.pCore_le_pPrimeCore ((conjI_eq_one_iff_mem hV hIV hC k).mp hk)
+  RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three ((conjI_eq_one_iff_mem hV hIV hC k).mp hk)
 
 @[expose] noncomputable def psi : ↥(autI hV I) →* ↥I ⧸ CFSG.pPrimeCore 3 ↥I :=
   (QuotientGroup.map _ _ (MonoidHom.id ↥I) (ker_conjI_le hV hIV hC)).comp
@@ -295,7 +256,7 @@ theorem false_of_mulEquiv_sl2 {F : Subgroup ↥(autI hV I)} (hFn : F.Normal)
       intro g
       obtain ⟨y, rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, hx y]
-    rw [center_statedSL_two_eq_bot K, Subgroup.mem_bot] at hex
+    rw [RankThree.GF2n.Smith81.Smith23E1.center_statedSL_two_bot K, Subgroup.mem_bot] at hex
     rw [Subgroup.mem_bot]
     exact e.injective (hex.trans (map_one e).symm)
   have hinj := psi_injective_of_ker hV hIV hC htr hFc (by
@@ -318,12 +279,12 @@ theorem exists_centralizer_of_fix {K TK W : Subgroup G} (hW : IsElemAbelian 2 W)
     ∃ k ∈ K, (∀ n : ℕ, k ^ 2 ^ n ≠ 1) ∧
       ∀ z ∈ W, (∀ t ∈ TK, t * z = z * t) → z * k = k * z := by
   set U := ⁅W, K⁆ with hUdef
-  have hUV : U ≤ W := commutator_le_of_le_normalizer hKW
+  have hUV : U ≤ W := comm_le_of_le_normalizer hKW
   have hVc : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hW.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hV2 : ∀ v ∈ W, v * v = 1 := fun v hv => by rw [← sq]; exact hW.2 v hv
   have hKU : K ≤ Subgroup.normalizer (U : Set G) := fun k hk =>
-    A4.mem_normalizer_commutator (hKW hk) (Subgroup.le_normalizer hk)
+    mem_normalizer_commutator' (hKW hk) (Subgroup.le_normalizer hk)
   obtain ⟨a, m, hm, hN⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k₀).ne'
   refine ⟨k₀ ^ 2 ^ a, K.pow_mem hk₀K _,
     fun n hn => hk₀ (a + n) (by rw [pow_add, pow_mul]; exact hn), fun z hzW hzT => ?_⟩

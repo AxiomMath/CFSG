@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A7HyperplaneBasic
 public import CFSG.Quasithin.SteinbergCBSevenSylowAFive
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.Statements
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,9 +46,6 @@ end Config
     Nonempty ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ center (↥L ⧸ CFSG.pCore 2 ↥L) ≃*
       alternatingGroup (Fin 7)) →
     ∃ (V : Subgroup G) (ψ : V ≃* Multiplicative (evenWeight 7)), A7NatConfig T L V ψ
-
-theorem pCoreOf_eq_map_cfsgPCore {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) :
-    pCoreOf p H = (CFSG.pCore p H).map H.subtype := CFSG.openPCoreOf_eq_map_pCore p H
 
 theorem threeCycle_mem : swap (0 : Fin 7) 1 * swap 1 2 ∈ alternatingGroup (Fin 7) := by
   rw [mem_alternatingGroup]
@@ -171,14 +170,6 @@ theorem nat_card_sevenP_inf_alternating :
   rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_sevenA, mem_sevenB, mem_alternatingGroup, sevenCond,
     and_assoc]
 
-theorem coord_card_perm_seven : Nat.card (Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem coord_card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem sevenP_inf_isSylow {B : Subgroup (Perm (Fin 7))}
     (hB : B = alternatingGroup (Fin 7) ∨ B = ⊤) :
     IsPGroup 2 ((sevenP ⊓ B).subgroupOf B) ∧ ¬ 2 ∣ ((sevenP ⊓ B).subgroupOf B).index := by
@@ -188,14 +179,14 @@ theorem sevenP_inf_isSylow {B : Subgroup (Perm (Fin 7))}
   have hmul := ((sevenP ⊓ B).subgroupOf B).index_mul_card
   rw [hcard] at hmul
   rcases hB with rfl | rfl
-  · rw [nat_card_sevenP_inf_alternating, coord_card_alternating_seven] at hmul
+  · rw [nat_card_sevenP_inf_alternating, card_alt7] at hmul
     refine ⟨IsPGroup.of_card (n := 3) ?_, ?_⟩
     · rw [hcard, nat_card_sevenP_inf_alternating]
       norm_num
     · omega
   · have h16 : Nat.card (sevenP ⊓ (⊤ : Subgroup (Perm (Fin 7))) : Subgroup _) = 16 := by
       rw [inf_top_eq, nat_card_sevenP]
-    rw [h16, Nat.card_congr (Equiv.subtypeUnivEquiv mem_top), coord_card_perm_seven] at hmul
+    rw [h16, Nat.card_congr (Equiv.subtypeUnivEquiv mem_top), card_perm_seven] at hmul
     refine ⟨IsPGroup.of_card (n := 4) ?_, ?_⟩
     · rw [hcard, h16]
       norm_num
@@ -204,26 +195,6 @@ theorem sevenP_inf_isSylow {B : Subgroup (Perm (Fin 7))}
 section Align
 
 variable {G : Type*} [Group G]
-
-theorem eq_alternating_or_eq_top {B : Subgroup (Perm (Fin 7))}
-    (hAB : alternatingGroup (Fin 7) ≤ B) : B = alternatingGroup (Fin 7) ∨ B = ⊤ := by
-  by_cases h : ∃ b ∈ B, sign b ≠ 1
-  · right
-    obtain ⟨b, hb, hsb⟩ := h
-    rw [eq_top_iff]
-    intro g _
-    by_cases hg : sign g = 1
-    · exact hAB (mem_alternatingGroup.2 hg)
-    · have hsb' : sign b = -1 := (Int.units_eq_one_or (sign b)).resolve_left hsb
-      have hsg' : sign g = -1 := (Int.units_eq_one_or (sign g)).resolve_left hg
-      have : b⁻¹ * g ∈ alternatingGroup (Fin 7) := by
-        rw [mem_alternatingGroup, map_mul, map_inv, hsb', hsg']
-        rfl
-      have h2 := mul_mem hb (hAB this)
-      rwa [mul_inv_cancel_left] at h2
-  · left
-    push Not at h
-    exact le_antisymm (fun b hb => mem_alternatingGroup.2 (h b hb)) hAB
 
 theorem A7NatConfig.exists_aligned [Finite G] {T L V : Subgroup G} (hT : quasithinIsSylowTwo T)
     {ψ : V ≃* Multiplicative (evenWeight 7)} (h : A7NatConfig T L V ψ) :

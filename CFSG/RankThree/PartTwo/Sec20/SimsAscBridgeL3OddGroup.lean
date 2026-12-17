@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.GH74.KGroups.L3EpsUniGraph
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,24 +37,6 @@ theorem card_le_two_of_inv_mul_mem {A : Type*} [Group A] {I R : Subgroup A} (hRI
   calc Nat.card R ≤ Nat.card Bool := Nat.card_le_card_of_injective _ hinj
     _ = 2 := by simp
 
-theorem congr_apply_apply {K X : Type*} [Group K] [Group X] (E : K ≃* X) (c : MulAut K)
-    (x : K) : MulAut.congr E c (E x) = E (c x) := by
-  simp [MulAut.congr_apply]
-
-theorem mem_range_conj_of_congr {K X : Type*} [Group K] [Group X] (E : K ≃* X) {α : MulAut K}
-    (h : MulAut.congr E α ∈ (MulAut.conj : X →* MulAut X).range) :
-    α ∈ (MulAut.conj : K →* MulAut K).range := by
-  obtain ⟨y, hy⟩ := h
-  refine ⟨E.symm y, MulEquiv.ext fun x => E.injective ?_⟩
-  have := DFunLike.congr_fun hy (E x)
-  rw [congr_apply_apply, MulAut.conj_apply] at this
-  rw [MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact this
-
-theorem mem_fixedSubgroup_iff {K : Type*} [Group K] {c : MulAut K} {x : K} :
-    x ∈ CFSG.GH74.GLS.fixedSubgroup K c ↔ c x = x :=
-  Iff.rfl
-
 theorem eq_of_isPerfect_of_le_fixed {K : Type*} [Group K] {c : MulAut K} {N L : Subgroup K}
     (hN : CFSG.IsQuasisimple ↥N) (hNc : ∀ n ∈ N, c n = n)
     (hcomm : ∀ x y, c x = x → c y = y → ⁅x, y⁆ ∈ N) (hL : Group.IsPerfect ↥L) (hL1 : L ≠ ⊥)
@@ -61,13 +45,13 @@ theorem eq_of_isPerfect_of_le_fixed {K : Type*} [Group K] {c : MulAut K} {N L : 
   have hLL : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hL
   have hLN : L ≤ N := by
     rw [← hLL, Subgroup.commutator_le]
-    exact fun x hx y hy => hcomm x y (mem_fixedSubgroup_iff.mp (hLc hx))
-      (mem_fixedSubgroup_iff.mp (hLc hy))
+    exact fun x hx y hy => hcomm x y (GH74.GLS.Stage1.Thm3.Sec6.L65.AbsHyp.mem_fixedSubgroup_iff.mp (hLc hx))
+      (GH74.GLS.Stage1.Thm3.Sec6.L65.AbsHyp.mem_fixedSubgroup_iff.mp (hLc hy))
   have hnorm : (L.subgroupOf N).Normal := by
     constructor
     intro n hn g
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hLn g (mem_fixedSubgroup_iff.mpr (hNc g g.2)) n hn
+    simpa using hLn g (GH74.GLS.Stage1.Thm3.Sec6.L65.AbsHyp.mem_fixedSubgroup_iff.mpr (hNc g g.2)) n hn
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hN hnorm with h | h
   · exact le_antisymm hLN (Subgroup.subgroupOf_eq_top.mp h)
   · refine absurd ?_ hL1
@@ -97,63 +81,7 @@ open CFSG.ComponentClassification CFSG.ComponentClassification.Burgoyne.PSL
 
 variable {k : Type} [Field k]
 
-private theorem ker_traceZeroAction :
-    (CatalogueBOrthogonal.traceZeroOrthogonalAction.comp
-      (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) k →* GL (Fin 2) k)).ker =
-      center (SpecialLinearGroup (Fin 2) k) := by
-  ext A
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply,
-    CatalogueBOrthogonal.traceZeroOrthogonalAction_eq_one_iff,
-    Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨c, ?_, congrArg Units.val hc⟩
-    have hd := congrArg Matrix.det (congrArg Units.val hc)
-    rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hd
-    rw [Fintype.card_fin, hd]
-    exact A.2
-  · rintro ⟨r, hr, hrA⟩
-    have hr0 : r ≠ 0 := by
-      rintro rfl
-      rw [Fintype.card_fin, zero_pow (by norm_num)] at hr
-      exact zero_ne_one hr
-    refine ⟨Units.mk0 r hr0, Units.ext ?_⟩
-    rw [GeneralLinearGroup.coe_scalar, Units.val_mk0]
-    exact hrA
-
 variable [Finite k]
-
-private theorem nonempty_commutator_isometryGroup_equiv_psl2 (hk : ringChar k ≠ 2)
-    (h3 : Nat.card k ≠ 3) (R : GL (Fin 3) k) (hR : (R : Matrix (Fin 3) (Fin 3) k)ᵀ = R) :
-    Nonempty (↥(⁅CatalogueBGraphForm.isometryGroup 3 k R,
-      CatalogueBGraphForm.isometryGroup 3 k R⁆ : Subgroup (GL (Fin 3) k)) ≃*
-        Matrix.ProjectiveSpecialLinearGroup (Fin 2) k) := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two k hk
-  have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hk R hR
-  have hdim : Module.finrank k (Fin 3 → k) = 3 := Module.finrank_fin_fun k
-  obtain ⟨_, _, e, -, -, hcomm, -, -⟩ := orthogonal_three_derived hodd h3
-    (CatalogueBLinearHigherB.matrixQuadraticForm R) hQnd hdim
-  set eI := isoOrthGL hk R hR
-  let eA : ↥(commutator (TauCeti.QuadraticMap.orthogonalGroup
-      (CatalogueBLinearHigherB.matrixQuadraticForm R))) ≃*
-      ↥(⁅CatalogueBGraphForm.isometryGroup 3 k R, CatalogueBGraphForm.isometryGroup 3 k R⁆ :
-        Subgroup (GL (Fin 3) k)) :=
-    (((commutator (TauCeti.QuadraticMap.orthogonalGroup
-      (CatalogueBLinearHigherB.matrixQuadraticForm R))).equivMapOfInjective _ eI.injective).trans
-      (((commutator (TauCeti.QuadraticMap.orthogonalGroup
-        (CatalogueBLinearHigherB.matrixQuadraticForm R))).map eI.toMonoidHom).equivMapOfInjective
-        _ (CatalogueBGraphForm.isometryGroup 3 k R).subtype_injective)).trans
-      (MulEquiv.subgroupCongr (trans_commutator eI))
-  let eB : ↥(commutator (TauCeti.QuadraticMap.orthogonalGroup
-      (CatalogueBLinearHigherB.matrixQuadraticForm R))) ≃* ↥(traceZeroSpecialImage k) :=
-    (MulEquiv.subgroupCongr hcomm).trans
-      ((traceZeroSpecialImage k).equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm
-  let eC : ↥(traceZeroSpecialImage k) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) k :=
-    (QuotientGroup.quotientKerEquivRange (CatalogueBOrthogonal.traceZeroOrthogonalAction.comp
-      (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) k →* GL (Fin 2) k))).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq ker_traceZeroAction)
-  exact ⟨(eA.symm.trans eB).trans eC⟩
 
 end Orthogonal
 
@@ -304,12 +232,12 @@ theorem exists_L2_of_not_inner_L3 {K : Type} [Group K] (hp2 : p ≠ 2) (hq : p ^
     ⟨(eN.symm.trans ψ).trans (CFSG.GH74.GLS.IVK.L2.equivPSL F).symm⟩⟩
   · rintro _ ⟨n, hn, rfl⟩
     apply E.injective
-    rw [← congr_apply_apply]
+    rw [← mulAut_congr_apply_apply]
     simpa using hNfix n hn
   · intro x y hx hy
     refine ⟨⁅E x, E y⁆, hNcomm _ _ ?_ ?_, ?_⟩
-    · rw [congr_apply_apply, hx]
-    · rw [congr_apply_apply, hy]
+    · rw [mulAut_congr_apply_apply, hx]
+    · rw [mulAut_congr_apply_apply, hy]
     · simp [map_commutatorElement]
 
 theorem nonempty_mulEquiv_L2_of_normal_fixed_L3 {K : Type} [Group K] (hp2 : p ≠ 2)

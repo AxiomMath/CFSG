@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusNode
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusCore
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -158,7 +160,7 @@ theorem leviFix_commute_of_scale (h₁₂ : P₁.Orth P₂) {H : Subgroup (V ≃
   have hcf : h * eichler Q (flipPair P₁).e (flipPair P₂).e =
       eichler Q (flipPair P₁).e (flipPair P₂).e * h :=
     mem_centralizer_singleton_iff.mp hL.2
-  obtain ⟨hf1, hf2⟩ := planeCoeff_apply_e (orth_flipPair_left (orth_flipPair_right h₁₂)) hcf
+  obtain ⟨hf1, hf2⟩ := planeCoeff_apply_e (orth_flipPair (orth_flipPair_right h₁₂)) hcf
   have g3' : g (flipPair P₁).e = b • (flipPair P₁).e := g3
   have g4' : g (flipPair P₂).e = b • (flipPair P₂).e := g4
   have k1 : g (h P₁.e) = a • h P₁.e := by
@@ -367,7 +369,7 @@ theorem plusNode_zero_le_centralizer_stabTwoBar (hset : SeitzSetting G L)
     plusNode e 0 ≤ centralizer (modelToG e (stabTwoBar K 0 1) : Set G) := by
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
   have hQ' := (isHypCoord_coordinateQuadPlus (K := K) (n := 4) 0).exists_ne_zero
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hσ1 : σ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hσ
@@ -392,7 +394,7 @@ theorem plusNode_zero_le_centralizer_stabTwoBar (hset : SeitzSetting G L)
     with hψ₀
   have hrange : Y₀ = ψ₀.range := eq_range_of_card_le φ₀ ι hfix hφ₀t hY₀U hY₀t hcardY₀
   have hψinj : Function.Injective ψ₀ :=
-    (plusSignedLevelCore e (plusNodeSet 4 0) (plusNodeFlip 4 0)).subtype_injective.comp (φ₀.injective.comp (LinearPilot.specialLinearGroup_map_injective ι))
+    (plusSignedLevelCore e (plusNodeSet 4 0) (plusNodeFlip 4 0)).subtype_injective.comp (φ₀.injective.comp (SL2_map_injective ι))
   have hz₀ : ((e.symm (plusZ K) : L) : G) ∈ Y₀ :=
     UnitaryPilot.symm_mem_modelToG e plusZ_mem_leviFixBar
   rw [hrange] at hz₀

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec10.Sec10X
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofCover
 public import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -36,12 +40,6 @@ namespace Sec10XProof
 section List
 
 open CFSG.Blueprint
-
-theorem isoLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi Y p f) : Sec4.IsoLThreePi X p f := by
-  rcases h with ⟨h1, ⟨e'⟩⟩ | ⟨h1, ⟨e'⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans e'⟩⟩
-  · exact Or.inr ⟨h1, ⟨e.trans e'⟩⟩
 
 theorem sec10XList {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
     (hθ : aschbacherSolvableCore 3 Q = ⊥) {P : Type} [Group P]
@@ -85,9 +83,9 @@ theorem sec10XList {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
   · by_cases hZ : Subgroup.center Q = ⊥
     · obtain ⟨e'⟩ := hbot hZ
       exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨p, f, hpf, hp3, hf1, hf2, Or.inl (isoLThreePi_of_mulEquiv e' hL)⟩))))
+        ⟨p, f, hpf, hp3, hf1, hf2, Or.inl (Sec14.isoLThreePi_of_mulEquiv148 e' hL)⟩))))
     · exact (hLF (listFacts_of_quotient_list hQ (Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨p, f, hpf, hp3, hf1, hf2, isoLThreePi_of_mulEquiv eS hL⟩)))))).elim
+        ⟨p, f, hpf, hp3, hf1, hf2, Sec14.isoLThreePi_of_mulEquiv148 eS hL⟩)))))).elim
   · obtain ⟨e⟩ := he
     have hZ := center_eq_bot_of_psl2_27 hZ3 ((eS.trans e).trans (Sec4.projSLEquivPSL _))
     obtain ⟨e'⟩ := hbot hZ
@@ -98,34 +96,6 @@ end List
 section Transport
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_subgroupOf {K H : Subgroup G} (hKH : K ≤ H) :
-    Subgroup.centralizer ((K.subgroupOf H : Subgroup H) : Set H) =
-      (Subgroup.centralizer (K : Set G)).subgroupOf H := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy k hk
-    exact congrArg Subtype.val (hy ⟨k, hKH hk⟩ (Subgroup.mem_subgroupOf.mpr hk))
-  · intro hy k hk
-    exact Subtype.ext (hy k (Subgroup.mem_subgroupOf.mp hk))
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {K : Subgroup G} (H : Subgroup G)
-    (hK : CFSG.Assembly.IsElemAbelian p K) : CFSG.Assembly.IsElemAbelian p (K.subgroupOf H) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hK H
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {K H : Subgroup G} (hKH : K ≤ H) :
-    Nat.card (K.subgroupOf H) = Nat.card K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {H : Subgroup G} {V : Subgroup H} {x : H}
-    (hx : x ∈ Subgroup.normalizer (V : Set H)) :
-    (x : G) ∈ Subgroup.normalizer ((V.map H.subtype : Subgroup G) : Set G) :=
-  Subgroup.le_normalizer_map H.subtype ⟨x, hx, rfl⟩
 
 end Transport
 
@@ -155,9 +125,9 @@ theorem odd_card_theta_centralizer (h : Sec10Std G A c L a R) {d : G}
     have hxd := congrArg Subtype.val (h.isElemAbelian_D.1.is_comm.comm ⟨x, hx⟩ ⟨d, hdD⟩)
     exact Subgroup.mem_centralizer_singleton_iff.mpr hxd
   have hDN : D ≤ Subgroup.normalizer (Θ : Set G) := hDC.trans (Sec6.le_normalizer_theta C)
-  have h3 : ¬ 3 ∣ Nat.card Θ := hcardΘ ▸ not_three_dvd_card_theta C
+  have h3 : ¬ 3 ∣ Nat.card Θ := hcardΘ ▸ KFacts.not_three_dvd_card_aschbacherSolvableCore C
   obtain ⟨T, -, hT1, hT2, hDT⟩ := exists_pGroup_le_normalizer (p := 3) (q := 2)
-    (Sec4.isPGroup_of_isElemAbelian h.isElemAbelian_D) h3 h2 hDN
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' h.isElemAbelian_D) h3 h2 hDN
   have hE : R ⊓ L ∈ partTwoE G :=
     ⟨h.isElemAbelian_inf, h.card_inf, T, hT1, hT2, h.inf_le_D.trans hDT⟩
   rw [h.partTwoE_eq h.card_eq] at hE
@@ -183,7 +153,7 @@ theorem card_closure_a_d (h : Sec10Std G A c L a R) {d : G} (hdL : A ⊓ L = Sub
   have had : a ∉ Subgroup.zpowers d := fun ha =>
     h.a_not_mem_L ((hdL ▸ ha : a ∈ A ⊓ L).2)
   rw [hcl, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-    (disjoint_zpowers_of_pow_three ha3 had), Nat.card_zpowers, Nat.card_zpowers, hd3,
+    (CFSG.disjoint_zpowers_of_not_mem ha3 had), Nat.card_zpowers, Nat.card_zpowers, hd3,
     orderOf_eq_prime ha3 h.a_ne_one]
 
 theorem exists_mem_thetaComponentsAt_of_fourGroup (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
@@ -214,22 +184,22 @@ theorem exists_mem_thetaComponentsAt_of_fourGroup (h45 : Sec4.Item4_5) (h97 : Se
   have hAC : A ≤ C := le_centralizer_of_mem h hdA
   have hdC : d ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hsec4 : SectionFourHyp C := h.toTheoremFourHyp.sectionFourHyp
-    (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hd1)
+    (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hd1)
   set A' := A.subgroupOf C with hA'
   have hA'map : A'.map C.subtype = A := by
     rw [hA', Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAC]
   have hA'el : CFSG.Assembly.IsElemAbelian 3 A' :=
-    isElemAbelian_subgroupOf C h.mem_partTwoF.1
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf C h.mem_partTwoF.1
   have hA'max : Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) A' := by
     refine ⟨hA'el, fun B hB hAB => ?_⟩
-    have hBG := Sec4.isElemAbelian_map C.subtype hB
+    have hBG := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map C.subtype hB
     have hAB' : A ≤ B.map C.subtype := hA'map ▸ Subgroup.map_mono hAB
     have heq := h.mem_partTwoF.2.1 _ hBG hAB'
     intro y hy
     have hy' : (y : G) ∈ B.map C.subtype := ⟨y, hy, rfl⟩
     rw [heq] at hy'
     exact Subgroup.mem_subgroupOf.mpr hy'
-  have hA'card : Nat.card A' = 27 := (card_subgroupOf_of_le hAC).trans h.card_eq
+  have hA'card : Nat.card A' = 27 := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAC).trans h.card_eq
   set d' : C := ⟨d, hdC⟩ with hd'
   have hd'A : d' ∈ A' := Subgroup.mem_subgroupOf.mpr hdA
   have hd'Z : d' ∈ Subgroup.center C := Subgroup.mem_center_iff.mpr fun y =>
@@ -247,12 +217,12 @@ theorem exists_mem_thetaComponentsAt_of_fourGroup (h45 : Sec4.Item4_5) (h97 : Se
   have hB'A' : B' ≤ A' := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hBA (Subgroup.mem_subgroupOf.mp hx))
   have hB'card : Nat.card B' = 9 :=
-    (card_subgroupOf_of_le hBC).trans (card_closure_a_d h hdL hd3)
+    (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBC).trans (card_closure_a_d h hdL hd3)
   have hCB : Subgroup.centralizer (B : Set G) ≤ C :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.subset_closure (by simp)))
   have hθmap : (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (B' : Set C))).map
       C.subtype = inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (B : Set G)) := by
-    rw [hB', centralizer_subgroupOf hBC, Sec6.map_inSubgroup_theta_of_injective C.subtype
+    rw [hB', partIM_centralizer_subgroupOf hBC, Sec6.map_inSubgroup_theta_of_injective C.subtype
       C.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hCB]
   have heven : Even (Nat.card (⁅inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer (B' : Set C)), A'⁆ : Subgroup C)) := by
@@ -280,7 +250,7 @@ theorem exists_mem_thetaComponentsAt_of_fourGroup (h45 : Sec4.Item4_5) (h97 : Se
     refine ⟨Subgroup.map_mono hV'L', fun r hr => hV'2 r ?_, ?_⟩
     · rwa [Subgroup.card_map_of_injective C.subtype_injective] at hr
     · rw [Subgroup.zpowers_le]
-      exact mem_normalizer_map_subtype (x := ⟨c, hcC⟩)
+      exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (x := ⟨c, hcC⟩)
         (hV'A (Subgroup.mem_subgroupOf.mpr h.mem_A))
   have hV1 : V'.map C.subtype ≠ ⊥ := by
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ C.subtype_injective]

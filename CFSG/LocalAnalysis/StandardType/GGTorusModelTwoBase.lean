@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusRootGenAvoidModel
 public import CFSG.LocalAnalysis.StandardType.GGSuSplitRootGenDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -56,25 +57,6 @@ private theorem mulAutOfAddFun_mul_self {A : Type} [AddGroup A] (g : A → A)
   obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective x
   rw [MulAut.mul_apply, mulAutOfAddFun_ofAdd, mulAutOfAddFun_ofAdd, hinv, MulAut.one_apply]
 
-private theorem mulAut_congr_mul_self {M N : Type} [Group M] [Group N] (e : M ≃* N)
-    {g : MulAut M} (h : g * g = 1) : MulAut.congr e g * MulAut.congr e g = 1 := by
-  have hm : MulAut.congr e (g * g) = MulAut.congr e g * MulAut.congr e g :=
-    map_mul (MulAut.congr e) g g
-  rw [← hm, h]
-  exact (MulAut.congr e).map_one
-
-private theorem card_fix_mulAut_congr {M N : Type} [Group M] [Group N] (e : M ≃* N)
-    (g : MulAut M) :
-    Nat.card {x : N // MulAut.congr e g x = x} = Nat.card {y : M // g y = y} := by
-  refine Nat.card_congr (Equiv.subtypeEquiv e.symm.toEquiv fun x => ?_)
-  change (e (g (e.symm x)) = x) ↔ (g (e.symm x) = e.symm x)
-  constructor
-  · intro h
-    have h' := congrArg (fun z => e.symm z) h
-    simpa using h'
-  · intro h
-    rw [h, MulEquiv.apply_symm_apply]
-
 private theorem card_fix_mulAutOfAddFun {p k : ℕ}
     (ε : Multiplicative (Fin k → ZMod p) ≃* (Fin k → Multiplicative (ZMod p)))
     {g : (Fin k → ZMod p) → Fin k → ZMod p}
@@ -82,7 +64,7 @@ private theorem card_fix_mulAutOfAddFun {p k : ℕ}
     Nat.card {x : Fin k → Multiplicative (ZMod p) //
         MulAut.congr ε (mulAutOfAddFun g hg hinv) x = x}
       = Nat.card {t : Fin k → ZMod p // g t = t} := by
-  rw [card_fix_mulAut_congr ε (mulAutOfAddFun g hg hinv)]
+  rw [card_fixedPoints_congr ε (mulAutOfAddFun g hg hinv)]
   refine Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun y => ?_)
   have hFy : mulAutOfAddFun g hg hinv y
       = Multiplicative.ofAdd (g (Multiplicative.toAdd y)) := mulAutOfAddFun_apply g hg hinv y
@@ -205,7 +187,7 @@ private theorem isComponentOf_map_conj_torusFix {p k : ℕ} {G : Type} [Group G]
   have hmap : IsComponentOf (S.map (MulAut.conj n).toMonoidHom)
       ((Subgroup.centralizer (SuSplitRootGen.torusFix T g)).map
         (MulAut.conj n).toMonoidHom) :=
-    isComponentOf_map_mulEquiv (MulAut.conj n) hS
+    SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj n) hS
   have hfix : SuSplitRootGen.torusFix T (fun t => u (g (u.symm t)))
       = (MulAut.conj n) '' SuSplitRootGen.torusFix T g :=
     torusFix_conj T n u hn g
@@ -389,7 +371,7 @@ theorem ggTorusModelAt_of_twoBase {p k : ℕ} {G : Type} [Group G] {E : Subgroup
     exact hconj a (Multiplicative.toAdd (ε.symm x))
   · intro a
     rw [show s a = MulAut.congr ε (mulAutOfAddFun (g a) (hgadd a) (hginv a)) from rfl]
-    exact mulAut_congr_mul_self ε (g := mulAutOfAddFun (g a) (hgadd a) (hginv a))
+    exact congr_mul_self_eq_one ε (α := mulAutOfAddFun (g a) (hgadd a) (hginv a))
       (mulAutOfAddFun_mul_self (g a) (hgadd a) (hginv a))
   · intro a
     rw [show s a = MulAut.congr ε (mulAutOfAddFun (g a) (hgadd a) (hginv a)) from rfl,

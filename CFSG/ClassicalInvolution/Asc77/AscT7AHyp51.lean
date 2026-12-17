@@ -3,8 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Stmt
 public import CFSG.ClassicalInvolution.Asc77.AscT7ATwin
 public import CFSG.ClassicalInvolution.Asc77.WP3L54Thm54
-import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Eng
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -103,11 +105,6 @@ theorem eq_one_or_eq_of_central {K R : Subgroup G} {z : G} (hz : IsUniqueInvolut
   exact hz.unique x (hRK hx) h6
 
 omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {a x : G} (ha : orderOf a = 2) (hx : x ∈ Subgroup.zpowers a) :
-    x = 1 ∨ x = a := by
-  exact CFSG.ClassicalInvolution.Asc77.T7AHyp51Eng.eq_one_or_eq_of_mem_zpowers_gen ha hx
-
-omit [Finite G] in
 theorem isElemAbelian2_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1)
     (hb1 : b ≠ 1) (hab : a ≠ b) (hc : a * b = b * a) :
     IsElemAbelian2 (Subgroup.closure {a, b}) 2 := by
@@ -124,44 +121,34 @@ theorem isElemAbelian2_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) 
   have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
     rw [eq_bot_iff]
     intro e he
-    rcases eq_one_or_eq_of_mem_zpowers ha2 he.1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two ha2 he.1 with h | h
     · rw [h]
       exact Subgroup.one_mem _
     · exfalso
-      rcases eq_one_or_eq_of_mem_zpowers hb2 he.2 with h' | h'
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 he.2 with h' | h'
       · exact ha1 (h.symm.trans h')
       · exact hab (h.symm.trans h')
   refine ⟨?_, ?_⟩
-  · have hN := card_sup_mul_card_inf (le_normalizer_of_commutes hcomm)
+  · have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (le_normalizer_of_commutes hcomm)
     rw [hinf, Subgroup.card_bot, Nat.card_zpowers, Nat.card_zpowers, ha2, hb2, mul_one] at hN
     rw [hcl, sup_comm]
     omega
   · intro x hx
     rw [hcl] at hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm hx
     have hcm : a' * b' = b' * a' := hcomm a' ha' b' hb'
     have h1 : a' * a' = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers ha2 ha' with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two ha2 ha' with h | h
       · rw [h, one_mul]
       · rw [h]; exact ha
     have h2 : b' * b' = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers hb2 hb' with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hb' with h | h
       · rw [h, one_mul]
       · rw [h]; exact hb
     calc a' * b' * (a' * b') = a' * (b' * a') * b' := by group
       _ = a' * (a' * b') * b' := by rw [← hcm]
       _ = (a' * a') * (b' * b') := by group
       _ = 1 := by rw [h1, h2, one_mul]
-
-omit [Finite G] in
-theorem commutes_closure {s : Set G} (h : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-  exact CFSG.ClassicalInvolution.Asc77.T7AHyp51Eng.commutes_closure_gen h
-
-omit [Finite G] in
-theorem sq_closure {s : Set G} (hs : ∀ a ∈ s, a * a = 1)
-    (h : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) : ∀ x ∈ Subgroup.closure s, x * x = 1 := by
-  exact CFSG.ClassicalInvolution.Asc77.T7AHyp51Eng.sq_closure_gen hs h
 
 omit [Finite G] in
 theorem z_comm_of_mem_sup {K K' : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
@@ -188,7 +175,7 @@ theorem TwinFrameData.comm_zt (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
   have h8 := hΩ.eight_le_of_mem_RSet hp hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
   exact (Subgroup.mem_centralizer_singleton_iff.mp
-    (le_centralizer_of_le_normalizer h.hz hRN htR)).symm
+    (T3.le_centralizer_of_le_normalizer' h.hz hRN htR)).symm
 
 theorem TwinFrameData.t_not_mem_closure (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (h : TwinFrameData Ω K K' z u J t) : t ∉ Subgroup.closure ({z, u} : Set G) := by
@@ -214,7 +201,7 @@ theorem TwinFrameData.t_not_mem_closure (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ :
   have htRR' : t ∈ R ⊔ R' := by
     rw [← heq]
     exact ⟨hTS htT, htQ⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hRR' htRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hRR' htRR'
   have hxc : ∀ r ∈ R, r * x = x * r := by
     intro r hr
     have h1 : r * t = t * r := hRT r hr t htT
@@ -274,7 +261,7 @@ theorem TwinFrameData.comm_gen (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
 theorem twinFrame_isElemAbelian (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     (h : TwinFrameData Ω K K' z u J t) :
     IsElemAbelian 2 (Subgroup.closure ({z, u, t} : Set G)) := by
-  have hcomm := T7A.commutes_closure (h.comm_gen hp hΩ)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (h.comm_gen hp hΩ)
   have hsq : ∀ a ∈ ({z, u, t} : Set G), a * a = 1 := by
     intro a ha
     rcases ha with rfl | rfl | rfl
@@ -283,7 +270,7 @@ theorem twinFrame_isElemAbelian (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     · exact h.ht.sq
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq (h.comm_gen hp hΩ) x hx
+  exact sq_closure hsq (h.comm_gen hp hΩ) x hx
 
 theorem twinFrame_natCard_eight (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (h : TwinFrameData Ω K K' z u J t) :
@@ -320,7 +307,7 @@ theorem twinFrame_natCard_eight (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmeg
   have hinf : Subgroup.closure ({u, z} : Set G) ⊓ Subgroup.zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro e he
-    rcases T7A.eq_one_or_eq_of_mem_zpowers ht2 he.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 he.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
@@ -328,7 +315,7 @@ theorem twinFrame_natCard_eight (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmeg
       rw [Set.pair_comm]
       rw [← h1]
       exact he.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, ht2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num

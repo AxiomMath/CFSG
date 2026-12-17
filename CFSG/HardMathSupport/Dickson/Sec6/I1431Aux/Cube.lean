@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldBasic
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2Order
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -86,7 +88,7 @@ theorem not_isInnerAut_descend_of_fieldAut (hU : L2OrderUnique) (hF : L2FieldFix
     rw [mem_fixSub, ← hg]
     simp [MulAut.conj_apply]
   have hcen : Subgroup.center ↥(fixSub (MulAut.congr θ (centerDescend Q α))) = ⊥ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns.center_eq_bot_of_mulEquiv' e
+    GorensteinWalter.center_eq_bot_of_mulEquiv e
       (l2fld_isQuasisimple_psl2 h4).2
   have hz : (⟨g, hgfix⟩ : ↥(fixSub (MulAut.congr θ (centerDescend Q α)))) ∈
       Subgroup.center ↥(fixSub (MulAut.congr θ (centerDescend Q α))) := by

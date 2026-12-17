@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Stroth77.Arch76Frame
 public import CFSG.CGT.Stroth77.Arch76Quotient
 public import CFSG.CGT.Stroth77.StrothFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -183,22 +185,6 @@ theorem card_le_of_le_centralizer_E {K : Subgroup G} (hK : K ≤ Subgroup.centra
   rw [hn]
   exact Nat.le_of_dvd (by norm_num) h16
 
-theorem card_le_of_perm_six {K : Subgroup (Equiv.Perm (Fin 6))} (hK2 : IsPGroup 2 K) :
-    Nat.card K ≤ 16 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card.mp hK2)
-  have hdvd : 2 ^ n ∣ 720 := by
-    rw [← hn, show (720 : ℕ) = Nat.card (Equiv.Perm (Fin 6)) by
-      rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl]
-    exact Subgroup.card_subgroup_dvd_card K
-  have hn4 : n ≤ 4 := by
-    by_contra h
-    have : 2 ^ 5 ∣ 720 := (pow_dvd_pow 2 (by omega)).trans hdvd
-    norm_num at this
-  rw [hn]
-  calc 2 ^ n ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hn4
-    _ = 16 := by norm_num
-
 theorem card_le_of_le_normalizer_E {H : Subgroup G}
     (hH : H ≤ Subgroup.normalizer (F.E : Set G)) (hH2 : IsPGroup 2 H) : Nat.card H ≤ 256 := by
   set NE := Subgroup.normalizer (F.E : Set G)
@@ -288,20 +274,6 @@ theorem T_s_map (s : Subgroup.normalizer (F.A : Set G)) :
   rfl
 
 end StrothFrame
-
-theorem coe_mem_normalizer_map {G : Type*} [Group G] {N : Subgroup G} {K : Subgroup N} {g : N}
-    (hg : g ∈ Subgroup.normalizer (K : Set N)) :
-    (g : G) ∈ Subgroup.normalizer ((K.map N.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨g * k * g⁻¹, (hg k).mp hk, by simp⟩
-  · rintro ⟨k', hk', hk'eq⟩
-    refine ⟨g⁻¹ * k' * g, (hg (g⁻¹ * k' * g)).mpr (by
-      rwa [show g * (g⁻¹ * k' * g) * g⁻¹ = k' by group]), ?_⟩
-    simp only [map_mul, map_inv, Subgroup.coe_subtype] at hk'eq ⊢
-    rw [hk'eq]; group
 
 namespace StrothFrame
 

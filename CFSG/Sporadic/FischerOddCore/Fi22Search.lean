@@ -2,8 +2,10 @@ module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22RelBound
 public import CFSG.Sporadic.FischerOddCore.Fi22CentOrder
-public import CFSG.Sporadic.FischerOddCore.Fi22SearchCheck
 public import CFSG.Sporadic.FischerOddCore.SearchSpec
+import Certificates.Kernel.Sporadic.Fi22.E2065
+import Certificates.Kernel.Sporadic.Fi22.N2071Final
+public import CFSG.Sporadic.FischerOddCore.Fi22SearchCheckInputs
 
 public noncomputable section
 
@@ -38,7 +40,7 @@ theorem rep_fi22SearchAcc {i : ℕ} (hi : i < 2) :
 
 theorem fi22SearchPool_mem
     {j : ℕ} (hj : j < 64) : fi22SearchPool j ∈ fi22H 0 := by
-  have h := fi22SearchPool_check j hj
+  have h := CertificateChecks.KernelSpor.N2071.pool_sift j hj
   rw [← fi22SearchPoolArr_get hj] at h
   exact (siftA_iff_mem_fi22H (c := 0) (by norm_num) (rep_fi22SearchPool hj)).1 h
 
@@ -51,10 +53,10 @@ theorem fi22K0_cover
   obtain ⟨h, hh, k, hk, heq⟩ := exists_mul_eq_acc_of_searchOK (Pool := fi22SearchPool)
     (Acc := fi22SearchAcc) (H := fi22H 0) fi22Nbr_facts.point
     (rep_fi22ExtRep (k := 0) (by norm_num))
-    fi22Cent_check.2.2.2.2.2.2.2.2.2.2
+    CertificateChecks.KernelSpor.Fi22E2065.facts2065.2.2.2.2.2.2.2.2.2.2
     (fun j hj => ⟨rep_fi22SearchPool (by omega), fi22SearchPool_mem (by omega)⟩)
     (fun h hh => fi22K_admissible (fi22H0_le_K0 hh))
-    (fun i hi => rep_fi22SearchAcc (by omega)) (by norm_num) fi22Search_check hadm hcomm
+    (fun i hi => rep_fi22SearchAcc (by omega)) (by norm_num) CertificateChecks.KernelSpor.N2071.search hadm hcomm
   exact ⟨h, hh, k, by omega, heq⟩
 
 theorem card_fi22K0_le :
@@ -82,7 +84,7 @@ theorem CTUC_Fi22_54_fixed_point_involution_pruned_graph_bound :
     fi22SearchAcc 0 ∈ fi22P ∧ fi22SearchAcc 1 ∈ fi22R ∧ fi22SearchAcc 1 ∉ fi22P := by
   have hH0 : Nat.card (fi22H 0) = 1769472 := card_fi22H (c := 0) (by norm_num)
   have hK := card_fi22K0_le
-  obtain ⟨hacc, hP0, hP1, hu1⟩ := fi22SearchAcc_check
+  obtain ⟨hacc, hP0, hP1, hu1⟩ := CertificateChecks.KernelSpor.N2071.acc_facts
   refine ⟨fi22H0_le_K0, ?_, by omega, fun i hi => ?_, ?_, ?_, ?_⟩
   · have h := ((fi22H 0).subgroupOf (fi22K 0)).card_mul_index
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe fi22H0_le_K0).toEquiv, hH0] at h

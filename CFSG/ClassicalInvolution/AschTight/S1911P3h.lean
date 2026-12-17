@@ -75,7 +75,7 @@ theorem isUniqueInvolution_secImg (hd : Sec19Data p f K z S W) {a : G}
     IsUniqueInvolution (secImg (conjGen (perfectCoreIn K a)) (conjSub c (perfectCoreIn K a)))
       (QuotientGroup.mk' _ ⟨c * ⟨z, hzA⟩ * c⁻¹, le_conjGen ⟨c, rfl⟩
         (isUniqueInvolution_conjSub_perfectCoreIn hd hzA hzKa c).mem⟩) :=
-  isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+  Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
     (isUniqueInvolution_subgroupOf (isUniqueInvolution_conjSub_perfectCoreIn hd hzA hzKa c)
       (le_conjGen ⟨c, rfl⟩))
 

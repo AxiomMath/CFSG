@@ -81,7 +81,7 @@ private lemma afp_pair_inv {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N 
   rw [afp_pair_single_left, afp_pair_single_right, afp_pair_single_single, hX j]
   ring
 
-private lemma afp_sRefl_self {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
+public lemma afp_sRefl_self {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
     (hX : X j j = 2) : ggSRefl X j (Pi.single j 1) = - Pi.single j 1 := by
   rw [show ggSRefl X j (Pi.single j 1)
       = Pi.single j 1 - (∑ i, X j i * (Pi.single j 1 : N → ℤ) i) •
@@ -92,7 +92,7 @@ private lemma afp_sRefl_self {N : Type} [Fintype N] [DecidableEq N] (X : Matrix 
   rw [hX]
   module
 
-private lemma afp_sRefl_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sRefl_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (j : N) (m m' : N → ℤ) (r : ℤ) :
     ggSRefl X j (m - r • m') = ggSRefl X j m - r • ggSRefl X j m' := by
   funext i
@@ -121,14 +121,14 @@ private lemma afp_sRefl_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix 
     ring]
   ring
 
-private lemma afp_sRefl_invol {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
+public lemma afp_sRefl_invol {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
     (hX : X j j = 2) (m : N → ℤ) : ggSRefl X j (ggSRefl X j m) = m := by
   rw [show ggSRefl X j m = m - (∑ i, X j i * m i) • Pi.single j 1 from rfl]
   rw [afp_sRefl_sub_smul, afp_sRefl_self X j hX, smul_neg]
   rw [show ggSRefl X j m = m - (∑ i, X j i * m i) • Pi.single j 1 from rfl]
   abel
 
-private lemma afp_sReflR_self {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
+public lemma afp_sReflR_self {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
     (hX : X j j = 2) : ggSReflR X j (Pi.single j 1) = - Pi.single j 1 := by
   rw [show ggSReflR X j (Pi.single j 1)
       = Pi.single j 1 - (∑ i, (Pi.single j 1 : N → ℤ) i * X i j) •
@@ -139,7 +139,7 @@ private lemma afp_sReflR_self {N : Type} [Fintype N] [DecidableEq N] (X : Matrix
   rw [hX]
   module
 
-private lemma afp_sReflR_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sReflR_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (j : N) (c c' : N → ℤ) (r : ℤ) :
     ggSReflR X j (c - r • c') = ggSReflR X j c - r • ggSReflR X j c' := by
   funext i
@@ -168,40 +168,40 @@ private lemma afp_sReflR_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix
     ring]
   ring
 
-private lemma afp_sReflR_invol {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
+public lemma afp_sReflR_invol {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
     (hX : X j j = 2) (c : N → ℤ) : ggSReflR X j (ggSReflR X j c) = c := by
   rw [show ggSReflR X j c = c - (∑ i, c i * X i j) • Pi.single j 1 from rfl]
   rw [afp_sReflR_sub_smul, afp_sReflR_self X j hX, smul_neg]
   rw [show ggSReflR X j c = c - (∑ i, c i * X i j) • Pi.single j 1 from rfl]
   abel
 
-private lemma afp_sWord_nil {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sWord_nil {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (m : N → ℤ) : ggSWord X [] m = m := rfl
 
-private lemma afp_sWord_cons {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
+public lemma afp_sWord_cons {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
     (ψ : List N) (m : N → ℤ) : ggSWord X (j :: ψ) m = ggSRefl X j (ggSWord X ψ m) := rfl
 
-private lemma afp_sWordR_nil {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sWordR_nil {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (c : N → ℤ) : ggSWordR X [] c = c := rfl
 
-private lemma afp_sWordR_cons {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
+public lemma afp_sWordR_cons {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ) (j : N)
     (ψ : List N) (c : N → ℤ) : ggSWordR X (j :: ψ) c = ggSReflR X j (ggSWordR X ψ c) := rfl
 
-private lemma afp_sWord_append {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sWord_append {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (w₁ w₂ : List N) (m : N → ℤ) :
     ggSWord X (w₁ ++ w₂) m = ggSWord X w₁ (ggSWord X w₂ m) := by
   induction w₁ with
   | nil => rw [List.nil_append, afp_sWord_nil]
   | cons j w ih => rw [List.cons_append, afp_sWord_cons, ih, afp_sWord_cons]
 
-private lemma afp_sWordR_append {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sWordR_append {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (w₁ w₂ : List N) (c : N → ℤ) :
     ggSWordR X (w₁ ++ w₂) c = ggSWordR X w₁ (ggSWordR X w₂ c) := by
   induction w₁ with
   | nil => rw [List.nil_append, afp_sWordR_nil]
   | cons j w ih => rw [List.cons_append, afp_sWordR_cons, ih, afp_sWordR_cons]
 
-private lemma afp_sWord_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sWord_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (w : List N) (m m' : N → ℤ) (r : ℤ) :
     ggSWord X w (m - r • m') = ggSWord X w m - r • ggSWord X w m' := by
   induction w with
@@ -214,7 +214,7 @@ private lemma afp_sWord_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix 
   | nil => rw [afp_sWord_nil, afp_sWord_nil]
   | cons j w ih => rw [afp_sWord_cons, afp_sWord_cons, ih, afp_sRefl_smul]
 
-private lemma afp_sWordR_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
+public lemma afp_sWordR_sub_smul {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (w : List N) (c c' : N → ℤ) (r : ℤ) :
     ggSWordR X w (c - r • c') = ggSWordR X w c - r • ggSWordR X w c' := by
   induction w with

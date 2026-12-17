@@ -18,9 +18,9 @@ theorem asB69RankOneSylow_proved : AsB69RankOneSylow := by
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hL.2.2 hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hact := exists_act_natural hL.2.2 hW he hnat hA.1 hAn hAW
   obtain ⟨hS, hge⟩ := natural_counts hV hA hL.2.2 hLA hW he hnat hact
   have hsup := (eq_sup_fixV_of_sec hV hA hL.2.2 hLA hW hS).1

@@ -109,13 +109,6 @@ theorem IsLongest.neg {D : Set I} {γ : I → ℤ} (h : IsLongest hA D γ) : IsL
 
 variable (hA)
 
-theorem symmetrizer_mul_apply (i j : I) :
-    symmetrizer hA i * A i j = symmetrizer hA j * A j i := by
-  have h1 := form_single_left hA i (Pi.single j (1 : ℚ))
-  have h2 := form_single_left hA j (Pi.single i (1 : ℚ))
-  rw [form_comm hA, h1] at h2
-  simpa [Pi.single_apply] using h2
-
 variable {hA}
 
 theorem exists_symmetrizer_eq_smul (hirr : IsIrreducible A) {d : I → ℚ} (hd : ∀ i, 0 < d i)
@@ -131,7 +124,7 @@ theorem exists_symmetrizer_eq_smul (hirr : IsIrreducible A) {d : I → ℚ} (hd 
   have hS := hirr {j | symmetrizer hA j = c * d j} ⟨i₀, h0⟩ ?_
   · exact fun i => hS i
   · intro i hi j hij
-    have hji : A j i ≠ 0 := fun h => hij (hA.apply_eq_zero_iff.mpr h)
+    have hji : A j i ≠ 0 := fun h => hij ((hA.isGeneralizedCartan.zero_comm _ _).mpr h)
     have hji' : (A j i : ℚ) ≠ 0 := by exact_mod_cast hji
     have h1 := symmetrizer_mul_apply hA i j
     have h2 := hsym i j
@@ -189,3 +182,59 @@ theorem isLongestRoot_iff (D : UniversalRootDatum K) (γ : Fin D.rank → ℤ) :
 end Datum
 
 end CFSG.ClassicalInvolution.ModelFacts
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable {K : Type} [Group K] {D : UniversalRootDatum K} {i : Fin D.rank} {j : Fin D.rank}
+
+public theorem hmbSP_pair_reflection_mem_roots {i j : Fin D.rank} {z : ℤ × ℤ}
+    (hz : pair i j z ∈ D.roots) :
+    pair i j (-z.1 - D.cartan i j * z.2, z.2) ∈ D.roots := by
+  have := (RootSystem.ofCartan D.isFiniteType D.divisible).refl_mem i _ hz
+  rwa [RootSystem.ofCartan_refl_apply,
+    reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i)] at this
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable {K : Type} [Group K] {D : UniversalRootDatum K} {i : Fin D.rank} {j : Fin D.rank}
+
+public theorem hmbSP_root_apply_mul_apply_nonneg {ε : Fin D.rank → ℤ} (hε : ε ∈ D.roots)
+    (i j : Fin D.rank) : 0 ≤ ε i * ε j := by
+  rcases (RootSystem.ofCartan D.isFiniteType D.divisible).sign ε hε with h | h
+  · exact mul_nonneg (h i) (h j)
+  · nlinarith [h i, h j]
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+open CFSG.ClassicalInvolution.Phan.PhanE
+open scoped commutatorElement
+variable {K : Type} [Group K] {D : UniversalRootDatum K} {i : Fin D.rank} {j : Fin D.rank}
+
+public theorem hmbSP_openCone_eq_empty_of_cartan_eq_zero {i j : Fin D.rank} (hij : i ≠ j)
+    (hA : D.cartan i j = 0) {σ τ : ℤ} (hσ : σ = 1 ∨ σ = -1) (hτ : τ = 1 ∨ τ = -1) :
+    openCone D.roots (σ • Pi.single i 1) (τ • Pi.single j 1) = ∅ := by
+  refine Set.eq_empty_iff_forall_notMem.2 ?_
+  rintro ε ⟨hε, a, b, ha, hb, rfl⟩
+  rw [hmbSP_nsmul_add_nsmul_eq_pair] at hε
+  have h1 := hmbSP_root_apply_mul_apply_nonneg hε i j
+  have h2 := hmbSP_root_apply_mul_apply_nonneg (hmbSP_pair_reflection_mem_roots hε) i j
+  rw [hmbSP_pair_apply_left hij, hmbSP_pair_apply_right hij] at h1 h2
+  simp only [hA, zero_mul, sub_zero] at h2
+  have ha' : (0 : ℤ) < a := by exact_mod_cast ha
+  have hb' : (0 : ℤ) < b := by exact_mod_cast hb
+  rcases hσ with rfl | rfl <;> rcases hτ with rfl | rfl <;> nlinarith
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res

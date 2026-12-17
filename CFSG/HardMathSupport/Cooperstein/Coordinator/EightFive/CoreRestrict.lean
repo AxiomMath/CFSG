@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.HeartRestrict
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Perfect
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +31,7 @@ theorem FixPair.conj {r : alternatingGroup (Fin n) →* AddMonoid.End X} {p q : 
   intro k hkp hkq
   have hconj : ∀ t : Fin n, (k : Perm (Fin n)) ((g : Perm (Fin n)) t) = (g : Perm (Fin n)) t →
       ((g⁻¹ * k * g : alternatingGroup (Fin n)) : Perm (Fin n)) t = t := fun t ht => by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply, ht, perm_inv_apply_apply]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply, ht, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   have h1 : k * g = g * (g⁻¹ * k * g) := by group
   rw [← endo_mul_apply, h1, endo_mul_apply, h _ (hconj p hkp) (hconj q hkq)]
 

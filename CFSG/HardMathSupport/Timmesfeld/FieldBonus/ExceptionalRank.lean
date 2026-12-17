@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TwistedRankE6
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.UntwistedRank
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.LargeReeRank
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcCensus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem exceptionalRankTwo_holds :
         (ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).symm
     refine pRank_three_ne_one_of_not_dvd fun h3 => ?_
     rw [Nat.card_congr (e.trans e₂).toEquiv, CFSG.LieType.Ree.suzuki_order hK] at h3
-    exact not_three_dvd_suzuki_order' m h3
+    exact not_three_dvd_suzuki_order m h3
   case twistedG2 =>
     cases idx <;> simp only [NamesTag] at hnames
     rename_i m

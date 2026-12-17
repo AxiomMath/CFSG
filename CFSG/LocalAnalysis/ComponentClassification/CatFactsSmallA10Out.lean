@@ -29,7 +29,7 @@ theorem mem_of_sign_eq_one {w : h.W} (hs : Perm.sign (rhoW h hKa eK w) = 1) :
   have h3 : (w : H) = ((w * (⟨k, K_le_W h k.2⟩ : h.W)⁻¹ : h.W) : H) * (k : H) := by
     simp
   rw [h3]
-  exact mul_mem (mem_sup_right h2) (mem_sup_left k.2)
+  exact mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left k.2)
 
 theorem rhoBar_surjective {w : h.W} (hs : Perm.sign (rhoW h hKa eK w) = -1) :
     Function.Surjective (rhoBar hKa eK) := by
@@ -139,7 +139,7 @@ theorem card_L_core (eJ : OddBar h.J ≃* alternatingGroup (Fin 6)) :
   set JB := GSLit.fixedLayer h.J h.B with hJB
   have hJBK : JB ≤ h.K := JB_le_K hKa
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hB2 : IsPGroup 2 h.B := (isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (Hyp52.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
   have hsup := (GSLit.fixedLayer_sup_pPrimeCore (B5a.isQuasisimple_J h) hBJ hB2).1
   have hJBJ : JB ≤ h.J := (GSLit.fixedLayer_le_inf h.J h.B).trans inf_le_left
   obtain ⟨-, e1, -⟩ := restriction_quotient_mulEquiv hJBJ hsup

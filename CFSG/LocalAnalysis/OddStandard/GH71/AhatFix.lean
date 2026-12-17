@@ -9,31 +9,6 @@ namespace CFSG.OddStandard.GH71.AhatB
 
 open Equiv Equiv.Perm Subgroup CFSG.OddStandard.Solomon75.AhatData
 
-theorem conj_eq_inv_of_fpf {G : Type*} [Group G] {Q : Subgroup G} [Finite Q] {w : G}
-    (hw : w * w = 1) (hN : ∀ q ∈ Q, w * q * w⁻¹ ∈ Q)
-    (hfix : ∀ q ∈ Q, w * q * w⁻¹ = q → q = 1) : ∀ q ∈ Q, w * q * w⁻¹ = q⁻¹ := by
-  have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  let ψ : Q → Q := fun m => ⟨(m : G)⁻¹ * (w * m * w⁻¹), mul_mem (inv_mem m.2) (hN _ m.2)⟩
-  have hψ : Function.Injective ψ := by
-    intro m m' h
-    have h' : (m : G)⁻¹ * (w * m * w⁻¹) = (m' : G)⁻¹ * (w * m' * w⁻¹) := congrArg Subtype.val h
-    have hB : w * (m' : G) * w⁻¹ = m' * ((m : G)⁻¹ * (w * m * w⁻¹)) := by rw [h']; group
-    have hd : w * ((m' : G) * (m : G)⁻¹) * w⁻¹ = (m' : G) * (m : G)⁻¹ := by
-      calc w * ((m' : G) * (m : G)⁻¹) * w⁻¹ = (w * m' * w⁻¹) * (w * m * w⁻¹)⁻¹ := by group
-        _ = m' * ((m : G)⁻¹ * (w * m * w⁻¹)) * (w * m * w⁻¹)⁻¹ := by rw [hB]
-        _ = (m' : G) * (m : G)⁻¹ := by group
-    have h1 := hfix _ (mul_mem m'.2 (inv_mem m.2)) hd
-    exact (Subtype.ext (mul_inv_eq_one.1 h1)).symm
-  intro q hq
-  obtain ⟨n, hn⟩ := (Finite.injective_iff_surjective.1 hψ) ⟨q, hq⟩
-  have hn' : (n : G)⁻¹ * (w * n * w⁻¹) = q := congrArg Subtype.val hn
-  have hww : w⁻¹ * w⁻¹ = 1 := by rw [← mul_inv_rev, hw, inv_one]
-  rw [← hn']
-  calc w * ((n : G)⁻¹ * (w * n * w⁻¹)) * w⁻¹ = w * (n : G)⁻¹ * w * n * (w⁻¹ * w⁻¹) := by group
-    _ = w * (n : G)⁻¹ * w * n := by rw [hww, mul_one]
-    _ = w * (n : G)⁻¹ * w⁻¹ * n := by rw [hw']
-    _ = ((n : G)⁻¹ * (w * n * w⁻¹))⁻¹ := by group
-
 @[expose] def fixS (H : Subgroup (Perm (Fin 11))) : Set (Fin 11) := {x | ∀ q ∈ H, q x = x}
 
 theorem mem_fixS {H : Subgroup (Perm (Fin 11))} {x : Fin 11} :

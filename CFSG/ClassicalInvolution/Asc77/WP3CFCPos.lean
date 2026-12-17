@@ -11,6 +11,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3FrameBootCtx
 import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -151,8 +152,8 @@ theorem toralActionDiag_zt
       rw [← hmodK, ← hmodJ, hRR]
     rw [himg] at hU1
     have heq := hU1.eq hU2
-    exact hfd.t_ne_z hp hq hΩ (eq_of_oddQuotMk_eq' htC hzC (isCentralInvolution_of_isClassicalMember
-      hJcl).sq (isCentralInvolution_of_isClassicalMember hKcl).sq hzt.symm heq.symm)
+    exact hfd.t_ne_z hp hq hΩ (eq_of_oddQuotMk_eq' htC hzC (IsClassicalMember.isCentralInvolution
+      hJcl).sq (IsClassicalMember.isCentralInvolution hKcl).sq hzt.symm heq.symm)
   have hcc : V.psi j (r_K * r_J) = oddQuotMk (z * t) ⟨z * t, hcC⟩ := by
     rw [map_mul, ← hrKbar', ← hrJbar', ← map_mul]
     rfl
@@ -187,7 +188,7 @@ theorem toralActionDiag_zt
     · exact absurd h1 hKJ
     · exact fun r hr s hs => h1 r hr s hs
   have hnc : ¬ ({z * t} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian hne1
+    not_subset_center_of_ne_one hs.nonabelian hne1
   have hQ : CFSG.IsComponent (V.psi j).range := V.isComponent_range j
   have hBN := FrameVertex.modOdd_le_normalizer hp hq hΩ.conjInvariant hΩ.classical hs.below hc2
     hnc hBel hztB hne1 hzB hfd.hz.ne_one hzne hKmem hKcl hQ hmov'
@@ -327,7 +328,7 @@ theorem hyp51At_zt_of_posZT (hs : ChainFrameCore p f Ω K J K' z t z')
     hd.ht.ne_one (mul_left_cancel (a := z) (b := t) (c := 1) (by rw [mul_one]; exact h1.symm))
   exact FrameVertex.hyp51At_of_system_diag hp hq hΩ.conjInvariant hΩ.classical hs.below
     (ExactLayer.isPGroup_zpowers_of_sq_eq_one hsq)
-    (Balance.not_subset_center_of_ne_one hs.nonabelian hne1)
+    (not_subset_center_of_ne_one hs.nonabelian hne1)
     (hd.isElemAbelian hp hΩ) (hd.natCard_eight hp hq hΩ) hztB hne1 hzB hd.hz.ne_one hzne hKzt
     (isClassicalMember_of_twin hΩ hd.mem hd.hz) hpos
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpOrthFrame
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofOrthGeom
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,18 +21,9 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
 
 section NonAbelian
 
-theorem exists_sl2_not_comm : ∃ A B : SL(2, K), A * B ≠ B * A := by
-  have key : (!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) K) ≠
-      !![1, 0; 1, 1] * !![1, 1; 0, 1] := by
-    intro h
-    have := congrFun (congrFun h 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-  exact ⟨⟨!![1, 1; 0, 1], by simp⟩, ⟨!![1, 0; 1, 1], by simp⟩,
-    fun h => key (congrArg Subtype.val h)⟩
-
 theorem not_commutes_self_range (F : OFrame Q) : ¬ Commutes F.La.range F.La.range := by
   intro h
-  obtain ⟨A, B, hAB⟩ := exists_sl2_not_comm (K := K)
+  obtain ⟨A, B, hAB⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := K)
   exact hAB (F.La_injective (by
     rw [map_mul, map_mul]
     exact h _ ⟨A, rfl⟩ _ ⟨B, rfl⟩))
@@ -57,7 +49,7 @@ theorem nbhd_eq_insert (hodd : Odd (Nat.card K)) (F₀ : OFrame Q) :
     subst hSF
     rcases orth_or_twin hodd (IsFundamental.of_frame F₀) (IsFundamental.of_frame F) hc.symm with
       h | h
-    · exact Or.inr ⟨F, rfl, span_le_perp_of_negSpace hodd h⟩
+    · exact Or.inr ⟨F, rfl, Gaps.span_le_perp_of_orth hodd h⟩
     · rcases Frame.La_range_eq_or_eq_swap h2 h with h' | h'
       · exact absurd (h' ▸ hc) (not_commutes_self_range F₀)
       · exact Or.inl h'
@@ -183,3 +175,18 @@ theorem card_frames_perp_conj [FiniteDimensional K V] (hodd : Odd (Nat.card K))
 end Nbhd
 
 end CFSG.ClassicalInvolution.RouteD.NonClassical
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.E8D8
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open CFSG.ClassicalInvolution.Generic (Commutes)
+variable {K : Type} {V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [Finite K] [FiniteDimensional K V] in
+public theorem not_commutes_self_of_isFundamental {L : Subgroup (V ≃ₗ[K] V)} {i : V ≃ₗ[K] V}
+    (h : IsFundamental Q L i) : ¬ Commutes L L := by
+  obtain ⟨F, rfl, -⟩ := h
+  exact CFSG.ClassicalInvolution.RouteD.NonClassical.not_commutes_self_range F
+
+end CFSG.ClassicalInvolution.ModelFacts.E8D8

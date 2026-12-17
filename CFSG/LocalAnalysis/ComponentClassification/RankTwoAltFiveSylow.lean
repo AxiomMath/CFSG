@@ -15,32 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def EpsOne (V P : Subgroup G) : Prop :=
   IsSylowOf 2 P (normalizer (V : Set G))
 
-theorem lt_inf_normalizer {Q S : Subgroup G} (hS : IsPGroup 2 S) (hQS : Q < S) :
-    Q < S ⊓ normalizer (Q : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : Q.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    exact hQS.ne (le_antisymm hQS.le (subgroupOf_eq_top.1 h))
-  obtain ⟨x, hxN, hxQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  rw [← subgroupOf_normalizer_eq hQS.le] at hxN
-  refine lt_of_le_of_ne (le_inf hQS.le le_normalizer) fun h => hxQ ?_
-  have hx : (x : G) ∈ S ⊓ normalizer (Q : Set G) := mem_inf.2 ⟨x.2, hxN⟩
-  rw [← h] at hx
-  exact hx
-
-omit [Finite G] in
-theorem rightConjugate_injective {X Y : Subgroup G} {s : G}
-    (h : rightConjugate X s = rightConjugate Y s) : X = Y := by
-  have h1 := congrArg (fun Z => rightConjugate Z s⁻¹) h
-  simp only [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] at h1
-  exact h1
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 namespace Setting310
 
 variable {A R T V₀ : Subgroup G} {g : G} (h : Setting310 A R g T V₀)
@@ -101,7 +75,7 @@ theorem sylow_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
   have hPS' : P < S := lt_of_le_of_ne hPS (h.P_not_sylow hP hPC hGold hGs hIIa hP64 hVP S).symm
   obtain ⟨S₂, hS₂⟩ : ∃ S₂ : Subgroup G, (S : Subgroup G) ⊓ normalizer (P : Set G) = S₂ :=
     ⟨_, rfl⟩
-  have hPS₂ : P < S₂ := hS₂ ▸ lt_inf_normalizer hSp hPS'
+  have hPS₂ : P < S₂ := hS₂ ▸ CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hSp hPS'
   have hS₂S : S₂ ≤ S := hS₂ ▸ inf_le_left
   have hS₂N : S₂ ≤ normalizer (P : Set G) := hS₂ ▸ inf_le_right
   have hS₂p : IsPGroup 2 S₂ := hSp.to_le hS₂S
@@ -131,8 +105,8 @@ theorem sylow_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
     rcases hEP _ (hconjP s hs _ hV'P) (isElemAbelian_rightConjugate hV'e s)
       (by rw [rightConjugate_card, hV'16]) with h1 | h1
     · exact h1
-    · exact absurd (rightConjugate_injective (hVs.trans h1.symm)) hVV'
-  obtain ⟨s₀, hs₀, hs₀P⟩ := IsConcreteLE.exists_of_lt hPS₂
+    · exact absurd (AS81.HeEnd.rightConjugate_injective (hVs.trans h1.symm)) hVV'
+  obtain ⟨s₀, hs₀, hs₀P⟩ := exists_mem_notMem_of_lt hPS₂
   have hidx : (P.subgroupOf S₂).index = 2 := by
     rw [Subgroup.index_eq_two_iff_exists_notMem_and]
     refine ⟨⟨s₀, hs₀⟩, hs₀P, fun b => ?_⟩
@@ -154,7 +128,7 @@ theorem sylow_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
     by_cases hEP' : E ≤ P
     · exact hEP E hEP' hE hE16
     exfalso
-    obtain ⟨e, heE, heP⟩ := IsConcreteLE.not_le_iff_exists.mp hEP'
+    obtain ⟨e, heE, heP⟩ := not_le_iff_exists_mem_notMem.mp hEP'
     have hle : P.relIndex E ≤ 2 := by
       have h1 := Subgroup.relIndex_le_of_le_right (H := P) hES (by
         change (P.subgroupOf S₂).index ≠ 0
@@ -176,7 +150,7 @@ theorem sylow_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
     obtain ⟨hVe, hV'e'⟩ := hswap e (hES heE) heP
     have hsub : P ⊓ E ≤ V₀ := by
       rcases h.le_or_le_of_elemAbelian hP hPC hV'inv hV₀V' inf_le_left
-        (isElemAbelian_of_le hE inf_le_right) with h1 | h1
+        (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hE inf_le_right) with h1 | h1
       · intro x hx
         rw [← hinf]
         refine mem_inf.mpr ⟨h1 hx, ?_⟩
@@ -215,7 +189,7 @@ theorem sylow_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
   have hS₂eq : S₂ = S := by
     by_contra hne
     obtain ⟨x, hx, hxS₂⟩ :=
-      IsConcreteLE.exists_of_lt (lt_inf_normalizer hSp (lt_of_le_of_ne hS₂S hne))
+      exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hSp (lt_of_le_of_ne hS₂S hne))
     apply hxS₂
     rw [← hS₂]
     exact mem_inf.mpr ⟨(mem_inf.mp hx).1, hNS₂ (mem_inf.mp hx).2⟩
@@ -240,7 +214,7 @@ theorem exists_conj_not_mem (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimple
       x⁻¹ * a₀ * x ∈ (S : Subgroup G) ∧ x⁻¹ * a₀ * x ∉ P := by
     by_contra hcase
     push Not at hcase
-    obtain ⟨s₀, hs₀, hs₀P⟩ := IsConcreteLE.exists_of_lt hPS'
+    obtain ⟨s₀, hs₀, hs₀P⟩ := exists_mem_notMem_of_lt hPS'
     obtain ⟨hVs, hV's⟩ := hswap s₀ hs₀ hs₀P
     have hcl : ∀ c ∈ V₀, ∀ x : G, x⁻¹ * c * x ∈ (S : Subgroup G) → x⁻¹ * c * x ∈ V₀ := by
       intro c hc x hx
@@ -300,7 +274,7 @@ theorem center_le_V₀ (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup
     by_contra hzP
     exact h.ne_of_inf_eq hinf (((rightConjugate_eq_self_iff _ z).mpr
       (centralizer_le_normalizer _ hzC)).symm.trans (hswap z hzS hzP).1)
-  obtain ⟨s₀, hs₀, hs₀P⟩ := IsConcreteLE.exists_of_lt hPS'
+  obtain ⟨s₀, hs₀, hs₀P⟩ := exists_mem_notMem_of_lt hPS'
   have hzV : z ∈ R ⊔ T := hPC ▸ mem_inf.mpr ⟨hzP, hzC⟩
   have hzV' : z ∈ V' := by
     rw [← (hswap s₀ hs₀ hs₀P).1, mem_rightConjugate_iff,

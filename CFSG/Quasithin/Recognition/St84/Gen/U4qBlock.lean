@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.U4ParOuterO2
 public import CFSG.Quasithin.Vol2.Ch6OrthIrred
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -689,12 +690,12 @@ private theorem alphaU4_ker (h : UnitaryFieldData 2 m K) :
       exact hh
     have hxQ := mem_radQ2_of_rho2 h hxP hxrho
     rw [← pCoreOf_perfectCore_parP2_eq' h] at hxQ
-    exact (CFSG.mem_openPCoreOf_iff x).mp hxQ
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mp hxQ
   · intro hx
     have hxQ : (x : hypSU h 2 0) ∈ radQ2 h := by
       rw [← pCoreOf_perfectCore_parP2_eq' h]
-      exact (CFSG.mem_openPCoreOf_iff x).mpr hx
-    have hrho : rho2 h x = 1 := rho2_eq_one_of_mem_radQ2 h hxQ
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx
+    have hrho : rho2 h x = 1 := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.rho2_eq_one_of_mem_radQ2 h hxQ
     apply Matrix.SpecialLinearGroup.ext
     intro i j
     change rho2 h x i j = (1 : Matrix (Fin 2) (Fin 2) K) i j
@@ -715,7 +716,7 @@ private theorem isQuasisimple_quot (h : UnitaryFieldData 2 m K) :
     rw [Group.isPerfect_def, commutator_def]
     exact commutator_sl2_eq_top_of_charTwo K h4
   have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-    center_sl2_eq_bot_of_charTwo K
+    center_specialLinear_two_eq_bot K
   have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
     isSimpleGroup_sl2_of_charTwo K h4
   have hquasi : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) K) := by
@@ -725,7 +726,7 @@ private theorem isQuasisimple_quot (h : UnitaryFieldData 2 m K) :
           Matrix.SpecialLinearGroup (Fin 2) K :=
         (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
       exact e.isSimpleGroup
-    · obtain ⟨A, B, hAB⟩ := exists_sl2_ne_comm K
+    · obtain ⟨A, B, hAB⟩ := sl2_noncomm K
       refine ⟨QuotientGroup.mk (s := Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) A,
         QuotientGroup.mk (s := Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) B,
         fun hcon => hAB ?_⟩

@@ -11,16 +11,11 @@ import CFSG.LieType.AlgebraicGroups.KernelRootGroup
 import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCarrierSLAct
 import CFSG.RankThree.Classical2.SLnConjLemmas
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8Five
@@ -31,7 +26,6 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerResiduals
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralBlocks
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAut
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
@@ -74,7 +68,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.KGD.D4QA1
@@ -85,10 +78,10 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -166,7 +159,7 @@ theorem rationalComponent_eq_conj_fix_of_unitary_frame {τ : Tag} {L : Type} [Fi
     · show stdUnitary σQ.toRingHom ⁅Y₁, Y₂⁆ = ⁅Y₁, Y₂⁆
       rw [map_commutatorElement, ← inv_mul_cancel_right (stdUnitary σQ.toRingHom Y₁) Y₁,
         ← inv_mul_cancel_right (stdUnitary σQ.toRingHom Y₂) Y₂]
-      exact CycFamily.commutatorElement_central_mul (hζ hc₁ _) (hζ hc₁ _) (hζ hc₁ _)
+      exact commutatorElement_central_mul (hζ hc₁ _) (hζ hc₁ _) (hζ hc₁ _)
         (hζ hc₂ _) (hζ hc₂ _)
     · show z * ψ ⁅Y₁, Y₂⁆ * z⁻¹ = ⁅z * ψ Y₁ * z⁻¹, z * ψ Y₂ * z⁻¹⁆
       rw [map_commutatorElement]

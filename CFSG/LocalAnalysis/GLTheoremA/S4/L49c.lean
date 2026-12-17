@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4.StepTools
 public import CFSG.LocalAnalysis.GLTheoremA.S4.PGroupCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,45 +15,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem l49c_mem_normalizer_inf {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH h, hK h]
-
-omit [Finite G] in
-private theorem l49c_le_sup_inf {A C N : Subgroup G} (hAC : A ≤ C) (hCAN : C ≤ A ⊔ N)
-    (hAN : A ≤ Subgroup.normalizer (N : Set G)) : C ≤ A ⊔ (C ⊓ N) := by
-  intro c hc
-  have hc' : c ∈ (A ⊔ N : Subgroup G) := hCAN hc
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A N hAN] at hc'
-  obtain ⟨x, hx, n, hn, rfl⟩ := Set.mem_mul.mp hc'
-  have hnC : n ∈ C := by
-    have : x⁻¹ * (x * n) ∈ C := C.mul_mem (C.inv_mem (hAC hx)) hc
-    simpa using this
-  exact Subgroup.mul_mem_sup hx ⟨hnC, hn⟩
-
-omit [Finite G] in
-private theorem l49c_le_glaPPrimeCoreOf {p : ℕ} {N K : Subgroup G} (hNK : N ≤ K)
-    (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hcop : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p K := by
-  have hn : (N.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 hKN
-  have hcard : Nat.card (N.subgroupOf K) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv
-  have hle : N.subgroupOf K ≤ GLAPPrimeCore p ↥K := le_sSup ⟨hn, hcard ▸ hcop⟩
-  intro n hn'
-  exact ⟨⟨n, hNK hn'⟩, hle hn', rfl⟩
-
-omit [Finite G] in
-private theorem l49c_closureIn_le {I A D : Subgroup G} (hID : I ≤ D)
-    (hAD : A ≤ Subgroup.normalizer (D : Set G)) : closureIn I A ≤ D := by
-  rw [closureIn_eq_iSup_gLBConj]
-  refine iSup₂_le fun a ha => ?_
-  rw [← mem_normalizer_iff_gLBConj_eq.1 (hAD ha)]
-  exact gLBConj_mono (g := a) hID
 
 omit [Finite G] in
 private theorem l49c_gLBConj_le_closureIn (I A : Subgroup G) {a : G} (ha : a ∈ A) :
@@ -97,10 +61,10 @@ theorem glaPLayer_inf_centralizer_ne_bot_of_pumpRel {p : ℕ} (hp : p.Prime) (h1
   have hAB' : A ≤ B' := inf_le_right
   have hEC' : E ≤ C' := hEB'.trans hB'C'
   have hCe : Ce ≤ C' := Subgroup.centralizer_le (Set.singleton_subset_iff.2 hx'E)
-  have hC'top : C' ≠ ⊤ := centralizer_ne_top_of_ne_one hsimple hnonab hx'.2.1
+  have hC'top : C' ≠ ⊤ := asm_centralizer_ne_top hsimple hnonab hx'.2.1
   have hO : ¬ p ∣ Nat.card O := not_dvd_card_glaPPrimeCoreOf hp C
   have hCO : C ≤ Subgroup.normalizer (O : Set G) := le_normalizer_glaPPrimeCoreOf p C
-  have hB'p : IsPGroup p B' := isPGroup_of_isElemAbelian hB'.1
+  have hB'p : IsPGroup p B' := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB'.1
   have hxC' : Subgroup.zpowers x ≤ C' := Subgroup.zpowers_le.2 (hB'C' hxB')
   have hK'C' : K' ≤ C' :=
     l49c_closureIn_le hL'c.1 (fun b hb => Subgroup.le_normalizer (hB'C' hb))
@@ -109,14 +73,14 @@ theorem glaPLayer_inf_centralizer_ne_bot_of_pumpRel {p : ℕ} (hp : p.Prime) (h1
   have hIL : I ≤ L := hIc.1.trans inf_le_left
   have hcomm : ∀ c ∈ B', CentMod p L c → c ∈ Subgroup.normalizer (H : Set G) := fun c hc hcL =>
     (commutator_mem_of_centMod_closureIn hp hL (hB'C hc) hAC
-      (fun a ha => isElemAbelian_commute hB'.1 ha.2 hc) hcL).1
+      (fun a ha => RankThreeUC.S15.tiPair_comm hB'.1 ha.2 hc) hcL).1
   have hB'H : B' ≤ Subgroup.normalizer (H : Set G) := by
     intro b hb
     obtain ⟨u, hu, v, hv, hvL, rfl⟩ := hdec b hb
-    exact Subgroup.mul_mem _ (le_normalizer_closureIn L A hu) (hcomm v hv hvL)
+    exact Subgroup.mul_mem _ (le_normalizer_closureIn_S4S L A hu) (hcomm v hv hvL)
   have hEN : E ≤ Subgroup.normalizer ((H ⊓ C' : Subgroup G) : Set G) := by
     intro e he
-    exact l49c_mem_normalizer_inf (hB'H (hEB' he)) (Subgroup.le_normalizer (hEC' he))
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hB'H (hEB' he)) (Subgroup.le_normalizer (hEC' he))
   obtain ⟨D₁, hD₁Y, hD₁⟩ : ∃ D₁ : Subgroup G, GLAPComponent p (H ⊓ Ce) D₁ ∧ D₁ ≠ ⊥ := by
     by_contra hcon
     push Not at hcon
@@ -137,7 +101,7 @@ theorem glaPLayer_inf_centralizer_ne_bot_of_pumpRel {p : ℕ} (hp : p.Prime) (h1
   have hH'D : H' ≤ D := l49c_closureIn_le hIDC.1 (fun a ha => Subgroup.le_normalizer (hAD ha))
   have hH'C : H' ≤ C := hH'D.trans inf_le_left
   have hH'H : H' ≤ H :=
-    l49c_closureIn_le (hIL.trans (le_closureIn_self L A)) (le_normalizer_closureIn L A)
+    l49c_closureIn_le (hIL.trans (T173S.le_closureIn_self L A)) (le_normalizer_closureIn_S4S L A)
   have hHsup : H ≤ H' ⊔ O := closureIn_le_closureIn_sup hp hL hIsup hAC
   have hID : ∀ a ∈ A, GLAPComponent p D (GLBConj a I) := fun a ha => by
     have := glaPComponent_gLBConj hIDC a
@@ -175,13 +139,13 @@ theorem glaPLayer_inf_centralizer_ne_bot_of_pumpRel {p : ℕ} (hp : p.Prime) (h1
     have h1 : W ≤ (H' ⊔ O) ⊓ D :=
       le_inf ((hW'.1.trans inf_le_left).trans hHsup) hW'D.1
     have h2 : (H' ⊔ O) ⊓ D ≤ H' ⊔ (D ⊓ O) := by
-      have h := l49c_le_sup_inf (A := H') (C := (H' ⊔ O) ⊓ D) (N := O)
+      have h := le_sup_inf_of_le_sup (A := H') (C := (H' ⊔ O) ⊓ D) (N := O)
         (le_inf le_sup_left hH'D) inf_le_left (fun h hh => hCO (hH'C hh))
       exact h.trans (sup_le_sup_left (inf_le_inf_right O inf_le_right) H')
     have h3 : D ⊓ O ≤ GLAPPrimeCoreOf p D := by
-      refine l49c_le_glaPPrimeCoreOf inf_le_left ?_ ?_
+      refine l49b_le_glaPPrimeCoreOf inf_le_left ?_ ?_
       · intro d hd
-        exact l49c_mem_normalizer_inf (Subgroup.le_normalizer hd)
+        exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hd)
           (hCO (Subgroup.mem_inf.1 hd).1)
       · exact (Nat.Prime.coprime_iff_not_dvd hp).2 fun h =>
           hO (h.trans (Subgroup.card_dvd_of_le inf_le_right))
@@ -196,7 +160,7 @@ theorem glaPLayer_inf_centralizer_ne_bot_of_pumpRel {p : ℕ} (hp : p.Prime) (h1
     glaPComponent_of_le hp hD₁Y hD₁H'E (inf_le_inf_right _ hH'H)
   have hK'Cp : ∀ a ∈ A, GLBConj a (K' ⊓ C) = K' ⊓ C := fun a ha =>
     mem_normalizer_iff_gLBConj_eq.1
-      (l49c_mem_normalizer_inf (le_normalizer_closureIn L' B' (hAB' ha))
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_closureIn_S4S L' B' (hAB' ha))
         (Subgroup.le_normalizer (hAC ha)))
   have hIK'C : ∀ a ∈ A, GLAPComponent p (K' ⊓ C) (GLBConj a I) := fun a ha => by
     have := glaPComponent_gLBConj hIK'x a
@@ -211,10 +175,10 @@ theorem glaPLayer_inf_centralizer_ne_bot_of_pumpRel {p : ℕ} (hp : p.Prime) (h1
   have hD₁K : GLAPComponent p ((K' ⊓ C) ⊓ Ce) D₁ :=
     glaPComponent_of_isSubnormal' hp (hH'sub.inf Ce) hD₁H'comp
   have hxCe : x ∈ Subgroup.centralizer (E : Set G) :=
-    Subgroup.mem_centralizer_iff.2 fun e he => isElemAbelian_commute hB'.1 (hEB' he) hxB'
+    Subgroup.mem_centralizer_iff.2 fun e he => RankThreeUC.S15.tiPair_comm hB'.1 (hEB' he) hxB'
   have hPX6 : Subgroup.zpowers x ≤ Subgroup.normalizer ((K' ⊓ Ce : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.2
-      (l49c_mem_normalizer_inf (le_normalizer_closureIn L' B' hxB') (Subgroup.le_normalizer hxCe))
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_closureIn_S4S L' B' hxB') (Subgroup.le_normalizer hxCe))
   have hK6 : CFSG.Open.IsKGroup ↥((K' ⊓ Ce) ⊔ Subgroup.zpowers x) :=
     isKGroup_of_isKProper hKP (ne_top_of_le_ne_top hC'top (sup_le (inf_le_left.trans hK'C') hxC'))
   have hP6 : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_mem hB'.1 hxB'

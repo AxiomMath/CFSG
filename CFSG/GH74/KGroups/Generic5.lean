@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.Generic4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -91,9 +92,9 @@ theorem exists_independent_triple {J : Type*} [Group J] (E : Subgroup J)
       e1 * e3 ≠ 1 ∧ e2 * e3 ≠ 1 ∧ e1 * (e2 * e3) ≠ 1 := by
   have hinv : ∀ x ∈ E, x⁻¹ = x := fun x hx =>
     inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hE2 x hx)
-  obtain ⟨e1, h1, h1L⟩ := exists_mem_notMem_list E [1] (by simp; omega)
-  obtain ⟨e2, h2, h2L⟩ := exists_mem_notMem_list E [1, e1] (by simp; omega)
-  obtain ⟨e3, h3, h3L⟩ := exists_mem_notMem_list E [1, e1, e2, e1 * e2] (by simp; omega)
+  obtain ⟨e1, h1, h1L⟩ := exists_not_mem_of_length_lt E [1] (by simp; omega)
+  obtain ⟨e2, h2, h2L⟩ := exists_not_mem_of_length_lt E [1, e1] (by simp; omega)
+  obtain ⟨e3, h3, h3L⟩ := exists_not_mem_of_length_lt E [1, e1, e2, e1 * e2] (by simp; omega)
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h1L h2L h3L
   have n1 : e1 ≠ 1 := h1L
   have n2 : e2 ≠ 1 := h2L.1

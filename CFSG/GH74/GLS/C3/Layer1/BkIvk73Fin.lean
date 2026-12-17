@@ -98,16 +98,16 @@ theorem neg_one_pow_units_eq_one_iff {k : ℕ} : ((-1 : ℤˣ) ^ k = 1) ↔ Even
 
 theorem card_support_of_involution_alt {m : ℕ} (hm : m ≤ 11) {u : Perm (Fin m)} (hu2 : u ^ 2 = 1)
     (hu1 : u ≠ 1) (hs : Perm.sign u = 1) :
-    u.support.card = 4 ∧ u.cycleType = Multiset.replicate 2 2 ∨
-      u.support.card = 8 ∧ u.cycleType = Multiset.replicate 4 2 := by
+    u.supportFinset.card = 4 ∧ u.cycleType = Multiset.replicate 2 2 ∨
+      u.supportFinset.card = 8 ∧ u.cycleType = Multiset.replicate 4 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcyc : u.cycleType = Multiset.replicate (Multiset.card u.cycleType) 2 :=
     Equiv.Perm.cycleType_of_pow_prime_eq_one hu2
   set c := Multiset.card u.cycleType with hc
-  have hsum : u.cycleType.sum = u.support.card := Equiv.Perm.sum_cycleType u
+  have hsum : u.cycleType.sum = u.supportFinset.card := Equiv.Perm.sum_cycleType u
   have hsum2 : u.cycleType.sum = 2 * c := by
     rw [hcyc, Multiset.sum_replicate, smul_eq_mul]; ring
-  have hsupp : u.support.card = 2 * c := by omega
+  have hsupp : u.supportFinset.card = 2 * c := by omega
   have hc0 : c ≠ 0 := by
     intro h0
     apply hu1
@@ -117,8 +117,8 @@ theorem card_support_of_involution_alt {m : ℕ} (hm : m ≤ 11) {u : Perm (Fin 
     rw [← Equiv.Perm.sign_of_cycleType]; exact hs
   rw [hsum2] at hsgn
   have hev : Even (2 * c + c) := neg_one_pow_units_eq_one_iff.1 hsgn
-  have hle : u.support.card ≤ m := by
-    have := Finset.card_le_univ u.support
+  have hle : u.supportFinset.card ≤ m := by
+    have := Finset.card_le_univ u.supportFinset
     simpa using this
   have hceven : Even c := by
     rcases hev with ⟨r, hr⟩
@@ -138,24 +138,24 @@ theorem card_support_of_involution_alt {m : ℕ} (hm : m ≤ 11) {u : Perm (Fin 
 
 theorem fixes_support_of_simple_alt {n : ℕ} (hn : n = 5 ∨ n = 7)
     (K' : Subgroup (alternatingGroup (Fin (n + 4)))) (eK : ↥K' ≃* alternatingGroup (Fin n))
-    (u : Perm (Fin (n + 4))) (hc : u.support.card ≤ 4)
+    (u : Perm (Fin (n + 4))) (hc : u.supportFinset.card ≤ 4)
     (hKu : ∀ k ∈ K', (k : Perm (Fin (n + 4))) * u = u * (k : Perm (Fin (n + 4)))) :
-    ∀ k ∈ K', ∀ p ∈ u.support, (k : Perm (Fin (n + 4))) p = p := by
+    ∀ k ∈ K', ∀ p ∈ u.supportFinset, (k : Perm (Fin (n + 4))) p = p := by
   classical
   have hsimp : IsSimpleGroup (alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup (by rcases hn with rfl | rfl <;> simp)
   have hKs : IsSimpleGroup ↥K' := eK.isSimpleGroup
   have hinv : ∀ k : ↥K', ∀ p : Fin (n + 4),
-      ((k.1 : Perm (Fin (n + 4))) p) ∈ u.support ↔ p ∈ u.support := by
+      ((k.1 : Perm (Fin (n + 4))) p) ∈ u.supportFinset ↔ p ∈ u.supportFinset := by
     intro k p
     have hk := hKu k.1 k.2
     have h1 : u (((k.1 : alternatingGroup (Fin (n + 4))) : Perm (Fin (n + 4))) p) =
         ((k.1 : alternatingGroup (Fin (n + 4))) : Perm (Fin (n + 4))) (u p) := by
       have := congrArg (fun f : Perm (Fin (n + 4)) => f p) hk
       simpa [Perm.mul_apply] using this.symm
-    rw [Equiv.Perm.mem_support, Equiv.Perm.mem_support, h1]
+    rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_supportFinset_iff, h1]
     exact not_congr ((k.1 : alternatingGroup (Fin (n + 4))) : Perm (Fin (n + 4))).injective.eq_iff
-  let φ : ↥K' →* Perm {p // p ∈ u.support} :=
+  let φ : ↥K' →* Perm {p // p ∈ u.supportFinset} :=
     { toFun := fun k => (k.1 : Perm (Fin (n + 4))).subtypePerm (hinv k)
       map_one' := Equiv.ext fun p => Subtype.ext rfl
       map_mul' := fun k l => Equiv.ext fun p => Subtype.ext rfl }
@@ -163,7 +163,7 @@ theorem fixes_support_of_simple_alt {n : ℕ} (hn : n = 5 ∨ n = 7)
   rcases hker with hb | ht
   · exfalso
     have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hb
-    have hsolv : Group.IsSolvable (Perm {p // p ∈ u.support}) := by
+    have hsolv : Group.IsSolvable (Perm {p // p ∈ u.supportFinset}) := by
       apply Equiv.Perm.isSolvable
       rw [Nat.card_eq_fintype_card, Fintype.card_coe]
       exact hc
@@ -175,7 +175,7 @@ theorem fixes_support_of_simple_alt {n : ℕ} (hn : n = 5 ∨ n = 7)
     have h1 : φ ⟨k, hk⟩ = 1 := by
       have : (⟨k, hk⟩ : ↥K') ∈ φ.ker := by rw [ht]; exact Subgroup.mem_top _
       exact this
-    have h2 := congrArg (fun f : Perm {p // p ∈ u.support} => (f ⟨p, hp⟩ : Fin (n + 4))) h1
+    have h2 := congrArg (fun f : Perm {p // p ∈ u.supportFinset} => (f ⟨p, hp⟩ : Fin (n + 4))) h1
     simpa [φ] using h2
 
 theorem false_of_support_eight {n : ℕ} (hn : n = 5 ∨ n = 7)
@@ -237,10 +237,10 @@ theorem exists_conj_stdAlt {n : ℕ} (hn : n = 5 ∨ n = 7)
     simpa using this
   rcases card_support_of_involution_alt hm hu2 hu1 hs with ⟨h4, -⟩ | ⟨-, h8⟩
   · have hfix := fixes_support_of_simple_alt hn K' eK u₀ h4.le hKu'
-    have hcF : Fintype.card {p // p ∈ u₀.support} = Fintype.card {p : Fin (n + 4) // n ≤ p.val} := by
+    have hcF : Fintype.card {p // p ∈ u₀.supportFinset} = Fintype.card {p : Fin (n + 4) // n ≤ p.val} := by
       rw [Fintype.card_coe, h4, card_subtype_ge]
-    let e₀ : {p // p ∈ u₀.support} ≃ {p : Fin (n + 4) // n ≤ p.val} := Fintype.equivOfCardEq hcF
-    obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (fun a : {p // p ∈ u₀.support} => a.1)
+    let e₀ : {p // p ∈ u₀.supportFinset} ≃ {p : Fin (n + 4) // n ≤ p.val} := Fintype.equivOfCardEq hcF
+    obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (fun a : {p // p ∈ u₀.supportFinset} => a.1)
       (fun a => (e₀ a).1) Subtype.val_injective (fun a b h => e₀.injective (Subtype.ext h))
     refine ⟨σ, ?_⟩
     have hle : K'.map (conjA σ).toMonoidHom ≤ stdAlt n := by

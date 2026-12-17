@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocD4Par
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocD4Cen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxD4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +65,7 @@ theorem normalizer_le_centralizer_centerOf_of_card_two {X : Type} [Group X] {U :
     Subgroup.normalizer (U : Set X) ≤ Subgroup.centralizer (centerOf U : Set X) := by
   obtain ⟨z, hz2, hcen⟩ := GoldCMax.exists_zpowers_of_card_two h
   refine (GoldCMax.normalizer_le_normalizer_centerOf U).trans ?_
-  rw [hcen, centralizer_zpowers_eq]
+  rw [hcen, centralizer_zpowers']
   exact GoldCMax.normalizer_le_centralizer_of_two hz2
 
 theorem c3Facts_of_borelData {X : Type} [Group X] [Finite X] {U : Subgroup X}

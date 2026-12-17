@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22BlockMax
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -35,13 +36,6 @@ theorem map_stab_of_conj {B₀ : Finset (Fin n)} (α : MulAut ↥M) (g : Equiv.P
     rw [MulEquiv.apply_symm_apply, hy] at this
     exact (smul_left_cancel g this).symm
 
-theorem factorization_two_mul (e u : ℕ) (hu : ¬ 2 ∣ u) : (2 ^ e * u).factorization 2 = e := by
-  have hu0 : u ≠ 0 := fun h0 => hu (h0 ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hu0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hu]
-  simp
-
 theorem exists_sylow_inv {B₀ : Finset (Fin n)} {H R₁ R₂ : List (Finset (Fin n))} {c₁ c₂ : ℕ}
     (h : BlockOrbits M B₀ H R₁ R₂ c₁ c₂)
     (hsame₁ : ∀ B ∈ R₁, ∀ B' ∈ R₁, ∃ q ∈ stabilizer ↥M B₀, q • B = B')
@@ -60,7 +54,7 @@ theorem exists_sylow_inv {B₀ : Finset (Fin n)} {H R₁ R₂ : List (Finset (Fi
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥K₀) := inferInstance
   set S₀ : Subgroup ↥M := (P : Subgroup ↥K₀).map K₀.subtype with hS₀
   have hPcard : Nat.card P = 2 ^ e := by
-    rw [P.card_eq_multiplicity, hKc, factorization_two_mul e u' hu']
+    rw [P.card_eq_multiplicity, hKc, factorization_two_pow_mul e u' hu']
   have hS₀card : Nat.card S₀ = 2 ^ e := by
     rw [hS₀, Subgroup.card_map_of_injective K₀.subtype_injective]
     exact hPcard

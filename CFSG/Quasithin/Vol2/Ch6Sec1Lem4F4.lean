@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2DihedralProje
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F2
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F3
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusIn
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,24 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.GorensteinWalter CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
 section
-
-theorem mem_normalizer_zpowers_of_conj614 {G : Type*} [Group G] {r y : G}
-    (h1 : r * y * r⁻¹ ∈ Subgroup.zpowers y) (h2 : r⁻¹ * y * r ∈ Subgroup.zpowers y) :
-    r ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 k
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have e : h = (r⁻¹ * y * r⁻¹⁻¹) ^ k := by
-      rw [conj_zpow, hk]
-      group
-    rw [e]
-    exact Subgroup.zpow_mem _ (by simpa using h2) k
 
 variable {F : Type*} [Field F] [Finite F]
 
@@ -317,23 +301,6 @@ theorem map_pGammaL2EquivMulAut614 (hK : IsOddPrimePower (Nat.card F))
     rw [← hΨ s, MulEquiv.symm_apply_apply]
     rfl
 
-theorem mulAut_congr_conj614 {S P : Type*} [Group S] [Group P] (ϕ : S ≃* P) (s : S) :
-    MulAut.congr ϕ (MulAut.conj s) = MulAut.conj (ϕ s) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem map_mulAut_congr614 {S P : Type*} [Group S] [Group P] (ϕ : S ≃* P) :
-    ((MulAut.conj : S →* MulAut S).range).map (MulAut.congr ϕ).toMonoidHom =
-      (MulAut.conj : P →* MulAut P).range := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨s, rfl⟩, rfl⟩
-    exact ⟨ϕ s, (mulAut_congr_conj614 ϕ s).symm⟩
-  · rintro ⟨q, rfl⟩
-    refine ⟨MulAut.conj (ϕ.symm q), ⟨ϕ.symm q, rfl⟩, ?_⟩
-    show MulAut.congr ϕ (MulAut.conj (ϕ.symm q)) = _
-    rw [mulAut_congr_conj614, MulEquiv.apply_symm_apply]
-
 theorem center_eq_bot_of_mulEquiv_psl2_614 {S : Type*} [Group S] (ϕ : S ≃* PSL2 F) :
     Subgroup.center S = ⊥ := by
   rw [eq_bot_iff]
@@ -410,7 +377,7 @@ theorem kg614FusionL2_of_field (hfield : KG614FusionL2Field) : KG614FusionL2 := 
       pGammaL2PSLRange F := by
     have e : Ψ.toMonoidHom = (pGammaL2EquivMulAut614 F hKo hcard hFcard).symm.toMonoidHom.comp
         (MulAut.congr ϕ).toMonoidHom := rfl
-    rw [e, ← Subgroup.map_map, map_mulAut_congr614, map_pGammaL2EquivMulAut614]
+    rw [e, ← Subgroup.map_map, StandardType.range_conj_map_congr, map_pGammaL2EquivMulAut614]
   have : Finite (MulAut (ModO2 K)) :=
     Finite.of_injective (fun f : MulAut (ModO2 K) => (f : ModO2 K → ModO2 K))
       DFunLike.coe_injective

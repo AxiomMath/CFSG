@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 import CFSG.LocalAnalysis.SteinbergCAOddResidualOrderFacts
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4CubeReturn
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -76,7 +77,7 @@ theorem d4_exists_datum_isPComponent
       (units_map_entrywiseHom_diagramMap (t := TwistTag.D4) (iterateFrobenius k p e))
       (diagramMap_pow_order TwistTag.D4 k)
   have hMG : M ≤ adjointGroup TwistTag.D4.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMFle : fixedPointsIn M F ≤ fixedPointsIn (adjointGroup TwistTag.D4.tag k) F :=
     inf_le_inf_right _ hMG
   have hMFfin : Finite (fixedPointsIn M F) :=
@@ -242,7 +243,7 @@ theorem triality_odd_inner_fixed_no_even_simple
     (by rw [hF, ← pow_mul, mul_comm])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨-, -, -, -, -, -, hder⟩ := odd_diagram_Frobenius_fixed_derived_root_group TwistTag.D4
     hp hf hodd F hF σ.toRingHom hσ (AlgebraicClosure F) (iterateFrobenius (AlgebraicClosure F) p f)
     (fun c => iterateFrobenius_def p f c)
@@ -339,7 +340,7 @@ theorem triality_odd_inner_fixed_no_even_simple
     refine ⟨?_, hsub⟩
     have : IsSimpleGroup (J₀.subgroupOf D.totalFixedGroup) :=
       (Subgroup.subgroupOfEquivOfLe hJ₀X).isSimpleGroup
-    exact isQuasisimple_of_isSimpleGroup (by
+    exact RankThreeTheoremC.zja_isQuasisimple_of_simple (by
       obtain ⟨a, b, hab⟩ := hJ₀nab
       refine ⟨(Subgroup.subgroupOfEquivOfLe hJ₀X).symm a,
         (Subgroup.subgroupOfEquivOfLe hJ₀X).symm b, fun h' => hab ?_⟩
@@ -351,7 +352,7 @@ theorem triality_odd_inner_fixed_no_even_simple
       adjointGroup TwistTag.D4.tag (AlgebraicClosure F)) ∈ J₀ := by
     rw [hJ₀eq]
     exact (D.withOrbit J').mk_mem_orbitGroupC hdmem
-  have hZ := center_eq_bot_of_isSimpleGroup hJ₀nab
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hJ₀nab
   have hdZ : (⟨_, hdJ⟩ : J₀) ∈ Subgroup.center J₀ := by
     rw [Subgroup.mem_center_iff]
     intro y

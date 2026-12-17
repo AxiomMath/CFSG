@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSL
+import CFSG.Mathlib.RingTheory.ZMod.Torsion
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -14,15 +16,11 @@ section Galois
 
 variable {K : Type} [Field K] [Finite K] {g : K[X]} [Fact (Irreducible g)] {p : ℕ}
 
-theorem finite_adjoinRoot : Finite (AdjoinRoot g) :=
-  have : Module.Finite K (AdjoinRoot g) := (rootPB g).finite
-  Module.finite_of_finite K
-
 theorem exists_galExp_of_aeval [Fact p.Prime] (hζ : AdjoinRoot.root g ^ p = 1)
     (hprim : IsPrimitiveRoot (AdjoinRoot.root g) p) {a b : ZMod p} (hb : b ≠ 0)
     (h : aeval (AdjoinRoot.root g ^ a.val) (minpoly K (AdjoinRoot.root g ^ b.val)) = 0) :
     ∃ u : (ZMod p)ˣ, u ∈ galExp g hζ ∧ a = u * b := by
-  have : Finite (AdjoinRoot g) := finite_adjoinRoot
+  have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   have : Module.Finite K (AdjoinRoot g) := (rootPB g).finite
   set ζ := AdjoinRoot.root g with hζdef
   have hint : IsIntegral K (ζ ^ b.val) := Algebra.IsIntegral.isIntegral _
@@ -71,7 +69,7 @@ theorem eq_zero_of_intertwine {a b : ZMod p} (hb : b ≠ 0)
     (hab : ∀ u ∈ galExp g hζ, a ≠ u * b) {f : AdjoinRoot g →ₗ[K] AdjoinRoot g}
     (hf : ∀ x, f (AdjoinRoot.root g ^ b.val * x) = AdjoinRoot.root g ^ a.val * f x) :
     f = 0 := by
-  have : Finite (AdjoinRoot g) := finite_adjoinRoot
+  have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   have : Module.Finite K (AdjoinRoot g) := (rootPB g).finite
   have hint : IsIntegral K (AdjoinRoot.root g ^ b.val) := Algebra.IsIntegral.isIntegral _
   have hne : aeval (AdjoinRoot.root g ^ a.val) (minpoly K (AdjoinRoot.root g ^ b.val)) ≠ 0 := by
@@ -115,12 +113,12 @@ variable {K : Type} [Field K] (g : K[X]) [Fact (Irreducible g)] {n s r : ℕ}
 theorem frameCoords_frameForm (u : Matrix (Fin n) (Fin n) K)
     (x : (Fin s → AdjoinRoot g) × (Fin r → K)) :
     frameCoords g ε (frameForm g ε u x) = u *ᵥ frameCoords g ε x := by
-  simp [frameForm, Matrix.toLin'_apply]
+  simp [frameForm, Matrix.toLin'_apply']
 
 theorem frameForm_apply (u : Matrix (Fin n) (Fin n) K)
     (x : (Fin s → AdjoinRoot g) × (Fin r → K)) :
     frameForm g ε u x = (frameCoords g ε).symm (u *ᵥ frameCoords g ε x) := by
-  simp [frameForm, Matrix.toLin'_apply]
+  simp [frameForm, Matrix.toLin'_apply']
 
 theorem frameForm_mul (u v : Matrix (Fin n) (Fin n) K) :
     frameForm g ε (u * v) = frameForm g ε u ∘ₗ frameForm g ε v := by
@@ -139,7 +137,7 @@ theorem frameForm_injective : Function.Injective (frameForm g ε) := by
   obtain ⟨x, rfl⟩ := (frameCoords g ε).surjective w
   have h1 := congrArg (fun φ => frameCoords g ε (φ x)) h
   simp only [frameCoords_frameForm] at h1
-  simpa [Matrix.toLin'_apply] using h1
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h1
 
 @[expose] noncomputable def torusAct (k : Fin s → ℕ) (x : (Fin s → AdjoinRoot g) × (Fin r → K)) :
     (Fin s → AdjoinRoot g) × (Fin r → K) :=
@@ -170,12 +168,6 @@ variable {K : Type} [Field K] [Finite K] {g : K[X]} [Fact (Irreducible g)] {s r 
 
 variable {hζ} (hprim : IsPrimitiveRoot (AdjoinRoot.root g) p)
 include hprim
-
-omit [Finite K] in
-theorem root_pow_val_ne_one {b : ZMod p} (hb : b ≠ 0) : AdjoinRoot.root g ^ b.val ≠ 1 := by
-  rw [Ne, hprim.pow_eq_one_iff_dvd]
-  intro h
-  exact hb (by rw [← ZMod.natCast_zmod_val b, (ZMod.natCast_eq_zero_iff _ _).mpr h])
 
 omit [Finite K] in
 theorem torusAct_eq_self_iff {β : Fin s → ZMod p} {x : (Fin s → AdjoinRoot g) × (Fin r → K)} :
@@ -261,7 +253,7 @@ variable {K : Type} [Field K] (g : K[X]) [Fact (Irreducible g)] {n s r : ℕ}
 theorem blockAct_apply (M : Matrix (Fin s) (Fin s) (AdjoinRoot g))
     (x : (Fin s → AdjoinRoot g) × (Fin r → K)) :
     blockAct (r := r) g M x = (M *ᵥ x.1, x.2) := by
-  simp [blockAct, Matrix.toLin'_apply]
+  simp [blockAct, Matrix.toLin'_apply']
 
 @[expose] noncomputable def thetaMat (M : Matrix (Fin s) (Fin s) (AdjoinRoot g)) :
     Matrix (Fin n) (Fin n) K :=
@@ -291,7 +283,7 @@ theorem det_thetaMat (M : Matrix (Fin s) (Fin s) (AdjoinRoot g)) :
     (thetaMat g ε M).det = Algebra.norm K M.det := by
   have : Module.Finite K (AdjoinRoot g) := (rootPB g).finite
   rw [thetaMat, LinearMap.det_toMatrix', LinearMap.det_conj, blockAct, LinearMap.det_prodMap,
-    LinearMap.det_id, mul_one, LinearMap.det_restrictScalars, LinearMap.det_toLin']
+    LinearMap.det_id, mul_one, LinearMap.det_restrictScalars, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 @[expose] noncomputable def theta :
     Matrix.SpecialLinearGroup (Fin s) (AdjoinRoot g) →* Matrix.SpecialLinearGroup (Fin n) K where
@@ -312,7 +304,7 @@ theorem theta_injective : Function.Injective (theta g ε) := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun y => ?_
   have h2 := congrArg (fun φ => (φ (y, (0 : Fin r → K))).1) h1
-  simpa [blockAct_apply, Matrix.toLin'_apply] using h2
+  simpa [blockAct_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
 
 theorem thetaMat_diagonal (k : Fin s → ℕ) :
     thetaMat g ε (Matrix.diagonal fun i => AdjoinRoot.root g ^ k i) =

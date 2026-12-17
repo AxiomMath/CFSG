@@ -2,24 +2,15 @@ module
 
 public import CFSG.GH74.GLS.C3.Prop121.GW56
 public import CFSG.GH74.GLS.IVK.L2.Involutions
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Prop121
 
 open Subgroup CFSG.GorensteinWalter CFSG.GH74.GLS.IVK
-
-theorem card_centralizer_subgroup_dvd {X : Type*} [Group X] [Finite X] (L : Subgroup X) (a : L) :
-    Nat.card (Subgroup.centralizer ({a} : Set L)) ∣
-      Nat.card (Subgroup.centralizer ({(a : X)} : Set X)) := by
-  classical
-  have hle : (Subgroup.centralizer ({a} : Set L)).map L.subtype ≤
-      Subgroup.centralizer ({(a : X)} : Set X) := by
-    rintro _ ⟨c, hc, rfl⟩
-    have hc' : c * a = a * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-    exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val hc')
-  have h1 := Subgroup.card_dvd_of_le hle
-  rwa [Subgroup.card_map_of_injective L.subtype_injective] at h1
 
 section PGL2
 
@@ -53,7 +44,7 @@ theorem hone_of_three_free
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eK⟩ := hK
-  have hKcard : Nat.card K = 60 := (Nat.card_congr eK.toEquiv).trans gw56_card_alt_five
+  have hKcard : Nat.card K = 60 := (Nat.card_congr eK.toEquiv).trans card_alternatingGroup_fin_five
   have hnot2 : ¬ IsPGroup 2 X :=
     gw56_not_isPGroup_two (K := K) (by rw [hKcard]; norm_num)
   have hdih : HasDihedralSylowTwo X := fun S => by
@@ -67,12 +58,12 @@ theorem hone_of_three_free
     let f : X ≃* alternatingGroup (Fin 7) := eQ.symm.trans h7
     have hfz : orderOf (f z) = 2 := by rw [MulEquiv.orderOf_eq, hz]
     obtain ⟨g, hg⟩ := aSeven_involutions_conjugate (f z) a7t
-      (CFSG.Quasithin.I4.isInvolution_of_orderOf_eq_two hfz) a7t_involution
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hfz) a7t_involution
     have h24 : Nat.card (Subgroup.centralizer ({z} : Set X)) = 24 := by
       symm
       rw [← a7t_centralizer_card, ← hg]
       change Nat.card (Subgroup.centralizer {(MulAut.conj g) (f z)}) = _
-      rw [CFSG.Quasithin.I4.card_centralizer_map, CFSG.Quasithin.I4.card_centralizer_map]
+      rw [card_centralizer_map_equiv, card_centralizer_map_equiv]
     rw [hC] at h24
     exact absurd h24 (by norm_num)
   · obtain ⟨p, f, hp, hpodd, hf, hFcard⟩ := hF
@@ -86,7 +77,7 @@ theorem hone_of_three_free
       exact hLodd
     let eL : L' ≃* L := (L.equivMapOfInjective eQ.toMonoidHom eQ.injective).symm
     have hinvIn : ∀ u : X, orderOf u = 2 → u ∈ L' := fun u hu =>
-      CFSG.Quasithin.I4.mem_of_odd_index hL'odd (k := 1) (by rw [pow_one, hu])
+      mem_of_odd_index hL'odd (k := 1) (by rw [pow_one, hu])
     have hzL : z ∈ L' := hinvIn z hz
     rcases hLmodel with hPSL | hPGL
     · obtain ⟨ePSL⟩ := hPSL
@@ -183,7 +174,7 @@ theorem hone_of_three_free
       have hcm : Nat.card (Subgroup.centralizer ({eP ⟨z, hzL⟩} : Set (PGL2 F))) = 2 * m := by
         rw [Nat.card_congr eCm.toEquiv, DihedralGroup.nat_card]
       have hdvdz : 2 * m ∣ 8 := by
-        have h1 := CFSG.Quasithin.I4.card_centralizer_map eP ⟨z, hzL⟩
+        have h1 := card_centralizer_map_equiv eP ⟨z, hzL⟩
         have h2 := card_centralizer_subgroup_dvd L' ⟨z, hzL⟩
         rw [← h1, hcm] at h2
         rwa [hC] at h2
@@ -207,7 +198,7 @@ theorem hone_of_three_free
         have h2 : orderOf (eP w) = orderOf w := MulEquiv.orderOf_eq eP w
         rw [h1, ← h2, hAw, hA]
       have hwdvd := card_centralizer_subgroup_dvd L' w
-      have h1 := CFSG.Quasithin.I4.card_centralizer_map eP w
+      have h1 := card_centralizer_map_equiv eP w
       rw [hAw, hcm'] at h1
       have hm'6 : m' = 6 := by omega
       rw [← h1, hm'6] at hwdvd

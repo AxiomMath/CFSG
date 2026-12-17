@@ -9,20 +9,6 @@ namespace CFSG.AGLEmbeddingD2
 
 open CFSG.Blueprint CFSG.Monster.Generated
 
-theorem eq_of_sq_dvd_monsterOrder {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ^ 2 ∣ CFSG.Open.monsterOrder) : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 := by
-  have hN : CFSG.Open.monsterOrder ≠ 0 := by norm_num [CFSG.Open.monsterOrder]
-  have hmem : p ∈ CFSG.Open.monsterOrder.primeFactors :=
-    Nat.mem_primeFactors.2 ⟨hp, (dvd_pow_self p two_ne_zero).trans h, hN⟩
-  clear hN
-  norm_num [CFSG.Open.monsterOrder, Nat.primeFactors, Nat.primeFactorsList] at hmem
-  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl
-  all_goals first
-    | exact absurd rfl hp2
-    | (exfalso; norm_num [CFSG.Open.monsterOrder] at h; done)
-    | simp
-
 section Rest
 
 theorem d2IndexDatum_M_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h3 : p ≠ 3) (h5 : p ≠ 5)
@@ -33,7 +19,7 @@ theorem d2IndexDatum_M_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h3 : p �
     exact hp.not_dvd_one
   · obtain ⟨ε⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple e
     rw [Nat.card_congr ε.toEquiv, CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder] at hsq
-    rcases eq_of_sq_dvd_monsterOrder hp hp2 hsq with h | h | h | h | h <;> contradiction
+    rcases AGLEmbedding.MonsterRows.prime_eq_of_sq_dvd_monsterOrder hp hp2 hsq with h | h | h | h | h <;> contradiction
 
 theorem d2FreeCaseAt_M_of_ne :
     D2FreeCaseAt (.sporadic .M) fun p => p ≠ 3 ∧ p ≠ 5 ∧ p ≠ 7 ∧ p ≠ 11 ∧ p ≠ 13 :=

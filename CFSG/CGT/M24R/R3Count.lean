@@ -11,7 +11,7 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
 /-- The group `N0 = PG 10 relsN8Ten` is finite, by the coset table certificate 21192. It is
 recorded as a global instance so that finiteness never has to be assumed locally. -/
-instance R3Count_finiteN0 : Finite N0 := CFSG.CGT.M24R.finite_pg_relsN8Ten
+instance R3Count_finiteN0 : Finite N0 := CFSG.CGT.M24R.N8Iso_finitePG10RelsN8Ten
 
 theorem card_mul_card_centralizer_le {H : Type*} [Group H] [Finite H] {k m : ℕ} (y : Fin k → H)
     (z : Fin m → H)

@@ -104,8 +104,8 @@ theorem commute_of_le_normalizer {B : Subgroup G} (hBc : ∀ x ∈ B, ∀ y ∈ 
         apply hh
         have hle' : B ≤ conjSubgroup h⁻¹ B := h0.symm.le.trans inf_le_right
         have heq : conjSubgroup h⁻¹ B = B := (Subgroup.eq_of_le_of_card_ge hle'
-          (card_conjSubgroup h⁻¹ B).le).symm
-        have := conjSubgroup_eq_self_iff.mp heq
+          (Stroth80.natCard_conjSubgroup h⁻¹ B).le).symm
+        have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
         simpa using (Subgroup.normalizer _).inv_mem this
   have hs : Setup B ⊤ B (B ⊔ conjSubgroup g B) :=
     { tight := htight

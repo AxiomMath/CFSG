@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExclNB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,22 +61,6 @@ end Lev
 
 section Generation
 
-theorem commutator_mul_central_left {H : Type*} [Group H] {c : H} (hc : c ∈ Subgroup.center H)
-    (g h : H) : ⁅g * c, h⁆ = ⁅g, h⁆ := by
-  have h1 : c * h * c⁻¹ = h := by
-    rw [(Subgroup.mem_center_iff.1 hc h).symm.symm.symm, mul_inv_cancel_right]
-  calc ⁅g * c, h⁆ = g * (c * h * c⁻¹) * g⁻¹ * h⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = ⁅g, h⁆ := by rw [h1]; rfl
-
-theorem commutator_mul_central_right {H : Type*} [Group H] {c : H} (hc : c ∈ Subgroup.center H)
-    (g h : H) : ⁅g, h * c⁆ = ⁅g, h⁆ := by
-  have h1 : c * g⁻¹ * c⁻¹ = g⁻¹ := by
-    rw [(Subgroup.mem_center_iff.1 hc g⁻¹).symm.symm.symm, mul_inv_cancel_right]
-  calc ⁅g, h * c⁆ = g * h * (c * g⁻¹ * c⁻¹) * h⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = ⁅g, h⁆ := by rw [h1]; rfl
-
 theorem eq_top_of_sup_center {H : Type*} [Group H]
     (hH : ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ = ⊤) {B K : Subgroup H}
     (hK : K ≤ Subgroup.center H) (h : B ⊔ K = ⊤) : B = ⊤ := by
@@ -85,7 +71,7 @@ theorem eq_top_of_sup_center {H : Type*} [Group H]
   have hy : y ∈ B ⊔ K := h ▸ Subgroup.mem_top y
   obtain ⟨b, hb, k, hk, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
   obtain ⟨b', hb', k', hk', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hy
-  rw [commutator_mul_central_left (hK hk), commutator_mul_central_right (hK hk'),
+  rw [CFSG.commutatorElement_mul_center_left (hK hk), commutator_mul_central_right (hK hk'),
     commutatorElement_def]
   exact B.mul_mem (B.mul_mem (B.mul_mem hb hb') (B.inv_mem hb)) (B.inv_mem hb')
 
@@ -153,7 +139,7 @@ theorem not_blockIrred_lev {ρ : Γ →* Y} (hρ : Function.Surjective ρ)
   · exact fun x hx => hch hx.2
   · intro x hxQ
     exact (mem_ker_levHom hρ _).2 (MonoidHom.mem_ker.1 (hQ hxQ))
-  · exact charTwo_iff_internal.1 (hP.charTwo j)
+  · exact F6.charTwo_iff_centralizer_le.1 (hP.charTwo j)
   · exact hP.not_isSolvable_perfectCore j
 
 end Main

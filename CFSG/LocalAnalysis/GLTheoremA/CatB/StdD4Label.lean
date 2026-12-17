@@ -56,6 +56,7 @@ public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -68,7 +69,7 @@ theorem lieModel_omegaPlus_four_two {X : Type} [Group X]
     CFSG.Blueprint.LieModel X .POmegaPlus 4 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isD4two hcat
   have hm := CFSG.Models.lieModel_D 4 q hv e
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two (s := 1)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1)
     (by norm_num) (hq.trans (by norm_num))
   rw [h1, h2] at hm
   exact hm.toBlueprint (by decide)

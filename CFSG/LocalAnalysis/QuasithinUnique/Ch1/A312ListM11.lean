@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM11Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLatAlt
 public import Certificates.Certificate4084
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -112,17 +117,17 @@ theorem a312For_M11_closure (hq : CFSG.IsQuasisimple ↥Mgrp) : A312For ↥Mgrp 
     have hcomm : ⁅Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[1]},
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[1]}⁆ ≤
           Subgroup.closure {g | g ∈ aGens} :=
-      commutator_le_of_card_eq_two_mul hAL (by rw [hcardj, hAcard])
+      commutator_le_of_card_two_mul hAL (by rw [hcardj, hAcard])
     have hAM : Subgroup.closure {g | g ∈ aGens} ≤ Mgrp := hAL.trans hLM
-    have hsimple := Seven.alt6_simple
+    have hsimple := isSimpleGroup_alt6
     have hperf : ⁅Subgroup.closure {g | g ∈ aGens}, Subgroup.closure {g | g ∈ aGens}⁆ =
         Subgroup.closure {g | g ∈ aGens} :=
-      Seven.perfect_of_equiv_simple Seven.alt6_nonabelian eA
+      perfect_of_equiv_simple LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian eA
     have hpc := perfectCore_subgroupOf_eq (M := Mgrp) hAL hLM hcomm hperf
     rw [← hPL] at hpc
     let eN : ↥(perfectCore (B ⊔ Ugrp)) ≃* alternatingGroup (Fin 6) :=
       (MulEquiv.subgroupCongr hpc).trans ((Subgroup.subgroupOfEquivOfLe hAM).trans eA)
-    obtain ⟨eB⟩ := Seven.lFamily_equiv_of_perfectCore_equiv hB Seven.alt6_nonabelian eN
+    obtain ⟨eB⟩ := Seven.lFamily_equiv_of_perfectCore_equiv hB LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian eN
     iterate 9 right
     left
     refine ⟨⟨eB⟩, ⟨?_⟩⟩

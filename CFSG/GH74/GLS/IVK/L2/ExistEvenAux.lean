@@ -14,8 +14,6 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -106,7 +104,7 @@ theorem exists_fourSubgroup_centralizer (hF : L2Field F) (σ : F ≃+* F) :
     Finite.of_surjective (Matrix.ProjGenLinGroup.mk : GL (Fin 2) ↥(fixedField σ) →* PGL2 ↥(fixedField σ))
       Matrix.ProjGenLinGroup.mk_surjective
   have hdih : HasDihedralSylowTwo (PGL2 ↥(fixedField σ)) :=
-    pgl2_odd_hasDihedralSylowTwo_model _ (isOddPrimePower_of_odd_card hodd)
+    pgl2_odd_hasDihedralSylowTwo_model _ (ABGLocalTools.isOddPrimePower_card hodd)
   have hdihC := hasDihedralSylowTwo_of_equiv (centralizerEquivPGL e σ).symm hdih
   obtain ⟨S⟩ : Nonempty (Sylow 2 ↥(centralizer ({fieldAutHom e σ} : Set (MulAut K)) ⊓ innDiagSub e)) :=
     Sylow.nonempty
@@ -126,10 +124,6 @@ theorem exists_fourSubgroup_centralizer (hF : L2Field F) (σ : F ≃+* F) :
 end FourGroup
 
 section Arith
-
-theorem padicValNat_two_of_odd {x : ℕ} (hx : Odd x) : padicValNat 2 x = 0 := by
-  rw [Nat.padicValNat_def]
-  exact multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat
 
 end Arith
 

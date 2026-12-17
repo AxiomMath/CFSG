@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDB5eTor
 import CFSG.ClassicalInvolution.Balance.StrongPowSuMain
 public import CFSG.ClassicalInvolution.SmallCases.NDB2Alpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,24 +16,6 @@ open CFSG.Open CFSG.ComponentClassification CFSG.ClassicalInvolution
 open scoped MatrixGroups
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-
-theorem closure_pair_comm {K : Type*} [Group K] {x₁ x₂ : K} (h : x₁ * x₂ = x₂ * x₁) :
-    ∀ u ∈ Subgroup.closure ({x₁, x₂} : Set K), ∀ v ∈ Subgroup.closure ({x₁, x₂} : Set K),
-      u * v = v * u := by
-  set S : Set K := {x₁, x₂} with hS
-  have hSS : S ⊆ Subgroup.centralizer S := by
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    simp only [hS, Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    exacts [rfl, h.symm, h, rfl]
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := (Subgroup.closure_le _).mpr hSS
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.centralizer S : Set K) :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr fun g hg =>
-      ((Subgroup.mem_centralizer_iff.mp hg) x hx).symm
-  intro u hu v hv
-  exact ((Subgroup.mem_centralizer_iff.mp (h2 hu)) v (h1 hv)).symm
 
 theorem alpha_toral (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {z₁ z₂ s : G}
     (hA : IsElemAbelian 2 (Subgroup.closure ({z₁, z₂, s} : Set G)))
@@ -123,7 +106,7 @@ theorem alpha_toral (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {z₁ z₂ s : G}
         _ = ψ (x * x') * y * (ψ (x * x'))⁻¹ := by rw [map_mul]; group
     | inv a ha iha =>
       intro haC
-      have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (Lemma52Proof.mul_self_eq_one_of_mem hA ha)
+      have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA ha)
       have e : (⟨a⁻¹, haC⟩ : Cs) = ⟨a, hBC ha⟩ := Subtype.ext hai
       rw [e]
       exact iha (hBC ha)

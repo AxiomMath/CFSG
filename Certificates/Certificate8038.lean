@@ -30,9 +30,9 @@ theorem gens2 : ∀ i < 2, permOfArr 4060 ruThreeArrs[i]! ∈ ruP := by
   intro i hi
   interval_cases i
   · rw [arr0]
-    exact ruA0_mem
+    exact CFSG.EvenSporadicStandard.Induction.TMemRu.tmA0_mem
   · rw [arr1]
-    exact ruA1_mem
+    exact CFSG.EvenSporadicStandard.Induction.TMemRu.tmA1_mem
 
 theorem memU : gw uW ∈ ruP := sgnProd_mem (m := 2) gens2 uW (by decide +kernel)
 
@@ -53,7 +53,7 @@ theorem lW : lettersK 11 wW = true := by decide +kernel
 theorem core : core8038 (wv uW) (wv hW) (wv hWI) (wv wW) = true := by
   have h := ok8038
   unfold run8038 at h
-  simp only [sB] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 theorem seven_dvd_one : 7 ∣ {p : Fin 4060 | (1 : Equiv.Perm (Fin 4060)) p = p}.ncard := by

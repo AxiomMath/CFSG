@@ -146,7 +146,7 @@ theorem eq_centralizer_mul_pPrimeCore_of_base_order_two (hn : 2 ≤ n)
     (modelCenter S e) (modelCenter_le_sylow S e) hAC
     (fun c hc g hg => modelCenter_isolated_of_base_order_two hn S e hcard hc g hg)
   obtain ⟨r, hr, c, hc, rfl⟩ := hfac g
-  rw [weakClosure_oddCore_eq_pPrimeCore] at hr
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hr
   refine ⟨c, ?_, c⁻¹ * r * c, ?_, by group⟩
   · rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp hc z hz).symm

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAS44McLInputs
 public import CFSG.Sporadic.Recognition.LyonsAS44Count
 public import CFSG.Sporadic.Recognition.McLASThreeLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,53 +16,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 section Counting
 
 variable {M : Type*} [Group M] [Finite M]
-
-theorem card_le_mul_card_centralizer (N : Subgroup M) (x : M) (T : Finset M)
-    (hT : ∀ n ∈ N, n * x * n⁻¹ ∈ T) :
-    Nat.card N ≤ T.card * Nat.card ↥(N ⊓ centralizer ({x} : Set M)) := by
-  classical
-  set C : Subgroup M := N ⊓ centralizer ({x} : Set M) with hC
-  have hCN : C ≤ N := inf_le_left
-  set C' : Subgroup ↥N := C.subgroupOf N with hC'
-  have hmemC : ∀ n : ↥N, n ∈ C' ↔ (n : M) * x = x * (n : M) := by
-    intro n
-    rw [hC', mem_subgroupOf, hC, mem_inf, mem_centralizer_singleton_iff]
-    exact ⟨fun h => h.2, fun h => ⟨n.2, h⟩⟩
-  let F : ↥N ⧸ C' → M :=
-    Quotient.lift (fun n : ↥N => (n : M) * x * (n : M)⁻¹) (by
-      intro n n' h
-      have h' : n⁻¹ * n' ∈ C' := QuotientGroup.leftRel_apply.1 h
-      have hc := (hmemC _).1 h'
-      have hc' : (n : M)⁻¹ * (n' : M) * x = x * ((n : M)⁻¹ * (n' : M)) := by simpa using hc
-      calc (n : M) * x * (n : M)⁻¹
-          = (n : M) * (x * ((n : M)⁻¹ * (n' : M))) * (n' : M)⁻¹ := by group
-        _ = (n : M) * ((n : M)⁻¹ * (n' : M) * x) * (n' : M)⁻¹ := by rw [hc']
-        _ = (n' : M) * x * (n' : M)⁻¹ := by group)
-  have hFinj : Function.Injective F := by
-    intro q q' h
-    induction q using QuotientGroup.induction_on with
-    | H n =>
-      induction q' using QuotientGroup.induction_on with
-      | H n' =>
-        apply QuotientGroup.eq.2
-        rw [hmemC]
-        change (n : M) * x * (n : M)⁻¹ = (n' : M) * x * (n' : M)⁻¹ at h
-        calc (n : M)⁻¹ * (n' : M) * x
-            = (n : M)⁻¹ * ((n' : M) * x * (n' : M)⁻¹) * (n' : M) := by group
-          _ = (n : M)⁻¹ * ((n : M) * x * (n : M)⁻¹) * (n' : M) := by rw [h]
-          _ = x * ((n : M)⁻¹ * (n' : M)) := by group
-          _ = _ := by simp
-  have hindex : Nat.card (↥N ⧸ C') ≤ T.card := by
-    let g : (↥N ⧸ C') → T := fun q => ⟨F q, by
-      induction q using QuotientGroup.induction_on with
-      | H n => exact hT n n.2⟩
-    have hg : Function.Injective g := fun q q' h => hFinj (congrArg Subtype.val h)
-    have := Nat.card_le_card_of_injective g hg
-    simpa using this
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup C'
-  rw [hC', Nat.card_congr (subgroupOfEquivOfLe hCN).toEquiv] at h1
-  rw [h1]
-  exact Nat.mul_le_mul_right _ hindex
 
 theorem ten_mul_card_inf_normalizer_le (H A : Subgroup M) (c : Fin 10 → M) (hc : ∀ i, c i ∈ H)
     (hne : ∀ i j, i ≠ j → (c j)⁻¹ * c i ∉ normalizer (A : Set M)) :
@@ -112,7 +66,7 @@ theorem nrmY_facts
     exact ⟨hr, Rep.inv_of_invOK hr hi, hmA, hmC⟩
   have hY0 : Yp 0 = three₁ := by
     have hr := (hrepY 0).1
-    exact (tblEq_iff_eq hr hx).1 h0
+    exact (KS.Tbl.tblEq_iff_eq hr hx).1 h0
   refine ⟨hY0, fun i => ⟨(hrepY i).1, (hrepY i).2.1⟩, fun i => ?_, fun i => ?_, ?_, ?_⟩
   · exact hA.enum.mem_of_memT (hrepY i).1 (hrepY i).2.2.1
   · exact (hclass _ _ (hrepY i).1).1 (hrepY i).2.2.2
@@ -124,10 +78,10 @@ theorem nrmY_facts
       simpa using fun h => hne (Fin.ext h)
     rw [hne', Bool.false_or, Bool.and_eq_true, Bool.not_eq_true', Bool.not_eq_true'] at h2
     rcases hij with hij | hij
-    · have := (tblEq_iff_eq (hrepY i).1 (hrepY j).1).2 hij
+    · have := (KS.Tbl.tblEq_iff_eq (hrepY i).1 (hrepY j).1).2 hij
       rw [h2.1] at this
       exact Bool.false_ne_true this
-    · have := (tblEq_iff_eq (hrepY i).1 (hrepY j).2.1).2 hij
+    · have := (KS.Tbl.tblEq_iff_eq (hrepY i).1 (hrepY j).2.1).2 hij
       rw [h2.2] at this
       exact Bool.false_ne_true this
   · intro z hz hzc
@@ -142,8 +96,8 @@ theorem nrmY_facts
     rw [getElem!_pos nrmY j hj] at hrj
     simp only [Bool.or_eq_true] at hjeq
     rcases hjeq with hjeq | hjeq
-    · exact Or.inl ((tblEq_iff_eq hkrep hrj.1).1 hjeq)
-    · exact Or.inr ((tblEq_iff_eq hkrep hrj.2.1).1 hjeq)
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq hkrep hrj.1).1 hjeq)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq hkrep hrj.2.1).1 hjeq)
 
 theorem nrmPt_le (z : Table) : nrmPt z ≤ 10 := by
   unfold nrmPt
@@ -174,11 +128,6 @@ theorem ap_nrmAct (n : Table) (i : Fin 10) :
   unfold nrmAct
   rw [ap_ofFn _ i.isLt, UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (lt_of_le_of_lt (nrmPt_le _) (by norm_num))
-
-theorem rep_apply {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (h : Rep n T g) (i : Fin n) :
-    ap T i.val = (g i).val := by
-  rw [h i.val i.isLt, idx_of_lt g i.isLt]
-  rfl
 
 noncomputable def Np (j : Fin 2) : Equiv.Perm (Fin 275) := tp 275 nrmN[j.val]!
 
@@ -215,7 +164,7 @@ theorem nrmN_facts
   have hriN : Rep 275 (invT 275 nrmN[j.val]!) (Np j)⁻¹ := Rep.inv_of_invOK hrN hi
   have hmP : Np j ∈ mclP := (hD.sift _ _ hrN).1 hs
   have hnorm : Np j ∈ normalizer (subA3 : Set (Equiv.Perm (Fin 275))) := by
-    apply mem_normalizer_closure
+    apply GroupTheory.mem_normalizer_closure
     rintro _ ⟨a, ha, rfl⟩
     have h2 := Array.all_eq_true'.1 hgen a ha
     exact hA.enum.mem_of_memT (rep_conjT hrN hriN (hA.rep a ha)) h2
@@ -233,12 +182,12 @@ theorem nrmN_facts
       exact Array.all_eq_true'.1 hWperm nrmW[j.val]! (getElem!_mem_array (by
         have : nrmW.size = 2 := by simp [nrmW, nrmN_size]
         rw [this]; exact j.isLt))
-    rw [← rep_apply hW i, nrmW_getElem, ap_nrmAct, hpp]
+    rw [← GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hW i, nrmW_getElem, ap_nrmAct, hpp]
   have hWj' : Wp j i = p := Fin.ext hWj
   rw [hWj']
   rcases hpeq with hpeq | hpeq
-  · exact Or.inl ((tblEq_iff_eq hrz (hrepY p).1).1 hpeq)
-  · exact Or.inr ((tblEq_iff_eq hrz (hrepY p).2).1 hpeq)
+  · exact Or.inl ((KS.Tbl.tblEq_iff_eq hrz (hrepY p).1).1 hpeq)
+  · exact Or.inr ((KS.Tbl.tblEq_iff_eq hrz (hrepY p).2).1 hpeq)
 
 theorem lift_closure {K : Type*} [Group K] (N : Subgroup K) (Y : Fin 10 → K)
     (gens : Set (Equiv.Perm (Fin 10)))
@@ -310,17 +259,17 @@ theorem W10_triples (ht : nrmTransCheck = true) :
   rw [getElem!_pos nrmClosure.1 k hk] at hrep
   refine ⟨c', hc', ?_, ?_, ?_⟩
   · apply Fin.ext
-    have := rep_apply hrep 0
+    have := GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hrep 0
     simp only [Fin.val_zero] at this
     rw [← this]
     exact hkeq.1.1
   · apply Fin.ext
-    have := rep_apply hrep 1
+    have := GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hrep 1
     simp only [Fin.val_one] at this
     rw [← this]
     exact hkeq.1.2
   · apply Fin.ext
-    have := rep_apply hrep 2
+    have := GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hrep 2
     simp only [Fin.val_two] at this
     rw [← this]
     exact hkeq.2

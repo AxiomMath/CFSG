@@ -11,15 +11,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem fixed_conjAut_of_commute (A : GL (Fin n) K) (g : Matrix.SpecialLinearGroup (Fin n) K)
-    (hcomm : (A : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K) =
-      (g : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K)) :
-    conjAut n K A (proj n K g) = proj n K g := by
-  rw [conjAut_proj]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation, hcomm, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
-
 theorem fixed_fieldAut_of_map_eq (σ : K ≃+* K) (g : Matrix.SpecialLinearGroup (Fin n) K)
     (hg : (g : Matrix (Fin n) (Fin n) K).map σ = (g : Matrix (Fin n) (Fin n) K)) :
     fieldAut n K σ (proj n K g) = proj n K g := by

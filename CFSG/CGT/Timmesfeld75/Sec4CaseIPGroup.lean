@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

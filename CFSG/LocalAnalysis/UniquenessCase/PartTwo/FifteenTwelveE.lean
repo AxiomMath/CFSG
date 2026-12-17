@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwelveA
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -10,35 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s15_Twelve_conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  rw [Subgroup.map_sup]
-
-omit [Finite G] in
-private theorem s15_Twelve_mem_sup_of_commute {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  constructor
-  · intro h
-    rw [Subgroup.sup_eq_closure] at h
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ h
-    · rintro w (hw | hw)
-      · exact ⟨w, hw, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, w, hw, by simp⟩
-    · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, ?_⟩
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [hcomm y₂ hy₂ z₁ hz₁]
-        _ = y₁ * z₁ * (y₂ * z₂) := by group
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, ?_⟩
-      simpa [mul_inv_rev] using (congrArg Inv.inv (hcomm y hy z hz)).symm
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact H.mul_mem_sup hy hz
 
 omit [Finite G] in
 private theorem s15_Twelve_eq_of_imgTil_eq {V₁ V : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -75,10 +47,10 @@ private theorem s15_Twelve_normalizes_of_mem_centralizer (D : Data G) (h1217 : R
     (hcomm : u * w * u⁻¹ = w) :
     u ∈ normalizer (wSub V₀ V hV L : Set G) := by
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hu_st : u ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 hV) hu
+      (s15_LP_le_normalizer_v1Sub h.hyp125 hV) hu
   have hγ : 0 < gamma15 D.M V₀ V hV L := by
     have := two_le_gamma15 D h hV hL
     omega
@@ -126,8 +98,8 @@ private theorem s15_Twelve_normalizes_of_mem_centralizer (D : Data G) (h1217 : R
         (conjSubgroup (wSub V₀ V hV L) u ⊔ v1Sub D.M V₀ V hV L) =
       imgTil (v1Sub D.M V₀ V hV L) V hV
         (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) := by
-    rw [s15_Infra_imgTil_sup_left hV hWu_le hV₁V,
-      s15_Infra_imgTil_sup_left hV hWV hV₁V]
+    rw [WeakClosure81.imgTil_sup_V₀ hV hWu_le hV₁V,
+      WeakClosure81.imgTil_sup_V₀ hV hWV hV₁V]
     exact himg
   have hF : conjSubgroup (wSub V₀ V hV L) u ⊔ v1Sub D.M V₀ V hV L =
       wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L :=
@@ -149,7 +121,7 @@ theorem s15_Twelve_inner_fixes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
   have h125 := h151.hyp125
   have hM : D.M ≤ normalizer (V : Set G) := h125.pairFacts.le_normalizer
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h125 hV
+    s15_LP_le_normalizer_v1Sub h125 hV
   have hV₁m' : conjSubgroup (v1Sub D.M V₀ V hV L) m' = v1Sub D.M V₀ V hV L :=
     s15_Infra_conjSubgroup_v1Sub h125 hV hm'
   have hFZ : fSub15 D.M V₀ V hV L Z = conjSubgroup
@@ -161,7 +133,7 @@ theorem s15_Twelve_inner_fixes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
       _ = conjSubgroup (wSub V₀ V hV L) m' ⊔
           conjSubgroup (v1Sub D.M V₀ V hV L) m' := by rw [hV₁m']
       _ = conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) m' :=
-          (s15_Twelve_conjSubgroup_sup (wSub V₀ V hV L) (v1Sub D.M V₀ V hV L) m').symm
+          (WeakClosure81.nineThree_conj_sup (wSub V₀ V hV L) (v1Sub D.M V₀ V hV L) m').symm
   set E : Subgroup G := conjSubgroup (fSub15 D.M V₀ V hV L Z) k⁻¹ with hE
   set A : Subgroup G := conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L)
       (m' * k⁻¹ * m⁻¹) with hA
@@ -181,7 +153,7 @@ theorem s15_Twelve_inner_fixes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
       _ = D.M := s15_Tools_conjSubgroup_M D (D.M.inv_mem hm)
   have hA2 : IsPGroup 2 A := by
     have hWV₁ : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-      sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+      sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
     have hAle : A ≤ conjSubgroup V (m' * k⁻¹ * m⁻¹) := by
       rw [hA]
       exact E3.conjSubgroup_mono_left (m' * k⁻¹ * m⁻¹) hWV₁
@@ -256,7 +228,7 @@ theorem s15_Twelve_inner_fixes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
     fun x hx u hu => (mem_stabSub.1 (hstab hx) u).mpr hu
   obtain ⟨q, hqU, hq1, hqfix⟩ := s15_Lin_exists_ne_one_mem_fixV
     (s15_LP_isPGroup_barSub hV hE₀_2)
-    (s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV) hW0 hPU
+    (s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV) hW0 hPU
   have hqfixc : q ∈ wStar D.M V₀ V hV L ⊓
       fixV (barSub (v1Sub D.M V₀ V hV L) V hV
         (A ⊓ normalizer (wSub V₀ V hV L : Set G))) := ⟨hqU, hqfix⟩
@@ -326,7 +298,7 @@ theorem s15_Twelve_modular (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G
     rw [h1] at h2
     exact h2
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hZ₁V : Z₁ ≤ V := by
     obtain ⟨m, hm, rfl⟩ := h₁
     exact s15_Tools_conj_wSub_le D h.hyp125 hV hm
@@ -351,21 +323,21 @@ theorem s15_Twelve_modular (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G
     rwa [hVeq3] at h3
   have hcomm₁₃ : ∀ a ∈ fSub15 D.M V₀ V hV L Z₁ ⊔ fSub15 D.M V₀ V hV L Z₂,
       ∀ b ∈ fSub15 D.M V₀ V hV L Z₃, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV (hF₁₂V ha) (hF₃V hb)
+    fun a ha b hb => RankThreeTheoremC.parity_comm hV (hF₁₂V ha) (hF₃V hb)
   have hcomm₁₂ : ∀ a ∈ fSub15 D.M V₀ V hV L Z₁,
       ∀ b ∈ fSub15 D.M V₀ V hV L Z₂, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV (hF₁V ha) (hF₂V hb)
+    fun a ha b hb => RankThreeTheoremC.parity_comm hV (hF₁V ha) (hF₂V hb)
   intro x hx
   obtain ⟨hxVg, hxM⟩ := Subgroup.mem_inf.1 hx
   have hyV : g * x * g⁻¹ ∈ V := mem_conjSubgroup_iff.1 hxVg
   have hyF : g * x * g⁻¹ ∈ fSub15 D.M V₀ V hV L Z₁ ⊔ fSub15 D.M V₀ V hV L Z₂ ⊔
       fSub15 D.M V₀ V hV L Z₃ := hVF hyV
   obtain ⟨u, hu, f₃, hf₃, huf₃⟩ :=
-    (s15_Twelve_mem_sup_of_commute (H := fSub15 D.M V₀ V hV L Z₁ ⊔
-      fSub15 D.M V₀ V hV L Z₂) (K := fSub15 D.M V₀ V hV L Z₃) hcomm₁₃).1 hyF
+    (mem_sup_of_forall_commute (A := fSub15 D.M V₀ V hV L Z₁ ⊔
+      fSub15 D.M V₀ V hV L Z₂) (C := fSub15 D.M V₀ V hV L Z₃) hcomm₁₃).1 hyF
   obtain ⟨f₁, hf₁, f₂, hf₂, hf₁₂⟩ :=
-    (s15_Twelve_mem_sup_of_commute (H := fSub15 D.M V₀ V hV L Z₁)
-      (K := fSub15 D.M V₀ V hV L Z₂) hcomm₁₂).1 hu
+    (mem_sup_of_forall_commute (A := fSub15 D.M V₀ V hV L Z₁)
+      (C := fSub15 D.M V₀ V hV L Z₂) hcomm₁₂).1 hu
   have hprod : f₁ * f₂ * f₃ = g * x * g⁻¹ := by rw [hf₁₂, huf₃]
   have hxeq : x = (g⁻¹ * f₁ * g) * (g⁻¹ * f₂ * g) * (g⁻¹ * f₃ * g) := by
     calc x = g⁻¹ * (g * x * g⁻¹) * g := by group

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der69
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -16,7 +19,7 @@ section L72
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M V : Subgroup G} {p : ℕ}
 
-theorem V7.le_cen (hV : V7 z S V) : V ≤ Cen z := hV.le_L.trans (LC_le_Cen z)
+theorem V7.le_cen (hV : V7 z S V) : V ≤ Cen z := hV.le_L.trans (Stage1.Main.lc_le_cen z)
 
 theorem V7.comm_z (hV : V7 z S V) {v : G} (hv : v ∈ V) : v * z = z * v :=
   Subgroup.mem_centralizer_singleton_iff.mp (hV.le_cen hv)
@@ -60,7 +63,7 @@ theorem exists_v0 (h1123 : IG_11_23) (hC : Ctx6 G z k S M p) {Q : Subgroup G} (h
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hQp
     rw [hn]
     exact Nat.Coprime.pow_right n ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hC.p_ne_two))
-  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (le_normalizer_Op p M) hQ
+  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (Thm2.le_normalizer_Op' p M) hQ
   have hVn : V ≤ normalizer (Q : Set G) := (hV.le_cen.trans hC.cen_le).trans hQn
   have hsum := h1123 G 2 Nat.prime_two V Q hV.four.1 (by rw [hV.four.2]; norm_num) hcop hVn
   have : Q ≤ Cen z := hsum.trans (iSup₂_le fun v hv => hno v hv.1 hv.2)
@@ -70,7 +73,7 @@ theorem lemma7_2_of (h62 : Prop6_2) (h66 : Prop6_6) (h69 : Prop6_9) (hB12 : Bend
     (h1123 : IG_11_23) : Lemma7_2 := by
   intro G _ _ z k S M p hC Q V hQ hV
   have hp := hC.prime
-  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (le_normalizer_Op p M) hQ
+  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (Thm2.le_normalizer_Op' p M) hQ
   have hQp : IsPGroup p ↥Q := (isPGroup_Op p hp M).to_le hQ.1
   obtain ⟨v₀, hv₀, hv₀1, hQv⟩ := exists_v0 h1123 hC hQ hV
   suffices hmain : centralizer ({v₀} : Set G) ≤ M by
@@ -92,9 +95,9 @@ theorem lemma7_2_of (h62 : Prop6_2) (h66 : Prop6_6) (h69 : Prop6_9) (hB12 : Bend
   have hzv₀ : z ∈ centralizer ({v₀} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr hz0.symm
   set Qv : Subgroup G := Q ⊓ centralizer ({v₀} : Set G) with hQv_def
   have hzQ : z ∈ normalizer (Q : Set G) := hQn hC.z_mem
-  have hzQv : z ∈ normalizer (Qv : Set G) := mem_normalizer_inf hzQ (Subgroup.le_normalizer hzv₀)
+  have hzQv : z ∈ normalizer (Qv : Set G) := mem_normalizer_inf_of hzQ (Subgroup.le_normalizer hzv₀)
   set X₀ : Subgroup G := ⁅Qv, zpowers z⁆ with hX₀
-  have hX₀Qv : X₀ ≤ Qv := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzQv)
+  have hX₀Qv : X₀ ≤ Qv := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzQv)
   have hX₀Q : X₀ ≤ Q := hX₀Qv.trans inf_le_left
   have hX₀0 : X₀ ≠ ⊥ := by
     intro h
@@ -109,7 +112,7 @@ theorem lemma7_2_of (h62 : Prop6_2) (h66 : Prop6_6) (h69 : Prop6_9) (hB12 : Bend
   have hbF : Op b M ≠ ⊥ := Op_ne_bot_of_dvd hb.1 hb.2
   have hb2 : b ≠ 2 := fun h => hbF (h ▸ Op_two_eq_bot hC.hyp hC.mem)
   obtain ⟨y, hyR, hy1, hyv⟩ := exists_ne_one_centralizer h1123 hC hV hb.1 hb2 (isPGroup_Op b hb.1 M)
-    (le_normalizer_Op b M) hbF hv₀ hv₀1
+    (Thm2.le_normalizer_Op' b M) hbF hv₀ hv₀1
   set E₁ : Subgroup G := Ep p M ⊓ centralizer ({v₀} : Set G) with hE₁
   have hE₁0 : E₁ ≠ ⊥ := by
     intro h
@@ -117,7 +120,7 @@ theorem lemma7_2_of (h62 : Prop6_2) (h66 : Prop6_6) (h69 : Prop6_9) (hB12 : Bend
     rw [h, Subgroup.mem_bot] at hyE
     exact hy1 hyE
   have hzE₁ : z ∈ normalizer (E₁ : Set G) :=
-    mem_normalizer_inf (le_normalizer_Ep p M hC.z_mem) (Subgroup.le_normalizer hzv₀)
+    mem_normalizer_inf_of (le_normalizer_Ep p M hC.z_mem) (Subgroup.le_normalizer hzv₀)
   have hE₁N : NF z M E₁ := h66 G z k S M p hC E₁ inf_le_left hE₁0 hzE₁
   obtain ⟨N, hN, hCN⟩ : ∃ N : Subgroup G, IsCoatom N ∧ centralizer ({v₀} : Set G) ≤ N := by
     rcases eq_top_or_exists_le_coatom (centralizer ({v₀} : Set G)) with h | h
@@ -143,7 +146,7 @@ theorem lemma7_2_of (h62 : Prop6_2) (h66 : Prop6_6) (h69 : Prop6_9) (hB12 : Bend
       · exfalso
         have hq2 : q ≠ 2 := fun h => hq0 (h ▸ Op_two_eq_bot hC.hyp hC.mem)
         obtain ⟨y, hyR, hy1, hyv⟩ := exists_ne_one_centralizer h1123 hC hV hq hq2 (isPGroup_Op q hq M)
-          (le_normalizer_Op q M) hq0 hv₀ hv₀1
+          (Thm2.le_normalizer_Op' q M) hq0 hv₀ hv₀1
         have hyN : y ∈ N := hCN (Subgroup.mem_centralizer_singleton_iff.mpr hyv)
         have hle : Op q M ≤ Fpi {q | q.Prime ∧ ¬ q ∣ Nat.card ↥(Fm N)} M :=
           calc Op q M = Op q (Fm M) := (Op_Fm_eq hq M).symm

@@ -70,7 +70,7 @@ theorem mem_orbitCone_iff {n : ℕ} (b : Module.Basis (Fin n) k M) (v w : M) :
 
 variable (H) in
 @[expose] def orbitClosure {n : ℕ} (b : Module.Basis (Fin n) k M) (v : M) : Set M :=
-  b.equivFun ⁻¹' MvPolynomial.zeroLocus k (RingHom.ker (orbitComap H b v))
+  b.equivFun ⁻¹' MvPolynomial.zeroLocus k (RingHom.ker (orbitComap H b v).toRingHom)
 
 theorem isZariskiClosed_orbitClosure {n : ℕ} (b : Module.Basis (Fin n) k M) (v : M) :
     IsZariskiClosed k (orbitClosure H b v) :=
@@ -82,7 +82,7 @@ theorem orbitCone_subset_orbitClosure {n : ℕ} (b : Module.Basis (Fin n) k M) (
   obtain ⟨z, hz⟩ := (mem_orbitCone_iff b v w).mp hw
   rw [orbitClosure, Set.mem_preimage, MvPolynomial.mem_zeroLocus_iff]
   intro p hp
-  rw [← hz, AlgHom.comp_apply, RingHom.mem_ker.mp hp, map_zero]
+  rw [← hz, AlgHom.comp_apply, show orbitComap H b v p = 0 from RingHom.mem_ker.mp hp, map_zero]
 
 section Domain
 
@@ -99,8 +99,8 @@ instance finiteType_tensorPolynomial : Algebra.FiniteType k (H ⊗[k] Polynomial
 theorem mem_ker_orbitComap {n : ℕ} (b : Module.Basis (Fin n) k M) (v : M)
     {p : MvPolynomial (Fin n) k}
     (hp : ∀ w ∈ orbitCone k H v, MvPolynomial.aeval (b.equivFun w) p = 0) :
-    p ∈ RingHom.ker (orbitComap H b v) := by
-  rw [RingHom.mem_ker]
+    p ∈ RingHom.ker (orbitComap H b v).toRingHom := by
+  rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
   apply TauCeti.eq_of_forall_algHom_apply_eq (k := k) (K := k)
   intro z
   rw [map_zero, ← AlgHom.comp_apply, comp_orbitComap]
@@ -135,7 +135,7 @@ theorem isCone_orbitClosure {n : ℕ} (b : Module.Basis (Fin n) k M) (v : M) :
 
 theorem ker_orbitComap_le_of_mem_orbitClosure {n : ℕ} (b : Module.Basis (Fin n) k M) {v w : M}
     (hw : w ∈ orbitClosure H b v) :
-    RingHom.ker (orbitComap H b v) ≤ RingHom.ker (orbitComap H b w) := by
+    RingHom.ker (orbitComap H b v).toRingHom ≤ RingHom.ker (orbitComap H b w).toRingHom := by
   intro p hp
   refine mem_ker_orbitComap b w fun x hx => ?_
   obtain ⟨g, c, rfl⟩ := hx
@@ -150,7 +150,7 @@ theorem exists_isZariskiClosed_orbitCone [FiniteDimensional k M] {C : Set M}
     ∃ v ∈ C, v ≠ 0 ∧ IsZariskiClosed k (orbitCone k H v) := by
   classical
   let b := Module.finBasis k M
-  have hset : ((fun v => RingHom.ker (orbitComap H b v)) '' {v | v ∈ C ∧ v ≠ 0}).Nonempty := by
+  have hset : ((fun v => RingHom.ker (orbitComap H b v).toRingHom) '' {v | v ∈ C ∧ v ≠ 0}).Nonempty := by
     obtain ⟨v, hv, hv0⟩ := hne
     exact ⟨_, v, ⟨hv, hv0⟩, rfl⟩
   obtain ⟨_, ⟨v, ⟨hvC, hv0⟩, rfl⟩, hmax⟩ :=
@@ -167,7 +167,7 @@ theorem exists_isZariskiClosed_orbitCone [FiniteDimensional k M] {C : Set M}
   by_cases hw0 : w = 0
   · exact ⟨1, 0, by rw [hw0, zero_smul]⟩
   have hle := ker_orbitComap_le_of_mem_orbitClosure b hw
-  have heq : RingHom.ker (orbitComap H b w) = RingHom.ker (orbitComap H b v) :=
+  have heq : RingHom.ker (orbitComap H b w).toRingHom = RingHom.ker (orbitComap H b v).toRingHom :=
     (eq_of_le_of_not_lt hle (hmax _ ⟨w, ⟨hclC hw, hw0⟩, rfl⟩)).symm
   have haw : orbitComap H b w a ≠ 0 := fun h0 =>
     ha (RingHom.mem_ker.mp (heq ▸ RingHom.mem_ker.mpr h0))
@@ -185,7 +185,7 @@ theorem exists_isZariskiClosed_orbitCone [FiniteDimensional k M] {C : Set M}
   set c' := z (1 ⊗ₜ Polynomial.X)
   set w' := c' • basePointsRepresentation (H := H) M g' w
   have hw'v : w' ∈ orbitClosure H b w := orbitCone_subset_orbitClosure b w ⟨g', c', rfl⟩
-  have hw'v' : b.equivFun w' ∈ MvPolynomial.zeroLocus k (RingHom.ker (orbitComap H b v)) := by
+  have hw'v' : b.equivFun w' ∈ MvPolynomial.zeroLocus k (RingHom.ker (orbitComap H b v).toRingHom) := by
     rw [← heq]
     exact hw'v
   have haw' : MvPolynomial.aeval (b.equivFun w') a ≠ 0 := by

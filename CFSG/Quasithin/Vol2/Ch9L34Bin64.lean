@@ -18,7 +18,7 @@ abbrev R64 : SL(3, F4) →* Matrix (Fin 64) (Fin 64) (ZMod 2) := autMat.comp (sl
 theorem fix64 {w : Wn 64} (hw : ∀ p ∈ upperUni F4, slRep rho64GL p w = w) :
     w = 1 ∨ w = toW 64 512 := by
   apply fixV_P64
-  apply mem_fixV_closure
+  apply CGT.PushingUpLit.BHS.ModId.mem_fixV_closure_of_forall
   rintro _ (rfl | rfl | rfl | rfl) <;> exact hw _ (uSL_mem_upperUni _ _ _)
 
 theorem orbit_eq64 (w : Wn 64) :

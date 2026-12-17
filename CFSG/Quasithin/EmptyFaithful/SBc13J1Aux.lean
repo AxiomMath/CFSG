@@ -15,14 +15,6 @@ namespace SBc13
 
 variable {G : Type*} [Group G]
 
-theorem map_pCore_eq_pCoreOf_J1 (J : Subgroup G) :
-    (CFSG.pCore 2 ↥J).map J.subtype = pCoreOf 2 J := by
-  unfold pCoreOf
-  with_reducible rfl
-
-theorem pCoreOf_subgroupOf_eq_pCore_J1 (J : Subgroup G) :
-    (pCoreOf 2 J).subgroupOf J = CFSG.pCore 2 ↥J := CFSG.openPCoreOf_subgroupOf 2 J
-
 theorem isSolvable_pCoreOf_J1 [Finite G] (J : Subgroup G) : Group.IsSolvable ↥(pCoreOf 2 J) := by
   have := (pCoreOf_isPGroup 2 J).isNilpotent
   infer_instance
@@ -34,7 +26,7 @@ theorem le_normalizer_of_commutator_solvable_J1 [Finite G] {X K J : Subgroup G} 
   have hJperf : ⁅J, J⁆ = J := perfect_of_mem_cComp hJ
   have hDX : ⁅J, K⁆ ≤ X := (Subgroup.commutator_mono hJX hKX).trans (A3.commutator_self_le X)
   have hcore := (cComp_commutator_perfectCore hJ hDX hsolv
-    (A3.le_normalizer_commutator_left J K)).2
+    (Subgroup.normalizer_commutator_ge_left J K)).2
   have key : ∀ n ∈ K, ∀ y ∈ J, n * y * n⁻¹ ∈ J := by
     intro n hn y hy
     have hle : J.map (MulAut.conj n : G →* G) ≤ J ⊔ ⁅J, K⁆ := by
@@ -91,7 +83,7 @@ theorem sup_pCoreOf_eq_or_commutator_le_J1 {J D : Subgroup G}
       rw [map_commutatorElement]
       exact hc
     have h2 : ⁅dJ, jJ⁆ ∈ (pCoreOf 2 J).subgroupOf J := by
-      rw [pCoreOf_subgroupOf_eq_pCore_J1]
+      rw [KGC31.Hex.pCoreOf_subgroupOf']
       exact (QuotientGroup.eq_one_iff _).mp h1
     have h3 : ((⁅dJ, jJ⁆ : ↥J) : G) ∈ pCoreOf 2 J := h2
     simpa [commutatorElement_def] using h3

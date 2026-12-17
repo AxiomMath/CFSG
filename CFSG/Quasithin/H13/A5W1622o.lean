@@ -28,7 +28,7 @@ theorem le_normalizer_centerOf {X K : Subgroup G}
     calc r * (g * x * g⁻¹) = g * ((g⁻¹ * r * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * r * g)) * g⁻¹ := by rw [h]
       _ = g * x * g⁻¹ * r := by group
-  exact B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => by
+  exact r5e_mem_normalizer_of_conj (key g hg) fun x hx => by
     have := key g⁻¹ (K.inv_mem hg) x hx
     rwa [inv_inv] at this
 

@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.EvenSporCocode.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -116,10 +119,6 @@ theorem rowsOf_toArray (L : List (List ℕ)) :
     rowsOf L.toArray = L.toArray.map fun t =>
       if isInv t then L.toArray.map fun u => (idxOfList L).getD (tmul t u) 0 else #[] := by
   simp only [rowsOf, idxOfList, List.foldl_toArray']
-
-theorem getD_toArray {α : Type} (L : List α) (i : ℕ) (d : α) : L.toArray.getD i d = L.getD i d := by
-  simp only [Array.getD, List.size_toArray]
-  split <;> simp_all
 
 theorem getD_map_toArray {α β : Type} (L : List α) (f : α → β) (i : ℕ) (d : β) :
     (L.toArray.map f).getD i d = if h : i < L.length then f L[i] else d := by
@@ -416,19 +415,11 @@ theorem dfsSub_of_blocks {RB : List ℕ} {L : List (List ℕ)} {cands : List ℕ
     dfsSub RB L cands cands = true :=
   all_of_blocks hl h
 
-theorem testBit_eq_mod (x i : ℕ) : x.testBit i = decide ((x >>> i) % 2 = 1) := by
-  rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-
-theorem landBit (x i : ℕ) : Nat.land (Nat.shiftRight x i) 1 = if x.testBit i then 1 else 0 := by
-  have e : Nat.land (Nat.shiftRight x i) 1 = (x >>> i) % 2 := Nat.and_one_is_mod _
-  rw [e, testBit_eq_mod]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> i) with h | h <;> simp [h]
-
 theorem planeK_bit (hP : planesB = true) {j m : ℕ} (hj : j < 12) (hm : m < 4096) :
     (planeK j).testBit m = m.testBit j := by
   have h := List.all_eq_true.1 (List.all_eq_true.1 hP j (List.mem_range.2 hj)) m
     (List.mem_range.2 hm)
-  rw [Nat.beq_eq, landBit, landBit] at h
+  rw [Nat.beq_eq, ExcExtK.land_one_bit, ExcExtK.land_one_bit] at h
   cases h1 : (planeK j).testBit m <;> cases h2 : m.testBit j <;> simp [h1, h2] at h ⊢
 
 theorem imgPl_bit (hP : planesB = true) (k : ℕ) {m : ℕ} (hm : m < 4096) :
@@ -499,7 +490,7 @@ theorem extFK_eq (hP : planesB = true) (cols : ℕ → List ℕ)
   intro m hmF
   have hm := hF m hmF
   have hmv := movedK_bit hP (cols c) (hc c).1 (hc c).2 hm
-  rw [landBit]
+  rw [ExcExtK.land_one_bit]
   cases hb : (movedK (cols c)).testBit m
   · rw [hmv.1 hb]
     simp

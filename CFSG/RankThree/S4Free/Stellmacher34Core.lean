@@ -4,6 +4,7 @@ public import CFSG.RankThree.S4Free.StellmacherSzSylow
 public import CFSG.RankThree.S4Free.Stellmacher33Dihedral
 import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.RankThree.S4Free.StellmacherL24
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -17,43 +18,13 @@ section Suzuki
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem exists_mul_ne_suzuki (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ∃ x y : suzukiGroup a K, x * y ≠ y * x := by
-  obtain ⟨-, hnt, -⟩ := CFSG.LieType.Ree.suzuki_simple ha hK
-  by_contra h
-  push Not at h
-  have hc : commutator (suzukiGroup a K) = ⊥ := by
-    rw [_root_.commutator_def, commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [mem_centralizer_iff]
-    intro y _
-    exact h y x
-  have htop := (CFSG.LieType.Ree.suzuki_perfect ha hK).1
-  rw [hc] at htop
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (suzukiGroup a K)
-  have hx : x ∈ (⊥ : Subgroup (suzukiGroup a K)) := htop ▸ mem_top x
-  have hy : y ∈ (⊥ : Subgroup (suzukiGroup a K)) := htop ▸ mem_top y
-  rw [mem_bot] at hx hy
-  exact hxy (hx.trans hy.symm)
-
-theorem not_isPGroup_suzuki (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ¬ IsPGroup 2 (suzukiGroup a K) := by
-  intro h
-  obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Ree.suzuki_simple ha hK
-  have := hfin
-  have := hs
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := h.isNilpotent
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_suzuki ha hK
-  exact hxy ((IsSimpleGroup.comm_iff_isSolvable).2 inferInstance x y)
-
 theorem exists_fpf_center {X : Type*} [Group X] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (e : X ≃* suzukiGroup a K) (S : Sylow 2 X) :
     ∃ c ∈ normalizer ((S : Subgroup X) : Set X),
       ∀ z ∈ (S : Subgroup X) ⊓ centralizer ((S : Subgroup X) : Set X), c * z * c⁻¹ = z → z = 1 := by
   obtain ⟨C, hC, -, -, hSC, htrans⟩ := Suzuki.exists_cyclic_complement ha hK e S
   obtain ⟨g, hg⟩ := hC.exists_generator
-  refine ⟨g, hSC ▸ mem_sup_right g.2, fun z hz hgz => ?_⟩
+  refine ⟨g, hSC ▸ Subgroup.mem_sup_right g.2, fun z hz hgz => ?_⟩
   by_contra hz1
   have hcomm : Commute (g : X) z := by
     have : (g : X) * z * (g : X)⁻¹ * (g : X) = z * g := by rw [hgz]
@@ -201,7 +172,7 @@ theorem ker_le_normalizer (h : SzCfg T W R φ) : R ≤ normalizer (W : Set Λ) :
     have h1 := congrArg (Subgroup.map φ) hsup
     rwa [Subgroup.map_sup, Subgroup.map_map, hcomp, sup_idem,
       Subgroup.map_top_of_surjective φ h.surjective] at h1
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_suzuki h.one_le h.card_K
+  obtain ⟨x, y, hxy⟩ := Quasithin.Vol2.Ch11.SecE3.suzuki_nonabelian h.one_le h.card_K
   have hx : x ∈ W.map φ := himg ▸ mem_top x
   have hy : y ∈ W.map φ := himg ▸ mem_top y
   obtain ⟨v, hv, rfl⟩ := hx

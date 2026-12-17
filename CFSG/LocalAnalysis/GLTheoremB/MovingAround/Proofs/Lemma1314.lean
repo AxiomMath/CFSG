@@ -156,25 +156,6 @@ end Transport
 
 section PiExclusion
 
-theorem openQuasi_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hX : CFSG.Open.IsQuasisimple X) : CFSG.Open.IsQuasisimple Y := by
-  obtain ⟨hc, hs⟩ := hX
-  have hcen : (Subgroup.center X).map (e : X →* Y) = Subgroup.center Y := Subgroup.map_center_eq e
-  refine ⟨?_, (MulEquiv.isSimpleGroup_congr (QuotientGroup.congr _ _ e hcen)).mp hs⟩
-  rw [_root_.commutator_def] at hc ⊢
-  rw [← Subgroup.map_top_of_surjective (e : X →* Y) e.surjective, ← Subgroup.map_commutator, hc]
-
-theorem openQuasi_alt {n : ℕ} (hn : 5 ≤ n) : CFSG.Open.IsQuasisimple (alternatingGroup (Fin n)) := by
-  have hcard : 5 ≤ Nat.card (Fin n) := by simpa using hn
-  have hcard4 : 4 ≤ Nat.card (Fin n) := by omega
-  have hc : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
-    alternatingGroup.center_eq_bot hcard4
-  have e : (alternatingGroup (Fin n)) ⧸ Subgroup.center (alternatingGroup (Fin n)) ≃*
-      alternatingGroup (Fin n) :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  exact ⟨commutator_alternatingGroup_eq_top hcard,
-    (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup hcard)⟩
-
 theorem isPiGroup_of_alt_equiv {p k : ℕ} {X : Type} [Group X] (hcore : GLAPPrimeCore p X = ⊥)
     (hn : 5 ≤ k * p + 2) (e : X ≃* alternatingGroup (Fin (k * p + 2))) : IsPiGroup p X := by
   have hcard4 : 4 ≤ Nat.card (Fin (k * p + 2)) := by
@@ -194,7 +175,7 @@ theorem isPiGroup_of_alt_equiv {p k : ℕ} {X : Type} [Group X] (hcore : GLAPPri
   have eq : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin (k * p + 2)) :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientBot.trans e)
   unfold IsPiGroup
-  exact ⟨openQuasi_of_equiv e.symm (openQuasi_alt hn), hcore, Or.inl ⟨k, ⟨eq⟩⟩⟩
+  exact ⟨openQuasi_of_equiv e.symm (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hn), hcore, Or.inl ⟨k, ⟨eq⟩⟩⟩
 
 theorem le_piOf_of_alt {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     {d : G} {L : Subgroup G} (hL : GLAPComponent p (Subgroup.centralizer ({d} : Set G)) L)

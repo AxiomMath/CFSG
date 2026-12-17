@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelSpConj
 public import CFSG.GH74.GLS.Stage2.Final.ModelE
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUFam
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,8 +45,6 @@ theorem yP_comm_iota1 (M : ModelData F) (x : PG M) (hx : x ∈ K1 M) : yP M * x 
     simp
   rw [this]
 
-theorem yP_mem_C0 (M : ModelData F) : yP M ∈ C0 M := K1_le_C0 M ⟨⟨-1, M.neg_one_mem_H2⟩, iota1_negOne M⟩
-
 theorem spSyl_PG [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F) :
     ∃ S : Sylow 2 (PG (ModelData.sp F)),
       SPSyl (PG (ModelData.sp F)) (yP _) S (K1 _) (K2 _) (tP _ * yP _) := by
@@ -86,7 +85,7 @@ theorem spSyl_PG [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F) :
     apply tP_not_mem_C0 (ModelData.sp F) h2
     have : tP (ModelData.sp F) = (yP (ModelData.sp F))⁻¹ := eq_inv_of_mul_eq_one_left h
     rw [this]
-    exact (C0 _).inv_mem (yP_mem_C0 _)
+    exact (C0 _).inv_mem (Ivk411.yP_mem_C0 _)
   have hwc : IsConj (yP (ModelData.sp F)) (tP (ModelData.sp F)) := by
     obtain ⟨k, hk, hkc⟩ := w_conj_sp h2
     exact isConj_yP_of_ConjMod (ModelData.sp F).swapGL_mem_K4 (ConjMod.of_conj hk hkc)
@@ -116,7 +115,7 @@ open CFSG.Assembly.LowTwoRank CFSG.GH74.L5U5 CFSG.GH74.GLS.Stage2.Final.ModelBlo
 theorem spModelLeaf : SPModelLeaf := by
   intro Gs _ _ F _ _ h4 hodd he S' z' hz'
   obtain ⟨e⟩ := he
-  have h2 : (2 : F) ≠ 0 := ModelBlock.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h5 : 5 ≤ Nat.card F := by
     obtain ⟨k, hk⟩ := hodd
     omega

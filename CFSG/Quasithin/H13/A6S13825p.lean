@@ -61,6 +61,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Red
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -221,7 +222,7 @@ theorem false_of_pb (h21 : Lem13821) {T L V : Subgroup G} {S : Setting4 G T L V}
     apply hH.1.2
     refine le_bot_iff.mp ?_
     rw [← h0]
-    exact fun x hx => inf_pCoreOf_le hH₁H ⟨hQH₁ hx, hx⟩
+    exact fun x hx => C24Pf.inf_pCoreOf_le hH₁H ⟨hQH₁ hx, hx⟩
   have hPeq : (P.comap ρ).map ρ = P :=
     Subgroup.map_comap_eq_self ((hPH.trans (S.kst_top hF).le))
   have hc : H₁.subgroupOf H = P.comap ρ := by
@@ -233,7 +234,7 @@ theorem false_of_pb (h21 : Lem13821) {T L V : Subgroup G} {S : Setting4 G T L V}
     apply hPN
     have hN1 : H₁ ≤ Subgroup.normalizer (S.L1 : Set G) :=
       A5.le_normalizer_oTwoRes_of_le_normalizer
-        (F7.le_normalizer_inf hH₁M ((hH₁H.trans hF.H_normalizes_V₁).trans Subgroup.le_normalizer))
+        (CFSG.LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hH₁M ((hH₁H.trans hF.H_normalizes_V₁).trans Subgroup.le_normalizer))
     have h1 := L32Case.map_le_normalizer_map hN1 ρ
     rw [← S.kst_eq hF hL1H, hc, hPeq] at h1
     exact h1
@@ -266,6 +267,6 @@ theorem false_of_pb (h21 : Lem13821) {T L V : Subgroup G} {S : Setting4 G T L V}
   · refine h5 (hodd 5 (by norm_num) ?_)
     rw [card_of_isAlt h, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
-  · exact h27 (hodd 27 (by norm_num) (by rw [card_of_isPSU33 h]; decide))
+  · exact h27 (hodd 27 (by norm_num) (by rw [Vol2.Ch11.SecA.card_of_isPSU_three h]; decide))
 
 end CFSG.Quasithin.H13.A6.L13825

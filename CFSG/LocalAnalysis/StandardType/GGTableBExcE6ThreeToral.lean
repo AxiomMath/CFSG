@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeHat
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeModel
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -12,26 +14,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThre
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 namespace TableBExc.E6Three
-
-theorem index_eq_relIndex_of_sup_eq_top {G : Type*} [Group G] [Finite G] {H N : Subgroup G}
-    [N.Normal] (h : H ⊔ N = ⊤) : H.index = H.relIndex N := by
-  have h1 := Subgroup.index_mul_card H
-  have h2 := Subgroup.index_mul_card N
-  have h3 : N.index = N.relIndex H := by
-    rw [← Subgroup.relIndex_sup_right H N, h, Subgroup.relIndex_top_right]
-  have h4 := Subgroup.relIndex_mul_card N H
-  have h5 := Subgroup.relIndex_mul_card H N
-  rw [inf_comm] at h5
-  have hc : 0 < Nat.card (N ⊓ H : Subgroup G) := Nat.card_pos
-  have hr : 0 < N.relIndex H := by
-    unfold Subgroup.relIndex
-    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have e1 : H.index * (N.relIndex H * Nat.card (N ⊓ H : Subgroup G)) = Nat.card G := by
-    rw [h4, h1]
-  have e2 : H.relIndex N * (N.relIndex H * Nat.card (N ⊓ H : Subgroup G)) = Nat.card G := by
-    rw [← h2, h3, ← h5]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hr hc) (e1.trans e2.symm)
 
 section RootGroup
 
@@ -133,17 +115,6 @@ theorem card_le_mul_card_fix_of_le_xHat {p : ℕ} [NeZero p] {ζ : Kˣ} (hζo : 
 
 end Count
 
-theorem card_map_eq_of_ker {G M : Type*} [Group G] [Group M] (f : G →* M) {P : Subgroup G}
-    (h : ∀ p ∈ P, f p = 1 → p = 1) : Nat.card (P.map f) = Nat.card P := by
-  have hinj : Function.Injective (f.comp P.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro p hp
-    exact Subtype.ext (h p p.2 hp)
-  have hr : (f.comp P.subtype).range = P.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 section Fin
 
 variable {K : Type} [Field K]
@@ -176,7 +147,7 @@ theorem not_three_dvd_index_xHat [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
         ⟨y, xHat_le_hatGroup _ hy⟩ := rfl
     rw [e, sup_comm]
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mpr hg) (Subgroup.mem_subgroupOf.mpr hy)
-  rw [index_eq_relIndex_of_sup_eq_top hsup, Subgroup.relIndex_subgroupOf adjointGroup_le_hatGroup]
+  rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K292X.index_eq_relIndex_of_sup_eq_top hsup, Subgroup.relIndex_subgroupOf adjointGroup_le_hatGroup]
   have heq : (xHat .E6 K modelHomE6.range).subgroupOf (adjointGroup .E6 K) =
       weylX .E6 K modelHomE6.range := by
     ext g
@@ -201,7 +172,7 @@ theorem card_le_and_normalizes_of_le_hatAut [Finite K] [CharP K 2] (h3 : 3 ∣ N
     exact ⟨⟨x, hφ⟩, rfl⟩
   obtain ⟨Q₀⟩ := (inferInstance : Nonempty (Sylow 3 Y))
   have hXp : IsPGroup 3 (⊤ : Subgroup X) := fun g => by
-    obtain ⟨k, hk⟩ := TableB.isPGroup_of_isElemAbelian hX ⟨g.1, g.1.2⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX ⟨g.1, g.1.2⟩
     exact ⟨k, Subtype.ext hk⟩
   have hQ : (Q₀ : Subgroup Y).map f = ⊤ := by
     exact ((Q₀.mapSurjective hfs).maximal_isPGroup.eq_of_ge hXp le_top).symm
@@ -227,7 +198,7 @@ theorem card_le_and_normalizes_of_le_hatAut [Finite K] [CharP K 2] (h3 : 3 ∣ N
           map_inv]
     rw [hP', Subgroup.map_map, hcomp, ← Subgroup.map_map, hPX]
   have hcardP' : Nat.card P' = Nat.card X := by
-    rw [← card_map_eq_of_ker κ hker, hP'X,
+    rw [← Quasithin.RonanE43.card_map_of_injOn κ hker, hP'X,
       Subgroup.card_map_of_injective (MulAut.conj (κ c)).injective]
   have hcardE : Nat.card E = Nat.card X := by
     rw [hEdef, Subgroup.card_map_of_injective (hatGroup .E6 K).subtype_injective, hcardP']

@@ -16,7 +16,7 @@ theorem twoConjugateGenerationSz_of_suzukiSubgroupInput
     (h : CFSG.LocalAnalysis.WeakClosure81.SuzukiSubgroupInput) : TwoConjugateGenerationSz := by
   intro S _ _ n hn hS A hA hcard
   obtain ⟨hnodd, -⟩ := odd_and_three_le_of_isSz hS
-  obtain ⟨E, hEA, hE, hE4⟩ := CFSG.LocalAnalysis.WeakClosure81.exists_four_subgroup hA
+  obtain ⟨E, hEA, hE, hE4⟩ := OddStandard.Solomon75.exists_fourSub_of_le_card hA
     (four_le_card_of_isElemAbelian hA hcard)
   have hA1 : A ≠ ⊥ := (Subgroup.one_lt_card_iff_ne_bot A).mp (by omega)
   obtain ⟨⟨a, haA⟩, ha1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hA1
@@ -25,9 +25,9 @@ theorem twoConjugateGenerationSz_of_suzukiSubgroupInput
   obtain ⟨g, hg⟩ := exists_orderOf_mul_conj_of_isSz hS ha ha1
   refine ⟨g, ?_⟩
   by_contra hU
-  have haU : a ∈ A ⊔ CFSG.Quasithin.conjSubgroup A g := mem_sup_left haA
+  have haU : a ∈ A ⊔ CFSG.Quasithin.conjSubgroup A g := Subgroup.mem_sup_left haA
   have hbU : g⁻¹ * a * g ∈ A ⊔ CFSG.Quasithin.conjSubgroup A g := by
-    refine mem_sup_right (CFSG.Quasithin.mem_conjSubgroup_iff.mpr ?_)
+    refine Subgroup.mem_sup_right (CFSG.Quasithin.mem_conjSubgroup_iff.mpr ?_)
     simpa [mul_assoc] using haA
   have hbb : (g⁻¹ * a * g) * (g⁻¹ * a * g) = 1 := by
     calc (g⁻¹ * a * g) * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group

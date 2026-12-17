@@ -17,11 +17,11 @@ include h dat
 
 omit dat in
 theorem Lin2Cfg.R_isPGroup : IsPGroup 2 (thompsonJ S) :=
-  h.S_isPGroup.to_le (thompsonJ_le_self S)
+  h.S_isPGroup.to_le (Setup.Campbell.thompsonJ_le_self' S)
 
 theorem Lin2Data.card_Bo : Nat.card (L ⊓ M : Subgroup G) = Nat.card (thompsonJ S) * Nat.card D := by
   have hDN : D ≤ Subgroup.normalizer (thompsonJ S : Set G) := dat.D_le_normalizer_R h
-  have hc := card_sup_mul_card_inf hDN
+  have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hDN
   have hbot : D ⊓ thompsonJ S = ⊥ := by
     rw [dat.R_eq_P h]
     exact h.decomp.1
@@ -33,7 +33,7 @@ theorem Lin2Data.card_K {x₀ : G} (hx₀ : x₀ ∈ T) (hx₀S : x₀ ∉ S) :
         Nat.card (thompsonJ S) * Nat.card D * c ∧ Nat.card D = Nat.card (conjR D x₀ ⊓ (L ⊓ M) : Subgroup G) * c := by
   have hEn : conjR D x₀ ≤ Subgroup.normalizer ((L ⊓ M : Subgroup G) : Set G) :=
     dat.conjR_D_le_normalizer_Bo h hx₀ hx₀S
-  have hc := card_sup_mul_card_inf hEn
+  have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hEn
   rw [sup_comm, card_conjR] at hc
   obtain ⟨c, hcc⟩ := Subgroup.card_dvd_of_le (inf_le_left : conjR D x₀ ⊓ (L ⊓ M) ≤ conjR D x₀)
   rw [card_conjR] at hcc
@@ -86,7 +86,7 @@ theorem Lin2Data.T_inf_K {x₀ : G} (hx₀ : x₀ ∈ T) (hx₀S : x₀ ∉ S) :
       (sup_le hsyl.le inf_le_right) hX
     rw [← heq]
     exact le_sup_right
-  · exact le_inf (thompsonJ_le_self S |>.trans h.S_le_T) ((dat.R_le_Bo h).trans le_sup_left)
+  · exact le_inf (Setup.Campbell.thompsonJ_le_self' S |>.trans h.S_le_T) ((dat.R_le_Bo h).trans le_sup_left)
 
 end Stage3
 

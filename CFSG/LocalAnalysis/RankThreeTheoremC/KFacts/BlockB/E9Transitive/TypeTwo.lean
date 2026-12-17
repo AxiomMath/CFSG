@@ -39,7 +39,7 @@ theorem not_transitive_of_typeTwo {Q : Type} [Group Q] [Finite Q] {Lb P E N : Su
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
     exact this.commutator_eq_top
   have h9J : 9 ∣ Nat.card (P'.map ρ) := hcardE ▸ Subgroup.card_dvd_of_le hEJ
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, hS⟩ := Quasithin.wj_sylow_of_top hT
   have hNJ' := hNJ
   have hJ' := hJ
   rw [← hS] at hNJ' hJ'

@@ -53,14 +53,6 @@ theorem d8Emb_pow (v : D8Mod p (Qext K)) : d8Emb v ^ p = 1 := by
 theorem d8Emb_comm (v w : D8Mod p (Qext K)) : d8Emb v * d8Emb w = d8Emb w * d8Emb v := by
   rw [← map_mul, ← map_mul, mul_comm]
 
-theorem conj_eq_of_intertwine {ι : Type} (g : QV K ι ≃ₗ[K] QV K ι) (x y : ι → (Qext K)ˣ)
-    (h : ∀ w, g (torusEquiv x w) = torusEquiv y (g w)) : g * torusEquiv x * g⁻¹ = torusEquiv y := by
-  refine LinearEquiv.ext fun w => ?_
-  have : g (torusEquiv x (g⁻¹ w)) = torusEquiv y w := by
-    rw [h]
-    simp
-  simpa using this
-
 @[expose] noncomputable def gRef : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2) :=
   LinearEquiv.piCongrRight ![(frobQ K).toLinearEquiv, LinearEquiv.refl K (Qext K)]
 

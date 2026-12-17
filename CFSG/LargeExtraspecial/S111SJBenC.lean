@@ -2,6 +2,11 @@ module
 
 public import CFSG.LargeExtraspecial.S111SJBenB
 public import CFSG.Timmesfeld.Bridge.RootSetsConn7
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,14 +22,11 @@ namespace LayerCfg
 variable {X : Type} [Group X] {E O L : Subgroup X} {w : ℕ}
   {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : X →* (V ≃ₗ[ZMod 2] V)} {a : V}
 
-theorem isPGroup_of_sq {Q : Type*} [Group Q] {A : Subgroup Q} (hA : ∀ q ∈ A, q * q = 1) :
-    IsPGroup 2 A := fun q => ⟨1, Subtype.ext (by rw [pow_one, pow_two]; exact hA q q.2)⟩
-
 theorem false_of_inner_of_O_eq_bot [Finite X] [E.Normal] (C : LayerCfg E O L w ρ a) {f : ℕ}
     (hB : BenderType (E ⧸ center E) f 1 1)
     (hinner : ∀ l ∈ L.map (barAct E), ∃ q, l = MulAut.conj q) (hO : O = ⊥) : False := by
   have hperf := C.perfect
-  have hconj := conj_injective_of_center C.center_eq_bot
+  have hconj := conj_injective_of_center_bot C.center_eq_bot
   obtain ⟨t, htL, ht1, x₀, htx, hne⟩ := C.not_TI
   obtain ⟨eB⟩ : Nonempty (E ⧸ center E ≃* CFSG.Theory.Comparator.PSL2Model f) := by
     cases hB with
@@ -60,10 +62,10 @@ theorem false_of_inner_of_O_eq_bot [Finite X] [E.Normal] (C : LayerCfg E O L w �
     show MulAut.conj a₀ ∈ Lx.map (barAct E)
     rw [← ha₀]
     exact ⟨t, htx, rfl⟩
-  obtain ⟨T, hAT⟩ := (isPGroup_of_sq hA2).exists_le_sylow
+  obtain ⟨T, hAT⟩ := (isPGroup_of_mul_self hA2).exists_le_sylow
   have ha₀T : a₀ ∈ (T : Subgroup (E ⧸ center E)) := hAT ha₀A
   have hA'T : A' ≤ T := CFSG.Timmesfeld.Bridge.bender_le_sylow hBG T ha₀T ha₀1
-    (isPGroup_of_sq hA'2) ha₀A'
+    (isPGroup_of_mul_self hA'2) ha₀A'
   have hTc := CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_psl2 hf2 eB T
   have hFE : (O ⊔ E : Subgroup X) = E := by rw [hO, bot_sup_eq]
   have hCE : centralizer (E : Set X) ≤ E := by
@@ -85,7 +87,7 @@ theorem false_of_inner_of_O_eq_bot [Finite X] [E.Normal] (C : LayerCfg E O L w �
     set b' := barAct E x₀ b'' with hb'
     have hφℓ' : barAct E ((MulAut.conj x₀).toMonoidHom ℓ'') = MulAut.conj b' := by
       change barAct E (x₀ * ℓ'' * x₀⁻¹) = _
-      rw [map_mul, map_mul, map_inv, hb'', mul_conj_mul_inv]
+      rw [map_mul, map_mul, map_inv, hb'', Fischer.mul_conj_mul_inv]
     have hbA : b ∈ A := by
       show MulAut.conj b ∈ L.map (barAct E)
       rw [← hb]

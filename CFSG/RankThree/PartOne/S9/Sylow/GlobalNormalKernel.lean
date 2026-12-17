@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalQDShape
 public import CFSG.RankThree.PartOne.S9.StatementsSylow
 public import CFSG.RankThree.PartTwo.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +28,7 @@ theorem normalOddCoreActionKernelCentralization_of
   have hpB : p ≤ Nat.card ↥(A ⊓ Subgroup.centralizer (R : Set G)) := by
     rw [hBcard]; exact Nat.le_self_pow (by norm_num) p
   obtain ⟨-, hres⟩ := hI1 G hG.evenRank_eq p hp hG.mem_sigma hG.three_lt q hq hq2 hqp A R X hA
-    hAN hR2 hRA hR1 hRAX (isPGroup_of_forall_pow_eq_one hXexp) hXexp hXcl hRX hidx hpB hmin hgood
+    hAN hR2 hRA hR1 hRAX (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hXexp) hXexp hXcl hRX hidx hpB hmin hgood
   rcases hres with hBX | ⟨hp5, ⟨e⟩, hRC, hXR, hXB, hq1, hloc, hshapeX⟩
   · exact hBX
   exfalso
@@ -35,7 +38,7 @@ theorem normalOddCoreActionKernelCentralization_of
   have ha1 : a ≠ 1 := fun h => haC (h ▸ Subgroup.one_mem _)
   have hcomm : a * b = b * a := (isElementaryAbelian_iff_forall.mp hA).1 a haA b hbA
   have haH : a ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-    mem_normalizer_zpowers_of_commute hcomm
+    normalizer_zpowers_of_commute hcomm
   set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hH
   have hRH : R ≤ H := hRθ.trans (Subgroup.map_subtype_le _)
   have hzA : Subgroup.zpowers a ≤ A := (Subgroup.zpowers_le).mpr haA

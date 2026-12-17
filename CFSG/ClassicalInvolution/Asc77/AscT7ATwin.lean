@@ -15,23 +15,6 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (S
 namespace T7A
 
 omit [Finite G] in
-theorem card_sup_mul_card_inf {A C : Subgroup G} (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (C ⊔ A : Subgroup G) * Nat.card (A ⊓ C : Subgroup G) =
-      Nat.card A * Nat.card C := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hC
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hC
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient C A hC
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf C)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (C ⊔ A))
-  have h3 : Nat.card (A.subgroupOf (C ⊔ A)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (A.subgroupOf C) = Nat.card (A ⊓ C : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  rw [h2, h3, h1, h4, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
 theorem le_normalizer_of_commutes {A B : Subgroup G} (h : Commutes A B) :
     B ≤ Subgroup.normalizer (A : Set G) := by
   intro y hy
@@ -59,7 +42,7 @@ theorem isSylow2In_sup_of_twin (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' R
     (hz' : IsUniqueInvolution K' z) (hR : IsSylow2In R K) (hR' : IsSylow2In R' K')
     (hc : Commutes R R') : IsSylow2In (R ⊔ R') (K ⊔ K') := by
   have hKN : K' ≤ Subgroup.normalizer (K : Set G) := hΩ.le_normalizer_of_twin hK' hK hne hz' hz
-  have hprod := card_sup_mul_card_inf hKN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hKN
   rw [sup_comm] at hprod
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hR
   have hR'set : R' ∈ RSet Ω := mem_RSet_of_isSylow2In hK' hR'
@@ -88,7 +71,7 @@ theorem isSylow2In_sup_of_twin (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' R
       have := Subgroup.card_le_of_le h1
       rwa [Nat.card_zpowers, hz2] at this
   have hRN : R' ≤ Subgroup.normalizer (R : Set G) := le_normalizer_of_commutes hc
-  have hprodR := card_sup_mul_card_inf hRN
+  have hprodR := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hRN
   rw [hinfR] at hprodR
   have ha := natCard_eq_pow_of_isSylow2In hR
   have hb := natCard_eq_pow_of_isSylow2In hR'
@@ -98,7 +81,7 @@ theorem isSylow2In_sup_of_twin (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' R
   have hfac : (Nat.card ↥(K ⊔ K')).factorization 2 + 1 =
       (Nat.card ↥K).factorization 2 + (Nat.card ↥K').factorization 2 := by
     have := congrArg (fun n => n.factorization 2) hprod
-    simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul hK0 hK'0, Finsupp.add_apply,
+    simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul hK0 hK'0, add_apply,
       hinfK] at this
     exact this
   have hRR : Nat.card ↥(R ⊔ R') = 2 ^ (Nat.card ↥(K ⊔ K')).factorization 2 := by
@@ -124,12 +107,6 @@ theorem isSylow2In_sup_of_twin (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' R
     exact Nat.pow_le_pow_right (by norm_num) hnle
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
-omit [Finite G] in
-theorem conjSub_sup_eq (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B := by
-  unfold conjSub
-  exact Subgroup.map_sup _ _ _
-
 theorem exists_conj_sylow_pair (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     {K K' R R' R₀ R₀' : Subgroup G} {z : G} (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K)
     (hz : IsUniqueInvolution K z) (hz' : IsUniqueInvolution K' z) (hR : IsSylow2In R K)
@@ -152,7 +129,7 @@ theorem exists_conj_sylow_pair (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
       have := hR₀.conj g
       rwa [hgK] at this
     have h1le : conjSub g R₀ ≤ R ⊔ R' := by
-      rw [← hg, conjSub_sup_eq]
+      rw [← hg, AschTight.Sec7.conjSub_sup_eq]
       exact le_sup_left
     have hT2 : IsPGroup 2 ↥((R ⊔ R') ⊓ K) := hP2.to_le inf_le_left
     have hTR : (R ⊔ R') ⊓ K = R := hR.eq_of_le hT2 inf_le_right (le_inf le_sup_left hR.1)
@@ -164,7 +141,7 @@ theorem exists_conj_sylow_pair (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
       have := hR₀'.conj g
       rwa [hgK'] at this
     have h1le : conjSub g R₀' ≤ R ⊔ R' := by
-      rw [← hg, conjSub_sup_eq]
+      rw [← hg, AschTight.Sec7.conjSub_sup_eq]
       exact le_sup_right
     have hT2 : IsPGroup 2 ↥((R ⊔ R') ⊓ K') := hP2.to_le inf_le_left
     have hTR : (R ⊔ R') ⊓ K' = R' := hR'.eq_of_le hT2 inf_le_right (le_inf le_sup_right hR'.1)
@@ -230,8 +207,8 @@ theorem exists_twinFrameData_of_sylows (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : 
   intro x hx y hy hx4 hy4
   have hxK : x ∈ K := hR₁.1 hx
   have hyK' : y ∈ K' := hR₂.1 hy
-  have hsqx : x * x = z := T7A.sq_eq_of_orderOf_four hz hxK hx4
-  have hsqy : y * y = z := T7A.sq_eq_of_orderOf_four hzK' hyK' hy4
+  have hsqx : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hxK hx4
+  have hsqy : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hyK' hy4
   have hcxy : x * y = y * x := hc x hx y hy
   have hxK' : x ∉ K' := fun h => T7A.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hx4 hxK h
   have hyK : y ∉ K := fun h => T7A.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hy4 h hyK'

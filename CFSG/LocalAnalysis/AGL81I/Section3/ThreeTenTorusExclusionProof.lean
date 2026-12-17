@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSL3DataProof
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase2Finite
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase3Branches
 public import CFSG.GroupTheory.ConjTransport
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -283,12 +285,6 @@ private theorem transvection_commute_torusSL (u : (ZMod p)ˣ)
     · simp
     · simp [one_apply_ne hab]
 
-private theorem mem_normalizer_zpowers_of_commute {G : Type*} [Group G] {x y : G}
-    (h : Commute x y) : x ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun n hn => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  exact ((h.symm.zpow_left k).eq)
-
 theorem not_dvd_sub_one_of_threeTenHyp {H : Type} [Group H] [Finite H]
     {I D P Y : Subgroup H} {p d : ℕ} (hhyp : ThreeTenHyp I D P Y p d)
     (e : ↥I ≃* SpecialLinearGroup (Fin 3) (ZMod p)) : ¬ d ∣ p - 1 := by
@@ -332,7 +328,7 @@ theorem not_dvd_sub_one_of_threeTenHyp {H : Type} [Group H] [Finite H]
     rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right] at hD'
     obtain ⟨-, hpg, hidx⟩ := hD'
     exact ⟨hpg.toSylow hidx, IsPGroup.toSylow_coe hpg hidx⟩
-  obtain ⟨h, hhD⟩ := CFSG.GroupTheory.exists_map_conj_le_sylow Q (hE₀.map ι)
+  obtain ⟨h, hhD⟩ := exists_map_conj_le_sylow Q (hE₀.map ι)
   rw [hQ] at hhD
   let ψ : SpecialLinearGroup (Fin 3) (ZMod p) →* H := (MulAut.conj h).toMonoidHom.comp ι
   have hψ : ∀ x, ψ x = h * (e.symm x : H) * h⁻¹ := fun x => by
@@ -357,7 +353,7 @@ theorem not_dvd_sub_one_of_threeTenHyp {H : Type} [Group H] [Finite H]
       intro h1
       exact torusSL_ne_one hu1 k (hψinj (h1.trans ψ.map_one.symm))
     refine normalizer_inter_le_Y_of_nontrivial_le hh hAD hAne ⟨?_, (le_sup_left : I ≤ I ⊔ D) (hψI _)⟩
-    exact mem_normalizer_zpowers_of_commute
+    exact zElement_mem_normalizer_zpowers_of_commute
       ((transvection_commute_torusSL u t k hik hjk).map ψ)
   have hW : Y.comap ψ = ⊤ := by
     rw [eq_top_iff, ← SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field]

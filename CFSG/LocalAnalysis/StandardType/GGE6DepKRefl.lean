@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelReflClass
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelCoord
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,15 +29,11 @@ private theorem closureL_mulVec_xx {g : Mat6} (hg : g ∈ closureL) : g.mulVec x
   | one => exact Matrix.one_mulVec _
   | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
 
-private theorem kRefl_xx_eq_single : xx = Pi.single 5 (1 : ZMod 3) := by
-  funext i
-  fin_cases i <;> simp [xx]
-
 private theorem kRefl_xx_five : xx 5 = (1 : ZMod 3) := by
-  rw [kRefl_xx_eq_single, Pi.single_eq_same]
+  rw [xx_eq_single, Pi.single_eq_same]
 
 private theorem kRefl_hpart_eq (v : Vec6) : hpart v = v - v 5 • xx := by
-  rw [hpart, ← kRefl_xx_eq_single]
+  rw [hpart, ← xx_eq_single]
 
 private theorem kRefl_decomp (v : Vec6) : v = hpart v + v 5 • xx := by
   rw [kRefl_hpart_eq, sub_add_cancel]
@@ -73,12 +70,6 @@ private theorem mul_self_eq_one {g : Mat6} (hg : g ∈ closureL)
   have h := congrFun (key (Pi.single j (1 : ZMod 3))) i
   simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply] using h
 
-private theorem kRefl_phi_apply_self {Bs : Subgroup G} {φ : MulAut ↥Bs} (hφ2 : φ ^ 2 = 1)
-    (b : ↥Bs) : φ (φ b) = b := by
-  have h := congrArg (fun ψ : MulAut ↥Bs => ψ b) hφ2
-  rw [pow_two, MulAut.mul_apply, MulAut.one_apply] at h
-  exact h
-
 private theorem frameK_sq {Bs X : Subgroup G} {y : G} {κ : Additive ↥Bs →+ Vec6}
     (hκ : GGE6DepKFrame Bs X y κ) {φ : MulAut ↥Bs} (hφ2 : φ ^ 2 = 1) {g : Mat6}
     (hact : ActsAsK κ φ g) : ∀ v : Vec6, v 5 = 0 → g.mulVec (g.mulVec v) = v := by
@@ -89,15 +80,10 @@ private theorem frameK_sq {Bs X : Subgroup G} {y : G} {κ : Additive ↥Bs →+ 
     exact (hact b).symm
   calc g.mulVec (g.mulVec v) = g.mulVec (κ (Additive.ofMul (φ b))) := by rw [h1]
     _ = κ (Additive.ofMul (φ (φ b))) := (hact (φ b)).symm
-    _ = κ (Additive.ofMul b) := by rw [kRefl_phi_apply_self hφ2 b]
+    _ = κ (Additive.ofMul b) := by rw [ggTP_phi_apply_self hφ2 b]
     _ = v := hb
 
-private theorem kRefl_zpow_three {M : Type*} [Group M] {a : M} (ha : a ^ 3 = 1) (k : ℤ) :
-    (a ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast (a ^ k) 3, ← zpow_mul a k ((3 : ℕ) : ℤ), mul_comm k ((3 : ℕ) : ℤ),
-    zpow_mul a ((3 : ℕ) : ℤ) k, zpow_natCast a 3, ha, one_zpow]
-
-private theorem frameK_fix_iff {Bs X : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy3 : y ^ 3 = 1)
+public theorem frameK_fix_iff {Bs X : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy3 : y ^ 3 = 1)
     {κ : Additive ↥Bs →+ Vec6} (hκ : GGE6DepKFrame Bs X y κ) {φ : MulAut ↥Bs} (hφ2 : φ ^ 2 = 1)
     (hφy : φ ⟨y, hyBs⟩ = ⟨y, hyBs⟩) {g : Mat6} (hact : ActsAsK κ φ g) (b : ↥Bs) :
     g.mulVec (κ (Additive.ofMul b)) = κ (Additive.ofMul b) ↔ φ b = b := by
@@ -120,13 +106,13 @@ private theorem frameK_fix_iff {Bs X : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy
     have huφu : φ u = u := by
       rw [hu_eq, map_zpow, hφy]
     have huφuinv : φ u = u⁻¹ := by
-      rw [hu_def, map_mul, map_inv, kRefl_phi_apply_self hφ2 b, mul_inv_rev, inv_inv]
+      rw [hu_def, map_mul, map_inv, ggTP_phi_apply_self hφ2 b, mul_inv_rev, inv_inv]
     have hsymm : u = u⁻¹ := huφu.symm.trans huφuinv
     have huu : u * u = 1 := by
       simpa [← hsymm] using mul_inv_cancel u
     have hu3 : u ^ 3 = 1 := by
       rw [hu_eq]
-      exact kRefl_zpow_three hy3' k
+      exact zpow_pow_three hy3' k
     have huu3 : u ^ 3 = u := by
       rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, pow_two, huu, one_mul]
     have hu1 : u = 1 := huu3.symm.trans hu3

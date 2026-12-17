@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Cover
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,11 +24,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Sporadic.SmallOd
           (x : L ⧸ center L) = (p : L ⧸ center L) * zbar * (p : L ⧸ center L)⁻¹ ∧
           ∀ l : L, (l : L ⧸ center L) = w → x * l * (x * l) ≠ 1
 
-theorem congr_conj {A B : Type*} [Group A] [Group B] (f : A ≃* B) (a : A) :
-    MulAut.congr f (MulAut.conj a) = MulAut.conj (f a) := by
-  ext b
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem tightCoverFacts_of_isSporadic_hs
     {L : Type} [Group L] [Finite L] [Group.IsPerfect L] (hZ : Nat.card (center L) = 2)
     (hq : IsSporadic (L ⧸ center L) .HS) : TightCoverFacts L := by
@@ -46,7 +42,7 @@ theorem tightCoverFacts_of_isSporadic_hs
   set z : ↥hsP := f zbar with hzdef
   have hz' : orderOf z = 2 := by rw [hzdef, MulEquiv.orderOf_eq]; exact hz
   have hφ'2 : MulAut.congr f φ * MulAut.congr f φ = MulAut.conj z := by
-    rw [← map_mul, hφ2, congr_conj]
+    rw [← map_mul, hφ2, congr_conj_eq]
   have hφ' : ∀ c ∈ centralizer ({z} : Set ↥hsP), Odd (orderOf c) → MulAut.congr f φ c = c := by
     intro c hc hodd
     have hc' : f.symm c ∈ centralizer ({zbar} : Set (L ⧸ center L)) := by
@@ -69,7 +65,7 @@ theorem tightCoverFacts_of_isSporadic_hs
     rw [map_mul, MulEquiv.apply_symm_apply, hww, hzdef]
   · intro φ₁ h1 h2
     have h1' : MulAut.congr f φ₁ * MulAut.congr f φ₁ = MulAut.conj z := by
-      rw [← map_mul, h1, congr_conj]
+      rw [← map_mul, h1, congr_conj_eq]
     have h2' : ∀ c ∈ centralizer ({z} : Set ↥hsP), Odd (orderOf c) → MulAut.congr f φ₁ c = c := by
       intro c hc hodd
       have hc' : f.symm c ∈ centralizer ({zbar} : Set (L ⧸ center L)) := by
@@ -86,11 +82,11 @@ theorem tightCoverFacts_of_isSporadic_hs
     rcases huniq _ h1' h2' with h | h
     · left
       apply (MulAut.congr f).injective
-      rw [h, congr_conj, MulEquiv.apply_symm_apply]
+      rw [h, congr_conj_eq, MulEquiv.apply_symm_apply]
     · right
       apply (MulAut.congr f).injective
       have hinv : f ((f.symm w')⁻¹) = w'⁻¹ := by rw [map_inv, MulEquiv.apply_symm_apply]
-      rw [h, congr_conj, hinv]
+      rw [h, congr_conj_eq, hinv]
   · intro l hl
     exact hxcomm l (by rw [hqf, hl])
   · apply f.injective

@@ -37,7 +37,7 @@ theorem not_allTypeTwo_of_muIsoS3 (h : StdR r R S t T) {W : Subgroup G}
     (hW : W ∈ WSet (CoreAssembly.conjClass (tightCore R)))
     (hS3 : MuIsoS3 (CoreAssembly.conjClass (tightCore R)) W) : ¬ AllTypeTwo (tightCore R) t := by
   intro hA
-  refine TightSylowStd.not_muIsoZ2_of_muIsoS3 hS3 (Q3T6.Mu.muIsoZ2_of_shape h.partIHypG hW
+  refine S19R.not_muIsoZ2_of_muIsoS3 hS3 (Q3T6.Mu.muIsoZ2_of_shape h.partIHypG hW
     ⟨tightCore R, CoreAssembly.mem_conjClass_self _⟩ fun J hJ => ?_)
   refine Set.eq_empty_of_forall_notMem ?_
   rintro J' ⟨hJ', hne, U, hU, hUJ', hUN⟩
@@ -54,7 +54,7 @@ theorem not_allTypeTwo_of_muIsoS3 (h : StdR r R S t T) {W : Subgroup G}
     rw [inf_eq_left.mpr hUR', hidx] at h1
     exact h1.symm
   have hU2 : IsPGroup 2 U := (isPGroup_of_mem_rSet hR').to_le hUR'
-  have huU : u ∈ U := S1911.mem_of_le_member hu hUJ' hU2 (by omega)
+  have huU : u ∈ U := AscL62.mem_of_uniqueInvolution_of_pGroup hu hUJ' hU2 (by omega)
   have hwu : w ≠ u := by
     rintro rfl
     exact hne (h.datum.eq_of_isUniqueInvolution_member hJ' hJ hu hw)

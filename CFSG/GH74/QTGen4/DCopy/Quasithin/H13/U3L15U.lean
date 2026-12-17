@@ -6,6 +6,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Codim3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3HullFrame
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Hyp1223
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L15Gen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -26,7 +28,7 @@ theorem u3_frame_of_irrPlus_F4
     (hV : IsIrrPlusIn L (reducedAggregate (L ⊔ T)) T V) :
     ∃ z : G, QTU3InternalFrame T L V z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := isSimpleGroup_of_lieModel_PSU hU3
+  have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := OddStandard.SmallF3.Omega.l515S_simple_of_u33 hU3
   obtain ⟨-, ⟨hTL, -⟩, ⟨-, hVall⟩, -⟩ := h1332 G T L hH L hH.faithful
   obtain ⟨hVT, hTV, -, hcomm, hmod⟩ := hVall V hV
   obtain ⟨hVR, hV1, hLV, -, hVlt, hirr, -⟩ := hV
@@ -37,7 +39,7 @@ theorem u3_frame_of_irrPlus_F4
   have hVC : V ≤ centralizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     fun v hv => mem_centralizer_iff.2 fun k hk => (hVf v hv).2.1 k hk
   have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => (hVf v hv).2.2
-  have hVe : IsElementaryAbelian 2 V := BlueprintB2.isElementaryAbelian_iff.2
+  have hVe : IsElementaryAbelian 2 V := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2
     ⟨fun a ha b hb => ((hVf a ha).2.1 b (hVO hb)).symm, hV2⟩
   have hLC : ¬ L ≤ centralizer (V : Set G) := fun h =>
     (lt_irrefl _) (lt_of_lt_of_le hVlt (le_inf le_rfl (le_centralizer_iff.1 h)))
@@ -50,7 +52,7 @@ theorem u3_frame_of_irrPlus_F4
     rw [Nat.card_congr (e1.trans e2.symm).toEquiv]
     exact card_u33G
   have haut : Nat.card (autOn L V) = 6048 := by
-    rw [card_autOn_eq_relIndex hLV, Subgroup.relIndex, hK1, index_eq_card, hcardL]
+    rw [AutOn.card_autOn_eq_relIndex hLV, Subgroup.relIndex, hK1, index_eq_card, hcardL]
   have hcase : G2NaturalDerived (V := ↥V) (autOn L V) ⊤ ⊥ 1 ∧
       V ⊓ centralizer (L : Set G) = ⊥ := by
     rcases hmod with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, h⟩ | ⟨-, h, -⟩ | ⟨-, h, h'⟩
@@ -100,7 +102,7 @@ theorem u3_frame_of_irrPlus_F4
     · exact Or.inl (h.trans hCL0)
     · exact Or.inr h
   have hnt : ∃ l ∈ L, ∃ v ∈ V, l * v * l⁻¹ ≠ v := by
-    obtain ⟨v, hv, hvn⟩ := IsConcreteLE.exists_of_lt hVlt
+    obtain ⟨v, hv, hvn⟩ := exists_mem_notMem_of_lt hVlt
     have hvC : v ∉ centralizer (L : Set G) := fun h => hvn ⟨hv, h⟩
     rw [mem_centralizer_iff] at hvC
     push Not at hvC
@@ -211,7 +213,7 @@ theorem exists_T_rho_F4
   have hgJ : g ∈ J6 := rhoT_le_J6 hg
   have hgQ : (⟨g, hgJ⟩ : ↥J6) ∈ (Q : Subgroup ↥J6) := by
     rw [hQeq, mem_subgroupOf]
-    exact mem_sup_right hg
+    exact Subgroup.mem_sup_right hg
   rw [Sylow.coe_mapSurjective] at hgQ
   obtain ⟨p, hp, hpg⟩ := hgQ
   have hp' := mem_subgroupOf.1 (show p ∈ (T ⊓ L).subgroupOf L from hp)
@@ -361,17 +363,17 @@ theorem gen_F4
     intro i hi
     obtain ⟨t, htTL, ht, hrho⟩ := S.exists_T_rho_F4 (u6GL_mem_rhoT hi)
     rw [← hrho]
-    exact hmem (mem_sup_right ⟨htTL.2, hT3 htTL.1⟩) ht
+    exact hmem (Subgroup.mem_sup_right ⟨htTL.2, hT3 htTL.1⟩) ht
   have h3 : u6GL 3 ∈ Ab := by
     have hl1 : S.rho_F4 ⟨S.l₁, S.l₁_N_F4⟩ = xGL := S.rho_eq_of_spec_F4 _ S.l₁_spec_F4
     have hl1V3 : S.l₁ ∈ normalizer (V₃ : Set G) := by
       rw [hV3]
       exact mem_normalizer_pullSub S.l₁_N_F4 S.l₁_spec_F4 (map_V3sub_of_fix (J6_le_N6 xGL_mem) xGL_fix)
     rw [← xGL_eq_u6GL, ← hl1]
-    exact hmem (mem_sup_right ⟨S.l₁_mem_F4, hl1V3⟩) S.l₁_N_F4
+    exact hmem (Subgroup.mem_sup_right ⟨S.l₁_mem_F4, hl1V3⟩) S.l₁_N_F4
   have h4 : u6GL 4 ∈ Ab := by
     obtain ⟨x, hxX, hx, hrho⟩ := hyX
-    have hx' := hmem (mem_sup_left hxX) hx
+    have hx' := hmem (Subgroup.mem_sup_left hxX) hx
     rw [← yGL_eq_u6GL]
     rcases hrho with h | h
     · rw [← h]

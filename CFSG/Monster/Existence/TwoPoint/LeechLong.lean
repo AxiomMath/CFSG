@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.Existence.TwoPoint.LeechFourA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -16,13 +18,6 @@ open CFSG CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLatt
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem leech_mul_self_of_comm {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by simp only [mul_assoc]
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by simp only [mul_assoc]
-    _ = 1 := by rw [ha, hb, mul_one]
 
 theorem leech_comm_iff_of_prod {g α β γ x : G} (hx : α * β * γ = x) (hα : α * α = 1)
     (hβ : β * β = 1) :
@@ -73,11 +68,6 @@ theorem leech_pointStab_le_cent_prod (α β γ : G) :
 
 end PointStab
 
-theorem leech_zQ_ne_one : zQ ≠ 1 := fun h => by
-  have := orderOf_zQ
-  rw [h, orderOf_one] at this
-  exact absurd this (by norm_num)
-
 theorem leech_add_add_left {a b : L2} : a + b + a = b := by
   rw [add_comm a b, add_assoc, ZModModule.add_self, add_zero]
 
@@ -89,9 +79,6 @@ theorem leech_add_add_self {a b : L2} : a + b + b = a := by
 
 theorem leech_add_self_add {a b : L2} : b + (b + a) = a := by
   rw [← add_assoc, ZModModule.add_self, zero_add]
-
-theorem leech_qL_eq_zero_of_mem_shortSet {v : L2} (h : v ∈ shortSet) : qL v = 0 :=
-  h.elim fun _ hu => hu.2 ▸ qL_classOf_minVecs hu.1
 
 theorem leech_isConj_mul
     {q₁ q₂ : Q} (h : phi0 (coordOf (q₂ * q₁)) ∈ shortSet) :
@@ -165,7 +152,7 @@ theorem leech_isLongTriangle_rho
       have h1 := congrArg (fun q => phi0 (coordOf q)) (rhoGriess_injective (hab.symm.trans h))
       have h2 : phi0 (coordOf r₂) + phi0 (coordOf r₁) = phi0 (coordOf r₂) := e21.symm.trans h1
       exact add_eq_left.1 h2))
-    (fun h => leech_zQ_ne_one' leech_zQ_ne_one (r₂ * r₁)
+    (fun h => leech_zQ_ne_one' zQ_ne_one (r₂ * r₁)
       (rhoGriess_injective (hab.symm.trans h)).symm)
 
 
@@ -176,7 +163,7 @@ theorem leech_prod_rho_aux (c r₁ r₂ : Q) (hq₁ : r₁ * r₁ = 1) (hq₂ : 
     (hcomm : r₁ * r₂ = r₂ * r₁) :
     rhoGriess r₁ * rhoGriess r₂ * rhoGriess (c * (r₂ * r₁)) = rhoGriess c := by
   have hc' : r₂ * r₁ = r₁ * r₂ := hcomm.symm
-  have hsq := leech_mul_self_of_comm (G := Q) hq₂ hq₁ hc'
+  have hsq := mul_mul_self_eq_one (G := Q) hq₂ hq₁ hc'
   have e := leech_mul_mul_cancel_of_sq (G := Q) c hsq
   exact leech_trans_mul_mul (G := MGriess) (rhoGriess_mul r₂ r₁).symm
     ((rhoGriess_mul (c * (r₂ * r₁)) (r₂ * r₁)).symm.trans (congrArg rhoGriess e))
@@ -212,7 +199,7 @@ theorem leech_longTriangle_shape_of_rep
         (pointStab ({rhoGriess r₁, rhoGriess r₂, rhoGriess (zQ * (r₂ * r₁))} : Set MGriess)) 3 20
         fun X _ => Nonempty (X ≃* ↥(Kstab (phi0 (coordOf r₁)) ⊓ Kstab (phi0 (coordOf r₂)))) := by
   have hbL : bL (phi0 (coordOf r₁)) (phi0 (coordOf r₂)) = 0 :=
-    (bL_eq_qL_add_of_short hr₁ hr₂).trans (leech_qL_eq_zero_of_mem_shortSet hs)
+    (bL_eq_qL_add_of_short hr₁ hr₂).trans (Tri.Leech.qL_eq_zero_of_mem_shortSet hs)
   have hcomm : r₁ * r₂ = r₂ * r₁ := (commute_iff_bL r₁ r₂).2 hbL
   refine ⟨leech_isLongTriangle_rho hr₁ hr₂ hne hs, leech_prod_rho_triangle hr₁ hr₂ hcomm, ?_⟩
   exact HasLayeredTwoShape.of_mulEquiv (H := leechJ r₁ r₂)

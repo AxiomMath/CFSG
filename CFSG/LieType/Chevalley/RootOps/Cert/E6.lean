@@ -2,7 +2,6 @@ module
 
 public import CFSG.LieType.Chevalley.RootOps.Cert.E6Tab
 public import CFSG.LieType.Chevalley.RootOps.Cert.E6Simple
-public import CFSG.LieType.Chevalley.RootOps.Cert.E6Conj0
 public import Certificates.Certificate50
 public import Certificates.Certificate51
 public import Certificates.Certificate52
@@ -15,14 +14,10 @@ namespace CFSG.LieType.Chevalley.RootOps
 
 open CFSG.Blueprint.Chevalley
 
-theorem e6_conjRange_all : conjRange .E6 0 72 = true := by
-  have h0 : conjRange .E6 0 72 = true := e6_conjRange_0_72
-  exact h0
-
 theorem dataChecks_E6 : DataChecks .E6 := by
-  refine dataChecks_of e6_tabCheck e6_allValid ?_ fun j => ?_
+  refine dataChecks_of CertificateChecks.Batch52.e6_tabCheck CertificateChecks.Batch52.e6_allValid ?_ fun j => ?_
   · rw [Tag.rootCertificate_length]
-    exact e6_conjRange_all
+    exact CertificateChecks.Batch50.e6_conjRange_0_72
   · fin_cases j
     · exact e6_simpleRow_0
     · exact e6_simpleRow_1

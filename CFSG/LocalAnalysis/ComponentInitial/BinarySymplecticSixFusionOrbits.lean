@@ -48,6 +48,8 @@ public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
 import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -58,12 +60,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits
 open Subgroup Module Matrix MulAction SymplecticFlag SymplecticTorusWeyl CFSG.Assembly.LowTwoRank
 open LinearMap (BilinForm)
 open scoped Pointwise IsMulCommutative
-
-theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
-theorem isSimpleGroup_GL_three_two : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-  CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
 
 variable {G : Type*} [Group G]
 
@@ -218,18 +214,18 @@ theorem radical_facts : 𝒜 ⊓ zpowers z = ⊥ ∧ IsElementaryAbelian 2 ℛ �
 omit [Finite G] in
 include hzC hinf hz hb hnd hV he in
 theorem mul_comm_of_mem_radical {x y : G} (hx : x ∈ ℛ) (hy : y ∈ ℛ) : x * y = y * x :=
-  mul_comm_of_isElementaryAbelian (radical_facts hzC hinf hz hb hnd hV φ he).2.1 hx hy
+  Sporadic.LySchreier.ea_comm (radical_facts hzC hinf hz hb hnd hV φ he).2.1 hx hy
 
 omit [Finite G] in
 include hzC hinf hz hb hnd hV he in
 theorem mul_self_of_mem_radical {x : G} (hx : x ∈ ℛ) : x * x = 1 :=
-  mul_self_of_isElementaryAbelian (radical_facts hzC hinf hz hb hnd hV φ he).2.1 hx
+  Sporadic.LySchreier.ea_sq (radical_facts hzC hinf hz hb hnd hV φ he).2.1 hx
 
 omit [Finite G] in
 include hzC hinf hz hb hnd hV he in
 theorem radical_le_stab : ℛ ≤ 𝒮 := fun _ hx =>
   mem_inf.2 ⟨le_normalizer hx, mem_centralizer_singleton_iff.2
-    (mul_comm_of_mem_radical hzC hinf hz hb hnd hV φ he hx (mem_sup_right (mem_zpowers z)))⟩
+    (mul_comm_of_mem_radical hzC hinf hz hb hnd hV φ he hx (Subgroup.mem_sup_right (mem_zpowers z)))⟩
 
 omit [Finite G] [FiniteDimensional (ZMod 2) V] in
 include hzC hsup hinf in
@@ -245,7 +241,7 @@ omit [Finite G] in
 include hzC hsup hinf hb hnd hV in
 theorem leviHom_mem_stab (D : GL (Fin 3) (ZMod 2)) : leviHom φ he D ∈ 𝒮 := by
   rw [(stab_eq hzC hsup hinf φ).1]
-  exact mem_sup_left (leviHom_mem_normalizer φ he hb hnd hV D)
+  exact Subgroup.mem_sup_left (leviHom_mem_normalizer φ he hb hnd hV D)
 
 omit [Finite G] in
 include hzC hsup hinf hb hnd hV he in
@@ -290,8 +286,8 @@ theorem exists_sigma :
   refine ⟨σA.comp π, fun D => ?_, ?_, fun n hn j => ?_, fun n a ha B hB hτ => ?_⟩
   ·
     have hl := leviHom_mem_normalizer φ he hb hnd hV D
-    refine ⟨⟨leviHom φ he D, hS ▸ mem_sup_left hl⟩, Units.ext ?_⟩
-    have hπl : π ⟨leviHom φ he D, hS ▸ mem_sup_left hl⟩ = ⟨leviHom φ he D, hl⟩ :=
+    refine ⟨⟨leviHom φ he D, hS ▸ Subgroup.mem_sup_left hl⟩, Units.ext ?_⟩
+    have hπl : π ⟨leviHom φ he D, hS ▸ Subgroup.mem_sup_left hl⟩ = ⟨leviHom φ he D, hl⟩ :=
       Subtype.ext (hπ_eq _ hl (one_mem _) (mul_one _).symm)
     rw [MonoidHom.comp_apply, hπl, hσA_val]
     change (LinearMap.toMatrix e e (linOf (φ ⟨spHom φ he (leviSp D), spHom_mem φ he _⟩))).toBlocks₁₁
@@ -478,7 +474,7 @@ include hzC hsup hinf hb hnd hV he in
 theorem eq_or_eq_of_le_stab (K : Subgroup G) (hRK : ℛ ≤ K) (hKS : K ≤ 𝒮)
     (hn : 𝒮 ≤ normalizer (K : Set G)) : K = ℛ ∨ K = 𝒮 := by
   obtain ⟨σ, hσs, hσk, -⟩ := exists_sigma hzC hsup hinf hb hnd hV φ he
-  have := isSimpleGroup_GL_three_two
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact eq_or_eq_of_surjective σ hσs hσk hRK hKS hn
 
 omit [Finite G] in
@@ -487,7 +483,7 @@ theorem relIndex_radical_stab : (ℛ).relIndex 𝒮 = 168 := by
   obtain ⟨σ, hσs, hσk, -⟩ := exists_sigma hzC hsup hinf hb hnd hV φ he
   change ((ℛ).subgroupOf 𝒮).index = 168
   rw [← hσk, Subgroup.index_ker, MonoidHom.range_eq_top.2 hσs, Subgroup.card_top,
-    card_GL_three_two]
+    card_gl32]
 
 include hzC hsup hinf hz hb hnd hV he in
 theorem exists_orderOf_seven : ∃ g ∈ 𝒮, orderOf g = 7 := by
@@ -827,3 +823,35 @@ theorem standard_binary_symplectic_six_fusion_orbit_lengths {G : Type} [Group G]
         simple_of_card_conjClass hzC hsup hinf hz hb hnd hV φ he h1 h2⟩⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64
+open Subgroup
+open Matrix
+open FusionOrbits
+open scoped Pointwise
+
+public theorem eq_bot_of_normal_isPGroup_GL (N : Subgroup (GL (Fin 3) (ZMod 2))) (hN : N.Normal)
+    (h2 : IsPGroup 2 N) : N = ⊥ := by
+  rcases ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two.eq_bot_or_eq_top_of_normal N with h | h
+  · exact h
+  · exfalso
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    obtain ⟨k, hk⟩ := h2.exists_card_eq
+    rw [h, Subgroup.card_top, card_gl32] at hk
+    have h7 : 7 ∣ 2 ^ k := hk ▸ (by norm_num : 7 ∣ 168)
+    exact absurd (Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 7) h7) (by norm_num)
+
+end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64
+
+namespace CFSG.EvenSmallLie.Child3.SelExc
+
+public theorem isSimpleGroup_and_nonabelian_of_GL_three_two {X : Type} [Group X]
+    (e : X ≃* GL (Fin 3) (ZMod 2)) : IsSimpleGroup X ∧ ∃ x y : X, x * y ≠ y * x := by
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
+  refine ⟨e.isSimpleGroup, ?_⟩
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
+  exact ⟨e.symm x, e.symm y, fun h => hxy (by simpa using congrArg e h)⟩
+
+end CFSG.EvenSmallLie.Child3.SelExc

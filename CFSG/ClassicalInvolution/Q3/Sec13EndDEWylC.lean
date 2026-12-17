@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylB
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,11 +33,6 @@ omit [Finite G] in
 theorem dewDelta_le_dewQstar {Ω : Set (Subgroup G)} {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ twinSet Ω K) : dewDelta K J ≤ dewQstar Ω :=
   le_iSup₂_of_le K hK (le_iSup₂_of_le J hJ le_rfl)
-
-omit [Finite G] in
-theorem dewc_conjSub_sup (g : G) (K J : Subgroup G) :
-    conjSub g (K ⊔ J) = conjSub g K ⊔ conjSub g J :=
-  Subgroup.map_sup _ _ _
 
 theorem dewc_closure_comm {M : Type*} [Group M] (S : Set M)
     (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {a b : M} (ha : a ∈ Subgroup.closure S)
@@ -98,7 +94,7 @@ theorem dewQstar_normal : (dewQstar Ω).Normal := by
     have hmem : g * x * g⁻¹ ∈ dewDelta (conjSub g K) (conjSub g J) := by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · have h1 : g * x * g⁻¹ ∈ conjSub g (K ⊔ J) := conj_mem_conjSub hxKJ
-        rwa [dewc_conjSub_sup] at h1
+        rwa [Sec7.conjSub_sup_eq] at h1
       · exact (inferInstance : (pCore 2 G).Normal).conj_mem x hxQ g
     exact dewDelta_le_dewQstar hK' htw hmem
   exact hsub hn
@@ -178,7 +174,7 @@ theorem exists_sylow_dew :
   have hxL : x ∈ L := hxC.1
   obtain ⟨i₀, j₀, hi₀, hj₀, hii₀, hjj₀, hji₀, hnf₀⟩ :=
     exists_q8_gen hLt (h.isQuatSub_of_mem hL) (h.card L hL)
-  have hxsq : x * x = t := det_tw_q8_sq ⟨hLt, hi₀, hj₀, hii₀, hjj₀, hji₀, hnf₀⟩ hxL hxt
+  have hxsq : x * x = t := e8f_sq_of_q8 ⟨hLt, hi₀, hj₀, hii₀, hjj₀, hji₀, hnf₀⟩ hxL hxt
   have hxN : x ∈ Subgroup.normalizer (K : Set G) :=
     h.inf_centralizer_le_normalizer hL hLt hzD hztz (Or.inl ⟨hK, hz⟩) hxC
   have hzpN : Subgroup.zpowers x ≤ Subgroup.normalizer (K : Set G) :=

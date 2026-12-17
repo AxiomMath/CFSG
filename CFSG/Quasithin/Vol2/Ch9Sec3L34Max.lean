@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Diag
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112M23
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -18,7 +19,7 @@ theorem isPSL_of_star {H X K : Subgroup G} (hKH : K ≤ H) (hJ : IsPGroup 2 (ker
   have hS : IsSimpleGroup ↥(E2.star X H K) :=
     (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hKL).2
   have hnab : ∃ a b : ↥(E2.star X H K), a * b ≠ b * a :=
-    Vol2Native.A312L.Seven.nonabelian_of_card_not_prime (by
+    exists_noncomm_of_simple_not_prime (by
       rw [Ch1Four.card_of_isPSL_three_four hKL]; norm_num)
   set φ := QuotientGroup.mk' ((kerIn X H).subgroupOf H) with hφ
   let ρ : ↥K →* ↥(E2.star X H K) :=
@@ -40,7 +41,7 @@ theorem isPSL_of_star {H X K : Subgroup G} (hKH : K ≤ H) (hJ : IsPGroup 2 (ker
     refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hm
   have e : ModO2 K ≃* ↥(E2.star X H K) := Vol2Native.A312L.modO2EquivOfHom hnab ρ hρ hker
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm hKL
+  exact StatedAPI.statedClassicalModel_of_mulEquiv e.symm hKL
 
 theorem isSL3Ch5_of_star {H X K : Subgroup G} (hKH : K ≤ H) (hJ : IsPGroup 2 (kerIn X H))
     (hKL : IsPSL 3 2 2 ↥(E2.star X H K)) : IsSL3Ch5 2 (O2Q K) :=

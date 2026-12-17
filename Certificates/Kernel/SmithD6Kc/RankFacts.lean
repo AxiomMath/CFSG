@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.SmithD6Kc.MeetFacts
 public import Certificates.Kernel.SmithD6Kc.Rank
 public import CFSG.Certificates.Kernel.SmithD6RankSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -12,21 +16,9 @@ namespace CertificateChecks.SmithD6Kc
 
 open CFSG.SmithD6 CFSG.KC.KeyTree CFSG.KD.SmithD6 CFSG.GF2Type.SmithTypeE.DMod
 
-theorem arr_map_get! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {s : ℕ}
-    (hs : s < a.size) : (a.map f)[s]! = f a[s]! := by
-  rw [getElem!_pos (a.map f) s (by simpa using hs), Array.getElem_map, getElem!_pos a s hs]
-
-theorem getA_eq_getD (a : Array (Array ℕ)) (k : ℕ) : a[k]! = a.toList.getD k #[] := by
-  by_cases hk : k < a.size
-  · rw [getElem!_pos a k hk, getD_eq (by simpa using hk)]
-    simp
-  · rw [getElem!_neg a k hk, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_none (by simpa using Nat.le_of_not_lt hk)]
-    rfl
-
 theorem lt_of_all {l : List ℕ} {s : ℕ} (h : l.all (· < 75735) = true) (hs : s < l.length) :
     l.getD s 0 < 75735 := by
-  rw [getD_eq hs]
+  rw [CFSG.KC.U6Three.getD_lt hs]
   exact of_decide_eq_true (List.all_eq_true.mp h _ (List.getElem_mem hs))
 
 theorem rankOK_of (hpb : ∀ i < 75735, pbArr[i]! = J.pbC.flatten.getD i #[])
@@ -57,8 +49,8 @@ theorem rankOK_of (hpb : ∀ i < 75735, pbArr[i]! = J.pbC.flatten.getD i #[])
           (inv.toList.getD t 0).testBit u)) false := by
     refine List.foldl_ext _ _ _ fun acc t ht => ?_
     have ht' : t < 33 := List.mem_range.mp ht
-    rw [arr_map_get! _ rr (by omega), arr_map_get! _ cc (by omega), getElem!_eq_getD_toList,
-      getElem!_eq_getD_toList, getElem!_eq_getD_toList, relD, distD,
+    rw [CFSG.arr_map_get! _ rr (by omega), CFSG.arr_map_get! _ cc (by omega), CFSG.KC.LQT.BW.Pf.arr_getN,
+      CFSG.KC.LQT.BW.Pf.arr_getN, CFSG.KC.LQT.BW.Pf.arr_getN, relD, distD,
       meetCnt_eq_d6MeetK hpb hpp (lt_of_all h4 (by omega)) (lt_of_all h5 (by omega)), kcDist_eq]
   rw [e, hb, Nat.testBit_two_pow]
   by_cases h : s = u <;> simp [h]
@@ -80,8 +72,8 @@ theorem chkRank_of_pinned (hpb : ∀ i < 75735, pbArr[i]! = J.pbC.flatten.getD i
   obtain ⟨⟨⟨⟨w1, w2⟩, w3⟩, w4⟩, w5⟩ := hw
   have h6 := rank_ok r (List.mem_range.mp hr)
   unfold d6RankOK at h6
-  rw [getElem!_eq_getD_toList, getA_eq_getD rankRows, getA_eq_getD rankCols,
-    getA_eq_getD rankInv]
+  rw [CFSG.KC.LQT.BW.Pf.arr_getN, CFSG.arr_get! rankRows, CFSG.arr_get! rankCols,
+    CFSG.arr_get! rankInv]
   exact rankOK_of hpb hpp w1 w2 w3 w4 w5 h6
 
 end CertificateChecks.SmithD6Kc

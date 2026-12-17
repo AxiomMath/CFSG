@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightFour
 public import CFSG.Quasithin.Background.E3Bar
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -28,7 +29,7 @@ theorem isCalH0_of_isE {V H T A K : Subgroup G} {j : ℕ} (hV : IsElemAbelian 2 
   have hTH : IsSylowIn 2 T H := isSylowIn_of_isCalH hH hT
   obtain ⟨g, hAg⟩ := hAV
   have hAab : IsElemAbelian 2 A :=
-    CFSG.Open.IsElemAbelian.mono (isElemAbelian_conjSubgroup' hV g) hAg
+    CFSG.Open.IsElemAbelian.mono (Quasithin.conjSubgroup_isElemAbelian hV g) hAg
   have hAsupK : A ⊔ pCoreOf 2 H ≤ T ⊓ K := (E1.le_tauOf hTH hAT hAab).trans hK.2.1
   have hAK : A ≤ K := (le_sup_left.trans hAsupK).trans inf_le_right
   have hO2HK : pCoreOf 2 H ≤ pCoreOf 2 K := by
@@ -75,10 +76,10 @@ theorem inf_centralizer_eSub_ne_bot_of_isE {V H T A K : Subgroup G} {i k : ℕ}
   have hH : IsCalH V H := hH0.1
   have hTH : IsSylowIn 2 T H := isSylowIn_of_isCalH hH hT
   have hAab : IsElemAbelian 2 A :=
-    CFSG.Open.IsElemAbelian.mono (isElemAbelian_conjSubgroup' hV g) hAg
+    CFSG.Open.IsElemAbelian.mono (Quasithin.conjSubgroup_isElemAbelian hV g) hAg
   obtain ⟨-, -, hKcal, hTK⟩ := isCalH0_of_isE hV hH0 hT hAT ⟨g, hAg⟩ hK
   have hcardV : Nat.card (conjSubgroup V g) = 2 ^ rk ↥V := by
-    rw [E3.card_conjSubgroup V g,
+    rw [S153E.card_conjSubgroup153 V g,
       CFSG.Quasithin.card_eq_two_pow_of_isPGroup (CFSG.Open.IsElemAbelian.isPGroup hV)]
   have hcard1 : Nat.card (conjSubgroup V g) = 2 ^ i * Nat.card A := by
     rw [E3.card_eq_two_pow_mul (E3.isPGroup_conjSubgroup (CFSG.Open.IsElemAbelian.isPGroup hV) g)
@@ -156,7 +157,7 @@ theorem eight_seven_of_isCalH0 {V H T : Subgroup G} {i k : ℕ} (hV7 : Hyp7 V)
       exact hA.1
     · intro A hA
       obtain ⟨g, hAg, -⟩ := hA.2
-      exact CFSG.Open.IsElemAbelian.mono (isElemAbelian_conjSubgroup' hV g) hAg
+      exact CFSG.Open.IsElemAbelian.mono (Quasithin.conjSubgroup_isElemAbelian hV g) hAg
     · intro A hA h hh
       obtain ⟨hAH, g, hAg, hm⟩ := hA
       have hconj : CFSG.Quasithin.A1b.conjSub h A = conjSubgroup A h⁻¹ := by

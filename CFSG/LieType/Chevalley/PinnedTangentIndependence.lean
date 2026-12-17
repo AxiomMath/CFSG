@@ -29,7 +29,7 @@ theorem linearIndependent_pinnedE_tangentH_of_two_ne_zero {τ : Tag} {F : Type} 
     rcases b with j | β
     · rw [tangentH, Finsupp.linearCombination_single, one_smul] at h
       simp at h
-    · rw [tangentH, Finsupp.linearCombination_single, one_smul, Finsupp.smul_apply,
+    · rw [tangentH, Finsupp.linearCombination_single, one_smul, smul_apply,
         smul_eq_mul] at h
       exact (Finsupp.single_apply_ne_zero.1 (right_ne_zero_of_mul h)).1
   have hEne : ∀ β : {α // IsRoot τ α}, pinnedE τ F β.1 ≠ 0 := by
@@ -66,7 +66,7 @@ theorem linearIndependent_pinnedE_tangentH_of_two_ne_zero {τ : Tag} {F : Type} 
       norm_num
     have hroot1 : rootVec τ F (Pi.single j 1)
         (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩) = 1 := by
-      have h := rootVec_apply_inr (τ := τ) (R := F) (β := Pi.single j 1)
+      have h := TauCetiBridge.GeckRoots.rootVec_apply_inr (τ := τ) (R := F) (β := Pi.single j 1)
         ⟨Pi.single j 1, isRoot_single τ j⟩
       simpa using h
     rw [infE_hVec, hcart] at hval
@@ -80,12 +80,12 @@ theorem linearIndependent_pinnedE_tangentH_of_two_ne_zero {τ : Tag} {F : Type} 
       refine (Finsupp.basisSingleOne (R := F) (ι := Label τ)).ext fun b => ?_
       rw [LinearMap.smul_apply, LinearMap.zero_apply, Finsupp.coe_basisSingleOne]
       refine Finsupp.ext fun a => ?_
-      rw [Finsupp.smul_apply, Finsupp.coe_zero, Pi.zero_apply, smul_eq_mul]
+      rw [smul_apply, FunLike.coe_zero, Pi.zero_apply, smul_eq_mul]
       by_cases hw : labelWt τ a = labelWt τ b + β.1
       · have h := LinearMap.congr_fun hg (Finsupp.single b 1)
         have h2 := congrArg (fun x : RootModule τ F => x a) h
         simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
-          Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul] at h2
+          add_apply, sum_apply, smul_apply, smul_eq_mul] at h2
         have hsumE : (∑ γ : {α // IsRoot τ α},
             g (Sum.inl γ) * (pinnedE τ F γ.1 (Finsupp.single b 1) a)) =
             g (Sum.inl β) * (pinnedE τ F β.1 (Finsupp.single b 1) a) := by
@@ -129,14 +129,14 @@ theorem linearIndependent_pinnedE_tangentH_of_two_ne_zero {τ : Tag} {F : Type} 
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.zero_apply] at h
     have h2 := congrArg
       (fun x : RootModule τ F => x (Sum.inr ⟨Pi.single k 1, isRoot_single τ k⟩)) h
-    simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+    simp only [FunLike.coe_zero, Pi.zero_apply, sum_apply, smul_apply,
       smul_eq_mul] at h2
     rw [← h2]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [tangentH_rootVec i (isRoot_single τ k), Finsupp.smul_apply]
+    rw [tangentH_rootVec i (isRoot_single τ k), smul_apply]
     have h5 : rootVec τ F (Pi.single k 1)
         (Sum.inr ⟨Pi.single k 1, isRoot_single τ k⟩) = 1 := by
-      have := rootVec_apply_inr (τ := τ) (R := F) (β := Pi.single k 1)
+      have := TauCetiBridge.GeckRoots.rootVec_apply_inr (τ := τ) (R := F) (β := Pi.single k 1)
         ⟨Pi.single k 1, isRoot_single τ k⟩
       simpa using this
     rw [h5, smul_eq_mul, mul_one]

@@ -51,18 +51,107 @@ theorem finite_field_prime_power_characteristic {K : Type*} [Field K] {p k : ℕ
   rw [← hq]
   exact ringChar.charP K
 
-theorem p_group_normalizer_condition {P : Type*} [Group P] [Finite P] {p : ℕ} [Fact p.Prime]
-    (hP : IsPGroup p P) {U : Subgroup P} (hU : U < ⊤) : U < normalizer (U : Set P) := by
-  have := hP.isNilpotent
-  exact Group.normalizerCondition_of_isNilpotent U hU
-
-theorem frattini_generator_lifting {G : Type*} [Group G] [Finite G] (S : Set G)
-    (hS : closure (QuotientGroup.mk' (frattini G) '' S) = ⊤) : closure S = ⊤ := by
-  have h1 : (closure S).map (QuotientGroup.mk' (frattini G)) = ⊤ := by
-    rw [MonoidHom.map_closure, hS]
-  have h2 : closure S ⊔ frattini G = ⊤ := by
-    have := congrArg (Subgroup.comap (QuotientGroup.mk' (frattini G))) h1
-    rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at this
-  exact frattini_nongenerating h2
-
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.DefCharOuter.Export.exc_charP_three_of_card (K : Type) [Field K] [Finite K] {f : ℕ}
+    (hK : Nat.card K = (3 ^ f) ^ 3) : CharP K 3 := by
+  have : Fintype K := Fintype.ofFinite K
+  obtain ⟨s, hs, m, hsp, hm⟩ := FiniteField.card' K
+  rw [← Nat.card_eq_fintype_card, hK] at hm
+  have h1 : s ∣ (3 ^ f) ^ 3 := by
+    rw [hm]
+    exact dvd_pow_self s m.ne_zero
+  have h2 : s = 3 :=
+    (Nat.prime_dvd_prime_iff_eq hsp Nat.prime_three).1
+      (hsp.dvd_of_dvd_pow (hsp.dvd_of_dvd_pow h1))
+  rw [h2] at hs
+  exact hs
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+public lemma d4_field_charP {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
+    {K : Type} [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) : CharP K p := by
+  have hq3 : Nat.card K = p ^ (3 * f) := by rw [hK, ← pow_mul, mul_comm]
+  exact CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
+    (by omega) hq3
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.Quasithin.H13.A7
+
+public theorem _root_.CFSG.LocalAnalysis.UniqueFourCatalog.exc2t_charP_two {F : Type} [Field F] {k : ℕ} (hk : 1 ≤ k) (hF : Nat.card F = 2 ^ k) :
+    CharP F 2 :=
+  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hk hF
+
+end CFSG.Quasithin.H13.A7
+
+namespace CFSG.Quasithin.SmithD37
+open scoped Matrix TensorProduct
+variable {F : Type} [Field F] [Finite F]
+
+public theorem pow_card_subfield (D : Subfield F) {x : F} (hx : x ∈ D) : x ^ Nat.card D = x := by
+  have hfin : Fintype D := Fintype.ofFinite D
+  have := FiniteField.pow_card (⟨x, hx⟩ : D)
+  rw [← Nat.card_eq_fintype_card] at this
+  exact congrArg Subtype.val this
+
+end CFSG.Quasithin.SmithD37
+
+namespace CFSG
+
+public lemma plnf_sign_mul {a b : ZMod 3}
+    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) : a * b = 1 ∨ a * b = -1 := by
+  decide +revert
+
+end CFSG
+
+namespace CFSG
+
+end CFSG
+
+namespace CFSG
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_subfield' {K : Type} [Field K] (s : Subfield K) : ringChar ↥s = ringChar K := by
+  have h : CharP ↥s (ringChar K) :=
+    (s.subtype.charP_iff Subtype.val_injective (ringChar K)).2 inferInstance
+  exact ringChar.eq ↥s (ringChar K)
+
+end CFSG
+
+namespace CFSG.StandardType.TableB.TwE6
+variable {K : Type} [Field K] {σ : K →+* K}
+
+public theorem _root_.CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q)
+    (c : K) : σ (σ c) = c := by
+  have : Fintype K := Fintype.ofFinite K
+  rw [Nat.card_eq_fintype_card] at hK
+  rw [hσ, hσ, ← pow_mul, ← sq, ← hK]
+  exact FiniteField.pow_card c
+
+end CFSG.StandardType.TableB.TwE6
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac
+open scoped MatrixGroups
+variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
+
+public theorem natCard_eq_two_pow : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
+  have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W)
+  rwa [Nat.card_zmod] at this
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac
+
+namespace CFSG.ComponentClassification.CatLeafProof
+
+public theorem ringChar_eq_of_card {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
+    (hK : Nat.card K = p ^ f) : ringChar K = p := by
+  have : CharP K p :=
+    LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
+  exact ringChar.eq K p
+
+end CFSG.ComponentClassification.CatLeafProof

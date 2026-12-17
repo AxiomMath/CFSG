@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -8,9 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.Twin
 
 open scoped MatrixGroups commutatorElement
 open CFSG.ClassicalInvolution
-
-private theorem sl2_eight_to_four : ∀ x : SL(2, ZMod 3), x ^ 8 = 1 → x ^ 4 = 1 := by
-  decide +kernel
 
 private theorem sl2_commutator_generate : ∀ g q : SL(2, ZMod 3), g ^ 3 = 1 → g ≠ 1 → q ^ 4 = 1 →
     ∃ a b : SL(2, ZMod 3), a ^ 4 = 1 ∧ b ^ 4 = 1 ∧ q = ⁅a, g⁆ * ⁅b, g⁆ := by
@@ -35,10 +33,6 @@ private theorem sl2_involution_unique : ∀ x y : SL(2, ZMod 3), x ^ 2 = 1 → y
 
 private theorem sl2_involution_central : ∀ x : SL(2, ZMod 3), x ^ 2 = 1 → x ≠ 1 →
     ∀ y : SL(2, ZMod 3), x * y = y * x := by
-  decide +kernel
-
-private theorem sl2_quat_noncomm :
-    ∃ a b : SL(2, ZMod 3), a ^ 4 = 1 ∧ b ^ 4 = 1 ∧ a * b ≠ b * a := by
   decide +kernel
 
 section Abstract
@@ -73,7 +67,7 @@ theorem pow_four_of_pow_two_pow {x : J} {n : ℕ} (h : x ^ (2 ^ n) = 1) : x ^ 4 
   have h8 : x ^ 8 = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one, hmx]
     exact Nat.pow_dvd_pow 2 hm3
-  exact e.injective (by simpa using sl2_eight_to_four (e x) (by rw [← map_pow, h8, map_one]))
+  exact e.injective (by simpa using Q3T6.exponent_aux (e x) (by rw [← map_pow, h8, map_one]))
 
 theorem quat_sup_zpowers {g : J} (hg : g ^ 3 = 1) (hg1 : g ≠ 1) :
     quat e ⊔ Subgroup.zpowers g = ⊤ := by
@@ -162,27 +156,11 @@ theorem involution_central {x : J} (hx : x ^ 2 = 1) (hx1 : x ≠ 1) (y : J) : x 
     (fun h => hx1 (e.injective (by simpa using h))) (e y)
 
 theorem exists_noncomm_quat : ∃ a b : J, a ∈ quat e ∧ b ∈ quat e ∧ a * b ≠ b * a := by
-  obtain ⟨a, b, ha, hb, hab⟩ := sl2_quat_noncomm
+  obtain ⟨a, b, ha, hb, hab⟩ := kl_noncomm_pair
   refine ⟨e.symm a, e.symm b, (mem_quat e).mpr (e.injective (by simpa using ha)),
     (mem_quat e).mpr (e.injective (by simpa using hb)), fun h => hab ?_⟩
   have := congrArg e h
   simpa using this
-
-theorem isSolvable_of_equiv : Group.IsSolvable J := by
-  have : Finite J := Finite.of_equiv SL(2, ZMod 3) e.symm.toEquiv
-  have hp : IsPGroup 2 (quat e) := IsPGroup.of_card (n := 3) (by rw [natCard_quat]; norm_num)
-  have : Group.IsNilpotent (quat e) := hp.isNilpotent
-  have := quat_normal e
-  have : Group.IsSolvable (J ⧸ quat e) := by
-    have hc : Nat.card (J ⧸ quat e) = 3 := by
-      have h := Subgroup.card_mul_index (quat e)
-      rw [natCard_quat, natCard_of_equiv e] at h
-      rw [Subgroup.index] at h
-      omega
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have : IsCyclic (J ⧸ quat e) := isCyclic_of_prime_card hc
-    infer_instance
-  exact Group.isSolvable_of_subgroup_quotient (quat e)
 
 theorem le_quat_of_isPGroup {Q : Subgroup J} (hQ : IsPGroup 2 Q) : Q ≤ quat e := by
   intro x hx
@@ -275,7 +253,7 @@ theorem quatIn_le_closure {s x : Y} (hs : s ∈ J) (h3 : s ^ 3 = 1) (h1 : s ≠ 
     ext w
     simp
 
-theorem isSolvable_subgroup : Group.IsSolvable J := isSolvable_of_equiv e
+theorem isSolvable_subgroup : Group.IsSolvable J := Q3T6.isSolvable_of_equiv_sl2Three e
 
 theorem eq_quatIn_of_card_eq {Q : Subgroup Y} (hQJ : Q ≤ J) (hQ : IsPGroup 2 Q)
     (hc : Nat.card Q = 8) : Q = quatIn e := by

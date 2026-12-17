@@ -25,7 +25,7 @@ theorem orbit_subset_pair {E T : Subgroup (Perm X)} (c : Config E) (hE : IsPGrou
   by_contra hne
   obtain ⟨hyp, hyq⟩ := not_or.1 hne
   obtain ⟨i, hi⟩ := c.cover y hyp hyq
-  let S : Set X := {z | ∃ m, m ≠ i ∧ z ∈ (c.a m).support}
+  let S : Set X := {z | ∃ m, m ≠ i ∧ z ∈ (c.a m).supportFinset}
   let T' : Subgroup (Perm X) := T ⊓ fixingSubgroup (Perm X) S
   have hT'2 : IsPGroup 2 T' := hT.to_le inf_le_left
   have key : ∀ w ∈ T, (∀ m, m ≠ i → c.a m * w = w * c.a m) → w ∈ T' := fun w hw hc =>
@@ -46,8 +46,8 @@ theorem orbit_subset_pair {E T : Subgroup (Perm X)} (c : Config E) (hE : IsPGrou
     (c.fix_of_notMem fun h => hm (c.mem_inj h hi))
   have hyO : y ∈ (orbit T' c.p : Set X) := mem_orbit_iff.2 ⟨⟨u, hu'⟩, hup⟩
   have hqO : c.q ∈ (orbit T' c.p : Set X) := mem_orbit_iff.2 ⟨⟨τ, hτ'⟩, hτp⟩
-  obtain ⟨Q, hQdef⟩ : ∃ Q : Finset X, Q = insert c.p (insert c.q (c.a i).support) := ⟨_, rfl⟩
-  have hQ : ∀ z, z ∈ Q ↔ z = c.p ∨ z = c.q ∨ z ∈ (c.a i).support := fun z => by simp [hQdef]
+  obtain ⟨Q, hQdef⟩ : ∃ Q : Finset X, Q = insert c.p (insert c.q (c.a i).supportFinset) := ⟨_, rfl⟩
+  have hQ : ∀ z, z ∈ Q ↔ z = c.p ∨ z = c.q ∨ z ∈ (c.a i).supportFinset := fun z => by simp [hQdef]
   have hset : (orbit T' c.p : Set X) = ↑Q := by
     ext z
     rw [Finset.mem_coe, hQ]
@@ -74,8 +74,8 @@ theorem orbit_subset_pair {E T : Subgroup (Perm X)} (c : Config E) (hE : IsPGrou
         · rw [hz]; exact hstab _ (hstab _ hyO)
   obtain ⟨k, hk⟩ := exists_card_orbit_eq hT'2 c.p
   have hQc : Q.card = 5 := by
-    have h1 : c.q ∉ (c.a i).support := c.q_notMem i
-    have h2 : c.p ∉ insert c.q (c.a i).support := by
+    have h1 : c.q ∉ (c.a i).supportFinset := c.q_notMem i
+    have h2 : c.p ∉ insert c.q (c.a i).supportFinset := by
       simp only [Finset.mem_insert, not_or]
       exact ⟨c.p_ne_q, c.p_notMem i⟩
     rw [hQdef, Finset.card_insert_of_notMem h2, Finset.card_insert_of_notMem h1, c.supp_card i]

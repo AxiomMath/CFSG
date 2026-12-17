@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import CFSG.LocalAnalysis.StandardType.GGTwE6RecipeTransport
 import CFSG.LocalAnalysis.StandardType.GGExcFieldRankTwE6
 import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcSylowTorus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,12 +23,6 @@ private theorem ggJORLEAux_notCyclic_of_elemAbelian {X : Type} [Group X] {A : Su
   have hle : Nat.card A ≤ 3 := Nat.le_of_dvd (by norm_num) hexp
   omega
 
-private theorem ggJORLEAux_degCountTw_two :
-    CFSG.LieType.SeitzGeneration.degCountTw 2 = 6 := by
-  rw [CFSG.LieType.SeitzGeneration.degCountTw,
-    show CFSG.LieType.SeitzGeneration.ennola 2 = 1 from by decide]
-  decide
-
 theorem largeEvenLabelAll_noncyclic_three_twE6
     {l n : ℕ} (hn : 1 ≤ n) (h3 : 3 ∣ 2 ^ n + 1) :
     LargeEvenLabelAll ⟨.twE6, l, n⟩ fun R _ _ _ =>
@@ -38,7 +33,7 @@ theorem largeEvenLabelAll_noncyclic_three_twE6
   have : CharP K 2 := charP_two_of_card (m := n * 2) (by rw [hK, pow_mul])
   obtain ⟨σ, hσ, ε, -⟩ := TwE6Transport.exists_recipeConj hn hK
   have he : orderOf (((2 ^ n : ℕ)) : ZMod 3) = 2 :=
-    OrdPInnerExc.orderOf_natCast_eq_two_of_dvd_add_one Nat.prime_three (by norm_num) h3
+    orderOf_natCast_eq_two_of_dvd_add_one Nat.prime_three (by norm_num) h3
   obtain ⟨E, hEel, hEcard⟩ :=
     exists_twistedE6 Nat.prime_two hn K hK σ hσ (p := 3) (e := 2) Nat.prime_three
       (by norm_num) he
@@ -55,7 +50,7 @@ theorem largeEvenLabelAll_noncyclic_three_twE6
     change Nat.card (E.map ψ) = Nat.card E
     exact Subgroup.card_map_of_injective (f := ψ) hψinj
   have hE9 : 9 ≤ Nat.card E := by
-    rw [ggJORLEAux_degCountTw_two] at hEcard
+    rw [degCountTw_two] at hEcard
     norm_num at hEcard ⊢
     omega
   have hF9 : 9 ≤ Nat.card F := by rw [hFcard]; exact hE9

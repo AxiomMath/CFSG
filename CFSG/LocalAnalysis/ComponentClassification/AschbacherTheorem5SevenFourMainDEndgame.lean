@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Invol
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainSylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveExclusion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,34 +19,6 @@ open Involution SectionSix AschbacherToolkit CFSG.ABGLocalTools SectionSix.Exclu
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_of_lt {P Q : Subgroup G} (hP : IsPGroup 2 P) (hQP : Q < P) :
-    ∃ g ∈ P, g ∈ Subgroup.normalizer (Q : Set G) ∧ g ∉ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent P := hP.isNilpotent
-  have hQP' : Q.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hQP.ne
-    apply le_antisymm hQP.le
-    intro x hx
-    have : (⟨x, hx⟩ : P) ∈ Q.subgroupOf P := htop ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent _ hQP')
-  refine ⟨y, y.2, ?_, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : (⟨x, hQP.le hx⟩ : P) ∈ Q.subgroupOf P := Subgroup.mem_subgroupOf.mpr hx
-    exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hyN _).mp hx')
-  · intro hx
-    have hxP : x ∈ P := by
-      have h1 := P.mul_mem (P.mul_mem (P.inv_mem y.2) (hQP.le hx)) y.2
-      simpa [mul_assoc] using h1
-    have hx' : y * ⟨x, hxP⟩ * y⁻¹ ∈ Q.subgroupOf P := Subgroup.mem_subgroupOf.mpr hx
-    exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hyN _).mpr hx')
 
 theorem exists_sylow_index_two {A R T₀ : Subgroup G} {r t ρ₁ f : G}
     (hR : IsSylowOf 2 R (A ⊓ Subgroup.centralizer ({t} : Set G)))
@@ -133,7 +106,7 @@ theorem exists_sylow_index_two {A R T₀ : Subgroup G} {r t ρ₁ f : G}
     · exact Or.inr (Or.inl (mul_one t))
     · exact Or.inr (Or.inr (hRT r hrR t htT₀).symm)
   have hUAT : U ≤ A ⊔ T₀ := sup_le (hRA.trans le_sup_left) le_sup_right
-  obtain ⟨S, hS, hUS⟩ := exists_isSylowOf_le hUAT hU2
+  obtain ⟨S, hS, hUS⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hUAT hU2
   have hS2 := hS.isPGroup
   have hSA : ∀ s ∈ S, s ∈ Subgroup.normalizer (A : Set G) := fun s hs =>
     (sup_le Subgroup.le_normalizer hT₀A : A ⊔ T₀ ≤ Subgroup.normalizer (A : Set G)) (hS.le hs)
@@ -170,7 +143,7 @@ theorem exists_sylow_index_two {A R T₀ : Subgroup G} {r t ρ₁ f : G}
     have h1 := AschbacherKnownGroup.Lemma38.pRank_sylow_map T'
     rw [hT'] at h1
     omega
-  obtain ⟨g, hgS, hgN, hgU⟩ := exists_mem_normalizer_of_lt hS2 hUlt
+  obtain ⟨g, hgS, hgN, hgU⟩ := exists_mem_normalizer_not_mem_of_lt' hS2 hUlt
   have hgr : g * r * g⁻¹ = r := by
     have h1 : g * r * g⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hgN r).mp (hRU hrR)
     have h2 : g * r * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hSA g hgS) r).mp hrA
@@ -326,7 +299,7 @@ theorem exists_sylow_index_two {A R T₀ : Subgroup G} {r t ρ₁ f : G}
         (le_sup_left (a := U) h)
   have hXeq : X = S := by
     by_contra hne
-    obtain ⟨n, hnS, hnN, hnX⟩ := exists_mem_normalizer_of_lt hS2 (lt_of_le_of_ne hXS hne)
+    obtain ⟨n, hnS, hnN, hnX⟩ := exists_mem_normalizer_not_mem_of_lt' hS2 (lt_of_le_of_ne hXS hne)
     exact hnX (hNX n hnS hnN)
   have hgX : g ∈ X := le_sup_right (b := Subgroup.zpowers g) (Subgroup.mem_zpowers g)
   have hUX : U ≤ X := le_sup_left

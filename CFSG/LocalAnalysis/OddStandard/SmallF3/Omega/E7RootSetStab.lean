@@ -52,19 +52,19 @@ theorem weylMat_mul (w w' : WeylGroup Tag.E7) : weylMat (w * w') = weylMat w * w
 
 noncomputable def rhoEquiv (w : WeylGroup Tag.E7) : V ≃ₗ[ZMod 3] V :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (weylMat w)) (Matrix.toLin' (weylMat w⁻¹))
-    (by rw [← Matrix.toLin'_mul, ← weylMat_mul, mul_inv_cancel, weylMat_one, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, ← weylMat_mul, inv_mul_cancel, weylMat_one, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← weylMat_mul, mul_inv_cancel, weylMat_one, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← weylMat_mul, inv_mul_cancel, weylMat_one, Matrix.mulVecLin_one])
 
 theorem rhoEquiv_redV (w : WeylGroup Tag.E7) (v : Fin Tag.E7.rank → ℤ) :
     rhoEquiv w (redV v) = redV (w • v) := by
   show Matrix.toLin' (weylMat w) (redV v) = _
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact weylMat_mulVec w v
 
 theorem qForm_redV (u : Fin Tag.E7.rank → ℤ) :
     qForm (redV u) = 2 * ((iform u u : ℤ) : ZMod 3) := by
   have h1 := QuadraticMap.polar_self qForm (redV u)
-  rw [CFSG.StandardType.e7LiftP11_polarV_redV, nsmul_eq_mul] at h1
+  rw [StandardType.e7LiftP11_polarV_redV_aux, nsmul_eq_mul] at h1
   rw [h1]
   have h22 : (2 : ZMod 3) * 2 = 1 := by decide
   push_cast
@@ -84,7 +84,7 @@ noncomputable def rho : WeylGroup Tag.E7 →* OGroup qForm where
     apply LinearEquiv.ext
     intro x
     show Matrix.toLin' (weylMat 1) x = x
-    rw [weylMat_one, Matrix.toLin'_one]
+    rw [weylMat_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' w w' := by
     apply Subtype.ext
@@ -92,7 +92,7 @@ noncomputable def rho : WeylGroup Tag.E7 →* OGroup qForm where
     intro x
     show Matrix.toLin' (weylMat (w * w')) x =
       Matrix.toLin' (weylMat w) (Matrix.toLin' (weylMat w') x)
-    rw [weylMat_mul, Matrix.toLin'_mul]
+    rw [weylMat_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem rho_apply_redV (w : WeylGroup Tag.E7) (v : Fin Tag.E7.rank → ℤ) :
@@ -140,7 +140,7 @@ theorem rho_simple (i : Fin Tag.E7.rank) :
       V ≃ₗ[ZMod 3] V) (redV v)
   rw [rho_apply_redV, reflEl_apply, simple_smul, reflect, redV_sub, redV_zsmul]
   unfold rxV
-  rw [← polar_qForm, CFSG.StandardType.e7LiftP11_polarV_redV, iform_single_left]
+  rw [← polar_qForm, StandardType.e7LiftP11_polarV_redV_aux, iform_single_left]
 
 def tau0 : (ZMod 3)ˣ × Multiplicative (SquareClassGroup (ZMod 3)) := ((-1 : (ZMod 3)ˣ), 1)
 

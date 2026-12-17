@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwDefs
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitL34TwDefs
 
 public section
 
 namespace CFSG.ComponentClassification.GrSLit.L34Tw
 
 open CFSG Subgroup CFSG.ComponentClassification.PSL3Four
-
-private theorem mem_wrR {x : WrE} : x ∈ wrR ↔ x.a ∈ R ∧ x.b ∈ R := Iff.rfl
-
-private theorem mem_ssS {x : WrE} : x ∈ ssS ↔ x.e = false ∧ x.a ∈ S ∧ x.b ∈ S := Iff.rfl
 
 private theorem conj_e (c x : WrE) : (c * x * c⁻¹).e = x.e := by
   rcases c with ⟨c₁, c₂, ce⟩
@@ -87,8 +84,8 @@ private theorem isUni_conj {r y : Equiv.Perm (Fin 42)} (hr : r ∈ R) (h : isUni
 theorem isA_conj {x c : WrE} (hc : c ∈ wrR) (h : IsA x) :
     IsA (c * x * c⁻¹) := by
   obtain ⟨hxe, hx2, hcase⟩ := h
-  have hc1 : c.a ∈ R := (mem_wrR.1 hc).1
-  have hc2 : c.b ∈ R := (mem_wrR.1 hc).2
+  have hc1 : c.a ∈ R := (Map.mem_wrR_iff.1 hc).1
+  have hc2 : c.b ∈ R := (Map.mem_wrR_iff.1 hc).2
   refine ⟨by rw [conj_e]; exact hxe, by rw [conj_mul', hx2]; simp, ?_⟩
   cases hce : c.e
   · rw [conj_of_e_false_a hxe hce]
@@ -103,8 +100,8 @@ theorem isA_conj {x c : WrE} (hc : c ∈ wrR) (h : IsA x) :
 theorem isD_conj {x c : WrE} (hc : c ∈ wrR) (h : IsD x) :
     IsD (c * x * c⁻¹) := by
   obtain ⟨hxe, hx2, ha1, hb1, haS, hbS⟩ := h
-  have hc1 : c.a ∈ R := (mem_wrR.1 hc).1
-  have hc2 : c.b ∈ R := (mem_wrR.1 hc).2
+  have hc1 : c.a ∈ R := (Map.mem_wrR_iff.1 hc).1
+  have hc2 : c.b ∈ R := (Map.mem_wrR_iff.1 hc).2
   refine ⟨by rw [conj_e]; exact hxe, by rw [conj_mul', hx2]; simp, ?_⟩
   cases hce : c.e
   · rw [conj_of_e_false_a hxe hce]
@@ -117,8 +114,8 @@ theorem isD_conj {x c : WrE} (hc : c ∈ wrR) (h : IsD x) :
 theorem isUU_conj {x c : WrE} (hc : c ∈ wrR) (h : IsUU x) :
     IsUU (c * x * c⁻¹) := by
   obtain ⟨hxe, hx2, ha, hb⟩ := h
-  have hc1 : c.a ∈ R := (mem_wrR.1 hc).1
-  have hc2 : c.b ∈ R := (mem_wrR.1 hc).2
+  have hc1 : c.a ∈ R := (Map.mem_wrR_iff.1 hc).1
+  have hc2 : c.b ∈ R := (Map.mem_wrR_iff.1 hc).2
   refine ⟨by rw [conj_e]; exact hxe, by rw [conj_mul', hx2]; simp, ?_⟩
   cases hce : c.e
   · rw [conj_of_e_false_a hxe hce]
@@ -137,17 +134,6 @@ private theorem isUU_conj_iff {x c : WrE} (hc : c ∈ wrR) :
   refine ⟨fun h => ?_, isUU_conj hc⟩
   have := isUU_conj (wrR.inv_mem hc) h
   rwa [conj_conj_inv] at this
-
-private theorem ssS_conj_mem {c x : WrE} (hc : c ∈ wrR)
-    (hx : x ∈ ssS) : c * x * c⁻¹ ∈ ssS := by
-  obtain ⟨hxe, hxa, hxb⟩ := mem_ssS.1 hx
-  have hc1 : c.a ∈ R := (mem_wrR.1 hc).1
-  have hc2 : c.b ∈ R := (mem_wrR.1 hc).2
-  cases hce : c.e
-  · rw [conj_of_e_false_a hxe hce]
-    exact mem_ssS.2 ⟨rfl, conj_mem_S hc1 hxa, conj_mem_S hc2 hxb⟩
-  · rw [conj_of_e_false_b hxe hce]
-    exact mem_ssS.2 ⟨rfl, conj_mem_S hc2 hxb, conj_mem_S hc1 hxa⟩
 
 namespace ConjCS
 
@@ -250,10 +236,10 @@ private theorem cs_ssS {c : WrE} (hc : c ∈ wrR) :
   rw [mem_cs]
   constructor
   · intro h
-    have := ssS_conj_mem hc h
+    have := Good.conj_mem_ssS hc h
     rwa [show c * (c⁻¹ * y * c) * c⁻¹ = y by group] at this
   · intro h
-    have := ssS_conj_mem (wrR.inv_mem hc) h
+    have := Good.conj_mem_ssS (wrR.inv_mem hc) h
     rwa [inv_inv] at this
 
 theorem goodX_cs {X : Subgroup WrE} (hX : GoodX X) {c : WrE}
@@ -292,13 +278,13 @@ theorem goodX_cs {X : Subgroup WrE} (hX : GoodX X) {c : WrE}
     cases hce : c.e
     · rw [conj_of_e_false_a hyE hce]
       intro hS
-      exact h0 ((inS_conj (mem_wrR.1 hc).1).1 hS)
+      exact h0 ((inS_conj (Map.mem_wrR_iff.1 hc).1).1 hS)
     · rw [conj_of_e_false_b hyE hce]
       intro hS
-      have hb : (g * g).b ∈ S := (inS_conj (mem_wrR.1 hc).2).1 hS
+      have hb : (g * g).b ∈ S := (inS_conj (Map.mem_wrR_iff.1 hc).2).1 hS
       apply h0
       rw [sq_a_eq hge]
-      exact conj_mem_S (mem_wrR.1 hgw).2 hb
+      exact conj_mem_S (Map.mem_wrR_iff.1 hgw).2 hb
   h22 := by
     intro g' hg' hge hmin
     obtain ⟨g, hg, rfl⟩ := mem_cs_iff.1 hg'

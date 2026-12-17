@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7ATwin
 public import CFSG.ClassicalInvolution.Asc77.AscT7AEStand
 public import CFSG.ClassicalInvolution.Asc77.AscE184SecB
 public import CFSG.ClassicalInvolution.Asc77.AscE187Conj
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_sylow_pair_of_mem (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K'
     rwa [hgK] at this
   · have := hR₀'.conj g
     rwa [hgK'] at this
-  · rw [← conjSub_sup_eq, hg]
+  · rw [← AschTight.Sec7.conjSub_sup_eq, hg]
     exact huP (Subgroup.mem_zpowers u)
 
 end T7A
@@ -67,7 +68,7 @@ theorem exists_twinFrameData_at (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmeg
     T7A.exists_sylow_pair_of_mem hp hΩ hK hK'Ω hne hz hzK' hu hu2 hu1
   obtain ⟨g, hgQ, W, hJ'', ht'', hW, hzW, htW, hfr⟩ :=
     exists_twinFrameData_of_sylows hp hq hΩ hK hz hK' hne hJ' ht' hR₁ hR₂ hc
-  obtain ⟨x, hx, y, hy, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   have hcxy : x * y = y * x := hc x hx y hy
   have hsq : (x * x) * (y * y) = 1 := by
     calc (x * x) * (y * y) = x * (x * y) * y := by group
@@ -154,12 +155,6 @@ theorem T7A.conjSub_iInf {ι : Sort*} (g : G) (A : ι → Subgroup G) :
   exact e.map_iInf A
 
 omit [Finite G] in
-theorem T7A.conjSub_iSup {ι : Sort*} (g : G) (A : ι → Subgroup G) :
-    conjSub g (⨆ i, A i) = ⨆ i, conjSub g (A i) := by
-  unfold conjSub
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
 theorem alphaOf_conjSub (g : G) (A : Subgroup G) :
     alphaOf (conjSub g A) = conjSub g (alphaOf A) := by
   have hE : ∀ a : G, conjSub g ⁅oddCoreOf (Subgroup.centralizer ({a} : Set G)), A⁆ =
@@ -171,9 +166,9 @@ theorem alphaOf_conjSub (g : G) (A : Subgroup G) :
       oddCoreOf (Subgroup.centralizer ({g * a * g⁻¹} : Set G)) := fun a =>
     (T7A.oddCoreOf_centralizer_conj g a).symm
   unfold alphaOf
-  rw [T7A.conjSub_sup_eq]
+  rw [AschTight.Sec7.conjSub_sup_eq]
   congr 1
-  · simp only [T7A.conjSub_iSup]
+  · simp only [conjSub_iSup]
     apply le_antisymm
     · refine iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_
       have ha : g⁻¹ * b * g ∈ A := mem_conjSub_iff.mp hb
@@ -249,7 +244,7 @@ theorem Hyp21.conj {K K' J W : Subgroup G} {z u t : G} (h : Hyp21 p f Ω K K' z 
       hzW := conj_mem_conjSub h.hzW
       htW := conj_mem_conjSub h.htW }
   · have := conj_mem_conjSub (n := g) h.hu
-    rwa [T7A.conjSub_sup_eq] at this
+    rwa [AschTight.Sec7.conjSub_sup_eq] at this
   · calc (g * u * g⁻¹) * (g * u * g⁻¹) = g * (u * u) * g⁻¹ := by group
       _ = 1 := by rw [h.hu2]; group
   · intro e

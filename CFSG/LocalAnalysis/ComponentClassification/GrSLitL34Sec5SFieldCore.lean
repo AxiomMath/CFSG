@@ -65,7 +65,7 @@ theorem l34FieldCoreStepMirror_of_signalizer
     exact ⟨e₁.symm.trans e₂⟩
   obtain ⟨eJP⟩ := hJmm _ hreach
   have hPL : Blueprint.LieModel (pumpUp J t ⧸ Open.fusionZStar (pumpUp J t)) .PSL 3 2 n :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eJP hJL
+    Blueprint.LieModel.of_mulEquiv eJP hJL
   have hPw : GSWeakMaximalComponent (pumpUp J t) :=
     hPmm.gsWeakMaximalComponent ⟨t, ht, hPt, hPp⟩
   have hPsol : FooteLit.IsSolomonMaximal (pumpUp J t) :=

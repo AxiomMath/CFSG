@@ -21,40 +21,6 @@ theorem conjInvariant_conjFamily (L : Subgroup Y₀) : ConjInvariant (conjFamily
 theorem conjGen_normal (L : Subgroup Y₀) : (conjGen L).Normal :=
   omegaGen_normal (conjInvariant_conjFamily L)
 
-theorem isUniqueInvolution_map_mk {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y} [N.Normal]
-    (hN : Odd (Nat.card N)) {M : Subgroup Y} {u : Y} (hu : IsUniqueInvolution M u) :
-    IsUniqueInvolution (M.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N u) := by
-  have h2 : ∀ (x : Y) (n : ℕ), orderOf x ∣ 2 ^ n → x ∈ N → x = 1 := by
-    intro x n hx hxN
-    refine eq_one_of_isPGroup_of_mem_odd hN hxN ?_
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hx
-    exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-  refine ⟨⟨u, hu.mem, rfl⟩, fun h => hu.ne_one ?_, by rw [← map_mul, hu.sq, map_one], ?_⟩
-  · refine h2 u 1 (orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq]; exact hu.sq)) ?_
-    exact (QuotientGroup.eq_one_iff _).mp h
-  · rintro _ ⟨m, hm, rfl⟩ hm2
-    obtain ⟨k, r, hr, hkr⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos m).ne'
-    obtain ⟨j, hj⟩ := hr
-    have himg : QuotientGroup.mk' N (m ^ r) = QuotientGroup.mk' N m := by
-      rw [map_pow, hj, pow_succ, pow_mul, sq, hm2, one_pow, one_mul]
-    have hord : orderOf (m ^ r) = 2 ^ k := by
-      rw [orderOf_pow_of_dvd (by omega) (hkr ▸ dvd_mul_left r (2 ^ k)), hkr,
-        Nat.mul_div_cancel _ (by omega)]
-    have hsq : m ^ r * m ^ r = 1 := by
-      have hN2 : m ^ r * m ^ r ∈ N := by
-        rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul]
-        have : (QuotientGroup.mk (m ^ r) : Y ⧸ N) = QuotientGroup.mk' N m := himg
-        rw [this, hm2]
-      refine h2 _ k ?_ hN2
-      rw [← sq, ← hord]
-      exact orderOf_pow_dvd 2
-    rcases hu.unique _ (M.pow_mem hm r) hsq with h | h
-    · left
-      rw [← himg, h, map_one]
-    · right
-      rw [← himg, h]
-
 end Generic
 
 section Img

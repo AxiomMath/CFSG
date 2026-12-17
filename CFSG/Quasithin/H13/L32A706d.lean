@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.L32A511Qb
 public import CFSG.Quasithin.H13.L32ATJ1a
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -103,7 +108,7 @@ theorem conj_eq_of_normalizes_line [Finite M] {E : Subgroup M}
       exact A4.mem_zpowers_pow_of_coprime hcop
     exact (Subgroup.zpowers_le.mpr hx.1) hxe
   have hn : Subgroup.zpowers e₀ ≤ Subgroup.normalizer (Subgroup.zpowers e : Set M) :=
-    TJ1.le_normalizer_of_commute hcomm
+    CFSG.q_normalizes_of_comm hcomm
   have hsup : Subgroup.zpowers e₀ ⊔ Subgroup.zpowers e = E := by
     have hle : Subgroup.zpowers e₀ ⊔ Subgroup.zpowers e ≤ E :=
       sup_le (Subgroup.zpowers_le.mpr he₀) (Subgroup.zpowers_le.mpr he)
@@ -114,7 +119,7 @@ theorem conj_eq_of_normalizes_line [Finite M] {E : Subgroup M}
   have hleE : l * e * l⁻¹ ∈ Subgroup.zpowers e₀ ⊔ Subgroup.zpowers e := by
     rw [hsup]; exact hlE e he
   obtain ⟨c, hc, y, hy, hcy⟩ :=
-    (F1.mem_sup_iff_exists_mul_of_normalizes (TJ1.le_normalizer_of_commute
+    (F1.mem_sup_iff_exists_mul_of_normalizes (CFSG.q_normalizes_of_comm
       fun y hy x hx => (hcomm x hx y hy).symm)).mp hleE
   obtain ⟨j, hj, rfl⟩ := exists_pow_of_mem_zpowers hE5e he1 hy
   have hlc : l * c * l⁻¹ = c := hfix0 c hc
@@ -268,7 +273,7 @@ theorem exists_pow_mul_fix (hV : ∀ w : W, w ^ 2 = 1) {d e : MulAut W} (hd5 : d
       obtain ⟨w, hw, hne⟩ := hcon i hi5
       apply hne
       have : w ∈ S := hSU ▸ hw
-      exact mem_fixV_zpowers_iff.mp this.2
+      exact mem_fixV_zpowers_iff_apply.mp this.2
   have hUbot : U = ⊥ := by
     rw [eq_bot_iff]
     intro u hu
@@ -575,7 +580,7 @@ theorem conj_eq_on_of_rank_four (hV : ∀ w : W, w ^ 2 = 1) {d l s : MulAut W} (
             ← pow_mul, mul_comm n 3, pow_mul l 3 n, hl3, one_pow, mul_one, mul_comm 3 n]
         have h2 : (d ^ (n * 3 % 5)) w = w := by
           rw [← hord, pow_mod_orderOf, ← h1]
-          exact Q511.pow_apply_eq_self hcw 3
+          exact pow_apply_of_fix hcw 3
         have hk0 : 0 < n * 3 % 5 := by omega
         have hk5 : n * 3 % 5 < 5 := Nat.mod_lt _ (by norm_num)
         exact hw1 (hdfix' w hw (Q511.apply_eq_of_pow_apply_eq (by norm_num) hd5 hk0 hk5 h2))
@@ -586,7 +591,7 @@ theorem conj_eq_on_of_rank_four (hV : ∀ w : W, w ^ 2 = 1) {d l s : MulAut W} (
             ← pow_mul, mul_comm n 5, pow_mul d 5 n, hd5, one_pow, one_mul, mul_comm 5 n]
         have h2 : (l ^ (n * 5 % 3)) w = w := by
           rw [← hlord, pow_mod_orderOf, ← h1]
-          exact Q511.pow_apply_eq_self hcw 5
+          exact pow_apply_of_fix hcw 5
         have hk0 : 0 < n * 5 % 3 := by omega
         have hk3 : n * 5 % 3 < 3 := Nat.mod_lt _ (by norm_num)
         exact hw1 (hlfix' w hw (Q511.apply_eq_of_pow_apply_eq Nat.prime_three hl3 hk0 hk3 h2))

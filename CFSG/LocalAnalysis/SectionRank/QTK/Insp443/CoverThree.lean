@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.KConf
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,34 +11,6 @@ namespace CFSG.SectionRank.QTK.Insp443
 open CFSG.Open
 
 namespace CoverThree
-
-theorem eq_one_of_sq_of_cube {G : Type*} [Group G] {ζ : G} (h2 : ζ ^ 2 = 1) (h3 : ζ ^ 3 = 1) :
-    ζ = 1 := by
-  calc ζ = ζ ^ 3 * (ζ ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h2, h3, inv_one, mul_one]
-
-theorem mem_normalizer_closure_pair {G : Type*} [Group G] [Finite G] {x u v : G}
-    (hu : x * u * x⁻¹ ∈ Subgroup.closure ({u, v} : Set G))
-    (hv : x * v * x⁻¹ ∈ Subgroup.closure ({u, v} : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.closure ({u, v} : Set G) : Set G) := by
-  have hle : Subgroup.closure ({u, v} : Set G) ≤
-      (Subgroup.closure ({u, v} : Set G)).comap (MulAut.conj x).toMonoidHom := by
-    refine (Subgroup.closure_le _).mpr ?_
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl
-    · exact hu
-    · exact hv
-  have hmap : (Subgroup.closure ({u, v} : Set G)).map (MulAut.conj x).toMonoidHom =
-      Subgroup.closure ({u, v} : Set G) := by
-    refine Subgroup.eq_of_le_of_card_ge (Subgroup.map_le_iff_le_comap.mpr hle) ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => hle hh, fun hh => ?_⟩
-  rw [← hmap] at hh
-  obtain ⟨h', hh', he⟩ := hh
-  have : h' = h := by
-    simpa [MulAut.conj_apply] using he
-  rwa [← this]
 
 variable {K X : Type} [Group K] [Group X] {f : K →* X}
 
@@ -211,10 +184,10 @@ theorem exists_e27 [Finite K] (hf : Function.Surjective f) (hker : f.ker = Subgr
       exact Subgroup.mul_mem _ (Subgroup.subset_closure (Set.mem_insert _ _))
         (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
   have hAN : A ∈ Subgroup.normalizer (Subgroup.closure ({Q1, Q2} : Set K) : Set K) :=
-    mem_normalizer_closure_pair (hconjMem A (haq _ (Set.mem_insert _ _)))
+    LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj (hconjMem A (haq _ (Set.mem_insert _ _)))
       (hconjMem2 A (haq _ (Set.mem_insert_of_mem _ rfl)))
   have hBN : B ∈ Subgroup.normalizer (Subgroup.closure ({Q1, Q2} : Set K) : Set K) :=
-    mem_normalizer_closure_pair (hconjMem B (hbq _ (Set.mem_insert _ _)))
+    LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj (hconjMem B (hbq _ (Set.mem_insert _ _)))
       (hconjMem2 B (hbq _ (Set.mem_insert_of_mem _ rfl)))
   have hcen : ∀ z ∈ Subgroup.center K, ∀ y : K, y * z = z * y := fun z hz =>
     Subgroup.mem_center_iff.mp hz

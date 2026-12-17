@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKle
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinCommutator
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseCountData
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -19,12 +20,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem card_ne_one_of_ne_bot_local
-    {G : Type u} [Group G] [Finite G]
-    (X : Subgroup G) (hXne : X ≠ ⊥) : Nat.card X ≠ 1 := by
-  intro hcard
-  exact hXne (Subgroup.eq_bot_of_card_eq X hcard)
-
 private theorem involution_of_order_two_local
     {G : Type u} [Group G] (x : G) (hx : orderOf x = 2) :
     IsInvolution x := by
@@ -34,14 +29,6 @@ private theorem involution_of_order_two_local
     omega
   · rw [← hx]
     exact pow_orderOf_eq_one x
-
-private theorem conjugate_subgroup_card_local
-    {G : Type u} [Group G] [Finite G]
-    (X : Subgroup G) (g : G) :
-    Nat.card (conjugateSubgroup X g) = Nat.card X := by
-  exact Nat.card_congr
-    (Subgroup.equivMapOfInjective X (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).toEquiv.symm
 
 public theorem firstCase_klein_restrictionSeven_transfer
     {G : Type u} [Group G] [Finite G]
@@ -83,10 +70,10 @@ public theorem firstCase_klein_restrictionSeven_transfer
   have haI : IsInvolution a := involution_of_order_two_local a haorder
   have haCent : a ∈ C := aC.2
   obtain ⟨g, hga⟩ :=
-    fact_2_preamble_involutions_conjugate hmin a c.t haI c.t_involution
+    fact_2_preamble_involutions_conjugate_proved hmin a c.t haI c.t_involution
   let Xg : Subgroup G := conjugateSubgroup X g
   have hXgcard : Nat.card Xg = Nat.card X :=
-    conjugate_subgroup_card_local X g
+    natCard_conjugateSubgroup X g
   have hXgne : Xg ≠ ⊥ := by
     intro hbot
     apply hXne

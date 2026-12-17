@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChPlane
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem mem_Qv_of_comm_le_Zv_nbr (hS : Sit H M S) (hδ : vtype δ = false) {l : 
   · exfalso
     rw [hθ, commW_swap hab] at h1
     have h4 : ep a b ∈ Subgroup.zpowers (vp (fixPt (c.Dl l))) := h1 (Subgroup.mem_zpowers _)
-    rcases (mem_zpowers_iff_of_mul_self (vp_mul_self _)).mp h4 with h5 | h5
+    rcases (mem_zpowers_sq (vp_mul_self _)).mp h4 with h5 | h5
     · exact ep_ne_one hab h5
     · exact vp_ne_ep _ hab h5.symm
 

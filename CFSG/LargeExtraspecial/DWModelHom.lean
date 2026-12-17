@@ -17,12 +17,6 @@ structure Splitting where
   σ : (Additive V ≃ₗ[ZMod 2] Additive V) →* H
   conjLinear_σ : ∀ f, conjLinear V (σ f) = f
 
-theorem zmod_two_eq_one_of_isUnit {a : ZMod 2} (h : IsUnit a) : a = 1 := by
-  have h0 := h.ne_zero
-  revert h0
-  revert a
-  decide
-
 namespace Splitting
 
 variable {V} (X : Splitting V)
@@ -95,11 +89,11 @@ theorem det_mat_ne_zero (h : H) : (mat b h).det ≠ 0 := by
   map_one' := by
     apply Subtype.ext
     change affMat (b.repr (X.transl 1)) (mat b 1) = 1
-    rw [X.transl_one, map_zero, Finsupp.coe_zero, mat_one, affMat_zero_one]
+    rw [X.transl_one, map_zero, FunLike.coe_zero, mat_one, affMat_zero_one]
   map_mul' h h' := by
     apply Subtype.ext
     change affMat _ _ = affMat _ _ * affMat _ _
-    rw [affMat_mul, ← mat_mul, X.transl_mul, map_add, Finsupp.coe_add, mat_mulVec]
+    rw [affMat_mul, ← mat_mul, X.transl_mul, map_add, FunLike.coe_add, mat_mulVec]
 
 theorem coe_toSL (h : H) :
     ((X.toSL b h : SpecialLinearGroup (Fin (m + 1)) (ZMod 2)) :
@@ -169,7 +163,7 @@ theorem nonempty_centralizer_mulEquiv (hN : 2 ≤ m + 1) {z : H} (hz : z ∈ V)
   have htz : X.toSL b z = cornerTransvection hN := by
     apply Subtype.ext
     rw [coe_toSL_of_mem X b hz, coe_cornerTransvection_eq_affMat, ← hb, Basis.repr_self,
-      Finsupp.single_eq_pi_single]
+      Finsupp.coe_single]
   have hmem : ∀ c : centralizer ({z} : Set H),
       X.toSL b c ∈ centralizer ({cornerTransvection hN} :
         Set (SpecialLinearGroup (Fin (m + 1)) (ZMod 2))) := by

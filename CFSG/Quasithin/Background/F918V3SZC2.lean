@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918V3SZC1
 public import CFSG.Quasithin.Background.F918P6
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem sz_L_triv (hV : ∀ w : W, w ^ 2 = 1) {Y T L : Subgroup (MulAut W)} {I :
     have h5 := hI1 _ hl' y hy
     have hfixt : ∀ v ∈ fixV Y, t v ∈ fixV Y := by
       intro v hv y' hy'
-      have h6 := hv _ (inv_conj_mem_of_mem_normalizer (hTY ht) hy')
+      have h6 := hv _ (Asc94.conj_mem_of_normalizer (hTY ht) hy')
       calc y' (t v) = t ((t⁻¹ * y' * t) v) := by simp [MulAut.mul_apply]
         _ = t v := by rw [h6]
     have e : l (t y) * (t y)⁻¹ = t ((t⁻¹ * l * t⁻¹⁻¹) y * y⁻¹) := by

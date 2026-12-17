@@ -198,7 +198,7 @@ theorem eq_L (hHyp : B4Hyp G L) (hZ : Subgroup.center ↥L = ⊥)
   have hcardR' : Nat.card R' = 16 := by
     rw [hR', Subgroup.card_map_of_injective τ.injective, card_R4]
   have hfixR' : 64 ≤ Nat.card (FixW R') := by
-    have hidx := CFSG.QuasithinUnique.B42A57.index_fixV_conj (R4.map (fLk e κ)) a
+    have hidx := B45Exc.HSRu.index_fixV_map_conj (R4.map (fLk e κ)) a
     have h1 := Subgroup.index_mul_card (fixV ((R4.map (fLk e κ)).map (MulAut.conj a).toMonoidHom))
     have h2 := Subgroup.index_mul_card (fixV (R4.map (fLk e κ)))
     rw [hidx] at h1

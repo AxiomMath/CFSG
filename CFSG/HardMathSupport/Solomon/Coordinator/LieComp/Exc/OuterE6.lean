@@ -59,7 +59,7 @@ theorem lieModel_twistedE6_chev {G : Type} [Group G] {p f : ℕ} (h : LieModel G
   have hadm := h.admissible
   have hp : p.Prime := hadm.1
   have hf : 0 < f := hadm.2.1
-  refine ⟨?_, isEmpty_alt6_of_lieModel_gen h (by simp [lieSylowExponent]; omega)⟩
+  refine ⟨?_, isEmpty_alt6_of_lieModel_n h (by simp [lieSylowExponent]; omega)⟩
   rcases h with ⟨ht, -⟩ | ⟨-, -, hmod⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · simp [classicalTags] at ht
   · obtain ⟨-, K, _, _, hK, σ, hσ, ⟨e⟩⟩ := hmod
@@ -80,42 +80,6 @@ open CFSG.RankThree.PartOne.KE6 CFSG.RankThree.PartOne.KD4T
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 open CFSG.RankThree.PartOne.KE (twistedFixedPoints mem_twistedFixedPoints frobenius_canonicalRep)
 
-
-theorem rationalComponent_eq_of_layer {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
-    (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a))
-    (hρ : ∀ γ ∈ componentRoots (rootCharHom a) i, S.ρ γ ∈ componentRoots (rootCharHom a) i)
-    (hqs : CFSG.IsQuasisimple ↥(rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model)) :
-    rationalComponent S.ρ S.Γ (rootCharHom a) i =
-      rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model := by
-  have horbit : rationalRoots S.ρ (rootCharHom a) i = componentRoots (rootCharHom a) i := by
-    ext γ
-    constructor
-    · rintro ⟨k, δ, hδ, rfl⟩
-      induction k generalizing δ with
-      | zero => exact hδ
-      | succ k ih =>
-        rw [Function.iterate_succ_apply]
-        exact ih _ (hρ δ hδ)
-    · intro hγ
-      exact ⟨0, γ, hγ, rfl⟩
-  set P := rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model with hP
-  have hPP : ⁅P, P⁆ = P := by
-    have h1 := (Group.isPerfect_def.1 hqs.1)
-    rw [_root_.commutator_def] at h1
-    have h2 := congrArg (Subgroup.map P.subtype) h1
-    rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-  have hPΓ : P ≤ S.Γ := by
-    rw [← hPP]
-    exact Subgroup.commutator_mono inf_le_right inf_le_right
-  have hspan : rationalSpan S.ρ S.Γ (rootCharHom a) i = P := by
-    rw [rationalSpan, horbit]
-    refine le_antisymm ?_ ?_
-    · exact inf_le_inf_left _ (Subgroup.commutator_le.2 fun x hx y hy => by
-        rw [commutatorElement_def]
-        exact S.D.model.mul_mem (S.D.model.mul_mem (S.D.model.mul_mem hx hy)
-          (S.D.model.inv_mem hx)) (S.D.model.inv_mem hy))
-    · exact le_inf inf_le_left hPΓ
-  rw [rationalComponent, hspan, hPP]
 
 theorem conj_parabolicWeyl_mem_closure {τ : Tag} (v : WeylGroup τ) {J : Set (Fin τ.rank)}
     {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : Ψ = (fun α => v • α) '' parabolicRoots τ J)
@@ -372,7 +336,7 @@ theorem rationalLieType_of_e6_outer {τ : Tag} [hτ : M27Ok τ] [E6Sub τ] {L : 
   have hqsP : CFSG.IsQuasisimple ↥(rootSpan τ L Ψ ⊓ S.D.model) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hqsG
   have hR : rationalComponent S.ρ S.Γ (rootCharHom a) i = rootSpan τ L Ψ ⊓ S.D.model :=
-    rationalComponent_eq_of_layer S i hρ hqsP
+    Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqsP
   rw [hR]
   have hqiso : ↥(rootSpan τ L Ψ ⊓ S.D.model) ⧸ Subgroup.center ↥(rootSpan τ L Ψ ⊓ S.D.model) ≃*
       ↥(fixedGroup (K2 L ℓ f) (theta2 L ℓ f)) ⧸

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.StrongEmb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -59,14 +60,6 @@ theorem of_mem {A B : Sylow 2 X} {x : X} (hx1 : x ≠ 1) (hxA : x ∈ A) (hxB : 
 
 end SylowConn
 
-private theorem mem_map_conj_inv_iff' {H : Subgroup X} {g y : X} :
-    y ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
 private theorem exists_smul_mem_of_orderOf_two [Finite X] {A : Sylow 2 X} {M : Subgroup X}
     (hAM : (A : Subgroup X) ≤ M) {t : X} (htM : t ∈ M) (ht : orderOf t = 2) :
     ∃ m ∈ M, t ∈ (m • A : Sylow 2 X) := by
@@ -77,7 +70,7 @@ private theorem exists_smul_mem_of_orderOf_two [Finite X] {A : Sylow 2 X} {M : S
   have hP2 : IsPGroup 2 (Subgroup.zpowers t) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, ht, pow_one]
-  obtain ⟨m, hm, hmA⟩ := exists_mem_conj_mem_of_isSylowOf hAM'
+  obtain ⟨m, hm, hmA⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hAM'
     ((Subgroup.zpowers_le (G := X)).2 htM) hP2
   refine ⟨m, hm, ?_⟩
   have h1 : m⁻¹ * t * m ∈ (A : Subgroup X) := hmA t (Subgroup.mem_zpowers t)
@@ -147,7 +140,7 @@ theorem sylowConn_of_no_stronglyEmbedded [Finite X]
     intro h1
     rw [h1, orderOf_one] at hord
     omega
-  have htM' : g * t * g⁻¹ ∈ M := mem_map_conj_inv_iff'.1 htMg
+  have htM' : g * t * g⁻¹ ∈ M := mem_conjMap.1 htMg
   have hord' : orderOf (g * (t : X) * g⁻¹) = 2 := by
     rw [← hord]
     simpa [mul_assoc] using orderOf_injective (MulAut.conj g).toMonoidHom

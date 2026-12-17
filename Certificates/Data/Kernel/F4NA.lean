@@ -155,3 +155,11 @@ open CFSG.KC.F4Salt CFSG.KC.Loop
 end CFSG.KC.F4NA
 
 end
+
+namespace CFSG.KD.F4NA
+open CFSG.KC.F4NA
+set_option linter.unusedSectionVars false
+
+public theorem l10_eq (X k : ℕ) : l10 X k = Nat.land (Nat.shiftRight X (10 * k)) (2 ^ 10 - 1) := rfl
+
+end CFSG.KD.F4NA

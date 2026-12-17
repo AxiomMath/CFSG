@@ -178,10 +178,10 @@ theorem exists_spin_pair_four (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hperf := rootSL2_map_conj_perfect (p := p) (f := f) (m := 4) (by omega)
     (plusFrame 4 (GaloisField p f) hm3) (x := x)
   refine ⟨x, ?_, ?_⟩
-  · exact eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hR₀) (hperf 0 1 (by omega) (by omega) (by omega) true false)
       (by rw [← hL0]; exact hnode 0 (by omega))
-  · exact eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hR₁) (hperf 1 2 (by omega) (by omega) (by omega) true false)
       (by rw [← hL1]; exact hnode 1 (by omega))
 
@@ -294,7 +294,7 @@ theorem longSL2_range_mem_fund (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {i j : Fin 4} 
       ((fr (GaloisField p f)).longSL2 hij s t).range :=
     Subgroup.isPerfect_iff.mp (Group.IsPerfect.range _)
   have : R = ((fr (GaloisField p f)).longSL2 hij s t).range :=
-    eq_of_map_eq_of_isPerfect _ cq.ker_le (cq.perf R hR) h1 hRπ
+    StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le (cq.perf R hR) h1 hRπ
   exact this ▸ hR
 
 theorem stdSL2_mem_fund (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (i : Fin 4) :

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD2028S
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KDSU3
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1131
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.PartIInputs2
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -69,7 +72,7 @@ theorem i1132UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
       (L.subgroupOf X) (glaPComponent_top_subgroupOf hp hL)
       (fun h => hnL ((le_normalizer_subgroupOf_iff hLX hBX).1 h))
       ((relIndex_normalizer_subgroupOf hLX hBX).trans hrel)
-      (isL2TwoPowOdd_of_mulEquiv (pQuotSubgroupOfEquiv 3 hLX).symm
+      (HardMathSupport.Timmesfeld.ComponentBalance.i113g_isL2_of_equiv (pQuotSubgroupOfEquiv 3 hLX).symm
         (isL2TwoPowOdd_of_isLTwoOddPow hL2))
   have hty : IsHatSix (barOf 3 L) ∨ IsHatSeven (barOf 3 L) ∨ IsHatMTwentyTwo (barOf 3 L) ∨
       IsSLThreeExc (barOf 3 L) ∨ IsSUThreeExc (barOf 3 L) := by
@@ -80,10 +83,10 @@ theorem i1132UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (isSUThreeExc_of_isSUThreeTwoPow h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (IsSUThreeTwoPow.isSUThreeExc h))))
   have hKK : CFSG.Open.IsKGroup ↥L :=
     isKGroup_of_isKProper hKP (ne_top_of_le_ne_top hXne hLX)
-  have hKg : CFSG.Open.IsKGroup (barOf 3 L) := isKGroup_quotient' hKK (GLAPPrimeCore 3 ↥L)
+  have hKg : CFSG.Open.IsKGroup (barOf 3 L) := Open.IsKGroup.quotient hKK (GLAPPrimeCore 3 ↥L)
   set e : barOf 3 L ≃* ↥(barX 3 X L) := quotEquivBarX hp3 hL.1 hL.2.1 with he
   obtain ⟨c, hcB, hcL⟩ : ∃ c ∈ B, c ∉ Subgroup.normalizer (L : Set G) := by
     by_contra hcon
@@ -153,7 +156,7 @@ theorem i1132UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
         exact (dvd_pow_self 2 hk0).trans hd
       · have h1 : B.subgroupOf X ≤
             Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
-          rw [normalizer_subgroupOf_eq hUX]
+          rw [normalizer_subgroupOf hUX]
           intro b hb
           exact hBU hb
         exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map _)

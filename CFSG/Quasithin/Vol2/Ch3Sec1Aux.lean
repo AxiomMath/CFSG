@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.B2FactorizationSolvable
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.D2Misc
 public import CFSG.Quasithin.Vol2.Ch3Sec1Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,9 +36,6 @@ theorem exists_conjBy_le_of_isSylowTwoOf [Finite V] {X Y A : Subgroup (MulAut V)
   exact hAS hx
 
 variable [Finite V]
-
-theorem kq_anti_group {X Y : Subgroup (MulAut V)} (h : X ≤ Y) (k : ℕ) : kq Y k ≤ kq X k :=
-  CFSG.Quasithin.EmptyFaithfulMultiple.kq_le_kq_of_le h k
 
 theorem kq_le_of_isSylowTwoOf {X Y Z : Subgroup (MulAut V)} (hY : IsSylowTwoOf Y X)
     (hYZ : Y ≤ Z) (k : ℕ) : kq Z k ≤ kq X k := by
@@ -84,26 +84,11 @@ theorem qhatInt_le_of_isSylowTwoOf {T H M₀ V : Subgroup G} (hV : IsElemAbelian
     qhatInt M₀ V hV ≤ qhatInt H V hV :=
   kq_autOn_le_of_isSylowTwoOf hV hTH hTV hTM₀ 3
 
-theorem qhatInt_le_qInt (M₀ V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    qhatInt M₀ V hV ≤ qInt M₀ V hV :=
-  @qhatOf_le_qOf ↥V (commGroupOfElemAbelian hV) inferInstance (autOn M₀ V)
-
 end QTransfer
 
 section Thompson
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_mem_orderOf_two_of_isPGroup {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
-    ∃ x ∈ T, orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.mp (by simpa using hn))
-  obtain ⟨y, hy⟩ :=
-    exists_prime_orderOf_dvd_card' (G := ↥T) 2 (by rw [hn]; exact dvd_pow_self 2 hn0)
-  exact ⟨y, y.2, by rw [Subgroup.orderOf_coe]; exact hy⟩
 
 omit [Finite G] in
 theorem isElemAbelian_zpowers_of_orderOf_eq_two {y : G} (hy : orderOf y = 2) :
@@ -116,13 +101,13 @@ theorem isElemAbelian_zpowers_of_orderOf_eq_two {y : G} (hy : orderOf y = 2) :
 
 theorem one_le_pRank_two {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
     1 ≤ CFSG.Open.pRank 2 T := by
-  obtain ⟨y, hyT, hy⟩ := exists_mem_orderOf_two_of_isPGroup hT hne
+  obtain ⟨y, hyT, hy⟩ := ABGTheoremB.exists_orderOf_eq_two hT hne
   obtain ⟨h1, h2⟩ := isElemAbelian_zpowers_of_orderOf_eq_two hy
-  exact le_pRank Nat.prime_two (Subgroup.zpowers_le.mpr hyT) h1 (k := 1) (by simp [h2])
+  exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two (Subgroup.zpowers_le.mpr hyT) h1 (k := 1) (by simp [h2])
 
 theorem thompsonJ_ne_bot_of_isPGroup {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
     thompsonJ T ≠ ⊥ := by
-  obtain ⟨y, hyT, hy⟩ := exists_mem_orderOf_two_of_isPGroup hT hne
+  obtain ⟨y, hyT, hy⟩ := ABGTheoremB.exists_orderOf_eq_two hT hne
   obtain ⟨h1, h2⟩ := isElemAbelian_zpowers_of_orderOf_eq_two hy
   obtain ⟨A, hA⟩ := exists_isMaxElemAbelian T
   have hle : Nat.card (Subgroup.zpowers y) ≤ Nat.card A :=

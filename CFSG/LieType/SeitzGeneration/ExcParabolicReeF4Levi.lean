@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersParabolic
 public import CFSG.LieType.Ree.LargeReeMinimalBorel
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -43,13 +45,6 @@ theorem index_subgroupOf_dvd_card_of_le_sup {G : Type*} [Group G] {P L V : Subgr
   rw [← h1, ← h3]
   exact h2
 
-theorem mem_normalizer_inf_of_normalizers {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH h, hK h]
-
 
 section Ree
 
@@ -58,14 +53,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-
-theorem reeLocalParabolic_le_normalizer_complement (j : Fin F4.fixedOrbitCount) :
-    F4.reeLocalParabolic K a j ≤
-      Subgroup.normalizer (F4.reeFixedOrbitComplementUnipotent K a j : Set (ModGL F4.tag K)) :=
-  fun _ hx => mem_normalizer_inf_of_normalizers
-    (parabolicSubgroup_le_normalizer_parabolicRadical (F4.fixedOrbitSet j)
-      (Subgroup.mem_inf.1 hx).2)
-    (Subgroup.le_normalizer (Subgroup.mem_inf.1 hx).1)
 
 theorem isPGroup_reeFixedOrbitComplementUnipotent
     (j : Fin F4.fixedOrbitCount) :
@@ -107,7 +94,7 @@ theorem exists_conj_le_levi (j : Fin F4.fixedOrbitCount) {p : ℕ}
       (reeFixedPosUnipotent_le_reeFixedBorel.trans hBP)
   have hdvd := index_subgroupOf_dvd_card_of_le_sup hLP hVP
     (hLP.trans (reeLocalParabolic_le_normalizer_complement j)) (reeLocalParabolic_le_sup_levi j)
-  refine exists_conj_le_of_not_dvd_index hAP hA fun hp => ?_
+  refine EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hAP hA fun hp => ?_
   exact not_dvd_card_of_isPGroup (r := 2) (p := p) (Ne.symm hp2)
     (isPGroup_reeFixedOrbitComplementUnipotent j) (hp.trans hdvd)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.Sp3C4Link
 public import CFSG.ClassicalInvolution.RouteD.TypeF4TwinPerpCount
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -172,7 +173,7 @@ theorem cliqueAt_standard (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
   have o4 : form v v' = 0 := horth v hv v' hv'
   have o3' : form u' v = 0 := by rw [Models.SymplecticPairs.form_antisymm, o3, neg_zero]
   have hform : form (u + u') ((2 : GaloisField p f)⁻¹ • (v + v')) = 1 := by
-    rw [Models.SymplecticPairs.form_smul_right, Models.SymplecticPairs.form_add_right,
+    rw [Models.SymplecticPairs.form_smul_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right,
       Models.SymplecticPairs.form_add_left, Models.SymplecticPairs.form_add_left, huv, o2, o3',
       hu'v']
     have : (1 : GaloisField p f) + 0 + (0 + 1) = 2 := by ring
@@ -210,7 +211,7 @@ theorem cliqueAt_standard (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
         rw [hQR, hNimg] at this
         exact this
       have h0 := orth_of_commute_map h2 hexF d.ψ hker QR.2.1 hhyp hne' hcomm' v hv _ hmem1
-      rw [Models.SymplecticPairs.form_add_right, Models.SymplecticPairs.form_antisymm u v, huv,
+      rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, Models.SymplecticPairs.form_antisymm u v, huv,
         o3] at h0
       have : (-1 : GaloisField p f) + 0 = 0 := h0
       simp at this
@@ -256,7 +257,7 @@ theorem unlinked_and_clique_of_not_f4Linked (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (
     CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField f hp2
   have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, le_centralizer_of_isClassicalMember hz⟩
   have hMz : M ∈ centralizingMembers Ω {z} :=
-    ⟨hM, le_centralizer_of_commutes (Commutes.symm hKM) hz.mem⟩
+    ⟨hM, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hKM) hz.mem⟩
   have hfixz : ∀ y : G, y ∈ locLayer Ω z → y * z * y⁻¹ = z := by
     intro y hy
     have hyx : y ∈ Subgroup.centralizer ({z} : Set G) := centralizingLayer_le_centralizer Ω {z} hy
@@ -285,7 +286,7 @@ theorem unlinked_and_clique_of_not_f4Linked (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (
     exact hcon ⟨M₀, hM₀, w₀, hw₀, hM₀K, hKM₀, R, hR, hRn⟩
   obtain ⟨M₀, hM₀, w₀, hw₀, hM₀K, hKM₀, hU₀⟩ := hnl'
   have hM₀z : M₀ ∈ centralizingMembers Ω {z} :=
-    ⟨hM₀, le_centralizer_of_commutes (Commutes.symm hKM₀) hz.mem⟩
+    ⟨hM₀, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hKM₀) hz.mem⟩
   obtain ⟨y', hy'Y, hy'M, hy'K⟩ := exists_layer_conj_of_ne (by norm_num) hq hΩ hex hK hz hP1 d
     hM₀z hMz hM₀K hMK
   have hy'w : y' * w₀ * y'⁻¹ = w := by

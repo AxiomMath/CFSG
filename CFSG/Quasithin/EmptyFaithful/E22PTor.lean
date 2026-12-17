@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.E1Sec6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -97,7 +100,7 @@ theorem isE_one_of_odd_torus {T A U : Subgroup H} (hT : IsSylowIn 2 T ⊤) (hAT 
     exact hx1 (Subgroup.mem_bot.mp (hbot ▸ hxP))
   have hτP : tauOf ⊤ T A ≤ Subgroup.normalizer (P₀ : Set H) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hxU, k, hk⟩ := (hP₀ x).1 hx
     refine (hP₀ _).2 ⟨(Subgroup.mem_normalizer_iff.mp (hτ ht) x).mp hxU, k, ?_⟩
@@ -121,7 +124,7 @@ theorem isE_one_of_odd_torus {T A U : Subgroup H} (hT : IsSylowIn 2 T ⊤) (hAT 
       simpa using haU u hu
   have hAnorm : A ≤ Subgroup.normalizer (P₀ : Set H) := by
     intro y hy
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     rcases hAact y hy x ((hP₀ x).1 hx).1 with h | h
     · rw [h]
@@ -129,7 +132,7 @@ theorem isE_one_of_odd_torus {T A U : Subgroup H} (hT : IsSylowIn 2 T ⊤) (hAT 
     · rw [h]
       exact P₀.inv_mem hx
   have hcomm : ⁅P₀, A⁆ = P₀ := by
-    refine le_antisymm (commutator_le_of_le_normalizer hAnorm) fun x hx => ?_
+    refine le_antisymm (comm_le_of_le_normalizer hAnorm) fun x hx => ?_
     obtain ⟨hxU, k, hk⟩ := (hP₀ x).1 hx
     obtain ⟨j, hj⟩ := e22ptor_exists_sq hr' hk
     have hxj : x ^ j ∈ P₀ := P₀.pow_mem hx j

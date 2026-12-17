@@ -13,27 +13,9 @@ namespace CFSG.Quasithin.G11.P4InspEnd
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
 
-theorem p4inspend_permAct_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (x : Fin n → ZMod 2) :
-    permAct (σ * τ) x = permAct σ (permAct τ x) := by
-  funext i
-  simp [permAct, Equiv.Perm.mul_apply]
-
-theorem p4inspend_permAct_one {n : ℕ} (x : Fin n → ZMod 2) :
-    permAct (1 : Equiv.Perm (Fin n)) x = x := by
-  funext i
-  simp [permAct]
-
-theorem p4inspend_permAct_mem {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : Fin n → ZMod 2}
-    (hx : x ∈ permCore n) : permAct σ x ∈ permCore n := by
-  have h : ∑ i, x i = 0 := hx
-  show ∑ i, permAct σ x i = 0
-  simp only [permAct]
-  rw [Equiv.sum_comp σ⁻¹ x]
-  exact h
-
 @[expose] def p4inspendT {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ↥(permCore n) →ₗ[ZMod 2] ↥(permCore n) where
-  toFun u := ⟨permAct σ u, p4inspend_permAct_mem σ u.2⟩
+  toFun u := ⟨permAct σ u, G112A2.permAct_mem_permCore_nine σ u.2⟩
   map_add' _ _ := by
     apply Subtype.ext
     rfl

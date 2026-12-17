@@ -28,7 +28,7 @@ public theorem lemma2a_fieldAutomorphisms_basis_linearMaps
     ∃ b : Module.Basis (F ≃+* F) F (F →ₗ[ZMod 2] F),
       ∀ sigma : F ≃+* F, ∀ x : F, b sigma x = sigma x := by
   let autToAlgHom : (F ≃+* F) → (F →ₐ[ZMod 2] F) := fun sigma =>
-    (AlgEquiv.ofRingEquiv (f := sigma) (by
+    (AlgEquiv.ofCommutes (e := sigma) (by
       intro z
       have h :
           (sigma.toRingHom.comp (algebraMap (ZMod 2) F) : ZMod 2 →+* F) =
@@ -86,7 +86,7 @@ public theorem lemma2b_fieldAutomorphism_products_basis_bilinearMaps
         b (sigma, tau) x y = sigma x * tau y := by
   classical
   let autToAlgHom : (F ≃+* F) → (F →ₐ[ZMod 2] F) := fun sigma =>
-    (AlgEquiv.ofRingEquiv (f := sigma) (by
+    (AlgEquiv.ofCommutes (e := sigma) (by
       intro z
       have h :
           (sigma.toRingHom.comp (algebraMap (ZMod 2) F) : ZMod 2 →+* F) =

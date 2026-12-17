@@ -222,7 +222,7 @@ private theorem exists_cyclic_three_coordinates
       Mbar D.M V₀ V hV ≤
         Subgroup.normalizer (Subgroup.zpowers z : Set (MulAut (Vtil V₀ V hV))) := by
   classical
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have htop : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 hc hs
   have hrk' : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 6 := by
     rw [← htop]
@@ -274,7 +274,7 @@ theorem exists_cyclic_three_rank_six_s1_coordinate_action
   classical
   obtain ⟨z, e, hzmem, hzord, hLbz, he, hAN⟩ :=
     exists_cyclic_three_coordinates D hc hs hcyc hrk
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   obtain ⟨ρ, hρinj, hact, hker⟩ :=
     exists_coordinate_semilinear_action_of_normalizes_three
       hW z hzord e he (Mbar D.M V₀ V hV) hAN
@@ -303,7 +303,7 @@ theorem cyclic_three_rank_six_s1_centralizer
           Set (MulAut (Vtil V₀ V hV)))).subgroupOf A
     C.Normal ∧ Odd (Nat.card C) ∧ C.index = 2 := by
   classical
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have htop : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 hc hs
   have hrk' : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 6 := by
     rw [← htop]

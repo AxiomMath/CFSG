@@ -158,7 +158,7 @@ theorem exists_theta_duad
     (θ₁ : ↥B ≃* ↥B₀) (hθ₁ : ∀ b : ↥B, X₀.π (θ₁ b) = 1 ↔ X.π b = 1) :
     ∃ θ : ↥B ≃* ↥B₀, (∀ b : ↥B, X₀.π (θ b) = X.π b) ∧
       ∀ b : ↥B, X.π b = 1 → X₀.eT (θ b) = X.eT b := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' i j hij
   let t : ↥AutPerm := ⟨τ, hτ⟩
   have hB' : ∀ n, n ∈ B ↔ (X.twist t).π n ∈ K22 := fun n =>
     (hB n).trans (conj_mem_K22_iff hτ0 hτ1 (X.π n)).symm

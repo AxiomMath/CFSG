@@ -15,6 +15,9 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDetOrders
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
 import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
 import all CFSG.LocalAnalysis.StandardType.GGF4H4Psl64Proj
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,7 +31,7 @@ private theorem ggF4TWP_five_dvd_ordTwistedA {f : ℕ} (hf : 2 ≤ f) (h5 : 5 �
     ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
   have h2f : 5 ∣ 2 ^ (2 * f) - 1 := by
     rw [pow_mul']
-    exact h5.trans (CFSG.Timmesfeld.Orders.add_one_dvd_sq_sub_one (2 ^ f))
+    exact h5.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (2 ^ f))
   have h4 : 4 ∣ 2 * f := (hp5.dvd_sub_one_iff (by norm_num) (2 * f)).mp h2f
   exact ((CFSG.SeitzReduction.UnitaryPilot.profile_idxU (n := 2) (g := f) le_rfl
     (by omega)).prim 5 4 hp5 (by norm_num)).2
@@ -169,7 +172,7 @@ theorem ggF4H4Psl64Twisted_of_balance (hL : GGLBalanceInput) (hRig : GGLabelRigi
     obtain ⟨c, hc⟩ := hA5c
     have hA15 : A ^ 15 = 1 := by
       rw [show (15 : ℕ) = 5 * 3 by norm_num, pow_mul, ← hc, ← map_pow,
-        ggF4H4Psl64_units_pow_three hF c, map_one]
+        unit_pow_three hF c, map_one]
     have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
     obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 13 h13J
     have hyC : (y : G) ∈ Subgroup.centralizer ({x} : Set G) := (hJcomp.1 y.2).2

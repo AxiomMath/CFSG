@@ -17,6 +17,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,30 +34,7 @@ local notation "V₄" => Fin 2 ⊕ Fin 2
 variable {F : Type} [Field F] [CharP F 2]
 
 noncomputable def sp4EquivProj : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-  MulEquiv.ofBijective (proj 2 F) ⟨proj_injective_of_charTwo, proj_surjective⟩
-
-omit [CharP F 2] in
-theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hq : e.symm x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hx (e w)
-  rw [h, Subgroup.mem_bot] at hq
-  rw [Subgroup.mem_bot]
-  have := congrArg e hq
-  rwa [MulEquiv.apply_symm_apply, map_one] at this
-
-theorem center_statedSp_two_eq_bot : Subgroup.center (StatedSp 2 F) = ⊥ := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq]
-  exact spScalars_eq_bot
-
-theorem center_statedProj_sp4_eq_bot : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
-  center_eq_bot_of_mulEquiv sp4EquivProj center_statedSp_two_eq_bot
+  MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
 
 omit [CharP F 2] in
 theorem card_statedSp_two_of_card_two [CharP F 2] [Finite F] (hF : Nat.card F = 2) :
@@ -123,7 +102,7 @@ theorem threePrimeB3_statedProj_sp4
       have hY₀card : Nat.card Y₀ = Nat.card Y := Subgroup.card_map_of_injective e.symm.injective
       set Y₁ : Subgroup (GL V₄ F) := Y₀.map (StatedSp 2 F).subtype with hY₁
       have hY₁ : Y₁ = ⊥ := by
-        refine eq_bot_of_commute_of_mem_statedSp three_ne_zero_of_charTwo g.2 hg3 hg1 Y₁ ?_ ?_ ?_
+        refine eq_bot_of_commute_of_mem_statedSp three_ne_zero_char_two g.2 hg3 hg1 Y₁ ?_ ?_ ?_
         · rintro _ ⟨q, ⟨y, hy, rfl⟩, rfl⟩
           have hyC := (hC y).mp (hYC hy)
           rw [MulAut.conj_apply] at hyC
@@ -168,7 +147,7 @@ theorem threePrimeB3_statedProj_sp4
         have : Fintype (fixedField σ) := Fintype.ofFinite _
         have hdvd : 2 ∣ Nat.card (fixedField σ) := by
           rw [Nat.card_eq_fintype_card]
-          exact (CharP.cast_eq_zero_iff (fixedField σ) 2 _).mp (FiniteField.cast_card_eq_zero _)
+          exact (CharP.cast_eq_zero_iff (fixedField σ) 2 _).mp (Nat.cast_card_eq_zero _)
         have hpos : 0 < Nat.card (fixedField σ) := Nat.card_pos
         omega
       have hC720 : Nat.card C = 720 := by

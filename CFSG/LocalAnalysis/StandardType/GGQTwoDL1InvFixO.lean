@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOrthFrameCore
 public import CFSG.LocalAnalysis.StandardType.GGFrameFSxOrth
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
         ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι) (Q₀ : (ι → ZMod 2) → ZMod 2)
           (_ : ↥X ≃* ↥(StatedOmega Q₀)),
           GoodQ Q₀ ∧ OmegaTwoAutInduced Q₀ ∧ Fintype.card ι = 2 * Φ.r
-
-private theorem p9uFO_card_pi (p r : ℕ) :
-    Nat.card (Fin r → Multiplicative (ZMod p)) = p ^ r := by
-  rw [Nat.card_fun, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private theorem p9uFO_isElemAbelian_tau {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -51,7 +47,7 @@ private theorem p9uFO_card_A {K : Type} [Field K] [Finite K] [CharP K 2]
   have h : Nat.card (Fin r → Multiplicative (ZMod p)) = Nat.card ↥Δ.τ.range :=
     Nat.card_congr (Equiv.ofInjective Δ.τ Δ.τ_inj)
   rw [← Δ.τ_range, ← h]
-  exact p9uFO_card_pi p r
+  exact FrameBs.card_zmodFrame p r
 
 theorem qtwoDL1_invFix_orth (hmod : QTwoDL1OrthModel) {G : Type} [Group G] [Finite G] {p : ℕ}
     (hp : p.Prime) {Bs X : Subgroup G} (Φ : OrthTorus.OrthFrameCore p Bs X)

@@ -4,7 +4,6 @@ public import Certificates.Kernel.KDenseP.Tp3L
 public import Certificates.Kernel.KDenseP.AgreeOf
 public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
-public import CFSG.Certificates.Kernel.KDenseP.MonFive.MonoAll
 public import CFSG.Certificates.Kernel.KDenseP.MonFive.R13699
 public import CFSG.Certificates.Kernel.KDenseP.MonFive.R136100
 public import CFSG.Certificates.Kernel.KDenseP.MonFive.R136101

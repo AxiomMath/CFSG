@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Certificates.Kernel.Spor.RecGroup
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts
 
 public section
 
@@ -54,27 +57,10 @@ theorem foldN_letW {a b ai bi W : Nat} {ga gb : Equiv.Perm (Fin n)} (ha : PRep n
     rw [e, lt_letW ha hai hb hbi _ q hq, ih _ (letW ga gb (wl W k) ⟨q, hq⟩).2]
     rfl
 
-theorem wpt_eq_foldN_wW (a b ai bi W : Nat) :
-    ∀ len q, wpt w (mask w) a b ai bi W len q =
-      foldN len (fun k q => CFSG.KC.Enum.lt w (mask w) a b ai bi (wl W k) q) q := by
-  intro len
-  induction len with
-  | zero => intro q; rw [PK.foldN_eq]; rfl
-  | succ k ih =>
-    intro q
-    have e : ∀ (f : Nat → Nat → Nat) (s : Nat), foldN (k + 1) f s = foldN k f (f k s) :=
-      fun f s => by
-        rw [PK.foldN_eq, PK.foldN_eq, List.range_succ, List.foldr_append, List.foldr_cons,
-          List.foldr_nil]
-    rw [e, ← ih]
-    change strictN _ _ = _
-    rw [PF.strictN_eqP]
-    rfl
-
 theorem wpt_prep_wW {a b ai bi W len : Nat} {ga gb : Equiv.Perm (Fin n)} (ha : PRep n w a ga)
     (hai : PRep n w ai ga⁻¹) (hb : PRep n w b gb) (hbi : PRep n w bi gb⁻¹) (q : Nat)
     (hq : q < n) : wpt w (mask w) a b ai bi W len q = (wW ga gb W len ⟨q, hq⟩ : Nat) := by
-  rw [wpt_eq_foldN_wW]
+  rw [EnumSound.wpt_eq_foldN]
   exact foldN_letW ha hai hb hbi len q hq
 
 theorem wperm_prep_wW {a b ai bi W len : Nat} {ga gb : Equiv.Perm (Fin n)} (hn : n < 16777216)
@@ -117,15 +103,6 @@ theorem wW_mem {A : Type} [Group A] (ga gb : A) (W : Nat) :
     · exact Subgroup.inv_mem _ hga
     · exact Subgroup.inv_mem _ hgb
 
-theorem code_eq_of_prep {p q : Nat} {σ : Equiv.Perm (Fin n)}
-    (hp : canonK n w (mask w) (n * w) p = true) (hq : canonK n w (mask w) (n * w) q = true)
-    (h1 : PRep n w p σ) (h2 : PRep n w q σ) : p = q := by
-  refine unpack_injH hp hq ?_
-  unfold unpack
-  congr 1
-  funext i
-  rw [h1 i, h2 i]
-
 theorem penumRight_group (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {k cnt cap : ℕ}
     {G GI T PL POS SRT SRI : ℕ → ℕ} {g : ℕ → Equiv.Perm (Fin n)}
     (hG : ∀ j < k, G j = pidn n w) (hg : ∀ j < k, PRep n w (GI j) (g j))
@@ -140,7 +117,7 @@ theorem penumRight_group (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {k cnt cap : �
   simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hh
   obtain ⟨hc0, -, hT0, -⟩ := hh
   have hT0' : T 0 = pidn n w := Nat.eq_of_beq_eq_true hT0
-  have sp := fun i (hi : i < cnt) => penumPt_specH (hp i hi)
+  have sp := fun i (hi : i < cnt) => PEnum.penumPt_spec (hp i hi)
   have hn32 : n < 2 ^ 32 := by omega
   have hid : PRep n w (pidn n w) 1 := prep_pidn hn hw
   have hstep : ∀ j < k, ∀ t (σ : Equiv.Perm (Fin n)), PRep n w t σ →
@@ -166,19 +143,19 @@ theorem penumRight_group (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {k cnt cap : �
     intro i hi
     simp only [x, dite_eq_left hi]
     exact (hex i hi).choose_spec
-  have hx0 : x 0 = 1 := CFSG.KC.OrbGroup.prep_eq (hx 0 hc0) (by rw [hT0']; exact hid)
+  have hx0 : x 0 = 1 := Suz27216.suzPrep_eq (hx 0 hc0) (by rw [hT0']; exact hid)
   have htree : ∀ i, 0 < i → i < cnt → ∃ p < i, ∃ j < k, x i = x p * g j := by
     intro i hpos hi
     obtain ⟨h1, h2, h3, -⟩ := (sp i hi).2.1 (by omega)
-    exact ⟨_, h1, _, h2, CFSG.KC.OrbGroup.prep_eq (hx i hi)
+    exact ⟨_, h1, _, h2, Suz27216.suzPrep_eq (hx i hi)
       (by rw [h3]; exact hstep _ h2 _ _ (hx _ (by omega)))⟩
   have hcl : ∀ i < cnt, ∀ j < k, ∃ q < cnt, x q = x i * g j := by
     intro i hi j hj
     obtain ⟨h1, h2, -⟩ := (sp i hi).2.2.1 j hj
-    exact ⟨_, h1, CFSG.KC.OrbGroup.prep_eq (hx _ h1)
+    exact ⟨_, h1, Suz27216.suzPrep_eq (hx _ h1)
       (by rw [h2]; exact hstep j hj _ _ (hx i hi))⟩
   have hinjT : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortH (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
+    inj_of_sort (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
   have hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b := by
     intro a ha b hb e
     have h1 := hx a ha

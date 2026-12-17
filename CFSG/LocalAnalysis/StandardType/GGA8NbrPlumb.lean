@@ -103,3 +103,24 @@ end Coord
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_genK_rel {C C' g Dp P S : M4} (hC'C : C' * C = 1)
+    (hDcommC : Dp * C = C * Dp) (hDcommC' : Dp * C' = C' * Dp) (hDcommg : Dp * g = g * Dp)
+    (hrel : g * P = P * S) :
+    (C * g * C') * (Dp * C * P) = (Dp * C * P) * S := by
+  calc (C * g * C') * (Dp * C * P)
+      = C * g * (C' * Dp) * (C * P) := by noncomm_ring
+    _ = C * g * (Dp * C') * (C * P) := by rw [hDcommC']
+    _ = C * g * Dp * (C' * C) * P := by noncomm_ring
+    _ = C * g * Dp * P := by rw [hC'C, mul_one]
+    _ = C * (Dp * g) * P := by rw [hDcommg]; noncomm_ring
+    _ = Dp * C * g * P := by rw [hDcommC]; noncomm_ring
+    _ = Dp * C * (g * P) := by noncomm_ring
+    _ = Dp * C * (P * S) := by rw [hrel]
+    _ = (Dp * C * P) * S := by noncomm_ring
+
+end CFSG.StandardType.A8Coord

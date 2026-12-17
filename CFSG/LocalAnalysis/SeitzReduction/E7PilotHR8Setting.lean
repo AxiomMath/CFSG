@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneExceptionalKernel
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6CascadeFinal
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,7 +51,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 omit [Finite G] in
 theorem lieModel_quotient_center_E7 (hZ : center L = ⊥) {f : ℕ} (hKc : Nat.card K = 2 ^ f)
     (e : L ≃* adjointGroup .E7 K) : LieModel (L ⧸ center L) .E7 0 2 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   exact Or.inr (Or.inl ⟨rfl, by decide,
     ⟨Nat.prime_two, F4Pilot.one_le_of_natCard_eq_two_pow hKc, rfl⟩, K, inferInstance,
       inferInstance, hKc, ⟨(quotientCenterMulEquiv hZ).trans (e.trans

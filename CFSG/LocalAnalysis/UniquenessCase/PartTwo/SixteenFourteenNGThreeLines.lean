@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenNGThreeShift
 public import CFSG.LargeExtraspecial.AS35QThXa
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -9,12 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open
 open scoped IsMulCommutative
-
-private theorem s1614_li_conj_conj {G : Type*} [Group G] {t : G} (ht : t * t = 1) (a : G) :
-    t * (t * a * t⁻¹) * t⁻¹ = a := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  calc t * (t * a * t⁻¹) * t⁻¹ = (t * t) * a * (t⁻¹ * t⁻¹) := by group
-    _ = a := by rw [ht, htinv, ht, one_mul, mul_one]
 
 private theorem s1614_li_cube {G : Type*} [Group G] {x : G} (h : x ^ 3 = 1) : x * x * x = 1 := by
   rw [show x * x * x = x ^ 3 by rw [pow_succ, pow_succ, pow_one]]
@@ -27,35 +24,10 @@ private theorem s1614_li_conj_mem_zpowers {G : Type*} [Group G] {u z x : G}
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
   rw [← hk, ← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h]
 
-private theorem s1614_li_mem_zpowers_pow {G : Type*} [Group G] {z x : G} (hz : z ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers z) : ∃ b : ℕ, x = z ^ b := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨(k % 3).toNat, ?_⟩
-  have hnonneg : 0 ≤ k % (3 : ℤ) := Int.emod_nonneg k (by norm_num)
-  have hk' : z ^ k = z ^ (k % (3 : ℤ)).toNat := by
-    rw [zpow_eq_zpow_emod' k (n := 3) hz,
-      ← zpow_natCast (n := (k % (3 : ℤ)).toNat), Int.toNat_of_nonneg hnonneg]
-    rfl
-  rw [← hk]
-  exact hk'
-
-private theorem s1614_li_mod_sq {c : ℕ} (hc : ¬ 3 ∣ c) : c * c % 3 = 1 := by
-  have hc0 : c % 3 ≠ 0 := fun h => hc (Nat.dvd_of_mod_eq_zero h)
-  have hlt : c % 3 < 3 := Nat.mod_lt c (by norm_num)
-  have hcases : c % 3 = 1 ∨ c % 3 = 2 := by omega
-  have hm := Nat.mul_mod c c 3
-  rcases hcases with h | h
-  · rw [h] at hm
-    norm_num at hm
-    exact hm
-  · rw [h] at hm
-    norm_num at hm
-    exact hm
-
 private theorem s1614_li_comm_pow {Q : Type*} [CommGroup Q] {a b : Q}
     (_ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) {c : ℕ} (hc : ¬ 3 ∣ c) :
     (a * b ^ c) ^ c = b * a ^ c := by
-  have hc2 : c * c % 3 = 1 := s1614_li_mod_sq hc
+  have hc2 : c * c % 3 = 1 := mul_self_mod_three hc
   have hbc : b ^ (c * c) = b := by
     rw [pow_eq_pow_mod (c * c) hb3, hc2, pow_one]
   rw [mul_pow, ← pow_mul, hbc, mul_comm]
@@ -126,7 +98,7 @@ private theorem s1614_li_conj_center {W : Type} [CommGroup W] [Finite W]
       simpa [MulAut.conj_apply] using h
     have hz_eq : z = (MulAut.conj t) (ℓ : MulAut W) := by simp [z, MulAut.conj_apply]
     have hconj_y : (MulAut.conj t) ((MulAut.conj t) (y : MulAut W)) = (y : MulAut W) :=
-      s1614_li_conj_conj ht2 (y : MulAut W)
+      conj_conj_of_sq ht2 (y : MulAut W)
     calc (y : MulAut W) * z
         = ((MulAut.conj t) ((MulAut.conj t) (y : MulAut W))) *
             ((MulAut.conj t) (ℓ : MulAut W)) := by rw [hconj_y, hz_eq]
@@ -140,7 +112,7 @@ private theorem s1614_li_conj_center {W : Type} [CommGroup W] [Finite W]
   have hz1 : z ≠ 1 := by
     intro h
     apply hℓ1
-    have h1 := s1614_li_conj_conj ht2 (ℓ : MulAut W)
+    have h1 := conj_conj_of_sq ht2 (ℓ : MulAut W)
     rw [← show z = t * (ℓ : MulAut W) * t⁻¹ from rfl, h, mul_one, mul_inv_cancel] at h1
     exact Subtype.ext h1.symm
   have hmem : (⟨⟨z, hzL⟩, hzcent⟩ : Subgroup.center ↥L) ∈
@@ -230,7 +202,7 @@ theorem s1614_lines {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x =
       rw [show c = g₀ * (t * g₀ * t⁻¹) from rfl, h1, h2]
       exact (hPcomm g₀ hg₀P (t * g₀ * t⁻¹) hg₀P').symm
     by_cases hcz : c ∈ Subgroup.zpowers (ℓ : MulAut W)
-    · obtain ⟨b, hb⟩ := s1614_li_mem_zpowers_pow hℓ3 hcz
+    · obtain ⟨b, hb⟩ := mem_zpowers_iff_pow hℓ3 hcz
       have hg₀inv : g₀⁻¹ = g₀ ^ 2 := by
         refine inv_eq_of_mul_eq_one_right ?_
         rw [← pow_succ', hg₀3]
@@ -258,7 +230,7 @@ theorem s1614_lines {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x =
       intro hmem
       apply hx₀not
       have hzp : (⟨x₀, hx₀L⟩ : ↥L) ∈ Subgroup.zpowers ℓ := by rw [hZeq]; exact hmem
-      obtain ⟨b, hb⟩ := s1614_li_mem_zpowers_pow (hL.2.2 ℓ) hzp
+      obtain ⟨b, hb⟩ := mem_zpowers_iff_pow (hL.2.2 ℓ) hzp
       have hx₀pow : x₀ = (ℓ : MulAut W) ^ b := by
         have h := congrArg (fun w : ↥L => (w : MulAut W)) hb
         simpa [Subgroup.coe_pow] using h
@@ -344,7 +316,7 @@ theorem s1614_lines {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x =
       apply hu₀notL
       have hc : t * u₁ * t⁻¹ = u₀ := by
         rw [show u₁ = t * u₀ * t⁻¹ from rfl]
-        exact s1614_li_conj_conj ht2 u₀
+        exact conj_conj_of_sq ht2 u₀
       have hmem : t * u₁ * t⁻¹ ∈ L := (htNiff u₁).mp h
       rwa [hc] at hmem
     have hu₁x₁ : u₁ * x₁ = x₁ * u₁ := by
@@ -373,7 +345,7 @@ theorem s1614_lines {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x =
         rw [show (MulAut.conj u₀) ((ℓ : MulAut W) ^ e₀) = (ℓ : MulAut W) ^ e₀ by
               rw [map_pow, hconj_u₀ℓ]]
         rw [map_pow, MulAut.conj_apply, hconj_ℓ, ← pow_mul,
-            pow_eq_pow_mod (e₀ * e₀) hℓ3, s1614_li_mod_sq he₀, pow_one]
+            pow_eq_pow_mod (e₀ * e₀) hℓ3, mul_self_mod_three he₀, pow_one]
       have h1 : u₁ * (ℓ : MulAut W) * u₁⁻¹ = (ℓ : MulAut W) := by
         rw [show u₁ * (ℓ : MulAut W) * u₁⁻¹ = (MulAut.conj u₁) (ℓ : MulAut W) from
               (MulAut.conj_apply u₁ (ℓ : MulAut W)).symm, hconj_u₁]
@@ -514,7 +486,7 @@ theorem s1614_lines {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x =
     have hZmem : tLg * (gL ^ c)⁻¹ ∈ Subgroup.zpowers ℓ := by
       rw [hZeq]
       exact (QuotientGroup.eq_one_iff (tLg * (gL ^ c)⁻¹)).mp hone
-    obtain ⟨b, hb⟩ := s1614_li_mem_zpowers_pow (hL.2.2 ℓ) hZmem
+    obtain ⟨b, hb⟩ := mem_zpowers_iff_pow (hL.2.2 ℓ) hZmem
     have htLgeq : tLg = gL ^ c * ℓ ^ b := by
       have h1 : tLg = ℓ ^ b * gL ^ c := by
         rw [← hb]

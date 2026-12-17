@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDTL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -44,16 +45,13 @@ variable {V : Type} [CommGroup V]
 
 theorem mem_orbitCh611_self (Gm : Subgroup (MulAut V)) (X₀ : Subgroup V) :
     X₀ ∈ orbitCh611 Gm X₀ :=
-  ⟨1, Gm.one_mem, map_one_mulAut X₀⟩
+  ⟨1, Gm.one_mem, n5_map_one X₀⟩
 
 theorem map_mem_orbitCh611 {Gm : Subgroup (MulAut V)} {X₀ X : Subgroup V}
     (hX : X ∈ orbitCh611 Gm X₀) {g : MulAut V} (hg : g ∈ Gm) :
     X.map g.toMonoidHom ∈ orbitCh611 Gm X₀ := by
   obtain ⟨h, hh, rfl⟩ := hX
-  exact ⟨g * h, Gm.mul_mem hg hh, (map_mul_mulAut h g X₀).symm⟩
-
-theorem g31G_le (Gm : Subgroup (MulAut V)) (Δ : Set (Subgroup V)) : g31G Gm Δ ≤ Gm :=
-  iSup₂_le fun X _ => transvGroup_le Gm X
+  exact ⟨g * h, Gm.mul_mem hg hh, (s1611e3_map_mul_map h g X₀).symm⟩
 
 theorem transvGroup_le_g31G (Gm : Subgroup (MulAut V)) {Δ : Set (Subgroup V)} {X : Subgroup V}
     (hX : X ∈ Δ) : transvGroup Gm X ≤ g31G Gm Δ :=
@@ -97,7 +95,7 @@ theorem g31_apply_ch611 (hG31 : Ch6G31O2) {V : Type} [CommGroup V] [Finite V]
   classical
   set Δ₀ := orbitCh611 Gm X₀ with hΔ₀
   set G0 := g31G Gm Δ₀ with hG0
-  have hG0le : G0 ≤ Gm := g31G_le Gm Δ₀
+  have hG0le : G0 ≤ Gm := G31.g31G_le Gm Δ₀
   have hX0Δ : X₀ ∈ Δ₀ := mem_orbitCh611_self Gm X₀
   have hcard : ∀ X ∈ Δ₀, Nat.card X = 2 := by
     rintro X ⟨g, hg, rfl⟩
@@ -108,7 +106,7 @@ theorem g31_apply_ch611 (hG31 : Ch6G31O2) {V : Type} [CommGroup V] [Finite V]
   have htrans : ∀ X ∈ Δ₀, ∀ Y ∈ Δ₀, ∃ g ∈ Gm, X.map g.toMonoidHom = Y := by
     rintro X ⟨h, hh, rfl⟩ Y ⟨k, hk, rfl⟩
     refine ⟨k * h⁻¹, Gm.mul_mem hk (Gm.inv_mem hh), ?_⟩
-    rw [map_mul_mulAut, mul_assoc, inv_mul_cancel, mul_one]
+    rw [s1611e3_map_mul_map, mul_assoc, inv_mul_cancel, mul_one]
   have hrel : ∀ X ∈ Δ₀, 4 ≤ (transvGroup Gm X ⊓ pCoreOf 2 Gm).relIndex (transvGroup Gm X) := by
     rintro X ⟨g, hg, rfl⟩
     rw [hO2, inf_bot_eq, Subgroup.relIndex_bot_left]

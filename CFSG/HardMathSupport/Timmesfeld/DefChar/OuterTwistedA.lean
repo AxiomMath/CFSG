@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_inner_of_elemAbelian_primeFormP {ℓ f n p : ℕ} {K : Type} [Fie
   set Dl := primeFormD h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hDl
   set F := primeFormFieldFactor h hC hn hq with hF
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   let α : D →* (K ≃+* K) := F.comp D.subtype
   have hexpα : Monoid.exponent α.range ∣ p := by
     refine Monoid.exponent_dvd_of_forall_pow_eq_one fun y => ?_

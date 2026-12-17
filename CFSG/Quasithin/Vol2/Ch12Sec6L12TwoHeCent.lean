@@ -3,8 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoLeavesCent
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12A6Num
-public import CFSG.Quasithin.H13.LocDblOddHeC0
 public import CFSG.Sporadic.HeldB.InnerClass
+import Certificates.Kernel.He589208.Final
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListMain
+public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
+public import CFSG.Quasithin.H13.LocDblOdd
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,7 +17,6 @@ namespace CFSG.Quasithin.H13.K1262Two.HeCent
 open CFSG.Open CFSG.Blueprint
 open CFSG.Sporadic.Schreier (centralizerIn conjClass centralizerIn_conj)
 open CFSG.Sporadic.HeldB
-open CFSG.Quasithin.H13.LocDbl.HeC0 (oddIndexBound_heP_cent0)
 
 theorem card_eq_two_pow_of_iso {X : Type} [Group X] [Finite X] {Y : Subgroup X}
     (hiso : quasithinO2QuotientIso Y ↥(alternatingGroup (Fin 6))) :
@@ -22,7 +25,7 @@ theorem card_eq_two_pow_of_iso {X : Type} [Group X] [Finite X] {Y : Subgroup X}
   have hQ : Nat.card ↥(pCoreOf 2 Y) = Nat.card ↥(pCore 2 ↥Y) := by
     rw [pCoreOf]
     exact Subgroup.card_map_of_injective Y.subtype_injective
-  obtain ⟨j, hj⟩ := (CFSG.LargeExtraspecial.AS62.isPGroup_pCoreOf 2 Y).exists_card_eq
+  obtain ⟨j, hj⟩ := (LocalAnalysis.GLTheoremA.TD4Le.isPGroup_pCoreOf 2 Y).exists_card_eq
   exact ⟨j, by rw [hY, hQ.symm.trans hj, mul_comm]⟩
 
 theorem card_sup_facts {X : Type} [Group X] [Finite X] {Y P : Subgroup X}
@@ -31,7 +34,7 @@ theorem card_sup_facts {X : Type} [Group X] [Finite X] {Y P : Subgroup X}
     45 ∣ Nat.card ↥(Y ⊔ P) ∧ ¬ 7 ∣ Nat.card ↥(Y ⊔ P) ∧ Nat.card ↥P ∣ Nat.card ↥(Y ⊔ P) := by
   obtain ⟨j, hj⟩ := card_eq_two_pow_of_iso hiso
   obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPN
   have hinf : Nat.card ↥(Y ⊓ P) ∣ 2 ^ m := hm ▸ Subgroup.card_dvd_of_le inf_le_right
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hinf
   rw [hi, hj, hm] at hprod
@@ -86,7 +89,7 @@ theorem false_of_sub_cent_involution
     · apply h7
       rw [← hcard₃, htop, Subgroup.card_top, hΓ, card_heP_cent0]
       norm_num
-    · obtain ⟨N, hN, hd⟩ := oddIndexBound_heP_cent0 _ hodd hne
+    · obtain ⟨N, hN, hd⟩ := KD.He589208.oddIndexBound _ hodd hne
       rw [hcard₃] at hd
       simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at hN
       subst hN

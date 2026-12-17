@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompSpor
 public import CFSG.Quasithin.Vol2.KGFactJ4M2Cent
 public import CFSG.RankThree.Asc83Table.J4
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.J4_5
+import CFSG.Shared.Sporadic.Schreier.J4SThree
 
 public section
 
@@ -13,11 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Quasithin.J4M2 CFSG.Quasithin.J4Loc
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped Pointwise
-
-theorem z0_mul_self :
-    z0 * z0 = 1 := by
-  change eta uJ 11 1131 * eta uJ 11 1131 = 1
-  exact eta_sq (elem_uJ j4Facts.mat) 1131
 
 theorem eq_z0_of_mem_zpowers
     {x : J} (hx : x ∈ Subgroup.zpowers z0) (hx1 : x ≠ 1) : x = z0 := by
@@ -66,7 +66,7 @@ theorem not_autConf_j4_z0
     (hl : ∀ x, ν x = z0⁻¹ * x * z0) : False := by
   have hF := j4Facts
   obtain ⟨-, hfix⟩ := h.involution_of_inner hZ hl
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hΛM : innerPart Lb ≤ M2 := fun c hc => (hfix c).mp (h.fix_of_mem_innerPart hZ hc)
   have hPin : Pb ≤ (MulAut.conj (G := J)).range := fun a ha =>
     mem_range_conj_of_pow_three hout a (h.elem.2 a ha)
@@ -177,14 +177,14 @@ theorem Conf12626.not_j4
   have φ := mulEquivOfGroup (M := ↥K) (N := J) (e₁.trans (seedEquiv hF.mat)).toEquiv
     (fun x y => map_mul (e₁.trans (seedEquiv hF.mat)) x y)
   have hZJ : Subgroup.center J = ⊥ := by
-    have : IsSimpleGroup J := isSimpleGroup_J hF
-    refine center_eq_bot_of_simple_of_not_prime ?_
-    rw [card_J hF]
+    have : IsSimpleGroup J := J4Facts.simple hF
+    refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
+    rw [J4Facts.cardJ hF]
     norm_num
-  have hZK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_mulEquiv φ hZJ
-  obtain ⟨E, hE3, hE9⟩ := exists_elemAbelian_nine_of_mulEquiv (M := ↥K)
-    (M' := NativeSporadic.J4) e₂
-    ⟨_, isElemAbelian_closure_pair (CFSG.RankThree.Asc83Table.J4.E 0).ha
+  have hZK : Subgroup.center ↥K = ⊥ := center_bot_of_mulEquiv φ hZJ
+  obtain ⟨E, hE3, hE9⟩ := A6.A6E9.exists_nine_of_mulEquiv (X := ↥K)
+    (Y := NativeSporadic.J4) e₂
+    ⟨_, LocalAnalysis.GLTheoremB.MovingAround.Inputs256c.isElemAbelian_closure_pair_three (CFSG.RankThree.Asc83Table.J4.E 0).ha
       (CFSG.RankThree.Asc83Table.J4.E 0).hb (CFSG.RankThree.Asc83Table.J4.E 0).hab,
       (CFSG.RankThree.Asc83Table.J4.E 0).card⟩
   have hA := h.autConf
@@ -195,7 +195,7 @@ theorem Conf12626.not_j4
   refine not_autConf_j4 (hA.map φ)
     (by rw [Subgroup.card_map_of_injective (MulAut.congr (G := ↥K) (H := J) φ).injective, h9])
     hZJ
-    CFSG.RankThree.PartTwo.Sec4.Item47CoreOut.not_three_dvd_card_outer_J ⟨φ l, fun x => ?_⟩
+    RankThree.PartTwo.Sec21.Hering214.not_dvd_three_card_outer_J ⟨φ l, fun x => ?_⟩
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, hl, map_mul, map_mul,
     map_inv, MulEquiv.apply_symm_apply]
 

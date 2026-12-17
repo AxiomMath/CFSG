@@ -27,50 +27,6 @@ theorem rckOmM_two_le
   exact ne_zero_of_mem_roots (ggU .POmegaMinus m g).D.isFiniteType
     (ggU .POmegaMinus m g).D.divisible hβ (Subsingleton.elim β 0)
 
-private theorem rckSOmMG_cent_long {n : ℕ} {K : Type} [Field K] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {γ : Fin (minusDatum n hirr).rank → ℤ} {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool)
-    (hcoord : toStdB (n - 1) γ = Pi.single i (boolSign s) + Pi.single j (boolSign t)) :
-    RCKLemmaHCent ⟨spinGroup (quadMinus n K b c), minusDatum n hirr⟩ γ := by
-  intro x hx hx1 k hk
-  change x ∈ minusRootGroup n hirr γ at hx
-  rw [mem_minusRootGroup_long_iff n hirr hij s t hcoord] at hx
-  obtain ⟨a, rfl⟩ := hx
-  have ha : a ≠ 0 := fun h0 => hx1 (by rw [h0, ofAdd_zero, map_one])
-  have hk_eq : (k : CliffordAlgebra (quadMinus n K b c)) *
-      ((minusFrame n b c).longRoot hij s t (.ofAdd a) :
-        CliffordAlgebra (quadMinus n K b c)) =
-      ((minusFrame n b c).longRoot hij s t (.ofAdd a) :
-        CliffordAlgebra (quadMinus n K b c)) * (k : CliffordAlgebra (quadMinus n K b c)) := by
-    have h := Subgroup.mem_centralizer_singleton_iff.mp hk
-    have h2 := congrArg Subtype.val h
-    simpa using h2
-  have hcomm : Commute (k : CliffordAlgebra (quadMinus n K b c))
-      (1 + a • (ι (quadMinus n K b c) ((minusFrame n b c).vec i s) *
-        ι (quadMinus n K b c) ((minusFrame n b c).vec j t))) := by
-    rw [← HypFrame.coe_longRoot]
-    exact hk_eq
-  intro y hy
-  change y ∈ minusRootGroup n hirr γ at hy
-  rw [mem_minusRootGroup_long_iff n hirr hij s t hcoord] at hy
-  obtain ⟨a', rfl⟩ := hy
-  have hky : Commute (k : CliffordAlgebra (quadMinus n K b c))
-      (((minusFrame n b c).longRoot hij s t (.ofAdd a') :
-        spinGroup (quadMinus n K b c)) : CliffordAlgebra (quadMinus n K b c)) := by
-    rw [HypFrame.coe_longRoot]
-    exact commute_one_add_smul_of_ne_zero ha hcomm a'
-  exact Subtype.ext (by simpa using hky.symm.eq)
-
-private theorem rckSOmMG_ht_two {K : Type} [Field K] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {γ : Fin (minusDatum 2 hirr).rank → ℤ} {i : Fin (2 - 1)} {s : Bool}
-    (h : toStdB (2 - 1) γ = Pi.single i (boolSign s)) : ht γ = boolSign s := by
-  have h1 := ht_of_toStdB_eq_single (n := 2 - 1) h
-  have hi : (i : ℕ) = 0 := by have := i.isLt; omega
-  refine h1.trans ?_
-  rw [hi]
-  simp
-
 private theorem rckSOmMG_ggLongRoot_two {K : Type} [Field K] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     {β : Fin (minusDatum 2 hirr).rank → ℤ} (hβ : β ∈ (minusDatum 2 hirr).roots) :
@@ -137,8 +93,8 @@ theorem rckLemmaHCore_OmM
       ⟨i, j, hij, s, t, hst⟩ | ⟨i, s, hs⟩
     ·
       intro x hx hx1
-      exact (GGRootNorm.pCoreOf_le _).trans
-        (rckSOmMG_cent_long (minusCoeffs_irr 2 g) hij s t hst x hx hx1)
+      exact (rckGL1_pCoreOf_le _).trans
+        (rckHOmM_cent_long (minusCoeffs_irr 2 g) hij s t hst x hx hx1)
     ·
       have hm3 : 3 ≤ m := by
         by_contra hm

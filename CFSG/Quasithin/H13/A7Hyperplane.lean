@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A7HyperplaneBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,20 +23,17 @@ theorem hammingNorm_pair : ∀ i k : Fin 7, i ≠ k →
 theorem exists_fixed_of_mul_self_eq_one {σ : Perm (Fin 7)} (h : σ * σ = 1) : ∃ j, σ j = j := by
   have hσ : σ ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two, h]
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
   by_contra hcon
   push Not at hcon
-  have hempty : σ.supportᶜ = ∅ := by
+  have hempty : σ.supportFinsetᶜ = ∅ := by
     ext j
-    simp [Equiv.Perm.mem_support, hcon j]
+    simp [Equiv.Perm.mem_supportFinset_iff, hcon j]
   rw [hempty, Finset.card_empty, Fintype.card_fin] at hmod
   exact absurd hmod (by decide)
 
-theorem zmodTwo_sub_eq_add : ∀ a b : ZMod 2, a - b = a + b := by
-  decide
-
 theorem fun_sub_eq_add (u v : Fin 7 → ZMod 2) : u - v = u + v :=
-  funext fun i => zmodTwo_sub_eq_add (u i) (v i)
+  funext fun i => zmod2_sub_eq_add (u i) (v i)
 
 theorem commutator_mem_of_mem_normalizer {P : Subgroup G} {a : G}
     (ha : a ∈ normalizer (P : Set G)) (x : P) : (x : G) * a * (x : G)⁻¹ * a⁻¹ ∈ P := by
@@ -384,11 +383,6 @@ theorem hyperplane_claim {P Q : Subgroup G}
     · rw [← hammingNorm_permAct7 σ₀, hve]
       exact hammingNorm_pair 4 5 (by decide)
   exact ⟨hAcard, hRcard, hRA, hcomm4, hCPA, u, hu⟩
-
-theorem mem_conj_smul_iff {V : Subgroup G} {g x : G} :
-    x ∈ MulAut.conj g⁻¹ • V ↔ g * x * g⁻¹ ∈ V := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, inv_inv, MulAut.smul_def,
-    MulAut.conj_apply]
 
 theorem conj_smul_eq_self_iff {V : Subgroup G} {g : G} :
     MulAut.conj g⁻¹ • V = V ↔ g ∈ normalizer (V : Set G) := by

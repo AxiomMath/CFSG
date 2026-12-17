@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SimsE214FourPair
 public import CFSG.Quasithin.Background.SimsE214Easy
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -36,7 +38,7 @@ theorem isPGroup_centralizer_of_isSz {k : ℕ} (hSz : IsSz k Y) {t : Y} (ht : or
 
 theorem le_of_isSylowTwoOf_top [Finite Y] {S R : Subgroup Y} (hS : IsSylowTwoOf S ⊤)
     (hSR : S ≤ R) (hR : IsPGroup 2 R) : R ≤ S := by
-  obtain ⟨a, ha⟩ := exists_relIndex_eq_two_pow hR S
+  obtain ⟨a, ha⟩ := E213M.exists_relIndex_eq_two_pow hR S
   have h1 := Subgroup.relIndex_mul_relIndex S R ⊤ hSR le_top
   have hodd : ¬ 2 ∣ S.relIndex ⊤ := hS.2.2
   rcases Nat.eq_zero_or_pos a with h0 | h0
@@ -86,10 +88,6 @@ theorem star_conjSub {M I W : Subgroup Γ} {g : Γ} (hg : g ∈ I) (_hW : W ≤ 
     · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
       congr 1
 
-theorem star_sup {M I A C : Subgroup Γ} (hA : A ≤ I) (hC : C ≤ I) :
-    E2.star M I (A ⊔ C) = E2.star M I A ⊔ E2.star M I C := by
-  rw [E2P.star_def, E2P.star_def, E2P.star_def, Subgroup.subgroupOf_sup hA hC, Subgroup.map_sup]
-
 end Star
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
@@ -115,7 +113,7 @@ theorem gen_of_centralizer_le {T M V I : Subgroup Γ} {g : Γ}
   have hW' : E2.star (M ⊓ I) I (B6.conjSub g V) = W.map (MulAut.conj h⁻¹).toMonoidHom := by
     rw [star_conjSub hp.mem hp.V_le, hVW, hh, inv_inv]
   have hgen : W ⊔ W.map (MulAut.conj h⁻¹).toMonoidHom = ⊤ := by
-    rw [← hW', ← hVW, ← star_sup hp.V_le hp.conj_le, ← hp.gen]
+    rw [← hW', ← hVW, ← E2.E22N.plumb_star_sup hp.V_le hp.conj_le, ← hp.gen]
     exact E2P.star_top _ _
   have hW2 : ∀ w ∈ W, w * w = 1 := fun w hw =>
     E2.sq_eq_one_of_mem_star (M := M) (I := I) hp.elem (hVW ▸ hw)
@@ -144,7 +142,7 @@ theorem center_eq_bot_and_centralizer_le_of_sz {T M V I : Subgroup Γ} {g : Γ}
   have hk : 1 < k := by
     obtain ⟨-, a, ha, -, -, -, rfl, -⟩ := hSz
     omega
-  refine ⟨E2.center_eq_bot_of_simple (E2.isSimpleGroup_of_psl_or_sz (Or.inr hSz))
+  refine ⟨sd_center_eq_bot_of_simple (E2.isSimpleGroup_of_psl_or_sz (Or.inr hSz))
     (E2.nonabelian_of_psl_or_sz hk (Or.inr hSz)), ?_⟩
   have hS : IsSylowTwoOf (E2.star (M ⊓ I) I (T ⊓ I)) ⊤ :=
     E2.isSylowTwoOf_star_inf (M := M) hp.sylow

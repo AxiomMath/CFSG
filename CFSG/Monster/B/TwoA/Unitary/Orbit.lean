@@ -41,10 +41,6 @@ theorem n6Perm_lt :
     ∀ k < 17, ∀ j < 891, (n6PermsArr[k]!)[j]! < 891 :=
   Certificates.certificate3041.2.2.1
 
-theorem n6Perm_act : ∀ k < 17, ∀ j < 891,
-    Native.actD 22 n6RowArr[k]! n6VecArr[j]! = n6VecArr[(n6PermsArr[k]!)[j]!]! :=
-  Certificates.certificate3041.2.2.2.1
-
 theorem n6vec_injective : Function.Injective n6vec := by
   intro i j h
   exact Fin.ext (n6Vec_inj i i.2 j j.2 (decW_injective (n6Vec_lt i i.2) (n6Vec_lt j j.2) h))
@@ -56,7 +52,7 @@ theorem n6perm_val (k : Fin 17) (j : Fin 891) :
 theorem wAct_genK_n6vec
     (k : Fin 17) (j : Fin 891) :
     wAct v0 (genK k) (n6vec j) = n6vec (n6perm k j) := by
-  rw [n6vec, wAct_genK_decW, genRows, n6Perm_act k k.2 j j.2, n6vec, n6perm_val]
+  rw [n6vec, wAct_genK_decW, genRows, CertificateChecks.Batch3041.perm_act k k.2 j j.2, n6vec, n6perm_val]
 
 theorem wAct_genK_sigma
     (k : Fin 17) : wAct v0 (genK k) sigmaW = sigmaW := by

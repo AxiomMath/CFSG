@@ -3,7 +3,6 @@ module
 public import CFSG.Quasithin.H13.KG14726LTools
 public import CFSG.GH74.KGroups.L33
 public import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -16,6 +15,11 @@ public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.H13.KG14726Elim
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -176,15 +180,11 @@ theorem card_P₂ : Nat.card P₂ = 16 := by
 theorem card_S₀ : Nat.card S₀ = 16 := by
   rw [S₀, card_map_of_injective blkHom_injective, card_P₂]
 
-theorem card_SL3 : Nat.card SL3 = 5616 := by
-  rw [Matrix.card_SL_field 3]
-  norm_num [ZMod.card, Fin.prod_univ_three]
-
 theorem isPGroup_S₀ : IsPGroup 2 S₀ := IsPGroup.of_card (n := 4) (by rw [card_S₀]; norm_num)
 
 theorem not_two_dvd_index_S₀ : ¬ 2 ∣ S₀.index := by
   have h := S₀.card_mul_index
-  rw [card_S₀, card_SL3] at h
+  rw [card_S₀, card_specialLinearGroup_fin_three_zmod_three] at h
   have h351 : S₀.index = 351 := by omega
   rw [h351]
   decide
@@ -228,25 +228,6 @@ theorem exists_conj {S : Subgroup SL3} (hS : IsPGroup 2 S) (hSi : ¬ 2 ∣ S.ind
   rw [← h2, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
     MulAut.smul_def, MulAut.conj_inv_apply, IsPGroup.toSylow_coe]
 
-theorem card_centralizer_conj {G : Type*} [Group G] (g x : G) :
-    Nat.card (centralizer {g * x * g⁻¹} : Subgroup G) =
-      Nat.card (centralizer {x} : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨g⁻¹ * c * g, ?_⟩
-      invFun := fun c => ⟨g * c * g⁻¹, ?_⟩
-      left_inv := fun c => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun c => Subtype.ext (by simp [mul_assoc]) }
-  · have hc := mem_centralizer_singleton_iff.mp c.2
-    rw [mem_centralizer_singleton_iff]
-    calc g⁻¹ * c * g * x = g⁻¹ * ((c : G) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * c) * g := by rw [hc]
-      _ = x * (g⁻¹ * c * g) := by group
-  · have hc := mem_centralizer_singleton_iff.mp c.2
-    rw [mem_centralizer_singleton_iff]
-    calc g * c * g⁻¹ * (g * x * g⁻¹) = g * ((c : G) * x) * g⁻¹ := by group
-      _ = g * (x * c) * g⁻¹ := by rw [hc]
-      _ = g * x * g⁻¹ * (g * c * g⁻¹) := by group
-
 theorem comm_conj {S : Subgroup SL3} {g : SL3} (hg : ∀ x : SL3, x ∈ S ↔ g⁻¹ * x * g ∈ S₀)
     {y : SL3} (hy : ∀ s ∈ S, s * y = y * s) : ∀ s ∈ S₀, s * (g⁻¹ * y * g) = g⁻¹ * y * g * s := by
   intro s hs
@@ -260,7 +241,7 @@ theorem z_mul_z : z * z = 1 := by
   rw [z, ← map_mul, neg_one_mul, neg_neg, map_one]
 
 @[expose] noncomputable def pslEquiv : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) ≃* SL3 :=
-  (QuotientGroup.quotientMulEquivOfEq CFSG.GH74.KGroups.L33.center_bot).trans
+  (QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans
     QuotientGroup.quotientBot
 
 theorem index_inner :
@@ -269,15 +250,15 @@ theorem index_inner :
   obtain ⟨e2⟩ := CFSG.GH74.KGroups.L33.equiv_P13_P
   have hAut := CFSG.GH74.KGroups.L33.card_mulAut ((pslEquiv.symm.trans e1).trans e2)
   have hinj : Function.Injective (MulAut.conj : SL3 →* MulAut SL3) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conj_eq_center, CFSG.GH74.KGroups.L33.center_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conj_eq_center, center_SL3_three]
   have hI : Nat.card (MulAut.conj : SL3 →* MulAut SL3).range = 5616 := by
-    rw [MonoidHom.range_eq_map, card_map_of_injective hinj, card_top, card_SL3]
+    rw [MonoidHom.range_eq_map, card_map_of_injective hinj, card_top, card_specialLinearGroup_fin_three_zmod_three]
   have h := (MulAut.conj : SL3 →* MulAut SL3).range.card_mul_index
   rw [hI, hAut] at h
   omega
 
 theorem kg115Excluded_SL3 : KG115Excluded SL3 := by
-  refine kg115Excluded_of_at CFSG.GH74.KGroups.L33.center_bot ?_ ?_
+  refine kg115Excluded_of_at center_SL3_three ?_ ?_
   · intro S hS hSi y hy3 hyS
     obtain ⟨g, hg⟩ := exists_conj hS hSi
     rcases eq_one_or_eq_z _ (comm_conj hg hyS) with h1 | h1
@@ -307,14 +288,14 @@ theorem kg115Excluded_SL3 : KG115Excluded SL3 := by
     · have hl : l = g * z * g⁻¹ := by
         have : l = g * (g⁻¹ * l * g) * g⁻¹ := by group
         rw [this, h1]
-      rw [hl, card_centralizer_conj, card_centralizer_z, index_inner]
+      rw [hl, CFSG.natCard_centralizer_conj, card_centralizer_z, index_inner]
       decide
 
 theorem kg115L33Input_holds : KG115L33Input := by
   intro X _ hX
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨e⟩ := CFSG.GH74.KGroups.PSLN.psl_equiv_of_stated (F := ZMod 3) 3 3 1 (by norm_num)
-    CFSG.GH74.KGroups.L33.card_F hX
+    card_zmod3_eq_three_pow_one hX
   exact kg115Excluded_of_mulEquiv (e.trans pslEquiv) kg115Excluded_SL3
 
 end CFSG.Quasithin.H13.KG115L33

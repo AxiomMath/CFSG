@@ -2,9 +2,20 @@ module
 
 public import Mathlib.Algebra.Group.ConjFinite
 public import Mathlib.GroupTheory.Perm.Cycle.Type
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 namespace CFSG
 end CFSG
@@ -54,41 +65,16 @@ local instance decidableIsThreeCycle (α : Type*) [Fintype α] [DecidableEq α] 
 
 /-! ### Conjugation of transpositions and 3-cycles -/
 
-/-- Conjugating a transposition by a permutation moves its two points. -/
-public theorem conj_swap {α : Type*} [DecidableEq α] (σ : Equiv.Perm α) (a b : α) :
-    σ * Equiv.swap a b * σ⁻¹ = Equiv.swap (σ a) (σ b) := by
-  ext x
-  by_cases hxa : x = σ a
-  · subst hxa
-    simp [Equiv.symm_apply_apply]
-  by_cases hxb : x = σ b
-  · subst hxb
-    simp [Equiv.symm_apply_apply]
-  · rw [Equiv.swap_apply_of_ne_of_ne hxa hxb]
-    have hx' : σ⁻¹ x ≠ a := by
-      intro h
-      apply hxa
-      rw [← h]
-      simp
-    have hx'' : σ⁻¹ x ≠ b := by
-      intro h
-      apply hxb
-      rw [← h]
-      simp
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne hx' hx'']
-    simp
-
 /-- The support of the 3-cycle `(i j k)`, realized as `swap i j * swap i k`, is
 `{i, j, k}`. -/
 public theorem support_swap_mul_swap_same {α : Type*} [Fintype α] [DecidableEq α]
     {i j k : α} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    support (Equiv.swap i j * Equiv.swap i k) = {i, j, k} := by
-  apply le_antisymm ((support_mul_le _ _).trans ?_) ?_
-  · rw [support_swap hij, support_swap hik]
+    supportFinset (Equiv.swap i j * Equiv.swap i k) = {i, j, k} := by
+  apply le_antisymm ((supportFinset_mul_subset _ _).trans ?_) ?_
+  · rw [supportFinset_swap hij, supportFinset_swap hik]
     simp
   · intro x hx
-    rw [mem_support]
+    rw [mem_supportFinset_iff]
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with hxi | hxj | hxk
     · -- x = i
@@ -159,9 +145,9 @@ private theorem map_three_subset_eq_of_mem_centralizer {α : Type*} [Fintype α]
       x * (Equiv.swap a b * Equiv.swap a c) * x⁻¹ =
           (Equiv.swap a b * Equiv.swap a c) * x * x⁻¹ := by rw [← hcomm]
       _ = Equiv.swap a b * Equiv.swap a c := by simp [mul_assoc]
-  have hsup : (x * (Equiv.swap a b * Equiv.swap a c) * x⁻¹).support =
-      (Equiv.swap a b * Equiv.swap a c).support := by rw [hxcx]
-  rw [support_conj] at hsup
+  have hsup : (x * (Equiv.swap a b * Equiv.swap a c) * x⁻¹).supportFinset =
+      (Equiv.swap a b * Equiv.swap a c).supportFinset := by rw [hxcx]
+  rw [supportFinset_conj] at hsup
   rw [← support_swap_mul_swap_same hab hac hbc]
   exact hsup
 
@@ -512,9 +498,9 @@ private theorem card_class_threeCycle_le {n : ℕ} (_hn : 3 ≤ n) (x : alternat
     rcases hz with ⟨g, hg⟩
     have hz' : (z : Perm (Fin n)) = (g : Perm (Fin n)) * (x : Perm (Fin n)) * (g : Perm (Fin n))⁻¹ := by
       simpa using congrArg Subtype.val hg.symm
-    rw [hz', ← card_support_eq_three_iff]
-    rw [support_conj]
-    simpa [Finset.card_map] using hx.card_support
+    rw [hz', ← card_supportFinset_eq_three_iff]
+    rw [supportFinset_conj]
+    simpa [Finset.card_map] using hx.card_supportFinset
   -- the injection z ↦ (z : Perm) into the 3-cycles
   let f : {z : alternatingGroup (Fin n) // IsConj x z} →
       {g : Perm (Fin n) // g.IsThreeCycle} := fun z => ⟨z.1, hz z.1 z.2⟩
@@ -608,12 +594,12 @@ private theorem threeCycle_of_mulAut (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6)
   have hr' : r = 1 := by
     by_contra hrne
     have hr2 : 2 ≤ r := by omega
-    have hsup : ((φ c : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 3 * r := by
+    have hsup : ((φ c : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 3 * r := by
       rw [← sum_cycleType, hct, Multiset.sum_replicate]
       simp [mul_comm]
     have h3r : 3 * r ≤ n := by
       calc
-        3 * r = ((φ c : alternatingGroup (Fin n)) : Perm (Fin n)).support.card := hsup.symm
+        3 * r = ((φ c : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card := hsup.symm
         _ ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_le_univ _
         _ = n := by simp
     have hn7 : 7 ≤ n := by
@@ -670,15 +656,15 @@ private theorem threeCycle_rotate {α : Type*} [DecidableEq α] {a b c : α}
 /-- For a 3-cycle `g`, the two points of the support other than `a` are `g a` and
 `g (g a)`. -/
 private theorem threeCycle_support_eq {α : Type*} [Fintype α] [DecidableEq α]
-    {g : Equiv.Perm α} (hg : g.IsThreeCycle) {a : α} (ha : a ∈ g.support) :
-    g.support = ({a, g a, g (g a)} : Finset α) :=
-  hg.support_eq_iff_mem_support.mpr ha
+    {g : Equiv.Perm α} (hg : g.IsThreeCycle) {a : α} (ha : a ∈ g.supportFinset) :
+    g.supportFinset = ({a, g a, g (g a)} : Finset α) :=
+  hg.supportFinset_eq_iff_mem_supportFinset.mpr ha
 
 /-- Direction: for `a ∈ supp g`, `b ∈ supp g`, `a ≠ b`: `g a = b` or `g b = a`. -/
 private theorem threeCycle_direction {α : Type*} [Fintype α] [DecidableEq α]
     {g : Equiv.Perm α} (hg : g.IsThreeCycle) {a b : α}
-    (ha : a ∈ g.support) (hb : b ∈ g.support) (hab : a ≠ b) : g a = b ∨ g b = a := by
-  have hsupp := hg.support_eq_iff_mem_support.mpr ha
+    (ha : a ∈ g.supportFinset) (hb : b ∈ g.supportFinset) (hab : a ≠ b) : g a = b ∨ g b = a := by
+  have hsupp := hg.supportFinset_eq_iff_mem_supportFinset.mpr ha
   have h3 : g ^ 3 = 1 := by simpa [hg.orderOf] using pow_orderOf_eq_one g
   have h3a : (g ^ 3) a = a := by rw [h3]; simp
   rw [hsupp] at hb
@@ -690,64 +676,24 @@ private theorem threeCycle_direction {α : Type*} [Fintype α] [DecidableEq α]
     rw [hbgga]
     simpa [pow_succ, pow_two] using h3a
 
-/-- Two 3-cycles with the same support and agreeing at a point of the support are
-equal. -/
-private theorem threeCycle_eq_of_agree {α : Type*} [Fintype α] [DecidableEq α]
-    {g g' : Equiv.Perm α} (hg : g.IsThreeCycle) (hg' : g'.IsThreeCycle)
-    (hss : g.support = g'.support) {a : α} (ha : a ∈ g.support) (hga : g' a = g a) : g = g' := by
-  have ha' : a ∈ g'.support := by rwa [← hss]
-  have hsupp := hg.support_eq_iff_mem_support.mpr ha
-  have hnd' := hg'.nodup_iff_mem_support.mpr ha'
-  have hg'ga : g' (g a) = g (g a) := by
-    have h1 : g' (g a) ∈ g'.support := (Equiv.Perm.apply_mem_support).2
-      (by simpa [hga] using (Equiv.Perm.apply_mem_support).2 ha')
-    have h2 : g' (g a) ∉ ({a, g a} : Finset α) := by
-      rw [hga] at hnd'
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      have hnd'' : (¬a = g a ∧ ¬a = g' (g a)) ∧ ¬g a = g' (g a) := by simpa using hnd'
-      exact ⟨fun h => hnd''.1.2 h.symm, fun h => hnd''.2 h.symm⟩
-    rw [← hss] at h1
-    rw [hsupp] at h1
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h1
-    rcases h1 with h1a | h1b | h1c
-    · exact (h2 (by simp [h1a])).elim
-    · exact (h2 (by simp [h1b])).elim
-    · exact h1c
-  have hg'form : g' = Equiv.swap a (g a) * Equiv.swap (g a) (g (g a)) := by
-    calc
-      g' = Equiv.swap a (g' a) * Equiv.swap (g' a) (g' (g' a)) :=
-        hg'.eq_swap_mul_swap_iff_mem_support.mpr ha'
-      _ = Equiv.swap a (g a) * Equiv.swap (g a) (g (g a)) := by
-        rw [hga, hg'ga]
-  have hgform : g = Equiv.swap a (g a) * Equiv.swap (g a) (g (g a)) := by
-    exact hg.eq_swap_mul_swap_iff_mem_support.mpr ha
-  exact hgform.trans hg'form.symm
-
-/-- A 3-cycle satisfies `g⁻¹ = g * g`. -/
-private theorem threeCycle_inv_eq_sq {α : Type*} [Fintype α] [DecidableEq α]
-    {g : Equiv.Perm α} (hg : g.IsThreeCycle) : g⁻¹ = g * g := by
-  apply inv_eq_of_mul_eq_one_left (a := g * g) (b := g)
-  have h3 : g ^ 3 = 1 := by simpa [hg.orderOf] using pow_orderOf_eq_one g
-  simpa [pow_succ, pow_two] using h3
-
 /-- Two 3-cycles with the same support are equal or inverse. -/
-private theorem threeCycle_eq_or_inv_of_support_eq {α : Type*} [Fintype α] [DecidableEq α]
+public theorem threeCycle_eq_or_inv_of_support_eq {α : Type*} [Fintype α] [DecidableEq α]
     {g g' : Equiv.Perm α} (hg : g.IsThreeCycle) (hg' : g'.IsThreeCycle)
-    (hss : g.support = g'.support) : g = g' ∨ g = g'⁻¹ := by
-  have hne : (g.support : Finset α).Nonempty := by
-    rw [← Finset.card_pos, hg.card_support]
+    (hss : g.supportFinset = g'.supportFinset) : g = g' ∨ g = g'⁻¹ := by
+  have hne : (g.supportFinset : Finset α).Nonempty := by
+    rw [← Finset.card_pos, hg.card_supportFinset]
     norm_num
   obtain ⟨a, ha⟩ := hne
-  have ha' : a ∈ g'.support := by rwa [← hss]
+  have ha' : a ∈ g'.supportFinset := by rwa [← hss]
   by_cases h : g' a = g a
   · left
     exact threeCycle_eq_of_agree hg hg' hss ha h
   · right
     have hg'a : g' a = g (g a) := by
-      have h1 : g' a ∈ g'.support := (Equiv.Perm.apply_mem_support).2 ha'
-      have h2 : g' a ≠ a := by simpa [Equiv.Perm.mem_support] using ha'
+      have h1 : g' a ∈ g'.supportFinset := (Equiv.Perm.apply_mem_supportFinset).2 ha'
+      have h2 : g' a ≠ a := by simpa [Equiv.Perm.mem_supportFinset_iff] using ha'
       rw [← hss] at h1
-      have hsupp := hg.support_eq_iff_mem_support.mpr ha
+      have hsupp := hg.supportFinset_eq_iff_mem_supportFinset.mpr ha
       rw [hsupp] at h1
       simp only [Finset.mem_insert, Finset.mem_singleton] at h1
       rcases h1 with h1a | h1b | h1c
@@ -759,8 +705,8 @@ private theorem threeCycle_eq_or_inv_of_support_eq {α : Type*} [Fintype α] [De
       rfl
     have hg' : g' = g⁻¹ := by
       exact threeCycle_eq_of_agree hg' hg.inv
-        (by rw [Equiv.Perm.support_inv, hss])
-        (by simpa [Equiv.Perm.support_inv, hss] using ha') (hg'a2.trans hg'a.symm)
+        (by rw [Equiv.Perm.supportFinset_inv, hss])
+        (by simpa [Equiv.Perm.supportFinset_inv, hss] using ha') (hg'a2.trans hg'a.symm)
     rw [hg']
     simp
 
@@ -773,7 +719,7 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
       x = Equiv.swap a b * Equiv.swap b c ∧
       y = Equiv.swap a b * Equiv.swap b d := by
   have hsq : (x * y) * (x * y) = 1 := by simpa [hxy, pow_two] using pow_orderOf_eq_one (x * y)
-  have hne_supp : x.support ≠ y.support := by
+  have hne_supp : x.supportFinset ≠ y.supportFinset := by
     intro hss
     rcases threeCycle_eq_or_inv_of_support_eq hx hy hss with hxeq | hxinv
     · have h3 : orderOf (x * y) = 3 := by
@@ -784,16 +730,16 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
         rw [hxinv]
         simp
       omega
-  have hdiff : ∃ a, a ∈ x.support ∧ a ∉ y.support := by
+  have hdiff : ∃ a, a ∈ x.supportFinset ∧ a ∉ y.supportFinset := by
     by_contra h
-    have hsub : x.support ⊆ y.support := by
+    have hsub : x.supportFinset ⊆ y.supportFinset := by
       intro z hz
       by_contra hz'
       exact h ⟨z, hz, hz'⟩
     exact hne_supp
-      (Finset.eq_of_subset_of_card_le hsub (by rw [hx.card_support, hy.card_support]))
+      (Finset.eq_of_subset_of_card_le hsub (by rw [hx.card_supportFinset, hy.card_supportFinset]))
   rcases hdiff with ⟨a, hax, hay⟩
-  have hnd := hx.nodup_iff_mem_support.mpr hax
+  have hnd := hx.nodup_iff_mem_supportFinset.mpr hax
   have hnd' : (¬a = x a ∧ ¬a = x (x a)) ∧ ¬x a = x (x a) := by simpa using hnd
   set b := x a with hb
   set c := x (x a) with hc
@@ -802,16 +748,16 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
   have hbc : b ≠ c := by simpa [hb, hc] using hnd'.2
   have hxform : x = Equiv.swap a b * Equiv.swap b c := by
     have hf : x = Equiv.swap a (x a) * Equiv.swap (x a) (x (x a)) :=
-      hx.eq_swap_mul_swap_iff_mem_support.mpr hax
+      hx.eq_swap_mul_swap_iff_mem_supportFinset.mpr hax
     simpa [hb, hc] using hf
-  have hxsupp : x.support = ({a, b, c} : Finset α) := by
-    have hf : x.support = ({a, x a, x (x a)} : Finset α) := hx.support_eq_iff_mem_support.mpr hax
+  have hxsupp : x.supportFinset = ({a, b, c} : Finset α) := by
+    have hf : x.supportFinset = ({a, x a, x (x a)} : Finset α) := hx.supportFinset_eq_iff_mem_supportFinset.mpr hax
     simpa [hb, hc] using hf
   have hya : y a = a := by
     by_contra h
-    exact hay ((Equiv.Perm.mem_support).2 h)
-  by_cases hbT : b ∈ y.support
-  · by_cases hcT : c ∈ y.support
+    exact hay ((Equiv.Perm.mem_supportFinset_iff).2 h)
+  by_cases hbT : b ∈ y.supportFinset
+  · by_cases hcT : c ∈ y.supportFinset
     · -- both b, c in T_y
       have hdir := threeCycle_direction hy hbT hcT hbc
       rcases hdir with hybc | hycb
@@ -819,11 +765,11 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
         set d := y (y b) with hd
         have hyd : y = Equiv.swap b c * Equiv.swap c d := by
           have hf : y = Equiv.swap b (y b) * Equiv.swap (y b) (y (y b)) :=
-            hy.eq_swap_mul_swap_iff_mem_support.mpr hbT
+            hy.eq_swap_mul_swap_iff_mem_supportFinset.mpr hbT
           calc
             y = Equiv.swap b (y b) * Equiv.swap (y b) (y (y b)) := hf
             _ = Equiv.swap b c * Equiv.swap c d := by simp [hybc, hd]
-        have hndy := hy.nodup_iff_mem_support.mpr hbT
+        have hndy := hy.nodup_iff_mem_supportFinset.mpr hbT
         have hndy' : (¬b = y b ∧ ¬b = y (y b)) ∧ ¬y b = y (y b) := by simpa using hndy
         have hdb : d ≠ b := by
           intro h
@@ -833,11 +779,11 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
           exact hndy'.2 (hybc.trans h.symm)
         have hda : d ≠ a := by
           intro hda
-          have hTy : y.support = ({b, c, d} : Finset α) := by
-            have hf : y.support = ({b, y b, y (y b)} : Finset α) :=
-              hy.support_eq_iff_mem_support.mpr hbT
+          have hTy : y.supportFinset = ({b, c, d} : Finset α) := by
+            have hf : y.supportFinset = ({b, y b, y (y b)} : Finset α) :=
+              hy.supportFinset_eq_iff_mem_supportFinset.mpr hbT
             simpa [hybc, hd] using hf
-          have hTy' : y.support = ({b, c, a} : Finset α) := by simpa [hda] using hTy
+          have hTy' : y.supportFinset = ({b, c, a} : Finset α) := by simpa [hda] using hTy
           exact hne_supp (by rw [hxsupp, hTy']; ext i; simp only [Finset.mem_insert,
             Finset.mem_singleton]; tauto)
         have hxrot : x = Equiv.swap b c * Equiv.swap c a := by
@@ -849,32 +795,32 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
         set d := y b with hd
         have hyd : y = Equiv.swap c b * Equiv.swap b d := by
           have hf : y = Equiv.swap c (y c) * Equiv.swap (y c) (y (y c)) :=
-            hy.eq_swap_mul_swap_iff_mem_support.mpr hcT
+            hy.eq_swap_mul_swap_iff_mem_supportFinset.mpr hcT
           calc
             y = Equiv.swap c (y c) * Equiv.swap (y c) (y (y c)) := hf
             _ = Equiv.swap c b * Equiv.swap b d := by simp [hycb, hd]
         have hda : d ≠ a := by
           intro hda
-          exact hay (by simpa [← hd, hda] using (Equiv.Perm.apply_mem_support).2 hbT)
+          exact hay (by simpa [← hd, hda] using (Equiv.Perm.apply_mem_supportFinset).2 hbT)
         have hdb : d ≠ b := by
           intro h
-          exact (Equiv.Perm.mem_support.mp hbT) (by simpa [hd] using h)
+          exact (Equiv.Perm.mem_supportFinset_iff.mp hbT) (by simpa [hd] using h)
         have hdc : d ≠ c := by
           intro hdc
-          have hndy := hy.nodup_iff_mem_support.mpr hcT
+          have hndy := hy.nodup_iff_mem_supportFinset.mpr hcT
           have hndy' : (¬c = y c ∧ ¬c = y (y c)) ∧ ¬y c = y (y c) := by simpa using hndy
           apply hndy'.1.2
           calc
             c = d := hdc.symm
             _ = y b := hd
             _ = y (y c) := (congrArg y hycb).symm
-        have hdTx : d ∉ x.support := by
+        have hdTx : d ∉ x.supportFinset := by
           rw [hxsupp]
           simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
           exact ⟨hda, hdb, hdc⟩
         have hxd : x d = d := by
           by_contra h
-          exact hdTx ((Equiv.Perm.mem_support).2 h)
+          exact hdTx ((Equiv.Perm.mem_supportFinset_iff).2 h)
         have h1 : ((x * y) * (x * y)) a = d := by
           calc
             ((x * y) * (x * y)) a = x (y (x (y a))) := by simp [Equiv.Perm.mul_apply]
@@ -888,20 +834,20 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
       set d := y b with hd
       have hda : d ≠ a := by
         intro hda
-        exact hay (by simpa [← hd, hda] using (Equiv.Perm.apply_mem_support).2 hbT)
+        exact hay (by simpa [← hd, hda] using (Equiv.Perm.apply_mem_supportFinset).2 hbT)
       have hdb : d ≠ b := by
         intro h
-        exact (Equiv.Perm.mem_support.mp hbT) (by simpa [hd] using h)
+        exact (Equiv.Perm.mem_supportFinset_iff.mp hbT) (by simpa [hd] using h)
       have hdc : d ≠ c := by
         intro hdc
-        exact hcT (by simpa [← hd, hdc] using (Equiv.Perm.apply_mem_support).2 hbT)
-      have hdTx : d ∉ x.support := by
+        exact hcT (by simpa [← hd, hdc] using (Equiv.Perm.apply_mem_supportFinset).2 hbT)
+      have hdTx : d ∉ x.supportFinset := by
         rw [hxsupp]
         simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
         exact ⟨hda, hdb, hdc⟩
       have hxd : x d = d := by
         by_contra h
-        exact hdTx ((Equiv.Perm.mem_support).2 h)
+        exact hdTx ((Equiv.Perm.mem_supportFinset_iff).2 h)
       have h1 : ((x * y) * (x * y)) a = d := by
         calc
           ((x * y) * (x * y)) a = x (y (x (y a))) := by simp [Equiv.Perm.mul_apply]
@@ -911,11 +857,11 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
           _ = d := hxd
       have h2 : ((x * y) * (x * y)) a = a := by rw [hsq]; simp
       exact (hda (h1.symm.trans h2)).elim
-  · by_cases hcT : c ∈ y.support
+  · by_cases hcT : c ∈ y.supportFinset
     · -- c in T_y, b not -- contradiction
       have hyb : y b = b := by
         by_contra h
-        exact hbT ((Equiv.Perm.mem_support).2 h)
+        exact hbT ((Equiv.Perm.mem_supportFinset_iff).2 h)
       have hxb : x b = c := by
         rw [hxform]
         simp only [Equiv.Perm.mul_apply]
@@ -932,7 +878,7 @@ private theorem threeCycle_mul_order2 {α : Type*} [Fintype α] [DecidableEq α]
     · -- neither -- contradiction
       have hyb : y b = b := by
         by_contra h
-        exact hbT ((Equiv.Perm.mem_support).2 h)
+        exact hbT ((Equiv.Perm.mem_supportFinset_iff).2 h)
       have hxb : x b = c := by
         rw [hxform]
         simp only [Equiv.Perm.mul_apply]
@@ -955,15 +901,15 @@ private theorem threeCycle_repr {α : Type*} [Fintype α] [DecidableEq α] {p q 
     (h : Equiv.swap p q * Equiv.swap q r = Equiv.swap a b * Equiv.swap b c) :
     a = p ∧ b = q ∧ c = r ∨ a = q ∧ b = r ∧ c = p ∨ a = r ∧ b = p ∧ c = q := by
   classical
-  have hmem : a ∈ (Equiv.swap p q * Equiv.swap q r).support := by
+  have hmem : a ∈ (Equiv.swap p q * Equiv.swap q r).supportFinset := by
     rw [h]
-    have h' : a ∈ (Equiv.swap b a * Equiv.swap b c).support := by
+    have h' : a ∈ (Equiv.swap b a * Equiv.swap b c).supportFinset := by
       rw [support_swap_mul_swap_same (i := b) (j := a) (k := c) hab.symm hbc hca.symm]
       simp
     simpa [swap_comm] using h'
   have hpqr : a = p ∨ a = q ∨ a = r := by
     have h'' : a ∈ ({q, p, r} : Finset α) := by
-      have hs : (Equiv.swap p q * Equiv.swap q r).support = ({q, p, r} : Finset α) := by
+      have hs : (Equiv.swap p q * Equiv.swap q r).supportFinset = ({q, p, r} : Finset α) := by
         rw [swap_comm]
         exact support_swap_mul_swap_same (i := q) (j := p) (k := r) hpq.symm hqr hrp.symm
       rwa [hs] at hmem
@@ -1278,7 +1224,7 @@ private def gen (n : ℕ) [NeZero n] (hn : 2 ≤ n) (i : Fin n) (hi0 : i ≠ 0) 
 /-- The support of the generator `(0 1 i)` is `{0, 1, i}`. -/
 private theorem genPerm_support {n : ℕ} [NeZero n] (hn : 2 ≤ n) {i : Fin n}
     (hi0 : i ≠ 0) (hi1 : i ≠ 1) :
-    (genPerm n i).support = ({0, 1, i} : Finset (Fin n)) := by
+    (genPerm n i).supportFinset = ({0, 1, i} : Finset (Fin n)) := by
   -- (0 1 i) = swap 0 1 * swap 1 i = swap 0 i * swap 0 1, whose support is {0, 1, i}
   have h01 : (0 : Fin n) ≠ 1 := fin_one_ne_zero hn |>.symm
   have h0i : (0 : Fin n) ≠ i := hi0.symm
@@ -1334,7 +1280,7 @@ private theorem gen_mul_order2 {n : ℕ} [NeZero n] (hn : 3 ≤ n) {i j : Fin n}
     rw [Equiv.swap_apply_of_ne_of_ne h01 h0j, Equiv.swap_apply_left] at hx
     exact hi0 hx
   have : Fact (2 : ℕ).Prime := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime hsq hne
+  exact orderOf_eq_prime ((pow_two _).trans hsq) hne
 
 /-- The two generators `(0 1 i)` and `(0 1 j)` are distinct for `i ≠ j`. -/
 private theorem genPerm_ne {n : ℕ} [NeZero n] (hn : 3 ≤ n) {i j : Fin n}
@@ -1343,9 +1289,9 @@ private theorem genPerm_ne {n : ℕ} [NeZero n] (hn : 3 ≤ n) {i j : Fin n}
   intro h
   apply hij
   -- the two 3-cycles have different supports: {0, 1, i} vs {0, 1, j}
-  have hsupp := congrArg (fun t : Equiv.Perm (Fin n) => t.support) h
-  have hsi : (genPerm n i).support = ({0, 1, i} : Finset (Fin n)) := genPerm_support (by omega) hi0 hi1
-  have hsj : (genPerm n j).support = ({0, 1, j} : Finset (Fin n)) := genPerm_support (by omega) hj0 hj1
+  have hsupp := congrArg (fun t : Equiv.Perm (Fin n) => t.supportFinset) h
+  have hsi : (genPerm n i).supportFinset = ({0, 1, i} : Finset (Fin n)) := genPerm_support (by omega) hi0 hi1
+  have hsj : (genPerm n j).supportFinset = ({0, 1, j} : Finset (Fin n)) := genPerm_support (by omega) hj0 hj1
   rw [hsi, hsj] at hsupp
   -- i ∈ {0, 1, j} would contradict hij and the hypotheses
   have hi_in : i ∈ ({0, 1, j} : Finset (Fin n)) := by
@@ -1373,21 +1319,6 @@ private theorem genPerm_ne_inv {n : ℕ} [NeZero n] (hn : 3 ≤ n) {i j : Fin n}
 /- The main theorem -/
 
 /-! ### Milestone 4: `Aₙ` is generated by the `(0 1 i)` -/
-
-/-- Disjoint transpositions commute. -/
-private theorem swap_commute_disjoint {α : Type*} [DecidableEq α] {a b c d : α}
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  ext x
-  by_cases hx : x ∈ ({a, b, c, d} : Finset α)
-  · simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl <;> simp only [Equiv.Perm.mul_apply] <;> grind
-  · have hxa : x ≠ a := by intro h; exact hx (by simp [h])
-    have hxb : x ≠ b := by intro h; exact hx (by simp [h])
-    have hxc : x ≠ c := by intro h; exact hx (by simp [h])
-    have hxd : x ≠ d := by intro h; exact hx (by simp [h])
-    simp only [Equiv.Perm.mul_apply]
-    grind
 
 /-- `(0 i 1) = (0 1 i)²`. -/
 private theorem W2 {n : ℕ} [NeZero n] {i : Fin n} (hn : 2 ≤ n)
@@ -1432,7 +1363,7 @@ private theorem W3b {n : ℕ} [NeZero n] {i j b : Fin n}
     _ = Equiv.swap (0 : Fin n) j * ((Equiv.swap (0 : Fin n) i * Equiv.swap 1 b) * Equiv.swap 1 b) := by
       congr 1
       exact congrArg (fun t : Equiv.Perm (Fin n) => t * Equiv.swap 1 b)
-        (swap_commute_disjoint (a := (1 : Fin n)) (b := b) (c := (0 : Fin n)) (d := i)
+        (Permutation.SymmetricCoxeter.swap_mul_swap_comm (a := (1 : Fin n)) (b := b) (c := (0 : Fin n)) (d := i)
           h01.symm h1i hb0 hbi)
     _ = Equiv.swap (0 : Fin n) j * Equiv.swap (0 : Fin n) i := by
       rw [mul_swap_mul_self]
@@ -1512,17 +1443,6 @@ private theorem W6 {n : ℕ} [NeZero n] {i j : Fin n} (h01 : (0 : Fin n) ≠ 1)
 
 /-! ### Milestone 4: the generators `(0 1 i)` generate `Aₙ` -/
 
-/-- A finite set of size smaller than the ambient type misses a point. -/
-private theorem exists_ne_of_card_lt {α : Type*} [Fintype α] [DecidableEq α]
-    (s : Finset α) (hs : s.card < Fintype.card α) : ∃ x : α, x ∉ s := by
-  by_contra h
-  push Not at h
-  have hsu : s = Finset.univ := Finset.eq_univ_iff_forall.mpr h
-  have hs' : s.card = Fintype.card α := by
-    rw [hsu]
-    simp
-  omega
-
 /-- For `n ≥ 5` and points `i, j ∉ {0, 1}` distinct, there is a point outside
 `{0, 1, i, j}`. -/
 private theorem exists_ne_card_four {n : ℕ} [NeZero n] (hn : 5 ≤ n) (i j : Fin n)
@@ -1561,10 +1481,10 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
   have hgen_mem : ∀ i : Fin n, i ≠ 0 → i ≠ 1 → genPerm n i ∈ Subgroup.closure S := by
     intro i hi0 hi1
     exact Subgroup.subset_closure (show genPerm n i ∈ S from ⟨⟨i, hi0, hi1⟩, rfl⟩)
-  by_cases h0 : (0 : Fin n) ∈ g.support <;> by_cases h1 : (1 : Fin n) ∈ g.support
+  by_cases h0 : (0 : Fin n) ∈ g.supportFinset <;> by_cases h1 : (1 : Fin n) ∈ g.supportFinset
   · -- {0, 1} ⊆ support: g = (0 1 i) or g = (0 1 i)² for the third point i
     have hg0_0 : g 0 ≠ (0 : Fin n) := by
-      simpa using (Equiv.Perm.mem_support.mp h0)
+      simpa using (Equiv.Perm.mem_supportFinset_iff.mp h0)
     by_cases hp1 : g 0 = (1 : Fin n)
     · -- g 0 = 1: g = (0 1 (g 1))
       have hg1_ne0 : g (1 : Fin n) ≠ (0 : Fin n) := by
@@ -1572,25 +1492,25 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
         have hge : g = 1 := by
           calc
             g = Equiv.swap (0 : Fin n) (g 0) * Equiv.swap (g 0) (g (g 0)) :=
-              hg.eq_swap_mul_swap_iff_mem_support.mpr h0
+              hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr h0
             _ = Equiv.swap (0 : Fin n) 1 * Equiv.swap 1 (g (1 : Fin n)) := by rw [hp1]
             _ = 1 := by
               rw [hg1, swap_comm]
               exact Equiv.swap_mul_self (1 : Fin n) (0 : Fin n)
         exact hg.ne_one hge
       have hg1_ne1 : g (1 : Fin n) ≠ (1 : Fin n) := by
-        simpa using (Equiv.Perm.mem_support.mp h1)
+        simpa using (Equiv.Perm.mem_supportFinset_iff.mp h1)
       have hgform : g = genPerm n (g 1) := by
         calc
           g = Equiv.swap (0 : Fin n) (g 0) * Equiv.swap (g 0) (g (g 0)) :=
-            hg.eq_swap_mul_swap_iff_mem_support.mpr h0
+            hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr h0
           _ = Equiv.swap (0 : Fin n) 1 * Equiv.swap 1 (g (1 : Fin n)) := by rw [hp1]
           _ = genPerm n (g 1) := rfl
       rw [hgform]
       exact hgen_mem (g 1) hg1_ne0 hg1_ne1
     · -- g 0 ≠ 1: g = (0 (g 0) 1) = (0 1 (g 0))²
       have hgg0_1 : g (g 0) = (1 : Fin n) := by
-        have hss : g.support = ({0, g 0, g (g 0)} : Finset (Fin n)) :=
+        have hss : g.supportFinset = ({0, g 0, g (g 0)} : Finset (Fin n)) :=
           threeCycle_support_eq hg h0
         have h1mem : (1 : Fin n) ∈ ({0, g 0, g (g 0)} : Finset (Fin n)) := by
           rwa [← hss]
@@ -1602,7 +1522,7 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
       have hgform : g = genPerm n (g 0) * genPerm n (g 0) := by
         calc
           g = Equiv.swap (0 : Fin n) (g 0) * Equiv.swap (g 0) (g (g 0)) :=
-            hg.eq_swap_mul_swap_iff_mem_support.mpr h0
+            hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr h0
           _ = Equiv.swap (0 : Fin n) (g 0) * Equiv.swap (g 0) (1 : Fin n) := by rw [hgg0_1]
           _ = genPerm n (g 0) * genPerm n (g 0) :=
             W2 (by omega) hg0_0.symm (by intro h; exact hp1 h.symm)
@@ -1610,32 +1530,32 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
       exact Subgroup.mul_mem _ (hgen_mem (g 0) hg0_0 hp1) (hgen_mem (g 0) hg0_0 hp1)
   · -- 0 ∈ support, 1 ∉: g = (0 p q) = gen q * gen b * gen p * gen b
     have hg0_0 : g 0 ≠ (0 : Fin n) := by
-      simpa using (Equiv.Perm.mem_support.mp h0)
+      simpa using (Equiv.Perm.mem_supportFinset_iff.mp h0)
     have hg0_1 : g 0 ≠ (1 : Fin n) := by
       intro h
-      exact h1 (by simpa [h] using (Equiv.Perm.apply_mem_support).2 h0)
+      exact h1 (by simpa [h] using (Equiv.Perm.apply_mem_supportFinset).2 h0)
     have hgg0_0 : g (g 0) ≠ (0 : Fin n) := by
       intro h
-      have hss : g.support = ({0, g 0, g (g 0)} : Finset (Fin n)) :=
+      have hss : g.supportFinset = ({0, g 0, g (g 0)} : Finset (Fin n)) :=
         threeCycle_support_eq hg h0
       have hcard : ({0, g 0, g (g 0)} : Finset (Fin n)).card = 3 := by
-        rw [← hss, hg.card_support]
+        rw [← hss, hg.card_supportFinset]
       have hc2 : ({0, g 0, g (g 0)} : Finset (Fin n)).card = 2 := by
         simp [h, hg0_0]
       omega
     have hgg0_1 : g (g 0) ≠ (1 : Fin n) := by
       intro h
       exact h1 (by simpa [h] using
-        ((Equiv.Perm.apply_mem_support).2 ((Equiv.Perm.apply_mem_support).2 h0)))
+        ((Equiv.Perm.apply_mem_supportFinset).2 ((Equiv.Perm.apply_mem_supportFinset).2 h0)))
     have hg0_gg0 : g 0 ≠ g (g 0) := by
       intro h
-      exact (Equiv.Perm.mem_support.mp ((Equiv.Perm.apply_mem_support).2 h0)) h.symm
+      exact (Equiv.Perm.mem_supportFinset_iff.mp ((Equiv.Perm.apply_mem_supportFinset).2 h0)) h.symm
     obtain ⟨b, hb0, hb1, hb0g, hbgg0⟩ := exists_ne_card_four hn (g 0) (g (g 0)) hg0_0 hg0_1
       hgg0_0 hgg0_1 hg0_gg0
     have hgform : g = genPerm n (g (g 0)) * genPerm n b * genPerm n (g 0) * genPerm n b := by
       calc
         g = Equiv.swap (0 : Fin n) (g 0) * Equiv.swap (g 0) (g (g 0)) :=
-          hg.eq_swap_mul_swap_iff_mem_support.mpr h0
+          hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr h0
         _ = genPerm n (g (g 0)) * genPerm n b * genPerm n (g 0) * genPerm n b :=
           W3 (h01 := fin_one_ne_zero (by omega) |>.symm) (h0i := hg0_0.symm) (h1i := hg0_1.symm)
           (h0j := hgg0_0.symm) (h1j := hgg0_1.symm) (hij := hg0_gg0)
@@ -1646,30 +1566,30 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
       (hgen_mem (g 0) hg0_0 hg0_1)) (hgen_mem b hb0 hb1)
   · -- 1 ∈ support, 0 ∉: g = (1 p q) = gen q² * gen p
     have hg1_1 : g 1 ≠ (1 : Fin n) := by
-      simpa using (Equiv.Perm.mem_support.mp h1)
+      simpa using (Equiv.Perm.mem_supportFinset_iff.mp h1)
     have hg1_0 : g 1 ≠ (0 : Fin n) := by
       intro h
-      exact h0 (by simpa [h] using (Equiv.Perm.apply_mem_support).2 h1)
+      exact h0 (by simpa [h] using (Equiv.Perm.apply_mem_supportFinset).2 h1)
     have hgg1_0 : g (g 1) ≠ (0 : Fin n) := by
       intro h
       exact h0 (by simpa [h] using
-        ((Equiv.Perm.apply_mem_support).2 ((Equiv.Perm.apply_mem_support).2 h1)))
+        ((Equiv.Perm.apply_mem_supportFinset).2 ((Equiv.Perm.apply_mem_supportFinset).2 h1)))
     have hgg1_1 : g (g 1) ≠ (1 : Fin n) := by
       intro h
-      have hss : g.support = ({1, g 1, g (g 1)} : Finset (Fin n)) :=
+      have hss : g.supportFinset = ({1, g 1, g (g 1)} : Finset (Fin n)) :=
         threeCycle_support_eq hg h1
       have hcard : ({1, g 1, g (g 1)} : Finset (Fin n)).card = 3 := by
-        rw [← hss, hg.card_support]
+        rw [← hss, hg.card_supportFinset]
       have hc2 : ({1, g 1, g (g 1)} : Finset (Fin n)).card = 2 := by
         simp [h, hg1_1]
       omega
     have hg1_gg1 : g 1 ≠ g (g 1) := by
       intro h
-      exact (Equiv.Perm.mem_support.mp ((Equiv.Perm.apply_mem_support).2 h1)) h.symm
+      exact (Equiv.Perm.mem_supportFinset_iff.mp ((Equiv.Perm.apply_mem_supportFinset).2 h1)) h.symm
     have hgform : g = (genPerm n (g (g 1)) * genPerm n (g (g 1))) * genPerm n (g 1) := by
       calc
         g = Equiv.swap (1 : Fin n) (g 1) * Equiv.swap (g 1) (g (g 1)) :=
-          hg.eq_swap_mul_swap_iff_mem_support.mpr h1
+          hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr h1
         _ = (genPerm n (g (g 1)) * genPerm n (g (g 1))) * genPerm n (g 1) :=
           W6 (h01 := fin_one_ne_zero (by omega) |>.symm) (h1i := hg1_1.symm) (h1j := hgg1_1.symm)
           (h0i := hg1_0.symm) (h0j := hgg1_0.symm) (hij := hg1_gg1)
@@ -1677,8 +1597,8 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hgen_mem (g (g 1)) hgg1_0 hgg1_1)
       (hgen_mem (g (g 1)) hgg1_0 hgg1_1)) (hgen_mem (g 1) hg1_0 hg1_1)
   · -- 0, 1 ∉ support: g = (a p q) = (0 a p)(0 p q) with W3 decompositions
-    have hne : g.support.Nonempty := by
-      rw [← Finset.card_pos, hg.card_support]
+    have hne : g.supportFinset.Nonempty := by
+      rw [← Finset.card_pos, hg.card_supportFinset]
       norm_num
     obtain ⟨a, ha⟩ := hne
     have ha_0 : a ≠ (0 : Fin n) := by
@@ -1689,13 +1609,13 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
       exact h1 (by simpa [ha1] using ha)
     have ha_g : a ≠ g a := by
       intro h
-      exact (Equiv.Perm.mem_support.mp ha) h.symm
+      exact (Equiv.Perm.mem_supportFinset_iff.mp ha) h.symm
     have ha_gg : a ≠ g (g a) := by
       intro hag
-      have hss : g.support = ({a, g a, g (g a)} : Finset (Fin n)) :=
+      have hss : g.supportFinset = ({a, g a, g (g a)} : Finset (Fin n)) :=
         threeCycle_support_eq hg ha
       have hcard : ({a, g a, g (g a)} : Finset (Fin n)).card = 3 := by
-        rw [← hss, hg.card_support]
+        rw [← hss, hg.card_supportFinset]
       have hsub : ({a, g a, g (g a)} : Finset (Fin n)) ⊆ ({a, g a} : Finset (Fin n)) := by
         intro x hx
         simp only [Finset.mem_insert, Finset.mem_singleton] at hx ⊢
@@ -1716,21 +1636,21 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
       omega
     have hga_0 : g a ≠ (0 : Fin n) := by
       intro h
-      exact h0 (by simpa [h] using (Equiv.Perm.apply_mem_support).2 ha)
+      exact h0 (by simpa [h] using (Equiv.Perm.apply_mem_supportFinset).2 ha)
     have hga_1 : g a ≠ (1 : Fin n) := by
       intro h
-      exact h1 (by simpa [h] using (Equiv.Perm.apply_mem_support).2 ha)
+      exact h1 (by simpa [h] using (Equiv.Perm.apply_mem_supportFinset).2 ha)
     have hgga_0 : g (g a) ≠ (0 : Fin n) := by
       intro h
       exact h0 (by simpa [h] using
-        ((Equiv.Perm.apply_mem_support).2 ((Equiv.Perm.apply_mem_support).2 ha)))
+        ((Equiv.Perm.apply_mem_supportFinset).2 ((Equiv.Perm.apply_mem_supportFinset).2 ha)))
     have hgga_1 : g (g a) ≠ (1 : Fin n) := by
       intro h
       exact h1 (by simpa [h] using
-        ((Equiv.Perm.apply_mem_support).2 ((Equiv.Perm.apply_mem_support).2 ha)))
+        ((Equiv.Perm.apply_mem_supportFinset).2 ((Equiv.Perm.apply_mem_supportFinset).2 ha)))
     have hga_gga : g a ≠ g (g a) := by
       intro h
-      exact (Equiv.Perm.mem_support.mp ((Equiv.Perm.apply_mem_support).2 ha)) h.symm
+      exact (Equiv.Perm.mem_supportFinset_iff.mp ((Equiv.Perm.apply_mem_supportFinset).2 ha)) h.symm
     obtain ⟨b, hb0, hb1, hba, hbga⟩ := exists_ne_card_four hn a (g a) ha_0 ha_1 hga_0 hga_1 ha_g
     obtain ⟨b', hb'0, hb'1, hb'ga, hb'gga⟩ := exists_ne_card_four hn (g a) (g (g a)) hga_0 hga_1
       hgga_0 hgga_1 hga_gga
@@ -1738,7 +1658,7 @@ private theorem isThreeCycle_mem_closure_gen {n : ℕ} [NeZero n] (hn : 5 ≤ n)
         (genPerm n (g (g a)) * genPerm n b' * genPerm n (g a) * genPerm n b') := by
       calc
         g = Equiv.swap a (g a) * Equiv.swap (g a) (g (g a)) :=
-          hg.eq_swap_mul_swap_iff_mem_support.mpr ha
+          hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
         _ = (Equiv.swap (0 : Fin n) a * Equiv.swap a (g a)) *
             (Equiv.swap (0 : Fin n) (g a) * Equiv.swap (g a) (g (g a))) :=
           W5 (h0i := ha_0.symm) (h0j := hga_0.symm) (h0k := hgga_0.symm)
@@ -1838,42 +1758,12 @@ private theorem gen_closure_alternatingGroup_eq_top {n : ℕ} [NeZero n] (hn : 5
 
 /- The main theorem -/
 
-/-- The kernel of the conjugation action on a normal subgroup is its
-centralizer in the ambient group. -/
-private theorem conjNormal_ker_local {G : Type u} [Group G]
-    {K : Subgroup G} [K.Normal] :
-    (MulAut.conjNormal (H := K)).ker = Subgroup.centralizer (K : Set G) := by
-  ext x
-  rw [MonoidHom.mem_ker]
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hfix : MulAut.conjNormal x ⟨k, hk⟩ = ⟨k, hk⟩ := by
-      have hfix' := congrArg (fun e : MulAut K => e ⟨k, hk⟩) hx
-      rw [MulAut.one_apply] at hfix'
-      exact hfix'
-    have hconj : x * k * x⁻¹ = k :=
-      (MulAut.conjNormal_apply x ⟨k, hk⟩).symm.trans
-        (congrArg Subtype.val hfix)
-    calc
-      k * x = (x * k * x⁻¹) * x := by rw [hconj]
-      _ = x * k := by simp [mul_assoc]
-  · intro hx
-    ext k
-    rw [MulAut.conjNormal_apply, MulAut.one_apply]
-    have hx' : (k : G) * x = x * (k : G) :=
-      (Subgroup.mem_centralizer_iff.mp hx) (k : G) k.2
-    calc
-      x * (k : G) * x⁻¹ = ((k : G) * x) * x⁻¹ := by rw [hx']
-      _ = (k : G) := by simp [mul_assoc]
-
 /-- The conjugation map `Sₙ → Aut(Aₙ)` is injective for `n ≥ 4`. -/
 public theorem conjNormal_injective_alternatingGroup (n : ℕ) (hn : 4 ≤ n) :
     Function.Injective (MulAut.conjNormal (H := alternatingGroup (Fin n)) :
       Perm (Fin n) →* MulAut (alternatingGroup (Fin n))) := by
   apply (MonoidHom.ker_eq_bot_iff _).mp
-  rw [conjNormal_ker_local]
+  rw [BenderSuzuki.External.conjNormal_ker_eq_centralizer]
   exact centralizer_alternatingGroup_eq_bot n (by omega)
 
 /-- An automorphism of `Aₙ` preserving the class of 3-cycles is conjugation by a
@@ -1993,8 +1883,8 @@ private theorem aut_of_preserves_threeCycle (n : ℕ) (hn : 5 ≤ n)
         rw [hσ0, hσ1, hσi]
       _ = σe * Equiv.swap (0 : Fin n) (1 : Fin n) * σe⁻¹ *
           (σe * Equiv.swap (1 : Fin n) i.1 * σe⁻¹) := by
-        rw [← conj_swap σe (0 : Fin n) (1 : Fin n)]
-        rw [← conj_swap σe (1 : Fin n) i.1]
+        rw [← conjugate_swap σe (0 : Fin n) (1 : Fin n)]
+        rw [← conjugate_swap σe (1 : Fin n) i.1]
       _ = σe * (Equiv.swap (0 : Fin n) (1 : Fin n) *
           Equiv.swap (1 : Fin n) i.1) * σe⁻¹ := by
         group
@@ -2066,3 +1956,261 @@ public theorem aut_alternatingGroup_bijective_conj (n : ℕ) (hn : 5 ≤ n) (hn6
 end AutAlternating
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.RankThree.PartOne.TerminalPerm
+open Equiv
+
+public theorem _root_.CFSG.OddStandard.Seitz77.exists_perm_hom_of_equiv_alt {A : Type*} [Group A] {Γ Y : Subgroup A}
+    (e : Y ≃* alternatingGroup (Fin 5)) (hYΓ : Y ≤ Γ)
+    (hYn : ∀ g ∈ Γ, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) :
+    ∃ π : Γ →* Perm (Fin 5),
+      (∀ (y : A) (hy : y ∈ Y),
+        π ⟨y, hYΓ hy⟩ = ((e ⟨y, hy⟩ : alternatingGroup (Fin 5)) : Perm (Fin 5))) ∧
+      ∀ g : Γ, π g = 1 → ∀ y ∈ Y, (g : A) * y = y * g := by
+  classical
+  have hN : (Y.subgroupOf Γ).Normal := ⟨fun n hn g => by
+    rw [Subgroup.mem_subgroupOf] at hn ⊢
+    simpa using hYn g g.2 n hn⟩
+  let eN : (Y.subgroupOf Γ) ≃* alternatingGroup (Fin 5) :=
+    (Subgroup.subgroupOfEquivOfLe hYΓ).trans e
+  have bij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl
+    (by norm_num)
+  let c : Perm (Fin 5) ≃* MulAut (alternatingGroup (Fin 5)) := MulEquiv.ofBijective _ bij
+  let π : Γ →* Perm (Fin 5) :=
+    c.symm.toMonoidHom.comp
+      ((MulAut.congr eN).toMonoidHom.comp (MulAut.conjNormal (H := Y.subgroupOf Γ)))
+  have key : ∀ γ : Γ, c (π γ) =
+      MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) := fun γ => by
+    simp [π]
+  refine ⟨π, ?_, ?_⟩
+  · intro y hy
+    set γ : Γ := ⟨y, hYΓ hy⟩ with hγ
+    set n : Y.subgroupOf Γ := ⟨γ, hy⟩ with hn
+    have h1 : MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) =
+        c ((eN n : alternatingGroup (Fin 5)) : Perm (Fin 5)) := by
+      refine MulEquiv.ext fun a => ?_
+      have h3 : MulAut.conjNormal (H := Y.subgroupOf Γ) γ (eN.symm a) = n * eN.symm a * n⁻¹ :=
+        Subtype.ext (MulAut.conjNormal_apply γ _)
+      have h5 : MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) a =
+          eN (n * eN.symm a * n⁻¹) := by
+        show eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ (eN.symm a)) = _
+        rw [h3]
+      rw [h5, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
+      refine Subtype.ext ?_
+      show _ = ((MulAut.conjNormal ((eN n : alternatingGroup (Fin 5)) : Perm (Fin 5))) a :
+        alternatingGroup (Fin 5)).1
+      rw [MulAut.conjNormal_apply]
+      rfl
+    have h2 : π γ = ((eN n : alternatingGroup (Fin 5)) : Perm (Fin 5)) := by
+      apply c.injective
+      rw [key, ← h1]
+    rw [h2]
+    rfl
+  · intro γ hγ y hy
+    have h1 : MulAut.congr eN (MulAut.conjNormal (H := Y.subgroupOf Γ) γ) = 1 := by
+      rw [← key, hγ, map_one]
+    have h2 : MulAut.conjNormal (H := Y.subgroupOf Γ) γ = 1 := by
+      have := (MulAut.congr eN).injective (h1.trans (map_one (MulAut.congr eN)).symm)
+      exact this
+    have h3 := congrArg (fun φ : MulAut (Y.subgroupOf Γ) =>
+      ((φ ⟨⟨y, hYΓ hy⟩, hy⟩ : Y.subgroupOf Γ) : Γ)) h2
+    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h3
+    have h4 := congrArg Subtype.val h3
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h4
+    exact mul_inv_eq_iff_eq_mul.mp h4
+
+end CFSG.RankThree.PartOne.TerminalPerm
+
+namespace CFSG.EvenSporadicStandard.HSStd.InvCent.Harada
+
+public theorem card_mulAut_alt_seven : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
+  have hb := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num)
+    (by norm_num)
+  rw [← Nat.card_eq_of_bijective _ hb, Nat.card_eq_fintype_card, Fintype.card_perm,
+    Fintype.card_fin]
+  rfl
+
+end CFSG.EvenSporadicStandard.HSStd.InvCent.Harada
+
+namespace CFSG.Quasithin.SmithC27
+open Equiv
+open Equiv.Perm
+open scoped Pointwise
+
+public theorem exists_perm_of_ker_eq {Γ : Type*} [Group Γ] {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
+    {α β : Γ →* alternatingGroup (Fin n)} (hα : Function.Surjective α)
+    (hβ : Function.Surjective β) (hker : α.ker = β.ker) :
+    ∃ π : Perm (Fin n), ∀ x, (α x : Perm (Fin n)) = π * (β x : Perm (Fin n)) * π⁻¹ := by
+  let eα := QuotientGroup.quotientKerEquivOfSurjective α hα
+  let eβ := QuotientGroup.quotientKerEquivOfSurjective β hβ
+  let ψ : alternatingGroup (Fin n) ≃* alternatingGroup (Fin n) :=
+    eβ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans eα)
+  have hψ : ∀ x, ψ (β x) = α x := by
+    intro x
+    have h1 : eβ.symm (β x) = QuotientGroup.mk x := by
+      rw [MulEquiv.symm_apply_eq]
+      rfl
+    show eα ((QuotientGroup.quotientMulEquivOfEq hker.symm) (eβ.symm (β x))) = α x
+    rw [h1]
+    rfl
+  obtain ⟨π, hπ⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn
+    hn6).2 ψ
+  refine ⟨π, fun x => ?_⟩
+  rw [← hψ x, ← hπ, MulAut.conjNormal_apply]
+
+end CFSG.Quasithin.SmithC27
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag
+
+public theorem card_mulAut_five : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
+  rw [← Nat.card_congr (Equiv.ofBijective _
+    (GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
+      (by norm_num))), Nat.card_perm, Nat.card_fin]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37
+open Equiv
+
+public theorem exists_perm_of_mulEquiv {K : Type*} [Group K] (e : K ≃* alternatingGroup (Fin 5))
+    (α : MulAut K) : ∃ σ : Perm (Fin 5), ∀ y : K,
+      ((e (α y) : alternatingGroup (Fin 5)) : Perm (Fin 5)) = σ * (e y : Perm (Fin 5)) * σ⁻¹ := by
+  obtain ⟨σ, hσ⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5
+    (by norm_num) (by norm_num)).2 (e.symm.trans (α.trans e))
+  refine ⟨σ, fun y => ?_⟩
+  have h1 := congrArg (fun β : MulAut (alternatingGroup (Fin 5)) =>
+    ((β (e y) : alternatingGroup (Fin 5)) : Perm (Fin 5))) hσ
+  simp only [MulAut.conjNormal_apply] at h1
+  rw [h1]
+  simp
+
+end CFSG.ProperTwoGeneratedCore.Lemma37
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542
+open Equiv
+open Subgroup
+
+public theorem conjNormal_injective_alt6 :
+    Function.Injective (MulAut.conjNormal :
+      Perm (Fin 6) →* MulAut (alternatingGroup (Fin 6))) :=
+  CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 6 (by norm_num)
+
+end CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37
+open Equiv
+
+public theorem perm_eq_one_of_forall_conj {τ : Perm (Fin 5)}
+    (hτ : ∀ a : alternatingGroup (Fin 5), τ * (a : Perm (Fin 5)) * τ⁻¹ = a) : τ = 1 := by
+  apply (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
+    (by norm_num)).1
+  rw [map_one]
+  ext a
+  rw [MulAut.conjNormal_apply, hτ a]
+  rfl
+
+end CFSG.ProperTwoGeneratedCore.Lemma37
+
+namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
+open Equiv
+
+public theorem cycleType_swap_three :
+    (swap (0 : Fin 7) 1 * swap 2 3 * swap 4 5).cycleType = Multiset.replicate 3 2 := by
+  rw [Perm.Disjoint.cycleType_mul (by unfold Perm.Disjoint; decide), LocalAnalysis.WeakClosure81.GF2Reps86.cycleType_two,
+    ct_swap (by decide)]
+  rfl
+
+end CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+open Equiv
+open Equiv.Perm
+open Nat
+
+public theorem _root_.CFSG.EvenSporadicStandard.M24Std.KForm.Mod.cycleType_eq_replicate_two' {n : ℕ} (π : Perm (Fin n)) (h : π * π = 1) (h1 : π ≠ 1) :
+    ∃ a : ℕ, 1 ≤ a ∧ 2 * a ≤ n ∧ π.cycleType = Multiset.replicate a 2 := by
+  have ho : orderOf π = 2 := by
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    exact orderOf_eq_prime (by rw [pow_two]; exact h) h1
+  have hmem : ∀ b ∈ π.cycleType, b = 2 := fun b hb =>
+    Nat.le_antisymm (Nat.le_of_dvd (by norm_num) (ho ▸ Equiv.Perm.dvd_of_mem_cycleType hb))
+      (Equiv.Perm.two_le_of_mem_cycleType hb)
+  have hrep := Multiset.eq_replicate_of_mem hmem
+  have hs := Equiv.Perm.sum_cycleType_le π
+  generalize Multiset.card π.cycleType = a at hrep
+  rw [hrep, Multiset.sum_replicate, Fintype.card_fin] at hs
+  refine ⟨a, ?_, by simpa [mul_comm] using hs, hrep⟩
+  rw [Nat.one_le_iff_ne_zero]
+  rintro rfl
+  exact h1 (Equiv.Perm.cycleType_eq_zero.1 hrep)
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+
+namespace CFSG.EvenSporadicStandard.M24Std.KForm.Mod
+open Subgroup
+open Equiv
+open Equiv.Perm
+
+public theorem nat_card_centralizer_perm_two' {n a : ℕ} (π : Perm (Fin n)) (ha : 1 ≤ a)
+    (hc : π.cycleType = Multiset.replicate a 2) :
+    Nat.card (centralizer ({π} : Set (Perm (Fin n)))) =
+      (n - 2 * a).factorial * 2 ^ a * a.factorial := by
+  rw [Equiv.Perm.nat_card_centralizer, hc, Fintype.card_fin, Multiset.sum_replicate,
+    Multiset.prod_replicate, Multiset.toFinset_replicate]
+  have ha0 : a ≠ 0 := by omega
+  simp [ha0, mul_comm]
+
+end CFSG.EvenSporadicStandard.M24Std.KForm.Mod
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.BalanceFromYS
+
+public theorem card_mulAut_alt8 : Nat.card (MulAut ↥(alternatingGroup (Fin 8))) = 40320 := by
+  rw [← Nat.card_congr (Equiv.ofBijective _
+    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 8 (by norm_num) (by norm_num))),
+    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+  rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.BalanceFromYS
+
+namespace CFSG.ComponentClassification.SolMax
+open CFSG
+open Subgroup
+open Equiv
+
+public theorem perm_eq_of_conj_eq {r : ℕ} (hr : 4 ≤ r) {σ τ : Perm (Fin r)}
+    (h : ∀ a : alternatingGroup (Fin r), σ * (a : Perm (Fin r)) * σ⁻¹ = τ * a * τ⁻¹) :
+    σ = τ := by
+  apply GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup r hr
+  exact MulEquiv.ext fun a => Subtype.ext (h a)
+
+end CFSG.ComponentClassification.SolMax
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UCK.Alt36
+open Subgroup
+open Equiv
+open Equiv.Perm
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.mulAut_conj_injective_alternatingGroup {n : ℕ} (hn : 4 ≤ n) :
+    Function.Injective (MulAut.conj : alternatingGroup (Fin n) →* MulAut (alternatingGroup (Fin n))) := by
+  intro k k' hkk'
+  refine Subtype.ext (CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup n hn ?_)
+  refine MulEquiv.ext fun x => Subtype.ext ?_
+  rw [MulAut.conjNormal_apply, MulAut.conjNormal_apply]
+  have h := congrArg (fun α : MulAut (alternatingGroup (Fin n)) =>
+    ((α x : alternatingGroup (Fin n)) : Perm (Fin n))) hkk'
+  simpa only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] using h
+
+end CFSG.LocalAnalysis.UniquenessCase.UCK.Alt36
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input236gt
+
+public theorem card_mulAut_alt {n : ℕ} (h5 : 5 ≤ n) (h6 : n ≠ 6) :
+    Nat.card (MulAut (alternatingGroup (Fin n))) = n.factorial := by
+  rw [← Nat.card_eq_of_bijective _
+    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n h5 h6),
+    Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input236gt

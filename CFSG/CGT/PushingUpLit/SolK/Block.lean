@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolK.PermModule
 public import CFSG.CGT.PushingUpLit.BHS.OffenderInternal
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.RankThree.PartOne.S12.PushingUp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,17 +34,6 @@ theorem forall_eq_one_of_mul {B : Subgroup L} (hres : oResidualTwo L = ⊤) (hB2
   have h : f l = 1 := DFunLike.congr_fun (hom_eq_one_of_oResidual hres hB2 f) l
   exact congrArg Subtype.val h
 
-theorem isPGroup_of_le {H K : Subgroup L} (hK : IsPGroup 2 K) (hHK : H ≤ K) : IsPGroup 2 H := by
-  intro g
-  obtain ⟨k, hk⟩ := hK ⟨g, hHK g.2⟩
-  exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-
-theorem commutator_mul_right (y a b : L) : ⁅y, a * b⁆ = ⁅y, a⁆ * (a * ⁅y, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem shortU_le_pCore : shortU L ≤ CFSG.pCore 2 L := Subgroup.commutator_le_left _ _
-
 variable [Finite L]
 
 theorem shortU_comm_pCore (hL : IsShortGroup L) {u y : L} (hu : u ∈ shortU L)
@@ -56,10 +47,10 @@ theorem shortU_sq_eq_one (hL : IsShortGroup L) {n : ℕ} (hnat : IsNaturalAltMod
   classical
   obtain ⟨φ, ψ, hsum, hsurj, hker, hequiv⟩ := hnat
   have hY2 : IsPGroup 2 (CFSG.pCore 2 L) := CFSG.pCore_isPGroup
-  have hUY : shortU L ≤ CFSG.pCore 2 L := shortU_le_pCore
+  have hUY : shortU L ≤ CFSG.pCore 2 L := SOLT.NatBlock.shortU_le_pCore
   have hCU : shortC L ≤ shortU L := inf_le_left
   have hCZ : shortC L ≤ Subgroup.center L := inf_le_right
-  have hC2 : IsPGroup 2 (shortC L) := isPGroup_of_le hY2 (hCU.trans hUY)
+  have hC2 : IsPGroup 2 (shortC L) := S36_isPGroup_mono hY2 (hCU.trans hUY)
   have hUn : (shortU L).Normal := by
     unfold shortU
     infer_instance
@@ -84,7 +75,7 @@ theorem shortU_sq_eq_one (hL : IsShortGroup L) {n : ℕ} (hnat : IsNaturalAltMod
     refine forall_eq_one_of_mul hL.residual_eq hC2 (fun l => ⁅y, l⁆ ^ 2)
       (fun l => hsq _ (hmemU l)) (fun a b => ?_)
     show ⁅y, a * b⁆ ^ 2 = ⁅y, a⁆ ^ 2 * ⁅y, b⁆ ^ 2
-    rw [commutator_mul_right]
+    rw [cmE_mul_right]
     have hB : a * ⁅y, b⁆ * a⁻¹ ∈ shortU L := hUn.conj_mem _ (hmemU b) a
     have hcomm : Commute ⁅y, a⁆ (a * ⁅y, b⁆ * a⁻¹) :=
       shortU_comm_pCore hL (hmemU a) (hUY hB)
@@ -132,16 +123,16 @@ theorem exists_altBlockData (hL : IsShortGroup L) {n : ℕ} (hn : 2 ≤ n)
   have hsq := shortU_sq_eq_one hL hnat
   obtain ⟨φ, ψ, hsum, hsurj, hker, hequiv⟩ := hnat
   have hY2 : IsPGroup 2 (CFSG.pCore 2 L) := CFSG.pCore_isPGroup
-  have hUY : shortU L ≤ CFSG.pCore 2 L := shortU_le_pCore
+  have hUY : shortU L ≤ CFSG.pCore 2 L := SOLT.NatBlock.shortU_le_pCore
   have hCU : shortC L ≤ shortU L := inf_le_left
   have hCZ : shortC L ≤ Subgroup.center L := inf_le_right
-  have hC2 : IsPGroup 2 (shortC L) := isPGroup_of_le hY2 (hCU.trans hUY)
+  have hC2 : IsPGroup 2 (shortC L) := S36_isPGroup_mono hY2 (hCU.trans hUY)
   have hUn : (shortU L).Normal := by
     unfold shortU
     infer_instance
   have hUcomm : ∀ u ∈ shortU L, ∀ v ∈ shortU L, u * v = v * u := fun u hu v hv =>
     shortU_comm_pCore hL hu (hUY hv)
-  have hUe : IsElemAbelian 2 (shortU L) := isElemAbelian_of_forall' hUcomm hsq
+  have hUe : IsElemAbelian 2 (shortU L) := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hUcomm hsq
   let _ : CommGroup ↥(shortU L) := commGroupOfElemAbelian hUe
   have _ := hUn
   have hW : ∀ w : ↥(shortU L), w ^ 2 = 1 := fun w => Subtype.ext (by
@@ -282,7 +273,7 @@ theorem exists_altBlockData (hL : IsShortGroup L) {n : ℕ} (hn : 2 ≤ n)
           exact hπC _
         · show P ⁅y, a * b⁆ = P ⁅y, a⁆ * P ⁅y, b⁆
           have hB : a * ⁅y, b⁆ * a⁻¹ ∈ shortU L := hUn.conj_mem _ (hmemU b) a
-          rw [commutator_mul_right, hP _ (Subgroup.mul_mem _ (hmemU a) hB), hP _ (hmemU a),
+          rw [cmE_mul_right, hP _ (Subgroup.mul_mem _ (hmemU a) hB), hP _ (hmemU a),
             hP _ (hmemU b)]
           have : (⟨⁅y, a⁆ * (a * ⁅y, b⁆ * a⁻¹), Subgroup.mul_mem _ (hmemU a) hB⟩ : ↥(shortU L)) =
               ⟨⁅y, a⁆, hmemU a⟩ * conjN a ⟨⁅y, b⁆, hmemU b⟩ :=

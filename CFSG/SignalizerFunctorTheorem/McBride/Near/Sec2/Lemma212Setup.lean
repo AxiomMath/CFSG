@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 public import CFSG.LocalAnalysis.SignalizerFunctor.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,11 +27,6 @@ structure GoodB (A B G : Subgroup Γ) : Prop where
     J.map (MulAut.conj a).toMonoidHom = J.map (MulAut.conj b).toMonoidHom
   free : ∀ J ∈ lcal G, B ⊓ Subgroup.normalizer (J : Set Γ) ≤ Subgroup.centralizer (J : Set Γ)
 
-theorem ne_bot_of_mem_lcal {X J : Subgroup Γ} (hJ : J ∈ lcal X) : J ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨-, -, -, hnc⟩ := mem_lcal_iff.mp hJ
-  exact hnc inferInstance
-
 theorem perm_lcal {X : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.normalizer (X : Set Γ))
     {J : Subgroup Γ} (hJ : J ∈ lcal X) : J.map (MulAut.conj g).toMonoidHom ∈ lcal X :=
   map_conj_mem_lcal hJ hg
@@ -48,7 +44,7 @@ theorem comm {a b : Γ} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
 
 omit [Finite Γ] in
 theorem isPGroup : IsPGroup p A :=
-  CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A H.near.elemAbelian
+  RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A H.near.elemAbelian
 
 omit [Finite Γ] in
 theorem coprime : Nat.Coprime p (Nat.card G) := H.near.nearPSolvable.1
@@ -99,7 +95,7 @@ theorem transitive {J₁ J₂ : Subgroup Γ} (h₁ : J₁ ∈ lcal G) (h₂ : J�
   have hGA : G ⊔ A ≤ Subgroup.normalizer (G : Set Γ) :=
     sup_le Subgroup.le_normalizer H.near.admits
   have hNK : orbitClosure J₁ (G ⊔ A) ≤ kOf G :=
-    orbitClosure_le_of_normalizer (hK.le h₁) H.GA_le_normalizer
+    Lemma27.orbitClosure_le_of_le_of_normalizes (hK.le h₁) H.GA_le_normalizer
   have hNnorm : G ⊔ A ≤ Subgroup.normalizer (orbitClosure J₁ (G ⊔ A) : Set Γ) :=
     le_normalizer_orbitClosure J₁ (G ⊔ A)
   have hNeq : orbitClosure J₁ (G ⊔ A) = kOf G := by
@@ -136,7 +132,7 @@ theorem transitive {J₁ J₂ : Subgroup Γ} (h₁ : J₁ ∈ lcal G) (h₂ : J�
   have he' : e ∈ Subgroup.normalizer (J₁.map (MulAut.conj (d * a)).toMonoidHom : Set Γ) := by
     rw [H.layerIn_eq] at he
     exact H.kOf_le_normalizer_of_mem_lcal hJ he
-  rw [mem_normalizer_iff_map_conj, Thm210.map_conj_map_conj] at he'
+  rw [mem_normalizer_iff_map_eq, Subgroup.map_conj_map_conj] at he'
   change J₁.map (MulAut.conj (e * d * a)).toMonoidHom = J₁.map (MulAut.conj (a * d)).toMonoidHom
   rw [mul_assoc, he', hdA]
 
@@ -226,17 +222,17 @@ theorem exists_B : ∃ B : Subgroup Γ, GoodB A B G ∧ CyclicMod A B := by
   · intro J hJ a' ha'
     rw [← hFCA] at ha'
     obtain ⟨f, hf, c, hc, rfl⟩ :=
-      (mem_sup_iff_of_commute (hcomm hFA hCA)).mp ha'
+      (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hcomm hFA hCA)).mp ha'
     refine ⟨c, Subgroup.mem_sup_right hc, ?_⟩
     have hfJ : f ∈ Subgroup.normalizer (J : Set Γ) :=
       (H.norm_iff hJ₀ hJ (Subgroup.mem_inf.mp hf).1).mpr (Subgroup.mem_inf.mp hf).2
     have hfc : c * f = f * c := (H.comm (hCA hc) (Subgroup.mem_inf.mp hf).1)
-    rw [← Thm210.map_conj_map_conj, map_conj_comm_of_commute J hfc,
-      (mem_normalizer_iff_map_conj J f).mp hfJ]
+    rw [← Subgroup.map_conj_map_conj, map_conj_comm_of_commute J hfc,
+      (mem_normalizer_iff_map_eq J f).mp hfJ]
   · intro J hJ x hx
     obtain ⟨hxB, hxN⟩ := Subgroup.mem_inf.mp hx
     have hxA : x ∈ A := sup_le inf_le_left hCA hxB
-    obtain ⟨a₀, ha₀, c, hc, rfl⟩ := (mem_sup_iff_of_commute
+    obtain ⟨a₀, ha₀, c, hc, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute
       (hcomm inf_le_left hCA)).mp hxB
     have hxF : a₀ * c ∈ A ⊓ Subgroup.normalizer (J₀ : Set Γ) :=
       Subgroup.mem_inf.mpr ⟨hxA, (H.norm_iff hJ₀ hJ hxA).mp hxN⟩

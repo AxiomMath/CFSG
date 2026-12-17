@@ -7,6 +7,9 @@ public import CFSG.RankThree.GF2n.Parrott.Section4Lemma42Centres
 public import CFSG.RankThree.GF2n.Parrott.Section5LocalSigma
 public import CFSG.RankThree.GF2n.Parrott.Section5Lemma53
 public import CFSG.RankThree.GF2n.Parrott.EqualityBranchLift
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,29 +17,11 @@ namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG CFSG.ABGLocalTools
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
-open CFSG.GH74.GLS.C3.Layer1.Back (mem_conjugate_iff')
 open scoped commutatorElement
 
 section General
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-private theorem factorization_two_pow_mul_odd_aux {k m : ℕ} (hm0 : m ≠ 0) (hm : ¬ 2 ∣ m) :
-    Nat.factorization (2 ^ k * m) 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0]
-  change (Nat.factorization (2 ^ k) + Nat.factorization m) 2 = k
-  rw [Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
-omit [Finite G] in
-private theorem hJ_conj_aux
-    (hJ : ∀ j : G, j ∈ J z → orderOf j = 2 → j ≠ z → ∀ g : G, g * z * g⁻¹ ≠ j) :
-    ∀ j ∈ J z, orderOf j = 2 → j ∉ Subgroup.zpowers z → ¬ IsConj z j := by
-  intro j hjJ hj2 hjz hconj
-  obtain ⟨g, hg⟩ := isConj_iff.mp hconj
-  refine hJ j hjJ hj2 (fun hzj => hjz ?_) g hg
-  rw [hzj]
-  exact Subgroup.mem_zpowers z
 
 end General
 
@@ -45,20 +30,6 @@ section EqualityBranch
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal]
 variable (D : QuotientData (z := z) hN)
-
-private theorem qH_sigma1Nine_mul_inv_eq_aux {σ₂ : ↥(H z)}
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    qH D (sigma1Nine (z := z) D * σ₂⁻¹) =
-      (⟨sigma1 * sigma2⁻¹, sigma1_mul_sigma2_inv_mem_A⟩ : QA45.originalSubgroup) := by
-  rw [map_mul, map_inv, qH_sigma1Nine, hq₂]
-  rfl
-
-private theorem qH_sigma1Nine_mul_eq_aux {σ₂ : ↥(H z)}
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    qH D (sigma1Nine (z := z) D * σ₂) =
-      (⟨sigma1 * sigma2, sigma1_mul_sigma2_mem_A⟩ : QA45.originalSubgroup) := by
-  rw [map_mul, qH_sigma1Nine, hq₂]
-  rfl
 
 theorem exists_commuting_lift_of_equalityBranch (h : Tim79a.ParrottHyp z)
     (hEq : ParrottEqualityBranch (z := z) (D := D) h) :
@@ -81,19 +52,6 @@ private theorem commute_sigma2_of_mem_CJ_sigma1Nine_aux {σ₂ : ↥(H z)}
     rw [← hEq]
     exact mem_centralizerJ_iff.mpr hy1
   exact mem_centralizerJ_iff.mp hy2
-
-theorem CJ_sigma1Nine_le_CJ_mul_inv {σ₂ : ↥(H z)}
-    (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂) :
-    CJ z ((sigma1Nine (z := z) D : ↥(H z)) : G) ≤
-      CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) := by
-  intro y hy
-  obtain ⟨hyσ₁, hyJ⟩ := mem_CJ.mp hy
-  have hy1 : Commute y ((sigma1Nine (z := z) D : ↥(H z)) : G) :=
-    Subgroup.mem_centralizer_singleton_iff.mp hyσ₁
-  have hy2 := commute_sigma2_of_mem_CJ_sigma1Nine_aux D hEq hy
-  refine mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, hyJ⟩
-  rw [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact (hy1.mul_right hy2.inv_right).eq
 
 theorem CJ_sigma1Nine_le_CJ_mul {σ₂ : ↥(H z)}
     (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂) :
@@ -150,11 +108,11 @@ theorem commutator_le_J_of_isSylowOf_sigma1Nine_mul_inv
   have hσ3 : orderOf (sigma1Nine (z := z) D * σ₂⁻¹) = 3 :=
     orderOf_mul_sigma2_inv_of_commute D hσ₂ hq₂ hcomm
   have hS := isSylowOf_map_qH_centralizer D hσ3 hT
-  rw [qH_sigma1Nine_mul_inv_eq_aux D hq₂] at hS
+  rw [qH_mul_sigma2_inv_eq D hq₂] at hS
   have hcard : Nat.card ↥((T.subgroupOf (H z)).map (qH D)) = 2 ^ 2 := by
     rw [hS.card_eq, card_centralizer_sigma1_mul_sigma2_inv_QA45]
     have h108 : (108 : ℕ) = 2 ^ 2 * 27 := by norm_num
-    rw [h108, factorization_two_pow_mul_odd_aux (by norm_num) (by norm_num)]
+    rw [h108, factorization_two_of_eq_two_pow_mul_odd (by norm_num) (by norm_num)]
   have hcommS : IsMulCommutative ↥((T.subgroupOf (H z)).map (qH D)) :=
     IsPGroup.isMulCommutative_of_card_eq_prime_sq hcard
   rw [Subgroup.commutator_le]
@@ -184,7 +142,7 @@ theorem conjugate_zpowers_sigma1Nine_mul_inv_ne_sigma1Nine {σ₂ : ↥(H z)}
       CFSG.conjugate (Subgroup.zpowers ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)) k := by
     rw [hconj]
     exact Subgroup.mem_zpowers _
-  rw [mem_conjugate_iff'] at hmem
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hmem
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hH : (⟨k, hk⟩ : ↥(H z)) * sigma1Nine (z := z) D * (⟨k, hk⟩ : ↥(H z))⁻¹ =
       (sigma1Nine (z := z) D * σ₂⁻¹) ^ m := by
@@ -202,7 +160,7 @@ theorem conjugate_zpowers_sigma1Nine_mul_inv_ne_mul {σ₂ : ↥(H z)}
       CFSG.conjugate (Subgroup.zpowers ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)) k := by
     rw [hconj]
     exact Subgroup.mem_zpowers _
-  rw [mem_conjugate_iff'] at hmem
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hmem
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hH : (⟨k, hk⟩ : ↥(H z)) * (sigma1Nine (z := z) D * σ₂) * (⟨k, hk⟩ : ↥(H z))⁻¹ =
       (sigma1Nine (z := z) D * σ₂⁻¹) ^ m := by
@@ -211,14 +169,14 @@ theorem conjugate_zpowers_sigma1Nine_mul_inv_ne_mul {σ₂ : ↥(H z)}
   have hq : (qH D ⟨k, hk⟩) * (⟨sigma1 * sigma2, sigma1_mul_sigma2_mem_A⟩ :
       QA45.originalSubgroup) * (qH D ⟨k, hk⟩)⁻¹ =
       qH D ((sigma1Nine (z := z) D * σ₂⁻¹) ^ m) := by
-    rw [← hH, map_mul, map_mul, map_inv, qH_sigma1Nine_mul_eq_aux D hq₂]
+    rw [← hH, map_mul, map_mul, map_inv, qH_mul_sigma2_eq D hq₂]
   have hconjA : IsConj (⟨sigma1 * sigma2, sigma1_mul_sigma2_mem_A⟩ : QA45.originalSubgroup)
       (qH D ((sigma1Nine (z := z) D * σ₂⁻¹) ^ m)) := isConj_iff.mpr ⟨qH D ⟨k, hk⟩, hq⟩
-  have hcard := CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj hconjA
+  have hcard := natCard_centralizer_eq_of_isConj hconjA
   have hy : qH D ((sigma1Nine (z := z) D * σ₂⁻¹) ^ m) ∈ Subgroup.zpowers
       ((⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) *
         (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)⁻¹) := by
-    rw [map_zpow, qH_sigma1Nine_mul_inv_eq_aux D hq₂]
+    rw [map_zpow, qH_mul_sigma2_inv_eq D hq₂]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) m
   have hy1 : qH D ((sigma1Nine (z := z) D * σ₂⁻¹) ^ m) ≠ 1 := by
     rw [← hq]
@@ -244,12 +202,12 @@ theorem not_conjugate_zpowers_sigma1Nine_mul_inv_to_sigma1Nine (h : Tim79a.Parro
   refine forall_not_conjugate_of_mem_derived_J (T₁ := T₁) (T₂ := T₂) h ?_ ?_ ?_ ?_ ?_
     (hJ_conj_aux hJ)
     (conjugate_zpowers_sigma1Nine_mul_inv_ne_sigma1Nine D hq₂)
-  · rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+  · rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact hT₁
   · exact mem_commutator_of_isSylowOf_of_CJ_sigma1Nine_le D h hT₁
       (hCJ.trans (fun x hx => (mem_CJ.mp hx).1))
   · exact commutator_le_J_of_isSylowOf_sigma1Nine_mul_inv D hσ₂ hq₂ hcomm hT₁
-  · rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+  · rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact hT₂
   · exact mem_commutator_of_isSylowOf_of_CJ_sigma1Nine_le D h hT₂
       (fun x hx => (mem_CJ.mp hx).1)
@@ -271,12 +229,12 @@ theorem not_conjugate_zpowers_sigma1Nine_mul_inv_to_mul (h : Tim79a.ParrottHyp z
   refine forall_not_conjugate_of_mem_derived_J (T₁ := T₁) (T₂ := T₂) h ?_ ?_ ?_ ?_ ?_
     (hJ_conj_aux hJ)
     (conjugate_zpowers_sigma1Nine_mul_inv_ne_mul D hq₂)
-  · rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+  · rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact hT₁
   · exact mem_commutator_of_isSylowOf_of_CJ_sigma1Nine_le D h hT₁
       (hCJ₁.trans (fun x hx => (mem_CJ.mp hx).1))
   · exact commutator_le_J_of_isSylowOf_sigma1Nine_mul_inv D hσ₂ hq₂ hcomm hT₁
-  · rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+  · rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact hT₂
   · exact mem_commutator_of_isSylowOf_of_CJ_sigma1Nine_le D h hT₂
       (hCJ₂.trans (fun x hx => (mem_CJ.mp hx).1))

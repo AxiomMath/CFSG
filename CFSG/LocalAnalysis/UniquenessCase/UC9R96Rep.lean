@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93g
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93h
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93i
 import CFSG.RankThree.GroupTheory.SteinbergBMCrossPrimeLocalCore
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -60,7 +61,7 @@ theorem mem_of_fixed_of_inv_opp (S : Core D Y H q)
   have hWU : W ≤ U := hUW.1.le
   have hUnW : U ≤ normalizer (W : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWU).mp hUW.normal
-  have hnW₂ := UC6S846.normalizer_le_normalizer_pCoreOf W
+  have hnW₂ := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf W
   have hp : ¬ Nat.card A ∣ Nat.card (pCoreOf 2 W) := by
     have h2 : IsPGroup 2 (pCoreOf 2 W) := CFSG.pCore_isPGroup.map W.subtype
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
@@ -135,7 +136,7 @@ theorem exists_sl2_rep_of_not_le (S : Core D Y H q)
       ∀ g : SL(2, F), (orderOf g).Prime → orderOf g ≠ 2 → ∀ v : V, σ g v = v → v = 0 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hXY : Opp 3 Y ≤ Y := opp_le 3 Y
+  have hXY : Opp 3 Y ≤ Y := F09.opp_le_self 3 Y
   have hXH : Opp 3 Y ≤ H := S.opp_le_H
   have hHK : CFSG.Open.IsKGroup ↥H :=
     CFSG.Open.IsKProper.isKGroup D.standing.kProper H S.H_ne_top

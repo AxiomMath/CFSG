@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.OutLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,18 +38,18 @@ theorem upD42Chev2Out_l2_holds : UpD42Chev2Out
       by_cases h4 : 4 ≤ Nat.card F₀
       · obtain ⟨hQ₀, hZ₀⟩ := l2fld_isQuasisimple_psl2 h4
         have hCq : CFSG.Open.IsQuasisimple ↥(fixSub β) :=
-          isQuasisimple_open_of_mulEquiv ψ0 hQ₀
+          Open.IsQuasisimple.of_mulEquiv ψ0 hQ₀
         have hI' : GLAPComponent 3 (fixSub β) I := hI
         have hIC : I = fixSub β := eq_of_isSubnormal_of_quasisimple hCq hI'.2.1
-          (glaPComponent_perfect hI') (Lemma510Ns.glaPComponent_ne_bot hI')
+          (glaPComponent_perfect hI') (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hI')
         subst hIC
         have hZC : Subgroup.center ↥(fixSub β) = ⊥ :=
-          CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns.center_eq_bot_of_mulEquiv'
+          GorensteinWalter.center_eq_bot_of_mulEquiv
             ψ0 hZ₀
         have hOC : GLAPPrimeCore 3 ↥(fixSub β) = ⊥ :=
           glaPPrimeCore_eq_bot_of_quasisimple hCq
             (fun z hz => by rw [hZC, Subgroup.mem_bot] at hz; rw [hz, one_pow])
-            (by rw [Nat.card_congr ψ0.toEquiv]; exact l2fld_three_dvd_card_psl2)
+            (by rw [Nat.card_congr ψ0.toEquiv]; exact Quasithin.F134.three_dvd_card_statedProj_statedSL_two)
         have hD : IsCatalogLieIso (StatedProj (StatedSL 2 F₀)) IsD42Index :=
           IsCatalogLieIso.of_mulEquiv (((barEquivOfCore hOC).symm).trans ψ0) hID
         have hK2 : Nat.card K = 2 ^ q.exponent := by rw [hK, hp2]

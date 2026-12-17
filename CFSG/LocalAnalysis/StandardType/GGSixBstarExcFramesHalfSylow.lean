@@ -8,6 +8,8 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusE8Two
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 public import CFSG.RankThree.PartOne.KE.EDualStabilizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,33 +20,12 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.
 
 namespace ExcFramesHalf
 
-theorem not_seven_dvd_two_pow_add_one (f : ℕ) : ¬ 7 ∣ 2 ^ f + 1 := by
-  intro h
-  have h1 : 2 ^ f = 8 ^ (f / 3) * 2 ^ (f % 3) := by
-    rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_mul, ← pow_add, Nat.div_add_mod]
-  have h2 : 8 ^ (f / 3) % 7 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h3 : f % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  rw [h1, Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.mul_mod, h2] at h
-  interval_cases hr : f % 3 <;> simp at h
-
 theorem eleven_le_of_dvd_two_pow_add_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ 2 ^ f + 1) (h3 : p ≠ 3) (h5 : p ≠ 5) : 11 ≤ p := by
   have h7 : p ≠ 7 := fun h => not_seven_dvd_two_pow_add_one f (h ▸ hpq)
   have h2 := hp.two_le
   by_contra hlt
   interval_cases p <;> first | omega | exact absurd hp (by norm_num)
-
-theorem orderOf_eq_two_of_dvd_add_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q + 1) :
-    orderOf ((q : ℕ) : ZMod p) = 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((q : ℕ) : ZMod p) = -1 := by
-    have h0 : (((q + 1 : ℕ)) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hpq
-    push_cast at h0
-    exact eq_neg_of_add_eq_zero_left h0
-  rw [h1]
-  exact orderOf_eq_prime (neg_one_sq) (neg_one_ne_one_zmod hp hp2)
 
 theorem not_dvd_of_eleven_le {p k : ℕ} (hp : p.Prime) (h11 : 11 ≤ p)
     (hk : k ∈ [1, 3, 4, 5, 6, 7, 9, 10, 12, 15]) : ¬ p ∣ k := by
@@ -61,7 +42,7 @@ section Sylow
 theorem sylowTorus_E8_half (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h11 : 11 ≤ p)
     (hpq : p ∣ Nat.card K + 1) : SylowTorus (adjointGroup .E8 K) p 8 := by
   have hp2 : p ≠ 2 := by omega
-  have he := orderOf_eq_two_of_dvd_add_one hp hp2 hpq
+  have he := orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq
   have hpK : ¬ p ∣ Nat.card K := fun h =>
     hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h).mp hpq))
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
@@ -89,7 +70,7 @@ theorem sylowTorus_E8_half (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Pri
 theorem sylowTorus_E7_half (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h11 : 11 ≤ p)
     (hpq : p ∣ Nat.card K + 1) : SylowTorus (adjointGroup .E7 K) p 7 := by
   have hp2 : p ≠ 2 := by omega
-  have he := orderOf_eq_two_of_dvd_add_one hp hp2 hpq
+  have he := orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq
   have hpK : ¬ p ∣ Nat.card K := fun h =>
     hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h).mp hpq))
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
@@ -124,7 +105,7 @@ theorem pow_le_card_of_sylowTorus {C G : Type} [Group C] [Group G] [Finite G] {p
   obtain ⟨T, E, hT, hconj, hET, -, hEel, hcard⟩ := h.exists_torus
   have := hT
   have hP : IsPGroup p (Bs.comap χ) :=
-    isPGroup_of_isElemAbelian (ExcFrames.isElemAbelian_comap_frame χ hχ hBs)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (ExcFrames.isElemAbelian_comap_frame χ hχ hBs)
   obtain ⟨g, hg⟩ := hconj _ hP
   have hle : (E.map (MulAut.conj g).toMonoidHom).map χ ≤ Bs := by
     rintro _ ⟨_, ⟨e, he, rfl⟩, rfl⟩

@@ -198,53 +198,6 @@ theorem mem_of_pow_eq_self [Finite K] (F₀ : Subfield K) {q : ℕ} (hq : Nat.ca
   have h4 : P.natDegree = q := Polynomial.natDegree_X_pow_sub_X (R := K) hq1
   omega
 
-theorem two_pow_mul_odd_inj {a b c d : ℕ} (hb : Odd b) (hd : Odd d)
-    (h : 2 ^ a * b = 2 ^ c * d) : a = c ∧ b = d := by
-  induction a generalizing c with
-  | zero =>
-    rcases c with _ | c
-    · simpa using h
-    · exfalso
-      rw [pow_zero, one_mul, pow_succ, mul_comm (2 ^ c) 2, mul_assoc] at h
-      exact (Nat.not_even_iff_odd.mpr hb) ⟨2 ^ c * d, by omega⟩
-  | succ a ih =>
-    rcases c with _ | c
-    · exfalso
-      rw [pow_zero, one_mul, pow_succ, mul_comm (2 ^ a) 2, mul_assoc] at h
-      exact (Nat.not_even_iff_odd.mpr hd) ⟨2 ^ a * b, by omega⟩
-    · rw [pow_succ, pow_succ, mul_comm (2 ^ a) 2, mul_comm (2 ^ c) 2, mul_assoc, mul_assoc] at h
-      obtain ⟨h1, h2⟩ := ih (Nat.eq_of_mul_eq_mul_left (by norm_num) h)
-      exact ⟨by rw [h1], h2⟩
-
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  obtain ⟨c, hc⟩ := h2
-  have hpos : 0 < 2 ^ k := by positivity
-  exact ⟨c - 1, by omega⟩
-
-theorem odd_two_pow_add_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) := by
-  have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  obtain ⟨c, hc⟩ := h2
-  exact ⟨c, by omega⟩
-
-theorem center_slTwo_eq_bot [CharP K 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hA
-  obtain ⟨r, hr, hrA⟩ := hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h2 : (r + 1) ^ 2 = 0 := by
-      have h2' : (2 : K) = 0 := CharP.cast_eq_zero K 2
-      linear_combination hr + r * h2' + CharTwo.add_self_eq_zero (1 : K)
-    have h3 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h2
-    linear_combination h3 - CharTwo.add_self_eq_zero (1 : K)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 theorem card_psl2_charTwo (F : Type) [Field F] [Finite F] [CharP F 2] :
     Nat.card (CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup F) =
       Nat.card F * (Nat.card F ^ 2 - 1) := by

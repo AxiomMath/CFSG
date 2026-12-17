@@ -5,6 +5,10 @@ public import Certificates.Data.Kernel.HeOrbK
 public import CFSG.Certificates.Kernel.Spor.VOrbReplay
 import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -189,9 +193,9 @@ theorem div_mod_mod {x b w S : Nat} (h : b + w ≤ S) :
 theorem unpackL_row {d w S Y r : Nat} (hS : w * d ≤ S) (hr : r < d) :
     (unpackL d w S Y)[r]! = keyOf d w (Y / 2 ^ (S * r) % 2 ^ S) := by
   unfold unpackL keyOf
-  rw [ofFn_get! _ hr]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr]
   refine congrArg Array.ofFn (funext fun j => ?_)
-  rw [land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change Y >>> (S * r + w * j.val) % 2 ^ w = _
   rw [Nat.shiftRight_eq_div_pow, div_mod_mod (by have := j.isLt; nlinarith), Nat.pow_add,
     Nat.div_div_eq_div_mul]
@@ -206,7 +210,7 @@ theorem keyOf_inj {d w c c' : Nat} (hw : 0 < w) (hc : c < 2 ^ (w * d)) (hc' : c'
       linarith
     have e := congrArg (fun a : Array Nat => a[t / w]!) h
     simp only [keyOf] at e
-    rw [ofFn_get! _ hj, ofFn_get! _ hj] at e
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj] at e
     have e2 := congrArg (fun x => x.testBit (t % w)) e
     simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.mod_lt _ hw,
       decide_true, Bool.true_and] at e2
@@ -220,14 +224,14 @@ theorem mulM_tr {p d : Nat} {A T X : Array (Array Nat)}
     (hT : ∀ i < d, ∀ j < d, (T[i]!)[j]! = (A[j]!)[i]!) {r : Nat} (hr : r < d) :
     (mulM p d X T)[r]! = mulVec p d A X[r]! := by
   unfold mulM mulVec
-  rw [ofFn_get! _ hr]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr]
   refine congrArg Array.ofFn (funext fun k => ?_)
   unfold dot
   rw [fold_sum, fold_sum]
   refine congrArg (· % p) (Finset.sum_congr rfl fun j hj => ?_)
   have hj' := Finset.mem_range.1 hj
   unfold col
-  rw [ofFn_get! _ hj', hT j hj' k k.isLt, Nat.mul_comm]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj', hT j hj' k k.isLt, Nat.mul_comm]
 
 theorem trK_sound {M MT : Nat} (h : CFSG.KC.HeOrb.trK M MT = true) :
     ∀ i < 50, ∀ j < 50, ((unpackL 50 12 600 MT)[i]!)[j]! = ((unpackL 50 12 600 M)[j]!)[i]! := by
@@ -241,21 +245,13 @@ theorem trK_sound {M MT : Nat} (h : CFSG.KC.HeOrb.trK M MT = true) :
 
 open CFSG.KC.HeOrb CFSG.KC.Enum CFSG.KC.Ord
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem matK_spec {cA cB : List Char} {XA XB : Nat}
     (h : matK cA cB XA XB = true) :
     constsOK 7 12 600 50 8 cL cH cCM cRM cONE cLV cHV = true ∧ vldH XA = true ∧ vldH XB = true ∧
       trK (payRunP 7 50 12 600 cA 0 0 0) XA = true ∧
       trK (payRunP 7 50 12 600 cB 0 0 0) XB = true := by
   unfold matK at h
-  simp only [bAnd_iff, strictB_eq'] at h
-  exact h
-
-theorem bIf_of {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
+  simp only [bAnd_iff, PackFld.strictB_eqP] at h
   exact h
 
 theorem blkK_spec {PT AL BE : Nat → Nat} {XA XB s : Nat} (h : blkK PT AL BE XA XB s = true) :
@@ -263,9 +259,9 @@ theorem blkK_spec {PT AL BE : Nat → Nat} {XA XB s : Nat} (h : blkK PT AL BE XA
       rowF (mulH (PT s) XA) (i % 32) = code PT (r32 AL i) ∧
       rowF (mulH (PT s) XB) (i % 32) = code PT (r32 BE i) := by
   unfold blkK at h
-  rw [strictB_eq'] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨hX, h⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   refine ⟨hX, fun i hs hi => ?_⟩
   have h2 := allN_spec h (i % 32) (Nat.mod_lt _ (by norm_num))
   have ei : Nat.add (Nat.mul 32 s) (i % 32) = i := by
@@ -290,7 +286,7 @@ theorem hdK_spec {PT AL BE PA LA : Nat → Nat} {R : List Nat} (h : hdK PT AL BE
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_eq'] at h4
+  rw [PackFld.strictB_eqP] at h4
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3, fun j hj => ?_⟩
   have e := Nat.eq_of_beq_eq_true (allN_spec h4 j hj)
   change (code PT 0 >>> (12 * j)) &&& (2 ^ 12 - 1) = _ at e

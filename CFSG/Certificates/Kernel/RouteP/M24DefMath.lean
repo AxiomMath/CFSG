@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.RouteP.M24Def
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.Arr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.MaskDual
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -61,27 +63,6 @@ theorem dualAct_matA_compA {σ τ : Equiv.Perm (Fin 24)} (hσ : σ ∈ AutPerm) 
   rw [bp_dualAct (length_matA _), bp_dualAct (length_matA _), bp_dualAct (length_matA _),
     actM_matA _ hw, actM_matA _ hw, actM_matA _ (act11_lt b w), act11_compA hσ hτ ha hb]
 
-theorem blt_land_shiftLeft (m j : ℕ) : Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 j)) = m.testBit j := by
-  have h : Nat.land m (Nat.shiftLeft 1 j) = m &&& 2 ^ j := by
-    rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, one_mul]; rfl
-  rw [h]
-  cases hm : m.testBit j
-  · have : m &&& 2 ^ j = 0 := by
-      refine Nat.eq_of_testBit_eq fun i => ?_
-      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases hi : j = i
-      · subst hi; simp [hm]
-      · simp [hi]
-    rw [this]; rfl
-  · have : m &&& 2 ^ j = 2 ^ j := by
-      refine Nat.eq_of_testBit_eq fun i => ?_
-      rw [Nat.testBit_and, Nat.testBit_two_pow]
-      by_cases hi : j = i
-      · subst hi; simp [hm]
-      · simp [hi]
-    rw [this, Nat.blt_eq]
-    exact Nat.two_pow_pos j
-
 theorem ln_lt (D j : ℕ) : ln 11 D j < 2 ^ 11 := by
   unfold ln
   have : Nat.sub (Nat.shiftLeft 1 11) 1 = 2 ^ 11 - 1 := rfl
@@ -97,7 +78,7 @@ theorem bvec_dapp_aux (D m : ℕ) : ∀ k : ℕ,
   | k + 1 => by
     rw [Finset.sum_range_succ, ← bvec_dapp_aux D m k]
     simp only
-    rw [blt_land_shiftLeft]
+    rw [CoPair.blt_land_shiftLeft]
     cases m.testBit k
     · simp
     · simp only [ite_true]
@@ -119,7 +100,7 @@ theorem dapp_lt (D m : ℕ) : dapp D m < 2 ^ 11 := by
   exact key 11
 
 theorem dapp_eq_actM (D m : ℕ) : dapp D m = actM ((List.range 11).map (ln 11 D)) m := by
-  refine bvec_inj (dapp_lt D m) (actM_lt (fun c hc => ?_) m) ?_
+  refine BvecLoop.bvec_inj (dapp_lt D m) (actM_lt (fun c hc => ?_) m) ?_
   · obtain ⟨j, -, rfl⟩ := List.mem_map.1 hc
     exact ln_lt D j
   · rw [dapp, bvec_dapp_aux, bvec_actM, List.length_map, List.length_range]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspPSLCaseH2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,7 +80,7 @@ theorem false_of_eq_add (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻�
         polar_smul_right, hc'c, hc'e, hu₂c'] at h0
       simpa using h0
     subst hb
-    rcases zmod2_cases d with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
     · apply hspan
       rw [hza, zero_smul, zero_smul, add_zero, add_zero]
       exact smul_mem _ _ (mem_span_singleton_self _)
@@ -114,7 +117,7 @@ theorem false_of_eq_add (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻�
   have hψ₂v : ψ₂ (h + u₂) = 1 := by rw [map_add, hψ₂1, hψ₂u, add_zero]
   have hψ₁v : ψ₁ (h + u₂) = 1 := by rw [map_add, hψ₁ h hhT, hψ₁1, zero_add]
   have hx₂v : (x₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) (h + u₂) = h := by
-    rw [hx₂w _ hv, hψ₂v, one_smul, add_assoc, self_add_self, add_zero]
+    rw [hx₂w _ hv, hψ₂v, one_smul, add_assoc, f2_add_self, add_zero]
   have hx₂h : (x₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) h = h + u₂ := by
     rw [hx₂w h hhH.1, hψ₂1, one_smul]
   have hfv : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) (h + u₂) = h := by

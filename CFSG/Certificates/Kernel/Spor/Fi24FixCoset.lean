@@ -157,3 +157,19 @@ theorem rel_of_eq {X : Type*} {N : ℕ} (R : ℕ → G) (hcov : ∀ q, ∃ i < N
 end CFSG.KC.Fi24FixC
 
 end
+
+namespace CFSG.StandardType.GGL45TA
+variable {d : ℕ} {k : Type} [Field k]
+
+end CFSG.StandardType.GGL45TA
+
+namespace CFSG.ComponentClassification.CatFC.PSLA6
+
+public theorem det_eq_one_of_perfect {Q : Type*} [Group Q] (hQ : commutator Q = ⊤) {n : ℕ} {K : Type*}
+    [Field K] (f : Q →* GL (Fin n) K) (g : Q) : Matrix.GeneralLinearGroup.det (f g) = 1 := by
+  have h := Group.Abelianization.commutator_le_ker
+    ((Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).comp f)
+  have hg : g ∈ commutator Q := by rw [hQ]; exact Subgroup.mem_top g
+  exact MonoidHom.mem_ker.mp (h hg)
+
+end CFSG.ComponentClassification.CatFC.PSLA6

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootTorusSetting
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -41,20 +43,6 @@ theorem rootTorus_ne_bot {K : Type*} [Field K] [Finite K] {n : ℕ} (hq : 4 ≤ 
   rw [hbot, mem_bot] at hhX
   exact hh.proj_ne_one hhX
 
-private theorem centralizer_ne_top_of_ne_bot' {G : Type*} [Group G] (hG : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) {X : Subgroup G} (hX : X ≠ ⊥) :
-    centralizer (X : Set G) ≠ ⊤ := by
-  intro htop
-  obtain ⟨a, b, hab⟩ := hnonab
-  apply hX
-  rcases hG.eq_bot_or_eq_top_of_normal (center G) with hZ | hZ
-  · rw [eq_bot_iff, ← hZ]
-    intro x hx
-    rw [mem_center_iff]
-    intro g
-    exact (mem_centralizer_iff.mp (htop ▸ mem_top g) x hx).symm
-  · exact absurd (mem_center_iff.mp (hZ ▸ mem_top b) a) hab
-
 end Basic
 
 section Seitz
@@ -90,7 +78,7 @@ theorem neighbour_overgroup_rootTorus_of_not_normal (hset : SeitzSetting G L) {n
       map_eq_bot_iff_of_injective _ e.symm.injective]
     exact rootTorus_ne_bot hq hab
   exact neighbour_overgroup_slm_center (by omega) (Or.inr hf) hcat hset.standardSetting.kProper
-    (centralizer_ne_top_of_ne_bot' hset.standardSetting.simple hset.standardSetting.nonab hXne)
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab hXne)
     htX ht (hDC.trans inf_le_left) hDq
     (lieModel_quotient_center_of_mulEquiv_specialLinear hKc (by omega) φ) hcomp hsyl hstd hnn
 

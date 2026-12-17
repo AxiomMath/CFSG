@@ -8,6 +8,8 @@ import CFSG.GroupTheory.SteinbergBSFixedPointFree
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.Quasithin.Vol2.Ch3E213MKer
 import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -115,7 +117,7 @@ theorem eq_one_of_fixed_inf_of_relIndex_eq_prime [Fact p.Prime] (hp3 : p ≠ 3)
     have hpc : Nat.Coprime p 3 :=
       (Nat.coprime_primes (Fact.out : p.Prime) (by norm_num)).mpr hp3
     exact hpc.symm.pow_right n
-  exact CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+  exact eq_one_of_fixed_displacement
     (W.subgroupOf R) φ 3 hφ3 hcop hfix hdisp
 
 theorem centralizes_of_relIndex_eq_prime [Fact p.Prime] (hp3 : p ≠ 3) (hp : ¬ 3 ∣ p - 1)
@@ -352,7 +354,7 @@ theorem isSolvable_and_pRank_three_self_le_one_of_d2HeisLocalAt {i : TauCeti.CFS
         ((R : Subgroup X) ⊓ Subgroup.centralizer ((R : Subgroup X) : Set X) : Subgroup X) := by
       have h2 : E ≤ Subgroup.normalizer
           (Subgroup.centralizer ((R : Subgroup X) : Set X) : Set X) :=
-        hE.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+        hE.trans (normalizer_le_centralizer_normalizer
           (R : Subgroup X))
       exact (le_inf hE h2).trans Subgroup.inf_normalizer_le_normalizer_inf
     have hcardE := pRank_three_normalizer_le_one (Z := (R : Subgroup X) ⊓

@@ -6,6 +6,9 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310ClCaseQuad
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClData
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClQuad
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Main
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -103,9 +106,9 @@ theorem stroth311Torus_of_theoremX (h34 : Stroth34Statement) (hX : Classify.Theo
   have hdim : 4 ≤ Module.finrank (GaloisField 2 n')
       ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) := by
     obtain ⟨K₁, _, _, hK₁, m₁, hm₁, φ₁, -, -, hsec⟩ := hSymp
-    have hcardV := card_eq_of_sectionAct (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+    have hcardV := card_eq_of_sectionAct (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
       hsec
-    have hcardM := M₀.card_eq (hc.Vt_le_Q t) (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B)
+    have hcardM := M₀.card_eq (hc.Vt_le_Q t) (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B)
       (t := t))
     have hfin : Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) =
         Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) :=
@@ -136,7 +139,7 @@ theorem stroth311Torus_of_theoremX (h34 : Stroth34Statement) (hX : Classify.Theo
     exact he0 (D.nondeg.1 e fun y => by_contra fun hy => hcon ⟨y, hy⟩)
   obtain ⟨f, hef⟩ : ∃ f, D.F e f = 1 :=
     ⟨(D.F e f₀)⁻¹ • f₀, by rw [map_smul, smul_eq_mul]; exact inv_mul_cancel₀ hf₀⟩
-  obtain ⟨a, ha0, ha1⟩ := exists_ne_zero_one_of_four_le_card hq4
+  obtain ⟨a, ha0, ha1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   rcases hX (GaloisField 2 n') ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) D.F hq4 D.nondeg D.alt
       hdim D.ρ.range hH P hP0 hPspan hPful hPgen with hsp | ⟨Qf, hQf, hΩ⟩
   · obtain ⟨τb, hiso, hτe, hfree⟩ := Classify.exists_torus_symp D.nondeg D.alt hef ha0 ha1
@@ -167,7 +170,7 @@ theorem stroth311Torus_of_theoremX (h34 : Stroth34Statement) (hX : Classify.Theo
       exact hef
     have hQf' : Qf (f + Qf f • e) = 0 := by
       rw [Classify.qf_add hQf, Classify.qf_smul, hQe, map_smul, smul_eq_mul, hfe]
-      linear_combination (Qf f) * (Classify.two_eq_zero_K (K := GaloisField 2 n'))
+      linear_combination (Qf f) * (Smith81.seg_two (K := GaloisField 2 n'))
     have hef' : Qf.polarBilin e (f + Qf f • e) = 1 := by
       rw [hQf, map_add, map_smul, hef, Classify.form_self D.alt e]
       simp

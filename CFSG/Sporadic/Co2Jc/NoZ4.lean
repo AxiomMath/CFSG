@@ -1,7 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Jc.NoZ4Coord
-public import Certificates.Certificate719060
+import Certificates.Kernel.Co2Jc.NoZ4
 
 public section
 
@@ -393,7 +393,7 @@ theorem noZ4_Qj (V : Type) [CommGroup V] (ρ : Qj →* MulAut V) (ι : ↥Jc →
     exact congrArg Additive.ofMul (Classical.choose_spec (h3 (jcA (2 ^ i.val))))
   let Φ : (Fin 10 → ZMod 4) ≃ₗ[ZMod 4] Additive V := phiEquiv hι h1 h2 hv
   have hΦ : ∀ x, Φ x = phi v x := fun _ => rfl
-  have hOK : noZ4OK = true := Certificates.certificate719060
+  have hOK : noZ4OK = true := CertificateChecks.KernelCo2Jc.noZ4_ok
   have hTab : ∀ k : Fin 3, ∀ i : Fin 10,
       (CFSG.Sporadic.Co2Smith.Native.glNJTab[k.val]!)[i.val]! < 1024 := by
     have h := hOK

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cILift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,27 +14,6 @@ open scoped commutatorElement
 section Join
 
 variable {A : Type} [Group A]
-
-theorem exists_mul_of_mem_sup_of_comm_rl {V U : Subgroup A} (h : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
-    {g : A} (hg : g ∈ V ⊔ U) : ∃ v ∈ V, ∃ u ∈ U, g = v * u := by
-  let P : Subgroup A :=
-    { carrier := {x | ∃ v ∈ V, ∃ u ∈ U, x = v * u}
-      mul_mem' := by
-        rintro _ _ ⟨v, hv, u, hu, rfl⟩ ⟨v', hv', u', hu', rfl⟩
-        refine ⟨v * v', V.mul_mem hv hv', u * u', U.mul_mem hu hu', ?_⟩
-        calc v * u * (v' * u') = v * (u * v') * u' := by group
-          _ = v * (v' * u) * u' := by rw [h u hu v' hv']
-          _ = v * v' * (u * u') := by group
-      one_mem' := ⟨1, V.one_mem, 1, U.one_mem, (one_mul 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨v, hv, u, hu, rfl⟩
-        refine ⟨v⁻¹, V.inv_mem hv, u⁻¹, U.inv_mem hu, ?_⟩
-        have hc : Commute v u := (h u hu v hv).symm
-        rw [mul_inv_rev]
-        exact hc.inv_inv.eq.symm }
-  have hVP : V ≤ P := fun v hv => ⟨v, hv, 1, U.one_mem, (mul_one v).symm⟩
-  have hUP : U ≤ P := fun u hu => ⟨1, V.one_mem, u, hu, (one_mul u).symm⟩
-  exact (sup_le hVP hUP) hg
 
 theorem isPGroup_sup_of_comm {p : ℕ} {V U : Subgroup A} (hV : IsPGroup p ↥V) (hU : IsPGroup p ↥U)
     (h : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) : IsPGroup p ↥(V ⊔ U) := by
@@ -184,7 +165,7 @@ theorem exists_lift_four_cent (hN : Odd (Nat.card N)) {p : ℕ} [Fact p.Prime] (
   refine ⟨V', U', X', hW'2.to_le hV'W', hW'2.to_le hU'W', hX'p, hV'map, hU'map, hX'map, hV'N, hU'N,
     hUV', hX'V', hXU', hUsq', hUc', hcomm'', ?_⟩
   rw [← hU'map]
-  exact (card_map_of_inf_eq_bot N hU'N).symm
+  exact (card_map_mk_of_inf_eq_bot N hU'N).symm
 
 end Lift
 

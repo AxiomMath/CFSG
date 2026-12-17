@@ -91,7 +91,7 @@ theorem e7Label_forall_mem_range_conj_adjointGroup_two
   obtain ⟨y, hy⟩ := h
   refine ⟨e y, ?_⟩
   calc MulAut.conj (e y) = MulAut.congr e (MulAut.conj y) :=
-        (CFSG.mulAut_congr_conj e y).symm
+        (congr_conj_eq e y).symm
     _ = MulAut.congr e ((MulAut.congr e).symm β) := by rw [hy]
     _ = β := MulEquiv.apply_symm_apply _ _
 
@@ -111,20 +111,6 @@ theorem e7Label_eq_of_labelIso_D6 {lab : LargeEvenLabel}
 theorem e7Label_eq_of_labelIso_twD5 {lab : LargeEvenLabel}
     (h : GGLabelIso (⟨.twD, 5, 1⟩ : LargeEvenLabel) lab) :
     lab = ⟨.twD, 5, 1⟩ := by
-  rcases h with h | ⟨h1, -, -, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
-    ⟨h1, -⟩ | ⟨-, h2⟩
-  · exact h.symm
-  · exact absurd h1 (by simp)
-  · exact absurd h1 (by simp)
-  · exact absurd h1 (by simp)
-  · exact absurd h1 (by simp)
-  · exact absurd h1 (by simp)
-  · exact absurd h1 (by simp)
-  · exact absurd h2 (by simp)
-
-theorem e7Label_eq_of_labelIso_twE6 {lab : LargeEvenLabel}
-    (h : GGLabelIso (⟨.twE6, 0, 1⟩ : LargeEvenLabel) lab) :
-    lab = ⟨.twE6, 0, 1⟩ := by
   rcases h with h | ⟨h1, -, -, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
     ⟨h1, -⟩ | ⟨-, h2⟩
   · exact h.symm
@@ -173,7 +159,7 @@ theorem e7Label_exists_conj {X : Type} [Group X] [Finite X] {K J : Subgroup X} {
     have hKqA : Assembly.IsQuasisimple ↥K :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥K).mpr hKq
     have hJeqK : J = K :=
-      CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJcompK
+      QTwo.plh_eq_of_isComponentOf_of_le hJcompK
         ⟨le_rfl, IsSubnormal.refl K, hKqA⟩ hJcompK.1
     exact hJne hJeqK
   let β : MulAut ↥(adjointGroup .E7 (ZMod 2)) := MulAut.congr e α
@@ -247,7 +233,7 @@ theorem e7Label_exists_conj {X : Type} [Group X] [Finite X] {K J : Subgroup X} {
         exact hβy
       rw [hay, MulEquiv.apply_symm_apply]
       exact mul_inv_eq_iff_eq_mul.mpr (hy s (by simp))
-  have hmap := CFSG.isComponentOf_map_mulEquiv e (isComponentOf_iff_open.mp hcompFix)
+  have hmap := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e (isComponentOf_iff_open.mp hcompFix)
   rw [hfixMap] at hmap
   refine ⟨s, ?_, ?_, hact, (isComponentOf_iff_open).mpr hmap⟩
   · have hconj3 : MulAut.conj (s ^ 3) = 1 := by
@@ -354,7 +340,7 @@ theorem e7Label_component_rowIII {X : Type} [Group X] [Finite X] {K J : Subgroup
     rw [hEq] at hrow'
     simp [ggSixRCKLabelRow] at hrow'
   · exfalso
-    have hEq : lab' = ⟨.twE6, 0, 1⟩ := e7Label_eq_of_labelIso_twE6 hiso
+    have hEq : lab' = ⟨.twE6, 0, 1⟩ := ltqE6h_iso_twE6 hiso
     rw [hEq] at hrow'
     simp [ggSixRCKLabelRow] at hrow'
 

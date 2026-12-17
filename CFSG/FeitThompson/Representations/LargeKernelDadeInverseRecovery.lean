@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Representations.DadeAveragingOrthogonalProjection
 import CFSG.FeitThompson.Representations.RegularCharacterDegreeSquareSum
 import CFSG.FeitThompson.Representations.NonprincipalInducedOrthPrincipalInduced
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,20 +28,6 @@ variable {G : Type*} [Group G] [Fintype G] {L : Subgroup G} [Fintype ↥L] {A : 
   {R : G → Subgroup G} {H : Subgroup ↥L} [H.Normal] {ι : Type*} [Finite ι] {ξ : ι → (↥L → ℂ)}
   {τ : charSpanZero (Set.range ξ) →+ virtualChars G}
   {ν : Submodule.span ℤ (Set.range ξ) →+ virtualChars G} {k₀ : ι}
-
-omit [Fintype G] [Finite ι] [H.Normal] [Fintype ↥L] in
-theorem sdiff_eq_of_image_sdiff_eq
-    (hA : A = (fun x : ↥L => (x : G)) '' ((H : Set ↥L) \ {1})) :
-    A = ((H.map L.subtype : Subgroup G) : Set G) \ {1} := by
-  rw [hA, Subgroup.coe_map]
-  ext g
-  simp only [Set.mem_image, Set.mem_sdiff, Set.mem_singleton_iff, SetLike.mem_coe,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨x, ⟨hx, hx1⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, fun h => hx1 (by exact_mod_cast Subtype.ext h)⟩
-  · rintro ⟨⟨x, hx, rfl⟩, hne⟩
-    exact ⟨x, ⟨hx, fun h => hne (by rw [h]; rfl)⟩, rfl⟩
 
 section Main
 
@@ -158,7 +145,7 @@ theorem dadeAverage_coherentImage_eq (ha : dadeBetaCoeff A R H ξ ν k₀ = 0)
     exact_mod_cast (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite).ne'
   have hζS : ξ k₀ ∈ indFam H (Irr ↥H \ {1}) := hS ▸ Set.mem_range_self k₀
   have hζT : ξ k₀ ∈ indFam H (Irr ↥H) := indFam_mono H Set.sdiff_subset hζS
-  set A' := sdiff_eq_of_image_sdiff_eq hA with hA'
+  set A' := eq_sdiff_map_of_eq_image hA with hA'
   set ξ₀ : indFam H (Irr ↥H) := ⟨ξ k₀, hζT⟩ with hξ₀
   have hΨ : (coherentImage ξ ν k₀) ∈ classFun G := by
     rw [coherentImage_apply]

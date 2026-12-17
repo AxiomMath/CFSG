@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafLin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -40,13 +43,13 @@ theorem leaf_J_data [IsSimpleGroup S] (hQ : FixedTwoComponentsQuasisimple S)
     rw [h, orderOf_one] at hct
     omega
   have hJα : J ≤ fixedSubgroup (MulAut.conj t) := by
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJC
   have hJα' : IsPComponent 2 (J.subgroupOf (fixedSubgroup (MulAut.conj t))) := by
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJ
   have hJs : IsSimpleGroup (J ⧸ pPrimeCore 2 J) :=
-    Pump516.isSimpleGroup_of_lieModel_psl (by norm_num) hJm
+    CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hJm
   obtain ⟨hJc, hJZ, ⟨eJ⟩⟩ := fixed_component_data hQ hc2 hc1 hJα hJα' hJs
   exact ⟨hct, hJc, hJZ, lieModel_center_of_fixed eJ hJm⟩
 

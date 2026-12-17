@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate22226
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverBase
 public import CFSG.Sporadic.HeldB.CertPChain
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
+import Certificates.Kernel.CF23L34.HeJGlue
+public import Certificates.Data.GrSLitL34FactsCF23HeCheck
 
 public noncomputable section
 
@@ -28,20 +29,16 @@ structure HjParts : Prop where
   labels : ∀ l ∈ hjLabels, hjLabelOK l = true
 
 theorem hjParts : HjParts := by
-  have h := Certificates.certificate22226
+  have h := CertificateChecks.KernelLC.HeJ.hjFusOK_true
   simp only [hjFusOK, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
 
 section Regs
 
-theorem pRep_pair {a b : Array ℕ} {g : Equiv.Perm (Fin 8330)} (ha : Rep 8330 a g)
-    (hb : Rep 8330 b g⁻¹) : PRep 8330 (a, b) g :=
-  ⟨ha, hb⟩
-
 theorem pRep_heGenPair {k : ℕ} (hk : k < 2) :
     PRep 8330 (heGen k, invCand 8330 (heGen k)) (heGenPerm k) :=
-  pRep_pair (rep_heGen hk) (rep_heGen_inv hk)
+  CertificateChecks.KernelLC.HeJ.pRep_pair (rep_heGen hk) (rep_heGen_inv hk)
 
 theorem regIn_hjGens : RegIn 8330 heP hjGens := by
   intro r hr

@@ -13,26 +13,6 @@ section Uni
 
 variable {A : Type} [Group A] [Finite A]
 
-omit [Finite A] in
-theorem exists_four_le_of_quot {J : Subgroup A} (hZ : center ↥J = ⊥)
-    (hU : ∃ U : Subgroup (↥J ⧸ center ↥J), IVK.IsFourSubgroup U) :
-    ∃ U : Subgroup A, U ≤ J ∧ IVK.IsFourSubgroup U := by
-  obtain ⟨U, hU⟩ := hU
-  let eJ : ↥J ≃* (↥J ⧸ center ↥J) :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  let f : (↥J ⧸ center ↥J) →* A := J.subtype.comp eJ.symm.toMonoidHom
-  have hf : Function.Injective f := J.subtype_injective.comp eJ.symm.injective
-  obtain ⟨hc, hs⟩ := IVK.isFourSubgroup_props hU
-  refine ⟨U.map f, ?_, IVK.isFourSubgroup_of ?_ ?_ ?_⟩
-  · rintro _ ⟨u, -, rfl⟩
-    exact (eJ.symm u).2
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hc a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, hs a ha, map_one]
-  · rw [Subgroup.card_map_of_injective hf]
-    exact hU.2
-
 end Uni
 
 theorem cellAbs_of_uniform {F : (Y : Type) → [Group Y] → Prop}

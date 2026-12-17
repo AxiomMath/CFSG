@@ -72,11 +72,6 @@ theorem evalWord_mem_of_walkOK {G : Type*} [Group G] {H : Subgroup G} {gen : ℕ
     (h : walkOK fx fc fy inv refs F 0 o 0 1 0 w = true) : evalWord gen w ∈ H := by
   simpa [rep_zero] using walk_mem_of_lt htrue w 1 0 hw h Nat.zero_lt_one
 
-theorem generatorCount_eq : Sporadic.m22Presentation.generatorCount = 2 :=
-  Sporadic.m22Presentation_generatorCount
-
-private theorem presentation_eq : SporadicName.M22.presentation = Sporadic.m22Presentation := rfl
-
 noncomputable def aElt : Sporadic.m22Presentation.Group := presLetter _ 0
 
 noncomputable def bElt : Sporadic.m22Presentation.Group := presLetter _ 2
@@ -85,17 +80,17 @@ theorem presLetter_inv {c : ℕ} (hc : c ≤ 4) :
     presLetter Sporadic.m22Presentation.relatorSet
         (invLetter Sporadic.m22Presentation.generatorCount c) =
       (presLetter Sporadic.m22Presentation.relatorSet c)⁻¹ :=
-  presLetter_invLetter _ (by rw [generatorCount_eq]; exact hc)
+  presLetter_invLetter _ (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact hc)
 
 theorem presLetter_one : presLetter Sporadic.m22Presentation.relatorSet 1 = aElt⁻¹ := by
   have h := presLetter_inv (c := 0) (by norm_num)
   rwa [show invLetter Sporadic.m22Presentation.generatorCount 0 = 1 by
-    rw [generatorCount_eq]; rfl] at h
+    rw [TauCeti.Sporadic.m22Presentation_generatorCount]; rfl] at h
 
 theorem presLetter_three : presLetter Sporadic.m22Presentation.relatorSet 3 = bElt⁻¹ := by
   have h := presLetter_inv (c := 2) (by norm_num)
   rwa [show invLetter Sporadic.m22Presentation.generatorCount 2 = 3 by
-    rw [generatorCount_eq]; rfl] at h
+    rw [TauCeti.Sporadic.m22Presentation_generatorCount]; rfl] at h
 
 theorem presLetter_inv_of_le {w : List ℕ} (hw : ∀ c ∈ w, c ≤ 4) :
     ∀ c ∈ w, presLetter Sporadic.m22Presentation.relatorSet
@@ -203,13 +198,13 @@ noncomputable def toNative : Sporadic.m22Presentation.Group →* ↥Blueprint.Na
 theorem toNative_aElt :
     ((toNative aElt : ↥Blueprint.NativeSporadic.M22) : Perm (Fin 22)) = alpha := by
   rw [show aElt = presGen Sporadic.m22Presentation 0 from rfl, toNative,
-    presHom_presGen _ img relators_eval (by rw [generatorCount_eq]; norm_num), img_val]
+    presHom_presGen _ img relators_eval (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; norm_num), img_val]
   rfl
 
 theorem toNative_bElt :
     ((toNative bElt : ↥Blueprint.NativeSporadic.M22) : Perm (Fin 22)) = beta := by
   rw [show bElt = presGen Sporadic.m22Presentation 1 from rfl, toNative,
-    presHom_presGen _ img relators_eval (by rw [generatorCount_eq]; norm_num), img_val]
+    presHom_presGen _ img relators_eval (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; norm_num), img_val]
   rfl
 
 @[expose] def genWord (i : ℕ) : List (ℕ × Bool) :=
@@ -231,7 +226,7 @@ theorem toNative_surjective : Function.Surjective toNative := by
     intro i hi
     refine ⟨wordProd (presGen _) (genWord i), ?_⟩
     rw [toNative, presHom_wordProd _ img relators_eval (genWord i) (by
-      rw [generatorCount_eq]
+      rw [TauCeti.Sporadic.m22Presentation_generatorCount]
       rcases List.mem_pair.mp hi with rfl | rfl <;> decide)]
     exact Subtype.ext (by rw [coe_wordProd]; exact (gen_eq_wordProd i hi).symm)
   intro y
@@ -277,14 +272,14 @@ theorem a_pow_five_mem : aElt ^ 5 ∈ Subgroup.zpowers bElt := by
     (pl := M22Data.PowA.pl) (inv := invLetter Sporadic.m22Presentation.generatorCount)
     (rels := M22Data.PowA.words) (subs := [[2]])
     (fun c hc => presLetter_invLetter _ hc)
-    (by rw [generatorCount_eq]; decide +kernel)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; decide +kernel)
     (evalWord_of_derivedOK (presLetter_eps _)
       (fun c hc => presLetter_invLetter _ (Nat.le_of_lt hc)) relators_evalWord
-      (by rw [codes_relators_eq, generatorCount_eq]; decide +kernel))
+      (by rw [codes_relators_eq, TauCeti.Sporadic.m22Presentation_generatorCount]; decide +kernel))
     bElt_mem_zpowers
-    (by rw [generatorCount_eq]; exact M22Data.PowA.facts_all)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact M22Data.PowA.facts_all)
   have h := evalWord_mem_of_walkOK htrue (w := [0, 0, 0, 0, 0])
-    (presLetter_inv_of_le (by decide)) (by rw [generatorCount_eq]; exact M22Data.PowA.close)
+    (presLetter_inv_of_le (by decide)) (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact M22Data.PowA.close)
   simpa [evalWord, aElt, pow_succ, mul_assoc] using h
 
 theorem a_pow_five : aElt ^ 5 = 1 :=
@@ -319,14 +314,14 @@ theorem abb_pow_five_mem : (aElt * bElt * bElt) ^ 5 ∈ Subgroup.zpowers bElt :=
     (pl := M22Data.PowAbb.pl) (inv := invLetter Sporadic.m22Presentation.generatorCount)
     (rels := M22Data.PowAbb.words) (subs := [[2]])
     (fun c hc => presLetter_invLetter _ hc)
-    (by rw [generatorCount_eq]; decide +kernel)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; decide +kernel)
     (evalWord_of_derivedOK (presLetter_eps _)
       (fun c hc => presLetter_invLetter _ (Nat.le_of_lt hc)) relatorsA_evalWord
-      (by rw [codes_relators_eq, generatorCount_eq]; decide +kernel))
+      (by rw [codes_relators_eq, TauCeti.Sporadic.m22Presentation_generatorCount]; decide +kernel))
     bElt_mem_zpowers
-    (by rw [generatorCount_eq]; exact M22Data.PowAbb.facts_all)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact M22Data.PowAbb.facts_all)
   have h := evalWord_mem_of_walkOK htrue (w := [0, 2, 2, 0, 2, 2, 0, 2, 2, 0, 2, 2, 0, 2, 2])
-    (presLetter_inv_of_le (by decide)) (by rw [generatorCount_eq]; exact M22Data.PowAbb.close)
+    (presLetter_inv_of_le (by decide)) (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact M22Data.PowAbb.close)
   simpa [evalWord, aElt, bElt, pow_succ, mul_assoc] using h
 
 theorem abb_pow_five : (aElt * bElt * bElt) ^ 5 = 1 :=
@@ -358,13 +353,13 @@ theorem index_le :
     (rels := M22Data.words) (subs := [[2]])
     (closure_presLetter _) (fun c hc => presLetter_invLetter _ hc)
     (fun c hc => invLetter_lt hc)
-    (by rw [generatorCount_eq]; decide +kernel)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; decide +kernel)
     (evalWord_of_derivedOK (presLetter_eps _)
       (fun c hc => presLetter_invLetter _ (Nat.le_of_lt hc)) relatorsAbb_evalWord
-      (by rw [codes_relators_eq, generatorCount_eq]; decide +kernel))
+      (by rw [codes_relators_eq, TauCeti.Sporadic.m22Presentation_generatorCount]; decide +kernel))
     bElt_mem_zpowers M22Data.live_zero (by norm_num)
-    (by rw [generatorCount_eq]; exact M22Data.facts_all)
-    (by rw [generatorCount_eq]; exact M22Data.cover_all)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact M22Data.facts_all)
+    (by rw [TauCeti.Sporadic.m22Presentation_generatorCount]; exact M22Data.cover_all)
   rw [M22Data.liveCount_eq] at h
   exact h
 
@@ -377,7 +372,7 @@ theorem tauCeti_finite_card_le :
     Finite SporadicName.M22.Group ∧ Nat.card SporadicName.M22.Group ≤ 443520 := by
   show Finite SporadicName.M22.presentation.Group ∧
     Nat.card SporadicName.M22.presentation.Group ≤ 443520
-  rw [presentation_eq]
+  rw [SporadicName.presentation_M22]
   exact finite_card_le
 
 @[expose] def witnesses0 : List (Fin 22 × List (ℕ × Bool)) :=
@@ -624,7 +619,39 @@ theorem nonempty_mulEquiv :
     Nonempty (↥Blueprint.NativeSporadic.M22 ≃* SporadicName.M22.Group) := by
   obtain ⟨hfin, hcard⟩ := finite_card_le
   show Nonempty (↥Blueprint.NativeSporadic.M22 ≃* SporadicName.M22.presentation.Group)
-  rw [presentation_eq]
+  rw [SporadicName.presentation_M22]
   exact nonempty_mulEquiv_of_surjective toNative toNative_surjective hcard le_card_native
 
 end CFSG.Sporadic.Bridge.M22
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.KS14.card_nativeM22 : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
+  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
+  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
+  have h3 := Nat.card_congr e.toEquiv
+  omega
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem i112d_card_m22 : Nat.card TauCeti.SporadicName.M22.Group = 443520 := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
+  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
+  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
+  rw [Nat.card_congr e.toEquiv] at h2
+  omega
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.CentralOmega
+
+public theorem not_dvd_card_m22 : ¬ 27 ∣ Nat.card Blueprint.NativeSporadic.M22 := by
+  rw [RankThree.PartTwo.KFacts.KS14.card_nativeM22]
+  norm_num
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.CentralOmega

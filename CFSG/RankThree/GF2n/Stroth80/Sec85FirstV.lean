@@ -12,7 +12,6 @@ public section
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-open CFSG.RankThree.GroupTheory.SteinbergBY (isPGroup_inSubgroup_pCore)
 open CFSG.ClassicalGroups.Symplectic
 open scoped commutatorElement Matrix
 
@@ -38,7 +37,7 @@ theorem sec8_comm_V_mem_Z (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {m : 
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hsec : SecHyp (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z :=
-    ⟨sec39_Z_le_Vt, fun x hx y hy => hc.hyp.toHyp79.comm_mem_V (hVQ hx) (hVQ hy),
+    ⟨aux_Z_le_Vt, fun x hx y hy => hc.hyp.toHyp79.comm_mem_V (hVQ hx) (hVQ hy),
       fun x hx => hc.hyp.toHyp79.sq_mem_V (hVQ hx),
       fun r hr y hy => (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hr) y).mp hy,
       fun r hr y hy => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hRM hr)) y).mp hy⟩
@@ -63,7 +62,7 @@ theorem sec8_comm_V1_mem_Z (h310chi : Stroth310ChiStatement) (h53 : Stroth53Stat
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 ha) y).mp hy
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K, iF, iFin, hchar, γ, M₀, hD⟩ := stroth_globalModelData hc.hyp
   have : CharP K 2 := hchar
   have hEfin : Module.Finite K M₀.E := M₀.fin
@@ -160,7 +159,7 @@ theorem sec8_comm_V1_mem_Z (h310chi : Stroth310ChiStatement) (h53 : Stroth53Stat
     exact (M₀.mem_img_iff hZV hu.1).mp h1
   have hSinv : ∀ ρ ∈ Rt M (LB M Q B) t, conjSubgroup ρ S = S := by
     intro ρ hρ
-    refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun u hu => ?_)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun u hu => ?_)
     refine ⟨hQn ρ (hRM hρ) u hu.1, ?_⟩
     obtain ⟨a, ha, hau⟩ := hu.2
     show M₀.π (ρ * u * ρ⁻¹) ∈ Y
@@ -258,7 +257,7 @@ theorem sec8_comm_W1_mem_V1 (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
   have hLCR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t :=
     hc.LB_conj_le_Rt_of_mem ht hrR
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hL2 : ((LB M Q (conjSubgroup r B)).subgroupOf (Rt M (LB M Q B) t)).map φ =
       LspGL m K u' := by
     rw [hc.LB_conj hrM]
@@ -313,13 +312,13 @@ theorem step85FirstV_of_83 (h34 : Stroth34Statement) (h51 : Stroth51Statement)
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
   obtain ⟨k, hxk⟩ : ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
-    obtain ⟨k, hk⟩ := isPGroup_inSubgroup_pCore 2 (NormH0 M Z Z0) ⟨x, hx⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 (NormH0 M Z Z0) ⟨x, hx⟩
     exact ⟨k, congrArg Subtype.val hk⟩
   have hxH : x ∈ H0 M Z := hxK.1
   have hxM : x ∈ M := hxH.1
   obtain ⟨-, hxVt⟩ := sec8_normalizes_of_zt hzt h51 hA hc hs hZ0 hxK
   have hxV : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp hxVt
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxVt
   have hxV₁ : x ∈ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) :=
     sec8Canon_of h34 hRoot G M Q Z B hc n t hs r hr x hxM hxV
   have hxR' : ∀ ρ ∈ Rt M (LB M Q B) t, ρ * x * ρ⁻¹ * x⁻¹ ∈ hc.CN t := fun ρ hρ => by

@@ -41,10 +41,10 @@ theorem exists_rep_A0 (h : IsQSetting q l) (ζ : E) {e : E} (he : q e ∈ Z0) :
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hk
     rcases hk with rfl | rfl | rfl | rfl
     · exact ⟨1, one_mem _, by rw [map_one, ← hke, wordPerm_tg_zero]⟩
-    · exact ⟨_, mem_sup_right (mem_sup_left (mem_zpowers _)), by rw [hq4, hke]⟩
-    · exact ⟨_, mem_sup_left (mem_zpowers _), by rw [hq8, hke]⟩
+    · exact ⟨_, Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)), by rw [hq4, hke]⟩
+    · exact ⟨_, Subgroup.mem_sup_left (mem_zpowers _), by rw [hq8, hke]⟩
     · exact ⟨ilift l (4, 1, 1, 1) * ilift l (8, 1, 0, 0),
-        mul_mem (mem_sup_right (mem_sup_left (mem_zpowers _))) (mem_sup_left (mem_zpowers _)),
+        mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))) (Subgroup.mem_sup_left (mem_zpowers _)),
         by rw [map_mul, hq4, hq8, tg4_mul_tg8, hke]⟩
   obtain ⟨ω, hω, hωe⟩ := hω
   exact ⟨ω, hω, by rw [MonoidHom.mem_ker, map_mul, map_inv, hωe, inv_mul_cancel]⟩
@@ -65,7 +65,7 @@ theorem inv_mem_A0 (h : IsQSetting q l) [Finite E] (hcyc : IsCyclic q.ker)
       _ = ω * ω * (z * z) := by group
   rw [he2, hω2, one_mul] at key
   rw [hez]
-  refine mul_mem hω (mem_sup_right (mem_sup_right ?_))
+  refine mul_mem hω (Subgroup.mem_sup_right (Subgroup.mem_sup_right ?_))
   rcases eq_of_mul_self_ker hcyc h4 hζk hζ1 hζ2 hz key.symm with h' | h'
   · rw [h']
     exact one_mem _

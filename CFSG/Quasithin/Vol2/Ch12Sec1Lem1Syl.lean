@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1FFW
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -13,15 +17,11 @@ open scoped Matrix
 
 namespace Sec1211Ns
 
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem normalizer_le_normalizer_centralizer {G : Type} [Group G] [Finite G] (V : Subgroup G) :
     Subgroup.normalizer (V : Set G) ≤
       Subgroup.normalizer ((Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
   intro m hm
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => Subgroup.mem_centralizer_iff.mpr ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => Subgroup.mem_centralizer_iff.mpr ?_
   intro y hy
   have hy' : m⁻¹ * y * m ∈ V := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hm) y).mp hy
@@ -97,9 +97,9 @@ theorem mem_centralizer_V_of {x : G} (hxM : x ∈ Subgroup.normalizer (L : Set G
 theorem thompsonJ_le (F : Frame S 3) {P : Subgroup G} (hPM : P ≤ Subgroup.normalizer (L : Set G))
     (hPv : P ≤ Subgroup.centralizer ({a₀ * c₀} : Set G)) (hWP : S.W₁ ⊔ S.W₂ ≤ P) :
     thompsonJ P ≤ Subgroup.centralizer ((S.W₁ ⊔ S.W₂ : Subgroup G) : Set G) := by
-  refine GammaExtra.thompsonJ_le fun A hA => ?_
+  refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
   by_contra hAW
-  have hWe : IsElemAbelian 2 (S.W₁ ⊔ S.W₂) := Sec1216Gen.isElemAbelian_of_le S.hVe S.W_le_V
+  have hWe : IsElemAbelian 2 (S.W₁ ⊔ S.W₂) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le S.hVe S.W_le_V
   have h1 := card_le_relIndex_mul_card hWe hWP hA
   rw [card_W F] at h1
   by_cases hA1 : A ≤ Subgroup.normalizer (V₁ : Set G)
@@ -127,19 +127,19 @@ theorem exists_sylow (h331 : Stmt3_3_1) (F : Frame S 3) :
     (Set.singleton_subset_iff.mpr S.v_mem)
   have hQ2 : IsPGroup 2 Q := S.hyp.sylow.1.to_le inf_le_left
   have hQMv : Q ≤ Mv := le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hRM : R ≤ M := hR.1.trans inf_le_left
   have hRH : R ≤ H := hR.1.trans inf_le_right
   have hVMv : V ≤ Mv := le_inf S.hyp.le hVH
   have hVR : V ≤ R := (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVMv
-    (inf_le_left.trans S.le_normalizer) hV2).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hR)
+    (inf_le_left.trans S.le_normalizer) hV2).trans (pCoreOf_le_of_isSylowTwoOf hR)
   have hWR : S.W₁ ⊔ S.W₂ ≤ R := S.W_le_V.trans hVR
   have hJ := S.thompsonJ_le F hRM hRH hWR
-  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow S.hTL
+  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo S.hyp.sylow S.hTL
   have hQsyl : IsSylowTwoOf (T ⊓ (M ⊓ Subgroup.centralizer (V : Set G)))
       (M ⊓ Subgroup.centralizer (V : Set G)) :=
     A4.isSylowTwoOf_inf_normal hTM inf_le_left fun m hm =>
-      Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer hm)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
         (normalizer_le_normalizer_centralizer V (S.le_normalizer hm))
   have hQeq : T ⊓ (M ⊓ Subgroup.centralizer (V : Set G)) = Q := by
     rw [hQ, ← inf_assoc, inf_eq_left.mpr S.hTL]
@@ -170,11 +170,11 @@ theorem exists_sylow (h331 : Stmt3_3_1) (F : Frame S 3) :
     have h2 := hA.2.2 _ (by rw [Subgroup.zpowers_le]; exact hvQ) hZe
     rw [Nat.card_zpowers, S.orderOf_v] at h2
     intro h
-    have hA1 : A = ⊥ := le_bot_iff.mp (h ▸ GammaExtra.le_thompsonJ hA)
+    have hA1 : A = ⊥ := le_bot_iff.mp (h ▸ B6.le_thompsonJ hA)
     rw [hA1, Subgroup.card_bot] at h2
     omega
   have hJ2 : IsPGroup 2 (thompsonJ Q) := hQ2.to_le (GammaExtra.thompsonJ_le_self Q)
-  obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨thompsonJ Q, hJ1, hJ2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (thompsonJ Q : Set G)))
   have hM'M : M' = M :=
     huniq.2 M' ⟨hM', (GammaExtra.normalizer_le_normalizer_thompsonJ Q).trans hNM'⟩

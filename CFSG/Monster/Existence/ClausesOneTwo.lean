@@ -11,35 +11,24 @@ public import Certificates.Certificate1022
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate6025
-public import Certificates.Certificate3024
 public import Certificates.Certificate3027
 public import Certificates.Certificate3053
 public import Certificates.Certificate8955
 public import CFSG.Monster.B.TwoA.Co2Inv.Kernel
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -81,10 +70,6 @@ theorem xfusion_of_census
       exact this
     exact not_isConj_xGriess_tGriess (hxy.trans h'.symm)
 
-theorem natCard_Cgen_eq : Nat.card Cgen = 2 * Nat.card Cbar := by
-  have h2 : Nat.card Zstar = 2 := by rw [Zstar, Nat.card_zpowers, orderOf_tStarC]
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Zstar, h2, mul_comm]
-
 theorem monster_existence_clauses_one_two_of_inputs
     (hcensus : ∀ g : Gmat, orderOf g = 2 → IsConj xGmat g ∨ IsConj tGmat g)
     (hEb : ∀ e ∈ Subgroup.centralizer (FE : Set MGriess) ⊓
@@ -109,7 +94,7 @@ theorem monster_existence_clauses_one_two_of_inputs
   have hNF := mem_Cgen_of_conj_uA hE hH
   obtain ⟨e⟩ := nonempty_DA_equiv_B_of hStroth hNF phiB rank_phiB_uBar_sub_one
   refine monster_existence_clauses_one_two_of hcensus e card_Cbar_eq_card_B ?_
-  rw [hcount, natCard_Cgen_eq, hS]
+  rw [hcount, CFSG.Monster.B.natCard_Cgen, hS]
   norm_num [CFSG.Open.monsterOrder]
 
 end CFSG.Monster.Existence

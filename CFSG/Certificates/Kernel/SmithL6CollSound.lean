@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.SmithL6Coll
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -11,16 +15,6 @@ namespace CFSG.SmithL6.CollK
 
 open CFSG.SmithL6
 open CFSG.SmithE (applyCols)
-
-theorem foldl_xor (P : Nat → Bool) (g : Nat → Nat) (xs : List Nat) (a : Nat) :
-    xs.foldl (fun acc m => if P m then acc ^^^ g m else acc) a =
-      a ^^^ xs.foldl (fun acc m => if P m then acc ^^^ g m else acc) 0 := by
-  induction xs generalizing a with
-  | nil => simp
-  | cons m xs ih =>
-    simp only [List.foldl_cons]
-    rw [ih (if P m then a ^^^ g m else a), ih (if P m then 0 ^^^ g m else 0)]
-    cases h : P m <;> simp [Nat.xor_assoc]
 
 theorem apK_eq (l : List Nat) (x : Nat) : apK l x =
     (List.range l.length).foldl (fun acc m => if x.testBit m then acc ^^^ l.getD m 0 else acc) 0 := by
@@ -32,21 +26,13 @@ theorem apK_eq (l : List Nat) (x : Nat) : apK l x =
         else acc) = (fun acc m => if (x / 2).testBit m then acc ^^^ l.getD m 0 else acc) := by
       funext acc m
       rw [Nat.testBit_succ, List.getD_cons_succ]
-    rw [e, foldl_xor, ← ih, apK, Nat.testBit_zero, List.getD_cons_zero]
+    rw [e, foldl_xor_acc, ← ih, apK, Nat.testBit_zero, List.getD_cons_zero]
     by_cases h : x % 2 = 1 <;> simp [h]
-
-theorem toArray_get (l : List Nat) (m : Nat) : l.toArray[m]! = l.getD m 0 := by
-  rw [List.getElem!_toArray]
-  by_cases hm : m < l.length
-  · rw [getElem!_pos l m hm]
-    simp [List.getD_eq_getElem?_getD, hm]
-  · rw [getElem!_neg l m hm]
-    simp [List.getD_eq_getElem?_getD, show l.length ≤ m by omega]
 
 theorem applyCols_toArray (l : List Nat) (x : Nat) : applyCols l.toArray x = apK l x := by
   rw [apK_eq]
   unfold applyCols
-  simp only [List.size_toArray, toArray_get]
+  simp only [List.size_toArray, arr_get]
 
 theorem apK_zero (l : List Nat) : apK l 0 = 0 := by
   induction l with
@@ -204,7 +190,7 @@ theorem goG_filter (Q R : List Nat → Nat → Bool) (f : List Nat → Bool) (N 
     exact absurd this (by simp)
 
 theorem invK_eq (x : List Nat) : invK x = collInvB x.toArray := by
-  simp only [invK, collInvB, toArray_get, applyCols_toArray]
+  simp only [invK, collInvB, arr_get, applyCols_toArray]
 
 theorem pruneK_of_inv (x : List Nat) (hx : x.length = 9) (hinv : invK x = true) (k : Nat)
     (hk : k < 9) : pruneK (x.take k) (x.getD k 0) = true := by
@@ -380,12 +366,6 @@ theorem tab_append {l : List Nat} (hl : ∀ c ∈ l, c < 512) {p : Nat} (hp : p 
   rw [e, packF_append, packF_map_xor _ p hlt hp]
   simp
 
-theorem any_congr' {l : List Nat} {f g : Nat → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simp [h a (by simp), ih (fun x hx => h x (by simp [hx]))]
-
 theorem flatMap_congr' {l : List Nat} {f g : Nat → List (List Nat)} (h : ∀ x ∈ l, f x = g x) :
     l.flatMap f = l.flatMap g := by
   induction l with
@@ -401,7 +381,7 @@ theorem QT_eq {l : List Nat} (hl : ∀ c ∈ l, c < 512) (p : Nat) :
     QT (collNewPts l.length) l (tab l) l.length p = QK l p := by
   unfold QT QK pruneT pruneK
   simp only [apNT_eq hl]
-  rw [any_congr' (fun s hs => by rw [fld_tab hl (List.mem_range.mp hs)])]
+  rw [any_mem (fun s hs => by rw [fld_tab hl (List.mem_range.mp hs)])]
 
 theorem invT_eq {x : List Nat} (hx : x.length = 9) (hl : ∀ c ∈ x, c < 512) :
     invT x (tab x) = invK x := by
@@ -500,62 +480,6 @@ private theorem testBit_bitsOf {β : Type} (f : β → Bool) :
     rw [Nat.testBit_succ, e, testBit_bitsOf f l t]
     simp
 
-private theorem land_sub_one_two_mul (y : Nat) (hy : y ≠ 0) :
-    (2 * y) &&& (2 * y - 1) = 2 * (y &&& (y - 1)) := by
-  have e : 2 * y - 1 = 2 * (y - 1) + 1 := by omega
-  rw [e]
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_and]
-  cases i with
-  | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-  | succ i =>
-    have h1 : 2 * y / 2 = y := by omega
-    have h2 : (2 * (y - 1) + 1) / 2 = y - 1 := by omega
-    have h3 : 2 * (y &&& (y - 1)) / 2 = (y &&& (y - 1)) := by omega
-    simp only [Nat.testBit_succ, h1, h2, h3, Nat.testBit_and]
-
-private theorem testBit_land_sub_one : ∀ x : Nat, x ≠ 0 →
-    ∃ i₀, x.testBit i₀ = true ∧ ∀ i, (x &&& (x - 1)).testBit i = (x.testBit i && i != i₀) := by
-  intro x
-  induction x using Nat.strong_induction_on with
-  | _ x ih =>
-    intro hx
-    rcases Nat.even_or_odd x with ⟨y, rfl⟩ | ⟨y, rfl⟩
-    · have hy : y ≠ 0 := by omega
-      obtain ⟨j, hj, hjb⟩ := ih y (by omega) hy
-      refine ⟨j + 1, ?_, fun i => ?_⟩
-      · rw [show y + y = 2 * y by omega, Nat.testBit_succ]
-        simpa using hj
-      · rw [show y + y = 2 * y by omega, land_sub_one_two_mul y hy]
-        cases i with
-        | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-        | succ i =>
-          have h1 : 2 * y / 2 = y := by omega
-          have h3 : 2 * (y &&& (y - 1)) / 2 = (y &&& (y - 1)) := by omega
-          simp only [Nat.testBit_succ, h1, h3, hjb i]
-          simp
-    · refine ⟨0, by simp [Nat.testBit_zero], fun i => ?_⟩
-      have e : (2 * y + 1) &&& (2 * y + 1 - 1) = 2 * y := by
-        rw [show 2 * y + 1 - 1 = 2 * y by omega]
-        apply Nat.eq_of_testBit_eq
-        intro i
-        rw [Nat.testBit_and]
-        cases i with
-        | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-        | succ i =>
-          have h1 : (2 * y + 1) / 2 = y := by omega
-          have h2 : 2 * y / 2 = y := by omega
-          simp only [Nat.testBit_succ, h1, h2, Bool.and_self]
-      rw [e]
-      cases i with
-      | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-      | succ i =>
-        have h1 : (2 * y + 1) / 2 = y := by omega
-        have h2 : 2 * y / 2 = y := by omega
-        simp only [Nat.testBit_succ, h1, h2]
-        simp
-
 private theorem length_le_of_atMost : ∀ (k x : Nat), atMost k x = true →
     ∀ l : List Nat, l.Nodup → (∀ i ∈ l, x.testBit i = true) → l.length ≤ k
   | 0, x, h, l, _, hl => by
@@ -647,7 +571,7 @@ private theorem collFixTab_get {a v : Nat} (ha : a < collL.size) (hv : v < 512) 
   rw [collFixTab]
   exact get_map_ofFn collL (fun A w => applyCols A w == w) ha hv
 
-private theorem collCommTab_get {a b : Nat} (ha : a < collL.size) (hb : b < collL.size) :
+public theorem collCommTab_get {a b : Nat} (ha : a < collL.size) (hb : b < collL.size) :
     collCommTab[a]![b]! = collComm collL[a]! collL[b]! := by
   rw [collCommTab]
   exact get_map_map collL collComm ha hb
@@ -657,7 +581,7 @@ private theorem collFixList_get {a : Nat} (ha : a < collL.size) :
   rw [collFixList]
   exact get_toArray_map_range _ (fun a => (List.range 512).filter fun v => collFixTab[a]![v]!) ha
 
-private theorem collCommList_get {a : Nat} (ha : a < collL.size) :
+public theorem collCommList_get {a : Nat} (ha : a < collL.size) :
     collCommList[a]! = (List.range collL.size).filter fun m => collCommTab[a]![m]! := by
   rw [collCommList]
   exact get_toArray_map_range _
@@ -679,7 +603,7 @@ private theorem collMul_toArray {A B : List Nat} (hB : B.length = 9) :
     simp only [Array.getElem_ofFn, List.getElem_toArray, List.getElem_map]
     rw [applyCols_toArray]
     change apK A (B.toArray[m]!) = _
-    rw [toArray_get, List.getD_eq_getElem?_getD,
+    rw [arr_get, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem (by simpa [hB] using h1), Option.getD_some]
 
 private theorem mem_filter_zipIdx {LM : List (List Nat × Nat × Nat × Nat)} {M b : Nat}
@@ -757,7 +681,7 @@ private theorem commT_row {a b : Nat} (ha : rowK LM a = true) (hb : rowK LM b = 
   congr 1
   funext m
   rw [fld_row ha (getD_mem_lt hb2 m), fld_row hb (getD_mem_lt ha2 m), applyCols_toArray,
-    applyCols_toArray, toArray_get, toArray_get]
+    applyCols_toArray, arr_get, arr_get]
 
 private theorem testBit_M (h : ∀ a < LM.length, rowK LM a = true) {a : Nat}
     (ha : a < LM.length) (b : Nat) :

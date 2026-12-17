@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.PtEnum
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.KC.PtEnum
 open CFSG.QuasithinUnique.K1.SporadicPerm
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
-
-theorem mem_submonoid_of_finite [Finite Γ] {S : Set Γ} {x : Γ} (hx : x ∈ Subgroup.closure S) :
-    x ∈ Submonoid.closure S := by
-  let H : Subgroup Γ :=
-    { Submonoid.closure S with
-      inv_mem' := fun {y} hy => by
-        have hc : 0 < Nat.card Γ := Nat.card_pos
-        have e : y⁻¹ = y ^ (Nat.card Γ - 1) := by
-          refine (eq_inv_of_mul_eq_one_left ?_).symm
-          rw [← pow_succ, Nat.sub_add_cancel hc, pow_card_eq_one']
-        rw [e]
-        exact Submonoid.pow_mem _ hy _ }
-  have hle : Subgroup.closure S ≤ H := (Subgroup.closure_le H).2 Submonoid.subset_closure
-  exact hle hx
 
 structure RowsFacts (n : ℕ) (P : List ℕ) (G : List (ℕ → ℕ)) (Ts : Array (List ℕ))
     (par lab cl : Array ℕ) : Prop where

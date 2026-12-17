@@ -203,3 +203,95 @@ public structure OmegaSystem
   Section1.principalCharacter W - ω i j0 - ω i0 j + ω i j
 
 end CFSG.Section3
+
+end
+
+namespace CFSG.Section13
+universe u
+
+public theorem section13_theorem_3_2_map_statement_swap
+    {G : Type u} [Group G] [Finite G]
+    {W W1 W2 : Subgroup G}
+    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
+    (hσ : Section3.theorem_3_2_map_statement W1 W2 W σ) :
+    Section3.theorem_3_2_map_statement W2 W1 W σ := by
+  rcases hσ with ⟨hiso, hvirt, hind, hclass, hprin, hagree, hvanish⟩
+  refine ⟨hiso, hvirt, ?_, hclass, hprin, ?_, ?_⟩
+  · intro α hα
+    exact hind α (by simpa [Section3.cyclicTISet, Set.union_comm] using hα)
+  · intro α hα x hx
+    simpa [Section3.cyclicTISet, Set.union_comm] using hagree α hα x (by
+      simpa [Section3.cyclicTISet, Set.union_comm] using hx)
+  · intro χ hχ hχnot
+    simpa [Section3.VanishesOn, Section3.cyclicTISet, Set.union_comm] using
+      hvanish χ hχ hχnot
+
+end CFSG.Section13
+
+namespace CFSG.Section3
+universe u
+
+public theorem scalarProduct_signed_irreducible_ne_zero_iff
+    {G : Type u} [Group G] [Finite G]
+    {χ ψ : Section1.ClassFunction G}
+    (hχ : IsSignedIrreducibleCharacter χ)
+    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) :
+    Section1.scalarProduct G χ ψ ≠ 0 ↔
+      ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
+  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
+  have hμ_book := Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hμ
+  have hψ_book := Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hψ
+  constructor
+  · intro hsp
+    by_cases hμψ : μ = ψ
+    · exact ⟨ε, hε, by simp [hμψ]⟩
+    · have hzeroμ : Section1.scalarProduct G μ ψ = 0 := by
+        exact Section1.scalarProduct_isBookIrreducible_ne μ ψ hμ_book hψ_book hμψ
+      have hzero :
+          Section1.scalarProduct G (ε • μ) ψ = 0 := by
+        rw [Section1.scalarProduct_smul_left, hzeroμ]
+        simp
+      exact (hsp hzero).elim
+  · rintro ⟨ε', hε', hEq⟩
+    rcases hε' with rfl | rfl
+    · have hself : Section1.scalarProduct G ψ ψ = (1 : ℂ) := by
+        simpa [Section1.IsIrreducibleCharacter] using
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hψ).2
+      have hneq_zero : (ε : ℂ) ≠ 0 := by
+        rcases hε with rfl | rfl <;> norm_num
+      rw [hEq, Section1.scalarProduct_smul_left, hself]
+      norm_num
+    · have hself : Section1.scalarProduct G ψ ψ = (1 : ℂ) := by
+        simpa [Section1.IsIrreducibleCharacter] using
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hψ).2
+      have hneq_zero : (-1 : ℂ) ≠ 0 := by norm_num
+      rw [hEq, Section1.scalarProduct_smul_left, hself]
+      exact mul_ne_zero hneq_zero one_ne_zero
+
+end CFSG.Section3
+
+namespace CFSG.Section4
+universe u
+
+public theorem signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf41
+    {X : Type u} [Group X] [Finite X]
+    {X1 Y1 : Section1.ClassFunction X}
+    (hX1 : Section3.IsSignedIrreducibleCharacter X1)
+    (hY1 : Section3.IsSignedIrreducibleCharacter Y1)
+    (hXY : Section1.scalarProduct X X1 Y1 ≠ 0) :
+    ∃ ε : ℂ, Section1.IsSign ε ∧ X1 = ε • Y1 := by
+  rcases hY1 with ⟨δ, hδ, ψ, hψ, rfl⟩
+  have hXψ : Section1.scalarProduct X X1 ψ ≠ 0 := by
+    intro hzero
+    apply hXY
+    rw [Section1.scalarProduct_smul_right, hzero]
+    simp
+  rcases (Section3.scalarProduct_signed_irreducible_ne_zero_iff hX1 hψ).1 hXψ with
+    ⟨ε, hε, hEq⟩
+  rcases hδ with rfl | rfl
+  · exact ⟨ε, hε, by simpa using hEq⟩
+  · refine ⟨-ε, ?_, ?_⟩
+    · rcases hε with rfl | rfl <;> simp [Section1.IsSign]
+    · simpa [smul_smul] using hEq
+
+end CFSG.Section4

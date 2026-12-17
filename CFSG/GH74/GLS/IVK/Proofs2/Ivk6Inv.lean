@@ -3,6 +3,7 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,37 +12,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 open Subgroup
 
 section Enum
-
-theorem eq_of_card_four {G : Type*} [Group G] {U : Subgroup G} (hU : Nat.card ↥U = 4)
-    {a b c d : G} (ha : a ∈ U) (hb : b ∈ U) (hc : c ∈ U) (hd : d ∈ U) (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) {t : G} (ht : t ∈ U) :
-    t = a ∨ t = b ∨ t = c ∨ t = d := by
-  classical
-  by_contra hcon
-  simp only [not_or] at hcon
-  obtain ⟨hta, htb, htc, htd⟩ := hcon
-  have hta' : a ≠ t := fun h => hta h.symm
-  have htb' : b ≠ t := fun h => htb h.symm
-  have htc' : c ≠ t := fun h => htc h.symm
-  have htd' : d ≠ t := fun h => htd h.symm
-  have hfin : Finite ↥U := Nat.finite_of_card_ne_zero (by rw [hU]; norm_num)
-  have : Fintype ↥U := Fintype.ofFinite ↥U
-  have h4 : ((U : Set G).toFinset).card = 4 := by
-    rw [← hU, Nat.card_eq_fintype_card]
-    exact Set.toFinset_card (U : Set G)
-  have hsub : ({a, b, c, d, t} : Finset G) ⊆ (U : Set G).toFinset := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl <;> simpa
-  have h5 : ({a, b, c, d, t} : Finset G).card = 5 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp [htd']
-    · simp [hcd, htc']
-    · simp [hbc, hbd, htb']
-    · simp [hab, hac, had, hta']
-  have := Finset.card_le_card hsub
-  omega
 
 end Enum
 

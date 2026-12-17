@@ -33,7 +33,7 @@ theorem q1E7Model_holds
     Set.mem_range.mp (hAI u hu)
   have hinjC : Function.Injective
       (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have hgne : g ≠ 1 := fun h => hu1 (by rw [h, map_one])
   have hgp : g ^ p = 1 := by
@@ -103,7 +103,7 @@ theorem q1E7Model_holds
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E7 a}) := by
     have hJopen : CFSG.Open.IsComponentOf J (ggAutFixedSubgroup (MulAut.conj g)) :=
       CFSG.Assembly.isComponentOf_iff_open.mp hJ
-    have hmap := CFSG.LieType.SemisimpleCentralizers.Held.isComponentOf_map_of_injective
+    have hmap := TableCRes.isComponentOf_map_injective
       ι hinj hJopen
     rw [hfixmap] at hmap
     exact CFSG.Assembly.isComponentOf_iff_open.mpr hmap

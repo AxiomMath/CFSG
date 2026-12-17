@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.KFact2d.StarFacts
 public import CFSG.Quasithin.Background.Harris.KFact2d.TwoElt
 public import CFSG.Quasithin.Background.Harris.KFact2d.CaseI
 public import CFSG.Quasithin.Background.Harris.KFact2d.CaseIIBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.Quasithin.Background.Harris.KFact2d
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin E2P B6 CFSG.LieType.BorelTits
 open scoped Pointwise commutatorElement
-
-theorem mem_normalizer_of_mem_centralizer {X : Type} [Group X] {S : Subgroup X} {x : X}
-    (hx : x ∈ Subgroup.centralizer (S : Set X)) : x ∈ Subgroup.normalizer (S : Set X) := by
-  have hc : ∀ z ∈ S, x * z * x⁻¹ = z := fun z hz => by
-    have := Subgroup.mem_centralizer_iff.mp hx z hz
-    rw [← this]
-    group
-  have hc' : ∀ z ∈ S, x⁻¹ * z * x = z := fun z hz => by
-    have := Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ hx) z hz
-    rw [← this]
-    simp [mul_assoc]
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun h => by rw [hc y h]; exact h, fun h => ?_⟩
-  have := hc' _ h
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rw [e] at this
-  exact this.symm ▸ h
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -50,11 +33,11 @@ theorem stepZero (hF1 : F1Stmt) {T N K K0 V : Subgroup G} (hmp : MinParabolic K 
   have hQJ : pCoreOf 2 K ≤ kerIn N K := Q_le_J hK0 hker
   have hodd := odd_of_J hker hJK
   have hJD : kerIn N K ≤ K0 ⊔ pCoreOf 2 K := fun x hx => ((hker x).mp hx).1
-  have hTs : E2.star N K T ≤ E2.star N K N := star_mono hmp.le
+  have hTs : E2.star N K T ≤ E2.star N K N := E2.E22N.plumb_star_mono hmp.le
   set S : Subgroup (E2.StarQuot N K) := E2.star N K T ⊓ E2.star N K K0 with hSdef
   have hSyl : IsSylowTwoOf S (E2.star N K K0) := isSylowTwoOf_star_inf hmp hK0
   have hL : IsL3U3 p ↥(E2.star N K K0) := hX.2.2.2.1.imp id fun h => ⟨h.1, h.2.1⟩
-  have hVS : E2.star N K V ≤ S := le_inf (star_mono hVT) hVKs
+  have hVS : E2.star N K V ≤ S := le_inf (E2.E22N.plumb_star_mono hVT) hVKs
   have hSn : S ≤ Subgroup.normalizer (E2.star N K V : Set (E2.StarQuot N K)) :=
     inf_le_left.trans (Ch3E213M.OS.star_le_normalizer hTV)
   have hZ : E2.star N K V ≤ zOf S :=
@@ -89,7 +72,7 @@ theorem stepZero (hF1 : F1Stmt) {T N K K0 V : Subgroup G} (hmp : MinParabolic K 
       rw [star_inf_M K0] at hmem
       have hmem' : starMap N K ⟨k0, hk0K⟩ ∈ E2.star N K N ⊓ E2.star N K K0 := hmem
       rw [hX.2.2.2.2] at hmem'
-      exact mem_normalizer_of_mem_centralizer hmem'.2
+      exact sec32d_mem_normalizer_of_centralizer hmem'.2
     · have htT : starMap N K ⟨t, htK⟩ ∈ E2.star N K T :=
         ⟨⟨t, htK⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
       apply normalizer_le_normalizer_zOf

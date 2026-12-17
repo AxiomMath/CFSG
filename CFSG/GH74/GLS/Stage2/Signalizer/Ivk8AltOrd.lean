@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltY
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltPerm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Abs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -82,7 +85,7 @@ theorem alt7_false (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J)
   rw [card_mulAut_of_alt 7 (by norm_num) (by norm_num) e,
     show (Nat.factorial 7).factorization 2 = 4 by
       rw [show Nat.factorial 7 = 2 ^ 4 * 315 by decide]
-      exact factorization_two_pow_mul_odd 4 315 (by norm_num),
+      exact factorization_two_pow_mul 4 315 (by norm_num),
     hfr.card] at hle
   have := Nat.mul_le_mul_right (2 ^ 4) hzc
   omega
@@ -92,12 +95,6 @@ end Alt7
 section Alt11
 
 variable {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup A}
-
-theorem pRank_two_subgroup_le {X : Type} [Group X] [Finite X] (F : Subgroup X) :
-    pRank 2 ↥F ≤ pRank 2 X := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
-  exact (SectionRank.pRank_le_map one_lt_two F.subtype F.subtype_injective ⊤).trans
-    (SectionRank.pRank_mono one_lt_two le_top)
 
 theorem alt11_false_of_ker_bot (hfr : AFrame A zb Sb Vb) {J : Subgroup A} [Group.IsPerfect ↥J]
     (hsw : Sb ≤ normalizer (J : Set A)) (hC : Sb ⊓ centralizer (J : Set A) = ⊥)
@@ -118,7 +115,7 @@ theorem alt11_false_of_ker_bot (hfr : AFrame A zb Sb Vb) {J : Subgroup A} [Group
     exact Nat.card_congr e1.toEquiv.symm
   have h5 : 5 ≤ pRank 2 ↥Θ.range := five_le_pRank_of_sylow_perm_eleven (by rw [hcard])
   have h6 : pRank 2 ↥Sb = pRank 2 ↥Θ.range := CFSG.GH74.GLS.IVK.Lifted.pRank_two_congr e1
-  have h7 : pRank 2 ↥Sb ≤ pRank 2 A := pRank_two_subgroup_le Sb
+  have h7 : pRank 2 ↥Sb ≤ pRank 2 A := pRank_le_top' Sb
   have := hfr.rank_hi
   omega
 
@@ -143,13 +140,13 @@ theorem alt11_eq_top (hfr : AFrame A zb Sb Vb) {J : Subgroup A} (hJ : IsComponen
     rw [hfr.card, Subgroup.card_top] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hvr : r.factorization 2 = 7 := by
-    rw [hmul, Nat.factorization_mul (by norm_num) hr0, Finsupp.add_apply,
+    rw [hmul, Nat.factorization_mul (by norm_num) hr0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at hv
     omega
   have hne : r ≠ Nat.factorial 11 := by
     intro h
     rw [h, show Nat.factorial 11 = 2 ^ 8 * 155925 by decide,
-      factorization_two_pow_mul_odd 8 155925 (by norm_num)] at hvr
+      factorization_two_pow_mul 8 155925 (by norm_num)] at hvr
     omega
   obtain ⟨k, hk⟩ := hdvd
   have hk2 : 2 ≤ k := by
@@ -163,7 +160,7 @@ theorem alt11_eq_top (hfr : AFrame A zb Sb Vb) {J : Subgroup A} (hJ : IsComponen
     nlinarith
   have hJcard : Nat.card ↥J = Nat.factorial 11 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥J), hZ,
-      Nat.card_congr e.toEquiv, card_alt_fin (by norm_num)]
+      Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
     exact Nat.div_mul_cancel (by decide)
   exact Subgroup.eq_top_of_card_eq J (le_antisymm (Subgroup.card_le_card_group J)
     (hJcard ▸ hA))

@@ -99,7 +99,7 @@ theorem config_of_z4star [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
         rw [centerAt_eq_Z hD hz hF2, coreAt_eq_Fz hF2]
         constructor
         · intro h
-          exact z1_mem_F hD hz hF2 (fun x hx => h (mem_conjugate_iff.mpr (by
+          exact z1_mem_F hD hz hF2 (fun x hx => h (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by
             rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
             exact hx)))
         · intro hz1
@@ -107,7 +107,7 @@ theorem config_of_z4star [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
             mem_centralizer_iff.mpr (fun k hk => Z_comm_F hD hk hz1)
           intro y hy
           have h1 := conjugate_le_H_of_comm hD hz hcomm (g * y * g⁻¹)
-            (mem_conjugate_iff.mp hy)
+            (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)
           rw [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h1
           exact h1
       mem_core_of_centralizes := fun g hg => by

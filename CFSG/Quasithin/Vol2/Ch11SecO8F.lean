@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO8E
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,7 +65,7 @@ theorem not_outer_two {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 Hs) (hn2 :
     exact ord3_ne_one h'
   have ht1 : t ≠ 1 := fun h => htK (h ▸ Ks.one_mem)
   have hut : ∀ w, u w = w ↔ t w = w := fun w => by
-    rw [← mem_fixV_zpowers, ← mem_fixV_zpowers, fixV_zpowers_eq hA h4 huA hu1,
+    rw [← Ch10.SecB.KL7.mem_fixV_zp, ← Ch10.SecB.KL7.mem_fixV_zp, fixV_zpowers_eq hA h4 huA hu1,
       fixV_zpowers_eq hA h4 htA ht1]
   set v := (k : MulAut W) * u * (k : MulAut W)⁻¹ with hv
   have hvt : ∀ w, v w = w ↔ t w = w := fix_conj_iff hkt hut
@@ -124,7 +126,7 @@ theorem not_outer_two {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 Hs) (hn2 :
     exact phi_mem_img hn hF hHN e (Subgroup.subset_closure hzS)
   have hne : ∀ (z : MulAut W) (hz : z ∈ Ks), z ≠ 1 → e ⟨z, hz⟩ ≠ 1 := fun z hz hz1 h =>
     hz1 (congrArg Subtype.val ((map_eq_one_iff e e.injective).mp h))
-  have h3 := three_le_card (hmem u huK (by simp)) (hmem v hvK (by simp)) (hne u huK hu1)
+  have h3 := three_le_card_of_mem (hmem u huK (by simp)) (hmem v hvK (by simp)) (hne u huK hu1)
     (hne v hvK hv1) (fun h => hvu (congrArg Subtype.val (e.injective h)).symm)
   have : 2 ^ s = 2 := by
     rw [show s = 1 by omega, pow_one]

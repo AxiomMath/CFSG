@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6ThreeG
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization_3
 
 public section
 
@@ -28,7 +29,7 @@ omit hCE hNo hSp in
 theorem finrank_w1v1 :
     finrank (ZMod 2) ↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ) +
       2 * finrank (ZMod 2) (Vone S g t g ((h : G) * g)) = 2 * S.width := by
-  have h1 := S2.finrank_map_add_finrank_inf_ker (Vone S g t g ((h : G) * g)).mkQ
+  have h1 := finrank_map_add_finrank_inf_ker_of (Vone S g t g ((h : G) * g)).mkQ
     (Wone S g t g ((h : G) * g))
   rw [Submodule.ker_mkQ, inf_eq_right.mpr (Vone_le_Wone H C ht ht1 hVQ hh hb)] at h1
   have h2 := finrank_Wone (S := S) (g := g) (t := t) g ((h : G) * g)
@@ -36,10 +37,10 @@ theorem finrank_w1v1 :
   omega
 
 theorem timmesfeld_6_3_three :
-    ∃ ρ : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) →*
+    ∃ ρ : LinearMap.isometryGroup (beta H C ht ht1 hVQ) →*
         (↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ) ≃ₗ[ZMod 2]
           ↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ)),
-      (∀ (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (x : Rbar S g t),
+      (∀ (e : LinearMap.isometryGroup (beta H C ht ht1 hVQ)) (x : Rbar S g t),
         (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x →
         ∀ w (hw : w ∈ Wone S g t g ((h : G) * g)),
           ((ρ e (secMk (Vone S g t g ((h : G) * g)) hw) :

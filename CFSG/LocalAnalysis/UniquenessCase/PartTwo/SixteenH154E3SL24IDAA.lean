@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24IDAAB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24IDAB
 public import CFSG.Milestones.ASVolI.I2Natural
 public import CFSG.Quasithin.H13.VolII16Restrict
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

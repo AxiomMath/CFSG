@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveBridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenW3
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -15,18 +16,9 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem pCoreOf_subgroupOf_map {N M : Subgroup G} (hNM : N ≤ M) :
-    (pCoreOf 2 (N.subgroupOf M)).map M.subtype = pCoreOf 2 N := by
-  set e := Subgroup.subgroupOfEquivOfLe hNM
-  have hcomp : M.subtype.comp (N.subgroupOf M).subtype = N.subtype.comp e.toMonoidHom := by
-    ext x
-    rfl
-  rw [CFSG.Open.pCoreOf, CFSG.Open.pCoreOf, Subgroup.map_map, hcomp, ← Subgroup.map_map,
-    CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e]
-
 theorem pCoreOf_subgroupOf {N M : Subgroup G} (hNM : N ≤ M) :
     pCoreOf 2 (N.subgroupOf M) = (pCoreOf 2 N).subgroupOf M := by
-  rw [← pCoreOf_subgroupOf_map hNM]
+  rw [← StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf hNM]
   exact (Subgroup.comap_map_eq_self_of_injective M.subtype_injective _).symm
 
 theorem hasQuotShape_of_subgroupOf {K H : Subgroup G} (hKH : K ≤ H) {N : Set G} {N' : Set ↥H}
@@ -228,7 +220,7 @@ theorem commute_of_mem_centralizer_of_mem_conjSubgroup (h : Hyp83 V H T) {x y a 
       exact hmem
     exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hc1)
   · have hbx : b ∈ conjSubgroup V x := heq ▸ hbV
-    have hab := (isElemAbelian_conjSubgroup' h.elemAbelian x).1
+    have hab := (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian x).1
     exact congrArg Subtype.val (hab.is_comm.comm (⟨a, haV⟩ : conjSubgroup V x) ⟨b, hbx⟩)
 
 theorem inf_centralizer_eSub_le_pCoreOf (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T) :
@@ -253,7 +245,7 @@ theorem inf_centralizer_eSub_le_pCoreOf (h : Hyp83 V H T) (hKT : H = kGenIn V H 
   have hKN : kGenIn V H ≤ Subgroup.normalizer (conjClosure D H : Set G) := fun k hk =>
     le_normalizer_conjClosure D H (kGenIn_le_H h.le_H hk)
   exact (le_conjClosure D H).trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNK hKN
-    (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hN))
+    (G92.isPGroup_two_of_elem hN))
 
 theorem inf_centralizer_eSub_eq (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T) :
     V ⊓ Subgroup.centralizer (eSub V H T : Set G) = V ⊓ pCoreOf 2 (kGenIn V H) :=
@@ -302,7 +294,7 @@ theorem comm_mem_pCoreOf_of_mem_centerPre (h : Hyp83 V H T) (hKT : H = kGenIn V 
   have hcC : k * u * k⁻¹ * u⁻¹ ∈ Subgroup.centralizer (eSub V H T : Set G) := hkc u huK
   have hcz := h.comm_mem_pCoreOf_of_mem_inf_centralizer hKT hcC
   have hu2 : u * u = 1 := by
-    have := (isElemAbelian_conjSubgroup' h.elemAbelian m).2 u hu
+    have := (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian m).2 u hu
     simpa [pow_two] using this
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have hcomm : u * (k * u * k⁻¹ * u⁻¹) * u⁻¹ * (k * u * k⁻¹ * u⁻¹)⁻¹ ∈
@@ -349,7 +341,7 @@ theorem card_barSub_eq_two_pow_rankBarV (h : Hyp83 V H T) (hKT : H = kGenIn V H 
   rw [card_barSub_eq_relIndex_of_isBarMap (le_kGenIn_self V H)
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _) hφ]
   unfold rankBarV
-  rw [← E3.relIndex_eq_two_pow (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian h.elemAbelian),
+  rw [← E3.relIndex_eq_two_pow (G92.isPGroup_two_of_elem h.elemAbelian),
     h.inf_centralizer_eSub_eq hKT, inf_comm, Subgroup.inf_relIndex_right]
 
 theorem kBarCenterShape_of_ambient (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T)
@@ -369,5 +361,35 @@ theorem kBarCenterShape_of_ambient (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T
   exact hasQuotShape_centerPre_pCoreOf_of_subgroupOf (kGenIn_le_H h.le_H) hP
 
 end Hyp83
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} {H : Subgroup G} {T : Subgroup G}
+
+public theorem w85g_gap5_commutator_mem {V H T : Subgroup G} (h83 : Hyp83 V H T) {h : G}
+    (hh : h ∈ H) {c : G} (hc : c ∈ conjSubgroup V h) {e : G} (he : e ∈ eSub V H T) :
+    e * c * e⁻¹ * c⁻¹ ∈ eSub V H T ∧ e * c * e⁻¹ * c⁻¹ ∈ conjSubgroup V h := by
+  have heC : e ∈ Subgroup.centralizer (eSub V H T : Set G) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro a ha
+    exact congrArg Subtype.val (h83.isMulCommutative_eSub.is_comm.comm ⟨a, ha⟩ ⟨e, he⟩)
+  have hN : e ∈ Subgroup.normalizer (conjSubgroup V h : Set G) :=
+    h83.mem_normalizer_conjSubgroup_of_mem_centralizer hh heC
+  have h1 : e * c * e⁻¹ ∈ conjSubgroup V h := (Subgroup.mem_normalizer_iff.1 hN c).1 hc
+  have hcH : c ∈ H := by
+    have h2 : h * c * h⁻¹ ∈ V := mem_conjSubgroup_iff.1 hc
+    have h3 : h⁻¹ * (h * c * h⁻¹) * h ∈ H :=
+      H.mul_mem (H.mul_mem (H.inv_mem hh) (h83.le_H h2)) hh
+    rwa [show h⁻¹ * (h * c * h⁻¹) * h = c by group] at h3
+  have hE := (Subgroup.normal_subgroupOf_iff h83.eSub_le_H).mp h83.eSub_subgroupOf_normal
+  have h4 : c * e⁻¹ * c⁻¹ ∈ eSub V H T := hE e⁻¹ c ((eSub V H T).inv_mem he) hcH
+  refine ⟨?_, (conjSubgroup V h).mul_mem h1 ((conjSubgroup V h).inv_mem hc)⟩
+  simpa [mul_assoc] using (eSub V H T).mul_mem he h4
 
 end CFSG.LocalAnalysis.WeakClosure81

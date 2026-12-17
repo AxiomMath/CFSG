@@ -118,11 +118,6 @@ theorem eq_one {c : List ℕ} {X : ℕ} (hc : canon6 c = true ∧ pk c = X) :
     (c == one6) = Nat.beq X ONE := by
   rw [beq_pk hc.1 canon6_one6, hc.2, pk_one6]
 
-theorem comm_pk {a b : List ℕ} {A B : ℕ} (ha : canon6 a = true ∧ pk a = A)
-    (hb : canon6 b = true ∧ pk b = B) : commutes6 a b = Nat.beq (MULF A B) (MULF B A) := by
-  unfold commutes6
-  rw [beq_pk (mulE ha hb).1 (mulE hb ha).1, (mulE ha hb).2, (mulE hb ha).2]
-
 theorem pairs_part : pairsChk899111 = true := by
   unfold pairsChk899111
   exact all_pairs (by decide +kernel)

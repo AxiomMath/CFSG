@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.CfgISimple
 public import CFSG.RankThree.PartTwo.Sec12.Hering129SPSpor
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.RuKFact
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -36,7 +39,7 @@ theorem a6Row_of_elem
   have : IsSimpleGroup S := (MulEquiv.isSimpleGroup_congr e).2 inferInstance
   have hcS : Nat.card S = sporOrd s := (Nat.card_congr e.toEquiv).trans (hOrd s)
   have hncS : ∃ a c : S, a * c ≠ c * a := by
-    refine CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ?_
+    refine RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ?_
     rw [hcS]
     intro hp
     obtain ⟨h2, h2lt⟩ := two_dvd_sporOrd s
@@ -106,7 +109,7 @@ theorem a6Row_Co1
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) : A6Row .Co1 := by
   refine a6Row_of_cardRow hB ?_
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   have hC := CFSG.HardMathSupport.Dickson.I271.TabCo1.tabCo1_centShapeRk_three_good
     (Good := fun T _ => Nat.card T ≠ 360)
     (fun T T' _ _ e h hc => h ((Nat.card_congr e.toEquiv).trans hc))
@@ -117,7 +120,7 @@ theorem a6Row_Co1
       norm_num at hc)
     (by
       show Nat.card ↥(alternatingGroup (Fin 9)) ≠ 360
-      rw [CFSG.HardMathSupport.Dickson.I271.TabCo1.card_alt_nine]
+      rw [card_alt9]
       norm_num)
     (fun _ _ hc _ => by
       show _ ≠ 360
@@ -242,7 +245,7 @@ theorem a6Row_Ru
   have hc : Nat.card ↥ruP = 145926144000 :=
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
   have hnc : ∃ a c : ↥ruP, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num)
   have b : ↥ruP ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group := e.symm.trans (hbr .Ru).some
   refine a6Row_of_model hB hOut b hnc fun x hx => ?_
   have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
@@ -258,7 +261,7 @@ theorem a6Row_Ru
 
 theorem factorization_three_27
     {m : ℕ} (hm : ¬ 3 ∣ m) (hm0 : m ≠ 0) : (3 ^ 3 * m).factorization 3 = 3 := by
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply, Nat.Prime.factorization_pow
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply, Nat.Prime.factorization_pow
     Nat.prime_three, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem exists_sylow_of_factorization
@@ -307,7 +310,7 @@ theorem isQuasisimple_of_tripleCover
   have hc : Nat.card (X ⧸ Subgroup.center X) = 360 := by
     rw [Nat.card_congr φ.toEquiv, nat_card_alternatingGroup, Nat.card_fin]; decide
   refine ⟨hperf, hs, ?_⟩
-  exact CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num)
+  exact RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num)
 
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.B3S3 in
 theorem a6Row_J2 (hB : LieOrderBridge)
@@ -327,7 +330,7 @@ theorem a6Row_J2 (hB : LieOrderBridge)
   have hs : IsSimpleGroup ↥P := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J2.isSimpleGroup_J2 e.symm
   have hord : j2S3Data.ord = 604800 := rfl
   have hnc : ∃ a c : ↥P, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP, hord]; norm_num)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP, hord]; norm_num)
   have hcases : ∀ c < j2S3Data.cases.size,
       j2S3Data.cases[c]!.card = 1080 ∨ j2S3Data.cases[c]!.card = 36 := by decide +kernel
   refine a6Row_of_model hB hOut b hnc fun x hx => ?_
@@ -357,7 +360,7 @@ theorem i1430SporS_of_BM
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   obtain ⟨hM11, hJ1, hM22, hM23, hHS⟩ := a6Row_small hB hOrd hOut
   obtain ⟨hMcL, hCo3, hCo2, hFi22, hLy, hTh, hFi23, hFi24⟩ := a6Row_cardRows hB hOut hbr
   have hM12 := a6Row_M12 hB hOrd hOut

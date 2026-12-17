@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH3Block
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH3Unit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH3Diag
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.EvenSporadicStandard.M24Std.CResH3
 open Matrix CFSG.RankThree.PartOne.KFSU5 CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K]
-
-theorem eq_one_or_eq_or_eq_sq {ω : K} (hω : IsPrimitiveRoot ω 3) {c : K} (hc : c ^ 3 = 1) :
-    c = 1 ∨ c = ω ∨ c = ω ^ 2 := by
-  have hsum : 1 + ω + ω ^ 2 = 0 := by
-    have := hω.geom_sum_eq_zero (by norm_num : 1 < 3)
-    simpa [Finset.sum_range_succ, add_assoc] using this
-  have hω3 : ω ^ 3 = 1 := hω.pow_eq_one
-  have h : (c - 1) * ((c - ω) * (c - ω ^ 2)) = 0 := by
-    linear_combination hc - (c - 1) * c * hsum + (c - 1) * hω3
-  rcases mul_eq_zero.mp h with h1 | h1
-  · exact Or.inl (sub_eq_zero.mp h1)
-  rcases mul_eq_zero.mp h1 with h2 | h2
-  · exact Or.inr (Or.inl (sub_eq_zero.mp h2))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h2))
 
 theorem card_level_le_three {n : ℕ} (hn : n ≤ 5) {T : Type} [Group T] (hT : commutator T = ⊤)
     (ρ : T →* Matrix (Fin n) (Fin n) K) {w : T} {d : Fin n → K} (hw : ρ w = diagonal d)
@@ -78,7 +65,7 @@ theorem card_level_le_three {n : ℕ} (hn : n ≤ 5) {T : Type} [Group T] (hT : 
   have hnot : ¬ ((level d ω).card = 0 ∧ (level d (ω ^ 2)).card = 0) := by
     rintro ⟨ha, hb⟩
     obtain ⟨i, hi⟩ := hne
-    rcases eq_one_or_eq_or_eq_sq hω (hd3 i) with h1 | h1 | h1
+    rcases mu3_cases hω (hd3 i) with h1 | h1 | h1
     · exact hi h1
     · have : i ∈ level d ω := mem_level.2 h1
       rw [Finset.card_eq_zero] at ha
@@ -89,7 +76,7 @@ theorem card_level_le_three {n : ℕ} (hn : n ≤ 5) {T : Type} [Group T] (hT : 
       rw [hb] at this
       exact absurd this (Finset.notMem_empty i)
   intro c hc
-  rcases eq_one_or_eq_or_eq_sq hω hc with h1 | h1 | h1 <;> rw [h1] <;> omega
+  rcases mu3_cases hω hc with h1 | h1 | h1 <;> rw [h1] <;> omega
 
 theorem false_of_diagonal (h : UnitaryFieldData 2 1 K) {n : ℕ} (hn : n ≤ 5) {T : Type} [Group T]
     (hT : commutator T = ⊤) (ρ : T →* Matrix (Fin n) (Fin n) K) (hρ : Function.Injective ρ)
@@ -97,7 +84,7 @@ theorem false_of_diagonal (h : UnitaryFieldData 2 1 K) {n : ℕ} (hn : n ≤ 5) 
     (hw : ρ w = diagonal d) (hw3 : orderOf w = 3) (hwc : ∀ t, t * w = w * t)
     (hx5 : orderOf x = 5) : False := by
   classical
-  obtain ⟨ω, hω⟩ := exists_primitiveRoot_three h
+  obtain ⟨ω, hω⟩ := StandardType.ggK1As_exists_primitiveRoot h
   have hw3' : w ^ 3 = 1 := hw3 ▸ pow_orderOf_eq_one w
   have hx5' : x ^ 5 = 1 := hx5 ▸ pow_orderOf_eq_one x
   have hcomm : ∀ t, ρ t * diagonal d = diagonal d * ρ t := fun t => by

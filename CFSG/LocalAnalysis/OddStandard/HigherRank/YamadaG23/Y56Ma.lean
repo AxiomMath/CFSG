@@ -13,15 +13,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y56_phi_one_aux {c : Ctx5 G L} : f3phi c.s 1 = 1 := by
-  unfold f3phi
-  group
-
 private theorem y56_phi_inv_aux {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {y : G}
     (hy : y ∈ e4Y c.s) : f3phi c.s y⁻¹ = (f3phi c.s y)⁻¹ := by
   have hmul := y56_phi_mul hH y hy y⁻¹ ((e4Y c.s).inv_mem hy)
   have h : f3phi c.s y * f3phi c.s y⁻¹ = 1 := by
-    rw [← hmul, mul_inv_cancel, y56_phi_one_aux]
+    rw [← hmul, mul_inv_cancel, y54_phi_one_aux]
   exact eq_inv_of_mul_eq_one_right h
 
 theorem y56_M_normal {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {M : Subgroup G}
@@ -130,7 +126,7 @@ theorem y56_M_comm_eq {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {M : Subgroup G}
         exact Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hmM hbN)
       · rw [y56_phi_commutator hH hM hmM hbN, hmφ]
     · refine ⟨1, K'.one_mem, ?_⟩
-      exact y56_phi_one_aux
+      exact y54_phi_one_aux
     · intro x y hx hy ihx ihy
       obtain ⟨k₁, hk₁, hk₁φ⟩ := ihx
       obtain ⟨k₂, hk₂, hk₂φ⟩ := ihy

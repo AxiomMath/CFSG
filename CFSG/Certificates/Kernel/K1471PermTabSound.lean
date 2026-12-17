@@ -2,7 +2,9 @@ module
 
 public import Certificates.Data.Kernel.K1471PermTab
 public import Mathlib.Algebra.Group.Commutator
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.SetLike

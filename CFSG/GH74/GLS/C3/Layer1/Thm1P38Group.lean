@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P38Facts
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,38 +49,6 @@ theorem card_le_sq_fixed {A : Type} [CommGroup A] [Finite A] (hexp : ∀ u : A, 
   rw [h2, hker] at h1
   rw [h1, sq]
   exact Nat.mul_le_mul h3 le_rfl
-
-theorem dihedral_center_le_commutator {n : ℕ} (hn : 4 ∣ n) :
-    center (DihedralGroup n) ≤ ⁅(⊤ : Subgroup (DihedralGroup n)), ⊤⁆ := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two ⟨2 * k, by ring⟩ (by omega), zpowers_le]
-  have h1 : ⁅(DihedralGroup.r 1 : DihedralGroup (4 * k)), (DihedralGroup.sr 0 : DihedralGroup
-      (4 * k))⁆ = DihedralGroup.r 2 := by
-    rw [commutatorElement_def, DihedralGroup.inv_r, DihedralGroup.inv_sr, DihedralGroup.r_mul_sr,
-      DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr]
-    congr 1
-    ring
-  have h2 : DihedralGroup.r (((4 * k / 2 : ℕ)) : ZMod (4 * k)) = DihedralGroup.r 2 ^ k := by
-    rw [DihedralGroup.r_pow, show 4 * k / 2 = 2 * k by omega, Nat.cast_mul, Nat.cast_ofNat]
-  rw [h2, ← h1]
-  exact pow_mem (commutator_mem_commutator (mem_top _) (mem_top _)) k
-
-theorem mem_commutator_of_dihedral {S : Type*} [Group S] {R : Subgroup S} {n : ℕ} (hn : 4 ∣ n)
-    (ρ : R ≃* DihedralGroup n) {c : S} (hc : c ∈ R) (hcZ : ∀ r ∈ R, c * r = r * c) :
-    c ∈ ⁅R, R⁆ := by
-  have hcen : ρ ⟨c, hc⟩ ∈ center (DihedralGroup n) := by
-    rw [mem_center_iff]
-    intro d
-    obtain ⟨d', rfl⟩ := ρ.surjective d
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (hcZ d' d'.2).symm
-  have hmap : Subgroup.map (R.subtype.comp ρ.symm.toMonoidHom)
-      ⁅(⊤ : Subgroup (DihedralGroup n)), ⊤⁆ ≤ ⁅R, R⁆ := by
-    rw [map_commutator]
-    apply commutator_mono <;> rintro _ ⟨x, -, rfl⟩ <;> exact (ρ.symm x).2
-  have := hmap ⟨_, dihedral_center_le_commutator hn hcen, rfl⟩
-  simpa using this
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T V W : Subgroup G} {f z : G}
 
@@ -125,16 +98,16 @@ theorem z_mem_commutator : z ∈ ⁅T ⊓ K, T ⊓ K⁆ := by
     rw [h2]
     have := pow_dvd_pow 2 (show 2 ≤ n - 1 by omega)
     simpa using this
-  exact mem_commutator_of_dihedral h4 ρ E.hzP (fun r hr => (E.hzc r hr.1).symm)
+  exact ComponentClassification.AutL2Facts.mem_commutator_of_dihedral h4 ρ E.hzP (fun r hr => (E.hzc r hr.1).symm)
 
 include D
 
 theorem commutator_J_le : ⁅thompsonJ2 T, thompsonJ2 T⁆ ≤ T ⊓ K := by
   rw [D.ha, Subgroup.commutator_le]
   intro g₁ hg₁ g₂ hg₂
-  obtain ⟨p₁, hp₁, e₁, he₁, rfl⟩ := Thm1P310.exists_mul_of_mem_sup
+  obtain ⟨p₁, hp₁, e₁, he₁, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu w hw => (E.hEP w hw u hu).symm) hg₁
-  obtain ⟨p₂, hp₂, e₂, he₂, rfl⟩ := Thm1P310.exists_mul_of_mem_sup
+  obtain ⟨p₂, hp₂, e₂, he₂, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu w hw => (E.hEP w hw u hu).symm) hg₂
   have h1 : e₁ * p₂ = p₂ * e₁ := E.hEP e₁ he₁ p₂ hp₂
   have h2 : e₂ * p₁⁻¹ = p₁⁻¹ * e₂ := E.hEP e₂ he₂ p₁⁻¹ ((T ⊓ K).inv_mem hp₁)
@@ -208,9 +181,9 @@ theorem card_klein_of_comm {f x : G} (hf2 : orderOf f = 2) (hx2 : orderOf x = 2)
   have hdisj : Disjoint (zpowers f) (zpowers x) := by
     refine Subgroup.disjoint_def.2 ?_
     intro g hgf hgx
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hff hgf with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hff hgf with h1 | h1
     · exact h1
-    · rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hxx hgx with h2 | h2
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hxx hgx with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) hne
   rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnorm hdisj,
@@ -305,7 +278,7 @@ theorem card_A : Nat.card ↥(zpowers z ⊔ zpowers f ⊔ zpowers x) = 8 := by
   have hdisj : Disjoint (zpowers z) (zpowers f ⊔ zpowers x) := by
     refine Subgroup.disjoint_def.2 ?_
     intro g hgz hgfx
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers E.hzz hgz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self E.hzz hgz with h1 | h1
     · exact h1
     · exfalso
       have : z ∈ (T ⊓ K) ⊓ (zpowers f ⊔ zpowers x) := ⟨E.hzP, h1 ▸ hgfx⟩
@@ -445,7 +418,7 @@ theorem not_central_f (hle : Nat.card ↥V ≤ Nat.card ↥T) (hS : IsSylowOf 2 
         (zpowers_le.2 (mem_centralizer_singleton_iff.2 (E.hxc t ht).symm))
     exact (mem_centralizer_singleton_iff.1 (hle' hu)).symm
   have haJ : a ∈ normalizer ((thompsonJ2 T : Subgroup G) : Set G) :=
-    Thm1L3.mem_normalizer_of_conj_le fun j hj => Thm1P39R.conj_mem_thompsonJ2 haN hj
+    mem_normalizer_of_forall_conj_mem fun j hj => Thm1P39R.conj_mem_thompsonJ2 haN hj
   have hnorm : ∀ u ∈ zpowers z ⊔ zpowers f ⊔ zpowers x,
       a * u * a⁻¹ ∈ zpowers z ⊔ zpowers f ⊔ zpowers x := by
     intro u hu
@@ -506,29 +479,6 @@ theorem T_normalizes_P : ∀ t ∈ T, ∀ p ∈ T ⊓ K, t * p * t⁻¹ ∈ T �
 
 end Env37
 
-omit [Finite G] in
-theorem map_conj_eq_iff {P₀ : Subgroup G} {t : G} :
-    P₀.map (MulAut.conj t).toMonoidHom = P₀ ↔ t ∈ normalizer (P₀ : Set G) := by
-  constructor
-  · intro h
-    refine Subgroup.mem_normalizer_iff.2 fun w => ?_
-    constructor
-    · intro hw
-      rw [← h]
-      exact ⟨w, hw, by simp [MulAut.conj_apply]⟩
-    · intro hw
-      rw [← h] at hw
-      obtain ⟨p, hp, hpw⟩ := hw
-      have : p = w := by
-        simpa [MulAut.conj_apply] using hpw
-      rw [← this]
-      exact hp
-  · intro h
-    ext w
-    rw [Thm1P39R.mem_map_conj_iff]
-    have := Subgroup.mem_normalizer_iff.1 ((normalizer (P₀ : Set G)).inv_mem h) w
-    simpa using this.symm
-
 namespace Env37
 
 variable (E : Env37 x y K T V W f z) (D : L37Data x K T f z) {S : Subgroup G} {a : G}
@@ -557,7 +507,7 @@ theorem card_T_eq (hnc : ¬ ∀ t ∈ T, t * f = f * t) :
     Thm1P39R.isDihedralMaxIn_map_conj hP₀ (E.T_normalizes_P t ht)
   have hnormiff : ∀ t ∈ T, t ∈ M ↔ P₀.map (MulAut.conj t).toMonoidHom = P₀ := by
     intro t ht
-    rw [hMeq, map_conj_eq_iff]
+    rw [hMeq, dcm_map_conj_eq_iff]
     exact ⟨fun h => h.2, fun h => ⟨ht, h⟩⟩
   have hcover : ∀ t ∈ T, t ∈ M ∨ t₀⁻¹ * t ∈ M := by
     intro t ht
@@ -659,7 +609,7 @@ theorem a_x_conj (hnc : ¬ ∀ t ∈ T, t * f = f * t) (hS : IsSylowOf 2 S ⊤) 
   have hmem : a * x * a⁻¹ ∈ zpowers x ⊔ zpowers z := by
     rw [← hZ]
     exact Thm1P39R.conj_mem_zCenter haN hxZ
-  rcases Thm1G33.klein_cases E.hx2 E.hzz E.hzx.symm hmem with h | h | h | h
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hzz E.hzx.symm hmem with h | h | h | h
   · exfalso
     have h1 : x = 1 := by
       calc x = a⁻¹ * (a * x * a⁻¹) * a := by group
@@ -693,7 +643,7 @@ theorem normalizer_S_eq (hnc : ¬ ∀ t ∈ T, t * f = f * t) (hS : IsSylowOf 2 
       exact Thm1P39R.conj_mem_zCenter hnN hxZ
     have hnz := E.normalizes_z D n hnN
     have hax := E.a_x_conj D hnc hS hTS haS haN haT ha2
-    rcases Thm1G33.klein_cases E.hx2 E.hzz E.hzx.symm hmem with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hzz E.hzx.symm hmem with h | h | h | h
     · exfalso
       have h1 : x = 1 := by
         calc x = n⁻¹ * (n * x * n⁻¹) * n := by group
@@ -732,7 +682,7 @@ theorem not_normal_P₀ (hle : Nat.card ↥V ≤ Nat.card ↥T) (hS : IsSylowOf 
   apply E.not_central_f D hle hS hTS haS haN haT ha2
   intro t ht
   have htN : t ∈ normalizer (P₀ : Set G) :=
-    Thm1L3.mem_normalizer_of_conj_le fun p hp => hall t ht p hp
+    mem_normalizer_of_forall_conj_mem fun p hp => hall t ht p hp
   have : t ∈ T ⊓ normalizer (P₀ : Set G) := ⟨ht, htN⟩
   rw [← D.hd P₀ hP₀] at this
   exact mem_centralizer_singleton_iff.1 this.2

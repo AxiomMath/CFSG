@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -47,11 +49,11 @@ theorem conj_conj (c : G) : s * (s * c * s) * s = c := by
 theorem le_T : X ⊔ X' ≤ T := sup_le h.XT h.X'T
 
 theorem conj_mem_S {y : G} (hy : y ∈ X ⊔ X') : s * y * s ∈ X ⊔ X' := by
-  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := exists_mul_of_mem_sup_commute h.comm hy
+  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hy
   rw [show s * (q₁ * q₂) * s = (s * q₁ * s) * (s * q₂ * s) by
     calc s * (q₁ * q₂) * s = s * q₁ * (s * s) * q₂ * s := by rw [h.s2]; group
       _ = (s * q₁ * s) * (s * q₂ * s) := by group]
-  exact mul_mem (mem_sup_right (h.sX q₁ hq₁)) (mem_sup_left (h.sX' q₂ hq₂))
+  exact mul_mem (Subgroup.mem_sup_right (h.sX q₁ hq₁)) (Subgroup.mem_sup_left (h.sX' q₂ hq₂))
 
 theorem s_mem_normalizer : s ∈ normalizer ((X ⊔ X' : Subgroup G) : Set G) :=
   mem_normalizer_iff.mpr fun y => ⟨fun hy => by rw [h.s_inv]; exact h.conj_mem_S hy,
@@ -61,7 +63,7 @@ theorem s_mem_normalizer : s ∈ normalizer ((X ⊔ X' : Subgroup G) : Set G) :=
       rwa [h.conj_conj] at h1⟩
 
 theorem x_center {y : G} (hy : y ∈ X ⊔ X') : y * x = x * y := by
-  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := exists_mul_of_mem_sup_commute h.comm hy
+  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hy
   rw [mul_assoc, ← h.comm x h.xX q₂ hq₂, ← mul_assoc, h.xZ q₁ hq₁, mul_assoc]
 
 theorem x'_center {y : G} (hy : y ∈ X ⊔ X') : y * (s * x * s) = s * x * s * y := by
@@ -74,7 +76,7 @@ theorem x'_center {y : G} (hy : y ∈ X ⊔ X') : y * (s * x * s) = s * x * s * 
 
 theorem s_not_mem : s ∉ X ⊔ X' := by
   intro hs
-  obtain ⟨q₁, hq₁, q₂, hq₂, hsq⟩ := exists_mul_of_mem_sup_commute h.comm hs
+  obtain ⟨q₁, hq₁, q₂, hq₂, hsq⟩ := exists_mul_of_mem_sup_of_comm h.comm hs
   have h1 : s * x * s = x := by
     calc s * x * s = s * x * s⁻¹ := by rw [h.s_inv]
       _ = q₁ * (q₂ * x * q₂⁻¹) * q₁⁻¹ := by rw [hsq]; group
@@ -86,17 +88,17 @@ theorem s_not_mem : s ∉ X ⊔ X' := by
 
 theorem X'_eq : X' = conjugate X s := by
   ext c
-  rw [mem_conjugate_iff, h.s_inv]
+  rw [SolAltLit.mem_conjugate_iff_conj, h.s_inv]
   exact ⟨fun hc => h.sX' c hc, fun hc => by
     have h1 := h.sX _ hc
     rwa [h.conj_conj] at h1⟩
 
 theorem card_X' : Nat.card X' = 8 := by
-  rw [h.X'_eq, card_conjugate_eq_card, h.card]
+  rw [h.X'_eq, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, h.card]
 
 theorem card_S : Nat.card ↥(X ⊔ X') = 64 := by
   have h1 := GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer X X'
-    (le_normalizer_of_commute h.comm) (disjoint_iff.mpr h.bot)
+    (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm h.comm) (disjoint_iff.mpr h.bot)
   rw [h1, h.card, h.card_X']
 
 theorem eq_of_mem_center_X' [Finite G] {c : G} (hcX' : c ∈ X')
@@ -123,10 +125,10 @@ theorem eq_of_mem_center_X' [Finite G] {c : G} (hcX' : c ∈ X')
       _ = s * x * s := by rw [h1]
 
 theorem S_le_normalizer_X : X ⊔ X' ≤ normalizer (X : Set G) :=
-  sup_le le_normalizer (le_normalizer_of_commute h.comm)
+  sup_le le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm h.comm)
 
 theorem S_le_normalizer_X' : X ⊔ X' ≤ normalizer (X' : Set G) :=
-  sup_le (le_normalizer_of_commute fun c hc d hd => (h.comm d hd c hc).symm) le_normalizer
+  sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun c hc d hd => (h.comm d hd c hc).symm) le_normalizer
 
 theorem eq_of_mem_zpowers {w : G} (hw : w ∈ zpowers s) : w = 1 ∨ w = s := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw

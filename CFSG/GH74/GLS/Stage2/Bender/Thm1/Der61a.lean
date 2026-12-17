@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,12 +18,12 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem Fpi_le_Fm (σ : Set ℕ) (N : Subgroup G) : Fpi σ N ≤ Fm N :=
-  iSup₂_le fun q _ => Op_le q (Fm N)
+  iSup₂_le fun q _ => Thm2.Op_le' q (Fm N)
 
 theorem le_normalizer_Fpi {σ : Set ℕ} (hσ : ∀ q ∈ σ, q.Prime) (N : Subgroup G) :
     N ≤ normalizer ((Fpi σ N : Subgroup G) : Set G) := by
   intro g hg
-  refine mem_normalizer_of_forall fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hmap : (Fpi σ N).map (MulAut.conj g).toMonoidHom ≤ Fpi σ N := by
     unfold Fpi
     rw [Subgroup.map_iSup]
@@ -31,7 +32,7 @@ theorem le_normalizer_Fpi {σ : Set ℕ} (hσ : ∀ q ∈ σ, q.Prime) (N : Subg
     refine iSup_le fun hq => ?_
     have hn : g ∈ normalizer ((Op q (Fm N) : Subgroup G) : Set G) := by
       rw [Op_Fm_eq (hσ q hq) N]
-      exact le_normalizer_Op q N hg
+      exact Thm2.le_normalizer_Op' q N hg
     have : (Op q (Fm N)).map (MulAut.conj g).toMonoidHom ≤ Op q (Fm N) := by
       rintro _ ⟨y, hy, rfl⟩
       exact (mem_normalizer_iff.mp hn y).mp hy
@@ -97,18 +98,6 @@ theorem commutator_centralizes_of_inverts {z u : G} (hz : z * z = 1) {D : Subgro
       _ = d := by group
   calc (u * z * u⁻¹ * z⁻¹) * d = (u * z * u⁻¹ * z⁻¹) * d * (u * z * u⁻¹ * z⁻¹)⁻¹ * (u * z * u⁻¹ * z⁻¹) := by group
     _ = d * (u * z * u⁻¹ * z⁻¹) := by rw [h3]
-
-omit [Finite G] in
-theorem mem_of_sq_mem {H : Subgroup G} {u : G} {N : ℕ} (hN : Odd N) (hu : u ^ N = 1) (h : u ^ 2 ∈ H) :
-    u ∈ H := by
-  obtain ⟨j, hj⟩ := hN
-  have : (u ^ 2) ^ (j + 1) = u := by
-    rw [← pow_mul]
-    calc u ^ (2 * (j + 1)) = u ^ (2 * j + 1 + 1) := by rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring]
-      _ = u ^ (2 * j + 1) * u := pow_succ _ _
-      _ = u := by rw [← hj, hu, one_mul]
-  rw [← this]
-  exact Subgroup.pow_mem _ h _
 
 end Fpi61
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K159.RowFourType
 import CFSG.RankThree.PartOne.S11d.FormMaschke
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75Lemma31Cases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -26,13 +32,13 @@ theorem comClosure_eq_sup :
   obtain ⟨u, hu, w, hw, rfl⟩ := h.exists_mul (h.comClosure_le hn)
   have huN : u ∈ comClosure V X y := by
     simpa using mul_mem hn (inv_mem (comGrp_le_comClosure hw))
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨huN, (mem_inf.mp hu).2⟩)) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨huN, (mem_inf.mp hu).2⟩)) (Subgroup.mem_sup_right hw)
 
 theorem card_comClosure : Nat.card (comClosure V X y) =
     Nat.card (comClosure V X y ⊓ centralizer ({y} : Set G) : Subgroup G) *
       Nat.card (comGrp V y) := by
   conv_lhs => rw [h.comClosure_eq_sup]
-  refine AS76b.card_sup_eq_mul
+  refine inv_card_sup
     (le_normalizer_of_le h.elem (inf_le_left.trans h.comClosure_le) h.comGrp_le) ?_
   rw [eq_bot_iff, ← h.inf_eq_bot]
   exact inf_le_inf_right _ h.comClosure_inf_le
@@ -69,7 +75,7 @@ theorem onanHyp_comClosure {x₀ : G} (hx₀ : x₀ ∈ X) (hU : conjSub x₀ (f
     have hxU : conjSub x (fixGrp V y) ≠ fixGrp V y := by
       intro h1
       apply hne
-      rw [G2.conjSub_inf, conjSub_comClosure hx, h1]
+      rw [Goldschmidt75.conjSub_inf, conjSub_comClosure hx, h1]
     rw [eq_bot_iff, ← h.ti x hx hxU]
     exact inf_le_inf inf_le_right (conjSub_mono x inf_le_right)
 
@@ -104,7 +110,7 @@ theorem case_one
       rw [← hxN]
       exact conjSub_mono x h.comClosure_inf_le
     exact sup_le_sup_left (centralizer_le fun v hv => h.comClosure_le hv) _ (hN x hx hxU)
-  obtain ⟨hN8, hNU2, -, -⟩ := G211 G (comClosure V X y) X y hON hI' hN'
+  obtain ⟨hN8, hNU2, -, -⟩ := CFSG.Goldschmidt.G211_of G (comClosure V X y) X y hON hI' hN'
   have htr := transitive_of_onanHyp hON hI' hN'
   have hW4 : Nat.card (comGrp V y) = 4 := by
     have := h.card_comClosure
@@ -127,8 +133,8 @@ theorem case_one
     have hmem : xb b * b'.1 * (xb b)⁻¹ ∈ comClosure V X y ⊓ centralizer ({y} : Set G) :=
       mem_inf.mpr ⟨(mem_normalizer_iff.mp (le_normalizer_comClosure (hxbX b)) (b'.1 : G)).mp
         b'.1.2, (mem_inf.mp hb'U).2⟩
-    have h2 := eq_of_card_eq_two hNU2 hmem hb₀
-      (conj_ne_one' fun h3 => b'.2 (Subtype.ext h3)) hb₀1'
+    have h2 := LieType.Multipliers.L34Upper.eq_of_card_two hNU2 hmem hb₀
+      (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one fun h3 => b'.2 (Subtype.ext h3)) hb₀1'
     apply Subtype.ext
     apply Subtype.ext
     rw [← hxb b, ← h2]
@@ -137,7 +143,7 @@ theorem case_one
     (fun b : {b : comClosure V X y // b ≠ 1} => conjSub (xb b) (fixGrp V y)) hti
     (fun b => h.conjSub_le (hxbX b) inf_le_left) (fun b => inf_bot_eq _)
     (c := Nat.card (fixGrp V y)) (fun b => card_conjSub _ _)
-  rw [card_ne_one, card_bot, hN8, h.card_eq, hW4] at hle
+  rw [card_punctured, card_bot, hN8, h.card_eq, hW4] at hle
   have h7 : 7 * (Nat.card (fixGrp V y) - 1) ≤ Nat.card (fixGrp V y) * 4 - 1 := hle
   have hU2 : 2 ≤ Nat.card (fixGrp V y) := (Subgroup.one_lt_card_iff_ne_bot _).mpr h.ne_bot
   have hU2' : Nat.card (fixGrp V y) = 2 := by omega

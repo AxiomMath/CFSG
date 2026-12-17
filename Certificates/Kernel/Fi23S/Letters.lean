@@ -109,7 +109,7 @@ theorem syl_TR : (sylLetters (chainLetters orbLit)).size = 42 ∧
       exact letters_TR.2 _ hz'
   have hW : CFSG.KS.TW.TR 31671 (wordT 31671 (jGen (chainLetters orbLit)) (sylWords ())[l / 2]!)
       (LS (2 * (l / 2))) := by
-    refine tr_congr hw fun x hx => ?_
+    refine CFSG.KC.Co2Eleven.Snd.tr_congr hw fun x hx => ?_
     rw [foldr_LL, ← SW_eq _ (by omega)]
     exact (sylJ_pt hx (by omega)).1.symm
   rw [e]

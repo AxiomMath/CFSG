@@ -12,6 +12,9 @@ import CFSG.Certificates.Kernel.Spor.RawSiftK
 import Mathlib.Data.Finset.Card
 import Mathlib.GroupTheory.Schreier
 import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 namespace CFSG.KS.PEnum
 
@@ -76,7 +79,7 @@ theorem found_indexOf_iff (A : Array Tab) (x : Tab) :
 
 end
 
-theorem lexLtK_iff' {a b c d : Nat} : lexLtK a b c d = true ↔ LexLt a b c d := by
+public theorem lexLtK_iff' {a b c d : Nat} : lexLtK a b c d = true ↔ LexLt a b c d := by
   unfold lexLtK LexLt
   rw [CFSG.KS.Raw.Orb.bIf_eq, CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.blt_dec,
     CFSG.KS.Raw.Orb.beq_dec, CFSG.KS.Raw.Orb.blt_dec]
@@ -84,7 +87,7 @@ theorem lexLtK_iff' {a b c d : Nat} : lexLtK a b c d = true ↔ LexLt a b c d :=
   · simp [h]
   · simp [h]
 
-theorem penumPt_spec {n w m nw k cnt i : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat}
+public theorem penumPt_spec {n w m nw k cnt i : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat}
     (h : penumPtK n w m nw conj G GI k cnt T PL POS SRT SRI i = true) :
     canonK n w m nw (T i) = true ∧
     (i ≠ 0 → parOf PL i < i ∧ labOf PL i < k ∧
@@ -133,51 +136,7 @@ theorem penumPt_spec {n w m nw k cnt i : Nat} {conj : Bool} {G GI T PL POS SRT S
     simp only [hc', ↓reduceIte] at h3
     exact Nat.blt_eq.mp h3
 
-theorem inj_of_sort {cnt : Nat} {T S SI : Nat → Nat}
-    (hS : ∀ i < cnt, S i < cnt ∧ SI (S i) = i ∧ (i + 1 < cnt → T (S i) < T (S (i + 1)))) :
-    ∀ a < cnt, ∀ b < cnt, T a = T b → a = b := by
-  have hmono : ∀ i j, i < j → j < cnt → T (S i) < T (S j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (ih h (by omega)) ((hS j (by omega)).2.2 hj)
-      · subst h
-        exact (hS i (by omega)).2.2 hj
-  have hsurj : ∀ a < cnt, ∃ i < cnt, S i = a := by
-    classical
-    have himg : (Finset.range cnt).image S = Finset.range cnt := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro x hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-        exact Finset.mem_range.2 (hS i (Finset.mem_range.1 hi)).1
-      · rw [Finset.card_image_of_injOn]
-        intro i hi j hj e
-        have h1 := (hS i (Finset.mem_range.1 hi)).2.1
-        have h2 := (hS j (Finset.mem_range.1 hj)).2.1
-        rw [← h1, ← h2]
-        exact congrArg SI e
-    intro a ha
-    have : a ∈ (Finset.range cnt).image S := by rw [himg]; exact Finset.mem_range.2 ha
-    obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-    exact ⟨i, Finset.mem_range.1 hi, e⟩
-  intro a ha b hb e
-  obtain ⟨i, hi, rfl⟩ := hsurj a ha
-  obtain ⟨j, hj, rfl⟩ := hsurj b hb
-  rcases Nat.lt_trichotomy i j with h | h | h
-  · exact absurd e (Nat.ne_of_lt (hmono i j h hj))
-  · rw [h]
-  · exact absurd e.symm (Nat.ne_of_lt (hmono j i h hi))
-
-theorem unpack_inj {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) (h : unpack n w p = unpack n w q) : p = q := by
-  obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts hp
-  obtain ⟨-, -, hq1, -⟩ := CFSG.KS.PF.canon_facts hq
-  refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp1 hq1 fun i hi => ?_
-  rw [← CFSG.KS.Raw.Orb.unpack_get hi, ← CFSG.KS.Raw.Orb.unpack_get hi, h]
-
-theorem replay_of {n w k cnt cap : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat}
+public theorem replay_of {n w k cnt cap : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat}
     {step : Nat → Tab → Tab} {root : Tab} {R : Nat}
     (hstep : ∀ j < k, ∀ t, canonK n w (mask w) (n * w) t = true →
       step j (unpack n w t) = unpack n w (stepK n w (mask w) conj G GI j t))
@@ -201,7 +160,7 @@ theorem replay_of {n w k cnt cap : Nat} {conj : Bool} {G GI T PL POS SRT SRI : N
     rw [Nat.eq_of_beq_eq_true hPL0]
     rfl
   · intro a ha b hb e
-    exact hinjT a ha b hb (unpack_inj (sp a ha).1 (sp b hb).1 e)
+    exact hinjT a ha b hb (KC.L34KSnd.unpack_inj' (sp a ha).1 (sp b hb).1 e)
   · intro i hi0 hi
     obtain ⟨h1, h2, h3, -⟩ := (sp i hi).2.1 (by omega)
     refine ⟨h1, h2, ?_⟩
@@ -212,22 +171,6 @@ theorem replay_of {n w k cnt cap : Nat} {conj : Bool} {G GI T PL POS SRT SRI : N
     obtain ⟨h1, h2, h3⟩ := (sp h hh).2.2.1 j hj
     refine ⟨h1, ?_, h3⟩
     rw [hstep _ hj _ (sp h hh).1, h2]
-
-theorem idTab_unpack {n w : Nat} (hn : szOK n w = true) : idTab n = unpack n w (pidn n w) := by
-  obtain ⟨h1, h2⟩ := CFSG.KS.Raw.Orb.szOK_facts hn
-  apply Array.ext
-  · simp [idTab, unpack]
-  · intro i hi _
-    have hi' : i < n := by simpa [idTab] using hi
-    rw [← getElem!_pos _ i hi,
-      ← getElem!_pos (unpack n w (pidn n w)) i (by simpa [unpack] using hi'),
-      CFSG.KS.Raw.Orb.unpack_get hi', CFSG.KS.PF.pg_pidn h1 h2 hi', getElem!_pos _ i hi]
-    simp [idTab]
-
-theorem comp_unpack {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) :
-    comp n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) :=
-  CFSG.KC.BfsPin.compA_unpack hp hq
 
 public section
 
@@ -243,7 +186,7 @@ theorem penumK_left_sound {n w k cnt cap : Nat} {G GI T PL POS SRT SRI : Nat →
     intro j hj t ht
     unfold leftStep
     rw [(hgj j hj).1]
-    exact comp_unpack (hgj j hj).2 ht
+    exact KD.LQT.HO.comp_unp (hgj j hj).2 ht
   obtain ⟨R, hcap⟩ := replay_of (step := leftStep n gens) (root := idTab n) hstep
     (idTab_unpack hn) hh hp
   rw [← hk] at R
@@ -265,8 +208,8 @@ theorem penumK_conj_sound {n w k cnt cap X : Nat} {G GI T PL POS SRT SRI : Nat �
         unpack n w (stepK n w (mask w) true G GI j t) := by
     intro j hj t ht
     unfold conjStep conjTab
-    rw [(hgj j hj).1, (hgij j hj).1, comp_unpack (hgj j hj).2 ht]
-    exact comp_unpack (CFSG.KC.BfsPin.canonK_pcomp (hgj j hj).2 ht) (hgij j hj).2
+    rw [(hgj j hj).1, (hgij j hj).1, KD.LQT.HO.comp_unp (hgj j hj).2 ht]
+    exact KD.LQT.HO.comp_unp (CFSG.KC.BfsPin.canonK_pcomp (hgj j hj).2 ht) (hgij j hj).2
   obtain ⟨R, hcap⟩ := replay_of (step := conjStep n gens ginv) (root := x) hstep hx hh hp
   rw [← hk] at R
   have := bfs_replay R hcap
@@ -295,7 +238,7 @@ theorem found_penumRec_iff {n w k cnt X : Nat} {conj : Bool}
   constructor
   · rintro ⟨i, hi, e⟩
     have hi' : i < cnt := by simpa [penumRec] using hi
-    refine ⟨i, hi', unpack_inj (penumPt_spec (hp i hi')).1 hX ?_⟩
+    refine ⟨i, hi', KC.L34KSnd.unpack_inj' (penumPt_spec (hp i hi')).1 hX ?_⟩
     rw [← e, getElem!_pos _ i hi]
     simp [penumRec]
   · rintro ⟨i, hi, e⟩
@@ -306,3 +249,27 @@ theorem found_penumRec_iff {n w k cnt X : Nat} {conj : Bool}
 end
 
 end CFSG.KS.PEnum
+
+namespace CFSG.KS.MaxD2
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.PEnum
+open CFSG.PSL3Four.Native
+
+public theorem _root_.CFSG.KD.LQT.TL.penumRec_size (n w cnt : Nat) (T PL : Nat → Nat) : (penumRec n w cnt T PL).tabs.size = cnt := by
+  simp [penumRec]
+
+end CFSG.KS.MaxD2
+
+namespace CFSG.KS.MaxD2
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.PEnum
+open CFSG.PSL3Four.Native
+
+public theorem _root_.CFSG.KD.LQT.TL.penumRec_get {n w cnt i : Nat} {T PL : Nat → Nat} (hi : i < cnt) :
+    (penumRec n w cnt T PL).tabs[i]! = unpack n w (T i) := by
+  rw [getElem!_pos _ i (by simp [penumRec, hi])]
+  simp [penumRec]
+
+end CFSG.KS.MaxD2

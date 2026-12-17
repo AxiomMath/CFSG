@@ -6,6 +6,7 @@ public import Certificates.Kernel.PropA.FactChk
 public import CFSG.Certificates.Kernel.Spor.PMemSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Defs
 import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -105,29 +106,6 @@ theorem pa450010_J_le_E : pa450010Jg ≤ D28 ⊓ centralizer ({pa450010x} : Set 
   exact le_inf ((closure_le _).2 (by rintro _ ⟨j, -, rfl⟩; exact pa450010wv_memD false _))
     (pa450010_cl_le_cent rfl hg pa450010_J_cent)
 
-theorem pa450010_le_normalizer {G : Type*} [Group G] {S T : Set G} [Finite (closure T)]
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t * s⁻¹ ∈ closure T) :
-    closure S ≤ normalizer ((closure T : Subgroup G) : Set G) := by
-  rw [closure_le]
-  intro s hs
-  have hle : (closure T).map (MulAut.conj s).toMonoidHom ≤ closure T := by
-    rw [MonoidHom.map_closure, closure_le]
-    rintro _ ⟨t, ht, rfl⟩
-    exact h s hs t ht
-  have heq : (closure T).map (MulAut.conj s).toMonoidHom = closure T :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj s).injective])
-  rw [SetLike.mem_coe, mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact hle ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨g', hg', e⟩ := hg
-    have e' : g' = g := by simpa using e
-    exact e' ▸ hg'
-
 theorem pa450010_E_le_norm :
     D28 ⊓ centralizer ({pa450010x} : Set (Perm (Fin 28))) ≤
       normalizer (pa450010Jg : Set (Perm (Fin 28))) := by
@@ -138,7 +116,7 @@ theorem pa450010_E_le_norm :
   rw [hk4] at hg hgi
   have hc := conjInK_spec (by norm_num) hxJ hmem hg hgi hgJ pa450010_EJ
   rw [pa450010_E_eq]
-  refine pa450010_le_normalizer ?_
+  refine CFSG.pa450010_le_normalizer ?_
   rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
   exact hc i hi j hj
 

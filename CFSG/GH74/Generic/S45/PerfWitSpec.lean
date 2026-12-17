@@ -127,7 +127,7 @@ theorem perfWitOK_spec (hn : n < 2 ^ 32) {gs : List Table} {W : PerfWit}
       · exact hinvword u hu' l hl
       · exact hinvword v hv' l hl
     obtain ⟨-, hrall⟩ := hword _ hall
-    have heq' := (tblEq_iff_eq hrepg hrall).1 heq
+    have heq' := (KS.Tbl.tblEq_iff_eq hrepg hrall).1 heq
     have hwu : wordG (pwLetterG n gs.toArray) (invWord u) = (wordG (pwLetterG n gs.toArray) u)⁻¹ :=
       wordG_invWord gs.toArray (fun l hl => (hu' l hl).1)
     have hwv : wordG (pwLetterG n gs.toArray) (invWord v) = (wordG (pwLetterG n gs.toArray) v)⁻¹ :=

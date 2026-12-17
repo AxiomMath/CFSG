@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightD
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -97,8 +100,8 @@ theorem isOp_sup :
   isPGroup := IsPGroup.of_card (n := 1) (by rw [D.dec.card_commutator, pow_one])
   conj_mem := by
     intro r hr y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute (A := S.Lbar g ⊓ Xb)
-      (B := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) hr
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := S.Lbar g ⊓ Xb)
+      (R := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) hr
     have hyY := ((D.dec.mem_commutator_iff).mp hy).1
     have hby : b * y * b⁻¹ ∈ ⁅Yb, Yb⁆ := D.dec.conj_mem_commutator (D.dec.le_Rbar_right hb) hy
     have hac : a * (b * y * b⁻¹) = (b * y * b⁻¹) * a :=
@@ -112,8 +115,8 @@ theorem isOp_sup :
     intro H hHR hH _ x hx
     obtain ⟨m, hm⟩ := hH ⟨x, hx⟩
     have hxm : x ^ (3 ^ m) = 1 := congrArg Subtype.val hm
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute (A := S.Lbar g ⊓ Xb)
-      (B := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) (hHR hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := S.Lbar g ⊓ Xb)
+      (R := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) (hHR hx)
     have hab : Commute a b := D.dec.comm a ha.2 b hb
     rw [hab.mul_pow] at hxm
     have haX : a ^ (3 ^ m) ∈ Xb := pow_mem ha.2 _

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.LocalAnalysis.UniquenessCase.UC1K31
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InnerTorusFacts
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyEightOq
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
 
 public section
 
@@ -22,7 +23,7 @@ private theorem uc22r3k_symm {M L K : Subgroup G} (hne : K ≠ L) (hset : conjSe
       (IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n) ∧ Nat.card K = Nat.card L := by
   have hmem : K ∈ conjSetOf M L := by rw [hset]; simp
   have hc2 : (conjSetOf M L).ncard = 2 := by rw [hset]; exact Set.ncard_pair hne.symm
-  refine ⟨hc2, by rw [uc22p2214_conjSetOf_eq hmem]; exact hc2, uc22s21ru4e_shape_conj hmem hS,
+  refine ⟨hc2, by rw [uc22p2214_conjSetOf_eq hmem]; exact hc2, shape_conj hmem hS,
     ?_⟩
   obtain ⟨g, -, rfl⟩ := hmem
   exact Subgroup.card_map_of_injective (MulAut.conj g).injective
@@ -165,12 +166,12 @@ theorem uc22r3k_comm {M L K : Subgroup G} (hL : L ∈ calC M)
     have a10 : Commute x₁ y₀ := (hcomm y₀ hy₀.2 x₁ hx₁.2).symm
     have a11 : Commute x₁ y₁ := congrArg Subtype.val
       (mul_comm' (⟨x₁, hx₁⟩ : ↥(barImage M R ⊓ barImage M K)) ⟨y₁, hy₁⟩)
-    have a20 : Commute c y₀ := (hC (mem_sup_left hy₀.2) hc.2).symm
-    have a21 : Commute c y₁ := (hC (mem_sup_right hy₁.2) hc.2).symm
+    have a20 : Commute c y₀ := (hC (Subgroup.mem_sup_left hy₀.2) hc.2).symm
+    have a21 : Commute c y₁ := (hC (Subgroup.mem_sup_right hy₁.2) hc.2).symm
     have a22 : Commute c d :=
       congrArg Subtype.val (mul_comm' (⟨c, hc⟩ : ↥(barImage M R ⊓ centralizer _)) ⟨d, hd⟩)
-    exact (((a00.mul_right a01).mul_right (hC (mem_sup_left hx₀.2) hd.2)).mul_left
-      ((a10.mul_right a11).mul_right (hC (mem_sup_right hx₁.2) hd.2))).mul_left
+    exact (((a00.mul_right a01).mul_right (hC (Subgroup.mem_sup_left hx₀.2) hd.2)).mul_left
+      ((a10.mul_right a11).mul_right (hC (Subgroup.mem_sup_right hx₁.2) hd.2))).mul_left
       ((a20.mul_right a21).mul_right a22)
   intro x hx y hy
   have hxM := hR.le hx
@@ -234,6 +235,6 @@ theorem uc22r3k_barImage_le_sup {M L K : Subgroup G}
   obtain ⟨x₀, hx₀, x₁, hx₁, c, hc, rfl⟩ := uc22r3k_decomp hL hK hne hset hS hr hr2 hrn hR hβ
   rw [uc22r3k_inf_centralizer_eq_bot hL hK hne hset hS hr hr2 hrL hr3 hR] at hc
   rw [Subgroup.mem_bot.1 hc, mul_one]
-  exact mul_mem (mem_sup_left hx₀.2) (mem_sup_right hx₁.2)
+  exact mul_mem (Subgroup.mem_sup_left hx₀.2) (Subgroup.mem_sup_right hx₁.2)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

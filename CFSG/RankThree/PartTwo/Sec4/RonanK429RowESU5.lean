@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEKrylov
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU52
 public import CFSG.RankThree.PartOne.U5K.Model
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -75,12 +76,8 @@ theorem yC_ne_one : yC ≠ 1 := by decide +kernel
 
 theorem yC_unitary : (yC.map (· ^ (2 ^ 1)))ᵀ * yC = 1 := by decide +kernel
 
-theorem f4c_eq_one_of_pow_eleven : ∀ c : F4c, c ^ 11 = 1 → c = 1 := by decide
-
-theorem f4c_eq_one_of_pow_five : ∀ c : F4c, c ^ 5 = 1 → c = 1 := by decide
-
 theorem det_yC : yC.det = 1 :=
-  f4c_eq_one_of_pow_eleven _ (by rw [← Matrix.det_pow, yC_pow_eleven, Matrix.det_one])
+  U6.f4c_pow_eleven _ (by rw [← Matrix.det_pow, yC_pow_eleven, Matrix.det_one])
 
 @[expose] def y0C : GL (Fin 5) F4c := ⟨yC, yCi, yC_mul_yCi, yCi_mul_yC⟩
 
@@ -127,13 +124,13 @@ theorem eq_one_of_commute_y0 (s : U) (hs : s * y0 = y0 * s) (h3 : s ^ 3 = 1) : s
   obtain ⟨c, hc⟩ := commute_check _ h3'
   rw [← heq] at hc
   have hdet : (Φ (matU s)).det = 1 := by
-    have h1 : (matU s).det = 1 := det_eq_one_of_mem_statedSU s.2
+    have h1 : (matU s).det = 1 := Open.StatedAPI.det_of_mem_statedSU s.2
     have h2 := RingHom.map_det (eK.symm : KK →+* F4c) (matU s)
     rw [h1, map_one] at h2
     exact h2.symm
   rw [hc, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin] at hdet
-  have hc1 := f4c_eq_one_of_pow_five c hdet
+  have hc1 := U6.f4c_pow_five c hdet
   rw [hc1, map_one] at hc
   apply matU_injective
   apply Φ.injective
@@ -158,13 +155,13 @@ theorem scalars_eq_bot :
   rw [Subgroup.mem_subgroupOf] at hs
   obtain ⟨l, hl⟩ := hs
   have hl' : Matrix.GeneralLinearGroup.scalar (Fin 5) l = g := hl
-  have hdet := det_eq_one_of_mem_statedSU hg
+  have hdet := Open.StatedAPI.det_of_mem_statedSU hg
   rw [← hl', Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
   have hl1 : (l : KK) = 1 := by
     obtain ⟨c, hc⟩ : ∃ c : F4c, eK c = l := ⟨eK.symm l, eK.apply_symm_apply _⟩
     rw [← hc, ← map_pow] at hdet
-    rw [← hc, f4c_eq_one_of_pow_five c (eK.injective (by rw [hdet, map_one])), map_one]
+    rw [← hc, U6.f4c_pow_five c (eK.injective (by rw [hdet, map_one])), map_one]
   have : g = 1 := by
     rw [← hl']
     exact Units.ext (by rw [Matrix.GeneralLinearGroup.coe_scalar, hl1, Units.val_one,
@@ -198,7 +195,7 @@ theorem noCfgS429_su52 {S : Type} [Group S] [Finite S] (hna : ∃ a b : S, a * b
   have hout : ¬ 3 ∣ Nat.card (Outer (projSU 5 2 1)) := by
     rw [Item434SmallTwoIV.card_outer_projSU_five_two]
     norm_num
-  exact noCfgS429_of_model φ (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_model φ (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) SU5.good429_U
 
 theorem eight_SU5 : RowSOf429 (projSU 5 2 1) :=

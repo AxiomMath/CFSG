@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.KeySearch
 public import CFSG.Sporadic.SuzOddCore.FamilyCheckInputs
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -80,7 +82,7 @@ theorem inner_spec {n : Nat} {idxGens setGens : Array (Array Nat)} {F : Array (L
     Inv n F t ∧ (∀ e < n, st.2.1[e]! = true → t.2.1[e]! = true) ∧
       st.2.2.size ≤ t.2.2.size ∧ (∀ i < st.2.2.size, t.2.2[i]! = st.2.2[i]!) ∧
       (∀ k < idxGens.size, t.2.1[(idxGens[k]!)[d]!]! = true) := by
-  refine forIn_range'_ind idxGens.size 0 st (innerBody idxGens setGens d)
+  refine forIn_range'_yield idxGens.size 0 st (innerBody idxGens setGens d)
     (fun j t => Inv n F t ∧ (∀ e < n, st.2.1[e]! = true → t.2.1[e]! = true) ∧
       st.2.2.size ≤ t.2.2.size ∧ (∀ i < st.2.2.size, t.2.2[i]! = st.2.2[i]!) ∧
       (∀ k < j, t.2.1[(idxGens[k]!)[d]!]! = true))
@@ -143,7 +145,7 @@ theorem inner_spec {n : Nat} {idxGens setGens : Array (Array Nat)} {F : Array (L
         exact fun h => hnq (h ▸ ha)⟩
     · simp
     · simp only
-      rw [push_lt h7]
+      rw [k43_push_lt h7]
       exact h8
     · intro x hx hxs
       simp only
@@ -155,7 +157,7 @@ theorem inner_spec {n : Nat} {idxGens setGens : Array (Array Nat)} {F : Array (L
       omega
     · intro i hi
       simp only
-      rw [push_lt (by omega)]
+      rw [k43_push_lt (by omega)]
       exact hpre i hi
     · intro k hk
       simp only
@@ -216,7 +218,7 @@ theorem outer_spec {n : Nat} {idxGens setGens : Array (Array Nat)} {F : Array (L
       by_cases h : e = 0
       · simp [h]
       · simp [h, he] at hs
-  refine forIn_range'_ind n 0 _ (outerBody idxGens setGens) (OInv n idxGens F)
+  refine forIn_range'_yield n 0 _ (outerBody idxGens setGens) (OInv n idxGens F)
     (fun j hj s hQ => ?_) ⟨hinit, by simp [oinit], Or.inr (Nat.zero_le _),
       fun i hi => absurd hi (by simp [oinit])⟩
   obtain ⟨hI, hle, hor, hcl⟩ := hQ

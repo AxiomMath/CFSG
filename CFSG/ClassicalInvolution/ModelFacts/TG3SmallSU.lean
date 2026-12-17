@@ -11,6 +11,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3SCUBGU
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUModel4
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagMain
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -80,7 +81,7 @@ theorem not_mem_center_of_isLongRootSU2 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p 
     (hf : 1 ≤ f) {n : ℕ} (hn3 : 3 ≤ n) {hn : 2 ≤ n} {L : Subgroup (Su K p f n)}
     {i : Su K p f n} (h : IsLongRootSU2 K p f hn L i) : i ∉ Subgroup.center (Su K p f n) := by
   intro hz
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   obtain ⟨μ, hμ⟩ := exists_smul_one_of_mem_center hK hp hf hn3 hz
   have hdim := h.finrank_minusSpaceSU h2
   have hsq : μ * μ = 1 := by
@@ -139,7 +140,7 @@ theorem su4_twin_gen (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hf : 1 ≤ 
       ∀ r₁ ∈ L₁, ∀ r₂ ∈ L₂, r₁ * r₁ = i₁ → r₂ * r₂ = i₂ →
         Subgroup.centralizer ({i₁} : Set (Su K p f 4)) ⊔
           Subgroup.centralizer ({(r₁ * r₂)} : Set (Su K p f 4)) = ⊤ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hsq₁ : i₁ * i₁ = 1 := h₁.mul_self
   have hcen' : i₁ * i₂ ∈ Subgroup.center (Su K p f 4) := by
     have h1 : i₁ * i₂ = i₂ * i₁⁻¹ := by
@@ -197,7 +198,7 @@ theorem su4_twin_gen (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hf : 1 ≤ 
     rw [hφapp, hi₁]
     group
   have hφr₁ : φ r₁ ∈ rootSU2 K p f (show 2 ≤ 4 by norm_num) := by
-    rw [hL₁, mem_map_conj_iff_of_group] at hr₁
+    rw [hL₁, CFSG.mem_map_conj_iff'] at hr₁
     rwa [hφapp, inv_inv]
   obtain ⟨A₁, hA₁⟩ := hφr₁
   have hsuφi₂ : suMat (φ i₂) = negBlock K 4 2 := by
@@ -236,7 +237,7 @@ section Model
 theorem compGen3Twin_psu_four (hadm : StatedLieAdmissible .PSU 4 3 1) :
     CompGen3Twin (compModel 3 1 .PSU 4) := by
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hfin : Finite (compModel 3 1 .PSU 4).G :=
     finite_modelUniv (t := .PSU) hp2 Nat.prime_three trivial hadm
   have : Finite (Generic.modelUniv .PSU 4 3 1 Fact.out).K := hfin

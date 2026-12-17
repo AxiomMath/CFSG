@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2h
 public import CFSG.Quasithin.Vol2.Ch11SecA11Concl
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,11 +19,11 @@ include hD
 
 theorem odd21 {d o : ℕ} (ho : Odd o) (h : Nat.card ↥B = 2 ^ d * o) : o = 21 := by
   obtain ⟨a, ha⟩ := hD.card
-  exact (eq_of_two_pow_mul_eq (by decide) ho
+  exact (eq_of_two_pow_mul (by decide) ho
     ((show 2 ^ (a + 3) * 21 = 2 ^ a * 168 by rw [pow_add]; ring).trans (ha.symm.trans h))).symm
 
 theorem odd21' {d o : ℕ} (ho : Odd o) (h : Nat.card (ModO2 B) = 2 ^ d * o) : o = 21 :=
-  (eq_of_two_pow_mul_eq (by decide) ho
+  (eq_of_two_pow_mul (by decide) ho
     ((show 2 ^ 3 * 21 = 168 by norm_num).trans (hD.cardQ.symm.trans h))).symm
 
 theorem odd21_ext [Finite Q] {PV PY : ∀ (V : Type) [Group V], Prop} (h : IsExt ↥B PV PY)

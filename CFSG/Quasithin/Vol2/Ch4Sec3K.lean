@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3Setup
 public import CFSG.Quasithin.Background.C4Statement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +28,7 @@ include s
 theorem S_lt_T (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) : T ⊓ H < T := by
   refine lt_of_le_of_ne inf_le_left fun he => s.not_le_M ?_
   have hTH : T ≤ H := he ▸ inf_le_right
-  exact isUniqueM_le_of_inH (s.hyp421.isUniqueM_sup h37 h38 h39).1
+  exact le_of_isUniqueM (s.hyp421.isUniqueM_sup h37 h38 h39).1
     ⟨_root_.sup_le (s.L_le_I.trans s.inM.2) hTH, s.inH.2⟩
 
 theorem isSylowTwoOf_S_inf_L : IsSylowTwoOf (T ⊓ H ⊓ L) L := by
@@ -43,13 +44,13 @@ theorem lemma_4_3_3_b (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have hlt := s.S_lt_T h37 h38 h39
   have hS2 : IsPGroup 2 S := s.hyp.sylow.1.to_le inf_le_left
   have hSM : S ≤ M := inf_le_left.trans s.hyp.T_le
-  obtain ⟨y, hyT, hyN, hyS⟩ := exists_mem_normalizer_not_mem s.hyp.sylow.1 hlt
+  obtain ⟨y, hyT, hyN, hyS⟩ := exists_mem_normalizer_ssub_twoGroup s.hyp.sylow.1 hlt
   have hSX : S < T ⊓ Subgroup.normalizer (S : Set G) :=
     lt_of_le_of_ne (le_inf inf_le_left Subgroup.le_normalizer) fun e => hyS (by
       show y ∈ S
       rw [e]
       exact ⟨hyT, hyN⟩)
-  obtain ⟨TH, hTH, hXTH⟩ := exists_isSylowTwoOf_ge
+  obtain ⟨TH, hTH, hXTH⟩ := Loc442Q.exists_sylowTwo_ge
     (inf_le_inf_right _ s.hyp.T_le : T ⊓ Subgroup.normalizer (S : Set G) ≤
       M ⊓ Subgroup.normalizer (S : Set G)) (s.hyp.sylow.1.to_le inf_le_left)
   have hU := s.lemma_4_3_3_a hSX inf_le_left
@@ -63,7 +64,7 @@ theorem isSylowTwoOf_S_H (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : 
   have hN := s.lemma_4_3_3_b hR hC h37 h38 h39
   refine isSylowTwoOf_iff_maximal.mpr ⟨inf_le_right, hS.2.1, fun P hPH hP2 hSP => ?_⟩
   by_contra hPS
-  obtain ⟨y, hyP, hyN, hyS⟩ := exists_mem_normalizer_not_mem hP2
+  obtain ⟨y, hyP, hyN, hyS⟩ := exists_mem_normalizer_ssub_twoGroup hP2
     (lt_of_le_of_ne hSP fun e => hPS (e ▸ le_rfl))
   have hsub : T ⊓ H ⊔ Subgroup.zpowers y ≤ H ⊓ M :=
     _root_.sup_le hS.1 (Subgroup.zpowers_le.mpr ⟨hPH hyP, hN hyN⟩)

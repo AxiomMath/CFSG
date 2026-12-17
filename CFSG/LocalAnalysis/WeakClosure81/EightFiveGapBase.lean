@@ -28,12 +28,6 @@ end CentralInSylow
 
 section BarSituationTwo
 
-theorem odd_card_center_of_pCore_eq_bot {X : Type} [Group X] [Finite X]
-    (h : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) :=
-  CFSG.CGT.Timmesfeld75.odd_card_center fun N hN hN2 => by
-    rw [eq_bot_iff, ← h]
-    exact le_sSup ⟨hN, hN2⟩
-
 private theorem w85g_orderOf_map_eq_two {G H : Type*} [Group G] [Group H] [Finite G]
     (f : G →* H) (hodd : Odd (Nat.card f.ker)) {x : G} (hx : orderOf x = 2) :
     orderOf (f x) = 2 := by

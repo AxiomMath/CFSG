@@ -11,6 +11,10 @@ public import CFSG.LargeExtraspecial.S5Syl
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverLift
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldSignalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -55,26 +59,6 @@ end Lift
 section Gluing
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {R : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (R : Set G)) :
-    g ∈ normalizer ((R ⊓ centralizer (R : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ {k : G}, k ∈ normalizer (R : Set G) → ∀ h ∈ R ⊓ centralizer (R : Set G),
-      k * h * k⁻¹ ∈ R ⊓ centralizer (R : Set G) := by
-    intro k hk h ⟨hR, hC⟩
-    refine ⟨(mem_normalizer_iff.mp hk h).mp hR, mem_centralizer_iff.mpr fun r hr => ?_⟩
-    have hr' : k⁻¹ * r * k ∈ R := by
-      have := (mem_normalizer_iff.mp (inv_mem hk) r).mp hr
-      rwa [inv_inv] at this
-    have hc : k⁻¹ * r * k * h = h * (k⁻¹ * r * k) := mem_centralizer_iff.mp hC _ hr'
-    calc r * (k * h * k⁻¹) = k * (k⁻¹ * r * k * h) * k⁻¹ := by group
-      _ = k * (h * (k⁻¹ * r * k)) * k⁻¹ := by rw [hc]
-      _ = k * h * k⁻¹ * r := by group
-  refine mem_normalizer_iff.mpr fun h => ⟨key hg h, fun hh => ?_⟩
-  have h1 := key (inv_mem hg) _ hh
-  have h2 : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rwa [h2] at h1
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
   {P : Subgroup G} {ρ : ↥P →* projectiveSL 3 F} {R : Subgroup G}
@@ -154,10 +138,10 @@ theorem le_normalizer_wGroup_of_map_eq (hB : GWTwoBalanced G) (hρ : Function.Su
     rw [← wGroup_eq_of_commute hB hD hA3 fun x hx y hy => mem_centralizer_iff.mp hy.2 x (hDR hx)]
     exact GrS4.mem_normalizer_wGroup hg
   have hRN : R ≤ normalizer (wGroup A : Set G) := fun r hr =>
-    GrS4.mem_normalizer_wGroup (mem_normalizer_inf_centralizer (R.le_normalizer hr))
+    GrS4.mem_normalizer_wGroup (mem_normalizer_center (R.le_normalizer hr))
   have hUN : ρ.ker.map P.subtype ≤ normalizer (wGroup A : Set G) := by
     have : IsElementaryAbelian 2 ↥A :=
-      LocalAnalysis.ComponentInitial.FieldFourCover.isElementaryAbelian_of_sq_eq_one
+      LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one
         fun x hx => by rw [pow_two]; exact hAe.2 x hx
     have : Nontrivial ↥A := Finite.one_lt_card_iff_nontrivial.mp (by omega)
     have hPV : P ≤ normalizer (ρ.ker.map P.subtype : Set G) := by
@@ -215,7 +199,7 @@ theorem le_normalizer_wGroup_of_map_eq (hB : GWTwoBalanced G) (hρ : Function.Su
         exact congrArg Subtype.val this
     have hBc : Nat.card B = Nat.card F := by
       rw [← card_range_rtHom (F := F) hij, ← hY, ← hBY,
-        CGT.Timmesfeld75.card_map_of_injOn ρ fun a ha b hb h => hBinj ha hb h]
+        card_map_eq_of_injOn' ρ fun a ha b hb h => hBinj ha hb h]
       exact (Nat.card_congr (subgroupOfEquivOfLe hBP).toEquiv).symm
     obtain ⟨T, hBT, -, hTV, hTinj⟩ := exists_lift_of_isPGroup ρ hρ hU hV.isPGroup
       (hR2'.to_le hBR) (by rw [hBY]; exact le_sup_left)
@@ -228,7 +212,7 @@ theorem le_normalizer_wGroup_of_map_eq (hB : GWTwoBalanced G) (hρ : Function.Su
         rw [map_mul, map_mul]
         exact hV.1 _ (hTV ▸ mem_map_of_mem ρ hb') _ (hTV ▸ mem_map_of_mem ρ ha))
       exact congrArg Subtype.val this
-    obtain ⟨a, ha, hax⟩ : x ∈ T.map ρ := hTV ▸ mem_sup_right (mem_zpowers x)
+    obtain ⟨a, ha, hax⟩ : x ∈ T.map ρ := hTV ▸ Subgroup.mem_sup_right (mem_zpowers x)
     exact ⟨a, hTN a ha, hax⟩
   have hsq : ∀ (i j : Fin 3) (hij : i ≠ j) (s : F), rt i j hij s * rt i j hij s = 1 :=
     fun i j hij s => (isElemTwo_range_rtHom (F := F) i j hij).2 _ ⟨Multiplicative.ofAdd s, rfl⟩
@@ -353,7 +337,7 @@ theorem card_le_card_inf_centralizer_sq_of_map_eq (hρ : Function.Surjective ρ)
       rw [ha₀', mul_inv_cancel_right] at h1
       exact (mul_inv_eq_iff_eq_mul.mp h1.symm)
   calc Nat.card A ≤ Nat.card ↥(A ⊓ centralizer ({e₀} : Set G)) ^ 2 :=
-        card_le_card_inf_centralizer_sq_of_sq hAe (mem_normalizer_inf_centralizer (hER he₀))
+        card_le_card_inf_centralizer_sq_of_sq hAe (mem_normalizer_center (hER he₀))
           fun a _ => by rw [hE.2 e₀ he₀, one_mul, mul_one]
     _ ≤ _ := Nat.pow_le_pow_left (card_le_of_le hle) 2
 
@@ -386,7 +370,7 @@ theorem wGroup_eq_of_map_eq (hB : GWTwoBalanced G) (hρ : Function.Surjective ρ
   have hC := hC0 _ hE'e hE'P hE'R
   generalize hE'def : E ⊔ zpowers t = E' at hE'e hC
   have hEE' : E ≤ E' := hE'def ▸ le_sup_left
-  have htE' : t ∈ E' := hE'def ▸ mem_sup_right (mem_zpowers t)
+  have htE' : t ∈ E' := hE'def ▸ Subgroup.mem_sup_right (mem_zpowers t)
   generalize hCdef : A ⊓ centralizer (E' : Set G) = C at hC
   have hCA : C ≤ A := hCdef ▸ inf_le_left
   have hCE' : C ≤ centralizer (E' : Set G) := hCdef ▸ inf_le_right
@@ -401,7 +385,7 @@ theorem wGroup_eq_of_map_eq (hB : GWTwoBalanced G) (hρ : Function.Surjective ρ
       exact (Commute.zpow_right (hcP x (hRP (hAR (hCA hx)))) k).eq
   generalize hB₀def : C ⊔ zpowers t = B₀ at hB₀e
   have hCB₀ : C ≤ B₀ := hB₀def ▸ le_sup_left
-  have htB₀ : t ∈ B₀ := hB₀def ▸ mem_sup_right (mem_zpowers t)
+  have htB₀ : t ∈ B₀ := hB₀def ▸ Subgroup.mem_sup_right (mem_zpowers t)
   have hB₀8 : 8 ≤ Nat.card B₀ := by
     have hne : Nat.card C ≠ Nat.card B₀ := fun h =>
       htnP (hRP (hAR (hCA ((eq_of_le_of_card_ge hCB₀ h.symm.le) ▸ htB₀))))
@@ -504,7 +488,7 @@ theorem l34FieldSignalizerGluing_of_inputs (hmult : Quasithin.SchurMult2L3) :
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
       group
     have := mul_mem (inv_mem (hPN hdP)) (GrS4.mem_normalizer_wGroup
-      (mem_normalizer_inf_centralizer (mem_normalizer_iff_map_conj_eq.mpr hdg)))
+      (mem_normalizer_center (mem_normalizer_iff_map_conj_eq.mpr hdg)))
     simpa using this
   · intro E hEt hEab hE8
     have hE : IsElemTwo E := by

@@ -21,7 +21,7 @@ variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)} {Q : Subgroup Y
 theorem exists_twin_mem_aSet (hΦ : TypeRHyp Φ) {K J Js : Subgroup Y} {zK zJ : Y} (hK : K ∈ Φ)
     (hv : AViol Φ K J zK zJ) (hJs : Js ∈ twinSet Φ J) (hne : Js ≠ J) :
     ∃ K' ∈ twinSet Φ K, Js ∈ aSet Φ K' := by
-  have hvs : AViol Φ J K zJ zK := aviol_symm_of_hypOmegaGen hΦ.hyp hK hv
+  have hvs : AViol Φ J K zJ zK := S5.aViol_symm hΦ.hyp hK hv
   obtain ⟨Ms, d⟩ := FrameTwins.exists_of_aviol hΦ.hyp hΦ.twoGroup (natCard_sylow_eq_eight hΦ)
     hv.mem hvs
   have hJs' : Js ∈ ({J, Ms} : Set (Subgroup Y)) := by
@@ -33,7 +33,7 @@ theorem exists_twin_mem_aSet (hΦ : TypeRHyp Φ) {K J Js : Subgroup Y} {zK zJ : 
     · exact e
   subst hJsMs
   obtain ⟨K', hv'⟩ := d.isAInv_twin ⟨K, hvs⟩
-  exact ⟨K', ⟨hv'.mem, zK, hv.hzK, hv'.hzJ⟩, zK, zJ, aviol_symm_of_hypOmegaGen hΦ.hyp d.mem' hv'⟩
+  exact ⟨K', ⟨hv'.mem, zK, hv.hzK, hv'.hzJ⟩, zK, zJ, S5.aViol_symm hΦ.hyp d.mem' hv'⟩
 
 namespace QFam
 
@@ -47,7 +47,7 @@ theorem omegaOfSet_eq_of_aViol {M J : Subgroup Y} {zM zJ : Y} (hM : M ∈ Φ)
     fun K hK L hL _ => AscL62.le_normalizer_of_commutes (h.commutes_of_mem_omegaNbr hK hL)
   exact Set.Subset.antisymm (omegaOfSet_subset_of_normalizes h.hypGen hN hM hv)
     (omegaOfSet_subset_of_normalizes h.hypGen hN hv.mem
-      (aviol_symm_of_hypOmegaGen h.hypGen hM hv))
+      (S5.aViol_symm h.hypGen hM hv))
 
 theorem aStar_subset_vStar {K : Subgroup Y} (hK : K ∈ Φ) : aStar Φ K ⊆ vStar Φ K := by
   intro M hM
@@ -88,7 +88,7 @@ theorem conj_eq_of_mem_conjStab {K M : Subgroup Y} (hK : K ∈ Φ) (hM : M ∈ a
     rwa [conjSub_eq_self_of_mem (Subgroup.mem_sup_right htQ)] at this
   have hcomm := h.commutes_of_le_isPGroup hMΦ hMtΦ (Ne.symm he) hMQ le_sup_left hMtle
   have hnbr : conjSub t M ∈ omegaNbr Φ M :=
-    h.mem_omegaNbr_of_commutes hMtΦ he (commutes_symm hcomm)
+    h.mem_omegaNbr_of_commutes hMtΦ he (Sec13.pc_comm_symm hcomm)
   by_cases htw : conjSub t M ∈ twinSet Φ M
   · exact (hw.conj t).eq (isUniqueInvolution_of_mem_twinSet hw htw)
   · exact absurd (mem_omegaOfSet_of_mem_omegaNbr hΦ hw hnbr htw)

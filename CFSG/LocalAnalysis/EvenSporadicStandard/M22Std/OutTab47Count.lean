@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsTab
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +36,7 @@ theorem isTabsOf_of_exists (τ : TabMap G) (S : Subgroup G) [Finite S] (L : List
 
 theorem IsTabsOf.card_subtype (h : τ.IsTabsOf S L) (hnd : L.Nodup) (P : S → Prop) (Q : Tab → Bool)
     (hPQ : ∀ x : S, P x ↔ Q (τ.tb x) = true) : Nat.card {x : S // P x} = L.countP Q := by
-  rw [List.countP_eq_length_filter, ← natCard_subtype_mem _ (hnd.filter Q)]
+  rw [List.countP_eq_length_filter, ← Quasithin.AppendixH.H12.Model.card_subtype_mem _ (hnd.filter Q)]
   refine Nat.card_congr (Equiv.ofBijective
     (fun x : {x : S // P x} => (⟨τ.tb x.1, List.mem_filter.2 ⟨h.mem x.1 x.1.2,
       (hPQ x.1).1 x.2⟩⟩ : {l : Tab // l ∈ L.filter Q})) ⟨fun a b hab => ?_, fun b => ?_⟩)

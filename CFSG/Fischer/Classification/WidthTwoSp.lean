@@ -21,12 +21,12 @@ noncomputable abbrev tv (v : Fin (2 * m) → ZMod 2) : GL (Fin (2 * m)) (ZMod 2)
 
 theorem tv_mem_fischerTransvections {v : Fin (2 * m) → ZMod 2} (hv : v ≠ 0) :
     tv b halt v ∈ fischerTransvections (fun x y => b x y) (fun v => v ≠ 0) :=
-  sympTransvectionGL_mem_fischerTransvections (b := b) (halt := halt) hv
+  sympTransvectionGL_mem_fischerTransvections_aux (b := b) (halt := halt) hv
 
 theorem tv_mem_fischerMatrixGroup (v : Fin (2 * m) → ZMod 2) :
     tv b halt v ∈
       fischerMatrixGroup (fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y) :=
-  sympTransvectionGL_mem_fischerMatrixGroup (b := b) (halt := halt) v
+  sympTransvectionGL_mem_fischerMatrixGroup_aux (b := b) (halt := halt) v
 
 theorem tv_commute {v w : Fin (2 * m) → ZMod 2} (hvw : b v w = 0) :
     Commute (tv b halt v) (tv b halt w) :=

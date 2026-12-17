@@ -4,6 +4,8 @@ public import CFSG.Monster.Existence.Defs
 public import CFSG.Monster.Existence.Co1Bridge
 public import CFSG.Monster.Generated.FiniteSimple
 public import CFSG.Monster.B.Cbar.FourGroupSpin
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,33 +17,6 @@ namespace CFSG.Monster.Existence
 open CFSG CFSG.Monster CFSG.Monster.Spin CFSG.Monster.Griess CFSG.Monster.Visible
   CFSG.Monster.Generated Subgroup
 
-theorem center_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (center G).map e.toMonoidHom = center H := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-theorem IsExtraspecialPGroup.of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : IsExtraspecialPGroup p G) : IsExtraspecialPGroup p H := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini G).map e.toMonoidHom = frattini H :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, center_map_mulEquiv]
-  · rw [← hf, hfrat, center_map_mulEquiv]
-  · rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
-
 theorem natCard_rhoQvis : Nat.card rhoQvis = 2 ^ 25 := by
   rw [← natCard_Q, Nat.card_congr rhoIso.toEquiv, Nat.card_congr MulOpposite.opEquiv.symm]
 
@@ -49,7 +24,7 @@ noncomputable def rhoQvisEquivQ : rhoQvis ≃* Q :=
   (MulEquiv.inv' rhoQvis).trans rhoIso.symm
 
 theorem isExtraspecialPGroup_rhoQvis : IsExtraspecialPGroup 2 rhoQvis :=
-  IsExtraspecialPGroup.of_mulEquiv rhoQvisEquivQ.symm isExtraspecialPGroup_Q
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv rhoQvisEquivQ.symm isExtraspecialPGroup_Q
 
 theorem natCard_visQuot_eq :
     Nat.card (Gvis ⧸ rhoQvis) = 4157776806543360000 :=
@@ -113,7 +88,7 @@ theorem isTwoBCentralizer_of_equiv
   have mem_iff : ∀ y : cent z, y ∈ pCore 2 (cent z) ↔ e y ∈ rhoQvis := by
     intro y
     rw [← hmap, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-  refine ⟨IsExtraspecialPGroup.of_mulEquiv eQ.symm isExtraspecialPGroup_rhoQvis, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv eQ.symm isExtraspecialPGroup_rhoQvis, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Nat.card_congr eQ.toEquiv, natCard_rhoQvis]
   · intro g hg
     have hz : (⟨z, self_mem_cent z⟩ : cent z) ∈ pCore 2 (cent z) := by
@@ -228,7 +203,7 @@ theorem rhoQvisEquivQ_symm_zQ :
   rw [h, coe_coe_rhoN_zQ, xmat_eq_xB]
 
 theorem center_rhoQvis : Subgroup.center rhoQvis = Subgroup.zpowers (rhoQvisEquivQ.symm zQ) :=
-  Spin.center_eq_zpowers_of_mulEquiv rhoQvisEquivQ.symm center_Q
+  center_eq_zpowers_of_mulEquiv rhoQvisEquivQ.symm center_Q
 
 theorem Gmat_inf_centralizer_Qmat :
     Gmat ⊓ Subgroup.centralizer (Qmat : Set (SpaceB ≃ₗ[ℚ] SpaceB)) = Subgroup.zpowers xmat := by
@@ -298,3 +273,93 @@ theorem generated_group_Co1_local_recognition_hypotheses :
     · exact hxxt h.symm
 
 end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.Monster.Existence
+open CFSG
+open CFSG.Monster
+open CFSG.Monster.Griess
+open CFSG.Monster.Generated
+open Subgroup
+
+public theorem orderOf_xGmat : orderOf xGmat = 2 := by
+  rw [← orderOf_injective Gmat.subtype Gmat.subtype_injective]
+  exact orderOf_xmat
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.B.CTIB
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Visible
+open CFSG.Monster.Generated
+open CFSG.Monster.Griess
+open scoped IsMulCommutative
+
+public theorem center_rhoQvis_eq : Subgroup.center rhoQvis = zRho :=
+  CFSG.Monster.Existence.center_rhoQvis.trans (congrArg Subgroup.zpowers (Subtype.ext
+    (Subtype.ext (CFSG.Monster.Existence.rhoQvisEquivQ_symm_zQ.trans
+      (xmat_eq_xB.trans (coe_coe_rhoN_zQ).symm)))))
+
+end CFSG.Monster.B.CTIB
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.Monster
+open Subgroup
+open CFSG.Monster
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.Generated
+open CFSG.Monster.Existence
+open scoped commutatorElement
+
+public theorem center_Gmat :
+    center ↥Gmat = ⊥ := by
+  obtain ⟨-, hs, ⟨g, h, hgh⟩, -⟩ := generated_group_Co1_local_recognition_hypotheses
+  have := hs
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥Gmat) with hc | hc
+  · exact hc
+  · exact absurd (mem_center_iff.mp (hc ▸ mem_top g) h).symm hgh
+
+end CFSG.ComponentClassification.RankTwoSporadic.Monster
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.Monster
+open Subgroup
+open CFSG.Monster
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.Generated
+open CFSG.Monster.Existence
+open scoped commutatorElement
+
+public theorem natCard_Qmat : Nat.card Qmat = 2 ^ 25 := by
+  rw [← natCard_rhoQvis]
+  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe rhoQ_le_Gvis).toEquiv).symm
+
+end CFSG.ComponentClassification.RankTwoSporadic.Monster
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3
+open CFSG.Monster.Visible
+open CFSG.Monster.Existence
+open CFSG.Monster.Griess
+open scoped Matrix
+
+public theorem mem_Gvis_of_mem_cent {h : MGriess} (hh : h ∈ cent xGriess) :
+    (h : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gvis := by
+  have : (h : SpaceB ≃ₗ[ℚ] SpaceB) ∈ (cent xGriess).map AutO.subtype := ⟨h, hh, rfl⟩
+  rwa [map_cent_xGriess] at this
+
+end CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3
+
+namespace CFSG.Monster.M
+open CFSG.Monster.Generated (Gmat)
+open CFSG.Monster.Existence (xGmat cent centGmatEquiv)
+open CFSG.Monster.Griess (SpaceB)
+
+public theorem xGmat_ne_one : xGmat ≠ 1 := by
+  intro h
+  have h1 : CFSG.Monster.Generated.xmat = (1 : SpaceB ≃ₗ[ℚ] SpaceB) := congrArg Subtype.val h
+  rw [CFSG.Monster.Generated.xmat_eq_xB] at h1
+  exact CFSG.Monster.Griess.one_ne_xB h1.symm
+
+end CFSG.Monster.M

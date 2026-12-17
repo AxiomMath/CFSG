@@ -13,12 +13,6 @@ namespace KacPt
 private theorem lk0xlcact_theta_apply (τ : Tag) (i : Fin τ.rank) :
     theta τ i = (hr τ i : ℤ) := rfl
 
-private theorem lk0xlcact_zsmul_smul {τ : Tag} (z : WeylGroup τ) (n : ℤ)
-    (v : Fin τ.rank → ℤ) : z • (n • v) = n • (z • v) := by
-  let φ : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ) :=
-    { toFun := fun w => z • w, map_zero' := smul_zero z, map_add' := fun a b => smul_add z a b }
-  exact map_zsmul φ n v
-
 theorem lam_add {τ : Tag} (K : KacPt τ) (γ γ' : Fin τ.rank → ℤ) :
     K.lam (γ + γ') = K.lam γ + K.lam γ' := by
   simp [lam, mul_add, Finset.sum_add_distrib]
@@ -103,7 +97,7 @@ theorem shift_smul {τ : Tag} (K : KacPt τ) {z : WeylGroup τ} (hz : z ∈ K.st
     (γ : Fin τ.rank → ℤ) : K.shift z (n • γ) = n * K.shift z γ := by
   have hp : (K.p : ℤ) ≠ 0 := by exact_mod_cast K.p_pos.ne'
   apply mul_left_cancel₀ hp
-  rw [shift_spec K hz, lk0xlcact_zsmul_smul, lam_smul, lam_smul, ← mul_sub,
+  rw [shift_spec K hz, pnx_smul_zsmul, lam_smul, lam_smul, ← mul_sub,
     ← shift_spec K hz]
   ring
 
@@ -162,7 +156,7 @@ theorem act_smul {τ : Tag} (K : KacPt τ) {z : WeylGroup τ} (hz : z ∈ K.stab
     (a : AffPair τ) : K.act z (n • a) = n • K.act z a := by
   apply Prod.ext
   · show z • (n • a.1) = n • (z • a.1)
-    exact lk0xlcact_zsmul_smul z n a.1
+    exact pnx_smul_zsmul z n a.1
   · show (n • a.2) + K.shift z (n • a.1) = n • (a.2 + K.shift z a.1)
     rw [shift_smul K hz n a.1]
     simp only [smul_eq_mul]

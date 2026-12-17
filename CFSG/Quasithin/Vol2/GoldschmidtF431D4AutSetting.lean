@@ -3,19 +3,13 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
 public import CFSG.Quasithin.Recognition.F4Setting
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Stab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin
-
-theorem normal_conj_range (G : Type*) [Group G] :
-    ((MulAut.conj : G →* MulAut G).range).Normal where
-  conj_mem := by
-    rintro _ ⟨g, rfl⟩ α
-    refine ⟨α g, MulEquiv.ext fun x => ?_⟩
-    simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 section Setting
 
@@ -30,7 +24,7 @@ section Setting
       (Subgroup.subtype (d3Iota.φ1.range ⊔ d3Iota.φ2.range)))
     (MulAut.conj : D →* MulAut D).range
 
-theorem d3NN_normal : d3NN.Normal := (normal_conj_range D).comap _
+theorem d3NN_normal : d3NN.Normal := (normal_range_conj D).comap _
 
 @[expose] noncomputable def d3Setting : LieSetting.{0, 0} where
   α := RankTwoAmalgam.ofSubgroups (autStab d4H) (autStab d4N)

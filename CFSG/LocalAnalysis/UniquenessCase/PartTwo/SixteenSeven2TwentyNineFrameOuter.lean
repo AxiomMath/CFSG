@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierCyclicCentralFactorOuter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 
 public section
 
@@ -16,38 +18,6 @@ private theorem s16c167_frame_center_eq_bot {S : Type*} [Group S] (hS : SimpleCe
   rw [Subgroup.eq_bot_iff_forall]
   intro z hz
   exact hS.center z fun g => (Subgroup.mem_center_iff.mp hz g).symm
-
-private theorem s16c167_frame_inner_le_presSub {S : Type*} [Group S] [Finite S] :
-    inner (S × S) ≤ presSub S := by
-  rintro _ ⟨g, rfl⟩
-  exact ⟨fun s => by simp [MulAut.conj_apply], fun t => by simp [MulAut.conj_apply]⟩
-
-private theorem s16c167_frame_mem_inner_of_fstHom_sndHom {S : Type*} [Group S] [Finite S]
-    (φ : presSub S) (h1 : fstHom φ ∈ inner S) (h2 : sndHom φ ∈ inner S) :
-    (φ : MulAut (S × S)) ∈ inner (S × S) := by
-  obtain ⟨a, ha⟩ := h1
-  obtain ⟨b, hb⟩ := h2
-  refine ⟨(a, b), MulEquiv.ext fun x => ?_⟩
-  obtain ⟨s, t⟩ := x
-  rw [presSub_apply, ← ha, ← hb]
-  simp [MulAut.conj_apply]
-
-private theorem s16c167_frame_isPerfect_prod {A B : Type*} [Group A] [Group B]
-    (hA : Group.IsPerfect A) (hB : Group.IsPerfect B) : Group.IsPerfect (A × B) := by
-  rw [Group.isPerfect_def, eq_top_iff]
-  rintro ⟨a, b⟩ -
-  have h1 : (a, (1 : B)) ∈ commutator (A × B) := by
-    have ha : a ∈ commutator A := by rw [hA.commutator_eq_top]; exact Subgroup.mem_top a
-    have := Subgroup.mem_map_of_mem (MonoidHom.inl A B) ha
-    rw [_root_.commutator_def, Subgroup.map_commutator] at this
-    refine (Subgroup.commutator_mono le_top le_top) this
-  have h2 : ((1 : A), b) ∈ commutator (A × B) := by
-    have hb : b ∈ commutator B := by rw [hB.commutator_eq_top]; exact Subgroup.mem_top b
-    have := Subgroup.mem_map_of_mem (MonoidHom.inr A B) hb
-    rw [_root_.commutator_def, Subgroup.map_commutator] at this
-    refine (Subgroup.commutator_mono le_top le_top) this
-  have := mul_mem h1 h2
-  simpa using this
 
 theorem s16c167_frame_outer_square_solvable {S : Type} [Group S] [Finite S]
     (hS : SimpleCentreless S) (hout : Group.IsSolvable (Outer S)) :
@@ -73,7 +43,7 @@ theorem s16c167_frame_outer_square_solvable {S : Type} [Group S] [Finite S]
         (Prod.ext_iff.mp hφ).2
       exact (QuotientGroup.eq_one_iff (sndHom φ)).mp (by simpa [QuotientGroup.mk'_apply] using h)
     have hφ' : (φ : MulAut (S × S)) ∈ inner (S × S) :=
-      s16c167_frame_mem_inner_of_fstHom_sndHom φ h1 h2
+      RankThreeTheoremC.Hyp111.mem_inner_of_fstHom_sndHom φ h1 h2
     exact (QuotientGroup.eq_one_iff (φ : MulAut (S × S))).mpr hφ'
   have hker' : (ψ.rangeRestrict).ker ≤ θ.ker := by
     rw [MonoidHom.ker_rangeRestrict]
@@ -90,7 +60,7 @@ theorem s16c167_frame_outer_square_solvable {S : Type} [Group S] [Finite S]
   have hphi : inner (S × S) ≤ (SAFyHAut.phi hZ).ker := by
     intro φ hφ
     rw [MonoidHom.mem_ker, SAFyHAut.phi_eq_one_iff hZ]
-    exact (s16c167_frame_inner_le_presSub hφ).1
+    exact (RankThreeTheoremC.Hyp111.inner_le_presSub hφ).1
   let Φ : Outer (S × S) →* Multiplicative (ZMod 2) :=
     QuotientGroup.lift (inner (S × S)) (SAFyHAut.phi hZ) hphi
   have : Group.IsSolvable ↥ψ.range := inferInstance

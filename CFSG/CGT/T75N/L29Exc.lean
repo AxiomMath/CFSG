@@ -13,7 +13,7 @@ open Matrix MatrixGroups CFSG.Assembly.LowTwoRank CFSG.CGT.Timmesfeld75
 theorem factorization_two_pow_mul_odd (a b : ℕ) (hb : b % 2 = 1) :
     (2 ^ a * b).factorization 2 = a := by
   have hb0 : b ≠ 0 := by omega
-  rw [Nat.factorization_mul (pow_ne_zero a (by norm_num)) hb0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero a (by norm_num)) hb0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by omega)]
   simp
 

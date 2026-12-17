@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -159,11 +160,11 @@ theorem exists_map_conj_eq_of_mem_normalizer {N : Subgroup G} {n : ℕ} {T : Fin
   by_cases hk : ∃ k, T' ⊓ T k ≠ ⊥
   · obtain ⟨k, hk⟩ := hk
     have hTkT' : T k ≤ T' := le_of_inf_ne_bot_of_isSimpleGroup hk fun y hy =>
-      mem_normalizer_inf_of_mem' (hNT' (hTiN k hy)) (le_normalizer hy)
+      mem_normalizer_inf_of_mem (hNT' (hTiN k hy)) (le_normalizer hy)
     have hT'Tk : T' ≤ T k := by
       have : IsSimpleGroup (T k) := hTsimple k
       refine le_of_inf_ne_bot_of_isSimpleGroup (by rwa [inf_comm]) fun y hy => ?_
-      exact mem_normalizer_inf_of_mem' (hTnorm k (hT'N hy)) (le_normalizer hy)
+      exact mem_normalizer_inf_of_mem (hTnorm k (hT'N hy)) (le_normalizer hy)
     exact ⟨k, le_antisymm hT'Tk hTkT'⟩
   · exfalso
     push Not at hk

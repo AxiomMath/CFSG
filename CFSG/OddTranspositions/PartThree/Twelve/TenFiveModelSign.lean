@@ -1,6 +1,8 @@
 module
 
 public import CFSG.OddTranspositions.PartThree.Twelve.TenFiveModelChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -118,7 +120,7 @@ theorem fiveReflOf_not_mem_fiveReflectionGroup {k : ℕ} (_hk : 4 ≤ k) (ε π 
       Subgroup.closure ({((-1 : (ZMod 5)ˣ), sqClass π)} : Set _) := by
     rw [← hval]
     exact hmemH
-  have hcases := eq_one_or_eq_or_eq_mul_of_mem_closure_pair (a := a) (b := a) ha2 ha2
+  have hcases := closure_pair_subset (a := a) (b := a) ha2 ha2
     (by rw [ha2])
     (Subgroup.closure_mono (by rintro x rfl; simp [a]) hmem')
   have hne1 : (-1 : (ZMod 5)ˣ) ≠ 1 := by decide

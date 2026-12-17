@@ -44,8 +44,8 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import CFSG.Timmesfeld.RankOne
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -66,10 +66,9 @@ noncomputable abbrev Xp
     (K : Type) [Field K] (p : ℕ) : Subgroup (adjointGroup .G2 K) :=
   (g2Datum K).rootGroup (rt p)
 
-theorem len_roots : (Tag.rootCertificate .G2).roots.length = 12 := by decide +kernel
 theorem isRoot_rt
     {p : ℕ} (hp : p < 12) : IsRoot .G2 (rt p) :=
-  isRoot_rootCertificate_root (by rw [len_roots]; exact hp)
+  isRoot_rootCertificate_root (by rw [RankTwo.g2CommRoot_length]; exact hp)
 
 theorem mem_Xp_iff
     {p : ℕ} (hp : p < 12)
@@ -222,9 +221,9 @@ theorem borel_le_normalizer_X7 :
     obtain ⟨hγR, hγp⟩ := hγ
     obtain ⟨k, hk, rfl⟩ :=
       RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) (mem_g2_roots.1 hγR)
-    have hk' : k < 12 := by simpa [len_roots] using hk
+    have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
     have hkp := ht_pos_aux k hk' hγp
-    exact le_normalizer_of_commute (commute_Xp_pos7 hkp)
+    exact le_normalizer_of_forall_commute (commute_Xp_pos7 hkp)
 
 end Reduction
 
@@ -445,3 +444,21 @@ theorem longClass_ne_bot
 end Main
 
 end CFSG.RankThree.PartOne.SEITZ3
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZ6
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.RankThree.PartOne.SEITZ3
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem xp_ne_one {p : ℕ} (hp : p < 12) {c : K} (hc : c ≠ 0) : xp p c ≠ 1 := fun h =>
+  hc (xPar_injective (F := rootOperatorFamily .G2) (K := K) (isRoot_rt hp)
+    (h.trans (xp_zero p).symm))
+
+end CFSG.RankThree.PartOne.SEITZ6

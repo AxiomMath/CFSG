@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43HsStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,21 +26,14 @@ variable {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
 abbrev mapFam (Ω : Set (Subgroup G)) : Set (Subgroup G') :=
   (fun L : Subgroup G => L.map e.toMonoidHom) '' Ω
 
-theorem map_symm_map (U : Subgroup G) : (U.map e.toMonoidHom).map e.symm.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem mapFam_symm_mapFam (Ω : Set (Subgroup G)) : mapFam e.symm (mapFam e Ω) = Ω := by
   ext L
   constructor
   · rintro ⟨_, ⟨M, hM, rfl⟩, rfl⟩
     show (M.map e.toMonoidHom).map e.symm.toMonoidHom ∈ Ω
-    rwa [map_symm_map]
+    rwa [map_symm_map_equiv]
   · intro hL
-    exact ⟨L.map e.toMonoidHom, ⟨L, hL, rfl⟩, map_symm_map e L⟩
+    exact ⟨L.map e.toMonoidHom, ⟨L, hL, rfl⟩, map_symm_map_equiv e L⟩
 
 variable {e}
 
@@ -74,9 +68,9 @@ theorem inDistinctMembers_map {Ω : Set (Subgroup G)} {η : Set (Subgroup G)}
   have hne' : U ≠ U' := fun h' => hne (by rw [h'])
   refine h U hU U' hU' hne' J hJ ⟨?_, ?_⟩
   · have := Subgroup.map_mono (f := e.symm.toMonoidHom) h1
-    rwa [map_symm_map, map_symm_map] at this
+    rwa [map_symm_map_equiv, map_symm_map_equiv] at this
   · have := Subgroup.map_mono (f := e.symm.toMonoidHom) h2
-    rwa [map_symm_map, map_symm_map] at this
+    rwa [map_symm_map_equiv, map_symm_map_equiv] at this
 
 theorem map_mem_etaSet {Ω : Set (Subgroup G)} {S : Subgroup G} {η : Set (Subgroup G)}
     (h : η ∈ etaSet Ω S) : mapFam e η ∈ etaSet (mapFam e Ω) (S.map e.toMonoidHom) := by
@@ -92,7 +86,7 @@ theorem map_mem_etaSet {Ω : Set (Subgroup G)} {S : Subgroup G} {η : Set (Subgr
       · have := map_mem_USet (e := e.symm) (hη' hU).1
         rwa [mapFam_symm_mapFam] at this
       · have := Subgroup.map_mono (f := e.symm.toMonoidHom) (hη' hU).2
-        rwa [map_symm_map] at this
+        rwa [map_symm_map_equiv] at this
     have hd'' : InDistinctMembers Ω η'' := by
       have := inDistinctMembers_map (e := e.symm) hd
       rwa [mapFam_symm_mapFam] at this
@@ -129,7 +123,7 @@ theorem WSet_map [Finite G] [Finite G'] (Ω : Set (Subgroup G)) :
     have h1 := map_mem_WSet (e := e.symm) hW'
     rw [mapFam_symm_mapFam] at h1
     refine ⟨_, h1, ?_⟩
-    simpa using map_symm_map e.symm W'
+    simpa using map_symm_map_equiv e.symm W'
   · rintro ⟨W, hW, rfl⟩
     exact map_mem_WSet hW
 
@@ -138,26 +132,6 @@ end Transport
 section Rows
 
 variable {X X' : Type} [Group X] [Group X']
-
-theorem isL3E8_of_mulEquiv (e : X ≃* X') (h : IsL3E8 X) : IsL3E8 X' := by
-  obtain ⟨E, hEn, hEab, hcard, ⟨q⟩⟩ := h
-  have : (E.map e.toMonoidHom).Normal := hEn.map _ e.surjective
-  have hEab' : IsElemAbelian 2 (E.map e.toMonoidHom) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-    · rcases a with ⟨_, x₁, hx₁, rfl⟩
-      rcases b with ⟨_, x₂, hx₂, rfl⟩
-      apply Subtype.ext
-      show e.toMonoidHom x₁ * e.toMonoidHom x₂ = e.toMonoidHom x₂ * e.toMonoidHom x₁
-      rw [← map_mul, ← map_mul]
-      congr 1
-      have := hEab.1.1.comm ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩
-      simpa using congrArg Subtype.val this
-    · obtain ⟨x, hx, rfl⟩ := hy
-      rw [← map_pow, hEab.2 x hx, map_one]
-  refine ⟨E.map e.toMonoidHom, inferInstance, hEab', ?_, ⟨?_⟩⟩
-  · rw [Subgroup.card_map_of_injective e.injective]
-    exact hcard
-  · exact (QuotientGroup.congr E (E.map e.toMonoidHom) e rfl).symm.trans q
 
 variable {Y : Type} [Group Y] [Finite Y] {H : Subgroup Y}
 
@@ -233,7 +207,7 @@ theorem thm3RowsA_of_restrict {Φ : Set (Subgroup Y)} (hΦH : ∀ L ∈ Φ, L �
   · obtain ⟨e⟩ : Nonempty (FrameAEmptyPf.SecQuot P' ≃*
         CFSG.Blueprint.NativeSporadic.Carrier .M12) := hM
     exact Or.inr (Or.inl ⟨E.symm.trans e⟩)
-  · exact Or.inr (Or.inr (Or.inl (isL3E8_of_mulEquiv E hL)))
+  · exact Or.inr (Or.inr (Or.inl (Thm3Quot.isL3E8_of_mulEquiv E hL)))
   · obtain ⟨W, hW, hWset, ⟨d⟩⟩ := hW
     have := hW
     have : (W.map E.toMonoidHom).Normal := hW.map _ E.surjective
@@ -335,18 +309,18 @@ theorem omegaOfSet_twinSet_restrict (hΦ : HypOmegaGen Φ) (hΦH : ∀ L ∈ Φ,
   · rintro ⟨hN', hall⟩
     have hNΦ : N'.map H.subtype ∈ Φ := mem_restrictFamily_iff.mp hN'
     have hNH := hΦH _ hNΦ
-    refine ⟨N'.map H.subtype, ⟨hNΦ, fun T hT => ?_⟩, subgroupOf_map_subtype' N'⟩
+    refine ⟨N'.map H.subtype, ⟨hNΦ, fun T hT => ?_⟩, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq N'⟩
     have hTH := hΦH T hT.1
     have hT' := (twinSet_restrict_iff (Φ := Φ) hM hTH).mpr hT
     have h1 := hall _ hT'
-    rw [← subgroupOf_map_subtype' N'] at h1
+    rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq N'] at h1
     exact (omegaNbr_restrict_iff hΦ hTH hNH).mp h1
   · rintro ⟨N, ⟨hNΦ, hall⟩, rfl⟩
     have hNH := hΦH N hNΦ
     refine ⟨subgroupOf_mem_restrictFamily hNΦ hNH, fun T' hT' => ?_⟩
     have hTΦ : T'.map H.subtype ∈ Φ := mem_restrictFamily_iff.mp hT'.1
     have hTH := hΦH _ hTΦ
-    rw [← subgroupOf_map_subtype' T'] at hT' ⊢
+    rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq T'] at hT' ⊢
     exact (omegaNbr_restrict_iff hΦ hTH hNH).mpr (hall _ ((twinSet_restrict_iff hM hTH).mp hT'))
 
 theorem mem_vStar_iff (hΦ : HypOmegaGen Φ) (hΦH : ∀ L ∈ Φ, L ≤ H) {K L : Subgroup Y}

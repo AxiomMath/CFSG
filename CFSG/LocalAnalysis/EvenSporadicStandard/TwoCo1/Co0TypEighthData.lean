@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0TypPow
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import Certificates.Certificate24532
+import CFSG.Certificates.Kernel.EvenSporCo0.EighthSound
 
 public section
 
@@ -92,15 +93,12 @@ theorem popc_mod (k : ℕ) : ∀ a, popc k (a % 2 ^ k) = popc k a := by
     rw [popc, popc, pow_succ', Nat.mod_mod_of_dvd _ (dvd_mul_right 2 _),
       Nat.mod_mul_right_div_self, ih]
 
-theorem popTab_getElem {i : ℕ} (hi : i < 4096) : popTab[i]! = popc 12 i := by
-  simp [popTab, getElem!_pos, hi]
-
 theorem pop24_eq (x : ℕ) : pop24 x = popc 24 x := by
   have h1 : popc 24 x = popc 12 x + popc 12 (x / 2 ^ 12) := popc_add 12 12 x
   have h2 := popc_mod 12 x
   have h3 := popc_mod 12 (x / 4096)
-  rw [h1, pop24, popTab_getElem (Nat.mod_lt _ (by norm_num)),
-    popTab_getElem (Nat.mod_lt _ (by norm_num))]
+  rw [h1, pop24, KC.EvenSporCo0.popTab_get (Nat.mod_lt _ (by norm_num)),
+    KC.EvenSporCo0.popTab_get (Nat.mod_lt _ (by norm_num))]
   norm_num at h2 h3 ⊢
   omega
 
@@ -154,7 +152,7 @@ theorem eighth_key (b : C)
     p ^ 8 = 1 ∧ (hammingNorm (powSumC p b 8 : Fin 24 → ZMod 2) = 0 ∨
       hammingNorm (powSumC p b 8 : Fin 24 → ZMod 2) = 16) := by
   obtain ⟨i, hi, hpi⟩ := (sylowSub_facts.2 _).1 hp
-  have hcheck := Certificates.certificate24532
+  have hcheck := CertificateChecks.Batch24532.eighthCheck_true
   have hok : eighthPermOK sylowCert.pts[i]! = true := by
     simp only [eighthCheck, List.all_eq_true, List.mem_range] at hcheck
     exact hcheck i hi

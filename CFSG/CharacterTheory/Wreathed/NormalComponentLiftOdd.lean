@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.NormalComponentLiftCore
 public import CFSG.CharacterTheory.Wreathed.NormalComponentLiftCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +74,7 @@ theorem oddTorus_normalized : ∀ c ∈ Subgroup.centralizer (Subgroup.closure
 
 include hJR hJmem hy hMD hWF in
 theorem oddTorus_odd [Finite G] : Odd (Nat.card (oddTorus n hn S e Ψ h J WF)) := by
-  apply ReducedInvolution.odd_card_of_forall_odd_orderOf
+  apply odd_card_of_forall_odd_orderOf
   intro g
   rw [← Subgroup.orderOf_coe]
   exact ((mem_oddTorus_iff hn hJR hJmem y₀ hy hMD WF hWF g).mp g.2).2.2
@@ -99,6 +101,6 @@ theorem oddTorus_inf_torusFixedCore [Finite G] (hJR : J ⊓ centralizerOddCore n
 theorem oddTorus_comm_torusFixedCore [Finite G] (hJR : J ⊓ centralizerOddCore n S e = ⊥) :
     ∀ g ∈ oddTorus n hn S e Ψ h J WF, ∀ z ∈ torusFixedCore n S e, g * z = z * g := by
   rintro g ⟨j, -, rfl⟩ z ⟨⟨r, hr, rfl⟩, -⟩
-  exact congrArg Subtype.val (commute_of_inf_eq_bot hJR j.2 hr)
+  exact congrArg Subtype.val (commute_of_normal_inf_eq_bot hJR j.2 hr)
 
 end CFSG.Wreathed.NormalComponentLift

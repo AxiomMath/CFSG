@@ -113,16 +113,16 @@ theorem mk_gO_affC_mem_Kstab
 theorem sign_fix_zVec
     {e l : ℕ} (he : e < 2) (hl : l < 16) (s : Fin 6) :
     wAct v0 ⟨_, mk_gO_affC_mem_Kstab he hl⟩ (zVec s) = zVec s := by
-  have hi := affIdx_lt e he l hl
+  have hi := CertificateChecks.Batch16000.affIdx_lt_12 e he l hl
   exact wAct_zVec_of_rows _ (kOp_sign_dec (coe_affC he hl) (mk_gO_affC_mem_Kstab he hl)
-    (signRows_ok _ hi).1) (signRows_ok _ hi).2 s
+    (CertificateChecks.Batch16000.signRows_ok_24 _ hi).1) (CertificateChecks.Batch16000.signRows_ok_24 _ hi).2 s
 
 theorem perm_fix_zVec
     {t : ℕ} (ht : t < 16) (s : Fin 6) :
     wAct v0 (permK (Foct_le_Ppair (transP_mem_Foct ht))) (zVec s) = zVec s := by
   have hj := translationLabels_lt t ht
   exact wAct_zVec_of_rows _ (kOp_permK_dec (transArr_perm ht).1 (coe_transP ht)
-    (Foct_le_Ppair (transP_mem_Foct ht)) (transRows_ok _ hj).1) (transRows_ok _ hj).2 s
+    (Foct_le_Ppair (transP_mem_Foct ht)) (CertificateChecks.Batch16000.transRows_ok_25 _ hj).1) (CertificateChecks.Batch16000.transRows_ok_25 _ hj).2 s
 
 theorem qK_fix_Zsp
     {e l t : ℕ} (he : e < 2) (hl : l < 16) (ht : t < 16) {z : Wv v0}
@@ -140,7 +140,7 @@ theorem resZ_eq_one_iff
     resZ k = 1 ↔ ∀ z ∈ Zsp, wAct v0 (k : Kstab v0)⁻¹ z = z := by
   constructor
   · intro h z hz
-    have := congrArg (fun φ : LinearMap.BilinForm.isometryGroup bZ =>
+    have := congrArg (fun φ : LinearMap.isometryGroup bZ =>
       (((φ : Zsp ≃ₗ[ZMod 2] Zsp) ⟨z, hz⟩ : Zsp) : Wv v0)) h
     simpa only [coe_resZ_apply, OneMemClass.coe_one, FunLike.coe_one_eq_id, id] using this
   · intro h

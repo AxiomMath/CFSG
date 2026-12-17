@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C48SporSetup
 public import CFSG.Quasithin.Background.C48SporCenter
 public import CFSG.Quasithin.Background.F918V3S3Aux
 public import CFSG.Quasithin.Vol2.KGFactHeInspJ4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,15 +40,6 @@ theorem exists_mul_of_normalizer_j4
   calc y * ((g : G)⁻¹ * x) = (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹) * x := by group
     _ = (g : G)⁻¹ * (x * y * x⁻¹) * x := by rw [h1]
     _ = (g : G)⁻¹ * x * y := by group
-
-theorem inf_centralizer_eq_bot {K : Subgroup G} (hZ : Subgroup.center ↥K = ⊥) :
-    K ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxK, hxC⟩
-  have hx : (⟨x, hxK⟩ : ↥K) ∈ Subgroup.center ↥K := Subgroup.mem_center_iff.mpr fun g =>
-    Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC g g.2)
-  rw [hZ, Subgroup.mem_bot] at hx
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hx)
 
 variable [Finite G]
 
@@ -124,7 +117,7 @@ theorem eq_of_mk_eq (hZ : Subgroup.center ↥K = ⊥) {u v : ↥(sporX H K)} (hu
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact K.mul_mem (K.inv_mem hu) hv
   have h1 : ((u⁻¹ * v : ↥(sporX H K)) : G) ∈ K ⊓ Subgroup.centralizer (K : Set G) := ⟨hk, hc⟩
-  rw [inf_centralizer_eq_bot hZ, Subgroup.mem_bot] at h1
+  rw [inf_centralizer_eq_bot_of_center hZ, Subgroup.mem_bot] at h1
   have h2 : u⁻¹ * v = 1 := Subtype.ext h1
   exact (inv_mul_eq_one.mp h2)
 
@@ -178,7 +171,7 @@ theorem normalizer_prodFunctor_img_le
     rw [eq_bot_iff]
     rintro x ⟨⟨-, hxK⟩, ⟨-, hxC⟩⟩
     have h1 : x ∈ K ⊓ Subgroup.centralizer (K : Set G) := ⟨hxK, hxC⟩
-    rwa [inf_centralizer_eq_bot hZ] at h1
+    rwa [inf_centralizer_eq_bot_of_center hZ] at h1
   have hFR : F R = F D ⊔ F C := (congrArg (fun X => F X) hReq).trans (hF.sup_eq hcomm hDC)
   have hDX : D ≤ sporX H K := inf_le_left.trans hRX
   have hCX : C ≤ sporX H K := inf_le_left.trans hRX

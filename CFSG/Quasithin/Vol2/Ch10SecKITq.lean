@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKITg
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -39,12 +40,12 @@ theorem not_dvd_64_of_L2p {p : ℕ} (hp : p.Prime) (hp8 : p % 8 = 3 ∨ p % 8 = 
 omit [Finite Z] in
 theorem not_dvd_64_of_outA5 (h : OutA5 Z) (hJ4 : ¬ IsSporadic .J4 Z) : ¬ 64 ∣ Nat.card Z := by
   rcases h with (h | h) | h | ⟨p, hp, -, hp8, h⟩ | h | h
-  · rw [Ch11.SecA.card_alt7 h]
+  · rw [H13.Ch4.L4314Row.card_alt7 h]
     decide
-  · rw [Ch11.SecA.card_of_isHat h,
-      Ch11.SecA.card_alt7 (Y := ↥(alternatingGroup (Fin 7))) ⟨MulEquiv.refl _⟩]
+  · rw [Ch1Four.card_of_isHat' h,
+      H13.Ch4.L4314Row.card_alt7 (X := ↥(alternatingGroup (Fin 7))) ⟨MulEquiv.refl _⟩]
     decide
-  · rw [Ch11.SecA.card_of_isPSL (by norm_num) h, show Finset.Icc 2 2 = {2} by decide,
+  · rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) h, show Finset.Icc 2 2 = {2} by decide,
       Finset.prod_singleton]
     norm_num
   · exact not_dvd_64_of_L2p hp hp8 h

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.DiagGraphCore
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 public import CFSG.Milestones.ASVolI.A2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -39,7 +41,7 @@ theorem uc22pdiag_classPres_Sp_field (hr : 1 ≤ r) (σ : K ≃+* K) :
     exact forall_congr' fun x => forall_congr' fun _ => by simp
   have h1 := map_projStabilizer_fieldAut σ (flag r K d)
   rw [hF] at h1
-  exact ⟨1, h1.trans (uc22pdiag_map_conj_one _).symm⟩
+  exact ⟨1, h1.trans (conj_map_one _).symm⟩
 
 theorem uc22pdiag_classPres_Sp4_field (σ : K ≃+* K) (φ : MulAut (StatedProj (StatedSp 2 K)))
     (h : CFSG.ASVolI.ChA.IsProjFieldAut (StatedSp 2 K) σ φ) :
@@ -114,7 +116,7 @@ theorem uc22pdiag_twoClasses_Sp4 {M : Type} [Group M] [Finite M] {n : ℕ} (h : 
     (V : Sylow 2 M) : uc22pdiag_TwoClasses M (V : Subgroup M) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨V₀, hV₀⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   let VN : Sylow 2 (StatedProj (StatedSp 2 K)) := Sylow.mapSurjective (f := e.toMonoidHom) e.surjective V
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq (StatedProj (StatedSp 2 K)) V₀ VN

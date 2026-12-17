@@ -12,7 +12,6 @@ import CFSG.LieType.Steinberg.CentralExt.UnitaryPerfect
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
@@ -87,7 +86,7 @@ theorem concA_of_twistedA {q : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Su
     rw [e3, h, mul_zero]
   have hσc : unitaryInvolution K Q.p Q.exponent (1 - a * a) = 1 - a * a := by
     rw [map_sub, map_one, map_mul, hσa]
-  obtain ⟨b, hb⟩ := exists_norm_eq_of_fixed hK hσc hc0
+  obtain ⟨b, hb⟩ := ClassicalGroups.Unitary.exists_norm_eq_of_fixed hK hσc hc0
   obtain ⟨l, hl, hl2⟩ := exists_norm_one_sq_ne_one hK (by omega)
   have hcard : Fintype.card (Lin.Top (Fin (r - 5))) = Fintype.card (Fin (r + 1)) := by
     simp only [Lin.Top, Lin.Kap, Lin.Lam, Fintype.card_sum, Fintype.card_fin]

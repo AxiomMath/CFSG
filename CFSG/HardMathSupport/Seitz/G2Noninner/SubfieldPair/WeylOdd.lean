@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.CloseOdd
 public import CFSG.RankThree.PartOne.SEITZ6.G2Bruhat
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.PartOne.SEITZ6
 
 variable {K : Type} [Field K]
-
-theorem sign_mul_sign {a b : K} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
 
 theorem weylElement_smul_rootVec_sign (i : Fin (Tag.rank .G2)) {t t' : ℕ}
     (ht : t < 12) (h : reflect .G2 i (rt t) = rt t') :
@@ -43,7 +40,7 @@ theorem list_prod_weylElement_sign (ω : List (Fin (Tag.rank .G2))) :
       omega
     obtain ⟨ε, hε, hv⟩ := weylElement_smul_rootVec_sign (K := K) i ht12 hr
     obtain ⟨δ, hδ, hc⟩ := weylElement_conj_xp_sign (K := K) i ht12 hr
-    refine ⟨t', ht', ε₁ * ε, δ * ε₂, sign_mul_sign hε₁ hε, sign_mul_sign hδ hε₂, ?_, ?_⟩
+    refine ⟨t', ht', ε₁ * ε, δ * ε₂, pm_mul hε₁ hε, pm_mul hδ hε₂, ?_, ?_⟩
     · rw [List.map_cons, List.prod_cons, mul_smul, h1, smul_smul_comm, hv, smul_smul]
     · intro c
       rw [List.map_cons, List.prod_cons,

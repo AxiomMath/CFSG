@@ -14,35 +14,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private theorem t_commute_of_mem_S (h : Ctx t L S x₁ x₂ lam rho tau) {g : G} (hg : g ∈ S) :
-    t * g = g * t :=
-  (mem_invCent_iff.mp (h.le_invCent hg)).symm
-
-private theorem t_mem_S_of (h : Ctx t L S x₁ x₂ lam rho tau) : t ∈ S := by
-  rw [h.S_eq]
-  exact Subgroup.mem_sup_left h.hyp.mem_twoCore
-
-private theorem zpowers_t_le_S_of (h : Ctx t L S x₁ x₂ lam rho tau) : zpowers t ≤ S :=
-  Subgroup.zpowers_le.mpr (t_mem_S_of h)
-
-private theorem zpowers_t_eq_one_or_t (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
-    (hp : p ∈ zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht : t * t = 1 := t_mul_self h.hyp
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private theorem zpowers_t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
-    (hp : p ∈ zpowers t) {g : G} (hg : g ∈ S) : p * g = g * p := by
-  have hc : Commute t g := t_commute_of_mem_S h hg
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  rw [← hk]
-  exact hc.zpow_left k
-
 private theorem t_not_mem_m12Grp_of (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) (h44 : tau ^ 2 = 1) :
     t ∉ m12Grp x₁ x₂ lam tau := by
@@ -73,20 +44,10 @@ private theorem x1x2_pow_four_of (h : Ctx t L S x₁ x₂ lam rho tau) :
     rwa [h.wreath.ord_x₂] at this
   rw [hc.mul_pow, h4₁, h4₂, mul_one]
 
-private theorem tau_conj_x1x2_of (h : Ctx t L S x₁ x₂ lam rho tau) :
-    tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := by
-  have hcomm_inv : x₁⁻¹ * x₂⁻¹ = (x₁ * x₂)⁻¹ := by
-    have := congrArg Inv.inv h.wreath.comm.symm
-    simpa [mul_inv_rev] using this
-  calc tau * (x₁ * x₂) * tau⁻¹
-      = (tau * x₁ * tau⁻¹) * (tau * x₂ * tau⁻¹) := by group
-    _ = x₁⁻¹ * x₂⁻¹ := by rw [h.tau_x₁, h.tau_x₂]
-    _ = (x₁ * x₂)⁻¹ := hcomm_inv
-
 private theorem tau_mul_x1x2_eq_of (h : Ctx t L S x₁ x₂ lam rho tau) :
     tau * (x₁ * x₂) = (x₁ * x₂) ^ 2 * (x₁ * x₂ * tau) := by
   have h4 : (x₁ * x₂) ^ 4 = 1 := x1x2_pow_four_of h
-  have hconj : tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := tau_conj_x1x2_of h
+  have hconj : tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := S4B.p0b_tau_inv_mul h
   have hta : tau * (x₁ * x₂) = (x₁ * x₂)⁻¹ * tau := by
     calc tau * (x₁ * x₂) = tau * (x₁ * x₂) * tau⁻¹ * tau := by group
       _ = (x₁ * x₂)⁻¹ * tau := by rw [hconj]
@@ -104,7 +65,7 @@ private theorem tau_mul_x1x2_eq_of (h : Ctx t L S x₁ x₂ lam rho tau) :
 private theorem t_tau_mul_x1x2_eq_of (h : Ctx t L S x₁ x₂ lam rho tau) :
     t * tau * (x₁ * x₂) = (x₁ * x₂) ^ 2 * (t * (x₁ * x₂ * tau)) := by
   have h4 : (x₁ * x₂) ^ 4 = 1 := x1x2_pow_four_of h
-  have hconj : tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := tau_conj_x1x2_of h
+  have hconj : tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := S4B.p0b_tau_inv_mul h
   have hta : tau * (x₁ * x₂) = (x₁ * x₂)⁻¹ * tau := by
     calc tau * (x₁ * x₂) = tau * (x₁ * x₂) * tau⁻¹ * tau := by group
       _ = (x₁ * x₂)⁻¹ * tau := by rw [hconj]
@@ -115,7 +76,7 @@ private theorem t_tau_mul_x1x2_eq_of (h : Ctx t L S x₁ x₂ lam rho tau) :
     Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
   have htc : t * (x₁ * x₂) = (x₁ * x₂) * t :=
-    t_commute_of_mem_S h (m12Grp_le_S h hx1x2M)
+    t_commute_S h (m12Grp_le_S h hx1x2M)
   have htc_inv : t * (x₁ * x₂)⁻¹ = (x₁ * x₂)⁻¹ * t :=
     (show Commute t (x₁ * x₂) from htc).inv_right
   calc t * tau * (x₁ * x₂)
@@ -185,9 +146,9 @@ private theorem mem_or_t_mul_mem_of_mem_sup (h : Ctx t L S x₁ x₂ lam rho tau
     exact hv
   · right
     rw [hev, hpt]
-    have htv : t * v = v * t := t_commute_of_mem_S h (hVS hv)
+    have htv : t * v = v * t := t_commute_S h (hVS hv)
     have heq : t * (v * t) = v := by
-      rw [← mul_assoc, htv, mul_assoc, t_mul_self h.hyp, mul_one]
+      rw [← mul_assoc, htv, mul_assoc, S4B.p12a_hyp_t_sq h.hyp, mul_one]
     rw [heq]
     exact hv
 
@@ -239,7 +200,7 @@ theorem lemma4_6_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t = zpo
     left
     rw [hVeq, ← hFeq, sup_comm, ← closure_insert_eq_fourGrp_sup t]
   ·
-    have hV'_le_S : V ⊔ zpowers t ≤ S := sup_le hVS (zpowers_t_le_S_of h)
+    have hV'_le_S : V ⊔ zpowers t ≤ S := sup_le hVS (zpowers_t_le_S h)
     have hV'_normal : NormalIn (V ⊔ zpowers t) S := normalIn_sup_zpowers h hV
     have hV'_elem : CFSG.Open.IsElemAbelian 2 (V ⊔ zpowers t) :=
       isElemAbelian_sup_zpowers h hVS hVe
@@ -334,7 +295,7 @@ theorem lemma4_6_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t = zpo
               (Subgroup.inv_mem (m12Grp x₁ x₂ lam tau) hx1x2M) heM
             rwa [show (x₁ * x₂)⁻¹ * (t * (x₁ * x₂ * tau)) = t * tau by
               have htc : t * (x₁ * x₂) = (x₁ * x₂) * t :=
-                t_commute_of_mem_S h (m12Grp_le_S h hx1x2M)
+                t_commute_S h (m12Grp_le_S h hx1x2M)
               calc (x₁ * x₂)⁻¹ * (t * (x₁ * x₂ * tau))
                   = (x₁ * x₂)⁻¹ * ((x₁ * x₂) * (t * tau)) := by
                     rw [show t * (x₁ * x₂ * tau) = (x₁ * x₂) * (t * tau) by

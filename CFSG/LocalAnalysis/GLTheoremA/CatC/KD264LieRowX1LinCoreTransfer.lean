@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,18 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Final
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Std
-
-theorem isElemAbelian_map_gen {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    {K : Subgroup G} (hK : IsElemAbelian p K) : IsElemAbelian p (K.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hK.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · rintro a ha
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ha
-    rw [← map_pow, hK.2 x hx, map_one]
 
 abbrev VecAut (N : ℕ) : Type := (Fin N → ZMod 2) ≃ₗ[ZMod 2] (Fin N → ZMod 2)
 
@@ -33,7 +24,7 @@ theorem pRank_map_mulEquiv {G H : Type*} [Group G] [Group H] [Finite G] [Finite 
   ext k
   constructor
   · rintro ⟨E', hE'le, hE', hcard⟩
-    refine ⟨E'.map (Φ.symm : H →* G), ?_, isElemAbelian_map_gen _ hE', ?_⟩
+    refine ⟨E'.map (Φ.symm : H →* G), ?_, StandardType.ExcFrames.isElemAbelian_map_frame _ hE', ?_⟩
     · have h := Subgroup.map_mono (f := (Φ.symm : H →* G)) hE'le
       rw [Subgroup.map_map] at h
       convert h using 1
@@ -41,46 +32,9 @@ theorem pRank_map_mulEquiv {G H : Type*} [Group G] [Group H] [Finite G] [Finite 
       simp
     · rw [Subgroup.card_map_of_injective (Φ.symm.injective), hcard]
   · rintro ⟨E', hE'le, hE', hcard⟩
-    refine ⟨E'.map (Φ : G →* H), ?_, isElemAbelian_map_gen _ hE', ?_⟩
+    refine ⟨E'.map (Φ : G →* H), ?_, StandardType.ExcFrames.isElemAbelian_map_frame _ hE', ?_⟩
     · exact Subgroup.map_mono hE'le
     · rw [Subgroup.card_map_of_injective (Φ.injective), hcard]
-
-theorem map_symm_map_mulEquiv {G H : Type*} [Group G] [Group H] (Φ : G ≃* H) (E : Subgroup G) :
-    (E.map (Φ : G →* H)).map (Φ.symm : H →* G) = E := by
-  ext x
-  simp
-
-theorem card_map_mulEquiv {G H : Type*} [Group G] [Group H] (Φ : G ≃* H) (F : Subgroup G) :
-    Nat.card (F.map (Φ : G →* H)) = Nat.card F :=
-  Subgroup.card_map_of_injective Φ.injective
-
-theorem centralizer_map_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H) (F : Subgroup G) :
-    (Subgroup.centralizer (F : Set G)).map (e : G →* H) =
-      Subgroup.centralizer ((F.map (e : G →* H) : Subgroup H) : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hx
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨z, hz, rfl⟩
-    have := hx z hz
-    simp only [← map_mul, this]
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro z hz
-    have h1 := hy (e z) ⟨z, hz, rfl⟩
-    apply e.injective
-    simp only [map_mul]
-    simpa using h1
-
-theorem card_quotient_center_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (K : Subgroup A) :
-    Nat.card (↥K ⧸ Subgroup.center ↥K) =
-      Nat.card (↥(K.map (e : A →* B)) ⧸ Subgroup.center ↥(K.map (e : A →* B))) := by
-  have hc := Subgroup.map_center_eq (MulEquiv.subgroupMap e K)
-  exact Nat.card_congr (QuotientGroup.congr _ _ (MulEquiv.subgroupMap e K) hc).toEquiv
 
 theorem exists_ringEquiv_zmod2 (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) :
     Nonempty (K ≃+* ZMod 2) := by
@@ -172,28 +126,28 @@ theorem KD264X1LinCore_holds : CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KD264X1Lin
     intro E'' hE''
     rw [pRank_map_mulEquiv Φ E]
     rw [← pRank_map_mulEquiv Φ.symm E'']
-    exact hmax _ (isElemAbelian_map_gen _ hE'')
+    exact hmax _ (StandardType.ExcFrames.isElemAbelian_map_frame _ hE'')
   obtain ⟨F', hF'E, hF'ab, hF'card, L', hL'sub, hL'q, hL'div⟩ :=
     core_V (V := Fin N → ZMod 2) (N := N) (Module.finrank_fin_fun _) hN
       (E.map (Φ : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL N K →* VecAut N))
-      (isElemAbelian_map_gen _ hE) hmax'
+      (StandardType.ExcFrames.isElemAbelian_map_frame _ hE) hmax'
   refine ⟨F'.map (Φ.symm : VecAut N →*
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL N K), ?_,
-    isElemAbelian_map_gen _ hF'ab, ?_,
+    StandardType.ExcFrames.isElemAbelian_map_frame _ hF'ab, ?_,
     L'.map (Φ.symm : VecAut N →*
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL N K), ?_, ?_, ?_⟩
   · exact (Subgroup.map_mono (f := (Φ.symm : VecAut N →*
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL N K)) hF'E).trans
-      (le_of_eq (map_symm_map_mulEquiv Φ E))
-  · exact (card_map_mulEquiv Φ E).symm.trans (hF'card.trans
-      (congrArg (fun n : ℕ => 3 * n) (card_map_mulEquiv Φ.symm F').symm))
+      (le_of_eq (HardMathSupport.Solomon.Coordinator.ChevQ.KSF4Pure.map_map_symm Φ E))
+  · exact (map_subgroup_natCard Φ E).symm.trans (hF'card.trans
+      (congrArg (fun n : ℕ => 3 * n) (map_subgroup_natCard Φ.symm F').symm))
   · have h := CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map Φ.symm hL'sub
-    rw [centralizer_map_mulEquiv'] at h
+    rw [map_centralizer_coe] at h
     exact h
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MulEquiv.subgroupMap Φ.symm L') hL'q
   · exact (congrArg (fun n : ℕ => 3 ∣ n)
-      (card_quotient_center_mulEquiv' Φ.symm L')).mp hL'div
+      (card_quotient_center_mulEquiv Φ.symm L')).mp hL'div
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer
 

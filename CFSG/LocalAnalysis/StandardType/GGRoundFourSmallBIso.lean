@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcOut
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerived
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,11 +30,6 @@ theorem range_conj_le_ggInndiagComm : (MulAut.conj : R →* MulAut R).range ≤ 
 theorem commutator_mem_ggInndiagComm (α β : MulAut R) : ⁅α, β⁆ ∈ ggInndiagComm R :=
   Subgroup.mem_sup_right (Subgroup.commutator_mem_commutator (Subgroup.mem_top α)
     (Subgroup.mem_top β))
-
-theorem ggCongr_conj_eq (σ : R ≃* R') (r : R) :
-    MulAut.congr σ (MulAut.conj r) = MulAut.conj (σ r) := by
-  ext s
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem ggInndiagComm_eq_innAutDerived :
     ggInndiagComm R = CFSG.ComponentClassification.OuterAutomorphisms.innAutDerived R :=

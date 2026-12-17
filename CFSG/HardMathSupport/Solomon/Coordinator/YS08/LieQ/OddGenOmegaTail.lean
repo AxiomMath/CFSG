@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddGenOmega
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddInner
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -77,8 +78,8 @@ theorem twoParabolics_POmegaOdd (hq2 : q ≠ 2) {n f : ℕ} {S : Type} [Group S]
     (hm : StatedClassicalModel S .POmegaOdd n q f) : TwoParabolics q S := by
   have hBI := orthogonal_geometry_tail_model_Borel_overgroup_interface S .POmegaOdd (Or.inl rfl) n q f hm
   obtain ⟨⟨-, -, hn3, -⟩, K, _, hfin, hcard, ⟨e⟩⟩ := hm
-  have : CharP K q := charP_of_natCard_eq hcard
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_odd hq2
+  have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hq2
   have hBIK : BorelInterface q (StatedQuadOdd n K) (tailModelFlag n K Unit) := hBI K hcard
   have hι : 6 ≤ Fintype.card (Fin n ⊕ Fin n ⊕ Unit) := by
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
@@ -94,7 +95,7 @@ theorem twoParabolics_POmegaMinus {n f : ℕ} {S : Type} [Group S] [Finite S]
     (hm : StatedClassicalModel S .POmegaMinus n q f) : TwoParabolics q S := by
   have hBI := orthogonal_geometry_tail_model_Borel_overgroup_interface S .POmegaMinus (Or.inr rfl) n q f hm
   obtain ⟨⟨-, -, hn4⟩, K, _, hfin, hcard, b, c, hirr, ⟨e⟩⟩ := hm
-  have : CharP K q := charP_of_natCard_eq hcard
+  have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
   have hBIK : BorelInterface q (StatedQuadMinus n K b c) (tailModelFlag (n - 1) K (Fin 2)) :=
     hBI K hcard b c hirr
   have hι : 6 ≤ Fintype.card (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) := by

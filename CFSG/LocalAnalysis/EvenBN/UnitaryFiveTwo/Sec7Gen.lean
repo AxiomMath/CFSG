@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec7Diag
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -28,7 +29,7 @@ theorem range_delta_le (h : d.Hyp) (hperf : ⁅A, A⁆ = A)
     (hc : ⁅A, A.map (MulAut.conj d.t).toMonoidHom⁆ = ⊥) :
     (Common.diagonalHom A d.t (h.comm_inv_gen hc)).range ≤ d.L := by
   set δ := Common.diagonalHom A d.t (h.comm_inv_gen hc) with hδ
-  have hAperf : Group.IsPerfect ↥A := (Common.isPerfect_subgroup_iff_commutator_eq A).mpr hperf
+  have hAperf : Group.IsPerfect ↥A := (isPerfect_iff_commutator_eq A).mpr hperf
   have htop : ⁅(⊤ : Subgroup ↥A), (⊤ : Subgroup ↥A)⁆ = ⊤ := by
     rw [← _root_.commutator_def]
     exact hAperf.commutator_eq_top
@@ -72,7 +73,7 @@ theorem range_delta_eq (h : d.Hyp) (hU : d.UnitaryProductData A) :
     obtain ⟨b, z, hz, htz, rfl⟩ := hdec l hl
     obtain ⟨b', z', hz', htz', rfl⟩ := hdec l' hl'
     have hzz' : z * z' = z' * z := hAA z hz.1 z' hz'.2
-    rw [commutatorElement_mul_mul_eq (hzδ z hz b') hzz' (hzδ z' hz' b)]
+    rw [commutator_mul_commuting (hzδ z hz b') hzz' (hzδ z' hz' b)]
     exact ⟨⁅b, b'⁆, by rw [map_commutatorElement]⟩
   intro y hy
   have : y ∈ ⁅d.L, d.L⁆ := by rw [h.commutator_L]; exact hy
@@ -110,7 +111,7 @@ theorem isQuasisimple (h : d.Hyp) (hU : d.UnitaryProductData A) :
   have := h.isSimpleGroup_L
   obtain ⟨e⟩ := h.quotient_equiv hU
   have hperf : Group.IsPerfect ↥A :=
-    (Common.isPerfect_subgroup_iff_commutator_eq A).mpr hU.perfect
+    (isPerfect_iff_commutator_eq A).mpr hU.perfect
   unfold CFSG.Open.IsQuasisimple
   exact ⟨hperf.commutator_eq_top, e.isSimpleGroup⟩
 

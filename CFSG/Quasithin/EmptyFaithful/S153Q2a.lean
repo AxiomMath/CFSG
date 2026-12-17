@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S143Aux
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,10 +22,6 @@ variable {W : Type} [CommGroup W]
 theorem nrmHom_apply (z : MulAut W) (w : W) : nrmHom z w = w * z w * z (z w) := rfl
 
 variable {z : MulAut W}
-
-theorem z_cube_apply (hz3 : z ^ 3 = 1) (w : W) : z (z (z w)) = w := by
-  have h : (z * z * z) w = w := by rw [← pow_three', hz3]; rfl
-  exact h
 
 theorem nrmHom_of_fixed (hW2 : ∀ w : W, w * w = 1) {c : W} (hc : z c = c) : nrmHom z c = c := by
   rw [nrmHom_apply, hc, hc, hW2, one_mul]

@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeCfgHolds
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeComponents
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
 import CFSG.LocalAnalysis.GLTheoremA.S8.Close
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,12 +42,12 @@ theorem le_glbCore_one_of_central {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
   have hzpow : z ^ p = 1 := by rw [← hzp]; exact pow_orderOf_eq_one z
   have hzE : z ∈ E := by
     by_contra hzE
-    obtain ⟨hA, hAc⟩ := CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hE hEc hzpow hzE
+    obtain ⟨hA, hAc⟩ := GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE hEc hzpow hzE
       fun e he => hzc e (hER he)
     have := CFSG.SectionRank.le_pRank hp.one_lt (sup_le hER (Subgroup.zpowers_le.2 hzR)) hA hAc
     omega
   have hrank : 1 ≤ Open.pRank p (Subgroup.zpowers z) :=
-    CFSG.SectionRank.le_pRank hp.one_lt le_rfl (CFSG.Open.isElemAbelian_zpowers hzpow)
+    CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow)
       (by rw [Nat.card_zpowers, hzp, pow_one])
   have hN : Subgroup.normalizer ((Subgroup.zpowers z : Subgroup X) : Set X) ≤ GLBCore p 1 E :=
     le_sSup ⟨Subgroup.zpowers z, Subgroup.zpowers_le.2 hzE, hrank, rfl⟩
@@ -236,7 +237,7 @@ theorem agl81NineFourCfg_holds
         ((RankFourTheoremC.Nongeneration.pRank_top_subgroup_top hp).trans_le hle))
   · exact exists_nineFourIndex_of_oneLie (UniquenessCase.UCK.kFactOneLieIdent_holds _ hs hnonab
       hcatK p hp hp2 T hTnc hΓ fun h => hle ((CFSG.SectionRank.pRank_top_le_of_injective
-        hp.one_lt _ (RankFourTheoremC.Nongeneration.conj_injective_of_center_eq_bot hZ)).trans h))
+        hp.one_lt _ (conj_injective_of_center_bot hZ)).trans h))
 
 end Cert
 

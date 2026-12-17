@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenActPSimple
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeTwE6Image
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ThreeModel
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRConcB
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -20,21 +23,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 section Conj
 
 variable {G : Type*} [Group G]
-
-private theorem map_conj_eq_of_normal {I : Subgroup G} (hI : I.Normal) (a : G) :
-    I.map (MulAut.conj a).toMonoidHom = I := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hI.conj_mem y hy a
-  · intro hx
-    refine ⟨a⁻¹ * x * a⁻¹⁻¹, hI.conj_mem x hx a⁻¹, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_eq_self_of_mapsTo [Finite G] {J : Subgroup G} {α : MulAut G}
-    (h : ∀ j ∈ J, α j ∈ J) : J.map α.toMonoidHom = J :=
-  Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨j, hj, rfl⟩; exact h j hj)
-    (by rw [Subgroup.card_map_of_injective α.injective])
 
 end Conj
 
@@ -88,8 +76,8 @@ private theorem pow_eq_one_of_fix_leviJ {ε : K ≃+* K} (hε : orderOf ε = 3) 
   have h1 := hfix (TwE6Conc.leviSU hK hf hζ hσζ P hP (TwE6Outer.yLam u hu))
     (TwE6Conc.leviSU_mem_leviJ hK hf hζ hσζ P hP _)
   rw [MulAut.mul_apply, TwE6Outer.fieldActor_pow,
-    TwE6Outer.entrywise_leviSU hK hf hζ hσζ P hP (TwE6Outer.ringEquiv_pow_apply_eq hεζ n)
-      (fun i j => TwE6Outer.ringEquiv_pow_apply_eq (hεP i j) n),
+    TwE6Outer.entrywise_leviSU hK hf hζ hσζ P hP (fixed_pow hεζ n)
+      (fun i j => fixed_pow (hεP i j) n),
     TwE6Outer.suidMap_yLam u hu hu',
     hv (TwE6Outer.yLam u' hu') (by rw [TwE6Outer.coe_yLam]; exact Matrix.isDiag_diagonal _)]
     at h1
@@ -242,7 +230,7 @@ theorem concA_of_twE6_vtw_outer (hVtw : TwE6VtwInput) (hJc : TwE6JCompInput)
     twistedE6Diag K (unitaryInvolution K ℓ (3 * d))) with hWdef
   have hWeq : (B.map Γ ⊓ (twistedE6Inn K (unitaryInvolution K ℓ (3 * d)) ⊔
       twistedE6Diag K (unitaryInvolution K ℓ (3 * d)))).map (MulAut.conj ψ₁).toMonoidHom = W := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj ψ₁).injective, map_conj_eq_of_normal hIn,
+    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj ψ₁).injective, map_conj_of_normal hIn,
       Subgroup.map_map]
   have hWe : IsElemAbelian 3 W :=
     CFSG.Open.IsElemAbelian.mono (CFSG.StandardType.TableB.isElemAbelian_map hB Γ₁) inf_le_left
@@ -268,7 +256,7 @@ theorem concA_of_twE6_vtw_outer (hVtw : TwE6VtwInput) (hJc : TwE6JCompInput)
     rw [hhε, mul_inv_cancel_right]
   have hVeq : B.map Γ' ⊓ (twistedE6Inn K (unitaryInvolution K ℓ (3 * d)) ⊔
       twistedE6Diag K (unitaryInvolution K ℓ (3 * d))) = V := by
-    rw [hΓ'eq, ← Subgroup.map_map, ← map_conj_eq_of_normal hIn h,
+    rw [hΓ'eq, ← Subgroup.map_map, ← map_conj_of_normal hIn h,
       ← Subgroup.map_inf_eq _ _ _ (MulAut.conj h).injective]
     exact hhW
   have hVB : V ≤ B.map Γ' := by
@@ -282,7 +270,7 @@ theorem concA_of_twE6_vtw_outer (hVtw : TwE6VtwInput) (hJc : TwE6JCompInput)
       isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, by rw [← hε, pow_orderOf_eq_one]⟩
     have hmem : Θ (Γ' x) ∈ Subgroup.zpowers ε := by
       have : IsCyclic (RingAut K) :=
-        CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+        fieldAut_isCyclic K
       have : Finite ↥(Subgroup.zpowers (Θ (Γ' x))) :=
         (isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, hx3⟩).finite_zpowers
       have hle : Subgroup.zpowers (Θ (Γ' x)) ≤ Subgroup.zpowers ε := by
@@ -311,7 +299,7 @@ theorem concA_of_twE6_vtw_outer (hVtw : TwE6VtwInput) (hJc : TwE6JCompInput)
           (twistedE6RootGroup K (unitaryInvolution K ℓ (3 * d))))) = 3 := by
       rw [Subgroup.orderOf_mk]
       refine orderOf_eq_prime ?_ hy1
-      rw [hy, ← map_pow, ← map_pow, TwE6Conc.pow_eq_one_of_fin, map_one, map_one]
+      rw [hy, ← map_pow, ← map_pow, pow_eq_one_of_fin, map_one, map_one]
     have h1 := orderOf_dvd_natCard (⟨TwE6Conc.leviSU hK hf hζ hσζ P hP y, hmem⟩ :
         ↥((TwE6Conc.leviJ K ℓ (3 * d)).subgroupOf
           (twistedE6RootGroup K (unitaryInvolution K ℓ (3 * d)))))
@@ -319,7 +307,7 @@ theorem concA_of_twE6_vtw_outer (hVtw : TwE6VtwInput) (hJc : TwE6JCompInput)
   set J := (TwE6Conc.leviJ K ℓ (3 * d)).subgroupOf
     (twistedE6RootGroup K (unitaryInvolution K ℓ (3 * d))) with hJdef
   have hJq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (TwE6Conc.twE6LeviSA_le_twistedE6RootGroup hK hf)).symm
       (TwE6Conc.isQuasisimple_twE6LeviSA hζ hσζ hK).1
   have hJcomp := hJc hK hf hℓ2 h3 hc hct
@@ -352,7 +340,7 @@ theorem concA_of_twE6_vtw_outer (hVtw : TwE6VtwInput) (hJc : TwE6JCompInput)
       rw [Subgroup.map_map]
       rfl
     rw [hmap, hε₀def, TwE6Outer.fieldActor_pow, map_leviJ_fieldActor hK hf hζ hσζ P hP
-      (TwE6Outer.ringEquiv_pow_apply_eq hεζ n) (fun i j => TwE6Outer.ringEquiv_pow_apply_eq (hεP i j) n)]
+      (fixed_pow hεζ n) (fun i j => fixed_pow (hεP i j) n)]
     exact hVJ v hv
   have hJk : ∀ x ∈ B, (∀ j ∈ J, j * (Γ' x j)⁻¹ ∈ GLAPPrimeCoreOf 3 J) →
       Γ' x ∈ Subgroup.zpowers (MulAut.conj (TwE6Conc.twE6R0 c hct)) := by

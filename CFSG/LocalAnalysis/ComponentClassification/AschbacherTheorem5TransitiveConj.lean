@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Hyp
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentClassification.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -18,44 +21,12 @@ namespace Conj
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem mem_map_apply_iff (e : G ≃* G') (A : Subgroup G) (x : G) :
-    e x ∈ A.map e.toMonoidHom ↔ x ∈ A := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
-theorem map_symm_map (e : G ≃* G') (A : Subgroup G) :
-    (A.map e.toMonoidHom).map e.symm.toMonoidHom = A := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, mem_map_apply_iff]
-
-theorem apply_mem_center_iff (e : G ≃* G') (x : G) :
-    e x ∈ Subgroup.center G' ↔ x ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro hcentral g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact hcentral (e g)
-  · intro hcentral g
-    rw [← e.apply_symm_apply g, ← map_mul, ← map_mul, hcentral]
-
-theorem normalizer_map (e : G ≃* G') (D : Subgroup G) :
-    Subgroup.normalizer ((D.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.normalizer (D : Set G)).map e.toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq D e).symm
-
-theorem map_conj_map (e : G ≃* G') (h : G) (A : Subgroup G) :
-    (A.map e.toMonoidHom).map (MulAut.conj (e h)).toMonoidHom =
-      (A.map (MulAut.conj h).toMonoidHom).map e.toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, map_mul, map_inv,
-    MulEquiv.symm_apply_apply]
-
 theorem centralizes_map_iff (e : G ≃* G') (O A : Subgroup G) (y : G') :
     aschbacherThm5Centralizes (O.map e.toMonoidHom) (A.map e.toMonoidHom) y ↔
       aschbacherThm5Centralizes O A (e.symm y) := by
   constructor
   · intro hcentral a ha
-    have hmem := hcentral (e a) ((mem_map_apply_iff e A a).mpr ha)
+    have hmem := hcentral (e a) ((mem_map_equiv_iff e A a).mpr ha)
     rw [Subgroup.mem_map_equiv] at hmem
     simpa only [map_mul, map_inv, MulEquiv.symm_apply_apply] using hmem
   · intro hcentral a ha
@@ -67,21 +38,21 @@ theorem pRank_map [Finite G] [Finite G'] (e : G ≃* G') {p : ℕ} (hp : 1 < p) 
   refine le_antisymm ?_ (SectionRank.pRank_le_map hp e.toMonoidHom e.injective A)
   have hle := SectionRank.pRank_le_map hp e.symm.toMonoidHom e.symm.injective
     (A.map e.toMonoidHom)
-  rwa [map_symm_map] at hle
+  rwa [map_symm_map_mulEquiv] at hle
 
 theorem product_map_iff (e : G ≃* G') (D A B : Subgroup G) :
     (∀ d ∈ D.map e.toMonoidHom, ∃ a ∈ A.map e.toMonoidHom, ∃ b ∈ B.map e.toMonoidHom,
       d = a * b) ↔ ∀ d ∈ D, ∃ a ∈ A, ∃ b ∈ B, d = a * b := by
   constructor
   · intro hproduct d hd
-    obtain ⟨a, ha, b, hb, hab⟩ := hproduct (e d) ((mem_map_apply_iff e D d).mpr hd)
+    obtain ⟨a, ha, b, hb, hab⟩ := hproduct (e d) ((mem_map_equiv_iff e D d).mpr hd)
     rw [Subgroup.mem_map_equiv] at ha hb
     refine ⟨e.symm a, ha, e.symm b, hb, ?_⟩
     rw [← map_mul, ← hab, e.symm_apply_apply]
   · intro hproduct d hd
     rw [Subgroup.mem_map_equiv] at hd
     obtain ⟨a, ha, b, hb, hab⟩ := hproduct (e.symm d) hd
-    refine ⟨e a, (mem_map_apply_iff e A a).mpr ha, e b, (mem_map_apply_iff e B b).mpr hb, ?_⟩
+    refine ⟨e a, (mem_map_equiv_iff e A a).mpr ha, e b, (mem_map_equiv_iff e B b).mpr hb, ?_⟩
     rw [← map_mul, ← hab, e.apply_symm_apply]
 
 theorem involution_map_iff (e : G ≃* G') (O A B : Subgroup G) :
@@ -99,12 +70,12 @@ theorem involution_map_iff (e : G ≃* G') (O A B : Subgroup G) :
       (by rwa [e.symm_apply_apply])
     have hcentral₂' := (centralizes_map_iff e O B (e a₂)).mpr
       (by rwa [e.symm_apply_apply])
-    rcases hinvolution (e a₁) ((mem_map_apply_iff e A a₁).mpr ha₁) (e a₂)
-        ((mem_map_apply_iff e B a₂).mpr ha₂) ((e.orderOf_eq a₁).trans horder₁)
+    rcases hinvolution (e a₁) ((mem_map_equiv_iff e A a₁).mpr ha₁) (e a₂)
+        ((mem_map_equiv_iff e B a₂).mpr ha₂) ((e.orderOf_eq a₁).trans horder₁)
         ((e.orderOf_eq a₂).trans horder₂) (by rw [← map_mul, hcomm, map_mul])
         hcentral₁' hcentral₂' with heq | hcenter
     · exact Or.inl (e.injective heq)
-    · exact Or.inr ((apply_mem_center_iff e _).mp (by rwa [map_mul]))
+    · exact Or.inr ((mem_center_iff_equiv e _).mp (by rwa [map_mul]))
   · intro hinvolution a₁ ha₁ a₂ ha₂ horder₁ horder₂ hcomm hcentral₁ hcentral₂
     rw [Subgroup.mem_map_equiv] at ha₁ ha₂
     rw [centralizes_map_iff] at hcentral₁ hcentral₂
@@ -112,13 +83,13 @@ theorem involution_map_iff (e : G ≃* G') (O A B : Subgroup G) :
         ((e.symm.orderOf_eq a₂).trans horder₂) (by rw [← map_mul, hcomm, map_mul])
         hcentral₁ hcentral₂ with heq | hcenter
     · exact Or.inl (e.symm.injective heq)
-    · exact Or.inr ((apply_mem_center_iff e.symm _).mp (by rwa [map_mul]))
+    · exact Or.inr ((mem_center_iff_equiv e.symm _).mp (by rwa [map_mul]))
 
 theorem isSemisimple_map {Q Q' : Type*} [Group Q] [Group Q'] (f : Q ≃* Q') (X : Subgroup Q)
     (hX : aschbacherThm5IsSemisimple X) : aschbacherThm5IsSemisimple (X.map f.toMonoidHom) := by
   obtain ⟨k, K, hk, hK, hcomm, hgen⟩ := hX
   refine ⟨k, fun l => (K l).map f.toMonoidHom, hk, fun l => ⟨Subgroup.map_mono (hK l).1,
-    Components.quasisimple_of_equiv ((K l).equivMapOfInjective f.toMonoidHom f.injective).symm
+    Open.IsQuasisimple.of_mulEquiv ((K l).equivMapOfInjective f.toMonoidHom f.injective).symm
       (hK l).2⟩, ?_, ?_⟩
   · rintro l m hlm _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, hcomm l m hlm x hx y hy, map_mul]
@@ -210,38 +181,38 @@ theorem hyp61_transport {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G'
   hgen := Conj.iSup_map_eq_top (Conj.quotientEquiv e D) Abar hyp.hgen
   hperm := by
     intro h hh i
-    rw [Conj.normalizer_map] at hh
+    rw [normalizer_map_equiv] at hh
     obtain ⟨h₀, hh₀, rfl⟩ := Subgroup.mem_map.mp hh
     obtain ⟨j, hj⟩ := hyp.hperm h₀ hh₀ i
     refine ⟨j, ?_⟩
     rw [preimage_transportFactors, preimage_transportFactors, ← hj]
-    exact Conj.map_conj_map e h₀ _
+    exact RankThree.PartOne.KFCL.map_conj_map e h₀ _
   hi := by
     intro i j t g htwo hcenter hti htj
     rw [core_transport, preimage_transportFactors, Conj.centralizes_map_iff] at hti htj
-    rw [Conj.normalizer_map, Subgroup.mem_map_equiv]
+    rw [normalizer_map_equiv, Subgroup.mem_map_equiv]
     refine hyp.hi i j (e.symm t) (e.symm g) ?_ ?_ hti ?_
     · obtain ⟨k, hk⟩ := htwo
       exact ⟨k, by rw [← map_pow, hk, map_one]⟩
     · intro hmem
       apply hcenter
       rw [← e.apply_symm_apply t]
-      exact (Conj.apply_mem_center_iff e _).mpr hmem
+      exact (mem_center_iff_equiv e _).mpr hmem
     · simpa only [map_mul, map_inv] using htj
   hii := by
     intro i g X hX hprod
     rw [preimage_transportFactors, core_transport] at hprod
-    rw [Conj.normalizer_map, Subgroup.mem_map_equiv]
+    rw [normalizer_map_equiv, Subgroup.mem_map_equiv]
     refine hyp.hii i (e.symm g) (X.comap e.toMonoidHom) ?_ ?_
     · intro x hx
       have hmem := hX (Subgroup.mem_comap.mp hx)
-      rw [Conj.normalizer_map, Subgroup.mem_map_equiv, Subgroup.mem_map_equiv,
+      rw [normalizer_map_equiv, Subgroup.mem_map_equiv, Subgroup.mem_map_equiv,
         MulAut.conj_symm_apply] at hmem
       rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
       simpa only [inv_inv, map_mul, map_inv, MulEquiv.coe_toMonoidHom,
         MulEquiv.symm_apply_apply] using hmem
     · intro a ha
-      obtain ⟨x, hx, o, ho, hxo⟩ := hprod (e a) ((Conj.mem_map_apply_iff e _ a).mpr ha)
+      obtain ⟨x, hx, o, ho, hxo⟩ := hprod (e a) ((mem_map_equiv_iff e _ a).mpr ha)
       rw [Subgroup.mem_map_equiv] at ho
       refine ⟨e.symm x, ?_, e.symm o, ho, ?_⟩
       · show e (e.symm x) ∈ X
@@ -284,7 +255,7 @@ theorem core_conj {G : Type*} [Group G] (D : Subgroup G) (g : G) :
 theorem normalizer_rightConjugate {G : Type*} [Group G] (D : Subgroup G) (g : G) :
     Subgroup.normalizer ((rightConjugate D g : Subgroup G) : Set G) =
       rightConjugate (Subgroup.normalizer (D : Set G)) g :=
-  Conj.normalizer_map (MulAut.conj g⁻¹) D
+  normalizer_map_equiv (MulAut.conj g⁻¹) D
 
 theorem centralizes_conj_iff {G : Type*} [Group G] (D : Subgroup G) {ι : Type*}
     (Abar : ι → Subgroup (D ⧸ aschbacherThm5OddCore D)) (g : G) (i : ι) (t : G) :
@@ -318,7 +289,7 @@ theorem transport {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G'] {D :
     Counterexample G' (D.map e.toMonoidHom) r (transportFactors e D Abar) where
   hyp := hyp61_transport e hC.hyp
   proper := by
-    rw [Conj.normalizer_map]
+    rw [normalizer_map_equiv]
     intro htop
     apply hC.proper
     apply eq_top_iff.mpr
@@ -326,12 +297,12 @@ theorem transport {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G'] {D :
     have hx : e x ∈ (Subgroup.normalizer (D : Set G)).map e.toMonoidHom := by
       rw [htop]
       exact Subgroup.mem_top _
-    exact (Conj.mem_map_apply_iff e _ x).mp hx
+    exact (mem_map_equiv_iff e _ x).mp hx
   center := by
     apply eq_bot_iff.mpr
     intro z hz
     have hsymm : e.symm z ∈ Subgroup.center G := by
-      rw [← Conj.apply_mem_center_iff e, e.apply_symm_apply]
+      rw [← mem_center_iff_equiv e, e.apply_symm_apply]
       exact hz
     rw [hC.center, Subgroup.mem_bot] at hsymm
     rw [Subgroup.mem_bot, ← e.apply_symm_apply z, hsymm, map_one]

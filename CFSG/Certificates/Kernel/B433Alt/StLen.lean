@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.B433Alt.StLenWalk
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
@@ -15,7 +16,7 @@ variable {LP RD RW PW RJ : ℕ → ℕ}
 theorem stL_foldRange_succ (a k S : ℕ) :
     foldRange LP RD RW PW RJ a (k + 1) S =
       foldRange LP RD RW PW RJ (a + 1) k (foldStep LP RD RW PW RJ a S) :=
-  stL_sN _ _
+  B4A.sN_eq _ _
 
 theorem stL_foldRange_add (a n m S : ℕ) :
     foldRange LP RD RW PW RJ a (n + m) S =
@@ -28,7 +29,7 @@ theorem stL_foldRange_add (a n m S : ℕ) :
 
 theorem stL_foldStep_zero (r : ℕ) : foldStep LP RD RW PW RJ r 0 = 0 := by
   unfold foldStep
-  rw [stL_sN]
+  rw [B4A.sN_eq]
   rfl
 
 theorem stL_foldRange_zero (a n : ℕ) : foldRange LP RD RW PW RJ a n 0 = 0 := by
@@ -68,7 +69,7 @@ theorem stL_foldStep_spec {r S : ℕ} (h : 0 < foldStep LP RD RW PW RJ r S) :
       foldStep LP RD RW PW RJ r S / 2 ^ 64 = dN2 (RD r) + 1) ∧
     (dKind (RD r) ≠ 0 → foldStep LP RD RW PW RJ r S = S) := by
   unfold foldStep at h ⊢
-  rw [stL_sN] at h ⊢
+  rw [B4A.sN_eq] at h ⊢
   obtain ⟨hc, hv⟩ := brec_pos h
   rw [hv]
   simp only [stL_andB_eq_true] at hc
@@ -85,7 +86,7 @@ theorem stL_foldStep_spec {r S : ℕ} (h : 0 < foldStep LP RD RW PW RJ r S) :
         · rfl
         · rw [hn] at hnd; exact absurd hnd (by decide)
       unfold nodeDef at hnd'
-      rw [stL_andB, show Nat.blt (dN2 (RD r)) 64 = true by rw [Nat.blt_eq]; exact hj, Bool.true_and,
+      rw [B4A.ar_andB, show Nat.blt (dN2 (RD r)) 64 = true by rw [Nat.blt_eq]; exact hj, Bool.true_and,
         show Nat.land S (Nat.shiftLeft 1 (dN2 (RD r))) = S &&& 2 ^ dN2 (RD r) from by
           rw [← Nat.one_shiftLeft]; rfl, Nat.and_two_pow] at hnd'
       cases hS : S.testBit (dN2 (RD r))
@@ -165,13 +166,13 @@ variable {G : Type*} [Group G] {LP RD RW PW : ℕ → ℕ} {N : ℕ} {H : Subgro
 
 theorem stL_recOK_wInH {r J : ℕ} (h : recOK LP RD RW PW r J = true) : wInH (RW r) = true := by
   unfold recOK at h
-  rw [stL_sB, stL_sB] at h
+  rw [B4A.ar_sB, B4A.ar_sB] at h
   exact (stL_andB_eq_true.1 h).1
 
 theorem stL_recOK_tree {r J : ℕ} (h : recOK LP RD RW PW r J = true) (hk : dKind (RD r) = 0) :
     RW r = 0 := by
   unfold recOK at h
-  rw [stL_sB, stL_sB] at h
+  rw [B4A.ar_sB, B4A.ar_sB] at h
   have h2 := (stL_andB_eq_true.1 h).2
   rw [hk] at h2
   exact Nat.eq_of_beq_eq_true h2
@@ -182,7 +183,7 @@ theorem stL_recOK_sem (hy : stL_Hyp LP RD RW PW N H x u) (hX0 : X 0 = 1) {r J : 
     (h : recOK LP RD RW PW r J = true) (ih : ∀ q < r, stL_Sem H x u X RD RW PW q) :
     stL_Sem H x u X RD RW PW r := by
   unfold recOK at h
-  rw [stL_sB, stL_sB] at h
+  rw [B4A.ar_sB, B4A.ar_sB] at h
   have h2 := (stL_andB_eq_true.1 h).2
   have hk16 : dKind (RD r) < 16 := by
     rw [show dKind (RD r) = (RD r) % 2 ^ 4 from Nat.and_two_pow_sub_one_eq_mod (RD r) 4]

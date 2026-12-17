@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.StringWts
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.DigitConds
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Copies
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8Family
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -29,13 +30,6 @@ theorem mExp_single (i : Fin Tag.E8.rank) :
     mExp .E8 i (Pi.single n8 (1 : ℤ)) = Tag.E8.cartan i n8 := by
   unfold mExp
   simp [Pi.single_apply]
-
-theorem mExp_comb {τ : Tag} (i : Fin τ.rank) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
-    mExp τ i (a • x - b • y) = a * mExp τ i x - b * mExp τ i y := by
-  unfold mExp
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun j _ => by ring
 
 theorem mExp_smul {τ : Tag} (i : Fin τ.rank) (a : ℤ) (x : Fin τ.rank → ℤ) :
     mExp τ i (a • x) = a * mExp τ i x := by
@@ -97,11 +91,6 @@ theorem li_of_subsingleton' {ι : Type*} [Subsingleton ι] (v : ι → V) (h : �
   rcases isEmpty_or_nonempty ι with hι | ⟨⟨i⟩⟩
   · exact linearIndependent_empty_type
   · exact LinearIndependent.of_subsingleton i (h i)
-
-theorem mExp_sub {τ : Tag} (i : Fin τ.rank) (x y : Fin τ.rank → ℤ) :
-    mExp τ i (x - y) = mExp τ i x - mExp τ i y := by
-  have := mExp_comb i 1 1 x y
-  simpa using this
 
 theorem e8Omega_n8 : e8Omega n8 = e8Theta := by decide
 

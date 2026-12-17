@@ -17,21 +17,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphism
 
 namespace OutS
 
-theorem OutTwoNilp.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : OutTwoNilp Y') : OutTwoNilp Y := by
-  obtain ⟨O, hOn, hIO, hodd, h2⟩ := h
-  refine ⟨O.comap (MulAut.congr e).toMonoidHom, Subgroup.Normal.comap hOn _, ?_, ?_, ?_⟩
-  · rintro _ ⟨y, rfl⟩
-    rw [mem_comap, MulEquiv.coe_toMonoidHom, congr_conj]
-    exact hIO ⟨e y, rfl⟩
-  · intro w hw
-    obtain ⟨m, hm, y', hy'⟩ := hodd _ hw
-    refine ⟨m, hm, e.symm y', (MulAut.congr e).injective ?_⟩
-    rw [congr_conj, MulEquiv.apply_symm_apply, hy', MulEquiv.coe_toMonoidHom, map_pow]
-  · intro y
-    obtain ⟨n, hn⟩ := h2 (MulAut.congr e y)
-    exact ⟨n, by rw [mem_comap, MulEquiv.coe_toMonoidHom, map_pow]; exact hn⟩
-
 theorem outTwoNilp_of_card_outer_dvd {Y : Type} [Group Y] {k : ℕ}
     (h : Nat.card (Outer Y) ∣ 2 ^ k) : OutTwoNilp Y := by
   refine ⟨inner Y, inferInstance, le_rfl, fun w hw => ⟨1, odd_one, by rw [pow_one]; exact hw⟩,

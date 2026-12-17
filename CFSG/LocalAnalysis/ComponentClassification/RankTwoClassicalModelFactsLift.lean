@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,22 +19,6 @@ theorem mem_perfectCore_iff {H : Subgroup G} {x : G} :
     x ∈ perfectCore H ↔ ∀ j, x ∈ derivedSeriesOf H j :=
   Subgroup.mem_iInf
 
-theorem conj_mem_perfectCore {C : Subgroup G} {c l : G} (hc : c ∈ C)
-    (hl : l ∈ perfectCore C) : c * l * c⁻¹ ∈ perfectCore C := by
-  have h := (CFSG.Quasithin.perfectCore_normal C).conj_mem
-    ⟨l, CFSG.Quasithin.perfectCore_le C hl⟩ (Subgroup.mem_subgroupOf.2 hl) ⟨c, hc⟩
-  exact Subgroup.mem_subgroupOf.1 h
-
-theorem commutatorElement_mem_perfectCore {C : Subgroup G} {c l : G} (hc : c ∈ C)
-    (hl : l ∈ perfectCore C) : ⁅c, l⁆ ∈ perfectCore C := by
-  rw [commutatorElement_def]
-  exact mul_mem (conj_mem_perfectCore hc hl) (inv_mem hl)
-
-theorem commutatorElement_mem_perfectCore' {C : Subgroup G} {c l : G} (hc : c ∈ C)
-    (hl : l ∈ perfectCore C) : ⁅l, c⁆ ∈ perfectCore C := by
-  rw [commutatorElement_def, show l * c * l⁻¹ * c⁻¹ = l * (c * l⁻¹ * c⁻¹) by group]
-  exact mul_mem hl (conj_mem_perfectCore hc (inv_mem hl))
-
 theorem map_mem_perfectCore_of_le {P : Type*} [Group P] (φ : G →* P) {C : Subgroup G}
     {K : Subgroup P} (hle : C.map φ ≤ K) {t : G} (ht : t ∈ perfectCore C) :
     φ t ∈ perfectCore K := by
@@ -48,25 +33,13 @@ theorem map_centralizer_le {P : Type*} [Group P] (φ : G →* P) (t : G) :
   rintro _ ⟨c, hc, rfl⟩
   simpa only [mem_centralizer_singleton_iff] using (mem_centralizer_singleton_iff.1 hc).map φ
 
-theorem map_subtype_centralizer {K : Subgroup G} (k : K) :
-    (centralizer ({k} : Set K)).map K.subtype = K ⊓ centralizer ({(k : G)} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact mem_inf.2 ⟨c.2, mem_centralizer_singleton_iff.2
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hc))⟩
-  · intro hg
-    obtain ⟨hgK, hgc⟩ := mem_inf.1 hg
-    exact ⟨⟨g, hgK⟩, mem_centralizer_singleton_iff.2
-      (Subtype.ext (mem_centralizer_singleton_iff.1 hgc)), rfl⟩
-
 theorem mem_perfectCore_centralizer_subtype {K : Subgroup G} (k : K)
     (h : (k : G) ∈ perfectCore (K ⊓ centralizer ({(k : G)} : Set G))) :
     k ∈ perfectCore (centralizer ({k} : Set K)) := by
   rw [mem_perfectCore_iff] at h ⊢
   intro j
   have hj := h j
-  rw [← map_subtype_centralizer, ← CFSG.Quasithin.map_derivedSeriesOf] at hj
+  rw [← map_subtype_centralizer_eq, ← CFSG.Quasithin.map_derivedSeriesOf] at hj
   obtain ⟨y, hy, hyk⟩ := hj
   rwa [K.subtype_injective hyk] at hy
 
@@ -122,7 +95,7 @@ theorem mem_perfectCore_of_quotient {P : Type*} [Group P] {A : Subgroup G}
   have hxj : (⟨x, hxA⟩ : ↥A) ∈ derivedSeriesOf (centralizer ({(⟨x, hxA⟩ : ↥A)} : Set ↥A)) j := by
     have h1 := pow_mem hy (orderOf w)
     rwa [hpow] at h1
-  have e := map_subtype_centralizer (⟨x, hxA⟩ : ↥A)
+  have e := map_subtype_centralizer_eq (⟨x, hxA⟩ : ↥A)
   rw [Subgroup.coe_mk] at e
   rw [← e, ← CFSG.Quasithin.map_derivedSeriesOf]
   exact mem_map_of_mem A.subtype hxj

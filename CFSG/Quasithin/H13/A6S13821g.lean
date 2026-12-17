@@ -8,23 +8,17 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Base
 public import CFSG.Quasithin.H13.A6S1372L74e
 public import CFSG.Quasithin.H13.A6S1372L76W
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Excl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.H13.A6
 
 open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top)
 open CFSG.Quasithin.H13.L34 (ListOrd pslOrd psuOrd slOrd suOrd pslOrd_listOrd psuOrd_not_listOrd
   slOrd_not_listOrd suOrd_listOrd card_of_isPSLEps3q card_of_isSLEps3)
 
 namespace A6Hat7
-
-theorem card_of_isHat_alt7 {X : Type} [Group X] [Finite X]
-    (h : IsHat X (alternatingGroup (Fin 7))) : Nat.card X = 7560 := by
-  obtain ⟨-, hc, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hc,
-    Nat.card_congr e.toEquiv, S152V.card_alternatingGroup_seven']
 
 theorem card_quotient_hat7 {X Q : Type} [Group X] [Finite X] [Group Q]
     (h : IsHat X (alternatingGroup (Fin 7))) (π : X →* Q) (hπ : Function.Surjective π)
@@ -37,7 +31,7 @@ theorem card_quotient_hat7 {X Q : Type} [Group X] [Finite X] [Group Q]
     obtain ⟨b', rfl⟩ := hπ b
     rw [MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top a'),
       MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top b')]
-  have hle := le_center_of_normal_ne_top h.1 hne
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' h.1 hne
   have hdvd : Nat.card π.ker ∣ 3 := by
     rw [← h.2.1]
     exact Subgroup.card_dvd_of_le hle
@@ -149,7 +143,7 @@ theorem L1_le_of_hat7 (hF : A318Facts) (h36 : A36ForSQTK)
     intro x hx
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
-    have hxO : (x : G) ∈ pCoreOf 2 K := (A6L74.mem_pCoreOf_iff (H := K) x).2 hx
+    have hxO : (x : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) x).2 hx
     set O : Subgroup ↥H := (pCoreOf 2 K).subgroupOf H with hOdef
     have hOn : O.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer
       ((pCoreOf_le 2 K).trans hKH)).mpr (hHK.trans (normalizer_le_normalizer_pCoreOf 2 K))

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreInvol
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
 public import CFSG.ClassicalInvolution.Balance.FuzzyAdjAxis
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_conj_fixed_involution {N₀ T : Subgroup G} {u : G} (hT : IsPGrou
     exact O.mul_mem hn (O.pow_mem hhh j)
   have hodd2 : Odd (orderOf (u * t'')) :=
     hOodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hut)
-  obtain ⟨k, hk⟩ := T3Core.exists_conj_of_mul_mem_odd hu ht''sq hodd2
+  obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hu ht''sq hodd2
   have hqO : (u * t'') ^ k ∈ O := O.pow_mem hut k
   refine ⟨(u * t'') ^ k, hOle hqO, fun x hxT => ?_⟩
   rw [hk]

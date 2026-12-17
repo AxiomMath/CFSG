@@ -2,17 +2,13 @@ module
 
 public import CFSG.Quasithin.H13.L32NSp4Cases
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
 namespace CFSG.Quasithin.H13.Sp4Cert
 
 open KGCert CFSG.ComponentClassification.PresentationLocal Matrix
-
-theorem finite_gl {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] :
-    Finite (V ≃ₗ[ZMod 2] V) :=
-  Finite.of_injective (fun γ : V ≃ₗ[ZMod 2] V => (γ : V → V))
-    (fun _ _ hab => LinearEquiv.ext (congrFun hab))
 
 theorem mem_of_contains {l : List (List ℕ)} {x : List ℕ} (h : l.contains x = true) : x ∈ l := by
   simpa using h

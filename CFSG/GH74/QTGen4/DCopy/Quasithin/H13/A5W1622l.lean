@@ -30,7 +30,7 @@ theorem false_of_sumNatural_F4 (h1222 : Stmt12_2_2_F4)
     (hcommA : ∀ x ∈ K₀, x⁻¹ * S.a * x * S.a⁻¹ ∈ M) (he2M : S.e2 ∈ M) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := n)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n)
     (by rw [Nat.card_eq_fintype_card, hFn])
   obtain ⟨hKM, -, β, -, hβk, hβe⟩ := hM
   have hβinj : Function.Injective β := by
@@ -85,7 +85,7 @@ theorem false_of_sl3Block_gen_F4 (h1222 : Stmt12_2_2_F4)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hshort, n, F, _, _, hFn, α, hα, -, β, hβ, hβk, hβe⟩ := hblk
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := n)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n)
     (by rw [Nat.card_eq_fintype_card, hFn])
   obtain ⟨hcommA, he2U, hlA, hU2, hUc⟩ :=
     S.closing_data_blockU_F4 h1222 h517 hK₀G hK₀ hTK₀ hLvK₀ hchar hshort

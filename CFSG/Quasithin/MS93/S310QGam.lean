@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S310QBase
 public import CFSG.Quasithin.MS93.S310MV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -79,10 +84,10 @@ theorem nclStab_le_vv (hα : IsMVtx _ α) (hγα : (puAmalgam h.le).treeGraph.di
     S5.nclStab _ γ (ZM _ α) ≤ Vv _ γ := by
   refine iSup_le fun g => ?_
   rw [← zm_smul]
-  have hgM : IsMVtx _ ((g : (puAmalgam h.le).Universal) • α) := (isMVtx_smul _ _ _).2 hα
+  have hgM : IsMVtx _ ((g : (puAmalgam h.le).Universal) • α) := (PU.isMVtx_smul _ _ _).2 hα
   have hd : (puAmalgam h.le).treeGraph.dist γ ((g : (puAmalgam h.le).Universal) • α) ≤ 2 := by
     have hgγ : (g : (puAmalgam h.le).Universal) • γ = γ := (mem_stab _).1 g.2
-    have e := dist_smul (puAmalgam h.le) (g : (puAmalgam h.le).Universal) γ α
+    have e := PU.dist_smul (puAmalgam h.le) (g : (puAmalgam h.le).Universal) γ α
     rw [hgγ] at e
     rw [e, hγα]
   exact le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ {ρ : Vtx (puAmalgam h.le) |
@@ -119,7 +124,7 @@ theorem voSub_le_commutator_nclStab (h : PUHyp M T L) (hb : 2 < critDist (puAmal
   have hVγn : stab _ γ ≤ Subgroup.normalizer (Vγ : Set (puAmalgam h.le).Universal) :=
     S310.stab_le_normalizer_nclStab _ γ _
   have hXn : stab _ γ ≤ Subgroup.normalizer (X : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator hVγn hLtn
+    CFSG.le_normalizer_commutator_of hVγn hLtn
   have hZn : stab _ γ ≤ Subgroup.normalizer (ZM _ γ : Set (puAmalgam h.le).Universal) :=
     stab_le_normalizer_zm _ γ
   have hVγV : Vγ ≤ Vv _ γ := nclStab_le_vv h hα hγα
@@ -129,7 +134,7 @@ theorem voSub_le_commutator_nclStab (h : PUHyp M T L) (hb : 2 < critDist (puAmal
     Subgroup.le_normalizer_iff_commutator_le_left.1 (hLt.trans (stab_le_normalizer_vv _ γ))
   have hvost : S5.voSub h.le L γ ≤ stab _ γ := hvoV.trans hVvQ
   have hvon : stab _ γ ≤ Subgroup.normalizer (S5.voSub h.le L γ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator (stab_le_normalizer_vv _ γ) hLtn
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv _ γ) hLtn
   have hXvo : X ≤ S5.voSub h.le L γ := Subgroup.commutator_mono hVγV le_rfl
   have hXst : X ≤ stab _ γ := hXvo.trans hvost
   have hZγV : ZM _ γ ≤ Vγ := zm_le_nclStab_of_adj h hγδ hδα
@@ -151,7 +156,7 @@ theorem voSub_le_commutator_nclStab (h : PUHyp M T L) (hb : 2 < critDist (puAmal
       h1 (Subgroup.commutator_mem_commutator hzV hl)⟩
   have hsup := hirr X hXvo hXn hXB
   have hXZn : stab _ γ ≤ Subgroup.normalizer ((X ⊔ ZM _ γ : Subgroup _) :
-      Set (puAmalgam h.le).Universal) := le_normalizer_sup hXn hZn
+      Set (puAmalgam h.le).Universal) := A1a.le_normalizer_sup hXn hZn
   have h2 : ⁅S5.voSub h.le L γ, Lt⁆ ≤ X ⊔ ZM _ γ := by
     refine (Subgroup.commutator_mono hsup le_rfl).trans
       (S310.commutator_sup_left_le (hXst.trans hXZn)
@@ -162,8 +167,8 @@ theorem voSub_le_commutator_nclStab (h : PUHyp M T L) (hb : 2 < critDist (puAmal
       exact Subgroup.mem_sup_right (hBZ x hx.2 l hl)
   have hvoL : S5.voSub h.le L γ ≤ ⁅S5.voSub h.le L γ, Lt⁆ :=
     S5B.commutator_le_of_perfect hperf
-      (hVvQ.trans (le_normalizer_commutator hvon hLtn))
-      (hLt.trans (le_normalizer_commutator hvon hLtn)) le_rfl le_rfl
+      (hVvQ.trans (CFSG.le_normalizer_commutator_of hvon hLtn))
+      (hLt.trans (CFSG.le_normalizer_commutator_of hvon hLtn)) le_rfl le_rfl
   have hUX : ⁅ZM _ γ, Lt⁆ ≤ X := Subgroup.commutator_mono hZγV le_rfl
   have h3 : ⁅S5.voSub h.le L γ, Lt⁆ ≤ X := by
     refine S5B.commutator_le_of_perfect hperf (hvost.trans hXn) (hLt.trans hXn) h2 ?_
@@ -192,7 +197,7 @@ theorem commutator_nclStab_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
   have hLtn : stab _ γ ≤ Subgroup.normalizer (Lt : Set (puAmalgam h.le).Universal) :=
     stab_le_normalizer_puTrans h.le hLn γ
   have hDn : stab _ γ ≤ Subgroup.normalizer (D : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_inf (stab_le_normalizer_qv _ γ) (le_normalizer_centralizer hLtn)
+    le_normalizer_inf' (stab_le_normalizer_qv _ γ) (le_normalizer_centralizer_of_le_normalizer hLtn)
   have hQγδ : Qv _ γ ≤ Qv _ δ := qv_le_qv _ hyp hγ hγδ
   have hQδα : Qv _ δ ≤ stab _ α := qv_le_stab_of_adj _ hδα
   have hQδγ : Qv _ δ ≤ stab _ γ := qv_le_stab_of_adj _ hγδ.symm
@@ -231,7 +236,7 @@ theorem commutator_nclStab_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
   have hN : ∀ K : Subgroup (puAmalgam h.le).Universal, K ≤ Qv _ γ →
       K ≤ Subgroup.normalizer (ZM _ α : Set (puAmalgam h.le).Universal) →
       K ≤ Subgroup.normalizer ((D ⊔ ZM _ α : Subgroup _) : Set (puAmalgam h.le).Universal) :=
-    fun K hK hKZ => le_normalizer_sup (hK.trans ((qv_le_stab _ _).trans hDn)) hKZ
+    fun K hK hKZ => A1a.le_normalizer_sup (hK.trans ((qv_le_stab _ _).trans hDn)) hKZ
   have hV'DZ : ⁅Vγ, Vγ⁆ ≤ D ⊔ ZM _ α := by
     refine (Subgroup.commutator_mono hVsup hVsup).trans
       (S310.commutator_sup_sup_le (hN _ hVoQ hVoZ) (hN _ hZαQ (Subgroup.le_normalizer))
@@ -264,9 +269,9 @@ theorem commutator_nclStab_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
     rw [e]
     exact mul_mem ((Subgroup.mem_normalizer_iff.1 hyD d).1 hdD) (inv_mem hdD)
   have hW : ⁅Vγ, Vγ⁆ ≤ stab _ γ :=
-    (commutator_le_of_le hVγQ hVγQ).trans (qv_le_stab _ _)
+    (commutator_le_M hVγQ hVγQ).trans (qv_le_stab _ _)
   have hWn : Lt ≤ Subgroup.normalizer ((⁅Vγ, Vγ⁆ : Subgroup _) : Set (puAmalgam h.le).Universal) :=
-    hLt.trans (le_normalizer_commutator (S310.stab_le_normalizer_nclStab _ γ _)
+    hLt.trans (CFSG.le_normalizer_commutator_of (S310.stab_le_normalizer_nclStab _ γ _)
       (S310.stab_le_normalizer_nclStab _ γ _))
   have h1 := commutator_le_of_two_elt h hγ hW (inf_le_left.trans (qv_le_stab _ _)) hWn
     (hLt.trans hDn) hyγ hy2 hyQγ hyD hyW
@@ -275,7 +280,7 @@ theorem commutator_nclStab_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
   have h2 : ⁅⁅Vγ, Vγ⁆, Lt⁆ ≤ ⊥ :=
     S5B.commutator_le_of_perfect hperf (by rw [hbot]; exact le_top) (by rw [hbot]; exact le_top)
       h1 (le_of_eq (Subgroup.commutator_eq_bot_iff_le_centralizer.2 inf_le_right))
-  exact le_inf (commutator_le_of_le hVγQ hVγQ)
+  exact le_inf (commutator_le_M hVγQ hVγQ)
     (Subgroup.commutator_eq_bot_iff_le_centralizer.1 (le_bot_iff.1 h2))
 
 end VoSub
@@ -302,9 +307,9 @@ theorem commutator_inf_qv_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
   have hLtn : stab _ γ ≤ Subgroup.normalizer (Lt : Set (puAmalgam h.le).Universal) :=
     stab_le_normalizer_puTrans h.le hLn γ
   have hDn : stab _ γ ≤ Subgroup.normalizer (D : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_inf (stab_le_normalizer_qv _ γ) (le_normalizer_centralizer hLtn)
+    le_normalizer_inf' (stab_le_normalizer_qv _ γ) (le_normalizer_centralizer_of_le_normalizer hLtn)
   have hvon : stab _ γ ≤ Subgroup.normalizer (Vo : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator (stab_le_normalizer_vv _ γ) hLtn
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv _ γ) hLtn
   have hVoQ : Vo ≤ Qv _ γ :=
     (Subgroup.le_normalizer_iff_commutator_le_left.1 (hLt.trans (stab_le_normalizer_vv _ γ))).trans
       (S5B.vv_le_qv h hb hγ)
@@ -312,11 +317,11 @@ theorem commutator_inf_qv_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
   have hYst : Y ≤ stab _ γ := hYQ.trans (qv_le_stab _ _)
   have hQδγ : Qv _ δ ≤ stab _ γ := qv_le_stab_of_adj _ hγδ.symm
   have hYT : Qv _ δ ≤ Subgroup.normalizer (Y : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (le_normalizer_inf hPn (hQδγ.trans (stab_le_normalizer_qv _ γ)))
+    A1a.le_normalizer_sup (le_normalizer_inf' hPn (hQδγ.trans (stab_le_normalizer_qv _ γ)))
       (hQδγ.trans hvon)
   have hYL : Lt ≤ Subgroup.normalizer (Y : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun l hl => ?_
-    rw [hYdef, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hvon (hLt hl))]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => ?_
+    rw [hYdef, Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hvon (hLt hl))]
     refine sup_le ?_ le_sup_right
     rintro _ ⟨y, hy, rfl⟩
     have hc : ⁅l, y⁆ ∈ Vo := by
@@ -350,9 +355,9 @@ theorem commutator_inf_qv_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
         (ZM _ α).map (MulAut.conj (y : (puAmalgam h.le).Universal)).toMonoidHom) g).trans
         (hVγQ.trans ((qv_le_stab _ _).trans hDn))
     · have hYg : Y = Y.map (MulAut.conj (g : (puAmalgam h.le).Universal)).toMonoidHom :=
-        (map_conj_eq_of_mem_normalizer (hYn g.2)).symm
+        (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hYn g.2)).symm
       have hDg : D.map (MulAut.conj (g : (puAmalgam h.le).Universal)).toMonoidHom = D :=
-        map_conj_eq_of_mem_normalizer (hDn g.2)
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hDn g.2)
       rw [hYg, ← Subgroup.map_commutator, ← hDg]
       exact Subgroup.map_mono h1
   have h3 : ⁅Y, Vo⁆ ≤ D := (Subgroup.commutator_mono le_rfl hvo).trans h2
@@ -362,7 +367,7 @@ theorem commutator_inf_qv_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
       refine (Subgroup.commutator_mono hYLt le_rfl).trans ?_
       rw [Subgroup.commutator_comm Vo Y]
       exact h3
-    refine S5B.commutator_commutator_le_of_rotate (hYst.trans hDn) (hYst.trans hDn)
+    refine commutator_commutator_le_of_le_normalizer (hYst.trans hDn) (hYst.trans hDn)
       (hLt.trans hDn) h3' ?_
     rw [Subgroup.commutator_comm Lt Y]
     exact h3'
@@ -371,7 +376,7 @@ theorem commutator_inf_qv_le_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
   have h5 : ⁅⁅Y, Y⁆, Lt⁆ ≤ ⊥ :=
     S5B.commutator_le_of_perfect hperf (by rw [hbot]; exact le_top) (by rw [hbot]; exact le_top)
       h4 (le_of_eq (Subgroup.commutator_eq_bot_iff_le_centralizer.2 inf_le_right))
-  have hY'D : ⁅Y, Y⁆ ≤ D := le_inf (commutator_le_of_le hYQ hYQ)
+  have hY'D : ⁅Y, Y⁆ ≤ D := le_inf (commutator_le_M hYQ hYQ)
     (Subgroup.commutator_eq_bot_iff_le_centralizer.1 (le_bot_iff.1 h5))
   exact (Subgroup.commutator_mono le_sup_left le_sup_left).trans hY'D
 

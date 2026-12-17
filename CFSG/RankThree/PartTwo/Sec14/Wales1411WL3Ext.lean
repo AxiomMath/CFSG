@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WL3Tori
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WTori
 import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {M : Type} [Group M] [Finite M]
-
-omit [Finite M] in
-theorem map_pCoreOf_subgroupOf (p : ℕ) {N X : Subgroup M} (hX : X ≤ N) :
-    (CFSG.Open.pCoreOf p (X.subgroupOf N)).map N.subtype = CFSG.Open.pCoreOf p X := by
-  let e : ↥(X.subgroupOf N) ≃* ↥X := Subgroup.subgroupOfEquivOfLe hX
-  have h1 := CFSG.pCore_map_iso p e
-  unfold CFSG.Open.pCoreOf
-  rw [Subgroup.map_map, ← h1, Subgroup.map_map]
-  congr 1
 
 theorem mem_normalizer_of_subgroupOf {N E : Subgroup M} [_hN : N.Normal] (hEN : E ≤ N) {n : N}
     (hn : n ∈ Subgroup.normalizer ((E.subgroupOf N : Subgroup N) : Set N)) :
@@ -59,8 +51,8 @@ theorem etrans2_of_normal_l3 (hKL : KL3HessTori) (N E : Subgroup M) [hN : N.Norm
     have h : Subgroup.centralizer ({(⟨x, hx⟩ : N)} : Set N) =
         (N ⊓ Subgroup.centralizer ({x} : Set M)).subgroupOf N := by
       rw [Subgroup.inf_subgroupOf_left]
-      exact (Res5Types.centralizer_subgroupOf hx).symm
-    rw [h, map_pCoreOf_subgroupOf 2 inf_le_left]
+      exact (subgroupOf_centralizer_singleton hx).symm
+    rw [h, ASVolI.burnsideF4k_pCoreOf_subgroupOf 2 inf_le_left]
   have hUN : ∀ x, U x ≤ N := fun x =>
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
   have hback : ∀ W : Subgroup M, W ≤ N → W = (W.subgroupOf N).map N.subtype :=
@@ -91,7 +83,7 @@ theorem etrans2_of_normal_l3 (hKL : KL3HessTori) (N E : Subgroup M) [hN : N.Norm
     exact hEab y hy x hx
   · intro x hx
     refine le_trans ?_ (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
-    refine Late.le_normalizer_inf ?_ ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
     · intro c _
       exact Subgroup.mem_normalizer_fintype fun n hn => hN.conj_mem n hn c
     · exact (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx)).trans

@@ -188,7 +188,7 @@ theorem canonB_spec {d : ℕ} {v : ByteArray} (h : canonB d v = true) :
   unfold canonB at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨h.1, fun j hj => ?_⟩
-  have := (CFSG.Sporadic.Th.allIn_eq_true.1 h.2) j (Nat.zero_le _) hj
+  have := (KS.PK.mth_allIn_iff.1 h.2) j (Nat.zero_le _) hj
   simpa using this
 
 theorem dig_lt {d : ℕ} {v : ByteArray} (hv : canonB d v = true) (j : ℕ) : dig v j < 5 := by
@@ -290,7 +290,7 @@ theorem toVecB_mulW {r d : ℕ} (hr : r ≤ 136) (hd : d ≤ 135) (M : Array (Ar
 
 theorem canonB_mulW (r d : ℕ) (T : Array W17) (v : ByteArray) : canonB r (mulW r d T v) = true := by
   unfold canonB
-  rw [Bool.and_eq_true, beq_iff_eq, mulW_size, CFSG.Sporadic.Th.allIn_eq_true]
+  rw [Bool.and_eq_true, beq_iff_eq, mulW_size, KS.PK.mth_allIn_iff]
   refine ⟨rfl, fun j _ hj => ?_⟩
   rw [decide_eq_true_eq, mulW_get r d T v hj]
   omega

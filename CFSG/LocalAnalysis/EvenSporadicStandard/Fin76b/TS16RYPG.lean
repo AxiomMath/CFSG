@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,10 +20,6 @@ theorem normal_sup_subgroupOf_normalizer {G : Type} [Group G] (D E : Subgroup G)
     le_trans le_sup_right (Subgroup.le_normalizer (H := D ⊔ E))
   rw [← Subgroup.subgroupOf_sup hDM hEM]
   exact inferInstance
-
-lemma TS16RYPG_subgroupOf_map {G : Type} [Group G] (M : Subgroup G) (Q : Subgroup ↥M) :
-    (Q.map M.subtype).subgroupOf M = Q :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective Q
 
 lemma TS16RYPG_map_inf_centralizer {G : Type} [Group G] (M : Subgroup G) (Q : Subgroup ↥M)
     (y : ↥M) :

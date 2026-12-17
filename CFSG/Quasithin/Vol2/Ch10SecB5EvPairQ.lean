@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,18 +12,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {Q : Type} [Group Q] [Finite Q] {F : Type} [Field F] [Finite F] {n : ℕ}
   {S : Subgroup Q}
-
-omit [Finite Q] in
-theorem eq_one_of_pow_three_of_isPGroup {P : Subgroup Q} (hP : IsPGroup 2 P) {x : Q}
-    (hx : x ∈ P) (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have h1 : orderOf x ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk') (orderOf_dvd_of_pow_eq_one h3)
-  have h2 : Nat.gcd (2 ^ k) 3 = 1 :=
-    Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)
-  rw [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
 
 theorem card_le_three (hF : Nat.card F = 2 ^ n) (e : Q ≃* Matrix.SpecialLinearGroup (Fin 2) F)
     (hS : IsSylowTwoOf S ⊤) {A : Subgroup Q} (hAN : A ≤ Subgroup.normalizer (S : Set Q))
@@ -43,7 +33,7 @@ theorem card_le_three (hF : Nat.card F = 2 ^ n) (e : Q ≃* Matrix.SpecialLinear
       have : u = (a ^ i)⁻¹ * b := by rw [hbu]; group
       rw [this]
       exact A.mul_mem (A.inv_mem (A.pow_mem haA i)) hb
-    have hu1 : u = 1 := eq_one_of_pow_three_of_isPGroup hS.2.1 huS (hA3 u huA)
+    have hu1 : u = 1 := eq_one_of_pow_three hS.2.1 huS (hA3 u huA)
     rw [hbu, hu1, mul_one]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers a) i
   calc Nat.card A ≤ Nat.card (Subgroup.zpowers a) := Subgroup.card_le_of_le hle
@@ -81,7 +71,7 @@ omit [Finite Q] in
 theorem proj_mem_normalizer [Finite Q] {G : Type} [Group G] {Kc S : Subgroup G} (π : ↥Kc →* Q)
     {k : G} (hkK : k ∈ Kc) (hkN : k ∈ Subgroup.normalizer (S : Set G)) :
     π ⟨k, hkK⟩ ∈ Subgroup.normalizer (((S.subgroupOf Kc).map π : Subgroup Q) : Set Q) := by
-  refine mem_normalizer_of_conj_mem fun u hu => ?_
+  refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
   obtain ⟨s, hs, rfl⟩ := hu
   have hm : k * (s : G) * k⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hkN _).mp hs
   refine ⟨⟨k * s * k⁻¹, Kc.mul_mem (Kc.mul_mem hkK s.2) (Kc.inv_mem hkK)⟩, hm, ?_⟩

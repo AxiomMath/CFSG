@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
 public import CFSG.LocalAnalysis.SteinbergBNTwoFactorDiagonalGeneration
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -35,42 +36,11 @@ theorem card_sup_zpowers_of_le_centralizer {t : G} (htt : t * t = 1) {M : Subgro
     refine centralizer_le_normalizer _ (mem_centralizer_iff.2 fun m hm => ?_)
     exact mem_centralizer_singleton_iff.1 (hM hm)
   have hrel := CFSG.SeitzReduction.relIndex_inf_eq_two htt htN htM (le_refl (M ⊔ zpowers t))
-    (mem_sup_right (mem_zpowers t))
+    (Subgroup.mem_sup_right (mem_zpowers t))
   rw [inf_eq_right.2 le_sup_left] at hrel
   have h := Subgroup.relIndex_mul_card M (M ⊔ zpowers t)
   rw [inf_eq_left.2 le_sup_left, hrel] at h
   exact h.symm
-
-theorem exists_conj_le_of_isSylowOf {K P Q : Subgroup G} (hP : IsSylowOf 2 P K) (hQK : Q ≤ K)
-    (hQ : IsPGroup 2 Q) : ∃ c ∈ K, ∀ q ∈ Q, c * q * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K R P₀
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have h1 : MulAut.conj c • (⟨q, hQK hq⟩ : K) ∈ MulAut.conj c • (R : Subgroup K) :=
-    smul_mem_pointwise_smul _ (MulAut.conj c) (R : Subgroup K) (hR (mem_subgroupOf.mpr hq))
-  rw [← Sylow.coe_subgroup_smul, hc, hP₀, mem_subgroupOf] at h1
-  exact h1
-
-theorem exists_mem_conj_iff_of_isSylowOf {K P P' : Subgroup G} (hP : IsSylowOf 2 P K)
-    (hP' : IsSylowOf 2 P' K) : ∃ c ∈ K, ∀ x : G, x ∈ P' ↔ c * x * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hcK, hc⟩ := exists_conj_le_of_isSylowOf hP hP'.le hP'.isPGroup
-  have hle : P'.map (MulAut.conj c).toMonoidHom ≤ P := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact hc q hq
-  have heq : P'.map (MulAut.conj c).toMonoidHom = P :=
-    eq_of_le_of_card_ge hle (by
-      rw [card_map_of_injective (MulAut.conj c).injective, hP.card_eq, hP'.card_eq])
-  refine ⟨c, hcK, fun x => ⟨fun hx => hc x hx, fun hx => ?_⟩⟩
-  rw [← heq] at hx
-  obtain ⟨q, hq, hqx⟩ := hx
-  have : q = x := by
-    have h := congrArg (fun y => c⁻¹ * y * c) hqx
-    simpa [mul_assoc] using h
-  rwa [← this]
 
 theorem range_diagonalHom_eq_of_card {t : G} (htt : t * t = 1) {L A : Subgroup G}
     (hCperf : ∀ H : Subgroup G, H ≤ centralizer ({t} : Set G) → ⁅H, H⁆ = H → H ≤ L)
@@ -78,7 +48,7 @@ theorem range_diagonalHom_eq_of_card {t : G} (htt : t * t = 1) {L A : Subgroup G
     (hcard : Nat.card A = Nat.card L * Nat.card (center A)) :
     (diagonalHom A t hcomm).range = L := by
   set δ := diagonalHom A t hcomm
-  have hAp : Group.IsPerfect A := (isPerfect_subgroup_iff_commutator_eq A).2 hA
+  have hAp : Group.IsPerfect A := (isPerfect_iff_commutator_eq A).2 hA
   have hle : δ.range ≤ L := by
     refine hCperf _ (range_diagonalHom_le hcomm htt) ?_
     rw [MonoidHom.range_eq_map, ← map_commutator, ← _root_.commutator_def,
@@ -130,7 +100,7 @@ theorem isSylowOf_map_diagonalHom {t : G} {L A : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set δ := diagonalHom A t hcomm
   have hfac : (Nat.card A).factorization 2 = (Nat.card L).factorization 2 := by
-    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (fun h2 => (Nat.not_even_iff_odd.2 hZ) (even_iff_two_dvd.2 h2)), add_zero]
   have hinj : Function.Injective (δ.comp (U₀ : Subgroup A).subtype) := by
@@ -167,7 +137,7 @@ theorem sup_le_of_swap_diagonal {t : G} (ht : orderOf t = 2) {L R N₀ : Subgrou
     A ⊔ A.map (MulAut.conj t⁻¹).toMonoidHom ≤ N₀ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have hAp : Group.IsPerfect A := (isPerfect_subgroup_iff_commutator_eq A).2 hA
+  have hAp : Group.IsPerfect A := (isPerfect_iff_commutator_eq A).2 hA
   set δ := diagonalHom A t hcomm
   have hrange : δ.range = L := range_diagonalHom_eq_of_card htt hCperf hA hcomm hcard
   have hker : δ.ker = center A := by
@@ -216,7 +186,7 @@ theorem sup_le_of_swap_diagonal {t : G} (ht : orderOf t = 2) {L R N₀ : Subgrou
   have hQsyl : IsSylowOf 2 (V ⊔ zpowers t) (L ⊔ zpowers t) := by
     refine isSylowOf_of_card (sup_le_sup_right hVL _) ?_
     rw [hQcard, hKcard, hVsyl.card_eq, Nat.factorization_mul two_ne_zero Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one]
+      add_apply, Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one]
   obtain ⟨c, hcK, hc⟩ := exists_mem_conj_iff_of_isSylowOf hR hQsyl
   have hKN : L ⊔ zpowers t ≤ N₀ := sup_le hLN (zpowers_le.2 htN)
   have hNQ : normalizer ((V ⊔ zpowers t : Subgroup G) : Set G) ≤ N₀ := by
@@ -318,7 +288,7 @@ theorem mem_normalizer_of_conj_mem_normalizer_of_swap {t : G} (ht : orderOf t = 
   have hLD : L ≤ D := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   have htD : t ∈ normalizer (D : Set G) :=
     SeitzReduction.F4Pilot.mem_normalizer_sup_of_map_conj_eq htt rfl
   set A : Subgroup G := G₀.map (MulAut.conj g).toMonoidHom with hA
@@ -344,11 +314,11 @@ theorem mem_normalizer_of_conj_mem_normalizer_of_swap {t : G} (ht : orderOf t = 
     rw [hD]
     exact (Subgroup.map_sup _ _ _).symm
   have htH : t ∈ normalizer ((A ⊔ A' : Subgroup G) : Set G) := by
-    rw [hAA'sup, SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom,
-      SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom,
+    rw [hAA'sup, mem_normalizer_iff_map,
+      Subgroup.map_conj_map_conj,
       show t * g = g * (g⁻¹ * t * g) by group,
-      ← SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom,
-      SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 hg]
+      ← Subgroup.map_conj_map_conj,
+      mem_normalizer_iff_map.1 hg]
   rcases SeitzReduction.F4Pilot.map_conj_eq_or_eq_of_perfect hAA' hAperf hAbot hnA hnA' htH with
     h | h
   ·

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreeBase
 import CFSG.Holt.PermFacts
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalOddPSubgroupSymmetricFour
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -101,7 +102,7 @@ theorem isSubnormal_symThree_eq_ker {Q : Type*} [Group Q] [Finite Q] {r s : ℕ}
   have hcardA : Nat.card
       (((MonoidHom.fst (Perm (Fin r)) (Perm (Fin s))).comp e.toMonoidHom).comp
         X.subtype).range = 6 :=
-    (Nat.card_congr ιA.symm.toEquiv).trans (card_eq_six_of_mulEquiv eX)
+    (Nat.card_congr ιA.symm.toEquiv).trans (card_six_of_equiv eX)
   have hr3 : r = 3 := by
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
@@ -147,7 +148,7 @@ theorem eq_of_mulEquiv_perm_of_three_four_six {R : Type*} [Group R] [Finite R] {
   rcases hn with rfl | rfl | rfl
   · refine eq_of_card_le_six (card_quotient_pCore_le_of_card_le ?_) eX eW
     rw [Nat.card_congr e.toEquiv]
-    exact card_perm_fin_three.le
+    exact card_perm_three.le
   · exact eq_of_card_le_six (card_quotient_pCore_le_six_of_mulEquiv_perm_four e) eX eW
   · have h2 : CFSG.pCore 2 R = ⊥ :=
       pCore_eq_bot_of_mulEquiv 2 e (pCore_perm_eq_bot (by norm_num) 2)

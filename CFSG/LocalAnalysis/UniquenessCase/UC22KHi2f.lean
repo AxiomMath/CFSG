@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2r
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2p
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,7 +26,7 @@ theorem fr_preMbar_mono (D : Data G) {Y Z : Subgroup (MBar D.M D.U)} (h : Y ≤ 
 theorem fr_T1_le_normalizer_rI (D : Data G) {Y : Subgroup (MBar D.M D.U)}
     (hY : Y ≤ mbarImage D.M D.U (proofN D)) :
     T1 D Y ≤ normalizer ((rad118 D ⊓ preMbar D Y : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_inf (M_le_normalizer_rad118 D (T1_le_M D Y hx)) (T1_le_normalizer_preMbar D hY hx)
+  WeakClosure81.seven_twelve_root_mem_normalizer_inf (M_le_normalizer_rad118 D (T1_le_M D Y hx)) (T1_le_normalizer_preMbar D hY hx)
 
 theorem fr_T_inf_le_T1 (D : Data G) (Y : Subgroup (MBar D.M D.U)) :
     D.T ⊓ (rad118 D ⊓ preMbar D Y) ≤ T1 D Y := fun x hx => by
@@ -40,7 +43,7 @@ theorem fr_isSylowOf_T_inf (D : Data G) {Y : Subgroup (MBar D.M D.U)}
     uc22br4_mbarImage_normal D.M D.U (proofN D) (uc22p22e_jOf_le_self D.M) (uc22p22t_M_le_normalizer_jOf D)
   have hRNM : rad118 D ⊓ preMbar D (mbarImage D.M D.U (proofN D)) ≤ D.M := inf_le_left.trans (rad118_le_M D)
   have hMRN : D.M ≤ normalizer ((rad118 D ⊓ preMbar D (mbarImage D.M D.U (proofN D)) : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (M_le_normalizer_rad118 D hx)
+    fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (M_le_normalizer_rad118 D hx)
       (mem_normalizer_preMbar D hx (by rw [normalizer_eq_top]; exact Subgroup.mem_top _))
   have h1 := D.sylowM.inf_of_le_normalizer hRNM hMRN
   have hle : rad118 D ⊓ preMbar D Y ≤ rad118 D ⊓ preMbar D (mbarImage D.M D.U (proofN D)) :=
@@ -48,7 +51,7 @@ theorem fr_isSylowOf_T_inf (D : Data G) {Y : Subgroup (MBar D.M D.U)}
   have hnorm : rad118 D ⊓ preMbar D (mbarImage D.M D.U (proofN D)) ≤
       normalizer ((rad118 D ⊓ preMbar D Y : Subgroup G) : Set G) := fun x hx => by
     obtain ⟨hxM, hxb⟩ := (mem_preMbar D).1 hx.2
-    exact mem_normalizer_inf (M_le_normalizer_rad118 D hxM) (mem_normalizer_preMbar D hxM (hNY _ hxb))
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (M_le_normalizer_rad118 D hxM) (mem_normalizer_preMbar D hxM (hNY _ hxb))
   have h2 := h1.inf_of_le_normalizer hle hnorm
   rwa [inf_assoc, inf_eq_right.2 hle] at h2
 
@@ -68,7 +71,7 @@ theorem fr_le_normalizer_of_le_sup (D : Data G) {Y : Subgroup (MBar D.M D.U)}
     (hnorm : ∀ x ∈ D.M, x ∈ normalizer (preN D Y : Set G) → x ∈ normalizer (V₀ : Set G))
     {P : Subgroup G} (hPR : P ≤ (rad118 D ⊓ preMbar D Y) ⊔ T1 D Y) : P ≤ normalizer (V₀ : Set G) := by
   intro x hx
-  obtain ⟨ρ, hρ, t, ht, rfl⟩ := exists_mul_of_mem_sup (fr_T1_le_normalizer_rI D hY) (hPR hx)
+  obtain ⟨ρ, hρ, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (fr_T1_le_normalizer_rI D hY) (hPR hx)
   obtain ⟨hρM, hρb⟩ := (mem_preMbar D).1 hρ.2
   exact mul_mem (hnorm ρ hρM (mem_normalizer_preN D hρM (Subgroup.le_normalizer hρb)))
     (hnorm t (T1_le_M D Y ht) (T1_le_normalizer_preN D Y ht))
@@ -93,14 +96,14 @@ theorem fr_fstar (D : Data G) {Y : Subgroup (MBar D.M D.U)}
   have hPM : P ≤ D.M := hPR.trans (sup_le (inf_le_left.trans (rad118_le_M D)) (T1_le_M D Y))
   have hA : (P ⊓ preMbar D Y) ⊔ T1 D Y = P := by
     refine le_antisymm (sup_le inf_le_left hle) fun x hx => ?_
-    obtain ⟨ρ, hρ, t, ht, rfl⟩ := exists_mul_of_mem_sup (fr_T1_le_normalizer_rI D hY) (hPR hx)
+    obtain ⟨ρ, hρ, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (fr_T1_le_normalizer_rI D hY) (hPR hx)
     refine mul_mem_sup ⟨?_, hρ.2⟩ ht
     simpa using mul_mem hx (inv_mem (hle ht))
   have h := uc22p22s_centralizer_pCore_sup_le (M := D.M) (N := D.M) (Ni := P ⊓ preMbar D Y) (S := T1 D Y)
     (D.standing.charTwo D.M D.maxLocal.1) le_rfl Subgroup.le_normalizer (inf_le_left.trans hPM)
     (fun x hx => ⟨hle (pCoreOf_le_T1 D Y hx.1), fr_pCoreOf_le_preMbar D Y hx.1⟩)
     (isPGroup_T1 D Y) (T1_le_M D Y)
-    (fun x hx => mem_normalizer_inf' (Subgroup.le_normalizer (hle hx)) (T1_le_normalizer_preMbar D hY hx))
+    (fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hle hx)) (T1_le_normalizer_preMbar D hY hx))
   rwa [hA] at h
 
 theorem exists_s3Frame (D : Data G) {Y : Subgroup (MBar D.M D.U)}
@@ -115,8 +118,8 @@ theorem exists_s3Frame (D : Data G) {Y : Subgroup (MBar D.M D.U)}
   let F : Set (Subgroup G) :=
     {X | T1 D Y ≤ X ∧ X ≤ (rad118 D ⊓ preMbar D Y) ⊔ T1 D Y ∧ ∃ x ∈ X, ActsOrdThree V₀ x}
   have hX₀ : zpowers r ⊔ T1 D Y ∈ F :=
-    ⟨le_sup_right, sup_le (zpowers_le.2 (mem_sup_left ⟨hr, hrY⟩)) le_sup_right, r,
-      mem_sup_left (mem_zpowers r), hr3⟩
+    ⟨le_sup_right, sup_le (zpowers_le.2 (Subgroup.mem_sup_left ⟨hr, hrY⟩)) le_sup_right, r,
+      Subgroup.mem_sup_left (mem_zpowers r), hr3⟩
   obtain ⟨P, ⟨hle, hPR, hord⟩, hPmin⟩ := wellFounded_lt.has_min F ⟨_, hX₀⟩
   have hU := (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).1
   refine ⟨P, ?_, hPR⟩

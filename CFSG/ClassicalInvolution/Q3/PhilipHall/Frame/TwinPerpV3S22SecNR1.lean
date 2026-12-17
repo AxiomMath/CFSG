@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TWZPair
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -48,7 +50,7 @@ theorem sq_noRoot_of_autSq [Group.IsPerfect S] (π : S →* P) (hπ : Function.S
         simpa [MulAut.conj_apply] using this
       calc w * θ m = (θ m * w * (θ m)⁻¹) * θ m := by rw [h1]
         _ = θ m * w := by group
-    refine mem_center_of_comm_mem_center fun s => ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => ?_
     apply hθk
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr
@@ -67,7 +69,7 @@ theorem sq_noRoot_of_autSq [Group.IsPerfect S] (π : S →* P) (hπ : Function.S
     calc α * ψ' r = (α * MulAut.conj (θ r) * α⁻¹) * α := by
           show α * MulAut.conj (θ r) = (α * MulAut.conj (θ r) * α⁻¹) * α
           group
-      _ = MulAut.conj (α (θ r)) * α := by rw [mulAut_mul_conj_mul_inv]
+      _ = MulAut.conj (α (θ r)) * α := by rw [mul_conj_mul_inv]
       _ = ψ' r * α := by rw [hT r hr]; rfl
   have hvv : v * v = innerHom ψ' x := by
     rw [hv, innerHom_apply, ← map_mul]

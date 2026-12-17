@@ -31,7 +31,7 @@ theorem exists_trans
       (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, Subgroup.range_subtype]))
   have he : ∀ x : ↥L, ((e x : ↥(L.map ρ)) : MulAut V) = ρ (x : G) := fun x => rfl
   have hL' : IsHat ↥(L.map ρ) ↥CFSG.Blueprint.NativeSporadic.M22 :=
-    isHat_of_mulEquiv' e hL
+    H12Pf.isHat_of_mulEquiv e hL
   obtain ⟨ψ, θ, hθ⟩ := exists_model_of_isHat (W := V) hρ.1 hW hL'
   refine ⟨⟨ψ.trans e.symm, θ.symm, ?_⟩⟩
   intro g v

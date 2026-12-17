@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M22
 public import CFSG.GroupTheory.NonabelianOrderSixCore
 public import Certificates.Certificate9316
+import Certificates.Kernel.SmallSpor.M22E8Glue
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
 
 public section
 
@@ -13,11 +15,8 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schrei
   CFSG.Sporadic.Th CFSG.Sporadic.Schreier.Native
 open scoped commutatorElement
 
-theorem m22E8_check : m22E8Check = true :=
-  Certificates.certificate9316
-
 theorem m22E8_facts : M22E8Facts :=
-  m22E8Facts_of_check m22E8_check
+  m22E8Facts_of_check CertificateChecks.KernelSmallSpor.M22.check9316
 
 abbrev m22E8K : Subgroup (Equiv.Perm (Fin 22)) := m22CentQ1.originalSubgroup
 
@@ -29,7 +28,7 @@ theorem m22E8UL_data :
       (∀ u ∈ m22E8UL, u ^ 2 ^ 6 = 1) ∧
       (∀ g ∈ m22E8KL, ∀ u ∈ m22E8UL, g * u * g⁻¹ ∈ m22E8UL) ∧
       (∀ g ∈ m22E8KL, (∀ u ∈ m22E8UL, g * u = u * g) → g ∈ m22E8UL) := by
-  have h := m22_U1_check
+  have h := Certificates.certificate9312
   simp only [twoConstrainedCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
     Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, hmul⟩, hinv⟩, hUK⟩, hpow⟩, hnorm⟩, hself⟩ := h
@@ -101,7 +100,7 @@ theorem m22E8U_card :
 theorem m22E8U_le_K :
     m22E8U ≤ m22E8K := by
   intro u hu
-  exact (mem_enumerationTab_iff m22CentQ1 (m22_oddcore_cent1).1 u).1
+  exact (mem_enumerationTab_iff m22CentQ1 (CertificateChecks.KernelSporSch.M22OC.cent1).1 u).1
     (m22E8UL_data.2.2.2.1 u hu)
 
 theorem m22E8K_le_normalizer_U :
@@ -110,11 +109,11 @@ theorem m22E8K_le_normalizer_U :
   rw [Subgroup.mem_normalizer_iff]
   intro u
   have hgL : g ∈ m22E8KL :=
-    (mem_enumerationTab_iff m22CentQ1 (m22_oddcore_cent1).1 g).2 hg
+    (mem_enumerationTab_iff m22CentQ1 (CertificateChecks.KernelSporSch.M22OC.cent1).1 g).2 hg
   change (u ∈ m22E8UL ↔ g * u * g⁻¹ ∈ m22E8UL)
   refine ⟨fun huu => m22E8UL_data.2.2.2.2.2.1 g hgL u huu, fun huu => ?_⟩
   have hgi : g⁻¹ ∈ m22E8KL :=
-    (mem_enumerationTab_iff m22CentQ1 (m22_oddcore_cent1).1 g⁻¹).2 (m22E8K.inv_mem hg)
+    (mem_enumerationTab_iff m22CentQ1 (CertificateChecks.KernelSporSch.M22OC.cent1).1 g⁻¹).2 (m22E8K.inv_mem hg)
   have hconj := m22E8UL_data.2.2.2.2.2.1 g⁻¹ hgi (g * u * g⁻¹) huu
   have heq : g⁻¹ * (g * u * g⁻¹) * (g⁻¹)⁻¹ = u := by group
   rwa [heq] at hconj
@@ -144,11 +143,11 @@ theorem m22E8_quotient_card :
   omega
 
 theorem m22E8X_mem_K : m22E8X ∈ m22E8K :=
-  (mem_enumerationTab_iff m22CentQ1 (m22_oddcore_cent1).1 m22E8X).1
+  (mem_enumerationTab_iff m22CentQ1 (CertificateChecks.KernelSporSch.M22OC.cent1).1 m22E8X).1
     (m22E8_facts).x_mem
 
 theorem m22E8Y_mem_K : m22E8Y ∈ m22E8K :=
-  (mem_enumerationTab_iff m22CentQ1 (m22_oddcore_cent1).1 m22E8Y).1
+  (mem_enumerationTab_iff m22CentQ1 (CertificateChecks.KernelSporSch.M22OC.cent1).1 m22E8Y).1
     (m22E8_facts).y_mem
 
 theorem m22E8_quotient_noncomm :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityConstituents
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityNegativeDegree
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -117,7 +118,7 @@ theorem actual_root_exists_least_negative_principal_degree
     rw [actual_root_odd_power_principal_coefficient n hn S e basis principal
       hprincipal root hroot] at hc
     omega
-  refine ⟨_, χ, hdegree, hχ, CFSG.BlockBasics.basis_character_mem_irr basis χ,
+  refine ⟨_, χ, hdegree, hχ, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ,
     hblock, hnontrivial, hc, rfl, ?_⟩
   intro ψ hψ hcψ
   exact hleast ψ (Finset.mem_filter.mpr ⟨hψ, hcψ⟩)

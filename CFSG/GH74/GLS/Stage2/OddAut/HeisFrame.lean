@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -14,14 +15,6 @@ namespace CFSG.GH74.GLS.Stage2.OddAut
 open Matrix Polynomial
 
 variable {K : Type} [Field K]
-
-theorem cube_root_relation {ξ : K} (hξ1 : ξ ≠ 1) (hξ3 : ξ ^ 3 = 1) : ξ ^ 2 + ξ + 1 = 0 := by
-  have h : (ξ - 1) * (ξ ^ 2 + ξ + 1) = 0 := by
-    calc (ξ - 1) * (ξ ^ 2 + ξ + 1) = ξ ^ 3 - 1 := by ring
-      _ = 0 := by rw [hξ3]; ring
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) hξ1
-  · exact h
 
 theorem exists_eigenvector_cube {ξ : K} (hξ1 : ξ ≠ 1) (hξ3 : ξ ^ 3 = 1) (x : Matrix (Fin 3) (Fin 3) K)
     (hx3 : x ^ 3 = 1) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeA
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -86,15 +87,6 @@ theorem s15_Three_rs_eq_one_iff (D : Data G) (V₀ V : Subgroup G) (hV : IsElemA
         s15 D.M V₀ V hV L = 1 := by
   unfold s15Rs
   exact mul_eq_one
-
-theorem s15_Three_eq_of_ncard_conjSet {A : Type*} [Group A] {X K N : Subgroup A}
-    (hX : IsDirectProdOfConj X K N) (h1 : (conjSet K N).ncard = 1) : X = K := by
-  obtain ⟨Y, hY⟩ := Set.ncard_eq_one.1 h1
-  have hK : K ∈ conjSet K N := ⟨1, N.one_mem, by ext x; simp⟩
-  rw [hY, Set.mem_singleton_iff] at hK
-  have h2 := hX.2.1
-  rw [hY, iSup_singleton] at h2
-  rw [← h2, hK]
 
 theorem s15_Three_le_normalizer {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     {L : Subgroup G} (hs : s15 D.M V₀ V hV L = 1) :
@@ -180,7 +172,7 @@ theorem s15_Three_barSub_star_iff (D : Data G) (h1217 : R1217 D) (h : Hyp151 D V
   have hc := fifteen_two_cent D h1217 h h.isElemAbelian
   have hM := h.hyp125.pairFacts.le_normalizer
   have hM₀ := h.hyp125.pairFacts.le_normalizer₀
-  have hM₁ := s15_Infra_le_normalizer_v1Sub (L := L) h.hyp125 h.isElemAbelian
+  have hM₁ := s15_LP_le_normalizer_v1Sub (L := L) h.hyp125 h.isElemAbelian
   constructor
   · intro hXY
     exact le_antisymm
@@ -253,35 +245,6 @@ theorem s15_Three_natural_lStar (D : Data G) (h1217 : R1217 D) (h : Hyp151 D V�
   rw [hW, ← hstar, ← hLK] at hnat
   exact hnat
 
-private theorem s15_Three_commute_star (D : Data G) (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
-    (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ D.M) (hb : b ∈ D.M)
-    (ha0 : a ∈ stabTil V₀ V) (hb0 : b ∈ stabTil V₀ V)
-    (ha1 : a ∈ stabTil (v1Sub D.M V₀ V hV L) V) (hb1 : b ∈ stabTil (v1Sub D.M V₀ V hV L) V)
-    (hab : actTil V₀ V hV ⟨a, ha0⟩ * actTil V₀ V hV ⟨b, hb0⟩ =
-      actTil V₀ V hV ⟨b, hb0⟩ * actTil V₀ V hV ⟨a, ha0⟩) :
-    actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ * actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ =
-      actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ *
-        actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ := by
-  have hM := h.hyp125.pairFacts.le_normalizer
-  have hc := fifteen_two_cent D h1217 h hV
-  have hs0 : a * b * a⁻¹ * b⁻¹ ∈ stabTil V₀ V :=
-    (stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ha0 hb0)
-      ((stabTil V₀ V).inv_mem ha0)) ((stabTil V₀ V).inv_mem hb0)
-  have hmem : a * b * a⁻¹ * b⁻¹ ∈ F11.CTilde D.M V₀ V := by
-    rw [mem_cTilde_iff hV hM]
-    refine ⟨D.M.mul_mem (D.M.mul_mem (D.M.mul_mem ha hb) (D.M.inv_mem ha)) (D.M.inv_mem hb),
-      hs0, ?_⟩
-    have : (⟨a * b * a⁻¹ * b⁻¹, hs0⟩ : stabTil V₀ V) =
-        ⁅(⟨a, ha0⟩ : stabTil V₀ V), ⟨b, hb0⟩⁆ := rfl
-    rw [this, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 hab
-  rw [← hc, mem_cTilde_iff hV hM] at hmem
-  obtain ⟨-, hs1, h1⟩ := hmem
-  have : (⟨a * b * a⁻¹ * b⁻¹, hs1⟩ : stabTil (v1Sub D.M V₀ V hV L) V) =
-      ⁅(⟨a, ha1⟩ : stabTil (v1Sub D.M V₀ V hV L) V), ⟨b, hb1⟩⁆ := rfl
-  rw [this, map_commutatorElement] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
 theorem s15_Three_Mbar_centralizer (hAbs : RAbsIrr153) (D : Data G) (h1217 : R1217 D)
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥)
     (hs : s15 D.M V₀ V hV L = 1)
@@ -290,7 +253,7 @@ theorem s15_Three_Mbar_centralizer (hAbs : RAbsIrr153) (D : Data G) (h1217 : R12
   intro x hx hcomm
   have hM := h.hyp125.pairFacts.le_normalizer
   have hM₀ := h.hyp125.pairFacts.le_normalizer₀
-  have hM₁ := s15_Infra_le_normalizer_v1Sub (L := L) h.hyp125 hV
+  have hM₁ := s15_LP_le_normalizer_v1Sub (L := L) h.hyp125 hV
   have hc := fifteen_two_cent D h1217 h hV
   have htop := s15_Three_wStar_eq_top D h1217 h hV hL hs
   obtain ⟨g, hgM, rfl⟩ := (mem_barSub V₀ V hV D.M x).1 hx
@@ -307,7 +270,7 @@ theorem s15_Three_Mbar_centralizer (hAbs : RAbsIrr153) (D : Data G) (h1217 : R12
     intro u
     rw [htop]
     simp
-  have hz := hAbs (vStar D.M V₀ V hV L) (s15_Infra_vtil_sq_eq_one _ V hV) ↥(lBar V₀ V hV L)
+  have hz := hAbs (vStar D.M V₀ V hV L) (s15_LP_vtil_sq_eq_one _ V hV) ↥(lBar V₀ V hV L)
     (lStar D.M V₀ V hV L) (wStar D.M V₀ V hV L) hperf _ hstab hcomm1
   have hone : actTil (v1Sub D.M V₀ V hV L) V hV ⟨g, hg1⟩ = 1 := by
     ext z

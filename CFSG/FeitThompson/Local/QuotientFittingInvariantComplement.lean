@@ -14,6 +14,9 @@ public import CFSG.FeitThompson.Local.OvergroupJoinsInvariantPrimeSubgroups
 public import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 public import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 public import CFSG.FeitThompson.Foundations.FittingContainsCentralizerSolvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 namespace CFSG.FeitThompson
 
@@ -78,7 +81,7 @@ theorem isHallSubgroup_subgroupOf_fittingRaw (hp : p.Prime) (hF : fittingRaw G =
     IsHallSubgroup ({p} : Set ℕ) ((fittingRaw G).subgroupOf (fittingRawPreimage G)) := by
   have hn := fittingRaw_normal G
   refine ⟨?_, ?_⟩
-  · rw [natCard_subgroupOf_of_le (fittingRaw_le_fittingRawPreimage G)]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (fittingRaw_le_fittingRawPreimage G)]
     refine isPiSubgroup_iff_isPiNumber.1 ((isPiSubgroup_singleton_iff hp _).2 ?_)
     rw [hF]
     exact isPGroup_pCore hp G
@@ -92,7 +95,7 @@ theorem natCard_eq_pow_factorization_of_isHallSubgroup_singleton (hp : p.Prime)
     {P N : Subgroup G} (hPN : P ≤ N) (h : IsHallSubgroup ({p} : Set ℕ) (P.subgroupOf N)) :
     Nat.card ↥P = p ^ (Nat.card ↥N).factorization p := by
   have := Fact.mk hp
-  have e1 : Nat.card ↥(P.subgroupOf N) = Nat.card ↥P := natCard_subgroupOf_of_le hPN
+  have e1 : Nat.card ↥(P.subgroupOf N) = Nat.card ↥P := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPN
   have hPp : IsPGroup p ↥(P.subgroupOf N) :=
     (isPiSubgroup_singleton_iff hp _).1 (isPiSubgroup_iff_isPiNumber.2 h.natCard)
   have hidx : ¬ p ∣ (P.subgroupOf N).index := fun hd =>
@@ -107,8 +110,8 @@ theorem sup_eq_and_inf_eq_bot_of_isHallSubgroup_compl {π : Set ℕ} {U V K : Su
     (hVU : V ≤ U) (hKU : K ≤ U) (hV : IsHallSubgroup π (V.subgroupOf U))
     (hK : IsHallSubgroup πᶜ (K.subgroupOf U)) (hKV : K ≤ normalizer (V : Set G)) :
     V ⊔ K = U ∧ V ⊓ K = ⊥ := by
-  have eV : Nat.card ↥(V.subgroupOf U) = Nat.card ↥V := natCard_subgroupOf_of_le hVU
-  have eK : Nat.card ↥(K.subgroupOf U) = Nat.card ↥K := natCard_subgroupOf_of_le hKU
+  have eV : Nat.card ↥(V.subgroupOf U) = Nat.card ↥V := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVU
+  have eK : Nat.card ↥(K.subgroupOf U) = Nat.card ↥K := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKU
   have hVπ : IsPiNumber π (Nat.card ↥V) := eV ▸ hV.natCard
   have hKπ : IsPiNumber πᶜ (Nat.card ↥K) := eK ▸ hK.natCard
   have hVi : IsPiNumber πᶜ (V.subgroupOf U).index := hV.index
@@ -136,7 +139,7 @@ theorem sup_eq_and_inf_eq_bot_of_isHallSubgroup_compl {π : Set ℕ} {U V K : Su
   refine ⟨?_, hinf⟩
   refine Subgroup.eq_of_le_of_card_ge (sup_le hVU hKU) ?_
   have hprod : Nat.card ↥(V ⊔ K : Subgroup G) * Nat.card ↥(V ⊓ K : Subgroup G)
-      = Nat.card ↥V * Nat.card ↥K := natCard_sup_mul_natCard_inf_of_le_normalizer hKV
+      = Nat.card ↥V * Nat.card ↥K := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKV
   rw [hinf, Subgroup.card_bot, mul_one] at hprod
   rw [hprod, hKeq, hVmul]
 
@@ -144,8 +147,8 @@ theorem isHallSubgroup_subgroupOf_of_natCard_eq {G' : Type*} [Group G'] [Finite 
     {π : Set ℕ} {A B : Subgroup G} {A' B' : Subgroup G'} (hAB : A ≤ B) (hAB' : A' ≤ B')
     (hA : Nat.card A = Nat.card A') (hB : Nat.card B = Nat.card B')
     (h : IsHallSubgroup π (A.subgroupOf B)) : IsHallSubgroup π (A'.subgroupOf B') := by
-  have e1 : Nat.card (A.subgroupOf B) = Nat.card A := natCard_subgroupOf_of_le hAB
-  have e2 : Nat.card (A'.subgroupOf B') = Nat.card A' := natCard_subgroupOf_of_le hAB'
+  have e1 : Nat.card (A.subgroupOf B) = Nat.card A := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAB
+  have e2 : Nat.card (A'.subgroupOf B') = Nat.card A' := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAB'
   have hidx : (A'.subgroupOf B').index = (A.subgroupOf B).index := by
     refine Nat.eq_of_mul_eq_mul_left (n := Nat.card A) Nat.card_pos ?_
     calc Nat.card A * (A'.subgroupOf B').index
@@ -204,11 +207,11 @@ theorem inf_le_of_natCard_eq_pow_factorization [Fact p.Prime] {V N P : Subgroup 
     (hPcard : Nat.card ↥P = p ^ (Nat.card ↥N).factorization p) : V ⊓ N ≤ P := by
   have hT : IsPGroup p ↥((V ⊓ N).subgroupOf N) := by
     have h : Nat.card ↥((V ⊓ N).subgroupOf N) = Nat.card ↥(V ⊓ N) :=
-      natCard_subgroupOf_of_le inf_le_right
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le inf_le_right
     obtain ⟨m, hm⟩ := (hVp.to_inf_left (K := N)).exists_card_eq
     exact IsPGroup.of_card (by rw [h, hm])
   have hS : Nat.card ↥(P.subgroupOf N) = p ^ (Nat.card ↥N).factorization p := by
-    rw [natCard_subgroupOf_of_le hPN, hPcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPN, hPcard]
   have h1 := hT.le_sylow_of_normal (Sylow.ofCard (P.subgroupOf N) hS)
   rw [Sylow.coe_ofCard] at h1
   have h2 := Subgroup.map_mono (f := N.subtype) h1
@@ -232,7 +235,7 @@ theorem not_dvd_index_subgroupOf_of_natCard_eq_pow_factorization (hp : p.Prime)
   intro hd
   have h1 : Nat.card ↥(S.subgroupOf N) * (S.subgroupOf N).index = Nat.card ↥N :=
     Subgroup.card_mul_index _
-  rw [natCard_subgroupOf_of_le hSN, hS] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hSN, hS] at h1
   obtain ⟨c, hc⟩ := hd
   refine Nat.pow_succ_factorization_not_dvd (n := Nat.card ↥N) Nat.card_pos.ne' hp ?_
   generalize (Nat.card ↥N).factorization p = k at h1
@@ -242,7 +245,7 @@ theorem hasPLengthLeOne_of_normal_of_natCard_eq [Fact p.Prime] {X V : Subgroup G
     (hVX : V ≤ X) (hVcard : Nat.card ↥V = p ^ (Nat.card ↥X).factorization p) :
     HasPLengthLeOne p ↥X :=
   hasPLengthLeOne_of_isPGroup_of_not_dvd_index (T := V.subgroupOf X) inferInstance
-    (IsPGroup.of_card (by rw [natCard_subgroupOf_of_le hVX, hVcard]))
+    (IsPGroup.of_card (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVX, hVcard]))
     (not_dvd_index_subgroupOf_of_natCard_eq_pow_factorization Fact.out hVX hVcard)
 
 theorem natCard_sup_mul_index_subgroupOf {V N P X : Subgroup G} [V.Normal] (hPN : P ≤ N)
@@ -254,12 +257,12 @@ theorem natCard_sup_mul_index_subgroupOf {V N P X : Subgroup G} [V.Normal] (hPN 
   have e1 : Nat.card ↥(V ⊔ P : Subgroup G) * Nat.card ↥(V ⊓ N : Subgroup G)
       = Nat.card ↥V * Nat.card ↥P := by
     rw [← hinfeq]
-    exact natCard_sup_mul_natCard_inf_of_le_normalizer (hVnorm P)
+    exact GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hVnorm P)
   have e2 : Nat.card ↥X * Nat.card ↥(V ⊓ N : Subgroup G) = Nat.card ↥V * Nat.card ↥N := by
     rw [← hVN]
-    exact natCard_sup_mul_natCard_inf_of_le_normalizer (hVnorm N)
+    exact GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hVnorm N)
   have e3 : Nat.card ↥P * (P.subgroupOf N).index = Nat.card ↥N := by
-    rw [← natCard_subgroupOf_of_le hPN]; exact Subgroup.card_mul_index _
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPN]; exact Subgroup.card_mul_index _
   refine Nat.eq_of_mul_eq_mul_right (m := Nat.card ↥(V ⊓ N : Subgroup G)) Nat.card_pos ?_
   calc Nat.card ↥(V ⊔ P : Subgroup G) * (P.subgroupOf N).index * Nat.card ↥(V ⊓ N : Subgroup G)
       = (Nat.card ↥(V ⊔ P : Subgroup G) * Nat.card ↥(V ⊓ N : Subgroup G))
@@ -311,7 +314,7 @@ theorem le_map_subtype_fittingRaw_of_commutator_eq_bot [Fact p.Prime] {H : Subgr
     le_fittingRaw_of_le_centralizer_fittingRaw hPq
   have hPsub : IsPGroup p ↥(P.subgroupOf H) := by
     obtain ⟨m, hm⟩ := hPp.exists_card_eq
-    exact IsPGroup.of_card (by rw [natCard_subgroupOf_of_le hPH, hm])
+    exact IsPGroup.of_card (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPH, hm])
   have hbot : Subgroup.map q (P.subgroupOf H) = ⊥ := by
     obtain ⟨m, hm⟩ := (hPsub.map q).exists_card_eq
     rcases Nat.eq_zero_or_pos m with h0 | h0
@@ -417,7 +420,7 @@ theorem exists_invariant_complement_sylow_of_minimal :
   have hKcop : (Nat.card ↥K).Coprime p := by
     have h1 : IsPiNumber ({p} : Set ℕ)ᶜ (Nat.card ↥K) := by
       have h := hKHall.natCard
-      rwa [natCard_subgroupOf_of_le hKU] at h
+      rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKU] at h
     refine Nat.Coprime.symm (hp.coprime_iff_not_dvd.2 fun hd => ?_)
     exact isPiNumber_iff.1 h1 p (Nat.mem_primeFactors.2 ⟨hp, hd, Nat.card_pos.ne'⟩) rfl
   have hKne : K ≠ ⊥ := by

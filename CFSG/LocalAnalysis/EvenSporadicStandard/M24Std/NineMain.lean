@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -106,40 +108,17 @@ theorem conj_mem_of_tau_mem {A B C : Subgroup G} {z c b : G} (hAC : A ≤ C)
   rw [h₈]
   exact B.mul_mem (B.mul_mem hu₂ (hc₁ a haA)) hb
 
-theorem mem_normalizer_of_conj {K : Subgroup G} {g : G} (h₁ : ∀ x ∈ K, g * x * g⁻¹ ∈ K)
-    (h₂ : ∀ x ∈ K, g⁻¹ * x * g ∈ K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  have := h₂ _ hx
-  simpa [mul_assoc] using this
-
-theorem conj_mem_sup {B : Subgroup G} {z g : G} (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B)
-    (hz : g * z * g⁻¹ ∈ B ⊔ zpowers z) : ∀ x ∈ B ⊔ zpowers z, g * x * g⁻¹ ∈ B ⊔ zpowers z := by
-  have hle : B ⊔ zpowers z ≤ (B ⊔ zpowers z).comap (MulAut.conj g : G →* G) := by
-    refine sup_le (fun b hb => ?_) ?_
-    · rw [mem_comap, MonoidHom.coe_ofClass, MulAut.conj_apply]
-      exact mem_sup_left (hB b hb)
-    · rw [zpowers_le, mem_comap, MonoidHom.coe_ofClass, MulAut.conj_apply]
-      exact hz
-  intro x hx
-  have := hle hx
-  rwa [mem_comap, MonoidHom.coe_ofClass, MulAut.conj_apply] at this
-
 theorem mem_egM_of_conj {K : Subgroup G} {z g : G} (h₁ : ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (h₂ : ∀ k ∈ K, g⁻¹ * k * g ∈ K) (hz₁ : g * z * g⁻¹ ∈ K ⊔ zpowers z)
     (hz₂ : g⁻¹ * z * g ∈ K ⊔ zpowers z) : g ∈ egM K z := by
-  refine mem_normalizer_of_conj (conj_mem_sup h₁ hz₁) fun x hx => ?_
+  refine mem_normalizer_of_conj' (y6_conj_mem_sup_At h₁ hz₁) fun x hx => ?_
   have h₂' : ∀ k ∈ K, g⁻¹ * k * g⁻¹⁻¹ ∈ K := fun k hk => by
     rw [inv_inv]
     exact h₂ k hk
-  have := conj_mem_sup h₂' (by rw [inv_inv]; exact hz₂) x hx
+  have := y6_conj_mem_sup_At h₂' (by rw [inv_inv]; exact hz₂) x hx
   rwa [inv_inv] at this
 
 variable [Finite G] {L A B C : Subgroup G} {z : G}
-
-theorem mul_self_z (hs : LocalSetting G L z) : z * z = 1 := by
-  rw [← pow_two, ← hs.order_z, pow_orderOf_eq_one]
 
 theorem comm_z_of_mem (hs : LocalSetting G L z) {l : G} (hl : l ∈ L) : l * z = z * l :=
   mem_centralizer_iff.1 (hs.z_central (mem_zpowers z)) l hl
@@ -154,7 +133,7 @@ theorem mem_of_tau_eq_one (hs : LocalSetting G L z)
     exact (mul_inv_eq_iff_eq_mul.1 h2).symm
   rw [hs.centralizer_eq] at hzc
   obtain ⟨l, hl, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hs.z_central hzc
-  rcases eq_one_or_eq_of_mul_self (mul_self_z hs) hw with rfl | hwz
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (Octad.z_mul_self hs) hw with rfl | hwz
   · rw [mul_one] at hc ⊢
     exact hcent l hl fun a ha => hCc l hc a (hAC ha)
   · rw [hwz] at hc
@@ -180,9 +159,9 @@ theorem mem_egM_of_mem (hs : LocalSetting G L z) (hF : CompatFacts L A B) {b : G
   refine mem_egM_of_conj (fun a ha => (mem_normalizer_iff.1 hbN.1 a).1 ha)
     (fun a ha => (mem_normalizer_iff''.1 hbN.1 a).1 ha) ?_ ?_
   · rw [hbz]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   · rw [hbz']
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem mem_egM_of_tau_mem (hs : LocalSetting G L z)
     (hcent : ∀ l ∈ L, (∀ a ∈ A, l * a = a * l) → l ∈ A) (hB2 : ∀ b ∈ B, b * b = 1)
@@ -205,11 +184,11 @@ theorem mem_egM_of_tau_mem (hs : LocalSetting G L z)
   · have := hconj _ (C.inv_mem hc) hcτ' b hb
     rwa [inv_inv] at this
   · rw [conj_z_eq]
-    exact mul_mem (mem_sup_left (inv_mem (mem_inf.1 hcτ).2)) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem (mem_inf.1 hcτ).2)) (Subgroup.mem_sup_right (mem_zpowers z))
   · have := conj_z_eq z c⁻¹
     rw [inv_inv] at this
     rw [this]
-    exact mul_mem (mem_sup_left (inv_mem (mem_inf.1 hcτ').2)) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem (mem_inf.1 hcτ').2)) (Subgroup.mem_sup_right (mem_zpowers z))
 
 end Nine
 

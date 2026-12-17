@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzEightDecomp
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -69,7 +70,7 @@ variable [J.Normal]
 theorem exists_involution_sylowJ : ∃ x : J, x ∈ (sylowJ hs.central J : Subgroup J) ∧
     x * x = 1 ∧ x ∉ Subgroup.center J := by
   obtain ⟨x, hxJ, hx, hne⟩ := hs.involution
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_pow (sylowBarSylow hs.central) (n := 1)
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_pow (sylowBarSylow hs.central) (n := 1)
     (x := x) (by rw [pow_one]; have h := pow_orderOf_eq_one x; rwa [hx] at h)
   rw [coe_sylowBarSylow, sylowBar_range] at hg
   have hx' : orderOf (g * x * g⁻¹) = 2 := by

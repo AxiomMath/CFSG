@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.PushUp
 
 import CFSG.Quasithin.Recognition.St84.Gen.NatL2
 import CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.Arithmetic
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem isSylowTwoOf_ne_bot_L2 (hquot : IsL2Quot n (oTwoQuot ↥X))
   obtain ⟨e⟩ := hquot
   have hq2 : 2 ∣ Nat.card (oTwoQuot ↥X) := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.two_dvd_natCard_psl2 _
+    exact two_dvd_card_PSL2 _
   exact hXodd (hq2.trans (Subgroup.card_quotient_dvd_card _))
 
 theorem pushZ_ne_bot_L2 (hquot : IsL2Quot n (oTwoQuot ↥X))
@@ -70,7 +71,7 @@ theorem pushZ_centralizer_eq_L2 (hn : 1 ≤ n) (hchar : CharTwo X)
   have hKnorm : X ≤ Subgroup.normalizer (K : Set G) := by
     rw [hKdef]
     exact A1a.le_normalizer_inf Subgroup.le_normalizer
-      (A1a.le_normalizer_centralizer (le_normalizer_pushZ X P))
+      (le_normalizer_centralizer_of (le_normalizer_pushZ X P))
   have hKn : (K.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKleX).mpr hKnorm
   let π : ↥X →* oTwoQuot X := QuotientGroup.mk' (pCore 2 ↥X)

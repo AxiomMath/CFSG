@@ -25,7 +25,7 @@ theorem innAutDerived_adjointE6_le_e6Inndiag (K : Type) [Field K] [Finite K] :
   let Θ : MulAut (adjointGroup Tag.E6 K) →* RingAut K × Multiplicative (ZMod (exactE Tag.E6)) :=
     Φ.comp (QuotientGroup.mk' (inner (adjointGroup Tag.E6 K)))
   have hcomm : ∀ x y : RingAut K × Multiplicative (ZMod (exactE Tag.E6)), x * y = y * x :=
-    fun x y => Prod.ext (CFSG.RankThree.PartTwo.Sec13.Ronan138W.ringAut_comm_of_finite _ _)
+    fun x y => Prod.ext (commute_ringEquiv _ _)
       (mul_comm _ _)
   have h1 : inner (adjointGroup Tag.E6 K) ≤ Θ.ker := by
     rintro _ ⟨g, rfl⟩

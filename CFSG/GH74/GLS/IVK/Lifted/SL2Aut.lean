@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma113
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -251,14 +253,6 @@ theorem even_card_sl2 {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)) 
   rw [Nat.even_sub h1]
   simp [Nat.even_pow, Nat.not_even_iff_odd.2 hodd]
 
-theorem sq_eq_one_of_mem_center_sl2 {K : Type} [Field K] {n : SpecialLinearGroup (Fin 2) K}
-    (hn : n ∈ Subgroup.center (SpecialLinearGroup (Fin 2) K)) : n * n = 1 := by
-  obtain ⟨r, hr, hnr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hn
-  simp only [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hnr, ← map_mul, ← sq, hr, map_one]
-  rfl
-
 end PCoreSL
 
 section PCoreSL2
@@ -279,7 +273,7 @@ theorem pPrimeCore_two_sl2_five {K : Type} [Field K] [Finite K] (hodd : Odd (Nat
       have : QuotientGroup.mk' Z n ∈ N.map (QuotientGroup.mk' Z) := ⟨n, hn, rfl⟩
       rw [h0, Subgroup.mem_bot] at this
       exact (QuotientGroup.eq_one_iff n).1 this
-    have hsq := sq_eq_one_of_mem_center_sl2 hnZ
+    have hsq := center_mul_self hnZ
     have h2 : orderOf n ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)
     have h3 : orderOf n ∣ Nat.card N := by
       have := Subgroup.orderOf_dvd_natCard N hn
@@ -315,25 +309,11 @@ theorem pPrimeCore_two_sl2_five {K : Type} [Field K] [Finite K] (hodd : Odd (Nat
       exact even_iff_two_dvd.1 (even_card_sl2 hodd)
     exact absurd (Nat.Coprime.eq_one_of_dvd hcop h2) (by norm_num)
 
-theorem exists_smul_one_of_commute_uv {F : Type} [Field F] (M : Matrix (Fin 2) (Fin 2) F)
-    (hu : M * !![1, 1; 0, 1] = !![1, 1; 0, 1] * M) (hv : M * !![1, 0; 1, 1] = !![1, 0; 1, 1] * M) :
-    ∃ μ : F, M = μ • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.eta_fin_two M] at hu hv
-  simp only [Matrix.mul_fin_two] at hu hv
-  have a1 := congrFun (congrFun hu 0) 0
-  have a2 := congrFun (congrFun hu 0) 1
-  have a3 := congrFun (congrFun hv 0) 0
-  simp at a1 a2 a3
-  have c11 : M 1 1 = M 0 0 := by linear_combination -a2
-  refine ⟨M 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [a1, a3, c11]
-
 theorem pPrimeCore_two_sl2_three {K : Type} [Field K] [Finite K] (h3 : Nat.card K = 3) :
     pPrimeCore 2 (SpecialLinearGroup (Fin 2) K) = ⊥ := by
   have : Fintype K := Fintype.ofFinite K
   have h30 : (3 : K) = 0 := by
-    have := FiniteField.cast_card_eq_zero K
+    have := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, h3] at this
     exact_mod_cast this
   rw [pPrimeCore_eq_bot_iff]
@@ -437,7 +417,7 @@ theorem pPrimeCore_two_sl2_three {K : Type} [Field K] [Finite K] (h3 : Nat.card 
   have hnv := congrArg (fun g : SpecialLinearGroup (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K))
     (hcommx v hv3)
   simp only [Matrix.SpecialLinearGroup.coe_mul] at hnu hnv
-  obtain ⟨μ, hμ⟩ := exists_smul_one_of_commute_uv (n : Matrix (Fin 2) (Fin 2) K) hnu hnv
+  obtain ⟨μ, hμ⟩ := scalar_of_commute_two (n : Matrix (Fin 2) (Fin 2) K) hnu hnv
   have hdet : μ * μ = 1 := by
     have := n.det_coe
     rw [hμ, Matrix.det_smul, Matrix.det_one] at this
@@ -852,3 +832,48 @@ theorem sl_diag (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
 end QLevel2
 
 end CFSG.GH74.GLS.IVK.Lifted
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.Assembly.LowTwoRank
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem card_of_sl2_model_aux {Y : Type} [Group Y] {L : Subgroup Y} {q : ℕ}
+    (h : HasSL2Model ↥L (fun r => r = q)) : Nat.card ↥L = q * (q ^ 2 - 1) := by
+  obtain ⟨F, hF, hFin, hq, ⟨e⟩⟩ := h
+  have hq' : Nat.card F = q := hq
+  rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 2 F).symm).toEquiv,
+    CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F, hq']
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.L510
+open Subgroup
+open Matrix
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.IVK
+open CFSG.GH74.GLS.IVK.Lifted
+open CFSG.GorensteinWalter
+
+public theorem fieldPart_ne_one_of_fixedCond {F : Type} [Field F] [Finite F] {Q : Type} [Group Q]
+    (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) (e : Q ≃* SpecialLinearGroup (Fin 2) F)
+    (φ : MulAut Q) (hφ1 : φ ≠ 1) (hf : FixedCond Q φ) :
+    (gammaOf hodd h3 (MulAut.congr e φ)).right ≠ 1 := by
+  intro hσ
+  have hα1 : MulAut.congr e φ ≠ 1 := fun h =>
+    hφ1 ((MulAut.congr e).injective (h.trans (map_one _).symm))
+  obtain ⟨G, hG⟩ := eq_slConjugation_of_right_eq_one hodd h3 _ hσ
+  apply not_fixedCond_of_comm φ _ hf
+  apply comm_fixed_of_congr e φ
+  rw [hG]
+  exact fixed_comm_of_slConjugation G (hG ▸ hα1)
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec6.L510

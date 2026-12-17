@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45J2Syl
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -49,12 +50,6 @@ theorem card_mFix_conjSub (g : GL6) (B : Subgroup GL6) :
     have e2 := congrArg (fun w => (g : M6) *ᵥ w) e
     simp only [hg'] at e2
     exact e2
-
-theorem factorization_604800 : (604800 : ℕ).factorization 2 = 7 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.factorization_def _ Nat.prime_two, show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-    Nat.multiplicity_mul (by positivity) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_le_S₂ (hcard : Nat.card Γ₆ = 604800) {B : Subgroup GL6} (hBΓ : B ≤ Γ₆)
     (hsq : ∀ x ∈ B, x * x = 1) : ∃ g ∈ Γ₆, conjSub g B ≤ S₂ := by

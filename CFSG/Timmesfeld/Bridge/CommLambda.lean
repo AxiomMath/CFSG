@@ -41,7 +41,7 @@ theorem commute_or_special_of_collinear (hD : IsRootInvolutionSet D) {x y f : G}
     (hx : x ∈ D) (hxy : Commute x y) (hxyD : x * y ∈ D) (hf : f ∈ D) (hfy : Commute f y) :
     Commute f x ∨ orderOf (f * x) = 4 := by
   rcases hD.orderOf_mul hf hx with h | h | h
-  · exact Or.inl ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hf)
+  · exact Or.inl ((commute_iff_sq_eq_one (hD.mul_self_eq_one hf)
       (hD.mul_self_eq_one hx)).2 (by rw [← h, pow_orderOf_eq_one]))
   · exact Or.inr h
   · have h1 := eq_of_collinear_of_odd hD hy hxy hxyD hf hfy h

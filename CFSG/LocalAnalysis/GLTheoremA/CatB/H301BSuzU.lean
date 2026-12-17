@@ -72,7 +72,6 @@ theorem rho1_ne_rhoD_outer (c : ↥(invE 1)) :
   have htab : TabRep outerMat (kappa (rho1 c)) := by
     refine ⟨outerMat_size, fun v => ?_⟩
     rw [outerMat_get v.2, kappa_apply, h]
-    change _ = ((bitEquiv.symm (rhoD ⟨q0OuterGen, q0OuterGen_mem_invD⟩ (bitVec v)) : Fin 64) : ℕ)
     rw [show rhoD ⟨q0OuterGen, q0OuterGen_mem_invD⟩ (bitVec v) =
       bitVec (colFold (fun i => (oact i).1) v) from key v.2,
       bitEquiv_symm_bitVec (colFold_oact_lt v v.2)]

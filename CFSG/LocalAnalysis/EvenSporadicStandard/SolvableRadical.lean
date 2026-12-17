@@ -33,6 +33,6 @@ theorem solvableRadical_eq_bot_of_isSimpleGroup (G : Type) [Group G] [Finite G]
 
 theorem oddCore_le_solvableRadical (G : Type) [Group G] [Finite G] :
     CFSG.oddCore G ≤ solvableRadical G :=
-  le_sSup ⟨inferInstance, CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ABGLocalTools.odd_card_oddCore (H := G))⟩
+  le_sSup ⟨inferInstance, CFSG.FeitThompson.isSolvable_of_odd_natCard _ (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := G))⟩
 
 end CFSG

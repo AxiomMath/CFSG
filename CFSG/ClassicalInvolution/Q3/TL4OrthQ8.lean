@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Orth
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Frame
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Lift
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Red
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -66,11 +68,11 @@ variable [Finite K] [FiniteDimensional K V]
 omit [Group S] in
 theorem elementaryGroup_le_orthDerived (hK : Nat.card K = 3) (hQ : (polarBilin Q).Nondegenerate) :
     elementaryGroup Q ≤ orthDerived Q := by
-  have : NeZero (2 : K) := ⟨two_ne_zero' hK⟩
-  have : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero' hK)
+  have : NeZero (2 : K) := ⟨two_ne_zero_of_card_three hK⟩
+  have : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero_of_card_three hK)
   exact elementaryGroup_le_of_eichler_mem fun u w _ huw =>
     mem_commutator_orthogonalGroup_of_pow_three (QuadraticMap.nondegenerate_polar_iff.mp hQ)
-      (eichler_mem_orthogonalGroup Q u w) (eichler_pow_three (three_eq_zero hK) huw)
+      (eichler_mem_orthogonalGroup Q u w) (eichler_pow_three (three_eq_zero_of_card hK) huw)
 
 structure Ctx (θ : ↥(orthDerived Q) →* S) (A : Subgroup S) (r : S)
     (e : ↥A ≃* QuaternionGroup 2) (x y : ↥(orthDerived Q)) : Prop where
@@ -115,10 +117,10 @@ theorem nontriv : Nontrivial V :=
   Module.nontrivial_of_finrank_pos (R := K) (by have := c.dim; omega)
 
 omit [FiniteDimensional K V] in
-theorem two : (2 : K) ≠ 0 := two_ne_zero' c.card
+theorem two : (2 : K) ≠ 0 := two_ne_zero_of_card_three c.card
 
 omit [FiniteDimensional K V] in
-theorem three : (3 : K) = 0 := three_eq_zero c.card
+theorem three : (3 : K) = 0 := three_eq_zero_of_card c.card
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem center : θ.ker ≤ Subgroup.center ↥(orthDerived Q) := ker_le_center c.ker
@@ -257,7 +259,7 @@ theorem false_of_minus_scalar {c₀ : K}
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot c.minus_ne_bot
   have h1 : (x : V ≃ₗ[K] V) ((x : V ≃ₗ[K] V) v) = -v := mem_minusSp.mp hv
   rw [hc₀ v hv, map_smul, hc₀ v hv, smul_smul] at h1
-  exact sq_ne_neg_one c.card c₀ (smul_left_injective K hv0
+  exact Q3T.mul_self_ne_neg_one_of_card_three c.card c₀ (smul_left_injective K hv0
     (show (c₀ * c₀) • v = (-1 : K) • v by rw [h1, neg_one_smul]))
 
 theorem untw : y * y = x * x ∧ y * x * (y * x) = x * x := by
@@ -496,7 +498,7 @@ theorem exists_frame : ∃ F : Frame Q, A = frameMember θ F ∧ r = frameInv θ
   have : Finite ↥(frameMember θ F) :=
     Finite.of_surjective _ (MonoidHom.subgroupMap_surjective θ _)
   refine ⟨F, Subgroup.eq_of_le_of_card_ge hle ?_, ?_⟩
-  · rw [Lift.natCard_eq e]
+  · rw [card_of_equiv e]
     exact natCard_frameMember_le c.card θ F
   · rw [← c.theta_rho]
     show θ (x * x) = θ ⟨F.La (-1), La_neg_one_mem_orthDerived F⟩
@@ -524,7 +526,7 @@ theorem frameMember_mem_conjClass_frameMember (hK : Nat.card K = 3)
     (θ : ↥(orthDerived Q) →* S) (F F' : Frame Q) :
     frameMember θ F' ∈ CoreAssembly.conjClass (frameMember θ F) := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
-  have : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero' hK)
+  have : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero_of_card_three hK)
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
   have hperp : 2 ≤ Module.finrank K F.perp := by
     have := finrank_perp_add_four F
@@ -570,7 +572,7 @@ theorem isUniqueInvolution_frameMember (hK : Nat.card K = 3) (hn : 5 ≤ Module.
     have h3 := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) this
     simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
       Matrix.neg_apply, Matrix.one_apply_eq] at h3
-    exact two_ne_zero' hK (by linear_combination -h3)
+    exact two_ne_zero_of_card_three hK (by linear_combination -h3)
   · rw [frameInv, ← map_mul]
     have : (⟨F.La (-1), La_neg_one_mem_orthDerived F⟩ : ↥(orthDerived Q)) *
         ⟨F.La (-1), La_neg_one_mem_orthDerived F⟩ = 1 :=

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.E6TT.Weyl
 public import CFSG.Certificates.Kernel.E6TT.EnumSound
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.HardMathSupport.Timmesfeld.LangTorus (twistInner)
 open CFSG.StandardType.TablePThreeKG (classSet)
 
 local notation "ip" => CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6)
-
-theorem rootReflection_smul_e6
-    {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) (v : Fin Tag.E6.rank → ℤ) :
-    rootReflection γ • v = v - ip γ v • γ := by
-  have h := corootPair_mul hγ v
-  obtain ⟨j, hj⟩ := CFSG.LieType.Steinberg.Adjoint.iform_self_of_isRoot hγ
-  have h2 : ip γ γ = 2 := by
-    rw [hj]
-    simp [CFSG.Blueprint.Chevalley.Tag.symmetrizer]
-  rw [h2] at h
-  have hc : corootPair γ v = ip γ v := by omega
-  rw [rootReflection_smul hγ, hc]
 
 theorem pq_dvd
     {Ψ : Set (Fin Tag.E6.rank → ℤ)} (hroot : ∀ γ ∈ Ψ, IsRoot Tag.E6 γ) {d : ℤ}
@@ -44,7 +33,7 @@ theorem pq_dvd
       rw [mul_one, CFSG.LieType.Steinberg.Adjoint.iform_comm] at this
       exact this
     have e1 : (rootReflection γ * u) • x - x = (u • x - x) - ip γ (u • x) • γ := by
-      rw [mul_smul, rootReflection_smul_e6 (hroot γ hγ)]
+      rw [mul_smul, LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul (hroot γ hγ)]
       abel
     have e2 : ip γ (u • x) = ip γ (u • x - x) + ip γ x := by
       rw [CFSG.LieType.Steinberg.Adjoint.iform_sub_right]
@@ -86,8 +75,6 @@ theorem twistInner_pq_dvd
 theorem toV_ofFn (γ : Fin Tag.E6.rank → ℤ) : toV (List.ofFn γ) = γ := by
   funext i
   fin_cases i <;> rfl
-
-theorem length_ofFn6 (γ : Fin Tag.E6.rank → ℤ) : (List.ofFn γ).length = 6 := List.length_ofFn
 
 theorem eq_six {x : Vec} (hx : x.length = 6) :
     ∃ a0 a1 a2 a3 a4 a5 : ℤ, x = [a0, a1, a2, a3, a4, a5] := by
@@ -224,9 +211,9 @@ theorem vsc_refl
     (w : WeylGroup Tag.E6) :
     vsc (Int.neg (iform δs δ)) (List.ofFn (w • toV δ)) (List.ofFn (w • toV δs)) =
       List.ofFn ((w * rootReflection (toV δs)) • toV δ) := by
-  apply toV_injective (length_vsc _ (length_ofFn6 _) (length_ofFn6 _)) (length_ofFn6 _)
-  rw [toV_vsc _ (length_ofFn6 _) (length_ofFn6 _), toV_ofFn, toV_ofFn, toV_ofFn, mul_smul,
-    rootReflection_smul_e6 hroot, smul_sub, smul_comm, iform_eq_ip hs hδ]
+  apply toV_injective (length_vsc _ (StandardType.TablePThreeKG.length_ofFn_six _) (StandardType.TablePThreeKG.length_ofFn_six _)) (StandardType.TablePThreeKG.length_ofFn_six _)
+  rw [toV_vsc _ (StandardType.TablePThreeKG.length_ofFn_six _) (StandardType.TablePThreeKG.length_ofFn_six _), toV_ofFn, toV_ofFn, toV_ofFn, mul_smul,
+    LocalAnalysis.GLTheoremA.K155X.l154td4_rootReflection_smul hroot, smul_sub, smul_comm, iform_eq_ip hs hδ]
   have hn : Int.neg (ip (toV δs) (toV δ)) = -ip (toV δs) (toV δ) := rfl
   rw [hn, neg_smul, smul_neg, sub_eq_add_neg]
 
@@ -251,7 +238,7 @@ theorem tab_sound {l : List Vec}
   | _ m ih =>
   intro e he hm
   have hE := hall e he
-  simp only [tabEntry, strictB_eqE] at hE
+  simp only [tabEntry, KS.PackFld.strictB_eqP] at hE
   by_cases h0 : Nat.beq (Nat.land fld(TM, Nat.mul 24 e, 16777215) 31) 0 = true
   · rw [h0] at hE
     refine ⟨1, Subgroup.one_mem _, ?_⟩
@@ -307,7 +294,7 @@ theorem inK_sound {l : List Vec}
   obtain ⟨hΔl, hlin, -, htab⟩ := classK_spec hc
   set Δ := vecs (H.getD 2 0) (H.getD 0 0) with hΔdef
   have hΔ6 : ∀ δ ∈ Δ, δ.length = 6 := length_of_mem_vecs _ _
-  simp only [inK, strictB_eqE] at hin
+  simp only [inK, KS.PackFld.strictB_eqP] at hin
   obtain ⟨hi, heq⟩ := bAnd_true hin
   rw [Nat.blt_eq] at hi
   obtain ⟨w, hw, hwX⟩ := tab_sound hroot hΔl hΔ6 (length_vecs _ _) htab _ hi
@@ -359,7 +346,7 @@ theorem outK_sound {l : List Vec}
         ip γ (toV (digs 8 128 (o.getD 0 0) 6)) := by
       rw [e2]
       change iform (List.ofFn γ) _ = _
-      rw [iform_eq_ip (length_ofFn6 γ) hW.1, toV_ofFn]
+      rw [iform_eq_ip (StandardType.TablePThreeKG.length_ofFn_six γ) hW.1, toV_ofFn]
     rw [← h1]
     exact e3 _ hγ
   simp only [outK, List.any_eq_true] at hout
@@ -371,7 +358,7 @@ theorem outK_sound {l : List Vec}
   set W' := digs 8 128 (o'.getD 0 0) 6
   have key := twistInner_pq_dvd hrootΨ hadd ht hcl hdv hdv'
   have hfW : f W = List.ofFn (σ (toV W)) := by rw [← hf, ofFn_toV h6]
-  rw [hU', hU', hfW, iform_eq_ip (length_ofFn6 _) h6', iform_eq_ip h6 h6', toV_ofFn] at hne
+  rw [hU', hU', hfW, iform_eq_ip (StandardType.TablePThreeKG.length_ofFn_six _) h6', iform_eq_ip h6 h6', toV_ofFn] at hne
   have hz : Int.emod (Int.sub (ip (σ (toV W)) (toV W')) (ip (toV W) (toV W'))) (Int.mul d d) = 0 := by
     have e : Int.sub (ip (σ (toV W)) (toV W')) (ip (toV W) (toV W')) =
         ip (σ (toV W) - toV W) (toV W') := by

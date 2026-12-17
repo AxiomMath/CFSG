@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48Sl2Stmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48Sl2KeyPSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +31,7 @@ theorem sl2Key : SL2Key := by
     intro c hc
     obtain ⟨c, rfl⟩ := φ.surjective c
     rw [← map_mul, ← map_mul] at hc
-    rw [CFSG.GH74.GLS.IVK.L2Borel.normalizer_map_equiv, Subgroup.mem_map_equiv,
+    rw [normalizer_map_equiv, Subgroup.mem_map_equiv,
       MulEquiv.symm_apply_apply]
     exact hN c (φ.injective hc)
   have key := psl2Key hp hp2 hF (by rw [← map_mul, ha2, map_one])

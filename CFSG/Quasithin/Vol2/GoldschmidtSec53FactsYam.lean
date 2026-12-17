@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.CertTwoLocal
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsMod
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorAutMain
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.Quasithin.H13.Sec53F.Yam
 open scoped Pointwise
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13.Sec53F
   CFSG.Quasithin.H13.Sec53F.BA
-
-theorem map_symm_map {C : Type} [Group C] (φ : C ≃* C) (M : Subgroup C) :
-    (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
 
 structure YamStd (C : Type) [Group C] (U P₀ P₁ : Subgroup C) : Prop where
   sylow : IsSylowTwoOf U ⊤
@@ -83,7 +74,7 @@ theorem pair [Finite C] {Y : Type} [Group Y] (e : Y ≃* C) {TY M₁ M₂ : Subg
   have h'' := IsYAmalgamPair.map φ h'
   have hU : (TY.map e.toMonoidHom).map φ.toMonoidHom = U := by
     rw [hc]
-    exact map_symm_map (MulAut.conj c) U
+    exact OddStandard.Solomon75.map_symm_map_mulEquiv (MulAut.conj c) U
   rw [hU] at h''
   obtain ⟨hM1, hN1⟩ := (h''.2.2 ((M₁.map e.toMonoidHom).map φ.toMonoidHom)).2 (Or.inl rfl)
   obtain ⟨hM2, hN2⟩ := (h''.2.2 ((M₂.map e.toMonoidHom).map φ.toMonoidHom)).2 (Or.inr rfl)
@@ -93,7 +84,7 @@ theorem pair [Finite C] {Y : Type} [Group Y] (e : Y ≃* C) {TY M₁ M₂ : Subg
       M = X.map (MulAut.conj c).toMonoidHom := by
     intro M X hX
     rw [← hX]
-    exact (map_symm_map φ M).symm
+    exact (OddStandard.Solomon75.map_symm_map_mulEquiv φ M).symm
   refine ⟨c, hc, ?_⟩
   rcases S.eq_or_eq hM1 hN1 with a | a <;> rcases S.eq_or_eq hM2 hN2 with b | b
   · exact absurd (a.trans b.symm) hne
@@ -115,27 +106,11 @@ theorem LieFactsOf.swap {T N₁ N₂ : Subgroup P} (h : LieFactsOf T N₁ N₂) 
   obtain ⟨⟨hs, h1, h2⟩, hn, hT1, hT2⟩ := h
   exact ⟨⟨by rwa [inf_comm], h2, h1⟩, by rwa [inf_comm], hT2, hT1⟩
 
-theorem centerOf_map_equiv (e : P ≃* P') (X : Subgroup P) :
-    centerOf (X.map e.toMonoidHom) = (centerOf X).map e.toMonoidHom := by
-  ext y
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, hc⟩
-    refine ⟨x, ⟨hx, Subgroup.mem_centralizer_iff.mpr fun x' hx' => e.injective ?_⟩, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hc (e x') ⟨x', hx', rfl⟩
-    rw [map_mul, map_mul]
-    exact this
-  · rintro ⟨x, ⟨hx, hc⟩, rfl⟩
-    refine ⟨⟨x, hx, rfl⟩, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨x', hx', rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hc x' hx'
-    change e x' * e x = e x * e x'
-    rw [← map_mul, ← map_mul, this]
-
 theorem transFacts_map {N₁ N₂ : Subgroup P} (h : TransFacts N₁ N₂) (e : P ≃* P') :
     TransFacts (N₁.map e.toMonoidHom) (N₂.map e.toMonoidHom) := by
   have hc : ∀ N : Subgroup P, centerOf (perfectCore (N.map e.toMonoidHom)) =
       (centerOf (perfectCore N)).map e.toMonoidHom := fun N => by
-    rw [perfectCore_map_inj e.toMonoidHom e.injective N, centerOf_map_equiv]
+    rw [perfectCore_map_inj e.toMonoidHom e.injective N, R3c11.centerOf_map]
   have key : ∀ N : Subgroup P, (∀ a ∈ centerOf (perfectCore N), ∀ a' ∈ centerOf (perfectCore N),
       a ≠ 1 → a' ≠ 1 → ∃ m ∈ N, m * a * m⁻¹ = a') →
       ∀ a ∈ centerOf (perfectCore (N.map e.toMonoidHom)),

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.Quasithin.Stroth.G5
 open Subgroup CFSG.Quasithin.OperatorJH
 
 variable {G : Type} [Group G] {n : ℕ}
-
-private theorem qv_zero_eq (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 0 = Q₁ := by
-  ext y
-  rw [mem_qv_iff]
-  simp [trackElt, trackPar]
-
-private theorem qv_one_eq (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 1 = Q₂ := by
-  ext y
-  rw [mem_qv_iff]
-  simp [trackElt, trackPar]
-
-private theorem relIndex_ne_zero_of_fin [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h
-  have h1 := relIndex_dvd_card (H := H) (K := K)
-  rw [h, zero_dvd_iff] at h1
-  exact Nat.card_pos.ne' h1
 
 private theorem le_iff_le_findGreatest {e : ℕ → ℕ} {k : ℕ} (hk : 1 ≤ k) (h1 : k ≤ e 1)
     (hanti : ∀ i j, 1 ≤ i → i ≤ j → e j ≤ e i) (hbd : ∀ m, 1 ≤ m → 1 ≤ e m → m ≤ 21) {m : ℕ}
@@ -54,10 +39,10 @@ private theorem one_lt_q (c : Conf G n) : 1 < 2 ^ n :=
   Nat.one_lt_two_pow (by have := c.three_le; omega)
 
 private theorem dropS_one (c : Conf G n) : dropS c.Q₁ c.Q₂ c.x₁ c.x₂ 1 = (2 ^ n) ^ 2 := by
-  rw [dropS, Nat.cast_one, win_self, qv_zero_eq, qv_one_eq, c.relIndex₁]
+  rw [dropS, Nat.cast_one, win_self, qv_zero, qv_one_eq, c.relIndex₁]
 
 private theorem dropL_one (c : Conf G n) : dropL c.Q₁ c.Q₂ c.x₁ c.x₂ 1 = 2 ^ n := by
-  rw [dropL, Nat.cast_one, sub_self, win_self, qv_zero_eq, qv_one_eq, c.relIndex₂]
+  rw [dropL, Nat.cast_one, sub_self, win_self, qv_zero, qv_one_eq, c.relIndex₂]
 
 private theorem dropExpS_one (c : Conf G n) : c.dropExpS 1 = 2 := by
   rw [dropExpS, dropS_one, Nat.log_pow c.one_lt_q]
@@ -84,12 +69,12 @@ private theorem dropExpL_spec (c : Conf G n) {m : ℕ} (hm : 1 ≤ m) :
 private theorem dropS_succ_le [Finite G] (c : Conf G n) (m : ℕ) :
     dropS c.Q₁ c.Q₂ c.x₁ c.x₂ (m + 1) ≤ dropS c.Q₁ c.Q₂ c.x₁ c.x₂ m := by
   unfold dropS
-  exact relIndex_le_of_le_right (win_mono le_rfl (by omega)) (relIndex_ne_zero_of_fin _ _)
+  exact relIndex_le_of_le_right (win_mono le_rfl (by omega)) (s1_relIndex_ne_zero _ _)
 
 private theorem dropL_succ_le [Finite G] (c : Conf G n) (m : ℕ) :
     dropL c.Q₁ c.Q₂ c.x₁ c.x₂ (m + 1) ≤ dropL c.Q₁ c.Q₂ c.x₁ c.x₂ m := by
   unfold dropL
-  exact relIndex_le_of_le_right (win_mono (by omega) le_rfl) (relIndex_ne_zero_of_fin _ _)
+  exact relIndex_le_of_le_right (win_mono (by omega) le_rfl) (s1_relIndex_ne_zero _ _)
 
 private theorem dropExpS_anti [Finite G] (c : Conf G n) {i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) :
     c.dropExpS j ≤ c.dropExpS i := by
@@ -167,7 +152,7 @@ private theorem card_win_zero_pow [Finite G] (c : Conf G n) {m : ℕ} (hm : 1 �
     (∑ j ∈ Finset.Ico 1 m, if Even j then c.dropExpS j else c.dropExpL j) ≤ 10 ∧
       Nat.card (win c.Q₁ c.Q₂ c.x₁ c.x₂ 0 ((m : ℤ) - 1)) = (2 ^ n) ^ (10 - ∑ j ∈ Finset.Ico 1 m,
         if Even j then c.dropExpS j else c.dropExpL j) := by
-  have := c.card_win_eq_pow 0 (N := 10) (by rw [qv_zero_eq, c.card₁]) hm
+  have := c.card_win_eq_pow 0 (N := 10) (by rw [qv_zero, c.card₁]) hm
   simpa only [zero_add, Int.even_natCast] using this
 
 private theorem card_win_one_pow [Finite G] (c : Conf G n) {m : ℕ} (hm : 1 ≤ m) :

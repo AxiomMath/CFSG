@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSimAct
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuOneDefs
+import CFSG.Init.Data.Fin.Basic
 
 public section
 

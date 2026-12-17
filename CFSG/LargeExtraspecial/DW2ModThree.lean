@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2ModOne
 public import CFSG.LargeExtraspecial.S12Good
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,12 +49,12 @@ theorem fixed_mod_or_commSpace_le [FiniteDimensional (ZMod 2) V] {d : V ≃ₗ[Z
     have hspan : R ⊔ span (ZMod 2) {d u₁ - u₁} = M ⊔ R := by
       apply Submodule.eq_of_le_of_finrank_eq
       · exact sup_le le_sup_right
-          (span_le.mpr (Set.singleton_subset_iff.mpr (mem_sup_left hu₀M)))
+          (span_le.mpr (Set.singleton_subset_iff.mpr (Submodule.mem_sup_left hu₀M)))
       · rw [h1, Submodule.finrank_sup_span_singleton hu₁R]
     have hcM : c (d u₁ - u₁) ∈ M := by
       refine ⟨c u₁, hcU u₁ hu₁, ?_⟩
       rw [hγa, map_sub, ← mul_apply_eq_comp, ← hcd, mul_apply_eq_comp]
-    have hmem : c (d u₁ - u₁) ∈ R ⊔ span (ZMod 2) {d u₁ - u₁} := hspan ▸ mem_sup_left hcM
+    have hmem : c (d u₁ - u₁) ∈ R ⊔ span (ZMod 2) {d u₁ - u₁} := hspan ▸ Submodule.mem_sup_left hcM
     obtain ⟨r, hr, w, hw, hrw⟩ := mem_sup.mp hmem
     obtain ⟨a, rfl⟩ := mem_span_singleton.mp hw
     refine ⟨d u₁ - u₁, hMU hu₀M, hu₁R, ?_⟩
@@ -68,7 +69,7 @@ theorem fixed_mod_or_commSpace_le [FiniteDimensional (ZMod 2) V] {d : V ≃ₗ[Z
       rw [← hrw, add_sub_cancel_right]
       exact hr
   · right
-    have hlt : R < M ⊔ R := lt_of_le_of_ne le_sup_right fun h => hu₁R (h ▸ mem_sup_left hu₀M)
+    have hlt : R < M ⊔ R := lt_of_le_of_ne le_sup_right fun h => hu₁R (h ▸ Submodule.mem_sup_left hu₀M)
     have h2 := Submodule.finrank_lt_finrank_of_lt hlt
     have h3 := Submodule.finrank_sup_add_finrank_inf_eq M R
     have h4 := Submodule.finrank_mono hMd
@@ -82,7 +83,7 @@ variable [FiniteDimensional (ZMod 2) V] {Y X : Subgroup (V ≃ₗ[ZMod 2] V)}
   {f : LinearMap.BilinForm (ZMod 2) V}
 
 theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (hO2 : S12NoNormalTwo Y)
+    (hY : Y ≤ LinearMap.isometryGroup f) (hO2 : S12NoNormalTwo Y)
     (hfix : ∀ v, (∀ y ∈ Y, y v = v) → v = 0) (hXY : X ≤ Y)
     (hXn : Y ≤ Subgroup.normalizer (X : Set (V ≃ₗ[ZMod 2] V)))
     (h2 : ∀ y ∈ Y, ∃ k : ℕ, ∃ x ∈ X, ∃ c ∈ Y, (∀ x' ∈ X, c * x' = x' * c) ∧ y ^ 2 ^ k = x * c)
@@ -93,7 +94,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
     ∃ W : Submodule (ZMod 2) V, IsInv Y W ∧ W ≠ ⊥ ∧ W ≠ ⊤ ∧ rad f W = ⊥ ∧ stab X ⊤ ≤ W := by
   classical
   have := finite_linearEquiv (V := V)
-  have hXle : X ≤ LinearMap.BilinForm.isometryGroup f := hXY.trans hY
+  have hXle : X ≤ LinearMap.isometryGroup f := hXY.trans hY
   have hconj : ∀ y ∈ Y, ∀ x ∈ X, y * x * y⁻¹ ∈ X := fun y hy x hx =>
     (Subgroup.mem_normalizer_iff.mp (hXn hy) x).mp hx
   set U := stab X ⊤ with hUdef
@@ -271,7 +272,7 @@ theorem exists_regular_of_oneFactor (hf : f.Nondegenerate) (hr : f.IsRefl)
       exact hr0 (hfix r hrfix)
 
 theorem dw2_2_3 (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (hO2 : S12NoNormalTwo Y)
+    (hY : Y ≤ LinearMap.isometryGroup f) (hO2 : S12NoNormalTwo Y)
     (hfix : ∀ v, (∀ y ∈ Y, y v = v) → v = 0) (hXY : X ≤ Y)
     (hXn : Y ≤ Subgroup.normalizer (X : Set (V ≃ₗ[ZMod 2] V)))
     (h2 : ∀ y ∈ Y, ∃ k : ℕ, ∃ x ∈ X, ∃ c ∈ Y, (∀ x' ∈ X, c * x' = x' * c) ∧ y ^ 2 ^ k = x * c)

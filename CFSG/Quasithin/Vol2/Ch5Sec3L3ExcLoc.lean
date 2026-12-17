@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3Semi
 import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -14,16 +16,10 @@ section FieldFour
 
 variable {F : Type} [Field F] [CharP F 2] [Finite F]
 
-omit [CharP F 2] in
-theorem pow_four_of_card_four (hF : Nat.card F = 4) (t : F) : t ^ 4 = t := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card t
-  rwa [← Nat.card_eq_fintype_card, hF] at h
-
 theorem sq_add_self_add_one_of_card_four (hF : Nat.card F = 4) {t : F} (h0 : t ≠ 0)
     (h1 : t ≠ 1) : t ^ 2 + t + 1 = 0 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h4 := pow_four_of_card_four hF t
+  have h4 := pow_four_eq_self hF t
   have hprod : t * (t + 1) * (t ^ 2 + t + 1) = 0 := by
     linear_combination h4 + h2 * (t ^ 3 + t ^ 2 + t)
   have ht1 : t + 1 ≠ 0 := by
@@ -49,21 +45,6 @@ theorem eq_of_card_four (hF : Nat.card F = 4) {t : F} (h0 : t ≠ 0) (h1 : t ≠
   rcases mul_eq_zero.mp hst with h | h
   · exact Or.inr (Or.inr (Or.inl (by linear_combination h - h2 * t)))
   · exact Or.inr (Or.inr (Or.inr (by linear_combination h - h2 * (t + 1))))
-
-omit [CharP F 2] in
-theorem exists_ne_zero_one_of_card_four (hF : Nat.card F = 4) : ∃ t : F, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := fun s _ => by
-    by_cases h : s = 0
-    · simp [h]
-    · simp [hcon s h]
-  have h4 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF] at h4
-  have : ({0, 1} : Finset F).card ≤ 2 := Finset.card_le_two
-  omega
 
 theorem ringHom_eq_id_or_sq (hF : Nat.card F = 4) (σ : F →+* F) :
     (∀ s, σ s = s) ∨ ∀ s, σ s = s ^ 2 := by
@@ -98,7 +79,7 @@ theorem ringHom_apply_apply_of_card_four (hF : Nat.card F = 4) (σ : F →+* F) 
   rcases ringHom_eq_id_or_sq hF σ with h | h
   · rw [h, h]
   · rw [h, h, ← pow_mul]
-    exact pow_four_of_card_four hF s
+    exact pow_four_eq_self hF s
 
 theorem ringHom_eq_sq_of_ne (hF : Nat.card F = 4) {σ : F →+* F} (hσ : ∃ c, σ c ≠ c) (s : F) :
     σ s = s ^ 2 := by
@@ -246,7 +227,7 @@ theorem mul_mem_S (h527 : Stmt5_2_7) (h531 : Stmt5_3_1) (hyp : Hyp5_2_4 G T M L 
   · show τt (τx (c • p)) = c • τt (τx p)
     have hc4 : (c ^ 2) ^ 2 = c := by
       rw [← pow_mul]
-      exact pow_four_of_card_four hF c
+      exact pow_four_eq_self hF c
     rw [hσx, hσt, ex, et, hc4]
 
 end Linear
@@ -270,22 +251,6 @@ theorem exc_mul_mem_S (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     (hTL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)) hz hzT hz1 htT htS
     hxT hxS
 
-theorem le_normalizer_sec53S (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
-    T ≤ Subgroup.normalizer (sec53S T L : Set G) := by
-  have h := hyp.toHyp5_1_8.toHyp5_0_1
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have htL : t ∈ Subgroup.normalizer (L : Set G) := h.normal (h.T_le ht)
-  constructor
-  · rintro ⟨hyT, hyL⟩
-    exact ⟨T.mul_mem (T.mul_mem ht hyT) (T.inv_mem ht),
-      (Subgroup.mem_normalizer_iff.mp htL y).mp hyL⟩
-  · rintro ⟨hyT, hyL⟩
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp htL y).mpr hyL⟩
-    have := T.mul_mem (T.mul_mem (T.inv_mem ht) hyT) ht
-    simpa [mul_assoc] using this
-
 theorem exc_inf_centralizer_eq (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     (hyp : Hyp5_2_4 G T M L V H B D L₂ n) (hty : IsOfLieType52 M L H B D T .PSL 3 f)
     (hf : f = 2) {z : G} (hz : z ∈ sec53ZS T L) (hzT : z ∈ centerOf T) (hz1 : z ≠ 1)
@@ -302,7 +267,7 @@ theorem exc_inf_centralizer_eq (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     le_antisymm (le_inf h5a inf_le_right) (inf_le_inf_right _ inf_le_left)
   rw [hX1] at hO
   have hzS : z ∈ sec53S T L := (inf_le_left : centerOf (sec53S T L) ≤ sec53S T L) hz
-  have hTN := le_normalizer_sec53S (L := L) hyp
+  have hTN := Sec53F.T_le_normalizer_S (L := L) hyp
   have hTX : T ≤ X := by
     intro t ht
     refine Subgroup.mem_inf.mpr ⟨by rw [← hN]; exact hTN ht, ?_⟩
@@ -339,7 +304,7 @@ theorem exc_inf_centralizer_eq (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
   have hZ : (τ (0, 1)).1 = 0 := by
     have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
       rw [hτ]
-      exact conj_mem_centerOf (hTN hxT) ((C.center _).mpr ⟨1, rfl⟩)
+      exact F112R.St84.u4q_conj_mem_centerOf (hTN hxT) ((C.center _).mpr ⟨1, rfl⟩)
     obtain ⟨c, hc⟩ := (C.center _).mp h1
     rw [C.inj hc]
   obtain ⟨c₀, hc₀z⟩ := (C.center z).mp hz

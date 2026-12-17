@@ -16,11 +16,9 @@ open CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.M24 CFSG.Sporadic.Mathieu
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.M24OC
 open CFSG.KS.SporSch.MOC CFSG.Monster.B.Mathieu
 
-theorem hsz : szOK 24 5 = true := szOK'
+theorem ppA : PP 24 5 (M24Q.S 0) := CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M24OC.szOK' pA
 
-theorem ppA : PP 24 5 (M24Q.S 0) := CFSG.KC.HeGlueK.PP_of_permOK2 hsz pA
-
-theorem ppB : PP 24 5 (M24Q.S 1) := CFSG.KC.HeGlueK.PP_of_permOK2 hsz pB
+theorem ppB : PP 24 5 (M24Q.S 1) := CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M24OC.szOK' pB
 
 theorem ppG (l : Int) : PP 24 5 (G l) := by
   unfold G
@@ -35,9 +33,9 @@ theorem gensT_eq (l : Int) : gensT l = tabP 24 5 (G l) := by
   · exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img imgB
 
 theorem wT (wd : List Int) : wordT 24 gensT wd = tabP 24 5 (pw wd) :=
-  wordT_tabP hsz gensT_eq ppG wd
+  wordT_tabP CertificateChecks.KernelSporSch.M24OC.szOK' gensT_eq ppG wd
 
-theorem ppw' (wd : List Int) : PP 24 5 (pw wd) := PP_pword hsz ppG wd
+theorem ppw' (wd : List Int) : PP 24 5 (pw wd) := PP_pword CertificateChecks.KernelSporSch.M24OC.szOK' ppG wd
 
 theorem ppX5 : PP 24 5 X5 := ppw' w5
 theorem ppX7 : PP 24 5 X7 := ppw' w7

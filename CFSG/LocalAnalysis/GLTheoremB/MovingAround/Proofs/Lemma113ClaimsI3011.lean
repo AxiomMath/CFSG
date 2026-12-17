@@ -76,7 +76,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -88,11 +87,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
@@ -104,6 +99,11 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -136,10 +136,6 @@ theorem comp₃_equations (c : ZMod 3 × ZMod 3 × ZMod 3)
   set_option synthInstance.maxSize 512 in
   decide +kernel
 
-theorem zmod3_mul_self {a : ZMod 3} (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide +kernel
-
 theorem zmod3_eq_one_of_pow {l : ZMod 3} (h : l ^ 13 = 1) : l = 1 := by
   revert l
   decide +kernel
@@ -147,7 +143,7 @@ theorem zmod3_eq_one_of_pow {l : ZMod 3} (h : l ^ 13 = 1) : l = 1 := by
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
 
 theorem eq_zero_of_zmod3_smul {a : ZMod 3} (ha : a ≠ 0) {v : V} (h : a • v = 0) : v = 0 := by
-  rw [← one_smul (ZMod 3) v, ← zmod3_mul_self ha, mul_smul, h, smul_zero]
+  rw [← one_smul (ZMod 3) v, ← sign_sq ha, mul_smul, h, smul_zero]
 
 theorem indep_two (g : V →ₗ[ZMod 3] V) {v : V} (h13 : g^[13] v = v) (hv : g v ≠ v)
     {a₀ a₁ : ZMod 3} (h : a₀ • v + a₁ • g v = 0) : a₀ = 0 ∧ a₁ = 0 := by
@@ -164,7 +160,7 @@ theorem indep_two (g : V →ₗ[ZMod 3] V) {v : V} (h13 : g^[13] v = v) (hv : g 
     obtain ⟨l, hl⟩ : ∃ l : ZMod 3, g v = l • v := by
       refine ⟨-(a₁ * a₀), ?_⟩
       have h' : a₁ • (a₀ • v + a₁ • g v) = 0 := by rw [h, smul_zero]
-      simp only [smul_add, smul_smul, zmod3_mul_self ha₁, one_smul] at h'
+      simp only [smul_add, smul_smul, sign_sq ha₁, one_smul] at h'
       rw [neg_smul]
       exact eq_neg_of_add_eq_zero_right h'
     have hit : ∀ n : ℕ, g^[n] v = l ^ n • v := by
@@ -191,7 +187,7 @@ theorem indep_three (g : V →ₗ[ZMod 3] V) {v : V} (h13 : g^[13] v = v) (hv : 
     obtain ⟨a, b, hab⟩ : ∃ a b : ZMod 3, g (g v) = a • v + b • g v := by
       refine ⟨-(a₂ * a₀), -(a₂ * a₁), ?_⟩
       have h' : a₂ • (a₀ • v + a₁ • g v + a₂ • g (g v)) = 0 := by rw [h, smul_zero]
-      simp only [smul_add, smul_smul, zmod3_mul_self ha₂, one_smul] at h'
+      simp only [smul_add, smul_smul, sign_sq ha₂, one_smul] at h'
       rw [eq_neg_of_add_eq_zero_right h']
       module
     have hit : ∀ n : ℕ,

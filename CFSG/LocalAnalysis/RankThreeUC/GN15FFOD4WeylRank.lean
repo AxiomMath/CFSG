@@ -51,16 +51,7 @@ theorem invWord_four_smul
     (α : Fin Tag.D4.rank → ℤ) : (coxeterSystem .D4).wordProd (invWord 4) • α = -α :=
   wordProd_smul_neg_of_single (τ := .D4) (l := invWord 4) (by decide +kernel) α
 
-private theorem wordProd_smul_D4
-    (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    (coxeterSystem .D4).wordProd l • v = l.foldr (reflect .D4) v :=
-  wordProd_smul' (τ := .D4) l v
-
-private theorem ofFn_foldr_reflectG_D4 (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    List.ofFn (l.foldr (reflect .D4) v) = l.foldr (reflectLG .D4) (List.ofFn v) :=
-  ofFn_foldr_reflectG (τ := .D4) l v
-
-private theorem wordProd_append_D4 (l l' : List (Fin 4)) :
+public theorem wordProd_append_D4 (l l' : List (Fin 4)) :
     (coxeterSystem .D4).wordProd (l ++ l') =
       (coxeterSystem .D4).wordProd l * (coxeterSystem .D4).wordProd l' :=
   CoxeterSystem.wordProd_append (cs := coxeterSystem .D4) l l'

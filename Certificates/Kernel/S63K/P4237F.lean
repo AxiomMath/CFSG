@@ -10,6 +10,8 @@ public import Certificates.Kernel.S63K.C21113
 public import CFSG.Certificates.Kernel.S63K.LocForestSound
 public import CFSG.Certificates.Kernel.S63K.SortSound
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
 
 public section
 
@@ -21,17 +23,6 @@ namespace CertificateChecks.KernelS63.P4237
 open CFSG.D4Hex CFSG.LargeExtraspecial.S63 CFSG.KC.S63K CFSG.KC.Co1F2 CFSG.KS.SporSch.M24
   CFSG.KC.Enum CFSG.KS CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CertificateChecks.KernelS63
   CertificateChecks.KernelS63.PD
-
-theorem sB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_eq' (a b : Bool) : bAnd(a, b) = (a && b) := by
-  cases a <;> rfl
-
-theorem beqT {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
 
 theorem eqM_self (A : ℕ) : eqM A A = true := Nat.beq_refl _
 
@@ -47,8 +38,6 @@ theorem isInv_eq (A : ℕ) : locIsInv (unpackR 24 A) = PD.invK A := by
   cases Nat.beq (CFSG.KC.F2W.mulW 24 A A % 2 ^ 576) (idP % 2 ^ 576) <;>
     cases Nat.beq (A % 2 ^ 576) (idP % 2 ^ 576) <;> rfl
 
-theorem beq_eq (A B : ℕ) : (unpackR 24 A == unpackR 24 B) = eqM A B := beq_unpackR A B
-
 theorem stepW_lt : ∀ j < 12, ∀ k ∈ stepW j, k < 8 := by decide
 
 theorem u0W_lt : ∀ k ∈ locU0Word, k < 8 := by decide
@@ -58,11 +47,11 @@ theorem words_parts : (∀ j < 12, SW j = wordK ID.G idM (stepW j) % 2 ^ 576 ∧
     U0 0 = wordK ID.G idM locU0Word % 2 ^ 576 := by
   have h := words
   unfold wordsK at h
-  rw [bAnd_eq', Bool.and_eq_true] at h
-  refine ⟨fun j hj => ?_, beqT h.2⟩
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
+  refine ⟨fun j hj => ?_, Nat.eq_of_beq_eq_true h.2⟩
   have h1 := MatL.allN_iff.1 h.1 j hj
-  rw [bAnd_eq', Bool.and_eq_true] at h1
-  exact ⟨beqT h1.1, beqT h1.2⟩
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h1
+  exact ⟨Nat.eq_of_beq_eq_true h1.1, Nat.eq_of_beq_eq_true h1.2⟩
 
 theorem locSteps_size : locSteps.size = 12 := by
   simp [locSteps, locStepWords]
@@ -92,11 +81,11 @@ theorem dt_size : DT.El.size = 4096 := by simp [DT, H4240.DT, DkG, ElG]
 theorem dt_el {i : ℕ} (hi : i < 4096) : DT.El[i]! = unpackR 24 (HD.TP i) := elG_get hi
 
 theorem dt_idx {w : ℕ} (hw : w < 4096) : DT.idx (unpackR 24 (HD.TP w)) = w :=
-  idx_of_K H4240.ug_size H4240.ug_eq HD.repT hw
+  idx_of_K CFSG.LargeExtraspecial.S63.uGens_size H4240.ug_eq HD.repT hw
 
 theorem dt_mem (Y : ℕ) : memR DT.El DT.idx (unpackR 24 Y) =
     (List.range 4096).any fun w => eqM (HD.TP w) Y :=
-  memR_eq H4240.ug_size H4240.ug_eq HD.repT Y
+  memR_eq CFSG.LargeExtraspecial.S63.uGens_size H4240.ug_eq HD.repT Y
 
 theorem tdist : bfsDistK HD.TP HD.TS 4096 = true := (bfsK_sound HD.repT).2.2.2.2.1
 
@@ -150,22 +139,22 @@ theorem lact : LAct DT FO FW 495 := by
   rw [locSteps_size] at hj ⊢
   have hf := fa_all h hh j hj
   unfold faK at hf
-  rw [sB, bIf_eq] at hf
+  rw [CFSG.KC.C690.gcSB, Raw.Orb.bIf_eq] at hf
   rw [locY_eq hj (fo_lt h hh)]
   split at hf
   · rename_i hc
-    rw [bAnd_eq', Bool.and_eq_true] at hc
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hc
     have hw : FW (12 * h + j) < 495 := Nat.blt_eq.mp hc.1
     left
-    rw [← beqT hc.2]
+    rw [← Nat.eq_of_beq_eq_true hc.2]
     exact ⟨memT_pt (fo_lt _ hw), dt_idx (fo_lt _ hw)⟩
-  · rw [bAnd_eq', Bool.and_eq_true] at hf
+  · rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hf
     right
-    exact ⟨memT_of_zero (mod_lt' _) (beqT hf.2), beqT hf.1⟩
+    exact ⟨memT_of_zero (mod_lt' _) (Nat.eq_of_beq_eq_true hf.2), Nat.eq_of_beq_eq_true hf.1⟩
 
 theorem frun' : orbRunK FW FPa FLa locSteps.size (495 + 1) 0 2 = 495 := by
   rw [locSteps_size]
-  exact beqT frun
+  exact Nat.eq_of_beq_eq_true frun
 
 theorem forest : locForest DT [FO 0, FO 1] =
       ((List.range' 2 (495 - 2)).map fun i => (FO i, FO (FPa i), FLa i)) ∧
@@ -174,13 +163,13 @@ theorem forest : locForest DT [FO 0, FO 1] =
 
 theorem z0_eq' : z0R = unpackR 24 (HD.TP (FO 0)) := by
   have h := froots
-  rw [bAnd_eq', Bool.and_eq_true] at h
-  rw [beqT h.1, L4234.z0_eq]
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
+  rw [Nat.eq_of_beq_eq_true h.1, L4234.z0_eq]
 
 theorem t0_eq' : t0R = unpackR 24 (HD.TP (FO 1)) := by
   have h := froots
-  rw [bAnd_eq', Bool.and_eq_true] at h
-  rw [beqT h.2, C21113.t0_eq, T0r, ← unpackR_mod]
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
+  rw [Nat.eq_of_beq_eq_true h.2, C21113.t0_eq, T0r, ← unpackR_mod]
 
 theorem go_of_tree : ∀ m k (seen : List ℕ), k + m = 495 → 2 ≤ k → (∀ i < k, seen.contains (FO i)) →
     locForestGo DT seen ((List.range' k m).map fun i => (FO i, FO (FPa i), FLa i)) = true := by
@@ -221,14 +210,14 @@ theorem invChain : locInvChain DT = true := by
   · refine allLt_iff.2 fun i hi => ?_
     have hk := in_all i hi
     unfold inK at hk
-    rw [bIf_eq] at hk
+    rw [Raw.Orb.bIf_eq] at hk
     rw [dt_el hi, isInv_eq]
     split at hk
     · rename_i hv
       rw [hv, Bool.not_true, Bool.false_or]
-      rw [bAnd_eq', Bool.and_eq_true] at hk
+      rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hk
       have he : FI i < 495 := Nat.blt_eq.mp hk.1
-      have hfi : FO (FI i) = i := beqT hk.2
+      have hfi : FO (FI i) = i := Nat.eq_of_beq_eq_true hk.2
       rw [List.contains_append, List.map_map]
       by_cases e2 : 2 ≤ FI i
       · have hm : i ∈ (List.range' 2 (495 - 2)).map ((·.1) ∘ fun i => (FO i, FO (FPa i), FLa i)) :=
@@ -249,7 +238,7 @@ theorem gens_u : gensOK uGens = true := by
   unfold gensOK at hd ⊢
   rw [allLt_iff] at hd ⊢
   intro k hk
-  rw [H4240.ug_size] at hk
+  rw [CFSG.LargeExtraspecial.S63.uGens_size] at hk
   rw [uGens_getElem hk]
   exact hd _ (by rw [ID.gens_size]; exact uIdx_lt hk)
 
@@ -274,7 +263,7 @@ theorem vparts : PD.invK (ID.ZP 0) = true ∧ PD.invK T0r = true ∧ PD.invK (ID
       bIf(eqM s (ID.ZP 0), true, bIf(eqM s (ID.ZP 1), true, eqM s (ID.ZP 5)))) = true := by
   have h := v
   unfold vK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h
 
 theorem z0_inv : locIsInv z0R = true := by
@@ -293,8 +282,8 @@ theorem tCheck : locTCheck DT = true := by
   rw [dt_size] at hi
   have hc := ce_all i hi
   unfold ceK at hc
-  rw [bIf_eq] at hc
-  rw [dt_el hi, L4234.z0_eq, beq_eq, oneR_eq, beq_eq, H4240.ug_size]
+  rw [Raw.Orb.bIf_eq] at hc
+  rw [dt_el hi, L4234.z0_eq, CFSG.KC.D4QK.beq_eqM, oneR_eq, CFSG.KC.D4QK.beq_eqM, CFSG.LargeExtraspecial.S63.uGens_size]
   split at hc
   · rename_i ha
     have e : ((List.range 4).all fun k => locComm (unpackR 24 (HD.TP i)) uGens[k]!) = true := by
@@ -303,7 +292,7 @@ theorem tCheck : locTCheck DT = true := by
       rw [H4240.ug_eq k hk', comm_eq]
       exact MatL.allN_iff.1 ha k hk'
     rw [e, Bool.not_true, Bool.false_or]
-    rw [bIf_eq] at hc
+    rw [Raw.Orb.bIf_eq] at hc
     split at hc
     · rename_i h1
       rw [h1, Bool.true_or]

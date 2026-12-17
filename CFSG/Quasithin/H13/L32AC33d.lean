@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC33c
 public import CFSG.Quasithin.H13.L32A708a
 public import CFSG.Quasithin.H13.L32A770k
 public import CFSG.Quasithin.H13.L32AC33b
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,18 +15,13 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
-omit [Finite G] in
-theorem comm_of_conj_eq {Y : Type} [Group Y] {a b : Y} (h : a * b * a⁻¹ = b) : b * a = a * b :=
-  calc b * a = a * b * a⁻¹ * a := by rw [h]
-    _ = a * b := by group
-
 theorem comm_of_cube (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     (S : Setting147 G T L V H) {K : Subgroup G} (hKH : K ≤ H)
     (hc : ∀ y ∈ l1 T L V, y ^ 3 = 1 → ∀ k ∈ K, y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H) :
     ∀ y ∈ l1 T L V, ∀ k ∈ K, y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hl1H : l1 T L V ≤ H := Setting147.l1H' S
@@ -51,7 +48,7 @@ theorem comm_of_inv (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     {k : G} (hk : k ∈ K) : y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, -, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
@@ -77,7 +74,7 @@ theorem comm_of_inv (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   have hc := centralizes_sz_of_inv' (N := modO2Image H K) hKsz
     (mk_mem_normalizer hKH hyN) (mk_mem_normalizer hKH hrN) hy3' hj'
     (mem_modO2Image'.mpr ⟨⟨k, hKH hk⟩, hk, rfl⟩)
-  exact mem_O2H_of_commute ⟨y, hyH⟩ ⟨k, hKH hk⟩ (comm_of_conj_eq hc)
+  exact mem_O2H_of_commute ⟨y, hyH⟩ ⟨k, hKH hk⟩ (mul_comm_of_conj_eq hc)
 
 theorem comm_conjClosure (h1332 : Stmt13_3_2) (S : Setting147 G T L V H) {K : Subgroup G}
     (hKH : K ≤ H) (hc : ∀ y ∈ l1 T L V, ∀ k ∈ K, y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H) :
@@ -116,7 +113,7 @@ theorem l1T_le_normalizer_conjClosure (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   refine sup_le ?_ (le_normalizer_conjClosure K T)
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   rw [← hl1]
@@ -136,7 +133,7 @@ theorem l1T_le_normalizer_conjClosure (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     have e : s * (s⁻¹ * y * s * k * (s⁻¹ * y * s)⁻¹) * s⁻¹ = y * (s * k * s⁻¹) * y⁻¹ := by group
     rw [e] at h1
     simpa using h1
-  refine mem_normalizer_of_conj_mem_fin fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   have := hle ha
   rw [Subgroup.mem_comap] at this
   simpa using this

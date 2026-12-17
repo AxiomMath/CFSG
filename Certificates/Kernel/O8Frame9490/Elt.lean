@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.O8Frame9490.Glue
 import CFSG.Certificates.Kernel.Spor.LevelTrSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -12,17 +14,16 @@ namespace CertificateChecks.KernelO8F
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CertificateChecks.KernelO8
 open CFSG.KC.O8F CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame
 open CFSG.EvenSmallLie.OmegaEightMinus CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-open CFSG.KC.Misc.PairCount (unpack_get)
 
 theorem lev_facts {i : Nat} (hi : i < 3) :
     j0Levels[i]!.pts.size = 3 ∧ ∀ k < 3, j0Levels[i]!.tr[k]! = unpack 136 8 (trJ i k) := by
   obtain ⟨h1, h2⟩ := levelTr_sound bindsJ J.head J.hl (i := i) hi
-  have hr : rcnt (J.LR i) = 3 := Nat.eq_of_beq_eq_true (band (allN_spec kTR i hi)).1
+  have hr : rcnt (J.LR i) = 3 := Nat.eq_of_beq_eq_true (SporSch.Pf.band_t (allN_spec kTR i hi)).1
   rw [hr] at h1 h2
   exact ⟨h1, h2⟩
 
 theorem trJ_cn {i k : Nat} (hi : i < 3) (hk : k < 3) : cnM (trJ i k) = true :=
-  allN_spec (band (allN_spec kTR i hi)).2 k hk
+  allN_spec (SporSch.Pf.band_t (allN_spec kTR i hi)).2 k hk
 
 theorem prod3_eq {a b c : Nat} (ha : a < 3) (hb : b < 3) (hc : c < 3) :
     prod3 136 j0Levels a b c = unpack 136 8 (x3 a b c) ∧ cnM (x3 a b c) = true := by
@@ -46,7 +47,7 @@ theorem word_ok {w : List Nat} (hw : w ∈ candWords) : okK (nWK w) = true :=
 
 theorem nWordA_eq : ∀ w : List Nat, (∀ i ∈ w, i < 3) →
     nWordA w = unpack 136 8 (nWK w) ∧ cnM (nWK w) = true
-  | [], _ => ⟨idA_eq, cn_id⟩
+  | [], _ => ⟨CertificateChecks.KernelO8.idA_eqM, cn_id⟩
   | i :: w, h => by
     obtain ⟨e, ho⟩ := ng_eq (h i (List.mem_cons_self ..))
     obtain ⟨e', hc⟩ := nWordA_eq w fun j hj => h j (List.mem_cons_of_mem _ hj)
@@ -127,12 +128,6 @@ theorem pickGoK_mem {X : Nat} : ∀ (ws : List (List Nat)) (seen : List Nat) (ac
           exact Or.inl (List.mem_cons_self ..)
         · exact Or.inr e
 
-theorem beq_nat (k l : Nat) : (k == l) = Nat.beq k l := by
-  cases h : Nat.beq k l
-  · have := Nat.ne_of_beq_eq_false h
-    simp [this]
-  · simp [Nat.eq_of_beq_eq_true h]
-
 theorem sepOK_of {X : Nat} (hX : okK X = true)
     (_hc : ∀ w ∈ candWords, okK (cjM (nWK w) X) = true) {ws : List (List Nat)}
     (hws : ∀ w ∈ ws, w ∈ candWords) (h : sepK X ws = true) : sepOK (unpack 136 8 X) ws = true := by
@@ -144,9 +139,9 @@ theorem sepOK_of {X : Nat} (hX : okK X = true)
   unfold sepOK
   simp only [Bool.and_eq_true]
   refine ⟨⟨h1, h2⟩, ?_⟩
-  rw [allLt_true]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro k hk
-  rw [allLt_true]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro l hl'
   have e := allN_spec (allN_spec h3 k hk) l hl'
   have mk : ws[k]! ∈ candWords := by
@@ -155,7 +150,7 @@ theorem sepOK_of {X : Nat} (hX : okK X = true)
   have ml : ws[l]! ∈ candWords := by
     rw [getElem!_pos ws l (by omega)]
     exact hws _ (List.getElem_mem _)
-  rw [beq_nat, conj_eq mk c1, conj_eq ml c1, invCand_pinvM c2, conj_eq ml c3,
+  rw [CFSG.KC.NatBuckets.beqN, conj_eq mk c1, conj_eq ml c1, invCand_pinvM c2, conj_eq ml c3,
     eqA_pcM (cn_cj (word_ok mk) c1) (cn_cj (word_ok ml) c1),
     eqA_pcM (cn_cj (word_ok mk) c1) (cn_cj (word_ok ml) c3)]
   exact e
@@ -163,7 +158,7 @@ theorem sepOK_of {X : Nat} (hX : okK X = true)
 theorem notSix_eq {X : Nat} (hX : cnM X = true) : notSix (unpack 136 8 X) = notSixK X := by
   apply Bool.eq_iff_iff.2
   unfold notSix notSixK
-  rw [allLt_true, List.all_eq_true]
+  rw [CFSG.Monster.B.Co2.allLt_iff, List.all_eq_true]
   simp only [List.mem_range]
   refine forall_congr' fun k => ⟨fun h hk => ?_, fun h hk => ?_⟩
   · rw [← eqA_pcM hX (six_eq hk).2, ← (six_eq hk).1]
@@ -186,22 +181,22 @@ theorem elt_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.elt
   have s0 := (lev_facts (i := 0) (by norm_num)).1
   have s1 := (lev_facts (i := 1) (by norm_num)).1
   have s2 := (lev_facts (i := 2) (by norm_num)).1
-  rw [s0, s1, s2, allLt_true]
+  rw [s0, s1, s2, CFSG.Monster.B.Co2.allLt_iff]
   intro a ha
-  rw [allLt_true]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro b hb
-  rw [allLt_true]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro c hc
   obtain ⟨ex, cx⟩ := prod3_eq ha hb hc
   have hE := allN_spec (allN_spec (allN_spec kElt a ha) b hb) c hc
   unfold eltK at hE
-  rw [strictB_eq] at hE
-  obtain ⟨e1, hE⟩ := band hE
-  obtain ⟨e2, hE⟩ := band hE
-  obtain ⟨e3, hE⟩ := band hE
-  obtain ⟨e4, hE⟩ := band hE
-  obtain ⟨e5, hE⟩ := band hE
-  obtain ⟨e6, e7⟩ := band hE
+  rw [CFSG.KS.PF.strictB_eqP] at hE
+  obtain ⟨e1, hE⟩ := SporSch.Pf.band_t hE
+  obtain ⟨e2, hE⟩ := SporSch.Pf.band_t hE
+  obtain ⟨e3, hE⟩ := SporSch.Pf.band_t hE
+  obtain ⟨e4, hE⟩ := SporSch.Pf.band_t hE
+  obtain ⟨e5, hE⟩ := SporSch.Pf.band_t hE
+  obtain ⟨e6, e7⟩ := SporSch.Pf.band_t hE
   obtain ⟨o1, o2, o3⟩ := okK_iff e1
   have hcw : ∀ w ∈ candWords, okK (cjM (nWK w) (x3 a b c)) = true := List.all_eq_true.1 e6
   have hcc := (okK_iff (gen_ok (x := CK) (by simp)).1).1
@@ -209,13 +204,13 @@ theorem elt_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.elt
   rw [ex]
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [compA_pcM cx cx, compA_pcM cx (cn_pcM cx cx), idA_eq, eqA_pcM (cn_pcM cx (cn_pcM cx cx)) cn_id]
+  · rw [compA_pcM cx cx, compA_pcM cx (cn_pcM cx cx), CertificateChecks.KernelO8.idA_eqM, eqA_pcM (cn_pcM cx (cn_pcM cx cx)) cn_id]
     exact e2
-  · rw [allLt_true]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro a' ha'
-    rw [allLt_true]
+    rw [CFSG.Monster.B.Co2.allLt_iff]
     intro b' hb'
-    rw [allLt_true]
+    rw [CFSG.Monster.B.Co2.allLt_iff]
     intro c' hc'
     obtain ⟨ey, cy⟩ := prod3_eq ha' hb' hc'
     rw [ey, compA_pcM cx cy, compA_pcM cy cx, eqA_pcM (cn_pcM cx cy) (cn_pcM cy cx)]
@@ -227,10 +222,10 @@ theorem elt_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.elt
       cases notSixK (x3 a b c) <;> simp [hne]
     · have he := Nat.eq_of_beq_eq_true h
       cases notSixK (x3 a b c) <;> simp [he]
-  · rw [c_eq, compA_pcM cx hcc, compA_pcM hcc cx, eqA_pcM (cn_pcM cx hcc) (cn_pcM hcc cx), idA_eq,
+  · rw [c_eq, compA_pcM cx hcc, compA_pcM hcc cx, eqA_pcM (cn_pcM cx hcc) (cn_pcM hcc cx), CertificateChecks.KernelO8.idA_eqM,
       eqA_pcM cx cn_id, zArr_eq, eqA_pcM cx hz.1, invCand_pinvM hz.2.1, eqA_pcM cx hz.2.2]
     exact e5
-  · rw [idA_eq, eqA_pcM cx cn_id, suppA_eq]
+  · rw [CertificateChecks.KernelO8.idA_eqM, eqA_pcM cx cn_id, suppA_eq]
     simp only [Bool.or_eq_true] at e7 ⊢
     rcases e7 with (h | h) | h
     · exact Or.inl (Or.inl h)

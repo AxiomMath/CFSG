@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.StdOdd.CentCheckSound
 public import Certificates.Kernel.Misc.E6StdBridge
 public import Certificates.Kernel.StdOdd.CentBridge
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -240,11 +241,6 @@ theorem card_filter_eq_sum {P : ℕ → Prop} [DecidablePred P] (m : ℕ) :
     ((Finset.range m).filter P).card = ∑ i ∈ Finset.range m, if P i then 1 else 0 := by
   rw [Finset.card_filter]
 
-theorem card_chunk_step (P : ℕ → Prop) [DecidablePred P] (a b : ℕ) :
-    ((Finset.range (a + b)).filter P).card =
-      ((Finset.range a).filter P).card + ((Finset.range b).filter fun i => P (a + i)).card := by
-  rw [card_filter_eq_sum, card_filter_eq_sum, card_filter_eq_sum, Finset.sum_range_add]
-
 theorem card_filter_chunks (P : ℕ → Prop) [DecidablePred P] (C n Q : ℕ) (hQ : n ≤ Q * C) :
     ((Finset.range n).filter P).card =
       ∑ q ∈ Finset.range Q, ((Finset.range (min C (n - q * C))).filter fun i => P (q * C + i)).card := by
@@ -261,7 +257,7 @@ theorem card_filter_chunks (P : ℕ → Prop) [DecidablePred P] (C n Q : ℕ) (h
       · rw [show min n (a + C) = min n a by omega, Nat.sub_eq_zero_of_le hn, Nat.min_zero,
           Finset.range_zero, Finset.filter_empty, Finset.card_empty, Nat.add_zero]
       · have e1 : min n (a + C) = a + min C (n - a) := by omega
-        rw [e1, card_chunk_step, show min n a = a by omega]
+        rw [e1, card_filter_add, show min n a = a by omega]
   rw [← key Q, min_eq_left hQ]
 
 end CFSG.KD.StdOdd.Cent

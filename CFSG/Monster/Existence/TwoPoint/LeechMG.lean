@@ -70,7 +70,7 @@ theorem leech_exists_extraspecial_shape_of_mulEquiv {H H' : Type} [Group H] [Gro
   obtain ⟨N, hN, hX, hc, ⟨q⟩⟩ := h
   have : (N.map (e : H →* H')).Normal := hN.map _ e.surjective
   exact ⟨N.map (e : H →* H'), inferInstance,
-    IsExtraspecialPGroup.of_mulEquiv (N.equivMapOfInjective (e : H →* H') e.injective) hX,
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (N.equivMapOfInjective (e : H →* H') e.injective) hX,
     by rw [Subgroup.card_map_of_injective e.injective, hc],
     ⟨(QuotientGroup.congr N _ e rfl).symm.trans q⟩⟩
 

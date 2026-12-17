@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.H13.J4ClassesBase1
 
-public import CFSG.Quasithin.H13.J4ClassCheck
 public import CFSG.Quasithin.H13.J4FixCount
 public import CFSG.Sporadic.Schreier.J4SOrder
 public import CFSG.Quasithin.H13.J4Words
@@ -16,6 +15,12 @@ public import Certificates.Data.CFSGNative.H13.J4Class
 public import Certificates.Data.CFSGNative.H13.J4Elems
 public import CFSG.Sporadic.Schreier.J4SKCent
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.H13J4.Cls
+import Certificates.Kernel.H13J4.Small
+import Certificates.Kernel.J4Count.HOrder
+import Certificates.Kernel.J4Count.KFacts
+import Certificates.Kernel.J4Q.Mat
 
 public noncomputable section
 
@@ -23,18 +28,17 @@ namespace CFSG.Quasithin.H13.J4Classes
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2
   CFSG.Sporadic.SmallF2.Native
-open CFSG.Quasithin.H13.J4 (xyPairs m2Cols ClsFacts e2Word imOK cls2_ok cls3_ok im2_ok im3_ok
-  ker3_ok bounded_xy card_eq_card_image_mul uP vP dP tP e2P e3P cnjP conjEqP fusionChecks
-  fusionChecks_eq lettersOK letters_uv)
+open CFSG.Quasithin.H13.J4 (xyPairs m2Cols ClsFacts e2Word imOK card_eq_card_image_mul uP vP dP tP
+  e2P e3P cnjP conjEqP fusionChecks lettersOK)
 open CFSG.Quasithin.H13.J4.Native (conjCols cmp11 colsBounded
   imCols uLetters vLetters)
 
 theorem isConj_tS_e2 : IsConj tS e2 :=
-  fusion_of_check (rep_mulP (rep_a matFacts) (rep_b matFacts))
-    (rep_powP (rep_wordP (rep_x matFacts) (rep_y matFacts) e2Word) 6) 6 fusion_parts.2.1
+  fusion_of_check (rep_mulP (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts))
+    (rep_powP (rep_wordP (rep_x CertificateChecks.KernelJ4Q.matFacts) (rep_y CertificateChecks.KernelJ4Q.matFacts) e2Word) 6) 6 fusion_parts.2.1
 
 theorem isConj_tS_e3 : IsConj tS e3 :=
-  fusion_of_check rep_oneP (rep_mulP (rep_etaP matFacts 1096) (rep_x matFacts)) 6
+  fusion_of_check rep_oneP (rep_mulP (rep_etaP CertificateChecks.KernelJ4Q.matFacts 1096) (rep_x CertificateChecks.KernelJ4Q.matFacts)) 6
     fusion_parts.2.2
 
 theorem colsBounded_spec {C : Array ℕ} (h : colsBounded C = true) :
@@ -46,7 +50,7 @@ theorem colsBounded_spec {C : Array ℕ} (h : colsBounded C = true) :
 theorem app11_lt {C : Array ℕ} (h : colsBounded C = true) (a : ℕ) : app11 C a < 2048 := by
   have hb := colsBounded_spec h
   have := vecMulN_lt (d := 11) (R := C) (fun j hj => by
-    rw [← getElem!_eq_getD']
+    rw [← KS.SporSch.J4B.get!_eq]
     exact hb.2 j hj) a
   exact this
 
@@ -54,9 +58,9 @@ theorem fix_e3 :
     ∀ c ∈ K, c * x * c⁻¹ = x →
     ∃ b ∈ N, c * (η 1096 * x) * c⁻¹ = b * (η 1096 * x) * b⁻¹ := by
   intro c hc hcx
-  obtain ⟨hk1, hk2, hk3⟩ := ker3_parts
-  obtain ⟨i1, i2, -⟩ := imOK_parts im3_ok.1
-  have hxb : colsBounded xColumns = true := bounded_xy.1
+  obtain ⟨hk1, hk2, hk3⟩ := CertificateChecks.KernelH13.J4Small.ker3
+  obtain ⟨i1, i2, -⟩ := imOK_parts CertificateChecks.KernelH13.J4Small.im3.1
+  have hxb : colsBounded xColumns = true := CertificateChecks.KernelH13.J4Small.bounded.1
   have hcomm : c * x = x * c := by
     calc c * x = c * x * c⁻¹ * c := by group
       _ = x * c := by rw [hcx]
@@ -108,14 +112,14 @@ theorem e2_mem_H : e2 ∈ H := K_le_H e2_mem_K
 theorem ρH_of_mem_N
     {b : J} (hb : b ∈ N) : ρH ⟨b, N_le_H hb⟩ = 1 := by
   have h : (⟨b, N_le_H hb⟩ : H) ∈ ρH.ker := by
-    rw [ker_ρH, Subgroup.mem_subgroupOf]
+    rw [CertificateChecks.KernelJ4Count.ker_ρH', Subgroup.mem_subgroupOf]
     exact hb
   exact h
 
 theorem ρH_eq_iff
     {x y : J} (hx : x ∈ H) (hy : y ∈ H) :
     ρH ⟨x, hx⟩ = ρH ⟨y, hy⟩ ↔ x * y⁻¹ ∈ N := by
-  rw [← mul_inv_eq_one, ← ρH_inv hy, ← ρH_mul hx (H.inv_mem hy), ← MonoidHom.mem_ker, ker_ρH,
+  rw [← mul_inv_eq_one, ← ρH_inv hy, ← ρH_mul hx (H.inv_mem hy), ← MonoidHom.mem_ker, CertificateChecks.KernelJ4Count.ker_ρH',
     Subgroup.mem_subgroupOf]
 
 theorem ρH_nk
@@ -127,7 +131,7 @@ theorem ρH_class
     {n₀ k h : J} (hn₀ : n₀ ∈ N) (hk : k ∈ K) (hh : h ∈ H) :
     ∃ c : K, ρH ⟨h * (n₀ * k) * h⁻¹, H.mul_mem (H.mul_mem hh (H.mul_mem (N_le_H hn₀) (K_le_H hk)))
         (H.inv_mem hh)⟩ = ρK (c * ⟨k, hk⟩ * c⁻¹) ∧ ∃ b ∈ N, h = b * c := by
-  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_H hh
+  obtain ⟨b, hb, c, hc, rfl⟩ := CertificateChecks.KernelJ4Count.exists_mul_of_mem_H' hh
   refine ⟨⟨c, hc⟩, ?_, b, hb, rfl⟩
   rw [ρH_conj hh (H.mul_mem (N_le_H hn₀) (K_le_H hk)), ρH_nk hb hc, ρH_nk hn₀ hk, map_mul,
     map_mul, map_inv]
@@ -151,7 +155,7 @@ theorem fiber_eq
   · intro hsk
     obtain ⟨h, hh, rfl⟩ := hs
     obtain ⟨c, h1, b, hb, rfl⟩ := ρH_class hn₀ hk hh
-    have hck' : c * ⟨k, hk⟩ * c⁻¹ = ⟨k, hk⟩ := ρK_injective (h1.symm.trans hsk)
+    have hck' : c * ⟨k, hk⟩ * c⁻¹ = ⟨k, hk⟩ := CertificateChecks.KernelJ4Count.ρK_injective' (h1.symm.trans hsk)
     have hck : (c : J) * k * (c : J)⁻¹ = k := by
       rw [← coe_conj_K c hk, hck']
     obtain ⟨b', hb', hcb⟩ := hfix c c.2 hck
@@ -302,46 +306,27 @@ theorem ncard_conjOrbit_K_of_clsFacts
     · rintro ⟨g, hg, rfl⟩
       obtain ⟨i, hi, hm⟩ := hclosed g hg k ⟨0, hn, by rw [h0]; exact hM⟩
       refine ⟨⟨i, hi⟩, ?_⟩
-      exact eq_of_actsBy (K.mul_mem (K.mul_mem (hcK i hi) hk) (K.inv_mem (hcK i hi)))
+      exact CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (K.mul_mem (hcK i hi) hk) (K.inv_mem (hcK i hi)))
         (K.mul_mem (K.mul_mem hg hk) (K.inv_mem hg)) (hcA i hi) hm
     · rintro ⟨i, rfl⟩
       exact ⟨c i i.2, hcK i i.2, rfl⟩
   rw [hrange, Set.ncard_range_of_injective hf, Nat.card_fin]
-
-theorem conjOrbit_H_z
-    : conjOrbit H z = conjOrbit K z := by
-  ext m
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_H hh
-    refine ⟨c, hc, ?_⟩
-    have hcz : c * z * c⁻¹ ∈ N := conj_mem_N_of_mem_K hc z_mem_N
-    calc n * c * z * (n * c)⁻¹ = n * (c * z * c⁻¹) * n⁻¹ := by group
-      _ = (c * z * c⁻¹) * n * n⁻¹ := by rw [N_comm' hn hcz]
-      _ = c * z * c⁻¹ := by group
-  · rintro ⟨c, hc, rfl⟩
-    exact ⟨c, K_le_H hc, rfl⟩
-
-theorem ncard_class_e1
-    : (conjOrbit H z).ncard = 1771 := by
-  rw [conjOrbit_H_z, ← η_one]
-  exact QT_unique_J4_local_normal_module_irreducible.2.2.2.1
 
 theorem ncard_class_e2
     : (conjOrbit H e2).ncard = 182160 := by
   have h := ncard_conjOrbit_H (n₀ := η 0) (k := e2) (η_mem_N 0) e2_mem_K (fun c _ hc =>
     ⟨1, N.one_mem, by rw [η_zero, one_mul, hc]; group⟩)
   rw [η_zero, one_mul] at h
-  rw [h, ncard_conjOrbit_K_of_clsFacts e2_mem_K actsBy_e2 (by norm_num) cls2_ok]
-  have := ncard_conjOrbit_N actsBy_e2 (n₀ := 0) (by norm_num) im2_ok.1
-  rw [η_zero, one_mul, im2_ok.2] at this
+  rw [h, ncard_conjOrbit_K_of_clsFacts e2_mem_K actsBy_e2 (by norm_num) CertificateChecks.KernelH13.J4Cls.cls2_facts]
+  have := ncard_conjOrbit_N actsBy_e2 (n₀ := 0) (by norm_num) CertificateChecks.KernelH13.J4Small.im2.1
+  rw [η_zero, one_mul, CertificateChecks.KernelH13.J4Small.im2.2] at this
   rw [this]
 
 theorem ncard_class_e3
     : (conjOrbit H e3).ncard = 1020096 := by
   have h := ncard_conjOrbit_H (η_mem_N 1096) x_mem_K fix_e3
   rw [show e3 = η 1096 * x from rfl, h,
-    ncard_conjOrbit_K_of_clsFacts x_mem_K actsBy_x (by norm_num) cls3_ok,
-    ncard_conjOrbit_N actsBy_x (by norm_num) im3_ok.1, im3_ok.2]
+    ncard_conjOrbit_K_of_clsFacts x_mem_K actsBy_x (by norm_num) CertificateChecks.KernelH13.J4Cls.cls3_facts,
+    ncard_conjOrbit_N actsBy_x (by norm_num) CertificateChecks.KernelH13.J4Small.im3.1, CertificateChecks.KernelH13.J4Small.im3.2]
 
 end CFSG.Quasithin.H13.J4Classes

@@ -77,7 +77,7 @@ theorem seventeen_fiftyfive_natural_of_min (D : Data G) (hx : DataExt D) (h61 : 
     rcases hshape with h | h
     · exact Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv eKB h)
     · exact Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv eKB h)
-  exact h143 (Vtil (⊥ : Subgroup G) V hV) (s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV)
+  exact h143 (Vtil (⊥ : Subgroup G) V hV) (s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV)
     (Mbar D.M (⊥ : Subgroup G) V hV) (barSub (⊥ : Subgroup G) V hV K) n
     hKall hO2 hB hLY hNormBar hshape' hn hn4 hbm
 

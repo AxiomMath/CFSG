@@ -40,7 +40,7 @@ theorem s16h_sl28_seven_zbar_card
   have hV := h.hyp151.isElemAbelian
   have hpow : Nat.card ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) =
       2 ^ rk ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) :=
-    CFSG.Quasithin.card_eq_two_pow (s15_Infra_vtil_sq_eq_one ⊥ V hV) _
+    CFSG.Quasithin.card_eq_two_pow (s15_LP_vtil_sq_eq_one ⊥ V hV) _
   have h2 : 2 ≤ rk ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) := by
     have h4 := hZ4
     rw [hpow] at h4
@@ -51,7 +51,7 @@ theorem s16h_sl28_seven_zbar_card
     omega
   have hle3 : rk ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) ≤ 3 := by
     have hrow3 := s16fh_row_SL2_three (W := Vtil ⊥ V hV)
-      (s15_Infra_vtil_sq_eq_one ⊥ V hV) hrow
+      (s15_LP_vtil_sq_eq_one ⊥ V hV) hrow
     obtain ⟨K, hKf, hKfin, hKcard, hreal⟩ := hrow.2
     have hdim := s16fh_rk_of_realizes_nat (W := Vtil ⊥ V hV) (K := K) (d := 2) (a := 3)
       hKcard hreal

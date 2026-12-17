@@ -87,7 +87,7 @@ theorem map_deltaCore_le_of_surjective {Z : Type*} [Group Z] (φ : X →* Z)
   obtain ⟨f, hfF, rfl⟩ := hg
   have hf1 : f ≠ 1 := fun h => hg1 (by rw [h, map_one])
   exact (Subgroup.map_mono (deltaCore_le_involutionOddCore hfF hf1)).trans
-    (map_involutionOddCore_le φ hφ (isPGroup_zpowers_of_mul_self_eq_one (hF2 f hfF)))
+    (map_involutionOddCore_le φ hφ (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (hF2 f hfF)))
 
 omit [Finite X] in
 theorem oddCoreCentralizer_eq_oddCoreIn (B : Subgroup X) :

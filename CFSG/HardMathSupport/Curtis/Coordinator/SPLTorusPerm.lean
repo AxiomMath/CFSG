@@ -44,8 +44,8 @@ theorem not_dvd_card_centralizer {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr5 
     · have hmem : ∀ u : Equiv.Perm (Function.fixedPoints σ),
           (ofSubtype u : Equiv.Perm α) ∈ Subgroup.centralizer {σ} := fun u => by
         rw [Subgroup.mem_centralizer_singleton_iff]
-        exact (Disjoint.commute (disjoint_iff_disjoint_support.mpr
-          (ofSubtype_support_disjoint u)))
+        exact (Disjoint.commute (disjoint_iff_disjoint_supportFinset.mpr
+          (ofSubtype_supportFinset_disjoint u)))
       let f : Equiv.Perm (Function.fixedPoints σ) →* Subgroup.centralizer {σ} :=
         (ofSubtype : Equiv.Perm (Function.fixedPoints σ) →* Equiv.Perm α).codRestrict _ hmem
       have hf : Function.Injective f := fun a b hab =>
@@ -59,10 +59,10 @@ theorem not_dvd_card_centralizer {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr5 
     have : τ ∈ (toPermHom σ).range := by
       rw [mem_range_toPermHom_iff]
       intro c
-      have h1 : c.val.support.card ∈ σ.cycleType := by
+      have h1 : c.val.supportFinset.card ∈ σ.cycleType := by
         rw [Equiv.Perm.cycleType_def]
         exact Multiset.mem_map.2 ⟨c.val, c.2, rfl⟩
-      have h2 : (τ c).val.support.card ∈ σ.cycleType := by
+      have h2 : (τ c).val.supportFinset.card ∈ σ.cycleType := by
         rw [Equiv.Perm.cycleType_def]
         exact Multiset.mem_map.2 ⟨(τ c).val, (τ c).2, rfl⟩
       rw [hct _ h1, hct _ h2]

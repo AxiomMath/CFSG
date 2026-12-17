@@ -55,7 +55,7 @@ theorem evenRank_le_two_of_G2 {f : ℕ} (h : ChevalleyExceptionalModel G .G2 2 f
     CFSG.Assembly.evenRank G ≤ 2 := by
   obtain ⟨-, hm⟩ := h
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hK
   refine CFSG.RankThree.OddKernel.evenRank_le_of_localRank_le fun r hr hr2 => ?_
   by_cases hr3 : r = 3
   · subst hr3
@@ -67,7 +67,7 @@ theorem evenRank_le_two_of_G2 {f : ℕ} (h : ChevalleyExceptionalModel G .G2 2 f
         QuotientGroup.quotientBot
     let e3 := e.trans e2
     refine CFSG.RankThree.PartOne.Q1327C.false_of_pow_three_G2_five K hr
-      (five_le_of_prime_ne hr hr2 hr3) ?_ (E := E.map e3.toMonoidHom) ?_ ?_
+      (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3) ?_ (E := E.map e3.toMonoidHom) ?_ ?_
     · rw [hK]
       intro hd
       exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow hd))
@@ -82,7 +82,7 @@ theorem evenRank_le_two_of_D4 {f : ℕ} (h : ChevalleyExceptionalModel G .triali
   obtain ⟨hadm, hm⟩ := h
   obtain ⟨K, _, _, hK, σ, hσ, ⟨e⟩⟩ := hm
   have hK3 : Nat.card K = (2 ^ f) ^ 3 := hK
-  have : CharP K 2 := charP_two_of_card (f := f * 3) (by rw [hK3, ← pow_mul])
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (k := f * 3) (by rw [hK3, ← pow_mul])
   refine CFSG.RankThree.OddKernel.evenRank_le_of_localRank_le fun r hr hr2 => ?_
   by_cases hr3 : r = 3
   · subst hr3
@@ -91,7 +91,7 @@ theorem evenRank_le_two_of_D4 {f : ℕ} (h : ChevalleyExceptionalModel G .triali
       hadm.2.1 hK3 σ hσ
   · refine localRank_le_two_of_no_cube hr fun E hE hcard => ?_
     exact CFSG.RankThree.PartOne.Q1327C.false_of_pow_three_triality_five h' hr
-      (five_le_of_prime_ne hr hr2 hr3) hE hcard
+      (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3) hE hcard
 
 theorem evenRank_le_two_of_ree {f : ℕ} (h : ReeTitsModel G .twistedF4 2 f) :
     CFSG.Assembly.evenRank G ≤ 2 := by
@@ -106,7 +106,7 @@ theorem evenRank_le_two_of_ree {f : ℕ} (h : ReeTitsModel G .twistedF4 2 f) :
       (by rw [hK, hfa])
   · refine localRank_le_two_of_no_cube hr fun E hE hcard => ?_
     exact CFSG.RankThree.PartOne.Q1327C.false_of_pow_three_ree_five h' hr
-      (five_le_of_prime_ne hr hr2 hr3) hE hcard
+      (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3) hE hcard
 
 theorem not_pow_three_dvd_card_reeFixed_two {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     ¬ p ^ 3 ∣ 35942400 := by
@@ -134,7 +134,7 @@ theorem evenRank_le_two_of_tits {f : ℕ} (h : ReeTitsModel G .Tits 2 f) :
   have ha : a = 0 := by omega
   subst ha
   have hK2 : Nat.card K = 2 := by rw [hK, hf1, pow_one]
-  have hc : CharP K 2 := charP_two_of_card (f := 1) (by rw [hK2, pow_one])
+  have hc : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (k := 1) (by rw [hK2, pow_one])
   have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := hc
   let e' := e.trans (CFSG.LieType.BorelTits.derivedCentralQuotientEquiv _
     ((MulEquiv.subgroupCongr (CFSG.LieType.Ree.reeFixedGroup_eq_map_reeFixed
@@ -152,7 +152,7 @@ theorem evenRank_le_two_of_tits {f : ℕ} (h : ReeTitsModel G .Tits 2 f) :
     rw [localRank_eq_of_mulEquiv e' hr]
     exact CFSG.RankThree.PartTwo.Census.Carrier.Tits.localRank_three_commutator_quotient_center hK2
   · refine localRank_le_two_of_no_cube hr fun E _ hcard => ?_
-    exact not_pow_three_dvd_card_reeFixed_two hr (five_le_of_prime_ne hr hr2 hr3)
+    exact not_pow_three_dvd_card_reeFixed_two hr (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3)
       (hcard ▸ (Subgroup.card_subgroup_dvd_card E).trans hcardG)
 
 theorem evenRank_le_two_of_smallExceptionalTwoCase (h : SmallExceptionalTwoCase G) :

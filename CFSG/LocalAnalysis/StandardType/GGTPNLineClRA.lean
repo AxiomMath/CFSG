@@ -32,20 +32,20 @@ private theorem ggResLineJLabel_rank_of_three_dvd_sub {T : GGResLineJType} {r n 
     r = 2 ∨ r = 3 := by
   cases T <;> simp [ggResLineJLabel] at h
   · exact Or.inl h.1
-  · exact (three_not_dvd_both_pow_two hd h.2).elim
+  · exact (l04fHL5_not_both hd h.2).elim
   · exact Or.inr h.1
-  · exact (three_not_dvd_both_pow_two hd h.2).elim
-  · exact (three_not_dvd_both_pow_two hd h.2).elim
+  · exact (l04fHL5_not_both hd h.2).elim
+  · exact (l04fHL5_not_both hd h.2).elim
 
 private theorem ggResLineJLabel_rank_of_three_dvd_add {T : GGResLineJType} {r n : ℕ}
     (h : ggResLineJLabel T (⟨.twA, r, n⟩ : LargeEvenLabel)) (hd : 3 ∣ 2 ^ n + 1) :
     r = 2 ∨ r = 3 := by
   cases T <;> simp [ggResLineJLabel] at h
   · exact Or.inl h.1
-  · exact (three_not_dvd_both_pow_two h.2 hd).elim
+  · exact (l04fHL5_not_both h.2 hd).elim
   · exact Or.inr h.1
-  · exact (three_not_dvd_both_pow_two h.2 hd).elim
-  · exact (three_not_dvd_both_pow_two h.2 hd).elim
+  · exact (l04fHL5_not_both h.2 hd).elim
+  · exact (l04fHL5_not_both h.2 hd).elim
 
 private theorem ggTablePRow_line_A3 (n : ℕ) (hd : 3 ∣ 2 ^ n - 1) :
     GGTablePRow 3 (⟨.A, 3, n⟩ : LargeEvenLabel) (⟨.A, 5, n⟩ : LargeEvenLabel) := by

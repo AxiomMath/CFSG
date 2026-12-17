@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Gen
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,16 +36,16 @@ theorem exists_subspaces_of_involution (hodd : Odd (Nat.card F))
     (hg' : ∀ x ∈ W, g x = -x → g' x = x) :
     ∃ S₂ S₁ : Submodule F V, elementaryGroup Q ≤ elemOn Q S₂ ⊔ elemOn Q S₁ ∧
       (∀ x ∈ S₂, g x = x) ∧ (∀ x ∈ S₁, g' x = x) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   let U₁ : Submodule F V := LinearMap.ker ((g : V →ₗ[F] V) + LinearMap.id)
   let U₂ : Submodule F V := W ⊓ LinearMap.ker ((g : V →ₗ[F] V) - LinearMap.id)
   have hU₁ : ∀ x, x ∈ U₁ ↔ g x = -x := fun x => by
-    simp only [U₁, LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe,
+    simp only [U₁, LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.id_apply]
     exact add_eq_zero_iff_eq_neg
   have hU₂ : ∀ x, x ∈ U₂ ↔ x ∈ W ∧ g x = x := fun x => by
     simp only [U₂, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, LinearMap.id_apply, sub_eq_zero]
+      LinearEquiv.coe_toLinearMap, LinearMap.id_apply, sub_eq_zero]
   have hsum : ∀ x : V, ∃ w ∈ W, ∃ a ∈ A, w + a = x := fun x => by
     have hx : x ∈ W ⊔ A := by rw [hWA.sup_eq_top]; trivial
     exact Submodule.mem_sup.mp hx

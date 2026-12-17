@@ -53,28 +53,14 @@ theorem weyl_mulVec [CharP F 2] {s : F} (hs : s ≠ 0) (x y : F) :
 
 end MulVec
 
-theorem relIndex_conjSubgroup (w : G) (U V : Subgroup G) :
-    (conjSubgroup w U).relIndex (conjSubgroup w V) = U.relIndex V :=
-  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj w).toMonoidHom) U V
-    (MulAut.conj w).injective
-
 theorem inv_mul_mem_normalizer_of_conj_eq {x w : G} {U : Subgroup G}
     (h : conjSubgroup w U = conjSubgroup x U) : x⁻¹ * w ∈ Subgroup.normalizer (U : Set G) := by
-  rw [← conjSubgroup_eq_self_iff, conjSubgroup_mul, h, ← conjSubgroup_mul, inv_mul_cancel,
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, h, ← conjSubgroup_mul, inv_mul_cancel,
     conjSubgroup_one]
 
 theorem conjSubgroup_mul_of_mem_normalizer {x n : G} {U : Subgroup G}
     (hn : n ∈ Subgroup.normalizer (U : Set G)) : conjSubgroup (x * n) U = conjSubgroup x U := by
-  rw [conjSubgroup_mul, conjSubgroup_eq_self_iff.mpr hn]
-
-theorem conjSubgroup_mono_of_le {g : G} {A B : Subgroup G} (h : A ≤ B) :
-    conjSubgroup g A ≤ conjSubgroup g B :=
-  Subgroup.map_mono h
-
-theorem mul_mul_inv_mem_conjSubgroup {U : Subgroup G} {x : G} (g : G) (hx : x ∈ U) :
-    g * x * g⁻¹ ∈ conjSubgroup g U := by
-  rw [mem_conjSubgroup]
-  simpa [mul_assoc] using hx
+  rw [conjSubgroup_mul, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hn]
 
 theorem normalizer_conj_le [Finite G] {B T : Subgroup G} (g : G)
     (h : Subgroup.normalizer (B : Set G) ≤ Subgroup.normalizer (T : Set G)) :
@@ -298,16 +284,16 @@ theorem weyl_swap (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (C : Co
     rw [← mul_inv_cancel_left x (t * t' * t), conjSubgroup_mul_of_mem_normalizer h2, hxT]
   refine ⟨hwX, hB, hT, ?_, ?_, hsq⟩
   · rw [← hT, ← conjSubgroup_mul]
-    exact conjSubgroup_eq_self_iff.mpr hwT
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hwT
   · rw [← hB, ← conjSubgroup_mul]
-    exact conjSubgroup_eq_self_iff.mpr hwM
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hwM
 
 end Theta
 
 theorem conj_T0 (h48 : Hyp48 M B T g) {w : G} (W₀ : WeylSwap B T g w) :
     conjSubgroup w (T ⊓ kernel48 B T g) = conjSubgroup g T ⊓ kernel48 B T g := by
   rw [conjSubgroup_inf_eq_inf, W₀.conj_T,
-    conjSubgroup_eq_self_iff.mpr (H.X_le_normalizer_kernel h48 W₀.mem_X)]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.X_le_normalizer_kernel h48 W₀.mem_X)]
 
 theorem exists_weyl {F : Type} [Field F] [CharP F 2] (h48 : Hyp48 M B T g)
     (hP : ¬ conjSubgroup g B ≤ P) (C : Core48 Q B T g) {D : L2Coords B T g F}

@@ -9,29 +9,6 @@ namespace CFSG.Quasithin.F53
 
 open Equiv
 
-theorem mem_sup_of_commute {X : Type*} [Group X] {A B : Subgroup X}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have := hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-            exact this.symm }
-  have : A ⊔ B ≤ P :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩) (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact this hx
-
 @[expose] def klein4 : Subgroup (Perm (Fin 4)) where
   carrier := {x | x ^ 2 = 1 ∧ Perm.sign x = 1}
   one_mem' := by decide
@@ -119,21 +96,6 @@ theorem orderOf_cyc4 : orderOf cyc4 = 3 :=
 theorem exists_not_sq_perm3 :
     ∀ x : Perm (Fin 3), x ≠ 1 → ∃ g : Perm (Fin 3), (x * (g * x * g⁻¹)) ^ 2 ≠ 1 := by
   decide +kernel
-
-theorem sq_of_two_pow_perm3 {y : Perm (Fin 3)} {k : ℕ} (h : y ^ 2 ^ k = 1) : y ^ 2 = 1 := by
-  have h6 : y ^ 6 = 1 := by
-    have := pow_card_eq_one' (G := Perm (Fin 3)) (x := y)
-    rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-    exact this
-  obtain ⟨j, hjk, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  have h2 : orderOf y ∣ 6 := orderOf_dvd_of_pow_eq_one h6
-  rw [hj] at h2
-  have hj3 : j ≤ 1 := by
-    by_contra hj4
-    have : 2 ^ 2 ∣ 2 ^ j := pow_dvd_pow 2 (by omega)
-    have := this.trans h2
-    omega
-  exact orderOf_dvd_iff_pow_eq_one.mp (hj ▸ pow_dvd_pow 2 hj3)
 
 theorem klein4_eq_comm_of_three :
     ∀ c : Perm (Fin 4), c ^ 3 = 1 → c ≠ 1 → ∀ v ∈ klein4, ∃ w ∈ klein4, v = w * (c * w * c⁻¹) := by

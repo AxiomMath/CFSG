@@ -6,6 +6,9 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.SimpleGroupReductions
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4Nc
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,29 +25,18 @@ section Generic
 
 variable {X : Type} [Group X]
 
-theorem normal_of_perfect_max {C H : Subgroup X} (hHC : H ≤ C) (hHp : ⁅H, H⁆ = H)
-    (hmax : ∀ M : Subgroup X, M ≤ C → ⁅M, M⁆ = M → M ≤ H) : (H.subgroupOf C).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hM := hmax (H.map (MulAut.conj (g : X)).toMonoidHom) (by
-    rintro _ ⟨x, hx, rfl⟩
-    exact mul_mem (mul_mem g.2 (hHC hx)) (inv_mem g.2))
-    (by rw [← Subgroup.map_commutator, hHp])
-  have := hM ⟨n, hn, rfl⟩
-  simpa using this
-
 theorem isQuasisimple_of_simple {H : Subgroup X} [IsSimpleGroup H] [Group.IsPerfect H] :
     CFSG.Open.IsQuasisimple H := by
   have hZ : Subgroup.center H = ⊥ :=
-    DisconnectedInvolutionGraph.Helpers.simple_nonabelian_center_eq_bot
-      Q5L4.exists_ne_comm_of_perfect
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
+      exists_mul_ne_of_isPerfect
   exact ⟨Group.IsPerfect.commutator_eq_top,
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup⟩
 
 theorem center_eq_bot_of_perfect [IsSimpleGroup X] (H : Subgroup X) [Nontrivial H]
     [Group.IsPerfect H] : Subgroup.center X = ⊥ := by
-  obtain ⟨a, b, hab⟩ := Q5L4.exists_ne_comm_of_perfect (H := H)
-  exact DisconnectedInvolutionGraph.Helpers.simple_nonabelian_center_eq_bot
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isPerfect (X := H)
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
     ⟨a, b, fun h => hab (Subtype.ext h)⟩
 
 theorem center_eq_bot_of_sl2 [IsSimpleGroup X] {F : Type} [Field F] [Finite F]
@@ -55,8 +47,8 @@ theorem center_eq_bot_of_sl2 [IsSimpleGroup X] {F : Type} [Field F] [Finite F]
       0) 1
     simp [PSpL.slU, uu] at this⟩⟩
   have : Group.IsPerfect (SL(2, F)) := (GH74.GLS.IVK.GHInv.isQuasisimple_sl2 h4).1
-  obtain ⟨a, b, hab⟩ := Q5L4.exists_ne_comm_of_perfect (H := SL(2, F))
-  refine DisconnectedInvolutionGraph.Helpers.simple_nonabelian_center_eq_bot
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isPerfect (X := SL(2, F))
+  refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
     ⟨ψ a, ψ b, fun h => hab (hψ ?_)⟩
   rw [map_mul, map_mul, h]
 

@@ -1,10 +1,10 @@
 
 module
+public import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
+public meta import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
+public import Certificates.Certificate2063
+public meta import Certificates.Certificate2063
 
-public import CFSG.Sporadic.Co2Schreier.WitCheck
-public import CFSG.Sporadic.Co2Schreier.CoreCheckBase
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.CoreCheckBase
 
 public section
 

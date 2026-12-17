@@ -42,10 +42,6 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 
 namespace Fus
 
-theorem sh2EngChk_all :
-    (List.finRange 4).all sh2EngChk = true :=
-  Certificates.certificate5069
-
 end Fus
 
 open Fus
@@ -54,7 +50,7 @@ theorem engine2
     (ty : Fin 4) {E : Sh2 ty → Sh2 ty → Prop}
     (h : FusionHyp (Sh2 ty) ((inc ty).comp embHom0) E) : False := by
   let _ := (sh2TabD ty).grp
-  have hc := sh2EngChk_all
+  have hc := Certificates.certificate5069
   simp only [List.all_eq_true, List.mem_finRange, true_implies] at hc
   have hc' := hc ty
   simp only [sh2EngChk, Bool.and_eq_true, decide_eq_true_eq] at hc'

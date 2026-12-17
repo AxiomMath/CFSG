@@ -3,6 +3,9 @@ module
 public import CFSG.Milestones.ASVolI.C121.P1a
 public import CFSG.Milestones.ASVolI.C121.Base
 public import CFSG.Milestones.ASVolI.C121.NatPrime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -10,19 +13,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC CFSG.LieType.BorelTits
 open scoped MatrixGroups commutatorElement
-
-theorem burnsideC121_omegaOneCenter_baum {Ω : Type} [Group Ω] [Finite Ω] (P : Subgroup Ω) :
-    omegaOneCenterOf (baum P) = omegaOneCenterOf (thompsonJ P) := by
-  apply le_antisymm
-  · refine (Subgroup.closure_le _).2 fun g hg => ?_
-    rw [← (omegaOne_centralizer_thompsonJ P).1]
-    refine Subgroup.subset_closure ⟨⟨hg.1.1.1, Subgroup.mem_centralizer_iff.2 fun j hj => ?_⟩, hg.2⟩
-    exact Subgroup.mem_centralizer_iff.1 hg.1.2 j (B6.thompsonJ_le_baum P hj)
-  · refine (Subgroup.closure_le _).2 fun g hg => ?_
-    have hgΩ : g ∈ omegaOneCenterOf (thompsonJ P) := Subgroup.subset_closure hg
-    refine Subgroup.subset_closure ⟨⟨B6.thompsonJ_le_baum P hg.1.1,
-      Subgroup.mem_centralizer_iff.2 fun s hs => ?_⟩, hg.2⟩
-    exact (Subgroup.mem_centralizer_iff.1 hs.2 g hgΩ).symm
 
 theorem burnsideC121_iSup_conj_eq {Ω : Type} [Group Ω] {Y S : Subgroup Ω}
     (hY : ⁅Y, S⁆ = Y) :
@@ -58,7 +48,7 @@ variable {Ω : Type} [Group Ω] [Finite Ω] {X R T Y W : Subgroup Ω}
 include c
 
 theorem twoResidual_Y : twoResidual Y = Y := by
-  rw [CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper, ← c.hY.perf]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge, ← c.hY.perf]
 
 theorem twoResidual_H : twoResidual (burnsideC121_H X T Y) = Y := by
   rw [(CFSG.ASVolI.burnsideC121_YCtx.H_eq (X := X) (R := R) (T := T) (Y := Y))]
@@ -66,7 +56,7 @@ theorem twoResidual_H : twoResidual (burnsideC121_H X T Y) = Y := by
     (sup_le Subgroup.le_normalizer c.P_le_normalizer)
     (B6.isTwoQuotient_of_sup_eq c.P_pGroup (sup_le Subgroup.le_normalizer c.P_le_normalizer)
       (sup_comm _ _))) ?_
-  have := C126.A5.twoResidual_mono (le_sup_left : Y ≤ Y ⊔ burnsideC121_P X R T Y)
+  have := burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ burnsideC121_P X R T Y)
   rwa [c.twoResidual_Y] at this
 
 theorem charTwo_H : CharTwo (burnsideC121_H X T Y) :=
@@ -119,7 +109,7 @@ theorem isSolvable_Y (hn : n = 1) : Group.IsSolvable ↥Y := by
 theorem card_H (hn : n = 1) :
     Nat.card (burnsideC121_H X T Y) = 3 * Nat.card (burnsideC121_P X R T Y) := by
   rw [(CFSG.ASVolI.burnsideC121_YCtx.H_eq (X := X) (R := R) (T := T) (Y := Y))]
-  have h1 := C126.A5.card_sup_mul_card_inf_of_le_normalizer c.P_le_normalizer
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes c.P_le_normalizer
   have hYP : Y ⊓ burnsideC121_P X R T Y = pCoreOf 2 Y := by
     rw [inf_comm, c.P_inf_Y, c.RY_eq_pCore D hn]
   rw [hYP] at h1
@@ -132,8 +122,8 @@ theorem card_H (hn : n = 1) :
 
 theorem isSolvable_H (hn : n = 1) : Group.IsSolvable ↥(burnsideC121_H X T Y) := by
   rw [(CFSG.ASVolI.burnsideC121_YCtx.H_eq (X := X) (R := R) (T := T) (Y := Y))]
-  exact F1.isSolvable_sup_of_le_normalizer (CFSG.ASVolI.burnsideC121_YCtx.isSolvable_Y D hn)
-    (F1.isSolvable_of_isPGroup_two c.P_pGroup) c.P_le_normalizer
+  exact AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (CFSG.ASVolI.burnsideC121_YCtx.isSolvable_Y D hn)
+    (H13.S126T2.isSolvable_of_isPGroup c.P_pGroup) c.P_le_normalizer
 
 theorem pRank_H (hn : n = 1) :
     ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (burnsideC121_H X T Y) ≤ 2 := by

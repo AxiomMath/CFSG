@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Orth
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -49,7 +51,7 @@ private theorem mem_fst_iff {w : W} : w ∈ U₁ ↔ (coordEquiv hinf hsup φ₁
   · intro hw
     rw [coord_of_mem_fst hinf hsup φ₁ φ₂ hw]
   · intro h
-    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq hsup w
+    obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
     rw [coordEquiv_mul hinf hsup φ₁ φ₂ hy hz] at h
     have h1 : (⟨z, hz⟩ : U₂) = 1 := φ₂.injective (by simpa using h)
     have h2 : z = 1 := congrArg Subtype.val h1
@@ -61,7 +63,7 @@ private theorem mem_snd_iff {w : W} : w ∈ U₂ ↔ (coordEquiv hinf hsup φ₁
   · intro hw
     rw [coord_of_mem_snd hinf hsup φ₁ φ₂ hw]
   · intro h
-    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq hsup w
+    obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
     rw [coordEquiv_mul hinf hsup φ₁ φ₂ hy hz] at h
     have h1 : (⟨y, hy⟩ : U₁) = 1 := φ₁.injective (by simpa using h)
     have h2 : y = 1 := congrArg Subtype.val h1
@@ -376,7 +378,7 @@ private theorem orthogonal_eq [Finite W] :
         exact h₂ u hu
       obtain ⟨y, hy, hgy⟩ := exists_mem_sup_apply_eq (natural₁ hinf hsup φ₁ φ₂)
         (natural₂ hinf hsup φ₁ φ₂) (LL_comm hinf hsup φ₁ φ₂) hinfV
-        (mem_stabSub_of_forall_le h₁') (mem_stabSub_of_forall_le h₂')
+        (RonanH163.mem_stabSub_of_forward h₁') (RonanH163.mem_stabSub_of_forward h₂')
       have : g = y := MulEquiv.ext fun w => hgy w (by rw [hsupV]; exact Subgroup.mem_top w)
       rw [this]
       exact hy

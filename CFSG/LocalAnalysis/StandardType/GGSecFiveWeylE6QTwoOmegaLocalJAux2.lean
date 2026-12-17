@@ -32,9 +32,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -54,7 +52,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -77,6 +74,7 @@ public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
+public import Certificates.Certificate7014
 
 public section
 
@@ -108,10 +106,10 @@ theorem isComponentOf_map_rPlusEquiv (hK : Nat.card K = 2) {Bs L : Subgroup G} {
           Set ↥(CFSG.RankThree.Classical2.orthDerived
             (TableBOrth.qPlusForm K 4)))) := by
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have h := isComponentOf_map_qMap hZ2 hBs hcard hcardE hx1 hLx hBL hDB hDcard hxD hJ
     heD heL he1 θ
-  have h' := CFSG.isComponentOf_map_mulEquiv
+  have h' := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map
     (OrthTorus.rPlusEquiv K (by norm_num : 1 ≤ 4)) h
   have hEq : Subgroup.centralizer ({(qMap (K := K) θ ⟨e, heL⟩)} :
         Set (OrthRest.RPlus K 4)) =
@@ -144,7 +142,7 @@ theorem isComponentOf_map_projOrth (hK : Nat.card K = 2) {Bs L : Subgroup G} {x 
           Set (CFSG.RankThree.Classical2.ProjOrthDerived
             (TableBOrth.qPlusForm K 4)))) := by
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have h := isComponentOf_map_rPlusEquiv hK hZ2 hBs hcard hcardE hx1 hLx hBL hDB hDcard hxD
     hJ heD heL he1 θ
   have hQ := TableBOrth.nondegenerate_qPlusForm (K := K) 4
@@ -152,7 +150,7 @@ theorem isComponentOf_map_projOrth (hK : Nat.card K = 2) {Bs L : Subgroup G} {x 
       CFSG.RankThree.Classical2.ProjOrthDerived (TableBOrth.qPlusForm K 4) :=
     MulEquiv.ofBijective (CFSG.RankThree.PartOne.piOrth (TableBOrth.qPlusForm K 4))
       ⟨CFSG.RankThree.PartOne.piOrth_injective hQ, CFSG.RankThree.PartOne.piOrth_surjective⟩
-  have h' := CFSG.isComponentOf_map_mulEquiv eT h
+  have h' := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map eT h
   have hmap : Subgroup.map eT.toMonoidHom
       (Subgroup.centralizer (Set.singleton
         (OrthTorus.rPlusEquiv K (by norm_num : 1 ≤ 4) (qMap (K := K) θ ⟨e, heL⟩)))) =
@@ -162,42 +160,6 @@ theorem isComponentOf_map_projOrth (hK : Nat.card K = 2) {Bs L : Subgroup G} {x 
   rw [hmap] at h'
   exact h'
 
-omit [Finite K] [CharP K 2] in
-theorem exists_totallySingular_three_qPlusForm :
-    ∃ T : Submodule K (Fin 4 ⊕ Fin 4 → K), Module.finrank K T = 3 ∧
-      ∀ v ∈ T, TableBOrth.qPlusForm K 4 v = 0 := by
-  classical
-  let v : Fin 3 → (Fin 4 ⊕ Fin 4 → K) := fun i =>
-    Pi.single (Sum.inl ⟨i.val, by omega⟩) (1 : K)
-  have hli : LinearIndependent K v := by
-    rw [linearIndependent_iff']
-    intro s g hg i hi
-    have h1 := congrFun hg (Sum.inl ⟨i.val, by omega⟩)
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v, Pi.single_apply] at h1
-    rw [Finset.sum_eq_single_of_mem i hi] at h1
-    · simpa using h1
-    · intro j hj hji
-      rw [ite_eq_right]
-      · ring
-      · intro h
-        exact hji (Fin.ext (by simpa using congrArg Fin.val (Sum.inl_injective h))).symm
-  have hsupp : ∀ x ∈ Submodule.span K (Set.range v), ∀ k : Fin 4, x (Sum.inr k) = 0 := by
-    intro x hx
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
-    · rintro _ ⟨i, rfl⟩ k
-      simp [v]
-    · intro k; simp
-    · intro a b _ _ ha hb k
-      simp [ha k, hb k]
-    · intro c a _ ha k
-      simp [ha k]
-  refine ⟨Submodule.span K (Set.range v), ?_, ?_⟩
-  · rw [finrank_span_eq_card hli]
-    simp
-  · intro x hx
-    rw [TableBOrth.qPlusForm, CFSG.LieType.Universal.Spin.quadPlus_apply]
-    exact Finset.sum_eq_zero fun k _ => by rw [hsupp x hx k, mul_zero]
-
 omit [Finite G] in
 theorem orderOf_rPlusEquiv_qMap_of_mem_Bs (hK : Nat.card K = 2) {Bs L : Subgroup G} {_x : G}
     (hZ2 : IsPGroup 2 (Subgroup.center L)) (hBs : IsElemAbelian 3 Bs)
@@ -205,7 +167,7 @@ theorem orderOf_rPlusEquiv_qMap_of_mem_Bs (hK : Nat.card K = 2) {Bs L : Subgroup
     (θ : L ⧸ Subgroup.center L ≃* OrthRest.RPlus K 4) :
     orderOf (OrthTorus.rPlusEquiv K (by norm_num : 1 ≤ 4) (qMap (K := K) θ ⟨e, heL⟩)) = 3 := by
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have he3 : e ^ 3 = 1 := hBs.2 e (hDB heD)
   have heord : orderOf e = 3 := orderOf_eq_prime he3 he1
   have hq3 : (qMap (K := K) θ ⟨e, heL⟩) ^ 3 = 1 := by
@@ -263,7 +225,7 @@ theorem fixedSpace_omPlusLin_cases (hK : Nat.card K = 2)
         (x' : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))) := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have hQ := TableBOrth.nondegenerate_qPlusForm (K := K) 4
   have hdim : Module.finrank K (Fin 4 ⊕ Fin 4 → K) = 2 * 4 := by simp
   have hV : CFSG.GroupTheory.WeirSylow.IsPlusType (TableBOrth.qPlusForm K 4) ↔ Even 4 := by
@@ -271,7 +233,7 @@ theorem fixedSpace_omPlusLin_cases (hK : Nat.card K = 2)
     · intro _; norm_num
     · intro _; simpa [TableBOrth.qPlusForm] using
         (CFSG.GroupTheory.WeirSylow.isPlusType_quadPlus K 4)
-  have hT := exists_totallySingular_three_qPlusForm (K := K)
+  have hT := exists_totallySingular_three (K := K)
   obtain ⟨hx, -, hmem, s, hs, hsm, htype⟩ :=
     CFSG.HardMathSupport.Dickson.Bal207.OrthFix.dims_of_orderOf_three (Or.inl hK) hQ hdim hV
       x' hx3

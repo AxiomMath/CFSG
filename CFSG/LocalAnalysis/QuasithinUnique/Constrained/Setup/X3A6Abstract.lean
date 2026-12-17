@@ -51,7 +51,7 @@ theorem isSylowTwoOf_map_of_odd_ker (θ : X →* Y) (hker : Odd (Nat.card θ.ker
       exact (Nat.not_even_iff_odd.mpr hker) (even_iff_two_dvd.mpr h2))
     unfold twoPart
     rw [Subgroup.card_top, hrange, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, h0, zero_add]
+      add_apply, h0, zero_add]
   rw [isSylowTwoOf_iff]
   exact ⟨Subgroup.map_le_range θ T, hT2.map θ, by rw [hcardT, hTc, htwo]⟩
 

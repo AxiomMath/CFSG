@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VCtMain
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,8 +11,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3V
 open CFSG.LieType CFSG.LieType.Universal CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.WeakCT (blk spBlock B12_sup_B23 spBlock_zero_eq_shortBlock
   spBlock_one_eq_longBlock)
-open CFSG.ClassicalInvolution.Models.SymplecticPairs (shortBlock_sup_longBlock_eq_top
-  iSup_subgroupOf_eq_top)
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (shortBlock_sup_longBlock_eq_top)
 open scoped MatrixGroups
 
 section Generation
@@ -62,7 +62,7 @@ theorem weakCT_symplectic_subgroup_of_family {n p f : ℕ}
     rw [range_eq_sup_of_spBlocks hψ4s hψ4l]
     exact sup_le (hρR _) (hρR _)
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, hblk⟩ := weakCT_symplectic_of_family hadm hn hF
-    (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun k => (ρ k).codRestrict Gs (hρle k))
     (fun k => ⟨fun _ _ h => (hρ k).1 (congrArg Subtype.val h), by

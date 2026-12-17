@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13e
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,18 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 private lemma c13_commutator_tau_B (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
     ∀ b ∈ baseGrp x₁ x₂, b * tau * b⁻¹ * tau⁻¹ = b ^ 2 := by
@@ -78,8 +67,8 @@ theorem c13_comm_Y (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
         h * k = k * h := by
       intro h hh k hk
       exact hc.Q_comm h (ctxYq_le_ctxQ (hle hh)) k (ctxYq_le_ctxQ (hc.V_le_Y hk))
-    have h := card_sup_mul_card_inf (H := ⁅ctxQ t tau x₁ x₂ rho, zpowers om⁆)
-      (K := fourGrp x₁ x₂) hcomm
+    have h := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' (A := ⁅ctxQ t tau x₁ x₂ rho, zpowers om⁆)
+      (B := fourGrp x₁ x₂) hcomm
     rw [hinf, hcard, hc.wreath.fourGrp_eq_omega.2.2, Subgroup.card_bot] at h
     rw [mul_one] at h
     rw [card_ctxYq hc.q_iso]
@@ -111,7 +100,7 @@ theorem c13_E32_cent_Y (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {u : G} (hu2
       apply le_antisymm _ bot_le
       intro x hx
       rw [Subgroup.mem_bot]
-      rcases mem_zpowers_eq_one_or_eq htau2 hx.2 with h | h
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self htau2 hx.2 with h | h
       · exact h
       · exact absurd (h ▸ hx.1) htau_notY
     have horder : orderOf tau = 2 := by
@@ -119,7 +108,7 @@ theorem c13_E32_cent_Y (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {u : G} (hu2
       exact orderOf_eq_prime (by rw [pow_two]; exact htau2) htau1
     have hcard_zp : Nat.card ↥(zpowers tau) = 2 := by rw [Nat.card_zpowers, horder]
     refine ⟨ctxYq t tau x₁ x₂ rho ⊔ zpowers tau,
-      isElemAbelian_sup hc.Y_elem (isElemAbelian_zpowers htau2) hHK, ?_, ?_⟩
+      isElemAbelian_sup hc.Y_elem (QuasithinUnique.A5.zpowers_isElemAbelian htau2) hHK, ?_, ?_⟩
     · exact sup_le
         (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (huY a ha).symm)
         (Subgroup.zpowers_le.mpr
@@ -143,7 +132,7 @@ theorem c13_E32_cent_Y (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {u : G} (hu2
       apply le_antisymm _ bot_le
       intro x hx
       rw [Subgroup.mem_bot]
-      rcases mem_zpowers_eq_one_or_eq hu2 hx.2 with h | h
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 hx.2 with h | h
       · exact h
       · exact absurd (h ▸ hx.1) hu
     have horder : orderOf u = 2 := by
@@ -151,7 +140,7 @@ theorem c13_E32_cent_Y (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {u : G} (hu2
       exact orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1
     have hcard_zp : Nat.card ↥(zpowers u) = 2 := by rw [Nat.card_zpowers, horder]
     refine ⟨ctxYq t tau x₁ x₂ rho ⊔ zpowers u,
-      isElemAbelian_sup hc.Y_elem (isElemAbelian_zpowers hu2) hHK, ?_, ?_⟩
+      isElemAbelian_sup hc.Y_elem (QuasithinUnique.A5.zpowers_isElemAbelian hu2) hHK, ?_, ?_⟩
     · exact sup_le
         (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (huY a ha).symm)
         (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl))
@@ -193,7 +182,7 @@ theorem c13_tG_Qom (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
   have hu2 : u * u = 1 := by
     rw [← hgu]
     calc (g * t * g⁻¹) * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
-      _ = 1 := by rw [S4A.t_mul_self hc.hyp]; group
+      _ = 1 := by rw [p12a_hyp_t_sq hc.hyp]; group
   have hcent := c13_Qom_cent_Y hc u hu
   obtain ⟨A, hAe, hAc, hA32⟩ := c13_E32_cent_Y hc hu2 hcent
   have hAc' : A ≤ centralizer ({g * t * g⁻¹} : Set G) := by

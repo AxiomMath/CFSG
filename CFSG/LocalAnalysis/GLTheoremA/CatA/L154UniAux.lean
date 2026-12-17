@@ -46,8 +46,8 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -221,7 +221,7 @@ theorem l154_uni_pow_scalar {K : Type} [Field K] [Finite K] {n d : ℕ} {τ : K 
     refine ⟨(c : K)⁻¹, ?_⟩
     have hM := congrArg (fun X : GL (Fin d) K => (X : Matrix (Fin d) (Fin d) K)) hGL
     simp only [Units.val_mul] at hM
-    rw [hM, ← map_inv, CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl,
+    rw [hM, ← map_inv, val_scalar_gl,
       Units.val_inv_eq_inv_val, Matrix.mul_smul, Matrix.mul_one]
   obtain ⟨c0, hc0⟩ := uniScalar_holds K (2 ^ n) d τ hτ hτq hcard hd hdQ (A ^ p) hconjB
   have hc0ne : c0 ≠ 0 := by

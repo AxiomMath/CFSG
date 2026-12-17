@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlockGTwo
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_two_representative_mem_ggRankOneIn
     have h : g * (b : G) * g⁻¹ = (b : G) := by
       rw [← hact b, hfix]
     exact ((mul_inv_eq_iff_eq_mul).mp h).symm
-  obtain ⟨m, hm, k, hk⟩ := OrthTorus.exists_odd_pow_pow_two_eq_one g
+  obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two_elt g
   have hnS : g ^ m ∈ ggRankOneIn X Bs r := by
     change g ^ m ∈ Subgroup.closure
       {n : G | n ∈ X ⊓ Subgroup.centralizer (ggHyperplane Bs r : Set G) ∧

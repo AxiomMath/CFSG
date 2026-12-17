@@ -16,7 +16,6 @@ public import CFSG.RankThree.PartOne.N143.SectionRankBound
 public import CFSG.RankThree.PartOne.N143.SectionReduce
 public import CFSG.RankThree.PartOne.S10.CyclicSemisimpleSectionOrbit
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 

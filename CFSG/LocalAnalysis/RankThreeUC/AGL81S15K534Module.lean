@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K534Dim
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.SecModel
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.MS24
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,21 +21,16 @@ section Small
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem zmod_two_add_self (x : W) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [this, zero_smul]
-
 theorem eq_of_sq_sub_one_eq_zero {φ : Module.End (ZMod 2) W} (h3 : φ * φ * φ = 1) {x : W}
     (h : (φ - 1) ((φ - 1) x) = 0) : φ x = x := by
   have h0 : φ (φ x) - φ x - (φ x - x) = 0 := by
     simpa only [LinearMap.sub_apply, one_apply_eq_self, map_sub] using h
   have e : φ (φ x) - φ x - (φ x - x) = φ (φ x) + x - (φ x + φ x) := by abel
-  rw [e, zmod_two_add_self, sub_zero] at h0
+  rw [e, f2_add_self, sub_zero] at h0
   have h1 : φ (φ x) = x := by
     have h2 : φ (φ x) = -x := eq_neg_of_add_eq_zero_left h0
     rw [h2]
-    exact neg_eq_of_add_eq_zero_right (zmod_two_add_self x)
+    exact neg_eq_of_add_eq_zero_right (f2_add_self x)
   have h4 : (φ * φ * φ) x = x := by rw [h3]; rfl
   have h5 : φ (φ (φ x)) = x := by simpa [mul_apply_eq_comp] using h4
   rw [h1] at h5
@@ -61,32 +59,6 @@ theorem exists_isMinSec_bot {G : Type*} [Group G] [Finite W] (ρ : Representatio
 end Small
 
 section Data
-
-theorem isQuasisimple_of_open_native {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hc, hs⟩ := h
-  have hperf : Group.IsPerfect Q := ⟨hc⟩
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hne
-  push Not at hne
-  have hcomm : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := hne
-  have hbot : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _ b _
-    exact (hcomm b a)
-  have htop : commutator (Q ⧸ Subgroup.center Q) = ⊤ := by
-    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (Subgroup.center Q))) hc
-    rw [_root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-    rw [_root_.commutator_def]
-    exact h2
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hs.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  have hx' : x ∈ commutator (Q ⧸ Subgroup.center Q) := by
-    rw [htop]
-    exact Subgroup.mem_top x
-  rw [hbot, Subgroup.mem_bot] at hx'
-  exact hx hx'
 
 theorem data_of_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* L)
     (hq : CFSG.Open.IsQuasisimple L) (hZ : Nat.card (Subgroup.center L) = 3)
@@ -185,7 +157,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
       X ≤ commOn ρ L ⊤ ∧ IsMinSec ρ (L ⊔ B) ⊥ X ∧ (∀ x ∈ X, ρ (z : G) x = x → x = 0) := by
   classical
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  have hqn : CFSG.IsQuasisimple ↥L := isQuasisimple_of_open_native hq
+  have hqn : CFSG.IsQuasisimple ↥L := Quasithin.B1Red.isQuasisimple_of_open hq
   obtain ⟨z0, hz0, hz01⟩ := exists_mem_center_ne_one hZ
   have hLnab : ∃ a b : ↥L, a * b ≠ b * a := by
     by_contra hcon
@@ -218,7 +190,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hqn hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hqn hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne
@@ -232,7 +204,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
   have hgL : g ∈ L := z0.2
   have hg1 : g ≠ 1 := fun h => hz01 (Subtype.ext h)
   have hg3 : g * g * g = 1 := by
-    have h3 : z0 ^ 3 = 1 := pow_three_eq_one_of_mem_center hZ hz0
+    have h3 : z0 ^ 3 = 1 := cover_cube_center hZ hz0
     have := congrArg Subtype.val h3
     simpa [pow_succ, mul_assoc] using this
   have hρg3 : ρ g * ρ g * ρ g = 1 := by
@@ -268,7 +240,7 @@ theorem exists_q3a6_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) 
     obtain ⟨u, hu, rfl⟩ := hv
     have e : ρ h (ρ g u - u) = ρ (h * g * h⁻¹) (ρ h u) - ρ h u := by
       simp only [map_mul, mul_apply_eq_comp, map_sub]
-      rw [rep_inv_apply_apply ρ h]
+      rw [rep_inv_apply ρ h]
     obtain ⟨w, hw, hwe⟩ := exists_center_of_conj (hLBN hh) hz0
     have hUh : ρ h u ∈ U := hUinv h hh u hu
     change ρ h (ρ g u - u) ∈ U1

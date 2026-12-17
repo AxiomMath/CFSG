@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4GCentA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4Z2a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -174,7 +176,7 @@ private lemma y4_eps_t_contra (c : Ctx4 s e) {a ε : G} (haV : a ∈ cen s.fr.B)
   have hconj : x₁ * (a * (ε * s.t)) * x₁⁻¹ = ⁅x₁, s.t⁆ * (a * (ε * s.t)) := by
     rw [show x₁ * (a * (ε * s.t)) * x₁⁻¹
         = (x₁ * a * x₁⁻¹) * (x₁ * ε * x₁⁻¹) * (x₁ * s.t * x₁⁻¹) by group,
-      hxa, hxε, y4_conj_t x₁ s.t]
+      hxa, hxε, conj_eq_commutator_mul x₁ s.t]
     rw [show a * ε * (⁅x₁, s.t⁆ * s.t) = (a * (ε * ⁅x₁, s.t⁆)) * s.t by group,
       show ⁅x₁, s.t⁆ * (a * (ε * s.t)) = (⁅x₁, s.t⁆ * (a * ε)) * s.t by group,
       hVcomm]

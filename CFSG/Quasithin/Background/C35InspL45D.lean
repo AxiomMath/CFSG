@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C35InspL45C
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Adapters.StatedSLTwoField
 
 public section
 
@@ -34,13 +35,13 @@ theorem exists_sl_of_l45 {K : Subgroup A} (hc : Subgroup.center ↥K = ⊥)
   let e₁ : ↥K ≃* ↥K ⧸ Subgroup.center ↥K :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
   rcases hfam with h | h | h
-  · obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two h
+  · obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl h
     exact ⟨4, Or.inl rfl, (e₁.trans e).toMonoidHom, (e₁.trans e).bijective⟩
   · obtain ⟨e⟩ := h
-    obtain ⟨φ, -⟩ := exists_iso_alt8_carm
+    obtain ⟨φ, -⟩ := CGT.T75I.exists_iso_alt8_carm
     let e' := ((e₁.trans e).trans φ).trans (glEquivSL 4)
     exact ⟨4, Or.inl rfl, e'.toMonoidHom, e'.bijective⟩
-  · obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two h
+  · obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl h
     exact ⟨5, Or.inr rfl, (e₁.trans e).toMonoidHom, (e₁.trans e).bijective⟩
 
 theorem t34_sq : SpecialLinearGroup.transvection (show (3 : Fin 5) ≠ 4 by decide) (1 : ZMod 2) *

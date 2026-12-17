@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveOrbit
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -73,14 +75,6 @@ theorem factor_not_solvable (hyp : Hyp61 G D r Abar) (k : Fin r) {Q : Subgroup G
   have : Nontrivial (bar D A) := (bar D A).nontrivial_iff_ne_bot.mpr (bar_factor_ne_bot hyp k)
   exact Group.IsPerfect.not_isSolvable _ hbar
 
-theorem pRank_le_of_isSylowOf {P K : Subgroup G} (hP : IsSylowOf 2 P K) :
-    CFSG.Open.pRank 2 K ≤ CFSG.Open.pRank 2 P := by
-  obtain ⟨E, hEK, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 2) K
-  have hE2 : IsPGroup 2 E := IsPGroup.of_card hcard
-  obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hP hE2 hEK
-  refine CFSG.SectionRank.le_pRank (by norm_num) hc ?_ (by rw [rightConjugate_card, hcard])
-  exact CFSG.SectionRank.isElemAbelian_map hE _
-
 theorem factor_sylow_not_cyclic (hyp : Hyp61 G D r Abar) (k : Fin r) {P : Subgroup G}
     (hP : IsSylowOf 2 P (aschbacherThm5Preimage D (Abar k))) : ¬ IsCyclic P := by
   intro hcyc
@@ -94,12 +88,6 @@ theorem factor_sylow_not_cyclic (hyp : Hyp61 G D r Abar) (k : Fin r) {P : Subgro
       (MulEquiv.surjective _)
   exact isCyclic_of_surjective ((toBar D).subgroupMap (P.subgroupOf _))
     ((toBar D).subgroupMap_surjective _)
-
-omit [Finite G] in
-theorem isCyclic_of_le {P R : Subgroup G} (hPR : P ≤ R) (hR : IsCyclic R) : IsCyclic P := by
-  have : IsCyclic (P.subgroupOf R) := Subgroup.isCyclic _
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hPR).toMonoidHom
-    (MulEquiv.surjective _)
 
 theorem conj_of_pRank_le_one {K : Subgroup G} (hK : CFSG.Open.pRank 2 K ≤ 1) {z a : G}
     (hzK : z ∈ K) (hz : orderOf z = 2) (haK : a ∈ K) (ha : orderOf a = 2) :
@@ -238,11 +226,6 @@ theorem sylow_not_le_factor (hyp : Hyp61 G D r Abar) {a b : Fin r} (hab : a ≠ 
     (isSylowOf_bar (D := D) hP hAH)
     ((bar_mono D hPb).trans (bar_factor_le_centralizer hyp hab))
 
-theorem exists_ne_index (hr : 2 ≤ r) (l : Fin r) : ∃ l' : Fin r, l' ≠ l := by
-  by_cases hl : l.val = 0
-  · exact ⟨⟨1, by omega⟩, fun h => by rw [← h] at hl; exact absurd hl (by norm_num)⟩
-  · exact ⟨⟨0, by omega⟩, fun h => hl (by rw [← h])⟩
-
 end Strong
 
 open Strong in
@@ -297,7 +280,7 @@ theorem not_stronglyEmbedded (hC : Counterexample G D r Abar) (hin : SectionSixI
     obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hPK
       hPA.isPGroup (hPA.le.trans (hkQ.trans hQK))
     exact not_isCyclic_rightConjugate (factor_sylow_not_cyclic hC.hyp k hPA) c
-      (isCyclic_of_le hc hcyc)
+      (burnsideA315x_cyclic_of_le hc hcyc)
   obtain ⟨n, hn, ⟨e⟩⟩ :=
     (cyclic_or_quaternion_of_pRank_le_one hPK.isPGroup hPKr).resolve_left hPKnc
   have hPK0 := hPK
@@ -422,7 +405,7 @@ theorem not_stronglyEmbedded (hC : Counterexample G D r Abar) (hin : SectionSixI
     fun l => Nat.lt_succ_iff.mp (hbig l)
   have hzAll : ∀ l, z ∈ aschbacherThm5Preimage D (Abar l) := by
     intro l
-    obtain ⟨l', hl'⟩ := exists_ne_index (two_le hC) l
+    obtain ⟨l', hl'⟩ := exists_ne_of_two_le (two_le hC) l
     have hPl := hfactorSyl l
     have heven : Even (Nat.card (SD ⊓ aschbacherThm5Preimage D (Abar l) : Subgroup G)) := by
       rw [hPl.card_eq]
@@ -439,8 +422,8 @@ theorem not_stronglyEmbedded (hC : Counterexample G D r Abar) (hin : SectionSixI
     exact t.2.2
   have hfactorRank : ∀ l, CFSG.Open.pRank 2 (aschbacherThm5Preimage D (Abar l)) ≤ 1 := by
     intro l
-    obtain ⟨l', hl'⟩ := exists_ne_index (two_le hC) l
-    refine (pRank_le_of_isSylowOf (hfactorSyl l)).trans
+    obtain ⟨l', hl'⟩ := exists_ne_of_two_le (two_le hC) l
+    refine (AschbacherTheorem3.pRank_le_of_isSylowOf (hfactorSyl l)).trans
       ((CFSG.SectionRank.pRank_mono (by norm_num) ?_).trans (hsmall l'))
     exact le_inf inf_le_left (inf_le_right.trans (factor_le_centralizing hC.hyp.hcomm hl'))
   rcases Nat.lt_or_ge r 3 with hr3 | hr3

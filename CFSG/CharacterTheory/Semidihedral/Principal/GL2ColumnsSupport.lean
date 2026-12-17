@@ -253,19 +253,6 @@ theorem column_values_forced {ι : Type*} (T : Finset ι) (u v : ι → ℂ)
     rw [(hXY i hi).1, (hXY i hi).2, hx, hy]
     simp
 
-theorem exists_label_of_mem_blocksIrr {G : Type} [Group G] [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) {χ : G → ℂ} (hχ : χ ∈ CFSG.BlocksIrr G) :
-    ∃ l : basis.index, (basis.representation l).character = χ := by
-  rw [CFSG.blocksIrr_eq_irreducible_characters] at hχ
-  obtain ⟨data, hirr, rfl⟩ := hχ
-  exact finiteIrreducibleCharacterBasis_contains_irreducible basis data hirr
-
-theorem label_mem_blocksIrr {G : Type} [Group G] [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) (l : basis.index) :
-    (basis.representation l).character ∈ CFSG.BlocksIrr G := by
-  rw [CFSG.blocksIrr_eq_irreducible_characters]
-  exact ⟨basis.representation l, basis.irreducible l, rfl⟩
-
 theorem injective_of_nodup {G : Type} [Group G] {χ₁ χ₂ χ₃ χ₄ χ₅ χ₆ χ₇ : CFSG.BlocksIrr G}
     (hnd : [χ₁, χ₂, χ₃, χ₄, χ₅, χ₆, χ₇].Nodup) (h1 : (χ₁ : G → ℂ) ≠ 1)
     (h2 : (χ₂ : G → ℂ) ≠ 1) (h3 : (χ₃ : G → ℂ) ≠ 1) (h4 : (χ₄ : G → ℂ) ≠ 1)
@@ -330,7 +317,7 @@ theorem character_coords {a p b : G23} (ha : orderOf a = 8) (hp : orderOf p = 3)
     ∃ x y : ℤ, data.character (-1) = x + 2 * y ∧ data.character (-1 * p) = x - y := by
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G23)
   have hsum := character_eq_sum_multiplicity basis data
-  choose m hm using characterPairing_basis_natural basis data
+  choose m hm using CyclicInversion.character_pairing_nat basis data
   obtain ⟨x, y, hx, hy⟩ := sum_label_coords basis ha hp hb hbz Finset.univ (fun l => m l)
   refine ⟨x, y, ?_, ?_⟩
   · rw [hsum, ← hx]

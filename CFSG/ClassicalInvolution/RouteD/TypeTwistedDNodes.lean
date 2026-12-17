@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDLocal
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDRecognition
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Nodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -187,8 +188,8 @@ theorem twistedB2BlockPair_of_locImg_perfect {G : Type} [Group G] [Finite G]
     ∃ W' : Subgroup G, TwistedB2BlockPair hirr W' A B := by
   obtain ⟨W', hW'⟩ := twistedB2BlockPair_lift hirr hg6 hcov h4
     (O := classicalInvolutionOddCore ↥(locLayer Ω x)) hP1
-    (CFSG.ComponentClassification.OddCore.odd_card _) (perfect_subgroupOf hA hAp)
-    (perfect_subgroupOf hB hBp) h
+    (CFSG.ComponentClassification.OddCore.odd_card _) (typeU_perfect_subgroupOf hA hAp)
+    (typeU_perfect_subgroupOf hB hBp) h
   have := twistedB2BlockPair_map hirr hW' (locLayer Ω x).subtype (locLayer Ω x).subtype_injective
   rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA,
     inf_eq_left.mpr hB] at this
@@ -270,9 +271,9 @@ theorem exists_nodes_typeTwistedD {m : ℕ} (hm : 4 ≤ m)
   · intro a
     by_cases h : a.val < m - 2
     · rw [hjl a h]
-      exact le_antisymm (commutator_self_le _) (hjLperf _)
+      exact le_antisymm (Subgroup.commutator_le_self _) (hjLperf _)
     · rw [hjsd a h]
-      exact le_antisymm (commutator_self_le _) hjsperf
+      exact le_antisymm (Subgroup.commutator_le_self _) hjsperf
   · intro a
     by_cases h : a.val < m - 2
     · rw [hjl a h]

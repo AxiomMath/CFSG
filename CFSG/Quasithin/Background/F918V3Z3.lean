@@ -3,21 +3,13 @@ module
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin
 
 open scoped commutatorElement
-
-private theorem z3_inv_conj {G : Type*} [Group G] {b : G} (hb : b ^ 2 = 1) (y : G) :
-    b * (y⁻¹ * (b * y * b⁻¹)) * b⁻¹ = (y⁻¹ * (b * y * b⁻¹))⁻¹ := by
-  have hbinv : b⁻¹ = b := by rw [inv_eq_iff_mul_eq_one, ← pow_two, hb]
-  have hbb : b * b = 1 := by rw [← pow_two, hb]
-  have h1 : (y⁻¹ * (b * y * b⁻¹))⁻¹ = b * y⁻¹ * b⁻¹ * y := by group
-  have h2 : b * (y⁻¹ * (b * y * b⁻¹)) * b⁻¹ = b * y⁻¹ * b * y * b⁻¹ * b⁻¹ := by group
-  rw [h1, h2, hbinv]
-  rw [mul_assoc (b * y⁻¹ * b * y) b b, hbb, mul_one]
 
 private theorem z3_action_on_commutator {G : Type*} [Group G] {A : Subgroup G}
     (hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hA2 : ∀ a ∈ A, a ^ 2 = 1)

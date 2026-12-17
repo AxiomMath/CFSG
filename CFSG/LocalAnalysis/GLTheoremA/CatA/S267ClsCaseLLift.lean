@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LinearRank.ProjRank
 public import CFSG.LinearAlgebra.MatrixPlanes
 import TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -196,7 +197,7 @@ theorem mulVec_eq_smul_of_eigenspace_one {p : ℕ} (hp : p.Prime) {X Y u : GL (F
   set L : Submodule K (Fin n → K) :=
     LinearMap.ker (Matrix.toLin' (u : Matrix (Fin n) (Fin n) K) - c • LinearMap.id) with hL
   have hmemL : ∀ w, w ∈ L ↔ (u : Matrix (Fin n) (Fin n) K) *ᵥ w = c • w := fun w => by
-    rw [hL, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.smul_apply,
+    rw [hL, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply,
       LinearMap.id_apply, sub_eq_zero]
   have hle : ∀ i : Fin p, Module.End.eigenspace (Matrix.toLin' (X : Matrix (Fin n) (Fin n) K))
       ((z : K) ^ (i : ℤ)) ≤ L := by
@@ -208,7 +209,7 @@ theorem mulVec_eq_smul_of_eigenspace_one {p : ℕ} (hp : p.Prime) {X Y u : GL (F
       exact (eq_inv_of_mul_eq_one_left h1).symm
     rw [← hk, ← map_eigenspace_eq (pow_conj_eq_scalar hXY (p - i.val)) 1]
     rintro _ ⟨w, hw, rfl⟩
-    rw [hmemL, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+    rw [hmemL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     have hcomm : (u : Matrix (Fin n) (Fin n) K) *
         ((Y ^ (p - i.val) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         ((Y ^ (p - i.val) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
@@ -222,9 +223,9 @@ theorem eq_scalar_of_mulVec_eq_smul {u : GL (Fin n) K} {c : Kˣ}
     (h : ∀ v, (u : Matrix (Fin n) (Fin n) K) *ᵥ v = (c : K) • v) :
     u = GeneralLinearGroup.scalar (Fin n) c := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, GeneralLinearGroup.coe_scalar,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
@@ -237,7 +238,7 @@ theorem eq_scalar_of_mulVec_eq_smul {u : GL (Fin n) K} {c : Kˣ}
   MonoidHom.toHomUnits
     { toFun := fun u => LinearMap.toMatrix b b
         ((Matrix.toLin' ((u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)).restrict
-          fun w hw => by rw [Matrix.toLin'_apply]; exact hU u u.2 w hw)
+          fun w hw => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hU u u.2 w hw)
       map_one' := by
         rw [← LinearMap.toMatrix_id b]
         congr 1
@@ -264,10 +265,10 @@ theorem restrictGL_eq_scalar_iff {U : Subgroup (GL (Fin n) K)} {W : Submodule K 
   constructor
   · intro h w hw
     have := congrArg Subtype.val (h ⟨w, hw⟩)
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   · intro h w
     apply Subtype.ext
-    simpa [Matrix.toLin'_apply] using h w w.2
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h w w.2
 
 end Commutant
 
@@ -277,12 +278,6 @@ variable {K : Type} [Field K] {n : ℕ}
 
 open CFSG.LinearAlgebra
 open scoped commutatorElement
-
-private theorem isElemAbelian_mono {G : Type*} [Group G] {p : ℕ} {E F : Subgroup G}
-    (hE : IsElemAbelian p E) (hFE : F ≤ E) : IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (by
-      have := hE.1.is_comm.comm (⟨a, hFE a.2⟩ : E) ⟨b, hFE b.2⟩
-      exact congrArg (fun x : E => (x : G)) this)⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
 
 theorem card_eq_card_map_mul_card_center [Finite K] {S : Subgroup (GL (Fin n) K)}
     (hS : Subgroup.center (GL (Fin n) K) ≤ S) :
@@ -296,16 +291,6 @@ theorem card_eq_card_map_mul_card_center [Finite K] {S : Subgroup (GL (Fin n) K)
     exact QuotientGroup.eq_one_iff _
   rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS).toEquiv] at h
   rw [← h, mul_comm]
-
-theorem commutatorElement_mul_left_of_mem_center {G : Type*} [Group G] {u v V : G}
-    (hc : ⁅v, V⁆ ∈ Subgroup.center G) : ⁅u * v, V⁆ = ⁅u, V⁆ * ⁅v, V⁆ := by
-  have hc' := Subgroup.mem_center_iff.1 hc
-  have e1 : ⁅u * v, V⁆ = u * ⁅v, V⁆ * (V * u⁻¹ * V⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e1, hc' u, hc' ⁅u, V⁆]
-  simp only [commutatorElement_def]
-  group
 
 theorem card_le_of_heisenberg [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpK : p ∣ Nat.card Kˣ) (hn : 0 < n) {E : Subgroup (PGL n K)} (hE : IsElemAbelian p E)
@@ -342,7 +327,7 @@ theorem card_le_of_heisenberg [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hUW : ∀ u ∈ U, ∀ w ∈ W, (u : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W := by
     intro u hu w hw
     have hXu := ((hmemU u).1 hu).2.1
-    rw [hW, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hw ⊢
+    rw [hW, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     rw [Matrix.mulVec_mulVec, ← Units.val_mul, ← hXu, Units.val_mul, ← Matrix.mulVec_mulVec, hw,
       Matrix.mulVec_smul]
   let b : Module.Basis (Fin m) K W := Module.finBasisOfFinrankEq K W hm.symm
@@ -385,7 +370,7 @@ theorem card_le_of_heisenberg [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hE₂E : E₂ ≤ E := by
     rintro _ ⟨u, hu, rfl⟩
     exact ((hmemU u).1 hu).1
-  have hE₂el : IsElemAbelian p E₂ := isElemAbelian_mono hE hE₂E
+  have hE₂el : IsElemAbelian p E₂ := RankFourTheoremC.crossRank_isElemAbelian_of_le hE hE₂E
   have hE₂ρ : E₂ ≤ ρ.range := by
     rintro _ ⟨u, hu, rfl⟩
     exact ⟨e ⟨u, hu⟩, hρapp ⟨u, hu⟩⟩
@@ -472,14 +457,15 @@ open scoped IsMulCommutative
     ↥A →* Module.End K (Fin n → K) where
   toFun a := Matrix.toLin' ((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
   map_one' := by
-    rw [OneMemClass.coe_one, Units.val_one, Matrix.toLin'_one]
+    rw [OneMemClass.coe_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' a b := by
-    rw [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+    rw [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp,
+      Matrix.toLin'_apply', Matrix.toLin'_apply']
 
 theorem tautRep_apply (A : Subgroup (GL (Fin n) K)) (a : ↥A) (v : Fin n → K) :
     tautRep A a v = ((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 noncomputable abbrev wtSpace (A : Subgroup (GL (Fin n) K)) (χ : ↥A →* Kˣ) :
     Submodule K (Fin n → K) :=
@@ -567,7 +553,7 @@ theorem dvd_finrank_of_pow_eq_scalar {p : ℕ} (hp : p.Prime) {W : Submodule K (
     p ∣ Module.finrank K W := by
   by_contra hd
   set f : W →ₗ[K] W := (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K)).restrict
-    (fun w hw => by rw [Matrix.toLin'_apply]; exact hxW w hw) with hf
+    (fun w hw => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hxW w hw) with hf
   have hfp : f ^ p = (c : K) • (1 : Module.End K W) := by
     refine LinearMap.ext fun w => Subtype.ext ?_
     have h1 : ∀ k : ℕ, (((f ^ k) w : W) : Fin n → K) =
@@ -577,7 +563,7 @@ theorem dvd_finrank_of_pow_eq_scalar {p : ℕ} (hp : p.Prime) {W : Submodule K (
       | zero => simp
       | succ k ih =>
         rw [pow_succ', mul_apply_eq_comp, hf, LinearMap.coe_restrict_apply, ← hf, ih,
-          Matrix.toLin'_apply, Matrix.mulVec_mulVec, pow_succ', Units.val_mul]
+          Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, pow_succ', Units.val_mul]
     rw [h1, hxp, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
@@ -750,7 +736,7 @@ theorem exists_lift_of_split [Finite K] {p : ℕ} (hp : p.Prime) (hpK : p ∣ Na
   set Q := E.comap (pglMk n K) with hQ
   have hZQ : Subgroup.center (GL (Fin n) K) ≤ Q := center_le_comap_pglMk E
   set Ω := omegaOne Q hcomm p ⊓ Y with hΩdef
-  have hΩ : IsElemAbelian p Ω := isElemAbelian_mono (isElemAbelian_omegaOne Q hcomm p) inf_le_left
+  have hΩ : IsElemAbelian p Ω := RankFourTheoremC.crossRank_isElemAbelian_of_le (isElemAbelian_omegaOne Q hcomm p) inf_le_left
   have hsc : ∀ d : Kˣ, GeneralLinearGroup.scalar (Fin n) d ∈ Q := fun d => hZQ (by
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
     exact ⟨d, rfl⟩)
@@ -780,7 +766,7 @@ theorem exists_lift_of_split [Finite K] {p : ℕ} (hp : p.Prime) (hpK : p ∣ Na
   have hAΩ : A ≤ Ω := by
     rintro _ ⟨a, -, rfl⟩
     exact a.2
-  refine ⟨A, hAΩ.trans inf_le_right, isElemAbelian_mono hΩ hAΩ, ?_, ?_⟩
+  refine ⟨A, hAΩ.trans inf_le_right, RankFourTheoremC.crossRank_isElemAbelian_of_le hΩ hAΩ, ?_, ?_⟩
   ·
     rw [eq_bot_iff]
     rintro _ ⟨⟨a, ha, rfl⟩, hZ⟩

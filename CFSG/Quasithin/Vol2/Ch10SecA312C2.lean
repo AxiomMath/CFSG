@@ -49,22 +49,9 @@ theorem factorization_card_modO2 {X : Type} [Group X] [Finite X] (B : Subgroup X
   obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥B)).exists_card_eq
   have h := (CFSG.pCore 2 ↥B).card_eq_card_quotient_mul_card_subgroup
   have hQ : Nat.card (ModO2 B) ≠ 0 := Nat.card_pos.ne'
-  rw [h, hn, Nat.factorization_mul hQ (by positivity), Finsupp.add_apply,
+  rw [h, hn, Nat.factorization_mul hQ (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [Ne.symm hr2]
-
-theorem card_sup_mul_card_inf {X : Type} [Group X] {B₁ B₂ : Subgroup X}
-    (h : B₂ ≤ Subgroup.normalizer (B₁ : Set X)) :
-    Nat.card ↥(B₂ ⊔ B₁) * Nat.card ↥(B₁ ⊓ B₂) = Nat.card B₁ * Nat.card B₂ := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B₂ B₁ h
-  have h1 : B₁.relIndex B₂ = B₁.relIndex (B₂ ⊔ B₁) := Nat.card_congr e.toEquiv
-  have h2 := Subgroup.relIndex_mul_card B₁ B₂
-  have h3 := Subgroup.relIndex_mul_card B₁ (B₂ ⊔ B₁)
-  rw [inf_of_le_left le_sup_right] at h3
-  rw [← h2, ← h3, h1]
-  ring
 
 theorem false_of_sylowPart {X : Type} [Group X] [Finite X] {B₁ B₂ : Subgroup X} {r k : ℕ}
     [hr : Fact r.Prime] (hr2 : r ≠ 2) (hk : 1 ≤ k) (hB₁ : ⁅B₁, B₁⁆ = B₁)
@@ -137,7 +124,7 @@ theorem false_of_sylowPart {X : Type} [Group X] [Finite X] {B₁ B₂ : Subgroup
       have h2 : (Nat.card Qb * Qb.index).factorization r =
           (Nat.card (ModO2 B₁)).factorization r := by rw [Qb.card_mul_index]
       rw [Nat.factorization_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
-        Finsupp.add_apply, hQb, Nat.Prime.factorization_pow hr.out, Finsupp.single_eq_same,
+        add_apply, hQb, Nat.Prime.factorization_pow hr.out, Finsupp.single_eq_same,
         factorization_card_modO2 B₁ hr2] at h2
       have h3 := (hr.out.dvd_iff_one_le_factorization Subgroup.index_ne_zero_of_finite).mp hd
       omega
@@ -147,10 +134,10 @@ theorem false_of_sylowPart {X : Type} [Group X] [Finite X] {B₁ B₂ : Subgroup
     have := Nat.one_lt_pow (by omega : a ≠ 0) hr.out.one_lt
     omega
   have hprod : (Nat.card ↥(B₂ ⊔ B₁) * Nat.card ↥(B₁ ⊓ B₂)).factorization r =
-      (Nat.card B₁ * Nat.card B₂).factorization r := by rw [card_sup_mul_card_inf hN]
+      (Nat.card B₁ * Nat.card B₂).factorization r := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hN]
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Finsupp.add_apply, hB₂a] at hprod
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    add_apply, hB₂a] at hprod
   have hJ : r ^ (k + 1) ∣ Nat.card ↥(B₂ ⊔ B₁) :=
     (hr.out.pow_dvd_iff_le_factorization Nat.card_pos.ne').mpr (by omega)
   exact hX (hJ.trans (Subgroup.card_subgroup_dvd_card _))

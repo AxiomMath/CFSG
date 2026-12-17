@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.PSUTwoAux.Outer
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuBadAux.SixTwoCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem pow_three_eq_one_of_commute_order_eleven (hq : ℓ ^ f = 2)
     apply hv₀ne'
     apply hMinj
     rw [hMv, zero_smul, mulVec_zero]
-  have hμ3 : μ ^ 3 = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.pow_three_eq_one h hq hμ0
+  have hμ3 : μ ^ 3 = 1 := LieType.SeitzGeneration.cube_eq_one_of_two h hq hμ0
   have hMpow : ∀ k : ℕ, (Mm ^ k) *ᵥ (v₀ : Fin 6 → K) = μ ^ k • (v₀ : Fin 6 → K) := by
     intro k
     induction k with
@@ -132,17 +133,6 @@ theorem finrank_coordSub [Finite K] [DecidableEq K] (hK : Nat.card K = 4) (c : F
   rw [Nat.card_congr e, h2] at h1
   exact (Nat.pow_right_injective (by norm_num) h1).symm
 
-theorem entry_eq_zero_of_commute_diagonal {c : Fin n → K} {X : Matrix (Fin n) (Fin n) K}
-    (hX : X * Matrix.diagonal c = Matrix.diagonal c * X) {i j : Fin n} (hij : c i ≠ c j) :
-    X i j = 0 := by
-  have h1 := congrFun (congrFun hX i) j
-  simp only [Matrix.mul_apply, Matrix.diagonal_apply, mul_ite, mul_zero, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true, ite_mul, zero_mul, Finset.sum_ite_eq'] at h1
-  have h2 : X i j * (c j - c i) = 0 := by linear_combination h1
-  rcases mul_eq_zero.1 h2 with h3 | h3
-  · exact h3
-  · exact absurd (sub_eq_zero.1 h3).symm hij
-
 theorem mulVec_mem_coordSub {c : Fin n → K} {X : Matrix (Fin n) (Fin n) K}
     (hX : X * Matrix.diagonal c = Matrix.diagonal c * X) (a : K) {v : Fin n → K}
     (hv : v ∈ coordSub c a) : X *ᵥ v ∈ coordSub c a := by
@@ -150,7 +140,7 @@ theorem mulVec_mem_coordSub {c : Fin n → K} {X : Matrix (Fin n) (Fin n) K}
   simp only [mulVec, dotProduct]
   refine Finset.sum_eq_zero fun j _ => ?_
   by_cases hj : c j = a
-  · rw [entry_eq_zero_of_commute_diagonal hX (by rw [hj]; exact hi), zero_mul]
+  · rw [StandardType.entry_eq_zero_of_commute_diagonal hX (by rw [hj]; exact hi), zero_mul]
   · rw [hv j hj, mul_zero]
 
 theorem exists_diag_form [DecidableEq K] (hq : ℓ ^ f = 2)
@@ -237,7 +227,7 @@ theorem exists_diag_form [DecidableEq K] (hq : ℓ ^ f = 2)
     apply hMs (Units.mk0 a ha0)
     have hDs : (D : GL (Fin 6) K) = GeneralLinearGroup.scalar (Fin 6) (Units.mk0 a ha0) := by
       apply Units.ext
-      rw [hDmat, CFSG.HardMathSupport.Timmesfeld.CrossChar.scalar_coe_eq_smul_one,
+      rw [hDmat, val_scalar_gl,
         Matrix.smul_one_eq_diagonal]
       congr 1
       funext i

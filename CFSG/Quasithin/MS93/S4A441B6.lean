@@ -49,7 +49,7 @@ theorem exists_good_conj_or_secD (hC : CentHyp (puAmalgam h.le))
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hα : IsMVtx _ α := hc.1
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hα' : IsMVtx _ α' := hc'.1
@@ -131,12 +131,12 @@ theorem exists_good_conj_or_secD (hC : CentHyp (puAmalgam h.le))
     calc ⁅(ZM (puAmalgam h.le) μ).map (MulAut.conj (g₀ : 𝔘)).toMonoidHom, Qv (puAmalgam h.le) α⁆
         = ⁅(ZM (puAmalgam h.le) μ).map (MulAut.conj (g₀ : 𝔘)).toMonoidHom,
             (Qv (puAmalgam h.le) α).map (MulAut.conj (g₀ : 𝔘)).toMonoidHom⁆ := by
-          rw [map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ α g₀.2)]
+          rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ α g₀.2)]
       _ = (⁅ZM (puAmalgam h.le) μ, Qv (puAmalgam h.le) α⁆).map
             (MulAut.conj (g₀ : 𝔘)).toMonoidHom := (Subgroup.map_commutator _ _ _).symm
       _ ≤ (Uloc h.le L α ⊔ Dloc h.le L α).map (MulAut.conj (g₀ : 𝔘)).toMonoidHom :=
           Subgroup.map_mono hQUD
-      _ = Uloc h.le L α ⊔ Dloc h.le L α := map_conj_eq_of_mem_normalizer (hUDn g₀.2)
+      _ = Uloc h.le L α ⊔ Dloc h.le L α := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hUDn g₀.2)
   have hax' : ∀ v ∈ fixN (natImage ψ (ZM (puAmalgam h.le) α')), v 2 = 0 := by
     rw [hEψ]
     exact hax
@@ -165,8 +165,8 @@ theorem exists_good_conj_or_secD (hC : CentHyp (puAmalgam h.le))
   · have hW : conjCl (stab (puAmalgam h.le) α) (ZM (puAmalgam h.le) ((g₀ : 𝔘) • μ)) =
         conjCl (stab (puAmalgam h.le) α) (ZM (puAmalgam h.le) μ) := by
       have e := conjCl_map_conj (g₀ : 𝔘) (stab (puAmalgam h.le) α) (ZM (puAmalgam h.le) μ)
-      rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer g₀.2),
-        map_conj_eq_of_mem_normalizer (le_normalizer_conjCl _ _ g₀.2)] at e
+      rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer g₀.2),
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer_conjCl _ _ g₀.2)] at e
       rw [zm_smul, ← e]
     rw [hW] at h3 h4 h5
     exact Or.inr ⟨ψ, dual, C, hψs, hψ, h1, h2, h3, h4, h5⟩

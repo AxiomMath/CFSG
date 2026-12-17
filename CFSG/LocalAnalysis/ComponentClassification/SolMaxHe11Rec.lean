@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFHeP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +16,7 @@ theorem not_hasOddA_of_prime_dvd {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
     (hpA : p ∣ Nat.card A) (hpY : ¬ p ∣ Nat.card Y) : ¬ FiveFHe.HasOddA Y A := by
   rintro ⟨S, -, -, ρ, hρ, -⟩
   apply hpY
-  have h1 := FiveFHe.card_eq_card_ker_mul hρ
+  have h1 := ABGLocalTools.card_eq_card_ker_mul_of_surjective hρ
   exact (hpA.trans ⟨Nat.card ρ.ker, by rw [h1, mul_comm]⟩).trans (card_subgroup_dvd_card S)
 
 theorem not_hasOddA_cent1_seven
@@ -76,7 +77,7 @@ theorem exists_mulEquiv_heAutU
     ∃ Φ : G ≃* heP, MulAut.congr Φ s = heConjR ⟨heAutU, heAutU_mem_heAutGroup⟩ := by
   have hbij := ctbh_full_automorphism_permutation_model.1
   have h0 := h.of_mulEquiv (((fixedSubgroup s).equivMapOfInjective Θ.toMonoidHom
-    Θ.injective).trans (MulEquiv.subgroupCongr (FiveFHe.map_fixedSubgroup_congr Θ s)))
+    Θ.injective).trans (MulEquiv.subgroupCongr (Sporadic.ONOddCore.fixedSubgroup_map_congr Θ s)))
   obtain ⟨x, hx⟩ := hbij.2 (MulAut.congr Θ s)
   have hxx : x * x = 1 := hbij.1 (by rw [map_mul, hx, map_one, ← map_mul, hs, map_one])
   rw [← hx] at h0

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74l
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1357
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3C137
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -47,7 +48,7 @@ theorem inf_centralizer_R2_eq_F4 (hNS : ¬ LieModel G .PSp 3 2 1)
     exact (Subgroup.mem_centralizer_iff.mp hu.2 q hq).symm
   exact centralizer_twoReducedProduct_eq le_sup_left hXK
     (hU₀Q.trans ((QH_le_R1 hH).trans le_sup_right)) (hXH.trans S.le_normalizer_U0)
-    (A1b.isElemAbelian_of_le inf_le_left hab)
+    (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hab)
     (le_antisymm hKU' (le_inf (pCoreOf_le 2 K) (hOQ.trans hQU)))
 
 theorem not_thompsonJ_le_F4 (h1227 : U3.Stmt13_2_2_7_F4) (hhat : ¬ IsHatA6 L)
@@ -106,7 +107,7 @@ theorem eq_three_F4 (h1227 : U3.Stmt13_2_2_7_F4) (hhat : ¬ IsHatA6 L) (hB : ¬ 
         simp
       rw [autI_eq_bot_iff hUe ((thompsonJ_le_self X).trans hXU)] at hbot
       exact hJ ((thompsonJ_le_thompsonJ_of_isSylowTwoOf hsyl).trans hbot)
-    · obtain ⟨Lb, hLb⟩ := Finset.nonempty_iff_ne_empty.mpr hI
+    · obtain ⟨Lb, hLb⟩ := Finset.ne_empty_iff_nonempty.mp hI
       obtain ⟨e, -, -⟩ := hnat Lb hLb
       have hL6 : Nat.card Lb = 6 := by
         rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
@@ -127,7 +128,7 @@ theorem eq_three_F4 (h1227 : U3.Stmt13_2_2_7_F4) (hhat : ¬ IsHatA6 L) (hB : ¬ 
     rw [hx] at h1
     simpa using congrArg Subtype.val h1
   have hxo : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe, hx]
-  have hxK : (x : G) ∈ K := A6L74.mem_of_odd_of_mem_sup hR2 hRK x.2 (by decide) hx3
+  have hxK : (x : G) ∈ K := A5.mem_of_odd_of_mem_sup hR2 hRK x.2 (by decide) hx3
   by_contra hp3
   have hcop : Nat.Coprime p (orderOf (x : G)) := by
     rw [hxo]
@@ -138,7 +139,7 @@ theorem eq_three_F4 (h1227 : U3.Stmt13_2_2_7_F4) (hhat : ¬ IsHatA6 L) (hB : ¬ 
     exact (pCoreOf 2 K).pow_mem (hexp _ hxK) m
   obtain ⟨b, hb⟩ := pCoreOf_isPGroup 2 K ⟨_, hxO⟩
   have hxb : (x : G) ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  have h1 := A6L19.eq_one_of_odd_of_two (by decide : Odd 3) hx3 hxb
+  have h1 := eq_one_of_odd_of_two (by decide : Odd 3) hx3 hxb
   rw [h1, orderOf_one] at hxo
   exact absurd hxo (by norm_num)
 

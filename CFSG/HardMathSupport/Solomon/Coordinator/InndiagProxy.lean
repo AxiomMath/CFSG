@@ -14,7 +14,7 @@ open CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysis.ComponentInitial
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs
 
 export CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived commutator_le_innAutDerived
-  map_mem_commutator_mulAut innerAut_le_commutator_of_perfect innAutDerived_eq_commutator_of_perfect
+  innerAut_le_commutator_of_perfect innAutDerived_eq_commutator_of_perfect
   map_commutator_mulAut_congr map_innAutDerived_congr mem_innAutDerived_congr)
 
 theorem innerAut_le_innAutDerived (Y : Type*) [Group Y] : innerAut Y ≤ innAutDerived Y :=

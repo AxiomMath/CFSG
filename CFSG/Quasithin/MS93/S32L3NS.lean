@@ -16,17 +16,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem map_commV_eq {V : Type*} [CommGroup V] {K : Subgroup (MulAut V)} {σ : MulAut V}
-    (hσ : σ ∈ Subgroup.normalizer (K : Set (MulAut V))) :
-    (commV K).map σ.toMonoidHom = commV K := by
-  apply le_antisymm
-  · rintro _ ⟨v, hv, rfl⟩
-    exact B15P4.map_commV_mem hσ v hv
-  · intro v hv
-    refine ⟨σ⁻¹ v, B15P4.map_commV_mem (Subgroup.inv_mem _ hσ) v hv, ?_⟩
-    show σ (σ⁻¹ v) = v
-    rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
-
 theorem autI_T_ne_bot (h : PUHyp M T L) : autI h.isElemAbelian_Xq T ≠ ⊥ := by
   intro hb
   have hT : T ≤ Subgroup.centralizer (Xq M : Set G) :=
@@ -37,7 +26,7 @@ theorem autI_T_ne_bot (h : PUHyp M T L) : autI h.isElemAbelian_Xq T ≠ ⊥ := b
     rw [Subgroup.mem_centralizer_iff]
     intro t ht
     exact (Subgroup.mem_centralizer_iff.mp (hT ht) x hx).symm
-  exact h.noChar _ (PU.omegaOneCenterOf_le T) (PU.omegaOneCenterOf_ne_bot h.isPGroup h.ne_bot)
+  exact h.noChar _ (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T) (PU.omegaOneCenterOf_ne_bot h.isPGroup h.ne_bot)
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T) (hΩ ▸ le_normalizer_Xq M)
 
 theorem s32PartL3NonSplit_of (h51 : AsB51) (hSQ : SQTKQuot)
@@ -169,7 +158,7 @@ theorem s32PartL3NonSplit_of (h51 : AsB51) (hSQ : SQTKQuot)
         rw [C124.toG, Subgroup.map_sup, ← C124.toG, ← C124.toG, toG_commV_Xq h, toG_fixV_Xq h,
           hXL, toG_top] at this
         exact this
-      obtain ⟨a, -, ha⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hne)
+      obtain ⟨a, -, ha⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hne)
       refine ⟨a, fun b => ?_⟩
       rcases FFC.sup_fixV_natural3 hKinv hKc D b (b * a) with hb | hba | hd
       · refine Or.inr ⟨hb, fun hba => ha ?_⟩

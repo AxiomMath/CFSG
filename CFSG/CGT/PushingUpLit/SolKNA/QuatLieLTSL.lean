@@ -42,10 +42,10 @@ public import CFSG.ClassicalInvolution.Q3.RankThreeBootstrap
 public import CFSG.ClassicalInvolution.Uniform.U3Datum
 public import CFSG.ClassicalInvolution.Uniform.UExact
 public import CFSG.ClassicalInvolution.Uniform.UThm2
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -74,13 +74,6 @@ theorem rootInv_ne_one (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 2 ≤ n) : rootInv F
   rw [h, orderOf_one] at this
   exact absurd this (by norm_num)
 
-theorem negBlock_zero_eq_diagonal (n : ℕ) :
-    negBlock F n 0 = Matrix.diagonal (fun a : Fin n => if a.val < 2 then (-1 : F) else 1) := by
-  rw [negBlock_eq_diagonal]
-  congr 1
-  funext a
-  simp
-
 @[expose] def swap4 : SL(4, F) :=
   ⟨!![0, 0, 1, 0; 0, 0, 0, 1; 1, 0, 0, 0; 0, 1, 0, 0], by
     simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]⟩
@@ -99,7 +92,7 @@ theorem swap4_inv : (swap4 : SL(4, F))⁻¹ = swap4 := inv_eq_of_mul_eq_one_righ
 theorem swap4_conj_negBlock :
     ((swap4 : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) * negBlock F 4 0 *
       ((swap4 : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = -negBlock F 4 0 := by
-  rw [negBlock_zero_eq_diagonal, coe_swap4]
+  rw [LTSU.negBlock_zero_eq, coe_swap4]
   ext i j
   fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_four] <;> simp
 
@@ -123,7 +116,7 @@ theorem swap4_center (hn : 2 ≤ 4) :
 
 theorem negBlockK_two_eq_neg {n : ℕ} (hn : 2 ≤ n) :
     negBlockK F n 2 (n - 2) = -negBlock F n 0 := by
-  rw [negBlockK_eq_diagonal, negBlock_zero_eq_diagonal, Matrix.diagonal_neg]
+  rw [negBlockK_eq_diagonal, LTSU.negBlock_zero_eq, Matrix.diagonal_neg]
   congr 1
   funext x
   have hx := x.isLt
@@ -136,7 +129,7 @@ theorem negBlockK_two_eq_neg {n : ℕ} (hn : 2 ≤ n) :
 theorem rank_negBlock_sub_one (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
     (negBlock F n 0 - 1).rank = 2 := by
   classical
-  rw [negBlock_zero_eq_diagonal, ← Matrix.diagonal_one, Matrix.diagonal_sub, Matrix.rank_diagonal]
+  rw [LTSU.negBlock_zero_eq, ← Matrix.diagonal_one, Matrix.diagonal_sub, Matrix.rank_diagonal]
   have hc : Fintype.card {j : Fin n // j.val < 2} = 2 := by
     rw [← Nat.card_eq_fintype_card]
     exact card_fin_val_lt hn
@@ -151,7 +144,7 @@ theorem rank_negBlock_sub_one (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
 theorem rank_neg_negBlock_sub_one (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
     (-negBlock F n 0 - 1).rank = n - 2 := by
   classical
-  rw [negBlock_zero_eq_diagonal, Matrix.diagonal_neg, ← Matrix.diagonal_one, Matrix.diagonal_sub,
+  rw [LTSU.negBlock_zero_eq, Matrix.diagonal_neg, ← Matrix.diagonal_one, Matrix.diagonal_sub,
     Matrix.rank_diagonal]
   have hc : Fintype.card {j : Fin n // 2 ≤ j.val} = n - 2 := by
     rw [← Nat.card_eq_fintype_card]
@@ -175,7 +168,7 @@ theorem false_of_conj_eq_neg (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 5 ≤ n) (a : 
     rw [Matrix.SpecialLinearGroup.det_coe]; exact isUnit_one
   have key : (a : Matrix (Fin n) (Fin n) F) * (negBlock F n 0 - 1) *
       ((a⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) = -negBlock F n 0 - 1 := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, h, Matrix.mul_one, coe_mul_coe_inv]
+    rw [Matrix.mul_sub, Matrix.sub_mul, h, Matrix.mul_one, sl_coe_mul_inv]
   have hr : (-negBlock F n 0 - 1).rank = (negBlock F n 0 - 1).rank := by
     rw [← key, Matrix.rank_mul_eq_left_of_isUnit_det _ _ hdet',
       Matrix.rank_mul_eq_right_of_isUnit_det _ _ hdet]
@@ -213,8 +206,8 @@ theorem conj_rootInv_eq_smul {n : ℕ} (hn : 2 ≤ n) {a : SL(n, F)}
             ((a⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) := by simp only [Matrix.mul_assoc]
       _ = (a : Matrix (Fin n) (Fin n) F) * (negBlock F n 0 * negBlock F n 0) *
             ((a⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) := by
-          rw [coe_inv_mul_coe, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [hD, Matrix.mul_one, coe_mul_coe_inv]
+          rw [sl_coe_inv_mul, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [hD, Matrix.mul_one, sl_coe_mul_inv]
   rw [h1, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hD] at h2
   have h3 := congrFun (congrFun h2 ⟨0, by omega⟩) ⟨0, by omega⟩
   simpa using h3
@@ -280,7 +273,7 @@ theorem component_ge5 {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 5 ≤ n)
               ((a⁻¹ : SL(n, F₃)) : Matrix (Fin n) (Fin n) F₃) *
                 (a : Matrix (Fin n) (Fin n) F₃) := by
               rw [Matrix.mul_assoc _ ((a⁻¹ : SL(n, F₃)) : Matrix (Fin n) (Fin n) F₃),
-                coe_inv_mul_coe, Matrix.mul_one]
+                sl_coe_inv_mul, Matrix.mul_one]
           _ = negBlock F₃ n 0 * a := by rw [hr]
       rw [hE₀] at hy ⊢
       exact conj_mem_longRootGroup_of_commute hcomm hy

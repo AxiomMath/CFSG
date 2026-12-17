@@ -56,7 +56,7 @@ theorem ggPCoreOf_normalizer_map_subtype (H : Subgroup G) (R' : Subgroup H) :
     rw [Subgroup.comap_normalizer_eq_of_le_range (f := H.subtype) hle,
       Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
   rw [hN, GGRootNorm.pCoreOf_subgroupOf (H := H ⊓ M) (K := H) inf_le_left]
-  exact Subgroup.map_subgroupOf_eq_of_le ((GGRootNorm.pCoreOf_le (H ⊓ M)).trans inf_le_left)
+  exact Subgroup.map_subgroupOf_eq_of_le ((RCKC1.rckGL1_pCoreOf_le (H ⊓ M)).trans inf_le_left)
 
 theorem ggCenter_map_map_of_injective {E : Type*} [Group E] (ι : E →* G)
     (hι : Function.Injective ι) (Q' : Subgroup E) :

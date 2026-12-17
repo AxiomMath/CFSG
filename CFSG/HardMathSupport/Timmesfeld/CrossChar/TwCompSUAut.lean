@@ -281,3 +281,79 @@ end IsSLFrame
 end Frame
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open scoped MatrixGroups
+
+public theorem frame_weyl_perm {τ : Tag} {L : Type} [Field L] {ν : ℕ}
+    {ψ : SL(ν, L) →* ModGL τ L} {σ : Fin ν → Fin ν → Fin τ.rank → ℤ}
+    (hψ : IsSLFrame ψ σ) {κ : ℤ} (hκ : κ ≠ 0)
+    (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ)
+    {w : WeylGroup τ}
+    (hw : w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ frameRoots σ, s = rootReflection γ}) :
+    ∃ π' : Equiv.Perm (Fin ν), ∀ a b, a ≠ b → w • σ a b = σ (π' a) (π' b) := by
+  classical
+  refine Subgroup.closure_induction
+    (p := fun w _ => ∃ π' : Equiv.Perm (Fin ν), ∀ a b, a ≠ b → w • σ a b = σ (π' a) (π' b))
+    ?_ ?_ ?_ ?_ hw
+  · intro x hx
+    obtain ⟨γ, hγ, rfl⟩ := hx
+    obtain ⟨x', y', hx'y', rfl⟩ := hγ
+    exact ⟨Equiv.swap x' y', fun c d _ => hψ.rootReflection_smul hκ hnorm hx'y' c d⟩
+  · exact ⟨1, fun a b _ => by simp⟩
+  · intro x y hx hy hpx hpy
+    obtain ⟨πx, hπx⟩ := hpx
+    obtain ⟨πy, hπy⟩ := hpy
+    refine ⟨πx * πy, fun a b hab => ?_⟩
+    rw [mul_smul, hπy a b hab, hπx (πy a) (πy b) (πy.injective.ne hab)]
+    simp only [Equiv.Perm.mul_apply]
+  · intro x hx hpx
+    obtain ⟨π, hπ⟩ := hpx
+    refine ⟨π.symm, fun c d hcd => ?_⟩
+    have h := hπ (π.symm c) (π.symm d) (π.symm.injective.ne hcd)
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
+    have h3 := congrArg (fun z => x⁻¹ • z) h
+    rw [inv_smul_smul] at h3
+    exact h3.symm
+
+end CFSG.Assembly
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open scoped MatrixGroups
+
+public lemma u3main_frameRoots_ncard
+    {τ : Tag} {L : Type} [Field L] {ν : ℕ} {ψ : SL(ν, L) →* ModGL τ L}
+    {σ : Fin ν → Fin ν → Fin τ.rank → ℤ} (hψ : IsSLFrame ψ σ) {κ : ℤ} (hκ : κ ≠ 0)
+    (hnorm : ∀ a b, a ≠ b → CFSG.LieType.Steinberg.Adjoint.iform (σ a b) (σ a b) = 2 * κ) :
+    (frameRoots σ).ncard = ν * (ν - 1) := by
+  have hinj : Set.InjOn (fun q : Fin ν × Fin ν => σ q.1 q.2) {q | q.1 ≠ q.2} := by
+    rintro ⟨x, y⟩ hxy ⟨u, v⟩ huv h
+    simp only [Set.mem_ofPred_eq] at hxy huv
+    obtain ⟨rfl, rfl⟩ := hψ.eq_of_eq hκ hnorm hxy huv h
+    rfl
+  have himg : frameRoots σ = (fun q : Fin ν × Fin ν => σ q.1 q.2) '' {q | q.1 ≠ q.2} := by
+    ext r
+    constructor
+    · rintro ⟨x, y, hxy, rfl⟩
+      exact ⟨(x, y), hxy, rfl⟩
+    · rintro ⟨⟨x, y⟩, hxy, rfl⟩
+      exact ⟨x, y, hxy, rfl⟩
+  rw [himg, hinj.ncard_image]
+  have hoff : ({q : Fin ν × Fin ν | q.1 ≠ q.2} : Set (Fin ν × Fin ν)) =
+      ↑(Finset.univ.offDiag : Finset (Fin ν × Fin ν)) := by
+    ext q
+    simp
+  rw [hoff, Set.ncard_coe_finset, Finset.offDiag_card, Finset.card_univ, Fintype.card_fin,
+    Nat.mul_sub_left_distrib, mul_one]
+
+end CFSG.StandardType

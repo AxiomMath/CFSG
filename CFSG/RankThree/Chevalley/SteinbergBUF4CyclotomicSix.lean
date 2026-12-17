@@ -102,9 +102,9 @@ theorem even_F4_cyclotomic_six_nonregular_derived_centralizer {f : ℕ} (hf : 1 
       (u * f4PhiSix * u⁻¹) hv U hU Γ₁ D R hΓ₁ch hDeq hR
   have hxΓ : x ∈ Γ := (hT₀ ▸ hx).2
   have hhK₆ : h ∈ (adjointGroup .F4 K₆).map (baseChangeGL (algebraMap K₆ Ω)) :=
-    ⟨_, canonicalRep_mem_adjointGroup _ K₆ u, by rw [hh]; exact baseChangeGL_canonicalRep _ u⟩
+    ⟨_, canonicalRep_mem_adjointGroup _ K₆ u, by rw [hh]; exact HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq _ u⟩
   have ha₆ : baseChangeGL (algebraMap K₃ K₆) a ∈ adjointGroup .F4 K₆ :=
-    EvenF4QPlus.subsystemGroup_le_adjointGroup' _ (baseChangeGL_mem_subsystemGroup _ ha)
+    subsystemGroup_le_adjointGroup_of_any _ (baseChangeGL_mem_subsystemGroup _ ha)
   have hSD : ∀ s ∈ ((Matrix.SpecialLinearGroup.map (algebraMap K K₆)).range.map
       (conjSL (Matrix.GeneralLinearGroup.map (algebraMap K₂ K₆) P))).map
         (rootSL2 .F4 K₆ (Pi.single κ.i 1)),

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Off
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Map
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupSwapSp4Basic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -22,7 +23,7 @@ private theorem map_sp4C_of_map_eq {x : Q} {P : Subgroup Q}
   have hpco : (pCoreOf 2 (perfectCore P₀)).map (MulAut.conj x).toMonoidHom =
       pCoreOf 2 (perfectCore P) := by
     rw [← hperf]
-    exact (CFSG.Quasithin.Lie2Parabolic.pCoreOf_map_of_injective _
+    exact (ASVolI.burnsideB46_pCoreOf_map _
       (MulAut.conj x).injective (perfectCore P₀)).symm
   rw [map_sp4C (MulAut.conj x).toMonoidHom (MulAut.conj x).injective, hx0, hpco]
 
@@ -32,11 +33,6 @@ private theorem conj_mem_sp4C {x : Q} {P : Subgroup Q}
     x * y * x⁻¹ ∈ sp4C P (pCoreOf 2 (perfectCore P)) := by
   rw [← map_sp4C_of_map_eq hx0, ← MulAut.conj_apply]
   exact Subgroup.mem_map_of_mem _ hy
-
-omit [Finite F] in
-private theorem eq_zero_of_eq_mul_self {c y : F} (hc : c ≠ 1) (hy : y = c * y) : y = 0 := by
-  have h : (c - 1) * y = 0 := by rw [sub_mul, one_mul, ← hy, sub_self]
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hc)
 
 omit [Finite Q] [Finite F] in
 private theorem card_eq_one_of_stab_sigma_one {B : Subgroup Q} {a₁ a₂ t₂ : F}
@@ -49,10 +45,10 @@ private theorem card_eq_one_of_stab_sigma_one {B : Subgroup Q} {a₁ a₂ t₂ :
   have hzero : ∀ b : ↥B, x b = 0 := by
     intro b
     rcases hne with h1 | h2
-    · have hx1 : (x b).1 = 0 := eq_zero_of_eq_mul_self h1 (ha1 b)
+    · have hx1 : (x b).1 = 0 := eq_zero_of_eq_mul_of_ne_one h1 (ha1 b)
       refine Prod.ext hx1 ?_
       rw [ht2 b, hx1, map_zero, mul_zero, Prod.snd_zero]
-    · have hx2 : (x b).2 = 0 := eq_zero_of_eq_mul_self h2 (ha2 b)
+    · have hx2 : (x b).2 = 0 := eq_zero_of_eq_mul_of_ne_one h2 (ha2 b)
       have hx1 : (x b).1 = 0 := by
         have h0 : t₂ * τ (x b).1 = 0 := by rw [← ht2 b, hx2]
         exact τ.injective (by rw [(mul_eq_zero.mp h0).resolve_left ht₂, map_zero])

@@ -105,11 +105,11 @@ theorem a7_exists_mem_or_of_index_two {K : Type*} [Group K] {H : Subgroup K} (h2
 theorem a7ModuleStepB : A7ModuleStepB := by
   intro G _ _ L S V₁ α β hshort hstr hSL hUS u hV1S hidx s hs σ hact hσ hV
   by_contra hnot
-  obtain ⟨v, hvV, hvB⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨v, hvV, hvB⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨b, hbB, hvb⟩ : ∃ b ∈ a7BSub S L (u : G), v = b * s := (hV v hvV).resolve_left hvB
   have hUab : ∀ x ∈ blockU L, ∀ y ∈ blockU L, x * y = y * x := fun x hx y hy =>
-    C1.blockU_comm hshort x hx y (C1.blockU_le_blockQ hshort hy)
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le L)
+    C1.blockU_comm hshort x hx y (H13.Ch4.G2Ru.blockU_le_blockQ hshort hy)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self L)
   have hBU : ∀ x ∈ blockU L, x * b = b * x := by
     have hle : a7BSub S L (u : G) ≤ Subgroup.centralizer (blockU L : Set G) := by
       refine sup_le (fun c hc => ?_) ?_

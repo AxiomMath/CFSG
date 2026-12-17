@@ -5,15 +5,11 @@ import CFSG.GroupTheory.ThreeTranspositions.SingleClass
 import CFSG.GroupTheory.ThreeTranspositions.DerivedSimple
 import CFSG.GroupTheory.ThreeTranspositions.ClassifyEnd
 import CFSG.GroupTheory.ThreeTranspositions.IndexEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.GroupTheory.ThreeTranspositions
-
-private theorem mem_normalClosure_of_isConj {Q : Type} [Group Q] {t a : Q} (ha : IsConj t a) :
-    a ∈ Subgroup.normalClosure ({t} : Set Q) :=
-  Subgroup.conjugatesOfSet_subset_normalClosure
-    (Group.mem_conjugatesOfSet_iff.mpr ⟨t, rfl, ha⟩)
 
 theorem noThreeTranspositionClass : NoThreeTranspositionClass := by
   intro Q _ _ Y t hO hX hY hS ht2 ht1

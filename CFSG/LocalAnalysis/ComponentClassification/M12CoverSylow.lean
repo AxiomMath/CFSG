@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -384,8 +385,6 @@ theorem elt_surjective (s : S) : ∃ x, x < 64 ∧ elt x = s := by
   obtain ⟨x, hx, h⟩ := exists_elt s.2
   exact ⟨x, hx, Subtype.ext h⟩
 
-theorem zmod_two_add_self (v : ZMod 2) : v + v = 0 := by grind
-
 section Tree
 
 variable (g : S → S → ZMod 2)
@@ -401,7 +400,7 @@ theorem eval_xor (m m' : ℕ) : eval g (m ^^^ m') = eval g m + eval g m' := by
   rw [eval, eval, eval, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Nat.testBit_xor]
-  cases m.testBit k <;> cases m'.testBit k <;> simp [zmod_two_add_self]
+  cases m.testBit k <;> cases m'.testBit k <;> simp [two_add_self]
 
 theorem eval_two_pow {j : ℕ} (hj : j < 192) : eval g (2 ^ j) = val g j := by
   simp only [eval, Nat.testBit_two_pow, decide_eq_true_eq]
@@ -623,8 +622,8 @@ theorem card_subgroupOf_S : Nat.card (S.subgroupOf NativeSporadic.M12) = 64 := b
 
 theorem factorization_card_M12 : (Nat.card NativeSporadic.M12).factorization 2 = 6 := by
   rw [card_M12, show (95040 : ℕ) = 2 ^ 6 * 1485 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 1485)]
   rfl
 
@@ -657,7 +656,7 @@ theorem exists_coboundary (f : S → S → ZMod 2) (hl : ∀ b, f 1 b = 0) (hr :
   have μ_one : μ 1 = 0 := by rw [← elt_zero, μ_elt 0 (by norm_num), lam_zero]
   refine ⟨μ, fun a b => ?_⟩
   have key := eq_zero_of_tree (g := fun a b => f a b + μ a + μ b + μ (a * b))
-    (fun b => by simp [hl, μ_one, zmod_two_add_self])
+    (fun b => by simp [hl, μ_one, two_add_self])
     (fun a b c => by
       have := hc a b c
       rw [mul_assoc]

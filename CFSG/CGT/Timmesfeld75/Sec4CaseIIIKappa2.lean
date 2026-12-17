@@ -37,12 +37,12 @@ theorem Sec4Hyp.false_of_kappa (h : Sec4Hyp T T₁ a T₂)
   have hcT₁ : Nat.card T₁ = Nat.card (normIn T₁ T) * 2 := by
     have h1 : Nat.card T₁ = Nat.card T := by
       obtain ⟨x, hx⟩ := h.pair.conj
-      rw [hx, card_conjSubgroup]
+      rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     rw [h1, h.card_normIn₁, hcT]
   have hcT₂ : Nat.card T₂ = Nat.card (normIn T₂ T) * 2 := by
     have h1 : Nat.card T₂ = Nat.card T := by
       obtain ⟨x, hx⟩ := h.conj
-      rw [hx, card_conjSubgroup]
+      rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     rw [h1, h.card_normIn₂_eq hB, hcT]
   have hU₁ := comm_mem_normIn_of_index_two hκT hκT₁ hcT
   have hV₁ := conj_mem_normIn_of_mem hκT hκT₁
@@ -97,8 +97,8 @@ theorem Sec4Hyp.false_of_kappa (h : Sec4Hyp T T₁ a T₂)
     rwa [hconst₁ _ ha₁m _ hℓ₁m ha₁κ hℓ₁κ] at this
   have R9 : t₂ * ⁅κ, a'⁆ * t₂⁻¹ = ⁅κ, a'⁆ :=
     mul_inv_eq_iff_eq_mul.2 (elemAbelian_mul_comm h.isWC₂.1 ht₂ (normIn_le T₂ T hu₂L))
-  have hz := z_fixes_a (elemAbelian_mul_self hNab (normIn_le_sec4N_left huκL))
-    (elemAbelian_mul_self hNab (normIn_le_sec4N_mid hu₁L))
+  have hz := z_fixes_a (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab (normIn_le_sec4N_left huκL))
+    (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab (normIn_le_sec4N_mid hu₁L))
     (elemAbelian_mul_comm hNab (normIn_le_sec4N_left huκL) (normIn_le_sec4N_mid hu₁L)) R1 R3 R4
     R6 R9
   have h1 := h.fixed_eq_one ht ht₁ ht₁L ht₂ ht₂L hu₂L hz

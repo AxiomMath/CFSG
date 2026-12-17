@@ -31,6 +31,7 @@ theorem coord_cubeBasis (I J : Set.powersetCard (Fin 6) 3) :
     coord K (cubeBasis K I) J = if I = J then 1 else 0 := by
   unfold coord
   rw [Module.Basis.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem replSet_eq_iff {a b : Fin 6} {I J : Set.powersetCard (Fin 6) 3}
     (hb : b ∈ I.val) (ha : a ∉ I.val) (haJ : a ∈ J.val) (hbJ : b ∉ J.val) :
@@ -199,5 +200,25 @@ theorem coord_ιMulti_e_sorted {i j k : Fin 6} (hij : i < j) (hjk : j < k)
     apply hr
     rw [← heq]
     exact CFSG.LieType.Chevalley.ExteriorCube.enum_mem J s
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {K : Type} [Field K]
+
+public theorem schur6_eq_smul (ξ : Cube K) (I : Set.powersetCard (Fin 6) 3)
+    (h : ∀ J : Set.powersetCard (Fin 6) 3, J ≠ I → coord K ξ J = 0) :
+    ξ = coord K ξ I • cubeBasis K I := by
+  apply (cubeBasis K).repr.injective
+  refine Finsupp.ext fun J => ?_
+  show coord K ξ J = coord K (coord K ξ I • cubeBasis K I) J
+  rw [coord_smul, coord_cubeBasis]
+  by_cases hJ : I = J
+  · subst hJ
+    simp
+  · rw [ite_eq_right hJ, mul_zero]
+    exact h J (fun h' => hJ h'.symm)
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78SwapBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalGrowth
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAAlternatingSmallDegree
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,21 +16,12 @@ open CFSG Subgroup CFSG.GH74.GLS
 
 variable {X : Type} [Group X]
 
-theorem le_pRank_of_elementaryAbelian {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H]
-    {E : Subgroup H} (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 theorem three_le_pRank_of_coreQuotient {J : Type*} [Group J] [Finite J] {n : ℕ} (hn : 8 ≤ n)
     (e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)) : 3 ≤ CFSG.pRank 2 J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨E, hE, hEc⟩ := UnbalancedGS.AlternatingModel.exists_elementaryAbelian_eight hn
   have h1 : 3 ≤ CFSG.pRank 2 (alternatingGroup (Fin n)) :=
-    le_pRank_of_elementaryAbelian one_lt_two hE hEc
+    RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hE hEc
   have h2 : CFSG.pRank 2 (J ⧸ pPrimeCore 2 J) = CFSG.pRank 2 (alternatingGroup (Fin n)) := by
     rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
     exact SectionRank.pRank_top_eq_of_mulEquiv one_lt_two e
@@ -68,7 +61,7 @@ theorem isPLocal_centralizer_of_orderOf_eq_two {G : Type*} [Group G] {y : G}
         exact zpow_mem_zpowers y k
     · intro hg
       have hmem : g * y * g⁻¹ ∈ zpowers y := (hg y).mp (mem_zpowers y)
-      rcases UnbalancedGS.SmallReeExclusion.eq_one_or_eq_of_mem_zpowers hyy hmem with h | h
+      rcases mem_zpowers_involution hyy hmem with h | h
       · exfalso
         have : y = 1 := by
           calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
@@ -117,7 +110,7 @@ theorem oPrimeResidualOf_core_sup_eq [Finite X] {C J : Subgroup X} (hJC : J ≤ 
     have hYN : Y ≤ normalizer (J : Set X) := sup_le hON le_normalizer
     let := Subgroup.normal_subgroupOf_of_le_normalizer hYN
     set N := J.subgroupOf Y with hN
-    have hcard := card_sup_mul_card_inf' hON
+    have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hON
     have hNcard : Nat.card N = Nat.card J :=
       Nat.card_congr (subgroupOfEquivOfLe hJY).toEquiv
     have hYcard := Subgroup.card_eq_card_quotient_mul_card_subgroup N
@@ -176,7 +169,7 @@ theorem mem_solomonFamily_of_isAltTwoComponent [Finite X] {t : X} {J : Subgroup 
     apply le_antisymm
     · exact sSup_le fun K hK => hK.1
     · exact le_sSup ⟨le_rfl, CatalogueBPrimeJoin.pComponent_subgroupOf_of_le le_rfl hJC hJ⟩
-  refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hJC hJ, zpowers t, ?_, ?_, ?_, ?_⟩
+  refine ⟨Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ, zpowers t, ?_, ?_, ?_, ?_⟩
   · intro h
     rw [zpowers_eq_bot] at h
     rw [h, orderOf_one] at ht
@@ -214,7 +207,7 @@ theorem isSolomonMember_of_isAltTwoComponent [Finite X] {t : X} {J : Subgroup X}
   have hCT : centralizer ((zpowers t : Subgroup X) : Set X) = C := by
     rw [zpowers_eq_closure, centralizer_closure]
   have hJinf : J ⊓ C = J := inf_eq_left.mpr hJC
-  refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hJC hJ, zpowers t, ?_, ?_, ?_, ?_⟩
+  refine ⟨Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ, zpowers t, ?_, ?_, ?_, ?_⟩
   · intro h
     rw [zpowers_eq_bot] at h
     rw [h, orderOf_one] at ht
@@ -228,3 +221,23 @@ theorem isSolomonMember_of_isAltTwoComponent [Finite X] {t : X} {J : Subgroup X}
     exact ⟨hJC, hJ⟩
 
 end CFSG.ComponentClassification.Sol78
+
+end
+
+namespace CFSG.ComponentClassification.Sol76.RankOneClass
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FooteLit
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ComponentClassification.Sol76T13.exists_orderOf_eq_two_of_isTwoComponentIn {K H : Subgroup G} (hK : IsTwoComponentIn K H) :
+    ∃ b ∈ K, orderOf b = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h2 : 2 ∣ Nat.card K := by
+    by_contra h
+    exact UnbalancedCorr.not_le_of_isPComponent_of_coprime hK.1 hK.2
+      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr h) le_rfl
+  obtain ⟨⟨b, hbK⟩, hb⟩ := exists_prime_orderOf_dvd_card' 2 h2
+  exact ⟨b, hbK, by rwa [Subgroup.orderOf_mk] at hb⟩
+
+end CFSG.ComponentClassification.Sol76.RankOneClass

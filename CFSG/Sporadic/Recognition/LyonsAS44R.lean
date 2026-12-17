@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAS44Frattini
 public import CFSG.Sporadic.Recognition.LyonsAS44Act
 public import CFSG.Sporadic.Recognition.LyonsAS44Q8
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -92,14 +93,14 @@ omit [Finite G] D F in
 theorem eq_x₁_or_inv_of_proj_eq_one {w : G} (hwM : w ∈ centralizer ({(x₁ : G)} : Set G))
     (hwc : IsConj (x₁ : G) w) (h1 : projQ (x₁ : G) ⟨w, hwM⟩ = 1) :
     w = (x₁ : G) ∨ w = (x₁ : G)⁻¹ := by
-  have hx3G := x₁_pow_three S
+  have hx3G := Ly0.x₁_pow_three S
   have hker : (⟨w, hwM⟩ : ↥(centralizer ({(x₁ : G)} : Set G))) ∈ (projQ (x₁ : G)).ker := h1
   rw [ker_projQ] at hker
   obtain ⟨j, hj⟩ := mem_zpowers_iff.1 hker
   have hwj : w = (x₁ : G) ^ j := by
     have := congrArg Subtype.val hj
     simpa using this.symm
-  rcases zpow_cases hx3G j with h | h | h
+  rcases zpow_eq_of_pow_three hx3G j with h | h | h
   · exfalso
     rw [hwj, h] at hwc
     have h1' : (x₁ : G) = 1 := isConj_one_left.1 hwc
@@ -262,14 +263,14 @@ theorem RG_commutator_eq :
     have hx₁E : (x₁ : G) ∈ EE (x₁ : G) (x₂ : G) := subset_closure (by simp)
     have hx₂E : (x₂ : G) ∈ EE (x₁ : G) (x₂ : G) := subset_closure (by simp)
     have hbN : (b : G) ∈ normalizer (EE (x₁ : G) (x₂ : G) : Set G) := by
-      refine mem_normalizer_closure (S := ({(x₁ : G), (x₂ : G)} : Set G)) ?_
+      refine GroupTheory.mem_normalizer_closure (s := ({(x₁ : G), (x₂ : G)} : Set G)) ?_
       intro g hg
       have hg' : g = (x₁ : G) ∨ g = (x₂ : G) := by simpa using hg
       rcases hg' with rfl | rfl
       · rw [hb1G]; exact hx₁E
       · rw [hb2G]; exact Subgroup.inv_mem _ hx₂E
     have hsN : (s₀ : G) ∈ normalizer (EE (x₁ : G) (x₂ : G) : Set G) := by
-      refine mem_normalizer_closure (S := ({(x₁ : G), (x₂ : G)} : Set G)) ?_
+      refine GroupTheory.mem_normalizer_closure (s := ({(x₁ : G), (x₂ : G)} : Set G)) ?_
       intro g hg
       have hg' : g = (x₁ : G) ∨ g = (x₂ : G) := by simpa using hg
       rcases hg' with rfl | rfl

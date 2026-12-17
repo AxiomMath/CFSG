@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Late.Glue
 import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG CFSG.RankThree.PartTwo
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E V : Subgroup G} (hV : CFSG.Assembly.IsElemAbelian p V)
-    (hEV : E ≤ V) : CFSG.Assembly.IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hV hEV
-
-theorem exists_elemAbelian_le_of_le_pRank_three {X : Subgroup G} {k : ℕ}
-    (hk : k ≤ CFSG.Open.pRank 3 X) :
-    ∃ E : Subgroup G, E ≤ X ∧ CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E₀, hE₀X, hE₀, hcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) X
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := E₀) 3 (n := k)
-    (by rw [hcard]; exact pow_dvd_pow 3 hk)
-  refine ⟨K.map E₀.subtype, (Subgroup.map_subtype_le K).trans hE₀X, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_⟩
-  · rintro ⟨_, ⟨x, -, rfl⟩⟩ ⟨_, ⟨y, -, rfl⟩⟩
-    apply Subtype.ext
-    change (x : G) * y = y * x
-    exact congrArg Subtype.val (hE₀.1.is_comm.comm x y)
-  · rintro _ ⟨x, -, rfl⟩
-    exact hE₀.2 x x.2
-  · rw [Subgroup.card_map_of_injective E₀.subtype_injective, hK]
 
 theorem two_le_pRank_of_elemAbelian {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E)
     (h9 : 9 ≤ Nat.card E) : 2 ≤ CFSG.Open.pRank 3 E := by
@@ -68,7 +49,7 @@ theorem isE27_sup_zpowers {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E
         exact Subgroup.mem_zpowers x
       exact hx (Subgroup.mem_inf.mp hxEZ).1
   have hcard : Nat.card (E ⊔ Subgroup.zpowers x : Subgroup G) = 27 := by
-    rw [CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj, hE9, hZ3]
+    rw [inv_card_sup hle hdisj, hE9, hZ3]
   have hEE : E ≤ Subgroup.centralizer (E : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hE.1
   have hZZ : Subgroup.zpowers x ≤ Subgroup.centralizer (Subgroup.zpowers x : Set G) :=
@@ -176,13 +157,13 @@ theorem centralizer_le_of_conditions {P M U : Subgroup G} (hP : IsPGroup 3 P) (h
       _ ≤ M := hC1 V hV hVM
   have hUM : U ≤ M := hUP.trans hPM
   have hWP : U ⊔ (P ⊓ Subgroup.centralizer (U : Set G)) ≤ P := sup_le hUP inf_le_left
-  obtain ⟨V, hVW, hV, hV27⟩ := exists_elemAbelian_le_of_le_pRank_three (k := 3) hW3
+  obtain ⟨V, hVW, hV, hV27⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem (n := 3) hW3
   have hVE : IsE27 V := ⟨hV, by rw [hV27]; norm_num⟩
   by_cases h1 : 2 < CFSG.Open.pRank 3 U
-  · obtain ⟨V₀, hV₀U, hV₀, hV₀27⟩ := exists_elemAbelian_le_of_le_pRank_three (k := 3) h1
+  · obtain ⟨V₀, hV₀U, hV₀, hV₀27⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem (n := 3) h1
     have hV₀E : IsE27 V₀ := ⟨hV₀, by rw [hV₀27]; norm_num⟩
     exact ⟨V₀, V₀, hV₀U, by rw [hV₀E.pRank_eq]; norm_num, le_rfl, hV₀E, hV₀U.trans hUM⟩
-  obtain ⟨E₁, hE₁U, hE₁, hE₁9⟩ := exists_elemAbelian_le_of_le_pRank_three (k := 2) hU2
+  obtain ⟨E₁, hE₁U, hE₁, hE₁9⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem (n := 2) hU2
   have hE₁r : 2 ≤ CFSG.Open.pRank 3 E₁ := two_le_pRank_of_elemAbelian hE₁ (by rw [hE₁9]; norm_num)
   by_cases h2 : ∃ E₀ : Subgroup G, E₀ ≤ U ⊓ Subgroup.centralizer (U : Set G) ∧
       CFSG.Assembly.IsElemAbelian 3 E₀ ∧ Nat.card E₀ = 9
@@ -223,12 +204,12 @@ theorem centralizer_le_of_conditions {P M U : Subgroup G} (hP : IsPGroup 3 P) (h
     obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := F) 3 (n := 2)
       (by rw [hk]; exact pow_dvd_pow 3 hk2)
     refine h2 (K.map F.subtype) ((Subgroup.map_subtype_le K).trans hFZ)
-      (isElemAbelian_of_le hF (Subgroup.map_subtype_le K)) ?_
+      (Sec5.isElemAbelian_of_le hF (Subgroup.map_subtype_le K)) ?_
     rw [Subgroup.card_map_of_injective F.subtype_injective, hK]
     norm_num
   have hcard := card_le_three_mul_card_inf inf_le_right hcyc hVW hV
   rw [hV27] at hcard
-  refine ⟨V ⊓ U, V, inf_le_right, two_le_pRank_of_elemAbelian (isElemAbelian_of_le hV inf_le_left)
+  refine ⟨V ⊓ U, V, inf_le_right, two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hV inf_le_left)
     (by omega), inf_le_left, hVE, hVW.trans (hWP.trans hPM)⟩
 
 theorem gammaZeroLemma : GammaZeroLemma G := by
@@ -236,7 +217,7 @@ theorem gammaZeroLemma : GammaZeroLemma G := by
   rw [gammaZero_le_iff]
   intro U hUP hU2 hW3 g hg
   have hCM := centralizer_le_of_conditions hP hPM hUP hC1 hU2 hW3
-  obtain ⟨V, hVW, hV, hV27⟩ := exists_elemAbelian_le_of_le_pRank_three (k := 3) hW3
+  obtain ⟨V, hVW, hV, hV27⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem (n := 3) hW3
   have hVE : IsE27 V := ⟨hV, by rw [hV27]; norm_num⟩
   have hWP : U ⊔ (P ⊓ Subgroup.centralizer (U : Set G)) ≤ P := sup_le hUP inf_le_left
   refine hC2 V g hVE (hVW.trans (hWP.trans hPM)) ?_

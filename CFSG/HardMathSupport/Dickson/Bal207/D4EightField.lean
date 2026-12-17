@@ -80,7 +80,7 @@ theorem d4Eight_field_comps {S : Type} [Group S] {F₀ : Type} [Field F₀] [Fin
     RingHom.mem_eqLocusField
   have SS := subfieldSetup_plus (semilinearFixedSubfield U.val.right) hσk Nat.prime_three
     (by norm_num) hord'' (by norm_num : 3 ≤ 4)
-  have he := congr_trans_eq_fieldAutT SS _ Θ β U hUκ g' hg'l hg'r hΘ
+  have he := LieComp.congr_trans_eq_fieldAutT SS _ Θ β U hUκ g' hg'l hg'r hΘ
   generalize (coordinatePlusWitnessEquiv F₀ e₀).trans Θ = φ at he
   obtain ⟨hl, hc⟩ := fieldAutT_layer_and_eq SS (by norm_num : 0 < 2 * 4)
   rw [← he] at hl hc

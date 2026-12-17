@@ -3,6 +3,7 @@ module
 import CFSG.Quasithin.MS93.Sec2Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.MS93.Sec2Geo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -51,10 +52,6 @@ theorem isElemAbelian_zv (h : Hyp20 X) (hb : 0 < critDist X) (μ : Vtx X) :
   · rw [zv_of_isMVtx X hμ]; exact isElemAbelian_zm X h hb hμ
   · rw [zv_of_not_isMVtx X hμ]; exact isElemAbelian_xm X μ
 
-theorem zv_le_vi {δ ρ : Vtx X} {i : ℕ} (hd : X.treeGraph.dist δ ρ ≤ i) : Zv X ρ ≤ Vi X δ i :=
-  le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ {ρ : Vtx X | X.treeGraph.dist δ ρ ≤ i}) => Zv X ρ) ρ hd
-    le_rfl
-
 theorem vi_le_vi {δ δ' : Vtx X} {i j : ℕ} (hd : i + X.treeGraph.dist δ δ' ≤ j) :
     Vi X δ i ≤ Vi X δ' j := by
   refine iSup₂_le fun ρ hρ => zv_le_vi X ?_
@@ -89,7 +86,7 @@ theorem isElemAbelian_iSup {G : Type*} [Group G] {ι : Type*} (K : ι → Subgro
   have hcomm : ⨆ i, K i ≤ Subgroup.centralizer ((⨆ i, K i : Subgroup G) : Set G) := by
     refine iSup_le fun i => Subgroup.le_centralizer_iff.mpr (iSup_le fun j => ?_)
     exact Subgroup.le_centralizer_iff.mpr (hc i j)
-  refine ⟨isMulCommutative_subgroup_iff.mpr fun x hx y hy => (hcomm hx y hy).symm, ?_⟩
+  refine ⟨wsup_isMulCommutative_iff.mpr fun x hx y hy => (hcomm hx y hy).symm, ?_⟩
   intro x hx
   rw [Subgroup.iSup_eq_closure] at hx
   induction hx using Subgroup.closure_induction with

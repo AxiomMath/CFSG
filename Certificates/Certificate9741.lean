@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.PermCent.KGrpC3Sound
 import CFSG.Certificates.Kernel.PermCent.GoodCSound
 import CFSG.GH74.KGroups.L33
 import Certificates.Kernel.PermCent.K9741G
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,23 +19,13 @@ namespace C9741
 
 variable {M : Type*} [Group M] [DecidableEq M] {C C' : List M}
 
-omit [Group M] [DecidableEq M] in
-theorem listAll_congr (h : ∀ x, x ∈ C ↔ x ∈ C') (p : M → Bool) : C.all p = C'.all p := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact forall_congr' fun x => imp_congr_left (h x)
-
-omit [Group M] [DecidableEq M] in
-theorem listAny_congr (h : ∀ x, x ∈ C ↔ x ∈ C') (p : M → Bool) : C.any p = C'.any p := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-  exact exists_congr fun x => and_congr_left' (h x)
-
 theorem noOddB_congr (B : ℕ) (h : ∀ x, x ∈ C ↔ x ∈ C') : noOddB B C = noOddB B C' := by
-  simp only [noOddB, listAll_congr h, listAny_congr h]
+  simp only [noOddB, CFSG.all_congr_list h, CFSG.any_congr_list h]
 
 theorem pairsB_congr (t : M) (h : ∀ x, x ∈ C ↔ x ∈ C') : pairsB t C = pairsB t C' := by
   have hf : ∀ q : M → Bool, ∀ x, x ∈ C.filter q ↔ x ∈ C'.filter q := fun q x => by
     simp only [List.mem_filter, h]
-  simp only [pairsB, listAll_congr (hf _), listAll_congr h, listAny_congr h]
+  simp only [pairsB, CFSG.all_congr_list (hf _), CFSG.all_congr_list h, CFSG.any_congr_list h]
 
 theorem goodCheck_of_conj (B : ℕ) (L : List M) (H : Subgroup M) (hL : ∀ x, x ∈ L ↔ x ∈ H)
     (t0 : M) (hconj : ∀ t ∈ L, t * t = 1 → t ≠ 1 → ∃ g ∈ H, g * t0 * g⁻¹ = t)

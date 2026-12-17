@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RT
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RS
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,7 +26,7 @@ theorem not_dvd_relIndex_inf_of_normal {G : Type*} [Group G] [Finite G] {p : ℕ
   have h4 : N.relIndex (P ⊔ N) * (P ⊔ N).index = N.index := relIndex_mul_index le_sup_right
   have ha : N.relIndex (P ⊔ N) ≠ 0 := by
     intro h
-    have := relIndex_mul_card (le_sup_right : N ≤ P ⊔ N)
+    have := FeitThompson.relIndex_mul_natCard (le_sup_right : N ≤ P ⊔ N)
     rw [h, zero_mul] at this
     exact (Nat.card_pos (α := ↥(P ⊔ N))).ne' this.symm
   have hx : (P ⊓ N).relIndex N * (P ⊔ N).index = P.index := by
@@ -111,7 +116,7 @@ theorem two_mul_card_sup_sup {A B D : Subgroup (spinGroup (quadOdd 3 K))}
     (hA : A ≤ spinJ₁ K) (hB : B ≤ spinJ₂ K) (hD : D ≤ spinJ₃ K)
     (hz : spinZ K ∈ A) (ht : tSeven K ∈ B) (hzt : spinZ K * tSeven K ∈ D) :
     2 * Nat.card ↥(A ⊔ B ⊔ D) = Nat.card A * Nat.card B * Nat.card D := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have h4 := four_le_card_spin hK h5
   obtain ⟨hzz, hz1, hzc, htt, -, -, -, -, -, -⟩ := spinZ_facts hp hp2 hK
   set ι : (A × B) × D →* (spinJ₁ K × spinJ₂ K) × spinJ₃ K :=
@@ -127,8 +132,8 @@ theorem two_mul_card_sup_sup {A B D : Subgroup (spinGroup (quadOdd 3 K))}
     refine le_antisymm ?_ (sup_le (sup_le ?_ ?_) ?_)
     · rintro _ ⟨x, rfl⟩
       rw [happly]
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left x.1.1.2))
-        (mem_sup_left (mem_sup_right x.1.2.2))) (mem_sup_right x.2.2)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left x.1.1.2))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right x.1.2.2))) (Subgroup.mem_sup_right x.2.2)
     · intro a ha
       exact ⟨((⟨a, ha⟩, 1), 1), by rw [happly]; simp⟩
     · intro b hb
@@ -154,7 +159,7 @@ theorem two_mul_card_sup_sup {A B D : Subgroup (spinGroup (quadOdd 3 K))}
       · rw [show x = w from hι h]
         exact mem_zpowers _
     · intro hx
-      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hww hx with rfl | rfl
+      rcases mem_zpowers_involution hww hx with rfl | rfl
       · exact Or.inl (map_one ι)
       · exact Or.inr rfl
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -169,7 +174,7 @@ theorem not_dvd_relIndex_sup_sup {Q₁ Q₂ Q₃ : Subgroup (spinGroup (quadOdd 
     (h1 : IsSylowIn 2 Q₁ (spinJ₁ K)) (h2 : IsSylowIn 2 Q₂ (spinJ₂ K))
     (h3 : IsSylowIn 2 Q₃ (spinJ₃ K)) (hz : spinZ K ∈ Q₁) (ht : tSeven K ∈ Q₂)
     (hzt : spinZ K * tSeven K ∈ Q₃) : ¬ 2 ∣ (Q₁ ⊔ Q₂ ⊔ Q₃).relIndex (spinE K) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hP := two_mul_card_sup_sup hp hp2 hK h5 h1.1 h2.1 h3.1 hz ht hzt
   have hE := card_spinE hp hp2 hK h5
   have hJ₁ := card_range_sl2 (shortSeven K) injective_shortSeven
@@ -177,10 +182,10 @@ theorem not_dvd_relIndex_sup_sup {Q₁ Q₂ Q₃ : Subgroup (spinGroup (quadOdd 
     (longSL2_injective _ fin3_zero_ne_one true true)
   have hJ₃ := card_range_sl2 ((oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false)
     (longSL2_injective _ fin3_zero_ne_one true false)
-  have e1 := relIndex_mul_card h1.1
-  have e2 := relIndex_mul_card h2.1
-  have e3 := relIndex_mul_card h3.1
-  have e := relIndex_mul_card (sup_le (sup_le (h1.1.trans le_sup_left |>.trans le_sup_left)
+  have e1 := FeitThompson.relIndex_mul_natCard h1.1
+  have e2 := FeitThompson.relIndex_mul_natCard h2.1
+  have e3 := FeitThompson.relIndex_mul_natCard h3.1
+  have e := FeitThompson.relIndex_mul_natCard (sup_le (sup_le (h1.1.trans le_sup_left |>.trans le_sup_left)
     (h2.1.trans le_sup_right |>.trans le_sup_left)) (h3.1.trans le_sup_right) :
       Q₁ ⊔ Q₂ ⊔ Q₃ ≤ spinE K)
   have hEJ : 2 * Nat.card (spinE K) = Nat.card (spinJ₁ K) * Nat.card (spinJ₂ K) *
@@ -206,7 +211,7 @@ theorem not_dvd_relIndex_sup_sup {Q₁ Q₂ Q₃ : Subgroup (spinGroup (quadOdd 
 theorem exists_involution_not_mem_spinE {T₀ : Subgroup (spinGroup (quadOdd 3 K))}
     (hT : IsSylowIn 2 T₀ (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))))) :
     ∃ τ' ∈ T₀, τ' * τ' = 1 ∧ τ' ∉ spinE K := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -248,7 +253,7 @@ theorem exists_involution_not_mem_spinE {T₀ : Subgroup (spinGroup (quadOdd 3 K
 theorem closure_involutions_eq_of_isSylowIn {T₀ : Subgroup (spinGroup (quadOdd 3 K))}
     (hT : IsSylowIn 2 T₀ (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))))) :
     closure {x | x ∈ T₀ ∧ x * x = 1} = T₀ := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have := finite_spinSeven h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
@@ -371,7 +376,7 @@ theorem closure_involutions_eq_of_isSylowIn {T₀ : Subgroup (spinGroup (quadOdd
     have hd1 : ((T₀ ⊓ spinJ₁ K) ⊔ (T₀ ⊓ spinJ₂ K) ⊔ (T₀ ⊓ spinJ₃ K)).relIndex
         (T₀ ⊓ spinE K) ∣ 2 ^ k := by
       rw [← hk]
-      exact Dvd.intro _ (relIndex_mul_card hP'E)
+      exact Dvd.intro _ (FeitThompson.relIndex_mul_natCard hP'E)
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd1
     have hd2 := relIndex_mul_relIndex _ _ _ hP'E (inf_le_right : T₀ ⊓ spinE K ≤ spinE K)
     rw [hj] at hd2 ⊢

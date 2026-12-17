@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LinearAlgebra.SL2CoprimeOrder
 public import CFSG.Assembly.OrderReductions.ElementaryRepresentation
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -16,27 +21,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_mono {q : ℕ} (hq : q.Prime) {P P' : Subgroup G} (h : P ≤ P') :
-    CFSG.Open.pRank q P ≤ CFSG.Open.pRank q P' := by
-  obtain ⟨E, hEP, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt P
-  exact CFSG.SectionRank.le_pRank hq.one_lt (hEP.trans h) hE hcard
-
 theorem normalizer_le_weakCore {q : ℕ} (hq : q.Prime) {R Q : Subgroup G} (hQR : Q ≤ R)
     (h3 : 3 ≤ CFSG.Open.pRank q Q) : Subgroup.normalizer (Q : Set G) ≤ GLAWeakCore q R := by
   unfold GLAWeakCore rankThreeAschCore
   refine le_sSup ⟨Q, hQR, by omega, ?_, rfl⟩
   exact h3.trans (pRank_mono hq le_sup_left)
-
-omit [Finite G] in
-private theorem isPGroup_subgroupOf_of_isPGroup {q : ℕ} {H K : Subgroup G} (hH : IsPGroup q H) :
-    IsPGroup q (H.subgroupOf K) := by
-  intro g
-  obtain ⟨k, hk⟩ := hH ⟨((g : K) : G), Subgroup.mem_subgroupOf.1 g.2⟩
-  refine ⟨k, ?_⟩
-  apply Subtype.ext
-  apply Subtype.ext
-  have h := congrArg (fun x : ↥H => (x : G)) hk
-  simpa using h
 
 open scoped Pointwise in
 theorem normalizer_le_of_le_M {q : ℕ} (hq : q.Prime) (R : Sylow q G) {M : Subgroup G}
@@ -47,7 +36,7 @@ theorem normalizer_le_of_le_M {q : ℕ} (hq : q.Prime) (R : Sylow q G) {M : Subg
     Subgroup.normalizer (P : Set G) ≤ M := by
   have : Fact q.Prime := ⟨hq⟩
   let RM : Sylow q M := R.subtype hRM
-  obtain ⟨Q₀, hQ₀⟩ := IsPGroup.exists_le_sylow (isPGroup_subgroupOf_of_isPGroup (K := M) hP)
+  obtain ⟨Q₀, hQ₀⟩ := IsPGroup.exists_le_sylow (stepC_isPGroup_subgroupOf (K := M) hP)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥M) Q₀ RM
   have hS : MulAut.conj g • (Q₀ : Subgroup ↥M) = (RM : Subgroup ↥M) := by
     rw [← Sylow.coe_subgroup_smul, hg]
@@ -123,7 +112,7 @@ theorem le_M_of_chain {q : ℕ} (hq : q.Prime) {M : Subgroup G} {Q₂ Q₃ : Sub
       rw [Subgroup.subgroupOf_eq_top] at htop
       exact hne (le_antisymm hPQ₃ htop)
     have hnil : Group.IsNilpotent ↥Q₃ := IsPGroup.isNilpotent hQ₃
-    obtain ⟨x, hx, hxn⟩ := (IsConcreteLE.lt_iff_le_and_exists.1
+    obtain ⟨x, hx, hxn⟩ := (lt_iff_le_and_exists_mem_notMem.1
       (Group.normalizerCondition_of_isNilpotent (P.subgroupOf Q₃) hPQ3)).2
     have hfwd : ∀ w : ↥Q₃, w ∈ Subgroup.normalizer ((P.subgroupOf Q₃ : Subgroup ↥Q₃) : Set ↥Q₃) →
         ∀ h : G, h ∈ P → (w : G) * h * (w : G)⁻¹ ∈ P := by
@@ -177,26 +166,11 @@ theorem weakCore_closure {q : ℕ} (hq : q.Prime) (R : Sylow q G) {M : Subgroup 
   exact ⟨hQ₃M, hclosed Q₃ hQ₃ hQ₃M (h3.trans (pRank_mono hq hQ₂₃))⟩
 
 
-private theorem card_comap_quotient_mk' {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
-    (S : Subgroup (X ⧸ N)) :
-    Nat.card (S.comap (QuotientGroup.mk' N)) = Nat.card S * Nat.card N := by
-  have h1 := (S.comap (QuotientGroup.mk' N)).card_mul_index
-  have h2 := S.card_mul_index
-  have h3 : (S.comap (QuotientGroup.mk' N)).index = S.index :=
-    Subgroup.index_comap_of_surjective S (QuotientGroup.mk'_surjective N)
-  have h4 : Nat.card X = Nat.card (X ⧸ N) * Nat.card N :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  rw [h3] at h1
-  have hS0 : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hS0)
-  rw [h1, h4, ← h2]
-  ring
-
 private theorem eq_bot_of_normal_coprime_quotient {p : ℕ} (hp : p.Prime) {H : Type*} [Group H]
     [Finite H] (K : Subgroup (H ⧸ GLAPPrimeCore p H)) [K.Normal]
     (hcop : Nat.Coprime p (Nat.card K)) : K = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hcard := card_comap_quotient_mk' (GLAPPrimeCore p H) K
+  have hcard := card_comap_mk (GLAPPrimeCore p H) K
   have hcop' : Nat.Coprime p (Nat.card (K.comap (QuotientGroup.mk' (GLAPPrimeCore p H)))) := by
     rw [hcard]
     exact Nat.Coprime.mul_right hcop pPrimeCore_coprime_card
@@ -229,40 +203,6 @@ private theorem pow_eq_one_of_mem_center_quotient {p : ℕ} (hp : p.Prime) {H : 
     rw [hbot] at hmem
     exact Subgroup.mem_bot.1 hmem
   exact ⟨e, hw1⟩
-
-private theorem center_ne_top_of_quasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : Subgroup.center Q ≠ ⊤ := by
-  intro h
-  have hsub : Subsingleton (Q ⧸ Subgroup.center Q) := by
-    rw [h]
-    exact QuotientGroup.subsingleton_quotient_top
-  have := hQ.2
-  exact (not_nontrivial_iff_subsingleton.2 hsub) inferInstance
-
-private theorem center_center_quotient_eq_bot {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Q ⧸ Subgroup.center Q)) with h | h
-  · exact h
-  · exfalso
-    have hab : (⁅(⊤ : Subgroup (Q ⧸ Subgroup.center Q)), ⊤⁆ : Subgroup (Q ⧸ Subgroup.center Q)) = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      have ha : a ∈ Subgroup.center (Q ⧸ Subgroup.center Q) := by
-        rw [h]
-        exact Subgroup.mem_top a
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      exact Subgroup.mem_center_iff.1 ha b
-    have hperf : (⁅(⊤ : Subgroup (Q ⧸ Subgroup.center Q)), ⊤⁆ : Subgroup (Q ⧸ Subgroup.center Q)) = ⊤ := by
-      have hm := Subgroup.map_commutator (H₁ := (⊤ : Subgroup Q)) (H₂ := (⊤ : Subgroup Q))
-        (QuotientGroup.mk' (Subgroup.center Q))
-      have hq : (⁅(⊤ : Subgroup Q), ⊤⁆ : Subgroup Q) = ⊤ := hQ.1
-      rw [hq, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at hm
-      exact hm.symm
-    rw [hab] at hperf
-    have hall : ∀ x : Q ⧸ Subgroup.center Q, x = 1 := fun x => Subgroup.mem_bot.1 (hperf ▸ Subgroup.mem_top x)
-    exact (not_nontrivial_iff_subsingleton.2 ⟨fun a b => (hall a).trans (hall b).symm⟩) inferInstance
 
 private theorem pCore_pQuot_eq_center {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
     (hJ : GLAPComponent p X J) : CFSG.pCore p (PQuot p J) = Subgroup.center (PQuot p J) := by
@@ -312,7 +252,7 @@ theorem pComponent_basic {p : ℕ} (hp : p.Prime) {X J : Subgroup G} (hJ : GLAPC
     · intro h
       exact ⟨g, h, rfl⟩
   rw [pCore_pQuot_eq_center hp hJ] at hkey
-  refine ⟨hkey, ?_, fun z hz => pow_eq_one_of_mem_center_quotient hp hz, center_center_quotient_eq_bot hQ⟩
+  refine ⟨hkey, ?_, fun z hz => pow_eq_one_of_mem_center_quotient hp hz, HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hQ⟩
   intro hle
   apply center_ne_top_of_quasisimple hQ
   rw [eq_top_iff]
@@ -342,21 +282,8 @@ theorem isKGroup_of_le_cx {p : ℕ} (hc : S9Ctx G p) {x : G} (hx : x ≠ 1) {X :
     (hX : X ≤ cx x) : CFSG.Open.IsKGroup ↥X := by
   refine isKGroup_of_isKProper hc.ctx.kProper ?_
   intro htop
-  exact (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx)
+  exact (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx)
     (top_le_iff.1 (htop ▸ hX))
-
-private theorem isElemAbelian_closure_pairwise {P : Type*} [Group P] {q : ℕ} {S : Set P}
-    (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hexp : ∀ x ∈ S, x ^ q = 1) :
-    CFSG.Open.IsElemAbelian q (Subgroup.closure S) := by
-  let : CommGroup (Subgroup.closure S) :=
-    have := Subgroup.isMulCommutative_closure (fun x hx y hy _ => hcomm x hx y hy)
-    IsMulCommutative.instCommGroup
-  refine ⟨⟨⟨fun a b => mul_comm a b⟩⟩, fun x hx => ?_⟩
-  refine Subgroup.closure_induction (p := fun x _ => x ^ q = 1) (fun x hx => hexp x hx)
-    (one_pow q) (fun x y hx hy hxq hyq => ?_) (fun x _ hxq => by rw [inv_pow, hxq, inv_one]) hx
-  have hc : x * y = y * x := congrArg Subtype.val (mul_comm (⟨x, hx⟩ : Subgroup.closure S) ⟨y, hy⟩)
-  have hc' : Commute x y := hc
-  rw [hc'.mul_pow, hxq, hyq, one_mul]
 
 private theorem commutatorElement_mul_of_central {P : Type*} [Group P] {x g h d : P}
     (hd : d = x * h * x⁻¹ * h⁻¹) (hc : ∀ y : P, y * d = d * y) :
@@ -423,7 +350,7 @@ private theorem index_commutator_le_P {P : Type*} [Group P] [Finite P] {q : ℕ}
     have hH_el : ∀ e : P, e ^ q = 1 → CFSG.Open.IsElemAbelian q (Z ⊔ Subgroup.zpowers e) := by
       intro e he
       rw [hH_eq e]
-      refine isElemAbelian_closure_pairwise (fun x hx y hy => ?_) (fun x hx => ?_)
+      refine IsElemAbelian.closure_of_commute (fun x hx y hy => ?_) (fun x hx => ?_)
       · rcases hx with hx | hx
         · exact (Subgroup.mem_center_iff.1 hx y).symm
         · rw [Set.mem_singleton_iff] at hx
@@ -456,7 +383,7 @@ private theorem index_commutator_le_P {P : Type*} [Group P] [Finite P] {q : ℕ}
             rw [heq2]
             exact Subgroup.mem_zpowers e
           exact he hmem.1
-      have h := card_sup_mul_card_inf_of_normal Z (Subgroup.zpowers e)
+      have h := RankThree.PartTwo.KFacts.KF430ONProof.card_sup_inf_of_normal Z (Subgroup.zpowers e)
       rw [hinf, Subgroup.card_bot, hzp, mul_one] at h
       exact h
     obtain ⟨nZ, hnZ⟩ := (hPg Z).exists_card_eq
@@ -617,7 +544,7 @@ private theorem index_commutator_le_P {P : Type*} [Group P] [Finite P] {q : ℕ}
     let : CommGroup A :=
       have := Subgroup.isMulCommutative_closure hpair
       IsMulCommutative.instCommGroup
-    have hAel : CFSG.Open.IsElemAbelian q A := isElemAbelian_closure_pairwise hSpair (by
+    have hAel : CFSG.Open.IsElemAbelian q A := IsElemAbelian.closure_of_commute hSpair (by
       intro x hx
       simp only [hS, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with h | h | h <;> rw [h]
@@ -1166,12 +1093,6 @@ private theorem mat2_eq_neg_one_of_invol {q : ℕ} [hq : Fact q.Prime] (hq2 : q 
   · simp [hc, Matrix.neg_apply]
   · simp [hd]
 
-omit [Finite G] in
-theorem commutator_top_of_perfect {J : Subgroup G} (h : (⁅J, J⁆ : Subgroup G) = J) :
-    (⁅(⊤ : Subgroup ↥J), (⊤ : Subgroup ↥J)⁆ : Subgroup ↥J) = ⊤ := by
-  apply Subgroup.map_injective J.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, h]
-
 private theorem gl2_eq_neg_one_of_invol {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2)
     {g : Matrix.GeneralLinearGroup (Fin 2) (ZMod q)} (hg2 : g ^ 2 = 1) (hg1 : g ≠ 1)
     (hdet : Matrix.GeneralLinearGroup.det g = 1) : g = -1 := by
@@ -1205,7 +1126,7 @@ theorem exists_central_involution_of_perfect {q : ℕ} (hq : q.Prime) (hq2 : q �
     have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
     have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial H
     change (⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ : Subgroup H) < ⊤ at hlt
-    rw [commutator_top_of_perfect hperf] at hlt
+    rw [perfect_top_subgroup hperf] at hlt
     exact lt_irrefl _ hlt
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.1 heven)
   have hx2 : x ^ 2 = 1 := by
@@ -1319,7 +1240,7 @@ theorem even_core_of_hom {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prim
   obtain ⟨-, hnle, -, -⟩ := pComponent_basic hp hJ
   have hperf : ⁅φ.range, φ.range⁆ = φ.range := by
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator,
-      commutator_top_of_perfect (glaPComponent_perfect hJ)]
+      perfect_top_subgroup (glaPComponent_perfect hJ)]
   have hne : φ.range ≠ ⊥ := by
     intro hbot
     apply hnle
@@ -1923,8 +1844,8 @@ theorem card_le_pow_pRank_aut {p : ℕ} (hp : p.Prime) {X L B : Subgroup G} (hL 
     exact Subgroup.card_mul_index _
   have hA : IsElemAbelian p φ.range := by
     rw [MonoidHom.domRestrict_range]
-    exact CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hB N) (L62.phiC p L)
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+    exact CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf hB N) (L62.phiC p L)
+  obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA).exists_card_eq
   have hkle : k ≤ CFSG.Open.pRank p (⊤ : Subgroup (MulAut (PSimple p L))) :=
     CFSG.SectionRank.le_pRank hp.one_lt le_top hA hk
   rw [hkercard, hB'card] at h1

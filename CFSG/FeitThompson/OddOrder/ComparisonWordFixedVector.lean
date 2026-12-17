@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.CharP.CharAndCard
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -125,18 +127,10 @@ private theorem rearrange_of_mem_isMulCommutative {S : Subgroup G} [IsMulCommuta
   push_cast at this
   exact this
 
-theorem le_normalizer_commutator_of_le_normalizer {Q P₀ : Subgroup G}
-    (hP₀ : P₀ ≤ normalizer (Q : Set G)) :
-    P₀ ≤ normalizer ((⁅Q, P₀⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_iff_map_conj_eq.mpr ?_
-  rw [Subgroup.map_commutator, mem_normalizer_iff_map_conj_eq.mp (hP₀ hg),
-    mem_normalizer_iff_map_conj_eq.mp (le_normalizer hg)]
-
 theorem comparisonWord_mem_commutator {Q P₀ : Subgroup G} {s y r₁ r₃ : G}
     (hP₀ : P₀ ≤ normalizer (Q : Set G)) (hs : s ∈ P₀) (hr₁ : r₁ ∈ P₀) (hr₃ : r₃ ∈ P₀)
     (hy : y ∈ ⁅Q, P₀⁆) : comparisonWord s y r₁ r₃ ∈ ⁅Q, P₀⁆ := by
-  have hK := le_normalizer_commutator_of_le_normalizer hP₀
+  have hK := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hP₀
   have h₁ : r₃⁻¹ * y * r₃ ∈ ⁅Q, P₀⁆ := (mem_normalizer_iff''.mp (hK hr₃) y).mp hy
   have h₂ : s * y * s⁻¹ ∈ ⁅Q, P₀⁆ := (mem_normalizer_iff.mp (hK hs) y).mp hy
   have h₃ : s * r₁ * y * (s * r₁)⁻¹ ∈ ⁅Q, P₀⁆ :=

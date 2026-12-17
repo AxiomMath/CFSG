@@ -68,7 +68,7 @@ theorem sec11KB_dih_complement [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P 
     rw [Subgroup.card_map_of_injective X.subtype_injective]
     exact hNodd
   have hcore : N.map X.subtype ≤ oddCoreIn X := sec11KB_le_oddCore hN'le hN'norm hN'odd
-  refine le_antisymm (sup_le (sec11KB_oddCore_le X) hP.1) ?_
+  refine le_antisymm (sup_le (oddCoreIn_le_X X) hP.1) ?_
   intro x hx
   have hxprod : (⟨x, hx⟩ : ↥X) ∈ (N : Set ↥X) * (S : Set ↥X) := by
     rw [hNprod]

@@ -8,6 +8,8 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,15 +20,6 @@ open CFSG.Assembly CFSG.ComponentClassification.CatalogueBPrimeJoin
 section Finite
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem ggRCSS_not_isPGroup_two [Finite A] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpA : p ∣ Nat.card A) : ¬ IsPGroup 2 A := by
-  intro h2
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := A) p hpA
-  obtain ⟨k, hk⟩ := h2 a
-  have hdvd : p ∣ 2 ^ k := ha ▸ orderOf_dvd_of_pow_eq_one hk
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
 
 theorem ggRCSS_isQuasisimple_of_surjective [Finite A] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hA : CFSG.IsQuasisimple A) (hpA : p ∣ Nat.card A) (f : A →* B)
@@ -134,15 +127,10 @@ theorem ggRCSS_perm_three_normal_two (N : Subgroup (Equiv.Perm (Fin 3))) (hN : N
   have h2' := Nat.Coprime.eq_one_of_dvd (hcop _ hy) h1
   exact hg1 (orderOf_eq_one_iff.mp h2')
 
-theorem ggRCSS_card_eq_range_mul_ker [Finite A] (f : A →* B) :
-    Nat.card A = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
 theorem ggRCSS_dvd_card_of_surjective [Finite A] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (f : A →* B) (hf : Function.Surjective f) (hker : IsPGroup 2 f.ker)
     (hpA : p ∣ Nat.card A) : p ∣ Nat.card B := by
-  have h1 := ggRCSS_card_eq_range_mul_ker f
+  have h1 := card_le_card_mul_of_hom f
   rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top] at h1
   have h3 : ¬ p ∣ Nat.card f.ker := ggNot_dvd_card_of_isPGroup_two hp hp2 hker
   rw [h1] at hpA
@@ -232,7 +220,7 @@ theorem ggRCSImg_isSubnormal (r : G) {M Y : Subgroup G}
     IsSubnormal (ggRCSImg r Y) (ggRCSImg r M) := by
   have h1 := ggAssemblyIsSubnormal_subgroupOf h (Subgroup.centralizer {r})
   rw [Subgroup.inf_subgroupOf_right] at h1
-  exact ggIsSubnormal_map _ h1
+  exact LayerCores.ggSubnormal_map _ h1
 
 theorem ggRCSImg_perfect (r : G) {Y : Subgroup G} (hY : Y ≤ Subgroup.centralizer ({r} : Set G))
     (hperf : ⁅Y, Y⁆ = Y) : ⁅ggRCSImg r Y, ggRCSImg r Y⁆ = ggRCSImg r Y := by
@@ -418,8 +406,8 @@ theorem ggRCSSThreePiece_of_layer {r : G} {M S R₀ Q : Subgroup G}
         invFun := fun q => ⟨⟨q.1, hQS q.1.2⟩, q.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-    have h1 := ggRCSS_card_eq_range_mul_ker (ggRCSHom r hSC)
-    have h2 := ggRCSS_card_eq_range_mul_ker (ggRCSHom r hQC)
+    have h1 := card_le_card_mul_of_hom (ggRCSHom r hSC)
+    have h2 := card_le_card_mul_of_hom (ggRCSHom r hQC)
     rw [ggRCSHom_range] at h1 h2
     rw [Nat.card_congr e, hcard, h2] at h1
     have hpos : 0 < Nat.card (ggRCSHom r hQC).ker := Nat.card_pos
@@ -489,42 +477,6 @@ noncomputable abbrev ggRCSXd (G₀ : Subgroup G) (r : G) : Subgroup G :=
     ∀ [(Q.subgroupOf (ggRCSX G₀ r)).Normal],
       Nonempty (↥(ggRCSX G₀ r) ⧸ Q.subgroupOf (ggRCSX G₀ r) ≃* Equiv.Perm (Fin 3)))
 
-theorem ggRCSS_card_comap_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
-    (f : A →* B) (hf : Function.Surjective f) (H : Subgroup B) :
-    Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  let g : ↥(H.comap f) →* ↥H := (f.comp (H.comap f).subtype).codRestrict H (fun a => a.2)
-  have hg : Function.Surjective g := by
-    intro h
-    obtain ⟨a, ha⟩ := hf h
-    refine ⟨⟨a, ?_⟩, Subtype.ext ha⟩
-    rw [Subgroup.mem_comap, ha]
-    exact h.2
-  have h1 := ggRCSS_card_eq_range_mul_ker g
-  rw [MonoidHom.range_eq_top.mpr hg, Subgroup.card_top] at h1
-  rw [h1]
-  congr 1
-  refine Nat.card_congr
-    { toFun := fun a => ⟨a.1.1, ?_⟩
-      invFun := fun b => ⟨⟨b.1, ?_⟩, ?_⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  · have h2 := congrArg Subtype.val (MonoidHom.mem_ker.mp a.2)
-    exact MonoidHom.mem_ker.mpr h2
-  · rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp b.2]
-    exact one_mem _
-  · rw [MonoidHom.mem_ker]
-    exact Subtype.ext (MonoidHom.mem_ker.mp b.2)
-
-theorem ggRCSS_sign_of_pow_three :
-    ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → Equiv.Perm.sign σ = 1 := by
-  decide +kernel
-
-theorem ggRCSS_card_alternating_three : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 3)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin] at h
-  have h6 : Nat.factorial 3 = 6 := rfl
-  omega
-
 variable [Finite G]
 
 theorem ggRCS_quasisimple_pCoreOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y Q : Subgroup G}
@@ -556,7 +508,7 @@ theorem ggRCS_quasisimple_pCoreOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y Q 
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
     rw [MonoidHom.mem_ker, QuotientGroup.lift_mk, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hz
-    obtain ⟨k, hk⟩ := ggIsPGroup_pCoreOf 2 Y ⟨_, hz⟩
+    obtain ⟨k, hk⟩ := RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 Y ⟨_, hz⟩
     have hk' : y ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
     refine ⟨k, Subtype.ext ?_⟩
     change (QuotientGroup.mk y : ↥Y ⧸ Q.subgroupOf Y) ^ 2 ^ k = 1

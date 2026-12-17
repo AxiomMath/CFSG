@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612DB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -23,7 +25,7 @@ theorem Setting146.centralizerMod_uK_eq (S : Setting146 G T M) (hH : IsHTM T M H
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have h4 : centralizerMod (quasithinOmegaOneCenter T) H (conjClosure (VZ T M) H) = pCoreOf 2 H :=
     S.lemma_14_5_15_four hH
-  have huK_le : uK T M H ≤ conjClosure (VZ T M) H := S145.commutator_le_of_le_normalizer hHU
+  have huK_le : uK T M H ≤ conjClosure (VZ T M) H := commutator_le_left_of_le_normalizer hHU
   apply le_antisymm
   · set C := centralizerMod (quasithinOmegaOneCenter T) H (uK T M H) with hC
     have hCH : C ≤ H := centralizerMod_le_left _ _ _
@@ -48,7 +50,7 @@ theorem Setting146.centralizerMod_uK_eq (S : Setting146 G T M) (hH : IsHTM T M H
       rw [e, hc2, mul_one]
       exact hz
     have hHuK : H ≤ Subgroup.normalizer (uK T M H : Set G) :=
-      S145.le_normalizer_commutator hHU Subgroup.le_normalizer
+      le_normalizer_commutator_of hHU Subgroup.le_normalizer
     have hHC : H ≤ Subgroup.normalizer (C : Set G) :=
       le_normalizer_centralizerMod hHN Subgroup.le_normalizer hHuK
     have hCn : (C.subgroupOf H).Normal :=
@@ -84,8 +86,8 @@ theorem IsDecP.perm_uHi (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE
   have hx' : x ∈ (↑(H₀ ⊔ T) : Set G) := by rw [← h.eq]; exact hx
   rw [hmul] at hx'
   obtain ⟨y, hy, τ, hτ, rfl⟩ := hx'
-  have h₁ := conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred hy)
-  have h₂ := conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₂ S hred hy)
+  have h₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred hy)
+  have h₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₂ S hred hy)
   by_cases hτN : τ ∈ Subgroup.normalizer (H₁ : Set G)
   · left
     have hτ₁ : τ ∈ Subgroup.normalizer (uHi T M H H₁ : Set G) :=
@@ -95,8 +97,8 @@ theorem IsDecP.perm_uHi (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE
         rw [h.inf_normalizer_swap_eq]; exact ⟨hτ, hτN⟩
       exact inf_normalizer_le_normalizer_uHi hTH H₂ this
     refine ⟨?_, ?_⟩
-    · rw [conjSub_mul, conjSub_eq_of_mem_normalizer hτ₁, h₁]
-    · rw [conjSub_mul, conjSub_eq_of_mem_normalizer hτ₂, h₂]
+    · rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hτ₁, h₁]
+    · rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hτ₂, h₂]
   · right
     have hτN₂ : τ ∉ Subgroup.normalizer (H₂ : Set G) := by
       intro hh

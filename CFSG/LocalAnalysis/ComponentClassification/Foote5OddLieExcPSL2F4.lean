@@ -64,7 +64,7 @@ theorem noPSL2Odd_f4_toral_C3_component
   have hQmap : (rankOneHiF4 K).map (adjointGroup .F4 K).subtype = Q := by
     rw [rankOneHiF4, Subgroup.map_sup]
     simp only
-    rw [map_subtype_rootGroup _ isRoot_hiF4, map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
+    rw [StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiF4, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
   have hcomm' : Commutes (⨆ k, rankOne (f4Datum K).rootGroup (c3Node k)) (rankOneHiF4 K) :=
     commutes_iSup_left.2 fun k => (commutes_rankOneHiF4 (c3Node_val_ne_zero k)).symm
   have hcomm : Commutes H Q := by
@@ -96,7 +96,7 @@ theorem noPSL2Odd_f4_toral_C3_component
   rcases eq_or_eq_of_isComponent_le_sup hD hq₁ hq₂ hn₁ hn₂ hM hMS with h | h
   · let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
     exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-      (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
+      (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
   · let e : M ≃* SL2 K :=
       ((MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hQX)).trans eQ.symm
     exact noPSL2Odd_of_mulEquiv_SL2 hK2 e
@@ -136,7 +136,7 @@ theorem noPSL2Odd_f4_toral_C3_component_three
   have hQmap : (rankOneHiF4 K).map (adjointGroup .F4 K).subtype = Q := by
     rw [rankOneHiF4, Subgroup.map_sup]
     simp only
-    rw [map_subtype_rootGroup _ isRoot_hiF4, map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
+    rw [StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiF4, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
   have hcomm' : Commutes (⨆ k, rankOne (f4Datum K).rootGroup (c3Node k)) (rankOneHiF4 K) :=
     commutes_iSup_left.2 fun k => (commutes_rankOneHiF4 (c3Node_val_ne_zero k)).symm
   have hcomm : Commutes H Q := by
@@ -160,7 +160,7 @@ theorem noPSL2Odd_f4_toral_C3_component_three
     (le_of_isComponent_of_solvable_quotient hsolv hM)
   let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
   exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-    (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
+    (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
 
 theorem noPSL2Odd_f4_toral_B4_component_frame
     (hO : LieOrderFormulasInput)
@@ -193,7 +193,7 @@ theorem noPSL2Odd_f4_toral_B4_component_frame
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* ↥(⨆ k, b4Chain K k) := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁.symm)
   exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-    (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
+    (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
 
 theorem noPSL2Odd_f4_toralCentralizer_component_of_reps
     {K : Type} [Field K] (hK2 : ringChar K ≠ 2)

@@ -20,15 +20,6 @@ namespace E3S3O
         ∃ C : Subgroup M, (∃ q ∈ Subgroup.centralizer ({r} : Set M), conjSub q A = C) ∧
           C ≠ A ∧ ∀ c ∈ C, x c = c
 
-theorem map_eq_self_of_fix {G : Type} [Group G] {H : Subgroup G} {x : MulAut G}
-    (hx : ∀ h ∈ H, x h = h) : H.map x.toMonoidHom = H := by
-  ext y
-  refine ⟨?_, fun hy => ⟨y, hy, hx y hy⟩⟩
-  rintro ⟨z, hz, rfl⟩
-  show x z ∈ H
-  rw [hx z hz]
-  exact hz
-
 variable {W : Type} [Group W] [Finite W] {Φ : Set (Subgroup W)} {K K' : Subgroup W} {k k' : W}
   {σ : MulAut W}
 
@@ -118,12 +109,12 @@ theorem false_of_twinSigma3_twinE4
     · exact absurd (hqC ▸ h1) hCA
     · intro y hy
       rw [mem_normalizer_iff_conjSub_eq]
-      exact Vtx.conjSub_eq_of_forall_commute fun x hx => (h1 x hx y (hqC ▸ hy)).symm
+      exact AscL62.conjSub_eq_of_centralizes fun x hx => (h1 x hx y (hqC ▸ hy)).symm
   obtain ⟨g, rfl⟩ := hf q
   have hM₀C : (conjSub g K).map f = C := by
     rw [AscQuot.map_conjSub]
     exact hqC
-  have hσK : K.map σ.toMonoidHom = K := map_eq_self_of_fix hT.fixK
+  have hσK : K.map σ.toMonoidHom = K := Quasithin.H13.S126C.map_eq_of_fix hT.fixK
   have hcomp : f.comp σ.toMonoidHom = (descend f hf σ hσ).toMonoidHom.comp f := by
     ext w
     exact (hσb w).symm
@@ -132,7 +123,7 @@ theorem false_of_twinSigma3_twinE4
       rw [AscQuot.map_conjSub, hσK]
       rfl
     have h3 : (conjSub (σ g) K).map f = (conjSub g K).map f := by
-      rw [← h1, Subgroup.map_map, hcomp, ← Subgroup.map_map, hM₀C, map_eq_self_of_fix hCfix]
+      rw [← h1, Subgroup.map_map, hcomp, ← Subgroup.map_map, hM₀C, Quasithin.H13.S126C.map_eq_of_fix hCfix]
     rw [h1]
     exact heq _ _ h3
   have hfixM₀ : ∀ x ∈ conjSub g K, σ x = x := by

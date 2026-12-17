@@ -184,7 +184,7 @@ theorem davisSolomon_of_quasisimple_centralizer
       exact mem_centralizer_singleton_iff.mpr hxz
     have hxE : x ∈ E := hH.mem_toddLift_of_commute D hxL
       (fun e he => (mem_centralizer_iff.mp hx e he).symm)
-    exact mem_sup_left hxE
+    exact Subgroup.mem_sup_left hxE
   have hsup : Subgroup.centralizer ({z} : Set G) ⊔
       Subgroup.centralizer (Subgroup.centralizer ({z} : Set G) : Set G) =
       Subgroup.centralizer ({z} : Set G) := by

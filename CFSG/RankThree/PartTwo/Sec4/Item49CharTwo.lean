@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPri
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL3
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,13 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item49CharTwo
 open CFSG CFSG.RankThree.PartTwo.Sec4.Item49Tools
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
-
-theorem finite_mulAut (X : Type*) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun α : MulAut X => (α : X → X)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem finite_outer (X : Type*) [Group X] [Finite X] : Finite (Outer X) :=
-  have := finite_mulAut X
-  inferInstance
 
 theorem odd_card_oThreePrime_of_commutator_mem {H : Type*} [Group H] [Finite H]
     (N : Subgroup H) (hN : Odd (Nat.card N)) (hcomm : ∀ a b : H, a * b * a⁻¹ * b⁻¹ ∈ N) :
@@ -54,21 +48,21 @@ theorem outer_mul_comm {X : Type*} [Group X]
 
 theorem odd_card_oThreePrime_outer_of_comm {X : Type*} [Group X] [Finite X]
     (h : ∀ a b : Outer X, a * b = b * a) : Odd (Nat.card (oThreePrime (Outer X))) :=
-  have := finite_outer X
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   odd_card_oThreePrime_of_comm h
 
 theorem odd_card_oThreePrime_outer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X]
     (e : X ≃* Y) (h : Odd (Nat.card (oThreePrime (Outer Y)))) :
     Odd (Nat.card (oThreePrime (Outer X))) :=
   have : Finite Y := Finite.of_equiv X e.toEquiv
-  have := finite_outer Y
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer Y
   odd_card_oThreePrime_of_injective (equivalence e).toMonoidHom (equivalence e).injective h
 
 theorem odd_card_oThreePrime_outer_of_diag {X : Type*} [Group X] [Finite X]
     (D : Subgroup (MulAut X)) (hD : Odd (Nat.card (D ⧸ (inner X).subgroupOf D)))
     (hcomm : ∀ α β : MulAut X, α * β * α⁻¹ * β⁻¹ ∈ D) :
     Odd (Nat.card (oThreePrime (Outer X))) := by
-  have := finite_outer X
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   set φ : D →* Outer X := (QuotientGroup.mk' (inner X)).comp D.subtype with hφ
   have hrange : φ.range = D.map (QuotientGroup.mk' (inner X)) := by
     rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
@@ -94,7 +88,7 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 theorem odd_card_oThreePrime_outer_projectiveSL {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn : 3 ≤ n) (hodd : Odd n) : Odd (Nat.card (oThreePrime (Outer (projectiveSL n K)))) := by
-  have := finite_outer (projectiveSL n K)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer (projectiveSL n K)
   set φ := (QuotientGroup.mk' (inner (projectiveSL n K))).comp (conjAut n K) with hφ
   refine odd_card_oThreePrime_of_commutator_mem φ.range
     (Odd.of_dvd_nat (Odd.of_dvd_nat hodd (Nat.gcd_dvd_left _ _))
@@ -235,7 +229,7 @@ theorem odd_card_oThreePrime_outer_of_tits
     {X : Type} [Group X] [Finite X] {f : ℕ} (h : ReeTitsModel X .Tits 2 f) :
     Odd (Nat.card (oThreePrime (Outer X))) := by
   have h2 := (CFSG.Sporadic.Schreier.Tits.AT_Tits_model_Schreier X 2 f h).1
-  have := finite_outer X
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine odd_card_oThreePrime_of_not_dvd fun h3 => ?_
   obtain ⟨k, hk⟩ := h2.exists_card_eq
@@ -256,7 +250,7 @@ theorem odd_card_oThreePrime_outer_of_isSLThreeEpsAt {X : Type} [Group X] [Finit
     (hq : CFSG.IsQuasisimple X) {n : ℕ} (hn : 1 ≤ n) (h : IsSLThreeEpsAt X (2 ^ n)) :
     Odd (Nat.card (oThreePrime (Outer X))) := by
   have : Group.IsPerfect X := hq.1
-  have := finite_outer (X ⧸ Subgroup.center X)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer (X ⧸ Subgroup.center X)
   obtain ⟨K, _, _, ⟨hK, ⟨e₁⟩⟩ | ⟨hK, ⟨e₁⟩⟩⟩ := h
   ·
     refine odd_card_oThreePrime_outer_of_center X ?_
@@ -278,7 +272,7 @@ theorem odd_card_oThreePrime_outer_of_isSLThreeEpsAt {X : Type} [Group X] [Finit
         CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3)
           (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
           (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
-      exact false_of_isQuasisimple_of_isSolvable hq
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)
     · have h4 : 4 ≤ 2 ^ n :=
         le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2 : 2 ^ 2 ≤ 2 ^ n)
@@ -323,7 +317,7 @@ theorem oddOThreePrime_charTwo_six
     · obtain rfl : n = 1 := by omega
       exfalso
       have := Sec13.isSolvable_projSU_two
-      exact false_of_isQuasisimple_of_isSolvable hq
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
     · have h4 : 4 ≤ 2 ^ n :=
         le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2 : 2 ^ 2 ≤ 2 ^ n)

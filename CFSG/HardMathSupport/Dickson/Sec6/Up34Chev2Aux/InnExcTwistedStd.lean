@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcD4Action
 public import CFSG.RankThree.PartOne.KD4L.TriNu
 public import CFSG.RankThree.PartOne.KE.A1Main
 public import CFSG.RankThree.PartOne.KD4L.TriDescent
+import CFSG.Mathlib.GroupTheory.Perm.List
+import CFSG.ClassicalInvolution.AschTight.S19FChartD4
 
 public section
 
@@ -56,33 +58,23 @@ theorem stdF_simpleRootSL2 {n₁ : ModGL τ L} {π : Equiv.Perm (Fin τ.rank)} {
     · show stdF n₁ f (simpleRootSL2 τ L j (CFSG.LieType.Chevalley.uSL c)) =
         simpleRootSL2 τ L (π j) (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 f)
           (CFSG.LieType.Chevalley.uSL c))
-      rw [simpleRootSL2_uSL, stdF_xUnit, sl2_map_uSL, simpleRootSL2_uSL, iterateFrobenius_def]
+      rw [simpleRootSL2_uSL, stdF_xUnit, ClassicalInvolution.Disconnected.AschTight.S19F.slMap_uSL, simpleRootSL2_uSL, iterateFrobenius_def]
       exact (hgenj _).1
     · show stdF n₁ f (simpleRootSL2 τ L j (CFSG.LieType.Chevalley.vSL c)) =
         simpleRootSL2 τ L (π j) (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 f)
           (CFSG.LieType.Chevalley.vSL c))
-      rw [simpleRootSL2_vSL, stdF_yUnit, sl2_map_vSL, simpleRootSL2_vSL, iterateFrobenius_def]
+      rw [simpleRootSL2_vSL, stdF_yUnit, ClassicalInvolution.Disconnected.AschTight.S19F.slMap_vSL, simpleRootSL2_vSL, iterateFrobenius_def]
       exact (hgenj _).2
   exact DFunLike.congr_fun key A
-
-theorem iform_single_cartan (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (p q : Fin τ.rank) :
-    iform (Pi.single p 1 : Fin τ.rank → ℤ) (Pi.single q 1) = τ.cartan p q := by
-  have hsym : τ.symmetrizer p p = 1 := by
-    have h1 := iform_single_single (τ := τ) p
-    have h2 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (isRoot_single τ p)
-    omega
-  rw [iform_single_left, hsym, one_mul,
-    Finset.sum_eq_single q (fun l _ hl => by rw [Pi.single_eq_of_ne hl, mul_zero])
-      (fun h => absurd (Finset.mem_univ q) h), Pi.single_eq_same, mul_one]
 
 theorem d4Cfg_single (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {a b k c : Fin τ.rank}
     (hab : τ.cartan a b = 0) (hak : τ.cartan a k = 0) (hbk : τ.cartan b k = 0)
     (hca : τ.cartan c a = -1) (hcb : τ.cartan c b = -1) (hck : τ.cartan c k = -1) :
     D4Cfg τ (Pi.single a 1) (Pi.single b 1) (Pi.single k 1) (Pi.single c 1) :=
   ⟨isRoot_single τ a, isRoot_single τ b, isRoot_single τ k, isRoot_single τ c,
-    by rw [iform_single_cartan hτ, hab], by rw [iform_single_cartan hτ, hak],
-    by rw [iform_single_cartan hτ, hbk], by rw [iform_single_cartan hτ, hca],
-    by rw [iform_single_cartan hτ, hcb], by rw [iform_single_cartan hτ, hck]⟩
+    by rw [I1431.excOth_iform_single hτ, hab], by rw [I1431.excOth_iform_single hτ, hak],
+    by rw [I1431.excOth_iform_single hτ, hbk], by rw [I1431.excOth_iform_single hτ, hca],
+    by rw [I1431.excOth_iform_single hτ, hcb], by rw [I1431.excOth_iform_single hτ, hck]⟩
 
 omit [CharP L 2] in
 theorem range_rootSL2_single_le {j : Fin τ.rank} (hj : j ∈ d4Set τ) :
@@ -157,14 +149,6 @@ section D4Std
 
 variable {τ : Tag} [E6Sub τ] {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
 
-theorem formPerm_three_vals {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b) (hbc : b ≠ c)
-    (hac : a ≠ c) :
-    List.formPerm [a, b, c] a = b ∧ List.formPerm [a, b, c] b = c ∧
-      List.formPerm [a, b, c] c = a := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-    simp [List.formPerm_cons_cons, Equiv.swap_apply_def, hab, hac, hbc.symm,
-      hac.symm]
-
 theorem bad3_d4_std (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f : ℕ} (hf : 1 ≤ f) {n₁ : ModGL τ L}
     {π : Equiv.Perm (Fin τ.rank)} (hleaf : IsD4LeafPerm π) (hπ1 : π ≠ 1)
     (hgen : ∀ j ∈ d4Set τ, ∀ c : L, n₁ * xUnit τ L j c * n₁⁻¹ = xUnit τ L (π j) c ∧
@@ -206,12 +190,12 @@ theorem bad3_d4_std (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f : ℕ} (hf : 1
       (Equiv.swap_apply_left _ _) (Equiv.swap_apply_right _ _)
       (Equiv.swap_apply_of_ne_of_ne n12 n14)
       (Equiv.swap_apply_of_ne_of_ne n23.symm n43.symm)
-  · obtain ⟨e1, e2, e3⟩ := formPerm_three_vals n12 n24 n14
+  · obtain ⟨e1, e2, e3⟩ := ssTw_formPerm_three n12 n24 n14
     refine bad3_layer_cycle hτ' hf hgen m1 m2 m4 m3 c12 c14 c24 c31 c32 c34 e1 e2 e3 ?_
     refine List.formPerm_apply_of_notMem ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
     exact ⟨n13.symm, n23.symm, n43.symm⟩
-  · obtain ⟨e1, e2, e3⟩ := formPerm_three_vals n14 n24.symm n12
+  · obtain ⟨e1, e2, e3⟩ := ssTw_formPerm_three n14 n24.symm n12
     refine bad3_layer_cycle hτ' hf hgen m1 m4 m2 m3 c14 c12 c42 c31 c34 c32 e1 e2 e3 ?_
     refine List.formPerm_apply_of_notMem ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]

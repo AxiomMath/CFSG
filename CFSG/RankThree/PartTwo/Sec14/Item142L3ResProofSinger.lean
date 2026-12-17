@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofSingerGen
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofSpan
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -128,7 +129,7 @@ theorem outerYSL_mem_of_conj_diag {K : Subgroup (SpecialLinearGroup (Fin 3) F)} 
   have hbb : b⁻¹ * 1 * b = 1 := by field_simp
   set D : SpecialLinearGroup (Fin 3) F := diagSL b⁻¹ 1 b hbb with hD
   set Y : SpecialLinearGroup (Fin 3) F := outerYSL hγ s' with hY
-  have hAD := heisC_mul_diag (α := α) hb hbb
+  have hAD := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.heisC_mul_diag (c := α) hb hbb
   rw [← hD] at hAD
   have hNY : (b⁻¹ • heisC (α * b ^ 3)) * (Y : Matrix (Fin 3) (Fin 3) F) =
       (Y : Matrix (Fin 3) (Fin 3) F) * (b⁻¹ • heisC (α * b ^ 3)) := by

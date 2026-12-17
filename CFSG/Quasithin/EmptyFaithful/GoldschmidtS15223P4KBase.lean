@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Facts
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4BCard
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Irr
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -19,52 +21,6 @@ namespace K
 section Generalities
 
 variable {G : Type} [Group G]
-
-theorem mem_of_odd_of_two_pow_mem {N : Subgroup G} {x : G} (hx : Odd (orderOf x)) {k : ℕ}
-    (h : x ^ 2 ^ k ∈ N) : x ∈ N := by
-  have hcop : Nat.Coprime (2 ^ k) (orderOf x) := (Nat.coprime_two_left.2 hx).pow_left k
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 hcop
-  have hexp : (((2 ^ k : ℕ) : ℤ) * a + (orderOf x : ℤ) * b) = 1 := by
-    rw [← hab]
-    ring
-  have h1 : x = (x ^ 2 ^ k) ^ a := by
-    calc x = x ^ (1 : ℤ) := (zpow_one x).symm
-      _ = x ^ (((2 ^ k : ℕ) : ℤ) * a + (orderOf x : ℤ) * b) := by rw [hexp]
-      _ = (x ^ 2 ^ k) ^ a := by
-        rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, pow_orderOf_eq_one,
-          one_zpow, mul_one]
-  rw [h1]
-  exact zpow_mem h a
-
-theorem mem_of_odd_of_mem_sup {A B : Subgroup G} (hB2 : IsPGroup 2 B)
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B)
-    (hodd : Odd (orderOf x)) : x ∈ A := by
-  have hx' : x ∈ (A : Set G) * (B : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hBA]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  obtain ⟨j, hj⟩ := hB2 ⟨b, hb⟩
-  have hbj : b ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have key : ∀ n : ℕ, ∃ a' ∈ A, (a * b) ^ n = a' * b ^ n := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, A.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨a', ha', h⟩ := ih
-      refine ⟨a' * (b ^ n * a * (b ^ n)⁻¹), A.mul_mem ha' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (hBA (B.pow_mem hb n)) a).mp ha
-      · rw [pow_succ, h]
-        group
-  obtain ⟨a', ha', h⟩ := key (2 ^ j)
-  refine mem_of_odd_of_two_pow_mem hodd (k := j) ?_
-  rw [h, hbj, mul_one]
-  exact ha'
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem isHPair_symm {H V H₁ H₂ : Subgroup G} (hP : IsHPair H V H₁ H₂) : IsHPair H V H₂ H₁ := by
   refine ⟨hP.le₂, hP.le₁, hP.iso₂, hP.iso₁, fun a ha b hb => ?_, by rw [inf_comm]; exact hP.inf_eq,
@@ -114,19 +70,14 @@ noncomputable def quotEquiv {X : Subgroup G} (hq : IsLnTwoQuot X 3) :
     OTwoQuot X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) :=
   (QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open (↥X) 2).symm).trans hq.some
 
-theorem card_quot_X {X : Subgroup G} (hq : IsLnTwoQuot X 3) :
-    Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) = 168 := by
-  rw [Nat.card_congr hq.some.toEquiv]
-  exact S153E58.card_statedSL_three_two
-
 theorem card_mulAut_quot_X {X : Subgroup G} (hq : IsLnTwoQuot X 3) :
     Nat.card (MulAut (OTwoQuot X)) = 336 := by
   rw [Nat.card_congr (MulAut.congr (quotEquiv hq)).toEquiv]
-  exact S153E58.card_mulAut_statedSL_three_two
+  exact S153E59.card_mulAut_statedSL_three_two
 
 theorem eq_one_of_central_quot_X {X : Subgroup G} (hq : IsLnTwoQuot X 3) {u : OTwoQuot X}
     (hu : ∀ t : OTwoQuot X, u * t = t * u) : u = 1 := by
-  have h := S153E58.statedSL_center (s := quotEquiv hq u) fun t => by
+  have h := S153E59.statedSL_center (s := quotEquiv hq u) fun t => by
     obtain ⟨t', rfl⟩ := (quotEquiv hq).surjective t
     rw [← map_mul, ← map_mul, hu t']
   exact (quotEquiv hq).injective (by rw [h, map_one])

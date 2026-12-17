@@ -8,6 +8,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.PGroupQuotientOfPPrimeEleme
 import CFSG.Quasithin.Recognition.St84.Gen.OTwoResMul
 import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
 import CFSG.Quasithin.Background.F1VertexCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,15 +33,9 @@ variable {H : Type} [Group H] [Finite H]
   Subgroup.closure {x | x ∈ L ∧ orderOf x = 5}
 
 omit [Finite H] in
-theorem f112sa_card_oTwoQuot_vs3 {L : Subgroup H} (h : VS3 L) :
-    Nat.card (oTwoQuot ↥L) = 6 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.F112W.perm3_card]
-
-omit [Finite H] in
 theorem f112sa_three_dvd_card {L : Subgroup H} (h : VS3 L) : 3 ∣ Nat.card ↥L := by
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Open.pCore 2 ↥L)
-  rw [f112sa_card_oTwoQuot_vs3 h] at hcard
+  rw [F112Crit.card_oTwoQuot_of_vS3 h] at hcard
   refine ⟨2 * Nat.card (CFSG.Open.pCore 2 ↥L), ?_⟩
   rw [hcard]
   ring
@@ -236,7 +232,7 @@ theorem f112sa_mem_L2_of_odd {L1 L2 S : Subgroup H}
     (hx : x ∈ f112P2 L1 L2 S) (hodd : Odd (orderOf x)) : x ∈ L2 := by
   have : (L2.subgroupOf (f112P2 L1 L2 S)).Normal := f112sa_L2_normal_P2 hF
   have hmem : (⟨x, hx⟩ : ↥(f112P2 L1 L2 S)) ∈ L2.subgroupOf (f112P2 L1 L2 S) :=
-    CFSG.QuasiDihedralFusion.mem_of_odd_orderOf_of_isPGroup_quotient _
+    mem_of_odd_orderOf_of_isPGroup_quotient _
       (f112sa_quot_P2_two hF h1) (by rwa [Subgroup.orderOf_mk])
   exact Subgroup.mem_subgroupOf.mp hmem
 
@@ -763,7 +759,7 @@ theorem f112saFive_sup_pCore {L : Subgroup H} (h : VA5 L) :
   have hxA : x ∈ A := Subgroup.mem_subgroupOf.mpr hxK5
   have hπx_ne : π x ≠ 1 := by
     intro hh
-    exact hx_notin ((F1.mem_pCore_iff_coe x).mp ((QuotientGroup.eq_one_iff x).mp hh))
+    exact hx_notin ((A38c8.mem_pCore_iff_coe' x).mp ((QuotientGroup.eq_one_iff x).mp hh))
   have himg_top : A.map π = ⊤ := by
     have : (A.map π).Normal := hnorm
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (A.map π) with hbot | htop
@@ -780,7 +776,7 @@ theorem f112saFive_sup_pCore {L : Subgroup H} (h : VA5 L) :
   have hker : ((a⁻¹ * l' : ↥L) : H) ∈ pCoreOf 2 L := by
     have h1 : π (a⁻¹ * l') = 1 := by
       rw [map_mul, map_inv, haeq, inv_mul_cancel]
-    exact (F1.mem_pCore_iff_coe (a⁻¹ * l')).mp
+    exact (A38c8.mem_pCore_iff_coe' (a⁻¹ * l')).mp
       ((QuotientGroup.eq_one_iff (a⁻¹ * l')).mp h1)
   have hl_eq : l' = a * (a⁻¹ * l') := by group
   have hval : (l' : H) = (a : H) * ((a⁻¹ * l' : ↥L) : H) := by
@@ -820,7 +816,7 @@ theorem f112sa_mem_five_of_odd {L : Subgroup H} (h : VA5 L)
     rw [ha1, one_mul]
   have hquot : IsPGroup 2 (↥L ⧸ A) := hB2.of_surjective f hf
   have hmem : (⟨x, hxL⟩ : ↥L) ∈ A :=
-    CFSG.QuasiDihedralFusion.mem_of_odd_orderOf_of_isPGroup_quotient A hquot
+    mem_of_odd_orderOf_of_isPGroup_quotient A hquot
       (by rwa [Subgroup.orderOf_mk])
   exact Subgroup.mem_subgroupOf.mp hmem
 

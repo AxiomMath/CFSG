@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.CyclicTILinearCharIntegralCoprime
 public import CFSG.FeitThompson.Representations.ScalarCoordinateDegreeDivisibility
 public import CFSG.FeitThompson.Representations.CoprimeInvariantCharacterInductionSupport
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
 
 public section
 
@@ -13,14 +14,9 @@ namespace CFSG.FeitThompson
 
 open scoped ComplexOrder
 
-theorem mem_Irr_units_coe {G : Type*} [Group G] (w : G →* ℂˣ) :
-    (fun x => ((w x : ℂˣ) : ℂ)) ∈ Irr G := by
-  have h := linearCharClassFun_mem_Irr w
-  rwa [coe_linearCharClassFun] at h
-
 theorem mem_classFun_units_coe {G : Type*} [Group G] (w : G →* ℂˣ) :
     (fun x => ((w x : ℂˣ) : ℂ)) ∈ classFun G :=
-  Irr_subset_classFun (mem_Irr_units_coe w)
+  Irr_subset_classFun (SolvableNormalLayer.coe_monoidHom_units_mem_Irr w)
 
 def mulAutSubgroupRestrict {K : Type*} [Group K] (b : MulAut K) (N : Subgroup K) (h : ∀ x ∈ N, b x ∈ N)
     (h' : ∀ x ∈ N, b.symm x ∈ N) : MulAut N where

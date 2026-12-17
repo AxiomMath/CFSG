@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Local.SolvableBaerSuzuki
 public import CFSG.FeitThompson.Local.TwoQuadraticElementsPrimePowerAutomorphisms
 import CFSG.FeitThompson.Representations.QuadraticPrimeElementsPrimePowerImage
 import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 namespace CFSG.FeitThompson
 

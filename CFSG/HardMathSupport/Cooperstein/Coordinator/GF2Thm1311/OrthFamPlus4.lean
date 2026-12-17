@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.OrthSwapKlein
 import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.OrthFamD4
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 

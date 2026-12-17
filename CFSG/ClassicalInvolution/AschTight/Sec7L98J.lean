@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98I
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Z
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,8 +71,8 @@ theorem part3 [Finite G] {u v : G} {T : Subgroup G}
   have hN₀L : UV ⊔ X ≤ Subgroup.normalizer (L : Set G) :=
     sup_le ((c.UV_le_L t).trans Subgroup.le_normalizer) (c.X_le_N_L t hv)
   have hN₀O : UV ⊔ X ≤ Subgroup.normalizer (O₁ : Set G) := fun g hg =>
-    mem_normalizer_oddCoreOf_of_mem_normalizer (mem_normalizer_inf (hN₀L hg)
-      (normalizer_le_normalizer_centralizer UV
+    mem_normalizer_oddCoreOf_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN₀L hg)
+      (normalizer_le_normalizer_CE UV
         (Subgroup.centralizer_le_normalizer (UV : Set G) (hN₀C hg))))
   have hO₁C : O₁ ≤ Subgroup.centralizer (UV : Set G) := (oddCoreOf_le_self _).trans inf_le_right
   have hA2 : IsPGroup 2 A :=
@@ -102,12 +105,12 @@ theorem part3 [Finite G] {u v : G} {T : Subgroup G}
   have hj2 := t.hj.sq
   have hprod : ∀ g : G, g * (z * j) * g⁻¹ = (g * z * g⁻¹) * (g * j * g⁻¹) := fun g => by group
   have hrz : r * z * r⁻¹ = z :=
-    Tor98.comm_of_conj_eq_inv (AscL62.uniqueInvolution_comm t.hz (t.hR.1 hrR)).symm
+    comm_of_conj_eq_inv (Q3.Sec13.comm_uniqueInvolution t.hz (t.hR.1 hrR)).symm
   have hrj := t.he1 r hrR hru
   have hrzj : r * (z * j) * r⁻¹ = j := by
     rw [hprod, hrz, hrj, ← mul_assoc, hz2, one_mul]
   have hr'z : r' * z * r'⁻¹ = z :=
-    Tor98.comm_of_conj_eq_inv (AscL62.uniqueInvolution_comm c.hzK' (t.hR'.1 hr'R')).symm
+    comm_of_conj_eq_inv (Q3.Sec13.comm_uniqueInvolution c.hzK' (t.hR'.1 hr'R')).symm
   have hr'j : r' * j * r'⁻¹ = z * j := by
     have hjUV : j ∈ UV := Subgroup.mem_sup_right t.j_mem_V
     have hmem : r' * j * r'⁻¹ ∈ UV := (Subgroup.mem_normalizer_iff.mp (t.hR'N hr'R') j).mp hjUV
@@ -132,7 +135,7 @@ theorem part3 [Finite G] {u v : G} {T : Subgroup G}
     rw [hprod, hr'z, hr'j, ← mul_assoc, hz2, one_mul]
   have htz := t.he2 t₀ ht₀T ht₀v
   have htj : t₀ * j * t₀⁻¹ = j :=
-    Tor98.comm_of_conj_eq_inv (AscL62.uniqueInvolution_comm t.hj (t.hT.1 ht₀T)).symm
+    comm_of_conj_eq_inv (Q3.Sec13.comm_uniqueInvolution t.hj (t.hT.1 ht₀T)).symm
   have htzj : t₀ * (z * j) * t₀⁻¹ = z := by
     rw [hprod, htz, htj, mul_assoc, hj2, mul_one]
   have hrL : r ∈ L := c.R_le_L t hrR
@@ -156,8 +159,8 @@ theorem part3 [Finite G] {u v : G} {T : Subgroup G}
     (comm_of_transposition_j htz htj htzj hb₂z hb₂j).2
   have hOodd : Odd (Nat.card O₁) := oddCoreOf_odd_natCard _
   have hgO : ∀ g ∈ L, g ∈ Subgroup.normalizer (O₁ : Set G) := fun g hg =>
-    mem_normalizer_oddCoreOf_of_mem_normalizer (mem_normalizer_inf (L.le_normalizer hg)
-      (normalizer_le_normalizer_centralizer UV (L98_le_normalizer Ω UV z j hg)))
+    mem_normalizer_oddCoreOf_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (L.le_normalizer hg)
+      (normalizer_le_normalizer_CE UV (L98_le_normalizer Ω UV z j hg)))
   have hAO : A ≤ Subgroup.normalizer (O₁ : Set G) := hAN₀.trans hN₀O
   have hcen : ∀ (M U₀ : Subgroup G) (w g : G), M ∈ Ω → IsUniqueInvolution M w → U₀ ∈ USet Ω →
       U₀ ≤ M → U₀ ≤ UV → g ∈ M → g ∈ L → (∀ y ∈ U₀, g * y * g⁻¹ = y⁻¹) →
@@ -169,8 +172,8 @@ theorem part3 [Finite G] {u v : G} {T : Subgroup G}
       (fun a ha y hy => hAC a ha y (hU₀UV hy)) hOodd
       (fun o ho => Subgroup.mem_centralizer_iff.mpr fun y hy =>
         Subgroup.mem_centralizer_iff.mp (hO₁C ho) y (hU₀UV hy))
-      (fun a ha => mem_normalizer_inf (hAO ha) (mem_normalizer_iff_conjSub_eq.mpr (hAM a ha)))
-      (mem_normalizer_inf (hgO g hgL) (Subgroup.le_normalizer hgM)) ?_
+      (fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAO ha) (mem_normalizer_iff_conjSub_eq.mpr (hAM a ha)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hgO g hgL) (Subgroup.le_normalizer hgM)) ?_
     intro a ha
     refine ⟨hcomm g hgL hc₁ a ha, ?_⟩
     have h1 : a * g * a⁻¹ ∈ M := by

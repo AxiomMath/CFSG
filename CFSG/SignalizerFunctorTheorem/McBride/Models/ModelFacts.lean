@@ -5,6 +5,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Setup
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Setup
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Structure
 import CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Items
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -84,8 +87,8 @@ theorem NearSimple.fixedNormalizer_eq_of_psl3
   obtain ⟨e⟩ := hJ
   have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)) := by
     rw [← Nat.card_congr e.toEquiv]; exact h.coprime
-  have hf' : orderOf (MulAut.congr e f) = p := by rw [orderOf_congr, hf]
-  have hM := fixedNormalizer_psl2Three h.prime hcop _ hf'
+  have hf' : orderOf (MulAut.congr e f) = p := by rw [gdf_orderOf_congr, hf]
+  have hM := PSL2Three.fixedNormalizer_eq_fixed h.prime hcop _ hf'
   have hA4 := PSL2Three.isA4_fixed h.prime hcop _ hf'
   rw [fixedNormalizer_congr, signalizerFixedSubgroup_congr] at hM
   refine ⟨Subgroup.map_injective e.injective hM, ?_, ?_⟩
@@ -105,7 +108,7 @@ theorem NearSimple.fixedSubgroup_mulEquiv_a4 (h : NearSimple p J) {f : MulAut J}
   obtain ⟨e⟩ := hJ
   have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)) := by
     rw [← Nat.card_congr e.toEquiv]; exact h.coprime
-  have hf' : orderOf (MulAut.congr e f) = p := by rw [orderOf_congr, hf]
+  have hf' : orderOf (MulAut.congr e f) = p := by rw [gdf_orderOf_congr, hf]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨e'⟩ := CFSG.SignalizerFunctorTheorem.NearModels.psl2_fixedSubgroup_mulEquiv 3 h.prime
     hcop _ hf'
@@ -125,7 +128,7 @@ theorem NearSimple.exists_involution_fpf
     have hF : Frame p 3 f := Frame.of_model e (fun f' hf' => frame_psl2Even h.prime hcop f' hf') hf
     refine hF.exists_involution_fpf (by norm_num) ?_
     obtain ⟨c, t, hS⟩ := PSL2Even.exists_S3Data_of_coprime h.prime hcop (MulAut.congr e f)
-      (by rw [orderOf_congr, hf])
+      (by rw [gdf_orderOf_congr, hf])
     rw [← ModelFacts.card_fixed_congr e f, hS.card]
     norm_num
   · exact absurd ⟨e⟩ hJ
@@ -136,7 +139,7 @@ theorem NearSimple.exists_involution_fpf
       Frame.of_model e (fun f' hf' => frame_sz h.prime hcop hY f' hf') hf
     refine hF.exists_involution_fpf (by norm_num) ?_
     rw [← ModelFacts.card_fixed_congr e f,
-      SzModel.card_fixed h.prime hcop _ (by rw [orderOf_congr, hf])]
+      SzModel.card_fixed h.prime hcop _ (by rw [gdf_orderOf_congr, hf])]
     norm_num
   · have hcop : Nat.Coprime p (Nat.card (PSU3 2 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
@@ -144,7 +147,7 @@ theorem NearSimple.exists_involution_fpf
     have hF : Frame p 3 f := Frame.of_model e (fun f' hf' => frame_psu3 h.prime hcop hY f' hf') hf
     refine hF.exists_involution_fpf (by norm_num) ?_
     rw [← ModelFacts.card_fixed_congr e f, UnitaryFrame.card_fixedSubgroup h.prime hcop _
-      (by rw [orderOf_congr, hf])]
+      (by rw [gdf_orderOf_congr, hf])]
     norm_num
 
 omit [Finite J] in
@@ -155,15 +158,15 @@ theorem NearSimple.fixedCore1_eq
   · have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 2 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     exact Extra.fixedCore1_eq_of_congr e
-      (fixedCore1_psl2Even h.prime hcop _ (by rw [orderOf_congr, hf]))
+      (fixedCore1_psl2Even h.prime hcop _ (by rw [gdf_orderOf_congr, hf]))
   · have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     exact Extra.fixedCore1_eq_of_congr e
-      (fixedCore1_psl2Three h.prime hcop _ (by rw [orderOf_congr, hf]))
+      (fixedCore1_psl2Three h.prime hcop _ (by rw [gdf_orderOf_congr, hf]))
   · have hcop : Nat.Coprime (2 * n + 1) (Nat.card (Sz n)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     exact Extra.fixedCore1_eq_of_congr e
-      (fixedCore1_sz h.prime hcop _ (by rw [orderOf_congr, hf]))
+      (fixedCore1_sz h.prime hcop _ (by rw [gdf_orderOf_congr, hf]))
   · exact absurd ⟨e⟩ hJ
 
 theorem NearSimple.sylow_le_conj_fixedNormalizer
@@ -191,7 +194,7 @@ theorem NearSimple.p_eq_three
   rcases h.model with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exfalso
     subst hp3
-    rw [Nat.card_congr e.toEquiv, NearSolvable.card_psl2_even (by norm_num)] at hcopJ
+    rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)] at hcopJ
     norm_num at hcopJ
   · exfalso
     subst hp3
@@ -207,7 +210,7 @@ theorem NearSimple.p_eq_three
       Frame.of_model e (fun f' hf' => frame_sz h.prime hcop hY f' hf') hf
     have hC : Nat.card (signalizerFixedSubgroup f) = 20 := by
       rw [← ModelFacts.card_fixed_congr e f,
-        SzModel.card_fixed h.prime hcop _ (by rw [orderOf_congr, hf])]
+        SzModel.card_fixed h.prime hcop _ (by rw [gdf_orderOf_congr, hf])]
     have hdvd : Nat.card (fixedFitting f) ∣ 20 :=
       hC ▸ Subgroup.card_dvd_of_le (fixedFitting_le f)
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩

@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Bg.Statements
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.GH74.GLS.Stage2.Final.Thm4.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -33,7 +35,7 @@ theorem mem_normalizer_Em {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : S
     g ∈ normalizer ((Em X : Subgroup G) : Set G) := by
   have h : X.map (MulAut.conj g).toMonoidHom = X := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
   have hm := CFSG.GH74.GLS.Stage2.Bender.Thm2.inSubgroup_map (fun K _ => layer K)
-    (fun _ _ _ _ _ _ e => CFSG.GH74.GLS.Stage2.Bender.Thm2.layer_map_mulEquiv e)
+    (fun _ _ _ _ _ _ e => OddStandard.SmallF3.Omega.ff_layer_map e)
     (MulAut.conj g) X
   rw [h] at hm
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hm.symm
@@ -56,46 +58,17 @@ section Fitting
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_centralizer_Fs_le (X : Subgroup G) :
-    X ⊓ centralizer ((Fs X : Subgroup G) : Set G) ≤ Fs X := by
-  rintro y ⟨hyX, hyc⟩
-  have hcent : (⟨y, hyX⟩ : ↥X) ∈ centralizer (generalizedFitting ↥X : Set ↥X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : (w : G) ∈ Fs X := ⟨w, hw, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hyc _ hw')
-  exact ⟨_, centralizer_generalizedFitting_le ↥X hcent, rfl⟩
-
 end Fitting
 
 section Commutator
 
 variable {G : Type} [Group G]
 
-theorem zpow_involution_cases {z : G} (hz2 : z * z = 1) (n : ℤ) : z ^ n = 1 ∨ z ^ n = z := by
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  induction n using Int.induction_on with
-  | zero => exact Or.inl (zpow_zero z)
-  | succ n ih =>
-    rw [zpow_add_one]
-    rcases ih with h | h
-    · rw [h, one_mul]
-      exact Or.inr rfl
-    · rw [h, hz2]
-      exact Or.inl rfl
-  | pred n ih =>
-    rw [zpow_sub_one, hzi]
-    rcases ih with h | h
-    · rw [h, one_mul]
-      exact Or.inr rfl
-    · rw [h, hz2]
-      exact Or.inl rfl
-
 theorem commutator_zpowers_le_of_forall {z : G} (hz2 : z * z = 1) {X T : Subgroup G}
     (h : ∀ x ∈ X, x * z * x⁻¹ * z⁻¹ ∈ T) : ⁅X, zpowers z⁆ ≤ T := by
   refine Subgroup.commutator_le.2 fun x hx y hy => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rcases zpow_involution_cases hz2 n with h1 | h1
+  rcases zpow_eq_one_or_eq hz2 n with h1 | h1
   · rw [h1, commutatorElement_one_right]
     exact T.one_mem
   · rw [h1]

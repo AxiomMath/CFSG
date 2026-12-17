@@ -21,7 +21,7 @@ theorem exists_conj_mem_funSet {X : Type} [Group X] [Finite X]
     {K₀ : Subgroup X} (hK₀ : 𝔉 ⊤ K₀) (P : Sylow 2 X) :
     ∃ g : X, K₀.map (MulAut.conj g).toMonoidHom ∈ FunSet 𝔉 X (P : Subgroup X) := by
   obtain ⟨Q, hQ⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 K₀
-  obtain ⟨g, -, hg⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow ⊤ P le_top Q
+  obtain ⟨g, -, hg⟩ := Asc75.exists_conj_le_sylow ⊤ P le_top Q
     le_top hQ.isPGroup
   refine ⟨g, hconj g hK₀, ?_⟩
   have hS : IsSylowOf 2 (Q.map (MulAut.conj g).toMonoidHom)
@@ -50,7 +50,7 @@ theorem exists_conj_pair_mem_funSet {X : Type} [Group X] [Finite X]
   obtain ⟨Q, hQ⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (K₁ ⊔ K₂)
   have hQ₁ := hQ.inf_of_le_normalizer le_sup_left hN₁
   have hQ₂ := hQ.inf_of_le_normalizer le_sup_right hN₂
-  obtain ⟨g, -, hg⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow ⊤ P le_top Q
+  obtain ⟨g, -, hg⟩ := Asc75.exists_conj_le_sylow ⊤ P le_top Q
     le_top hQ.isPGroup
   have key : ∀ {K : Subgroup X}, IsSylowOf 2 (Q ⊓ K) K →
       IsSylowOf 2 ((P : Subgroup X) ⊓ K.map (MulAut.conj g).toMonoidHom)
@@ -193,8 +193,8 @@ theorem exists_elemAbelian_sq_of_commutes {U X : Type} [Group U] [Group X] (ψ :
       rw [← map_mul, ← map_mul, hRS a ha b hb]
     exact (hab.zpow_zpow i j).eq
   have hE : IsElemAbelian ℓ (Subgroup.zpowers (ψ a) ⊔ Subgroup.zpowers (ψ b)) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hψaℓ)
-      (CFSG.Open.isElemAbelian_zpowers hψbℓ) hc
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hψaℓ)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hψbℓ) hc
   have hEc : Nat.card ↥(Subgroup.zpowers (ψ a) ⊔ Subgroup.zpowers (ψ b)) = ℓ ^ 2 := by
     have h := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute (Subgroup.zpowers (ψ a))
       (Subgroup.zpowers (ψ b)) hc).1

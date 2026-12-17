@@ -11,7 +11,7 @@ namespace CFSG.OddTranspositions.PartThree
 
 theorem theorem10_1_of_theorem8_7
     (h87 : Theorem8_7) : Theorem10_1 :=
-  theorem10_1_of_tenFour (tenFour_of_tenThree (tenThree_of_tenTwo tenTwo_holds) h87)
+  CFSG.OddTranspositions.PartThree.theorem10_1_of_steps (tenFour_of_tenThree (tenThree_of_tenTwo tenTwo_holds) h87)
 
 end CFSG.OddTranspositions.PartThree
 

@@ -92,7 +92,7 @@ theorem s16h_L3_res_sum {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
   have hstable : StableUnder L U := fun g hg u hu =>
     commSub_top_stable151b (X := L) (g := g)
       (fun x hx => L.mul_mem (L.mul_mem hg hx) (L.inv_mem hg)) u hu
-  have hLstab : L ≤ stabSub U := s16h_le_stabSub_of_stable hstable
+  have hLstab : L ≤ stabSub U := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hstable
   have hfix : Z.subgroupOf U = fixV (autSub L U) := by
     ext x
     constructor

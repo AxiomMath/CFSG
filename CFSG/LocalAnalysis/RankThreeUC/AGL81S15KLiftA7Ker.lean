@@ -151,7 +151,7 @@ theorem nonempty_barO2_mulEquiv_of_not_gnD_le {X : Type} [Group X] [Finite X]
   have hLDC := barO2_le_sup_of_le_gnImg hL hLsD
   have hLCcomm : ⁅barO2 L, barO2 (gnC T)⁆ = ⊥ := by
     rcases isC2_barO2_le_or_commute hL.1 (gnC T) with hLC | hLC
-    · exact absurd (eq_bot_of_barO2_le_barO2_gnC hX hL hLC) (liftOf_unique_aux2 hLs)
+    · exact absurd (eq_bot_of_barO2_le_barO2_gnC hX hL hLC) (AGLEmbedding.ne_bot_of_component hLs)
     · exact hLC
   have hinj : Function.Injective f := by
     refine (injective_iff_map_eq_one f).2 ?_

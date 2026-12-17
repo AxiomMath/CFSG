@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Sec77Cases1
 public import CFSG.Quasithin.Background.HA7Fix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -77,7 +79,7 @@ theorem mem_pCoreOf_of_comm_of_simple {K : Subgroup G} (hshort : IsShort2 K) {X 
     rw [e, hZc k k.2 _ h1]
     exact h1⟩
   have hON : CFSG.pCore 2 ↥K ≤ N := fun p hp u hu => by
-    have hpQ : (p : G) ∈ blockQ K := coe_mem_pCoreOf hp
+    have hpQ : (p : G) ∈ blockQ K := Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hp
     have h1 : (p : G) * u = u * (p : G) :=
       Subgroup.mem_centralizer_iff.mp (hUQ hu).2 _ hpQ
     rw [h1, mul_inv_cancel_right, mul_inv_cancel]
@@ -89,7 +91,7 @@ theorem mem_pCoreOf_of_comm_of_simple {K : Subgroup G} (hshort : IsShort2 K) {X 
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : (⟨s, hs⟩ : ↥K) ∈ α.ker := h1
     rw [hαk] at h2
-    exact coe_mem_pCoreOf h2
+    exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h2
   · exfalso
     have hall : ∀ k : ↥K, k ∈ N := by
       intro k
@@ -112,7 +114,7 @@ theorem mem_pCoreOf_of_comm_of_simple {K : Subgroup G} (hshort : IsShort2 K) {X 
     have hWU : W ≤ blockU K := sup_le inf_le_left ((Subgroup.zpowers_le).mpr hu₀U)
     have hconj : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W := by
       intro k hk w hw
-      obtain ⟨z, hz, h, hh, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hu₀N).1 hw
+      obtain ⟨z, hz, h, hh, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hu₀N).1 hw
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       set c := k * u₀ * k⁻¹ * u₀⁻¹ with hcdef
       have hcZ : c ∈ blockZ K := hall ⟨k, hk⟩ u₀ hu₀U
@@ -132,7 +134,7 @@ theorem mem_pCoreOf_of_comm_of_simple {K : Subgroup G} (hshort : IsShort2 K) {X 
       simpa [mul_assoc] using h1
     rcases hirr W hZW hWU hKW with h | h
     · exact hu₀Z (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers u₀))
-    · have hcard := Lin2.card_sup_mul_card_inf hu₀N
+    · have hcard := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hu₀N
       have h2 : Nat.card (Subgroup.zpowers u₀) ≤ 2 := by
         rw [Nat.card_zpowers]
         exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (hU2 u₀ hu₀U))
@@ -322,7 +324,7 @@ theorem false_of_block16 (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cComp H)
   have hvmN : S.vm e ≤ Subgroup.normalizer (blockZ K : Set G) := fun v hv =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz =>
       (Subgroup.mem_centralizer_iff.mp (hZK hz) v ((pCoreOf_le 2 K) (hUQ (hvmU hv)))).symm)
-  have h1 := Lin2.card_sup_mul_card_inf hvmN
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hvmN
   rw [hvmZ, Subgroup.card_bot, mul_one, card_vm] at h1
   have hsup : S.vm e ⊔ blockZ K = blockU K :=
     Subgroup.eq_of_le_of_card_ge (sup_le hvmU inf_le_left) (by rw [h1]; exact hcard)
@@ -385,7 +387,7 @@ theorem false_of_altType7 (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cComp H)
   have hyV : θ ^ r ∉ Subgroup.centralizer (fsuV T I : Set G) := pow_not_mem hc hr
   obtain ⟨hvmU, hvmZ⟩ := C.vm_le_blockU hF hK hyK hyM hyo hyV
   have hαone : ∀ k : ↥K, α k = 1 → (k : G) ∈ pCoreOf 2 K := fun k hk =>
-    coe_mem_pCoreOf (by rw [← hαk]; exact hk)
+    Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (by rw [← hαk]; exact hk)
   set σ : Equiv.Perm (Fin 7) := (α ⟨θ ^ r, hyK⟩ : Equiv.Perm (Fin 7)) with hσdef
   have hσ1 : σ ≠ 1 := by
     intro h
@@ -397,7 +399,7 @@ theorem false_of_altType7 (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cComp H)
       calc orderOf (α ⟨θ ^ r, hyK⟩) ∣ orderOf (⟨θ ^ r, hyK⟩ : ↥K) := orderOf_map_dvd α _
         _ = orderOf (θ ^ r) := (Subgroup.orderOf_coe _).symm
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h1
-    have h420 := orderOf_dvd_420 σ
+    have h420 := orderOf_dvd_four_hundred_twenty σ
     rw [hk] at h420
     have hk1 : k ≤ 1 := by
       by_contra hcon

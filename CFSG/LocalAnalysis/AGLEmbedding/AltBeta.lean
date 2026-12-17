@@ -10,21 +10,14 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open Equiv Equiv.Perm Finset
 
-theorem mem_centralizer_zpowers {G : Type*} [Group G] {a b : G} (h : Commute a b) :
-    a ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro c hc
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  exact ((h.symm).zpow_left m).eq
-
 variable {K : Type*} [Group K] [Finite K] {n p : ℕ}
 
 theorem exists_disjoint_cycles_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 * p + 1 ≤ n)
     (e : K ≃* alternatingGroup (Fin n)) (T : Sylow p K) :
     ∃ c₁ ∈ (T : Subgroup K), ∃ c₂ ∈ (T : Subgroup K), orderOf c₁ = p ∧ orderOf c₂ = p ∧
-      _root_.Disjoint (e c₁ : Perm (Fin n)).support (e c₂ : Perm (Fin n)).support ∧
-      #(e c₁ : Perm (Fin n)).support = p ∧ #(e c₂ : Perm (Fin n)).support = p ∧
-      ∃ x, x ∉ (e c₁ : Perm (Fin n)).support ∧ x ∉ (e c₂ : Perm (Fin n)).support := by
+      _root_.Disjoint (e c₁ : Perm (Fin n)).supportFinset (e c₂ : Perm (Fin n)).supportFinset ∧
+      #(e c₁ : Perm (Fin n)).supportFinset = p ∧ #(e c₂ : Perm (Fin n)).supportFinset = p ∧
+      ∃ x, x ∉ (e c₁ : Perm (Fin n)).supportFinset ∧ x ∉ (e c₂ : Perm (Fin n)).supportFinset := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨d₁, d₂, hc₁, hc₂, hs₁, hs₂, hd, x, hx₁, hx₂⟩ :=
     exists_two_disjoint_cycles (α := Fin n) hp.two_le (by simpa using hn)
@@ -38,7 +31,7 @@ theorem exists_disjoint_cycles_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 
   have ho₁ : orderOf k₁ = p := by rw [hord, hek₁, hc₁.orderOf, hs₁]
   have ho₂ : orderOf k₂ = p := by rw [hord, hek₂, hc₂.orderOf, hs₂]
   have hcomm : Commute k₁ k₂ := by
-    have h := (disjoint_iff_disjoint_support.mpr hd).commute
+    have h := (disjoint_iff_disjoint_supportFinset.mpr hd).commute
     apply e.injective
     apply Subtype.ext
     simp only [map_mul, Subgroup.coe_mul, hek₁, hek₂]
@@ -64,13 +57,13 @@ theorem exists_disjoint_cycles_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 
   refine ⟨g * k₁ * g⁻¹, hmem k₁ (hQ (Subgroup.mem_sup_left (Subgroup.mem_zpowers k₁))),
     g * k₂ * g⁻¹, hmem k₂ (hQ (Subgroup.mem_sup_right (Subgroup.mem_zpowers k₂))),
     by rw [hordc, ho₁], by rw [hordc, ho₂], ?_, ?_, ?_, (e g : Perm (Fin n)) x, ?_, ?_⟩
-  · rw [hconj, hconj, support_conj, support_conj, Finset.disjoint_map, hek₁, hek₂]
+  · rw [hconj, hconj, supportFinset_conj, supportFinset_conj, Finset.disjoint_map, hek₁, hek₂]
     exact hd
-  · rw [hconj, support_conj, Finset.card_map, hek₁, hs₁]
-  · rw [hconj, support_conj, Finset.card_map, hek₂, hs₂]
-  · rw [hconj, support_conj, Finset.mem_map_equiv, hek₁]
+  · rw [hconj, supportFinset_conj, Finset.card_map, hek₁, hs₁]
+  · rw [hconj, supportFinset_conj, Finset.card_map, hek₂, hs₂]
+  · rw [hconj, supportFinset_conj, Finset.mem_map_equiv, hek₁]
     simpa using hx₁
-  · rw [hconj, support_conj, Finset.mem_map_equiv, hek₂]
+  · rw [hconj, supportFinset_conj, Finset.mem_map_equiv, hek₂]
     simpa using hx₂
 
 theorem not_isCyclic_sylow (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 * p + 1 ≤ n)
@@ -83,9 +76,9 @@ theorem not_isCyclic_sylow (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 * p + 1 ≤ n)
       Subgroup.orderOf_mk, Subgroup.orderOf_mk, ho₁, ho₂]
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hle (Subgroup.mem_zpowers _))
   have hm' : c₁ ^ m = c₂ := by simpa using congrArg Subtype.val hm
-  have hsub : (e c₂ : Perm (Fin n)).support ⊆ (e c₁ : Perm (Fin n)).support := by
+  have hsub : (e c₂ : Perm (Fin n)).supportFinset ⊆ (e c₁ : Perm (Fin n)).supportFinset := by
     rw [← hm', map_zpow, SubgroupClass.coe_zpow]
-    exact support_zpow_le _ m
+    exact supportFinset_zpow_subset _ m
   have hempty := Disjoint.mono_left hsub hd
   rw [disjoint_self, Finset.bot_eq_empty] at hempty
   rw [hempty, Finset.card_empty] at hs₂
@@ -110,7 +103,7 @@ theorem glbCore_one_eq_top (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 * p + 1 ≤ n)
   have hφinj : Function.Injective φ := (Subgroup.subtype_injective _).comp e.injective
   have hφe : ∀ k : K, φ k = (e k : Perm (Fin n)) := fun _ => rfl
   have hC : ∀ c ∈ (T : Subgroup K), orderOf c = p → ∀ g : Perm (Fin n), g.IsThreeCycle →
-      _root_.Disjoint g.support (e c : Perm (Fin n)).support →
+      _root_.Disjoint g.supportFinset (e c : Perm (Fin n)).supportFinset →
       g ∈ (GLBCore p 1 (T : Subgroup K)).map φ := by
     intro c hcT hoc g hg hdis
     have hgA : g ∈ alternatingGroup (Fin n) := hg.mem_alternatingGroup
@@ -120,7 +113,7 @@ theorem glbCore_one_eq_top (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 * p + 1 ≤ n)
     apply mem_centralizer_zpowers
     apply hφinj
     rw [map_mul, map_mul, hφg, hφe c]
-    exact (disjoint_iff_disjoint_support.mpr hdis).commute.eq
+    exact (disjoint_iff_disjoint_supportFinset.mpr hdis).commute.eq
   have hAle := alternatingGroup_le_of_disjoint (hC c₁ hc₁T ho₁) (hC c₂ hc₂T ho₂) hd
     (by rw [hs₁]; exact hp.one_lt) (by rw [hs₂]; exact hp.one_lt) hx₁ hx₂
   rw [eq_top_iff]

@@ -44,7 +44,7 @@ theorem stmt3_3_16_of_F4 (h6 : Stmt3_3_6) (h14 : Stmt3_3_14_F4) (hC32 : ASInputs
   have hdvd := L3316.card_dvd hLV hker
   have hsp4 : IsSp4Block L → Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 979200 := fun hb => by
     obtain ⟨-, F, _, _, hF, α, hαs, hαk, -⟩ := hb
-    obtain ⟨e'⟩ := Obs3324.nonempty_quot_equiv α hαs hαk
+    obtain ⟨e'⟩ := S153D.nonempty_quot_mulEquiv_of_surjective α hαs hαk
     have hF' : Nat.card F = 2 ^ 2 := by rw [Nat.card_eq_fintype_card, hF]; norm_num
     rw [Nat.card_congr e'.toEquiv, L3316.card_sp4 hF']
     norm_num
@@ -53,7 +53,7 @@ theorem stmt3_3_16_of_F4 (h6 : Stmt3_3_6) (h14 : Stmt3_3_14_F4) (hC32 : ASInputs
       1 ≤ m ∧ ∃ c : ℕ, (c = 1 ∨ c = 3) ∧ c * Nat.card ↥(autOn L (vPlus L T)) =
         2 ^ (m * 3) * ((2 ^ (m * 2) - 1) * (2 ^ (m * 3) - 1)) := by
     intro m F _ _ α hF hmod hnt
-    obtain ⟨e'⟩ := Obs3324.nonempty_quot_equiv α hmod.1 hmod.2
+    obtain ⟨e'⟩ := S153D.nonempty_quot_mulEquiv_of_surjective α hmod.1 hmod.2
     have hF' : Nat.card F = 2 ^ m := by rw [Nat.card_eq_fintype_card, hF]
     have hm : 1 ≤ m := by
       by_contra hm0
@@ -72,7 +72,7 @@ theorem stmt3_3_16_of_F4 (h6 : Stmt3_3_6) (h14 : Stmt3_3_14_F4) (hC32 : ASInputs
     obtain ⟨⟨cq⟩, hle⟩ := Obs3324.quot_data hLV hker hnt hq
     have hr : IsRankTwoLie2Derived
         ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) :=
-      Or.inl ⟨n, L3316.isPSL3_of_cover (SzN15.isQuasisimple_of_equiv_sl3 e) cq (by omega) hK e⟩
+      Or.inl ⟨n, B42ListF.isPSL3_of_cover (SzN15.isQuasisimple_of_equiv_sl3 e) cq (by omega) hK e⟩
     rcases hc132 hr with hb | hb | hb | hb | ⟨m, F, _, _, α, hF, hmod⟩
     · have := L3316.card_le_of_small_block (L := L) (Or.inl hb); omega
     · have := L3316.card_le_of_small_block (L := L) (Or.inr (Or.inl hb)); omega

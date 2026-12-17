@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.SectionRank.CatalogStep
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3_2
 
 public section
 
@@ -223,14 +225,6 @@ theorem szTorus_injective : Function.Injective (szTorus m) := by
   simpa [frob, iterateFrobeniusEquiv_def, iterateFrobenius_def, szTorus, SuzukiTorusGL,
     SuzukiTorusMatrix] using h11
 
-theorem card_suzukiMatrixGroup (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
-  let K := BinaryGaloisField (2 * m + 1)
-  have hpi : ∀ x : K, iterateFrobeniusEquiv K 2 (m + 1) x = x ^ (2 ^ (m + 1)) := fun x => by
-    rw [iterateFrobeniusEquiv_def]
-  exact (huppert_blackburn_XI_3_3 m hm (iterateFrobeniusEquiv K 2 (m + 1)) hpi).2.2.2.2.2.2.1
-
 theorem natCard_binaryGaloisField : Nat.card (BinaryGaloisField (2 * m + 1)) = 2 ^ (2 * m + 1) :=
   GaloisField.card 2 (2 * m + 1) (by omega)
 
@@ -271,7 +265,7 @@ theorem suzuki_sylow_isCyclic (hm : 0 < m) {r : ℕ} [hr : Fact r.Prime] (hr2 : 
     (R : Sylow r (SuzukiMatrixGroup m)) : IsCyclic (R : Subgroup (SuzukiMatrixGroup m)) := by
   set q := 2 ^ (2 * m + 1) with hq
   have hq1 : 1 ≤ q := Nat.one_le_two_pow
-  have hcard := card_suzukiMatrixGroup m hm
+  have hcard := BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula m hm
   have hr2q : ¬ r ∣ q := fun h =>
     hr2 ((Nat.prime_dvd_prime_iff_eq hr.out Nat.prime_two).1 (hr.out.dvd_of_dvd_pow h))
   by_cases hsq : r ∣ q ^ 2 + 1
@@ -308,7 +302,7 @@ theorem suzuki_sylow_isCyclic (hm : 0 < m) {r : ℕ} [hr : Fact r.Prime] (hr2 : 
       have hne2 : q ^ 2 ≠ 0 := by positivity
       have hne3 : q - 1 ≠ 0 := by omega
       rw [Nat.factorization_mul (Nat.mul_ne_zero hne1 hne2) hne3,
-        Nat.factorization_mul hne1 hne2, Finsupp.add_apply, Finsupp.add_apply,
+        Nat.factorization_mul hne1 hne2, add_apply, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hsq,
         Nat.factorization_eq_zero_of_not_dvd (fun h => hr2q (hr.out.dvd_of_dvd_pow h))]
       simp
@@ -334,7 +328,7 @@ theorem suzukiMatrixGroup_nonabelian (hm : 0 < m) :
   push Not at h
   have : IsMulCommutative (SuzukiMatrixGroup m) := ⟨⟨h⟩⟩
   have hp := (Group.is_simple_iff_prime_card).1 hsimp
-  rw [card_suzukiMatrixGroup m hm] at hp
+  rw [BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula m hm] at hp
   set q := 2 ^ (2 * m + 1)
   have hq2 : 2 ≤ q := by
     calc 2 = 2 ^ 1 := rfl
@@ -349,10 +343,6 @@ theorem suzukiMatrixGroup_nonabelian (hm : 0 < m) :
     have := Nat.eq_of_mul_eq_mul_left hpos h1'
     linarith
 
-theorem suzukiMatrixGroup_isPerfect (hm : 0 < m) : Group.IsPerfect (SuzukiMatrixGroup m) :=
-  have := (huppert_blackburn_XI_3_6 m hm).1
-  (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (suzukiMatrixGroup_nonabelian m hm)).1.1
-
 theorem suzuki_odd_central_extension_splitting (hm : 0 < m) {E : Type*} [Group E] [Finite E]
     (η : E →* SuzukiMatrixGroup m) (hη : Function.Surjective η)
     (hC : η.ker ≤ Subgroup.center E) (hodd : Odd (Nat.card η.ker)) :
@@ -361,7 +351,7 @@ theorem suzuki_odd_central_extension_splitting (hm : 0 < m) {E : Type*} [Group E
         σ.range = commutator E ∧
           ∃ e : η.ker × SuzukiMatrixGroup m ≃* E,
             ∀ x : η.ker × SuzukiMatrixGroup m, e x = (x.1 : E) * σ x.2 :=
-  have := suzukiMatrixGroup_isPerfect m hm
+  have := BenderSuzuki.External.suzukiMatrixGroup_isPerfect m hm
   odd_central_extension_splitting_of_sylow_isCyclic η hη hC hodd fun _ _ hr2 _ Q =>
     suzuki_sylow_isCyclic m hm hr2 Q
 
@@ -377,13 +367,6 @@ theorem catalogStepConclusion_of_center_eq_bot {L : Type} [Group L] [Finite L]
   refine ⟨Or.inl (by rw [hZ, Subgroup.card_bot]), fun A _ hA => ?_⟩
   obtain rfl : A = ⊥ := le_bot_iff.1 (hZ ▸ hA)
   exact isStronglyQuasithin_of_mulEquiv QuotientGroup.quotientBot hSQT
-
-theorem center_eq_ker_of_mulEquiv {L S : Type} [Group L] [Group S]
-    (e : L ⧸ Subgroup.center L ≃* S) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))).ker = Subgroup.center L := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
 open CFSG.BenderSuzuki.MatrixGroups in
 theorem catalog_suzuki {L : Type} [Group L] [Finite L] (hL : IsQuasisimple L)

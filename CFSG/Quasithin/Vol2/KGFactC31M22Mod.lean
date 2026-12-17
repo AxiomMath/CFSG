@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M22Ref
 public import CFSG.Quasithin.Vol2.KGFactC31Shape
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,22 +25,6 @@ open scoped Pointwise
       k ≤ 2
 
 variable {A : Type} [Group A]
-
-theorem sup_inf_centralizer_eq {M₀ R V : Subgroup A}
-    (hRN : R ≤ Subgroup.normalizer (M₀ : Set A)) (hRC : R ≤ Subgroup.centralizer (V : Set A))
-    (hM₀C : M₀ ⊓ Subgroup.centralizer (V : Set A) ≤ V) (hVR : V ≤ R) :
-    (M₀ ⊔ R) ⊓ Subgroup.centralizer (V : Set A) = R := by
-  refine le_antisymm (fun x ⟨hx, hxC⟩ => ?_) (le_inf le_sup_right hRC)
-  have hx' : x ∈ ((M₀ : Set A) * (R : Set A)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left M₀ R hRN]
-    exact hx
-  obtain ⟨m, hm, r, hr, rfl⟩ := hx'
-  have hmC : m ∈ Subgroup.centralizer (V : Set A) := by
-    have : m = m * r * r⁻¹ := by group
-    rw [this]
-    exact (Subgroup.centralizer (V : Set A)).mul_mem hxC
-      ((Subgroup.centralizer (V : Set A)).inv_mem (hRC hr))
-  exact R.mul_mem (hVR (hM₀C ⟨hm, hmC⟩)) hr
 
 theorem summand_of_card [Finite A] {M₀ R V : Subgroup A} (hV : Nat.card V ≤ 16) :
     ∀ m k : ℕ, (m = 3 ∨ m = 4) → IsPSL m 2 1 (ModO2 M₀) →
@@ -80,24 +67,6 @@ theorem ecoords_conj {Γ : Type*} [Group Γ] {n : ℕ} {v : Fin n → Γ} (hv : 
   apply eElt_injective hv
   rw [eElt_ecoords, ← conj_eq_eElt_mulVec, eElt_ecoords]
   exact hw
-
-theorem mem_eNorm_of_cent {Γ : Type*} [Group Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v) {r : Γ}
-    (hr : r ∈ Subgroup.centralizer (eSub hv : Set Γ)) : r ∈ eNorm hv := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h := Subgroup.mem_centralizer_iff.mp hr x hx
-    rw [← h, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h := Subgroup.mem_centralizer_iff.mp hr _ hx
-    have hx' : x = r * x * r⁻¹ := by
-      calc x = r⁻¹ * ((r * x * r⁻¹) * r) := by group
-        _ = r⁻¹ * (r * (r * x * r⁻¹)) := by rw [h]
-        _ = r * x * r⁻¹ := by group
-    rw [hx']
-    exact hx
 
 theorem concl_hex [Finite A]
     {S M₀ R M V : Subgroup A} (hSs : IsSporadic .M22 ↥S) (hcS : Subgroup.center ↥S = ⊥)
@@ -345,7 +314,7 @@ theorem concl_e8 [Finite A]
     have h1 := card_range_eq hVM₀ α₀ hker₀
     rw [card_eSub, hcM] at h1
     have h2 : Nat.card α₀.range = Nat.card ↥(StatedSL 3 (ZMod 2)) := by
-      rw [E8.card_statedSL3]; omega
+      rw [StatedAPI.card_statedSL_three_zmod_two]; omega
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ h2
   have hpk : CFSG.pCore 2 ↥M₀ = α₀.ker := by rw [← Hex.pCoreOf_subgroupOf', hO, hker₀]

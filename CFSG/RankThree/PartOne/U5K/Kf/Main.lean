@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Kf.Ident
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +41,7 @@ theorem kf1514Five_holds : KF1514Five := by
         H.map θ.toMonoidHom := by
     rintro _ ⟨y, rfl⟩
     have hy : MulAut.conj y = θ (MulAut.conj (e.symm y)) := by
-      have := mulAut_congr_conj e (e.symm y)
+      have := congr_conj_eq e (e.symm y)
       rw [MulEquiv.apply_symm_apply] at this
       exact this.symm
     exact ⟨MulAut.conj (e.symm y), hInnH ⟨e.symm y, rfl⟩, hy.symm⟩
@@ -53,7 +55,7 @@ theorem kf1514Five_holds : KF1514Five := by
         (by omega)).ker := hα'
     rw [ker_primeFormFieldFactor] at hα2
     exact hα2
-  have hAbel : IsElementaryAbelian p ↥Ā := Sec1514Five.isElementaryAbelian_of_le_aux hĒel hĀĒ
+  have hAbel : IsElementaryAbelian p ↥Ā := AlphaTheory.isElementaryAbelian_of_le_alpha hĒel hĀĒ
   have hel' : IsElementaryAbelian p ↥(Ā.map θ.toMonoidHom) :=
     IsElementaryAbelian.map θ.toMonoidHom
   have hcard' : Nat.card (Ā.map θ.toMonoidHom) = p ^ 3 := by
@@ -68,12 +70,12 @@ theorem kf1514Five_holds : KF1514Five := by
   obtain ⟨T', hT', hA', B', hB'le, hB'card, hB'n⟩ :=
     Z.kf_identity hZ' hInn' hD' hel' hcard' hS'
   set B : Subgroup (MulAut (projSU 5 2 f)) := B'.map θ.symm.toMonoidHom with hB
-  have hBθ : B.map θ.toMonoidHom = B' := map_map_symm_equiv θ.symm B'
+  have hBθ : B.map θ.toMonoidHom = B' := map_symm_map_equiv θ.symm B'
   obtain ⟨T, hT, hA, hBn⟩ := transport_back θ (H := H) (Ab := Ā) (B := B) (Th := T') hT' hA'
     (by rw [hBθ]; exact hB'n)
   refine ⟨T, hT, hA, B, ?_, ?_, hBn⟩
   · have := Subgroup.map_mono (f := θ.symm.toMonoidHom) hB'le
-    rwa [map_map_symm_equiv θ Ā] at this
+    rwa [map_symm_map_equiv θ Ā] at this
   · rw [hB, Subgroup.card_map_of_injective θ.symm.injective, hB'card]
 
 end CFSG.RankThree.PartOne.U5K

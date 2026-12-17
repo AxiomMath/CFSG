@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TriageSL4Gen
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_chart_of_chain (hq : 4 ≤ p ^ f) (hΩ : InClass p f Ω) (hex : E
         · exact hp01
         · exact hp12
       obtain ⟨W, hW⟩ := hpair
-      have hWle : W ≤ H := (linearBlockStandardPair_le_sup hW).trans (sup_le (hLle i) (hLle j))
+      have hWle : W ≤ H := (linearBlockStandardPair_le_sup' hW).trans (sup_le (hLle i) (hLle j))
       exact ⟨W.subgroupOf H, linearBlockStandardPair_subgroupOf hWle hW⟩)
     (iSup_subgroupOf_self L)
   let Ψ : SL(4, GaloisField p f) →* locQuot Ω x :=
@@ -62,7 +63,7 @@ theorem exists_chart_of_chain (hq : 4 ≤ p ^ f) (hΩ : InClass p f Ω) (hex : E
     CFSG.ClassicalInvolution.ModelFacts.native_isQuasisimple
       (CFSG.ClassicalInvolution.ModelFacts.isQuasisimple_modelUniv .PSL 4 p f hp.out trivial hadm)
   have hΨker : Ψ.ker ≤ Subgroup.center SL(4, GaloisField p f) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqs Ψ.ker with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqs Ψ.ker with h | h
     · exact h
     · exfalso
       have hbot : Ψ.range = ⊥ := by

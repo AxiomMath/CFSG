@@ -32,7 +32,7 @@ theorem D1G28Data.barM_Pi_le (h : D1G28Data P M H R z) (h84 : Asc81bEightFour)
   have hx' := Subgroup.mem_subgroupOf.mp hx
   have hxL := (mem_preM hxM).mp (hBC hx'.2)
   have hxS : x ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) := (hKeq ▸ hx'.1).2
-  have hxN := mem_normalizer_barM hxM hxS
+  have hxN := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS
   refine hb h3 h84 h86 hD2 hL _ hxL fun s hs => ⟨_ * s * _⁻¹,
     (Subgroup.mem_normalizer_iff.mp hxN s).mp hs, fun w hw => rfl⟩
 
@@ -89,17 +89,17 @@ theorem D1G28Data.false_of_piece (h : D1G28Data P M H R z) (h84 : Asc81bEightFou
     intro Y hY
     refine hPLPi.trans ?_
     rintro _ ⟨⟨x, hxM⟩, hx, rfl⟩
-    exact mem_normalizer_barM hxM (hY x (Subgroup.mem_subgroupOf.mp hx))
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM (hY x (Subgroup.mem_subgroupOf.mp hx))
   have h37 := hSU G M (pCoreOf 2 H) L h3.isKGroup.1 h3.asc81bHyp hL (h3.nineThree h93 hL)
     (h3.nineThree_not_one h85 hD2 hL).1 (h3.not_isSylowTwoOf_inf h85 hD2 hL)
     (fun l hl hcond => hb h3 h84 h86 hD2 hL l hl hcond) (barM M (Pi ⊓ N)) V
     (hVPi.trans hPiM) ((Subgroup.map_mono (Subgroup.comap_mono inf_le_left)).trans hPiPL)
     ((Subgroup.map_mono (Subgroup.comap_mono hVPi)).trans hPiPL) (hPLnorm _ hPiNPi)
-    (Nat.Coprime.coprime_dvd_right ((card_barM_dvd (inf_le_left.trans hPiM)).trans
+    (Nat.Coprime.coprime_dvd_right ((LocalAnalysis.RankThreeTheoremC.card_barM_dvd (inf_le_left.trans hPiM)).trans
       (Subgroup.card_dvd_of_le inf_le_right)) (glbPrimeCore_coprime 3 H))
     (by rw [barM_sup_eq hVPi hPiH hPiM]; exact hPLnorm _ hPiNV) hVV d ψ hd hψ
   have hdvdH : 3 ^ 7 ∣ Nat.card H := h37.trans ((Subgroup.card_dvd_of_le hPLPi).trans
-    ((card_barM_dvd hPiM).trans (Subgroup.card_dvd_of_le hPiH)))
+    ((LocalAnalysis.RankThreeTheoremC.card_barM_dvd hPiM).trans (Subgroup.card_dvd_of_le hPiH)))
   have hRH : CFSG.ABGLocalTools.IsSylowOf 3 R H := h3.isSylow
   rw [CFSG.ABGLocalTools.isSylowOf_iff] at hRH
   obtain ⟨hRle, -, hidx⟩ := hRH

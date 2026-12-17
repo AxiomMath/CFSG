@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.ARS.CaseMSU
 public import CFSG.Timmesfeld.ARS.CaseMSpLevi
 public import Certificates.Certificate15951
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -15,20 +18,6 @@ namespace CaseMSU
 
 theorem toStd_six (γ : Fin 3 → ℤ) : Unitary.toStd 6 γ = Symplectic.toStd 3 γ := by
   rw [Unitary.toStd, ite_eq_left (show Even 6 from ⟨3, rfl⟩)]
-
-set_option maxRecDepth 100000 in
-theorem diff_weight_check : ∀ (a b : Fin 3) (i j : Fin 6), a ≠ b →
-    weight 6 i - weight 6 j = Pi.single a 1 - Pi.single b 1 →
-    (i.val < 3 ↔ j.val < 3) ∧ ∀ t : Fin 3, t ≠ a → t ≠ b →
-      j ≠ c6 t ∧ j ≠ c6' t ∧ Fin.rev i ≠ c6 t ∧ Fin.rev i ≠ c6' t :=
-  Certificates.certificate15951.1
-
-set_option maxRecDepth 100000 in
-theorem two_weight_ne_diff : ∀ (a b : Fin 3) (i : Fin 6), a ≠ b →
-    2 • weight 6 i ≠ Pi.single a 1 - Pi.single b 1 :=
-  Certificates.certificate15951.2
-
-theorem exists_third : ∀ a b : Fin 3, a ≠ b → ∃ t : Fin 3, t ≠ a ∧ t ≠ b := by decide
 
 theorem rev_c6 : ∀ k : Fin 3, Fin.rev (c6 k) = c6' k := by decide
 
@@ -165,7 +154,7 @@ theorem conjSub_eq_of_preserves_su (hF : Nat.card F = (p ^ f) ^ 2)
   obtain ⟨w, hw0, hww, hwT⟩ := CaseMSU.exists_isUTransGroup_of_mem hF g'
   have hWw := hvec hY' hY'g hw0 hww hwT
   rw [hXz, hY'g]
-  exact CaseMSU.commuting_map Φ (hzT.commuting hσ hwT (hWform _ _ (hsW v hWv) hWw))
+  exact RankThree.PartOne.D4RC.rcm_commuting_map Φ (hzT.commuting hσ hwT (hWform _ _ (hsW v hWv) hWw))
 
 theorem commuting_diffRoot_su_of_card {E C : Subgroup G} {P Q : Fin 3 → Subgroup G}
     (hfr : IsSubframe R A A₀ E C P Q) [CharP F 2] (hF : Nat.card F = (2 ^ f) ^ 2)
@@ -188,7 +177,7 @@ theorem commuting_diffRoot_su_of_card {E C : Subgroup G} {P Q : Fin 3 → Subgro
   have hσ : ∀ c, unitaryInvolution F 2 f (unitaryInvolution F 2 f c) = c :=
     unitaryInvolution_involutive hF
   have hγ' : Unitary.toStd 6 γ = Pi.single a 1 - Pi.single b 1 := (CaseMSU.toStd_six γ).trans hγ
-  obtain ⟨t, hta, htb⟩ := CaseMSU.exists_third a b hab
+  obtain ⟨t, hta, htb⟩ := exists_third a b hab
   have hS₀ : Sec12 R A₀ A := hS.of_mem_omegaSet hS.opp.1 ⟨hA, hS.opp.2.symm⟩
   have hlevi : leviSet R A₀ A = leviSet R A A₀ := Set.inter_comm _ _
   have hlevi' : levi R A₀ A = levi R A A₀ := by simp only [levi, hlevi]
@@ -200,7 +189,7 @@ theorem commuting_diffRoot_su_of_card {E C : Subgroup G} {P Q : Fin 3 → Subgro
         (∀ e ∈ E, Commute (Φ (rootHom _ hσ hij hi hj c)) e) ∧
         (∀ e ∈ ⁅A₀, C⁆, Commute (Φ (rootHom _ hσ hij hi hj c)) e) := by
     intro i j hij hi hj hw c
-    obtain ⟨hside, hfix⟩ := CaseMSU.diff_weight_check a b i j hab hw
+    obtain ⟨hside, hfix⟩ := CaseMSU.cert15951_0 a b i j hab hw
     obtain ⟨hj1, hj2, hi1, hi2⟩ := hfix t hta htb
     have hmat : suMat _ 6 (rootHom _ hσ hij hi hj c) =
         rootMatrix (unitaryInvolution F 2 f) i j c.toAdd := rfl
@@ -285,9 +274,9 @@ theorem commuting_diffRoot_su_of_card {E C : Subgroup G} {P Q : Fin 3 → Subgro
         exact Subgroup.mem_comap.2 (Subgroup.mem_centralizer_iff.2 fun e he =>
           (hB i j hij hi hj (hw.trans hγ') c e he).eq.symm)
       · exact iSup_le fun i => iSup_le fun _ => iSup_le fun hw =>
-          absurd (hw.trans hγ') (CaseMSU.two_weight_ne_diff a b i hab)
+          absurd (hw.trans hγ') (CaseMSU.cert15951_1 a b i hab)
       · exact iSup_le fun _ => iSup_le fun k => iSup_le fun _ => iSup_le fun _ =>
-          iSup_le fun hk => absurd hk (rev_ne_self_six' k)
+          iSup_le fun hk => absurd hk (rev_ne_self_six k)
     rintro _ ⟨x, hx, rfl⟩ e he
     exact ((Subgroup.mem_centralizer_iff.1 (hle hx)) e he).symm
   exact ⟨hext E fun i j hij hi hj hw c => (key i j hij hi hj hw c).1,

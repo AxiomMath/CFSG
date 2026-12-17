@@ -348,3 +348,28 @@ theorem omega_semilinear_structure [FiniteDimensional (ZMod 2) V]
 end Structure
 
 end CFSG.LinearAlgebra
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+open CFSG.LinearAlgebra
+
+public theorem k328r4c_commute_omegaHom {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
+    {a b : Module.End (ZMod 2) U} (hb : b ^ 2 + b + 1 = 0) (hab : Commute a b) (c : OmegaField) :
+    Commute a (omegaHom b hb c) := by
+  obtain ⟨x, y, rfl⟩ := omegaField_eq c
+  rw [map_add, map_mul, omegaHom_algebraMap, omegaHom_algebraMap, omegaHom_omega]
+  exact (Algebra.commute_algebraMap_right _ _).add_right
+    ((Algebra.commute_algebraMap_right _ _).mul_right hab)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+
+namespace CFSG.AGLEmbedding.OmegaMinusPerf
+open CFSG.LinearAlgebra
+
+public theorem omega_pow_three : omega ^ 3 = 1 := by
+  have h := omega_sq
+  have h2 := omegaField_two_eq_zero
+  linear_combination (omega + 1) * h + omega * h2
+
+end CFSG.AGLEmbedding.OmegaMinusPerf

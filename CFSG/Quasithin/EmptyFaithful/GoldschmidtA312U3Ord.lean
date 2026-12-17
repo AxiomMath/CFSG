@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Quasi
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem card_psl3_mul_gcd :
   rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)] at h
   have hc := (Subgroup.center SL(3, K)).card_eq_card_quotient_mul_card_subgroup
   rw [h, Nat.card_congr (SpecialLinearGroup.center_equiv_rootsOfUnity'
-    (⟨0, by norm_num⟩ : Fin 3)).toEquiv, CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd,
+    (⟨0, by norm_num⟩ : Fin 3)).toEquiv, natCard_rootsOfUnity_eq_gcd,
     Fintype.card_fin, Nat.gcd_comm] at hc
   norm_num at hc
   exact hc.symm

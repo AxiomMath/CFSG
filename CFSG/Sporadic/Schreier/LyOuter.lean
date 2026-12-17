@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.LyR3EPointwise
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -23,21 +24,11 @@ theorem card_center_lyC :
     Nat.card (Subgroup.center (lyC lySeed)) = 2 := by
   rw [center_lyC, zGroup, Nat.card_zpowers, orderOf_zC]
 
-theorem alternating_eleven_not_comm :
-    ∃ a b : alternatingGroup (Fin 11), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 1 3, ?_⟩, ?_⟩
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · intro h
-    have h2 := congrArg (fun p : alternatingGroup (Fin 11) => (p : Equiv.Perm (Fin 11)) 2) h
-    revert h2
-    decide
-
 theorem isQuasisimple_lyC :
     CFSG.IsQuasisimple (lyC lySeed) := by
   have : IsSimpleGroup (alternatingGroup (Fin 11)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨lyC_isPerfect, lyCenterEquiv.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := alternating_eleven_not_comm
+  obtain ⟨a, b, hab⟩ := CFSG.ClassicalInvolution.alt11_nonabelian
   refine ⟨lyCenterEquiv.symm a, lyCenterEquiv.symm b, fun h => hab ?_⟩
   have := congrArg lyCenterEquiv h
   simpa only [map_mul, MulEquiv.apply_symm_apply] using this
@@ -73,10 +64,6 @@ theorem isQuasisimple_lyC :
   right_inv y := Subtype.ext (by simp only; group)
   map_mul' y w := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
 
-theorem card_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) :=
-  Nat.card_congr (Subgroup.centerCongr e).toEquiv
-
 theorem centerQuotient_equiv_of_mulEquiv {A B Q : Type*} [Group A] [Group B] [Group Q]
     (e : A ≃* B) (f : B ⧸ Subgroup.center B ≃* Q) : Nonempty (A ⧸ Subgroup.center A ≃* Q) :=
   ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans f⟩
@@ -107,11 +94,11 @@ theorem involution_centralizers_quasisimple
         Subgroup.center (Subgroup.centralizer ({t} : Set T)) ≃* alternatingGroup (Fin 11)) := by
   obtain ⟨E⟩ := centralizer_equiv_lyC hT t ht
   have hq : CFSG.IsQuasisimple (Subgroup.centralizer ({t} : Set T)) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv (A := lyC lySeed) (B := Subgroup.centralizer ({t} : Set T))
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv (X := lyC lySeed) (Y := Subgroup.centralizer ({t} : Set T))
       E.symm isQuasisimple_lyC
   refine ⟨hq, ?_, ?_⟩
   · rw [← card_center_lyC]
-    exact card_center_eq_of_mulEquiv (A := Subgroup.centralizer ({t} : Set T)) (B := lyC lySeed) E
+    exact card_center_congr (A := Subgroup.centralizer ({t} : Set T)) (B := lyC lySeed) E
   · exact centerQuotient_equiv_of_mulEquiv (A := Subgroup.centralizer ({t} : Set T)) (B := lyC lySeed)
       E lyCenterEquiv
 

@@ -49,7 +49,7 @@ theorem orthCross_minus3 {m : ℕ} (hm : 5 ≤ m) :
     rw [finrank_minus 3 1 m (by omega)]
     omega
   have hadm : StatedLieAdmissible .POmegaMinus m 3 1 := ⟨Nat.prime_three, le_rfl, by omega⟩
-  exact (centralQuot3_minus hadm).orthCross (orthCross_model odd_gf3 hdim)
+  exact (centralQuot3_minus hadm).orthCross (orthCross_model Quasithin.Ch3E213M.OLB.odd_card_gf3 hdim)
 
 end Minus
 
@@ -111,12 +111,12 @@ theorem cross_config3 (cx : Q3TC.TCtx3 tY nY Ω W x)
   obtain ⟨hβJ1, hβJ2, hβJ3, hβJ4⟩ := hβJ
   have hKL : IsLayerMember3 cx K := IsLayerMember3.of_not_commutes cx hK hβ hKβ1 hKβ2
   have hβL : IsLayerMember3 cx β :=
-    IsLayerMember3.of_not_commutes cx hβ hK hKβ1.symm (fun h => hKβ2 (commutes_symm h))
+    IsLayerMember3.of_not_commutes cx hβ hK hKβ1.symm (fun h => hKβ2 (Commutes.symm h))
   have hJL : IsLayerMember3 cx J :=
-    IsLayerMember3.of_not_commutes cx hJ hβ hβJ1.symm (fun h => hβJ2 (commutes_symm h))
+    IsLayerMember3.of_not_commutes cx hJ hβ hβJ1.symm (fun h => hβJ2 (Commutes.symm h))
   have hNL : IsLayerMember3 cx N := by
     obtain ⟨d, v, hd, hvd, hdK, hdN, -, -, -, hdn⟩ := sKN
-    exact IsLayerMember3.of_not_commutes cx hN hd hdN.symm (fun h => hdn (commutes_symm h))
+    exact IsLayerMember3.of_not_commutes cx hN hd hdN.symm (fun h => hdn (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   obtain ⟨RJ, hRJ, hJR⟩ := hJL.exists_fund

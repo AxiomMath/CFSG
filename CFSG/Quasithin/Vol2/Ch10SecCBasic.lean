@@ -38,37 +38,6 @@ theorem pCoreOf_le_centralizer_of_subnormal {T L I X : Subgroup G}
   exact congrArg Subtype.val this
 
 omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {X Y : Subgroup G}
-    (h : Y ≤ Subgroup.normalizer (X : Set G)) : ⁅X, Y⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  have hb' : b * a⁻¹ * b⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (h hb) _).mp (X.inv_mem ha)
-  have : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
-  rw [this]
-  exact X.mul_mem ha hb'
-
-omit [Finite G] in
-theorem mem_centralizer_sup {X Y : Subgroup G} {x : G} (hX : x ∈ Subgroup.centralizer (X : Set G))
-    (hY : x ∈ Subgroup.centralizer (Y : Set G)) :
-    x ∈ Subgroup.centralizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have hle : X ⊔ Y ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun a ha => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro b hb
-      rw [Set.mem_singleton_iff] at hb
-      rw [hb]
-      exact (Subgroup.mem_centralizer_iff.mp hX a ha).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      intro b hb
-      rw [Set.mem_singleton_iff] at hb
-      rw [hb]
-      exact (Subgroup.mem_centralizer_iff.mp hY a ha).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact (Subgroup.mem_centralizer_iff.mp (hle ha) x rfl).symm
-
-omit [Finite G] in
 theorem mem_centralizer_iff_le {X : Subgroup G} {x : G} :
     x ∈ Subgroup.centralizer (X : Set G) ↔ X ≤ Subgroup.centralizer ({x} : Set G) := by
   constructor
@@ -101,15 +70,6 @@ theorem exists_odd_prime_dvd_card {Q : Type*} [Group Q] [Finite Q] (hs : IsSimpl
   obtain ⟨a, b, hab⟩ := hnab
   have ha : a ∈ Subgroup.center Q := hZtop ▸ Subgroup.mem_top a
   exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-omit [Finite G] in
-theorem nonabelian_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', b', fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 theorem le_of_le_fsuL0_of_le_centralizer {T L I B A K : Subgroup G} {x : G}
     (hL : ⁅L, L⁆ = L) (hsimp : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L))

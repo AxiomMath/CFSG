@@ -40,7 +40,7 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,21 +64,10 @@ theorem sup_conj_eq_top_of_ne {g M : SL(2, K)}
     intro hb
     apply h
     rw [Timmesfeld75.conjSubgroup_conjSubgroup, e, ← Timmesfeld75.conjSubgroup_conjSubgroup,
-      KGNat.conjSubgroup_eq_of_mem_normalizer (KGNat.borel_le_normalizer_utri hb)]
+      PushingUpLit.T2KSW.conjSubgroup_eq_of_mem_normalizer_self (RootLift.borel_le_normalizer_utri hb)]
   rw [Timmesfeld75.conjSubgroup_conjSubgroup, e, ← Timmesfeld75.conjSubgroup_conjSubgroup,
     ← Timmesfeld75.conjSubgroup_sup_eq_sup, KGNat.utri_sup_conj_eq_top hb,
     Timmesfeld75.conjSubgroup_top]
-
-omit [Finite K] in
-theorem sl2_nonabelian : ∃ a b : SL(2, K), a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have hZ : Subgroup.center SL(2, K) = ⊤ :=
-    eq_top_iff.mpr fun x _ => Subgroup.mem_center_iff.mpr fun y => hc y x
-  rw [KGNat.center_SL2_eq_bot] at hZ
-  have h1 : (Timmesfeld75.utriElt (1 : K) : SL(2, K)) ∈ (⊥ : Subgroup SL(2, K)) :=
-    hZ ▸ Subgroup.mem_top _
-  exact Timmesfeld75.utriElt_ne_one one_ne_zero (Subgroup.mem_bot.mp h1)
 
 end Model
 
@@ -133,11 +122,11 @@ theorem le_nParam_of_sl2 {L T : Subgroup G} {n : ℕ} {K : Type} [Field K] [Fini
     rwa [hQ] at hQidx
   obtain ⟨g, hg⟩ := KGNat.exists_conj_utri_eq_of_index hP2 hPidx
   have hUcard : Nat.card U = 2 ^ n := by
-    rw [← hUP, Subgroup.card_map_of_injective hψi, ← hg, Timmesfeld75.card_conjSubgroup,
+    rw [← hUP, Subgroup.card_map_of_injective hψi, ← hg, RankThree.GF2n.Stroth80.natCard_conjSubgroup,
       Timmesfeld75.card_utri, hK]
   have hUe : IsElemAbelian 2 U := by
     rw [← hUP, ← hg]
-    exact isElemAbelian_map' ψ
+    exact SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ
       (Timmesfeld75.isElemAbelian_conjSubgroup Timmesfeld75.isElemAbelian_utri g)
   have hU1 : U ≠ ⊥ := by
     intro h0
@@ -152,7 +141,7 @@ theorem le_nParam_of_sl2 {L T : Subgroup G} {n : ℕ} {K : Type} [Field K] [Fini
       show x * u * x⁻¹ ∈ L
       exact hLn.conj_mem u hu.2 x
     refine Subgroup.eq_of_le_of_card_ge (le_inf hx hxL) ?_
-    rw [show A1b.conjSub x U = cjS x U from rfl, Timmesfeld75.card_conjSubgroup]
+    rw [show A1b.conjSub x U = cjS x U from rfl, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have hgen : ∀ l ∈ L, A1b.conjSub l U ≠ U → L ≤ U ⊔ A1b.conjSub l U := by
     intro l hl hne
     set M : SL(2, K) := e ⟨l, hl⟩ with hM
@@ -165,8 +154,8 @@ theorem le_nParam_of_sl2 {L T : Subgroup G} {n : ℕ} {K : Type} [Field K] [Fini
     rw [hcU, ← hUP, ← Subgroup.map_sup, ← hg, htop, ← MonoidHom.range_eq_map, hψr]
   refine le_nParam_of_almostSimple h ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
     hLT inf_le_left le_rfl inf_le_right hUe hU1 hUcard hn
-    (fun u hu => Subgroup.mem_centralizer_iff.mpr fun v hv => B2F.isElemAbelian_comm hUe hv hu)
-    huniq le_normalizer_inf le_rfl hgen
+    (fun u hu => Subgroup.mem_centralizer_iff.mpr fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm hUe hv hu)
+    huniq LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal le_rfl hgen
 
 theorem le_nParam_of_isPSL22 {T : Subgroup G} {n : ℕ}
     (hL : IsPSL 2 2 n ↥(CFSG.generalizedFitting G))
@@ -174,7 +163,7 @@ theorem le_nParam_of_isPSL22 {T : Subgroup G} {n : ℕ}
     (hFT : CFSG.generalizedFitting G ⊔ T = ⊤) : (n : ℕ∞) ≤ E1.nParam (⊤ : Subgroup G) := by
   obtain ⟨hn, K, _, _, _, hK, ⟨e⟩⟩ := exists_sl2_of_isPSL22 hL
   have hnab : ∃ a b : ↥(CFSG.generalizedFitting G), a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := sl2_nonabelian (K := K)
+    obtain ⟨x, y, hxy⟩ := exists_noncommuting_sl2 (F := K)
     refine ⟨e.symm x, e.symm y, fun hc => hxy ?_⟩
     simpa using congrArg e hc
   exact le_nParam_of_sl2 (almostSimple_generalizedFitting hs hnab hT.1 hFT) hT hFT e hK hn

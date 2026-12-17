@@ -14,32 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q)
-    (hs : IsSimpleGroup Q) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    induction a using QuotientGroup.induction_on with
-    | H x =>
-      induction b using QuotientGroup.induction_on with
-      | H y =>
-        apply hab
-        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-        congr 1
-        exact Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x
-
-theorem pCoreOf_le_centralizer {X V : Subgroup G} (hV : IsTwoReducedIn X V) :
-    pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) := by
-  refine hV.2.2.2 (pCoreOf 2 X) (pCoreOf_le 2 X) (le_normalizer_pCoreOf 2 X) ?_
-  intro d hd
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 X ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have := congrArg Subtype.val hk
-  simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-  rw [this]
-  exact Subgroup.one_mem _
-
 theorem isQuasisimple_autI_of_simple {X L V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hXN : X ≤ Subgroup.normalizer (V : Set G)) (hLX : L ≤ X) (hsub : IsSubnormal L X)
     (hO2 : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G))
@@ -49,7 +23,7 @@ theorem isQuasisimple_autI_of_simple {X L V : Subgroup G} (hV : IsElemAbelian 2 
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hLX.trans hXN
   have hsurj := L246C127.toAutI_surjective hV L hLN
   have hO2L : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) := fun x hx =>
-    hO2 (S151S5.pCoreOf_le_of_isSubnormal' hsub hx)
+    hO2 (H13.A5.pCoreOf_two_le_of_subnormal hsub hx)
   set π : ↥L →* ↥L ⧸ CFSG.pCore 2 ↥L := QuotientGroup.mk' _ with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hpcK : ∀ x : ↥L, π x = 1 → (x : G) ∈ Subgroup.centralizer (V : Set G) := by
@@ -99,7 +73,7 @@ theorem thompsonJ_le_normalizer_of_ctx15120
     thompsonJ (s1516 T Z₁) ≤ Subgroup.normalizer (L : Set G) := by
   set S := s1516 T Z₁ with hSdef
   by_cases hSN : S ≤ Subgroup.normalizer (L : Set G)
-  · exact (thompsonJ_le_self151 S).trans hSN
+  · exact (S152Fin.thompsonJ_le_left S).trans hSN
   have hq := hc.ctx.qtfe
   have hMf := hc.ctx.mf
   have hSet := hc.ctx.setting
@@ -114,7 +88,7 @@ theorem thompsonJ_le_normalizer_of_ctx15120
     · exact absurd (le_sup_right.trans
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mp hn)) hSN
     · exact Vol2Native.L122A.isSimpleGroup_of_a38Types htypes
-  have hcenter := center_eq_bot_of_simple hc.hL.quasi hsimple
+  have hcenter := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hc.hL.quasi hsimple
   have hz : ∀ x : ↥L ⧸ CFSG.pCore 2 ↥L, (∀ y, y * x = x * y) → x = 1 := fun x hx => by
     have : x ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := Subgroup.mem_center_iff.mpr hx
     rw [hcenter] at this
@@ -123,7 +97,7 @@ theorem thompsonJ_le_normalizer_of_ctx15120
     (subnormal_of_mem_cComp hLX) (perfect_of_mem_cComp hLX) hchar hc.hL.quasi hz
   have hred := C1GN.isTwoReducedIn_VZ hX hSyl
   have hVe : IsElemAbelian 2 (VZ S (L ⊔ S)) := hred.2.2.1
-  have hO2 := pCoreOf_le_centralizer hred
+  have hO2 := H13.U3.pCoreOf_le_centralizer_of_reduced hred
   have hZ₁T : Z₁ ≤ T := hSet.z1_le_T hq hMf
   have hLnV : ¬ L ≤ Subgroup.centralizer (VZ S (L ⊔ S) : Set G) := by
     intro hLV

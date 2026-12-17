@@ -8,6 +8,7 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -95,42 +96,6 @@ theorem commutator_centralizer_le_map {L X : Type*} [Group L] [Group X] (π : L 
     rw [this]; group
   refine ⟨x * y * x⁻¹ * y⁻¹, comm_mem_centralizer_of_central hker hx hy, ?_⟩
   simp [commutatorElement_def]
-
-theorem perfect_le_of_index_two {A : Type*} [Group A] {D : Subgroup A} (hD : D.index = 2)
-    {U : Subgroup A} (hU : ⁅U, U⁆ = U) : U ≤ D := by
-  have hn : D.Normal := Subgroup.normal_of_index_eq_two hD
-  have hcard : Nat.card (A ⧸ D) = 2 := by rw [← Subgroup.index_eq_card, hD]
-  have hcomm : ∀ a b : A ⧸ D, a * b = b * a := by
-    have : Finite (A ⧸ D) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-    have : Nontrivial (A ⧸ D) := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
-    obtain ⟨x, hx⟩ : ∃ x : A ⧸ D, x ≠ 1 := exists_ne 1
-    have hxgen : ∀ g : A ⧸ D, ∃ k : ℤ, x ^ k = g := by
-      intro g
-      have hcardz : Nat.card ↥(Subgroup.zpowers x) = Nat.card (A ⧸ D) := by
-        have hdvd : Nat.card ↥(Subgroup.zpowers x) ∣ 2 := by
-          rw [← hcard]
-          exact Subgroup.card_subgroup_dvd_card _
-        rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-        · exfalso
-          have : Subsingleton ↥(Subgroup.zpowers x) := (Nat.card_eq_one_iff_unique.mp h1).1
-          have hx1 : x = 1 := congrArg Subtype.val
-            (Subsingleton.elim (⟨x, Subgroup.mem_zpowers x⟩ : ↥(Subgroup.zpowers x))
-              (⟨1, Subgroup.one_mem _⟩ : ↥(Subgroup.zpowers x)))
-          exact hx hx1
-        · rw [h2, hcard]
-      have htop : Subgroup.zpowers x = ⊤ := Subgroup.eq_top_of_card_eq _ hcardz
-      exact Subgroup.mem_zpowers_iff.mp (by rw [htop]; exact Subgroup.mem_top g)
-    intro a b
-    obtain ⟨k, hk⟩ := hxgen a
-    obtain ⟨l, hl⟩ := hxgen b
-    rw [← hk, ← hl, zpow_mul_comm]
-  rw [← hU]
-  refine Subgroup.commutator_le.mpr fun u₁ _ u₂ _ => ?_
-  rw [← QuotientGroup.eq_one_iff]
-  have : (QuotientGroup.mk' D) ⁅u₁, u₂⁆ = 1 := by
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (hcomm _ _)
-  exact this
 
 theorem card_dvd_of_perfect_normalized
     {L X : Type*} [Group L] [Group X] (π : L →* X) (hπ : Function.Surjective π)

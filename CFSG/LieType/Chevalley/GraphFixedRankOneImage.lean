@@ -13,17 +13,11 @@ section Map
 
 variable {L K : Type} [Field L] [Field K] (f : L →+* K)
 
-theorem map_uSL (s : L) : SpecialLinearGroup.map f (uSL s) = uSL (f s) :=
-  SL2_ext (by simp [coe_uSL]) (by simp [coe_uSL]) (by simp [coe_uSL]) (by simp [coe_uSL])
-
 theorem map_vSL (s : L) : SpecialLinearGroup.map f (vSL s) = vSL (f s) :=
   SL2_ext (by simp [coe_vSL]) (by simp [coe_vSL]) (by simp [coe_vSL]) (by simp [coe_vSL])
 
 theorem map_HSL (u : Lˣ) : SpecialLinearGroup.map f (HSL u) = HSL (Units.map f.toMonoidHom u) :=
   SL2_ext (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL])
-
-theorem map_WSL : SpecialLinearGroup.map f WSL = WSL :=
-  SL2_ext (by simp [coe_WSL]) (by simp [coe_WSL]) (by simp [coe_WSL]) (by simp [coe_WSL])
 
 end Map
 

@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamE
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldD4
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -13,7 +16,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.TauCetiBridge CFSG.Timmesfeld.ExceptionalOrders CFSG.RankThree.Chevalley
   CFSG.LocalAnalysis.ComponentInitial
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 set_option linter.unusedSectionVars false
 
@@ -47,7 +49,7 @@ theorem not_coprime_card_trialityFieldImage' {ℓ f p : ℕ} (hℓ : ℓ.Prime) 
       c ^ ((ℓ ^ d) ^ (p % 3)) := by
     intro c
     apply Subtype.ext
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ0, SubmonoidClass.coe_pow,
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ0, SubmonoidClass.coe_pow,
       hσ' (c : K)]
     have h1 : (c : K) ^ ℓ ^ (3 * d) = c := SteinbergBT.pow_card_eq_self_of_mem hk0 c.2
     have h2 : ∀ m : ℕ, (c : K) ^ (ℓ ^ (3 * d)) ^ m = c := by
@@ -115,7 +117,7 @@ theorem crossCharTwoFamCat_D4_of_planes
   have : Finite (CatT ⟨.trialityD4 q, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
   have hinjCat := conj_injective_cat_trialityD4 q hv
-  have hinj := conj_injective_of_mulEquiv e hinjCat
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv e hinjCat
   have hin : InnerPlaneBalance p (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
     by_cases h2 : p ∣ q.card ^ 6 - 1
     · exact (h q hv p hp hp7 hpq h2).of_mulEquiv e.symm

@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Seed.Fi22
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
@@ -41,99 +40,84 @@ public import CFSG.Sporadic.Bridge.J4SurjInputs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Co3
-public import CFSG.Sporadic.Presentation.HeExact
-public import CFSG.Sporadic.Presentation.J4
-public import CFSG.Sporadic.Presentation.Ly
-public import CFSG.Sporadic.Presentation.M23
-public import CFSG.Sporadic.Presentation.M24Exact
-public import CFSG.Sporadic.Presentation.ONan
-public import CFSG.Sporadic.Presentation.ThBase
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.RuLOdd
 public import CFSG.Sporadic.Schreier.RuZClass
-public import CFSG.Sporadic.Th
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Exceptional.Residual
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
-public import Certificates.Certificate10019
-public import Certificates.Certificate10019Base
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
-public import Certificates.Certificate2153
-public import Certificates.Certificate2154
-public import Certificates.Certificate2156
-public import Certificates.Certificate2157
-public import Certificates.Certificate2160
-public import Certificates.Certificate2166
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
 public import Certificates.Certificate2195
-public import Certificates.Certificate2198
-public import Certificates.Certificate2201
-public import Certificates.Certificate2207
 public import Certificates.Certificate2211
-public import Certificates.Certificate2213
 public import Certificates.Certificate2215
 public import Certificates.Certificate2216
-public import Certificates.Certificate2216Base
 public import Certificates.Certificate2217
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2225Base
-public import Certificates.Certificate2251
 public import Certificates.Certificate2254
-public import Certificates.Certificate2254Base
-public import Certificates.Certificate2255
-public import Certificates.Certificate2274
-public import Certificates.Certificate2283
-public import Certificates.Certificate2288
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2308
 public import Certificates.Certificate3046
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate3157
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
 public import Certificates.Certificate8160
 public import Certificates.Certificate9131
-public import Certificates.Certificate9131Base
 public import Certificates.Certificate9203
-public import Certificates.Certificate9204
-public import Certificates.Certificate9208
 public import Certificates.Certificate9209
-public import Certificates.Certificate9210
-public import Certificates.Certificate9211
 public import Certificates.Certificate9212
 public import Certificates.Certificate9214
 public import Certificates.Certificate9215
-public import Certificates.Certificate9216
-public import Certificates.Certificate9217
-public import Certificates.Certificate9217Base
 public import Certificates.Certificate9218
 public import Certificates.Certificate9219
 public import Certificates.Certificate9220
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
+public import CFSG.Sporadic.Schreier.RuCheckIsoInputs
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckInputs
+public import CFSG.Sporadic.Presentation.Co3Inputs
+public import CFSG.Sporadic.Presentation.HNInputs
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Presentation.ThInputs
+public import CFSG.Sporadic.Schreier.Co3FaithfulCheckInputs
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import CFSG.Sporadic.Schreier.Co3SecondImageCheckInputs
+public import CFSG.Sporadic.Schreier.Co3StabItInputs
+public meta import CFSG.Sporadic.Schreier.Co3StabItInputs
+public import CFSG.Sporadic.Schreier.J1CountCheckInputs
+public import CFSG.Sporadic.Schreier.J4SProfile
+public meta import CFSG.Sporadic.Schreier.J4SProfile
+public import CFSG.Sporadic.Schreier.M11Data
+public import CFSG.Sporadic.Schreier.M24Data
+public meta import CFSG.Sporadic.Schreier.M24Data
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public import CFSG.Sporadic.Schreier.PairHeCheck
+public meta import CFSG.Sporadic.Schreier.PairHeCheck
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
 
 
 public section
@@ -154,7 +138,7 @@ theorem exists_mem_not_mem_comm_mem {P B Z : Subgroup G} (hP : IsPGroup 2 P)
   set Z' := Z.subgroupOf P
   set H : Subgroup (P ⧸ Z') := (B.subgroupOf P).map (QuotientGroup.mk' Z')
   have hHn : H.Normal := hBn.map _ (QuotientGroup.mk'_surjective Z')
-  obtain ⟨b, hbB, hbZ⟩ := _root_.IsConcreteLE.exists_of_lt hZB
+  obtain ⟨b, hbB, hbZ⟩ := _root_.exists_mem_notMem_of_lt hZB
   have hH : H ≠ ⊥ := by
     intro h
     have : QuotientGroup.mk' Z' ⟨b, hBP hbB⟩ ∈ H := ⟨⟨b, hBP hbB⟩, hbB, rfl⟩
@@ -173,13 +157,6 @@ theorem exists_mem_not_mem_comm_mem {P B Z : Subgroup G} (hP : IsPGroup 2 P)
       simp only [QuotientGroup.mk'_apply] at hc
       rw [hc]; group
     simpa [Z', Subgroup.mem_subgroupOf] using this
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {z c : G} (hz : z * z = 1) (hc : c ∈ Subgroup.zpowers z) :
-    c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [zpow_eq_zpow_emod' k (n := 2) (by rw [pow_two]; exact hz)]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> simp [h]
 
 omit [Finite G] in
 theorem conj_mem_thirdK_of_commute {D : Set G} (hN : IsNormalSet D) {z s k : G}
@@ -338,7 +315,7 @@ theorem sup_zpowers_inf_eq_bot {Y K₁ X₁ O : Subgroup G} {z : G}
   have hk1 : k = 1 := congrArg Subtype.val hkc
   subst hk1
   simp only [mul_one] at hxO ⊢
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hc with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hc with h | h
   · exact h
   · exact absurd (h ▸ hxO) hzO
 
@@ -441,21 +418,10 @@ theorem thirdK_conj {D : Set G} (hN : IsNormalSet D) (g z : G) :
   rw [thirdK, thirdK, hΔ, MonoidHom.map_closure]
 
 omit [Finite G] in
-theorem commutatorElement_mul_left_of_commute {p a b : G} (ha : Commute p a) (hb : Commute p b) :
-    ⁅p * a, b⁆ = ⁅a, b⁆ := by
-  have hc : Commute p ⁅a, b⁆ := by
-    rw [commutatorElement_def]
-    exact ((ha.mul_right hb).mul_right ha.inv_right).mul_right hb.inv_right
-  calc ⁅p * a, b⁆ = p * a * b * a⁻¹ * (p⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-    _ = p * a * b * a⁻¹ * (b⁻¹ * p⁻¹) := by rw [(hb.inv_inv).eq]
-    _ = p * ⁅a, b⁆ * p⁻¹ := by rw [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [hc.eq, mul_inv_cancel_right]
-
-omit [Finite G] in
 theorem commutator_sup_zpowers_eq {X : Subgroup G} (e : X ≃* alternatingGroup (Fin 5)) {c : G}
     (hc : ∀ x ∈ X, Commute x c) :
     ⁅X ⊔ Subgroup.zpowers c, X ⊔ Subgroup.zpowers c⁆ = X := by
-  have hperf := CFSG.GH74.Generic.S45.a5_perfect e
+  have hperf := Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five e
   refine le_antisymm ?_ (hperf.symm.le.trans (Subgroup.commutator_mono le_sup_left le_sup_left))
   have hzN : Subgroup.zpowers c ≤ Subgroup.normalizer (X : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
@@ -490,8 +456,8 @@ theorem commutator_sup_zpowers_eq {X : Subgroup G} (e : X ≃* alternatingGroup 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
     exact Commute.zpow_zpow_self c i j
-  rw [commutatorElement_mul_left_of_commute (hpc p hp x hx) (hpq.mul_right (hpc p hp y hy)),
-    ← commutatorElement_inv, commutatorElement_mul_left_of_commute (hpc q hq y hy)
+  rw [comm_mul_left (hpc p hp x hx) (hpq.mul_right (hpc p hp y hy)),
+    ← commutatorElement_inv, comm_mul_left (hpc q hq y hy)
       (hpc q hq x hx), commutatorElement_inv]
   rw [← hperf]
   exact Subgroup.commutator_mem_commutator hx hy
@@ -562,14 +528,6 @@ theorem mem_zpowers_of_commute_A5 {K₁ : Subgroup G} (eK : K₁ ≃* alternatin
   have hk1 : k = 1 := congrArg Subtype.val hkc
   subst hk1
   simpa using hc
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj {X : Subgroup G} {s : G} (h : ∀ x ∈ X, s * x * s⁻¹ ∈ X)
-    (h' : ∀ x ∈ X, s⁻¹ * x * s⁻¹⁻¹ ∈ X) : s ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  simpa [mul_assoc] using h' _ hx
 
 structure Config (D : Set G) (u w v z a : G) (K₁ S' : Subgroup G) : Prop where
   setup : Setup G D

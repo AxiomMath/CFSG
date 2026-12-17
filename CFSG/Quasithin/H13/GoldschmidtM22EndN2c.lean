@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN1b
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +30,7 @@ theorem eq_of_mem_V (h6211 : Stmt6_2_11) (a b : ↥(HH T)) (haV : (a : G) ∈ V)
   have hinv : (a : G)⁻¹ ∈ CHU T L V → (a : G) ∈ CHU T L V := fun hh => by
     simpa using (CHU T L V).inv_mem hh
   have hA : (a : G)⁻¹ * b ∈ V ⊓ CHU T L V :=
-    mul_mem_of_relIndex_two hidx (V.inv_mem haV) hbV
+    index_two_mul_mem hidx (V.inv_mem haV) hbV
       (fun hh => ha (hinv (Subgroup.mem_inf.mp hh).2)) (fun hh => hb (Subgroup.mem_inf.mp hh).2)
   have h1 : P.ψ (a⁻¹ * b) = 1 := (P.ker _).mpr (by simpa using (Subgroup.mem_inf.mp hA).2)
   rwa [map_mul, map_inv, inv_mul_eq_one] at h1

@@ -4,8 +4,10 @@ public import Certificates.Kernel.NFMK.Checks
 public import Certificates.Kernel.WEMK.Glue
 public import CFSG.Certificates.Kernel.NFMKSound
 public import CFSG.LocalAnalysis.StandardType.GGZSNFourInputs
+import CFSG.Mathlib.Data.List.Basic
 import all CFSG.Certificates.Kernel.WEMKSound
 import all CFSG.Certificates.Kernel.NFMKSound
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -70,27 +72,6 @@ theorem sq_mem_of_conj {G : Type*} [Group G] (E : Subgroup G) [E.Normal] (s a c 
   have h3 : c * c = (c * e * (c * e)) * (e⁻¹ * (c⁻¹ * e⁻¹ * c)) := by group
   rw [h3]
   exact mul_mem h1 (mul_mem (inv_mem he) h2)
-
-theorem ncard_four {α : Type*} {a b c d : α}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ({a, b, c, d} : Set α).ncard = 4 := by
-  have hna : a ∉ ({b, c, d} : Set α) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    rintro (h | h | h)
-    · exact hab h
-    · exact hac h
-    · exact had h
-  have hnb : b ∉ ({c, d} : Set α) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    rintro (h | h)
-    · exact hbc h
-    · exact hbd h
-  have hnc : c ∉ ({d} : Set α) := by
-    simp only [Set.mem_singleton_iff]
-    exact hcd
-  rw [show ({a, b, c, d} : Set α) = insert a (insert b (insert c ({d} : Set α))) by rfl]
-  rw [Set.ncard_insert_of_notMem hna, Set.ncard_insert_of_notMem hnb,
-    Set.ncard_insert_of_notMem hnc, Set.ncard_singleton]
 
 theorem kGen_of_kCore {n : ℕ} {S : List NMat} {V : List KPair} {tab : List (List ℕ)} {par : List (ℕ × ℕ)}
     {wd : List (List ℕ)} {x0 t0 : ℕ} {tr : List (ℕ × ℕ)} {ord : List ℕ}

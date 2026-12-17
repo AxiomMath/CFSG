@@ -48,20 +48,6 @@ theorem BarCfg.free_mod_z [Finite Γ] (c : BarCfg R z) (X : Sylow 3 Γ) {x₀ : 
   rw [this]
   exact mul_mem hmemz (inv_mem hq)
 
-theorem mem_zpowers_involution {g : Γ} (hz : z * z = 1) :
-    g ∈ zpowers z ↔ g = 1 ∨ g = z := by
-  constructor
-  · rintro ⟨n, rfl⟩
-    show z ^ n = 1 ∨ z ^ n = z
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-    rw [zpow_eq_zpow_emod n h2]
-    rcases Int.emod_two_eq_zero_or_one n with h | h
-    · left; rw [h]; simp
-    · right; rw [h]; simp
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
 end Abstract
 
 end CFSG.GH74.GLS.Stage1.Thm6.Prod

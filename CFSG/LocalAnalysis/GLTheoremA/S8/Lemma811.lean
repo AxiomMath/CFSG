@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Close
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma48
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -53,11 +55,6 @@ theorem co2_odd_core (_hc : S8Ctx G 3) (hrk : GLATwoLocalRank 3 G = 4) {x : G} (
   have hBc : Nat.card B = 3 ^ 4 := by rw [hB.2.1, hrk]
   exact odd_core_of_big_rank hp3 hB (sup_le hEx (Subgroup.zpowers_le.2 hxcx)) hE5
     (by rw [hBc, ← hEc]; exact hcardlt)
-
-omit [Finite G] in
-theorem mem_core_iff {L : Subgroup G} (x : ↥L) :
-    x ∈ GLAPPrimeCore p ↥L ↔ (x : G) ∈ GLAPPrimeCoreOf p L :=
-  (Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective).symm
 
 omit [Finite G] in
 theorem mk_mem_center_of_forall {L : Subgroup G} {l : G} (hl : l ∈ L)
@@ -181,7 +178,7 @@ theorem exists_elemAbelian_lift_prod (hp : p.Prime) {L E A : Subgroup G}
     intro h hh
     exact hcomm h hh b hb
   have hcardEb : Nat.card Eb = Nat.card E * Nat.card A := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, Subgroup.card_bot, mul_one, hcardE, hcardA] at h1
     exact h1
   obtain ⟨S₀, hS₀el, hS₀map, hS₀card⟩ := exists_elemAbelian_lift (O.subgroupOf M) hN hEbel
@@ -215,7 +212,7 @@ theorem card_mul_le_pow_of_lift (hp : p.Prime) (hp2 : p ≠ 2) {L E V A : Subgro
   have hVN : V ≤ Subgroup.normalizer (O : Set G) := fun v hv => hNO (Subgroup.le_normalizer (hVL hv))
   have hAN : A ≤ Subgroup.normalizer (O : Set G) := fun a ha => hNO (hAcm a ha).1
   set W : Subgroup G := V ⊔ O with hW
-  have hEW : E ≤ Subgroup.normalizer (W : Set G) := le_normalizer_sup hEV hEN
+  have hEW : E ≤ Subgroup.normalizer (W : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hEV hEN
   have hOW : O ≤ Subgroup.normalizer (W : Set G) := le_sup_right.trans Subgroup.le_normalizer
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := by
     have key : ∀ a ∈ A, ∀ y ∈ W, a * y * a⁻¹ ∈ W := by

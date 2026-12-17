@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GDefs
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Dat
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGenCoatom
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -106,9 +109,6 @@ theorem sup_centralizer_eq_top_of_normal {N : Subgroup X} [N.Normal]
   have htop := le_sup_centralizer_of_conj htN ht2 hconjN
   exact eq_top_iff.mpr (htop.trans (sup_le hNle le_sup_left))
 
-theorem orderOf_quat_a_two : orderOf (QuaternionGroup.a 2 : QuaternionGroup 2) = 2 :=
-  orderOf_eq_prime (by decide) (by decide)
-
 omit [Finite X] in
 theorem e3C269L2_large (hs : IsSimpleGroup ↥(genFittingFStar X))
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : Even f) (hL : LieModel (FStarQuot X) .PSL 2 p f)
@@ -117,7 +117,7 @@ theorem e3C269L2_large (hs : IsSimpleGroup ↥(genFittingFStar X))
     (hconj : ∃ g : X, s = g * t * g⁻¹) (h9 : p ^ f ≠ 9) :
     Subgroup.centralizer ({t} : Set X) ⊔ Subgroup.centralizer ({s} : Set X) = ⊤ := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := MF164.exists_fstar_equiv_psl2 hs hL
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have ht2 : orderOf t = 2 := by rw [← hιt, orderOf_injective ι hι, orderOf_quat_a_two]
   obtain ⟨k, rfl⟩ := hf
   have hk0 : k ≠ 0 := by
@@ -127,7 +127,7 @@ theorem e3C269L2_large (hs : IsSimpleGroup ↥(genFittingFStar X))
     simp at h1
   have hsq : p ^ (k + k) = (p ^ k) ^ 2 := by rw [← pow_mul, mul_two]
   have hodd : Odd (p ^ k) := (hp.odd_of_ne_two hp2).pow
-  have h8 := Walter.sq_mod_eight_of_odd hodd
+  have h8 := sq_mod_eight_of_odd hodd
   have h3 : 3 ≤ p ^ k :=
     le_trans (by have := hp.two_le; omega) (Nat.le_self_pow hk0 p)
   have hne3 : p ^ k ≠ 3 := fun h => h9 (by rw [hsq, h]; norm_num)

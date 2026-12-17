@@ -15,7 +15,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -96,21 +95,14 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -124,17 +116,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -142,9 +130,10 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -296,19 +285,6 @@ private theorem s16t3_spSix_card (m : ℕ) : (s16t3_spSix m).card = (m + 1) / 2 
     rw [hm1, Nat.add_mul_div_left 1 (m / 2) (by norm_num : 0 < 2)]
     simp
 
-private theorem s16t3_sp_card_gl_le_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) {k : ℕ} (hk : k ≤ 2) :
-    Nat.card (GL (Fin k) K) = if k = 2 then 6 else 1 := by
-  let := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2) with rfl | rfl | rfl
-  · rw [ite_eq_right (by norm_num : ¬ (0 : ℕ) = 2), Matrix.card_GL_field]
-    simp
-  · rw [ite_eq_right (by norm_num : ¬ (1 : ℕ) = 2), Matrix.card_GL_field, Fin.prod_univ_one]
-    norm_num [hq, Fin.val_zero]
-  · rw [ite_eq_left rfl, Matrix.card_GL_field, Fin.prod_univ_two]
-    norm_num [hq, Fin.val_zero, Fin.val_one]
-
 private theorem s16t3_sp_res_card {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (m : ℕ) : Nat.card (StatedSp (m - 2 * (m / 2)) K) = if Even m then 1 else 6 := by
   rcases Nat.even_or_odd m with hev | ho
@@ -355,7 +331,7 @@ private theorem s16t3_sp_block_card {K : Type} [Field K] [Finite K] (hK : Nat.ca
       rw [← Nat.card_congr (MonoidHom.ofInjective
         (f := spFlagCutEmb (spFlagPrev (s16t3_spCuts m) j) (j : ℕ)
           (s16t3_spCuts_le hm j hjI)) (spFlagCutEmb_injective _ _ _)).toEquiv, hk]
-      have hgl := s16t3_sp_card_gl_le_two hK (show (2 : ℕ) ≤ 2 by norm_num)
+      have hgl := s16t3_card_gl_le_two hK (show (2 : ℕ) ≤ 2 by norm_num)
       rw [ite_eq_left ((s16t3_spSix_mem j).mpr (Or.inl hjI))]
       simpa using hgl
     · rw [spFlagLeviCoordBlock_of_not_mem (s16t3_spCuts_le hm) (2 * (m / 2)) hj0 hjI,

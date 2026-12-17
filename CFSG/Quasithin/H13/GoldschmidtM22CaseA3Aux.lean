@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,18 +40,6 @@ theorem orderOf_ne_prime_of_isPGroup {T : Subgroup G} (hT : IsPGroup 2 T) {x : G
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hT) ⟨x, hx⟩
   rw [Subgroup.orderOf_mk, h] at hk
   exact hp2 (eq_two_of_prime_eq_two_pow hp hk)
-
-theorem isPGroup_sup_two [Finite G] {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G))
-    (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) : IsPGroup 2 ↥(A ⊔ B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := hA.exists_card_eq
-  obtain ⟨b, hb⟩ := hB.exists_card_eq
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_right, A4.relIndex_sup_eq_of_le_normalizer' hAB] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  have h3 : B.relIndex A ∣ 2 ^ a := ha ▸ Dvd.intro _ h2
-  obtain ⟨c, -, hc⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h3
-  exact IsPGroup.of_card (n := c + b) (by rw [← h1, hc, hb, pow_add])
 
 theorem exists_fixed_of_prime_order {d : G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : orderOf d = p) {S : Set G} (hfin : S.Finite) (hcard : S.ncard = 4)
@@ -103,28 +92,5 @@ theorem exists_odd_prime_order_pow [Finite G] {x : G} (h : ∀ k : ℕ, orderOf 
     exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr this)
   · rw [hkm]
     exact Dvd.dvd.mul_left (Nat.minFac_dvd m) _
-
-theorem mem_normalizer_of_conj_le [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ x ∈ A, g⁻¹ * x * g ∈ A) : g ∈ Subgroup.normalizer (A : Set G) := by
-  have hle : A ≤ conjSubgroup A g⁻¹ := fun x hx => mem_conjSubgroup_iff.mpr (by simpa using h x hx)
-  have heq := Subgroup.eq_of_le_of_card_ge hle (CFSG.QuasithinUnique.C5.card_conjSubgroup A g⁻¹).le
-  have : g⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
-    conjSubgroup_eq_iff_mem_normalizer.mp heq.symm
-  simpa using (Subgroup.normalizer (A : Set G)).inv_mem this
-
-theorem mem_normalizer_inf_centralizer {V W : Subgroup G} {d : G}
-    (hV : d ∈ Subgroup.normalizer (V : Set G)) (hW : d ∈ Subgroup.normalizer (W : Set G)) :
-    d ∈ Subgroup.normalizer ((V ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer] at hV hW ⊢
-  rw [CFSG.QuasithinUnique.C5.conjSubgroup_inf, CFSG.QuasithinUnique.C5.conjSubgroup_centralizer,
-    hV, hW]
-
-theorem mul_mem_of_relIndex_eq_two {A B : Subgroup G} (h2 : A.relIndex B = 2) {x y : G}
-    (hx : x ∈ B) (hy : y ∈ B) (hxA : x ∉ A) (hyA : y ∉ A) : x * y ∈ A := by
-  have := (Subgroup.mul_mem_iff_of_index_two (H := A.subgroupOf B) h2
-    (a := (⟨x, hx⟩ : ↥B)) (b := ⟨y, hy⟩)).2 (by
-      simp only [Subgroup.mem_subgroupOf]
-      exact iff_of_false hxA hyA)
-  simpa [Subgroup.mem_subgroupOf] using this
 
 end CFSG.Quasithin.H13.GM22.CaseA3

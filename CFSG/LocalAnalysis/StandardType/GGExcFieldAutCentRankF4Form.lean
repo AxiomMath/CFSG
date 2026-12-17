@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -73,7 +74,7 @@ private theorem form_aux {K : Type} [Field K] [Finite K]
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hf hK
   have hσc : ∀ c, (fr ^ (e * m)) c = c ^ ReeTag.F4.prime ^ (e * m) :=
-    ringAut_pow_apply_of_frobenius hfr (e * m)
+    pow_apply_eq_pow_of_frobenius hfr (e * m)
   refine ⟨fr ^ (e * m), g, ?_, ?_, ?_⟩
   · intro h1
     have hd : orderOf fr ∣ e * m := orderOf_dvd_of_pow_eq_one h1

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34SecChief
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SecBurn
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ParChief
 public import CFSG.Quasithin.EmptyFaithful.S152He3Chief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -53,7 +56,7 @@ theorem series_sup {L C P : Subgroup G} (hLB : L ≤ Subgroup.normalizer (B : Se
       IsNormalIn (L ⊔ A) A (X ⊔ B) := by
     intro X hXC hLX
     refine F112W.isNormalIn_of_le_normalizer (sup_le (hXC.trans hCA) h.le) ?_
-    exact sup_le (F1.le_normalizer_sup hLX hLB)
+    exact sup_le (A1a.le_normalizer_sup hLX hLB)
       (h.le_normalizer le_sup_right (sup_le (hXC.trans hCA) h.le))
   have hstepmap : ∀ {L' N : Subgroup G}, C ⊓ B ≤ L' → N ≤ C → IsChiefStep L P L' N →
       IsChiefStep (L ⊔ A) A (L' ⊔ B) (N ⊔ B) := by
@@ -75,7 +78,7 @@ theorem series_sup {L C P : Subgroup G} (hLB : L ≤ Subgroup.normalizer (B : Se
       exact hL'N.not_ge this
     · have hK'C : IsNormalIn L P (K' ⊓ C) := by
         refine F112W.isNormalIn_of_le_normalizer (inf_le_right.trans hCP) ?_
-        exact F7.le_normalizer_inf (le_sup_left.trans (D14.le_normalizer_of_isNormalIn hK')) hLC
+        exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans (D14.le_normalizer_of_isNormalIn hK')) hLC
       have h1 : L' ≤ K' ⊓ C := le_inf (le_sup_left.trans hLK') hL'C
       have h2 : K' ⊓ C ≤ N := by
         rw [← hd2]
@@ -100,8 +103,8 @@ theorem series_sup {L C P : Subgroup G} (hLB : L ≤ Subgroup.normalizer (B : Se
     constructor
     · intro hc
       have hsec : L ⊔ A ≤ secCent (N ⊔ B) (L' ⊔ B) := by
-        refine sup_le (fun g hg => ⟨F1.le_normalizer_sup hLN hLB hg,
-          F1.le_normalizer_sup hLL' hLB hg, fun x hx => ?_⟩) (fun a ha => ?_)
+        refine sup_le (fun g hg => ⟨A1a.le_normalizer_sup hLN hLB hg,
+          A1a.le_normalizer_sup hLL' hLB hg, fun x hx => ?_⟩) (fun a ha => ?_)
         · obtain ⟨n, hn, b, hb, rfl⟩ :=
             (F1.mem_sup_iff_exists_mul_of_le_normalizer ((hNC.trans hCA).trans h.normalizes)).mp hx
           have h1 : g * n * g⁻¹ * n⁻¹ ∈ L' := hc g hg n hn
@@ -189,13 +192,13 @@ theorem two_le_of_series [Finite G] {U O L P : Subgroup G} {y : G} {m : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCA : ⁅A, L⁆ ≤ A := F112W.commutator_le_self_of_le_normalizer hLA
   have hLC : L ≤ Subgroup.normalizer ((⁅A, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    A4.mem_normalizer_commutator (hLA hg) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator' (hLA hg) (Subgroup.le_normalizer hg)
   have hser' := h.series_sup hLB hCA hLC hCP hser le_rfl
   have hBn : IsNormalIn (L ⊔ A) A B :=
     F112W.isNormalIn_of_le_normalizer h.le (sup_le hLB h.normalizes)
   have hadd := F112W.eta_eq_add le_sup_right hBn hser'
   have hLCB : L ≤ Subgroup.normalizer ((⁅A, L⁆ ⊔ B : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hLC hLB
+    A1a.le_normalizer_sup hLC hLB
   have htop : F112W.eta (L ⊔ A) A A = F112W.eta (L ⊔ A) A (⁅A, L⁆ ⊔ B) :=
     (h.eta_eq_iff hLL hA2 hLA le_sup_right (sup_le hCA h.le) le_rfl hLA hLCB).mpr
       fun g hg x hx => mul_mem_of_commutator_le le_sup_left hg hx
@@ -216,12 +219,6 @@ theorem two_le_of_series [Finite G] {U O L P : Subgroup G} {y : G} {m : ℕ}
 
 end ElemSec
 
-theorem card_fix_conj {X : Type*} (σ ζ : Equiv.Perm X) :
-    Nat.card {x // (ζ * σ * ζ⁻¹) x = x} = Nat.card {x // σ x = x} :=
-  Nat.card_congr (Equiv.subtypeEquiv ζ⁻¹ fun a => by
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-    exact ⟨fun h => by simpa using congrArg (fun x => ζ⁻¹ x) h, fun h => by rw [h]; simp⟩)
-
 theorem card_fix_inv {X : Type*} (σ : Equiv.Perm X) :
     Nat.card {x // σ⁻¹ x = x} = Nat.card {x // σ x = x} :=
   Nat.card_congr (Equiv.subtypeEquivRight fun x => by
@@ -234,13 +231,13 @@ theorem card_fix_eq_of_conj {M X : Type*} [Group M] (ρ : M →* Equiv.Perm X) {
   have hy2 : y ^ 2 = y⁻¹ := (inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hy)).symm
   obtain ⟨t, rfl | rfl⟩ := hg
   · rw [map_mul, map_mul, map_inv]
-    exact card_fix_conj _ _
-  · rw [hy2, map_mul, map_mul, map_inv, map_inv, card_fix_conj, card_fix_inv]
+    exact fixed_point_card_conjugation _ _
+  · rw [hy2, map_mul, map_mul, map_inv, map_inv, fixed_point_card_conjugation, card_fix_inv]
 
 theorem inf_le_normalizer_secCent (X Y : Subgroup G) :
     Subgroup.normalizer (X : Set G) ⊓ Subgroup.normalizer (Y : Set G) ≤
       Subgroup.normalizer (secCent X Y : Set G) := by
-  refine ElemSec.le_normalizer_of_forall fun g hg s hs => ?_
+  refine le_normalizer_of_forall_conj fun g hg s hs => ?_
   obtain ⟨hgX, hgY⟩ := hg
   obtain ⟨hsX, hsY, hs⟩ := hs
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hgX hsX) (Subgroup.inv_mem _ hgX),
@@ -516,7 +513,7 @@ theorem l34IrredParabolicFact : L34IrredParabolicFact := by
   have hK₂N₀ : K₂ ≤ K ⊓ Subgroup.normalizer (U : Set G) := oTwoUpper_le _
   have hK₂K : K₂ ≤ K := hK₂N₀.trans inf_le_left
   have hK₂U : K₂ ≤ Subgroup.normalizer (U : Set G) := hK₂N₀.trans inf_le_right
-  have hK₂K₂ : oTwoUpper K₂ = K₂ := D14.oTwoUpper_oTwoUpper _
+  have hK₂K₂ : oTwoUpper K₂ = K₂ := Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
   have hOK₂ : pCoreOf 2 K ≤ Subgroup.normalizer (K₂ : Set G) :=
     (le_inf hOK (hOU.trans Subgroup.le_normalizer)).trans (le_normalizer_oTwoUpper _)
   have hU2 : IsPGroup 2 U := by
@@ -531,7 +528,7 @@ theorem l34IrredParabolicFact : L34IrredParabolicFact := by
   have hE : ElemSec A B := elemSec_of_isChiefStep hstep
   have hOc := cent_of_isChiefStep hstep
   have hQN : K₂ ≤ Subgroup.normalizer ((pCoreOf 2 K ⊓ K₂ : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf (hK₂K.trans hKO) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hK₂K.trans hKO) Subgroup.le_normalizer
   have hQP₂ : pCoreOf 2 K ⊓ K₂ ≤ pCoreOf 2 K₂ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right hQN (hO2.to_le inf_le_left)
   have hCA : ⁅A, K₂⁆ ≤ A := F112W.commutator_le_self_of_le_normalizer (hK₂K.trans hKA)

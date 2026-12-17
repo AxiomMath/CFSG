@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Quasithin.Background.C1GNC129
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -99,7 +100,7 @@ theorem three_blocks_false_cat {X A B C : Subgroup G}
     rcases hi with rfl | rfl | rfl
     exacts [hAX, hBX, hCX]
   rw [hcard] at hEcard
-  have hrank : 3 ≤ CFSG.Open.pRank 3 X := le_pRank Nat.prime_three hEX hE hEcard
+  have hrank : 3 ≤ CFSG.Open.pRank 3 X := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hEX hE hEcard
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have htop : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) = CFSG.Open.pRank 3 X :=
     pRank_top_subtype (p := 3) X
@@ -183,7 +184,7 @@ theorem normal_of_pRank_gt_one_cat {H : Type} [Group H] [Finite H]
   have hLN₂ : (L ⊔ CFSG.pCore 2 H).Normal := by
     have := Subgroup.Normal.comap hLbarN π
     rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at this
-  obtain ⟨-, hperf⟩ := cComp_commutator_perfectCore hL (le_top) (isSolvable_pCore_two H)
+  obtain ⟨-, hperf⟩ := cComp_commutator_perfectCore hL (le_top) (Quasithin.isSolvable_pCore_two_group H)
     Subgroup.le_normalizer_of_normal
   refine ⟨fun n hn g => ?_⟩
   have hg : g ∈ Subgroup.normalizer ((L ⊔ CFSG.pCore 2 H : Subgroup H) : Set H) :=
@@ -219,11 +220,6 @@ theorem le_normalizer_of_exceptionalA7_cat {X L : Subgroup G} (hSQ : IsSQTKCat X
       (by norm_num) hrank
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hL.2.1).1 hnorm
 
-omit [Finite G] in
-theorem cgsIn_mono_left {Y X S : Subgroup G} (hYX : Y ≤ X) : cgsIn Y S ≤ cgsIn X S :=
-  iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ =>
-    inf_le_inf_right _ hYX
-
 theorem le_of_isExceptionalA7Block_cat (h123 : C123TwoCgsStatement (G := G))
     {X T L M : Subgroup G} (hX : CharTwo X) (hSQ : IsSQTKCat X)
     (h38 : A38Part3 (↥X ⧸ CFSG.pCore 2 ↥X)) (hT : IsSylowTwoOf T X) (hcgs : cgsIn X T ≤ M)
@@ -251,7 +247,7 @@ theorem le_of_isExceptionalA7Block_cat (h123 : C123TwoCgsStatement (G := G))
     (C1GN.charTwo_of_le hX hT hTY hYX) hKY hLc hprod hexc
   calc L ≤ L ⊔ T := le_sup_left
     _ ≤ cgsIn (L ⊔ T) T := hY
-    _ ≤ cgsIn X T := cgsIn_mono_left hYX
+    _ ≤ cgsIn X T := AGLEmbedding.AscEightFour.cgsIn_mono hYX
     _ ≤ M := hcgs
 
 end Alt7

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.F4
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoPackedFull
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -173,22 +175,22 @@ theorem hcell_F4b0c3_2_2 :
 theorem hwits_F4b0c3 :
     GGResQTwoCellCheckAll (CartanMatrix.F₄) 0 3 (-1) (-1) wits_F4b0c3 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_0_0) (by rfl)]
       exact hcell_F4b0c3_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_0_1) (by rfl)]
       exact hcell_F4b0c3_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_0_2) (by rfl)]
       exact hcell_F4b0c3_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_1_0) (by rfl)]
       exact hcell_F4b0c3_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_1_1) (by rfl)]
       exact hcell_F4b0c3_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_1_2) (by rfl)]
       exact hcell_F4b0c3_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_2_0) (by rfl)]
       exact hcell_F4b0c3_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_F4b0c3_2_1) (by rfl)]
@@ -353,22 +355,22 @@ theorem hcell_F4b3c0_2_2 :
 theorem hwits_F4b3c0 :
     GGResQTwoCellCheckAll (CartanMatrix.F₄) 3 0 (-1) (-1) wits_F4b3c0 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_0_0) (by rfl)]
       exact hcell_F4b3c0_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_0_1) (by rfl)]
       exact hcell_F4b3c0_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_0_2) (by rfl)]
       exact hcell_F4b3c0_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_1_0) (by rfl)]
       exact hcell_F4b3c0_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_1_1) (by rfl)]
       exact hcell_F4b3c0_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_1_2) (by rfl)]
       exact hcell_F4b3c0_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_2_0) (by rfl)]
       exact hcell_F4b3c0_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_F4b3c0_2_1) (by rfl)]

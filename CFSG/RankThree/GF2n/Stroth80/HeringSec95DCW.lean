@@ -90,12 +90,12 @@ theorem cwr95_of (h91b : Stroth91bStatement) (hA : Sec9AExistsStatement) :
   have hLAR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t := hr.gen ▸ le_sup_right
   have hRV := hc.Rt_normalizes_Vt ht
   have hSB : ∀ g ∈ LB M Q B, ∀ b ∈ (QB B ⊓ W) ⊔ V, ⁅g, b⁆ ∈ V := fun g hg b hb =>
-    comm_LB_X95 hc hWQ hVW (sup_le (hc.B_le_Vt ht) sec39_Z_le_Vt) hg (hRV (hLBR hg)) hb
+    comm_LB_X95 hc hWQ hVW (sup_le (hc.B_le_Vt ht) aux_Z_le_Vt) hg (hRV (hLBR hg)) hb
   have hSA : ∀ g ∈ LB M Q (conjSubgroup r B), ∀ b ∈ (QB (conjSubgroup r B) ⊓ W) ⊔ V,
       ⁅g, b⁆ ∈ V := fun g hg b hb =>
     comm_LB_X95 hcr hWQ hVW (hc.conj_Rt_le_Vt ht hrR) hg (hRV (hLAR hg)) hb
   have hcommW : ∀ x ∈ W, ∀ y ∈ W, ⁅x, y⁆ ∈ V := fun x hx y hy =>
-    sec39_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V (hWQ hx) (hWQ hy))
+    aux_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V (hWQ hx) (hWQ hy))
   have hconj : conjSubgroup r ((QB B ⊓ W) ⊔ V) = (QB (conjSubgroup r B) ⊓ W) ⊔ V := by
     rw [show conjSubgroup r ((QB B ⊓ W) ⊔ V) = conjSubgroup r (QB B ⊓ W) ⊔ conjSubgroup r V from
       Subgroup.map_sup _ _ _, QB_conj, conjSubgroup_inf, sec9_conj_Wt_eq hc ht hrR,
@@ -170,12 +170,12 @@ theorem cwlb95_of (h91b : Stroth91bStatement) (hA : Sec9AExistsStatement) :
   have hLAR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t := hr.gen ▸ le_sup_right
   have hRV := hc.Rt_normalizes_Vt ht
   have hSB : ∀ g ∈ LB M Q B, ∀ b ∈ (QB B ⊓ W) ⊔ V, ⁅g, b⁆ ∈ V := fun g hg b hb =>
-    comm_LB_X95 hc hWQ hVW (sup_le (hc.B_le_Vt ht) sec39_Z_le_Vt) hg (hRV (hLBR hg)) hb
+    comm_LB_X95 hc hWQ hVW (sup_le (hc.B_le_Vt ht) aux_Z_le_Vt) hg (hRV (hLBR hg)) hb
   have hSA : ∀ g ∈ LB M Q (conjSubgroup r B), ∀ b ∈ (QB (conjSubgroup r B) ⊓ W) ⊔ V,
       ⁅g, b⁆ ∈ V := fun g hg b hb =>
     comm_LB_X95 hcr hWQ hVW (hc.conj_Rt_le_Vt ht hrR) hg (hRV (hLAR hg)) hb
   have hcommW : ∀ x ∈ W, ∀ y ∈ W, ⁅x, y⁆ ∈ V := fun x hx y hy =>
-    sec39_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V (hWQ hx) (hWQ hy))
+    aux_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V (hWQ hx) (hWQ hy))
   have hnormX : (QB B ⊓ W) ⊔ V ≤
       Subgroup.normalizer (((QB (conjSubgroup r B) ⊓ W) ⊔ V : Subgroup G) : Set G) := by
     rw [Subgroup.le_normalizer_iff]

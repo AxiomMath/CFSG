@@ -4,6 +4,7 @@ public import CFSG.Sporadic.MI301.Frame
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Max
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
 public import CFSG.GH74.GLS.C3.Layer2.GenLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +74,7 @@ theorem eq_leechQ_of_le (h : GMSLeechCentralizer z) {p k : ℕ} (hp : p.Prime) (
   refine le_antisymm ?_ hQR
   by_contra hne
   obtain ⟨y, hyR, hyQ, hyN⟩ :=
-    CFSG.GH74.GLS.C3.Layer2.exists_mem_normalizer_not_mem_of_lt hR (lt_of_le_not_ge hQR hne)
+    exists_mem_normalizer_of_lt' hR (lt_of_le_not_ge hQR hne)
   rw [normalizer_leechQ h] at hyN
   set C := centralizer ({z} : Set G) with hC
   have hBN : B₁ ≤ normalizer ((R' ⊓ C : Subgroup G) : Set G) := by

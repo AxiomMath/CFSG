@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.Nodes
 import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,68 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem commutator_commutator_le_of_rotate {A B C N : Subgroup G}
-    (hA : A ≤ normalizer (N : Set G)) (hB : B ≤ normalizer (N : Set G))
-    (hC : C ≤ normalizer (N : Set G))
-    (h1 : ⁅⁅A, B⁆, C⁆ ≤ N) (h2 : ⁅⁅B, C⁆, A⁆ ≤ N) : ⁅⁅C, A⁆, B⁆ ≤ N := by
-  set Y := normalizer (N : Set G) with hY
-  have hN : (N.subgroupOf Y).Normal :=
-    (normal_subgroupOf_iff_le_normalizer (le_normalizer)).mpr le_rfl
-  let q := QuotientGroup.mk' (N.subgroupOf Y)
-  have hcomm : ∀ {P R : Subgroup G}, P ≤ Y → R ≤ Y →
-      ⁅P, R⁆.subgroupOf Y = ⁅P.subgroupOf Y, R.subgroupOf Y⁆ := by
-    intro P R hP hR
-    apply Subgroup.map_injective Y.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hP hR), Subgroup.map_commutator,
-      Subgroup.map_subgroupOf_eq_of_le hP, Subgroup.map_subgroupOf_eq_of_le hR]
-  have hAB : ⁅A, B⁆ ≤ Y := Subgroup.commutator_le_of_le hA hB
-  have hBC : ⁅B, C⁆ ≤ Y := Subgroup.commutator_le_of_le hB hC
-  have hCA : ⁅C, A⁆ ≤ Y := Subgroup.commutator_le_of_le hC hA
-  have e1 : ⁅⁅A.subgroupOf Y, B.subgroupOf Y⁆, C.subgroupOf Y⁆ ≤ N.subgroupOf Y := by
-    rw [← hcomm hA hB, ← hcomm hAB hC]
-    exact (Subgroup.comap_mono h1)
-  have e2 : ⁅⁅B.subgroupOf Y, C.subgroupOf Y⁆, A.subgroupOf Y⁆ ≤ N.subgroupOf Y := by
-    rw [← hcomm hB hC, ← hcomm hBC hA]
-    exact (Subgroup.comap_mono h2)
-  have f1 : ⁅⁅(A.subgroupOf Y).map q, (B.subgroupOf Y).map q⁆, (C.subgroupOf Y).map q⁆ = ⊥ := by
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff]
-    simpa [q] using e1
-  have f2 : ⁅⁅(B.subgroupOf Y).map q, (C.subgroupOf Y).map q⁆, (A.subgroupOf Y).map q⁆ = ⊥ := by
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff]
-    simpa [q] using e2
-  have f3 := Subgroup.commutator_commutator_eq_bot_of_rotate f1 f2
-  rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff] at f3
-  have f4 : ⁅⁅C, A⁆, B⁆.subgroupOf Y ≤ N.subgroupOf Y := by
-    rw [hcomm hCA hB, hcomm hC hA]
-    simpa [q] using f3
-  intro x hx
-  have := f4 (show (⟨x, Subgroup.commutator_le_of_le hCA hB hx⟩ : Y) ∈ ⁅⁅C, A⁆, B⁆.subgroupOf Y from hx)
-  exact this
-
-theorem conj_mem_of_le_normalizer {K X : Subgroup G} (hK : K ≤ normalizer (X : Set G)) {g x : G}
-    (hg : g ∈ K) (hx : x ∈ X) : g * x * g⁻¹ ∈ X :=
-  (mem_normalizer_iff.mp (hK hg) x).mp hx
-
-theorem le_normalizer_of_conj_mem {K X : Subgroup G}
-    (h : ∀ g ∈ K, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : K ≤ normalizer (X : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (K.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at this
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  have := Subgroup.map_commutator A B (MulAut.conj g).toMonoidHom
-  show ⁅A, B⁆.map (MulAut.conj g).toMonoidHom = ⁅A, B⁆
-  rw [this]
-  have hA' : A.map (MulAut.conj g).toMonoidHom = A := hA
-  have hB' : B.map (MulAut.conj g).toMonoidHom = B := hB
-  rw [hA', hB']
-
 def commKer (M W₁ W₂ : Subgroup G) (hW₂ : M ≤ normalizer (W₂ : Set G)) : Subgroup G where
   carrier := {g | g ∈ M ∧ ∀ w ∈ W₁, ⁅w, g⁆ ∈ W₂}
   one_mem' := ⟨M.one_mem, fun w _ => by simp⟩
@@ -85,14 +27,14 @@ def commKer (M W₁ W₂ : Subgroup G) (hW₂ : M ≤ normalizer (W₂ : Set G))
     have e : ⁅w, a * b⁆ = ⁅w, a⁆ * (a * ⁅w, b⁆ * a⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact W₂.mul_mem (ha' w hw) (conj_mem_of_le_normalizer hW₂ ha (hb' w hw))
+    exact W₂.mul_mem (ha' w hw) (Quasithin.SzR1.MNU.Norm.conj_mem_Q hW₂ ha (hb' w hw))
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨M.inv_mem ha, fun w hw => ?_⟩
     have e : ⁅w, a⁻¹⁆ = a⁻¹ * ⁅w, a⁆⁻¹ * a⁻¹⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact conj_mem_of_le_normalizer hW₂ (M.inv_mem ha) (W₂.inv_mem (ha' w hw))
+    exact Quasithin.SzR1.MNU.Norm.conj_mem_Q hW₂ (M.inv_mem ha) (W₂.inv_mem (ha' w hw))
 
 theorem C0_le_commKer {M V W₁ W₂ : Subgroup G} {hW₂ : M ≤ normalizer (W₂ : Set G)}
     (h1 : W₁ ≤ V) : M ⊓ centralizer (V : Set G) ≤ commKer M W₁ W₂ hW₂ := by
@@ -121,7 +63,7 @@ variable {M L V : Subgroup G} {s : G} (h : Setting M L V s)
 include h
 
 theorem conjV {g v : G} (hg : g ∈ M) (hv : v ∈ V) : g * v * g⁻¹ ∈ V :=
-  conj_mem_of_le_normalizer h.normV hg hv
+  Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normV hg hv
 
 theorem commV_mem {g v : G} (hg : g ∈ M) (hv : v ∈ V) : ⁅v, g⁆ ∈ V := by
   have e : ⁅v, g⁆ = v * (g * v * g⁻¹)⁻¹ := by simp only [commutatorElement_def]; group
@@ -132,14 +74,14 @@ theorem comm_le_V {A K : Subgroup G} (hA : A ≤ V) (hK : K ≤ M) : ⁅A, K⁆ 
   commutator_le.mpr fun _ ha _ hk => h.commV_mem (hK hk) (hA ha)
 
 theorem normU : M ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun _ hg =>
-  mem_normalizer_commutator (h.normV hg) (h.normL hg)
+  mem_normalizer_commutator' (h.normV hg) (h.normL hg)
 
 theorem normCentL : M ≤ normalizer ((centralizer (L : Set G) : Subgroup G) : Set G) := by
-  apply le_normalizer_of_conj_mem
+  apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
   intro g hg x hx
   rw [mem_centralizer_iff] at hx ⊢
   intro l hl
-  have hl' : g⁻¹ * l * g⁻¹⁻¹ ∈ L := conj_mem_of_le_normalizer h.normL (M.inv_mem hg) hl
+  have hl' : g⁻¹ * l * g⁻¹⁻¹ ∈ L := Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normL (M.inv_mem hg) hl
   have := hx _ hl'
   calc l * (g * x * g⁻¹) = g * ((g⁻¹ * l * g⁻¹⁻¹) * x) * g⁻¹ := by group
     _ = g * (x * (g⁻¹ * l * g⁻¹⁻¹)) * g⁻¹ := by rw [this]
@@ -152,7 +94,7 @@ theorem le_normalizer_of {X : Subgroup G} (hX : X ≤ V) (hL : L ≤ normalizer 
     (hs : s ∈ normalizer (X : Set G)) : M ≤ normalizer (X : Set G) := by
   refine h.gen.trans (sup_le (sup_le hL ?_) ?_)
   · rw [zpowers_le]; exact hs
-  · refine le_normalizer_of_conj_mem fun c hc x hx => ?_
+  · refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
     have hxc : x * c = c * x := mem_centralizer_iff.mp hc.2 x (hX hx)
     have e : c * x * c⁻¹ = x := by
       calc c * x * c⁻¹ = (x * c) * c⁻¹ := by rw [hxc]
@@ -166,15 +108,15 @@ theorem comm_of_mem_s {W₁ W₂ : Subgroup G} (h1 : W₁ ≤ V) (hn1 : M ≤ no
   set T := commKer M W₁ W₂ hn2 with hT
   have hTM : T ≤ M := fun g hg => hg.1
   have hTn : M ≤ normalizer (T : Set G) := by
-    apply le_normalizer_of_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro m hm g ⟨hg, hg'⟩
     refine ⟨?_, fun w hw => ?_⟩
     · exact M.mul_mem (M.mul_mem hm hg) (M.inv_mem hm)
     · have e : ⁅w, m * g * m⁻¹⁆ = m * ⁅m⁻¹ * w * m⁻¹⁻¹, g⁆ * m⁻¹ := by
         simp only [commutatorElement_def]; group
       rw [e]
-      have := hg' (m⁻¹ * w * m⁻¹⁻¹) (conj_mem_of_le_normalizer hn1 (M.inv_mem hm) hw)
-      exact conj_mem_of_le_normalizer hn2 hm this
+      have := hg' (m⁻¹ * w * m⁻¹⁻¹) (Quasithin.SzR1.MNU.Norm.conj_mem_Q hn1 (M.inv_mem hm) hw)
+      exact Quasithin.SzR1.MNU.Norm.conj_mem_Q hn2 hm this
   have hC : M ⊓ centralizer (V : Set G) ≤ T := C0_le_commKer h1
   have hsT : s ∈ T := ⟨h.mem, hs⟩
   have hL := h.normal T hTM hTn hC hsT
@@ -186,7 +128,7 @@ theorem mem_Z {v : G} (hv : v ∈ V) : ⁅v, s⁆ ∈ (⁅V, zpowers s⁆ : Subg
   commutator_mem_commutator hv (mem_zpowers s)
 
 theorem s_mem_normalizer_Z : s ∈ normalizer ((⁅V, zpowers s⁆ : Subgroup G) : Set G) :=
-  mem_normalizer_commutator (h.normV h.mem) (le_normalizer (mem_zpowers s))
+  mem_normalizer_commutator' (h.normV h.mem) (le_normalizer (mem_zpowers s))
 
 theorem Z_eq_of_ne_one {a b : G} (ha : a ∈ (⁅V, zpowers s⁆ : Subgroup G))
     (hb : b ∈ (⁅V, zpowers s⁆ : Subgroup G)) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
@@ -199,7 +141,7 @@ theorem Z_eq_of_ne_one {a b : G} (ha : a ∈ (⁅V, zpowers s⁆ : Subgroup G))
 theorem s_fix_Z {z : G} (hz : z ∈ (⁅V, zpowers s⁆ : Subgroup G)) : s * z * s⁻¹ = z := by
   by_cases hz1 : z = 1
   · simp [hz1]
-  · refine (h.Z_eq_of_ne_one (conj_mem_of_le_normalizer (le_refl _) ?_ hz) hz ?_ hz1).symm.symm
+  · refine (h.Z_eq_of_ne_one (Quasithin.SzR1.MNU.Norm.conj_mem_Q (le_refl _) ?_ hz) hz ?_ hz1).symm.symm
     · exact h.s_mem_normalizer_Z
     · intro e; apply hz1
       have : s * z * s⁻¹ = 1 := e
@@ -226,22 +168,22 @@ theorem comm_s_mem {X : Subgroup G} (hX : s ∈ normalizer (X : Set G)) {x : G} 
     ⁅x, s⁆ ∈ X := by
   have e : ⁅x, s⁆ = x * (s * x * s⁻¹)⁻¹ := by simp only [commutatorElement_def]; group
   rw [e]
-  exact X.mul_mem hx (X.inv_mem (conj_mem_of_le_normalizer (K := normalizer (X : Set G)) le_rfl hX hx))
+  exact X.mul_mem hx (X.inv_mem (Quasithin.SzR1.MNU.Norm.conj_mem_Q (P := normalizer (X : Set G)) le_rfl hX hx))
 
 theorem U_le_V : (⁅V, L⁆ : Subgroup G) ≤ V := h.comm_le_V le_rfl h.le
 
 theorem comm_comm_ge : (⁅V, L⁆ : Subgroup G) ≤ ⁅⁅V, L⁆, L⁆ := by
   have hNV : (⁅⁅V, L⁆, L⁆ : Subgroup G) ≤ V := h.comm_le_V h.U_le_V h.le
   have hnN : M ≤ normalizer ((⁅⁅V, L⁆, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_commutator (h.normU hg) (h.normL hg)
+    mem_normalizer_commutator' (h.normU hg) (h.normL hg)
   have hLN : L ≤ normalizer ((⁅⁅V, L⁆, L⁆ : Subgroup G) : Set G) := fun g hg => hnN (h.le hg)
   have hVN : V ≤ normalizer ((⁅⁅V, L⁆, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem fun v hv x hx => by
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun v hv x hx => by
       have : v * x * v⁻¹ = x := by
         calc v * x * v⁻¹ = (x * v) * v⁻¹ := by rw [h.comm v hv x (hNV hx)]
           _ = x := by group
       rw [this]; exact hx
-  have h3 := commutator_commutator_le_of_rotate (A := L) (B := V) (C := L) hLN hVN hLN
+  have h3 := RankThree.PartTwo.Sec6.three_subgroups_mod (X := L) (Y := V) (Z := L) hLN hVN hLN
     (by rw [commutator_comm L V]) le_rfl
   have hLT : L ≤ commKer M V ⁅⁅V, L⁆, L⁆ hnN := by
     refine h.perf.trans (sup_le ?_ (C0_le_commKer le_rfl))
@@ -285,7 +227,7 @@ theorem dichotomy {X : Subgroup G} (hXU : X ≤ ⁅V, L⁆) (hX : M ≤ normaliz
     exact h.comm_comm_ge.trans this
   · right
     have hbot : M ≤ normalizer (((⊥ : Subgroup G)) : Set G) :=
-      le_normalizer_of_conj_mem fun g _ x hx => by
+      LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun g _ x hx => by
         rw [Subgroup.mem_bot.mp hx]; simp
     have key := h.comm_of_mem_s (hXU.trans h.U_le_V) hX hbot (fun x hx => by
       rw [← hZ]
@@ -326,10 +268,6 @@ theorem comm_s_mul {a b : G} (ha : a ∈ V) (hb : b ∈ V) (hs : s ∈ M) :
   calc ⁅b, s⁆ * a * a⁻¹ * ⁅a, s⁆ = ⁅b, s⁆ * ⁅a, s⁆ := by group
     _ = ⁅a, s⁆ * ⁅b, s⁆ := hcm.symm
 
-omit h in
-theorem comm_mul_l {a b l : G} : ⁅a * b, l⁆ = a * ⁅b, l⁆ * a⁻¹ * ⁅a, l⁆ := by
-  simp only [commutatorElement_def]; group
-
 theorem irred {W : Subgroup G} (hCW : (⁅V, L⁆ ⊓ centralizer (L : Set G) : Subgroup G) ≤ W)
     (hWU : W ≤ ⁅V, L⁆) (hLW : L ≤ normalizer (W : Set G)) :
     W = ⁅V, L⁆ ⊓ centralizer (L : Set G) ∨ W = ⁅V, L⁆ := by
@@ -351,15 +289,15 @@ theorem irred {W : Subgroup G} (hCW : (⁅V, L⁆ ⊓ centralizer (L : Set G) : 
   have hW'U : W' ≤ U := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := (memW' y).mp hy
-    exact conj_mem_of_le_normalizer h.normU h.mem (hWU hx)
+    exact Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normU h.mem (hWU hx)
   have hW'V : W' ≤ V := hW'U.trans h.U_le_V
   have hLW' : L ≤ normalizer (W' : Set G) := by
-    apply le_normalizer_of_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     intro l hl y hy
     obtain ⟨x, hx, rfl⟩ := (memW' y).mp hy
-    have hl' : s⁻¹ * l * s⁻¹⁻¹ ∈ L := conj_mem_of_le_normalizer h.normL (M.inv_mem h.mem) hl
+    have hl' : s⁻¹ * l * s⁻¹⁻¹ ∈ L := Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normL (M.inv_mem h.mem) hl
     refine (memW' _).mpr ⟨(s⁻¹ * l * s⁻¹⁻¹) * x * (s⁻¹ * l * s⁻¹⁻¹)⁻¹,
-      conj_mem_of_le_normalizer hLW hl' hx, ?_⟩
+      Quasithin.SzR1.MNU.Norm.conj_mem_Q hLW hl' hx, ?_⟩
     group
   have hCW' : Cl ≤ W' := fun c hc => (memW' c).mpr ⟨c, hCW hc, hClfix c hc⟩
   have hsW : ∀ x ∈ W', s * x * s⁻¹ ∈ W := by
@@ -400,7 +338,7 @@ theorem irred {W : Subgroup G} (hCW : (⁅V, L⁆ ⊓ centralizer (L : Set G) : 
         exact ⟨hWU hx, hcLM (hP ⟨hx, hxW'⟩)⟩
       have hWcomm : ∀ x ∈ W, ∀ l ∈ L, ⁅x, l⁆ ∈ Cl := by
         intro x hx l hl
-        have hx'W : l * x * l⁻¹ ∈ W := conj_mem_of_le_normalizer hLW hl hx
+        have hx'W : l * x * l⁻¹ ∈ W := Quasithin.SzR1.MNU.Norm.conj_mem_Q hLW hl hx
         have hyW : ⁅x, l⁆ ∈ W := by
           have : ⁅x, l⁆ = x * (l * x * l⁻¹)⁻¹ := by simp only [commutatorElement_def]; group
           rw [this]; exact W.mul_mem hx (W.inv_mem hx'W)
@@ -429,14 +367,14 @@ theorem irred {W : Subgroup G} (hCW : (⁅V, L⁆ ⊓ centralizer (L : Set G) : 
       have hW'comm : ∀ x ∈ W', ∀ l ∈ L, ⁅x, l⁆ ∈ Cl := by
         intro x hx l hl
         obtain ⟨w, hw, rfl⟩ := (memW' x).mp hx
-        have hl' : s⁻¹ * l * s⁻¹⁻¹ ∈ L := conj_mem_of_le_normalizer h.normL (M.inv_mem h.mem) hl
+        have hl' : s⁻¹ * l * s⁻¹⁻¹ ∈ L := Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normL (M.inv_mem h.mem) hl
         have hc := hWcomm w hw _ hl'
         have e : ⁅s * w * s⁻¹, l⁆ = s * ⁅w, s⁻¹ * l * s⁻¹⁻¹⁆ * s⁻¹ := by
           simp only [commutatorElement_def]; group
         rw [e, hClfix _ hc]; exact hc
       have hQcomm : ∀ q ∈ W ⊔ W', ∀ l ∈ L, ⁅q, l⁆ ∈ Cl := by
         intro q hq l hl
-        have hle : W ≤ normalizer (W' : Set G) := le_normalizer_of_conj_mem fun w hw x hx => by
+        have hle : W ≤ normalizer (W' : Set G) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun w hw x hx => by
           have : w * x * w⁻¹ = x := by
             calc w * x * w⁻¹ = (x * w) * w⁻¹ := by rw [h.comm w (hWV hw) x (hW'V hx)]
               _ = x := by group
@@ -445,7 +383,7 @@ theorem irred {W : Subgroup G} (hCW : (⁅V, L⁆ ⊓ centralizer (L : Set G) : 
         have hq' : q ∈ ((W ⊔ W' : Subgroup G) : Set G) := hq
         rw [hco] at hq'
         obtain ⟨w, hw, w', hw', rfl⟩ := hq'
-        rw [Setting.comm_mul_l]
+        rw [comm_mul_l]
         have h1 := hWcomm w hw l hl
         have h2 := hW'comm w' hw' l hl
         have hVc : ⁅w', l⁆ ∈ V := h.U_le_V h2.1
@@ -521,7 +459,7 @@ theorem setting_of {G : Type} [Group G] [Finite G] {X S L : Subgroup G}
   have hnotCent := not_le_centralizer_blockV hA hL hSL
   have hcomm : ∀ v ∈ blockV S L, ∀ w ∈ blockV S L, v * w = w * v := fun v hv w hw =>
     congrArg Subtype.val
-      ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).1.is_comm.comm
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).1.is_comm.comm
         ⟨v, hv⟩ ⟨w, hw⟩)
   set V := blockV S L with hV
   set M := L ⊔ S with hM

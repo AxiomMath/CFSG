@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx31
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx28
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx29
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_invol_of_psi_inv (hII : II4_4_4_center) (hq : II4_4_quat) (hrec :
   have hψw_inv : (h⁻¹ * w * h)⁻¹ ∉ Wsub S U ⊓ S1 S K₁ :=
     fun h' => hψw₀ (by simpa using inv_mem h')
   have hww : w * (h⁻¹ * w * h) ∈ Wsub S U ⊓ S1 S K₁ := by
-    have := Basic.mul_inv_mem_of_relIndex_two hrelW hwW (inv_mem hw1) hwn₀ hψw_inv
+    have := mul_inv_mem_of_relIndex_eq_two hrelW hwW (inv_mem hw1) hwn₀ hψw_inv
     rwa [inv_inv] at this
   have hnW : (w * (h⁻¹ * w * h)) * (h⁻¹ * (h⁻¹ * w * h) * h) ∈ Wsub S U :=
     mul_mem (mul_mem hwW hw1) hw2
@@ -112,7 +113,7 @@ theorem exists_invol_outside_e1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec :
       by_cases hvA : v ∈ Aof S K₁ W₂ h
       · exact hAW₀ ((hs.A_conj hII hq hrec hk hvA).2)
       · have ha₀ : v * (y₁ * y₂)⁻¹ ∈ Aof S K₁ W₂ h :=
-          Basic.mul_inv_mem_of_relIndex_two hrelA hv hyW₀ hvA hyA
+          mul_inv_mem_of_relIndex_eq_two hrelA hv hyW₀ hvA hyA
         have ha₁ : h⁻¹ * (v * (y₁ * y₂)⁻¹) * h ∈ Aof S K₁ W₂ h :=
           (hs.A_conj hII hq hrec hk ha₀).2
         have e : h⁻¹ * v * h =

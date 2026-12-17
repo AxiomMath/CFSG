@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGForkA8NotRefl
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -35,9 +36,6 @@ theorem not_ggLabelIso_fieldTwo {a b : LargeEvenLabel} (h : GGLabelIso a b) (ha 
   dsimp only at ha
   rcases hb with rfl | rfl <;> simp [GGLabelIso] at h <;> omega
 
-theorem ggRealRootLabel_three_dvd (n : ℕ) : 3 ∣ 4 ^ n - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow 4 1 n
-
 @[expose] def GGRealRootSL2On (S : ℕ → LargeEvenLabel → Prop) : Prop :=
   ∀ (p : ℕ) (lab : LargeEvenLabel), p.Prime → LargeEvenInLambda2 lab → GGRealRootLabel p lab →
     S p lab → LargeEvenLabelAll lab fun R _ I _ => ∃ r, GGTorusLift p r R ∧ GGTorusRootSL2 p r R I
@@ -55,7 +53,7 @@ theorem ggRealRootSL2On_typeA : GGRealRootSL2On fun p lab => GGTypeALabel p lab 
     subst h hl3
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine TypeA.recipeLinear_rootSL2 hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -64,7 +62,7 @@ theorem ggRealRootSL2On_typeA : GGRealRootSL2On fun p lab => GGTypeALabel p lab 
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine TypeA.recipeLinear_rootSL2 hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

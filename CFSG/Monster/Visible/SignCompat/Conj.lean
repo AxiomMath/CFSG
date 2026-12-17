@@ -4,6 +4,7 @@ public import CFSG.Monster.Visible.PermSpin
 public import CFSG.Monster.Visible.Pair
 public import CFSG.Monster.Lifts.SignLift
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -16,19 +17,10 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.Lifts Matrix
 
 namespace SignCompat
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem one_add_one' : (1 : ZMod 2) + 1 = 0 := rfl
-
 theorem shift_smul_ΩC (t : ZMod 2) (c : C₀) : shift (t • ΩC) c = c := by
   rcases zmod2_cases t with rfl | rfl
   · rw [zero_smul, shift_zero]
   · rw [one_smul, shift_ΩC]
-
-theorem shift_add_smul_ΩC (b : C) (t : ZMod 2) (c : C₀) : shift (b + t • ΩC) c = shift b c := by
-  rw [shift_add, shift_smul_ΩC]
 
 theorem shift_comm (a b : C) (c : C₀) : shift a (shift b c) = shift b (shift a c) := by
   rw [← shift_add, ← shift_add, add_comm]
@@ -55,23 +47,9 @@ theorem A_coe_shift (x y b : C) (c : C₀) :
   rw [coe_shift, Submodule.coe_add, Submodule.coe_add, Submodule.coe_smul, coe_ΩC, A_add_right,
     A_add_right, A_smul_Ω_right, add_zero]
 
-theorem θ_add_smul_ΩC (d f : C) (t : ZMod 2) : θ (d + t • ΩC) f = θ d f := by
-  rcases zmod2_cases t with rfl | rfl
-  · rw [zero_smul, add_zero]
-  · rw [one_smul]
-    exact θ_add_Ω d f
-
 theorem θ_shift_left (b : C) (c : C₀) (f : C) :
     θ (shift b c : C) f = θ (c : C) f + θ b f + A ((c : C) : Fin 24 → ZMod 2) b f := by
   rw [coe_shift, θ_add_smul_ΩC, θ_add_left]
-
-private theorem K_Ω_right' {x : Fin 24 → ZMod 2} (hx : x ∈ C) : K x Ω = 0 := by
-  have h : x * Ω = x := by
-    funext i
-    simp [Ω]
-  rw [K_eq, h]
-  obtain ⟨m, hm⟩ := four_dvd_wt hx
-  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat, two_eq_zero', zero_mul]
 
 theorem K_add_smul_Ω (x y : C) (t : ZMod 2) :
     K (x : Fin 24 → ZMod 2) ((y : Fin 24 → ZMod 2) + t • Ω) = K (x : Fin 24 → ZMod 2) y := by
@@ -102,20 +80,20 @@ theorem qmatR_T_mul_Ymat (e : Parker) (b : C) :
   · obtain ⟨η, c⟩ := i
     rcases zmod2_cases η with rfl | rfl
     · simp only [Function.comp_apply, qPerm, yPerm, conjT, pair_ΩC_zero, pair_ΩC_Acocode,
-        add_zero, ite_true, shift_add_smul_ΩC, shift_comm b e.code c]
+        add_zero, ite_true, Griess.OctadInv.shift_add_smul_ΩC, shift_comm b e.code c]
     · simp only [Function.comp_apply, qPerm, yPerm, conjT, pair_ΩC_zero, pair_ΩC_Acocode,
-        add_zero, one_ne_zero, ite_false, shift_add_smul_ΩC]
+        add_zero, one_ne_zero, ite_false, Griess.OctadInv.shift_add_smul_ΩC]
   · obtain ⟨η, c⟩ := i
     rcases zmod2_cases η with rfl | rfl
     · simp only [qSign, qPerm, ySign, yPerm, conjT, add_zero, ite_true, map_zero,
-        zero_mul, zero_add, pair_Acocode, shift_add_smul_ΩC]
+        zero_mul, zero_add, pair_Acocode, Griess.OctadInv.shift_add_smul_ΩC]
       rw [θ_shift_left, A_coe_shift, A_coe_shift, A_self_mid e.code.2 b.2,
         A_self_right e.code.2 b.2]
       have hA : A ((c : C) : Fin 24 → ZMod 2) b e.code = A (e.code : Fin 24 → ZMod 2) b c := by
         rw [A_comm₂₃, A_comm₁₂, A_comm₂₃]
       linear_combination (norm := (ring_nf; try reduce_mod_char)) hA
     · simp only [qSign, qPerm, ySign, yPerm, conjT, add_zero, one_ne_zero,
-        ite_false, map_zero, one_mul, zero_add, pair_Acocode, shift_add_smul_ΩC,
+        ite_false, map_zero, one_mul, zero_add, pair_Acocode, Griess.OctadInv.shift_add_smul_ΩC,
         μ₀_add_smul_ΩC]
       rw [K_shift_right, A_coe_shift, A_self_right e.code.2 b.2, add_zero]
       have h := θ_add_θ_swap b e.code
@@ -136,7 +114,7 @@ theorem conjD_of_even (e : Parker) {δ : Cocode} (h : pair ΩC δ = 0) :
 theorem conjD_of_odd (e : Parker) {δ : Cocode} (h : pair ΩC δ = 1) :
     conjD e δ = ⟨e.sign, e.code + (P (e.code : Fin 24 → ZMod 2) + pair e.code δ) • ΩC,
       thetaD e.code + δ⟩ := by
-  simp only [conjD, h, one_mul, one_add_one', zero_mul, add_zero, one_smul]
+  simp only [conjD, h, one_mul, CFSG.one_add_one_zmod_two, zero_mul, add_zero, one_smul]
 
 theorem qmatR_D_mul_Ymat_of_even (e : Parker) {δ : Cocode} (h : pair ΩC δ = 0) :
     qmatR ℚ 0 0 δ * Ymat e =
@@ -153,10 +131,10 @@ theorem qmatR_D_mul_Ymat_of_even (e : Parker) {δ : Cocode} (h : pair ΩC δ = 0
     rcases zmod2_cases η with rfl | rfl
     · simp only [qSign, qPerm, ySign, yPerm, h, add_zero, ite_true, map_zero, mul_zero,
         zero_mul, zero_add, shift_zero, shift_smul_ΩC, pair_shift]
-      linear_combination (norm := (ring_nf; try reduce_mod_char)) (0 : ZMod 2) * two_eq_zero'
+      linear_combination (norm := (ring_nf; try reduce_mod_char)) (0 : ZMod 2) * zmod_two_two
     · simp only [qSign, qPerm, ySign, yPerm, h, add_zero, one_ne_zero, ite_false, map_zero,
         mul_zero, one_mul, zero_add, shift_zero, shift_smul_ΩC, μ₀_smul_ΩC]
-      linear_combination (norm := (ring_nf; try reduce_mod_char)) (0 : ZMod 2) * two_eq_zero'
+      linear_combination (norm := (ring_nf; try reduce_mod_char)) (0 : ZMod 2) * zmod_two_two
 
 theorem qmatR_D_mul_Ymat_of_odd (e : Parker) {δ : Cocode} (h : pair ΩC δ = 1) :
     qmatR ℚ 0 0 δ * Ymat e =
@@ -169,20 +147,20 @@ theorem qmatR_D_mul_Ymat_of_odd (e : Parker) {δ : Cocode} (h : pair ΩC δ = 1)
   · obtain ⟨η, c⟩ := i
     rcases zmod2_cases η with rfl | rfl
     · simp only [Function.comp_apply, qPerm, yPerm, h, hΩ, zero_add, ite_true, one_ne_zero,
-        ite_false, shift_zero, shift_add_smul_ΩC, shift_shift]
-    · simp only [Function.comp_apply, qPerm, yPerm, h, hΩ, one_add_one', one_ne_zero, ite_false,
-        ite_true, shift_zero, shift_add_smul_ΩC]
+        ite_false, shift_zero, Griess.OctadInv.shift_add_smul_ΩC, shift_shift]
+    · simp only [Function.comp_apply, qPerm, yPerm, h, hΩ, CFSG.one_add_one_zmod_two, one_ne_zero, ite_false,
+        ite_true, shift_zero, Griess.OctadInv.shift_add_smul_ΩC]
   · obtain ⟨η, c⟩ := i
     rcases zmod2_cases η with rfl | rfl
     · simp only [qSign, qPerm, ySign, yPerm, h, zero_add, ite_true, one_ne_zero, ite_false,
-        map_zero, mul_zero, zero_mul, add_zero, shift_zero, shift_add_smul_ΩC, shift_shift,
+        map_zero, mul_zero, zero_mul, add_zero, shift_zero, Griess.OctadInv.shift_add_smul_ΩC, shift_shift,
         map_add, pair_thetaD]
       have h1 := θ_add_θ_swap (c : C) e.code
       rw [K_comm] at h1
       linear_combination (norm := (ring_nf; try reduce_mod_char)) (-1 : ZMod 2) * h1
-    · simp only [qSign, qPerm, ySign, yPerm, h, one_add_one', one_ne_zero, ite_false, ite_true,
+    · simp only [qSign, qPerm, ySign, yPerm, h, CFSG.one_add_one_zmod_two, one_ne_zero, ite_false, ite_true,
         map_zero, mul_zero, add_zero, zero_add, one_mul, shift_zero,
-        shift_add_smul_ΩC, map_add, pair_thetaD, μ₀_smul_ΩC, θ_shift, θ_self, pair_shift,
+        Griess.OctadInv.shift_add_smul_ΩC, map_add, pair_thetaD, μ₀_smul_ΩC, θ_shift, θ_self, pair_shift,
         mul_one]
       have h1 := θ_add_θ_swap e.code (c : C)
       linear_combination (norm := (ring_nf; try reduce_mod_char)) h1

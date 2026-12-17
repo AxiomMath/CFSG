@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.KDenseP.Tp3L
 public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
-public import CFSG.Certificates.Kernel.KDenseP.MonFiveB.MonoAll
 public import CFSG.Certificates.Kernel.KDenseP.MonFiveB.R17489
 public import CFSG.Certificates.Kernel.KDenseP.MonFiveB.R17494
 public import CFSG.Certificates.Kernel.KDenseP.MonFiveB.R17495

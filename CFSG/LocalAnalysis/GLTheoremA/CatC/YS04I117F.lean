@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Rank
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Lift
 public import CFSG.HardMathSupport.Timmesfeld.DFour.OddRank4
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FamilyRank
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -11,7 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open Matrix CFSG.Open CFSG.Assembly.LowTwoRank CFSG.HardMathSupport.Timmesfeld.FieldBonus.Orth
 open CFSG.HardMathSupport.Timmesfeld.DFour
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance
 open CFSG.LieType.Universal.Spin
@@ -223,9 +223,9 @@ theorem exists_four_centralizing_involution {n : ℕ} (hn : 4 ≤ n) {K : Type} 
   obtain ⟨ι₀, hι₀, hι₀mk⟩ := exists_statedProj_map (inf_le_left : Hc ≤ StatedOmega (StatedQuadPlus n K))
   let ū : StatedProj (StatedOmega (StatedQuadPlus n K)) := QuotientGroup.mk ⟨u, huO⟩
   refine ⟨E.map ι₀, ū, ?_, ?_, ?_, ?_, ?_⟩
-  · refine isElemAbelian_of_forall ?_ ?_
+  · refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      rw [← map_mul, ← map_mul, isElemAbelian_commute hE ha hb]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE ha hb]
     · rintro _ ⟨a, ha, rfl⟩
       rw [← map_pow, hE.2 a ha, map_one]
   · rw [Subgroup.card_map_of_injective hι₀, hEcard]
@@ -251,7 +251,7 @@ theorem exists_four_centralizing_involution {n : ℕ} (hn : 4 ≤ n) {K : Type} 
 
 theorem d4FourRank_holds : D4FourRank := by
   intro K _ _ r f hr hr2 hr3 hK
-  have hf : 1 ≤ f := one_le_of_card_field hK
+  have hf : 1 ≤ f := one_le_of_card_eq_pow hK
   let e0 : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=
     (statedProjectiveReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
   have hm : StatedClassicalModel (D4Model K) .POmegaPlus 4 r f :=
@@ -268,7 +268,7 @@ theorem d4FourRank_holds : D4FourRank := by
   obtain ⟨F, ū, hF, hFc, hū2, hū1, hFū⟩ := exists_four_centralizing_involution (n := 4) le_rfl h2
     hcsq h2
   let e : StatedProj (StatedOmega (StatedQuadPlus 4 K)) ≃* D4Model K := e0.symm
-  refine ⟨F.map e.toMonoidHom, e ū, isElemAbelian_map_equiv e hF, ?_, ?_, ?_, ?_⟩
+  refine ⟨F.map e.toMonoidHom, e ū, T123CB.isElemAbelian_map e hF, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hFc
   · rw [← map_pow, hū2, map_one]

@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSu
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerZpowers
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -86,7 +88,7 @@ public theorem commutator_le_pCore_of_le_pPrimeCore
   have hOsolv : Group.IsSolvable O := odd_order_theorem O hOodd
   let : Group.IsSolvable O := hOsolv
   have hOYsolv : Group.IsSolvable OY :=
-    isSolvable_of_mulEquiv
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (show O ≤ Y from le_sup_left)).symm
   let : Group.IsSolvable OY := hOYsolv
   have hQcomm : IsMulCommutative Q := by infer_instance
@@ -99,10 +101,10 @@ public theorem commutator_le_pCore_of_le_pPrimeCore
     Group.isSolvable_of_comm (fun a b => (IsMulCommutative.is_comm (M := QY)).comm a b)
   let : Group.IsSolvable QY := hQYsolv
   have hquotSolv : Group.IsSolvable (Y ⧸ OY) :=
-    isSolvable_of_mulEquiv hcomp.symm.QuotientMulEquiv.symm
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv hcomp.symm.QuotientMulEquiv.symm
   let : Group.IsSolvable (Y ⧸ OY) := hquotSolv
   have hYsolv : Group.IsSolvable Y :=
-    isSolvable_of_normal_subgroup_and_quotient OY
+    Group.isSolvable_of_subgroup_quotient OY
   have hQYtwo : IsPGroup 2 QY := by
     exact hQtwo.of_equiv
       (Subgroup.subgroupOfEquivOfLe (show Q ≤ Y from le_sup_right)).symm
@@ -135,9 +137,9 @@ public theorem commutator_le_pCore_of_le_pPrimeCore
     exact hCp.of_equiv (Subgroup.subgroupOfEquivOfLe hCY).symm
   have hCentNormC : Subgroup.centralizer ({t} : Set X) ≤
       Subgroup.normalizer (C : Set X) := by
-    simpa [C] using le_normalizer_commutator_of_le_normalizer
+    simpa [C] using normalizes_commutator_pair
       (Subgroup.centralizer ({t} : Set X)) P Q hPinv
-        (centralizer_singleton_le_normalizer_zpowers t)
+        (ggSix_centralizer_le_normalizer_zpowers t)
   have hCYinv : Subgroup.centralizer ({tY} : Set Y) ≤
       Subgroup.normalizer (CY : Set Y) := by
     intro y hy

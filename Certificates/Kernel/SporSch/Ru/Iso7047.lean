@@ -5,6 +5,7 @@ public import Certificates.Kernel.SporSch.Ru.Iso7047K
 import Certificates.Kernel.SporSch.Ru.JFacts
 import Certificates.Kernel.Sporadic.Tits.Bind2264
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -49,11 +50,6 @@ theorem perm_A : pk A0 A0I = true ∧ pk A1 A1I = true := by
   have h := kPerm
   simp only [bAnd_iff] at h
   exact h
-
-theorem compA_get {n : Nat} {t u : Array Nat} {i : Nat} (hi : i < n) :
-    (compA n t u)[i]! = t[u[i]!]! := by
-  unfold compA
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 @[expose] def GoodL (l : Int) : Prop := l = 1 ∨ l = 2 ∨ l = -1 ∨ l = -2
 
@@ -102,7 +98,7 @@ theorem wordA_zero : ∀ w : List Int, (∀ l ∈ w, GoodL l) →
     have e2 : ptK (l :: w) = pg 12 (mask 12) (gK l) (ptK w) := rfl
     have e3 : wordA 4060 ruGensA ruGensInvA (l :: w) =
         compA 4060 (letterA ruGensA ruGensInvA l) (wordA 4060 ruGensA ruGensInvA w) := rfl
-    rw [e3, compA_get (by norm_num), ih1, e, CFSG.KC.BfsPin.unpack_get' ih2, e2]
+    rw [e3, KernelSpor.OddCore.compA_get (by norm_num), ih1, e, SporSch.unpack_getT ih2, e2]
     exact ⟨rfl, hr _ ih2⟩
 
 theorem treeWordAux_eq : ∀ f x, x < 4060 → ruTreeWordAux f x = twK f x
@@ -125,7 +121,7 @@ theorem treeWordAux_eq : ∀ f x, x < 4060 → ruTreeWordAux f x = twK f x
           ruTreeLetter (pg 4 (mask 4) Lab x) :: twK f (pg 12 (mask 12) Par x) := by
         rw [e2', hb]
       have hp := (range_of hx).2.2.2.2
-      rw [e1, e2, lab_eq, par_eq, CFSG.KC.BfsPin.unpack_get' hx, CFSG.KC.BfsPin.unpack_get' hx,
+      rw [e1, e2, lab_eq, par_eq, SporSch.unpack_getT hx, SporSch.unpack_getT hx,
         treeWordAux_eq f _ hp]
 
 theorem good_of {w : List Int} (h : lettersOK 2 w = true) : ∀ l ∈ w, GoodL l := by
@@ -153,7 +149,7 @@ theorem d_get {j : Nat} (hj : j < 1755) :
   simp only [bAnd_iff] at h
   have h2 := allN_spec h.2 j hj
   simp only [bAnd_iff, Nat.blt_eq] at h2
-  refine ⟨by rw [d_eq, CFSG.KC.BfsPin.unpack_get' hj], h2.1, fun h0 => ?_⟩
+  refine ⟨by rw [d_eq, SporSch.unpack_getT hj], h2.1, fun h0 => ?_⟩
   have := h2.2
   rw [h0] at this
   exact absurd this (by decide)
@@ -171,8 +167,8 @@ theorem r_ok {i : Nat} (hi : i < 4) :
   have hR := r_eq hi
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨(inv_of hR hperm).2, ?_⟩, ?_⟩, ?_⟩
-  · exact siftK_soundR RuJ.bindsJ RuJ.permJ RuJS.hl hR (Nat.eq_of_beq_eq_true hhi) hrange hsift
-  · rw [hR, CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+  · exact siftK_soundR RuJ.bindsJ RuEnd.permJ RuJS.hl hR (Nat.eq_of_beq_eq_true hhi) hrange hsift
+  · rw [hR, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true h0
   · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
@@ -181,8 +177,8 @@ theorem r_ok {i : Nat} (hi : i < 4) :
     obtain ⟨hT, hE⟩ := hm
     obtain ⟨dj, djl, -⟩ := d_get hj
     obtain ⟨dt, -, -⟩ := d_get hT
-    rw [CertificateChecks.KernelSpor.Tits2264.gen_eq hi, CFSG.KC.BfsPin.unpack_get' hj, dj, dt, hR,
-      CFSG.KC.BfsPin.unpack_get' djl, Nat.eq_of_beq_eq_true hE]
+    rw [CertificateChecks.KernelSpor.Tits2264.gen_eq hi, SporSch.unpack_getT hj, dj, dt, hR,
+      SporSch.unpack_getT djl, Nat.eq_of_beq_eq_true hE]
     exact beq_self_eq_true _
 
 open Certificates in

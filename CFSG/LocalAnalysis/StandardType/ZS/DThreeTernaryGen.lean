@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -134,12 +135,12 @@ private theorem zgn_exists_decomposition {n : ℕ} {x : Fin (n + 1) → ZMod 3}
     rw [diagF3_apply_single, diagF3Entry_two_of_ne_last hklast, one_mul]
   have haa : diagF3 (n + 1) 2 a a = 1 := by
     rw [ha, F3.norm_smul, LocalU.diagF3_single, ite_eq_left rfl,
-      diagF3Entry_two_of_ne_last hklast, F3.mul_self_of_ne_zero hk', mul_one]
+      diagF3Entry_two_of_ne_last hklast, sign_sq hk', mul_one]
   have has : diagF3 (n + 1) 2 a s = 1 := by
     rw [ha, LinearMap.BilinForm.smul_left, hf.symm (Pi.single k 1) s, hsa,
-      F3.mul_self_of_ne_zero hk']
+      sign_sq hk']
   have hsa' : diagF3 (n + 1) 2 s a = 1 := by
-    rw [ha, LinearMap.BilinForm.smul_right, hsa, F3.mul_self_of_ne_zero hk']
+    rw [ha, LinearMap.BilinForm.smul_right, hsa, sign_sq hk']
   have hab : diagF3 (n + 1) 2 a b = 0 := by
     rw [hb, LinearMap.BilinForm.sub_right, has, haa, sub_self]
   have hbb : diagF3 (n + 1) 2 b b = 1 := by

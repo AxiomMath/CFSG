@@ -30,12 +30,6 @@ theorem not_isCyclic_sup_of_ne {P₁ P₂ : Subgroup G} {p : ℕ}
   rw [Subgroup.subgroupOf_inj, inf_eq_left.2 e1, inf_eq_left.2 e2] at heq
   exact heq
 
-omit [Finite G] in
-private theorem card_conjSubgroup_aux (R : Subgroup G) (g : G) :
-    Nat.card (conjSubgroup R g) = Nat.card R :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective R (MulAut.conj g⁻¹).toMonoidHom
-    (MulAut.conj g⁻¹).injective).toEquiv).symm
-
 theorem disjoint_of_card_prime_of_isPGroup_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {P Q : Subgroup G} (hP : Nat.card P = p) (hQ : IsPGroup 2 Q) : Disjoint Q P := by
   obtain ⟨b, hb⟩ := (IsPGroup.iff_card).1 hQ
@@ -63,7 +57,7 @@ theorem exists_conj_zpowers_eq {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P 
     have h1 : (2 ^ b).factorization p = 0 := by
       rw [Nat.Prime.factorization_pow Nat.prime_two]
       exact Finsupp.single_eq_of_ne hp2
-    rw [Finsupp.add_apply, h1, hp.out.factorization_self, zero_add]
+    rw [add_apply, h1, hp.out.factorization_self, zero_add]
   have hPS : P ≤ S := le_sup_left
   have hZS : Subgroup.zpowers x ≤ S := Subgroup.zpowers_le.2 hx
   have hcP : Nat.card (P.subgroupOf S) = p ^ (Nat.card S).factorization p := by
@@ -95,7 +89,7 @@ theorem exists_conj_zpowers_eq {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P 
     rw [e]
     exact hsP
   have hcard : Nat.card (conjSubgroup P (g : G)⁻¹) ≤ Nat.card (Subgroup.zpowers x) := by
-    rw [card_conjSubgroup_aux, hP, Nat.card_zpowers, hxo]
+    rw [H13.Sec1217.card_conj1217, hP, Nat.card_zpowers, hxo]
   have heq : Subgroup.zpowers x = conjSubgroup P (g : G)⁻¹ :=
     Subgroup.eq_of_le_of_card_ge hle hcard
   have hgS : (g : G)⁻¹ ∈ P ⊔ Q := S.inv_mem g.2

@@ -253,7 +253,7 @@ theorem cBc_eq' : Ly0.cG * (Ly0.BG * Ly0.cG⁻¹) = Ly0.wG Ly0.gens1 Ly0.wordCBC
 
 theorem cXc_eq : Ly0.cG * (Ly0.R0G⁻¹ * Ly0.cG⁻¹) = Ly0.R0G := by
   have e := cdEq_eq hbc (cdW_append (cdW_append cdW_one cdW_X) cdW_neg_one)
-    (fun l hl => invW_mem cdW_X l hl) ly6110_sCX
+    (fun l hl => LyFinal.invW_mem cdW_X l hl) ly6110_sCX
   rw [Ly0.wG_append, Ly0.wG_append, wG_one, wG_neg_one, wG_inv cdW_X, xw hbc, inv_inv,
     mul_assoc] at e
   exact e
@@ -310,7 +310,7 @@ theorem inv_of {u v : List ℤ} (hu : CdW u) (hv : CdW v)
     (h : cdEq (u ++ v) (invW v ++ u) = true) :
     Ly0.wG Ly0.gens0 u * (Ly0.wG Ly0.gens0 v * (Ly0.wG Ly0.gens0 u)⁻¹) =
       (Ly0.wG Ly0.gens0 v)⁻¹ := by
-  have e := cdEq_eq hbc (cdW_append hu hv) (cdW_append (fun l hl => invW_mem hv l hl) hu) h
+  have e := cdEq_eq hbc (cdW_append hu hv) (cdW_append (fun l hl => LyFinal.invW_mem hv l hl) hu) h
   rw [Ly0.wG_append, Ly0.wG_append, wG_inv hv] at e
   rw [← mul_assoc, e, mul_inv_cancel_right]
 
@@ -350,10 +350,10 @@ theorem cp1Check_true (hbc : RB5Bound) : Ly0.cp1Check = true := by
   · have e := cdEq_ne hY cdW_nil ly6110_cY1
     rw [yw, Ly0.wG_nil] at e
     exact tab_ne rY (Rep.idT Ly0.deg_lt) e
-  · have e := cdEq_ne (cdW_append hY hY) (fun l hl => invW_mem cdW_X l hl) ly6110_cYYR
+  · have e := cdEq_ne (cdW_append hY hY) (fun l hl => LyFinal.invW_mem cdW_X l hl) ly6110_cYYR
     rw [Ly0.wG_append, wG_inv cdW_X, yw, xw', inv_inv] at e
     exact tab_ne (rY.compT rY) rR e
-  · have e := cdEq_ne hY (fun l hl => invW_mem cdW_X l hl) ly6110_cYR
+  · have e := cdEq_ne hY (fun l hl => LyFinal.invW_mem cdW_X l hl) ly6110_cYR
     rw [wG_inv cdW_X, yw, xw', inv_inv] at e
     exact tab_ne rY rR e
   · have e := cdEq_eq hbc (cdW_append hF (cdW_append hF (cdW_append hF (cdW_append hF hF))))

@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.GH74.GLS.Stage1.Thm6.M12Facts.Classes
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,22 +57,6 @@ theorem conj_R (H : Hyp14 G S a b y x) {g : G}
 theorem z_mem_R (H : Hyp14 G S a b y x) : a ^ 2 * b ^ 2 ∈ Rsub S a b := by
   rw [R_eq' H, zG_eq (y := y) (x := x)]
   exact ⟨zNF, pR_zNF, rfl⟩
-
-theorem mem_of_odd_orderOf {X : Type*} [Group X] [Finite X] (K : Subgroup X) [K.Normal]
-    (hq : IsPGroup 2 (X ⧸ K)) {g : X} (hg : Odd (orderOf g)) : g ∈ K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hq (g : X ⧸ K)
-  have h1 : orderOf (g : X ⧸ K) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : orderOf (g : X ⧸ K) ∣ orderOf g := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, pow_orderOf_eq_one]; rfl
-  have h3 : orderOf (g : X ⧸ K) ∣ Nat.gcd (orderOf g) (2 ^ n) := Nat.dvd_gcd h2 h1
-  have hc2 : Nat.Coprime (orderOf g) 2 :=
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (by have := Nat.odd_iff.1 hg; omega)).symm
-  have hcop : Nat.gcd (orderOf g) (2 ^ n) = 1 := Nat.Coprime.pow_right n hc2
-  rw [hcop] at h3
-  have : (g : X ⧸ K) = 1 := orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-  exact (QuotientGroup.eq_one_iff g).1 this
 
 theorem centralizer_R_eq (H : Hyp14 G S a b y x) :
     centralizer ((Rsub S a b : Subgroup G) : Set G) = zpowers (a ^ 2 * b ^ 2) := by
@@ -208,7 +195,7 @@ theorem centralizer_R_eq (H : Hyp14 G S a b y x) :
         simpa [MulAut.conj_apply] using this
       rw [Subgroup.orderOf_mk, h1, Subgroup.orderOf_coe]
       exact Odd.of_dvd_nat hKodd' (Subgroup.orderOf_dvd_natCard K hk)
-    exact ⟨_, mem_of_odd_orderOf K hq hord, rfl⟩
+    exact ⟨_, s900_mem_of_odd_orderOf K hq hord, rfl⟩
   set N' : Subgroup ↥(centralizer ({a ^ 2 * b ^ 2} : Set G)) :=
     K'.subgroupOf (centralizer ({a ^ 2 * b ^ 2} : Set G)) with hN'
   have hN'norm : N'.Normal := ⟨fun n hn g => hnormK' n hn g g.2⟩
@@ -308,7 +295,7 @@ theorem q8_sub_eq {K : Subgroup G} (hKR : K ≤ nfSub h pR closed_pR)
       ((e.symm (QuaternionGroup.xa 0) : ↥K) : G) * ((e.symm (QuaternionGroup.a 1) : ↥K) : G)
     rw [hpe, hqe, nu_mul h, nu_mul h, h0]
   have hsame := q8_pair p ((sq_eq_z_iff p).1 hpsq) q ((sq_eq_z_iff q).1 hqsq) hpq
-  have hcardK : Nat.card K = 8 := by rw [Nat.card_congr e.toEquiv, card_Q8]
+  have hcardK : Nat.card K = 8 := by rw [Nat.card_congr e.toEquiv, card_quaternion_two]
   have gen : ∀ k : ↥K, ∃ m < 4, ∃ n < 2, k = (e.symm (QuaternionGroup.a 1)) ^ m *
       (e.symm (QuaternionGroup.xa 0)) ^ n := by
     intro k
@@ -665,19 +652,14 @@ theorem cent_triv {g u c : G} (e : g * c * g⁻¹ = u * c * u⁻¹) :
     _ = c := by group
 
 omit [Finite G] in
-theorem comm_of_conj {g c : G} (e : g * c * g⁻¹ = c) : g * c = c * g := by
-  calc g * c = (g * c * g⁻¹) * g := by group
-    _ = c * g := by rw [e]
-
-omit [Finite G] in
 include h in
 theorem cent_R1_of_gens {g : G} (hg0 : g * nu a b y x (r1rep 0) * g⁻¹ = nu a b y x (r1rep 0))
     (hg1 : g * nu a b y x (r1rep 1) * g⁻¹ = nu a b y x (r1rep 1)) :
     ∀ q, pR1 q → g * nu a b y x q * g⁻¹ = nu a b y x q := by
   intro q hq
   obtain ⟨m, _, n, _, hmn⟩ := R1_gen q hq
-  have h0 : Commute g (nu a b y x (r1rep 0)) := comm_of_conj hg0
-  have h1 : Commute g (nu a b y x (r1rep 1)) := comm_of_conj hg1
+  have h0 : Commute g (nu a b y x (r1rep 0)) := comm_of_conj' hg0
+  have h1 : Commute g (nu a b y x (r1rep 1)) := comm_of_conj' hg1
   have hq' : nu a b y x q = (nu a b y x (r1rep 0)) ^ m * (nu a b y x (r1rep 1)) ^ n := by
     rw [← hmn, ← nu_mul h, ← nu_pow h, ← nu_pow h]
   rw [hq']
@@ -694,8 +676,8 @@ theorem cent_R2_of_gens {g : G} (hg0 : g * nu a b y x (r2rep 0) * g⁻¹ = nu a 
     ∀ q, pR2 q → g * nu a b y x q * g⁻¹ = nu a b y x q := by
   intro q hq
   obtain ⟨m, _, n, _, hmn⟩ := R2_gen q hq
-  have h0 : Commute g (nu a b y x (r2rep 0)) := comm_of_conj hg0
-  have h1 : Commute g (nu a b y x (r2rep 1)) := comm_of_conj hg1
+  have h0 : Commute g (nu a b y x (r2rep 0)) := comm_of_conj' hg0
+  have h1 : Commute g (nu a b y x (r2rep 1)) := comm_of_conj' hg1
   have hq' : nu a b y x q = (nu a b y x (r2rep 0)) ^ m * (nu a b y x (r2rep 1)) ^ n := by
     rw [← hmn, ← nu_mul h, ← nu_pow h, ← nu_pow h]
   rw [hq']
@@ -790,7 +772,7 @@ theorem mem_R_of_kernel (H : Hyp14 G S a b y x) {g : G}
           = ((u'⁻¹ * (u⁻¹ * g)) * nu a b y x q * (u'⁻¹ * (u⁻¹ * g))⁻¹) *
             ((u'⁻¹ * (u⁻¹ * g)) * nu a b y x q' * (u'⁻¹ * (u⁻¹ * g))⁻¹) := by group
         _ = _ := by rw [hg₂R1 q hq, hg₂R2 q' hq']
-    exact (comm_of_conj e).symm
+    exact (comm_of_conj' e).symm
   rw [centralizer_R_eq H] at hcentR
   have hzR : zpowers (a ^ 2 * b ^ 2) ≤ Rsub S a b := Subgroup.zpowers_le.2 (z_mem_R H)
   have hR1R : nfSub h pR1 closed_pR1 ≤ Rsub S a b := by rw [R_eq' H]; exact R1_le_R h

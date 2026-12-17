@@ -19,6 +19,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,20 +44,14 @@ theorem nonempty_centerQuot_equiv_of_isSimpleGroup {H : Type*} [Group H] [IsSimp
   ⟨(QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hR)).trans
     QuotientGroup.quotientBot⟩
 
-theorem nonabelian_of_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R ≃* R')
-    (h : ∃ a b : R, a * b ≠ b * a) : ∃ a b : R', a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun h' => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h']
-
 theorem suzukiModel_largeEvenSz {a : ℕ} (ha : 1 ≤ a)
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
     (hR : ∃ x y : LargeEvenCenterQuot (LargeEvenSzGroup a K), x * y ≠ y * x) :
     SuzukiModel (LargeEvenCenterQuot (LargeEvenSzGroup a K)) 2 (2 * a + 1) := by
-  obtain ⟨e₁⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
+  obtain ⟨e₁⟩ := nonempty_centerQuot_congr (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   have : IsSimpleGroup (suzukiGroup a K) := (CFSG.LieType.Ree.suzuki_simple ha hK).2.2
   obtain ⟨e₂⟩ := nonempty_centerQuot_equiv_of_isSimpleGroup (H := suzukiGroup a K)
-    (nonabelian_of_mulEquiv e₁ hR)
+    (exists_noncomm_of_mulEquiv' e₁ hR)
   exact ⟨rfl, a, ha, K, inferInstance, inferInstance, rfl, hK, ⟨e₁.trans e₂⟩⟩
 
 theorem largeEvenScalars_eq_bot {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
@@ -69,19 +64,6 @@ theorem nonempty_largeEvenProj_equiv_of_card_two {ι : Type} [Fintype ι] [Decid
   have h : (LargeEvenScalars ι K).subgroupOf H = ⊥ := by
     rw [largeEvenScalars_eq_bot hK, Subgroup.bot_subgroupOf]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot⟩
-
-theorem nonempty_commutator_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    Nonempty (↥(commutator G) ≃* ↥(commutator G')) := by
-  have hmap : (commutator G).map e.toMonoidHom = commutator G' := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      MonoidHom.range_eq_top.2 e.surjective]
-  exact ⟨((commutator G).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr hmap)⟩
-
-theorem nonempty_commutator_subgroup_equiv {G : Type*} [Group G] (H : Subgroup G) :
-    Nonempty (↥⁅H, H⁆ ≃* ↥(commutator H)) :=
-  ⟨(((commutator H).equivMapOfInjective H.subtype H.subtype_injective).trans
-    (MulEquiv.subgroupCongr H.map_subtype_commutator)).symm⟩
 
 theorem nonempty_largeEvenSpGroup_equiv_sympFour {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) :
@@ -101,9 +83,9 @@ theorem nonempty_b2der_equiv_alternatingGroup {K : Type} [Field K] [Finite K]
       alternatingGroup (Fin 6)) := by
   obtain ⟨e₁⟩ := nonempty_largeEvenProj_equiv_of_card_two hK
     ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆
-  obtain ⟨e₂⟩ := nonempty_commutator_subgroup_equiv (LargeEvenSpGroup K 2)
+  obtain ⟨e₂⟩ := commutator_subgroup_equiv (LargeEvenSpGroup K 2)
   obtain ⟨e₃⟩ := nonempty_largeEvenSpGroup_equiv_sympFour hK
-  obtain ⟨e₄⟩ := nonempty_commutator_equiv e₃
+  obtain ⟨e₄⟩ := nonempty_commutator_mulEquiv e₃
   exact ⟨((e₁.trans e₂).trans e₄).trans
     CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating⟩
 
@@ -111,10 +93,6 @@ theorem statedClassicalModel_b2der {K : Type} [Field K] [Finite K] (hK : Nat.car
     StatedClassicalModel (LargeEvenProj ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆) .PSL 2 3 2 :=
   CFSG.LocalAnalysis.ComponentInitial.statedClassicalModel_psl_two_nine_of_alternating_six _
     (nonempty_b2der_equiv_alternatingGroup hK)
-
-theorem nonempty_alternatingGroup_of_psl_two_nine {S : Type} [Group S]
-    (h : StatedClassicalModel S .PSL 2 3 2) : Nonempty (S ≃* alternatingGroup (Fin 6)) :=
-  CFSG.Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h
 
 theorem nonempty_alternatingGroup_of_markedModel_b2der {lab : LargeEvenLabel}
     (ht : lab.tag = .B2der) {R : Type} [Group R] (h : MarkedModel lab R) :
@@ -124,7 +102,7 @@ theorem nonempty_alternatingGroup_of_markedModel_b2der {lab : LargeEvenLabel}
   subst ht
   dsimp only [MarkedModel, markTag, markRank, markChar, markDeg] at h
   rcases h with ⟨-, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact nonempty_alternatingGroup_of_psl_two_nine h
+  · exact Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h
   · simp [chevalleyExceptionalTags] at ht
   · simp [reeTitsTags] at ht
   · cases ht
@@ -144,7 +122,7 @@ theorem lieModel_g2der (K : Type) [Field K] [Finite K]
   have : IsSimpleGroup ↥⁅adjointGroup .G2 K, adjointGroup .G2 K⁆ :=
     (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 3 1 hC).2
   obtain ⟨e₂⟩ := nonempty_centerQuot_equiv_of_isSimpleGroup
-    (H := ↥⁅adjointGroup .G2 K, adjointGroup .G2 K⁆) (nonabelian_of_mulEquiv e₁ hR)
-  exact lieModel_of_mulEquiv' (e₁.trans e₂).symm hL
+    (H := ↥⁅adjointGroup .G2 K, adjointGroup .G2 K⁆) (exists_noncomm_of_mulEquiv' e₁ hR)
+  exact LieModel.of_mulEquiv (e₁.trans e₂).symm hL
 
 end CFSG.StandardType

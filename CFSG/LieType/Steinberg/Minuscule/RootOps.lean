@@ -248,12 +248,12 @@ theorem isSignedMap_nInv (i : Fin τ.rank) :
 
 theorem rootOp_single (i : Fin τ.rank) :
     D.rootOp R (Pi.single i 1) = toEnd R D.d (D.simpleE i) := by
-  rw [← root_basis i, rootOp_root (lt_of_lt_of_le i.2 rank_le_length), E, hV.op_single]
+  rw [← Adjoint.root_simple i, rootOp_root (lt_of_lt_of_le i.2 rank_le_length), E, hV.op_single]
 
 theorem rootOp_neg_single (i : Fin τ.rank) :
     D.rootOp R (-Pi.single i 1) = toEnd R D.d (D.simpleF i) := by
   rw [← root_image_self i,
-    rootOp_root (image_lt (lt_of_lt_of_le i.2 rank_le_length) i), E, hV.op_image_self]
+    rootOp_root (Chevalley.RootWalk.rootCertificate_image_lt (lt_of_lt_of_le i.2 rank_le_length) i), E, hV.op_image_self]
 
 theorem rootOp_single_apply (i : Fin τ.rank) (a : Fin D.d) :
     D.rootOp R (Pi.single i 1) (Finsupp.single a 1) =
@@ -269,7 +269,7 @@ theorem conj_rootOp {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (i : Fin τ.
     ∃ σ : R, IsSign σ ∧
       D.nOp R i * D.rootOp R γ * D.nInv R i = σ • D.rootOp R (reflect τ i γ) := by
   obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq τ.rootCertificate_check hγ
-  rw [rootOp_root hk, ← root_image hk i, rootOp_root (image_lt hk i), nOp, E, nInv,
+  rw [rootOp_root hk, ← Chevalley.RootWalk.rootCertificate_root_image hk i, rootOp_root (Chevalley.RootWalk.rootCertificate_image_lt hk i), nOp, E, nInv,
     ← (hV.isSPerm_weylOp i).toEnd_conj hV.d_le (hV.wf_op k), hV.conj_op hk i]
   split_ifs
   · refine ⟨-1, isSign_neg_one, ?_⟩
@@ -413,11 +413,6 @@ theorem conj_smul (i : Fin τ.rank) (σ : R) (X : Module.End R (Fin D.d →₀ R
   rw [mul_smul_comm, smul_mul_assoc]
 
 omit hV in
-theorem reflect_add (i : Fin τ.rank) (u v : Fin τ.rank → ℤ) :
-    reflect τ i (u + v) = reflect τ i u + reflect τ i v := by
-  simp only [← reflectHom_apply, map_add]
-
-omit hV in
 theorem reflect_zero (i : Fin τ.rank) : reflect τ i 0 = 0 := by
   rw [← reflectHom_apply, map_zero]
 
@@ -425,7 +420,7 @@ theorem pairRel_single (j : Fin τ.rank) {δ : Fin τ.rank → ℤ} (hδ : IsRoo
     (hne : Pi.single j 1 + δ ≠ 0) : D.PairRel R (Pi.single j 1) δ := by
   obtain ⟨l, hl, rfl⟩ := RootCertificate.exists_root_eq τ.rootCertificate_check hδ
   have hj : (j : ℕ) < τ.rootCertificate.roots.length := lt_of_lt_of_le j.2 rank_le_length
-  have hEj : D.rootOp R (Pi.single j 1) = D.E R j := by rw [← root_basis j, rootOp_root hj]
+  have hEj : D.rootOp R (Pi.single j 1) = D.E R j := by rw [← Adjoint.root_simple j, rootOp_root hj]
   have hA : toEnd R D.d (comp D.d (D.op j) (D.op l)) = D.E R j * D.E R l :=
     toEnd_comp (hV.wf_op l)
   have hB : toEnd R D.d (comp D.d (D.op l) (D.op j)) = D.E R l * D.E R j :=
@@ -459,7 +454,7 @@ theorem pairRel_reflect {v δ : Fin τ.rank → ℤ} (hv : IsRoot τ v) (hδ : I
   obtain ⟨σ2, hσ2, h2⟩ := hV.conj_rootOp (R := R) (hδ.reflect i) i
   rw [reflect_reflect] at h2
   have hsum : reflect τ i (v + reflect τ i δ) = reflect τ i v + δ := by
-    rw [reflect_add, reflect_reflect]
+    rw [Adjoint.reflect_add, reflect_reflect]
   have hiff : IsRoot τ (reflect τ i v + δ) ↔ IsRoot τ (v + reflect τ i δ) := by
     rw [← hsum, isRoot_reflect_iff]
   have e1 : D.rootOp R (reflect τ i v) = σ1 • (D.nOp R i * D.rootOp R v * D.nInv R i) := by
@@ -495,7 +490,7 @@ theorem pairRel {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hδ : IsRoot
   | @reflect i v hv ih =>
     refine hV.pairRel_reflect hv hδ i (ih (hδ.reflect i) fun h0 => hne ?_)
     have := congrArg (reflect τ i) h0
-    rwa [reflect_add, reflect_reflect, reflect_zero] at this
+    rwa [Adjoint.reflect_add, reflect_reflect, reflect_zero] at this
 
 theorem nOp_comm {i j : Fin τ.rank} (hij : i ≠ j) (h : τ.cartan i j = 0) :
     D.nOp R i * D.nOp R j = D.nOp R j * D.nOp R i := by
@@ -531,3 +526,21 @@ end Valid
 end MinData
 
 end CFSG.LieType.Steinberg.Minuscule
+
+end
+
+namespace CFSG.Timmesfeld.LieEmbed
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open Matrix
+open scoped commutatorElement
+open Minuscule
+variable {k : Type} [Field k] [CharP k 2]
+
+public theorem isSign_eq_one {σ : k} (h : IsSign σ) : σ = 1 := by
+  rcases h with h | h
+  · exact h
+  · rw [h, CharTwo.neg_eq]
+
+end CFSG.Timmesfeld.LieEmbed

@@ -14,18 +14,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Assembly
       IsShortGroup ↥X → CFSG.IsQuasisimple (↥X ⧸ pCore 2 ↥X) →
         maximalTwoLocalsContaining (X : Set G) = {M} → (X.subgroupOf M).Normal
 
-theorem not_isPGroup_of_isShortGroup {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (hX : IsShortGroup ↥X) : ¬ IsPGroup 2 X := by
-  intro hp
-  have hle : X ≤ ⊥ := noTwoQuot_of_short hX ⊥
-    (fun g _ n hn => by
-      rw [Subgroup.mem_bot] at hn
-      simp [hn])
-    (fun g hg => by
-      obtain ⟨k, hk⟩ := hp ⟨g, hg⟩
-      exact ⟨k, by simpa using congrArg Subtype.val hk⟩)
-  exact blockU_ne_bot_of_short hX (le_bot_iff.1 ((blockU_le X).trans hle))
-
 theorem ne_top_of_isMaximalTwoLocal_of_isShortGroup {G : Type} [Group G] [Finite G]
     [IsSimpleGroup G] {M X : Subgroup G} (hM : IsMaximalTwoLocal M) (hX : IsShortGroup ↥X) :
     M ≠ ⊤ := by

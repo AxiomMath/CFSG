@@ -22,21 +22,6 @@ section Rep
 
 variable {W : Subgroup G}
 
-theorem repElt_eq_iff_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) :
-    T8.repElt ρ = T8.repElt σ ↔ ρ.K = σ.K :=
-  ⟨fun h => c.K_eq_of_img_eq ρ σ (congrArg Subtype.val h),
-    fun h => Subtype.ext (c.img_eq_of_K_eq ρ σ h)⟩
-
-theorem repElt_commute_iff_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K) :
-    T8.repElt ρ * T8.repElt σ = T8.repElt σ * T8.repElt ρ ↔ σ.K ∈ omegaNbr Ω ρ.K :=
-  ⟨fun h => c.omega_of_comm ρ σ hne (congrArg Subtype.val h),
-    fun h => Subtype.ext (c.comm_of_omega ρ σ h)⟩
-
-theorem rep_le_centralizer_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W)
-    (hσ : σ.K = ρ.K ∨ σ.K ∈ omegaNbr Ω ρ.K) {v : G} (hv : IsUniqueInvolution σ.K v) :
-    ρ.R ≤ Subgroup.centralizer ({v} : Set G) :=
-  Q3CL.Wyl.rep_le_centralizer c ρ σ hσ hv
-
 end Rep
 
 section Third
@@ -57,13 +42,13 @@ theorem exists_third_of_abelian_gen (hs : Std8Core Ω K J S R T W z t) (hE4 : ¬
     obtain ⟨τ, rfl⟩ := T8.exists_rep_of_mem_muDelta hd
     by_cases h1 : τ.K = K
     · left
-      exact (repElt_eq_iff_gen hc τ (Q3CL.T8R.Loc.stdRepK hs)).mpr h1
+      exact (Q3T8.Asc77.T8.repElt_eq_iff hc τ (Q3CL.T8R.Loc.stdRepK hs)).mpr h1
     · right
-      exact (repElt_eq_iff_gen hc τ (Q3CL.T8R.Loc.stdRepJ hs)).mpr (hcon τ h1)
+      exact (Q3T8.Asc77.T8.repElt_eq_iff hc τ (Q3CL.T8R.Loc.stdRepJ hs)).mpr (hcon τ h1)
   have haΔ : a ∈ muDelta Ω W := T8.repElt_mem _
   have hbΔ : b ∈ muDelta Ω W := T8.repElt_mem _
   have hne : a ≠ b := fun h =>
-    hs.hJ.2.1 ((repElt_eq_iff_gen hc (Q3CL.T8R.Loc.stdRepK hs)
+    hs.hJ.2.1 ((Q3T8.Asc77.T8.repElt_eq_iff hc (Q3CL.T8R.Loc.stdRepK hs)
       (Q3CL.T8R.Loc.stdRepJ hs)).mp h).symm
   apply hE4
   refine MuTab.nonempty_mulEquiv_klein (Q3T8.Asc77.Thompson.muDelta_mul_self hP.hyp hs.hW.1 haΔ)
@@ -98,7 +83,7 @@ theorem not_mem_closure_pair_of_triangle (hΩ : HypOmegaGen Ω)
   intro hmem
   have hzt : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hJ ht
   have hJΩ : J ∈ Ω := hJ.1
-  rcases T3CII.closure_pair_cases hz.sq ht.sq hzt hmem with h | h | h | h
+  rcases TypeCSetup.mem_closure_pair hz.sq ht.sq hzt hmem with h | h | h | h
   · exact hz'.ne_one h
   · subst h
     exact hK'K.2.1 (hnt K hK K' ⟨hK'K.1, z', hz, hz'⟩)
@@ -110,7 +95,7 @@ theorem isElemAbelian_closure_triangle (hΩ : HypOmegaGen Ω) (hz : IsUniqueInvo
     (ht : IsUniqueInvolution J t) (hz' : IsUniqueInvolution K' z') (hJ : J ∈ omegaNbr Ω K)
     (hK'K : K' ∈ omegaNbr Ω K) (hK'J : K' ∈ omegaNbr Ω J) :
     IsElemAbelian 2 (Subgroup.closure ({z, t, z'} : Set G)) :=
-  T8T.isElemAbelian_closure_three hz.sq ht.sq hz'.sq
+  ConnectedA2.isElemAbelian_closure_triple hz.sq ht.sq hz'.sq
     (Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hJ ht)
     (Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hK'K hz')
     (Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ ht hK'J hz')
@@ -174,7 +159,7 @@ theorem exists_triFrame_of_abelian (hs : Std8Core Ω K J S R T W z t) (hE4 : ¬ 
     · exact absurd rfl hij
   have hnbr : ∀ i j, i ≠ j → (ρ j).K ∈ omegaNbr Ω (ρ i).K := by
     intro i j hij
-    refine (repElt_commute_iff_gen hc (ρ i) (ρ j) (hne i j hij)).mp ?_
+    refine (Q3T8.Asc77.T8.repElt_commute_iff hc (ρ i) (ρ j) (hne i j hij)).mp ?_
     exact Subtype.ext (hab _ (T8.repElt (ρ i)).2 _ (T8.repElt (ρ j)).2)
   have hrel : ∀ i j, (ρ j).K = (ρ i).K ∨ (ρ j).K ∈ omegaNbr Ω (ρ i).K := by
     intro i j
@@ -206,7 +191,7 @@ theorem exists_triFrame_of_abelian (hs : Std8Core Ω K J S R T W z t) (hE4 : ¬ 
         exact (ρ i).hRK
       cent := fun i j => by
         rw [← hRE i, ← hzE j]
-        exact rep_le_centralizer_gen hc (ρ i) (ρ j) (hrel i j) (hzz j) }⟩
+        exact Q3T8.Asc77.T8.rep_le_centralizer hc (ρ i) (ρ j) (hrel i j) (hzz j) }⟩
 
 theorem exists_triFrame_of_std8Core (hs : Std8Core Ω K J S R T W z t) (hE4 : ¬ MuIsoE4 Ω W)
     (hab : ∀ x ∈ muGroup Ω W, ∀ y ∈ muGroup Ω W, x * y = y * x)

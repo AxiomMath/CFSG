@@ -188,3 +188,82 @@ theorem QhatStar_spec [Finite V] {X A : Subgroup (MulAut V)} (hA : A ∈ QhatSta
   exact ⟨r, hr, hr2, ⟨⟨hA2, le_antisymm hAr h3⟩, hAk⟩, hmin⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {V : Type*} [CommGroup V]
+
+public theorem kq_le_of_leE [Finite V] {X G : Subgroup (MulAut V)} (h : G ≤ X) (k : ℕ) :
+    kq X k ≤ kq G k := by
+  rcases hx : kq G k with _ | r
+  · exact le_top
+  · have hr : kq G k ≤ (r : WithTop ℚ) := by rw [hx]; exact le_rfl
+    obtain ⟨A, hA, hAk, hAr⟩ := kq_le_iff.mp hr
+    exact kq_le_iff.mpr ⟨A, ⟨hA.1.trans h, hA.2⟩, hAk, hAr⟩
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {V : Type*} [CommGroup V]
+
+public theorem QhatStar_le [Finite V] {X A : Subgroup (MulAut V)} (hA : A ∈ QhatStar X) : A ≤ X := by
+  obtain ⟨r, -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA
+  exact hA2.le
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {V : Type*} [CommGroup V]
+
+public theorem le_stabSub_of_forall {A : Subgroup (MulAut V)} {U : Subgroup V}
+    (h : ∀ g ∈ A, ∀ u ∈ U, g u ∈ U) : A ≤ stabSub U := by
+  intro g hg u
+  refine ⟨fun hu => ?_, h g hg u⟩
+  have := h g⁻¹ (A.inv_mem hg) (g u) hu
+  simpa using this
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W₁ : Type} {W₂ : Type} [CommGroup W₁] [CommGroup W₂]
+
+public theorem s16e_twoLf_commSub_map {κ : W₁ →* W₂} {A : Subgroup (MulAut W₁)}
+    {B : Subgroup (MulAut W₂)}
+    (hAB : ∀ a ∈ A, ∃ b ∈ B, ∀ w, κ (a w) = b (κ w))
+    (hBA : ∀ b ∈ B, ∃ a ∈ A, ∀ w, κ (a w) = b (κ w)) (S : Subgroup W₁) :
+    (commSub S A).map κ = commSub (S.map κ) B := by
+  unfold commSub
+  rw [MonoidHom.map_closure]
+  congr 1
+  ext c
+  constructor
+  · rintro ⟨_, ⟨a, ha, w, hw, rfl⟩, rfl⟩
+    obtain ⟨b, hb, hab⟩ := hAB a ha
+    exact ⟨b, hb, κ w, ⟨w, hw, rfl⟩, by rw [map_mul, map_inv, hab]⟩
+  · rintro ⟨b, hb, _, ⟨w, hw, rfl⟩, rfl⟩
+    obtain ⟨a, ha, hab⟩ := hBA b hb
+    exact ⟨a w * w⁻¹, ⟨a, ha, w, hw, rfl⟩, by rw [map_mul, map_inv, hab]⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin
+variable {Y : Type} [CommGroup Y]
+
+public theorem suz_field_stab [Finite Y] {I : Subgroup Y} {t : MulAut Y} (h : ∀ w ∈ I, t w ∈ I) :
+    t ∈ stabSub I := by
+  intro u
+  refine ⟨fun hu => ?_, h u⟩
+  have hmap : I.map (t : Y ≃* Y).toMonoidHom = I := by
+    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
+    · rintro _ ⟨w, hw, rfl⟩
+      exact h w hw
+    · rw [Subgroup.card_map_of_injective (t : Y ≃* Y).injective]
+  rw [← hmap] at hu
+  obtain ⟨w, hw, hwu⟩ := hu
+  have : w = u := t.injective hwu
+  rwa [← this]
+
+end CFSG.Quasithin

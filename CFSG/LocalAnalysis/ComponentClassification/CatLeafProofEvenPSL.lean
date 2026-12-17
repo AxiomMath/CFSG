@@ -28,9 +28,9 @@ theorem evenLieConclusion_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv'
     (P.equivMapOfInjective Φ.toMonoidHom Φ.injective)
   rcases h _ hM with ⟨τ', n', f', hadm, hL⟩ | ⟨⟨e⟩⟩ | hL
-  · exact Or.inl ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hL⟩
+  · exact Or.inl ⟨τ', n', f', hadm, LieModel.of_mulEquiv eZ.symm hL⟩
   · exact Or.inr (Or.inl ⟨eZ.trans e⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hL))
+  · exact Or.inr (Or.inr (LieModel.of_mulEquiv eZ.symm hL))
 
 theorem even_psl_field_conjugacy {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Finite K]
     [CharP K 2] (hpar : 3 ≤ n ∨ 4 ≤ Nat.card K) (A : GL (Fin n) K) (σ : K ≃+* K) (hσ : σ ≠ 1)
@@ -118,7 +118,7 @@ theorem even_psl_field_evenLieConclusion {n : ℕ} (hn : 2 ≤ n) {K : Type} [Fi
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     ((P.equivMapOfInjective Ψ'.toMonoidHom Ψ'.injective).trans E)
   exact Or.inl ⟨.PSL, n, f / 2, hadm,
-    LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)⟩
+    LieModel.of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)⟩
 
 theorem even_psl_graphField_evenLieConclusion {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K]
     [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (A : GL (Fin n) K)
@@ -161,7 +161,7 @@ theorem even_psl_graphField_evenLieConclusion {n : ℕ} (hn : 3 ≤ n) {K : Type
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     (((P.equivMapOfInjective Ψt.toMonoidHom Ψt.injective).trans E).trans eQ)
   exact Or.inl ⟨.PSU, n, f / 2, hadm,
-    LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)⟩
+    LieModel.of_mulEquiv eZ.symm (Or.inl ⟨by decide, hstated⟩)⟩
 
 theorem innerDiagonalAction_mem_inner_of_sq {n : ℕ} {K : Type} [Field K] [Finite K] {f : ℕ}
     (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (A : GL (Fin n) K)
@@ -174,7 +174,7 @@ theorem innerDiagonalAction_mem_inner_of_sq {n : ℕ} {K : Type} [Field K] [Fini
     rw [map_pow, hc, h, map_one]
   have hin := UnbalancedCatalog.EvenLinearSL.conjAut_mem_inner_of_sq_eq_one hf hK A h'
   rw [← hc]
-  exact (LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff _ _).2 hin
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv _ _).2 hin
 
 @[expose] def EvenPSLGraphInput : Prop :=
   ∀ (n : ℕ) (K : Type) [Field K] [Finite K] (f : ℕ), 1 ≤ f → Nat.card K = 2 ^ f → 3 ≤ n →
@@ -260,7 +260,7 @@ theorem evenOuterFamilyInput_PSL (hgraph : EvenPSLGraphInput) : EvenOuterFamilyI
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hβ2 : MulAut.congr e α ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one _
   have hβo : MulAut.congr e α ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have key : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K), MulAut.congr e α = γ →
       (orderOf γ = 2 → γ ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) →

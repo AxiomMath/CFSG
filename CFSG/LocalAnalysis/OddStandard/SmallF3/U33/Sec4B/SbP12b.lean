@@ -26,12 +26,6 @@ private theorem CO_normalizes_R (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
   have hkO : k ∈ ctxO t tau x₁ x₂ := (Subgroup.mem_inf.mp hk').1
   exact hc.normal_R.2 k ((CFSG.LieType.BorelTits.pCoreOf_le 2 (ctxM t tau x₁ x₂)) hkO) h hh
 
-omit [Finite G] in
-private theorem ctxN_le_ctxX (t tau x₁ x₂ : G) : ctxN tau x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
-  rw [ctxN, ctxX]
-  apply Subgroup.closure_mono
-  rintro a (rfl | rfl | rfl) <;> simp
-
 theorem l12_rho_lam_mem_M (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
     rho ∈ ctxM t tau x₁ x₂ ∧ lam ∈ ctxM t tau x₁ x₂ := by
   constructor
@@ -88,7 +82,7 @@ theorem l12_t_not_mem_Q (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
     t ∉ ctxQ t tau x₁ x₂ rho := by
   intro ht
   have hNR : ctxN tau x₁ x₂ ≤ ctxR t tau x₁ x₂ :=
-    (ctxN_le_ctxX t tau x₁ x₂).trans hc.X_le_R
+    (p12a_ctxN_le_ctxX t tau x₁ x₂).trans hc.X_le_R
   have hNn : ∀ c ∈ ctxR t tau x₁ x₂, ∀ q ∈ ctxN tau x₁ x₂, c * q * c⁻¹ ∈ ctxN tau x₁ x₂ := by
     intro c hcR q hq
     exact hc.normal_N.2 c ((CFSG.LieType.BorelTits.pCoreOf_le 2 (ctxM t tau x₁ x₂))

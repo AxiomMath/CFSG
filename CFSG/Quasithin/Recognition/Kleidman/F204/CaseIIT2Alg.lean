@@ -56,24 +56,6 @@ theorem le_of_le_sup_commutator {Q M H : Subgroup G} (hQ : IsPGroup 2 Q) (hMQ : 
   have := key n
   rwa [hn, sup_bot_eq] at this
 
-omit [Finite G] in
-theorem conj_mem_commutator {A B : Subgroup G} {g : G} (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A)
-    (hB : ∀ x ∈ B, g * x * g⁻¹ ∈ B) {x : G} (hx : x ∈ ⁅A, B⁆) : g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hA a ha) (hB b hb)
-  | one => simp
-  | mul y z _ _ ihy ihz =>
-    have e : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-    rw [e]; exact Subgroup.mul_mem _ ihy ihz
-  | inv y _ ihy =>
-    have e : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [e]; exact Subgroup.inv_mem _ ihy
-
 theorem const_of_erase_prod {A : Type*} [CommGroup A] (hA2 : ∀ a : A, a * a = 1) {Δ : Type*}
     [Fintype Δ] [DecidableEq Δ] (hΔ : Fintype.card Δ = 5) (f : Δ → A) (x : Δ)
     (h : ∀ γ, γ ≠ x → ∏ r ∈ Finset.univ.erase γ, f r = 1) : ∀ p, f p = f x := by

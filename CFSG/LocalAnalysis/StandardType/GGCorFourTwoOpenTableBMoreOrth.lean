@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenTableBMoreElt
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -173,7 +176,7 @@ theorem ggTorusIrredSecElt_of_torus {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     exact one_ne_zero h3
   refine ⟨m, τ, W, hτE, fun L' _ ψ hψ hker => exists_torus_section hψ hker hodd τ
     fun i j => ?_, hWE, hirrE, ?_, fun F hFE hFmul hFW => ?_⟩
-  · obtain ⟨k, hki, hkj⟩ := exists_ne_ne_of_three_le hm i j
+  · obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
     refine ⟨S i k, ?_, fun hji => ?_⟩
     · rw [torusBasis, hSconj i k (Ne.symm hki), dinv_mulSingle_self (Ne.symm hki), map_inv]
     · rw [torusBasis, hSconj i k (Ne.symm hki), dinv_mulSingle_of_ne hji (Ne.symm hkj)]
@@ -263,7 +266,7 @@ theorem ggTorusIrredSecElt_omegaPlusGroup [Finite K] [CharP K 2] {p m : ℕ} (hp
     rw [hPapp, hPapp]
     exact h
   · rw [hPapp, spTorusGL_apply, spTorusGL_apply, NbrSp.permutationGL_conj_diagGL]
-    exact congrArg TauCeti.diagGL (NbrSp.pairedUnits_comp_pairPerm _ σ)
+    exact congrArg Matrix.GeneralLinearGroup.diagonal (NbrSp.pairedUnits_comp_pairPerm _ σ)
   · have hE₁O : E.map (LargeEvenOmega (LargeEvenQPlus K m)).subtype ≤
         LargeEvenOrthGroup (LargeEvenQPlus K m) :=
       (Subgroup.map_subtype_le _).trans (omega_le_orth _)
@@ -316,7 +319,7 @@ theorem ggTorusIrredSecElt_omegaMinusGroup [Finite K] [CharP K 2] {p m : ℕ} (h
       simp only [MonoidHom.comp_apply, map_mul, map_inv]
     rw [e, MonoidHom.comp_apply, hPapp, spTorusGL_apply, spTorusGL_apply,
       NbrSp.permutationGL_conj_diagGL]
-    exact congrArg (fun d => blockInl (TauCeti.diagGL d)) (NbrSp.pairedUnits_comp_pairPerm _ σ)
+    exact congrArg (fun d => blockInl (Matrix.GeneralLinearGroup.diagonal d)) (NbrSp.pairedUnits_comp_pairPerm _ σ)
   · have hE₁O : E.map (LargeEvenOmega (LargeEvenQMinus m b c)).subtype ≤
         LargeEvenOrthGroup (LargeEvenQMinus m b c) :=
       (Subgroup.map_subtype_le _).trans (omega_le_orth _)
@@ -385,7 +388,7 @@ theorem largeEvenLabelAll_torusIrred_orthSplit {p : ℕ} (hp : p.Prime) {lab : L
   obtain ⟨t, l, n⟩ := lab
   obtain ⟨htag, hl, hpn⟩ := h
   dsimp only at htag hl hpn ⊢
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   rcases htag with h | h <;> subst h <;> dsimp only [LargeEvenRawDatum] at hQ ⊢
   · split_ifs at hQ ⊢ with h3

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.RuTc
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.SylowExp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.LayerCentralizer
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res7ProofCensus
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -160,7 +161,7 @@ theorem ks219Ru : KS219Ru := by
   · let e1 : ↥Lx ≃* ↥(Lx.map φ.toMonoidHom) := Subgroup.equivMapOfInjective Lx φ.toMonoidHom φ.injective
     let e2 : ↥(Lx.map φ.toMonoidHom) ≃* ↥ruKY := MulEquiv.subgroupCongr hmap
     let e3 : ↥ruKY ≃* ↥ruTcQ := Subgroup.subgroupOfEquivOfLe ruTcQ_le_ruP
-    exact isTripleCover_of_mulEquiv (e1.trans (e2.trans e3)).symm ruTc_spec.2.2
+    exact RankThree.PartTwo.KFacts.KS14.isTripleCover_congr (e1.trans (e2.trans e3)).symm ruTc_spec.2.2
 
 end XLevel
 

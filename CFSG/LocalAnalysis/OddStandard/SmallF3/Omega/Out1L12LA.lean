@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Out1L12Calc
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,9 +33,6 @@ private lemma aor_two_pow_pred_mul_two {k : ℕ} (hk : 1 ≤ k) : 2 ^ (k - 1) * 
 private lemma aor_two_pow_pred2_mul_two {k : ℕ} (hk : 2 ≤ k) :
     2 ^ (k - 2) * 2 = 2 ^ (k - 1) := by
   rw [← Nat.pow_succ 2 (k - 2), show (k - 2).succ = k - 1 by omega]
-
-private lemma aor_two_pow_pred2_eq {k : ℕ} (hk : 3 ≤ k) : 2 ^ (k - 2) = 2 * 2 ^ (k - 3) := by
-  rw [show k - 2 = k - 3 + 1 by omega, Nat.pow_succ']
 
 private lemma aor_two_pow_not_dvd_pred {k : ℕ} (hk : 1 ≤ k) : ¬ (2 ^ k ∣ 2 ^ (k - 1)) := by
   intro hdvd
@@ -100,7 +99,7 @@ theorem aor_l12_LA [Finite S] (hS : IsPGroup 2 S) {t u : S} (h : L12Main S t u) 
       show s * u = (s * u * s⁻¹) * s
       group
     rw [← SemiconjBy.orderOf_eq s hconj, h.coord.ord_u]
-  rcases aor_l12_zpowers_four h.coord.ord_u hg hv4 with hv | hv
+  rcases eq_or_eq_inv_of_orderOf_four h.coord.ord_u hg hv4 with hv | hv
   · calc s * u = (s * u * s⁻¹) * s := by group
       _ = u * s := by rw [hv]
   · have hv_bad : s * u * s⁻¹ = u⁻¹ := hv
@@ -237,7 +236,7 @@ theorem aor_l12_LA [Finite S] (hS : IsPGroup 2 S) {t u : S} (h : L12Main S t u) 
           have hcu_eq : c * u = u * c := by
             have hc_eq : c = (ρ ^ 2) ^ (2 ^ (k - 3)) := by
               change ρ ^ (2 ^ (k - 2)) = (ρ ^ 2) ^ (2 ^ (k - 3))
-              rw [← pow_mul, aor_two_pow_pred2_eq hk3]
+              rw [← pow_mul, pow_n2 hk3]
             rw [hc_eq]
             exact (hρ2u.pow_left (2 ^ (k - 3))).eq
           have hcu_comm : Commute c u := hcu_eq

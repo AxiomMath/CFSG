@@ -6,6 +6,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Foundations.Basic
 public import TauCeti.GroupTheory.Coxeter.StrongExchange
+import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -286,18 +289,6 @@ section burnsideI25bPCore
 
 variable {G : Type} [Group G]
 
-theorem burnsideI25b_pCoreOf_le (p : ℕ) (P : Subgroup G) : pCoreOf p P ≤ P :=
-  Subgroup.map_subtype_le _
-
-theorem burnsideI25b_pCoreOf_isPGroup (p : ℕ) (P : Subgroup G) : IsPGroup p (pCoreOf p P) :=
-  (CFSG.pCore_isPGroup (p := p) (G := P)).map P.subtype
-
-theorem burnsideI25b_pCoreOf_conj_mem (p : ℕ) {P : Subgroup G} {x r : G} (hx : x ∈ P)
-    (hr : r ∈ pCoreOf p P) : x * r * x⁻¹ ∈ pCoreOf p P := by
-  obtain ⟨r₀, hr₀, rfl⟩ := Subgroup.mem_map.1 hr
-  refine Subgroup.mem_map.2 ⟨⟨x, hx⟩ * r₀ * ⟨x, hx⟩⁻¹, ?_, by simp⟩
-  exact (CFSG.pCore_normal (p := p) (G := P)).conj_mem r₀ hr₀ ⟨x, hx⟩
-
 theorem burnsideI25b_pCoreOf_le_sylow {p : ℕ} (P : Subgroup G) (V : Sylow p G)
     (hVP : (V : Subgroup G) ≤ P) : pCoreOf p P ≤ V := by
   have hR := burnsideI25b_pCoreOf_isPGroup p P
@@ -313,40 +304,6 @@ theorem burnsideI25b_pCoreOf_le_sylow {p : ℕ} (P : Subgroup G) (V : Sylow p G)
   have hsup := hR.to_sup_of_normal_left' V.isPGroup hnorm
   have := V.maximal_isPGroup.eq_of_ge hsup le_sup_right
   exact this ▸ le_sup_left
-
-theorem burnsideI25b_mem_smul_sylow {p : ℕ} (g : G) (P : Sylow p G) (x : G) :
-    x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
-theorem burnsideI25b_mem_conjugate {A : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem burnsideI25b_conjugate_conjugate (A : Subgroup G) (x g : G) :
-    CFSG.conjugate (CFSG.conjugate A x) g = CFSG.conjugate A (x * g) := by
-  ext z
-  rw [burnsideI25b_mem_conjugate, burnsideI25b_mem_conjugate, burnsideI25b_mem_conjugate]
-  have e : x * (g * z * g⁻¹) * x⁻¹ = (x * g) * z * (x * g)⁻¹ := by group
-  rw [e]
-
-theorem burnsideI25b_conjugate_one (A : Subgroup G) : CFSG.conjugate A 1 = A := by
-  ext z
-  rw [burnsideI25b_mem_conjugate]
-  simp
-
-theorem burnsideI25b_conjugate_inj {A A' : Subgroup G} {y : G}
-    (h : CFSG.conjugate A y = CFSG.conjugate A' y) : A = A' := by
-  calc A = CFSG.conjugate (CFSG.conjugate A y) y⁻¹ := by
-        rw [burnsideI25b_conjugate_conjugate, mul_inv_cancel, burnsideI25b_conjugate_one]
-    _ = CFSG.conjugate (CFSG.conjugate A' y) y⁻¹ := by rw [h]
-    _ = A' := by
-        rw [burnsideI25b_conjugate_conjugate, mul_inv_cancel, burnsideI25b_conjugate_one]
 
 theorem burnsideI25b_pCoreOf_map (p : ℕ) (φ : G ≃* G) (H : Subgroup G) :
     pCoreOf p (H.map φ.toMonoidHom) = (pCoreOf p H).map φ.toMonoidHom := by
@@ -476,7 +433,7 @@ theorem burnsideI25b_weaklyClosed_std [Finite G] {p : ℕ} [Fact p.Prime] (h : I
   have hgyP : g * y ∈ parabolic B N J := by
     refine burnsideI25b_mem_of_fix h hJ hRB hRP hZ (g := g * y) fun r hr => ?_
     have h1 : g⁻¹ * r * g ∈ CFSG.conjugate (pCoreOf p (parabolic B N J)) g := by
-      rw [burnsideI25b_mem_conjugate]
+      rw [ChIJK.burnsideI2BN_mem_conjugate]
       have e : g * (g⁻¹ * r * g) * g⁻¹ = r := by group
       rw [e]; exact hr
     have h2 := hmemQ _ (hg h1)
@@ -487,7 +444,7 @@ theorem burnsideI25b_weaklyClosed_std [Finite G] {p : ℕ} [Fact p.Prime] (h : I
     have := (parabolic B N J).mul_mem hgyP ((parabolic B N J).inv_mem hyP)
     simpa using this
   ext x
-  rw [burnsideI25b_mem_conjugate]
+  rw [ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hx
     have := hRP g hgP _ hx
@@ -508,7 +465,7 @@ theorem burnsideI25b_weaklyClosed_of_Z [Finite G] {p : ℕ} [Fact p.Prime] (h : 
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq G U V
   have hBP' : B ≤ CFSG.conjugate P y := by
     intro b hb
-    rw [burnsideI25b_mem_conjugate]
+    rw [ChIJK.burnsideI2BN_mem_conjugate]
     apply hV
     rw [Subgroup.mem_normalizer_iff]
     intro v
@@ -530,14 +487,14 @@ theorem burnsideI25b_weaklyClosed_of_Z [Finite G] {p : ℕ} [Fact p.Prime] (h : 
   have key := burnsideI25b_weaklyClosed_std h hJ U hUB' (hZ J hJ) hT' hRT'
   intro g hg
   have h1 : CFSG.conjugate (pCoreOf p (parabolic B N J)) (y⁻¹ * g * y) ≤ CFSG.conjugate T y := by
-    rw [hR, burnsideI25b_conjugate_conjugate]
+    rw [hR, GF2Type.CenterFour.cj_conj_conj]
     have e : y * (y⁻¹ * g * y) = g * y := by group
-    rw [e, ← burnsideI25b_conjugate_conjugate]
+    rw [e, ← GF2Type.CenterFour.cj_conj_conj]
     exact Subgroup.map_mono hg
   have h2 := key _ h1
-  rw [hR, burnsideI25b_conjugate_conjugate] at h2
+  rw [hR, GF2Type.CenterFour.cj_conj_conj] at h2
   have e : y * (y⁻¹ * g * y) = g * y := by group
-  rw [e, ← burnsideI25b_conjugate_conjugate] at h2
+  rw [e, ← GF2Type.CenterFour.cj_conj_conj] at h2
   exact burnsideI25b_conjugate_inj h2
 
 @[expose] def burnsideI25b_stabIn (B U : Subgroup G) (x : G) : Subgroup G where

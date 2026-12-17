@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.LinearRel
 public import CFSG.Timmesfeld.ARS.Sec5Count
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Plane
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -280,7 +282,7 @@ theorem exists_anisoPair_of_codim_fix_le_two (hQ : (polarBilin Q).Nondegenerate)
     rw [h, QuadraticMap.map_zero] at hQe
     exact zero_ne_one hQe
   have hee : polar Q e e = 0 := by
-    rw [polar_self_eq_two_mul, h2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   obtain ⟨w, hwE, hw⟩ : ∃ w ∈ E, polar Q e w ≠ 0 := by
     by_contra! h
     exact he0 (hEnd e heE h)

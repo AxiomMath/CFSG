@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G7
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,10 +27,6 @@ noncomputable abbrev ρ4 : SL4 →* Perm (Fin 4 → ZMod 2) := MulAction.toPermH
     simp only [Set.mem_ofPred_eq] at ha ⊢
     rw [smul_neg, ha]
 
-theorem card_vec4 : Nat.card (Fin 4 → ZMod 2) = 16 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
-  norm_num
-
 theorem ρ4_injective : Function.Injective ρ4 := by
   rw [injective_iff_map_eq_one]
   intro k hk
@@ -39,7 +37,7 @@ theorem ρ4_injective : Function.Injective ρ4 := by
   simpa [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply, eq_comm] using h1
 
 theorem card_fix_dvd (k : SL4) : Nat.card {v // ρ4 k v = v} ∣ 16 := by
-  rw [← card_vec4]
+  rw [← card_fin_four_fun]
   exact AddSubgroup.card_addSubgroup_dvd_card (fixAdd k)
 
 theorem card_fix_cases (k : SL4) : Nat.card {v // ρ4 k v = v} = 1 ∨
@@ -62,7 +60,7 @@ theorem card_fix_seven {k : SL4} (hk : orderOf k = 7) : Nat.card {v // ρ4 k v =
     omega
   have h1 := card_modEq_card_fix (ρ4 k) hk7
   have h2 := card_fix_lt hk1
-  rw [card_vec4] at h1 h2
+  rw [card_fin_four_fun] at h1 h2
   unfold Nat.ModEq at h1
   rcases card_fix_cases k with h | h | h | h | h <;> rw [h] at h1 h2 ⊢ <;> omega
 
@@ -80,7 +78,7 @@ theorem card_fix_three {h : SL4} (hh : orderOf h = 3) :
     omega
   have h1 := card_modEq_card_fix (ρ4 h) hh3
   have h2 := card_fix_lt hh1
-  rw [card_vec4] at h1 h2
+  rw [card_fin_four_fun] at h1 h2
   unfold Nat.ModEq at h1
   rcases card_fix_cases h with h' | h' | h' | h' | h' <;> rw [h'] at h1 h2 ⊢ <;> omega
 

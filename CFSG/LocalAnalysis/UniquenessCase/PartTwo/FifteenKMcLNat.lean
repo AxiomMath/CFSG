@@ -112,7 +112,7 @@ theorem s15k_mcl_top {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R : Sub
   refine ⟨Module.finrank (ZMod 2) D.V, h2, ZMod 2, inferInstance, inferInstance, by simp, ?_⟩
   refine s15k_mcl_realizes_nat D (Module.finBasisOfFinrankEq (ZMod 2) D.V rfl)
     (CFSG.Open.StatedSL (Module.finrank (ZMod 2) D.V) (ZMod 2)) ?_
-  rw [h, mclt_statedSL_eq_top]
+  rw [h, GLTheoremA.CatB.statedSL_two_eq_top]
   exact Subgroup.map_top_of_surjective _ (mclt_glMatrixEquiv _).surjective
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

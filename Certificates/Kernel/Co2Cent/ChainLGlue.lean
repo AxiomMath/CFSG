@@ -151,7 +151,7 @@ theorem GLc_orb : ∀ i < 3, ∃ s : Finset (Fin 2300), s.card = getS KL i ∧
 theorem reach_L {i : ℕ} (hi : i < 3) {y : Fin 2300} (hy : depD (getS DL i) y ≠ 255) :
     ∃ h ∈ GLc i, h (bL i) = y := by
   obtain ⟨hyn, g, hg, hgy⟩ := reach_perm sL (fun j hj z hz => sL_apply (lvOk_iff.1 hj).1 z hz)
-    (baseL_lt i) ((rowsK_dep (rowsL hi)).2 y y.2 hy)
+    (baseL_lt i) ((CFSG.KC.OrbRow.rowsK_depth (rowsL hi)).2 y y.2 hy)
   exact ⟨g, hg, by rw [bL_def]; exact hgy⟩
 
 theorem prodKL : ∏ t ∈ Finset.Ico 0 3, getS KL t = 25920 := by decide +kernel

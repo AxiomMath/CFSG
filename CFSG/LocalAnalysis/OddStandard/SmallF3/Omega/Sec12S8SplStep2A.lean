@@ -38,12 +38,12 @@ theorem V1_le_H (h : S8Data V1 V2 φ1 φ2 α β) : V1 ≤ s8H V2 := by
       rw [h.cent_V2]; exact MonoidHom.mem_ker.mpr (h.beta_V1 (h.coord1.mem w hw))
     have hmem : g * φ1 w * g⁻¹ * (φ1 w)⁻¹ ∈ s8H V2 := Subgroup.commutator_mem_commutator hgM hwM
     rwa [h.act1 g w hw, hga, h.coord1.inv_eq' hw,
-      ← h.coord1.mul _ _ (s8_isEvenVec_permVec _ hw) hw] at hmem
+      ← h.coord1.mul _ _ (kl_even_perm _ hw) hw] at hmem
   intro x hx
   obtain ⟨u, hu, rfl⟩ := h.coord1.surj x hx
   obtain ⟨a1, a2, w1, w2, hw1, hw2, hu12⟩ := s8_fin_sum2 u hu
-  rw [hu12, h.coord1.mul _ _ (s8_isEvenVec_add (s8_isEvenVec_permVec _ hw1) hw1)
-    (s8_isEvenVec_add (s8_isEvenVec_permVec _ hw2) hw2)]
+  rw [hu12, h.coord1.mul _ _ (kl_even_add (kl_even_perm _ hw1) hw1)
+    (kl_even_add (kl_even_perm _ hw2) hw2)]
   exact mul_mem (key a1 w1 hw1) (key a2 w2 hw2)
 
 end S8Data

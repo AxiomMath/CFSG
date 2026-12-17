@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKacK0V2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma ggKacA12_map_commutator_subtype {L' : Type} [Group L'] (S : Subgroup L') :
-    Subgroup.map S.subtype (commutator ↥S) = ⁅S, S⁆ := by
-  change Subgroup.map S.subtype (⁅(⊤ : Subgroup ↥S), ⊤⁆) = ⁅S, S⁆
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
 
 private lemma ggKacA12_conj_not_mem_zpowers {L' : Type} [Group L'] {e : MulAut L'}
     {S : Subgroup L'} (hSfix : S ≤ ggFixSub e) {t : ↥S}
@@ -63,7 +59,7 @@ private lemma ggKacA12_aut_fixes {L' : Type} [Group L'] {p : ℕ} (hp : p = 3)
     (hcard : Nat.card ↥(commutator ↥S) = 3) :
     ∀ a ∈ A, a (t0 : L') = (t0 : L') := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hKmap := ggKacA12_map_commutator_subtype S
+  have hKmap := map_commutator_subtype S
   have htC : (t0 : L') ∈ ⁅S, S⁆ := by
     have : (t0 : L') ∈ Subgroup.map S.subtype (commutator ↥S) :=
       Subgroup.mem_map_of_mem S.subtype ht0

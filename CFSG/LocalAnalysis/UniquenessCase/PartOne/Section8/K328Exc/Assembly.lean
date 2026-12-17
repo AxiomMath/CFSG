@@ -9,6 +9,7 @@ public import CFSG.Adapters.StatedClassicalOrders
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Quasithin.H13.NQBlockLargeRee
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Ree
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -61,7 +62,7 @@ theorem rankThreeGamma_eq_top_of_ambLeaves {G : Type} [Group G] [Finite G] (K : 
         Subgroup.centralizer (F : Set K)) ≤ (rankThreeGamma 1 3 PG).comap K.subtype := by
       refine iSup_le fun F => iSup_le fun hFE => iSup_le fun hF3 => ?_
       intro k hk
-      obtain ⟨x, hxF, hx1, -⟩ := CFSG.Quasithin.S153Q.Q1.exists_ne_one_of_card_three hF3
+      obtain ⟨x, hxF, hx1, -⟩ := RankThree.PartTwo.KFacts.K412.exists_ne_one_of_card_eq_three hF3
       show (k : G) ∈ rankThreeGamma 1 3 PG
       unfold rankThreeGamma
       refine GLBCore_mono (Subgroup.map_mono hEP) (mem_glbCore_of_commute Nat.prime_three hEG
@@ -73,10 +74,10 @@ theorem rankThreeGamma_eq_top_of_ambLeaves {G : Type} [Group G] [Finite G] (K : 
     rw [hcP]
     obtain ⟨-, -, -, -, -, hXZ, hXt⟩ := hpos
     rcases card_of_k328X hXZ hXt with ⟨-, hXc⟩ | ⟨-, hXc⟩
-    · rw [CFSG.LocalAnalysis.UniquenessCase.UCK.card_sylow_eq Q (k := 3) (m := 2240)
+    · rw [card_sylow_eq Q (a := 3) (m := 2240)
         (by rw [hXc]; norm_num) (by norm_num)]
       norm_num
-    · rw [CFSG.LocalAnalysis.UniquenessCase.UCK.card_sylow_eq Q (k := 5) (m := 68096)
+    · rw [card_sylow_eq Q (a := 5) (m := 68096)
         (by rw [hXc]; norm_num) (by norm_num)]
       norm_num
   exact rankThreeGamma_eq_top_of_normal K hP3 hPK h27 (by rw [hcP]; exact hK.2 Z X hpos Q)
@@ -105,7 +106,7 @@ theorem not_dvd_of_k328Exc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hXdvd : Nat.card X ∣ Nat.card K := Subgroup.card_subgroup_dvd_card X
   have hRee : LieModel K .twistedF4 0 2 3 → Nat.card X ∣ 16547328 := fun h => by
-    obtain ⟨z, hzZ, hz1, hz3⟩ := CFSG.Quasithin.S153Q.Q1.exists_ne_one_of_card_three hZ
+    obtain ⟨z, hzZ, hz1, hz3⟩ := RankThree.PartTwo.KFacts.K412.exists_ne_one_of_card_eq_three hZ
     refine card_dvd_of_le_centralizer_reeF4Eight (h.reeTitsModel (by decide)).2
       (orderOf_eq_prime hz3 hz1) X fun x hx => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -118,7 +119,7 @@ theorem not_dvd_of_k328Exc
     CFSG.Timmesfeld.ExceptionalOrders.card_of_twistedChevalleyModel_D4_two hf
       (h.chevalleyExceptionalModel (by decide)).2
   rcases card_of_k328X hXZ hXt with ⟨-, hXc⟩ | ⟨-, hXc⟩
-  · rw [CFSG.LocalAnalysis.UniquenessCase.UCK.card_sylow_eq Q (k := 3) (m := 2240)
+  · rw [card_sylow_eq Q (a := 3) (m := 2240)
       (by rw [hXc]; norm_num) (by norm_num)]
     rw [hXc] at hXdvd
     rcases hK with h | h | h | h | h
@@ -127,7 +128,7 @@ theorem not_dvd_of_k328Exc
     · rw [cG2 h] at hXdvd; exact absurd hXdvd (by decide)
     · rw [cD4 (by norm_num) h] at hXdvd; exact absurd hXdvd (by decide)
     · exact absurd (hXc ▸ hRee h) (by decide)
-  · rw [CFSG.LocalAnalysis.UniquenessCase.UCK.card_sylow_eq Q (k := 5) (m := 68096)
+  · rw [card_sylow_eq Q (a := 5) (m := 68096)
       (by rw [hXc]; norm_num) (by norm_num)]
     rw [hXc] at hXdvd
     rcases hK with h | h | h | h | h

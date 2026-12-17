@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Cross
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Lift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL5
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -80,7 +82,7 @@ theorem excl55_fl5 : Excl55 FL5 := by
   rcases linear5_involution_cases hp0 hf hcard hfodd hK2 (MulAut.conj s) hα2 with
     ⟨ρ, hρ, hfix⟩ | ⟨hnot, -⟩
   · have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have hcomm : ∀ g, s * ρ g = ρ g * s := by
       intro g
       have h1 := hfix g
@@ -92,7 +94,7 @@ theorem excl55_fl5 : Excl55 FL5 := by
       obtain ⟨U, φ, hφ⟩ := hsec
       exact ⟨U, (QuotientGroup.mk' (scalars 3 F)).comp φ,
         (QuotientGroup.mk'_surjective _).comp hφ⟩
-    have := isSimpleGroup_projectiveSL3 F
+    have := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
     have := isPerfect_projectiveSL3 F
     have : Nontrivial (projectiveSL 3 F) := IsSimpleGroup.toNontrivial
     have hns : ¬ Group.IsSolvable (projectiveSL 3 F) := Group.IsPerfect.not_isSolvable _

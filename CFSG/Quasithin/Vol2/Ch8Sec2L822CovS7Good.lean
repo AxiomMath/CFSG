@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovS7
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
 
 public section
 
@@ -43,7 +44,7 @@ theorem cover_dichotomy_of_good (hB69 : B69Struct) (hB1 : B69One) (hgood : Lemma
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
   have hsq : IsSQTKSub H := isSQTKSub_of_inH hK hs hnab h.inH_H
   have hUe := hconcl.elemAbelian
-  have hUT : conjClosure V H ≤ T := conjClosure_le_T hD h.le_pCore
+  have hUT : conjClosure V H ≤ T := MS09.conjClosure_le_T hD h.le_pCore
   have hRT := h.pCoreOf_le hT
   obtain ⟨A, hA⟩ := hconcl.exists_A
   have hset : Setting H T (H ⊓ M) (conjClosure V H) A :=

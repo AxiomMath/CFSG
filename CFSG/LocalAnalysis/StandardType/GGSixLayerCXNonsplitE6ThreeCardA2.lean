@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.Phi3A2A2Case
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalRecognition
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -19,7 +20,7 @@ namespace NonsplitLayers
 
 theorem dvd_card_SL_three_of_dvd_phiThree {K : Type} [Field K] [Finite K] {p : ℕ}
     (h : p ∣ Nat.card K ^ 2 + Nat.card K + 1) : p ∣ Nat.card (SL(3, K)) := by
-  rw [CFSG.BrauerLinearThree.card_SL_three]
+  rw [card_SL_three_field]
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have h1 : Nat.card K ^ 3 - 1 = (Nat.card K - 1) * (Nat.card K ^ 2 + Nat.card K + 1) := by
     have h3 : 1 ≤ Nat.card K ^ 3 := Nat.one_le_pow _ _ hq
@@ -66,7 +67,7 @@ theorem phi3_A2_layer_card {K : Type} [Field K] [Finite K] [Algebra K Ω]
       (chainRoot13_mem_parabolicRoots hij).1
     refine ⟨e, he, fun c => ?_⟩
     rw [h, hπ]
-  obtain ⟨hmaps, Φ, hΦ₀, b, hΦt⟩ := exists_sl3_root_permuting_of_theta hFrs
+  obtain ⟨hmaps, Φ, hΦ₀, b, hΦt⟩ := Classical2.exists_sl3_root_permuting_of_theta hFrs
     (phi3ThetaConj Ω Fr w) (phi3ThetaConj_injective w) π hθ
   obtain ⟨-, ⟨H', hH'⟩, -, -, -, -, -, -⟩ := sl3_root_permuting_frobenius_fixed_split hℓ hf hK
     π Φ b (fun i j hij t => by rw [hΦt, hFr])

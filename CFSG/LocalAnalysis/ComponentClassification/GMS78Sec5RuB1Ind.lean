@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Setup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3FourReduce
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -19,7 +21,7 @@ theorem benderHyp_quotient {A : Subgroup G} (hstd : standardComponentIsStandard 
         (A.map (QuotientGroup.mk' (standardComponentOddCore G))) ∧
       Nonempty (rankTwoQuot A ≃*
         rankTwoQuot (A.map (QuotientGroup.mk' (standardComponentOddCore G)))) := by
-  have hodd := RankTwoSporadic.odd_card_standardComponentOddCore (G := G)
+  have hodd := odd_card_standardComponentOddCore' (H := G)
   have hNA := RankTwoSporadic.standardComponentOddCore_le_centralizer hstd hrank
   set e := RankTwoSporadic.quotCenterEquivMap hNA hstd.1.1 with he
   refine ⟨⟨RankTwoSporadic.standard_map hstd hodd hNA,
@@ -92,7 +94,7 @@ theorem nonempty_closureIn_mulEquiv_ru
     (hHG : H ≠ ⊤) (hLH : L ≤ H) (hKH : centralizer (L : Set G) ≤ H)
     (hnn : ¬ (L.subgroupOf H).Normal) :
     Nonempty (↥((rankTwoX (L.subgroupOf H)).map H.subtype) ≃* NativeSporadic.Ru) := by
-  obtain ⟨E, hEK, hE, hE4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hM.hyp.rank
+  obtain ⟨E, hEK, hE, hE4⟩ := Asc75.exists_card_four hM.hyp.rank
   have hEH : E ≤ H := hEK.trans hKH
   have heven : Even (Nat.card (centralizer (L : Set G) ⊓ H : Subgroup G)) := by
     rw [inf_eq_left.mpr hKH]
@@ -124,9 +126,9 @@ theorem nonempty_closureIn_mulEquiv_ru
       _ = Nat.card H := h1.symm
       _ < Nat.card G := hH
   obtain ⟨-, hRu⟩ := hM.ih _ hcard _ hB 1 le_rfl
-    (suzukiModel_of_mulEquiv' (e.symm.trans (BenderHyp.quotEquivSubgroupOf hLH)) hM.sz)
+    (Quasithin.H13.suzukiModel_congr (e.symm.trans (BenderHyp.quotEquivSubgroupOf hLH)) hM.sz)
   obtain ⟨f⟩ := nonempty_rankTwoX_mulEquiv_ru_of_map
-    RankTwoSporadic.odd_card_standardComponentOddCore
+    odd_card_standardComponentOddCore'
     (RankTwoSporadic.standardComponentOddCore_le_centralizer hstd hrank) hstd.1.1 hRu
   exact ⟨(equivMapOfInjective _ H.subtype H.subtype_injective).symm.trans f⟩
 

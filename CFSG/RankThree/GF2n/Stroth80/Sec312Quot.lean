@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.ClassicalQuasisimple
 public import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Symp
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -190,17 +192,6 @@ theorem matToLin_apply {m : ℕ} {K : Type} [Field K] (g : GL (Fin m) K) (v : Fi
 
 section Centres
 
-private theorem ec_exists_row_of_dual {m : ℕ} {K : Type} [Field K] (φ : (Fin m → K) →ₗ[K] K) :
-    ∃ r : Fin m → K, ∀ x : Fin m → K, r ⬝ᵥ x = φ x := by
-  refine ⟨fun j => φ (Pi.single j 1), fun x => ?_⟩
-  have hx : x = ∑ j, x j • (Pi.single j (1 : K) : Fin m → K) := by
-    ext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_rhs => rw [hx]
-  rw [map_sum]
-  simp only [dotProduct, map_smul, smul_eq_mul]
-  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-
 private def EcCentre {m : ℕ} {K : Type} [Field K] (X : Subgroup (GL (Fin m) K))
     (v : Fin m → K) : Prop :=
   ∀ f : Fin m → K, f ⬝ᵥ v = 0 →
@@ -250,7 +241,7 @@ private theorem ecCentre_add {m : ℕ} {K : Type} [Field K] {X : Subgroup (GL (F
         Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self w)
       rw [hφp] at h1
       exact (Submodule.mem_bot K).mp h1
-    obtain ⟨r, hr⟩ := ec_exists_row_of_dual φ
+    obtain ⟨r, hr⟩ := elat_row_of_dual φ
     have hg'v : ((φ v)⁻¹ • r) ⬝ᵥ v = 1 := by
       rw [smul_dotProduct, hr, smul_eq_mul, inv_mul_cancel₀ hφv]
     have hg'w : ((φ v)⁻¹ • r) ⬝ᵥ w = 0 := by
@@ -275,5 +266,37 @@ theorem exists_elation_of_mem_span_centres {K : Type} [Field K] {m : ℕ}
   exact fun w hw => hUS hw
 
 end Centres
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem orth_toGL_tv10 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+    {W : Submodule K V} (b : Module.Basis (Fin 2) K W) (f : W ≃ₗ[K] W) (c : K)
+    (h0 : (f (b 0) : V) = (b 0 : V) + c • (b 1 : V)) (h1 : (f (b 1) : V) = (b 1 : V)) :
+    ((b.toGL f : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = Matrix.transvection 1 0 c := by
+  have e0 : f (b 0) = b 0 + c • b 1 := Subtype.ext (by simp [h0])
+  have e1 : f (b 1) = b 1 := Subtype.ext h1
+  ext i j
+  rw [toGL_entry]
+  fin_cases i <;> fin_cases j <;>
+    simp [e0, e1, Module.Basis.repr_self, Matrix.transvection]
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem orth_toGL_tv01 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+    {W : Submodule K V} (b : Module.Basis (Fin 2) K W) (f : W ≃ₗ[K] W) (c : K)
+    (h0 : (f (b 0) : V) = (b 0 : V)) (h1 : (f (b 1) : V) = (b 1 : V) + c • (b 0 : V)) :
+    ((b.toGL f : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = Matrix.transvection 0 1 c := by
+  have e0 : f (b 0) = b 0 := Subtype.ext h0
+  have e1 : f (b 1) = b 1 + c • b 0 := Subtype.ext (by simp [h1])
+  ext i j
+  rw [toGL_entry]
+  fin_cases i <;> fin_cases j <;>
+    simp [e0, e1, Module.Basis.repr_self, Matrix.transvection]
 
 end CFSG.RankThree.GF2n.Stroth80

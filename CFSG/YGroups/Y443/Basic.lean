@@ -3,6 +3,7 @@ module
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.YGroups.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,16 +42,9 @@ theorem spider_pow :
     PresentedGroup.one_of_mem (Or.inr rfl)
   rwa [map_pow] at h'
 
-theorem commute_of_sq_eq_one {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) ^ 2 = 1) : Commute x y := by
-  have h : (x * y) * (x * y) = 1 := by rw [← pow_two]; exact hxy
-  have h1 : x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left h
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy] at h1
-  exact h1
-
 theorem gen_commute_of_nonadj {s t : MonsterY443Gen} (hne : s ≠ t) (h : ¬ MonsterY443Adj s t) :
     Commute (PresentedGroup.of s : MonsterY443) (PresentedGroup.of t) :=
-  commute_of_sq_eq_one (gen_mul_self s) (gen_mul_self t) (gen_pair_nonadj hne h)
+  commute_of_involutions (gen_mul_self s) (gen_mul_self t) (gen_pair_nonadj hne h)
 
 theorem adj_symm {a b : MonsterY443Gen} (h : MonsterY443Adj a b) : MonsterY443Adj b a := by
   rcases a with _ | ⟨i, j⟩ <;> rcases b with _ | ⟨i', j'⟩

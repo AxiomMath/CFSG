@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH2Gen
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -22,7 +23,7 @@ theorem eData_of_parts' {E : Type} [Group E] [IsSimpleGroup E] {n : ℕ} (hn : N
     (h3A6 : ∀ T : Subgroup E, commutator T = ⊤ → Nat.card T = 1080 → ∀ w ∈ T, orderOf w = 3 →
       (∀ t ∈ T, t * w = w * t) → False) :
     EData E := by
-  have hnc : ∃ a b : E, a * b ≠ b * a := exists_noncomm_of_not_prime_card (hn ▸ hnp)
+  have hnc : ∃ a b : E, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (hn ▸ hnp)
   exact
     { chief := ⟨fun N _ => IsSimpleGroup.eq_bot_or_eq_top_of_normal N,
         center_eq_one_of_simple hnc, hrank⟩

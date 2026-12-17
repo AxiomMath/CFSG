@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIISpBlock
 public import CFSG.ClassicalGroups.Symplectic.ShortRootLineElt
 public import CFSG.ClassicalGroups.Symplectic.ComponentCartanRank
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2GeoSp
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_spSiegel_of_mem_rootGroup {m : ℕ}
     intro hc0
     exact hx1 (by rw [hc0, SpExtras.elt_zero])
   have hc1 : c = 1 := by
-    rcases rck1416_gf2_eq_zero_or_one c with h0 | h1
+    rcases gf2_eq_zero_or_one c with h0 | h1
     · exact absurd h0 hc
     · exact h1
   subst c
@@ -121,7 +122,7 @@ private theorem rckPSp_collinear_one {m : ℕ} (hm : 2 ≤ m)
   intro X _ _ K R V hR hR2 r hr hr1 hrV hVK hVab hV4 hconj
   obtain ⟨φ, hφrange, hφker, u, hRu⟩ := hR
   have hcenter : Subgroup.center (StatedSp m (GaloisField 2 1)) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := m) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := m) (by omega)
   have hφker' : φ.ker = ⊥ := le_bot_iff.mp (hφker.trans (le_of_eq hcenter))
   have hφinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hφker'
   let eφ : StatedSp m (GaloisField 2 1) ≃* ↥K :=

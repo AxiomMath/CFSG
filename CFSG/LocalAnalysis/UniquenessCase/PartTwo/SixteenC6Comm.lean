@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront09
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 

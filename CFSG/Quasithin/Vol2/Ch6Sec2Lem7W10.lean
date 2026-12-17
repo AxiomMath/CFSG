@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7W9
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4SixA
 public import CFSG.Quasithin.H13.U3S1348H
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_E9_sl34_627 {L : Subgroup (MulAut Q)}
     intro y hy n hn
     have hLy : L.map (MulAut.conj y).toMonoidHom = L :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hy
-    have h1 := commV_conj627 L y
+    have h1 := CGT.PushingUpLit.CGT6.nrr_commV_map_conj L y
     rw [hLy] at h1
     rw [h1]
     exact ⟨n, hn, rfl⟩
@@ -270,7 +271,7 @@ theorem exists_E9_sl34_627 {L : Subgroup (MulAut Q)}
       map_smul' := hφlin }
   set g := LinearMap.toMatrix' fK with hg
   have hgv : ∀ v, g.mulVec v = Multiplicative.toAdd (φ (Multiplicative.ofAdd v)) := fun v => by
-    rw [hg, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [hg, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rfl
   have hgw : ∀ w, Multiplicative.toAdd (φ w) = g.mulVec (Multiplicative.toAdd w) := fun w =>
     (hgv _).symm
@@ -468,7 +469,7 @@ theorem exists_E9_sl34_627 {L : Subgroup (MulAut Q)}
   · refine ⟨ha1, ?_⟩
     rw [ha1, one_mul] at hab
     exact hab
-  · exact absurd ((Subgroup.zpowers_le.mpr haF) (mem_zpowers_of_ne_one624 ho₁ ha ha1)) ht₁F
+  · exact absurd ((Subgroup.zpowers_le.mpr haF) (s1t_mem_zpowers_of_prime ho₁ ha ha1)) ht₁F
 
 end SL34
 

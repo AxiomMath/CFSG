@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxPGBridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -269,20 +273,10 @@ theorem card_pgP0 (hc : PGStage1) : Nat.card (pgP0 hc) = 128 := by
     ext A; simp
   rw [this, List.toFinset_card_of_nodup hc.nodup, hc.len]
 
-theorem isPGroup_two_zpowers_of_sq {G : Type*} [Group G] {t : G} (h : t * t = 1) :
-    IsPGroup 2 (zpowers t) := by
-  intro g
-  obtain ⟨k, hk⟩ := g.2
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  show (g : G) ^ (2 ^ 1) = 1
-  rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_one, pow_two, h,
-    one_zpow]
-
 theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {P : Subgroup G} (SP : Sylow 2 G)
     (hSP : (SP : Subgroup G) = P) {t : G} (ht : t * t = 1) : ∃ g : G, g⁻¹ * t * g ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_sq ht)
+  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self ht)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G SP Q
   have htQ : t ∈ (Q : Subgroup G) := hQ (mem_zpowers t)
   rw [← hg] at htQ
@@ -342,27 +336,6 @@ theorem exists_conj_rep (hc : PGStage1)
     rw [← hconj, ht']
     group
 
-theorem conj_inv_pow {G : Type*} [Group G] (g z : G) (n : ℕ) :
-    (g⁻¹ * z * g) ^ n = g⁻¹ * z ^ n * g := by
-  simpa using conj_pow (a := g⁻¹) (b := z) (i := n)
-
-theorem card_centralizer_map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({φ x} : Set Y)) = Nat.card (centralizer ({x} : Set X)) := by
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun z : centralizer ({x} : Set X) =>
-      (⟨φ z.1, ?_⟩ : centralizer ({φ x} : Set Y))) ⟨?_, ?_⟩)).symm
-  · have hz : Commute (↑z) x := mem_centralizer_singleton_iff.1 z.2
-    exact mem_centralizer_singleton_iff.2 (hz.map φ)
-  · intro a b hab
-    exact Subtype.ext (φ.injective (congrArg Subtype.val hab))
-  · rintro ⟨y, hy⟩
-    refine ⟨⟨φ.symm y, ?_⟩, Subtype.ext (by simp)⟩
-    have := mem_centralizer_singleton_iff.1 hy
-    rw [mem_centralizer_singleton_iff]
-    apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact this
-
 variable {X : Type} [Group X] {τ : X} {D S : Subgroup X}
   {eD : D ≃* DihedralGroup 4} {eS : S ≃* Equiv.Perm (Fin 5)}
 
@@ -370,7 +343,7 @@ theorem LocalPair.card_dvd_false [Finite X] (h : LocalPair τ D S eD eS) (φ : X
     {t' : PGSp45} (ht' : t' = φ τ) (H : Subgroup PGSp45) (hH : Nat.card H = 128)
     (hle : H ≤ centralizer ({t'} : Set PGSp45)) : False := by
   have h1 := Subgroup.card_dvd_of_le hle
-  rw [hH, ht', card_centralizer_map φ τ, h.card_cent] at h1
+  rw [hH, ht', card_centralizer_equiv φ τ, h.card_cent] at h1
   omega
 
 theorem tau_conj_tau1 (hc : PGStage1) [Finite X] (φ : X ≃* PGSp45)
@@ -398,7 +371,7 @@ theorem tau_conj_tau1 (hc : PGStage1) [Finite X] (φ : X ≃* PGSp45)
   have hpow : ∀ (A : SoMat5) (hA : IsSO5 A) (n : ℕ),
       (φ.symm (g⁻¹ * mkPG A hA * g)) ^ n = 1 ↔ A ^ n = 1 := by
     intro A hA n
-    rw [← map_pow, conj_inv_pow, map_eq_one_iff _ φ.symm.injective,
+    rw [← map_pow, Wreathed.BrauerWong.inv_conj_pow, map_eq_one_iff _ φ.symm.injective,
       show g⁻¹ * mkPG A hA ^ n * g = g⁻¹ * mkPG A hA ^ n * (g⁻¹)⁻¹ by rw [inv_inv],
       conj_eq_one_iff, pg_eq_one_iff, pg_pow_val, mkPG_val]
   have hone : ∀ (A : SoMat5) (hA : IsSO5 A), φ.symm (g⁻¹ * mkPG A hA * g) = 1 ↔ A = 1 := by

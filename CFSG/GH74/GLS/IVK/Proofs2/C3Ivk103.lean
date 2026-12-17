@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk103Bar
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,35 +12,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement
-
-theorem exists_lift_involution {H : Type*} [Group H] [Finite H] (N : Subgroup H) [N.Normal]
-    (hN : Odd (Nat.card ↥N)) {ub : H ⧸ N} (hub : orderOf ub = 2) :
-    ∃ u : H, orderOf u = 2 ∧ (u : H ⧸ N) = ub := by
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective ub
-  have h2 : 2 ∣ orderOf k := by
-    rw [← hub]
-    exact orderOf_map_dvd (QuotientGroup.mk' N) k
-  have hsq : ((k : H ⧸ N)) ^ 2 = 1 := by
-    rw [← hub]
-    exact pow_orderOf_eq_one _
-  have hk2 : k ^ 2 ∈ N :=
-    (QuotientGroup.eq_one_iff (k ^ 2)).1 (by rw [QuotientGroup.mk_pow]; exact hsq)
-  have hodd2 : Odd (orderOf (k ^ 2)) :=
-    Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard N hk2)
-  obtain ⟨m, hm⟩ := h2
-  have hpos : 0 < orderOf k := orderOf_pos k
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    omega
-  have hord2 : orderOf (k ^ 2) = m := by
-    rw [orderOf_pow_of_dvd (by norm_num) ⟨m, hm⟩, hm]
-    omega
-  rw [hord2] at hodd2
-  refine ⟨k ^ m, ?_, ?_⟩
-  · rw [orderOf_pow_of_dvd hm0 ⟨2, by rw [hm]; ring⟩, hm]
-    exact Nat.mul_div_cancel 2 (Nat.pos_of_ne_zero hm0)
-  · obtain ⟨j, hj⟩ := hodd2
-    rw [QuotientGroup.mk_pow, hj, pow_succ, pow_mul, hsq, one_pow, one_mul]
 
 theorem le_pPrimeCoreOf_of_normalized' {H : Type*} [Group H] [Finite H] {C W : Subgroup H}
     (hWC : W ≤ C) (hnorm : ∀ c ∈ C, ∀ w ∈ W, c * w * c⁻¹ ∈ W) (hodd : Odd (Nat.card ↥W)) :
@@ -142,11 +115,11 @@ theorem b_ivk_10_3_of_gen4
   obtain ⟨hcen, ub, hub, hxu⟩ := exists_involution_oddcore hU2 hnC2 hnL34
   have hNodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) :=
     Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥K))
-  obtain ⟨u, hu2, rfl⟩ := exists_lift_involution (pPrimeCore 2 ↥K) hNodd hub
+  obtain ⟨u, hu2, rfl⟩ := exists_orderOf_eq_two_mk_eq (pPrimeCore 2 ↥K) hNodd hub
   have hxu' : pPrimeCoreOf 2 (Subgroup.centralizer ({(u : kBar K)} : Set (kBar K))) ≠ ⊥ := by
     have e : xu (MulAut.conj (u : kBar K)) =
         pPrimeCoreOf 2 (fixedSubgroup (kBar K) (MulAut.conj (u : kBar K))) := rfl
-    rw [e, Lemma118.fixedSubgroup_conj] at hxu
+    rw [e, Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer] at hxu
     exact hxu
   obtain ⟨k0, hk0, hk0ne⟩ := exists_mem_pPrimeCoreOf_centralizer (pPrimeCore 2 ↥K) hNodd hu2 hxu'
   set y : G := (u : G) with hy
@@ -202,10 +175,10 @@ theorem b_ivk_10_3_of_gen4
     rw [mem_centralizer_singleton_iff]
     exact ((hZmem z).1 hz).2
   have hDnorm : ∀ z ∈ Z, z ∈ normalizer (D : Set G) := fun z hz =>
-    TwoThin.mem_normalizer_inf (hZN hz) (le_normalizer (hZY z hz))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hZN hz) (le_normalizer (hZY z hz))
   have hWD : pPrimeCoreOf 2 D ≤ pPrimeCoreOf 2 Z := by
-    refine le_pPrimeCoreOf_of_normalized' ((TwoThin.pPrimeCoreOf_le D).trans hDZ) ?_
-      (TwoThin.card_pPrimeCoreOf_odd D)
+    refine le_pPrimeCoreOf_of_normalized' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D).trans hDZ) ?_
+      (Stage2.Signalizer.L52Two.odd_card_O D)
     intro c hc w hw
     exact TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (hDnorm c hc) hw
   have hDsub : D.subgroupOf K = Subgroup.centralizer ({u} : Set ↥K) := by

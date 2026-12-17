@@ -34,10 +34,6 @@ theorem oddCore_eq_bot_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
 
 end Exact
 
-theorem isSubnormal_comap₃ {G H : Type*} [Group G] [Group H] (ψ : G →* H) {A B : Subgroup H}
-    (h : IsSubnormal A B) : IsSubnormal (A.comap ψ) (B.comap ψ) :=
-  h.comap ψ
-
 section Lift
 
 variable {K X : Type} [Group K] [Finite K] [Group X]
@@ -95,7 +91,7 @@ theorem IsClassicalMember3.exists_lift (ψ : K →* X) (hψ : Function.Surjectiv
     refine ⟨x * l⁻¹, ?_, l, hl, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hlx, mul_inv_cancel]
   have hsub : IsSubnormal L' (Subgroup.centralizer ({z'} : Set K)) := by
-    have h1 := isSubnormal_inf (isSubnormal_comap₃ ψ h.subnormal)
+    have h1 := IsSubnormal.inf (IsSubnormal.comap ψ h.subnormal)
       (Subgroup.centralizer ({z'} : Set K))
     have h2' : (Subgroup.centralizer ({z} : Set X)).comap ψ ⊓
         Subgroup.centralizer ({z'} : Set K) = Subgroup.centralizer ({z'} : Set K) := by
@@ -104,7 +100,7 @@ theorem IsClassicalMember3.exists_lift (ψ : K →* X) (hψ : Function.Surjectiv
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← hψz']
       exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
     rw [h2'] at h1
-    refine isSubnormal_trans (isSubnormal_of_normal_subgroupOf (le_inf hL'le hLC) ?_) h1
+    refine IsSubnormal.trans (Quasithin.A3.subnormal_of_normal (le_inf hL'le hLC) ?_) h1
     rw [Subgroup.normal_subgroupOf_iff (le_inf hL'le hLC)]
     intro x k hx hk
     obtain ⟨n, hn, l, hl, hkl⟩ := hdec k hk.1

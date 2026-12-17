@@ -23,9 +23,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8Setup
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Main
 public import CFSG.ClassicalInvolution.Balance.BootNoTripleStrong
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4Model
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionGeneratedSubgroup
@@ -45,8 +43,8 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitar
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Open.QuasithinDefs
 public import CFSG.StronglyEmbedded.UniqueCoset
-public import CFSG.Walter.J1
 public import CFSG.Walter.W67.Section5.Lemma57
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -79,7 +77,7 @@ theorem nc4Spin7 : NC4Spin7 p := by
       2 * 3 + 1 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := 3) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := 3) trivial hadm
     (by simp)
   show NC4On .POmegaOdd ⟨spinGroup (quadOdd 3 (GaloisField p e)), oddDatum 3 (GaloisField p e)⟩
   exact nc4_of_spin hodd (nondegenerate_polarBilin_quadOdd 3 _ h2)
@@ -94,7 +92,7 @@ theorem nc4D4M : NC4D4M p := by
       (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → GaloisField p e) = 2 * 4 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_fin]
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := 4) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := 4) trivial
     hadm (by simp)
   show NC4On .POmegaMinus ⟨spinGroup (quadMinus 4 (GaloisField p e)
     (minusCoeffs p e).1 (minusCoeffs p e).2), Twisted.minusDatum 4 (minusCoeffs_irr p e)⟩
@@ -112,7 +110,7 @@ theorem nc4D4P : NC4D4P p := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
   have hnc : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p e) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p e))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaPlus) (n := 4) trivial hadm
+    S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaPlus) (n := 4) trivial hadm
       (by simp)
   have hcorr := fundCorr_plus hp2 hq (le_refl 4)
   have hM : modelUniv .POmegaPlus 4 p e Fact.out =

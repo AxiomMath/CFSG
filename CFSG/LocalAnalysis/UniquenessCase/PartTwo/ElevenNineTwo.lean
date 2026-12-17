@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineTwoA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineTwoB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineTwoC
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_calC_conjClosure_eq (D : Data G) {V₀ V : Subgroup G} (hV : F11.
     barImage11_hinf_inf_barPreimage11 hLY hYM hLperf
   have hKsub : IsSubnormal K D.M := isSubnormal_hinf_inf_barPreimage11 hYM hMY hL.2.1
   have hKperf : ⁅K, K⁆ = K := uc22p21c_Hinf_perfect _
-  have hKY : K ≤ Y := (uc22p21c_Hinf_le _).trans inf_le_left
+  have hKY : K ≤ Y := (UC22.uc22s209_hinf_le _).trans inf_le_left
   have hKM : K ≤ D.M := hKY.trans hYM
   let g : ↥K →* ↥Lbar :=
     ((QuotientGroup.mk' ((F11.CTilde D.M V₀ V).subgroupOf D.M)).comp
@@ -67,19 +68,19 @@ theorem exists_calC_conjClosure_eq (D : Data G) {V₀ V : Subgroup G} (hV : F11.
     intro x hx
     rw [hgker]
     have h1 : ((x : ↥K) : G) ∈ pCoreOf 2 K := ⟨x, hx, rfl⟩
-    exact hO (uc22p21c_pCoreOf_le_of_subnormal hKsub h1)
+    exact hO (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hKsub h1)
   have hcomm : ∀ k ∈ g.ker, ∀ k' : ↥K, ⁅k, k'⁆ ∈ CFSG.pCore 2 ↥K := by
     intro k hk k'
     have hkC : ((k : ↥K) : G) ∈ F11.CTilde D.M V₀ V := (hgker k).1 hk
     have h1 : ((k : ↥K) : G) * (k' : G) * ((k : ↥K) : G)⁻¹ * (k' : G)⁻¹ ∈ pCoreOf 2 Y :=
       commutator_mem_pCoreOf_of_mem_OInf hO2E (hYC ⟨hKY k.2, hkC⟩) (hKY k'.2)
     have h2 : ((k : ↥K) : G) * (k' : G) * ((k : ↥K) : G)⁻¹ * (k' : G)⁻¹ ∈ pCoreOf 2 K := by
-      refine uc22p21c_le_pCoreOf (K := K) (P := K ⊓ pCoreOf 2 Y) inf_le_left
-        ((uc22p21c_isPGroup_pCoreOf Y).to_inf_right) ?_
+      refine UC22.uc22main1_le_pCoreOf (Y := K) (W := K ⊓ pCoreOf 2 Y) inf_le_left
+        ((Quasithin.H13.I1277.pcore_isPGroup Y).to_inf_right) ?_
         ⟨K.mul_mem (K.mul_mem (K.mul_mem k.2 k'.2) (K.inv_mem k.2)) (K.inv_mem k'.2), h1⟩
       intro a ha x hx
       exact ⟨K.mul_mem (K.mul_mem ha hx.1) (K.inv_mem ha),
-        uc22p21c_conj_mem_pCoreOf_self (hKY ha) hx.2⟩
+        Quasithin.H13.kzPCoreOfConj_kz3 (hKY ha) hx.2⟩
     obtain ⟨y, hy, hyx⟩ := h2
     have hy' : y = ⁅k, k'⁆ := Subtype.ext (by simpa [commutatorElement_def] using hyx)
     exact hy' ▸ hy

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSAsm
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TOddModel
+import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 
 public section
 
@@ -17,13 +18,6 @@ theorem rankTwo_of_isLThreePi {X : Type} [Group X] [Finite X] (h : IsLThreePi X)
   have := Ronan148T.oddThreeRank X p e he hiso E hE
   omega
 
-theorem isSolvable_inSubgroup_theta {Y : Type} [Group Y] [Finite Y] (H : Subgroup Y) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) H) := by
-  have hs := (solvable_prime_complement_core_characterization (H := ↥H) Nat.prime_three).1
-  exact Group.isSolvable_of_surjective
-    (f := (H.subtype.subgroupMap (aschbacherSolvableCore 3 ↥H)))
-    (MonoidHom.subgroupMap_surjective _ _)
-
 theorem threeSolvInv_of_locA {Γ : Type} [Group Γ] [Finite Γ] {A L : Subgroup Γ}
     (hloc : Ronan148T.LocA A L) :
     ThreeSolvInv148 (↥L ⧸ aschbacherSolvableCore 3 ↥L) (Sec4.autThetaQuot A L) := by
@@ -33,7 +27,7 @@ theorem threeSolvInv_of_locA {Γ : Type} [Group Γ] [Finite Γ] {A L : Subgroup 
     rintro σ hσ _ ⟨v, hv, rfl⟩
     exact hVinv σ hσ v hv
   obtain ⟨a, -, haN, -, hle⟩ := hloc V h3 hmap
-  have := isSolvable_inSubgroup_theta (Res5Types.fixSubgroup (L3PGL.sigmaOf L haN))
+  have := Sec11.isSolvable_inSubgroup_theta (Res5Types.fixSubgroup (L3PGL.sigmaOf L haN))
   exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
 
 @[expose] def KF148SigGenL3 : Prop :=

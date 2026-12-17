@@ -9,6 +9,7 @@ public import Certificates.Kernel.Fi22Nine.Elem
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Statements
 public import CFSG.Monster.B.Fischer.Fi22Model
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -254,8 +255,8 @@ private theorem fi22NineH9_upper :
     change Nat.card ↥(fi22H 1) = 53084160
     rw [card_fi22H (c := 1) (by norm_num)]
     decide
-  have hOS := CFSG.Monster.AxisCount.card_orbit_mul_card_stabilizer
-    (K := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX0Set
+  have hOS := CFSG.card_orbit_mul_card_stabilizer
+    (G := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX0Set
   have hle := orb0_lower
   have horbge : 45 ≤ Nat.card (MulAction.orbit ↥fi22NineC fi22NineX0Set) := by
     rw [Nat.card_coe_set_eq]
@@ -422,8 +423,8 @@ private theorem fi22NineH3_upper :
     change Nat.card ↥(fi22H 1) = 53084160
     rw [card_fi22H (c := 1) (by norm_num)]
     decide
-  have hOS := CFSG.Monster.AxisCount.card_orbit_mul_card_stabilizer
-    (K := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX1Set
+  have hOS := CFSG.card_orbit_mul_card_stabilizer
+    (G := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX1Set
   have hle := orb1_lower
   have horbge : 135 ≤ Nat.card (MulAction.orbit ↥fi22NineC fi22NineX1Set) := by
     rw [Nat.card_coe_set_eq]
@@ -658,8 +659,8 @@ private theorem fi22NineStab3_card :
 
 private theorem fi22NineOrbit9_card :
     (Set.range fun g : ↥fi22NineC => g • fi22NineX0Set).ncard = 45 := by
-  have hOS := CFSG.Monster.AxisCount.card_orbit_mul_card_stabilizer
-    (K := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX0Set
+  have hOS := CFSG.card_orbit_mul_card_stabilizer
+    (G := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX0Set
   have hcardC : Nat.card ↥fi22NineC = 53084160 := by
     change Nat.card ↥(fi22H 1) = 53084160
     rw [card_fi22H (c := 1) (by norm_num)]
@@ -677,8 +678,8 @@ private theorem fi22NineOrbit9_card :
 
 private theorem fi22NineOrbit3_card :
     (Set.range fun g : ↥fi22NineC => g • fi22NineX1Set).ncard = 135 := by
-  have hOS := CFSG.Monster.AxisCount.card_orbit_mul_card_stabilizer
-    (K := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX1Set
+  have hOS := CFSG.card_orbit_mul_card_stabilizer
+    (G := ↥fi22NineC) (X := Set (Fin 3510)) fi22NineX1Set
   have hcardC : Nat.card ↥fi22NineC = 53084160 := by
     change Nat.card ↥(fi22H 1) = 53084160
     rw [card_fi22H (c := 1) (by norm_num)]

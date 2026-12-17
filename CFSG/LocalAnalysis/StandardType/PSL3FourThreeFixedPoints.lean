@@ -9,6 +9,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Fam
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Prop67
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Statements
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt7
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -18,18 +21,6 @@ open CFSG.ComponentClassification.PSL3Four CFSG.ComponentClassification.OuterAut
   CFSG.GH74.GLS.Stage2.Bender.Thm1.CF67S CFSG.Assembly CFSG.Blueprint
 
 namespace PSL3FourThree
-
-theorem prime_dvd_card_eq {q : ℕ} (hq : q.Prime) (h : q ∣ 20160) :
-    q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 := by
-  have h1 : q ∣ 2 ^ 6 * 3 ^ 2 * 5 * 7 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hq).mp h1 with h2 | h2
-  · rcases (Nat.Prime.dvd_mul hq).mp h2 with h3 | h3
-    · rcases (Nat.Prime.dvd_mul hq).mp h3 with h4 | h4
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h4))
-      · exact Or.inr (Or.inl
-          ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp (hq.dvd_of_dvd_pow h4)))
-    · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_five).mp h3)))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h2)))
 
 theorem isPGroup_centralizer_of_pow_three_eq_one
     {K : Type} [Group K] (e : K ≃* ↥S) {g : K} (hg3 : g ^ 3 = 1)
@@ -63,7 +54,7 @@ theorem isPGroup_centralizer_of_pow_three_eq_one
       rw [h, orderOf_one] at hzq
       exact hq.one_lt.ne hzq
     have hzp : z ^ q = 1 := hzq ▸ pow_orderOf_eq_one z
-    rcases prime_dvd_card_eq hq hqK with h2 | h3 | h5 | h7
+    rcases prime_dvd_L34 hq hqK with h2 | h3 | h5 | h7
     ·
       subst h2
       have h64 := hcent z hzq
@@ -106,9 +97,9 @@ theorem isPGroup_fixedSubgroup
       intro s
       obtain ⟨k, rfl⟩ := e.surjective s
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz k]
-    rw [center_S_eq_bot, Subgroup.mem_bot] at hz'
+    rw [EvenSporadicStandard.L34Q8.center_S_eq_bot, Subgroup.mem_bot] at hz'
     exact Subgroup.mem_bot.mpr (e.injective (hz'.trans (map_one e).symm))
-  have hinj := conj_injective_of_center_bot hc
+  have hinj := CFSG.conj_injective_of_center_bot hc
   have hA : Nat.card (MulAut K) = 241920 := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv, card_mulAut_S]
   have hO : Nat.card (Outer K) = 12 := by
@@ -134,7 +125,7 @@ theorem ggSeitzExcLThreeFourCentralizerInput_holds :
     GGSeitzExcLThreeFourCentralizerInput := by
   intro K _ _ d q hq2 hq3 hd he E hE hcard
   obtain ⟨e⟩ := he
-  obtain ⟨e'⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel
+  obtain ⟨e'⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel
     (ggLieModel_lThreeFour d q hq2 hq3 hd e)
   exact PSL3FourThree.isPGroup_fixedSubgroup e' E hE hcard
 

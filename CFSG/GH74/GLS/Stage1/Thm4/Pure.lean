@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -12,33 +14,6 @@ open Subgroup CFSG.GH74.GLS.Stage1.Thm3
 section Pure
 
 variable {C : Type*} [Group C] [Finite C]
-
-theorem eq_one_of_pow_two_pow_of_odd {D : Type*} [Group D] [Finite D] (hD : Odd (Nat.card D)) {x : D}
-    {m : ℕ} (hx : x ^ (2 ^ m) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ Nat.card D := orderOf_dvd_natCard x
-  have h3 : Nat.Coprime (2 ^ m) (Nat.card D) :=
-    Nat.Coprime.pow_left m ((Nat.coprime_two_left).2 hD)
-  have h4 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes h3 h1 h2
-  exact orderOf_eq_one_iff.1 h4
-
-omit [Finite C] in
-theorem inf_eq_bot_of_odd {S N : Subgroup C} (hS : IsPGroup 2 ↥S) (hN : Odd (Nat.card N)) :
-    S ⊓ N = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxS, hxN⟩
-  obtain ⟨k, hk⟩ := hS ⟨x, hxS⟩
-  have hk' : x ^ (2 ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf x ∣ Nat.card N := by
-    have := orderOf_dvd_natCard (⟨x, hxN⟩ : N)
-    rwa [Subgroup.orderOf_mk] at this
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k ((Nat.coprime_two_left).2 hN)
-  have h4 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes h3 h1 h2
-  exact orderOf_eq_one_iff.1 h4
 
 theorem mem_of_mem_sup_odd {K N : Subgroup C} [K.Normal] (hN : Odd (Nat.card N)) {u : C} {m : ℕ}
     (hu : u ^ (2 ^ m) = 1) (huKN : u ∈ K ⊔ N) : u ∈ K := by

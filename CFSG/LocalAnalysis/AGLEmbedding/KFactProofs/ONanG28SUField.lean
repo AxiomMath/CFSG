@@ -131,8 +131,6 @@ theorem omega_pow_three : AdjoinRoot.root pF ^ 3 = 1 := by
       rw [map_add, map_mul, rhoL_of, rhoL_of, rhoL_root]
       simp [Rm, Matrix.scalar_apply])
 
-theorem fintype_card_gf8 : Fintype.card GF8 = 8 := by decide
-
 theorem card_F64 : Nat.card F64 = 64 := by
   rw [Nat.card_congr coords, Nat.card_prod, Nat.card_eq_fintype_card, fintype_card_gf8]
 

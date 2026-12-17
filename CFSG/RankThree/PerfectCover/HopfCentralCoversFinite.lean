@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PerfectCover.HopfCover
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem finite_hopfCover {X : Type u} [Group X] [Finite X]
     refine ⟨(π a, π b), Subtype.ext ?_⟩
     change ⁅σ (π a), σ (π b)⁆ = ⁅a, b⁆
     conv_rhs => rw [he a, he b]
-    exact (CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hdec a) (hdec b)).symm
+    exact (comm_mul_central _ _ (hdec a) (hdec b)).symm
   let : Finite (commutatorSet U) := Finite.of_surjective f hf
   let : Group.IsPerfect U := hopfCover_isPerfect
   exact Finite.of_surjective (Subgroup.subtype (commutator U)) (fun a ↦

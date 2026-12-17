@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,24 +12,6 @@ open scoped commutatorElement
 namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_normalizer_of_conj_le [Finite Γ] {H : Subgroup Γ} {g : Γ}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem mem_normalizer_inf {H K : Subgroup Γ} {g : Γ} (hH : g ∈ Subgroup.normalizer (H : Set Γ))
-    (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup Γ) : Set Γ) := by
-  have hH' : H.map (MulAut.conj g).toMonoidHom = H := Subgroup.mem_normalizer_iff_map_conj_eq.mp hH
-  have hK' : K.map (MulAut.conj g).toMonoidHom = K := Subgroup.mem_normalizer_iff_map_conj_eq.mp hK
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  show (H ⊓ K).map (MulAut.conj g).toMonoidHom = H ⊓ K
-  rw [Subgroup.map_inf_eq H K (MulAut.conj g).toMonoidHom (MulAut.conj g).injective, hH', hK']
 
 theorem mem_normalizer_of_conj_eq {P : Subgroup Γ} {c g : Γ}
     (h : ∀ x ∈ P, c * x * c⁻¹ = g * x * g⁻¹) (hg : g ∈ Subgroup.normalizer (P : Set Γ)) :
@@ -42,15 +25,6 @@ theorem mem_normalizer_of_conj_eq {P : Subgroup Γ} {c g : Γ}
   refine exists_congr fun x => and_congr_right fun hx => ?_
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [h x hx]
-
-theorem mem_normalizer_sup [Finite Γ] {H K : Subgroup Γ} {g : Γ}
-    (hH : g ∈ Subgroup.normalizer (H : Set Γ)) (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup Γ) : Set Γ) := by
-  have hH' : H.map (MulAut.conj g).toMonoidHom = H := Subgroup.mem_normalizer_iff_map_conj_eq.mp hH
-  have hK' : K.map (MulAut.conj g).toMonoidHom = K := Subgroup.mem_normalizer_iff_map_conj_eq.mp hK
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  show (H ⊔ K).map (MulAut.conj g).toMonoidHom = H ⊔ K
-  rw [Subgroup.map_sup, hH', hK']
 
 theorem sectionCentralizer_conj_mem {X Y : Subgroup Γ} {q g : Γ}
     (hqX : q ∈ Subgroup.normalizer (X : Set Γ)) (hqY : q ∈ Subgroup.normalizer (Y : Set Γ))
@@ -72,7 +46,7 @@ theorem sectionCentralizer_le_sup [Finite Γ] {X Y V : Subgroup Γ} (hXY : X ≤
   intro g hg
   obtain ⟨hgX, hgY, hgc⟩ := mem_sectionCentralizer_iff.mp hg
   have hgXV : g ∈ Subgroup.normalizer ((X ⊔ V : Subgroup Γ) : Set Γ) := by
-    refine mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hle : (X ⊔ V).map (MulAut.conj g).toMonoidHom ≤ X ⊔ V := by
       rw [Subgroup.map_sup]
       refine sup_le (fun z hz => ?_) (fun z hz => ?_)
@@ -87,24 +61,6 @@ theorem sectionCentralizer_le_sup [Finite Γ] {X Y V : Subgroup Γ} (hXY : X ≤
         exact mul_mem (Subgroup.mem_sup_left (hgc y (hVY hy))) (Subgroup.mem_sup_right hy)
     exact hle ⟨x, hx, rfl⟩
   exact mem_sectionCentralizer_iff.mpr ⟨hgX, hgXV, fun y hy => hgc y (sup_le hXY hVY hy)⟩
-
-theorem isSolvable_sup_of_le_normalizer {T D : Subgroup Γ}
-    (hD : D ≤ Subgroup.normalizer (T : Set Γ)) (hT : Group.IsSolvable T)
-    (hD' : Group.IsSolvable D) : Group.IsSolvable ↥(D ⊔ T) := by
-  have hnorm : (T.subgroupOf (D ⊔ T)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hD
-  have hnormD : (T.subgroupOf D).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hD
-  have hker : (QuotientGroup.mk' (T.subgroupOf (D ⊔ T))).ker ≤
-      (T.subgroupOf (D ⊔ T)).subtype.range := by
-    rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-  let e₁ := Subgroup.subgroupOfEquivOfLe (le_sup_right : T ≤ D ⊔ T)
-  have h1 : Group.IsSolvable ↥(T.subgroupOf (D ⊔ T)) :=
-    Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective
-  let e₂ := QuotientGroup.quotientInfEquivProdNormalizerQuotient D T hD
-  have h2 : Group.IsSolvable (↥(D ⊔ T) ⧸ T.subgroupOf (D ⊔ T)) := by
-    have : Group.IsSolvable (↥D ⧸ T.subgroupOf D) :=
-      Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
-    exact Group.isSolvable_of_surjective (f := e₂.toMonoidHom) e₂.surjective
-  exact Group.isSolvable_of_ker_le_range _ _ hker
 
 section Coordinates
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,16 +48,16 @@ theorem isTwoComponentIn_centralizer_pair {G : Type} [Group G] [Finite G] {y z :
   ·
     intro t ht
     obtain ⟨htK, htz⟩ := Subgroup.mem_inf.1 (hT.1 ht)
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact ⟨hK.1 htK, htz⟩
   ·
     have hNC2 : (K ⊓ centralizer ({z} : Set G)) ≤ centralizer ({y, z} : Set G) := by
       intro x hx
       obtain ⟨hxK, hxz⟩ := Subgroup.mem_inf.1 hx
-      rw [centralizer_pair_eq_inf]
+      rw [l5_centralizer_pair]
       exact ⟨hK.1 hxK, hxz⟩
     have hC2z : centralizer ({y, z} : Set G) ≤ centralizer ({z} : Set G) := by
-      rw [centralizer_pair_eq_inf]
+      rw [l5_centralizer_pair]
       exact inf_le_right
     have hleK : centralizer ({y, z} : Set G) ≤ normalizer (K : Set G) :=
       le_normalizer_of_noncentral hK hzK hzZ

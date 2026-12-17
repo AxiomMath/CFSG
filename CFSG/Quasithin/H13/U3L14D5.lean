@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.NQCoreCh1Statements
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,8 +30,8 @@ theorem exists_pSub_card_eq_relIndex {P : Subgroup G} {p : ℕ} [hp : Fact p.Pri
   rw [← relIndex, hidx, Nat.card_congr (subgroupOfEquivOfLe
     (LieType.BorelTits.pCoreOf_le 2 P)).toEquiv, ha] at h1
   rw [← h1, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hp.out.ne_zero),
-    Finsupp.add_apply,
-    Nat.factorization_pow, Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
+    add_apply,
+    Nat.factorization_pow, Nat.factorization_pow, smul_apply, smul_apply,
     Nat.Prime.factorization_self hp.out,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp.out
       Nat.prime_two).1 h))]
@@ -39,8 +40,8 @@ theorem exists_pSub_card_eq_relIndex {P : Subgroup G} {p : ℕ} [hp : Fact p.Pri
 theorem oTwoUpper_sup_le_conjClosure {L T : Subgroup G} (hT : IsPGroup 2 T) :
     oTwoUpper (L ⊔ T) ≤ conjClosure L T := by
   have hK : conjClosure L T ≤ L ⊔ T :=
-    conjClosure_le fun t ht l hl => mul_mem (mul_mem (mem_sup_right ht) (mem_sup_left hl))
-      (inv_mem (mem_sup_right ht))
+    conjClosure_le fun t ht l hl => mul_mem (mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hl))
+      (inv_mem (Subgroup.mem_sup_right ht))
   have hDC : L ⊔ T ≤ normalizer (conjClosure L T : Set G) :=
     sup_le ((le_conjClosure L T).trans le_normalizer) (le_normalizer_conjClosure L T)
   have hsup : T ⊔ conjClosure L T = L ⊔ T :=
@@ -116,7 +117,7 @@ theorem isXf_P (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Set G))
     rcases hD.index with h | ⟨h, -⟩ <;> rw [h] at h1 <;>
       exact absurd h1 (Nat.one_lt_pow (by norm_num) hD.prime.one_lt).ne'
   have hPsub := isSubnormal_P hD
-  have hX : IsXClass P := ⟨hPne, hD.xi.1, charTwo_of_isSubnormal' S.charTwo_G1 hPsub⟩
+  have hX : IsXClass P := ⟨hPne, hD.xi.1, charTwo_of_isSubnormal_of_charTwo S.charTwo_G1 hPsub⟩
   refine ⟨hX, (a4_9 hX hPsub).1 fun h => ?_⟩
   apply S.comm_U_P h1336 h37 h38 h39 hD
   exact le_bot_iff.1 (h ▸ commutator_mono (S.U_omega hQ) le_rfl)
@@ -227,7 +228,7 @@ theorem isXiStarF_P
     have hO2 : P ⊓ pCoreOf 2 L' = pCoreOf 2 P := by
       apply le_antisymm
       · exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-          (fun y hy => mem_normalizer_inf (le_normalizer hy)
+          (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy)
             (LieType.BorelTits.le_normalizer_pCoreOf 2 L' (hPL hy)))
           ((LieType.BorelTits.pCoreOf_isPGroup 2 L').to_le inf_le_right)
       · refine le_inf (LieType.BorelTits.pCoreOf_le 2 P) ?_
@@ -302,7 +303,7 @@ theorem p_eq_three (h3213 : EmptyFaithfulMultiple.Input3213) {p : ℕ} {P : Subg
     have hxC : x ∉ sectionCentralizer P (pCoreOf 2 P) := by
       rintro ⟨-, -, h⟩
       obtain ⟨y, hy, hny⟩ := hD.x_act
-      exact hny (mem_sup_right (h y hy))
+      exact hny (Subgroup.mem_sup_right (h y hy))
     have hx3 : x ^ 3 = 1 := S.odd_pow_three hD.x_mem hD.x_odd
     have hn := sectionCentralizer_normal P (pCoreOf 2 P)
     set π := QuotientGroup.mk' ((sectionCentralizer P (pCoreOf 2 P)).subgroupOf A) with hπ

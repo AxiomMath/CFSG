@@ -221,9 +221,6 @@ theorem mem_ea7I_iff {p : ℕ} : p ∈ ea7I ↔ p < 365211 ∧ ea7InX p = true :
 section Restr
 
 
-theorem applyCols_tvCols_lt (k c : ℕ) : applyCols (tvCols k) c < 2 ^ 32 :=
-  applyCols_lt (size_tvCols k) (fun _ hc => tvCols_lt k hc) c
-
 theorem eq_of_restr_C16 {p s : Fin 365211} (hp : ea7InX p.val = true) (hs : ea7InX s.val = true)
     (h : ∀ v ∈ C16, tvEquiv p.val v = tvEquiv s.val v) : p = s := by
   by_contra hne
@@ -238,7 +235,7 @@ theorem eq_of_restr_C16 {p s : Fin 365211} (hp : ea7InX p.val = true) (hs : ea7I
     have hm32 : m < 32 := (by decide : ∀ x ∈ ea7Bits, x < 32) m hm
     have e := h _ (decode32_two_pow_mem_C16 (m := ⟨m, hm32⟩) hm)
     rw [tvEquiv_decode p.2, tvEquiv_decode s.2] at e
-    exact eq_of_decode32_eq (applyCols_tvCols_lt _ _) (applyCols_tvCols_lt _ _) e
+    exact eq_of_decode32_eq (KD.SmithD6.applyCols_tvCols_lt _ _) (KD.SmithD6.applyCols_tvCols_lt _ _) e
 
 end Restr
 

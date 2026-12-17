@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,33 +15,7 @@ open Equiv
 
 open scoped commutatorElement
 
-theorem derivedSeries_perm_three_eq_bot {α : Type*} [Fintype α] [DecidableEq α]
-    (h : Nat.card α = 4) : Subgroup.derivedSeries (Perm α) 3 = ⊥ := by
-  have h1 : Subgroup.derivedSeries (Perm α) 1 ≤ alternatingGroup α := by
-    rw [Subgroup.derivedSeries_one]
-    exact alternatingGroup.commutator_perm_le
-  have h2 : Subgroup.derivedSeries (Perm α) 2 ≤
-      (alternatingGroup.kleinFour α).map (alternatingGroup α).subtype := by
-    rw [Subgroup.derivedSeries_succ, alternatingGroup.kleinFour_eq_commutator h,
-      Subgroup.map_subtype_commutator]
-    exact Subgroup.commutator_mono h1 h1
-  rw [Subgroup.derivedSeries_succ, ← le_bot_iff]
-  refine (Subgroup.commutator_mono h2 h2).trans ?_
-  rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]
-  rintro _ ⟨a, ha, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨b, hb, rfl⟩
-  have := mul_comm_of_exponent_two (alternatingGroup.exponent_kleinFour_of_card_eq_four h)
-    (⟨b, hb⟩ : alternatingGroup.kleinFour α) ⟨a, ha⟩
-  simpa using
-    congrArg (fun g : alternatingGroup.kleinFour α => ((g : alternatingGroup α) : Perm α)) this
-
 variable {C : Type*} [Group C]
-
-theorem derivedSeries_succ_le (n : ℕ) :
-    Subgroup.derivedSeries C (n + 1) ≤ Subgroup.derivedSeries C n := by
-  rw [Subgroup.derivedSeries_succ]
-  exact Subgroup.commutator_le_left _ _
 
 theorem commutator_le_centralizer_of_conj_mem_zpowers {X N : Subgroup C} (hN : N.Normal)
     (h : ∀ x ∈ X, ∀ v ∈ N, x * v * x⁻¹ ∈ Subgroup.zpowers v) :
@@ -88,21 +65,6 @@ theorem derivedSeries_four_le_centralizer_of_isCyclic {N : Subgroup C} (hN : N.N
       (fun x _ v hv => conj_mem_zpowers_of_isCyclic hN hcyc x hv)
   exact (derivedSeries_succ_le 3).trans ((derivedSeries_succ_le 2).trans
     ((derivedSeries_succ_le 1).trans h1))
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {g v : C} (hg : g ^ 3 = 1)
-    (hv : v ∈ Subgroup.zpowers g) : v = 1 ∨ v = g ∨ v = g⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have hg' : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  rw [zpow_eq_zpow_emod k hg']
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk <;> rw [hk]
-  · left
-    exact zpow_zero g
-  · right; left
-    exact zpow_one g
-  · right; right
-    rw [eq_inv_iff_mul_eq_one, ← zpow_add_one]
-    exact hg'
 
 abbrev NLines (N : Subgroup C) : Type _ :=
   {L : Subgroup C // ∃ v ∈ N, v ≠ 1 ∧ Subgroup.zpowers v = L}

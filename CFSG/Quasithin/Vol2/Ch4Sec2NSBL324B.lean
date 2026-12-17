@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,7 +38,7 @@ theorem I_factorization_aux (hd : NoSumBigData G T M L Mm I H K m k)
     rwa [hc.conjClosure_eq] at h3
   have hIO : I ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     (hIM.trans hc.normal).trans (normalizer_le_normalizer_pCoreOf 2 L)
-  obtain ⟨i, hi, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hIO).mp (hLIO hl)
+  obtain ⟨i, hi, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hIO).mp (hLIO hl)
   have hiL : i ∈ L := by
     have := L.mul_mem hl (L.inv_mem (pCoreOf_le 2 L ho))
     simpa using this

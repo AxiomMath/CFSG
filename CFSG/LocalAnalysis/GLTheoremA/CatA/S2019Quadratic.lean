@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.Support.CyclicHH
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -14,14 +15,6 @@ section Linear
 variable {F V : Type*} [Field F] [Finite F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   {q : ℕ} [hq : Fact q.Prime] [CharP F q]
 
-omit [CharP F q] hq in
-theorem finite_generalLinearGroup : Finite (LinearMap.GeneralLinearGroup F V) := by
-  have : Finite V := Module.finite_of_finite F
-  have : Finite (V →ₗ[F] V) :=
-    Finite.of_injective (fun f : V →ₗ[F] V => (f : V → V)) fun f g h => LinearMap.ext (congrFun h)
-  exact Finite.of_injective (fun x : LinearMap.GeneralLinearGroup F V => (x : V →ₗ[F] V))
-    Units.val_injective
-
 theorem commute_of_quadratic_of_normalizes (hq5 : 5 ≤ q) {x : LinearMap.GeneralLinearGroup F V}
     (hxq : x ^ q = 1) (hx2 : ((x : V →ₗ[F] V) - 1) ^ 2 = 0)
     {Tt : Subgroup (LinearMap.GeneralLinearGroup F V)} (hTq : ∀ g ∈ Tt, ¬ q ∣ orderOf g)
@@ -30,7 +23,7 @@ theorem commute_of_quadratic_of_normalizes (hq5 : 5 ≤ q) {x : LinearMap.Genera
   by_cases hx1 : x = 1
   · intro g _
     rw [hx1, mul_one, one_mul]
-  have := finite_generalLinearGroup (F := F) (V := V)
+  have := finite_GL (E := F) (W := V)
   have hxo : orderOf x = q := orderOf_eq_prime hxq hx1
   have hle : Subgroup.zpowers x ≤ Subgroup.normalizer (Tt : Set (LinearMap.GeneralLinearGroup F V)) := by
     rw [Subgroup.zpowers_le]

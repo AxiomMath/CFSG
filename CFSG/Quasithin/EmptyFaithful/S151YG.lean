@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151YF
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -154,7 +155,7 @@ theorem Ya7Core.S_le_normalizer (hc : Ya7Core L S α P) :
         simpa using this
       have hxS : s⁻¹ * (w : G) * s ∈ S := S.mul_mem (S.mul_mem (S.inv_mem hs) hwS) hs
       have h1 := hπ ⟨s⁻¹ * (w : G) * s, hx⟩ w (by simp [mul_assoc])
-      have h2 := ya7_stab_conj π (hc.stab ⟨s⁻¹ * (w : G) * s, hx⟩ hxS)
+      have h2 := S151TB.stabilizes_conj π (hc.stab ⟨s⁻¹ * (w : G) * s, hx⟩ hxS)
       rw [← h1] at h2
       exact h2
     have heq : ya7Rel π P = P := huniq _ (ya7Rel_type hc.part π) hP'stab
@@ -164,7 +165,7 @@ theorem Ya7Core.S_le_normalizer (hc : Ya7Core L S α P) :
     have h1 := hπ ⟨z, hzL⟩ ⟨s * z * s⁻¹, hszL⟩ rfl
     rw [h1]
     have h2 : StabilizesPartition (π * (α ⟨z, hzL⟩ : Equiv.Perm (Fin 7)) * π⁻¹) (ya7Rel π P) :=
-      ya7_stab_conj π hzs
+      S151TB.stabilizes_conj π hzs
     rwa [heq] at h2
   intro s hs
   rw [Subgroup.mem_normalizer_iff]
@@ -174,20 +175,6 @@ theorem Ya7Core.S_le_normalizer (hc : Ya7Core L S α P) :
   · intro hz
     have := key s⁻¹ (S.inv_mem hs) _ hz
     simpa [mul_assoc] using this
-
-theorem ya7_pow_mul_mem {N : Subgroup G} {s p : G} (hs : s ∈ Subgroup.normalizer (N : Set G))
-    (hp : p ∈ N) (n : ℕ) : ∃ q ∈ N, (s * p) ^ n = s ^ n * q := by
-  induction n with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨q, hq, hqe⟩ := ih
-    refine ⟨s⁻¹ * q * s * p, ?_, ?_⟩
-    · have h1 : s⁻¹ * q * s ∈ N := by
-        have := (Subgroup.mem_normalizer_iff.mp (inv_mem hs) q).mp hq
-        simpa using this
-      exact N.mul_mem h1 hp
-    · rw [pow_succ, hqe, pow_succ]
-      group
 
 theorem Ya7Core.mem_sup (hc : Ya7Core L S α P) {x : G} (hx : x ∈ ya7Pre L α P ⊔ S) :
     ∃ s ∈ S, ∃ p ∈ ya7Pre L α P, x = s * p := by
@@ -209,7 +196,7 @@ theorem Ya7Core.two_pow (hc : Ya7Core L S α P) :
   obtain ⟨s, hs, p, hp, rfl⟩ := hc.mem_sup hx
   obtain ⟨k, hk⟩ := hc.two ⟨s, hs⟩
   refine ⟨k, ?_⟩
-  obtain ⟨q, hq, hqe⟩ := ya7_pow_mul_mem (hc.S_le_normalizer hs) hp (2 ^ k)
+  obtain ⟨q, hq, hqe⟩ := exists_pow_mul_eq_pow_mul (hc.S_le_normalizer hs) hp (2 ^ k)
   have hsk : s ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this

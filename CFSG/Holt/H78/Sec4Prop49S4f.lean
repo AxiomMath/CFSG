@@ -8,6 +8,10 @@ import CFSG.Holt.H78.Sec4LineTheorem
 import CFSG.Holt.PermFacts
 public import CFSG.Holt.H78.Sec4Prop49S4b
 public import CFSG.Holt.H78.Sec4Prop49S4c
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -73,7 +77,7 @@ theorem apply_eq_of_mem_odd_normal {X Δ I : Type*} [Group X] [Fintype I] [Decid
       rfl
     have hmem : (⟨σ, hσA⟩ : alternatingGroup I) ∈ P.subgroupOf (alternatingGroup I) :=
       ht ▸ Subgroup.mem_top _
-    have hσσ : σ * σ = 1 := swap_mul_swap_mul_self (hne (by decide)) (hne (by decide))
+    have hσσ : σ * σ = 1 := sec9ci_dbl_sq (hne (by decide)) (hne (by decide))
       (hne (by decide)) (hne (by decide)) (hne (by decide)) (hne (by decide))
     have hσ1 : σ ≠ 1 := fun h => hne (show (0 : Fin 4) ≠ 1 by decide) (by
       have h0 := congrArg (fun π : Perm I => π (e 0)) h
@@ -164,7 +168,7 @@ theorem HoltData.exists_mulEquiv_pairProducts (D : HoltData G Ω) (α β : Ω)
         alternatingGroup.isSimpleGroup (by rwa [Nat.card_eq_fintype_card, Fintype.card_fin])
       have : IsSimpleGroup (pairProducts (D.ρ i).range (D.coord α i) (D.coord β i)) :=
         φ.isSimpleGroup
-      rcases eq_bot_or_eq_of_le_of_isSimpleGroup hMP hMn with hM | hM
+      rcases fu_eq_bot_or_eq hMP hMn with hM | hM
       · exfalso
         refine not_subsingleton_of_ne_comm hN ⟨fun a b => ?_⟩
         have h1 : ∀ x : M, x = 1 := fun x => Subtype.ext (Subgroup.mem_bot.mp (hM ▸ x.2))
@@ -198,22 +202,6 @@ theorem HoltData.exists_mulEquiv_pairProducts (D : HoltData G Ω) (α β : Ω)
 end AFLk
 
 section KT
-
-private theorem exists_comp_eq_of_ker_le {A B C : Type*} [Group A] [Group B] [Group C]
-    {f : A →* B} (hf : Function.Surjective f) {g : A →* C} (h : f.ker ≤ g.ker) :
-    ∃ g' : B →* C, ∀ a, g' (f a) = g a := by
-  refine ⟨(QuotientGroup.lift f.ker g h).comp
-    (QuotientGroup.quotientKerEquivOfSurjective f hf).symm.toMonoidHom, fun a => ?_⟩
-  have hs : (QuotientGroup.quotientKerEquivOfSurjective f hf).symm (f a) = (a : A ⧸ f.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  simp [hs]
-
-private theorem three_le_card_of_mem' {X : Type*} {Γ : Set X} [Finite Γ] {a b c : X}
-    (ha : a ∈ Γ) (hb : b ∈ Γ) (hc : c ∈ Γ) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    3 ≤ Nat.card Γ := by
-  rw [Nat.card_coe_set_eq, ← Set.ncard_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩]
-  exact Set.ncard_le_ncard (by rintro x (rfl | rfl | rfl) <;> assumption) (Set.toFinite _)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
   [FaithfulSMul G Ω] {α : Ω} {v : G} {hS : Sec4Setting G Ω} {C : P49Config G Ω α v}
@@ -288,7 +276,7 @@ theorem P49K3.exists_coord_const (K : P49K3 hS C) (hι : ∀ j, j = K.j₀) {T :
         ⟨δ, hΔT δ.2⟩ : fixSet Ω T) : Ω)) (MonoidHom.mem_ker.mp hx)
       exact h)))
     rw [MonoidHom.mem_ker, hν₀, MonoidHom.comp_apply, h1, map_one]
-  obtain ⟨ν, hν⟩ := exists_comp_eq_of_ker_le hsurj hkerν
+  obtain ⟨ν, hν⟩ := exists_lift_of_ker_le hsurj hkerν
   obtain ⟨δ₀, -, hδ₀, -, -⟩ := C.exists_mem_holtDelta_ne hS
   have hlong : ∀ e ∈ longInv (Perm (K.D'.Ψc K.j₀)) (K.D'.Ψc K.j₀), e ∈ ν₀.range := by
     intro e he
@@ -522,7 +510,7 @@ theorem P49K3.ncard_coord_le_one_of_even (K : P49K3 hS C) (hι : ∀ j, j = K.j�
     (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hT))
   have ht' : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe]; exact ht
   set T := Subgroup.zpowers (t : G) with hTdef
-  have hT2 : IsPGroup 2 T := isPGroup_zpowers_of_orderOf_eq_two ht'
+  have hT2 : IsPGroup 2 T := isPGroup_zpowers_of_orderOf_two ht'
   have hTK : T ≤ twoPointKernel G Ω α C.β := Subgroup.zpowers_le.mpr t.2
   have hT1 : T ≠ ⊥ := fun h => by
     rw [hTdef, Subgroup.zpowers_eq_bot] at h

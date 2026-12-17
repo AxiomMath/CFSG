@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.NormalizerTQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalG3
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -83,7 +84,7 @@ private theorem THyp.conj_mem_Q_of_mem_T (_H : ThCyc G L R t) (_W : ThLocalIn L 
     (hT : THyp S D Q t T) {x q : G} (hx : x ∈ T) (hq : q ∈ Q) : x * q * x⁻¹ ∈ Q := by
   rw [← THyp.inf_centralizer_eq hQ hT]
   exact ⟨T.mul_mem (T.mul_mem hx (hT.Q_le hq)) (T.inv_mem hx),
-    normalizer_conj_mem_centralizer (m := x) (c := q) (hT.le_normalizer hx)
+    normalizer_conj_mem_centralizer (x := x) (c := q) (hT.le_normalizer hx)
       (hQ.le_centralizer hq)⟩
 
 private theorem THyp.le_normalizer_Q (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
@@ -146,12 +147,12 @@ private theorem ThCyc.card_inf_K_le_two_mul_card_Q (H : ThCyc G L R t)
     ThCyc.b_not_mem_centralizer_D W W2 hD hb (hQ.le_centralizer h)
   have hb1 : b ≠ 1 := fun h => hbQ (h ▸ Q.one_mem)
   have hord : orderOf b = 2 := orderOf_eq_prime W2.b_sq hb1
-  have hprod := SylowEnd.card_sup_mul_card_inf (H := zpowers b) (K := Q) hbNle
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := zpowers b) (K := Q) hbNle
   have hinf : zpowers b ⊓ Q = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     have hxQ : x ∈ Q := hx.2
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx.1
-    rcases zpow_eq_one_or_self W2.b_sq k with hk1 | hk1
+    rcases rankBound_zpow_cases W2.b_sq k with hk1 | hk1
     · rw [hk1] at hk
       exact Subgroup.mem_bot.2 hk.symm
     · rw [hk1] at hk
@@ -210,7 +211,7 @@ private theorem ThCyc.T_eq_sup_Q_S_t (H : ThCyc G L R t) (W : ThLocalIn L S A B 
     · intro a ha
       exact ⟨Subgroup.mem_sup_left (W.B_le_S (W2.Aa_le ha)),
         hQ.D_le (hD.Aa_le ha)⟩
-  have hprod := SylowEnd.card_sup_mul_card_inf (H := S ⊔ zpowers t) (K := Q) hRleNQ
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := S ⊔ zpowers t) (K := Q) hRleNQ
   rw [hinfR, hcardR, W2.Aa_card] at hprod
   have hQcard : Nat.card ↥(Q ⊔ (S ⊔ zpowers t)) = 2 ^ 8 * Nat.card Q := by
     rw [sup_comm]

@@ -27,11 +27,11 @@ theorem units_map_entrywiseHom_of_mem_subfieldImage {k : Subfield K} {β : K ≃
     Units.map (entrywiseHom β.toRingHom) g = g := by
   obtain ⟨g', -, rfl⟩ := hg
   have hcomp : β.toRingHom.comp k.subtype = k.subtype := RingHom.ext fun x => hβ x x.2
-  rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
 
 @[expose] def fixingSubgroupEquivAlgEquiv (k : Subfield K) :
     fixingSubgroup (K ≃+* K) (k : Set K) ≃ (K ≃ₐ[k] K) where
-  toFun β := AlgEquiv.ofRingEquiv (f := (β : K ≃+* K)) fun x => by
+  toFun β := AlgEquiv.ofCommutes (e := (β : K ≃+* K)) fun x => by
     have h := (mem_fixingSubgroup_iff _).1 β.2 x x.2
     rwa [RingAut.smul_def] at h
   invFun e := ⟨e.toRingEquiv, (mem_fixingSubgroup_iff _).2 fun y hy => by
@@ -96,7 +96,7 @@ theorem odd_F4_subfield_pointwise_automorphism_centralizer {ℓ f : ℕ} (hℓ :
       rw [h1] at h2
       change baseChangeGL ι g0 = (g : ModGL Tag.F4 K) *
         Units.map (entrywiseHom β.toRingHom) (baseChangeGL ι g0) * (g : ModGL Tag.F4 K)⁻¹ at h2
-      rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
         RingHom.ext_zmod (β.toRingHom.comp ι) ι] at h2
       rw [← mul_inv_eq_iff_eq_mul.1 h2.symm]
     subst hg1

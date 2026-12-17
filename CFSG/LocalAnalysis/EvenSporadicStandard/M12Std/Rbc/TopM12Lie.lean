@@ -36,7 +36,7 @@ theorem sporadicRep_of_stdHyp
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1 hX.standard.1
   have hnonab : ∃ a b : ↥X ⧸ center ↥X, a * b ≠ b * a := hq.2.2
   have hcat : Catalog (↥X ⧸ center ↥X) :=
-    Induction.Balance.catalog_center_quotient_of_kProper hX.kProper hX.ne_top hq
+    OddStandard.HigherRank.F3.catalog_quotCenter hX.kProper hX.ne_top hq
   have hA : ∀ {m : ℕ}, 5 ≤ m → Nonempty (↥X ⧸ center ↥X ≃* alternatingGroup (Fin m)) → False :=
     fun hm hAm => hNo (noM12List_of_oddOutcome (hAlt hm hAm))
   have hOdd' : OddLieType (↥X ⧸ center ↥X) → False := by

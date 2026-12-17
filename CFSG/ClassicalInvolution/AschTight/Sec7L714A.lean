@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64E
 public import CFSG.ClassicalInvolution.AschTight.Sec71Basic
 public import CFSG.ClassicalInvolution.AschTight.Sec7KeyC
 public import CFSG.ClassicalInvolution.AschTight.Sec7L76B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -48,11 +49,6 @@ theorem isUniqueInvolution_zpowers {u : G} {k : ℕ} (hu : orderOf u = 2 ^ (k + 
     · exact Or.inl (Sec71.zpow_eq_one_of_even hsq hm)
     · exact Or.inr (Sec71.zpow_eq_self_of_odd hsq hm)
 
-theorem closure_pair_eq_sup (a b : G) :
-    Subgroup.closure {a, b} = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
-    Set.singleton_union]
-
 theorem exists_decomp_of_mem_sup_OCW [Finite G] {W L : Subgroup G} (hW2 : IsPGroup 2 W) {g : G}
     (hgL : g ∈ L) (hg : g ∈ W ⊔ OCW W) : ∃ o ∈ L ⊓ OCW W, ∃ w ∈ L ⊓ W, g = o * w := by
   have hXW : W ≤ Subgroup.normalizer ((OCW W : Subgroup G) : Set G) :=
@@ -83,7 +79,7 @@ theorem exists_decomp_of_mem_sup_OCW [Finite G] {W L : Subgroup G} (hW2 : IsPGro
 theorem inf_OCW_le_oddCoreOf [Finite G] {W L : Subgroup G}
     (hLW : L ≤ Subgroup.normalizer (W : Set G)) : L ⊓ OCW W ≤ oddCoreOf L := by
   refine Sec6Gen.le_oddCoreOf_of_normal inf_le_left (fun g hg => ?_) ?_
-  · exact mem_normalizer_inf (Subgroup.le_normalizer hg) (normalizer_le_normalizer_OCW W (hLW hg))
+  · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (normalizer_le_normalizer_OCW W (hLW hg))
   · exact Odd.of_dvd_nat (oddCoreOf_odd_natCard _) (Subgroup.card_dvd_of_le inf_le_right)
 
 theorem comm_mem_centralizer {U : Subgroup G} {a g : G} (haU : ∀ w ∈ U, a * w * a⁻¹ = w)

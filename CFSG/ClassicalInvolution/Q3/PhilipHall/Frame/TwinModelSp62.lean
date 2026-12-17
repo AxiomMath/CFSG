@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinModelSpCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentResModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -11,39 +13,17 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinModel
 
 open CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Balance
 
-theorem field_two_elements {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) (c : K) :
-    c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hc
-  push Not at hc
-  have h3 : ({0, 1, c} : Finset K).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨0, 1, c, zero_ne_one, hc.1.symm, hc.2.symm, rfl⟩
-  have h' := Finset.card_le_univ ({0, 1, c} : Finset K)
-  rw [h3, Fintype.card_eq_nat_card] at h'
-  omega
-
-theorem statedScalars_eq_bot {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 2) : StatedScalars ι K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨c, rfl⟩
-  have hc : (c : K) = 1 := (field_two_elements h c).resolve_left c.ne_zero
-  have : c = 1 := Units.ext hc
-  rw [this, map_one]
-  exact Subgroup.one_mem _
-
 noncomputable def statedProjEquiv {n : ℕ} {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) :
     StatedProj (StatedSp n K) ≃* StatedSp n K :=
   (QuotientGroup.quotientMulEquivOfEq
-    (by rw [statedScalars_eq_bot h, Subgroup.bot_subgroupOf] :
+    (by rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two h, Subgroup.bot_subgroupOf] :
       (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) = ⊥)).trans
     QuotientGroup.quotientBot
 
 theorem oddCoreIn_centralizer_eq_bot_of_equiv {n : ℕ} {K : Type} [Field K] [Finite K]
     (h : Nat.card K = 2) {Q : Type} [Group Q] [Finite Q] (f : Q ≃* StatedSp n K) {s : Q}
     (hs : orderOf s = 2) : oddCoreIn (Subgroup.centralizer ({s} : Set Q)) = ⊥ := by
-  have hK := field_two_elements h
+  have hK := eq_zero_or_one_of_card_two h
   have hs2 : s * s = 1 := by
     have := pow_orderOf_eq_one s
     rw [hs, sq] at this

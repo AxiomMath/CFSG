@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3F13
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3CSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -35,24 +40,6 @@ theorem f14de_rep (hinj : ∀ i < 128, ∀ j < 128, elt i = elt j → i = j) {m 
     (h : mset elt m = X) : RepM elt m X :=
   h ▸ repM_mset hinj m
 
-omit [Group Γ] in
-theorem f14de_mset_land (hinj : ∀ i < 128, ∀ j < 128, elt i = elt j → i = j) (a b : ℕ) :
-    mset elt (Nat.land a b) = mset elt a ∩ mset elt b := by
-  ext x
-  constructor
-  · rintro ⟨i, hi, hb, rfl⟩
-    rw [hasB_eq] at hb
-    change (a &&& b).testBit i = true at hb
-    rw [Nat.testBit_and, Bool.and_eq_true] at hb
-    exact ⟨⟨i, hi, by rw [hasB_eq]; exact hb.1, rfl⟩, ⟨i, hi, by rw [hasB_eq]; exact hb.2, rfl⟩⟩
-  · rintro ⟨⟨i, hi, ha, rfl⟩, hb⟩
-    refine ⟨i, hi, ?_, rfl⟩
-    have hb' := (mem_mset_iff hinj hi).1 hb
-    rw [hasB_eq] at ha hb' ⊢
-    change (a &&& b).testBit i = true
-    rw [Nat.testBit_and, ha, hb']
-    rfl
-
 section Tables
 
 variable (hR : RealT elt P C V Q)
@@ -77,7 +64,7 @@ theorem f14de_conjM_mset (X : ℕ) {s : ℕ} (hs : s < 128) :
   have e : conjM P C V s X = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(hasB X i, Nat.lor acc (Nat.shiftLeft 1 (conjR (rowT P s) (rowT C (atR V s)) i)), acc))
       128 := by
-    simp only [conjM, strictN_eq]
+    simp only [conjM, KS.Ord.strictN_eqO]
   rw [e, mset_recMask (hasB X) (fun i => conjR (rowT P s) (rowT C (atR V s)) i)
     fun _ _ => atR_lt _ _]
   ext g
@@ -110,23 +97,12 @@ theorem f14de_normM_sound {Xm Nm : ℕ} {X N : Subgroup Γ} (hX : mset elt Xm = 
 
 end Tables
 
-theorem f14de_closure_le_centralizer {s : Set Γ} {x : Γ} (h : ∀ g ∈ s, g * x = x * g) :
-    ∀ y ∈ closure s, y * x = x * y := by
-  have hle : closure s ≤ centralizer {x} := by
-    rw [closure_le]
-    intro g hg
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    rintro _ rfl
-    exact (h g hg).symm
-  intro y hy
-  exact ((mem_centralizer_iff.1 (hle hy)) x rfl).symm
-
 theorem f14de_centEl_eq (T : Subgroup Γ) (g : Γ) : centEl T g = centIn T (closure {g}) := by
   ext x
   simp only [centEl, centIn, mem_inf, mem_centralizer_iff, Set.mem_singleton_iff, forall_eq,
     SetLike.mem_coe]
   refine and_congr_right fun _ => ⟨fun h y hy => ?_, fun h => h g (subset_closure rfl)⟩
-  exact (f14de_closure_le_centralizer (s := {g}) (x := x) (by rintro _ rfl; first | exact h) y hy)
+  exact (forall_commute_of_closure (s := {g}) (x := x) (by rintro _ rfl; first | exact h) y hy)
 
 theorem f14de_cen_closure {B : Subgroup Γ} {s : Set Γ} (hB : B = closure s) :
     (cen B : Set Γ) = {x | x ∈ B ∧ ∀ g ∈ s, x * g = g * x} := by
@@ -136,29 +112,7 @@ theorem f14de_cen_closure {B : Subgroup Γ} {s : Set Γ} (hB : B = closure s) :
   refine and_congr_right fun _ => ⟨fun h g hg => (h g (by rw [hB]; exact subset_closure hg)).symm,
     fun h y hy => ?_⟩
   rw [hB] at hy
-  exact f14de_closure_le_centralizer (fun g hg => (h g hg).symm) y hy
-
-theorem f14de_mem_sup {U W : Subgroup Γ} (hcomm : ∀ u ∈ U, ∀ v ∈ W, u * v = v * u) {x : Γ}
-    (hx : x ∈ U ⊔ W) : ∃ u ∈ U, ∃ v ∈ W, u * v = x := by
-  rw [sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, W.one_mem, mul_one y⟩
-    · exact ⟨1, U.one_mem, y, hy, one_mul y⟩
-  | one => exact ⟨1, U.one_mem, 1, W.one_mem, mul_one 1⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨u₁, hu₁, v₁, hv₁, rfl⟩ := hy
-    obtain ⟨u₂, hu₂, v₂, hv₂, rfl⟩ := hz
-    refine ⟨u₁ * u₂, U.mul_mem hu₁ hu₂, v₁ * v₂, W.mul_mem hv₁ hv₂, ?_⟩
-    calc u₁ * u₂ * (v₁ * v₂) = u₁ * (u₂ * v₁) * v₂ := by group
-      _ = u₁ * (v₁ * u₂) * v₂ := by rw [hcomm u₂ hu₂ v₁ hv₁]
-      _ = u₁ * v₁ * (u₂ * v₂) := by group
-  | inv y _ hy =>
-    obtain ⟨u, hu, v, hv, rfl⟩ := hy
-    refine ⟨u⁻¹, U.inv_mem hu, v⁻¹, W.inv_mem hv, ?_⟩
-    rw [mul_inv_rev]
-    exact hcomm _ (U.inv_mem hu) _ (W.inv_mem hv)
+  exact forall_commute_of_closure (fun g hg => (h g hg).symm) y hy
 
 theorem f14de_prodEquiv {X U W : Subgroup Γ} (h : IsInternalDirect X U W) :
     Nonempty (↥X ≃* ↥U × ↥W) := by
@@ -203,7 +157,7 @@ theorem f14de_prodEquiv {X U W : Subgroup Γ} (h : IsInternalDirect X U W) :
     exact Prod.ext hu hv
   have hsurj : Function.Surjective φ := by
     rintro ⟨x, hx⟩
-    obtain ⟨u, hu, v, hv, rfl⟩ := f14de_mem_sup hcomm (hUV ▸ hx)
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm (hUV ▸ hx)
     exact ⟨(⟨u, hu⟩, ⟨v, hv⟩), rfl⟩
   exact ⟨(MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm⟩
 
@@ -228,7 +182,7 @@ theorem f14de_isZ2xD8 {X D : Subgroup Γ} {c : Γ} (hc1 : c ≠ 1) (hc2 : c * c 
     (hX : (X : Set Γ) = (D : Set Γ) ∪ (c * ·) '' (D : Set Γ)) (hcD : c ∉ D)
     (hcom : ∀ d ∈ D, d * c = c * d) (φ : DihedralGroup 4 →* Γ) (hφ : Function.Injective φ)
     (hr : Set.range φ = D) : IsZ2xD8Decomp X c D := by
-  have hord : orderOf c = 2 := f13_orderOf_eq_two_iff.2 ⟨hc1, hc2⟩
+  have hord : orderOf c = 2 := burnsideF4ja_orderOf_eq_two_iff.2 ⟨hc1, hc2⟩
   have hDX : D ≤ X := fun d hd => by
     rw [← SetLike.mem_coe, hX]
     exact Or.inl hd
@@ -239,7 +193,7 @@ theorem f14de_isZ2xD8 {X D : Subgroup Γ} {c : Γ} (hc1 : c ≠ 1) (hc2 : c * c 
     refine le_antisymm (sup_le ((closure_le _).2 (by simpa using hcX)) hDX) fun x hx => ?_
     rw [← SetLike.mem_coe, hX] at hx
     rcases hx with hx | ⟨d, hd, rfl⟩
-    · exact mem_sup_right hx
+    · exact Subgroup.mem_sup_right hx
     · exact mul_mem_sup (subset_closure rfl) hd
   have hinf : closure {c} ⊓ D = ⊥ := by
     rw [eq_bot_iff]
@@ -301,16 +255,6 @@ theorem f14de_eaMax_sound (hR : RealT elt P C V Q) {G₀ : Subgroup Γ} {L m : �
   obtain ⟨hNK, hKX, -⟩ := (eaMaxK_sound hR hlat hm hXG hX' hN' hNb h hK₁ hK₂ K₁).2 (Or.inl rfl)
   exact ⟨hn, eaMaxK_quo hR hlat hm hXG (hNK.trans hKX) hX' hN' hNb h hK₁ hK₂⟩
 
-omit [Group Γ] [Finite Γ] in
-theorem f14de_setOf_two (u v : Γ) : {x | x ∈ [u, v]} = ({u, v} : Set Γ) := by
-  ext x
-  simp
-
-omit [Group Γ] [Finite Γ] in
-theorem f14de_setOf_four (u v w s : Γ) : {x | x ∈ [u, v, w, s]} = ({u, v, w, s} : Set Γ) := by
-  ext x
-  simp
-
 omit [Finite Γ] in
 theorem f14de_S_le {fr : Frame Γ} : fr.S ≤ fr.Sσ := by
   apply Subgroup.closure_mono
@@ -355,7 +299,7 @@ theorem fact14_45_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q L N kE kF 
     intro R hc
     rw [closK_closure hR (by decide) hc, f13_setOf_eq_map]
     simp only [List.map_cons, List.map_nil, e1, e2, e3, e4]
-    rw [f14de_setOf_four]
+    rw [f15a_setOf_four]
     rfl
   have mS : ∀ {R : ℕ}, closOK C [1, 2, 3, 4, 5] R = true →
       mset elt (closK C [1, 2, 3, 4, 5] R) = (fr.S : Set Γ) := by
@@ -388,7 +332,7 @@ theorem fact14_45_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q L N kE kF 
     exacts [l13, by norm_num, by norm_num, by norm_num]
   have hAB : fr.A ⊓ fr.B ≤ fr.Sσ := inf_le_left.trans (f14de_A_le.trans f14de_S_le)
   refine ⟨?_, ?_⟩
-  · simp only [f14dK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hd
+  · simp only [f14dK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hd
     obtain ⟨cA, cS, cE, cF, cB, hBm, hpr, hpm, hz2, hea, hkE, hkF, hEF⟩ := hd
     have hS := mS cS
     have hA := mA cA
@@ -407,7 +351,7 @@ theorem fact14_45_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q L N kE kF 
       rfl
     have hABm : mset elt (Nat.land (closK C [1, 2, 3, 4] R) (cenE P C (closK C [1, 2, 3, 4, 5] R)
         (mulE P 2 4))) = ((fr.A ⊓ fr.B : Subgroup Γ) : Set Γ) := by
-      rw [f14de_mset_land hR.inj, hA, hB, coe_inf]
+      rw [f14ab_mset_land hR.inj, hA, hB, coe_inf]
     refine ⟨?_, ?_, ?_, ?_⟩
     · apply SetLike.coe_injective
       have hp := permB_spec hR hpm
@@ -418,7 +362,7 @@ theorem fact14_45_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q L N kE kF 
           ((closure {fr.a₁ * fr.a₂, fr.b₁} : Subgroup Γ) : Set Γ) := by
         rw [hD, f13_setOf_eq_map]
         simp only [List.map_cons, List.map_nil, e2, h13]
-        rw [f14de_setOf_two, Set.pair_comm]
+        rw [f14c_setOf_two, Set.pair_comm]
       rw [hD'] at hX hcD hcom hr
       rw [hABm] at hX
       rw [h24] at hc1 hc2 hX hcD hcom
@@ -428,7 +372,7 @@ theorem fact14_45_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q L N kE kF 
       have hBc : fr.B = closure {x | ∃ g ∈ [mulE P 1 3, 2, 4, 5], elt g = x} := by
         apply SetLike.coe_injective
         rw [← hB, hBm, closK_closure hR hlB cB]
-      rw [coe_inf, ← hE, ← hF, ← f14de_mset_land hR.inj, hEF, f14de_cenS_mset hR _ _ hlB,
+      rw [coe_inf, ← hE, ← hF, ← f14ab_mset_land hR.inj, hEF, f14de_cenS_mset hR _ _ hlB,
         f14de_cen_closure hBc, hB]
       ext x
       simp only [Set.mem_ofPred_eq, SetLike.mem_coe]
@@ -436,7 +380,7 @@ theorem fact14_45_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q L N kE kF 
       · obtain ⟨i, hi, rfl⟩ := hg
         exact h i hi
       · exact h _ ⟨g, hg, rfl⟩
-  · simp only [f14eK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at he
+  · simp only [f14eK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at he
     obtain ⟨cS, cA, cB, cF, cZ, cZ2h, cH0, hBm, hnF, heF, hkA, hkB, hnZ, heZ, hkZ, -, -, hz2⟩ := he
     have hS := mS cS
     have hA := mA cA

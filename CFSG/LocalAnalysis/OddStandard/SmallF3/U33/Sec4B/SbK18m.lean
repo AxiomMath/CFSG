@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Cj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18e
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP15
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -14,15 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private lemma k18m_zpow_eq_one_or_self {a : G} (ha : a * a = 1) (m : ℤ) :
-    a ^ m = 1 ∨ a ^ m = a := by
-  have h2 : a ^ (2 : ℕ) = 1 := by rw [pow_two, ha]
-  have hm : a ^ m = a ^ (m % (2 : ℤ)) := zpow_eq_zpow_emod' m h2
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left; rw [hm, h]; simp
-  · right; rw [hm, h]; simp
 
 omit [Finite G] in
 private lemma k18m_zpowers_sup_le_centralizer_zpowers {a b c : G}
@@ -201,7 +194,7 @@ theorem k18_card_QT (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
       k * h * k⁻¹ ∈ ctxQ t tau x₁ x₂ rho := by
     intro k hk h hh
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-    rcases k18m_zpow_eq_one_or_self hτ2 n with hn | hn
+    rcases zpow_eq_one_or_eq hτ2 n with hn | hn
     · rw [hn]; simpa using hh
     · rw [hn, hc.tau_inv_Q h hh]; exact Subgroup.inv_mem _ hh
   have hHK : ctxQ t tau x₁ x₂ rho ⊓ Subgroup.zpowers tau = ⊥ := by
@@ -209,7 +202,7 @@ theorem k18_card_QT (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     intro x hx
     obtain ⟨hxQ, hxZ⟩ := Subgroup.mem_inf.mp hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxZ
-    rcases k18m_zpow_eq_one_or_self hτ2 n with hn | hn
+    rcases zpow_eq_one_or_eq hτ2 n with hn | hn
     · rw [hn]
     · rw [hn] at hxQ; exact absurd hxQ hτQ
   have hcardQ : Nat.card (ctxQ t tau x₁ x₂ rho) = 2 ^ 6 := by
@@ -268,8 +261,8 @@ theorem k18_comm_tom (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     change ⁅t ^ m, om ^ n⁆ ∈ Subgroup.zpowers tau
-    rcases k18m_zpow_eq_one_or_self ht2 m with hm | hm <;>
-      rcases k18m_zpow_eq_one_or_self hom2 n with hn | hn <;>
+    rcases zpow_eq_one_or_eq ht2 m with hm | hm <;>
+      rcases zpow_eq_one_or_eq hom2 n with hn | hn <;>
       rw [hm, hn]
     · rw [show ⁅(1 : G), (1 : G)⁆ = 1 by simp]
       exact Subgroup.one_mem _

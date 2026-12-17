@@ -166,3 +166,17 @@ theorem standard_outer_quotient [Finite K] (hr : 1 ≤ r) :
     (Subgroup.commutator_mono hEE hEE).trans hDD⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem ff_ringAut_eq_one_of_card_three {K : Type} [Field K] (hK : Nat.card K = 3)
+    (σ : K ≃+* K) : σ = 1 := by
+  obtain ⟨-, -, -, -, hcard, -⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
+      (p := 3) (n := 1) (by norm_num) le_rfl (by rw [hK, pow_one])
+  have : Subsingleton (K ≃+* K) := (Nat.card_eq_one_iff_unique.mp hcard).1
+  exact Subsingleton.elim σ 1
+
+end CFSG.OddStandard.SmallF3.Omega

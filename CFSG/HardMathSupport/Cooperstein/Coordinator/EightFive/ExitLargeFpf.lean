@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitTenCore
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,7 +27,7 @@ theorem card_eq_card_fixV_mul_sq_of_conj (hV : ∀ v : V, v ^ 2 = 1) {z x g : Mu
     have hinv : x⁻¹ = x ^ 2 := by rw [inv_eq_iff_mul_eq_one, ← pow_succ', hx3]
     calc g * (z * x) * g⁻¹ = (g * z * g⁻¹) * (g * x * g⁻¹) := by group
       _ = z * x ^ 2 := by rw [hgz, hgx, hinv]
-  rw [← hconj, card_fixV_zpowers_conj] at h
+  rw [← hconj, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj] at h
   rw [h, pow_two, mul_assoc]
 
 theorem mul_pow_three_eq_one_of_commute {z x : MulAut V} (hz3 : z ^ 3 = 1) (hx3 : x ^ 3 = 1)
@@ -39,15 +43,6 @@ theorem mul_ne_one_of_conj {z x g : MulAut V} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
 
 variable [Finite V]
 
-omit [CommGroup V] in
-theorem exists_card_subgroup_eq_two_pow {V : Type} [CommGroup V] [Finite V]
-    (hV : ∀ v : V, v ^ 2 = 1) (S : Subgroup V) : ∃ i, Nat.card S = 2 ^ i := by
-  have hdvd : Nat.card S ∣ 2 ^ rk V := by
-    rw [← card_eq_two_pow_rk hV]
-    exact Subgroup.card_subgroup_dvd_card _
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact ⟨i, hi⟩
-
 theorem exists_card_fixV_eq_four_pow (hV : ∀ v : V, v ^ 2 = 1) {x z : MulAut V}
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hxf : fixV (Subgroup.zpowers x) = ⊥)
     (hxz : x * z = z * x) : ∃ k, Nat.card (fixV (Subgroup.zpowers z)) = 2 ^ (2 * k) := by
@@ -55,9 +50,9 @@ theorem exists_card_fixV_eq_four_pow (hV : ∀ v : V, v ^ 2 = 1) {x z : MulAut V
   have hP3 : IsPGroup 3 (Subgroup.zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1, pow_one])
   have hst : Subgroup.zpowers x ≤ stabSub (fixV (Subgroup.zpowers z)) := by
-    refine B1.le_stabSub_of_invariant fun k hk w hw => ?_
+    refine Quasithin.le_stabSub_of_forall fun k hk w hw => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw ⊢
     have hcomm : Commute (x ^ j) z := (show Commute x z from hxz).zpow_left j
     have h1 : (x ^ j) (z w) = z ((x ^ j) w) := congrArg (fun φ : MulAut V => φ w) hcomm.eq
     rw [hw] at h1
@@ -65,7 +60,7 @@ theorem exists_card_fixV_eq_four_pow (hV : ∀ v : V, v ^ 2 = 1) {x z : MulAut V
   have hmod := card_modEq_card_inf_fixV hP3 hst
   rw [hxf, inf_bot_eq, Subgroup.card_bot] at hmod
   obtain ⟨i, hi⟩ := exists_card_subgroup_eq_two_pow hV (fixV (Subgroup.zpowers z))
-  have hev : Even i := Proving.two_pow_mod_three_even i (by rw [← hi]; exact hmod)
+  have hev : Even i := even_of_two_pow_mod_three i (by rw [← hi]; exact hmod)
   obtain ⟨k, rfl⟩ := hev
   exact ⟨k, by rw [hi, two_mul]⟩
 
@@ -444,7 +439,7 @@ theorem card_fixV_pow_four_le_of_fpf (hV : ∀ v : V, v ^ 2 = 1) (hn : 8 ≤ n)
       _ = (x₁ : MulAut V) * (x₂ : MulAut V) ^ 2 := by rw [g₁, g₂, hinv]
   have hcc : Nat.card (fixV (Subgroup.zpowers ((x₁ : MulAut V) * (x₂ : MulAut V) ^ 2))) =
       Nat.card (fixV (Subgroup.zpowers ((x₁ : MulAut V) * (x₂ : MulAut V)))) := by
-    rw [← hconj, card_fixV_zpowers_conj]
+    rw [← hconj, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj]
   rw [f₁, Subgroup.card_bot, one_mul, ← hcc] at hcard
   have hainv : (a : MulAut V)⁻¹ = a := by
     rw [inv_eq_iff_mul_eq_one, ← pow_two, ha2]
@@ -460,10 +455,10 @@ theorem card_fixV_pow_four_le_of_fpf (hV : ∀ v : V, v ^ 2 = 1) (hn : 8 ≤ n)
   have hle : fixV (Subgroup.zpowers (a : MulAut V)) ⊓ fixV (Subgroup.zpowers y) ≤
       fixV (Subgroup.zpowers (y * (a : MulAut V))) := fun w hw => by
     obtain ⟨hw1, hw2⟩ := Subgroup.mem_inf.1 hw
-    rw [mem_fixV_zpowers_iff] at hw1 hw2 ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw1 hw2 ⊢
     rw [MulAut.mul_apply, hw1, hw2]
   have hcy : Nat.card (fixV (Subgroup.zpowers y)) =
-      Nat.card (fixV (Subgroup.zpowers (a : MulAut V))) := card_fixV_zpowers_conj _ _
+      Nat.card (fixV (Subgroup.zpowers (a : MulAut V))) := LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj _ _
   have hsup := CFSG.Quasithin.card_sup_mul_card_inf (fixV (Subgroup.zpowers (a : MulAut V)))
     (fixV (Subgroup.zpowers y))
   have hsupV : Nat.card ↥(fixV (Subgroup.zpowers (a : MulAut V)) ⊔ fixV (Subgroup.zpowers y)) ≤
@@ -559,7 +554,7 @@ theorem card_mul_card_fixV_lt_of_threeCycle (hV : ∀ v : V, v ^ 2 = 1) (hn : 12
           exact Subtype.ext (congrArg (fun x : ↥H => (x : MulAut V)) h3'))
         refine hfix g hgB hg1 ⟨0, by omega⟩ ?_
         have h4 : ψ ⟨b₁, hBH b₁.2⟩ ⟨0, by omega⟩ = ψ ⟨b₂, hBH b₂.2⟩ ⟨0, by omega⟩ := h
-        rw [hg, map_mul, map_inv, Perm.mul_apply, ← h4, perm_inv_apply_apply]
+        rw [hg, map_mul, map_inv, Perm.mul_apply, ← h4, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
       have := Nat.card_le_card_of_injective f hf
       rwa [Nat.card_fin] at this
     have hfpf : ∀ i, ψ b₀ i ≠ i := fun i h => hfix b₀ hb₀' hb₀1 i h

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Fi23Nt.Sound
 public import Certificates.Kernel.Fi23Nt.PosChkDefs
 public import Certificates.Data.Kernel.Fi23Nt.DDDefs
+import CFSG.Init.Prelude
 
 @[expose] public section
 
@@ -45,15 +46,6 @@ theorem getD_mem_of {P : List ℕ → Prop} (W : List (List ℕ)) (hW : ∀ w �
   rcases h : W[j]? with _ | w
   · exact h0
   · exact hW w (List.mem_iff_getElem?.2 ⟨j, h⟩)
-
-theorem forall2_mem {α β : Type} {R : α → β → Prop} :
-    ∀ {I : List α} {Ws : List β}, List.Forall₂ R I Ws → ∀ w ∈ Ws, ∃ i ∈ I, R i w
-  | _, _, List.Forall₂.nil => fun _ hw => absurd hw List.not_mem_nil
-  | _, _, List.Forall₂.cons (a := a0) h t => fun w hw => by
-    rcases List.mem_cons.1 hw with rfl | hw
-    · exact ⟨a0, List.mem_cons_self, h⟩
-    · obtain ⟨i, hi, hr⟩ := forall2_mem t w hw
-      exact ⟨i, List.mem_cons_of_mem _ hi, hr⟩
 
 theorem forall2_getD {R : ℕ → List ℕ → Prop} :
     ∀ {I : List ℕ} {Ws : List (List ℕ)}, List.Forall₂ R I Ws → ∀ t < I.length,
@@ -162,7 +154,7 @@ theorem climb0_ne {PAR LAB F : ℕ → ℕ} {f k : ℕ} (x : ℕ) (hk : k ≠ 0)
   change Bool.rec (motive := fun _ => ℕ) (strictN (PAR k) fun p =>
     strictN (tb F (Nat.add 52 (Nat.xor (LAB k) 1)) x) fun y => climb0 PAR LAB F f p y) x
     (Nat.beq k 0) = _
-  rw [nRec_eq, ite_eq_right (by rw [Nat.beq_eq]; exact hk), sN_eq, sN_eq]
+  rw [CFSG.nIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact hk), CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q]
   rfl
 
 theorem pos_spec {x : ℕ} (h : posK G POS0 PTS0 PAR0 LAB0 x = true) :
@@ -171,7 +163,7 @@ theorem pos_spec {x : ℕ} (h : posK G POS0 PTS0 PAR0 LAB0 x = true) :
   unfold posK at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
-  rw [sB_eq] at h1
+  rw [CFSG.KS.PackFld.strictB_eqP] at h1
   obtain ⟨h5, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h1
   exact ⟨⟨Eq.mp Nat.blt_eq h5, Nat.eq_of_beq_eq_true h6⟩, h3, h4⟩
 
@@ -243,16 +235,16 @@ theorem memK_iff (l : List ℕ) (x : ℕ) : memK l x = true ↔ x ∈ l := by
   | nil => exact ⟨fun h => absurd h Bool.false_ne_true, fun h => absurd h List.not_mem_nil⟩
   | cons p l ih =>
     change Bool.rec (motive := fun _ => Bool) (memK l x) true (Nat.beq p x) = true ↔ _
-    rw [bRec_eq, List.mem_cons]
+    rw [CFSG.KS.ON.bIfE, List.mem_cons]
     by_cases h : p = x
-    · rw [ite_eq_left (beq_true h)]
+    · rw [ite_eq_left (CFSG.beq_t h)]
       exact ⟨fun _ => Or.inl h.symm, fun _ => rfl⟩
     · rw [ite_eq_right fun hb => h (Nat.eq_of_beq_eq_true hb), ih]
       exact ⟨Or.inr, fun h' => h'.resolve_left fun e => h e.symm⟩
 
 theorem newK_eq (l : List ℕ) (x : ℕ) : newK l x = if x ∈ l then 0 else 1 := by
   unfold newK
-  rw [nRec_eq]
+  rw [CFSG.nIf_eq]
   by_cases h : x ∈ l
   · rw [ite_eq_left ((memK_iff l x).2 h), ite_eq_left h]
   · rw [ite_eq_right (mt (memK_iff l x).1 h), ite_eq_right h]

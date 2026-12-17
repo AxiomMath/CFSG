@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofPGroup
 import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.RankThree.PartTwo.Late.Item2010
 import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -321,7 +323,7 @@ private theorem actP_comp_eq_one {O K R M : Subgroup G} [Group.IsPerfect K]
       (CFSG.pCore_isPGroup (p := 5) (G := ↥O ⧸ CFSG.pCore 2 ↥O))
   by_cases hθK : (thetaD O D).comp (Subgroup.inclusion hKO) = 1
   ·
-    apply Res11.eq_one_of_isPGroup_range ((actP O).comp (Subgroup.inclusion hKO)) (p := 5)
+    apply eq_one_of_isPGroup_range ((actP O).comp (Subgroup.inclusion hKO)) (p := 5)
     refine hker.to_le ?_
     rintro _ ⟨k', rfl⟩
     rw [MonoidHom.mem_ker]
@@ -333,7 +335,7 @@ private theorem actP_comp_eq_one {O K R M : Subgroup G} [Group.IsPerfect K]
   obtain ⟨hEc, hE5, hE25⟩ := frattiniQuot_facts CFSG.pCore_isPGroup hrankP hDexp hDcomm _ hθK
   have hWN : Subgroup.normalizer (O : Set G) ≤ Subgroup.normalizer (preD O D : Set G) := by
     intro g hg
-    refine CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_of_conj_mem
+    refine OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj
       (fun x hx => conj_mem_preD ⟨g, hg⟩ ⟨x, hx⟩) (fun x hx => ?_)
     have := conj_mem_preD (D := D) ⟨g, hg⟩⁻¹ ⟨x, hx⟩
     simpa using this
@@ -415,15 +417,15 @@ theorem step204YKO3CommFive_holds : Step204YKO3CommFive := by
   set R := CFSG.Open.pCoreOf 2 (K ⊔ T) with hRdef
   have hKX : K ≤ X := fun x hx => hX.2 (Subgroup.mem_sup_left hx)
   have hKY : K ≤ Y := Res6.kTwenty_le_yTwenty hset hKX
-  have hYX : Y ≤ X := Res6.normalClosureIn_le_self (hKX (self_mem_normalClosureIn M c))
+  have hYX : Y ≤ X := normalClosureIn_le (hKX (self_mem_normalClosureIn M c))
   have hOX : O ≤ X := (Res6.inSubgroup_pPrimeCore_le 3 Y).trans hYX
   have hperf : Group.IsPerfect K := isPerfect_of_mem_oTwoComponentsIn hset.mem_oTwoComponentsIn
   have := hperf
   have hKO : K ≤ Subgroup.normalizer (O : Set G) :=
-    hKY.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 Y)
+    hKY.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 Y)
   have hXO : X ≤ Subgroup.normalizer (O : Set G) :=
     (le_normalizer_normalClosureIn X c).trans
-      (Res6.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 Y)
+      (Sec18.Item189O3Proof.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 Y)
   have hO3 : Nat.Coprime 3 (Nat.card O) := Res6.coprime_card_inSubgroup_pPrimeCore 3 Y
   have hrank := SimsYKO3.rank_le_two hset hX hOX
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := le_normalizer_normalClosureIn M c
@@ -438,7 +440,7 @@ theorem step204YKO3CommFive_holds : Step204YKO3CommFive := by
     SimsYKO3.le_of_mem_max hset.maxInvariant (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
       (hKTX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
       (hRX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
-  have hM : M ≠ ⊤ := ne_top_of_pCoreOf_ne_bot hset.nonabelian
+  have hM : M ≠ ⊤ := QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hset.nonabelian
     (pCoreOf_ne_bot_of_isMaximalTwoLocal hset.mem_scriptM.1)
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   obtain ⟨hsol, h3', -, hO', hidx⟩ := SimsYKO3.oTwoPCore_sup_package (p := 5) (by norm_num)

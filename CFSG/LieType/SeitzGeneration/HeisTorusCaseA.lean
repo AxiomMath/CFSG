@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusIsolate
 public import CFSG.LieType.SeitzGeneration.HeisTorusIdent
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -249,7 +250,7 @@ theorem exists_fix_mem_caseA (hp : 5 ≤ p) [NeZero p] {ζ : F} (hζ : IsPrimiti
     isolate_coe_inv_eq_of_mul_eq_one Bt (by rw [hBtm, ← transpose_mul, hBiB, transpose_one])
   have hsinv : ((s⁻¹ : SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) =
       diagonal σ⁻¹ :=
-    isolate_coe_inv_eq_of_mul_eq_one s (diagonal_mul_diagonal_inv_eq_one hσ0)
+    isolate_coe_inv_eq_of_mul_eq_one s (diagonal_mul_diagonal_inv hσ0)
   refine ⟨Bt⁻¹ * s * B, K.mul_mem (K.mul_mem (K.inv_mem hBtK) hsK) hBK, ?_, ?_⟩
   ·
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hBtinv, hBm,

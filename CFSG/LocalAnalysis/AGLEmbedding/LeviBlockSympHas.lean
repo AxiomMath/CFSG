@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGenArith
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -29,22 +32,6 @@ noncomputable def spFlagLeviBlockMemEquiv (hI : ∀ i ∈ I, i ≤ r) (t : ℕ) 
       Matrix.SpecialLinearGroup.toGL) fun _ _ h =>
         Matrix.SpecialLinearGroup.toGL_injective (spFlagCutEmb_injective _ _ _ h)).symm
 
-theorem spFlag_not_isSolvable {G : Type} [Group G] (hG : CFSG.Open.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hs
-  obtain ⟨a, b, hab⟩ := exists_noncomm_centerQuotient hG
-  have : Nontrivial G := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    exact hab (by rw [Subsingleton.elim x y])
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := G)).ne hG.1
-
-theorem spFlag_card_center_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (map_center_mulEquiv e)).toEquiv
-
 theorem spFlag_res_cases (m : ℕ) (K : Type) [Field K] :
     (m = 0 ∨ (m = 1 ∧ Nat.card K = 2)) ∨ (m = 2 ∧ Nat.card K = 2) ∨
       (1 ≤ m ∧ (4 ≤ Nat.card K ∨ 3 ≤ m)) ∨ Nat.card K ≠ 2 ∧ Nat.card K < 4 := by
@@ -67,10 +54,10 @@ theorem spFlagLeviBlock_cases [Finite K] [CharP K 2] (hI : ∀ i ∈ I, i ≤ r)
       obtain ⟨hm, hK2⟩ := h2
       have h := (spFlag_spFour_comm (K := K) hK2).1
       rw [← hm] at h
-      exact isQuasisimple_of_mulEquiv e.symm h
+      exact LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm h
     · left
       have hq' := spFlag_isQuasisimple_Sp (K := K) hq.1 hq.2
-      exact isQuasisimple_of_mulEquiv (e.trans ((MulEquiv.subgroupCongr hq'.1).trans
+      exact LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (e.trans ((MulEquiv.subgroupCongr hq'.1).trans
         Subgroup.topEquiv)).symm hq'
     · omega
   by_cases hj : (j : ℕ) ∈ I
@@ -80,7 +67,7 @@ theorem spFlagLeviBlock_cases [Finite K] [CharP K 2] (hI : ∀ i ∈ I, i ≤ r)
       have := spFlag_isSolvable_SL (K := K) hs
       exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
     · left
-      exact isQuasisimple_of_mulEquiv e.symm (spFlag_isQuasisimple_SL (by omega) (by omega))
+      exact LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm (spFlag_isQuasisimple_SL (by omega) (by omega))
   · right
     rw [spFlagLeviBlock_of_not_mem hI hj0 hj]
     exact Group.isSolvable_of_comm fun a b => Subsingleton.elim _ _
@@ -95,13 +82,13 @@ theorem card_spFlagLeviBlock_zero [Finite K] [CharP K 2] (hI : ∀ i ∈ I, i �
           360) := by
   have hK := spFlag_card_eq_two_or_four_le (K := K)
   let e := spFlagLeviBlockZeroEquiv (K := K) hI t hj0
-  rw [spFlag_card_center_congr e]
+  rw [card_quot_center_congr e]
   rcases spFlag_res_cases (r - t) K with hs | h2 | hq' | hbad
   · exfalso
     have := spFlag_isSolvable_Sp (K := K) hs
     have : Group.IsSolvable (commutator (StatedSp (r - t) K)) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.subtype_injective _)
-    exact spFlag_not_isSolvable (isQuasisimple_of_mulEquiv e hq) this
+    exact spFlag_not_isSolvable (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e hq) this
   · right
     obtain ⟨hm, hK2⟩ := h2
     refine ⟨hm, hK2, ?_⟩
@@ -111,7 +98,7 @@ theorem card_spFlagLeviBlock_zero [Finite K] [CharP K 2] (hI : ∀ i ∈ I, i �
     exact id
   · left
     have hq'' := spFlag_isQuasisimple_Sp (K := K) hq'.1 hq'.2
-    rw [spFlag_card_center_congr ((MulEquiv.subgroupCongr hq''.1).trans Subgroup.topEquiv),
+    rw [card_quot_center_congr ((MulEquiv.subgroupCongr hq''.1).trans Subgroup.topEquiv),
       spFlag_card_Sp_center]
   · omega
 
@@ -121,7 +108,7 @@ theorem card_spFlagLeviBlock_mem [Finite K] (hI : ∀ i ∈ I, i ≤ r) (t : ℕ
       ordA (j - spFlagPrev I j - 1) (Nat.card K) := by
   let e := spFlagLeviBlockMemEquiv (K := K) hI t hj0 hj
   have hprev := spFlagPrev_le I j
-  rw [spFlag_card_center_congr e, spFlag_card_SL_center (by omega)]
+  rw [card_quot_center_congr e, spFlag_card_SL_center (by omega)]
 
 theorem spFlagLeviBlock_sixty [Finite K] [CharP K 2] (hI : ∀ i ∈ I, i ≤ r) (t : ℕ)
     {j : Fin (r + 1)} (hq : CFSG.Open.IsQuasisimple (spFlagLeviBlock (K := K) hI t j))

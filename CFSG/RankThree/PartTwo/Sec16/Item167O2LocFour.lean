@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.KSListsProofArith
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.Sec16.Item166Res4ProofOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -120,7 +122,7 @@ private theorem small44_of_case4 {X : Type} [Group X] [Finite X] [Group.IsPerfec
     · obtain ⟨e4⟩ := hleft
       have hcard : Nat.card (X ⧸ N) = 5616 := by
         rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr sl3EquivProjSL.toEquiv,
-          card_SL3_three]
+          card_specialLinearGroup_fin_three_zmod_three]
       have hnt' : 1 < Nat.card (X ⧸ N) := by rw [hcard]; norm_num
       exact Finite.one_lt_card_iff_nontrivial.mp hnt'
     · obtain ⟨K, hK, hrest⟩ := hext
@@ -136,7 +138,7 @@ private theorem small44_of_case4 {X : Type} [Group X] [Finite X] [Group.IsPerfec
   · obtain ⟨e4⟩ := hleft
     have hcard : Nat.card (X ⧸ N) = 5616 := by
       rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr sl3EquivProjSL.toEquiv,
-        card_SL3_three]
+        card_specialLinearGroup_fin_three_zmod_three]
     have hd : Nat.card (X ⧸ N) ∣ 5616 := ⟨1, by omega⟩
     exact Or.inr (Or.inl (hdiv.trans hd))
   · have hcardA5 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
@@ -222,7 +224,7 @@ theorem commutator_theta_le_oddCore_or_small44 (h44 : Sec4.Item4_4) {X : Type} [
     have hcardA5 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
       KFacts.KS14.card_alternatingGroup_five_seven_ten.1
     have hcardA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-      rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+      rw [card_altGroup (by norm_num)]
       norm_num
     rcases h5' with ⟨-, hinner⟩ | ⟨-, hinner⟩
     · rcases hinner with hq | hext
@@ -308,7 +310,7 @@ theorem isQuasisimple_or_pRank_le_three_or_small44 (h44 : Sec4.Item4_4) {X : Typ
     have hcardA5 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
       KFacts.KS14.card_alternatingGroup_five_seven_ten.1
     have hcardA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-      rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+      rw [card_altGroup (by norm_num)]
       norm_num
     rcases h5' with ⟨hrank, hinner⟩ | ⟨hrank, hinner⟩
     · rcases hinner with hq | hext

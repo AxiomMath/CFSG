@@ -4,16 +4,13 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingFixedSupport
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihedralTwoComponents
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
 namespace CFSG.ComponentClassification.HSFLit.HS7
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
-
-theorem nat_card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 section Perm
 
@@ -35,55 +32,8 @@ theorem eq_top_of_alternating_le {K : Subgroup (Equiv.Perm (Fin n))}
     have h2 := mul_mem (hK h1) hσK
     rwa [inv_mul_cancel_right] at h2
 
-theorem normalizer_zpowers_eq_centralizer {X : Type*} [Group X] {σ : X} (hσ : orderOf σ = 2) :
-    normalizer ((zpowers σ : Subgroup X) : Set X) = centralizer ({σ} : Set X) := by
-  ext g
-  rw [mem_centralizer_singleton_iff, mem_normalizer_iff]
-  constructor
-  · intro hg
-    have h1 : g * σ * g⁻¹ ∈ zpowers σ := (hg σ).mp (mem_zpowers σ)
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h1
-    rw [← zpow_mod_orderOf, hσ] at hk
-    push_cast at hk
-    rcases Int.emod_two_eq k with h0 | h0
-    · rw [h0, zpow_zero] at hk
-      have h2 : σ = 1 := by
-        calc σ = g⁻¹ * (g * σ * g⁻¹) * g := by group
-          _ = 1 := by rw [← hk]; group
-      rw [h2, orderOf_one] at hσ
-      exact absurd hσ (by decide)
-    · rw [h0, zpow_one] at hk
-      calc g * σ = (g * σ * g⁻¹) * g := by group
-        _ = σ * g := by rw [← hk]
-  · intro hg h
-    have hcomm : g * σ * g⁻¹ = σ := by rw [hg, mul_inv_cancel_right]
-    constructor
-    · intro hh
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
-      refine ⟨k, ?_⟩
-      rw [← conj_zpow, hcomm]
-    · intro hh
-      obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hh
-      refine ⟨k, ?_⟩
-      have h1 : g * σ ^ k * g⁻¹ = σ ^ k := by rw [← conj_zpow, hcomm]
-      calc σ ^ k = g⁻¹ * (g * σ ^ k * g⁻¹) * g := by group
-        _ = g⁻¹ * σ ^ k * g := by rw [h1]
-        _ = g⁻¹ * (g * h * g⁻¹) * g := by rw [hk]
-        _ = h := by group
-
-theorem mem_fixedPoints_zpowers {Ω : Type*} {σ : Equiv.Perm Ω} {x : Ω} :
-    x ∈ MulAction.fixedPoints (zpowers σ) Ω ↔ σ x = x := by
-  rw [MulAction.mem_fixedPoints]
-  constructor
-  · intro h
-    exact h ⟨σ, mem_zpowers σ⟩
-  · rintro h ⟨g, hg⟩
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-    show (σ ^ k) x = x
-    exact (Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self h k)
-
 theorem card_fixedPoints_add_card_support (σ : Equiv.Perm (Fin n)) :
-    Nat.card (MulAction.fixedPoints (zpowers σ) (Fin n)) + σ.support.card = n := by
+    Nat.card (MulAction.fixedPoints (zpowers σ) (Fin n)) + σ.supportFinset.card = n := by
   classical
   have h1 : Nat.card (MulAction.fixedPoints (zpowers σ) (Fin n)) =
       (Finset.univ.filter fun x => σ x = x).card := by
@@ -92,9 +42,9 @@ theorem card_fixedPoints_add_card_support (σ : Equiv.Perm (Fin n)) :
     exact Equiv.subtypeEquivRight fun x => by
       rw [mem_fixedPoints_zpowers]
       simp
-  have h2 : σ.support = Finset.univ.filter fun x => σ x ≠ x := by
+  have h2 : σ.supportFinset = Finset.univ.filter fun x => σ x ≠ x := by
     ext x
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   rw [h1, h2]
   have h3 := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin n))) (fun x => σ x = x)
@@ -209,8 +159,8 @@ theorem false_of_two_commuting_involutions {Y : Type*} [Group Y] [Finite Y]
   have hP := hx2.to_sup_of_normal_right' hy2 hN
   obtain ⟨R, hR⟩ := hP.exists_le_sylow
   have : IsCyclic (R : Subgroup Y) := hcyc R
-  have hxR : x ∈ (R : Subgroup Y) := hR (mem_sup_left (mem_zpowers x))
-  have hyR : y ∈ (R : Subgroup Y) := hR (mem_sup_right (mem_zpowers y))
+  have hxR : x ∈ (R : Subgroup Y) := hR (Subgroup.mem_sup_left (mem_zpowers x))
+  have hyR : y ∈ (R : Subgroup Y) := hR (Subgroup.mem_sup_right (mem_zpowers y))
   have : Fintype (R : Subgroup Y) := Fintype.ofFinite _
   have hle := IsCyclic.card_pow_eq_one_le (α := (R : Subgroup Y)) (n := 2) (by norm_num)
   have h3 : ({1, ⟨x, hxR⟩, ⟨y, hyR⟩} : Finset (R : Subgroup Y)) ⊆
@@ -265,11 +215,11 @@ theorem false_of_support_ge_four {G : Type} [Group G] [Finite G] {n : ℕ} {L : 
       normalizer ((zpowers σ : Subgroup (Equiv.Perm (Fin n))) : Set (Equiv.Perm (Fin n))))
     (hL'pN : IsPComponent 2 ((L.map e'.toMonoidHom).subgroupOf
       (normalizer ((zpowers σ : Subgroup (Equiv.Perm (Fin n))) : Set (Equiv.Perm (Fin n))))))
-    (hP2 : IsPGroup 2 (zpowers σ)) (h4 : 4 ≤ σ.support.card) : False := by
+    (hP2 : IsPGroup 2 (zpowers σ)) (h4 : 4 ≤ σ.supportFinset.card) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ : σ.support.Nonempty := Finset.card_pos.mp (by omega)
-  have h3 : 2 < (σ.support.erase a).card := by rw [Finset.card_erase_of_mem ha]; omega
+  obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
+  have h3 : 2 < (σ.supportFinset.erase a).card := by rw [Finset.card_erase_of_mem ha]; omega
   obtain ⟨b, c, d, hb, hc, hd, hbc, hbd, hcd⟩ := Finset.two_lt_card_iff.mp h3
   rw [Finset.mem_erase] at hb hc hd
   have hfix : ∀ l ∈ L, ∀ z, σ z ≠ z → e' l z = z := by
@@ -292,8 +242,8 @@ theorem false_of_support_ge_four {G : Type} [Group G] [Finite G] {n : ℕ} {L : 
     have h1 : x * e' l = e' l * x := hdis.commute
     apply e'.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, h1]
-  have hne : ∀ w ∈ σ.support, ∀ z, σ z = z → z ≠ w := fun w hw z hz h =>
-    (Equiv.Perm.mem_support.mp hw) (h ▸ hz)
+  have hne : ∀ w ∈ σ.supportFinset, ∀ z, σ z = z → z ≠ w := fun w hw z hz h =>
+    (Equiv.Perm.mem_supportFinset_iff.mp hw) (h ▸ hz)
   have hxz : ∀ z, σ z = z → (Equiv.swap a b * Equiv.swap c d) z = z := by
     intro z hz
     rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (hne c hc.2 z hz) (hne d hd.2 z hz),

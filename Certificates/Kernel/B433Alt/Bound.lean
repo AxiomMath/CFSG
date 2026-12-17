@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.B433Alt.CoverY
 public import Certificates.Kernel.B433Alt.StFold
 public import CFSG.Certificates.Kernel.TwistDce.Cover
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 set_option maxRecDepth 100000
 
@@ -53,7 +54,7 @@ theorem hsw : psi (evalWord (yGen 4 3 2) swSpider) = 1 := by
 
 theorem wVal_xG (w : ℕ) : wVal xG w = psiG hsw (wVal (yGen 4 3 2) w) := by
   unfold wVal
-  rw [evalWord_map_hom]
+  rw [CFSG.KC.B433Alt.omS_map_evalWord]
   rfl
 
 theorem facts : ∃ X : ℕ → Ghat hsw, X 0 = 1 ∧ ∀ r < 5965,
@@ -190,8 +191,8 @@ theorem entry_spec {j e : ℕ} (h : entryOK CFSG.KD.B4A.RD CFSG.KD.B4AN.LIVE j e
     isFact (dKind (CFSG.KD.B4A.RD e)) = true ∧ dN1 (CFSG.KD.B4A.RD e) = j ∧
       0 < CFSG.KD.B4AN.LIVE &&& (1 <<< dN2 (CFSG.KD.B4A.RD e)) := by
   unfold entryOK at h
-  rw [sB_eq] at h
-  simp only [andB_iff] at h
+  rw [CFSG.KC.B4A.ar_sB] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.blt_eq.mp h.2.2⟩
 
 theorem T_le : Y442Tw.lsub CertificateChecks.KernelY442.yL ≤ T432 := by

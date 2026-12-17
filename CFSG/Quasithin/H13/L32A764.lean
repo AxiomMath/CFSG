@@ -115,7 +115,7 @@ theorem mem_sup_u0_of_comm_mem (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63
     have h2 : (⟨k, hk⟩ : ↥(kz T V)) ∈ π.ker := h1
     rw [hπk, Subgroup.mem_subgroupOf] at h2
     have hkQ : k ∈ pCoreOf 2 (hz T V) :=
-      A4.pCoreOf_le_of_subnormal 2 (A4.subnormal_of_normal (oTwoUpper_le _)
+      A4.pCoreOf_le_of_subnormal 2 (A3.subnormal_of_normal (oTwoUpper_le _)
         ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le _)).mpr
           (le_normalizer_oTwoUpper _))) h2
     exact hsQ (mul_mem hkQ hq)

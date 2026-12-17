@@ -15,8 +15,6 @@ variable {n : ℕ}
 @[expose] def RepW (n : ℕ) (w : List (Array ℕ)) (g : Equiv.Perm (Fin n)) : Prop :=
   ∀ x : Fin n, evR w x = g x
 
-theorem evR_cons (t : Array ℕ) (w : List (Array ℕ)) (p : ℕ) : evR (t :: w) p = evR w t[p]! := rfl
-
 theorem evR_append (w₁ w₂ : List (Array ℕ)) (p : ℕ) : evR (w₁ ++ w₂) p = evR w₂ (evR w₁ p) := by
   simp [evR, List.foldl_append]
 
@@ -25,7 +23,7 @@ theorem repW_nil : RepW n [] (1 : Equiv.Perm (Fin n)) := fun _ => rfl
 theorem RepW.cons {t : Array ℕ} {w : List (Array ℕ)} {g h : Equiv.Perm (Fin n)}
     (ht : Rep n t h) (hw : RepW n w g) : RepW n (t :: w) (g * h) := by
   intro x
-  rw [evR_cons, ht x, hw (h x), Equiv.Perm.mul_apply]
+  rw [KS.Raw.Dec.evR_cons, ht x, hw (h x), Equiv.Perm.mul_apply]
 
 theorem RepW.append {w₁ w₂ : List (Array ℕ)} {g₁ g₂ : Equiv.Perm (Fin n)} (h₁ : RepW n w₁ g₁)
     (h₂ : RepW n w₂ g₂) : RepW n (w₁ ++ w₂) (g₂ * g₁) := by

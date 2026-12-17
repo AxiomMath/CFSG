@@ -13,7 +13,6 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgOrthogonal
 import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 import CFSG.RankThree.PartOne.KC.OrthogonalLocalComponents
 import CFSG.RankThree.PartOne.S11d.LieCentralizerOrth
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure
@@ -67,7 +66,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918C6
@@ -114,7 +112,6 @@ import CFSG.Quasithin.Vol2.Ch11SecSI3
 import CFSG.Quasithin.Vol2.Ch11SecSObl
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -177,7 +174,7 @@ theorem jcoreOm_dichotomy {n p : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2
       ← map_mul, ← map_mul, hσinj.eq_iff]
   have hJ' : CFSG.Open.IsComponentOf (J.map (ρ.comp σ'))
       (centralizerImage (quadPlus n F) (σ' u).1) := by
-    have h := CFSG.CGT.Foote82.isComponentOf_map_of_injective (ρ.comp σ') hθinj
+    have h := TableCRes.isComponentOf_map_injective (ρ.comp σ') hθinj
       (isComponentOf_iff_open.mp hJ)
     rwa [← Subgroup.map_map (Subgroup.centralizer ({u} : Set _)) ρ σ', hcent,
       CFSG.RankThree.PartOne.map_centralizer_eq_centralizerImage] at h

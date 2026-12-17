@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,18 +17,6 @@ section Field2
 
 variable {F : Type} [Field F] [Fintype F]
 
-theorem eq_zero_or_one_of_card_two (hF : Fintype.card F = 2) (x : F) : x = 0 ∨ x = 1 := by
-  classical
-  by_contra h
-  push Not at h
-  obtain ⟨hx0, hx1⟩ := h
-  have h3 : ({0, 1, x} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hx1.symm]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, hx0.symm⟩
-  have := Finset.card_le_univ ({0, 1, x} : Finset F)
-  omega
-
 theorem schur_vec (hF : Fintype.card F = 2) (Φ : (Fin 3 → F) →+ (Fin 3 → F))
     (hΦ : ∀ g : SpecialLinearGroup (Fin 3) F, ∀ x : Fin 3 → F,
       Φ ((g : Matrix (Fin 3) (Fin 3) F).mulVec x) = (g : Matrix (Fin 3) (Fin 3) F).mulVec (Φ x)) :
@@ -35,7 +26,7 @@ theorem schur_vec (hF : Fintype.card F = 2) (Φ : (Fin 3 → F) →+ (Fin 3 → 
     { toFun := Φ
       map_add' := Φ.map_add
       map_smul' := fun r x => by
-        rcases eq_zero_or_one_of_card_two hF r with rfl | rfl
+        rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF r with rfl | rfl
         · simp
         · simp }
   have hMx : ∀ x, (LinearMap.toMatrix' Φl).mulVec x = Φ x := fun x => LinearMap.toMatrix'_mulVec Φl x
@@ -90,9 +81,6 @@ theorem block_structure (hF : Fintype.card F = 2) {k : ℕ}
   exact Finset.sum_congr rfl (fun j _ => hc i j (x j))
 
 set_option maxRecDepth 4000 in
-theorem zmod2_pow_six : ∀ φ : Matrix (Fin 2) (Fin 2) (ZMod 2), φ.det ≠ 0 → φ ^ 6 = 1 := by decide
-
-set_option maxRecDepth 4000 in
 theorem zmod2_pow_three : ∀ φ : Matrix (Fin 2) (Fin 2) (ZMod 2), φ ^ 3 = 1 →
     φ = 1 ∨ ∀ w : Fin 2 → ZMod 2, φ.mulVec w = w → w = 0 := by decide
 
@@ -130,7 +118,7 @@ theorem mat2_odd_pow (hF : Fintype.card F = 2) {m : ℕ} (hm : Odd m) (φ : Matr
     have hψ : ψ.mulVec (e ∘ w) = e ∘ w := by
       funext i
       have := RingHom.map_mulVec (e : F →+* ZMod 2) φ w i
-      simp only [RingEquiv.coe_toRingHom] at this
+      simp only [RingHom.coe_coe] at this
       show (φ.map e).mulVec (e ∘ w) i = (e ∘ w) i
       rw [← this, hw]
       rfl
@@ -195,7 +183,7 @@ theorem fixed_or_id (hF : Fintype.card F = 2) {k : ℕ} (hk : k = 1 ∨ k = 2) {
       have hi : i = 0 := Subsingleton.elim _ _
       have hj : j = 0 := Subsingleton.elim _ _
       subst hi hj
-      rcases eq_zero_or_one_of_card_two hF (φ 0 0) with h0 | h0
+      rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF (φ 0 0) with h0 | h0
       · exfalso
         apply hdet
         rw [Matrix.det_unique]

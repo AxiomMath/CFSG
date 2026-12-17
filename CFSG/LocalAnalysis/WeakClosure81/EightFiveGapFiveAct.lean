@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitAct
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapLemmaR
 public import CFSG.LocalAnalysis.WeakClosure81.SymSixSpFour
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermAut
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -78,13 +79,13 @@ theorem gap5_exists_action {V H T U : Subgroup G} (hD : DispatchHyp V H T U) {X 
   have hUea : IsElemAbelian 2 U := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact isElemAbelian_conjSubgroup' h83.elemAbelian g
+    exact Quasithin.conjSubgroup_isElemAbelian h83.elemAbelian g
   have hUV : Nat.card ↥U = Nat.card ↥V := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact CFSG.Quasithin.E3.card_conjSubgroup V g
+    exact S153E.card_conjSubgroup153 V g
   have hVp : IsPGroup 2 ↥V :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian h83.elemAbelian
+    G92.isPGroup_two_of_elem h83.elemAbelian
   have hVpow : Nat.card ↥V = 2 ^ rk ↥V := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hVp
     unfold rk
@@ -193,26 +194,6 @@ theorem gap5_exists_action {V H T U : Subgroup G} (hD : DispatchHyp V H T U) {X 
     · intro hk
       exact Subgroup.mem_map.2 ⟨k, Subgroup.mem_subgroupOf.2 hk, rfl⟩
 
-theorem gap5_commutator_mem {V H T : Subgroup G} (h83 : Hyp83 V H T) {h : G} (hh : h ∈ H) {c : G}
-    (hc : c ∈ conjSubgroup V h) {e : G} (he : e ∈ eSub V H T) :
-    e * c * e⁻¹ * c⁻¹ ∈ eSub V H T ∧ e * c * e⁻¹ * c⁻¹ ∈ conjSubgroup V h := by
-  have heC : e ∈ Subgroup.centralizer (eSub V H T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact congrArg Subtype.val (h83.isMulCommutative_eSub.is_comm.comm ⟨a, ha⟩ ⟨e, he⟩)
-  have hN : e ∈ Subgroup.normalizer (conjSubgroup V h : Set G) :=
-    h83.mem_normalizer_conjSubgroup_of_mem_centralizer hh heC
-  have h1 : e * c * e⁻¹ ∈ conjSubgroup V h := (Subgroup.mem_normalizer_iff.1 hN c).1 hc
-  have hcH : c ∈ H := by
-    have h2 : h * c * h⁻¹ ∈ V := mem_conjSubgroup_iff.1 hc
-    have h3 : h⁻¹ * (h * c * h⁻¹) * h ∈ H :=
-      H.mul_mem (H.mul_mem (H.inv_mem hh) (h83.le_H h2)) hh
-    rwa [show h⁻¹ * (h * c * h⁻¹) * h = c by group] at h3
-  have hE := (Subgroup.normal_subgroupOf_iff h83.eSub_le_H).mp h83.eSub_subgroupOf_normal
-  have h4 : c * e⁻¹ * c⁻¹ ∈ eSub V H T := hE e⁻¹ c ((eSub V H T).inv_mem he) hcH
-  refine ⟨?_, (conjSubgroup V h).mul_mem h1 ((conjSubgroup V h).inv_mem hc)⟩
-  simpa [mul_assoc] using (eSub V H T).mul_mem he h4
-
 theorem gap5_exists_fixed_point {V H T U : Subgroup G} (hD : DispatchHyp V H T U) {h : G}
     (hh : h ∈ H) {c : G} (hc : c ∈ conjSubgroup V h)
     (hcE : c ∉ Subgroup.centralizer (eSub V H T : Set G)) {u : G} (hu : u ∈ U)
@@ -230,10 +211,10 @@ theorem gap5_exists_fixed_point {V H T U : Subgroup G} (hD : DispatchHyp V H T U
   set d : G := e * c * e⁻¹ * c⁻¹ with hd
   have hdE : d ∈ eSub V H T := by
     rw [hd]
-    exact (gap5_commutator_mem h83 hh hc he).1
+    exact (w85g_gap5_commutator_mem h83 hh hc he).1
   have hdV : d ∈ conjSubgroup V h := by
     rw [hd]
-    exact (gap5_commutator_mem h83 hh hc he).2
+    exact (w85g_gap5_commutator_mem h83 hh hc he).2
   have hd1 : d ≠ 1 := by
     rw [hd]
     intro h1
@@ -251,10 +232,10 @@ theorem gap5_exists_fixed_point {V H T U : Subgroup G} (hD : DispatchHyp V H T U
   set d' : G := e' * c * e'⁻¹ * c⁻¹ with hd'
   have hd'E : d' ∈ eSub V H T := by
     rw [hd']
-    exact (gap5_commutator_mem h83 hh hc he'E).1
+    exact (w85g_gap5_commutator_mem h83 hh hc he'E).1
   have hd'V : d' ∈ conjSubgroup V h := by
     rw [hd']
-    exact (gap5_commutator_mem h83 hh hc he'E).2
+    exact (w85g_gap5_commutator_mem h83 hh hc he'E).2
   set z : G := u * c * u⁻¹ * c⁻¹ with hz
   have hzC : z ∈ Subgroup.centralizer (eSub V H T : Set G) := by
     rw [hz]
@@ -268,7 +249,7 @@ theorem gap5_exists_fixed_point {V H T U : Subgroup G} (hD : DispatchHyp V H T U
   have hUea : IsElemAbelian 2 U := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact isElemAbelian_conjSubgroup' h83.elemAbelian g
+    exact Quasithin.conjSubgroup_isElemAbelian h83.elemAbelian g
   have huu : u * u = 1 := by
     have h := hUea.2 u hu
     rwa [pow_two] at h
@@ -327,7 +308,7 @@ theorem gap5_normalizes_of_comm {V H T U : Subgroup G} (hD : DispatchHyp V H T U
     ⟨hpE, Subgroup.mem_centralizer_iff.2 fun x hx => by rw [Set.mem_singleton_iff.1 hx]; exact hup⟩
   rw [← hD.cent_eq u hu hu1] at hpC
   intro u' hu'
-  exact mem_normalizer_of_commute_ne_one (isTI_conjSubgroup_quasithin h83.isTI h) hpW hp1
+  exact mem_normalizer_of_commute_ne_one (isTI_conj h83.isTI h) hpW hp1
     (Subgroup.mem_centralizer_iff.1 hpC.2 u' hu')
 
 theorem gap5_dichotomy_X {V H T U : Subgroup G} (hD : DispatchHyp V H T U) {X : Type}
@@ -414,11 +395,11 @@ theorem gap5_U_facts {V H T U : Subgroup G} (hD : DispatchHyp V H T U) :
   have hUea : IsElemAbelian 2 U := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact isElemAbelian_conjSubgroup' h83.elemAbelian g
+    exact Quasithin.conjSubgroup_isElemAbelian h83.elemAbelian g
   have hUcard : Nat.card ↥U = Nat.card ↥V := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact CFSG.Quasithin.E3.card_conjSubgroup V g
+    exact S153E.card_conjSubgroup153 V g
   have hU2 : 2 < Nat.card ↥U := by rw [hUcard]; exact hD.hyp7.2.1
   refine ⟨fun u => ?_, ?_⟩
   · have h := hUea.2 u u.2

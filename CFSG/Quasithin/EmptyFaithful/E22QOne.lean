@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBE111Main
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Open CFSG.Quasithin.A1b CFSG.Quasithin.Vol2.Ch11.SecB
   ∃ M N : Subgroup Y, M.Normal ∧ N.Normal ∧ N ≤ M ∧ Group.IsSolvable ↥N ∧
     (∃ k : ℕ, Subgroup.derivedSeries Y k ≤ M) ∧
     ∀ N' : Subgroup Y, N ≤ N' → N' ≤ M → (N'.subgroupOf M).Normal → N' = N ∨ N' = M
-
-theorem solvable_of_le_solvable {Y : Type} [Group Y] {X N : Subgroup Y} (hXN : X ≤ N)
-    (hN : Group.IsSolvable ↥N) : Group.IsSolvable ↥X :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hXN)
-    (Subgroup.inclusion_injective hXN)
 
 theorem solvable_of_inf_eq_bot {Y : Type} [Group Y] {X M : Subgroup Y} {k : ℕ}
     (hk : Subgroup.derivedSeries Y k ≤ M) (hXM : X ⊓ M = ⊥) : Group.IsSolvable ↥X := by
@@ -48,7 +44,7 @@ theorem SolvSimpSolv.isSimpleGroup {Y : Type} [Group Y] [Finite Y] (h : SolvSimp
     rcases hmin (X ⊓ N) inferInstance inf_le_left with h1 | h1
     · exact h1
     · exfalso
-      exact hXns (solvable_of_le_solvable (inf_eq_left.mp h1) hNs)
+      exact hXns (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le (inf_eq_left.mp h1) hNs)
   have hXM : X ≤ M := by
     rcases hmin (X ⊓ M) inferInstance inf_le_left with h1 | h1
     · exact absurd (solvable_of_inf_eq_bot hk h1) hXns

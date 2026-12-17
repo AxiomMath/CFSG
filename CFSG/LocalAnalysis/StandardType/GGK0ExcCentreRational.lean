@@ -16,13 +16,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem lk0xpa2b_rootChar_zsmul {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (n : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (n • v) = rootChar a v ^ n := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_mul, mul_comm]
-
 private theorem lk0xpa2b_node_eq
     {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
     {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
@@ -88,7 +81,7 @@ private theorem lk0xpa2b_node_eq
           = (((ρ.zeta ^ (2 ^ lab.n)) ^ (t i).val))⁻¹ := by rw [← pow_mul, mul_comm, pow_mul]
         _ = (((ρ.zeta⁻¹) ^ (t i).val))⁻¹ := by rw [hzq]
         _ = ρ.zeta ^ (t i).val := by rw [inv_pow, inv_inv]
-    rw [heps, lk0xpa2b_rootChar_zsmul, zpow_neg_one] at hchar
+    rw [heps, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one] at hchar
     have hu : rootChar (ρ.torusStep b) (ρ.nodeMap (Pi.single (ρ.row.nodePerm i) 1)) =
         (((ρ.zeta ^ (t i).val) ^ (2 ^ lab.n)))⁻¹ := (inv_eq_iff_eq_inv).mp hchar
     rw [hu, hrhs, hbnode]
@@ -136,7 +129,7 @@ private theorem lk0xpa2b_rootChar_all_eq
       (fun x hx => by obtain ⟨j, rfl⟩ := hx; exact hnode j)
       (by rw [rootChar_zero, rootChar_zero])
       (fun x y _ _ ihx ihy => by rw [rootChar_add, rootChar_add, ihx, ihy])
-      (fun c x _ ih => by rw [lk0xpa2b_rootChar_zsmul, lk0xpa2b_rootChar_zsmul, ih])
+      (fun c x _ ih => by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ih])
       hv
   intro v
   exact hmem v (by rw [hspanN]; trivial)

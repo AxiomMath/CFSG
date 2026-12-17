@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G10Clifford
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,25 +15,6 @@ namespace G11
 
 @[expose] def fixIn (X : Subgroup (GLV V)) (w : V) : Subgroup (GLV V) :=
   X ⊓ MulAction.stabilizer (GLV V) w
-
-theorem sup_eq_of_relIndex_two {G : Type*} [Group G] {K K' X : Subgroup G} (hK : K ≤ X)
-    (hK' : K' ≤ X) (h : K.relIndex X = 2) (h' : K'.relIndex X = 2) (hne : K ≠ K') :
-    K ⊔ K' = X := by
-  have hM : K ⊔ K' ≤ X := sup_le hK hK'
-  have h1 := Subgroup.relIndex_mul_relIndex K (K ⊔ K') X le_sup_left hM
-  have h2 := Subgroup.relIndex_mul_relIndex K' (K ⊔ K') X le_sup_right hM
-  rw [h] at h1
-  rw [h'] at h2
-  have hdvd : (K ⊔ K').relIndex X ∣ 2 := ⟨K.relIndex (K ⊔ K'), by rw [← h1, mul_comm]⟩
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h3 | h3
-  · exact le_antisymm hM (Subgroup.relIndex_eq_one.1 h3)
-  · exfalso
-    rw [h3] at h1 h2
-    have e1 : K.relIndex (K ⊔ K') = 1 := by omega
-    have e2 : K'.relIndex (K ⊔ K') = 1 := by omega
-    have l1 : K ⊔ K' ≤ K := Subgroup.relIndex_eq_one.1 e1
-    have l2 : K ⊔ K' ≤ K' := Subgroup.relIndex_eq_one.1 e2
-    exact hne (le_antisymm (le_sup_left.trans l2) (le_sup_right.trans l1))
 
 end G11
 
@@ -255,7 +237,7 @@ theorem g10_12 (h11 : G1011Concl Γ v₁ X L) : G1012Concl Γ v₁ W X L := by
       (fun hs => hw'v (Submodule.span_mono (Set.singleton_subset_iff.2 (Set.mem_insert _ _)) hs))
     have hle1 : fixIn X w ≤ X := fun x hx => hx.1
     have hle2 : fixIn X w' ≤ X := fun x hx => hx.1
-    have hsup := sup_eq_of_relIndex_two hle1 hle2 h1 h2 hne
+    have hsup := wrSect_sup_eq hle1 hle2 h1 h2 hne
     apply hNneX
     refine le_antisymm hNle ?_
     calc X = fixIn X w ⊔ fixIn X w' := hsup.symm

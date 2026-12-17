@@ -14,19 +14,6 @@ open scoped IsMulCommutative Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq {h : G} {X : Subgroup G} (hX : B6.conjSub h X = X) :
-    h ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : h * x * h⁻¹ ∈ B6.conjSub h X := by rw [B6.mem_conjSub]; simpa [mul_assoc] using hx
-    rwa [hX] at this
-  · intro hx
-    rw [← hX, B6.mem_conjSub] at hx
-    simpa [mul_assoc] using hx
-
 abbrev Yof (X : Subgroup G) : Subgroup G := oTwoUpper (Subgroup.centralizer (X : Set G))
 
 theorem conjSub_Yof (h : G) (X : Subgroup G) : B6.conjSub h (Yof X) = Yof (B6.conjSub h X) := by
@@ -178,7 +165,7 @@ theorem CE_le_NW : Subgroup.centralizer (E : Set G) ≤ Subgroup.normalizer (hg.
   have hV : B6.conjSub k (Yof V) = Yof V := by
     have := hY 1 (Subgroup.one_mem _)
     rwa [B6.conjSub_one] at this
-  apply mem_normalizer_of_conjSub_eq
+  apply s151t_mem_normalizer_of_conjSub
   rw [W, map_inf, map_inf, hV, hY g hgE, hY (g * g) hggE]
 
 theorem W_le_CE : hg.W ≤ Subgroup.centralizer (E : Set G) :=
@@ -198,7 +185,7 @@ theorem W_eq_bot (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V) : hg.W = ⊥ := by
     refine ⟨fun a ha b => ?_⟩
     rw [Subgroup.mem_subgroupOf] at ha ⊢
     exact (Subgroup.mem_normalizer_iff.1 (hg.CE_le_NW b.2) a).1 ha
-  have hchar : QuasithinUnique.CharTwo hg.W := CT.CharTwo.of_normal c.charTwo_CE hWK hnorm
+  have hchar : QuasithinUnique.CharTwo hg.W := QuasithinUnique.CharTwo.of_normal c.charTwo_CE hWK hnorm
   have hO2 : pCoreOf 2 hg.W ≠ ⊥ := by
     intro h0
     apply hne

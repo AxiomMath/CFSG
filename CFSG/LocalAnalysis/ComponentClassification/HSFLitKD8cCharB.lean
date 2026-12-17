@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cCharA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -83,7 +84,7 @@ include W in
 theorem R1_char {y : X} (hy : y ∈ normalizer (T.P : Set X)) : y ∈ K.NR := by
   classical
   set A := K.R1.map (MulAut.conj y).toMonoidHom with hA
-  suffices hAR : A = K.R1 from Sec7.mem_normalizer_of_map_eq hAR
+  suffices hAR : A = K.R1 from mem_normalizer_of_map_conj_eq_self hAR
   by_contra hne
   have hAP : A ≤ T.P := by
     rintro _ ⟨r, hr, rfl⟩
@@ -97,7 +98,7 @@ theorem R1_char {y : X} (hy : y ∈ normalizer (T.P : Set X)) : y ∈ K.NR := by
     convert this using 1
     group
   have hnle : ¬ A ≤ K.R1 := fun h => hne (eq_of_le_of_card_ge h (by rw [hAcard, K.card_R1]))
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨c, hc⟩ := (W.cases4 (hAP haA)).resolve_left haR
   have hBM : ((A ⊓ K.R1 : Subgroup X) : Set X) ⊆ W.Mc c := fun b hb =>
     W.mem_Mc hb.2 ((T.comm_coset_iff hb.2 (W.cX_mem c) hc).mp (hAab b hb.1 a haA))
@@ -145,7 +146,7 @@ theorem maximal_X {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hle : T.P ≤ Q) : Q = T
     have hnil : Group.IsNilpotent Q := hQ.isNilpotent
     have hlt : I < normalizer (I : Set Q) :=
       Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-    obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨x, x.2, ?_, fun h => hxI h⟩
     have hxsub : x ∈ (normalizer (T.P : Set X)).subgroupOf Q := by
       rw [subgroupOf_normalizer_eq hle]
@@ -153,7 +154,7 @@ theorem maximal_X {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hle : T.P ≤ Q) : Q = T
     exact mem_subgroupOf.mp hxsub
   have hmax := T.maximal (T.P ⊔ zpowers g) (hQ.to_le (sup_le hle (zpowers_le.mpr hgQ)))
     le_sup_left (sup_le T.le_NR (zpowers_le.mpr (W.R1_char hgN)))
-  exact hgP (hmax ▸ mem_sup_right (mem_zpowers g))
+  exact hgP (hmax ▸ Subgroup.mem_sup_right (mem_zpowers g))
 
 include W in
 @[expose] noncomputable def sylow : Sylow 2 X where

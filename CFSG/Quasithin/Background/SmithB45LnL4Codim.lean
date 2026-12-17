@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45LnL4Mod
 public import CFSG.Quasithin.Background.SmithB45LnL4Dim
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -256,7 +257,7 @@ theorem false_of_rep14 (hHyp : B4Hyp G L) (hZ : Subgroup.center ↥L = ⊥)
     intro r n h1 h2 h3
     have := Nat.pow_le_pow_left h2 2
     omega
-  obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq S h2S).exists_card_eq
   by_cases hk0 : k = 0
   · subst hk0
     have hAL : ¬ A ≤ L := by
@@ -289,7 +290,7 @@ theorem false_of_rep14 (hHyp : B4Hyp G L) (hZ : Subgroup.center ↥L = ⊥)
     have hA4 : Nat.card A ≤ 4 := by rw [hk] at hcardA; omega
     exact hcontra (pow_le_index14_inv hβ (h2S b hbS) hb1' hbS) hA4 (by norm_num)
   have hk2 : 2 ≤ k := by omega
-  obtain ⟨h, hh⟩ := exists_conj_le_U4 (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S)
+  obtain ⟨h, hh⟩ := exists_conj_le_U4 (isPGroup_two_of_forall_sq S h2S)
   set T := codesOf S h with hTdef
   have hT : IsCodeGroup T := isCodeGroup_codesOf hcS h2S
   have hTc : T.card = 2 ^ k := by rw [card_codesOf hh, hk]

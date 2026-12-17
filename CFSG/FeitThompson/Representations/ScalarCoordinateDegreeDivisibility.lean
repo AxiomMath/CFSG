@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
 import CFSG.FeitThompson.OddOrder.ScalarLinesCoordinateEmbedding
 import Mathlib.Data.ZMod.Units
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -159,7 +160,7 @@ def base : Subgroup S.grp := (SemidirectProduct.inl : Multiplicative V →* S.gr
 
 theorem inl_mem_base (x : Multiplicative V) : (inl x : S.grp) ∈ S.base := ⟨x, rfl⟩
 
-instance base_normal : (S.base).Normal := range_inl_normal
+instance base_normal : (S.base).Normal := CFSG.instNormalRangeInl
 
 instance base_isMulCommutative : IsMulCommutative (S.base) := by
   refine ⟨⟨?_⟩⟩
@@ -392,5 +393,26 @@ theorem exists_degree_dvd [Finite U] {a : ℕ} (ha : ∀ i, (S.lineCentralizer i
     exact hdvd1.trans (Dvd.intro_left e rfl)
 
 end ScalarCoordinateSystem
+
+end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open Module
+open SemidirectProduct
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {p : ℕ} {q : ℕ} [Fact p.Prime] {V : Type*} {U : Type*} [AddCommGroup V] [Module (ZMod p) V] [Group U] (S : ScalarCoordinateSystem p q V U)
+
+public theorem _root_.CFSG.FeitThompson.ScalarCoordinateSystem.base_eq_range_inl : S.base = (inl : Multiplicative V →* S.grp).range := by
+  refine le_antisymm (fun x hx => ?_) ?_
+  · obtain ⟨y, hy⟩ := S.baseEquiv.surjective ⟨x, hx⟩
+    refine ⟨y, ?_⟩
+    have h1 : ((S.baseEquiv y : S.base) : S.grp) = x := congrArg Subtype.val hy
+    rw [S.baseEquiv_apply, S.coe_baseHom_apply] at h1
+    exact h1
+  · rintro x ⟨y, rfl⟩
+    exact S.inl_mem_base y
 
 end CFSG.FeitThompson

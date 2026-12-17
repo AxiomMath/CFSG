@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSInsp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -240,7 +242,7 @@ theorem sigGen148_of_in {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X 
     (hP9 : Nat.card P = 9) : SigGen148 X P := by
   rw [sigGen148_iff]
   intro K Q D hK hQ hh
-  have hinj := PS.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hPr : P ≤ (MulAut.conj : X →* MulAut X).range := fun α hα => hinn α (hP.2 α hα)
   refine SigGenConcl.of_comap _ hinj hPr hK ?_
   refine h _ _ _ _ (isElemAbelian_comap _ hinj hPr hP) ?_ (hh.comap _ hinj hPr hK hQ)
@@ -255,12 +257,12 @@ theorem threeSolvInv148_of_in {X : Type} [Group X] [Finite X] (hZ : Subgroup.cen
     (h : ThreeSolvIn148 X) {P : Subgroup (MulAut X)} (hP : CFSG.Assembly.IsElemAbelian 3 P)
     (hP9 : Nat.card P = 9) : ThreeSolvInv148 X P := by
   intro V hV3 hVinv
-  have hinj := PS.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hPr : P ≤ (MulAut.conj : X →* MulAut X).range := fun α hα => hinn α (hP.2 α hα)
   refine h (P.comap (MulAut.conj : X →* MulAut X)) V (isElemAbelian_comap _ hinj hPr hP)
     (by rw [card_comap_of_le_range _ hinj hPr, hP9]) hV3 ?_
   intro p hp
-  refine PS.mem_normalizer_of_conj_le fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have := hVinv _ hp v hv
   simpa [MulAut.conj_apply] using this
 

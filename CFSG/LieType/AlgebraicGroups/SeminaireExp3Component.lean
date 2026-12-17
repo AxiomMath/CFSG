@@ -228,12 +228,12 @@ theorem isClosed_identityComponent {K : Subgroup (ZariskiGL ι k)}
     IsClosed (identityComponent K : Set (ZariskiGL ι k)) := by
   have h := SeminaireExp3.isClosed_identityComponent (G := ↥K)
   rw [coe_identityComponent]
-  exact hK.isClosedMap_subtype_val _ h
+  exact hK.isClosedMap_subtypeVal _ h
 
 theorem isIrreducible_identityComponent (K : Subgroup (ZariskiGL ι k)) :
     IsIrreducible (identityComponent K : Set (ZariskiGL ι k)) := by
   rw [coe_identityComponent]
-  exact SeminaireExp3.isIrreducible_identityComponent.image _ continuous_subtype_val.continuousOn
+  exact SeminaireExp3.isIrreducible_identityComponent.image _ continuous_subtypeVal.continuousOn
 
 instance identityComponent_normal (K : Subgroup (ZariskiGL ι k)) :
     ((identityComponent K).subgroupOf K).Normal := by
@@ -250,7 +250,7 @@ theorem identityComponent_le_of_isClosed {K L : Subgroup (ZariskiGL ι k)}
     identityComponent K ≤ L := by
   have hcl : IsClosed ((L.subgroupOf K : Subgroup K) : Set K) := by
     rw [Subgroup.coe_subgroupOf]
-    exact hL.preimage continuous_subtype_val
+    exact hL.preimage continuous_subtypeVal
   have h := SeminaireExp3.identityComponent_le_of_isClosed (L.subgroupOf K) hcl
   rintro _ ⟨x, hx, rfl⟩
   exact Subgroup.mem_subgroupOf.1 (h hx)

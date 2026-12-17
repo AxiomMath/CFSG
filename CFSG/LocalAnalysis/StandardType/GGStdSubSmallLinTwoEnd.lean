@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallLinTwoTv
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestThreeNorm
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.ZMod.Torsion
 
 public section
 
@@ -107,14 +109,6 @@ theorem exists_zsmul_of_fix (hι : Function.Injective (frameHom ψ A₀ ε hC hC
   rw [← ofAdd_zsmul] at h3
   exact (ofAdd.injective h3).symm
 
-theorem exists_two_ne (hs : 3 ≤ s) (j₀ : Fin s) :
-    ∃ i₁ i₂ : Fin s, i₁ ≠ i₂ ∧ i₁ ≠ j₀ ∧ i₂ ≠ j₀ := by
-  have h1 : 1 < (Finset.univ.erase j₀).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨i₁, hi₁, i₂, hi₂, hne⟩ := Finset.one_lt_card.mp h1
-  exact ⟨i₁, i₂, hne, (Finset.mem_erase.mp hi₁).1, (Finset.mem_erase.mp hi₂).1⟩
-
 variable (hψ : Function.Injective ψ) (hζ : AdjoinRoot.root g ^ 3 = 1)
   (hprim : IsPrimitiveRoot (AdjoinRoot.root g) 3) (hs : 3 ≤ s)
   (hι : Function.Injective (frameHom ψ A₀ ε hC hCp))
@@ -163,7 +157,7 @@ theorem concl_zero_case {β : Fin s → ZMod 3} (hβ : β ≠ 0)
     rcases mul_eq_zero.mp this.symm with h | h
     · exact absurd h hz0
     · exact h
-  obtain ⟨i₁, i₂, h12, hi₁, hi₂⟩ := exists_two_ne hs j₀
+  obtain ⟨i₁, i₂, h12, hi₁, hi₂⟩ := exists_pair_ne_fin hs j₀
   have hUK : ∀ x, rootHom ε φ h12 x ∈ LargeEvenLayer (ggFix (MulAut.conj (ι (ofAdd β)))) := by
     intro x
     rw [hK, rootHom_apply]
@@ -186,7 +180,7 @@ theorem concl_zero_case {β : Fin s → ZMod 3} (hβ : β ≠ 0)
   have h3 : (1 : ZMod 3).val = 1 := rfl
   rw [h1, h2, h3, ZMod.val_zero, pow_one, pow_zero, mul_one]
   intro h
-  exact root_pow_val_ne_one hprim (b := (1 : ZMod 3)) one_ne_zero (by rw [h3, pow_one]; exact h)
+  exact root_pow_val_ne_one hprim (a := (1 : ZMod 3)) one_ne_zero (by rw [h3, pow_one]; exact h)
 
 theorem concl_class_case {β : Fin s → ZMod 3} {c : ZMod 3} (hc : c ≠ 0)
     (hS : (classSet β c).Nonempty)
@@ -230,7 +224,7 @@ theorem concl_class_case {β : Fin s → ZMod 3} {c : ZMod 3} (hc : c ≠ 0)
     have h2 := congrFun hz m
     simp only [Pi.single_eq_same, Pi.smul_apply, zsmul_eq_mul, hz0, zero_mul] at h2
     exact one_ne_zero h2
-  obtain ⟨i₁, i₂, h12, -, -⟩ := exists_two_ne hs (⟨0, by omega⟩ : Fin s)
+  obtain ⟨i₁, i₂, h12, -, -⟩ := exists_pair_ne_fin hs (⟨0, by omega⟩ : Fin s)
   have hUK : ∀ x, rootHom ε φ h12 x ∈ LargeEvenLayer (ggFix (MulAut.conj (ι (ofAdd β)))) := by
     intro x
     rw [hK, rootHom_apply]
@@ -260,18 +254,6 @@ theorem concl_class_case {β : Fin s → ZMod 3} {c : ZMod 3} (hc : c ≠ 0)
   omega
 
 end Concl
-
-theorem fix_conj_eq_centralizer {R : Type*} [Group R] (t : R) :
-    ggFix (MulAut.conj t) = Subgroup.centralizer ({t} : Set R) := by
-  ext x
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * t = t * x * t⁻¹ * t := by rw [h]
-      _ = t * x := by group
-  · intro h
-    rw [← h]
-    group
 
 section Aligned
 
@@ -314,7 +296,7 @@ theorem concl_of_aligned (hψb : Function.Bijective ψ) (hgd : g ∣ cyclotomic 
   have hcomp : IsComponentOf
       (LargeEvenLayer (ggFix (MulAut.conj (frameHom ψ A₀ ε hC hCp (ofAdd β)))))
       (ψ.range ⊓ Subgroup.centralizer {frameHom ψ A₀ ε hC hCp (ofAdd β)}) := by
-    rw [hrange, top_inf_eq, ← fix_conj_eq_centralizer]
+    rw [hrange, top_inf_eq, ← ggFix_conj_eq_centralizer_aux]
     exact hEcomp
   rcases comp_of_aligned_eq (hC := hC) (hCp := hCp) (A₀ := A₀) (by norm_num : 3 ≠ 2) hpK hker hgd
     hal hb1 hcomp with hK | ⟨c, hc, hS, hK⟩

@@ -6,6 +6,8 @@ import CFSG.GroupTheory.PGroup.PrimePartTransport
 import CFSG.GroupTheory.SteinbergCBFTFactorization
 import CFSG.GroupTheory.CommutingConjugatePair
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -252,7 +254,7 @@ private lemma factorization_centralizer_eq {c : Counterexample4 G} {r : ℕ}
     rw [← hcardH, hcard]
   have hfacHCL : (Nat.card ↥H).factorization r = (Nat.card ↥CLbar).factorization r := by
     rw [hcard', Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := r) hker2 hr.1.1 hr2),
       add_zero]
@@ -484,8 +486,8 @@ private lemma exists_perfect_a1 {c : Counterexample4 G} (h : Case811Sylow c) (hK
     have h := hNL_le_ker
     rwa [QuotientGroup.ker_mk'] at h
   have hNL_bot : NL = ⊥ := by
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
-      (H := CFSG.Open.pCore 2 ↥c.L) (K := NL)
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd
+      (A := CFSG.Open.pCore 2 ↥c.L) (N := NL)
       (CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)) (Odd.of_dvd_nat hNodd hNL_dvd)
     rw [inf_eq_right.mpr hNL_le_N] at h
     exact h
@@ -608,8 +610,8 @@ private lemma exists_nonsolvable_a3 {c : Counterexample4 G} (h : Case811Sylow c)
     hKbar_odd Nbar hNbar_le hNbar_normal hNbar_odd
   have hNL_odd : Odd (Nat.card ↥NL) := Odd.of_dvd_nat hNodd hNL_dvd
   have hNL_ker_bot : NL ⊓ π.ker = ⊥ := by
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
-      (H := π.ker) (K := NL) (by
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd
+      (A := π.ker) (N := NL) (by
         rw [QuotientGroup.ker_mk']
         exact CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)) hNL_odd
     rwa [inf_comm] at h
@@ -719,7 +721,7 @@ private lemma factorization_three_centralizer_eq {c : Counterexample4 G} (h : Ca
   obtain ⟨S, hS_eq⟩ := h.sylow.exists_sylow_eq_subgroupOf
   let W : Subgroup ↥c.S.M := T.subgroupOf c.S.M
   have hW3 : IsPGroup 3 W := hT3.comap_subtype (K := c.S.M)
-  obtain ⟨cM, -, hcW⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨cM, -, hcW⟩ := Asc75.exists_conj_le_sylow
     (K := ⊤) S le_top W le_top hW3
   let cG : G := (cM : ↥c.S.M)
   have hcM : cG ∈ c.S.M := cM.2
@@ -881,7 +883,7 @@ private lemma exists_sylow_a2 {c : Counterexample4 G} (h : Case811Sylow c)
       rw [QuotientGroup.ker_mk']
       exact (CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)).to_le inf_le_left
     rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := 3) hker2
           Nat.prime_three (by norm_num)),
@@ -895,7 +897,7 @@ private lemma exists_sylow_a2 {c : Counterexample4 G} (h : Case811Sylow c)
     hQbar_sylow_a2.card_eq
   have hQbar_fac : (Nat.card ↥Qbar).factorization 3 =
       (Nat.card ↥CLbar2).factorization 3 := by
-    rw [hQbar_card, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [hQbar_card, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_three, smul_eq_mul, mul_one]
   have hCL2fac : (Nat.card ↥CLbar2).factorization 3 = (Nat.card ↥H2).factorization 3 := by
     have hcard := CFSG.GroupTheory.FT63ChII.card_eq_card_map_mul_card_inf
@@ -909,7 +911,7 @@ private lemma exists_sylow_a2 {c : Counterexample4 G} (h : Case811Sylow c)
     have hcard' : Nat.card ↥H2 = Nat.card ↥CLbar2 * Nat.card ↥(π.ker ⊓ HL2) := by
       rw [← hcardH, hcard]
     rw [hcard', Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := 3) hker2
           Nat.prime_three (by norm_num)),

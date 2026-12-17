@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec1
 public import CFSG.Quasithin.Vol2.Ch8InputsB
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,13 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H.Mathieu CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_of_characteristic {Q C : Subgroup G} (hCQ : C ≤ Q)
-    (hchar : (C.subgroupOf Q).Characteristic) :
-    Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf Q)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at h
 
 theorem normalizer_le_of_isUniqueM {Q C M : Subgroup G} (hQ : IsPGroup 2 Q)
     (huniq : IsUniqueM (Subgroup.normalizer (Q : Set G)) M) (hCQ : C ≤ Q) (hC : C ≠ ⊥)
@@ -32,7 +26,7 @@ theorem normalizer_le_of_isUniqueM {Q C M : Subgroup G} (hQ : IsPGroup 2 Q)
     hC (le_bot_iff.1 (h ▸ hCO))
   obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hO
   have : M' = M :=
-    huniq.2 M' ⟨hM'.1, (normalizer_le_of_characteristic hCQ hchar).trans hM'.2⟩
+    huniq.2 M' ⟨hM'.1, (normalizer_le_normalizer_of_characteristic hCQ hchar).trans hM'.2⟩
   rw [← this]
   exact hM'.2
 
@@ -47,7 +41,7 @@ theorem setting811_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have : IsSimpleGroup G := hfsu.simple
   obtain ⟨-, hN⟩ := hmod G T L I hfsu
   have hTL := le_normalizer_of_cocodeRow h711 hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hM : fsuM T L = Subgroup.normalizer (L : Set G) := by
     change Subgroup.normalizer (fsuL0 T L : Set G) = _
     rw [hL0]
@@ -112,7 +106,7 @@ theorem stmt8_1_1_of
     (huniq : Input7_0_2_unique) : Stmt8_1_1 := by
   intro G _ _ T L I hyp _ _ hrow hV x hx
   have hTL := le_normalizer_of_cocodeRow h711 hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hrow' : MathieuCocode22 (autI hV (fsuL0 T L)) ⊤ ⊥ ∨
       MathieuCocode23 (autI hV (fsuL0 T L)) ⊤ ⊥ ∨ MathieuCocode24 (autI hV (fsuL0 T L)) ⊤ ⊥ :=
     hrow

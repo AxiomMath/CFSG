@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35B5Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChSyl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,38 +26,6 @@ namespace S35.B5
 open S35.Std
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj {Y : Subgroup G} {x : G} (h1 : ∀ y ∈ Y, x * y * x⁻¹ ∈ Y)
-    (h2 : ∀ y ∈ Y, x⁻¹ * y * x ∈ Y) : x ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  simpa [mul_assoc] using h2 _ hy
-
-omit [Finite G] in
-theorem le_normalizer_of_forall_conj {W Y : Subgroup G}
-    (h : ∀ w ∈ W, ∀ y ∈ Y, w * y * w⁻¹ ∈ Y) : W ≤ Subgroup.normalizer (Y : Set G) := fun w hw =>
-  mem_normalizer_of_conj (h w hw) (fun y hy => by simpa using h w⁻¹ (W.inv_mem hw) y hy)
-
-omit [Finite G] in
-theorem conj_mem_sup_of_mem_normalizer {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G))
-    {y : G} (hy : y ∈ A ⊔ B) : x * y * x⁻¹ ∈ A ⊔ B := by
-  have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
-      (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb))
-  simpa using h hy
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj (fun y hy => conj_mem_sup_of_mem_normalizer hA hB hy)
-    (fun y hy => ?_)
-  have hA' : x⁻¹ ∈ Subgroup.normalizer (A : Set G) := Subgroup.inv_mem _ hA
-  have hB' : x⁻¹ ∈ Subgroup.normalizer (B : Set G) := Subgroup.inv_mem _ hB
-  simpa using conj_mem_sup_of_mem_normalizer hA' hB' hy
 
 theorem Y_le_Kb (hS : Sit H M S) {β l δ l0 γ : Geo H M} (hcfg : Cfg H M β l δ l0 γ)
     (hcomm : ⁅Vn δ, Vn γ⁆ = ⊥) : Yg β δ γ ≤ Kb δ := by
@@ -80,7 +52,7 @@ omit [Finite G] in
 theorem Wb_le_normalizer_of_le_Kb (h15c : Claim15c H M) {δ : Geo H M} (hδ : vtype δ = false)
     {Y : Subgroup G} (hY : Y ≤ Kb δ) (hV : Vn δ ≤ Y) :
     Wb δ ≤ Subgroup.normalizer (Y : Set G) := by
-  refine le_normalizer_of_forall_conj fun w hw y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun w hw y hy => ?_
   have h1 : ⁅w, y⁆ ∈ Vn δ := h15c δ hδ (Subgroup.commutator_mem_commutator hw (hY hy))
   have e : w * y * w⁻¹ = ⁅w, y⁆ * y := by
     simp only [commutatorElement_def]; group
@@ -103,7 +75,7 @@ theorem Q0_le_normalizer_Y (hS : Sit H M S) {β l δ l0 γ : Geo H M}
   have hxβ : x ∈ stab β := ((mem_Qv_iff hS β).mp hx.1.1).1
   have hxδ : x ∈ stab δ := Qv_le_stab hS hcfg.δ_nbr hx.1.2
   have hxγ : x ∈ stab γ := Qv_le_stab hS hcfg.γ_nbr hx.2
-  exact mem_normalizer_sup (mem_normalizer_sup (Vn_normal δ hxδ) (Vn_normal γ hxγ))
+  exact mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem (Vn_normal δ hxδ) (Vn_normal γ hxγ))
     (Vn_normal β hxβ)
 
 theorem Y_normalised (hC : Ch.Ctx H M S) (h15c : Claim15c H M)

@@ -6,6 +6,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -36,16 +38,16 @@ theorem false_of_SL_three_centerQuot_isL2n {E : Type} [Field E] [Finite E] {e : 
   have h3 : (3 : ℕ) * (3 - 1) / 2 = 3 := by norm_num
   have hIcc : Finset.Icc 2 3 = ({2, 3} : Finset ℕ) := by decide
   rw [h3, hIcc, Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 3)] at hform
-  have hodd2 : Odd ((2 ^ r) ^ 2 - 1) := odd_pow_two_pow_sub_one hr.pos (by norm_num)
+  have hodd2 : Odd ((2 ^ r) ^ 2 - 1) := odd_pow_sub_one_two_pow hr.pos (by norm_num)
   have hG : Odd (Nat.gcd 3 (2 ^ e - 1)) :=
     Odd.of_dvd_nat (by decide : Odd 3) (Nat.gcd_dvd_left _ _)
   have hB : Odd (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 - 1)) :=
-    (odd_pow_two_pow_sub_one he (by norm_num)).mul (odd_pow_two_pow_sub_one he (by norm_num))
+    (odd_pow_sub_one_two_pow he (by norm_num)).mul (odd_pow_sub_one_two_pow he (by norm_num))
   have hform' : 2 ^ r * (((2 ^ r) ^ 2 - 1) * Nat.gcd 3 (2 ^ e - 1)) =
       2 ^ (e * 3) * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 - 1)) := by
     rw [pow_mul, ← mul_assoc]
     exact hform
-  obtain ⟨hre, hAB⟩ := two_pow_mul_odd_inj (hodd2.mul hG) hB hform'
+  obtain ⟨hre, hAB⟩ := two_pow_mul_odd_eq (hodd2.mul hG) hB hform'
   have ha : 2 ≤ 2 ^ e := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he

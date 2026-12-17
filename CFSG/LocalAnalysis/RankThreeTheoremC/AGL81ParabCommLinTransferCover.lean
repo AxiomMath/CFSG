@@ -14,26 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.LocalAnalysis.ComponentInitial LinearFlag Matrix
 
-theorem odd_card_center_of_pCore_eq_bot {X : Type} [Group X] [Finite X]
-    (h : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center X) 2
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hne))
-  have hz' : orderOf (z : X) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  have hn : (Subgroup.zpowers (z : X)).Normal := ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    have hc : Commute g (z : X) := Subgroup.mem_center_iff.mp z.2 g
-    rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-    exact zpow_mem (Subgroup.mem_zpowers _) k⟩
-  have hp : IsPGroup 2 (Subgroup.zpowers (z : X)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz', pow_one])
-  have hle : Subgroup.zpowers (z : X) ≤ CFSG.pCore 2 X := le_sSup ⟨hn, hp⟩
-  rw [h] at hle
-  have h1 : (z : X) = 1 := (Subgroup.mem_bot).mp (hle (Subgroup.mem_zpowers _))
-  rw [h1, orderOf_one] at hz'
-  norm_num at hz'
-
 theorem exists_cover_of_isQuasisimple
     (hGA : GriessAllModelsStatement) {X : Type} [Group X]
     [Finite X] (hX : Open.IsQuasisimple X) (hodd : Odd (Nat.card (Subgroup.center X))) {n : ℕ}
@@ -45,7 +25,7 @@ theorem exists_cover_of_isQuasisimple
   classical
   have : Fintype K := Fintype.ofFinite K
   have hL : IsComponentOf (⊤ : Subgroup X) ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hX
+    Goldschmidt.isComponentOf_top_of hX
   let eT : ↥(⊤ : Subgroup X) ≃* X := Subgroup.topEquiv
   have hcT : (Subgroup.center ↥(⊤ : Subgroup X)).map eT.toMonoidHom = Subgroup.center X :=
     Subgroup.map_center_eq eT

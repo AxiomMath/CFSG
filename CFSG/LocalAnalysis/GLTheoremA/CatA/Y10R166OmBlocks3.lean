@@ -20,14 +20,14 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
 @[expose] noncomputable def diagTorusGL (q : ℕ) :
     (Fin 4 → rootsOfUnity q F) →* GL (Fin 4) F :=
-  (TauCeti.diagGL (k := F) (ι := Fin 4)).comp
+  (Matrix.GeneralLinearGroup.diagonal (R := F) (n := Fin 4)).comp
     (MonoidHom.compLeft (rootsOfUnity q F).subtype (Fin 4))
 
 @[expose] noncomputable def BGL (q : ℕ) : Subgroup (GL (Fin 4) F) :=
   (diagTorusGL (F := F) q).range
 
 @[expose] noncomputable def xGL (s : Fˣ) : GL (Fin 4) F :=
-  TauCeti.diagGL (fun _ : Fin 4 => s)
+  Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => s)
 
 @[expose] noncomputable def SLGL : Subgroup (GL (Fin 4) F) :=
   (Matrix.SpecialLinearGroup.toGL (n := Fin 4) (R := F)).range
@@ -69,7 +69,7 @@ theorem leviOmega_injective (hF : 4 ≤ Nat.card F) :
 omit [Finite F] [CharP F 2] in
 theorem diagTorusGL_injective (q : ℕ) :
     Function.Injective (diagTorusGL (F := F) q) :=
-  TauCeti.diagGL_injective.comp (compLeft_injective_four (F := F) q)
+  Matrix.GeneralLinearGroup.diagonal_injective.comp (compLeft_injective_four (F := F) q)
 
 omit [CharP F 2] in
 theorem card_BGL (q : ℕ) (hq : q.Prime) (hdvd : q ∣ Nat.card F - 1) :
@@ -105,18 +105,18 @@ theorem xGL_ne_one {s : Fˣ} (hs : s ≠ 1) : xGL (F := F) s ≠ 1 := by
   intro h
   apply hs
   have h' := congrArg (fun g : GL (Fin 4) F => (g : Matrix (Fin 4) (Fin 4) F) 0 0) h
-  simpa [xGL, TauCeti.diagGL_coe, Matrix.diagonal_apply_eq] using h'
+  simpa [xGL, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq] using h'
 
 omit [Finite F] [CharP F 2] in
 theorem diagGL_mem_SLGL {u : Fin 4 → Fˣ} (hdet : (∏ i, u i) = 1) :
-    TauCeti.diagGL u ∈ SLGL (F := F) := by
+    Matrix.GeneralLinearGroup.diagonal u ∈ SLGL (F := F) := by
   have hdet' : (∏ i, (u i : F)) = 1 := by
     simpa using congrArg Units.val hdet
   let A : Matrix.SpecialLinearGroup (Fin 4) F :=
-    ⟨(TauCeti.diagGL u : Matrix (Fin 4) (Fin 4) F), by
-      rw [TauCeti.diagGL_coe, Matrix.det_diagonal]
+    ⟨(Matrix.GeneralLinearGroup.diagonal u : Matrix (Fin 4) (Fin 4) F), by
+      rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal]
       exact hdet'⟩
-  change TauCeti.diagGL u ∈
+  change Matrix.GeneralLinearGroup.diagonal u ∈
     (Matrix.SpecialLinearGroup.toGL (n := Fin 4) (R := F)).range
   exact MonoidHom.mem_range.2 ⟨A, by apply Units.ext; rfl⟩
 
@@ -168,24 +168,24 @@ theorem BGL_le_sup_SLGL_zpowers {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
   have hdetu' : (∏ i, (u i : F)) = 1 := by
     simpa using congrArg Units.val hdetu
   let A : Matrix.SpecialLinearGroup (Fin 4) F :=
-    ⟨(TauCeti.diagGL u : Matrix (Fin 4) (Fin 4) F), by
-      rw [TauCeti.diagGL_coe, Matrix.det_diagonal]
+    ⟨(Matrix.GeneralLinearGroup.diagonal u : Matrix (Fin 4) (Fin 4) F), by
+      rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal]
       exact hdetu'⟩
-  have hA : Matrix.SpecialLinearGroup.toGL A = TauCeti.diagGL u := by
+  have hA : Matrix.SpecialLinearGroup.toGL A = Matrix.GeneralLinearGroup.diagonal u := by
     apply Units.ext
     rfl
   have ht : t = (fun _ : Fin 4 => (c : Fˣ)) * u := by
     funext i
     simp [u]
-  have hx : TauCeti.diagGL (fun _ : Fin 4 => (c : Fˣ)) = (xGL (F := F) s) ^ k := by
+  have hx : Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => (c : Fˣ)) = (xGL (F := F) s) ^ k := by
     rw [xGL]
-    calc TauCeti.diagGL (fun _ : Fin 4 => (c : Fˣ))
-        = TauCeti.diagGL (fun _ : Fin 4 => s ^ k) := by rw [← hk]
-      _ = TauCeti.diagGL ((fun _ : Fin 4 => s) ^ k) := by congr 1
-      _ = (TauCeti.diagGL (fun _ : Fin 4 => s)) ^ k := map_zpow _ _ _
+    calc Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => (c : Fˣ))
+        = Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => s ^ k) := by rw [← hk]
+      _ = Matrix.GeneralLinearGroup.diagonal ((fun _ : Fin 4 => s) ^ k) := by congr 1
+      _ = (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => s)) ^ k := map_zpow _ _ _
   change (diagTorusGL (F := F) q) p ∈ SLGL (F := F) ⊔
     Subgroup.zpowers (xGL (F := F) s)
-  change TauCeti.diagGL t ∈ SLGL (F := F) ⊔ Subgroup.zpowers (xGL (F := F) s)
+  change Matrix.GeneralLinearGroup.diagonal t ∈ SLGL (F := F) ⊔ Subgroup.zpowers (xGL (F := F) s)
   rw [ht, map_mul, hx]
   exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩))
     (Subgroup.mem_sup_left (diagGL_mem_SLGL hdetu))
@@ -283,8 +283,8 @@ theorem isPGroup_two_SGL {f : ℕ} (hpow : Nat.card F = 2 ^ f) :
 omit [Finite F] [CharP F 2] in
 theorem diagGL_conj_mem_SGL (t : Fin 4 → Fˣ)
     {u : Matrix.SpecialLinearGroup (Fin 4) F} (hu : u ∈ unitriangular 4 F) :
-    TauCeti.diagGL t * Matrix.SpecialLinearGroup.toGL u *
-        (TauCeti.diagGL t)⁻¹ ∈ SGL (F := F) := by
+    Matrix.GeneralLinearGroup.diagonal t * Matrix.SpecialLinearGroup.toGL u *
+        (Matrix.GeneralLinearGroup.diagonal t)⁻¹ ∈ SGL (F := F) := by
   let M : Matrix (Fin 4) (Fin 4) F :=
     Matrix.diagonal (fun i => (t i : F)) * (u : Matrix (Fin 4) (Fin 4) F) *
       Matrix.diagonal (fun i => ((t i : F))⁻¹)
@@ -318,16 +318,16 @@ theorem diagGL_conj_mem_SGL (t : Fin 4 → Fˣ)
       change M i i = 1
       rw [hentry i i, hu.2 i, mul_one]
       exact mul_inv_cancel₀ (Units.ne_zero (t i))
-  have hconj : TauCeti.diagGL t * Matrix.SpecialLinearGroup.toGL u *
-      (TauCeti.diagGL t)⁻¹ = Matrix.SpecialLinearGroup.toGL A' := by
+  have hconj : Matrix.GeneralLinearGroup.diagonal t * Matrix.SpecialLinearGroup.toGL u *
+      (Matrix.GeneralLinearGroup.diagonal t)⁻¹ = Matrix.SpecialLinearGroup.toGL A' := by
     apply Units.ext
-    change ((TauCeti.diagGL t : Matrix (Fin 4) (Fin 4) F) *
+    change ((Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin 4) (Fin 4) F) *
         (Matrix.SpecialLinearGroup.toGL u : Matrix (Fin 4) (Fin 4) F) *
-        (((TauCeti.diagGL t)⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)) = M
-    rw [TauCeti.diagGL_coe]
-    rw [show ((TauCeti.diagGL t)⁻¹ : GL (Fin 4) F) =
-        TauCeti.diagGL (fun i => (t i)⁻¹) from (map_inv _ _).symm]
-    rw [TauCeti.diagGL_coe]
+        (((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)) = M
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
+    rw [show ((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin 4) F) =
+        Matrix.GeneralLinearGroup.diagonal (fun i => (t i)⁻¹) from (map_inv _ _).symm]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     rw [show ((Matrix.SpecialLinearGroup.toGL u : GL (Fin 4) F) :
         Matrix (Fin 4) (Fin 4) F) = (u : Matrix (Fin 4) (Fin 4) F) from rfl]
     dsimp only [M]
@@ -348,25 +348,25 @@ theorem BGL_le_normalizer_SGL (q : ℕ) :
   change s ∈ (unitriangular 4 F).map
     (Matrix.SpecialLinearGroup.toGL (n := Fin 4) (R := F)) at hs
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hs
-  change TauCeti.diagGL ((MonoidHom.compLeft (rootsOfUnity q F).subtype (Fin 4)) p) *
+  change Matrix.GeneralLinearGroup.diagonal ((MonoidHom.compLeft (rootsOfUnity q F).subtype (Fin 4)) p) *
     Matrix.SpecialLinearGroup.toGL u *
-    (TauCeti.diagGL ((MonoidHom.compLeft (rootsOfUnity q F).subtype (Fin 4)) p))⁻¹ ∈ SGL (F := F)
+    (Matrix.GeneralLinearGroup.diagonal ((MonoidHom.compLeft (rootsOfUnity q F).subtype (Fin 4)) p))⁻¹ ∈ SGL (F := F)
   exact diagGL_conj_mem_SGL _ hu
 
 omit [Finite F] [CharP F 2] in
 theorem diagGL_comm_transvection_eq {t : Fin 4 → Fˣ} {i j : Fin 4} (hij : i ≠ j)
-    (hcomm : TauCeti.diagGL t *
+    (hcomm : Matrix.GeneralLinearGroup.diagonal t *
         Matrix.SpecialLinearGroup.toGL
           (Matrix.SpecialLinearGroup.transvection hij (1 : F)) =
       Matrix.SpecialLinearGroup.toGL
-          (Matrix.SpecialLinearGroup.transvection hij (1 : F)) * TauCeti.diagGL t) :
+          (Matrix.SpecialLinearGroup.transvection hij (1 : F)) * Matrix.GeneralLinearGroup.diagonal t) :
     t i = t j := by
   have hentry := congrArg (fun g : GL (Fin 4) F =>
     (g : Matrix (Fin 4) (Fin 4) F) i j) hcomm
-  have hL : ((TauCeti.diagGL t * Matrix.SpecialLinearGroup.toGL
+  have hL : ((Matrix.GeneralLinearGroup.diagonal t * Matrix.SpecialLinearGroup.toGL
       (Matrix.SpecialLinearGroup.transvection hij (1 : F)) : GL (Fin 4) F) :
         Matrix (Fin 4) (Fin 4) F) i j = (t i : F) := by
-    rw [Units.val_mul, TauCeti.diagGL_coe]
+    rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     rw [show ((Matrix.SpecialLinearGroup.toGL
         (Matrix.SpecialLinearGroup.transvection hij (1 : F)) : GL (Fin 4) F) :
           Matrix (Fin 4) (Fin 4) F) =
@@ -375,9 +375,9 @@ theorem diagGL_comm_transvection_eq {t : Fin 4 → Fˣ} {i j : Fin 4} (hij : i �
     rw [Matrix.diagonal_mul, Matrix.SpecialLinearGroup.transvection_coe]
     simp [Matrix.add_apply, Matrix.one_apply_ne hij]
   have hR : ((Matrix.SpecialLinearGroup.toGL
-      (Matrix.SpecialLinearGroup.transvection hij (1 : F)) * TauCeti.diagGL t :
+      (Matrix.SpecialLinearGroup.transvection hij (1 : F)) * Matrix.GeneralLinearGroup.diagonal t :
         GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) i j = (t j : F) := by
-    rw [Units.val_mul, TauCeti.diagGL_coe]
+    rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     rw [show ((Matrix.SpecialLinearGroup.toGL
         (Matrix.SpecialLinearGroup.transvection hij (1 : F)) : GL (Fin 4) F) :
           Matrix (Fin 4) (Fin 4) F) =
@@ -400,12 +400,12 @@ theorem BGL_inf_SLGL_inf_centralizer_le_zpowers {q : ℕ} (hq : q.Prime) (_hdvd 
   change b ∈ (diagTorusGL (F := F) q).range at hbB
   obtain ⟨p, hp⟩ := MonoidHom.mem_range.1 hbB
   let t := (MonoidHom.compLeft (rootsOfUnity q F).subtype (Fin 4)) p
-  have hb_eq : b = TauCeti.diagGL t := hp.symm
+  have hb_eq : b = Matrix.GeneralLinearGroup.diagonal t := hp.symm
   have htrans : ∀ {i j : Fin 4} (hijlt : i < j), t i = t j := by
     intro i j hijlt
     apply diagGL_comm_transvection_eq (t := t) hijlt.ne
     have hu : Matrix.SpecialLinearGroup.transvection hijlt.ne (1 : F) ∈ unitriangular 4 F :=
-      transvection_mem_unitriangular hijlt 1
+      QuasithinUnique.K1.transvection_mem_unitriangular hijlt 1
     have huS : Matrix.SpecialLinearGroup.toGL
         (Matrix.SpecialLinearGroup.transvection hijlt.ne (1 : F)) ∈ SGL (F := F) :=
       Subgroup.mem_map.2 ⟨_, hu, by apply Units.ext; rfl⟩
@@ -429,12 +429,12 @@ theorem BGL_inf_SLGL_inf_centralizer_le_zpowers {q : ℕ} (hq : q.Prime) (_hdvd 
     rw [IsPrimitiveRoot.zpowers_eq hprim]
     exact c.2
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hc_mem
-  have hx : TauCeti.diagGL (fun _ : Fin 4 => (c : Fˣ)) = (xGL (F := F) s) ^ k := by
+  have hx : Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => (c : Fˣ)) = (xGL (F := F) s) ^ k := by
     rw [xGL]
-    calc TauCeti.diagGL (fun _ : Fin 4 => (c : Fˣ))
-        = TauCeti.diagGL (fun _ : Fin 4 => s ^ k) := by rw [← hk]
-      _ = TauCeti.diagGL ((fun _ : Fin 4 => s) ^ k) := by congr 1
-      _ = (TauCeti.diagGL (fun _ : Fin 4 => s)) ^ k := map_zpow _ _ _
+    calc Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => (c : Fˣ))
+        = Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => s ^ k) := by rw [← hk]
+      _ = Matrix.GeneralLinearGroup.diagonal ((fun _ : Fin 4 => s) ^ k) := by congr 1
+      _ = (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => s)) ^ k := map_zpow _ _ _
   rw [hb_eq, ht]
   have ht0 : (fun _ : Fin 4 => t 0) = fun _ : Fin 4 => (c : Fˣ) := rfl
   rw [ht0, hx]
@@ -469,7 +469,7 @@ section Omega
 theorem leviOmega_xGL (hF : 4 ≤ Nat.card F) (s : Fˣ) :
     ((leviOmega (F := F) hF (xGL (F := F) s) : StatedOmega (StatedQuadPlus 4 F)) :
       GL (Fin 4 ⊕ Fin 4) F) = diagOmega F 4 (fun _ => s) := by
-  change ((leviEmbedGL F 4 (TauCeti.diagGL (fun _ : Fin 4 => s)) :
+  change ((leviEmbedGL F 4 (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => s)) :
       StatedSp 4 F) : GL (Fin 4 ⊕ Fin 4) F) = diagOmega F 4 (fun _ => s)
   rw [← diagSp_apply]
   exact coe_diagSp_eq_diagOmega _

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step11
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step10
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -61,26 +66,14 @@ theorem inv_mul_mem_of_sq_mem {X : Type*} [Group X] [Finite X] {S V : Subgroup X
 variable {G : Type} [Group G] [Finite G] {z : G} {L : Subgroup G} {p f : ℕ}
 
 omit [Finite G] in
-theorem exists_orderOf_eq_two_pow {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S) :
-    ∃ m : ℕ, orderOf x = 2 ^ m := by
-  obtain ⟨n, hn⟩ := hS ⟨x, hx⟩
-  have h1 : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  exact ⟨m, hm⟩
-
-omit [Finite G] in
 theorem two_dvd_orderOf {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S)
     (hx1 : x ≠ 1) : 2 ∣ orderOf x := by
-  obtain ⟨m, hm⟩ := exists_orderOf_eq_two_pow hS hx
+  obtain ⟨m, hm⟩ := orderOf_eq_two_pow_of_isPGroup hS hx
   rcases Nat.eq_zero_or_pos m with h0 | h0
   · rw [h0, pow_zero, orderOf_eq_one_iff] at hm
     exact absurd hm hx1
   · rw [hm]
     exact dvd_pow_self 2 h0.ne'
-
-omit [Finite G] in
-theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
 
 section Certified
 
@@ -121,10 +114,10 @@ theorem C3Config.star (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgroup G}
   have hx'z₁ : x' * d.z₁ = d.z₁ * x' := by rw [← hx'k]; exact (Commute.self_pow x' k).eq
   have hx'M : x' ∈ centralizer ({z} : Set G) ⊓ centralizer {d.z₁} :=
     mem_inf.mpr ⟨mul_mem (mul_mem haH hxH) (inv_mem haH), mem_centralizer_singleton_iff.mpr hx'z₁⟩
-  obtain ⟨m, hm⟩ := exists_orderOf_eq_two_pow hS.isPGroup hxS
+  obtain ⟨m, hm⟩ := orderOf_eq_two_pow_of_isPGroup hS.isPGroup hxS
   have hx'n : x' ^ 2 ^ m = 1 := by rw [hx', conj_pow, ← hm, pow_orderOf_eq_one]; group
   obtain ⟨c, hcM, hc⟩ := IsSylowOf.exists_conj_le d.hT (zpowers_le.mpr hx'M)
-    (isPGroup_zpowers_of_pow hx'n)
+    (Quasithin.B2F.isPGroup_zpowers hx'n)
   have hx''T := hc x' (mem_zpowers x')
   have hcH : c ∈ centralizer ({z} : Set G) := (mem_inf.mp hcM).1
   have hcz₁ : c * d.z₁ = d.z₁ * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hcM).2
@@ -196,7 +189,7 @@ theorem C3Config.forall_mem_V (hI : C3Inputs) (h : C3Config G z L p f) {S V : Su
     h.mem_of_mul_self_eq_one hI hS hVS hVn hcyc hVz hy hy2
   have hzz : z * z = 1 := by rw [← sq, ← h.hz, pow_orderOf_eq_one]
   have hxz : x * x = z :=
-    (T23.eq_one_or_eq_of_mem_zpowers hzz hx2).resolve_left fun h1 => hxL (hIS x hxS h1)
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hx2).resolve_left fun h1 => hxL (hIS x hxS h1)
   have hxV : x ∉ V := fun hxV => hxL (hVz x hxV hx2)
   have hzS : z ∈ S := IsSylowOf.mem_of_central hS (mem_centralizer_singleton_iff.mpr rfl)
     (fun k hk => mem_centralizer_singleton_iff.mp hk) (n := 1)
@@ -208,7 +201,7 @@ theorem C3Config.forall_mem_V (hI : C3Inputs) (h : C3Config G z L p f) {S V : Su
     intro g k hgS
     have h1 : x ^ (2 * k) = z ^ k := by rw [pow_mul, sq, hxz]
     rw [h1] at hgS ⊢
-    rcases T23.eq_one_or_eq_of_mem_zpowers hzz (pow_mem (mem_zpowers z) k) with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz (pow_mem (mem_zpowers z) k) with h2 | h2
     · rw [h2, mul_one, inv_mul_cancel]
       exact one_mem V
     · rw [h2] at hgS ⊢
@@ -239,7 +232,7 @@ theorem C3Config.forall_mem_V (hI : C3Inputs) (h : C3Config G z L p f) {S V : Su
     exact h1.trans (by norm_num)
   set x₁ := g⁻¹ * x * g with hx₁
   have hx₁o : orderOf x₁ = 4 := by
-    rw [hx₁, show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj', hx4]
+    rw [hx₁, show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx4]
   have hx₁1 : x₁ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hx₁o; exact absurd hx₁o (by norm_num)
   obtain ⟨k, hkS, hkL, hkz⟩ := h.star hI hS hIS (hVS hg) hx₁1
   rw [hx₁o] at hkz
@@ -277,7 +270,7 @@ theorem C3Config.false (hI : C3Inputs) (h : C3Config G z L p f) : False := by
     hV2 v (hSV v hv) w (hSV w hw)
   have hLn := h.normal hI
   have hex : ∃ n, ∃ x ∈ S, x ∉ L ∧ orderOf x = n := by
-    obtain ⟨s, hs, hsL⟩ := IsConcreteLE.not_le_iff_exists.mp (h.not_le hI hS)
+    obtain ⟨s, hs, hsL⟩ := not_le_iff_exists_mem_notMem.mp (h.not_le hI hS)
     exact ⟨_, s, hs, hsL, rfl⟩
   obtain ⟨x, hxS, hxL, hxo⟩ := Nat.find_spec hex
   have hmin : ∀ y ∈ S, y ∉ L → Nat.find hex ≤ orderOf y := fun y hy hyL =>
@@ -299,7 +292,7 @@ theorem C3Config.false (hI : C3Inputs) (h : C3Config G z L p f) : False := by
     refine mem_inf.mpr ⟨hgS, ?_⟩
     by_contra hgL
     have h1 := hmin _ hgS hgL
-    rw [show g⁻¹ * x ^ (2 * k) * g = g⁻¹ * x ^ (2 * k) * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj',
+    rw [show g⁻¹ * x ^ (2 * k) * g = g⁻¹ * x ^ (2 * k) * g⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq,
       ← hxo] at h1
     have h3 : (x ^ (2 * k)) ^ (orderOf x / 2) = 1 := by
       rw [← pow_mul, show 2 * k * (orderOf x / 2) = k * (2 * (orderOf x / 2)) by ring,
@@ -318,7 +311,7 @@ theorem C3Config.false (hI : C3Inputs) (h : C3Config G z L p f) : False := by
     hcyc' hxS hxV' hb hc
   set x₁ := g⁻¹ * x * g with hx₁
   have hx₁o : orderOf x₁ = orderOf x := by
-    rw [hx₁, show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj']
+    rw [hx₁, show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   have hx₁1 : x₁ ≠ 1 := fun h1 => hx1 (by
     calc x = g * x₁ * g⁻¹ := by rw [hx₁]; group
       _ = 1 := by rw [h1]; group)

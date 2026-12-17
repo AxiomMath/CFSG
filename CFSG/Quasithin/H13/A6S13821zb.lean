@@ -72,9 +72,6 @@ theorem exists_isV4 : ∀ x : Perm (Fin 5), (Perm.sign x = 1 ∧ x * x = 1 ∧ x
 theorem mul_self_of_pow_four : ∀ σ : Perm (Fin 5), (Perm.sign σ = 1 ∧ σ ^ 4 = 1) → σ * σ = 1 := by
   decide +kernel
 
-theorem pow_four_of_pow_eight : ∀ σ : Perm (Fin 5), σ ^ 8 = 1 → σ ^ 4 = 1 :=
-  fun _ h => ZbPack.pow4_of_pow8 h
-
 private def TwoNormal (c r : Perm (Fin 5)) : Prop :=
   r ^ 4 = 1 ∧ (r * (c * r * c⁻¹)) ^ 4 = 1 ∧ (r * (c⁻¹ * r * c)) ^ 4 = 1 ∧
     ((c * r * c⁻¹) * (c⁻¹ * r * c)) ^ 4 = 1
@@ -115,13 +112,6 @@ theorem orbit : ∀ p : Fin 5, ∀ a : Perm (Fin 5), (IsV4 p a ∧ a ≠ 1) →
     (q ≠ a q ∧ q ≠ b q ∧ q ≠ b (a q) ∧ a q ≠ b q ∧ a q ≠ b (a q) ∧ b q ≠ b (a q)) ∧
       (Finset.univ.erase p : Finset (Fin 5)) = {q, a q, b q, b (a q)} :=
   orbitProp
-
-theorem exists_three : ∀ p : Fin 5, ∃ c : Perm (Fin 5), c p = p ∧ Perm.sign c = 1 ∧ c ^ 3 = 1 ∧
-    c ≠ 1 := by
-  decide +kernel
-
-theorem exists_even_map : ∀ p q : Fin 5, ∃ σ : Perm (Fin 5), Perm.sign σ = 1 ∧ σ p = q := by
-  decide +kernel
 
 theorem exists_conj_pow : ∀ τ : Perm (Fin 5), (Perm.sign τ = 1 ∧ τ * τ = 1 ∧ τ ≠ 1) →
     ∃ σ : Perm (Fin 5), Perm.sign σ = 1 ∧ (τ * (σ * τ * σ⁻¹)) ^ 24 ≠ 1 := by

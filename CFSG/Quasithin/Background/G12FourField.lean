@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Part4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -188,8 +190,8 @@ theorem g12f_endK_eq_of_ne (hirr : IsIrr K ⊤) (hcard : Nat.card (fourEndK K) �
     apply (lt_irrefl (⊥ : Submodule (ZMod 2) V))
     calc (⊥ : Submodule (ZMod 2) V) < ⊤ := hirr.2.1
       _ = ⊥ := eq_bot_iff.2 fun x _ => by rw [h x]; exact Submodule.zero_mem _
-  have h11 : (1 : Module.End (ZMod 2) V) + 1 = 0 := g12_vadd_self _
-  have hTT : T + T = 0 := g12_vadd_self _
+  have h11 : (1 : Module.End (ZMod 2) V) + 1 = 0 := add_self_V _
+  have hTT : T + T = 0 := add_self_V _
   have h01 : (0 : Module.End (ZMod 2) V) ≠ 1 := fun h => hx0 (by
     have := congrArg (fun S : Module.End (ZMod 2) V => S x0) h
     exact this.symm)
@@ -261,7 +263,7 @@ theorem g12f_endK_eq_of_ne (hirr : IsIrr K ⊤) (hcard : Nat.card (fourEndK K) �
       rw [LinearMap.add_apply, map_add, one_apply_eq_self]
     rw [e, LinearMap.zero_apply, map_zero]
     simp only [mul_apply_eq_comp] at this
-    rw [this, g12_vadd_self]
+    rw [this, add_self_V]
   · exact h
 
 end Main

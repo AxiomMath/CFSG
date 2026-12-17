@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.PerfectOddPrime
 public import CFSG.Quasithin.Background.C2Six
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.G2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_noncentral {p : ℕ} [hpf : Fact p.Prime] (hp2 : p ≠ 2) {L X : 
     rw [QuotientGroup.eq]
     have : y⁻¹ * l₀ = (⟨b, hbL⟩ : ↥L)⁻¹ := by rw [hydef]; group
     rw [this]
-    exact N.inv_mem (C2Six.mem_pCore_two_iff.mpr hb)
+    exact N.inv_mem (KGFFZ.mem_pCore_iff'.mpr hb)
   have hyp : y ^ p ∈ N := by
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, hyb]
     exact he
@@ -137,7 +138,7 @@ theorem exists_noncentral {p : ℕ} [hpf : Fact p.Prime] (hp2 : p ≠ 2) {L X : 
     obtain ⟨q, hq⟩ := hzZ
     obtain ⟨l₁, rfl⟩ := QuotientGroup.mk_surjective q
     refine ⟨l₁, l₁.2, fun hc => hq ?_⟩
-    have hc' : z * l₁ * z⁻¹ * l₁⁻¹ ∈ N := C2Six.mem_pCore_two_iff.mpr hc
+    have hc' : z * l₁ * z⁻¹ * l₁⁻¹ ∈ N := KGFFZ.mem_pCore_iff'.mpr hc
     rw [← QuotientGroup.eq_one_iff] at hc'
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at hc'
     have e1 := mul_inv_eq_one.mp hc'
@@ -154,7 +155,7 @@ theorem succ_le_pRank {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L E Y : Subgroup
   have hzE : z ∉ E := fun hz => hzl (hcomm z hz l hl)
   obtain ⟨hE', hcard⟩ := exists_elemAbelian_sup_zpowers hE hzo
     (fun x hx => Subgroup.mem_centralizer_iff.mp hzC x hx) hzE
-  refine le_pRank Fact.out (sup_le hEY (Subgroup.zpowers_le.mpr (hLY hzL))) hE' ?_
+  refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Fact.out (sup_le hEY (Subgroup.zpowers_le.mpr (hLY hzL))) hE' ?_
   rw [hcard, hk, pow_succ]
 
 end CFSG.Quasithin.H13.Ch4.T425

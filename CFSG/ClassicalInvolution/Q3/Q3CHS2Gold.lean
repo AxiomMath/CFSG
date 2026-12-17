@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.StronglyClosed
 public import CFSG.ClassicalInvolution.AschTight.S19RCore
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
 
 public section
 
@@ -16,7 +19,7 @@ theorem commute_of_isBenderGroup {X : Type} [Group X] [Finite X]
     (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a * b = b * a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, i, e, hT⟩ := CFSG.GH74.Uniqueness.Bender.isBenderGroup_iff_exists_benderType.mp h
-  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_orderOf_two hz)
+  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_two hz)
   obtain ⟨t, hc⟩ := hT.exists_benderCore Q
   have hzQ' : z ∈ (Q : Subgroup X) := hzQ (Subgroup.mem_zpowers z)
   have hzr := hc.involution_iff.mp ⟨le_borel _ hzQ', hz⟩
@@ -45,7 +48,7 @@ theorem eq_bot_of_stronglyClosed_of_abelian3 [Finite G] [IsSimpleGroup G]
   have hS := Hat2A7.goldschmidtSimpleType_of_milestone
     CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian hnab T hA1 hAT hAab hcl
   have hbender : fusionIsBenderGroup G → False := fun hB =>
-    hab (commute_of_isBenderGroup (isBenderGroup_of_fusionIsBenderGroup' hB) hz ha hb ha2 hb2)
+    hab (commute_of_isBenderGroup (TL4.LinkDisc.B2b.bender_of_fusionIsBenderGroup hB) hz ha hb ha2 hb2)
   have hsmall : ∀ a j : ℕ, a ≤ 3 → Odd j → Nat.card G = 2 ^ a * j → False := by
     intro a j ha hj hG
     obtain ⟨T', hRT'⟩ := hR2.exists_le_sylow
@@ -66,11 +69,11 @@ theorem eq_bot_of_stronglyClosed_of_abelian3 [Finite G] [IsSimpleGroup G]
       ⟨p, f, hp.out, hodd, hf0, hK⟩
     have hc := CFSG.GorensteinWalter.psl2_card_formula (GaloisField p f) hodd'
     rw [hK] at hc
-    obtain ⟨j, hj, hj4⟩ := Hat2A7.psl2_card_eq_four_mul_odd hmod
+    obtain ⟨j, hj, hj4⟩ := psl2_card_two_part hmod
     exact hsmall 2 j (by norm_num) hj (by
       rw [Nat.card_congr e.toEquiv]
       exact hc.trans (hj4.trans (by norm_num)))
-  · obtain ⟨j, hj, hj8⟩ := Hat2A7.ordRee_eq_eight_mul_odd m
+  · obtain ⟨j, hj, hj8⟩ := ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     exact hsmall 3 j le_rfl hj (by rw [hcard, hj8]; norm_num)
   · exact hsmall 3 21945 le_rfl ⟨10972, by norm_num⟩
       (by rw [← Hat2A7.card_goldschmidtJ1_eq, Nat.card_congr e.toEquiv])

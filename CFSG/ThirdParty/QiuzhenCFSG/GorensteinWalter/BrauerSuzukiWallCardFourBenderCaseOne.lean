@@ -322,7 +322,7 @@ private theorem exists_distinguished_inverted_order_three_case_one_data
     exists_order_three_generator_inverted_by_involution
       X hXcard huNX huI huNotCentX
   obtain ⟨g, hgu⟩ := h.involutions_conjugate u huI
-  obtain ⟨c, hcCentX, hcNotNV⟩ := IsConcreteLE.not_le_iff_exists.mp hcase
+  obtain ⟨c, hcCentX, hcNotNV⟩ := not_le_iff_exists_mem_notMem.mp hcase
   let x' : G := g * x * g⁻¹
   let c' : G := g * c * g⁻¹
   let L : Subgroup G :=

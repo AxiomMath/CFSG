@@ -60,7 +60,7 @@ theorem list_cases {K B : Subgroup Γ} (hKs : IsSimpleGroup ↥K) (hlist : B56Qu
   rcases hlist with ⟨n, F, _, _, hF, ⟨eK⟩⟩ | ⟨n, F, _, _, hF, ⟨eK⟩⟩ | ⟨n, F, _, _, hF, ⟨eK⟩⟩ |
     ⟨n, F, _, _, hF, ⟨eK⟩⟩ | hA6 | hA7 | hHat | ⟨F, _, _, hF, ⟨eK⟩⟩ | hL4 | hL5
   ·
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
     exact (false_of_sq_of_pow_four hBK.le (pow_four_of_mulEquiv eK
       (sq_eq_one_of_pow_four_sl2 h2)) φ hφs).elim

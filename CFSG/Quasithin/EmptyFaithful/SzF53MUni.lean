@@ -9,14 +9,6 @@ namespace CFSG.Quasithin.F53Mod
 open Equiv
 open scoped Pointwise
 
-theorem mem_map_conj {G : Type*} [Group G] (B : Subgroup G) (g σ : G) :
-    σ ∈ B.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * σ * g ∈ B := by
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hb
-  · intro h
-    exact ⟨g⁻¹ * σ * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem mem_fixW_map_conj {n : ℕ} (M : Model n) (g : Perm (Fin n)) (B : Subgroup (Perm (Fin n)))
     (w : M.W) :
     w ∈ fixW M (B.map (MulAut.conj g).toMonoidHom) ↔ M.act g⁻¹ w ∈ fixW M B := by
@@ -332,10 +324,8 @@ theorem nat_transitive (x y : nat.W) (hx : x ≠ 1) (hy : y ≠ 1) :
 @[expose] def wtO (x : orth.W) : ℕ :=
   (Finset.univ.filter fun i : Fin 5 => Multiplicative.toAdd (x : ↥(G6.coreMod 5)).1 i ≠ 0).card
 
-private theorem wtO_act_dec : ∀ (σ : Perm (Fin 5)) (x : orth.W), wtO (orth.act σ x) = wtO x := by
+public theorem wtO_act_dec : ∀ (σ : Perm (Fin 5)) (x : orth.W), wtO (orth.act σ x) = wtO x := by
   decide +kernel
-
-theorem wtO_act (σ : Perm (Fin 5)) (x : orth.W) : wtO (orth.act σ x) = wtO x := wtO_act_dec σ x
 
 private theorem orth_trans_dec : ∀ x y : orth.W, x ≠ 1 → y ≠ 1 → wtO x = wtO y →
     ∃ σ : Perm (Fin 5), Perm.sign σ = 1 ∧ orth.act σ x = y := by decide +kernel
@@ -344,7 +334,7 @@ theorem orth_orbits (x y : orth.W) (hx : x ≠ 1) (hy : y ≠ 1) :
     (∃ σ ∈ alternatingGroup (Fin 5), orth.act σ x = y) ↔ wtO x = wtO y := by
   constructor
   · rintro ⟨σ, -, rfl⟩
-    exact (wtO_act σ x).symm
+    exact (wtO_act_dec σ x).symm
   · intro h
     obtain ⟨σ, h1, h2⟩ := orth_trans_dec x y hx hy h
     exact ⟨σ, Equiv.Perm.mem_alternatingGroup.mpr h1, h2⟩
@@ -385,3 +375,32 @@ theorem nat_centralizer_l2 {τ : Perm (Fin 5)} (hτ : τ ∈ S5Syl) (Y : Subgrou
   exact forall_congr' fun y => by rw [mem_commIter_iff nat mem_S5Syl_iff]
 
 end CFSG.Quasithin.F53Mod
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43
+open CFSG.Quasithin.F53Mod
+open scoped commutatorElement
+
+public theorem wtO_two_or_four : ∀ y : orth.W, y ≠ 1 → wtO y = 2 ∨ wtO y = 4 := by
+  decide +kernel
+
+end CFSG.Quasithin.F53.Stellmacher.S43
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43
+open CFSG.Quasithin.F53Mod
+open scoped commutatorElement
+
+public theorem wtO_gen_two : ∀ y : orth.W, wtO y = 2 →
+    ∃ y₁ y₂ : orth.W, wtO y₁ = 4 ∧ wtO y₂ = 4 ∧ y = y₁ * y₂ := by decide +kernel
+
+end CFSG.Quasithin.F53.Stellmacher.S43
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43
+open CFSG.Quasithin.F53Mod
+open scoped commutatorElement
+
+public theorem wtO_gen_four : ∀ y : orth.W, wtO y = 4 →
+    ∃ y₁ y₂ : orth.W, wtO y₁ = 2 ∧ wtO y₂ = 2 ∧ y = y₁ * y₂ := by decide +kernel
+
+end CFSG.Quasithin.F53.Stellmacher.S43

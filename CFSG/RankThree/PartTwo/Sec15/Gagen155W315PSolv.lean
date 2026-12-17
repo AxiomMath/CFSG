@@ -10,6 +10,8 @@ import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.RankThree.PartTwo.Sec16.Item16KFactsProofNoSz
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.IndexNormalSup
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,7 +63,7 @@ theorem isSolvable_of_pRank_five_le_one (hSz : KFacts.KPSz)
     Sec4.exists_isComponent_le_of_isSubnormal hθY hNbar_normal.isSubnormal hNbar_ne hNbar3
   have hK3 : ¬ 3 ∣ Nat.card K := fun h => hNbar3 (h.trans (Subgroup.card_dvd_of_le hKNbar))
   have hKZ : K ⊓ Subgroup.centralizer (K : Set Y) = ⊥ := by
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center]
+    rw [inf_centralizer_self_eq]
     have hle := Sec4.le_aschbacherSolvableCore_of_isSubnormal
       (T := (Subgroup.center K).map K.subtype)
       (Subgroup.IsSubnormal.trans' (Subgroup.normal_of_characteristic _).isSubnormal hKcomp.2)
@@ -74,7 +76,7 @@ theorem isSolvable_of_pRank_five_le_one (hSz : KFacts.KPSz)
     rwa [hθY, le_bot_iff] at hle
   have hcenter : Subgroup.center K = ⊥ := by
     rw [← Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective,
-      ← CFSG.GroupTheory.inf_centralizer_eq_map_center, hKZ]
+      ← inf_centralizer_self_eq, hKZ]
   have hsimp : IsSimpleGroup K := by
     have hinj : Function.Injective (QuotientGroup.mk' (Subgroup.center K)) := by
       rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcenter]

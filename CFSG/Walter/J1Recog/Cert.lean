@@ -40,7 +40,7 @@ theorem index_le_O1a : (tnm .O1a).FiniteIndex ∧ (tnm .O1a).index ≤ 1045 := b
     (refs := O1aData.refs) (pl := O1aData.pl) (ffi := O1aData.ffi) (live := O1aData.live)
     (rels .O1a) subWords O1aData.words (rels_mem _) (subWords_mem _)
     (by decide +kernel) O1aData.live_zero (by norm_num)
-    (by rw [codes_subWords]; exact O1aData.facts_all) O1aData.cover_all
+    (by rw [codes_subWords]; exact O1aData.facts_all) CFSG.Walter.J1Recog.O1aData.cover_0
   rw [O1aData.liveCount_eq] at h
   exact h
 
@@ -51,7 +51,7 @@ theorem tnm_eq_top_O1b : tnm .O1b = ⊤ := by
     (refs := O1bData.refs) (pl := O1bData.pl) (ffi := O1bData.ffi) (live := O1bData.live)
     (rels .O1b) subWords O1bData.words (rels_mem _) (subWords_mem _)
     (by decide +kernel) O1bData.live_zero (by norm_num)
-    (by rw [codes_subWords]; exact O1bData.facts_all) O1bData.cover_all
+    (by rw [codes_subWords]; exact CFSG.Walter.J1Recog.O1bData.facts_0) CFSG.Walter.J1Recog.O1bData.cover_0
   rw [O1bData.liveCount_eq] at h
   exact Subgroup.index_eq_one.mp (le_antisymm h.2 (Nat.pos_of_ne_zero h.1.index_ne_zero))
 
@@ -62,7 +62,7 @@ theorem tnm_eq_top_O2a : tnm .O2a = ⊤ := by
     (refs := O2aData.refs) (pl := O2aData.pl) (ffi := O2aData.ffi) (live := O2aData.live)
     (rels .O2a) subWords O2aData.words (rels_mem _) (subWords_mem _)
     (by decide +kernel) O2aData.live_zero (by norm_num)
-    (by rw [codes_subWords]; exact O2aData.facts_all) O2aData.cover_all
+    (by rw [codes_subWords]; exact CFSG.Walter.J1Recog.O2aData.facts_0) CFSG.Walter.J1Recog.O2aData.cover_0
   rw [O2aData.liveCount_eq] at h
   exact Subgroup.index_eq_one.mp (le_antisymm h.2 (Nat.pos_of_ne_zero h.1.index_ne_zero))
 
@@ -73,7 +73,7 @@ theorem tnm_eq_top_O2b : tnm .O2b = ⊤ := by
     (refs := O2bData.refs) (pl := O2bData.pl) (ffi := O2bData.ffi) (live := O2bData.live)
     (rels .O2b) subWords O2bData.words (rels_mem _) (subWords_mem _)
     (by decide +kernel) O2bData.live_zero (by norm_num)
-    (by rw [codes_subWords]; exact O2bData.facts_all) O2bData.cover_all
+    (by rw [codes_subWords]; exact O2bData.facts_all) CFSG.Walter.J1Recog.O2bData.cover_0
   rw [O2bData.liveCount_eq] at h
   exact Subgroup.index_eq_one.mp (le_antisymm h.2 (Nat.pos_of_ne_zero h.1.index_ne_zero))
 
@@ -83,7 +83,7 @@ theorem card_presH_le : Finite PresH ∧ Nat.card PresH ≤ 168 := by
     (wi := HData.wi) (fs := HData.fs) (ft := HData.ft) (fo := HData.fo)
     (refs := HData.refs) (pl := HData.pl) (ffi := HData.ffi) (live := HData.live)
     hRels HData.words (fun _ hw => mk_mem_relSet hw)
-    (by decide +kernel) HData.live_zero (by norm_num) HData.facts_all HData.cover_all
+    (by decide +kernel) HData.live_zero (by norm_num) CFSG.Walter.J1Recog.HData.facts_0 CFSG.Walter.J1Recog.HData.cover_0
   rw [HData.liveCount_eq] at h
   exact h
 

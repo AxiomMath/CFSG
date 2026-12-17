@@ -113,3 +113,25 @@ theorem card_centralizer_lt {t : Y} (ht : orderOf t = 2) (hE2 : ¬ TightInO2 t) 
 end Sub
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3.TC
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinSep.commutes_of_mem_omegaNbr (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J)
+    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) : Commutes K J := by
+  obtain ⟨hJΩ, hne, hJN⟩ := (mem_omegaNbr_iff hΩ h2).mp hJ
+  have hP : IsPGroup 2 ↥(J ⊔ K : Subgroup G) := (h2 J hJΩ).to_sup_of_normal_right' (h2 K hK) hJN
+  obtain ⟨P, hPS⟩ := hP.exists_le_sylow
+  exact Q3CP.l67Gen G Ω hΩ P K (mem_RSet_of_isPGroup hK (h2 K hK)) J
+    (mem_RSet_of_isPGroup hJΩ (h2 J hJΩ)) (le_sup_right.trans hPS) (le_sup_left.trans hPS)
+    (Ne.symm hne)
+
+end CFSG.ClassicalInvolution.Q3.TL4

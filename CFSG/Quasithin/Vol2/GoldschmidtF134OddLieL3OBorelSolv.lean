@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OBorelLevi
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherInvariant
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_5
 
 public section
 
@@ -12,11 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem nontrivial_sl2 : Nontrivial SL(2, K) := by
-  refine ⟨⟨SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) 1, 1, fun h => ?_⟩⟩
-  have := congrArg (fun x : SL(2, K) => (x : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [SpecialLinearGroup.transvection_coe] at this
 
 theorem not_isSolvable_of_levi (hK : 4 ≤ Nat.card K) {M : Subgroup SL(3, K)}
     (f : SL(2, K) →* SL(3, K)) (hf : Function.Injective f)
@@ -63,10 +59,10 @@ theorem reflection_one_notMem (hK : 4 ≤ Nat.card K) {M : Subgroup SL(3, K)}
   intro hr
   refine not_isSolvable_of_levi hK leviLow leviLow_injective (fun c => ?_) (fun c => ?_) hM
   · rw [leviLow_transvection_zero_one]
-    exact hU (transvection_mem_unitriangular (show (0 : Fin 3) < 1 by decide) c)
+    exact hU (QuasithinUnique.K1.transvection_mem_unitriangular (show (0 : Fin 3) < 1 by decide) c)
   · rw [leviLow_transvection_one_zero, ← reflection_one_conj c]
     exact M.mul_mem (M.mul_mem hr
-      (hU (transvection_mem_unitriangular (show (0 : Fin 3) < 1 by decide) (-c)))) (M.inv_mem hr)
+      (hU (QuasithinUnique.K1.transvection_mem_unitriangular (show (0 : Fin 3) < 1 by decide) (-c)))) (M.inv_mem hr)
 
 theorem reflection_two_notMem (hK : 4 ≤ Nat.card K) {M : Subgroup SL(3, K)}
     (hU : unitriangular 3 K ≤ M) (hM : Group.IsSolvable M) :
@@ -74,9 +70,9 @@ theorem reflection_two_notMem (hK : 4 ≤ Nat.card K) {M : Subgroup SL(3, K)}
   intro hr
   refine not_isSolvable_of_levi hK leviHigh leviHigh_injective (fun c => ?_) (fun c => ?_) hM
   · rw [leviHigh_transvection_zero_one]
-    exact hU (transvection_mem_unitriangular (show (1 : Fin 3) < 2 by decide) c)
+    exact hU (QuasithinUnique.K1.transvection_mem_unitriangular (show (1 : Fin 3) < 2 by decide) c)
   · rw [leviHigh_transvection_one_zero, ← reflection_two_conj c]
     exact M.mul_mem (M.mul_mem hr
-      (hU (transvection_mem_unitriangular (show (1 : Fin 3) < 2 by decide) (-c)))) (M.inv_mem hr)
+      (hU (QuasithinUnique.K1.transvection_mem_unitriangular (show (1 : Fin 3) < 2 by decide) (-c)))) (M.inv_mem hr)
 
 end CFSG.Quasithin.H13.NQCore.L3Odd

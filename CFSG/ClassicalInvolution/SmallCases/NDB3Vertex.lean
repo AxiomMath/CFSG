@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDB2Vertex
 public import CFSG.ClassicalInvolution.SmallCases.NDB3Model
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -128,9 +130,9 @@ theorem generation_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω
     (hcard : Nat.card (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) = 8) :
     CentralizerGenerationStar Ω (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) z₁ := by
   classical
-  have hz₁c := isCentralInvolution_of_isClassicalMember hz₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hz₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hz₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hz₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hz₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hz₃
   have hc2 := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz₁c.sq
   have hz₁B : z₁ ∈ TypeCSetup.axis z₁ z₂ t₁ t₂ t₃ :=
     Subgroup.subset_closure (Set.mem_insert _ _)
@@ -192,14 +194,14 @@ theorem generation_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, ht, hz]
   have ht₂E : t₂ ∈ exactCore z₁ K₂ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₂ ht₂
     (Subgroup.mem_centralizer_singleton_iff.mp ht₂C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₂ hz₂c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₂ hz₂c.sq))
   have ht₃E : t₃ ∈ exactCore z₁ K₃ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₃ ht₃
     (Subgroup.mem_centralizer_singleton_iff.mp ht₃C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₃ hz₃c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₃ hz₃c.sq))
   have hK₁tq : K₁ ∈ tqMembers Ω z₁ := mem_tqMembers_of_isClassicalMember hK₁ hz₁
   have ht₁E : t₁ ∈ exactCore z₁ K₁ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₁tq ht₁
     (Subgroup.mem_centralizer_singleton_iff.mp ht₁C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₁ hz₁c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₁ hz₁c.sq))
   obtain ⟨r₂, hr₂R, hr₂⟩ : oddQuotMk z₁ ⟨t₂, ht₂C⟩ ∈ R₂.map ψ₁ := by
     rw [hR₂img]
     exact oddQuotMk_mem_modOdd ht₂E ht₂C
@@ -230,7 +232,7 @@ theorem generation_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω
     obtain ⟨k, hk, hkr⟩ := hmem
     rw [map_mul, map_mul, hx, ← hkr, ← map_mul, ← map_mul]
     exact congrArg (oddQuotMk z₁) (Subtype.ext
-      ((isCentralInvolution_of_isClassicalMember hu).central _ (exactCore_le_left z₁ N hk)))
+      ((IsClassicalMember.isCentralInvolution hu).central _ (exactCore_le_left z₁ N hk)))
   have hR₂₃ : R₂ ≠ R₃ := by
     intro h
     have hU := C.isUniqueInvolution_modOdd hK₂ hz₂
@@ -313,7 +315,7 @@ theorem generation_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω
     Vertex.mem_modOdd_of_commutes (Ω := Ω) helem hz₁B hz₁c.ne_one hAY heA he1 hez hq hc
   refine Vertex.le_oddCore_sup_of_components hΩ.conjInvariant D
     (iSup₂_le fun F _ => inf_le_right) fun j k => ?_
-  rcases Seed.eq_or_eq_of_card_two hcard2 hne j with rfl | rfl
+  rcases eq_cases_of_card_two hcard2 hne j with rfl | rfl
   · exact hlift hz₂B hz₂c.ne_one hz₂z₁ (hmemJ _ k) fun he =>
       (hcomm01 _ ⟨k, rfl⟩ _ (hx₂ ▸ ⟨r₂ * r₂, rfl⟩)).symm
   · have hP : (⊤ : Subgroup (compModel D j).K) ≤
@@ -363,9 +365,9 @@ theorem link_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp 
     (hz₂ : IsClassicalMember p f K₂ z₂) (hz₃ : IsClassicalMember p f K₃ z₃)
     (hprod : z₁ * z₂ = z₃) {S : Set (Subgroup G)} (h₁S : K₁ ∈ S) (h₂S : K₂ ∈ S) :
     InvolutionLinkStar p f Ω (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) S z₁ := by
-  have hz₁c := isCentralInvolution_of_isClassicalMember hz₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hz₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hz₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hz₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hz₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hz₃
   have hc2 := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz₁c.sq
   have hz₁B : z₁ ∈ TypeCSetup.axis z₁ z₂ t₁ t₂ t₃ :=
     Subgroup.subset_closure (Set.mem_insert _ _)
@@ -410,7 +412,7 @@ theorem link_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp 
   swap
   · exact ⟨K₁, h₁S, z₁, hz₁B, hz₁, 1, Subgroup.one_mem _, by rw [hwz]; group⟩
   have hNtq : N ∈ tqMembers Ω z₁ := ⟨hN, mem_trivialOnQuot_iff_actsTrivOnQuot.mpr htq⟩
-  have hwc := isCentralInvolution_of_isClassicalMember hw
+  have hwc := IsClassicalMember.isCentralInvolution hw
   have hwC := C.involution_mem_centralizer hNtq hw
   have hwY : w ∈ exactLayer Ω z₁ :=
     exactCore_le_exactLayer hNtq (C.involution_mem_exactCore hNtq hw)

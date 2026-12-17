@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item1513Res2ProofPGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -78,11 +84,6 @@ theorem signDiag_commute_diag (a : Fin 3 → ℕ) {Δ : Fin 3 → K} :
   funext i
   ring
 
-theorem diagTau_vec_eq (τ : K) :
-    (![τ, τ ^ 2, 1] : Fin 3 → K) = fun i => τ ^ ((![1, 2, 0] : Fin 3 → ℕ) i) := by
-  funext i
-  fin_cases i <;> simp
-
 end Monomial
 
 section Odd
@@ -148,14 +149,6 @@ theorem mk_conj_signDiag_ne_one (h2 : (2 : K) ≠ 0) (g : GL (Fin 3) K) {a : Fin
 theorem mk_conj_signDiag_sq (g : GL (Fin 3) K) (a : Fin 3 → ℕ) :
     ProjGenLinGroup.mk (g * signDiag a * g⁻¹) ^ 2 = 1 := by
   rw [← map_pow, conj_pow, signDiag_sq, mul_one, mul_inv_cancel, map_one]
-
-theorem isPGroup_zpowers_of_sq {M : Type*} [Group M] {x : M} (hx : x ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [Subgroup.coe_pow, ← hk, pow_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm,
-    _root_.zpow_mul, zpow_natCast, hx, _root_.one_zpow, Subgroup.coe_one]
 
 theorem mk_conj_comm {g D Δ : GL (Fin 3) K}
     (hc : (D : Matrix (Fin 3) (Fin 3) K) * Δ = Δ * D) :
@@ -244,8 +237,8 @@ theorem exists_two_normal_of_type1 (hK : PiField π p f K) (hp2 : p ≠ 2) {τ :
     ring)
   set V := Subgroup.zpowers t₁ ⊔ Subgroup.zpowers t₂ with hV
   have hV2 : IsPGroup 2 V := IsPGroup.to_sup_of_normal_right'
-    (isPGroup_zpowers_of_sq (mk_conj_signDiag_sq g _))
-    (isPGroup_zpowers_of_sq (mk_conj_signDiag_sq g _))
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one (mk_conj_signDiag_sq g _))
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one (mk_conj_signDiag_sq g _))
     (by
       rw [Subgroup.zpowers_le]
       refine Subgroup.centralizer_le_normalizer _ ?_
@@ -279,10 +272,10 @@ theorem exists_two_normal_of_type1 (hK : PiField π p f K) (hp2 : p ≠ 2) {τ :
   · exact sup_le (Subgroup.zpowers_le.mpr (hXc _)) (Subgroup.zpowers_le.mpr (hXc _))
   · intro n hn
     obtain ⟨s, rfl⟩ := ProjGenLinGroup.mk_surjective n
-    obtain ⟨l, hl⟩ := exists_scalar_of_mk_comm (Subgroup.mem_centralizer_singleton_iff.mp hn)
+    obtain ⟨l, hl⟩ := exists_conj_of_mk_comm (Subgroup.mem_centralizer_singleton_iff.mp hn)
     have hl3 := pow_three_eq_one_of_conj_eq_scalar_mul hl
     have hΔ := coe_diagTau_eq_diagonal hτ
-    rw [diagTau_vec_eq] at hΔ
+    rw [vec_diagTau_eq] at hΔ
     obtain ⟨m, hm⟩ : ∃ m : ℕ, (l : K) = τ ^ m ∧ m < 3 := by
       by_cases hl1 : l = 1
       · exact ⟨0, by rw [hl1, Units.val_one, pow_zero], by norm_num⟩
@@ -351,7 +344,7 @@ theorem exists_two_normal_of_type2 (hK : PiField π p f K) (hq : ModThree π (p 
     group
   have hΔ : ((diagE e : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![(e : K), 1, 1] :=
     coe_diagE e
-  refine ⟨Subgroup.zpowers t, ?_, isPGroup_zpowers_of_sq (mk_conj_signDiag_sq g _), ?_, ?_, ?_⟩
+  refine ⟨Subgroup.zpowers t, ?_, GroupTheory.isPGroup_zpowers_of_sq_eq_one (mk_conj_signDiag_sq g _), ?_, ?_, ?_⟩
   · intro hbot
     apply mk_conj_signDiag_ne_one h2 g (a := ![0, 1, 1]) (i := 0) (j := 1) (by decide)
     have : t ∈ Subgroup.zpowers t := Subgroup.mem_zpowers _
@@ -371,7 +364,7 @@ theorem exists_two_normal_of_type2 (hK : PiField π p f K) (hq : ModThree π (p 
     exact mk_conj_comm (g := g) hcD
   · intro n hn
     obtain ⟨s, rfl⟩ := ProjGenLinGroup.mk_surjective n
-    obtain ⟨l, hl⟩ := exists_scalar_of_mk_comm (Subgroup.mem_centralizer_singleton_iff.mp hn)
+    obtain ⟨l, hl⟩ := exists_conj_of_mk_comm (Subgroup.mem_centralizer_singleton_iff.mp hn)
     have hl1 : l = 1 := by
       by_contra hl1
       have htr := trace_eq_zero_of_conj_eq_scalar_mul hl1 hl

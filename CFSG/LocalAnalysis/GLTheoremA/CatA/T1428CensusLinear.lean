@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem dvd_X_pow_three_sub_C_of_mem_primaryFactors
     (hh : h ∈ primaryFactors (Matrix.toLin' (A : Matrix (Fin n) (Fin n) k))) :
     h ∣ X ^ 3 - C (c : k) := by
   have hroot : aeval (Matrix.toLin' (A : Matrix (Fin n) (Fin n) k)) (X ^ 3 - C (c : k)) = 0 :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.aeval_X_pow_sub_C_eq_zero (p := 3) hA
+    aeval_pow_sub_C_eq_zero (p := 3) hA
   exact (mem_primaryFactors.mp hh).2.2.trans (minpoly.dvd k _ hroot)
 
 theorem card_irreducible_dvd_X_pow_three_sub_C_le_two

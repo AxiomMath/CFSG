@@ -11,18 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_pstar_subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 theorem s16h_exists_xbar_of_bar {D : Data G} {V₀ V : Subgroup G} (h : Hyp16 D V₀ V) {p n : ℕ}
     {X : Subgroup (MulAut (Vtil V₀ V h.hyp125.isElemAbelian))}
     (hXn : ∀ q ∈ Mbar D.M V₀ V h.hyp125.isElemAbelian, ∀ x ∈ X, q * x * q⁻¹ ∈ X)
@@ -58,7 +46,7 @@ theorem s16h_exists_xbar_of_bar {D : Data G} {V₀ V : Subgroup G} (h : Hyp16 D 
   have hcommmap : ((⁅Mbar D.M V₀ V hV, Mbar D.M V₀ V hV⁆).subgroupOf
         (Mbar D.M V₀ V hV)).map e.symm.toMonoidHom =
       ⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)), ⊤⁆ := by
-    rw [s16h_pstar_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
+    rw [s16e_core_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
       MonoidHom.range_eq_top.mpr e.symm.surjective]
   refine ⟨Xbar, hXnorm, hXab, hcardX, ?_⟩
   rw [hXbar]

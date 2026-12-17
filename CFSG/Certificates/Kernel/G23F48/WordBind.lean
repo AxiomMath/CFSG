@@ -40,7 +40,7 @@ theorem evA_eq_unpack {n w k : ℕ} {L : Array (Array ℕ)} {LP LPI : ℕ → �
     fun i => CFSG.KC.EnumSound.permOK_perm (hp i i.2)
   choose σ hσ using hg
   have hL : ∀ i : Fin k, CFSG.ONSchreier.PRep n L[(i : ℕ)]! (σ i) := fun i x => by
-    rw [arrBind_sound (hb i i.2), unpack_get x.2]
+    rw [arrBind_sound (hb i i.2), SporSch.unpack_getT x.2]
     exact (hσ i).1 x
   have hrec : burnsideF48t_RecL n L (L.map (pinvCand n)) σ := fun i => by
     refine ⟨hL i, ?_⟩
@@ -56,7 +56,7 @@ theorem evA_eq_unpack {n w k : ℕ} {L : Array (Array ℕ)} {LP LPI : ℕ → �
     simp [unpack]
   · intro i h1 h2
     have hi : i < n := by rwa [evA_size] at h1
-    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, hA ⟨i, hi⟩, unpack_get hi]
+    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, hA ⟨i, hi⟩, SporSch.unpack_getT hi]
     exact (hP ⟨i, hi⟩).symm
 
 end CFSG.KC.G23F48

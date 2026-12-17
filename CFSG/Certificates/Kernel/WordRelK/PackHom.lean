@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.PauliPack
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Tactic.TypeStar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -78,17 +79,9 @@ theorem mulP_lt {x y : Nat} (hx : x < 2 ^ 25) (hy : y < 2 ^ 25) : mulP x y < 2 ^
   unfold par12
   rcases h with h | h <;> rw [h] <;> decide
 
-private theorem pairN_zero_right (a : Nat) : Model.pairN a 0 = false := by
-  simp only [Model.pairN, Nat.and_zero]
-  rfl
-
-private theorem pairN_zero_left (d : Nat) : Model.pairN 0 d = false := by
-  simp only [Model.pairN, Nat.zero_and]
-  rfl
-
 private theorem mul_T (u t : Nat) :
     Model.Pauli.mul (false, u, 0) (false, t, 0) = (false, u ^^^ t, 0) := by
-  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, pairN_zero_right,
+  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, Rep4371X.pairN_zero,
     Bool.xor_false, Nat.xor_zero]
 
 private theorem mul_D (u t : Nat) :
@@ -98,25 +91,8 @@ private theorem mul_D (u t : Nat) :
 
 private theorem mul_split (s : Bool) (a d : Nat) :
     Model.Pauli.mul (Model.Pauli.mul (s, 0, 0) (false, a, 0)) (false, 0, d) = (s, a, d) := by
-  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, pairN_zero_right,
+  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, Rep4371X.pairN_zero,
     Bool.xor_false, Nat.zero_xor, Nat.xor_zero]
-
-private theorem mod_two_pow_succ (a n : Nat) :
-    a % 2 ^ (n + 1) = a % 2 ^ n ^^^ (if a.testBit n then 2 ^ n else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
-  split
-  · rw [Nat.testBit_two_pow]
-    rcases Nat.lt_trichotomy i n with h | rfl | h
-    · simp [h, Nat.lt_succ_of_lt h, Nat.ne_of_gt h]
-    · simp_all
-    · simp [show ¬ i < n + 1 by omega, show ¬ i < n by omega, show n ≠ i by omega]
-  · simp only [Nat.zero_testBit, Bool.xor_false]
-    rcases Nat.lt_trichotomy i n with h | rfl | h
-    · simp [h, Nat.lt_succ_of_lt h]
-    · simp_all
-    · simp [show ¬ i < n + 1 by omega, show ¬ i < n by omega]
 
 @[expose] def applyN (n acc yb rb : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → Nat) (fun acc _ _ => acc)
@@ -157,7 +133,7 @@ theorem hom_T_decomp (a : Nat) : ∀ n, φ (false, a % 2 ^ n, 0) =
       · exact hom_one φ hφ
       · rfl
     rw [List.range_succ, List.map_append, List.prod_append, ← hom_T_decomp a n,
-      List.map_singleton, List.prod_singleton, ← hb, ← hφ, mul_T, mod_two_pow_succ]
+      List.map_singleton, List.prod_singleton, ← hb, ← hφ, mul_T, mod_two_pow_succ_xor]
 
 theorem hom_D_decomp (d : Nat) : ∀ n, φ (false, 0, d % 2 ^ n) =
     ((List.range n).map fun k => if d.testBit k then φ (false, 0, 2 ^ k) else 1).prod
@@ -171,7 +147,7 @@ theorem hom_D_decomp (d : Nat) : ∀ n, φ (false, 0, d % 2 ^ n) =
       · exact hom_one φ hφ
       · rfl
     rw [List.range_succ, List.map_append, List.prod_append, ← hom_D_decomp d n,
-      List.map_singleton, List.prod_singleton, ← hb, ← hφ, mul_D, mod_two_pow_succ]
+      List.map_singleton, List.prod_singleton, ← hb, ← hφ, mul_D, mod_two_pow_succ_xor]
 
 theorem hom_unpackP_decomp (y : Nat) :
     φ (unpackP y) = φ ((unpackP y).1, 0, 0) *
@@ -243,5 +219,19 @@ theorem applyN_lt : ∀ n {acc : Nat}, acc < 2 ^ 25 → ∀ yb rb, applyN n acc 
     cases Nat.beq (yb % 2) 1
     · exact h
     · exact mulP_lt h (Nat.mod_lt _ (by decide))
+
+end CFSG.KC.WordRelK
+
+end
+
+namespace CFSG.KC.WordRelK
+
+public theorem unpackP_sign {y : Nat} (hy : y < 2 ^ 25) :
+    unpackP (y / 16777216 * 16777216) = ((unpackP y).1, 0, 0) := by
+  have h : y / 16777216 < 2 := by omega
+  have hs : (unpackP y).1 = Nat.beq (y / 16777216 % 2) 1 := rfl
+  rw [hs]
+  generalize y / 16777216 = t at h
+  interval_cases t <;> rfl
 
 end CFSG.KC.WordRelK

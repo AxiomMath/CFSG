@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructR2Defs
 public import CFSG.Timmesfeld.Bridge.RootStructThmB
 public import CFSG.Timmesfeld.Bridge.RootStructQBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +27,7 @@ theorem commute_of_mem_sup_rootGroup (ha : a ∈ D) (hd : d ∈ D) (had : Commut
     (hu : u ∈ rootGroup D a ⊔ rootGroup D d) (hv : v ∈ rootGroup D a ⊔ rootGroup D d) :
     Commute u v := by
   rw [Subgroup.sup_eq_closure] at hu hv
-  refine commute_of_mem_closure (fun s hs s' hs' => ?_) hu hv
+  refine ComponentClassification.CatLeafProof.commute_of_mem_closure (fun s hs s' hs' => ?_) hu hv
   rcases hs with hs | hs <;> rcases hs' with hs' | hs'
   · exact commute_of_mem_rootGroup ha hs hs'
   · exact commute_of_mem_rootGroup_of_commute' hd hs hs' had
@@ -35,7 +37,7 @@ theorem commute_of_mem_sup_rootGroup (ha : a ∈ D) (hd : d ∈ D) (had : Commut
 theorem exists_mul_eq_of_mem_line (hd : d ∈ D) (had : Commute a d) {u : G}
     (hu : u ∈ rootGroup D a ⊔ rootGroup D d) :
     ∃ β ∈ rootGroup D a, ∃ γ ∈ rootGroup D d, u = β * γ :=
-  exists_mul_eq_of_mem_sup (fun _ hβ _ hγ => commute_of_mem_rootGroup_of_commute' hd hβ hγ had) hu
+  s16c1610_mem_sup_of_commute (fun _ hβ _ hγ => commute_of_mem_rootGroup_of_commute' hd hβ hγ had) hu
 
 theorem mul_self_eq_one_of_mem_line (hD : IsRootInvolutionSet D) (ha : a ∈ D) (hd : d ∈ D)
     (had : Commute a d) {u : G} (hu : u ∈ rootGroup D a ⊔ rootGroup D d) : u * u = 1 := by
@@ -339,7 +341,7 @@ theorem sq_mem_rootSet_of_normalizesLine (ha : a ∈ D) (hd : d ∈ D) (had : Co
         · exact h'
         · rw [h'] at hodd2
           exact absurd hodd2 (by decide)
-      exact hwu ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hu)
+      exact hwu ((commute_iff_sq_eq_one (hD.mul_self_eq_one hu)
         (hD.mul_self_eq_one hw)).2 (orderOf_eq_one_iff.1 h1)).symm
   have htD := hD.sq_mem hu hw h4
   obtain ⟨-, -, hwt, -⟩ := sq_mem_of_orderOf_eq_four hD hu hw h4

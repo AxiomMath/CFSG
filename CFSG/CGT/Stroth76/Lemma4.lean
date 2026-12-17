@@ -4,6 +4,8 @@ public import CFSG.CGT.Stroth76.TFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 public import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,11 +87,6 @@ theorem exists_T_conj_of_normalizer_A
 
 section Sylow
 
-omit [Finite G] in
-theorem card_map_conj (m : G) (R : Subgroup G) :
-    Nat.card (R.map (MulAut.conj m).toMonoidHom) = Nat.card R :=
-  Subgroup.card_map_of_injective (MulAut.conj m).injective
-
 theorem eq_Qsub_of_le
     (hfusE : ∀ e ∈ Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t}, e ≠ 1 →
       IsConj e ((K.x * K.y) ^ 2))
@@ -105,7 +102,7 @@ theorem eq_Qsub_of_le
     mem_normalizer_A_of_mem_normalizer_Q K hg.2
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer (K.A : Set G) :=
     hTS ▸ Tsub_le_normalizer_A K
-  obtain ⟨c, hcN, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨c, hcN, hc⟩ := Asc75.exists_conj_le_sylow
     (Subgroup.normalizer (K.A : Set G)) S hSN R hRN hRp
   obtain ⟨s, hsT, hs⟩ := exists_T_conj_of_normalizer_A K hfusE hAnn1 (Subgroup.inv_mem _ hcN)
   rw [inv_inv] at hs
@@ -134,7 +131,7 @@ theorem eq_Qsub_of_le
       _ = s * c * K.w * (s * c)⁻¹ * (s * c * r * (s * c)⁻¹) := by group
       _ = K.w * (s * c * r * (s * c)⁻¹) := by rw [hw]
   have h1 : Nat.card R ≤ Nat.card (Qsub K) := by
-    rw [← card_map_conj (s * c) R]
+    rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj (s * c) R]
     exact Subgroup.card_le_of_le hle
   have h2 : Nat.card (Qsub K) < Nat.card R := Subgroup.card_lt_of_lt hRgt
   omega
@@ -279,7 +276,7 @@ theorem not_isConj_w_xyuv
         = h * (m * (K.x * K.y * K.uv)) * h⁻¹ := by group
       _ = h * (K.x * K.y * K.uv * m) * h⁻¹ := by rw [hmc]
       _ = h * (K.x * K.y * K.uv) * h⁻¹ * (h * m * h⁻¹) := by group
-  have hMcard : Nat.card M = 2 ^ 6 := by rw [card_map_conj, card_Mcent]
+  have hMcard : Nat.card M = 2 ^ 6 := by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, card_Mcent]
   obtain ⟨k, hk, hkM⟩ := exists_conj_eq_Qsub K hfusE hAnn1 S hTS hMw hMcard
   have hq1 := hkM _ ⟨K.u, u_mem_Mcent K, rfl⟩
   have hq2 := hkM _ ⟨K.t * K.x, tx_mem_Mcent K, rfl⟩

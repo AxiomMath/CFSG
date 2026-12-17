@@ -9,15 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 
-private theorem c2slomqmw3_toral_pow_eq_one {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Type*} [Field k] (ι : K →+* k)
-    (ι' : ShortField b c →+* k) {g : spinGroup (quadMinus n K b c)} {t : Fin (n - 1) → Kˣ}
-    {z : ShortField b c} (hg : OmqMinusToral n g t z) :
-    (∀ i, ι (t i : K) ^ Nat.card Kˣ = 1) ∧ ι' z ^ (Nat.card K + 1) = 1 := by
-  refine ⟨fun i => ?_, ?_⟩
-  · rw [← map_pow, ← Units.val_pow_eq_pow_val, pow_card_eq_one', Units.val_one, map_one]
-  · rw [← map_pow, omq_shortField_pow_card_succ hirr, hg.2.2.1, map_one, map_one]
-
 theorem omq_omMinus_wt_mul {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Finite K] [CharP K 2]
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Type*} [Field k] {m h : ℕ}
     (ι : K →+* k) (ι' : ShortField b c →+* k) (ν : OmqMinusLat (n - 1) m h)

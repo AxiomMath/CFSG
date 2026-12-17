@@ -103,27 +103,12 @@ theorem gWordG_mem_commutator
   rw [hm2, hm3, hm4, ← two_mul, ← two_mul, ← two_mul, pow_mul, pow_mul, pow_mul, hb2, hc2, hd2]
   simp
 
-theorem g0_mem_commutator : g0 K ∈ commutator (reeFixed ReeTag.F4 K 0) := by
-  refine mem_commutator_of_conj_mem (x := z1 K) ?_
-  have h : z1 K * g0 K * (z1 K)⁻¹ = ⁅(z1 K * z2 K) * g1 K * (z1 K * z2 K)⁻¹, g1 K⁆ :=
-    Subtype.ext tits_R2.symm
-  rw [h]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-
-theorem g1_sq_mem_commutator : g1 K ^ 2 ∈ commutator (reeFixed ReeTag.F4 K 0) := by
-  refine mem_commutator_of_conj_mem (x := z2 K) ?_
-  have h : z2 K * g1 K ^ 2 * (z2 K)⁻¹ =
-      ⁅z1 K * g1 K * (z1 K)⁻¹, (z2 K * z1 K) * g0 K * (z2 K * z1 K)⁻¹⁆ :=
-    Subtype.ext tits_R1.symm
-  rw [h]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-
 theorem gens_mem_commutator :
     g0 K ∈ commutator (reeFixed ReeTag.F4 K 0) ∧
       g1 K ^ 2 ∈ commutator (reeFixed ReeTag.F4 K 0) ∧
       z1 K ^ 2 ∈ commutator (reeFixed ReeTag.F4 K 0) ∧
       z2 K ^ 2 ∈ commutator (reeFixed ReeTag.F4 K 0) := by
-  refine ⟨g0_mem_commutator, g1_sq_mem_commutator, ?_, ?_⟩
+  refine ⟨SectionRank.TitsLocal.g0_mem, SectionRank.TitsLocal.g1_sq_mem, ?_, ?_⟩
   · have : z1 K ^ 2 = 1 := by
       rw [pow_two]
       exact Subtype.ext titsZ1_mul_self

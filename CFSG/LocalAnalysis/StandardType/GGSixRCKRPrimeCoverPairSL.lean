@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeShapeLeaves
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCarrierSL
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -230,7 +231,7 @@ theorem rckPairSLInner_holds :
   obtain ⟨hkind, h2, hn⟩ := hcls
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp
-      (carrierSL_natCast_ne_zero hp hp2) hTp i h2 hn
+      (natCast_ne_zero_of_odd hp hp2) hTp i h2 hn
   have hνr := carrierSL_nu_eq i hν hψ hκ hnorm hΨ hn
   obtain ⟨π, hπ⟩ := splitShape_of_twistKind_inner S hT i hkind hν hψ hκ hnorm hΨ
   have hh : 0 < h := carrierSL_exp_pos S hq
@@ -241,7 +242,7 @@ theorem rckPairSLInner_holds :
   have hhs : 0 < h * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) :=
     Nat.mul_pos hh hs0
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨_, hKcard⟩ := finite_card_fixSubfield (L := GGL) (r := 2)
+  obtain ⟨_, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := GGL) (r := 2)
     (n := h * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)) hhs σQ hσQ
   obtain ⟨e⟩ := carrierSL_fieldEquiv hhs hKcard
   subst hνr

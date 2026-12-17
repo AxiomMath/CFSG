@@ -5,6 +5,10 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 import CFSG.GroupTheory.PerfectCoverProduct
 import CFSG.GroupTheory.WeirSylow.UniqueE27Orthogonal
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.DetDefs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -97,71 +101,12 @@ private theorem k328dpuo_lift_center
   exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_center_of_surjective
     hYcommtop ψ hψ hker
 
-private theorem k328dpuo_test_poly {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (T : Module.End K V) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω3 : ω ^ 3 = 1)
-    (hT3 : T ^ 3 = 1) :
-    (T - 1) * (T - ω • 1) * (T - ω ^ 2 • 1) = 0 := by
-  have h1 : (1 : K) + ω + ω ^ 2 = 0 := by linear_combination hω
-  have hfac : (Polynomial.X - Polynomial.C (1 : K)) * (Polynomial.X - Polynomial.C ω) *
-      (Polynomial.X - Polynomial.C (ω ^ 2)) = Polynomial.X ^ 3 - Polynomial.C (1 : K) := by
-    rw [map_one]
-    ring_nf
-    have hA : (1 : K[X]) + Polynomial.C ω + Polynomial.C (ω ^ 2) = 0 := by
-      simpa [map_add, map_one] using congrArg (Polynomial.C : K →+* K[X]) h1
-    have hB : Polynomial.C ω * Polynomial.C (ω ^ 2) = 1 := by
-      have h2 : ω * ω ^ 2 = 1 := by linear_combination hω3
-      simpa [map_mul, map_one] using congrArg (Polynomial.C : K →+* K[X]) h2
-    linear_combination (Polynomial.X - Polynomial.X ^ 2) * hA + (Polynomial.X - 1) * hB
-  let aevalT : K[X] →ₐ[K] Module.End K V :=
-    @Polynomial.aeval K (Module.End K V) _ _ (Module.End.instAlgebra K K V) T
-  have h := congrArg aevalT hfac
-  simpa only [aevalT, Polynomial.aeval_X, Polynomial.aeval_C, map_neg, map_add, map_sub, map_mul,
-    map_pow, map_one, ← Algebra.algebraMap_eq_smul_one, hT3, sub_eq_add_neg, add_neg_cancel] using h
-
-private theorem k328dpuo_eigenvalue_exists {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] (T : Module.End K V) {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) (hω3 : ω ^ 3 = 1) (hT3 : T ^ 3 = 1) (hTne : T ≠ 1) :
-    T.eigenspace ω ≠ ⊥ ∨ T.eigenspace (ω ^ 2) ≠ ⊥ := by
-  by_contra h
-  rw [not_or] at h
-  have hωe : T.eigenspace ω = ⊥ := by simpa using h.1
-  have hω2e : T.eigenspace (ω ^ 2) = ⊥ := by simpa using h.2
-  have hker1 : (T - ω • (1 : Module.End K V)).ker = ⊥ := by
-    rw [← Module.End.eigenspace_def]
-    exact hωe
-  have hker2 : (T - ω ^ 2 • (1 : Module.End K V)).ker = ⊥ := by
-    rw [← Module.End.eigenspace_def]
-    exact hω2e
-  have hinj1 : Function.Injective (T - ω • (1 : Module.End K V)) := by simpa using LinearMap.ker_eq_bot.mp hker1
-  have hinj2 : Function.Injective (T - ω ^ 2 • (1 : Module.End K V)) := by simpa using LinearMap.ker_eq_bot.mp hker2
-  have hsurj1 : Function.Surjective (T - ω • (1 : Module.End K V)) :=
-    LinearMap.injective_iff_surjective.mp hinj1
-  have hsurj2 : Function.Surjective (T - ω ^ 2 • (1 : Module.End K V)) :=
-    LinearMap.injective_iff_surjective.mp hinj2
-  have hfac := k328dpuo_test_poly T hω hω3 hT3
-  let g : Module.End K V := (T - ω • (1 : Module.End K V)) * (T - ω ^ 2 • (1 : Module.End K V))
-  have hsurjG : Function.Surjective g := by
-    rw [show g = (T - ω • (1 : Module.End K V)).comp (T - ω ^ 2 • (1 : Module.End K V)) by
-      simp [g, Module.End.mul_eq_comp]]
-    exact hsurj1.comp hsurj2
-  have hzero : (T - 1) * g = 0 := by
-    rw [show (T - 1) * g = (T - 1) * (T - ω • (1 : Module.End K V)) * (T - ω ^ 2 • (1 : Module.End K V)) by
-      simp [g, mul_assoc]]
-    exact hfac
-  have hTsub : T - 1 = 0 := by
-    ext v
-    obtain ⟨u, hu⟩ := hsurjG v
-    have h1 : ((T - 1) * g) u = 0 := by rw [hzero]; rfl
-    rw [Module.End.mul_eq_comp, LinearMap.comp_apply, hu] at h1
-    exact h1
-  exact hTne (sub_eq_zero.mp hTsub)
-
 private theorem k328dpuo_toLin_sub_smul {K : Type} [Field K] {n : ℕ}
     (A : Matrix (Fin n) (Fin n) K) (μ : K) :
     Matrix.toLin' (A - μ • (1 : Matrix (Fin n) (Fin n) K)) =
       (Matrix.toLin' A - μ • (1 : Module.End K (Fin n → K))) := by
   ext v
-  simp [Matrix.toLin'_apply]
+  simp [Matrix.toLin'_apply']
 
 private theorem k328dpuo_eigenspace_finrank_eq {K : Type} [Field K] {n : ℕ}
     (A : Matrix (Fin n) (Fin n) K) (μ : K) :
@@ -170,7 +115,7 @@ private theorem k328dpuo_eigenspace_finrank_eq {K : Type} [Field K] {n : ℕ}
   rw [Module.End.eigenspace_def, ← k328dpuo_toLin_sub_smul]
   have hrank : Module.finrank K (LinearMap.range (Matrix.toLin' (A - μ • (1 : Matrix (Fin n) (Fin n) K)))) =
       (A - μ • (1 : Matrix (Fin n) (Fin n) K)).rank := by
-    rw [Matrix.toLin'_apply', Matrix.rank]
+    rw [Matrix.toLin'_apply', Matrix.finrank_range_mulVecLin]
   have h := LinearMap.finrank_range_add_finrank_ker
     (Matrix.toLin' (A - μ • (1 : Matrix (Fin n) (Fin n) K)))
   rw [hrank, Module.finrank_pi, Fintype.card_fin] at h
@@ -238,7 +183,7 @@ private theorem k328dpuo_eigenspace_map_finrank {K : Type} [Field K] [Finite K] 
     constructor
     · intro hv
       ext i
-      have hv' : (A *ᵥ v) = ω • v := by simpa [Matrix.toLin'_apply] using hv
+      have hv' : (A *ᵥ v) = ω • v := by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hv
       have h1 := RingHom.map_mulVec σ A v i
       have h2 : (ω • (σ ∘ v)) i = σ (ω * v i) := by
         simp [Pi.smul_apply, map_mul, hω]
@@ -253,9 +198,9 @@ private theorem k328dpuo_eigenspace_map_finrank {K : Type} [Field K] [Finite K] 
         simp [Pi.smul_apply, map_mul, hω]
       have h3 : (A.map σ *ᵥ (σ ∘ v)) i = (ω • (σ ∘ v)) i := by
         have := congr_fun hv i
-        simpa [Matrix.toLin'_apply] using this
+        simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
       apply σ.injective
-      simp only [Matrix.toLin'_apply]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rw [h1, h3, h2]
       simp [Pi.smul_apply]
   let eSub : (Module.End.eigenspace (Matrix.toLin' A) ω) ≃
@@ -326,7 +271,7 @@ private theorem k328dpuo_mid_bound {K : Type} [Field K] [Finite K] {n p f : ℕ}
   let T : Module.End K (Fin n → K) := Matrix.toLin' A
   have hT3 : T ^ 3 = 1 := by
     dsimp [T]
-    rw [← Matrix.toLin'_pow, hA3, Matrix.toLin'_one]
+    rw [← Matrix.mulVecLin_pow, hA3, Matrix.mulVecLin_one]
     rfl
   have hA1 : A * A ^ 2 = 1 := by
     calc A * A ^ 2 = A ^ 3 := by noncomm_ring
@@ -341,7 +286,7 @@ private theorem k328dpuo_mid_bound {K : Type} [Field K] [Finite K] {n p f : ℕ}
     (k328dpuo_eigenspace_sq_op T hω3 hT3).symm
   have hT2 : T ^ 2 = Matrix.toLin' (A ^ 2) := by
     dsimp [T]
-    rw [Matrix.toLin'_pow]
+    rw [Matrix.mulVecLin_pow]
   have hdim1 : Module.finrank K (T.eigenspace (ω ^ 2)) =
       Module.finrank K ((T ^ 2).eigenspace ω) := by rw [hstep]
   have hdim2 : Module.finrank K ((T ^ 2).eigenspace ω) =
@@ -411,19 +356,6 @@ private theorem k328dpuo_mid_bound {K : Type} [Field K] [Finite K] {n p f : ℕ}
   · exact ⟨ω, hω_ne1, h, hm_le⟩
   · exact ⟨ω ^ 2, hω2_ne1, h, hm2_le⟩
 
-private theorem k328dpuo_exists_cube_root_of_dvd {K : Type} [Field K] [Finite K]
-    (h3dvd : 3 ∣ Nat.card K - 1) : ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have h3dvd' : 3 ∣ Nat.card Kˣ := by rwa [Nat.card_units]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ωu, hωu⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 h3dvd'
-  refine ⟨(ωu : K), ?_, ?_⟩
-  · have h3 : ωu ^ 3 = 1 := by rw [← hωu, pow_orderOf_eq_one]
-    exact congrArg (fun u : Kˣ => (u : K)) h3
-  · intro h
-    have h1 : ωu = 1 := Units.ext h
-    rw [h1, orderOf_one] at hωu
-    norm_num at hωu
-
 private theorem k328dpuo_three_dvd_card_sub_one {K : Type} [Field K] [Finite K] {p f : ℕ}
     (hcard : Nat.card K = (p ^ f) ^ 2) (hqne : p ^ f % 3 ≠ 0) :
     3 ∣ Nat.card K - 1 := by
@@ -440,7 +372,7 @@ private theorem k328dpuo_small_bound {K : Type} [Field K] [Finite K] {n : ℕ}
     ∃ μ : K, μ ≠ 1 ∧
       Module.End.eigenspace (Matrix.toLin' A) μ ≠ ⊥ ∧
       Module.finrank K (Module.End.eigenspace (Matrix.toLin' A) μ) ≤ 4 := by
-  obtain ⟨ω, hω3, hω_ne1⟩ := k328dpuo_exists_cube_root_of_dvd h3dvd
+  obtain ⟨ω, hω3, hω_ne1⟩ := rcfa_cube_root h3dvd
   have hωfac : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
     have := hω3
     linear_combination this
@@ -451,7 +383,7 @@ private theorem k328dpuo_small_bound {K : Type} [Field K] [Finite K] {n : ℕ}
   let T : Module.End K (Fin n → K) := Matrix.toLin' A
   have hT3 : T ^ 3 = 1 := by
     dsimp [T]
-    rw [← Matrix.toLin'_pow, hA3, Matrix.toLin'_one]
+    rw [← Matrix.mulVecLin_pow, hA3, Matrix.mulVecLin_one]
     rfl
   have hTne : T ≠ 1 := by
     intro h
@@ -532,13 +464,6 @@ private theorem k328dpuo_sl_lift (K : Type) [Field K] (n q : ℕ)
   rw [h1, hcoe]
   rfl
 
-private theorem k328dpuo_perfect_congr {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hA : commutator A = ⊤) : commutator B = ⊤ := by
-  rw [commutator_def] at hA ⊢
-  have h := congrArg (Subgroup.map e.toMonoidHom) hA
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective] at h
-  exact h
-
 private theorem k328dpuo_no_pos_model (K : Type) [Field K] [Finite K]
     (n p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hcard : Nat.card K = (p ^ f) ^ 2)
@@ -592,7 +517,7 @@ private theorem k328dpuo_no_pos_model (K : Type) [Field K] [Finite K]
   have hzmat : ((e zY : Ysl) : Matrix (Fin n) (Fin n) K) = A := he zY
   have hperfY : commutator ↥Y = ⊤ :=
     Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hYperf)
-  have hperfYsl : commutator ↥Ysl = ⊤ := k328dpuo_perfect_congr e hperfY
+  have hperfYsl : commutator ↥Ysl = ⊤ := t112m_commutator_eq_top_of_mulEquiv e hperfY
   have hYsl_comm : ⁅Ysl, Ysl⁆ = Ysl :=
     Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hperfYsl)
   have hzSLmem : (((e zY : Ysl) : Matrix.SpecialLinearGroup (Fin n) K)) ∈ Ysl := (e zY).2
@@ -617,7 +542,7 @@ private theorem k328dpuo_no_pos_model (K : Type) [Field K] [Finite K]
   let φY : Y →* W := (QuotientGroup.mk' (Subgroup.center ↥X)).comp ψ
   have hφYsurj : Function.Surjective φY :=
     (QuotientGroup.mk'_surjective (Subgroup.center ↥X)).comp hψ
-  have hcomap := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.comap_center_of_surjective
+  have hcomap := StandardType.u3main_comap_center_of_surjective
     (Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hYperf)) ψ hψ hker
   have hkerφY : φY.ker ≤ Subgroup.center Y := by
     intro y hy
@@ -807,40 +732,7 @@ private theorem k328dpso_exists_omega (K : Type) [Field K] [Finite K]
 open Matrix Module
 open scoped commutatorElement
 
-private theorem k328dpso_mem_center_of_commutator_mem_center {P : Type*} [Group P]
-    (hP : Group.IsPerfect P) {q : P} (hc : ∀ y : P, ⁅q, y⁆ ∈ Subgroup.center P) :
-    q ∈ Subgroup.center P := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hθeq : ⁅q, g⁆ = 1 := by
-    let θ : P →* Subgroup.center P :=
-      { toFun := fun y => ⟨⁅q, y⁆, hc y⟩
-        map_one' := by ext; simp
-        map_mul' := by
-          intro y z
-          ext
-          simp only [Subgroup.coe_mul]
-          calc ⁅q, y * z⁆ = ⁅q, y⁆ * y * ⁅q, z⁆ * y⁻¹ :=
-                commutatorElement_mul_right_eq_mul_conj q y z
-            _ = ⁅q, y⁆ * (y * ⁅q, z⁆) * y⁻¹ := by group
-            _ = ⁅q, y⁆ * (⁅q, z⁆ * y) * y⁻¹ := by
-                  rw [show y * ⁅q, z⁆ = ⁅q, z⁆ * y from
-                    Subgroup.mem_center_iff.mp (hc z) y]
-            _ = ⁅q, y⁆ * ⁅q, z⁆ := by group }
-    have : IsMulCommutative θ.range :=
-      isMulCommutative_iff.mpr fun (a b : θ.range) => Subtype.ext (Subtype.ext
-        (Subgroup.mem_center_iff.mp (b.1.2) (a.1)))
-    have hperf : Group.IsPerfect θ.range := by
-      have : Group.IsPerfect P := hP
-      exact Group.IsPerfect.range θ
-    have : Subsingleton θ.range :=
-      Group.IsPerfect.subsingleton_of_isMulCommutative
-    have h1 : (⟨θ g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩ : θ.range) = 1 :=
-      Subsingleton.elim _ _
-    exact congrArg Subtype.val (congrArg Subtype.val h1)
-  exact (commutatorElement_eq_one_iff_mul_comm.mp hθeq).symm
-
-private theorem k328dpso_center_map_eq {P X : Type*} [Group P] [Group X] (π : P →* X)
+public theorem k328dpso_center_map_eq {P X : Type*} [Group P] [Group X] (π : P →* X)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center P) (hP : Group.IsPerfect P) :
     (Subgroup.center P).map π = Subgroup.center X := by
   apply le_antisymm
@@ -855,7 +747,7 @@ private theorem k328dpso_center_map_eq {P X : Type*} [Group P] [Group X] (π : P
             (Subgroup.mem_center_iff.mp hx (π y)).symm)
     exact Subgroup.mem_map_of_mem π hp
 
-private theorem k328dpso_comap_center_le_center {P X : Type*} [Group P] [Group X] (π : P →* X)
+public theorem k328dpso_comap_center_le_center {P X : Type*} [Group P] [Group X] (π : P →* X)
     (hker : π.ker ≤ Subgroup.center P) (hP : Group.IsPerfect P) :
     (Subgroup.center X).comap π ≤ Subgroup.center P := by
   intro q hq
@@ -866,7 +758,7 @@ private theorem k328dpso_comap_center_le_center {P X : Type*} [Group P] [Group X
       exact commutatorElement_eq_one_iff_mul_comm.mpr
         (Subgroup.mem_center_iff.mp hq (π y)).symm)
 
-private theorem k328dpso_center_order_three {P X : Type*} [Group P] [Group X] [Finite P] [Finite X]
+public theorem k328dpso_center_order_three {P X : Type*} [Group P] [Group X] [Finite P] [Finite X]
     (π : P →* X) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center P)
     (hP : Group.IsPerfect P) (hX : Nat.card (Subgroup.center X) = 3) :
     ∃ z : P, z ∈ Subgroup.center P ∧ orderOf z = 3 := by
@@ -888,15 +780,6 @@ private theorem k328dpso_center_order_three {P X : Type*} [Group P] [Group X] [F
     exact h1.trans (Subgroup.orderOf_dvd_natCard (Subgroup.center P) hzP)
   obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center P)) 3 h3dvd
   exact ⟨(w : P), w.2, by rw [Subgroup.orderOf_coe]; exact hw⟩
-
-private theorem k328dpso_monoidHom_eq_one_of_isPerfect {G A : Type*} [Group G] [Group A]
-    [IsMulCommutative A] (hG : Group.IsPerfect G) (f : G →* A) (g : G) : f g = 1 := by
-  have : Group.IsPerfect f.range := by
-    have : Group.IsPerfect G := hG
-    exact Group.IsPerfect.range f
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  exact congrArg Subtype.val
-    (Subsingleton.elim (⟨f g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩ : f.range) 1)
 
 private theorem k328dpso_det_eq_one_of_perfect {K : Type} [Field K] {n : ℕ}
     (P : Subgroup (CFSG.Open.StatedSp n K)) (hP : Group.IsPerfect ↥P) (p : ↥P) :
@@ -1018,7 +901,7 @@ private theorem k328dpso_form_isometry {E : Type} [Field E] (n : ℕ)
     (z : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) E)
   rw [hJ] at h
   have := congrArg (fun (F : LinearMap.BilinForm E (Fin n ⊕ Fin n → E)) => F v w) h
-  simpa [k328dpso_form, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using this
+  simpa [k328dpso_form, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 private theorem k328dpso_form_eigen_zero {E : Type} [Field E] (n : ℕ)
     (z : GL (Fin n ⊕ Fin n) E) (hz : z ∈ CFSG.Open.StatedSp n E)
@@ -1029,9 +912,9 @@ private theorem k328dpso_form_eigen_zero {E : Type} [Field E] (n : ℕ)
       (Matrix.toLin' (z : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) E)) μ) :
     k328dpso_form n E v w = 0 := by
   have hv' : (z : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) E) *ᵥ v = μ • v := by
-    simpa [Matrix.toLin'_apply] using (Module.End.mem_eigenspace_iff.mp hv)
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (Module.End.mem_eigenspace_iff.mp hv)
   have hw' : (z : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) E) *ᵥ w = μ • w := by
-    simpa [Matrix.toLin'_apply] using (Module.End.mem_eigenspace_iff.mp hw)
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (Module.End.mem_eigenspace_iff.mp hw)
   have hinv := k328dpso_form_isometry n z hz v w
   have h2 : k328dpso_form n E ((z : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) E) *ᵥ v)
         ((z : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) E) *ᵥ w)
@@ -1078,17 +961,6 @@ private theorem k328dpso_eigenspace_finrank_le_n {E : Type} [Field E] (n : ℕ)
   rw [hfin, hdim] at hle
   omega
 
-private theorem k328dpso_mu_sq_ne_one {E : Type} [Field E] {μ : E}
-    (hμ : μ ^ 2 + μ + 1 = 0) (hμ1 : μ ≠ 1) : μ ^ 2 ≠ 1 := by
-  intro h
-  have hfac : (μ - 1) * (μ + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp hfac with h1 | h1
-  · exact hμ1 (sub_eq_zero.mp h1)
-  · have hμeq : μ = -1 := by linear_combination h1
-    rw [hμeq] at hμ
-    have h10 : (1 : E) = 0 := by simp at hμ
-    exact one_ne_zero h10
-
 private theorem k328dpso_eigenspace_finrank_le {E : Type} [Field E] (_hE2 : ringChar E ≠ 2)
     (n : ℕ) (hn : n ≤ 3) (z : GL (Fin n ⊕ Fin n) E) (hz : z ∈ CFSG.Open.StatedSp n E)
     {μ : E} (hμ : μ ^ 2 + μ + 1 = 0) (hμ1 : μ ≠ 1) :
@@ -1111,7 +983,7 @@ private theorem k328dpso_eigenspace_reindex {E : Type} [Field E] {n : ℕ}
       G (Matrix.toLin' M w) =
         Matrix.toLin' (Matrix.reindex finSumFinEquiv finSumFinEquiv M) (G w) := by
     intro w
-    have h := Matrix.toLin'_reindex (R := E) (e₁ := finSumFinEquiv) (e₂ := finSumFinEquiv) M
+    have h := Matrix.mulVecLin_reindex (R := E) (e₁ := finSumFinEquiv) (e₂ := finSumFinEquiv) M
     have h3 := LinearMap.congr_fun h ((LinearEquiv.funCongrLeft E E finSumFinEquiv).symm w)
     simp only [LinearMap.comp_apply] at h3
     simp only [LinearEquiv.coe_toLinearMap] at h3
@@ -1141,14 +1013,14 @@ private theorem k328dpso_eigenspace_ne_bot_or {E : Type} [Field E]
     rw [← Units.val_pow_eq_pow_val, hz3, Units.val_one]
   have hT3 : T ^ 3 = 1 := by
     dsimp [T]
-    rw [← Matrix.toLin'_pow, hz3mat, Matrix.toLin'_one]
+    rw [← Matrix.mulVecLin_pow, hz3mat, Matrix.mulVecLin_one]
     exact Module.End.one_eq_id.symm
   have hT1 : T ≠ 1 := by
     intro hT
     apply hz1
     apply Units.ext
     refine Matrix.toLin'.injective ?_
-    simpa [T, Module.End.one_eq_id, Matrix.toLin'_one] using hT
+    simpa [T, Module.End.one_eq_id, Matrix.toLin'_apply', Matrix.mulVecLin_one] using hT
   have hμ3 : μ ^ 3 = 1 := by
     have h1 : (μ - 1) * (μ ^ 2 + μ + 1) = μ ^ 3 - 1 := by ring
     have h0 : μ ^ 3 - 1 = 0 := by rw [← h1, hμ, mul_zero]
@@ -1223,17 +1095,6 @@ private theorem k328dpso_eigenspace_ne_bot_or {E : Type} [Field E]
            _ = 0 := by rw [hprod, LinearMap.zero_apply]
     simpa using h
   exact hT1 (sub_eq_zero.mp hA0)
-
-private theorem k328dpso_charP {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (_hf : 1 ≤ f) (hcard : Nat.card K = p ^ f) : CharP K p := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, hs, m, hsp, hm⟩ := FiniteField.card' (K := K)
-  rw [← Nat.card_eq_fintype_card, hcard] at hm
-  have hsr : s = p := by
-    have h1 : s ∣ p ^ f := by rw [hm]; exact dvd_pow_self s m.ne_zero
-    exact (Nat.prime_dvd_prime_iff_eq hsp hp).mp (hsp.dvd_of_dvd_pow h1)
-  rw [hsr] at hs
-  exact hs
 
 private theorem k328dpso_exists_omega_self {K : Type} [Field K] [Finite K]
     (hmod : Nat.card K % 3 = 1) :
@@ -1379,7 +1240,7 @@ private theorem k328dpso_core
       rcases hn with h | ⟨h, hpne⟩
       · exact h
       · exact absurd hp3eq hpne
-    have hcharK : CharP K 3 := k328dpso_charP (K := K) Nat.prime_three hf (by
+    have hcharK : CharP K 3 := ASVolI.burnsideTA11_charP_of_card (K := K) Nat.prime_three hf (by
       rw [← hp3eq]; exact hKcard)
     have hring3 : ringChar K = 3 := ringChar.eq_iff.mpr hcharK
     let SLhom : ↥P →* Matrix.SpecialLinearGroup (Fin (n+n)) K :=
@@ -1424,7 +1285,7 @@ private theorem k328dpso_core
         Function.Injective ι ∧ ringChar E ≠ 2 ∧ ω ≠ 1 ∧ ω ^ 2 + ω + 1 = 0 := by
       by_cases hmod1 : Nat.card K % 3 = 1
       · obtain ⟨ω, hω1, hωeq⟩ := k328dpso_exists_omega_self hmod1
-        have hcharK : CharP K p := k328dpso_charP (K := K) hp_prime hf hKcard
+        have hcharK : CharP K p := ASVolI.burnsideTA11_charP_of_card (K := K) hp_prime hf hKcard
         have hringp : ringChar K = p := ringChar.eq_iff.mpr hcharK
         exact ⟨K, hfield, hfinite, RingHom.id K, ω, Function.injective_id, by rw [hringp]; exact hp2,
           hω1, hωeq⟩
@@ -1438,7 +1299,7 @@ private theorem k328dpso_core
             exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp_prime).mp h3p).symm
           omega
         exact k328dpso_exists_omega K (by
-          have hcharK : CharP K p := k328dpso_charP (K := K) hp_prime hf hKcard
+          have hcharK : CharP K p := ASVolI.burnsideTA11_charP_of_card (K := K) hp_prime hf hKcard
           have hringp : ringChar K = p := ringChar.eq_iff.mpr hcharK
           rw [hringp]; exact hp2) hmod2
     obtain ⟨E, hEfield, hEfinite, ι, ω, hιinj, hEchar, hω1, hωeq⟩ := hdata
@@ -1522,51 +1383,6 @@ private theorem k328dpso_core
       exact hEig E hEchar (n+n) Y hY zY hzYmem hzYcomm hzYord (ω^2) hω2ne1 heig hfin
         W φY hφYsurj hφYker hLieX
 
-private theorem k328dplo_mem_center_of_commutator_mem_center {H : Type*} [Group H]
-    (hH : commutator H = ⊤) {x : H}
-    (hx : ∀ y : H, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center H) : x ∈ Subgroup.center H := by
-  let φ : H →* Subgroup.center H :=
-    { toFun := fun y => ⟨x * y * x⁻¹ * y⁻¹, hx y⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun y z => by
-        apply Subtype.ext
-        have hb := (Subgroup.mem_center_iff.1 (hx z)) y⁻¹
-        change x * (y * z) * x⁻¹ * (y * z)⁻¹ =
-          (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹)
-        calc x * (y * z) * x⁻¹ * (y * z)⁻¹
-            = x * y * x⁻¹ * ((x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
-          _ = x * y * x⁻¹ * (y⁻¹ * (x * z * x⁻¹ * z⁻¹)) := by rw [← hb]
-          _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hle : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [hH] at hle
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : φ y = 1 := hle (Subgroup.mem_top y)
-  have h2 := congrArg Subtype.val h1
-  change x * y * x⁻¹ * y⁻¹ = 1 at h2
-  calc y * x = (x * y * x⁻¹ * y⁻¹)⁻¹ * (x * y) := by group
-    _ = x * y := by rw [h2]; simp
-
-private theorem k328dplo_comap_center_of_surjective {H H' : Type*} [Group H] [Group H']
-    (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
-    (hk : ψ.ker ≤ Subgroup.center H) :
-    (Subgroup.center H').comap ψ = Subgroup.center H := by
-  ext x
-  rw [Subgroup.mem_comap]
-  constructor
-  · intro hx
-    refine k328dplo_mem_center_of_commutator_mem_center hH fun y => hk ?_
-    have hc : ψ y * ψ x = ψ x * ψ y := (Subgroup.mem_center_iff.1 hx) (ψ y)
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, ← hc]
-    group
-  · intro hx
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨y, rfl⟩ := hψ z
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hx) y]
-
 private theorem k328dplo_descent
     {U S : Type} [Group U] [Group S] [Finite U]
     (π : U →* S) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center U)
@@ -1624,17 +1440,6 @@ private theorem k328dplo_descent
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp hcen (z : U)
   exact ⟨Y, ψ, hYperf, hYmap, hψ, hψker⟩
-
-private theorem k328dplo_charP_of_card {K : Type} [Field K] [Finite K] {p f : ℕ}
-    (hp : p.Prime) (hK : Nat.card K = p ^ f) : CharP K p := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨q, hq, ⟨m, hqprime, hcard⟩⟩ := FiniteField.card' K
-  have hqf : q ^ (m : ℕ) = p ^ f := by
-    rw [← hcard, ← Nat.card_eq_fintype_card, hK]
-  have hq_dvd : q ∣ p ^ f := by rw [← hqf]; exact dvd_pow_self q m.ne_zero
-  have hq_eq_p : q = p :=
-    (Nat.prime_dvd_prime_iff_eq hqprime hp).1 (hqprime.dvd_of_dvd_pow hq_dvd)
-  rwa [hq_eq_p] at hq
 
 private theorem k328dplo_omega (K : Type) [Field K] [Finite K] (p : ℕ) [Fact p.Prime]
     [CharP K p] (hp3 : p ≠ 3) :
@@ -1754,7 +1559,7 @@ private theorem k328dplo_eigen_bound {K E : Type} [Field K] [Field E] [Algebra K
     change k328dplo_phi n σ v ∈ T.eigenspace (ω ^ 2)
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have hv' : z.map (algebraMap K E) *ᵥ v = ω • v := by
-      rw [← hM, ← Matrix.toLin'_apply, ← hT]; exact hv
+      rw [← hM, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← hT]; exact hv
     exact (k328dplo_phi_mulVec n σ v).symm.trans (by rw [hv', k328dplo_phi_smul, hσω])
   have hσω' : σ.symm (ω ^ 2) = ω := by
     apply σ.injective
@@ -1768,7 +1573,7 @@ private theorem k328dplo_eigen_bound {K E : Type} [Field K] [Field E] [Algebra K
     change k328dplo_phi n σ.symm v ∈ T.eigenspace ω
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have hv' : z.map (algebraMap K E) *ᵥ v = ω ^ 2 • v := by
-      rw [← hM, ← Matrix.toLin'_apply, ← hT]; exact hv
+      rw [← hM, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← hT]; exact hv
     exact (k328dplo_phi_mulVec n σ.symm v).symm.trans (by rw [hv', k328dplo_phi_smul, hσω'])
   have hfin_eq : Module.finrank K (Vω.restrictScalars K) =
       Module.finrank K (Vω2.restrictScalars K) := by
@@ -1944,108 +1749,12 @@ private theorem k328domo_exists_omega (K : Type) [Field K] [Finite K] {p f : ℕ
           _ = 0 := hroot
           _ = (AdjoinRoot.of fpoly) (0 : K) := (map_zero (AdjoinRoot.of fpoly)).symm))
 
-private theorem k328domo_mem_center_of_commutator_mem_center {P : Type*} [Group P]
-    (hP : Group.IsPerfect P) {q : P} (hc : ∀ y : P, ⁅q, y⁆ ∈ Subgroup.center P) :
-    q ∈ Subgroup.center P := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hθeq : ⁅q, g⁆ = 1 := by
-    let θ : P →* Subgroup.center P :=
-      { toFun := fun y => ⟨⁅q, y⁆, hc y⟩
-        map_one' := by ext; simp
-        map_mul' := by
-          intro y z
-          ext
-          simp only [Subgroup.coe_mul]
-          calc ⁅q, y * z⁆ = ⁅q, y⁆ * y * ⁅q, z⁆ * y⁻¹ :=
-                commutatorElement_mul_right_eq_mul_conj q y z
-            _ = ⁅q, y⁆ * (y * ⁅q, z⁆) * y⁻¹ := by group
-            _ = ⁅q, y⁆ * (⁅q, z⁆ * y) * y⁻¹ := by
-                  rw [show y * ⁅q, z⁆ = ⁅q, z⁆ * y from
-                    Subgroup.mem_center_iff.mp (hc z) y]
-            _ = ⁅q, y⁆ * ⁅q, z⁆ := by group }
-    have : IsMulCommutative θ.range :=
-      isMulCommutative_iff.mpr fun (a b : θ.range) => Subtype.ext (Subtype.ext
-        (Subgroup.mem_center_iff.mp (b.1.2) (a.1)))
-    have hperf : Group.IsPerfect θ.range := by
-      have : Group.IsPerfect P := hP
-      exact Group.IsPerfect.range θ
-    have : Subsingleton θ.range :=
-      Group.IsPerfect.subsingleton_of_isMulCommutative
-    have h1 : (⟨θ g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩ : θ.range) = 1 :=
-      Subsingleton.elim _ _
-    exact congrArg Subtype.val (congrArg Subtype.val h1)
-  exact (commutatorElement_eq_one_iff_mul_comm.mp hθeq).symm
-
-private theorem k328domo_center_map_eq {P X : Type*} [Group P] [Group X] (π : P →* X)
-    (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center P) (hP : Group.IsPerfect P) :
-    (Subgroup.center P).map π = Subgroup.center X := by
-  apply le_antisymm
-  · exact Subgroup.map_center_le_center (f := π) hπ
-  · intro x hx
-    obtain ⟨p, rfl⟩ := hπ x
-    have hp : p ∈ Subgroup.center P :=
-      k328domo_mem_center_of_commutator_mem_center hP fun y =>
-        hker (by
-          rw [MonoidHom.mem_ker, map_commutatorElement]
-          exact commutatorElement_eq_one_iff_mul_comm.mpr
-            (Subgroup.mem_center_iff.mp hx (π y)).symm)
-    exact Subgroup.mem_map_of_mem π hp
-
-private theorem k328domo_comap_center_le_center {P X : Type*} [Group P] [Group X] (π : P →* X)
-    (hker : π.ker ≤ Subgroup.center P) (hP : Group.IsPerfect P) :
-    (Subgroup.center X).comap π ≤ Subgroup.center P := by
-  intro q hq
-  rw [Subgroup.mem_comap] at hq
-  exact k328domo_mem_center_of_commutator_mem_center hP fun y =>
-    hker (by
-      rw [MonoidHom.mem_ker, map_commutatorElement]
-      exact commutatorElement_eq_one_iff_mul_comm.mpr
-        (Subgroup.mem_center_iff.mp hq (π y)).symm)
-
-private theorem k328domo_center_order_three {P X : Type*} [Group P] [Group X] [Finite P] [Finite X]
-    (π : P →* X) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center P)
-    (hP : Group.IsPerfect P) (hX : Nat.card (Subgroup.center X) = 3) :
-    ∃ z : P, z ∈ Subgroup.center P ∧ orderOf z = 3 := by
-  have hmap := k328domo_center_map_eq π hπ hker hP
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx3⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center X)) 3 (by rw [hX])
-  have hxmem : (x : X) ∈ (Subgroup.center P).map π := by
-    rw [hmap]
-    exact x.2
-  obtain ⟨z, hzP, hzπ⟩ := Subgroup.mem_map.mp hxmem
-  have h3dvd : 3 ∣ Nat.card (Subgroup.center P) := by
-    have h1 : orderOf (x : X) ∣ orderOf z := by
-      rw [← hzπ]
-      exact orderOf_map_dvd π z
-    have hx3' : orderOf (x : X) = 3 := by
-      rw [Subgroup.orderOf_coe]
-      exact hx3
-    rw [hx3'] at h1
-    exact h1.trans (Subgroup.orderOf_dvd_natCard (Subgroup.center P) hzP)
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center P)) 3 h3dvd
-  exact ⟨(w : P), w.2, by rw [Subgroup.orderOf_coe]; exact hw⟩
-
 private abbrev k328domo_ι : Type := Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2
 
 private abbrev k328domo_ee : k328domo_ι ≃ Fin 8 :=
   (Equiv.sumCongr (Equiv.refl (Fin (4 - 1)))
       (finSumFinEquiv : Fin (4 - 1) ⊕ Fin 2 ≃ Fin ((4 - 1) + 2))).trans
     (finSumFinEquiv : Fin (4 - 1) ⊕ Fin ((4 - 1) + 2) ≃ Fin ((4 - 1) + ((4 - 1) + 2)))
-
-private theorem k328domo_det_eq_one {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (Q : (ι → K) → K) {g : GL ι K} (hg : g ∈ CFSG.Open.StatedOmega Q) :
-    (g : Matrix ι ι K).det = 1 := by
-  have hle : ⁅CFSG.MatrixModel.isometryCore Q, CFSG.MatrixModel.isometryCore Q⁆ ≤
-      (Matrix.GeneralLinearGroup.det : GL ι K →* Kˣ).ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
-  have hg' : g ∈ ⁅CFSG.MatrixModel.isometryCore Q, CFSG.MatrixModel.isometryCore Q⁆ := hg
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := MonoidHom.mem_ker.mp (hle hg')
-  have h2 : (Matrix.GeneralLinearGroup.det g : K) = 1 := by rw [h1]; rfl
-  rwa [Matrix.GeneralLinearGroup.val_det_apply] at h2
 
 private noncomputable abbrev k328domo_matHom {K E : Type} [Field K] [Field E] (φ : K →+* E) :
     Matrix k328domo_ι k328domo_ι K →+* Matrix (Fin 8) (Fin 8) E :=
@@ -2063,7 +1772,7 @@ private noncomputable def k328domo_slHom {K E : Type} [Field K] [Field E] (φ : 
       Matrix.SpecialLinearGroup (Fin 8) E where
   toFun g := ⟨k328domo_matHom φ (g.1 : Matrix k328domo_ι k328domo_ι K),
     k328domo_matHom_det φ (g.1 : Matrix k328domo_ι k328domo_ι K)
-      (k328domo_det_eq_one (CFSG.Open.StatedQuadMinus 4 K b c) g.2)⟩
+      (LieType.BorelTits.det_eq_one_of_mem_statedOmega (CFSG.Open.StatedQuadMinus 4 K b c) g.2)⟩
   map_one' := by
     apply Subtype.ext
     exact map_one (k328domo_matHom φ)
@@ -2101,7 +1810,7 @@ private theorem k328domo_B_preserve {K : Type} [Field K] (b c : K) {g : GL k328d
     (v w : k328domo_ι → K) :
     k328domo_B K b c (g *ᵥ v) (g *ᵥ w) = k328domo_B K b c v w := by
   have hmem : g ∈ CFSG.MatrixModel.isometryCore (CFSG.Open.StatedQuadMinus 4 K b c) :=
-    CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore _ hg
+    RankFourTheoremC.crossExcCl_statedOmega_le _ hg
   have hQ : ∀ u : k328domo_ι → K,
       (CFSG.LieType.Universal.Spin.quadMinus 4 K b c) (Matrix.mulVec g u) =
         (CFSG.LieType.Universal.Spin.quadMinus 4 K b c) u := by
@@ -2112,9 +1821,9 @@ private theorem k328domo_B_preserve {K : Type} [Field K] (b c : K) {g : GL k328d
   have hf : (CFSG.LieType.Universal.Spin.quadMinus 4 K b c).comp f =
       CFSG.LieType.Universal.Spin.quadMinus 4 K b c := by
     ext u
-    simpa [f, Matrix.toLin'_apply] using hQ u
-  have hv : f v = g *ᵥ v := by simp [f, Matrix.toLin'_apply]
-  have hw : f w = g *ᵥ w := by simp [f, Matrix.toLin'_apply]
+    simpa [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hQ u
+  have hv : f v = g *ᵥ v := by simp [f, Matrix.toLin'_apply']
+  have hw : f w = g *ᵥ w := by simp [f, Matrix.toLin'_apply']
   rw [← hv, ← hw]
   calc (CFSG.LieType.Universal.Spin.quadMinus 4 K b c).polarBilin (f v) (f w)
       = ((CFSG.LieType.Universal.Spin.quadMinus 4 K b c).polarBilin.compl₁₂ f f) v w := by
@@ -2131,13 +1840,13 @@ private theorem k328domo_B_toMatrix_preserve {K : Type} [Field K] (b c : K) {g :
     (hg : g ∈ CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 4 K b c)) :
     (g : Matrix k328domo_ι k328domo_ι K)ᵀ * (k328domo_B K b c).toMatrix' *
       (g : Matrix k328domo_ι k328domo_ι K) = (k328domo_B K b c).toMatrix' := by
-  have hcomp : (k328domo_B K b c).comp (Matrix.toLin' (g : Matrix k328domo_ι k328domo_ι K))
-      (Matrix.toLin' (g : Matrix k328domo_ι k328domo_ι K)) = k328domo_B K b c := by
+  have hcomp : (k328domo_B K b c).comp (g : Matrix k328domo_ι k328domo_ι K).mulVecLin
+      (g : Matrix k328domo_ι k328domo_ι K).mulVecLin = k328domo_B K b c := by
     apply LinearMap.ext
     intro v
     apply LinearMap.ext
     intro w
-    simpa [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using
+    simpa [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply] using
       k328domo_B_preserve b c hg v w
   rw [LinearMap.BilinForm.mul_toMatrix'_mul,
     show ((g : Matrix k328domo_ι k328domo_ι K)ᵀ)ᵀ = (g : Matrix k328domo_ι k328domo_ι K) from
@@ -2160,12 +1869,12 @@ private theorem k328domo_BE_preserve {K E : Type} [Field K] [Field E] (φ : K �
       rw [RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.transpose_map]]
     rw [← map_mul, ← map_mul, hmat]
   have hcompE : (Matrix.toBilin' (φ.mapMatrix (k328domo_B K b c).toMatrix')).comp
-      (Matrix.toLin' (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K)))
-      (Matrix.toLin' (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K))) =
+      (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K)).mulVecLin
+      (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K)).mulVecLin =
       Matrix.toBilin' (φ.mapMatrix (k328domo_B K b c).toMatrix') := by
     rw [Matrix.toBilin'_comp, hmatE]
   have := congrArg (fun B : LinearMap.BilinForm E (k328domo_ι → E) => B v w) hcompE
-  simpa [k328domo_BE, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using this
+  simpa [k328domo_BE, LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply] using this
 
 private theorem k328domo_BE_nondegenerate {K E : Type} [Field K] [Field E] (φ : K →+* E)
     (hφ : Function.Injective φ) (b c : K) (hbc : b ^ 2 - 4 * c ≠ 0) :
@@ -2183,16 +1892,6 @@ private theorem k328domo_BE_nondegenerate {K E : Type} [Field K] [Field E] (φ :
     exact hJ (hφ (by simpa using h))
   exact LinearMap.BilinForm.nondegenerate_toBilin'_of_det_ne_zero' _ hdet
 
-private theorem k328domo_omega_sq_ne_one {E : Type} [Field E] {ω : E}
-    (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
-  intro h
-  have hfac : (ω - 1) * (ω + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp hfac with h1 | h1
-  · exact hω1 (sub_eq_zero.mp h1)
-  · have hωeq : ω = -1 := by linear_combination h1
-    rw [hωeq] at hω
-    norm_num at hω
-
 private theorem k328domo_BE_eigen_zero {K E : Type} [Field K] [Field E] (φ : K →+* E) (b c : K)
     {g : GL k328domo_ι K}
     (hg : g ∈ CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 4 K b c))
@@ -2203,11 +1902,11 @@ private theorem k328domo_BE_eigen_zero {K E : Type} [Field K] [Field E] (φ : K 
     (hw : w ∈ Module.End.eigenspace
       (Matrix.toLin' (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K))) ω) :
     k328domo_BE K E φ b c v w = 0 := by
-  have hμ2 : ω ^ 2 ≠ 1 := k328domo_omega_sq_ne_one hω hω1
+  have hμ2 : ω ^ 2 ≠ 1 := CFSG.k328dpso_mu_sq_ne_one hω hω1
   have hv' : Matrix.mulVec (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K)) v = ω • v := by
-    simpa [Matrix.toLin'_apply] using (Module.End.mem_eigenspace_iff.mp hv)
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (Module.End.mem_eigenspace_iff.mp hv)
   have hw' : Matrix.mulVec (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K)) w = ω • w := by
-    simpa [Matrix.toLin'_apply] using (Module.End.mem_eigenspace_iff.mp hw)
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (Module.End.mem_eigenspace_iff.mp hw)
   have hpres := k328domo_BE_preserve φ b c hg v w
   have h2 : k328domo_BE K E φ b c
         (Matrix.mulVec (φ.mapMatrix (g : Matrix k328domo_ι k328domo_ι K)) v)
@@ -2271,7 +1970,7 @@ private theorem k328domo_eigenspace_reindex_finrank {E : Type} [Field E]
   let F : (k328domo_ι → E) ≃ₗ[E] (Fin 8 → E) := LinearEquiv.funCongrLeft E E k328domo_ee.symm
   have hlin : (Matrix.toLin' (Matrix.reindex k328domo_ee k328domo_ee M)) =
       F ∘ₗ (Matrix.toLin' M) ∘ₗ F.symm := by
-    rw [Matrix.toLin'_reindex]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_reindex]
     rfl
   have hmap : Submodule.map (F : (k328domo_ι → E) →ₗ[E] (Fin 8 → E))
       (Module.End.eigenspace (Matrix.toLin' M) ω) =
@@ -2443,7 +2142,7 @@ private theorem k328domo_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
     have hkZ : k.1 ∈ Subgroup.center H := hcen (MonoidHom.mem_ker.mpr hkπ)
     exact Subgroup.mem_center_iff.mp hkZ m.1
   obtain ⟨z, hzcent, hzord⟩ :=
-    k328domo_center_order_three φX hφXsurj hφXker hMperf hZb.2.2.2.2.2.1
+    k328dpso_center_order_three φX hφXsurj hφXker hMperf hZb.2.2.2.2.2.1
   let W : Type := ↥L ⧸ Subgroup.center ↥L
   let φW : ↥M →* W := (QuotientGroup.mk' (Subgroup.center ↥L)).comp φX
   have hφWsurj : Function.Surjective φW :=
@@ -2452,7 +2151,7 @@ private theorem k328domo_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
     intro k hk
     have hk' : φX k ∈ Subgroup.center ↥L :=
       (QuotientGroup.eq_one_iff (N := Subgroup.center ↥L) (φX k)).mp (MonoidHom.mem_ker.mp hk)
-    exact k328domo_comap_center_le_center φX hφXker hMperf hk'
+    exact k328dpso_comap_center_le_center φX hφXker hMperf hk'
   have hWlie : LieModel W .PSL 3 2 2 ∨ LieModel W .PSU 3 2 3 := hZb.2.2.2.2.2.2
   obtain ⟨E, hEfield, hEfin, ι, ω, hιinj, hEchar, hω1, hωsum⟩ :=
     k328domo_exists_omega K hp2 hp3 hcard
@@ -2487,12 +2186,12 @@ private theorem k328domo_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
   have hY3 : zY ^ 3 = 1 := by rw [← hzYord]; exact pow_orderOf_eq_one zY
   have hY3m : (zY : Matrix (Fin 8) (Fin 8) E) ^ 3 = 1 := congrArg Subtype.val hY3
   have hf3 : (Matrix.toLin' (zY : Matrix (Fin 8) (Fin 8) E)) ^ 3 = 1 := by
-    rw [← Matrix.toLin'_pow, hY3m, Matrix.toLin'_one]; rfl
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hY3m, Matrix.mulVecLin_one]; rfl
   have hne : Matrix.toLin' (zY : Matrix (Fin 8) (Fin 8) E) ≠ 1 := by
     intro h
     have h' : Matrix.toLin' (zY : Matrix (Fin 8) (Fin 8) E) =
         Matrix.toLin' (1 : Matrix (Fin 8) (Fin 8) E) := by
-      rw [Matrix.toLin'_one, h]; rfl
+      rw [Matrix.toLin'_apply' (1 : Matrix (Fin 8) (Fin 8) E), Matrix.mulVecLin_one, h]; rfl
     have hM : (zY : Matrix (Fin 8) (Fin 8) E) = 1 :=
       (LinearEquiv.injective (Matrix.toLin' : Matrix (Fin 8) (Fin 8) E ≃ₗ[E]
         ((Fin 8 → E) →ₗ[E] (Fin 8 → E)))) h'
@@ -2515,7 +2214,7 @@ private theorem k328domo_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
   have hω2poly : (ω ^ 2) ^ 2 + ω ^ 2 + 1 = 0 := by
     have h3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hωsum
     linear_combination ω * h3 + hωsum
-  have hω2ne : ω ^ 2 ≠ 1 := k328domo_omega_sq_ne_one hωsum hω1
+  have hω2ne : ω ^ 2 ≠ 1 := CFSG.k328dpso_mu_sq_ne_one hωsum hω1
   let eMY := Subgroup.equivMapOfInjective M (k328domo_slHom ι b c)
     (k328domo_slHom_injective hιinj b c)
   let φWY : ↥Y →* W := φW.comp (eMY.symm : ↥Y →* ↥M)
@@ -2701,7 +2400,7 @@ private theorem k328dplo_core
   have hφWsurj : Function.Surjective φW :=
     (QuotientGroup.mk'_surjective _).comp hψ
   have hφWker : φW.ker ≤ Subgroup.center ↥Y := by
-    have hcomap := k328dplo_comap_center_of_surjective hYtop ψ hψ hψker
+    have hcomap := StandardType.u3main_comap_center_of_surjective hYtop ψ hψ hψker
     intro y hy
     rw [← hcomap]
     exact Subgroup.mem_comap.mpr ((QuotientGroup.eq_one_iff _).mp hy)
@@ -2713,7 +2412,7 @@ private theorem k328dplo_core
         have hdiv : 3 ∣ p ^ f := by rw [hp3eq]; exact dvd_pow_self 3 (by omega)
         have h0 : p ^ f % 3 = 0 := Nat.mod_eq_zero_of_dvd hdiv
         omega
-    have hcharK : CharP K 3 := k328dplo_charP_of_card (K := K) Nat.prime_three (by
+    have hcharK : CharP K 3 := Theorem82.ModelUnpack.charP_of_card_eq_pow (F := K) Nat.prime_three (by
       rw [← hp3eq]; exact hKcard)
     have hring3 : ringChar K = 3 := ringChar.eq_iff.mpr hcharK
     let SLhom : ↥Y →* Matrix.SpecialLinearGroup (Fin n) K :=
@@ -2751,14 +2450,14 @@ private theorem k328dplo_core
     obtain ⟨φY, hφYsurj, hφYker⟩ := k328dpso_lift_range SLhom φW hφWsurj hφWker hSLker
     exact hChar3 K hring3 n hn4 Ysl hYsl zY hzYmem hzYcomm hzYord W φY hφYsurj hφYker hLieX
   · have hp3 : p ≠ 3 := fun h => hp3eq h
-    have hcharK : CharP K p := k328dplo_charP_of_card hp_prime hKcard
+    have hcharK : CharP K p := Theorem82.ModelUnpack.charP_of_card_eq_pow hp_prime hKcard
     have hfact : Fact p.Prime := ⟨hp_prime⟩
     let E := FiniteField.Extension K p 2
     obtain ⟨ω, hωeq⟩ := k328dplo_omega K p hp3
     have hEcard : Nat.card E = p ^ (f * 2) := by
       change Nat.card (FiniteField.Extension K p 2) = p ^ (f * 2)
       rw [FiniteField.natCard_extension, hKcard, ← pow_mul]
-    have hcharE : CharP E p := k328dplo_charP_of_card hp_prime hEcard
+    have hcharE : CharP E p := Theorem82.ModelUnpack.charP_of_card_eq_pow hp_prime hEcard
     have hErchar : ringChar E ≠ 2 := by
       have h : ringChar E = p := ringChar.eq_iff.mpr hcharE
       rw [h]; exact hp2
@@ -2938,11 +2637,11 @@ private theorem k328dom7_isometry_baseChange {K E : Type} [Field K] [Field E] (�
       (Matrix.toLin' (A : Matrix k328dom7_ι k328dom7_ι K)) = BK := by
     apply LinearMap.BilinForm.ext
     intro x y
-    simpa [BK, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using hpolK x y
+    simpa [BK, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hpolK x y
   have hmatK : (A : Matrix k328dom7_ι k328dom7_ι K)ᵀ * JK *
       (A : Matrix k328dom7_ι k328dom7_ι K) = JK := by
     have h := congrArg (LinearMap.BilinForm.toMatrix' (R₁ := K) (n := k328dom7_ι)) hcompK
-    simpa [LinearMap.BilinForm.toMatrix'_comp, LinearMap.toMatrix'_toLin'] using h
+    simpa [LinearMap.BilinForm.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using h
   have hJE : JE = JK.map φ := by
     dsimp only [JE, JK]
     apply Matrix.ext
@@ -2961,10 +2660,10 @@ private theorem k328dom7_isometry_baseChange {K E : Type} [Field K] [Field E] (�
   have hcompE : BE.comp (Matrix.toLin' ((A : Matrix k328dom7_ι k328dom7_ι K).map φ))
       (Matrix.toLin' ((A : Matrix k328dom7_ι k328dom7_ι K).map φ)) = BE := by
     apply LinearMap.BilinForm.toMatrix'.injective
-    simpa [LinearMap.BilinForm.toMatrix'_comp, LinearMap.toMatrix'_toLin'] using hmatE
+    simpa [LinearMap.BilinForm.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using hmatE
   intro u v
   have h := congrArg (fun B : LinearMap.BilinForm E (k328dom7_ι → E) => B u v) hcompE
-  simpa [BE, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply,
+  simpa [BE, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     Matrix.GeneralLinearGroup.map_apply] using h
 
 open CFSG.LieType.Universal.Spin in
@@ -3026,7 +2725,7 @@ private theorem k328dom7_eigenspace_reindex_finrank {E : Type} [Field E]
       (F : (k328dom7_ι → E) →ₗ[E] (Fin 7 → E)) ∘ₗ (Matrix.toLin' A) ∘ₗ
         ((F.symm : (Fin 7 → E) ≃ₗ[E] (k328dom7_ι → E)) :
           (Fin 7 → E) →ₗ[E] (k328dom7_ι → E)) := by
-    rw [Matrix.toLin'_reindex]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_reindex]
     rfl
   have hmap : Module.End.eigenspace
         (Matrix.toLin' (Matrix.reindex k328dom7_e7 k328dom7_e7 A)) μ =
@@ -3061,7 +2760,7 @@ private theorem k328dom7_matHom_det {K E : Type} [Field K] [Field E] (φ : K →
 private noncomputable def k328dom7_slHom {K E : Type} [Field K] [Field E] (φ : K →+* E) :
     k328dom7_H K →* Matrix.SpecialLinearGroup (Fin 7) E where
   toFun g := ⟨k328dom7_matHom φ (g.1 : Matrix k328dom7_ι k328dom7_ι K),
-    k328dom7_matHom_det φ _ (k328domo_det_eq_one (CFSG.Open.StatedQuadOdd 3 K) g.2)⟩
+    k328dom7_matHom_det φ _ (LieType.BorelTits.det_eq_one_of_mem_statedOmega (CFSG.Open.StatedQuadOdd 3 K) g.2)⟩
   map_one' := by
     apply Subtype.ext
     exact map_one (k328dom7_matHom φ)
@@ -3110,7 +2809,7 @@ private theorem k328dom7_eigenspace_reindex_le_four {K E : Type} [Field K] [Fiel
         (Matrix.toLin' (Matrix.reindex k328dom7_e7 k328dom7_e7
           (φ.mapMatrix (g : Matrix k328dom7_ι k328dom7_ι K)))) ω) ≤ 4 := by
   rw [k328dom7_eigenspace_reindex_finrank]
-  have hμ2 : ω ^ 2 ≠ 1 := k328domo_omega_sq_ne_one hω hω1
+  have hμ2 : ω ^ 2 ≠ 1 := CFSG.k328dpso_mu_sq_ne_one hω hω1
   have hpres : ∀ u v : k328dom7_ι → E,
       QuadraticMap.polar (CFSG.LieType.Universal.Spin.quadOdd 3 E)
           ((Matrix.GeneralLinearGroup.map φ g) *ᵥ u)
@@ -3118,7 +2817,7 @@ private theorem k328dom7_eigenspace_reindex_le_four {K E : Type} [Field K] [Fiel
         QuadraticMap.polar (CFSG.LieType.Universal.Spin.quadOdd 3 E) u v :=
     k328dom7_isometry_baseChange φ g (fun v => by
       have h := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-        (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+        (RankFourTheoremC.crossExcCl_statedOmega_le
           (CFSG.Open.StatedQuadOdd 3 K) hg) v
       rw [CFSG.LieType.Universal.Spin.coe_quadOdd] at ⊢
       exact h)
@@ -3169,7 +2868,7 @@ private theorem k328dom7_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
     have hkZ : k.1 ∈ Subgroup.center H := hcen (MonoidHom.mem_ker.mpr hkπ)
     exact Subgroup.mem_center_iff.mp hkZ m.1
   obtain ⟨z, hzcent, hzord⟩ :=
-    k328domo_center_order_three φX hφXsurj hφXker hMperf hZb.2.2.2.2.2.1
+    k328dpso_center_order_three φX hφXsurj hφXker hMperf hZb.2.2.2.2.2.1
   let W : Type := ↥L ⧸ Subgroup.center ↥L
   let φW : ↥M →* W := (QuotientGroup.mk' (Subgroup.center ↥L)).comp φX
   have hφWsurj : Function.Surjective φW :=
@@ -3178,7 +2877,7 @@ private theorem k328dom7_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
     intro k hk
     have hk' : φX k ∈ Subgroup.center ↥L :=
       (QuotientGroup.eq_one_iff (N := Subgroup.center ↥L) (φX k)).mp (MonoidHom.mem_ker.mp hk)
-    exact k328domo_comap_center_le_center φX hφXker hMperf hk'
+    exact k328dpso_comap_center_le_center φX hφXker hMperf hk'
   have hWlie : LieModel W .PSL 3 2 2 ∨ LieModel W .PSU 3 2 3 := hZb.2.2.2.2.2.2
   obtain ⟨E, hEfield, hEfin, ι, ω, hιinj, hEchar, hω1, hωsum⟩ :=
     k328domo_exists_omega K hp2 hp3 hcard
@@ -3205,12 +2904,12 @@ private theorem k328dom7_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
   have hY3 : zY ^ 3 = 1 := by rw [← hzYord]; exact pow_orderOf_eq_one zY
   have hY3m : (zY : Matrix (Fin 7) (Fin 7) E) ^ 3 = 1 := congrArg Subtype.val hY3
   have hf3 : (Matrix.toLin' (zY : Matrix (Fin 7) (Fin 7) E)) ^ 3 = 1 := by
-    rw [← Matrix.toLin'_pow, hY3m, Matrix.toLin'_one]; rfl
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hY3m, Matrix.mulVecLin_one]; rfl
   have hne : Matrix.toLin' (zY : Matrix (Fin 7) (Fin 7) E) ≠ 1 := by
     intro h
     have h' : Matrix.toLin' (zY : Matrix (Fin 7) (Fin 7) E) =
         Matrix.toLin' (1 : Matrix (Fin 7) (Fin 7) E) := by
-      rw [Matrix.toLin'_one, h]; rfl
+      rw [Matrix.toLin'_apply' (1 : Matrix (Fin 7) (Fin 7) E), Matrix.mulVecLin_one, h]; rfl
     have hM : (zY : Matrix (Fin 7) (Fin 7) E) = 1 :=
       (LinearEquiv.injective (Matrix.toLin' : Matrix (Fin 7) (Fin 7) E ≃ₗ[E]
         ((Fin 7 → E) →ₗ[E] (Fin 7 → E)))) h'
@@ -3233,7 +2932,7 @@ private theorem k328dom7_H_contra {K : Type} [Field K] [Finite K] {p f : ℕ} [F
   have hω2poly : (ω ^ 2) ^ 2 + ω ^ 2 + 1 = 0 := by
     have h3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hωsum
     linear_combination ω * h3 + hωsum
-  have hω2ne : ω ^ 2 ≠ 1 := k328domo_omega_sq_ne_one hωsum hω1
+  have hω2ne : ω ^ 2 ≠ 1 := CFSG.k328dpso_mu_sq_ne_one hωsum hω1
   let eMY := Subgroup.equivMapOfInjective M (k328dom7_slHom ι) (k328dom7_slHom_injective hιinj)
   let φWY : ↥Y →* W := φW.comp (eMY.symm : ↥Y →* ↥M)
   have hφWYsurj : Function.Surjective φWY := by

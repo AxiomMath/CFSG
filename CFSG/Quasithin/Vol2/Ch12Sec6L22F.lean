@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L22
 public import Certificates.Certificate7158
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -173,12 +176,9 @@ theorem chain3 (hI : ∀ σ ∈ B, σ ≠ 1 → L σ ∈ INV) (hB : 4 < Nat.card
     (Finset.univ.filter fun i => u i + u (a i) ≠ 0).card ≠ 0 ∧
     (Finset.univ.filter fun i => u i + u (a i) ≠ 0).card ≠ 4
 
-theorem one_add_one_z2 : (1 : ZMod 2) + 1 = 0 := by
-  decide
-
 theorem ite_add_ne {P Q : Prop} [Decidable P] [Decidable Q] :
     ((if P then (1 : ZMod 2) else 0) + if Q then 1 else 0) ≠ 0 ↔ ¬ (P ↔ Q) := by
-  by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ, one_add_one_z2]
+  by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ, one_add_one_zmod_two]
 
 theorem ite_add_eq_one {P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ ¬ Q) :
     ((if P then (1 : ZMod 2) else 0) + if Q then 1 else 0) = 1 := by
@@ -317,10 +317,6 @@ end W8
 theorem apply_apply_of {σ : Perm (Fin 8)} (h : σ * σ = 1) (i : Fin 8) : σ (σ i) = i := by
   rw [← Perm.mul_apply, h, Perm.one_apply]
 
-theorem apply_comm_of {σ τ : Perm (Fin 8)} (h : σ * τ = τ * σ) (i : Fin 8) :
-    σ (τ i) = τ (σ i) := by
-  rw [← Perm.mul_apply, h, Perm.mul_apply]
-
 theorem wit_of_W2b {a b c : Perm (Fin 8)} (ha : a * a = 1) (h : W2b (L a) (L b) (L c)) :
     Wit a b c := by
   obtain ⟨⟨p, hp, h1, h2, h3⟩, r, hr, h4, h5, h6⟩ := h
@@ -428,7 +424,7 @@ theorem wit_conj {a b c : Perm (Fin 8)} (g : Perm (Fin 8))
   obtain ⟨u, h0, hb, hc, h1, h2⟩ := h
   have key : ∀ (d : Perm (Fin 8)) (i : Fin 8), (g⁻¹ * d * g) (g⁻¹ i) = g⁻¹ (d i) := by
     intro d i
-    simp only [Perm.mul_apply, S126Ex.perm_apply_inv]
+    simp only [Perm.mul_apply, CFSG.perm_apply_inv]
   have hcard : (Finset.univ.filter fun i => u (g⁻¹ i) + u (g⁻¹ (a i)) ≠ 0).card =
       (Finset.univ.filter fun i => u i + u ((g⁻¹ * a * g) i) ≠ 0).card := by
     refine Finset.card_equiv g⁻¹ fun i => ?_

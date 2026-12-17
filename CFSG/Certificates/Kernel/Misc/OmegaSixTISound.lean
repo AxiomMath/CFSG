@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.OmegaSixTI
 public import CFSG.Certificates.Kernel.Misc.OmegaSixASound
 public import CFSG.Certificates.Kernel.MathieuAut.InAutKSound
 public import Certificates.Data.Foote82InvolAutA6
+import CFSG.Init.Data.Array.Set
 
 public section
 
@@ -56,31 +57,18 @@ theorem arrF_lt (X : ℕ) {j : ℕ} (hj : j < 64) : (arrF X)[j]! < 64 := by
   rw [arrF, marr_get _ hj]
   exact vcode_lt _
 
-theorem compA_get (t u : Array ℕ) {i : ℕ} (hi : i < 64) : (compA t u)[i]! = t[u[i]!]! := by
-  rw [compA, getElem!_ofFn_nat _ hi]
-
-theorem idA_get {i : ℕ} (hi : i < 64) : (idA ())[i]! = i := by
-  rw [idA, getElem!_ofFn_nat _ hi]
-
 theorem left_inv {G GI : ℕ} (h : MULF G GI = ONE) {v : ℕ} (hv : v < 64) :
     (arrF G)[(arrF GI)[v]!]! = v := by
   have e : compA (arrF G) (arrF GI) = idA () := by rw [arrF_mul, h, arrF_one]
   have := congrArg (fun a => a[v]!) e
-  rwa [compA_get _ _ hv, idA_get hv] at this
-
-theorem ext64 {a b : Array ℕ} (ha : a.size = 64) (hb : b.size = 64)
-    (h : ∀ v < 64, a[v]! = b[v]!) : a = b := by
-  apply Array.ext (by rw [ha, hb])
-  intro v hv1 hv2
-  rw [← getElem!_pos a v hv1, ← getElem!_pos b v hv2]
-  exact h v (by rw [ha] at hv1; exact hv1)
+  rwa [CFSG.ClassicalInvolution.Solomon73.Yamaki.compA_get _ _ hv, CFSG.ClassicalInvolution.Solomon73.Yamaki.idA_get hv] at this
 
 theorem invArr_arrF {G GI : ℕ} (h1 : MULF G GI = ONE) (h2 : MULF GI G = ONE) :
     invArr (arrF G) = arrF GI := by
   have hsz : (invArr (arrF G)).size = 64 := by
     unfold invArr
-    rw [CFSG.KS.MathieuAut.size_foldl_set (fun i => (arrF G)[i]!), Array.size_replicate]
-  refine ext64 hsz (arrF_size GI) fun v hv => ?_
+    rw [foldl_set_size (fun i => (arrF G)[i]!), Array.size_replicate]
+  refine ClassicalInvolution.Solomon73.Yamaki.ext64 hsz (arrF_size GI) fun v hv => ?_
   have hj := arrF_lt GI hv
   have e : (invArr (arrF G))[(arrF G)[(arrF GI)[v]!]!]! = (arrF GI)[v]! := by
     unfold invArr
@@ -93,13 +81,6 @@ theorem invArr_arrF {G GI : ℕ} (h1 : MULF G GI = ONE) (h2 : MULF GI G = ONE) :
     have b := left_inv h2 hk'
     rw [← a, ← b, e]
   rwa [left_inv h1 hv] at e
-
-theorem lookup_of_BInvE {T : ℕ → Array ℕ} {PA PB : ℕ → ℕ} {c : ℕ} {E : Enum}
-    (h : BInvE T PA PB c E) {t : ℕ} (ht : t < c) : E.lookup (T t) = some t := by
-  unfold Enum.lookup
-  rw [h.2.2.2.2.2.2 t ht]
-  simp only
-  rw [ite_eq_left ⟨by rw [h.1]; exact ht, h.2.2.2.1 t ht⟩]
 
 theorem anyLt_of {n : ℕ} {p : ℕ → Bool} {j : ℕ} (hj : j < n) (h : p j = true) :
     anyLt n p = true := by

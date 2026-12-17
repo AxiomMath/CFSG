@@ -9,42 +9,12 @@ namespace CFSG.EvenSporadicStandard.Co3Std.CentT
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
-private lemma map_conj_centralizer_singleton {G : Type*} [Group G] (g x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    show (g * z * g⁻¹) * (g * x * g⁻¹) = (g * x * g⁻¹) * (g * z * g⁻¹)
-    calc (g * z * g⁻¹) * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-      _ = g * (x * z) * g⁻¹ := by rw [hz]
-      _ = (g * x * g⁻¹) * (g * z * g⁻¹) := by group
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · calc (g⁻¹ * y * g) * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-        _ = x * (g⁻¹ * y * g) := by group
-    · show g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
-
-theorem card_centralizer_eq_of_isConj {G : Type} [Group G] [Finite G] {a b : G}
-    (h : IsConj a b) :
-    Nat.card ↥(centralizer ({a} : Set G)) = Nat.card ↥(centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  have hmap : (centralizer ({a} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({b} : Set G) := by
-    rw [map_conj_centralizer_singleton, hc]
-  rw [← hmap]
-  rw [Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom)
-    (MulAut.conj c).injective]
-
 theorem not_isConj_z_t {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G}
     {T₀ : Subgroup G} (hcfg : Fin76b.InnerConfig G L z t T₀) (hT₀ : Nat.card T₀ = 2 ^ 10)
     (hdvd : 2 ^ 12 ∣ Nat.card ↥(centralizer ({t} : Set G))) : ¬ IsConj z t := by
   intro hconj
   obtain ⟨m, hm_odd, hmL⟩ := hcfg.T₀_odd
-  have hcard := card_centralizer_eq_of_isConj hconj
+  have hcard := Wreathed.CentralSL2.card_centralizer_of_isConj hconj
   have hLcard : Nat.card (L ⊔ zpowers z : Subgroup G) = Nat.card L * 2 := by
     rw [Nat.card_congr (mulEquivProdSup (zpowers_le.2 hcfg.z_cent) hcfg.disjoint).toEquiv.symm,
       Nat.card_prod, Nat.card_zpowers, hcfg.z_order]
@@ -92,7 +62,7 @@ theorem centFacts_of_isConj {G : Type} [Group G] [Finite G] {L : Subgroup G}
     rw [hΛdef]
     exact ⟨(Subgroup.equivMapOfInjective L φ (MulAut.conj g).injective).symm.trans e⟩
   have hcent_map : (centralizer ({z} : Set G)).map φ = centralizer ({w} : Set G) := by
-    rw [hφ, map_conj_centralizer_singleton, hg]
+    rw [hφ, map_conj_cen, hg]
   have hcent : centralizer ({w} : Set G) = Λ ⊔ zpowers w := by
     rw [← hcent_map, hcfg.cent_eq, hΛdef, Subgroup.map_sup, MonoidHom.map_zpowers, hφz]
   have hdisj : Disjoint Λ (zpowers w) := by

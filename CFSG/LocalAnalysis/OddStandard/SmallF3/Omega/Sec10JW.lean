@@ -139,7 +139,7 @@ theorem sec10J_mem_W [Finite G] (hP5 : Asc82FactPockets5) (hb : Asc82Basic10) {t
     have hht : h * t = t * h := Subgroup.mem_centralizer_iff.mp htC h (hQL hh)
     exact (Commute.zpow_right (show Commute h t from hht) i).eq
   intro w hw
-  obtain ⟨h, hh, k, hk, hwk⟩ := exists_mul_of_mem_sup_of_commute hcomm hw
+  obtain ⟨h, hh, k, hk, hwk⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hw
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hk
   have hti : t ^ i = t ^ (i % 2) := by
     refine (zpow_eq_zpow_iff_modEq).mpr ?_

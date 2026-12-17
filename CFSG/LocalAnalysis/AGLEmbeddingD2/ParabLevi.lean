@@ -210,3 +210,69 @@ theorem hasSubquotient_leviM {A : Subgroup K} (hBA : borel D H ≤ A)
 end Normal
 
 end CFSG.AGLEmbeddingD2.ParabLevi
+
+end
+
+namespace CFSG.AGLEmbeddingD2.SquareGeneric
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.AGLEmbeddingD2.ParabLevi
+variable {K : Type*} [Group K] {D : UniversalRootDatum K}
+
+public theorem leviM_singleton (i : Fin D.rank) : leviM D {i} = rankOne D.rootGroup i := by
+  simp [leviM]
+
+end CFSG.AGLEmbeddingD2.SquareGeneric
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K517Six
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.LieType.Steinberg
+open CFSG.AGLEmbeddingD2.ParabLevi
+variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} (hext : SteinbergExtras D n H)
+
+include hext in
+public theorem leviM_le_normalizer_leviRad (J : Set (Fin D.rank)) :
+    leviM D J ≤ Subgroup.normalizer (leviRad D J : Set K) :=
+  iSup₂_le fun _ hi => rankOne_le_normalizer_leviRad hext hi
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K517Six
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.AGLEmbeddingD2.ParabLevi
+variable {K : Type} [Group K]
+
+public theorem leviM_le_centralizer_of_rankOne {D : UniversalRootDatum K} {J J' : Set (Fin D.rank)}
+    (h : ∀ i ∈ J, ∀ j ∈ J', rankOne D.rootGroup i ≤
+      Subgroup.centralizer (rankOne D.rootGroup j : Set K)) :
+    leviM D J ≤ Subgroup.centralizer ((leviM D J' : Subgroup K) : Set K) := by
+  refine iSup₂_le fun i hi x hx => ?_
+  rw [Subgroup.mem_centralizer_iff]
+  intro y hy
+  have : leviM D J' ≤ Subgroup.centralizer ({x} : Set K) := by
+    refine iSup₂_le fun j hj y hy => ?_
+    have hc := h i hi j hj hx
+    rw [Subgroup.mem_centralizer_iff] at hc ⊢
+    intro z hz
+    rw [Set.mem_singleton_iff] at hz
+    subst hz
+    exact (hc y hy).symm
+  have h2 := this hy
+  rw [Subgroup.mem_centralizer_iff] at h2
+  exact (h2 x rfl).symm
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.AGLEmbeddingD2.ParabLevi
+variable {K : Type} [Group K]
+
+public theorem leviM_mono_gen {D : UniversalRootDatum K} {J J' : Set (Fin D.rank)} (h : J ⊆ J') :
+    leviM D J ≤ leviM D J' :=
+  iSup₂_le fun _i hi => rankOne_le_leviM (h hi)
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput

@@ -42,7 +42,7 @@ theorem barM_le_centralizer_pCore_or_four_le_pRank {p : ℕ} [Fact p.Prime] {M Z
   have hrank : r ≤ Open.pRank s Sg := by
     refine stmtOddCoreRank' hs hs2 hp hsp Sg (barM M Z) (mk ⟨t, htM⟩)
       CFSG.pCore_isPGroup (le_top.trans hSgN) hZb hZ2
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htZ) (fun k hk Y₀ hY₀ hkY₀ => ?_)
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htZ) (fun k hk Y₀ hY₀ hkY₀ => ?_)
       hns
     have htk : mk ⟨t, htM⟩ ^ k = mk ⟨t ^ k, M.pow_mem htM k⟩ := by
       rw [← map_pow]

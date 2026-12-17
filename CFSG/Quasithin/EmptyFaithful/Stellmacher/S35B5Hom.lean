@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.SecIrrHss15
+import CFSG.Shared.Quasithin.Background.A4Four
 
 public section
 

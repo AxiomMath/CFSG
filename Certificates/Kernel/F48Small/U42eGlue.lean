@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.F48Small.U42e
 public import CFSG.Certificates.Kernel.F48Small.PackSound
 import CFSG.Certificates.Kernel.DcKParse
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -11,14 +12,14 @@ namespace CertificateChecks.KernelF48S
 open CFSG.ASVolI CFSG.KC.F48S CFSG.KC.LQT.L
 
 theorem p1W_eq : burnsideF48s_u42eP1W = wordsU42e U42eP1.chars := by
-  rw [burnsideF48s_u42eP1W, burnsideF48s_u42eWords, U42eP1.eq, CFSG.KC.DcK.space_eq,
+  rw [burnsideF48s_u42eP1W, burnsideF48s_u42eWords, U42eP1.eq, CFSG.space_eq,
     CFSG.KC.Str.splitOn_ofList, wordsU42e, CFSG.KC.DcK.splitGo_nil, List.map_map]
   congr 1
   funext l
   simp [burnsideF48s_u42eWord]
 
 theorem p2W_eq : burnsideF48s_u42eP2W = wordsU42e U42eP2.chars := by
-  rw [burnsideF48s_u42eP2W, burnsideF48s_u42eWords, U42eP2.eq, CFSG.KC.DcK.space_eq,
+  rw [burnsideF48s_u42eP2W, burnsideF48s_u42eWords, U42eP2.eq, CFSG.space_eq,
     CFSG.KC.Str.splitOn_ofList, wordsU42e, CFSG.KC.DcK.splitGo_nil, List.map_map]
   congr 1
   funext l

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -75,12 +77,12 @@ theorem torusConcl_even {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         Matrix.SpecialLinearGroup (Fin 2) K) ^ 2 = 1 from Prod.ext unipSL_sq (one_pow 2), map_one]
     rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, h2,
       _root_.one_zpow]
-  · refine le_normalizer_of_commute fun x hx y hy => ?_
+  · refine le_normalizer_of_elementwise_commute fun x hx y hy => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have hy' := Subgroup.mem_centralizer_singleton_iff.mp (hcent hy)
     exact (Commute.zpow_left (show Commute g₀ y from hy'.symm) j).eq
-  · exact TableB.isElemAbelian_sup (TableB.isElemAbelian_sup
-      (isElemAbelian_blkTorus B isElemAbelian_bot' (isElemAbelian_zpowers' hMp))
+  · exact HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm
+      (isElemAbelian_blkTorus B isElemAbelian_bot' (SectionRank.QTK.isElemAbelian_zpowers hMp))
       (isElemAbelian_fullTorus F hMp 2 _ _)
       fun a ha c hc => commute_of_mem_suppSub hd01 (hS0 ha) (hS1 hc)) hPab
       fun a ha c hc => commute_of_mem_suppSub hdP (hS01 ha) (hPS hc)
@@ -123,7 +125,7 @@ theorem torusConcl_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · intro h
     rw [h] at hg
     exact hg1 (Subgroup.mem_bot.mp hg)
-  · refine le_normalizer_inf (sup_le ?_ ?_) (hEΩ.trans (le_normalizer_self _))
+  · refine Quasithin.H13.QRC.le_normalizer_inf (sup_le ?_ ?_) (hEΩ.trans (le_normalizer_self _))
     · exact le_normalizer_eichSub hst hs1 ht1 hS1
         ((fullTorus_le_omega F hpo hMp hσ 0 _ _).trans (TableBOrth.omega_le_orth _))
         fun h hh w hw k hk => (hS1 hh).mulVec_eq_zero hw k hk
@@ -133,7 +135,7 @@ theorem torusConcl_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         hw j fun hj' => Set.disjoint_left.mp hSP hj (F.pairSet_mono le_rfl (by omega) hj')
       rw [hfix]
       exact hw k hk
-  · exact TableB.isElemAbelian_sup (isElemAbelian_fullTorus F hMp 0 _ _) hPab
+  · exact HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (isElemAbelian_fullTorus F hMp 0 _ _) hPab
       fun a ha c hc => commute_of_mem_suppSub hdP (hS1' ha) (hPS hc)
   · rw [card_sup_of_suppSub hdP hS1' hPS, card_fullTorus F hM, hPc, ← pow_add]
     congr 1

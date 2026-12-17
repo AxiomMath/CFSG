@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwist
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,28 +22,16 @@ theorem commute_mul_right_iff_of_commute {M : Type*} [Group M] {a b c : M} (hc :
     rwa [inv_mul_cancel_left] at h'
   · exact hc.mul_right
 
-theorem commute_subtype_coe_iff {M : Type*} [Group M] {H : Subgroup M} {a b : H} :
-    Commute (a : M) b ↔ Commute a b :=
-  ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
-
 section Prod
 
 open CFSG.Quasithin (derivedSeriesOf)
 
 variable {M₁ M₂ : Type*} [Group M₁] [Group M₂]
 
-theorem derivedSeriesOf_subgroupProd (H : Subgroup M₁) (H' : Subgroup M₂) (n : ℕ) :
-    derivedSeriesOf (H.prod H') n = (derivedSeriesOf H n).prod (derivedSeriesOf H' n) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_succ,
-      CFSG.Quasithin.derivedSeriesOf_succ, ih, commutator_prod_prod]
-
 theorem perfectCore_subgroupProd (H : Subgroup M₁) (H' : Subgroup M₂) :
     perfectCore (H.prod H') = (perfectCore H).prod (perfectCore H') := by
   ext x
-  simp only [perfectCore, derivedSeriesOf_subgroupProd, mem_iInf, mem_prod, forall_and]
+  simp only [perfectCore, derivedSeriesOf_prod, mem_iInf, mem_prod, forall_and]
 
 end Prod
 
@@ -220,7 +209,7 @@ theorem SwapNeighbourIso.range_fst_sup_range_snd [Finite G] (h : SwapNeighbourIs
   refine le_antisymm ((h.range_fst_sup_range_snd_le hJ).trans (h.map_leviPiece hq hJ hJ2).le)
     fun g hg => ?_
   obtain ⟨x, y, rfl⟩ := h.exists_eq_of_mem_pieceCore hq hJ hJ2 hg
-  exact mul_mem (mem_sup_left ⟨x, rfl⟩) (mem_sup_right ⟨y, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨x, rfl⟩) (Subgroup.mem_sup_right ⟨y, rfl⟩)
 
 theorem SwapNeighbourIso.range_fst_le_pieceCore [Finite G] (h : SwapNeighbourIso e t N)
     (hq : 4 ≤ Nat.card K) {J : Finset (Fin (Tag.rank .F4))} (hJ : J ⊆ N.nodes)

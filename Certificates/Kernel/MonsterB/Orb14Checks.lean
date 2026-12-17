@@ -8,7 +8,6 @@ public import Certificates.Kernel.MonsterB.Orb14Net
 public import Certificates.Kernel.MonsterB.Tau1408Data
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PlanesInputsBase
 import CFSG.Certificates.Kernel.Common.Harness
-public import Certificates.Certificate3175Base
 
 public section
 

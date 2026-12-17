@@ -52,7 +52,7 @@ theorem uc22s2112_rhoL_eq_one {L S B : Subgroup G}
     exact MonoidHom.mem_range.2 ⟨z, hz.symm⟩
   have hinj : Function.Injective (MulAut.conj :
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p 1) →* _) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot (CFSG.GorensteinWalter.psl2_center_eq_bot _)
+    conj_injective_of_center_bot (CFSG.GorensteinWalter.psl2_center_eq_bot _)
   let B' := B''.comap (MulAut.conj :
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p 1) →* _)
   have hmap : B'.map MulAut.conj = B'' := Subgroup.map_comap_eq_self hinner
@@ -91,7 +91,7 @@ theorem uc22s2112_rhoL_eq_one {L S B : Subgroup G}
     change φ n (e (QuotientGroup.mk s₀)) ∈ S'
     rw [hφ, UC6S846.rhoL_mk]
     refine Subgroup.mem_map.2 ⟨Subgroup.normalizerMonoidHom L n s₀, ?_, rfl⟩
-    rw [Subgroup.mem_subgroupOf, UC6S846.rhoL_mk_coe]
+    rw [Subgroup.mem_subgroupOf, actN_mk_coe]
     exact (Subgroup.mem_normalizer_iff.1 (hBS (Subgroup.mem_subgroupOf.1 hn)) _).1
       (Subgroup.mem_subgroupOf.1 hs₀)
   have hB'S' : B' ≤ normalizer (S' : Set _) := by

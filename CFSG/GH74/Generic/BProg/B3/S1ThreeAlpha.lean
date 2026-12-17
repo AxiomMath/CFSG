@@ -23,14 +23,6 @@ theorem bar_sq_of_sq {a : G} {E : Subgroup G} (hE : ∀ e ∈ E, e * e = 1) :
   have : d * d = 1 := Subtype.ext (hE d hd)
   rw [this, map_one]
 
-omit [Finite G] in
-theorem rhoL_sq_of_sq {X : Type} [Group X] {L E : Subgroup X} (hE : ∀ e ∈ E, e * e = 1) :
-    ∀ b ∈ (E.subgroupOf (normalizer (L : Set X))).map (rhoL L), b * b = 1 := by
-  rintro _ ⟨n, hn, rfl⟩
-  rw [← map_mul]
-  have : n * n = 1 := Subtype.ext (hE n hn)
-  rw [this, map_one]
-
 section Alpha
 
 

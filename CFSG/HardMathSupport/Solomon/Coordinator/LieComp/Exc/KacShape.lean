@@ -148,10 +148,32 @@ theorem rationalLieType_of_innerRecog_card (hT : rootDiagUnit τ ta ∈ S.D.toru
     have h1 : f (g x) = 1 := congrArg Subtype.val hx
     have h2 : g x ∈ Subgroup.center ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
       hker h1
-    rw [← comap_center_of_surjective hX.perfect g hg hgk]
+    rw [← StandardType.u3main_comap_center_of_surjective hX.perfect g hg hgk]
     exact h2
   exact rationalLieType_of_cover _ hX g' hg'surj hg'ker hA6
 
 end Card
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open scoped MatrixGroups commutatorElement
+
+public theorem l10lH5_compRank_parabolicRoots_of_two
+    {J : Set (Fin Tag.F4.rank)} {C : Finset (Option (Fin Tag.F4.rank))}
+    (hnone : none ∉ C) (hCJ : ∀ j, some j ∈ C ↔ j ∈ J) (hcard : C.card = 2) :
+    compRank (parabolicRoots Tag.F4 J) = 2 := by
+  have hroots := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 hnone hCJ
+  calc compRank (parabolicRoots Tag.F4 J)
+      = compRank (kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank)))) := by rw [← hroots]
+    _ = C.card := compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
+    _ = 2 := hcard
+
+end CFSG.StandardType.TableCRes

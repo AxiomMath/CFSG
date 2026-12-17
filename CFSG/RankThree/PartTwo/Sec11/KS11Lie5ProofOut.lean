@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofD4
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofWeyl
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofOutWeyl
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -41,45 +42,6 @@ theorem prime_pow_cases {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (h3 : ¬
     have h3d : 3 ∣ ℓ ^ f := by rw [h]; norm_num
     exact h3 h3d
   have h3' : ℓ ^ f ≠ 3 := fun h => h3 (by rw [h])
-  omega
-
-theorem eq_or_eq_of_pow_three {G : Type*} [Group G] [Finite G] [IsCyclic G] {σ δ : G}
-    (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) (hδ3 : δ ^ 3 = 1) : δ = 1 ∨ δ = σ ∨ δ = σ ^ 2 := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  by_contra hne
-  push Not at hne
-  obtain ⟨h1, h2, h3⟩ := hne
-  have hσ2 : σ ^ 2 ≠ 1 := by
-    intro h
-    apply hσ1
-    calc σ = σ ^ 3 * (σ ^ 2)⁻¹ := by group
-      _ = 1 := by rw [hσ3, h]; group
-  have hσσ2 : σ ≠ σ ^ 2 := by
-    intro h
-    apply hσ1
-    calc σ = σ ^ 2 * σ⁻¹ := by group
-      _ = 1 := by rw [← h]; group
-  have hsub : ({1, σ, σ ^ 2, δ} : Finset G) ⊆ Finset.univ.filter fun a => a ^ 3 = 1 := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact one_pow 3
-    · exact hσ3
-    · rw [← pow_mul, mul_comm, pow_mul, hσ3, one_pow]
-    · exact hδ3
-  have hA : (1 : G) ∉ ({σ, σ ^ 2, δ} : Finset G) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => hσ1 h.symm, fun h => hσ2 h.symm, fun h => h1 h.symm⟩
-  have hB : σ ∉ ({σ ^ 2, δ} : Finset G) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hσσ2, fun h => h2 h.symm⟩
-  have hC : σ ^ 2 ≠ δ := fun h => h3 h.symm
-  have hcard : ({1, σ, σ ^ 2, δ} : Finset G).card = 4 := by
-    rw [Finset.card_insert_of_notMem hA, Finset.card_insert_of_notMem hB, Finset.card_pair hC]
-  have hle := Finset.card_le_card hsub
-  have hcyc := IsCyclic.card_pow_eq_one_le (α := G) (n := 3) (by norm_num)
   omega
 
 section Torus
@@ -146,20 +108,10 @@ section Short
 
 variable {K : Type} [Field K]
 
-theorem mem_orbitField_outer {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) (c : K) :
-    c ∈ orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer := by
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-    have := congrArg (fun φ : K ≃+* K => φ c) hσ3
-    simpa [pow_succ] using this
-  have := orbitField_D4_zero_eq_top σ h3
-  change c ∈ orbitField TwistTag.D4 K σ.toRingHom ⟨0, by decide⟩
-  rw [this]
-  exact Subfield.mem_top c
-
 @[expose] noncomputable def outerUnit {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) (u : Kˣ) :
     (orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer)ˣ where
-  val := ⟨u, mem_orbitField_outer hσ3 _⟩
-  inv := ⟨(u⁻¹ : Kˣ), mem_orbitField_outer hσ3 _⟩
+  val := ⟨u, KS11Lie4Proof.mem_orbitField_d4Outer hσ3 _⟩
+  inv := ⟨(u⁻¹ : Kˣ), KS11Lie4Proof.mem_orbitField_d4Outer hσ3 _⟩
   val_inv := Subtype.ext (Units.mul_inv u)
   inv_val := Subtype.ext (Units.inv_mul u)
 

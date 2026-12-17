@@ -1,6 +1,62 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsTitsFacts
+import Certificates.Kernel.SporSch.Tits.Pairs4098
+public import CFSG.LieType.Chevalley.RootCommutator
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsTitsFactsInputs
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
+public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
+public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
+public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
+public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
+public import CFSG.LocalAnalysis.SectionRank.TitsCover
+public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
+public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+public import CFSG.Quasithin.Background.A3Structure318Red
+public import CFSG.Quasithin.Background.A3Structure36A
+public import CFSG.Quasithin.Background.A3Structure36BAction
+public import CFSG.Quasithin.Background.A3Structure36BCase3Base
+public import CFSG.Quasithin.Background.A3Structure36BCasesBase
+public import CFSG.Quasithin.Background.A3Structure36BCommonBase
+public import CFSG.Quasithin.Background.A3Structure36BFrattini
+public import CFSG.Quasithin.Background.A3Structure36BHeisBase
+public import CFSG.Quasithin.Background.A3Structure36BHomocyclic
+public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
+public import CFSG.Quasithin.Background.A3Structure36BStarBase
+public import CFSG.Quasithin.Background.A3Structure36Base
+public import CFSG.Quasithin.Background.A3Structure37Base
+public import CFSG.Quasithin.Background.A3Structure37Comm
+public import CFSG.Quasithin.Background.A3Structure37Frattini
+public import CFSG.Quasithin.Background.A3Structure37Schur
+public import CFSG.Quasithin.Background.A3Structure38Part3
+public import CFSG.Quasithin.Background.B1MoreElevenE
+public import CFSG.Quasithin.Background.B1MoreNineG
+public import CFSG.Quasithin.Background.B4ModelsAction
+public import CFSG.Quasithin.Background.B4ModelsIso
+public import CFSG.Quasithin.Background.C2Basic
+public import CFSG.Quasithin.Background.C2Inputs
+public import CFSG.Quasithin.Background.E1Sec4
+public import CFSG.Quasithin.Background.E1Sec5
+public import CFSG.Quasithin.Background.E1Sec8
+public import CFSG.Quasithin.Background.E1Solv
+public import CFSG.Quasithin.Background.E1Twelve
+public import CFSG.Quasithin.Background.E3Cent
+public import CFSG.Quasithin.Vol2.Ch1Local
+public import CFSG.Sporadic.J4.Simple
+public import CFSG.Sporadic.Mathieu.M12
+public import CFSG.Sporadic.Mathieu.M24
+public import CFSG.Sporadic.Schreier.TitsOther
+public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -52,30 +108,30 @@ theorem tcomm_mem_commutator {A : Subgroup (Equiv.Perm (Fin 1755))} {x y : Equiv
   simpa [tcomm, commutatorElement_def] using h
 
 theorem inv_aJ0
-    : isInvA 1755 aJ0 (invCand 1755 aJ0) = true := titsPairs_check.1
+    : isInvA 1755 aJ0 (invCand 1755 aJ0) = true := CertificateChecks.KernelSporSch.TitsPairs.facts.1
 
 theorem inv_aK0
-    : isInvA 1755 aK0 (invCand 1755 aK0) = true := titsPairs_check.2.2.2.1
+    : isInvA 1755 aK0 (invCand 1755 aK0) = true := CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.1
 
 theorem inv_aJy
-    : isInvA 1755 aJy (invCand 1755 aJy) = true := titsPairs_check.2.2.2.2.1
+    : isInvA 1755 aJy (invCand 1755 aJy) = true := CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.1
 
 theorem inv_aKy1
-    : isInvA 1755 aKy1 (invCand 1755 aKy1) = true := titsPairs_check.2.2.2.2.2.1
+    : isInvA 1755 aKy1 (invCand 1755 aKy1) = true := CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.1
 
 theorem inv_aKy2 : isInvA 1755 aKy2 (invCand 1755 aKy2) = true :=
-  titsPairs_check.2.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.2.1
 
 theorem inv_aKy3 : isInvA 1755 aKy3 (invCand 1755 aKy3) = true :=
-  titsPairs_check.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.2.2.1
 
 theorem noncomm_J
     : eqA 1755 (compA 1755 aJ0 aJ1) (compA 1755 aJ1 aJ0) = false :=
-  titsPairs_check.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.2.2.2.1
 
 theorem noncomm_K
     : eqA 1755 (compA 1755 aK0 aJ0) (compA 1755 aJ0 aK0) = false :=
-  titsPairs_check.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.2.2.2.2.1
 
 theorem rep_aJy : Rep 1755 aJy (pJ2 * pJ0 * pJ2) :=
   rep_compA (rep_compA rep_aJ2 rep_aJ0) rep_aJ2
@@ -121,7 +177,7 @@ theorem center_J_le_commutator
   obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hg'
   obtain ⟨hinv, -, -, -⟩ := titsCHJ_facts hc
   have hr := (rep_permOfArr hinv).1
-  have h := List.all_eq_true.1 titsPairs_check.2.2.2.2.2.2.2.2.2.2.1 c hc
+  have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.2.2.2.2.2.1 c hc
   simp only [Bool.or_eq_true] at h
   rcases h with h | h
   · rw [eq_of_eqA hr rep_idA h]
@@ -142,7 +198,7 @@ theorem center_K_le_commutator
   obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hg'
   obtain ⟨hinv, -, -, -⟩ := titsCNK_facts hc
   have hr := (rep_permOfArr hinv).1
-  have h := List.all_eq_true.1 titsPairs_check.2.2.2.2.2.2.2.2.2.2.2 c hc
+  have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsPairs.facts.2.2.2.2.2.2.2.2.2.2.2 c hc
   simp only [Bool.or_eq_true] at h
   have hk0 : pK0 ∈ titsK := pK0_mem_K
   have hj0 : pJ0 ∈ titsK := pJ0_mem_K

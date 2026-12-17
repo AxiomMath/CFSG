@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixNineIndexFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentySixAInner
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentySixAKer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentySixAGaps
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -43,11 +44,11 @@ theorem gap17_26a_Alt_holds
   obtain ⟨hAel, hATI, hrk, hAT⟩ := config17_26a_II_gammaSet_facts c.hyp125 hA hm
   have h2rk : 2 < rk ↥A := by rw [hrk]; omega
   have hAH : A ≤ H₁ := hAT.trans (T_le_H17_25_one c.hyp125)
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hC : IsPGroup 2 ↥(H₁ ⊓ centralizer (E3.cClos A 2 D.T : Set G)) := by
     obtain ⟨-, g₀, hAg₀, hq⟩ := hA
     have hV0p : IsPGroup 2 V₀ :=
-      CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian c.hyp125.pairFacts.elemAbelian₀
+      G92.isPGroup_two_of_elem c.hyp125.pairFacts.elemAbelian₀
     have hAeq : A = conjSubgroup V₀ g₀ :=
       (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup hV0p g₀) hAg₀).mp hq
     rw [hAeq, E3.cClos_conjV]
@@ -55,7 +56,7 @@ theorem gap17_26a_Alt_holds
   have hcard := CFSG.GroupTheory.AlternatingFive.card_map_subgroupOf_eq_two_pow ψ hker hAH hA2
   have hdvd : Nat.card ((A.subgroupOf H₁).map ψ) ∣ 4 := by
     have h60 : Nat.card ((A.subgroupOf H₁).map ψ) ∣ 60 := by
-      rw [← CFSG.Quasithin.SteinbergCB.nat_card_alternating_five]
+      rw [← card_alternatingGroup_fin_five]
       exact Subgroup.card_dvd_of_le hinner
     rw [hcard] at h60 ⊢
     have h4 : 2 ^ E3.mQuot A (A ⊓ pCoreOf 2 H₁) ∣ 4 * 15 := by

@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -67,8 +68,8 @@ theorem generalizedFitting_mulAut_he {S : Type} [Group S] [Finite S] [IsSimpleGr
     IsSimpleGroup (GeneralizedFitting.subgroup (MulAut S)) ∧
       (∃ x y : GeneralizedFitting.subgroup (MulAut S), x * y ≠ y * x) ∧
       Nonempty (GeneralizedFitting.subgroup (MulAut S) ≃* Blueprint.NativeSporadic.He) := by
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   set Inn := (MulAut.conj : S →* MulAut S).range with hInn
   let e : S ≃* Inn := MonoidHom.ofInjective hκ
   have hF := generalizedFitting_mulAut_eq_range hna

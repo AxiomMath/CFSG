@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Trans
 public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutD1Aut
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_caseC_J (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B)
   have hJK : J.map (QuotientGroup.mk' (pCore p ↥N)) ≤ ncl Xb :=
     component_le_of_noncentral hKn hJ' hXK hnc
   obtain ⟨F, iF, fF, hFcard, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hsimple : IsSimpleGroup (↥(ncl Xb) ⧸ center ↥(ncl Xb)) := by
     have : IsSimpleGroup (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F) :=
       L46E.isSimpleGroup_P3
@@ -162,7 +163,7 @@ theorem exists_caseC_J (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B)
     rw [hJK_eq]
     exact hLie
   exact ⟨J, n, hn, hJ, hJnorm, hOJ, hJK_eq, hzJ, hA₁J,
-    Odd87.Transport.lieModel_of_mulEquiv e.symm hLie', hAJ, hel, hcard⟩
+    LieModel.of_mulEquiv e.symm hLie', hAJ, hel, hcard⟩
 
 end CaseC
 

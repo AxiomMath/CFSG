@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -10,26 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 namespace Stellmacher.CD.L3YC
-
-theorem comm_mul_central {G : Type*} [Group G] (a b m : G) (hm : ∀ g, g * m = m * g) :
-    ⁅a * m, b⁆ = ⁅a, b⁆ := by
-  have h : m * b = b * m := hm b |>.symm
-  simp only [commutatorElement_def]
-  calc a * m * b * (a * m)⁻¹ * b⁻¹ = a * (m * b) * m⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * m) * m⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_central_mul {G : Type*} [Group G] (a b m : G) (hm : ∀ g, g * m = m * g) :
-    ⁅a, b * m⁆ = ⁅a, b⁆ := by
-  have h : a * m = m * a := hm a
-  simp only [commutatorElement_def]
-  calc a * (b * m) * a⁻¹ * (b * m)⁻¹ = (a * b) * (m * a⁻¹) * m⁻¹ * b⁻¹ := by group
-    _ = (a * b) * (a⁻¹ * m) * m⁻¹ * b⁻¹ := by
-      have : m * a⁻¹ = a⁻¹ * m := by
-        have := hm a⁻¹
-        exact this.symm
-      rw [this]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem centralizes_of_central_error {Q : Type*} [Group Q] (A : Subgroup Q)
     (hperf : commutator ↥A = ⊤) (c : Q)
@@ -62,7 +43,7 @@ theorem centralizes_of_central_error {Q : Type*} [Group Q] (A : Subgroup Q)
     have h1 : ∀ g : ↥A, g * mx' = mx' * g := fun g => Subtype.ext (hmxc g g.2).symm
     have h2 : ∀ g : ↥A, g * my' = my' * g := fun g => Subtype.ext (hmyc g g.2).symm
     have key : ⁅x * mx', y * my'⁆ = ⁅x, y⁆ :=
-      (comm_mul_central x (y * my') mx' h1).trans (comm_central_mul x y my' h2)
+      (m1f_comm_mul_left_central x (y * my') mx' h1).trans (comm_central_mul x y my' h2)
     have := congrArg Subtype.val key
     simpa [commutatorElement_def, mx', my'] using this
   intro x hx

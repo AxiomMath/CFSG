@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.DW3Inv
 public import CFSG.LargeExtraspecial.DW3Split
 public import CFSG.LargeExtraspecial.DW4Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem card_stabilizer_of_finrank_four {E : Type*} [AddCommGroup E] [Module (ZM
       ext v
       simp, Set.ncard_sdiff_singleton_of_mem (Set.mem_univ _), Set.ncard_univ, hcardE]
   have hGL : Nat.card (E ≃ₗ[ZMod 2] E) = 20160 := by
-    rw [card_linearEquiv_eq hE, Matrix.card_GL_field]
+    rw [card_linearEquiv hE, Matrix.card_GL_field]
     simp [Fin.prod_univ_four, ZMod.card]
   have h := Subgroup.card_mul_index (MulAction.stabilizer (E ≃ₗ[ZMod 2] E) e)
   rw [hidx, hGL] at h
@@ -68,7 +70,7 @@ theorem exists_levi (hsurj : Function.Surjective H.res) {x : X} (hxM : x ∈ T.M
   have hη : ∀ j : L₂, η j = glToLin₃.symm (congrGL φ (H.res ⟨j, hL₂M j.2⟩)) := fun _ => rfl
   have hzL₂ : T.z ∈ L₂ := by
     have hzn : ∀ U : Subgroup X, U ≤ T.QG → T.z ∈ normalizer (U : Set X) := fun U hU =>
-      mem_normalizer_of_conj_mem fun u hu => by
+      mem_normalizer_of_forall fun u hu => by
         rw [← T.z_comm_QG (hU hu), mul_inv_cancel_right]
         exact hu
     exact ⟨⟨hzn U₀ fun _ h => hU₀.mem_QG h, hzn U₀' fun _ h => hU₀'.mem_QG h⟩, T.z_mem_M⟩
@@ -127,7 +129,7 @@ theorem exists_levi (hsurj : Function.Surjective H.res) {x : X} (hxM : x ∈ T.M
     rw [h1, map_one]
   · have hinj : Function.Injective (L₂.subtype.comp σ) :=
       Subtype.val_injective.comp hσinj
-    rw [hL, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_GL_three]
+    rw [hL, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_GL_three_two]
 
 theorem nonempty_centralizer_mulEquiv (hsurj : Function.Surjective H.res) {x : X}
     (hxM : x ∈ T.M) (hxQ : x ∉ T.QG) (hx : x * x = 1) {A : Subgroup X}

@@ -14,23 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
 
-private theorem conjZ_sigma2_eq_one_of_qH_map (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z σ₂ = 1 :=
-  conjZ_eq_one_of_mem_Q (z := z) D h σ₂
-    (Subgroup.mem_subgroupOf.mpr (by rw [hq₂]; exact sigma2_mem_Q))
-
-private theorem conjZ_mul_sigma2_inv_eq_one_of_qH_map (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  rw [map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_sigma2_eq_one_of_qH_map (z := z) D h hq₂,
-    inv_one, mul_one]
-
-private theorem conjZ_mul_sigma2_eq_one_of_qH_map (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z (sigma1Nine (z := z) D * σ₂) = 1 := by
-  rw [map_mul, conjZ_sigma1Nine h D, conjZ_sigma2_eq_one_of_qH_map (z := z) D h hq₂, mul_one]
-
 theorem mem_centralizer_z1_iff_qH_mem_QP45 (h : Tim79a.ParrottHyp z)
     (hZ : centerIn (J z) ≠ centerIn (H z)) {z₁ : G} (hz₁ : z₁ ∈ centerIn (J z))
     (hz₁z : z₁ ∉ Subgroup.zpowers z) (hord : orderOf z₁ = 2) (x : ↥(H z)) :
@@ -341,8 +324,8 @@ theorem exists_mem_isSylowOf_centralizer_sigma1Nine_mul_inv_conj_z1 (h : Tim79a.
       Set QA45.originalSubgroup) := by
     rwa [hqy]
   have ha2 : (uA * vA) * (uA * vA) = 1 := by
-    have hu2 : uA * uA = 1 := Subtype.ext u_sq
-    have hv2 : vA * vA = 1 := Subtype.ext v_sq
+    have hu2 : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+    have hv2 : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
     have huv : Commute uA vA := Subtype.ext Certificates.certificate946005.u_commute_v
     rw [Commute.mul_mul_mul_comm huv.symm uA vA, hu2, hv2, one_mul]
   have haP : uA * vA ∉ QP45.originalSubgroup.subgroupOf QA45.originalSubgroup := by
@@ -408,7 +391,7 @@ theorem z_mem_commutator_of_isSylowOf_centralizer_sigma1Nine_mul (h : Tim79a.Par
     rw [hz₁sup]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers z₁)
   have hZy : conjZ z (sigma1Nine (z := z) D * σ₂) = 1 :=
-    conjZ_mul_sigma2_eq_one_of_qH_map (z := z) D h hq₂
+    conjZ_mul_sigma2_eq_one (z := z) D h hq₂
   have hZT : centerIn (J z) ≤ T₃ :=
     centerIn_J_le_of_isSylowOf_centralizer h hZy hT₃
   have hzT : z ∈ T₃ := hZT (z_mem_centerIn_J h)
@@ -478,7 +461,7 @@ theorem centerIn_inf_centerIn_J_eq_zpowers_of_isSylowOf_centralizer_sigma1Nine_m
     rw [hz₁sup]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers z₁)
   have hZy : conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 :=
-    conjZ_mul_sigma2_inv_eq_one_of_qH_map (z := z) D h hq₂
+    conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   have hZT : centerIn (J z) ≤ T₂ :=
     centerIn_J_le_of_isSylowOf_centralizer h hZy hT₂
   have hzT : z ∈ T₂ := hZT (z_mem_centerIn_J h)

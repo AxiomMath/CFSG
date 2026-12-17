@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,16 +16,6 @@ variable {G : Type} [Group G] [Finite G]
 section General
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem card_mul_relIndex {H K : Subgroup X} (hHK : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  have h1 := Subgroup.relIndex_mul_index hHK
-  have h2 := H.card_mul_index
-  have h3 := K.card_mul_index
-  have hK0 : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have : Nat.card H * H.relIndex K * K.index = Nat.card K * K.index := by
-    rw [mul_assoc, h1, h2, h3]
-  exact Nat.eq_of_mul_eq_mul_right hK0 this
 
 theorem relIndex_dvd_of_pow_mem {p : ℕ} (hp : p ≠ 0) {Y Z : Subgroup X} (hZ : IsCyclic Z)
     (hYZ : Y ≤ Z) (hpow : ∀ z ∈ Z, z ^ p ∈ Y) : Y.relIndex Z ∣ p := by
@@ -41,7 +33,7 @@ theorem relIndex_dvd_of_pow_mem {p : ℕ} (hp : p ≠ 0) {Y Z : Subgroup X} (hZ 
     exact hpow _ (Subgroup.mem_zpowers g)
   have hle' : Subgroup.zpowers (g ^ p) ≤ Subgroup.zpowers g := hle.trans hYZ
   refine (Subgroup.relIndex_dvd_of_le_left _ hle).trans ?_
-  have hc := card_mul_relIndex hle'
+  have hc := natCard_mul_relIndex hle'
   rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_pow' _ hp] at hc
   have hpos : 0 < orderOf g := orderOf_pos _
   set n := orderOf g with hn
@@ -152,10 +144,10 @@ theorem relIndex_eq_mul
           (K₁ ⊓ Subgroup.centralizer ({h.t * c.w} : Set G)) := by
   have h₁ := h.card_eq_mul_of_le_normalizer hp3 c hpq hK₁ hT₁
   have h₂ := h.card_eq_mul_of_le_normalizer hp3 c hpq (hK₁.to_le hK₂₁) hT₂
-  have e := card_mul_relIndex hK₂₁
-  have ea := card_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({h.t} : Set G)) hK₂₁)
-  have eb := card_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({c.w} : Set G)) hK₂₁)
-  have ec := card_mul_relIndex
+  have e := natCard_mul_relIndex hK₂₁
+  have ea := natCard_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({h.t} : Set G)) hK₂₁)
+  have eb := natCard_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({c.w} : Set G)) hK₂₁)
+  have ec := natCard_mul_relIndex
     (inf_le_inf_right (Subgroup.centralizer ({h.t * c.w} : Set G)) hK₂₁)
   rw [← e, h₂, ← ea, ← eb, ← ec] at h₁
   have hpos : 0 < Nat.card (K₂ ⊓ Subgroup.centralizer ({h.t} : Set G) : Subgroup G) *

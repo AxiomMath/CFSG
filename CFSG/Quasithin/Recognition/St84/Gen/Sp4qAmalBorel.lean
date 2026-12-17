@@ -14,11 +14,10 @@ open CFSG.Quasithin.F112R.St84.Sp44 (B0 dTor rootXa rootXb T0B A1B A2B HB XaB Xb
   rootXa_le_antiUnipotent rootXb_le_antiUnipotent frobAut_pow_dSp frobAut_mem_B0_iff
   B0_le_normalizer_radA1 B0_le_normalizer_radA2 A1_le_B0 A2_le_B0 Xa_le_B0 Xb_le_B0
   A1B_le_T0B A2B_le_T0B T0B_normal)
-open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_mul_self uElt_zero_eq_one
-  card_radicals radA1_inf_radA2 mem_antiUnipotentCenter_iff_central
-  radA1_le_antiUnipotent radA2_le_antiUnipotent antiUnipotentCenter_le_radA1
-  antiUnipotentCenter_le_radA2 mul_self_of_mem_radA1 mul_self_of_mem_radA2
-  elementary_le_radA1_or_radA2 card_and_isSylowTwoOf_antiUnipotent)
+open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_mul_self card_radicals radA1_inf_radA2
+  mem_antiUnipotentCenter_iff_central radA1_le_antiUnipotent radA2_le_antiUnipotent
+  antiUnipotentCenter_le_radA1 antiUnipotentCenter_le_radA2 mul_self_of_mem_radA1
+  mul_self_of_mem_radA2 elementary_le_radA1_or_radA2 card_and_isSylowTwoOf_antiUnipotent)
 open CFSG.RankThree.PartOne.KCRootAxis
 open CFSG.QuasithinUnique.Fin257.Sp4
 open CFSG.Quasithin.H13.F431.SpOut2
@@ -471,18 +470,6 @@ theorem conj_frobAut_pow_dSp (s t : Fˣ) (k : ℕ) (s' t' : Fˣ) :
     (dSp_mem_dTor (F := F) (s' ^ 2 ^ k) (t' ^ 2 ^ k))
   rw [hcomm]
   group
-
-private theorem iff_of_map_eq {G : Type*} [Group G] (τ : MulAut G) {S : Subgroup G}
-    (hS : S.map τ.toMonoidHom = S) (b : G) : b ∈ S ↔ τ b ∈ S := by
-  constructor
-  · intro hb
-    rw [← hS]
-    exact Subgroup.mem_map_of_mem τ.toMonoidHom hb
-  · intro hb
-    rw [← hS] at hb
-    obtain ⟨b', hb', he⟩ := Subgroup.mem_map.mp hb
-    rw [← τ.injective he]
-    exact hb'
 
 omit [Finite F] [CharP F 2] in
 private theorem map_normalizer_of_map (τ : MulAut (antiSp F)) {H : Subgroup (antiSp F)}

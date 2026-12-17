@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327t
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -204,7 +206,7 @@ theorem false_of_caseS2B (h331 : Stmt3_3_1)
     have : l ∈ Subgroup.zpowers (l ^ i) := hgen ▸ Subgroup.mem_zpowers l
     exact (Subgroup.zpowers_le).2 hyX this
   have hcardY : Nat.card Y = 27 * Nat.card (pCoreOf 2 X) := by
-    have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hlXN
+    have h1 := relIndex_sup_of_le_normalizer_ctl hlXN
     have h2 : X.relIndex (Subgroup.zpowers l) = 3 := by
       rw [Subgroup.relIndex, show X.subgroupOf (Subgroup.zpowers l) = ⊥ from ?_,
         Subgroup.index_bot, Nat.card_zpowers, orderOf_eq_prime hl3 hl1']

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyCanon
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,13 +18,6 @@ section Family
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {a : G}
 
-omit [Finite G] in
-theorem conj_eq_of_mem_centralizer_singleton {n : G}
-    (hn : n ∈ Subgroup.centralizer ({a} : Set G)) : n * a * n⁻¹ = a := by
-  have h := Subgroup.mem_centralizer_singleton_iff.mp hn
-  calc n * a * n⁻¹ = a * n * n⁻¹ := by rw [h]
-    _ = a := by group
-
 @[expose] def linkMembers (p f : ℕ) [Fact p.Prime] (a : G) : Set (Subgroup G) :=
   {J | (∃ t, IsClassicalMember p f J t) ∧ a ∈ trivialOnQuot J}
 
@@ -34,7 +29,7 @@ theorem isSectionMember_triangleResidual {J : Subgroup G} {t : G}
     IsSectionMember p f (Subgroup.centralizer ({a} : Set G)) (triangleResidual J a) t := by
   have h := (axisResidual_single hJ ha2 haJ).isSectionMember hJ
     (finite_perfectResidualOf_isPerfect _)
-  simpa only [centralizer_zpowers_eq_singleton'] using h
+  simpa only [centralizer_zpowers'] using h
 
 theorem secData_residualFamily {V : Set (Subgroup G)} (ha2 : a * a = 1) (hne : V.Nonempty)
     (hcls : ∀ J ∈ V, ∃ t, IsClassicalMember p f J t) (hat : ∀ J ∈ V, a ∈ trivialOnQuot J)
@@ -58,7 +53,7 @@ theorem secData_residualFamily {V : Set (Subgroup G)} (ha2 : a * a = 1) (hne : V
 omit [Finite G] in
 theorem triangleResidual_eq_self {M : Subgroup G} (hM : IsClassicalMember p f M a) :
     triangleResidual M a = M := by
-  have hMa : M ≤ Subgroup.centralizer ({a} : Set G) := isSubnormal_le hM.subnormal
+  have hMa : M ≤ Subgroup.centralizer ({a} : Set G) := IsSubnormal.le hM.subnormal
   have hinf : M ⊓ Subgroup.centralizer ({a} : Set G) = M := inf_eq_left.mpr hMa
   unfold triangleResidual
   rw [hinf]
@@ -79,11 +74,11 @@ theorem conjSub_mem_linkMembers {n : G} (hn : n ∈ Subgroup.centralizer ({a} : 
   obtain ⟨⟨t, ht⟩, haJ⟩ := hJ
   refine ⟨⟨n * t * n⁻¹, ht.conj n⟩, ?_⟩
   have h := trivialOnQuot_conjSub haJ n
-  rwa [conj_eq_of_mem_centralizer_singleton hn] at h
+  rwa [t_conj_of_mem_C hn] at h
 
 theorem secData_linkMembers {M : Subgroup G} (hM : IsClassicalMember p f M a) :
     SecData p f a (residualFamily a (linkMembers p f a)) := by
-  have cM := isCentralInvolution_of_isClassicalMember hM
+  have cM := IsClassicalMember.isCentralInvolution hM
   have hMl : M ∈ linkMembers p f a :=
     ⟨⟨a, hM⟩, mem_trivialOnQuot_of_centralizes fun j hj => cM.central j hj⟩
   exact secData_residualFamily cM.sq ⟨M, hMl⟩ (fun J hJ => hJ.1) (fun J hJ => hJ.2)
@@ -205,29 +200,6 @@ section Component
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Φ : Set (Subgroup G)} {a : G}
 
-theorem centralizes_of_commutator_mem_center_of_perfect {K : Type*} [Group K] {R : Subgroup K}
-    (hR : ⁅R, R⁆ = R) {s : K} (hs : ∀ q ∈ R, ⁅s, q⁆ ∈ Subgroup.center K) :
-    ∀ q ∈ R, s * q = q * s := by
-  have hperf : Group.IsPerfect ↥R := Subgroup.isPerfect_iff.mpr hR
-  let φ : ↥R →* ↥(Subgroup.center K) :=
-    { toFun := fun q => ⟨⁅s, (q : K)⁆, hs q q.2⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun a b => by
-        apply Subtype.ext
-        show ⁅s, (a : K) * (b : K)⁆ = ⁅s, (a : K)⁆ * ⁅s, (b : K)⁆
-        have hb := Subgroup.mem_center_iff.mp (hs b b.2) (a : K)
-        calc ⁅s, (a : K) * (b : K)⁆ = ⁅s, (a : K)⁆ * ((a : K) * ⁅s, (b : K)⁆ * (a : K)⁻¹) := by
-              simp only [commutatorElement_def]
-              group
-          _ = ⁅s, (a : K)⁆ * ⁅s, (b : K)⁆ := by rw [hb]; group }
-  have hker : commutator ↥R ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  intro q hq
-  have hmem : (⟨q, hq⟩ : ↥R) ∈ φ.ker := hker (by rw [hperf.commutator_eq_top]; trivial)
-  have h1 : ⁅s, q⁆ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hmem)
-  exact commutatorElement_eq_one_iff_mul_comm.mp h1
-
 theorem SecData.commutator_mem_oddCore_iff (hs : SecData p f a Φ) (D : LocalLieSystemAt p f Φ a)
     (j : Fin D.card) {K K' : Subgroup G} (hK : K ∈ Φ) (hK' : K' ∈ Φ)
     {R R' : Subgroup (compModel D j).K}
@@ -254,7 +226,7 @@ theorem SecData.commutator_mem_oddCore_iff (hs : SecData p f a Φ) (D : LocalLie
       refine secComponentHom_ker_le_center hs.normalizes D j ?_
       rw [MonoidHom.mem_ker, map_commutatorElement]
       exact commutatorElement_eq_one_iff_mul_comm.mpr (himg q hq r' hr').symm
-    exact (centralizes_of_commutator_mem_center_of_perfect hRp hcen r hr).symm
+    exact (GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center hRp hcen r hr).symm
   · intro h x hx y hy
     have hxC := hs.le K hK hx
     have hyC := hs.le K' hK' hy

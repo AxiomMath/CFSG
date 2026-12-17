@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SimsG4OrthMinusOmega
 import CFSG.Quasithin.Background.SimsG4Core
 import CFSG.Quasithin.Background.SimsG4OrthMinusDickson
 import CFSG.Quasithin.Background.SimsG4OrthU
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -26,14 +27,6 @@ theorem false_of_irred_of_fixed (hdim : 2 ≤ finrank K W) {H : Subgroup (W ≃�
   · have h1 := finrank_span_singleton (K := K) hw
     rw [h, finrank_top] at h1
     omega
-
-theorem conj_mem_closure {Γ : Type*} [Group Γ] {S : Set Γ} {g : Γ}
-    (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ S) :
-    ∀ x ∈ Subgroup.closure S, g * x * g⁻¹ ∈ Subgroup.closure S := by
-  intro x hx
-  have hsub : S ⊆ ((Subgroup.closure S).comap (MulAut.conj g).toMonoidHom : Set Γ) :=
-    fun s hs => Subgroup.subset_closure (hS s hs)
-  exact ((Subgroup.closure_le _).mpr hsub) hx
 
 end OrthMinus
 
@@ -270,7 +263,7 @@ theorem omega4minus_structure [Finite K] [CharP K 2] (Q : QuadraticForm K W)
     refine ⟨a, fun x => ?_⟩
     have hext : (c : W →ₗ[K] W) = a • LinearMap.id := by
       refine LinearMap.ext_on_range hw₁span fun g => ?_
-      simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply]
+      simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply]
       rw [hcρ, ha, map_smul]
     exact LinearMap.congr_fun hext x
   refine ⟨L, inferInstance, inferInstance, ρ, hL, hρinj, hrange, hidx,

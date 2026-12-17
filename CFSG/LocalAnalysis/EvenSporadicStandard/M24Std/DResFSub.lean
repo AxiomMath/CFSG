@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResProd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerD3Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,33 +78,6 @@ theorem conj_mem_S1 {a b : N} (ha : a ∈ S1.comap q) (hb : b ∈ S2.comap q) :
 
 end FSetup
 
-theorem conj_mem_commutator {S : Subgroup N} {g : N} (hg : ∀ x ∈ S, g * x * g⁻¹ ∈ S) {x : N}
-    (hx : x ∈ ⁅S, S⁆) : g * x * g⁻¹ ∈ ⁅S, S⁆ := by
-  have h1 : (⁅S, S⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅S, S⁆ := by
-    rw [map_commutator]
-    exact commutator_mono (fun _ ⟨x', hx', hy⟩ => hy ▸ hg x' hx')
-      (fun _ ⟨x', hx', hy⟩ => hy ▸ hg x' hx')
-  exact h1 ⟨x, hx, rfl⟩
-
-theorem eq_of_card_le_two {K : Subgroup N} [Finite K] (hK : Nat.card K ≤ 2) {x y : N}
-    (hx : x ∈ K) (hy : y ∈ K) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have hdvd : orderOf x ∣ Nat.card K := by
-    have := Subgroup.orderOf_dvd_natCard K hx
-    exact this
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have hne : orderOf x ≠ 1 := fun h => hx1 (orderOf_eq_one_iff.1 h)
-  have hle : orderOf x ≤ Nat.card K := Nat.le_of_dvd hpos hdvd
-  have hpos' : 0 < orderOf x := Nat.pos_of_dvd_of_pos hdvd hpos
-  have hord : orderOf x = 2 := by omega
-  have hz : zpowers x = K := by
-    refine eq_of_le_of_card_ge (zpowers_le.2 hx) ?_
-    rw [Nat.card_zpowers, hord]
-    omega
-  rw [← hz] at hy
-  rcases eq_one_or_eq_of_mem_zpowers hord hy with h | h
-  · exact absurd h hy1
-  · exact h.symm
-
 namespace FSetup
 
 variable (h : FSetup V q ρ S1 S2 D1 D2 z)
@@ -122,7 +98,7 @@ theorem F_le : ⁅S1.comap q, S1.comap q⁆ ≤ S1.comap q := commutator_le_self
 
 theorem F_conj_S2 {b x : N} (hb : b ∈ S2.comap q) (hx : x ∈ ⁅S1.comap q, S1.comap q⁆) :
     b * x * b⁻¹ ∈ ⁅S1.comap q, S1.comap q⁆ :=
-  conj_mem_commutator (fun _ hy => h.conj_mem_S1 hy hb) hx
+  y7a_comm_conj_mem (fun _ hy => h.conj_mem_S1 hy hb) hx
 
 theorem D1_le_F : D1.map V.subtype ≤ ⁅S1.comap q, S1.comap q⁆ := by
   rw [Subgroup.map_le_iff_le_comap, ← h.hclos, Subgroup.closure_le]
@@ -317,7 +293,7 @@ theorem F_inf_D2 {c : N} (hcF : c ∈ ⁅S1.comap q, S1.comap q⁆) (hc2 : c ∈
       calc c = b⁻¹ * (b * c * b⁻¹) * b := by group
         _ = b⁻¹ * 1 * b := by rw [h1]
         _ = 1 := by group)
-    exact eq_of_card_le_two hT2le hbT hcT hne hc1
+    exact eq_of_mem_card_le_two hT2le hbT hcT hne hc1
   obtain ⟨u, hu, hue⟩ := hc2
   have hfixu : ∀ g ∈ S2, ρ g u = u := by
     intro g hg

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.TwoM22TwoDefs
 public import CFSG.Quasithin.Background.SmithB45HM22Cover
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvOut
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
 
 public section
 
@@ -26,11 +27,11 @@ theorem exists_inner_mul_of_not_mem_inner_of_card_outer_center_le_two
     · rintro ⟨xbar, hx⟩
       obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center P) xbar
       have hγ : centerQuotientHom P γ = centerQuotientHom P (MulAut.conj x) := by
-        rw [centerQuotient_conj]
+        rw [ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
         exact hx.symm
       exact ⟨x, (centerQuotientHom_injective P hγ).symm⟩
     · rintro ⟨x, rfl⟩
-      exact ⟨QuotientGroup.mk' (Subgroup.center P) x, (centerQuotient_conj x).symm⟩
+      exact ⟨QuotientGroup.mk' (Subgroup.center P) x, (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj x).symm⟩
   have hmap : ∀ γ : MulAut P,
       centerQuotientOuterHom P (QuotientGroup.mk' (inner P) γ) =
         QuotientGroup.mk' (inner (P ⧸ Subgroup.center P)) (centerQuotientHom P γ) := by
@@ -111,8 +112,8 @@ theorem mul_self_eq_one_of_isTwoM22TwoModel
   obtain ⟨θ⟩ := CFSG.Quasithin.HM22.nonempty_mulEquiv_of_card_eq q hq hker.le
     qM hqM hkerM.le (hcardD.trans hcardM.symm) (by rw [hcardD]; norm_num)
   have houtM22 : Nat.card (Outer ↥NativeSporadic.M22) ≤ 2 :=
-    CFSG.GH74.GLS.IVK.GHInv.card_outer_le_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+    S143.InspW2.card_outer_le_of_card_aut
+      H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
   have eM : ↥M ⧸ Subgroup.center ↥M ≃* ↥NativeSporadic.M22 :=
     (QuotientGroup.quotientMulEquivOfEq hkerM).symm.trans
       (QuotientGroup.quotientKerEquivOfSurjective qM hqM)

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfTorusFrame
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 import CFSG.LocalAnalysis.StandardType.GGOrthKStructEquiv
 import CFSG.LocalAnalysis.StandardType.GGOrthKStructClass4Comb
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.StandardType.GGHalf CFSG.StandardType.SpJoin
   CFSG.LieType.Universal.SpecialLinear Matrix
-
-private theorem okC4_isConj_map_iff {M N : Type*} [Group M] [Group N]
-    (e : M ≃* N) (a b : M) : IsConj (e a) (e b) ↔ IsConj a b := by
-  rw [isConj_iff, isConj_iff]
-  constructor
-  · rintro ⟨g, hg⟩
-    refine ⟨e.symm g, ?_⟩
-    apply e.injective
-    simp only [map_mul, map_inv, MulEquiv.apply_symm_apply]
-    exact hg
-  · rintro ⟨g, hg⟩
-    refine ⟨e g, ?_⟩
-    calc e g * e a * (e g)⁻¹ = e (g * a * g⁻¹) := by simp only [map_mul, map_inv]
-      _ = e b := by rw [hg]
 
 theorem ggOrthKStruct_class4 {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {n : ℕ}
     {ψ : SpecialLinearGroup (Fin (n + 1)) F2 →* G} {x : G}
@@ -51,7 +38,7 @@ theorem ggOrthKStruct_class4 {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     apply Nat.card_congr
     refine Equiv.subtypeEquiv E.symm.toEquiv ?_
     intro h'
-    simpa [hh] using okC4_isConj_map_iff E φ (E.symm h')
+    simpa [hh] using isConj_equiv_iff E φ (E.symm h')
   have hne := ggOrthKStruct_class4_comb hk h hh2 hfix hcls a ha
   intro heq
   have hval : (((φ : MulAut ↥Bs) ⟨ψ (Φ a) * c, hx⟩ : ↥Bs) : G) =

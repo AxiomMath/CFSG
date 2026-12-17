@@ -92,7 +92,7 @@ theorem repIso_of_trace_eq [IsAlgClosed F] (hd : 1 ≤ d) {ρ ρ' : X →* GL (F
     have : ((sumRep ρ).quotKerEquivOfSurjective hsurj).symm (sumRep ρ a) =
         Submodule.Quotient.mk a := by
       rw [LinearEquiv.symm_apply_eq, LinearMap.quotKerEquivOfSurjective_apply_mk]
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, this, Submodule.liftQ_apply]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this, Submodule.liftQ_apply]
   have hΛinj : ∀ M, Λ M = 0 → M = 0 := by
     intro M hM
     obtain ⟨a, rfl⟩ := hsurj M
@@ -129,17 +129,17 @@ theorem repIso_of_trace_eq [IsAlgClosed F] (hd : 1 ≤ d) {ρ ρ' : X →* GL (F
   have hint : ∀ h, Tm * (ρ h : Matrix (Fin d) (Fin d) F) =
       (ρ' h : Matrix (Fin d) (Fin d) F) * Tm := by
     intro h
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hTm, Matrix.toLin'_toMatrix']
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hTm, LinearMap.mulVecLin_toMatrix']
     apply LinearMap.ext
     intro x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       hTapp, hTapp, ← Matrix.mul_vecMulVec, hΛmul, Matrix.mulVec_mulVec]
   have hTm0 : Tm ≠ 0 := by
     intro h0
     apply hj
     have : T u = 0 := by
-      rw [← Matrix.toLin'_toMatrix' T, ← hTm, h0, map_zero, LinearMap.zero_apply]
+      rw [← LinearMap.mulVecLin_toMatrix' T, ← hTm, h0, Matrix.mulVecLin_zero, LinearMap.zero_apply]
     rw [hTapp] at this
     exact this
   obtain ⟨U, hU⟩ := isUnit_of_intertw hρ hint hTm0

@@ -36,11 +36,11 @@ theorem repr_semiPerm (b : Module.Basis (Fin 3) F V) (σ : F ≃+* F) (v : V) (j
 
 theorem semiPerm_add (b : Module.Basis (Fin 3) F V) (σ : F ≃+* F) (x y : V) :
     semiPerm b σ (x + y) = semiPerm b σ x + semiPerm b σ y := by
-  simp only [semiPerm_apply, map_add, Finsupp.add_apply, add_smul, Finset.sum_add_distrib]
+  simp only [semiPerm_apply, map_add, add_apply, add_smul, Finset.sum_add_distrib]
 
 theorem semiPerm_smul (b : Module.Basis (Fin 3) F V) (σ : F ≃+* F) (c : F) (w : V) :
     semiPerm b σ (c • w) = σ c • semiPerm b σ w := by
-  simp only [semiPerm_apply, map_smul, Finsupp.smul_apply, smul_eq_mul, map_mul, mul_smul,
+  simp only [semiPerm_apply, map_smul, smul_apply, smul_eq_mul, map_mul, mul_smul,
     Finset.smul_sum]
 
 theorem semiPerm_mem (b : Module.Basis (Fin 3) F V) (σ : F ≃+* F) :

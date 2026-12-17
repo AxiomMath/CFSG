@@ -17,8 +17,7 @@ open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross (card_projImage_glPi_three)
 open CFSG.HardMathSupport.Dickson.Sec6 (FamTriD4 blueprintLieModel_trialityD4)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv
-  not_mem_range_conj_of_not_mem_innAutDerived)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (not_mem_range_conj_of_not_mem_innAutDerived)
 
 variable {T Pc : TauCeti.CFSGIndex → Prop} {tm tf tN : ℕ}
 
@@ -38,9 +37,9 @@ theorem lieSOut_triD4W (hD : LieSOutTypeW T tm tf tN) : TypeOuterAt T Pc FamTriD
       · exact hexc
       · exact absurd hree (by decide)
       · exact absurd h (by decide)
-    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := exists_graphFixed_of_chevalleyExceptional hexc
+    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
     rw [hq2] at hK hσ
-    have := finite_graphFixedRootGroup_D4 σ
+    have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
     have hβ3 : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβ : MulAut.congr e' α ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
         MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range := by

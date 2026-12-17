@@ -16,6 +16,9 @@ namespace Certificates
 
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Mathieu
   CFSG.RankThree.Native CFSG.RankThree.PartTwo.KFacts.K426 in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
+set_option shiftLeft.threshold 90000 in
 theorem certificate5172 : validA 6156 j3tTrans[4]! = true ∧
     eqA 6156 (compA 6156 j3tTrans[4]! j3tLines[4]!)
       (compA 6156 (compA 6156 j3tReps[1]! j3tLines[4]!) j3tTrans[4]!) = true := by

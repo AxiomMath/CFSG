@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Filter.Lie.TwistedE6Odd
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRankSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,13 +41,13 @@ theorem sl2E6Prime_uSL (c : ZMod p) :
     sl2E6Prime (K := K) p (uSL c) = xElement e6Fix (ZMod.castHom (dvd_refl p) K c) := by
   apply Subtype.ext
   change simpleRootSL2 _ K e6Fix (Matrix.SpecialLinearGroup.map _ (uSL c)) = _
-  rw [sl2_map_uSL, simpleRootSL2_uSL]
+  rw [CFSG.LieType.Chevalley.map_uSL, simpleRootSL2_uSL]
   rfl
 
 theorem sl2E6Prime_WSL : sl2E6Prime (K := K) p WSL = weylElement TwistTag.E6.tag K e6Fix := by
   apply Subtype.ext
   change simpleRootSL2 _ K e6Fix (Matrix.SpecialLinearGroup.map _ WSL) = _
-  rw [sl2_map_WSL, simpleRootSL2_WSL]
+  rw [CFSG.LieType.Chevalley.map_WSL, simpleRootSL2_WSL]
   rfl
 
 theorem sl2E6Prime_mem_twistDerived (σ : K →+* K) (A : SL2 (ZMod p)) :
@@ -57,7 +58,7 @@ theorem sl2E6Prime_mem_twistDerived (σ : K →+* K) (A : SL2 (ZMod p)) :
   have hn : weylElement TwistTag.E6.tag K e6Fix ∈ twistFixed .E6 K σ := by
     rw [mem_twistFixed, twistC_weylElement, e6Fix_perm]
   have hv : ∀ c, sl2E6Prime (K := K) p (vSL c) ∈ twistDerived .E6 K σ := fun c => by
-    rw [sl2_vSL_eq_conj, map_mul, map_mul, map_inv, sl2E6Prime_WSL]
+    rw [CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two.vSL_eq_conj, map_mul, map_mul, map_inv, sl2E6Prime_WSL]
     exact conj_mem_twistDerived hn (hu (-c))
   have hle : (⊤ : Subgroup (SL2 (ZMod p))) ≤
       (twistDerived .E6 K σ).comap (sl2E6Prime (K := K) p) := by
@@ -69,7 +70,7 @@ theorem sl2E6Prime_mem_twistDerived (σ : K →+* K) (A : SL2 (ZMod p)) :
   exact hle (Subgroup.mem_top A)
 
 theorem sl2E6Prime_injective (hK : ringChar K ≠ 2) : Function.Injective (sl2E6Prime (K := K) p) :=
-  fun _ _ h => sl2_map_injective (ZMod.castHom (dvd_refl p) K)
+  fun _ _ h => CFSG.sl2_map_injective (ZMod.castHom (dvd_refl p) K)
     (simpleRootSL2_injective hK e6Fix (congrArg Subtype.val h))
 
 theorem sl2E6_mem_twistDerived (σ : K →+* K) (k : Fin 4) (A : SL2 (ZMod p)) :

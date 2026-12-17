@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSw
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,7 +57,7 @@ theorem E_inv {a : G} (ha : a ∈ W) : C.E a⁻¹ = C.E a := by
   have : ∀ x : Fin k → Fin 5 → ZMod 2, 0 = x + C.E a⁻¹ → C.E a⁻¹ = x := fun x hx => by
     have h2 : x + x = 0 := by
       funext i b
-      exact zmod2_add_self _
+      exact two_add_self _
     calc C.E a⁻¹ = (x + x) + C.E a⁻¹ := by rw [h2, zero_add]
       _ = x := by rw [add_assoc, ← hx, add_zero]
   exact this _ h
@@ -75,7 +76,7 @@ theorem mem_centralizer_of_rho {j : ↥J} (hj : C.ρ j = 1) :
 
 theorem ker_two [Finite G] (hCJ : J ⊓ Subgroup.centralizer (W : Set G) = pCoreOf 2 J) {j : ↥J}
     (hj : C.ρ j = 1) : ∃ m : ℕ, (j : G) ^ 2 ^ m = 1 :=
-  exists_two_pow_of_mem_pCoreOf (L := J) (hCJ ▸
+  A6.L32HatC3.two_pow_of_mem_pCoreOf (K := J) (hCJ ▸
     (⟨j.2, C.mem_centralizer_of_rho hj⟩ : (j : G) ∈ J ⊓ Subgroup.centralizer (W : Set G)))
 
 @[expose] noncomputable def conjBy (A : SL5) : MultiCoord J W k where

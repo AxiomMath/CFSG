@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,18 +23,12 @@ open CFSG Subgroup
   ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G), OddStandard.StandardSetting G L →
     ∀ n : ℕ, Odd n → 9 ≤ n → ∀ θ : L ≃* alternatingGroup (Fin n),
       (∀ e : L, orderOf e = 2 →
-        ((θ e : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).support.card = 4 →
+        ((θ e : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).supportFinset.card = 4 →
           CFSG.oddCore (centralizer ({(e : G)} : Set G)) = ⊥) →
       ∀ S : Sylow 2 (centralizer (L : Set G)),
         IsCyclic (S : Subgroup (centralizer (L : Set G))) → False
 
 namespace SCATTwo
-
-theorem oddCore_eq_pPrimeCore (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext N
-  exact and_congr_right fun _ => Nat.coprime_two_left.symm
 
 def centralizerConjEquiv {X : Type*} [Group X] (x j : X) :
     centralizer ({j⁻¹ * x * j} : Set X) ≃* centralizer ({x} : Set X) where
@@ -90,7 +85,7 @@ theorem pPrimeCore_eq_bot_of_theta {X : Type*} [Group X] [Finite X] {E : Subgrou
 
 theorem support_card_eq_four {n : ℕ} {σ : alternatingGroup (Fin n)} (h2 : orderOf σ = 2)
     {D : Finset (Fin n)} (hD : D.card = 4) (hfix : ∀ ω ∉ D, (σ : Equiv.Perm (Fin n)) ω = ω) :
-    (σ : Equiv.Perm (Fin n)).support.card = 4 := by
+    (σ : Equiv.Perm (Fin n)).supportFinset.card = 4 := by
   have h2' : orderOf (σ : Equiv.Perm (Fin n)) = 2 := by rw [Subgroup.orderOf_coe]; exact h2
   obtain ⟨k, hk⟩ := Equiv.Perm.cycleType_prime_order (h2' ▸ Nat.prime_two)
   have hsum := Equiv.Perm.sum_cycleType (σ : Equiv.Perm (Fin n))
@@ -98,11 +93,11 @@ theorem support_card_eq_four {n : ℕ} {σ : alternatingGroup (Fin n)} (h2 : ord
   have hsign := Equiv.Perm.sign_of_cycleType (σ : Equiv.Perm (Fin n))
   rw [hk, h2', Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul,
     Equiv.Perm.mem_alternatingGroup.mp σ.2] at hsign
-  have hle : (σ : Equiv.Perm (Fin n)).support.card ≤ 4 := by
+  have hle : (σ : Equiv.Perm (Fin n)).supportFinset.card ≤ 4 := by
     rw [← hD]
     refine Finset.card_le_card fun ω hω => ?_
     by_contra h
-    exact (Equiv.Perm.mem_support.mp hω) (hfix ω h)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hω) (hfix ω h)
   have heven : Even ((k + 1) * 2 + (k + 1)) := by
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd
@@ -112,7 +107,7 @@ theorem support_card_eq_four {n : ℕ} {σ : alternatingGroup (Fin n)} (h2 : ord
   omega
 
 theorem cycleType_eq_of_support_four {n : ℕ} {σ : Equiv.Perm (Fin n)} (h2 : orderOf σ = 2)
-    (h4 : σ.support.card = 4) : σ.cycleType = Multiset.replicate 2 2 := by
+    (h4 : σ.supportFinset.card = 4) : σ.cycleType = Multiset.replicate 2 2 := by
   obtain ⟨k, hk⟩ := Equiv.Perm.cycleType_prime_order (h2 ▸ Nat.prime_two)
   have hsum := Equiv.Perm.sum_cycleType σ
   rw [hk, h2, Multiset.sum_replicate, smul_eq_mul, h4] at hsum
@@ -122,23 +117,18 @@ theorem cycleType_eq_of_support_four {n : ℕ} {σ : Equiv.Perm (Fin n)} (h2 : o
 
 theorem isConj_of_support_four {n : ℕ} (hn : 6 ≤ n) {σ τ : alternatingGroup (Fin n)}
     (hσ2 : orderOf σ = 2) (hτ2 : orderOf τ = 2)
-    (hσ4 : (σ : Equiv.Perm (Fin n)).support.card = 4)
-    (hτ4 : (τ : Equiv.Perm (Fin n)).support.card = 4) : IsConj σ τ := by
+    (hσ4 : (σ : Equiv.Perm (Fin n)).supportFinset.card = 4)
+    (hτ4 : (τ : Equiv.Perm (Fin n)).supportFinset.card = 4) : IsConj σ τ := by
   refine alternatingGroup.isConj_of ?_ (by rw [hσ4, Fintype.card_fin]; omega)
   rw [Equiv.Perm.isConj_iff_cycleType_eq,
     cycleType_eq_of_support_four (by rw [Subgroup.orderOf_coe]; exact hσ2) hσ4,
     cycleType_eq_of_support_four (by rw [Subgroup.orderOf_coe]; exact hτ2) hτ4]
 
-theorem mul_self_eq_one_kleinFour (a : Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :
-    a * a = 1 := by
-  revert a
-  decide
-
 theorem fourPointBalance_of_one {X : Type} [Group X] [Finite X]
     {K : Subgroup X} {n : ℕ} (hn : 6 ≤ n)
     {θ : K ≃* alternatingGroup (Fin n)} {b : K}
     (hb2 : orderOf b = 2)
-    (hb4 : ((θ b : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).support.card = 4)
+    (hb4 : ((θ b : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).supportFinset.card = 4)
     (h0 : CFSG.oddCore (centralizer ({(b : X)} : Set X)) = ⊥) :
     CFSG.OddStandard.AltStdCycTwo.FourPointBalance K θ := by
   intro x hx2 hx4
@@ -158,9 +148,9 @@ theorem fourPointBalance_of_one {X : Type} [Group X] [Finite X]
     rw [← h1]
     group
   have h0p : pPrimeCore 2 (centralizer ({(b : X)} : Set X)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h0
-  rw [oddCore_eq_pPrimeCore, hxb]
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two, hxb]
   have hmap := pPrimeCore_map_iso 2 (centralizerConjEquiv (b : X) (j : X))
   rw [h0p] at hmap
   exact (map_eq_bot_iff_of_injective _ (centralizerConjEquiv (b : X) (j : X)).injective).1 hmap
@@ -169,7 +159,7 @@ theorem exists_iso_oddCore_eq_bot_of_pair {X : Type} [Group X] [Finite X] {t : X
     {J : Subgroup X} {n : ℕ} (hn : 9 ≤ n) (hpair : SignalizerTrivialPair t J n)
     (hJ : Nonempty (J ≃* alternatingGroup (Fin n))) :
     ∃ θ : J ≃* alternatingGroup (Fin n), ∀ x : J, orderOf x = 2 →
-      ((θ x : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).support.card = 4 →
+      ((θ x : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).supportFinset.card = 4 →
         CFSG.oddCore (centralizer ({(x : X)} : Set X)) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨ht, hJC, -, -⟩, e, E, hEJ, ⟨eE⟩, ⟨D, hD, hDfix⟩, hθ⟩ := hpair
@@ -219,20 +209,20 @@ theorem exists_iso_oddCore_eq_bot_of_pair {X : Type} [Group X] [Finite X] {t : X
     rw [h, card_bot] at hE4
     omega
   have he₀2 : e₀ * e₀ = 1 := by
-    have h1 : eE (⟨e₀, he₀E⟩ * ⟨e₀, he₀E⟩) = 1 := by rw [map_mul]; exact mul_self_eq_one_kleinFour _
+    have h1 : eE (⟨e₀, he₀E⟩ * ⟨e₀, he₀E⟩) = 1 := by rw [map_mul]; exact mul_self_two _
     rw [map_eq_one_iff eE eE.injective] at h1
     exact congrArg Subtype.val h1
   have h0 : pPrimeCore 2 (centralizer ({e₀} : Set X)) = ⊥ :=
-    pPrimeCore_eq_bot_of_theta he₀E (hθ t ht htE htK htJ e₀ (mem_sup_left he₀E) he₀1')
+    pPrimeCore_eq_bot_of_theta he₀E (hθ t ht htE htK htJ e₀ (Subgroup.mem_sup_left he₀E) he₀1')
   set e₀' : J := ⟨e₀, hEJ he₀E⟩ with he₀'def
   have he₀'2 : orderOf e₀' = 2 := orderOf_eq_prime (by
     rw [pow_two]
     exact Subtype.ext he₀2) (fun h => he₀1' (congrArg Subtype.val h))
   have hθ2 : orderOf (θ e₀') = 2 := by rw [MulEquiv.orderOf_eq]; exact he₀'2
-  have hθ4 : ((θ e₀' : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).support.card = 4 :=
+  have hθ4 : ((θ e₀' : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).supportFinset.card = 4 :=
     support_card_eq_four hθ2 hD (hDfix e₀' he₀E)
   have h0odd : CFSG.oddCore (centralizer ({(e₀ : X)} : Set X)) = ⊥ := by
-    rw [oddCore_eq_pPrimeCore]
+    rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h0
   exact fourPointBalance_of_one (by omega) he₀'2 hθ4 h0odd x hx2 hx4
 

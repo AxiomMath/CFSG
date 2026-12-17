@@ -20,7 +20,7 @@ local notation "R42" => CFSG.ComponentClassification.PSL3Four.R
 theorem ivk93_l34 :
     Ivk93Empty (fun X _ => LieModel X .PSL 3 2 2) := by
   refine ivk93_empty_of_cfg fun J _ _ hJ x _ q L₁ L₂ hc => ?_
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   obtain ⟨θ⟩ := nonempty_equiv_of_stated J hst
   have hcard := GHInv.card_centralizer_eq_centralizerIn S42 θ x
   have hx2 : orderOf ((θ x : ↥S42) : Equiv.Perm (Fin 42)) = 2 := by

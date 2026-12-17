@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecE9A
 public import CFSG.Quasithin.Vol2.Ch10SecE9C
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LH
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,12 +16,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {H K₁ K₂ : Subgroup G}
   {φ : ↥(K₁ ⊔ K₂) →* (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) × (↥K₂ ⧸ CFSG.pCore 2 ↥K₂)}
-
-omit [Finite G] in
-theorem eq_one_of_sq_cube {Q : Type*} [Group Q] {y : Q} (h2 : y * y = 1) (h3 : y ^ 3 = 1) :
-    y = 1 := by
-  calc y = y ^ 3 * (y * y)⁻¹ := by group
-    _ = 1 := by rw [h2, h3, inv_one, mul_one]
 
 
 theorem le_normalizer_of_core {X T T₁ : Subgroup G} (hc : C10P34.PairCtx H K₁ K₂ φ) {p : ℕ}
@@ -119,7 +115,7 @@ theorem le_normalizer_of_core {X T T₁ : Subgroup G} (hc : C10P34.PairCtx H K�
     exact h1
   exfalso
   have hτK : τ * x₁ * τ⁻¹ ∈ K₁ ⊔ K₂ :=
-    conj_mem_of_mem_normalizer (hc.normal (hTH (hT₁T hτT))) hx₁K
+    conj_mem_of_mem_normalizer' (hc.normal (hTH (hT₁T hτT))) hx₁K
   have hsw := hc.app_conj_swap h12 h21 hx₁K hτK
   rw [← hy] at hsw
   rcases hy12 with hy1' | hy2'

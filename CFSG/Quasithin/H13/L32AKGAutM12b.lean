@@ -45,7 +45,7 @@ theorem Esub_inf_centralizer_B : Esub ⊓ Subgroup.centralizer (autData.B : Set 
       reprG_mul (reprG_tel i hi128) (reprG_gen k hk5)
     rw [hcomm] at r1
     exact repL_unique r1 r2
-  rw [h0, telG_zero_idx]
+  rw [h0, CFSG.Quasithin.M12AmalAut.tel_zero]
 
 theorem eq_Esub_of_card {U : Subgroup AutG} (hUT : U ≤ autData.T) (hU2 : ∀ u ∈ U, u ^ 2 = 1)
     (hU : Nat.card U = 16) : U = Esub := by

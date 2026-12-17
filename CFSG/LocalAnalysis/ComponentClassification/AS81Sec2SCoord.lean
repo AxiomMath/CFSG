@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2V4
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.Quasithin.Background.F9Pairing
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -588,7 +589,7 @@ theorem conj_eq_of_mem_H [Finite G] (hHS : H ≤ normalizer (S : Set G)) {h c : 
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hcore := Subgroup.index_normalCore_dvd_factorial_index (K.map C.φ)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map C.φ).normalCore with h | h
-    · rw [h, Subgroup.index_bot, card_alternatingGroup_five] at hcore
+    · rw [h, Subgroup.index_bot, card_alternatingGroup_fin_five] at hcore
       have h6 : Nat.factorial (K.map C.φ).index ∣ Nat.factorial 3 :=
         Nat.factorial_dvd_factorial hidx'
       have := Nat.le_of_dvd (by decide) (hcore.trans h6)

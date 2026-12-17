@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.SmallRanks.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -41,7 +42,7 @@ theorem sq_card_le_perm_aux (n : ℕ) : ∀ (α : Type) [Finite α], Nat.card α
   · have : Nonempty α := (Nat.card_pos_iff.1 (hn ▸ hpos)).1
     obtain ⟨x⟩ := ‹Nonempty α›
     have : Fintype α := Fintype.ofFinite α
-    have hP : IsPGroup 2 E := CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE
+    have hP : IsPGroup 2 E := Quasithin.G92.isPGroup_two_of_elem hE
     obtain ⟨k, hk⟩ := hP.exists_card_eq
     set O : Set α := MulAction.orbit E x with hO
     set S : Subgroup E := MulAction.stabilizer E x with hSdef
@@ -144,19 +145,6 @@ theorem card_sq_le_perm_elemAb (α : Type) [Finite α] (E : Subgroup (Equiv.Perm
     (hE : IsElemAbelian 2 E) : Nat.card E ^ 2 ≤ 2 ^ Nat.card α :=
   sq_card_le_perm_aux _ α rfl E hE
 
-theorem card_le_two_pow_of_twoRank_le {X : Type} [Group X] [Finite X] {r : ℕ} (h : twoRank X ≤ r)
-    {E : Subgroup X} (hE : IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE).exists_card_eq
-  have h1 := CFSG.SectionRank.le_pRank Nat.one_lt_two le_top hE hk
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) (h1.trans h)
-
-theorem le_two_of_two_pow_dvd {j m : ℕ} (hm : Odd m) (h : 2 ^ j ∣ 2 * m) : 2 ^ j ≤ 2 := by
-  have hc : Nat.Coprime (2 ^ j) m := Nat.Coprime.pow_left j (Nat.coprime_two_left.2 hm)
-  have h2 : 2 ^ j ∣ 2 := hc.dvd_of_dvd_mul_right h
-  exact Nat.le_of_dvd (by norm_num) h2
-
 theorem twoRank_lt_six_of_center_quotient {J : Type} [Group J] [Finite J]
     (_hJ : Group.IsPerfect J) {m : ℕ} (hm : Odd m) (hZ : Nat.card (Subgroup.center J) ∣ 2 * m)
     (hS : ∀ F : Subgroup (J ⧸ Subgroup.center J), IsElemAbelian 2 F → Nat.card F ≤ 16) :
@@ -165,7 +153,7 @@ theorem twoRank_lt_six_of_center_quotient {J : Type} [Group J] [Finite J]
   have hr : twoRank J ≤ 5 := by
     show CFSG.Open.pRank 2 (⊤ : Subgroup J) ≤ 5
     refine CFSG.SectionRank.pRank_le Nat.one_lt_two (k := 5) (fun E _ hE => ?_)
-    have hP : IsPGroup 2 E := CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE
+    have hP : IsPGroup 2 E := Quasithin.G92.isPGroup_two_of_elem hE
     obtain ⟨kE, hkE⟩ := hP.exists_card_eq
     set φ : E →* J ⧸ Subgroup.center J :=
       (QuotientGroup.mk' (Subgroup.center J)).comp E.subtype with hφ

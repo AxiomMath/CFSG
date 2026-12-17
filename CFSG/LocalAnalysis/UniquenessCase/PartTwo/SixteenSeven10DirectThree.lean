@@ -13,20 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-omit [Finite T] in
-private theorem s16c1610_mem_stabSub_of_map_eq {Y : Subgroup T} {g : MulAut T}
-    (h : Y.map g.toMonoidHom = Y) : g ∈ stabSub Y := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hgu
-    rw [← h] at hgu
-    obtain ⟨u', hu', huu⟩ := Subgroup.mem_map.mp hgu
-    rwa [g.injective huu] at hu'
-  · intro hu
-    rw [← h]
-    exact Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-
 theorem s16c1610_false_of_direct_three (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subgroup (MulAut T)}
     (hA : IsElemAbelianOfRank 3 3 ↥A) (hAP : A ≤ pCoreOf 3 X)
     (hAn : ∀ m ∈ X, ∀ a ∈ A, m * a * m⁻¹ ∈ A)
@@ -38,7 +24,7 @@ theorem s16c1610_false_of_direct_three (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subg
   classical
   obtain ⟨ι, hιF, Y, hY⟩ := s16c1610_symSumFamily_of_symSumOfConj hS
   have hY2 : SymSumFamily X Y 3 2 := by
-    simpa only [s16c1610_dParam_three] using hY
+    simpa only [s16n9b_dParam_three] using hY
   have hcard : Fintype.card ι = 4 := by
     have h := hY.card
     omega
@@ -56,7 +42,7 @@ theorem s16c1610_false_of_direct_three (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subg
     intro hall
     exact hUt (eq_top_iff.mpr (by rw [← hY.sup]; exact iSup_le hall))
   obtain ⟨i, hi⟩ := not_forall.mp hnotall
-  have hrki : rk ↥(Y i) = 2 := (hY.rank i).trans s16c1610_dParam_three
+  have hrki : rk ↥(Y i) = 2 := (hY.rank i).trans s16n9b_dParam_three
   have hYinf : Y i ⊓ Ut ≠ ⊥ :=
     s16c1610_inf_ne_bot_of_rkIdx_lt hT (by rw [hrki]; omega)
   obtain hUtbot | ⟨u, hu, hu1⟩ := Subgroup.bot_or_exists_ne_one (Y i ⊓ Ut)
@@ -141,7 +127,7 @@ theorem s16c1610_false_of_direct_three (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subg
         by_contra hbN
         exact hcon ⟨b, hb, hbN⟩
     have hb0move : (Y i).map b0.toMonoidHom ≠ Y i := fun hmap =>
-      hb0N ⟨hb0, s16c1610_mem_stabSub_of_map_eq hmap⟩
+      hb0N ⟨hb0, s16e_twoO_mem_stabSub hmap⟩
     obtain ⟨j, hj⟩ := hY.perm b0 (hBX hb0) i
     have hY'eq : Y' = Y j := by
       rcases horbY b0 hb0 with h | h

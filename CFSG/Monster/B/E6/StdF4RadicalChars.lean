@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.E6.StdF4RadicalLevi
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -26,30 +28,12 @@ theorem zBZ_zero :
 theorem zBZ_mul_self
     (j : Fin 7) : zBZ j * zBZ j = 1 := Subtype.ext (zB_mul_self j.2)
 
-theorem val_zero_two : (0 : ZMod 2).val = 0 := rfl
-
-theorem val_one_two : (1 : ZMod 2).val = 1 := rfl
-
-theorem one_add_one_two : (1 : ZMod 2) + 1 = 0 := rfl
-
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem pow_val_add {M : Type*} [Monoid M] {x : M} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [one_add_one_two, val_zero_two, val_one_two, pow_zero, pow_one, hx]
-
 @[expose] def zMap :
     Multiplicative (Fin 7 → ZMod 2) →* radicalZ where
   toFun v := ∏ j, zBZ j ^ (v.toAdd j).val
   map_one' := by simp
   map_mul' v w := by
-    simp only [toAdd_mul, Pi.add_apply, pow_val_add (zBZ_mul_self _), Finset.prod_mul_distrib]
+    simp only [toAdd_mul, Pi.add_apply, RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self (zBZ_mul_self _), Finset.prod_mul_distrib]
 
 theorem zMap_apply
     (v : Multiplicative (Fin 7 → ZMod 2)) :
@@ -58,7 +42,7 @@ theorem zMap_apply
 theorem zMap_single
     (j : Fin 7) : zMap (Multiplicative.ofAdd (Pi.single j 1)) = zBZ j := by
   rw [zMap_apply, Finset.prod_eq_single j]
-  · simp [val_one_two]
+  · simp [CFSG.val_one2]
   · intro i _ hij
     simp [hij]
   · simp
@@ -105,11 +89,11 @@ theorem zEquiv_apply
 @[expose] def signU (e : ZMod 2) : ℂˣ := (-1) ^ e.val
 
 theorem signU_add (a b : ZMod 2) : signU (a + b) = signU a * signU b :=
-  pow_val_add (by simp) a b
+  RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self (by simp) a b
 
 theorem signU_zero : signU 0 = 1 := rfl
 
-theorem signU_one : signU 1 = -1 := by rw [signU, val_one_two, pow_one]
+theorem signU_one : signU 1 = -1 := by rw [signU, val_one2, pow_one]
 
 @[expose] def signChar (a : Fin 7 → ZMod 2) : Multiplicative (Fin 7 → ZMod 2) →* ℂˣ where
   toFun v := signU (∑ j, a j * v.toAdd j)
@@ -159,26 +143,21 @@ theorem char_zBZ
     (χ : radicalZ →* ℂˣ) : Fin 7 → ZMod 2 :=
   fun j => if χ (zBZ j) = 1 then 0 else 1
 
-theorem neg_one_ne_one_units : (-1 : ℂˣ) ≠ 1 := by
-  intro h
-  have := congrArg Units.val h
-  norm_num at this
-
 theorem charOfMask_maskOfChar
     (χ : radicalZ →* ℂˣ) : charOfMask (maskOfChar χ) = χ := by
   refine char_ext fun j => ?_
   rw [charOfMask_zBZ, maskOfChar]
   rcases char_zBZ χ j with h | h
   · rw [ite_eq_left h, h, signU_zero]
-  · rw [ite_eq_right (by rw [h]; exact neg_one_ne_one_units), h, signU_one]
+  · rw [ite_eq_right (by rw [h]; exact neg_one_units_ne), h, signU_one]
 
 theorem maskOfChar_charOfMask
     (a : Fin 7 → ZMod 2) : maskOfChar (charOfMask a) = a := by
   funext j
   rw [maskOfChar, charOfMask_zBZ]
-  rcases zmod_two_cases (a j) with h | h <;> rw [h]
+  rcases zmod2_cases (a j) with h | h <;> rw [h]
   · rw [signU_zero, ite_eq_left rfl]
-  · rw [signU_one, ite_eq_right neg_one_ne_one_units]
+  · rw [signU_one, ite_eq_right neg_one_units_ne]
 
 @[expose] def charEquiv :
     (radicalZ →* ℂˣ) ≃ (Fin 7 → ZMod 2) where
@@ -195,8 +174,8 @@ theorem char_tZ_eq_neg_one_iff
   rw [← zBZ_zero, maskOfChar]
   rcases char_zBZ χ 0 with h | h
   · rw [h, ite_eq_left rfl]
-    exact ⟨fun e => absurd e.symm neg_one_ne_one_units, fun e => absurd e (by decide)⟩
-  · rw [h, ite_eq_right neg_one_ne_one_units]
+    exact ⟨fun e => absurd e.symm neg_one_units_ne, fun e => absurd e (by decide)⟩
+  · rw [h, ite_eq_right neg_one_units_ne]
     exact ⟨fun _ => rfl, fun _ => rfl⟩
 
 theorem charOfMask_tZ
@@ -279,8 +258,8 @@ theorem zMap_colBit
     intro j
     rw [toAdd_ofAdd, colBit]
     split_ifs
-    · rw [val_one_two, pow_one]
-    · rw [val_zero_two, pow_zero]
+    · rw [val_one2, pow_one]
+    · rw [val_zero2, pow_zero]
   rw [coe_zMap, zProdM]
   simp only [h]
   rw [ofFn_eq_range_map (fun j => if (centerCols k i).testBit j then zB j else 1) 7]

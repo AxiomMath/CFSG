@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.Native.ONThreeFusion
 public import CFSG.RankThree.Native.ONThreeCentralizer
 public import CFSG.Sporadic.Recognition.McLASCert
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
@@ -15,33 +19,12 @@ open Subgroup
     ¬ (3 ^ 4 ∣ Nat.card (Subgroup.centralizer ({y} : Set S)) ∧
       7 ∣ Nat.card (Subgroup.centralizer ({y} : Set S)))
 
-theorem card_centralizer_mulEquiv_eq {S T : Type*} [Group S] [Group T] (e : S ≃* T) (y : S) :
-    Nat.card (Subgroup.centralizer ({y} : Set S)) =
-      Nat.card (Subgroup.centralizer ({e y} : Set T)) := by
-  have hmap : (Subgroup.centralizer ({y} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e y} : Set T) := by
-    ext w
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      have hz' : z * y = y * z := Subgroup.mem_centralizer_singleton_iff.mp hz
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      change e z * e y = e y * e z
-      rw [← map_mul, ← map_mul, hz']
-    · intro hw
-      refine ⟨e.symm w, ?_, by simp⟩
-      show e.symm w ∈ Subgroup.centralizer ({y} : Set S)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact Subgroup.mem_centralizer_singleton_iff.mp hw
-  rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hmap]
-
 theorem KF418Excl.of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T)
     (h : KF418Excl T) : KF418Excl S := by
   intro y hy hbad
   have h3 : orderOf (e y) = 3 := (orderOf_injective e.toMonoidHom e.injective y).trans hy
   apply h (e y) h3
-  rw [← card_centralizer_mulEquiv_eq e y]
+  rw [← card_centralizer_congr e y]
   exact hbad
 
 theorem kF418Excl_of_card {S : Type*} [Group S] [Finite S]
@@ -85,48 +68,9 @@ theorem kF418Excl_on :
       Set CFSG.Blueprint.NativeSporadic.ON)) =
       Nat.card (Subgroup.centralizer ({k * CFSG.RankThree.Native.onThreeElt * k⁻¹} :
         Set CFSG.Blueprint.NativeSporadic.ON)) :=
-    card_centralizer_mulEquiv_eq (MulAut.conj k) CFSG.RankThree.Native.onThreeElt
+    card_centralizer_congr (MulAut.conj k) CFSG.RankThree.Native.onThreeElt
   rw [← hk, ← hc, CFSG.RankThree.Native.card_centralizer_onThreeElt] at hbad
   norm_num at hbad
-
-theorem perm_fin_orderOf_ne_21 {n : ℕ} (hn : n ≤ 9) (σ : Equiv.Perm (Fin n)) :
-    orderOf σ ≠ 21 := by
-  intro h
-  have hlcm : σ.cycleType.lcm = 21 := by rw [Equiv.Perm.lcm_cycleType, h]
-  have hsum : σ.cycleType.sum = σ.support.card := Equiv.Perm.sum_cycleType σ
-  have hcard : σ.support.card ≤ n := by
-    simpa using Finset.card_le_univ σ.support
-  have hdiv : ∀ a ∈ σ.cycleType, a ∣ 21 := fun a ha => hlcm ▸ Multiset.dvd_lcm ha
-  have hle : ∀ a ∈ σ.cycleType, a ≤ 9 := fun a ha => by
-    have := Multiset.le_sum_of_mem ha
-    omega
-  have hmem : ∀ a ∈ σ.cycleType, a = 3 ∨ a = 7 := by
-    intro a ha
-    have h2 := Equiv.Perm.two_le_of_mem_cycleType ha
-    have hd := hdiv a ha
-    have hl := hle a ha
-    interval_cases a <;> omega
-  have h3 : 3 ∈ σ.cycleType := by
-    by_contra h3
-    have hl : σ.cycleType.lcm ∣ 7 := Multiset.lcm_dvd.mpr (fun a ha => by
-      rcases hmem a ha with rfl | rfl
-      · exact absurd ha h3
-      · norm_num)
-    rw [hlcm] at hl
-    norm_num at hl
-  have h7 : 7 ∈ σ.cycleType := by
-    by_contra h7
-    have hl : σ.cycleType.lcm ∣ 3 := Multiset.lcm_dvd.mpr (fun a ha => by
-      rcases hmem a ha with rfl | rfl
-      · norm_num
-      · exact absurd ha h7)
-    rw [hlcm] at hl
-    norm_num at hl
-  have hs : σ.cycleType.sum = 3 + (σ.cycleType.erase 3).sum := by
-    rw [← Multiset.sum_cons, Multiset.cons_erase h3]
-  have h7' : 7 ∈ σ.cycleType.erase 3 := (Multiset.mem_erase_of_ne (by norm_num)).2 h7
-  have := Multiset.le_sum_of_mem h7'
-  omega
 
 theorem kF418Excl_alternatingGroup {n : ℕ} (hn : n ≤ 9) :
     KF418Excl (alternatingGroup (Fin n)) := by
@@ -140,7 +84,7 @@ theorem kF418Excl_alternatingGroup {n : ℕ} (hn : n ≤ 9) :
   have hx7 : orderOf (x : alternatingGroup (Fin n)) = 7 := (Subgroup.orderOf_coe x).trans hx
   have hord : orderOf (y * (x : alternatingGroup (Fin n))) = 21 := by
     rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hy, hx7]; norm_num), hy, hx7]
-  refine perm_fin_orderOf_ne_21 hn
+  refine orderOf_ne_twenty_one hn
     ((y : Equiv.Perm (Fin n)) * ((x : alternatingGroup (Fin n)) : Equiv.Perm (Fin n))) ?_
   rw [← Subgroup.coe_mul, Subgroup.orderOf_coe, hord]
 
@@ -148,13 +92,13 @@ theorem kF418Excl_mclP :
     KF418Excl ↥CFSG.Sporadic.Schreier.mclP := by
   obtain ⟨-, -, -, -, h29160, h972, -, -, -, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mclP_order_three_classes
-      CFSG.Sporadic.Recognition.McLAS.threeFacts_cert
+      CertificateChecks.KernelMcLAS.threeFacts
   intro y hy hbad
   have hord : orderOf (y : Equiv.Perm (Fin 275)) = 3 := (Subgroup.orderOf_coe y).trans hy
   have hcenter : Nat.card (Subgroup.centralizer ({y} : Set ↥CFSG.Sporadic.Schreier.mclP)) =
       Nat.card ↥(CFSG.Sporadic.Schreier.mclP ⊓
         Subgroup.centralizer ({(y : Equiv.Perm (Fin 275))} : Set (Equiv.Perm (Fin 275)))) := by
-    rw [CFSG.RankThree.Native.card_centralizer_eq_inf_of_mulEquiv (MulEquiv.refl _) y, inf_comm]
+    rw [card_centralizer_of_mulEquiv (MulEquiv.refl _) y, inf_comm]
     rfl
   rw [hcenter] at hbad
   rcases hall (y : Equiv.Perm (Fin 275)) y.2 hord with ⟨g, hg, hyg⟩ | ⟨g, hg, hyg⟩

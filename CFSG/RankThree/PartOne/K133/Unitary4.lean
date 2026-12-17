@@ -5,16 +5,13 @@ public import CFSG.RankThree.PartOne.K133.Indep4
 public import CFSG.RankThree.PartOne.K133.FormOrth
 public import CFSG.RankThree.PartOne.KF.RankGL
 public import CFSG.LieType.BorelTits.UnitaryForm
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
 namespace CFSG.RankThree.PartOne.K133
 
 open CFSG CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank Module Matrix
-
-theorem statedSU_det_eq_one' {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K} (hg : g ∈ StatedSU n q K) :
-    (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hg
 
 theorem matrix_ext_of_basis {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]
     (b : Basis n K (n → K)) {A B : Matrix n n K} (h : ∀ j, A *ᵥ b j = B *ᵥ b j) : A = B := by
@@ -61,17 +58,17 @@ theorem eigen_chars_gl_four {K : Type} [Field K] {p : ℕ} [NeZero p] {ζ : K} (
       LinearMap.det_toMatrix b _
     have h2 : (LinearMap.toMatrix' (Matrix.toLin' A)).det = (Matrix.toLin' A).det :=
       LinearMap.det_toMatrix' _
-    rw [LinearMap.toMatrix'_toLin'] at h2
+    rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h2
     have h3 : LinearMap.toMatrix b b (Matrix.toLin' A) = Matrix.diagonal (μ g) := by
       ext i j
-      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb g j, map_smul, Basis.repr_self,
+      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb g j, map_smul, Basis.repr_self,
         Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij
         simp
       · simp [hij]
     rw [h3, Matrix.det_diagonal, Fin.prod_univ_four] at h1
-    have : A.det = μ g 0 * μ g 1 * μ g 2 * μ g 3 := by rw [h2, ← h1]
+    have : A.det = μ g 0 * μ g 1 * μ g 2 * μ g 3 := by rw [h2, ← Matrix.toLin'_apply', ← h1]
     rw [← this]
     exact hdg
   · intro g hg
@@ -103,9 +100,9 @@ theorem exists_unitary_involution_four {K : Type} [Field K] [Finite K] {ℓ f p 
       omega
     rw [this]
     exact Dvd.dvd.mul_right hpq m
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd_card_sub_one hp hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp hdvd
   obtain ⟨b, μ, hb, hmul, hpow, hprod, hinj⟩ := eigen_chars_gl_four hζ E hcomm hexp
-    (fun g hg => statedSU_det_eq_one' (hE hg))
+    (fun g hg => Open.StatedAPI.det_of_mem_statedSU (hE hg))
   obtain ⟨hI1, -⟩ := eigen_independence hp h5 hζ μ hmul hpow hprod hinj hcard
   let F := unitaryForm ℓ f hK 4
   have hiso : ∀ g : E, ∀ x y : Fin 4 → K,
@@ -192,9 +189,9 @@ theorem false_of_unitary_rank_three {K : Type} [Field K] [Finite K] {ℓ f p : �
     rw [this]
     have hm' : p ∣ m := by simpa using hpq
     exact Dvd.dvd.mul_left hm' _
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd_card_sub_one hp hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp hdvd
   obtain ⟨b, μ, hb, hmul, hpow, hprod, hinj⟩ := eigen_chars_gl_four hζ E hcomm hexp
-    (fun g hg => statedSU_det_eq_one' (hE hg))
+    (fun g hg => Open.StatedAPI.det_of_mem_statedSU (hE hg))
   obtain ⟨-, hI2⟩ := eigen_independence hp h5 hζ μ hmul hpow hprod hinj hcard
   let F := unitaryForm ℓ f hK 4
   have hiso : ∀ g : E, ∀ x y : Fin 4 → K,
@@ -298,7 +295,7 @@ theorem statedSU_scalar_pow {n q : ℕ} {K : Type} [Field K] (z : StatedSU n q K
   have hc : (z : GL (Fin n) K) ∈ Subgroup.center (GL (Fin n) K) := by
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
     exact hz
-  have := LIT.pow_card_eq_one_of_det (z : GL (Fin n) K) hc (statedSU_det_eq_one' z.2)
+  have := LIT.pow_card_eq_one_of_det (z : GL (Fin n) K) hc (Open.StatedAPI.det_of_mem_statedSU z.2)
   simpa using this
 
 theorem card_le_sq_of_no_cube {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (E : Subgroup G)

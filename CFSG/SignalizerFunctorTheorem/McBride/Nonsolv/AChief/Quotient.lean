@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.ClassHypB
 public import CFSG.LocalAnalysis.SignalizerFunctor.CentralizerImages
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,9 +15,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief
 
 variable {Γ : Type u} [Group Γ]
 
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup Γ} (hE : IsElemAbelian p E)
-    (H : Subgroup Γ) : IsElemAbelian p (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hE H
-
 theorem subgroupOf_le_normalizer {E Y H : Subgroup Γ} (h : E ≤ Subgroup.normalizer (Y : Set Γ)) :
     E.subgroupOf H ≤ Subgroup.normalizer ((Y.subgroupOf H : Subgroup H) : Set H) := by
   intro e he
@@ -25,10 +23,6 @@ theorem subgroupOf_le_normalizer {E Y H : Subgroup Γ} (h : E ≤ Subgroup.norma
   have h1 := Subgroup.mem_normalizer_iff.mp (h (Subgroup.mem_subgroupOf.mp he)) (y : Γ)
   simpa only [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
     using h1
-
-theorem card_subgroupOf {X H : Subgroup Γ} (h : X ≤ H) :
-    Nat.card (X.subgroupOf H) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem hypB_subgroupOf [Finite Γ] {p : ℕ} {Y H : Subgroup Γ} (hYH : Y ≤ H)
     (hY : signalizerMcBrideHypothesisB p Y) :
@@ -68,10 +62,10 @@ theorem card_qimg_mul_card (hNY : N ≤ Y) (hY : Y ≤ nrm N) :
   have hN : N.subgroupOf (nrm N) ≤ Y.subgroupOf (nrm N) := fun x hx => hNY hx
   have h := card_map_mk'_mul_card (G := ↥(nrm N)) (N := N.subgroupOf (nrm N))
     (X := Y.subgroupOf (nrm N)) hN
-  rwa [card_subgroupOf (Subgroup.le_normalizer (H := N)), card_subgroupOf hY] at h
+  rwa [natCard_subgroupOf_eq_natCard_of_le (Subgroup.le_normalizer (H := N)), natCard_subgroupOf_eq_natCard_of_le hY] at h
 
 theorem isElemAbelian_qimg (hE : IsElemAbelian p E) : IsElemAbelian p (qimg N E) := by
-  obtain ⟨hc, hx⟩ := isElemAbelian_subgroupOf hE (nrm N)
+  obtain ⟨hc, hx⟩ := IsElemAbelian.subgroupOf hE (nrm N)
   refine ⟨⟨⟨?_⟩⟩, ?_⟩
   · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
     have h := mul_comm' (⟨a, ha⟩ : E.subgroupOf (nrm N)) ⟨b, hb⟩
@@ -97,8 +91,8 @@ theorem qimg_inf_centralizer (hp : p.Prime) (hE : IsElemAbelian p E)
     qimg N (Y ⊓ Subgroup.centralizer (E : Set Γ)) =
       qimg N Y ⊓ Subgroup.centralizer ((qimg N E : Subgroup (QG N)) : Set (QG N)) := by
   have h := CFSG.SignalizerFunctor.Helpers.coprime_centralizer_image_elementary p hp (qmap N)
-    (E.subgroupOf (nrm N)) (Y.subgroupOf (nrm N)) (isElemAbelian_subgroupOf hE _)
-    (subgroupOf_le_normalizer hEY) (by rwa [card_subgroupOf hYN])
+    (E.subgroupOf (nrm N)) (Y.subgroupOf (nrm N)) (IsElemAbelian.subgroupOf hE _)
+    (subgroupOf_le_normalizer hEY) (by rwa [natCard_subgroupOf_eq_natCard_of_le hYN])
   rw [← subgroupOf_inf_centralizer hEN] at h
   exact h
 

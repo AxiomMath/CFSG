@@ -274,11 +274,11 @@ theorem psiMat_rowCC (A : Matrix.SpecialLinearGroup (Fin 2) K) :
   have hinv : M⁻¹ = !![M 1 1, -M 0 1; -M 1 0, M 0 0] := by
     rw [Matrix.inv_def, hdet, Ring.inverse_one, one_smul, Matrix.adjugate_fin_two]
   rw [hinv]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
   obtain ⟨x, rfl⟩ := lamE.surjective v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, psiMat_mulVec_lam, Matrix.fromBlocks_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, psiMat_mulVec_lam, Matrix.fromBlocks_mulVec]
   have hr := resL_of_act1E (g := rowCC A) (A := A) rfl x
   funext i
   rcases i with i | i <;> fin_cases i <;>
@@ -304,11 +304,11 @@ theorem uS_injective : Function.Injective (uS (K := K)) := by
 omit [CharP K 2] in
 theorem psiMat_of_line {g : CC (K := K)} {c : K} (hg : (g : T3E K) = act0E (unipSL c)) :
     psiMat g = uS (c • S0) := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
   obtain ⟨x, rfl⟩ := lamE.surjective v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, psiMat_mulVec_lam, uS, Matrix.fromBlocks_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, psiMat_mulVec_lam, uS, Matrix.fromBlocks_mulVec]
   have hr := resL_of_act0E hg x
   funext i
   rcases i with i | i <;> fin_cases i <;>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,25 +16,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 variable (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
 include hc
-
-omit hc in
-omit [Finite G] in
-theorem mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        rintro a b (rfl | rfl) (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        rintro a (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
 
 theorem s_facts {s : G} (hs : s = t ∨ s = tau ∨ s = t * tau) :
     s * s = 1 ∧ s ∈ ctxO t tau x₁ x₂ ∧ (∀ u ∈ closure ({t, tau} : Set G), s * u = u * s) ∧
@@ -71,7 +53,7 @@ theorem comm_le_V {s : G} (hs1 : s * s = 1) (hsO : s ∈ ctxO t tau x₁ x₂) :
     ⁅ctxQ t tau x₁ x₂ rho, zpowers s⁆ ≤ fourGrp x₁ x₂ := by
   rw [Subgroup.commutator_le]
   intro b hb g hg
-  rcases mem_zpowers_eq_one_or_eq hs1 hg with rfl | rfl
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hs1 hg with rfl | rfl
   · simp [commutatorElement_def]
   · rw [commutatorElement_def]
     exact comm_Q_O_mem_V hc hb hsO

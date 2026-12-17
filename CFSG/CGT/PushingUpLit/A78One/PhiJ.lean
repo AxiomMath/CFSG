@@ -9,6 +9,7 @@ import CFSG.CGT.PushingUpLit.A78One.Dict
 import CFSG.CGT.PushingUpLit.A78One.Star
 import CFSG.CGT.PushingUpLit.A78One.QEq
 import CFSG.CGT.PushingUpLit.T2K.FourSevenB
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,23 +51,10 @@ theorem cj_sqClosure_le {A : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer
 theorem le_normalizer_sqClosure {A N : Subgroup G} (hN : N ≤ Subgroup.normalizer (A : Set G)) :
     N ≤ Subgroup.normalizer (sqClosure A : Set G) := by
   intro n hn
-  rw [mem_normalizer_iff_cj]
+  rw [EndSwap.mem_normalizer_iff_cj]
   refine le_antisymm (cj_sqClosure_le (hN hn)) ?_
   have h := cjx_mono n (cj_sqClosure_le (hN (N.inv_mem hn)))
-  rwa [cjx_cj_inv] at h
-
-theorem mul_self_mul_eq {u f : G} (hu : u * u = 1) (hc : u * f = f * u) :
-    (u * f) * (u * f) = f * f := by
-  calc (u * f) * (u * f) = u * (f * u) * f := by group
-    _ = u * (u * f) * f := by rw [hc]
-    _ = (u * u) * (f * f) := by group
-    _ = f * f := by rw [hu, one_mul]
-
-theorem comm_of_conj_comm {x a b : G}
-    (h : (x * a * x⁻¹) * (x * b * x⁻¹) = (x * b * x⁻¹) * (x * a * x⁻¹)) : a * b = b * a := by
-  calc a * b = x⁻¹ * ((x * a * x⁻¹) * (x * b * x⁻¹)) * x := by group
-    _ = x⁻¹ * ((x * b * x⁻¹) * (x * a * x⁻¹)) * x := by rw [h]
-    _ = b * a := by group
+  rwa [cj_cj_inv] at h
 
 theorem mul_self_of_conj {x a : G} (h : (x * a * x⁻¹) * (x * a * x⁻¹) = 1) : a * a = 1 := by
   calc a * a = x⁻¹ * ((x * a * x⁻¹) * (x * a * x⁻¹)) * x := by group
@@ -90,16 +78,16 @@ theorem le_normalizer_Px (c : CexCtx L M n T T' x) :
   intro t ht
   have hxt : x * t * x⁻¹ ∈ T' := (Subgroup.mem_normalizer_iff.1 c.hx t).1 ht
   have e : t * x⁻¹ = x⁻¹ * (x * t * x⁻¹) := by group
-  rw [mem_normalizer_iff_cj, cjx_cj, e, ← cjx_cj,
-    mem_normalizer_iff_cj.1 (c.H_le_normalizer_P (Subgroup.mem_sup_right hxt))]
+  rw [EndSwap.mem_normalizer_iff_cj, cjx_cj, e, ← cjx_cj,
+    EndSwap.mem_normalizer_iff_cj.1 (c.H_le_normalizer_P (Subgroup.mem_sup_right hxt))]
 
 theorem Px_le (c : CexCtx L M n T T' x) : cj x⁻¹ (cexP L T) ≤ T' := by
   intro t ht
-  have ht' : x * t * x⁻¹ ∈ cexP L T := by simpa using (cjx_mem _ _ _).1 ht
+  have ht' : x * t * x⁻¹ ∈ cexP L T := by simpa using (mem_cj_iff _ _ _).1 ht
   exact ((Subgroup.mem_normalizer_iff.1 c.hx) t).2 (c.P_le ht')
 
 theorem cj_T' (c : CexCtx L M n T T' x) : cj x⁻¹ T' = T' :=
-  mem_normalizer_iff_cj.1 ((Subgroup.normalizer (T' : Set G)).inv_mem c.hx)
+  EndSwap.mem_normalizer_iff_cj.1 ((Subgroup.normalizer (T' : Set G)).inv_mem c.hx)
 
 theorem mem_P_decomp (c : CexCtx L M n T T' x) {y : G} (hy : y ∈ cexP L T) :
     ∃ u ∈ blockU L, ∃ f ∈ cexP L T ⊓ cj x⁻¹ (cexP L T), y = u * f := by
@@ -108,10 +96,10 @@ theorem mem_P_decomp (c : CexCtx L M n T T' x) {y : G} (hy : y ∈ cexP L T) :
   simp only [inv_inv] at hQ hQ0
   have h : cexP L T ≤ blockU L ⊔ cj x⁻¹ (cexP L T) := by
     have := cjx_mono x⁻¹ (hQ.trans hQ0.le)
-    rwa [cjx_inv_cj, cjx_sup, cjx_inv_cj] at this
+    rwa [cjx_inv_cj, cj_sup, cjx_inv_cj] at this
   have hUn : blockU L ≤ Subgroup.normalizer (cj x⁻¹ (cexP L T) : Set G) :=
     (c.blockU_le_cexP.trans c.P_le).trans c.le_normalizer_Px
-  obtain ⟨u, hu, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer hUn).1 (h hy)
+  obtain ⟨u, hu, p, hp, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hUn).1 (h hy)
   refine ⟨u, hu, p, ⟨?_, hp⟩, rfl⟩
   have := (cexP L T).mul_mem ((cexP L T).inv_mem (c.blockU_le_cexP hu)) hy
   simpa using this
@@ -124,7 +112,7 @@ theorem mem_Px_decomp (c : CexCtx L M n T T' x) {y : G} (hy : y ∈ cj x⁻¹ (c
   have hUxP : cj x⁻¹ (blockU L) ≤ cj x⁻¹ (cexP L T) := cjx_mono _ c.blockU_le_cexP
   have hUn : cj x⁻¹ (blockU L) ≤ Subgroup.normalizer (cexP L T : Set G) := fun u hu =>
     c.H_le_normalizer_P (Subgroup.mem_sup_right (c.Px_le (hUxP hu)))
-  obtain ⟨u, hu, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer hUn).1 hy'
+  obtain ⟨u, hu, p, hp, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hUn).1 hy'
   refine ⟨u, hu, p, ⟨hp, ?_⟩, rfl⟩
   have := (cj x⁻¹ (cexP L T)).mul_mem ((cj x⁻¹ (cexP L T)).inv_mem (hUxP hu)) hy
   simpa using this
@@ -140,18 +128,18 @@ theorem sq_eq_of_mem_P (c : CexCtx L M n T T' x) {g : G} (hg : g ∈ cexP L T) :
   obtain ⟨u, hu, f, hf, rfl⟩ := c.mem_P_decomp hg
   have hu2 : u * u = 1 := by simpa [pow_two] using c.hyp.natBlock.sq_eq_one_of_mem_blockU hu
   have huc : u * f = f * u := Subgroup.mem_centralizer_iff.1 hf.1.2 u hu
-  exact ⟨f, hf.2, mul_self_mul_eq hu2 huc⟩
+  exact ⟨f, hf.2, sq_mul_of_comm hu2 huc⟩
 
 theorem sq_eq_of_mem_Px (c : CexCtx L M n T T' x) {g : G} (hg : g ∈ cj x⁻¹ (cexP L T)) :
     ∃ f ∈ cexP L T, g * g = f * f := by
   obtain ⟨u, hu, f, hf, rfl⟩ := c.mem_Px_decomp hg
-  have hu' : x * u * x⁻¹ ∈ blockU L := by simpa using (cjx_mem _ _ _).1 hu
-  have hf' : x * f * x⁻¹ ∈ cexP L T := by simpa using (cjx_mem _ _ _).1 hf.2
+  have hu' : x * u * x⁻¹ ∈ blockU L := by simpa using (mem_cj_iff _ _ _).1 hu
+  have hf' : x * f * x⁻¹ ∈ cexP L T := by simpa using (mem_cj_iff _ _ _).1 hf.2
   have hu2 : u * u = 1 := mul_self_of_conj (x := x) (by
     simpa [pow_two] using c.hyp.natBlock.sq_eq_one_of_mem_blockU hu')
   have huc : u * f = f * u :=
     comm_of_conj_comm (Subgroup.mem_centralizer_iff.1 hf'.2 _ hu')
-  exact ⟨f, hf.1, mul_self_mul_eq hu2 huc⟩
+  exact ⟨f, hf.1, sq_mul_of_comm hu2 huc⟩
 
 theorem sqClosure_eq (c : CexCtx L M n T T' x) :
     sqClosure (cexP L T) = sqClosure (cj x⁻¹ (cexP L T)) :=
@@ -176,7 +164,7 @@ theorem elem_P (c : CexCtx L M n T T' x) : CFSG.Open.IsElemAbelian 2 (cexP L T) 
   have hsq : ∀ g ∈ cexP L T, g * g = 1 := fun g hg => by
     have := sq_mem_sqClosure hg
     rwa [hbot, Subgroup.mem_bot] at this
-  refine isElemAbelian_of_forall' (fun a ha b hb => ?_)
+  refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun a ha b hb => ?_)
     (fun a ha => by rw [pow_two]; exact hsq a ha)
   have ha1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
   have hb1 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
@@ -205,7 +193,7 @@ theorem Px_not_le_centralizer (c : CexCtx L M n T T' x) :
   intro h
   have h1 : cj x⁻¹ (cexP L T) ≤ cexP L T := le_inf (c.Px_le.trans c.le) h
   have h2 : cj x⁻¹ (cexP L T) = cexP L T :=
-    Subgroup.eq_of_le_of_card_ge h1 (cjx_card x⁻¹ _).ge
+    Subgroup.eq_of_le_of_card_ge h1 (cj_card x⁻¹ _).ge
   exact c.P_ne_Px h2.symm
 
 theorem hyp45_Px (c : CexCtx L M n T T' x) : Hyp45 L (L ⊔ T') T' (cj x⁻¹ (cexP L T)) n :=
@@ -245,9 +233,9 @@ theorem jStructure (c : CexCtx L M n T T' x) :
   conj_V₂ := fun j hj y hy => by
     have hjT' : j ∈ T' := sup_le c.P_le c.Px_le hj
     exact (Subgroup.mem_normalizer_iff.1 (c.le_normalizer_Px hjT') y).1 hy
-  abelian_V := fun a ha b hb => isElemAbelian_comm' c.elem_P ha hb
+  abelian_V := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm c.elem_P ha hb
   sq_V := fun a ha => by simpa [pow_two] using c.elem_P.2 a ha
-  abelian_V₂ := fun a ha b hb => isElemAbelian_comm' (cjx_isElemAbelian c.elem_P x⁻¹) ha hb
+  abelian_V₂ := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm (cjx_isElemAbelian c.elem_P x⁻¹) ha hb
   sq_V₂ := fun a ha => by simpa [pow_two] using (cjx_isElemAbelian c.elem_P x⁻¹).2 a ha
   index_V := c.relIndex_P
   index_V₂ := c.relIndex_Px
@@ -279,8 +267,8 @@ theorem endData (c : CexCtx L M n T T' x) : EndData L M n T T' x where
     rw [← c.sylow_eq_sup]
     have hsubn : L ⊔ T' ≤ Subgroup.normalizer ((L ⊔ cexP L T : Subgroup G) : Set G) := by
       intro h hh
-      rw [mem_normalizer_iff_cj, cjx_sup, mem_normalizer_iff_cj.1 (c.H_le_normalizer hh),
-        mem_normalizer_iff_cj.1 (c.H_le_normalizer_P hh)]
+      rw [EndSwap.mem_normalizer_iff_cj, cj_sup, EndSwap.mem_normalizer_iff_cj.1 (c.H_le_normalizer hh),
+        EndSwap.mem_normalizer_iff_cj.1 (c.H_le_normalizer_P hh)]
     exact c.sylow_H.inf_of_le_normalizer (sup_le_sup_left c.P_le L) hsubn
 
 end CexCtx

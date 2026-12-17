@@ -62,8 +62,8 @@ theorem exists_properFixedComponent_quotient {K : Type} [Group K] [Finite K]
   have hCA : C ≤ fixedSubgroup σ' := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hy
-    rw [CFSG.LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
-    rw [← hcomm x, CFSG.LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff.mp hx]
+    rw [CatFC.nfdc_mem_fixedSubgroup]
+    rw [← hcomm x, CatFC.nfdc_mem_fixedSubgroup.mp hx]
   have hX2 : HarrisLit.IsTwoComponentIn X (fixedSubgroup σ) :=
     (HarrisLit.isTwoComponentIn_iff hXF).mpr hX
   have hXsub : (X.subgroupOf (fixedSubgroup σ)).IsSubnormal := hX2.2.1

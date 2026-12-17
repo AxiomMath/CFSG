@@ -146,7 +146,7 @@ private theorem qTwoLMFrameB_rho_eq_one [Finite G] (F : QTwoFrame m V VT Bs L x)
     have hord := F.hord
     rw [h] at hord
     simp at hord
-  have h3 := CFSG.StandardType.E6Dep.ZL.ggAut_eq_one_or_isTransvection F.hx hx1 F.elemAb
+  have h3 := E6QTwo.aut_eq_one_or_isTransvection F.hx hx1 F.elemAb
     (hfix (a : MulAut ↥Bs) a.2) hψ
   rcases h3 with h1 | htr
   · exact Subtype.ext h1

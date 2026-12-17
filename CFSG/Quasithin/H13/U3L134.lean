@@ -62,7 +62,7 @@ theorem stmt13_3_4_of
   have hTsyl : IsSylowTwoOf T (L ⊔ T) := ⟨le_sup_right, hloc.1, hloc.2.2.1⟩
   have hsyl : IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTL)
-  have hOT : pCoreOf 2 L ≤ T := (A6.pCoreOf_le_pCoreOf_sup hTL).trans
+  have hOT : pCoreOf 2 L ≤ T := (pCoreOf_le_pCoreOf_sup_of_le hTL).trans
     (F7.isSylowTwoOf_pCoreOf_le (A5.isSylowTwoOf_of_le hH.sylow le_sup_right))
   have h3 : ∀ X : Subgroup G, T ≤ X → X < L ⊔ T → A6.IsTwoThreeGroup X := fun X hTX hX =>
     isTwoThreeGroup_of_overgroup hH.sylow.1 hTL hsyl hOT (sylOvergroupProp_of_qt13Five hQ) hTX hX
@@ -79,7 +79,7 @@ theorem stmt13_3_4_of
       obtain ⟨R⟩ := A5.stmt13_3_2_three_A5_of h1332 G T L hH L hH.faithful hK5 V hV
       have hV2 : IsPGroup 2 V := hH.sylow.1.to_le hVT
       have hNL : normalizer (V : Set G) ≤ normalizer (L : Set G) := by
-        obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+        obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
           (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (normalizer (V : Set G)))
         have := uniqueM.2 M' ⟨hM', (sup_le hLV hTV).trans hM'le⟩
         exact this ▸ hM'le

@@ -374,7 +374,7 @@ private def A9GN2 : List (Nat × Nat) := [(31376584, 31376584), (25608080, 23787
 theorem sign_fp_of (l : List (Fin 8)) (hl : l.Nodup) (hn : 2 ≤ l.length) :
     Equiv.Perm.sign (List.formPerm l) = -(-1) ^ l.length := by
   rw [(List.isCycle_formPerm hl hn).sign,
-    List.support_formPerm_of_nodup l hl (fun x h => by rw [h] at hn; simp at hn),
+    List.supportFinset_formPerm_of_nodup l hl (fun x h => by rw [h] at hn; simp at hn),
     List.toFinset_card_of_nodup hl]
 
 theorem sign_fp' (l : List (Fin 8)) (h : l.Nodup ∧ 2 ≤ l.length) :

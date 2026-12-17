@@ -9,9 +9,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem natCard_Z (n : ℕ) [NeZero n] : Nat.card (Z n) = n := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Z n ≃ ZMod n), Nat.card_zmod]
-
 theorem card_of_isShapeZ2TimesA5 {X : Type*} [Group X] (h : IsShapeZ2TimesA5 X) :
     Nat.card X = 120 := by
   obtain ⟨e⟩ := h

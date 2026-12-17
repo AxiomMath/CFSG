@@ -25,12 +25,6 @@ theorem apply_of_mem_tildeVBot {K : Subgroup (GLV V)} {k : GLV V} (hk : k ∈ K)
     (ht : t ∈ tildeVBot K) : k t = t :=
   ht.1 k hk
 
-theorem add_self_V (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem sub_eq_add_V (u v : V) : u - v = u + v := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (add_self_V v)]
-
 theorem mem_tildeVBot_of_fixed {K : Subgroup (GLV V)} (hperf : ⁅K, K⁆ = K) {w : V}
     (hw : w ∈ commSpace K ⊤) (hfix : ∀ k ∈ K, k w - w ∈ tildeVBot K) : w ∈ tildeVBot K := by
   set U : Submodule (ZMod 2) V := Submodule.span (ZMod 2) {w} ⊔ tildeVBot K with hU
@@ -54,7 +48,7 @@ theorem mem_tildeVBot_of_fixed {K : Subgroup (GLV V)} (hperf : ⁅K, K⁆ = K) {
       abel
     rw [e]
     exact (fixedSpace K).smul_mem c (hfix k hk).1
-  have htriv := trivial_of_commSpace_le_fixedSpace_of_perfect hperf hUinv hcomm
+  have htriv := trivial_of_commSpace_le_fixedSpace hperf hUinv hcomm
   exact ⟨fun k hk => htriv k hk w hwU, hw⟩
 
 end Module
@@ -108,8 +102,8 @@ theorem commutator_altOn {S : Finset (Fin N)} (hS : 5 ≤ S.card) :
       fixingSubgroup (Perm (Fin N)) ((S : Set (Fin N))ᶜ) := by
     ext g
     rw [Perm.mem_range_ofSubtype_iff, mem_fixingSubgroup_compl_iff_movedBy_subset]
-    refine ⟨fun h x hx => h (mem_support.2 hx), fun h x hx => h ?_⟩
-    simpa using mem_support.1 hx
+    refine ⟨fun h x hx => h (mem_supportFinset_iff.2 hx), fun h x hx => h ?_⟩
+    simpa using mem_supportFinset_iff.1 hx
   have hmap : (alternatingGroup ↥S).map (Perm.ofSubtype : Perm ↥S →* Perm (Fin N)) =
       altOn (S : Set (Fin N)) := by
     rw [alternatingGroup.map_ofSubtype, hrange, altOn, inf_comm]

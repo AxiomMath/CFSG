@@ -32,18 +32,10 @@ private theorem tag_T_of_markTag (lab : LargeEvenLabel) (h : markTag lab = .tria
   obtain ⟨t, r, n⟩ := lab
   cases t <;> simp only [markTag] at h <;> (try split_ifs at h) <;> simp_all
 
-private theorem lie_of_onLie' {P : TauCeti.LieTypeIndex → Prop} {i : TauCeti.CFSGIndex}
-    (h : onLie P i) : ∃ j : TauCeti.ValidLieTypeIndex, i = .lie j ∧ P j.1 := by
-  rcases i with _ | _ | j | _
-  · exact h.elim
-  · exact h.elim
-  · exact ⟨j, rfl, h⟩
-  · exact h.elim
-
 private theorem index_T {i : TauCeti.CFSGIndex}
     (h : onLie (fun | .trialityD4 _ => True | _ => False) i) : ∃ (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid), i = .lie ⟨.trialityD4 q, hv⟩ := by
-  obtain ⟨j, rfl, hj⟩ := lie_of_onLie' h
+  obtain ⟨j, rfl, hj⟩ := tri_lie_of_onLie h
   obtain ⟨d, hv⟩ := j
   split at hj
   next q heq => subst heq; exact ⟨q, hv, rfl⟩
@@ -159,7 +151,7 @@ theorem tag_triD4_of_isTD4 {lab : LargeEvenLabel} {R S : Type} [Group R] [Group 
       Or.inr (Or.inl ⟨rfl, by simp [CFSG.Blueprint.chevalleyExceptionalTags],
         ⟨Nat.prime_two, q.exponent_pos, rfl⟩,
         CFSG.StandardType.ChevTwo.twistedChevalleyModel_of_bridge hB.trialityD4 q hv hp2 eS⟩)
-    have hR3 : LieModel R .trialityD4 0 2 q.exponent := lieModel_of_mulEquiv' e hS3
+    have hR3 : LieModel R .trialityD4 0 2 q.exponent := LieModel.of_mulEquiv e hS3
     have hcR3 : Nat.card R = ordTrialityD4 (2 ^ q.exponent) :=
       CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hR3
     have hprof := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordTrialityD4' q.exponent_pos
@@ -180,14 +172,14 @@ theorem tag_triD4_of_isTD4 {lab : LargeEvenLabel} {R S : Type} [Group R] [Group 
     have hY := lieModel_of_markedModel (markChar_eq_two_of_ne hb hg) hM
     have hc1 := CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hY
     exact tag_T_of_markTag lab (evenLieOrder_eq_ordTrialityD4
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hY) q.exponent_pos
+      (LieModel.admissible hY) q.exponent_pos
       (hc1.symm.trans hcR3))
   · exfalso
     obtain ⟨hodd, hbig⟩ := tri_odd_data hv hp2 eS
     have hbigR : 3 ^ 20 ≤ Nat.card R := by rwa [Nat.card_congr e.toEquiv] at hbig
     have hadm := CFSG.Blueprint.LieModel.admissible hodd
     have hoddR : OddLieType R :=
-      ⟨.trialityD4, 0, q.p, q.exponent, q.prime_p, hp2, hadm, lieModel_of_mulEquiv' e hodd⟩
+      ⟨.trialityD4, 0, q.p, q.exponent, q.prime_p, hp2, hadm, LieModel.of_mulEquiv e hodd⟩
     by_cases hb : lab.tag = .B2der
     · have := ggMarkedModel_card_b2der hb hM
       norm_num at hbigR

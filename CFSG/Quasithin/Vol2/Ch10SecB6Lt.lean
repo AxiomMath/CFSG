@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch10SecABasicL0
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -54,9 +55,9 @@ theorem modO2Image_ne {H S X K : Subgroup G} (hS : IsSylowTwoOf S H) (hX : X ∈
     rw [hk']
     exact (X ⊔ S).mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hOS)
   have hsubK : IsSubnormal X K :=
-    A4.subnormal_of_le_of_le (subnormal_of_mem_cComp (show X ∈ cComp (X ⊔ S) from hX))
+    A3.subnormal_of_le_of_le (subnormal_of_mem_cComp (show X ∈ cComp (X ⊔ S) from hX))
       hXK.le hKXS
-  have hsubH : IsSubnormal X H := A4.subnormal_trans hsubK (subnormal_of_mem_cComp hKc)
+  have hsubH : IsSubnormal X H := IsSubnormal.trans hsubK (subnormal_of_mem_cComp hKc)
   have hX0 : X ≠ ⊥ := ne_bot_of_mem_cComp (show X ∈ cComp (X ⊔ S) from hX)
   have hXp : ⁅X, X⁆ = X := perfect_of_mem_cComp (show X ∈ cComp (X ⊔ S) from hX)
   exact not_subnormal_of_mem_cComp hKc hXK hX0 hXp hsubH

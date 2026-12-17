@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81Tools
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81U43Data
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemU43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.U43.Final
+import Certificates.Kernel.U43C.Glue
 
 public section
 
@@ -199,7 +204,7 @@ theorem card_centralizer_Q_le {a b : ℕ} (ha : a < 3) (hb : b < 3) (hab : ¬ (a
     have := Nat.card_le_card_of_injective f hf
     rwa [Nat.card_prod, Nat.card_fin] at this
   have hle : Nat.card (d.R ⊓ Subgroup.centralizer ({d.Q a b} : Set SUg) : Subgroup SUg) *
-      Nat.card N ≤ Nat.card d.R := card_mul_card_le inf_le_left hNR hCN
+      Nat.card N ≤ Nat.card d.R := card_mul_le_of_inf_eq_bot inf_le_left hNR hCN
   rw [d.card_R] at hle
   by_contra hgt
   push Not at hgt
@@ -326,7 +331,7 @@ theorem card_center_le (hsyl : uSylCheck = true) :
   have hCR : C ≤ d.R := by
     rw [hC]
     exact inf_le_left.trans inf_le_left
-  have hle : Nat.card C * Nat.card N ≤ Nat.card d.R := card_mul_card_le hCR hNR hCN
+  have hle : Nat.card C * Nat.card N ≤ Nat.card d.R := card_mul_le_of_inf_eq_bot hCR hNR hCN
   rw [d.card_R] at hle
   have hC3 : Nat.card C ≤ 3 := by
     by_contra hgt
@@ -343,7 +348,7 @@ theorem eq_R_of_le (hsyl : uSylCheck = true) {B : Subgroup SUg} (hBS : B ≤ syl
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [d.card_R]; exact h81)
 
 theorem t_mem_normalizer : d.t ∈ Subgroup.normalizer (d.R : Set SUg) := by
-  refine mem_normalizer_closure_of_conj_mem ?_
+  refine mem_normalizer_closure ?_
   have key : ∀ k < 4, d.t * d.x k * d.t⁻¹ ∈ d.R := by
     intro k hk
     have h := toMat_conj_eq d.ht (d.hx k hk) (img_check k hk)
@@ -539,6 +544,6 @@ noncomputable def data (hsyl : uSylCheck = true) (hrt : uRtCheck = true) : Data 
 theorem e81InvAt_of_mulEquiv_u43
     {X : Type*} [Group X] (φ : X ≃* CFSG.Assembly.RankThreeEven.projSU 4 3 1) : E81InvAt X :=
   e81InvAt_of_mulEquiv (φ.trans projSUEquivUX)
-    ((data uSylCheck_true (uClassCheck_parts uClassCheck_true).1).e81InvAt_UX uSylCheck_true)
+    ((data KC.U43.uSylCheck_kc (uClassCheck_parts KC.U43C.uClassCheck_kc).1).e81InvAt_UX KC.U43.uSylCheck_kc)
 
 end CFSG.RankThree.PartTwo.Sec6.Res611Res4.U43

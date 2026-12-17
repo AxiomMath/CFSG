@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4End
 public import CFSG.Quasithin.Background.KnownMultTypes
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -14,10 +17,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint L436
 open scoped IsMulCommutative commutatorElement
 
 namespace L436
-
-theorem pow_val_add_of_pow_eq_one {M : Type*} [Monoid M] {p : ℕ} [NeZero p] {g : M}
-    (hg : g ^ p = 1) (a b : ZMod p) : g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hg, pow_add]
 
 theorem three_le_pRank_of_commute {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {x y c : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hc : c ^ p = 1) (hxy : x * y = y * x)
@@ -97,17 +96,6 @@ theorem conj_mem_sSup {𝓢 : Set (Subgroup Ω)} {g : Ω}
       exact h D hD d hd
   have := hle hx
   simpa [MulAut.conj_apply] using this
-
-theorem sSup_eq_sup_sSup_diff {𝓛 : Set (Subgroup Ω)} {A : Subgroup Ω} (hA : A ∈ 𝓛) :
-    sSup 𝓛 = A ⊔ sSup (𝓛 \ {A}) := by
-  have e : 𝓛 = insert A (𝓛 \ {A}) := by
-    ext B
-    by_cases h : B = A
-    · subst h
-      simp [hA]
-    · simp [h]
-  calc sSup 𝓛 = sSup (insert A (𝓛 \ {A})) := by rw [← e]
-    _ = A ⊔ sSup (𝓛 \ {A}) := sSup_insert
 
 variable {𝓛 : Set (Subgroup Ω)}
   (hcomm : ∀ A ∈ 𝓛, ∀ B ∈ 𝓛, A ≠ B → ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
@@ -399,7 +387,7 @@ theorem exists_le_of_commuting {𝓛 : Set (Subgroup Ω)}
       (A.map (MulAut.conj y).toMonoidHom = A → y * t = t * y) := by
     intro A hA hmvA
     obtain ⟨t, htA, hto, htj, hty⟩ := exists_t (sSup_diff_le_centralizer hcomm hA)
-      (hKL.trans (sSup_eq_sup_sSup_diff hA).le) (hKL.trans (sSup_le_normalizer_sSup_diff hcomm A))
+      (hKL.trans (sSup_eq_sup_diff hA).le) (hKL.trans (sSup_le_normalizer_sSup_diff hcomm A))
       (hKB1 A hA hmvA) (hO2 A hA) hKp hn hF eK haK
     refine ⟨t, htA, hto.trans hao, fun j hj => hao ▸ orderOf_dvd_of_pow_eq_one (htj j hj),
       fun hyA => hty y ?_ ?_ hyK⟩
@@ -600,7 +588,7 @@ theorem exists_le_of_commuting {𝓛 : Set (Subgroup Ω)}
     have hdec : ∀ k ∈ K, ∃ x ∈ A₀, ∃ b ∈ B₀, x * b = k := by
       intro k hk
       have h1 : k ∈ ((A₀ ⊔ B₀ : Subgroup Ω) : Set Ω) := by
-        rw [← sSup_eq_sup_sSup_diff hA₀]
+        rw [← sSup_eq_sup_diff hA₀]
         exact hKL hk
       rw [Subgroup.coe_mul_of_left_le_normalizer_right A₀ B₀ hAN] at h1
       obtain ⟨x, hx, b, hb, hxb⟩ := h1
@@ -649,7 +637,7 @@ theorem pCoreOf_GZ_le_centralizer_Z :
   intro z hz
   have hzQ : z ∈ sp4Q₁ K (H ⊓ M ⊓ K) (T ⊓ H ⊓ K) (v432 T M L) :=
     (s.concl.Q₁_cent.symm.le.trans inf_le_left) hz
-  have hzC := A4.omegaOneCenterOf_le_centerOf _ (s.star.2 (s.star.1 hzQ))
+  have hzC := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (s.star.2 (s.star.1 hzQ))
   exact (Subgroup.mem_centralizer_iff.mp hzC.2 x hx).symm
 
 theorem exists_KZ (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
@@ -668,8 +656,8 @@ theorem exists_KZ (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
   have hyp := s.sk.base.hyp
   have hH₀GZ : H₀ ≤ GZ := Subgroup.centralizer_le_normalizer _
   have hGZH₀ : GZ ≤ Subgroup.normalizer (H₀ : Set G) := fun g hg =>
-    A4.mem_normalizer_centralizer hg
-  have hZab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := mul_comm_of_exp_two s.concl.V_sq
+    RankThree.GF2n.mem_normalizer_centralizer hg
+  have hZab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := sq_eq_one_comm s.concl.V_sq
   have hZH₀' : Z ≤ H₀ := fun z hz => Subgroup.mem_centralizer_iff.mpr fun w hw =>
     hZab w (s.Z_le_V hw) z (s.Z_le_V hz)
   have hZ2 : IsPGroup 2 Z := (pCoreOf_isPGroup 2 GZ).to_le s.Z_le_pCoreOf
@@ -812,7 +800,7 @@ theorem exists_KZ (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
     refine ⟨L₁.map (MulAut.conj y).toMonoidHom, ?_, ?_⟩
     · have h1 := cComp_map_mulEquiv (MulAut.conj y) hL₁
       have h2 : H₀.map (MulAut.conj y).toMonoidHom = H₀ :=
-        A38.map_conj_eq_iff.mpr (hGZH₀ hyN)
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hGZH₀ hyN)
       rwa [h2] at h1
     · ext w
       constructor

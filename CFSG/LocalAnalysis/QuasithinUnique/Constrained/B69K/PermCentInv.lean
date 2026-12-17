@@ -41,6 +41,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -87,7 +88,7 @@ lemma fpf_involution_iff_cycleType {k : ℕ} (σ : Perm (Fin (2 * k))) :
     have hsum : σ.cycleType.sum = 2 * k := by
       rw [h]
       simp [Multiset.sum_replicate, mul_comm]
-    have hsupp : σ.support = Finset.univ := by
+    have hsupp : σ.supportFinset = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [← Equiv.Perm.sum_cycleType, hsum, Fintype.card_fin]
     refine ⟨?_, fun x => ?_⟩
@@ -99,13 +100,13 @@ lemma fpf_involution_iff_cycleType {k : ℕ} (σ : Perm (Fin (2 * k))) :
         exact dvd_of_eq (Multiset.eq_of_mem_replicate hb)
       rw [← sq]
       exact orderOf_dvd_iff_pow_eq_one.mp hord
-    · have hx : x ∈ σ.support := by
+    · have hx : x ∈ σ.supportFinset := by
         rw [hsupp]
         exact Finset.mem_univ x
-      exact Equiv.Perm.mem_support.mp hx
+      exact Equiv.Perm.mem_supportFinset_iff.mp hx
   · rintro ⟨hinv, hfix⟩
-    have hsupp : σ.support = Finset.univ :=
-      Finset.eq_univ_iff_forall.mpr fun x => Equiv.Perm.mem_support.mpr (hfix x)
+    have hsupp : σ.supportFinset = Finset.univ :=
+      Finset.eq_univ_iff_forall.mpr fun x => Equiv.Perm.mem_supportFinset_iff.mpr (hfix x)
     have hsum : σ.cycleType.sum = 2 * k := by
       rw [Equiv.Perm.sum_cycleType, hsupp, Finset.card_univ, Fintype.card_fin]
     have hsq : σ ^ 2 = 1 := by

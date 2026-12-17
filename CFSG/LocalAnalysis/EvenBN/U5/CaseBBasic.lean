@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBInputs
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -26,7 +30,7 @@ theorem normalizer_le_normalizer_sup_closure (D N : Subgroup G) :
       (MulAut.conj y).toMonoidHom ≤
       D ⊔ closure {x | ∃ g ∈ normalizer (D : Set G), ∃ n ∈ N, x = g * n * g⁻¹} := by
     rw [Subgroup.map_sup, MonoidHom.map_closure]
-    refine sup_le_sup (map_conj_eq_of_mem_normalizer hy).le (closure_mono ?_)
+    refine sup_le_sup (map_conj_eq_of_mem_normalizer' hy).le (closure_mono ?_)
     rintro _ ⟨_, ⟨g, hg, n, hn, rfl⟩, rfl⟩
     refine ⟨y * g, mul_mem hy hg, n, hn, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -36,7 +40,7 @@ theorem normalizer_le_normalizer_sup_closure (D N : Subgroup G) :
 omit [Finite G] in
 theorem le_sup_closure (D N : Subgroup G) :
     N ≤ D ⊔ closure {x | ∃ g ∈ normalizer (D : Set G), ∃ n ∈ N, x = g * n * g⁻¹} :=
-  fun n hn => mem_sup_right (subset_closure ⟨1, one_mem _, n, hn, by group⟩)
+  fun n hn => Subgroup.mem_sup_right (subset_closure ⟨1, one_mem _, n, hn, by group⟩)
 
 omit [Finite G] in
 theorem sup_closure_le_normalizer {D N : Subgroup G} (hN : N ≤ normalizer (D : Set G)) :
@@ -52,21 +56,17 @@ namespace Data
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem B₆_eq_oTwo_caseB (d : Data G h) :
-    d.B₆ = oTwo (normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G)) :=
-  Common.pCore_map_eq_oTwo _
-
 theorem normalizer_le_normalizer_B₆ (d : Data G h) :
     normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G) ≤ normalizer (d.B₆ : Set G) := by
-  rw [B₆_eq_oTwo_caseB]
+  rw [B₆_eq_oTwo]
   exact le_normalizer_oTwo _
 
 theorem isPGroup_B₆_caseB (d : Data G h) : IsPGroup 2 d.B₆ := by
-  rw [B₆_eq_oTwo_caseB]
+  rw [B₆_eq_oTwo]
   exact isPGroup_oTwo _
 
 theorem Hyp.F_sup_B₃_le_B₆ (hd : d.Hyp) : d.F ⊔ d.B₃ ≤ d.B₆ := by
-  rw [B₆_eq_oTwo_caseB]
+  rw [B₆_eq_oTwo]
   refine le_oTwo le_normalizer (fun x hx => hx) ?_
   rw [← hd.B₅_eq_F_sup_B₃]
   exact d.isPGroup_B₅
@@ -74,7 +74,7 @@ theorem Hyp.F_sup_B₃_le_B₆ (hd : d.Hyp) : d.F ⊔ d.B₃ ≤ d.B₆ := by
 omit [Finite G] in
 theorem t_mem_normalizer_F_sup_B₃ (d : Data G h) :
     d.t ∈ normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G) :=
-  le_normalizer (mem_sup_right (mem_sup_left (mem_zpowers _)))
+  le_normalizer (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
 
 theorem mem_normalizer_zpowers_t {n : G} (hn : n ∈ centralizer ({d.t} : Set G)) :
     n ∈ normalizer ((zpowers d.t : Subgroup G) : Set G) := by
@@ -86,13 +86,7 @@ theorem mem_normalizer_zpowers_t {n : G} (hn : n ∈ centralizer ({d.t} : Set G)
   exact zpow_mem (mem_zpowers _) k
 
 theorem Hyp.N₁_le_normalizer_B₃ (hd : d.Hyp) : d.N₁ ≤ normalizer (d.B₃ : Set G) := fun _ hn =>
-  Common.mem_normalizer_sup (mem_normalizer_zpowers_t (hd.N₁_le hn).2) (d.N₁_le_normalizer_A₃ hn)
-
-theorem mem_normalizer_of_mem_centralizer' {H : Subgroup G} {g : G}
-    (hg : g ∈ centralizer (H : Set G)) : g ∈ normalizer (H : Set G) :=
-  mem_normalizer_fintype fun x hx => by
-    rw [← mem_centralizer_iff.1 hg x hx, mul_inv_cancel_right]
-    exact hx
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_zpowers_t (hd.N₁_le hn).2) (d.N₁_le_normalizer_A₃ hn)
 
 theorem t_mem_normalizer_B₆ (d : Data G h) : d.t ∈ normalizer (d.B₆ : Set G) :=
   d.normalizer_le_normalizer_B₆ d.t_mem_normalizer_F_sup_B₃
@@ -101,19 +95,19 @@ theorem mem_normalizer_D {g : G} (h₁ : g ∈ normalizer (d.B₆ : Set G))
     (h₂ : g ∈ normalizer (d.I₁ : Set G)) : g ∈ normalizer (d.D : Set G) := by
   refine mem_normalizer_fintype fun x hx => ?_
   have : g * x * g⁻¹ ∈ (⁅d.B₆, d.I₁⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-  rwa [map_commutator, map_conj_eq_of_mem_normalizer h₁, map_conj_eq_of_mem_normalizer h₂] at this
+  rwa [map_commutator, map_conj_eq_of_mem_normalizer' h₁, map_conj_eq_of_mem_normalizer' h₂] at this
 
 theorem Hyp.t_mem_normalizer_D (hd : d.Hyp) : d.t ∈ normalizer (d.D : Set G) :=
   mem_normalizer_D d.t_mem_normalizer_B₆
-    (mem_normalizer_of_mem_centralizer' hd.t_mem_centralizer_I₁)
+    (mem_normalizer_of_mem_centralizer hd.t_mem_centralizer_I₁)
 
 theorem Hyp.N₁_le_normalizer_F_sup_B₃ (hd : d.Hyp) :
     d.N₁ ≤ normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G) := fun _ hn =>
-  Common.mem_normalizer_sup (d.N₁_le_normalizer_F hn) (hd.N₁_le_normalizer_B₃ hn)
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (d.N₁_le_normalizer_F hn) (hd.N₁_le_normalizer_B₃ hn)
 
 theorem Hyp.N₁_le_normalizer_D (hd : d.Hyp) : d.N₁ ≤ normalizer (d.D : Set G) := fun _ hn =>
   mem_normalizer_D (d.normalizer_le_normalizer_B₆ (hd.N₁_le_normalizer_F_sup_B₃ hn))
-    (mem_normalizer_of_mem_centralizer' (d.N₁_le_centralizer_I₁ hn))
+    (mem_normalizer_of_mem_centralizer (d.N₁_le_centralizer_I₁ hn))
 
 omit [Finite G] in
 theorem D_le_L₁ (d : Data G h) : d.D ≤ d.L₁ := le_sup_left
@@ -231,11 +225,6 @@ theorem CaseBHyp.nonempty_caseBData (hB : d.CaseBHyp) : Nonempty d.CaseBData := 
     k, hk, ψ, α, hdiag, hswap⟩⟩
 
 theorem Hyp.t_inv' (hd : d.Hyp) : d.t⁻¹ = d.t := inv_eq_of_mul_eq_one_right hd.t_mul_t
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centerIn (D : Subgroup G) :
-    normalizer (D : Set G) ≤ normalizer (CFSG.centerIn D : Set G) := fun _ hg =>
-  Common.mem_normalizer_inf hg (normalizer_le_normalizer_centralizer D hg)
 
 namespace CaseBHyp
 
@@ -373,7 +362,7 @@ theorem isSylowOf_S_M₁ : IsSylowOf 2 (c.S ⊓ d.M₁) d.M₁ :=
 
 theorem t_mem_normalizer_S : d.t ∈ normalizer (c.S : Set G) := by
   rw [c.S_eq hB]
-  exact Common.mem_normalizer_sup (hB.hyp.t_mem_normalizer_E_caseB hB.gms)
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hB.hyp.t_mem_normalizer_E_caseB hB.gms)
     hB.hyp.t_mem_normalizer_D
 
 end CaseBData
@@ -381,3 +370,16 @@ end CaseBData
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.U5.Data.s39a1_N₅_le_M₅ (d : Data G h) : d.N₅ ≤ d.M₅ := le_normalClosureIn (s39a1_N₅_le_centralizer_I₅ d)
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

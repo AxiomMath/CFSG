@@ -1,6 +1,13 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBA5Vertex
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,73 +21,6 @@ namespace DSBJZ2
 
 variable {G : Type} [Group G]
 
-theorem omega_le_of_inv {X K : Subgroup G} (h : ∀ x ∈ X, x ^ 2 = 1 → x ∈ K) :
-    dsOmega1 X ≤ K := by
-  unfold dsOmega1
-  exact (Subgroup.closure_le K).2 fun _ hx => h _ hx.1 hx.2
-
-theorem mem_omega_of {X : Subgroup G} {x : G} (hx : x ∈ X) (hx2 : x ^ 2 = 1) :
-    x ∈ dsOmega1 X := by
-  unfold dsOmega1
-  exact Subgroup.subset_closure ⟨hx, hx2⟩
-
-theorem mem_centerOf_iff {X : Subgroup G} {x : G} :
-    x ∈ centerOf X ↔ x ∈ X ∧ ∀ y ∈ X, y * x = x * y := by
-  simp only [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-
-theorem centerOf_le (X : Subgroup G) : centerOf X ≤ X :=
-  fun _ hx => (mem_centerOf_iff.mp hx).1
-
-theorem omega_centerOf_le (X : Subgroup G) : dsOmega1 (centerOf X) ≤ centerOf X :=
-  omega_le_of_inv fun _ hx _ => hx
-
-theorem le_normalizer_of_conj {H X : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : H ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) (g * x * g⁻¹) hx
-  simpa [mul_assoc] using this
-
-theorem comm_sup {A B : Subgroup G} {x : G} (hA : ∀ a ∈ A, a * x = x * a)
-    (hB : ∀ b ∈ B, b * x = x * b) : ∀ s ∈ A ⊔ B, s * x = x * s := by
-  have hC : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      subst hh
-      exact (hA a ha).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      subst hh
-      exact (hB b hb).symm
-  intro s hs
-  exact ((Subgroup.mem_centralizer_iff.mp (hC hs)) x rfl).symm
-
-theorem isPGroup_two_of_sq {X : Subgroup G} (h : ∀ x ∈ X, x ^ 2 = 1) : IsPGroup 2 X := by
-  intro x
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa using h x x.2
-
-theorem dsConjClosure_le' {Y X K : Subgroup G} (h : ∀ y ∈ Y, ∀ z ∈ X, y * z * y⁻¹ ∈ K) :
-    dsConjClosure Y X ≤ K := by
-  unfold dsConjClosure
-  refine iSup₂_le fun y hy => ?_
-  rintro _ ⟨z, hz, rfl⟩
-  exact h y hy z hz
-
-theorem conj_mem_dsConjClosure {Y X : Subgroup G} {y z : G} (hy : y ∈ Y) (hz : z ∈ X) :
-    y * z * y⁻¹ ∈ dsConjClosure Y X := by
-  have hmem : y * z * y⁻¹ ∈ X.map (MulAut.conj y).toMonoidHom :=
-    Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
-  have hle : X.map (MulAut.conj y).toMonoidHom ≤ dsConjClosure Y X :=
-    le_iSup₂ (f := fun w (_ : w ∈ Y) => X.map (MulAut.conj w).toMonoidHom) y hy
-  exact hle hmem
-
 theorem comm_of_cJ {L1 S : Subgroup G} (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) {z : G}
     (hz : z ∈ dsZi L1 S) : ∀ l ∈ L1, l * z = z * l := by
   intro l hl
@@ -90,33 +30,8 @@ theorem comm_of_cJ {L1 S : Subgroup G} (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) {z : G}
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
   exact hc.symm
 
-theorem le_normalizer_bot (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) :=
-  le_normalizer_of_conj fun g _ x hx => by
-    rw [Subgroup.mem_bot] at hx ⊢
-    simp [hx]
-
-theorem s3_comm_inv : ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 → b ^ 3 = 1 → b ≠ 1 →
-    a * b * a⁻¹ * b = 1 := by decide
-
 theorem s3_decomp : ∀ a b x : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 → b ^ 3 = 1 → b ≠ 1 →
     ∃ i < 3, ∃ j < 2, x = b ^ i * a ^ j := by decide
-
-theorem s3_pow_six : ∀ x : Equiv.Perm (Fin 3), x ^ 6 = 1 := by decide
-
-theorem s3_gcd_six_dvd (n : ℕ) : Nat.gcd 6 (2 ^ n) ∣ 2 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (Nat.gcd_dvd_right 6 (2 ^ n))
-  have h6 : 2 ^ j ∣ 6 := by rw [← hj]; exact Nat.gcd_dvd_left 6 (2 ^ n)
-  rw [hj]
-  rcases Nat.lt_or_ge j 2 with hlt | hge
-  · simpa using pow_dvd_pow 2 (show j ≤ 1 by omega)
-  · exact absurd (dvd_trans (pow_dvd_pow 2 hge) h6) (by norm_num)
-
-theorem s3_sq_of_pow_two {x : Equiv.Perm (Fin 3)} {n : ℕ} (h : x ^ 2 ^ n = 1) : x ^ 2 = 1 := by
-  obtain ⟨c, hc⟩ := s3_gcd_six_dvd n
-  have hg : x ^ Nat.gcd 6 (2 ^ n) = 1 := pow_gcd_eq_one.mpr ⟨s3_pow_six x, h⟩
-  calc x ^ 2 = x ^ (Nat.gcd 6 (2 ^ n) * c) := by rw [← hc]
-    _ = 1 := by rw [pow_mul, hg, one_pow]
 
 
 theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf LeafSylowS)
@@ -135,7 +50,7 @@ theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
   have hZi : dsZi L1 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot cJ
   have hZY' : dsZ S ≤ dsOmega1 (centerOf (dsQ L1 L2 S)) := hZZi.trans hZY
   have hY1Q : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ dsQ L1 L2 S :=
-    (omega_centerOf_le _).trans (centerOf_le _)
+    (oi_omega_le_centerOf _).trans (dsa2_centerOf_le _)
   have hQP : dsQ L1 L2 S ≤ L1 ⊔ bigB L1 L2 S := CFSG.LieType.BorelTits.pCoreOf_le 2 _
   have hY1P : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ L1 ⊔ bigB L1 L2 S := hY1Q.trans hQP
   have hZQ : dsZ S ≤ dsQ L1 L2 S := hZY'.trans hY1Q
@@ -148,7 +63,7 @@ theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
       · rw [Subgroup.commutator_le]
         intro a ha b hb
         rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-        exact F7.isElemAbelian_comm hYel ha hb
+        exact StandardType.a8nr_comm_of_mem hYel ha hb
       · rw [Subgroup.mem_bot]
         exact hYel.2 e he
     have hcard : (⊥ : Subgroup G).relIndex (dsOmega1 (centerOf (dsQ L1 L2 S))) ≤ 16 := by
@@ -158,7 +73,7 @@ theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
         ⁅q, e⁆ ∈ (⊥ : Subgroup G) := by
       intro q hq e he
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (mem_centerOf_iff.mp (omega_centerOf_le _ he)).2 q hq
+      exact (AGLEmbedding.mem_centerOf_iff_commute.mp (oi_omega_le_centerOf _ he)).2 q hq
     have hnt : ∃ l ∈ L1, ∃ e ∈ dsOmega1 (centerOf (dsQ L1 L2 S)), ⁅l, e⁆ ∉ (⊥ : Subgroup G) :=
       ⟨l, hl, y, hy, fun h1 => hly (commutatorElement_eq_one_iff_mul_comm.mp
         (Subgroup.mem_bot.mp h1))⟩
@@ -195,19 +110,19 @@ theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
       exact hly ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hyC).2) l hl)
   have hY1Z : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ dsZ S := by
     refine omega_le_of_inv fun x hx hx2 => ?_
-    have hxQ : x ∈ dsQ L1 L2 S := centerOf_le _ hx
-    have key := comm_sup (A := S ⊓ L1) (B := dsQ L1 L2 S) (x := x)
+    have hxQ : x ∈ dsQ L1 L2 S := dsa2_centerOf_le _ hx
+    have key := commute_sup_of_commute (A := S ⊓ L1) (B := dsQ L1 L2 S) (c := x)
       (fun a ha => hY1comm a (Subgroup.mem_inf.mp ha).2 x (mem_omega_of hx hx2))
-      (fun b hb => (mem_centerOf_iff.mp hx).2 b hb)
+      (fun b hb => (AGLEmbedding.mem_centerOf_iff_commute.mp hx).2 b hb)
     rw [← hd5S] at key
-    exact mem_omega_of (mem_centerOf_iff.mpr ⟨hQS hxQ, key⟩) hx2
+    exact mem_omega_of (AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨hQS hxQ, key⟩) hx2
   have hZΦ : dsZ S ≤ dsFrattini (dsQ L1 L2 S) := by
     have hΦQ : dsFrattini (dsQ L1 L2 S) ≤ dsQ L1 L2 S := Subgroup.map_subtype_le _
     have hZN : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (dsZ S : Set G) := by
       have := hPZ
       rw [hZi] at this
       exact this
-    have hPX := F1.le_normalizer_sup hchief.norm_K hZN
+    have hPX := A1a.le_normalizer_sup hchief.norm_K hZN
     have hXQ : dsFrattini (dsQ L1 L2 S) ⊔ dsZ S ≤ dsQ L1 L2 S := sup_le hΦQ hZQ
     rcases hchief.irred _ le_sup_left hXQ hPX with hXΦ | hXQ1
     · exact (le_sup_right : dsZ S ≤ dsFrattini (dsQ L1 L2 S) ⊔ dsZ S).trans hXΦ.le
@@ -246,16 +161,6 @@ theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
   exact ⟨le_antisymm hY1Z hZY', hZΦ⟩
 
 
-theorem mem_pCoreOf_iff {L : Subgroup G} (g : ↥L) :
-    (g : G) ∈ pCoreOf 2 L ↔ g ∈ CFSG.Open.pCore 2 ↥L := by
-  constructor
-  · intro hg
-    obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.mp hg
-    have hyg' : y = g := Subtype.ext hyg
-    exact hyg' ▸ hy
-  · intro hg
-    exact Subgroup.mem_map_of_mem _ hg
-
 @[expose] noncomputable def s3Hom (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fin 3)) :
     ↥L →* Equiv.Perm (Fin 3) :=
   haveI : (CFSG.Open.pCore 2 ↥L).Normal := CFSG.LieType.BorelTits.pCore_normal 2
@@ -268,7 +173,7 @@ theorem s3Hom_eq_one_iff {L : Subgroup G} (e : oTwoQuot ↥L ≃* Equiv.Perm (Fi
     s3Hom L e g = 1 ↔ (g : G) ∈ pCoreOf 2 L := by
   have : (CFSG.Open.pCore 2 ↥L).Normal := CFSG.LieType.BorelTits.pCore_normal 2
   rw [s3Hom_apply, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
-  exact (mem_pCoreOf_iff g).symm
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 g).symm
 
 theorem not_mem_pCoreOf_of_orderOf [Finite G] {L : Subgroup G} {k : G} (_hk : k ∈ L)
     (hk3 : orderOf k = 3) : k ∉ pCoreOf 2 L := by
@@ -378,7 +283,7 @@ theorem exists_t [Finite4 G] (hSylowS : DSLeaf LeafSylowS) (hDSBS3Vertex : DSLea
     simpa using this
   obtain ⟨e⟩ := h.s3
   have hsq : s3Hom L2 e ⟨a, haL⟩ ^ 2 = 1 := by
-    apply s3_sq_of_pow_two (n := n)
+    apply perm3_sq_of_two_pow (k := n)
     rw [← map_pow, hApow, map_one]
   have hmem : s3Hom L2 e (⟨a, haL⟩ ^ 2) = 1 := by
     rw [map_pow]
@@ -403,20 +308,20 @@ theorem c_L2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLe
     intro f hf
     obtain ⟨hfY, hfC⟩ := Subgroup.mem_inf.mp hf
     have hfC' : ∀ g ∈ L2, g * f = f * g := fun g hg => Subgroup.mem_centralizer_iff.mp hfC g hg
-    have hfc2 : f ∈ centerOf (dsQ L2 L1 S) := omega_centerOf_le _ hfY
-    have hfS : f ∈ S := hQ2S (centerOf_le _ hfc2)
-    have key := comm_sup (A := S ⊓ L2) (B := dsQ L2 L1 S) (x := f)
+    have hfc2 : f ∈ centerOf (dsQ L2 L1 S) := oi_omega_le_centerOf _ hfY
+    have hfS : f ∈ S := hQ2S (dsa2_centerOf_le _ hfc2)
+    have key := commute_sup_of_commute (A := S ⊓ L2) (B := dsQ L2 L1 S) (c := f)
       (fun a ha => hfC' a (Subgroup.mem_inf.mp ha).2)
-      (fun b hb => (mem_centerOf_iff.mp hfc2).2 b hb)
+      (fun b hb => (AGLEmbedding.mem_centerOf_iff_commute.mp hfc2).2 b hb)
     rw [← hd3] at key
-    exact mem_omega_of (mem_centerOf_iff.mpr ⟨hfS, key⟩) (hY2el.2 f hfY)
+    exact mem_omega_of (AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨hfS, key⟩) (hY2el.2 f hfY)
   have hFbot : dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓ Subgroup.centralizer (L2 : Set G) = ⊥ := by
     have hFel : IsPGroup 2 (dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓ Subgroup.centralizer (L2 : Set G) :
         Subgroup G) :=
-      isPGroup_two_of_sq fun f hf => hY2el.2 f (Subgroup.mem_inf.mp hf).1
+      OddStandard.Solomon75.isPGroup_two_of_sq fun f hf => hY2el.2 f (Subgroup.mem_inf.mp hf).1
     have hFle : dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓ Subgroup.centralizer (L2 : Set G) ≤
         L1 ⊔ L2 ⊔ S := fun f hf =>
-      (le_sup_right : S ≤ L1 ⊔ L2 ⊔ S) (centerOf_le S (dsZ_le_center S (hFZ f hf)))
+      (le_sup_right : S ≤ L1 ⊔ L2 ⊔ S) (dsa2_centerOf_le S (dsZ_le_center S (hFZ f hf)))
     have h1 : L1 ≤ Subgroup.normalizer
         ((dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓ Subgroup.centralizer (L2 : Set G) : Subgroup G) :
           Set G) := by
@@ -442,7 +347,7 @@ theorem c_L2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLe
           Set G) := by
       refine le_normalizer_of_conj fun g hg f hf => ?_
       have hfZ := hFZ f hf
-      have hsf : g * f = f * g := (mem_centerOf_iff.mp (dsZ_le_center S hfZ)).2 g hg
+      have hsf : g * f = f * g := (AGLEmbedding.mem_centerOf_iff_commute.mp (dsZ_le_center S hfZ)).2 g hg
       have e1 : g * f * g⁻¹ = f := by rw [hsf, mul_inv_cancel_right]
       rw [e1]
       exact hf
@@ -484,7 +389,7 @@ theorem c_k [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLea
   have ht1 : t ∉ pCoreOf 2 L2 := fun h1 => htQ (hO2Q h1)
   have hu : t * k * t⁻¹ * k ∈ pCoreOf 2 L2 := s3_rel e htL hk ht1 ht2 hk3
   have hcenQ : ∀ q ∈ dsQ L2 L1 S, ∀ w ∈ dsOmega1 (centerOf (dsQ L2 L1 S)),
-      q * w = w * q := fun q hq w hw => (mem_centerOf_iff.mp (omega_centerOf_le _ hw)).2 q hq
+      q * w = w * q := fun q hq w hw => (AGLEmbedding.mem_centerOf_iff_commute.mp (oi_omega_le_centerOf _ hw)).2 q hq
   have hcenO : ∀ o ∈ pCoreOf 2 L2, ∀ w ∈ dsOmega1 (centerOf (dsQ L2 L1 S)),
       o * w = w * o := fun o ho w hw => hcenQ o (hO2Q ho) w hw
   have hwY : t * y * t⁻¹ ∈ dsOmega1 (centerOf (dsQ L2 L1 S)) :=
@@ -539,7 +444,7 @@ theorem c_k [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLea
         _ = y * (w * k) := by rw [hwk]
         _ = (y * w) * k := by group
     have htc : t * (y * w) * t⁻¹ = y * w := by
-      have hcomm' : w * y = y * w := F7.isElemAbelian_comm hY2el hwY hy
+      have hcomm' : w * y = y * w := StandardType.a8nr_comm_of_mem hY2el hwY hy
       calc t * (y * w) * t⁻¹ = (t * y * t⁻¹) * (t * w * t⁻¹) := by group
         _ = w * y := by rw [hwt, ← hw]
         _ = y * w := hcomm'
@@ -564,29 +469,29 @@ theorem j2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLeaf
   have hO2Q : pCoreOf 2 L2 ≤ dsQ L2 L1 S := F1.pCoreOf_le_pCoreOf_parabolic hyp2
   obtain ⟨hd3, -, -, -⟩ := dsbs3_vertex hDSBS3Vertex h
   have hY2Q : dsOmega1 (centerOf (dsQ L2 L1 S)) ≤ dsQ L2 L1 S :=
-    (omega_centerOf_le _).trans (centerOf_le _)
+    (oi_omega_le_centerOf _).trans (dsa2_centerOf_le _)
   have hZY : dsZ S ≤ dsOmega1 (centerOf (dsQ L2 L1 S)) := hZZ2.trans hZY2
   have hconjY : ∀ g ∈ L2, ∀ y ∈ dsOmega1 (centerOf (dsQ L2 L1 S)),
       g * y * g⁻¹ ∈ dsOmega1 (centerOf (dsQ L2 L1 S)) := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hP2Y ((le_sup_left : L2 ≤ L2 ⊔ bigB L2 L1 S) hg)) y).mp hy
   have hcenQ : ∀ q ∈ dsQ L2 L1 S, ∀ w ∈ dsOmega1 (centerOf (dsQ L2 L1 S)),
-      q * w = w * q := fun q hq w hw => (mem_centerOf_iff.mp (omega_centerOf_le _ hw)).2 q hq
+      q * w = w * q := fun q hq w hw => (AGLEmbedding.mem_centerOf_iff_commute.mp (oi_omega_le_centerOf _ hw)).2 q hq
   have hcen : dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓
       Subgroup.centralizer ((S ⊓ L2 : Subgroup G) : Set G) = dsZ S := by
     apply le_antisymm
     · intro x hx
       obtain ⟨hxY, hxC⟩ := Subgroup.mem_inf.mp hx
-      have hxc2 : x ∈ centerOf (dsQ L2 L1 S) := omega_centerOf_le _ hxY
-      have hxS : x ∈ S := hQ2S (centerOf_le _ hxc2)
-      have key := comm_sup (A := S ⊓ L2) (B := dsQ L2 L1 S) (x := x)
+      have hxc2 : x ∈ centerOf (dsQ L2 L1 S) := oi_omega_le_centerOf _ hxY
+      have hxS : x ∈ S := hQ2S (dsa2_centerOf_le _ hxc2)
+      have key := commute_sup_of_commute (A := S ⊓ L2) (B := dsQ L2 L1 S) (c := x)
         (fun a ha => (Subgroup.mem_centralizer_iff.mp hxC) a ha)
-        (fun b hb => (mem_centerOf_iff.mp hxc2).2 b hb)
+        (fun b hb => (AGLEmbedding.mem_centerOf_iff_commute.mp hxc2).2 b hb)
       rw [← hd3] at key
-      exact mem_omega_of (mem_centerOf_iff.mpr ⟨hxS, key⟩) (hY2el.2 x hxY)
+      exact mem_omega_of (AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨hxS, key⟩) (hY2el.2 x hxY)
     · intro z hz
       have hzc : z ∈ centerOf S := dsZ_le_center S hz
       refine Subgroup.mem_inf.mpr ⟨hZY hz, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-      exact (mem_centerOf_iff.mp hzc).2 a (Subgroup.mem_inf.mp ha).1
+      exact (AGLEmbedding.mem_centerOf_iff_commute.mp hzc).2 a (Subgroup.mem_inf.mp ha).1
   have hffall : ∀ k ∈ L2, orderOf k = 3 →
       FixFree ⊥ (dsOmega1 (centerOf (dsQ L2 L1 S))) k := by
     intro k hk hk3 y hy hc
@@ -598,7 +503,7 @@ theorem j2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLeaf
         Set G) := (le_sup_left : L2 ≤ L2 ⊔ bigB L2 L1 S).trans hP2Y
     have hc : ∀ q ∈ pCoreOf 2 L2, ∀ y ∈ dsOmega1 (centerOf (dsQ L2 L1 S)),
         ⁅q, y⁆ = 1 := fun q hq y hy =>
-      commutatorElement_eq_one_iff_mul_comm.mpr ((mem_centerOf_iff.mp (omega_centerOf_le _ hy)).2
+      commutatorElement_eq_one_iff_mul_comm.mpr ((AGLEmbedding.mem_centerOf_iff_commute.mp (oi_omega_le_centerOf _ hy)).2
         q (hO2Q hq))
     have hS3 := s3_module hS3Module ⟨e⟩ hY2el hLY hc hk hk3 (hffall k hk hk3) h.hyp.hyp.h2.sylow
     rw [hcen] at hS3
@@ -641,7 +546,7 @@ theorem j2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLeaf
       have htS' : t ∈ S := (Subgroup.mem_inf.mp htS).1
       have ht1 : t ∉ pCoreOf 2 L2 := fun h1 => htQ (hO2Q h1)
       have ht_comm : ∀ w ∈ dsZ S, t * w * t⁻¹ = w := fun w hw => by
-        have htw := (mem_centerOf_iff.mp (dsZ_le_center S hw)).2 t htS'
+        have htw := (AGLEmbedding.mem_centerOf_iff_commute.mp (dsZ_le_center S hw)).2 t htS'
         rw [htw]
         group
       have hu := s3_rel e htL hk ht1 ht2 hk3
@@ -717,7 +622,7 @@ theorem j2d [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure)
     rw [orderOf_inv]
     exact hd3
   have hK : dsConjClosure L2 (dsZ S) ≤ Subgroup.centralizer ({d} : Set G) := by
-    refine dsConjClosure_le' fun y hy z hz => ?_
+    refine zs_dsConjClosure_le fun y hy z hz => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
     rw [Set.mem_singleton_iff] at hg
@@ -732,7 +637,7 @@ theorem j2d [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure)
       rw [commutatorElement_def, inv_inv, inv_inv] at this
       exact this
     have hqz : (d⁻¹ * y⁻¹ * d * y) * z = z * (d⁻¹ * y⁻¹ * d * y) :=
-      (mem_centerOf_iff.mp (omega_centerOf_le _ hzY)).2 _ hq
+      (AGLEmbedding.mem_centerOf_iff_commute.mp (oi_omega_le_centerOf _ hzY)).2 _ hq
     have hc1 : (y⁻¹ * d * y) * z = z * (y⁻¹ * d * y) := by
       calc (y⁻¹ * d * y) * z = d * ((d⁻¹ * y⁻¹ * d * y) * z) := by group
         _ = d * (z * (d⁻¹ * y⁻¹ * d * y)) := by rw [hqz]
@@ -759,7 +664,7 @@ theorem j3 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
   obtain ⟨-, -, hZY2, -, -, hP2Z, -⟩ := zi_structure hZiStructure hZS2
   have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hSylowS hyp2).2.2
   have hY2Q : dsOmega1 (centerOf (dsQ L2 L1 S)) ≤ dsQ L2 L1 S :=
-    (omega_centerOf_le _).trans (centerOf_le _)
+    (oi_omega_le_centerOf _).trans (dsa2_centerOf_le _)
   have hZ2S : dsZi L2 S ≤ S := (hZY2.trans hY2Q).trans hQ2S
   have hA5 : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 hyp h.ns1
   have hT : IsSylowTwoOf (S ⊓ L1) L1 := h.hyp.hyp.h1.sylow
@@ -787,7 +692,7 @@ theorem j3 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf
     (hB1.trans le_sup_left).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   have hXN : borelOf L1 S ≤
       Subgroup.normalizer (((S ⊓ L1) ⊓ (dsZi L2 S ⊔ dsQ L1 L2 S) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf inf_le_right (F1.le_normalizer_sup hB1N2 hB1NQ)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf inf_le_right (A1a.le_normalizer_sup hB1N2 hB1NQ)
   have hpcS : pCoreOf 2 L1 ≤ (S ⊓ L1) ⊓ (dsZi L2 S ⊔ dsQ L1 L2 S) := by
     rw [hpc1]
     exact le_inf (le_inf hQS1 hd5Q) le_sup_right

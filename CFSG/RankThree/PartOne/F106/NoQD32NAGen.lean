@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.F106.ThreeRankGen
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,7 +16,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 theorem mem_of_closure_of_mul_closed {L : Set G} (h1 : (1 : G) ∈ L)
     (hL : ∀ x ∈ L, ∀ y ∈ L, x * y ∈ L) : ∀ g ∈ Subgroup.closure L, g ∈ L :=
-  mem_of_closure_of_right_closed h1 fun x hx g hg => hL x hx g hg
+  closure_sub_of_mul h1 fun x hx g hg => hL x hx g hg
 
 theorem mem_closure_iff_of_mul_closed {L : Set G} (h1 : (1 : G) ∈ L)
     (hL : ∀ x ∈ L, ∀ y ∈ L, x * y ∈ L) (g : G) : g ∈ Subgroup.closure L ↔ g ∈ L :=
@@ -48,8 +49,8 @@ theorem table_subgroup [Finite G] {ι : Type*} (gens : ι → G) (sel : ℕ → 
   set S : Subgroup G := Subgroup.closure (Set.range gens) with hSdef
   have hexists : ∀ y ∈ S, ∃ i < 729, y = sel i := by
     intro y hy
-    exact mem_of_closure_of_right_closed (gens := Set.range gens)
-      (L := {x | ∃ i < 729, x = sel i}) ⟨0, by norm_num, hone.symm⟩
+    exact closure_sub_of_mul (gens := Set.range gens)
+      (S := {x | ∃ i < 729, x = sel i}) ⟨0, by norm_num, hone.symm⟩
       (by
         rintro x ⟨i, hi, rfl⟩ g ⟨k, rfl⟩
         obtain ⟨j, hj, hij⟩ := hrt i hi k

@@ -63,9 +63,9 @@ theorem mem_four_of_pRank_le_two {Q : Subgroup G} (hQ : CFSG.Open.pRank 2 Q ≤ 
 theorem exists_conj_eq_of_isSylowOf {P P' K : Subgroup G} (hP : IsSylowOf 2 P K)
     (hP' : IsSylowOf 2 P' K) : ∃ k ∈ K, conjugate P' k = P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hkK, hk⟩ := exists_conj_le_of_isSylowOf hP hP'.le hP'.isPGroup
+  obtain ⟨k, hkK, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hP'.le hP'.isPGroup
   refine ⟨k, hkK, eq_of_le_of_card_ge (conjugate_le_of_forall hk) ?_⟩
-  rw [card_conjugate_eq_card, hP.card_eq, hP'.card_eq]
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hP.card_eq, hP'.card_eq]
 
 namespace Sec5
 
@@ -76,7 +76,7 @@ theorem R_le_footeFixed {b : G} (hbQ : b ∈ Q) : S ⊓ L ≤ footeFixed L b := 
   intro r hr
   rw [footeFixed]
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp h.isPGroup_S) ⟨r, (mem_inf.mp hr).1⟩
-  refine subset_closure ⟨mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hr).2, ?_⟩), k, ?_⟩
+  refine subset_closure ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hr).2, ?_⟩), k, ?_⟩
   · exact mem_centralizer_singleton_iff.mpr (h.commute_Q_R hbQ hr).symm
   · rwa [Subgroup.orderOf_mk] at hk
 
@@ -92,7 +92,7 @@ theorem footeF_data {b : G} (hbQ : b ∈ Q) (hb2 : orderOf b = 2) :
   obtain ⟨hs, ⟨e⟩⟩ := isSimpleGroup_quotient_of_mem_footeFamilyOf h4.hGA h4.hGC h4.hSA
     h4.footeFamilyType h4.hrank2 hLb hLbF
   exact ⟨hfix, hLb, hLbF, hs,
-    exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hLb.2.1 hLb.2.2),
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent hLb.2.1 hLb.2.2),
     OutcomeLocal.hasDihedralSylowTwo_of_mulEquiv e
       (hasDihedralSylowTwo_of_footeFamilyType h4.footeFamilyType)⟩
 

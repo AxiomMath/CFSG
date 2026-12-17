@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatBS
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellPrime
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Quasithin.Background.C1GNNotation
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -70,7 +72,7 @@ theorem le_ker_of_normal_isPGroup {ρ : H →* Gamma k} {H₀ N : Subgroup H}
   exact this
 
 theorem frattini_slGamma_eq_bot : frattini (slGamma k) = ⊥ := by
-  have h := frattini_map_equiv (slGammaEquiv k)
+  have h := map_frattini_mulEquiv (slGammaEquiv k)
   rw [frattini_specialLinear_two_eq_bot k, Subgroup.map_bot] at h
   exact h.symm
 
@@ -203,7 +205,7 @@ theorem Baumann_Stellmacher_hypotheses (h : IsNatQuotSetting R M V ρ φ)
   have hQSeq : Q ⊓ H₀ = Q ⊓ S :=
     le_antisymm (le_inf inf_le_left (hQH₀.trans hQ₀S)) (inf_le_inf_left Q hSH₀)
   have hQ₀map : (CFSG.pCore 2 ↥H₀).map H₀.subtype = Q ⊓ H₀ := by
-    rw [← pCoreOf_eq 2 H₀]; exact hQ₀eq
+    rw [← H13.A7.pCoreOf_eq_map_cfsgPCore 2 H₀]; exact hQ₀eq
   have hSne : S ≠ ⊥ := by
     intro hS0
     apply hJ

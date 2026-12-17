@@ -17,12 +17,10 @@ open CFSG.KC CFSG.KC.YModel CFSG.KC.MonsterConv.Perm CFSG.KC.Loop
         (Nat.sub (Nat.sub (Nat.mul (nat_lit 2) k) (nat_lit 2)) j)) ih)
     (Nat.sub (Nat.mul (nat_lit 2) k) (nat_lit 1)) X
 
-theorem strictN_eq_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem netApply_eq_F : @netApply = @netApplyF := by
   funext k W U N X
   unfold netApply netApplyF
-  simp only [strictN_eq_app, sF_eq]
+  simp only [KS.Ord.strictN_eqO, sF_eq]
 
 section
 variable (Nf : Nat → Nat)
@@ -37,7 +35,7 @@ end
 theorem apP_eq_F : @apP = @apPF := by
   funext Nf P w X
   unfold apP apPF
-  simp only [strictN_eq_app, sF_eq, netApply_eq_F]
+  simp only [KS.Ord.strictN_eqO, sF_eq, netApply_eq_F]
 
 theorem apPF_cons (Nf : Nat → Nat) (P c : Nat) (w : List Nat) (X : Nat) :
     apPF Nf P (c :: w) X =

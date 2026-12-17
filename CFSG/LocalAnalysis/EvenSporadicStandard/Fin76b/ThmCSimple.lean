@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.NotZ2A6
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.AutEFinal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Final2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Final4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,10 +42,10 @@ theorem j2_not_standard_of_rest₆_thmCSimple
   intro hL
   have hL' := hL
   obtain ⟨e⟩ := hL
-  have hcN : center NativeSporadic.J2 = ⊥ := HypOne.center_eq_bot_of_mulEquiv
+  have hcN : center NativeSporadic.J2 = ⊥ := center_eq_bot_congr
     ComponentClassification.J2Cover.nativeEquivP.symm ComponentClassification.J2Cover.center_P
-  have hZ : center L = ⊥ := HypOne.center_eq_bot_of_mulEquiv e.symm hcN
-  have hq : IsSporadic (L ⧸ center L) .J2 := isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
+  have hZ : center L = ⊥ := center_eq_bot_congr e.symm hcN
+  have hq : IsSporadic (L ⧸ center L) .J2 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
   have hfull := HypOne.J2.fullRowData_of_isSporadic hq
   have hF := HypOne.J2.foursGroupCondition_of_isSporadic (Y := L) ⟨e⟩
   have hS := fun S => h.card_sylow_eq_two_of_fours hfull.rowData.hypothesisOne hF S
@@ -67,9 +68,9 @@ theorem j3_not_standard_of_rest₆_thmCSimple
   intro hL
   have hL' := hL
   obtain ⟨e⟩ := hL
-  have hcP : center j3P = ⊥ := HypOne.J3.center_j3P
-  have hZ : center L = ⊥ := HypOne.center_eq_bot_of_mulEquiv (e.trans j3PermEquiv).symm hcP
-  have hq : IsSporadic (L ⧸ center L) .J3 := isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
+  have hcP : center j3P = ⊥ := GH74.GLS.Stage2.Signalizer.Ivk8.j3P_center_eq_bot
+  have hZ : center L = ⊥ := center_eq_bot_congr (e.trans j3PermEquiv).symm hcP
+  have hq : IsSporadic (L ⧸ center L) .J3 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
   have hfull := HypOne.J3.fullRowData_of_isSporadic hq
   have hF := HypOne.J3.foursGroupCondition_of_isSporadic (Y := L) ⟨e⟩
   have hS := fun S => h.card_sylow_eq_two_of_fours hfull.rowData.hypothesisOne hF S

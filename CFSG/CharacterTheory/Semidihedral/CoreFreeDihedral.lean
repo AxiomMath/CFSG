@@ -7,6 +7,11 @@ import CFSG.Adapters.WholeGroupLayer
 public import CFSG.Assembly.Defs
 public import CFSG.Foundations.Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,42 +30,6 @@ theorem hasDihedralSylowTwo_of_supplied
     HasDihedralSylowTwo G := by
   intro T
   exact ⟨n - 1, by omega, ⟨(Sylow.equiv T S).trans e⟩⟩
-
-theorem center_eq_bot_of_simple_nonabelian
-    {H : Type u} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ x y : H, x * y ≠ y * x) :
-    Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · obtain ⟨x, y, hxy⟩ := hnc
-    have hx : x ∈ Subgroup.center H := by rw [h]; trivial
-    exact (hxy (Subgroup.mem_center_iff.mp hx y).symm).elim
-
-theorem isPerfect_of_simple_nonabelian
-    {H : Type u} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ x y : H, x * y ≠ y * x) : Group.IsPerfect H := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · have hcomm := (commutator_eq_bot_iff H).mp h
-    obtain ⟨x, y, hxy⟩ := hnc
-    exact (hxy (hcomm.is_comm.comm x y)).elim
-  · exact h
-
-theorem isComponent_of_normal_simple_nonabelian
-    {G : Type u} [Group G] (N : Subgroup G) [N.Normal] [IsSimpleGroup N]
-    (hnc : ∃ x y : N, x * y ≠ y * x) : CFSG.IsComponent N := by
-  have hZ := center_eq_bot_of_simple_nonabelian hnc
-  have e : (N ⧸ Subgroup.center N) ≃* N :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot)
-  have hqsimple : IsSimpleGroup (N ⧸ Subgroup.center N) := e.isSimpleGroup
-  have hqnc : ∃ x y : N ⧸ Subgroup.center N, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := hnc
-    refine ⟨e.symm x, e.symm y, ?_⟩
-    intro h
-    apply hxy
-    simpa using congrArg e h
-  exact ⟨⟨isPerfect_of_simple_nonabelian hnc, hqsimple, hqnc⟩,
-    (inferInstance : N.Normal).isSubnormal⟩
 
 theorem generalizedFitting_eq_of_normal_simple_centralizer_eq_bot
     {G : Type u} [Group G] [Finite G]
@@ -84,7 +53,7 @@ theorem simpleGeneralizedFittingAlternative_of_normal_simple
     (hnc : ∃ x y : N, x * y ≠ y * x) (hN : HasDihedralSylowTwo N) :
     SimpleGeneralizedFittingAlternative G := by
   have hC := centralizer_eq_bot_of_normal_centerless_dihedral_of_pPrimeCore_eq_bot
-    hG hcore N inferInstance (center_eq_bot_of_simple_nonabelian hnc) hN
+    hG hcore N inferInstance (Helpers.center_eq_bot_of_noncommutative hnc) hN
   have heq := generalizedFitting_eq_of_normal_simple_centralizer_eq_bot N hnc hC
   unfold SimpleGeneralizedFittingAlternative
   rw [heq]
@@ -180,14 +149,6 @@ theorem twoGroup_or_fourPoint_of_faithful_action
   · exact Or.inr (Or.inl ⟨e.trans (MulEquiv.subgroupCongr h)⟩)
   · exact Or.inr (Or.inr ⟨(e.trans (MulEquiv.subgroupCongr h)).trans Subgroup.topEquiv⟩)
 
-theorem exists_noncommuting_of_perfect
-    {H : Type u} [Group H] [Nontrivial H] [Group.IsPerfect H] :
-    ∃ x y : H, x * y ≠ y * x := by
-  classical
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isMulCommutative H ⟨⟨h⟩⟩
-
 theorem simpleAlternative_of_normal_psl2
     {G : Type u} [Group G] [Finite G]
     (hG : HasDihedralSylowTwo G) (hcore : pPrimeCore 2 G = ⊥)
@@ -205,7 +166,7 @@ theorem simpleAlternative_of_normal_psl2
   let : Group.IsPerfect N := hperf
   have hN := hasDihedralSylowTwo_of_mulEquiv e (psl2_odd_hasDihedralSylowTwo_model K hK)
   exact simpleGeneralizedFittingAlternative_of_normal_simple hG hcore N
-    exists_noncommuting_of_perfect hN
+    exists_mul_ne_of_isPerfect hN
 
 theorem twoGroup_or_fourPoint_of_normal_psl2_card_three
     {G : Type u} [Group G] [Finite G]
@@ -283,15 +244,6 @@ theorem alternatives_of_normal_linear
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
 
-theorem exists_noncommuting_of_center_eq_bot
-    {H : Type u} [Group H] [Nontrivial H]
-    (hZ : Subgroup.center H = ⊥) : ∃ x y : H, x * y ≠ y * x := by
-  classical
-  by_contra h
-  push Not at h
-  have htop : Subgroup.center H = ⊤ := Subgroup.center_eq_top_iff.mpr ⟨⟨h⟩⟩
-  exact top_ne_bot (htop.symm.trans hZ)
-
 theorem simpleAlternative_of_alternatingSeven
     {G : Type u} [Group G] [Finite G]
     (hG : HasDihedralSylowTwo G) (hcore : pPrimeCore 2 G = ⊥)
@@ -306,7 +258,7 @@ theorem simpleAlternative_of_alternatingSeven
   have hN : HasDihedralSylowTwo (⊤ : Subgroup G) :=
     hasDihedralSylowTwo_of_mulEquiv Subgroup.topEquiv hG
   exact simpleGeneralizedFittingAlternative_of_normal_simple hG hcore ⊤
-    (exists_noncommuting_of_center_eq_bot hZ) hN
+    (exists_ne_comm_of_center_eq_bot hZ) hN
 
 theorem alternatives_of_hasDihedralSylowTwo
     {G : Type u} [Group G] [Finite G]

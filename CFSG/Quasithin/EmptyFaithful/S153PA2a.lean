@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PDef
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -141,14 +142,10 @@ variable {U Z Mc : Subgroup G} {z y : G}
 
 theorem y_zp (z y : G) : y * zp z y * y⁻¹ = z := by simp only [zp]; group
 
-theorem conj_cancel (y f : G) : y * (y⁻¹ * f * y) * y⁻¹ = f := by group
-
 theorem commute_conj_zp_iff {x : G} : Commute (y * x * y⁻¹) z ↔ Commute x (zp z y) := by
   have h := SemiconjBy.conj_iff (a := x) (x := zp z y) (y := zp z y) (b := y)
   rw [y_zp] at h
   exact h
-
-theorem zp_comm (A : Abs56 U Z Mc z y) : z * zp z y = zp z y * z := (A.Z_central _ A.zp_mem).symm
 
 theorem zp_sq (A : Abs56 U Z Mc z y) : zp z y * zp z y = 1 := by
   have : zp z y * zp z y = y⁻¹ * (z * z) * y := by simp only [zp]; group
@@ -173,22 +170,6 @@ theorem yu (A : Abs56 U Z Mc z y) {u₀ : G} (hu₀ : u₀ ∈ U) (h₀ : ⁅u�
   { rel A with
     u_z := mul_inv_eq_iff_eq_mul.2 (A.Z_central u₀ hu₀)
     u_p := mul_inv_eq_iff_eq_mul.1 h₀ }
-
-theorem memZ (A : Abs56 U Z Mc z y) {x : G} : x ∈ Z ↔ x = 1 ∨ x = z := by
-  have hz2 : z ^ 2 = 1 := by rw [sq]; exact A.z_sq
-  rw [A.Z_eq, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul]
-      simp [hz2]
-    · right
-      rw [zpow_add, zpow_mul]
-      simp [hz2]
-  · rintro (h | h)
-    · exact ⟨0, by simp [h]⟩
-    · exact ⟨1, by simp [h]⟩
 
 theorem mem_Mc (A : Abs56 U Z Mc z y) {g : G} : g ∈ Mc ↔ Commute g z := by
   rw [A.Mc_eq, Subgroup.mem_centralizer_iff]
@@ -297,7 +278,7 @@ theorem pts {u₀ : G} (hu₀ : u₀ ∈ U) (h : ⁅u₀, zp z y⁆ = z) :
 set_option linter.unusedSectionVars false in
 theorem u₀'_mem {u₀ : G} (hu₀ : u₀ ∈ U) : y⁻¹ * u₀ * y ∈ conjSubgroup U y := by
   rw [mem_conjSubgroup_iff]
-  have e : y * (y⁻¹ * u₀ * y) * y⁻¹ = u₀ := PA2.conj_cancel y u₀
+  have e : y * (y⁻¹ * u₀ * y) * y⁻¹ = u₀ := CFSG.conj_cancel y u₀
   rwa [e]
 
 variable {u₀ : G} (hu₀ : u₀ ∈ U) (h₀ : ⁅u₀, zp z y⁆ = z)
@@ -329,7 +310,7 @@ theorem gen : ∀ x ∈ Jg U y, x ∈ Ng U Mc y ⊔ Subgroup.closure ({u₀, y�
       · have hf : u₀⁻¹ * (y * x * y⁻¹) ∈ Fg U Mc y :=
           (PA2.mem_Fg A).2 ⟨mul_mem (inv_mem hu₀) hu, h⟩
         have hfX : y⁻¹ * (u₀⁻¹ * (y * x * y⁻¹)) * y ∈ Xg U Mc y := by
-          rw [Xg, mem_conjSubgroup_iff, PA2.conj_cancel]
+          rw [Xg, mem_conjSubgroup_iff, CFSG.conj_cancel]
           exact hf
         have := mul_mem hu₀'P (hX _ hfX)
         have e : y⁻¹ * u₀ * y * (y⁻¹ * (u₀⁻¹ * (y * x * y⁻¹)) * y) = x := by group
@@ -345,7 +326,7 @@ theorem u₀'_sq : (y⁻¹ * u₀ * y) * (y⁻¹ * u₀ * y) ∈ Ng U Mc y := by
   have e : (y⁻¹ * u₀ * y) * (y⁻¹ * u₀ * y) = y⁻¹ * (u₀ * u₀) * y := by group
   rw [e]
   apply Subgroup.mem_sup_right
-  rw [Xg, mem_conjSubgroup_iff, PA2.conj_cancel]
+  rw [Xg, mem_conjSubgroup_iff, CFSG.conj_cancel]
   exact PA2.Z_le_Fg A (A.U_sq u₀ hu₀)
 
 end Abs56

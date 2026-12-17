@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116EiiO
 public import CFSG.RankThree.Theta.TwoPlaneComparison
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +40,7 @@ omit [Finite G] in
 theorem normalizer_le_normalizer_twoFitting (H : Subgroup G) :
     Subgroup.normalizer (H : Set G) ≤
       Subgroup.normalizer ((inSubgroup twoFitting H : Subgroup G) : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (twoFitting H)
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (twoFitting H)
 
 omit [Finite G] in
 theorem inSubgroup_twoFitting_le (H : Subgroup G) : inSubgroup twoFitting H ≤ H :=
@@ -97,7 +100,7 @@ theorem commutator_theta_le_pCore_of_kf (h45 : Sec4.Item4_5) (h : Sec11Std G A c
   have hAe := h.mem_partTwoF.1
   have hexp : ∀ u ∈ A, u ^ 3 = 1 := hAe.2
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup 3 A hAe
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hAe
   have haA := h.a_mem
   have hCθ : Subgroup.normalizer (Subgroup.centralizer ({a} : Set G) : Set G) ≤
       Subgroup.normalizer (θa : Set G) := Sec6.normalizer_le_normalizer_theta _
@@ -106,15 +109,15 @@ theorem commutator_theta_le_pCore_of_kf (h45 : Sec4.Item4_5) (h : Sec11Std G A c
   have hθV : Subgroup.normalizer (θa : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     KFTools.normalizer_le_normalizer_twoFitting θa
   have hAθ : A ≤ Subgroup.normalizer (θa : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.commutative_plane_le_element_centralizer A hAe.1 a
+    (abelian_actor_le_element_centralizer A hAe.1 a
       haA).trans (Subgroup.le_normalizer.trans hCθ)
   have hna1 : n * a * n⁻¹ ≠ 1 := fun h1 => h.a_ne_one (by
     calc a = n⁻¹ * (n * a * n⁻¹) * n := by group
       _ = 1 := by rw [h1]; group)
   have hnC : n ∈ Subgroup.normalizer (Subgroup.centralizer ({a} : Set G) : Set G) := by
-    refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-    rw [map_centralizer_singleton, MulAut.conj_apply]
-    exact TheoremO.centralizer_eq_of_zpowers_eq
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
+    exact centralizer_singleton_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna hna1)
   have hnθ : n ∈ Subgroup.normalizer (θa : Set G) := hCθ hnC
   set X := Subgroup.normalizer (V : Set G) ⊓ Subgroup.normalizer (U : Set G) with hX
@@ -160,7 +163,7 @@ theorem commutator_theta_le_pCore_of_kf (h45 : Sec4.Item4_5) (h : Sec11Std G A c
     rwa [show (g * v * g⁻¹ * v⁻¹)⁻¹ = v * g * v⁻¹ * g⁻¹ by group] at h1
   exact Eii.commutator_le_of_selfCentralizing Nat.prime_three hA3
     (not_three_dvd_card_inSubgroup_theta _) hAθ (KFTools.inSubgroup_twoFitting_le θa)
-    (GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 θa) (hAθ.trans hθU)
+    (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 θa) (hAθ.trans hθU)
     (Subgroup.le_normalizer.trans hθV) hVA
     (fun x hx hxv => KFTools.mem_inSubgroup_twoFitting_of_commutator_mem
       (isSolvable_inSubgroup_theta _) hx hxv)
@@ -186,14 +189,14 @@ theorem exists_twoAlpha_ne_bot_of_kf (hP2b : Item116P2b) (hP2c : Item116P2c)
   have hAe := h.mem_partTwoF.1
   have hexp : ∀ u ∈ A, u ^ 3 = 1 := hAe.2
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup 3 A hAe
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hAe
   have haA := h.a_mem
   have hna' : n * a * n⁻¹ ∈ Subgroup.zpowers a := by
     rw [hna]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a)
   have hθA := commutator_theta_le_pCore_of_kf h45 h hdL hdc hnd hna' hKF
   have hAθ : A ≤ Subgroup.normalizer (θa : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.commutative_plane_le_element_centralizer A hAe.1 a
+    (abelian_actor_le_element_centralizer A hAe.1 a
       haA).trans (Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _))
   have hθ3 : ¬ 3 ∣ Nat.card θa := not_three_dvd_card_inSubgroup_theta _
   obtain ⟨S, hS, -, hAS⟩ := Goldschmidt.G310.exists_invariant_sylow_containing Nat.prime_three
@@ -201,10 +204,10 @@ theorem exists_twoAlpha_ne_bot_of_kf (hP2b : Item116P2b) (hP2c : Item116P2c)
     (fun g _ => by rw [Subgroup.mem_normalizer_iff]; intro x; simp)
   have hSA := not_Eii hP2b hP2c h45 h hdL hWB hirr hRG hdc hD8 hnW hnc hnd hna hS
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
-    Nat.prime_three A S hA3 (TheoremO.not_three_dvd_card_of_isPGroup_two hS.2.1) hAS
+    Nat.prime_three A S hA3 (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS.2.1) hAS
   have hUPa : U ≤ Pa := by
     refine GroupTheory.SteinbergBY.le_inSubgroup_pCore
-      (GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 θa)
+      (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 θa)
       ((GroupTheory.SteinbergBY.inSubgroup_pCore_le 2 θa).trans (Sec6.theta_le _)) ?_
     exact (Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _)).trans
       (GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 θa)

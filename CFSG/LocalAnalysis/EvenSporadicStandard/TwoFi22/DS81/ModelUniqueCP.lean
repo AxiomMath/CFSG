@@ -2,8 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueTab
-public import Certificates.Certificate25230
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJSyl
+import Certificates.Kernel.Fi22Uq.Final
 
 public section
 
@@ -61,7 +61,7 @@ theorem exists_uqG_mul {s : J} (hs : s ∈ slvl 0) :
 theorem uqTabFacts :
     TabFacts uqG0 uqG1 1024 128 uqDp uqBas uqW (uqCols uqW uqSg0) (uqCols uqW uqSg1) := by
   have h : uqTabCheckT orb.alpha (tabS 0) (tabS 1) uqDp uqBas uqW uqSg0 uqSg1 = true :=
-    Certificates.certificate25230
+    CertificateChecks.KernelFi22Uq.uq_ok
   have := uqTabCheckT_sound uqG0_rep uqG1_rep h
   rwa [tabS0_size, tabS1_size] at this
 

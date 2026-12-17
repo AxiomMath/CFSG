@@ -36,15 +36,11 @@ theorem isSpecial2Group_of_mulEquiv {a b : ℕ} {A B : Type} [Group A] [Group B]
 
 theorem isSporadic_of_mulEquiv {s : TauCeti.SporadicName} {A B : Type} [Group A] [Group B]
     (e : A ≃* B) (h : IsSporadic s A) : IsSporadic s B :=
-  IsSporadic.of_mulEquiv e h
-
-theorem isPSL_of_mulEquiv {n p f : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsPSL n p f A) : IsPSL n p f B :=
-  Setup.Family.statedClassicalModel_of_mulEquiv e h
+  isSporadic_congr e h
 
 theorem isPSU_of_mulEquiv {n p f : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : IsPSU n p f A) : IsPSU n p f B :=
-  Setup.Family.statedClassicalModel_of_mulEquiv e h
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
 
 @[expose] noncomputable def toImageModCenter {Γ : Type} [Group Γ] {K Y : Subgroup Γ}
     (hYK : Y ≤ K) : ↥Y →* ↥(imageModCenter K Y) :=
@@ -129,7 +125,7 @@ theorem center_eq_bot_of_img (hK : CFSG.Open.IsComponentOf K H) (h31 : C31Basic 
         Subgroup.center K = ⊥)
     (hs : IsSporadic s ↥(img (sporN H K) K)) : Subgroup.center ↥K = ⊥ :=
   hs2 ↥K hK.2.2 (isPGroup_center_of h31.2.2)
-    (IsSporadic.of_mulEquiv (kStarEquiv (K_le_sporX hK.1)).symm hs)
+    (isSporadic_congr (kStarEquiv (K_le_sporX hK.1)).symm hs)
 
 @[expose] noncomputable def m0Equiv (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
     (hZ : Subgroup.center ↥K = ⊥) :
@@ -151,21 +147,21 @@ theorem c31Case3_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
     (h3 : C31Case3 ⊤ (img (sporN H K) R) (img (sporN H K) M) (img (sporN H K) (conjClosure L M))
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case3 H R M L V K := by
   obtain ⟨hs, he | he | he⟩ := h3
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inl
-      (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isPSL_of_mulEquiv he)⟩
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inr (Or.inl
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inl
+      (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isPSL_congr1527d he)⟩
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inr (Or.inl
       (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isAlt_of_mulEquiv he))⟩
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inr (Or.inr
-      (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isPSL_of_mulEquiv he))⟩
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inr (Or.inr
+      (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isPSL_congr1527d he))⟩
 
 theorem c31Case7_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
     (h31 : C31Basic H R M L V K)
     (h7 : C31Case7 ⊤ (img (sporN H K) R) (img (sporN H K) M) (img (sporN H K) (conjClosure L M))
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case7 H R M L V K := by
   obtain ⟨hs, he | he⟩ := h7
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inl
-      (isExt_imageModCenter_of_img h hK h31 isZ4Cubed_of_mulEquiv isPSL_of_mulEquiv he)⟩
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inr
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inl
+      (isExt_imageModCenter_of_img h hK h31 isZ4Cubed_of_mulEquiv isPSL_congr1527d he)⟩
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inr
       (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isAlt_of_mulEquiv he)⟩
 
 theorem c31Case9_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
@@ -173,9 +169,9 @@ theorem c31Case9_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
     (h9 : C31Case9 ⊤ (img (sporN H K) R) (img (sporN H K) M) (img (sporN H K) (conjClosure L M))
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case9 H R M L V K := by
   obtain ⟨hs, he | he⟩ := h9
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inl
-      (isExt_imageModCenter_of_img h hK h31 isSpecial2Group_of_mulEquiv isPSL_of_mulEquiv he)⟩
-  · exact ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs, Or.inr
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inl
+      (isExt_imageModCenter_of_img h hK h31 isSpecial2Group_of_mulEquiv isPSL_congr1527d he)⟩
+  · exact ⟨isSporadic_congr (kStarQuotEquiv hK) hs, Or.inr
       (isExt_imageModCenter_of_img h hK h31 isE2_of_mulEquiv isPSU_of_mulEquiv he)⟩
 
 theorem c31Case4_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
@@ -184,14 +180,14 @@ theorem c31Case4_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case4 H R M L V K := by
   obtain ⟨hs, he | he | he⟩ := h4
   · have hZ := center_eq_bot_of_img hK h31 hM23 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inl
-      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_of_mulEquiv he)⟩
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inl
+      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_congr1527d he)⟩
   · have hZ := center_eq_bot_of_img hK h31 hM23 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inr (Or.inl
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inr (Or.inl
       (isExt_of_img h h31 hZ isE2_of_mulEquiv isAlt_of_mulEquiv he))⟩
   · have hZ := center_eq_bot_of_img hK h31 hM23 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inr (Or.inr
-      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_of_mulEquiv he))⟩
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inr (Or.inr
+      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_congr1527d he))⟩
 
 theorem c31Case5_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
     (h31 : C31Basic H R M L V K) (hM24 : SchurMult2M24)
@@ -199,14 +195,14 @@ theorem c31Case5_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case5 H R M L V K := by
   obtain ⟨hs, he | he | he⟩ := h5
   · have hZ := center_eq_bot_of_img hK h31 hM24 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inl
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inl
       (isExt_of_img h h31 hZ isE2_of_mulEquiv (fun e h => isHat_of_mulEquiv e h) he)⟩
   · have hZ := center_eq_bot_of_img hK h31 hM24 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inr (Or.inl
-      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_of_mulEquiv he))⟩
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inr (Or.inl
+      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_congr1527d he))⟩
   · have hZ := center_eq_bot_of_img hK h31 hM24 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inr (Or.inr
-      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_of_mulEquiv he))⟩
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inr (Or.inr
+      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_congr1527d he))⟩
 
 theorem c31Case6_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
     (h31 : C31Basic H R M L V K) (hJ4 : SchurMult2J4)
@@ -214,14 +210,14 @@ theorem c31Case6_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case6 H R M L V K := by
   obtain ⟨hs, he | he | he⟩ := h6
   · have hZ := center_eq_bot_of_img hK h31 hJ4 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inl
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inl
       (isExt_of_img h h31 hZ isE2_of_mulEquiv isSporadic_of_mulEquiv he)⟩
   · have hZ := center_eq_bot_of_img hK h31 hJ4 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inr (Or.inl
-      (isExt_of_img h h31 hZ isSpecial2Group_of_mulEquiv isPSL_of_mulEquiv he))⟩
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inr (Or.inl
+      (isExt_of_img h h31 hZ isSpecial2Group_of_mulEquiv isPSL_congr1527d he))⟩
   · have hZ := center_eq_bot_of_img hK h31 hJ4 hs
-    exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs, Or.inr (Or.inr
-      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_of_mulEquiv he))⟩
+    exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs, Or.inr (Or.inr
+      (isExt_of_img h h31 hZ isE2_of_mulEquiv isPSL_congr1527d he))⟩
 
 theorem c31Case8_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
     (h31 : C31Basic H R M L V K) (hHe : SchurMult2He)
@@ -229,7 +225,7 @@ theorem c31Case8_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
       (img (sporN H K) V) (img (sporN H K) K)) : C31Case8 H R M L V K := by
   obtain ⟨hs, he⟩ := h8
   have hZ := center_eq_bot_of_img hK h31 hHe hs
-  exact ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hs,
+  exact ⟨isSporadic_congr (kEquivKStar hK hZ).symm hs,
     isExt_of_img h h31 hZ isE2_of_mulEquiv (fun e h => isHat_of_mulEquiv e h) he⟩
 
 end CFSG.Quasithin.C31Spor

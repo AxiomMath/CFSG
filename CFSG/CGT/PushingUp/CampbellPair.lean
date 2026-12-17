@@ -4,6 +4,8 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBaumannTools
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S12.PushingUp
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -97,14 +99,6 @@ section PushingUpS
 
 variable {G : Type} [Group G]
 
-theorem pushingUpS_le (P : Subgroup G) : pushingUpS P ≤ P :=
-  inf_le_left
-
-private theorem mem_pushingUpS_iff {P : Subgroup G} {x : G} :
-    x ∈ pushingUpS P ↔ x ∈ P ∧
-      ∀ z ∈ inSubgroup (fun K _ => elemThompsonCenterTorsion K 2) P, z * x = x * z := by
-  simp [pushingUpS, Subgroup.mem_centralizer_iff]
-
 theorem characteristic_pushingUpS [Finite G] (P : Subgroup G) :
     ((pushingUpS P).subgroupOf P).Characteristic := by
   have h : (pushingUpS P).subgroupOf P =
@@ -119,26 +113,17 @@ theorem characteristic_pushingUpS [Finite G] (P : Subgroup G) :
   have := BlueprintB2.elemThompsonCenterTorsion_characteristic P 2
   infer_instance
 
-private theorem elemThompson_le_pushingUpS [Finite G] (P : Subgroup G) :
-    elemThompson P 2 ≤ (pushingUpS P).subgroupOf P := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf, mem_pushingUpS_iff]
-  refine ⟨x.2, ?_⟩
-  rintro _ ⟨e, he, rfl⟩
-  have hc := (BlueprintB2.mem_elemThompsonCenterTorsion_iff_centralizer.mp he).1
-  exact (congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hc x hx)).symm
-
 private theorem elemCenterIn_pushingUpS [Finite G] (P : Subgroup G) :
     elemCenterIn 2 (pushingUpS P) = elemCenterIn 2 P := by
   have hle : pushingUpS P ≤ P := pushingUpS_le P
   have h1 := BlueprintB2.elemThompsonCenterTorsion_map_subtype (p := 2) (R := ↥P)
-    (Y := (pushingUpS P).subgroupOf P) (elemThompson_le_pushingUpS P)
+    (Y := (pushingUpS P).subgroupOf P) (Sec15Final.elemThompson_le_pushingUpS P)
   have h2 := elemCenterIn_map_subtype (S := G) 2 (A := P) ((pushingUpS P).subgroupOf P)
   rw [Subgroup.map_subgroupOf_eq_of_le hle] at h2
   rw [← h2]
   exact congrArg (Subgroup.map P.subtype) h1
 
-private theorem centralizer_elemThompsonCenterTorsion_pushingUpS [Finite G] (P : Subgroup G) :
+public theorem centralizer_elemThompsonCenterTorsion_pushingUpS [Finite G] (P : Subgroup G) :
     Subgroup.centralizer
       (elemThompsonCenterTorsion ↥(pushingUpS P) 2 : Set ↥(pushingUpS P)) = ⊤ := by
   refine eq_top_iff.mpr fun s _ => ?_
@@ -148,13 +133,6 @@ private theorem centralizer_elemThompsonCenterTorsion_pushingUpS [Finite G] (P :
     have : (z : G) ∈ elemCenterIn 2 (pushingUpS P) := ⟨z, hz, rfl⟩
     rwa [elemCenterIn_pushingUpS] at this
   exact Subtype.ext ((mem_pushingUpS_iff.mp s.2).2 _ hzG)
-
-theorem mem_omegaOneCenterIn_iff {P : Subgroup G} {z : G} :
-    z ∈ omegaOneCenterIn P ↔ z ∈ P ∧ (∀ k ∈ P, k * z = z * k) ∧ z ^ 2 = 1 := by
-  have h : omegaOneCenterIn P = BlueprintB2.centerTorsion 2 P :=
-    (BlueprintB2.centerTorsion_eq_closure 2 P).symm
-  rw [h]
-  exact BlueprintB2.mem_centerTorsion_iff
 
 theorem omegaOneCenterIn_le (P : Subgroup G) : omegaOneCenterIn P ≤ P :=
   fun _ h => (mem_omegaOneCenterIn_iff.mp h).1
@@ -179,19 +157,6 @@ theorem omegaOneCenterIn_le_pushingUpS (P : Subgroup G) : omegaOneCenterIn P ≤
     exact e.2
   exact hzc w hwP
 
-private theorem exists_mem_center_orderOf_two {K : Type*} [Group K] [Finite K] [Nontrivial K]
-    (hK : IsPGroup 2 K) : ∃ z ∈ Subgroup.center K, orderOf z = 2 := by
-  have hc : Nontrivial (Subgroup.center K) := hK.center_nontrivial
-  have hcp : IsPGroup 2 (Subgroup.center K) := hK.to_subgroup _
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hcp
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero, Nat.card_eq_one_iff_unique] at hn
-    exact not_subsingleton (Subgroup.center K) hn.1
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center K) 2
-    (by rw [hn]; exact dvd_pow_self 2 hn0)
-  exact ⟨(x : K), x.2, by rw [Subgroup.orderOf_coe, hx]⟩
-
 theorem omegaOneCenterIn_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) :
     omegaOneCenterIn P ≠ ⊥ := by
   have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hP1
@@ -212,7 +177,7 @@ theorem pushingUpS_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 :
   omegaOneCenterIn_ne_bot hP hP1
     (le_bot_iff.mp ((omegaOneCenterIn_le_pushingUpS P).trans h.le))
 
-private theorem subgroupOf_omegaOneCenterIn_le (P : Subgroup G) :
+public theorem subgroupOf_omegaOneCenterIn_le (P : Subgroup G) :
     (omegaOneCenterIn P).subgroupOf (pushingUpS P) ≤
       omegaOne 2 (Subgroup.center ↥(pushingUpS P)) := by
   intro s hs
@@ -229,50 +194,9 @@ section General
 
 variable {G : Type} [Group G]
 
-private theorem inf_centralizer_ne_bot_of_normalized [Finite G] {P W : Subgroup G}
-    (hP : IsPGroup 2 P) (hWP : W ≤ P) (hnorm : P ≤ Subgroup.normalizer (W : Set G))
-    (hW : W ≠ ⊥) : W ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ Subgroup.centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 end General
 
 section Automorphisms
-
-private theorem characteristic_iSup_map_mulAut {M : Type*} [Group M] (X : Subgroup M) :
-    (⨆ α : MulAut M, X.map α.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_le]
-  intro φ
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun α => ?_
-  rw [Subgroup.map_map]
-  exact le_iSup (fun β : MulAut M => X.map β.toMonoidHom) (φ * α)
-
-private theorem map_mulAut_centerTorsion_le {M : Type*} [Group M] (φ : MulAut M) :
-    (BlueprintB2.centerTorsion 2 (⊤ : Subgroup M)).map φ.toMonoidHom ≤
-      BlueprintB2.centerTorsion 2 (⊤ : Subgroup M) := by
-  rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨-, hc, hp⟩ := BlueprintB2.mem_centerTorsion_iff.mp hx
-  rw [BlueprintB2.mem_centerTorsion_iff]
-  refine ⟨trivial, fun k _ => ?_, ?_⟩
-  · have h2 := congrArg φ (hc (φ.symm k) trivial)
-    simpa using h2
-  · show φ x ^ 2 = 1
-    rw [← map_pow, hp, map_one]
 
 private theorem iSup_map_mulAut_le_centerTorsion {M : Type*} [Group M] {X : Subgroup M}
     (hX : X ≤ BlueprintB2.centerTorsion 2 (⊤ : Subgroup M)) :
@@ -291,7 +215,7 @@ private theorem tripleE_le_pCore (H : Type) [Group H] : tripleE H ≤ pCore 2 H 
 
 private theorem sq_eq_one_of_mem_tripleE (H : Type) [Group H] [Finite H] {x : H}
     (hx : x ∈ tripleE H) : x ^ 2 = 1 :=
-  (BlueprintB2.isElementaryAbelian_iff.mp (elemCenterIn_isElementaryAbelian 2 (pCore 2 H))).2 x hx
+  (Sec9B.isElementaryAbelian_iff_forall.mp (elemCenterIn_isElementaryAbelian 2 (pCore 2 H))).2 x hx
 
 private theorem tripleV_le_tripleE (H : Type) [Group H] [Finite H] : tripleV H ≤ tripleE H := by
   have := tripleE_normal H
@@ -304,25 +228,6 @@ private theorem tripleV_normal (H : Type) [Group H] [Finite H] : (tripleV H).Nor
 end Triples
 
 section InClassGFacts
-
-private theorem elemThompson_ne_bot_two {R : Type*} [Group R] [Finite R] [Nontrivial R]
-    (hR : IsPGroup 2 R) : elemThompson R 2 ≠ ⊥ := by
-  intro hJ
-  obtain ⟨A, hA, hAc⟩ := BlueprintB2.exists_card_eq_pow_pRank R 2
-  have hAJ : A ≤ elemThompson R 2 := le_sSup ⟨hA, hAc⟩
-  rw [hJ, le_bot_iff] at hAJ
-  rw [hAJ, Subgroup.card_bot] at hAc
-  have hdvd : 2 ∣ Nat.card R := by
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hR
-    have h1 : 1 < Nat.card R := Finite.one_lt_card
-    rw [hn] at h1 ⊢
-    exact dvd_pow_self 2 (by rintro rfl; simp at h1)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  have hE : IsElementaryAbelian 2 (Subgroup.zpowers x) :=
-    IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x)
-  have hle := BlueprintB2.card_le_pow_pRank (R := R) hE
-  rw [Nat.card_zpowers, hx, ← hAc] at hle
-  exact absurd hle (by norm_num)
 
 private theorem elemThompsonCenterTorsion_ne_bot_two {R : Type*} [Group R] [Finite R]
     [Nontrivial R] (hR : IsPGroup 2 R) : elemThompsonCenterTorsion R 2 ≠ ⊥ := by
@@ -342,13 +247,6 @@ private theorem elemThompsonCenterTorsion_ne_bot_two {R : Type*} [Group R] [Fini
   omega
 
 variable {S H : Type} [Group S] [Group H] [Finite H] {ι : S →* H}
-
-private theorem pCore_le_range (hG : InClassG S H ι) : pCore 2 H ≤ ι.range := by
-  have hp : IsPGroup 2 ι.range := hG.sylow.2.1
-  have hidx : ¬ 2 ∣ ι.range.index := by
-    have := hG.sylow.2.2
-    rwa [Subgroup.relIndex_top_right] at this
-  exact (pCore_isPGroup (p := 2) (G := H)).le_sylow_of_normal (hp.toSylow hidx)
 
 private theorem tripleE_le_range (hG : InClassG S H ι) : tripleE H ≤ ι.range :=
   (tripleE_le_pCore H).trans (pCore_le_range hG)
@@ -476,7 +374,7 @@ private theorem centralizer_part [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P)
     obtain ⟨-, -, hs2⟩ := BlueprintB2.mem_centerTorsion_iff.mp (hKW hs)
     exact mem_omegaOneCenterIn_iff.mpr ⟨pushingUpS_le P s.2,
       fun k hk => Subgroup.mem_centralizer_iff.mp htC k hk, by simpa using congrArg Subtype.val hs2⟩
-  · refine inf_centralizer_ne_bot_of_normalized hP hKP ?_ ?_
+  · refine inf_centralizer_ne_bot_of_le hP hKP ?_ ?_
     · exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_of_characteristic' hKP
         (characteristic_map_subtype_of_characteristic (pushingUpS_le P)
           (characteristic_pushingUpS P) hKchar))

@@ -10,8 +10,7 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 open CFSG.Open Subgroup
 open CFSG.Yardstones.Md8ed6d263d89 (sixPlane)
 open CFSG.LocalAnalysis.RankFourTheoremC.PPointP (omegaCenter mem_omegaCenter)
-open CFSG.LocalAnalysis.RankThreeTheoremC (SmallRankPlane IsIsolatedPlane
-  le_normalizer_zpowers_of_le_centralizer centralizer_singleton_le_normalizer_zpowers)
+open CFSG.LocalAnalysis.RankThreeTheoremC (SmallRankPlane IsIsolatedPlane)
 
 structure Central {G : Type} [Group G] {p : ℕ} (P : Sylow p G) (z : G) : Prop where
   mem : z ∈ (P : Subgroup G)
@@ -99,7 +98,7 @@ theorem plane_of_central (hS : Situation G p P M) (hx : Point P M x) (hz : Centr
     have hF : CFSG.IsElementaryAbelian p ↥(B ⊔ zpowers y) :=
       CFSG.IsElementaryAbelian.sup_of_le_centralizer (zpowers_le.mpr hyC)
     have hyx : y ∈ centralizer ({x} : Set G) :=
-      mem_centralizer_singleton_iff.mpr (hcommy x (mem_sup_left (mem_zpowers x))).symm
+      mem_centralizer_singleton_iff.mpr (hcommy x (Subgroup.mem_sup_left (mem_zpowers x))).symm
     have h3 : 3 ≤ Open.pRank p (centralizer ({x} : Set G)) :=
       CFSG.SectionRank.le_pRank hprime.one_lt (sup_le hBCx (zpowers_le.mpr hyx))
         ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1 hF)
@@ -128,7 +127,7 @@ theorem plane_of_central (hS : Situation G p P M) (hx : Point P M x) (hz : Centr
       rw [← heq]
       exact sup_le (zpowers_le.mpr hz.centralizes) (zpowers_le.mpr hwc)
     have hxc : x ∈ centralizer ((P : Subgroup G) : Set G) :=
-      hBcent (mem_sup_left (mem_zpowers x))
+      hBcent (Subgroup.mem_sup_left (mem_zpowers x))
     have hPC : (P : Subgroup G) ≤ centralizer ({x} : Set G) := fun g hg =>
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hxc g hg)
     have := CFSG.SectionRank.pRank_mono hprime.one_lt hPC
@@ -196,7 +195,7 @@ theorem normalizer_plane_le (hS : Situation G p P M) (hx : Point P M x) (hz : Ce
 theorem centralizer_plane_le (hS : Situation G p P M) (hz : Central P z) :
     centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) ≤ M := by
   have hzB : ({z} : Set G) ⊆ ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) :=
-    Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers z))
+    Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (mem_zpowers z))
   exact (centralizer_le hzB).trans (centralizer_singleton_le hS hz)
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

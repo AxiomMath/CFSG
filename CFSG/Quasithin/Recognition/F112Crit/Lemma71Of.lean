@@ -47,7 +47,7 @@ private theorem locX_le : locX L₁ L₂ S ≤ P₁ L₁ L₂ S :=
 omit [Finite G] in
 private theorem P₁_le_normalizer_locX (h : Hyp111R L₁ L₂ S) :
     P₁ L₁ L₂ S ≤ Subgroup.normalizer (locX L₁ L₂ S : Set G) :=
-  F1.le_normalizer_sup ((P₁_le_normalizer_left h).trans (normalizer_le_normalizer_oddGen L₁))
+  A1a.le_normalizer_sup ((P₁_le_normalizer_left h).trans (normalizer_le_normalizer_oddGen L₁))
     (le_normalizer_coreIn _ _)
 
 private theorem pCoreOf_le_kerB (h : Hyp111R L₁ L₂ S) : pCoreOf 2 L₁ ≤ kerB L₁ L₂ S :=
@@ -100,7 +100,7 @@ private theorem not_bigB_le_kerB (h : Hyp111R L₁ L₂ S) : ¬ bigB L₁ L₂ S
     exact le_normalizer_coreIn _ _
   have hL₁B : L₁ ≤ Subgroup.normalizer ((borelOf L₁ S : Subgroup G) : Set G) := by
     rw [← F1.inf_bigB_eq_borelOf h]
-    exact F7.le_normalizer_inf Subgroup.le_normalizer (le_sup_left.trans hPB)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (le_sup_left.trans hPB)
   have hL₁S : L₁ ≤ Subgroup.normalizer ((S ⊓ L₁ : Subgroup G) : Set G) := by
     have := hL₁B.trans (normalizer_le_normalizer_pCoreOf 2 (borelOf L₁ S))
     rwa [F1.pCoreOf_borelOf h.hyp.h1.sylow] at this

@@ -28,7 +28,7 @@ theorem isKGroup_barQ (D : QData G A) (hK : CFSG.IsKGroup ↥G) :
     CFSG.IsKGroup ↥(barQ D.inv G) := by
   show CFSG.IsKGroup ↥(homImg (resQ G A D.inv) G)
   rw [homImg_self]
-  exact isKGroup_of_surjective hK (resQ G A D.inv).rangeRestrict
+  exact IsKGroup.of_surjective hK (resQ G A D.inv).rangeRestrict
     (resQ G A D.inv).rangeRestrict_surjective
 
 omit [Finite V] in
@@ -172,7 +172,7 @@ theorem QData.lift_of_bar (hV : ∀ v : V, v ^ 2 = 1) {T Y : Subgroup (MulAut V)
         (shortU ↥(yuHol X)).map (yuHol X).subtype := by
       rw [shortU_yuHol_eq_range hV hUY hOY, shortU_yuHol_eq_range hV hUX hOXc]
       rintro _ ⟨s, ⟨u, rfl⟩, rfl⟩
-      exact ⟨yuInc X ⟨(u : V), commV_mono hYX' u.2⟩, ⟨_, rfl⟩, rfl⟩
+      exact ⟨yuInc X ⟨(u : V), GroupTheory.commV_mono_g7m hYX' u.2⟩, ⟨_, rfl⟩, rfl⟩
     have heq : yuHol (barQ D.inv Y) = yuHol (barQ D.inv X) → yuHol Y = yuHol X := by
       intro he
       have h1 : barQ D.inv Y = barQ D.inv X := yuHol_inj he
@@ -200,7 +200,7 @@ theorem QData.lift_of_bar (hV : ∀ v : V, v ^ 2 = 1) {T Y : Subgroup (MulAut V)
     · right
       have hbotY : A ⊓ commV Y = ⊥ := by
         rw [eq_bot_iff, ← hbotX]
-        exact inf_le_inf_left _ (commV_mono hYX')
+        exact inf_le_inf_left _ (GroupTheory.commV_mono_g7m hYX')
       have eY : ↥Y ≃* Matrix.SpecialLinearGroup (Fin 2) (Fq n) := (homImgEquiv hρ hYG).trans e
       have hO2Y : oTwoIn Y = ⊥ := by
         have : pCore 2 ↥Y = ⊥ := pCore_eq_bot_of_equiv eY (pCore_sl2_eq_bot hn)

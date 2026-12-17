@@ -7,6 +7,7 @@ public import CFSG.LargeExtraspecial.S111SHCor3
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_commuting_pair_hat :
       exact orderOf_eq_prime (by rw [pow_two]; exact h.sq_eq_one l₁ (h.L_D l₁ hl₁ hl₁1)) hl₁1
     rw [h2, h.L_card] at h1
     nlinarith
-  obtain ⟨l₂, hl₂, hl₂n⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle
+  obtain ⟨l₂, hl₂, hl₂n⟩ := not_le_iff_exists_mem_notMem.1 hnotle
   have hl₂1 : l₂ ≠ 1 := fun h' => hl₂n (h' ▸ Subgroup.one_mem _)
   have hl₂l₁ : l₂ ≠ l₁ := fun h' => hl₂n (h' ▸ Subgroup.mem_zpowers l₁)
   refine ⟨QuotientGroup.mk' _ l₁, ⟨l₁, h.L_D l₁ hl₁ hl₁1, rfl⟩, QuotientGroup.mk' _ l₂,
@@ -137,7 +138,7 @@ theorem quot_isSimple (hG : Goldschmidt1974) : IsSimpleGroup (X ⧸ Subgroup.cen
   let eQ : (X ⧸ Subgroup.center X) ≃* (↥M' ⧸ goldschmidtOddCore ↥M') := e₁.trans e₂.symm
   have hmap : (CFSG.Open.pCore 2 (X ⧸ Subgroup.center X) ⊔
       goldschmidtLayer (X ⧸ Subgroup.center X)).map eQ.toMonoidHom = ⊤ := by
-    rw [Subgroup.map_sup, SStarTransport.pCore_map_mulEquiv,
+    rw [Subgroup.map_sup, RankThreeCoreUniqueness.Helpers.pCore_map_mulEquiv,
       SStarTransport.goldschmidtLayer_map_mulEquiv']
     exact ha
   have hM : CFSG.Open.pCore 2 (X ⧸ Subgroup.center X) ⊔

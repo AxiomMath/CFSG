@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwA5Cover
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Build
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Label
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -86,7 +87,7 @@ private theorem dvd_card_quot_center_statedSU_six {n p : ℕ} (F : Type) [Field 
     have hfac : 2 ^ (2 * n) - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
       rw [show 2 ^ (2 * n) = (2 ^ n) ^ 2 by rw [pow_two, ← pow_add]; congr 1; ring]
       simpa using (Nat.sq_sub_sq (2 ^ n) 1)
-    obtain ⟨k, hk⟩ := CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.three_dvd_pow_add_one hodd
+    obtain ⟨k, hk⟩ := three_dvd_two_pow_add_one hodd
     rw [hfac, hk]
     exact ⟨k * (2 ^ n - 1), by ring⟩
   have hpd : p ∣ Nat.card ((StatedSU 6 (2 ^ n) F) ⧸

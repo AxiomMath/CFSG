@@ -46,7 +46,7 @@ theorem ggSixLinearJInput_of_torus (hT : GGLinearTorusComponentInput) : GGSixLin
     rw [hk0, pow_zero] at hk
     exact Subgroup.card_eq_one.mp hk
   have hJc : IsComponentOf J (ggG0 p B x L D J ⊓ Subgroup.centralizer (D : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le h.j_isComponentOf_centralizer
+    IsComponentOf.of_le_of_le h.j_isComponentOf_centralizer
       (le_inf h.le_ggG0 (h.j_le_inf.trans inf_le_right)) inf_le_right
   have hidx : p ^ 2 ≤ (Subgroup.centralizer (J : Set G)).relIndex Bs := by
     have hDeq : D = B ⊓ Subgroup.centralizer (J : Set G) := h.stdSub.1.2.2.2.2.2.2

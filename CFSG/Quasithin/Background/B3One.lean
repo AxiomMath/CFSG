@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B3Rank
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -129,7 +130,7 @@ theorem U0_le_closure_pairs : U0 n ≤ Subgroup.closure (pairs n) := by
       exact absurd hmem (Finset.notMem_empty i)
     rw [this]
     exact Subgroup.one_mem _
-  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.2 h0
+  · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.1 h0
     obtain ⟨b, hb, hba⟩ := exists_second hw ha
     have hw' : w * pair a b ∈ U0 n := (U0 n).mul_mem hw (pair_mem_U0 hba.symm)
     have hlt : (supp (w * pair a b)).card < m := by
@@ -140,19 +141,6 @@ theorem U0_le_closure_pairs : U0 n ≤ Subgroup.closure (pairs n) := by
       rw [mul_assoc, U_mul_self, mul_one]
     rw [h2]
     exact Subgroup.mul_mem _ h1 (Subgroup.subset_closure ⟨a, b, hba.symm, rfl⟩)
-
-theorem exists_third (hn : 3 ≤ n) (a c : Fin n) : ∃ b : Fin n, b ≠ a ∧ b ≠ c := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, c} := by
-    intro x _
-    by_cases h1 : x = a
-    · simp [h1]
-    · simp [hcon x h1]
-  have h4 := Finset.card_le_card hsub
-  have h5 : ({a, c} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-  simp only [Finset.card_univ, Fintype.card_fin] at h4
-  omega
 
 theorem exists_pair_mul (hn : 3 ≤ n) {x : U n} (h1 : x ≠ 1) (h2 : x ≠ eVec n) :
     ∃ σ : Gp n, σ ∈ alternatingGroup (Fin n) ∧
@@ -178,7 +166,7 @@ theorem exists_pair_mul (hn : 3 ≤ n) {x : U n} (h1 : x ≠ 1) (h2 : x ≠ eVec
     rw [h] at hxa
     rw [hxa] at hxc
     exact one_ne_zero hxc
-  obtain ⟨b, hba, hbc⟩ := exists_third hn a c
+  obtain ⟨b, hba, hbc⟩ := CFSG.exists_ne_ne hn a c
   have hab : a ≠ b := hba.symm
   set σ : Gp n := Equiv.swap a b * Equiv.swap b c with hσdef
   have hσ : σ ∈ alternatingGroup (Fin n) := by
@@ -294,7 +282,7 @@ theorem pair_not_mem_Esub (hn : 3 ≤ n) (i j : Fin n) : pair i j ∉ Esub n := 
   rintro (h | h)
   · have := congrArg (fun w : U n => w.val i) h
     simp [pair] at this
-  · obtain ⟨k, hki, hkj⟩ := exists_third hn i j
+  · obtain ⟨k, hki, hkj⟩ := CFSG.exists_ne_ne hn i j
     have := congrArg (fun w : U n => w.val k) h
     simp [pair, eVec, hki, hkj] at this
 
@@ -308,7 +296,7 @@ theorem B3_1_1 (hn : 5 ≤ n) :
   have hker : ∀ w : ↥(U0 n), π w = 1 ↔ (w : U n) ∈ Esub n := fun w => QuotientGroup.eq_one_iff w
   constructor
   · obtain ⟨i, j, hij⟩ : ∃ i j : Fin n, i ≠ j := by
-      obtain ⟨b, hb, -⟩ := exists_third (by omega : 3 ≤ n) ⟨0, by omega⟩ ⟨0, by omega⟩
+      obtain ⟨b, hb, -⟩ := CFSG.exists_ne_ne (by omega : 3 ≤ n) ⟨0, by omega⟩ ⟨0, by omega⟩
       exact ⟨b, ⟨0, by omega⟩, hb⟩
     refine ⟨⟨1, π ⟨pair i j, pair_mem_U0 hij⟩, ?_⟩⟩
     intro h

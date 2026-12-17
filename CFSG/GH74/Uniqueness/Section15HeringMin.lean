@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.Section15HeringSolv
 public import CFSG.GH74.Uniqueness.Section15HeringCaseA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PermutationRegular
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -122,7 +123,7 @@ theorem CE.normalClosure_eq_top [Finite G] [Finite F] (hC : CE G F m) :
     subst hm3
     have hcard : Nat.card X₀ = 168 := by
       rw [Nat.card_congr φ.toEquiv]
-      exact CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two
+      exact card_gl32
     have hstab : Nat.card (stabilizer X₀ (0 : F)) = 21 := by
       have h1 := (stabilizer X₀ (0 : F)).card_mul_index
       rw [index_stabilizer, orbit_eq_univ, Set.ncard_univ, hC.card, hcard] at h1

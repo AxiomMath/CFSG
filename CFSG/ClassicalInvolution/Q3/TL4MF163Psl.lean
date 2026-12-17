@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Gam
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Res
 public import CFSG.ClassicalInvolution.Q3.TL4InductDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -47,7 +48,7 @@ theorem eq_one_or_conj_of_quat_psl2 [IsSimpleGroup (genFittingFStar X)] {p f : �
     rw [CharP.cast_eq_zero_iff F p 2] at h1
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h1)
   set N := genFittingFStar X with hN
-  have hNn : N.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal X
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hnab : ∃ a b : N, a * b ≠ b * a := by
     obtain ⟨x, y, hxy⟩ :=
       ComponentClassification.CatalogueBSmallRee.projectiveSpecialLinear_two_nonabelian F

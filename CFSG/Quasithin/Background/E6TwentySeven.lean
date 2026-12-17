@@ -35,7 +35,7 @@ theorem le_sup_normalizer_of_isSylowTwoOf {B N K : Subgroup G} (hB : IsSylowTwoO
     have := congrArg (fun X : Subgroup G => x ∈ X) hnk
     simpa only [mem_cjSub, B6.mem_conjSub, eq_iff_iff] using this
   have hm : n⁻¹ * k ∈ Subgroup.normalizer (B : Set G) := by
-    refine E5.mem_normalizer_of_cjSub_eq ?_
+    refine S152S.mem_normalizer_of_cjSub_eq_self ?_
     ext y
     rw [mem_cjSub]
     have e1 : (n⁻¹ * k)⁻¹ * y * (n⁻¹ * k) = k⁻¹ * (n * y * n⁻¹) * k := by group
@@ -49,7 +49,7 @@ theorem le_sup_normalizer_of_isSylowTwoOf {B N K : Subgroup G} (hB : IsSylowTwoO
 theorem thompsonJk_le_of_isSylowTwoOf {j : ℕ} {S X : Subgroup G} (hS : IsSylowTwoOf S X) :
     H13.thompsonJk j S ≤ H13.thompsonJk j X := by
   refine iSup₂_le fun A hA => E5.le_thompsonJk (hA.1.trans hS.1) hA.2.1 fun B hBX hB => ?_
-  obtain ⟨x, -, hxB⟩ := exists_conj_le_of_isSylowTwoOf hS hBX (B2F.isPGroup_of_isElemAbelian hB)
+  obtain ⟨x, -, hxB⟩ := exists_conj_le_of_isSylowTwoOf hS hBX (G92.isPGroup_two_of_elem hB)
   have := hA.2.2 _ hxB (isElemAbelian_cjSub hB)
   rwa [card_cjSub] at this
 
@@ -61,8 +61,8 @@ theorem normalizer_thompsonJ_le {Q S M : Subgroup G}
   have hNQ : Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
     intro g hg
     rw [hJeq]
-    exact E5.mem_normalizer_of_cjSub_eq (cjSub_thompsonJ hg)
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    exact S152S.mem_normalizer_of_cjSub_eq_self (cjSub_thompsonJ hg)
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨thompsonJ S, hJ1, hS2.to_le (thompsonJ_le_self S), rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (thompsonJ S : Set G)))
   have hM'eq : M' = M := hM.2 M' ⟨hM', hNQ.trans hle⟩
@@ -86,7 +86,7 @@ theorem isSylowTwoOf_of_normalizer_le {M K S : Subgroup G} (hS : IsSylowTwoOf S 
   have hP2' : IsPGroup 2 ↥P := hP2
   have : Group.IsNilpotent ↥P := hP2'.isNilpotent
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt
-  obtain ⟨y, hyN, hyS⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨y, hyN, hyS⟩ := exists_mem_notMem_of_lt hgrow
   have hyS' : (y : G) ∉ S := hyS
   have hyNS : (y : G) ∈ Subgroup.normalizer (S : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -138,7 +138,7 @@ theorem e6_27_of_parabolics {T M V U : Subgroup G} (h : HypE61 T M V) (hUV : U �
     have hJQ : thompsonJ S ≤ Q :=
       (thompsonJ_le_thompsonJk j S).trans (hJS.trans (inf_le_inf_right _ inf_le_left))
     have hNJ := normalizer_thompsonJ_le h.isUniqueM_normalizer_Q hJQ hQS hS2 hJ1
-    exact fun g hg => hNJ (E5.mem_normalizer_of_cjSub_eq (cjSub_thompsonJ hg))
+    exact fun g hg => hNJ (S152S.mem_normalizer_of_cjSub_eq_self (cjSub_thompsonJ hg))
   have hSK : IsSylowTwoOf S K :=
     isSylowTwoOf_of_normalizer_le hS inf_le_right (h.inM.2.trans' inf_le_left) hNS
   set K₁ := twoPrimeResidual K with hK₁def

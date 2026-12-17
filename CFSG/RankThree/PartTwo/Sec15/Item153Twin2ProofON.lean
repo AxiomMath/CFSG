@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item145BotNo135
 import CFSG.RankThree.PartTwo.Sec14.Concl142HJPoint
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec4.Item426RestModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,12 +33,6 @@ variable {G : Type} [Group G] [Finite G]
     Sec15R G A c L → Step156ONXK A (lB A)
 
 namespace Proof153Twin2
-
-omit [Finite G] in
-theorem center_eq_bot_of_mulEquiv' {X T : Type*} [Group X] [Group T] (e : X ≃* T)
-    (hT : Subgroup.center T = ⊥) : Subgroup.center X = ⊥ := by
-  refine Subgroup.eq_bot_of_card_eq _ ?_
-  rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hT, Subgroup.card_bot]
 
 theorem exists_hj_point_of_on
     (h134 : Item134) (h48 : Sec4.Item4_8) {A : Subgroup G} {c : G} {L : Subgroup G}
@@ -62,13 +58,13 @@ theorem exists_hj_point_of_on
   have hZbar : Subgroup.center (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) ≠ ⊥ := by
     intro hbot
     have h1 : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ :=
-      center_eq_bot_of_mulEquiv' (QuotientGroup.quotientMulEquivOfEq hcore).symm hbot
+      GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hcore).symm hbot
     have h2 := hON.1
     rw [h1, Subgroup.card_bot] at h2
     omega
   have hcen : ∀ {T : Type} [Group T], Subgroup.center T = ⊥ →
       (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) ≃* T → False := fun hT e =>
-    hZbar (center_eq_bot_of_mulEquiv' e hT)
+    hZbar (GorensteinWalter.center_eq_bot_of_mulEquiv e hT)
   rcases Proof1515.cases148_of_mem_scriptY4 h148 h.isElemAbelian.1 hY hYΔ with
     ⟨c', hc', -, L', hL', hcases⟩ | ⟨c', L', hc', hL', hJ, -⟩ | ⟨⟨φ⟩, -⟩ |
       ⟨c', L', n, m, hc', hL', hn, -, hiso, -⟩

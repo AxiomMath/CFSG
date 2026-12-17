@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecD551B
 public import CFSG.Quasithin.Vol2.Ch11SecGBasic
 public import CFSG.Quasithin.Vol2.Ch11SecGFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,42 +13,13 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_conjClosure_of {U S K : Subgroup G}
-    (hKU : K ≤ Subgroup.normalizer (U : Set G)) (hSK : S ≤ Subgroup.normalizer (K : Set G)) :
-    K ≤ Subgroup.normalizer (conjClosure U S : Set G) := by
-  have key : ∀ k ∈ K, ∀ x ∈ conjClosure U S, k * x * k⁻¹ ∈ conjClosure U S := by
-    intro k hk x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨s, hs, u, hu, rfl⟩ := hx
-      have hk' : s⁻¹ * k * s ∈ K := by
-        have h1 := (Subgroup.mem_normalizer_iff.mp (hSK (inv_mem hs)) k).mp hk
-        simpa using h1
-      have hu' : (s⁻¹ * k * s) * u * (s⁻¹ * k * s)⁻¹ ∈ U :=
-        (Subgroup.mem_normalizer_iff.mp (hKU hk') u).mp hu
-      have h2 := mem_conjClosure hs hu'
-      convert h2 using 1
-      group
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have h2 := (conjClosure U S).mul_mem ihx ihy
-      convert h2 using 1
-      group
-    | inv x _ ih =>
-      have h2 := (conjClosure U S).inv_mem ih
-      convert h2 using 1
-      group
-  intro k hk
-  exact SecD.mem_normalizer_of_conj (key k hk) fun x hx => by
-    simpa using key k⁻¹ (inv_mem hk) x hx
-
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
 theorem card_conjSub_V₁ (h1102 : Stmt11_0_2) (h1141 : Stmt11_4_1) (h : Hyp11 G T L I n)
     {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁) (m : G) :
     Nat.card (conjSub m V₁) = 2 ^ n := by
   have hset := SecD.natSetting11_of h1102 h1141 h hV₁
-  rw [card_conjSub]
+  rw [Loc442Q.card_conjSub_eq]
   have h1 := SecA.IsVi.relIndex_eq hV₁
   rw [hset.cV, Subgroup.relIndex_bot_left, mul_one] at h1
   exact h1
@@ -64,13 +36,13 @@ theorem conjSub_kOf_eq_of_mem (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
   obtain ⟨y, hy, hgy⟩ := exists_centralizer_conjSub_eq h1141 h hV₁ (hV₁V hz) hz1
     (conjSub_mono g hV₁V hzg)
   have hmV : y⁻¹ * g ∈ Subgroup.normalizer (V : Set G) := by
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     rw [conjSub_mul, hgy, conjSub_conjSub_inv]
   have hmL := SecA.normalizer_fsuV_le h331 h hmV
   have hE := isEndStable_conjSub hmL hmV (SecA.IsVi.isEndStable hV₁)
   have hPV : conjSub (y⁻¹ * g) V₁ ≤ V := by
     have h1 := conjSub_mono (y⁻¹ * g) hV₁V
-    rwa [F7.conjSub_eq_of_mem_normalizer hmV] at h1
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hmV] at h1
   obtain ⟨l, hl, hPl⟩ := hPt G T L I n V₁ _ hset hkind hV₁ hPV hE
     (card_conjSub_V₁ h1102 h1141 h hV₁ _)
   have hyz : y * z = z * y := Subgroup.mem_centralizer_singleton_iff.mp hy
@@ -88,14 +60,14 @@ theorem conjSub_kOf_eq_of_mem (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
     exact Subgroup.mem_bot.mp hz')
   have hl1 := hTI G T L I n V₁ hset hV₁ l hl hne
   have hmV₁ : y⁻¹ * g ∈ Subgroup.normalizer (V₁ : Set G) :=
-    mem_normalizer_of_conjSub_eq (by rw [hPl, hl1])
+    SBc13.mem_normalizer_of_conjSub_eq_self (by rw [hPl, hl1])
   have hyK : y ∈ Subgroup.normalizer (KOf L V₁ V₁ : Set G) :=
     centralizer_le_normalizer_kOf hTI h1102 h1141 h1142 h hV₁ hz hz1 hy
   calc conjSub g (KOf L V₁ V₁) = conjSub y (conjSub (y⁻¹ * g) (KOf L V₁ V₁)) := by
         rw [← conjSub_mul, mul_inv_cancel_left]
     _ = conjSub y (KOf L V₁ V₁) := by
-        rw [F7.conjSub_eq_of_mem_normalizer (SecD.normalizer_le_normalizer_kOf L V₁ V₁ hmV₁)]
-    _ = KOf L V₁ V₁ := F7.conjSub_eq_of_mem_normalizer hyK
+        rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (SecD.normalizer_le_normalizer_kOf L V₁ V₁ hmV₁)]
+    _ = KOf L V₁ V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hyK
 
 theorem inf_conjSub_eq_bot (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
     (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h1141 : Stmt11_4_1) (h1142 : Stmt11_4_2)
@@ -125,7 +97,7 @@ theorem inf_conjSub_eq_bot (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
   have hH : conjSub g H₁ = K ⊔ S := by
     have e1 : H₁ = K ⊔ conjSub k T := by
       conv_lhs => rw [← F7.conjSub_eq_of_mem hk]
-      rw [hH₁def, conjSub_sup, F7.conjSub_eq_of_mem_normalizer (hH₁K hk)]
+      rw [hH₁def, conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH₁K hk)]
     rw [hSeq, e1, conjSub_sup, hKg]
   have hSH : S ≤ conjSub g H₁ := hH ▸ le_sup_right
   have hSK : S ≤ Subgroup.normalizer (K : Set G) := by
@@ -139,7 +111,7 @@ theorem inf_conjSub_eq_bot (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
     S.mul_mem (S.mul_mem hs (hUS hu)) (S.inv_mem hs)
   have hNnorm : conjSub g H₁ ≤ Subgroup.normalizer (N : Set G) := by
     rw [hH]
-    exact sup_le (le_normalizer_conjClosure_of hKU hSK) (le_normalizer_conjClosure U S)
+    exact sup_le (SecA.le_normalizer_conjClosure_of_le' hKU hSK) (le_normalizer_conjClosure U S)
   have hNO : N ≤ pCoreOf 2 (conjSub g H₁) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hNS.trans hSH) hNnorm (hS2.to_le hNS)
   rw [← pCoreOf_conjSub]

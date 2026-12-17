@@ -13,6 +13,8 @@ public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedG2
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSL
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSp
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProof
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -111,7 +113,7 @@ theorem false_of_isList46One {m : ℕ} (hm : Odd m) (hm3 : 3 ≤ m)
     have h24 : Nat.card X ∣ 24 := by
       rw [Nat.card_congr φ.toEquiv]
       refine (Sec4.card_projSL_dvd 2 (GaloisField 3 1)).trans ?_
-      rw [Sec6.BThreeCensus.card_SL_galoisField 2 3 1 one_ne_zero]
+      rw [card_SL_galoisField 2 3 1 one_ne_zero]
       decide
     have hdvd : Nat.card (projSU 3 2 m) ∣ Nat.card X := Subgroup.card_dvd_of_injective ι hι
     have h2 := Item419Res3.two_pow_dvd_card_projSU_three_two hm
@@ -125,15 +127,15 @@ theorem false_of_isList46Two {m : ℕ} (hm3 : 3 ≤ m)
   obtain ⟨p, e, hpf, hp3, he1, he2, hSL | hφ | hφ⟩ := hX
   · obtain ⟨F, _, _, ⟨hF, ⟨φ⟩⟩ | ⟨hF, ⟨φ⟩⟩⟩ := hSL
     · have h2F : (2 : F) ≠ 0 :=
-        CFSG.GH74.Filter.two_ne_zero_of_card_eq hpf.out (by omega) (m := e) hF
+        two_ne_zero_of_card_eq hpf.out (by omega) (f := e) hF
       have := twoRank_le_two_of_det_one h2F (CFSG.Assembly.LowTwoRank.StatedSL 3 F)
-        (fun x hx => CFSG.SectionRank.OddCover.det_eq_one_of_mem_statedSL hx)
+        (fun x hx => Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 hx)
       exact false_of_twoRank_le_two hm3 ι hι
         ((CFSG.GH74.twoRank_eq_of_mulEquiv φ).trans_le this)
-    · have h2F : (2 : F) ≠ 0 := CFSG.GH74.Filter.two_ne_zero_of_card_eq hpf.out (by omega)
-        (m := e * 2) (by rw [hF, pow_mul])
+    · have h2F : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hpf.out (by omega)
+        (f := e * 2) (by rw [hF, pow_mul])
       have := twoRank_le_two_of_det_one h2F (CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ e) F)
-        (fun x hx => CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx)
+        (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx)
       exact false_of_twoRank_le_two hm3 ι hι
         ((CFSG.GH74.twoRank_eq_of_mulEquiv φ).trans_le this)
   · obtain ⟨φ⟩ := hφ

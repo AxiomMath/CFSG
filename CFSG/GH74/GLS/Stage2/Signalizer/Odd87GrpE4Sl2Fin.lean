@@ -46,7 +46,7 @@ theorem sl2_final (F : E4Hyp G z k) {c : E4Ctx G z A a p X} (d : SubData c J)
   have hJn : J.Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hconj : J.map (MulAut.conj g).toMonoidHom = J := by
-      refine hcomp _ (isComponent_conj d.comp g) ?_
+      refine hcomp _ (RankThree.PartTwo.Sec4.dmr_conj_isComponent d.comp g) ?_
       rintro _ ⟨m, hm, rfl⟩
       exact hnclN.conj_mem m (hJK hm) g
     have : g * n * g⁻¹ ∈ J.map (MulAut.conj g).toMonoidHom := Subgroup.mem_map.mpr ⟨n, hn, rfl⟩
@@ -71,12 +71,12 @@ theorem sl2_final (F : E4Hyp G z k) {c : E4Ctx G z A a p X} (d : SubData c J)
   · obtain ⟨hSL, hX3, -, -, -⟩ := ha
     refine Or.inr ⟨?_, ?_⟩
     · rw [hncl]
-      exact Transport.hasSL2Model_of_mulEquiv e.symm hSL
+      exact Final.ModelLUT.hasSL2Model_of_equiv e.symm hSL
     · exact (card_X_eq_secX hXJ hker).trans hX3
   · obtain ⟨n, hn3, hSL, hSyl, -⟩ := hb
     refine Or.inl ⟨n, hn3, ?_, ?_⟩
     · rw [hncl]
-      exact Transport.hasSL2Model_of_mulEquiv e.symm hSL
+      exact Final.ModelLUT.hasSL2Model_of_equiv e.symm hSL
     · rw [hncl]
       exact isSylowOf_of_secPsi hXJ hker hSyl
 

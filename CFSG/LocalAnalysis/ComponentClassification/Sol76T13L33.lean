@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Props33C
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma316
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,54 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.ComponentClassific
 
 variable {G : Type} [Group G] [Finite G] {𝒜 : Thm13Ambient}
 
-omit [Finite G] in
-theorem conjugate_conjugate_mul (H : Subgroup G) (a b : G) :
-    conjugate (conjugate H a) b = conjugate H (a * b) := by
-  ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff,
-    show a * (b * x * b⁻¹) * a⁻¹ = a * b * x * (a * b)⁻¹ by group]
-
-omit [Finite G] in
-theorem conjClosure_le_of_le_self {T L : Subgroup G} (hTL : T ≤ L) : conjClosure T L ≤ L := by
-  rw [conjClosure_eq_iSup]
-  refine iSup₂_le fun l hl => ?_
-  have h1 : L.map (MulAut.conj l⁻¹).toMonoidHom = L :=
-    mem_normalizer_iff_map_conj_eq.mp (le_normalizer (inv_mem hl))
-  calc conjugate T l = T.map (MulAut.conj l⁻¹).toMonoidHom := rfl
-    _ ≤ L.map (MulAut.conj l⁻¹).toMonoidHom := map_mono hTL
-    _ = L := h1
-
-omit [Finite G] in
-theorem conjugate_one' (H : Subgroup G) : conjugate H 1 = H := by
-  ext x
-  rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
-
-theorem exists_orderOf_eq_two_of_isTwoComponentIn {X C : Subgroup G} (hX : IsTwoComponentIn X C) :
-    ∃ b ∈ X, orderOf b = 2 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hq : IsQuasisimple (↥X ⧸ pPrimeCore 2 ↥X) := isQuasisimple_quotient_of_isPComponent hX.1 hX.2
-  by_contra hno
-  push Not at hno
-  have hodd : Odd (Nat.card ↥X) := by
-    by_contra hev
-    rw [Nat.not_odd_iff_even] at hev
-    have := Fintype.ofFinite ↥X
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card (G := ↥X) 2
-      (by rw [← Nat.card_eq_fintype_card]; exact even_iff_two_dvd.mp hev)
-    exact hno x x.2 (by rw [orderOf_coe]; exact hx)
-  have htop : pPrimeCore 2 ↥X = ⊤ :=
-    eq_top_iff.mpr (le_sSup ⟨inferInstance, by rw [card_top]; exact Nat.coprime_two_left.mpr hodd⟩)
-  have hnt : Nontrivial (↥X ⧸ pPrimeCore 2 ↥X) := LocalCores.isQuasisimple_nontrivial hq
-  obtain ⟨y, z, hyz⟩ := hnt.exists_pair_ne
-  induction y using QuotientGroup.induction_on with
-  | H y =>
-  induction z using QuotientGroup.induction_on with
-  | H z =>
-  apply hyz
-  rw [QuotientGroup.eq, htop]
-  exact mem_top _
-
 theorem eq_or_eq_of_le_sup {C X P P' : Subgroup G} (hX : IsTwoComponentIn X C)
     (hP : IsTwoComponentIn P C) (hP' : IsTwoComponentIn P' C) (hle : X ≤ P ⊔ P') :
     X = P ∨ X = P' := by
@@ -69,7 +23,7 @@ theorem eq_or_eq_of_le_sup {C X P P' : Subgroup G} (hX : IsTwoComponentIn X C)
   have hPX : P ≤ coreActionKernel X := GSThmB.B5a.le_coreActionKernel_of_ne hX.1 hP.1 hX.2 hP.2 h1
   have hP'X : P' ≤ coreActionKernel X :=
     GSThmB.B5a.le_coreActionKernel_of_ne hX.1 hP'.1 hX.2 hP'.2 h2
-  have hperf : ⁅X, X⁆ = X := UnbalancedCorr.commutator_eq_of_isPComponent hX.1 hX.2
+  have hperf : ⁅X, X⁆ = X := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hX.1 hX.2
   exact not_le_coreActionKernel_of_le le_rfl hperf (exists_orderOf_eq_two_of_isTwoComponentIn hX)
     (hle.trans (sup_le hPX hP'X))
 
@@ -101,7 +55,7 @@ theorem conjClosure_le_of_two_le_pRank (h32 : Lemma32InputFor 𝒜) (h315a : Lem
     rw [hCU, inf_eq_left.mpr haK, twoLayerIn_eq_self_of_isTwoComponentIn hK.1] at h1
     exact h1.trans (solomonKStarOf_le_twoLayerIn Ca)
   have hKS : K ≤ S := le_conjClosure K La
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   have hKinv := exists_orderOf_eq_two_of_mem_solomonKStar hK.2
   have hcomm := commutator_eq_bot_of_mem_kStarComponents h315a hG hN hK' hK hne
   have hstep : ∀ e ∈ K' ⊓ Ca, orderOf e = 2 →
@@ -128,16 +82,16 @@ theorem conjClosure_le_of_two_le_pRank (h32 : Lemma32InputFor 𝒜) (h315a : Lem
         rw [sup_comm]
         exact FooteLit.oddResidualIn_le _ hxB
       have hKO : K ≤ normalizer (oddCoreIn Ca : Set G) := haK.trans (le_normalizer_oddCoreIn Ca)
-      obtain ⟨o, ho, k, hk, rfl⟩ := exists_mul_of_mem_sup_normalizer hKO hxKO
+      obtain ⟨o, ho, k, hk, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hKO hxKO
       have hoL : o ∈ La := by
         have : o = o * k * k⁻¹ := by group
         rw [this]
-        exact mul_mem (conjClosure_le_of_le_self hKL hx) (inv_mem (hKL hk))
+        exact mul_mem (conjClosure_le_self hKL hx) (inv_mem (hKL hk))
       have hLO : La ≤ normalizer (oddCoreIn Ca : Set G) :=
         (map_subtype_le _).trans (le_normalizer_oddCoreIn Ca)
       have hoO : o ∈ oddCoreIn La :=
         inf_le_oddCoreIn (coprime_card_oddCoreIn Ca) hLO ⟨ho, hoL⟩
-      exact mul_mem (mem_sup_left hoO) (mem_sup_right hk)
+      exact mul_mem (Subgroup.mem_sup_left hoO) (Subgroup.mem_sup_right hk)
     ·
       exfalso
       have hSB : S = B := by rw [hS, hcl, hBe, sup_idem]
@@ -193,7 +147,7 @@ theorem conjClosure_le_of_two_le_pRank (h32 : Lemma32InputFor 𝒜) (h315a : Lem
     fun hX hXS => eq_or_eq_of_le_sup hX hB₁ hP'2 (hS₁ ▸ hXS)
   have hinvol : ∀ {B : Subgroup G} {e : G}, e * e = 1 → conjugate (conjugate B e) e = B := by
     intro B e he
-    rw [conjugate_conjugate_mul, he, conjugate_one']
+    rw [GF2Type.CenterFour.cj_conj_conj, he, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   have hS₂e : conjugate S e₂ = S := by
     rw [hS₂, conjugate, Subgroup.map_sup, ← conjugate, ← conjugate,
       hinvol (hsq' (hsq v)), sup_comm]
@@ -205,15 +159,15 @@ theorem conjClosure_le_of_two_le_pRank (h32 : Lemma32InputFor 𝒜) (h315a : Lem
   rcases hPe₂ with hPP | hPP'
   ·
     have hP'e₂ : conjugate P' e₂ = P' := by
-      rw [hP', conjugate_conjugate_mul, hcommE, ← conjugate_conjugate_mul, hPP]
+      rw [hP', GF2Type.CenterFour.cj_conj_conj, hcommE, ← GF2Type.CenterFour.cj_conj_conj, hPP]
     rcases hpair hB₂ (hS₂ ▸ le_sup_left) with h | h
     · exact hne₂ (by rw [h, hPP])
     · exact hne₂ (by rw [h, hP'e₂])
   ·
     have hPe₃ : conjugate P (e₁ * e₂) = P := by
-      rw [← conjugate_conjugate_mul, ← hP', ← hPP', hinvol (hsq' (hsq v))]
+      rw [← GF2Type.CenterFour.cj_conj_conj, ← hP', ← hPP', hinvol (hsq' (hsq v))]
     have hP'e₃ : conjugate P' (e₁ * e₂) = P' := by
-      rw [hP', conjugate_conjugate_mul, ← mul_assoc, hsq' (hsq u), one_mul, hPP']
+      rw [hP', GF2Type.CenterFour.cj_conj_conj, ← mul_assoc, hsq' (hsq u), one_mul, hPP']
     rcases hpair hB₃ (hS₃ ▸ le_sup_left) with h | h
     · exact hne₃ (by rw [h, hPe₃])
     · exact hne₃ (by rw [h, hP'e₃])

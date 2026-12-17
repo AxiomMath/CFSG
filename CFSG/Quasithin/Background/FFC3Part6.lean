@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.FFC3Data
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.B4L3Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,11 +15,8 @@ namespace FFC
 
 open Matrix CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
-theorem mem_StatedSL_two {n : ℕ} (g : GL (Fin n) (ZMod 2)) : g ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
-
 @[expose] def toStated (n : ℕ) : GL (Fin n) (ZMod 2) →* ↥(StatedSL n (ZMod 2)) :=
-  (MonoidHom.id (GL (Fin n) (ZMod 2))).codRestrict _ mem_StatedSL_two
+  (MonoidHom.id (GL (Fin n) (ZMod 2))).codRestrict _ StatedAPI.mem_statedSL_zmod_two
 
 theorem toStated_surjective (n : ℕ) : Function.Surjective (toStated n) :=
   fun γ => ⟨γ.1, Subtype.ext rfl⟩
@@ -33,7 +33,7 @@ theorem eq_zero_of_fixed_nat {m : ℕ} {x : Fin (m + 2) → ZMod 2}
     x = 0 := by
   funext j
   by_contra hj
-  have hj1 : x j = 1 := zmod2_eq_one_of_ne_zero hj
+  have hj1 : x j = 1 := zmod_two_eq_one hj
   obtain ⟨k, hk⟩ : ∃ k : Fin (m + 2), k ≠ j := by
     by_cases hj0 : j = 0
     · exact ⟨1, by rw [hj0]; exact Fin.one_eq_zero_iff.not.2 (by omega)⟩
@@ -48,7 +48,7 @@ theorem eq_zero_of_fixed_dual {m : ℕ} {w : Fin (m + 2) → ZMod 2}
     w = 0 := by
   funext j
   by_contra hj
-  have hj1 : w j = 1 := zmod2_eq_one_of_ne_zero hj
+  have hj1 : w j = 1 := zmod_two_eq_one hj
   obtain ⟨k, hk⟩ : ∃ k : Fin (m + 2), k ≠ j := by
     by_cases hj0 : j = 0
     · exact ⟨1, by rw [hj0]; exact Fin.one_eq_zero_iff.not.2 (by omega)⟩
@@ -149,26 +149,6 @@ theorem exists_pairData {L : Subgroup (MulAut V)} {U₁ U₂ : Subgroup V}
     · intro g u hu
       exact hβ₂e (toStated (m + 2) g) u hu
 
-theorem eq_of_mul_eq_of_inf_eq_bot {U₁ U₂ : Subgroup V} (h : U₁ ⊓ U₂ = ⊥) {y y' z z' : V}
-    (hy : y ∈ U₁) (hy' : y' ∈ U₁) (hz : z ∈ U₂) (hz' : z' ∈ U₂) (hyz : y * z = y' * z') :
-    y = y' ∧ z = z' := by
-  have h1 : y'⁻¹ * y = z' * z⁻¹ := by
-    have : y'⁻¹ * y * z = z' := by
-      calc y'⁻¹ * y * z = y'⁻¹ * (y * z) := by rw [mul_assoc]
-        _ = y'⁻¹ * (y' * z') := by rw [hyz]
-        _ = z' := by rw [inv_mul_cancel_left]
-    rw [eq_mul_inv_iff_mul_eq]
-    exact this
-  have h2 : y'⁻¹ * y ∈ U₁ ⊓ U₂ :=
-    ⟨U₁.mul_mem (U₁.inv_mem hy') hy, h1 ▸ U₂.mul_mem hz' (U₂.inv_mem hz)⟩
-  rw [h, Subgroup.mem_bot] at h2
-  have hyy : y = y' := by
-    calc y = y' * (y'⁻¹ * y) := by rw [mul_inv_cancel_left]
-      _ = y' := by rw [h2, mul_one]
-  refine ⟨hyy, ?_⟩
-  rw [hyy] at hyz
-  exact mul_left_cancel hyz
-
 namespace PairData
 
 variable {ρ : GL (Fin (m + 2)) (ZMod 2) →* MulAut V} {U₁ U₂ : Subgroup V} (P : PairData m ρ U₁ U₂)
@@ -247,7 +227,7 @@ theorem fixed_eq_bot {L : Subgroup (MulAut V)} (hL : ρ.range = L) (hU : IsIntDi
     intro g
     have h1 := hg g
     rw [map_mul] at h1
-    exact eq_of_mul_eq_of_inf_eq_bot hU.2 (P.inv₁ g y hy) hy (P.inv₂ g z hz) hz h1
+    exact eq_of_mul_eq_of_disjoint hU.2 (P.inv₁ g y hy) hy (P.inv₂ g z hz) hz h1
   have hy1 : y = 1 := P.eq_one_of_fixed₁ hy fun g => (hdec g).1
   have hz1 : z = 1 := P.eq_one_of_fixed₂ hz fun g => (hdec g).2
   rw [hy1, hz1, mul_one]
@@ -306,7 +286,7 @@ theorem mulMap_bijective {L : Subgroup (MulAut V)} (hU : IsIntDirect U₁ U₂ (
       rw [hmem, one_mul] at hak
       exact hak
     have hk' : k = 1 := Subtype.ext hk
-    have h2 := eq_of_mul_eq_of_inf_eq_bot hU.2 (P.e₁.symm x).2 (U₁.one_mem) (P.e₂.symm w).2
+    have h2 := eq_of_mul_eq_of_disjoint hU.2 (P.e₁.symm x).2 (U₁.one_mem) (P.e₂.symm w).2
       (U₂.one_mem) (by rw [hmem, mul_one])
     have hx : P.e₁.symm x = 1 := Subtype.ext h2.1
     have hw : P.e₂.symm w = 1 := Subtype.ext h2.2

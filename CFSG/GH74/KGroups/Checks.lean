@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.KGroups.PermCheck
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -22,15 +23,6 @@ variable {n : ℕ}
   ((((elemsT QP).filter (fun g => orderIs g oa)) ×ˢ
       ((elemsT QP).filter (fun g => orderIs g ob))).filter
     (fun q => pairInvB ws q.1 q.2)).length
-
-theorem closure_pair_top {M : Type*} [Group M] {K : Subgroup M} {x y : M}
-    (hK : K = Subgroup.closure {x, y}) (hx : x ∈ K) (hy : y ∈ K) :
-    Subgroup.closure ({⟨x, hx⟩, ⟨y, hy⟩} : Set K) = ⊤ := by
-  subst hK
-  refine Eq.trans ?_ (Subgroup.closure_closure_coe_preimage (k := {x, y}))
-  congr 1
-  ext ⟨g, hg⟩
-  simp [Subtype.ext_iff]
 
 theorem pairInv_coe_iff {M : Type*} [Group M] (H : Subgroup M) (ws : List (List Bool × ℕ))
     (x y : H) : PairInv ws x y ↔ PairInv ws (x : M) (y : M) := by

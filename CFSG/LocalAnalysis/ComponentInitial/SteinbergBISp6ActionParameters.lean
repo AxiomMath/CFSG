@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64PointTwoGroup
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64OtherParabolic
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Lagrangian
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem pointLabel_eq_ptHom {G : Type} [Group G] {L : Subgroup G} {V : Type} [Ad
       ptHom he hb φ hzC hz (Multiplicative.ofAdd ((w, t), ε)) := by
   rw [show e.repr (w : V) (Sum.inl 1) * e.repr (w : V) (Sum.inr 1) +
       e.repr (w : V) (Sum.inl 2) * e.repr (w : V) (Sum.inr 2) = ptQuad e w from rfl,
-    ← ptHomV_ptQuad he hb w (t + ptQuad e w), add_assoc, zmod_two_add_self_eq_zero, add_zero]
+    ← ptHomV_ptQuad he hb w (t + ptQuad e w), add_assoc, two_add_self, add_zero]
   rfl
 
 theorem exists_action_parameters

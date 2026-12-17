@@ -38,10 +38,10 @@ theorem j4Eleven_oneClassE_J :
   have hne : ⁅x, y⁆ ≠ 1 :=
     ne_one_of_center_card (S := Subgroup.closure ({x, y} : Set J)) hcenter hext.2.2.2 (by norm_num)
   have hsyl : ¬ 11 ^ 4 ∣ Nat.card J := by
-    rw [CFSG.Sporadic.J4.card_J CFSG.Sporadic.J4.j4Facts]
+    rw [J4Facts.cardJ CFSG.Sporadic.J4.j4Facts]
     decide
   have : Finite J := Nat.finite_of_card_ne_zero (by
-    rw [CFSG.Sporadic.J4.card_J CFSG.Sporadic.J4.j4Facts]; norm_num)
+    rw [J4Facts.cardJ CFSG.Sporadic.J4.j4Facts]; norm_num)
   exact oneClassE_of_witness (by norm_num) hsyl hx hy hne hzx hzy h1x h1y h2x h2y 6
     j4Eleven_reach
 

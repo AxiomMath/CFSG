@@ -25,7 +25,7 @@ theorem exists_perfect_lift_quotient_pCore {L T : Subgroup G}
   set R0 : Subgroup ↥L := Y.comap π with hR0
   set R : Subgroup G := R0.map L.subtype with hR
   set K : Subgroup G := Hinf R with hK
-  have hKR : K ≤ R := uc22p21c_Hinf_le R
+  have hKR : K ≤ R := LocalAnalysis.UniquenessCase.UC22.uc22s209_hinf_le R
   have hRL : R ≤ L := Subgroup.map_subtype_le R0
   have hKL : K ≤ L := hKR.trans hRL
   have hKeq : K = (Hinf R0).map L.subtype := by rw [hK, hR, Hinf_map]
@@ -33,7 +33,7 @@ theorem exists_perfect_lift_quotient_pCore {L T : Subgroup G}
     rw [hKeq]
     show ((Hinf R0).map L.subtype).comap L.subtype = Hinf R0
     exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-  have hYinf : Hinf Y = Y := le_antisymm (uc22p21c_Hinf_le Y) (uc22p21c_le_Hinf le_rfl hYperf)
+  have hYinf : Hinf Y = Y := le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22s209_hinf_le Y) (uc22p21c_le_Hinf le_rfl hYperf)
   have hR0map : R0.map π = Y :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) Y
   have himage : (K.subgroupOf L).map π = Y := by

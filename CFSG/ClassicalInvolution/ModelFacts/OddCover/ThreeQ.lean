@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.PrimeThree
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.PPrime
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.SL3
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.SU3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

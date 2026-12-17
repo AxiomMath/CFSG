@@ -103,7 +103,7 @@ theorem siegelN_herm_left {w : Fin 2 → W} {P : U ≃ₗ[F] (Fin 2 → F)}
       ∑ i, ((M *ᵥ P u) i) • (w i : Fin 4 → F) := by
     rw [siegelN_apply]
     simp
-  rw [hNu, herm_sum_left]
+  rw [hNu, SeitzGeneration.Centers.herm_sum_left]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [herm_smul_left, hP v i]
 

@@ -3,23 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base21
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base19
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base20
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H13 CFSG.Assembly.LowTwoRank K8
-
-theorem K8.finrank_ker_eq {K : Type} [Field K] {f : (Fin 3 → K) →ₗ[K] K} (hf : f ≠ 0) :
-    Module.finrank K (LinearMap.ker f) = 2 := by
-  have h1 := LinearMap.finrank_range_add_finrank_ker f
-  rw [Module.finrank_fin_fun] at h1
-  have h2 : Module.finrank K (LinearMap.range f) ≤ 1 := by
-    have := Submodule.finrank_le (LinearMap.range f)
-    rwa [Module.finrank_self] at this
-  have h3 : Module.finrank K (LinearMap.range f) ≠ 0 := fun h0 =>
-    hf (LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp h0))
-  omega
 
 theorem factVMR2_holds : FactVMR2 := by
   intro G _ _ L V W X T V₁ V₂ n h B hBT hBe hBa hmW

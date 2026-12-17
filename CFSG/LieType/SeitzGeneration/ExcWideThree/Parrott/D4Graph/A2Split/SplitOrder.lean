@@ -16,25 +16,6 @@ section Units
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem card_units_K : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-
-theorem exists_orderOf_eq_three_pow :
-    ∃ ζ : Kˣ, orderOf ζ = 3 ^ (Nat.card K - 1).factorization 3 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  rw [card_units_K] at hg
-  set N := Nat.card K - 1 with hN
-  have hN0 : N ≠ 0 := by
-    have h := Nat.card_pos (α := Kˣ)
-    rw [card_units_K] at h
-    omega
-  have hd : 3 ^ N.factorization 3 ∣ N := Nat.ordProj_dvd N 3
-  have hd' : N / 3 ^ N.factorization 3 ∣ N := Nat.div_dvd_of_dvd hd
-  have hpos : 0 < N / 3 ^ N.factorization 3 :=
-    Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hN0) hd) (by positivity)
-  refine ⟨g ^ (N / 3 ^ N.factorization 3), ?_⟩
-  rw [orderOf_pow_of_dvd hpos.ne' (hg ▸ hd'), hg, Nat.div_div_self hd hN0]
-
-omit [Finite K] in
 theorem mu_sq {ζ : Kˣ} {n : ℕ} (hn : Odd n) (hζ : orderOf ζ = n) :
     ∀ u ∈ Subgroup.zpowers ζ, ∃ b : Kˣ, u = b ^ 2 := by
   intro u hu
@@ -97,12 +78,12 @@ theorem factorization_card_D4_le (hq : Nat.card K % 3 = 1) :
     Nat.factorization_mul hH0 hq12,
     Nat.factorization_mul (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h4) h4) h6,
     Nat.factorization_mul (Nat.mul_ne_zero h2 h4) h4, Nat.factorization_mul h2 h4]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   have eH : (Nat.card (torusGroup Tag.D4 K)).factorization 3 ≤ 4 * (q - 1).factorization 3 := by
     have := (Nat.factorization_le_iff_dvd hH0 (pow_ne_zero 4 hq10)).2 hH 3
-    rwa [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at this
+    rwa [Nat.factorization_pow, smul_apply, smul_eq_mul] at this
   have eq12 : (q ^ 12).factorization 3 = 0 := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 3 ∣ q), mul_zero]
   have e2 : (geomSum 2 1 q).factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (geomSum_two_mod q hq)

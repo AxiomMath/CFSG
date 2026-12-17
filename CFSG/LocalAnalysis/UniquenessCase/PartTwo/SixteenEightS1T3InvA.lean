@@ -13,48 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {V : Type} [CommGroup V]
 
-theorem s16t3_inv_map_fixV_normalizer {E : Subgroup (MulAut V)} {x : MulAut V}
-    (hx : x ∈ Subgroup.normalizer (E : Set (MulAut V))) :
-    (fixV E).map x.toMonoidHom = fixV E := by
-  ext v
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    rw [mem_fixV] at hu ⊢
-    intro l hl
-    have hlinv : x⁻¹ * l * x ∈ E := by
-      have h := (Subgroup.mem_normalizer_iff.mp
-        ((Subgroup.normalizer (E : Set (MulAut V))).inv_mem hx) l).mp hl
-      simpa using h
-    have h1 : (x⁻¹ * l * x) u = u := hu _ hlinv
-    have h2 : x ((x⁻¹ * l * x) u) = x u := by rw [h1]
-    simpa [MulAut.mul_apply, MulAut.apply_inv_self] using h2
-  · intro hv
-    refine ⟨x⁻¹ v, ?_, by simp⟩
-    rw [mem_fixV] at hv ⊢
-    intro l hl
-    have hlinv : x * l * x⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hx l).mp hl
-    have h1 : (x * l * x⁻¹) v = v := hv _ hlinv
-    have h2 : x (l (x⁻¹ v)) = v := by simpa [MulAut.mul_apply] using h1
-    have h3 : x⁻¹ (x (l (x⁻¹ v))) = x⁻¹ v := by rw [h2]
-    simpa [MulAut.apply_inv_self] using h3
-
-theorem s16t3_inv_sumOfNat_const
-    {N : Subgroup (MulAut V) → Subgroup V → Subgroup V → Prop}
-    {L : Subgroup (MulAut V)} {I Z : Subgroup V} (hZI : Z ≤ I) (hNI : N L I Z) :
-    SumOfNat N L I Z 1 := by
-  refine ⟨fun _ => I, fun _ => hZI, ?_, ?_, fun _ => hNI⟩
-  · intro i
-    have hbot : (⨆ (j : Fin 1) (_ : j ≠ i), I) = ⊥ := by
-      apply iSup_eq_bot.2
-      intro j
-      apply iSup_eq_bot.2
-      intro hj
-      exact absurd (Subsingleton.elim j i) hj
-    rw [hbot, sup_bot_eq]
-    exact inf_le_right
-  · rw [iSup_const, sup_eq_right.2 hZI]
-
 theorem s16t3_inv_exists_family {L : Subgroup (MulAut V)} {Z : Subgroup V}
     (h : SumOfNatShape L ⊤ Z 3) :
     ∃ I : Fin 3 → Subgroup V, (∀ i, Z ≤ I i) ∧
@@ -64,22 +22,22 @@ theorem s16t3_inv_exists_family {L : Subgroup (MulAut V)} {Z : Subgroup V}
   rcases hcases with ⟨hSL, hsum⟩ | ⟨hSp, hsum⟩ | ⟨hOP, hsum⟩ | ⟨hOM, hsum⟩ | ⟨hAl, hsum⟩
   · obtain ⟨I, hZI, hind, hsup, hNI⟩ := hsum
     exact ⟨I, hZI, hind, hsup,
-      fun i => ⟨n, Or.inl ⟨hSL, s16t3_inv_sumOfNat_const (hZI i) (hNI i)⟩⟩⟩
+      fun i => ⟨n, Or.inl ⟨hSL, s16h_H5_sumOfNat_one (hZI i) (hNI i)⟩⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hNI⟩ := hsum
     exact ⟨I, hZI, hind, hsup,
-      fun i => ⟨n, Or.inr (Or.inl ⟨hSp, s16t3_inv_sumOfNat_const (hZI i) (hNI i)⟩)⟩⟩
+      fun i => ⟨n, Or.inr (Or.inl ⟨hSp, s16h_H5_sumOfNat_one (hZI i) (hNI i)⟩)⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hNI⟩ := hsum
     exact ⟨I, hZI, hind, hsup,
       fun i => ⟨n, Or.inr (Or.inr (Or.inl
-        ⟨hOP, s16t3_inv_sumOfNat_const (hZI i) (hNI i)⟩))⟩⟩
+        ⟨hOP, s16h_H5_sumOfNat_one (hZI i) (hNI i)⟩))⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hNI⟩ := hsum
     exact ⟨I, hZI, hind, hsup,
       fun i => ⟨n, Or.inr (Or.inr (Or.inr (Or.inl
-        ⟨hOM, s16t3_inv_sumOfNat_const (hZI i) (hNI i)⟩)))⟩⟩
+        ⟨hOM, s16h_H5_sumOfNat_one (hZI i) (hNI i)⟩)))⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hNI⟩ := hsum
     exact ⟨I, hZI, hind, hsup,
       fun i => ⟨n, Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨hAl, s16t3_inv_sumOfNat_const (hZI i) (hNI i)⟩)))⟩⟩
+        ⟨hAl, s16h_H5_sumOfNat_one (hZI i) (hNI i)⟩)))⟩⟩
 
 theorem s16t3_inv_card_closure_eq_eight {V : Type} [CommGroup V]
     {Z : Subgroup V} {I : Fin 3 → Subgroup V} {c : Fin 3 → V}
@@ -199,7 +157,7 @@ theorem s16t3_inv_eq_one_of_trivial_on_summand [Finite V]
     (hstab : ∀ i, I i = (I i).map t.toMonoidHom)
     {j : Fin 3} (htriv : ∀ u ∈ I j, t u * u⁻¹ ∈ fixV L) : t = 1 := by
   have htN : t ∈ Subgroup.normalizer (L : Set (MulAut V)) := h.normal ht
-  have htZ : (fixV L).map t.toMonoidHom = fixV L := s16t3_inv_map_fixV_normalizer htN
+  have htZ : (fixV L).map t.toMonoidHom = fixV L := Quasithin.d321d_map_fixV htN
   have htZmem : ∀ z ∈ fixV L, t z ∈ fixV L := by
     intro z hz
     have : t z ∈ (fixV L).map t.toMonoidHom := ⟨z, hz, rfl⟩
@@ -278,7 +236,7 @@ theorem s16t3_inv_eq_one_of_trivial_on_summand [Finite V]
         simpa [MulAut.mul_apply] using this
       rw [hthis, mul_inv_cancel]
       exact Subgroup.one_mem _
-    exact SumOfNatShape.eq_of_equivariant h.quasi (hnat i) φ hZc hφc
+    exact s16t3_eq_of_equivariant h.quasi (hnat i) φ hZc hφc
   have htop : (⊤ : Subgroup V) ≤ (fixV L).comap (commHom t) := by
     rw [← hsup]
     refine sup_le ?_ ?_

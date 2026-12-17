@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cQ8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_2
 
 public section
 
@@ -146,7 +148,7 @@ theorem normIso_perm_four (h : Setup412 p V X z) (hV : ⁅V, X⁆ = V) (hne : V 
       refine MulEquiv.ext fun k => Subtype.ext ?_
       simp [ψ, actOnKHom_apply, MulAut.conj_apply]
     have hInn4 : Nat.card Inn = 4 := by
-      have := natCard_range_conj_mul_natCard_center ↥V
+      have := RankThree.PartTwo.Sec12.Item125Diag.card_range_conj_mul ↥V
       rw [← hInn, hV8, hZ2] at this
       omega
     obtain ⟨-, hcardX⟩ := card_range_actOnK_X h hV hne e
@@ -167,7 +169,7 @@ theorem normIso_perm_four (h : Setup412 p V X z) (hV : ⁅V, X⁆ = V) (hne : V 
     · exfalso
       have hζ : ψ ⟨z, hzN⟩ ∈ ψ.range := ⟨_, rfl⟩
       have hnormal : (Inn.subgroupOf ψ.range).Normal := by
-        have := inn_normal ↥V
+        have := normal_range_conj ↥V
         exact Subgroup.Normal.subgroupOf this _
       have hrel := Subgroup.relIndex_mul_card Inn ψ.range
       rw [inf_eq_left.mpr hInnR, hInn4, hR12] at hrel

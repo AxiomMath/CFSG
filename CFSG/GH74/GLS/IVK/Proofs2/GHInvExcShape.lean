@@ -36,7 +36,7 @@ theorem exists_shape_G2 {M : Type} [Group M] {p f : ℕ} (hp : p.Prime) (hp2 : p
       Nat.card F = p ^ f ∧ (S.z : M) = z := by
   obtain ⟨F, hF, hFin, hcard, ⟨φ⟩⟩ := exists_equiv_of_lieModel hM
   have hodd : Odd (Nat.card F) := odd_card_of_model hp hp2 hcard
-  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have hconj : IsConj (φ z) (z₀ F) :=
     CFSG.LieType.HighestRoot.g2_involutions_isConj hchar (φ z) (z₀ F)
       (by rw [MulEquiv.orderOf_eq]; exact hz) (orderOf_z₀ hchar)

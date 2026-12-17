@@ -72,7 +72,7 @@ theorem exists_unipotent_blockDiag {I : Set ℕ} {x : SpecialLinearGroup (Fin m)
     rw [hlb.det, ← x.prop, hxb.det]
     refine Finset.prod_congr rfl fun k _ => congrArg Matrix.det ?_
     ext ⟨p, hp⟩ ⟨q, hq⟩
-    simp [Matrix.toSquareBlock, Matrix.toSquareBlockProp, hl, hp, hq]
+    simp [Matrix.toSquareBlock, hl, hp, hq]
   let L : SpecialLinearGroup (Fin m) K := ⟨l, hdet⟩
   have hLinv : ((L⁻¹ : SpecialLinearGroup (Fin m) K) : Matrix (Fin m) (Fin m) K) = l⁻¹ := by
     have h : l * ((L⁻¹ : SpecialLinearGroup (Fin m) K) : Matrix (Fin m) (Fin m) K) = 1 :=

@@ -16,7 +16,7 @@ theorem exists_three_threeCycles {n : ℕ} (hn : 9 ≤ n) :
     ∃ c : Fin 3 → alternatingGroup (Fin n),
       (∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle) ∧
       ∀ i j, i ≠ j →
-        Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support := by
+        Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset := by
   classical
   let t : Fin 3 → Finset (Fin n) := fun i =>
     {⟨3 * i.1, by have := i.2; omega⟩, ⟨3 * i.1 + 1, by have := i.2; omega⟩,
@@ -27,7 +27,7 @@ theorem exists_three_threeCycles {n : ℕ} (hn : 9 ≤ n) :
   choose x hx hxs using fun i =>
     CFSG.AlternatingAutomorphism.exists_isThreeCycle_support_eq (ht i)
   refine ⟨fun i => ⟨x i, (hx i).mem_alternatingGroup⟩, hx, fun i j hij => ?_⟩
-  change Disjoint (x i).support (x j).support
+  change Disjoint (x i).supportFinset (x j).supportFinset
   rw [hxs, hxs, Finset.disjoint_left]
   intro a hai haj
   have hij' : i.1 ≠ j.1 := fun h => hij (Fin.ext h)

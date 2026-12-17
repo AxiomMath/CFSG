@@ -11,48 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique B6
 
 namespace E2P
 
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        have h := hAB a₂ ha₂ b₁ hb₁
-        calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [h]
-          _ = a₁ * b₁ * (a₂ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb) }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {N T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ T) :
-    ∃ n ∈ N, ∃ t ∈ T, n * t = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ n ∈ N, ∃ t ∈ T, n * t = x}
-      one_mem' := ⟨1, N.one_mem, 1, T.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨n₁, hn₁, t₁, ht₁, rfl⟩ ⟨n₂, hn₂, t₂, ht₂, rfl⟩
-        have h := (Subgroup.mem_normalizer_iff.mp (hT ht₁) n₂).mp hn₂
-        refine ⟨n₁ * (t₁ * n₂ * t₁⁻¹), N.mul_mem hn₁ h, t₁ * t₂, T.mul_mem ht₁ ht₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨n, hn, t, ht, rfl⟩
-        have h := (Subgroup.mem_normalizer_iff.mp (hT (T.inv_mem ht)) n⁻¹).mp (N.inv_mem hn)
-        refine ⟨t⁻¹ * n⁻¹ * t⁻¹⁻¹, h, t⁻¹, T.inv_mem ht, ?_⟩
-        group }
-  have hle : N ⊔ T ≤ S := sup_le (fun n hn => ⟨n, hn, 1, T.one_mem, mul_one n⟩)
-    (fun t ht => ⟨1, N.one_mem, t, ht, one_mul t⟩)
-  exact hle hx
-
 section Inner
 
 variable {Y : Type} [Group Y]
@@ -108,10 +66,10 @@ theorem autOn_top_le_sup : autOn ⊤ L ≤ (innAut L).range ⊔ autOn T L := by
 theorem isSylowTwoOf_autOn : IsSylowTwoOf (autOn T L) (autOn ⊤ L) := by
   obtain ⟨C, d⟩ := hF.exists_autData
   have hInn : (innAut L).range.Normal := innAut_range_normal L
-  refine ⟨autOn_le_autOn_of_le le_top, isPGroup_autOn hF.minPar.isSylow.2.1 L, ?_⟩
+  refine ⟨AutOn.autOn_mono le_top, isPGroup_autOn hF.minPar.isSylow.2.1 L, ?_⟩
   have hsup : autOn ⊤ L = autOn T L ⊔ (innAut L).range :=
     le_antisymm (by rw [sup_comm]; exact hF.autOn_top_le_sup)
-      (sup_le (autOn_le_autOn_of_le le_top) (range_innAut_le L))
+      (sup_le (AutOn.autOn_mono le_top) (range_innAut_le L))
   have h1 : ((autOn T L).subgroupOf (autOn ⊤ L)).index =
       (autOn T L ⊓ (innAut L).range).relIndex (innAut L).range := by
     rw [hsup]
@@ -146,7 +104,7 @@ theorem asHyp_autOn :
     (MulEquiv.isSimpleGroup_congr e).mp hF.simple, ?_, ?_, ?_⟩
   · obtain ⟨a, b, hab⟩ := hF.exists_ne_comm
     exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
-  · rw [← Subgroup.subgroupOf_sup (range_innAut_le L) (autOn_le_autOn_of_le le_top)]
+  · rw [← Subgroup.subgroupOf_sup (range_innAut_le L) (AutOn.autOn_mono le_top)]
     exact Subgroup.subgroupOf_eq_top.mpr hF.autOn_top_le_sup
   · rw [eq_bot_iff]
     intro α hα

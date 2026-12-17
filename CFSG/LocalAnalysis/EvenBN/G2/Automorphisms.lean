@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.Radicals
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
+import CFSG.Mathlib.FieldTheory.Perfect
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,22 +35,9 @@ theorem isElementaryAbelian_quotient_of_mul_self {G : Type*} [Group G] {N E : Su
       _ = b * a := by rw [hinv, hinv]
   · exact Monoid.exponent_dvd_of_forall_pow_eq_one fun q => by rw [sq]; exact hsq q
 
-theorem orderOf_inv_mul_mul {G : Type*} [Group G] (a w : G) :
-    orderOf (w⁻¹ * a * w) = orderOf a := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj w⁻¹) a
-  rwa [MulAut.conj_apply, inv_inv] at h
-
-theorem card_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  card_map_of_injective (MulAut.conj g).injective
-
 section Frobenius
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem frobeniusEquiv_pow_apply (k : ℕ) (c : K) : (frobeniusEquiv K 2 ^ k) c = c ^ 2 ^ k :=
-  ComponentInitial.ringAut_pow_apply_of_sq (fun a => by
-    rw [frobeniusEquiv_apply, frobenius_def]) k c
 
 theorem orderOf_frobeniusEquiv {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n) :
     orderOf (frobeniusEquiv K 2) = n := by
@@ -135,15 +128,11 @@ section InnFinite
 variable
   {K : Type} [Field K] [Finite K]
 
-theorem conj_injective :
-    Function.Injective (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) :=
-  mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
-
 theorem conj_mem_inn_iff {H : Subgroup (ModGL .G2 K)} {g : adjointGroup .G2 K} :
     MulAut.conj g ∈ inn H ↔ (g : ModGL .G2 K) ∈ H := by
   refine ⟨fun h => ?_, conj_mem_inn⟩
   obtain ⟨g', hg', he⟩ := mem_inn.1 h
-  rwa [← conj_injective he]
+  rwa [← Quasithin.G11.Harris.G2.conj_injective_adjoint he]
 
 theorem mem_centralizer_inn_iff {H : Subgroup (ModGL .G2 K)} {α : MulAut (adjointGroup .G2 K)} :
     α ∈ centralizer (inn H : Set (MulAut (adjointGroup .G2 K))) ↔
@@ -153,12 +142,12 @@ theorem mem_centralizer_inn_iff {H : Subgroup (ModGL .G2 K)} {α : MulAut (adjoi
   · intro h x hx
     have h1 := h _ (conj_mem_inn hx)
     have h2 : MulAut.conj (α x) = MulAut.conj x := by
-      rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
-    exact conj_injective h2
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+    exact Quasithin.G11.Harris.G2.conj_injective_adjoint h2
   · intro h β hβ
     obtain ⟨x, hx, rfl⟩ := mem_inn.1 hβ
     have h2 : α * MulAut.conj x * α⁻¹ = MulAut.conj x := by
-      rw [mulAut_mul_conj_mul_inv, h x hx]
+      rw [Fischer.mul_conj_mul_inv, h x hx]
     calc MulAut.conj x * α = α * MulAut.conj x * α⁻¹ * α := by rw [h2]
       _ = α * MulAut.conj x := by group
 
@@ -170,18 +159,18 @@ theorem mem_normalizer_inn_iff {H : Subgroup (ModGL .G2 K)} {α : MulAut (adjoin
   constructor
   · intro h x
     have := h (MulAut.conj x)
-    rw [mulAut_mul_conj_mul_inv, conj_mem_inn_iff, conj_mem_inn_iff] at this
+    rw [Fischer.mul_conj_mul_inv, conj_mem_inn_iff, conj_mem_inn_iff] at this
     exact this.symm
   · intro h β
     constructor
     · intro hβ
       obtain ⟨x, hx, rfl⟩ := mem_inn.1 hβ
-      rw [mulAut_mul_conj_mul_inv, conj_mem_inn_iff]
+      rw [Fischer.mul_conj_mul_inv, conj_mem_inn_iff]
       exact (h x).2 hx
     · intro hβ
       obtain ⟨y, hy, hye⟩ := mem_inn.1 hβ
       have e : β = MulAut.conj (α⁻¹ y) := by
-        rw [← mulAut_mul_conj_mul_inv, hye]
+        rw [← Fischer.mul_conj_mul_inv, hye]
         group
       rw [e, conj_mem_inn_iff]
       have := (h (α⁻¹ y)).1
@@ -190,7 +179,7 @@ theorem mem_normalizer_inn_iff {H : Subgroup (ModGL .G2 K)} {α : MulAut (adjoin
 
 theorem card_inn {H : Subgroup (ModGL .G2 K)} (h : H ≤ adjointGroup .G2 K) :
     Nat.card (inn H) = Nat.card H := by
-  rw [inn, card_map_of_injective conj_injective]
+  rw [inn, card_map_of_injective Quasithin.G11.Harris.G2.conj_injective_adjoint]
   exact Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
 
 end InnFinite
@@ -362,7 +351,7 @@ theorem yamada_3_18 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
       ∀ (i : Fin Tag.G2.rank) (t : Kˣ),
         ((fieldAut K ⟨torusElt .G2 K i t, torusElt_mem_adjointGroup i t⟩ :
           adjointGroup .G2 K) : ModGL .G2 K) = torusElt .G2 K i (t ^ 2) := by
-  refine ⟨conj_injective, inner_normal _, ?_, ?_, orderOf_fieldAut hK hn, fun α => ?_,
+  refine ⟨Quasithin.G11.Harris.G2.conj_injective_adjoint, inner_normal _, ?_, ?_, orderOf_fieldAut hK hn, fun α => ?_,
     fun r c => ?_, fun r => ?_, fun i => ?_, fun i t => ?_⟩
   · refine eq_bot_iff.2 fun α ⟨hα₁, hα₂⟩ => ?_
     obtain ⟨k, hk, rfl⟩ := exists_eq_fieldAut_pow_of_mem_zpowers hK hn hα₂
@@ -370,7 +359,7 @@ theorem yamada_3_18 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     rw [mem_bot, pow_mul, fieldAut_pow_card hK hn, one_pow]
   · refine eq_top_iff.2 fun α _ => ?_
     obtain ⟨g, k, -, rfl⟩ := exists_eq_conj_mul_fieldAut_pow hK hn α
-    exact mul_mem (mem_sup_left ⟨g, rfl⟩) (mem_sup_right (pow_mem (mem_zpowers _) k))
+    exact mul_mem (Subgroup.mem_sup_left ⟨g, rfl⟩) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) k))
   · obtain ⟨g, k, hk, rfl⟩ := exists_eq_conj_mul_fieldAut_pow hK hn α
     refine ⟨(g, ⟨k, hk⟩), rfl, fun p hp => ?_⟩
     obtain ⟨hg, hk'⟩ := conj_mul_fieldAut_pow_inj hK hn p.2.2 hk hp.symm
@@ -831,7 +820,7 @@ theorem outer_involutions_eq {e : ℕ} (hK : Nat.card K = 2 ^ (2 * e)) (he : 1 �
     refine ⟨fun h => fieldAut_pow_half_not_mem_inner hK he ?_, ?_⟩
     · have := (inner_normal (adjointGroup .G2 K)).conj_mem _ h w
       rwa [show w * (w⁻¹ * fieldAut K ^ e * w) * w⁻¹ = fieldAut K ^ e by group] at this
-    · rw [orderOf_inv_mul_mul, orderOf_fieldAut_pow_half hK he]
+    · rw [FeitThompson.Proofs.orderOf_conj_eq, orderOf_fieldAut_pow_half hK he]
 
 theorem inn_inf_centralizer_fieldAut_pow (H : Subgroup (ModGL .G2 K)) (k : ℕ) :
     inn H ⊓ centralizer {fieldAut K ^ k} =
@@ -841,8 +830,8 @@ theorem inn_inf_centralizer_fieldAut_pow (H : Subgroup (ModGL .G2 K)) (k : ℕ) 
   · rintro ⟨hα₁, hα₂⟩
     obtain ⟨g, hg, rfl⟩ := mem_inn.1 hα₁
     have h1 := (mem_centralizer_singleton_iff.1 hα₂).eq
-    rw [mulAut_mul_conj] at h1
-    have h2 : (fieldAut K ^ k) g = g := conj_injective (mul_right_cancel h1).symm
+    rw [aut_mul_conj] at h1
+    have h2 : (fieldAut K ^ k) g = g := Quasithin.G11.Harris.G2.conj_injective_adjoint (mul_right_cancel h1).symm
     refine conj_mem_inn ⟨hg, mem_entrywiseFixedGroup.2 ⟨g.2, ?_⟩⟩
     rw [← coe_fieldAut_pow_apply, h2]
   · intro hα
@@ -851,7 +840,7 @@ theorem inn_inf_centralizer_fieldAut_pow (H : Subgroup (ModGL .G2 K)) (k : ℕ) 
     have h2 : (fieldAut K ^ k) g = g := Subtype.ext (by
       rw [coe_fieldAut_pow_apply]
       exact (mem_entrywiseFixedGroup.1 hgΓ).2)
-    rw [commute_iff_eq, mulAut_mul_conj, h2]
+    rw [commute_iff_eq, aut_mul_conj, h2]
 
 omit
   [CharP K 2] in
@@ -913,18 +902,18 @@ theorem centralizer_fieldAut_half_mulEquiv {e : ℕ} (hK : Nat.card K = 2 ^ (2 *
       have hg' : (fieldAut K ^ e) g = g := by
         rw [hδ]
         exact hg
-      rw [commute_iff_eq, mulAut_mul_conj, hg']
+      rw [commute_iff_eq, aut_mul_conj, hg']
     · rintro ⟨⟨g, rfl⟩, hc⟩
       have h2 := (mem_centralizer_singleton_iff.1 hc).eq
-      rw [mulAut_mul_conj] at h2
-      have h3 : (fieldAut K ^ e) g = g := conj_injective (mul_right_cancel h2).symm
+      rw [aut_mul_conj] at h2
+      have h3 : (fieldAut K ^ e) g = g := Quasithin.G11.Harris.G2.conj_injective_adjoint (mul_right_cancel h2).symm
       refine ⟨g, ?_, rfl⟩
       show (entrywiseAdjointAut .G2 σ) g = g
       rw [← hδ]
       exact h3
   refine ⟨fixSubfield σ, inferInstance, hk, ⟨?_⟩⟩
   exact (MulEquiv.subgroupCongr h1).symm.trans
-    ((E₀.equivMapOfInjective _ conj_injective).symm.trans
+    ((E₀.equivMapOfInjective _ Quasithin.G11.Harris.G2.conj_injective_adjoint).symm.trans
       ((E₀.equivMapOfInjective _ Subtype.val_injective).trans
         ((MulEquiv.subgroupCongr hfix).trans
           ((adjointGroup .G2 (fixSubfield σ)).equivMapOfInjective _
@@ -1107,13 +1096,13 @@ variable
 
 variable (K) in
 @[expose] noncomputable def innData : G2Data (inner (adjointGroup .G2 K)) K :=
-  ⟨(MonoidHom.ofInjective conj_injective).symm⟩
+  ⟨(MonoidHom.ofInjective Quasithin.G11.Harris.G2.conj_injective_adjoint).symm⟩
 
 omit [CharP K 2] in
 theorem innData_emb : (innData K).emb = MulAut.conj := MonoidHom.ext fun g => by
   simp only [G2Data.emb, innData, MonoidHom.coe_comp, Function.comp_apply,
     MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-  exact MonoidHom.ofInjective_apply conj_injective
+  exact MonoidHom.ofInjective_apply Quasithin.G11.Harris.G2.conj_injective_adjoint
 
 omit [CharP K 2] in
 theorem innData_image (H : Subgroup (ModGL .G2 K)) : (innData K).image H = inn H := by
@@ -1144,7 +1133,7 @@ theorem inner_inf_eq_inn_S {Q : Subgroup (MulAut (adjointGroup .G2 K))} (hQ : Is
     exact g.2
   have hSP : S K ≤ P := fun x hx =>
     ⟨⟨x, S_le_adjointGroup K hx⟩, hSQ (conj_mem_inn hx), rfl⟩
-  have hP : IsPGroup 2 P := ((hQ.comap_of_injective _ conj_injective).map _)
+  have hP : IsPGroup 2 P := ((hQ.comap_of_injective _ Quasithin.G11.Harris.G2.conj_injective_adjoint).map _)
   have hPS := eq_S_of_isPGroup hPC hSP hP
   rw [← hPS]
   ext α
@@ -1168,11 +1157,11 @@ theorem card_le_of_isElemAbelian {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
     map_comap_eq_self inf_le_right
   have hcardΓ : Nat.card Γ = Nat.card (E ⊓ inner (adjointGroup .G2 K) :
       Subgroup (MulAut (adjointGroup .G2 K))) := by
-    rw [← hmap, card_map_of_injective conj_injective]
-  have hΓ1 : ∀ g ∈ Γ, g * g = 1 := fun g hg => conj_injective (by
+    rw [← hmap, card_map_of_injective Quasithin.G11.Harris.G2.conj_injective_adjoint]
+  have hΓ1 : ∀ g ∈ Γ, g * g = 1 := fun g hg => Quasithin.G11.Harris.G2.conj_injective_adjoint (by
     rw [map_mul, map_one, ← sq]
     exact hE.2 _ (mem_inf.1 hg).1)
-  have hΓc : ∀ g ∈ Γ, ∀ h ∈ Γ, g * h = h * g := fun g hg h hh => conj_injective (by
+  have hΓc : ∀ g ∈ Γ, ∀ h ∈ Γ, g * h = h * g := fun g hg h hh => Quasithin.G11.Harris.G2.conj_injective_adjoint (by
     rw [map_mul, map_mul]
     exact congrArg Subtype.val (mul_comm' (⟨_, (mem_inf.1 hg).1⟩ : E) ⟨_, (mem_inf.1 hh).1⟩))
   have hbound := Quasithin.B45G2.card_le_cube_adjointGroup hK (by omega) hΓ1 hΓc
@@ -1185,8 +1174,8 @@ theorem card_le_of_isElemAbelian {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
   have hfix : ∀ g ∈ Γ, y g = g := fun g hg => by
     have hc : y * MulAut.conj g = MulAut.conj g * y :=
       congrArg Subtype.val (mul_comm' (⟨y, hyE⟩ : E) ⟨_, (mem_inf.1 hg).1⟩)
-    rw [mulAut_mul_conj] at hc
-    exact conj_injective (mul_right_cancel hc)
+    rw [aut_mul_conj] at hc
+    exact Quasithin.G11.Harris.G2.conj_injective_adjoint (mul_right_cancel hc)
   have hsq := Quasithin.B45G2.card_sq_le_of_outer_fixed hn hK y hyo hyL hfix hΓ1 hΓc
   obtain ⟨-, Θ, -, -, hker, hinv⟩ := even_G2_exact_automorphism_normal_form hn K hK
   have hmemker : ∀ x, x ∈ inner (adjointGroup .G2 K) ↔ Θ x = 1 := fun x => by
@@ -1297,16 +1286,16 @@ theorem yamada_3_21 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
       rw [← card_inn hE₀C, hinnE₀, hcE]
     have hE₀ : CFSG.IsElementaryAbelian 2 E₀ := by
       have := hE.1
-      refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+      refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
       · obtain ⟨g, hgE, rfl⟩ := hx
         obtain ⟨h, hhE, rfl⟩ := hy
         have := congrArg Subtype.val (mul_comm' (⟨_, hgE⟩ : E) ⟨_, hhE⟩)
         simp only [Subgroup.coe_mul, ← map_mul] at this
-        exact congrArg Subtype.val (conj_injective this)
+        exact congrArg Subtype.val (Quasithin.G11.Harris.G2.conj_injective_adjoint this)
       · obtain ⟨g, hgE, rfl⟩ := hx
         have h2 := hE.2 _ hgE
         rw [← map_pow] at h2
-        have h3 : g ^ 2 = 1 := conj_injective (by rw [h2, map_one])
+        have h3 : g ^ 2 = 1 := Quasithin.G11.Harris.G2.conj_injective_adjoint (by rw [h2, map_one])
         rw [← sq]
         exact congrArg Subtype.val h3
     have hVC : V ≤ centralizer (inn E₀ : Set (MulAut (adjointGroup .G2 K))) := by

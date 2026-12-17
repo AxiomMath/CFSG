@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsSix
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -69,9 +71,6 @@ theorem key_of_iso
   rw [← hmemmap X k, ← hmemmap X (γ k), hfγ]
   exact key (f k)
 
-theorem factorization_360 : (360 : ℕ).factorization 2 = 3 := by
-  norm_num [Nat.factorization]
-
 end Unc25K1.A6Model
 
 theorem a6OuterTypes : A6OuterTypes := by
@@ -108,9 +107,9 @@ theorem a6OuterTypes : A6OuterTypes := by
     exact ⟨Θ ι, ⟨ι, hι, rfl⟩, by rw [hΘι]; rfl⟩
   have hKc : Nat.card ↥K = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact Unc25K1.A6Model.card_alt6
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hPc : Nat.card P = 8 := by
-    rw [hP.card_eq, twoPart, hKc, Unc25K1.A6Model.factorization_360]
+    rw [hP.card_eq, twoPart, hKc, factorization_360]
     norm_num
   have hPc' : Nat.card (P.subgroupOf K) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP.le).toEquiv]

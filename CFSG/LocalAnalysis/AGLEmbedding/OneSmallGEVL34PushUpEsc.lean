@@ -36,7 +36,7 @@ theorem D1OneSmallData.mul_mem_of_l34_escape (hβ : KFactBeta) (hα : KFactAlpha
   set Y₁ : Subgroup H₁ := Subgroup.centralizer ({zH} : Set H₁) ⊓ K₁.comap π₁ with hY₁def
   have hK₁n : K₁.Normal := hcfg₁.red.normal_of_rankOne hK₁ hnc
   obtain ⟨T₂, hT₂⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar₁
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK₁.2.1
+    (IsSubnormal.mathlib hK₁.2.1
       Subgroup.IsSubnormal.top)
   have htop : Subgroup.normalizer (((Rbar₁ : Subgroup (H₁ ⧸ primeComplementCore (G := H₁) 3)) ⊓
       K₁ : Subgroup _) : Set (H₁ ⧸ primeComplementCore (G := H₁) 3)) ⊔ K₁ = ⊤ := by

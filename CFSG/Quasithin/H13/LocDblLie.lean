@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListG2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Over
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -24,22 +26,10 @@ omit [Finite A] in
 theorem noIsoDouble_of_subsingleton {Y : Subgroup A} (h : (cComp Y).Subsingleton) :
     NoIsoDouble Y := fun _ hU _ hV _ => h hU hV
 
-omit [Finite A] in
-theorem map_map_symm_self (e : A ≃* A) (Y : Subgroup A) :
-    (Y.map e.symm.toMonoidHom).map e.toMonoidHom = Y := by
-  rw [Subgroup.map_map, show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id A by
-    ext; simp, Subgroup.map_id]
-
-omit [Finite A] in
-theorem map_symm_map_self (e : A ≃* A) (Y : Subgroup A) :
-    (Y.map e.toMonoidHom).map e.symm.toMonoidHom = Y := by
-  rw [Subgroup.map_map, show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A by
-    ext; simp, Subgroup.map_id]
-
 theorem sylowNoDouble_of_sylow {U : Subgroup A} (hU : IsSylowTwoOf U ⊤)
     (h : ∀ Y : Subgroup A, U ≤ Y → Y ≠ ⊤ → NoIsoDouble Y) : SylowNoDouble A := by
   intro R hR Y hRY hY
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hU hR
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hU hR
   set e : A ≃* A := MulAut.conj g with he
   have hY' : Y.map e.symm.toMonoidHom ≠ ⊤ := by
     intro htop
@@ -47,7 +37,7 @@ theorem sylowNoDouble_of_sylow {U : Subgroup A} (hU : IsSylowTwoOf U ⊤)
     have := congrArg (Subgroup.map e.toMonoidHom) htop
     rwa [map_map_symm_self, Subgroup.map_top_of_surjective _ e.surjective] at this
   have hUY : U ≤ Y.map e.symm.toMonoidHom := by
-    rw [← map_symm_map_self e U]
+    rw [← OddStandard.Solomon75.map_symm_map_mulEquiv e U]
     refine Subgroup.map_mono ?_
     rw [show U.map e.toMonoidHom = R from hg]
     exact hRY
@@ -84,7 +74,7 @@ theorem cComp_subsingleton_of_residual {U : Subgroup S} {P : Fin 2 → Subgroup 
         (f := Subgroup.inclusion (le_of_mem_cComp h₁ : L₁ ≤ Y)) (Subgroup.inclusion_injective _))
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 Y hUY hY hs
   have hYD : perfectCore Y = perfectCore (P j) := by
-    rw [← dInf_eq_perfectCore, ← dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   rcases hL j with h0 | ⟨T, _, _, hT, f, hf, hker⟩
   · exact absurd ((isSolvable_iff_perfectCore_eq_bot _).mpr (hYD.trans h0)) hs
   have hperf : ⁅(⊤ : Subgroup ↥(perfectCore (P j))), (⊤ : Subgroup ↥(perfectCore (P j)))⁆ =
@@ -170,7 +160,7 @@ theorem sylowNoDouble_projSp4 {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q2 K j), ∀ y ∈ perfectCore (Q2 K j),
       proj 2 K x = proj 2 K y → x = y := fun j x _ y _ h => proj_injective_charTwo h
   let eN : ∀ j : Fin 2, ↥(perfectCore (Q2 K j)) ≃* ↥(perfectCore ((Q2 K j).map (proj 2 K))) :=
@@ -288,7 +278,7 @@ theorem sylowNoDouble_of_bender {X : Type} [Group X] [Finite X] [IsSimpleGroup X
     (hB : CFSG.Open.fusionIsBenderGroup X) : SylowNoDouble X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  exact sylowNoDouble_of_solvable (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q)
+  exact sylowNoDouble_of_solvable (L32A.C.SkPf.isSylowTwoOf_sylow Q)
     fun M hQM hM => CFSG.QuasithinUnique.Unc25G2.A312Sub.bender_overgroups hB Q hQM hM
 
 theorem sylowNoDouble_suzuki {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {f : ℕ}
@@ -302,7 +292,7 @@ theorem sylowNoDouble_tits
     (hX : CFSG.Blueprint.ReeTitsModel X .Tits 2 1) : SylowNoDouble X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hT := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hT := L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup X) = U at hT
   obtain ⟨H, N, -, -, -, -, -, hlat, hHs, hNs⟩ :=
     CFSG.QuasithinUnique.Setup.X6.titsSylowOvergroupLattice X hX U hT

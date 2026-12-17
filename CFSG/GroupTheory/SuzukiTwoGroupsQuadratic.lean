@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.lemma_10
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -28,13 +29,6 @@ theorem commutatorElement_mul_right_of_commute {x y y' : G} (h : Commute (x * y 
         simp only [commutatorElement_def]; group
     _ = ⁅x, y'⁆ * (x * y * x⁻¹) * y⁻¹ := by rw [h.eq]
     _ = ⁅x, y'⁆ * ⁅x, y⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutatorElement_mul_left_of_commute {x x' y : G} (h : Commute x ⁅x', y⁆) :
-    ⁅x * x', y⁆ = ⁅x', y⁆ * ⁅x, y⁆ := by
-  calc ⁅x * x', y⁆ = x * ⁅x', y⁆ * (y * x⁻¹ * y⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅x', y⁆ * x * (y * x⁻¹ * y⁻¹) := by rw [h.eq]
-    _ = ⁅x', y⁆ * ⁅x, y⁆ := by simp only [commutatorElement_def]; group
 
 theorem card_quotient_le_sq_of_sq_eq_one_imp_mem [Finite G] (E : Subgroup G)
     (hEc : E ≤ center G) (hEsq : ∀ e ∈ E, e ^ 2 = 1) (hsq : ∀ x : G, x ^ 2 ∈ E)
@@ -86,7 +80,7 @@ theorem card_quotient_le_sq_of_sq_eq_one_imp_mem [Finite G] (E : Subgroup G)
       commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 (hEc he) g).symm
     have h2 : ∀ e ∈ E, ∀ g : G, ⁅g, e⁆ = 1 := fun e he g =>
       commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 (hEc he) g)
-    rw [hb, hd, commutatorElement_mul_left_of_commute (Subgroup.mem_center_iff.1 (hcommZ _ _) _),
+    rw [hb, hd, Quasithin.F112R.St84.commutatorElement_mul_left_eq (Subgroup.mem_center_iff.1 (hcommZ _ _) _),
       h1 _ hab, one_mul,
       commutatorElement_mul_right_of_commute (Subgroup.mem_center_iff.1 (hcommZ _ _) _),
       h2 _ hcd, one_mul]
@@ -105,7 +99,7 @@ theorem card_quotient_le_sq_of_sq_eq_one_imp_mem [Finite G] (E : Subgroup G)
     rw [hbV, hbV, hbV]
     apply Subtype.ext
     change ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆
-    rw [commutatorElement_mul_left_of_commute (Subgroup.mem_center_iff.1 (hcommZ _ _) _)]
+    rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq (Subgroup.mem_center_iff.1 (hcommZ _ _) _)]
     exact (Subgroup.mem_center_iff.1 (hcommZ x y) _)
   have hbV_right : ∀ x y y' : G,
       bV (x : G ⧸ E) ((y * y' : G) : G ⧸ E) = bV (x : G ⧸ E) y * bV (x : G ⧸ E) y' := by

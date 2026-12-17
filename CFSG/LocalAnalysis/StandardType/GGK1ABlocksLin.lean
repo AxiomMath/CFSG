@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGK1CBlFF
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlIdx
 public import CFSG.Assembly.Subnormal
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Multiset.AddSub
 
 public section
 
@@ -37,7 +39,7 @@ private theorem ggK1Abl_det {N : ℕ} {K : Type} [Field K]
     have h2 := congrArg Units.val h
     simpa using h2
   change LinearMap.det (Matrix.toLin' ((xhat.1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) = 1
-  rw [LinearMap.det_toLin', hdet]
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
 
 private noncomputable def ggK1Abl_slEquivG (N : ℕ) (K : Type) [Field K] :
     Matrix.SpecialLinearGroup (Fin N) K ≃* ↥(LargeEvenSLGroup (Fin N) K) :=
@@ -436,16 +438,9 @@ private theorem ggK1Abl_hsq {p N nf : ℕ} {K : Type} [Field K] [Finite K]
   have hx : (ggK1A_glEnd xhat.1) ^ p = 1 := by
     rw [show ggK1A_glEnd xhat.1 =
       Matrix.toLin' (xhat.1 : Matrix (Fin N) (Fin N) K) from rfl,
-      ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hval]
-    exact Matrix.toLin'_one
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hval]
+    exact Matrix.mulVecLin_one
   rw [map_sub, map_pow, aeval_X, aeval_C, map_one, hx, sub_self]
-
-private theorem ggK1Abl_fixSub_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
-    ggFixSub (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_ggFixSub, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 private theorem ggK1Abl_conj_mem_A {N : ℕ} {K : Type} [Field K]
     (xhat : ↥(LargeEvenSLGroup (Fin N) K)) {h : K[X]}
@@ -490,8 +485,8 @@ private theorem ggK1Abl_A_component {N : ℕ} {K : Type} [Field K]
   have hq' : CFSG.Assembly.IsQuasisimple ↥(ggK1Abl_A xhat h) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq
   refine ⟨?_, ?_, hq'⟩
-  · rw [ggK1Abl_fixSub_conj_eq_centralizer]; exact hle
-  · rw [ggK1Abl_fixSub_conj_eq_centralizer]
+  · rw [ggK1CDv_fixSub_conj]; exact hle
+  · rw [ggK1CDv_fixSub_conj]
     refine CFSG.Assembly.IsSubnormal.step hle ?_ (CFSG.Assembly.IsSubnormal.refl _)
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -621,8 +616,8 @@ private theorem ggK1Abl_aeval_X_pow_sub_one {p N : ℕ} {K : Type} [Field K]
   have hx : (ggK1A_glEnd xhat.1) ^ p = 1 := by
     rw [show ggK1A_glEnd xhat.1 =
       Matrix.toLin' (xhat.1 : Matrix (Fin N) (Fin N) K) from rfl,
-      ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hval]
-    exact Matrix.toLin'_one
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hval]
+    exact Matrix.mulVecLin_one
   rw [map_sub, map_pow, aeval_X, aeval_C, map_one, hx, sub_self]
 
 private theorem ggK1Abl_orderOf_eq_ggMultOrd {p nf : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -741,18 +736,6 @@ private theorem ggK1Abl_X_sub_one_mem_iff {N : ℕ} {K : Type} [Field K] [Finite
     have := ggK1Abl_X_sub_one_not_mem_mult xhat hsq hmem
     omega
 
-private theorem ggK1Abl_filter_cons (m : List ℕ) :
-    Multiset.ofList (m.filter (fun x => decide (x ≠ 0))) =
-      (if m.getD 0 0 ≠ 0 then ({m.getD 0 0} : Multiset ℕ) else 0) +
-        Multiset.ofList (m.tail.filter (fun x => decide (x ≠ 0))) := by
-  cases m with
-  | nil => simp
-  | cons a t =>
-    rw [List.filter_cons]
-    by_cases ha : a = 0
-    · simp [ha, List.getD]
-    · simp [ha, List.getD]
-
 private theorem ggK1Abl_expected_trivial {p nf : ℕ} {m : List ℕ} (hd : ggMultOrd p nf = 1)
     (hlen : m.length = p) :
     ggK1ACo_expectedKinds p nf false m =
@@ -811,7 +794,7 @@ private theorem ggK1Abl_range_slGL_normal (N : ℕ) (K : Type) [Field K] :
       LinearMap.GeneralLinearGroup K (Fin N → K)) : Module.End K (Fin N → K)) = 1
     have ha : LinearMap.det (slGL N K a : Module.End K (Fin N → K)) = 1 := by
       change LinearMap.det (Matrix.toLin' (a : Matrix (Fin N) (Fin N) K)) = 1
-      rw [LinearMap.det_toLin']
+      rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
       exact a.2
     have hc : LinearMap.det (c : Module.End K (Fin N → K)) *
         LinearMap.det ((c⁻¹ : LinearMap.GeneralLinearGroup K (Fin N → K)) :
@@ -841,7 +824,7 @@ private theorem ggK1Abl_iota_centralizer {N : ℕ} {K : Type} [Field K]
     exact mem_range_slGL (by
       change LinearMap.det (Matrix.toLin' ((g.1 : GL (Fin N) K) :
         Matrix (Fin N) (Fin N) K)) = 1
-      rw [LinearMap.det_toLin']
+      rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
       have h : (Matrix.GeneralLinearGroup.det g.1 : Kˣ) = 1 := g.2
       have h2 := congrArg Units.val h
       simpa using h2)
@@ -865,7 +848,7 @@ private theorem ggK1Abl_primaryMultiplicity_X_sub_one {N : ℕ} {K : Type} [Fiel
       Module.finrank K (primaryComponent (ggK1A_glEnd xhat.1) (X - 1)) := by
   exact ggK1Abl_primaryMultiplicity_X_sub_C (ggK1A_glEnd xhat.1) (1 : K)
 
-private theorem ggK1Abl_range_filter_sl (m : List ℕ) (e : ℕ) :
+public theorem ggK1Abl_range_filter_sl (m : List ℕ) (e : ℕ) :
     ((List.range (e + 1)).filter (fun j => decide (1 ≤ j ∧ 0 < m.getD j 0))).map
       (fun j => ggK1ACo_Kind.sl (m.getD j 0) 2) =
     (((List.range e).map (fun j => m.getD (j + 1) 0)).filter (fun x => decide (x ≠ 0))).map
@@ -904,17 +887,6 @@ private theorem ggK1Abl_expected_nontrivial {p nf : ℕ} {m : List ℕ}
   by_cases h0 : 0 < m.headD 0
   · rw [ite_eq_left h0, ite_eq_left h0]; rfl
   · rw [ite_eq_right h0, ite_eq_right h0]; rfl
-
-private theorem ggK1Abl_multOrd_eq_one_or_two {p nf : ℕ}
-    (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) :
-    ggMultOrd p nf = 1 ∨ ggMultOrd p nf = 2 := by
-  unfold ggMultOrd
-  by_cases h1 : p ∣ 2 ^ nf - 1
-  · left; rw [ite_eq_left h1]
-  · right; rw [ite_eq_right h1]
-    rcases hdvd with h | h
-    · exact absurd h h1
-    · rw [ite_eq_left h]
 
 private theorem ggK1Abl_kind_multiset_d1 {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hp2 : p ≠ 2) (hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf)
@@ -1110,13 +1082,13 @@ private theorem ggK1Abl_component_eq_A {N : ℕ} {K : Type} [Field K] [Finite K]
   have hJ'le : J' ≤ CGL := by
     have h1 : J' ≤ (ggFixSub (MulAut.conj xhat)).map (ggK1Abl_iota N K) :=
       Subgroup.map_mono hJ.1
-    rw [ggK1Abl_fixSub_conj_eq_centralizer, ggK1Abl_iota_centralizer] at h1
+    rw [ggK1CDv_fixSub_conj, ggK1Abl_iota_centralizer] at h1
     exact h1.trans inf_le_left
   have hJ'sub : CFSG.Assembly.IsSubnormal J' CGL := by
     have hmap : CFSG.Assembly.IsSubnormal J'
         ((ggFixSub (MulAut.conj xhat)).map (ggK1Abl_iota N K)) :=
       hJ.2.1.map (ggK1Abl_iota N K)
-    rw [ggK1Abl_fixSub_conj_eq_centralizer, ggK1Abl_iota_centralizer] at hmap
+    rw [ggK1CDv_fixSub_conj, ggK1Abl_iota_centralizer] at hmap
     have hnorm : ((CGL ⊓ (slGL N K).range).subgroupOf CGL).Normal := by
       rw [Subgroup.inf_subgroupOf_left]
       exact Subgroup.Normal.subgroupOf (ggK1Abl_range_slGL_normal N K) CGL
@@ -1250,7 +1222,7 @@ theorem ggK1ACo_blocks_exists {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     exact ggK1Abl_comm xhat hsq i.2 j.2 (fun h => hij (Subtype.ext h)) a ha b hb
   · intro i
     exact ggK1Abl_A_le_centralizer xhat i.1
-  · rcases ggK1Abl_multOrd_eq_one_or_two hdvd with hd | hd
+  · rcases cenM_ggMultOrd_eq_one_or_two hdvd with hd | hd
     · exact ggK1Abl_kind_multiset_d1 hp hp2 hnf hK hdvd xhat hxp hsq hm hd
     · exact ggK1Abl_kind_multiset_d2 hp hp2 hnf hK hdvd xhat hxp hsq hm hd
   · intro i

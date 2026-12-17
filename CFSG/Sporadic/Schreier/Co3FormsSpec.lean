@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.HS.SmallF2Spec
 public import CFSG.Sporadic.Schreier.Co3CertBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,10 +74,6 @@ theorem rowsMatrix_triRows (t : ℕ) : rowsMatrix 22 (triRows t) = triMat t := b
 theorem rowsMatrix_apply' (C : Array ℕ) (i j : Fin 22) :
     rowsMatrix 22 C i j = if (C[i.val]?.getD 0).testBit j.val then 1 else 0 := rfl
 
-theorem bool_xor_cast (a b : Bool) :
-    ((if (a ^^ b) then 1 else 0 : ZMod 2)) = (if a then 1 else 0) + (if b then 1 else 0) := by
-  cases a <;> cases b <;> decide
-
 theorem coefOK_spec {C : Array ℕ} {t : ℕ} (h : coefOK C t = true) (v : Co3V) :
     quadM (rowsMatrix 22 C) v = co3Quad t v := by
   unfold coefOK at h
@@ -94,7 +92,7 @@ theorem coefOK_spec {C : Array ℕ} {t : ℕ} (h : coefOK C t = true) (v : Co3V)
     · subst hij'
       simp [rowsMatrix_apply']
     · have hne : (i : ℕ) ≠ j := fun e => hij' (Fin.ext e)
-      rw [ite_eq_right hij', ite_eq_right hne, bool_xor_cast, rowsMatrix_apply',
+      rw [ite_eq_right hij', ite_eq_right hne, Quasithin.D35Chk.ite_xor_zmod, rowsMatrix_apply',
         rowsMatrix_apply']
   · rw [ite_eq_right hle, ite_eq_right hle]
 
@@ -148,10 +146,6 @@ theorem co3Quad_injective {t t' : ℕ} (ht : t < 2 ^ 253) (ht' : t' < 2 ^ 253)
   · have hle : 2 ^ 253 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ht hle),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le ht' hle)]
-
-theorem zmod2_mul_self (x : ZMod 2) : x * x = x := by
-  have h := ZMod.pow_card (p := 2) x
-  rwa [sq] at h
 
 theorem co3Quad_sub_of_offDiagOK {t t' : ℕ} (h : offDiagOK t t' = true) (v : Co3V) :
     co3Quad t v - co3Quad t' v = ∑ i : Fin 22, (co3Coef t i i - co3Coef t' i i) * v i := by

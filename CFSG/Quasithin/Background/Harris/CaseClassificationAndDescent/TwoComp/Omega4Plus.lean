@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidO
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.NaturalEndField
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidSetup
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.SchurEnd
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

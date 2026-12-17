@@ -59,21 +59,21 @@ theorem card_le_three
   let _ := hCempty
   have hm := hQ.card_modEq_card_fixedPoints C
   rw [Nat.card_eq_zero.mpr (Or.inl hCempty)] at hm
-  have hCcard : Nat.card C = 31 - z.val.support.card := by
+  have hCcard : Nat.card C = 31 - z.val.supportFinset.card := by
     change Nat.card (Function.fixedPoints z.val) = _
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.sum_cycleType,hcard]
-  have hthree : (31 - z.val.support.card) % 3 = 0 := by
+  have hthree : (31 - z.val.supportFinset.card) % 3 = 0 := by
     change Nat.card C % 3 = 0 % 3 at hm
     simpa only [hCcard,Nat.zero_mod] using hm
   have hp : Nat.Prime (orderOf z.val) := by rw [hzperm]; norm_num
   obtain ⟨m,hmcycle⟩ := Equiv.Perm.cycleType_prime_order hp
   have hsum := z.val.sum_cycleType
   rw [hmcycle,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzperm] at hsum
-  have hsle := Finset.card_le_univ z.val.support
+  have hsle := Finset.card_le_univ z.val.supportFinset
   rw [hcard] at hsle
   have hmfour : m + 1 = 4 := by omega
   have hcycle : z.val.cycleType = {7,7,7,7} := by rw [hmcycle,hmfour,hzperm]; rfl
-  have hsupport : z.val.support.card = 28 := by
+  have hsupport : z.val.supportFinset.card = 28 := by
     rw [← z.val.sum_cycleType,hcycle]
     norm_num
   let f : Q →* Equiv.Perm X := P.subtype.comp Q.subtype
@@ -83,11 +83,11 @@ theorem card_le_three
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     exact congrArg Subtype.val (hcomm q).symm
   let i : Q →* K := f.codRestrict K hmem
-  let supportMap : Q →* Equiv.Perm z.val.support :=
+  let supportMap : Q →* Equiv.Perm z.val.supportFinset :=
     (Degree28ThirteenCentralizer.centralizerToSupport z.val).comp i
-  let zSupport : Equiv.Perm z.val.support :=
-    z.val.subtypePerm (fun _ => z.val.apply_mem_support)
-  let L := Subgroup.centralizer ({zSupport} : Set (Equiv.Perm z.val.support))
+  let zSupport : Equiv.Perm z.val.supportFinset :=
+    z.val.subtypePerm (fun _ => z.val.apply_mem_supportFinset)
+  let L := Subgroup.centralizer ({zSupport} : Set (Equiv.Perm z.val.supportFinset))
   have hsupportMem : ∀ q : Q, supportMap q ∈ L := by
     intro q
     apply Subgroup.mem_centralizer_singleton_iff.mpr
@@ -101,14 +101,14 @@ theorem card_le_three
     apply (injective_iff_map_eq_one _).mpr
     intro q hq
     have hqSupport : supportMap q = 1 := congrArg Subtype.val hq
-    have hfix : ∀ x ∈ z.val.support, q.val.val x = x := by
+    have hfix : ∀ x ∈ z.val.supportFinset, q.val.val x = x := by
       intro x hx
-      exact congrArg Subtype.val (DFunLike.congr_fun hqSupport (⟨x,hx⟩ : z.val.support))
-    have hsub : q.val.val.support ⊆ z.val.supportᶜ := by
+      exact congrArg Subtype.val (DFunLike.congr_fun hqSupport (⟨x,hx⟩ : z.val.supportFinset))
+    have hsub : q.val.val.supportFinset ⊆ z.val.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
-      exact fun hz => Equiv.Perm.mem_support.mp hx (hfix x hz)
-    have hsmall : q.val.val.support.card ≤ 3 := by
+      exact fun hz => Equiv.Perm.mem_supportFinset_iff.mp hx (hfix x hz)
+    have hsmall : q.val.val.supportFinset.card ≤ 3 := by
       have hle := Finset.card_le_card hsub
       rwa [Finset.card_compl,hcard,hsupport] at hle
     by_contra hne
@@ -118,11 +118,11 @@ theorem card_le_three
     rw [hcard] at hbq
     omega
   have hExtend : Equiv.Perm.ofSubtype zSupport = z.val :=
-    Equiv.Perm.ofSubtype_subtypePerm (fun _ => z.val.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+    Equiv.Perm.ofSubtype_subtypePerm (fun _ => z.val.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hSupportCycle : zSupport.cycleType = z.val.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,hExtend]
-  have hSupportCard : Fintype.card z.val.support = 28 := by
+  have hSupportCard : Fintype.card z.val.supportFinset = 28 := by
     rw [Fintype.card_coe,hsupport]
   have hLcard : Nat.card L = 57624 := by
     rw [Equiv.Perm.nat_card_centralizer,hSupportCycle,hcycle,hSupportCard]

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.GoldschmidtE23Reg
 public import CFSG.Quasithin.Background.GoldschmidtE23Mod
 public import CFSG.Quasithin.Background.GoldschmidtE23Fam
 public import CFSG.Quasithin.Background.GoldschmidtE23J
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -86,7 +87,7 @@ theorem blk_comp {H : Subgroup (MulAut V)} (hH : H ∈ B69.blkFamily X) :
 theorem twoResidual_eq_ffJ : twoResidual X = ffJ X := by
   refine le_antisymm (hC.hmp.twoResidual_le_ffJ hC.hB.hO2 hC.hFF) ?_
   rw [(hC.sc).2.1]
-  exact iSup₂_le fun H hH => component_le_twoResidual (hC.blk_comp hH).1
+  exact iSup₂_le fun H hH => B69.component_le_twoResidual (hC.blk_comp hH).1
 
 theorem exists_sylow (hPs : IsStableFF T Ps) {L : Subgroup (MulAut V)}
     (hL : CFSG.Open.IsComponentOf L X) : ∃ P ∈ Ps, IsSylowTwoOf P L ∧ P ≤ T := by
@@ -113,7 +114,7 @@ theorem ffJP_le_ffJ (hPs : IsStableFF T Ps) : ffJP Ps T ≤ ffJ X :=
 omit [Finite V] hC in
 theorem le_normalizer_ffJP (hPs : IsStableFF T Ps) :
     T ≤ Subgroup.normalizer (ffJP Ps T : Set (MulAut V)) := fun t ht =>
-  B6.mem_normalizer_of_forall_mem (fun x hx => B1Red.ffJP_conj_mem hPs ht hx)
+  r5e_mem_normalizer_of_conj (fun x hx => B1Red.ffJP_conj_mem hPs ht hx)
     (fun x hx => by
       have := B1Red.ffJP_conj_mem hPs (T.inv_mem ht) hx
       simpa using this)
@@ -150,22 +151,16 @@ theorem J_sylow (hPs : IsStableFF T Ps) :
   have hT2 : IsPGroup 2 T := hC.hmp.isSylow.2.1
   have hJle : ffJP Ps T ≤ T := ffJP_le_T
   have hJeq : ffJP Ps T = ⨆ H ∈ B69.blkFamily X, P H :=
-    eq_of_isSylowTwoOf_le hsylJP hJPJ (hC.ffJP_le_ffJ hPs) (hT2.to_le hJle)
+    H13.BenC.eq_of_isSylowTwoOf hsylJP hJPJ (hC.ffJP_le_ffJ hPs) (hT2.to_le hJle)
   refine ⟨P, fun H hH => ⟨(hP H hH).1, (hP H hH).2.1, hPJ H hH⟩, hJeq, ?_, ?_⟩
   · rw [hJeq]
     exact hsylJP
   · have hW : T ⊓ ffJ X = ⨆ H ∈ B69.blkFamily X, P H :=
-      eq_of_isSylowTwoOf_le hsylJP (le_inf (hJPJ.trans hJle) (hJPJ.trans (hC.ffJP_le_ffJ hPs)))
+      H13.BenC.eq_of_isSylowTwoOf hsylJP (le_inf (hJPJ.trans hJle) (hJPJ.trans (hC.ffJP_le_ffJ hPs)))
         inf_le_right (hT2.to_le inf_le_left)
     rw [hJeq, hW]
 
 end NatCtx
-
-omit [Finite V] in
-theorem card_le_of_offender {X A : Subgroup (MulAut V)} (h : IsFFStarOffender X A) :
-    Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
-  have := h.card_le (bot_le : ⊥ ≤ A)
-  simpa [B1.fixV_bot, Subgroup.card_bot] using this
 
 theorem block_facts {H P : Subgroup (MulAut V)} (hN : NatComp X H)
     (hP : IsSylowTwoOf P H) (hPoff : IsFFStarOffender X P) :
@@ -203,7 +198,7 @@ theorem NatCtx.trivial_action {X T M : Subgroup (MulAut V)} {Ps : Set (Subgroup 
     isFFStarOffender_mono hC.hmp.isSylow.1 (hPs.2.1 _ (hP H hH).1)
   have hPJ : ∀ H ∈ I, P H ≤ J := fun H hH => (hP H hH).2.2
   have hJH : ∀ H ∈ I, J ⊓ H = P H := fun H hH =>
-    eq_of_isSylowTwoOf_le (hP H hH).2.1 (le_inf (hPJ H hH) (hP H hH).2.1.1) inf_le_right
+    H13.BenC.eq_of_isSylowTwoOf (hP H hH).2.1 (le_inf (hPJ H hH) (hP H hH).2.1.1) inf_le_right
       (hT2.to_le (inf_le_left.trans hJle))
   have hfixJ : ∀ z : V, (∀ H ∈ I, ∀ p ∈ P H, p z = z) → z ∈ fixV J := by
     intro z hz
@@ -238,7 +233,7 @@ theorem NatCtx.trivial_action {X T M : Subgroup (MulAut V)} {Ps : Set (Subgroup 
         · exact hother H hH H' hH' hHH p ((hP H' hH').2.1.1 hp) z hzU
       have hxz : x z = z := hxcent z hzJ
       have hH'comp : CFSG.Open.IsComponentOf (B6.conjSub x H) X :=
-        B113.isComponentOf_conj hHcomp hxX
+        CGT.Foote82.BranchAAux.isComponentOf_conj hHcomp hxX
       have hH'blk : B69.blk X (B6.conjSub x H) = B6.conjSub x H := by
         rw [← B69.conjSub_blk hxX, hHnat.1]
       have hH'I : B6.conjSub x H ∈ I := B69.mem_blkFamily.2 ⟨_, hH'comp, hH'blk.symm⟩

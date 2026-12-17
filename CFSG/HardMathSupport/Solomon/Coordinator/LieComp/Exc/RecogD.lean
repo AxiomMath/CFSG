@@ -98,7 +98,7 @@ theorem weakCT_data {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
           rootSpan_rootsOfFam_le hτ β hroot _
         _ = ⨆ k, (rootSL2 τ K (β (l k))).range := iSup_range
     · refine iSup_le fun k => ?_
-      rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (hroot _)]
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq (hroot _)]
       exact sup_le (le_iSup₂ (f := fun γ (_ : γ ∈ rootsOfFam β (Set.range l)) =>
         rootSubgroup τ K γ) _ (hmemΨ k).1) (le_iSup₂ (f := fun γ
           (_ : γ ∈ rootsOfFam β (Set.range l)) => rootSubgroup τ K γ) _ (hmemΨ k).2)

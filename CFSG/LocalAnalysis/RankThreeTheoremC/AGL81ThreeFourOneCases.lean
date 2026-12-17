@@ -8,21 +8,13 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 
 open CFSG.Open CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111
 
-theorem five_le_of_prime_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  have h2 := hp.two_le
-  by_contra h
-  interval_cases p
-  · exact hp2 rfl
-  · exact hp3 rfl
-  · exact absurd hp (by decide)
-
 theorem kFactNineThreeSignalizerThree_of_cases (hL2 : SignalizerThreeLinTwo)
     (hU3 : SignalizerThreeUnitary) (hSp4 : SignalizerThreeSpFour)
     (hL3 : SignalizerThreeLinThree) (hLie5 : SignalizerThreeLieFive)
     (hA10 : SignalizerThreeAltTen) (hSpor : SignalizerThreeSporadic)
     (hSz2 : SignalizerThreeSzSq) : KFactNineThreeSignalizerThree := by
   intro p hp hp2 hp3 K _ _ hK
-  have hp5 := five_le_of_prime_of_ne hp hp2 hp3
+  have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   rcases hK with ⟨i, hi, he⟩ | ⟨d, hd, he⟩
   · rcases i with ⟨_, _⟩ | ⟨n, hn⟩ | d | s
     · exact hi.elim

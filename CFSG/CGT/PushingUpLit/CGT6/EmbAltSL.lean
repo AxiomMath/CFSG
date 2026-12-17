@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFiveArrow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -8,17 +11,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG
 open scoped Nat
-
-theorem two_pow_lt_factorial {m : ℕ} (hm : 15 ≤ m) : 2 ^ (3 * m - 5) < m ! := by
-  induction m, hm using Nat.le_induction with
-  | base => decide
-  | succ m hm ih =>
-    have h1 : 3 * (m + 1) - 5 = (3 * m - 5) + 3 := by omega
-    rw [h1, pow_add, Nat.factorial_succ]
-    have h2 : 2 ^ 3 ≤ m + 1 := by omega
-    calc 2 ^ (3 * m - 5) * 2 ^ 3 < m ! * 2 ^ 3 := Nat.mul_lt_mul_of_pos_right ih (by norm_num)
-      _ ≤ m ! * (m + 1) := Nat.mul_le_mul_left _ h2
-      _ = (m + 1) * m ! := Nat.mul_comm _ _
 
 theorem alt_order_eq_sl2 {m k : ℕ} (hm : 5 ≤ m) (hk : 2 ≤ k)
     (h : m ! = 2 * (2 ^ k * ((2 ^ k) ^ 2 - 1))) : m = 5 ∧ k = 2 := by
@@ -63,7 +55,7 @@ theorem alt_sl2_iso {m k : ℕ} (hm : 5 ≤ m) (hk : 2 ≤ k)
     (e : alternatingGroup (Fin m) ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k)) :
     m = 5 ∧ k = 2 := by
   have h1 := Nat.card_congr e.toEquiv
-  rw [natCard_alt m (by omega), CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega), CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     GaloisField.card 2 k (by omega)] at h1
   apply alt_order_eq_sl2 hm hk
   have h2 : 2 ∣ m ! := Nat.dvd_factorial (by norm_num) (by omega)

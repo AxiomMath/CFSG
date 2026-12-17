@@ -5,6 +5,7 @@ public import CFSG.GH74.KGroups.L33Inputs
 import CFSG.Certificates.Kernel.PermCent.KGrpConjSound
 import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,11 +23,6 @@ theorem kAll_filter {α : Type*} (L : List α) (p g : α → Bool) :
   | cons a l ih =>
     rw [List.all_cons, ih]
     cases h : p a <;> simp [List.filter, h]
-
-theorem kAllPerm {α : Type*} {l₁ l₂ : List α} (h : l₁.Perm l₂) (p : α → Bool) :
-    l₁.all p = l₂.all p := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact forall_congr' fun x => imp_congr_left h.mem_iff
 
 section Conj
 
@@ -62,7 +58,7 @@ theorem kCent3Map (φ : CV n ≃* CV n) (x : CV n) (C : List (CV n)) :
     fun y L => decide_eq_decide.2 (List.mem_map_of_injective φ.injective)
   have h3 : ([1, φ x, φ x ^ 2] : List (CV n)) = [1, x, x ^ 2].map φ := by simp
   have hp : ∀ y : CV n, powOneC (φ y) 3 = powOneC y 3 := fun y => by
-    rw [← powOneC_eq', ← powOneC_eq', decide_eq_decide, ← map_pow]
+    rw [← pow_fast, ← pow_fast, decide_eq_decide, ← map_pow]
     exact map_eq_one_iff φ φ.injective
   have he : ∀ a b : CV n, eq22C (φ a) (φ b) (φ b) (φ a) = eq22C a b b a := fun a b => by
     rw [eq22C_eq, eq22C_eq, ← map_mul, ← map_mul]
@@ -74,7 +70,7 @@ theorem kCent3Map (φ : CV n ≃* CV n) (x : CV n) (C : List (CV n)) :
 theorem kCent3Perm (x : CV n) {C C' : List (CV n)} (h : C.Perm C') :
     cent3atC x C = cent3atC x C' := by
   unfold cent3atC
-  simp only [kAllPerm h]
+  simp only [all_perm h]
 
 theorem kCent3_cls (Q : RawSchreierDatum n) (hQ : ValidSchreier Q) (reps : List (CV n))
     (hcl : ((elemsC Q).filter fun x => powOneC x 3 && !decide (x = 1)).all
@@ -129,7 +125,7 @@ theorem kCent3 (hQP : ValidSchreier QP) : cent3C (elemsC QP) = true := by
     intro j hj
     interval_cases j
     exacts [kC3B0, kC3B1, kC3B2, kC3B3, kC3B4, kC3B5, kC3B6]
-  exact kCent3_cls QP hQP kReps3 (PkEnum.all_of_chunks _ _ 104 7 (by decide +kernel) hb) kC3R
+  exact kCent3_cls QP hQP kReps3 (all_of_keyChunks _ _ 104 7 (by decide +kernel) hb) kC3R
 
 noncomputable def kSolvB (j : Nat) : Bool :=
   ((((elemsC QA).filter fun τ => powOneC τ 2 && !decide (τ = 1)).drop (j * 117)).take 117).all
@@ -145,7 +141,7 @@ theorem kSolv (hQP : ValidSchreier QP) : solvC (elemsC QA) (elemsC QP) [48, 24] 
     intro j hj
     interval_cases j
     exacts [kSolvB0, kSolvB1, kSolvB2]
-  exact kSolv_cls QA QP hQP kReps2 [48, 24] (PkEnum.all_of_chunks _ _ 117 3 (by decide +kernel) hb)
+  exact kSolv_cls QA QP hQP kReps2 [48, 24] (all_of_keyChunks _ _ 117 3 (by decide +kernel) hb)
     kSolvR
 
 theorem kAll_false_of_block {α : Type*} (l : List α) (p : α → Bool) (k c : Nat)

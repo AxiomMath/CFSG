@@ -4,22 +4,13 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291N1Unit
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L617PThree
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291SCY
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65MultiMain
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291
 
 open CFSG CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
-
-theorem unique_of_uniquePComponent {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    (hcore : primeComplementCore (G := Y) p = ⊥)
-    (h : ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ p ∣ Nat.card L ∧
-      ∀ K : Subgroup Y, IsComponentOf K ⊤ → p ∣ Nat.card K → K = L) :
-    ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ ∀ K : Subgroup Y, IsComponentOf K ⊤ → K = L := by
-  obtain ⟨L, hL, -, hu⟩ := h
-  exact ⟨L, hL, fun K hK => hu K hK
-    (CFSG.LocalAnalysis.RankFourTheoremC.Lemma213.dvd_card_comp hcore
-      ⟨K, (CFSG.isComponent_iff_open K).2 hK⟩)⟩
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291
 

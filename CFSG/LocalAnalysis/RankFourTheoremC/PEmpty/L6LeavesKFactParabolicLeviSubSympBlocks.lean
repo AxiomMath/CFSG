@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubSympRank
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympHas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -59,12 +62,12 @@ theorem sp_res_block_data (hI : ∀ i ∈ I, i ≤ r) (t : ℕ) {j : Fin (r + 1)
     have hQS : CFSG.Open.IsQuasisimple ↥(spFlagLeviBlock (K := K) hI t j) := by
       have h := (spFlag_spFour_comm (K := K) hK2).1
       rw [← hm] at h
-      exact isQuasisimple_of_mulEquiv e.symm h
+      exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm h
     have hN := (spFlag_spFour_comm (K := K) hK2).2
     rw [← hm] at hN
     have hNj : Nat.card (↥(spFlagLeviBlock (K := K) hI t j) ⧸
         Subgroup.center ↥(spFlagLeviBlock (K := K) hI t j)) = 360 := by
-      rw [spFlag_card_center_congr e]
+      rw [card_quot_center_congr e]
       exact hN
     refine ⟨hQS, ?_, ?_, ?_, ?_⟩
     ·
@@ -102,10 +105,10 @@ theorem sp_res_block_data (hI : ∀ i ∈ I, i ≤ r) (t : ℕ) {j : Fin (r + 1)
     have hq'' := spFlag_isQuasisimple_Sp (K := K) hq'.1 hq'.2
     let e' := e.trans ((MulEquiv.subgroupCongr hq''.1).trans Subgroup.topEquiv)
     have hQS : CFSG.Open.IsQuasisimple ↥(spFlagLeviBlock (K := K) hI t j) :=
-      isQuasisimple_of_mulEquiv e'.symm hq''
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e'.symm hq''
     have hN : Nat.card (↥(spFlagLeviBlock (K := K) hI t j) ⧸
         Subgroup.center ↥(spFlagLeviBlock (K := K) hI t j)) = ordBC (r - t) (Nat.card K) := by
-      rw [spFlag_card_center_congr e', spFlag_card_Sp_center]
+      rw [card_quot_center_congr e', spFlag_card_Sp_center]
     have hZ1 : Nat.card (Subgroup.center ↥(spFlagLeviBlock (K := K) hI t j)) = 1 := by
       have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (Subgroup.center ↥(spFlagLeviBlock (K := K) hI t j))
@@ -157,21 +160,21 @@ theorem sp_mem_block_data (hI : ∀ i ∈ I, i ≤ r) (t : ℕ) {j : Fin (r + 1)
     have := Nat.le_of_dvd (by norm_num) h3
     omega
   have hQS : CFSG.Open.IsQuasisimple ↥(spFlagLeviBlock (K := K) hI t j) :=
-    isQuasisimple_of_mulEquiv e.symm (spFlag_isQuasisimple_SL hk2 hq3)
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm (spFlag_isQuasisimple_SL hk2 hq3)
   have hZ : Nat.card (Subgroup.center ↥(spFlagLeviBlock (K := K) hI t j)) =
       Nat.card (Subgroup.center (SpecialLinearGroup (Fin ((j : ℕ) - spFlagPrev I j)) K)) := by
-    have h := map_center_mulEquiv e
+    have h := center_map_mulEquiv e
     rw [← h, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   refine ⟨hQS, ?_, ?_, ?_, ?_⟩
   · rw [hZ]
     exact fun h => hnd (h.trans (card_center_SL_dvd (by omega)))
-  · rw [spFlag_card_center_congr e]
+  · rw [card_quot_center_congr e]
     exact dvd_card_slQuot hk2 hp hi2 hik hpi hnd
   · intro f hf
-    rw [spFlag_card_center_congr e]
+    rw [card_quot_center_congr e]
     exact dvd_card_slQuot_of_dvd_sub_one hk2 hf
   · intro hq2
-    rw [spFlag_card_center_congr e]
+    rw [card_quot_center_congr e]
     exact three_dvd_card_slQuot hk2 hq2
 
 end KPLeviSub

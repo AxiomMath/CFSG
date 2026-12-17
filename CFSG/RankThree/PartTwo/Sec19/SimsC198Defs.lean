@@ -50,3 +50,14 @@ structure AutDatum (S : Type) [Group S] [Finite S] (c : S) (L : Subgroup S)
     ∃ φ ∈ 𝒟, φ ∉ (MulAut.conj : S →* MulAut S).range
 
 end CFSG.RankThree.PartTwo.Sec19.SimsC198
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198.Transport
+
+public theorem isType198_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : IsType198 Y) : IsType198 Y' :=
+  h.imp (iso_isSLThreePi e)
+    fun h => h.imp (KFacts.KS14.isTripleCover_congr e) (KFacts.KS14.isTripleCover_congr e)
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198.Transport

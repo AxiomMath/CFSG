@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTPNThmUTableCl
 public import CFSG.LocalAnalysis.StandardType.GGTPNThmUTableClDefs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -117,11 +118,6 @@ private theorem am2t_not_iso_blockA_two {r m : ℕ} (hm : 3 ≤ m) :
     exact am2t_not_iso_A_of_tag_ne hm (by decide) (by decide)
   · rw [am2t_blockA_two_eq' r hr]
     exact am2t_not_iso_A1 hm
-
-private theorem am2t_blockA_one_eq (r nf : ℕ) :
-    ggMultBlockA r nf 1 = ⟨⟨.A, r, nf⟩, decide (¬ (r = 1 ∧ nf = 1))⟩ := by
-  simp only [ggMultBlockA]
-  simp
 
 private theorem am2t_not_iso_blockA_one_two {r m : ℕ} (hm : 3 ≤ m) :
     ¬ GGLabelIso (ggMultBlockA r 2 1).lab ⟨.A, m, 1⟩ := by
@@ -279,11 +275,6 @@ private theorem am2t_length_three {m : List ℕ} (h : m.length = 3) : ∃ a b c,
   obtain ⟨c, hm3⟩ := List.length_eq_one_iff.mp h2
   exact ⟨a, b, c, by rw [← hm1, ← hm2, hm3]⟩
 
-private theorem am2t_length_two {m : List ℕ} (h : m.length = 2) : ∃ a b, m = [a, b] := by
-  obtain ⟨a, m1, hm1, h1⟩ := List.length_eq_succ_iff.mp h
-  obtain ⟨b, hm2⟩ := List.length_eq_one_iff.mp h1
-  exact ⟨a, b, by rw [← hm1, hm2]⟩
-
 
 private theorem am2t_row_A_add_two {m : ℕ} (hm : 3 ≤ m) :
     GGTablePRow 3 (⟨.A, m, 1⟩ : LargeEvenLabel) ⟨.A, m + 2, 1⟩ := by
@@ -295,11 +286,6 @@ private theorem am2t_row_D3_twD4 :
     GGTablePRow 3 (⟨.D, 3, 1⟩ : LargeEvenLabel) ⟨.twD, 4, 1⟩ := by
   unfold GGTablePRow
   simp
-
-private theorem am2t_lambda2_A {k n : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) :
-    LargeEvenInLambda2 (⟨.A, k, n⟩ : LargeEvenLabel) := by
-  show 1 ≤ n ∧ 1 ≤ k ∧ (k = 1 → 2 ≤ n)
-  exact ⟨hn, by omega, fun h => by omega⟩
 
 private theorem am2t_blockA_contra {r m : ℕ} (hm : 3 ≤ m) {o : GGKacOrbit}
     (ho : o = ggMultBlockA r 1 2) (hJ : GGLabelIso o.lab ⟨.A, m, 1⟩) : False := by
@@ -328,7 +314,7 @@ private theorem am2t_BC {r : ℕ} {D : GGKacDatum} {o : GGKacOrbit} {m : ℕ}
     (mem_ggMultTableCl_C (r := r) (p := 3) (n := 1) hd).mp hDm
   rw [show ggMultOrd 3 1 = 2 by decide] at hDeq
   subst hDeq
-  obtain ⟨a, b, rfl⟩ := am2t_length_two hlen
+  obtain ⟨a, b, rfl⟩ := two_of_length hlen
   rcases am2t_mem_C ho with ⟨-, ho⟩ | ⟨-, ho⟩ | ⟨-, ho⟩ | ⟨-, ho⟩
   · rw [ho] at hJ; exact am2t_not_iso_A1 hm hJ
   · rw [ho] at hJ
@@ -473,7 +459,7 @@ private theorem am2t_A {r : ℕ} {D : GGKacDatum} {o : GGKacOrbit} {m : ℕ}
       have hr : r = m + 2 := by omega
       refine ⟨⟨.A, m, 1⟩, ⟨.A, r, 1⟩, ?_, Or.inl rfl, ?_, hlab, ?_⟩
       · rw [hlab_eq, ham]; exact Or.inl rfl
-      · exact am2t_lambda2_A (by norm_num) (by omega)
+      · exact ggTUClC_lambda2_A (by norm_num) (by omega)
       · rw [hr]; exact am2t_row_A_add_two hm
     · omega
 
@@ -492,7 +478,7 @@ private theorem am2t_D_false {r : ℕ} {D : GGKacDatum} {o : GGKacOrbit} {m : �
     (mem_ggMultTableCl_D (r := r) (p := 3) (n := 1) hd).mp hDm
   rw [show ggMultOrd 3 1 = 2 by decide] at hDeq
   subst hDeq
-  obtain ⟨a, b, rfl⟩ := am2t_length_two hlen
+  obtain ⟨a, b, rfl⟩ := two_of_length hlen
   have hsum' : a + b = r := by
     simp only [List.sum_cons, List.sum_nil] at hsum; omega
   rcases am2t_mem_D (tw := false) ho with hv0 | ⟨hb2, ho⟩
@@ -542,7 +528,7 @@ private theorem am2t_D_true {r : ℕ} {D : GGKacDatum} {o : GGKacOrbit} {m : ℕ
     (mem_ggMultTableCl_D (r := r) (p := 3) (n := 1) hd).mp hDm
   rw [show ggMultOrd 3 1 = 2 by decide] at hDeq
   subst hDeq
-  obtain ⟨a, b, rfl⟩ := am2t_length_two hlen
+  obtain ⟨a, b, rfl⟩ := two_of_length hlen
   have hsum' : a + b = r := by
     simp only [List.sum_cons, List.sum_nil] at hsum; omega
   rcases am2t_mem_D (tw := true) ho with hv0 | ⟨hb2, ho⟩
@@ -583,10 +569,6 @@ private theorem am2t_D_true {r : ℕ} {D : GGKacDatum} {o : GGKacOrbit} {m : ℕ
   · rw [ho] at hJ
     exact absurd hJ (am2t_not_iso_blockA_two hm)
 
-private theorem am2t_some_eq {T T' : GGKacTypeCl} {tw tw' : Bool} {nf nf' : ℕ}
-    (h : some (T', tw', nf') = some (T, tw, nf)) : T' = T ∧ tw' = tw ∧ nf' = nf := by
-  simpa using h
-
 theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrbit} {m : ℕ}
     (hlab : LargeEvenInLambda2 lab) (hn : lab.n = 1) (hD : GGMultValidCl lab 3 D)
     (ho : o ∈ D.orbits) (hqs : o.qs = true)
@@ -601,19 +583,19 @@ theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrb
   cases tag
   ·
     simp only [ggKacTypeClOfLabel] at hTlab
-    obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+    obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
     rw [← hT, ← htw, ← hnf] at hDm
     exact Or.inl (am2t_A hDm ho hqs huniq hJ hm hX hlab)
   ·
     simp only [ggKacTypeClOfLabel] at hTlab
-    obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+    obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
     rw [← hT, ← htw, ← hnf] at hDm
     exact (am2t_twA hDm ho hJ hm).elim
   ·
     simp only [ggKacTypeClOfLabel] at hTlab
     by_cases h2 : 2 ≤ r
     · rw [ite_eq_left h2] at hTlab
-      obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+      obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
       rw [← hT, ← htw, ← hnf] at hDm
       exact (am2t_BC hDm ho hJ hm).elim
     · rw [ite_eq_right h2] at hTlab; simp at hTlab
@@ -621,7 +603,7 @@ theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrb
     simp only [ggKacTypeClOfLabel] at hTlab
     by_cases h2 : 2 ≤ r
     · rw [ite_eq_left h2] at hTlab
-      obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+      obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
       rw [← hT, ← htw, ← hnf] at hDm
       exact (am2t_BC hDm ho hJ hm).elim
     · rw [ite_eq_right h2] at hTlab; simp at hTlab
@@ -629,7 +611,7 @@ theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrb
     simp only [ggKacTypeClOfLabel] at hTlab
     by_cases h4 : 4 ≤ r
     · rw [ite_eq_left h4] at hTlab
-      obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+      obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
       rw [← hT, ← htw, ← hnf] at hDm
       rcases am2t_D_false hDm ho hqs huniq hJ hm h4 hX hlab with hrow | ⟨h5, holab⟩
       · exact Or.inl hrow
@@ -637,7 +619,7 @@ theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrb
     · rw [ite_eq_right h4] at hTlab
       by_cases h3 : r = 3
       · rw [ite_eq_left h3] at hTlab
-        obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+        obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
         rw [← hT, ← htw, ← hnf] at hDm
         subst h3
         exact (am2t_D3 hDm ho hqs hJ hm hX).elim
@@ -646,7 +628,7 @@ theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrb
     simp only [ggKacTypeClOfLabel] at hTlab
     by_cases h4 : 4 ≤ r
     · rw [ite_eq_left h4] at hTlab
-      obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+      obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
       rw [← hT, ← htw, ← hnf] at hDm
       rcases am2t_D_true hDm ho hqs huniq hJ hm h4 hX hlab with hrow | ⟨h6, holab⟩
       · exact Or.inl hrow
@@ -654,14 +636,14 @@ theorem ggAm2Table_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrb
     · rw [ite_eq_right h4] at hTlab
       by_cases h3 : r = 3
       · rw [ite_eq_left h3] at hTlab
-        obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+        obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
         rw [← hT, ← htw, ← hnf] at hDm
         subst h3
         exact (am2t_twA hDm ho hJ hm).elim
       · rw [ite_eq_right h3] at hTlab
         by_cases h2 : r = 2
         · rw [ite_eq_left h2] at hTlab
-          obtain ⟨hT, htw, hnf⟩ := am2t_some_eq hTlab
+          obtain ⟨hT, htw, hnf⟩ := ggTUClAsm_some_eq hTlab
           rw [← hT, ← htw, ← hnf] at hDm
           subst h2
           exact (am2t_twD2 hDm ho hJ hm).elim

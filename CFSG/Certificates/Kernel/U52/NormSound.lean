@@ -86,10 +86,6 @@ theorem prep_evP (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {G : Nat → Nat}
     exact prep_pcomp (by omega) (h c List.mem_cons_self)
       (ih fun c' hc' => h c' (List.mem_cons_of_mem _ hc'))
 
-theorem PRep.unique' {P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g) (hh : PRep n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
 theorem card_mul_card_inf_stab_le {α β : Type*} [Finite α] [Finite β] [MulAction (Equiv.Perm α) β]
     (K : Subgroup (Equiv.Perm α)) (b : β) (S : Finset β) (hS : ∀ p ∈ S, ∃ g ∈ K, g • b = p) :
     S.card * Nat.card ↥(K ⊓ MulAction.stabilizer (Equiv.Perm α) b) ≤ Nat.card K := by
@@ -248,9 +244,9 @@ theorem kOK_sound (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {KL KG F : List Nat}
     exact List.getElem_mem _
   refine ⟨?_, fun m hm j hj => ?_, fun x => ?_⟩
   · obtain ⟨m, hm, he⟩ := hidx (memN_iff.1 hid)
-    exact ⟨m, hm, PRep.unique' (hκ m hm) (by rw [he]; exact prep_pidn hn hw)⟩
+    exact ⟨m, hm, Suz27216.suzPrep_eq (hκ m hm) (by rw [he]; exact prep_pidn hn hw)⟩
   · obtain ⟨m', hm', he⟩ := hidx (memN_iff.1 (hcl _ (hmemKL m hm) _ (hmemKG j hj)))
-    refine ⟨m', hm', PRep.unique' (prep_pcomp (by omega) (hκ m hm) (hkg j hj)) ?_⟩
+    refine ⟨m', hm', Suz27216.suzPrep_eq (prep_pcomp (by omega) (hκ m hm) (hkg j hj)) ?_⟩
     rw [← he]
     exact hκ m' hm'
   · have hx := CFSG.KS.allN_spec hfix x x.2

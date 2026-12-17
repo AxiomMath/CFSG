@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairTwoCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelativePairInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -86,7 +88,7 @@ theorem IsRelPairCandidate.pRank_eq_two (hS : Setting G) (hD1 : TheoremD1 G) {p 
     (P.isPGroup.to_le hDP) (hDH.trans hHM')
   set P'' : Sylow p G := ((m : G)⁻¹) • P' with hP''
   have hDP'' : D ≤ (P'' : Subgroup G) := by
-    rw [hP'', sylow_coe_smul_eq_map]
+    rw [hP'', coe_sylow_smul_eq_map]
     intro d hd
     refine ⟨(m : G) * d * (m : G)⁻¹, hm ⟨d, hd, rfl⟩, ?_⟩
     simp [mul_assoc]

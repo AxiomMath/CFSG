@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Radical
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public noncomputable section
 
@@ -17,7 +19,7 @@ theorem g2RankOne_le_shortCent
     : g2RankOne K g2ia ≤ g2ShortCent K := by
   obtain ⟨-, -, -, hsup, -⟩ := even_G2_highest_short_root_centralizer K
   intro l hl
-  have h : l ∈ g2ShortRadical K ⊔ g2RankOne K g2ia := mem_sup_right hl
+  have h : l ∈ g2ShortRadical K ⊔ g2RankOne K g2ia := Subgroup.mem_sup_right hl
   rw [← hsup] at h
   exact h
 
@@ -25,7 +27,7 @@ theorem g2ShortRadical_le_shortCent
     : g2ShortRadical K ≤ g2ShortCent K := by
   obtain ⟨-, -, -, hsup, -⟩ := even_G2_highest_short_root_centralizer K
   intro l hl
-  have h : l ∈ g2ShortRadical K ⊔ g2RankOne K g2ia := mem_sup_left hl
+  have h : l ∈ g2ShortRadical K ⊔ g2RankOne K g2ia := Subgroup.mem_sup_left hl
   rw [← hsup] at h
   exact h
 
@@ -179,7 +181,7 @@ theorem le_g2BCGroup_of_normal
   have hLnorm : ∀ l ∈ g2RankOne K g2ia,
       l ∈ normalizer ((N ⊔ g2ShortRadical K : Subgroup (ModGL .G2 K)) : Set (ModGL .G2 K)) := by
     intro l hl
-    refine RankTwoClassical.mem_normalizer_sup ?_ (hLA hl)
+    refine mem_normalizer_sup_of_mem ?_ (hLA hl)
     refine mem_normalizer_iff.2 fun n => ⟨fun hn => hLN l hl n hn, fun hn => ?_⟩
     have h1 := hLN l⁻¹ (inv_mem hl) _ hn
     rwa [inv_inv, show l⁻¹ * (l * n * l⁻¹) * l = n by group] at h1
@@ -216,7 +218,7 @@ theorem le_g2BCGroup_of_normal
     have e : l = q⁻¹ * n := by rw [← hqln]; group
     show l ∈ N ⊔ g2ShortRadical K
     rw [e]
-    exact mul_mem (mem_sup_right (inv_mem hq)) (mem_sup_left hnN)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem hq)) (Subgroup.mem_sup_left hnN)
   rw [hPbot, mem_bot] at hlP
   have hl1 : l = 1 := congrArg Subtype.val hlP
   rw [hl1, mul_one] at hqln

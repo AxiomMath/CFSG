@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8Count
 public import CFSG.GH74.Uniqueness.SU.SU8Outer
 public import CFSG.GH74.Uniqueness.SU.SU8Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +24,7 @@ theorem bar_inj_of_pgroup {H T : Subgroup G} (hT : IsPGroup 2 T) {x y : ↥H} (h
   obtain ⟨k, hk⟩ := hT ⟨((x⁻¹ * y : ↥H) : G), hxy⟩
   have hk' : (x⁻¹ * y) ^ (2 ^ k) = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hk)
-  exact inv_mul_eq_one.mp (eq_one_of_mem_odd (odd_card_core H) h1 hk')
+  exact inv_mul_eq_one.mp (eq_one_of_mem_odd (SU7.Bar.odd_pPrimeCore H) h1 hk')
 
 theorem lemma205_aux {H L A T : Subgroup G} (hLH : L ≤ H) (hLN : H ≤ normalizer (L : Set G))
     (hZ : center ↥(hbarImage H L) = ⊥) (hTH : IsSylowIn H T) (hAT : A ≤ T)

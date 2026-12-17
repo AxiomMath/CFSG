@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QPair
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QFC
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -69,14 +70,14 @@ theorem sign_conj_eq (ν σ : Perm (Fin n)) : sign (ν * σ * ν⁻¹) = sign σ
     Int.units_mul_self, mul_one]
 
 theorem sign_of_involution {k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (hk : σ.support.card = 2 * k) : sign σ = (-1) ^ k := by
+    (hk : σ.supportFinset.card = 2 * k) : sign σ = (-1) ^ k := by
   rw [Equiv.Perm.sign_of_cycleType, cycleType_eq_replicate_of_involution hσ hk]
   simp only [Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul]
   rw [show k * 2 + k = 2 * k + k by ring, pow_add, pow_mul]
   simp
 
 theorem even_of_involution_sign {k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (hk : σ.support.card = 2 * k) (hs : sign σ = 1) : Even k := by
+    (hk : σ.supportFinset.card = 2 * k) (hs : sign σ = 1) : Even k := by
   rw [sign_of_involution hσ hk] at hs
   exact (neg_one_pow_eq_one_iff_even (by decide)).1 hs
 
@@ -84,7 +85,7 @@ theorem six_le_transCount {σ : Perm (Fin n)} (hσ : σ * σ = 1) (hn : 12 ≤ n
     (hf : fixCount σ ≤ 3) (hs : sign σ = 1) : 6 ≤ transCount σ := by
   obtain ⟨k, hk⟩ := involution_support_even hσ
   have hev := even_of_involution_sign hσ hk hs
-  have hsum := fixCount_add_support σ
+  have hsum := KC.Sol5Q.fix_add_supp σ
   have htr : transCount σ = k := by
     unfold transCount
     rw [hk]
@@ -94,10 +95,10 @@ theorem six_le_transCount {σ : Perm (Fin n)} (hσ : σ * σ = 1) (hn : 12 ≤ n
   omega
 
 theorem support_card_eq_eight {σ : Perm (Fin n)} (hσ : σ * σ = 1) (hn : 8 ≤ n) (hn' : n ≤ 11)
-    (hf : fixCount σ ≤ 3) (ht : transCount σ ≠ 3) (hs : sign σ = 1) : σ.support.card = 8 := by
+    (hf : fixCount σ ≤ 3) (ht : transCount σ ≠ 3) (hs : sign σ = 1) : σ.supportFinset.card = 8 := by
   obtain ⟨k, hk⟩ := involution_support_even hσ
   have hev := even_of_involution_sign hσ hk hs
-  have hsum := fixCount_add_support σ
+  have hsum := KC.Sol5Q.fix_add_supp σ
   have htr : transCount σ = k := by
     unfold transCount
     rw [hk]

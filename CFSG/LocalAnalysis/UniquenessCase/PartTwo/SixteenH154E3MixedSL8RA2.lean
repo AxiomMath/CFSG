@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA2A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -9,31 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16h_sl28_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro hx
-    have hx' : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 hx
-    rw [mem_modNull] at hx'
-    exact IntMod.val_injective (by simpa using hx')
-  · rintro rfl
-    exact map_one _
-
-omit [Finite G] in
-private theorem s16h_sl28_card_preTil_bot {V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (S : Subgroup (Vtil ⊥ V hV)) :
-    Nat.card ↥(preTil ⊥ V hV S) = Nat.card ↥S := by
-  unfold preTil
-  rw [Subgroup.card_map_of_injective (f := valHom V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (fun x y h => IntMod.val_injective h)]
-  rw [← Subgroup.card_map_of_injective (f := mkTil ⊥ V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (s16h_sl28_mkTil_bot_injective hV),
-    Subgroup.map_comap_eq_self_of_surjective (mkTil_surjective ⊥ V hV) S]
 
 theorem s16h_sl28_seven_z_card
     (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig1)
@@ -67,13 +43,13 @@ theorem s16h_sl28_seven_z_card
         Subgroup.centralizer (L : Set G)) =
       Nat.card ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
         fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) := by
-    rw [s16h_wSub_inf_centralizer_eq_preTil D h]
-    exact s16h_sl28_card_preTil_bot h.hyp151.isElemAbelian _
+    rw [s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h]
+    exact s16h_mixed_card_preTil_bot h.hyp151.isElemAbelian _
   have hpow : Nat.card ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
         fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) =
       2 ^ rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
         fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) :=
-    CFSG.Quasithin.card_eq_two_pow (s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) _
+    CFSG.Quasithin.card_eq_two_pow (s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) _
   have h2 : 2 ≤ rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) := by
     have h4 := hZ4

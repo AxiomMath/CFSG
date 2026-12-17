@@ -5,7 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.GH74.KGroups.Checks
 public meta import CFSG.GH74.KGroups.Checks
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallA8ModelInputs
-public import Certificates.Certificate2007
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.Census.CatFacts.C2007
 
 public section
 
@@ -16,10 +17,10 @@ open CFSG.GH74.KGroups CFSG.Certificates CFSG.Sporadic.Schreier Subgroup
 local notation "P8" => Equiv.Perm (Fin 8)
 
 theorem QS8_valid : QS8.check = true ∧ QS8.orderCertificate = 40320 :=
-  Certificates.certificate2007.1
+  CertificateChecks.KernelCatFacts.facts2007.1
 
 theorem QA8_valid : QA8.check = true ∧ QA8.orderCertificate = 20160 :=
-  Certificates.certificate2007.2
+  CertificateChecks.KernelCatFacts.facts2007.2
 
 theorem QS8_ok : ValidSchreier QS8 := QS8_valid.1
 
@@ -34,10 +35,6 @@ theorem card_QA8 : Nat.card QA8.originalSubgroup = 20160 := by
 theorem QS8_eq : QS8.originalSubgroup = ⊤ := by
   apply eq_top_of_card_eq
   rw [card_QS8, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
   decide
 
 theorem QA8_eq : QA8.originalSubgroup = alternatingGroup (Fin 8) := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.FLcP0Base
 public import CFSG.Quasithin.Background.FLcLn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,36 +15,6 @@ open Matrix CFSG.Quasithin CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInit
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_two_of_forall {H : Subgroup G} (h : ∀ x ∈ H, ∃ k : ℕ, x ^ (2 ^ k) = 1) :
-    IsPGroup 2 ↥H := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, hk⟩ := h x hx
-  exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
-theorem exists_pow_mem_of_normalizes {L S : Subgroup G}
-    (hn : ∀ s ∈ S, ∀ l ∈ L, s * l * s⁻¹ ∈ L) {l s : G} (hl : l ∈ L) (hs : s ∈ S) (m : ℕ) :
-    ∃ l' ∈ L, (l * s) ^ m = l' * s ^ m := by
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨l', hl', hm⟩ := ih
-    have hsm : s ^ m ∈ S := S.pow_mem hs m
-    refine ⟨l' * (s ^ m * l * (s ^ m)⁻¹), L.mul_mem hl' (hn _ hsm l hl), ?_⟩
-    have key : ∀ t : G, l' * t * (l * s) = (l' * (t * l * t⁻¹)) * (t * s) := fun t => by group
-    rw [pow_succ, hm, pow_succ, key]
-
-theorem exists_pow_mul_of_normal {H N : Subgroup G} (hN : ∀ x ∈ H, ∀ k ∈ N, x * k * x⁻¹ ∈ N)
-    {l c : G} (hl : l ∈ H) (hc : c ∈ N) (m : ℕ) : ∃ c' ∈ N, (l * c) ^ m = l ^ m * c' := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨c', hc', hm⟩ := ih
-    refine ⟨(l⁻¹ * c' * l) * c, N.mul_mem ?_ hc, ?_⟩
-    · have := hN l⁻¹ (H.inv_mem hl) c' hc'
-      simpa using this
-    · rw [pow_succ, hm, pow_succ]
-      group
-
 theorem kc_facts [Finite G] {L S UL : Subgroup G} (hSLn : ∀ s ∈ S, ∀ l ∈ L, s * l * s⁻¹ ∈ L)
     (hS2 : IsPGroup 2 S) (hLU : L ≤ Subgroup.normalizer (UL : Set G))
     (hSU : S ≤ Subgroup.normalizer (UL : Set G))
@@ -50,13 +23,13 @@ theorem kc_facts [Finite G] {L S UL : Subgroup G} (hSLn : ∀ s ∈ S, ∀ l ∈
       ∀ x ∈ L ⊔ S, ∀ k ∈ Subgroup.centralizer (UL : Set G) ⊓ (L ⊔ S),
         x * k * x⁻¹ ∈ Subgroup.centralizer (UL : Set G) ⊓ (L ⊔ S) := by
   constructor
-  · refine isPGroup_two_of_forall fun k hk => ?_
+  · refine isPGroup_of_forall_pow fun k hk => ?_
     obtain ⟨l, hl, s, hs, rfl⟩ := mem_sup_prod_of_conj hSLn k hk.2
     obtain ⟨a, ha⟩ := hS2 ⟨s, hs⟩
     have hsa : s ^ (2 ^ a) = 1 := by
       have := congrArg Subtype.val ha
       simpa using this
-    obtain ⟨l', hl', hm⟩ := exists_pow_mem_of_normalizes hSLn hl hs (2 ^ a)
+    obtain ⟨l', hl', hm⟩ := t6_pow_cf hSLn hl hs (2 ^ a)
     rw [hsa, mul_one] at hm
     have hzC : (l * s) ^ (2 ^ a) ∈ Subgroup.centralizer (UL : Set G) ⊓ (L ⊔ S) :=
       Subgroup.pow_mem _ hk _

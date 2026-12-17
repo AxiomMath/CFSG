@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.GH74.Generic.S3.L3Out
 public import CFSG.GH74.Generic.S3.Lem26Z
 public import CFSG.GH74.Generic.BarSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +37,7 @@ theorem BarShape.model_quot (h : BarShape X xh Kb) :
     ∃ (t : StatedLieTag) (p f : ℕ), (t = .PSL ∨ t = .PSU) ∧ p.Prime ∧ p ≠ 2 ∧ 5 ≤ p ^ f ∧
       LieModel (↥Kb ⧸ center ↥Kb) t 3 p f := by
   obtain ⟨t, p, f, ht, hp, hp2, h5, hm⟩ := h.model
-  exact ⟨t, p, f, ht, hp, hp2, h5, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨t, p, f, ht, hp, hp2, h5, LieModel.of_mulEquiv
     ((QuotientGroup.quotientBot.symm).trans (QuotientGroup.quotientMulEquivOfEq h.centerless.symm)) hm⟩
 
 theorem BarShape.xh_notin (h : BarShape X xh Kb) : xh ∉ Kb := fun hx =>
@@ -58,7 +59,7 @@ theorem BarShape.exists_sylow (h : BarShape X xh Kb) {y : X} (hy : y ∈ Kb) (hy
   obtain ⟨t, p, f, ht, hp, hp2, h5, hmod⟩ := h.model_quot
   obtain ⟨e, heK, he2, he1⟩ := exists_involution_mem_of_quasisimple h.quasi
   obtain ⟨R₁, hR₁, heR₁⟩ := exists_isSylowOf_ge (K := Kb) (P := Subgroup.zpowers e)
-    (Subgroup.zpowers_le.mpr heK) (isPGroup_zpowers_of_involution he2)
+    (Subgroup.zpowers_le.mpr heK) (isPGroup_zpowers_of_mul_self he2)
   have heR₁' : e ∈ R₁ := heR₁ (Subgroup.mem_zpowers e)
   have hR₁ne : R₁ ≠ ⊥ := by
     intro hb
@@ -134,7 +135,7 @@ theorem BarShape.exists_sylow (h : BarShape X xh Kb) {y : X} (hy : y ∈ Kb) (hy
     have hcomm : Commute z r := (hzc r (hRT hr)).symm
     exact (hcomm.zpow_left k).eq
   obtain ⟨z', hz'R, hcC⟩ := hksplit (Subgroup.zpowers z) hAN
-    (isPGroup_zpowers_of_involution hz2) hAcent z (Subgroup.mem_zpowers z)
+    (isPGroup_zpowers_of_mul_self hz2) hAcent z (Subgroup.mem_zpowers z)
   have hz'K : z' ∈ Kb := hRK hz'R.1
   set c : X := z * z'⁻¹ with hc
   have hzc' : z = c * z' := by rw [hc]; group

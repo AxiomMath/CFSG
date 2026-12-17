@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.GL52Elim
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,10 +60,6 @@ theorem div25_lt {L : ℕ} (p : Fin (25 * L)) : (p : ℕ) / 25 < L := by
 theorem Lps_apply (ps : List (M5 × M5)) (v : Fin 25 → ZMod 2) (p : Fin (25 * ps.length)) :
     Lps ps v p = vec (blk (ps.get ⟨(p : ℕ) / 25, div25_lt p⟩) v) ⟨p % 25, by omega⟩ := rfl
 
-theorem add_eq_zero_iff2 (x y : ZMod 2) : x + y = 0 ↔ x = y := by
-  revert x y
-  decide
-
 theorem Lps_eq_zero (ps : List (M5 × M5)) (v : Fin 25 → ZMod 2) :
     Lps ps v = 0 ↔ ∀ p ∈ ps, mat v * p.1 = p.2 * mat v := by
   constructor
@@ -86,7 +84,7 @@ theorem Lps_eq_zero (ps : List (M5 × M5)) (v : Fin 25 → ZMod 2) :
       Fin.ext (by simp only; omega)
     rw [e3, e4] at e
     unfold blk at e
-    rw [Matrix.add_apply, add_eq_zero_iff2] at e
+    rw [Matrix.add_apply, mixedParity_zero_iff] at e
     exact e
   · intro h
     funext p
@@ -114,19 +112,11 @@ theorem imgGo_cons (idx : ℕ) (p : ℕ × ℕ) (L : List (ℕ × ℕ)) (sh : �
   rcases p with ⟨A, B⟩
   rfl
 
-theorem shl_testBit (x sh v : ℕ) :
-    (Nat.shiftLeft x sh).testBit v = (decide (sh ≤ v) && x.testBit (v - sh)) := by
-  change (x <<< sh).testBit v = _
-  rw [Nat.testBit_shiftLeft]
-
-theorem lor_testBit (x y v : ℕ) : (Nat.lor x y).testBit v = (x.testBit v || y.testBit v) :=
-  Nat.testBit_or x y v
-
 theorem imgGo_low (idx : ℕ) : ∀ (L : List (ℕ × ℕ)) (sh v : ℕ), v < sh →
     (imgGo idx L sh).testBit v = false
   | [], _, v, _ => Nat.zero_testBit v
   | p :: L, sh, v, hv => by
-    rw [imgGo_cons, lor_testBit, shl_testBit, decide_eq_false (by omega), Bool.false_and,
+    rw [imgGo_cons, tb_lor, mr_tb_shl, decide_eq_false (by omega), Bool.false_and,
       imgGo_low idx L (sh + 25) v (by omega), Bool.false_or]
 
 theorem imgGo_lt (idx : ℕ) : ∀ (L : List (ℕ × ℕ)) (sh : ℕ), (∀ p ∈ L, bk idx p < 2 ^ 25) →
@@ -153,7 +143,7 @@ theorem imgGo_bit (idx : ℕ) : ∀ (L : List (ℕ × ℕ)) (sh i q : ℕ), (∀
   | [], _, _, _, _, hi, _ => by simp at hi
   | p :: L, sh, i, q, hb, hi, hq => by
     have hp := hb p (List.mem_cons_self ..)
-    rw [imgGo_cons, lor_testBit, shl_testBit, decide_eq_true (by omega), Bool.true_and]
+    rw [imgGo_cons, tb_lor, mr_tb_shl, decide_eq_true (by omega), Bool.true_and]
     rcases i with _ | i
     · rw [imgGo_low idx L (sh + 25) _ (by omega), Bool.or_false]
       congr 1
@@ -179,9 +169,9 @@ theorem isUnit_iff_rank5 (A : M5) : IsUnit A ↔ A.rank = 5 := by
   · intro h
     rw [Matrix.rank_of_isUnit A h, Fintype.card_fin]
   · intro h
-    rw [← Matrix.isUnit_toLin'_iff, LinearMap.isUnit_iff_range_eq_top, Matrix.toLin'_apply']
+    rw [← Matrix.isUnit_mulVecLin_iff, LinearMap.isUnit_iff_range_eq_top]
     apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun]
+    rw [Module.finrank_fin_fun, Matrix.finrank_range_mulVecLin]
     exact h
 
 open scoped Classical in

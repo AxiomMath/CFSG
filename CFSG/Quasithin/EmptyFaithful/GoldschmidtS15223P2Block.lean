@@ -11,14 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem mem_blockQ_iff_pCore {L : Subgroup G} (l : ↥L) :
-    (l : G) ∈ blockQ L ↔ l ∈ CFSG.pCore 2 ↥L := by
-  have h : blockQ L = (CFSG.pCore 2 ↥L).map L.subtype := by
-    unfold blockQ pCoreOf
-    with_reducible rfl
-  rw [h]
-  exact Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective
-
 
 open Matrix in
 theorem eq_zero_of_mulVec_eq_of_pow_three {F : Type*} [Field F] [CharP F 2]
@@ -67,19 +59,19 @@ theorem mem_blockZ_of_fixed [Finite G] {L : Subgroup G} (hL : IsShort2 L)
     (htype : IsAltType L 3 ∨ ∃ n : ℕ, 1 < n ∧ IsLin2Type L n)
     {k u : G} (hk : k ∈ L) (hk3 : k ^ 3 = 1) (hkQ : k ∉ blockQ L)
     (hu : u ∈ blockU L) (hfix : k * u * k⁻¹ = u) : u ∈ blockZ L := by
-  have hk' : (⟨k, hk⟩ : ↥L) ∉ CFSG.pCore 2 ↥L := fun h => hkQ ((mem_blockQ_iff_pCore ⟨k, hk⟩).mpr h)
+  have hk' : (⟨k, hk⟩ : ↥L) ∉ CFSG.pCore 2 ↥L := fun h => hkQ ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff ⟨k, hk⟩).mpr h)
   rcases htype with ⟨α, hαs, hαk, -⟩ | ⟨n, hn, F, hFf, hFfin, hcard, α, hαs, hαk, β, hβs, hβk, hβe⟩
   ·
     refine ⟨hu, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
     have hα1 : α ⟨k, hk⟩ ≠ 1 := fun h => hk' (hαk ▸ h)
-    have hcard3 : Nat.card (alternatingGroup (Fin 3)) = 3 := S15221.card_alternatingGroup_three
+    have hcard3 : Nat.card (alternatingGroup (Fin 3)) = 3 := CFSG.QuasithinUnique.L246.card_alt3
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨i, hi⟩ : α ⟨l, hl⟩ ∈ Subgroup.zpowers (α ⟨k, hk⟩) :=
       mem_zpowers_of_prime_card hcard3 hα1
     have hq : (⟨l, hl⟩ : ↥L) * ⟨k, hk⟩ ^ (-i) ∈ CFSG.pCore 2 ↥L := by
       rw [← hαk, MonoidHom.mem_ker, map_mul, map_zpow, zpow_neg, ← hi]
       simp
-    have hqQ : l * k ^ (-i) ∈ blockQ L := (mem_blockQ_iff_pCore _).mpr hq
+    have hqQ : l * k ^ (-i) ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).mpr hq
     have hc1 := C1.blockU_comm hL u hu _ hqQ
     have hc2 : ∀ j : ℤ, u * k ^ j = k ^ j * u := by
       intro j

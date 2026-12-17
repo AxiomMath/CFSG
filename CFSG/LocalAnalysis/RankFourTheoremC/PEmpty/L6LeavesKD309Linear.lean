@@ -5,6 +5,8 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,15 +15,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309
 open Subgroup
 
 variable {Y V : Type} [Group Y] [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem two_nsmul_eq_zero (v : V) : (2 : ℕ) • v = 0 := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2)]
-  have : ((2 : ℕ) : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
-theorem odd_nsmul_eq_self {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, mul_nsmul, two_nsmul_eq_zero, smul_zero, zero_add, one_nsmul]
 
 @[expose] def fixSub (ρ : Representation (ZMod 2) Y V) (H : Subgroup Y) : Submodule (ZMod 2) V :=
   ⨅ h ∈ H, LinearMap.ker (ρ h - 1)
@@ -51,7 +44,7 @@ theorem eSum_apply_of_mem_fixSub {ρ : Representation (ZMod 2) Y V} {H : Subgrou
   rw [eSum_apply]
   have : ∀ h : H, ρ h v = v := fun h => mem_fixSub.mp hv h h.2
   simp only [this, Finset.sum_const, Finset.card_univ]
-  exact odd_nsmul_eq_self hodd v
+  exact nsmul_odd hodd v
 
 theorem eSum_apply_sub_one {ρ : Representation (ZMod 2) Y V} {H : Subgroup Y} [Fintype H]
     {h₀ : Y} (hh₀ : h₀ ∈ H) (w : V) : eSum ρ H ((ρ h₀ - 1) w) = 0 := by

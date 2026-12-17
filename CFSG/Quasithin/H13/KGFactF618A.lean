@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.KGFactF618Gen
 public import CFSG.Quasithin.H13.KGFactL2
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -20,7 +21,7 @@ theorem good_hatAlt {D : Type} [Group D] [Finite D] {n : ℕ} (h : F6.IsHatAlt n
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
   have hnc : ∃ a b : D ⧸ Subgroup.center D, a * b ≠ b * a := by
     have := hs
-    exact exists_ne_comm (hQ ▸ hnp)
+    exact RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (hQ ▸ hnp)
   refine ⟨⟨Group.isPerfect_def.2 hc, hs, hnc⟩, ne_sixty_mul_two_pow ?_ h2 h15⟩
   rw [(Subgroup.center D).card_eq_card_quotient_mul_card_subgroup, hQ, hZ, mul_comm]
   exact hd

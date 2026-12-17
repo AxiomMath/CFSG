@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalGraphPlus
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaConjLabels
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinberg
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -26,9 +28,9 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 omit [Finite K] [CharP K 2] in
 theorem glFieldAut_diagGL_of_fix {ι : Type} [Fintype ι] [DecidableEq ι] (σ : K ≃+* K)
     {d : ι → Kˣ} (h : ∀ i, σ (d i) = d i) :
-    glFieldAut ι K σ (TauCeti.diagGL d) = TauCeti.diagGL d := by
+    glFieldAut ι K σ (Matrix.GeneralLinearGroup.diagonal d) = Matrix.GeneralLinearGroup.diagonal d := by
   apply Units.ext
-  rw [RecipeFieldOmega.glFieldAut_apply_val, TauCeti.diagGL_coe, Matrix.diagonal_map (map_zero σ)]
+  rw [AGLEmbedding.ParabAutIrr.glFieldAut_val, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_map (map_zero σ)]
   congr 1
   funext i
   exact h i
@@ -51,9 +53,9 @@ theorem fieldAutP_spinModelPlus_fix (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) {τ 
       map_one]
   intro i
   rcases i with k | k
-  · exact OrdPRest.ringAut_fix_of_pow_eq_one hp hτp
+  · exact ringAut_fix_of_pow_eq_one hp hτp
       (by rw [← Units.val_pow_eq_pow_val]; simp [TableBSymp.pairedUnits, hz k])
-  · exact OrdPRest.ringAut_fix_of_pow_eq_one hp hτp
+  · exact ringAut_fix_of_pow_eq_one hp hτp
       (by rw [← Units.val_pow_eq_pow_val]; simp [TableBSymp.pairedUnits, inv_pow, hz k])
 
 end FieldPlus
@@ -204,8 +206,8 @@ theorem exists_conj_mem_centralizer_field_plus {G : Type} [Group G] [Finite G] {
     rw [hjr]
     rintro _ ⟨a, rfl⟩
     exact TableBSymp.spTorusGL_mem_omegaPlus hζp hodd a
-  have hEel : IsElemAbelian p (EΓ.map ι) := isElemAbelian_map _ (isElemAbelian_map _
-    (isElemAbelian_map _ (isElemAbelian_comap j hj (isElemAbelian_range_spTorusGL hζp))))
+  have hEel : IsElemAbelian p (EΓ.map ι) := ExcFrames.isElemAbelian_map_frame _ (ExcFrames.isElemAbelian_map_frame _
+    (ExcFrames.isElemAbelian_map_frame _ (ExcFrames.isElemAbelian_comap_frame j hj (isElemAbelian_range_spTorusGL hζp))))
   have hEcard : Nat.card (EΓ.map ι) = p ^ n := by
     rw [Subgroup.card_map_of_injective hι, hEΓ,
       Subgroup.card_map_of_injective (MulAut.conj w).injective,
@@ -237,7 +239,7 @@ theorem ggOrdPFieldConj_POmegaPlus_split : ∀ (G : Type) [Group G] [Finite G] (
       ∃ m ∈ Subgroup.normalizer (G₀ : Set G), m⁻¹ * y * m ∈ Subgroup.centralizer (Bs : Set G) := by
   intro G _ _ p Bs G₀ n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hS hp hne y hyM hyo hyI
     obtain ⟨⟨hadm, -⟩, -, -, -⟩ := hS.presents
     obtain ⟨-, hf, hn4⟩ := hadm

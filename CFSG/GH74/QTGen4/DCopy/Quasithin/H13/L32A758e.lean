@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A758e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A758a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A758d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -54,7 +55,7 @@ theorem F_facts_F4 (C : Ctx753 T L V K)
     by_contra ht1
     apply hV1
     intro v hv
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 ht ht1 hv with rfl | rfl
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 ht ht1 hv with rfl | rfl
     · exact one_mem _
     · exact htα
   refine ⟨fun t ht => ?_, ?_, fun d hd => ?_⟩
@@ -92,7 +93,7 @@ theorem F_facts_F4 (C : Ctx753 T L V K)
       rw [show u * b * u⁻¹ * b⁻¹ = u * (b * u⁻¹ * b⁻¹) by group, C.θG_mul e huU hbu,
         C.θG_conj E hbH (inv_mem huU), C.θG_inv e huU, map_inv, hu, hbe,
         M755.g2QAct_sEltG_code hc64 hc',
-        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r),
+        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r),
         ← M755.ptQ_xor hc' (M755.actC_mem _ (M755.a0_lt c hcA0).2 c' hc'), Nat.xor_comm, hc'e]
 
 theorem exists_A0'_F4 (C : Ctx753 T L V K)

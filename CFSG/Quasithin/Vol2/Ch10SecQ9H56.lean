@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H55
 public import CFSG.Quasithin.Vol2.Ch10SecB3Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -121,7 +122,7 @@ theorem eq_one_of_case_three (h3 : A36Case3 Y) {w : Y} (hw2 : w * w = 1)
     exact_mod_cast h
   have hψ1 : ψ w ≠ 1 := fun h => hwF (hker ▸ MonoidHom.mem_ker.mpr h)
   have hψ2 : ψ w ^ 2 = 1 := by rw [pow_two, ← map_mul, hw2, map_one]
-  have hm := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (ψ w) hψ2 hψ1
+  have hm := SL2_coe_eq_neg_one_of_sq h2 (ψ w) hψ2 hψ1
   have hc : MulAut.conjNormal w (⟨f, hf⟩ : ↥(CFSG.fittingSubgroup Y)) = ⟨f, hf⟩ :=
     Subtype.ext (by rw [MulAut.conjNormal_apply, hwf, mul_inv_cancel_right])
   have h := hact w ⟨f, hf⟩

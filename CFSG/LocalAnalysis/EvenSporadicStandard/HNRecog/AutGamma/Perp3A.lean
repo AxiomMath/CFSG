@@ -21,7 +21,7 @@ private theorem eq_a_of_mem_zpowers_of_isConj [Finite G] (hF : IsF5Type a z) {y 
   rw [hord, hk] at hmod
   rcases Int.emod_two_eq_zero_or_one k with h | h
   · rw [h, zpow_zero] at hmod
-    exact absurd hmod.symm (ne_one_of_isConj hF hy)
+    exact absurd hmod.symm (Section3.lines_ne_one_of_isConj_a hF hy)
   · rw [h, zpow_one] at hmod
     exact hmod.symm
 

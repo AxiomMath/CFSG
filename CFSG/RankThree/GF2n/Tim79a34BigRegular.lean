@@ -33,21 +33,12 @@ theorem bigReg_exists_pow_eq {F : Type} [Field F] [Finite F] {ν : F} (hν : ν 
   obtain ⟨k, hk⟩ := mem_powers_iff_mem_zpowers.mpr hmem
   exact ⟨k, by simpa [hu] using congrArg Units.val hk⟩
 
-theorem bigReg_mat_pow_mulVec {n : ℕ} {F : Type} [Field F] {g : ↥(StatedSp n F)}
-    {a : Fin n ⊕ Fin n → F} {ν : F} (hg : SpExtras.mat n F g *ᵥ a = ν • a) (k : ℕ) :
-    SpExtras.mat n F (g ^ k) *ᵥ a = ν ^ k • a := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', map_mul, ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hg, smul_smul,
-      pow_succ]
-
 theorem bigReg_spForm_pow {n : ℕ} {F : Type} [Field F] {g : ↥(StatedSp n F)}
     {a : Fin n ⊕ Fin n → F} {ν : F} (hg : SpExtras.mat n F g *ᵥ a = ν • a) (k : ℕ)
     (y : Fin n ⊕ Fin n → F) :
     ν ^ k * CaseM.spForm a (SpExtras.mat n F (g ^ k) *ᵥ y) = CaseM.spForm a y := by
   have h1 := ModelRank.spForm_mat_mulVec (g ^ k) a y
-  rw [bigReg_mat_pow_mulVec hg k, ModelRank.spForm_smul_left'] at h1
+  rw [ModelRank.mat_pow_mulVec_of_mulVec_eq_smul hg k, ModelRank.spForm_smul_left'] at h1
   exact h1
 
 theorem bigReg_mem_normalizer_RbarM {G : Type} [Group G] [Finite G] {M V Q P H : Subgroup G}
@@ -200,17 +191,17 @@ theorem bigRegularStatement_of_natural (hZ : Sec34CentreTrivialStatement)
     exact h1 rfl
   have hνord : ν ^ (Nat.card (GaloisField 2 f) - 1) = 1 := by
     have h1 := hgk (2 ^ f₀ - 1) a
-    rw [bigReg_mat_pow_mulVec hν, hord _ haA] at h1
-    have h2 := bigRW_psi_injective h1
+    rw [ModelRank.mat_pow_mulVec_of_mulVec_eq_smul hν, hord _ haA] at h1
+    have h2 := bigRI_psi_injective h1
     have h3 : ν ^ (2 ^ f₀ - 1) = 1 :=
       smul_left_injective (GaloisField 2 f) ha (by simpa using h2)
     rwa [hq] at h3
   have hνreg : ∀ i : ℕ, 0 < i → i < Nat.card (GaloisField 2 f) - 1 → ν ^ i ≠ 1 := by
     intro i hi0 hi h1
     have h2 := hgk i a
-    rw [bigReg_mat_pow_mulVec hν, h1, one_smul] at h2
+    rw [ModelRank.mat_pow_mulVec_of_mulVec_eq_smul hν, h1, one_smul] at h2
     have h3 : ψG a = 1 := hreg i hi0 (by rw [hq]; exact hi) (ψG a) haA h2.symm
-    exact ha (bigRW_psi_injective (h3.trans (bigRW_psi_zero (ψ := ψ)).symm))
+    exact ha (bigRI_psi_injective (h3.trans (bigRW_psi_zero (ψ := ψ)).symm))
   have hgen : ∀ z : GaloisField 2 f, z ≠ 0 → ∃ k : ℕ, ν ^ k = z := fun z hz =>
     bigReg_exists_pow_eq hν0 hνord hνreg hz
   refine ⟨((⟨h, hhM⟩ : ↥M) : Mbar M), bigReg_mem_normalizer_RbarM hc hhX hhM, ?_⟩

@@ -190,7 +190,7 @@ theorem eq_inf_sup_theta_of_seven (c : Ctx82E3 D) (h7 : D.sig = {7})
     normalizer_le_M_of_seven c h7 hZR_M hZR7 hZRne
   have hR'_M : R' ≤ D.M :=
     (Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (Subgroup.center ↥R'))).trans hNZR
   have hNR'_M : Subgroup.normalizer (R' : Set G) ≤ D.M :=
     normalizer_le_M_of_seven c h7 hR'_M hR'7 hR'ne
@@ -228,4 +228,20 @@ theorem eq_inf_sup_theta_of_seven (c : Ctx82E3 D) (h7 : D.sig = {7})
   exact sup_le inf_le_left hTJ
 
 end
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G}
+
+public theorem frame_pow_three_of_mem_inf_L (c : Ctx82E3 D)
+    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
+    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
+    ∀ x ∈ P ⊓ c.L, x ^ 3 = 1 :=
+  c.pow_three_eq_one_of_mem_inf_L_of_onan hON hP
+
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

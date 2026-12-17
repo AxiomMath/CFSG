@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Quat
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem47
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -131,7 +138,7 @@ theorem no_quat_in_dihedral {T : Type} [Group T] [Finite T] {m : ℕ} (e : T ≃
       intro q hq
       simp only [Finset.mem_insert, Finset.mem_singleton]
       exact hQ q hq
-    have h1 := B.card_subgroup_le_finset Q _ hsub
+    have h1 := card_subgroup_le_finset Q _ hsub
     have h2 : ({1, z} : Finset T).card ≤ 2 := Finset.card_le_two
     omega
   · push Not at hrefl
@@ -168,12 +175,12 @@ theorem sd_of_centralizer [Finite G] {Q : Subgroup G} {z y : G} {n : ℕ}
   have hinf : Q ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro a ha
-    rcases (mem_zpowers_of_sq hy2).1 ha.2 with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 ha.2 with h1 | h1
     · rw [h1]; exact Subgroup.one_mem _
     · exact absurd (h1 ▸ ha.1) hyQ
   have hord : Nat.card ↥(zpowers y) = 2 := by
     rw [Nat.card_zpowers]
-    exact orderOf_two_of_sq_one hy2 hy1
+    exact OddStandard.Solomon75.sca_orderOf_two hy2 hy1
   have hcardT : Nat.card ↥(Q ⊔ zpowers y) = 2 * 2 ^ n := by
     have hc := card_sup_mul_card_inf (A := Q) (B := zpowers y) hnorm
     rw [hinf, Subgroup.card_bot, hord, card_of_quat hQq] at hc
@@ -191,13 +198,13 @@ theorem sd_of_centralizer [Finite G] {Q : Subgroup G} {z y : G} {n : ℕ}
   have hmem : ∀ x ∈ Q ⊔ zpowers y, x ∈ Q ∨ ∃ b ∈ Q, x = y * b := by
     intro x hx
     rw [sup_comm] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_le_normalizer hnorm hx
-    rcases (mem_zpowers_of_sq hy2).1 ha with h1 | h1
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_normalizer hnorm hx
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 ha with h1 | h1
     · left; rw [h1, one_mul]; exact hb
     · right; exact ⟨b, hb, by rw [h1]⟩
   set T : Subgroup G := Q ⊔ zpowers y with hTdef
-  have hyT : y ∈ T := mem_sup_right (mem_zpowers y)
-  have hzT : z ∈ T := mem_sup_left hz
+  have hyT : y ∈ T := Subgroup.mem_sup_right (mem_zpowers y)
+  have hzT : z ∈ T := Subgroup.mem_sup_left hz
   let x₀ : ↥T := ⟨y, hyT⟩
   have hcentcard : Nat.card ↥(centralizer ({x₀} : Set ↥T)) ≤ 2 ^ 2 := by
     have hsub : ∀ c ∈ (centralizer ({x₀} : Set ↥T)).map T.subtype, c ∈ ({1, z, y, y * z} : Finset G) := by
@@ -223,7 +230,7 @@ theorem sd_of_centralizer [Finite G] {Q : Subgroup G} {z y : G} {n : ℕ}
         rcases hcent b hb hb' with h1 | h1
         · right; right; left; rw [hcb, h1, mul_one]
         · right; right; right; rw [hcb, h1]
-    have h1 := B.card_subgroup_le_finset _ _ hsub
+    have h1 := card_subgroup_le_finset _ _ hsub
     have h2 : Nat.card ↥((centralizer ({x₀} : Set ↥T)).map T.subtype) =
         Nat.card ↥(centralizer ({x₀} : Set ↥T)) :=
       Subgroup.card_map_of_injective T.subtype_injective
@@ -254,8 +261,8 @@ theorem sd_of_centralizer [Finite G] {Q : Subgroup G} {z y : G} {n : ℕ}
     have : NeZero (2 ^ k) := ⟨by positivity⟩
     have hy' : (⟨y, hyT⟩ : ↥T) * ⟨y, hyT⟩ = 1 := Subtype.ext (by simpa using hy2)
     have hz' : (⟨z, hzT⟩ : ↥T) * ⟨z, hzT⟩ = 1 := Subtype.ext (by simpa using hz2)
-    have hey := B.quat_invol (e ⟨y, hyT⟩) (by rw [← map_mul, hy', map_one])
-    have hez := B.quat_invol (e ⟨z, hzT⟩) (by rw [← map_mul, hz', map_one])
+    have hey := quat_invol (e ⟨y, hyT⟩) (by rw [← map_mul, hy', map_one])
+    have hez := quat_invol (e ⟨z, hzT⟩) (by rw [← map_mul, hz', map_one])
     have hne1 : ∀ w : ↥T, w ≠ 1 → e w ≠ 1 := fun w hw h => hw (e.injective (by rw [h, map_one]))
     have hy1' : (⟨y, hyT⟩ : ↥T) ≠ 1 := fun h => hy1 (by simpa using congrArg Subtype.val h)
     have hz1' : (⟨z, hzT⟩ : ↥T) ≠ 1 := fun h => hz1 (by simpa using congrArg Subtype.val h)

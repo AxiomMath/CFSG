@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.UnitaryFlag.HyperbolicData
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -213,10 +214,6 @@ theorem isom_entry [Field K] {σ : K →+* K} {G : Matrix (HypIndex 1 ε) (HypIn
   rw [← hG, Matrix.mul_assoc, Matrix.mul_apply]
   simp only [hypGram_mul_apply, transpose_apply, map_apply]
 
-omit [Field K] in
-theorem eq_of_add_eq_zero_two [Field K] [CharP K 2] {x y : K} (hxy : x + y = 0) : x = y :=
-  (add_eq_zero_iff_eq_neg.mp hxy).trans (CharTwo.neg_eq y)
-
 theorem exists_eq_eich_mul_blkZHom [CharP K 2] {g : hypSU h 1 ε} (hg : g ∈ stabE h) :
     ∃ (a : Fin ε → K) (c : K) (hc : c + h.bar c = ∑ k, h.bar (a k) * a k)
       (C : StatedSU ε (2 ^ f) K), g = eich h hc * blkZHom h C := by
@@ -244,14 +241,14 @@ theorem exists_eq_eich_mul_blkZHom [CharP K 2] {g : hypSU h 1 ε} (hg : g ∈ st
       ∑ k, h.bar (G (.inr (.inl k)) hF) * G (.inr (.inl k)) hF := by
     have := E hF hF
     simp [Fintype.sum_sum_type, Fin.eq_zero, hypGram_apply, hff] at this
-    refine eq_of_add_eq_zero_two ?_
+    refine eq_of_add_eq_zero_char_two ?_
     rw [show ∀ x y z : K, x + y + z = y + (z + x) from fun x y z => by ring]
     exact this
   have hez : ∀ l, G hE (.inr (.inl l)) =
       ∑ k, h.bar (G (.inr (.inl k)) hF) * G (.inr (.inl k)) (.inr (.inl l)) := fun l => by
     have := E hF (.inr (.inl l))
     simp [Fintype.sum_sum_type, Fin.eq_zero, hypGram_apply, hff, hfz] at this
-    refine eq_of_add_eq_zero_two ?_
+    refine eq_of_add_eq_zero_char_two ?_
     rw [add_comm]
     exact this
   have hCu : ∀ k l, ∑ m, h.bar (G (.inr (.inl m)) (.inr (.inl k))) *
@@ -288,7 +285,7 @@ theorem eichM_valid {a : Fin ε → K} {c : K}
     c + σ c = ∑ k, σ (a k) * a k := by
   have := isom_entry hE hF hF
   simp [eichM, Fintype.sum_sum_type, Fin.eq_zero, hypGram_apply] at this
-  refine eq_of_add_eq_zero_two ?_
+  refine eq_of_add_eq_zero_char_two ?_
   rw [show ∀ x y z : K, x + y + z = y + (z + x) from fun x y z => by ring]
   exact this
 

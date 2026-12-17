@@ -66,7 +66,7 @@ theorem exists_surjective_preimageOddCore (Y : Subgroup G) (M : Subgroup (Y ⧸ 
   refine ⟨θ₀.comp eJ.toMonoidHom, hθ₀.comp eJ.surjective, ?_⟩
   ext x
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, hθ₀ker, ← hOcoreK,
-    ← oddCore_map_mulEquiv eJ]
+    ← ABGTheoremB.Setting.oddCore_map_mulEquiv_aux eJ]
   have hinj : Function.Injective eJ.toMonoidHom := eJ.injective
   exact Subgroup.mem_map_iff_mem hinj
 
@@ -87,7 +87,7 @@ theorem witness_preimageOddCore_of_sl2 (Y : Subgroup G) (M : Subgroup (Y ⧸ odd
   let eQ : preimageOddCore Y M ⧸ oddCore (preimageOddCore Y M) ≃* M :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective θ hθ)
-  have hFodd : Odd (Nat.card F) := odd_natCard_of_ringChar_ne_two F hF
+  have hFodd : Odd (Nat.card F) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
   refine ⟨Or.inl ?_, ?_⟩
   · have : Fintype F := Fintype.ofFinite F
     have hp : Fact (ringChar F).Prime := ⟨CharP.char_is_prime F (ringChar F)⟩
@@ -112,16 +112,6 @@ theorem witness_preimageOddCore_of_sl2 (Y : Subgroup G) (M : Subgroup (Y ⧸ odd
     obtain ⟨r, hr3, ⟨q⟩⟩ := CFSG.Semidihedral.OddFieldSL2.sylow_two_quaternion F hFodd U
     exact ⟨S', r, hr3, ⟨f.trans q⟩⟩
 
-theorem openIsQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨?_, ?_⟩
-  · have hs : Function.Surjective e.toMonoidHom := e.surjective
-    rw [eq_top_iff, ← map_top_of_surjective _ hs, ← hperf, _root_.commutator_def,
-      _root_.commutator_def, map_commutator, map_top_of_surjective _ hs]
-  · exact (QuotientGroup.congr (center A) (center B) e
-      (Subgroup.map_center_eq e)).symm.isSimpleGroup
-
 theorem witness_preimageOddCore_of_a7 (Y : Subgroup G) (M : Subgroup (Y ⧸ oddCore Y))
     [M.Normal] (hq : CFSG.Open.IsQuasisimple M) (hc : Nat.card (center M) = 2)
     (e : M ⧸ center M ≃* alternatingGroup (Fin 7)) :
@@ -130,7 +120,7 @@ theorem witness_preimageOddCore_of_a7 (Y : Subgroup G) (M : Subgroup (Y ⧸ oddC
         Nonempty ((S' : Subgroup (preimageOddCore Y M)) ≃* QuaternionGroup (2 ^ (r - 2))) := by
   obtain ⟨eQ⟩ := nonempty_preimageOddCore_quotient_mulEquiv Y M
   have hw : CFSG.ClassicalInvolution.A7Witness (preimageOddCore Y M) := by
-    refine ⟨openIsQuasisimple_of_mulEquiv eQ.symm hq, ?_, ⟨?_⟩⟩
+    refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eQ.symm hq, ?_, ⟨?_⟩⟩
     · rw [← hc]
       exact Nat.card_congr (Subgroup.centerCongr eQ).toEquiv
     · exact (QuotientGroup.congr _ _ eQ (Subgroup.map_center_eq eQ)).trans e

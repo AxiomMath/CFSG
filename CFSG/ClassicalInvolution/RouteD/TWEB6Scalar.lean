@@ -228,17 +228,17 @@ theorem scalar_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t : G}
   have hKJ : ∀ a (h : a < 6), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b6_idx)) (by b6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b6_idx)) (by b6_idx)
   have hmemz : ∀ a (h : a < 6), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hβJ : ∀ a (h : a < 6), 3 ≤ a → Commutes β (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h1]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b6_idx)) (by b6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b6_idx)) (by b6_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hcentJ : ∀ a (h : a < 6), 3 ≤ a → nd.J ⟨a, h⟩ ≤ Subgroup.centralizer ({t} : Set G) :=
     fun a h ha n hn => Subgroup.mem_centralizer_singleton_iff.mpr (hβJ a h ha t ht.mem n hn).symm
   have hcentM : M ≤ Subgroup.centralizer ({t} : Set G) := fun n hn =>
@@ -277,7 +277,7 @@ theorem scalar_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t : G}
       rw [h0] at this
       exact mem_centralizingMembers_of_commutes hNΩ c.hz.mem this
     have hn4N : ¬ Commutes N (nd.J ⟨4, by omega⟩) := fun h =>
-      not_commutes_of_linearBlockStandardPair hW4 (commutes_symm h)
+      not_commutes_of_linearBlockStandardPair hW4 (Commutes.symm h)
     have hN4ne : N ≠ nd.J ⟨4, by omega⟩ := fun h => ne_of_linearBlockStandardPair hW4 h.symm
     exact ⟨hNz, (IsLayerMember.of_not_commutes c hNz (hmemz 4 (by omega) (by omega)) hN4ne
       hn4N).exists_fund⟩
@@ -305,7 +305,7 @@ theorem scalar_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t : G}
     · intro h
       have := (c.commutes_iff_fund hNz (hmemz 4 (by omega) (by omega)) hRN hNR
         (hRz 4 (by omega) (by omega)).2).mpr ((cq.commutes_iff hRN).mp h)
-      exact not_commutes_of_linearBlockStandardPair hW4 (commutes_symm this)
+      exact not_commutes_of_linearBlockStandardPair hW4 (Commutes.symm this)
   obtain ⟨c₁, c₁', d₁⟩ := hbrel hN₁z hRN₁ hN₁R hN₁c hN₁4
   obtain ⟨c₂, c₂', d₂⟩ := hbrel hN₂z hRN₂ hN₂R hN₂c hN₂4
   have hSne : RN₁.map (spinAction (quadOdd 6 (GaloisField p f))) ≠

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.PSL3OddPower
 public import CFSG.Quasithin.H13.NQRigidR2aLine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +46,7 @@ theorem map_subgroupOf_ne_top_of_not_le {H : Type} [Group H] [Finite H] {D : Sub
     obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective O b
     obtain ⟨d₁, hd₁, e₁, hz₁⟩ := hsplit a'
     obtain ⟨d₂, hd₂, e₂, hz₂⟩ := hsplit b'
-    rw [e₁, e₂, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ hz₁ hz₂,
+    rw [e₁, e₂, comm_mul_central _ _ hz₁ hz₂,
       ← map_commutatorElement]
     refine ⟨⁅d₁, d₂⁆, ?_, rfl⟩
     rw [commutatorElement_def]
@@ -192,7 +194,7 @@ theorem false_of_linearThree_of_deleted (hcen : FactCenterOddPart)
     η₀.trans (PSL3.statedProjEquivProjectiveSL 3 F)
   have hXA : IsPGroup p (X ⧸ CFSG.pCore 2 X) := isPGroup_of_exponent hexp
   have hLN : L ≤ normalizer (X : Set G) :=
-    le_normalizer.trans (NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc)
+    le_normalizer.trans (normalizer_le_normalizer_of_characteristic hXL hXc)
   have hXH : X ≤ centralizer ({v} : Set G) := le_centralizer_of_le_radical h β θ hθ hXL hXR hv
   have hθi : Function.Injective fun x : qtnqU L M => (θ (Additive.ofMul x) : Ω → ZMod 2) :=
     fun x y hxy => Additive.ofMul.injective (θ.injective (Subtype.ext hxy))

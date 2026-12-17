@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Z1
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -11,22 +12,8 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.B
 
 variable {G : Type} [Group G] [Finite G] {T M L V H B D : Subgroup G} {n : ℕ}
 
-theorem ordTwistedA_two_eq (q : ℕ) (hq1 : 1 ≤ q) :
-    ordTwistedA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
-  have hprod : (∏ i ∈ Finset.Icc 2 (2 + 1), (((q : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) =
-      (q ^ 2 - 1) * (q ^ 3 + 1) := by
-    rw [show Finset.Icc 2 (2 + 1) = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-    have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq1
-    have e1 : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-      push_cast [Nat.cast_sub hq2]; ring
-    have e2 : ((q : ℤ) ^ 3 - (-1 : ℤ) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-      push_cast; ring
-    rw [e1, e2, Int.toNat_natCast, Int.toNat_natCast]
-  unfold ordTwistedA
-  rw [hprod]
-
 theorem ordTwistedA_two_ne (k : ℕ) : ordTwistedA 2 (2 ^ k) ≠ 20160 := by
-  rw [ordTwistedA_two_eq _ Nat.one_le_two_pow]
+  rw [GoldS146R.ordTwistedA_two_eq' _ Nat.one_le_two_pow]
   rcases Nat.lt_or_ge k 3 with hk | hk
   · interval_cases k <;> decide
   · have hq8 : 8 ≤ 2 ^ k := by
@@ -108,7 +95,7 @@ theorem le_pCoreOf_K_of_normal
 
 theorem not_isBender
     {k : ℕ} : ¬ IsBenderCh5 k (O2Q (oTwoUpper H)) := by
-  have hcard := card_of_lieModel_L34 h.l34
+  have hcard := LieModel.card_psl_three_four h.l34
   rintro (hL2 | hSz | ⟨-, hU⟩)
   · rcases Nat.eq_zero_or_pos k with hk0 | hk
     · subst hk0
@@ -183,3 +170,22 @@ theorem isDiagramNontrivial
 end Hyp5_1_14
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem pow_three_dvd_ordTwistedA_two {q : ℕ} (hq1 : 1 ≤ q) :
+    q ^ 3 ∣ CFSG.Open.ordTwistedA 2 q := by
+  have h1 : q + 1 ∣ q ^ 2 - 1 := by
+    obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
+    refine ⟨r, ?_⟩
+    have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
+    omega
+  have hg : Nat.gcd 3 (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) :=
+    (Nat.gcd_dvd_right 3 (q + 1)).trans
+      (h1.trans (dvd_mul_right (q ^ 2 - 1) (q ^ 3 + 1)))
+  rw [Quasithin.GoldS146R.ordTwistedA_two_eq' q hq1, Nat.mul_div_assoc _ hg]
+  exact dvd_mul_right _ _
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

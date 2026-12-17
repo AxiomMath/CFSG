@@ -11,6 +11,7 @@ import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialSporadicBase
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
 public import CFSG.Sporadic.Schreier.TitsCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +20,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive
 open CFSG.AGLEmbeddingD2
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial
   (pow_eq_one_of_torus)
-open CFSG.ComponentClassification.CoprimeAutomorphisms (eq_one_of_fixed_displacement)
 
 theorem FixedFreeFive.of_torusLocal {L : Type*} [Group L] [Finite L] {R : Subgroup L}
     (hT : TorusLocal 5 R) : FixedFreeFive 5 L := by

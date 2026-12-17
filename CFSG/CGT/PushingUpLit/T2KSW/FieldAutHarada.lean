@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.T2KSW.FieldAutSylow
 public import CFSG.CGT.PushingUpLit.LIT.A4.Leaves
 import CFSG.CGT.PushingUpLit.T2KSW.FieldAutCount
 import CFSG.CGT.PushingUpLit.LIT.A4.T211Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -186,8 +187,8 @@ theorem false_of_transfer (hs : Sec4 G L M T n) {A : Subgroup G} (hA : IsFamily 
     simpa [mul_assoc] using h1
   have hrel := Subgroup.relIndex_mul_card (H := M) (K := A')
   rw [inf_comm] at hrel
-  have hcardA' : Nat.card A' = Nat.card A := card_map_conj A g
-  have hBc : Nat.card B = Nat.card C := card_map_conj C m
+  have hcardA' : Nat.card A' = Nat.card A := card_map_mulAutConj A g
+  have hBc : Nat.card B = Nat.card C := card_map_mulAutConj C m
   have hAB : Nat.card A ≤ 2 * Nat.card B := by
     rw [← hcardA', ← hrel, hBc]
     exact Nat.mul_le_mul_right _ hidx
@@ -227,7 +228,7 @@ theorem false_of_transfer (hs : Sec4 G L M T n) {A : Subgroup G} (hA : IsFamily 
         M.mul_mem (M.mul_mem (M.inv_mem hmM) hyM') hmM
       have e1 : m⁻¹ * (m * (g * a * g⁻¹) * m⁻¹) * m = g * a * g⁻¹ := by group
       rwa [e1] at h1
-    have hcardA'' : Nat.card A'' = Nat.card A := card_map_conj A (m * g)
+    have hcardA'' : Nat.card A'' = Nat.card A := card_map_mulAutConj A (m * g)
     have := Subgroup.card_le_of_le hA''B
     omega
 
@@ -253,7 +254,7 @@ theorem t_le_rd_of_cnt (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
   have hfT1 : ∀ y : ↥M, (y : G) ∈ Rl L T ⊔ Dc L T → f y = 1 := by
     intro y hy
-    obtain ⟨r, hr, d, hd, hyrd⟩ := (mem_sup_iff_mul hRn).1 hy
+    obtain ⟨r, hr, d, hd, hyrd⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 hy
     have hr1 : WeakCl.chi H ⟨r, hLM hr.2⟩ = 1 := WeakCl.chi_of_mem_L H hr.2
     have hdc : d ∈ cenW L M := by
       have := hd

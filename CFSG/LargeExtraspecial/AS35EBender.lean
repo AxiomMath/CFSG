@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Milestones.CTGMS_Bender_1971_even_rank_one_model_and_strong_embedding_input
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Open.BenderStronglyEmbeddedMilestoneDefs
 
 public section
 
@@ -61,97 +65,22 @@ theorem isSolvable_of_sup_cyclic {B : Type*} [Group B] [Finite B] {T D N : Subgr
   exact Group.isSolvable_of_ker_le_range (T.subgroupOf N).subtype
     (QuotientGroup.mk' (T.subgroupOf N)) (by rw [QuotientGroup.ker_mk', range_subtype])
 
-theorem isSolvable_centralizer_of_fusionBenderBorel {B : Type*} [Group B] [Finite B] {q k : ℕ}
-    (hB : fusionBenderBorel B q k) {x : B} (hx : orderOf x = 2) :
-    Group.IsSolvable (centralizer ({x} : Set B)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hx2 : IsPGroup 2 (zpowers x) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-  obtain ⟨T, hT⟩ := hx2.exists_le_sylow
-  obtain ⟨hSE, ⟨D, hDc, -, -, hTDN⟩, -⟩ := hB T
-  have hTN : (T : Subgroup B) ≤ normalizer ((T : Subgroup B) : Set B) := le_normalizer
-  have hxN : x ∈ normalizer ((T : Subgroup B) : Set B) := hTN (hT (mem_zpowers x))
-  have hDN : D ≤ normalizer ((T : Subgroup B) : Set B) := by
-    rw [← hTDN]
-    exact le_sup_right
-  have hNs : Group.IsSolvable (normalizer ((T : Subgroup B) : Set B)) :=
-    isSolvable_of_sup_cyclic T.isPGroup hTN hDN normal_in_normalizer hDc hTDN
-  exact Group.isSolvable_of_isSolvable_injective
-    (Subgroup.inclusion_injective (centralizer_le_of_stronglyEmbedded hSE hx hxN))
-
-theorem isSolvable_centralizer_of_mulEquiv {K B : Type*} [Group K] [Group B] (e : K ≃* B)
-    {x : K} (h : Group.IsSolvable (centralizer ({e x} : Set B))) :
-    Group.IsSolvable (centralizer ({x} : Set K)) := by
-  let f : centralizer ({x} : Set K) →* centralizer ({e x} : Set B) :=
-    { toFun := fun c => ⟨e c, by
-        rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.mp c.2).map e⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by ext; simp }
-  exact Group.isSolvable_of_isSolvable_injective (f := f)
-    fun a b hab => Subtype.ext (e.injective (congrArg Subtype.val hab))
-
 theorem isSolvable_centralizer_of_fusionIsBenderGroup {K : Type*}
     [Group K] [Finite K] (hK : fusionIsBenderGroup K) {x : K} (hx : orderOf x = 2) :
     Group.IsSolvable (centralizer ({x} : Set K)) := by
   rcases hK with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   · have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv K e.toEquiv
-    exact isSolvable_centralizer_of_mulEquiv e (isSolvable_centralizer_of_fusionBenderBorel
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf)
+    exact isSolvable_centralizer_of_mulEquiv e (CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel
+      (Open.bender_psl2_borel_full f hf)
       (by rw [MulEquiv.orderOf_eq, hx]))
   · have : Finite (PSU3 2 f) := Finite.of_equiv K e.toEquiv
-    exact isSolvable_centralizer_of_mulEquiv e (isSolvable_centralizer_of_fusionBenderBorel
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2 f hf)
+    exact isSolvable_centralizer_of_mulEquiv e (CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel
+      (CFSG.Open.bender_psu3_borel_full f hf)
       (by rw [MulEquiv.orderOf_eq, hx]))
   · have : Finite (Sz a) := Finite.of_equiv K e.toEquiv
-    exact isSolvable_centralizer_of_mulEquiv e (isSolvable_centralizer_of_fusionBenderBorel
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4 a ha)
+    exact isSolvable_centralizer_of_mulEquiv e (CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel
+      (CFSG.Open.bender_suzuki_borel_full a ha)
       (by rw [MulEquiv.orderOf_eq, hx]))
-
-theorem eq_of_sq_eq_one_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have : Fintype C := Fintype.ofFinite C
-  by_contra hxy
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hx
-    · exact hy
-  have hcard : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hx1, Ne.symm hy1⟩), Finset.card_pair hxy]
-  have := Finset.card_le_card hsub
-  change _ ≤ (Finset.univ.filter (fun a : C => a ^ 2 = 1)).card at this
-  have h2 : (Finset.univ.filter (fun a : C => a ^ 2 = 1)).card ≤ 2 := by
-    convert hle using 2
-  omega
-
-theorem eq_of_sq_eq_one_quaternion {n : ℕ} [NeZero n] {x y : QuaternionGroup n}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have han : (QuaternionGroup.a (n : ZMod (2 * n)) : QuaternionGroup n) ≠ 1 := by
-    rw [← QuaternionGroup.a_one_pow]
-    refine pow_ne_one_of_lt_orderOf (NeZero.ne n) ?_
-    rw [QuaternionGroup.orderOf_a_one]
-    have := NeZero.pos n
-    omega
-  have hmem : ∀ g : QuaternionGroup n, g ^ 2 = 1 → g ∈ zpowers (QuaternionGroup.a 1) := by
-    intro g hg
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨(i.val : ℤ), ?_⟩
-      rw [zpow_natCast, QuaternionGroup.a_one_pow, ZMod.natCast_zmod_val]
-    · rw [QuaternionGroup.xa_sq] at hg
-      exact absurd hg han
-  have := eq_of_sq_eq_one_of_isCyclic (C := zpowers (QuaternionGroup.a (1 : ZMod (2 * n))))
-    (x := ⟨x, hmem x hx⟩) (y := ⟨y, hmem y hy⟩) (Subtype.ext (by simpa using hx))
-    (Subtype.ext (by simpa using hy)) (fun h => hx1 (congrArg Subtype.val h))
-    (fun h => hy1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val this
 
 theorem isSolvable_centralizer_of_stronglyEmbedded {L : Type}
     [Group L] [Finite L] [IsSimpleGroup L] {H : Subgroup L} (hH : fusionStronglyEmbedded H)
@@ -202,7 +131,7 @@ theorem isSolvable_centralizer_of_stronglyEmbedded {L : Type}
         (fun h => ha1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
       exact hne (congrArg Subtype.val this)
     · have : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩
-      have := eq_of_sq_eq_one_quaternion (x := e ⟨a, haS⟩) (y := e ⟨b, hbS⟩)
+      have := Quasithin.A94.He42SE.he42s2_eq_of_sq_eq_one_quaternion (x := e ⟨a, haS⟩) (y := e ⟨b, hbS⟩)
         (by rw [← map_pow, show (⟨a, haS⟩ : (S : Subgroup L)) ^ 2 = 1 from
           Subtype.ext (by simpa using ha), map_one])
         (by rw [← map_pow, show (⟨b, hbS⟩ : (S : Subgroup L)) ^ 2 = 1 from

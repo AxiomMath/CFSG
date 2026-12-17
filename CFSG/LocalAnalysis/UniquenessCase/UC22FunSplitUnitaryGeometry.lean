@@ -170,7 +170,7 @@ theorem unitaryFrameBlock_eq_coordBlockSU {m tail : ℕ} (h2 : (2 : F) ≠ 0)
 theorem commutes_unitaryTripleBlock_unitaryFrameBlock {m : ℕ} (hp2 : p ≠ 2)
     {k j : Fin (m + 1)} (hjk : j ≠ k) :
     Commutes (coordBlockSU F p f (linearFrameTriple m k)) (unitaryFrameBlock F p f m j 1) := by
-  rw [unitaryFrameBlock_eq_coordBlockSU (two_ne_zero_of_charP_ne_two hp2)]
+  rw [unitaryFrameBlock_eq_coordBlockSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2)]
   exact commutes_coordBlockSU_of_disjoint (disjoint_linearFrameTriple_pair hjk)
 
 theorem map_coordBlockSU_of_monomial {n : ℕ} {g : Su F p f n} {τ : Equiv.Perm (Fin n)}
@@ -244,17 +244,11 @@ theorem map_B12_blockEmb_three {n : ℕ} (hn : 3 ≤ n) :
   rw [CFSG.ClassicalInvolution.Phan.B12, CFSG.ClassicalInvolution.Phan.embSUid_two_eq_blockEmb,
     ← MonoidHom.range_comp, CFSG.ClassicalInvolution.Phan.blockEmb_comp]
 
-theorem map_B23_blockEmb_three {n : ℕ} (hn : 3 ≤ n) :
-    (CFSG.ClassicalInvolution.Phan.B23 F p f).map (blockEmb F p f n 3 0 (by omega)) =
-      (blockEmb F p f n 2 1 (by omega)).range := by
-  rw [CFSG.ClassicalInvolution.Phan.B23, CFSG.ClassicalInvolution.Phan.embSUid_zero_eq_blockEmb,
-    ← MonoidHom.range_comp, CFSG.ClassicalInvolution.Phan.blockEmb_comp]
-
 theorem unitaryTripleBlock_le_iSup_supported_pairs {m : ℕ}
     (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2) (k : Fin (m + 1)) :
     coordBlockSU F p f (linearFrameTriple m k) ≤
       ⨆ (T : Pair (2 * m + 1 + 1 + 1)) (_ : T.1 ⊆ linearFrameTriple m k), LcU F p f T := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨g, τ, hg, hτ⟩ := exists_monomial_unitaryTriple (F := F) (p := p) (f := f) k
   let I₀ : Finset (Fin (2 * m + 1 + 1 + 1)) := {⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩}
   have hrange : coordBlockSU F p f (linearFrameTriple m k) =
@@ -266,7 +260,7 @@ theorem unitaryTripleBlock_le_iSup_supported_pairs {m : ℕ}
         (blockEmb F p f (2 * m + 1 + 1 + 1) 2 1 (by omega)).range := by
     rw [MonoidHom.range_eq_map, ← CFSG.ClassicalInvolution.Phan.B12_sup_B23 hF
       (prime_pow_ne_two_of_ne_two hp2 f), Subgroup.map_sup,
-      map_B12_blockEmb_three, map_B23_blockEmb_three]
+      map_B12_blockEmb_three, ClassicalInvolution.Models.B23_map_blockEmb]
   rw [hrange, hgen, Subgroup.map_sup]
   apply sup_le
   · let T : Pair (2 * m + 1 + 1 + 1) :=
@@ -304,7 +298,7 @@ theorem not_commutes_all_unitaryFrameBlocks_odd {m : ℕ}
     {z : Su F p f (2 * m + 1 + 1 + 1)}
     (hL : IsLongRootSU2 F p f (by omega) L z)
     (hc : ∀ j : Fin (m + 1), Commutes L (unitaryFrameBlock F p f m j 1)) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hspaces := fun j => eigenspaces_of_commutes_unitaryFrameBlock hF hp2 (by omega) hL j (hc j)
   let v₀ : Fin (2 * m + 1 + 1 + 1) → F := Pi.single (Fin.last (2 * m + 1 + 1)) 1
   have hline : minusSpaceSU z ≤ Submodule.span F ({v₀} : Set (Fin (2 * m + 1 + 1 + 1) → F)) := by
@@ -335,7 +329,7 @@ theorem le_tripleBlock_of_commutes_other_unitaryFrameBlocks {m : ℕ}
     (hL : IsLongRootSU2 F p f (by omega) L z) (k : Fin (m + 1))
     (hc : ∀ j : Fin (m + 1), j ≠ k → Commutes L (unitaryFrameBlock F p f m j 1)) :
     L ≤ coordBlockSU F p f (linearFrameTriple m k) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hspaces := fun j hj => eigenspaces_of_commutes_unitaryFrameBlock hF hp2 (by omega) hL j (hc j hj)
   intro x hx
   apply mem_coordBlockSU_of_smul_single x
@@ -356,7 +350,7 @@ theorem eq_unitaryFrameBlock_of_commutes_other_blocks {m : ℕ}
     (hL : IsLongRootSU2 F p f (by omega) L z) (k : Fin (m + 1))
     (hc : ∀ j : Fin (m + 1), j ≠ k → Commutes L (unitaryFrameBlock F p f m j)) :
     L = unitaryFrameBlock F p f m k := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hspaces := fun j hj => eigenspaces_of_commutes_unitaryFrameBlock (tail := 0)
     hF hp2 (by omega) hL j (hc j hj)
   have hminus : minusSpaceSU z ≤ minusSpaceSU (unitaryFrameInvolution F p f m k) := by
@@ -382,7 +376,7 @@ theorem exists_conj_unitaryFrameBlock_permutation {m : ℕ} (hp2 : p ≠ 2)
     ∃ g : Su F p f (2 * m + 1 + 1), ∀ k : Fin (m + 1),
       (unitaryFrameBlock F p f m k).map (MulAut.conj g).toMonoidHom =
         unitaryFrameBlock F p f m (σ k) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   let τ : Equiv.Perm (Fin (2 * m + 1 + 1)) := linearFramePerm σ
   let g := monoSU F p f (by omega : 0 < 2 * m + 1 + 1) τ
   have hg : IsMonomialFor (suMat g) τ := isMonomialFor_monoMat τ
@@ -411,7 +405,7 @@ theorem exists_conj_oddUnitaryFrameBlock_permutation {m : ℕ} (hp2 : p ≠ 2)
     ∃ g : Su F p f (2 * m + 1 + 1 + 1), ∀ k : Fin (m + 1),
       (unitaryFrameBlock F p f m k 1).map (MulAut.conj g).toMonoidHom =
         unitaryFrameBlock F p f m (σ k) 1 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   let τ : Equiv.Perm (Fin (2 * m + 1 + 1 + 1)) := oddLinearFramePerm σ
   let g := monoSU F p f (by omega : 0 < 2 * m + 1 + 1 + 1) τ
   have hg : IsMonomialFor (suMat g) τ := isMonomialFor_monoMat τ
@@ -593,7 +587,7 @@ theorem exists_full_coordinate_frame_funSet_psu_even
         Set.range (fun k : Fin (m + 1) =>
           ((unitaryFrameBlock (GaloisField p (2 * f)) p f m k).map ψ).map (MulAut.conj c).toMonoidHom) := by
   let F := GaloisField p (2 * f)
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hF : Nat.card F = (p ^ f) ^ 2 :=
     CFSG.LieType.Universal.card_galoisField_two_mul p f hadm.2.1
   let A : Fin (m + 1) → Subgroup X := fun k => (unitaryFrameBlock F p f m k).map ψ
@@ -834,7 +828,7 @@ theorem exists_full_coordinate_frame_funSet_psu_odd
         Set.range (fun k : Fin (m + 1) =>
           ((unitaryFrameBlock (GaloisField p (2 * f)) p f m k 1).map ψ).map (MulAut.conj c).toMonoidHom) := by
   let F := GaloisField p (2 * f)
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hF : Nat.card F = (p ^ f) ^ 2 :=
     CFSG.LieType.Universal.card_galoisField_two_mul p f hadm.2.1
   let A : Fin (m + 1) → Subgroup X := fun k => (unitaryFrameBlock F p f m k 1).map ψ
@@ -1054,11 +1048,11 @@ theorem centralizingLayer_funSet_eq_triple_map_of_psu_odd
     refine iSup_le fun hT => ?_
     have hroot : LcU F p f T ∈ longRootSetU (K := F) (p := p) (f := f)
         (by omega : 2 ≤ 2 * m + 1 + 1 + 1) :=
-      ⟨zEltU F p f T, isLongRootSU2_LcU (two_ne_zero_of_charP_ne_two hp2) _ T⟩
+      ⟨zEltU F p f T, isLongRootSU2_LcU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2) _ T⟩
     have hΩ : IsFundamentalOver (p ^ f) ((LcU F p f T).map ψc) :=
       isFundamentalOver_unitary_root_map hp2 hadm eU heU ψc hψc hkerC hroot
     have hle : LcU F p f T ≤ coordBlockSU F p f (linearFrameTriple m k) := by
-      rw [LcU_eq_coordBlockSU (two_ne_zero_of_charP_ne_two hp2)]
+      rw [LcU_eq_coordBlockSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2)]
       intro g hg
       rw [mem_coordBlockSU_iff] at hg ⊢
       intro a b hab

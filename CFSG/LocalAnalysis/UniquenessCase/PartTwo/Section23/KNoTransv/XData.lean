@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Defs
 public import CFSG.Open.Defs
 import all CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.NoTransv
 
 open CFSG.Open
 open CFSG.Timmesfeld
-
-private theorem pow_add_one_le {q n : ℕ} (hq : 2 ≤ q) : q ^ n + 1 ≤ q ^ (n + 1) := by
-  have h1 : 1 ≤ q ^ n := Nat.one_le_pow _ _ (by omega)
-  have h2 : q ^ n + 1 ≤ q ^ n * 2 := by
-    calc q ^ n + 1 ≤ q ^ n + q ^ n := Nat.add_le_add_left h1 _
-      _ = q ^ n * 2 := by ring
-  calc q ^ n + 1 ≤ q ^ n * 2 := h2
-    _ ≤ q ^ n * q := Nat.mul_le_mul_left _ hq
-    _ = q ^ (n + 1) := by ring
 
 private theorem ordA_one_lt {q : ℕ} (hq : 2 ≤ q) : ordA 1 q < q ^ 3 := by
   rw [show ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) from by
@@ -85,14 +78,14 @@ private theorem ordTwistedA_three_lt {q : ℕ} (hq : 2 ≤ q) : ordTwistedA 3 q 
     rw [ordTwistedA, Finset.prod_Icc_succ_top (by norm_num : 2 ≤ 3 + 1),
       Finset.prod_Icc_succ_top (by norm_num : 2 ≤ 2 + 1), Finset.Icc_self,
       Finset.prod_singleton,
-      Orders.toNat_pow_sub_neg_one_pow_of_even (i := 2) (by omega) (by decide),
-      Orders.toNat_pow_sub_neg_one_pow_of_odd (i := 3) (by decide),
-      Orders.toNat_pow_sub_neg_one_pow_of_even (i := 4) (by omega) (by decide)]]
+      toNat_even (i := 2) (by omega) (by decide),
+      toNat_odd (i := 3) (by decide),
+      toNat_even (i := 4) (by omega) (by decide)]]
   calc q ^ 6 * (((q ^ 2 - 1) * (q ^ 3 + 1)) * (q ^ 4 - 1)) / Nat.gcd 4 (q + 1)
       ≤ q ^ 6 * (((q ^ 2 - 1) * (q ^ 3 + 1)) * (q ^ 4 - 1)) := Nat.div_le_self _ _
     _ ≤ q ^ 6 * ((q ^ 2 * q ^ 4) * q ^ 4) :=
         Nat.mul_le_mul (le_refl _) (Nat.mul_le_mul (Nat.mul_le_mul (Nat.sub_le _ _)
-          (pow_add_one_le hq)) (Nat.sub_le _ _))
+          (add_one_le_pow_succ_of_two_le hq)) (Nat.sub_le _ _))
     _ = q ^ 16 := by ring
     _ < q ^ 18 := Nat.pow_lt_pow_right (by omega) (by norm_num)
 
@@ -107,7 +100,7 @@ private theorem ordTwistedD_four_lt {q : ℕ} (hq : 2 ≤ q) : ordTwistedD 4 q <
       ≤ q ^ 12 * (q ^ 4 + 1) * (((q ^ 2 - 1) * (q ^ 4 - 1)) * (q ^ 6 - 1)) :=
         Nat.div_le_self _ _
     _ ≤ q ^ 12 * q ^ 5 * ((q ^ 2 * q ^ 4) * q ^ 6) :=
-        Nat.mul_le_mul (Nat.mul_le_mul (le_refl _) (pow_add_one_le hq))
+        Nat.mul_le_mul (Nat.mul_le_mul (le_refl _) (add_one_le_pow_succ_of_two_le hq))
           (Nat.mul_le_mul (Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _))
             (Nat.sub_le _ _))
     _ = q ^ 29 := by ring

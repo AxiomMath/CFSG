@@ -83,7 +83,7 @@ theorem exists_sylow_of_data
   have hV : ∀ z ∈ P, (∃ a ∈ P, ∀ p ∈ P, p * z * p⁻¹ = z ∨ p * z * p⁻¹ = a) ↔
       (z = 1 ∨ z = τ ∨ z = v ∨ z = τ * v) := by
     rintro _ ⟨w, rfl⟩
-    have hW := Certificates.certificate26790 w
+    have hW := Certificates.wrClassFact w
     constructor
     · intro h
       obtain ⟨hr, hl⟩ := hW.1 (hVbwd w h)

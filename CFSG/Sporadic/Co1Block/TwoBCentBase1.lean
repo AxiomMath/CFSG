@@ -33,6 +33,7 @@ public meta import CFSG.Sporadic.Co1.Module.OrbitsBase
 public import Certificates.Data.CFSGNative.Co1.Data
 public import Certificates.Certificate10070
 public import CFSG.Sporadic.Co1.Module.TwoBFrameInputs
+import Certificates.Kernel.Co1B.C2046
 
 @[expose] public noncomputable section
 
@@ -47,7 +48,7 @@ theorem conjB_parts :
     (Native.dag [Native.aR, Native.bR] conjBDerivs).2.2 = true ∧
     Native.mul (conjBRows.getD 10 Native.one) Native.aR =
       Native.mul CFSG.Sporadic.Co1.Module.rowsSB (conjBRows.getD 10 Native.one) := by
-  have h := conjB_check
+  have h := CertificateChecks.KernelCo1B.conjB_ok
   simp only [conjBCheckOf, List.getD_cons_zero, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 

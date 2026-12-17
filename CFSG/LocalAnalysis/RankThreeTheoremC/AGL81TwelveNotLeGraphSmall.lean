@@ -92,7 +92,7 @@ theorem noTwoSymThree_of_overgroupOrder96 {A : Type} [Group A] [Finite A] {Y P :
   have hTP : T ≤ P := fun x hx => hNT ⟨hT.1 hx, Subgroup.le_normalizer hx⟩
   have hTb : IsSylowTwoOf (T.subgroupOf P) ⊤ :=
     CFSG.Quasithin.isSylowTwoOf_top_subgroupOf
-      (CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe.Small.isSylowTwoOf_of_le hT hTP hPle)
+      (Quasithin.SmithC27.isSylowTwoOf_of_le_of_le'' hT hTP hPle)
   have hdvd := relIndex_normalizer_dvd_three_of_parabolic h96 hT hPle hPY hNT
   refine noTwoSymThree_of_normalizer_index_dvd_three hTb ?_
   rw [← Subgroup.subgroupOf_normalizer_eq hTP]

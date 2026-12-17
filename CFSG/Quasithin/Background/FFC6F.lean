@@ -32,7 +32,7 @@ theorem red_min (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)}
     exact (commSub_eq_bot_iff.1 h) hu a ha
   have h1 := (B1_5_2 hV hmin hW hWA).1
   have hXG : Xr L A ≤ autSub G (W0 L A) := autSub_mono (sup_le hL.1 hmin.1.1) _
-  exact isFFStarMin_of_le h1 (autSub_mono le_sup_right _) hXG
+  exact B69.isFFStarMin_mono h1 (autSub_mono le_sup_right _) hXG
 
 omit [Finite V] in
 theorem A_quot {L A : Subgroup (MulAut V)} {W₀ : Subgroup V} (hAW : A ≤ stabSub W₀)

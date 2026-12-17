@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7Phi
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,12 +13,6 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedS
   {N : Notation25 hs} {n : ℕ} {K₁ K₂ V V' : Subgroup G} {s : G}
 
 namespace L257
-
-omit [Finite G] in
-theorem conjugate_commutator' (A B : Subgroup G) (g : G) :
-    CFSG.conjugate ⁅A, B⁆ g = ⁅CFSG.conjugate A g, CFSG.conjugate B g⁆ := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_commutator _ _ _
 
 omit [Finite G] in
 theorem conjugate_iSup_le (P : Subgroup G → Prop) {Y : Subgroup G} (g : G)
@@ -53,11 +48,11 @@ theorem isElemAbelian_of_le_sup {W R Y : Subgroup G} (hW : IsElemAbelian 2 W)
     IsElemAbelian 2 Y := by
   have hcomm : ∀ a b : Y, (a : G) * b = b * a := by
     intro a b
-    obtain ⟨w₁, hw₁, r₁, hr₁, h₁⟩ := mem_sup_of_commute hWR (hY a.2)
-    obtain ⟨w₂, hw₂, r₂, hr₂, h₂⟩ := mem_sup_of_commute hWR (hY b.2)
+    obtain ⟨w₁, hw₁, r₁, hr₁, h₁⟩ := mem_sup_of_comm hWR (hY a.2)
+    obtain ⟨w₂, hw₂, r₂, hr₂, h₂⟩ := mem_sup_of_comm hWR (hY b.2)
     have hcm : (a : G)⁻¹ * (b : G)⁻¹ * (a : G) * (b : G) ∈ Y ⊓ R := by
       refine ⟨Y.mul_mem (Y.mul_mem (Y.mul_mem (Y.inv_mem a.2) (Y.inv_mem b.2)) a.2) b.2, ?_⟩
-      rw [← h₁, ← h₂, comm_prod (B2F.isElemAbelian_comm hW hw₁ hw₂) (hWR _ hw₁ _ hr₂)
+      rw [← h₁, ← h₂, comm_prod (LocalAnalysis.RankThreeTheoremC.parity_comm hW hw₁ hw₂) (hWR _ hw₁ _ hr₂)
         (hWR _ hw₂ _ hr₁)]
       exact R.mul_mem (R.inv_mem (R.mul_mem hr₂ hr₁)) (R.mul_mem hr₁ hr₂)
     rw [hYR, Subgroup.mem_bot] at hcm
@@ -68,7 +63,7 @@ theorem isElemAbelian_of_le_sup {W R Y : Subgroup G} (hW : IsElemAbelian 2 W)
         _ = b * a := by rw [hcm, mul_one]
     exact h3
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a b)⟩⟩, fun y hy => ?_⟩
-  obtain ⟨w, hw, r, hr, rfl⟩ := mem_sup_of_commute hWR (hY hy)
+  obtain ⟨w, hw, r, hr, rfl⟩ := mem_sup_of_comm hWR (hY hy)
   have hsq : (w * r) ^ 2 = r ^ 2 := by
     have h1 : w * r = r * w := hWR w hw r hr
     have hw2 : w ^ 2 = 1 := hW.2 w hw
@@ -110,13 +105,13 @@ theorem exists_not_conjugate_le (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥)
     refine eq_bot_iff.mpr ?_
     rw [← hint]
     exact le_inf (inf_le_right.trans (thompsonJ_le_self _))
-      (inf_le_left.trans (BenderBranch.conjugate_mono (thompsonJ_le_self _) _))
+      (inf_le_left.trans (LocalAnalysis.GorensteinLyons.conjugate_mono_wc (thompsonJ_le_self _) _))
   have hY : IsElemAbelian 2 (CFSG.conjugate (thompsonJ N.SC) N.x) :=
     L257.isElemAbelian_of_le_sup (c.rad_elem hW)
       (fun w hw r hr => c.rad_comm hW hw (c.SC_le_centralizer (thompsonJ_le_self _ hr))) hle hYR
   have hback : thompsonJ N.SC =
       CFSG.conjugate (CFSG.conjugate (thompsonJ N.SC) N.x) N.x⁻¹ := by
-    rw [BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   apply c.not_isElemAbelian_thompsonJ_SC
   rw [hback, L257.conjugate_eq_cjSub]
   exact isElemAbelian_cjSub hY
@@ -130,9 +125,9 @@ theorem conjugate_rad_le {W₁ W₂ E U : Subgroup G} (hW : (W₁ = V ∧ W₂ =
   obtain ⟨E', hE', hcase⟩ := c.exists_of_isMaxElemAbelian hA
   have hE'le : E' ≤ thompsonJ N.SC := le_iSup₂_of_le E' hE' le_rfl
   have hsub : CFSG.conjugate E N.x ≤ CFSG.conjugate (U ⊔ E) N.x :=
-    BenderBranch.conjugate_mono le_sup_right _
+    LocalAnalysis.GorensteinLyons.conjugate_mono_wc le_sup_right _
   have hsub' : CFSG.conjugate U N.x ≤ CFSG.conjugate (U ⊔ E) N.x :=
-    BenderBranch.conjugate_mono le_sup_left _
+    LocalAnalysis.GorensteinLyons.conjugate_mono_wc le_sup_left _
   have hAle : CFSG.conjugate (U ⊔ E) N.x ≤ V ⊔ thompsonJ N.SC ∨
       CFSG.conjugate (U ⊔ E) N.x ≤ V' ⊔ thompsonJ N.SC := by
     rcases hcase with h | h
@@ -150,10 +145,10 @@ include c in
 theorem sup_inf_sup_le :
     (V ⊔ thompsonJ N.SC) ⊓ (V' ⊔ thompsonJ N.SC) ≤ (V ⊓ V') ⊔ thompsonJ N.SC := by
   intro w hw
-  obtain ⟨v, hv, r, hr, rfl⟩ := mem_sup_of_commute
+  obtain ⟨v, hv, r, hr, rfl⟩ := mem_sup_of_comm
     (fun a ha b hb => c.rad_comm (Or.inl rfl) ha (c.SC_le_centralizer (thompsonJ_le_self _ hb)))
     hw.1
-  obtain ⟨v', hv', r', hr', h'⟩ := mem_sup_of_commute
+  obtain ⟨v', hv', r', hr', h'⟩ := mem_sup_of_comm
     (fun a ha b hb => c.rad_comm (Or.inr rfl) ha (c.SC_le_centralizer (thompsonJ_le_self _ hb)))
     hw.2
   have h1 : v'⁻¹ * v = r' * r⁻¹ := by
@@ -183,15 +178,15 @@ theorem conjugate_rad_le_inf (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥) {U 
 include c in
 theorem conjugate_commutator_le (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥) :
     CFSG.conjugate ⁅V, V'⁆ N.x ≤ thompsonJ N.SC := by
-  rw [L257.conjugate_commutator']
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm]
   refine (Subgroup.commutator_mono (c.conjugate_rad_le_inf hint (Or.inl rfl))
     (c.conjugate_rad_le_inf hint (Or.inr rfl))).trans ?_
   have hD : ∀ a ∈ V ⊓ V', ∀ r ∈ thompsonJ N.SC, a * r = r * a := fun a ha r hr =>
     c.rad_comm (Or.inl rfl) ha.1 (c.SC_le_centralizer (thompsonJ_le_self _ hr))
   refine Subgroup.commutator_le.mpr fun g hg h hh => ?_
-  obtain ⟨a, ha, r, hr, hgr⟩ := mem_sup_of_commute hD ((V ⊓ V' ⊔ thompsonJ N.SC).inv_mem hg)
-  obtain ⟨a', ha', r', hr', hhr⟩ := mem_sup_of_commute hD ((V ⊓ V' ⊔ thompsonJ N.SC).inv_mem hh)
-  have key := L257.comm_prod (B2F.isElemAbelian_comm c.geom.V_elem ha.1 ha'.1) (hD a ha r' hr')
+  obtain ⟨a, ha, r, hr, hgr⟩ := mem_sup_of_comm hD ((V ⊓ V' ⊔ thompsonJ N.SC).inv_mem hg)
+  obtain ⟨a', ha', r', hr', hhr⟩ := mem_sup_of_comm hD ((V ⊓ V' ⊔ thompsonJ N.SC).inv_mem hh)
+  have key := L257.comm_prod (LocalAnalysis.RankThreeTheoremC.parity_comm c.geom.V_elem ha.1 ha'.1) (hD a ha r' hr')
     (hD a' ha' r hr)
   rw [hgr, hhr] at key
   simp only [inv_inv] at key
@@ -204,12 +199,12 @@ theorem conjugate_K_cases {g : G} (hg : g ∈ N.S) {X : Subgroup G} (hX : X = K�
     CFSG.conjugate X g = K₁ ∨ CFSG.conjugate X g = K₂ := by
   have hgK : g ∈ Subgroup.normalizer (N.K : Set G) := c.S_le_normalizer_K hg
   have hgM : g ∈ M := L257.S_le_M N hg
-  have hKg : CFSG.conjugate N.K g = N.K := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hgK
+  have hKg : CFSG.conjugate N.K g = N.K := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hgK
   have hB : CFSG.conjugate (N.K ⊓ Subgroup.normalizer (N.SK : Set G)) g =
       N.K ⊓ Subgroup.normalizer (N.SK : Set G) := by
-    rw [← c.setup.borel, BenderBranch.conjugate_inf, hKg]
+    rw [← c.setup.borel, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hKg]
     have hM : CFSG.conjugate M g = M :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hgM)
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hgM)
     rw [hM]
   have hlt₁ : N.K ⊓ Subgroup.normalizer (N.SK : Set G) < X := by
     rcases hX with h | h
@@ -220,12 +215,12 @@ theorem conjugate_K_cases {g : G} (hg : g ∈ N.S) {X : Subgroup G} (hX : X = K�
     · exact h ▸ c.setup.pair.lt_K₁
     · exact h ▸ c.setup.pair.lt_K₂
   have h1 : CFSG.conjugate (N.K ⊓ Subgroup.normalizer (N.SK : Set G)) g < CFSG.conjugate X g :=
-    lt_of_le_of_ne (BenderBranch.conjugate_mono hlt₁.le g)
+    lt_of_le_of_ne (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hlt₁.le g)
       (fun e => hlt₁.ne (BenderBranch.conjugate_inj.mp e))
   rw [hB] at h1
   have h2 : CFSG.conjugate X g < N.K := by
     have h3 : CFSG.conjugate X g < CFSG.conjugate N.K g :=
-      lt_of_le_of_ne (BenderBranch.conjugate_mono hlt₂.le g)
+      lt_of_le_of_ne (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hlt₂.le g)
         (fun e => hlt₂.ne (BenderBranch.conjugate_inj.mp e))
     rwa [hKg] at h3
   exact c.setup.pair.only _ h1 h2
@@ -251,11 +246,11 @@ include c in
 theorem S_le_normalizer_conjugate_D :
     N.S ≤ Subgroup.normalizer (CFSG.conjugate ⁅V, V'⁆ N.x : Set G) := by
   intro g hg
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
   have hg'S : N.x * g * N.x⁻¹ ∈ N.S := L257.x_conj_S N hg
   have hxg : N.x * g = (N.x * g * N.x⁻¹) * N.x := by simp [mul_assoc]
   have hDg' : CFSG.conjugate ⁅V, V'⁆ (N.x * g * N.x⁻¹) = ⁅V, V'⁆ := by
-    rw [L257.conjugate_commutator']
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm]
     have h1 := c.conjugate_rad_cases hg'S (Or.inl rfl)
     have h2 := c.conjugate_rad_cases hg'S (Or.inr rfl)
     have hne : CFSG.conjugate V (N.x * g * N.x⁻¹) ≠ CFSG.conjugate V' (N.x * g * N.x⁻¹) :=
@@ -265,7 +260,7 @@ theorem S_le_normalizer_conjugate_D :
     · rw [h1, h2]
     · rw [h1, h2, Subgroup.commutator_comm]
     · exact absurd (h1.trans h2.symm) hne
-  rw [BenderBranch.conjugate_conjugate, hxg, ← BenderBranch.conjugate_conjugate, hDg']
+  rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, hxg, ← H13.A7.conjugate_conjugate_eq_conjugate_mul, hDg']
 
 include c in
 theorem conjugate_commutator_ne_bot : CFSG.conjugate ⁅V, V'⁆ N.x ≠ ⊥ := by
@@ -277,7 +272,7 @@ theorem conjugate_commutator_ne_bot : CFSG.conjugate ⁅V, V'⁆ N.x ≠ ⊥ := 
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h0
   apply hD
   apply Subgroup.eq_bot_of_card_eq
-  have := BenderBranch.card_conjugate ⁅V, V'⁆ N.x
+  have := LocalAnalysis.GorensteinLyons.card_conjugate_wc ⁅V, V'⁆ N.x
   rw [h, Subgroup.card_bot] at this
   exact this.symm
 
@@ -292,7 +287,7 @@ theorem exists_E (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥) :
 include c in
 theorem S_le_normalizer_inf : N.S ≤ Subgroup.normalizer ((V ⊓ V' : Subgroup G) : Set G) := by
   intro g hg
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, BenderBranch.conjugate_inf]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, LocalAnalysis.GorensteinLyons.conjugate_inf_wc]
   have hne : CFSG.conjugate V g ≠ CFSG.conjugate V' g := fun e =>
     c.geom.V_ne (BenderBranch.conjugate_inj.mp e)
   rcases c.conjugate_rad_cases hg (Or.inl rfl) with h1 | h1 <;>
@@ -307,9 +302,9 @@ theorem conjugate_inv_eq {Y : Subgroup G} (hY : N.S ≤ Subgroup.normalizer (Y :
     CFSG.conjugate Y N.x⁻¹ = CFSG.conjugate Y N.x := by
   have h2 : (N.x ^ 2)⁻¹ ∈ N.S := N.S.inv_mem N.x_sq
   have hY' : CFSG.conjugate Y (N.x ^ 2)⁻¹ = Y :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hY h2)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hY h2)
   have : N.x⁻¹ = (N.x ^ 2)⁻¹ * N.x := by group
-  rw [this, ← BenderBranch.conjugate_conjugate, hY']
+  rw [this, ← H13.A7.conjugate_conjugate_eq_conjugate_mul, hY']
 
 include c in
 theorem SK_le_conjugate_sup (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥) :
@@ -318,10 +313,10 @@ theorem SK_le_conjugate_sup (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥) :
   have key : ∀ {U : Subgroup G}, (U = V ∨ U = V') →
       U ≤ CFSG.conjugate (V ⊓ V') N.x ⊔ CFSG.conjugate (thompsonJ N.SC) N.x := by
     intro U hU
-    have h1 := BenderBranch.conjugate_mono (c.conjugate_rad_le_inf hint hU) N.x⁻¹
+    have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc (c.conjugate_rad_le_inf hint hU) N.x⁻¹
     have h2 : CFSG.conjugate (CFSG.conjugate U N.x) N.x⁻¹ = U := by
-      rw [BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one]
-    rw [h2, L257.conjugate_sup', conjugate_inv_eq c.S_le_normalizer_inf,
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
+    rw [h2, OddStandard.SmallF3.Omega.sec5b_conjugate_sup, conjugate_inv_eq c.S_le_normalizer_inf,
       conjugate_inv_eq (S_le_normalizer_RC (N := N))] at h1
     exact h1
   exact sup_le (key (Or.inl rfl)) (key (Or.inr rfl))
@@ -330,15 +325,15 @@ include c in
 theorem SK_inf_conjugate_le (hint : N.SC ⊓ CFSG.conjugate N.SC N.x = ⊥) :
     N.SK ⊓ CFSG.conjugate (V ⊓ V') N.x ≤ V ⊓ V' := by
   intro f hf
-  have hfV : f ∈ CFSG.conjugate V N.x := BenderBranch.conjugate_mono inf_le_left N.x hf.2
+  have hfV : f ∈ CFSG.conjugate V N.x := LocalAnalysis.GorensteinLyons.conjugate_mono_wc inf_le_left N.x hf.2
   have hf2 := c.conjugate_rad_le_inf hint (Or.inl rfl) hfV
-  obtain ⟨d, hd, r, hr, rfl⟩ := mem_sup_of_commute (A := V ⊓ V') (B := thompsonJ N.SC)
+  obtain ⟨d, hd, r, hr, rfl⟩ := mem_sup_of_comm (H := V ⊓ V') (K := thompsonJ N.SC)
     (fun a ha b hb => c.rad_comm (Or.inl rfl) ha.1 (c.SC_le_centralizer (thompsonJ_le_self _ hb)))
     hf2
   have hrSK : r ∈ N.SK := by
     have := N.SK.mul_mem (N.SK.inv_mem (c.V_le_SK hd.1)) hf.1
     simpa using this
-  have hrZ : r ∈ centerOf N.K := ⟨L257.SK_le_K N hrSK, c.SC_le_centralizer (thompsonJ_le_self _ hr)⟩
+  have hrZ : r ∈ centerOf N.K := ⟨Notation25.SK_le_K N hrSK, c.SC_le_centralizer (thompsonJ_le_self _ hr)⟩
   exact (V ⊓ V').mul_mem hd ⟨c.center_le_V hrZ, c.center_le_V' hrZ⟩
 
 end Conf257

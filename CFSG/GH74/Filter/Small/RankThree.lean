@@ -6,6 +6,7 @@ public import CFSG.GH74.SmallRanks.Basic
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,21 +52,13 @@ theorem twoRank_statedProj_le_two {K : Type} [Field K] [Finite K] (h2 : (2 : K) 
       exact hdet y y.2)
   rwa [Subgroup.card_map_of_injective H.subtype_injective] at h
 
-theorem two_ne_zero_of_card_eq {K : Type} [Field K] [Finite K] {p m : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hK : Nat.card K = p ^ m) : (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 ((CharP.cast_eq_zero_iff K p 2).1 h'))
-
 theorem t_PSL_three_odd : S_PSL_three_odd := by
   intro G _ _ p f hp2 hm
   obtain ⟨⟨hp, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := hm
   have : Finite (StatedProj (StatedSL 3 K)) := Finite.of_equiv G e.toEquiv
   rw [CFSG.GH74.twoRank_eq_of_mulEquiv e]
   exact twoRank_statedProj_le_two (two_ne_zero_of_card_eq hp hp2 hK) _
-    (fun x hx => CFSG.SectionRank.OddCover.det_eq_one_of_mem_statedSL hx)
+    (fun x hx => Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 hx)
 
 theorem t_PSU_three_odd : S_PSU_three_odd := by
   intro G _ _ p f hp2 hm
@@ -73,7 +66,7 @@ theorem t_PSU_three_odd : S_PSU_three_odd := by
   have : Finite (StatedProj (StatedSU 3 (p ^ f) K)) := Finite.of_equiv G e.toEquiv
   rw [CFSG.GH74.twoRank_eq_of_mulEquiv e]
   exact twoRank_statedProj_le_two
-    (two_ne_zero_of_card_eq hp hp2 (m := f * 2) (by rw [hK, pow_mul])) _
-    (fun x hx => CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx)
+    (two_ne_zero_of_card_eq hp hp2 (f := f * 2) (by rw [hK, pow_mul])) _
+    (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx)
 
 end CFSG.GH74.Filter

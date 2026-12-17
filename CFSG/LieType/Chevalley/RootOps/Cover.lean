@@ -98,7 +98,7 @@ theorem mem_neededPairs (i : Fin τ.rank) (β : Root τ) (hβ : 0 < height β.1)
     apply hne
     have := root_rootPos β
     rw [h] at this
-    obtain ⟨-, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+    obtain ⟨-, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
     exact Subtype.ext (this.symm.trans (hb i))
   refine List.mem_flatMap.2 ⟨i, List.mem_finRange i, List.mem_filterMap.2
     ⟨rootPos β, List.mem_range.2 (rootPos_lt β), ?_⟩⟩
@@ -137,7 +137,7 @@ theorem commContained_of_checks (hv : allValid τ = true) (htab : tabCheck τ = 
     rw [← hpe]
     exact hw
   rw [hw'] at h3 h4
-  obtain ⟨-, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨-, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have e1 : (w.map (simple τ)).prod • rootAt τ x.1 hab.1 = simpleRoot τ i := by
     apply Subtype.ext
     rw [coe_smul_root]

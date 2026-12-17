@@ -11,42 +11,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem card_sup_of_normalizes {G : Type*} [Group G] {F K : Subgroup G}
-    (hn : K ≤ Subgroup.normalizer (F : Set G)) (hinf : F ⊓ K = ⊥) :
-    Nat.card ↥(F ⊔ K) = Nat.card F * Nat.card K := by
-  let f : ↥F × ↥K → G := fun p => (p.1 : G) * (p.2 : G)
-  have hinj : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h1 : (a' : G)⁻¹ * a = (b' : G) * (b : G)⁻¹ := by
-      have : (a : G) * b = a' * b' := h
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [this]
-        _ = (b' : G) * (b : G)⁻¹ := by group
-    have h2 : (a' : G)⁻¹ * a ∈ F ⊓ K :=
-      ⟨F.mul_mem (F.inv_mem a'.2) a.2, by rw [h1]; exact K.mul_mem b'.2 (K.inv_mem b.2)⟩
-    rw [hinf, Subgroup.mem_bot] at h2
-    have ha : (a : G) = a' := by
-      have := congrArg (fun y => (a' : G) * y) h2
-      simpa using this
-    have hb : (b : G) = b' := by
-      have h3 : (b' : G) * (b : G)⁻¹ = 1 := by rw [← h1]; exact h2
-      have := congrArg (fun y => y * (b : G)) h3
-      exact (by simpa using this : (b' : G) = b).symm
-    exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-  have hrange : Set.range f = ((F ⊔ K : Subgroup G) : Set G) := by
-    ext g
-    constructor
-    · rintro ⟨⟨a, b⟩, rfl⟩
-      exact Subgroup.mul_mem_sup a.2 b.2
-    · intro hg
-      rw [Subgroup.coe_mul_of_right_le_normalizer_left F K hn] at hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hg
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(F ⊔ K) = Nat.card ↥(Set.range f) := by rw [hrange]; rfl
-    _ = Nat.card (↥F × ↥K) := Nat.card_range_of_injective hinj
-    _ = Nat.card F * Nat.card K := by rw [Nat.card_prod]
-
 section Embed
 
 variable {s : ℕ} {W : Fin s → Subgroup V} {K : Subgroup (MulAut V)}
@@ -72,7 +36,7 @@ theorem restrAll_injective (hK : ∀ i, K ≤ stabSub (W i)) (htop : ⨆ i, W i 
     exact h2
   have : fixV (Subgroup.zpowers (g : MulAut V)) = ⊤ := by
     rw [eq_top_iff, ← htop]
-    exact iSup_le fun i w hw => mem_fixV_zpowers_iff.mpr (h1 i w hw)
+    exact iSup_le fun i w hw => mem_fixV_zpowers_iff_apply.mpr (h1 i w hw)
   exact Subtype.ext (eq_one_of_fixV_eq_top this)
 
 theorem card_pi_mulAut (hV : ∀ v : V, v ^ 2 = 1) (hrk : ∀ i, rk (W i) = 2) :
@@ -151,7 +115,7 @@ theorem exists_transvection_of_card_eq (hV : ∀ v : V, v ^ 2 = 1) (hs : 0 < s)
       have hbot : commSub (W i) (Subgroup.zpowers (g : MulAut V)) = ⊥ := by
         rw [commSub_eq_bot_iff]
         intro w hw
-        apply mem_fixV_zpowers_iff.mpr
+        apply mem_fixV_zpowers_iff_apply.mpr
         have h2 : ((restrAll hK g i ⟨w, hw⟩ : ↥(W i)) : V) = w := by
           rw [hgi i hi]; rfl
         exact h2

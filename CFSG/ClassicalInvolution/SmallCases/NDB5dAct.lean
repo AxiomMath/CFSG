@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDB5dSL2
 public import CFSG.ClassicalInvolution.Q3.TL3Act
 public import CFSG.ClassicalInvolution.Balance.FuzzyAdjAxis
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -43,22 +44,7 @@ theorem autCongr_eq_one_iff (e : A ≃* B) (φ : MulAut A) : autCongr e φ = 1 �
 
 end Congr
 
-theorem commutator_top_of {G : Type*} [Group G] {N : Subgroup G} (hN : ⁅N, N⁆ = N) :
-    ⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆ = ⊤ := by
-  have htop : (⊤ : Subgroup N).map N.subtype = N := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, htop, hN]
-
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem odd_card_galoisField (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) : Odd (Nat.card (GaloisField p f)) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  exact ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
 
 theorem exists_sl2_action (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {J : Subgroup G} {z : G}
     (hJ : IsClassicalMember p f J z) {c t : G} (hc : c ∈ Subgroup.normalizer (J : Set G))

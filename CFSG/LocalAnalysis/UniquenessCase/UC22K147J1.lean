@@ -9,13 +9,8 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Excl147
 
 open CFSG.Open
 
-theorem orderOf_two_zmod_nineteen : orderOf (2 : ZMod 19) = 18 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 private theorem facts_walterJ1 : Facts walterJ1 19 where
-  simple := CFSG.Walter.J1Props.J1_simple
+  simple := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
   exists_involution := by
     have : Finite walterJ1 :=
       Nat.finite_of_card_ne_zero (by rw [CFSG.Walter.J1Props.J1_card]; norm_num)

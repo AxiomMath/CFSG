@@ -19,6 +19,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.E2TenEight
 public import CFSG.RankThree.GF2n.Parrott.ZFusionControl
 public import CFSG.RankThree.Holt.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -143,9 +144,9 @@ theorem exists_elementaryAbelian_or_isSylowOf_centralizer_sigma1Nine_mul_of_invo
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hτσ)
   let X₄ : Subgroup A45 := Subgroup.closure ({tA, uA} : Set A45)
   let X₈ : Subgroup A45 := Subgroup.closure ({tA, uA, vA * bA} : Set A45)
-  have ht2 : tA * tA = 1 := Subtype.ext t_sq
-  have hu2 : uA * uA = 1 := Subtype.ext u_sq
-  have htu : tA * uA = uA * tA := Subtype.ext t_commute_u
+  have ht2 : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have hu2 : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have htu : tA * uA = uA * tA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
   have ht1 : tA ≠ 1 := by
     intro h1
     have h2 : (t : Equiv.Perm (Fin 45)) 3 = (1 : Equiv.Perm (Fin 45)) 3 :=
@@ -163,7 +164,7 @@ theorem exists_elementaryAbelian_or_isSylowOf_centralizer_sigma1Nine_mul_of_invo
     exact (by decide : (t : Equiv.Perm (Fin 45)) 1 ≠ u 1) h2
   have hX4card : Nat.card X₄ = 4 := by
     change Nat.card (Subgroup.closure ({tA, uA} : Set A45)) = 4
-    exact CFSG.GroupTheory.card_closure_pair_eq_four ht2 hu2 htu ht1 hu1 htune
+    exact w183k3_card_closure_pair ht2 hu2 htu ht1 hu1 htune
   have hX4eq : (X₄ : Set A45) = {1, tA, uA, tA * uA} := by
     change (Subgroup.closure ({tA, uA} : Set A45) : Set A45) = {1, tA, uA, tA * uA}
     exact CFSG.GroupTheory.coe_closure_pair_eq ht2 hu2 htu ht1 hu1 htune

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecB6Pair
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch10SecB6Odd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +55,7 @@ theorem not_mem_pCoreOf_of_commutator_eq {H D : Subgroup G} {z : G} (hDH : D ≤
     exact Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hDH hd)) y).mp hyQ)
       (Subgroup.inv_mem _ hyQ)
-  have h2 := SecB.inf_eq_bot_of_two_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hD
+  have h2 := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hD
   exact le_bot_iff.mp (h2 ▸ le_inf h1 le_rfl)
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F

@@ -41,6 +41,8 @@ public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate117
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -216,15 +218,6 @@ theorem eq_one_of_mem_posUnipotent
   rw [hempty] at hu₂
   simpa [rootSpan] using hu₂
 
-theorem mul_comm_of_mem_torusGroup' {τ : Tag} {x y : ModGL τ K} (hx : x ∈ torusGroup τ K)
-    (hy : y ∈ torusGroup τ K) : x * y = y * x := by
-  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup l hy
-
-theorem conj_eq_of_mul_eq {G : Type*} [Group G] {x u : G} (h : u * x = x * u) :
-    x * u * x⁻¹ = u := by
-  rw [← h, mul_inv_cancel_right]
-
 theorem exists_eq_mul_canonicalRep_of_mem_normalizer
     (σ : K ≃+* K)
     {a₁ a₂ : Fin TwistTag.D4.tag.rank → Kˣ}
@@ -317,10 +310,6 @@ theorem rootChar_zpow_tuple {τ : Tag} (a : Fin τ.rank → Kˣ) (c : ℤ) (v : 
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← zpow_mul, ← zpow_mul, mul_comm]
 
-theorem rootChar_neg_vec {τ : Tag} (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← rootChar_add, neg_add_cancel, rootChar_zero]
-
 theorem canonicalRep_conj_rootDiagUnit_of_neg {τ : Tag} {w : WeylGroup τ}
     (hw : ∀ v : Fin τ.rank → ℤ, w • v = -v) (l : Fin τ.rank → Kˣ) :
     canonicalRep (coxeterSystem τ) K w * rootDiagUnit τ l *
@@ -333,19 +322,9 @@ theorem canonicalRep_conj_rootDiagUnit_of_neg {τ : Tag} {w : WeylGroup τ}
   rw [canonicalRep_conj_rootDiagUnit, rootDiagUnit_inv]
   congr 1
   funext i
-  rw [weylTuple, hw', rootChar_neg_vec, Pi.inv_apply]
+  rw [weylTuple, hw', ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, Pi.inv_apply]
   congr 1
   simpa using rootChar_nsmul_single l i 1
-
-theorem conj_mul_conj {G : Type*} [Group G] (n x y : G) :
-    n * (x * y) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) := by group
-
-theorem inv_smul_eq_neg {τ : Tag} {w : WeylGroup τ} (hw : ∀ v : Fin τ.rank → ℤ, w • v = -v)
-    (v : Fin τ.rank → ℤ) : w⁻¹ • v = -v := by
-  have h := hw (w⁻¹ • v)
-  rw [smul_inv_smul] at h
-  calc w⁻¹ • v = -(-(w⁻¹ • v)) := (neg_neg _).symm
-    _ = -v := by rw [← h]
 
 end SteinbergBT.TrialityPlane
 
@@ -401,7 +380,7 @@ theorem triality_both_orientations_split_prime_plane_normalizers
         trialityOuterTorus K σ (trialityFixedUnit K σ ζ ^ u) *
           trialityMiddleTorus K σ (ζ ^ (3 * u - v)) := by
   classical
-  have hp5 := five_le_of_prime_of_three_lt hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have : Fact p.Prime := ⟨hp⟩
   have : Finite K := Nat.finite_of_card_ne_zero (by
     rw [hK]
@@ -455,14 +434,14 @@ theorem triality_both_orientations_split_prime_plane_normalizers
   have hconjO : ∀ a b, trialityOuterRep K * T (a, b) * (trialityOuterRep K)⁻¹ =
       T (a⁻¹ * trialityFixedUnit K σ b, b) := by
     intro a b
-    rw [hT, conj_mul_conj, hno, hnob]
+    rw [hT, aux_conj_mul, hno, hnob]
     simp only [hTo, hTm]
     rw [← map_mul, ← map_mul]
     simp only [Prod.mk_mul_mk, one_mul, mul_one]
   have hconjM : ∀ a b, trialityMiddleRep K * T (a, b) * (trialityMiddleRep K)⁻¹ =
       T (a, trialityNorm σ hσ3 a * b⁻¹) := by
     intro a b
-    rw [hT, conj_mul_conj, hnma, hnm]
+    rw [hT, aux_conj_mul, hnma, hnm]
     simp only [hTo, hTm]
     rw [← map_mul, ← map_mul]
     simp only [Prod.mk_mul_mk, one_mul, mul_one]
@@ -645,7 +624,7 @@ theorem triality_both_orientations_split_prime_plane_normalizers
       have hw0 : w = trialityOppositionWeyl⁻¹ := by rw [← heq, inv_inv]
       intro v
       rw [hw0]
-      exact inv_smul_eq_neg trialityOppositionWeyl_smul v
+      exact LieType.SeitzGeneration.ExcHigh.smul_inv_neg_of trialityOppositionWeyl_smul v
   have hinv : ∀ w ∈ relWeylTwist TwistTag.D4, (∀ v : Fin TwistTag.D4.tag.rank → ℤ, w • v = -v) →
       ∀ x ∈ V, canonicalRep (coxeterSystem TwistTag.D4.tag) K w * x *
         (canonicalRep (coxeterSystem TwistTag.D4.tag) K w)⁻¹ = x⁻¹ := by

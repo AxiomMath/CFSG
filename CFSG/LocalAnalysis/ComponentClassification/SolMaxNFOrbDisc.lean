@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNFOrbCut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -81,7 +83,7 @@ theorem false_of_discrete [Fintype Ω] [DecidableEq Ω] (ht : ∀ c d e, t c d *
     obtain ⟨a, b, c, d, hab, hcd, hac, had, hbc, hbd, habcd⟩ := hrel
     obtain ⟨e, hea, heb, hec, hed⟩ := exists_ne_four h5 a b c d
     set τ := swap d e * swap a b with hτ
-    have hτA : τ ∈ alternatingGroup ι := swap_mul_swap_mem_alternatingGroup (Ne.symm hed) hab
+    have hτA : τ ∈ alternatingGroup ι := CFSG.swap_mul_swap_mem_alternatingGroup (Ne.symm hed) hab
     have hmem : ((b, a), (c, e)) ∈ (⟨τ, hτA⟩ : alternatingGroup ι) • pairEq t ω := by
       refine Set.mem_smul_set.mpr ⟨((a, b), (c, d)), habcd, ?_⟩
       change ((τ a, τ b), (τ c, τ d)) = ((b, a), (c, e))

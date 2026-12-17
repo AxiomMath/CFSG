@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F1
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Fus2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81P
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -60,7 +64,7 @@ theorem D_comm_R0 (F : d.Facts) : ∀ e ∈ h.D, ∀ r ∈ d.R0, e * r = r * e :
 theorem tau_not_mem_DP (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (F : d.Facts) :
     d.tau ∉ h.D ⊔ h.P := by
   intro hτ
-  obtain ⟨e, he, w, hw, hew⟩ := Eight.exists_mul_of_mem_sup₂
+  obtain ⟨e, he, w, hw, hew⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun x hx y hy => H₁.D_comm_P hx hy) hτ
   have heQ : e ∈ h.Q ⊓ h.M3 := ⟨h.toHyp52.sec8_D_le_Q he, H₁.kloc.D_le_M3 he⟩
   have hwQ : w ∈ h.Q ⊓ h.M3 := by
@@ -105,22 +109,13 @@ theorem sigma_mem_normalizer_P : d.sigma ∈ normalizer (h.P : Set H) := by
     have := h.toHyp52.conj_mem_P' (inv_mem d.sigma_mem_S) hw
     rwa [show d.sigma⁻¹ * (d.sigma * w * d.sigma⁻¹) * d.sigma⁻¹⁻¹ = w by group] at this
 
-theorem eq_one_or_of_mem_zpowers_of_mul_self {G : Type*} [Group G] {g w : G} (hg : g * g = 1)
-    (hw : w ∈ zpowers g) : w = 1 ∨ w = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  rcases Int.even_or_odd k with ⟨t, rfl⟩ | ⟨t, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, zpow_two, hg, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hg, one_zpow, one_mul, zpow_one]
-
 theorem mem_R0_cases {r : H} (hr : r ∈ d.R0) : ∃ w ∈ h.P, r = w ∨ r = w * d.sigma := by
   have hr' : r ∈ ((d.R0 : Subgroup H) : Set H) := hr
   rw [coe_mul_of_right_le_normalizer_left h.P (zpowers d.sigma)
     (zpowers_le.mpr d.sigma_mem_normalizer_P)] at hr'
   obtain ⟨w, hw, v, hv, hwv⟩ := hr'
   beta_reduce at hwv
-  rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hv with h1 | h1
+  rcases mem_zpowers_involution d.sigma_mul_self hv with h1 | h1
   · exact ⟨w, hw, Or.inl (by rw [← hwv, h1, mul_one])⟩
   · exact ⟨w, hw, Or.inr (by rw [← hwv, h1])⟩
 

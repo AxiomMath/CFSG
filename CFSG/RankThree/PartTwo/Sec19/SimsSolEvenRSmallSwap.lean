@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmallI
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -8,16 +10,8 @@ namespace CFSG.RankThree.PartTwo.Sec19.SolEven.RSmall
 
 open CFSG CFSG.QuasithinUnique CFSG.RankThree.PartTwo CFSG.HardMathSupport.Cooperstein.Coordinator
   CFSG.HardMathSupport.Cooperstein.AlternatingGeometry Equiv Equiv.Perm
-open CFSG.CGT.PushingUpLit.BHS (exists_notMem_finset)
 
 variable {n : ℕ}
-
-private theorem altHeart_add_self' (y : altHeart n) : y + y = 0 := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
-  rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 :=
-    Subtype.ext (funext fun _ => (show ∀ c : ZMod 2, c + c = 0 by decide) _)
-  rw [this, QuotientAddGroup.mk_zero]
 
 private theorem pairEW_add_pairEW (c a b : Fin n) :
     (pairEW c a : evenWeight n) + pairEW c b = pairEW a b := by
@@ -65,7 +59,7 @@ theorem eq_one_or_isSwap_of_altAct (hn : 6 ≤ n) {σ : Perm (Fin n)} {z : altHe
     have hlk : σ l = k := by rw [← hl, hσσ]
     have hlk' : l ≠ k := fun e => hk (hl.trans e)
     have hlj : l ≠ j := fun e => hki (by rw [← hlk, e, hji])
-    obtain ⟨m, hm⟩ := exists_notMem_finset (s := ({i, j, k, l} : Finset (Fin n))) (by
+    obtain ⟨m, hm⟩ := exists_not_mem (s := ({i, j, k, l} : Finset (Fin n))) (by
       have := Finset.card_le_four (a := i) (b := j) (c := k) (d := l)
       omega)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
@@ -96,7 +90,7 @@ theorem eq_one_or_isSwap_of_altAct (hn : 6 ≤ n) {σ : Perm (Fin n)} {z : altHe
       rw [e1, e2, hA, hB,
         show ((pairEW i k : altHeart n) + z) + ((pairEW i m : altHeart n) + z) =
           ((pairEW i k : altHeart n) + (pairEW i m : altHeart n)) + (z + z) by abel,
-        altHeart_add_self', add_zero]
+        HardMathSupport.RichardWeiss.Proving.altHeart_add_self, add_zero]
     rw [mk_pairEW_eq_iff hn5, pairEW_eq_iff hlp] at hC
     rcases hC with ⟨h1, _⟩ | ⟨h1, _⟩
     · exact hlk' h1
@@ -131,7 +125,7 @@ theorem eq_one_or_isSwap_of_altAct (hn : 6 ≤ n) {σ : Perm (Fin n)} {z : altHe
     rw [hj, hk] at hQ
     rw [hk] at hP
     have hR : (pairEW k (σ k) : altHeart n) = (pairEW i j : altHeart n) := by
-      rw [hP, hQ, add_assoc, altHeart_add_self', add_zero]
+      rw [hP, hQ, add_assoc, HardMathSupport.RichardWeiss.Proving.altHeart_add_self, add_zero]
     rw [mk_pairEW_eq_iff hn5, pairEW_eq_iff hkσ] at hR
     rcases hR with ⟨h1, _⟩ | ⟨h1, _⟩
     · exact hik h1.symm
@@ -141,7 +135,7 @@ theorem eq_pairEW_of_swap (hn : 5 ≤ n) {a b : Fin n} (hab : a ≠ b) {z : altH
     (h : ∀ u : altHeart n, altAct (swap a b) u = u ∨ altAct (swap a b) u = u + z) :
     z = (pairEW a b : altHeart n) := by
   classical
-  obtain ⟨c, hc⟩ := exists_notMem_finset (s := ({a, b} : Finset (Fin n)))
+  obtain ⟨c, hc⟩ := exists_not_mem (s := ({a, b} : Finset (Fin n)))
     (lt_of_le_of_lt Finset.card_le_two (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
   obtain ⟨hca, hcb⟩ := hc
@@ -156,7 +150,7 @@ theorem eq_pairEW_of_swap (hn : 5 ≤ n) {a b : Fin n} (hab : a ≠ b) {z : altH
       swap_apply_left] at hu
     calc z = 0 + z := (zero_add z).symm
       _ = ((pairEW c a : altHeart n) + (pairEW c a : altHeart n)) + z := by
-        rw [altHeart_add_self']
+        rw [HardMathSupport.RichardWeiss.Proving.altHeart_add_self]
       _ = (pairEW c a : altHeart n) + ((pairEW c a : altHeart n) + z) := add_assoc _ _ _
       _ = (pairEW c a : altHeart n) + (pairEW c b : altHeart n) := by rw [← hu]
       _ = (pairEW a b : altHeart n) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1422Inputs
 public import CFSG.Quasithin.EmptyFaithful.S1422Extra
 public import CFSG.Quasithin.Recognition.U33Main
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,13 +23,6 @@ theorem isSymThreeQuotient_pCoreOf {C : Subgroup G}
     Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
   rw [hN]
   exact isSymThreeQuotient_of_mulEquiv e
-
-private theorem zpow_sq_eq_one_cases {z : G} (hz2 : z ^ 2 = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by exact_mod_cast hz2
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem not_isWeaklyClosedIn_zpowers_of_moved {z : G} (hz2 : z ^ 2 = 1) (hz1 : z ≠ 1)
     {Q : Subgroup G} (h : ∃ g : G, g * z * g⁻¹ ≠ z ∧ g * z * g⁻¹ ∈ Q) :
@@ -52,7 +46,7 @@ theorem not_isWeaklyClosedIn_zpowers_of_moved {z : G} (hz2 : z ^ 2 = 1) (hz1 : z
       exact Subgroup.mem_zpowers z
     rwa [hwc g⁻¹ hle] at this
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  rcases zpow_sq_eq_one_cases hz2 k with h | h
+  rcases rankBound_zpow_cases hz2 k with h | h
   · apply hz1
     have h1 : g * z * g⁻¹ = 1 := by rw [← hk, h]
     have := congrArg (fun x => g⁻¹ * x * g) h1
@@ -123,7 +117,7 @@ theorem exists_moved (S : Setting1422 T M Y H) (hV : VZ T M ≤ pCoreOf 2 H) {z 
 
 theorem mem_H_of_mem_Z (S : Setting1422 T M Y H) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) :
     z ∈ H :=
-  S.T_le_H (quasithinOmegaOneCenter_le_center T hz).1
+  S.T_le_H (SzF53B2.B2Base.zb_le_S T hz).1
 
 theorem tits_case (hF : F431Statement) (S : Setting1422 T M Y H)
     (hHc : H = Subgroup.centralizer (quasithinOmegaOneCenter T : Set G))

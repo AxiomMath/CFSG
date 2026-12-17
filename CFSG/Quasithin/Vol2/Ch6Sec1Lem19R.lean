@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19Aux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -142,40 +144,6 @@ theorem mem_of_pow_three_eq_one {N O : Subgroup G} (hO : IsPGroup 2 O)
   rw [← hj, he]
   exact N.pow_mem hn' j
 
-omit [Finite G] in
-theorem mem_normalizer_sup {g : G} {X Y : Subgroup G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have key : ∀ h : G, h ∈ Subgroup.normalizer (X : Set G) → h ∈ Subgroup.normalizer (Y : Set G) →
-      X ⊔ Y ≤ (X ⊔ Y).comap (MulAut.conj h).toMonoidHom := by
-    intro h hX hY
-    refine sup_le (fun x hx => ?_) (fun y hy => ?_)
-    · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hX x).mp hx)
-    · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hY y).mp hy)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key g hX hY hx
-  · intro hx
-    have := key g⁻¹ (Subgroup.inv_mem _ hX) (Subgroup.inv_mem _ hY) hx
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem eq_one_of_isPGroup_three_two {R O : Subgroup G} (hR : IsPGroup 3 R) (hO : IsPGroup 2 O)
-    {x : G} (hxR : x ∈ R) (hxO : x ∈ O) : x = 1 := by
-  obtain ⟨a, ha⟩ := hR ⟨x, hxR⟩
-  obtain ⟨b, hb⟩ := hO ⟨x, hxO⟩
-  have ha' : x ^ 3 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  have hb' : x ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  have h1 : orderOf x ∣ 3 ^ a := orderOf_dvd_of_pow_eq_one ha'
-  have h2 : orderOf x ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hb'
-  have hcop : Nat.Coprime (3 ^ a) (2 ^ b) := Nat.Coprime.pow _ _ (by norm_num)
-  have : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
-
 theorem exists_mem_sylow_of_orderOf {X N : Subgroup G} (hNX : N ≤ X)
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (R : Sylow 3 ↥X) {a : G} (ha : a ∈ N)
     (h3 : orderOf a = 3) :
@@ -195,15 +163,6 @@ theorem exists_mem_sylow_of_orderOf {X N : Subgroup G} (hNX : N ≤ X)
     rwa [hg] at hmem
   · rw [← h3]
     exact orderOf_injective (MulAut.conj (g : G)).toMonoidHom (MulAut.conj (g : G)).injective a
-
-omit [Finite G] in
-theorem pow_val_add_eq {x : G} (hx : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ← pow_mod_orderOf x (a.val + b.val)]
-  have h3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx
-  rw [ZMod.val_add, ← pow_mod_orderOf x ((a.val + b.val) % 3)]
-  congr 1
-  exact (Nat.mod_mod_of_dvd _ h3)
 
 theorem three_le_pRank_of_commute {H : Subgroup G} {x y w : G} (hxH : x ∈ H) (hyH : y ∈ H)
     (hwH : w ∈ H) (hxy : x * y = y * x) (hxw : x * w = w * x) (hyw : y * w = w * y)
@@ -367,8 +326,8 @@ theorem commutator_mem (hA : ThreeComp J A) (hB : ThreeComp J B) (hne : A ≠ B)
 omit [Finite G] in
 theorem conj (hA : ThreeComp J A) {g : G} (hg : g ∈ Subgroup.normalizer (J : Set G)) :
     ThreeComp J (conjSub g A) := by
-  have hgJ : conjSub g J = J := conjSub_eq_of_mem_normalizer' hg
-  have hgJ' : conjSub g⁻¹ J = J := conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hg)
+  have hgJ : conjSub g J = J := zl_conjSub_eq hg
+  have hgJ' : conjSub g⁻¹ J = J := zl_conjSub_eq (Subgroup.inv_mem _ hg)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · have := conjSub_mono g hA.le
     rwa [hgJ] at this
@@ -412,7 +371,7 @@ theorem conj (hA : ThreeComp J A) {g : G} (hg : g ∈ Subgroup.normalizer (J : S
       have := conjSub_mono g⁻¹ hR
       rwa [conjSub_conjSub_inv] at this
     have := hA.card_le _ hR' (hR3.map _)
-    rwa [card_conjSub'] at this
+    rwa [GH74.QTGen4.DSGen4.dsa6_card_conjSub] at this
 
 theorem commutator_mem_of_ne (hB : ThreeComp J B) (hne : B ≠ A)
     (hcard : Nat.card B = Nat.card A) {P : Subgroup G}
@@ -452,8 +411,8 @@ theorem conjSub_eq_of_pRank (hrk : CFSG.Open.pRank 3 J ≤ 2) (hA : ThreeComp J 
   set A₂ := conjSub d A₁ with hA₂def
   have hA₁ := hA.conj hdJ
   have hA₂ := hA₁.conj hdJ
-  have hc₁ : Nat.card A₁ = Nat.card A := card_conjSub' _ _
-  have hc₂ : Nat.card A₂ = Nat.card A := by rw [hA₂def, card_conjSub', hc₁]
+  have hc₁ : Nat.card A₁ = Nat.card A := GH74.QTGen4.DSGen4.dsa6_card_conjSub _ _
+  have hc₂ : Nat.card A₂ = Nat.card A := by rw [hA₂def, GH74.QTGen4.DSGen4.dsa6_card_conjSub, hc₁]
   have hdd : d * d = d⁻¹ := by
     refine eq_inv_of_mul_eq_one_left ?_
     rw [← pow_two, ← pow_succ, hd3]
@@ -498,7 +457,7 @@ theorem conjSub_eq_of_pRank (hrk : CFSG.Open.pRank 3 J ≤ 2) (hA : ThreeComp J 
     have hcommute : ∀ {u v : G}, u ∈ (R : Subgroup ↥X).map X.subtype →
         v ∈ (R : Subgroup ↥X).map X.subtype → u * v * u⁻¹ * v⁻¹ ∈ pCoreOf 2 J → u * v = v * u := by
       intro u v hu hv huv
-      have h1 := eq_one_of_isPGroup_three_two hR3 hO2
+      have h1 := eq_one_of_mem_two_three hR3 hO2
         (Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hu hv)
           (Subgroup.inv_mem _ hu)) (Subgroup.inv_mem _ hv)) huv
       calc u * v = u * v * u⁻¹ * v⁻¹ * (v * u) := by group
@@ -536,7 +495,7 @@ theorem conjSub_eq_of_pRank (hrk : CFSG.Open.pRank 3 J ≤ 2) (hA : ThreeComp J 
     omega
   ·
     have hN₁ : A₂ ≤ Subgroup.normalizer ((A ⊔ A₁ ⊔ pCoreOf 2 J : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_sup (mem_normalizer_sup (hA.normal (hA₂.le hx))
+      fun x hx => b5_mem_normalizer_sup (b5_mem_normalizer_sup (hA.normal (hA₂.le hx))
         (hA₁.normal (hA₂.le hx))) (hJO (hA₂.le hx))
     have hle : A₂ ≤ A ⊔ A₁ ⊔ pCoreOf 2 J := by
       rcases hA₂.simple (A₂ ⊓ (A ⊔ A₁ ⊔ pCoreOf 2 J)) inf_le_left
@@ -545,7 +504,7 @@ theorem conjSub_eq_of_pRank (hrk : CFSG.Open.pRank 3 J ≤ 2) (hA : ThreeComp J 
       · exact absurd h hind
       · exact inf_eq_left.mp h
     have hN₂ : A ≤ Subgroup.normalizer ((A₁ ⊔ A₂ ⊔ pCoreOf 2 J : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_sup (mem_normalizer_sup (hA₁.normal (hA.le hx))
+      fun x hx => b5_mem_normalizer_sup (b5_mem_normalizer_sup (hA₁.normal (hA.le hx))
         (hA₂.normal (hA.le hx))) (hJO (hA.le hx))
     rcases hA.simple (A ⊓ (A₁ ⊔ A₂ ⊔ pCoreOf 2 J)) inf_le_left
       (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE114C5Gen
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -148,11 +149,11 @@ theorem Data.card_Y2 (h : Data U Y) : Nat.card (Y 2) = 2 ^ 7 * 3 * 5 := by
   rfl
 
 theorem Data.Y1_solvable [Finite Γ] (h : Data U Y) : Group.IsSolvable ↥(Y 1) :=
-  A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
+  StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
     h.card_Y1
 
 theorem Data.Y5_solvable [Finite Γ] (h : Data U Y) : Group.IsSolvable ↥(Y 5) :=
-  A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
+  StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
     h.card_Y5
 
 theorem Data.Y2_not_solvable [Finite Γ] (h : Data U Y) (hU : IsPGroup 2 ↥U) :
@@ -291,7 +292,7 @@ theorem data : Data Ugrp Yj where
   card := fun j hj => by
     have h6 : j < (cert.tGens :: cert.lat).length := by simpa [cert, lat] using hj
     show Nat.card ((Lj j).subgroupOf Mgrp) = _
-    rw [SporB.card_subgroupOf_of_le (Lj_le hj), Lj_eq hj,
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (Lj_le hj), Lj_eq hj,
       cert.card_member_idx (rawIsEnc 22) (LatCert.closedOK_of_check cert_check)
         (LatCert.sizesOK_of_check cert_check) j h6]
     interval_cases j <;> rfl

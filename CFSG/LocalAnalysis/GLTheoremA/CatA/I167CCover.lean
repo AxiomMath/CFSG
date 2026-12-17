@@ -5,6 +5,7 @@ import CFSG.LieType.Steinberg.CentralExt.GriessOmegaEightTwo
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerLinear
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerTwD
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -63,7 +64,7 @@ theorem pFreeCover_of_isOmPA {S : Type} [Group S] {p n k : ℕ} (hp : p.Prime) (
       | D r q =>
         simp only [onLie] at hi
         obtain ⟨hr, hqc⟩ := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := k) hk
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := k) hk
           (hqc.trans (by norm_num))
         have hm : CFSG.Models.LieModel S .POmegaPlus n 2 k := by
           simpa [h1, h2, hr] using CFSG.Models.lieModel_D r q hv e
@@ -95,7 +96,7 @@ theorem pFreeCover_of_isOmMA {S : Type} [Group S] {p n k : ℕ} (hp : p.Prime) (
       | twistedD r q =>
         simp only [onLie] at hi
         obtain ⟨hr, hqc⟩ := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := k) hk
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := k) hk
           (hqc.trans (by norm_num))
         have hm : CFSG.Models.LieModel S .POmegaMinus n 2 k := by
           simpa [h1, h2, hr] using CFSG.Models.lieModel_twistedD r q hv e
@@ -124,7 +125,7 @@ theorem pFreeCover_of_isLnA_two {S : Type} [Group S] {p n : ℕ} (hp : p.Prime) 
       | A r q =>
         simp only [onLie, isLnEps] at hi
         obtain ⟨hr, hq⟩ := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
           (hq.trans (by norm_num))
         have hm : CFSG.Models.LieModel S .PSL n 2 1 := by
           simpa [h1, h2, hr] using CFSG.Models.lieModel_A r q hv e
@@ -163,7 +164,7 @@ theorem pFreeCover_five_of_isLnA_six_four {S : Type} [Group S] (h : catalogIs S 
       | A r q =>
         simp only [onLie, isLnEps] at hi
         obtain ⟨hr, hq⟩ := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 2) (by norm_num)
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 2) (by norm_num)
           (hq.trans (by norm_num))
         have hm : CFSG.Models.LieModel S .PSL 6 2 2 := by
           simpa [h1, h2, hr] using CFSG.Models.lieModel_A r q hv e

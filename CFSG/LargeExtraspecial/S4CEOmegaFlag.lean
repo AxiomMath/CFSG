@@ -6,6 +6,8 @@ public import CFSG.LargeExtraspecial.OrthoF2Radical
 public import CFSG.LargeExtraspecial.S4CEToolTwo
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -20,33 +22,6 @@ open Subgroup Module QuadraticMap CFSG.ClassicalGroups.Orthogonal
 section Flag
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_of_le_normalizer_of_inf_eq_bot {N T : Subgroup G}
-    (hT : T ≤ normalizer (N : Set G)) (hNT : N ⊓ T = ⊥) :
-    Nat.card ↥(N ⊔ T) = Nat.card N * Nat.card T := by
-  let f : N × T → ↥(N ⊔ T) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨n, t⟩ ⟨n', t'⟩ heq
-      have e : (n : G) * t = n' * t' := congrArg Subtype.val heq
-      have h1 : (n' : G)⁻¹ * n = t' * (t : G)⁻¹ := by
-        calc (n' : G)⁻¹ * n = (n' : G)⁻¹ * (n * t) * (t : G)⁻¹ := by group
-          _ = (n' : G)⁻¹ * (n' * t') * (t : G)⁻¹ := by rw [e]
-          _ = t' * (t : G)⁻¹ := by group
-      have hmem : (n' : G)⁻¹ * n ∈ N ⊓ T :=
-        mem_inf.mpr ⟨mul_mem (inv_mem n'.2) n.2, h1 ▸ mul_mem t'.2 (inv_mem t.2)⟩
-      rw [hNT, mem_bot, inv_mul_eq_one] at hmem
-      have hn : n = n' := Subtype.ext hmem.symm
-      subst hn
-      have ht : t = t' := Subtype.ext (mul_left_cancel e)
-      rw [ht]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-      rw [coe_mul_of_right_le_normalizer_left N T hT] at hx'
-      obtain ⟨n, hn, t, ht, rfl⟩ := hx'
-      exact ⟨(⟨n, hn⟩, ⟨t, ht⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 theorem card_iSup_eq_prod : ∀ {r : ℕ} (R F : Fin r → Subgroup G),
     (∀ i j : Fin r, i < j → R j ≤ normalizer (R i : Set G)) →
@@ -68,7 +43,7 @@ theorem card_iSup_eq_prod : ∀ {r : ℕ} (R F : Fin r → Subgroup G),
     have hIH := card_iSup_eq_prod (fun j : Fin r => R j.succ) (fun j : Fin r => F j.succ)
       (fun i j hij => hN _ _ (Fin.succ_lt_succ_iff.mpr hij))
       (fun i j hij => hF _ _ (Fin.succ_lt_succ_iff.mpr hij)) (fun i => hRF i.succ)
-    rw [hsup, Fin.prod_univ_succ, card_sup_of_le_normalizer_of_inf_eq_bot hTN hinf, hIH]
+    rw [hsup, Fin.prod_univ_succ, inv_card_sup hTN hinf, hIH]
 
 end Flag
 

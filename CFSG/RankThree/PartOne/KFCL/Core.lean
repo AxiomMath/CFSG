@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KFCL.GenDefs
 public import CFSG.RankThree.PartOne.S15K.KtData
 public import CFSG.RankThree.PartOne.S12.Sec1511Tools
 public import CFSG.RankThree.PartOne.S12.Sec1322Reflect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,22 +19,6 @@ open scoped commutatorElement
 section Transfer
 
 variable {G : Type*} [Group G]
-
-theorem commutator_subgroupOf_eq' {C Q : Subgroup G} (hQC : Q ≤ C) (hQ : ⁅Q, Q⁆ = Q) :
-    ⁅Q.subgroupOf C, Q.subgroupOf C⁆ = Q.subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQC, hQ]
-
-theorem commutator_eq_of_subgroupOf' {C Q : Subgroup G} (hQC : Q ≤ C)
-    (hQ : ⁅Q.subgroupOf C, Q.subgroupOf C⁆ = Q.subgroupOf C) : ⁅Q, Q⁆ = Q := by
-  have := congrArg (Subgroup.map C.subtype) hQ
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQC] at this
-
-theorem subgroupOf_iSup {ι : Sort*} {C : Subgroup G} (X : ι → Subgroup G) (hX : ∀ i, X i ≤ C) :
-    (⨆ i, X i).subgroupOf C = ⨆ i, (X i).subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le (iSup_le hX), Subgroup.map_iSup]
-  exact iSup_congr fun i => (Subgroup.map_subgroupOf_eq_of_le (hX i)).symm
 
 end Transfer
 
@@ -89,34 +76,6 @@ section Map
 
 variable {p : ℕ} {Γ Γ' : Type*} [Group Γ] [Group Γ']
 
-theorem map_centralizer_equiv (φ : Γ ≃* Γ') (S : Subgroup Γ) :
-    (Subgroup.centralizer (S : Set Γ)).map φ.toMonoidHom =
-      Subgroup.centralizer ((S.map φ.toMonoidHom : Subgroup Γ') : Set Γ') := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h s' hs'
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hs'
-    have := h s hs
-    have h2 := congrArg φ this
-    simpa using h2
-  · intro h s hs
-    have := h (φ s) (Subgroup.mem_map_of_mem φ.toMonoidHom hs)
-    apply φ.injective
-    simpa using this
-
-theorem map_conj_map (φ : Γ ≃* Γ') (w : Γ) (H : Subgroup Γ) :
-    (H.map φ.toMonoidHom).map (MulAut.conj (φ w)).toMonoidHom =
-      (H.map (MulAut.conj w).toMonoidHom).map φ.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
-theorem map_top_equiv (φ : Γ ≃* Γ') : (⊤ : Subgroup Γ).map φ.toMonoidHom = ⊤ := by
-  rw [← MonoidHom.range_eq_map]
-  exact MonoidHom.range_eq_top.2 φ.surjective
-
 @[expose] def RootData.map {T : Subgroup Γ} (R : RootData p T) (φ : Γ ≃* Γ') :
     RootData p (T.map φ.toMonoidHom) where
   ι := R.ι
@@ -146,7 +105,7 @@ theorem map_top_equiv (φ : Γ ≃* Γ') : (⊤ : Subgroup Γ).map φ.toMonoidHo
   hyp_ne i := fun h => R.hyp_ne i (Subgroup.map_injective (f := φ.toMonoidHom) φ.injective h)
   hyp_inj i j hij := R.hyp_inj (Subgroup.map_injective (f := φ.toMonoidHom) φ.injective hij)
   block_le i := by
-    rw [← map_centralizer_equiv]
+    rw [← map_centralizer_of_equiv]
     exact Subgroup.map_mono (R.block_le i)
   block_simple i N' hN' hnorm := by
     set N : Subgroup Γ := N'.map φ.symm.toMonoidHom with hN
@@ -196,7 +155,7 @@ theorem map_top_equiv (φ : Γ ≃* Γ') : (⊤ : Subgroup Γ).map φ.toMonoidHo
         rw [hSS', MonoidHom.map_zpowers]
     have h1 := R.derived_le S hST hshape
     have h2 := Subgroup.map_mono (f := φ.toMonoidHom) h1
-    rw [Subgroup.map_commutator, map_centralizer_equiv, hSS', Subgroup.map_iSup] at h2
+    rw [Subgroup.map_commutator, map_centralizer_of_equiv, hSS', Subgroup.map_iSup] at h2
     refine h2.trans (iSup_le fun i => ?_)
     refine le_iSup_of_le ⟨i.1, ?_⟩ le_rfl
     rw [← hSS']
@@ -358,7 +317,7 @@ theorem kt_block {I : Subgroup G} (h : Sec12Hyp G p A c L E) (hEI : E ≤ I)
   have hDE : autFixedInG E t ≤ E := Subgroup.map_subtype_le _
   have hDI : autFixedInG E t ≤ I := hDE.trans hEI
   have hperf : ⁅kZero p E t, kZero p E t⁆ = kZero p E t := Subgroup.isPerfect_iff.1 hq.1
-  have hKhperf := commutator_subgroupOf_eq' hKI hperf
+  have hKhperf := commutator_subgroupOf_self hKI hperf
   have hDhT : (autFixedInG E t).subgroupOf I ≤ E.subgroupOf I := fun x hx =>
     Subgroup.mem_subgroupOf.2 (hDE (Subgroup.mem_subgroupOf.1 hx))
   have hidx : ((autFixedInG E t).subgroupOf I).relIndex (E.subgroupOf I) = p := by
@@ -370,7 +329,7 @@ theorem kt_block {I : Subgroup G} (h : Sec12Hyp G p A c L E) (hEI : E ≤ I)
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
     apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.1 (S15K.kZero_le_centralizer p E t
+    exact Subgroup.mem_centralizer_iff.1 (S13K.kZero_le_centralizer_fixed p E t
       (Subgroup.mem_subgroupOf.1 hy)) (d : G) (Subgroup.mem_subgroupOf.1 hd)
   have hle : (kZero p E t).subgroupOf I ≤
       ⨆ i : {i : R.ι // (autFixedInG E t).subgroupOf I ≤ R.hyp i}, R.block i.1 :=
@@ -582,16 +541,6 @@ theorem involution_eq_inv {H : Type*} [Group H] {R : Subgroup H} {p : ℕ} (hp :
     have h4 : t g = g⁻¹ := by rw [← hm, h3]
     rw [map_zpow, h4, inv_zpow]
 
-omit [Finite G] in
-theorem mem_autFixedInG_iff {t : MulAut E} {e : G} :
-    e ∈ autFixedInG E t ↔ ∃ he : e ∈ E, t ⟨e, he⟩ = ⟨e, he⟩ := by
-  unfold autFixedInG autFixed
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨he, h⟩
-    exact ⟨⟨e, he⟩, h, rfl⟩
-
 theorem theta_eq_refl {I : Subgroup G} (h : Sec12Hyp G p A c L E) (hEI : E ≤ I)
     (R : RootData p (E.subgroupOf I)) {N : ℕ} (rd : R.ReflData N) {t : MulAut E}
     (ht : t ∈ reflectionSet p E) {i : R.ι} (hD : (autFixedInG E t).subgroupOf I = R.hyp i)
@@ -729,8 +678,8 @@ theorem kfCompGenRow_of_rootModel {r : ℕ} (hr1 : 1 ≤ r) (hr4 : r ≤ 4) (hEI
     · exact rootsOfKt_eq_univ_of_refl h hEIle rfl hAt' R rd (hout.card_reflectionGroup hr1 hr4)
   have hQI : Q ≤ lieGenerated p E := hQle.trans inf_le_left
   have hQperf : ⁅Q, Q⁆ = Q :=
-    commutator_eq_of_subgroupOf' hQle (Subgroup.isPerfect_iff.1 hQc.1.1)
-  have hQhperf := commutator_subgroupOf_eq' hQI hQperf
+    commutator_eq_of_subgroupOf hQle (Subgroup.isPerfect_iff.1 hQc.1.1)
+  have hQhperf := commutator_subgroupOf_self hQI hQperf
   let eh : ↥(lieGenerated p E) := ⟨e, hEIle he⟩
   have hST : Subgroup.zpowers eh ≤ E.subgroupOf (lieGenerated p E) := by
     rw [Subgroup.zpowers_le]

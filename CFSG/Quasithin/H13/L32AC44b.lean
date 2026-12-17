@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aGroup
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,19 +12,6 @@ open Matrix CFSG.QuasithinUnique.Setup.X7a
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem transvection_mulVec {i j : Fin 3} (hij : i ≠ j) (c : F) (v : Fin 3 → F) :
-    ((SpecialLinearGroup.transvection hij c : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      v + Pi.single i (c * v j) := by
-  rw [SpecialLinearGroup.transvection_coe, add_mulVec, one_mulVec]
-  congr 1
-  funext k
-  simp only [mulVec, dotProduct, single_apply, Pi.single_apply]
-  by_cases hk : k = i
-  · subst hk
-    simp
-  · have hik : i ≠ k := fun h => hk h.symm
-    simp [hk, hik]
 
 theorem upMat_mulVec (x y z : F) (v : Fin 3 → F) :
     upMat x y z *ᵥ v = ![v 0 + z * v 1 + y * v 2, v 1 + x * v 2, v 2] := by
@@ -102,15 +90,6 @@ theorem entries_of_mem_normalizer {g : SL(3, F)}
   simpa [mulVec_single_one, Matrix.col_apply] using h3
 
 omit [CharP F 2] in
-theorem diag_mul_eq_one {g : SL(3, F)} (h10 : (g : Matrix (Fin 3) (Fin 3) F) 1 0 = 0)
-    (h20 : (g : Matrix (Fin 3) (Fin 3) F) 2 0 = 0) (h21 : (g : Matrix (Fin 3) (Fin 3) F) 2 1 = 0) :
-    (g : Matrix (Fin 3) (Fin 3) F) 0 0 * (g : Matrix (Fin 3) (Fin 3) F) 1 1 *
-      (g : Matrix (Fin 3) (Fin 3) F) 2 2 = 1 := by
-  have h := g.2
-  rw [det_fin_three, h10, h20, h21] at h
-  simpa using h
-
-omit [CharP F 2] in
 theorem eq_smul_of_comm (φ : (Fin 3 → F) →+ (Fin 3 → F))
     (hφ : ∀ (g : SL(3, F)) (v : Fin 3 → F),
       φ ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = (g : Matrix (Fin 3) (Fin 3) F) *ᵥ φ v) :
@@ -120,7 +99,7 @@ theorem eq_smul_of_comm (φ : (Fin 3 → F) →+ (Fin 3 → F))
       φ (Pi.single i c) = Pi.single i (c * φ (Pi.single j 1) j) := by
     intro i j hij c
     have h := hφ (SpecialLinearGroup.transvection hij c) (Pi.single j 1)
-    rw [transvection_mulVec, transvection_mulVec, map_add] at h
+    rw [transvection_mulVec_hom, transvection_mulVec_hom, map_add] at h
     have e : Pi.single i (c * (Pi.single j (1 : F) : Fin 3 → F) j) =
         (Pi.single i c : Fin 3 → F) := by simp
     rw [e] at h
@@ -149,44 +128,5 @@ theorem eq_smul_of_comm (φ : (Fin 3 → F) →+ (Fin 3 → F))
   · subst hk
     simp [mul_comm]
   · simp
-
-omit [CharP F 2] in
-theorem eq_bot_or_eq_top (M : AddSubgroup (Fin 3 → F))
-    (hM : ∀ (g : SL(3, F)), ∀ v ∈ M, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ M) :
-    M = ⊥ ∨ M = ⊤ := by
-  classical
-  by_cases hb : M = ⊥
-  · exact Or.inl hb
-  right
-  obtain ⟨⟨v, hvM⟩, hv0'⟩ := AddSubgroup.ne_bot_iff_exists_ne_zero.mp hb
-  have hv0 : v ≠ 0 := fun h => hv0' (Subtype.ext h)
-  have hmove : ∀ w ∈ M, ∀ (i j : Fin 3) (hij : i ≠ j) (c : F), Pi.single i (c * w j) ∈ M := by
-    intro w hw i j hij c
-    have h := M.sub_mem (hM (SpecialLinearGroup.transvection hij c) w hw) hw
-    rwa [transvection_mulVec, add_sub_cancel_left] at h
-  obtain ⟨j, hj⟩ : ∃ j, v j ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hv0 (funext h)
-  have hline : ∀ i, i ≠ j → ∀ c : F, (Pi.single i c : Fin 3 → F) ∈ M := by
-    intro i hij c
-    have := hmove v hvM i j hij (c / v j)
-    rwa [div_mul_cancel₀ c hj] at this
-  have hall : ∀ (k : Fin 3) (c : F), (Pi.single k c : Fin 3 → F) ∈ M := by
-    intro k c
-    by_cases hkj : k = j
-    · subst hkj
-      obtain ⟨i, hik⟩ : ∃ i : Fin 3, i ≠ k := by
-        fin_cases k
-        · exact ⟨1, by decide⟩
-        · exact ⟨0, by decide⟩
-        · exact ⟨0, by decide⟩
-      have h1 := hmove (Pi.single i 1) (hline i hik 1) k i (Ne.symm hik) c
-      simpa using h1
-    · exact hline k hkj c
-  rw [eq_top_iff]
-  intro w _
-  rw [← Finset.univ_sum_single w]
-  exact AddSubgroup.sum_mem _ fun k _ => hall k (w k)
 
 end CFSG.Quasithin.H13.L32A.C.SL3N

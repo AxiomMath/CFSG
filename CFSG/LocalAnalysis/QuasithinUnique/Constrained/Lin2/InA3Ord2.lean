@@ -24,7 +24,7 @@ theorem S_le_normalizer_U : S ≤ Subgroup.normalizer (blockU L : Set G) := fun 
   rwa [← E.UQ hcfg] at this
 
 theorem R_le_normalizer_U : thompsonJ S ≤ Subgroup.normalizer (blockU L : Set G) :=
-  (thompsonJ_le_self S).trans (E.S_le_normalizer_U hcfg)
+  (Setup.Campbell.thompsonJ_le_self' S).trans (E.S_le_normalizer_U hcfg)
 
 theorem R_le_normalizer_Z {Z : Subgroup G} (hZ : Z = lin2Z L (thompsonJ S)) :
     thompsonJ S ≤ Subgroup.normalizer (Z : Set G) := fun _ hc =>

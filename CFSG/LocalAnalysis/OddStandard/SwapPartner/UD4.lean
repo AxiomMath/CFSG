@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UTstar
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UFusion
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UD8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,7 +21,7 @@ theorem false_of_odd_index_Tstar [Finite G] [IsSimpleGroup G]
   refine false_of_thompson_product hnonab (isPGroup_Dsub F) (isPGroup_Qsub F hP)
     (comm_Dsub_Qsub F P) (Dsub_inf_Qsub F P) ε
     (signMap (ι.comp liftS8) (injective_comp_liftS8 F) P)
-    F.cent.order (D8Rel.z_mem z (gElt ιd)) hεz hidx ?_
+    F.cent.order (mem_closure_pair_left z (gElt ιd)) hεz hidx ?_
   intro d q h2 hχ a hconj
   obtain ⟨p, hp, hp_eq⟩ := Subgroup.mem_map.mp q.2
   have hq_eq : q = ⟨(ι.comp liftS8) p, Subgroup.mem_map_of_mem (ι.comp liftS8) hp⟩ :=

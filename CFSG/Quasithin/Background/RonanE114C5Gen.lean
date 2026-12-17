@@ -7,6 +7,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Perf
 public import CFSG.Quasithin.EmptyFaithful.ModHM24a
 public import CFSG.Quasithin.Background.RonanE114Clauses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -79,7 +83,7 @@ theorem nParam_le_of_levi {H : Type} [Group H] [Finite H] {K T : Subgroup H}
     simpa using congrArg θ h
   have hcen : ∀ x ∈ N, (∀ n ∈ N, n * x = x * n) → x = 1 := by
     intro x hx hc
-    have := P7.eq_one_of_commutes hncN (x := (⟨x, hx⟩ : ↥N)) fun n =>
+    have := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hncN (x := (⟨x, hx⟩ : ↥N)) fun n =>
       Subtype.ext (hc n.1 n.2)
     simpa using congrArg Subtype.val this
   have hC := P7.centralizer_map_eq_bot hK hKT hT.2.1 hcen
@@ -98,15 +102,6 @@ section Alt5
 
 open Equiv Equiv.Perm
 
-theorem alt5_nonabelian : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  have : IsMulCommutative ↥(alternatingGroup (Fin 5)) := ⟨⟨fun a b => hcomm a b⟩⟩
-  have hp := Group.is_simple_iff_prime_card.1
-    (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin] at hp
-  norm_num [Nat.factorial] at hp
-
 theorem commutator_eq_alt5 {R : Subgroup (Perm (Fin 5))} (h : alternatingGroup (Fin 5) ≤ R) :
     ⁅R, R⁆ = alternatingGroup (Fin 5) := by
   apply le_antisymm
@@ -119,7 +114,7 @@ theorem commutator_eq_alt5 {R : Subgroup (Perm (Fin 5))} (h : alternatingGroup (
   · have hperf : ⁅alternatingGroup (Fin 5), alternatingGroup (Fin 5)⁆ = alternatingGroup (Fin 5) :=
       Subgroup.isPerfect_iff.mp
         (CFSG.TwoRankLowerBound.Helpers.perfect_of_nonabelian_simple
-          (↥(alternatingGroup (Fin 5))) alt5_nonabelian)
+          (↥(alternatingGroup (Fin 5))) RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian)
     calc alternatingGroup (Fin 5) = ⁅alternatingGroup (Fin 5), alternatingGroup (Fin 5)⁆ :=
           hperf.symm
       _ ≤ ⁅R, R⁆ := Subgroup.commutator_mono h h
@@ -148,17 +143,8 @@ theorem hX_sl3
     IsPSL.of_mulEquiv e.symm P7.isPSL_sl3_two
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have := E22L2.nParam_le_one_of_psl2_prime (G := G') (p := 7) (Or.inr rfl) le_rfl
-    (statedClassicalModel_psl_two_seven_of_three_two hpsl)
+    (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hpsl)
   exact_mod_cast this
-
-theorem range_inclusion_eq {G : Type*} [Group G] {K Q : Subgroup G} (h : K ≤ Q) :
-    (Subgroup.inclusion h).range = K.subgroupOf Q := by
-  ext x
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact k.2
-  · intro hx
-    exact ⟨⟨x.1, hx⟩, rfl⟩
 
 theorem nParam_le_one_of_levi3
     {H : Type} [Group H] [Finite H] {K T : Subgroup H}
@@ -186,7 +172,7 @@ theorem nParam_le_two_of_levi5 {H : Type} [Group H] [Finite H]
     simp
   let fK : ↥K →* Perm (Fin 5) := ρ.comp (Subgroup.inclusion hKQ)
   have hrange : fK.range = alternatingGroup (Fin 5) := by
-    rw [MonoidHom.range_comp, range_inclusion_eq hKQ, hKsub, commutator_def,
+    rw [MonoidHom.range_comp, Subgroup.inclusion_range hKQ, hKsub, commutator_def,
       Subgroup.map_commutator, ← MonoidHom.range_eq_map]
     exact commutator_eq_alt5 hA
   let f : ↥K →* ↥(alternatingGroup (Fin 5)) :=
@@ -254,7 +240,7 @@ theorem nParam_le_two_of_levi5 {H : Type} [Group H] [Finite H]
     · exact Subgroup.mem_sup_right (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hs)).1
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
     alternatingGroup.isSimpleGroup (by simp)
-  exact nParam_le_of_levi hKn hT hKT alt5_nonabelian f hf hkerf two_pos
+  exact nParam_le_of_levi hKn hT hKT RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian f hf hkerf two_pos
     (fun G' _ _ T' hT' hFT h => hX_alt5 G' T' hT' hFT h)
 
 section Ambient
@@ -274,18 +260,6 @@ theorem typeLevel_of_ambient {Q T : Subgroup G} (hTQ : T ≤ Subgroup.normalizer
   · exact K1.isSylowTwoOf_top_iff.mpr
       ⟨hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTD).symm, hT.2.2⟩
   · rw [← Subgroup.subgroupOf_sup hKD hTD, Subgroup.subgroupOf_self]
-
-theorem isPGroup_ker_comp_equiv {A B C : Type*} [Group A] [Group B] [Group C] (e : A ≃* B)
-    (f : B →* C) (hker : IsPGroup 2 f.ker) : IsPGroup 2 (f.comp e.toMonoidHom).ker := by
-  intro x
-  have hx : f (e x.1) = 1 := MonoidHom.mem_ker.mp x.2
-  obtain ⟨n, hn⟩ := hker ⟨e x.1, MonoidHom.mem_ker.mpr hx⟩
-  refine ⟨n, ?_⟩
-  have h1 : (e x.1) ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have h2 : x.1 ^ 2 ^ n = 1 := by
-    apply e.injective
-    rw [map_pow, h1, map_one]
-  exact Subtype.ext h2
 
 theorem nParam_sup_le_one_of_levi3
     {Q T : Subgroup G} (hTQ : T ≤ Subgroup.normalizer (Q : Set G))
@@ -312,7 +286,7 @@ theorem nParam_sup_le_two_of_levi5 {Q T : Subgroup G}
 theorem nParam_sup_le_one_of_solvable {Q T : Subgroup G}
     (hTQ : T ≤ Subgroup.normalizer (Q : Set G)) (hT : IsPGroup 2 ↥T) (hs : Group.IsSolvable ↥Q) :
     E1.nParam (Q ⊔ T) ≤ ((1 : ℕ) : ℕ∞) :=
-  E1.solvable_nParam_le_one (isSolvable_sup_of_normalizes hT hTQ hs)
+  E1.solvable_nParam_le_one (isSolvable_sup_pGroup hT hTQ hs)
 
 end Ambient
 
@@ -475,7 +449,7 @@ theorem nParam_le_two_of_goodPair
   obtain ⟨e', he'⟩ := exists_equiv_sylow e₀ hSK hU
   have hα : ∀ t ∈ T, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (LocalAnalysis.WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   set 𝒜 : Set (MulAut Γ) := (fun t => autK e' t) '' (T : Set H) with h𝒜
   obtain ⟨g0, g1⟩ := hgood 𝒜 (by rintro _ ⟨t, ht, rfl⟩; exact hα t ht)
   have hmem : ∀ t ∈ T, autK e' t ∈ 𝒜 := fun t ht => ⟨t, ht, rfl⟩
@@ -521,7 +495,7 @@ theorem centralizer_fStar_eq_bot {G : Type} [Group G] [Finite G]
   intro x hx
   have hxF : x ∈ CFSG.generalizedFitting G := CFSG.centralizer_generalizedFitting_le G hx
   have h1 : (⟨x, hxF⟩ : ↥(CFSG.generalizedFitting G)) = 1 :=
-    P7.eq_one_of_commutes hnab fun n => Subtype.ext (by
+    GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hnab fun n => Subtype.ext (by
       have := Subgroup.mem_centralizer_iff.mp hx n.1 n.2
       exact this)
   have : x = 1 := congrArg Subtype.val h1
@@ -611,11 +585,11 @@ theorem isSolvable_of_card_dvd_120 {K : Type} [Group K] [Finite K] (hd : Nat.car
   have key : ∀ n < 60, n ∣ 120 → n ∣ 60 ∨ n = 8 ∨ n = 24 ∨ n = 40 := by decide
   rcases key _ hlt hd with h | h | h | h
   · exact A312J2.isSolvable_of_card_dvd_sixty h hlt
-  · exact A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 3)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 3)
       (b := 0) (by rw [h]; norm_num)
-  · exact A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 3)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 3)
       (b := 1) (by rw [h]; norm_num)
-  · exact A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_five (by norm_num) (a := 3)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_five (by norm_num) (a := 3)
       (b := 1) (by rw [h]; norm_num)
 
 theorem alt5_le_of_not_isSolvable {R : Subgroup (Perm (Fin 5))} (hns : ¬ Group.IsSolvable ↥R) :
@@ -753,7 +727,7 @@ theorem exists_hall_overgroup {Γ : Type} [Group Γ] [Finite Γ] {U Z : Subgroup
     ∃ H : Subgroup Γ, U ≤ H ∧ H ≤ Z ∧ Nat.card H = 2 ^ e * p := by
   have hU' : IsPGroup 2 ↥(U.subgroupOf Z) :=
     hU.of_equiv (Subgroup.subgroupOfEquivOfLe hUZ).symm
-  obtain ⟨H, hUH, hHq, hk2, hkp⟩ := ModH.M24a.exists_hall_two_p hZs (U.subgroupOf Z) hU' p hp
+  obtain ⟨H, hUH, hHq, hk2, hkp⟩ := ModH.M23Excl.exists_hall_two_p' hZs (U.subgroupOf Z) hU' p hp
   have hHZ : H.map Z.subtype ≤ Z := Subgroup.map_subtype_le H
   have hSH : U ≤ H.map Z.subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hUZ]

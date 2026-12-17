@@ -9,6 +9,10 @@ import CFSG.FeitThompson.Local.PLengthOneNormalComplementElementSubgroup
 import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
 public import CFSG.FeitThompson.Local.HighRankCentralTorsionLine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -34,7 +38,7 @@ theorem not_isCyclic_of_three_le_elementaryAbelianPRank [Finite R] (hp : p.Prime
   intro hcyc
   obtain ⟨H, ⟨f⟩⟩ := exists_subgroup_mulEquiv_of_elementaryAbelianPRank (p := p) (X := R) hp.one_lt
   have hcard : Nat.card ↥H = p ^ elementaryAbelianPRank p R := by
-    rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
   have : IsCyclic ↥H := Subgroup.isCyclic_of_le (le_top (a := H))
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥H)
   have hgp : g ^ p = 1 := f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])
@@ -134,14 +138,14 @@ theorem natCard_secondCenterTorsion_eq_sq (hp : p.Prime) (hodd : Odd p) (hRp : I
   have hWN : W ≤ normalizer (E : Set R) := secondCenterTorsion_le_normalizer hodd hZE
   set f := conjOnNormalized E hWN with hf
   have hker : Nat.card ↥f.ker = p := by
-    rw [hf, ker_conjOnNormalized, natCard_subgroupOf_eq_natCard_inf, inf_comm,
+    rw [hf, ker_conjOnNormalized, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_comm,
       inf_centralizer_secondCenterTorsion_eq_centerTorsionBy hp hodd hRp hE hplane hrank, hZcard]
   have heE : ↥E ≃* Multiplicative (Fin 2 → ZMod p) :=
     (nonempty_mulEquiv_pi_of_isElementaryAbelian hp (isElementaryAbelian_iff.2 hE.prop)
       hplane).some.trans (MulEquiv.piMultiplicative fun _ : Fin 2 => ZMod p).symm
   have hrangedvd : Nat.card ↥f.range ∣ p :=
     natCard_range_dvd_of_mulAut_plane (hRp.to_subgroup W) heE f
-  have hmul : Nat.card ↥f.range * Nat.card ↥f.ker = Nat.card ↥W := natCard_range_mul_natCard_ker f
+  have hmul : Nat.card ↥f.range * Nat.card ↥f.ker = Nat.card ↥W := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux f
   have hub : Nat.card ↥W ≤ p ^ 2 := by
     rw [← hmul, hker, pow_two]
     exact Nat.mul_le_mul_right p (Nat.le_of_dvd hp.pos hrangedvd)

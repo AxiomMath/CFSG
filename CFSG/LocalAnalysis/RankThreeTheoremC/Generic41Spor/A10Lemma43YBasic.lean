@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Reduced3
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,24 +40,6 @@ theorem a10y_sylow_pow (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {q : Y} (hq : 
   obtain ⟨k, hk⟩ := S.isPGroup ⟨q, hq⟩
   exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
-omit [Finite Y] in
-theorem a10y_mem_normalizer_of_pow_coprime {H : Subgroup Y} {y : Y} {n : ℕ}
-    (hy : y ^ n = 1) {m : ℕ} (hm : Nat.Coprime m n) (hym : y ^ m ∈ normalizer (H : Set Y)) :
-    y ∈ normalizer (H : Set Y) := by
-  rcases Nat.lt_or_ge 1 n with hn | hn
-  · obtain ⟨k, -, hk⟩ := Nat.exists_mul_mod_eq_one_of_coprime hm hn
-    have h1 : y = (y ^ m) ^ k := by
-      rw [← pow_mul, pow_eq_pow_mod (m * k) hy, hk, pow_one]
-    rw [h1]
-    exact pow_mem hym k
-  · rcases (show n = 0 ∨ n = 1 by omega) with rfl | rfl
-    · have hm1 : m = 1 := by simpa using hm
-      subst hm1
-      simpa using hym
-    · have hy1 : y = 1 := by simpa using hy
-      subst hy1
-      exact one_mem _
-
 theorem a10y_mem_normalizer_of_pElement (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {q : Y}
     (hq : ∃ k : ℕ, q ^ (5 ^ k) = 1) {L : Subgroup Y} (hL : IsComponentOf L ⊤) :
     q ∈ Subgroup.normalizer (L : Set Y) := by
@@ -70,7 +53,7 @@ theorem a10y_mem_normalizer_of_pElement (h : A10YData Y P x t₁ t₂ J₁ J₂ 
     have key : ∀ i j : ℕ, i < j → j < 4 → f i ≠ f j := by
       intro i j hij hj hfij
       apply hyL
-      refine a10y_mem_normalizer_of_pow_coprime hk (m := j - i) ?_ ?_
+      refine case2ab_mem_normalizer_of_pow_coprime hk (m := j - i) ?_ ?_
       · have hcop : Nat.Coprime (j - i) 5 :=
           (Nat.coprime_of_lt_prime (by omega) (by omega) Nat.prime_five).symm
         exact Nat.Coprime.pow_right k hcop
@@ -100,7 +83,7 @@ theorem a10y_V_elem_sup (hPc : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) {E : Sub
     IsElemAbelian 5 (E ⊔ zpowers f) ∧ E ⊔ zpowers f ≤ P ∧
       Nat.card ↥(E ⊔ zpowers f) = Nat.card ↥E * 5 := by
   have hfz : zpowers f ≤ P := zpowers_le.mpr hfP
-  refine ⟨hE.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hf5)
+  refine ⟨hE.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hf5)
     fun a ha b hb => hPc a (hEP ha) b (hfz hb), sup_le hEP hfz, ?_⟩
   exact CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_five E hf5 hfE
     fun e he => hPc e (hEP he) f hfP
@@ -121,7 +104,7 @@ theorem a10y_V (h : A10YData Y P x t₁ t₂ J₁ J₂ F) :
   have hx5 : x ^ 5 = 1 := by
     have := pow_orderOf_eq_one x
     rwa [h.x_ord] at this
-  have hE₁ : IsElemAbelian 5 (zpowers t₁) := CFSG.Open.isElemAbelian_zpowers ht₁5
+  have hE₁ : IsElemAbelian 5 (zpowers t₁) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht₁5
   have hc₁ : Nat.card ↥(zpowers t₁) = 5 := by rw [Nat.card_zpowers, h.t₁_ord]
   have hc₂ : Nat.card ↥(zpowers t₂) = 5 := by rw [Nat.card_zpowers, h.t₂_ord]
   have ht₂E₁ : t₂ ∉ zpowers t₁ := by

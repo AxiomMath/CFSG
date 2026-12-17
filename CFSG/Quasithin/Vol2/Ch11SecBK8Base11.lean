@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base10
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem card_le_two_mul_lin [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K
   have : Finite (MulAut (W6 K)) := MulEquiv.finite_left
   let φ : ↥E →* (K ≃+* K) := semiHom.comp (Subgroup.inclusion hEN)
   have hrange : Nat.card φ.range ≤ 2 := by
-    refine card_le_two_of_isCyclic _ ?_
+    refine card_le_two_of_sq _ ?_
     rintro _ ⟨x, rfl⟩
     rw [← map_pow]
     have : x ^ 2 = 1 := Subtype.ext (by simpa using hE x.1 x.2)

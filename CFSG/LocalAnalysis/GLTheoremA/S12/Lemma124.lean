@@ -6,6 +6,10 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75Z1
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs123
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Lemma124A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -52,17 +56,17 @@ theorem hyper_data (h : Cfg12 G m p B x L D K) {y : G} (hy : y ∈ D) {T : Subgr
   have hDy : D ≤ Subgroup.normalizer ((Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) :=
     (isElemAbelian_le_centralizer h.elem hy).trans Subgroup.le_normalizer
   have hDT₁ : D ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hTD hDy
+    le_normalizer_inf' hTD hDy
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.2 (hDT₁ h.xD)
   have hT₁2 : IsPGroup 2 (T ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) := hT2.to_le inf_le_left
   have hle : (⁅T ⊓ Subgroup.centralizer ({y} : Set G), Subgroup.zpowers x⁆ : Subgroup G) ≤
-      T ⊓ Subgroup.centralizer ({y} : Set G) := commutator_le_left_of_normalizes hxN
+      T ⊓ Subgroup.centralizer ({y} : Set G) := commutator_le_left_of_le_normalizer hxN
   have hDx : D ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := fun d hd => by
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [S3.centralizer_zpowers x]
-    exact Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.elem hd h.xD)
-  refine ⟨hT₁2.to_le hle, hle.trans inf_le_right, le_normalizer_commutator hDT₁ hDx, ?_⟩
+    exact Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.elem hd h.xD)
+  refine ⟨hT₁2.to_le hle, hle.trans inf_le_right, le_normalizer_commutator_of hDT₁ hDx, ?_⟩
   exact (commutator_commutator_eq_of_isPGroup h.prime (isPGroup_zpowers_of_mem h.elem h.xD) hT₁2 h.odd hxN).symm
 
 theorem T_normalizes {y : G} {T : Subgroup G} (hTy : T ≤ Subgroup.centralizer ({y} : Set G)) (_hxy : x ∈ Subgroup.centralizer ({y} : Set G))
@@ -106,7 +110,7 @@ theorem cover_X {X' M A : Subgroup G} (hM : GLAPComponent p X' M) (hAM : A ≤ M
   have hJO : M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_glaPPrimeCoreOf p M)
   have hJX : M ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator Subgroup.le_normalizer hJO
+    le_normalizer_commutator_of Subgroup.le_normalizer hJO
   refine le_antisymm (sup_le hAM ((comm_primeCore_le_core M).trans hOM)) ?_
   exact L62.le_sup_of_perfect_cover (glaPComponent_perfect hM) hAM hcov.symm hOM hJO hJX le_rfl
 
@@ -141,12 +145,12 @@ theorem comm_M_T {M T : Subgroup G} (hKx : K ≤ Subgroup.centralizer ({x} : Set
     normalizer_le_normalizer_glaPPrimeCoreOf p M
   have hMO : M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) := Subgroup.le_normalizer.trans hNO
   have hMX : M ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator Subgroup.le_normalizer hMO
+    le_normalizer_commutator_of Subgroup.le_normalizer hMO
   have hTX : T ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator hTM (hTM.trans hNO)
+    le_normalizer_commutator_of hTM (hTM.trans hNO)
   have hVM : Subgroup.zpowers x ≤ Subgroup.normalizer (M : Set G) := Subgroup.zpowers_le.2 hxM
   have hVX : Subgroup.zpowers x ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator hVM (hVM.trans hNO)
+    le_normalizer_commutator_of hVM (hVM.trans hNO)
   have hKM : K ≤ M := le_sup_left.trans hKX.le
   have hKN : K ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) := hKM.trans hMX
   have hMV : (⁅M, Subgroup.zpowers x⁆ : Subgroup G) ≤ Xc p M := by
@@ -157,9 +161,9 @@ theorem comm_M_T {M T : Subgroup G} (hKx : K ≤ Subgroup.centralizer ({x} : Set
   have h1 : (⁅(⁅Subgroup.zpowers x, M⁆ : Subgroup G), T⁆ : Subgroup G) ≤ Xc p M := by
     rw [Subgroup.commutator_comm (Subgroup.zpowers x) M]
     exact (Subgroup.commutator_mono hMV le_rfl).trans
-      (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ T hTX)
+      (commutator_le_of_normalized _ T hTX)
   have h2 : (⁅(⁅M, T⁆ : Subgroup G), Subgroup.zpowers x⁆ : Subgroup G) ≤ Xc p M :=
-    (Subgroup.commutator_mono (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing M T hTM) le_rfl).trans hMV
+    (Subgroup.commutator_mono (commutator_le_of_normalized M T hTM) le_rfl).trans hMV
   have h3 := three_subgroups_mod hVX hMX hTX h1 h2
   rw [← hTx] at h3
   rwa [Subgroup.commutator_comm]
@@ -173,11 +177,11 @@ theorem cover_cs {M T : Subgroup G} (hT2 : IsPGroup 2 T) (hp : p.Prime) (hDp : I
   have hNO : Subgroup.normalizer (M : Set G) ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) :=
     normalizer_le_normalizer_glaPPrimeCoreOf p M
   have hMX : M ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator Subgroup.le_normalizer (Subgroup.le_normalizer.trans hNO)
+    le_normalizer_commutator_of Subgroup.le_normalizer (Subgroup.le_normalizer.trans hNO)
   have hTX : T ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator hTM (hTM.trans hNO)
+    le_normalizer_commutator_of hTM (hTM.trans hNO)
   have hDX : D ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator hDM (hDM.trans hNO)
+    le_normalizer_commutator_of hDM (hDM.trans hNO)
   have hKM : K ≤ M := le_sup_left.trans hKX.le
   have hKN : K ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) := hKM.trans hMX
   have hXO : Xc p M ≤ GLAPPrimeCoreOf p M := comm_primeCore_le_core M
@@ -264,7 +268,7 @@ theorem cover_cs {M T : Subgroup G} (hT2 : IsPGroup 2 T) (hp : p.Prime) (hDp : I
     rw [Nat.card_congr e]
     exact fun h => hXp (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   obtain ⟨c, hcF, hcD⟩ := CFSG.Semidihedral.Principal.CoprimeFixedPoint.exists_fixed_of_invariant p
-    (isPGroup_of_isElemAbelian hDp) αD F hFinv hFcard
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDp) αD F hFinv hFcard
   obtain ⟨hcX, hcT⟩ := hcF
   have hcD' : ∀ d ∈ D, d * c * d⁻¹ = c := fun d hd => hcD ⟨d, hd⟩
   have hcC : c ∈ Subgroup.centralizer ((T ⊔ D : Subgroup G) : Set G) := by
@@ -300,7 +304,7 @@ theorem F_cover (hp : p.Prime) {X' M A : Subgroup G} (hM : GLAPComponent p X' M)
   have hcov : M = (M ⊓ Subgroup.centralizer (A : Set G)) ⊔ GLAPPrimeCoreOf p M :=
     le_antisymm (calc M = (M ⊓ Subgroup.centralizer (A : Set G)) ⊔ Xc p M := hcs
         _ ≤ _ := sup_le_sup_left hOM _) (sup_le inf_le_left hOle)
-  exact cover_X hM ((layer_le_self p _).trans inf_le_left) (layer_covers hp hM inf_le_left hcov)
+  exact cover_X hM ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans inf_le_left) (layer_covers hp hM inf_le_left hcov)
 
 theorem F_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {M A : Subgroup G}
     (hKM : K ≤ M) (hcov : M = K ⊔ GLAPPrimeCoreOf p M) (hDA : D ≤ A) :
@@ -314,7 +318,7 @@ theorem F_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {M A : Subgr
   have hKlay : GLAPLayer p Y = K := std_layer h hin
   have hYK : Y ≤ Subgroup.normalizer (K : Set G) := by
     rw [← hKlay]
-    exact fun g hg => mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
+    exact fun g hg => Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
   have hMO : M ≤ Subgroup.normalizer (O : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_glaPPrimeCoreOf p M)
   have hKO : K ≤ Subgroup.normalizer (O : Set G) := hKM.trans hMO
@@ -333,14 +337,14 @@ theorem F_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {M A : Subgr
       exact mul_mem (inv_mem (hKY hk)) hg.2
     exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨ho, hoY⟩))
   have hFle : F ≤ K ⊔ Θ :=
-    (layer_le_self p _).trans ((inf_le_inf_left M (Subgroup.centralizer_le (show (D : Set G) ⊆ A from hDA))).trans hMY)
+    (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans ((inf_le_inf_left M (Subgroup.centralizer_le (show (D : Set G) ⊆ A from hDA))).trans hMY)
   have hFY : F ≤ Y := hFle.trans (sup_le hKY inf_le_right)
   have hFN : F ≤ Subgroup.normalizer (K : Set G) := hFY.trans hYK
   have hKpos : 0 < Nat.card K := Nat.card_pos
   have hKFpos : 0 < Nat.card ↥(K ⊓ F) := Nat.card_pos
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hFN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hFN
   have h2 : K.relIndex F * Nat.card ↥(K ⊓ F) = Nat.card F := Subgroup.relIndex_mul_card K F
-  have h3 := card_sup_mul_card_inf_of_le_normalizer hΘK
+  have h3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hΘK
   have h4 : Nat.card ↥(K ⊔ F) ∣ Nat.card ↥(K ⊔ Θ) := Subgroup.card_dvd_of_le (sup_le le_sup_left hFle)
   have e1 : Nat.card ↥(K ⊔ F) = Nat.card K * K.relIndex F := by
     refine Nat.eq_of_mul_eq_mul_right hKFpos ?_
@@ -367,7 +371,7 @@ theorem K_le_of_cover (hp : p.Prime) {X M F : Subgroup G} (hq : CFSG.Open.IsQuas
   have hMO : M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_glaPPrimeCoreOf p M)
   have hMX : M ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) :=
-    le_normalizer_commutator Subgroup.le_normalizer hMO
+    le_normalizer_commutator_of Subgroup.le_normalizer hMO
   have hFN : F ≤ Subgroup.normalizer ((Xc p M : Subgroup G) : Set G) := hFK.trans (hKM.trans hMX)
   have hKFZ : K = F ⊔ (K ⊓ Xc p M) := by
     refine le_antisymm ?_ (sup_le hFK inf_le_left)
@@ -387,7 +391,7 @@ theorem K_le_of_cover (hp : p.Prime) {X M F : Subgroup G} (hq : CFSG.Open.IsQuas
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 hOK
   have hZ : ∀ z ∈ K ⊓ Xc p M, ∀ m ∈ K, z * m = m * z := fun z hz m hm => by
     have hzO : z ∈ GLAPPrimeCoreOf p K :=
-      inf_primeCore_le hp hKM ⟨hz.1, comm_primeCore_le_core M hz.2⟩
+      HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hKM ⟨hz.1, comm_primeCore_le_core M hz.2⟩
     exact (Subgroup.mem_centralizer_iff.1 (hOK' hzO) m hm).symm
   exact (HardMathSupport.Solomon.UniquenessMaximal.eq_of_perfect_sup_central hFK hKFZ hZ
     (glaPComponent_perfect hKc)).ge
@@ -402,13 +406,13 @@ theorem core124 (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) (hnn : NoNbr12
   have hcov : M = K ⊔ GLAPPrimeCoreOf p M := cover_of_centMod h hcom hy hyx hM hMeq hc
   have hKM : K ≤ M := by
     rw [← hMeq]
-    exact le_closureIn_self K _
+    exact T173S.le_closureIn_self K _
   have hBM : B ≤ Subgroup.normalizer (M : Set G) := by
     rw [← hMeq]
     exact ky_norm h hy
   have hxy : x ∈ Subgroup.centralizer ({y} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute h.elem h.xD hy
+    exact RankThreeUC.S15.tiPair_comm h.elem h.xD hy
   have hTM : T ≤ Subgroup.normalizer (M : Set G) :=
     T_normalizes hTy hxy (fun M' hM' => x_norm_comps h hcom hnn hy hyx hM') hTx hM
   have hDM : D ≤ Subgroup.normalizer (M : Set G) := fun d hd => hBM (h.DB hd)
@@ -426,7 +430,7 @@ theorem core124 (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) (hnn : NoNbr12
   have hKF := K_le_of_cover h.prime h.K_qs (std_pcomp' h hcom) hKM hFK hF.symm
   have hFcs : GLAPLayer p (M ⊓ Subgroup.centralizer ((T ⊔ D : Subgroup G) : Set G)) ≤
       Subgroup.centralizer ((T ⊔ D : Subgroup G) : Set G) :=
-    (layer_le_self p _).trans inf_le_right
+    (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans inf_le_right
   have hKT : K ≤ Subgroup.centralizer (T : Set G) :=
     (hKF.trans hFcs).trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (le_sup_left : T ≤ T ⊔ D)))
   exact Subgroup.le_centralizer_iff.1 hKT

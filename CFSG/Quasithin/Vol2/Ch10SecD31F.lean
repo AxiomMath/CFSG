@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD31E
 public import CFSG.Quasithin.Background.E3Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecD
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem card_subgroupOf_eq (H K : Subgroup G) : Nat.card ↥(H.subgroupOf K) = Nat.card ↥(H ⊓ K) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨x.1.1, x.2, x.1.2⟩
-      invFun := fun y => ⟨⟨y.1, y.2.2⟩, y.2.1⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 theorem mem_inf_normalizer_V1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hI16 : ASInputs.AS_I_1_6) (h1029 : Stmt10_2_9) (h : Hyp10 G T L I)
@@ -39,7 +32,7 @@ theorem mem_inf_normalizer_V1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native
     have h1 := Subgroup.card_le_of_le hle
     have hc2' : Nat.card ↥((Subgroup.centralizer (fsuL0 T L : Set G)).subgroupOf
         (fsuUL T L I)) = 2 := hc2
-    rw [← card_subgroupOf_eq (Subgroup.centralizer (fsuL0 T L : Set G)) (fsuUL T L I), hc2']
+    rw [← natCard_subgroupOf_eq_inf (Subgroup.centralizer (fsuL0 T L : Set G)) (fsuUL T L I), hc2']
       at h1
     have h2 := Subgroup.relIndex_mul_card (Subgroup.centralizer ({g} : Set G)) (fsuUL T L I)
     rw [hc16] at h2
@@ -64,7 +57,7 @@ theorem mem_centralizer_V1_of (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native
       have hV12 : fsuUL T L I = ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
         rw [← hL, ← SecA.conjugate_commutator_fsuVM hgM, SecA.conjugate_eq_self_iff.mpr hgV1]
       have hVC : fsuUL T L I ≤ Subgroup.centralizer (L : Set G) :=
-        hV12 ▸ V2_le_centralizer_L h37 h38 h ht htn
+        hV12 ▸ SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn
       obtain ⟨hc16, hc2⟩ := card_V1_eq h37 h38 hI16 h h3 hV1
       obtain ⟨-, hcomm, -⟩ := h3
       have htop : cV1 T L I = ⊤ := by
@@ -116,7 +109,7 @@ theorem mem_centralizer_V (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
   have hg2 := mem_centralizer_V1_of h37 h38 hI16 h1029 h h3 hV1 hidx'
   have hgV2 : ∀ w ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆, w * g = g * w := by
     intro w hw
-    rw [← SecA.conjugate_commutator_fsuVM htM, SecA.mem_conjugate_iff] at hw
+    rw [← SecA.conjugate_commutator_fsuVM htM, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hw
     have h1 := Subgroup.mem_centralizer_iff.mp hg2 _ hw
     have e1 : t * (w * g) * t⁻¹ = t * (g * w) * t⁻¹ := by
       calc t * (w * g) * t⁻¹ = (t * w * t⁻¹) * (t * g * t⁻¹) := by group
@@ -142,7 +135,7 @@ theorem index_fixV_convI {V : Subgroup G} (hV : IsElemAbelian 2 V)
     have hmem : ∀ w : IntMod V hV, w ∈ fixV (Subgroup.zpowers (convI hV g)) ↔
         w.val ∈ Subgroup.centralizer ({(g : G)} : Set G) := by
       intro w
-      rw [mem_fixV_zpowers_iff, Subgroup.mem_centralizer_singleton_iff]
+      rw [mem_fixV_zpowers_iff_apply, Subgroup.mem_centralizer_singleton_iff]
       constructor
       · intro hw
         have h1 : (g : G) * w.val * (g : G)⁻¹ = w.val := by

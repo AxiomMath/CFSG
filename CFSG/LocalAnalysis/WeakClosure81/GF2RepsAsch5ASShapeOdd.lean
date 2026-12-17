@@ -125,7 +125,7 @@ theorem shapeInEAS_u33 : ShapeInEAS 1 (fun X _ => LieModel X .PSU 3 3 1) :=
     (E1.nParam_le_iff Nat.one_pos).mp (by
       exact_mod_cast (nParam_eq_one_of_isPSU33
         (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hP)
-        (quasithinIsSylowTwo_of_isSylowInTop hT) hFT).le)
+        (RonanE114.quasithinIsSylowTwo_of_isSylowIn hT) hFT).le)
 
 section Wreathed
 

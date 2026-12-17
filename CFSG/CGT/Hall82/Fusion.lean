@@ -44,7 +44,7 @@ theorem le_of_forall_map_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fac
     Group.normalizerCondition_of_isNilpotent (G := H)
   have hgrowth : K.subgroupOf H < Subgroup.normalizer (K.subgroupOf H : Set H) :=
     hnc _ hKlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hgrowth
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt hgrowth
   let _ : Group.IsNilpotent H := hHp.isNilpotent
   have hxnormK : ((x : H) : G) ∈ Subgroup.normalizer (K : Set G) := by
     have hxsub : x ∈ (Subgroup.normalizer (K : Set G)).subgroupOf H := by

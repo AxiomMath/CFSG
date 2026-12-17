@@ -260,12 +260,12 @@ variable {X : Type} [Group X]
   ∀ c c' : ↥(alternatingGroup (Fin 7)), (c : Equiv.Perm (Fin 7)).IsThreeCycle →
     (c' : Equiv.Perm (Fin 7)).IsThreeCycle → c * c' = c' * c →
       c' ∈ Subgroup.zpowers c ∨
-        Disjoint (c : Equiv.Perm (Fin 7)).support (c' : Equiv.Perm (Fin 7)).support
+        Disjoint (c : Equiv.Perm (Fin 7)).supportFinset (c' : Equiv.Perm (Fin 7)).supportFinset
 
 @[expose] def A7Fact4 : Prop :=
   ∀ c c' : ↥(alternatingGroup (Fin 7)), (c : Equiv.Perm (Fin 7)).IsThreeCycle →
     (c' : Equiv.Perm (Fin 7)).IsThreeCycle →
-      Disjoint (c : Equiv.Perm (Fin 7)).support (c' : Equiv.Perm (Fin 7)).support →
+      Disjoint (c : Equiv.Perm (Fin 7)).supportFinset (c' : Equiv.Perm (Fin 7)).supportFinset →
         pCoreOf 2 (Subgroup.centralizer ({c} : Set ↥(alternatingGroup (Fin 7)))) ⊔
           pCoreOf 2 (Subgroup.centralizer ({c'} : Set ↥(alternatingGroup (Fin 7)))) = ⊤
 
@@ -371,3 +371,70 @@ theorem map_projQ_tl (h : IvSetting m p M D L) (Y : Subgroup G) :
 end Setting
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.SRInd
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] {W : Subgroup X} {K : Subgroup X} [W.Normal]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.Hyp3Aux.mk_mem_normalizer_bar' {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
+    (QuotientGroup.mk b : X ⧸ W) ∈
+      Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W)) :=
+  K.le_normalizer_map (QuotientGroup.mk' W) (Subgroup.mem_map_of_mem _ hb)
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.SRInd
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] {W : Subgroup X} {K : Subgroup X} [W.Normal]
+
+public theorem toBar_coe (k : ↥K) : ((toBar W K k : ↥(bar W K)) : X ⧸ W) = QuotientGroup.mk (k : X) := rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] {W : Subgroup X} {K : Subgroup X} [W.Normal]
+
+public theorem toBar_surj : Function.Surjective (toBar W K) := by
+  rintro ⟨y, k, hk, rfl⟩
+  exact ⟨⟨k, hk⟩, rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] {W : Subgroup X} {K : Subgroup X} [W.Normal]
+
+public theorem toBar_eq_iff {k k' : ↥K} : toBar W K k = toBar W K k' ↔ (k : X)⁻¹ * k' ∈ W := by
+  rw [← Subtype.coe_inj, toBar_coe, toBar_coe, QuotientGroup.eq]
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksChief
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {W : Subgroup X} {K : Subgroup X} [W.Normal]
+
+omit [Finite X] in
+public theorem toBar_eq_one_iff {W K : Subgroup X} [W.Normal] (k : ↥K) :
+    toBar W K k = 1 ↔ (k : X) ∈ W := by
+  constructor
+  · intro h
+    have h' : ((k : X) : X ⧸ W) = 1 := congrArg Subtype.val h
+    exact (QuotientGroup.eq_one_iff _).1 h'
+  · intro h
+    apply Subtype.ext
+    exact (QuotientGroup.eq_one_iff _).2 h
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksChief

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCASixAux
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCASixConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem s16c13bcA_six_z (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
       l * (z : MulAut (Vtil ⊥ V hV)) := fun l hl => (hzL' l hl z z.2).symm
   have hzW : (J₀ ⊔ J₁).map (z : MulAut (Vtil ⊥ V hV)).toMonoidHom = J₀ ⊔ J₁ := by
     rw [hsup]
-    exact s16c13bcA_wTil_map_eq ⊥ V hV L (s16c13bcA_map_conj_eq_of_commute hzL)
+    exact s16c13bc_wTil_map_eq ⊥ V hV L (compT_map_conj_eq_self hzL)
   refine ⟨z, hz3, hzL, hzW, ?_⟩
   by_contra hcon
   have hfixW : ∀ u ∈ wTil ⊥ V hV L, (z : MulAut (Vtil ⊥ V hV)) u = u := by
@@ -57,11 +58,11 @@ theorem s16c13bcA_six_z (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     refine iSup₂_le fun X hX => ?_
     obtain ⟨g', hg'M, rfl⟩ := hX
     change (wTil ⊥ V hV L).map g'.toMonoidHom ≤ _
-    rw [s16c13bcA_wTil_map_conj ⊥ V hV L g']
+    rw [s16c13bc_wTil_map_conj ⊥ V hV L g']
     rcases hpair g' hg'M with h1 | h1
     · rw [h1]
       exact le_sup_left
-    · rw [h1, ← s16c13bcA_wTil_map_conj ⊥ V hV L g]
+    · rw [h1, ← s16c13bc_wTil_map_conj ⊥ V hV L g]
       exact le_sup_right
   have : Finite ↥Z := Nat.finite_of_card_ne_zero (by rw [hZc]; norm_num)
   have hZz : Subgroup.zpowers (z : MulAut (Vtil ⊥ V hV)) = Z := by

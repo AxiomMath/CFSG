@@ -25,7 +25,7 @@ theorem hasNoFaithfulFF_of_kbar (h56 : AsB56) {H K T : Subgroup G} (hSQ : SQTKGr
   set Γ := ρ.range with hΓ
   set L := (K.subgroupOf H).map ρ with hL
   obtain ⟨e⟩ := LRed5.kbar_equiv_image hK ρ hker
-  have hq' : CFSG.IsQuasisimple ↥L := EmptyFaithfulMultiple.FFL.isQuasisimple_of_mulEquiv e hq
+  have hq' : CFSG.IsQuasisimple ↥L := LocalCores.isQuasisimple_of_mulEquiv e hq
   have hLΓ : L ≤ Γ := Subgroup.map_le_range ρ _
   have hn : (L.subgroupOf Γ).Normal := by
     have hrs : L.subgroupOf Γ = (K.subgroupOf H).map ρ.rangeRestrict := by

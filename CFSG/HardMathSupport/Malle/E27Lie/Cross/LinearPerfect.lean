@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellLinBlock
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.PerfectQuotient
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_perfect_three_dvd_autFix_of_block (h3 : (3 : K) ≠ 0) {y : GL (F
   have hperfBS : ⁅BS, BS⁆ = BS := by
     apply Subgroup.map_injective hinj
     rw [Subgroup.map_commutator, hBS]
-    exact CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect hq.1
+    exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hq.1
   let Q : Subgroup (projectiveSL n K) := BS.map (proj n K)
   have hQperf : ⁅Q, Q⁆ = Q := by rw [← Subgroup.map_commutator, hperfBS]
   have hQfix : Q ≤ Curtis.Coordinator.autFix (conjAut n K y) := by

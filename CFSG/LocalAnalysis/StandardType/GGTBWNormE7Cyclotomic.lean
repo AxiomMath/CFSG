@@ -6,6 +6,8 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusPowerMap
 public import CFSG.LieType.SeitzGeneration.ExcTorusE7Three
 public import CFSG.LieType.SeitzGeneration.ExcTorusE7Six
 public import CFSG.LieType.SeitzGeneration.ExcTorusArith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public noncomputable section
 
@@ -138,7 +140,7 @@ theorem ggTorusWNormSC_recipe_E7_of_powerMap
   let E := (A.comap Λ0).map ε.toMonoidHom
   have hEg : IsElemAbelian p E := TableB.isElemAbelian_map hE _
   have hEgs : ∀ g, (∀ e ∈ E, g * e = e * g) → g ^ p = 1 → g ∈ E :=
-    CFSG.GroupTheory.selfCentralizing_map_mulEquiv ε hEsc
+    selfCent_map_mulEquiv ε hEsc
   obtain ⟨E0, hE0, hEc0, y0, hy0⟩ := hPow
   obtain ⟨hEc, y, hy⟩ := hT.exists_powerMap_of_selfCent hp hE0 hEc0 hy0 hEg hEgs
   let t : MulAut L := Λ0 (ε.symm y)

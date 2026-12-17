@@ -9,11 +9,6 @@ namespace CFSG.StandardType.GGHalf
 
 open CFSG.LieType.Universal.SpecialLinear Matrix
 
-private lemma f4Omega_sq_sq : (f4Omega ^ 2) ^ 2 = f4Omega := by
-  have h4 : f4Omega ^ 4 = f4Omega := by
-    rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_add, f4Omega_pow_three, one_mul, pow_one]
-  rw [← pow_mul, show (2 * 2 : ℕ) = 4 by norm_num, h4]
-
 private lemma trace_low5_adj :
     Matrix.trace ((low5 : Matrix (Fin 3) (Fin 3) F4).adjugate) = f4Omega ^ 2 := by
   rw [← Matrix.SpecialLinearGroup.coe_inv]

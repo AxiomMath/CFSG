@@ -7,6 +7,8 @@ import CFSG.GroupTheory.SubgroupConjBasic
 import CFSG.LocalAnalysis.StronglyEmbedded.GammaOne
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -117,7 +119,7 @@ theorem normalizer_le_of_le_of_isElemAbelian {p : ℕ} (_hp : p ∈ CFSG.Open.un
     have h1 : 1 ≤ CFSG.Open.pRank 3 X :=
       CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (le_refl X) hXab
         (by rw [hX]; norm_num)
-    have hcore := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+    have hcore := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
       (p := 3) (k := 1) (P := E) (Q := X) hXE h1
     simpa [CFSG.Open.rankThreeGamma] using hcore
   exact hNX_le_Γ.trans hΓ
@@ -187,7 +189,7 @@ private lemma pRank_centralizer_pos_of_zpowers {c : Counterexample4 G} (h : Case
       Subgroup.zpowers (a v₁) ⊔ Subgroup.zpowers (a v₂) := by
     rw [Subgroup.subgroupOf_sup (Subgroup.zpowers_le.mpr (a v₁).2)
       (Subgroup.zpowers_le.mpr (a v₂).2),
-      CFSG.GroupTheory.zpowers_coe_subgroupOf, CFSG.GroupTheory.zpowers_coe_subgroupOf]
+      theorem_3_10_zpowers_subgroupOf_eq, theorem_3_10_zpowers_subgroupOf_eq]
   have himg : ((Subgroup.zpowers ((a v₁ : ↥c.L) : G) ⊔
       Subgroup.zpowers ((a v₂ : ↥c.L) : G)).subgroupOf c.L).map
       (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥c.L)) =
@@ -300,16 +302,6 @@ private lemma normalizer_facts_of_map_conj_eq {c : Counterexample4 G} {r : ℕ} 
     rw [Subgroup.map_equiv_normalizer_eq, hXZ] at hcard
     rw [← hcard]
     exact hZ.2
-
-private lemma ofAdd_pow_three {n : ℕ} (v : Fin n → ZMod 3) :
-    (Multiplicative.ofAdd v : Multiplicative (Fin n → ZMod 3)) ^ 3 = 1 := by
-  rw [← ofAdd_nsmul]
-  have hzero : (3 : ℕ) • v = 0 := by
-    funext i
-    rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-    have h3 : (↑(3 : ℕ) : ZMod 3) = 0 := by rfl
-    rw [h3, zero_mul]
-  rw [hzero, ofAdd_zero]
 
 theorem exists_coords_lift {c : Counterexample4 G} (h : Case811Sylow c) {V : Type*}
     [Group V] {c₀ : V →* c.Lbar} (hrange : c₀.range = h.Abar) :

@@ -24,7 +24,7 @@ theorem c2_lorder_of_dict
   obtain ⟨labJ, labK, hJlam, hKlam, hJlab, hKlab, hrow'⟩ := hrow2
   obtain ⟨-, hJtag, hJn, -, -, hrank⟩ := hrow'
   have h5 : 5 ≤ labK.rank := hdRo7CLCoordAux_rank_ge_five hJlam hJn hJtag hrank
-  rcases ggCorank2CDict_of_known hKG hRig G p B Bs x L D J y K hH hrow labJ hJlam hJlab hJtag hJn lab hlab
+  rcases hdRo7CLOKnownAux_assembly hKG hRig G p B Bs x L D J y K hH hrow labJ hJlam hJlab hJtag hJn lab hlab
       hLlab with
     ⟨htag, hn1, hlt⟩ | ⟨htag, hn1, -⟩
   · exact c2_lorder_sp hRig hH n V ι b hp3 hn lab hlab hLlab htag hn1 (by omega)

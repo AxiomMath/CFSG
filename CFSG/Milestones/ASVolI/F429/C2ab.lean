@@ -12,35 +12,6 @@ section Generic
 
 variable {E : Type} [Group E]
 
-theorem burnsideF429_c2ab_of_hom {S T : Subgroup E} {Q : Type*} [Group Q] (π : E →* Q)
-    (hST : S ≤ T) (hker : ∀ r ∈ T, π r = 1 → r ∈ S) (hS1 : ∀ s ∈ S, π s = 1) {t₁ : E}
-    (ht₁T : t₁ ∈ T) (hgen : Subgroup.zpowers (π t₁) = T.map π)
-    (hord : t₁ ^ orderOf (π t₁) = 1) :
-    (∃ t ∈ T, T = Subgroup.zpowers t ⊔ S) ∧ ∃ H : Subgroup E, IsComplementIn H S T := by
-  have hpow : ∀ r ∈ T, ∃ n : ℤ, π t₁ ^ n = π r := fun r hr =>
-    Subgroup.mem_zpowers_iff.mp (by rw [hgen]; exact ⟨r, hr, rfl⟩)
-  have hsplit : ∀ r ∈ T, ∃ n : ℤ, r * t₁ ^ (-n) ∈ S ∧ r = r * t₁ ^ (-n) * t₁ ^ n := by
-    intro r hr
-    obtain ⟨n, hn⟩ := hpow r hr
-    refine ⟨n, hker _ (T.mul_mem hr (T.zpow_mem ht₁T _)) ?_, by group⟩
-    rw [map_mul, map_zpow, ← hn, ← zpow_add, add_neg_cancel, zpow_zero]
-  refine ⟨⟨t₁, ht₁T, le_antisymm ?_ (sup_le (Subgroup.zpowers_le.mpr ht₁T) hST)⟩,
-    ⟨Subgroup.zpowers t₁, hST, Subgroup.zpowers_le.mpr ht₁T, ?_, ?_⟩⟩
-  · intro r hr
-    obtain ⟨n, hnS, hn⟩ := hsplit r hr
-    have h := Subgroup.mul_mem_sup hnS (Subgroup.zpow_mem_zpowers t₁ n)
-    rw [← hn, sup_comm] at h
-    exact h
-  · rw [eq_bot_iff]
-    rintro x ⟨hxS, hxH⟩
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxH
-    have h1 : π t₁ ^ n = 1 := by rw [← map_zpow]; exact hS1 _ hxS
-    obtain ⟨c, rfl⟩ := orderOf_dvd_iff_zpow_eq_one.mpr h1
-    rw [Subgroup.mem_bot, zpow_mul, zpow_natCast, hord, one_zpow]
-  · intro g hg
-    obtain ⟨n, hnS, hn⟩ := hsplit g hg
-    exact ⟨g * t₁ ^ (-n), hnS, t₁ ^ n, Subgroup.zpow_mem_zpowers t₁ n, hn.symm⟩
-
 end Generic
 
 section L3
@@ -128,15 +99,6 @@ open Matrix CFSG.ComponentClassification.UnbalancedCatalog.SpChain CFSG.Quasithi
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-theorem burnsideF429_frobAut_pow_dSp (j : ℕ) (s t : Fˣ) :
-    (frobAut F ^ j) (dSp s t) = dSp (s ^ 2 ^ j) (t ^ 2 ^ j) := by
-  apply mat_ext
-  rw [mat_frobAut_pow]
-  show (dSpMat s t).map (fun x => x ^ 2 ^ j) = dSpMat (s ^ 2 ^ j) (t ^ 2 ^ j)
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [dSpMat, Units.val_pow_eq_pow_val, inv_pow]
-
 theorem burnsideF429_conj_dSp_frob_pow (s t : Fˣ) (k m : ℕ) :
     ∃ s' t' : Fˣ, (MulAut.conj (dSp s t) * frobAut F ^ k) ^ m =
       MulAut.conj (dSp s' t') * frobAut F ^ (k * m) := by
@@ -145,7 +107,7 @@ theorem burnsideF429_conj_dSp_frob_pow (s t : Fˣ) (k m : ℕ) :
   | succ m ih =>
     obtain ⟨s', t', h⟩ := ih
     refine ⟨s' * s ^ 2 ^ (k * m), t' * t ^ 2 ^ (k * m), ?_⟩
-    rw [pow_succ, h, burnsideF429_conj_mul_conj, burnsideF429_frobAut_pow_dSp, dSp_mul, ← pow_add,
+    rw [pow_succ, h, burnsideF429_conj_mul_conj, F112R.St84.Sp44.frobAut_pow_dSp, dSp_mul, ← pow_add,
       mul_add, mul_one]
 
 omit [Finite F] in

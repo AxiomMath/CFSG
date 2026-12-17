@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCor48
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Cent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -71,10 +73,10 @@ theorem foote_lemma_4_9_core (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     rwa [inf_comm] at h1
   have hQC : Q ≤ coreActionKernel M := hQ.le.trans inf_le_left
   have hFp : IsPGroup 2 F := IsPGroup.of_card (n := 3) (by rw [hF8]; norm_num)
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hQ hF hFp
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQ hF hFp
   have hFQ : ∃ F' : Subgroup G, F' ≤ Q ∧ (∀ x ∈ F', x ^ 2 = 1) ∧ Nat.card F' = 8 :=
     ⟨conjugate F k, conjugate_le_of_forall hk, sq_eq_one_of_mem_conjugate hF2 k,
-      by rw [card_conjugate_eq_card, hF8]⟩
+      by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF8]⟩
   have hBnot : ¬ footeB L t ≤ normalizer (M : Set G) := by
     intro hle
     apply hCt
@@ -119,7 +121,7 @@ theorem foote_lemma_4_9_gamma
         refine isKleinFour_of_card_eq_four ?_ ?_
         · rw [card_map_of_injective B.subtype_injective, hV.card_four]
         · rintro _ ⟨v, hv, rfl⟩
-          rw [← map_pow, sq_eq_one_of_isKleinFour hV hv, map_one]
+          rw [← map_pow, kleinFour_sq hV hv, map_one]
       have hNX := foote_cor_4_8_iv h h47 hST hM (hXQ.trans hQC) hVG
         (map_mono (hVE.trans hEX))
       intro b hb

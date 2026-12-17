@@ -511,3 +511,13 @@ theorem Lbl.comb_lemma75 {n : ℕ} [NeZero n] (l : Lbl n) (hl : ¬ l.IsZero) {d 
     linarith
 
 end CFSG.HardMathSupport.U4FF
+
+end
+
+namespace CFSG.HardMathSupport.U4FF.Lbl
+
+public lemma locM_eq_one_iff (x y z : Bool) :
+    locM x y z = 1 ↔ x = false ∧ y = false ∧ z = false := by
+  cases x <;> cases y <;> cases z <;> decide
+
+end CFSG.HardMathSupport.U4FF.Lbl

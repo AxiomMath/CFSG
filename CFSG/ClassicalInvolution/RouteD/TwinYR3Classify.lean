@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpOrthStd
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -121,12 +122,6 @@ theorem card_frame_eq_zero_of_finrank_lt (h : Module.finrank K V < 4) :
   rw [Frame.finrank_span] at h1
   omega
 
-omit [Finite K] in
-theorem ringChar_ne_two_of_two_ne_zero (h2 : (2 : K) ≠ 0) : ringChar K ≠ 2 := fun h => by
-  have := ringChar.Nat.cast_ringChar (R := K)
-  rw [h] at this
-  exact h2 (by exact_mod_cast this)
-
 theorem card_frame_regular_plus (hQ : (polarBilin Q).Nondegenerate) {j : ℕ}
     (hdim : Module.finrank K V = 2 * (j + 2)) (h : IsPlusType Q) :
     Nat.card (OFrame Q) = framesPlus (Nat.card K) j := by
@@ -150,7 +145,7 @@ theorem card_frame_regular_odd (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).No
     {j : ℕ} (hdim : Module.finrank K V = 2 * (j + 2) + 1) :
     Nat.card (OFrame Q) = framesOdd (Nat.card K) j := by
   have h2 : (2 : K) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
-  obtain ⟨d, hd, ⟨e⟩⟩ := exists_smul_isometry_quadOdd (ringChar_ne_two_of_two_ne_zero h2) Q hQ
+  obtain ⟨d, hd, ⟨e⟩⟩ := exists_smul_isometry_quadOdd (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) Q hQ
     (n := j + 1 + 1) (by omega)
   rw [← card_frame_smul hd, card_frame_of_isometry e]
   exact card_frame_odd K h2 j

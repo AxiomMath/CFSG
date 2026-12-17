@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBE111Sec
 public import CFSG.Quasithin.Background.E1Param
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem inEFor_of_reduced_simple {G : Type} [Group G] [Finite G] {n : ℕ} (hn :
   have hXq : IsSimpleGroup (↥X ⧸ (⊥ : Subgroup ↥X)) :=
     (MulEquiv.isSimpleGroup_congr QuotientGroup.quotientBot).mpr hXs
   have hP0 := hsec X ⊥ (Subgroup.Normal.isSubnormal hXn) hXq
-    (nonabelian_of_mulEquiv QuotientGroup.quotientBot hnab)
+    (exists_noncomm_of_mulEquiv QuotientGroup.quotientBot hnab)
   have hPX : E111Prop n ↥X := isoInv_e111Prop n _ _ QuotientGroup.quotientBot.symm hP0
   have hle := hPX inferInstance B hB2 hBI
   have heq : E1.nParam (⊤ : Subgroup G) = E1.nParam φ.range := by

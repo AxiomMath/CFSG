@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMRelativeMinimalFrattini
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,11 +10,6 @@ namespace CFSG.RankThree.PartOne
 
 open Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.GroupTheory
 open scoped commutatorElement
-
-theorem mulAut_conj_apply_automorphism {J : Type*} [Group J] (σ : MulAut J) (x : J) :
-    MulAut.conj (σ x) = σ * MulAut.conj x * σ⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem exists_invariant_two_commutator_of_inner_action {J B : Type*} [Group J] [Finite J]
     [Group B] [Finite B] [MulDistribMulAction B J] (h2B : ¬ 2 ∣ Nat.card B)
@@ -33,7 +30,7 @@ theorem exists_invariant_two_commutator_of_inner_action {J B : Type*} [Group J] 
     intro b x hx
     have hx' : c x ∈ Q := hx
     show c (b • x) ∈ Q
-    have e : c (b • x) = ρ b * c x * (ρ b)⁻¹ := mulAut_conj_apply_automorphism (ρ b) x
+    have e : c (b • x) = ρ b * c x * (ρ b)⁻¹ := conj_apply_eq (ρ b) x
     rw [e]
     exact hρQ b _ hx'
   set F := actionCommutator B QJ with hF
@@ -107,7 +104,7 @@ theorem exists_invariant_two_commutator_of_inner_action {J B : Type*} [Group J] 
     refine ⟨x * (b • x⁻¹), ?_, ?_⟩
     · have h1 := gen_mem_actionCommutator (A := B) (QJ.inv_mem hx) b
       simpa using h1
-    · have e : c (b • x⁻¹) = ρ b * c x⁻¹ * (ρ b)⁻¹ := mulAut_conj_apply_automorphism (ρ b) x⁻¹
+    · have e : c (b • x⁻¹) = ρ b * c x⁻¹ * (ρ b)⁻¹ := conj_apply_eq (ρ b) x⁻¹
       rw [map_mul, e, map_inv, commutatorElement_def]
       group
   have hfs : Function.Surjective f := by
@@ -126,7 +123,7 @@ theorem exists_invariant_two_commutator_of_inner_action {J B : Type*} [Group J] 
   rintro σ hσ _ ⟨b, rfl⟩
   obtain ⟨x, hx, rfl⟩ := hQPj σ hσ
   have h1 : ρ b * c x * (ρ b)⁻¹ = c x := by
-    have e : c (b • x) = ρ b * c x * (ρ b)⁻¹ := mulAut_conj_apply_automorphism (ρ b) x
+    have e : c (b • x) = ρ b * c x * (ρ b)⁻¹ := conj_apply_eq (ρ b) x
     rw [← e, hfix b x hx]
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact (mul_inv_eq_iff_eq_mul.mp h1).symm

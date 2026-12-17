@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -46,20 +47,9 @@ theorem cycleType_c72 : c72.cycleType = {3, 3} := by
   rw [c72, Equiv.Perm.Disjoint.cycleType_mul disjoint_c71_c74, c71_isThreeCycle, c74_isThreeCycle]
   rfl
 
-theorem cycleType_of_orderOf_three {σ : Perm (Fin 7)} (h : orderOf σ = 3) :
-    σ.cycleType = {3} ∨ σ.cycleType = {3, 3} := by
-  obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (h ▸ Nat.prime_three)
-  rw [h] at hn
-  have hsum := Equiv.Perm.sum_cycleType_le σ
-  rw [hn, Multiset.sum_replicate, Fintype.card_fin, smul_eq_mul] at hsum
-  have hn1 : n ≤ 1 := by omega
-  interval_cases n
-  · left; rw [hn]; rfl
-  · right; rw [hn]; rfl
-
 theorem isConj_c71_or_c72 {σ : Perm (Fin 7)} (h : orderOf σ = 3) :
     IsConj c71 σ ∨ IsConj c72 σ := by
-  rcases cycleType_of_orderOf_three h with h1 | h1
+  rcases cycleType_of_orderOf_eq_three h with h1 | h1
   · left
     rw [Equiv.Perm.isConj_iff_cycleType_eq, h1]
     exact c71_isThreeCycle
@@ -194,13 +184,5 @@ theorem eq_one_of_fix_kerSet (π τ : Perm (Fin 7))
     simpa [Equiv.Perm.mul_apply, mul_inv_rev] using this
   calc τ = π * (π⁻¹ * τ * π) * π⁻¹ := by group
     _ = 1 := by rw [h1]; group
-
-theorem orderOf_dvd_420 (σ : Perm (Fin 7)) : orderOf σ ∣ 420 := by
-  rw [← Equiv.Perm.lcm_cycleType]
-  refine Multiset.lcm_dvd.mpr fun n hn => ?_
-  have h2 := Equiv.Perm.two_le_of_mem_cycleType hn
-  have h7 : n ≤ 7 := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
-    ((Finset.card_le_univ _).trans (by simp))
-  interval_cases n <;> norm_num
 
 end CFSG.Quasithin.H.A7F

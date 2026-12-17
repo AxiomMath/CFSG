@@ -77,7 +77,7 @@ theorem pump_false [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
   obtain ⟨b, hbD, hbord, hbz⟩ := hcfg.exists_involution_ne
   have hbcore := (Subgroup.mem_inf.mp (hcfg.D_le hbD)).2
   have hZK : center K₀ = pPrimeCore 2 K₀ := center_eq_pPrimeCore_of_isSimpleGroup hK₀q hcfg.simple
-  have hKK : ⁅K₀, K₀⁆ = K₀ := LocalAnalysis.ComponentInitial.commutator_self_of_isQuasisimple
+  have hKK : ⁅K₀, K₀⁆ = K₀ := StandardType.commutator_self_eq_of_isQuasisimple
     ((AssemblyBPredicates.isQuasisimple_iff_native _).2 hK₀q)
   have hbK : ∀ k ∈ K₀, k * b = b * k :=
     commute_of_commutator_mem_center_self hKK (fun k hk => by rw [hZK]; exact hbcore.2 k hk)
@@ -211,7 +211,7 @@ theorem orth_config_false [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
   · exact ext_false Q Z hYK hsol hMeig hFeig hMF horth hYF hYM hM0 hL
   · obtain ⟨hM4, hrange⟩ := eq_commutator_of_three hodd hq3 (Q.comp M.subtype) hQM h3 h4 hρc
     exact pump_false hℓ hℓ2 he hK hq3 hd hQ Z hcfg hK₀q
-      (LocalAnalysis.ComponentInitial.commutator_self_of_isQuasisimple hYm.2.2) hYK hs1 hMeig
+      (StandardType.commutator_self_eq_of_isQuasisimple hYm.2.2) hYK hs1 hMeig
       hFeig hMF horth hMnd hFnd hYF ρ hρ hrange hM4 hF4
 
 end CFSG.ComponentClassification.CatLeafProof.EndOddO

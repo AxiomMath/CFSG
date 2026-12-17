@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S9.Extraction.Basic
 public import CFSG.Dihedral.OriginalSylowControl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Dihedral.OriginalSylowControl
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -10,18 +13,6 @@ namespace CFSG.RankThree.PartOne.Extract
 open Subgroup CFSG CFSG.DihedralBlueprint
 
 variable {H : Type} [Group H] [Finite H]
-
-theorem isSylowOf_of_isSylowIn {q : ℕ} [Fact q.Prime] {Q F : Subgroup H} (h : IsSylowIn q Q F) :
-    IsSylowOf q Q F := by
-  obtain ⟨Q', hQ'⟩ := (isSylowIn_iff_exists_sylow q Q F).mp h
-  refine ⟨h.1, h.2.1, ?_⟩
-  have hsub : Q.subgroupOf F = (Q' : Subgroup F) := by
-    rw [← hQ']
-    exact comap_map_eq_self_of_injective F.subtype_injective _
-  have : Q.relIndex F = (Q' : Subgroup F).index := by
-    rw [Subgroup.relIndex, hsub]
-  rw [this]
-  exact Sylow.not_dvd_index Q'
 
 theorem exists_invariant_sylow {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
     (hq2 : q ≠ 2) (hqp : q ≠ p) (A : Subgroup H) (hA : IsPGroup p A) :
@@ -37,7 +28,7 @@ theorem exists_invariant_sylow {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : 
   set F := Oq.comap π with hF
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective J
   have hFn : F.Normal := (inferInstance : Oq.Normal).comap π
-  have hFcard : Nat.card F = Nat.card J * Nat.card Oq := card_comap_mk' J Oq
+  have hFcard : Nat.card F = Nat.card J * Nat.card Oq := HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk J Oq
   obtain ⟨a, ha⟩ := (pCore_isPGroup : IsPGroup 2 J).exists_card_eq
   obtain ⟨c, hc⟩ := (pCore_isPGroup : IsPGroup q Oq).exists_card_eq
   have hpF : Nat.Coprime p (Nat.card F) := by
@@ -56,9 +47,9 @@ theorem exists_invariant_sylow {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : 
     rw [h1, Sylow.card_eq_multiplicity Q', hFcard, ha, hc]
     congr 1
     rw [Nat.factorization_mul (pow_ne_zero a two_ne_zero) (pow_ne_zero c hq.ne_zero),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.Prime.factorization_pow hq, Finsupp.single_apply, Finsupp.single_apply]
-    simp [Ne.symm hq2]
+    simp [hq2]
   have hJ2 : IsPGroup 2 J := pCore_isPGroup
   have hdisj : Disjoint J Q := IsPGroup.disjoint_of_ne 2 q (Ne.symm hq2) J Q hJ2 hQp
   have hkerQ : (π.comp Q.subtype).ker = ⊥ := by

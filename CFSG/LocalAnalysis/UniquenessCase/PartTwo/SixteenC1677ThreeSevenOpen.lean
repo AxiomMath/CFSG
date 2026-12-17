@@ -17,14 +17,14 @@ theorem s168e3_mem_sig_seven_of_elem {D : Data G} {V₀ V L : Subgroup G}
     (hsym : SymSumOfConj (Mbar D.M V₀ V hV) (⊤ : Subgroup (Vtil V₀ V hV)) r 3) : 7 ∈ D.sig := by
   by_contra h7
   obtain ⟨Δ, σ, hctx⟩ := s16e_d3_exists_ctx D hV c.setting hs hr hr5 hE
-    (by rw [s16c1610_dParam_seven]; exact hsym)
+    (by rw [s16n9b_dParam_seven]; exact hsym)
   have h3 : 3 ∈ D.sig := by
     obtain ⟨q, hq⟩ := c.std.hSg.nonempty
     rcases s168e3_seven_eq_of_mem_sig c hctx hq with rfl | rfl
     · exact hq
     · exact absurd hq h7
   have hH : Hyp125 D V₀ V := c.setting.hyp16.hyp125
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D c.std.hSg (c.std.h1219 V₀ V hH) h3
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D c.std.hSg (c.std.h1219 V₀ V hH) h3
   have hmGT : MBarGT D.M V₀ V (D.k + 1) := by
     rw [Hyp125.mBarGT_iff_lt_mBar hH (D.k + 1), hk]
     exact s168e3_seven_two_lt_mParam hctx

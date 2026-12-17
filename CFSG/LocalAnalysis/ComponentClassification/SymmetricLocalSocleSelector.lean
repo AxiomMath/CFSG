@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalStandardI
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSmallStandardSource
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,41 +15,6 @@ open Equiv Subgroup CFSG.Assembly.LowTwoRank
 section Transport
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem isComponentOf_map_of_injective (f : A →* B) (hf : Function.Injective f)
-    {K H : Subgroup A} (hK : CFSG.Assembly.IsComponentOf K H) :
-    CFSG.Assembly.IsComponentOf (K.map f) (H.map f) := by
-  obtain ⟨hKH, hs, hq⟩ := hK
-  refine ⟨Subgroup.map_mono hKH, ?_, ?_⟩
-  · exact (AssemblyBPredicates.isSubnormal_iff_open _ _).2
-      (Components.chain_map f ((AssemblyBPredicates.isSubnormal_iff_open K H).1 hs))
-  · rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
-    exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr (K.equivMapOfInjective f hf)).1 hq
-
-theorem map_centralizer_singleton_of_injective (f : A →* B) (hf : Function.Injective f) (a : A) :
-    (centralizer ({a} : Set A)).map f = f.range ⊓ centralizer ({f a} : Set B) := by
-  ext y
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-    exact (mem_centralizer_singleton_iff.mp hc).map f
-  · rintro ⟨⟨c, rfl⟩, h⟩
-    refine ⟨c, mem_centralizer_singleton_iff.mpr (hf ?_), rfl⟩
-    rw [map_mul, map_mul]
-    exact mem_centralizer_singleton_iff.mp h
-
-theorem map_centralizer_of_injective (f : A →* B) (hf : Function.Injective f) (L : Subgroup A) :
-    (centralizer (L : Set A)).map f = f.range ⊓ centralizer ((L.map f : Subgroup B) : Set B) := by
-  ext y
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨l, hl, rfl⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.mp hc l hl]
-  · rintro ⟨⟨c, rfl⟩, h⟩
-    refine ⟨c, mem_centralizer_iff.mpr fun l hl => hf ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact mem_centralizer_iff.mp h (f l) ⟨l, hl, rfl⟩
 
 end Transport
 
@@ -127,9 +93,9 @@ theorem socle_selector_permutation_data {A : Type*} [Group A] [Finite A] {W : Su
   have hσ : orderOf (β a) = 2 := by rw [orderOf_injective β hinj a]; exact ha
   have hL' : CFSG.Assembly.IsComponentOf (L.map β)
       (β.range ⊓ centralizer ({β a} : Set (Perm (Fin n)))) := by
-    rw [← map_centralizer_singleton_of_injective β hinj a]
-    exact isComponentOf_map_of_injective β hinj hL
-  have hCL := map_centralizer_of_injective β hinj L
+    rw [← map_centralizer_single β hinj a]
+    exact StandardType.E6ThreeModel.isComponentOf_map_of_injective β hinj hL
+  have hCL := map_centralizer_of_injective_range β hinj L
   obtain ⟨-, heven, hodd, -, -⟩ := hstd
   have heven' : Even (Nat.card ↥(β.range ⊓
       centralizer ((L.map β : Subgroup (Perm (Fin n))) : Set (Perm (Fin n))))) := by

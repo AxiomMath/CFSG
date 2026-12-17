@@ -37,7 +37,7 @@ theorem co3M1_comps : CompsSatisfy co3M1 fun Y _ => Nat.card (Y ⧸ center Y) �
   right
   show Nat.card (↥co3L1 ⧸ center ↥co3L1) = 95040
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (center co3L1)
-  rw [co3L1_center, Subgroup.card_bot, mul_one, Nat.card_congr eL.toEquiv, m12_card] at h
+  rw [co3L1_center, Subgroup.card_bot, mul_one, Nat.card_congr eL.toEquiv, CFSG.Sporadic.Mathieu.card_M12] at h
   rw [co3L1_center]
   exact h.symm
 

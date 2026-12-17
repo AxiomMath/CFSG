@@ -31,7 +31,7 @@ theorem index_fixV_zpowers_le_four {A : Subgroup (MulAut V)} {a : MulAut V} (ha 
   have := card_le_four_mul_fixed_of_mem ha h
   have e : {v : V | ∀ b ∈ Subgroup.zpowers a, b v = v} = {v : V | a v = v} := by
     ext v
-    exact mem_fixV_zpowers
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp
   rwa [e]
 
 theorem orderOf_two_le_four_of_conj_pair (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)}
@@ -40,7 +40,7 @@ theorem orderOf_two_le_four_of_conj_pair (hV : ∀ v : V, v ^ 2 = 1) {A : Subgro
     orderOf (2 : ZMod p) ≤ 4 := by
   have hP := CFSG.HardMathSupport.RichardWeiss.Proving.two_pow_orderOf_two_le_index_fixV_mul_index_fixV
     hV a (g * a * g⁻¹) hp2 hab
-  rw [index_fixV_conj] at hP
+  rw [HatM22.index_fixV_conj] at hP
   have h4 := index_fixV_zpowers_le_four ha h
   have h16 : 2 ^ orderOf (2 : ZMod p) ≤ 16 :=
     hP.trans (by calc _ ≤ 4 * 4 := Nat.mul_le_mul h4 h4

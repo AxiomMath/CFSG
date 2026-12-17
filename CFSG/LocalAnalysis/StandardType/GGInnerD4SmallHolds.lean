@@ -32,7 +32,7 @@ theorem ggInnerOnD4Small_holds :
     (S2MathAs51600SmallCompose.smallVacuity_of_composition smallComposition_holds
       smallTableInput_holds smallInnerActorsInput_holds suzukiOrderInput_holds
       derivedOrderInput_holds d4OrderLowerInput_holds ggLabelRigidInput_holds
-      S2MathAs51600.centralFixedComponentTransfer_holds)
+      CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_of_normal)
 
 end CFSG.StandardType.GGInnerD4SmallParts
 

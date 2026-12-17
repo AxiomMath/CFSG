@@ -13,11 +13,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA
 open CFSG.Monster.B.E6.StdF4 CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Std
   CFSG.LieType.Chevalley.C2E6Std.FieldExtension CFSG.LieType.Chevalley.CosetBuilding
 
-theorem chamberRoot_mem_rootClass
-    (x : C2E6Std.stdChamber) : chamberRoot x ∈ rootClass := by
-  induction x using QuotientGroup.induction_on with
-  | H g => exact (mem_rootClass_iff _).2 ⟨g, (chamberRoot_mk g).symm⟩
-
 theorem chamberRoot_eq_or_commute
     {x y : C2E6Std.stdChamber} {i : Fin 4}
     (h : stdDistance x y = ncs.simple i) :
@@ -48,7 +43,7 @@ theorem induce_neighborSet_connected
   obtain ⟨M, -⟩ := exists_rootModel w
   set H := cgraph.induce (cgraph.neighborSet w)
   let pt : C2E6Std.stdChamber → cgraph.neighborSet w := fun x =>
-    M.iv.symm ⟨chamberRoot x, chamberRoot_mem_rootClass x⟩
+    M.iv.symm ⟨chamberRoot x, E6.StdF4.chamberRoot_mem_rootClass x⟩
   have hpt : ∀ x, (M.iv (pt x) : stdGroup) = chamberRoot x := fun x => by
     simp only [pt, Equiv.apply_symm_apply]
   have step : ∀ {x y : C2E6Std.stdChamber} {i : Fin 4}, stdDistance x y = ncs.simple i →

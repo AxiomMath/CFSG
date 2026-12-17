@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,20 +16,10 @@ variable {G : Type*} [Group G]
   (Subgroup.centralizer ({x} : Set G) : Set G) ∪ (fixedSubgroup β : Set G) ∪
     (fixedSubgroup (MulAut.conj x * β) : Set G) ∪ (fixedSubgroup ((MulAut.conj x)⁻¹ * β) : Set G)
 
-theorem mem_centralizer_iff_conj {x g : G} :
-    g ∈ Subgroup.centralizer ({x} : Set G) ↔ MulAut.conj x g = g := by
-  rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-
 theorem centralizer_eq_fixedSubgroup (x : G) :
     (Subgroup.centralizer ({x} : Set G) : Set G) = (fixedSubgroup (MulAut.conj x) : Set G) := by
   ext g
-  exact mem_centralizer_iff_conj
+  exact EvenSporadicStandard.TwoHS.GH312.mem_centralizer_singleton_iff_conj
 
 theorem quadSet_subset_fixUnion {E : Subgroup (MulAut G)} {x : G} {β : MulAut G}
     (hx : MulAut.conj x ∈ E) (hβ : β ∈ E) (hx1 : MulAut.conj x ≠ 1) (hβ1 : β ≠ 1)
@@ -40,33 +32,24 @@ theorem quadSet_subset_fixUnion {E : Subgroup (MulAut G)} {x : G} {β : MulAut G
   · exact fixedSubgroup_subset_fixUnion (E.mul_mem hx hβ) hxβ hg
   · exact fixedSubgroup_subset_fixUnion (E.mul_mem (E.inv_mem hx) hβ) hxβ' hg
 
-theorem mem_fixedSubgroup_conj (ψ α : MulAut G) {g : G} (hg : α g = g) :
-    (ψ * α * ψ⁻¹) (ψ g) = ψ g := by
-  simp only [MulAut.mul_apply, MulAut.inv_apply_self, hg]
-
-theorem conj_mulAut_conj (ψ : MulAut G) (x : G) :
-    ψ * MulAut.conj x * ψ⁻¹ = MulAut.conj (ψ x) := by
-  ext g
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem image_quadSet_subset (ψ : MulAut G) (x : G) (β : MulAut G) :
     ψ '' quadSet x β ⊆ quadSet (ψ x) (ψ * β * ψ⁻¹) := by
   have key : ∀ α : MulAut G, ∀ g, α g = g →
-      (ψ * α * ψ⁻¹) (ψ g) = ψ g := fun α g hg => mem_fixedSubgroup_conj ψ α hg
+      (ψ * α * ψ⁻¹) (ψ g) = ψ g := fun α g hg => conj_fixed ψ α hg
   rintro _ ⟨g, (((hg | hg) | hg) | hg), rfl⟩
   · refine Or.inl (Or.inl (Or.inl ?_))
-    rw [SetLike.mem_coe, mem_centralizer_iff_conj] at hg ⊢
+    rw [SetLike.mem_coe, EvenSporadicStandard.TwoHS.GH312.mem_centralizer_singleton_iff_conj] at hg ⊢
     have := key _ g hg
-    rwa [conj_mulAut_conj] at this
+    rwa [Fischer.mul_conj_mul_inv] at this
   · exact Or.inl (Or.inl (Or.inr (key β g hg)))
   · refine Or.inl (Or.inr ?_)
     have := key _ g hg
     rwa [show ψ * (MulAut.conj x * β) * ψ⁻¹ = (ψ * MulAut.conj x * ψ⁻¹) * (ψ * β * ψ⁻¹) by group,
-      conj_mulAut_conj] at this
+      Fischer.mul_conj_mul_inv] at this
   · refine Or.inr ?_
     have := key _ g hg
     rwa [show ψ * ((MulAut.conj x)⁻¹ * β) * ψ⁻¹ =
-        (ψ * MulAut.conj x * ψ⁻¹)⁻¹ * (ψ * β * ψ⁻¹) by group, conj_mulAut_conj] at this
+        (ψ * MulAut.conj x * ψ⁻¹)⁻¹ * (ψ * β * ψ⁻¹) by group, Fischer.mul_conj_mul_inv] at this
 
 theorem closure_quadSet_eq_top_of_conj (ψ : MulAut G) {x : G} {β : MulAut G}
     (h : Subgroup.closure (quadSet (ψ x) (ψ * β * ψ⁻¹)) = ⊤) :

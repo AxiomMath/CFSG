@@ -4,7 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExactGenLift
 public import CFSG.LocalAnalysis.ComponentClassification.ExactGenAut
 public import CFSG.LocalAnalysis.ComponentClassification.ExactGenPSp45Equiv
 public import CFSG.LocalAnalysis.ComponentClassification.ExactGenPSp45Out
-public import Certificates.Certificate34003
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.ExactGen.PSp45
+public import CFSG.LocalAnalysis.ComponentClassification.ExactGenPSp45Inputs
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem exactCore_PSp45 (S : Type) [Group S] [Finite S] (h : Blueprint.LieModel S .PSp 2 5 1) :
     ExactCore S := by
-  have hc : ExactFin.psp45FCCheck () = true := Certificates.certificate34003
+  have hc : ExactFin.psp45FCCheck () = true := CertificateChecks.KernelEG.PSp45.check
   simp only [ExactFin.psp45FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨⟨hok, hk2⟩, h0⟩, h1⟩, hordP⟩, hordN⟩ := hc
   obtain ⟨hP, hN, -, -, -, hcP, -⟩ :=
@@ -59,6 +61,6 @@ theorem exactCore_PSp45 (S : Type) [Group S] [Finite S] (h : Blueprint.LieModel 
     rw [hordP, hordN]
     decide +kernel
   exact ExactFin.coreStmt_of_model 156 (ExactFin.psp45FC ()) hok e'
-    (ExactFin.commutator_eq_top_of_simple_card hnp) hout hk
+    (commutator_eq_top_of_simple_card hnp) hout hk
 
 end CFSG.ComponentClassification.SolMax.SwapP2

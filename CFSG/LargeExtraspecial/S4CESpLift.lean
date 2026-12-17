@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S4CESp
 public import CFSG.LargeExtraspecial.S4SpFour
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -15,25 +19,8 @@ open scoped commutatorElement
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
 
-theorem conj_mem_spPointRadical_of_isometry {p : V} {e : V ≃ₗ[ZMod 2] V}
-    (he : e ∈ spPointRadical β p) {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) : g * e * g⁻¹ ∈ spPointRadical β (g p) := by
-  obtain ⟨he1, hep, he2, he3⟩ := he
-  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
-  have hc : ∀ x, (g * e * g⁻¹) x - x = g (e (g⁻¹ x) - g⁻¹ x) := fun x => by
-    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, apply_inv_self']
-  refine ⟨mul_mem (mul_mem hg he1) (inv_mem hg), ?_, fun x hx => ?_, fun v => ?_⟩
-  · rw [mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_self', hep]
-  · have hx' : β p (g⁻¹ x) = 0 := by rw [← hiso, apply_inv_self']; exact hx
-    rw [hc]
-    obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (he2 _ hx')
-    rw [← hk, map_smul]
-    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-  · rw [hc, hiso]
-    exact he3 _
-
 theorem spPointRadical_map_conj {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) (p : V) :
+    (hg : g ∈ LinearMap.isometryGroup β) (p : V) :
     (spPointRadical β p).map (MulAut.conj g).toMonoidHom = spPointRadical β (g p) := by
   apply le_antisymm
   · rintro _ ⟨e, he, rfl⟩
@@ -41,25 +28,16 @@ theorem spPointRadical_map_conj {g : V ≃ₗ[ZMod 2] V}
   · intro e he
     refine ⟨g⁻¹ * e * g⁻¹⁻¹, ?_, by simp [mul_assoc]⟩
     have := conj_mem_spPointRadical_of_isometry he (inv_mem hg)
-    rwa [inv_apply_self'] at this
+    rwa [inv_mul_apply] at this
 
 theorem spRho_eq_mul_spTransvection (hβ : β.IsAlt) {u w : V} (huw : β u w = 0) :
     spRho hβ huw 0 = spTransvection β hβ u * spTransvection β hβ w *
       spTransvection β hβ (u + w) := by
-  have hwu : β w u = 0 := by rw [OrthoF2.isAlt_symm hβ, huw]
+  have hwu : β w u = 0 := by rw [alt_comm hβ, huw]
   ext x
   simp only [mul_apply_eq_comp, spTransvection_apply, spRho_apply, map_add, map_smul,
     hβ.self_eq_zero, huw, hwu]
   match_scalars <;> ring_nf <;> reduce_mod_char
-
-theorem spTransvection_commute (hβ : β.IsAlt) {u w : V} (huw : β u w = 0) :
-    spTransvection β hβ u * spTransvection β hβ w =
-      spTransvection β hβ w * spTransvection β hβ u := by
-  have hwu : β w u = 0 := by rw [OrthoF2.isAlt_symm hβ, huw]
-  ext x
-  simp only [mul_apply_eq_comp, spTransvection_apply, map_add, map_smul, huw, hwu,
-    add_zero, zero_smul]
-  abel
 
 section Lift
 
@@ -67,11 +45,11 @@ variable [FiniteDimensional (ZMod 2) V] {K : Type*} [Group K] {π : K →* (V �
   {E : Subgroup K} {a : V}
 
 theorem CEHyp.exists_apply_eq_of_sp
-    (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a))
+    (h : CEHyp π E a (LinearMap.isometryGroup β) (spPointRadical β a))
     (hβ : β.IsAlt) (hnd : β.Nondegenerate) (ha : a ≠ 0) {v : V} (hv : v ≠ 0) :
     ∃ k, π k a = v := by
   obtain ⟨g, hg, hgv⟩ := exists_isometry_apply_eq hβ hnd ha hv
-  have hgX : g ∈ LinearMap.BilinForm.isometryGroup β := (closure_le _).mpr (by
+  have hgX : g ∈ LinearMap.isometryGroup β := (closure_le _).mpr (by
     rintro _ ⟨c, rfl⟩
     exact spTransvection_mem_isometryGroup hβ c) hg
   have hgr : g ∈ π.range := h.range_eq ▸ hgX
@@ -80,17 +58,17 @@ theorem CEHyp.exists_apply_eq_of_sp
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem CEHyp.map_Ept_sp
-    (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a)) {p : V} {k : K}
+    (h : CEHyp π E a (LinearMap.isometryGroup β) (spPointRadical β a)) {p : V} {k : K}
     (hk : π k a = p) : (Ept π E a p).map π = spPointRadical β p := by
-  have hkX : π k ∈ LinearMap.BilinForm.isometryGroup β := h.range_eq ▸ ⟨k, rfl⟩
+  have hkX : π k ∈ LinearMap.isometryGroup β := h.range_eq ▸ ⟨k, rfl⟩
   rw [h.map_Ept hk, spPointRadical_map_conj hkX, hk]
 
 theorem CEHyp.liftPt_spRho_symm
-    (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a))
+    (h : CEHyp π E a (LinearMap.isometryGroup β) (spPointRadical β a))
     (hβ : β.IsAlt) (hnd : β.Nondegenerate) (ha : a ≠ 0) {u w u' w' : V} (huw : β u w = 0)
     (huu' : β u u' = 1) (hww' : β w w' = 1) (huw' : β u w' = 0) (hwu' : β w u' = 0) :
     liftPt π E a w (spRho hβ huw 0) = liftPt π E a u (spRho hβ huw 0) := by
-  have hwu : β w u = 0 := by rw [OrthoF2.isAlt_symm hβ, huw]
+  have hwu : β w u = 0 := by rw [alt_comm hβ, huw]
   have hne : ∀ {v v' : V}, β v v' = 1 → v ≠ 0 := fun {v v'} hvv' h0 => by
     rw [h0, map_zero, LinearMap.zero_apply] at hvv'
     exact zero_ne_one hvv'
@@ -116,14 +94,14 @@ theorem CEHyp.liftPt_spRho_symm
       add_zero, zero_add]
     rfl
   set g := spRho hβ hs 0
-  have hgX : g ∈ LinearMap.BilinForm.isometryGroup β := spRho_mem_isometryGroup hβ hs 0
+  have hgX : g ∈ LinearMap.isometryGroup β := spRho_mem_isometryGroup hβ hs 0
   have hgu : g u = w := by
     rw [spRho_apply, map_add, hβ.self_eq_zero, huw, add_zero, zero_smul, add_zero, map_add, huu',
-      huw', add_zero, zero_mul, add_zero, one_smul, ← add_assoc, OrthoF2.vec_add_self, zero_add]
+      huw', add_zero, zero_mul, add_zero, one_smul, ← add_assoc, f2_add_self, zero_add]
   have hgw : g w = u := by
     rw [spRho_apply, map_add, hwu, hβ.self_eq_zero, add_zero, zero_smul, add_zero, map_add, hwu',
       hww', zero_add, zero_mul, add_zero, one_smul, add_comm u w, ← add_assoc,
-      OrthoF2.vec_add_self, zero_add]
+      f2_add_self, zero_add]
   have hgs : g (u + w) = u + w := by rw [map_add, hgu, hgw, add_comm]
   have hgρ : g * ρ * g⁻¹ = ρ := by
     rw [conj_spRho hβ huw 0 hgX (by rw [hgu, hgw]; exact hwu), spRho_congr hβ _ hwu hgu hgw rfl,
@@ -146,7 +124,7 @@ theorem CEHyp.liftPt_spRho_symm
       rw [apply_liftPt (hτ hkw), spTransvection_apply, huw, zero_smul, add_zero]
     have := h.commutatorElement_liftPt ⟨ku, hku⟩ (hτ hku) hfix
     rw [apply_liftPt (hτ hkw), commutatorElement_eq_one_iff_mul_comm.mpr
-      (spTransvection_commute hβ huw), h.liftPt_one ⟨ku, hku⟩] at this
+      (S45Q.spTransvection_mul_comm hβ huw), h.liftPt_one ⟨ku, hku⟩] at this
     exact commutatorElement_eq_one_iff_mul_comm.mp this
   set P := tu * tw * ts
   have hPπ : π P = ρ := by
@@ -206,7 +184,7 @@ theorem IsSpBasis.spPointRadical_le_closure [FiniteDimensional (ZMod 2) V] {n : 
       exact one_mem _
     | add x y hx hy ihx ihy =>
       have hm := spRho_mul hβ (hk hx) (hk hy) 0 0 (hk (add_mem hx hy))
-      rcases OrthoF2.zmod2_eq_zero_or_eq_one (β x y) with h0 | h1
+      rcases A2Mod.zmodTwo_eq_zero_or_one (β x y) with h0 | h1
       · rw [h0, add_zero, add_zero] at hm
         rw [← hm]
         exact mul_mem ihx ihy
@@ -217,7 +195,7 @@ theorem IsSpBasis.spPointRadical_le_closure [FiniteDimensional (ZMod 2) V] {n : 
         rw [this]
         exact mul_mem (mul_mem ihx ihy) (inv_mem hτ)
     | smul t x hx ih =>
-      rcases OrthoF2.zmod2_eq_zero_or_eq_one t with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
       · rw [spRho_congr hβ _ (by rw [map_zero]) rfl (zero_smul _ x) rfl, hρ0]
         exact one_mem _
       · rw [spRho_congr hβ _ (hk hx) rfl (one_smul _ x) rfl]
@@ -229,10 +207,10 @@ theorem IsSpBasis.spPointRadical_le_closure [FiniteDimensional (ZMod 2) V] {n : 
     refine Submodule.sum_mem _ fun r _ => ?_
     by_cases hr : r = Sum.swap p
     · subst hr
-      rw [hc.repr_swap, OrthoF2.isAlt_symm hβ, hcd, zero_smul]
+      rw [hc.repr_swap, alt_comm hβ, hcd, zero_smul]
       exact zero_mem _
     · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨r, hr, rfl⟩)
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one l with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one l with rfl | rfl
   · exact key d hd
   · rw [spRho_one_eq]
     exact mul_mem (key d hd) hτ

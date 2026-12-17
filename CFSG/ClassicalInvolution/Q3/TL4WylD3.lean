@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4WylD2
 public import CFSG.ClassicalInvolution.Q3.TL4WylC2
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
+import CFSG.ClassicalInvolution.Q3.Q3CLWylB
 
 public section
 
@@ -62,7 +64,7 @@ theorem TightStd8R.wyl_lemma54 (hH : TightHyp51TriR r n) (hs : TightStd8R r n Rd
     rcases hy with rfl | rfl <;> simp
   have hD : IsElemAbelian2 (Subgroup.closure ({t, z} : Set Y)) 2 :=
     T7A.isElemAbelian2_closure_pair ht2 hz2 ht1 hz1 hzt.symm hc01.symm
-  exact ⟨T8T.isElemAbelian_closure_three hz2 ht2 hw2 hc01 hc02 hc12,
+  exact ⟨ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hw2 hc01 hc02 hc12,
     T8T.natCard_closure_three hz2 ht2 hw2 hc01 hc02 hc12 hz1 ht1 hzt hw1 hind,
     (lemma54_odd_and_eq hHyp hDB hD).2⟩
 
@@ -117,8 +119,8 @@ theorem TightStd8R.centralizer_le_normalizer_alpha_of_edge (hH : TightHyp51TriR 
   · exact hs.centralizer_le_normalizer_alpha_of_conn hH hμ hne hA hN hM hs' hconn
   · obtain ⟨g, S', R', T', hstd⟩ := TightLargeHypR.exists_std8_of_wset hs.large hM hs' hs.hW.1
     have hμ' := muIsoWylD4_conjSub hs.hyp hμ g
-    obtain ⟨F'⟩ := Wyl.exists_frameData hstd.toStd8Core hμ'
-      (Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
+    obtain ⟨F'⟩ := Q3CL.Wyl.exists_frameData hstd.toStd8Core hμ'
+      (Q3CL.Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
     have hC := hstd.centralizer_le_normalizer_alpha_of_frattini hH F' fun c hc =>
       Wyl.frattini hS hT4 (TightLargeHypR.typeRFam hs.large) hstd.toStd8Core
         hstd.natCard_secQuot_lt hconn F' hc

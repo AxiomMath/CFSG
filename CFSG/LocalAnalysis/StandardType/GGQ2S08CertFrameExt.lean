@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CertFrame
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08SgnLinExt
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -70,15 +71,15 @@ theorem TestHyp.dframe2_cover (hr : 3 ≤ r) (hT : TestHyp W (xLast2 r) A M)
   · have hmv := movesB_of_conj hwx hux h hconj
     have hc := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp
       (List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp hcovC k
-        (List.mem_range.mpr (by omega))) l (zmod3_mem_list l)) e (zmod3_mem_list e)) g
-          (zmod3_mem_list g)) e' (zmod3_mem_list e')) d (zmod3_mem_list d)
+        (List.mem_range.mpr (by omega))) l (mem_zmod3 l)) e (mem_zmod3 e)) g
+          (mem_zmod3 g)) e' (mem_zmod3 e')) d (mem_zmod3 d)
     rw [show decide (canonA2 r k l e' d ⬝ᵥ canonC2 r k e g = 2) = true from decide_eq_true h,
       hmv, Bool.and_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hc
     exact key _ _ h hconj hc
   · have hmv := movesB_of_conj hwx hux h hconj
     have hc := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp (List.all_eq_true.mp hcovD l (zmod3_mem_list l)) e
-        (zmod3_mem_list e)) g (zmod3_mem_list g)) e' (zmod3_mem_list e')) d (zmod3_mem_list d)
+      (List.all_eq_true.mp (List.all_eq_true.mp hcovD l (mem_zmod3 l)) e
+        (mem_zmod3 e)) g (mem_zmod3 g)) e' (mem_zmod3 e')) d (mem_zmod3 d)
     rw [show decide (canonAD2 r l e' d ⬝ᵥ canonD2 r e g = 2) = true from decide_eq_true h, hmv,
       Bool.and_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hc
     exact key _ _ h hconj hc

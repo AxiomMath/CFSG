@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharBase
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.LieType.Multipliers.U42Data
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -154,7 +155,7 @@ theorem W_pow_three {l : List (Fin 45)} (h : ∀ j, seqL (l ++ l ++ l) j = j) :
 noncomputable def EU : Subgroup PSp43 := Subgroup.closure {W wx1, W wx2}
 
 theorem EU_elem : IsElemAbelian 3 EU := by
-  refine isElemAbelian_closure ?_ ?_
+  refine Open.IsElemAbelian.closure_of_commute ?_ ?_
   · have h12 : W wx1 * W wx2 = W wx2 * W wx1 := by
       rw [← W_append, ← W_append]
       exact W_eq_of_seqL wx12_comm
@@ -248,7 +249,7 @@ theorem glbCore_eq_top_of_stated_u42 {K : Type} [Group K] [Finite K]
     (h : StatedClassicalModel K .PSU 4 2 1) (T : Sylow 3 K) :
     GLBCore 3 1 (T : Subgroup K) = ⊤ := by
   obtain ⟨e⟩ := nonempty_mulEquiv_psp43 (statedClassicalModel_PSp_two_three_of_PSU_four_two h)
-  exact glbCore_eq_top_of_mulEquiv Nat.prime_three e (isPGroup_of_isElemAbelian EU_elem)
+  exact glbCore_eq_top_of_mulEquiv Nat.prime_three e (Open.IsElemAbelian.isPGroup EU_elem)
     glbCore_EU T
 
 end Model

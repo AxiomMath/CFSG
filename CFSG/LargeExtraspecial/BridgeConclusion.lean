@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.BridgeNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -205,18 +208,18 @@ theorem TimmesfeldAlt3.of_mulEquiv (e : Mbar ≃* Mbar') (h : TimmesfeldAlt3 w M
 theorem TimmesfeldAlt4.of_mulEquiv (e : Mbar ≃* Mbar') (h : TimmesfeldAlt4 w Mbar) :
     TimmesfeldAlt4 w Mbar' := by
   obtain ⟨h6, hE, hO, t, ht, R, hR, hRn, hΦ, hR'⟩ := h
-  have hC := CFSG.Monster.GMS.map_centralizer_singleton e t
+  have hC := Walter.map_centralizer_singleton_mulEquiv e t
   have hz : (zpowers t).map e.toMonoidHom = zpowers (e t) := MonoidHom.map_zpowers _ _
   have hP : (CFSG.Open.pCore 2 R).map (mapEquiv e R).toMonoidHom =
-      CFSG.Open.pCore 2 (R.map e.toMonoidHom) := pCore_map_mulEquiv 2 _
-  refine ⟨h6, isQuasisimple_of_mulEquiv (equivOfMapEq e (timmesfeldLayer_map e)) hE, ?_,
+      CFSG.Open.pCore 2 (R.map e.toMonoidHom) := RankThreeCoreUniqueness.Helpers.pCore_map_mulEquiv 2 _
+  refine ⟨h6, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (equivOfMapEq e (timmesfeldLayer_map e)) hE, ?_,
     e t, by rwa [MulEquiv.orderOf_eq], R.map e.toMonoidHom, ?_, ?_, ?_, ?_⟩
   · rwa [← timmesfeldOddCore_map e, card_map_of_injective e.injective]
   · rw [← hC]
     exact map_mono hR
   · rw [← hC]
     exact normal_subgroupOf_map e hR hRn
-  · rw [pCoreOf_map, map_subtype_frattini_map, ← hz]
+  · rw [HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv, map_subtype_frattini_map, ← hz]
     exact map_mono hΦ
   · rcases hR' with h | ⟨q, hq, hp, h⟩ | ⟨hR2, q, hq, h⟩
     · left
@@ -226,7 +229,7 @@ theorem TimmesfeldAlt4.of_mulEquiv (e : Mbar ≃* Mbar') (h : TimmesfeldAlt4 w M
       exact ⟨q, hq, hp, by rw [← hP]; exact quotientIso_map h _⟩
     · right; right
       refine ⟨?_, q, hq, by rw [← hP]; exact quotientIso_map h _⟩
-      rw [pCoreOf_map, hR2, hz]
+      rw [HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv, hR2, hz]
 
 theorem TimmesfeldAlt5.of_mulEquiv (e : Mbar ≃* Mbar') (h : TimmesfeldAlt5 w Mbar) :
     TimmesfeldAlt5 w Mbar' := by

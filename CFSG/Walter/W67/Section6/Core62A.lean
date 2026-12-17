@@ -3,6 +3,11 @@ module
 public import CFSG.Walter.Cited.HuppertPlane
 public import CFSG.Walter.W67.Section6.Core61
 public import CFSG.Walter.ReeOrder.JT.Section2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,11 +95,6 @@ section Finite
 
 variable [Finite G]
 
-theorem zpowers_eq_of_cyclic {A : Subgroup G} (hA : IsCyclic A) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) (hab : orderOf a = orderOf b) : Subgroup.zpowers a = Subgroup.zpowers b :=
-  eq_of_le_cyclic hA (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr hb)
-    (by rw [Nat.card_zpowers, Nat.card_zpowers, hab])
-
 theorem mem_centralizer_of_pow {r : ℕ} [Fact r.Prime] {S : Subgroup G} (hS : Nat.card S = r)
     {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G)) {k : ℕ} (hgk : g ^ r ^ k = 1) :
     g ∈ Subgroup.centralizer (S : Set G) := by
@@ -165,11 +165,11 @@ theorem J_mem_normalizer_P₀ : J ∈ Subgroup.normalizer (P₀ : Set G) :=
     (Subgroup.mem_centralizer_singleton_iff.mp (h.P₀_le ha)))
 
 theorem d_mem_normalizer : d ∈ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) :=
-  mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ h.d_P₀) h.d_P₁
+  mem_normalizer_sup_of_mem (Subgroup.centralizer_le_normalizer _ h.d_P₀) h.d_P₁
 
-theorem P₀_comm : ∀ a ∈ P₀, ∀ b ∈ P₀, a * b = b * a := comm_of_isCyclic h.P₀_cyc
+theorem P₀_comm : ∀ a ∈ P₀, ∀ b ∈ P₀, a * b = b * a := comm_of_isCyclic_subgroup h.P₀_cyc
 
-theorem P₁_comm : ∀ a ∈ P₁, ∀ b ∈ P₁, a * b = b * a := comm_of_isCyclic h.P₁_cyc
+theorem P₁_comm : ∀ a ∈ P₁, ∀ b ∈ P₁, a * b = b * a := comm_of_isCyclic_subgroup h.P₁_cyc
 
 theorem x₀_mem_center : x₀ ∈ Subgroup.centralizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
@@ -198,7 +198,7 @@ theorem X_inf_Y : Subgroup.zpowers x₀ ⊓ Subgroup.zpowers y₀ = ⊥ :=
 variable [Finite G]
 
 theorem card_P : Nat.card ↥(P₀ ⊔ P₁) = Nat.card P₀ * Nat.card P₁ := by
-  rw [sup_comm, card_sup_of_inf_eq_bot h.P₀_le_N (by rw [inf_comm]; exact h.inf_eq_bot),
+  rw [sup_comm, ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer h.P₀_le_N (by rw [inf_comm]; exact h.inf_eq_bot),
     mul_comm]
 
 theorem isPGroup_P : IsPGroup r ↥(P₀ ⊔ P₁) := by
@@ -207,21 +207,21 @@ theorem isPGroup_P : IsPGroup r ↥(P₀ ⊔ P₁) := by
   exact IsPGroup.of_card (n := a + b) (by rw [h.card_P, ha, hb, pow_add])
 
 theorem J_mem_normalizer_P₁ : J ∈ Subgroup.normalizer (P₁ : Set G) := by
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro y hy
   rw [h.P₁_inv y hy]
   exact P₁.inv_mem hy
 
 theorem J_mem_normalizer : J ∈ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) :=
-  mem_normalizer_sup h.J_mem_normalizer_P₀ h.J_mem_normalizer_P₁
+  mem_normalizer_sup_of_mem h.J_mem_normalizer_P₀ h.J_mem_normalizer_P₁
 
 theorem y₀_comm_P₀ {a : G} (ha : a ∈ P₀) : a * y₀ = y₀ * a := by
   have hz : Subgroup.zpowers (a * y₀ * a⁻¹) = Subgroup.zpowers y₀ := by
     have h1 : a * y₀ * a⁻¹ ∈ P₁ :=
       (Subgroup.mem_normalizer_iff.mp (h.P₀_le_N ha) y₀).mp h.y₀_mem
-    exact zpowers_eq_of_cyclic h.P₁_cyc h1 h.y₀_mem (orderOf_conj_mul a y₀)
+    exact zpowers_eq_of_cyclic h.P₁_cyc h1 h.y₀_mem (Monster.GMS.orderOf_conj_aux a y₀)
   have hN : a ∈ Subgroup.normalizer ((Subgroup.zpowers y₀ : Subgroup G) : Set G) := by
-    apply JT.mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, ← hz]
@@ -264,7 +264,7 @@ theorem Y_le_normalizer_X : Subgroup.zpowers y₀ ≤
   exact (Commute.zpow_left h.x₀_comm_y₀ n).eq
 
 theorem card_V : Nat.card (Vsub x₀ y₀) = r ^ 2 := by
-  rw [Vsub, card_sup_of_inf_eq_bot h.Y_le_normalizer_X h.X_inf_Y, Nat.card_zpowers,
+  rw [Vsub, ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer h.Y_le_normalizer_X h.X_inf_Y, Nat.card_zpowers,
     Nat.card_zpowers, h.orderOf_x₀, h.orderOf_y₀, sq]
 
 theorem mem_V_iff {v : G} : v ∈ Vsub x₀ y₀ ↔
@@ -333,7 +333,7 @@ theorem mem_V_of {z : G} (hzP : z ∈ P₀ ⊔ P₁)
 theorem normalizer_le : Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) ≤
     Subgroup.normalizer ((Vsub x₀ y₀ : Subgroup G) : Set G) := by
   intro n hn
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro v hv
   refine h.mem_V_of ((Subgroup.mem_normalizer_iff.mp hn v).mp (h.V_le_P hv)) ?_ ?_
   · rw [Subgroup.mem_centralizer_iff]
@@ -358,7 +358,7 @@ theorem inf_centralizer_eq {S : Subgroup G} (hS : IsPGroup r S) (hPS : P₀ ⊔ 
     rw [← h.normalizer_X]
     intro y hy
     have hy' : y ∈ Subgroup.centralizer ({x₀} : Set G) := (Subgroup.mem_inf.mp hy).2
-    apply JT.mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← conj_zpow, Subgroup.mem_centralizer_singleton_iff.mp hy', mul_inv_cancel_right]

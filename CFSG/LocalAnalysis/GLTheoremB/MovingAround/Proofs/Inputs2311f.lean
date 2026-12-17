@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311d2
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwFieldCube
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E78
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -299,7 +301,7 @@ theorem exists_ne_one_mem_inf_of_plane_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
   have hy3 : Θ y ^ 3 = 1 := by
     rw [← map_pow, CFSG.elemPow_eq_one_of_isElementaryAbelian y hyE, map_one]
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hΘx₀ hy3)
+    (mem_zpowers_of_pow_eq_one (by norm_num) hΘx₀ hy3)
   refine ⟨y * (x₀ ^ j)⁻¹, E.mul_mem hyE (E.inv_mem (E.zpow_mem hx₀E j)), ?_, ?_⟩
   · intro h
     apply hy
@@ -421,7 +423,7 @@ theorem normalizesRSubgroup_of_native {τ : Tag} {c : PrimePower → LieTypeInde
     exact hq3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three q.prime_p).1
       (Nat.prime_three.dvd_of_dvd_pow hd))
   have hinj : Function.Injective (MulAut.conj : Cat ⟨c q, hv⟩ →* MulAut (Cat ⟨c q, hv⟩)) :=
-    conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
+    conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
   set E₀C : Subgroup (Cat ⟨c q, hv⟩) := E.comap (MulAut.conj : _ →* MulAut (Cat ⟨c q, hv⟩))
     with hE₀C
   have hmap : E₀C.map (MulAut.conj : _ →* MulAut (Cat ⟨c q, hv⟩)) = E :=

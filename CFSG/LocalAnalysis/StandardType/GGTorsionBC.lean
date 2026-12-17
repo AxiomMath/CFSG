@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGTorsionPSpComp
 import CFSG.LocalAnalysis.StandardType.GGTorsionClassical
 import CFSG.LocalAnalysis.StandardType.GGTorsionQuotComp
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 section TorsionBC
-
-private theorem tbc_center_eq_bot {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
 
 theorem ggTorsionKnownOver_typeBC :
     GGTorsionKnownOver fun lab => lab.tag = .B ∨ lab.tag = .C := by
@@ -41,7 +33,7 @@ theorem ggTorsionKnownOver_typeBC :
     have hδp' : ggInducedAut θ δ ^ p = 1 := by rw [← map_pow, hδp, map_one]
     have hJ' := ggTorsion_isComponentOf_image θ hcomp
     obtain ⟨e₂⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1
-    have hZ := tbc_center_eq_bot hs hna
+    have hZ := center_eq_bot_of_simple' hs hna
     have key := ggTorsion_psp_components (by omega) hn hK hZ hp hp2 hδp' hI hJ'
     refine ggTorsion_not_marking_of_classical ?_ hJ
     rcases key with ⟨t', n', f', hL⟩ | h360

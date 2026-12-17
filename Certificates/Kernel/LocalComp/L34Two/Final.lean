@@ -8,7 +8,6 @@ public import Certificates.Kernel.LocalComp.L34Two.BChk
 public import Certificates.Kernel.LocalComp.L34Cert
 public import CFSG.Certificates.Kernel.L34TwoSigKSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
-public import Certificates.Certificate2022
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
@@ -41,11 +40,11 @@ theorem b_mem : ∃ b₁ ∈ S, ∃ b₂ ∈ S, TabRep (unpack 42 6 (L34TwoB.G 0
   have hE : Enumerates S (pts 42 6 20160 L34S.T).toList := by
     have h := enumerates_S
     rwa [enumS, hS.1] at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 kB_S
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 kB_S
   have e1 : (pts 42 6 20160 L34S.T)[499]! = unpack 42 6 (L34TwoB.G 0) := by
-    rw [pts_get' (by decide), Nat.eq_of_beq_eq_true h1]
+    rw [CFSG.KC.L34Inv.pts_get' (by decide), Nat.eq_of_beq_eq_true h1]
   have e2 : (pts 42 6 20160 L34S.T)[18821]! = unpack 42 6 (L34TwoB.G 1) := by
-    rw [pts_get' (by decide), Nat.eq_of_beq_eq_true h2]
+    rw [CFSG.KC.L34Inv.pts_get' (by decide), Nat.eq_of_beq_eq_true h2]
   obtain ⟨b₁, hb₁, r₁⟩ := hE.sound _ (getElem!_mem (by rw [size_pts]; decide : 499 < _))
   obtain ⟨b₂, hb₂, r₂⟩ := hE.sound _ (getElem!_mem (by rw [size_pts]; decide : 18821 < _))
   rw [e1] at r₁
@@ -85,9 +84,9 @@ theorem facts41504 : ∃ B₀ : Subgroup (Equiv.Perm (Fin 42)), B₀ ≤ S ∧ N
       rwa [enumR, hR.1] at h
     have hC : ConjOK 9 L34TwoB.T L34TwoB.BTI (Subgroup.closure {b₁, b₂}) := by
       refine ⟨by decide, fun j hj => ?_⟩
-      obtain ⟨c1, c2⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kB_inv j hj)
+      obtain ⟨c1, c2⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kB_inv j hj)
       obtain ⟨c, hc, hcr⟩ := hB.sound _ (getElem!_mem (by rw [size_pts]; exact hj))
-      rw [pts_get' hj] at hcr
+      rw [CFSG.KC.L34Inv.pts_get' hj] at hcr
       exact ⟨penumPt_canon (hpB j hj), c1, Nat.eq_of_beq_eq_true c2, c, hc, hcr⟩
     have hsig := sigSl_spec (L := 1344) (K := 180) (N := 241920) (by decide) (by decide)
       L34TwoW.sigAll

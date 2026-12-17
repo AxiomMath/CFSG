@@ -51,7 +51,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
@@ -61,10 +60,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -302,7 +298,7 @@ theorem exists_conjSLn_of_mem_torus_split {τ : Tag} {L : Type} [Field L] [IsAlg
       have h1 := hfact X (b * g * b⁻¹) hbg
       have h2 := hfact (X' X) g hgS
       have hleft : b⁻¹ * (z * ψ (ι X) * z⁻¹) * b = ψ (conjSLn (B * H) (ι X)) := by
-        rw [hH (ι X), hB' (conjSLn H (ι X)), ← conjSLn_mul_apply]
+        rw [hH (ι X), hB' (conjSLn H (ι X)), ← RankThree.Classical2.conjSLn_mul]
       have hright : z * ψ (ι (X' X)) * z⁻¹ = ψ (conjSLn H (ι (X' X))) := hH _
       have hconj : (b⁻¹ * (z * ψ (ι X) * z⁻¹) * b) * g *
             (b⁻¹ * (z * ψ (ι X) * z⁻¹) * b)⁻¹ =
@@ -344,7 +340,7 @@ theorem exists_conjSLn_of_mem_torus_split {τ : Tag} {L : Type} [Field L] [IsAlg
   have hleft : ∀ X : SL(ν, ↥K),
       b⁻¹ * (z * ψ (ι X) * z⁻¹) * b = ψ (conjSLn (B * H) (ι X)) := by
     intro X
-    rw [hH (ι X), hB' (conjSLn H (ι X)), ← conjSLn_mul_apply]
+    rw [hH (ι X), hB' (conjSLn H (ι X)), ← RankThree.Classical2.conjSLn_mul]
   have hw_conj : ∀ X : SL(ν, ↥K),
       b⁻¹ * (z * ψ (ι X) * z⁻¹) * b = z * ψ (ι (conjSLn M X)) * z⁻¹ := by
     intro X
@@ -353,7 +349,7 @@ theorem exists_conjSLn_of_mem_torus_split {τ : Tag} {L : Type} [Field L] [IsAlg
       simpa only [ι] using (map_conjSLn_of_ringHom K.subtype M X).symm
     have hconjBH : conjSLn (B * H) (ι X) = conjSLn H (ι (conjSLn M X)) := by
       have hBH : B * H = H * (H⁻¹ * B * H) := by group
-      rw [hBH, conjSLn_mul_apply, hconjC X, hmapconj]
+      rw [hBH, RankThree.Classical2.conjSLn_mul, hconjC X, hmapconj]
     calc b⁻¹ * (z * ψ (ι X) * z⁻¹) * b
         = ψ (conjSLn (B * H) (ι X)) := hleft X
       _ = ψ (conjSLn H (ι (conjSLn M X))) := by rw [hconjBH]

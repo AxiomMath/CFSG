@@ -92,12 +92,12 @@ theorem eps_eq {i : Nat} (hi : i < 2) : heEpsArr i = unpack 98 7 (QE.S i) := by
 
 theorem tau_img {j : Nat} (hj : j < 3) :
     imageList (permOrId 98 (heTauArr j)) = (unpack 98 7 (QD.S j)).toList :=
-  imageList_of_rep (unpack_size' _ _ _)
+  imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (unpack_facts (tau_eq hj) (tau_parts hj).2.1 (tau_parts hj).2.2.1).2.1
 
 theorem eps_img {i : Nat} (hi : i < 2) :
     imageList (permOrId 98 (heEpsArr i)) = (unpack 98 7 (QE.S i)).toList :=
-  imageList_of_rep (unpack_size' _ _ _)
+  imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (unpack_facts (eps_eq hi) (eps_parts hi).2.1 (eps_parts hi).2.2).2.1
 
 theorem chainQC : ChainK 98 7 [permOrId 98 heSigma1, permOrId 98 heSigma2] heQCWords
@@ -135,9 +135,6 @@ theorem chainQY : ChainK 35 6 heUpsGens heQYWords (#v[0, 1, 3, 2] : Vector (Fin 
   have hj' : j < heUpsilon.length := by simpa [heUpsGens] using hj
   rw [heUpsGens, getD_map_lt _ #[] _ hj']
   exact imageList_bind (atQY (by simpa [heUpsilon] using hj'))
-
-theorem eqA_of {n w p q : Nat} (h : Nat.beq p q = true) : eqA n (unpack n w p) (unpack n w q) = true :=
-  eqK_sound h
 
 theorem small : heQC.check = true ∧ heQC.orderCertificate = 15120 ∧ heQD.check = true ∧
     heQD.orderCertificate = 7560 ∧ heQE.check = true ∧ heQE.orderCertificate = 7560 ∧
@@ -187,11 +184,11 @@ theorem small : heQC.check = true ∧ heQC.orderCertificate = 15120 ∧ heQD.che
     qy2.trans (Nat.eq_of_beq_eq_true o4)⟩
   · have ct := (tau_parts hj).2.2.2.1
     rw [Z_eq, tau_eq hj, compA_unpack cZ ct, compA_unpack ct cZ]
-    exact eqA_of (allN_spec zc j hj)
+    exact CFSG.KC.ExactGen.eqA_of_beq (allN_spec zc j hj)
   · rw [Z_eq]
     exact neIdK_sound zne
   · rw [Z_eq, compA_unpack cZ cZ, compA_unpack cZ (canonK_pcomp cZ cZ), ← idK_sound zid]
-    exact eqA_of z3
+    exact CFSG.KC.ExactGen.eqA_of_beq z3
   · exact (bind_facts (atQY hj)).2.1
   · exact agree_ok fe fl (tau_eq hj) (bind_facts (atQY hj)).1 (atQY hj).2.2.2.1 flt
       (allN_spec kU j hj)

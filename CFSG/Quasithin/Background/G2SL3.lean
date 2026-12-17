@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G2SL2
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -359,13 +361,13 @@ theorem blk_coe (M : SL(2, F)) :
 
 theorem blk_mul_tq [CharP F 2] (M : SL(2, F)) (b c : F) :
     blk M * tq b c = tq ((M • ![c, b]) 1) ((M • ![c, b]) 0) * blk M := by
-  have hdet := det_eq_one' M
+  have hdet := entries_det M
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   apply Subtype.ext
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.SpecialLinearGroup.coe_mul, blk_coe, tq_coe, Matrix.mul_apply, Fin.sum_univ_three,
-      smul_vec]
+      sl2_smul_vec]
   · linear_combination (-b) * hdet + (-(b * M.1 0 1 * M.1 1 0) - M.1 0 0 * M.1 1 0 * c) * h2
   · linear_combination (-c) * hdet + (-(c * M.1 0 1 * M.1 1 0) - M.1 0 1 * M.1 1 1 * b) * h2
 
@@ -501,7 +503,7 @@ theorem levi_blk (M : SL(2, F)) : levi ⟨blk M, blk_mem_Pt M⟩ = natAct M := b
   ext w i
   rw [levi_apply, natAct_apply]
   simp only [toAdd_ofAdd]
-  fin_cases i <;> simp [lv, blk_coe, smul_eq_mulVec', Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  fin_cases i <;> simp [lv, blk_coe, CFSG.slTwoAct_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem normal_two_le_Qv [Finite F] [CharP F 2] (N : Subgroup SL(3, F))
     (hNP : N ≤ Pt (vE F 0))
@@ -707,7 +709,7 @@ theorem blk2_ext2 (M : SL(2, F)) (w : Wm F) : natAct3 (blk2 M) (ext2 w) = ext2 (
   ext i
   rw [natAct3_coord]
   fin_cases i <;>
-    simp [blk2_coe, ext2, natAct_apply, smul_eq_mulVec']
+    simp [blk2_coe, ext2, natAct_apply, CFSG.slTwoAct_def]
 
 @[expose] def eW (F : Type*) [Field F] (i : Fin 3) : W3 F := Multiplicative.ofAdd (Pi.single i 1)
 

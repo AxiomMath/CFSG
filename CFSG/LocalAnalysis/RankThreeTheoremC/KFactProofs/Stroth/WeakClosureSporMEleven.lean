@@ -12,16 +12,13 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.YGroups.Y44
   CFSG.YGroups.Y443Native CFSG.AGLEmbedding.Norton CFSG.AGLEmbedding.Norton.MON5_7
   CFSG.AGLEmbedding.Norton.Gen11 CFSG.AGLEmbedding.Norton.MON11_13
 
-private theorem gw_powL_rot (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (by simpa using wordLin_powL k w)
-
 theorem eleven_rot_fact
     (h : elevenRotCheck () = true) :
     gw gen11W3 * gw gen11W1 = gw gen11W0 ^ 8 * gw gen11W3 := by
   have h' : agreeC (Native.mkCtx ()) (aV ()) (bV ()) (wV ()) (gen11W1 ++ gen11W3)
       (gen11W3 ++ powL 8 gen11W0) = true := h
   have := agree_sound (by rwa [agreeC_eq] at h')
-  simp only [gw_append, gw_powL_rot] at this
+  simp only [gw_append, MON11_13.gw_powL] at this
   exact this
 
 theorem rotationDatum_Gmat_eleven

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G117CanonDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.Quasithin.G11.Canon
 
 open CFSG.Quasithin CFSG.Quasithin.G11
 open scoped TensorProduct
-
-private theorem add_self_eq_zero' {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (v : V) :
-    v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 private theorem finrank_permCore_six : Module.finrank (ZMod 2) ↥(permCore 6) = 5 := by
   let s : (Fin 6 → ZMod 2) →ₗ[ZMod 2] ZMod 2 := ∑ i : Fin 6, LinearMap.proj i
@@ -61,7 +59,7 @@ private theorem sq_eq_add_of_cube {V : Type} [AddCommGroup V] [Module (ZMod 2) V
     simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
   have h0 : c (c v) + c v + v = 0 := hfix _ (by rw [map_add, map_add, hc3]; abel)
   calc c (c v) = c (c v) + c v + v + (c v + v) := by
-        rw [add_assoc (c (c v)) (c v) v, add_assoc, add_self_eq_zero', add_zero]
+        rw [add_assoc (c (c v)) (c v) v, add_assoc, add_self_V, add_zero]
     _ = c v + v := by rw [h0, zero_add]
 
 private theorem gf4_mul_self {ω : GaloisField 2 2} (h1 : ω ≠ 1) (h3 : ω ^ 3 = 1) :
@@ -146,7 +144,7 @@ private theorem inf_eq_bot_sup_eq_top {V : Type} [AddCommGroup V] [Module (ZMod 
     refine Submodule.mem_map.mpr ⟨e u, hinvI e he u hu, ?_⟩
     have h := congrArg (fun g : GLV V => g u) (hcomm e he)
     simp only [mul_apply_eq_comp] at h
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     exact h.symm
   have hbot : I ⊓ conjSub c I = ⊥ := by
     rcases hmax _ hinv bot_le inf_le_left with h | h
@@ -266,7 +264,7 @@ theorem tensorA6Z3WithMarking_of_homogeneous
       obtain ⟨a₁, a₂, rfl⟩ := hdecomp t
       rw [map_add, hβ'1, hβ'ω] at ht
       have h1 : β a₁ = c (β a₂) :=
-        (eq_neg_of_add_eq_zero_left ht).trans (neg_eq_of_add_eq_zero_right (add_self_eq_zero' _))
+        (eq_neg_of_add_eq_zero_left ht).trans (neg_eq_of_add_eq_zero_right (add_self_V _))
       have hmem : β a₁ ∈ LinearMap.range β ⊓ conjSub c (LinearMap.range β) := by
         refine Submodule.mem_inf.mpr ⟨LinearMap.mem_range_self β a₁, ?_⟩
         rw [h1]

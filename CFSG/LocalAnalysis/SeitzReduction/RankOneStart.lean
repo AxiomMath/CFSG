@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SteinbergBNCyclicStandardOddCoreSplitting
 public import CFSG.LocalAnalysis.SteinbergBNCyclicStandardSylowEscape
 public import CFSG.Walter.AStar.Subnormal
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -25,28 +27,6 @@ theorem exists_sylow_centralizer_mem_of_orderOf_eq_two {L : Subgroup G} {t : G}
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, htC2, pow_one])
   obtain ⟨S, hS⟩ := hp.exists_le_sylow
   exact ⟨S, hS (mem_zpowers _)⟩
-
-theorem normalizer_zpowers_eq_centralizer_of_involution {t : G} (ht : orderOf t = 2) :
-    normalizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) := by
-  have ht1 : t ≠ 1 := fun h => by simp [h] at ht
-  have htt : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, ← ht, pow_orderOf_eq_one]
-  apply le_antisymm
-  · intro g hg
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp ((mem_normalizer_iff.mp hg t).mp (mem_zpowers t))
-    have hconj : g * t * g⁻¹ = t := by
-      rcases Int.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-      · rw [← two_mul, zpow_mul, htt, one_zpow] at hk
-        refine absurd ?_ ht1
-        calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
-          _ = 1 := by rw [← hk]; group
-      · rw [← hk, zpow_add, zpow_mul, htt, one_zpow, one_mul, zpow_one]
-    rw [mem_centralizer_singleton_iff]
-    calc g * t = g * t * g⁻¹ * g := by group
-      _ = t * g := by rw [hconj]
-  · intro g hg
-    refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun y hy => ?_)
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-    exact (Commute.zpow_right (mem_centralizer_singleton_iff.mp hg) k).symm.eq
 
 end General
 
@@ -150,8 +130,8 @@ theorem sylow_centralizer_start_of_card_sylow_eq_two {L : Subgroup G}
       exact mem_inf.mpr ⟨hmT, hCnorm m hm t htC⟩
     have h2 : orderOf (m⁻¹ * t * m) = 2 := by
       rw [show m⁻¹ * t * m = MulAut.conj m⁻¹ t by simp, MulEquiv.orderOf_eq, ht]
-    exact CFSG.LocalAnalysis.eq_of_orderOf_eq_two_of_isCyclic_subgroup
-      (X := zpowers t) inferInstance h1 (mem_zpowers t) h2 ht
+    exact LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic
+      (D := zpowers t) inferInstance h1 (mem_zpowers t) h2 ht
   have hU : ∃ U : Sylow 2 L, (U : Subgroup L) = T.subgroupOf L := by
     obtain ⟨Q, hQ⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P hLn.isSubnormal
     let e : L.subgroupOf H ≃* L := subgroupOfEquivOfLe hLH
@@ -168,7 +148,7 @@ theorem sylow_centralizer_start_of_card_sylow_eq_two {L : Subgroup G}
   have hTU : T ≤ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
     (le_inf le_normalizer hTM).trans inf_normalizer_le_normalizer_inf
   have hTt : T ≤ normalizer ((zpowers t : Subgroup G) : Set G) := by
-    rw [normalizer_zpowers_eq_centralizer_of_involution ht]
+    rw [normalizer_zpowers_eq_centralizer ht]
     exact hTH
   have hUt : T ⊓ L ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
@@ -197,7 +177,7 @@ theorem sylow_centralizer_start_of_card_sylow_eq_two {L : Subgroup G}
       rwa [mul_inv_rev, inv_inv, mul_inv_cancel_left] at h1
     have hx' : x = l * (l⁻¹ * x) := by group
     rw [hx']
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hlT, hl⟩)) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hlT, hl⟩)) (Subgroup.mem_sup_right hc)
   exact ⟨⟨T', hT'⟩, htT, hTC, hfus, hU, hTU, hUt, hUtn, hinner⟩
 
 end Finite

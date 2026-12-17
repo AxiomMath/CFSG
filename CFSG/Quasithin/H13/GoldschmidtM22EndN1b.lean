@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem10
 public import CFSG.Quasithin.H13.GoldschmidtM22EndCtx
 public import CFSG.Quasithin.H13.GoldschmidtM22EndSec
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Vol2.Ch6Sec1Lem10
 
 public section
 
@@ -12,29 +14,16 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.E3 CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem mul_mem_of_relIndex_two {A B : Subgroup G} (h2 : A.relIndex B = 2) {x y : G} (hx : x ∈ B)
-    (hy : y ∈ B) (hxA : x ∉ A) (hyA : y ∉ A) : x * y ∈ A := by
-  have := (Subgroup.mul_mem_iff_of_index_two (H := A.subgroupOf B) h2
-    (a := (⟨x, hx⟩ : ↥B)) (b := ⟨y, hy⟩)).2 (by
-      simp only [Subgroup.mem_subgroupOf]
-      exact iff_of_false hxA hyA)
-  simpa [Subgroup.mem_subgroupOf] using this
-
 variable [Finite G] {T M L V : Subgroup G}
 
 section Data
 
 variable (h : Hyp6Sec2 G T M L V) (hZ : Nat.card (quasithinOmegaOneCenter T) = 2)
 
-include h in
-theorem card_ZS_eq_four : Nat.card (ch6ZS T L V) = 4 := by
-  have := h.toHyp611Nat.card_ZS
-  simpa using this
-
 include h hZ in
 theorem relIndex_Z_ZS : (quasithinOmegaOneCenter T).relIndex (ch6ZS T L V) = 2 := by
   have h1 := Subgroup.relIndex_mul_card (H := quasithinOmegaOneCenter T) (K := ch6ZS T L V)
-  rw [inf_eq_left.mpr (Z_le_ZS h hZ), hZ, card_ZS_eq_four h] at h1
+  rw [inf_eq_left.mpr (Z_le_ZS h hZ), hZ, Hyp6Sec2.card_ZS_four h] at h1
   omega
 
 include h hZ in
@@ -99,7 +88,7 @@ theorem exists_z0 : ∃ z₀ : G, ∃ hz₀ : z₀ ∈ ch6ZS T L V, z₀ ∉ qua
   · exact Or.inl ((tmk_eq_one_iff _).mpr hzZ)
   · refine Or.inr ?_
     have hprod : z * z₀ ∈ quasithinOmegaOneCenter T :=
-      mul_mem_of_relIndex_two (relIndex_Z_ZS h hZ) hz hz₀ hzZ hz₀Z
+      index_two_mul_mem (relIndex_Z_ZS h hZ) hz hz₀ hzZ hz₀Z
     have h1 : tmk T L V (⟨z, le_conjClosure _ _ hz⟩ * ⟨z₀, le_conjClosure _ _ hz₀⟩ :
         ↥(UU T L V)) = 1 := (tmk_eq_one_iff _).mpr hprod
     rw [tmk_mul] at h1

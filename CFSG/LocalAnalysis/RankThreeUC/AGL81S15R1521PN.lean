@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PM
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PK
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -282,7 +283,7 @@ theorem mem_uniqueSet_of_order_three_aux_main_gen {G : Type} [Group G] [Finite G
     CFSG.SectionRank.le_pRank Nat.prime_three.one_lt le_rfl hAmap hAc
   have hN0 : Subgroup.normalizer ((A.map M.subtype : Subgroup G) : Set G) ≤
       rankThreeGamma 1 3 (E₀.map M.subtype) :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (Subgroup.map_mono hAE₀) hk
+    GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (Subgroup.map_mono hAE₀) hk
   have hN : Subgroup.normalizer ((A.map M.subtype : Subgroup G) : Set G) ≤ M := hN0.trans hΓ₀
   refine ⟨Subgroup.map_subtype_le A, fun g hg => ?_⟩
   obtain ⟨a₀, ha₀A, ha₀1⟩ : ∃ a ∈ A, a ≠ 1 := by

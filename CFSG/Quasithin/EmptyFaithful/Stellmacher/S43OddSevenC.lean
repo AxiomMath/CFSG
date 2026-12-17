@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddSevenA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddSevenFin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveSwapB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem false_of_le_normalizer (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     {X : Subgroup G} (hX : X ≤ stab β ⊓ stab γ) (hXQ : ¬ X ≤ Qv β)
     (hXN : X ≤ Subgroup.normalizer (Wn α : Set G)) : False := by
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hgen := F53.sup_edge_eq_stab hA hβv hγ (nbrs_symm hβ) hγα hX hXQ
+  have hgen := F53.sup_edge_eq_stab hA hβv hγ (S42B1.nbrs_symm hβ) hγα hX hXQ
   have hNβ : stab β ≤ Subgroup.normalizer (Wn α : Set G) := by
     rw [← hgen]
     exact sup_le hXN (inf_le_right.trans (stab_le_normalizer_Wn α))
@@ -50,7 +52,7 @@ theorem comm_eq_of_inv_mul_mem (hA : F53Amalgam H M S) {l : Geo H M} {q z c : G}
 theorem comm_mul_eq (hA : F53Amalgam H M S) (hs : Sit43 α) (hb5 : 5 ≤ bMin H M) {q z c : G}
     (hq : q ∈ Wn α) (hzc : ⁅z, c⁆ ∈ Wn α) : ⁅q * z, c⁆ = ⁅z, c⁆ * ⁅q, c⁆ := by
   have hc1 : q * ⁅z, c⁆ = ⁅z, c⁆ * q :=
-    Twelve.comm_of_elemAbelian (isElemAbelian_Wn_of_five hA hs hb5) hq hzc
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Wn_of_five hA hs hb5) hq hzc
   calc ⁅q * z, c⁆ = (q * ⁅z, c⁆) * q⁻¹ * ⁅q, c⁆ := by simp only [commutatorElement_def]; group
     _ = (⁅z, c⁆ * q) * q⁻¹ * ⁅q, c⁆ := by rw [hc1]
     _ = ⁅z, c⁆ * ⁅q, c⁆ := by group
@@ -67,7 +69,7 @@ theorem exists_gamma (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H M
   · rw [h, CosetGeom.dist_comm] at hdγ
     have := d.dν
     omega
-  · have h2 := Core.dist_le_of_mem_nbrs hA (x := γ) (y := ν) (z := α') (nbrs_symm d.hν)
+  · have h2 := Core.dist_le_of_mem_nbrs hA (x := γ) (y := ν) (z := α') (S42B1.nbrs_symm d.hν)
     rw [CosetGeom.dist_comm γ ν] at h2
     exact Core.Vn_le_Qv_of_dist hA hs (d.vtypes hA hs ho).1
       (by rw [CosetGeom.dist_comm]; omega)
@@ -77,7 +79,7 @@ theorem exists_mul_of_le_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
     ∃ q ∈ Wn α ⊓ Qv α', ∃ z ∈ Zv α, w = q * z := by
   have hwE : w ∈ Qv α' ⊔ Zv α := by
     rw [sup_comm, Core.Zv_sup_Qv_crit hA hs ho d.crit d.hν d.dν]
-    exact ⟨pCoreOf_le 2 _ (hWQ hw), Qv_le_stab_of_mem_nbrs hA (nbrs_symm d.hν) (hWQ hw)⟩
+    exact ⟨pCoreOf_le 2 _ (hWQ hw), Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm d.hν) (hWQ hw)⟩
   have hZn : Zv α ≤ Subgroup.normalizer (Qv α' : Set G) :=
     (Core.Zv_le_stab_crit hA hs d.crit).trans (le_normalizer_pCoreOf 2 _)
   obtain ⟨q, hq, z, hz, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hZn).mp hwE
@@ -96,11 +98,11 @@ theorem exists_not_inv_mul_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
   have hα'v := (d.vtypes hA hs ho).1
   have hVeq : Zv ν ⊔ Zv l = Vn α' :=
     hs.Zv_sup_Zv_eq hA h26 (by omega) hα'v d.hν d.hl d.lν.symm h6
-  have hVab := Sit43.isElemAbelian_Vn_of_three hA (by omega) α'
+  have hVab := isElemAbelian_Vn hA (by omega) α'
   have hcV : ∀ a ∈ Vn α', ∀ b ∈ Vn α', a * b = b * a := fun a ha b hb =>
-    comm_of_elemAbelian hVab ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab ha hb
   have hnl : Zv l ≤ Subgroup.normalizer (Zv ν : Set G) :=
-    (Core.Zv_le_Vn d.hl).trans (le_normalizer_of_comm hcV (Core.Zv_le_Vn d.hν))
+    (Sit43.Zv_le_Vn_nbrs d.hl).trans (y5x_le_normalizer_of_comm hcV (Sit43.Zv_le_Vn_nbrs d.hν))
   have hwv : ∀ w ∈ Wn α, ∀ v ∈ Vn α', ⁅w, v⁆ ∈ ⁅Vn β, Vn α'⁆ := by
     intro w hw v hv
     obtain ⟨q, hq, z, hz, rfl⟩ := exists_mul_of_le_Qv hA h26 hs ho d hWQ hw
@@ -109,12 +111,12 @@ theorem exists_not_inv_mul_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     obtain ⟨z', hz', hz'q⟩ := hcon q hq
     have hql : ⁅q, cl⁆ = ⁅z', cl⁆ := comm_eq_of_inv_mul_mem hA hcl hz'q
     have hR1 : ⁅z', cl⁆ ∈ ⁅Vn β, Vn α'⁆ :=
-      Subgroup.commutator_mem_commutator (Sit43.Zv_le_Vn d.hβ hz'.1) (Core.Zv_le_Vn d.hl hcl)
+      Subgroup.commutator_mem_commutator (F53B3.O2.Zv_mu_le_Vn d.hβ hz'.1) (Sit43.Zv_le_Vn_nbrs d.hl hcl)
     have hR2 : ⁅z, cν * cl⁆ ∈ ⁅Vn β, Vn α'⁆ :=
-      Subgroup.commutator_mem_commutator (Sit43.Zv_le_Vn d.hβ hz) hv
+      Subgroup.commutator_mem_commutator (F53B3.O2.Zv_mu_le_Vn d.hβ hz) hv
     have h1 : q * cν = cν * q :=
       (Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA ν (hWQ hq.1)) cν hcν).symm
-    have h2 : cν * ⁅z', cl⁆ = ⁅z', cl⁆ * cν := hcV _ (Core.Zv_le_Vn d.hν hcν) _ (hRV hR1).2
+    have h2 : cν * ⁅z', cl⁆ = ⁅z', cl⁆ * cν := hcV _ (Sit43.Zv_le_Vn_nbrs d.hν hcν) _ (hRV hR1).2
     have hqν : q * cν * q⁻¹ = cν := by rw [h1]; group
     have hqv : ⁅q, cν * cl⁆ = ⁅z', cl⁆ := by
       calc ⁅q, cν * cl⁆ = (q * cν * q⁻¹) * ⁅q, cl⁆ * cν⁻¹ := by
@@ -129,7 +131,7 @@ theorem exists_not_inv_mul_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     (le_inf (Core.Vn_le_stab_beta hA hs ho d.crit (d.dist_beta hA))
       (hVγ.trans (pCoreOf_le 2 _)))
     (Core.not_Vn_le_Qv_crit hA h26 hs ho (by omega) d.crit d.hβ (d.dist_beta hA)) ?_
-  refine Sit43.le_normalizer_of_conj_mem fun v hv w hw => ?_
+  refine CFSG.le_normalizer_of_conj fun v hv w hw => ?_
   have e : v * w * v⁻¹ = ⁅w, v⁆⁻¹ * w := by simp only [commutatorElement_def]; group
   rw [e]
   exact (Wn α).mul_mem ((Wn α).inv_mem (hRW (hwv w hw v hv))) hw
@@ -153,7 +155,7 @@ theorem not_Wn_le_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
       (Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA l (hcon z hz)) v hv)]
     exact Subgroup.one_mem _
   have hzaW : za ∈ Wn α ⊓ Qv α' := ⟨hZW hza.1, hza.2⟩
-  obtain ⟨D'⟩ := (hs.of_vtype_false hlv).exists_dict5 hA (nbrs_symm d.hl)
+  obtain ⟨D'⟩ := (hs.of_vtype_false hlv).exists_dict5 hA (S42B1.nbrs_symm d.hl)
   have hQl : Qv α' ≤ stab l := Qv_le_stab_of_mem_nbrs hA d.hl
   have hT : ∀ q (hq : q ∈ Wn α ⊓ Qv α'), D'.ψ ⟨q, hQl hq.2⟩ ∈ S5ThatF := by
     intro q hq
@@ -204,7 +206,7 @@ theorem not_Wn_le_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     intro c hc w hw
     obtain ⟨q, hq, z, hz, rfl⟩ := exists_mul_of_le_Qv hA h26 hs ho d hWQ hw
     have hzc : ⁅z, c⁆ ∈ Wn α := hRW (Subgroup.commutator_mem_commutator
-      (Sit43.Zv_le_Vn d.hβ hz) (Core.Zv_le_Vn d.hl hc.1))
+      (F53B3.O2.Zv_mu_le_Vn d.hβ hz) (Sit43.Zv_le_Vn_nbrs d.hl hc.1))
     rw [comm_mul_eq hA hs hb5 hq.1 hzc]
     rcases hqc q hq c hc with h | h
     · exact ⟨z, hz, 1, (Zv α).one_mem, by rw [h, commutatorElement_one_left]⟩
@@ -215,16 +217,16 @@ theorem not_Wn_le_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     obtain ⟨z₁, hz₁, z₂, hz₂, e⟩ := hwc c hc w hw
     rw [e]
     exact Subgroup.mul_mem _
-      (Subgroup.commutator_mem_commutator (Sit43.Zv_le_Vn d.hβ hz₁) (Core.Zv_le_Vn d.hl hc.1))
-      (Subgroup.commutator_mem_commutator (Sit43.Zv_le_Vn d.hβ hz₂) (Core.Zv_le_Vn d.hl hc.1))
+      (Subgroup.commutator_mem_commutator (F53B3.O2.Zv_mu_le_Vn d.hβ hz₁) (Sit43.Zv_le_Vn_nbrs d.hl hc.1))
+      (Subgroup.commutator_mem_commutator (F53B3.O2.Zv_mu_le_Vn d.hβ hz₂) (Sit43.Zv_le_Vn_nbrs d.hl hc.1))
   obtain ⟨γ, hγ, hγα, hVγ⟩ := exists_gamma hA hs ho (by omega) d
   have hCQ : Zv l ⊓ Subgroup.centralizer ({x} : Set G) ≤ Qv β := by
     by_contra hCQ
     refine false_of_le_normalizer hA h26 hs (by omega) d.hβ hγ hγα ?_ hCQ ?_
     · intro c hc
       exact ⟨Core.Zv_le_stab_beta hA hs ho d.crit (d.dist_beta hA) d.hl hc.1,
-        pCoreOf_le 2 _ (hVγ (Core.Zv_le_Vn d.hl hc.1))⟩
-    · refine Sit43.le_normalizer_of_conj_mem fun c hc w hw => ?_
+        pCoreOf_le 2 _ (hVγ (Sit43.Zv_le_Vn_nbrs d.hl hc.1))⟩
+    · refine CFSG.le_normalizer_of_conj fun c hc w hw => ?_
       have e : c * w * c⁻¹ = ⁅w, c⁆⁻¹ * w := by simp only [commutatorElement_def]; group
       rw [e]
       exact (Wn α).mul_mem ((Wn α).inv_mem (hRW (hcR c hc w hw))) hw

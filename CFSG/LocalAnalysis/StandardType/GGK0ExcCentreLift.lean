@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.CentralExt.CoprimeLift
 public import CFSG.LocalAnalysis.StandardType.GGFixSub
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,12 +17,6 @@ private lemma lk0xpc_orderOf_pow_p {G : Type*} [Group G] {p : ℕ} [Fact p.Prime
   obtain ⟨n, hn⟩ := hx
   apply exists_orderOf_eq_pow_of_pow_eq_one (p := p) (x := x ^ p) (n := n)
   rw [← pow_mul, mul_comm p (p ^ n), pow_mul, ← hn, pow_orderOf_eq_one, one_pow]
-
-private lemma lk0xpc_orderOf_conj {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  exact (SemiconjBy.orderOf_eq g (show SemiconjBy g x (g * x * g⁻¹) by
-    unfold SemiconjBy
-    group)).symm
 
 theorem lift_elemAbelian_central
     {R L' : Type} [Group R] [Group L'] [Finite L'] {p : ℕ} (hp : p.Prime)
@@ -78,7 +74,7 @@ theorem lift_elemAbelian_central
       group
     have hconj : ∃ n : ℕ, orderOf (g * z * g⁻¹) = p ^ n := by
       obtain ⟨n, hn⟩ := hzord
-      exact ⟨n, by rw [lk0xpc_orderOf_conj, hn]⟩
+      exact ⟨n, by rw [Monster.GMS.orderOf_conj_aux, hn]⟩
     have heq : g * z * g⁻¹ = z :=
       eq_of_pElement hker hC (x := g * z * g⁻¹) (y := z) hpsi hconj hzord
     calc g * z = g * z * g⁻¹ * g := by group

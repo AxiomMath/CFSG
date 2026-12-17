@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item169GeneralDefs
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.Walter.W67.Section5.P56AbHallTools
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,7 +52,7 @@ theorem mem_scriptQ_of_le_thetaCen {A Q : Subgroup G} {a : G}
   · have hCB : Subgroup.centralizer (B : Set G) ≤ Ca :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haB)
     have hle : Y ≤ pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
-      le_pPrimeCoreOf inf_le_right (le_normalizer_inf (hCB.trans hCaθ) Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (le_normalizer_inf' (hCB.trans hCaθ) Subgroup.le_normalizer)
         hcop
     exact hle.trans (le_sup_left.trans le_sup_left)
   · have hAM := le_zpowers_sup_of_not_mem hB ha haB
@@ -72,7 +73,7 @@ theorem mem_scriptQ_of_le_thetaCen {A Q : Subgroup G} {a : G}
             (Subgroup.mem_centralizer_iff.mp hxB z hz)
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hsub (hAM hy)))
     have hle : Y ≤ pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
-      le_pPrimeCoreOf hleA (le_normalizer_inf (hCACa.trans hCaθ)
+      le_pPrimeCoreOf hleA (le_normalizer_inf' (hCACa.trans hCaθ)
         (hCAB.trans Subgroup.le_normalizer)) hcop
     exact hle.trans (le_sup_right.trans le_sup_left)
 

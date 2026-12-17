@@ -16,7 +16,7 @@ theorem sec123_perm_unique {φ : (Fin 5 → ZMod 2) → G}
     {σ σ' : Equiv.Perm (Fin 5)} (h : ∀ v, IsEvenVec v → x * φ v * x⁻¹ = φ (permVec σ v))
     (h' : ∀ v, IsEvenVec v → x * φ v * x⁻¹ = φ (permVec σ' v)) : σ = σ' := by
   refine permVec_injective_five fun v hv => ?_
-  exact hinj _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec σ' hv)
+  exact hinj _ _ (permVec_even σ hv) (permVec_even σ' hv)
     ((h v hv).symm.trans (h' v hv))
 
 theorem sec123_exists_hom {φ : (Fin 5 → ZMod 2) → G} {H : Subgroup G}
@@ -29,7 +29,7 @@ theorem sec123_exists_hom {φ : (Fin 5 → ZMod 2) → G} {H : Subgroup G}
       (∀ v, IsEvenVec v → φ (permVec σ v) = φ (permVec σ' v)) → σ = σ' := by
     intro σ σ' h
     refine permVec_injective_five fun v hv => ?_
-    exact hinj _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec σ' hv) (h v hv)
+    exact hinj _ _ (permVec_even σ hv) (permVec_even σ' hv) (h v hv)
   have hact' : ∀ x : G, ∃ σ : Equiv.Perm (Fin 5),
       x ∈ H → ∀ v, IsEvenVec v → x * φ v * x⁻¹ = φ (permVec σ v) := by
     intro x
@@ -49,7 +49,7 @@ theorem sec123_exists_hom {φ : (Fin 5 → ZMod 2) → G} {H : Subgroup G}
         intro x y
         apply huniq
         intro v hv
-        rw [permVec_mul]
+        rw [sec4F_permVec_mul]
         have hxy := hθ ((x : G) * (y : G)) (H.mul_mem x.2 y.2) v hv
         rw [Subgroup.coe_mul]
         rw [← hxy]
@@ -58,7 +58,7 @@ theorem sec123_exists_hom {φ : (Fin 5 → ZMod 2) → G} {H : Subgroup G}
           _ = (x : G) * φ (permVec (θ (y : G)) v) * (x : G)⁻¹ := by
                 rw [hθ (y : G) y.2 v hv]
           _ = φ (permVec (θ (x : G)) (permVec (θ (y : G)) v)) :=
-                hθ (x : G) x.2 _ (isEvenVec_permVec _ hv) }
+                hθ (x : G) x.2 _ (permVec_even _ hv) }
   exact ⟨Θ, fun x v hv => hθ (x : G) x.2 v hv⟩
 
 end CFSG.OddStandard.SmallF3.Omega

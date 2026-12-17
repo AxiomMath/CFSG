@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Cover
 public import CFSG.GH74.Generic.GKFFinal
 public import CFSG.GH74.E2.FactsK
 public import CFSG.GH74.GLS.Stage1.Main.Gen4NoL34Proof
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -148,14 +151,6 @@ private def cellP (t g : M4 F) (a b : F) : M4 F := (1 + a • t) * (1 + b • g)
 private def JointEig (t g : M4 F) (a b : F) (x : Fin 2 ⊕ Fin 2 → F) : Prop :=
   t *ᵥ x = a • x ∧ g *ᵥ x = b • x
 
-private lemma four_ne_zero (h2 : (2 : F) ≠ 0) : (4 : F) ≠ 0 := by
-  intro h
-  have h22 : (2 : F) * 2 = 0 := by linear_combination h
-  exact (mul_eq_zero.mp h22).elim h2 h2
-
-private lemma mul_self_of_pm {a : F} (h : a = 1 ∨ a = -1) : a * a = 1 := by
-  rcases h with rfl | rfl <;> ring
-
 private lemma sympForm_zero_left (w : Fin 2 ⊕ Fin 2 → F) : sympForm 0 w = 0 := by
   simp [sympForm]
 
@@ -296,7 +291,7 @@ private lemma exists_pair (t g : M4 F) (h2 : (2 : F) ≠ 0) (ht : tᵀ * sympJ F
     {a b : F} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) {x : Fin 2 ⊕ Fin 2 → F}
     (hx : JointEig t g a b x) (hx0 : x ≠ 0) :
     ∃ y, JointEig t g a b y ∧ sympForm x y ≠ 0 := by
-  have h4 := four_ne_zero h2
+  have h4 := four_ne_zero_of h2
   obtain ⟨z, hz⟩ : ∃ z, sympForm x z ≠ 0 := by
     by_contra hcon
     push Not at hcon
@@ -344,9 +339,9 @@ private lemma three_cells (t g : M4 F) (h2 : (2 : F) ≠ 0) (ht : tᵀ * sympJ F
   obtain ⟨z1, hz1⟩ := exists_mulVec_ne_zero n1
   obtain ⟨z2, hz2⟩ := exists_mulVec_ne_zero n2
   obtain ⟨z3, hz3⟩ := exists_mulVec_ne_zero n3
-  have m1 := cellP_mem t g htt hgg hcomm (mul_self_of_pm ha1) (mul_self_of_pm hb1) z1
-  have m2 := cellP_mem t g htt hgg hcomm (mul_self_of_pm ha2) (mul_self_of_pm hb2) z2
-  have m3 := cellP_mem t g htt hgg hcomm (mul_self_of_pm ha3) (mul_self_of_pm hb3) z3
+  have m1 := cellP_mem t g htt hgg hcomm (sq_sign ha1) (sq_sign hb1) z1
+  have m2 := cellP_mem t g htt hgg hcomm (sq_sign ha2) (sq_sign hb2) z2
+  have m3 := cellP_mem t g htt hgg hcomm (sq_sign ha3) (sq_sign hb3) z3
   obtain ⟨y1, my1, p1⟩ := exists_pair t g h2 ht hg htt hgg hcomm ha1 hb1 m1 hz1
   obtain ⟨y2, my2, p2⟩ := exists_pair t g h2 ht hg htt hgg hcomm ha2 hb2 m2 hz2
   obtain ⟨y3, my3, p3⟩ := exists_pair t g h2 ht hg htt hgg hcomm ha3 hb3 m3 hz3
@@ -390,7 +385,7 @@ private theorem sp4_comm_involution (t g : M4 F) (h2 : (2 : F) ≠ 0) (ht : tᵀ
     (hg : gᵀ * sympJ F * g = sympJ F) (htt : t * t = 1) (hgg : g * g = 1)
     (hcomm : g * t = t * g) (ht1 : t ≠ 1) (ht2 : t ≠ -1) :
     g = 1 ∨ g = -1 ∨ g = t ∨ g = -t := by
-  have h4 := four_ne_zero h2
+  have h4 := four_ne_zero_of h2
   have hsum := sum_cellP t g
   have eA : t * cellP t g 1 1 = cellP t g 1 1 := by
     rw [t_mul_cellP t g htt (by norm_num), one_smul]
@@ -498,20 +493,6 @@ open Matrix CFSG.Assembly.LowTwoRank
 
 variable {F : Type} [Field F]
 
-private lemma two_ne_zero_of_odd_card [Finite F] (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h2
-  have h1 : (2 : ℕ) • (1 : F) = 0 := by
-    rw [nsmul_eq_mul]
-    simpa using h2
-  have hord : addOrderOf (1 : F) = 2 := addOrderOf_eq_prime h1 one_ne_zero
-  have hdvd := addOrderOf_dvd_natCard (1 : F)
-  rw [hord] at hdvd
-  exact (Nat.not_even_iff_odd.mpr hF) (even_iff_two_dvd.mpr hdvd)
-
-private lemma neg_one_mem_statedSp2 : (-1 : GL (Fin 2 ⊕ Fin 2) F) ∈ StatedSp 2 F := by
-  rw [CFSG.Open.StatedAPI.mem_statedSp_iff]
-  simp
-
 private abbrev spMat (x : StatedSp 2 F) : M4 F := ((x : GL (Fin 2 ⊕ Fin 2) F) : M4 F)
 
 private lemma spMat_mul (x y : StatedSp 2 F) : spMat (x * y) = spMat x * spMat y := by
@@ -592,7 +573,7 @@ end SympGroup
 
 private theorem pRank_le_two_of_statedSp2 {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F))
     {Q : Type} [Group Q] (e : Q ≃* StatedSp 2 F) : CFSG.pRank 2 Q ≤ 2 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF
   unfold CFSG.pRank
   refine csSup_le' ?_
   rintro r ⟨A, hA, hcard⟩

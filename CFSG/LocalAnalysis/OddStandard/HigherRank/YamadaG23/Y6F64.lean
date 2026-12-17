@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F61
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Frat
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Quo
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,28 +15,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem y6_card_map_mul_card_ker {X C K : Subgroup G} {Q : Type*} [Group Q] (hCX : C ≤ X)
-    (hKC : K ≤ C) (ψ : ↥X →* Q) (hker : ψ.ker = K.subgroupOf X) :
-    Nat.card ↥((C.subgroupOf X).map ψ) * Nat.card ↥K = Nat.card ↥C := by
-  have hrange : (ψ.domRestrict (C.subgroupOf X)).range = (C.subgroupOf X).map ψ :=
-    MonoidHom.domRestrict_range (C.subgroupOf X) ψ
-  have hkerf : (ψ.domRestrict (C.subgroupOf X)).ker = ψ.ker.subgroupOf (C.subgroupOf X) := rfl
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (ψ.domRestrict (C.subgroupOf X)).ker
-  have h2 : Nat.card (↥(C.subgroupOf X) ⧸ (ψ.domRestrict (C.subgroupOf X)).ker) =
-      Nat.card ↥(ψ.domRestrict (C.subgroupOf X)).range :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange (ψ.domRestrict (C.subgroupOf X))).toEquiv
-  have h3 : Nat.card ↥(ψ.domRestrict (C.subgroupOf X)).ker = Nat.card ↥K := by
-    have hle : K.subgroupOf X ≤ C.subgroupOf X := fun x hx => hKC hx
-    rw [hkerf, hker]
-    exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans
-      (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hKC.trans hCX)).toEquiv)
-  have h4 : Nat.card ↥(C.subgroupOf X) = Nat.card ↥C :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCX).toEquiv
-  rw [← hrange, ← h3, ← h2, ← h4]
-  exact h1.symm
 
 theorem y6_four123 (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     (hRT : c.s.R ≠ c.s.T) : c.Four1 ∧ c.Four2 ∧ c.Four3 := by

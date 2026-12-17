@@ -536,7 +536,7 @@ theorem exists_rootSet_mul
     (hx : x ∈ D) (hdx : ¬ Commute d x) (hpx : PSL2Pair D d x) (hpx' : PSL2Pair D x d)
     {g : G} (hg : g ∈ rootGroup D d) (hgW : g ∉ Wof D d x) :
     ∃ e ∈ rootSet D d, ∃ z ∈ rootGroup D d ⊓ rootGroup D x, g = e * z := by
-  obtain ⟨C, S, hC⟩ := exists_goodCompl h hd hx hdx hpx
+  obtain ⟨C, S, hC⟩ := exists_goodCompl_aux h hd hx hdx hpx
   obtain ⟨n₀, hn₀C, hn₀S, -, hn₀Wraw⟩ := exists_conj_rootGroup h hx hpx hC
   have hQ := Qof_comm h hd hx hdx hpx hpx'
   have hn₀W : conjSubgroup n₀ (Wof D d x) = Wof D x d := by

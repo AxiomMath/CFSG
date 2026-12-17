@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.E6TwD4T2.Kit
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
 
 set_option exponentiation.threshold 800
 
@@ -114,21 +115,6 @@ theorem pack_rep {a b c : ℕ} {g : ℕ → ℕ} (ha : a < 2 ^ 729) (hb : b < 2 
     · rw [g2, h2]
   · interval_cases s <;> simp [g0, g1, g2, hk]
 
-theorem rec_and_iff (f : ℕ → Bool) (n : ℕ) :
-    Nat.rec (motive := fun _ => Bool) true (fun k ih => Bool.and ih (f k)) n = true ↔
-      ∀ k < n, f k = true := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    change (Nat.rec (motive := fun _ => Bool) true (fun k ih => Bool.and ih (f k)) n && f n) = true ↔ _
-    rw [Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ k hk
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-      · exact h1 k hk
-      · exact h2
-    · intro h; exact ⟨fun k hk => h k (by omega), h n (by omega)⟩
-
 theorem lrec_and_iff {α : Type} (g : α → Bool) (L : List α) :
     List.rec (motive := fun _ => Bool) true (fun x _ ih => Bool.and ih (g x)) L = true ↔
       ∀ x ∈ L, g x = true := by
@@ -178,10 +164,10 @@ theorem lor_fold_tb {α : Type} (g : α → ℕ) (L : List α) (i : ℕ) :
 theorem planes_spec (hP : planesOK = true) {j a : ℕ} (hj : j < 6) (ha : a < 3) :
     pl j a < 2 ^ 729 ∧ ∀ k < 729, (pl j a).testBit k = decide (k / 3 ^ j % 3 = a) := by
   unfold planesOK at hP
-  rw [rec_and_iff] at hP
+  rw [recAll_iff] at hP
   have h1 := hP j hj
   beta_reduce at h1
-  rw [rec_and_iff] at h1
+  rw [recAll_iff] at h1
   have h2 := h1 a ha
   beta_reduce at h2
   rw [Bool.and_eq_true] at h2
@@ -189,7 +175,7 @@ theorem planes_spec (hP : planesOK = true) {j a : ℕ} (hj : j < 6) (ha : a < 3)
   refine ⟨?_, fun k hk => ?_⟩
   · have := Nat.blt_eq.mp hlt
     rwa [Nat.shiftLeft_eq', Nat.one_shiftLeft] at this
-  · rw [rec_and_iff] at h3
+  · rw [recAll_iff] at h3
     have h4 := h3 k hk
     beta_reduce at h4
     have hb : ∀ b c : Bool, beqB b c = true → b = c := by decide
@@ -324,7 +310,7 @@ theorem pairsK_sound {r3 wts wlv : List (List ℕ)} {sig sigL : List ℕ} {G : �
     obtain ⟨t, _, rfl⟩ := List.mem_map.1 hws
     exact wv_good r3 t w hw
   unfold pairsK at h
-  rw [rec_and_iff] at h
+  rw [recAll_iff] at h
   have hc : condK wlv sigL G k₁ = true := h k₁ hk₁
   unfold condK at hc
   rw [Bool.or_eq_true] at hc

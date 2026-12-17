@@ -2,6 +2,9 @@ module
 
 public import CFSG.Monster.B.Intertwiner.PairFacts
 public import Certificates.Certificate3048
+import Certificates.Kernel.BabyMonster.Pair.Max2A
+import Certificates.Kernel.BabyMonster.Pair.Max2C
+import Certificates.Kernel.BabyMonster.Pair.Pinned
 
 public section
 
@@ -213,10 +216,6 @@ theorem isUnit_wordQ {w : List ℕ} (hw : ∀ j ∈ w, j < 26) (hQ : ∀ j < 26,
     exact (hQ j (hw j List.mem_cons_self)).mul
       (ih fun k hk => hw k (List.mem_cons_of_mem _ hk))
 
-theorem basisWord_lt26 : ∀ j ∈ basisWord, j < 26 := by decide +kernel
-
-theorem parityWord_lt26 : ∀ j ∈ parityWord24, j < 26 := by decide +kernel
-
 theorem bridgeZE_lt : ∀ j ∈ Dyadic.bridgeZE, j < 22 := by decide +kernel
 
 theorem comm_conj {M A B : MatB} (hM : IsUnit M) (h : A * B = B * A) :
@@ -242,20 +241,16 @@ section Kernel
 
 open CFSG.Monster.B.Dyadic
 
-theorem max2K : FactMax2 := Certificates.certificate3048.1
-
-theorem pinnedK : FactPinned := Certificates.certificate3048.2
-
 theorem TK_isUnit : IsUnit TK :=
-  pinnedK.2.2.2.2.2.2.1
+  CertificateChecks.KernelBM.Pair.factPinned.2.2.2.2.2.2.1
 
 theorem cK_isUnit : IsUnit cK :=
-  (Matrix.isUnit_iff_isUnit_det _).2 (Matrix.isUnit_det_of_right_inverse pinnedK.1)
+  (Matrix.isUnit_iff_isUnit_det _).2 (Matrix.isUnit_det_of_right_inverse CertificateChecks.KernelBM.Pair.factPinned.1)
 
 theorem dK_isUnit : IsUnit dK := by
   refine (Matrix.isUnit_iff_isUnit_det _).2 (Matrix.isUnit_det_of_right_inverse (B := dK ^ 47) ?_)
   rw [← pow_succ']
-  exact pinnedK.2.2.1
+  exact CertificateChecks.KernelBM.Pair.factPinned.2.2.1
 
 theorem wordCD_eq (w : List Bool) : wordCD w = wordTwo cK dK w := rfl
 
@@ -266,17 +261,17 @@ theorem wordCD_isUnit (w : List Bool) : IsUnit (wordCD w) := by
 theorem D_mul_wordCD (w : List Bool) :
     dK ^ 24 * wordCD w = wordCD w * dK ^ 24 := by
   rw [wordCD_eq]
-  exact mul_wordTwo_comm pinnedK.2.2.2.2.2.1 (Commute.self_pow dK 24).eq.symm w
+  exact mul_wordTwo_comm CertificateChecks.KernelBM.Pair.factPinned.2.2.2.2.2.1 (Commute.self_pow dK 24).eq.symm w
 
 @[expose] noncomputable def UbK : MatB :=
   TK * (wordCD bridgeU * (wordCD bridgeV)⁻¹) * TK⁻¹ * UzK
 
 theorem UbK_mul_CK : UbK * CK = TK := by
-  obtain ⟨-, -, -, -, -, -, ⟨hb, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, ⟨hb, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact bridge_mul_mat TK_isUnit (wordCD_isUnit _) (wordCD_isUnit _) hb
 
 theorem ZK_mul_UbK : ZK * UbK = UbK * XK := by
-  obtain ⟨-, -, hTZ, -, -, ⟨-, -, hZU, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, hTZ, -, -, ⟨-, -, hZU, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   have hDP : dK ^ 24 * (wordCD bridgeU * (wordCD bridgeV)⁻¹) =
       wordCD bridgeU * (wordCD bridgeV)⁻¹ * dK ^ 24 := by
     rw [← Matrix.mul_assoc, D_mul_wordCD, Matrix.mul_assoc,
@@ -287,11 +282,11 @@ theorem UbK_isUnit : IsUnit UbK :=
   isUnit_left_of_mul UbK_mul_CK TK_isUnit
 
 theorem CK_isUnit : IsUnit CK := by
-  obtain ⟨-, -, -, -, -, -, ⟨-, hCC⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, ⟨-, hCC⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact (Matrix.isUnit_iff_isUnit_det _).2 (Matrix.isUnit_det_of_right_inverse hCC)
 
 theorem CK_inv : CK⁻¹ = CiK := by
-  obtain ⟨-, -, -, -, -, -, ⟨-, hCC⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, ⟨-, hCC⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact Matrix.inv_eq_right_inv hCC
 
 theorem CK_eq : CK = UbK⁻¹ * TK := by
@@ -299,25 +294,25 @@ theorem CK_eq : CK = UbK⁻¹ * TK := by
     Matrix.one_mul]
 
 theorem G1K_eq : G1K = CK * cK * CK⁻¹ := by
-  obtain ⟨-, -, -, -, -, -, -, ⟨hCc, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, -, ⟨hCc, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact eq_conj_of_mul' CK_isUnit hCc.symm
 
 theorem G2K_eq : G2K = CK * dK * CK⁻¹ := by
-  obtain ⟨-, -, -, -, -, -, -, ⟨-, hCd, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, -, ⟨-, hCd, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact eq_conj_of_mul' CK_isUnit hCd.symm
 
 theorem G1K_inv : G1K⁻¹ = G1K := by
   refine Matrix.inv_eq_right_inv ?_
   rw [G1K_eq]
-  exact conj_sq_one CK_isUnit pinnedK.1
+  exact conj_sq_one CK_isUnit CertificateChecks.KernelBM.Pair.factPinned.1
 
 theorem G2K_inv : G2K⁻¹ = Gi2K := by
-  obtain ⟨-, -, -, -, -, -, -, ⟨-, -, hG⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, -, ⟨-, -, hG⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact Matrix.inv_eq_right_inv hG
 
 theorem ZK_eq :
     ZK = TK * dK ^ 24 * TK⁻¹ := by
-  obtain ⟨-, -, hTZ, -⟩ := max2K.1
+  obtain ⟨-, -, hTZ, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   exact eq_conj_of_mul' TK_isUnit hTZ.symm
 
 theorem XK_eq_conj :
@@ -336,16 +331,16 @@ variable (hQ : ∀ j < 26, IsUnit (Qn j))
 
 include hQ in
 theorem Xm_eq : Xm Qn = Dyadic.XK := by
-  obtain ⟨⟨hV, hXV⟩, -⟩ := max2K.1
+  obtain ⟨⟨hV, hXV⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   have hV' : Qn 1 * Dyadic.VK = Qn 0 * Qn 1 := hV
   rw [Xm, ← eq_conj_of_mul (hQ 1 (by norm_num)) hV']
   exact hXV
 
 include hQ in
 theorem Em_eq {i : ℕ} (hi : i < 22) : Em Qn i = Dyadic.EK i := by
-  obtain ⟨-, -, -, -, -, -, -, -, hPE, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, -, -, -, hPE, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   have hw : ∀ j ∈ basisWord.take (basisLens.getD i 0), j < 26 :=
-    fun j hj => basisWord_lt26 j (List.mem_of_mem_take hj)
+    fun j hj => CertificateChecks.KernelBM.Pair.basis_range j (List.mem_of_mem_take hj)
   have h : wordQ Qn (basisWord.take (basisLens.getD i 0)) * Dyadic.EK i =
       Qn 0 * wordQ Qn (basisWord.take (basisLens.getD i 0)) := hPE i hi
   rw [Em, preConj]
@@ -354,21 +349,21 @@ theorem Em_eq {i : ℕ} (hi : i < 22) : Em Qn i = Dyadic.EK i := by
 include hQ in
 theorem km_eq :
     km Qn Dyadic.TK Dyadic.dK = Dyadic.YK := by
-  obtain ⟨-, -, -, hWZ, ⟨hZwX, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, hWZ, ⟨hZwX, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   have hWZ' : BWm Qn * Dyadic.ZwK = Dyadic.ZK * BWm Qn := hWZ
-  have hB : IsUnit (BWm Qn) := isUnit_wordQ parityWord_lt26 hQ
+  have hB : IsUnit (BWm Qn) := isUnit_wordQ CertificateChecks.KernelBM.Pair.parity_range hQ
   rw [km, zm, ← ZK_eq, Xm_eq hQ, ← hZwX, ← eq_conj_of_mul hB hWZ']
 
 include hQ in
 theorem uWm_eq :
     uWm Qn Dyadic.TK Dyadic.dK = Dyadic.UK := by
-  obtain ⟨-, -, -, -, -, ⟨hWU, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, ⟨hWU, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   rw [uWm, km_eq hQ, ← hWU]
   rfl
 
 include hQ in
 theorem zqm_eq : zqm Qn = Dyadic.ZqK := by
-  obtain ⟨-, -, -, -, -, ⟨-, -, -, hZq⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, ⟨-, -, -, hZq⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   have hE : Dyadic.bridgeZE.map (Em Qn) = Dyadic.bridgeZE.map Dyadic.EK :=
     List.map_congr_left fun i hi => Em_eq hQ (bridgeZE_lt i hi)
   rw [zqm, Xm_eq hQ, hE, hZq]
@@ -376,7 +371,7 @@ theorem zqm_eq : zqm Qn = Dyadic.ZqK := by
 include hQ in
 theorem um_eq :
     um Qn Dyadic.TK Dyadic.cK Dyadic.dK = UbK := by
-  obtain ⟨-, -, -, -, -, ⟨-, hUz, -⟩, -⟩ := max2K.1
+  obtain ⟨-, -, -, -, -, ⟨-, hUz, -⟩, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   rw [um, uWm_eq hQ, zqm_eq hQ, hUz]
   rfl
 
@@ -420,9 +415,9 @@ theorem max2_matrix_facts :
       CFSG.KC.BM.e0 ᵥ* (Em Qn j * Xm Qn ^ Dyadic.rowBitK gramRows i j * Em Qn i)) ∧
     X'm Qn * Xm Qn = Xm Qn * X'm Qn ∧ (W'm dMat genA₂ * Y'm Qn Tmat cMat dMat) ^ 5 = 1 := by
   obtain ⟨-, ⟨hX2, hX1⟩, -, -, ⟨-, hY5, hY1⟩, -, -, -, -, hvx, hgram, hact1,
-    hact2, ⟨hK, -, hK1, hKX⟩, hXp, hWY⟩ := max2K.1
+    hact2, ⟨hK, -, hK1, hKX⟩, hXp, hWY⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
   have hDc : Dyadic.dK ^ 24 * Dyadic.cK = Dyadic.cK * Dyadic.dK ^ 24 :=
-    pinnedK.2.2.2.2.2.1
+    CertificateChecks.KernelBM.Pair.factPinned.2.2.2.2.2.1
   have hX := Xm_eq hQ
   have hE : ∀ i, i < 22 → Em Qn i = Dyadic.EK i := fun i hi => Em_eq hQ hi
   have hG1 : G1m Qn Tmat cMat dMat = Dyadic.G1K := G1m_eq hQ
@@ -441,7 +436,7 @@ theorem max2_matrix_facts :
   · rw [hk]
     exact hY1
   · exact Matrix.mul_nonsing_inv _ (det_unit hT)
-  · exact Matrix.mul_nonsing_inv _ (det_unit (isUnit_wordQ parityWord_lt26 hQ))
+  · exact Matrix.mul_nonsing_inv _ (det_unit (isUnit_wordQ CertificateChecks.KernelBM.Pair.parity_range hQ))
   · rw [hu, hz, hX, ← eq_conj_of_mul UbK_isUnit ZK_mul_UbK.symm]
   · rw [hG1, hX, XK_eq_conj, G1K_eq]
     exact comm_conj CK_isUnit hDc.symm
@@ -474,7 +469,7 @@ theorem max2_file_facts :
     (C0m Qn Tmat cMat dMat)⁻¹ = Dyadic.rowsK KC.BM.Max2.Ci.rows ∧
     G1m Qn Tmat cMat dMat = Dyadic.rowsK KC.BM.Max2.G1.rows ∧
     G2m Qn Tmat cMat dMat = Dyadic.rowsK KC.BM.Max2.G2.rows := by
-  obtain ⟨hXr, hCr, hCir, hG1r, hG2r⟩ := max2K.2
+  obtain ⟨hXr, hCr, hCir, hG1r, hG2r⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.2
   have hC0 : C0m Qn Tmat cMat dMat = Dyadic.CK := C0m_eq hQ
   refine ⟨(Xm_eq hQ).trans hXr, hC0.trans hCr, by rw [hC0, CK_inv]; exact hCir,
     (G1m_eq hQ).trans hG1r, (G2m_eq hQ).trans hG2r⟩

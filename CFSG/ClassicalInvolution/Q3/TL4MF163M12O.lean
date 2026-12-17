@@ -26,7 +26,7 @@ theorem orderOf_ne_four_prod
   have hε : ε ^ 2 = 1 := h2 ε
   have ha4 : a ^ 4 = 1 := by simpa using congrArg Prod.snd hp4
   have ha2 : a ^ 2 ≠ 1 := fun ha => hp2 (by ext <;> simp [hε, ha])
-  refine ha2 (Certificates.certificate2 a (a ^ 2) (fun h => ha2 (by rw [h, one_pow]))
+  refine ha2 (CFSG.GorensteinWalter.no_involution_centralizes_noninvolution_alternatingGroup_five a (a ^ 2) (fun h => ha2 (by rw [h, one_pow]))
     (by rwa [← sq]) (by rw [← pow_add]; exact ha4) (by rw [← pow_succ, ← pow_succ']))
 
 theorem not_fix_of_outer

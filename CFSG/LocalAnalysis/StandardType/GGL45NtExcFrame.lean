@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGL45NtExcFrameLemmas
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcFrameStab
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcCentral
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcCoroot
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -374,7 +375,7 @@ theorem exc_frame_hsat
       have h := hcard
       norm_num at h
       simpa [famSub] using h
-    have hempty : familyKernel a = ∅ := familyKernel_empty_G2_three a ha hcard'
+    have hempty : familyKernel a = ∅ := C14G2Three.familyKernel_empty_G2_three a ha hcard'
     rw [hempty, AddSubgroup.closure_empty, AddSubgroup.mem_bot] at hv
     have hv0 : v = 0 := by
       funext i
@@ -385,7 +386,7 @@ theorem exc_frame_hsat
       exact (mul_eq_zero.mp hi).resolve_left (by norm_num)
     rw [hempty, AddSubgroup.closure_empty, AddSubgroup.mem_bot]
     exact hv0
-  · exact familyKernel_pSaturated hp hp2 h3 h5 (fun h hp3 => hG ⟨h, hp3⟩) a v hv
+  · exact C14PSat.familyKernel_pSaturated hp hp2 h3 h5 (fun h hp3 => hG ⟨h, hp3⟩) a v hv
 
 private theorem eW2_diagKer_mul_comm
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {ι : Type} (a : ι → Fin τ.rank → Lˣ)
@@ -401,7 +402,7 @@ private theorem eW2_diagKer_le_adjointGroup
     diagKer τ L (familyKernel a) ≤ adjointGroup τ L := by
   intro g hg
   obtain ⟨t, rfl, -⟩ := hg
-  exact torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup t)
+  exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup t)
 
 theorem exc_frame_power
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
@@ -769,7 +770,7 @@ private theorem eF1_diagKer_le_torusGroup
 private theorem eF1_diagKer_le_adjointGroup
                                    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] (Ψ : Set (Fin τ.rank → ℤ)) :
     diagKer τ L Ψ ≤ adjointGroup τ L :=
-  fun _ hg => torusGroup_le_adjointGroup (eF1_diagKer_le_torusGroup Ψ hg)
+  fun _ hg => LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (eF1_diagKer_le_torusGroup Ψ hg)
 
 private theorem eF1_famSub_le_torusGroup
                                    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {ι : Type} (a : ι → Fin τ.rank → Lˣ) :
@@ -822,15 +823,6 @@ private theorem eF1_mem_diagKer
     have hci := hucomm (rootDiagUnit τ (a i)) (Subgroup.subset_closure (Set.mem_range_self i))
     rw [← hci]; group
   exact exc_frame_central hIdx hBor hp hp2 h3 h3D h5 he hQ w a ha hfix hfin hsat0 u ⟨huG0, hfam⟩ hupow
-
-private theorem eF1_list_prod_pow
-                                      {Γ : Type*} [Monoid Γ] (z : Γ) (N n : ℕ) :
-    ((List.range n).map fun i => z ^ N ^ i).prod = z ^ (∑ i ∈ Finset.range n, N ^ i) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.prod_append, ih, Finset.sum_range_succ, pow_add]
-    simp
 
 theorem exc_frame_absGeo
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]

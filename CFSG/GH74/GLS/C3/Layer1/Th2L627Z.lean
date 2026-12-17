@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkS4Prelim
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_central_ne_of_isSylowOf
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKN : centralizer ({t'} : Set G) ≤ normalizer (J' : Set G) := fun c hc =>
-    mem_normalizer_of_two_sided (hJ'norm c hc) (fun k hk => by
+    mem_normalizer_of_conj' (hJ'norm c hc) (fun k hk => by
       simpa using hJ'norm c⁻¹ (Subgroup.inv_mem _ hc) k hk)
   have hW : IsSylowOf 2 (S' ⊓ J') J' := hS'.inf_of_le_normalizer hJ'C hKN
   have hWcard : Nat.card ↥(S' ⊓ J') = 2 ^ (Nat.card ↥J').factorization 2 := hW.card_eq
@@ -68,6 +69,6 @@ theorem exists_central_ne_of_isSylowOf
   have ht'O : t' ∈ pPrimeCoreOf 2 J' := ⟨⟨t', htJ⟩, hmem, rfl⟩
   have hdvd : orderOf t' ∣ Nat.card ↥(pPrimeCoreOf 2 J') := Subgroup.orderOf_dvd_natCard _ ht'O
   rw [ht'2] at hdvd
-  exact (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd J')) (even_iff_two_dvd.2 hdvd)
+  exact (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O J')) (even_iff_two_dvd.2 hdvd)
 
 end CFSG.GH74.GLS.Th2.L627

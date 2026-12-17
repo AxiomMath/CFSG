@@ -9,6 +9,11 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentAlt
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -88,7 +93,7 @@ theorem inner_of_gates_pow {K : Type} [Field K] {d : ℕ} [Finite K] (hK : Nat.c
       rw [← hEA]
       exact familyOrbitKernel_le Q this
   have : Subsingleton (K ≃+* K) :=
-    CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.fieldAut_subsingleton hK
+    fieldAut_subsingleton hK
   have hD : α ∈ (linearConjugationHom Q).range := by
     have h1 : (⟨α, hE⟩ : matrixProjectiveImage Q) ∈ ψ.ker := by
       rw [MonoidHom.mem_ker]; exact Subsingleton.elim _ _
@@ -286,26 +291,6 @@ theorem input7_1Inn_holds : Input7_1Inn := by
   intro p hp hp2 Y _ _ _ hY P hP
   exact le_innerAut_of_pPowInner (pPowInner_of_isPiTypeGroup hp hp2 hY) hP
 
-theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut K => φ g) hab
-    simp only [MulAut.conj_apply] at h
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h]
-      _ = b⁻¹ * a * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
-theorem card_mulAut_alt {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6) :
-    Nat.card (MulAut ↥(alternatingGroup (Fin n))) = Nat.factorial n := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn hn6),
-    Nat.card_perm, Nat.card_fin]
-
 theorem input7_1Aut_holds : Sec13e.Input7_1Aut := by
   intro p hp hp3 K _ _ _ hZ hT E hE
   have : Fact p.Prime := ⟨hp⟩
@@ -323,7 +308,7 @@ theorem input7_1Aut_holds : Sec13e.Input7_1Aut := by
     have h2 : p ^ 2 ∣ Nat.card E := hj ▸ pow_dvd_pow p (by omega)
     have hcard : Nat.card (MulAut K) = Nat.factorial (p + 2) := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
-      refine card_mulAut_alt (by omega) fun h6 => ?_
+      refine Input236gt.card_mulAut_alt (by omega) fun h6 => ?_
       have h4 : p = 4 := by omega
       rw [h4] at hp
       norm_num at hp
@@ -332,7 +317,7 @@ theorem input7_1Aut_holds : Sec13e.Input7_1Aut := by
   ·
     have hPi : IsPiTypeGroup p K := Or.inr (Or.inl ⟨n, ε, hn, hO, hfp⟩)
     have hle : E ≤ innerAut K := input7_1Inn_holds p hp (by omega) K hZ hPi E hEp
-    have hinj := conj_injective_of_center_eq_bot hZ
+    have hinj := conj_injective_of_center_bot hZ
     set E' : Subgroup K := E.comap (MulAut.conj : K →* MulAut K) with hE'def
     have hmap : E'.map (MulAut.conj : K →* MulAut K) = E := Subgroup.map_comap_eq_self hle
     have hcard : Nat.card E' = Nat.card E := by
@@ -389,13 +374,6 @@ theorem idxTwoPow_perm (m : ℕ) : IdxTwoPow (Equiv.Perm (Fin m)) := by
   rintro σ ⟨x, y, -, rfl⟩
   rw [pow_two, Equiv.swap_mul_self]
 
-theorem subsingleton_alternatingGroup_of_le_two {m : ℕ} (hm : m ≤ 2) :
-    Subsingleton ↥(alternatingGroup (Fin m)) := by
-  have key : ∀ σ : Equiv.Perm (Fin m), Equiv.Perm.sign σ = 1 → σ = 1 := by
-    interval_cases m <;> decide
-  exact ⟨fun a b => Subtype.ext ((key _ (Equiv.Perm.mem_alternatingGroup.1 a.2)).trans
-    (key _ (Equiv.Perm.mem_alternatingGroup.1 b.2)).symm)⟩
-
 theorem commutator_statedSp_eq_top {n : ℕ} (hn : 3 ≤ n) :
     commutator ↥(StatedSp n (ZMod 2)) = ⊤ := by
   have : IsSimpleGroup ↥(StatedSp n (ZMod 2)) := OmegaFacts.isSimpleGroup_statedSp_zmod_two hn
@@ -409,8 +387,8 @@ theorem commutator_statedSp_eq_top {n : ℕ} (hn : 3 ≤ n) :
       · omega
       · rw [← h] at hprime
         exact absurd hprime (by norm_num))
-  exact OmegaFacts.commutator_eq_top_of_simple_of_center_bot
-    (CatalogInputs.center_eq_bot_of_simple_not_prime hnp)
+  exact commutator_eq_top_of_center_eq_bot
+    (center_eq_bot_of_isSimpleGroup_of_not_prime hnp)
 
 section OmegaPlusFour
 
@@ -492,7 +470,7 @@ theorem inputAbIdx2_holds : InputAbIdx2 := by
     exact ⟨j, by rw [← commutator_def]; exact hj⟩
   rcases hX with ⟨m, hm, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩ | ⟨n, ⟨e⟩⟩ | ⟨ε, n, hn, hO⟩
   · rcases hm with hm | hm
-    · have := subsingleton_alternatingGroup_of_le_two hm
+    · have := subsingleton_alt_of_le_two hm
       have : Subsingleton X := e.toEquiv.subsingleton
       exact idxTwoPow_of_subsingleton
     · exact IdxTwoPow.of_mulEquiv e
@@ -505,7 +483,7 @@ theorem inputAbIdx2_holds : InputAbIdx2 := by
     · obtain ⟨f⟩ :=
         CFSG.HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_one_mulEquiv_perm_three
       exact IdxTwoPow.of_mulEquiv (e.trans f) (idxTwoPow_perm 3)
-    · obtain ⟨f⟩ := OmegaFacts.nonempty_statedSp_two_mulEquiv_perm_six
+    · obtain ⟨f⟩ := HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
       exact IdxTwoPow.of_mulEquiv (e.trans f) (idxTwoPow_perm 6)
     · exact IdxTwoPow.of_mulEquiv e (idxTwoPow_of_perfect (commutator_statedSp_eq_top h3))
   · rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | h3

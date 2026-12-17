@@ -9,7 +9,6 @@ public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 public import CFSG.LieType.Chevalley.RankOneCentralImage
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionPerfect
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeHat
-public import CFSG.Blueprint.SourceExceptionalRootData
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionB
 
 public section
@@ -65,7 +64,7 @@ private theorem torusElt_apply_rootVec_self (i : Fin Tag.E6.rank) (t : Fˣ) :
         (rootVec Tag.E6 F (Pi.single i 1)) =
       ((t ^ 2 : Fˣ) : F) • rootVec Tag.E6 F (Pi.single i 1) := by
   rw [torusElt_rootVec i t (isRoot_single Tag.E6 i), sum_cartan_mul_pi_single,
-    CFSG.Blueprint.EvenSource.cartan_apply_self]
+    CFSG.Blueprint.Chevalley.Tag.cartan_self]
   rfl
 
 private theorem torusElt_apply_rootVec_of_cartan_eq_zero {i j : Fin Tag.E6.rank}
@@ -81,7 +80,7 @@ private theorem not_torusElt_zero_mem_zpowers {ζ : Fˣ} (hζ : orderOf ζ = 3) 
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hmem
   set w : RootModule Tag.E6 F := rootVec Tag.E6 F (Pi.single (0 : Fin Tag.E6.rank) 1) with hwdef
   have hw : w ≠ 0 := by
-    rw [hwdef, rootVec_eq_single_of_isRoot (isRoot_single Tag.E6 0)]
+    rw [hwdef, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single Tag.E6 0)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have hyw : (((torusElt Tag.E6 F 1 ζ : ModGL Tag.E6 F)) :
       Module.End F (RootModule Tag.E6 F)) w = w := by
@@ -158,7 +157,7 @@ theorem rootSubgroup_le_stdLayerD {F : Type} [Field F] [Finite F] [CharP F 2]
   have hαroot : IsRoot Tag.E6 α := hα.1
   have hneg : -α ∈ rootCharKernel c := by
     refine ⟨IsRoot.neg hαroot, ?_⟩
-    rw [show -α = (-1 : ℤ) • α from (neg_one_smul ℤ α).symm, rootChar_zsmul, zpow_neg_one,
+    rw [show -α = (-1 : ℤ) • α from (neg_one_smul ℤ α).symm, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one,
       hα.2, inv_one]
   have hQle : rootSubgroup Tag.E6 F α ⊔ rootSubgroup Tag.E6 F (-α) ≤
       toralCentralizer Tag.E6 F c :=

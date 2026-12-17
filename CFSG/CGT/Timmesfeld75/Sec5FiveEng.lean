@@ -66,7 +66,7 @@ theorem engine (hy : StepHyp T T₁) (hS : Sec3Global T) (hI : Sec3IsoGlobal T)
       simp
     have hlT₁ : l ∈ T₁ := normIn_le _ _ hl
     have hy2 : (x * l * x⁻¹) * (x * l * x⁻¹) = 1 := by
-      have hll : l * l = 1 := elemAbelian_mul_self hcfg.wc₁.1 hlT₁
+      have hll : l * l = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc₁.1 hlT₁
       calc (x * l * x⁻¹) * (x * l * x⁻¹) = x * (l * l) * x⁻¹ := by group
         _ = 1 := by rw [hll]; group
     have hyT₂ : x * l * x⁻¹ ∈ T₂ := by rw [hT₂]; exact conj_mem_conjSubgroup x hlT₁
@@ -115,7 +115,7 @@ theorem engine (hy : StepHyp T T₁) (hS : Sec3Global T) (hI : Sec3IsoGlobal T)
     ⟨h16, h4⟩ | ⟨h, hh, t, ht, hxt⟩
   ·
     exfalso
-    have hTcard : Nat.card T = 16 := by rw [← card_conjSubgroup x₀ T, ← hx₀]; exact h16
+    have hTcard : Nat.card T = 16 := by rw [← RankThree.GF2n.Stroth80.natCard_conjSubgroup x₀ T, ← hx₀]; exact h16
     have hL₁card : Nat.card (normIn T₁ T) = 4 := by rw [hN12]; exact h4
     have hLcard : Nat.card (normIn T T₁) = 4 := by rw [← hsec3.card_normIn_swap]; exact hL₁card
     have hIso : Sec3Iso T T₁ := by

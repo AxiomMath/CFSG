@@ -53,7 +53,7 @@ theorem isConj_of_mk_isConj {p : ℕ} [hp : Fact p.Prime] (O : Subgroup Y) [O.No
   have ha'K : a' ∈ O ⊔ zpowers b := by
     have : a' = b * (b⁻¹ * a') := by group
     rw [this]
-    exact (O ⊔ zpowers b).mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left hbO)
+    exact (O ⊔ zpowers b).mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left hbO)
   have hQ2 : IsPGroup p ((zpowers a').subgroupOf (O ⊔ zpowers b)) :=
     (hpg ha'o).of_equiv (Subgroup.subgroupOfEquivOfLe (zpowers_le.mpr ha'K)).symm
   have hcard : Nat.card ((zpowers a').subgroupOf (O ⊔ zpowers b)) =
@@ -64,10 +64,10 @@ theorem isConj_of_mk_isConj {p : ℕ} [hp : Fact p.Prime] (O : Subgroup Y) [O.No
       ha'o, hb]
   obtain ⟨S2, hS2⟩ := pgroup_sylow_of_card_eq p hp.out _ hQ2 S1 hcard
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq (↥(O ⊔ zpowers b)) S2 S1
-  have hbS1 : (⟨b, mem_sup_right (mem_zpowers b)⟩ : ↥(O ⊔ zpowers b)) ∈ (S1 : Subgroup _) := by
+  have hbS1 : (⟨b, Subgroup.mem_sup_right (mem_zpowers b)⟩ : ↥(O ⊔ zpowers b)) ∈ (S1 : Subgroup _) := by
     rw [hS1]
     exact Subgroup.mem_subgroupOf.mpr (mem_zpowers b)
-  have hbk : (⟨b, mem_sup_right (mem_zpowers b)⟩ : ↥(O ⊔ zpowers b)) ∈
+  have hbk : (⟨b, Subgroup.mem_sup_right (mem_zpowers b)⟩ : ↥(O ⊔ zpowers b)) ∈
       ((k • S2 : Sylow p ↥(O ⊔ zpowers b)) : Subgroup _) := by rw [hk]; exact hbS1
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, hS2] at hbk
   have hmem : k.val⁻¹ * b * k.val ∈ zpowers a' := by

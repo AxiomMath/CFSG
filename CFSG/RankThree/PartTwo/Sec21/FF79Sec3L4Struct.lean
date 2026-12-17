@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Esimple6
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructBase
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructElem
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructA5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,23 +14,16 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 
 open CFSG CFSG.RankThree.PartTwo.Sec21 Subgroup
 
-theorem alt5_nonab : ∃ x y : alternatingGroup (Fin 5), x * y ≠ y * x := by decide +kernel
-
 section Setting
 
 variable {H : Type} [Group H] [Finite H] {β : MulAut H} {Z K : Subgroup H} {z₀ : H}
-
-omit [Finite H] in
-theorem layer_normal_of_ap : (layer H).Normal := by
-  have := CFSG.LocalCores.layer_characteristic (G := H)
-  infer_instance
 
 omit [Finite H] in
 theorem K_simple (hd : FF79APData β Z K z₀) :
     IsSimpleGroup ↥K ∧ ∃ x y : ↥K, x * y ≠ y * x := by
   obtain ⟨e⟩ := hd.K_a5
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨x, y, hxy⟩ := alt5_nonab
+  obtain ⟨x, y, hxy⟩ := Sec15.Y4Core.alternatingGroup_five_nonabelian
   exact ⟨e.isSimpleGroup, e.symm x, e.symm y, fun h => hxy (e.symm.injective (by simpa using h))⟩
 
 omit [Finite H] in
@@ -35,14 +31,14 @@ theorem K_central (hd : FF79APData β Z K z₀) {k : H} (hk : k ∈ K)
     (h : ∀ w ∈ K, w * k = k * w) : k = 1 := by
   obtain ⟨hs, hn⟩ := K_simple hd
   have := hs
-  have := eq_one_of_central_of_simple (X := ↥K) hn (x := ⟨k, hk⟩) fun w =>
+  have := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple (X := ↥K) hn (x := ⟨k, hk⟩) fun w =>
     Subtype.ext (h w w.2)
   exact congrArg Subtype.val this
 
 theorem K_order3 (hd : FF79APData β Z K z₀) : ∃ a ∈ K, orderOf a = 3 := by
   obtain ⟨e⟩ := hd.K_a5
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : Nat.card K = 60 := by rw [Nat.card_congr e.toEquiv]; exact A5Klein.card_A5
+  have hc : Nat.card K = 60 := by rw [Nat.card_congr e.toEquiv]; exact card_alternatingGroup_fin_five
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 3 (by rw [hc]; norm_num)
   exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
@@ -50,17 +46,16 @@ variable (hd : FF79APData β Z K z₀)
 include hd
 
 theorem L_facts_simple : IsSimpleGroup ↥(layer H) := (ap_E_simple hd).2.1
-theorem K_le_L : K ≤ layer H := (ap_E_simple hd).2.2.1
 theorem L_stable : ∀ x : H, x ∈ layer H → β x ∈ layer H := (ap_E_simple hd).2.2.2
 
 theorem L_nonab : ∃ x y : ↥(layer H), x * y ≠ y * x := by
   obtain ⟨-, x, y, hxy⟩ := K_simple hd
-  refine ⟨⟨x, K_le_L hd x.2⟩, ⟨y, K_le_L hd y.2⟩, fun h => hxy ?_⟩
+  refine ⟨⟨x, e34_K_le_layer hd x.2⟩, ⟨y, e34_K_le_layer hd y.2⟩, fun h => hxy ?_⟩
   exact Subtype.ext (congrArg (fun x : ↥(layer H) => (x : H)) h)
 
 theorem L_central {x : H} (hx : x ∈ layer H) (h : ∀ w ∈ layer H, w * x = x * w) : x = 1 := by
   have := L_facts_simple hd
-  have := eq_one_of_central_of_simple (X := ↥(layer H)) (L_nonab hd) (x := ⟨x, hx⟩) fun w =>
+  have := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple (X := ↥(layer H)) (L_nonab hd) (x := ⟨x, hx⟩) fun w =>
     Subtype.ext (h w w.2)
   exact congrArg Subtype.val this
 

@@ -17,12 +17,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Golds
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixCaseOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixProper
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderExtensionData
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.StandardType.FS81.HoltSimpleControl
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionLinear
 public import CFSG.Mathlib.RingTheory.UnitOrderOf
 public import CFSG.RankThree.Holt.Basic
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KLC.LayerData
 public import CFSG.RankThree.PartOne.KLCE.EngineGroup
 public import CFSG.RankThree.PartOne.MB3.Defs
@@ -45,6 +43,19 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 

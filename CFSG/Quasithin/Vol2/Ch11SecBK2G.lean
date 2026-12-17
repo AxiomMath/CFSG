@@ -90,8 +90,8 @@ theorem eq_of_f_eq_nat (hf : KGNat.IsCoord (KGNat.linModelNat Γ) H Z π f) {a b
       exact (hf.act β w).trans (KGNat.linModelNat_lin Γ β (f w))
     rw [← e1, ← e2]
     exact h w
-  have hαβ : α = β := Subtype.ext (Units.ext (Matrix.toLin'.injective
-    (LinearMap.ext fun x => by rw [Matrix.toLin'_apply, Matrix.toLin'_apply]; exact hlin x)))
+  have hαβ : α = β := Subtype.ext (Units.ext (Matrix.mulVecLin_injective
+    (LinearMap.ext fun x => by rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]; exact hlin x)))
   rw [← ha', ← hb', hαβ]
 
 theorem eq_pi_of_modZ_nat (hf : KGNat.IsCoord (KGNat.linModelNat Γ) H Z π f)

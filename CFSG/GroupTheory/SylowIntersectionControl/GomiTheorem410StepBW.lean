@@ -8,6 +8,7 @@ import CFSG.GroupTheory.ThompsonAxBNormal
 import CFSG.GroupTheory.SubnormalJoin
 import CFSG.GroupTheory.PowMemSupOfPGroup
 public import CFSG.GroupTheory.SylowIntersectionControl.CharPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,22 +20,6 @@ variable {Ω : Type} [Group Ω] [Finite Ω] {f : PSubgroupSelection 2 Ω}
   {hyp : Subgroup Ω → Prop} {G : Subgroup Ω}
 
 omit [Finite Ω] in
-private theorem isPGroup_two_of_isElemAbelian_bw {U : Subgroup Ω}
-    (hU : IsElemAbelian 2 U) : IsPGroup 2 U := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hU.2 (x : Ω) x.2
-
-omit [Finite Ω] in
-private theorem normalizer_le_normalizer_centralizer_bw (U : Subgroup Ω) :
-    Subgroup.normalizer (U : Set Ω) ≤
-      Subgroup.normalizer (Subgroup.centralizer (U : Set Ω) : Set Ω) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (Subgroup.centralizer_le_normalizer (U : Set Ω))).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer (U : Set Ω))
-
-omit [Finite Ω] in
 private theorem le_normalizer_inf_centralizer_bw {G : Subgroup Ω}
     (hVG : G ≤ Subgroup.normalizer (gomiV G : Set Ω)) :
     G ≤ Subgroup.normalizer
@@ -42,23 +27,13 @@ private theorem le_normalizer_inf_centralizer_bw {G : Subgroup Ω}
   refine fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
     (H := G) (K := Subgroup.centralizer (gomiV G : Set Ω)) ?_
   exact Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hg,
-    normalizer_le_normalizer_centralizer_bw (gomiV G) (hVG hg)⟩
+    normalizer_le_normalizer_CE (gomiV G) (hVG hg)⟩
 
 private theorem subgroupOf_sup_isSubnormal_bw {L C : Subgroup Ω} (hLG : L ≤ G) (hCG : C ≤ G)
     (hL : (L.subgroupOf G).IsSubnormal) (hC : (C.subgroupOf G).IsSubnormal) :
     ((L ⊔ C).subgroupOf G).IsSubnormal := by
   rw [Subgroup.subgroupOf_sup hLG hCG]
   exact isSubnormal_sup hL hC
-
-omit [Finite Ω] in
-private theorem le_normalizer_inf_centralizer_of_normalizer_bw {V P H : Subgroup Ω}
-    (hHV : H ≤ Subgroup.normalizer (V : Set Ω))
-    (hHP : H ≤ Subgroup.normalizer (P : Set Ω)) :
-    H ≤ Subgroup.normalizer
-      ((V ⊓ Subgroup.centralizer (P : Set Ω) : Subgroup Ω) : Set Ω) := by
-  refine fun h hh => Subgroup.inf_normalizer_le_normalizer_inf
-    (H := V) (K := Subgroup.centralizer (P : Set Ω)) ?_
-  exact Subgroup.mem_inf.mpr ⟨hHV hh, normalizer_le_normalizer_centralizer_bw P (hHP hh)⟩
 
 private theorem subnormal_le_centralizer_bw (h : Gomi410Cex f hyp G)
     (hfZ : ∀ P : Subgroup Ω, IsPGroup 2 P → omegaOneCenterOf P ∈ f.sets P)
@@ -132,7 +107,7 @@ private theorem inf_centralizer_le_pCore_bw {S LC H P V W : Subgroup Ω}
   · exact fun h hh => Subgroup.inf_normalizer_le_normalizer_inf
       (H := H) (K := Subgroup.centralizer (W : Set Ω))
       (Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hh,
-        normalizer_le_normalizer_centralizer_bw W (hHW hh)⟩)
+        normalizer_le_normalizer_CE W (hHW hh)⟩)
   · intro x hx
     obtain ⟨k, hk⟩ := exists_pow_prime_pow_mem_of_mem_sup hS2 hSLC (hHLCS hx.1)
     have hkCW : x ^ 2 ^ k ∈ Subgroup.centralizer (W : Set Ω) :=
@@ -187,7 +162,7 @@ private theorem basic_facts_bw {S L : Subgroup Ω} (hS : IsSylowTwoOf S G) (hLG 
   have hLCsub : ((L ⊔ (G ⊓ centralizer (gomiV G : Set Ω))).subgroupOf G).IsSubnormal :=
     subgroupOf_sup_isSubnormal_bw hLG hCG hL
       (((Subgroup.normal_subgroupOf_iff_le_normalizer hCG).mpr hGC).isSubnormal)
-  exact ⟨isPGroup_two_of_isElemAbelian_bw (gomiV_moduleSetting G).1, hCG, hGC, hHG, le_sup_right,
+  exact ⟨LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian (gomiV_moduleSetting G).1, hCG, hGC, hHG, le_sup_right,
     hLH, sup_le (le_sup_left.trans le_sup_left) le_sup_right, sup_le hLG hCG, hLCH, hLCsub⟩
 
 theorem Gomi410Cex.exists_W (h : Gomi410Cex f hyp G)
@@ -214,7 +189,7 @@ theorem Gomi410Cex.exists_W (h : Gomi410Cex f hyp G)
     exists_pCore_quotient_preimage (p := 2) hCH (hHG.trans hGC)
   set W : Subgroup Ω := V ⊓ Subgroup.centralizer (P : Set Ω) with hW
   have hHW : H ≤ Subgroup.normalizer (W : Set Ω) :=
-    le_normalizer_inf_centralizer_of_normalizer_bw (hHG.trans (gomiV_moduleSetting G).2) hHP
+    le_normalizer_inf_centralizer_c118 (hHG.trans (gomiV_moduleSetting G).2) hHP
   have hPV : P ≤ Subgroup.normalizer (V : Set Ω) :=
     hPH.trans (hHG.trans (gomiV_moduleSetting G).2)
   have hNV : LC ≤ Subgroup.normalizer (V : Set Ω) := hLCG.trans (gomiV_moduleSetting G).2

@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Tower.L3QSound
 public import Certificates.Kernel.Tower.L3OGlue
 public import Certificates.Kernel.Tower.WrEGlue
 public import Certificates.Kernel.Tower.WrQChecks
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -12,10 +15,6 @@ namespace Certificates.KernelTower
 open Certificates.KernelTower CFSG.OddStandard.AltStdSmall4.Tower Subgroup
 
 variable {e : Nat}
-
-theorem beq_of_eq {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  rw [h]
-  exact Nat.beq_refl b
 
 theorem ch36408_eq_all (he : e < 12) : ch36408_eq e = true := by
   interval_cases e
@@ -31,9 +30,9 @@ theorem wrQ_parts (he : e < 12) : icB (wrED e 0) (wrED e 2) (wrED e 3) (wrEP e 2
   have h := ch36408_eq_all he
   rw [ch36408_eq, Bool.and_eq_true] at h
   refine ⟨h.1, fun k hk => ?_⟩
-  have h2 := allB_eq_true.1 h.2 k hk
+  have h2 := allB_true_iff.1 h.2 k hk
   rw [Bool.and_eq_true] at h2
-  exact ⟨allB_eq_true.1 h2.1, h2.2⟩
+  exact ⟨allB_true_iff.1 h2.1, h2.2⟩
 
 variable (D : ExtData (Grp wrS)) {f : Nat}
 
@@ -58,7 +57,7 @@ theorem l3bc_lt (hf : f < 28)
   obtain ⟨h1, -⟩ := tgt_beta0 M hz hzc hX ((l3_parts hf).2 j hj) hIM hb β hβ hz2
   have hT := famB_table M ch36408_tree (fun _ _ _ _ => l3M_even) (ch36408_l3_all hf) _ h1
   intro k hk
-  have e1 : Nat.shiftRight k 1 = k / 2 := shr1 k
+  have e1 : Nat.shiftRight k 1 = k / 2 := CFSG.KC.SlpM.chk_shr k
   have e3 : Nat.land k 1 = k % 2 := Nat.and_one_is_mod k
   have hF := (hT (k / 2) (by omega)).1
   have hlt : Bool.rec (motive := fun _ => Nat)
@@ -90,7 +89,7 @@ theorem l3_sq (hf : f < 28)
   have hbl := l3bc_lt D hf hFA hdg hj D'.α.toMonoidHom hβ
   set dc := dec2 D subModel_wr.decW with hdc
   have hs := hsq j hj
-  simp only [sqB, Bool.and_eq_true, allB_eq_true] at hs
+  simp only [sqB, Bool.and_eq_true, allB_true_iff] at hs
   obtain ⟨⟨hfix, -⟩, hgen⟩ := hs
   set g2 := l3g2 f j with hg2_def
   have hα2 : ∀ i < 4, D'.α (D'.α (dc (l16 (l3G f) i))) * dc g2 = dc g2 * dc (l16 (l3G f) i) := by
@@ -128,30 +127,30 @@ theorem l3_sq (hf : f < 28)
         _ = a⁻¹ * z := by group
   obtain ⟨m, hm, hmz⟩ := hOK16_mem M hH z (hzc _)
   have hHL : l16 HL m < 16384 := by
-    simp only [hOK16, Bool.and_eq_true, allB_eq_true] at hH
+    simp only [hOK16, Bool.and_eq_true, allB_true_iff] at hH
     exact Nat.le_of_ble_eq_true (hH.1.1.2 m hm).1
   have hcz : cenZ (l3M f) (l3G f) HL m = true := by
-    refine allB_eq_true.2 fun i hi => ?_
-    refine beq_of_eq (M.inj _ (M.mul_lt _ hHL _ (hGU i hi).1) _ (M.mul_lt _ (hGU i hi).1 _ hHL) ?_)
+    refine allB_true_iff.2 fun i hi => ?_
+    refine CFSG.beq_t (M.inj _ (M.mul_lt _ hHL _ (hGU i hi).1) _ (M.mul_lt _ (hGU i hi).1 _ hHL) ?_)
     rw [M.dec_mul _ hHL _ (hGU i hi).1, M.dec_mul _ (hGU i hi).1 _ hHL, hmz]
     exact hzg i hi
   have hgz : D'.g = dc (l3M f (l16 HL m) g2) := by
     rw [M.dec_mul _ hHL _ hg2, hmz, hzc (dc g2), hz_def]
     group
   rw [cenB] at hcen
-  have hc := allB_eq_true.1 hcen m hm
+  have hc := allB_true_iff.1 hcen m hm
   rw [hcz, Bool.not_true, Bool.false_or] at hc
-  have hc2 := allB_eq_true.1 hc j hj
+  have hc2 := allB_true_iff.1 hc j hj
   have hlt : l3M f (l16 HL m) g2 < 16384 := M.mul_lt _ hHL _ hg2
   have hfx : Nat.beq (l3bc f j (l3M f (l16 HL m) g2)) (l3M f (l16 HL m) g2) = true := by
-    refine beq_of_eq (M.inj _ (hbl _ hlt) _ hlt ?_)
+    refine CFSG.beq_t (M.inj _ (hbl _ hlt) _ hlt ?_)
     rw [← hbc _ hlt, ← hgz]
     exact D'.hαg
   rw [hfx, Bool.not_true, Bool.false_or] at hc2
   by_contra hno
   have hall : allB 16 (fun j' => !(Nat.beq (l3Im f j') (l3Im f j) &&
       Nat.beq (l3g2 f j') (l3M f (l16 HL m) g2))) = true := by
-    refine allB_eq_true.2 fun j' hj' => ?_
+    refine allB_true_iff.2 fun j' hj' => ?_
     cases hq : (Nat.beq (l3Im f j') (l3Im f j) && Nat.beq (l3g2 f j') (l3M f (l16 HL m) g2))
     · rfl
     · rw [Bool.and_eq_true] at hq
@@ -209,7 +208,7 @@ theorem l3Facts_tgt (he : e < 12) {k : Nat} (hk : k < wrEP e 10) {j : Nat} (hj :
   have hx0 : l16 (wrED e 5) 0 < 16384 := treeB_gen hT (by norm_num)
   have hchi := ch36408_echi_all he
   have hs' := hsq j' hj'
-  simp only [sqB, Bool.and_eq_true, allB_eq_true] at hs'
+  simp only [sqB, Bool.and_eq_true, allB_true_iff] at hs'
   obtain ⟨⟨-, hχg⟩, hgen⟩ := hs'
   obtain ⟨hGU, -, -, -, -, hg2, -⟩ := tgtOK_parts ((l3_parts hf).2 j' hj')
   have hinv : ∀ x : CycExt D, bit (wrX e) (Me.code x⁻¹) = bit (wrX e) (Me.code x) := by

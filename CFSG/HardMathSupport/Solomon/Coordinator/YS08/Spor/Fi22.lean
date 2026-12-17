@@ -3,13 +3,18 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Numerics
 public import CFSG.Sporadic.FischerOddCore.Fi22Unitary
 public import Certificates.Certificate36908
-public import Certificates.Certificate214032
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Reps
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Witness
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Arith
 public import CFSG.RankThree.Native.Fi22FiveCentralizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Sporadic.Fi22.Pair214032G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.B3SporFiveKit
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,11 +115,6 @@ theorem fixN_xRep :
     fixN_conj]
   exact ⟨h0, h1, h2, h3⟩
 
-theorem zpowers_conj {G : Type*} [Group G] (h u : G) :
-    Subgroup.zpowers (h * u * h⁻¹) = (Subgroup.zpowers u).map (MulAut.conj h).toMonoidHom := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem exists_conj_zpowers_x0
     {y : Equiv.Perm (Fin 3510)} (hyP : y ∈ fi22P) (hy : orderOf y = 5) :
     ∃ g ∈ fi22P, Subgroup.zpowers (g * y * g⁻¹) = Subgroup.zpowers (fi22FiveLine 0) := by
@@ -123,7 +123,7 @@ theorem exists_conj_zpowers_x0
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hQ : Nat.card fi22FiveQ = 5 ^ (Nat.card fi22P).factorization 5 :=
     card_eq_of_sylow_subgroupOf hQP hQsyl
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP hQ hyP hy
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hy
   have hto : orderOf (g⁻¹ * y * g) = 5 := by
     have := (MulAut.conj g⁻¹ : Equiv.Perm (Fin 3510) ≃* Equiv.Perm (Fin 3510)).orderOf_eq y
     simpa [MulAut.conj_apply, hy] using this
@@ -142,38 +142,6 @@ theorem five_centralizer_three
     (hZ3 : orderOf Z = 3) (hZc : Z * fi22FiveLine 0 = fi22FiveLine 0 * Z) :
     fixN Z = 126 ∧ ∃ q ∈ fi22FiveQ, Z * q ≠ q * Z :=
   Certificates.certificate36908.2.2.2.2.2 Z hZP hZ3 hZc
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  have := (MulAut.conj g : G ≃* G).orderOf_eq x
-  simpa [MulAut.conj_apply] using this
-
-theorem exists_conj_into_Q
-    {R : Subgroup (Equiv.Perm (Fin 3510))} (hRP : R ≤ fi22P) (hR : Nat.card R = 25) :
-    ∃ g ∈ fi22P, ∀ q ∈ fi22FiveQ, g * q * g⁻¹ ∈ R := by
-  obtain ⟨⟨hQP, -, -, hQsyl⟩, -⟩ := R3E_Fi22_full_five_centralizers_common_outer_involution
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hQ : Nat.card fi22FiveQ = 5 ^ (Nat.card fi22P).factorization 5 :=
-    card_eq_of_sylow_subgroupOf hQP hQsyl
-  have hR' : Nat.card R = 5 ^ (Nat.card fi22P).factorization 5 := by
-    rw [hR, factorization_card_fi22P_five]; norm_num
-  let SQ : Sylow 5 fi22P := Sylow.ofCard (fi22FiveQ.subgroupOf fi22P)
-    (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQP).toEquiv, hQ])
-  let SR : Sylow 5 fi22P := Sylow.ofCard (R.subgroupOf fi22P)
-    (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRP).toEquiv, hR'])
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq fi22P SQ SR
-  refine ⟨(g : Equiv.Perm (Fin 3510)), g.2, fun q hq => ?_⟩
-  have hqS : (⟨q, hQP hq⟩ : fi22P) ∈ (SQ : Subgroup fi22P) := by
-    rw [Sylow.coe_ofCard]
-    exact hq
-  have h1 : (g * (⟨q, hQP hq⟩ : fi22P) * g⁻¹ : fi22P) ∈ ((g • SQ : Sylow 5 fi22P) : Subgroup fi22P) := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-      MulAut.smul_def, MulAut.conj_apply, inv_inv]
-    have e : g⁻¹ * (g * (⟨q, hQP hq⟩ : fi22P) * g⁻¹) * g = ⟨q, hQP hq⟩ := by group
-    rw [e]
-    exact hqS
-  rw [hg, Sylow.coe_ofCard] at h1
-  simpa using Subgroup.mem_subgroupOf.1 h1
 
 theorem not_five_dvd_of_fixN
     {x : J} (hx : orderOf x = 3) (hfix : fixN (iotaJ x) ≠ 126) :
@@ -195,7 +163,7 @@ theorem not_five_dvd_of_fixN
   have hZP : g * (iotaJ x : Equiv.Perm (Fin 3510)) * g⁻¹ ∈ fi22P :=
     fi22P.mul_mem (fi22P.mul_mem hgP (iotaJ_mem x)) (fi22P.inv_mem hgP)
   have hZo : orderOf (g * (iotaJ x : Equiv.Perm (Fin 3510)) * g⁻¹) = 3 := by
-    rw [orderOf_conj_eq]; exact hXo
+    rw [Monster.GMS.orderOf_conj_aux]; exact hXo
   have hZc : (g * (iotaJ x : Equiv.Perm (Fin 3510)) * g⁻¹) * fi22FiveLine 0 =
       fi22FiveLine 0 * (g * (iotaJ x : Equiv.Perm (Fin 3510)) * g⁻¹) := by
     have hmem : fi22FiveLine 0 ∈ Subgroup.zpowers (g * (iotaJ (y : J) : Equiv.Perm (Fin 3510)) * g⁻¹) := by
@@ -249,25 +217,18 @@ theorem not_twentyfive_dvd
   have hZP : g⁻¹ * (iotaJ x : Equiv.Perm (Fin 3510)) * g ∈ fi22P :=
     fi22P.mul_mem (fi22P.mul_mem (fi22P.inv_mem hgP) (iotaJ_mem x)) hgP
   have hZo : orderOf (g⁻¹ * (iotaJ x : Equiv.Perm (Fin 3510)) * g) = 3 := by
-    have := orderOf_conj_eq g⁻¹ (iotaJ x : Equiv.Perm (Fin 3510))
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ (iotaJ x : Equiv.Perm (Fin 3510))
     rw [inv_inv] at this
     rw [this]; exact hXo
   obtain ⟨-, q, hq, hqc⟩ := five_centralizer_three hZP hZo (hZQ _ (fi22FiveLine_mem_Q 0))
   exact hqc (hZQ q hq)
-
-theorem card_closure_pair_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (a b : G) :
-    Nat.card (Subgroup.closure ({f a, f b} : Set H)) = Nat.card (Subgroup.closure ({a, b} : Set G)) := by
-  have : Subgroup.closure ({f a, f b} : Set H) = (Subgroup.closure ({a, b} : Set G)).map f := by
-    rw [MonoidHom.map_closure, Set.image_pair]
-  rw [this, Subgroup.card_map_of_injective hf]
 
 theorem pair3_facts :
     ∃ Y₁ Y₂ : Equiv.Perm (Fin 3510), Y₁ ∈ fi22P ∧ Y₂ ∈ fi22P ∧ orderOf Y₁ = 5 ∧
       orderOf Y₂ = 5 ∧ Y₁ * (iotaJ (xRep 3) : Equiv.Perm (Fin 3510)) = iotaJ (xRep 3) * Y₁ ∧
       Y₂ * (iotaJ (xRep 3) : Equiv.Perm (Fin 3510)) = iotaJ (xRep 3) * Y₂ ∧
       405 ∣ Nat.card (Subgroup.closure ({Y₁, Y₂} : Set (Equiv.Perm (Fin 3510)))) := by
-  obtain ⟨σ, hr, Y₁, Y₂, hP₁, hP₂, ho₁, ho₂, hc₁, hc₂, hbig⟩ := Certificates.certificate214032
+  obtain ⟨σ, hr, Y₁, Y₂, hP₁, hP₂, ho₁, ho₂, hc₁, hc₂, hbig⟩ := CertificateChecks.KernelSpor.Pair214032.facts214032
   have hr' : Rep 3510 (sigmaArr ()) σ := hr
   have e : (iotaJ (xRep 3) : Equiv.Perm (Fin 3510)) = σ * MulAction.toPerm (xRep 3) * σ⁻¹ := by
     rw [iotaJ_eq_conj, permOfArr_eq_of_rep hr']
@@ -302,7 +263,7 @@ theorem exists_five_gen3
     rw [map_mul, map_mul, hι₂]; exact hc₂
   have hxe : x = c⁻¹ * xRep 3 * c := by rw [← hc]; group
   have key : ∀ t : J, orderOf t = 5 → orderOf (c⁻¹ * t * c) = 5 := fun t ht => by
-    have := orderOf_conj_eq c⁻¹ t
+    have := Monster.GMS.orderOf_conj_aux c⁻¹ t
     rw [inv_inv] at this
     rw [this]; exact ht
   refine ⟨c⁻¹ * t₁ * c, c⁻¹ * t₂ * c, ?_, ?_, key t₁ ht₁o, key t₂ ht₂o, ?_⟩
@@ -327,12 +288,8 @@ theorem exists_five_gen3
     rw [e1, ← e2]
     exact hbig
 
-theorem card_J_eq : Nat.card J = 64561751654400 := by
-  rw [← Nat.card_congr CFSG.Sporadic.Fi22.fi22EquivJ.toEquiv]
-  exact CFSG.Sporadic.Fi22.card_Fi22
-
 theorem l3Excl_J : L3Excl (Nat.card ↥(⊤ : Subgroup J)) 5 4 := by
-  rw [Subgroup.card_top, card_J_eq]
+  rw [Subgroup.card_top, CFSG.Sporadic.Fi22.card_J]
   exact l3Excl_64561751654400_5_4
 
 theorem noL3Comp_J
@@ -361,12 +318,12 @@ end Fi22Copy
 
 theorem sporL3DownInner_Fi22
     (hbr : SporadicBridges) : SporL3DownInner .Fi22 := by
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [Fi22Copy.card_J_eq]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi22.card_J]; norm_num)
   have hM : Nonempty (J ≃* (TauCeti.CFSGIndex.sporadic .Fi22).Group) :=
     ⟨CFSG.Sporadic.Fi22.fi22EquivJ.symm.trans (hbr .Fi22).some⟩
   have h1 := @sporL3DownInner_of_comp .Fi22 J inferInstance inferInstance hM
   have hcard : NoL3Eq (Nat.card J) := by
-    rw [Fi22Copy.card_J_eq]
+    rw [CFSG.Sporadic.Fi22.card_J]
     exact noL3Eq_64561751654400
   have h2 := h1 hcard
   exact h2 (fun x hx => Fi22Copy.noL3Comp_J x hx)

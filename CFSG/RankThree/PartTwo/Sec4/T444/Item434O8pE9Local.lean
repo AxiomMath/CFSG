@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Check
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -9,12 +12,12 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item434O8pE9
 
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Fischer CFSG.RankThree.Native
 open CFSG.Assembly (IsElemAbelian)
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm wordPerm_mem getElem!_map'
-  letters_of_all mapWord_rep dPair_facts isElemAbelian_subgroupOf card_subgroupOf_of_le)
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm wordPerm_mem letters_of_all
+  mapWord_rep dPair_facts isElemAbelian_subgroupOf)
 
 theorem covRow_get {n : ℕ} {cD cQ : ArrCert} {h : Array ℕ} {a : ℕ} (ha : a < cQ.pts.size) :
     (covRow n cD h cQ)[a]! = cD.pts.toList.any (eqA n (conjA n h cQ.pts[a]!)) :=
-  getElem!_map' cQ.pts _ ha
+  getElem!_map_arr cQ.pts _ ha
 
 theorem e9_sound (X : E9Data) (h : e9Check X = true)
     (P : Subgroup (Equiv.Perm (Fin X.n))) (hP : ∀ l < X.pg.size, permOfArr X.n X.pg[l]! ∈ P) :
@@ -61,7 +64,7 @@ theorem e9_sound (X : E9Data) (h : e9Check X = true)
     List.mem_range] at hpair
   have hcb : ∀ {c : ℕ}, c < (qCert X).pts.size → (cubeOne X.n (qCert X))[c]! =
       eqA X.n (compA X.n (qCert X).pts[c]! (compA X.n (qCert X).pts[c]! (qCert X).pts[c]!))
-        (idA X.n) := fun hc => getElem!_map' (qCert X).pts _ hc
+        (idA X.n) := fun hc => getElem!_map_arr (qCert X).pts _ hc
   rcases hpair with ((((((h1 | h2) | h3) | h4) | h5) | h6) | h7) | ⟨i, hi, hia, hib⟩
   · exfalso
     have h5 := (eqA_iff (rep_compA hrx (rep_compA hrx hrx)) rep_idA).2
@@ -91,7 +94,7 @@ theorem e9_sound (X : E9Data) (h : e9Check X = true)
       simpa [hArrs] using this
     have hi'' : i < X.hW.size := by simpa [hArrs] using hi'
     have hrow : (((hArrs X).map fun h => covRow X.n (dCert X) h (qCert X))[i]!) =
-        covRow X.n (dCert X) (hArrs X)[i]! (qCert X) := getElem!_map' (hArrs X) _ hi'
+        covRow X.n (dCert X) (hArrs X)[i]! (qCert X) := getElem!_map_arr (hArrs X) _ hi'
     rw [hrow, covRow_get ha] at hia
     rw [hrow, covRow_get hb] at hib
     obtain ⟨t1, ht1, he1⟩ := List.any_eq_true.1 hia
@@ -181,7 +184,7 @@ theorem exists_e81_of_e9_ambient {W : Type*} [Group W] {J : Subgroup W} [Finite 
     {P : Subgroup J} (hP : IsElemAbelian 3 P) (hP9 : Nat.card P = 9) :
     ∃ E : Subgroup J, IsElemAbelian 3 E ∧ 81 ≤ Nat.card E ∧ P ≤ E := by
   refine exists_e81_of_e9 (Q := Q.subgroupOf J) ?_ ?_ hP hP9
-  · rw [card_subgroupOf_of_le hQJ]
+  · rw [natCard_subgroupOf hQJ]
     exact hQ
   · intro x hxQ y hyQ hx3 hy3 hxy hx1 hyx
     have hx3' : (x : W) ^ 3 = 1 := by simpa using congrArg Subtype.val hx3
@@ -196,7 +199,7 @@ theorem exists_e81_of_e9_ambient {W : Type*} [Group W] {J : Subgroup W} [Finite 
         hx1' hyx'
     refine ⟨E.subgroupOf J, isElemAbelian_subgroupOf J hEe, ?_, Subgroup.mem_subgroupOf.mpr hxE,
       Subgroup.mem_subgroupOf.mpr hyE⟩
-    rw [card_subgroupOf_of_le hEJ]
+    rw [natCard_subgroupOf hEJ]
     exact hE81
 
 end CFSG.RankThree.PartTwo.Sec4.Item434O8pE9

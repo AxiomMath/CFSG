@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotFourOrth
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinusPieces
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainPieceTables
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,7 +35,7 @@ theorem siegel_commutator_ne_two_of_pieceOrder (hcat : LinearPilot.SLmCatalogueC
     (e : L ≃* StatedSp n K) {t : G} (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
     (hM : Nat.card (pieceCore e ({⟨0, by omega⟩} : Finset (Fin n))) = ordSL 2 (Nat.card K)) :
     ∀ h ∈ centralizer (modelToG e (siegelTorus K n) : Set G), orderOf (t * h * t⁻¹ * h⁻¹) ≠ 2 := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨F, _, _, ι, σ, hσ, hfix⟩ := exists_quadraticExtension K
@@ -73,7 +76,7 @@ theorem spOmegaSiegelCentralInput_omegaPlus_of_clauses
     (hdet : ∀ m, 4 ≤ m → LinearPilot.SLmEvenTypeDetAt m) :
     SpOmegaSiegelCentralInput .omegaPlus := by
   intro G _ _ L hset n f K _ _ _ hn _ hKc hf e t ht hKt hroot _
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   have hpar := kOmegaParams_of_rootKind hset (by omega : 2 ≤ m) hKc hf e htC ht hroot
   have hM := kOmega_pieceCore_short_eq_modelToG (by omega : 2 ≤ m) hKc hf e hpar ⟨0, by omega⟩
@@ -87,7 +90,7 @@ theorem spOmegaSiegelCentralInput_omegaMinus_of_clauses
     (hdet : ∀ m, 4 ≤ m → LinearPilot.SLmEvenTypeDetAt m) :
     SpOmegaSiegelCentralInput .omegaMinus := by
   intro G _ _ L hset n f K _ _ _ hn _ hKc hf e t ht hKt hroot _
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   have hpar := kOmMParams_of_rootKind hset (by omega : 2 ≤ m) hKc hf e htC ht hroot
   have hM := kOmM_pieceCore_short_eq_modelToG (by omega : 2 ≤ m) hKc hf e hpar ⟨0, by omega⟩

@@ -58,7 +58,7 @@ theorem semidirect_SL2_structure [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
     (Or.inr h4)
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := F) le_rfl (Or.inr h4)
   have hns : ¬ Group.IsSolvable (ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    not_isSolvable_of_isPerfect
+    AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect
   have hRad : CFSG.solvableRadical H = (radPre φ).map Φ.toMonoidHom := by
     rw [← solvableRadical_map_equiv Φ, solvableRadical_eq_radPre hsimple hns]
   refine ⟨hRad, ?_, ?_, ⟨?_⟩, ?_⟩
@@ -69,6 +69,6 @@ theorem semidirect_SL2_structure [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
       quotientRadPreEquiv
     rw [hRad]
     rfl
-  · rw [← pCore_map_equiv 2 Φ, pCore_two_eq_bot hNp hp2 hφ, Subgroup.map_bot]
+  · rw [← pCore_map_iso 2 Φ, pCore_two_eq_bot hNp hp2 hφ, Subgroup.map_bot]
 
 end CFSG.LieType.SteinbergBR

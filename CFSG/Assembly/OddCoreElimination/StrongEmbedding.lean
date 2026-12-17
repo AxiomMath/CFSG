@@ -4,6 +4,8 @@ public import CFSG.Assembly.OddCoreEliminationStatements
 public import CFSG.Assembly.OddCoreElimination.RankOne
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourGeometry
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -11,35 +13,11 @@ namespace CFSG.Assembly.Dichotomy
 
 variable {G : Type*} [Group G]
 
-private theorem isElemAbelian_of_le {p : ℕ} {E X : Subgroup G} (hE : IsElemAbelian p E)
-    (hXE : X ≤ E) : IsElemAbelian p X := CFSG.Open.IsElemAbelian.mono hE hXE
-
-private theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (K : Subgroup G)
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE K
-
-private theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-private theorem mem_sylow_of_commute {X : Type*} [Group X] {z : X}
-    (hz : ∀ g : X, Commute g z) (hzo : orderOf z = 2) (T : Sylow 2 X) : z ∈ T := by
-  have : (Subgroup.zpowers z).Normal := ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [((hz g).zpow_right k).eq, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers z k⟩
-  have hP : IsPGroup 2 (Subgroup.zpowers z) := by
-    apply IsPGroup.of_card (n := 1)
-    rw [Nat.card_zpowers, pow_one, hzo]
-  exact hP.le_sylow_of_normal T (Subgroup.mem_zpowers z)
-
 private theorem mem_sylow_centralizer {t : G}
     (T : Sylow 2 (Subgroup.centralizer ({t} : Set G))) (ht : orderOf t = 2) :
     (⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
       Subgroup.centralizer ({t} : Set G)) ∈ T :=
-  mem_sylow_of_commute (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2).eq)
+  KC.F4Inv.mem_sylow_of_commute (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2).eq)
     ((Subgroup.orderOf_coe _).symm.trans ht) T
 
 private theorem pullback_facts {C X : Type*} [Group C] [Group X] (π : C →* X)
@@ -65,22 +43,6 @@ private theorem pullback_facts {C X : Type*} [Group C] [Group X] (π : C →* X)
     rw [map_pow, map_one]
     exact hYe.2 (π x) hx.1
 
-private theorem centralizer_conj_eq (g t : G) :
-    Subgroup.centralizer ({g * t * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * t * g⁻¹ * x) * g := by rw [h]
-      _ = t * (g⁻¹ * x * g) := by group
-  · intro h
-    calc x * (g * t * g⁻¹) = g * (g⁻¹ * x * g * t) * g⁻¹ := by group
-      _ = g * (t * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-      _ = g * t * g⁻¹ * x := by group
-
 private theorem centralizer_le_normalizer_of_sylow_le
     (hcov : PerfectInvolutionCoverageStatement) {G : Type} [Group G] [Finite G]
     (hperf : commutator G = ⊤) (hrank : 3 ≤ twoRank G) (hcomp : ¬ IsComponentType G)
@@ -102,7 +64,7 @@ private theorem centralizer_le_normalizer_of_sylow_le
   have htT : t ∈ T := mem_sylow_centralizer TS ht
   have htS : t ∈ (S : Subgroup G) := hTS htT
   set O := oddCore C with hOdef
-  have hOodd : Odd (Nat.card O) := odd_card_oddCore C
+  have hOodd : Odd (Nat.card O) := CentralizerContainment.odd_card_oddCore C
   set π : C →* C ⧸ O := QuotientGroup.mk' O with hπdef
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective O
   have hTO : Disjoint TC O := by
@@ -128,7 +90,7 @@ private theorem centralizer_le_normalizer_of_sylow_le
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv, hE8]
       norm_num
     have h3 : 3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup C) :=
-      CFSG.SectionRank.le_pRank one_lt_two le_top (isElemAbelian_subgroupOf C hE) hE'card
+      CFSG.SectionRank.le_pRank one_lt_two le_top (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf C hE) hE'card
     change 3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (C ⧸ O))
     rw [hq]
     exact h3
@@ -142,7 +104,7 @@ private theorem centralizer_le_normalizer_of_sylow_le
     obtain ⟨K, hK4, -, hKE'⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
       (n := 2) (H := ⊥) (L := E') (by simp) (by rw [hE'card]; exact pow_dvd_pow 2 hQrank)
       bot_le
-    exact ⟨K, hKE'.trans hE'Q, isElemAbelian_of_le hE' hKE', by rw [hK4]; norm_num⟩
+    exact ⟨K, hKE'.trans hE'Q, Open.IsElemAbelian.mono hE' hKE', by rw [hK4]; norm_num⟩
   have hQle : Q ≤ TC.map π := hQp.le_sylow_of_normal (TS.mapSurjective hπ)
   obtain ⟨-, hRcard, -⟩ := pullback_facts π TC hinj Q hQle
   obtain ⟨-, hVcard, hVel⟩ := pullback_facts π TC hinj Vb (hVbQ.trans hQle)
@@ -165,7 +127,7 @@ private theorem centralizer_le_normalizer_of_sylow_le
       have := Subgroup.card_le_of_le hle
       rw [hVG4, Nat.card_zpowers, ht] at this
       omega
-    obtain ⟨v, hvVG, hvt⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨v, hvVG, hvt⟩ := not_le_iff_exists_mem_notMem.mp hnot
     have hv1 : v ≠ 1 := fun h => hvt (h ▸ Subgroup.one_mem _)
     have hv : orderOf v = 2 := orderOf_eq_prime (hVG.2 v hvVG) hv1
     have hvC : v ∈ C := Subgroup.map_subtype_le VC hvVG

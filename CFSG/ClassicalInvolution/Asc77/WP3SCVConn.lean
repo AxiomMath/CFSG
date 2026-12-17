@@ -13,47 +13,6 @@ section Quasisimple
 
 variable {G : Type*} [Group G]
 
-theorem isQuasisimple_normal_le_center_or_eq_top (h : CFSG.Open.IsQuasisimple G) (N : Subgroup G)
-    [N.Normal] : N ≤ Subgroup.center G ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple⟩ := h
-  have hnorm : (N.map (QuotientGroup.mk' (Subgroup.center G))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (G ⧸ Subgroup.center G) _ hsimple
-    (N.map (QuotientGroup.mk' (Subgroup.center G))) hnorm with h0 | h1
-  · left
-    intro n hn
-    have : QuotientGroup.mk' (Subgroup.center G) n ∈ (⊥ : Subgroup (G ⧸ Subgroup.center G)) := by
-      rw [← h0]
-      exact ⟨n, hn, rfl⟩
-    simpa using this
-  · right
-    have hcov : ∀ g : G, ∃ c ∈ Subgroup.center G,
-        (QuotientGroup.mk g : G ⧸ N) = QuotientGroup.mk c := by
-      intro g
-      have hg : QuotientGroup.mk' (Subgroup.center G) g ∈
-          N.map (QuotientGroup.mk' (Subgroup.center G)) := by rw [h1]; trivial
-      obtain ⟨n, hn, hng⟩ := hg
-      have hc : n⁻¹ * g ∈ Subgroup.center G := by
-        have : (QuotientGroup.mk' (Subgroup.center G)) (n⁻¹ * g) = 1 := by
-          rw [map_mul, map_inv, hng, inv_mul_cancel]
-        exact (QuotientGroup.eq_one_iff _).mp this
-      refine ⟨n⁻¹ * g, hc, ?_⟩
-      rw [QuotientGroup.eq]
-      have := ‹N.Normal›.conj_mem n⁻¹ (N.inv_mem hn) g⁻¹
-      simpa [mul_assoc] using this
-    have hcomm : IsMulCommutative (G ⧸ N) := by
-      refine ⟨⟨fun x y => ?_⟩⟩
-      induction x using QuotientGroup.induction_on with | _ a => ?_
-      induction y using QuotientGroup.induction_on with | _ b => ?_
-      obtain ⟨c, hc, hca⟩ := hcov a
-      obtain ⟨d, hd, hdb⟩ := hcov b
-      rw [hca, hdb, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-        (Subgroup.mem_center_iff.mp hd) c]
-    have hle : commutator G ≤ N :=
-      Subgroup.Normal.quotient_commutative_iff_commutator_le.mp hcomm
-    rw [hperf] at hle
-    exact top_le_iff.mp hle
-
 end Quasisimple
 
 section Family
@@ -95,7 +54,7 @@ theorem ClosedFamily.simple (hΦ : ClosedFamily Φ) {R : Subgroup K} (hR : R ∈
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact hnorm g.1 g.2 n.1 hn
-  rcases isQuasisimple_normal_le_center_or_eq_top (hΦ.qs R hR) (N.subgroupOf R) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple (hΦ.qs R hR) (N.subgroupOf R) with h | h
   · left
     intro n hn x hx
     have hn' : (⟨n, hNR hn⟩ : ↥R) ∈ N.subgroupOf R := Subgroup.mem_subgroupOf.mpr hn
@@ -292,7 +251,7 @@ theorem false_of_connected (hΦ : ClosedFamily Φ)
   have hnormal : R.Normal := ⟨fun n hn g => by
     have := conj_mem_conjSub (n := g) hn
     rwa [hfix g] at this⟩
-  rcases isQuasisimple_normal_le_center_or_eq_top hK R with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK R with h | h
   · exact hΦ.nonab hR (fun x hx y hy => (Subgroup.mem_center_iff.mp (h hy) x))
   · exact htop h
 

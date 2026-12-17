@@ -1,16 +1,16 @@
 module
 
 public import CFSG.Quasithin.Background.A312SporGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.A312S
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native.A312L
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem eq_bot_of_perfect_of_solvable {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hH : ⁅H, H⁆ = H) (hs : Group.IsSolvable ↥H) : H = ⊥ := by
@@ -26,7 +26,7 @@ theorem eq_alt5_of_perfect {H : Subgroup (Equiv.Perm (Fin 5))} (hH : ⁅H, H⁆ 
       commutatorElement_eq_one_iff_mul_comm]
     exact mul_comm _ _
   have hns : ¬ Group.IsSolvable ↥H := fun hs => hne (eq_bot_of_perfect_of_solvable hH hs)
-  have hdvd : Nat.card H ∣ 60 := card_alt5 ▸ Subgroup.card_dvd_of_le hHA
+  have hdvd : Nat.card H ∣ 60 := card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_le hHA
   have hpos : 0 < Nat.card H := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
   have hle : Nat.card H ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
   have h23 : ∀ a b : ℕ, Nat.card H = 2 ^ a * 3 ^ b → False := fun a b h =>
@@ -37,19 +37,19 @@ theorem eq_alt5_of_perfect {H : Subgroup (Equiv.Perm (Fin 5))} (hH : ⁅H, H⁆ 
     hns (isSolvable_of_card_pq Nat.prime_three (by norm_num) (by norm_num) h)
   have h30 : Nat.card H ≠ 30 := by
     intro h30
-    have := Seven.alt5_simple
+    have := isSimpleGroup_alt5
     have hc : Nat.card (H.subgroupOf (alternatingGroup (Fin 5))) = 30 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHA).toEquiv, h30]
     have hi : (H.subgroupOf (alternatingGroup (Fin 5))).index = 2 := by
       have h1 := Subgroup.card_mul_index (H.subgroupOf (alternatingGroup (Fin 5)))
-      rw [hc, card_alt5] at h1
+      rw [hc, card_alternatingGroup_fin_five] at h1
       omega
     have := Subgroup.normal_of_index_eq_two hi
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (H.subgroupOf (alternatingGroup (Fin 5))) with
       h | h
     · rw [h, Subgroup.card_bot] at hc
       omega
-    · rw [h, Subgroup.card_top, card_alt5] at hc
+    · rw [h, Subgroup.card_top, card_alternatingGroup_fin_five] at hc
       omega
   have h60 : Nat.card H = 60 := by
     interval_cases hc : Nat.card H <;> first
@@ -64,12 +64,7 @@ theorem eq_alt5_of_perfect {H : Subgroup (Equiv.Perm (Fin 5))} (hH : ⁅H, H⁆ 
       | exact (h23 2 1 rfl).elim
       | exact (h35 1 1 rfl).elim
       | exact (h25 2 1 rfl).elim
-  exact Subgroup.eq_of_le_of_card_ge hHA (by rw [card_alt5, h60])
-
-theorem card_eq_card_ker_mul_card_range {G H : Type} [Group G] [Group H] (φ : G →* H) :
-    Nat.card G = Nat.card φ.ker * Nat.card φ.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, mul_comm]
+  exact Subgroup.eq_of_le_of_card_ge hHA (by rw [card_alternatingGroup_fin_five, h60])
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
@@ -115,9 +110,9 @@ theorem lFamily_alt5_of_index_five {S B Y Z : Subgroup Γ} (hB : B ∈ lFamily S
     IsAlt 5 (ModO2 B) ∧ Nat.card (CFSG.pCore 2 ↥B) = 2 ^ e := by
   subst hY
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Seven.alt5_simple
+  have := isSimpleGroup_alt5
   obtain ⟨φ, hker⟩ := exists_perm_five hidx
-  have himg := perfectCore_map_eq_alt5 φ hker hZs (not_isSolvable_sup hB)
+  have himg := perfectCore_map_eq_alt5 φ hker hZs (A312Ru.not_isSolvable_join hB)
   have hPY : perfectCore (B ⊔ S) ≤ B ⊔ S := perfectCore_le _
   have hmem : ∀ x : ↥(perfectCore (B ⊔ S)),
       φ (Subgroup.inclusion hPY x) ∈ alternatingGroup (Fin 5) := fun x => by
@@ -149,18 +144,18 @@ theorem lFamily_alt5_of_index_five {S B Y Z : Subgroup Γ} (hB : B ∈ lFamily S
     exact Subtype.ext (Subtype.ext this)
   have hkerS : Group.IsSolvable ↥φ.ker := Group.isSolvable_of_isSolvable_injective hκ
   have hkerf : Group.IsSolvable ↥f.ker := Group.isSolvable_of_isSolvable_injective hι
-  have hBP : B = perfectCore (B ⊔ S) := lFamily_eq_perfectCore hB Seven.alt5_nonabelian f hf hkerf
+  have hBP : B = perfectCore (B ⊔ S) := lFamily_eq_perfectCore hB RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian f hf hkerf
   have hA5le : alternatingGroup (Fin 5) ≤ φ.range := by
     rw [← himg]
     exact Subgroup.map_le_range φ _
-  have h60 : 60 ∣ Nat.card φ.range := card_alt5 ▸ Subgroup.card_dvd_of_le hA5le
+  have h60 : 60 ∣ Nat.card φ.range := card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_le hA5le
   have h120 : Nat.card φ.range ≤ 120 := by
     have h1 := Subgroup.card_subgroup_dvd_card φ.range
     rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 5), Fintype.card_fin,
       show Nat.factorial 5 = 120 from rfl] at h1
     exact Nat.le_of_dvd (by norm_num) h1
   have hrpos : 0 < Nat.card φ.range := Nat.card_pos
-  have hYc := card_eq_card_ker_mul_card_range φ
+  have hYc := elation_count_card φ
   rw [hcard] at hYc
   have hkp : IsPGroup 2 ↥φ.ker := by
     obtain ⟨r, hr⟩ := h60
@@ -181,8 +176,8 @@ theorem lFamily_alt5_of_index_five {S B Y Z : Subgroup Γ} (hB : B ∈ lFamily S
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.mp hkf2)
   have hle : 2 ^ a ≤ 2 ^ e := ha ▸ (Nat.card_le_card_of_injective ι hι).trans hkc
   have hP : Nat.card ↥(perfectCore (B ⊔ S)) = 2 ^ a * 60 := by
-    rw [card_eq_card_ker_mul_card_range f, ha, MonoidHom.range_eq_top.mpr hf,
-      Subgroup.card_top, card_alt5]
+    rw [elation_count_card f, ha, MonoidHom.range_eq_top.mpr hf,
+      Subgroup.card_top, card_alternatingGroup_fin_five]
   have hnorm := perfectCore_normal (B ⊔ S)
   have hQ := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((perfectCore (B ⊔ S)).subgroupOf (B ⊔ S))
@@ -209,7 +204,7 @@ theorem lFamily_alt5_of_index_five {S B Y Z : Subgroup Γ} (hB : B ∈ lFamily S
     generalize 2 ^ e = Y at hQ' hle ⊢
     interval_cases q <;> omega
   rw [hBP]
-  refine ⟨⟨modO2EquivOfHom Seven.alt5_nonabelian f hf hkf2⟩, ?_⟩
-  rw [pCore_two_eq_ker Seven.alt5_nonabelian f hf hkf2, ha, hae]
+  refine ⟨⟨modO2EquivOfHom RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian f hf hkf2⟩, ?_⟩
+  rw [pCore_two_eq_ker RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian f hf hkf2, ha, hae]
 
 end CFSG.Quasithin.A312S

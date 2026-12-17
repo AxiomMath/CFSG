@@ -6,7 +6,6 @@ public import CFSG.Sporadic.Co1.Module.InvSpec
 public import CFSG.Sporadic.Co1Block.PermCheckInputs
 public meta import CFSG.Sporadic.Co1Block.PermData
 public meta import CFSG.Sporadic.Schreier.Co1StabFix
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -15,6 +14,7 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.Co1.Data
 public import CFSG.Sporadic.Co1.Module.InvPermChar
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 @[expose] public noncomputable section
 
@@ -34,7 +34,7 @@ def xFix (g : GL24) : Set Vec24 :=
 
 theorem act_lt (R : CFSG.Sporadic.Co1Schreier.Native.Rows) (v : ℕ) :
     CFSG.Sporadic.Co1Schreier.Native.act R v < 2 ^ 24 :=
-  CFSG.Sporadic.Co1.Module.vecMulN_lt _ (CFSG.Sporadic.Co1.Module.transposeRows_lt _) _
+  KC.Co1Orb.vecMulN_lt24 _ (CFSG.Sporadic.Co1.Module.transposeRows_lt _) _
 
 theorem mulVec_mul' (a b : GL24) (v : Vec24) :
     ((a * b : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v =

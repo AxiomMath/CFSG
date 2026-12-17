@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.L2.TShape
 public import CFSG.GH74.GLS.IVK.L2.Lemma12
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,17 +92,6 @@ theorem exists_z (hC : centralizer (Khat : Set H) ≤ Khat)
 end Lemma19Basics
 
 section Lemma19c
-
-theorem zpowers_normal_of_central {G : Type*} [Group G] {z : G} (hz : ∀ g, g * z = z * g) :
-    (Subgroup.zpowers z).Normal :=
-  ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-    have h0 : g * z * g⁻¹ = z := by
-      calc g * z * g⁻¹ = z * g * g⁻¹ := by rw [hz g]
-        _ = z := by group
-    have h1 : g * z ^ k * g⁻¹ = (g * z * g⁻¹) ^ k := (conj_zpow).symm
-    rw [h1, h0]
-    exact Subgroup.zpow_mem_zpowers z k⟩
 
 theorem mul_comm_of_mem_zpowers_sup {G : Type*} [Group G] {q₀ z : G} (hz : ∀ g, g * z = z * g)
     {x y : G} (hx : x ∈ Subgroup.zpowers q₀ ⊔ Subgroup.zpowers z)

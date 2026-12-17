@@ -10,7 +10,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
 public import CFSG.Combinatorics.AperiodicOppositeComponents
@@ -19,7 +18,6 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -46,11 +44,13 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.Remaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.WalterRoute
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.TheoremC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.Timmesfeld.Final.Simple
 import CFSG.GH74.GLS.Stage2.Local.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -65,14 +65,6 @@ theorem IsDihedral.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y'
   obtain ⟨m, k, hm, hk, ⟨e'⟩⟩ := h
   exact ⟨m, k, hm, hk, ⟨e.symm.trans e'⟩⟩
 
-theorem mem_normalizer_of_normal {X : Type} [Group X] (K : Subgroup X) [hK : K.Normal] (g : X) :
-    g ∈ normalizer (K : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hK.conj_mem h hh g, fun hh => ?_⟩
-  have := hK.conj_mem _ hh g⁻¹
-  simpa [mul_assoc] using this
-
 theorem inf_sup_normal_le {X : Type} [Group X] {O K T : Subgroup X} [K.Normal]
     (hO : Odd (Nat.card ↥O)) (hT : IsPGroup 2 ↥T) : T ⊓ (O ⊔ K) ≤ K := by
   rintro u ⟨huT, huOK⟩
@@ -84,18 +76,16 @@ theorem inf_sup_normal_le {X : Type} [Group X] {O K T : Subgroup X} [K.Normal]
     have h2 : o = u * k⁻¹ := by rw [← hou]; group
     rw [h2, sup_comm]
     exact h1
-  obtain ⟨j, hj⟩ := Signalizer.L52Two.exists_pow_mem_of_sup (L := K) (T := zpowers u) hzp
+  obtain ⟨j, hj⟩ := exists_two_pow_mem_of_mem_sup (L := K) (T := zpowers u) hzp
     (fun g _ => mem_normalizer_of_normal K g) hmem
   have hodd : Odd (orderOf o) := by
     have h1 : orderOf o ∣ Nat.card O := by
       have := orderOf_dvd_natCard (⟨o, ho⟩ : ↥O)
       rwa [Subgroup.orderOf_mk] at this
     exact Odd.of_dvd_nat hO h1
-  have hoK : o ∈ K := Signalizer.L52Two.mem_of_odd_orderOf_of_pow_mem hodd hj
+  have hoK : o ∈ K := mem_of_odd_of_two_pow_mem hodd hj
   rw [← hou]
   exact K.mul_mem hoK hk
-
-theorem O2Of_le {G : Type} [Group G] (X : Subgroup G) : O2Of X ≤ X := Subgroup.map_subtype_le _
 
 theorem le_normalizer_O2Of {G : Type} [Group G] (X : Subgroup G) :
     X ≤ normalizer ((O2Of X : Subgroup G) : Set G) := by

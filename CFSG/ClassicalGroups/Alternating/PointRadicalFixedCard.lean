@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixed
 public import CFSG.ClassicalGroups.F2Fixed.SL2Fixed
 public import CFSG.ClassicalGroups.ExtendIdentity
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -28,12 +29,6 @@ theorem Tsp_mul_self [CharP K 2] (hB : B.IsAlt) (v : V) (c : K) :
   apply Subtype.ext
   show symplecticTransvection B hB v c * symplecticTransvection B hB v c = 1
   rw [symplecticTransvection_mul, CharTwo.add_self_eq_zero, symplecticTransvection_zero]
-
-theorem siegel_zero_eq (hB : B.IsAlt) (v : V) (c : K) :
-    siegel B hB v 0 c = symplecticTransvection B hB v c := by
-  refine Units.ext (LinearMap.ext fun x => ?_)
-  rw [siegel_apply hB (map_zero (B v)), symplecticTransvection_apply]
-  simp
 
 theorem closure_Lsp_insert_Tsp [FiniteDimensional K V] [CharP K 2] (hB : B.IsAlt)
     (hBn : B.Nondegenerate) {u v : V} (huv : B u v ≠ 0) {c : K} (hc : c ≠ 0) :
@@ -86,8 +81,8 @@ theorem extLin_form (hB : B.IsAlt) (horth : ∀ p ∈ P, ∀ w ∈ W, B p w = 0)
     B (extLin hPW g v) (extLin hPW g v') = B v v' := by
   have horth' : ∀ w ∈ W, ∀ p ∈ P, B w p = 0 := fun w hw p hp => by
     rw [← hB.neg_eq p w, horth p hp w hw, neg_zero]
-  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_eq hPW v
-  obtain ⟨p', hp', w', hw', rfl⟩ := exists_add_eq hPW v'
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl hPW v
+  obtain ⟨p', hp', w', hw', rfl⟩ := exists_add_of_isCompl hPW v'
   rw [extLin_add hPW g hp hw, extLin_add hPW g hp' hw']
   simp only [map_add, LinearMap.add_apply]
   rw [horth p hp _ (g ⟨w', hw'⟩).2, horth' _ (g ⟨w, hw⟩).2 p' hp', horth p hp w' hw',
@@ -134,7 +129,7 @@ include hPW horth in
 theorem extId_Tsp (x : W) (c : K) :
     extId hPW hB horth (Tsp (isAlt_restrict hB W) x c) = Tsp hB (x : V) c := by
   refine Gsp.ext' fun v => ?_
-  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_eq hPW v
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl hPW v
   rw [extId_app hPW hB horth _ hp hw, Tsp_app, Tsp_app]
   have h1 : B (p + w) (x : V) = B w (x : V) := by
     rw [map_add, LinearMap.add_apply, horth p hp x x.2, zero_add]
@@ -564,5 +559,36 @@ theorem stroth_2_1_ii_sp (hB : B.IsAlt) (hBn : B.Nondegenerate) {m : ℕ} (hm : 
   sp_card_eq_pow_aux m hm B hB hBn hdim h2 huu' hdec
 
 end Final
+
+end CFSG.ClassicalGroups.Alternating
+
+end
+
+namespace CFSG.ClassicalGroups.Alternating
+open LinearMap (BilinForm)
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
+
+public theorem Ssp_mul_Ssp (hB : B.IsAlt) {v w w' : V} (hw : B v w = 0) (hw' : B v w' = 0) (c c' : K) :
+    Ssp hB v w c * Ssp hB v w' c' = Ssp hB v (w + w') (c + c' + B w' w) :=
+  Subtype.ext (siegel_mul hB hw hw' c c')
+
+end CFSG.ClassicalGroups.Alternating
+
+namespace CFSG.ClassicalGroups.Alternating
+open LinearMap (BilinForm)
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
+
+public theorem _root_.CFSG.ClassicalGroups.Symplectic.a2_Tsp_zero (hB : B.IsAlt) (v : V) : Tsp hB v 0 = 1 :=
+  Subtype.ext (symplecticTransvection_zero hB v)
+
+end CFSG.ClassicalGroups.Alternating
+
+namespace CFSG.ClassicalGroups.Alternating
+open LinearMap (BilinForm)
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
+
+public theorem Ssp_conj (hB : B.IsAlt) (g : Gsp B) (v w : V) (c : K) :
+    g * Ssp hB v w c * g⁻¹ = Ssp hB (g.app v) (g.app w) c :=
+  Subtype.ext (siegel_conj hB g.2 v w c)
 
 end CFSG.ClassicalGroups.Alternating

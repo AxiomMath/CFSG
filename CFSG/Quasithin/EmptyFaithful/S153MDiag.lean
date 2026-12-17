@@ -12,47 +12,6 @@ namespace S153M
 
 section Diag
 
-theorem normalizer_sup_central_le {X : Type} [Group X] [Finite X] {S₁ : Subgroup X}
-    (hS₁ : IsSylowTwoOf S₁ ⊤) {C : Subgroup X} (hC : C ≤ Subgroup.center X) :
-    Subgroup.normalizer ((S₁ ⊔ C : Subgroup X) : Set X) ≤ Subgroup.normalizer (S₁ : Set X) := by
-  intro x hx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set R : Subgroup X := S₁ ⊔ C with hR
-  have hSR : S₁ ≤ R := le_sup_left
-  have hRN : R ≤ Subgroup.normalizer (S₁ : Set X) :=
-    sup_le Subgroup.le_normalizer (hC.trans (Subgroup.center_le_normalizer _))
-  have hnorm : (S₁.subgroupOf R).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hSR).2 hRN
-  have hP2 : IsPGroup 2 (S₁.subgroupOf R) := hS₁.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSR).symm
-  have hodd : ¬ 2 ∣ (S₁.subgroupOf R).index := by
-    intro hd
-    have h1 : (S₁.subgroupOf R).index = S₁.relIndex R := rfl
-    have h2 : S₁.relIndex R ∣ S₁.index := Subgroup.relIndex_dvd_index_of_le hSR
-    have h3 : (S₁.subgroupOf ⊤).index = S₁.index := Subgroup.relIndex_top_right S₁
-    exact hS₁.2.2 (by rw [h3]; exact (h1 ▸ hd).trans h2)
-  let P : Sylow 2 ↥R := hP2.toSylow hodd
-  have hPn : P.Normal := by
-    exact hnorm
-  have hchar := Sylow.characteristic_of_normal P hPn
-  let e : ↥R ≃* ↥R := R.normalizerMonoidHom ⟨x, hx⟩
-  have hfix := hchar.fixed e
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hxR : ∀ z : X, x * z * x⁻¹ ∈ R ↔ z ∈ R := fun z => by
-    simpa using (Subgroup.mem_normalizer_iff.mp hx z).symm
-  constructor
-  · intro hy
-    have hyR : y ∈ R := hSR hy
-    have h1 : (⟨y, hyR⟩ : ↥R) ∈ (P : Subgroup ↥R) := hy
-    have h2 : (⟨y, hyR⟩ : ↥R) ∈ (P : Subgroup ↥R).comap e.toMonoidHom := by
-      rw [hfix]
-      exact h1
-    exact h2
-  · intro hy
-    have hyR : y ∈ R := (hxR y).1 (hSR hy)
-    have h2 : (⟨y, hyR⟩ : ↥R) ∈ (P : Subgroup ↥R).comap e.toMonoidHom := hy
-    rw [hfix] at h2
-    exact h2
-
 theorem coatom_image {X Z : Type} [Group X] [Group Z] [Finite X] (σ : X →* Z)
     (hσ : Function.Surjective σ) (hz : σ.ker ≤ Subgroup.center X) {S₁ : Subgroup X}
     (hS₁ : IsSylowTwoOf S₁ ⊤) {Q : Subgroup X} (hQ : Q ⋖ ⊤)
@@ -90,14 +49,6 @@ theorem coatom_image {X Z : Type} [Group X] [Group Z] [Finite X] (σ : X →* Z)
       rw [e1]
       simpa [Subgroup.mem_comap, map_mul, map_inv] using h1
     exact ⟨x, hQS x (normalizer_sup_central_le hS₁ hz hxR), rfl⟩
-
-theorem isSylowTwoOf_subgroupOf_top' {Γ : Type} [Group Γ] {X S : Subgroup Γ} (hS : IsSylowTwoOf S X) :
-    IsSylowTwoOf (S.subgroupOf X) ⊤ := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  have h3 : ((S.subgroupOf X).subgroupOf ⊤).index = (S.subgroupOf X).index :=
-    Subgroup.relIndex_top_right _
-  rw [h3]
-  exact hS.2.2
 
 theorem isSylowTwoOf_of_subgroupOf_top {Γ : Type} [Group Γ] {X S : Subgroup Γ} (hSX : S ≤ X)
     (hS : IsSylowTwoOf (S.subgroupOf X) ⊤) : IsSylowTwoOf S X := by

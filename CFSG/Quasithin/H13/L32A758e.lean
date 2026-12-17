@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A758d
 public import CFSG.Quasithin.H13.L32A758b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,7 +17,7 @@ namespace M755
 theorem three_of_span {a b p q r : ModQ} (hp : p = a ∨ p = b ∨ p = a * b)
     (hq : q = a ∨ q = b ∨ q = a * b) (hr : r = a ∨ r = b ∨ r = a * b) (hpq : p ≠ q)
     (hpr : p ≠ r) (hqr : q ≠ r) : p * q = r := by
-  have h1 : ∀ z : ModQ, z * z = 1 := mul_self_Q
+  have h1 : ∀ z : ModQ, z * z = 1 := CFSG.Quasithin.B42U33.modQ_mul_self
   have h2 : ∀ z w : ModQ, z * (z * w) = w := fun z w => by rw [← mul_assoc, h1, one_mul]
   have h3 : ∀ z w : ModQ, w * (z * w) = z := fun z w => by rw [mul_left_comm, h1, mul_one]
   have h4 : ∀ z w : ModQ, z * w * z = w := fun z w => by rw [mul_right_comm, h1, one_mul]
@@ -84,7 +85,7 @@ theorem F_facts (C : Ctx753 T L V K)
     by_contra ht1
     apply hV1
     intro v hv
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 ht ht1 hv with rfl | rfl
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 ht ht1 hv with rfl | rfl
     · exact one_mem _
     · exact htα
   refine ⟨fun t ht => ?_, ?_, fun d hd => ?_⟩
@@ -122,7 +123,7 @@ theorem F_facts (C : Ctx753 T L V K)
       rw [show u * b * u⁻¹ * b⁻¹ = u * (b * u⁻¹ * b⁻¹) by group, C.θG_mul e huU hbu,
         C.θG_conj E hbH (inv_mem huU), C.θG_inv e huU, map_inv, hu, hbe,
         M755.g2QAct_sEltG_code hc64 hc',
-        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r),
+        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r),
         ← M755.ptQ_xor hc' (M755.actC_mem _ (M755.a0_lt c hcA0).2 c' hc'), Nat.xor_comm, hc'e]
 
 theorem B0_of_small (C : Ctx753 T L V K)
@@ -169,7 +170,7 @@ theorem B0_of_small (C : Ctx753 T L V K)
     by_contra hne
     apply hV1
     intro v hv
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 hV1m hne hv with rfl | rfl
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hV1m hne hv with rfl | rfl
     · exact one_mem _
     · exact hα
   by_cases hiB : i ∈ [2, 4, 6]
@@ -187,7 +188,7 @@ theorem B0_of_small (C : Ctx753 T L V K)
       rw [show u * w' * u⁻¹ * w'⁻¹ = u * (w' * u⁻¹ * w'⁻¹) by group, C.θG_mul e huU hwu,
         C.θG_conj E hw'H (inv_mem huU), C.θG_inv e huU, map_inv, hu, hie,
         M755.g2QAct_sEltG_code hi64 hc',
-        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r),
+        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r),
         ← M755.ptQ_xor hc' (M755.actC_mem _ (M755.a0_lt i hiA).2 c' hc'), Nat.xor_comm, hc'e]
     have hdp : d ∈ M755.ptsQ := M755.pts_of_qCodes (M755.u0_facts.1 d hd) hd0
     rcases hsmall u huU with h | h | h | h <;> rw [h] at hθ

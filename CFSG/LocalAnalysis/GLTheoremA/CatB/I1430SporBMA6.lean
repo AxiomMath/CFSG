@@ -27,7 +27,7 @@ theorem comp_data_of_isA6 {C J : Subgroup G} (hO : GLAPPrimeCoreOf 3 C = ⊥)
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   let eS : (↥J ⧸ Subgroup.center ↥J) ≃* PSimple 3 J :=
     QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)
-  obtain ⟨eA⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU4.nonempty_alt6_of_catalogIs_isA6 hT
+  obtain ⟨eA⟩ := ClsRed.nonempty_equiv_a6 hT
   have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     decide
@@ -35,7 +35,7 @@ theorem comp_data_of_isA6 {C J : Subgroup G} (hO : GLAPPrimeCoreOf 3 C = ⊥)
     rw [Subgroup.index, ← hA6]
     exact Nat.card_congr (eS.trans eA).toEquiv
   have hZ : IsPGroup 3 ↥(Subgroup.center ↥J) :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
       Nat.prime_three hcore
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hZ

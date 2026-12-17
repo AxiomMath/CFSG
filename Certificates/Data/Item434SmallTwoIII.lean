@@ -186,3 +186,23 @@ open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
     allCheck (hypPred (vecCodeZ (hypB k))) (closureT ((centGens (hypJ k)).map Prod.fst))
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+public theorem aVec_four : aVec 4 = ![1, 2, 0] := by
+  ext i
+  fin_cases i <;> rfl
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+public theorem aVec_three : aVec 3 = ![1, 1, 0] := by
+  ext i
+  fin_cases i <;> rfl
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi

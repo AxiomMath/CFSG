@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -25,13 +27,13 @@ open CFSG.Monster.B.Co2 CFSG.ComponentClassification.AS81.HeTri
 theorem sy_parts : syE EM SYI 0 = idK ∧ ∀ i < 16, lane SYI 12 4095 i < 2160 ∧ ∀ j < 16,
     compL (syE EM SYI i) (syE EM SYI j) = syE EM SYI (syT SYT i j) ∧
       (syE EM SYI i = syE EM SYI j → i = j) := by
-  obtain ⟨h0, h1⟩ := andB_eq_true ch840001syB
+  obtain ⟨h0, h1⟩ := KS.Mat3.andB_true3 ch840001syB
   refine ⟨Nat.eq_of_beq_eq_true h0, fun i hi => ?_⟩
-  obtain ⟨hl, h2⟩ := andB_eq_true ((allN_iff _ _).1 h1 i hi)
+  obtain ⟨hl, h2⟩ := KS.Mat3.andB_true3 ((allN_iff _ _).1 h1 i hi)
   refine ⟨Nat.blt_eq.mp hl, fun j hj => ?_⟩
-  obtain ⟨hm, hd⟩ := andB_eq_true ((allN_iff _ _).1 h2 j hj)
+  obtain ⟨hm, hd⟩ := KS.Mat3.andB_true3 ((allN_iff _ _).1 h2 j hj)
   exact ⟨Nat.eq_of_beq_eq_true hm, fun h => Nat.eq_of_beq_eq_true
-    (impB_eq_true hd (by rw [h]; exact Nat.beq_refl _))⟩
+    (PH.impB_true hd (by rw [h]; exact Nat.beq_refl _))⟩
 
 theorem syT_lt (i j : ℕ) : syT SYT i j < 16 := Nat.lt_succ_of_le Nat.and_le_right
 
@@ -97,12 +99,6 @@ theorem card_sigma : Nat.card sigma = 16 := by
 theorem sigma_le : sigma ≤ hexaM := by
   rintro _ ⟨i, rfl⟩
   exact sP_mem i
-
-theorem factorization_2160K : (2160 : ℕ).factorization 2 = 4 := by
-  have h : (2160 : ℕ) = 2 ^ 4 * 135 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 135)]
 
 noncomputable def sigmaSylow : Sylow 2 ↥hexaM :=
   Sylow.ofCard (sigma.subgroupOf hexaM) (by
@@ -195,14 +191,14 @@ theorem syList_mem : ∀ L : List ℕ, syListK EM SYI DZC L = true → ∀ m ∈
   | [], _, m, hm => absurd hm List.not_mem_nil
   | a :: L, h, m, hm => by
     change andB (syCondK EM SYI DZC a) (syListK EM SYI DZC L) = true at h
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     rcases List.mem_cons.1 hm with rfl | hm
     · exact h1
     · exact syList_mem L h2 m hm
 
 theorem inS_maskOf (p : ℕ → Bool) {n e : ℕ} (he : e < n) : inS (maskOf p n) e = p e := by
   unfold inS
-  rw [bitN_eq82, testBit_maskOf p n e he]
+  rw [KC.Hall82K.bitN_ite, testBit_maskOf p n e he]
   cases p e <;> rfl
 
 theorem sub_sigma (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ sigma) :
@@ -248,7 +244,7 @@ theorem sub_sigma (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ sigma) :
     rw [he] at hcl
     exact mem_of_testBit_xorPow _ _ hcl
   have hc := syList_mem SYL ch840001syL m hmL
-  simp only [syCondK, letB_eq] at hc
+  simp only [syCondK, KC.Misc.E6Std.letB_eq'] at hc
   have himg : (B : Set (Equiv.Perm (Fin 64))) = sP '' {e | inS m e.val = true} := by
     ext x
     constructor
@@ -273,7 +269,7 @@ theorem sub_sigma (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ sigma) :
       exact Nat.beq_refl _
     · intro hv b hb
       obtain ⟨e, rfl⟩ := mem_sigma.1 (hB hb)
-      have h := impB_eq_true ((allN_iff _ _).1 hv e.val e.2) ((hm e).2 hb)
+      have h := PH.impB_true ((allN_iff _ _).1 hv e.val e.2) ((hm e).2 hb)
       exact Fin.ext ((sP_val e v).trans (Nat.eq_of_beq_eq_true h))
   have hfix1 : ∀ e : Fin 16, Nat.card (fixPts {sP e}) =
       cntK (fun v => Nat.beq (apL (syE EM SYI e.val) v) v) 64 := by
@@ -293,17 +289,17 @@ theorem sub_sigma (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ sigma) :
   have hallZ : allZK EM SYI DZC m = true → ∀ b ∈ B, b * heZeta = heZeta * b := by
     intro h b hb
     obtain ⟨e, rfl⟩ := mem_sigma.1 (hB hb)
-    have hc := impB_eq_true ((allN_iff _ _).1 h e.val e.2) ((hm e).2 hb)
+    have hc := PH.impB_true ((allN_iff _ _).1 h e.val e.2) ((hm e).2 hb)
     rw [← sP_code, ← zeta_code.2] at hc
     exact comm_of_code (sP_add e) zeta_code.1 hc
   have hallSq : allSqK EM SYI m = true → ∀ b ∈ B, b * b = 1 := by
     intro h b hb
     obtain ⟨e, rfl⟩ := mem_sigma.1 (hB hb)
-    have hc := impB_eq_true ((allN_iff _ _).1 h e.val e.2) ((hm e).2 hb)
+    have hc := PH.impB_true ((allN_iff _ _).1 h e.val e.2) ((hm e).2 hb)
     exact code_inj (addSub.mul_mem (sP_add e) (sP_add e)) addSub.one_mem
       (by rw [codeL_mul (sP_add e) (sP_add e), sP_code, codeL_one]; exact Nat.eq_of_beq_eq_true hc)
-  obtain ⟨h64, hc⟩ := andB_eq_true hc
-  obtain ⟨h32, h4⟩ := andB_eq_true hc
+  obtain ⟨h64, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨h32, h4⟩ := KS.Mat3.andB_true3 hc
   rw [← hcardB, ← hcardF] at h64 h32 h4
   refine ⟨Nat.le_of_ble_eq_true h64, ?_, ?_⟩
   · rcases orB_eq_true82 h32 with h | h
@@ -313,8 +309,8 @@ theorem sub_sigma (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ sigma) :
     · exact Or.inl (Nat.blt_eq.mp h)
     rcases orB_eq_true82 h with h | h
     · obtain ⟨e, he, h⟩ := (anyN_iff _ _).1 h
-      obtain ⟨heB, h⟩ := andB_eq_true h
-      obtain ⟨he0, hne⟩ := andB_eq_true h
+      obtain ⟨heB, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨he0, hne⟩ := KS.Mat3.andB_true3 h
       refine Or.inr (Or.inl ⟨sP ⟨e, he⟩, (hm ⟨e, he⟩).1 heB, ?_, ?_⟩)
       · intro h1
         rw [← sP_zero] at h1
@@ -327,9 +323,9 @@ theorem sub_sigma (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ sigma) :
         have h' := negK_eq_true hne
         rw [hE, Nat.beq_refl] at h'
         exact Bool.noConfusion h'
-    · obtain ⟨hc4, h⟩ := andB_eq_true h
-      obtain ⟨hz, h⟩ := andB_eq_true h
-      obtain ⟨hsq, h16⟩ := andB_eq_true h
+    · obtain ⟨hc4, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hz, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hsq, h16⟩ := KS.Mat3.andB_true3 h
       exact Or.inr (Or.inr ⟨Nat.eq_of_beq_eq_true hc4, hallZ hz, hallSq hsq,
         Nat.eq_of_beq_eq_true h16⟩)
 

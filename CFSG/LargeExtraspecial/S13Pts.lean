@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S3bEleven
 public import CFSG.LargeExtraspecial.S13Fbar
 public import CFSG.LargeExtraspecial.S13Gen
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -37,14 +38,14 @@ theorem fix_of_mem_Lbar_inf {g₁ g₂ : G}
     (hv₂ : v ∈ S.clSub (S.QG ⊓ S.Qa g₂)) : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
   have h1 := S.sub_mem_span_of_mem_clSub hs₁ hv₁
   have h2 := S.sub_mem_span_of_mem_clSub hs₂ hv₂
-  rcases mem_span_cl_iff.mp h1 with e1 | e1
+  rcases mem_span_singleton_iff.mp h1 with e1 | e1
   · exact sub_eq_zero.mp e1
-  · rcases mem_span_cl_iff.mp h2 with e2 | e2
+  · rcases mem_span_singleton_iff.mp h2 with e2 | e2
     · exact sub_eq_zero.mp e2
     · exact absurd (e1.symm.trans e2) hne
 
 theorem cl_mem_Fbar_of_le {g' : G} (H' : Hyp4 S g') (hle : Ebar S g K ≤ S.Lbar g') :
     S.cl (g' * S.z * g'⁻¹) ∈ Fbar S g K :=
-  fun _ hx => Lbar_apply_cl H' (hle hx)
+  fun _ hx => S11.Lbar_apply_cl H' (hle hx)
 
 end CFSG.LargeExtraspecial.S13

@@ -90,27 +90,5 @@ theorem IsPStar.exists_mul_centralizer {X : Type} [Group X] [Finite X] {Y N Q : 
 
 
 
-omit [Finite X] in
-theorem mem_sup_of_le_normalizer {N V₁ : Subgroup X} (h : V₁ ≤ normalizer (N : Set X)) {y : X} :
-    y ∈ N ⊔ V₁ ↔ ∃ n ∈ N, ∃ v ∈ V₁, n * v = y := by
-  constructor
-  · intro hy
-    rw [Subgroup.sup_eq_closure] at hy
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hy
-    · rintro y (hy | hy)
-      · exact ⟨y, hy, 1, V₁.one_mem, by simp⟩
-      · exact ⟨1, N.one_mem, y, hy, by simp⟩
-    · exact ⟨1, N.one_mem, 1, V₁.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨n₁, hn₁, v₁, hv₁, rfl⟩ ⟨n₂, hn₂, v₂, hv₂, rfl⟩
-      refine ⟨n₁ * (v₁ * n₂ * v₁⁻¹), N.mul_mem hn₁ ?_, v₁ * v₂, V₁.mul_mem hv₁ hv₂, by group⟩
-      exact (mem_normalizer_iff.mp (h hv₁) n₂).mp hn₂
-    · rintro _ _ ⟨n, hn, v, hv, rfl⟩
-      refine ⟨v⁻¹ * n⁻¹ * v, ?_, v⁻¹, V₁.inv_mem hv, by group⟩
-      have h1 : v⁻¹ * n⁻¹ * (v⁻¹)⁻¹ ∈ N :=
-        (mem_normalizer_iff.mp (h (V₁.inv_mem hv)) n⁻¹).mp (N.inv_mem hn)
-      simpa using h1
-  · rintro ⟨n, hn, v, hv, rfl⟩
-    exact Subgroup.mul_mem_sup hn hv
-
 
 end CFSG.GH74.GLS.Balance

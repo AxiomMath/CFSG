@@ -176,7 +176,7 @@ theorem eq_bot_or_eq_of_natural [Fact p.Prime] {Λ : Type} [Group Λ] (F : Subgr
     by_contra hc
     push Not at hc
     exact hKbot (Subgroup.eq_bot_iff_forall K |>.mpr hc)
-  obtain ⟨f, hfF, hfK⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hKF hKF')
+  obtain ⟨f, hfF, hfK⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hKF hKF')
   have hwS : Multiplicative.toAdd (e ⟨k, hKF hkK⟩) ∈ S :=
     ⟨⟨k, hKF hkK⟩, hkK, by simp⟩
   have hw0 : Multiplicative.toAdd (e ⟨k, hKF hkK⟩) ≠ 0 := by

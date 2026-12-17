@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.LRed10Core
 public import CFSG.Quasithin.EmptyFaithful.LRed10Ext
 public import CFSG.Quasithin.EmptyFaithful.LRed10Frat
 public import CFSG.Quasithin.Background.E2TwoNoNStmt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -41,8 +43,8 @@ theorem ker317A5_of_e23_frat (he23 : E2.E23Nonsolvable) (hF : FratNonsolvable) :
   have hT := hmin.isSylow
   have hTH : T ≤ H := hT.1
   have hKH : twoResidual H ≤ H := twoResidual_le H
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hV).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hV).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hTH.trans hHN
   have hKN : twoResidual H ≤ Subgroup.normalizer (V : Set G) := hKH.trans hHN
   have hJTH : thompsonJ T ≤ H := (thompsonJ_le_self T).trans hTH
@@ -62,7 +64,7 @@ theorem ker317A5_of_e23_frat (he23 : E2.E23Nonsolvable) (hF : FratNonsolvable) :
         obtain ⟨t, -, ht⟩ := hconj L hL L₀ hL₀
         rcases htype L₀ hL₀ with ⟨n, hn⟩ | h0
         · have h1 := card_of_isL2Natural hn
-          rw [← ht, card_conjAut, card_of_isA5Module h] at h1
+          rw [← ht, B1.card_conjAut, GE23.card_isA5Module h] at h1
           exact two_pow_mul_ne_120 n h1.symm
         · exact hL₀a h0
     exact hS (h2 hL2).2.2.1
@@ -129,7 +131,7 @@ theorem ker317A5_of_e23_frat (he23 : E2.E23Nonsolvable) (hF : FratNonsolvable) :
       fixV (autI hVe (twoResidual H)) ≤ fixV (autI hVe A) := by
     intro A hA
     by_cases hAC : A ≤ Subgroup.centralizer (V : Set G)
-    · rw [autI_eq_bot_of_le_centralizer hVe hAC, fixV_bot']
+    · rw [autI_eq_bot_of_le_centralizer hVe hAC, S146zU.UF0.fixV_bot]
       exact le_top
     · have h := hEq A hA hAC
       have hAJ : A ≤ thompsonJ T :=
@@ -206,7 +208,7 @@ theorem ker317A5_of_e23_frat (he23 : E2.E23Nonsolvable) (hF : FratNonsolvable) :
     have hk' : k ∈ ((I₀ ⊔ pCoreOf 2 H : Subgroup G) : Set G) := hKIQ hk
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hI₀N] at hk'
     obtain ⟨i, hi, q, hq, rfl⟩ := hk'
-    have hqT : q ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT hq
+    have hqT : q ∈ T := pCoreOf_le_of_isSylowTwoOf hT hq
     have hJTN' : T ≤ Subgroup.normalizer (thompsonJ T : Set G) :=
       Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T)
     have hz' : (q * t) * z * (q * t)⁻¹ ∈ thompsonJ T :=
@@ -220,7 +222,7 @@ theorem ker317A5_of_e23_frat (he23 : E2.E23Nonsolvable) (hF : FratNonsolvable) :
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       hmin.le_pCoreOf_of_isPGroup_of_le_kerIn (hT.2.1.to_le (thompsonJ_le_self T))
         ((le_conjClosure _ _).trans hle)
-    exact h1.trans (MinParabolic.pCoreOf_le_centralizer hV)
+    exact h1.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV)
   have hclH : conjClosure (thompsonJ T) H ≤ H :=
     conjClosure_le fun y hy z hz => H.mul_mem (H.mul_mem hy (hJTH hz)) (H.inv_mem hy)
   have hKcl := (hmin.le_kerIn_or_twoResidual_le hclH (le_normalizer_conjClosure _ _)).resolve_left

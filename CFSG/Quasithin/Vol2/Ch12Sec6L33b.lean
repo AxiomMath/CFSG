@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33t
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -172,7 +173,7 @@ theorem false_of_comm_le (F : Frame126 T L V) (hH : Hyp126 G T L V)
     exact hq.2.2 v hvU
   set z' := q * v * q⁻¹ * v⁻¹ with hz'def
   have hV₁c : ∀ a ∈ F.V1, ∀ b ∈ F.V1, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm h.elemAbelian (h.V₁_le_V ha) (h.V₁_le_V hb)
+    StandardType.a8nr_comm_of_mem h.elemAbelian (h.V₁_le_V ha) (h.V₁_le_V hb)
   have hcentH : ∀ g ∈ H, ∀ z ∈ F.V1, g * z = z * g := fun g hg z hz =>
     (Subgroup.mem_centralizer_iff.1 (h.H_le_centralizer hg) z hz).symm
   have hu : (y : G) * v * (y : G)⁻¹ * v⁻¹ = z' * ((k : G) * v * (k : G)⁻¹ * v⁻¹) := by

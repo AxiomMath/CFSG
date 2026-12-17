@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6KGLNoJ1Mark
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExcOrders
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -60,7 +61,7 @@ theorem largeEvenLabelAll_noJ1_triD4_of_card {lab : LargeEvenLabel} {N : ℕ}
       lab.n ∣ n → ¬ LargeEvenMarking ↥J₁ (fun lab' _ _ _ _ _ => lab' = ⟨.triD4, 0, n⟩) :=
   fun Q hQ => largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, fun _ n hJ h3 hl =>
     not_largeEvenMarking_triD4_of_card hN hq.2
-      (fun hn => harith n hn (odd_of_three_dvd_two_pow_add_one_noJ1 h3) hl) hJ⟩) (hcard Q hQ)
+      (fun hn => harith n hn (CFSG.odd_of_three_dvd_two_pow_add_one h3) hl) hJ⟩) (hcard Q hQ)
 
 theorem largeEvenLabelAll_noJ1_dPair_of_card {lab : LargeEvenLabel} {N : ℕ}
     (hcard : LargeEvenLabelAll lab fun R _ _ _ => Nat.card R = N) (hN : 0 < N)
@@ -74,9 +75,9 @@ theorem largeEvenLabelAll_noJ1_dPair_of_card {lab : LargeEvenLabel} {N : ℕ}
   fun Q hQ => largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, fun _ n hJ h3 hl hmark => by
     rcases exists_label_disjunct_marking hmark with hm | hm
     · exact not_largeEvenMarking_D4_of_card hN hq.2
-        (fun hn => harithD n hn (odd_of_three_dvd_two_pow_add_one_noJ1 h3) hl) hJ hm
+        (fun hn => harithD n hn (CFSG.odd_of_three_dvd_two_pow_add_one h3) hl) hJ hm
     · exact not_largeEvenMarking_triD4_of_card hN hq.2
-        (fun hn => harithT n hn (odd_of_three_dvd_two_pow_add_one_noJ1 h3) hl) hJ hm⟩)
+        (fun hn => harithT n hn (CFSG.odd_of_three_dvd_two_pow_add_one h3) hl) hJ hm⟩)
     (hcard Q hQ)
 
 end CFSG.StandardType.SCFourCover

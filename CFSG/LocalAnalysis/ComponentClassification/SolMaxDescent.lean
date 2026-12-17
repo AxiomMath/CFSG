@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Swap
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Swap
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.LocalCores.MinimalNormal
 
 public section
 
@@ -19,11 +24,6 @@ variable {G : Type} [Group G]
   ∀ M : Subgroup G, IsTwoComponentIn M (centralizer (A : Set G)) →
     ¬ twoLayerIn (K ⊓ centralizer (A : Set G)) ≤ coreActionKernel M →
     ∃ m : ℕ, Odd m ∧ n ≤ m ∧ Nonempty (↥M ⧸ Open.fusionZStar ↥M ≃* alternatingGroup (Fin m))
-
-omit [Group G] in
-theorem normal_of_le_center_aux {Q : Type*} [Group Q] {N : Subgroup Q} (hN : N ≤ center Q) :
-    N.Normal :=
-  ⟨fun n hn g => by rw [mem_center_iff.mp (hN hn) g, mul_inv_cancel_right]; exact hn⟩
 
 variable [Finite G]
 
@@ -56,10 +56,10 @@ theorem altAt_of_sup_zpowers (hPump : Sol78.AlternatingPumpUpInput) {K A : Subgr
     hmoveA (le_coreActionKernel_of_layerAt hKq hA2 hB2 le_sup_left hBQ hstarA hM h)
   set H := Y ⊔ zpowers x with hH
   have hYH : Y ≤ H := le_sup_left
-  have hxH : x ∈ H := mem_sup_right (mem_zpowers x)
+  have hxH : x ∈ H := Subgroup.mem_sup_right (mem_zpowers x)
   set xH : ↥H := ⟨x, hxH⟩ with hxHdef
   have hNc : zpowers (xH ^ 2) ≤ center ↥H := zpowers_sq_le_center hxH (le_centralizer_sq hx2A)
-  have : (zpowers (xH ^ 2)).Normal := normal_of_le_center_aux hNc
+  have : (zpowers (xH ^ 2)).Normal := Subgroup.normal_of_le_center hNc
   set N := zpowers (xH ^ 2) with hN
   set f := QuotientGroup.mk' N with hf
   set x₁ := f xH with hx₁def
@@ -83,7 +83,7 @@ theorem altAt_of_sup_zpowers (hPump : Sol78.AlternatingPumpUpInput) {K A : Subgr
   have hCBY : CB ≤ Y := by rw [hCBe]; exact inf_le_left
   have hCBx : CB ≤ centralizer ({x} : Set G) := by rw [hCBe]; exact inf_le_right
   have hHn : H ≤ normalizer (Y : Set G) :=
-    sup_le le_normalizer (zpowers_le.mpr (Sol76.le_normalizer_centralizer hzA (mem_zpowers x)))
+    sup_le le_normalizer (zpowers_le.mpr (le_normalizer_centralizer_of_le hzA (mem_zpowers x)))
   have hCBH : twoLayerIn CB ≤ twoLayerIn H :=
     (twoLayerIn_centralizer_mono hB2 le_sup_left hBA).trans
       (GrSLit.pLayer_map_le_of_isSubnormal hYH
@@ -100,13 +100,13 @@ theorem altAt_of_sup_zpowers (hPump : Sol78.AlternatingPumpUpInput) {K A : Subgr
     · intro t ht
       rw [mem_centralizer_singleton_iff]
       exact Subtype.ext (mem_centralizer_singleton_iff.mp (hTx (mem_subgroupOf.mp ht)))
-    · rw [centralizer_mk_eq hxH, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff'
+    · rw [FooteLit.centralizer_mk_eq hxH, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff'
         inf_le_right 2 Nat.prime_two]
       have hsub : (CB.subgroupOf (centralizer ({x} : Set G) ⊓ H)).IsSubnormal := by
         refine Normal.isSubnormal ((normal_subgroupOf_iff_le_normalizer hCBle).mpr ?_)
         intro g hg
         rw [hCBe]
-        exact Sol76.mem_normalizer_inf (hHn (mem_inf.mp hg).2)
+        exact mem_normalizer_inf_of_mem (hHn (mem_inf.mp hg).2)
           (le_normalizer (mem_inf.mp hg).1)
       exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hTCB hCBle hsub).mpr
         hT.2
@@ -129,7 +129,7 @@ theorem altAt_of_sup_zpowers (hPump : Sol78.AlternatingPumpUpInput) {K A : Subgr
     have hx₁x₁ : x₁ * x₁ = 1 := by rw [← pow_two, ← hx₁, pow_orderOf_eq_one]
     have hconj2 : ∀ L : Subgroup (↥H ⧸ N), conjugate (conjugate L x₁) x₁ = L := by
       intro L
-      rw [Sol78.conjugate_conjugate, hx₁x₁, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hx₁x₁, LiteratureLocal.conjugate_one']
     have hne1 : M'' ≠ M₁ := by
       rintro rfl
       exact absurd hTM''pc (hcon T hT.1 hT.2 hTM'')
@@ -169,7 +169,7 @@ theorem altAt_of_sup_zpowers (hPump : Sol78.AlternatingPumpUpInput) {K A : Subgr
       have := hTM
       rwa [hMx, sup_idem] at this
     have hex₁ := hT₁ex ((Sol78.fusionZStar_eq_iff _).mpr (by
-      have h1 := Sol78.map_center_eq_of_mulEquiv
+      have h1 := center_map_mulEquiv
         (Sol78.coreQuotCongr (subgroupOfEquivOfLe hTH'))
       rw [(Sol78.fusionZStar_eq_iff _).mp hTex] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ (MulEquiv.injective _)).mp h1))
@@ -177,7 +177,7 @@ theorem altAt_of_sup_zpowers (hPump : Sol78.AlternatingPumpUpInput) {K A : Subgr
         (pPrimeCore 2 ↥T₁).map T₁.subtype ⊔ (Open.fusionZStar ↥M₁).map M₁.subtype := by
       rw [hex₁]
       exact le_sup_left
-    rcases hPump (↥H ⧸ N) hH₁K M₁ hM₁ x₁ hx₁ (mem_normalizer_of_conjugate_eq' hMx) T₁ hT₁M
+    rcases hPump (↥H ⧸ N) hH₁K M₁ hM₁ x₁ hx₁ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hMx) T₁ hT₁M
         hT₁C hT₁pc hZ m₁ hm₁o (by omega) ⟨eTT.symm.trans eT⟩ with ⟨m', hm'o, hm', ⟨e'⟩⟩ | ⟨h7, -⟩
     · exact ⟨m', hm'o, by omega, ⟨eM.trans e'⟩⟩
     · omega

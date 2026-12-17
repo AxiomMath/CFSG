@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem838A
 public import CFSG.Quasithin.Background.HL3WrWreath
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -101,7 +102,7 @@ theorem exists_not_mem_img
     Vol2.Ch10.SecA.fsuL0_le_normalizer hloc
   have hle : CFSG.conjugate L t ≤ L ⊔ pCoreOf 2 (fsuL0 T L) := by
     intro y hy
-    rw [Vol2.Ch10.SecA.mem_conjugate_iff] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     set x := t * y * t⁻¹ with hx
     have hyx : y = t⁻¹ * x * t := by rw [hx]; group
     have hx' : (l : G)⁻¹ * x * l ∈ L := by

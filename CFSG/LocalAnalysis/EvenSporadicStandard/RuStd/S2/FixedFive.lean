@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -74,13 +75,13 @@ theorem exists_fixed_five [Finite G] (O V : Subgroup G) (z d : G) (hV : IsPGroup
       exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
     have hzS : ∀ a ∈ S, z * a * z⁻¹ ∈ S := fun a ha => (mem_normalizer_iff.1 (hVS hzV) a).1 ha
     have hdS : ∀ a ∈ S, d * a * d⁻¹ ∈ S := fun a ha => (mem_normalizer_iff.1 (hVS hdV) a).1 ha
-    have hzinv := Close.inv_of_fpf hz2 hzS fun x hx hfx => by
+    have hzinv := inv_of_fpf hz2 hzS fun x hx hfx => by
       apply hfix5 x hx
       apply orderOf_dvd_of_pow_eq_one
       apply hC x (hSO hx)
       calc z * x = z * x * z⁻¹ * z := by group
         _ = x * z := by rw [hfx]
-    have hdinv := Close.inv_of_fpf hd2 hdS fun x hx hfx => by
+    have hdinv := inv_of_fpf hd2 hdS fun x hx hfx => by
       have : x ∈ S ⊓ centralizer ({d} : Set G) := Subgroup.mem_inf.mpr ⟨hx, by
         rw [mem_centralizer_singleton_iff]
         calc x * d = d * x * d⁻¹ * d := by rw [hfx]

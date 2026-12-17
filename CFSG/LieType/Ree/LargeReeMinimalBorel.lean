@@ -211,7 +211,7 @@ theorem map_conj_reeFixedNegUnipotent :
   rw [himg] at hU
   rw [reeFixedNegUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective]
   change (negUnipotent t.tag K).map _ ⊓ _ = posUnipotent t.tag K ⊓ _
-  rw [negUnipotent, hU, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+  rw [negUnipotent, hU, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 theorem map_conj_reeFixedOrbitNegUnipotent_longest
@@ -227,7 +227,7 @@ theorem map_conj_reeFixedOrbitNegUnipotent_longest
     simp only [smul_longest hw₀, neg_neg, Set.image_id']
   rw [himg] at hU
   rw [reeFixedOrbitNegUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective, hU,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 theorem minimal_reeFixedTorus_sup_iff
@@ -245,7 +245,7 @@ theorem minimal_reeFixedTorus_sup_iff
     exact map_conj_reeFixedBorel hw₀
   have hfΓ : f (t.reeGamma K a) = t.reeGamma K a := by
     rw [hf]
-    exact map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)
   have key : ∀ S, (t.reeFixedTorus K a ⊔ t.reeFixedNegUnipotent K a < f S ∧
       f S ≤ t.reeGamma K a) ↔ (t.reeFixedBorel K a < S ∧ S ≤ t.reeGamma K a) := fun S => by
     rw [← hfB]

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoFixedRank
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -455,8 +456,8 @@ theorem two_le_pRank_inf_centralizer_AA_of_not_dvd {p : ℕ}
     have hfac : (Nat.card c.S.M * Nat.card (c.L ⊓ D : Subgroup G)).factorization p =
         (Nat.card c.L * Nat.card D).factorization p := by rw [hcardM]
     rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
-      Finsupp.add_apply, hLp, hLDp, add_zero, zero_add] at hfac
+      Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
+      add_apply, hLp, hLDp, add_zero, zero_add] at hfac
     exact hfac
   have hRsylM : CFSG.ABGLocalTools.IsSylowOf p R c.S.M := by
     apply CFSG.ABGLocalTools.isSylowOf_of_card hRM

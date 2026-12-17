@@ -47,12 +47,6 @@ section Iterate
 
 variable {L : Type} [Field L]
 
-theorem units_map_entrywiseHom_weylElt_one' (F : L →+* L) (i : Fin TwistTag.D4.tag.rank) :
-    Units.map (entrywiseHom F) (weylElt TwistTag.D4.tag L i 1) = weylElt TwistTag.D4.tag L i 1 := by
-  rw [weylElt_eq_xUnit_mul, map_mul, map_mul, units_map_entrywiseHom_xUnit,
-    units_map_entrywiseHom_yUnit, inv_one, Units.val_one]
-  simp only [map_one, map_neg]
-
 theorem trialityFrob_iterate_six (F : L →+* L) (g : ModGL TwistTag.D4.tag L) :
     (trialityFrob L F)^[6] g = Units.map (entrywiseHom (F ^ 6)) g := by
   have hfun : (⇑(trialityFrob L F)) = twistHom TwistTag.D4 L F :=

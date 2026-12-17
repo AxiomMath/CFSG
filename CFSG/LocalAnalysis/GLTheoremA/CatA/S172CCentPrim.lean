@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentFrame
 import CFSG.RankThree.PartOne.KC.OrthogonalNormPlanePrimary
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -159,14 +162,6 @@ private theorem IsPlaneFrame.exists_le_primaryComponent_aux4 (hF : IsPlaneFrame 
     simpa [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] using this
   exact hw0 (Subtype.ext (hno (w : V) w.2 (by rw [← hxjcoe w, hfix])))
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem IsPlaneFrame.exists_le_primaryComponent_aux6 (hF : IsPlaneFrame Q p U e Bb)
-    (j : Fin m) : U j ≠ ⊥ := by
-  intro hbot
-  have := hF.finrank_eq j
-  rw [hbot, finrank_bot] at this
-  norm_num at this
 
 private theorem IsPlaneFrame.exists_le_primaryComponent_aux5 (hF : IsPlaneFrame Q p U e Bb)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1) {d : ↥(orthDerived Q)} (hd : d ∈ Bb)

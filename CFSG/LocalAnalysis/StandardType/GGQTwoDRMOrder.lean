@@ -105,7 +105,7 @@ theorem qTwoDRM_actionCard_le (hx : x ∈ Bs) {S : ℕ}
       Nat.card {a : MulAut ↥Bs // a ∈ ggInduced ⊤ Bs ∧ a b0 = b0} := by
     let f : MulAction.stabilizer A b0 →
         {a : MulAut ↥Bs // a ∈ ggInduced ⊤ Bs ∧ a b0 = b0} := fun s =>
-      ⟨(s.1 : MulAut ↥Bs), qTwoGlobBnd_ainf_le_induced B Bs L D J x s.1.2, s.2⟩
+      ⟨(s.1 : MulAut ↥Bs), qTwoGBA_ainf_le_induced B Bs L D J x s.1.2, s.2⟩
     refine Nat.card_le_card_of_injective f ?_
     intro s t h
     have h1 : (s.1 : MulAut ↥Bs) = (t.1 : MulAut ↥Bs) :=

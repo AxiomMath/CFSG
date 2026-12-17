@@ -4,6 +4,10 @@ public import CFSG.Sporadic.Schreier.Co1OddRows
 public import CFSG.Sporadic.Schreier.Co1OddGen
 public import CFSG.Sporadic.Schreier.Co1Lift
 public import CFSG.Sporadic.Co1.Module.InvRepsBase
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Co1Odd.Bridge2142
+import Certificates.Kernel.SporSch.Co1.Full2135Base
 
 public section
 
@@ -62,7 +66,7 @@ theorem ac_facts :
       mulRows 24 (Native.oddReg Native.oddACRegs 10) (Native.oddReg Native.oddACRegs 20) ∧
     powRows 24 (Native.oddReg Native.oddACRegs 15) 3 = idRows 24 ∧
     powRows 24 (Native.oddReg Native.oddACRegs 20) 3 = idRows 24 := by
-  have h := odd_ac_check
+  have h := CertificateChecks.KernelCo1Odd.check
   simp only [Native.oddACCheckOf, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
@@ -112,7 +116,7 @@ theorem ac_counts :
     {v : Vec24 | rowsMatrix 24 (Native.oddReg Native.oddACRegs 10) *ᵥ v = v}.ncard = 4096 ∧
     {v : Vec24 | rowsMatrix 24 (Native.oddReg Native.oddACRegs 10) *ᵥ v = v ∧
       CFSG.Sporadic.Co1.Module.q₀ v = 1}.ncard = 2048 := by
-  have h := odd_ac_counts
+  have h := CertificateChecks.KernelCo1Odd.counts
   simp only [Native.oddACCountsOf, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := CFSG.Sporadic.Co1.Module.countsOK_facts h.1
   obtain ⟨h3, h4⟩ := CFSG.Sporadic.Co1.Module.countsOK_facts h.2
@@ -128,7 +132,7 @@ theorem ac_x_counts :
     {v : Vec24 | v ∈ co1X ∧ ∀ M ∈ [Native.oddReg Native.oddACRegs 10,
       Native.oddReg Native.oddACRegs 15, Native.oddReg Native.oddACRegs 20],
       rowsMatrix 24 M *ᵥ v = v}.ncard = 2 := by
-  have h := odd_ac_x
+  have h := CertificateChecks.KernelCo1Odd.xcounts
   simp only [Native.oddACXOf, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -177,7 +181,7 @@ theorem centOddFreeIn_stabH
     show ((a⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v
     have ha' : ((a : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v := ha
     conv_lhs => rw [← ha']
-    exact inv_mulVec_mulVec a v
+    exact CertificateChecks.KernelSporSch.Co1Full2135.inv_left a v
 
 theorem mem_vStab {v : Vec24} {h : GL24} :
     h ∈ vStab v ↔ ((h : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v := Iff.rfl
@@ -206,7 +210,7 @@ theorem free_of_fix
       ((g⁻¹ * x * g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ stabVecOf 0 =
         stabVecOf 0 := by
     intro x hx
-    rw [mulVec_conj, hx, inv_mulVec_mulVec]
+    rw [mulVec_conj, hx, CertificateChecks.KernelSporSch.Co1Full2135.inv_left]
   have hconj : ∀ x : GL24, MulAut.conj g⁻¹ x = g⁻¹ * x * g := fun x => by
     rw [MulAut.conj_apply, inv_inv]
   have htGA : g⁻¹ * a * g ∈ GA := GA.mul_mem (GA.mul_mem hgi ha) hg
@@ -242,12 +246,12 @@ theorem free_of_fix
       have hcv : g * c * g⁻¹ ∈ vStab (((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
           stabVecOf 0) := by
         rw [mem_vStab, Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec,
-          inv_mulVec_mulVec, hcz]
+          CertificateChecks.KernelSporSch.Co1Full2135.inv_left, hcz]
       refine ⟨g * c * g⁻¹ * n * (g * c * g⁻¹)⁻¹, ⟨hnorm _ hcGA hca n hnN, ?_⟩, ?_⟩
       · exact (vStab _).mul_mem ((vStab _).mul_mem hcv hnv) ((vStab _).inv_mem hcv)
       · rw [MulEquiv.coe_toMonoidHom, hconj]
         group
-    · rw [hQ, card_map_mulAut_conj]
+    · rw [hQ, card_map_conj]
       have hle : N ⊓ vStab (((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ stabVecOf 0) ≤
         N := inf_le_left
       exact hodd.of_dvd_nat (Subgroup.card_dvd_of_le hle)
@@ -267,10 +271,6 @@ theorem free_of_fix
       ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
         (((h : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v)
     rw [Subgroup.coe_mul, Units.val_mul, mulVec_mulVec]
-
-theorem finite_GL24 : Finite GL24 :=
-  Finite.of_injective (fun u : GL24 => ((u : Matrix (Fin 24) (Fin 24) (ZMod 2)) :
-    Fin 24 → Fin 24 → ZMod 2)) fun _ _ h => Units.ext h
 
 theorem card_dvd_of_free (N : Subgroup GL24) {S : Set Vec24} (hfin : S.Finite)
     (hS : ∀ g ∈ N, ∀ v ∈ S, ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v ∈ S)
@@ -322,7 +322,7 @@ theorem centOddFreeIn_A :
     refine card_dvd_of_free N (Set.toFinite _) (fun g hg v hv => mem_fix_of_comm (hNG hg)
       (hNa g hg) hv.1 hv.2) fun g hg v hv h => ?_
     exact free_of_fix hH ha ha2 N hNG hNa hnorm hodd hv.1 hv.2 hg h
-  have hdvdG : Nat.card N ∣ 4157776806543360000 := card_GA_eq ▸ Subgroup.card_dvd_of_le hNG
+  have hdvdG : Nat.card N ∣ 4157776806543360000 := card_GA ▸ Subgroup.card_dvd_of_le hNG
   have h285 : Nat.card N ∣ 285 :=
     Nat.Coprime.dvd_of_dvd_mul_left (Nat.Coprime.pow_right 3 (Nat.coprime_two_right.mpr hodd))
       (by rw [show 2 ^ 3 * 285 = 2280 by norm_num]; exact hdvd)

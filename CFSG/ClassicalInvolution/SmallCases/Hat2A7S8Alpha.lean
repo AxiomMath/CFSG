@@ -8,6 +8,9 @@ import CFSG.ClassicalInvolution.Asc77.AscT8T12Eng
 import CFSG.ClassicalInvolution.Asc77.AscT8T4Eng
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Defs
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.Asc77.AscT8T12Eng
 
 public section
 
@@ -59,16 +62,12 @@ theorem tri_of_adj (hΩ : HypOmegaGen Ω) {V W₁ W₂ : Subgroup G} {v w₁ w�
     · exact nbr_symm hΩ hW₁.1 hW₂.1 h12
     · exact absurd rfl hij
 
-theorem closure_pair_eq_of_mul {z t₁ t₂ : G} (hz : z * z = 1) (h : t₂ = z * t₁) :
-    Subgroup.closure ({t₂, z} : Set G) = Subgroup.closure ({t₁, z} : Set G) := by
-  exact CFSG.ClassicalInvolution.Asc77.T8T.closure_pair_eq_of_mulE hz h
-
 theorem centralizer_le_sigmaNorm_of_nbr (hΩ : HypOmegaGen Ω)
     (hnt : ∀ K ∈ Ω, ∀ K' ∈ twinSet Ω K, K' = K) {K K' : Subgroup G} (hK : K ∈ Ω)
     (hK' : K' ∈ omegaNbr Ω K) {y : G} (hy : IsUniqueInvolution K' y) :
     Subgroup.centralizer ({y} : Set G) ≤ sigmaNorm Ω K :=
   (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hK'.1 (hnt K' hK'.1) hy).trans
-    (T8.normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK (T8.mem_dComp_of_mem_omegaNbr hK'))
+    (T8.normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK (T7A.mem_dComp_of_mem_omegaNbr hK'))
 
 theorem eq_mul_of_mem_closure_pair (hΩ : HypOmegaGen Ω)
     (hnt : ∀ K ∈ Ω, ∀ K' ∈ twinSet Ω K, K' = K) {K M K' : Subgroup G} {z s y : G}
@@ -77,7 +76,7 @@ theorem eq_mul_of_mem_closure_pair (hΩ : HypOmegaGen Ω)
     (hK'K : K' ∈ omegaNbr Ω K) (hK'M : K' ∈ omegaNbr Ω M) (hy : IsUniqueInvolution K' y)
     (hmem : y ∈ Subgroup.closure ({z, s} : Set G)) : y = z * s := by
   have hzs : z * s = s * z := Q3.Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hM hs
-  rcases T8.mem_closure_pair_involutions hz.sq hs.sq hzs hmem with h | h | h | h
+  rcases mem_closure_pair_of_comm hz.sq hs.sq hzs hmem with h | h | h | h
   · exact absurd h hy.ne_one
   · exfalso
     have h1 : IsUniqueInvolution K' z := h ▸ hy
@@ -108,7 +107,7 @@ theorem xMem_of_mem_omegaNbr (hΩ : HypOmegaGen Ω) (hw : ∀ L ∈ Ω, A7Witnes
   have hmem : z ∈ centralizerModOdd ⊤ J := mem_centralizerModOdd hzN hzt
   have hle : Subgroup.zpowers z ≤ centralizerModOdd ⊤ J := Subgroup.zpowers_le.mpr hmem
   obtain ⟨R, hR, hRc⟩ := exists_sylow_centralized_of_acts_trivially
-    (T8.isPGroup_zpowers_of_sq hz.sq) (fun e he => (hle he).2.1)
+    (isPGroup_zpowers_of_mul_self hz.sq) (fun e he => (hle he).2.1)
     (fun e he k hk => (hle he).2.2.2 k hk)
   exact ⟨hJ.1, hzN, R, hR, fun r hr => (hRc z (Subgroup.mem_zpowers z) r hr).symm⟩
 
@@ -129,7 +128,7 @@ theorem xMem_zt (hΩ : HypOmegaGen Ω) (hw : ∀ L ∈ Ω, A7Witness L) {K J : S
   have hle : Subgroup.zpowers (z * t) ≤ centralizerModOdd ⊤ K := Subgroup.zpowers_le.mpr hztm
   have hsq : z * t * (z * t) = 1 := Q3.Q3CL.T8.mul_self_zt hΩ hz hJ ht
   obtain ⟨R, hR, hRc⟩ := exists_sylow_centralized_of_acts_trivially
-    (T8.isPGroup_zpowers_of_sq hsq) (fun e he => (hle he).2.1)
+    (isPGroup_zpowers_of_mul_self hsq) (fun e he => (hle he).2.1)
     (fun e he k hk => (hle he).2.2.2 k hk)
   exact ⟨hK, hztm.2.1, R, hR, fun r hr => (hRc (z * t) (Subgroup.mem_zpowers _) r hr).symm⟩
 
@@ -154,11 +153,11 @@ theorem alphaOf_eq_of_triangle (hs : Hat2A7S.Pre2A7 Ω K₀)
   by_cases hind : w₂ ∈ Subgroup.closure ({v, w₁} : Set G)
   · have hne1 : w₂ ≠ v := (hT.x_ne hnt (i := 2) (j := 0) (by decide))
     have hne2 : w₂ ≠ w₁ := (hT.x_ne hnt (i := 2) (j := 1) (by decide))
-    rcases T8.mem_closure_pair_involutions hv.sq hw₁.sq hvw hind with h | h | h | h
+    rcases mem_closure_pair_of_comm hv.sq hw₁.sq hvw hind with h | h | h | h
     · exact absurd h hw₂.ne_one
     · exact absurd h hne1
     · exact absurd h hne2
-    · rw [closure_pair_eq_of_mul hv.sq h]
+    · rw [T8T.closure_pair_eq_of_mul hv.sq h]
   · have hH51 := hT.hyp51 hs hnt hind
     have hvw' : w₁ * v = v * w₁ := hvw.symm
     have hDB : Subgroup.closure ({w₁, v} : Set G) ≤ Subgroup.closure ({v, w₁, w₂} : Set G) := by
@@ -293,7 +292,7 @@ theorem alphaOf_eq_of_layer (hs : Hat2A7S.Pre2A7 Ω K₀)
       exact htJ.eq h1
     have e : Subgroup.closure ({tJ, z} : Set G) =
         conjSub n (Subgroup.closure ({tA, z} : Set G)) := by
-      rw [T7A.conjSub_closure_pair, htJ', hOc n hn]
+      rw [Asc77.conjSub_closure_pair, htJ', hOc n hn]
     rw [e, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hOz hn)
   · have hF := Asc77.T8.LayerFam.layerSet hΩ hAx
@@ -312,7 +311,7 @@ theorem alphaOf_eq_of_layer (hs : Hat2A7S.Pre2A7 Ω K₀)
       have h1 := alphaOf_eq_of_triangle hs hnt hK hJ hAn hJAn hz htJ (htA.conj n)
       have e : Subgroup.closure ({n * tA * n⁻¹, z} : Set G) =
           conjSub n (Subgroup.closure ({tA, z} : Set G)) := by
-        rw [T7A.conjSub_closure_pair, hOc n hn]
+        rw [Asc77.conjSub_closure_pair, hOc n hn]
       rw [e, alphaOf_conjSub, mem_normalizer_iff_conjSub_eq.mp (hOz hn)] at h1
       exact h1.symm
 
@@ -364,7 +363,7 @@ theorem sigmaNorm_le_normalizer_alpha (hΩ : HypOmegaGen Ω) (hA : AlphaConstAll
   obtain ⟨-, hP⟩ := alphaOf_eq_of_mem_dComp hΩ hA hK hz hJ ht hKn
   have h := hP (conjSub n J) (omegaNbr_conj hΩ.conjInvariant hJ n) (n * z * n⁻¹)
     (n * t * n⁻¹) (hz.conj n) (ht.conj n)
-  rw [← T7A.conjSub_closure_pair, alphaOf_conjSub] at h
+  rw [← Asc77.conjSub_closure_pair, alphaOf_conjSub] at h
   exact mem_normalizer_iff_conjSub_eq.mpr h
 
 end Global

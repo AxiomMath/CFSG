@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartOne.K133.KillL2
 import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -23,7 +24,7 @@ theorem false_of_psl2 {F : Type} [Field F] [Finite F] {r f : ℕ} [Fact r.Prime]
     exact_mod_cast this⟩
   have hle := RankThree.PartOne.K133.psl2_elemAb_card_le (K := F) Nat.prime_three (by norm_num)
     (R.map φ.toMonoidHom)
-    (isElemAbelian_iff_isElementaryAbelian.mp (Sec4.isElemAbelian_map φ.toMonoidHom hR))
+    (isElemAbelian_iff_isElementaryAbelian.mp (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ.toMonoidHom hR))
   rw [Subgroup.card_map_of_injective φ.injective, hR9] at hle
   omega
 

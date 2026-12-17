@@ -88,7 +88,7 @@ theorem l34Maximal_of_diagram
     L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp (cComp_of_isLocal hK))
       ⟨le_sup_right, hK.1, hK.2.2.1⟩
   refine QA25.not_isDiagramNontrivial_of_bar hKH hTH hTK hSTK hPA hPne hPmax ?_ hPT hdiag
-  rw [QA25.modO2Image_inf (pCoreOf_two_le_of_isSylowTwoOf hSyl)]
+  rw [H13.modO2Image_inf_eq (F53Push.pCoreOf_le_of_sylow hSyl)]
   exact hBor
 
 end Q9

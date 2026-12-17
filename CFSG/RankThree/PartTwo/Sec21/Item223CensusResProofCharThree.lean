@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofGTwoThree
 public import CFSG.RankThree.PartTwo.Sec4.Item413Classical
 public import CFSG.RankThree.PartTwo.Sec4.Item426RestInner
 public import CFSG.LieType.Multipliers.U43Field
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Models.PGLOrders
 
 public section
 
@@ -64,7 +66,7 @@ theorem cycRem_ne_zero_of_card {K : Type*} [Field K] [Fintype K] (hK : Fintype.c
   intro a b h
   apply cycRem_ne_zero_F9 (e.symm a) (e.symm b)
   have h1 := cycRem_map e.toRingHom (e.symm a) (e.symm b)
-  simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+  simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, RingEquiv.apply_symm_apply]
     at h1
   rw [h] at h1
   refine Prod.ext (e.injective ?_) (e.injective ?_)
@@ -122,12 +124,6 @@ theorem fintype_card_galoisField_three_two :
   rw [← Nat.card_eq_fintype_card, GaloisField.card 3 2 (by norm_num)]
   norm_num
 
-theorem eq_one_of_pow_three_eq_one {K : Type*} [Field K] [CharP K 3] {x : K}
-    (h : x ^ 3 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : (x - 1) ^ 3 = 0 := by rw [sub_pow_char, one_pow, h, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h1)
-
 theorem eq_three_of_dvd {N b m : ℕ} (hN0 : 0 < N) (hb : N < 2 ^ b - 1)
     (hcheck : ∀ m < b, 1 < m → Odd m → m ≠ 3 → ¬ 3 * (2 ^ m - 1) ∣ N) (hm1 : 1 < m)
     (hmo : Odd m) (h : 3 * (2 ^ m - 1) ∣ N) : m = 3 := by
@@ -165,7 +161,7 @@ theorem noOrderMersenne223_L39 : NoOrderMersenne223 (projSL 3 (GaloisField 3 2))
       have h1 := congrArg Matrix.GeneralLinearGroup.det hl
       rw [Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin, map_pow, hdet, one_pow] at h1
       exact h1
-    have hl1 : l = 1 := Units.ext (eq_one_of_pow_three_eq_one (by
+    have hl1 : l = 1 := Units.ext (cube_eq_one_imp_eq_one_charThree (by
       rw [← Units.val_pow_eq_pow_val, hl3, Units.val_one]))
     rw [← hl, hl1, map_one]
   have hcent : ∀ k : ℕ, A ^ k = 1 → s ^ k = 1 := fun k h =>
@@ -191,7 +187,7 @@ theorem noOrderMersenne223_U43 : NoOrderMersenne223 (projSU 4 3 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro s m hm1 hmo hs
   have hdvd : 3 * (2 ^ m - 1) ∣ 3265920 := by
-    rw [← hs, ← Sec4.Item426Rest.card_projSU_four_three]
+    rw [← hs, ← PGLModel.card_projSU_four_three]
     exact orderOf_dvd_natCard s
   obtain rfl := eq_three_of_dvd (b := 23) (by norm_num) (by norm_num) (by decide) hm1 hmo hdvd
   norm_num at hs

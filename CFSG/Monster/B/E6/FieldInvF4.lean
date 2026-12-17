@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.E6.FieldInvF4Coset
 public import CFSG.Monster.B.E6.StdF4Degree
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -61,7 +62,7 @@ theorem card_centralizer_betaStarElt :
 theorem not_conj_betaStarElt_tStar
     (h : GStar) : h * betaStarElt * h⁻¹ ≠ tStar := by
   intro e
-  have := card_centralizer_conj h betaStarElt
+  have := natCard_centralizer_conj h betaStarElt
   rw [e, card_centralizer_tStar, card_centralizer_betaStarElt] at this
   norm_num at this
 

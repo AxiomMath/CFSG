@@ -140,10 +140,10 @@ theorem not_conjTo_of_QC {x : MA} (hx : MA.inQC x = true) : ¬ ConjTo S.t (A.ι 
   refine A.D₁.no_conj_of (Or.inl A.hq₁) _ (map_mem_of_inSpan A.ι (MA.QC_span x hx) fun g hg => ?_)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   have hE0 : ∀ e ∈ S.E0 F.yF F.kF, e ∈ S.Q0 F.yF F.kF A.D₁.w₁ A.D₁.w₂ ⊔ A.D₁.C₁ :=
-    fun e he => mem_sup_left (A.V₁.E0_le_Q0 he)
+    fun e he => Subgroup.mem_sup_left (A.V₁.E0_le_Q0 he)
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [A.ι_w₂]; exact mem_sup_left (w₂_mem_Q0 _ _ _ _)
-  · rw [A.ι_w₁]; exact mem_sup_left A.V₁.w₁N_mem_Q0
+  · rw [A.ι_w₂]; exact Subgroup.mem_sup_left (w₂_mem_Q0 _ _ _ _)
+  · rw [A.ι_w₁]; exact Subgroup.mem_sup_left A.V₁.w₁N_mem_Q0
   · rw [A.ι_v]; exact A.vN₁_mem_Q0C1
   · rw [A.ι_z]; exact hE0 _ (z_mem_E0 _ _)
   · rw [A.ι_y]; exact hE0 _ (yi_mem_E0 _ _)
@@ -154,12 +154,12 @@ theorem not_conjTo_uv : ¬ ConjTo S.t (A.ι (MA.u * MA.v)) := by
   refine A.D₂.no_conj_of (Or.inl A.hq₂) _ ?_
   set H := S.Q0 (F.xF * F.yF) (S.z * F.kF) A.D₂.w₁ A.D₂.w₂ ⊔ A.D₂.C₁ with hH
   have hE0 : ∀ e ∈ S.E0 (F.xF * F.yF) (S.z * F.kF), e ∈ H :=
-    fun e he => mem_sup_left (A.V₂.E0_le_Q0 he)
+    fun e he => Subgroup.mem_sup_left (A.V₂.E0_le_Q0 he)
   have hzk : ∀ c ∈ (zpowers S.z ⊔ zpowers (S.z * F.kF) : Subgroup X), c ∈ H :=
     fun c hc => hE0 c (A.V₂.zk_le_E0 hc)
   have hu : A.D₁.u ∈ H := by rw [A.hu₁]; exact hE0 _ (yi_mem_E0 _ _)
   have hvW : A.V₂.vN ∈ H := A.V₂.vN_mem_Q0C1 (A.P₂.option_of_elem A.hq₂).1
-  have hwW : A.V₂.w₁N ∈ H := mem_sup_left A.V₂.w₁N_mem_Q0
+  have hwW : A.V₂.w₁N ∈ H := Subgroup.mem_sup_left A.V₂.w₁N_mem_Q0
   obtain ⟨c, hc, hw⟩ := A.P₁.exists_w₁W_same (A.hq₁.trans A.hq₂.symm)
   obtain ⟨c', hc', hv⟩ := A.P₁.exists_vW_zk
   have e1 : A.P₁.V.w₁c = A.V₁.w₁N := ISide.w₁c_of_elem _ A.hq₁

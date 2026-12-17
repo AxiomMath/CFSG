@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E6GraphFullDiagonalCoset
 public import CFSG.LieType.Chevalley.CLSEvenE6FieldInvolutionFourGroup
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionCentralizerRank
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ theorem exists_four_le_eqLocus_of_conj {C : Type*} [Group C] {α β φ : MulAut 
     (hcard : Nat.card A = 4) :
     ∃ A' : Subgroup C, A' ≤ α.toMonoidHom.eqLocus (MonoidHom.id C) ∧
       CFSG.Open.IsElemAbelian 2 A' ∧ Nat.card A' = 4 := by
-  refine ⟨A.map φ.symm.toMonoidHom, ?_, isElemAbelian_two_map hEA _, ?_⟩
+  refine ⟨A.map φ.symm.toMonoidHom, ?_, ComponentClassification.RankTwoSporadic.isElemAbelian_map hEA _, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩
     have hβa : β a = a := hA ha
     have hα : α = φ⁻¹ * β * φ := by
@@ -35,8 +36,8 @@ theorem exists_four_le_eqLocus_of_conj {C : Type*} [Group C] {α β φ : MulAut 
 
 theorem two_le_pRank_of_isSimpleGroup {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (hS : ∃ a b : S, a * b ≠ b * a) : 2 ≤ CFSG.pRank 2 S :=
-  two_le_pRank_of_isQuasisimple_of_odd_center (isQuasisimple_of_isSimpleGroup hS) (by
-    rw [center_eq_bot_of_isSimpleGroup hS, Subgroup.card_bot]
+  two_le_pRank_of_isQuasisimple_of_odd_center (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hS) (by
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hS, Subgroup.card_bot]
     exact odd_one)
 
 theorem exists_four_le_eqLocus_of_fixed_eq {C J : Subgroup G} (hJC : J ≤ C) [Finite J]
@@ -47,7 +48,7 @@ theorem exists_four_le_eqLocus_of_fixed_eq {C J : Subgroup G} (hJC : J ≤ C) [F
   obtain ⟨A₀, hA₀, hcard₀⟩ := exists_four_group_of_two_le_pRank (two_le_pRank_of_isSimpleGroup hnc)
   let ι : J →* C := Subgroup.inclusion hJC
   have hι : Function.Injective ι := Subgroup.inclusion_injective hJC
-  refine ⟨A₀.map ι, ?_, isElemAbelian_two_map hA₀ ι, ?_⟩
+  refine ⟨A₀.map ι, ?_, ComponentClassification.RankTwoSporadic.isElemAbelian_map hA₀ ι, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
     exact (hfix (ι y)).2 y.2
   · rw [Subgroup.card_map_of_injective hι, hcard₀]
@@ -65,7 +66,7 @@ theorem exists_four_le_eqLocus_of_fixed_eq_centralizer {C J : Subgroup G} (hJC :
     (Subgroup.inclusion hJC).comp (Subgroup.centralizer ({t'} : Set J)).subtype
   have hι : Function.Injective ι :=
     (Subgroup.inclusion_injective hJC).comp Subtype.val_injective
-  refine ⟨A₀.map ι, ?_, isElemAbelian_two_map hA₀ ι, ?_⟩
+  refine ⟨A₀.map ι, ?_, ComponentClassification.RankTwoSporadic.isElemAbelian_map hA₀ ι, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
     have hy := Subgroup.mem_centralizer_singleton_iff.1 y.2
     refine (hfix (ι y)).2 ⟨(y : J).2, ?_⟩

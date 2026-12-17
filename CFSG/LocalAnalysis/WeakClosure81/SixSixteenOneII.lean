@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.GroupTheory.SteinbergCBFTCores
 public import CFSG.LocalAnalysis.GL83PartI.Goldschmidt_2_5
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,7 +57,7 @@ theorem conj_mem_sup_pCore_aux {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p
     CFSG.GroupTheory.FT63ChII.centralizer_pCore_le_pCore
       (GL83.Goldschmidt.isPiSeparable_of_isSolvable _ hsolv') hpp
   set Pb : Sylow p (Y ⧸ N) := P.mapSurjective (QuotientGroup.mk'_surjective N) with hPb
-  have hle : CFSG.pCore p (Y ⧸ N) ≤ (Pb : Subgroup (Y ⧸ N)) := CFSG.fitting_pCore_le_sylow Pb
+  have hle : CFSG.pCore p (Y ⧸ N) ≤ (Pb : Subgroup (Y ⧸ N)) := BenderSuzuki.External.hkt_pCore_le_sylow Pb
   have hPbab : ∀ x ∈ (Pb : Subgroup (Y ⧸ N)), ∀ y ∈ (Pb : Subgroup (Y ⧸ N)), x * y = y * x := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hab a ha b hb]
@@ -140,21 +143,6 @@ theorem le_omega1_of_mem_gammaSet {V S A : Subgroup G} (hV : IsElemAbelian 2 V) 
     (hA : A ∈ E3.gammaSet V j S) : A ≤ F11.Omega1p 2 S := by
   have hAe : IsElemAbelian 2 A := (E3.isInvColl_gammaSet hV j S).isElemAbelian A hA
   exact fun a ha => Subgroup.subset_closure ⟨hA.1 ha, hAe.2 a ha⟩
-
-theorem cyc_sq_unique {H : Type} [Group H] [Finite H] [IsCyclic H] {a b : H} (ha : a ≠ 1)
-    (hb : b ≠ 1) (ha2 : a ^ 2 = 1) (hb2 : b ^ 2 = 1) : a = b := by
-  by_contra hab
-  classical
-  have := Fintype.ofFinite H
-  have h := IsCyclic.card_pow_eq_one_le (α := H) (n := 2) two_pos
-  have hsub : ({1, a, b} : Finset H) ⊆ Finset.filter (fun x : H => x ^ 2 = 1) Finset.univ := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;> simp [*]
-  have h3 : ({1, a, b} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [ha.symm, hb.symm]), Finset.card_pair hab]
-  have := Finset.card_le_card hsub
-  omega
 
 theorem sq_dichotomy {S Q : Subgroup G} (hQS : Q ≤ S)
     (hQn : S ≤ normalizer (Q : Set G))
@@ -288,14 +276,6 @@ theorem exists_Y {X Q : Subgroup G} {t : G}
     rw [this]; exact hQ _ hx _ (Q.inv_mem hx')
 
 omit [Finite G] in
-theorem mem_normalizer_of_conj {R : Subgroup G} {g : G}
-    (h1 : ∀ h ∈ R, g * h * g⁻¹ ∈ R) (h2 : ∀ h ∈ R, g⁻¹ * h * g ∈ R) :
-    g ∈ normalizer (R : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨h1 h, fun hh => ?_⟩
-  have := h2 _ hh
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem conj_mem_sup {Q : Subgroup G} {t g : G} (hQ : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q)
     (ht : g * t * g⁻¹ ∈ zpowers t ⊔ Q) : ∀ h ∈ zpowers t ⊔ Q, g * h * g⁻¹ ∈ zpowers t ⊔ Q := by
   have : zpowers t ⊔ Q ≤ (zpowers t ⊔ Q).comap (MulAut.conj g).toMonoidHom := by
@@ -318,7 +298,7 @@ theorem exists_split {X S : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (∀ s ∈ S, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y ⊔ pCoreOf 2 (X ⊔ S)) ∧
       ∀ y ∈ Y, t * y * t⁻¹ * y ∈ pCoreOf 2 (X ⊔ S) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hXp : IsPGroup p X := isPGroup_of_pow_eq_one hexp
+  have hXp : IsPGroup p X := BrauerLinearThree.isPGroup_of_forall_pow hexp
   have hSyl : IsSylowIn 2 S (X ⊔ S) := isSylowIn_sup_of_mul_comm hp hp2 hXp hS2 hperm
   have hQS : pCoreOf 2 (X ⊔ S) ≤ S := E1.pCoreOf_two_le_of_isSylowIn hSyl
   have hQK : pCoreOf 2 (X ⊔ S) ≤ X ⊔ S := CFSG.LieType.BorelTits.pCoreOf_le 2 (X ⊔ S)
@@ -393,7 +373,7 @@ theorem exists_split {X S : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hRN : ∀ g ∈ X ⊔ S, g * t * g⁻¹ ∈ zpowers t ⊔ Q → g⁻¹ * t * g ∈ zpowers t ⊔ Q →
       g ∈ normalizer ((zpowers t ⊔ Q : Subgroup G) : Set G) := by
     intro g hg h1 h2
-    refine mem_normalizer_of_conj (conj_mem_sup (fun q hq => hconj g hg q hq) h1) ?_
+    refine mem_normalizer_of_conj' (conj_mem_sup (fun q hq => hconj g hg q hq) h1) ?_
     intro h hh
     have := conj_mem_sup (Q := Q) (t := t) (g := g⁻¹)
       (fun q hq => by rw [inv_inv]; exact hconj' g hg q hq) (by rw [inv_inv]; exact h2) h hh
@@ -559,7 +539,7 @@ theorem isE_one_sup {X S Y A : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠
   have hDR : D ≤ R := le_sup_right
   have hSR : S ≤ Subgroup.normalizer (R : Set G) := by
     intro s hs
-    apply E1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     have hsJ : s ∈ Y ⊔ S := hSJ hs
     have hmap : (R.map (MulAut.conj s).toMonoidHom) ≤ R := by
@@ -657,7 +637,7 @@ theorem isE_one_sup {X S Y A : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠
       exact hn'
     · intro s hs
       have hs' : s ∈ R ⊔ S := (sup_le_sup_right hYR S) hs
-      exact E1.exists_pow_mem_of_mem_sup hS2 hSR hs'
+      exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hS2 hSR hs'
     · intro h
       apply hY
       have : Y ≤ D := hYR.trans h.le
@@ -700,7 +680,7 @@ theorem six_sixteen_ii_key {V S X : Subgroup G} (hV : IsElemAbelian 2 V) {p : �
     {i : ℕ} (hi : i + 1 < E3.sParam hV) :
     X ≤ normalizer (E3.wClos V i S : Set G) ∨
       X ≤ normalizer (centerOf (E3.wClos V (i + 1) S) : Set G) := by
-  have hXp : IsPGroup p X := isPGroup_of_pow_eq_one hexp
+  have hXp : IsPGroup p X := BrauerLinearThree.isPGroup_of_forall_pow hexp
   have hSK : IsSylowIn 2 S (X ⊔ S) := isSylowIn_sup_of_mul_comm hp hp2 hXp hS2 hperm
   have hQS : pCoreOf 2 (X ⊔ S) ≤ S := E1.pCoreOf_two_le_of_isSylowIn hSK
   have hQn : X ⊔ S ≤ normalizer (pCoreOf 2 (X ⊔ S) : Set G) :=
@@ -710,7 +690,7 @@ theorem six_sixteen_ii_key {V S X : Subgroup G} (hV : IsElemAbelian 2 V) {p : �
   right
   push Not at hcase
   obtain ⟨A, hA, hAQ⟩ := hcase
-  obtain ⟨t, htA, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨t, htA, htQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have htS : t ∈ S := hA.1 htA
   have ht2 : t ^ 2 = 1 := ((E3.isInvColl_gammaSet hV i S).isElemAbelian A hA).2 t htA
   obtain ⟨hΩ, hcent⟩ := omega1_le_sup_of_cyclic hQS (le_sup_right.trans hQn) hcyc htS ht2 htQ
@@ -791,7 +771,7 @@ theorem w3Lem616_1ii_of_key
   intro V M H S X hV hM _ _ hS k hk hH hW0 hgt p hp hp2 hXM hexp hXnc hperm hUY hcyc
   by_cases hbig : p ^ 2 < Nat.card X
   · exact six_sixteen_one_i_uncond hV hM hS hk hH hW0 hgt hp hp2 hXM hexp hbig hperm hUY
-  have hXp : IsPGroup p X := isPGroup_of_pow_eq_one hexp
+  have hXp : IsPGroup p X := BrauerLinearThree.isPGroup_of_forall_pow hexp
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hXp
   have hn2 : n = 2 := by

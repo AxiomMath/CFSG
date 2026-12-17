@@ -63,3 +63,23 @@ def lsubP (l : List (Perm (Fin 16))) (h1 : (1 : Perm (Fin 16)) ∈ l)
     (by simpa only [invClosedChkP, List.all_eq_true, decide_eq_true_eq] using hi)
 
 end CFSG.GH74.GLS.C3.Layer2.L5
+
+namespace CertificateChecks.Batch5071
+open Equiv
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG.GH74.GLS.C3.Layer2.L5
+set_option maxRecDepth 100000
+
+public theorem n24L_length_6 : n24L.length = 24 := by decide +kernel
+
+end CertificateChecks.Batch5071
+
+namespace CertificateChecks.Batch5071
+open Equiv
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG.GH74.GLS.C3.Layer2.L5
+set_option maxRecDepth 100000
+
+public theorem yHat_mem_n24L_12 : yHat ∈ n24L := by decide +kernel
+
+end CertificateChecks.Batch5071

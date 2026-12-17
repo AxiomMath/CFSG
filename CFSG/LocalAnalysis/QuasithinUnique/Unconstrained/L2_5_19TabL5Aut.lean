@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL5Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -13,27 +14,11 @@ open scoped commutatorElement
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.CatalogueBGraphForm
 
-theorem proj_inj : Function.Injective (proj 5 (ZMod 2)) := by
-  intro g h hgh
-  have h1 : g⁻¹ * h ∈ scalars 5 (ZMod 2) := QuotientGroup.eq.1 hgh
-  have h2 : g⁻¹ * h ∈ Subgroup.center S := by rw [← scalars_eq_center]; exact h1
-  rw [center_S] at h2
-  have h3 : g⁻¹ * h = 1 := h2
-  calc g = g * 1 := (mul_one g).symm
-    _ = g * (g⁻¹ * h) := by rw [h3]
-    _ = h := by group
-
 @[expose] noncomputable def projEquiv : S ≃* projectiveSL 5 (ZMod 2) :=
-  { Equiv.ofBijective (proj 5 (ZMod 2)) ⟨proj_inj, proj_surjective 5 (ZMod 2)⟩ with
+  { Equiv.ofBijective (proj 5 (ZMod 2)) ⟨Quasithin.H13.S126C.proj_injective_l52, proj_surjective 5 (ZMod 2)⟩ with
     map_mul' := map_mul _ }
 
 theorem projEquiv_apply (g : S) : projEquiv g = proj 5 (ZMod 2) g := rfl
-
-theorem field_trivial (σ : ZMod 2 ≃+* ZMod 2) : σ = 1 := by
-  ext x
-  fin_cases x
-  · exact map_zero σ
-  · exact map_one σ
 
 noncomputable abbrev dl : MulAut S := slGraphAut 5 (ZMod 2)
 

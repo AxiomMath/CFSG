@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdPosCore
 public import CFSG.LocalAnalysis.StandardType.GGStdPosTrans
 public import CFSG.LocalAnalysis.StandardType.GGStdPosTorusNorm
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,25 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
   CFSG.LieType.CurtisTits
-
-private theorem ggStdPosLevi_pow_mem {K : Type*} [Group K] {T L : Subgroup K}
-    (hTL : T ≤ Subgroup.normalizer (L : Set K)) {N : ℕ} (hT : ∀ t ∈ T, t ^ N = 1) {κ : K}
-    (hκ : κ ∈ T ⊔ L) : κ ^ N ∈ L := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right T L hTL, Set.mem_mul] at hκ
-  obtain ⟨t, ht, l, hl, rfl⟩ := hκ
-  have key : ∀ j : ℕ, ∃ l' ∈ L, (t * l) ^ j = t ^ j * l' := by
-    intro j
-    induction j with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ j ih =>
-      obtain ⟨l', hl', e⟩ := ih
-      refine ⟨t⁻¹ * l' * t * l, L.mul_mem ?_ hl, ?_⟩
-      · have h1 := (Subgroup.mem_normalizer_iff.mp (hTL (T.inv_mem ht)) l').mp hl'
-        rwa [inv_inv] at h1
-      · rw [pow_succ, e, pow_succ]
-        group
-  obtain ⟨l', hl', e⟩ := key N
-  rwa [e, hT t ht, one_mul]
 
 theorem ggStdPosLevi_mem_map {K : Type*} [Group K] {D : UniversalRootDatum K}
     {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {k : Type*} [Field k] [Finite k]
@@ -61,14 +43,14 @@ theorem ggStdPosLevi_mem_map {K : Type*} [Group K] {D : UniversalRootDatum K}
     y ∈ (D.rootGroup (weylAction D.isFiniteType w (Pi.single i 1)) ⊔
       D.rootGroup (-weylAction D.isFiniteType w (Pi.single i 1))).map ψ := by
   have hγ : weylAction D.isFiniteType w (Pi.single i 1) ∈ D.roots :=
-    weylAction_mem_roots (single_mem_roots i) w
+    weylAction_mem_roots (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) w
   have hmL : ν (w * (coxeterMatrix D.isFiniteType).simple i * w⁻¹) ∈
       D.rootGroup (weylAction D.isFiniteType w (Pi.single i 1)) ⊔
         D.rootGroup (-weylAction D.isFiniteType w (Pi.single i 1)) := by
     have hact := ggStdPos_actsAs_weylLift hν w
-    have h2 := hact _ (neg_single_mem_roots i)
+    have h2 := hact _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
     rw [map_neg] at h2
-    rw [← hact _ (single_mem_roots i), ← h2, ← Subgroup.map_sup, map_mul, map_mul, map_inv]
+    rw [← hact _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i), ← h2, ← Subgroup.map_sup, map_mul, map_mul, map_inv]
     exact ⟨_, hν.simple_mem i, rfl⟩
   generalize weylAction D.isFiniteType w (Pi.single i 1) = γ at hγ hmL hR1 hR2 ⊢
   generalize w * (coxeterMatrix D.isFiniteType).simple i * w⁻¹ = w' at hmL hR2 hS
@@ -114,7 +96,7 @@ theorem ggStdPosLevi_mem_map {K : Type*} [Group K] {D : UniversalRootDatum K}
         (ggStdPos_mem_normalizer_ggTorus_iff hct hext hBU hE hdiv hs hν κ).mp hκ.2
       refine (hR2 w'' fun h' hh' => ?_).elim (fun h1 => ?_) fun h1 => ?_
       · have hA : ν w'' * h' * (ν w'')⁻¹ ∈ ggTorus D :=
-          ggStdPos_conj_mem_ggTorus_of_actsAs hh'.1 (ggStdPos_actsAs_weylLift hν w'')
+          conj_mem_ggTorus_of_actsAs hh'.1 (ggStdPos_actsAs_weylLift hν w'')
         have e1 : h₀ * ν w'' * h' * (h₀ * ν w'')⁻¹ * h'⁻¹ = ν w'' * h' * (ν w'')⁻¹ * h'⁻¹ := by
           calc h₀ * ν w'' * h' * (h₀ * ν w'')⁻¹ * h'⁻¹ =
                 h₀ * (ν w'' * h' * (ν w'')⁻¹) * h₀⁻¹ * h'⁻¹ := by group

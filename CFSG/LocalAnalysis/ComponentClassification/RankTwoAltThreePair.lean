@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltThreeSyl
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixCoords
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -157,10 +161,10 @@ end Cov
       (MulAut.conj : alternatingGroup (Fin n) →* MulAut (alternatingGroup (Fin n))).range ψ)
     (hZ : center (alternatingGroup (Fin n)) = ⊥) : Cov A n where
   π := (MonoidHom.ofInjective
-    (RankTwoHypIIY.conj_injective_of_center_eq_bot hZ)).symm.toMonoidHom.comp (restrictA hψ)
+    (conj_injective_of_center_bot hZ)).symm.toMonoidHom.comp (restrictA hψ)
   surjective x := by
     obtain ⟨b, hb⟩ := restrictA_surjective hψ
-      (MonoidHom.ofInjective (RankTwoHypIIY.conj_injective_of_center_eq_bot hZ) x)
+      (MonoidHom.ofInjective (conj_injective_of_center_bot hZ) x)
     refine ⟨b, ?_⟩
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, hb, MulEquiv.symm_apply_apply]
   ker_eq := by
@@ -170,7 +174,7 @@ end Cov
       MulEquiv.map_eq_one_iff]
   θ := ψ
   θ_apply y a := by
-    have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+    have hinj := conj_injective_of_center_bot hZ
     have key : ∀ b : ↥A, MulAut.conj ((MonoidHom.ofInjective hinj).symm (restrictA hψ b)) =
         ψ ⟨b, le_normalizer b.2⟩ := by
       intro b
@@ -178,7 +182,7 @@ end Cov
       rw [h, restrictA_coe]
     apply hinj
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv, key, key, ← map_inv, ← map_mul, ← map_mul]
+    rw [conj_apply_eq, key, key, ← map_inv, ← map_mul, ← map_mul]
     rfl
   θ_eq_one_iff y := hψ.eq_one_iff y
 
@@ -214,30 +218,6 @@ end Cov
 section Config
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {A B R T : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_of_mul_self_of_odd {H : Subgroup G} (hodd : Odd (Nat.card H)) {x : G}
-    (hx : x ∈ H) (h2 : x * x = 1) : x = 1 := by
-  have hord : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
-  have hord' : orderOf x ∣ Nat.card H := Subgroup.orderOf_dvd_natCard _ hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp hord with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hord'
-    exact absurd (even_iff_two_dvd.mpr hord') (Nat.not_even_iff_odd.mpr hodd)
-
-omit [Finite G] in
-theorem mem_center_of_mem_centralizer {x : G} (hxB : x ∈ B)
-    (hx : x ∈ centralizer (B : Set G)) : (⟨x, hxB⟩ : ↥B) ∈ center ↥B := by
-  rw [mem_center_iff]
-  intro b
-  exact Subtype.ext (mem_centralizer_iff.mp hx b b.2)
-
-omit [Finite G] in
-theorem eq_one_of_mem_inf_centralizer (hoddB : Odd (Nat.card (center ↥B))) {x : G} (hxB : x ∈ B)
-    (hx : x ∈ centralizer (B : Set G)) (h2 : x * x = 1) : x = 1 := by
-  have h := eq_one_of_mul_self_of_odd hoddB (mem_center_of_mem_centralizer hxB hx)
-    (Subtype.ext h2)
-  exact congrArg Subtype.val h
 
 theorem exists_conjPerm_of_side (sA : Side A T n)
     (sB : Side B R n) (hn : n = 6 ∨ n = 7) (hR2 : ∀ r ∈ R, r * r = 1)

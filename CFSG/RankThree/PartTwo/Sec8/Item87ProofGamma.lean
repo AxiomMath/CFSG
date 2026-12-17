@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofTools
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -50,20 +53,6 @@ theorem NoThetaNormal.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃
       exact hN3)
   rwa [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at hM
 
-theorem three_dvd_four_pow_sub_one (a : ℕ) : 3 ∣ 4 ^ a - 1 := by
-  have h := Nat.pow_mod 4 a 3
-  norm_num at h
-  have h1 : 1 ≤ 4 ^ a := Nat.one_le_pow _ _ (by norm_num)
-  omega
-
-theorem three_dvd_card_projSL_two {a : ℕ} (ha : 1 ≤ a) :
-    3 ∣ Nat.card (projSL 2 (GaloisField 2 a)) := by
-  rw [Sec21.card_projSL_two a ha]
-  refine Dvd.dvd.mul_left ?_ _
-  have h4 : (2 ^ a) ^ 2 = 4 ^ a := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  rw [h4]
-  exact three_dvd_four_pow_sub_one a
-
 theorem noThetaNormal_projSL_two {m : ℕ} (hm : 2 ≤ m) :
     NoThetaNormal (projSL 2 (GaloisField 2 m)) := by
   have := Sec21.isSimpleGroup_projSL_two hm
@@ -73,7 +62,7 @@ theorem noThetaNormal_projSL_two {m : ℕ} (hm : 2 ≤ m) :
   · exfalso
     apply hN3
     rw [h, Subgroup.card_top]
-    exact three_dvd_card_projSL_two (by omega)
+    exact Item86ResProof.three_dvd_card_projSL_two (by omega)
 
 theorem isQuasisimple_projSL_two {m : ℕ} (hm : 2 ≤ m) :
     IsQuasisimple (projSL 2 (GaloisField 2 m)) := by
@@ -132,7 +121,7 @@ theorem noThetaNormal_statedSU {F : Type} [Field F] [Finite F] {f : ℕ}
   obtain ⟨hq, hZ⟩ := isQuasisimple_statedSU_three hF hf
   intro N hN _ hN3
   have hqo := (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqo N with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqo N with h | h
   · have hdvd : Nat.card N ∣ 3 := (Subgroup.card_dvd_of_le h).trans hZ
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
     · exact Subgroup.eq_bot_of_card_eq N h1
@@ -175,7 +164,7 @@ theorem residual_of_isGammaIndex {A Le : Subgroup G} {e d : G} {m : ℕ}
           (inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({d} : Set G)))) m ∧
       inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({d} : Set G)) ≠ ⊥ := by
   set K := inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({d} : Set G)) with hK
-  have hKL : K ≤ Le := (residual_le _).trans inf_le_left
+  have hKL : K ≤ Le := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   obtain ⟨-, -, hm, hcases⟩ := isGammaIndex_cases h
   have hm3 : 2 ≤ 3 * m := by omega
   rcases hcases with ⟨-, F, hF, hFf, hFc, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩

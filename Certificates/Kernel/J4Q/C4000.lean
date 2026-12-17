@@ -4,6 +4,7 @@ public import CFSG.Sporadic.J4.QT2ANative
 public import Certificates.Kernel.J4Q.QT2AC
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -54,8 +55,8 @@ theorem y_ok : chkY = true := by
     have h := allR_spec tab_chk n hn'
     simp only [andB_eq, Bool.and_eq_true] at h
     obtain ⟨⟨ha1, ha2⟩, hb1, hb2⟩ := h
-    have ia := lt_of_blt ha1
-    have ib := lt_of_blt hb1
+    have ia := CFSG.lt_of_blt ha1
+    have ib := CFSG.lt_of_blt hb1
     rw [Bool.and_eq_true]
     refine ⟨List.any_eq_true.2 ⟨getN 0 TA n, List.mem_range.2 ia, ?_⟩,
       List.any_eq_true.2 ⟨getN 0 TB n, List.mem_range.2 ib, ?_⟩⟩
@@ -136,13 +137,13 @@ theorem eConj_of {n : Nat} (hn : n < 27)
         strictN (etaK c rm one Us (combMask (eMasks.getD n []) t)) fun e => mulJ c rm (mulJ c rm e y) e)
         (rangeK 64))) = true) :
     eConjOK n = true := by
-  rw [andB_eq, Bool.and_eq_true, strictB_eq, smapK_eq, rangeK_eq] at h
+  rw [andB_eq, Bool.and_eq_true, CFSG.KC.J4NPV.vj_strictB_eq, smapK_eq, rangeK_eq] at h
   have hc : ∀ t, WfA (conjE (combMask (eMasks.getD n []) t) (yEl n)) ∧
       encR (conjE (combMask (eMasks.getD n []) t) (yEl n)) =
         strictN (etaK c rm one Us (combMask (eMasks.getD n []) t))
           fun e => mulJ c rm (mulJ c rm e (getN one YEs n)) e := by
     intro t
-    rw [strictN_eq]
+    rw [CFSG.KS.Ord.strictN_eqO]
     exact mul_enc hK (mul_enc hK (eta_enc _) (yEl_enc hn)) (eta_enc _)
   have hwf : ∀ X ∈ (List.range 64).map (fun t => conjE (combMask (eMasks.getD n []) t) (yEl n)),
       WfA X := by
@@ -171,7 +172,7 @@ theorem e_ok : chkE = true := by
   by_cases h0 : n = 0
   · subst h0
     rfl
-  · rw [eK, nbeq_false h0] at h
+  · rw [eK, CFSG.KC.SlpM.chk_beq_false h0] at h
     rw [eConj_of hn' h, Bool.or_true]
 
 theorem qSub_lt : ∀ j < 6, qSub.getD j 0 < 12 := by decide
@@ -219,7 +220,7 @@ theorem qconj_ok : chkQconj = true := by
     by_cases h0 : n = 0
     · subst h0
       rfl
-    · rw [qcK, nbeq_false h0] at h
+    · rw [qcK, CFSG.KC.SlpM.chk_beq_false h0] at h
       rw [conjDistinct_of _ _ _ qWord_enc qWordi_enc _ _ (yEl_enc hn).1 (yEl_enc hn).2 h,
         Bool.or_true]
   have hps : ((List.range 64).map fun t => wR (qWordG qSub t)).all wfR = true :=

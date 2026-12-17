@@ -80,8 +80,8 @@ theorem chain_pair_data
   have hst : t₂ * t₃ ≠ t₃ * t₂ := by
     intro hc
     have h2 : (t₂ * t₃) ^ 2 = 1 := by
-      have h22 : t₂ * t₂ = 1 := RefFacts.mul_self_eq_one hch.mem₂.1
-      have h33 : t₃ * t₃ = 1 := RefFacts.mul_self_eq_one hch.mem₃.1
+      have h22 : t₂ * t₂ = 1 := S15K.ReflCtx.mul_self_eq_one_of hch.mem₂.1
+      have h33 : t₃ * t₃ = 1 := S15K.ReflCtx.mul_self_eq_one_of hch.mem₃.1
       calc (t₂ * t₃) ^ 2 = t₂ * (t₃ * t₂) * t₃ := by rw [pow_two]; group
         _ = t₂ * (t₂ * t₃) * t₃ := by rw [← hc]
         _ = (t₂ * t₂) * (t₃ * t₃) := by group
@@ -116,7 +116,7 @@ theorem chain_sup_model {t₁ t₂ : MulAut E} {w : G} (hw : w ∈ Subgroup.norm
     {tag : StatedLieTag} {n f : ℕ} (hL : StatedClassicalModel ↥L tag n 2 f) :
     StatedClassicalModel ↥(kZero p E t₂ ⊔ kZero p E t₁) tag n 2 f := by
   have h1 : conjBy w (kZero p E t₂ ⊔ kZero p E t₁) = L := by
-    rw [conjBy_sup, ← kZero_conj p t₂ hw, ← kZero_conj p t₁ hw, sup_comm]
+    rw [CTP.conjBy_sup, ← kZero_conj p t₂ hw, ← kZero_conj p t₁ hw, sup_comm]
     exact hgen
   have h2 : kZero p E t₂ ⊔ kZero p E t₁ = conjBy w⁻¹ L := by
     rw [← h1, Equivariance.conjBy_inv_conjBy]

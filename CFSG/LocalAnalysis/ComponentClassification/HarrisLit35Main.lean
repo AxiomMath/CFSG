@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuat
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aFStar
 public import CFSG.Dihedral.GorensteinWalter
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.LieType.Universal.SpinOmega.Range
@@ -15,7 +14,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
@@ -24,11 +22,21 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public noncomputable section
 
@@ -107,56 +115,6 @@ theorem twoLayer_eq_pLayer [Group G] [Finite G] : twoLayer G = pLayer G 2 := by
   ext J
   exact isTwoComponent_iff_isPComponent J
 
-theorem map_conj_eq_of_le_centralizer {H : Subgroup G} {v : G} (hH : H ≤ centralizer {v}) :
-    H.map (MulAut.conj v).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have h1 : y * v = v * y := mem_centralizer_singleton_iff.mp (hH hy)
-    have h2 : v * y * v⁻¹ = y := by rw [← h1]; group
-    change v * y * v⁻¹ ∈ H
-    rw [h2]
-    exact hy
-  · intro hx
-    have h1 : x * v = v * x := mem_centralizer_singleton_iff.mp (hH hx)
-    refine ⟨x, hx, ?_⟩
-    change v * x * v⁻¹ = x
-    rw [← h1]
-    group
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have h1 := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      rwa [inv_inv] at h1
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-theorem le_normalizer_layerIn [Finite G] (C : Subgroup G) :
-    C ≤ normalizer (GSThmB.layerIn C : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (pLayer ↥C 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-  have hn : (pLayer ↥C 2).Normal := inferInstance
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, hn.conj_mem y hy _, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨c, hc⟩⁻¹ * y * ⟨c, hc⟩, ?_, ?_⟩
-    · have h1 := hn.conj_mem y hy (⟨c, hc⟩⁻¹)
-      rwa [inv_inv] at h1
-    · change c⁻¹ * (y : G) * c = x
-      have hyx' : (y : G) = c * x * c⁻¹ := hyx
-      rw [hyx']
-      group
-
 theorem conjClosure_eq_commutator [Finite G] {w v : G} (hv2 : orderOf v = 2)
     (hvM : v ∈ centralizer {w}) {L : Subgroup G}
     (hL : IsTwoComponentIn L (centralizer {w} ⊓ centralizer {v})) :
@@ -191,7 +149,7 @@ theorem conjClosure_eq_commutator [Finite G] {w v : G} (hv2 : orderOf v = 2)
   have hLmap : L'.map M.subtype = L := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hLM]
   have hconj : ∀ g : ↥M, (L'.map (MulAut.conj g).toMonoidHom).map M.subtype =
-      L.map (MulAut.conj (g : G)).toMonoidHom := fun g => Cor441.map_map_conj_subgroupOf hLM g
+      L.map (MulAut.conj (g : G)).toMonoidHom := fun g => LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hLM g
   have hiSup : (⨆ g : ↥(twoLayer ↥M), L'.map (MulAut.conj (g : ↥M)).toMonoidHom).map M.subtype =
       GSThmB.conjClosure L (GSThmB.layerIn M) := by
     rw [Subgroup.map_iSup]
@@ -217,8 +175,8 @@ theorem map_conj_commutator_eq [Finite G] {w v : G} (hvM : v ∈ centralizer {w}
     (hLv : L ≤ centralizer {v}) :
     (⁅L, GSThmB.layerIn (centralizer {w})⁆ : Subgroup G).map (MulAut.conj v).toMonoidHom =
       ⁅L, GSThmB.layerIn (centralizer {w})⁆ := by
-  rw [Subgroup.map_commutator, map_conj_eq_of_le_centralizer hLv,
-    map_conj_eq_of_mem_normalizer (le_normalizer_layerIn _ hvM)]
+  rw [Subgroup.map_commutator, SolMax.SwapP2.map_conj_eq_of_le_centralizer hLv,
+    map_conj_eq_self (GSThmB.le_normalizer_layerIn_self _ hvM)]
 
 theorem statement_holds (hT1 : Harris82Theorem1Input) (hT3 : Harris82Theorem3Input)
     (hID : Harris81Lemma35IdentFact) : Harris81Lemma35Step := by
@@ -236,7 +194,7 @@ theorem statement_holds (hT1 : Harris82Theorem1Input) (hT3 : Harris82Theorem3Inp
   have hFs : IsSimpleGroup ↥(Open.genFittingFStar G) := eF.isSimpleGroup
   have hnch : ¬ IsSimpleChevalleyOver p ↥(Open.genFittingFStar G) := by
     rintro ⟨τ, n, f', hm⟩
-    exact hcat (Blueprint.lieModel_catalog G τ n p f' (GSThmB.OddQuot.lieModel_of_equiv eF hm))
+    exact hcat (Blueprint.lieModel_catalog G τ n p f' (Blueprint.LieModel.of_mulEquiv eF hm))
   have hKcomm : K = ⁅L, GSThmB.layerIn (centralizer {w})⁆ := by
     rw [hKdef]
     exact conjClosure_eq_commutator hv2 hvM hL'

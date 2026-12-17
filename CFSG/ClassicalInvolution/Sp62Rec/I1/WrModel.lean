@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.AE.Group
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,11 +12,6 @@ open Equiv CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open scoped commutatorElement
 
 @[expose] def v6 (s : List (Fin 6)) : Fin 6 → ZMod 2 := fun i => if i ∈ s then 1 else 0
-
-private theorem card_even_vectors_six :
-    Nat.card {v : Fin 6 → ZMod 2 // ∑ i, v i = 0} = 32 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 @[expose] def Wsub : Subgroup (Wr 6) where
   carrier := {a | wsum a = 0}

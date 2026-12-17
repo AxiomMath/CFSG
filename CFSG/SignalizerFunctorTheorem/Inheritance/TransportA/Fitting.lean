@@ -15,18 +15,10 @@ theorem isSubnormal_map (ε : A ≃* B) {L K : Subgroup A} (h : IsSubnormal L K)
     IsSubnormal (L.map (ε : A →* B)) (K.map (ε : A →* B)) :=
   h.map (ε : A →* B)
 
-theorem isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : IsQuasisimple G) : IsQuasisimple H := by
-  obtain ⟨hp, hs⟩ := hG
-  have hc : (Subgroup.center G).map (e : G →* H) = Subgroup.center H := Subgroup.map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : G →* H) e.surjective, ← Subgroup.map_commutator, hp]
-
 theorem isComponentOf_map (ε : A ≃* B) {L K : Subgroup A} (h : IsComponentOf L K) :
     IsComponentOf (L.map (ε : A →* B)) (K.map (ε : A →* B)) :=
   ⟨Subgroup.map_mono h.1, isSubnormal_map ε h.2.1,
-    isQuasisimple_of_mulEquiv (L.equivMapOfInjective (ε : A →* B) ε.injective) h.2.2⟩
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (L.equivMapOfInjective (ε : A →* B) ε.injective) h.2.2⟩
 
 theorem map_generalizedFitting_le (ε : A ≃* B) :
     (signalizerGeneralizedFitting A).map (ε : A →* B) ≤ signalizerGeneralizedFitting B := by

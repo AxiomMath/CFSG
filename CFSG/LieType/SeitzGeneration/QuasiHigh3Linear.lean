@@ -3,6 +3,15 @@ module
 public import CFSG.LieType.SeitzGeneration.QuasiHigh2Linear
 public import CFSG.LieType.SeitzGeneration.HeisTorusGen
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighDiagField
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -59,15 +68,6 @@ theorem map_closure_hyperLiftSet_le (θ : G ≃* P) (p : ℕ) (E : Subgroup (Mul
   exact Subgroup.closure_mono (by
     simpa only [MulEquiv.coe_toMonoidHom] using image_hyperLiftSet_subset θ p E)
 
-theorem map_congr_symm_map_congr (θ : G ≃* P) (E : Subgroup (MulAut G)) :
-    (E.map (MulAut.congr θ).toMonoidHom).map (MulAut.congr θ.symm).toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.congr θ.symm).toMonoidHom.comp (MulAut.congr θ).toMonoidHom =
-      MonoidHom.id (MulAut G) := by
-    ext φ x
-    simp [MulAut.congr_apply]
-  rw [h, Subgroup.map_id]
-
 theorem closure_hyperLiftSet_eq_top_of_congr (θ : G ≃* P) {p : ℕ} {E : Subgroup (MulAut G)}
     (h : Subgroup.closure (hyperLiftSet p (E.map (MulAut.congr θ).toMonoidHom)) = ⊤) :
     Subgroup.closure (hyperLiftSet p E) = ⊤ := by
@@ -81,7 +81,7 @@ theorem seitzHyperGamma_eq_top_of_closure_hyperLiftSet {K : Type*} [Group K] [Fi
     (h : Subgroup.closure (hyperLiftSet p (E.map (quotientCenterAut' K))) = ⊤) :
     seitzHyperGamma p E = ⊤ := by
   have hinj := quotientCenterAut'_injective hperf
-  apply eq_top_of_sup_center_eq_top hperf
+  apply eq_top_of_sup_center hperf
   have hgen := closure_sup_center_eq_top_of_image (K := K) (T := (seitzHyperGamma p E : Set K))
   rw [Subgroup.closure_eq] at hgen
   refine hgen ?_
@@ -227,14 +227,11 @@ theorem coe_diagSL {p : ℕ} {ζ : F} (hζ : ζ ^ p = 1) (hp : Odd p) :
     ((diagSL hζ hp : SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) =
       heisDiagMat ζ := rfl
 
-theorem sl_ext {n : ℕ} {A B : SpecialLinearGroup (Fin n) F}
-    (h : (A : Matrix (Fin n) (Fin n) F) = B) : A = B := Subtype.ext h
-
 theorem conjAut_toGL_proj {n : ℕ} (g h : SpecialLinearGroup (Fin n) F) :
     conjAut n F (Matrix.SpecialLinearGroup.toGL g) (proj n F h) = proj n F (g * h * g⁻¹) := by
   rw [conjAut_proj]
   congr 1
-  apply sl_ext
+  apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
   rw [coe_slConjugation, ← map_inv, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
     Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul]
@@ -245,14 +242,14 @@ theorem proj_eq_of_coe_eq_smul {n : ℕ} {A B : SpecialLinearGroup (Fin n) F} {c
     proj n F B = proj n F A := by
   have hu : (Units.mk0 c hc0) ^ n = 1 := Units.ext (by simpa using hc)
   have hB : B = scalarElement (Units.mk0 c hc0) hu * A := by
-    apply sl_ext
+    apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
     rw [h, Matrix.SpecialLinearGroup.coe_mul, coe_scalarElement, Units.val_mk0, Matrix.scalar_apply,
       Matrix.smul_eq_diagonal_mul]
   rw [hB, map_mul, proj_eq_one_iff.2 (scalarElement_mem_scalars _ hu), one_mul]
 
 theorem map_shiftSL (f : F →+* F) {p : ℕ} (hp : Odd p) :
     Matrix.SpecialLinearGroup.map f (shiftSL F hp) = shiftSL F hp := by
-  apply sl_ext
+  apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_shiftSL]
   ext i j
   simp only [Matrix.map_apply, heisShiftMat_entry]
@@ -261,7 +258,7 @@ theorem map_shiftSL (f : F →+* F) {p : ℕ} (hp : Odd p) :
 theorem diag_mul_comm {n : ℕ} {A B : SpecialLinearGroup (Fin n) F} {a b : Fin n → F}
     (hA : (A : Matrix (Fin n) (Fin n) F) = diagonal a)
     (hB : (B : Matrix (Fin n) (Fin n) F) = diagonal b) : A * B = B * A := by
-  apply sl_ext
+  apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hA, hB, diagonal_mul_diagonal,
     diagonal_mul_diagonal]
   congr 1
@@ -273,18 +270,12 @@ theorem conjAut_toGL_proj_of_comm {n : ℕ} {g h : SpecialLinearGroup (Fin n) F}
     conjAut n F (Matrix.SpecialLinearGroup.toGL g) (proj n F h) = proj n F h := by
   rw [conjAut_toGL_proj, hgh, mul_inv_cancel_right]
 
-theorem three_le_of_odd_prime {p : ℕ} (hp : p.Prime) (hodd : Odd p) : 3 ≤ p := by
-  rcases hodd with ⟨k, rfl⟩
-  rcases (show k = 0 ∨ 1 ≤ k by omega) with rfl | hk
-  · exact absurd hp (by norm_num)
-  · omega
-
 theorem conjAut_diagSL_ne_one [Finite F] {p : ℕ} (hp : p.Prime) (hodd : Odd p) {ζ : F}
     (hζ : IsPrimitiveRoot ζ p) :
     conjAut p F (Matrix.SpecialLinearGroup.toGL (diagSL hζ.pow_eq_one hodd)) ≠ 1 := by
   intro h
   obtain ⟨u, hu⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff
-    (three_le_of_odd_prime hp hodd) _).1 h
+    (three_le_of_odd hp hodd) _).1 h
   have h0 := congrArg (fun A : GL (Fin p) F => (A : Matrix (Fin p) (Fin p) F)
     ⟨0, hp.pos⟩ ⟨0, hp.pos⟩) hu
   have h1 := congrArg (fun A : GL (Fin p) F => (A : Matrix (Fin p) (Fin p) F)
@@ -379,7 +370,7 @@ theorem proj_diag_mem_closure_hyperLiftSet [Finite F] {p : ℕ} (hp : p.Prime) (
       Fintype.card_fin, hcp, inv_mul_cancel₀ hP0]⟩
   have htcoe : (t : Matrix (Fin p) (Fin p) F) = diagonal fun i => c * d i := rfl
   have hcomm : t * S = g * (S * t) := by
-    apply sl_ext
+    apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, htcoe,
       hg, hSdef, coe_shiftSL]
     ext i j
@@ -417,7 +408,7 @@ theorem proj_diag_mem_closure_hyperLiftSet [Finite F] {p : ℕ} (hp : p.Prime) (
           diagonal_apply]
         split_ifs with hij
         · subst hij
-          rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, map_mul, hdσ]
+          rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_mul, hdσ]
           field_simp
         · simp
   have hSfix : proj p F S ∈ fixedPoints (Subgroup.closure
@@ -520,7 +511,7 @@ theorem proj_fourier_mem_closure_hyperLiftSet [Finite F] {p : ℕ} (hp : p.Prime
   have h2 : h (proj p F g₀) = proj p F g := by
     rw [hh, conjAut_proj]
     congr 1
-    apply sl_ext
+    apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
     rw [coe_slConjugation, hΦGc, hΦGi]
     show Φ * diagonal s * Φ⁻¹ = g
     rw [← hg, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hΦdet, Matrix.mul_one]
@@ -588,24 +579,12 @@ theorem slSub_le_comap_closure_hyperLiftSet [Finite F] {p : ℕ} (hp : p.Prime) 
     exact h1
   set g' : Matrix.SpecialLinearGroup (Fin p) k := ⟨M', hdet'⟩ with hg'
   have hιg : ι g' = g := by
-    apply sl_ext
+    apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
     rw [hιc]
     exact hM'map
   have hmem : g' ∈ Q.comap ι := htop ▸ Subgroup.mem_top g'
   rw [← hιg]
   exact hmem
-
-theorem ringEquiv_pow_succ_apply (σ : F ≃+* F) (i : ℕ) (x : F) :
-    (σ ^ (i + 1)) x = σ ((σ ^ i) x) := by
-  rw [pow_succ']
-  rfl
-
-theorem slConjugation_toGL {n : ℕ} (g h : Matrix.SpecialLinearGroup (Fin n) F) :
-    slConjugation n F (Matrix.SpecialLinearGroup.toGL g) h = g * h * g⁻¹ := by
-  apply sl_ext
-  rw [coe_slConjugation, ← map_inv, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-    Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul]
 
 theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
     (hodd : Odd p) {E : Subgroup (MulAut (projectiveSL p F))}
@@ -620,7 +599,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hp3 : 3 ≤ p := three_le_of_odd_prime hp hodd
+  have hp3 : 3 ≤ p := three_le_of_odd hp hodd
   have hp2 : p ≠ 2 := by omega
   have : Finite (MulAut (projectiveSL p F)) := MulEquiv.finite_left
   set k : Subfield F := semilinearFixedSubfield σ with hkdef
@@ -672,7 +651,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
     have h2 := Finset.prod_range_succ' (fun i => (σ ^ i) (u : F)) p
     rw [hσp] at h1
     rw [pow_zero] at h2
-    simp only [ringEquiv_pow_succ_apply] at h2
+    simp only [GH74.GLS.Stage4.Rest.F1Loc.pow_succ_apply] at h2
     exact mul_right_cancel₀ hu0 (h2.symm.trans h1)
   have hN0 : ∏ i ∈ Finset.range p, (σ ^ i) (u : F) ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun i _ => (map_ne_zero _).2 hu0
@@ -701,7 +680,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
     hp hE hc hD hb hD1 hbD).2
   have hDdiag : (D : Matrix (Fin p) (Fin p) F) = diagonal fun i : Fin p => ζ ^ (i : ℕ) := rfl
   have htS : Matrix.SpecialLinearGroup.map σ.toRingHom t * S = S * t := by
-    apply sl_ext
+    apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.SpecialLinearGroup.map_apply_coe, htcoe, hSdef, coe_shiftSL,
       diagonal_map (map_zero _)]
@@ -711,7 +690,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
     · subst h
       rw [one_mul, mul_one]
       show σ ((σ ^ (i : ℕ)) (u : F)) = (σ ^ ((finRotate p i : Fin p) : ℕ)) (u : F)
-      rw [← ringEquiv_pow_succ_apply, finRotate_val_mod, ← pow_eq_pow_mod _ hσp]
+      rw [← GH74.GLS.Stage4.Rest.F1Loc.pow_succ_apply, finRotate_val_mod, ← pow_eq_pow_mod _ hσp]
     · simp
   have htfix : proj p F t ∈ fixedPoints (Subgroup.closure
       ({conjAut p F (Matrix.SpecialLinearGroup.toGL D),
@@ -723,7 +702,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
     · rw [MulAut.mul_apply, fieldAut_proj, ← map_inv, ← map_inv, conjAut_toGL_proj, inv_inv,
         mul_assoc, htS, ← mul_assoc, inv_mul_cancel, one_mul]
   have htr : t ^ r = 1 := by
-    apply sl_ext
+    apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
     rw [Matrix.SpecialLinearGroup.coe_pow, htcoe, diagonal_pow, Matrix.SpecialLinearGroup.coe_one,
       ← diagonal_one]
     congr 1
@@ -791,7 +770,7 @@ theorem closure_hyperLiftSet_std [Finite F] {p : ℕ} (hp : p.Prime)
     rintro y (hy | ⟨g, hg, rfl⟩)
     · exact hsub hy
     · show slConjugation p F M g ∈ Q
-      rw [hMdef, slConjugation_toGL]
+      rw [hMdef, ComponentClassification.RankTwoClassical.slConjugation_toGL_eq_mul_mul_inv]
       exact Q.mul_mem (Q.mul_mem htQ (hsub hg)) (Q.inv_mem htQ)
   rw [hpair, top_le_iff] at hle
   rw [eq_top_iff]
@@ -859,7 +838,7 @@ theorem exists_fix_mem_caseA_of_three (hp : 3 ≤ p) [NeZero p] {ζ : F} (hζ : 
     isolate_coe_inv_eq_of_mul_eq_one Bt (by rw [hBtm, ← transpose_mul, hBiB, transpose_one])
   have hsinv : ((s⁻¹ : Matrix.SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) =
       diagonal σ⁻¹ :=
-    isolate_coe_inv_eq_of_mul_eq_one s (diagonal_mul_diagonal_inv_eq_one hσ0)
+    isolate_coe_inv_eq_of_mul_eq_one s (diagonal_mul_diagonal_inv hσ0)
   refine ⟨Bt⁻¹ * s * B, K.mul_mem (K.mul_mem (K.inv_mem hBtK) hsK) hBK, ?_, ?_⟩
   · rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hBtinv, hBm,
       ← mulVec_mulVec, ← mulVec_mulVec]
@@ -927,7 +906,7 @@ theorem exists_single_mem_of_row [NeZero p] {a : F} (ha0 : a ≠ 0) (hap : a ^ p
     isolate_coe_inv_eq_of_mul_eq_one x (by rw [hxm, add_mul, mul_sub, mul_sub, Matrix.one_mul,
       Matrix.mul_one, Matrix.one_mul, hMM]; abel)
   have hdinv : ((d⁻¹ : Matrix.SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) =
-      diagonal t⁻¹ := isolate_coe_inv_eq_of_mul_eq_one d (diagonal_mul_diagonal_inv_eq_one ht0)
+      diagonal t⁻¹ := isolate_coe_inv_eq_of_mul_eq_one d (diagonal_mul_diagonal_inv ht0)
   set c : F := (a ^ p - 1) * w b with hc
   have hc0 : c ≠ 0 := mul_ne_zero (sub_ne_zero.2 hap) hb
   have hM' : diagonal t * M * diagonal t⁻¹ = M + Matrix.single 0 b c := by
@@ -963,7 +942,7 @@ theorem exists_single_mem_of_row [NeZero p] {a : F} (ha0 : a ≠ 0) (hap : a ^ p
     Matrix.SpecialLinearGroup.coe_mul, hxinv, hdinv, hxm]
   show diagonal t * (1 + M) * diagonal t⁻¹ * (1 - M) = 1 + Matrix.single 0 b c
   have h1 : diagonal t * (1 + M) * diagonal t⁻¹ = 1 + (M + Matrix.single 0 b c) := by
-    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, diagonal_mul_diagonal_inv_eq_one ht0, hM']
+    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, diagonal_mul_diagonal_inv ht0, hM']
   have h2 : (1 + (M + Matrix.single 0 b c)) * (1 - M) =
       1 + Matrix.single 0 b c - (M * M + Matrix.single 0 b c * M) := by
     rw [add_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, Matrix.add_mul]
@@ -1016,7 +995,7 @@ theorem torusFourierGen_of_exists [Fact p.Prime] (hp3 : 3 ≤ p) {ν a : F} (hν
     (by rw [Pi.smul_apply, smul_eq_mul]; exact mul_ne_zero hρ hb) ⟨_, hcK, hcm⟩
   have hb0 : b ≠ 0 := fun h => hb (h ▸ hw0)
   have hx : Matrix.SpecialLinearGroup.transvection (Ne.symm hb0) c ∈ K := by
-    have : Matrix.SpecialLinearGroup.transvection (Ne.symm hb0) c = g' := sl_ext (by
+    have : Matrix.SpecialLinearGroup.transvection (Ne.symm hb0) c = g' := ComponentClassification.GSThmB.Catalog7L4.sl_ext (by
       rw [Matrix.SpecialLinearGroup.transvection_coe, hg'])
     rw [this]
     exact hg'K
@@ -1045,12 +1024,6 @@ variable {F : Type} [Field F] {n p : ℕ}
 @[expose] noncomputable def eigProj (p : ℕ) (W : Matrix (Fin n) (Fin n) F) (ε : F) :
     Matrix (Fin n) (Fin n) F :=
   (p : F)⁻¹ • ∑ j ∈ Finset.range p, ε⁻¹ ^ j • W ^ j
-
-theorem sum_range_pow_eq_zero {θ : F} (hθ : θ ^ p = 1) (hθ1 : θ ≠ 1) :
-    ∑ j ∈ Finset.range p, θ ^ j = 0 := by
-  have h := geom_sum_mul θ p
-  rw [hθ, sub_self] at h
-  exact (mul_eq_zero.1 h).resolve_right (sub_ne_zero.2 hθ1)
 
 theorem sum_eig_succ (W : Matrix (Fin n) (Fin n) F) (hW : W ^ p = 1) {ε : F} (hε : ε ^ p = 1) :
     ∑ j ∈ Finset.range p, ε⁻¹ ^ (j + 1) • W ^ (j + 1) =
@@ -1282,7 +1255,7 @@ theorem isPGroup_elationSubgroup (W : Submodule F (Fin n → F)) :
   refine ⟨1, ?_⟩
   have hφ := mem_elationSubgroup_iff.1 g.2
   apply Subtype.ext
-  apply sl_ext
+  apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
   rw [Subgroup.coe_pow, pow_one, Matrix.SpecialLinearGroup.coe_pow, Subgroup.coe_one,
     Matrix.SpecialLinearGroup.coe_one]
   have h1 : ((g : Matrix.SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) =
@@ -1347,15 +1320,15 @@ theorem invPairAt_of_idempotent (_hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpF : 
   have : Finite (projectiveSL n F) := inferInstance
   set L := Matrix.toLin' e with hL
   have hLid : IsIdempotentElem L := by
-    rw [IsIdempotentElem, hL, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, he]
+    rw [IsIdempotentElem, hL, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, he]
   set W₁ := LinearMap.range L with hW₁
   set W₂ := LinearMap.ker L with hW₂
   have hc : IsCompl W₁ W₂ := LinearMap.IsIdempotentElem.isCompl hLid
   have hmem₁ : ∀ x, x ∈ W₁ ↔ ∃ y, e *ᵥ y = x := fun x => by
     rw [hW₁, LinearMap.mem_range]
-    simp [hL, Matrix.toLin'_apply]
+    simp [hL, Matrix.toLin'_apply']
   have hmem₂ : ∀ x, x ∈ W₂ ↔ e *ᵥ x = 0 := fun x => by
-    rw [hW₂, LinearMap.mem_ker, hL, Matrix.toLin'_apply]
+    rw [hW₂, LinearMap.mem_ker, hL, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hW₁0 : W₁ ≠ ⊥ := by
     rw [Ne, hW₁, LinearMap.range_eq_bot, hL, Matrix.toLin'.map_eq_zero_iff]
     exact he0
@@ -1366,7 +1339,7 @@ theorem invPairAt_of_idempotent (_hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpF : 
     rw [Matrix.ext_iff_mulVec]
     intro u
     apply hinj
-    simp only [hL, Matrix.toLin'_apply, Matrix.mulVec_mulVec, he, Matrix.one_mulVec]
+    simp only [hL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, he, Matrix.one_mulVec]
   have hstab : ∀ A : Matrix (Fin n) (Fin n) F, A * e = e * A →
       (∀ x ∈ W₁, A *ᵥ x ∈ W₁) ∧ ∀ x ∈ W₂, A *ᵥ x ∈ W₂ := by
     intro A hA
@@ -1630,7 +1603,7 @@ theorem v_mul_heisIdem (hD : HeisData p W v μ ε₀ e₀ φ) :
       _ = _ := by simp only [Matrix.mul_assoc]
   have hTp : T p = T 0 := by
     simp only [hT, pow_zero, Units.val_one, Matrix.one_mul, Matrix.mul_one]
-    rw [inv_pow, hc, ← map_inv, scalarGL_coe_eq_smul, scalarGL_coe_eq_smul, Matrix.mul_smul,
+    rw [inv_pow, hc, ← map_inv, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.mul_smul,
       Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, smul_smul, Units.val_inv_eq_inv_val,
       inv_mul_cancel₀ c.ne_zero, one_smul]
   show (v : Matrix (Fin n) (Fin n) F) * ∑ i ∈ Finset.range p, T i =
@@ -1751,7 +1724,7 @@ theorem eq_of_heisIdem_eq_one (hD : HeisData p W v μ ε₀ e₀ φ) (h : heisId
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' W)
       (fun i : Fin p => ε₀ * μ⁻¹ ^ (i : ℕ)) (fun i j hij => Fin.ext (hD.eta_inj i.isLt j.isLt hij))
       g fun i => ?_
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     refine ⟨?_, ?_⟩
     · simp only [hg]
       rw [Matrix.mulVec_mulVec, mul_pow_of_qcomm hD.mu0 hD.qcomm, Matrix.smul_mulVec,
@@ -1835,7 +1808,7 @@ theorem exists_std_basis [Finite F] (hp : p.Prime) {W : Matrix (Fin p) (Fin p) F
       (fun j : Fin p => ε₀ * μ ^ (j : ℕ))
       (fun i j hij => Fin.ext (hμ.pow_inj i.isLt j.isLt (mul_left_cancel₀ hε₀0 hij))) a
       fun j => ?_
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact ⟨hWa j, ha0 j⟩
   have hAunit : IsUnit A := by
     rw [← Matrix.linearIndependent_col_iff_isUnit]
@@ -1852,7 +1825,7 @@ theorem exists_std_basis [Finite F] (hp : p.Prime) {W : Matrix (Fin p) (Fin p) F
         _ = Matrix.GeneralLinearGroup.scalar (Fin p) c * v⁻¹ ^ (p - 1) := by
           rw [← h2, hvp, inv_pow]
     conv_lhs => rw [h1]
-    rw [Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
   have hvf : ∀ j : Fin p, (v : Matrix (Fin p) (Fin p) F) *ᵥ a j =
       x • a ((finRotate p).symm j) := by
     intro j
@@ -1922,13 +1895,6 @@ section Normal
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem coe_GLmap (σ : F ≃+* F) (g : GL (Fin n) F) :
-    ((Matrix.GeneralLinearGroup.map (σ : F →+* F) g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-      (g : Matrix (Fin n) (Fin n) F).map σ := by
-  ext r l
-  rw [Matrix.GeneralLinearGroup.map_apply]
-  rfl
-
 theorem fieldAut_mul_conjAut (σ : F ≃+* F) (A : GL (Fin n) F) :
     fieldAut n F σ * conjAut n F A =
       conjAut n F (Matrix.GeneralLinearGroup.map (σ : F →+* F) A) * fieldAut n F σ := by
@@ -1939,7 +1905,7 @@ theorem fieldAut_mul_conjAut (σ : F ≃+* F) (A : GL (Fin n) F) :
 theorem diagSL_pow {p : ℕ} (hp : Odd p) {μ : F} (hμ : μ ^ p = 1) (s : ℕ) :
     diagSL (p := p) (ζ := μ ^ s) (by rw [← pow_mul, mul_comm, pow_mul, hμ, one_pow]) hp =
       (diagSL hμ hp) ^ s := by
-  apply sl_ext
+  apply ComponentClassification.GSThmB.Catalog7L4.sl_ext
   rw [Matrix.SpecialLinearGroup.coe_pow, coe_diagSL, coe_diagSL, heisDiagMat, heisDiagMat,
     diagonal_pow]
   congr 1
@@ -2036,7 +2002,7 @@ theorem GLmap_scalar_of_fixed (σ : F ≃+* F) {u : Fˣ} (hu : σ u = u) :
     Matrix.GeneralLinearGroup.map (σ : F →+* F) (Matrix.GeneralLinearGroup.scalar (Fin n) u) =
       Matrix.GeneralLinearGroup.scalar (Fin n) u := by
   apply Units.ext
-  rw [coe_GLmap, scalarGL_coe_eq_smul]
+  rw [coe_GLmap, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one]
   ext i j
   simp only [Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   split_ifs <;> simp [hu]
@@ -2045,7 +2011,7 @@ theorem fixed_of_GLmap_scalar (hn : 0 < n) (σ : F ≃+* F) {u : Fˣ}
     (h : Matrix.GeneralLinearGroup.map (σ : F →+* F) (Matrix.GeneralLinearGroup.scalar (Fin n) u) =
       Matrix.GeneralLinearGroup.scalar (Fin n) u) : σ (u : F) = u := by
   have h1 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simp only [coe_GLmap, scalarGL_coe_eq_smul, Matrix.map_apply, Matrix.smul_apply,
+  simp only [coe_GLmap, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.map_apply, Matrix.smul_apply,
     Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
   exact h1
 
@@ -2088,11 +2054,11 @@ theorem exists_rational_root_element [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p
   have hup : (Matrix.GeneralLinearGroup.scalar (Fin n) u) ^ p = 1 :=
     qcomm_pow_eq_one (A := X ^ i) (B := Y ^ j) (mul_scalarGL_comm u) (mul_scalarGL_comm _) hu hXip
   have hz : (X ^ i * Y ^ j) ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) (L ^ p) := by
-    rw [mul_pow_prime_eq hp hp2 (fun g => commute_scalarGL u g) hu hup, hXip, hYjp, ← map_mul,
+    rw [mul_pow_prime_eq hp hp2 (fun g => scalar_commute_n u g) hu hup, hXip, hYjp, ← map_mul,
       hcL]
   refine ⟨i, j, Matrix.GeneralLinearGroup.scalar (Fin n) L⁻¹ * (X ^ i * Y ^ j), hij, ?_, ?_, ?_⟩
   · rw [map_mul, conjAut_scalar, one_mul, map_mul, map_pow, map_pow]
-  · rw [(commute_scalarGL L⁻¹ (X ^ i * Y ^ j)).mul_pow, hz, ← map_pow, ← map_mul, inv_pow,
+  · rw [(scalar_commute_n L⁻¹ (X ^ i * Y ^ j)).mul_pow, hz, ← map_pow, ← map_mul, inv_pow,
       inv_mul_cancel, map_one]
   · rw [map_mul, map_mul, map_pow, map_pow, hXσ, hYσ, GLmap_scalar_of_fixed σ (by
       rw [Units.val_inv_eq_inv_val, map_inv₀, hLσ])]
@@ -2169,7 +2135,7 @@ theorem invPairAt_or_closure_of_field [Finite F] {ℓ f p : ℕ}
     intro h
     obtain ⟨u, hu⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn x).1 h
     apply hxns u
-    rw [← hu, scalarGL_coe_eq_smul]
+    rw [← hu, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one]
   have hord : ∀ g ∈ E, g ≠ 1 → Nat.card (Subgroup.zpowers g) = p := fun g hg hg1 => by
     rw [Nat.card_zpowers, orderOf_eq_prime (hE.2 g hg) hg1]
   have hBc := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.card_inf_linearAutGroup
@@ -2258,7 +2224,7 @@ theorem invPairAt_or_closure_of_field [Finite F] {ℓ f p : ℕ}
       hμu hwp
     rw [← map_pow] at h1
     have h2 : μu ^ p = 1 :=
-      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh2.scalarGL_injective hn0
+      scalar_injective_fin hn0
         (by rw [h1, map_one])
     rw [hμdef, ← Units.val_pow_eq_pow_val, h2, Units.val_one]
   set W : Matrix (Fin n) (Fin n) F := (w : Matrix (Fin n) (Fin n) F) with hWdef
@@ -2367,7 +2333,7 @@ theorem invPairAt_or_closure_of_field [Finite F] {ℓ f p : ℕ}
         by_cases hp5 : 5 ≤ n
         · exact torusFourierGen_of_prime hp5
         · have hn3 : n = 3 := by
-            have := three_le_of_odd_prime hp (hp.odd_of_ne_two hp2)
+            have := three_le_of_odd hp (hp.odd_of_ne_two hp2)
             rcases (show n = 3 ∨ n = 4 by omega) with h | h
             · exact h
             · exact absurd (h ▸ hp) (by norm_num)

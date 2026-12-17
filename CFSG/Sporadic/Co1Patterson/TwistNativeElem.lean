@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativeSys
 public import CFSG.Sporadic.Co1Patterson.TwistNativeIota
+import Certificates.Kernel.Co1B.C21141
 
 public section
 
@@ -27,10 +28,6 @@ theorem conjOK_spec
   rcases hk k hk8 with h1 | h1 <;> rw [h1] at hx
   · exact Or.inl (hx.eq (rep_yprodG _))
   · exact Or.inr (hx.eq ((rep_yprodG _).mul rep_iotaA))
-
-theorem comm_of_rows {X Y : Native.Rows} {g h : GL24} (hX : MRep X g) (hY : MRep Y h)
-    (he : Native.mul X Y = Native.mul Y X) : g * h = h * g :=
-  (hX.mul hY).eq (he ▸ hY.mul hX)
 
 theorem bv_colsApply_two_pow (m : List ℕ) {k : ℕ} (hk : k < 8) :
     bv (colsApply m (2 ^ k)) = bv (m.getD k 0) := by
@@ -60,7 +57,7 @@ theorem elemsOK_parts :
       Native.mul (twRow h4Idx) iotaARows = Native.mul iotaARows (twRow h4Idx)) ∧
     (conjOK (twRow h4pIdx) (colsMul (colsMul betaCols h4Cols) betaCols) = true ∧
       Native.mul (twRow h4pIdx) iotaARows = Native.mul iotaARows (twRow h4pIdx)) := by
-  have h := tw_elems_check
+  have h := CertificateChecks.KernelCo1B.tw_elems
   simp only [elemsOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact ⟨fun i hi => ⟨(h.1.1.1 i hi).1.1, (h.1.1.1 i hi).1.2, (h.1.1.1 i hi).2⟩,
     fun i hi => ⟨(h.1.1.2 i hi).1.1, (h.1.1.2 i hi).1.2, (h.1.1.2 i hi).2⟩, h.1.2, h.2⟩
@@ -74,13 +71,15 @@ theorem twG_mem_cent {j : ℕ}
     (h : Native.mul (twRow j) iotaARows = Native.mul iotaARows (twRow j)) :
     twG j ∈ GA ⊓ centralizer {aG} :=
   mem_inf.2 ⟨twG_mem_GA j, mem_centralizer_singleton_iff.2
-    (comm_of_rows (rep_twG j) rep_iotaA h)⟩
+    (RankThree.PartOne.SPOR.rep_comm (rep_twG j) rep_iotaA h)⟩
 
-noncomputable irreducible_def twH
+@[irreducible] noncomputable def twH
     (j : ℕ) :
     centralizer ({aNC} : Set NativeSporadic.Co1) :=
   if h : Native.mul (twRow j) iotaARows = Native.mul iotaARows (twRow j) then
     toH (twG j) (twG_mem_cent h) else 1
+
+alias twH_def := twH.eq_def
 
 theorem centEmb_twH {j : ℕ}
     (h : Native.mul (twRow j) iotaARows = Native.mul iotaARows (twRow j)) :
@@ -133,12 +132,12 @@ theorem phi_hH {i : ℕ} (hi : i < 6) : typeSystemC.φ (hH i) = eichWord (uWords
 theorem hH_comm {i : ℕ} (hi : i < 6) : hH i * yH 0 = yH 0 * hH i := by
   apply centEmb_injective
   rw [map_mul, map_mul, centEmb_hH hi, centEmb_yH]
-  exact comm_of_rows (rep_twG _) (rep_yG 0) (elemsOK_parts.1 i hi).2.2
+  exact RankThree.PartOne.SPOR.rep_comm (rep_twG _) (rep_yG 0) (elemsOK_parts.1 i hi).2.2
 
 theorem kH_comm {i : ℕ} (hi : i < 2) : kH i * yH 0 = yH 0 * kH i := by
   apply centEmb_injective
   rw [map_mul, map_mul, kH, centEmb_twH (elemsOK_parts.2.1 i hi).2.1, centEmb_yH]
-  exact comm_of_rows (rep_twG _) (rep_yG 0) (elemsOK_parts.2.1 i hi).2.2
+  exact RankThree.PartOne.SPOR.rep_comm (rep_twG _) (rep_yG 0) (elemsOK_parts.2.1 i hi).2.2
 
 theorem hasCols_kH {i : ℕ} (hi : i < 2) :
     HasCols (((typeSystemC.φ (kH i) : L₀) : (Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
@@ -204,7 +203,7 @@ theorem valid_aRowOf {p : ℕ × ℕ} (hp : p.1 < 256) :
     CFSG.Sporadic.Co1.InvNative.validRows (aRowOf p) = true := by
   rw [aRowOf]
   split_ifs
-  · exact valid_mul (dagOK_parts.2.2.2.1 _ hp) dagOK_parts.2.1
+  · exact validRows_mul (dagOK_parts.2.2.2.1 _ hp) dagOK_parts.2.1
   · exact dagOK_parts.2.2.2.1 _ hp
 
 end CFSG.Sporadic.Co1Patterson.TwistNative

@@ -237,10 +237,10 @@ theorem irreducible_core_coprime [IsAlgClosed K] [FiniteDimensional K W] [Nontri
       ext x
       rw [pow_one]
       exact hπP x
-    have h2 := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) h1
-    have h3 : (Equiv.Perm.support π)ᶜ = {1} := by
+    have h2 := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) h1
+    have h3 : (Equiv.Perm.supportFinset π)ᶜ = {1} := by
       ext x
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
       constructor
       · intro hx
         by_contra hne

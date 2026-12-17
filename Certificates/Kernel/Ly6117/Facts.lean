@@ -66,7 +66,7 @@ theorem e_eq : wordM cdLetters cdLettersInv eWord = U (GD 2) := by
 
 theorem k_eq : kMat = U (GD 3) := by
   have e : kMat = rowsOf 5 111 kText := rfl
-  rw [e, LyK.eq, payRunP_eq (w := 12) (S := 1332) _ (by norm_num) (by norm_num) (by norm_num),
+  rw [e, LyK.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 12) (S := 1332) _ (by norm_num) (by norm_num) (by norm_num),
     Nat.eq_of_beq_eq_true payK]
 
 theorem arr_eq : genArr = #[U C, U D, U (GD 0), U (GD 1), U (GD 2), U (GD 3)] := by

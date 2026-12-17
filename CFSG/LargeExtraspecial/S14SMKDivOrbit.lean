@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate21266
 public import CFSG.LargeExtraspecial.S14SMKGramPhi
 
 public section
@@ -14,12 +13,9 @@ open Subgroup CFSG.Open CFSG.Fischer CFSG.SmithE CFSG.LargeExtraspecial.SMod20
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
-theorem dist2Check_holds : chkDist2 = true :=
-  Certificates.certificate21266
-
 theorem ncard_meetCard_one {i : ℕ} (hi : i < 891) :
     {j : Fin 891 | meetCard i j.val = 1}.ncard = 336 := by
-  have h := dist2Check_holds
+  have h := CertificateChecks.KernelSmithEK.chkDist2_eq
   simp only [chkDist2, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hi' := h i hi
   have e : (Finset.univ.filter fun j : Fin 891 => meetCard i j.val = 1).map Fin.valEmbedding =

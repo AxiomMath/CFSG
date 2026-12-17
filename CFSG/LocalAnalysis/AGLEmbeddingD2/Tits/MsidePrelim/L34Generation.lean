@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaPU
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.SylowPermute
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,38 +23,10 @@ open CFSG.RankThree.PartTwo.KFacts.L34
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem localData_of_isLinThreeFour {K : Type} [Group K] [Finite K] (hK : IsLinThreeFour K)
-    (T : Sylow 3 K) : KFactProofs.L34Local.LocalData K (T : Subgroup K) := by
-  obtain ⟨ε₀⟩ := KFactProofs.L34Local.nonempty_equiv_of_isLinThreeFour hK
-  have hk : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  have hK20 : Nat.card K = 20160 := (kFactSmallThreeOrders K).2.1 hK
-  have hTcard : Nat.card (T : Subgroup K) = 9 := KFactProofs.L34Local.card_sylow_three hK20 T
-  have hP₁ : Nat.card ((T : Subgroup K).map ε₀.toMonoidHom) = 9 := by
-    rw [← hTcard]
-    exact (Nat.card_congr (ε₀.subgroupMap (T : Subgroup K)).toEquiv).symm
-  obtain ⟨g, hg⟩ := exists_eq_map_conj_eZero hk hP₁
-  let ε : projectiveSL 3 (GaloisField 2 2) ≃* K := (MulAut.conj g).trans ε₀.symm
-  have hεT : ∀ y, y ∈ eZero (GaloisField 2 2) ↔ ε y ∈ (T : Subgroup K) := by
-    intro y
-    have h1 : ε y ∈ (T : Subgroup K) ↔ g * y * g⁻¹ ∈ (T : Subgroup K).map ε₀.toMonoidHom := by
-      rw [Subgroup.mem_map_equiv]
-      rfl
-    rw [h1, hg, Subgroup.mem_map_equiv]
-    simp only [MulAut.conj_symm_apply]
-    rw [show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-  exact (KFactProofs.L34Local.localData_eZero hk).map ε hεT
-
-omit [Finite X] in
-theorem card_subgroupOf_eq_card_inf {X : Type*} [Group X] (H K : Subgroup X) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup X) := by
-  rw [← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype]
-
 theorem eq_of_card_nine_of_le_normalizer {X : Type*} [Group X] [Finite X] {A B L : Subgroup X}
     (hAL : A ≤ L) (hBL : B ≤ L) (hBA : B ≤ Subgroup.normalizer (A : Set X)) (hA9 : Nat.card A = 9)
     (hB9 : Nat.card B = 9) (hL72 : Nat.card L = 72) : B = A := by
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hBA
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBA
   rw [hA9, hB9] at h
   have hdvd : Nat.card (A ⊔ B : Subgroup X) ∣ 72 := hL72 ▸ Subgroup.card_dvd_of_le (sup_le hAL hBL)
   have h3 : Nat.card (A ⊓ B : Subgroup X) ∣ 3 ^ 2 := by
@@ -99,17 +75,17 @@ theorem normalizer_inf_eq_sup_of_l34 {d : TauCeti.ValidLieTypeIndex} (hd : IsL34
     have : P.index = 2240 := by omega
     rw [this]
     norm_num
-  have hloc := localData_of_isLinThreeFour hL (hPp.toSylow hPidx)
+  have hloc := KFactProofs.UPrimeExcL34.localData_of_isLinThreeFour hL (hPp.toSylow hPidx)
   have hPS : ((hPp.toSylow hPidx : Sylow 3 ↥K) : Subgroup ↥K) = P := IsPGroup.toSylow_coe _ _
   have hNPsub : Subgroup.normalizer (P : Set ↥K) = NA.subgroupOf K := by
     rw [hNAdef, hPdef, Subgroup.subgroupOf_normalizer_eq hAK]
   have hNK : Nat.card (NA ⊓ K : Subgroup X) = 72 := by
     have h1 := hloc.card_normalizer
-    rw [hPS, hNPsub, card_subgroupOf_eq_card_inf] at h1
+    rw [hPS, hNPsub, Monster.B.TwoA.Fischer.natCard_subgroupOf] at h1
     exact h1
   have hTNA : T ≤ NA := hT.1
   have hTnorm : T ≤ Subgroup.normalizer ((NA ⊓ K : Subgroup X) : Set X) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf (hTNA.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTNA.trans Subgroup.le_normalizer)
       (fun x _ => hKN x)
   have hodd := CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.not_two_dvd_relIndex_inf_of_normalizes
     hTNA inf_le_left hTnorm hT.2.2
@@ -133,7 +109,7 @@ theorem normalizer_inf_eq_sup_of_l34 {d : TauCeti.ValidLieTypeIndex} (hd : IsL34
       nlinarith
     interval_cases k <;> omega
   have hTKA : T ⊓ K ≤ Subgroup.normalizer (A : Set X) := hNAdef ▸ (inf_le_left.trans hTNA)
-  have hsup := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTKA
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTKA
   have hAT : A ⊓ (T ⊓ K) = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard (by rw [hA9, hTKc]; norm_num)).eq_bot
   rw [hAT, Subgroup.card_bot, mul_one, hA9, hTKc] at hsup
@@ -168,7 +144,7 @@ theorem le_of_normalizer_sylowTwo_le
     have : P.index = 2240 := by omega
     rw [this]
     norm_num
-  have hloc := localData_of_isLinThreeFour hL (hPp.toSylow hPidx)
+  have hloc := KFactProofs.UPrimeExcL34.localData_of_isLinThreeFour hL (hPp.toSylow hPidx)
   have hPS : ((hPp.toSylow hPidx : Sylow 3 ↥K) : Subgroup ↥K) = P := IsPGroup.toSylow_coe _ _
   have hNPsub : Subgroup.normalizer (P : Set ↥K) = NA.subgroupOf K := by
     rw [hNAdef, hPdef, Subgroup.subgroupOf_normalizer_eq hAK]
@@ -215,7 +191,7 @@ theorem le_of_normalizer_sylowTwo_le
         rw [hPS, hPdef, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAK]
       rw [hmap, ← hNAdef] at h
       exact h
-    have hc2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := K) (B := NA) (fun x _ => hKN x)
     rw [sup_comm, hfr, Subgroup.card_top, inf_comm, hNK, hK20] at hc2
     have hidx : (NA.subgroupOf ⊤).index = 280 := by

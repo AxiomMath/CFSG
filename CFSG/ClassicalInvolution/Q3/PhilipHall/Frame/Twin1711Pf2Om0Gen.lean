@@ -14,7 +14,7 @@ set_option linter.unusedSectionVars false
 
 theorem om0GenFacts_of_cert :
     Om0GenFacts := by
-  have h := (Certificates.certificate118003 :
+  have h := (CertificateChecks.KernelO8.om0Gen_k :
     Om0Check.om0GenCheck () = true)
   simp only [Om0Check.om0GenCheck, Om0Check.om0Comm, Om0Check.om0Prod, Bool.and_eq_true,
     List.all_eq_true] at h

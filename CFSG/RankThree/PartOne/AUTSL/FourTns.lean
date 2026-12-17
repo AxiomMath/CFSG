@@ -183,7 +183,7 @@ theorem comm_of_commutes {g : GL (Fin 2) K} (hg : g ∈ Tns b c) (hg1 : g ≠ 1)
         (Matrix.toLin' (g : Matrix (Fin 2) (Fin 2) K)).comp χ :=
       LinearMap.ext fun v => by simpa using hχ v
     have h2 := congrArg LinearMap.toMatrix' h1
-    rwa [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin'] at h2
+    rwa [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h2
   have hA := eq_Mmat_of_commutes hg hg1 (hcomm φ hφ)
   have hB := eq_Mmat_of_commutes hg hg1 (hcomm ψ hψ)
   have hAB : LinearMap.toMatrix' φ * LinearMap.toMatrix' ψ =
@@ -249,7 +249,7 @@ theorem toMatrix'_commute {g : GL (Fin 2) K} {φ : (Fin 2 → K) →ₗ[K] (Fin 
       (Matrix.toLin' (g : Matrix (Fin 2) (Fin 2) K)).comp φ :=
     LinearMap.ext fun v => by simpa using hφ v
   have h2 := congrArg LinearMap.toMatrix' h1
-  rwa [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin'] at h2
+  rwa [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h2
 
 end TnsFacts
 

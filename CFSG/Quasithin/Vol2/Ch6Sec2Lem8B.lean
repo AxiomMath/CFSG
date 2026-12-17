@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem8A
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -17,7 +18,7 @@ variable (h : Hyp6Sec2 G T M L V)
 include h
 
 theorem isElemAbelian_conjSub_V (g : G) : IsElemAbelian 2 (conjSub g V) := by
-  rw [conjSub_eq_conjSubgroup_ch62]
+  rw [Vol2.Ch11.SecG.conjSub_eq_conjSubgroup]
   exact isElemAbelian_conjSubgroup h.toHyp611.isElemAbelian _
 
 theorem pair628 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5) (h6110 : Stmt6_1_10)
@@ -40,8 +41,8 @@ theorem pair628 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5) (h6110 
   set N := F ⊓ Subgroup.normalizer (E : Set G) with hNdef
   have hEel : IsElemAbelian 2 E := h.isElemAbelian_conjSub_V x
   have hFel : IsElemAbelian 2 F := h.isElemAbelian_conjSub_V y
-  have hE2 : IsPGroup 2 E := B2F.isPGroup_of_isElemAbelian hEel
-  have hF2 : IsPGroup 2 F := B2F.isPGroup_of_isElemAbelian hFel
+  have hE2 : IsPGroup 2 E := G92.isPGroup_two_of_elem hEel
+  have hF2 : IsPGroup 2 F := G92.isPGroup_two_of_elem hFel
   have hEc : Nat.card E = 16 := h.card_conjSub_V x
   have hFc : Nat.card F = 16 := h.card_conjSub_V y
   have hEF : ¬ E ≤ Subgroup.normalizer (F : Set G) := by
@@ -82,7 +83,7 @@ theorem pair628 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5) (h6110 
       have := W.mul_mem (hFW hm.1) h3
       simpa [mul_assoc] using this
     refine ⟨E.mul_mem h1 (E.inv_mem he), Subgroup.mem_centralizer_iff.mpr fun f hf => ?_⟩
-    exact B2F.isElemAbelian_comm hW (hFW hf) hW'
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hW (hFW hf) hW'
   have hnE : n ∈ Subgroup.normalizer (E : Set G) := hnN.2
   have hmemE : ∀ e ∈ E, n * e * n⁻¹ * e⁻¹ ∈ E := fun e he =>
     E.mul_mem ((Subgroup.mem_normalizer_iff.mp hnE e).mp he) (E.inv_mem he)
@@ -95,8 +96,8 @@ theorem pair628 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5) (h6110 
           (n * a * n⁻¹ * (a : G)⁻¹) * (n * b * n⁻¹ * (b : G)⁻¹)
         have ha := (Subgroup.mem_normalizer_iff.mp hnE a).mp a.2
         have hb := (Subgroup.mem_normalizer_iff.mp hnE b).mp b.2
-        have h1 := B2F.isElemAbelian_comm hEel (E.inv_mem a.2) hb
-        have h1' := B2F.isElemAbelian_comm hEel (E.inv_mem a.2) (E.inv_mem b.2)
+        have h1 := LocalAnalysis.RankThreeTheoremC.parity_comm hEel (E.inv_mem a.2) hb
+        have h1' := LocalAnalysis.RankThreeTheoremC.parity_comm hEel (E.inv_mem a.2) (E.inv_mem b.2)
         calc n * (a * b) * n⁻¹ * ((a : G) * b)⁻¹ =
               (n * a * n⁻¹) * (n * b * n⁻¹) * ((b : G)⁻¹ * (a : G)⁻¹) := by group
           _ = (n * a * n⁻¹) * (n * b * n⁻¹) * ((a : G)⁻¹ * (b : G)⁻¹) := by rw [h1']

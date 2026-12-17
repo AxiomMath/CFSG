@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverLocal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_4
 
 public section
 
@@ -96,7 +98,7 @@ theorem characteristic_of_cover (hodd : Odd (Nat.card (center ↥L))) (hKq : CFS
       rw [hC] at hx' hy'
       have h1 := Subgroup.commutator_mem_commutator hx' hy'
       have h2 : ⁅(⟨(x : H), x.2.1⟩ : ↥L), (⟨(y : H), y.2.1⟩ : ↥L)⁆ ∈ K.subgroupOf L :=
-        Cover.commutator_le_self _ ((commutator_sup_central_le le_rfl) h1)
+        sd_commutator_self_le _ ((StandardType.ClassicalPosition.NbrLeaf.commutator_sup_central_le le_rfl) h1)
       rw [Subgroup.mem_subgroupOf]
       exact Subgroup.mem_subgroupOf.1 h2
   rw [heq]
@@ -125,17 +127,5 @@ theorem twoAdic_lt_of_cover (hodd : Odd (Nat.card (center ↥L))) (huL : u ∈ L
     rw [Subgroup.card_top]
   rw [e1, e2, hbar, ← e3]
   exact hmodel.twoAdic_lt
-
-theorem oddCore_eq_bot_of_equiv {G K : Type*} [Group G] [Group K] (e : G ≃* K)
-    (h : CFSG.oddCore K = ⊥) : CFSG.oddCore G = ⊥ := by
-  refine sSup_eq_bot.2 fun M hM => ?_
-  have hn : (M.map e.toMonoidHom).Normal := hM.1.map _ e.surjective
-  have hodd : Odd (Nat.card (M.map e.toMonoidHom)) := by
-    rw [Subgroup.card_map_of_injective e.injective]
-    exact hM.2
-  have hle : M.map e.toMonoidHom ≤ CFSG.oddCore K := le_sSup ⟨hn, hodd⟩
-  rw [h, le_bot_iff] at hle
-  rw [← Subgroup.map_eq_bot_iff_of_injective (f := e.toMonoidHom) M e.injective]
-  exact hle
 
 end CFSG.EvenSporadicStandard.Induction

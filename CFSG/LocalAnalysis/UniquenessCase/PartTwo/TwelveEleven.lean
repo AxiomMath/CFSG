@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSevenP
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 import CFSG.Quasithin.Background.A4V
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 

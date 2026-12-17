@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,43 +12,9 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-private theorem oi_mem_centerOf_iff {G : Type} [Group G] {X : Subgroup G} {x : G} :
-    x ∈ centerOf X ↔ x ∈ X ∧ ∀ y ∈ X, y * x = x * y := by
-  simp only [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-
-private theorem oi_omega_le_centerOf {G : Type} [Group G] (Q : Subgroup G) :
-    dsOmega1 (centerOf Q) ≤ centerOf Q := by
-  unfold dsOmega1
-  exact (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-private theorem oi_omega_le {G : Type} [Group G] (Q : Subgroup G) :
-    dsOmega1 (centerOf Q) ≤ Q := fun _ hx =>
-  (oi_mem_centerOf_iff.mp (oi_omega_le_centerOf Q hx)).1
-
 private theorem oi_omega_comm {G : Type} [Group G] {Q : Subgroup G} {w q : G}
     (hw : w ∈ dsOmega1 (centerOf Q)) (hq : q ∈ Q) : w * q = q * w :=
-  ((oi_mem_centerOf_iff.mp (oi_omega_le_centerOf Q hw)).2 q hq).symm
-
-private theorem oi_isPGroup_zpowers {G : Type} [Group G] {x : G} (hx : x ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hdvd : orderOf x ∣ 2 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one hx
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
-private theorem oi_comm_of_elemAbelian {G : Type} [Group G] {X : Subgroup G}
-    (hX : IsElemAbelian 2 X) {a b : G} (ha : a ∈ X) (hb : b ∈ X) : a * b = b * a :=
-  congrArg Subtype.val (isMulCommutative_iff.mp hX.1 ⟨a, ha⟩ ⟨b, hb⟩)
-
-private theorem oi_conj_mem {G : Type} [Group G] {H : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) (hx : x ∈ H) : g * x * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
-private theorem oi_S_le_bigB {G : Type} [Group G] (L1 L2 S : Subgroup G) :
-    S ≤ bigB L1 L2 S := by
-  unfold bigB
-  exact le_sup_right
+  ((AGLEmbedding.mem_centerOf_iff_commute.mp (oi_omega_le_centerOf Q hw)).2 q hq).symm
 
 private theorem oi_isElemAbelian_sup {G : Type} [Group G] {X Y : Subgroup G}
     (hX : IsElemAbelian 2 X) (hY : IsElemAbelian 2 Y) (hYN : Y ≤ Subgroup.normalizer (X : Set G))
@@ -55,8 +23,8 @@ private theorem oi_isElemAbelian_sup {G : Type} [Group G] {X Y : Subgroup G}
     intro a ha b hb
     obtain ⟨x1, hx1, y1, hy1, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hYN).mp ha
     obtain ⟨x2, hx2, y2, hy2, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hYN).mp hb
-    have c1 : Commute x1 x2 := oi_comm_of_elemAbelian hX hx1 hx2
-    have c2 : Commute y1 y2 := oi_comm_of_elemAbelian hY hy1 hy2
+    have c1 : Commute x1 x2 := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hX hx1 hx2
+    have c2 : Commute y1 y2 := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hy1 hy2
     have c3 : Commute x1 y2 := hc x1 hx1 y2 hy2
     have c4 : Commute y1 x2 := (hc x2 hx2 y1 hy1).symm
     exact Commute.mul_right (Commute.mul_left c1 c4) (Commute.mul_left c3 c2)
@@ -121,9 +89,9 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
   have hQ2S : dsQ L2 L1 S ≤ S :=
     (le_sup_right : dsQ L2 L1 S ≤ (S ⊓ L2) ⊔ dsQ L2 L1 S).trans_eq hS.2.1.symm
   have hZ1Q1 : dsZi L1 S ≤ dsQ L1 L2 S := by
-    rw [hW1]; exact oi_omega_le _
+    rw [hW1]; exact DSACaseIIQQ.dsOmega1_centerOf_le _
   have hZ2Q2 : dsZi L2 S ≤ dsQ L2 L1 S := by
-    rw [hW2]; exact oi_omega_le _
+    rw [hW2]; exact DSACaseIIQQ.dsOmega1_centerOf_le _
   have hZ1S : dsZi L1 S ≤ S := hZ1Q1.trans hQ1S
   have hZ2S : dsZi L2 S ≤ S := hZ2Q2.trans hQ2S
   have hcZ1Q1 : ∀ e ∈ dsZi L1 S, ∀ q ∈ dsQ L1 L2 S, e * q = q * e := by
@@ -150,17 +118,17 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
     hcZ1Q1 x hx y (hle hy)
   have hbr12 : ∀ e ∈ dsZi L1 S, ∀ z ∈ dsZi L2 S, ⁅e, z⁆ ∈ dsZi L2 S := by
     intro e he z hz
-    have h1 : e * z * e⁻¹ ∈ dsZi L2 S := oi_conj_mem (hZ1N2 he) hz
+    have h1 : e * z * e⁻¹ ∈ dsZi L2 S := conj_mem_of_mem_normalizer' (hZ1N2 he) hz
     rw [commutatorElement_def]
     exact (dsZi L2 S).mul_mem h1 ((dsZi L2 S).inv_mem hz)
   have hbr21 : ∀ z ∈ dsZi L2 S, ∀ e ∈ dsZi L1 S, ⁅z, e⁆ ∈ dsZi L1 S := by
     intro z hz e he
-    have h1 : z * e * z⁻¹ ∈ dsZi L1 S := oi_conj_mem (hSN1 (hZ2S hz)) he
+    have h1 : z * e * z⁻¹ ∈ dsZi L1 S := conj_mem_of_mem_normalizer' (hSN1 (hZ2S hz)) he
     rw [commutatorElement_def]
     exact (dsZi L1 S).mul_mem h1 ((dsZi L1 S).inv_mem he)
   have hcomm_Z1 : ∀ e ∈ dsZi L1 S, ∀ t ∈ S, ⁅e, t⁆ ∈ dsZi L1 S := by
     intro e he t ht
-    have h1 : t * e⁻¹ * t⁻¹ ∈ dsZi L1 S := oi_conj_mem (hSN1 ht) ((dsZi L1 S).inv_mem he)
+    have h1 : t * e⁻¹ * t⁻¹ ∈ dsZi L1 S := conj_mem_of_mem_normalizer' (hSN1 ht) ((dsZi L1 S).inv_mem he)
     have e1 : ⁅e, t⁆ = e * (t * e⁻¹ * t⁻¹) := by
       simp only [commutatorElement_def, mul_assoc]
     rw [e1]
@@ -169,13 +137,13 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
     have hle12 : ⁅dsZi L1 S, dsZi L2 S⁆ ≤ dsZi L2 S :=
       Subgroup.commutator_le.mpr fun e he z hz => hbr12 e he z hz
     exact Subgroup.commutator_le.mpr fun a ha b hb => Subgroup.mem_bot.mpr
-      (commutatorElement_eq_one_iff_mul_comm.mpr (oi_comm_of_elemAbelian hE2 (hle12 ha) hb))
+      (commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE2 (hle12 ha) hb))
   have hnt1 : ¬ ⁅dsZi L1 S, dsZi L2 S⁆ ≤ ⊥ := fun hle => hnc fun x hx y hy =>
     commutatorElement_eq_one_iff_mul_comm.mp
       (Subgroup.mem_bot.mp (Subgroup.commutator_le.mp hle x hx y hy))
   have hf1' : ∀ x ∈ dsZi L2 S, (∀ e ∈ dsZi L1 S, ⁅x, e⁆ ∈ (⊥ : Subgroup G)) →
       x ∈ dsQ L1 L2 S := fun x hx hall =>
-    hf1 x (hSP1 (hZ2S hx)) (oi_isPGroup_zpowers (hE2.2 x hx))
+    hf1 x (hSP1 (hZ2S hx)) (frattini_isPGroup_zpowers (hE2.2 x hx))
       (fun e he => Subgroup.mem_bot.mp (hall e he))
   have hYc1 : ∀ y ∈ dsZi L1 S ⊓ dsQ L2 L1 S, ∀ x ∈ dsZi L2 S, ⁅y, x⁆ ∈ (⊥ : Subgroup G) :=
     fun y hy x hx => Subgroup.mem_bot.mpr
@@ -253,13 +221,13 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
     Subgroup.commutator_le.mpr fun z hz e he => hbr21 z hz e he
   have hq2' : ⁅⁅dsZi L2 S, dsZi L1 S⁆, dsZi L1 S⁆ ≤ ⊥ :=
     Subgroup.commutator_le.mpr fun a ha b hb => Subgroup.mem_bot.mpr
-      (commutatorElement_eq_one_iff_mul_comm.mpr (oi_comm_of_elemAbelian hE1 (hle21 ha) hb))
+      (commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE1 (hle21 ha) hb))
   have hnt2 : ¬ ⁅dsZi L2 S, dsZi L1 S⁆ ≤ ⊥ := fun hle => hnc fun x hx y hy =>
     (commutatorElement_eq_one_iff_mul_comm.mp
       (Subgroup.mem_bot.mp (Subgroup.commutator_le.mp hle y hy x hx))).symm
   have hf2' : ∀ x ∈ dsZi L1 S, (∀ e ∈ dsZi L2 S, ⁅x, e⁆ ∈ (⊥ : Subgroup G)) →
       x ∈ dsQ L2 L1 S := fun x hx hall =>
-    hf2 x (hSP2 (hZ1S hx)) (oi_isPGroup_zpowers (hE1.2 x hx))
+    hf2 x (hSP2 (hZ1S hx)) (frattini_isPGroup_zpowers (hE1.2 x hx))
       (fun e he => Subgroup.mem_bot.mp (hall e he))
   have hYc2 : ∀ y ∈ dsZi L2 S ⊓ dsQ L1 L2 S, ∀ x ∈ dsZi L1 S, ⁅y, x⁆ ∈ (⊥ : Subgroup G) :=
     fun y hy x hx => Subgroup.mem_bot.mpr

@@ -65,7 +65,7 @@ theorem exists_labelling_twoD
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨δ (β : Fin τ.rank → ℤ), hf.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := fun β γ h =>
@@ -105,16 +105,26 @@ theorem exists_labelling_twoD
       (σ' : Equiv.Perm (Fin r)) (hσ' : ∀ j, δ (ee.symm j) = ee.symm (σ' j))
       (hσM' : ∀ i j, (DynkinType.D r).cartanMatrix (σ' i) (σ' j) =
         (DynkinType.D r).cartanMatrix i j) (hσ1' : σ' ≠ 1)
-      (a b : Fin r), a.val + 2 = r → b.val + 1 = r →
+      (a b : Fin r), a.val = 0 → b.val = 1 →
         dGraphOK (DynkinType.D r).cartanMatrix a b N = true →
         ∃ (m : ℕ) (_ : 5 ≤ m) (e : simpleRoots Ψ ≃ Fin m), IsForkLabelling Ψ δ e := by
     intro r hr N ee hee σ' hσ' hσM' hσ1' a b ha hb hchk
     obtain ⟨-, -, hsep, -⟩ := dGraphOK_spec hchk
     have hab : a ≠ b := fun h => by rw [h] at ha; omega
     have hsw := (eq_one_or_eq_swap_of_sepPairB hsep hab hσM').resolve_left hσ1'
-    refine ⟨r, hr, ee, isForkLabelling_of_swap ee ?_ a b ha hb (fun j => by rw [hσ', hsw]; rfl)⟩
-    intro β γ
-    rw [hee, DynkinType.cartanMatrix_D, ← CFSG.LieType.Universal.Spin.cartanD_eq]
+    have hrev : ∀ j : Fin r,
+        Fin.revPerm (Equiv.swap (Fin.revPerm b) (Fin.revPerm a) j) =
+          Equiv.swap a b (Fin.revPerm j) :=
+      fun j => by rw [Equiv.swap_apply_apply, Equiv.swap_comm]; simp
+    refine ⟨r, hr, ee.trans Fin.revPerm, isForkLabelling_of_swap _ ?_ b.rev a.rev
+      (by rw [Fin.val_rev]; omega) (by rw [Fin.val_rev]; omega) (fun j => ?_)⟩
+    · intro β γ
+      rw [hee, DynkinType.cartanMatrix_D, CFSG.LieType.Universal.Spin.cartanD_eq]
+      simp only [Equiv.trans_apply, Fin.revPerm_apply, Matrix.submatrix_apply, Fin.rev_rev]
+    · simp only [Fin.revPerm_apply] at hrev
+      simp only [Equiv.symm_trans_apply, Fin.revPerm_symm, Fin.revPerm_apply, hrev]
+      rw [hσ', hsw]
+      rfl
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact absurd h5 (by decide)
   · exact absurd h5 (by decide)
@@ -124,10 +134,10 @@ theorem exists_labelling_twoD
   · exact absurd hcard (by decide)
   · exact absurd hcard (by decide)
   · exact absurd h5 (by decide)
-  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨3, by decide⟩ ⟨4, by decide⟩ rfl rfl h1
-  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨4, by decide⟩ ⟨5, by decide⟩ rfl rfl h2
-  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨5, by decide⟩ ⟨6, by decide⟩ rfl rfl h3
-  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨6, by decide⟩ ⟨7, by decide⟩ rfl rfl h4
+  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨0, by decide⟩ ⟨1, by decide⟩ rfl rfl h1
+  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨0, by decide⟩ ⟨1, by decide⟩ rfl rfl h2
+  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨0, by decide⟩ ⟨1, by decide⟩ rfl rfl h3
+  · exact key (by norm_num) e he' σ hσ hσM hσ1 ⟨0, by decide⟩ ⟨1, by decide⟩ rfl rfl h4
   · exact absurd hcard (by decide)
 
 end CompsPTwoDLabel

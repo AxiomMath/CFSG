@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryTIModuleTI
 import CFSG.RankThree.GF2n.Tim79aSUModelGen
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem natCard_commSpan_top_le (hm : 2 ≤ m) :
   have hcard : ∀ u ∈ U.toFinset, Nat.card (transvComm σ u) =
       Nat.card (transvComm σ (Pi.single 0 1)) := fun u hu =>
     natCard_transvComm hF σ (by omega) (hUiso u (List.mem_toFinset.1 hu)).1
-      (hUiso u (List.mem_toFinset.1 hu)).2 (single_one_ne_zero 0) he₀
+      (hUiso u (List.mem_toFinset.1 hu)).2 (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 0) he₀
   calc Nat.card (commSpan σ ⊤)
       ≤ Nat.card ↥(⨆ u ∈ U.toFinset, transvComm σ u) := by
         refine natCard_mono (hle.trans ?_)
@@ -139,8 +140,8 @@ theorem fixSub_top_eq_bot_and_commSpan_top_eq_top (hf : 2 ≤ f) (hm : 2 ≤ m) 
       (u = Pi.single (frameIdx k j) 1 ∨ u = Pi.single (Fin.rev (frameIdx k j)) 1) →
         u ≠ 0 ∧ uForm (unitaryInvolution F 2 f) u u = 0 := by
     rintro j u (rfl | rfl)
-    · exact ⟨single_one_ne_zero _, uForm_single_self (frameIdx_ne_rev j j)⟩
-    · exact ⟨single_one_ne_zero _,
+    · exact ⟨LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _, uForm_single_self (frameIdx_ne_rev j j)⟩
+    · exact ⟨LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _,
         uForm_single_self (by rw [Fin.rev_rev]; exact (frameIdx_ne_rev j j).symm)⟩
   have had : ∀ j : Fin (k + 1), uForm (unitaryInvolution F 2 f)
       (Pi.single (frameIdx k j) 1) (Pi.single (Fin.rev (frameIdx k j)) 1) = 1 := fun j => by
@@ -182,9 +183,9 @@ theorem fixSub_top_eq_bot_and_commSpan_top_eq_top (hf : 2 ≤ f) (hm : 2 ≤ m) 
         (hpair j _ (Or.inl rfl)).1 (hpair j _ (Or.inl rfl)).2 (hpair j _ (Or.inr rfl)).1
         (hpair j _ (Or.inr rfl)).2 hnp),
       natCard_transvComm hF σ (by omega) (hpair j _ (Or.inl rfl)).1 (hpair j _ (Or.inl rfl)).2
-        (single_one_ne_zero 0) he₀,
+        (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 0) he₀,
       natCard_transvComm hF σ (by omega) (hpair j _ (Or.inr rfl)).1 (hpair j _ (Or.inr rfl)).2
-        (single_one_ne_zero 0) he₀]
+        (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 0) he₀]
   have hbig : Nat.card W ≤ Nat.card ↥(⨆ j ∈ (Finset.univ : Finset (Fin (k + 1))), X j) := by
     rw [hcardX, Finset.prod_congr rfl fun j _ => hXj j, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin, hW]

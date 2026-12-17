@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofSporadic
+import CFSG.Models.PGLOrders
 
 public section
 
@@ -18,7 +19,7 @@ theorem card_le_nine_of_open_pRank {S : Type} [Group S] [Finite S]
     (h : CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 2) (F : Subgroup S)
     (hF : CFSG.Assembly.IsElemAbelian 3 F) : Nat.card F ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hkle : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
     refine le_csSup ⟨Nat.card S, ?_⟩ ⟨F, le_top, hF, hk⟩
     rintro r ⟨B, -, -, hB⟩
@@ -31,10 +32,10 @@ theorem card_le_nine_of_open_pRank {S : Type} [Group S] [Finite S]
 
 theorem census223Fact_projSU_three_three : Census223Fact (projSU 3 3 1) := by
   have hs := Sec19.Step1911EndProof.isSimpleGroup_projSU_three_three
-  have hcard : Nat.card (projSU 3 3 1) = 6048 := Sec19.Step1911Proof.card_projSU_three_three
+  have hcard : Nat.card (projSU 3 3 1) = 6048 := PGLModel.card_projSU_three_three
   have : Finite (projSU 3 3 1) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine census223Fact_of_simple_pRank (by rw [hcard]; norm_num)
-    (pRank_le_two_of_card_le_nine fun F hF => card_le_nine_of_open_pRank ?_ F hF)
+    (Sec4.vacPRank_le_two_of_card_le fun F hF => card_le_nine_of_open_pRank ?_ F hF)
   exact Sec19.Step1919EndProof.pRank_three_le_of_mulEquiv_projSU (MulEquiv.refl _)
 
 end Item223CensusProof

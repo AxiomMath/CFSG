@@ -17,6 +17,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -31,53 +33,6 @@ namespace RelDPlane
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {U : Type} [AddCommGroup U] [Module K U]
   {Q : QuadraticForm K U}
-
-omit [Finite K] [CharP K 2] in
-theorem exists_map_ne_zero (hU : Module.finrank K U = 2)
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) : ∃ u : U, Q u ≠ 0 := by
-  classical
-  have : Nontrivial U := Module.nontrivial_of_finrank_pos (by rw [hU]; norm_num)
-  by_contra h
-  push Not at h
-  obtain ⟨u, hu⟩ := exists_ne (0 : U)
-  refine hu (hQ.1 u fun v => ?_)
-  simp [polarBilin_apply_apply, polar, h]
-
-omit [Finite K] in
-theorem not_scalar (hU : Module.finrank K U = 2)
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (c : U ≃ₗ[K] U)
-    (hc : c ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hfix : ∀ u, c u = u → u = 0) :
-    ∀ a : K, (c : Module.End K U) ≠ a • 1 := by
-  classical
-  intro a ha
-  obtain ⟨u, huQ⟩ := exists_map_ne_zero (Q := Q) hU hQ
-  have hcu : c u = a • u := by
-    have h := congrArg (fun f : Module.End K U => f u) ha
-    simpa using h
-  have hiso : Q (c u) = Q u :=
-    TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hc u
-  rw [hcu, map_smul_eq_sq] at hiso
-  have hsq : a ^ 2 = 1 := by
-    have h0 : (a ^ 2 - 1) * Q u = 0 := by linear_combination hiso
-    rcases mul_eq_zero.mp h0 with h | h
-    · exact sub_eq_zero.mp h
-    · exact absurd h huQ
-  have ha1 : a = 1 := by
-    have hfac : (a - 1) * (a - 1) = 0 := by
-      calc (a - 1) * (a - 1) = a ^ 2 - 2 * a + 1 := by ring
-        _ = 1 - 0 + 1 := by rw [hsq, CharTwo.two_eq_zero, zero_mul]
-        _ = 0 := by rw [sub_zero, one_add_one_eq_two, CharTwo.two_eq_zero]
-    rcases mul_eq_zero.mp hfac with h | h
-    · exact sub_eq_zero.mp h
-    · exact sub_eq_zero.mp h
-  have : Nontrivial U := Module.nontrivial_of_finrank_pos (by rw [hU]; norm_num)
-  obtain ⟨u, hu⟩ := exists_ne (0 : U)
-  apply hu
-  apply hfix u
-  have hcu' : c u = u := by
-    have h := congrArg (fun f : Module.End K U => f u) ha
-    simpa [ha1] using h
-  exact hcu'
 
 omit [Finite K] [CharP K 2] in
 theorem exists_cyclic_vector (hU : Module.finrank K U = 2) {c : Module.End K U}
@@ -285,7 +240,7 @@ theorem isPlusType_iff_exists_singular (hU : Module.finrank K U = 2) :
       omega
     · intro x hx
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hx
-      rw [map_smul_eq_sq, huQ, mul_zero]
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, huQ, mul_zero]
 
 omit [CharP K 2] in
 theorem card_orthogonalGroup_of_isPlusType (hU : Module.finrank K U = 2)

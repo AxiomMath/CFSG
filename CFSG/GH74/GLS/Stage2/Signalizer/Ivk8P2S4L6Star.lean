@@ -26,12 +26,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_inf' {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hA x).mp hx.1, (hB x).mp hx.2⟩, fun hx => ⟨(hA x).mpr hx.1, (hB x).mpr hx.2⟩⟩
-
 theorem pbar_data [Finite G] {J : Subgroup G} (hq : IsQuasisimple ↥J)
     (hZ : Odd (Nat.card (center ↥J))) {z : G} (hzN : z ∈ normalizer (J : Set G)) (hz2 : z * z = 1)
     (hJz : ⁅J, zpowers z⁆ = J) {p : ℕ} {P : Subgroup G} (hPN : P ≤ normalizer (J : Set G))

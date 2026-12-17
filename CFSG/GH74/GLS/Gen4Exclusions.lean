@@ -3,34 +3,16 @@ module
 public import CFSG.GH74.GLS.Assembly
 public import CFSG.GH74.Filter.Sporadic.ON
 public import CFSG.Sporadic.NativeFinite
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
 namespace CFSG.GH74
 
-theorem SectionalTwoRankLE.of_sylow {X : Type*} [Group X] [Finite X] {r : ℕ} (S : Sylow 2 X)
-    (h : SectionalTwoRankLE (S : Subgroup X) r) : SectionalTwoRankLE X r := by
-  classical
-  intro P hP
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X S Q
-  let f : (S : Subgroup X) →* X := (MulAut.conj g).toMonoidHom.comp (S : Subgroup X).subtype
-  have hf : Function.Injective f := (MulAut.conj g).injective.comp Subtype.val_injective
-  have hrange : P ≤ f.range := by
-    intro x hx
-    have hxQ : x ∈ (Q : Subgroup X) := hPQ hx
-    rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-    obtain ⟨y, hy, rfl⟩ := hxQ
-    exact ⟨⟨y, hy⟩, rfl⟩
-  obtain ⟨s, hs, hsP⟩ := h (P.comap f) (hP.comap_of_injective f hf)
-  refine ⟨s.image f, Finset.card_image_le.trans hs, ?_⟩
-  rw [Finset.coe_image, ← MonoidHom.map_closure, hsP, Subgroup.map_comap_eq,
-    inf_eq_right.mpr hrange]
-
 theorem SectionalTwoRankLE.of_sylow_mulEquiv {G G' : Type*} [Group G] [Group G'] [Finite G']
     {r : ℕ} {S : Sylow 2 G} {S' : Sylow 2 G'} (φ : (S : Subgroup G) ≃* (S' : Subgroup G'))
     (h : SectionalTwoRankLE G r) : SectionalTwoRankLE G' r :=
-  SectionalTwoRankLE.of_sylow S' ((h.subgroup _).of_mulEquiv φ)
+  CGT.PushingUpLit.SolK.sectionalTwoRankLE_of_sylow S' ((h.subgroup _).of_mulEquiv φ)
 
 theorem Gen4.of_sameInvolutionFusionPattern {G G' : Type*} [Group G] [Group G'] [Finite G']
     (h : GLS.SameInvolutionFusionPattern G G') (hG : Gen4 G) : Gen4 G' := by
@@ -45,7 +27,7 @@ theorem not_isApproxTo_ONan {G : Type} [Group G] (hG : Gen4 G) :
     ¬ IsApproxTo G (NativeSporadic.Carrier .ONan) := by
   rintro ⟨⟨S, S', φ, -, -⟩, -⟩
   have : Finite (NativeSporadic.Carrier .ONan) :=
-    Sporadic.finite_carrier_of_ne_M .ONan (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .ONan (by decide)
   exact Filter.not_gen4_ON (SectionalTwoRankLE.of_sylow_mulEquiv φ hG)
 
 theorem c23List_of_isLB2Type_rank34_gen4

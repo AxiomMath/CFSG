@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harris.KleinBasic
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 section Linear
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
-
-omit [Finite K] in
-theorem ringEquiv_eq_one_of_card_two (hK : Nat.card K = 2) (τ : K ≃+* K) : τ = 1 := by
-  have hsub : Subsingleton Kˣ := by
-    have h : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-    exact (Nat.card_eq_one_iff_unique.mp h).1
-  ext x
-  by_cases hx : x = 0
-  · simp [hx]
-  · have h1 : x = 1 := by
-      have := Subsingleton.elim (Units.mk0 x hx) 1
-      exact congrArg (fun u : Kˣ => (u : K)) this
-    simp [h1]
 
 omit [Finite K] in
 theorem conjAut_mem_range_of_card_two (hK : Nat.card K = 2) (A : GL (Fin n) K) :
@@ -50,8 +39,8 @@ theorem not_outerKlein_projectiveSL_two (hK : Nat.card K = 2) (hn : 3 ≤ n)
   have htrans := standard_automorphism_transport (K := K) (n := n)
   obtain ⟨A, τ, ε, hε, hAα⟩ := hgen α
   obtain ⟨B, τ', ε', hε', hBβ⟩ := hgen β
-  rw [ringEquiv_eq_one_of_card_two hK τ, map_one, mul_one] at hAα
-  rw [ringEquiv_eq_one_of_card_two hK τ', map_one, mul_one] at hBβ
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK τ, map_one, mul_one] at hAα
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK τ', map_one, mul_one] at hBβ
   interval_cases ε
   · rw [pow_zero, mul_one] at hAα
     exact hα (hAα ▸ conjAut_mem_range_of_card_two hK A)

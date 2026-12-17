@@ -3,8 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1G2Par
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Tr
-public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1BT
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Types
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -52,11 +54,11 @@ theorem e1Core_g2_native {r : ℕ} [Fact r.Prime] [Finite K] [CharP K r] (hK : r
   intro b hb1 hbr hHH E hE hinv
   by_contra hne
   obtain ⟨M, S, hM, hS, hR⟩ := e1_engine hBT b hHH hE hinv hne
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUC : posUnipotent Tag.G2 K ≤ adjointGroup Tag.G2 K := le_sup_right.trans hBC
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index r hUC card_posUnipotent
   have hUc := IsPGroup.toSylow_coe hUp hUi
-  obtain ⟨g, hg⟩ := g2Sub_exists_conj_le (hUp.toSylow hUi) S (BG K) M
+  obtain ⟨g, hg⟩ := RankThree.PartOne.KFU.exists_conj_le_of_normalizes (hUp.toSylow hUi) S (BG K) M
     (by rw [hUc]; exact g2Sub_borel_le_normalizer) hS
   have hM' : IsCoatom (M.comap (MulAut.conj g).toMonoidHom) :=
     isCoatom_comap_mulAut _ hM
@@ -75,7 +77,7 @@ theorem e1Core_g2_native {r : ℕ} [Fact r.Prime] [Finite K] [CharP K r] (hK : r
     exact hxP
   have hMR : M ≤ Subgroup.normalizer (((QG K {a}).map (MulAut.conj g).toMonoidHom :
       Subgroup _) : Set _) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_conj ?_
     rintro m hm _ ⟨q, hq, rfl⟩
     have hm' : (MulAut.conj g) ((MulAut.conj g)⁻¹ m) = m := (MulAut.conj g).apply_symm_apply m
     have hn : (MulAut.conj g)⁻¹ m ∈ PG K {a} := by
@@ -120,7 +122,7 @@ theorem e1_g2 : E1Type FG2d := by
   have hodd : ringChar F ≠ 2 := by
     rw [ringChar.eq F r]
     exact hr2
-  have hBT : LieType.BorelTits.Holds Y r := holds_of_lieModel hm (by decide)
+  have hBT : LieType.BorelTits.Holds Y r := LieType.BorelTits.holds_of_lieModel hm (by decide)
   have hBT' : LieType.BorelTits.Holds ↥(adjointGroup Tag.G2 F) r :=
     LieType.BorelTits.Holds.of_mulEquiv e hBT
   exact E1Core.of_mulEquiv e (e1Core_g2_native F hodd hBT') b hb1 hbr hHH E hE hinv

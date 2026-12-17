@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatStatement
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -37,9 +41,9 @@ theorem twistedA_factor_le {q : ℕ} (hq : 2 ≤ q) (i : ℕ) :
     rw [pow_succ]
     nlinarith
   rcases Nat.even_or_odd i with hi | hi
-  · rw [Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even (by omega) hi]
+  · rw [toNat_even (by omega) hi]
     omega
-  · rw [Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd hi]
+  · rw [toNat_odd hi]
     exact h2
 
 theorem prod_twistedA_factors_le {q : ℕ} (hq : 2 ≤ q) {n : ℕ} (hn : 1 ≤ n) :
@@ -47,7 +51,7 @@ theorem prod_twistedA_factors_le {q : ℕ} (hq : 2 ≤ q) {n : ℕ} (hn : 1 ≤ 
   induction n, hn using Nat.le_induction with
   | base =>
     rw [show (1 + 1 : ℕ) = 2 by rfl, Finset.Icc_self, Finset.prod_singleton,
-      Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even (by omega) even_two, one_mul]
+      toNat_even (by omega) even_two, one_mul]
     omega
   | succ n hn ih =>
     rw [Finset.prod_Icc_succ_top (by omega : 2 ≤ n + 1 + 1)]
@@ -129,7 +133,7 @@ theorem ordTwistedA_two_pow_ne_factorial_div_two {n f k : ℕ} (hn : 3 ≤ n) (h
     omega
   have hM12 : M ≤ 12 := by
     by_contra h
-    have := LinearPilot.two_pow_lt_factorial_of_thirteen_le (show 13 ≤ M by omega)
+    have := ggTwo_pow_lt_factorial (show 13 ≤ M by omega)
     omega
   have hT6 : 6 ≤ n * (n + 1) / 2 := by
     have : 3 * 4 ≤ n * (n + 1) := Nat.mul_le_mul (by omega) (by omega)
@@ -181,7 +185,7 @@ theorem catSUmAlternating : CatSUmAlternating := by
     rw [hσ1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have hPC : ProperFixedComponent σ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   have hdvdS : Nat.card (D ⧸ center D) ∣ Nat.card S :=

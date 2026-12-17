@@ -90,7 +90,7 @@ private theorem rootChar_rho_eq_tw {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
     (hq : S.D.q % 3 = 1) (x : Fin Tag.E6.rank → ℤ) :
     rootChar a (S.ρ x) = rootChar a x := by
   rw [langSetup_rootChar_rho_apply S hT x]
-  rw [pow_eq_pow_mod (n := 3) S.D.q (rootChar_pow_three ha x), hq, pow_one]
+  rw [pow_eq_pow_mod (n := 3) S.D.q (KD264Lie.X1Exc.rootChar_pow_three_eq_one' ha x), hq, pow_one]
 
 
 
@@ -122,13 +122,13 @@ private theorem rootChar_e6Shift_eq_one_of_twisted {L : Type} [Field L]
     have e := congrArg (rootChar a) h1
     rw [rootChar_add, hχσ (e6Shift w), rootChar_sub, rootChar_sub,
       hw (u • l), hw (e6Shift u),
-      rootChar_e6Shift_of_mem_kernelReflectionGroup hu, hul] at e
+      StandardType.S2MathAs1E6Companion1625.ltrb1c4_rootChar_e6Shift_of_mem_kernelReflectionGroup hu, hul] at e
     simpa using e
   calc rootChar a (e6Shift w) = rootChar a (e6Shift w) * 1 := by rw [mul_one]
     _ = rootChar a (e6Shift w) * (rootChar a (e6Shift w) * rootChar a (e6Shift w)) := by
         rw [hsq, mul_one]
     _ = rootChar a (e6Shift w) ^ 3 := by rw [pow_three]
-    _ = 1 := rootChar_pow_three ha _
+    _ = 1 := KD264Lie.X1Exc.rootChar_pow_three_eq_one' ha _
 
 
 private theorem map_step_torusGroup_le_tw {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
@@ -159,21 +159,6 @@ private theorem map_step_torusGroup_le_tw {L : Type} [Field L] [IsAlgClosed L] {
     exact twistHom_mem_torusGroup' (t := TwistTag.E6) (K := L) (σ := Fr) hsurj ht
   exact (Subgroup.mem_normalizer_iff.1 hnN x).1 hFt
 
-private theorem map_step_rootSpan_le_tw {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup Tag.E6 L p₀) {a : Fin Tag.E6.rank → Lˣ}
-    (hT : rootDiagUnit Tag.E6 a ∈ S.D.torus) :
-    (rootSpan Tag.E6 L (kernelRoots (rootCharHom a))).map S.D.step ≤
-      rootSpan Tag.E6 L (kernelRoots (rootCharHom a)) := by
-  simp only [rootSpan, Subgroup.map_iSup]
-  refine iSup_le fun α => iSup_le fun hα => ?_
-  rw [S.frob.map_rootSubgroup α hα.1]
-  refine le_iSup₂_of_le (S.ρ α) ?_ le_rfl
-  refine ⟨(S.frob.isRoot_iff α).2 hα.1, ?_⟩
-  show rootChar a (S.ρ α) = 1
-  rw [langSetup_rootChar_rho_apply S hT α]
-  have h1 : rootChar a α = 1 := hα.2
-  rw [h1, one_pow]
-
 private theorem map_step_toralRootGroup_le_tw {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup Tag.E6 L p₀) {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ S.D.q)
     (hΦ : S.D.Φ = twistHom TwistTag.E6 L Fr) {a : Fin Tag.E6.rank → Lˣ}
@@ -181,7 +166,7 @@ private theorem map_step_toralRootGroup_le_tw {L : Type} [Field L] [IsAlgClosed 
     (toralRootGroup Tag.E6 L a).map S.D.step ≤ toralRootGroup Tag.E6 L a := by
   rw [toralRootGroup, Subgroup.map_sup]
   exact sup_le ((map_step_torusGroup_le_tw S hFr hΦ).trans le_sup_left)
-    ((map_step_rootSpan_le_tw S hT).trans le_sup_right)
+    ((map_step_rootSpan_le S hT).trans le_sup_right)
 
 private theorem step_canonicalRep_tw {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup Tag.E6 L p₀) {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ S.D.q)

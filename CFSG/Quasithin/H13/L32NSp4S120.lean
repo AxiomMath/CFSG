@@ -114,13 +114,6 @@ theorem card_F4sq : Nat.card (Fin 2 → RuType.F4) = 16 := by
 
 theorem psiV_apply (hD : Sp4Data) (v : V) : psiV hD b v = psiFun b v := rfl
 
-theorem sigma_ext {x y : RuType.SigmaL2F4}
-    (hxy : ∀ w, RuType.sigmaAct x w = RuType.sigmaAct y w) : x = y := by
-  have : y⁻¹ * x = 1 := RuType.Sigma.eq_one_of_sigmaAct_eq fun w => by
-    rw [RuType.Sigma.sigmaAct_mul, hxy, ← RuType.Sigma.sigmaAct_mul, inv_mul_cancel,
-      RuType.Sigma.sigmaAct_one]
-  exact (inv_mul_eq_one.mp this).symm
-
 theorem permOfList_apply {p : List ℕ} (hp : PermCond p) (i : Fin 5) :
     permOfList p i = permFunL p i := by
   simp only [permOfList, hp, dite_true]

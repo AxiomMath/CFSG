@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Combinatorics.SimpleGraph.Init
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Bound.Init
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalFrame
 public import CFSG.ClassicalGroups.Orthogonal.OddOrder
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -13,14 +15,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal
 @[expose] noncomputable def orthSiegelLevi {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) (P P' : HypPair Q) : V ≃ₗ[K] V :=
   eichler Q P.e P'.f * eichler Q P'.e P.f
-
-private theorem levi_add_self {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    [CharP K 2] (x : V) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
-
-private theorem levi_neg_eq {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    [CharP K 2] (x : V) : -x = x :=
-  neg_eq_of_add_eq_zero_left (levi_add_self (K := K) x)
 
 private theorem levi_cross_fe {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') : polar Q P'.e P.f = 0 := by
@@ -36,7 +30,7 @@ private theorem levi_key_e1 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
   rw [eichler_apply P'.Q_e (levi_cross_fe h)]
   simp only [h.ee, P.polar_ef, P.Q_f, zero_mul, add_zero, zero_smul, one_smul]
 
-private theorem levi_key_e2 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+public theorem levi_key_e2 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
     eichler Q P'.e P.f P'.e = P'.e := by
   rw [eichler_apply P'.Q_e (levi_cross_fe h)]
@@ -67,7 +61,7 @@ private theorem levi_apply_e1 {K V : Type} [Field K] [AddCommGroup V] [Module K 
   simp only [polar_sub_left, P.polar_ee, levi_cross_ee h, h.ef, P'.polar_ef, P'.Q_f,
     zero_mul, add_zero, zero_smul, one_smul, CharTwo.sub_eq_add, add_zero, zero_add]
   have hh : P.e - P'.e - P.e = -P'.e := by abel
-  rw [hh, levi_neg_eq (K := K)]
+  rw [hh, neg_vec (F := K)]
 
 private theorem levi_apply_e2 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] :
@@ -75,7 +69,7 @@ private theorem levi_apply_e2 {K V : Type} [Field K] [AddCommGroup V] [Module K 
   rw [orthSiegelLevi, mul_apply_eq_comp, levi_key_e2 h, eichler_apply P.Q_e h.ef]
   simp only [levi_cross_ee h, P'.polar_ef, P'.Q_f, zero_mul, add_zero,
     zero_smul, one_smul]
-  rw [sub_eq_add_neg, levi_neg_eq (K := K), add_comm]
+  rw [sub_eq_add_neg, neg_vec (F := K), add_comm]
 
 private theorem levi_apply_f2 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] :
@@ -218,7 +212,7 @@ theorem orthSiegelLevi_orderOf {K V : Type} [Field K] [AddCommGroup V] [Module K
   rw [levi_g_e h] at h2
   have h3 : (2 : K) • P.e - P'.e = P'.e := by
     rw [show (2 : K) • P.e = 0 by rw [CharTwo.two_eq_zero, zero_smul], zero_sub,
-      levi_neg_eq (K := K)]
+      neg_vec (F := K)]
   exact hne (h3.symm.trans h2).symm
 
 end CFSG.StandardType.LieKnownR2.POmega.Radical

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog71Cover
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -37,22 +38,6 @@ theorem quotientEquivMap_apply {K : Subgroup X} (hK : K.IsSubnormal) (k : K) :
       QuotientGroup.mk' (pPrimeCore 2 X) (k : X) :=
   rfl
 
-theorem commute_map_of_ne {K L : Subgroup X} (hK : IsPComponent 2 K) (hL : IsPComponent 2 L)
-    (hne : K ≠ L) {k l : X} (hk : k ∈ K) (hl : l ∈ L) :
-    QuotientGroup.mk' (pPrimeCore 2 X) k * QuotientGroup.mk' (pPrimeCore 2 X) l =
-      QuotientGroup.mk' (pPrimeCore 2 X) l * QuotientGroup.mk' (pPrimeCore 2 X) k := by
-  obtain ⟨-, -, hc, -⟩ :=
-    (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two K L hK hL).2 hne
-  obtain ⟨-, -, hs, -, -⟩ := id hK
-  have hcO : ⁅K, L⁆ ≤ pPrimeCore 2 X := by
-    refine hc.trans (inf_le_left.trans ?_)
-    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs]
-    exact inf_le_right
-  have hmem : ⁅k, l⁆ ∈ pPrimeCore 2 X := hcO (commutator_mem_commutator hk hl)
-  have h1 : QuotientGroup.mk' (pPrimeCore 2 X) ⁅k, l⁆ = 1 := (QuotientGroup.eq_one_iff _).mpr hmem
-  rw [map_commutatorElement] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.mp h1
-
 
 theorem exists_mem_centralizer_of_mk {t : X} (ht : t * t = 1) {d : X ⧸ pPrimeCore 2 X}
     (hd : QuotientGroup.mk' (pPrimeCore 2 X) t * d * (QuotientGroup.mk' (pPrimeCore 2 X) t)⁻¹ =
@@ -73,29 +58,6 @@ theorem exists_mem_centralizer_of_mk {t : X} (ht : t * t = 1) {d : X ⧸ pPrimeC
   have h1 : t * x * t⁻¹ = x := by simpa [MulAut.conj_apply] using hfix
   calc x * t = t * x * t⁻¹ * t := by rw [h1]
     _ = t * x := by group
-
-theorem mem_conjugate_iff {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-omit [Finite X] in
-theorem mem_sup_iff_of_commute {A C : Subgroup X} (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    {y : X} : y ∈ A ⊔ C ↔ ∃ a ∈ A, ∃ c ∈ C, a * c = y := by
-  have hc : ∀ (a : A) (c : C), Commute (A.subtype a) (C.subtype c) := fun a c => hcomm a a.2 c c.2
-  have hrange := MonoidHom.noncommCoprod_range A.subtype C.subtype hc
-  rw [range_subtype, range_subtype] at hrange
-  rw [← hrange]
-  constructor
-  · rintro ⟨⟨a, c⟩, rfl⟩
-    exact ⟨a, a.2, c, c.2, rfl⟩
-  · rintro ⟨a, ha, c, hc', rfl⟩
-    exact ⟨(⟨a, ha⟩, ⟨c, hc'⟩), rfl⟩
 
 section Diagonal
 
@@ -143,12 +105,12 @@ theorem diag_facts (ha : a * a = 1) (hb : orderOf b = 2) (hbZ : b ∈ center X)
     exact commute_map_of_ne hK hK'pc (Ne.symm hKa) hk hk'
   have hconj : ∀ u ∈ Kb, A⁻¹ * u * A ∈ Kab := by
     rintro _ ⟨k, hk, rfl⟩
-    refine ⟨a⁻¹ * k * a, mem_conjugate_iff.mpr ?_, by simp [hA]⟩
+    refine ⟨a⁻¹ * k * a, SolAltLit.mem_conjugate_iff_conj.mpr ?_, by simp [hA]⟩
     simpa [mul_assoc] using hk
   have hconj' : ∀ v ∈ Kab, A⁻¹ * v * A ∈ Kb := by
     rintro _ ⟨k', hk', rfl⟩
     refine ⟨a⁻¹ * k' * a, ?_, by simp [hA]⟩
-    have h1 := mem_conjugate_iff.mp hk'
+    have h1 := SolAltLit.mem_conjugate_iff_conj.mp hk'
     rw [hainv] at h1 ⊢
     simpa [mul_assoc, ← mul_assoc a a, ha] using h1
   obtain ⟨-, -, hKs, -, -⟩ := id hK
@@ -231,7 +193,7 @@ theorem diag_facts (ha : a * a = 1) (hb : orderOf b = 2) (hbZ : b ∈ center X)
     have hxπ : π x ∈ Kb ⊔ Kab := by
       have := mem_map_of_mem π hx
       rwa [Subgroup.map_sup] at this
-    obtain ⟨u, hu, v, hv, huv⟩ := (mem_sup_iff_of_commute hcomm).mp hxπ
+    obtain ⟨u, hu, v, hv, huv⟩ := (mem_sup_iff_of_comm hcomm).mp hxπ
     set w := A⁻¹ * v * A with hw
     have hwK : w ∈ Kb := hconj' v hv
     have hAA' : A⁻¹ * A⁻¹ = 1 := by rw [hAinv, hA2]
@@ -276,47 +238,6 @@ theorem diag_facts (ha : a * a = 1) (hb : orderOf b = 2) (hbZ : b ∈ center X)
         _ = u * (A⁻¹ * u * A) * π b := by rw [h2]; group
         _ = δ ⟨u, hu⟩ * π b := by rw [hδapp]
 
-omit [Finite X] in
-theorem commutator_sup_le_of_le_center {D Z : Subgroup X} (hZ : Z ≤ center X) :
-    ⁅D ⊔ Z, D ⊔ Z⁆ ≤ D := by
-  have hcomm : ∀ d ∈ D, ∀ z ∈ Z, d * z = z * d := fun d _ z hz =>
-    (mem_center_iff.mp (hZ hz) d)
-  rw [commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  obtain ⟨d₁, hd₁, z₁, hz₁, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hg₁
-  obtain ⟨d₂, hd₂, z₂, hz₂, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hg₂
-  have c₁ := mem_center_iff.mp (hZ hz₁)
-  have c₂ := mem_center_iff.mp (hZ hz₂)
-  have e1 : z₁ * (d₂ * z₂) * z₁⁻¹ = d₂ * z₂ := by
-    rw [← c₁ (d₂ * z₂), mul_assoc, mul_inv_cancel, mul_one]
-  have h : ⁅d₁ * z₁, d₂ * z₂⁆ = ⁅d₁, d₂⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc d₁ * z₁ * (d₂ * z₂) * (d₁ * z₁)⁻¹ * (d₂ * z₂)⁻¹
-        = d₁ * (z₁ * (d₂ * z₂) * z₁⁻¹) * d₁⁻¹ * (d₂ * z₂)⁻¹ := by group
-      _ = d₁ * (d₂ * z₂) * d₁⁻¹ * (d₂ * z₂)⁻¹ := by rw [e1]
-      _ = d₁ * d₂ * (z₂ * d₁⁻¹) * z₂⁻¹ * d₂⁻¹ := by group
-      _ = d₁ * d₂ * (d₁⁻¹ * z₂) * z₂⁻¹ * d₂⁻¹ := by rw [← c₂ d₁⁻¹]
-      _ = d₁ * d₂ * d₁⁻¹ * d₂⁻¹ := by group
-  rw [h, commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hd₁ hd₂) (inv_mem hd₁)) (inv_mem hd₂)
-
-theorem two_dvd_card_of_isQuasisimple {L : Type*} [Group L] [Finite L]
-    (hq : IsQuasisimple (L ⧸ pPrimeCore 2 L)) : 2 ∣ Nat.card L := by
-  by_contra hodd
-  have htop : pPrimeCore 2 L = ⊤ := by
-    refine eq_top_iff.mpr (le_sSup ⟨inferInstance, ?_⟩)
-    rw [card_top]
-    exact Nat.prime_two.coprime_iff_not_dvd.mpr hodd
-  have h1 : ∀ w : L, (w : L ⧸ pPrimeCore 2 L) = 1 := fun w =>
-    (QuotientGroup.eq_one_iff w).mpr (htop ▸ mem_top w)
-  obtain ⟨-, -, u, v, huv⟩ := hq
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
-  rw [h1 u, h1 v] at huv
-  exact huv rfl
-
 theorem nonempty_quotient_equiv_of_diag (ha : a * a = 1) (hb : orderOf b = 2)
     (hbZ : b ∈ center X) (hK : IsPComponent 2 K) (hKa : conjugate K a ≠ K) (hbK : b ∈ K)
     (hZK : Nat.card (center (K ⧸ pPrimeCore 2 K)) = 2) {JB : Subgroup X}
@@ -353,12 +274,12 @@ theorem nonempty_quotient_equiv_of_diag (ha : a * a = 1) (hb : orderOf b = 2)
     have h1 : JB.map π ≤ D ⊔ zpowers (π b) := by
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨d, hd, h | h⟩ := hfixD x (hJBV hx) (hJBa hx)
-      · rw [h]; exact mem_sup_left hd
-      · rw [h]; exact mul_mem (mem_sup_left hd) (mem_sup_right (mem_zpowers _))
+      · rw [h]; exact Subgroup.mem_sup_left hd
+      · rw [h]; exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right (mem_zpowers _))
     calc JB.map π = ⁅JB, JB⁆.map π := by rw [hperf]
       _ = ⁅JB.map π, JB.map π⁆ := Subgroup.map_commutator _ _ _
       _ ≤ ⁅D ⊔ zpowers (π b), D ⊔ zpowers (π b)⁆ := commutator_mono h1 h1
-      _ ≤ D := commutator_sup_le_of_le_center hZc
+      _ ≤ D := LocalAnalysis.GLTheoremA.T173A.commutator_sup_center_le hZc
   have hDC : D ≤ C.map π := by
     intro d hd
     obtain ⟨x, hx, hxd⟩ := exists_mem_centralizer_of_mk ha (hDfix d hd)
@@ -390,7 +311,7 @@ theorem nonempty_quotient_equiv_of_diag (ha : a * a = 1) (hb : orderOf b = 2)
       have hJBO : JB ≤ pPrimeCore 2 X := by
         rw [← QuotientGroup.ker_mk' (pPrimeCore 2 X), ← Subgroup.map_eq_bot_iff]
         exact hbot
-      have h2 : 2 ∣ Nat.card JB := two_dvd_card_of_isQuasisimple hJBq'
+      have h2 : 2 ∣ Nat.card JB := GSThmB.B5a.two_dvd_card_of_isQuasisimple hJBq'
       exact Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl
         (h2.trans (Subgroup.card_dvd_of_le hJBO)) (pPrimeCore_coprime_card (p := 2))
     · refine le_antisymm hJD fun d hd => ?_
@@ -469,7 +390,7 @@ theorem nonempty_quotient_equiv_of_diag_in {H : Type*} [Group H] [Finite H] {a b
   have hbW : b ∈ W := mem_centralizer_singleton_iff.mpr rfl
   have hKaW : conjugate K a ≤ W := by
     intro x hx
-    have h1 := hKW (mem_conjugate_iff.mp hx)
+    have h1 := hKW (SolAltLit.mem_conjugate_iff_conj.mp hx)
     have h2 : x = a⁻¹ * (a * x * a⁻¹) * a := by group
     rw [h2]
     exact mul_mem (mul_mem (inv_mem haW) h1) haW
@@ -478,7 +399,7 @@ theorem nonempty_quotient_equiv_of_diag_in {H : Type*} [Group H] [Finite H] {a b
   set b' : W := ⟨b, hbW⟩ with hb'
   have hconjW : conjugate (K.subgroupOf W) a' = (conjugate K a).subgroupOf W := by
     ext x
-    rw [mem_conjugate_iff, mem_subgroupOf, mem_subgroupOf, mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, mem_subgroupOf, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj]
     rfl
   have hcentW : centralizer ({a'} : Set W) = (centralizer ({a} : Set H) ⊓ W).subgroupOf W := by
     ext x

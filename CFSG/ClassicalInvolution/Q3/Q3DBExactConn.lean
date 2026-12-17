@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3DBNoData
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -52,7 +53,7 @@ theorem oddCoreIn_centralizer_le_of_mem_conjClass (hz : IsClassicalMember3 K z)
   have htg : t = g * z * g⁻¹ := involution_unique3 ht (hg' ▸ hz.conj g)
   have h1 : oddCoreIn (Subgroup.centralizer ({t} : Set G)) =
       (oddCoreIn (Subgroup.centralizer ({z} : Set G))).map (MulAut.conj g).toMonoidHom := by
-    rw [htg, ← map_conj_centralizer_singleton g z]
+    rw [htg, ← map_conj_cen g z]
     exact oddCoreIn_conjSub_eq g (Subgroup.centralizer ({z} : Set G))
   rw [h1, ← hg']
   exact Subgroup.map_mono hint
@@ -82,7 +83,7 @@ theorem oddCoreIn_eq_of_commutes (hnab : ∃ a b : G, a * b ≠ b * a) (hz : IsC
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (hc _ hzL.mem y hy).symm
     have hf : g * z * g⁻¹ ∉ Subgroup.center G := fun hmem =>
-      Q3W.not_subset_center_of_ne_one hnab hzL.ne_one (Set.singleton_subset_iff.mpr hmem)
+      not_subset_center_of_ne_one hnab hzL.ne_one (Set.singleton_subset_iff.mpr hmem)
     rw [heq]
     exact oddCoreIn_le_involutionOddCore_of_le_centralizer hΩ hLoc ⟨h, hh⟩ hzM hMf hf
   exact le_antisymm (key hM hL hc.symm) (key hL hM hc)

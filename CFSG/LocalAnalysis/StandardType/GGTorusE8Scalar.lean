@@ -221,9 +221,4 @@ theorem simple_conj_coordHom (D : LangDatum .E8 (AlgebraicClosure K))
         (finite_fixed_subgroup_rational_perfect (τ := .E8) (K := K)
           (L := AlgebraicClosure K) 1 (Or.inr (Or.inr ⟨rfl, rfl⟩)) Fr hFr X hXC hXF).1)) k n hnb a
 
-theorem exists_rootValue_equiv :
-    Nonempty (rootsOfUnity (Nat.card K + 1) (AlgebraicClosure K) ≃*
-      Multiplicative (ZMod (Nat.card K + 1))) :=
-  ScalarLangTorus.exists_rootValue_equiv
-
 end CFSG.StandardType.E8ScalarTorus

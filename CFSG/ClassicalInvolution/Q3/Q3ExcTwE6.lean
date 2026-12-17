@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3ExcCenterE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -156,7 +158,7 @@ theorem tw6_core (hZ : Subgroup.center (twistedE6Group 3 1) = ⊥) {z : twistedE
   have hrange : Φ.range = ⁅R, R⁆ := range_twistedE6Phi 3 1 hp2 hf
   have hΦR : ∀ g, Φ g ∈ R := twistedE6Phi_mem_fixedPointsIn 3 1 hp2 hf
   have hk' : letI := ZMod.algebra k 3; Algebra.IsAlgebraic (ZMod 3) k :=
-    isAlgebraic_zmod_of_isAlgClosure 3 K0 k
+    RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' 3 K0 k
   have hdec : ∀ g ∈ R, ∃ u ∈ torusGroup TwistTag.E6.tag k, F u = u ∧ ∃ a ∈ ⁅R, R⁆, g = u * a := by
     intro g hg
     obtain ⟨u, huT, huF, x', hx'⟩ := exists_torus_mul_of_mem_fixedPointsIn 3 1 hp2 hf hg
@@ -202,13 +204,13 @@ theorem tw6_core (hZ : Subgroup.center (twistedE6Group 3 1) = ⊥) {z : twistedE
   · intro L hL hO
     obtain ⟨e₀⟩ := hL.nonempty_equiv_sl2 hO
     have hLC : L ≤ Subgroup.centralizer ({z} : Set (twistedE6Group 3 1)) :=
-      isSubnormal_le hL.subnormal
+      IsSubnormal.le hL.subnormal
     have hLG : L.map Φ ≤ ⁅R, R⁆ ⊓ Subgroup.centralizer ({x} : Set (ModGL TwistTag.E6.tag k)) := by
       rw [← hmap]
       exact Subgroup.map_mono hLC
     have hLsub : IsSubnormal (L.map Φ)
         (⁅R, R⁆ ⊓ Subgroup.centralizer ({x} : Set (ModGL TwistTag.E6.tag k))) := by
-      have h1 := CFSG.ComponentClassification.Components.chain_map Φ hL.subnormal
+      have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map Φ hL.subnormal
       rwa [hmap] at h1
     obtain ⟨β, hβ, hfix, hLeq⟩ := hB (L.map Φ) hLG
       ⟨e₀.symm.trans (L.equivMapOfInjective Φ hΦinj)⟩ hLsub
@@ -256,8 +258,8 @@ theorem simpleOddCentralizerFreeTag_twistedE6 : SimpleOddCentralizerFreeTag .twi
       have hC : Subgroup.centralizer ({1} : Set (Generic.modelUniv .twistedE6 0 3 1 hp).K) = ⊤ := by
         simp
       rw [hC]
-      obtain ⟨x, hx⟩ := exists_orderOf_eq_two_of_isQuasisimple (open_isQuasisimple hqs)
-      exact oddCoreIn_top_eq_bot_of_isQuasisimple (open_isQuasisimple hqs) hZ2 ⟨x, hx⟩
+      obtain ⟨x, hx⟩ := exists_orderOf_eq_two_of_isQuasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs)
+      exact oddCoreIn_top_eq_bot_of_isQuasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hZ2 ⟨x, hx⟩
     · exact (tw6_core hp hZ hc2 hc1).1
 
 theorem oddCentralizerFreeTag_twistedE6 : OddCentralizerFreeTag .twistedE6 :=

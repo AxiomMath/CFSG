@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviCentral
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.KFactLevi
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
 
 public section
 
@@ -24,19 +25,7 @@ theorem isQuasisimple_of_central_quotient {E Ē : Type*} [Group E] [Group Ē]
 
 theorem isQuasisimple_top {E : Type} [Group E] (hE : Open.IsQuasisimple E) :
     Open.IsQuasisimple ↥(⊤ : Subgroup E) :=
-  isQuasisimple_of_mulEquiv_open Subgroup.topEquiv.symm hE
-
-theorem normal_le_center_or_eq_top {E : Type} [Group E] (hE : Open.IsQuasisimple E)
-    (N : Subgroup E) [N.Normal] : N ≤ Subgroup.center E ∨ N = ⊤ := by
-  have hN : (⊤ : Subgroup E) ≤ Subgroup.normalizer (N : Set E) := fun x _ =>
-    (Subgroup.normalizer_eq_top_iff.mpr ‹N.Normal›) ▸ Subgroup.mem_top x
-  rcases le_centerOf_or_eq_of_isQuasisimple (isQuasisimple_top hE) le_top hN with h | h
-  · left
-    intro x hx
-    exact Subgroup.mem_center_iff.2 fun y => (Subgroup.mem_centralizer_iff.1 (h hx).2 y
-      (Subgroup.mem_top y))
-  · right
-    exact h
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv.symm hE
 
 theorem isQuasisimple_quot_pCore_of_normal_two {G : Type} [Group G] [Finite G] (N : Subgroup G)
     [N.Normal] (hN : IsPGroup 2 ↥N) (hq : Open.IsQuasisimple (G ⧸ N)) :
@@ -58,7 +47,7 @@ theorem isQuasisimple_quot_pCore_of_normal_two {G : Type} [Group G] [Finite G] (
     | H g =>
       have : g ∈ CFSG.pCore 2 G := (QuotientGroup.eq_one_iff _).1 (MonoidHom.mem_ker.1 hx)
       exact ⟨g, this, rfl⟩
-  rcases normal_le_center_or_eq_top hq K₂ with hc | ht
+  rcases AGLEmbedding.le_center_or_eq_top_of_normal_quasisimple hq K₂ with hc | ht
   · exact isQuasisimple_of_central_quotient hq ψ hψ fun e he => hc (hker he)
   · exfalso
     have h1 : IsPGroup 2 ↥(⊤ : Subgroup (G ⧸ N)) := ht ▸ hK₂p

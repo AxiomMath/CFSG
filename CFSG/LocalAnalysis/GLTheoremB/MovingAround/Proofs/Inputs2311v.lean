@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311u
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.NF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
 
 public section
 
@@ -37,12 +40,6 @@ theorem map_fixedSubgroup_conj_inputs2311v (ψ α : MulAut G) :
     simp only [MulAut.inv_apply_self] at h
     exact h
 
-theorem nonempty_fixedSubgroup_conj_inputs2311v (ψ α : MulAut G) :
-    Nonempty (CFSG.RankThree.PartOne.CTP.fixedSubgroup α ≃*
-      CFSG.RankThree.PartOne.CTP.fixedSubgroup (ψ * α * ψ⁻¹)) :=
-  ⟨(MulEquiv.subgroupMap ψ (CFSG.RankThree.PartOne.CTP.fixedSubgroup α)).trans
-    (MulEquiv.subgroupCongr (map_fixedSubgroup_conj_inputs2311v ψ α))⟩
-
 theorem isPGLPiThree_of_equiv_inputs2311v {X Y : Type} [Group X] [Group Y] {q : ℕ}
     (e : X ≃* Y) (h : IsPGLPiThree Y q) : IsPGLPiThree X q := by
   obtain ⟨π, p, f, F, _, hF, hpf, hmod, ⟨e'⟩⟩ := h
@@ -70,7 +67,7 @@ theorem nonempty_fixedSubgroup_of_conj_inputs2311v {β φ ψ γ : MulAut G} {X :
     rcases hφβ with rfl | rfl
     · rfl
     · exact (CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.fixedSubgroup_inv β).symm
-  obtain ⟨e⟩ := nonempty_fixedSubgroup_conj_inputs2311v ψ φ
+  obtain ⟨e⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh3.nonempty_fixedSubgroup_conj_equiv ψ φ
   rw [hψ] at e
   obtain ⟨e'⟩ := h
   exact ⟨((MulEquiv.subgroupCongr hβφ).trans e).trans e'⟩
@@ -99,18 +96,6 @@ theorem pgu_lt_ordG2_inputs2311v {q : ℕ} (hq : 2 ≤ q) :
   calc Q * A * (Q + 1) = (Q * (Q + 1)) * A := by ring
     _ < (QQ * (QQ - 1)) * A := Nat.mul_lt_mul_of_pos_right key (by omega)
 
-theorem five_le_pow_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓ3 : ℓ ≠ 3)
-    (hf : 1 ≤ f) : 5 ≤ ℓ ^ f := by
-  have h4 : ℓ ≠ 4 := fun h => by
-    rw [h] at hℓ
-    norm_num at hℓ
-  have h5 : 5 ≤ ℓ := by
-    have := hℓ.two_le
-    omega
-  calc 5 ≤ ℓ := h5
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
-
 theorem twist_lang_inputs2311v (Φ : G →* G) {g₀ h d z : G} (hg : Φ g₀ = g₀ * z)
     (hh : h * (z * Φ h * z⁻¹)⁻¹ = d) (hc : h * d = d * h) :
     Φ (g₀ * h * g₀⁻¹) = (g₀ * h * g₀⁻¹) * (g₀ * d * g₀⁻¹)⁻¹ := by
@@ -124,11 +109,6 @@ theorem twist_lang_inputs2311v (Φ : G →* G) {g₀ h d z : G} (hg : Φ g₀ = 
   have hc' : d⁻¹ * h = h * d⁻¹ := ((Commute.inv_right (hc : Commute h d)).eq).symm
   rw [map_mul, map_mul, map_inv, hg, hX, hc']
   group
-
-theorem conj_eq_of_fixed_inputs2311v {S P m : G} (hm : (S⁻¹ * P) * m * (S⁻¹ * P)⁻¹ = m) :
-    P * m * P⁻¹ = S * m * S⁻¹ := by
-  calc P * m * P⁻¹ = S * ((S⁻¹ * P) * m * (S⁻¹ * P)⁻¹) * S⁻¹ := by group
-    _ = S * m * S⁻¹ := by rw [hm]
 
 theorem twist_conj_inputs2311v {S P m y : G} (hm : (S⁻¹ * P) * m * (S⁻¹ * P)⁻¹ = m) :
     (y * S⁻¹) * (P * m * P⁻¹) * (y * S⁻¹)⁻¹ = y * m * y⁻¹ := by
@@ -335,7 +315,7 @@ theorem exists_fixed_embedding_minusToral_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.
       CFSG.HardMathSupport.Lang.D4Three.d4P F * Sq := by
     apply baseChangeGL_injective (algebraMap F K)
     rw [map_mul, map_mul, hSq,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Dual.graphType_baseChangeGL_d4P, hsT]
+      HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P, hsT]
     exact hsP
   have hSq3 : Sq ^ 3 = 1 := by
     apply baseChangeGL_injective (algebraMap F K)
@@ -376,7 +356,7 @@ theorem exists_fixed_embedding_minusToral_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.
       (baseChangeGL (algebraMap K L) sT)⁻¹ * CFSG.HardMathSupport.Lang.D4Three.d4P L := by
     rw [hMdef]
     simp only [map_mul, map_inv, hSq,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Dual.graphType_baseChangeGL_d4P]
+      HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
   have hmN₀ : ∀ j : CFSG.RankThree.PartOne.CTP.fixedSubgroup α,
       ((baseChangeGL (algebraMap K L) sT)⁻¹ * CFSG.HardMathSupport.Lang.D4Three.d4P L) *
         baseChangeGL (algebraMap K L) (baseChangeGL (algebraMap F K)
@@ -458,7 +438,7 @@ theorem exists_fixed_embedding_minusToral_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.
   have hjK : ∀ x : ModGL TwistTag.D4.tag F, Units.map (entrywiseHom σ.toRingHom)
       (baseChangeGL (algebraMap F K) x) = baseChangeGL (algebraMap F K) x := by
     intro x
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hσF]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hσF]
   let ι₀ : adjointGroup Tag.D4 F →* ModGL TwistTag.D4.tag F := (adjointGroup TwistTag.D4.tag F).subtype
   obtain ⟨mT, hmTdef⟩ : ∃ mT : CFSG.RankThree.PartOne.CTP.fixedSubgroup α →
       ModGL TwistTag.D4.tag L, ∀ j, mT j = baseChangeGL (algebraMap K L)
@@ -543,7 +523,7 @@ theorem isPGLPiThree_minusToral_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
   obtain ⟨F, _, _, hF, α, hα3, hαT, Θ, hΘ⟩ :=
     exists_fixed_embedding_minusToral_inputs2311v hℓ hf hK σ hσ hs
   obtain ⟨m, hm, hcard⟩ := CFSG.HardMathSupport.Lang.E6Descent.card_fixSub_minusToral hℓ hℓ2 hf hq hK hσ hs
-  have hq5 : 5 ≤ ℓ ^ f := five_le_pow_inputs2311v hℓ hℓ2 hℓ3 hf
+  have hq5 : 5 ≤ ℓ ^ f := five_le_pow hℓ hℓ2 hℓ3 hf
   have hC : Nat.card (CFSG.RankThree.PartOne.CTP.fixedSubgroup (MulAut.conj s * tauAut σ)) =
       (ℓ ^ f) ^ 3 * m * (1 + (ℓ ^ f) ^ 3) := by
     rw [← hcard]
@@ -574,7 +554,7 @@ theorem isPGLPiThree_minusToral_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
       rcases hψ with h | h
       · rw [h]
       · rw [h, CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.fixedSubgroup_d4Graph_two]
-    obtain ⟨e₁⟩ := nonempty_fixedSubgroup_conj_inputs2311v ψ α
+    obtain ⟨e₁⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh3.nonempty_fixedSubgroup_conj_equiv ψ α
     have e₂ := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.fixSubgroupEquivG2 F
       (by omega : 3 ≤ Nat.card F)
     have hfix' : CFSG.RankThree.PartOne.CTP.fixedSubgroup
@@ -596,7 +576,7 @@ theorem isPGLPiThree_minusToral_inputs2311v {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
       rcases hψ with h | h
       · rw [h]
       · rw [h, CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.fixedSubgroup_inv]
-    obtain ⟨e₁⟩ := nonempty_fixedSubgroup_conj_inputs2311v ψ α
+    obtain ⟨e₁⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh3.nonempty_fixedSubgroup_conj_equiv ψ α
     have hP := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighD4Odd.d4GraphA2FixIsoOdd_holds
       F hF2 hF3 hF5 B hB3 hB1
     rw [hF] at hP

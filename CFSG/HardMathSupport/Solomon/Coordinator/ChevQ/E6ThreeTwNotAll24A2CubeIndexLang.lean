@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSU
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2CubeClass
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,12 +23,6 @@ open scoped MatrixGroups
 set_option linter.unusedSectionVars false
 
 section Cyc
-
-theorem a2ci_iterHom_fixed {G : Type*} [Group G] {F : G →* G} {x : G} (hx : F x = x) (n : ℕ) :
-    iterHom F n x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [iterHom_succ, ih, hx]
 
 theorem a2ci_val_sub_one_succ {s : ℕ} [NeZero s] (k : ZMod s) :
     (k - 1).val + 1 = if k = 0 then s else k.val := by
@@ -108,15 +103,6 @@ section Centre
 
 variable {L : Type} [Field L]
 
-theorem a2ci_pow_three_of_mem_center {X : SL(3, L)} (hX : X ∈ Subgroup.center SL(3, L)) :
-    X ^ 3 = 1 := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hX
-  obtain ⟨r, hr3, hrX⟩ := hX
-  rw [Fintype.card_fin] at hr3
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrX, ← map_pow, hr3, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 theorem a2ci_eq_pow_of_mem_center {X Y : SL(3, L)} (hX : X ∈ Subgroup.center SL(3, L))
     (hY : Y ∈ Subgroup.center SL(3, L)) (hY1 : Y ≠ 1) : ∃ m : ℕ, m < 3 ∧ X = Y ^ m := by
   rw [Matrix.SpecialLinearGroup.mem_center_iff] at hX hY
@@ -158,7 +144,7 @@ theorem a2ci_frame_center {G : Type*} [Group G] (ψ : SL(3, L) →* G) {d : G} (
   have hXd1 : Xd ≠ 1 := by
     rintro rfl
     exact hd1 (map_one ψ)
-  have hd3 : ψ Xd ^ 3 = 1 := by rw [← map_pow, a2ci_pow_three_of_mem_center hXd, map_one]
+  have hd3 : ψ Xd ^ 3 = 1 := by rw [← map_pow, QuasithinUnique.Setup.Family.center_cube hXd, map_one]
   refine ⟨hd3, ?_, ?_⟩
   · rw [injective_iff_map_eq_one]
     intro X hX
@@ -186,29 +172,6 @@ section Torus
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem a2ci_rootTorusSL2_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (c : Lˣ) :
-    rootTorusSL2 τ L β c =
-      rootDiagUnit τ (fun i => c ^ (2 * iform β (Pi.single i 1) / iform β β)) := by
-  obtain ⟨-, hdH, -, -, hact, -, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L hβ
-  obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (hdH c)
-  rw [ha]
-  congr 1
-  funext i
-  have h1 := (hact c).2 (Pi.single i 1) (isRoot_single τ i)
-  rw [ha] at h1
-  have h2 : (((rootDiagUnit τ a : ModGL τ L) : Module.End L (RootModule τ L))
-      (rootVec τ L (Pi.single i 1))) = ((a i : Lˣ) : L) • rootVec τ L (Pi.single i 1) := by
-    change rootDiag a (rootVec τ L (Pi.single i 1)) = _
-    have hs : rootChar a (Pi.single i 1 : Fin τ.rank → ℤ) = a i := by
-      have := rootChar_nsmul_single a i 1
-      rwa [one_smul, pow_one] at this
-    rw [rootDiag_rootVec _ (isRoot_single τ i), hs]
-  rw [h2] at h1
-  have hne : rootVec τ L (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single τ i)]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  exact Units.ext (smul_left_injective L hne h1)
-
 theorem a2ci_rootTorusSL2_mem_rootSpan {S : Set (Fin τ.rank → ℤ)} {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h₁ : β ∈ S) (h₂ : -β ∈ S) (c : Lˣ) :
     rootTorusSL2 τ L β c ∈ rootSpan τ L S := by
@@ -223,7 +186,7 @@ theorem a2ci_rootDiagUnit_mem_rootSpan {a : Fin Tag.E6.rank → Lˣ} (ha : ∀ j
     (h1 : rootDiagUnit Tag.E6 a ≠ 1) (i : KernelComponent (rootCharHom a))
     (hi6 : (componentRoots (rootCharHom a) i).ncard = 6) :
     rootDiagUnit Tag.E6 a ∈ rootSpan Tag.E6 L (componentRoots (rootCharHom a) i) := by
-  obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ := Up34Exc.RD.glue_of_check2 Up34Exc.RD.noG2_E6 73
+  obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ := Up34Exc.RD.glue_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73
     Up34Exc.RD.okE6 (by norm_num) Up34Exc.RD.rdCheck2_E6 a ha i hi6
   have ha1 : ∃ j, a j ≠ 1 := by
     by_contra hcon
@@ -246,7 +209,7 @@ theorem a2ci_rootDiagUnit_mem_rootSpan {a : Fin Tag.E6.rank → Lˣ} (ha : ∀ j
     ring
   have hd : rootDiagUnit Tag.E6 a = rootTorusSL2 Tag.E6 L γ₁ (a j0 ^ ε) *
       rootTorusSL2 Tag.E6 L γ₂ (a j0 ^ (2 * ε)) := by
-    rw [a2ci_rootTorusSL2_eq hγ₁, a2ci_rootTorusSL2_eq hγ₂, ← rootDiagUnit_mul]
+    rw [LieType.SeitzGeneration.ExcHighThree.rootTorusSL2_eq_rootDiagUnit_corootPair hγ₁, LieType.SeitzGeneration.ExcHighThree.rootTorusSL2_eq_rootDiagUnit_corootPair hγ₂, ← rootDiagUnit_mul]
     exact congrArg (rootDiagUnit Tag.E6) hsplit
   rw [hd]
   refine mul_mem (a2ci_rootTorusSL2_mem_rootSpan hγ₁ ?_ ?_ _)
@@ -362,7 +325,7 @@ theorem a2ci_exists_unitary_fixed (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -450,7 +413,7 @@ theorem a2cube_inf_rootSpan_le_rationalComponent
   have hdk : ∀ k : ZMod s, d ∈ P.S k := by
     intro k
     have h := P.iterHom_mem k.val hd0
-    rwa [ZMod.natCast_zmod_val, a2ci_iterHom_fixed hdF] at h
+    rwa [ZMod.natCast_zmod_val, Up34Exc.iterHom_eq_self_of_fixed hdF] at h
   have hfr : ∀ (j : KernelComponent (rootCharHom ta)) (ψ : SL(3, L) →* ModGL Tag.E6 L)
       (σ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ), IsSLFrame ψ σ →
       componentRoots (rootCharHom ta) j = frameRoots σ →

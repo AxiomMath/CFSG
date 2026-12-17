@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7VanishPair
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -71,18 +72,6 @@ theorem eq_vec (x : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K) :
   · have hi : i = i₀ := Fin.ext (by have := i.isLt; simp only; omega)
     rw [hi]; rfl
   · fin_cases j <;> rfl
-
-omit [Finite K] [CharP K 2] in
-theorem binary_eq_zero (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {s t : K}
-    (h : s ^ 2 + b * s * t + c * t ^ 2 = 0) : s = 0 ∧ t = 0 := by
-  by_cases ht : t = 0
-  · subst ht
-    simp at h
-    exact ⟨h, rfl⟩
-  · exfalso
-    apply hirr (s / t)
-    field_simp
-    linear_combination h
 
 variable (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
 include hirr

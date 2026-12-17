@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVIEquiv
 public import CFSG.RankThree.GF2n.Stroth80.Sec12NatDualInv
 import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVICoord
 public import CFSG.RankThree.GF2n.Stroth80.SectionActRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -125,19 +126,7 @@ private theorem LinSetup.sections_bounds {M Q Z B : Subgroup G} {n : ℕ} {V₁ 
     (h : LinSetup M Q Z B n V₁ V₂) :
     Z ≤ V₁ ∧ V₁ ≤ Q ∧ Z ≤ V₂ ∧ V₂ ≤ Q ∧ Nat.card V₁ = Nat.card V₂ := by
   obtain ⟨K, _, _, -, φ, -, -, hZV₁, hV₁Q, hZV₂, hV₂Q, -, -, -, -, ⟨x, -, hxV⟩, -⟩ := h
-  exact ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, by rw [← hxV, card_conjSubgroup]⟩
-
-private theorem charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {k : ℕ}
-    (h : Nat.card K = 2 ^ k) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K (ringChar K)
-  have hd : ringChar K ∣ 2 ^ k := by
-    rw [← h, Nat.card_eq_fintype_card, hm]
-    exact dvd_pow_self _ m.ne_zero
-  have hp2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd)
-  rw [← hp2]
-  exact ringChar.charP K
+  exact ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, by rw [← hxV, Stroth80.natCard_conjSubgroup]⟩
 
 theorem exists_linCoord [Finite G] {M Q Z B : Subgroup G} {n : ℕ}
     {V₁ V₂ : Subgroup G} (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n) :
@@ -197,14 +186,14 @@ theorem linSwapStatement_holds : LinSwapStatement := by
     obtain ⟨h1, h2⟩ := (C.preserves_iff_forall_mem _).mp hP
     have e1 := (map_le_iff_conjSubgroup_le _ hW₁ hW₁ hQt hTπ hZV₁ hV₁Q).mp h1
     have e2 := (map_le_iff_conjSubgroup_le _ hW₂ hW₂ hQt hTπ hZV₂ hV₂Q).mp h2
-    exact ⟨Subgroup.eq_of_le_of_card_ge e1 (by rw [card_conjSubgroup]),
-      Subgroup.eq_of_le_of_card_ge e2 (by rw [card_conjSubgroup])⟩
+    exact ⟨Subgroup.eq_of_le_of_card_ge e1 (by rw [Stroth80.natCard_conjSubgroup]),
+      Subgroup.eq_of_le_of_card_ge e2 (by rw [Stroth80.natCard_conjSubgroup])⟩
   · right
     obtain ⟨h1, h2⟩ := (C.swaps_iff_forall_mem _).mp hSw
     have e1 := (map_le_iff_conjSubgroup_le _ hW₁ hW₂ hQt hTπ hZV₂ hV₁Q).mp h1
     have e2 := (map_le_iff_conjSubgroup_le _ hW₂ hW₁ hQt hTπ hZV₁ hV₂Q).mp h2
-    exact ⟨Subgroup.eq_of_le_of_card_ge e1 (by rw [card_conjSubgroup, hcard]),
-      Subgroup.eq_of_le_of_card_ge e2 (by rw [card_conjSubgroup, hcard.symm])⟩
+    exact ⟨Subgroup.eq_of_le_of_card_ge e1 (by rw [Stroth80.natCard_conjSubgroup, hcard]),
+      Subgroup.eq_of_le_of_card_ge e2 (by rw [Stroth80.natCard_conjSubgroup, hcard.symm])⟩
 
 theorem linNonswapStatement_holds : LinNonswapStatement := by
   intro G _ _ M Q Z B n V₁ V₂ hc hS hn t ht htt hconj
@@ -242,7 +231,7 @@ theorem linNonswapStatement_holds : LinNonswapStatement := by
     have h2 : φ (Subgroup.inclusion hSH g) = φ ⟨t, ht⟩ := hg
     rw [map_mul, map_inv, h2, mul_inv_cancel]
   have h2 : t * (g : G)⁻¹ ∈ Q := (hφker _).mp h1
-  have hQL : Q ≤ Lgen M (LB M Q B) := le_sup_left.trans (le_Lgen_self M (LB M Q B))
+  have hQL : Q ≤ Lgen M (LB M Q B) := le_sup_left.trans (le_Lgen_aux M (LB M Q B))
   have h3 : t = (t * (g : G)⁻¹) * g := by group
   rw [h3]
   exact (Lgen M (LB M Q B)).mul_mem (hQL h2) g.2
@@ -269,7 +258,7 @@ theorem linRankBoundStatement_holds : LinRankBoundStatement := by
   intro G _ _ M Q Z B n V₁ V₂ hc hS a haL haQ haaQ
   obtain ⟨K, _, _, hcard, φ, -, hker, hZV₁, -, hZV₂, -, -, -, hs₁, hs₂, -, -⟩ := hS
   obtain ⟨_, _, hZ2, -⟩ := hc.hyp.cp
-  have : CharP K 2 := charP_two_of_card_eq_two_pow (hcard.trans hZ2)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hcard.trans hZ2)
   set a' : ↥(Lgen M (LB M Q B)) := ⟨a, haL⟩
   have hφ1 : φ a' ≠ 1 := by
     intro h
@@ -302,14 +291,14 @@ theorem linRankBoundStatement_holds : LinRankBoundStatement := by
     have h2 := Submodule.finrank_mono h1
     have h3 := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (A - 1))
     rw [Module.finrank_fin_fun] at h3
-    show 2 * Module.finrank K (LinearMap.range (Matrix.mulVecLin (A - 1))) ≤ n
+    rw [← Matrix.finrank_range_mulVecLin]
     omega
   have hrk_pos : 1 ≤ (A - 1).rank := by
     by_contra hlt
     have h0 : (A - 1).rank = 0 := by omega
     apply hA1
     have h1 : LinearMap.range (Matrix.mulVecLin (A - 1)) = ⊥ :=
-      Submodule.finrank_eq_zero.mp h0
+      Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; exact h0)
     have h2 : ∀ v, (A - 1) *ᵥ v = 0 := by
       intro v
       have h3 : (Matrix.mulVecLin (A - 1)) v ∈ LinearMap.range (Matrix.mulVecLin (A - 1)) :=

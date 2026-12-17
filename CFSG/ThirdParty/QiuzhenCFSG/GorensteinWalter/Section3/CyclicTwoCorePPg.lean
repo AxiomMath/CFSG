@@ -317,7 +317,7 @@ public theorem firstCase_P_le_centralizer_V1
   classical
   let P : Subgroup G := qCoreOf od.d.bg.U od.p
   have hPleU : P ≤ od.d.bg.U :=
-    (fstar_qCoreOf_le_fittingSubgroupOf od.d.bg.U od.p od.p_prime).trans
+    (qCoreOf_le_fittingSubgroupOf od.d.bg.U od.p od.p_prime).trans
       (fittingSubgroupOf_le (G := G) od.d.bg.U)
   have hPleCt1 : P ≤ Subgroup.centralizer ({od.d.bg.t1} : Set G) := by
     intro x hx

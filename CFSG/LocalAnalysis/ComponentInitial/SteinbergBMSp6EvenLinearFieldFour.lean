@@ -73,7 +73,7 @@ theorem id_ker_facts :
     (MonoidHom.id (projectiveSL 3 k)).ker ≤ center (projectiveSL 3 k) ∧
       CFSG.IsElementaryAbelian 2 (MonoidHom.id (projectiveSL 3 k)).ker := by
   have h1 : ∀ x ∈ (MonoidHom.id (projectiveSL 3 k)).ker, x = 1 := fun x hx => hx
-  refine ⟨fun x hx => ?_, isElementaryAbelian_of_sq_eq_one fun x hx => ?_⟩
+  refine ⟨fun x hx => ?_, GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one fun x hx => ?_⟩
   · rw [h1 x hx]
     exact one_mem _
   · rw [h1 x hx, one_pow]
@@ -148,7 +148,7 @@ theorem exists_conj_projRad_le {E : Subgroup (projectiveSL 3 k)} (hE2 : ∀ x �
     change (MulAut.conj g⁻¹) x ∈ projUnip k
     rw [MulAut.conj_apply, inv_inv]
     exact h
-  have hE'el : CFSG.IsElementaryAbelian 2 E' := isElementaryAbelian_of_sq_eq_one (by
+  have hE'el : CFSG.IsElementaryAbelian 2 E' := GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one (by
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow, hE2 x hx, map_one])
   have hk16 : ∀ i : Fin 2, Nat.card (projRad k i) = 16 := fun i => by

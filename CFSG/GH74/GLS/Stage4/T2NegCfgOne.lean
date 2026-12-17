@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2FourBuild
 public import CFSG.GH74.GLS.Stage4.T2NegDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -173,8 +177,8 @@ theorem ch6NegCfg_of_rem {G : Type} [Group G] [Finite G] {Gs : Type} [Group Gs] 
   have hodd₂ : Odd (Nat.card F₂) := by rw [hSet.card₂]; exact hSet.odd₂
   have h3₁ : 3 < Nat.card F₁ := by rw [hSet.card₁]; omega
   have h3₂ : 3 < Nat.card F₂ := by rw [hSet.card₂]; omega
-  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card hodd₁
-  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card hodd₂
+  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card' hodd₁
+  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card' hodd₂
   have hq1 : (q : ℤ) ≡ 1 [ZMOD 4] := by unfold Int.ModEq; omega
   have hd : ((q + 1 : ℕ) : ℤ) = q + 1 := by push_cast; ring
   obtain ⟨e₁, g₁, hns₁, hact₁⟩ := hRem.diag₁
@@ -193,7 +197,7 @@ theorem ch6NegCfg_of_rem {G : Type} [Group G] [Finite G] {Gs : Type} [Group Gs] 
   have hHd₁t : ∀ x ∈ Hd₁, x * t = t * x := fun x hx => (hiff₁ x (hHd₁K hx)).1 hx
   have hHd₂t : ∀ x ∈ Hd₂, x * t = t * x := fun x hx => (hiff₂ x (hHd₂K hx)).1 hx
   have hAc : ∀ x ∈ Hd₁ ⊔ Hd₂, ∀ y ∈ Hd₁ ⊔ Hd₂, x * y = y * x :=
-    t2B_sup_comm hHd₁c hHd₂c hHd₁₂
+    comm_sup_of hHd₁c hHd₂c hHd₁₂
   have hAt : ∀ x ∈ Hd₁ ⊔ Hd₂, x * t = t * x := by
     have : Hd₁ ⊔ Hd₂ ≤ centralizer ({t} : Set G) :=
       sup_le (fun x hx => Subgroup.mem_centralizer_singleton_iff.2 (hHd₁t x hx))
@@ -210,7 +214,7 @@ theorem ch6NegCfg_of_rem {G : Type} [Group G] [Finite G] {Gs : Type} [Group Gs] 
     have hxt : Commute x t := hAt x hx
     exact (hxt.zpow_right n).eq
   set H : Subgroup G := (Hd₁ ⊔ Hd₂) ⊔ Subgroup.zpowers t with hHdef
-  have hHc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x := t2B_sup_comm hAc hZc hAZ
+  have hHc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x := comm_sup_of hAc hZc hAZ
   have htH : t ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hHd₁H : Hd₁ ≤ H := le_sup_left.trans le_sup_left
   have hHd₂H : Hd₂ ≤ H := le_sup_right.trans le_sup_left
@@ -218,9 +222,9 @@ theorem ch6NegCfg_of_rem {G : Type} [Group G] [Finite G] {Gs : Type} [Group Gs] 
     hHd₁H ((hiff₁ z hSet.z_mem₁).2 hRem.comm_z.symm)
   have hform : ∀ x ∈ H, ∃ h₁ ∈ Hd₁, ∃ h₂ ∈ Hd₂, x = h₁ * h₂ ∨ x = h₁ * h₂ * t := by
     intro x hx
-    obtain ⟨p, hp, s, hs, rfl⟩ := (mem_sup_iff_of_comm hAZ x).1 hx
-    obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := (mem_sup_iff_of_comm hHd₁₂ p).1 hp
-    rcases t2C_zpowers_cases htt hs with rfl | rfl
+    obtain ⟨p, hp, s, hs, rfl⟩ := (mem_sup_iff_of_comm' hAZ x).1 hx
+    obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := (mem_sup_iff_of_comm' hHd₁₂ p).1 hp
+    rcases zpowers_cases htt hs with rfl | rfl
     · exact ⟨h₁, hh₁, h₂, hh₂, Or.inl (mul_one _)⟩
     · exact ⟨h₁, hh₁, h₂, hh₂, Or.inr rfl⟩
   have hHK₁ : H ⊓ K₁ = Hd₁ :=

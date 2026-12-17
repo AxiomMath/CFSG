@@ -63,14 +63,6 @@ theorem pRank_le_of_card_le {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] {k : �
   rw [hcard] at this
   exact (Nat.pow_le_pow_iff_right hp).1 this
 
-theorem le_pRank_of_card {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H] (E : Subgroup H)
-    (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 theorem pRank_two_eq_two_of [Finite G] (D : Subgroup G) {x y : G} (hx : x ∈ D) (hy : y ∈ D)
     (hx2 : orderOf x = 2) (hy2 : orderOf y = 2) (hxy : x * y = y * x) (hne : x ≠ y)
     (hG : ∀ A : Subgroup G, IsElementaryAbelian 2 A → Nat.card A ≤ 2 ^ 2) :
@@ -84,6 +76,26 @@ theorem pRank_two_eq_two_of [Finite G] (D : Subgroup G) {x y : G} (hx : x ∈ D)
         (x := (⟨x, hx⟩ : D)) (y := ⟨y, hy⟩) (by rw [Subgroup.orderOf_mk]; exact hx2)
         (by rw [Subgroup.orderOf_mk]; exact hy2) (Subtype.ext hxy)
         (fun h => hne (congrArg Subtype.val h))
-    exact le_pRank_of_card one_lt_two V hV (by rw [hVcard]; norm_num)
+    exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two V hV (by rw [hVcard]; norm_num)
 
 end CFSG.LieType.SteinbergBR
+
+end
+
+namespace CFSG.GH74.GLS.EvenCore
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH74.Generic.BProg.one_le_pRank_of_mem_order_two {H : Subgroup G} {y : G} (hy : y ∈ H) (hy2 : orderOf y = 2) :
+    1 ≤ pRank 2 ↥H := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let g : ↥H := ⟨y, hy⟩
+  have hg : orderOf g = 2 := by rw [Subgroup.orderOf_mk]; exact hy2
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two (zpowers g)
+    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 (zpowers g)).2
+      (CFSG.ProperTwoGeneratedCore.involution_zpowers_elementary g hg))
+    (k := 1) (by rw [Nat.card_zpowers, hg, pow_one])
+
+end CFSG.GH74.GLS.EvenCore

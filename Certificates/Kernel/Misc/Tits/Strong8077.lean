@@ -22,6 +22,7 @@ public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Certificate8071Base
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.Strong8077Base
 
 public section
 

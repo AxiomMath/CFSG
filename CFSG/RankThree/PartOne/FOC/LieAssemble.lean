@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.FOC.Assemble
 public import CFSG.RankThree.PartOne.FOC.Cases
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -17,7 +18,7 @@ theorem fieldInnerLie_of_nondef {t : StatedLieTag} {ℓ : ℕ} (hdefI : DefInner
   intro T _ _ n f p hp hp5 hs hnab hadm hmodel
   by_cases hpℓ : p = ℓ
   · subst hpℓ
-    exact fieldInnerT_of_comp (center_eq_bot_of_nonab hs hnab)
+    exact fieldInnerT_of_comp (center_eq_bot_of_simple' hs hnab)
       (hdefI T t n f p hp hp5 hadm hs hmodel) (hdefO T t n f p hp hp5 hadm hs hmodel)
   · exact hnd T n f p hp hp5 hpℓ hs hnab hadm hmodel
 

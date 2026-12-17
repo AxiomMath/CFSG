@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Three
+import Certificates.Kernel.L34Outer.Glue
 
 public section
 
@@ -70,7 +71,7 @@ theorem kFactSylowThreeAbelian_l34 {X : Type} [Group X] [Finite X] {K : Subgroup
     rw [← hEq]
     exact hE
   · exfalso
-    have facts := l34_outer_check
+    have facts := CertificateChecks.KernelL34Outer.outerFacts_l34
     have hf : (Nat.card CFSG.ComponentClassification.PSL3Four.R).factorization 3 = 3 := by
       rw [CFSG.ComponentClassification.PSL3Four.card_R]
       exact factorization_eq_of_pow_dvd Nat.prime_three (k := 3) (by norm_num) (by norm_num)

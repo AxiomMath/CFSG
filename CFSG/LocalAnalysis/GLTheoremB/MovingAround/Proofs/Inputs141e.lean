@@ -13,6 +13,15 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimple
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallF4Two
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallB2Root
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -27,56 +36,22 @@ section OddOrder
 
 variable {G : Type} [Group G]
 
-theorem mem_of_pow_mem_of_coprime {H : Subgroup G} {y : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : y ^ a ∈ H) (hb : y ^ b ∈ H) : y ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have hy : y = (y ^ a) ^ (Nat.gcdA a b) * (y ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast y a, ← zpow_natCast y b, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [hy]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
-
-theorem mul_pow_mem_of_mem_normalizer {N : Subgroup G} {t n : G}
-    (ht : t ∈ Subgroup.normalizer (N : Set G)) (hn : n ∈ N) (m : ℕ) :
-    (t ^ m)⁻¹ * (t * n) ^ m ∈ N := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hconj : ∀ x ∈ N, t ^ (m + 1) * x * (t ^ (m + 1))⁻¹ ∈ N := fun x hx =>
-      (Subgroup.mem_normalizer_iff.1 (pow_mem ht (m + 1)) x).1 hx
-    have e : (t ^ (m + 1))⁻¹ * (t * n) ^ (m + 1) =
-        ((t⁻¹ * ((t ^ m)⁻¹ * (t * n) ^ m) * t) * n) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    refine mul_mem ?_ hn
-    have h1 := (Subgroup.mem_normalizer_iff.1 (inv_mem ht) _).1 ih
-    simpa using h1
-
 theorem mem_of_two_of_mul {N : Subgroup G} {t n : G} (ht : t ∈ Subgroup.normalizer (N : Set G))
     {m : ℕ} (htm : t ^ m = 1) (hm : Odd m) (hn : n ∈ N)
     (h2 : IsPGroup 2 ↥(Subgroup.zpowers (t * n))) : t * n ∈ N := by
   obtain ⟨e, he⟩ := exists_pow_eq_one_of_isPGroup h2
   have h1 : (t * n) ^ m ∈ N := by
-    have := mul_pow_mem_of_mem_normalizer ht hn m
+    have := inv_pow_mul_pow_mem ht hn m
     rwa [htm, inv_one, one_mul] at this
   have h2' : (t * n) ^ (2 ^ e) ∈ N := by rw [he]; exact one_mem _
   have hcop : Nat.Coprime (2 ^ e) m := Nat.Coprime.pow_left e (Nat.coprime_two_left.2 hm)
-  exact mem_of_pow_mem_of_coprime hcop h2' h1
+  exact mem_of_pow_mem_of_coprime_GB1 hcop h2' h1
 
 
 
 end OddOrder
 
 section GoodFixedConj
-
-theorem goodFixed_of_conj_eq {S : Type} [Group S] {α δ ψ : MulAut S} (h : ψ * α * ψ⁻¹ = δ)
-    (hδ : GoodFixed ↥(fixSubgroup δ)) : GoodFixed ↥(fixSubgroup α) := by
-  have hc : MulAut.congr ψ α = δ := by
-    rw [← h]
-    exact MulEquiv.ext fun _ => rfl
-  rw [← hc, Inputs141c.fixSubgroup_congr] at hδ
-  exact goodFixed_of_mulEquiv ((fixSubgroup α).equivMapOfInjective ψ.toMonoidHom ψ.injective) hδ
 
 theorem goodFixed_of_congr {S G : Type} [Group S] [Group G] (e : S ≃* G) {β : MulAut S}
     (h : GoodFixed ↥(fixSubgroup (MulAut.congr e β))) : GoodFixed ↥(fixSubgroup β) := by
@@ -175,7 +150,7 @@ theorem goodFixed_entrywiseAdjointAut_two (τ : Tag) {K : Type} [Field K] [Finit
     have hB : (QuotientGroup.mk x : ↥(entrywiseFixedGroup τ σ) ⧸ N) ^ (Nat.card K - 1) = 1 := by
       rw [hqx, ← QuotientGroup.mk_pow, ht1, QuotientGroup.mk_one]
     have hcop : Nat.Coprime (2 ^ m) (Nat.card K - 1) :=
-      Nat.Coprime.pow_left m (Nat.coprime_two_left.2 odd_card_sub_one)
+      Nat.Coprime.pow_left m (Nat.coprime_two_left.2 odd_card_sub_one_of_charTwo)
     have h1 := (pow_gcd_eq_one (a := (QuotientGroup.mk x : ↥(entrywiseFixedGroup τ σ) ⧸ N))).2 ⟨hA, hB⟩
     rw [hcop.gcd_eq_one, pow_one, QuotientGroup.eq_one_iff] at h1
     exact Subgroup.mem_subgroupOf.2 ((hJmem _).2 h1)
@@ -191,7 +166,7 @@ theorem goodFixed_entrywiseAdjointAut_two (τ : Tag) {K : Type} [Field K] [Finit
           P.map (QuotientGroup.mk' (J.subgroupOf (fixSubgroup (entrywiseAdjointAut .G2 σ))))⁆ =
           P.map (QuotientGroup.mk' (J.subgroupOf (fixSubgroup (entrywiseAdjointAut .G2 σ)))) := by
         rw [← Subgroup.map_commutator, hP]
-      have hbot := eq_bot_of_perfect_of_isSolvable hP0
+      have hbot := eq_bot_of_commutator_eq hP0
       rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
       exact hbot
     have h1 : Nat.card ↥P ≤ Nat.card ↥(J.subgroupOf (fixSubgroup (entrywiseAdjointAut .G2 σ))) :=
@@ -347,7 +322,7 @@ theorem goodFixed_fieldActor_twE6 {d m : ℕ} (hd : 1 ≤ d) (hm : 3 ≤ m) (hmo
   rw [← hhc] at hy2
   have hyC : y ∈ J := by
     rw [← hhc]
-    exact hCψJ (mem_of_two_of_mul hhN hh1 odd_card_sub_one hc hy2)
+    exact hCψJ (mem_of_two_of_mul hhN hh1 odd_card_sub_one_of_charTwo hc hy2)
   have h1 : (g : ↥C) ∈ ⁅F, F⁆ := by
     rw [hder']
     exact Subgroup.mem_subgroupOf.2 hyC
@@ -370,7 +345,7 @@ theorem goodFixed_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Fini
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality Nat.prime_two
       (by omega : 1 ≤ 2 * f) hK'
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ 2 ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hdp : d * 3 = f := by rw [hd, mul_comm]
   have hKdp : Nat.card K = 2 ^ (2 * d * 3) := by rw [hK', mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ 2 ^ (d * 3) := fun c => by rw [hσ, hdp]
@@ -378,7 +353,7 @@ theorem goodFixed_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Fini
     fun c => by rw [coe_fixSubfieldRestrict, hT]
   have hδ := goodFixed_fieldActor_twE6 hd1 le_rfl (by decide) K hKdp κ hκ σ hσdp
     (fixSubfieldRestrict T κ) hσ₀ ε hε
-  have hβr : GoodFixed ↥(fixSubgroup (β ^ r)) := goodFixed_of_conj_eq hψ hδ
+  have hβr : GoodFixed ↥(fixSubgroup (β ^ r)) := Inputs141d.goodFixed_of_conj_eq hψ hδ
   rwa [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_pow_eq_of_pow_pow' hrs] at hβr
 
 end FieldTwE6
@@ -414,7 +389,7 @@ theorem isLThreeFour_barOf_of_mulEquiv {G H : Type} [Group G] [Group H] {J : Sub
   let eb : barOf 3 J ≃* barOf 3 R := QuotientGroup.congr _ _ e hmap
   let ez : (barOf 3 J ⧸ Subgroup.center (barOf 3 J)) ≃* (barOf 3 R ⧸ Subgroup.center (barOf 3 R)) :=
     QuotientGroup.congr _ _ eb (Subgroup.map_center_eq eb)
-  exact Lemma1245.isLThreeFour_congr ez h
+  exact HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv ez h
 
 
 @[expose] def LangInnerTwo : Prop :=
@@ -450,7 +425,7 @@ theorem structAt_of_langSetup (hres : LangInnerTwo) {τ : Tag} {K : Type} [Field
   have hRt : IsLThreeFour (barOf 3 (rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
       Subgroup.center (barOf 3 (rationalComponent S.ρ S.Γ (rootCharHom a) i))) :=
     isLThreeFour_barOf_of_mulEquiv ((J.equivMapOfInjective ι hι).trans (MulEquiv.subgroupCongr hJR)) hJt
-  have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β _ hβ
+  have hfix := GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ
   refine ⟨{J, fixSubgroup β ⊓ Subgroup.centralizer (J : Set C)}, ?_, ?_, ?_⟩
   · intro L hL L' hL' hne x hx y hy
     rcases hL with rfl | rfl <;> rcases hL' with rfl | rfl
@@ -523,7 +498,7 @@ theorem mem_rootSpan_of_two {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : ri
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   obtain ⟨N, hN, hbN⟩ := exists_odd_pow_eq_one hK2 b
   exact mem_of_two_of_mul htN
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hbN) hN hu hk2
+    (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hbN) hN hu hk2
 
 @[expose] def LangOrbitTwo : Prop :=
   ∀ (τ : Tag) (K : Type) [Field K] [Finite K], ringChar K = 2 →
@@ -589,7 +564,7 @@ theorem langInnerTwo_of_orbitTwo (hres : LangOrbitTwo) : LangInnerTwo := by
     · exact le_sup_of_le_right (le_iSup (fun O : {O // O ≠ O0} => A O.1) ⟨O, hO⟩)
   have hcomm : ∀ x ∈ A O0, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.1 (hBC hy) x hx
-  obtain ⟨k₀, hk₀, c, hcB, hkc⟩ := Input183.mem_sup_of_commute hcomm (hsplit (hU hkU))
+  obtain ⟨k₀, hk₀, c, hcB, hkc⟩ := RankThreeTheoremC.u3l42_decomp hcomm (hsplit (hU hkU))
   have hFB : ∀ y ∈ B, S.D.step y ∈ B := by
     have hle : B ≤ B.comap S.D.step :=
       iSup_le fun O x hx => Subgroup.mem_comap.2 (Subgroup.mem_iSup_of_mem O (hF O.1 x hx))
@@ -773,26 +748,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped commutatorElement
 
-theorem exists_unit_sq_ne_one_of_isAlgClosed {L : Type} [Field L] [IsAlgClosed L] :
-    ∃ u : Lˣ, u ^ 2 ≠ 1 := by
-  classical
-  obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
-  have hc0 : c ≠ 0 := fun h => hc (by simp [h])
-  refine ⟨Units.mk0 c hc0, fun h => hc ?_⟩
-  have h2 : c ^ 2 = 1 := by simpa using congrArg (fun x : Lˣ => (x : L)) h
-  have h3 : (c - 1) * (c + 1) = 0 := by linear_combination h2
-  rcases mul_eq_zero.1 h3 with h | h
-  · simp [sub_eq_zero.1 h]
-  · simp [eq_neg_of_add_eq_zero_left h]
-
-theorem odd_two_pow_sub_one {e : ℕ} (he : 0 < e) : Odd (2 ^ e - 1) := by
-  have h1 : 2 ^ e = 2 * 2 ^ (e - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h2 : 1 ≤ 2 ^ (e - 1) := Nat.one_le_two_pow
-  exact ⟨2 ^ (e - 1) - 1, by omega⟩
-
 
 theorem rootDiagUnit_pow_conj_pinnedX {τ : Tag} {L : Type} [Field L] (l : Fin τ.rank → Lˣ)
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (d : L) (n : ℕ) :
@@ -819,7 +774,7 @@ theorem exists_mem_CQ_of_twist_central [CharP L 2] (σ : L ≃+* L) {e : ℕ} (h
       a * y ^ (2 ^ m) = y ^ (2 ^ m) * a) :
     ∃ j ∈ CQ σ i, j⁻¹ * y ∈ Subgroup.centralizer (CQ σ i : Set (ModGL τ L)) := by
   classical
-  have hsL := exists_unit_sq_ne_one_of_isAlgClosed (L := L)
+  have hsL := exists_unit_sq_ne_one_alg (L := L)
   set c := frobGL σ y * y⁻¹ with hcdef
   have hcS : c ∈ unionRootSpan L χ ({i} : Set (KernelComponent χ)) :=
     mul_mem (frobGL_mem_rootSpan σ hy) (inv_mem hy)
@@ -828,7 +783,7 @@ theorem exists_mem_CQ_of_twist_central [CharP L 2] (σ : L ≃+* L) {e : ℕ} (h
   have hn := torus_normalizes_CQ (σ := σ) ht hyc hφ
   obtain ⟨l, hl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (unionTorus_le_torusGroup ht)
   have hfixchar := torus_fixed_char hl ht hyc hφ
-  have hNodd : Odd (2 ^ e - 1) := odd_two_pow_sub_one he
+  have hNodd : Odd (2 ^ e - 1) := Timmesfeld.Orders.odd_two_pow_sub_one he
   have htN : ∀ x ∈ CQ σ i, Commute x (t ^ (2 ^ e - 1)) := by
     intro x hx
     induction hx using Subgroup.closure_induction with
@@ -867,21 +822,21 @@ theorem exists_mem_CQ_of_twist_central [CharP L 2] (σ : L ≃+* L) {e : ℕ} (h
     exact pinnedX_mem_rootSpan hγ d
   have hym' : y ^ (2 ^ m) ∈ Subgroup.centralizer (CQ σ i : Set (ModGL τ L)) :=
     Subgroup.mem_centralizer_iff.2 fun a ha => hym a (hCQS ha)
-  have h1 := mul_pow_mem_of_mem_normalizer htN' hx (2 ^ m)
+  have h1 := inv_pow_mul_pow_mem htN' hx (2 ^ m)
   rw [← hyt] at h1
   have ht2 : t ^ (2 ^ m) ∈ CQ σ i ⊔ Subgroup.centralizer (CQ σ i : Set (ModGL τ L)) := by
     have e : t ^ (2 ^ m) = y ^ (2 ^ m) * ((t ^ (2 ^ m))⁻¹ * y ^ (2 ^ m))⁻¹ := by group
     rw [e]
     exact mul_mem (Subgroup.mem_sup_right hym') (Subgroup.mem_sup_left (inv_mem h1))
   have htP : t ∈ CQ σ i ⊔ Subgroup.centralizer (CQ σ i : Set (ModGL τ L)) :=
-    mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left m (Nat.coprime_two_left.2 hNodd)) ht2
+    mem_of_pow_mem_of_coprime_GB1 (Nat.Coprime.pow_left m (Nat.coprime_two_left.2 hNodd)) ht2
       (Subgroup.mem_sup_right htC)
   have hyP : y ∈ CQ σ i ⊔ Subgroup.centralizer (CQ σ i : Set (ModGL τ L)) := by
     rw [hyt]
     exact mul_mem htP (Subgroup.mem_sup_left hx)
   have hcomm : ∀ a ∈ CQ σ i, ∀ b ∈ Subgroup.centralizer (CQ σ i : Set (ModGL τ L)), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb a ha
-  obtain ⟨j, hj, w, hw, hjw⟩ := Input183.mem_sup_of_commute hcomm hyP
+  obtain ⟨j, hj, w, hw, hjw⟩ := RankThreeTheoremC.u3l42_decomp hcomm hyP
   refine ⟨j, hj, ?_⟩
   rw [hjw, inv_mul_cancel_left]
   exact hw
@@ -949,15 +904,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 open scoped commutatorElement
 
-theorem not_isSolvable_of_isQuasisimple' {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hq.1
-  have : Nontrivial Q := by
-    have := hq.2.1.toNontrivial
-    exact (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-  exact Group.IsPerfect.not_isSolvable Q hs
-
 
 theorem langOrbitTwo_inner {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : ringChar K = 2) {p₀ : ℕ}
     (S : LangSetup τ (AlgebraicClosure K) p₀) {a : Fin τ.rank → (AlgebraicClosure K)ˣ}
@@ -1002,7 +948,7 @@ theorem langOrbitTwo_inner {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : rin
       rootSpan τ (AlgebraicClosure K) (componentRoots (rootCharHom a) i) := by
     unfold unionRootSpan
     rw [unionRoots_singleton]
-  have hsL := exists_unit_sq_ne_one_of_isAlgClosed (L := AlgebraicClosure K)
+  have hsL := exists_unit_sq_ne_one_alg (L := AlgebraicClosure K)
   have hgA : g ∈ P.A := hPA ▸ hg
   have hgZ : S.D.step g * g⁻¹ ∈ P.Z := by
     have hw : g⁻¹ * S.D.step g ∈ P.Z := hPZ ▸ hgF
@@ -1216,7 +1162,7 @@ theorem langOrbitTwo_inner {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : rin
         have hsolvR : Group.IsSolvable ↥R :=
           Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hRν)
             (Subgroup.inclusion_injective hRν)
-        exact not_isSolvable_of_isQuasisimple' hq hsolvR
+        exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq hsolvR
       · have hbig : ∃ α ∈ componentRoots (rootCharHom a) i, ∃ δ ∈ componentRoots (rootCharHom a) i,
             δ ≠ α ∧ δ ≠ -α := by
           push Not at hrank

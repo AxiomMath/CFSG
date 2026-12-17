@@ -29,11 +29,6 @@ theorem exists_bruhat_decomp (g : ↥(adjointGroup .E7 (ZMod 2))) :
   exact ⟨⟨b, posUnipotent_le_adjointGroup_E7 hb⟩, ⟨b', posUnipotent_le_adjointGroup_E7 hb'⟩, w,
     hb, hb', Subtype.ext hbb.symm⟩
 
-private theorem e7Rep56_mul_apply (g h : ↥(adjointGroup .E7 (ZMod 2)))
-    (v : Fin e7Data.d →₀ ZMod 2) :
-    e7Rep56 (ZMod 2) (g * h) v = e7Rep56 (ZMod 2) g (e7Rep56 (ZMod 2) h v) := by
-  rw [map_mul, mul_apply_eq_comp]
-
 private theorem exists_e7Rep56_nWC_e7Y56 (w : WeylGroup .E7) :
     ∃ b : Fin e7Data.d, e7Rep56 (ZMod 2) (nWC .E7 (ZMod 2) w) e7Y56 = Finsupp.single b 1 :=
   e7Rep56_nWC_single (K := ZMod 2) w ⟨0, by decide⟩
@@ -52,8 +47,8 @@ theorem pair_normal_form_weights {w w' : Fin e7Data.d →₀ ZMod 2}
       _ = g₁ * (u * nWC .E7 (ZMod 2) v * u') := by rw [huv]
       _ = g₁ * u * (nWC .E7 (ZMod 2) v * u') := by group
   refine ⟨g₁ * u, b, ?_, ?_⟩
-  · rw [e7Rep56_mul_apply, e7Rep56_posUnipotent_e7Y56 u hu]
-  · rw [h2, e7Rep56_mul_apply (g₁ * u), e7Rep56_mul_apply (nWC .E7 (ZMod 2) v) u',
+  · rw [F.rep_mul_apply, e7Rep56_posUnipotent_e7Y56 u hu]
+  · rw [h2, F.rep_mul_apply (g₁ * u), F.rep_mul_apply (nWC .E7 (ZMod 2) v) u',
       e7Rep56_posUnipotent_e7Y56 u' hu', hb]
 
 theorem exists_posUnipotent_basis {w : Fin e7Data.d →₀ ZMod 2}
@@ -65,7 +60,7 @@ theorem exists_posUnipotent_basis {w : Fin e7Data.d →₀ ZMod 2}
   obtain ⟨u, u', v, hu, hu', huv⟩ := exists_bruhat_decomp g₁
   obtain ⟨b, hb⟩ := exists_e7Rep56_nWC_e7Y56 v
   refine ⟨u, hu, b, ?_⟩
-  rw [huv, e7Rep56_mul_apply, e7Rep56_mul_apply, e7Rep56_posUnipotent_e7Y56 u' hu', hb]
+  rw [huv, F.rep_mul_apply, F.rep_mul_apply, e7Rep56_posUnipotent_e7Y56 u' hu', hb]
 
 private theorem commute_pinnedX_highRoot_E7 {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     (hβp : 0 < height β) (a b : ZMod 2) :
@@ -105,19 +100,6 @@ theorem commute_posUnipotent_xtheta (u : ↥(adjointGroup .E7 (ZMod 2)))
       pinnedElt .E7 (highRoot .E7) (1 : ZMod 2) * u :=
   Subtype.ext (commute_posUnipotent_pinnedX_highRoot hu 1).eq
 
-theorem nWC_mul_xtheta_mul_inv (w : WeylGroup .E7) :
-    nWC .E7 (ZMod 2) w * pinnedElt .E7 (highRoot .E7) (1 : ZMod 2) * (nWC .E7 (ZMod 2) w)⁻¹ =
-      pinnedElt .E7 (w • highRoot .E7) (1 : ZMod 2) := by
-  obtain ⟨ε, hε, h⟩ :=
-    exists_canonicalRep_mul_pinnedX_mul_inv (ZMod 2) w (isRoot_highRoot .E7)
-  have hε1 : ε = 1 := by
-    have key : ∀ e : ZMod 2, e * e = 1 → e = 1 := by decide
-    exact key ε hε
-  refine Subtype.ext ?_
-  have h1 := h 1
-  rw [hε1, one_mul] at h1
-  exact h1
-
 private theorem conj_eq_conj_of_commute {G : Type*} [Group G] {g u x : G} (hc : u * x = x * u) :
     g * x * g⁻¹ = g * u * x * (g * u)⁻¹ := by
   have h : u * x * u⁻¹ = x := by rw [hc, mul_inv_cancel_right]
@@ -148,7 +130,7 @@ theorem pair_normal_form_involutions {r r' : ↥(adjointGroup .E7 (ZMod 2))}
     exact conj_eq_conj_of_commute (commute_posUnipotent_xtheta u hu)
   · rw [← hg₂]
     exact conj_eq_conj_of_bruhat huv (commute_posUnipotent_xtheta u' hu')
-      (nWC_mul_xtheta_mul_inv v)
+      (F.nWC_mul_xtheta_mul_inv v)
 
 theorem pair_normal_form_weight_involution {w : Fin e7Data.d →₀ ZMod 2}
     {r : ↥(adjointGroup .E7 (ZMod 2))}
@@ -160,9 +142,9 @@ theorem pair_normal_form_weight_involution {w : Fin e7Data.d →₀ ZMod 2}
   obtain ⟨g₂, hg₂⟩ := isConj_iff.1 hr
   obtain ⟨u, u', v, hu, hu', huv⟩ := exists_bruhat_decomp (g₁⁻¹ * g₂)
   refine ⟨g₁ * u, v • highRoot .E7, IsRoot.smul (isRoot_highRoot .E7) v, ?_, ?_⟩
-  · rw [e7Rep56_mul_apply, e7Rep56_posUnipotent_e7Y56 u hu]
+  · rw [F.rep_mul_apply, e7Rep56_posUnipotent_e7Y56 u hu]
   · rw [← hg₂]
     exact conj_eq_conj_of_bruhat huv (commute_posUnipotent_xtheta u' hu')
-      (nWC_mul_xtheta_mul_inv v)
+      (F.nWC_mul_xtheta_mul_inv v)
 
 end CFSG.GF2Type.SmithTypeE.E8

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,15 +24,6 @@ theorem coe_probeG {G : Type*} [Group G] (P : Subgroup G) (y j : ↥P) (p : List
   | cons e p ih =>
     simp only [probeG, List.map_cons, List.prod_cons, Subgroup.coe_mul, Subgroup.coe_pow] at ih ⊢
     rw [ih]
-
-theorem closure_pair_subtype_eq_top {G : Type*} [Group G] {K : Subgroup G} {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (h : closure ({a, b} : Set G) = K) :
-    closure ({⟨a, ha⟩, ⟨b, hb⟩} : Set ↥K) = ⊤ := by
-  subst h
-  have := Subgroup.closure_closure_coe_preimage (k := ({a, b} : Set G))
-  convert this using 2
-  ext x
-  simp [Subtype.ext_iff]
 
 theorem mem_of_orderOf_eleven {G : Type*} [Group G] {E : Subgroup G} [E.Normal]
     (hi : E.index = 2) {t : G} (ht : orderOf t = 11) : t ∈ E := by

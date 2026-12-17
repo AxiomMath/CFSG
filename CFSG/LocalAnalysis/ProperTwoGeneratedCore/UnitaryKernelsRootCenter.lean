@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitaryTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -11,31 +12,6 @@ open CFSG.ShultStronglyClosedTI.UnitaryRootAutomorphism
 open CFSG.ProperTwoGeneratedCore.RootCenter
 
 universe u
-
-theorem isSolvable_dihedralGroup (n : ℕ) [NeZero n] : Group.IsSolvable (DihedralGroup n) := by
-  classical
-  let R : Subgroup (DihedralGroup n) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup n)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = n := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup n ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-    exact (Nat.eq_of_mul_eq_mul_right hn h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup n ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup n ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 variable {X : Type*} [Group X]
 

@@ -47,21 +47,21 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofE81
 public import CFSG.RankThree.PartTwo.Sec6.Item611ResProof
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.Sporadic.HeldB.Common
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Recognition.McLASThreeCount
-public import Certificates.Certificate7233Base
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec4.Statements423
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -129,7 +129,7 @@ theorem Res611Res7.exists_elemAbelian_le_sec11K {G : Type} [Group G] [Finite G]
   have h1 : m ≤ CFSG.pRank 3 (projSL 2 (GH74.GLS.IVK.fixedField σ)) :=
     le_pRank_projSL_two_of_card hp hσcard
   obtain ⟨e1⟩ := Sec11.nonempty_sec11K_quotient_mulEquiv hdN hd3 hQ hZ
-  obtain ⟨e2⟩ := Sec11.fieldCent_nonempty_eqLocus_congr ψ α
+  obtain ⟨e2⟩ := nonempty_eqLocus_congr ψ α
   have h2 := CFSG.RankThree.Coprime.pRank_eq_of_mulEquiv
     (e1.trans (e2.trans (e.trans (Sec4.projSLEquivPSL _).symm))) 3
   have h3 := (CFSG.RankThree.theta_quotient_core_and_ranks (G := ↥(Sec11.sec11K L d))).2.2.1.1
@@ -200,9 +200,9 @@ theorem item611FieldL2SK_holds (h45 : Sec4.Item4_5) : Item611FieldL2SK := by
       hSK.trans (normalizer_le_normalizer_theta K)
     have hN3 : ¬ 3 ∣ Nat.card N :=
       not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hS2 hSθ
-        (theta_solvable_and_not_dvd K).2
+        (Item422Proof.inSubgroup_theta_solvable_coprime K).2
     have hF₀N : F₀ ≤ Subgroup.normalizer (N : Set G) := by
-      apply le_normalizer_sup_of_conj
+      apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro f hf s hs
         have h1 : f * s * f⁻¹ * s⁻¹ ∈ θK := by
           have h2 : ⁅f, s⁆ ∈ ⁅K, S⁆ := Subgroup.commutator_mem_commutator (hF₀K hf) hs
@@ -218,7 +218,7 @@ theorem item611FieldL2SK_holds (h45 : Sec4.Item4_5) : Item611FieldL2SK := by
       exact Subgroup.inf_normalizer_le_normalizer_sup S θK
         ⟨hES hcE, normalizer_le_normalizer_theta K (hcN (Subgroup.mem_zpowers c))⟩
     have hBN : B ≤ Subgroup.normalizer (N : Set G) := sup_le hF₀N hcNN
-    have hB3 : IsPGroup 3 B := Sec5.isPGroup_of_isElemAbelian hBe
+    have hB3 : IsPGroup 3 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBe
     obtain ⟨R, hBR⟩ :=
       CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
         3 Nat.prime_three B N hB3 hN3 hBN 2 Nat.prime_two

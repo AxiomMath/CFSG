@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Spor.PK.ChainSim
 public import CFSG.Certificates.Kernel.Spor.PK.PermOf
 public import CFSG.Monster.B.Mathieu.CertText5
 public import Certificates.Data.Kernel.Spor.MCount
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -123,14 +126,6 @@ variable (n w m ky r : Nat) (Rs : List (Nat × Nat))
 
 end Step
 
-private theorem nIf_eq' (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem shl_one (e : Nat) : Nat.shiftLeft 1 e = 2 ^ e := by
-  change 1 <<< e = 2 ^ e
-  exact Nat.one_shiftLeft e
-
 private theorem split_head (c : Nat → Nat) (L e : Nat) (b : Nat) (hb : b = c 0) :
     b * 2 ^ e + ((List.range L).map fun j => c (j + 1) * 2 ^ (e + 40 + 40 * j)).sum =
       ((List.range (L + 1)).map fun j => c j * 2 ^ (e + 40 * j)).sum := by
@@ -150,7 +145,7 @@ theorem memsZ_eq (n w m : Nat) (g : Nat → Nat) :
         Nat.add (nIf(allFrom (fun i => Nat.beq (g i) (pg w m R i)) n (nat_lit 0),
           Nat.shiftLeft (nat_lit 1) e, nat_lit 0)) (memsZ n w m g Rs (Nat.add e (nat_lit 40))) :=
       rfl
-    rw [hc, memsZ_eq n w m g Rs, nIf_eq', shl_one, List.length_cons]
+    rw [hc, memsZ_eq n w m g Rs, CFSG.nIf_eq, shl_one, List.length_cons]
     refine Eq.trans ?_ (split_head (fun j => if allFrom (fun i => Nat.beq (g i)
       (pg w m (rAt ((R, Ri) :: Rs) j).1 i)) n 0 = true then 1 else 0) Rs.length e
       (if allFrom (fun i => Nat.beq (g i) (pg w m R i)) n 0 = true then 1 else 0) rfl)
@@ -168,7 +163,7 @@ theorem partsZ_eq (n w m ky r : Nat) (g : Nat → Nat) :
     have hc : partsZ n w m ky r g ((R, Ri) :: Rs) e =
         Nat.add (nIf(partZ n w m ky r R Ri g, Nat.shiftLeft (nat_lit 1) e, nat_lit 0))
           (partsZ n w m ky r g Rs (Nat.add e (nat_lit 40))) := rfl
-    rw [hc, partsZ_eq n w m ky r g Rs, nIf_eq', shl_one, List.length_cons]
+    rw [hc, partsZ_eq n w m ky r g Rs, CFSG.nIf_eq, shl_one, List.length_cons]
     refine Eq.trans ?_ (split_head (fun j => if partZ n w m ky r (rAt ((R, Ri) :: Rs) j).1
       (rAt ((R, Ri) :: Rs) j).2 g = true then 1 else 0) Rs.length e
       (if partZ n w m ky r R Ri g = true then 1 else 0) rfl)
@@ -265,7 +260,7 @@ private theorem mc_recBS_ok {n w : Nat} {F : Nat → Nat → Nat} {s : BS} (hn16
     · rename_i hx
       have := List.idxOf_lt_length_iff.mpr hx
       omega
-    · rw [mask_eq]
+    · rw [Raw.Orb.mask_eq']
       have := Nat.two_pow_pos w
       omega
   · intro k _

@@ -39,6 +39,10 @@ public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Short
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -66,9 +70,9 @@ theorem twoLift_g2YGroup_inf
     {α γ α' γ' : K} (h : α ≠ α' ∨ γ ≠ γ') :
     twoLift ψ (g2YGroup K α γ) ⊓ twoLift ψ (g2YGroup K α' γ') = ⊥ := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   refine eq_bot_iff.2 fun x hx => ?_
   obtain ⟨hx₁, hx₂⟩ := mem_inf.1 hx
   obtain ⟨hxA, hx2, y, hy, hyU⟩ := (mem_twoLift hψ hZ (g2YGroup_comm α γ)).1 hx₁
@@ -89,7 +93,7 @@ theorem twoLift_g2YGroup_le_sup
     twoLift ψ (g2YGroup K lam 0) ≤
       twoLift ψ (g2YGroup K 0 0) ⊔ twoLift ψ (g2YGroup K 1 0) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hAvC : ∀ y ∈ g2ShortRadical K, y ∈ adjointGroup .G2 K := fun q hq =>
     g2LongRadical_le_adjointGroup (g2ShortRadical_le_g2LongRadical hq)
   intro z hz
@@ -119,25 +123,11 @@ theorem twoLift_g2YGroup_le_sup
     rw [g2N_zero_mul_g2N_zero]
     exact g2N_eq_g2N rfl (by ring) (by ring) (by char2_ring) (by ring) (by ring)
   rw [he]
-  exact mul_mem (mem_sup_left hz₁) (mem_sup_right hz₂)
+  exact mul_mem (Subgroup.mem_sup_left hz₁) (Subgroup.mem_sup_right hz₂)
 
 end Four
 
 section Field
-
-theorem exists_ne_zero_ne_one {F : Type*} [Field F] (h : 3 ≤ Nat.card F) :
-    ∃ lam : F, lam ≠ 0 ∧ lam ≠ 1 := by
-  classical
-  by_contra hne
-  have hne' : ∀ x : F, x ≠ 0 → x = 1 := fun x hx => by_contra fun h1 => hne ⟨x, hx, h1⟩
-  have hs : Function.Surjective (fun b : Bool => if b then (1 : F) else 0) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨false, by simp [hx]⟩
-    · exact ⟨true, by simp [hne' x hx]⟩
-  have h2 := Nat.card_le_card_of_surjective _ hs
-  rw [show Nat.card Bool = 2 by simp] at h2
-  omega
 
 end Field
 
@@ -147,8 +137,8 @@ variable {G : Type} [Group G]
 
 theorem rightConjugate_injective (X Y : Subgroup G) (y : G)
     (h : rightConjugate X y = rightConjugate Y y) : X = Y := by
-  rw [← RankTwoClassical.rightConjugate_rightConjugate_inv X y, h,
-    RankTwoClassical.rightConjugate_rightConjugate_inv]
+  rw [← Asc76.L26.rightConjugate_inv X y, h,
+    Asc76.L26.rightConjugate_inv]
 
 theorem rightConjugate_rightConjugate_sup (X Y : Subgroup G) (x y : G) :
     rightConjugate (rightConjugate (X ⊔ Y) x) y =
@@ -169,12 +159,12 @@ theorem sec3_rightConjugate_centralizer [Finite G] {A R T : Subgroup G} {g : G}
     Sec3 A (rightConjugate R k) (rightConjugate T k) (g * k) := by
   have hkN : k ∈ normalizer (centralizer (A : Set G) : Set G) := le_normalizer hk
   refine ⟨hc.hyp, ?_, fun h => hc.not_mem ?_, ?_, ?_⟩
-  · have := AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR k
+  · have := J2End.isSylowOf_conj hc.sylowR k
     rwa [(rightConjugate_eq_self_iff _ k).2 hkN] at this
   · have hk' : k⁻¹ ∈ normalizer (A : Set G) := inv_mem (centralizer_le_normalizer _ hk)
     have := mul_mem h hk'
     rwa [mul_inv_cancel_right] at this
-  · have := AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT k
+  · have := J2End.isSylowOf_conj hc.sylowT k
     rwa [rightConjugate_mul] at this
   · rw [centralizer_rightConjugate]
     exact map_mono hc.le_centralizer
@@ -275,7 +265,7 @@ theorem sec3_swap_lift
       (g * a⁻¹ * g⁻¹) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hsw := hc.swap
   have hBe := isElemAbelian_twoLift hψ hZ (g2ShortRadical_comm (K := K))
   have hT₁ : rightConjugate T a⁻¹ = twoLift ψ (g2YGroup K 1 0) := by
@@ -284,7 +274,7 @@ theorem sec3_swap_lift
   have hT1B : rightConjugate T a⁻¹ ≤ twoLift ψ (g2ShortRadical K) :=
     hT₁.le.trans (twoLift_mono (g2YGroup_le 1 0))
   refine ⟨hc.hyp, hsw.sylowR, fun hbN => ?_,
-    AschbacherTheorem3.isSylowOf_rightConjugate hsw.sylowR _, ?_⟩
+    J2End.isSylowOf_conj hsw.sylowR _, ?_⟩
   · have haN : a⁻¹ ∈ normalizer (rightConjugate A g : Set G) :=
       (mem_normalizer_rightConjugate_iff A g a⁻¹).2 hbN
     have haK : a⁻¹ ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) := by
@@ -364,7 +354,7 @@ theorem g2_long_of_short
   swap
   · exact g2_short_inf_false hf hK h4 h32 h184 h184s hc'' hOut hZA hψ hR₁q hshort.1
       hshort.2 (hnolong hsw.sylowR) h2tr'
-  obtain ⟨lam, hl0, hl1⟩ := exists_ne_zero_ne_one (F := K) (by omega)
+  obtain ⟨lam, hl0, hl1⟩ := RankThree.GF2n.Smith81.A5Cube.exists_ne_zero_ne_one (K := K) (by omega)
   obtain ⟨aₗ, -, -, -, haₗY⟩ := exists_lift_r_mem hZA hψ lam
   have hTl : rightConjugate T aₗ⁻¹ = twoLift ψ (g2YGroup K lam 0) := by
     rw [← map_conj_eq_rightConjugate, hTZ, haₗY 0 0, zero_add]

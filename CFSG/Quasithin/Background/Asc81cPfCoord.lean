@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Asc81cPfCheck
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,23 +16,6 @@ namespace Pf
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KGroups.Native Check
 
 section Lin
-
-theorem mod_two_pow_succ_eq (i m : ℕ) :
-    i % 2 ^ (m + 1) = if i.testBit m then i % 2 ^ m ^^^ 2 ^ m else i % 2 ^ m := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_mod_two_pow]
-  split_ifs with h
-  · rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_two_pow]
-    rcases lt_trichotomy j m with hj | rfl | hj
-    · simp [hj, Nat.lt_succ_of_lt hj, hj.ne']
-    · simp [h]
-    · simp [hj.ne, show ¬ j < m from by omega, show ¬ j < m + 1 from by omega]
-  · rw [Nat.testBit_mod_two_pow]
-    rcases lt_trichotomy j m with hj | rfl | hj
-    · simp [hj, Nat.lt_succ_of_lt hj]
-    · simp [h]
-    · simp [show ¬ j < m from by omega, show ¬ j < m + 1 from by omega]
 
 theorem linV_eq {n : ℕ} (t : Fin (2 ^ n) → Fin (2 ^ n)) (ht : ∀ i j, t (i ^^^ j) = t i ^^^ t j)
     (c : List ℕ) (hc : ∀ k (hk : k < n), c.getD k 0 = (t ⟨2 ^ k, Nat.pow_lt_pow_right
@@ -59,7 +43,7 @@ theorem linV_eq {n : ℕ} (t : Fin (2 ^ n) → Fin (2 ^ n)) (ht : ∀ i j, t (i 
     | succ m ih =>
       have hm' : m < n := by omega
       rw [List.range_succ, List.foldl_append, ih (by omega), List.foldl_cons, List.foldl_nil,
-        mod_two_pow_succ_eq]
+        mod_succ_xor]
       by_cases hb : (i : ℕ).testBit m
       · simp only [hb, ↓reduceIte]
         rw [hT _ _ (hmod m (by omega)) (Nat.pow_lt_pow_right (by norm_num) hm'), hc m hm']

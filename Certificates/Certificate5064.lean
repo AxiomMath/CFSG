@@ -41,7 +41,7 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem Dg_bit_chk_0 : (List.finRange 8).all (fun j => (List.finRange 16).all fun v =>
+public theorem Dg_bit_chk_0 : (List.finRange 8).all (fun j => (List.finRange 16).all fun v =>
     (List.finRange 4).all fun c =>
       decide ((Dg j v).val.testBit c.val =
         xor (xor (xor (Mj j c.val 0 && v.val.testBit 0) (Mj j c.val 1 && v.val.testBit 1))
@@ -1339,7 +1339,7 @@ private theorem cocBasisS_lit : cocBasisS = cB6 := by
 private theorem fsCheckB_cc1 : fsCheckB cB6 cc1 eFdata bFdata = true := by
   decide +kernel
 
-private theorem fsCheck_cc1_1 : fsCheck cc1 eFdata bFdata = true := by
+public theorem fsCheck_cc1_1 : fsCheck cc1 eFdata bFdata = true := by
   rw [fsCheck_eq, fsCheckS, cocBasisS_lit]
   exact fsCheckB_cc1
 

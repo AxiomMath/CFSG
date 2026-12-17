@@ -53,7 +53,7 @@ theorem ggContra_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Mod
     ggContra g f v = f (g.symm v) :=
   LinearEquiv.dualMap_apply g.symm f v
 
-private theorem ggQ2xCD_contra_reflection {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+public theorem ggQ2xCD_contra_reflection {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] (c : V) (φ : Dual (ZMod p) V) (h : φ c = 2) :
     ggContra (Module.reflection h) =
       Module.reflection (show (Dual.eval (ZMod p) V) c φ = 2 by simpa using h) := by
@@ -76,7 +76,7 @@ private theorem ggQ2xCD_contra_contra_eq_linConj {V : Type} [AddCommGroup V]
     ggContra (ggContra g) = ggLinConj (Module.evalEquiv (ZMod 3) V) g := by
   refine LinearEquiv.ext (fun Φ => ?_)
   obtain ⟨v, rfl⟩ := (Module.evalEquiv (ZMod 3) V).surjective Φ
-  rw [ggLinConj_apply, LinearEquiv.symm_apply_apply, Module.evalEquiv_apply]
+  rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply, Module.evalEquiv_apply]
   refine LinearMap.ext (fun w => ?_)
   rw [ggContra_apply, Dual.eval_apply]
   have hsym : (ggContra g).symm = g.dualMap := by
@@ -100,7 +100,7 @@ private theorem ggQ2xCD_linConj_isTransvectionLin {p : ℕ} [Fact p.Prime] {V V'
       simpa using this
     · simp [hψ'u']
     · have h := hg' (τ v)
-      rw [ggLinConj_apply, LinearEquiv.symm_apply_apply] at h
+      rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply] at h
       apply τ.injective
       rw [h, map_add, map_smul, LinearEquiv.apply_symm_apply]
       rfl
@@ -114,7 +114,7 @@ private theorem ggQ2xCD_linConj_isTransvectionLin {p : ℕ} [Fact p.Prime] {V V'
       have := congrArg (fun θ => θ w') h0
       simpa using this
     · simp [hψu]
-    · rw [ggLinConj_apply, hg (τ.symm v')]
+    · rw [ggQ2xT_apply, hg (τ.symm v')]
       simp
 
 private theorem ggQ2xCD_contra_isTransvectionLin_forward {V : Type} [AddCommGroup V]

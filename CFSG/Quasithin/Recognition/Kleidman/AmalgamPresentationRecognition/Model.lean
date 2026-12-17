@@ -1,8 +1,8 @@
 module
 
-public import Certificates.Certificate272032
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.ModelTuple
 import all CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.ModelTuple
+import Certificates.Kernel.J3ModelGen.Fact
 
 public section
 
@@ -44,8 +44,8 @@ theorem letG_mem {z : ℤ} (hz : 1 ≤ z.natAbs ∧ z.natAbs ≤ 7) :
     exact Subgroup.inv_mem _ (Subgroup.subset_closure ⟨⟨(-z - 1).toNat, hk⟩, rfl⟩)
 
 
-theorem uJ_satisfies : SatisfiesJ3Words uJ := Certificates.certificate272032.1
+theorem uJ_satisfies : SatisfiesJ3Words uJ := CertificateChecks.KernelJ3ModelGen.facts.1
 
-theorem closure_uJ : Subgroup.closure (Set.range uJ) = ⊤ := Certificates.certificate272032.2
+theorem closure_uJ : Subgroup.closure (Set.range uJ) = ⊤ := CertificateChecks.KernelJ3ModelGen.facts.2
 
 end CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition

@@ -26,13 +26,6 @@ section Support
 
 namespace RonanD4OddThree
 
-theorem pinnedX_pow_three {K : Type} [Field K] [CharP K 3]
-    (α : Fin TwistTag.D4.tag.rank → ℤ) (c : K) :
-    pinnedX TwistTag.D4.tag K α c ^ 3 = 1 := by
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  have hc : c + c + c = 0 := by linear_combination c * h3
-  rw [pow_three', ← pinnedX_add, ← pinnedX_add, hc, pinnedX_zero]
-
 theorem fixSub_conj_eq_centralizer_singleton {G : Type*} [Group G] (z : G) :
     Item426.fixSub (MulAut.conj z) = Subgroup.centralizer ({z} : Set G) := by
   ext x
@@ -53,7 +46,7 @@ theorem longElt_pow_three {γ : Fin TwistTag.D4.tag.rank → ℤ}
     (hγ : γ = rootB ∨ γ = rootC ∨ γ = rootD) (c : K) (hc : σ c = c) :
     longElt σ hγ c hc ^ 3 = 1 := by
   apply Subtype.ext
-  rw [Subgroup.coe_pow, coe_longElt, pinnedX_pow_three, Subgroup.coe_one]
+  rw [Subgroup.coe_pow, coe_longElt, HardMathSupport.Dickson.DefCharOuter.TrialityChar3.jk_pinnedX_pow_three, Subgroup.coe_one]
 
 theorem longElt_ne_one {γ : Fin TwistTag.D4.tag.rank → ℤ}
     (hγ : γ = rootB ∨ γ = rootC ∨ γ = rootD) {c : K} (hc : σ c = c) (hc0 : c ≠ 0) :
@@ -69,7 +62,7 @@ theorem longElt_ne_one {γ : Fin TwistTag.D4.tag.rank → ℤ}
 theorem not_hasType424_autFix_fieldActor :
     ¬ KS11Lie2Proof.HasType424 ↥(Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ)) := by
   intro h
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : Finite (fixSubfield σ) := Subtype.finite
   have hfix : Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ) =
       fixSubgroup (fieldActor (t := TwistTag.D4) σ σ) := Subgroup.ext fun _ => Iff.rfl
@@ -84,7 +77,7 @@ theorem not_hasType424_autFix_classB {c : K} (hc : σ c = c) (hc0 : c ≠ 0) :
     ¬ KS11Lie2Proof.HasType424 ↥(Sec4.autFix (MulAut.conj
       (longElt σ (Or.inr (Or.inr rfl)) c hc) * fieldActor (t := TwistTag.D4) σ σ)) := by
   intro h
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   set z := longElt σ (Or.inr (Or.inr rfl)) c hc with hzdef
   set δ₀ := fieldActor (t := TwistTag.D4) σ σ with hδ₀
   have hz : z ∈ fixSubgroup δ₀ := longElt_mem_fix hf hK σ hσ (Or.inr (Or.inr rfl)) hc
@@ -118,7 +111,7 @@ theorem noOuterType424D4Three_holds :
   rw [hp3] at hK hσ
   have hq1 : 1 ≤ q.exponent := q.exponent_pos
   have : CharP K 3 := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.exc_charP_three_of_card K hK
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   set β := MulAut.congr E α with hβ
   have hβ3 : β ^ 3 = 1 := by rw [hβ, ← map_pow, hα3, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner

@@ -9,6 +9,11 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Cover
 public import CFSG.RankThree.PartTwo.Census.Sporadic.FourGroupCert
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -75,7 +80,7 @@ theorem exists_twoLocal_e9_of_tripleCover_A6 {X : Type} [Group X] [Finite X]
     have h2 := Subgroup.card_mul_index (Subgroup.zpowers σ)
     have h3 : E.index = (Subgroup.zpowers σ).index := Subgroup.index_comap_of_surjective _ hπs
     rw [h3, hcardX] at h1
-    rw [hσ3, Sec19.Item19Res4Proof.card_alternatingGroup_six'] at h2
+    rw [hσ3, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
     have hidx : (Subgroup.zpowers σ).index = 120 := by omega
     rw [hidx] at h1
     omega
@@ -179,13 +184,13 @@ theorem center_eq_of_tripleCover_A6148 {A L : Subgroup G} {c : G} (h : Sec14Std 
       J ⊓ Subgroup.centralizer (J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set D := J.map (MulAut.conj x).toMonoidHom with hD
-  have hDc : IsComponent D := Res2LBal.isComponent_conj hJ x
+  have hDc : IsComponent D := Sec4.dmr_conj_isComponent hJ x
   have hDC : D ≤ Subgroup.centralizer (J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun y hy =>
     Res2LBal.mem_centralizer_of_mem_of_ne hJ hDc (fun h' => hne h'.symm) hy
   have hJC : J ≤ Subgroup.centralizer (D : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun y hy =>
     Res2LBal.mem_centralizer_of_mem_of_ne hDc hJ hne hy
   have hZJ : Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set (↥(Y ⊔ A) ⧸ ker148 A Y))) = 3 := by
-    rw [← hJA6.1, ← Sec14.map_subtype_center_eq,
+    rw [← hJA6.1, ← map_center,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   have hinj : Function.Injective (MulAut.conj x).toMonoidHom := (MulAut.conj x).injective
   have hZDeq : D ⊓ Subgroup.centralizer (D : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) =
@@ -387,9 +392,9 @@ theorem map_conj_eq_or_of_tripleCover_A6148 {A L : Subgroup G} {c : G} (h : Sec1
     have e2 : w * u * w⁻¹ * (w * g * w⁻¹) = w * (u * g) * w⁻¹ := by group
     rw [e1, e2] at this
     exact mul_left_cancel (mul_right_cancel this)
-  exact false_of_three_components_A6148 h hJ hJA6 (Res2LBal.isComponent_conj hJ x)
-    (Res2LBal.isComponent_conj hJ y) hx hy hxy (Res2LBal.conj_mem_map u.2 x)
-    (Res2LBal.conj_mem_map u.2 y) (by rw [conj_pow, hu3', mul_one, mul_inv_cancel])
+  exact false_of_three_components_A6148 h hJ hJA6 (Sec4.dmr_conj_isComponent hJ x)
+    (Sec4.dmr_conj_isComponent hJ y) hx hy hxy (conj_mem_conjMap u.2 x)
+    (conj_mem_conjMap u.2 y) (by rw [conj_pow, hu3', mul_one, mul_inv_cancel])
     (by rw [conj_pow, hu3', mul_one, mul_inv_cancel]) (hnc x) (hnc y)
 
 theorem conj_not_mem_centralizer_map {Γ : Type*} [Group Γ] {K : Subgroup Γ} {u : Γ}
@@ -438,18 +443,18 @@ theorem map_conj_sup_eq_of_two_components_A6148 {A L : Subgroup G} {c : G}
     · by_cases hJy : J.map (MulAut.conj y).toMonoidHom = J
       · rw [hJy]
         exact le_sup_left
-      · rw [hone _ (Res2LBal.isComponent_conj hJ y) hJy _ (Res2LBal.conj_mem_map v.2 y)
+      · rw [hone _ (Sec4.dmr_conj_isComponent hJ y) hJy _ (conj_mem_conjMap v.2 y)
           (by rw [conj_pow, hv3', mul_one, mul_inv_cancel]) (conj_not_mem_centralizer_map hvnc y)]
         exact le_sup_right
     · by_cases hZy : Z.map (MulAut.conj y).toMonoidHom = J
       · rw [hZy]
         exact le_sup_left
-      · rw [hone _ (Res2LBal.isComponent_conj hZ y) hZy _ (Res2LBal.conj_mem_map huZ y)
+      · rw [hone _ (Sec4.dmr_conj_isComponent hZ y) hZy _ (conj_mem_conjMap huZ y)
           (by rw [conj_pow, hu3, mul_one, mul_inv_cancel]) (conj_not_mem_centralizer_map hunc y)]
         exact le_sup_right
   refine le_antisymm (hle x) ?_
   have h2 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) (hle x⁻¹)
-  rwa [Res2LBal.map_conj_map_conj, mul_inv_cancel, Res2LBal.map_conj_one] at h2
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one] at h2
 
 theorem isComponent_of_le_centralizer_A6148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     {Y : Subgroup G} (hAY : A ≤ Subgroup.normalizer (Y : Set G)) [(ker148 A Y).Normal]
@@ -475,9 +480,9 @@ theorem isComponent_of_le_centralizer_A6148 {A L : Subgroup G} {c : G} (h : Sec1
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.inv_mem _ hn.2)
       have hc : ∀ x y : ↥(Y ⊔ A) ⧸ ker148 A Y, J.map (MulAut.conj (x * y)).toMonoidHom =
           (J.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom :=
-        fun x y => (Res2LBal.map_conj_map_conj J x y).symm
+        fun x y => (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul J x y).symm
       have hc1 : J.map (MulAut.conj (g' * g'⁻¹)).toMonoidHom = J := by
-        rw [mul_inv_cancel, Res2LBal.map_conj_one]
+        rw [mul_inv_cancel, conj_map_one]
       apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
       show J.map (MulAut.conj (g' * n * g'⁻¹)).toMonoidHom = J
       rw [mul_assoc, hc g' (n * g'⁻¹)]
@@ -507,7 +512,7 @@ theorem isComponent_of_le_centralizer_A6148 {A L : Subgroup G} {c : G} (h : Sec1
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hCN).mpr fun g hg => ?_
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    have hgC := KFacts.KS14.normalizer_le_normalizer_centralizer J hg.2
+    have hgC := normalizer_le_normalizer_CE J hg.2
     constructor
     · intro hy
       exact ⟨Y'.mul_mem (Y'.mul_mem hg.1 hy.1) (Y'.inv_mem hg.1),
@@ -576,7 +581,7 @@ theorem center_eq_zpowers_of_mem148 {A L : Subgroup G} {c : G} (hS : Sec14Std G 
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hdC hy))
   have hcard : Nat.card ↥(img148 A Y J ⊓
       Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y))) = 3 := by
-    rw [← hZ3, ← Sec14.map_subtype_center_eq,
+    rw [← hZ3, ← map_center,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   exact (Ronan148J.zpowers_eq_of_card_three hcard hdmem
     (alpha148_ne_one hdA hd1 (hA3 d hdA))).symm

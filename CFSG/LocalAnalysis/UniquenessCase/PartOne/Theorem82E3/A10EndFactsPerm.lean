@@ -26,19 +26,19 @@ private theorem not_mem_zpowers_of_ne {x z : Perm (Fin 10)} (h3 : x ^ 3 = 1)
     exact hzx2 hm.symm
 
 private def HasBasis (x : Perm (Fin 10)) : Prop :=
-  ∃ y ∈ atilde, ∃ z ∈ atilde, y.support.card = 3 ∧ Disjoint y.support x.support ∧
-    (∀ u ∈ atilde, u ≠ 1 → Disjoint u.support x.support → u.support = y.support) ∧
-    z.support = x.support ∧ z ∉ zpowers x ∧ (x * z).support.card = 3 ∧
-    (∀ u ∈ atilde, u.support = x.support → u ∈ zpowers x ∨ u ∈ zpowers z) ∧
+  ∃ y ∈ atilde, ∃ z ∈ atilde, y.supportFinset.card = 3 ∧ Disjoint y.supportFinset x.supportFinset ∧
+    (∀ u ∈ atilde, u ≠ 1 → Disjoint u.supportFinset x.supportFinset → u.supportFinset = y.supportFinset) ∧
+    z.supportFinset = x.supportFinset ∧ z ∉ zpowers x ∧ (x * z).supportFinset.card = 3 ∧
+    (∀ u ∈ atilde, u.supportFinset = x.supportFinset → u ∈ zpowers x ∨ u ∈ zpowers z) ∧
     atilde ≤ zpowers x ⊔ zpowers y ⊔ zpowers z
 
 private abbrev IsBasis (x y z : Perm (Fin 10)) : Prop :=
-  y.support.card = 3 ∧ Disjoint y.support x.support ∧
-  (∀ i j k : Fin 3, toP i j k ≠ 1 → Disjoint (toP i j k).support x.support →
-    (toP i j k).support = y.support) ∧
-  z.support = x.support ∧ z ≠ 1 ∧ z ≠ x ∧ z ≠ x ^ 2 ∧
-  (x * z).support.card = 3 ∧
-  (∀ i j k : Fin 3, (toP i j k).support = x.support →
+  y.supportFinset.card = 3 ∧ Disjoint y.supportFinset x.supportFinset ∧
+  (∀ i j k : Fin 3, toP i j k ≠ 1 → Disjoint (toP i j k).supportFinset x.supportFinset →
+    (toP i j k).supportFinset = y.supportFinset) ∧
+  z.supportFinset = x.supportFinset ∧ z ≠ 1 ∧ z ≠ x ∧ z ≠ x ^ 2 ∧
+  (x * z).supportFinset.card = 3 ∧
+  (∀ i j k : Fin 3, (toP i j k).supportFinset = x.supportFinset →
     toP i j k = 1 ∨ toP i j k = x ∨ toP i j k = x ^ 2 ∨
     toP i j k = z ∨ toP i j k = z ^ 2) ∧
   (∃ a b c : Fin 3, pa = x ^ (a : ℕ) * y ^ (b : ℕ) * z ^ (c : ℕ)) ∧
@@ -50,12 +50,12 @@ private theorem hasBasis_of_isBasis {x y z : Perm (Fin 10)}
     HasBasis x := by
   obtain ⟨hy3, hdis, huniq_d, hzs, hz1, hzx, hzx2, hxz3, huniq2_d, hpa, hpb, hpc⟩ := h
   have hznot : z ∉ zpowers x := not_mem_zpowers_of_ne hx3 hz1 hzx hzx2
-  have huniq : ∀ u ∈ atilde, u ≠ 1 → Disjoint u.support x.support →
-      u.support = y.support := by
+  have huniq : ∀ u ∈ atilde, u ≠ 1 → Disjoint u.supportFinset x.supportFinset →
+      u.supportFinset = y.supportFinset := by
     intro u hu hu1 hdu
     obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hu
     exact huniq_d i j k hu1 hdu
-  have huniq2 : ∀ u ∈ atilde, u.support = x.support →
+  have huniq2 : ∀ u ∈ atilde, u.supportFinset = x.supportFinset →
       u ∈ zpowers x ∨ u ∈ zpowers z := by
     intro u hu huS
     obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hu
@@ -134,11 +134,11 @@ private theorem exists_basis_bc (j k : Fin 3) (hj : j ≠ 0) (hk : k ≠ 0) :
     (CFSG.RankThree.PartTwo.Sec15.ThmD.toP_pow_three 0 j k) (isBasis_bc j k hj hk)
 
 theorem exists_basis_of_card_support_eq_six {x : Perm (Fin 10)} (hx : x ∈ atilde)
-    (h6 : x.support.card = 6) :
-    ∃ y ∈ atilde, ∃ z ∈ atilde, y.support.card = 3 ∧ Disjoint y.support x.support ∧
-      (∀ u ∈ atilde, u ≠ 1 → Disjoint u.support x.support → u.support = y.support) ∧
-      z.support = x.support ∧ z ∉ zpowers x ∧ (x * z).support.card = 3 ∧
-      (∀ u ∈ atilde, u.support = x.support → u ∈ zpowers x ∨ u ∈ zpowers z) ∧
+    (h6 : x.supportFinset.card = 6) :
+    ∃ y ∈ atilde, ∃ z ∈ atilde, y.supportFinset.card = 3 ∧ Disjoint y.supportFinset x.supportFinset ∧
+      (∀ u ∈ atilde, u ≠ 1 → Disjoint u.supportFinset x.supportFinset → u.supportFinset = y.supportFinset) ∧
+      z.supportFinset = x.supportFinset ∧ z ∉ zpowers x ∧ (x * z).supportFinset.card = 3 ∧
+      (∀ u ∈ atilde, u.supportFinset = x.supportFinset → u ∈ zpowers x ∨ u ∈ zpowers z) ∧
       atilde ≤ zpowers x ⊔ zpowers y ⊔ zpowers z := by
   obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hx
   change HasBasis (toP i j k)
@@ -178,16 +178,16 @@ theorem exists_basis_of_card_support_eq_six {x : Perm (Fin 10)} (hx : x ∈ atil
         fin_cases j <;> first | exact absurd rfl hj | (revert h6; decide +kernel)
 
 theorem support_eq_of_disjoint {x u v : Perm (Fin 10)} (hx : x ∈ atilde)
-    (h6 : x.support.card = 6) (hu : u ∈ atilde) (hu1 : u ≠ 1)
-    (hux : Disjoint u.support x.support) (hv : v ∈ atilde) (hv1 : v ≠ 1)
-    (hvx : Disjoint v.support x.support) : v.support = u.support := by
+    (h6 : x.supportFinset.card = 6) (hu : u ∈ atilde) (hu1 : u ≠ 1)
+    (hux : Disjoint u.supportFinset x.supportFinset) (hv : v ∈ atilde) (hv1 : v ≠ 1)
+    (hvx : Disjoint v.supportFinset x.supportFinset) : v.supportFinset = u.supportFinset := by
   obtain ⟨y, hy, z, hz, hy3, hdis, huniq, hzs, hznot, hxz3, huniq2, hsup⟩ :=
     exists_basis_of_card_support_eq_six hx h6
   rw [huniq u hu hu1 hux, huniq v hv hv1 hvx]
 
 theorem mem_zpowers_of_support_eq_of_not_mem {x u v : Perm (Fin 10)} (hx : x ∈ atilde)
-    (h6 : x.support.card = 6) (hu : u ∈ atilde) (hux : u.support = x.support)
-    (hu' : u ∉ zpowers x) (hv : v ∈ atilde) (hvx : v.support = x.support)
+    (h6 : x.supportFinset.card = 6) (hu : u ∈ atilde) (hux : u.supportFinset = x.supportFinset)
+    (hu' : u ∉ zpowers x) (hv : v ∈ atilde) (hvx : v.supportFinset = x.supportFinset)
     (hv' : v ∉ zpowers x) : v ∈ zpowers u := by
   obtain ⟨y, hy, z, hz, hy3, hdis, huniq, hzs, hznot, hxz3, huniq2, hsup⟩ :=
     exists_basis_of_card_support_eq_six hx h6

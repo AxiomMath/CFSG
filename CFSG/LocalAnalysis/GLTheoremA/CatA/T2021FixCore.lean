@@ -27,7 +27,7 @@ theorem t2021Fix_core {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
   obtain ⟨-, -, -, hNtop, -, S₀, hS₀⟩ := CFSG.GH74.GLS.Stage2.OddAut.canonical_parabolic_tits
     (CFSG.LieType.ChevTwo.holdsTits_two_of_isChevTwo hs hna hC2) hT1 hT2
   rw [CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.radInf_eq_of_pCoreOf hrad] at hNtop hS₀
-  have hS₀syl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S₀
+  have hS₀syl := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S₀
   have hLI : ∀ x : S, (∀ t ∈ T, x * t = t * x) → x ∈ T := by
     intro x hx
     have hxC : x ∈ Subgroup.centralizer (T : Set S) :=

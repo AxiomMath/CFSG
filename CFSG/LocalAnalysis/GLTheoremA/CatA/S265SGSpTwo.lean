@@ -81,7 +81,7 @@ theorem SG.false_of_comp_sp_two {ℓ : ℕ} (hℓ : ℓ = 3 ∨ ℓ = 4) {s : St
       have hLC : IsComponentOf L (A₀ ⊔ A₁) := by rw [← hc.centralizer_eq]; exact hL
       rcases HSubT.comp_le_or_le hc.commute hLC with hLA | hLA
       · obtain ⟨eK⟩ := HSubT.sp2_component_alt e₀
-          (HSubT.isComponentOf_top_subgroupOf (HSubT.isComponentOf_of_le_factor hLC hLA))
+          (RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top (HSubT.isComponentOf_of_le_factor hLC hLA))
         refine false_of_tyF_three_card hty (.inl (hdvd.trans ?_))
         rw [Nat.card_congr ((Subgroup.subgroupOfEquivOfLe hLA).symm.trans eK).toEquiv,
           nat_card_alternatingGroup, Nat.card_fin]
@@ -96,10 +96,10 @@ theorem SG.false_of_comp_sp_two {ℓ : ℕ} (hℓ : ℓ = 3 ∨ ℓ = 4) {s : St
   · obtain ⟨⟨i, hi, ⟨e⟩⟩, -⟩ := HSubT.sp8_comp HSubT.guBlockFacts_holds hs3 hs1 hL
     refine false_of_tyF_three_card hty ?_
     rcases hi with hi | hi | hi
-    · exact .inr (.inl (CatB.card_of_catalogIs_u4two ⟨i, hi, ⟨e⟩⟩))
+    · exact .inr (.inl (CatB.U48.card_of_isU4two ⟨i, hi, ⟨e⟩⟩))
     · obtain ⟨e'⟩ := CatB.bridge_sp6two ⟨i, hi, ⟨e⟩⟩
       exact .inr (.inr ((Nat.card_congr e'.toEquiv).trans
-        CFSG.Sporadic.Schreier.Co3.card_statedSp_three_two))
+        CatB.U4Sp8.card_sp_three))
     · exact .inl (dvd_of_eq (HSubT.card_of_catalogIs_alt6 ⟨i, hi, ⟨e⟩⟩))
 
 end CFSG.LocalAnalysis.GLTheoremA.S265

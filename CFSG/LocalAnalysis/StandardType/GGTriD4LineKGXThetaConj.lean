@@ -23,8 +23,8 @@ private def d4LongVec (a c : ℤ) : Fin Tag.D4.rank → ℤ :=
 
 private lemma rootChar_d4LongVec {K : Type} [Field K] (b : Fin Tag.D4.rank → Kˣ) (a c : ℤ) :
     rootChar b (d4LongVec a c) = b 0 ^ a * b 1 ^ a * b 2 ^ c * b 3 ^ a := by
-  rw [d4LongVec, rootChar_add, rootChar_add, rootChar_add, rootChar_zsmul, rootChar_zsmul,
-    rootChar_zsmul, rootChar_zsmul, rootChar_single_D4, rootChar_single_D4,
+  rw [d4LongVec, rootChar_add, rootChar_add, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_single_D4, rootChar_single_D4,
     rootChar_single_D4, rootChar_single_D4]
 
 private lemma rootChar_thetaConjTuple_1121 {K : Type} [Field K] (σ : K →+* K) (a B : Kˣ) :
@@ -81,7 +81,7 @@ private lemma thetaConj_triEmb {K L : Type} [Field K] [Field L] [Algebra K L]
       rootDiagUnit Tag.D4
         (fun i => Units.map (algebraMap K L) (thetaConjTuple σ a B i)) := by
   rw [triEmb_apply, hyT, trialityTorusHom_apply, trialityOuter_mul_middle_eq, hB]
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   rfl
 
 theorem triD4LineTheta_conj

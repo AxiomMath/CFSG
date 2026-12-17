@@ -33,7 +33,7 @@ theorem not_balanced_of_branch_b (h191 : Lemma54Ns.Input19_1_2) {m : ℕ} (hS : 
   have hbD : b ∈ Subgroup.centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact elemAbelian_comm hBel (hDB hd) hb
+    exact StandardType.a8nr_comm_of_mem hBel (hDB hd) hb
   obtain ⟨hnorm, hmain⟩ :=
     h191 G hS.nonabelian hS.kProper 3 Nat.prime_three D hDel hDne b hbD hb1 (hBel.2 b hb)
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := hnorm L hcomp
@@ -57,7 +57,7 @@ theorem not_balanced_of_branch_b (h191 : Lemma54Ns.Input19_1_2) {m : ℕ} (hS : 
     rw [hDt, Lemma54Ns.card_map_barAut_of_kerB_eq_bot hDN hker, hDcard]
     norm_num
   have hDtE : IsEkIn 3 2 ⊤ Dt :=
-    ⟨le_top, isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by rw [hDcard9]; norm_num⟩
+    ⟨le_top, SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by rw [hDcard9]; norm_num⟩
   have hinn : innerAut (barOf 3 L) ≤ Ht :=
     Lemma54Ns.innerAut_le_map (p := 3) (le_sup_right : L ≤ X ⊔ L)
   have hconjT : ∀ d ∈ D, ∀ t ∈ X ⊔ L, d * t * d⁻¹ ∈ X ⊔ L := by
@@ -137,7 +137,7 @@ theorem upsilonType_core (h31 : Lemma31) (h1910 : Input19_10) (h191 : Lemma54Ns.
   ·
     have hBel : IsElemAbelian 3 B := hB.1
     set C : Subgroup G := Subgroup.centralizer ({b} : Set G) with hCdef
-    have hBC : B ≤ C := le_centralizer_of_mem hBel hb
+    have hBC : B ≤ C := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb
     have hCne : C ≠ ⊤ := centralizer_ne_top_of_simple hS.nonabelian hb1
     have hcard : Nat.card B = 3 ^ m := by
       have h := hB.2.1

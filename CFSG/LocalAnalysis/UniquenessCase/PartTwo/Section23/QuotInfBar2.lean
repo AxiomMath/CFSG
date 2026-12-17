@@ -22,7 +22,7 @@ theorem center_barInf_eq_bot {K : Subgroup G}
     uc22br4_isQuasisimple_of_surjective hq (QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)
   have hZ : Subgroup.center (Bar2 K ⧸ Subgroup.center (Bar2 K)) = ⊥ :=
-    uc22p21k_center_eq_bot hq'
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq'
   rw [eq_bot_iff]
   intro z hz
   have h1 : e z ∈ Subgroup.center (Bar2 K ⧸ Subgroup.center (Bar2 K)) := by
@@ -141,14 +141,14 @@ theorem center_eq_bot_of_isL2 {K : Subgroup G}
     Subgroup.center (Bar2 K) = ⊥ := by
   have : IsSimpleGroup (Bar2 K) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-  exact uc22p21k_center_eq_bot hq
+  exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
 
 omit [Finite G] in
 theorem center_eq_bot_of_isSz {K : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (Bar2 K)) {a : ℕ} (h : IsSz (Bar2 K) a) :
     Subgroup.center (Bar2 K) = ⊥ := by
   have : IsSimpleGroup (Bar2 K) := uc22p22r_lieModel_isSimple_twistedB2 h
-  exact uc22p21k_center_eq_bot hq
+  exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
 
 omit [Finite G] in
 theorem center_eq_bot_of_isSp4 {K : Subgroup G}
@@ -156,7 +156,7 @@ theorem center_eq_bot_of_isSp4 {K : Subgroup G}
     Subgroup.center (Bar2 K) = ⊥ := by
   have : IsSimpleGroup (Bar2 K) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-  exact uc22p21k_center_eq_bot hq
+  exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
 
 omit [Finite G] in
 theorem center_eq_bot_of_isL2Odd {K : Subgroup G}
@@ -164,7 +164,7 @@ theorem center_eq_bot_of_isL2Odd {K : Subgroup G}
     Subgroup.center (Bar2 K) = ⊥ := by
   have : IsSimpleGroup (Bar2 K) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-  exact uc22p21k_center_eq_bot hq
+  exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
 
 theorem lieModel_barInf_of_lieModel_bar2 {K : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (Bar2 K))
@@ -189,3 +189,19 @@ theorem isU3_xbar_of_isSU3_bar2 {K : Subgroup G}
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 
 end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem inducedQuotInfAut_eq_conj_piBarInf {K : Subgroup G} {t : G}
+    (htK : t ∈ K) (htN : t ∈ Subgroup.normalizer (K : Set G)) :
+    inducedQuotInfAut K t htN = MulAut.conj (piBarInf K ⟨t, htK⟩) := by
+  ext y
+  obtain ⟨l, rfl⟩ := piBarInf_surjective K y
+  rw [inducedQuotInfAut_piBarInf, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
+  congr 2
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

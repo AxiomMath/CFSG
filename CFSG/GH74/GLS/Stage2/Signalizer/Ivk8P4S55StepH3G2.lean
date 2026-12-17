@@ -6,6 +6,7 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3G2Out
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3G2Split
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3G2Twist
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepHStmts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +50,7 @@ theorem ord3_fg2d : Ord3 FG2d := by
     have hcen : center ↥(adjointGroup Tag.G2 K) = ⊥ := center_adjointGroup_eq_bot
     have hinj : Function.Injective
         (MulAut.conj : ↥(adjointGroup Tag.G2 K) →* MulAut ↥(adjointGroup Tag.G2 K)) :=
-      Stage2.Bender.Thm1.mulAut_conj_injective_of_center_bot hcen
+      conj_injective_of_center_bot hcen
     have hxo : orderOf x = 3 := by
       rw [← orderOf_injective _ hinj x, hx, hαo]
     have hx3 : x ^ 3 = 1 := by

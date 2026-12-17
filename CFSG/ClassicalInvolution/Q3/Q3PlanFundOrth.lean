@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthMain
 public import CFSG.ClassicalInvolution.Q3.Q3PlanTags
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.Univ
   CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.ModelFacts
   CFSG.ClassicalInvolution.Models.OrthogonalPairs QuadraticMap
   CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalGroups.Orthogonal.Small
-
-private theorem natCard_galoisField_three_orth : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
 
 theorem classicalMembersFundamental3Tag_POmegaPlus :
     ClassicalMembersFundamental3Tag .POmegaPlus := by
@@ -60,7 +57,7 @@ theorem classicalMembersFundamental3Tag_POmegaOdd :
   intro n hp hFT hadm L z hL hO
   have hn3 : 3 ≤ n := hadm.2.2.1
   have h2 : (2 : GaloisField 3 1) ≠ 0 :=
-    (three_eq_zero_two_ne_zero_of_card_eq_three natCard_galoisField_three_orth).2
+    (three_eq_zero_two_ne_zero_of_card_eq_three Q3Z.natCard_galoisField_three).2
   have hM : Generic.modelUniv .POmegaOdd n 3 1 hp =
       ⟨spinGroup (quadOdd n (GaloisField 3 1)), oddDatum n (GaloisField 3 1)⟩ := rfl
   have hK := (modelClauseZero .POmegaOdd n 3 1 hp hFT hadm).1

@@ -48,7 +48,7 @@ theorem prep_thetaK_gen {s : ℕ} (hs : s < 9) : PRep 12 s12[s]! (thetaK (c4K s)
 
 theorem prep_thetaK_gen_inv {s : ℕ} (hs : s < 9) :
     PRep 12 (pinvs 12 s12)[s]! (thetaK (c4K s))⁻¹ :=
-  prep_inv_of_pisInv (prep_thetaK_gen hs) ((sideF4PlusOK_parts sideF4PlusOK_true).2.2.2.1 s hs)
+  prep_inv_of_pisInv (prep_thetaK_gen hs) ((sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok).2.2.2.1 s hs)
 
 theorem prep_thetaK_word {w : List ℤ} (hw : plettersOK 9 w = true) :
     PRep 12 (pword 12 s12 (pinvs 12 s12) w)
@@ -80,13 +80,13 @@ theorem incl_evalWord {w : List ℤ} (hw : plettersOK 9 w = true) :
 @[expose] def eK (i : ℕ) : K4 := CFSG.Sporadic.LySchreier.evalWord c4K eWords[i]!
 
 theorem evArr_get {i : ℕ} (hi : i < 5) : evArr[i]! = pword 12 s12 (pinvs 12 s12) eWords[i]! := by
-  have hsz : eWords.size = 5 := (sideF4PlusOK_parts sideF4PlusOK_true).2.1
+  have hsz : eWords.size = 5 := (sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok).2.1
   unfold evArr
   rw [getElem!_pos _ i (by simp [hsz, hi]), Array.getElem_map, getElem!_pos _ i (by rw [hsz]; exact hi)]
 
 theorem prep_evArr {i : ℕ} (hi : i < 5) : PRep 12 evArr[i]! (thetaK (eK i)) := by
   rw [evArr_get hi]
-  exact prep_thetaK_word ((sideF4PlusOK_parts sideF4PlusOK_true).2.2.2.2.1 i hi).1
+  exact prep_thetaK_word ((sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok).2.2.2.2.1 i hi).1
 
 theorem prep_subProd_foldl (m : ℕ) :
     ∀ (L : List ℕ) (acc : Array ℕ) (σ : Perm (Fin 12)), PRep 12 acc σ → (∀ i ∈ L, i < 5) →
@@ -105,7 +105,7 @@ theorem prep_subProd_foldl (m : ℕ) :
 theorem evArr_size : evArr.size = 5 := by
   unfold evArr
   rw [Array.size_map]
-  exact (sideF4PlusOK_parts sideF4PlusOK_true).2.1
+  exact (sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok).2.1
 
 theorem prep_subProd (m : ℕ) :
     PRep 12 (subProd12 evArr m)
@@ -117,7 +117,7 @@ theorem prep_subProd (m : ℕ) :
 theorem exists_E_K4 :
     ∃ E : Subgroup CJ, CFSG.Open.IsElemAbelian 2 E ∧ Nat.card E = 32 ∧
       E = Subgroup.closure (Subgroup.inclusion K4_le_CJ ∘ eK '' {i | i < 5}) := by
-  obtain ⟨-, -, -, -, -, -, -, -, hcomm, hsq, hdist, -⟩ := sideF4PlusOK_parts sideF4PlusOK_true
+  obtain ⟨-, -, -, -, -, -, -, -, hcomm, hsq, hdist, -⟩ := sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok
   refine exists_isElemAbelian_card_thirtyTwo thetaK thetaK_injective (Subgroup.inclusion K4_le_CJ)
     (Subgroup.inclusion_injective _) eK ?_ ?_ ?_
   · intro i hi j hj
@@ -147,7 +147,7 @@ theorem word_mem_QJ {w : List ℤ} {mask : ℕ} (hw : plettersOK 10 w = true) (h
   exact (qb_spec hm).1
 
 theorem eK_mem_QJ {i : ℕ} (hi : i < 5) : Subgroup.inclusion K4_le_CJ (eK i) ∈ QJ := by
-  obtain ⟨hw, hm, hp⟩ := (sideF4PlusOK_parts sideF4PlusOK_true).2.2.2.2.1 i hi
+  obtain ⟨hw, hm, hp⟩ := (sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok).2.2.2.2.1 i hi
   rw [eK, incl_evalWord hw]
   exact word_mem_QJ (plettersOK_mono (by norm_num) hw) hm hp
 
@@ -160,7 +160,7 @@ theorem exists_E_le_QJ :
   exact eK_mem_QJ hi
 
 theorem exists_noncomm_QJ : ∃ x ∈ QJ, ∃ y ∈ QJ, x * y ≠ y * x := by
-  obtain ⟨-, -, -, -, hE, hbw, hbm, hbp, -, -, -, hnc⟩ := sideF4PlusOK_parts sideF4PlusOK_true
+  obtain ⟨-, -, -, -, hE, hbw, hbm, hbp, -, -, -, hnc⟩ := sideF4PlusOK_parts CertificateChecks.Batch26777.plus_ok
   obtain ⟨hw3, hm3, hp3⟩ := hE 3 (by norm_num)
   refine ⟨Subgroup.inclusion K4_le_CJ (eK 3), eK_mem_QJ (by norm_num),
     Subgroup.inclusion K4_le_CJ (CFSG.Sporadic.LySchreier.evalWord c4K bWord), ?_, ?_⟩

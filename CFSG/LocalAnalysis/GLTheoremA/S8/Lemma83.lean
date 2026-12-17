@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.I32One
 public import CFSG.GH74.Uniqueness.SU.SU13TA9PermE
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma82
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma83Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -29,31 +33,6 @@ namespace L83
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_inf {A C : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hC ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hC h]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {Q I : Subgroup G} {g : G}
-    (hQ : g ∈ Subgroup.normalizer (Q : Set G)) (hI : g ∈ Subgroup.normalizer (I : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅Q, I⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at hQ hI ⊢
-  unfold GLBConj at hQ hI ⊢
-  rw [Subgroup.map_commutator, hQ, hI]
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {Q I : Subgroup G}
-    (h : I ≤ Subgroup.normalizer (Q : Set G)) : (⁅Q, I⁆ : Subgroup G) ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq i hi
-  rw [commutatorElement_def]
-  have h1 : i * q⁻¹ * i⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.1 (h hi) q⁻¹).1 (Q.inv_mem hq)
-  simpa [mul_assoc] using Q.mul_mem hq h1
-
-omit [Finite G] in
 theorem orderOf_eq_of_mem {p : ℕ} (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian p B) {x : G}
     (hx : x ∈ B) (hx1 : x ≠ 1) : orderOf x = p := by
   have : Fact p.Prime := ⟨hp⟩
@@ -63,7 +42,7 @@ omit [Finite G] in
 theorem isElemAbelian_altDxy {x y : G} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hxy : x * y = y * x) :
     IsElemAbelian 3 (altDxy x y) := by
   unfold altDxy
-  refine IsElemAbelian.sup_of_commute (isElemAbelian_zpowers hx) (isElemAbelian_zpowers hy) ?_
+  refine IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy) ?_
   intro a ha b hb
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -100,7 +79,7 @@ theorem comp_centralizer_of_inf {L D J : Subgroup G} {x : G}
     (IsSubnormal.step inf_le_right ?_ (IsSubnormal.refl _)) hJ
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
   intro g hg
-  exact mem_normalizer_inf (hLn (hCx hg)) (Subgroup.le_normalizer hg)
+  exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLn (hCx hg)) (Subgroup.le_normalizer hg)
 
 theorem exists_gen_of_index {A D : Subgroup G} (hAD : A ≤ D) (hD : Nat.card D = 3 ^ 2)
     (hi : (A.subgroupOf D).index = 3) : ∃ a : G, a ∈ A ∧ a ≠ 1 ∧ A = Subgroup.zpowers a := by
@@ -171,21 +150,6 @@ theorem inf_cx_le_centralizer {D : Subgroup G} {a d : G}
   intro h hh
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle (hD hh))
 
-omit [Finite G] in
-theorem le_of_isSubnormal_of_commutator_eq {S I K X : Subgroup G} (hK : IsSubnormal K X)
-    (hSX : S ≤ X) (hIK : I ≤ K) (hS : (⁅S, I⁆ : Subgroup G) = S) : S ≤ K := by
-  induction hK with
-  | refl => exact hSX
-  | @step H M X' hHM hn _ ih =>
-    have hSM : S ≤ M := ih hSX (hIK.trans hHM)
-    have hMN : M ≤ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hHM).1 hn
-    rw [← hS, Subgroup.commutator_le]
-    intro s hs i hi
-    rw [commutatorElement_def]
-    have h1 : s * i * s⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.1 (hMN (hSM hs)) i).1 (hIK hi)
-    exact H.mul_mem h1 (H.inv_mem (hIK hi))
-
 theorem rank_step {p : ℕ} (hc : S8Ctx G p) (h1016 : I1016HNAt G) {B : Subgroup G} {x : G}
     {L : Subgroup G} (h82 : Sp82 G p B x L) (hHN : catalogIs (PSimple p L) (sporIs .HN)) :
     p = 3 ∧ Nat.card B = 3 ^ 4 ∧ GLATwoLocalRank 3 G = 4 := by
@@ -194,12 +158,12 @@ theorem rank_step {p : ℕ} (hc : S8Ctx G p) (h1016 : I1016HNAt G) {B : Subgroup
   have hm4 := hc.ctx.rank_ge
   obtain ⟨T, hTL, hT2, hBT, -, hTc⟩ := h82.hT
   have hxp : orderOf x = p := orderOf_eq_of_mem hp h82.hB.1 h82.hxB h82.hx1
-  have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := normalizer_of_unique h82.hL h82.huniq
+  have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_unique_glaPComponent h82.hL h82.huniq
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer ((B ⊓ L : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_inf (Subgroup.le_normalizer h82.hxB)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer h82.hxB)
       (hLn (Subgroup.mem_centralizer_singleton_iff.2 rfl))
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hxN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hxN
   have hzx : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hxp]
   rw [hzx] at hprod
   have hpos : 0 < Nat.card ↥((B ⊓ L) ⊓ Subgroup.zpowers x) := Nat.card_pos
@@ -217,7 +181,7 @@ theorem rank_step {p : ℕ} (hc : S8Ctx G p) (h1016 : I1016HNAt G) {B : Subgroup
         _ ≤ Nat.card ↥(B ⊓ L) * p := hBle
     exact Nat.le_of_mul_le_mul_right h4 hp.pos
   obtain ⟨rfl, h27⟩ := h1016 p hp hp2 (cx x) L (B ⊓ L) T h82.hL hHN inf_le_right
-    (isElemAbelian_mono h82.hB.1 inf_le_left) hTL hT2 hTc (inf_le_left.trans hBT) h3
+    (MovingAround.l1110_isElemAbelian_of_le h82.hB.1 inf_le_left) hTL hT2 hTc (inf_le_left.trans hBT) h3
   have hm : GLATwoLocalRank 3 G ≤ 4 := by
     have h81 : 3 ^ GLATwoLocalRank 3 G ≤ 3 ^ 4 := by
       rw [← hBc]
@@ -256,7 +220,7 @@ theorem lift_elemAbelian {p k : ℕ} (hp : p.Prime) {L : Subgroup G} {E' : Subgr
     exact ⟨⟨y, by show φ y ∈ E'; rw [hy]; exact r.2⟩, Subtype.ext hy⟩
   obtain ⟨P⟩ : Nonempty (Sylow p ↥Y) := inferInstance
   have hRtop : IsPGroup p ↥(⊤ : Subgroup ↥E') :=
-    (isPGroup_of_isElemAbelian hE').of_equiv Subgroup.topEquiv.symm
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE').of_equiv Subgroup.topEquiv.symm
   have hmap : (P : Subgroup ↥Y).map π = ⊤ := by
     have h : (P : Subgroup ↥Y).map π ≤ ⊤ := le_top
     have h2 : ⊤ ≤ (P : Subgroup ↥Y).map π := by
@@ -320,7 +284,7 @@ theorem exists_elemAbelian_of_alt9 {J : Subgroup G} (hJ : IsAltPType 3 J 9) :
     · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
       apply Subtype.ext
       change e.symm a * e.symm b = e.symm b * e.symm a
-      rw [← map_mul, ← map_mul, isElemAbelian_commute hE₉ ha hb]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE₉ ha hb]
     · rintro _ ⟨a, ha, rfl⟩
       change (e.symm a) ^ 3 = 1
       rw [← map_pow, hE₉.2 a ha, map_one]
@@ -371,7 +335,7 @@ theorem exists_rank_five {J D : Subgroup G} (hJ9 : IsAltPType 3 J 9)
     exact Subgroup.mem_centralizer_iff.1 (hDE₀ hg) e he
   · have hN : D ≤ Subgroup.normalizer (E₀ : Set G) :=
       hDE₀.trans (Subgroup.centralizer_le_normalizer _)
-    have h := card_sup_mul_card_inf_of_le_normalizer hN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hbot, Subgroup.card_bot, mul_one, hE₀c, hDc] at h
     rw [h]
     norm_num
@@ -389,7 +353,7 @@ theorem co1_contra {K E V : Subgroup G} {a : G} (hrk : GLATwoLocalRank 3 G = 4) 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hKa (hEK he))) i)).eq
   have hF : IsElemAbelian 3 (E ⊔ Subgroup.zpowers a) :=
-    IsElemAbelian.sup_of_commute hE (isElemAbelian_zpowers ha3) hcomm
+    IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3) hcomm
   have hzN : Subgroup.zpowers a ≤ Subgroup.normalizer (E : Set G) := by
     rw [Subgroup.zpowers_le]
     refine Subgroup.centralizer_le_normalizer _ ?_
@@ -404,7 +368,7 @@ theorem co1_contra {K E V : Subgroup G} {a : G} (hrk : GLATwoLocalRank 3 G = 4) 
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime ha3 ha1
   have hFc : Nat.card ↥(E ⊔ Subgroup.zpowers a) = 3 ^ 5 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hzN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzN
     rw [hinf, Subgroup.card_bot, mul_one, hEc, hza] at h
     rw [h]
     norm_num
@@ -429,7 +393,7 @@ theorem lemma83 (hc : S8Ctx G p) (hin : Inputs83 G p) {B : Subgroup G} {x : G} {
   have hp3 : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx3 : orderOf x = 3 := L83.orderOf_eq_of_mem hp3 h82.hB.1 h82.hxB h82.hx1
-  have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := normalizer_of_unique h82.hL h82.huniq
+  have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_unique_glaPComponent h82.hL h82.huniq
   obtain ⟨y, T, J, I, hyL, hy3, hDc, -, hT1, hT2, hDT, -, hJ, hJ9, -, hI, hIJ, hI8⟩ :=
     hin.i1423 x L hx3 h82.hL hHN
   set D : Subgroup G := altDxy x y with hDdef
@@ -467,10 +431,10 @@ theorem lemma83 (hc : S8Ctx G p) (hin : Inputs83 G p) {B : Subgroup G} {x : G} {
     exact hne
   have hQ2 : IsPGroup 2 Q := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left
   have hIQ : I ≤ Subgroup.normalizer (Q : Set G) := fun g hg =>
-    L83.mem_normalizer_inf (le_normalizer_pCoreOf 2 _ (hIN hg).1)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 _ (hIN hg).1)
       (Subgroup.le_normalizer (hCDa (hIN hg).2))
   have hSI : ⁅S, I⁆ = S := commutator_commutator_eq_of_perfect hQ2 (glaPComponent_perfect hI) hIQ
-  have hSQ : S ≤ Q := L83.commutator_le_of_le_normalizer hIQ
+  have hSQ : S ≤ Q := commutator_le_left_of_le_normalizer hIQ
   have hS2 : IsPGroup 2 S := hQ2.to_le hSQ
   have hIS : I ≤ Subgroup.normalizer (S : Set G) := Subgroup.normalizer_commutator_ge_right Q I
   have hSa : S ≤ cx a := hSQ.trans inf_le_right
@@ -504,8 +468,8 @@ theorem lemma83 (hc : S8Ctx G p) (hin : Inputs83 G p) {B : Subgroup G} {x : G} {
       (le_inf hJK (hJD.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hdD))))
       ((inf_le_inf_right _ hK.1).trans (L83.inf_cx_le_centralizer hDad))
   have hdS : d ∈ Subgroup.normalizer (S : Set G) := by
-    refine L83.mem_normalizer_commutator ?_ ?_
-    · exact L83.mem_normalizer_inf (le_normalizer_pCoreOf 2 _ (hDT hdD)) (Subgroup.le_normalizer (hDa hdD))
+    refine mem_normalizer_commutator_of_mem ?_ ?_
+    · exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 _ (hDT hdD)) (Subgroup.le_normalizer (hDa hdD))
     · exact Subgroup.centralizer_le_normalizer _ (Subgroup.le_centralizer_iff.1 (hIN.trans inf_le_right) hdD)
   have hodd : Odd (Nat.card (GLAPPrimeCoreOf 3 (cx a))) :=
     odd_core_of_big_rank hp3 h82.hB hEa hEel (by rw [hBc, hEc]; norm_num)

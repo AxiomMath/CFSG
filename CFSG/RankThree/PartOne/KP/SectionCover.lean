@@ -9,15 +9,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.Assembly CFSG.RankThree.Coprime
 
-theorem le_pRank_of_elementaryAbelian {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H]
-    (E : Subgroup H) (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 theorem sectionsForceEvenRankFour_of_even_center_cover {Bg : Type} [Group Bg] [Finite Bg]
     {M : Subgroup Bg} (hM : IsQuasisimple M) (hZ : Even (Nat.card (Subgroup.center M)))
     {C : Type} [Group C] (e : M ⧸ Subgroup.center M ≃* C)
@@ -48,7 +39,7 @@ theorem sectionsForceEvenRankFour_of_even_center_cover {Bg : Type} [Group Bg] [F
     exact hh
   have hS : ∃ U' : Subgroup (M ⧸ Subgroup.center M), IsElementaryAbelian 2 U' ∧
       Nat.card U' = 2 ^ (3 + 2) := by
-    obtain ⟨h1, h2⟩ := isElementaryAbelian_map_mulEquiv e.symm hU
+    obtain ⟨h1, h2⟩ := isElementaryAbelian_map_of_mulEquiv e.symm hU
     exact ⟨U.map e.symm.toMonoidHom, h1, by rw [h2, hUc]⟩
   obtain ⟨Y, _, _, _, φY, hs, hk, hr⟩ :=
     even_center_section_small_rank_central_cover 3 h3 hM hZ hS H₁ π hπ

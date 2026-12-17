@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss113Core
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -37,7 +38,7 @@ theorem hss113_ordered (hA : F53Amalgam H M S) {e e' : Geo H M} (hbe : bAt e = b
   ·
     have hZ2 : IsPGroup 2 (Zv e') := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (G := G) (r := 2) (stab e')).to_le (Zv_le_Qv hA e')
     have hcard : Nat.card (((Zv e').subgroupOf (stab e)).map ψ) = (Zv e' ⊓ Qv e).relIndex (Zv e') := by
-      rw [card_map_subgroupOf_eq_relIndex ψ hker hZ', Subgroup.inf_relIndex_left]
+      rw [card_map_subgroupOf_eq ψ hker hZ', Subgroup.inf_relIndex_left]
     have ha'le : (Zv e' ⊓ Qv e).relIndex (Zv e') ≤ 2 := by
       rw [← hcard]
       exact perm3_card_le_two_of_isPGroup _ (isPGroup_map_subgroupOf ψ hZ2)

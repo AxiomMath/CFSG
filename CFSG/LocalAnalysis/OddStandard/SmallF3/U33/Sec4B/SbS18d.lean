@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC18
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF17Y
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -30,14 +31,14 @@ theorem l18_le_sylow (hc : Ctx18S t L S x₁ x₂ lam rho tau om 𝒮) :
 
 theorem l18_card_sylow (hc : Ctx18S t L S x₁ x₂ lam rho tau om 𝒮) : Nat.card 𝒮 = 2 ^ 12 := by
   have hfac : (3 * 2 ^ 12).factorization 2 = 12 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
       Nat.factorization_pow_self Nat.prime_two]
   rw [card_eq_of_isSylowIn hc.sylow, hc.card_K, hfac]
 
 theorem l18_Y_E16 (hc : Ctx18S t L S x₁ x₂ lam rho tau om 𝒮) :
     IsE16In 𝒮 (ctxYq t tau x₁ x₂ rho) := by
-  exact ⟨(l18_le_sylow hc).2.1, l17_Y_elem hc.toCtx13, l17_card_Y hc.toCtx13⟩
+  exact ⟨(l18_le_sylow hc).2.1, Yq_elemAbelian hc.toCtx13, l17_card_Y hc.toCtx13⟩
 
 theorem l18_Y_normal_sylow (hc : Ctx18S t L S x₁ x₂ lam rho tau om 𝒮) :
     NormalIn (ctxYq t tau x₁ x₂ rho) 𝒮 := by

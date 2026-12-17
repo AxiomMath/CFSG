@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153R33
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S153D44
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -44,7 +46,7 @@ theorem input33CharTwoSup_free (h113 : StageLemma14113) :
   have hodd : oddCoreIn (L₁ ⊔ (Yp ⊔ Sgp153 T V₁)) = ⊥ :=
     S153D.input15311Eight_of_stages h113 G T Mc M V₁ V₂ Yp t c.hyp _ hX
   have hsolv : Group.IsSolvable ↥(Yp ⊔ Sgp153 T V₁) := S153D.isSolvable_Yp_sup' h113 c.hyp
-  refine DoubleA3.charTwo_of_no_component (fun K hK => ?_) hodd
+  refine H13.Sec1216Gen.charTwo_of_no_component (fun K hK => ?_) hodd
   have hperf : Group.IsPerfect ↥K := (BenderBranch.isQuasisimple_of_isComponentIn hK).1
   have hKL₁ : K ≤ L₁ := S153R.le_of_isPerfect_of_le_sup_solvable hN hK.1
   exact DoubleA3.not_isComponentIn_of_charTwo hcL K
@@ -102,7 +104,7 @@ theorem input15333_of_charTwoSup_F4 (h11 : StageLemma14111) (h113 : StageLemma14
     have hcent : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) =
         Subgroup.centralizer {z} := by
       rw [hZ]
-      exact centralizer_zpowers_eq z
+      exact centralizer_zpowers' z
     refine ⟨not_le_M_of_isComponentIn c hKc, ?_, ?_, ?_⟩
     · rw [hZ]
       exact hcomm

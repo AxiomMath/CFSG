@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeTransitivity
 public import CFSG.LocalAnalysis.SignalizerFunctor.AbelianReplacementAbelianness
 public import CFSG.LocalAnalysis.SignalizerFunctor.AbelianReplacementConjugator
 public import CFSG.LocalAnalysis.SignalizerFunctor.AbelianReplacementGrowth
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

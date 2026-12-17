@@ -3,6 +3,7 @@ module
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,19 +23,6 @@ theorem not_dvd_exceptional_orders {t : StatedLieTag} (ht : t = .PSL ∨ t = .PS
     | exact fun h => h2 2 (by simpa using h)
     | exact fun h => hp.one_lt.ne' (Nat.dvd_one.1 (by have := Nat.dvd_gcd hpn h; simpa using this))
 
-theorem card_multiplicative_zmod (k : ℕ) : Nat.card (Multiplicative (ZMod k)) = k := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod k) ≃ ZMod k), Nat.card_zmod]
-
-theorem card_generic (t : StatedLieTag) (n p' f : ℕ) :
-    Nat.card (generic t n p' f) =
-      (genericOrders t n p' f).1 * (genericOrders t n p' f).2 := by
-  simp only [generic, Nat.card_prod, card_multiplicative_zmod]
-
-theorem card_exceptional (t : StatedLieTag) (n p' f : ℕ) :
-    Nat.card (exceptional t n p' f) =
-      (exceptionalOrders t n p' f).1 * (exceptionalOrders t n p' f).2 := by
-  simp only [exceptional, Nat.card_prod, card_multiplicative_zmod]
-
 theorem finite_hopf_of_model (hG : GriessAllModelsStatement) {X : Type} [Group X] [Finite X]
     {t : StatedLieTag} {n p' f : ℕ} (hmodel : CFSG.Models.LieModel X t n p' f) :
     Finite (hopfMultiplier X) :=
@@ -50,14 +38,14 @@ theorem hopf_factorization_le (hG : GriessAllModelsStatement) {X : Type} [Group 
   have hcard : Nat.card (hopfMultiplier X) =
       Nat.card (generic t n p' f × exceptional t n p' f) :=
     Nat.card_congr ((hopfMultiplierEquivGriess X).symm.toEquiv.trans eM.toEquiv)
-  rw [Nat.card_prod, card_generic, card_exceptional, hg] at hcard
+  rw [Nat.card_prod, ComponentInitial.EvenTwoMultiplier.card_generic, ComponentInitial.EvenTwoMultiplier.card_exceptional, hg] at hcard
   have hab := not_dvd_exceptional_orders (p' := p') (f := f) ht hp hp2 hpn hn
   have hab0 : (exceptionalOrders t n p' f).1 * (exceptionalOrders t n p' f).2 ≠ 0 := by
     intro h0
     rw [h0] at hab
     exact hab (dvd_zero p)
   rw [hcard, Nat.factorization_mul (by simpa using hg0) hab0]
-  simp only [Finsupp.add_apply, mul_one]
+  simp only [add_apply, mul_one]
   rw [Nat.factorization_eq_zero_of_not_dvd hab]
   simp
 

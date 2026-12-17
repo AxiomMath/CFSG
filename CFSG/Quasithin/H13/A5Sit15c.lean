@@ -9,8 +9,7 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.H13.A5.Orth
-open CFSG.Quasithin.H13.A5 (inSA_swap sq_comm_of_normalizes le_sup_of_sq_mem
-  le_normalizer_of_conj_mem)
+open CFSG.Quasithin.H13.A5 (inSA_swap sq_comm_of_normalizes le_sup_of_sq_mem)
 
 namespace A5SitPf15
 
@@ -117,7 +116,7 @@ theorem nonempty_pf15 (hF956 : A5.StmtF956i) (SY : A5SitY S L₁)
     (hUQ8 : IsQ8Sq ↥(conjClosure V₃ H)) : Nonempty (A5SitPf15 S SY) := by
   obtain ⟨g, hg, hQ8, hS3, hUI⟩ := S.F956_data hF956
   obtain ⟨C⟩ := nonempty_q8Coords hUQ8
-  obtain ⟨v, hv, hvQ⟩ := IsConcreteLE.not_le_iff_exists.1 S.not_V_le
+  obtain ⟨v, hv, hvQ⟩ := not_le_iff_exists_mem_notMem.1 S.not_V_le
   obtain ⟨z, hz1, hzV⟩ := S.exists_V1_eq
   have hzV1 : z ∈ V₁ := (hzV z).2 (Or.inr rfl)
   have hzU : z ∈ conjClosure V₃ H := le_conjClosure _ _ (S.V1_le_V3 hzV1)

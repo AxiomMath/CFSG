@@ -4,6 +4,12 @@ public import Certificates.Data.Kernel.MergeReplay
 public import CFSG.Certificates.Kernel.PackSetSound
 public import CFSG.Sporadic.Co1Block.TwoBCheckDefs
 public import CFSG.Sporadic.Co1Block.CentCheck
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -27,15 +33,6 @@ abbrev St := Array Nat × Array Nat × Array (Nat × Nat) × Array (Nat × Nat �
         s.2.2.1.push ((G[i]!)[u]!, (G[i]!)[v]!), s.2.2.2.push (i, u, v))
   else s
 
-theorem forIn_yield {α β : Type} (l : List α) (init : β) (f : α → β → Id (ForInStep β))
-    (g : β → α → β) (hf : ∀ a b, f a b = pure (.yield (g b a))) :
-    forIn l init f = pure (l.foldl g init) := by
-  induction l generalizing init with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.forIn_cons, hf]
-    exact ih _
-
 theorem step_eq (n : Nat) (G : Array (Array Nat)) (st : St) (h : Nat) :
     mergeSearchStep n G st h =
       if h < st.2.2.1.size then
@@ -54,21 +51,6 @@ theorem step_eq (n : Nat) (G : Array (Array Nat)) (st : St) (h : Nat) :
       simp only [innerA]
       split_ifs <;> rfl
   · simp [mergeSearchStep, hh]
-
-theorem set_get {α : Type} [Inhabited α] {a : Array α} {i j : Nat} {v : α} (hi : i < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by simpa using hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by simpa using hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
 
 theorem get_of_toList {α : Type} [Inhabited α] {a : Array α} {l : List α} (e : a.toList = l)
     {i : Nat} (hi : i < l.length) : a[i]! = l[i] := by
@@ -99,10 +81,8 @@ theorem parOff_eq (w nw j : Nat) : parOff w nw j = 33 + nw + w * j := rfl
 
 theorem szOff_eq (w j : Nat) : szOff w j = 33 + w * j := rfl
 
-theorem land_one (st : Nat) : Nat.land st (nat_lit 1) = st % 2 := Nat.and_one_is_mod st
-
 theorem mod2_eq (st : Nat) : st % 2 = Nat.land (Nat.shiftRight st 0) (2 ^ 1 - 1) := by
-  rw [fld_eq]
+  rw [fld_eq_mod]
   simp
 
 theorem mul_lt_le {w j n : Nat} (h : j < n) : w * j + w ≤ w * n := by
@@ -119,18 +99,6 @@ theorem sz_disj {w i j : Nat} (h : i ≠ j) :
   rw [szOff_eq, szOff_eq]
   rcases disj (w := w) h with h | h <;> [left; right] <;> omega
 
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem nif_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem band_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem ufFind_eq {w nw : Nat} {par : Array Nat} {st : Nat}
     (hp : ∀ j, par[j]! = Nat.land (Nat.shiftRight st (parOff w nw j)) (2 ^ w - 1)) :
     ∀ fuel x, ufFind par fuel x = ufK w (2 ^ w - 1) nw st fuel x
@@ -138,11 +106,11 @@ theorem ufFind_eq {w nw : Nat} {par : Array Nat} {st : Nat}
   | fuel + 1, x => by
     change _ = strictN (Nat.land (Nat.shiftRight st (parOff w nw x)) (2 ^ w - 1))
       (fun p => Bool.rec (motive := fun _ => Nat) (ufK w (2 ^ w - 1) nw st fuel p) x (Nat.beq p x))
-    rw [strictN_eq, ← hp x, ufFind]
+    rw [QMdlK.strictN_q, ← hp x, ufFind]
     by_cases hx : par[x]! = x
     · rw [hx, Nat.beq_refl]
       simp
-    · rw [beq_false hx]
+    · rw [nbeqF hx]
       simp only [beq_iff_eq, hx, ↓reduceIte]
       exact ufFind_eq hp fuel _
 
@@ -168,14 +136,14 @@ theorem rel_write {n w nw : Nat} {G : Array (Array Nat)} {b x Lp : Nat} {s : St}
   · simp [hs1]
   · simp [hs2]
   · intro j
-    rw [setO_other hval (by rw [szOff_eq, parOff_eq]; omega), set_get (by rw [hs1]; exact hp)]
+    rw [setO_other hval (by rw [szOff_eq, parOff_eq]; omega), set_get' (by rw [hs1]; exact hp)]
     by_cases hj : j = p
     · subst hj
       rw [ite_eq_left rfl, setO_get hq]
     · rw [ite_eq_right hj, setO_other hq (par_disj hj),
         setO_other hk (by rw [parOff_eq]; omega), hP j]
   · intro j hj
-    rw [set_get (by rw [hs2]; exact hq')]
+    rw [set_get' (by rw [hs2]; exact hq')]
     by_cases hjq : j = q'
     · subst hjq
       rw [ite_eq_left rfl, setO_get hval]
@@ -216,7 +184,7 @@ theorem genK_rel (hnw : nw = n * w) (hn : n < 2 ^ w) (hcnt : cnt < 2 ^ 32)
   unfold genK at hg ⊢
   rw [hfail] at hg ⊢
   dsimp only at hg ⊢
-  simp only [strictN_eq] at hg ⊢
+  simp only [QMdlK.strictN_q] at hg ⊢
   rw [← hGp u hu, ← hGp v hv, ← ufFind_eq hP, ← ufFind_eq hP] at hg ⊢
   unfold innerA
   generalize ufFind s.1 n (G[i]!)[u]! = ra at hg ⊢
@@ -226,12 +194,12 @@ theorem genK_rel (hnw : nw = n * w) (hn : n < 2 ^ w) (hcnt : cnt < 2 ^ 32)
     rw [Nat.beq_refl] at hg ⊢
     simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
     exact hr
-  · rw [beq_false hrr] at hg ⊢
+  · rw [nbeqF hrr] at hg ⊢
     have hne : (ra != rc) = true := by simpa using hrr
     rw [ite_eq_left hne]
     dsimp only at hg ⊢
     unfold unionK at hg ⊢
-    simp only [strictN_eq, nif_eq, band_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq,
+    simp only [QMdlK.strictN_q, SlpM.chk_nIf, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq,
       Nat.ble_eq] at hg ⊢
     split at hg
     next h1 =>
@@ -291,7 +259,7 @@ theorem procK_rel (hnw : nw = n * w) (hn : n < 2 ^ w) (hcnt : cnt < 2 ^ 32) {nG 
     Rel n w nw G b x Lp ((List.range G.size).foldl (innerA n G u v) s)
       (procK n w (2 ^ w - 1) nw nG cnt Lp Gp u v st) := by
   unfold procK at hg ⊢
-  simp only [nif_eq, band_eq, Bool.and_eq_true, Nat.blt_eq] at hg ⊢
+  simp only [SlpM.chk_nIf, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hg ⊢
   split at hg
   next h =>
     rw [ite_eq_left h]
@@ -331,7 +299,7 @@ theorem stepK_rel (hnw : nw = n * w) (hn : n < 2 ^ w) (hcnt : cnt < 2 ^ 32)
   unfold stepK at hg ⊢
   rw [hfail] at hg ⊢
   dsimp only at hg ⊢
-  simp only [strictN_eq, nif_eq, band_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hg ⊢
+  simp only [QMdlK.strictN_q, SlpM.chk_nIf, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hg ⊢
   split at hg
   next hh =>
     simp only [hh, ↓reduceIte]
@@ -393,7 +361,7 @@ theorem stepK_fold (hnw : nw = n * w) (hn : n < 2 ^ w) (hcnt : cnt < 2 ^ 32)
 end Step
 
 theorem fld_zero (o r : Nat) : Nat.land (Nat.shiftRight 0 o) (2 ^ r - 1) = 0 := by
-  rw [fld_eq]
+  rw [fld_eq_mod]
   simp
 
 theorem init_inv {n w : Nat} (hn : n < 2 ^ w) : ∀ j ≤ n,
@@ -450,7 +418,7 @@ theorem rel_init {n w : Nat} {G : Array (Array Nat)} {b x Lp : Nat} (hn : n < 2 
       (initK n w (2 ^ w - 1) (n * w) b x) := by
   obtain ⟨hT, h0, hk, hf⟩ := init_inv (w := w) hn n le_rfl
   unfold initK
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [foldUp_eq]
   generalize (List.range n).foldl (fun s i => setO (setO s (szOff w i) (2 ^ w - 1) 1)
       (parOff w (n * w) i) (2 ^ w - 1) i) 0 = s at hT h0 hk hf
@@ -463,7 +431,7 @@ theorem rel_init {n w : Nat} {G : Array (Array Nat)} {b x Lp : Nat} (hn : n < 2 
       setO_other hbw (by rw [parOff_eq]; omega), ← mod2_eq]
     exact h0
   · exact setO_lt (setO_lt hT hbw (by rw [parOff_eq]; omega)) h2 (by rw [szOff_eq]; omega)
-  · rw [setO_other h2 (by rw [szOff_eq, parOff_eq]; omega), set_get (by simpa using hx)]
+  · rw [setO_other h2 (by rw [szOff_eq, parOff_eq]; omega), set_get' (by simpa using hx)]
     by_cases hjx : j = x
     · subst hjx
       rw [ite_eq_left rfl, setO_get hbw]
@@ -477,7 +445,7 @@ theorem rel_init {n w : Nat} {G : Array (Array Nat)} {b x Lp : Nat} (hn : n < 2 
           setO_other hbw (by rw [parOff_eq, parOff_eq]; omega),
           fld_high hT (by rw [parOff_eq]; omega)]
         rfl
-  · rw [set_get (by simpa using hb)]
+  · rw [set_get' (by simpa using hb)]
     have hwj := mul_lt_le (w := w) hj
     by_cases hjb : j = b
     · subst hjb
@@ -498,9 +466,9 @@ theorem mergeSearch_eq_of_searchK {n w m nw nG : Nat} {Gp : Nat → Nat} {b x cn
       (List.range cnt).map fun j => (pg w m Lp (3 * j), pg w m Lp (3 * j + 1),
         pg w m Lp (3 * j + 2)) := by
   unfold searchK at h
-  simp only [band_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq, strictB_eq] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq, strictB_eq] at h
   obtain ⟨hm, hnw, hnm, h2m, hb, hx, hcnt, hf1, hf2⟩ := h
-  rw [mask_eq] at hm
+  rw [L34Syl.SB.mask_eq] at hm
   subst hm hnw
   have hw0 := Nat.two_pow_pos w
   have hn : n < 2 ^ w := by omega

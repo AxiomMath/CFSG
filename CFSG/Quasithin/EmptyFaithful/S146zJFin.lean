@@ -61,7 +61,7 @@ theorem IsDecP.exists_Z_le_conj (S : Setting146 G T M) {PQ : Subgroup G}
   have hHN : H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     (S.le_mcOf hH).trans S.normalizer_Z.ge
   have hZinv : ∀ x ∈ H, conjSub x (quasithinOmegaOneCenter T) = quasithinOmegaOneCenter T :=
-    fun x hx => conjSub_eq_of_mem_normalizer (hHN hx)
+    fun x hx => SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHN hx)
   have h1 : quasithinOmegaOneCenter T ≤ conjSub k₂⁻¹ X := (conjSub_le_iff k₂).mp hA
   have e : k₂⁻¹ = (k₂⁻¹ * y) * g * (y * g)⁻¹ := by group
   rw [e, conjSub_mul, conjSub_mul, le_conjSub_iff, hZinv _ (H.inv_mem hky)] at h1
@@ -112,7 +112,7 @@ theorem IsDecP.translate_out (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
     rw [hUτ] at hUQ
     have h1 := conjSub_mono t⁻¹ hUQ
     rw [conjSub_conjSub_inv,
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H (H.inv_mem htH))] at h1
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H (H.inv_mem htH))] at h1
     apply hlt.ne
     rw [hDeqk]
     exact inf_eq_left.mpr h1
@@ -124,7 +124,7 @@ theorem IsDecP.translate_out (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
           conjSub_mono t hA₁
       _ = uHi T M H H₂ := h.conjSub_uHi hred
   · have hZt : conjSub t (quasithinOmegaOneCenter T) = quasithinOmegaOneCenter T :=
-      conjSub_eq_of_mem_normalizer (hHN htH)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHN htH)
     have e : conjSub ((τ * k : ↥(((yOfL22 T M) ⊔ T) ⊔ H)) : G) (uHi T M H H₂) =
         conjSub t (conjSub (k : G) (uHi T M H H₂)) := conjSub_mul t (k : G) _
     rw [e]

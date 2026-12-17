@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35CS63Inn
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,47 +15,6 @@ open Subgroup CFSG.Timmesfeld CFSG.ComponentClassification
 namespace S63
 
 variable {X : Type} [Group X] {ζ : X} {F : Subgroup X}
-
-theorem eq_one_or_eq_of_mem_zpowers_two (h2 : orderOf ζ = 2) {x : X} (hx : x ∈ zpowers ζ) :
-    x = 1 ∨ x = ζ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 by norm_num, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 by norm_num, h, zpow_one]
-
-theorem exists_mem_mul_centralizer {τ : X} (hτ : τ ∈ F ⊔ centralizer (F : Set X)) :
-    ∃ f ∈ F, f⁻¹ * τ ∈ centralizer (F : Set X) := by
-  let S₁ : Subgroup X :=
-    { carrier := {x | ∃ f ∈ F, f⁻¹ * x ∈ centralizer (F : Set X)}
-      mul_mem' := by
-        rintro x y ⟨f, hf, hfx⟩ ⟨g, hg, hgy⟩
-        refine ⟨f * g, mul_mem hf hg, ?_⟩
-        have e : (f * g)⁻¹ * (x * y) = (g⁻¹ * (f⁻¹ * x) * g) * (g⁻¹ * y) := by group
-        rw [e]
-        refine mul_mem ?_ hgy
-        have h1 := mem_centralizer_iff.mp hfx g hg
-        rw [show g⁻¹ * (f⁻¹ * x) * g = f⁻¹ * x by rw [mul_assoc, ← h1]; group]
-        exact hfx
-      one_mem' := ⟨1, one_mem _, by rw [inv_one, one_mul]; exact one_mem _⟩
-      inv_mem' := by
-        rintro x ⟨f, hf, hfx⟩
-        refine ⟨f⁻¹, inv_mem hf, ?_⟩
-        have h3 := mem_centralizer_iff.mp (inv_mem hfx) f⁻¹ (inv_mem hf)
-        have e : f⁻¹⁻¹ * x⁻¹ = f * (f⁻¹ * x)⁻¹ * f⁻¹ := by group
-        rw [e]
-        have h2 : f * (f⁻¹ * x)⁻¹ * f⁻¹ = (f⁻¹ * x)⁻¹ := by
-          calc f * (f⁻¹ * x)⁻¹ * f⁻¹ = f * ((f⁻¹ * x)⁻¹ * f⁻¹) := by group
-            _ = f * (f⁻¹ * (f⁻¹ * x)⁻¹) := by rw [h3]
-            _ = (f⁻¹ * x)⁻¹ := by group
-        rw [h2]
-        exact inv_mem hfx }
-  have hle : F ⊔ centralizer (F : Set X) ≤ S₁ :=
-    sup_le (fun f hf => ⟨f, hf, by rw [inv_mul_cancel]; exact one_mem _⟩)
-      (fun c hc => ⟨1, one_mem _, by rw [inv_one, one_mul]; exact hc⟩)
-  exact hle hτ
 
 namespace SmithConf
 
@@ -165,10 +125,10 @@ theorem comm_zeta {f : X} (hf : f ∈ F) : f * ζ = ζ * f :=
 
 theorem comm_eq_of_mem_E {a b : X} (ha : a ∈ F ⊔ centralizer (F : Set X))
     (hb : b ∈ F ⊔ centralizer (F : Set X)) : a * b * a⁻¹ * b⁻¹ = 1 ∨ a * b * a⁻¹ * b⁻¹ = ζ :=
-  eq_one_or_eq_of_mem_zpowers_two hC.hyp.orderOf_eq (hC.hyp.elemAb a ha b hb).1
+  sft_zpowers_cases hC.hyp.orderOf_eq (hC.hyp.elemAb a ha b hb).1
 
 theorem sq_eq_of_mem_E {a : X} (ha : a ∈ F ⊔ centralizer (F : Set X)) : a * a = 1 ∨ a * a = ζ :=
-  eq_one_or_eq_of_mem_zpowers_two hC.hyp.orderOf_eq (hC.hyp.elemAb a ha a ha).2
+  sft_zpowers_cases hC.hyp.orderOf_eq (hC.hyp.elemAb a ha a ha).2
 
 theorem zeta_ne_one : ζ ≠ 1 := by
   intro h

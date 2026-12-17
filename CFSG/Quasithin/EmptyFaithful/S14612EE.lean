@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612ED
 public import CFSG.Quasithin.EmptyFaithful.S14612DA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,7 +20,7 @@ theorem uHi_le_normalizer (h : HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOne
     (Hi : Subgroup G) (hHi : Hi ≤ H) :
     ⁅conjClosure (VZ T M) H, Hi⁆ ⊔ quasithinOmegaOneCenter T ≤
       Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
-  sup_le ((S145.commutator_le_of_le_normalizer (hHi.trans (le_normalizer_conjClosure _ _))).trans
+  sup_le ((commutator_le_left_of_le_normalizer (hHi.trans (le_normalizer_conjClosure _ _))).trans
     (U_le_normalizer h)) Subgroup.le_normalizer
 
 theorem mIdx_uHi_eq
@@ -98,12 +100,12 @@ theorem isDecP_of_blocks
       conjSub_HLb hs (fun z => mem_conjBy_iff)
     constructor
     · intro hn
-      have h1 := conjSub_eq_of_mem_normalizer hn
+      have h1 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hn
       rw [h2] at h1
       exact HLb_injective (hconjle _ A ⟨⟨s, hs⟩, rfl⟩ hA) hA h1
     · intro hc
       rw [hc] at h2
-      exact CosetGeom.mem_normalizer_of_conjSub_eq h2
+      exact SBc13.mem_normalizer_of_conjSub_eq_self h2
   set H₁ := HLb β L₁ with hH₁
   set H₂ := HLb β L₂ with hH₂
   set H₀ := HLb β (L₁ ⊔ L₂) with hH₀
@@ -143,7 +145,7 @@ theorem isDecP_of_blocks
       rank₂ := ?_ }
   ·
     intro y hy
-    refine CosetGeom.mem_normalizer_of_conjSub_eq (conjSub_HLb hy (fun z => ?_))
+    refine SBc13.mem_normalizer_of_conjSub_eq_self (conjSub_HLb hy (fun z => ?_))
     have hy' : β ⟨y, hy⟩ ∈ β.range := ⟨⟨y, hy⟩, rfl⟩
     have : conjBy (β ⟨y, hy⟩) (L₁ ⊔ L₂) = L₁ ⊔ L₂ := by
       have e : conjBy (β ⟨y, hy⟩) (L₁ ⊔ L₂) = conjBy (β ⟨y, hy⟩) L₁ ⊔ conjBy (β ⟨y, hy⟩) L₂ :=
@@ -239,7 +241,7 @@ theorem isDecP_of_blocks
         (sup_le_sup_right (Subgroup.commutator_mono le_rfl (HLb_le L₂)) (quasithinOmegaOneCenter T))
     · intro y hy
       have hKN : ⁅conjClosure (VZ T M) H, H⁆ ≤ Subgroup.normalizer ((quasithinOmegaOneCenter T) : Set G) :=
-        (S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _)).trans
+        (commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _)).trans
           (U_le_normalizer h)
       have hyN : y ∈ Subgroup.normalizer ((quasithinOmegaOneCenter T) : Set G) := (sup_le hKN Subgroup.le_normalizer) hy
       have hZle : (quasithinOmegaOneCenter T) ≤ (⁅conjClosure (VZ T M) H, H₁⁆ ⊔ (quasithinOmegaOneCenter T)) ⊔ (⁅conjClosure (VZ T M) H, H₂⁆ ⊔ (quasithinOmegaOneCenter T)) :=

@@ -25,11 +25,11 @@ theorem e7_caseII {Z U TC G2 R : Subgroup G} {g : G} (h : E7Pair Z U TC G2 R g)
   set D := centralizerMod A U W with hDdef
   set D' := centralizerMod Z W U with hD'def
   set cM := centralizerMod Z U W with hcMdef
-  have hpU : IsPGroup 2 U := CFSG.Quasithin.F7.isPGroup_of_isElemAbelian h.U_ab
+  have hpU : IsPGroup 2 U := G92.isPGroup_two_of_elem h.U_ab
   have hY : IsElemAbelian 2 W := CFSG.Quasithin.F7.isElemAbelian_conjSub (g := g) h.U_ab
-  have hpW : IsPGroup 2 W := CFSG.Quasithin.F7.isPGroup_of_isElemAbelian hY
+  have hpW : IsPGroup 2 W := G92.isPGroup_two_of_elem hY
   have hcardA : Nat.card A = 2 :=
-    (CFSG.Quasithin.CosetGeom.card_conjSub g Z).trans h.card_Z
+    (Loc442Q.card_conjSub_eq g Z).trans h.card_Z
   have hWN : W ≤ Subgroup.normalizer (TC : Set G) := h.W_le.trans h.G2_normTC
   have hUN : U ≤ Subgroup.normalizer (Z : Set G) := by
     intro u hu
@@ -130,14 +130,14 @@ theorem e7_caseII {Z U TC G2 R : Subgroup G} {g : G} (h : E7Pair Z U TC G2 R g)
     rw [hD'eq]
     exact mIdx_inf_eq_mIdx_sup hWN
   have hcTC : conjSub c TC = TC :=
-    CFSG.Quasithin.F7.conjSub_eq_of_mem_normalizer (h.G2_normTC hcG2)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.G2_normTC hcG2)
   have hc'TC : conjSub c⁻¹ TC = TC :=
-    CFSG.Quasithin.F7.conjSub_eq_of_mem_normalizer (h.G2_normTC (G2.inv_mem hcG2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.G2_normTC (G2.inv_mem hcG2))
   have hcZ : conjSub c Z = Z :=
-    CFSG.Quasithin.F7.conjSub_eq_of_mem_normalizer
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (Subgroup.centralizer_le_normalizer _ (h.G2_cent hcG2))
   have hcU : conjSub c U = U :=
-    CFSG.Quasithin.F7.conjSub_eq_of_mem_normalizer (h.G2_normU hcG2)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.G2_normU hcG2)
   refine ⟨conjSub c W, hcR, ?_, ?_⟩
   · intro hBT
     have hWT : W ≤ TC := by

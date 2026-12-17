@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.LieType.Steinberg.CentralExt.F4TwoMultiplier
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Dickson.Bal207.FamF42Class
 
 public section
 
@@ -17,18 +20,6 @@ open CFSG.HardMathSupport.Dickson.Bal207 (CompShape)
 open CFSG.HardMathSupport.Dickson.Bal207.FamF42 (F42CompType isoInvariant_f42CompType
   compShape_F4_two)
 open CFSG.Blueprint.Chevalley
-
-theorem card_of_f42CompType {Q : Type} [Group Q] (h : F42CompType Q) : Nat.card Q = 1451520 := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F 2 :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
-      (le_refl 1) (by rw [hF]; norm_num)
-  have hZ := CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two (K := F) 3
-  rw [Nat.card_congr e.toEquiv, hZ,
-    show Nat.card (StatedSp 3 F ⧸ (⊥ : Subgroup (StatedSp 3 F))) = Nat.card (StatedSp 3 F) from
-      Nat.card_congr QuotientGroup.quotientBot.toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hF]
-  decide
 
 theorem card_of_isA6 {Q : Type} [Group Q] (h : catalogIs Q S8.isA6) : Nat.card Q = 360 := by
   obtain ⟨i, hi, ⟨e⟩⟩ := h
@@ -58,15 +49,6 @@ theorem card_of_isA6 {Q : Type} [Group Q] (h : catalogIs Q S8.isA6) : Nat.card Q
         · exact hi.elim
       | _ => exact hi.elim
     | _ => exact hi.elim
-
-theorem exists_ne_comm_of_simple_perfect {H : Type*} [Group H] [IsSimpleGroup H]
-    (h : commutator H = ⊤) : ∃ a b : H, a * b ≠ b * a := by
-  have : Group.IsPerfect H := ⟨h⟩
-  by_contra hc
-  apply Group.IsPerfect.not_isMulCommutative H
-  refine IsMulCommutative.of_comm fun a b => ?_
-  by_contra hab
-  exact hc ⟨a, b, hab⟩
 
 theorem center_eq_bot_of_f4two
     {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
@@ -106,7 +88,7 @@ theorem i1431InspF42_holds : I1431InspF42 := by
   · cases d with
     | F4 q =>
       have hq2 : q.card = 2 := hi
-      obtain ⟨hp, -⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+      obtain ⟨hp, -⟩ := primePower_eq_of_card_pow Nat.prime_two
         (s := 1) (by norm_num) (hq2.trans (by norm_num))
       have hK : Nat.card (GaloisField 2 1) = 2 := by
         rw [GaloisField.card 2 1 (by norm_num)]
@@ -128,7 +110,7 @@ theorem i1431InspF42_holds : I1431InspF42 := by
       ·
         have htop : fixSubgroup τ = ⊤ := by
           rw [hτ1]
-          exact fixSubgroup_one_eq_top
+          exact kdc_fixSubgroup_one
         rw [htop] at hA
         have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
         have : IsSimpleGroup Y :=
@@ -137,7 +119,7 @@ theorem i1431InspF42_holds : I1431InspF42 := by
         have hAt : A = ⊤ := KDSpor.eq_top_of_glaPComponent_top hA
         subst hAt
         obtain ⟨φ⟩ := KDSpor.nonempty_pSimple_top_equiv Nat.prime_three
-          (exists_ne_comm_of_simple_perfect hY.1) hA
+          (exists_ne_comm hY.1) hA
         have hcard := CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨_, hv⟩
           (Y ⧸ Subgroup.center Y) ⟨e⟩
         have hYc : Nat.card (Y ⧸ Subgroup.center Y) = Nat.card Y :=
@@ -155,7 +137,7 @@ theorem i1431InspF42_holds : I1431InspF42 := by
         have hlay := hsh.layer _ hA.1 (glaPComponent_perfect hA)
         have hAc := (glaPComponent_isComponent_of_le_layer hA hlay).1
         obtain ⟨φ⟩ := I1431C2.nonempty_centerQuot_equiv_psimple hAc.2.2 inferInstance
-        have h1 := card_of_f42CompType (hsh.type A hAc)
+        have h1 := CatB.I2610.card_of_f42CompType (hsh.type A hAc)
         rw [Nat.card_congr φ.toEquiv, h360] at h1
         norm_num at h1
     | _ => exact hi.elim

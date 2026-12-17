@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieu
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.Quasithin.Vol2.KGFactSporLatInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import Certificates.Kernel.LocalQT.Base.C4075
 
 set_option maxRecDepth 100000
 
@@ -48,14 +50,6 @@ theorem good_tabF {x : G} {t : List ℕ} (hx : (tab 11 x).toArray = t.toArray)
 
 @[irreducible] noncomputable def E (j : ℕ) : G := (slpElts m11a m11b m11Prog).getD j 1
 
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
-
 theorem m11_ta : (tab 11 m11a).toArray = m11ta.toArray := by rw [m11_tab_a]
 
 theorem m11_tb : (tab 11 m11b).toArray = m11tb.toArray := by rw [m11_tab_b]
@@ -68,9 +62,9 @@ theorem tab_node {j : ℕ} (hj : j < m11Prog.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using m11_valid)
+      interval_cases i <;> simp) (by simpa using LQT.C4075.v11)
   have hs : j < (m11Prog.foldl slpStepA #[(tab 11 m11a).toArray, (tab 11 m11b).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : m11Prog.foldl slpStepA #[(tab 11 m11a).toArray, (tab 11 m11b).toArray] = m11SLP := by
@@ -139,7 +133,7 @@ theorem m11_sGensK : genTabs 11 m11SgK = m11STabs ∧
     rw [m11_ta, m11_tb]
     exact m11_cert
   have := sGens_of_baseCertS (n := 11) (List.range 11) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m11a m11b m11Prog m11_valid m11Qp 159 189 193 191 195 m11Enum.1
+    base_of_faithful m11a m11b m11Prog LQT.C4075.v11 m11Qp 159 189 193 191 195 m11Enum.1
     m11Enum.2.1 m11Enum.2.2 4 hc
   refine ⟨?_, this.2⟩
   rw [m11SgK, this.1, m11_ta, m11_tb]

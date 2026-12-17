@@ -8,6 +8,7 @@ public import CFSG.Monster.B.Fischer.Fi22Model
 public import CFSG.Sporadic.FischerOddCore.Fi22FiveExact
 public import CFSG.Sporadic.SmallOddCore.TableFacts
 public import CFSG.Sporadic.FischerOddCore.Fi22Unitary
+import Certificates.Kernel.Sporadic.Fi22.HypWSound
 
 public section
 
@@ -19,10 +20,10 @@ open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.FischerOddCore CFSG.Monster.B.Fisc
 
 theorem rep_tT
     {k : ℕ} (hk : k < 6) : Rep 3510 (tT k) (fi22ExtRep k) :=
-  rep_arrayMap_ofNat (by norm_num) (rep_fi22ExtRep hk)
+  EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_fi22ExtRep hk)
 
 theorem rep_uT : Rep 3510 uT fi22U :=
-  rep_arrayMap_ofNat (by norm_num) rep_fi22U
+  EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) rep_fi22U
 
 theorem siftP_iff
     {T : Table} {g : Equiv.Perm (Fin 3510)} (hT : Rep 3510 T g) :
@@ -44,10 +45,6 @@ theorem siftR_iff
     siftR T = true ↔ g ∈ fi22R := by
   rw [siftR, Bool.or_eq_true, siftP_iff hT, siftP_iff (Rep.compT hT rep_uT), mem_fi22R_iff']
 
-theorem exists_comm_not_mem {k : ℕ} (hk : k < 6) :
-    ∃ c ∈ fi22R, c ∉ fi22P ∧ c * fi22ExtRep k = fi22ExtRep k * c :=
-  Certificates.certificate25640.1 k hk
-
 theorem fi22_index_two :
     ∀ x ∈ fi22R, x ∉ fi22P → ∀ y ∈ fi22R, y ∉ fi22P → x⁻¹ * y ∈ fi22P := by
   intro x hx hxP y hy hyP
@@ -58,7 +55,7 @@ theorem fi22_index_two :
 theorem exists_fi22P_conj
     {k : ℕ} (hk : k < 6) {c : Equiv.Perm (Fin 3510)}
     (hc : c ∈ fi22R) : ∃ g ∈ fi22P, c * fi22ExtRep k * c⁻¹ = g * fi22ExtRep k * g⁻¹ := by
-  obtain ⟨z, hz, hzP, hzt⟩ := exists_comm_not_mem hk
+  obtain ⟨z, hz, hzP, hzt⟩ := CertificateChecks.KernelSpor.Fi22W.exists_comm_not_mem hk
   exact exists_conj_of_index_two fi22_index_two hz hzP hzt hc
 
 theorem conj_mem_P
@@ -147,7 +144,7 @@ theorem card_centralizerIn_R
     {k : ℕ} (hk : k < 6) :
     Nat.card ↥(centralizerIn fi22R (fi22ExtRep k)) =
       2 * Nat.card ↥(centralizerIn fi22P (fi22ExtRep k)) := by
-  obtain ⟨z, hz, hzP, hzt⟩ := exists_comm_not_mem hk
+  obtain ⟨z, hz, hzP, hzt⟩ := CertificateChecks.KernelSpor.Fi22W.exists_comm_not_mem hk
   exact card_inf_centralizer_R hz hzP hzt
 
 theorem two_part_P
@@ -179,18 +176,6 @@ theorem two_part_R_outer
   · exact (two_pow_factorization_eq (k := 14) (b := 405) (by decide) (by norm_num)).trans rfl
   · exact (two_pow_factorization_eq (k := 14) (b := 127575) (by decide) (by norm_num)).trans rfl
   · exact (two_pow_factorization_eq (k := 11) (b := 2835) (by decide) (by norm_num)).trans rfl
-
-theorem center_fi22P :
-    Subgroup.center fi22P = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have : (z : Equiv.Perm (Fin 3510)) ∈
-      Subgroup.centralizer (fi22P : Set (Equiv.Perm (Fin 3510))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
-  rw [fi22P_centralizer, Subgroup.mem_bot] at this
-  exact Subgroup.mem_bot.2 (Subtype.ext this)
 
 theorem fi22_autModel :
     AutModel fi22P fi22R where

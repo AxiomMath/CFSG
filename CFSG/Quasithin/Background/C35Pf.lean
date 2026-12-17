@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C35Claim
 public import CFSG.Quasithin.Background.C31SporL
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -12,16 +13,11 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G] {H R M L V K : Subgroup G}
 
-omit [Finite G] in
-theorem isPGroup_center (hZ : IsPGroup 2 ↥(centerOf K)) : IsPGroup 2 ↥(Subgroup.center ↥K) :=
-  hZ.of_equiv ((MulEquiv.subgroupCongr (map_center_eq_centerOf K)).symm.trans
-    (Subgroup.equivMapOfInjective _ K.subtype K.subtype_injective).symm)
-
 theorem Y_le_M (hC129 : ASC129Statement G) (hC111 : ASC111Statement G)
     (hC19 : ASC19Statement G) (hA3 : A3Orbits G) (h : HypC28 H R M L V)
     (hK : CFSG.Open.IsComponentOf K H) {Y : Subgroup G} (hYK : Y ≤ K)
     (hM0 : conjClosure L M = perfectCore Y) : Y ≤ M := by
-  obtain ⟨T, hT, hRT⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge h.le_M h.pgroup
+  obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge h.le_M h.pgroup
   rw [← c2_12 hC129 hC111 hC19 hA3 h hT hRT]
   refine le_inf (hYK.trans hK.1) ?_
   rw [hM0]
@@ -49,8 +45,8 @@ theorem c31Case1_of (hSp4 : SchurMult2Sp4) (hK : CFSG.Open.IsComponentOf K H)
   rcases hnat with hnat | ⟨hsp, hnat⟩
   · exact Or.inl hnat
   · refine Or.inr ⟨?_, hnat⟩
-    have hc := hSp4 n ↥K hK.2.2 (isPGroup_center hZ) hsp
-    exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    have hc := hSp4 n ↥K hK.2.2 (C48Spor.isPGroup_center_of hZ) hsp
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot) hsp
 
 omit [Finite G] in
@@ -101,7 +97,7 @@ theorem eq_conjClosure_of_isB48TwoModule (hA3 : A3Orbits G) (h : HypC28 H R M L 
     (hB : IsB48TwoModule (conjClosure L M) V) : L = conjClosure L M := by
   obtain ⟨hVM, hVe, -, -, -, -, α, hαs, hαk, -⟩ := hB
   refine C31Spor.eq_conjClosure_of_quotient hA3 h α hαs ?_
-    (C31Spor.quasiNoTwo_L32 (C48.isPSL_of_mulEquiv_statedSL (n := 3) le_rfl (MulEquiv.refl _)))
+    (C31Spor.quasiNoTwo_L32 (R3c2.isPSL_two_of_statedSL (n := 3) le_rfl (MulEquiv.refl _)))
   rw [hαk]
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   exact hV2.of_equiv (Subgroup.subgroupOfEquivOfLe hVM).symm
@@ -127,7 +123,7 @@ theorem c31LieStep_of (hInsp : InspC35) (hC41 : ASC41Statement G)
   have hD := c35Data_of h22two h22four h hK hHN hb ht hM0
   have hYM := Y_le_M hC129 hC111 hC19 hA3 h hK inf_le_left hM0
   have hKM : ¬ K ≤ M := c2_10_two h K hK
-  have hZ := isPGroup_center hb.2.2
+  have hZ := C48Spor.isPGroup_center_of hb.2.2
   have hsmall := hInsp.small G _ _ _ _ hD
   have hc1 : C35Concl1 K (K ⊓ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G))
       (conjClosure L M) V → L = conjClosure L M ∧

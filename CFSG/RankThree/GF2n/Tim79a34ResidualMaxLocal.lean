@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34ResidualMaxAb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,23 +19,12 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem residual_le_normalizer_of_conj_mem {S R : Subgroup G}
-    (h : ∀ m ∈ S, ∀ r ∈ R, m * r * m⁻¹ ∈ R) : S ≤ Subgroup.normalizer (R : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h m hm x
-  · intro hx
-    have h' := h m⁻¹ (S.inv_mem hm) _ hx
-    rwa [show m⁻¹ * (m * x * m⁻¹) * m⁻¹⁻¹ = x by group] at h'
-
 theorem residual_normalizer_le_of_isTI [Finite G] {V M Y : Subgroup G} (hTI : IsTI V)
     (hN : Subgroup.normalizer (V : Set G) = M) (hY : Y ≤ V) (hne : Y ≠ ⊥) :
     Subgroup.normalizer (Y : Set G) ≤ M := by
   intro g hg
   obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  rw [← hN, ← conjSubgroup_eq_self_iff]
+  rw [← hN, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine conjSubgroup_eq_of_isTI hTI fun h => hy1 ?_
   have h1 : g * (y : G) * g⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hg y).mp y.2
   have h2 : g * (y : G) * g⁻¹ ∈ V ⊓ conjSubgroup g V := by
@@ -41,25 +34,6 @@ theorem residual_normalizer_le_of_isTI [Finite G] {V M Y : Subgroup G} (hTI : Is
   rw [h, Subgroup.mem_bot] at h2
   apply Subtype.ext
   simpa using h2
-
-theorem residual_exists_mul_of_mem_sup {P R : Subgroup G}
-    (h : P ≤ Subgroup.normalizer (R : Set G)) {y : G} (hy : y ∈ P ⊔ R) :
-    ∃ p ∈ P, ∃ r ∈ R, y = p * r := by
-  rw [Subgroup.sup_eq_closure] at hy
-  refine Subgroup.closure_induction (p := fun x _ => ∃ p ∈ P, ∃ r ∈ R, x = p * r)
-    ?_ ?_ ?_ ?_ hy
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, R.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, P.one_mem, x, hx, (one_mul x).symm⟩
-  · exact ⟨1, P.one_mem, 1, R.one_mem, (mul_one 1).symm⟩
-  · rintro x y _ _ ⟨p₁, hp₁, r₁, hr₁, rfl⟩ ⟨p₂, hp₂, r₂, hr₂, rfl⟩
-    refine ⟨p₁ * p₂, P.mul_mem hp₁ hp₂, (p₂⁻¹ * r₁ * p₂) * r₂, ?_, by group⟩
-    refine R.mul_mem ?_ hr₂
-    have := (Subgroup.mem_normalizer_iff.mp (h (P.inv_mem hp₂)) r₁).mp hr₁
-    simpa using this
-  · rintro x _ ⟨p, hp, r, hr, rfl⟩
-    refine ⟨p⁻¹, P.inv_mem hp, p * r⁻¹ * p⁻¹, ?_, by group⟩
-    exact (Subgroup.mem_normalizer_iff.mp (h hp) r⁻¹).mp (R.inv_mem hr)
 
 end Helpers
 
@@ -103,7 +77,7 @@ theorem le_P_of_normalized_two_subgroup (hc : MinCex M V Q P H)
     exact le_inf h (inf_le_left.trans hRG)
   by_contra hRP
   have hPR : P ≤ Subgroup.normalizer (R : Set G) :=
-    hPM.trans (residual_le_normalizer_of_conj_mem hMR)
+    hPM.trans (le_normalizer_of_conj hMR)
   have hD2 : IsPGroup 2 ↥(P ⊔ R) := hc.isPGroup_P.to_sup_of_normal_right' hR2 hPR
   have hPD : P ≤ P ⊔ R := le_sup_left
   have : Group.IsNilpotent ↥(P ⊔ R) := hD2.isNilpotent
@@ -113,10 +87,10 @@ theorem le_P_of_normalized_two_subgroup (hc : MinCex M V Q P H)
     lt_top_iff_ne_top.mpr fun h => hne (Subgroup.subgroupOf_eq_top.mp h)
   have hlt' := hnc _ hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hPD] at hlt'
-  obtain ⟨y, hy1, hy2⟩ := _root_.IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨y, hy1, hy2⟩ := _root_.exists_mem_notMem_of_lt hlt'
   rw [Subgroup.mem_subgroupOf] at hy1 hy2
   have hyM : (y : G) ∈ M := hNP ▸ hy1
-  obtain ⟨p, hp, r, hr, hyr⟩ := residual_exists_mul_of_mem_sup hPR y.2
+  obtain ⟨p, hp, r, hr, hyr⟩ := mem_sup_decomp hPR y.2
   have hrM : r ∈ M := by
     have : r = p⁻¹ * (y : G) := by rw [hyr]; group
     rw [this]
@@ -138,7 +112,7 @@ theorem normalizer_inf_residual_le (cfg : ResCfg M V Q P H Φ ψ a T)
   have hPM : P ≤ M ⊓ pResidual 2 G := le_inf (hc.P_le_Q.trans hQM) hPG
   have hRP : R ≤ P := le_P_of_normalized_two_subgroup hc hQP hPG hRG hR2 hMR
   have hMN : M ⊓ pResidual 2 G ≤ Subgroup.normalizer (R : Set G) :=
-    residual_le_normalizer_of_conj_mem hMR
+    le_normalizer_of_conj hMR
   set Z : Subgroup G := R ⊓ Subgroup.centralizer (R : Set G) with hZdef
   have hZR : Z ≤ R := inf_le_left
   have hZP : Z ≤ P := hZR.trans hRP
@@ -172,8 +146,8 @@ theorem normalizer_inf_residual_le (cfg : ResCfg M V Q P H Φ ψ a T)
       _ = (m * z * m⁻¹) * r := by group
   have hUab : ∀ x ∈ Z ⊔ V, ∀ y ∈ Z ⊔ V, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨z₁, hz₁, v₁, hv₁, rfl⟩ := exists_mul_of_mem_sup hZV hx
-    obtain ⟨z₂, hz₂, v₂, hv₂, rfl⟩ := exists_mul_of_mem_sup hZV hy
+    obtain ⟨z₁, hz₁, v₁, hv₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZV hx
+    obtain ⟨z₂, hz₂, v₂, hv₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZV hy
     have e1 : v₁ * z₂ = z₂ * v₁ := (hZV z₂ hz₂ v₁ hv₁).symm
     have e2 : v₂ * z₁ = z₁ * v₂ := (hZV z₁ hz₁ v₂ hv₂).symm
     have e3 : z₁ * z₂ = z₂ * z₁ := hZab _ hz₁ _ hz₂
@@ -193,7 +167,7 @@ theorem normalizer_inf_residual_le (cfg : ResCfg M V Q P H Φ ψ a T)
     exact (Subgroup.mem_normalizer_iff.mp hmN v).mp hv
   have hUn : ∀ m ∈ M ⊓ pResidual 2 G, ∀ x ∈ Z ⊔ V, m * x * m⁻¹ ∈ Z ⊔ V := by
     intro m hm x hx
-    obtain ⟨z, hz, v, hv, rfl⟩ := exists_mul_of_mem_sup hZV hx
+    obtain ⟨z, hz, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZV hx
     have e : m * (z * v) * m⁻¹ = (m * z * m⁻¹) * (m * v * m⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem_sup (hZn m (hMN hm) z hz) (hVn m (Subgroup.mem_inf.mp hm).1 v hv)
@@ -203,7 +177,7 @@ theorem normalizer_inf_residual_le (cfg : ResCfg M V Q P H Φ ψ a T)
     le_V_of_abelian_normalized cfg hX hQP hPG hUM le_sup_right hUab hUn
   have hZle : Z ≤ V := le_sup_left.trans hZV'
   have hZnorm : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
-    residual_le_normalizer_of_conj_mem hZn
+    le_normalizer_of_conj hZn
   intro l hl
   exact residual_normalizer_le_of_isTI hc.ti hc.normalizer_eq hZle hZne (hZnorm hl.1)
 
@@ -279,7 +253,7 @@ theorem residualMaxLocalStatement_holds :
       exact ⟨_, hLmem _ hm' r hr, rfl⟩
     have hLn : L.map (pResidual 2 G).subtype ≤
         Subgroup.normalizer (R.map (pResidual 2 G).subtype : Set G) := by
-      refine residual_le_normalizer_of_conj_mem ?_
+      refine le_normalizer_of_conj ?_
       rintro _ ⟨l, hl, rfl⟩ _ ⟨r, hr, rfl⟩
       exact ⟨_, hLmem l hl r hr, rfl⟩
     have hLM : L ≤ M.subgroupOf (pResidual 2 G) := fun l hl =>

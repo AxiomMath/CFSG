@@ -13,9 +13,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem isElementaryAbelian_of_le {p : ℕ} {A B : Subgroup G} (hA : CFSG.IsElementaryAbelian p A)
-    (hBA : B ≤ A) : CFSG.IsElementaryAbelian p B := CFSG.IsElementaryAbelian.of_le hA hBA
-
 theorem le_of_forall_inf_centralizer_le [Finite G] {p : ℕ} [Fact p.Prime] {B V W : Subgroup G}
     (hB : CFSG.IsElementaryAbelian p B) (hBcard : p ^ 2 ≤ Nat.card B) (hpV : ¬ p ∣ Nat.card V)
     (hBV : B ≤ normalizer (V : Set G))
@@ -53,14 +50,5 @@ theorem mem_inSubgroup_pCore_of_isCharacteristicPType {r : ℕ} (hG : CFSG.IsCha
     intro h hh
     exact Subtype.ext (hxc h ⟨h, hh, rfl⟩)
   exact ⟨⟨x, hx⟩, hchar hxC, rfl⟩
-
-theorem le_inSubgroup_pCore_of_normal {r : ℕ} {Q H : Subgroup G} (hQ : IsPGroup r Q)
-    (hQH : Q ≤ H) (hHQ : H ≤ normalizer (Q : Set G)) :
-    Q ≤ CFSG.inSubgroup (CFSG.pCore r) H := by
-  have hn : (Q.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hQH).mpr hHQ
-  have hp : IsPGroup r (Q.subgroupOf H) := hQ.of_equiv (subgroupOfEquivOfLe hQH).symm
-  have hle : Q.subgroupOf H ≤ CFSG.pCore r H := le_sSup ⟨hn, hp⟩
-  intro x hx
-  exact ⟨⟨x, hQH hx⟩, hle hx, rfl⟩
 
 end CFSG.RankThree.GroupTheory.SteinbergBM

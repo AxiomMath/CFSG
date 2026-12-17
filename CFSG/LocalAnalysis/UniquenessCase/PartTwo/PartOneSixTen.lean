@@ -5,6 +5,9 @@ import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.LocalAnalysis.UniquenessCase.UC6S9
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -101,10 +104,10 @@ private theorem exists_adapted_coord' {p : ℕ} [Fact p.Prime] {E : Subgroup G}
     refine Subgroup.isComplement'_of_card_mul_and_disjoint ?_ hdisj
     rw [hA', hB', hEcard]
     ring
-  obtain ⟨eA⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥A') (p := p)
+  obtain ⟨eA⟩ := nonempty_mulEquiv_of_elementary (W := ↥A') (p := p)
     (n := 1) (fun a b => Subtype.ext (hcommE a.1 b.1)) (fun a => Subtype.ext (hpowE a.1))
     (by rw [hA', pow_one])
-  obtain ⟨eB⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥B') (p := p)
+  obtain ⟨eB⟩ := nonempty_mulEquiv_of_elementary (W := ↥B') (p := p)
     (n := 1) (fun a b => Subtype.ext (hcommE a.1 b.1)) (fun a => Subtype.ext (hpowE a.1))
     (by rw [hB', pow_one])
   let eAB := prodMulEquivOfIsComplement' hcommE hcomp
@@ -299,18 +302,6 @@ private theorem elemAutEquivGL_transvection_form' {p : ℕ} [Fact p.Prime] {E : 
     abel
   exact ⟨(M *ᵥ (Pi.single 0 1)) 1, matrix_eq_transvection10_of_mulVec h1 h0⟩
 
-private lemma transvection_pow {F : Type*} [Field F] {i j : Fin 2} (hij : i ≠ j) (c : F)
-    (n : ℕ) :
-    (Matrix.SpecialLinearGroup.transvection hij c) ^ n =
-      Matrix.SpecialLinearGroup.transvection hij ((n : F) * c) := by
-  induction n with
-  | zero => simp [Matrix.SpecialLinearGroup.transvection_coeff_zero]
-  | succ n ih =>
-    rw [pow_succ, ih, ← Matrix.SpecialLinearGroup.transvection_add]
-    congr 1
-    push_cast
-    ring
-
 private theorem exists_sl2_map {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {E : Subgroup G}
     (hEel : CFSG.Open.IsElemAbelian p E) (hEcard : Nat.card E = p ^ 2)
     {A B : Subgroup G} (hAE : A ≤ E) (hBE : B ≤ E)
@@ -356,7 +347,7 @@ private theorem exists_sl2_map {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {E : Su
     obtain ⟨k, hk⟩ : ∃ k : ℕ, (k : ZMod p) * c₀ = c :=
       ⟨(c * c₀⁻¹).val, by rw [ZMod.natCast_zmod_val, mul_assoc, inv_mul_cancel₀ hc₀ne, mul_one]⟩
     refine ⟨(⟨r₀, hRH r₀.2⟩ : ↥H) ^ k, ?_⟩
-    rw [map_pow, hψ₀, ← map_pow, transvection_pow, hk]
+    rw [map_pow, hψ₀, ← map_pow, transvection_pow_eq_smul, hk]
   have hlower : ∀ c : ZMod p,
       Matrix.SpecialLinearGroup.transvection (one_ne_zero : (1 : Fin 2) ≠ 0) c ∈ T := by
     intro c
@@ -378,7 +369,7 @@ private theorem exists_sl2_map {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {E : Su
     obtain ⟨k, hk⟩ : ∃ k : ℕ, (k : ZMod p) * c₀ = c :=
       ⟨(c * c₀⁻¹).val, by rw [ZMod.natCast_zmod_val, mul_assoc, inv_mul_cancel₀ hc₀ne, mul_one]⟩
     refine ⟨(⟨q₀, hQH q₀.2⟩ : ↥H) ^ k, ?_⟩
-    rw [map_pow, hψ₀, ← map_pow, transvection_pow, hk]
+    rw [map_pow, hψ₀, ← map_pow, transvection_pow_eq_smul, hk]
   have hT : T = ⊤ := by
     refine eq_top_iff.2 fun A _ => ?_
     refine Matrix.SL2.transvection_induction (fun g => g ∈ T) ?_ (fun _ _ => T.mul_mem) A
@@ -607,7 +598,7 @@ private theorem key_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
     exact ⟨le_top, P₁.isPGroup, by simpa using P₁.not_dvd_index⟩
   have hP₁ : CFSG.ABGLocalTools.IsSylowOf p (P₁ : Subgroup G) K' := hP₁top.of_le hP₁K' le_top
-  obtain ⟨k, hkK', hk⟩ := UC6.exists_conj_le_of_isSylowOf hP₁ hX₁K' hX₁p
+  obtain ⟨k, hkK', hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP₁ hX₁K' hX₁p
   have hboundAll : ∀ c ∈ K', CFSG.Open.pRank p (uniqueFourConj c Y₁ ⊓ K) ≤ 1 := by
     intro c hc
     by_contra h
@@ -673,7 +664,7 @@ private theorem key_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact Nat.pow_le_pow_right hp.pos hn2
     obtain ⟨E₂, hE₂le, hE₂el, hE₂card⟩ :=
       exists_elemAbelian_sq_of_isPGroup_exp hp hHp hHexp hcard
-    have h2 := UC6.le_pRank_of_elemAbelian hp hE₂le hE₂el hE₂card
+    have h2 := GLTheoremA.S11.y10xE_le_pRank hp hE₂le hE₂el hE₂card
     omega
   have hX₁P : X₁ ≤ uniqueFourConj k⁻¹ (P₁ : Subgroup G) := by
     intro x hx
@@ -753,17 +744,6 @@ private theorem normal_subgroupOf_uniqueFourConj {Y P : Subgroup G} (hYP : Y ≤
         uniqueFourConj_mono ((Subgroup.normal_subgroupOf_iff_le_normalizer hYP).1 h) g
     _ = Subgroup.normalizer (uniqueFourConj g Y : Set G) := uniqueFourConj_normalizer Y g
 
-omit [Finite G] in
-private theorem uniqueFourConj_mul (a b : G) (Y : Subgroup G) :
-    uniqueFourConj a (uniqueFourConj b Y) = uniqueFourConj (b * a) Y := by
-  ext x
-  rw [mem_uniqueFourConj_iff, mem_uniqueFourConj_iff, mem_uniqueFourConj_iff]
-  rw [show b * (a * x * a⁻¹) * b⁻¹ = (b * a) * x * (b * a)⁻¹ by group]
-
-omit [Finite G] in
-private theorem isPGroup_of_exp {p : ℕ} {Y : Subgroup G} (hexp : ∀ y ∈ Y, y ^ p = 1) :
-    IsPGroup p Y := fun y => ⟨1, by rw [pow_one]; exact Subtype.ext (hexp y y.2)⟩
-
 private theorem one_le_pRank_of_exp {p : ℕ} (hp : p.Prime) {Y : Subgroup G}
     (hexp : ∀ y ∈ Y, y ^ p = 1) (hYne : Y ≠ ⊥) : 1 ≤ CFSG.Open.pRank p Y := by
   obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hYne
@@ -774,8 +754,8 @@ private theorem one_le_pRank_of_exp {p : ℕ} (hp : p.Prime) {Y : Subgroup G}
     rcases hp.eq_one_or_self_of_dvd (orderOf (y : G)) hdvd with h | h
     · exact absurd h hne
     · exact h
-  refine UC6.le_pRank_of_elemAbelian hp (Subgroup.zpowers_le.mpr y.2)
-    (isElemAbelian_zpowers (hexp y y.2)) ?_
+  refine GLTheoremA.S11.y10xE_le_pRank hp (Subgroup.zpowers_le.mpr y.2)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hexp y y.2)) ?_
   rw [Nat.card_zpowers, hord, pow_one]
 
 private theorem part1_E {p : ℕ} (hp : p.Prime) {A B : Subgroup G}
@@ -796,8 +776,8 @@ private theorem part1_E {p : ℕ} (hp : p.Prime) {A B : Subgroup G}
   have hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.1 (hAB ha) b hb).symm
   have hel : CFSG.Open.IsElemAbelian p (A ⊔ B) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (isElemAbelian_of_card_prime hp hA)
-      (isElemAbelian_of_card_prime hp hB) hcomm
+    CFSG.Open.IsElemAbelian.sup_of_commute (s16h_isElemAbelian_of_card_eq_prime hp hA)
+      (s16h_isElemAbelian_of_card_eq_prime hp hB) hcomm
   have hcard : Nat.card ↥(A ⊔ B) = p ^ 2 := by
     have hcomp : (A.subgroupOf (A ⊔ B)).IsComplement' (B.subgroupOf (A ⊔ B)) := by
       refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
@@ -827,7 +807,7 @@ private theorem exists_conj_le_of_le_centralizer {p : ℕ} (hp : p.Prime) {B R :
   have : Fact p.Prime := ⟨hp⟩
   have hRsyl : CFSG.ABGLocalTools.IsSylowOf p R (Subgroup.centralizer (B : Set G)) :=
     hR.of_le hRB le_top
-  obtain ⟨k, hk, hkE⟩ := UC6.exists_conj_le_of_isSylowOf hRsyl hEB hE
+  obtain ⟨k, hk, hkE⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hRsyl hEB hE
   refine ⟨k⁻¹, Subgroup.inv_mem _ hk, fun x hx => ?_⟩
   rw [mem_uniqueFourConj_iff]
   simpa [inv_inv] using hkE x hx
@@ -863,24 +843,6 @@ private theorem part2_of {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {E A B H R Q :
     rw [Subgroup.mem_subgroupOf]
     show q * (x : G) * q⁻¹ * (x : G)⁻¹ ∈ B
     exact hQquot q q.2 x x.2
-
-private theorem exists_mem_normalizer_of_lt_pGroup {p : ℕ} [Fact p.Prime] {H P : Subgroup G}
-    (hP : IsPGroup p P) (hHP : H < P) :
-    ∃ x ∈ P, x ∉ H ∧ x ∈ Subgroup.normalizer (H : Set G) := by
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hHP.ne (le_antisymm hHP.le fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : IP < Subgroup.normalizer (IP : Set P) :=
-    Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (Subgroup.normalizer (H : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hHP.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
 
 private theorem inf_normalizer_not_le_of_not_le {p : ℕ} [Fact p.Prime] {P E H : Subgroup G}
     (hP : IsPGroup p P) (hEP : E ≤ P) (hHP : H ≤ P)
@@ -937,7 +899,7 @@ private theorem card_le_prime_of_pRank_le_one {p : ℕ} (hp : p.Prime) {H : Subg
     rw [hn]
     exact Nat.pow_le_pow_right hp.pos hn2
   obtain ⟨E, hEH, hEel, hEcard⟩ := exists_elemAbelian_sq_of_isPGroup_exp hp hHp hexp hcard
-  have h2 := UC6.le_pRank_of_elemAbelian hp hEH hEel hEcard
+  have h2 := GLTheoremA.S11.y10xE_le_pRank hp hEH hEel hEcard
   omega
 
 private theorem ne_of_inf_centralizer_eq {p : ℕ} (hp : p.Prime) {Y B A : Subgroup G}
@@ -997,7 +959,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     exact h63 r hr hr2 E hE hEel hEcard hΓ
   let Pg : Sylow p G := g⁻¹ • P
   have hPgcoe : (Pg : Subgroup G) = uniqueFourConj g (P : Subgroup G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.sylow_conjugate_eq_map p P g⁻¹
+    sylow_smul_subgroup_eq p P g⁻¹
   obtain ⟨c₁, hc₁K', hbnd₁, hc₁P, hBcard₁, hBeq₁, hBcent₁⟩ :=
     key_step hp hp2 D.maxLocal (UC6.isMaxTwoLocal_conj D.maxLocal g) hMMg h63M h63Mg
       (by rw [hPgcoe]; exact uniqueFourConj_mono hPleM g)
@@ -1011,7 +973,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     simpa [mul_assoc] using this
   have hgc₁ : g * c₁ = (g * c₁ * g⁻¹) * g := by group
   have hYc₁ : uniqueFourConj c₁ (uniqueFourConj g Y) = uniqueFourConj (g * c₁ * g⁻¹ * g) Y := by
-    rw [uniqueFourConj_mul, show g * c₁ * g⁻¹ * g = g * c₁ by group]
+    rw [PartOne.Section8.uniqueFourConj_conj, show g * c₁ * g⁻¹ * g = g * c₁ by group]
   have hNMg : Subgroup.normalizer (uniqueFourConj g D.M : Set G) = uniqueFourConj g D.M :=
     UC6.normalizer_eq_of_isMaxTwoLocal (UC6.isMaxTwoLocal_conj D.maxLocal g)
   have hc₁N : c₁ ∈ Subgroup.normalizer (uniqueFourConj g D.M : Set G) := by
@@ -1026,21 +988,21 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     exact hp.ne_one hBcard.symm
   have hBleYc : B ≤ Yc := inf_le_left
   have hBleM : B ≤ D.M := inf_le_right
-  have hYcp : IsPGroup p Yc := isPGroup_of_exp (uniqueFourConj_exp (uniqueFourConj_exp hYexp g) c₁)
+  have hYcp : IsPGroup p Yc := BrauerLinearThree.isPGroup_of_forall_pow (uniqueFourConj_exp (uniqueFourConj_exp hYexp g) c₁)
   have hBp : IsPGroup p B := hYcp.to_le hBleYc
   have hYcP : Yc ≤ uniqueFourConj c₁ (uniqueFourConj g (P : Subgroup G)) :=
     uniqueFourConj_mono (uniqueFourConj_mono hYP g) c₁
   have hPbgMg : uniqueFourConj (g * c₁) (P : Subgroup G) ≤ uniqueFourConj g D.M := by
     calc uniqueFourConj (g * c₁) P = uniqueFourConj c₁ (uniqueFourConj g P) :=
-          (uniqueFourConj_mul c₁ g P).symm
+          (PartOne.Section8.uniqueFourConj_conj c₁ g P).symm
       _ ≤ uniqueFourConj c₁ (uniqueFourConj g D.M) :=
           uniqueFourConj_mono (uniqueFourConj_mono hPleM g) c₁
       _ = uniqueFourConj g D.M := uniqueFourConj_eq_self_iff.mpr hc₁N
   have hc₁PMg : uniqueFourConj c₁ (uniqueFourConj g (P : Subgroup G)) ≤ uniqueFourConj g D.M := by
-    rw [uniqueFourConj_mul]; exact hPbgMg
+    rw [PartOne.Section8.uniqueFourConj_conj]; exact hPbgMg
   have hBleMg : B ≤ uniqueFourConj g D.M := hBleYc.trans (hYcP.trans hc₁PMg)
   have hBcent : B ≤ Subgroup.centralizer (uniqueFourConj (g * c₁) (P : Subgroup G) : Set G) := by
-    rw [← uniqueFourConj_mul]
+    rw [← PartOne.Section8.uniqueFourConj_conj]
     rw [show B = Yc ⊓ Subgroup.centralizer (X : Set G) from hBeq₁.symm]
     exact hBcent₁
   have hΓYc : rankThreeGamma 1 p Yc ≤ uniqueFourConj g D.M := by
@@ -1049,7 +1011,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     have := gamma_le_uniqueFourConj hp c₁ hΓYg
     rwa [uniqueFourConj_eq_self_iff.mpr hc₁N] at this
   have hBrank : 1 ≤ CFSG.Open.pRank p B :=
-    UC6.le_pRank_of_elemAbelian hp le_rfl (isElemAbelian_of_card_prime hp hBcard)
+    GLTheoremA.S11.y10xE_le_pRank hp le_rfl (s16h_isElemAbelian_of_card_eq_prime hp hBcard)
       (by rw [hBcard, pow_one])
   have hNYc : Subgroup.normalizer (B : Set G) ≤ uniqueFourConj g D.M :=
     gamma_normalizer_le_of_le_nontrivial hp hΓYc hBleYc hBrank
@@ -1078,7 +1040,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     have := gamma_le_uniqueFourConj hp a hΓ
     rwa [uniqueFourConj_eq_self_iff.mpr haN] at this
   have hArank : 1 ≤ CFSG.Open.pRank p A :=
-    UC6.le_pRank_of_elemAbelian hp le_rfl (isElemAbelian_of_card_prime hp hAcard)
+    GLTheoremA.S11.y10xE_le_pRank hp le_rfl (s16h_isElemAbelian_of_card_eq_prime hp hAcard)
       (by rw [hAcard, pow_one])
   have hNA : Subgroup.normalizer (A : Set G) ≤ D.M :=
     gamma_normalizer_le_of_le_nontrivial hp hΓYa hAleYa hArank
@@ -1091,11 +1053,11 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
   have hE_le_Mg : E ≤ uniqueFourConj g D.M := sup_le hAleMg hBleMg
   have hE_le_M : E ≤ D.M := sup_le hAleM hBleM
   have hBleCB : B ≤ Subgroup.centralizer (B : Set G) :=
-    Subgroup.le_centralizer_iff_isMulCommutative.mpr (isElemAbelian_of_card_prime hp hBcard).1
+    Subgroup.le_centralizer_iff_isMulCommutative.mpr (s16h_isElemAbelian_of_card_eq_prime hp hBcard).1
   have hEB : E ≤ Subgroup.centralizer (B : Set G) := sup_le hAleCB hBleCB
   let Pbg : Sylow p G := (g * c₁)⁻¹ • P
   have hPbgcoe : (Pbg : Subgroup G) = uniqueFourConj (g * c₁) (P : Subgroup G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.sylow_conjugate_eq_map p P (g * c₁)⁻¹
+    sylow_smul_subgroup_eq p P (g * c₁)⁻¹
   have hRtop : CFSG.ABGLocalTools.IsSylowOf p (Pbg : Subgroup G) ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
     exact ⟨le_top, Pbg.isPGroup, by simpa using Pbg.not_dvd_index⟩
@@ -1116,14 +1078,14 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
   have hconj_b' : ∀ X : Subgroup G,
       uniqueFourConj (b' * g) X = uniqueFourConj d (uniqueFourConj (g * c₁) X) := by
     intro X
-    rw [uniqueFourConj_mul]
+    rw [PartOne.Section8.uniqueFourConj_conj]
     congr 1
     show (g * c₁ * g⁻¹) * (g * d * g⁻¹) * g = (g * c₁) * d
     group
   have hBd : uniqueFourConj d B = B :=
     uniqueFourConj_eq_self_iff.mpr ((Subgroup.centralizer_le_normalizer _) hdCB)
   have hBleYc' : B ≤ uniqueFourConj (g * c₁) Y := by
-    rw [← uniqueFourConj_mul]; exact hBleYc
+    rw [← PartOne.Section8.uniqueFourConj_conj]; exact hBleYc
   have hBleYb' : B ≤ uniqueFourConj (b' * g) Y := by
     rw [hconj_b' Y]
     calc B = uniqueFourConj d B := hBd.symm
@@ -1132,15 +1094,15 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     hbnd₁ (c₁ * d) ((uniqueFourConj g D.M).mul_mem hc₁K' hdMg)
   have hYb'3 : uniqueFourConj (b' * g) Y = uniqueFourConj (c₁ * d) (uniqueFourConj g Y) := by
     rw [hconj_b' Y]
-    conv_lhs => rw [uniqueFourConj_mul]
-    conv_rhs => rw [uniqueFourConj_mul]
+    conv_lhs => rw [PartOne.Section8.uniqueFourConj_conj]
+    conv_rhs => rw [PartOne.Section8.uniqueFourConj_conj]
     congr 1
     group
   have hrankYbM : CFSG.Open.pRank p (uniqueFourConj (b' * g) Y ⊓ D.M) ≤ 1 := by
     rw [hYb'3]; exact hbnd₁'
   have hYb'exp : ∀ y ∈ uniqueFourConj (b' * g) Y, y ^ p = 1 :=
     uniqueFourConj_exp hYexp (b' * g)
-  have hYb'p : IsPGroup p (uniqueFourConj (b' * g) Y) := isPGroup_of_exp hYb'exp
+  have hYb'p : IsPGroup p (uniqueFourConj (b' * g) Y) := BrauerLinearThree.isPGroup_of_forall_pow hYb'exp
   have hcardYbM : Nat.card ↥(uniqueFourConj (b' * g) Y ⊓ D.M) ≤ p :=
     card_le_prime_of_pRank_le_one hp (hYb'p.to_le inf_le_left)
       (fun x hx => hYb'exp x hx.1) hrankYbM
@@ -1157,7 +1119,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
   have hYb'Mg : uniqueFourConj (b' * g) Y ≤ uniqueFourConj g D.M :=
     (uniqueFourConj_mono hYP (b' * g)).trans hPb'gMg
   have hΓYc' : rankThreeGamma 1 p (uniqueFourConj (g * c₁) Y) ≤ uniqueFourConj g D.M := by
-    rw [← uniqueFourConj_mul]; exact hΓYc
+    rw [← PartOne.Section8.uniqueFourConj_conj]; exact hΓYc
   have hΓYb' : rankThreeGamma 1 p (uniqueFourConj (b' * g) Y) ≤ uniqueFourConj g D.M := by
     rw [hconj_b' Y]
     have := gamma_le_uniqueFourConj hp d hΓYc'
@@ -1328,7 +1290,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     have hE₁M : E₁ ≤ D.M := hE₁Ya.trans hYaM
     have hΓE₁ : rankThreeGamma 1 p E₁ ≤ D.M := gamma_le_of_le hp hΓYa hE₁Ya
     have h63E₁ : UniqueMax D.M E₁ := h63 p hp hp2 E₁ hE₁M hE₁el hE₁card hΓE₁
-    obtain ⟨N, hNmax, hNL⟩ := UC6.exists_rankThreeIsMaxTwoLocal_ge_uc6 hL
+    obtain ⟨N, hNmax, hNL⟩ := RankThreeUC.Section12.NonTI.exists_max_above hL
     have hNE₁ : N ∈ calMOf E₁ := ⟨hNmax, hE₁R.trans (hRL.trans hNL)⟩
     rw [h63E₁, Set.mem_singleton_iff] at hNE₁
     exact hNL.trans (le_of_eq hNE₁)
@@ -1358,7 +1320,7 @@ theorem r6_10_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : UC6.R6_10 D := by
     have hΓE₁ : rankThreeGamma 1 p E₁ ≤ uniqueFourConj g D.M := gamma_le_of_le hp hΓYb' hE₁Yb'
     have h63E₁ : UniqueMax (uniqueFourConj g D.M) E₁ :=
       h63Mg hp hp2 hE₁Mg hE₁el hE₁card hΓE₁
-    obtain ⟨N, hNmax, hNL⟩ := UC6.exists_rankThreeIsMaxTwoLocal_ge_uc6 hL
+    obtain ⟨N, hNmax, hNL⟩ := RankThreeUC.Section12.NonTI.exists_max_above hL
     have hNE₁ : N ∈ calMOf E₁ := ⟨hNmax, hE₁Q.trans (hQL.trans hNL)⟩
     rw [h63E₁, Set.mem_singleton_iff] at hNE₁
     exact hNL.trans (le_of_eq hNE₁)

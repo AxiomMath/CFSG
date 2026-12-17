@@ -31,14 +31,6 @@ theorem walkRootC_eq (L : ℕ) (tab fwd : ByteArray) (fuel : ℕ) :
 
 variable {m : ℕ}
 
-theorem index_le_of_subsetCheckCC (ws : List (List (Fin m × Bool))) (S : List ℕ) {cap n : ℕ}
-    (h : subsetCheckCC ws S cap n = true) :
-    (genSub {r : FreeGroup (Fin m) | r ∈ ws.map FreeGroup.mk} (subsetOf m S)).FiniteIndex ∧
-    (genSub {r : FreeGroup (Fin m) | r ∈ ws.map FreeGroup.mk} (subsetOf m S)).index ≤ n :=
-  index_le_of_check (goodColParams ws _ _ (genSub_words_mem ws (subsetOf m S)))
-    (by simpa [colParams, mkParams] using closure_colLetter ws)
-    (subsetCheckC_of_subsetCheckCC ws S h)
-
 @[expose] def subsetWalkCC (ws : List (List (Fin m × Bool))) (S : List ℕ) (cap n : ℕ)
     (us : List (List (Fin m × Bool))) : Bool :=
   decide ((cap + 2) * ((cols ws).length + 1) ≤ 2 ^ 32) &&

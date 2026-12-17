@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5EndKGFam
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +29,7 @@ theorem card_of_footeFamilyType {G : Type} [Group G] {K : Subgroup G} (hKt : Foo
   · right
     refine ⟨p ^ f, (hp.odd_of_ne_two hp2).pow, h5, ?_⟩
     rw [GSThmB.card_of_lieModel_psl_two hp2 hm]
-    exact RestrictedStd.Spor.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
+    exact CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
 
 theorem sixty_le_card_of_footeFamilyType {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hKt : FooteFamilyType K) : 60 ≤ Nat.card K := by
@@ -34,7 +37,7 @@ theorem sixty_le_card_of_footeFamilyType {G : Type} [Group G] [Finite G] {K : Su
     Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
   rcases card_of_footeFamilyType hKt with h | ⟨q, -, hq, h⟩
   · omega
-  · have := RestrictedStd.Spor.cubic_mono hq
+  · have := mul_sq_sub_one_mono hq
     norm_num at this
     omega
 
@@ -43,14 +46,14 @@ theorem not_footeOrder_20160 :
   rintro (h | ⟨q, hodd, -, hq⟩)
   · omega
   · rcases le_or_gt q 34 with hle | hlt
-    · have := RestrictedStd.Spor.cubic_mono hle
+    · have := mul_sq_sub_one_mono hle
       rcases Nat.lt_or_ge q 34 with h34 | h34
-      · have := RestrictedStd.Spor.cubic_mono (show q ≤ 33 by omega)
+      · have := mul_sq_sub_one_mono (show q ≤ 33 by omega)
         norm_num at this
         omega
       · obtain ⟨k, hk⟩ := hodd
         omega
-    · have := RestrictedStd.Spor.cubic_mono (show 35 ≤ q by omega)
+    · have := mul_sq_sub_one_mono (show 35 ≤ q by omega)
       norm_num at this
       omega
 
@@ -97,7 +100,7 @@ theorem card_mul_card_le_of_coreActionKernel (hK : IsTwoComponentAt z K)
         group
       rw [h1]
       exact inv_mem ho
-    rw [center_eq_bot_of_isSimpleGroup hKna, mem_bot, QuotientGroup.eq_one_iff] at hc
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKna, mem_bot, QuotientGroup.eq_one_iff] at hc
     have hodd : Nat.Coprime 2 (orderOf (⟨x, hxK⟩ : K)) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard _ hc) pPrimeCore_coprime_card
     obtain ⟨k, hk⟩ := hD2 ⟨x, hxD⟩
@@ -150,7 +153,7 @@ theorem isComponent_of_oddCore (hK : IsTwoComponentAt z K)
   refine ⟨hB, ?_⟩
   have hL0 : pPrimeCore 2 ↥(K.subgroupOf (centralizer ({z} : Set X))) = ⊥ := by
     rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 _ hB.2,
-      ← Sporadic.HeldB.oddCore_eq_pPrimeCore_two', hcore, bot_subgroupOf]
+      ← BMCase.gmat_oddCore_eq_pPrimeCore_two, hcore, bot_subgroupOf]
   rw [← pPrimeCore_map_iso 2 (subgroupOfEquivOfLe hK.2.1), hL0, Subgroup.map_bot]
 
 theorem simple_of_oddCore (hK : IsTwoComponentAt z K) (hKs : IsSimpleGroup (K ⧸ pPrimeCore 2 K))
@@ -175,7 +178,7 @@ theorem simple_of_oddCore (hK : IsTwoComponentAt z K) (hKs : IsSimpleGroup (K �
     have h60 : 60 ≤ Nat.card (K ⧸ Open.fusionZStar K) := by
       rcases card_of_footeFamilyType hKt with h1 | ⟨q, -, hq, h1⟩
       · omega
-      · have := RestrictedStd.Spor.cubic_mono hq
+      · have := mul_sq_sub_one_mono hq
         norm_num at this
         omega
     have : Subsingleton (K ⧸ Open.fusionZStar K) := QuotientGroup.subsingleton_iff.mpr h
@@ -208,7 +211,7 @@ theorem smallCentralQuotient_of_oddCore (hK : IsTwoComponentAt z K)
   have hBna : ∃ a b : B, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨eB.symm a, eB.symm b, fun h => hab (eB.symm.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZB : center B = ⊥ := center_eq_bot_of_isSimpleGroup hBna
+  have hZB : center B = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hBna
   let e : B ⧸ center B ≃* K ⧸ Open.fusionZStar K :=
     (((QuotientGroup.quotientMulEquivOfEq hZB).trans QuotientGroup.quotientBot).trans eB).trans
       (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm))
@@ -216,7 +219,7 @@ theorem smallCentralQuotient_of_oddCore (hK : IsTwoComponentAt z K)
   rcases hKt with hA | ⟨p, f, hp, hp2, hf, h5, hm⟩
   · obtain ⟨e7⟩ := hA
     exact Or.inr (Or.inl ⟨e.trans e7⟩)
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hm⟩
 
 theorem false_of_compsSatisfy_not_small (hK : IsTwoComponentAt z K)
     (hKs : IsSimpleGroup (K ⧸ pPrimeCore 2 K)) (hKt : FooteFamilyType K)
@@ -251,7 +254,7 @@ theorem oddCore_centralizer_eq_bot_of_sporadicOddCoreFree {s : TauCeti.SporadicN
     (ht : orderOf t = 2) : CFSG.oddCore (centralizer ({t} : Set S)) = ⊥ := by
   have hF : CFSG.generalizedFitting S = ⊤ :=
     (CFSG.generalizedFitting_eq_componentClassification S).trans
-      CatLeaf.generalizedFitting_subgroup_eq_top_of_simple
+      GSLit.generalizedFitting_eq_top_of_simple
   let eF : CFSG.generalizedFitting S ≃* S := (MulEquiv.subgroupCongr hF).trans topEquiv
   have : IsSimpleGroup (CFSG.generalizedFitting S) := eF.isSimpleGroup
   refine hs S inferInstance ?_ ⟨eF.trans e⟩ t ht

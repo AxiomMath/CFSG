@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Perm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Tools
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Six
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,8 +42,8 @@ theorem seg27_case2 {X₀ X₁ : Subgroup (Equiv.Perm (Fin 8))} {p q : Fin 8}
   have hcardC : Nat.card (seg27AltFix ({p, q} : Set (Fin 8))) = 360 :=
     seg27_card_altFix_two h₀.ne
   have hprod : 60 * 60 ≤ 360 * Nat.card Z := by
-    have h := seg27_card_mul_card_le (A := X₀) (B := X₁)
-      (C := seg27AltFix ({p, q} : Set (Fin 8))) hX₀C hX₁C
+    have h := gzNo_card_mul_le (A := X₀) (B := X₁)
+      (Z := seg27AltFix ({p, q} : Set (Fin 8))) hX₀C hX₁C
     rw [h₀.card, h₁.card, hcardC] at h
     exact h
   have hZge : 10 ≤ Nat.card Z := by omega

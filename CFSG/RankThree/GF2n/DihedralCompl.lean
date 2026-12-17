@@ -2,6 +2,9 @@ module
 
 public import Mathlib.LinearAlgebra.Semisimple
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -9,21 +12,7 @@ namespace CFSG.RankThree.GF2n
 
 open Module Polynomial
 
-theorem add_self_eq_zero_of_charTwo (K : Type*) {V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
-    [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-theorem finrank_map_add_finrank_inf_ker (f : V →ₗ[K] V) (P : Submodule K V) :
-    finrank K (P.map f) + finrank K ↥(P ⊓ LinearMap.ker f) = finrank K P := by
-  have h := LinearMap.finrank_range_add_finrank_ker (f.domRestrict P)
-  rw [LinearMap.range_domRestrict] at h
-  have hk : LinearMap.ker (f.domRestrict P) = (LinearMap.ker f).comap P.subtype := by
-    ext x
-    simp
-  rw [hk, ← Submodule.finrank_map_subtype_eq P, Submodule.map_comap_subtype] at h
-  exact h
 
 variable [CharP K 2]
 
@@ -40,13 +29,9 @@ theorem sub_one_apply_sub_one_apply {a : End K V} (ha : a * a = 1) (v : V) :
   calc v - a v - (a v - v) = (v + v) - (a v + a v) := by abel
     _ = 0 := by rw [add_self_eq_zero_of_charTwo K, add_self_eq_zero_of_charTwo K, sub_zero]
 
-omit [FiniteDimensional K V] [CharP K 2] in
-theorem mem_ker_sub_one {a : End K V} {v : V} : v ∈ LinearMap.ker (a - 1) ↔ a v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
-
 theorem finrank_le_two_mul_finrank_inf_ker {a : End K V} (ha : a * a = 1) {P : Submodule K V}
     (hP : P ≤ P.comap a) : finrank K P ≤ 2 * finrank K ↥(P ⊓ LinearMap.ker (a - 1)) := by
-  have h := finrank_map_add_finrank_inf_ker (a - 1) P
+  have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker (a - 1) P
   have hle : P.map (a - 1) ≤ P ⊓ LinearMap.ker (a - 1) := by
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨?_, ?_⟩
@@ -68,7 +53,7 @@ theorem dihedral_split {a b : End K V} (ha : a * a = 1) (hb : b * b = 1)
   have hdis : (P ⊓ LinearMap.ker (a - 1)) ⊓ (P ⊓ LinearMap.ker (b - 1)) = ⊥ := by
     rw [eq_bot_iff]
     rintro v ⟨⟨-, hva⟩, ⟨-, hvb⟩⟩
-    exact (Submodule.mem_bot K).mpr (hfix v (mem_ker_sub_one.mp hva) (mem_ker_sub_one.mp hvb))
+    exact (Submodule.mem_bot K).mpr (hfix v (lineFix_iff.mp hva) (lineFix_iff.mp hvb))
   have h3 := Submodule.finrank_sup_add_finrank_inf_eq (P ⊓ LinearMap.ker (a - 1))
     (P ⊓ LinearMap.ker (b - 1))
   rw [hdis, finrank_bot, add_zero] at h3
@@ -93,8 +78,8 @@ theorem exists_isCompl_of_dihedral {a b : End K V} (ha : a * a = 1) (hb : b * b 
     ∃ W : Submodule K V, W ≤ W.comap a ∧ W ≤ W.comap b ∧ IsCompl U W := by
   obtain ⟨La, hLa⟩ : ∃ L : Submodule K V, L = LinearMap.ker (a - 1) := ⟨_, rfl⟩
   obtain ⟨Lb, hLb⟩ : ∃ L : Submodule K V, L = LinearMap.ker (b - 1) := ⟨_, rfl⟩
-  have hmLa : ∀ v, v ∈ La ↔ a v = v := fun v => by rw [hLa, mem_ker_sub_one]
-  have hmLb : ∀ v, v ∈ Lb ↔ b v = v := fun v => by rw [hLb, mem_ker_sub_one]
+  have hmLa : ∀ v, v ∈ La ↔ a v = v := fun v => by rw [hLa, lineFix_iff]
+  have hmLb : ∀ v, v ∈ Lb ↔ b v = v := fun v => by rw [hLb, lineFix_iff]
   have htop : (⊤ : Submodule K V) ≤ (⊤ : Submodule K V).comap a := fun _ _ => trivial
   have htop' : (⊤ : Submodule K V) ≤ (⊤ : Submodule K V).comap b := fun _ _ => trivial
   obtain ⟨hV1, hV2, hV3⟩ := dihedral_split ha hb hfix htop htop'

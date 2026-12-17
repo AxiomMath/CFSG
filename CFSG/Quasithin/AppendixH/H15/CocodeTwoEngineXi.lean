@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.AppendixH.H15.CocodeTwoEngine
 public import CFSG.Quasithin.AppendixH.H15.Vocab
 public import CFSG.Quasithin.Background.D2Coprime
+import CFSG.Mathlib.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Bitwise
 
 public section
 
@@ -18,15 +20,10 @@ variable {D : KData} {c : MaskCoords V D.n} {A : Subgroup (MulAut V)}
 
 private theorem par_zero : par 0 = 0 := by simp [par, parF]
 
-private theorem xor_mod_two (a b : ℕ) : (a ^^^ b) % 2 = a % 2 ^^^ b % 2 := by
-  rw [Nat.xor_mod_two_eq, Nat.add_mod]
-  rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
-    rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;> simp [ha, hb]
-
 private theorem parF_xor : ∀ k (a b : ℕ), parF k (a ^^^ b) = parF k a ^^^ parF k b
   | 0, a, b => by simp [parF]
   | k + 1, a, b => by
-      rw [parF, parF, parF, Nat.xor_div_two, parF_xor k, xor_mod_two]
+      rw [parF, parF, parF, Nat.xor_div_two, parF_xor k, Monster.B.TwoA.Sp8.P0Rank.xor_mod_two]
       ac_rfl
 
 private theorem par_xor (a b : ℕ) : par (a ^^^ b) = par a ^^^ par b := parF_xor 16 a b
@@ -38,25 +35,6 @@ private theorem inX_xor (D : KData) {a b : ℕ} (ha : D.inX a = true) (hb : D.in
 
 private theorem inX_zero (D : KData) : D.inX 0 = true := by
   simp [KData.inX, par_zero]
-
-private theorem actM_zero (cs : List ℕ) : actM cs 0 = 0 := by
-  induction cs with
-  | nil => rfl
-  | cons c cs ih => simp [actM, ih]
-
-private theorem testBit_one_shiftLeft (m k : ℕ) : (1 <<< m).testBit k = decide (k = m) := by
-  rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
-  exact decide_eq_decide.mpr eq_comm
-
-private theorem testBit_foldl_or (l : List ℕ) (a k : ℕ) :
-    (l.foldl (fun acc m => acc ||| (1 <<< m)) a).testBit k =
-      (a.testBit k || decide (k ∈ l)) := by
-  induction l generalizing a with
-  | nil => simp
-  | cons m l ih =>
-      rw [List.foldl_cons, ih, Nat.testBit_lor, testBit_one_shiftLeft]
-      simp only [List.mem_cons, Bool.decide_or]
-      cases a.testBit k <;> cases decide (k = m) <;> cases decide (k ∈ l) <;> rfl
 
 private theorem two_le_countP : ∀ {l : List ℕ} {p : ℕ → Bool} {a b : ℕ},
     a ∈ l → b ∈ l → a ≠ b → p a = true → p b = true → 2 ≤ l.countP p
@@ -77,11 +55,6 @@ private theorem two_le_countP : ∀ {l : List ℕ} {p : ℕ → Bool} {a b : ℕ
         · have ih := two_le_countP ha hb hab hpa hpb
           split <;> omega
 
-private theorem vm_inv' {n : ℕ} (c : MaskCoords V n) (m : ℕ) : (c.vm m)⁻¹ = c.vm m := by
-  have h : c.vm m * c.vm m = 1 := by
-    simpa [pow_two] using c.sq_eq_one (c.vm m)
-  exact inv_eq_of_mul_eq_one_left h
-
 private def xiSetSub (D : KData) (c : MaskCoords V D.n) : Subgroup V where
   carrier := {v | ∃ m < 2 ^ D.n, v = c.vm m ∧ D.inX m = true}
   one_mem' := ⟨0, Nat.two_pow_pos D.n, c.vm_zero.symm, inX_zero D⟩
@@ -90,21 +63,7 @@ private def xiSetSub (D : KData) (c : MaskCoords V D.n) : Subgroup V where
     exact ⟨a ^^^ b, Nat.xor_lt_two_pow ha hb, (c.vm_xor a b).symm, inX_xor D hxa hxb⟩
   inv_mem' := by
     rintro v ⟨a, ha, rfl, hxa⟩
-    exact ⟨a, ha, vm_inv' c a, hxa⟩
-
-private theorem good_chkCols {D : KData} (hD : D.good = true) : D.chkCols = true := by
-  unfold KData.good at hD; simp only [Bool.and_eq_true] at hD; exact hD.1.1.1.1.1.1.1.1.1
-
-private theorem good_chkLU {D : KData} (hD : D.good = true) {m : ℕ} (hm : m < 2 ^ D.n) :
-    D.inU m = true ↔ ∀ t < 16, D.fixes t m = true := by
-  have hlu : D.chkLU = true := by
-    unfold KData.good at hD; simp only [Bool.and_eq_true] at hD; exact hD.1.1.1.1.1.1.1.2
-  rw [KData.chkLU] at hlu
-  rw [List.all_eq_true] at hlu
-  have h := hlu m (List.mem_range.mpr hm)
-  rw [beq_iff_eq] at h
-  rw [h, List.all_eq_true]
-  simp [List.mem_range]
+    exact ⟨a, ha, B45Mat.vm_inv_eq c a, hxa⟩
 
 private theorem good_chkCard_inX {D : KData} (hD : D.good = true) :
     ((List.range (2 ^ D.n)).filter D.inX).length = 2 ^ (D.n - 1) := by
@@ -234,25 +193,9 @@ private theorem good_chkTV {D : KData} (hD : D.good = true) {t m : ℕ} (ht : t 
   rw [List.all_eq_true] at h1
   exact h1 m (List.mem_range.mpr hm)
 
-private theorem good_cols_spec {D : KData} (hD : D.good = true) {t : ℕ} (ht : t < 16) :
-    ∀ x ∈ D.cols.getD t [], x < 2 ^ D.n := by
-  have hcols := good_chkCols hD
-  rw [KData.chkCols] at hcols
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hcols
-  have hlen : D.cols.length = 16 := hcols.1.1.1
-  have hall : D.cols.all (fun c => decide (c.length = D.n) && c.all fun x => decide (x < 2 ^ D.n)) =
-      true := hcols.2
-  have ht' : t < D.cols.length := by rw [hlen]; exact ht
-  have hc : D.cols.getD t [] ∈ D.cols := by
-    rw [List.getD_eq_getElem (l := D.cols) (d := []) (hn := ht')]
-    exact List.getElem_mem ht'
-  have hc' := (List.all_eq_true.mp hall) _ hc
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc'
-  exact hc'.2
-
 private theorem good_actM_lt {D : KData} (hD : D.good = true) {t : ℕ} (ht : t < 16) (m : ℕ) :
     actM (D.cols.getD t []) m < 2 ^ D.n :=
-  actM_lt (good_cols_spec hD ht) m
+  actM_lt (good_cols_getD_lt hD ht) m
 
 private theorem good_n_pos {D : KData} (hD : D.good = true) : 0 < D.n := by
   by_contra hn
@@ -262,7 +205,7 @@ private theorem good_n_pos {D : KData} (hD : D.good = true) : 0 < D.n := by
     rw [hn0] at hm
     exact Nat.lt_one_iff.mp hm
   have hU0 : D.inU 0 = true :=
-    (good_chkLU hD (m := 0) (Nat.two_pow_pos D.n)).2
+    (good_lu_spec hD (m := 0) (Nat.two_pow_pos D.n)).2
       (by intro t _; simp [KData.fixes, actM_zero])
   rw [hm0] at hnotU
   rw [hU0] at hnotU
@@ -271,7 +214,7 @@ private theorem good_n_pos {D : KData} (hD : D.good = true) : 0 < D.n := by
 private theorem good_ct_lt {D : KData} (hD : D.good = true) {t : ℕ} (ht : t < 16) :
     D.ct t < 2 ^ D.n := by
   have hn := good_n_pos hD
-  have hspec := good_cols_spec hD ht
+  have hspec := good_cols_getD_lt hD ht
   have hlt : (D.cols.getD t []).headD 0 < 2 ^ D.n := by
     cases hc : D.cols.getD t [] with
     | nil =>
@@ -287,7 +230,7 @@ private theorem good_ct_lt {D : KData} (hD : D.good = true) {t : ℕ} (ht : t < 
 private theorem vm_mem_xiSub_of (_hD : D.good = true) (_hA : ActsByMats c A D.cols)
     {g : MulAut V} (hg : g ∈ A) (hg1 : g ≠ 1) {m : ℕ} (_hm : m < 2 ^ D.n)
     (hgv : g (c.vm m) = c.vm m) : c.vm m ∈ xiSub A := by
-  have hfx : c.vm m ∈ fixV (Subgroup.zpowers g) := CFSG.Quasithin.mem_fixV_zpowers_iff.mpr hgv
+  have hfx : c.vm m ∈ fixV (Subgroup.zpowers g) := Quasithin.mem_fixV_zpowers_iff_apply.mpr hgv
   rw [xiSub]
   exact (le_iSup₂_of_le g hg (le_iSup_of_le
     (f := fun _ : g ≠ 1 => fixV (Subgroup.zpowers g)) hg1 le_rfl) :
@@ -314,7 +257,7 @@ theorem engine_mem_xiSub (hD : D.good = true) (hA : ActsByMats c A D.cols) (v : 
   · rintro ⟨m, hm, rfl, hx⟩
     have hbit : (((combos (D.xb.map Prod.fst)).foldl
         (fun acc m => acc ||| (1 <<< m)) 0).testBit m) = true := good_chkXb₂ hD hm hx
-    have hfold := testBit_foldl_or (combos (D.xb.map Prod.fst)) 0 m
+    have hfold := testBit_foldl (combos (D.xb.map Prod.fst)) 0 m
     rw [hbit] at hfold
     have hmem : m ∈ combos (D.xb.map Prod.fst) := by simpa using hfold.symm
     have hco : ∀ a ∈ D.xb.map Prod.fst, c.vm a ∈ xiSub A := by
@@ -333,15 +276,6 @@ theorem engine_mem_xiSub (hD : D.good = true) (hA : ActsByMats c A D.cols) (v : 
 private theorem mem_xiSub_iff_inX (hD : D.good = true) (hA : ActsByMats c A D.cols) {m : ℕ}
     (hm : m < 2 ^ D.n) : c.vm m ∈ xiSub A ↔ D.inX m = true := by
   rw [engine_mem_xiSub hD hA]
-  constructor
-  · rintro ⟨m', hm', heq, hx⟩
-    have hmm := c.vm_inj m m' hm hm' heq
-    rwa [← hmm] at hx
-  · intro hx; exact ⟨m, hm, rfl, hx⟩
-
-private theorem mem_fixV_iff_inU (hD : D.good = true) (hA : ActsByMats c A D.cols) {m : ℕ}
-    (hm : m < 2 ^ D.n) : c.vm m ∈ fixV A ↔ D.inU m = true := by
-  rw [engine_mem_fixV hD hA]
   constructor
   · rintro ⟨m', hm', heq, hx⟩
     have hmm := c.vm_inj m m' hm hm' heq
@@ -367,12 +301,12 @@ private theorem IsTranspAxis_of_index (hD : D.good = true) (hA : ActsByMats c A 
     have halt : actM (D.cols.getD t []) m ^^^ m < 2 ^ D.n :=
       Nat.xor_lt_two_pow (good_actM_lt hD ht m) hm
     have hmem : c.vm (actM (D.cols.getD t []) m ^^^ m) ∈ fixV A :=
-      (mem_fixV_iff_inU hD hA halt).mpr (by
+      (mem_fixV_iff hD hA halt).mpr (by
         have htv := good_chkTV hD ht hm
         rw [hinX] at htv
         simpa using htv)
     have hgoal : g (c.vm m) * (c.vm m)⁻¹ = c.vm (actM (D.cols.getD t []) m ^^^ m) := by
-      simp only [hgt m, vm_inv' c, ← c.vm_xor]
+      simp only [hgt m, B45Mat.vm_inv_eq c, ← c.vm_xor]
     rwa [hgoal]
   · intro x hx
     obtain ⟨m, hm, rfl⟩ := c.vm_surj x
@@ -385,13 +319,13 @@ private theorem IsTranspAxis_of_index (hD : D.good = true) (hA : ActsByMats c A 
     have hab : actM (D.cols.getD t []) m ^^^ m ^^^ D.ct t < 2 ^ D.n :=
       Nat.xor_lt_two_pow halt (good_ct_lt hD ht)
     have hmem : c.vm (actM (D.cols.getD t []) m ^^^ m ^^^ D.ct t) ∈ fixV A :=
-      (mem_fixV_iff_inU hD hA hab).mpr (by
+      (mem_fixV_iff hD hA hab).mpr (by
         have htv := good_chkTV hD ht hm
         rw [hnotX] at htv
         simpa using htv)
     have hgoal : g (c.vm m) * (c.vm m)⁻¹ * (c.vm (D.ct t))⁻¹
         = c.vm (actM (D.cols.getD t []) m ^^^ m ^^^ D.ct t) := by
-      simp only [hgt m, vm_inv' c, ← c.vm_xor]
+      simp only [hgt m, B45Mat.vm_inv_eq c, ← c.vm_xor]
     rwa [hgoal]
 
 theorem engine_rkIdx_xiSub (hD : D.good = true) (hA : ActsByMats c A D.cols) :
@@ -469,7 +403,7 @@ theorem engine_transv (hD : D.good = true) (hA : ActsByMats c A D.cols) :
     obtain ⟨g, hgA, hgt⟩ := engine_exists_elem hD hA ht16
     refine ⟨g, hgA, ?_⟩
     have hu_mem : c.vm (m ^^^ D.ct t) ∈ fixV A :=
-      (mem_fixV_iff_inU hD hA (Nat.xor_lt_two_pow hm (good_ct_lt hD ht16))).mpr hUt
+      (mem_fixV_iff hD hA (Nat.xor_lt_two_pow hm (good_ct_lt hD ht16))).mpr hUt
     have hbase := IsTranspAxis_of_index hD hA ht16 hgt
     have hmoved : IsTranspAxis g (fixV A) (xiSub A) (c.vm (m ^^^ D.ct t) * c.vm (D.ct t)) :=
       transpAxis_mul_left_mem hu_mem hbase
@@ -494,10 +428,10 @@ theorem engine_transv (hD : D.good = true) (hA : ActsByMats c A D.cols) :
         Nat.xor_lt_two_pow (good_actM_lt hD ht16 1) h1lt
       have hx1 : D.inX 1 = false := good_chkCt_one hD
       have hgx : g (c.vm 1) * (c.vm 1)⁻¹ = c.vm (actM (D.cols.getD t []) 1 ^^^ 1) := by
-        simp only [hgt 1, vm_inv' c, ← c.vm_xor]
+        simp only [hgt 1, B45Mat.vm_inv_eq c, ← c.vm_xor]
       have hUA : c.vm (actM (D.cols.getD t []) 1 ^^^ 1) ∈ fixV A := hgx ▸ hmod (c.vm 1)
       have hUa : D.inU (actM (D.cols.getD t []) 1 ^^^ 1) = true :=
-        (mem_fixV_iff_inU hD hA ha_lt).mp hUA
+        (mem_fixV_iff hD hA ha_lt).mp hUA
       have htv := good_chkTV hD ht16 h1lt
       rw [hx1] at htv
       have hUat : D.inU (actM (D.cols.getD t []) 1 ^^^ 1 ^^^ D.ct t) = true := by
@@ -505,7 +439,7 @@ theorem engine_transv (hD : D.good = true) (hA : ActsByMats c A D.cols) :
       have hat_lt : actM (D.cols.getD t []) 1 ^^^ 1 ^^^ D.ct t < 2 ^ D.n :=
         Nat.xor_lt_two_pow ha_lt (good_ct_lt hD ht16)
       have hUAt : c.vm (actM (D.cols.getD t []) 1 ^^^ 1 ^^^ D.ct t) ∈ fixV A :=
-        (mem_fixV_iff_inU hD hA hat_lt).mpr hUat
+        (mem_fixV_iff hD hA hat_lt).mpr hUat
       have hctU : c.vm (D.ct t) ∈ fixV A := by
         have hprod : c.vm (actM (D.cols.getD t []) 1 ^^^ 1)
             * c.vm (actM (D.cols.getD t []) 1 ^^^ 1 ^^^ D.ct t) ∈ fixV A :=
@@ -517,7 +451,7 @@ theorem engine_transv (hD : D.good = true) (hA : ActsByMats c A D.cols) :
           rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
         rwa [heq] at hprod
       have hct_true : D.inU (D.ct t) = true :=
-        (mem_fixV_iff_inU hD hA (good_ct_lt hD ht16)).mp hctU
+        (mem_fixV_iff hD hA (good_ct_lt hD ht16)).mp hctU
       rw [hct_true] at hct_false
       exact Bool.false_ne_true hct_false.symm
     exact (engine_one_iff hD ht16 hgt).mpr ht0
@@ -527,7 +461,7 @@ end EngineXi
 private theorem map_fixV_zpowers {a h : MulAut V} {y : V}
     (hy : y ∈ fixV (Subgroup.zpowers a)) :
     h y ∈ fixV (Subgroup.zpowers (h * a * h⁻¹)) := by
-  rw [CFSG.Quasithin.mem_fixV_zpowers_iff] at hy ⊢
+  rw [Quasithin.mem_fixV_zpowers_iff_apply] at hy ⊢
   simpa [MulAut.mul_apply] using congrArg h hy
 
 private theorem mem_xiSub_conj {X : Subgroup (MulAut V)} {h : MulAut V}

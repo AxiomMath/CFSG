@@ -47,11 +47,6 @@ private lemma conjSub_sup (g : Ω) (H K : Subgroup Ω) :
     conjSub g (H ⊔ K) = conjSub g H ⊔ conjSub g K := by
   simp [conjSub]
 
-private lemma conjSub_commutator (g : Ω) (H K : Subgroup Ω) :
-    conjSub g ⁅H, K⁆ = ⁅conjSub g H, conjSub g K⁆ := by
-  simpa [conjSub, MulEquiv.coe_mapSubgroup] using
-    Subgroup.map_commutator H K (MulAut.conj g).toMonoidHom
-
 private lemma commutator_conj_eq_bot_of_ne {G L : Subgroup Ω}
     (hcomm : ∀ g ∈ G, conjSub g L ≠ L → ⁅L, conjSub g L⁆ = ⊥)
     {a b : Ω} (ha : a ∈ G) (hb : b ∈ G) (hne : conjSub a L ≠ conjSub b L) :
@@ -694,7 +689,7 @@ private lemma comap_lt_top {G : Subgroup Ω} {φ : ↥G →* Y} {M : Subgroup Y}
     (M.comap φ).map G.subtype < G := by
   refine lt_of_le_of_ne (Subgroup.map_subtype_le _) ?_
   intro hEq
-  obtain ⟨y, hyrange, hyM⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hMmax.1).2
+  obtain ⟨y, hyrange, hyM⟩ := (lt_iff_le_and_exists_mem_notMem.mp hMmax.1).2
   obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hyrange
   have hxM' : (x : Ω) ∈ (M.comap φ).map G.subtype := by rw [hEq]; exact x.2
   obtain ⟨c, hc, hcx⟩ := Subgroup.mem_map.mp hxM'
@@ -772,7 +767,7 @@ private lemma map_subgroupOf_max {G : Subgroup Ω} {φ : ↥G →* Y} {H : Subgr
     IsMaxSubgroupIn φ.range (Subgroup.map φ (H.subgroupOf G)) := by
   refine ⟨map_subgroupOf_lt_range hHmax hkerH', ?_⟩
   intro U hU hUle
-  obtain ⟨y, hyU, hyNot⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hU).2
+  obtain ⟨y, hyU, hyNot⟩ := (lt_iff_le_and_exists_mem_notMem.mp hU).2
   obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp (hUle hyU)
   let K : Subgroup Ω := (U.comap φ).map G.subtype
   have hHKle : H ≤ K := by

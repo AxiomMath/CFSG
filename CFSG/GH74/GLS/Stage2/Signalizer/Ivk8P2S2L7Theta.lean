@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Three
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GH74.GLS.Stage2.Final.L26.Core
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -133,7 +134,7 @@ theorem exists_outer_of_inducedPGL2 {L SB : Subgroup Y} (hL : HasSL2Model ↥L (
   have hle : L ⊔ SB ≤ L ⊔ centralizer (L : Set Y) := by
     refine sup_le le_sup_left fun s hs => ?_
     obtain ⟨a, ha, c, hc, rfl⟩ := hcon s hs
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hc)
   obtain ⟨m, hm⟩ := hΘs (Equiv.swap 0 1)
   obtain ⟨a, ha, c, hc, hmac⟩ :=
     CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hLC (hle m.2)

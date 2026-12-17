@@ -101,17 +101,4 @@ theorem card_statedSU_ne_20160 {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
       Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
     omega
 
-theorem card_SL4_two : Nat.card (SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_four]
-
-theorem card_SL5_two : Nat.card (SpecialLinearGroup (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_five]
-
-theorem card_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 end CFSG.Quasithin.H13.L34Orders

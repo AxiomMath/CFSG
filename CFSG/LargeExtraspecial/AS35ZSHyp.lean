@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35ZSDefs
 public import CFSG.LargeExtraspecial.A2ModBasicPoint
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ include hc
 omit hc in
 theorem add_sq_mem_commSpace (w : V) : c w + c (c w) ∈ commSpace c := by
   refine mem_commSpace.mpr ⟨c w, ?_⟩
-  rw [sub_eq_add_V, add_comm]
+  rw [sub_V, add_comm]
 
 theorem fix_of_cube (w : V) : c (w + c w + c (c w)) = w + c w + c (c w) := by
   rw [map_add, map_add, hc]

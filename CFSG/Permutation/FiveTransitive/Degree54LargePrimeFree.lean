@@ -22,18 +22,18 @@ private theorem long_not_dvd_five_fixer
   let g : Equiv.Perm X := (u : P)
   have hg : orderOf g = p := (Subgroup.orderOf_coe (u : P)).trans
     ((Subgroup.orderOf_coe u).trans hu)
-  have hsupport : g.support.card ≤ 49 := by
-    have hsub : g.support ⊆ sᶜ := by
+  have hsupport : g.supportFinset.card ≤ 49 := by
+    have hsub : g.supportFinset ⊆ sᶜ := by
       intro x hx
       apply Finset.mem_compl.mpr
       intro hxs
-      exact (Equiv.Perm.mem_support.mp hx)
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hx)
         ((mem_fixingSubgroup_iff P).mp u.property x hxs)
     have h := Finset.card_le_card hsub
     rw [Finset.card_compl,hcard,hs] at h
     exact h
   have hcycle : g.IsCycle := Equiv.Perm.isCycle_of_prime_order (by rwa [hg]) (by rw [hg]; omega)
-  have hsupp : g.support.card = p := by rw [← hcycle.orderOf,hg]
+  have hsupp : g.supportFinset.card = p := by rw [← hcycle.orderOf,hg]
   have h2 : IsMultiplyPretransitive P X 2 := by
     let _ := h5
     exact isMultiplyPretransitive_of_le (G := P) (α := X) (n := 5) (by omega) (by rw [Nat.card_eq_fintype_card,hcard]; omega)

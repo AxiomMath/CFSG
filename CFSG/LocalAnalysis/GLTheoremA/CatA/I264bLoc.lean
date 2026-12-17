@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +18,7 @@ variable {S : Type} [Group S] [Finite S]
 theorem exists_sub_card_pow {p n : ℕ} (hp : p.Prime) {E : Subgroup S} (hE : IsElemAbelian p E)
     (hcard : p ^ n ≤ Nat.card E) : ∃ E' : Subgroup S, E' ≤ E ∧ Nat.card E' = p ^ n := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   have hn : n ≤ a := by
     rw [ha] at hcard
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hcard
@@ -28,22 +29,10 @@ theorem exists_sub_card_pow {p n : ℕ} (hp : p.Prime) {E : Subgroup S} (hE : Is
   refine ⟨T.map E.subtype, Subgroup.map_subtype_le T, ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hT]
 
-theorem conj_injective_of_center_eq_bot {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center M := Subgroup.mem_center_iff.2 fun x => by
-    have := congrArg (fun α : MulAut M => α x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 theorem sq_le_card_of_lt {p : ℕ} (hp : p.Prime) {E : Subgroup S} (hE : IsElemAbelian p E)
     (hlt : p < Nat.card E) : p ^ 2 ≤ Nat.card E := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   have hp2' := hp.two_le
   have ha2 : 2 ≤ a := by
     by_contra ha'
@@ -66,7 +55,7 @@ theorem rankBound_of_localRank_le_one {p : ℕ} (hp : p.Prime)
   obtain ⟨E', hE'E, hE'c⟩ := exists_sub_card_pow hp hE (sq_le_card_of_lt hp hE hlt)
   have h2 : 2 ≤ CFSG.Assembly.RankThreeEven.localRank p S :=
     CFSG.RankThree.PartTwo.Census.le_localRank_of_le_normalizer hp hT hT2
-      (isElemAbelian_mono hE hE'E) hE'c (hE'E.trans hET)
+      (MovingAround.l1110_isElemAbelian_of_le hE hE'E) hE'c (hE'E.trans hET)
   omega
 
 theorem rankBound_of_not_sq_dvd {p : ℕ} (hp : p.Prime) (h : ¬ p ^ 2 ∣ Nat.card S) :
@@ -77,7 +66,7 @@ theorem rankBound_of_not_sq_dvd {p : ℕ} (hp : p.Prime) (h : ¬ p ^ 2 ∣ Nat.c
   push Not at hlt
   have : Fact p.Prime := ⟨hp⟩
   have h2 := sq_le_card_of_lt hp hE hlt
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   have ha2 : 2 ≤ a := by
     rw [ha] at h2
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h2
@@ -129,41 +118,11 @@ theorem card_le_mul_card_inf_inner (P : Subgroup (MulAut S)) :
   calc Nat.card P = (inner S).relIndex P * Nat.card ↥(P ⊓ inner S) := h1.symm
     _ ≤ Nat.card (Outer S) * Nat.card ↥(P ⊓ inner S) := Nat.mul_le_mul_right _ h3
 
-omit [Finite S] in
-theorem inner_of_pow_eq_one_of_not_dvd_outer {p : ℕ} (hp : p.Prime) (hOut : ¬ p ∣ Nat.card (Outer S))
-    (α : MulAut S) (hα : α ^ p = 1) : α ∈ inner S := by
-  have h1 : orderOf (QuotientGroup.mk α : Outer S) ∣ p := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hα]
-    rfl
-  have h2 := orderOf_dvd_natCard (QuotientGroup.mk α : Outer S)
-  have h3 : orderOf (QuotientGroup.mk α : Outer S) = 1 := by
-    rcases (Nat.dvd_prime hp).1 h1 with h | h
-    · exact h
-    · exact absurd (h ▸ h2) hOut
-  exact (QuotientGroup.eq_one_iff α).1 (orderOf_eq_one_iff.1 h3)
-
 end General
 
 section Involution
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem exists_orderOf_two_of_isPGroup {T : Subgroup Y} (hT2 : IsPGroup 2 T) (hTne : T ≠ ⊥) :
-    ∃ t ∈ T, orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := hT2.exists_card_eq
-  have hjne : j ≠ 0 := by
-    rintro rfl
-    apply hTne
-    rw [Subgroup.eq_bot_iff_card, hj]
-    rfl
-  have h2U : 2 ∣ Nat.card T := by
-    rw [hj]
-    exact dvd_pow_self 2 hjne
-  have : Fintype T := Fintype.ofFinite T
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card (G := ↥T) 2 (by rwa [← Nat.card_eq_fintype_card])
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
 
 theorem not_mem_center_of_orderOf_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y}
     (h : KHyp p K B) {k : ↥K} (hk : orderOf k = 2) : k ∉ Subgroup.center ↥K := by
@@ -202,7 +161,7 @@ theorem false_of_rank_bound' (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y} (
   set ψ := actionHom K B hBK p with hψ
   have hcardψ := card_actionHom hp h hBK
   have hCp : IsPGroup p ↥(B ⊓ Subgroup.centralizer (K : Set Y)) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono h.elem inf_le_left)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le h.elem inf_le_left)
   obtain ⟨j, hj⟩ := hCp.exists_card_eq
   have hj2 : j ≤ 2 := by
     by_contra hj3
@@ -229,11 +188,11 @@ theorem false_of_rank_bound' (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y} (
     rw [this, map_one]
   have hBhcomm : ∀ α ∈ Bh, ∀ β ∈ Bh, α * β = β * α := by
     rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    have hxy : x * y = y * x := Subtype.ext (isElemAbelian_commute h.elem x.2 y.2)
+    have hxy : x * y = y * x := Subtype.ext (RankThreeUC.S15.tiPair_comm h.elem x.2 y.2)
     rw [← map_mul, ← map_mul, hxy]
   have hBhel : IsElemAbelian p Bh := ⟨⟨⟨fun a b => Subtype.ext (hBhcomm _ a.2 _ b.2)⟩⟩, hBhexp⟩
   have hcjinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   set Eb : Subgroup S := Bh.comap (MulAut.conj : S →* MulAut S) with hEb
   have hEbcard : Nat.card Eb = Nat.card ↥(Bh ⊓ inner S) := by
     refine Nat.card_congr (Equiv.ofBijective
@@ -256,7 +215,7 @@ theorem false_of_rank_bound' (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y} (
   set Tb : Subgroup S := (T.subgroupOf K).map πK with hTb
   have hTb2 : IsPGroup 2 Tb := (hT2.comap_subtype).map πK
   have hTbne : Tb ≠ ⊥ := by
-    obtain ⟨t, htT, ht2⟩ := exists_orderOf_two_of_isPGroup hT2 hTne
+    obtain ⟨t, htT, ht2⟩ := exists_orderOf_eq_two_of_isPGroup hT2 hTne
     set k : ↥K := ⟨t, hTK htT⟩ with hk
     have hk2 : orderOf k = 2 := by
       rw [← ht2, ← Subgroup.orderOf_coe]

@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,17 +18,9 @@ section Norm
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem two_le_of_card_eq_sq {Q : ℕ} (hF : Nat.card F = Q ^ 2) : 2 ≤ Q := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have h2 : Q ≤ 1 := by omega
-  have h3 : Q ^ 2 ≤ 1 := by nlinarith
-  omega
-
 theorem exists_norm_eq {Q : ℕ} (hF : Nat.card F = Q ^ 2) {c : F} (hcQ : c ^ Q = c)
     (hc : c ≠ 0) : ∃ β : F, β ^ Q * β = c := by
-  have hQ2 : 2 ≤ Q := two_le_of_card_eq_sq hF
+  have hQ2 : 2 ≤ Q := two_le_of_card_sq hF
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
   have hord : orderOf g = Q ^ 2 - 1 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hF]
@@ -79,7 +72,7 @@ theorem exists_cube_root {Q : ℕ} (hF : Nat.card F = Q ^ 2) (hQ : Q % 3 = 1) :
   have hdvd : 3 ∣ Nat.card Fˣ := by
     rw [Nat.card_units, hF]
     have h1 : 3 ∣ Q - 1 := by omega
-    have hQ2 : 2 ≤ Q := two_le_of_card_eq_sq hF
+    have hQ2 : 2 ≤ Q := two_le_of_card_sq hF
     have e : Q ^ 2 - 1 = (Q - 1) * (Q + 1) := by
       have h1Q : 1 ≤ Q := by omega
       have h1Q2 : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ (by omega)

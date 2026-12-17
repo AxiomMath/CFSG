@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtS146RBend1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,7 +23,7 @@ theorem LatShape.of_bender {X : Type} [Group X] [Finite X] (hB : fusionIsBenderG
   intro Y hUY hY
   left
   have hB' : fusionIsBenderGroup ↥(⊤ : Subgroup X) :=
-    fusionIsBenderGroup_congr Subgroup.topEquiv.symm hB
+    LargeExtraspecial.Asc22.fusionIsBenderGroup_transport Subgroup.topEquiv.symm hB
   rcases bender_overgroup (A := ⊤) hB' hU hUY le_top with h | h
   · exact h
   · exact absurd (top_le_iff.mp h) hY
@@ -31,33 +32,11 @@ section Transport
 
 variable {X X' : Type} [Group X] [Group X']
 
-theorem map_map_symm' (e : X ≃* X') (Y : Subgroup X') :
-    (Y.map e.symm.toMonoidHom).map e.toMonoidHom = Y := by
-  rw [Subgroup.map_map]
-  have h : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id X' := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-theorem normalizer_map_equiv (e : X ≃* X') (S : Subgroup X) :
-    Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup X') : Set X') =
-      (Subgroup.normalizer (S : Set X)).map e.toMonoidHom := by
-  apply le_antisymm
-  · intro y hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    change e.symm y ∈ Subgroup.normalizer (S : Set X)
-    rw [Subgroup.mem_normalizer_iff] at hy ⊢
-    intro h
-    have h1 := hy (e h)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at h1
-    simpa only [MulEquiv.symm_apply_apply, map_mul, map_inv] using h1
-  · exact Subgroup.le_normalizer_map e.toMonoidHom
-
 theorem LatShape.map [Finite X] [Finite X'] (e : X ≃* X') {U : Subgroup X} (h : LatShape X U) :
     LatShape X' (U.map e.toMonoidHom) := by
   intro Y' hUY' hY'
   set Y : Subgroup X := Y'.map e.symm.toMonoidHom with hYdef
-  have hYe : Y.map e.toMonoidHom = Y' := map_map_symm' e Y'
+  have hYe : Y.map e.toMonoidHom = Y' := LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e Y'
   have hUY : U ≤ Y := by
     intro u hu
     refine ⟨e u, hUY' ⟨u, hu, rfl⟩, by simp⟩
@@ -70,7 +49,7 @@ theorem LatShape.map [Finite X] [Finite X'] (e : X ≃* X') {U : Subgroup X} (h 
     exact Subgroup.card_map_of_injective e.injective
   rcases h Y hUY hYtop with h1 | h2 | ⟨m, hm, hns, Q, _, π, hπ, hker, hQ, hcard⟩
   · left
-    rw [← hYe, normalizer_map_equiv]
+    rw [← hYe, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map]
     exact Subgroup.map_mono h1
   · right; left
     have hU : Nat.card ↥(U.map e.toMonoidHom) = Nat.card ↥U :=
@@ -110,24 +89,9 @@ omit [Finite X] in
 theorem coe_sylowOfTop {U : Subgroup X} (hU : IsSylowTwoOf U ⊤) :
     ((sylowOfTop hU : Sylow 2 X) : Subgroup X) = U := rfl
 
-theorem exists_conj_of_isSylowTwoOf_top {U₁ U₂ : Subgroup X} (h₁ : IsSylowTwoOf U₁ ⊤)
-    (h₂ : IsSylowTwoOf U₂ ⊤) : ∃ g : X, U₂ = U₁.map (MulAut.conj g).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (sylowOfTop h₁) (sylowOfTop h₂)
-  refine ⟨g, ?_⟩
-  rw [← coe_sylowOfTop h₂, ← hg, Sylow.coe_subgroup_smul, coe_sylowOfTop h₁]
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hx
-    exact ⟨y, hy, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-  · rintro ⟨y, hy, rfl⟩
-    refine (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mpr ⟨y, hy, ?_⟩
-    simp [MulAut.smul_def, MulAut.conj_apply]
-
 theorem LatShape.of_sylow {U₀ U : Subgroup X} (hU₀ : IsSylowTwoOf U₀ ⊤) (hU : IsSylowTwoOf U ⊤)
     (h : LatShape X U₀) : LatShape X U := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hU₀ hU
+  obtain ⟨g, hg⟩ := H13.L829NK.L32_sylow_conj hU₀ hU
   rw [hg]
   exact h.map (MulAut.conj g)
 

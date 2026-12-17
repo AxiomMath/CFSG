@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Sma
 public import CFSG.LieType.Universal.Spin.Twisted.RankOne
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSpinMinus
 public import CFSG.LieType.Steinberg.Classical.Symplectic.RankOne
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -91,7 +92,7 @@ theorem shortSL2_perp_of_finrank_lt {n : ℕ} {K W : Type} [Field K] [Finite K] 
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap K (ShortField b c)).injective 2
   have hE : Nat.card (ShortField b c) = 2 ^ (2 * e) := by
-    rw [CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.card_shortField, hK, ← pow_mul,
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hK, ← pow_mul,
       mul_comm]
   set R := shortRels n hirrQ i with hR
   obtain ⟨Θ, hU, hL⟩ := CFSG.AGLEmbeddingD2.HeisSpinMinus.exists_hom_of_rankOneRels' R
@@ -142,13 +143,13 @@ theorem shortSL2_perp_of_finrank_lt {n : ℕ} {K W : Type} [Field K] [Finite K] 
     rw [hyw, hdiv, hφw] at h1
     have h : ρ (Θ x) (a w - w) = a w - w := Multiplicative.ofAdd.injective h1
     simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, LinearMap.zero_apply]
+      LinearEquiv.coe_toLinearMap, LinearMap.zero_apply]
     rw [h, sub_self]
   · have h1 := (hx (Multiplicative.ofAdd w)).1
     rw [hφw, hdiv, hyw] at h1
     have h : a (ρ (Θ x) w - w) = ρ (Θ x) w - w := Multiplicative.ofAdd.injective h1
     simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, LinearMap.zero_apply]
+      LinearEquiv.coe_toLinearMap, LinearMap.zero_apply]
     rw [h, sub_self]
 
 theorem shortSL2_perp_of_finrank_le {n : ℕ} {K W : Type} [Field K] [Finite K] [CharP K 2]

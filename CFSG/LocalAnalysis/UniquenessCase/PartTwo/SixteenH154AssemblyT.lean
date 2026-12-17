@@ -12,38 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_component_isComponent_subgroupOf {A : Type} [Group A] {H K : Subgroup A}
-    (h : CFSG.Open.IsComponentOf K H) : CFSG.IsComponent (K.subgroupOf H) := by
-  rw [CFSG.isComponent_iff_open]
-  exact ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib h.2.1.subgroupOf,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-
-private theorem s16h_component_eq_or_commute {A : Type} [Group A] [Finite A]
-    {H K L : Subgroup A} (hK : CFSG.Open.IsComponentOf K H)
-    (hL : CFSG.Open.IsComponentOf L H) :
-    K = L ∨ ∀ x ∈ K, ∀ y ∈ L, x * y = y * x := by
-  rcases CFSG.LocalCores.distinct_components_commute (s16h_component_isComponent_subgroupOf hK)
-    (s16h_component_isComponent_subgroupOf hL) with h | h
-  · left
-    have h' := Subgroup.subgroupOf_inj.mp h
-    rwa [inf_eq_left.mpr hK.1, inf_eq_left.mpr hL.1] at h'
-  · right
-    intro a ha b hb
-    have ha' : (⟨a, hK.1 ha⟩ : ↥H) ∈ K.subgroupOf H := Subgroup.mem_subgroupOf.mpr ha
-    have hb' : (⟨b, hL.1 hb⟩ : ↥H) ∈ L.subgroupOf H := Subgroup.mem_subgroupOf.mpr hb
-    have hc := Subgroup.commutator_mem_commutator ha' hb'
-    rw [h, Subgroup.mem_bot] at hc
-    have hcomm : Commute (⟨a, hK.1 ha⟩ : ↥H) ⟨b, hL.1 hb⟩ :=
-      commutatorElement_eq_one_iff_commute.mp hc
-    exact congrArg Subtype.val hcomm.eq
-
-private theorem s16h_isComponentOf_map_mulEquiv_apply {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) {L H : Subgroup A} (h : CFSG.Open.IsComponentOf L H) :
-    CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (H.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map e.toMonoidHom h.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective).symm
-      h.2.2⟩
-
 theorem s16h_hyp154_of_tensor (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig1)
     {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L)
     (hs : 1 < s15 D.M V₀ V h.hyp151.isElemAbelian L)
@@ -82,7 +50,7 @@ theorem s16h_hyp154_of_tensor (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer (H := Mbar D.M V₀ V hV) hg)
   have hKb : IsComponentOf Kb (Mbar D.M V₀ V hV) := by
     rw [hKbdef]
-    exact hMbar ▸ s16h_isComponentOf_map_mulEquiv_apply (MulAut.conj g) hK
+    exact hMbar ▸ WeakClosure81.fourFive_isComponentOf_map (MulAut.conj g) hK
   have hKs : IsSimpleGroup ↥K := by
     rcases hT with ⟨h3, -⟩ | ⟨h2, -⟩ | ⟨h2, -⟩
     · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h3
@@ -94,7 +62,7 @@ theorem s16h_hyp154_of_tensor (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig
     exact (K.equivMapOfInjective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective).symm.isSimpleGroup
   have hcomm : ⁅K, Kb⁆ = ⊥ := by
-    rcases s16h_component_eq_or_commute hK hKb with heq | hcomm
+    rcases k2_component_eq_or_commute hK hKb with heq | hcomm
     · exact absurd heq hne
     · rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x hx

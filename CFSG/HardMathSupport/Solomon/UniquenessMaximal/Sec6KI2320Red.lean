@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -126,7 +127,7 @@ theorem exists_conj_pglSylowMax (hk : Nat.card k = 4)
     rw [pglSylowMax_one hk hu] at ha
     obtain ⟨p, hp, rfl⟩ := ha
     refine ⟨h p, ?_⟩
-    rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     simp [MulAut.conj_apply]
   · exact ⟨g, 2, Or.inr rfl, by rw [hAeq, hi, hconj]⟩
   · refine ⟨g * Matrix.SpecialLinearGroup.toGL (LinearFieldFourKernel.jMat : SpecialLinearGroup (Fin 3) k),

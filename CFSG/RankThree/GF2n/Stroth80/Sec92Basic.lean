@@ -12,10 +12,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-theorem sec9_Q_le_CN (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) : Q ≤ hc.CN t :=
-  fun _x hx => Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx,
-    fun _v hv => hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
-
 omit [Finite G] in
 theorem sec9_CN_le_Rt (hc : Ctx M Q Z B) (t : G) : hc.CN t ≤ Rt M (LB M Q B) t :=
   fun _ hx => (Ctx.mem_CN.mp hx).1
@@ -25,7 +21,7 @@ theorem CN_le_Sec9R0 (hc : Ctx M Q Z B) (t x : G) : hc.CN t ≤ Sec9R0 hc t x :=
 
 theorem Q_le_Sec9R0 (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) (x : G) :
     Q ≤ Sec9R0 hc t x :=
-  (sec9_Q_le_CN hc ht).trans (CN_le_Sec9R0 hc t x)
+  (endgO_Q_le_CN hc ht).trans (CN_le_Sec9R0 hc t x)
 
 omit [Finite G] in
 theorem Sec9R0_le_Rt (hc : Ctx M Q Z B) {t x : G} (hx : x ∈ Rt M (LB M Q B) t) :

@@ -135,7 +135,7 @@ theorem pCore_eq_of_rhoIm (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ
     exact c2
   have h3 : Nat.card ↥UD = Nat.card F * Nat.card ↥P := by
     have hn : UD ≤ Subgroup.normalizer (Uq M T L : Set G) := hUDQ.trans
-      ((pCoreOf_le' M).trans C.hMU)
+      ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans C.hMU)
     have hsup : Uq M T L ⊔ P = UD := by
       refine le_antisymm (sup_le le_sup_left hPUD) (sup_le le_sup_left ?_)
       exact le_sup_right.trans le_sup_right
@@ -182,7 +182,7 @@ theorem isGood_of_rhoIm (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) 
     (h2' ▸ (le_sup_right : Dq M L ≤ C.Usub (perp (pt₀ F)) ⊔ Dq M L) hd :
       d ∈ pCoreOf 2 M ⊓ Qt M θ⁻¹).2
   refine ⟨hE, hN, C.inf_Qt_of_rhoIm θ hE, ?_, hD⟩
-  have h := tImage_mono' θ hD'
+  have h := S36.tImage_mono θ hD'
   rwa [tImage_tImage_inv' θ C.pCore_le_T1] at h
 
 end Cfg

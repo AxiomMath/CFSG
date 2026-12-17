@@ -4,6 +4,7 @@ module
 public import Certificates.Data.Kernel.C21205.Crit
 public import CFSG.Certificates.Kernel.C21205.SylowSound
 public import CFSG.LargeExtraspecial.AS35QCoSp6Base
+import CFSG.Init.Core
 
 public section
 
@@ -14,22 +15,13 @@ open CFSG.LargeExtraspecial.AS35QCo CFSG.LargeExtraspecial.AS35QCo.Native CFSG.K
 
 local notation "cd" x => fld x 36 0
 
-theorem allL_true {l : List ℕ} {f : ℕ → Bool} : allL l f = true ↔ ∀ x ∈ l, f x = true := by
-  induction l with
-  | nil => exact ⟨fun _ x hx => absurd hx List.not_mem_nil, fun _ => rfl⟩
-  | cons a l ih =>
-    change andB (f a) (allL l f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
-
-theorem beq_false_ne {a b : ℕ} (h : Nat.beq a b = false) : a ≠ b := Nat.ne_of_beq_eq_false h
-
 theorem ne_of_newL {v : ℕ} : ∀ {L : List ℕ}, newL v L = true → ∀ x ∈ L, v ≠ x
   | [], _, _, hx => absurd hx List.not_mem_nil
   | x :: L, h, z, hz => by
     change andB (notB (Nat.beq v x)) (newL v L) = true at h
     rw [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
     rcases List.mem_cons.mp hz with rfl | hz
-    · exact beq_false_ne h.1
+    · exact nbeq_ne h.1
     · exact ne_of_newL h.2 z hz
 
 theorem mem_of_memL {c : ℕ} : ∀ {S : List ℕ}, memL c S = true → c ∈ S
@@ -92,7 +84,7 @@ theorem exists_of_ncW {y : ℕ} : ∀ {W : List ℕ} {m : ℕ}, ncW W y m = true
     rw [orB_eq, andB_eq, letB_eq, notB_eq, Bool.or_eq_true, Bool.and_eq_true,
       Bool.not_eq_true'] at h
     rcases h with ⟨-, h⟩ | h
-    · exact ⟨e, List.mem_cons_self, beq_false_ne h⟩
+    · exact ⟨e, List.mem_cons_self, nbeq_ne h⟩
     · obtain ⟨e', he', hne⟩ := exists_of_ncW h
       exact ⟨e', List.mem_cons_of_mem _ he', hne⟩
 
@@ -175,7 +167,7 @@ theorem orbW_spec (r : ℕ) : ∀ (O : List ℕ) (lo : ℕ), orbW r O lo = true 
       · exact hpr z hz
 
 theorem scanK_nil (r : ℕ) (L : List ℕ) : scanK r [] L = true :=
-  allL_true.mpr fun x _ => by rw [letB_eq]; rfl
+  KS.PK.allL_lqt_iff.mpr fun x _ => by rw [letB_eq]; rfl
 
 theorem forall_mem_of_chunkAt {D : List (List ℕ)} {n : ℕ} {f : List ℕ → Bool}
     (hlen : Nat.beq D.length n = true) (h : ∀ i < n, f (chunkAt D i) = true) :
@@ -272,7 +264,7 @@ theorem false_of_small_of_critK (hcrit : critK r nA A B O F W D N = true)
   have hent : ∀ x ∈ E, entryK r nA A B F W S x = true := by
     intro x hx
     obtain ⟨L, hL, hxL⟩ := List.mem_flatten.mp hx
-    exact allL_true.mp (hch L hL) x hxL
+    exact KS.PK.allL_lqt_iff.mp (hch L hL) x hxL
   have hentC : ∀ x ∈ E, ∃ g ∈ C, LargeExtraspecial.AS35QCo.Rep (cd x) g := by
     intro x hx
     have h := hent x hx
@@ -365,7 +357,7 @@ theorem false_of_small_of_critK (hcrit : critK r nA A B O F W D N = true)
       calc y ^ p = h₀⁻¹ * (h₀ * y ^ p * h₀⁻¹) * h₀ := by group
         _ = 1 := by rw [e]; group
   ·
-    simp only [fK, allL_true, letB_eq, andB_eq, Bool.and_eq_true] at hF
+    simp only [fK, KS.PK.allL_lqt_iff, letB_eq, andB_eq, Bool.and_eq_true] at hF
     obtain ⟨l, hl, h7, hP⟩ := sevenW_spec (P := fun v => v < 2 ^ 36 ∧ ∃ h ∈ C,
         LargeExtraspecial.AS35QCo.Rep v (h * y * h⁻¹))
       (fun e he => by
@@ -387,16 +379,16 @@ theorem false_of_small_of_critK (hcrit : critK r nA A B O F W D N = true)
     have hcS := mem_of_memL h3
     obtain ⟨x', hx', hd⟩ := hcode h₀ hh₀
     obtain ⟨L, hL, hxL⟩ := List.mem_flatten.mp hx'
-    have hs := allL_true.mp (hsc L hL) x' hxL
+    have hs := KS.PK.allL_lqt_iff.mp (hsc L hL) x' hxL
     rw [letB_eq] at hs
-    have hs' := allL_true.mp hs c hcS
+    have hs' := KS.PK.allL_lqt_iff.mp hs c hcS
     rw [notB_eq, Bool.not_eq_true'] at hs'
-    apply beq_false_ne hs'
+    apply nbeq_ne hs'
     exact Rep.code_eq (rep_mulK hd hcy) (hρy ▸ rep_mulK (rep_mulK hρ hcy) hd) (mulK_lt _ _)
       (mulK_lt _ _)
   ·
     obtain ⟨e, he, hne⟩ := exists_of_ncW h4
-    simp only [wK, allL_true, letB_eq, andB_eq, Bool.and_eq_true] at hW
+    simp only [wK, KS.PK.allL_lqt_iff, letB_eq, andB_eq, Bool.and_eq_true] at hW
     obtain ⟨hp, hc, hu⟩ := hW e he
     obtain ⟨g, hg, -⟩ := exists_rep_of_pairK hp
     have hgC := memC hg (Nat.eq_of_beq_eq_true hc)

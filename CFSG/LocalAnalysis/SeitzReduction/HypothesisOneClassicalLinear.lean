@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearOute
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLAllInvolutions
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernelSylow
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

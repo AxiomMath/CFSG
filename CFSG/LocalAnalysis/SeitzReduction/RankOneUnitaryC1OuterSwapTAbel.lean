@@ -33,10 +33,10 @@ theorem swapT_card_eq_of_index_two (h : U3Start G L f t T)
     rwa [inv_inv] at this
   refine ⟨fun s hs => ?_, ?_⟩
   · by_cases hsH : s ∈ H
-    · exact mem_sup_left hsH
+    · exact Subgroup.mem_sup_left hsH
     · have h1 := hidx s hs y hyT hsH hyH
       rw [show s = (s * y⁻¹) * y by group]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers y))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers y))
   · have h2 := relIndex_sup_zpowers_eq_two_of_mul_self_mem hyH hyN hyy
     have h3 := relIndex_mul_card (H := H) (K := H ⊔ zpowers y)
     rw [h2, inf_of_le_left le_sup_left, h.card_szT₁_sup_of_card_sylow hS2] at h3

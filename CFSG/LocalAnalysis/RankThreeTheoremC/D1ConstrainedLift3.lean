@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedData3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +32,7 @@ theorem eq_of_sl_subgroup {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Finite
       have hcard1 : Nat.card (F ⊓ CFSG.pCore p X : Subgroup X) ≤ p := by
         have := Subgroup.card_le_of_le (hFZ ▸ h1 : F ⊓ CFSG.pCore p X ≤ Subgroup.zpowers z)
         rwa [Nat.card_zpowers, hzp] at this
-      have hmul := card_mul_relIndex_aux (inf_le_left : F ⊓ CFSG.pCore p X ≤ F)
+      have hmul := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_left : F ⊓ CFSG.pCore p X ≤ F)
       rw [hFcard] at hmul
       have hrel : (CFSG.pCore p X).relIndex F = (F ⊓ CFSG.pCore p X).relIndex F := by
         rw [inf_comm, Subgroup.inf_relIndex_right]
@@ -49,7 +52,7 @@ theorem eq_of_sl_subgroup {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Finite
     · exact h1.trans (sup_le le_rfl (hFZ ▸ hzN))
   have hFE : F ≤ E := by
     intro x hx
-    obtain ⟨g, hg, c, hc, rfl⟩ := exists_mul_eq_of_mem_sup_normal (hstr.sup_eq ▸ hFN hx)
+    obtain ⟨g, hg, c, hc, rfl⟩ := exists_mul_of_mem_sup_normal (hstr.sup_eq ▸ hFN hx)
     have hcomm : Commute g c := (Subgroup.mem_centralizer_iff.mp (hstr.centralizer_eq ▸ hc) g hg)
     have hpow : c ^ p = 1 := by
       have h1 := hFexp _ hx
@@ -262,7 +265,7 @@ theorem D1ConstrainedReducedData3.constrainedQ_eq_sup {p : ℕ} [Fact p.Prime] {
     have hcQ : QuotientGroup.mk' (primeComplementCore p) c ∈
         CFSG.pCore p (ReducedCentralizer p z) := hcO
     have hcP' : c ∈ (P : Subgroup G).subgroupOf (Subgroup.centralizer ({z} : Set G)) := hcP
-    obtain ⟨e', he', c', hc', hmul⟩ := exists_mul_eq_of_mem_sup_normal (hstr.sup_eq ▸ hcQ)
+    obtain ⟨e', he', c', hc', hmul⟩ := exists_mul_of_mem_sup_normal (hstr.sup_eq ▸ hcQ)
     rw [← hFE] at he'
     rw [← hCGmap] at hc'
     obtain ⟨f₀, hf₀, rfl⟩ := he'

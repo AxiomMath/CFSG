@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.SmithL6KEa
 public import CFSG.Mathlib.Decide.Nodup
 public import CFSG.Certificates.Kernel.SmithL6KWedge
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Data.Bool.Basic_3
 
 public section
 
@@ -34,11 +36,6 @@ theorem low_parts (c : Nat) : c &&& 65520 = 16 * ((c &&& 65520) / 16) ∧ (c &&&
       Nat.and_zero]
   have h2 : c &&& 65520 ≤ 65520 := Nat.and_le_right
   omega
-
-theorem xor_left_inj' {a x y : Nat} (h : a ^^^ x = a ^^^ y) : x = y := by
-  have := congrArg (a ^^^ ·) h
-  simp only [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at this
-  exact this
 
 theorem supp_iff {c : Nat} (_hc : c < 2 ^ 20) : eaSupp c = true ↔ c &&& 65520 = 0 := by
   have hR : ∀ m < 20, (65520 : Nat).testBit m = !eaBits.contains m := by decide
@@ -85,7 +82,7 @@ theorem fixed_iff_supp {A B : Array Nat} (hA : ∀ m ∈ eaBits, applyCols A (2 
     constructor
     · intro h
       conv_rhs at h => rw [← split_SR hc]
-      exact xor_left_inj' h
+      exact c8_xor_cancel h
     · intro h
       rw [h]
       exact split_SR hc

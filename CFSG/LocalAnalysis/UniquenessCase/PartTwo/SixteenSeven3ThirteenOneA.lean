@@ -33,7 +33,7 @@ theorem s16c167_exists_choice1613 (D : Data G) (h61 : UC6.R6_1 D) (hBC : S16GapI
     by_cases hnc : OddNcCore D ⊥ V hV
     · exact s16c167_insp1613U_of_oddNc D hh hnc hcomm
     · exact hBC V L hV hc hnc hcomm h9
-  exact s16c167_false_of_insp1613U D h61 (B2F.isPGroup_of_isElemAbelian hV)
+  exact s16c167_false_of_insp1613U D h61 (G92.isPGroup_two_of_elem hV)
     (s15_13A_le_T hh) h12 hU
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

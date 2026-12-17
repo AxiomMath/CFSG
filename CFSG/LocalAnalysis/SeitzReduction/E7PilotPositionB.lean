@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -69,7 +72,7 @@ theorem nonempty_centralizer_map_conj_posJE7_mulEquiv [Finite K] [CharP K 2]
   have hcen : centralizer (((posJE7 K).map (MulAut.conj c).toMonoidHom :
       Subgroup (adjointGroup .E7 K)) : Set (adjointGroup .E7 K)) =
         (EPilot.perpLevi .E7 K).map (MulAut.conj c).toMonoidHom := by
-    rw [← F4Pilot.map_centralizer_mulEquiv (MulAut.conj c) (posJE7 K), posJE7,
+    rw [← map_centralizer_tri (MulAut.conj c) (posJE7 K), posJE7,
       EPilot.centralizer_highRootSL2_subgroupOf (Or.inr (Or.inl rfl)) hq]
     rfl
   exact ⟨(MulEquiv.subgroupCongr hcen).trans
@@ -100,8 +103,8 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E7 {G : Type} [Group G] [F
   have hτ : Tag.E7 = .E6 ∨ Tag.E7 = .E7 ∨ Tag.E7 = .E8 := Or.inr (Or.inl rfl)
   set φ : adjointGroup .E7 K →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := F4Pilot.range_subtype_comp_symm e
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hφr : φ.range = L := range_subtype_comp_symm e
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hperf : ⁅centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)),
       centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K))⁆ =
         centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)) := commutator_centralizer_e7Rep_zero hq
@@ -146,7 +149,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E7 {G : Type} [Group G] [F
       _ = t * y := by rw [hy]
   set Λ := (centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K))).map φ with hΛdef
   have hΛeq : Λ = L ⊓ centralizer ({y} : Set G) := by
-    rw [hΛdef, F4Pilot.map_centralizer_singleton hφ, hφr]
+    rw [hΛdef, map_centralizer_singleton_of_injective' hφ, hφr]
   have hΛperf : ⁅Λ, Λ⁆ = Λ := by rw [hΛdef, ← map_commutator, hperf]
   have hΛt : Λ ≤ centralizer ({t} : Set G) := hΛeq ▸ inf_le_left.trans hLt
   have hΛy : Λ ≤ centralizer ({y} : Set G) := hΛeq ▸ inf_le_right
@@ -228,7 +231,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E7 {G : Type} [Group G] [F
       (centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K))).map φ' := by
     have hR : (centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K))).map φ' =
         CFSG.conjugate L g₁ ⊓ centralizer ({y} : Set G) := by
-      rw [F4Pilot.map_centralizer_singleton hφ', hφ'r, hφ'y]
+      rw [map_centralizer_singleton_of_injective' hφ', hφ'r, hφ'y]
     rw [← hΛdef, hR]
     apply le_antisymm
     · exact le_inf (hΛL'.trans inf_le_right) hΛy

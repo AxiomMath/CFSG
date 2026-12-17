@@ -42,7 +42,7 @@ theorem cycOddPerm_j1Grp :
     CycOddPerm ↥CFSG.Sporadic.J1.J fun n => n = 7 := by
   refine cycOddPerm_of_sylow j1_sylow fun Dc hcyc hodd hperm => ?_
   have hS : Nat.card ↥j1S = 2 ^ 3 :=
-    card_of_isSylowTwoOf_top j1_sylow (m := 21945)
+    ModH.card_eq_pow_of_isSylowTwoOf_top j1_sylow (m := 21945)
       (by rw [CFSG.Sporadic.J1.card_J]; norm_num) (by decide)
   have hall := j1_all
   have hcard : ∀ j < (#[1, 15, 15, 15, 15, 15, 15, 7, 3, 15, 3, 3, 3, 3, 3, 3, 21] :

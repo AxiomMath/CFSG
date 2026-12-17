@@ -16,19 +16,17 @@ public import CFSG.Milestones.CL_LIT_Monster_existence_Griess_Conway
 public import CFSG.Milestones.CL_LIT_Stroth_Leon_Sims_Baby_Monster_recognition
 public import CFSG.Sporadic.Co1
 public import CFSG.Sporadic.Co2
-public import CFSG.Sporadic.B
 public import CFSG.LieType.Catalog.Realization
 public import CFSG.LargeExtraspecial.A2ModOrdCard
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.YGroups.DCE.MaximalB
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
 
 public section
 
@@ -48,13 +46,13 @@ theorem kernelTrivialAt_MGriess_of_cells {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
   have hT : Triangulable (twoAGraph tGriess) := triangulable_twoAGraph_tGriess hSLS
   have hI : GMSInterfaces (phiB uBar) MGriess :=
     (aSegLiterature_of twoBabyUnique babyTwoAAutInner hSLS).interfaces
-      (hSLS _ orderOf_phiB_uBar' rank_phiB_uBar_sub_one) MGriess
+      (hSLS _ CFSG.Monster.Existence.orderOf_phiB_uBar rank_phiB_uBar_sub_one) MGriess
   obtain ⟨⟨-, -, -, -⟩, hordT, -, -, -, hAt, -⟩ := monster_existence_clauses_one_two_of_stroth hSLS
   have hE : MonsterExistenceStatement MGriess := CFSG.Milestones.cl_lit_monster_existence_griess_conway
   obtain ⟨⟨hfin, -, -, -⟩, a, z₀, ha, hz₀, -, hcl, hA, hZ, hdata⟩ := hE
   have : Finite MGriess := hfin
-  have hB : IsSimpleGroup NativeSporadic.B := CFSG.Sporadic.B.fam_b_simplicity
-  have hd₀ : orderOf (phiB uBar) = 2 := orderOf_phiB_uBar'
+  have hB : IsSimpleGroup NativeSporadic.B := CFSG.Monster.B.isSimpleGroup_B
+  have hd₀ : orderOf (phiB uBar) = 2 := CFSG.Monster.Existence.orderOf_phiB_uBar
   have hAa : IsTwoACentralizer a := hA a (IsConj.refl a)
   have hBcard : Nat.card NativeSporadic.B = monsterBabyOrder := card_nativeB
   have hG : GMSF1Type (phiB uBar) a z₀ :=

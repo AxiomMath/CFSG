@@ -50,25 +50,6 @@ theorem secIsoL_of_realizesVia {D : FFModel} {π : D.Gam →* ↥H} {I₀ I₁ :
     rw [h1, h2]
   exact congrArg Subtype.val key
 
-theorem eq_zero_of_forall_mulVec_eq {K : Type} [Field K] (x : Fin 3 → K)
-    (h : ∀ g : ↥(StatedSL 3 K),
-      ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).mulVec x = x) : x = 0 := by
-  by_contra hx
-  obtain ⟨j, hj⟩ : ∃ j, x j ≠ 0 := by
-    by_contra h'
-    push Not at h'
-    exact hx (funext h')
-  obtain ⟨i, hij⟩ : ∃ i : Fin 3, i ≠ j := ⟨j + 1, by fin_cases j <;> decide⟩
-  have hA := h (specialLinearGroupEquivStatedSL 3 K (Matrix.SpecialLinearGroup.transvection hij 1))
-  have hcoe : (((specialLinearGroupEquivStatedSL 3 K
-      (Matrix.SpecialLinearGroup.transvection hij 1) : ↥(StatedSL 3 K)) : GL (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K) = 1 + Matrix.single i j 1 := rfl
-  rw [hcoe] at hA
-  have hi := congrFun hA i
-  rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec, Pi.add_apply,
-    Function.update_self, one_mul, add_eq_left] at hi
-  exact hj hi
-
 theorem fixV_inf_eq_bot_of_nat {K : Type} [Field K] {π : ↥(StatedSL 3 K) →* ↥H}
     {I : Subgroup V} (h : (FFModel.nat (StatedSL 3 K)).RealizesVia H I ⊥ π) :
     fixV H ⊓ I = ⊥ := by
@@ -91,7 +72,7 @@ theorem fixV_inf_eq_bot_of_nat {K : Type} [Field K] {π : ↥(StatedSL 3 K) →*
         natAct (StatedSL 3 K) γ (@id (Multiplicative (Fin 3 → K)) m.1) = 1 := h3
     exact (inv_mul_eq_one.mp h4).symm
   have hm0 : Multiplicative.toAdd (α := Fin 3 → K) m.1 = 0 := by
-    refine eq_zero_of_forall_mulVec_eq _ fun g => ?_
+    refine HSRuLoc.c134Ex_fixed_zero _ fun g => ?_
     have := congrArg (Multiplicative.toAdd (α := Fin 3 → K)) (hfixm g)
     simpa [natAct] using this
   have hm1 : m = 1 := Subtype.ext (Multiplicative.toAdd.injective (hm0.trans toAdd_one.symm))

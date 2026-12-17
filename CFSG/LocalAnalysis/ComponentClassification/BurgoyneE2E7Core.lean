@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Glue
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Row
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1ToralData
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -23,7 +25,7 @@ theorem burgCoreFor_of_inner {T : Type} [Group T] [Finite T] (hZ : center T = �
     (h2 : ∀ β : MulAut T, Odd (orderOf β) → α * β = β * α →
       (∀ x ∈ fixedSubgroup α, β x = x) → β ∈ (MulAut.conj : T →* MulAut T).range) :
     BurgCoreFor α := by
-  have hinj := conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   refine ⟨h1, fun β hβ hαβ hfix => ?_⟩
   obtain ⟨g, rfl⟩ := h2 β hβ hαβ hfix
   have hgα : α g = g := by
@@ -111,12 +113,12 @@ theorem mem_inner_of_odd_fix_rankOne {K : Type} [Field K] [Finite K] (k : Fin (T
         (adjointGroup .E7 K).map (baseChangeGL (algebraMap K K)) := by
     intro B
     refine ⟨simpleRootSL2 .E7 K k B, simpleRootSL2_mem_adjointGroup _ B, ?_⟩
-    rw [baseChangeGL_simpleRootSL2, conjGL_one', one_mul, inv_one, mul_one]
+    rw [baseChangeGL_simpleRootSL2, RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one]
   have hZ : ∀ η ∈ zpowers β, ∀ (u : adjointGroup .E7 K) (B : SL2 K),
       baseChangeGL (algebraMap K K) (u : ModGL .E7 K) = 1 * simpleRootSL2 .E7 K k
         (conjGL 1 (Matrix.SpecialLinearGroup.map (algebraMap K K) B)) * 1⁻¹ → η u = u := by
     intro η hη u B hu
-    rw [conjGL_one', one_mul, inv_one, mul_one, ← baseChangeGL_simpleRootSL2] at hu
+    rw [RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one, ← baseChangeGL_simpleRootSL2] at hu
     have hu' : (u : ModGL .E7 K) = simpleRootSL2 .E7 K k B :=
       baseChangeGL_injective (algebraMap K K) hu
     have huL : u ∈ rankOne (adjDatum (rootOperatorFamily .E7) K).rootGroup k := by

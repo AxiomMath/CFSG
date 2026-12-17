@@ -8,8 +8,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec3Statements
 public import CFSG.LieType.SteinbergBROddSylowCore
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -96,7 +97,7 @@ theorem sympMinusA6_frame_out {K : Type} [Field K] [Finite K] [CharP K 2] {m : �
   let e3 : ↥J₀ ≃* ↥(J.map ψ₀) := (e1.trans e2).trans (MulEquiv.subgroupCongr hrel)
   have e4 : ↥J₀ ≃* alternatingGroup (Fin 6) := (MulEquiv.subgroupCongr hJ₀).trans e6
   exact sympMinusA6_quotCenter_equiv ψ₀ hker J
-    CFSG.HardMathSupport.Solomon.Coordinator.center_alt_six (e3.symm.trans e4)
+    center_alternatingGroup_six (e3.symm.trans e4)
 
 @[expose] def SympA6Out {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     [NeZero m] (X J : Subgroup G) (ψ : ↥X →* LargeEvenProj (LargeEvenSpGroup K m))

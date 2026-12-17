@@ -12,22 +12,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem relIndex_sup_right {D R : Subgroup G} (hR : R ≤ Subgroup.normalizer (D : Set G)) :
-    R.relIndex (D ⊔ R) = (D ⊓ R).relIndex D := by
-  set Q := D ⊔ R with hQ
-  set I := D ⊓ R with hI
-  have h1 : D.relIndex (R ⊔ D) = D.relIndex R := F1.relIndex_sup_eq_of_le_normalizer hR
-  rw [sup_comm] at h1
-  have h2 : I.relIndex R = D.relIndex R := Subgroup.inf_relIndex_right D R
-  have hm1 := Subgroup.relIndex_mul_relIndex I R Q inf_le_right le_sup_right
-  have hm2 := Subgroup.relIndex_mul_relIndex I D Q inf_le_left le_sup_left
-  have hne : D.relIndex Q ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [h2, ← h1] at hm1
-  have : D.relIndex Q * R.relIndex Q = D.relIndex Q * I.relIndex D := by
-    rw [hm1, mul_comm (D.relIndex Q) (I.relIndex D)]
-    exact hm2.symm
-  exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hne) this
-
 namespace Ctx15204
 
 variable {T Mc M H K₁ K₂ : Subgroup G} {π : ↥H →* W5} (c : Ctx15204 T Mc M H K₁ K₂ π)
@@ -49,7 +33,7 @@ theorem S_le_M₁ : sOf T K₁ ≤ M ⊓ g0Of T Mc M K₁ := le_inf c.S_le_M S_l
 
 theorem charTwo_M₁ : CharTwo (M ⊓ g0Of T Mc M K₁) := by
   have hM : CharTwo M := c.charTwo_M
-  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.y.data.T_le
+  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.y.data.T_le
   refine charTwo_of_relIndex_le_two hM hTM inf_le_left ?_
   have h1 : (M ⊓ g0Of T Mc M K₁).relIndex T ∣ (sOf T K₁).relIndex T :=
     Subgroup.relIndex_dvd_of_le_left T c.S_le_M₁

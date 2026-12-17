@@ -58,14 +58,7 @@ omit S in
 theorem perfect_le_Y {K : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hKU : K ≤ centralizer (conjClosure V₃ (A6.g1 T V) : Set G)) :
     K ≤ oTwoUpper (centralizer (conjClosure V₃ (A6.g1 T V) : Set G)) :=
-  perfect_le_oTwoUpper hKU (Subgroup.isPerfect_iff.2 hK)
-
-omit S in
-theorem charTwo_of_isSubnormal' {X M : Subgroup G} (hM : CharTwo M)
-    (h : CFSG.Open.IsSubnormal X M) : CharTwo X := by
-  induction h with
-  | refl => exact hM
-  | step hle hN _ ih => exact (ih hM).of_normal hle hN
+  B1Red.perfect_le_oTwoUpper' hKU (Subgroup.isPerfect_iff.2 hK)
 
 theorem U_omega (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Set G)) :
     conjClosure V₃ (A6.g1 T V) ≤ omegaOneCenterOf (pCoreOf 2 (A6.g1 T V)) := by
@@ -100,9 +93,9 @@ theorem stepE (h1332 : Stmt13_3_2) (h1336 : A6.Stmt13_3_6) (h37 : A37ForSQTK)
   have hΩK : ⁅omegaOneCenterOf (pCoreOf 2 H), K⁆ ≠ ⊥ := fun h =>
     hUK (le_bot_iff.1 (h ▸ commutator_mono (S.U_omega hQ) le_rfl))
   have hKsub := subnormal_of_mem_cComp hK
-  have hKc : CharTwo K := charTwo_of_isSubnormal' S.charTwo_G1 hKsub
+  have hKc : CharTwo K := charTwo_of_isSubnormal_of_charTwo S.charTwo_G1 hKsub
   have hK2 : K = oTwoUpper K :=
-    le_antisymm (perfect_le_oTwoUpper le_rfl (Subgroup.isPerfect_iff.2 hKperf)) (oTwoUpper_le K)
+    le_antisymm (B1Red.perfect_le_oTwoUpper' le_rfl (Subgroup.isPerfect_iff.2 hKperf)) (oTwoUpper_le K)
   have hKX : IsXClass K := ⟨hKne, hK2, hKc⟩
   have hVK : VY K ≠ ⊥ := (a4_9 hKX hKsub).1 hΩK
   have hQne : pCoreOf 2 H ≠ ⊥ := fun h => S.V1_ne (le_bot_iff.1 (h ▸ S.ash.V₁_le_pCoreOf))
@@ -121,7 +114,7 @@ theorem stepE (h1332 : Stmt13_3_2) (h1336 : A6.Stmt13_3_6) (h37 : A37ForSQTK)
     exact (quasithinGenFitting_eq_pCoreOf_iff K 2).2 hKc
   obtain ⟨-, ⟨hTK, -, hMK, huniqK⟩, -, -⟩ := h1332 G T L S.h13 K hfK
   have hloc : IsTwoLocal H := ⟨fsuV1 T V, S.V1_ne, S.isP_V1, rfl⟩
-  obtain ⟨M'', hM'', hHM''⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M'', hM'', hHM''⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM''K := huniqK M'' hM'' (hKT.trans hHM'')
   have hHK : H ≤ normalizer (K : Set G) := hM''K ▸ hHM''
   have hHM : ¬ H ≤ normalizer (L : Set G) := by
@@ -139,5 +132,34 @@ theorem stepF {K : Subgroup G} (hHK : A6.g1 T V ≤ normalizer (K : Set G))
   hLK (S.genL.trans (sup_le hHK h))
 
 end Set14
+
+end CFSG.Quasithin.H13.U3
+
+end
+
+namespace CFSG.Quasithin.H13.U3
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+open scoped Pointwise IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem card_autOn_dvd [Finite G] {L V : Subgroup G} (hLV : L ≤ normalizer (V : Set G))
+    (hO : pCoreOf 2 L ≤ centralizer (V : Set G)) :
+    Nat.card ↥(autOn L V) ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
+  have hO2 : CFSG.pCore 2 ↥L ≤ (A6.autOnHom hLV).ker := by
+    intro x hx
+    rw [MonoidHom.mem_ker]
+    have hxC : (x : G) ∈ centralizer (V : Set G) := hO (coe_mem_pCoreOf_iff.2 hx)
+    exact Subtype.ext (by
+      rw [A6.autOnHom_apply]
+      exact A1b.conjAct_eq_one_iff.2 hxC)
+  let φ₁ : (↥L ⧸ CFSG.pCore 2 ↥L) →* ↥(autOn L V) :=
+    QuotientGroup.lift (CFSG.pCore 2 ↥L) (A6.autOnHom hLV) hO2
+  have hφ₁ : Function.Surjective φ₁ := by
+    intro y
+    obtain ⟨x, rfl⟩ := A6.autOnHom_surjective hLV y
+    exact ⟨(x : ↥L ⧸ CFSG.pCore 2 ↥L), rfl⟩
+  exact Subgroup.card_dvd_of_surjective hφ₁
 
 end CFSG.Quasithin.H13.U3

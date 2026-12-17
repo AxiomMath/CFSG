@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanE111HalfStep
 public import CFSG.Quasithin.Background.RonanE111Syl
 public import CFSG.Quasithin.Background.RonanE111MemE2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -109,14 +110,14 @@ theorem half_two {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp X J)
       have hnorm : ∀ u ∈ U, ∀ z ∈ N ⊓ (J ⊔ Y), u * z * u⁻¹ ∈ N ⊓ (J ⊔ Y) := by
         intro u hu z hz
         refine ⟨hNn u hu z hz.1, ?_⟩
-        refine conj_mem_sup_of (x := u) (fun c hc => ?_) (fun c hc => ?_) hz.2
+        refine conj_mem_sup_of (g := u) (fun c hc => ?_) (fun c hc => ?_) hz.2
         · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hUJ u hu) c).mp hc)
         · exact Subgroup.mem_sup_right (hYn u hu c hc)
       rcases hNchief (N ⊓ (J ⊔ Y)) inf_le_left (le_inf hYN le_sup_right) hnorm with h | h
       · exfalso
         apply hD
         intro x hx
-        obtain ⟨k, hk⟩ := pow_mem_of_mem_sup_two hSN hS2 (hUJS (hNU hx))
+        obtain ⟨k, hk⟩ := pow_two_mem_of_sup hSN hS2 (hUJS (hNU hx))
         refine ⟨k, ?_⟩
         have : x ^ 2 ^ k ∈ N ⊓ (J ⊔ Y) := ⟨N.pow_mem hx _, Subgroup.mem_sup_left hk⟩
         rwa [h] at this
@@ -155,7 +156,7 @@ theorem half_two {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp X J)
       have hN'U : N' ≤ U := hN'X.trans hXU
       have hN'N : N' ⊔ Y ≤ N := sup_le (hN'X.trans hXN) hYN
       have hnorm : ∀ u ∈ U, ∀ z ∈ N' ⊔ Y, u * z * u⁻¹ ∈ N' ⊔ Y := fun u hu z hz =>
-        conj_mem_sup_of (x := u) (fun c hc => Subgroup.mem_sup_left (hN'n u hu c hc))
+        conj_mem_sup_of (g := u) (fun c hc => Subgroup.mem_sup_left (hN'n u hu c hc))
           (fun c hc => Subgroup.mem_sup_right (hYn u hu c hc)) hz
       rcases hNchief (N' ⊔ Y) hN'N le_sup_right hnorm with h | h
       · left

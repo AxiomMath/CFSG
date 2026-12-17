@@ -81,7 +81,7 @@ theorem Out.false_of_isSporadic_m11 {G : Type} [Group G] [Finite G] {L : Subgrou
     (hO : Out G L t) (hM : IsSporadic G .M11) : False := by
   obtain ⟨e⟩ := hM
   have h1 : Nat.card G = 7920 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Schreier.m11_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M11
   have h2 : Nat.card L = 95040 := PropA.card_of_isSporadic_m12 hO.m12
   have h3 := Subgroup.card_le_card_group L
   omega

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L2p
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15FactsL33
 public import CFSG.Sporadic.Schreier.Enumeration
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Certificates.Kernel.LocalQTR9K4145Sound
 
 public section
 
@@ -13,11 +15,6 @@ namespace CFSG.QuasithinUnique.Unc25L33
 
 open CFSG.Open CFSG.Quasithin CFSG.GorensteinWalter CFSG.QuasithinUnique.Unc25Small
   CFSG.QuasithinUnique.Unc25K1 CFSG.Sporadic.Schreier
-
-theorem rr_pow (x : S3) (n : ℕ) : rr (x ^ n) = rpw (rr x) n := by
-  induction n with
-  | zero => rw [pow_zero, rr_one]; rfl
-  | succ n ih => rw [pow_succ', rr_mul, ih]; rfl
 
 theorem rpw_mem {x : R9} (hx : x ∈ P0R) (n : ℕ) : rpw x n ∈ P0R := by
   induction n with
@@ -34,21 +31,21 @@ theorem rr_gb : rr gb = sb := rr_ofR9 _ _
 
 theorem rr_word
     (i j : ℕ) : rr (ga ^ i * gb ^ j) = rmul (rpw sa i) (rpw sb j) := by
-  rw [rr_mul, rr_pow, rr_pow, rr_ga, rr_gb]
+  rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_pow, KC.LQT.R.rr_pow, rr_ga, rr_gb]
 
 @[expose] def P0 : Subgroup S3 where
   carrier := {x | rr x ∈ P0R}
-  one_mem' := show rr 1 ∈ P0R by rw [rr_one]; exact rone_mem_P0R
+  one_mem' := show rr 1 ∈ P0R by rw [KC.LQT.R.rr_one]; exact rone_mem_P0R
   mul_mem' := fun {x y} (hx : rr x ∈ P0R) (hy : rr y ∈ P0R) =>
-    show rr (x * y) ∈ P0R by rw [rr_mul]; exact mul_mem_P0R _ hx _ hy
+    show rr (x * y) ∈ P0R by rw [KC.LQT.R.rr_mul]; exact mul_mem_P0R _ hx _ hy
   inv_mem' := fun {x} (hx : rr x ∈ P0R) => by
-    have h16 : x ^ 16 = 1 := rr_inj (by rw [rr_pow, rr_one]; exact pow16_check _ hx)
+    have h16 : x ^ 16 = 1 := rr_inj (by rw [KC.LQT.R.rr_pow, KC.LQT.R.rr_one]; exact pow16_check _ hx)
     have hinv : x⁻¹ = x ^ 15 := by
       apply inv_eq_of_mul_eq_one_right
       rw [← pow_succ']
       exact h16
     show rr x⁻¹ ∈ P0R
-    rw [hinv, rr_pow]
+    rw [hinv, KC.LQT.R.rr_pow]
     exact rpw_mem hx 15
 
 theorem mem_P0 {x : S3} : x ∈ P0 ↔ rr x ∈ P0R := Iff.rfl
@@ -95,11 +92,11 @@ theorem a0_pow : a0 ^ 8 = 1 := by
   apply Subtype.ext
   apply rr_inj
   show rr ((ga ^ 8 : S3)) = rr 1
-  rw [rr_pow, rr_ga, rr_one]
+  rw [KC.LQT.R.rr_pow, rr_ga, KC.LQT.R.rr_one]
   exact sa_pow
 
 theorem gb_mul_self
-    : gb * gb = 1 := rr_inj (by rw [rr_mul, rr_gb, rr_one]; exact sb_sq)
+    : gb * gb = 1 := rr_inj (by rw [KC.LQT.R.rr_mul, rr_gb, KC.LQT.R.rr_one]; exact sb_sq)
 
 theorem b0_sq : b0 ^ 2 = 1 := by
   apply Subtype.ext
@@ -110,7 +107,7 @@ theorem b0_sq : b0 ^ 2 = 1 := by
 theorem gb_conj : gb * ga * gb⁻¹ = ga ^ 3 := by
   rw [mul_inv_eq_iff_eq_mul]
   apply rr_inj
-  rw [rr_mul, rr_mul, rr_pow, rr_ga, rr_gb]
+  rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, KC.LQT.R.rr_pow, rr_ga, rr_gb]
   exact sb_conj
 
 theorem b0_conj : b0 * a0 * b0⁻¹ = a0 ^ 3 := by
@@ -131,17 +128,17 @@ theorem normalizer_le_P0
   refine mem_P0.mpr (normProp_check (rr g) (rr_mem g) ⟨rr (g * ga * g⁻¹), mem_P0.mp h1, ?_⟩
     ⟨rr (g * gb * g⁻¹), mem_P0.mp h2, ?_⟩)
   · have : g * ga * g⁻¹ * g = g * ga := by group
-    rw [← rr_ga, ← rr_mul, ← rr_mul, this]
+    rw [← rr_ga, ← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, this]
   · have : g * gb * g⁻¹ * g = g * gb := by group
-    rw [← rr_gb, ← rr_mul, ← rr_mul, this]
+    rw [← rr_gb, ← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, this]
 
 theorem rr_mem_invsP0 {x : S3} (hx1 : x ≠ 1) (hx2 : x * x = 1) (hxP : rr x ∈ P0R) :
     rr x ∈ invsP0 := by
   unfold invsP0
   rw [List.mem_filter]
   refine ⟨hxP, ?_⟩
-  have h1 : rr x ≠ rone := fun h => hx1 (rr_inj (by rw [h, rr_one]))
-  have h2 : rmul (rr x) (rr x) = rone := by rw [← rr_mul, hx2, rr_one]
+  have h1 : rr x ≠ rone := fun h => hx1 (rr_inj (by rw [h, KC.LQT.R.rr_one]))
+  have h2 : rmul (rr x) (rr x) = rone := by rw [← KC.LQT.R.rr_mul, hx2, KC.LQT.R.rr_one]
   simp [h1, h2]
 
 theorem four_P0 : ∀ F : Subgroup S3, F ≤ P0 → IsFourSubgroup F →
@@ -159,20 +156,20 @@ theorem four_P0 : ∀ F : Subgroup S3, F ≤ P0 → IsFourSubgroup F →
   have htI := rr_mem_invsP0 ht1 ht htP
   have hsI := rr_mem_invsP0 hs1 hs hsP
   have hne : rr t ≠ rr s := fun h => hts (rr_inj h)
-  have hcomm : rmul (rr t) (rr s) = rmul (rr s) (rr t) := by rw [← rr_mul, ← rr_mul, hc.eq]
+  have hcomm : rmul (rr t) (rr s) = rmul (rr s) (rr t) := by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hc.eq]
   refine ⟨?_, ?_⟩
   · apply le_antisymm
     · intro g hg
       have hgt : g * t = t * g := (Subgroup.mem_centralizer_iff.mp hg t htF).symm
       have hgs : g * s = s * g := (Subgroup.mem_centralizer_iff.mp hg s hsF).symm
       have key := centProp_check (rr g) (rr_mem g) (rr t) htI (rr s) hsI
-        (by rw [← rr_mul, ← rr_mul, hgt]) (by rw [← rr_mul, ← rr_mul, hgs]) hne hcomm
+        (by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hgt]) (by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hgs]) hne hcomm
       rw [hmem]
       rcases key with h | h | h | h
-      · exact Or.inr (Or.inr (Or.inr (rr_inj (by rw [h, rr_one]))))
+      · exact Or.inr (Or.inr (Or.inr (rr_inj (by rw [h, KC.LQT.R.rr_one]))))
       · exact Or.inr (Or.inl (rr_inj h))
       · exact Or.inr (Or.inr (Or.inl (rr_inj h)))
-      · exact Or.inl (rr_inj (by rw [h, rr_mul]))
+      · exact Or.inl (rr_inj (by rw [h, KC.LQT.R.rr_mul]))
     · intro f hf
       have := hF.1.1
       rw [Subgroup.mem_centralizer_iff]
@@ -185,17 +182,17 @@ theorem four_P0 : ∀ F : Subgroup S3, F ≤ P0 → IsFourSubgroup F →
       intro u hu
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
       rcases hu with rfl | rfl | rfl | rfl
-      · exact ⟨1, Subgroup.one_mem _, rr_one⟩
+      · exact ⟨1, Subgroup.one_mem _, KC.LQT.R.rr_one⟩
       · exact ⟨t, htF, rfl⟩
       · exact ⟨s, hsF, rfl⟩
-      · exact ⟨t * s, Subgroup.mul_mem _ htF hsF, rr_mul t s⟩
+      · exact ⟨t * s, Subgroup.mul_mem _ htF hsF, KC.LQT.R.rr_mul t s⟩
     have hconj : ∀ f : S3, ∀ u : R9, u ∈ [rone, rr t, rr s, rmul (rr t) (rr s)] →
         rmul w (rr f) = rmul u w → W * f * W⁻¹ ∈ kleinFourOfCommutingInvolutions t s ht hs hc := by
       intro f u hu hfu
       obtain ⟨x, hx, rfl⟩ := hlist u hu
       have : W * f = x * W := by
         apply rr_inj
-        rw [rr_mul, rr_mul, hWval]
+        rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, hWval]
         exact hfu
       rw [mul_inv_eq_iff_eq_mul.mpr this]
       exact hx
@@ -205,7 +202,7 @@ theorem four_P0 : ∀ F : Subgroup S3, F ≤ P0 → IsFourSubgroup F →
       hconj s u2 hu2 hws
     have hnorm : W ∈ Subgroup.normalizer
         ((kleinFourOfCommutingInvolutions t s ht hs hc : Subgroup S3) : Set S3) := by
-      refine mem_normalizer_of_conj_le fun f hf => ?_
+      refine mem_normalizer_of_forall_conj_mem fun f hf => ?_
       rw [hmem] at hf
       rcases hf with rfl | rfl | rfl | rfl
       · have : W * (t * s) * W⁻¹ = (W * t * W⁻¹) * (W * s * W⁻¹) := by group
@@ -217,9 +214,9 @@ theorem four_P0 : ∀ F : Subgroup S3, F ≤ P0 → IsFourSubgroup F →
         exact Subgroup.one_mem _
     have hW3 : W ^ 3 = 1 := by
       apply rr_inj
-      rw [rr_pow, rr_one, hWval]
+      rw [KC.LQT.R.rr_pow, KC.LQT.R.rr_one, hWval]
       exact hw3
-    have hW1 : W ≠ 1 := fun h => hw1 (by rw [← hWval, h, rr_one])
+    have hW1 : W ≠ 1 := fun h => hw1 (by rw [← hWval, h, KC.LQT.R.rr_one])
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact ⟨W, hnorm, orderOf_eq_prime hW3 hW1⟩
 
@@ -239,11 +236,11 @@ theorem outer_fix_iff (g f : S3) :
   constructor
   · intro h1
     have h2 := congrArg rr h1
-    rw [rr_mul, rr_mul, rr_tauAut] at h2
+    rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_tauAut] at h2
     exact h2
   · intro h1
     apply rr_inj
-    rw [rr_mul, rr_mul, rr_tauAut]
+    rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_tauAut]
     exact h1
 
 theorem outer_apply_mem
@@ -253,7 +250,7 @@ theorem outer_apply_mem
   obtain ⟨q, hq, hqp⟩ := exists_mem_of_mem_P0R hp
   have h1 : g * tauAut x = q * g := by
     apply rr_inj
-    rw [rr_mul, rr_mul, rr_tauAut, hqp]
+    rw [KC.LQT.R.rr_mul, KC.LQT.R.rr_mul, rr_tauAut, hqp]
     exact hpe
   have h2 : (MulAut.conj g * tauAut) x = q := by
     show g * tauAut x * g⁻¹ = q
@@ -301,7 +298,7 @@ theorem s3_fixes_P0
     have htI := rr_mem_invsP0 ht1 ht (mem_P0.mp (hFP htF))
     have hsI := rr_mem_invsP0 hs1 hs (mem_P0.mp (hFP hsF))
     have hne : rr t ≠ rr s := fun h => hts (rr_inj h)
-    have hcomm : rmul (rr t) (rr s) = rmul (rr s) (rr t) := by rw [← rr_mul, ← rr_mul, hc.eq]
+    have hcomm : rmul (rr t) (rr s) = rmul (rr s) (rr t) := by rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, hc.eq]
     rw [hg] at hφ
     have h1 := (outer_fix_iff g t).mp (hφ t htF)
     have h2 := (outer_fix_iff g s).mp (hφ s hsF)

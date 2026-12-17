@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKTri8Def
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKTri8Invol
 public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8RowBase
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -181,7 +183,7 @@ theorem s16k_tri8_rank_four (_h : S16gRowCtx D V₀ V L hV)
     (htL : t ∈ lBar V₀ V hV L) (ht1 : t ≠ 1) :
     4 ≤ rk ↥(commSub ⊤ (Subgroup.zpowers t)) := by
   classical
-  have hVt : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hVt : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   obtain ⟨f₁, hf₁surj, hf₁ker, hf₁eq⟩ :=
     CFSG.Quasithin.G64.exists_natMap
       (Γ := StatedOmega (StatedQuadPlus 4 K₁)) hc.real₁

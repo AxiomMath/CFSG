@@ -34,13 +34,13 @@ theorem false_of_u2 (hodd : Odd (Nat.card F)) {q : ℕ}
 
 theorem false_of_u1 (hodd : Odd (Nat.card F)) {q : ℕ}
     {B : Subgroup (StatedProj (StatedSp 2 F))} (h : Ivk93W (u1 F) q B) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨-, h5⟩ := pComponent_centralizer_u1 hodd h.le h.comp.2
   have h4 : 4 ≤ Nat.card F := by omega
   have e1 : E1 F = B := h.uniq _ ⟨E1_le_centralizer_u1 h2, isPComponent_E1 h2 h4⟩
   have e2 : E2 F = B := h.uniq _ ⟨E2_le_centralizer_u1 h2, isPComponent_E2 h2 h4⟩
   have e12 : E1 F = E2 F := e1.trans e2.symm
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple (isQuasisimple_E1 h2 h4)
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable (isQuasisimple_E1 h2 h4)
     (Group.isSolvable_of_comm fun a b => Subtype.ext (commute_E1_E2 a.2 (e12 ▸ b.2)))
 
 end Ivk93WSp4

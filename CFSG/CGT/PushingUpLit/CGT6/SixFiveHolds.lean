@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFour
 public import CFSG.CGT.PushingUpLit.Glue.SixSixteenRel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,12 +40,12 @@ theorem sixFourFor_rel_of (hK : KProper InCatalog G) {K Y T R U₀ : Subgroup G}
     exact jIn_subgroupOf hTK
   have hY' : InClassX ↥(Y.subgroupOf K) := (inClassX_subgroupOf_iff hYK).mpr hY
   have hcomm : Y.subgroupOf K = ⁅jIn (T' : Subgroup ↥K), Y.subgroupOf K⁆ := by
-    rw [hjT, Glue.subgroupOf_commutator_eq ((jIn_le T).trans hTK) hYK, ← hYT]
+    rw [hjT, subgroupOf_commutator_eq ((jIn_le T).trans hTK) hYK, ← hYT]
   have hR' : IsSylowOf 2 (R.subgroupOf K) (centralizerModCore (Y.subgroupOf K)) :=
     (isSylowOf_subgroupOf_iff hYK hRK).mpr hR
   have hRP' : oTwoIn (Subgroup.normalizer ((R.subgroupOf K : Subgroup ↥K) : Set ↥K)) =
       R.subgroupOf K := by
-    rw [normalizer_subgroupOf_eq hRK]
+    rw [sub_normalizer_eq hRK]
     apply Subgroup.map_injective K.subtype_injective
     rw [map_oTwoIn_subgroupOf inf_le_right, hRP, Subgroup.map_subgroupOf_eq_of_le hRK]
   have hU' : ⁅oTwoIn (Y.subgroupOf K), Y.subgroupOf K⁆ ≤ U₀.subgroupOf K := by

@@ -148,7 +148,7 @@ theorem isSylowOf_QK (hO : ¬ p ∣ Nat.card O) (hQO : hB.QK ≤ normalizer (O :
   rw [hB.card_QK_sup hO hQO, hk]
   have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
   rw [Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hO0,
-    Nat.Prime.factorization_pow hp.out, Finsupp.add_apply,
+    Nat.Prime.factorization_pow hp.out, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hO]
   simp
 

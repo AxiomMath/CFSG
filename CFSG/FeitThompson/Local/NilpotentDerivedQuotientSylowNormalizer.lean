@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 namespace CFSG.FeitThompson
 
@@ -13,11 +15,6 @@ set_option maxSynthPendingDepth 3
 open Pointwise Subgroup QuotientGroup
 
 variable {q : ℕ} {X : Type*} [Group X] {B Y L : Subgroup X}
-
-theorem isPGroup_zpowers_of_pow_eq_one (hq : q.Prime) {N : Type*} [Group N] {g : N} {n : ℕ}
-    (h : g ^ q ^ n = 1) : IsPGroup q (zpowers g) := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hq).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
 
 theorem le_sylow_of_isPGroup_of_isNilpotent {N : Type*} [Group N] [Finite N]
     [Group.IsNilpotent N] [Fact q.Prime] (S : Sylow q N) {T : Subgroup N}
@@ -62,7 +59,7 @@ theorem mem_sup_iff_mem_and_exists_pow_mem [Finite X] (hq : q.Prime) [B.Normal]
     (hY : Nat.card Y = q ^ (Nat.card L).factorization q) {x : X} :
     x ∈ B ⊔ Y ↔ x ∈ L ∧ ∃ n : ℕ, x ^ q ^ n ∈ B := by
   have hYL' : Nat.card (Y.subgroupOf L) = q ^ (Nat.card L).factorization q := by
-    rw [natCard_subgroupOf_of_le hYL, hY]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYL, hY]
   constructor
   · intro hx
     have hxL : x ∈ L := sup_le hBL hYL hx

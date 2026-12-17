@@ -41,19 +41,4 @@ theorem normal_subgroup_coprime_of_sylow_inf_bot (prime : ℕ) (prime_prime : pr
   rw [internal_bot, Subgroup.index_bot] at index_prime
   exact prime_prime.coprime_iff_not_dvd.mpr index_prime
 
-omit [Finite GroupType] in
-theorem normalizer_normalizes_centralizer (actor target : Subgroup GroupType)
-    (normalized : actor ≤ Subgroup.normalizer (target : Set GroupType)) :
-    actor ≤ Subgroup.normalizer (Subgroup.centralizer (target : Set GroupType) : Set GroupType) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro conjugator conjugator_member element member
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro targetElement target_member
-  have inverse_member := Subgroup.le_normalizer_iff.mp normalized conjugator⁻¹
-    (actor.inv_mem conjugator_member) targetElement target_member
-  have commute := Subgroup.mem_centralizer_iff.mp member _ inverse_member
-  have multiplied := congrArg (fun original : GroupType => conjugator * original * conjugator⁻¹) commute
-  simpa only [inv_inv, mul_assoc, mul_inv_cancel_left, inv_mul_cancel_left, mul_inv_cancel_right,
-    mul_inv_cancel, mul_one] using multiplied
-
 end CFSG.SignalizerFunctor.Helpers

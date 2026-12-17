@@ -189,7 +189,7 @@ public theorem lemma115_exists_prime_order_mem_peterfalviKSet_of_dvd_card
   let YD : Subgroup D := Y.subgroupOf D
   have hY_le_D : Y ≤ D := inf_le_left
   have hYDcard : Nat.card YD = Nat.card Y := by
-    simpa [YD] using natCard_subgroupOf_eq Y D hY_le_D
+    simpa [YD] using rankThree_card_subgroupOf_eq Y D hY_le_D
   have hYDindex : YD.index = Nat.card J := by
     apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := Y))
     calc
@@ -238,7 +238,7 @@ public theorem lemma115_exists_prime_order_mem_peterfalviKSet_of_dvd_card
           t * (t * x * t) * t = (t * t) * x * (t * t) := by group
           _ = x := by rw [htt]; simp
       rwa [hconj_twice] at hback
-  obtain ⟨z, hzPX, hznotC⟩ := IsConcreteLE.not_le_iff_exists.mp hPX_not_le_Ct
+  obtain ⟨z, hzPX, hznotC⟩ := not_le_iff_exists_mem_notMem.mp hPX_not_le_Ct
   have hPXp : IsPGroup r PX :=
     IsPGroup.map (p := r) (H := (P : Subgroup D)) P.isPGroup D.subtype
   have hPXodd : Odd (Nat.card PX) := by
@@ -375,37 +375,6 @@ public theorem lemma115_closure_peterfalviKSet_eq_set_of_disjoint
     rw [hx_eq]
     exact p.2.property
   · exact Subgroup.subset_closure
-
-/-- A subgroup equal, as a set, to Peterfalvi's anti-fixed set is abelian. -/
-public theorem lemma115_peterfalviKernel_commutative_of_eq_set
-    {X : Type u} [Group X]
-    {D K : Subgroup X} {t : X}
-    (hKset : (K : Set X) = peterfalviKSet D t) :
-    IsMulCommutative K := by
-  refine IsMulCommutative.mk ⟨?_⟩
-  intro a b
-  apply Subtype.ext
-  have haI : (a : X) ∈ peterfalviKSet D t := by
-    rw [← hKset]
-    exact a.property
-  have hbI : (b : X) ∈ peterfalviKSet D t := by
-    rw [← hKset]
-    exact b.property
-  have habI : (a : X) * (b : X) ∈ peterfalviKSet D t := by
-    rw [← hKset]
-    exact K.mul_mem a.property b.property
-  have hinvComm : (a : X)⁻¹ * (b : X)⁻¹ =
-      (b : X)⁻¹ * (a : X)⁻¹ := by
-    calc
-      (a : X)⁻¹ * (b : X)⁻¹ =
-          rightConjugateElem (a : X) t *
-            rightConjugateElem (b : X) t := by rw [haI.2, hbI.2]
-      _ = rightConjugateElem ((a : X) * (b : X)) t := by
-            simp [rightConjugateElem, mul_assoc]
-      _ = ((a : X) * (b : X))⁻¹ := habI.2
-      _ = (b : X)⁻¹ * (a : X)⁻¹ := by simp
-  have h := congrArg Inv.inv hinvComm
-  simpa using h.symm
 
 /-- If an element has no fixed point in the conjugate-coset action of a
 strongly embedded subgroup, then its centralizer has odd order.  Indeed, an

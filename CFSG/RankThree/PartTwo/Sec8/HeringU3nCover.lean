@@ -7,6 +7,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8AAE7
 import CFSG.RankThree.PartTwo.Sec6.Item611FixProofG2
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointMaxPair
 import CFSG.RankThree.PartTwo.Sec19.Step196KFact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -118,7 +119,7 @@ theorem cover_root {N : Subgroup X} [N.Normal]
   have hinjE : ∀ x ∈ E, π x = 1 → x = 1 := fun x hx h1 =>
     CFSG.ComponentClassification.AschbacherTheorem3.mk_eq_one_of_odd hNodd hE2 hx h1
   have hEcardb : Nat.card (E.map π) = 2 ^ m := by
-    rw [CFSG.RankThree.PartTwo.Sec6.Res611Fix.card_map_of_inf_ker_eq_bot π
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π
       (H := E) (by
         rw [eq_bot_iff]
         intro x hx
@@ -205,7 +206,7 @@ theorem cover_aut [Group.IsPerfect X]
     obtain ⟨f, hf, rfl⟩ := hf'
     have : MulAut.conj (π x) * d f * (MulAut.conj (π x))⁻¹ =
         d (MulAut.conj x * f * (MulAut.conj x)⁻¹) := by
-      rw [map_mul, map_mul, map_inv, CFSG.RankThree.PartTwo.Sec19.Step196Proof.centerDescend_conj]
+      rw [map_mul, map_mul, map_inv, KFacts.centerDescend_conj]
       rfl
     rw [this]
     exact ⟨_, hFn x hxs f hf, rfl⟩

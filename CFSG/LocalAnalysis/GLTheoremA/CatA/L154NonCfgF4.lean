@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSp
 public import CFSG.HardMathSupport.Dickson.Bal207.FamF42Levi
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightTorBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,12 +24,6 @@ open CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint CFSG.LieType.CurtisTi
 open CFSG.ClassicalInvolution.WeakCT (exists_b2Hom hom_block_eq spBlock)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (symplecticBlockStandardPair_le_sup)
 open CFSG.SeitzReduction.SymplecticPilot (isSimpleGroup_commutator_statedSp_two)
-
-theorem l154f4_four_le_two_pow {f : ℕ} (h : 3 ≤ 2 ^ f) : 4 ≤ 2 ^ f := by
-  rcases Nat.lt_or_ge f 2 with hf | hf
-  · interval_cases f <;> omega
-  · calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 theorem l154f4_nonCfgModel_of_spSurj {m f : ℕ} (hadm : StatedLieAdmissible .PSp m 2 f)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ f) {X : Type} [Group X]
@@ -50,17 +47,6 @@ theorem l154f4_nonCfgModel_of_sp42 {K : Type} [Field K] [Finite K] (hK : Nat.car
     ((QuotientGroup.quotientMulEquivOfEq (alternatingGroup.center_eq_bot (by norm_num))).trans
       QuotientGroup.quotientBot)⟩
 
-theorem l154f4_ne_bot_of_isQuasisimple {G : Type} [Group G] {R : Subgroup G}
-    (hqs : CFSG.IsQuasisimple ↥R) : R ≠ ⊥ := by
-  intro h
-  have := hqs.2.1.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : ↥R ⧸ Subgroup.center ↥R)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  apply hx
-  have : g = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall _).1 h g.1 g.2)
-  rw [this]
-  rfl
-
 theorem l154f4_subfield_params {L : Type} [Field L] [CharP L 2] (K : Subfield L) [Finite ↥K]
     {m Q : ℕ} (hm : 2 ≤ m) (hK : Nat.card ↥K = Q) (hQ : m = 2 → 3 ≤ Q) :
     CharP ↥K 2 ∧ ∃ f : ℕ, 0 < f ∧ Nat.card ↥K = 2 ^ f ∧ StatedLieAdmissible .PSp m 2 f ∧
@@ -73,7 +59,7 @@ theorem l154f4_subfield_params {L : Type} [Field L] [CharP L 2] (K : Subfield L)
     have h3 := hQ h2
     rw [← hK, hKf] at h3
     rw [hKf]
-    exact l154f4_four_le_two_pow h3
+    exact four_le_of_three_le_two_pow h3
   refine ⟨hch, f, f.pos, hKf, ⟨Nat.prime_two, f.pos, hm, fun h => ?_⟩, h4⟩
   obtain ⟨h1, h2⟩ := Prod.mk.inj h
   have h4' := h4 h1
@@ -188,7 +174,7 @@ theorem l154f4_exists_spSurj {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p�
   · rw [MonoidHom.mem_ker] at hy
     have h1 : f (g₀ y) = 1 := congrArg Subtype.val hy
     have h2 : g₀ y ∈ Subgroup.center _ := hker (MonoidHom.mem_ker.2 h1)
-    rw [← comap_center_of_surjective hperf g₀ hg₀ hg₀k]
+    rw [← StandardType.u3main_comap_center_of_surjective hperf g₀ hg₀ hg₀k]
     exact h2
 
 theorem l154f4_classModel_of_cover {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
@@ -246,41 +232,10 @@ end Pres
 section Levi
 
 
-theorem l154f4_cover_levi {J : Set (Fin (Tag.rank .F4))} (hJ : J = f4LeviB3 ∨ J = f4LeviC3)
-    {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 0 < f) (hK : Nat.card K = 2 ^ f) :
-    ∃ Ψ : StatedSp 3 K →* ModGL Tag.F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
-      Ψ.range = subsystemGroup .F4 K J := by
-  rcases hJ with rfl | rfl
-  · by_cases hK4 : 4 ≤ Nat.card K
-    · exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSExactSp.exists_sp3_cover_f4_B3_even
-        hf hK hK4
-    · exact CFSG.HardMathSupport.Dickson.Bal207.FamF42.exists_sp3Hom_f4_B3_two
-        (CompsPF4Small.card_eq_two_of_lt_four hf hK hK4)
-  · exact CFSG.HardMathSupport.Dickson.Bal207.FamF42.exists_sp3Hom_f4_C3 Nat.prime_two hf hK
-
 end Levi
 
 section B2
 
-
-theorem l154f4_cover_B2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
-    ∃ Ψ : StatedSp 2 K →* ModGL Tag.F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 2 K) ∧
-      Ψ.range = subsystemGroup .F4 K f4LeviB2 := by
-  classical
-  obtain ⟨W, hW⟩ := f4_spPair_even hK4
-  have hle := symplecticBlockStandardPair_le_sup hW
-  obtain ⟨θ, c, hrange, hker, -, -, hU, hV⟩ := hW
-  have hUW : rankOne (f4Datum K).rootGroup (f4Node 1) ≤ W := by
-    rw [← hU, ← hrange]
-    exact Subgroup.map_le_range _ _
-  have hVW : rankOne (f4Datum K).rootGroup (f4Node 2) ≤ W := by
-    rw [← hV, ← hrange]
-    exact Subgroup.map_le_range _ _
-  have hWeq : W = rankOne (f4Datum K).rootGroup (f4Node 1) ⊔
-      rankOne (f4Datum K).rootGroup (f4Node 2) := le_antisymm hle (sup_le hUW hVW)
-  refine ⟨(adjointGroup .F4 K).subtype.comp θ, fun x hx => ?_, ?_⟩
-  · exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
-  · rw [MonoidHom.range_comp, hrange, hWeq, map_subtype_sup_b2]
 
 theorem l154f4_classModel_b2_two {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F4.rank → Lˣ}
@@ -307,7 +262,7 @@ theorem l154f4_classModel_b2_two {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
     show _ = rootSpan Tag.F4 ↥K' (componentRoots (rootCharHom a) i)
     rw [hroots]
   obtain ⟨eR⟩ := l154f4_equiv_of_derived_two hcard _ hψ hD f hf1 hf2
-    (l154f4_ne_bot_of_isQuasisimple hqs)
+    (Quasithin.S152V.ne_bot_of_quasisimple hqs)
   exact l154f4_nonCfgModel_of_sp42 hcard eR
 
 end B2
@@ -321,8 +276,8 @@ theorem l154F4Models_holds : L154F4Models := by
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hnonA : ¬ (1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)) := by
@@ -332,10 +287,10 @@ theorem l154F4Models_holds : L154F4Models := by
       ⟨v, J, hJ, hroots, -, -⟩
   · by_cases hQ : 3 ≤ S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
     · exact l154f4_classModel_of_cover S hT i v hroots hinner le_rfl (fun _ => hQ)
-        (fun K _ _ _ _ _ _ h4 => l154f4_cover_B2 (h4 rfl))
+        (fun K _ _ _ _ _ _ h4 => CanonTriL.spRange_f4_B2 (h4 rfl))
     · exact l154f4_classModel_b2_two S hT i v hroots hinner (not_le.1 hQ) hqs
   · exact l154f4_classModel_of_cover S hT i v hroots hinner (by norm_num)
-      (fun h => absurd h (by norm_num)) (fun K _ _ _ _ hf hK _ => l154f4_cover_levi hJ hf hK)
+      (fun h => absurd h (by norm_num)) (fun K _ _ _ _ hf hK _ => StandardType.GGK0LQ.lqRecC_cover_levi hJ hf hK)
 
 end F4
 

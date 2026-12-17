@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.B1MoreElevenE
 import CFSG.Quasithin.Background.B1More13B
 import CFSG.HardMathSupport.Cooperstein.Coordinator.TripleA7
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -80,8 +81,8 @@ private theorem commutator_autSub_eq {L A : Subgroup (MulAut W)} {V₁ : Subgrou
     (hLV₁ : ∀ l ∈ L, ∀ v ∈ V₁, l v ∈ V₁) (hAV₁ : ∀ a ∈ A, ∀ v ∈ V₁, a v ∈ V₁)
     (hLA : ⁅L, A⁆ = L) :
     ⁅autSub L V₁, autSub A V₁⁆ = autSub L V₁ := by
-  have hLstab : L ≤ stabSub V₁ := B1.le_stabSub_of_invariant hLV₁
-  have hAstab : A ≤ stabSub V₁ := B1.le_stabSub_of_invariant hAV₁
+  have hLstab : L ≤ stabSub V₁ := Quasithin.le_stabSub_of_forall hLV₁
+  have hAstab : A ≤ stabSub V₁ := Quasithin.le_stabSub_of_forall hAV₁
   have hHstab : L ⊔ A ≤ stabSub V₁ := sup_le hLstab hAstab
   let f : ↥(L ⊔ A) →* MulAut V₁ := (resHom V₁).comp (Subgroup.inclusion hHstab)
   have hLmap : (L.subgroupOf (L ⊔ A)).map f = autSub L V₁ := by
@@ -188,7 +189,7 @@ private noncomputable def buildCommVData {W : Type} [CommGroup W] [Finite W]
       rw [h] at hu'
       exact Subgroup.mem_bot.mp hu')
   have hV₁free : ∀ v ∈ V₁, D.z v = v → v = 1 := fun v hv =>
-    CFSG.HardMathSupport.Cooperstein.Coordinator.TripleA7.eq_one_of_mem_commV_of_apply_eq
+    CGT.PushingUpLit.CGT6E.eq_one_of_mem_commV_of_fixed
       D.hW D.hz3 hv
   have hV₁sq : ∀ v : V₁, v * v = 1 := fun v => Subtype.ext (hW' v.1)
   have hLV₁ : ∀ l ∈ D.L, ∀ v ∈ V₁, l v ∈ V₁ := by
@@ -210,7 +211,7 @@ private noncomputable def buildCommVData {W : Type} [CommGroup W] [Finite W]
       rwa [← D.hzdef] at h
     exact CFSG.HardMathSupport.Cooperstein.Coordinator.TripleA7.apply_mem_commV_zpowers hk hv
   have hHstab : D.L ⊔ D.A ≤ stabSub V₁ :=
-    sup_le (B1.le_stabSub_of_invariant hLV₁) (B1.le_stabSub_of_invariant hAV₁)
+    sup_le (Quasithin.le_stabSub_of_forall hLV₁) (Quasithin.le_stabSub_of_forall hAV₁)
   exact ⟨D, V₁, rfl, hV₁ne, hV₁free, hV₁sq, hLV₁, hAV₁, hHstab⟩
 
 private structure AutSubOffenderData {W : Type} [CommGroup W] [Finite W]
@@ -236,8 +237,8 @@ private noncomputable def buildAutSubOffenderData {W : Type} [CommGroup W] [Fini
   have hL₁Y₁ : L₁ ≤ Y₁ := autSub_mono le_sup_left D.V₁
   have hA₁le : A₁ ≤ Y₁ := autSub_mono le_sup_right D.V₁
   have hL₁qOpen : CFSG.Open.IsQuasisimple ↥L₁ :=
-    CFSG.Quasithin.B1Red.isQuasisimple_autSub (B1.le_stabSub_of_invariant D.hLV₁)
-      (CFSG.Quasithin.B1Red.isQuasisimple_to_open
+    CFSG.Quasithin.B1Red.isQuasisimple_autSub (Quasithin.le_stabSub_of_forall D.hLV₁)
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv
           (Subgroup.subgroupOfEquivOfLe D.hLY) D.hcomp.1))
       (D.hV₁def ▸ not_le_centSub_commV (z := D.z) (zL := D.zL) D.hzdef.symm
@@ -262,7 +263,7 @@ private noncomputable def buildAutSubOffenderData {W : Type} [CommGroup W] [Fini
       rw [hA₁bot] at hKA
       have hbot : ⁅L₁, (⊥ : Subgroup (MulAut D.V₁))⁆ = ⊥ := by simp
       rw [hbot] at hKA
-      exact CFSG.QuasithinUnique.Setup.X1.ne_bot_of_isQuasisimple hL₁q hKA.symm
+      exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hL₁q hKA.symm
     exact CFSG.Quasithin.B1Red.isFFStarOffender_autSub hAH D.hAV₁ hnt
   exact ⟨D, L₁, A₁, Y₁, rfl, rfl, rfl, hL₁Y₁, hA₁le, hL₁qOpen, hL₁q, hKA, hA₁off⟩
 
@@ -284,7 +285,7 @@ private theorem normal_subgroupOf_autSub {W : Type} [CommGroup W] [Finite W]
       (Subgroup.mem_normalizer_iff.1 (sup_le Subgroup.le_normalizer D.hAN hh')
         (l : MulAut W)).1 hl'
     have hstab : (h : MulAut W) * (l : MulAut W) * (h : MulAut W)⁻¹ ∈ stabSub D.V₁ :=
-      (B1.le_stabSub_of_invariant D.hLV₁) hmem
+      (Quasithin.le_stabSub_of_forall D.hLV₁) hmem
     rw [D.hL₁def]
     refine mem_autSub.mpr ⟨⟨(h : MulAut W) * (l : MulAut W) * (h : MulAut W)⁻¹,
       hstab⟩, hmem, ?_⟩
@@ -299,7 +300,7 @@ private theorem normal_subgroupOf_autSub {W : Type} [CommGroup W] [Finite W]
       (Subgroup.mem_normalizer_iff.1 (sup_le Subgroup.le_normalizer D.hAN ((D.L ⊔ D.A).inv_mem hh'))
         (l : MulAut W)).1 hl'
     have hstab : (h : MulAut W)⁻¹ * (l : MulAut W) * (h : MulAut W) ∈ stabSub D.V₁ :=
-      (B1.le_stabSub_of_invariant D.hLV₁) hmem
+      (Quasithin.le_stabSub_of_forall D.hLV₁) hmem
     rw [D.hL₁def]
     refine mem_autSub.mpr ⟨⟨(h : MulAut W)⁻¹ * (l : MulAut W) * (h : MulAut W),
       hstab⟩, hmem, ?_⟩
@@ -403,7 +404,7 @@ private noncomputable def buildSectionModuleData {W : Type} [CommGroup W] [Finit
       have hx1 : ρ x = 1 := LinearMap.ext fun u => hx.2 u Submodule.mem_top
       exact hρ (by rw [hx1, map_one])
     rw [hbot] at hle
-    exact CFSG.QuasithinUnique.Setup.X1.ne_bot_of_isQuasisimple D.hcomp'.1
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot D.hcomp'.1
       (le_bot_iff.mp hle)
   exact ⟨D, fact, ρ, hρ, hρapply, hbest, hfaith, hb, hKnt⟩
 
@@ -420,7 +421,7 @@ private noncomputable def buildSectionElementData {W : Type} [CommGroup W] [Fini
     (D : SectionModuleData (W := W)) : SectionElementData (W := W) := by
   have hzLstab : D.z ∈ stabSub D.V₁ := by
     have h : (D.zL : MulAut W) ∈ stabSub D.V₁ :=
-      B1.le_stabSub_of_invariant D.hLV₁ D.zL.2
+      Quasithin.le_stabSub_of_forall D.hLV₁ D.zL.2
     rwa [← D.hzdef] at h
   have hz₁mem : resHom D.V₁ ⟨D.z, hzLstab⟩ ∈ D.L₁ := by
     have hzmem : (D.zL : MulAut W) ∈ D.L := D.zL.2
@@ -488,18 +489,18 @@ private structure PhiData {W : Type} [CommGroup W] [Finite W]
 private noncomputable def buildPhiData {W : Type} [CommGroup W] [Finite W]
     (D : SectionData (W := W)) : PhiData (W := W) := by
   let resL : ↥D.L →* ↥D.L₁ :=
-    ((resHom D.V₁).comp (Subgroup.inclusion (B1.le_stabSub_of_invariant D.hLV₁))).codRestrict
+    ((resHom D.V₁).comp (Subgroup.inclusion (Quasithin.le_stabSub_of_forall D.hLV₁))).codRestrict
       D.L₁ fun l => by
-        rw [D.hL₁def, B1Red.autSub_eq_range (B1.le_stabSub_of_invariant D.hLV₁)]
+        rw [D.hL₁def, B1Red.autSub_eq_range (Quasithin.le_stabSub_of_forall D.hLV₁)]
         exact ⟨l, rfl⟩
   have hresL : Function.Surjective resL := by
     intro y
     have hy : (y : MulAut D.V₁) ∈ ((resHom D.V₁).comp
-        (Subgroup.inclusion (B1.le_stabSub_of_invariant D.hLV₁))).range := by
+        (Subgroup.inclusion (Quasithin.le_stabSub_of_forall D.hLV₁))).range := by
       have hy' : (y : MulAut D.V₁) ∈ autSub D.L D.V₁ := by
         rw [← D.hL₁def]
         exact y.2
-      rwa [B1Red.autSub_eq_range (B1.le_stabSub_of_invariant D.hLV₁)] at hy'
+      rwa [B1Red.autSub_eq_range (Quasithin.le_stabSub_of_forall D.hLV₁)] at hy'
     obtain ⟨l, hl⟩ := MonoidHom.mem_range.mp hy
     refine ⟨l, ?_⟩
     apply Subtype.ext

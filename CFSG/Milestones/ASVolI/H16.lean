@@ -579,14 +579,14 @@ private theorem h16_5_clause_three :
   have hle : Γ ≤ M2ab a b := by simpa [AutLd] using hM.le_Aut
   have hreal : RealizesBy (FFModel.golaySec Γ (golayC ⊓ pairKer a b)
       (Subgroup.zpowers (G6.allOnes 24))) ρ.range ⊤ ⊥ ρ.rangeRestrict β := hM.real
-  obtain ⟨hfin, hinj⟩ := h16_faithful22 hab (CFSG.Monster.B.TwoA.autPerm_maps_two a b hab)
+  obtain ⟨hfin, hinj⟩ := h16_faithful22 hab (Monster.Schur.autPerm_maps_two' a b hab)
     rhoC10_mog22plus_injective hle hreal
   have := hfin
   have hMC := h16_mathieu22 hab hK hreal
   have hLM := h16_isOver hab hK hle ρ
   have hne : Γ ≠ M22g a b := by
     intro h
-    obtain ⟨p, hp, hp0, hp1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+    obtain ⟨p, hp, hp0, hp1⟩ := Monster.Schur.autPerm_maps_two' a b hab
     have hM01 : M2ab 0 1 = mog22plus := CFSG.Quasithin.RonanH143.M2ab_zero_one
     have hconj : conjSubg p (M2ab 0 1) = M2ab a b := by
       have h := CFSG.Quasithin.RonanH143.M2ab_conj hp 0 1
@@ -630,7 +630,7 @@ private theorem h16_5_clause_three :
   have hAcard : Nat.card A = 2 ^ 5 := (h16_rImg_card hinj hAΓ).symm.trans hcard
   have hAe : IsElemAbelian 2 A := isElemAbelian_of_rImg hinj hAΓ hAoff.1.2.2
   obtain ⟨g, hg, hgA⟩ :=
-    exists_conj_le_of_isSylowIn_glue hM.sylow hAΓ (isPGroup_of_isElemAbelian hAe)
+    exists_conj_le_of_isSylowIn_glue hM.sylow hAΓ (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe)
   exact ⟨g, hg, (h1c _).1 ⟨hgA, isElemAbelian_conjSubg hAe g,
     (h165_card_conjSubg g A).trans hAcard⟩⟩
 
@@ -724,7 +724,7 @@ theorem as_H_16_7 : H_16_7 := by
     have hle : Γ ≤ M2ab a b := by simpa [AutLd] using hM.le_Aut
     have hreal : RealizesBy (FFModel.golaySec Γ (golayC ⊓ pairKer a b) (Subgroup.zpowers (G6.allOnes 24)))
         ρ.range ⊤ ⊥ ρ.rangeRestrict β := hM.real
-    obtain ⟨hfin, hinj⟩ := h16_faithful22 hab (CFSG.Monster.B.TwoA.autPerm_maps_two a b hab)
+    obtain ⟨hfin, hinj⟩ := h16_faithful22 hab (Monster.Schur.autPerm_maps_two' a b hab)
       rhoC10_mog22plus_injective hle hreal
     have := hfin
     have hMC := h16_mathieu22 hab hK hreal
@@ -783,7 +783,7 @@ theorem as_H_16_8 : H_16_8 := by
     simp [Fin.val_add] at this
     omega
   have hτex : ∃ p ∈ AutPerm, p 0 = a := by
-    obtain ⟨p, hp, h0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a (a + 1) hne
+    obtain ⟨p, hp, h0, -⟩ := Monster.Schur.autPerm_maps_two' a (a + 1) hne
     exact ⟨p, hp, h0⟩
   have hinj : Function.Injective ρ :=
     h16_faithful23 hτex (rhoC11_injective mog23 inf_le_left) hreal

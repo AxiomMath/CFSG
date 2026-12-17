@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Cent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42Kernel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,10 +18,6 @@ namespace L246C127
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem hXQ' (X : Subgroup G) : X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
-  CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
-
 namespace Setting
 
 variable {X T P K : Subgroup G} (S : Setting X T P K)
@@ -29,7 +28,7 @@ theorem hXV : X ≤ Subgroup.normalizer (VZ T X : Set G) := S.hred.2.1
 
 theorem hgen : K ≤ Subgroup.closure (oddPPow K) := le_closure_oddPPow S.short.1
 
-@[expose] def cQVS : Subgroup G := cQV X (pCoreOf 2 X) (VZ T X) S.hXV (hXQ' X)
+@[expose] def cQVS : Subgroup G := cQV X (pCoreOf 2 X) (VZ T X) S.hXV (AGLEmbeddingD2.le_normalizer_twoCore X)
 
 theorem Q_le_C : pCoreOf 2 X ≤ Subgroup.centralizer (VZ T X : Set G) :=
   L246.pCoreOf_le_centralizer_VZ S.charTwo S.sylow
@@ -52,7 +51,7 @@ theorem cQV_inf_centralizer_le_pCoreOf :
       pCoreOf 2 X := by
   set Y := S.cQVS with hY
   have hXC : X ≤ Subgroup.normalizer (Subgroup.centralizer (VZ T X : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer S.hXV
+    B6.le_normalizer_centralizer S.hXV
   have hD2 : IsPGroup 2 (Y ⊓ Subgroup.centralizer (VZ T X : Set G) : Subgroup G) := by
     have := inf_centralizer_le_pCoreOf (X := X) (L := Y) (V := VZ T X) S.charTwo (cQV_le _ _)
       S.hXV (fun y hy q hq => hy.2 q hq)
@@ -63,10 +62,10 @@ theorem cQV_inf_centralizer_le_pCoreOf :
     intro x
     constructor
     · rintro ⟨hx1, hx2⟩
-      exact ⟨conj_mem_cQV S.hXV (hXQ' X) hg hx1, (Subgroup.mem_normalizer_iff.1 (hXC hg) x).1 hx2⟩
+      exact ⟨conj_mem_cQV S.hXV (AGLEmbeddingD2.le_normalizer_twoCore X) hg hx1, (Subgroup.mem_normalizer_iff.1 (hXC hg) x).1 hx2⟩
     · rintro ⟨hx1, hx2⟩
       refine ⟨?_, (Subgroup.mem_normalizer_iff.1 (hXC hg) x).2 hx2⟩
-      have h1 := conj_mem_cQV S.hXV (hXQ' X) (X.inv_mem hg) hx1
+      have h1 := conj_mem_cQV S.hXV (AGLEmbeddingD2.le_normalizer_twoCore X) (X.inv_mem hg) hx1
       have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       rw [e] at h1
       exact h1
@@ -78,14 +77,14 @@ theorem inf_centralizer_le_normalizer (hUV : blockU K ≤ VZ T X) :
   set Y := S.cQVS with hY
   have hKY : K ≤ Y := S.K_le_cQV hUV
   have hXC : X ≤ Subgroup.normalizer (Subgroup.centralizer (VZ T X : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer S.hXV
+    B6.le_normalizer_centralizer S.hXV
   have hQ2 : IsPGroup 2 (pCoreOf 2 X) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X
   have key : ∀ c ∈ X ⊓ Subgroup.centralizer (VZ T X : Set G), ∀ x ∈ oddPPow K, c * x * c⁻¹ ∈ K := by
     intro c hc x hx
     have hxK : x ∈ K := hx.1
     have hxX : x ∈ X := S.PX (S.KP hxK)
     have hd : c * x * c⁻¹ * x⁻¹ ∈ Y ⊓ Subgroup.centralizer (VZ T X : Set G) := by
-      refine ⟨Y.mul_mem (conj_mem_cQV S.hXV (hXQ' X) hc.1 (hKY hxK)) (Y.inv_mem (hKY hxK)), ?_⟩
+      refine ⟨Y.mul_mem (conj_mem_cQV S.hXV (AGLEmbeddingD2.le_normalizer_twoCore X) hc.1 (hKY hxK)) (Y.inv_mem (hKY hxK)), ?_⟩
       have h1 : x * c⁻¹ * x⁻¹ ∈ Subgroup.centralizer (VZ T X : Set G) :=
         (Subgroup.mem_normalizer_iff.1 (hXC hxX) c⁻¹).1
           ((Subgroup.centralizer (VZ T X : Set G)).inv_mem hc.2)
@@ -138,14 +137,10 @@ section Lift
 variable {L₀ : Subgroup G}
 
 omit [Finite G] S in
-theorem conjClosure_le_L₀ {K L₀ : Subgroup G} (hKL₀ : K ≤ L₀) : conjClosure K L₀ ≤ L₀ :=
-  conjClosure_le fun _ hh _ hz => L₀.mul_mem (L₀.mul_mem hh (hKL₀ hz)) (L₀.inv_mem hh)
-
-omit [Finite G] S in
 theorem isSubnormal_conjClosure {K L₀ X : Subgroup G} (hKL₀ : K ≤ L₀) (hL₀ : IsSubnormal L₀ X) :
     IsSubnormal (conjClosure K L₀) X :=
-  A3.subnormal_trans (A3.subnormal_of_normal (conjClosure_le_L₀ hKL₀)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (conjClosure_le_L₀ hKL₀)).2
+  LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal (LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀)
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer (LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀)).2
       (le_normalizer_conjClosure K L₀))) hL₀
 
 theorem conjClosure_le_closure_odd (L₀ : Subgroup G) :
@@ -200,13 +195,6 @@ theorem noTwoQuotient_of_le_closure_odd {L : Subgroup G}
   have : n = x := Subtype.ext hnx
   rwa [← this]
 
-omit S in
-theorem charTwo_of_isSubnormal {L X : Subgroup G} (h : IsSubnormal L X) (hX : CharTwo X) :
-    CharTwo L := by
-  induction h with
-  | refl => exact hX
-  | step hle hN _ ih => exact CharTwo.of_normal (ih hX) hle hN
-
 theorem comm_Q_conjClosure_le {W : Subgroup G} (hL₀X : L₀ ≤ X) (hKL₀ : K ≤ L₀)
     (hW : L₀ ≤ Subgroup.normalizer (W : Set G)) (hKW : blockU K ≤ W) :
     ⁅pCoreOf 2 X, conjClosure K L₀⁆ ≤ W := by
@@ -217,7 +205,7 @@ theorem comm_Q_conjClosure_le {W : Subgroup G} (hL₀X : L₀ ≤ X) (hKL₀ : K
     obtain ⟨h, hh, z, hz, rfl⟩ := hx
     have hhX : h ∈ X := hL₀X hh
     have hq' : h⁻¹ * q * h ∈ pCoreOf 2 X := by
-      have := (Subgroup.mem_normalizer_iff.1 (hXQ' X (X.inv_mem hhX)) q).1 hq
+      have := (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore X (X.inv_mem hhX)) q).1 hq
       simpa using this
     have h1 : ⁅h⁻¹ * q * h, z⁆ ∈ blockU K :=
       S.comm_Q_le (Subgroup.commutator_mem_commutator hq' hz)
@@ -227,13 +215,13 @@ theorem comm_Q_conjClosure_le {W : Subgroup G} (hL₀X : L₀ ≤ X) (hKL₀ : K
     exact (Subgroup.mem_normalizer_iff.1 (hW hh) _).1 (hKW h1)
   | one => simp
   | mul y y' hy hy' ihy ihy' =>
-    have hyL₀ : y ∈ L₀ := conjClosure_le_L₀ hKL₀ hy
+    have hyL₀ : y ∈ L₀ := LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀ hy
     have e : ⁅q, y * y'⁆ = ⁅q, y⁆ * (y * ⁅q, y'⁆ * y⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
     exact W.mul_mem ihy ((Subgroup.mem_normalizer_iff.1 (hW hyL₀) _).1 ihy')
   | inv y hy ihy =>
-    have hyL₀ : y ∈ L₀ := conjClosure_le_L₀ hKL₀ hy
+    have hyL₀ : y ∈ L₀ := LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀ hy
     have e : ⁅q, y⁻¹⁆ = y⁻¹ * ⁅q, y⁆⁻¹ * y := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -243,10 +231,10 @@ theorem comm_Q_conjClosure_le {W : Subgroup G} (hL₀X : L₀ ≤ X) (hKL₀ : K
 theorem inf_centralizer_conjClosure (hUV : blockU K ≤ VZ T X) (hL₀X : L₀ ≤ X) (hKL₀ : K ≤ L₀)
     (hL₀ : IsSubnormal L₀ X) :
     conjClosure K L₀ ⊓ Subgroup.centralizer (VZ T X : Set G) = pCoreOf 2 (conjClosure K L₀) := by
-  have hLX : conjClosure K L₀ ≤ X := (conjClosure_le_L₀ hKL₀).trans hL₀X
+  have hLX : conjClosure K L₀ ≤ X := (LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀).trans hL₀X
   have hLsub : IsSubnormal (conjClosure K L₀) X := isSubnormal_conjClosure hKL₀ hL₀
   have hLY : conjClosure K L₀ ≤ S.cQVS :=
-    conjClosure_le_cQV S.hXV (hXQ' X) (S.K_le_cQV hUV) hL₀X
+    conjClosure_le_cQV S.hXV (AGLEmbeddingD2.le_normalizer_twoCore X) (S.K_le_cQV hUV) hL₀X
   apply le_antisymm
   · exact inf_centralizer_le_pCoreOf S.charTwo hLX S.hXV fun y hy q hq => (hLY hy).2 q hq
   · intro x hx
@@ -263,14 +251,14 @@ theorem blockU_conjClosure_le {W : Subgroup G} (hL₀X : L₀ ≤ X) (hKL₀ : K
 theorem blockU_le_blockU_conjClosure (hUV : blockU K ≤ VZ T X) (hL₀X : L₀ ≤ X) (hKL₀ : K ≤ L₀) :
     blockU K ≤ blockU (conjClosure K L₀) := by
   have hKL : K ≤ conjClosure K L₀ := le_conjClosure K L₀
-  have hLX : conjClosure K L₀ ≤ X := (conjClosure_le_L₀ hKL₀).trans hL₀X
-  have hUQ : blockU K ≤ pCoreOf 2 X := hUV.trans (le_pCoreOf_of_isTwoReducedIn S.hred)
+  have hLX : conjClosure K L₀ ≤ X := (LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀).trans hL₀X
+  have hUQ : blockU K ≤ pCoreOf 2 X := hUV.trans (A4.le_pCoreOf_of_isTwoReducedIn S.hred)
   have hUL : blockU K ≤ pCoreOf 2 (conjClosure K L₀) := by
     have hD : (conjClosure K L₀ ⊓ pCoreOf 2 X : Subgroup G) ≤ pCoreOf 2 (conjClosure K L₀) :=
       C1.le_pCoreOf_of_normalized inf_le_left
-        (B2F.le_normalizer_inf Subgroup.le_normalizer (hLX.trans (hXQ' X)))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hLX.trans (AGLEmbeddingD2.le_normalizer_twoCore X)))
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le inf_le_right)
-    exact fun u hu => hD ⟨hKL (C1GN.blockU_le_self K hu), hUQ hu⟩
+    exact fun u hu => hD ⟨hKL (HardMathSupport.Curtis.Proving.blockU_le_L K hu), hUQ hu⟩
   calc blockU K = ⁅blockU K, K⁆ := (C1.commutator_blockU S.short).symm
     _ ≤ ⁅pCoreOf 2 (conjClosure K L₀), conjClosure K L₀⁆ := Subgroup.commutator_mono hUL hKL
 
@@ -307,17 +295,17 @@ theorem isShort2_conjClosure (hUV : blockU K ≤ VZ T X) {L₀ : Subgroup G} (hL
       Nat.card (↥(conjClosure K L₀) ⧸ CFSG.pCore 2 ↥(conjClosure K L₀)) = 3) :
     IsShort2 (conjClosure K L₀) := by
   set L := conjClosure K L₀ with hL
-  have hLX : L ≤ X := (conjClosure_le_L₀ hKL₀).trans hL₀X
+  have hLX : L ≤ X := (LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀).trans hL₀X
   have hLsub : IsSubnormal L X := isSubnormal_conjClosure hKL₀ hL₀
   have hKL : K ≤ L := le_conjClosure K L₀
   have hUVL : blockU L ≤ VZ T X :=
     S.blockU_conjClosure_le hL₀X hKL₀ hL₀ (hL₀X.trans S.hXV) hUV
   have hVab := S.hred.2.2.1
   refine ⟨noTwoQuotient_of_le_closure_odd (S.conjClosure_le_closure_odd L₀),
-    charTwo_of_isSubnormal hLsub S.charTwo, ⟨?_, ?_⟩, hq, ⟨?_, ?_⟩⟩
+    H13.U3.NLine.charTwo_of_isSubnormal_line hLsub S.charTwo, ⟨?_, ?_⟩, hq, ⟨?_, ?_⟩⟩
   ·
     intro u hu
-    refine Subgroup.mem_inf.2 ⟨CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing
+    refine Subgroup.mem_inf.2 ⟨commutator_le_of_normalized
       (blockQ L) L (C1.le_normalizer_blockQ L) hu, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro q hq'
@@ -378,11 +366,11 @@ theorem isShort2_conjClosure (hUV : blockU K ≤ VZ T X) {L₀ : Subgroup G} (hL
     have hKW : K ≤ Subgroup.normalizer (W : Set G) := fun k hk => hWn (hKL hk)
     have hKU : K ≤ Subgroup.normalizer (blockU K : Set G) := fun k hk =>
       C1.mem_normalizer_blockU (Subgroup.le_normalizer hk)
-    have hKW₁ : K ≤ Subgroup.normalizer (W₁ : Set G) := B2F.le_normalizer_inf hKW hKU
+    have hKW₁ : K ≤ Subgroup.normalizer (W₁ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hKW hKU
     have hZnorm : K ≤ Subgroup.normalizer (blockZ K : Set G) := fun g hg =>
       C1.mem_normalizer_blockZ (Subgroup.le_normalizer hg)
     have hW₁norm : K ≤ Subgroup.normalizer ((W₁ ⊔ blockZ K : Subgroup G) : Set G) := fun g hg =>
-      C1.mem_normalizer_sup (hKW₁ hg) (hZnorm hg)
+      mem_normalizer_sup' (hKW₁ hg) (hZnorm hg)
     have hZU : blockZ K ≤ blockU K := inf_le_left
     have hcases := S.short.2.2.2.2.2 (W₁ ⊔ blockZ K) le_sup_right
       (sup_le inf_le_right hZU) hW₁norm
@@ -425,14 +413,6 @@ theorem exists_mul_centralizer {V : Subgroup G} (hV : IsElemAbelian 2 V) {A M : 
     rw [map_mul, map_inv, hg]; group
   have h2 := (convI_eq_one_iff hV (g⁻¹ * ⟨a, hAN ha⟩)).1 h1
   simpa using h2
-
-omit [Finite G] S in
-theorem isSubnormal_subgroupOf {L X : Subgroup G} (h : IsSubnormal L X) :
-    (L.subgroupOf X).IsSubnormal := by
-  have h1 := A3.subnormal_comap X.subtype h
-  have e2 : X.comap X.subtype = ⊤ := by ext x; simp
-  rw [e2] at h1
-  exact A3.subnormal_top_iff.1 h1
 
 omit [Finite G] S in
 theorem normal_autI_subgroupOf {V : Subgroup G} (hV : IsElemAbelian 2 V) {L L₀ : Subgroup G}
@@ -480,7 +460,7 @@ theorem exists_block_lift (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ VZ
     exact h2
   set L := conjClosure K L₀ with hL
   have hKL : K ≤ L := le_conjClosure K L₀
-  have hLL₀ : L ≤ L₀ := conjClosure_le_L₀ hKL₀
+  have hLL₀ : L ≤ L₀ := LocalAnalysis.WeakClosure81.conjClosure_le_of_le_H hKL₀
   have hLX' : L ≤ X := hLL₀.trans hL₀X
   have hLsub : IsSubnormal L X := isSubnormal_conjClosure hKL₀ hL₀sub
   have hLN : L ≤ Subgroup.normalizer (VZ T X : Set G) := hLX'.trans hXV
@@ -499,7 +479,7 @@ theorem exists_block_lift (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ VZ
   have hLC : L ⊓ Subgroup.centralizer (VZ T X : Set G) = pCoreOf 2 L :=
     S.inf_centralizer_conjClosure hUV hL₀X hKL₀ hL₀sub
   have hpc : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-    have h1 := L246.blockQ_eq_map L
+    have h1 := C56.blockQ_eq_map L
     show (blockQ L).subgroupOf L = _
     rw [h1]
     exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
@@ -515,7 +495,7 @@ theorem exists_block_lift (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ VZ
     hq.imp (fun h => CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm h)
       (fun h => by rw [Nat.card_congr e.toEquiv]; exact h)
   have hshort : IsShort2 L := S.isShort2_conjClosure hUV hL₀X hKL₀ hL₀sub hL₀L hq'
-  refine ⟨L, ⟨hshort, hLX', isSubnormal_subgroupOf hLsub⟩, hKL,
+  refine ⟨L, ⟨hshort, hLX', ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hLsub⟩, hKL,
     S.blockU_le_blockU_conjClosure hUV hL₀X hKL₀,
     S.blockU_conjClosure_le hL₀X hKL₀ hL₀sub hL₀N hUV, hautL, hLC, ?_⟩
   intro hKe

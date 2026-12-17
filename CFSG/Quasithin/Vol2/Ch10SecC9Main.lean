@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5h
 public import CFSG.Quasithin.Vol2.Ch10SecC9A
 public import CFSG.Quasithin.Vol2.Ch10SecC9Entry
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -63,7 +65,7 @@ theorem stmt10_2_9_of
       obtain ⟨t, ht, htn⟩ := Set.not_subset.mp hyp.not_normal
       have hx : t⁻¹ * v * t ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
         rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L ht),
-          SecA.mem_conjugate_iff]
+          ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hv
       have e : t * (t⁻¹ * v * t) * t⁻¹ = v := by group
       have hx1 : t⁻¹ * v * t ≠ 1 := fun h => hv1 (by rw [← e, h]; group)

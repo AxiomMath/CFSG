@@ -104,7 +104,7 @@ theorem Pair.not_prime_ncard (hH : Hyp G D) (hna : NonabelianCommutator G) :
     intro x
     have h := hcyc.orderOf
     rw [hσ'] at h
-    rw [← Equiv.Perm.mem_support, Finset.eq_univ_of_card _ h.symm]
+    rw [← Equiv.Perm.mem_supportFinset_iff, Finset.eq_univ_of_card _ h.symm]
     exact Finset.mem_univ x
   set K := Subgroup.zpowers (σ : Equiv.Perm D)
   have hKR : K ≤ R := Subgroup.zpowers_le.2 σ.2

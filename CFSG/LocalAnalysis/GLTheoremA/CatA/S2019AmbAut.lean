@@ -41,10 +41,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Models.Transport
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -53,6 +51,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -83,49 +84,6 @@ theorem card_lt_sq_of_not_dvd {p : ℕ} (hp : p.Prime) {M : Type*} [Group M] [Fi
       have : p ^ 1 < p ^ 2 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
       omega)
   exact hM ((pow_dvd_pow p hm2).trans hdvd)
-
-theorem primePower_eight (q : TauCeti.PrimePower) (h : q.card = 8) : q.p = 2 ∧ q.exponent = 3 := by
-  have hc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
-  rw [h] at hc
-  have hdvd : q.p ∣ 2 ^ 3 := by
-    rw [show (2 : ℕ) ^ 3 = 8 by norm_num, hc]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  have hp : q.p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hdvd)
-  refine ⟨hp, ?_⟩
-  rw [hp] at hc
-  exact Nat.pow_right_injective (le_refl 2)
-    (show 2 ^ q.exponent = 2 ^ 3 by rw [show (2 : ℕ) ^ 3 = 8 by norm_num]; exact hc.symm)
-
-theorem primePower_two (q : TauCeti.PrimePower) (h : q.card = 2) : q.p = 2 ∧ q.exponent = 1 := by
-  have hc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
-  rw [h] at hc
-  have hdvd : q.p ∣ 2 := by
-    rw [hc]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  have hp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hdvd
-  refine ⟨hp, ?_⟩
-  rw [hp] at hc
-  exact Nat.pow_right_injective (le_refl 2)
-    (show 2 ^ q.exponent = 2 ^ 1 by rw [pow_one]; exact hc.symm)
-
-theorem not_sq_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 120 := by
-  intro hd
-  have hle : p ^ 2 ≤ 120 := Nat.le_of_dvd (by norm_num) hd
-  have : p ≤ 10 := by nlinarith
-  interval_cases p <;> first | omega | (exfalso; revert hp; norm_num)
-
-theorem not_sq_dvd_1440 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 1440 := by
-  intro hd
-  have hle : p ^ 2 ≤ 1440 := Nat.le_of_dvd (by norm_num) hd
-  have : p ≤ 37 := by nlinarith
-  interval_cases p <;> first | omega | (exfalso; revert hp; norm_num)
-
-theorem not_sq_dvd_1512 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 1512 := by
-  intro hd
-  have hle : p ^ 2 ≤ 1512 := Nat.le_of_dvd (by norm_num) hd
-  have : p ≤ 38 := by nlinarith
-  interval_cases p <;> first | omega | (exfalso; revert hp; norm_num)
 
 theorem not_sq_dvd_51840 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 51840 := by
   intro hd
@@ -167,7 +125,7 @@ theorem card_mulAut_U42 {K : Type} [Group K]
   rw [M.card_mulAut, hA, CFSG.GH74.KGroups.card_group
     CFSG.ComponentClassification.CatFactsSmall.PSp43.QA45
     CFSG.ComponentClassification.CatFactsSmall.PSp43.QA45_ok,
-    (CFSG.ComponentClassification.CatFactsSmall.PSp43.QA45_valid).2]
+    (CertificateChecks.KernelSpor.PSp45.validA).2]
 
 theorem s2019FactAmbAut_holds :
     S2019FactAmbAut := by

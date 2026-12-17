@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofDefs
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,24 +25,6 @@ open CFSG.LieType.SeitzGeneration (heisC)
 namespace L3PGLU
 
 variable {M : Type} [Group M]
-
-theorem mem_normalizer_of_map_le [Finite M] {N : Subgroup M} {g : M}
-    (hN : N.map (MulAut.conj g).toMonoidHom ≤ N) : g ∈ Subgroup.normalizer (N : Set M) := by
-  have heq : N.map (MulAut.conj g).toMonoidHom = N :=
-    Subgroup.eq_of_le_of_card_ge hN (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact hN ⟨h, hh, rfl⟩
-  · intro hh
-    rw [← heq] at hh
-    obtain ⟨h', hh', he⟩ := hh
-    have : h' = h := by
-      change g * h' * g⁻¹ = g * h * g⁻¹ at he
-      simpa using he
-    rwa [← this]
 
 theorem eq_top_of_sup_zpowers_two [Finite M] [Group.IsPerfect M] {N : Subgroup M} {a b : M}
     (hab : a * b = b * a) (ha : N.map (MulAut.conj a).toMonoidHom ≤ N)

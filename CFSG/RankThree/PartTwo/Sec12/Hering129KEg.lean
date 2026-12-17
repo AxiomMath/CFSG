@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KEf
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KEb
 public import CFSG.RankThree.PartTwo.Sec11.Item119
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec12
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL)
-
-theorem isSubnormal_subgroupOf_sub {G : Type} [Group G] {W M X : Subgroup G}
-    (hMW : M ≤ W) (h : (X.subgroupOf M).IsSubnormal) :
-    ((X.subgroupOf W).subgroupOf (M.subgroupOf W)).IsSubnormal := by
-  have heq : (X.subgroupOf M).comap (Subgroup.subgroupOfEquivOfLe hMW).toMonoidHom =
-      (X.subgroupOf W).subgroupOf (M.subgroupOf W) := by
-    ext z
-    rfl
-  rw [← heq]
-  exact h.comap _
 
 theorem mem_thetaQuotCentralizer_sub {G : Type} [Group G] [Finite G] {W Y : Subgroup G}
     (hYW : Y ≤ W) (a : W) :
@@ -29,7 +20,7 @@ theorem mem_thetaQuotCentralizer_sub {G : Type} [Group G] [Finite G] {W Y : Subg
   have key : ∀ z : W, z ∈ inSubgroup (aschbacherSolvableCore 3) (Y.subgroupOf W) ↔
       (z : G) ∈ inSubgroup (aschbacherSolvableCore 3) Y := by
     intro z
-    have h := CFSG.RankThree.PartTwo.Sec11.inSubgroup_theta_map_subtype_sub (Y.subgroupOf W)
+    have h := Sec21.inSubgroup_theta_map_subtype (Y.subgroupOf W)
     rw [hY] at h
     rw [h]
     exact (Subgroup.mem_map_iff_mem W.subtype_injective).symm

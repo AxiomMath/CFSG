@@ -428,3 +428,89 @@ theorem unitary_hyperbolic_model_transport (h : UnitaryFieldData p f K) (hr : 1 
   exact not_dvd_gcd_pow_add_one h _
 
 end CFSG.ClassicalGroups.UnitaryFlag
+
+end
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {K : Type} [Field K] {r : ℕ} {ε : ℕ} {p : ℕ} {f : ℕ} (h : UnitaryFieldData p f K) {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K}
+
+public theorem burnsideF4m_mem_image_iff (hR : IsHypTransport h R) (W : Set (HypIndex r ε → K))
+    (v : Fin (2 * r + ε) → K) :
+    v ∈ (fun w => R *ᵥ w) '' W ↔ transportInv h R *ᵥ v ∈ W := by
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    rw [mulVec_mulVec, transportInv_mul hR, one_mulVec]
+    exact hw
+  · intro hv
+    exact ⟨_, hv, by
+      show R *ᵥ (transportInv h R *ᵥ v) = v
+      rw [mulVec_mulVec, mul_transportInv hR, one_mulVec]⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {K : Type} [Field K] {r : ℕ} {ε : ℕ} {p : ℕ} {f : ℕ} (h : UnitaryFieldData p f K) {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K}
+
+public theorem burnsideF4m_transportInv_mulVec (hR : IsHypTransport h R) (g : hypSU h r ε)
+    (v : Fin (2 * r + ε) → K) :
+    transportInv h R *ᵥ (((hypTransport h hR g : GL (Fin (2 * r + ε)) K) :
+        Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) *ᵥ v) =
+      ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ
+        (transportInv h R *ᵥ v) := by
+  rw [coe_hypTransport, mulVec_mulVec, mulVec_mulVec]
+  congr 1
+  rw [show transportInv h R * (R * ((g : GL (HypIndex r ε) K) :
+      Matrix (HypIndex r ε) (HypIndex r ε) K) * transportInv h R) =
+    (transportInv h R * R) * ((g : GL (HypIndex r ε) K) :
+      Matrix (HypIndex r ε) (HypIndex r ε) K) * transportInv h R by
+    simp only [Matrix.mul_assoc], transportInv_mul hR, Matrix.one_mul]
+
+end CFSG.ASVolI
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups Pointwise
+
+public lemma transportInv_mulVec_mulVec_L13 {p f : ℕ} {K : Type} [Field K]
+    (h : UnitaryFieldData p f K) {r ε : ℕ} {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K}
+    (hR : IsHypTransport h R) (v : HypIndex r ε → K) :
+    transportInv h R *ᵥ (R *ᵥ v) = v := by
+  rw [Matrix.mulVec_mulVec, transportInv_mul hR, Matrix.one_mulVec]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {K : Type} [Field K] {r : ℕ} {ε : ℕ} {p : ℕ} {f : ℕ} (h : UnitaryFieldData p f K) {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K}
+
+public theorem burnsideF4m_stab_iff (hR : IsHypTransport h R) (W : Set (HypIndex r ε → K))
+    (g : hypSU h r ε) :
+    (∀ v, ((hypTransport h hR g : GL (Fin (2 * r + ε)) K) :
+        Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) *ᵥ v ∈ (fun w => R *ᵥ w) '' W ↔
+          v ∈ (fun w => R *ᵥ w) '' W) ↔
+      ∀ w, ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ w ∈ W ↔
+        w ∈ W := by
+  simp only [burnsideF4m_mem_image_iff h hR, burnsideF4m_transportInv_mulVec h hR]
+  constructor
+  · intro H w
+    have e : transportInv h R *ᵥ (R *ᵥ w) = w := by
+      rw [mulVec_mulVec, transportInv_mul hR, one_mulVec]
+    have := H (R *ᵥ w)
+    rwa [e] at this
+  · intro H v
+    exact H _
+
+end CFSG.ASVolI

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSplit
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofTools
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofSp4Lin
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofCharThree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -18,12 +20,6 @@ namespace Item228Census2Proof
 
 variable {K : Type} [Field K]
 
-theorem sympJ_mul_self (n : ℕ) :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *
-      fromBlocks 0 1 (-1) 0 = -1 := by
-  rw [fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]
-  simp
-
 theorem sympJ_nondegenerate {n : ℕ} (w : Fin n ⊕ Fin n → K)
     (h : ∀ v, Matrix.toBilin' (fromBlocks 0 1 (-1) 0) v w = 0) : w = 0 := by
   have hJw : (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ w = 0 := by
@@ -33,7 +29,7 @@ theorem sympJ_nondegenerate {n : ℕ} (w : Fin n ⊕ Fin n → K)
     simpa using this
   have hw : w = -((fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ
       ((fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ w)) := by
-    rw [mulVec_mulVec, sympJ_mul_self, neg_mulVec, one_mulVec, neg_neg]
+    rw [mulVec_mulVec, symJ_mul_self, neg_mulVec, one_mulVec, neg_neg]
   rw [hw, hJw, mulVec_zero, neg_zero]
 
 theorem sympJ_isometry {n : ℕ} {A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K}
@@ -43,12 +39,7 @@ theorem sympJ_isometry {n : ℕ} {A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n)
   have h := congrArg (fun B : LinearMap.BilinForm K (Fin n ⊕ Fin n → K) => B v w)
     (Matrix.toBilin'_comp (fromBlocks 0 1 (-1) 0) A A)
   simp only [LinearMap.BilinForm.comp_apply] at h
-  rw [h, hA]
-
-theorem mem_statedSp_iff_gram {n : ℕ} {g : GL (Fin n ⊕ Fin n) K} :
-    g ∈ StatedSp n K ↔ (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * fromBlocks 0 1 (-1) 0 *
-      (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = fromBlocks 0 1 (-1) 0 :=
-  CFSG.Open.StatedAPI.mem_statedSp_iff
+  rw [Matrix.toLin'_apply', h, hA]
 
 variable [Fintype K]
 
@@ -64,7 +55,7 @@ theorem orderOf_ne_fifteen_statedSp_two (hq5 : Fintype.card K % 5 = 2 ∨ Fintyp
   have hsp : ∀ k : ℕ, (M ^ k)ᵀ * fromBlocks 0 1 (-1) 0 * M ^ k = fromBlocks 0 1 (-1) 0 := by
     intro k
     rw [← hcoe]
-    exact mem_statedSp_iff_gram.mp (g ^ k).2
+    exact LieType.SteinbergBR.EvenSp.mem_statedSp_iff'.mp (g ^ k).2
   have hpow : ∀ k : ℕ, M ^ k = 1 ↔ g ^ k = 1 := by
     intro k
     rw [← hcoe]
@@ -111,7 +102,7 @@ theorem census228Sp4Two_holds : Census228Sp4Two := by
   have : Fintype K := Fintype.ofFinite K
   have hK : Fintype.card K = 2 ^ n := by
     rw [Fintype.card_eq_nat_card, GaloisField.card 2 n (by omega)]
-  have h2 := two_pow_sq_mod_five hodd
+  have h2 := sq_two_pow_mod_five hodd
   have hq5 : Fintype.card K % 5 = 2 ∨ Fintype.card K % 5 = 3 := by
     rw [hK]
     have : (2 ^ n) ^ 2 % 5 = (2 ^ n % 5) ^ 2 % 5 := Nat.pow_mod _ _ _

@@ -190,7 +190,7 @@ theorem incomplete_abelian_hall_product_sylow_intersection (target : Subgroup Gr
       have embedded_parent : embedded ≤ parent := embedded_le.trans target_le
       have embedded_normalizes : embedded ≤ Subgroup.normalizer (intersection : Set GroupType) := by
         have mapped_le := Subgroup.map_mono (f := target.subtype) internal_normalizes
-        have formula := normalizer_subtype_map target (intersection.subgroupOf target)
+        have formula := subgroup_normalizer_map target (intersection.subgroupOf target)
         rw [Subgroup.map_subgroupOf_eq_of_le intersection_le] at formula
         rw [formula] at mapped_le
         exact mapped_le.trans inf_le_right

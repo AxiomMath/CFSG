@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitBrS3
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2KP
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2Main
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.SU43Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -64,7 +65,7 @@ theorem lit2_back [Finite Γ] (hZG : Zh ≤ Gh) {H : Subgroup ↥Gh} (hchar : H.
     rw [hsub]
     exact hchar
   have e : ↥H ≃* ↥Hh := Subgroup.equivMapOfInjective H Gh.subtype Gh.subtype_injective
-  have hq' : CFSG.IsQuasisimple ↥Hh := lit_isQuasisimple_of_mulEquiv e hq
+  have hq' : CFSG.IsQuasisimple ↥Hh := LocalCores.isQuasisimple_of_mulEquiv e hq
   have hZ_le : Zh ≤ Hh := by
     intro z hz
     change z ∈ H.map Gh.subtype

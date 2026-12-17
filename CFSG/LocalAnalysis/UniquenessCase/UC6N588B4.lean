@@ -2,20 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C621b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 
 open Subgroup CFSG.Open
-
-theorem map_conj_mul_uc6 {G : Type*} [Group G] (a b : G) (H : Subgroup G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem map_conj_injective_uc6 {G : Type*} [Group G] (a : G) :
     Function.Injective fun H : Subgroup G => H.map (MulAut.conj a).toMonoidHom :=
@@ -27,7 +23,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem mem_W_of_mem_L {m : Mz614 G} (h620 : m.C620) {x : G} (hxL : x ∈ m.L)
     (hxB : ∀ b ∈ m.A ⊓ m.L, x * b * x⁻¹ ∈ m.A ⊓ m.L) : x ∈ m.W :=
-  mem_normalizer_A_of_mem_normalizer_E h620 hxL (mem_normalizer_of_forward_uc6 hxB)
+  mem_normalizer_A_of_mem_normalizer_E h620 hxL (mem_normalizer_of_forall hxB)
 
 theorem coe_conj_L {m : Mz614 G} (x y : ↥m.L) :
     (x : G) * (y : G) * (x : G)⁻¹ = ((x * y * x⁻¹ : ↥m.L) : G) := by
@@ -66,7 +62,7 @@ theorem map_conj_pair (h620 : m.C620) {Z₂ Z₃ : Subgroup G} (hZ₂L : Z₂ �
     rw [eq_bot_iff]
     intro x hx
     have h1 : x ∈ m.Z ⊓ m.L := ⟨hXZ ▸ hx, (hX hx).2⟩
-    rwa [inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2] at h1
+    rwa [inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2] at h1
   have hne : Z₂ ≠ Z₃ := by
     intro h
     apply hZ₂1
@@ -77,10 +73,10 @@ theorem map_conj_pair (h620 : m.C620) {Z₂ Z₃ : Subgroup G} (hZ₂L : Z₂ �
       (∃ w ∈ m.W, m.Z.map (MulAut.conj w).toMonoidHom = X) →
       X.map (MulAut.conj n).toMonoidHom = Z₂ ∨ X.map (MulAut.conj n).toMonoidHom = Z₃ := by
     rintro X hX hX1 ⟨w, hw, rfl⟩
-    rw [← map_conj_mul_uc6]
+    rw [← LieType.Chevalley.map_conj_mul]
     rcases horb (n * w) (m.W.mul_mem hn.2 hw) with h | h | h
     · exfalso
-      rw [map_conj_mul_uc6] at h
+      rw [LieType.Chevalley.map_conj_mul] at h
       have h' : m.Z.map (MulAut.conj w).toMonoidHom = m.Z := by
         apply map_conj_injective_uc6 n
         simp only
@@ -104,7 +100,7 @@ theorem map_conj_sq_pair (h620 : m.C620) {Z₂ Z₃ : Subgroup G} (hZ₂L : Z₂
     (h₂ : ∃ w ∈ m.W, m.Z.map (MulAut.conj w).toMonoidHom = Z₂)
     (h₃ : ∃ w ∈ m.W, m.Z.map (MulAut.conj w).toMonoidHom = Z₃) {n : G} (hn : n ∈ m.L ⊓ m.W) :
     Z₂.map (MulAut.conj (n ^ 2)).toMonoidHom = Z₂ := by
-  rw [sq, map_conj_mul_uc6]
+  rw [sq, LieType.Chevalley.map_conj_mul]
   rcases m.map_conj_pair h620 hZ₂L hZ₃L hZ₂1 hZ₃1 hZ₂₃ horb h₂ h₃ hn with ⟨h2, -⟩ | ⟨h2, h3⟩
   · rw [h2, h2]
   · rw [h2, h3]

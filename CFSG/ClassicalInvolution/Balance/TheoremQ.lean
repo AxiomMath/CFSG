@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Delta
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -25,8 +26,8 @@ theorem le_centralizer_oddCoreIn_inf_centralizer {C K E₀ L₀ F : Subgroup G}
   set V : Subgroup G := oddCoreIn K ⊓ Subgroup.centralizer (F : Set G) with hV
   have hVodd : Odd (Nat.card V) :=
     (odd_card_oddCoreIn K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  have hKC' : K ≤ C := isSubnormal_le hKC
-  have hOC : IsSubnormal (oddCoreIn K) C := isSubnormal_trans (isSubnormal_oddCoreIn K) hKC
+  have hKC' : K ≤ C := IsSubnormal.le hKC
+  have hOC : IsSubnormal (oddCoreIn K) C := IsSubnormal.trans (isSubnormal_oddCoreIn K) hKC
   have hconj : ∀ q ∈ L₀, ∀ v ∈ V, q * v * q⁻¹ ∈ V := by
     intro q hq v hv
     refine ⟨conj_mem_oddCoreIn (hL₀K hq) hv.1, ?_⟩
@@ -56,7 +57,7 @@ theorem le_centralizer_oddCoreIn_inf_centralizer {C K E₀ L₀ F : Subgroup G}
       exact (Subgroup.mem_centralizer_iff.mp (hL₀E hl) f (hFE hf)).symm
     have hNfle : Nf ≤ C ⊓ Subgroup.centralizer {f} := normalClosureIn_le_of_le hL₀le
     have hsub : IsSubnormal (oddCoreIn K ⊓ Nf) Nf := by
-      have := isSubnormal_inf hOC Nf
+      have := IsSubnormal.inf hOC Nf
       rwa [inf_eq_right.mpr (hNfle.trans inf_le_left)] at this
     have hle := le_oddCoreIn_of_isSubnormal hsub
       ((odd_card_oddCoreIn K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
@@ -153,7 +154,7 @@ theorem oddCoreIn_le_centralizer_of_deltaTrivial {C K E₀ L₀ : Subgroup G}
     have hNnormal : (N.subgroupOf K).Normal := normal_subgroupOf_normalClosureIn hL₀K
     have hN'normal : ((N.subgroupOf K).map (QuotientGroup.mk' OK)).Normal :=
       Subgroup.Normal.map hNnormal (QuotientGroup.mk' OK) (QuotientGroup.mk'_surjective OK)
-    rcases Quasisimple.normal_le_center_or_eq_top hKq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKq
       ((N.subgroupOf K).map (QuotientGroup.mk' OK)) with hcent | htop
     · exfalso
       have hLperf : Group.IsPerfect (L₀.subgroupOf K) := by

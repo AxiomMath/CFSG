@@ -96,7 +96,7 @@ theorem centralIndex_psu3 {S : Type} [Group S] [Finite S] (hf : 2 ≤ f)
   have hUmap : ((default : Sylow 2 S) : Subgroup S).map Φ = rkOneUStar h := by
     rw [← hT, Subgroup.map_comap_eq, hrange, inf_eq_right.2 (rkOneUStar_le_rkOneG h)]
   have h1 := Setup.X6.isSylowOf_map_injective (p := 2) Φ hΦ
-    (Setup.X6.isSylowTwoOf_iff_isSylowOf.1 (isSylowTwoOf_top_of_sylow (default : Sylow 2 S)))
+    (Setup.X6.isSylowTwoOf_iff_isSylowOf.1 (L32A.C.SkPf.isSylowTwoOf_sylow (default : Sylow 2 S)))
   rw [hUmap, ← MonoidHom.range_eq_map, hrange] at h1
   exact Setup.X6.isSylowTwoOf_iff_isSylowOf.2 h1
 

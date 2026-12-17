@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.AutThree1129.Generic
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -10,28 +12,13 @@ namespace CFSG.RankThree.PartTwo.Sec11
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
-theorem not_three_dvd_of_prime_pow {p n : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) :
-    ¬ 3 ∣ p ^ n := by
-  intro h
-  have h1 : 3 ∣ p := Nat.prime_three.dvd_of_dvd_pow h
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h1).symm
-
-theorem nine_dvd_pow_six_sub_one {s : ℕ} (hs : ¬ 3 ∣ s) : 9 ∣ s ^ 6 - 1 := by
-  have h3 : s % 3 ≠ 0 := fun h => hs (Nat.dvd_of_mod_eq_zero h)
-  have hcases : s % 9 = 1 ∨ s % 9 = 2 ∨ s % 9 = 4 ∨ s % 9 = 5 ∨ s % 9 = 7 ∨ s % 9 = 8 := by
-    omega
-  apply Nat.dvd_of_mod_eq_zero
-  apply Nat.sub_mod_eq_zero_of_mod_eq
-  rw [Nat.pow_mod]
-  rcases hcases with h | h | h | h | h | h <;> norm_num [h]
-
 theorem not_three_dvd_of_pow_card {p n : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     (h9 : ¬ 9 ∣ (p ^ n) ^ 2 - 1) : ¬ 3 ∣ n := by
   rintro ⟨g, rfl⟩
   apply h9
   have e : (p ^ (3 * g)) ^ 2 = (p ^ g) ^ 6 := by ring
   rw [e]
-  exact nine_dvd_pow_six_sub_one (not_three_dvd_of_prime_pow hp hp3)
+  exact nine_dvd_pow_six_sub_one (not_three_dvd_pow hp hp3)
 
 theorem not_eighty_one_dvd (Q f : ℕ) (hQ : ¬ 3 ∣ Q) (hf : ¬ 3 ∣ f)
     (h3 : 3 ∣ Q ^ 2 - 1) (h9 : ¬ 9 ∣ Q ^ 2 - 1) :
@@ -71,12 +58,6 @@ theorem exists_prime_pow_card_field (K : Type) [Field K] [Finite K] :
   have := hchar
   refine ⟨p, (n : ℕ), hp, ringChar.eq K p, ?_⟩
   rw [Nat.card_eq_fintype_card, hcard]
-
-theorem not_three_dvd_card_field (K : Type) [Field K] [Finite K] (hK3 : ringChar K ≠ 3) :
-    ¬ 3 ∣ Nat.card K := by
-  obtain ⟨p, n, hp, hchar, hcard⟩ := exists_prime_pow_card_field K
-  rw [hcard]
-  exact not_three_dvd_of_prime_pow hp (by rw [← hchar]; exact hK3)
 
 theorem three_dvd_and_not_nine_dvd_of_factorization {Q : ℕ} (hQ : ¬ 3 ∣ Q) (hQ1 : 1 < Q)
     (h : (Q * (Q ^ 2 - 1)).factorization 3 = 1) : 3 ∣ Q ^ 2 - 1 ∧ ¬ 9 ∣ Q ^ 2 - 1 := by
@@ -150,7 +131,7 @@ theorem card_le_27_adjointGroup_g2 {K : Type} [Field K] [Finite K] (hK3 : ringCh
     (P : Subgroup (MulAut (adjointGroup Tag.G2 K))) (hP : IsPGroup 3 P) : Nat.card P ≤ 27 := by
   obtain ⟨p, n, hp, hchar, hcard⟩ := exists_prime_pow_card_field K
   have hp3 : p ≠ 3 := by rw [← hchar]; exact hK3
-  have hQ3 : ¬ 3 ∣ Nat.card K := not_three_dvd_card_field K hK3
+  have hQ3 : ¬ 3 ∣ Nat.card K := LieType.SeitzGeneration.ExcWideThree.not_three_dvd_card_of_ringChar K hK3
   have hf : Nat.card (K ≃+* K) = n :=
     CFSG.Semidihedral.SemilinearOuterQuotient.fieldAut_card K hp hcard
   have hn3 : ¬ 3 ∣ n := not_three_dvd_of_pow_card hp hp3 (by rw [← hcard]; exact h9)
@@ -217,7 +198,7 @@ theorem autThreeAut_g2 : AutThreeAut (fun (X : Type) [Group X] =>
     KS11Lie4Proof.ThreeBAt.eq hS hJ
   rw [hJeq, hcard] at hJf
   obtain ⟨h3, h9⟩ := three_dvd_and_not_nine_dvd_of_factorization
-    (not_three_dvd_card_field K hK3) (by omega) hJf
+    (LieType.SeitzGeneration.ExcWideThree.not_three_dvd_card_of_ringChar K hK3) (by omega) hJf
   exact card_le_27_of_equiv e' (fun Q hQ => card_le_27_adjointGroup_g2 hK3 hK4 h3 h9 Q hQ) P hP
 
 end CertG2

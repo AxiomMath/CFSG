@@ -27,12 +27,12 @@ theorem coe_toMat (g : (Module.End L (Fin D.d →₀ L))ˣ) :
 theorem labMat_cartanOp (i : Fin τ.rank) :
     labMat lab L (cartanOp L D i) = Matrix.diagonal fun a => ((D.wt (lab a) i : ℤ) : L) := by
   ext r s
-  rw [labMat_apply, cartanOp_single, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
+  rw [labMat_apply, cartanOp_single, smul_apply, smul_eq_mul, Finsupp.single_apply,
     Matrix.diagonal_apply]
   by_cases h : r = s
   · subst h
     simp
-  · simp [h, lab.injective.ne (Ne.symm h)]
+  · simp [h]
 
 variable (hV : D.Valid) (hpd : (τ.cartan.map (Int.cast : ℤ → ℚ)).PosDef) {S : AdjSigns τ}
   (hS : S.check D = true) (H : Subgroup (Matrix.GeneralLinearGroup (Fin n) L))

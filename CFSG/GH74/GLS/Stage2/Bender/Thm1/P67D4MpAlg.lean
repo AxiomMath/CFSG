@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnCoord
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnStab
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MpLA
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,17 +15,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.GH74.GLS.Stage2.OddAut
 open scoped Matrix MatrixGroups
 
-theorem mp_diagGL3_inv {L : Type} [Field L] (h : Fin 3 → Lˣ) :
-    (diagGL3 h : GL (Fin 3) L)⁻¹ = diagGL3 (fun i => (h i)⁻¹) := Units.ext rfl
-
-theorem mp_toGL_injective {L : Type} [Field L] :
-    Function.Injective (Matrix.SpecialLinearGroup.toGL : SL(3, L) →* GL (Fin 3) L) :=
-  fun _ _ h => Subtype.ext (congrArg (fun G : GL (Fin 3) L => (G : Matrix (Fin 3) (Fin 3) L)) h)
-
 theorem mp_conjDiag3_conjDiag3_inv {L : Type} [Field L] (h : Fin 3 → Lˣ) (X : SL(3, L)) :
     conjDiag3 h (conjDiag3 (fun i => (h i)⁻¹) X) = X := by
   apply mp_toGL_injective
-  rw [toGL_conjDiag3, toGL_conjDiag3, ← mp_diagGL3_inv]
+  rw [toGL_conjDiag3, toGL_conjDiag3, ← RankThree.PartOne.KLCE.diagGL3_inv]
   group
 
 theorem mp_diagGL3_mul {L : Type} [Field L] (d d' : Fin 3 → Lˣ) :
@@ -260,7 +254,7 @@ theorem d4_toral_conj_A2 {L : Type} [Field L] [IsAlgClosed L] {A : Lˣ} (hA3 : A
     have e2 : diagGL3 (fun i => (dh i)⁻¹ * δ i) =
         diagGL3 (fun i => (dh i)⁻¹) * diagGL3 δ := (mp_diagGL3_mul _ _).symm
     have e3 : (diagGL3 (fun i => (dh i)⁻¹) : GL (Fin 3) L) = (diagGL3 dh)⁻¹ :=
-      (mp_diagGL3_inv dh).symm
+      (RankThree.PartOne.KLCE.diagGL3_inv dh).symm
     rw [hZ, map_mul, map_inv, e1, map_mul, e2, e3, inv_inv]
     have hX' : Xgl = diagGL3 dh * Matrix.SpecialLinearGroup.toGL Q := hXgl
     have h5 : (diagGL3 dh)⁻¹ * (ygl⁻¹ * Xgl * ygl) = (diagGL3 dh)⁻¹ * diagGL3 δ := by

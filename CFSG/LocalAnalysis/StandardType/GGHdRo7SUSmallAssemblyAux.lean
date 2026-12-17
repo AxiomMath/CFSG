@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsAPerm
+import CFSG.Shared.Certificates.Data.SUSmallBase
+import CFSG.Shared.Mathlib.LinearAlgebra.Reflection
 
 public section
 
@@ -25,16 +27,6 @@ theorem hdRo7SmAsmAux_dual_eq {m : ℕ} (φ : Module.Dual (ZMod 3) (SMV m)) :
   apply Finset.sum_congr rfl
   intro i _
   rw [map_smul, smul_eq_mul]
-  ring
-theorem hdRo7SmAsmAux_smDual_smul {m : ℕ} (c : ZMod 3) (w : SMV m) :
-    smDual (c • w) = c • smDual w := by
-  apply LinearMap.ext
-  intro v
-  rw [hdRo7SmAAux_smDual_apply, LinearMap.smul_apply, smul_eq_mul, hdRo7SmAAux_smDual_apply]
-  simp only [smDot, Pi.smul_apply]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
   ring
 theorem hdRo7SmAsmAux_refl_unique {m : ℕ} {r r' : SMGL m} {u : SMV m}
     {φ : Module.Dual (ZMod 3) (SMV m)} (h : SMRefl r u φ) (h' : SMRefl r' u φ) : r = r' := by
@@ -202,17 +194,6 @@ theorem hdRo7SmAsmAux_eq_smGroup {m : ℕ} {H : Subgroup (SMGL m)} {X : List (SM
       obtain ⟨r, hrH, hrrefl⟩ := hqR
       rw [hdRo7SmAsmAux_refl_unique hqrefl hrrefl]
       exact hrH
-theorem hdRo7SmAsmAux_refl_invol {m : ℕ} {r : SMGL m} {u : SMV m}
-    {φ : Module.Dual (ZMod 3) (SMV m)} (h : SMRefl r u φ) : r * r = 1 := by
-  apply LinearEquiv.ext
-  intro v
-  rw [mul_apply_eq_comp, h.2 (r v), h.2 v, map_sub, map_smul, h.1]
-  change v - φ v • u - (φ v - φ v • 2) • u = v
-  rw [smul_eq_mul]
-  have hscal : (φ v - φ v * 2 : ZMod 3) = -(φ v) := by ring_nf
-  rw [hscal]
-  simp only [neg_smul]
-  abel
 theorem hdRo7SmAsmAux_singleton_closure {G : Type*} [Group G] (a : G) (ha : a * a = 1) {g : G}
     (hg : g ∈ Subgroup.closure ({a} : Set G)) : g = 1 ∨ g = a := by
   rw [Subgroup.mem_closure_singleton] at hg
@@ -385,7 +366,7 @@ theorem hdRo7SmAsmAux_cx_contra {m : ℕ} {H : Subgroup (SMGL m)} {S : Set (SMGL
         rw [Set.mem_singleton_iff] at ht
         rw [ht]
         exact Subgroup.subset_closure haS
-    have hinvol : a * a = 1 := hdRo7SmAsmAux_refl_invol ha
+    have hinvol : a * a = 1 := hdRo7SmAxis_refl_involution ha
     have hg0H : g0 ∈ H := hP g0 hg0perm
     have hg0cl : g0 ∈ Subgroup.closure ({a} : Set (SMGL m)) := by rwa [← hHa]
     rcases hdRo7SmAsmAux_singleton_closure a hinvol hg0cl with h1 | ha'

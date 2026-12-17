@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F4Native
 public import CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,9 +46,9 @@ theorem burnsideF45_simple_Tits {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ :
     have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := inferInstanceAs (CharP K 2)
     have hK : Nat.card K = 2 := by simpa [ChF.ExceptionalRoots.ReeScope] using scope
     obtain ⟨Φ, -⟩ := burnsideF4h_tits_gammaEquiv hK
-    obtain ⟨Θ, -⟩ := burnsideF4h_tits_commutator_equiv (reeGroup K 0) Φ
+    obtain ⟨Θ, -⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ
     have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ :=
-      burnsideF4h_tits_center_eq_bot_of_equiv Θ burnsideF4h_tits_center_titsD
+      center_bot_of_mulEquiv Θ CFSG.Sporadic.Schreier.Tits.titsD_center
     obtain ⟨eC, -⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0) _ rfl hZ
     have : IsSimpleGroup ↥CFSG.Sporadic.Schreier.Tits.titsD :=
       CFSG.Sporadic.Schreier.Tits.titsD_simple

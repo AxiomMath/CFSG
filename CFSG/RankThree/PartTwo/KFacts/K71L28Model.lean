@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 import CFSG.RankThree.PartTwo.KFacts.K73Lines
 import CFSG.RankThree.PartTwo.Sec8.Outer
 import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -18,10 +21,6 @@ open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearT
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem card_galoisField_two_three : Nat.card (GaloisField 2 3) = 8 := by
-  rw [GaloisField.card 2 3 (by norm_num)]
-  norm_num
 
 theorem card_ringAut_of_card_eight {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8) :
     Nat.card (K ≃+* K) = 3 :=

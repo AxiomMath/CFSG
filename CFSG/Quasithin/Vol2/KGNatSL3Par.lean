@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3ParIn
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -115,10 +116,10 @@ theorem commute_of_trivial_mod (hf : IsCoord (linModelNat (StatedSL 3 K)) H Z π
   have hC1 : C = 1 := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_one]
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     obtain ⟨w, rfl⟩ := hf.surj v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec, ← hf.act3, hC]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec, ← hf.act3, hC]
     change f ((τ * x * τ⁻¹ * x⁻¹) w) = f w
     rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.mul_apply, hτ, hxv, hτi, hxi, g_ginv_mulVec]
   have h1 : τ * x * τ⁻¹ * x⁻¹ = 1 := by
@@ -168,7 +169,7 @@ theorem factParSL3_holds : Ch11.SecB.FactParSL3 := by
     rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
   set A := LinearMap.toMatrix' TL with hA
   have hAv : ∀ w, A *ᵥ f w = f (s w) := fun w => by
-    rw [hA, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [hA, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     exact hTf w
   have hpow : ∀ j : ℕ, ∀ w, (A ^ j) *ᵥ f w = f ((s ^ j) w) := by
     intro j
@@ -178,10 +179,10 @@ theorem factParSL3_holds : Ch11.SecB.FactParSL3 := by
       intro w
       rw [pow_succ', pow_succ', ← Matrix.mulVec_mulVec, ih, hAv, MulAut.mul_apply]
   have hA1 : A ^ 2 ^ m = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     obtain ⟨w, rfl⟩ := hf.surj v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hpow, hm', MulAut.one_apply, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hpow, hm', MulAut.one_apply, Matrix.one_mulVec]
   have hdet : A.det = 1 :=
     eq_one_of_pow_two_pow (by rw [← Matrix.det_pow, hA1, Matrix.det_one])
   set B : SpecialLinearGroup (Fin 3) K := ⟨A, hdet⟩ with hBdef

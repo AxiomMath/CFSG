@@ -1,6 +1,8 @@
 module
 
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.GraphAutomorphism
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -185,19 +187,14 @@ private theorem exists_eq_glDualAct_sub_of_scalar
 
 section TwoElement
 
-private lemma one_add_one_eq_zero (h2 : ∀ a : K, a = 0 ∨ a = 1) : (1 : K) + 1 = 0 := by
-  rcases h2 ((1 : K) + 1) with h | h
-  · exact h
-  · exact absurd (add_left_cancel (a := (1 : K)) (b := 1) (c := 0) (by simp at h)) one_ne_zero
-
 private lemma neg_one_eq_one (h2 : ∀ a : K, a = 0 ∨ a = 1) : (-1 : K) = 1 := by
   rw [neg_eq_iff_add_eq_zero]
-  exact one_add_one_eq_zero h2
+  exact one_add_one_of_two h2
 
 private lemma add_self_eq_zero_vec (h2 : ∀ a : K, a = 0 ∨ a = 1) (x : Fin 4 → K) :
     x + x = 0 := by
   ext i
-  rcases h2 (x i) with h | h <;> simp [Pi.add_apply, h, one_add_one_eq_zero h2]
+  rcases h2 (x i) with h | h <;> simp [Pi.add_apply, h, one_add_one_of_two h2]
 
 private lemma map_add_self_eq_zero (h2 : ∀ a : K, a = 0 ∨ a = 1) (f : (Fin 4 → K) →+ Z)
     (x : Fin 4 → K) : f x + f x = 0 := by
@@ -243,9 +240,6 @@ private lemma otherIndex_ne (i : Fin 4) : otherIndex i ≠ i := by
   · rw [h]
     decide
   · exact fun h0 => h h0.symm
-
-private lemma exists_fourth : ∀ i j k : Fin 4, ∃ l : Fin 4, l ≠ i ∧ l ≠ j ∧ l ≠ k := by
-  decide
 
 end TwoElement
 
@@ -294,7 +288,7 @@ private lemma transvection_cocycle_apply_ne (h2 : ∀ a : K, a = 0 ∨ a = 1)
     (hc : ∀ A B, c (A * B) = c A + glDualAct A (c B)) {i j k : Fin 4} (hij : i ≠ j)
     (_hki : k ≠ i) (hkj : k ≠ j) :
     c (TauCeti.transvectionUnit hij (1 : K)) (Pi.single k (1 : K)) = 0 := by
-  obtain ⟨l, hli, hlj, hlk⟩ := exists_fourth i j k
+  obtain ⟨l, hli, hlj, hlk⟩ := exists_fin_four_ne i j k
   let u : GL (Fin 4) K := TauCeti.transvectionUnit (Ne.symm hlk) (1 : K)
   have hcomm : TauCeti.transvectionUnit hij (1 : K) * u = u * TauCeti.transvectionUnit hij (1 : K) :=
     (TauCeti.commute_transvectionUnit hij (Ne.symm hlk) hkj.symm hli (1 : K) (1 : K)).eq
@@ -469,7 +463,7 @@ private noncomputable def glCochain (h2 : ∀ a : K, a = 0 ∨ a = 1) (β : Fin 
     apply Finset.sum_congr rfl
     intro i _
     rcases h2 (x i) with hx | hx <;> rcases h2 (y i) with hy | hy <;>
-      simp [hx, hy, Pi.add_apply, one_add_one_eq_zero h2, hβ i])
+      simp [hx, hy, Pi.add_apply, one_add_one_of_two h2, hβ i])
 
 private lemma glCochain_single (h2 : ∀ a : K, a = 0 ∨ a = 1) (β : Fin 4 → Z)
     (hβ : ∀ i, β i + β i = 0) (k : Fin 4) :

@@ -39,22 +39,11 @@ theorem classicalInvolutionOddCore_eq_bot_of_deltaCore_eq_bot₃ (hΩ : ConjInva
   exact (Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective).mp hle
 
 omit [Finite G] in
-theorem classicalInvolutionOddCore_conjSub_eq_bot₃ {K : Subgroup G}
-    (hK : classicalInvolutionOddCore ↥K = ⊥) (g : G) :
-    classicalInvolutionOddCore ↥(conjSub g K) = ⊥ := by
-  let e : K ≃* conjSub g K :=
-    K.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
-  have hO : (classicalInvolutionOddCore K).map e.toMonoidHom =
-      classicalInvolutionOddCore (conjSub g K) :=
-    CFSG.ComponentClassification.OddCore.equiv_invariant e
-  rw [← hO, hK, Subgroup.map_bot]
-
-omit [Finite G] in
 theorem exactMembers3_of_conjugates {K : Subgroup G} (hK : classicalInvolutionOddCore ↥K = ⊥)
     (hall : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K) : ExactMembers3 Ω := by
   intro L hL
   obtain ⟨g, rfl⟩ := hall L hL
-  exact classicalInvolutionOddCore_conjSub_eq_bot₃ hK g
+  exact Balance.classicalInvolutionOddCore_conjSub_eq_bot hK g
 
 theorem exactMembers3_of_deltaCore_eq_bot (hΩ : ConjInvariant Ω) (hLoc : LocalLieSystems3 Ω)
     {K F : Subgroup G} {z : G} (hKΩ : K ∈ Ω) (hz : IsClassicalMember3 K z)

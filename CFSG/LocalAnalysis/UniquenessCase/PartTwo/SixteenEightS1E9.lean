@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.HardMathSupport.Lang.Proving.FixedOrderCongruence
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Shared.LocalAnalysis.SolvableSignalizer.Basic
+import CFSG.Shared.Quasithin.Background.A1bPGroups
+import CFSG.Shared.Quasithin.Background.A1bPGroups_2
+import CFSG.Shared.Quasithin.Background.A1bPGroups_3
 
 public section
 
@@ -37,84 +44,12 @@ private noncomputable instance s16e_e9_idxFintype [Finite W] (L : Subgroup (MulA
   haveI : Fintype (Subgroup (MulAut W)) := s16e_e9_subgroupFintype
   exact Fintype.ofInjective (fun H : s16e_e9_idx L => H.1) (fun _ _ h => Subtype.ext h)
 
-private lemma s16e_e9_card_L {L : Subgroup (MulAut W)} (hL : IsElemAbelianOfRank 3 2 ↥L) :
-    Nat.card ↥L = 9 := by
-  obtain ⟨e⟩ := hL
-  rw [Nat.card_congr e.toEquiv,
-    Nat.card_congr (Multiplicative.toAdd (α := Fin 2 → ZMod 3)), Nat.card_pi]
-  simp [ZMod.card]
-
-private lemma s16e_e9_pow_three {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) (x : ↥L) : x ^ 3 = 1 := by
-  obtain ⟨e⟩ := hL
-  refine e.injective ?_
-  rw [map_pow, map_one]
-  have h : ∀ y : Multiplicative (Fin 2 → ZMod 3), y ^ 3 = 1 := by
-    intro y
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one]
-    have h3 : (3 : ZMod 3) = 0 := by decide
-    funext i
-    simp [nsmul_eq_mul, h3]
-  exact h (e x)
-
-private lemma s16e_e9_isElementaryAbelian {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) : CFSG.IsElementaryAbelian 3 ↥L := by
-  obtain ⟨e⟩ := hL
-  exact CFSG.IsElementaryAbelian.of_mulEquiv e.symm
-    { toIsMulCommutative := inferInstance
-      exponent_dvd_p := by
-        rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
-        intro x
-        apply Multiplicative.toAdd.injective
-        rw [toAdd_pow, toAdd_one]
-        have h3 : (3 : ZMod 3) = 0 := by decide
-        funext i
-        simp [nsmul_eq_mul, h3] }
-
-private lemma s16e_e9_mul_comm {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) (x y : ↥L) : x * y = y * x := by
-  obtain ⟨e⟩ := hL
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private lemma s16e_e9_mul_comm_coe {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) {x y : MulAut W} (hx : x ∈ L) (hy : y ∈ L) :
-    x * y = y * x :=
-  congrArg Subtype.val (s16e_e9_mul_comm hL ⟨x, hx⟩ ⟨y, hy⟩)
-
-private lemma s16e_e9_fixV_eq_bot [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
-    {L : Subgroup (MulAut W)} (hL : IsElemAbelianOfRank 3 2 ↥L)
-    (hWL : commSub ⊤ L = ⊤) : fixV L = ⊥ := by
-  have hodd : Odd (Nat.card L) := by
-    rw [s16e_e9_card_L hL]
-    norm_num
-  have h := CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hodd (Y := L)
-  rw [hWL, inf_top_eq] at h
-  exact h
-
-private lemma s16e_e9_fixedSubgroup_eq_fixV_zpowers {L : Subgroup (MulAut W)}
-    (a : ↥L) : fixedSubgroup L.subtype a = fixV (Subgroup.zpowers (a : MulAut W)) := by
-  ext w
-  rw [mem_fixedSubgroup, mem_fixV, Subgroup.forall_mem_zpowers]
-  constructor
-  · intro h m
-    have h' : (a : MulAut W) w = w := h
-    have ha_inv : (a : MulAut W)⁻¹ w = w := by
-      calc (a : MulAut W)⁻¹ w = (a : MulAut W)⁻¹ ((a : MulAut W) w) := by rw [h']
-        _ = w := by simp
-    exact zpow_induction_right (g := (a : MulAut W)) (P := fun g => g w = w)
-      (by rw [MulAut.one_apply])
-      (fun x hx => by rw [MulAut.mul_apply, h', hx])
-      (fun x hx => by rw [MulAut.mul_apply, ha_inv, hx]) m
-  · intro h
-    simpa using h 1
-
 private lemma s16e_e9_iSup_fixV_eq_top [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} (hL : IsElemAbelianOfRank 3 2 ↥L) :
     (⨆ H : s16e_e9_idx L, fixV H.1) = ⊤ := by
   have hEA : CFSG.IsElementaryAbelian 3 ↥L := s16e_e9_isElementaryAbelian hL
   let : CommGroup ↥L := IsMulCommutative.instCommGroup
-  have hcardL : Nat.card ↥L = 9 := s16e_e9_card_L hL
+  have hcardL : Nat.card ↥L = 9 := s16e_d5_card_L hL
   have hcop : ¬ 3 ∣ Nat.card W := by
     have h2 : IsPGroup 2 W := isPGroup_two_of_sq_eq_one hW
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp h2
@@ -137,71 +72,13 @@ private lemma s16e_e9_iSup_fixV_eq_top [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
   · exact absurd (orderOf_eq_one_iff.mp h1) ha
   · exact h3
 
-private lemma s16e_e9_stableUnder_fixV {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) (H : Subgroup (MulAut W)) (hHL : H ≤ L) :
-    StableUnder L (fixV H) := by
-  intro x hxL w hw
-  rw [mem_fixV] at hw ⊢
-  intro h hh
-  have hcomm : h * x = x * h := s16e_e9_mul_comm_coe hL (hHL hh) hxL
-  calc h (x w) = (h * x) w := by rw [MulAut.mul_apply]
-    _ = (x * h) w := by rw [hcomm]
-    _ = x (h w) := by rw [MulAut.mul_apply]
-    _ = x w := by rw [hw h hh]
-
-private lemma s16e_e9_mem_fixV_iff (Z : Subgroup (MulAut W)) (w : W) :
-    w ∈ fixV Z ↔ Z ≤ centSub (Subgroup.zpowers w) := by
-  rw [mem_fixV]
-  constructor
-  · intro h z hz
-    rw [mem_centSub]
-    intro u hu
-    rw [Subgroup.mem_zpowers_iff] at hu
-    obtain ⟨n, rfl⟩ := hu
-    calc z (w ^ n) = (z w) ^ n := map_zpow z w n
-      _ = w ^ n := by rw [h z hz]
-  · intro h z hz
-    exact (mem_centSub.mp (h hz)) w (Subgroup.mem_zpowers w)
-
-private lemma s16e_e9_fixV_sup (X Y : Subgroup (MulAut W)) :
-    fixV (X ⊔ Y) = fixV X ⊓ fixV Y := by
-  ext w
-  rw [s16e_e9_mem_fixV_iff, Subgroup.mem_inf, s16e_e9_mem_fixV_iff, s16e_e9_mem_fixV_iff,
-    sup_le_iff]
-
-private lemma s16e_e9_sup_eq_L [Finite W] {L H H' : Subgroup (MulAut W)}
-    (hHL : H ≤ L) (hH'L : H' ≤ L) (hHc : Nat.card H = 3) (hH'c : Nat.card H' = 3)
-    (hLcard : Nat.card ↥L = 9) (hne : H ≠ H') : H ⊔ H' = L := by
-  have hle : H ⊔ H' ≤ L := sup_le hHL hH'L
-  have hdvd : Nat.card ↥(H ⊔ H') ∣ Nat.card ↥L := Subgroup.card_dvd_of_le hle
-  rw [hLcard] at hdvd
-  have hHdvd : Nat.card H ∣ Nat.card ↥(H ⊔ H') := Subgroup.card_dvd_of_le le_sup_left
-  rw [hHc] at hHdvd
-  have hle9 : Nat.card ↥(H ⊔ H') ≤ 9 := Nat.le_of_dvd (by norm_num) hdvd
-  have hge3 : 3 ≤ Nat.card ↥(H ⊔ H') := Nat.le_of_dvd (by norm_num) hHdvd
-  have hcard : Nat.card ↥(H ⊔ H') = 9 := by
-    interval_cases h : Nat.card ↥(H ⊔ H')
-    · exfalso
-      have h3 : Nat.card ↥(H ⊔ H') = 3 := h
-      have hHeq : H ⊔ H' = H :=
-        (Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hHc, h3])).symm
-      have hH'le : H' ≤ H := by rw [← hHeq]; exact le_sup_right
-      exact hne (Subgroup.eq_of_le_of_card_ge hH'le (by rw [hHc, hH'c])).symm
-    · norm_num [h] at hdvd
-    · norm_num [h] at hdvd
-    · norm_num [h] at hdvd
-    · norm_num [h] at hdvd
-    · norm_num [h] at hdvd
-    · rfl
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hLcard])
-
 private lemma s16e_e9_iSupIndep_fixV [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} (hL : IsElemAbelianOfRank 3 2 ↥L)
     (hfixL : fixV L = ⊥) :
     iSupIndep (fun H : s16e_e9_idx L => fixV H.1) := by
   classical
   have : Fintype W := Fintype.ofFinite W
-  have hLcard : Nat.card ↥L = 9 := s16e_e9_card_L hL
+  have hLcard : Nat.card ↥L = 9 := s16e_d5_card_L hL
   intro H
   rw [disjoint_iff]
   apply le_antisymm _ bot_le
@@ -232,7 +109,7 @@ private lemma s16e_e9_iSupIndep_fixV [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       have hkL : k ∈ L := H'.2.1 hk
       have hhL : (h : MulAut W) ∈ L := H.2.1 h.2
       have hcomm : k * (h : MulAut W) = (h : MulAut W) * k :=
-        s16e_e9_mul_comm_coe hL hkL hhL
+        s16h_e3_CycTwo_comm_of_rank hL hkL hhL
       calc k ((h : MulAut W) w) = (k * (h : MulAut W)) w := by rw [MulAut.mul_apply]
         _ = ((h : MulAut W) * k) w := by rw [hcomm]
         _ = (h : MulAut W) (k w) := by rw [MulAut.mul_apply]
@@ -255,7 +132,7 @@ private lemma s16e_e9_iSupIndep_fixV [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       refine Fintype.prod_bijective (fun h : ↥H.1 => (⟨k, hk⟩ : ↥H.1) * h)
         (Group.mulLeft_bijective (⟨k, hk⟩ : ↥H.1)) _ _ (fun h => rfl)
     have hbot : fixV H.1 ⊓ fixV H'.1 = ⊥ := by
-      rw [← s16e_e9_fixV_sup,
+      rw [← RankThreeUC.fixV_sup_RT,
         s16e_e9_sup_eq_L H.2.1 H'.2.1 H.2.2 H'.2.2 hLcard
           (fun h => hH' (Subtype.ext h).symm), hfixL]
     have : N w ∈ (⊥ : Subgroup W) := by
@@ -291,7 +168,7 @@ private lemma s16e_e9_exists_irr_le [Finite W] {L : Subgroup (MulAut W)}
       rintro d ⟨l, hlL, w, hwI, rfl⟩
       refine Subgroup.subset_closure ⟨l, hlL, x w, hIst x hxL w hwI, ?_⟩
       have h1 : x (l w) = l (x w) := by
-        have hcomm : x * l = l * x := s16e_e9_mul_comm_coe hL hxL hlL
+        have hcomm : x * l = l * x := s16h_e3_CycTwo_comm_of_rank hL hxL hlL
         rw [← MulAut.mul_apply, hcomm, MulAut.mul_apply]
       rw [map_mul, map_inv, h1]
     have hmap_le : (commSub I L).map x.toMonoidHom ≤ commSub I L := by
@@ -325,90 +202,6 @@ private lemma s16e_e9_exists_irr_le [Finite W] {L : Subgroup (MulAut W)}
         exact Subgroup.eq_of_le_of_card_ge hJI (hmin J hJmem)
   exact ⟨I, ⟨hcomm_eq, hIrr⟩, hIle⟩
 
-private lemma s16e_e9_centSub_map_conj (I : Subgroup W) (g : MulAut W) :
-    centSub (I.map g.toMonoidHom) = (centSub I).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · intro y hy
-      have h1 : x (g y) = g y := (mem_centSub.mp hx) (g y)
-        (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
-      show (g⁻¹ * x * g) y = y
-      calc (g⁻¹ * x * g) y = g⁻¹ (x (g y)) := by rw [MulAut.mul_apply, MulAut.mul_apply]
-        _ = g⁻¹ (g y) := by rw [h1]
-        _ = y := by simp
-    · show (MulAut.conj g) (g⁻¹ * x * g) = x
-      change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-  · rintro ⟨y, hy, rfl⟩
-    intro z hz
-    obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hz
-    have hyw : y w = w := (mem_centSub.mp hy) w hw
-    show (MulAut.conj g) y (g w) = g w
-    calc (MulAut.conj g) y (g w) = g (y (g⁻¹ (g w))) := by
-          rw [MulAut.conj_apply, MulAut.mul_apply, MulAut.mul_apply]
-      _ = g (y w) := by rw [show g⁻¹ (g w) = w by simp]
-      _ = g w := by rw [hyw]
-
-private lemma s16e_e9_ptStab_eq_of_secIsoOn {L : Subgroup (MulAut W)} {I J : Subgroup W}
-    (h : SecIsoOn L I ⊥ J ⊥) : L ⊓ centSub I = L ⊓ centSub J := by
-  rcases h with ⟨-, -, hstabI, -, hstabJ, -, β, hβJ, hβker, hβsurj, hβint⟩
-  have hβinj : Function.Injective β := by
-    intro a b hab
-    have h1 : a * b⁻¹ = 1 := by
-      have hb : β (a * b⁻¹) ∈ (⊥ : Subgroup W) := by
-        rw [Subgroup.mem_bot, map_mul, map_inv, hab, mul_inv_cancel]
-      exact Subtype.ext (Subgroup.mem_bot.mp ((hβker (a * b⁻¹)).mp hb))
-    exact mul_inv_eq_one.mp h1
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨hxL, hxI⟩
-    refine ⟨hxL, ?_⟩
-    rw [mem_centSub] at hxI ⊢
-    intro y hy
-    obtain ⟨a, ha⟩ := hβsurj y hy
-    rw [Subgroup.mem_bot, mul_inv_eq_one] at ha
-    rw [← ha]
-    have hxa : x a ∈ I := hstabI x hxL a a.2
-    have hkey := hβint x hxL a ⟨x a, hxa⟩ rfl
-    rw [Subgroup.mem_bot, mul_inv_eq_one] at hkey
-    rw [← hkey]
-    congr 1
-    exact Subtype.ext (hxI a a.2)
-  · rintro ⟨hxL, hxJ⟩
-    refine ⟨hxL, ?_⟩
-    rw [mem_centSub] at hxJ ⊢
-    intro a ha
-    have hxa : x a ∈ I := hstabI x hxL a ha
-    have hkey := hβint x hxL ⟨a, ha⟩ ⟨x a, hxa⟩ rfl
-    rw [Subgroup.mem_bot, mul_inv_eq_one] at hkey
-    have h1 : β ⟨x a, hxa⟩ = β ⟨a, ha⟩ := by
-      rw [hkey, hxJ (β ⟨a, ha⟩) (hβJ ⟨a, ha⟩)]
-    exact congrArg Subtype.val (hβinj h1)
-
-private lemma s16e_e9_eq_of_card_three_le [Finite W] {L C H : Subgroup (MulAut W)}
-    (_hHL : H ≤ L) (hHc : Nat.card H = 3) (hHC : H ≤ C) (hCL : C ≤ L) (hLcard : Nat.card ↥L = 9)
-    (hCne : C ≠ L) : C = H := by
-  have hHdvd : Nat.card H ∣ Nat.card C := Subgroup.card_dvd_of_le hHC
-  rw [hHc] at hHdvd
-  have hCdvd : Nat.card C ∣ Nat.card ↥L := Subgroup.card_dvd_of_le hCL
-  rw [hLcard] at hCdvd
-  have hle9 : Nat.card C ≤ 9 := Nat.le_of_dvd (by norm_num) hCdvd
-  have hge3 : 3 ≤ Nat.card C := Nat.le_of_dvd (by norm_num) hHdvd
-  have hcard : Nat.card C = 3 := by
-    interval_cases h : Nat.card C
-    · rfl
-    · norm_num [h] at hCdvd
-    · norm_num [h] at hCdvd
-    · norm_num [h] at hCdvd
-    · norm_num [h] at hCdvd
-    · norm_num [h] at hCdvd
-    · exfalso
-      exact hCne (Subgroup.eq_of_le_of_card_ge hCL (by rw [h, hLcard]))
-  exact (Subgroup.eq_of_le_of_card_ge hHC (by rw [hcard, hHc])).symm
-
 private lemma s16e_e9_conj_of_ne_bot [Finite W] (_hW : ∀ w : W, w ^ 2 = 1)
     {L A : Subgroup (MulAut W)} (_hLA : L ≤ A)
     (hLn : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L)
@@ -416,7 +209,7 @@ private lemma s16e_e9_conj_of_ne_bot [Finite W] (_hW : ∀ w : W, w ^ 2 = 1)
     {H H' : Subgroup (MulAut W)} (hHL : H ≤ L) (hHc : Nat.card H = 3)
     (hHne : fixV H ≠ ⊥) (hH'L : H' ≤ L) (hH'c : Nat.card H' = 3) (hH'ne : fixV H' ≠ ⊥) :
     ∃ g ∈ A, H.map (MulAut.conj g).toMonoidHom = H' := by
-  have hLcard : Nat.card ↥L = 9 := s16e_e9_card_L hL
+  have hLcard : Nat.card ↥L = 9 := s16e_d5_card_L hL
   obtain ⟨I, hIirr, hIle⟩ := s16e_e9_exists_irr_le hL hfixL
     (s16e_e9_stableUnder_fixV hL H hHL) hHne
   obtain ⟨J, hJirr, hJle⟩ := s16e_e9_exists_irr_le hL hfixL
@@ -485,154 +278,10 @@ private lemma s16e_e9_rk_eq_of_ne_bot [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
   obtain ⟨g, -, hg⟩ :=
     s16e_e9_conj_of_ne_bot hW hLA hLn hL hfixL htr hHL hHc hHne hH'L hH'c hH'ne
   have hcard : Nat.card ↥(fixV H) = Nat.card ↥(fixV H') := by
-    rw [← hg, Asc81c.fixV_map_conj H g,
+    rw [← hg, Quasithin.fixV_map_conj_eq H g,
       Subgroup.card_map_of_injective g.injective]
   rw [card_eq_two_pow hW (fixV H), card_eq_two_pow hW (fixV H')] at hcard
   exact Nat.pow_right_injective (by norm_num : 1 < 2) hcard
-
-private lemma s16e_e9_two_pow_even (k : ℕ) : (2 : ℕ) ^ (2 * k) ≡ 1 [MOD 3] := by
-  induction k with
-  | zero => exact Nat.ModEq.refl 1
-  | succ k ih =>
-    have h : (2 : ℕ) ^ (2 * (k + 1)) = 2 ^ (2 * k) * 4 := by
-      rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add]
-      norm_num
-    rw [h]
-    have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-    exact ih.mul h4
-
-private lemma s16e_e9_two_pow_odd (k : ℕ) : (2 : ℕ) ^ (2 * k + 1) ≡ 2 [MOD 3] := by
-  have h : (2 : ℕ) ^ (2 * k + 1) = 2 ^ (2 * k) * 2 := by rw [pow_succ]
-  rw [h]
-  simpa using (s16e_e9_two_pow_even k).mul (Nat.ModEq.refl 2)
-
-private lemma s16e_e9_even_of_two_pow_modeq_one {n : ℕ} (h : (2 : ℕ) ^ n ≡ 1 [MOD 3]) :
-    Even n := by
-  rcases Nat.even_or_odd n with he | ho
-  · exact he
-  · exfalso
-    obtain ⟨k, rfl⟩ := ho
-    have h2 := s16e_e9_two_pow_odd k
-    have : (1 : ℕ) ≡ 2 [MOD 3] := h.symm.trans h2
-    norm_num [Nat.ModEq] at this
-
-private lemma s16e_e9_even_rk_fixV [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
-    (hcardW : Nat.card W = 2 ^ 6) {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) {H : Subgroup (MulAut W)}
-    (hHL : H ≤ L) (hHc : Nat.card H = 3) : Even (rk ↥(fixV H)) := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hHne : H ≠ ⊥ := by intro h; rw [h, Subgroup.card_bot] at hHc; norm_num at hHc
-  obtain ⟨h, hhne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hHne
-  set hA : MulAut W := (h : MulAut W) with hhA
-  have hhH : hA ∈ H := h.2
-  have hhne' : hA ≠ 1 := fun h1 => hhne (Subtype.ext h1)
-  have hh3 : hA ^ 3 = 1 := by
-    have h' := s16e_e9_pow_three hL ⟨hA, hHL hhH⟩
-    simpa using congrArg Subtype.val h'
-  have hord : orderOf hA = 3 := by
-    have hdvd : orderOf hA ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hh3
-    have hle : orderOf hA ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-    have hne1 : orderOf hA ≠ 1 := fun h1 => hhne' (orderOf_eq_one_iff.mp h1)
-    have hne2 : orderOf hA ≠ 2 := by intro h2; rw [h2] at hdvd; norm_num at hdvd
-    have hpos : 1 ≤ orderOf hA := orderOf_pos hA
-    omega
-  have hzpH : Subgroup.zpowers hA = H := by
-    apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hhH)
-    rw [Nat.card_zpowers, hord, hHc]
-  have hset : ∀ x : W, x ∈ fixV (Subgroup.zpowers hA) ↔ hA x = x := by
-    intro x
-    rw [mem_fixV]
-    constructor
-    · intro hx; exact hx hA (Subgroup.mem_zpowers hA)
-    · intro hx y hy
-      rw [Subgroup.mem_zpowers_iff] at hy
-      obtain ⟨n, rfl⟩ := hy
-      have ha_inv : hA⁻¹ x = x := by
-        calc hA⁻¹ x = hA⁻¹ (hA x) := by rw [hx]
-          _ = x := by simp
-      exact zpow_induction_right (g := hA) (P := fun g => g x = x)
-        (by rw [MulAut.one_apply])
-        (fun g hg => by rw [MulAut.mul_apply, hx, hg])
-        (fun g hg => by rw [MulAut.mul_apply, ha_inv, hg]) n
-  have hcardfix : Nat.card (fixV H) = Nat.card {x : W // hA x = x} := by
-    rw [← hzpH]
-    exact Nat.card_congr (Equiv.subtypeEquivRight (fun x => hset x))
-  have hmod := CFSG.HardMathSupport.Lang.Proving.card_modEq_card_fixedPoints_of_pow_prime
-    (K := W) hA (p := 3) hh3
-  rw [hcardW] at hmod
-  have h64 : (64 : ℕ) ≡ 1 [MOD 3] := by decide
-  have hfix1 : Nat.card {x : W // hA x = x} ≡ 1 [MOD 3] := hmod.symm.trans h64
-  rw [← hcardfix, card_eq_two_pow hW (fixV H)] at hfix1
-  exact s16e_e9_even_of_two_pow_modeq_one hfix1
-
-private lemma s16e_e9_card_iSup_finset [Finite W] {ι : Type*} (s : Finset ι)
-    {f : ι → Subgroup W} (h : iSupIndep f) :
-    Nat.card ↥(⨆ i ∈ s, f i) = ∏ i ∈ s, Nat.card ↥(f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.iSup_insert, Finset.prod_insert ha]
-    have hdisj : Disjoint (f a) (⨆ i ∈ s, f i) := by
-      rw [iSupIndep_def] at h
-      exact Disjoint.mono_right (iSup₂_le fun i hi => le_iSup₂_of_le i (by
-        rintro rfl; exact ha hi) le_rfl) (h a)
-    have hcard := card_sup_mul_card_inf (f a) (⨆ i ∈ s, f i)
-    rw [hdisj.eq_bot, Subgroup.card_bot, mul_one] at hcard
-    rw [hcard, ih]
-
-private lemma s16e_e9_count {ι : Type*} [Fintype ι] (f : ι → ℕ)
-    (hsum : ∑ i, f i = 6) (heven : ∀ i, Even (f i))
-    (hconst : ∀ i j, f i ≠ 0 → f j ≠ 0 → f i = f j) (hne6 : ∀ i, f i ≠ 6) :
-    (Finset.univ.filter (fun i => f i ≠ 0)).card = 3 ∧ ∀ i, f i ≠ 0 → f i = 2 := by
-  classical
-  set S := Finset.univ.filter (fun i => f i ≠ 0) with hS
-  have hsumS : ∑ i ∈ S, f i = 6 := by
-    rw [← hsum]
-    refine Finset.sum_subset (Finset.filter_subset _ _) ?_
-    intro i _ hi
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    exact not_not.mp hi
-  have hSne : S.Nonempty := by
-    by_contra h
-    rw [Finset.not_nonempty_iff_eq_empty] at h
-    rw [h, Finset.sum_empty] at hsumS
-    exact absurd hsumS (by norm_num)
-  obtain ⟨i₀, hi₀⟩ := hSne
-  have hfi₀ : f i₀ ≠ 0 := by simpa [hS] using hi₀
-  set c := f i₀ with hc
-  have hc0 : c ≠ 0 := hfi₀
-  have hconstS : ∀ i ∈ S, f i = c := by
-    intro i hi
-    exact hconst i i₀ (by simpa [hS] using hi) hfi₀
-  have hSsumc : S.card * c = 6 := by
-    rw [← hsumS, Finset.sum_congr rfl hconstS, Finset.sum_const, smul_eq_mul]
-  have hcdvd : c ∣ 6 := ⟨S.card, by rw [mul_comm]; exact hSsumc.symm⟩
-  have hc2 : c = 2 := by
-    obtain ⟨k, hk⟩ := heven i₀
-    rw [← hc] at hk
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      exact hc0 (by omega)
-    have hk1 : k ≤ 3 := by
-      have hle : k + k ≤ 6 := Nat.le_of_dvd (by norm_num) (by rwa [hk] at hcdvd)
-      omega
-    have hk2 : k ≠ 2 := by
-      rintro rfl
-      rw [show c = 2 + 2 from hk] at hcdvd
-      norm_num at hcdvd
-    have hk3 : k ≠ 3 := by
-      rintro rfl
-      exact hne6 i₀ (by rw [← hc, hk])
-    omega
-  have hScard : S.card = 3 := by
-    rw [hc2] at hSsumc
-    omega
-  refine ⟨hScard, ?_⟩
-  intro i hi
-  rw [hconst i i₀ hi hfi₀]
-  exact hc.symm.trans hc2
 
 theorem s16e_symSum_two_of_E9 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     (hcard : Nat.card W = 2 ^ 6) {A L : Subgroup (MulAut W)} (hLA : L ≤ A)
@@ -642,7 +291,7 @@ theorem s16e_symSum_two_of_E9 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
   classical
   have : Fintype W := Fintype.ofFinite W
   have hfixL : fixV L = ⊥ := s16e_e9_fixV_eq_bot hW hL hWL
-  have hLcard : Nat.card ↥L = 9 := s16e_e9_card_L hL
+  have hLcard : Nat.card ↥L = 9 := s16e_d5_card_L hL
   have hsup : (⨆ H : s16e_e9_idx L, fixV H.1) = ⊤ := s16e_e9_iSup_fixV_eq_top hW hL
   have hind : iSupIndep (fun H : s16e_e9_idx L => fixV H.1) :=
     s16e_e9_iSupIndep_fixV hW hL hfixL
@@ -700,7 +349,7 @@ theorem s16e_symSum_two_of_E9 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       Z.map g.toMonoidHom = fixV (H₀.1.map (MulAut.conj g).toMonoidHom) := by
     intro g
     show (fixV H₀.1).map g.toMonoidHom = fixV (H₀.1.map (MulAut.conj g).toMonoidHom)
-    rw [← Asc81c.fixV_map_conj H₀.1 g]
+    rw [← Quasithin.fixV_map_conj_eq H₀.1 g]
   have hnotbot : ∀ g : MulAut W, Z.map g.toMonoidHom ≠ ⊥ := by
     intro g h
     have hcardZ : Nat.card ↥Z = 2 ^ 2 := by
@@ -805,7 +454,7 @@ theorem s16e_symSum_two_of_E9 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     show (Y : Subgroup W).map g = (Y' : Subgroup W)
     rw [Hof_spec Y]
     change (fixV (Hof Y).1).map g.toMonoidHom = (Y' : Subgroup W)
-    rw [← Asc81c.fixV_map_conj (Hof Y).1 g, hg, Hof_spec Y']
+    rw [← Quasithin.fixV_map_conj_eq (Hof Y).1 g, hg, Hof_spec Y']
   let Y₀ : ↥(conjSubs A Z) := ⟨Z, 1, A.one_mem, by
     show Z = Z.map (1 : MulAut W).toMonoidHom
     rw [show (1 : MulAut W).toMonoidHom = MonoidHom.id W from rfl, Subgroup.map_id]⟩

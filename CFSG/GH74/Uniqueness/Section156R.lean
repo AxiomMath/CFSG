@@ -2,6 +2,14 @@ module
 
 public import CFSG.GH74.Uniqueness.Section156A
 public import CFSG.GH74.Uniqueness.Section154
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,15 +42,15 @@ theorem K_conj_R1 (H : Hyp156 M n L D K J Mo V U Y) {k : X} (hk : k ∈ K) {x : 
   obtain ⟨hxV, hxN⟩ := mem_inf.mp hx
   refine mem_inf.mpr ⟨H.K_conj_V hk hxV, ?_⟩
   have hkN : k ∈ normalizer ((Mo ⊔ U : Subgroup X) : Set X) :=
-    mem_normalizer_of_conj_mem fun y hy => H.K_conj_E hk hy
+    mem_normalizer_of_forall_conj_mem fun y hy => H.K_conj_E hk hy
   exact mul_mem (mul_mem hkN hxN) (inv_mem hkN)
 
 theorem cent_R1 (H : Hyp156 M n L D K J Mo V U Y) {k : X} (hk : k ∈ K) (hk1 : k ≠ 1) {x : X}
     (hx : x ∈ R1 V Mo U) (hkx : k * x = x * k) : x ∈ U := by
   obtain ⟨hxV, hxN⟩ := mem_inf.mp hx
   have hxU : x ∈ normalizer (U : Set X) := by
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
-    have h1 : x * u * x⁻¹ ∈ Mo ⊔ U := (mem_normalizer_iff.mp hxN u).mp (mem_sup_right hu)
+    refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
+    have h1 : x * u * x⁻¹ ∈ Mo ⊔ U := (mem_normalizer_iff.mp hxN u).mp (Subgroup.mem_sup_right hu)
     have hku : k * u = u * k := (H.F.J_comm (H.U_le hu) (H.F.K_le_L hk)).symm
     have h2 : k * (x * u * x⁻¹) = (x * u * x⁻¹) * k := by
       have hxk : x⁻¹ * k = k * x⁻¹ := by
@@ -116,7 +124,7 @@ theorem free_R1 (H : Hyp156 M n L D K J Mo V U Y) {k : X} (hk : k ∈ K) (hk1 : 
   have hcU := H.cent_R1 (pow_mem hk e) hke hcR hcomm
   have e1 : x = c * (x⁻¹ * c)⁻¹ := by group
   rw [e1]
-  exact mul_mem (mem_sup_right hcU) (inv_mem hc)
+  exact mul_mem (Subgroup.mem_sup_right hcU) (inv_mem hc)
 
 end Hyp156
 
@@ -127,7 +135,7 @@ variable {M : Subgroup X} {n : ℕ} {L D K J Mo V U Y : Subgroup X}
 theorem E_ne_R1 (H : Hyp156 M n L D K J Mo V U Y) : (Mo ⊔ U : Subgroup X) ≠ R1 V Mo U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hE
-  obtain ⟨g, hgV, hgE, hgN⟩ := exists_mem_normalizer_not_mem H.F.V_pgroup H.E_le_V H.E_ne_V
+  obtain ⟨g, hgV, hgE, hgN⟩ := GLS.LU.Local.Five.exists_mem_normalizer_of_lt H.F.V_pgroup H.E_le_V H.E_ne_V
   exact hgE (hE ▸ mem_inf.mpr ⟨hgV, hgN⟩)
 
 theorem R1_inf_NU (H : Hyp156 M n L D K J Mo V U Y) :
@@ -136,8 +144,8 @@ theorem R1_inf_NU (H : Hyp156 M n L D K J Mo V U Y) :
   · intro g hg
     obtain ⟨hgR, hgN⟩ := mem_inf.mp hg
     exact H.NV_L (mem_inf.mp hgR).1 (H.mem_N_U_iff.mp hgN)
-  · refine le_inf H.E_le_R1 (fun e he => mem_normalizer_of_conj_mem fun x hx => ?_)
-    rw [H.E_comm he (mem_sup_right hx), mul_inv_cancel_right]
+  · refine le_inf H.E_le_R1 (fun e he => mem_normalizer_of_forall_conj_mem fun x hx => ?_)
+    rw [H.E_comm he (Subgroup.mem_sup_right hx), mul_inv_cancel_right]
     exact hx
 
 omit [Finite X] in
@@ -174,9 +182,9 @@ theorem index_R1 (H : Hyp156 M n L D K J Mo V U Y) :
     have h3 := Nat.le_of_dvd (by omega) hdvd
     omega
   have hsub : conjSet (R1 V Mo U) U ∪ (Mo : Set X) ⊆ ((Mo ⊔ U : Subgroup X) : Set X) := by
-    refine Set.union_subset ?_ (fun x hx => mem_sup_left hx)
+    refine Set.union_subset ?_ (fun x hx => Subgroup.mem_sup_left hx)
     rintro _ ⟨g, hg, a, ha, -, rfl⟩
-    exact (mem_normalizer_iff.mp (mem_inf.mp hg).2 a).mp (mem_sup_right ha)
+    exact (mem_normalizer_iff.mp (mem_inf.mp hg).2 a).mp (Subgroup.mem_sup_right ha)
   have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
   have hMo : (Mo : Set X).ncard = 2 ^ n := by
     rw [← Nat.card_coe_set_eq]
@@ -205,13 +213,13 @@ theorem card_R1 (H : Hyp156 M n L D K J Mo V U Y) :
 theorem inf_Y_eq_bot (H : Hyp156 M n L D K J Mo V U Y) {P : Subgroup X} (hP : IsPGroup 2 P) :
     P ⊓ Y = ⊥ :=
   eq_bot_of_forall_sq (hP.to_le inf_le_left) fun _ hx hx2 =>
-    Facts15.eq_one_of_mem_odd H.Y_odd (mem_inf.mp hx).2 hx2
+    eq_one_of_mul_self_of_odd H.Y_odd (mem_inf.mp hx).2 hx2
 
 theorem card_J (H : Hyp156 M n L D K J Mo V U Y) : Nat.card J = Nat.card U * Nat.card Y := by
   have hJ : J = U ⊔ Y := by
     refine le_antisymm (fun j hj => ?_) (sup_le H.U_le H.Y_le)
     obtain ⟨x, hx, y, hy, rfl⟩ := H.JUY j hj
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
   rw [hJ]
   refine card_sup_of_normal (fun y hy x hx => ?_) (H.inf_Y_eq_bot H.U_pgroup)
   refine H.U_two _ (mul_mem (mul_mem (H.Y_le hy) (H.U_le hx)) (inv_mem (H.Y_le hy))) ?_
@@ -225,7 +233,7 @@ theorem card_V_le (H : Hyp156 M n L D K J Mo V U Y) : Nat.card V ≤ 2 ^ (3 * n)
   have hC : centralizer (Mo : Set X) = V ⊔ Y := by
     refine le_antisymm (fun g hg => ?_) (sup_le H.F.V_le_C0 (H.Y_le.trans H.F.J_le_C0))
     obtain ⟨v, hv, y, hy, rfl⟩ := H.C0_eq g hg
-    exact mul_mem (mem_sup_left hv) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right hy)
   have hcard : Nat.card (centralizer (Mo : Set X)) = Nat.card V * Nat.card Y := by
     rw [hC]
     exact card_sup_of_normal (fun y hy v hv => H.F.V_normal y (H.F.J_le_M (H.Y_le hy)) v hv)
@@ -272,9 +280,9 @@ theorem R1_normal_and_big (H : Hyp156 M n L D K J Mo V U Y) :
       rw [e1]
       exact mul_mem hx (hRN₁ hc)
     have hcU : c ∈ normalizer (U : Set X) := by
-      refine mem_normalizer_of_conj_mem fun y hy => ?_
+      refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       have hyR : c * y * c⁻¹ ∈ R :=
-        (mem_normalizer_iff.mp (mem_inf.mp hcN).2 y).mp (H.E_le_R1 (mem_sup_right hy))
+        (mem_normalizer_iff.mp (mem_inf.mp hcN).2 y).mp (H.E_le_R1 (Subgroup.mem_sup_right hy))
       have hky : k ^ e * y = y * k ^ e :=
         (H.F.J_comm (H.U_le hy) (H.F.K_le_L (pow_mem hk e))).symm
       refine H.cent_R1 (pow_mem hk e) hke hyR ?_
@@ -293,13 +301,13 @@ theorem R1_normal_and_big (H : Hyp156 M n L D K J Mo V U Y) :
     exact mul_mem (H.E_le_R1 hcE) (inv_mem hc)
   have hdvd := card_dvd_index_sub_one (A := K) hRN₁
     (fun k hk x hx => mem_inf.mpr ⟨H.K_conj_V hk (mem_inf.mp hx).1,
-      mul_mem (mul_mem (mem_normalizer_of_conj_mem fun y hy => H.K_conj_R1 hk hy)
-        (mem_inf.mp hx).2) (inv_mem (mem_normalizer_of_conj_mem fun y hy => H.K_conj_R1 hk hy))⟩)
+      mul_mem (mul_mem (mem_normalizer_of_forall_conj_mem fun y hy => H.K_conj_R1 hk hy)
+        (mem_inf.mp hx).2) (inv_mem (mem_normalizer_of_forall_conj_mem fun y hy => H.K_conj_R1 hk hy))⟩)
     (fun k hk x hx => H.K_conj_R1 hk hx) hfree
   rw [H.F.card_K] at hdvd
   have hne : R ≠ N₁ := by
     intro hRN
-    obtain ⟨g, hgV, hgR, hgN⟩ := exists_mem_normalizer_not_mem H.F.V_pgroup inf_le_left hR
+    obtain ⟨g, hgV, hgR, hgN⟩ := GLS.LU.Local.Five.exists_mem_normalizer_of_lt H.F.V_pgroup inf_le_left hR
     have hg : g ∈ N₁ := mem_inf.mpr ⟨hgV, hgN⟩
     rw [← hRN] at hg
     exact hgR hg
@@ -336,8 +344,8 @@ theorem R1_normal_and_big (H : Hyp156 M n L D K J Mo V U Y) :
   have hVcard : Nat.card V = 2 ^ (3 * n) * Nat.card U :=
     le_antisymm hVle (hN₁card.trans (hN₁V ▸ le_rfl))
   have hMN : M ⊓ normalizer (L : Set X) ≤ normalizer (V : Set X) := fun g hg =>
-    mem_normalizer_of_conj_mem fun v hv => H.F.V_normal g (mem_inf.mp hg).1 v hv
-  have h1 := Sec128.card_sup_mul_card_inf_of_le_normalizer hMN
+    mem_normalizer_of_forall_conj_mem fun v hv => H.F.V_normal g (mem_inf.mp hg).1 v hv
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hMN
   have hinf : V ⊓ (M ⊓ normalizer (L : Set X)) = Mo ⊔ U := by
     apply le_antisymm
     · intro g hg
@@ -358,12 +366,12 @@ theorem R1_normal_and_big (H : Hyp156 M n L D K J Mo V U Y) :
   have hdecomp : ∀ g ∈ M, ∃ v ∈ V, ∃ h ∈ M ⊓ normalizer (L : Set X), g = v * h := by
     intro g hg
     rw [← hsupM] at hg
-    exact exists_mul_of_sup_eq (fun h hh v hv => H.F.V_normal h (mem_inf.mp hh).1 v hv) hg
+    exact mem_sup_of_normalizes (fun h hh v hv => H.F.V_normal h (mem_inf.mp hh).1 v hv) hg
   refine ⟨fun g hg x hx => ?_, fun _ => ⟨hVcard, fun g hg => ?_, fun k hk hk1 x hx hxk => ?_⟩⟩
   · obtain ⟨v, hv, h, hh, rfl⟩ := hdecomp g hg
     obtain ⟨hhM, hhN⟩ := mem_inf.mp hh
     have hhE : h ∈ normalizer ((Mo ⊔ U : Subgroup X) : Set X) :=
-      mem_normalizer_of_conj_mem fun y hy => conj_mem_sup (fun m hm => H.F.Mo_normal h hhM m hm)
+      mem_normalizer_of_forall_conj_mem fun y hy => Quasithin.U31521.conj_mem_sup_aux (fun m hm => H.F.Mo_normal h hhM m hm)
         (fun u hu => (mem_normalizer_iff.mp (H.NU hhN) u).mp hu) hy
     have hhx : h * x * h⁻¹ ∈ R := by
       obtain ⟨hxV, hxN⟩ := mem_inf.mp hx

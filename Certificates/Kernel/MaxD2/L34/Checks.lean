@@ -16,7 +16,6 @@ namespace CertificateChecks.KernelMaxD2.L34
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MaxD2 CFSG.KS.PEnum CFSG.KS.Row
 open Certificates.MaxD2Perm
 
-theorem k_sz : szOK 42 6 = true := by quickRfl
 theorem k_gp : allN 3 (fun k => permOK 42 6 (mask 6) (42 * 6) (GP k) (GPI k)) = true := by quickRfl
 theorem k_rg0 : wordEqK 42 6 (mask 6) (pidn 42 6) GP GPI 3 l34InnerData.uW (RE.G 0) = true := by
   quickRfl

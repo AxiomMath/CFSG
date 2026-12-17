@@ -211,33 +211,6 @@ theorem jstar3_dichotomy {G : Type} [Group G] [Finite G] (hsimp : IsSimpleGroup 
   · right
     exact ⟨L, hL, hLinj, hLcyc, hJL, h2⟩
 
-theorem glaPComponent_up {p : ℕ} (hp : p.Prime) {T H K : Subgroup G}
-    (hK : GLAPComponent p H K) (hHT : IsSubnormal H T) : GLAPComponent p T K := by
-  obtain ⟨hKH, hsnKH, hcompH, hminH⟩ := hK
-  have hHT' : H ≤ T := isSubnormal_le' hHT
-  have hKT : IsSubnormal K T := isSubnormal_trans' hsnKH hHT
-  have hKT' : K ≤ T := hKH.trans hHT'
-  have hcore : H ⊓ GLAPPrimeCoreOf p T = GLAPPrimeCoreOf p H :=
-    glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hHT
-  have key : ∀ J K' : Subgroup G, J ≤ H → K' ≤ H → barX p T J ≤ barX p T K' →
-      barX p H J ≤ barX p H K' := by
-    intro J K' hJH hK'H hle
-    refine barX_le_of_forall hK'H (fun j hj => ?_)
-    obtain ⟨k, hk, hkj⟩ := exists_of_barX_le (X := T) (J := K') (K := J) hle hj (hHT' (hJH hj))
-    refine ⟨k, hk, ?_⟩
-    rw [← hcore]
-    exact ⟨H.mul_mem (H.inv_mem (hK'H hk)) (hJH hj), hkj⟩
-  refine ⟨hKT', hKT, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · have := isSubnormal_barX (C := T) p hKT
-    rwa [barX_self] at this
-  · have e : ↥(barX p T K) ≃* ↥(barX p H K) :=
-      (quotEquivBarX hp hKT' hKT).symm.trans (quotEquivBarX hp hKH hsnKH)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hcompH.2.2
-  · intro J hJK hJsnT heq
-    have hJH : J ≤ H := hJK.le.trans hKH
-    have hJsnH : IsSubnormal J H := isSubnormal_of_le_of_le hJsnT hJH hHT'
-    exact hminH J hJK hJsnH (le_antisymm (key J K hJH hKH heq.le) (key K J hKH hJH heq.ge))
-
 end Helpers
 
 end Prop126

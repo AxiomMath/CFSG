@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item185OuterLin
 import CFSG.RankThree.PartTwo.KFacts.K71PSU3
 import CFSG.RankThree.PartTwo.Sec18.Item185PGL3
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,35 +17,6 @@ open CFSG.RankThree.PartTwo.KFacts (psuConj psuField unitary_order_three_field_d
 open CFSG.GH74.GLS.IVK (fixedField)
 open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.Adapters.RankTwoModelTransports (statedProjEquivMapMk)
-
-private theorem mem_fixedSubgroup_gapU3 {S : Type} [Group S] (σ : MulAut S) (x : S) :
-    x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
-
-private theorem fixedSubgroup_conj_eq {S : Type} [Group S] (g τ : MulAut S) :
-    fixedSubgroup (g * τ * g⁻¹) = (fixedSubgroup τ).map (MulEquiv.toMonoidHom g) := by
-  ext y
-  rw [mem_fixedSubgroup_gapU3, Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [MulAut.mul_apply, MulAut.mul_apply] at hy
-    refine ⟨g⁻¹ y, ?_, ?_⟩
-    · rw [mem_fixedSubgroup_gapU3]
-      apply MulEquiv.injective g
-      rw [hy, MulAut.apply_inv_self _ g]
-    · exact MulAut.apply_inv_self _ g y
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup_gapU3] at hx
-    rw [MulAut.mul_apply, MulAut.mul_apply]
-    show g (τ (g⁻¹ (g x))) = g x
-    rw [MulAut.inv_apply_self _ g, hx]
-
-private theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have h4 : 2 ^ (2 * (k + 1) + 1) = 2 ^ (2 * k + 1) * 4 := by ring
-    rw [h4, Nat.mul_mod, ih]
 
 private theorem hasNormalSimpleCentralizer_fixedSubgroup_psuField {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (hodd : Odd f) (h9 : 9 ≤ f) {τ : K ≃+* K}
@@ -60,7 +32,7 @@ private theorem hasNormalSimpleCentralizer_fixedSubgroup_psuField {f : ℕ} {K :
   have hf₃ : 3 ≤ f₀ := by omega
   have hq2 : 2 < 2 ^ f₀ :=
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf₃)
-  have hm : Sec4.ModThree false (2 ^ f₀) := two_pow_mod_three_of_odd hodd₀
+  have hm : Sec4.ModThree false (2 ^ f₀) := two_pow_mod_three_odd hodd₀
   have hK₀ : Sec4.PiField false 2 f₀ (fixedField τ) :=
     ⟨Nat.prime_two, hf₁, by rw [hcard, Sec4.piCard, Bool.cond_false, ← pow_mul, mul_comm]⟩
   have hRange : (puHom h hf h₀ hbar).range = fixedSubgroup (psuField h τ) := by

@@ -1,27 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStructSOnePrimeRootCount
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Open
-
-private lemma odd_two_pow_sub_one {f : ℕ} (hf : 0 < f) : Odd (2 ^ f - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow
-    (even_iff_two_dvd.mpr (dvd_pow_self 2 hf.ne')) odd_one
-
-private lemma odd_two_pow_add_one {f : ℕ} (hf : 0 < f) : Odd (2 ^ f + 1) :=
-  Even.add_odd (even_iff_two_dvd.mpr (dvd_pow_self 2 hf.ne')) odd_one
-
-private lemma gcd_two_odd {n : ℕ} (hn : Odd n) : Nat.gcd 2 n = 1 :=
-  (Nat.coprime_two_left.mpr hn).gcd_eq_one
-
-private lemma gcd_four_odd {n : ℕ} (hn : Odd n) : Nat.gcd 4 n = 1 := by
-  have h : Nat.Coprime 4 n := by
-    simpa using (Nat.coprime_two_left.mpr hn).pow_left 2
-  exact h.gcd_eq_one
 
 private lemma le_half_mul_succ {k : ℕ} (hk : 1 ≤ k) : k ≤ k * (k + 1) / 2 := by
   rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
@@ -35,50 +24,12 @@ private lemma le_mul_self {k : ℕ} (hk : 1 ≤ k) : k ≤ k * k := by
   have h : k * 1 ≤ k * k := Nat.mul_le_mul_left k hk
   simpa using h
 
-private lemma two_pow_le_of_dvd_60 {b : ℕ} (h : 2 ^ b ∣ 60) : b ≤ 2 := by
-  by_contra hb
-  have h8 : 8 ∣ 2 ^ b := by
-    have := Nat.pow_dvd_pow 2 (show 3 ≤ b by omega)
-    simpa using this
-  exact absurd (h8.trans h) (by norm_num)
-
-private lemma two_pow_le_of_dvd_360 {b : ℕ} (h : 2 ^ b ∣ 360) : b ≤ 3 := by
-  by_contra hb
-  have h16 : 16 ∣ 2 ^ b := by
-    have := Nat.pow_dvd_pow 2 (show 4 ≤ b by omega)
-    simpa using this
-  exact absurd (h16.trans h) (by norm_num)
-
 private lemma two_pow_le_of_dvd_25920 {b : ℕ} (h : 2 ^ b ∣ 25920) : b ≤ 6 := by
   by_contra hb
   have h128 : 128 ∣ 2 ^ b := by
     have := Nat.pow_dvd_pow 2 (show 7 ≤ b by omega)
     simpa using this
   exact absurd (h128.trans h) (by norm_num)
-
-private lemma two_pow_le_of_dvd_174182400 {b : ℕ} (h : 2 ^ b ∣ 174182400) : b ≤ 12 := by
-  by_contra hb
-  have h8192 : 8192 ∣ 2 ^ b := by
-    have := Nat.pow_dvd_pow 2 (show 13 ≤ b by omega)
-    simpa using this
-  exact absurd (h8192.trans h) (by norm_num)
-
-private lemma toNat_two (q : ℕ) : (((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat) = q ^ 2 - 1 := by
-  rcases q with _ | q
-  · norm_num
-  · have h1 : (1 : ℤ) ≤ ((q + 1 : ℕ) : ℤ) ^ 2 := by
-      have hq : (1 : ℤ) ≤ ((q + 1 : ℕ) : ℤ) := by omega
-      nlinarith
-    have hq2 : (1 : ℕ) ≤ (q + 1) ^ 2 := Nat.one_le_pow 2 (q + 1) (by omega)
-    have h2 : ((((q + 1 : ℕ) : ℤ) ^ 2 - (1 : ℤ)).toNat) = (q + 1) ^ 2 - 1 := by
-      apply Nat.cast_injective (R := ℤ)
-      rw [Int.toNat_sub_of_le h1, Nat.cast_sub hq2]
-      push_cast
-      ring
-    simpa using h2
-
-private lemma add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by rw [← one_pow 2, Nat.sq_sub_sq, one_pow]⟩
 
 private lemma two_pow_dvd_ordA {k f : ℕ} (hk : 0 < k) (_hf : 0 < f) :
     2 ^ (f * (k * (k + 1) / 2)) ∣ ordA k (2 ^ f) := by
@@ -103,8 +54,8 @@ private lemma two_pow_dvd_ordTwistedA {k f : ℕ} (hk : 0 < k) (_hf : 0 < f) :
       ∏ i ∈ Finset.Icc 2 (k + 1), ((((2 ^ f : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) :=
     Finset.dvd_prod_of_mem _ hmem
   have h1 : 2 ^ f + 1 ∣ ((((2 ^ f : ℕ) : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat) := by
-    rw [toNat_two]
-    exact add_one_dvd_sq_sub_one (2 ^ f)
+    rw [toNat_sq]
+    exact RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (2 ^ f)
   have hdvd : Nat.gcd (k + 1) (2 ^ f + 1) ∣
       ∏ i ∈ Finset.Icc 2 (k + 1), ((((2 ^ f : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) :=
     (Nat.gcd_dvd_right _ _).trans (h1.trans hfac)
@@ -115,7 +66,7 @@ private lemma two_pow_dvd_ordTwistedA {k f : ℕ} (hk : 0 < k) (_hf : 0 < f) :
 private lemma two_pow_dvd_ordBC {k f : ℕ} (hf : 0 < f) :
     2 ^ (f * (k * k)) ∣ ordBC k (2 ^ f) := by
   unfold ordBC
-  rw [gcd_two_odd (odd_two_pow_sub_one hf), Nat.div_one,
+  rw [ksm_gcd_two_odd (Timmesfeld.Orders.odd_two_pow_sub_one hf), Nat.div_one,
     show (2 ^ f) ^ (k * k) = 2 ^ (f * (k * k)) by rw [← pow_mul]]
   exact dvd_mul_right _ _
 
@@ -125,8 +76,8 @@ private lemma ordD_eq {k f : ℕ} (hk : 1 ≤ k) (hf : 0 < f) :
   unfold ordD
   have hodd : Odd ((2 ^ f) ^ k - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one (by positivity)
-  rw [gcd_four_odd hodd, Nat.div_one,
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by positivity)
+  rw [Timmesfeld.ClassicalOrders.gcd_four_eq_one hodd, Nat.div_one,
     show (2 ^ f) ^ (k * (k - 1)) = 2 ^ (f * (k * (k - 1))) by rw [← pow_mul]]
   ring
 
@@ -136,8 +87,8 @@ private lemma ordTwistedD_eq {k f : ℕ} (hk : 1 ≤ k) (hf : 0 < f) :
   unfold ordTwistedD
   have hodd : Odd ((2 ^ f) ^ k + 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_add_one (by positivity)
-  rw [gcd_four_odd hodd, Nat.div_one,
+    exact ggoOddTwoPowAddOne (by positivity)
+  rw [Timmesfeld.ClassicalOrders.gcd_four_eq_one hodd, Nat.div_one,
     show (2 ^ f) ^ (k * (k - 1)) = 2 ^ (f * (k * (k - 1))) by rw [← pow_mul]]
   ring
 
@@ -156,7 +107,7 @@ private lemma ordE7_eq (f : ℕ) (hf : 0 < f) :
       ((2 ^ f) ^ 12 - 1) * ((2 ^ f) ^ 10 - 1) * ((2 ^ f) ^ 8 - 1) *
       ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1) := by
   unfold ordE7
-  rw [gcd_two_odd (odd_two_pow_sub_one hf), Nat.div_one,
+  rw [ksm_gcd_two_odd (Timmesfeld.Orders.odd_two_pow_sub_one hf), Nat.div_one,
     show (2 ^ f) ^ 63 = 2 ^ (f * 63) by rw [← pow_mul]]
 
 private lemma two_pow_dvd_ordE7 {f : ℕ} (hf : 0 < f) :
@@ -197,12 +148,6 @@ private lemma ordBC_one_le_one (k : ℕ) : ordBC k 1 ≤ 1 := by
 private lemma ordD_one_le_one (k : ℕ) : ordD k 1 ≤ 1 := by
   rw [show ordD k 1 = 0 by simp [ordD]]; omega
 
-private lemma ordTwistedD_one_le_one (k : ℕ) : ordTwistedD k 1 ≤ 1 := by
-  rcases k with _ | _ | k
-  · unfold ordTwistedD; norm_num
-  · unfold ordTwistedD; norm_num
-  · rw [show ordTwistedD (k + 2) 1 = 0 by simp [ordTwistedD]]; omega
-
 private lemma ordA_one_ne (k N : ℕ) (hN : 2 ≤ N) (h : ordA k 1 = N) : False := by
   have := ordA_one_le_one k
   omega
@@ -233,7 +178,7 @@ private lemma ordA_eq_60 {k f : ℕ} (h : ordA k (2 ^ f) = 60) : k = 1 ∧ f = 2
   · unfold ordA at h; norm_num at h
   · have hdiv : 2 ^ (f * (k * (k + 1) / 2)) ∣ 60 := by
       rw [← h]; exact two_pow_dvd_ordA hk hf
-    have hb : f * (k * (k + 1) / 2) ≤ 2 := two_pow_le_of_dvd_60 hdiv
+    have hb : f * (k * (k + 1) / 2) ≤ 2 := le_two_of_two_pow_dvd_sixty hdiv
     have hk_le : k ≤ 2 := by
       have h1 : k ≤ k * (k + 1) / 2 := le_half_mul_succ (by omega)
       have h2 : k * (k + 1) / 2 ≤ 2 := by
@@ -258,7 +203,7 @@ private lemma ordA_ne_360 {k f : ℕ} (h : ordA k (2 ^ f) = 360) : False := by
   · unfold ordA at h; norm_num at h
   · have hdiv : 2 ^ (f * (k * (k + 1) / 2)) ∣ 360 := by
       rw [← h]; exact two_pow_dvd_ordA hk hf
-    have hb : f * (k * (k + 1) / 2) ≤ 3 := two_pow_le_of_dvd_360 hdiv
+    have hb : f * (k * (k + 1) / 2) ≤ 3 := lred3_le_three_of_two_pow_dvd hdiv
     have hk_le : k ≤ 3 := by
       have h1 : k ≤ k * (k + 1) / 2 := le_half_mul_succ (by omega)
       have h2 : k * (k + 1) / 2 ≤ 3 := by
@@ -308,7 +253,7 @@ private lemma ordA_ne_174182400 {k f : ℕ} (h : ordA k (2 ^ f) = 174182400) : F
   · unfold ordA at h; norm_num at h
   · have hdiv : 2 ^ (f * (k * (k + 1) / 2)) ∣ 174182400 := by
       rw [← h]; exact two_pow_dvd_ordA hk hf
-    have hb : f * (k * (k + 1) / 2) ≤ 12 := two_pow_le_of_dvd_174182400 hdiv
+    have hb : f * (k * (k + 1) / 2) ≤ 12 := two_pow_dvd_d4Two hdiv
     have hk_le : k ≤ 12 := by
       have h1 : k ≤ k * (k + 1) / 2 := le_half_mul_succ (by omega)
       have h2 : k * (k + 1) / 2 ≤ 12 := by
@@ -359,7 +304,7 @@ private lemma ordTwistedA_ne_360 {k f : ℕ} (h : ordTwistedA k (2 ^ f) = 360) :
   · unfold ordTwistedA at h; norm_num at h
   · have hdiv : 2 ^ (f * (k * (k + 1) / 2)) ∣ 360 := by
       rw [← h]; exact two_pow_dvd_ordTwistedA hk hf
-    have hb : f * (k * (k + 1) / 2) ≤ 3 := two_pow_le_of_dvd_360 hdiv
+    have hb : f * (k * (k + 1) / 2) ≤ 3 := lred3_le_three_of_two_pow_dvd hdiv
     have hk_le : k ≤ 3 := by
       have h1 : k ≤ k * (k + 1) / 2 := le_half_mul_succ (by omega)
       have h2 : k * (k + 1) / 2 ≤ 3 := by
@@ -385,7 +330,7 @@ private lemma ordTwistedA_ne_174182400 {k f : ℕ}
   · unfold ordTwistedA at h; norm_num at h
   · have hdiv : 2 ^ (f * (k * (k + 1) / 2)) ∣ 174182400 := by
       rw [← h]; exact two_pow_dvd_ordTwistedA hk hf
-    have hb : f * (k * (k + 1) / 2) ≤ 12 := two_pow_le_of_dvd_174182400 hdiv
+    have hb : f * (k * (k + 1) / 2) ≤ 12 := two_pow_dvd_d4Two hdiv
     have hk_le : k ≤ 12 := by
       have h1 : k ≤ k * (k + 1) / 2 := le_half_mul_succ (by omega)
       have h2 : k * (k + 1) / 2 ≤ 12 := by
@@ -403,7 +348,7 @@ private lemma ordTwistedA_ne_174182400 {k f : ℕ}
 
 private lemma ordBC_zero {f : ℕ} (hf : 0 < f) : ordBC 0 (2 ^ f) = 1 := by
   unfold ordBC
-  rw [gcd_two_odd (odd_two_pow_sub_one hf), Nat.div_one]
+  rw [ksm_gcd_two_odd (Timmesfeld.Orders.odd_two_pow_sub_one hf), Nat.div_one]
   norm_num
 
 private lemma ordBC_eq_60 {k f : ℕ} (h : ordBC k (2 ^ f) = 60) : k = 1 ∧ f = 2 := by
@@ -415,7 +360,7 @@ private lemma ordBC_eq_60 {k f : ℕ} (h : ordBC k (2 ^ f) = 60) : k = 1 ∧ f =
   · rw [ordBC_zero hf] at h; omega
   · have hdiv : 2 ^ (f * (k * k)) ∣ 60 := by
       rw [← h]; exact two_pow_dvd_ordBC hf
-    have hb : f * (k * k) ≤ 2 := two_pow_le_of_dvd_60 hdiv
+    have hb : f * (k * k) ≤ 2 := le_two_of_two_pow_dvd_sixty hdiv
     have hk_le : k ≤ 2 := by
       have h1 : k ≤ k * k := le_mul_self (by omega)
       have h2 : k * k ≤ 2 := by
@@ -439,7 +384,7 @@ private lemma ordBC_ne_360 {k f : ℕ} (h : ordBC k (2 ^ f) = 360) : False := by
   · rw [ordBC_zero hf] at h; omega
   · have hdiv : 2 ^ (f * (k * k)) ∣ 360 := by
       rw [← h]; exact two_pow_dvd_ordBC hf
-    have hb : f * (k * k) ≤ 3 := two_pow_le_of_dvd_360 hdiv
+    have hb : f * (k * k) ≤ 3 := lred3_le_three_of_two_pow_dvd hdiv
     have hk_le : k ≤ 3 := by
       have h1 : k ≤ k * k := le_mul_self (by omega)
       have h2 : k * k ≤ 3 := by
@@ -487,7 +432,7 @@ private lemma ordBC_ne_174182400 {k f : ℕ} (h : ordBC k (2 ^ f) = 174182400) :
   · rw [ordBC_zero hf] at h; omega
   · have hdiv : 2 ^ (f * (k * k)) ∣ 174182400 := by
       rw [← h]; exact two_pow_dvd_ordBC hf
-    have hb : f * (k * k) ≤ 12 := two_pow_le_of_dvd_174182400 hdiv
+    have hb : f * (k * k) ≤ 12 := two_pow_dvd_d4Two hdiv
     have hk_le : k ≤ 12 := by
       have h1 : k ≤ k * k := le_mul_self (by omega)
       have h2 : k * k ≤ 12 := by
@@ -512,10 +457,10 @@ private lemma ordD_ne_60 {k f : ℕ} (h : ordD k (2 ^ f) = 60) : False := by
   · have h1 : ordD 1 (2 ^ f) = 2 ^ f - 1 := by
       rw [ordD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact odd_ne_even (odd_two_pow_sub_one hf) (by norm_num : Even 60) h
+    exact odd_ne_even (Timmesfeld.Orders.odd_two_pow_sub_one hf) (by norm_num : Even 60) h
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 60 := by
       rw [← h]; exact two_pow_dvd_ordD (by omega) hf
-    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 2 := two_pow_le_of_dvd_60 hdiv
+    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 2 := le_two_of_two_pow_dvd_sixty hdiv
     have hk_le : k ≤ 2 := by
       have h1 : k + 2 ≤ (k + 2) * ((k + 2) - 1) := le_mul_pred (by omega)
       have h2 : (k + 2) * ((k + 2) - 1) ≤ 2 := by
@@ -543,10 +488,10 @@ private lemma ordD_ne_360 {k f : ℕ} (h : ordD k (2 ^ f) = 360) : False := by
   · have h1 : ordD 1 (2 ^ f) = 2 ^ f - 1 := by
       rw [ordD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact odd_ne_even (odd_two_pow_sub_one hf) (by norm_num : Even 360) h
+    exact odd_ne_even (Timmesfeld.Orders.odd_two_pow_sub_one hf) (by norm_num : Even 360) h
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 360 := by
       rw [← h]; exact two_pow_dvd_ordD (by omega) hf
-    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 3 := two_pow_le_of_dvd_360 hdiv
+    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 3 := lred3_le_three_of_two_pow_dvd hdiv
     have hk_le : k ≤ 3 := by
       have h1 : k + 2 ≤ (k + 2) * ((k + 2) - 1) := le_mul_pred (by omega)
       have h2 : (k + 2) * ((k + 2) - 1) ≤ 3 := by
@@ -574,7 +519,7 @@ private lemma ordD_ne_25920 {k f : ℕ} (h : ordD k (2 ^ f) = 25920) : False := 
   · have h1 : ordD 1 (2 ^ f) = 2 ^ f - 1 := by
       rw [ordD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact odd_ne_even (odd_two_pow_sub_one hf) (by norm_num : Even 25920) h
+    exact odd_ne_even (Timmesfeld.Orders.odd_two_pow_sub_one hf) (by norm_num : Even 25920) h
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 25920 := by
       rw [← h]; exact two_pow_dvd_ordD (by omega) hf
     have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 6 := two_pow_le_of_dvd_25920 hdiv
@@ -606,10 +551,10 @@ private lemma ordD_eq_174182400 {k f : ℕ} (h : ordD k (2 ^ f) = 174182400) :
   · have h1 : ordD 1 (2 ^ f) = 2 ^ f - 1 := by
       rw [ordD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact (odd_ne_even (odd_two_pow_sub_one hf) (by norm_num : Even 174182400) h).elim
+    exact (odd_ne_even (Timmesfeld.Orders.odd_two_pow_sub_one hf) (by norm_num : Even 174182400) h).elim
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 174182400 := by
       rw [← h]; exact two_pow_dvd_ordD (by omega) hf
-    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 12 := two_pow_le_of_dvd_174182400 hdiv
+    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 12 := two_pow_dvd_d4Two hdiv
     have hk_le : k ≤ 12 := by
       have h1 : k + 2 ≤ (k + 2) * ((k + 2) - 1) := le_mul_pred (by omega)
       have h2 : (k + 2) * ((k + 2) - 1) ≤ 12 := by
@@ -642,10 +587,10 @@ private lemma ordTwistedD_eq_60 {k f : ℕ} (h : ordTwistedD k (2 ^ f) = 60) :
   · have h1 : ordTwistedD 1 (2 ^ f) = 2 ^ f + 1 := by
       rw [ordTwistedD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact (odd_ne_even (odd_two_pow_add_one hf) (by norm_num : Even 60) h).elim
+    exact (odd_ne_even (ggoOddTwoPowAddOne hf) (by norm_num : Even 60) h).elim
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 60 := by
       rw [← h]; exact two_pow_dvd_ordTwistedD (by omega) hf
-    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 2 := two_pow_le_of_dvd_60 hdiv
+    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 2 := le_two_of_two_pow_dvd_sixty hdiv
     have hk_le : k ≤ 2 := by
       have h1 : k + 2 ≤ (k + 2) * ((k + 2) - 1) := le_mul_pred (by omega)
       have h2 : (k + 2) * ((k + 2) - 1) ≤ 2 := by
@@ -673,10 +618,10 @@ private lemma ordTwistedD_ne_360 {k f : ℕ} (h : ordTwistedD k (2 ^ f) = 360) :
   · have h1 : ordTwistedD 1 (2 ^ f) = 2 ^ f + 1 := by
       rw [ordTwistedD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact odd_ne_even (odd_two_pow_add_one hf) (by norm_num : Even 360) h
+    exact odd_ne_even (ggoOddTwoPowAddOne hf) (by norm_num : Even 360) h
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 360 := by
       rw [← h]; exact two_pow_dvd_ordTwistedD (by omega) hf
-    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 3 := two_pow_le_of_dvd_360 hdiv
+    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 3 := lred3_le_three_of_two_pow_dvd hdiv
     have hk_le : k ≤ 3 := by
       have h1 : k + 2 ≤ (k + 2) * ((k + 2) - 1) := le_mul_pred (by omega)
       have h2 : (k + 2) * ((k + 2) - 1) ≤ 3 := by
@@ -705,7 +650,7 @@ private lemma ordTwistedD_eq_25920 {k f : ℕ} (h : ordTwistedD k (2 ^ f) = 2592
   · have h1 : ordTwistedD 1 (2 ^ f) = 2 ^ f + 1 := by
       rw [ordTwistedD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact (odd_ne_even (odd_two_pow_add_one hf) (by norm_num : Even 25920) h).elim
+    exact (odd_ne_even (ggoOddTwoPowAddOne hf) (by norm_num : Even 25920) h).elim
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 25920 := by
       rw [← h]; exact two_pow_dvd_ordTwistedD (by omega) hf
     have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 6 := two_pow_le_of_dvd_25920 hdiv
@@ -737,10 +682,10 @@ private lemma ordTwistedD_ne_174182400 {k f : ℕ}
   · have h1 : ordTwistedD 1 (2 ^ f) = 2 ^ f + 1 := by
       rw [ordTwistedD_eq (by omega) hf]; simp
     rw [h1] at h
-    exact (odd_ne_even (odd_two_pow_add_one hf) (by norm_num : Even 174182400) h).elim
+    exact (odd_ne_even (ggoOddTwoPowAddOne hf) (by norm_num : Even 174182400) h).elim
   · have hdiv : 2 ^ (f * ((k + 2) * ((k + 2) - 1))) ∣ 174182400 := by
       rw [← h]; exact two_pow_dvd_ordTwistedD (by omega) hf
-    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 12 := two_pow_le_of_dvd_174182400 hdiv
+    have hb : f * ((k + 2) * ((k + 2) - 1)) ≤ 12 := two_pow_dvd_d4Two hdiv
     have hk_le : k ≤ 12 := by
       have h1 : k + 2 ≤ (k + 2) * ((k + 2) - 1) := le_mul_pred (by omega)
       have h2 : (k + 2) * ((k + 2) - 1) ≤ 12 := by

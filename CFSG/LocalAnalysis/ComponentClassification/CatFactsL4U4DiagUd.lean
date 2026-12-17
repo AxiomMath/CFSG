@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagUc
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -73,7 +76,7 @@ theorem exists_hyp_of_diag (hp2 : p ≠ 2) {A : GL (Fin 4) K}
   ·
     exfalso
     obtain ⟨-, hsepP, hsepM, e₁, -⟩ := hsplit hN1
-    have : Finite (LinearMap.GeneralLinearGroup K (Fin 4 → K)) := finite_generalLinearGroup'
+    have : Finite (LinearMap.GeneralLinearGroup K (Fin 4 → K)) := finite_GL
     set ybar := toProjU h 4 g with hybar
     have hyC : ybar ∈ Subgroup.centralizer
         {(QuotientGroup.mk' (sesqNormOneScalars h B)) Asq} :=
@@ -116,17 +119,17 @@ theorem exists_hyp_of_diag (hp2 : p ≠ 2) {A : GL (Fin 4) K}
         Subtype.ext hm1
       rw [this, map_one]
     have : Finite (LinearMap.GeneralLinearGroup K (eigenPlus l (unitaryOp Asq))) :=
-      finite_generalLinearGroup'
+      finite_GL
     have : Finite (LinearMap.GeneralLinearGroup K (eigenMinus l (unitaryOp Asq))) :=
-      finite_generalLinearGroup'
+      finite_GL
     have hP1 : u.1 = 1 := by
-      apply eq_one_of_pow_eq_one_of_not_dvd hs
+      apply eq_one_of_pow_prime hs
         (not_dvd_card_sesqUnitaryGroup h ((stdHermForm_isSymm h 4).domRestrict _) hsepP rfl
           hdimP (by omega) hs hs2 hsq)
       rw [← Prod.pow_fst, hu1]
       rfl
     have hM1 : u.2 = 1 := by
-      apply eq_one_of_pow_eq_one_of_not_dvd hs
+      apply eq_one_of_pow_prime hs
         (not_dvd_card_sesqUnitaryGroup h ((stdHermForm_isSymm h 4).domRestrict _) hsepM rfl
           hdimM (by omega) hs hs2 hsq)
       rw [← Prod.pow_snd, hu1]

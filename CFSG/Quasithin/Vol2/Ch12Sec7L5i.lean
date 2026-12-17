@@ -98,7 +98,7 @@ theorem not_c31Case3 (hM22 : SchurMult2M22) (hV2 : ∀ v ∈ V, v ^ 2 = 1) {H R 
   rw [← hM0] at hshape
   rcases hshape with ⟨N, _, hN4, hNq⟩ | h6 | h32
   ·
-    have hNc : Nat.card ↥N = 16 := by rw [A38c14.card_of_isE2 hN4]; norm_num
+    have hNc : Nat.card ↥N = 16 := by rw [Ch4.L4314Row.card_isE2 hN4]; norm_num
     have hN2 : IsPGroup 2 ↥N := fun x => ⟨1, by rw [pow_one]; exact MS93.sq_eq_one_of_isE2 hN4 x⟩
     have hY : Nat.card (↥(imageModCenter K (Lt L t)) ⧸ N) = Nat.card (ModO2 (Lt L t)) := by
       rw [GoldS146R.card_isPSL_two_two hNq, d.card_modO2]
@@ -132,7 +132,7 @@ theorem not_c31Case4 {H R M K : Subgroup G} (hM0 : Lt L t = conjClosure (Lt L t)
   rw [← hM0] at hshape
   rcases hshape with ⟨N, _, hN4, hNq⟩ | h7 | h32
   · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-    rw [GoldS146R.card_isPSL_two_two hNq, A38c14.card_of_isE2 hN4, d.card_Lt] at h1
+    rw [GoldS146R.card_isPSL_two_two hNq, Ch4.L4314Row.card_isE2 hN4, d.card_Lt] at h1
     have h2 := d.card_V_le
     rw [d.card_V] at h2
     norm_num at h1

@@ -6,6 +6,12 @@ public import CFSG.GH74.Generic.BProg.B3.SolvStab
 public import CFSG.GH74.Generic.BProg.B3.Obs
 public import CFSG.GH74.GLS.Bg.Pu5.BalB0
 public import CFSG.GH74.Generic.BProg.B1.PilotS5Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -100,7 +106,7 @@ theorem basic_facts {x y : G} {K E : Subgroup G} {Lb Ib : Subgroup (CentralizerB
   have hey : e * y = y * e := h.centE e he
   have hde : d ∈ centralizer ({e} : Set G) := by
     have hcen : e ∈ centralizer ((closure ({x, y} : Set G) : Subgroup G) : Set G) := by
-      rw [B1.centralizer_closure_pair]
+      rw [centralizer_closure_pair_eq_inf]
       refine mem_inf.2 ⟨hex, ?_⟩
       rw [mem_centralizer_singleton_iff]
       exact hey
@@ -111,9 +117,9 @@ theorem basic_facts {x y : G} {K E : Subgroup G} {Lb Ib : Subgroup (CentralizerB
     have hc := hI.le_cent hi
     refine mem_inf.2 ⟨?_, ?_⟩
     · rw [mem_centralizer_singleton_iff]
-      exact (mem_centralizer_iff.1 hc d (mem_sup_left hd)).symm
+      exact (mem_centralizer_iff.1 hc d (Subgroup.mem_sup_left hd)).symm
     · rw [mem_centralizer_singleton_iff]
-      exact (mem_centralizer_iff.1 hc e (mem_sup_right he)).symm
+      exact (mem_centralizer_iff.1 hc e (Subgroup.mem_sup_right he)).symm
   have hI01 : I0 ≤ I1 := by
     rw [← hI.res_I1]
     exact Balance.oPrimeResidualOf_le_self I1
@@ -143,7 +149,7 @@ theorem exists_comp_of_unstable' {x y : G} {K E : Subgroup G} {Lb Ib : Subgroup 
       le_normalizer (hI1 hi).2⟩
   have hX0Xe : X0 ≤ Xe := by
     rw [hX0, commutator_comm]
-    exact Balance.SL23.comm_le_of_le_normalizer (hI01.trans hXe_norm)
+    exact comm_le_of_le_normalizer (hI01.trans hXe_norm)
   have hX0C : X0 ≤ C := hX0Xe.trans inf_le_right
   set N : Subgroup (CentralizerBar e) := (X0.subgroupOf C).map (piBar e) with hN
   have hN1 : N ≠ ⊥ := by
@@ -157,11 +163,11 @@ theorem exists_comp_of_unstable' {x y : G} {K E : Subgroup G} {Lb Ib : Subgroup 
   have hNY : N ≤ (Xe.subgroupOf C).map (piBar e) :=
     Subgroup.map_mono fun z hz => mem_subgroupOf.2 (hX0Xe (mem_subgroupOf.1 hz))
   have hDd : ∀ b ∈ zpowers d, b ≠ 1 → b = d := fun b hb hb1 =>
-    (B1.PilotS5.mem_zpowers_of_two hdord hb).resolve_left hb1
+    (ProperTwoGeneratedCore.involution_zpowers_elements hdord hb).resolve_left hb1
   have hDH : zpowers d ≤ C := (zpowers_le).2 hde
   have hDk : 2 ^ 1 ≤ Nat.card ↥(zpowers d) := by rw [Nat.card_zpowers, hdord]; norm_num
   have hD2 : ∀ b ∈ zpowers d, b * b = 1 := fun b hb => by
-    rcases B1.PilotS5.mem_zpowers_of_two hdord hb with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hdord hb with rfl | rfl
     · simp
     · exact hdd
   have hY : ∀ b ∈ zpowers d, b ≠ 1 → Xe ≤ pPrimeCoreOf 2 (centralizer ({b} : Set G)) :=
@@ -205,7 +211,7 @@ theorem exists_comp_of_unstable' {x y : G} {K E : Subgroup G} {Lb Ib : Subgroup 
     refine ⟨g * i * g⁻¹, mem_subgroupOf.2 (hI1I0 _ (mem_subgroupOf.1 hg) _ (mem_subgroupOf.1 hi)), ?_⟩
     simp
   have hSR : S ≤ normalizer (R : Set (CentralizerBar e)) := fun s hs =>
-    Balance.mem_normalizer_of_conj (fun r hr => hconjR s hs r hr)
+    keyRR_mem_normalizer_of (fun r hr => hconjR s hs r hr)
       (fun r hr => hconjR s⁻¹ (S.inv_mem hs) r hr)
   have h2 : ∀ s ∈ S, ∃ m : ℕ, Odd m ∧ s ^ m ∈ R := by
     rintro _ ⟨g, hg, rfl⟩

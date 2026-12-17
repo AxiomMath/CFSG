@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovQDef
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTransport
 public import CFSG.Quasithin.EmptyFaithful.ModJ4TLC
 public import CFSG.HardMathSupport.Cooperstein.Proving.QuotientPCoreTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -74,7 +77,7 @@ theorem j4CoverFacts_of_model
   have hcent : Subgroup.centralizer ({z0} : Set J) =
       Subgroup.map (ψ : Q →* J) (Subgroup.centralizer ({z₁} : Set Q)) := by
     rw [← MulEquiv.toMonoidHom_eq_coe]
-    rw [CFSG.Quasithin.H13.J4.map_centralizer_mulEquiv, Set.image_singleton, hz₁z0]
+    rw [map_centralizer_set, Set.image_singleton, hz₁z0]
   refine ⟨z₁, hz₁S, hz₁ne, hz₁sq, hz₁c, ?_, ?_, ?_⟩
   · intro X hSX h5 h9
     have hP0X : P0 ≤ Subgroup.map (ψ : Q →* J) X := by

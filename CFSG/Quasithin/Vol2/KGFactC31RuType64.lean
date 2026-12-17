@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuHyp
 public import CFSG.Quasithin.Vol2.KGFactC31RuConcl
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_4
 
 public section
 
@@ -70,12 +74,6 @@ theorem eq_of_M64_normal {W : Subgroup (Equiv.Perm (Fin 4060))} (hW : W ≤ u64)
 
 end Facts
 
-theorem mem_normalizer_sup {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 section Config
 
 variable [Finite A]
@@ -112,7 +110,7 @@ theorem config_64 {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃
     rw [img]
     refine IsPGroup.map ?_ _
     refine IsPGroup.of_card (n := 6) ?_
-    rw [card_subgroupOf_of_le (refSub_le_ruP _), card_refSub hv64]
+    rw [natCard_subgroupOf (refSub_le_ruP _), card_refSub hv64]
   have hR : R = img e u64 := by
     rw [h.R_eq (by rw [hCA]; exact hK2), hCA]
   have hM₀N : M₀' ≤ ruP ⊓ Subgroup.normalizer (u64 : Set (Equiv.Perm (Fin 4060))) := by
@@ -132,7 +130,7 @@ theorem config_64 {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃
   have hsup : M₀' ⊔ u64 = M64 := by
     have := simple_M64
     rcases forall_eq_of_simple this (M₀' ⊔ u64) le_sup_right (sup_le hM₀64 u64_le_M64)
-      (fun m hm => mem_normalizer_sup (hM64N hm) (M64_le_normalizer hm)) with hs | hs
+      (fun m hm => mem_normalizer_sup' (hM64N hm) (M64_le_normalizer hm)) with hs | hs
     · exfalso
       have hle : M₀' ≤ u64 := hs ▸ le_sup_left
       have hb : M₀' = ⊥ := by
@@ -144,8 +142,8 @@ theorem config_64 {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃
   have hinf : M₀' ⊓ u64 = u64 := by
     refine eq_of_M64_normal inf_le_right ?_ ?_
     · rw [← hsup]
-      refine sup_le (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm)
-        (M64_le_normalizer (hM₀64 hm))) fun u hu => mem_normalizer_inf (hM64N (u64_le_M64 hu))
+      refine sup_le (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
+        (M64_le_normalizer (hM₀64 hm))) fun u hu => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hM64N (u64_le_M64 hu))
           (Subgroup.le_normalizer hu)
     · intro hb
       apply hVne

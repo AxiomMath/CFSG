@@ -5,6 +5,8 @@ public import CFSG.Quasithin.MS93.S46I466aQ4
 public import CFSG.Quasithin.MS93.S46I466aQC1
 public import CFSG.Quasithin.MS93.S46I466aQMu
 public import CFSG.Quasithin.MS93.S46I466aQPt
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -38,7 +40,7 @@ theorem commutator_vv_inf_qv_vOrb_le (c : Hyp46 M T L φ) {x y : Vtx (puAmalgam 
       (zm_le_qv_of_dist_le_three c.b4 hx (by rw [tdist_comm, hyx]; omega)).trans
         (qv_le_stab _ y) hz
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hzs) (Subgroup.inv_mem _ hg)
-  refine QMix.commutator_sup_le_of (hOs.trans hZn)
+  refine CFSG.commutator_sup_le_of (hOs.trans hZn)
     ((zm_le_qv_of_dist_le_three c.b4 hy (by simp)).trans ((qv_le_stab _ y).trans hZn)) ?_ ?_
   · refine I467.commutator_biSup_le_of (fun g hg => ?_) (fun g hg => ?_)
     · rw [Subgroup.commutator_comm]
@@ -154,8 +156,8 @@ theorem false_of_orbit (h14 : MS14AS) (hSQ : SQTKQuot) (h43 : S43) (h463 : I463)
     hZαγ (hVV α hα (sq_mem_commutator_vv c.pu hb0 (hV₁V ha)))
   have hco₁ : ∀ a ∈ V₁, ∀ b ∈ V₁, ⁅a, b⁆ ∈ Qv (puAmalgam c.pu.le) γ := fun a ha b hb' =>
     hZαγ (hVV α hα (Subgroup.commutator_mem_commutator (hV₁V ha) (hV₁V hb')))
-  have hfinα := finite_stab c.pu hα
-  have hfinγ := finite_stab c.pu hγ
+  have hfinα := S310.finite_stab_of_isMVtx c.pu hα
+  have hfinγ := S310.finite_stab_of_isMVtx c.pu hγ
   have hfinV₁ : Finite ↥V₁ := Finite.of_injective _ (Subgroup.inclusion_injective
     (hV₁V.trans ((vv_le_qv c.pu hb hα).trans (qv_le_stab _ α))))
   have hfinV₀ : Finite ↥V₀ := Finite.of_injective _ (Subgroup.inclusion_injective
@@ -170,7 +172,7 @@ theorem false_of_orbit (h14 : MS14AS) (hSQ : SQTKQuot) (h43 : S43) (h463 : I463)
   ·
     have hC₀A : ⁅(V₁ ⊓ Qv (puAmalgam c.pu.le) γ) ⊔ ZM (puAmalgam c.pu.le) α, V₀⁆ ≤
         ZM (puAmalgam c.pu.le) α := by
-      refine QMix.commutator_sup_le_of
+      refine CFSG.commutator_sup_le_of
         ((inf_le_left.trans (hV₁V.trans hVsα)).trans (stab_le_normalizer_zm _ α))
         (hZsα.trans (stab_le_normalizer_zm _ α)) hcomm₁ ?_
       exact Subgroup.le_normalizer_iff_commutator_le_left.mp
@@ -191,7 +193,7 @@ theorem false_of_orbit (h14 : MS14AS) (hSQ : SQTKQuot) (h43 : S43) (h463 : I463)
     have hab' := le_of_lt (not_le.mp hab)
     have hC₀A : ⁅(V₀ ⊓ Qv (puAmalgam c.pu.le) α) ⊔ ZM (puAmalgam c.pu.le) γ, V₁⁆ ≤
         ZM (puAmalgam c.pu.le) γ := by
-      refine QMix.commutator_sup_le_of
+      refine CFSG.commutator_sup_le_of
         ((inf_le_left.trans (hV₀V.trans hVsγ)).trans (stab_le_normalizer_zm _ γ))
         (hZsγ.trans (stab_le_normalizer_zm _ γ)) hcomm₀ ?_
       exact Subgroup.le_normalizer_iff_commutator_le_left.mp
@@ -218,7 +220,7 @@ theorem s466aQ4_of_orbit (h14 : MS14AS) (hSQ : SQTKQuot) (h43 : S43) (h462 : I46
   have hS : ∀ α' β' : Vtx (puAmalgam c.pu.le), IsMVtx _ α' →
       (puAmalgam c.pu.le).treeGraph.Adj α' β' →
         (Qv _ α').relIndex (Qv _ β') < Fintype.card F ^ 2 := fun α' β' hα' hα'β' => by
-    rw [relIndex_qv_eq_of_edge c.pu hα hαβ hα' hα'β']
+    rw [S4A.relIndex_qv_qv_eq c.pu hα hαβ hα' hα'β']
     exact hlt
   exact false_of_orbit h14 hSQ h43 h463 h465 c hS
     (fun z hz => commutator_vv_le_zloc_of h43 h462 h463 h464 h465 c hq hS hz)

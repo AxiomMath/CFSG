@@ -62,7 +62,7 @@ theorem kgPieces_zT {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 
       have := hN'
       exact OmegaPilot.normal_isPGroup_eq_bot_of_isQuasisimple F4Pilot.isQuasisimple_C3Levi
         F4Pilot.center_C3Levi_eq_bot N' hN' hN'2
-    exact RCSTOm.eq_bot_of_subgroupOf_eq_bot hN hbot
+    exact ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hN hbot
   have hperf : ⁅Subgroup.centralizer ({F4Pilot.zT K} : Set (adjointGroup .F4 K)),
       Subgroup.centralizer ({F4Pilot.zT K} : Set (adjointGroup .F4 K))⁆ =
       Subgroup.centralizer ({F4Pilot.zT K} : Set (adjointGroup .F4 K)) := by

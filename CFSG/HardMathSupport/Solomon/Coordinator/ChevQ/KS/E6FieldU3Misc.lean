@@ -74,16 +74,6 @@ theorem mapRange_entrywise_comm {K L : Type} [Field K] [Field L] (ι : K →+* L
   ext c
   simp [Finsupp.mapRange_apply, hcomm]
 
-theorem baseChangeGL_entrywise_comm
-    {τ : Tag} {K L : Type} [Field K] [Field L] (ι : K →+* L)
-    (η : K →+* K) (η' : L →+* L) (hcomm : ∀ c, η' (ι c) = ι (η c)) (x : ModGL τ K) :
-    baseChangeGL ι (Units.map (entrywiseHom η) x) =
-      Units.map (entrywiseHom η') (baseChangeGL ι x) := by
-  refine Units.ext (end_ext_single_field fun b => ?_)
-  rw [baseChangeGL_apply_single, Units.coe_map, Units.coe_map, entrywiseHom_single_apply,
-    entrywiseHom_single_apply, baseChangeGL_apply_single]
-  exact mapRange_entrywise_comm ι η η' hcomm _
-
 theorem exists_order_nine_unit_of_fieldAut {K L : Type} [Field K] [Finite K] [Field L]
     [Algebra K L] (hK : Nat.card K = 64) {η : K ≃+* K} (hη1 : η ≠ 1)
     (hηodd : Odd (orderOf η)) (η' : L ≃+* L)

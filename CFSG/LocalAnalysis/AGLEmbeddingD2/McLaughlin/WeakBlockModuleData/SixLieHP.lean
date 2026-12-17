@@ -13,10 +13,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbedding CFSG.AGLEmbeddingD2
   CFSG.AGLEmbedding.ParabHub CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary
 
-theorem isElemAbelian_map {A B : Type*} [Group A] [Group B] (f : A →* B) {p : ℕ}
-    {V : Subgroup A} (h : IsElemAbelian p V) : IsElemAbelian p (V.map f) :=
-  CFSG.SectionRank.isElemAbelian_map h _
-
 theorem pRank_image_eq {Q : Type} [Group Q] [Finite Q] (Lb P : Subgroup Q) (hPL : P ≤ Lb)
     (hZ3 : Nat.Coprime 3 (Nat.card (Subgroup.center ↥Lb))) :
     CFSG.Open.pRank 3 ((P.subgroupOf Lb).map (QuotientGroup.mk' (Subgroup.center ↥Lb))) =
@@ -70,7 +66,7 @@ theorem kFactBlockSixLieHP_proved (hG : GriessAllModelsStatement) : KFactBlockSi
       have hT' : IsSylowTwoOf ((pCoreOf 2 P).subgroupOf Lb) ⊤ := by
         have := L246C127.isSylowTwoOf_top_map_subgroupOf (MulEquiv.refl ↥Lb) hsyl
         simpa using this
-      obtain ⟨S2, hS2⟩ := exists_sylow_of_isSylowTwoOf_top hT'
+      obtain ⟨S2, hS2⟩ := Quasithin.wj_sylow_of_top hT'
       have hPN : P.subgroupOf Lb ≤ Subgroup.normalizer ((S2 : Subgroup ↥Lb) : Set ↥Lb) := by
         intro x hx
         rw [hS2, Subgroup.mem_normalizer_iff]
@@ -83,7 +79,7 @@ theorem kFactBlockSixLieHP_proved (hG : GriessAllModelsStatement) : KFactBlockSi
       exact hV.trans ((Subgroup.map_mono hPN).trans (Subgroup.le_normalizer_map ρ))
     · intro V hV hV3
       obtain ⟨T0, hT0, hNJ, hJne, hJperf⟩ := exists_overgroup_quotient_map _ _ hpar hsyl hsolv
-      obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT0
+      obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT0
       rw [← hT'] at hNJ hJne
       rcases hcases with h | h | h | h | h
       · exact isElemAbelian_of_model_psp_two h T' _ hNJ hJne hJperf V hV hV3
@@ -120,7 +116,7 @@ theorem kFactBlockSixLieHP_proved (hG : GriessAllModelsStatement) : KFactBlockSi
     have := Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left k hZ3) h3 h2
     exact orderOf_eq_one_iff.mp this
   have hab := isElemAbelian_of_map ρ hinj hel
-  have := isElemAbelian_map Lb.subtype hab
+  have := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map Lb.subtype hab
   rwa [Subgroup.map_subgroupOf_eq_of_le hTL] at this
 
 theorem kFactBlockSixLie_of_noSwap (hG : GriessAllModelsStatement)

@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PerfectEight
 import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.Core
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_kgPieces_twoCentralElt {F : Type} [Field F] [Finite F] [CharP F 2
   set T' : Subgroup G := T.map ψ with hT'def
   obtain ⟨hC, hSQ, hTQ, hST⟩ := RCSTSp.centralizer_a2_facts (F := F) (n := m)
   have hC₀ : C₀ = Q ⊔ (S' ⊔ T') := by
-    rw [hC₀def, RCSTSp.range_inf_centralizer_of_injective hψ x₀, hx₀, hC,
+    rw [hC₀def, ggRCQL_range_inf_centralizer hψ x₀, hx₀, hC,
       Subgroup.map_sup, Subgroup.map_sup, hQdef, hS'def, hT'def]
   have hpQ : pCoreOf 2 C₀ = Q := by
     rw [hC₀def, pCoreOf_range_inf_centralizer hψ x₀, hx₀,
@@ -73,13 +74,13 @@ theorem exists_kgPieces_twoCentralElt {F : Type} [Field F] [Finite F] [CharP F 2
     rw [← map_mul, ← map_mul, h]
   have hT'S' : T' ≤ Subgroup.centralizer (S' : Set G) :=
     Subgroup.le_centralizer_iff.mp hS'T'
-  rcases LayerCores.card_eq_two_or_four_le (D := F) with hcard | hcard
+  rcases spFlag_card_eq_two_or_four_le (K := F) with hcard | hcard
   ·
     rcases Nat.lt_or_ge m 2 with hm1 | hm2
     ·
       obtain rfl : m = 1 := by omega
       have hpcore : CFSG.Quasithin.perfectCore C₀ = Q ⊔ ⁅T', T'⁆ := by
-        rw [hC₀def, RCSTSp.range_inf_centralizer_of_injective hψ x₀, hx₀,
+        rw [hC₀def, ggRCQL_range_inf_centralizer hψ x₀, hx₀,
           ← CFSG.Quasithin.map_perfectCore,
           perfectCore_centralizer_twoCentralElt_one_two hcard (Or.inl rfl),
           Subgroup.map_sup, ← Subgroup.map_commutator, hQdef]
@@ -114,7 +115,7 @@ theorem exists_kgPieces_twoCentralElt {F : Type} [Field F] [Finite F] [CharP F 2
         exact hJ
     ·
       have hpcore : CFSG.Quasithin.perfectCore C₀ = Q ⊔ T' := by
-        rw [hC₀def, RCSTSp.range_inf_centralizer_of_injective hψ x₀, hx₀,
+        rw [hC₀def, ggRCQL_range_inf_centralizer hψ x₀, hx₀,
           ← CFSG.Quasithin.map_perfectCore,
           perfectCore_centralizer_twoCentralElt_two hcard hm2 (Or.inl rfl),
           Subgroup.map_sup, hQdef, hT'def]

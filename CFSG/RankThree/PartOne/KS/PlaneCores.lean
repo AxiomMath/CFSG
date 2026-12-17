@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KS.PlaneOddGeneric
 public import CFSG.RankThree.PartOne.S9.Vanishing.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -83,7 +85,7 @@ theorem planeLocalCoreOdd_of_cores {T : Type} [Group T] [Finite T] {p : ℕ} (hp
       Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hn)
     have h3 : (MulAut.conj g : MulAut T) * n * (MulAut.conj g)⁻¹ * n⁻¹ =
         MulAut.conj (g * n g⁻¹) := by
-      have := conj_aut_apply_eq n g⁻¹
+      have := conj_apply_eq n g⁻¹
       rw [map_mul, this, map_inv]
       group
     have h4 : g * n g⁻¹ ∈ N0 := by

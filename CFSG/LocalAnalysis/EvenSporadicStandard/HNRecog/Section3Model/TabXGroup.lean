@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Sha
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Elem2Rec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.SylowCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup.EqBotOfNormalIsPGroupSymFive
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -14,21 +17,8 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNReco
 
 variable {G : Type} [Group G]
 
-theorem pCoreOf_two_le (L : Subgroup G) : CFSG.Open.pCoreOf 2 L ≤ L :=
-  Subgroup.map_subtype_le _
-
 theorem isPGroup_pCoreOf_two (L : Subgroup G) : IsPGroup 2 (CFSG.Open.pCoreOf 2 L) :=
   (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).map L.subtype
-
-theorem le_pCoreOf_two_of_normalized {L Q : Subgroup G} (hQL : Q ≤ L)
-    (hQn : ∀ l ∈ L, ∀ q ∈ Q, l * q * l⁻¹ ∈ Q) (hQ : IsPGroup 2 Q) :
-    Q ≤ CFSG.Open.pCoreOf 2 L := by
-  have hPp : IsPGroup 2 (Q.subgroupOf L) := hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQL).symm
-  have hPnorm : (Q.subgroupOf L).Normal :=
-    (Subgroup.normal_subgroupOf_iff hQL).mpr fun h k hh hk => hQn k hk h hh
-  calc Q = (Q.subgroupOf L).map L.subtype := (Subgroup.map_subgroupOf_eq_of_le hQL).symm
-    _ ≤ (CFSG.pCore 2 ↥L).map L.subtype := Subgroup.map_mono (le_sSup ⟨hPnorm, hPp⟩)
-    _ = CFSG.Open.pCoreOf 2 L := rfl
 
 theorem conj_mem_pCoreOf_two {L : Subgroup G} {c : G}
     (hL : L.map (MulAut.conj c).toMonoidHom = L) {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 L) :
@@ -56,7 +46,7 @@ theorem map_conj_stab {X : Subgroup G} {k : G} (hk : k ∈ X) (c : G) :
     (X ⊓ Gx c).map (MulAut.conj k).toMonoidHom = X ⊓ Gx (k * c * k⁻¹) := by
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj k).injective,
     map_conj_eq_of_normalized hk (fun x hx u hu => X.mul_mem (X.mul_mem hx hu) (X.inv_mem hx)),
-    TwoHSData.map_centralizer_singleton (MulAut.conj k) c]
+    lmap_centralizer (MulAut.conj k) c]
   rfl
 
 theorem quotShape_prime [Finite G] {M N : Subgroup G} {p : ℕ} [Fact p.Prime] (hNM : N ≤ M)
@@ -188,11 +178,6 @@ theorem pCoreOf_eq_of_hom_sym5 [Finite G] {Y N : Subgroup G} (hNY : N ≤ Y)
     calc N = (N.subgroupOf Y).map Y.subtype := (Subgroup.map_subgroupOf_eq_of_le hNY).symm
       _ ≤ (CFSG.pCore 2 ↥Y).map Y.subtype := Subgroup.map_mono h1
 
-theorem pCoreOf_two_normalized (X : Subgroup G) {x r : G} (hx : x ∈ X)
-    (hr : r ∈ CFSG.Open.pCoreOf 2 X) : x * r * x⁻¹ ∈ CFSG.Open.pCoreOf 2 X :=
-  conj_mem_pCoreOf_two (map_conj_eq_of_normalized hx
-    fun _y hy _u hu => X.mul_mem (X.mul_mem hy hu) (X.inv_mem hy)) hr
-
 theorem derivedOf_le_of_quotShape {X D : Subgroup G} (hDX : D ≤ X)
     (h : QuotShape X D (Elem2 2)) : derivedOf X ≤ D := by
   obtain ⟨hn, ⟨e⟩⟩ := h
@@ -210,12 +195,6 @@ theorem derivedOf_le_of_quotShape {X D : Subgroup G} (hDX : D ≤ X)
     _ ≤ (D.subgroupOf X).map X.subtype := Subgroup.map_mono hcomm
     _ = D := Subgroup.map_subgroupOf_eq_of_le hDX
 
-theorem derivedOf_le_commutator (X : Subgroup G) : derivedOf X ≤ _root_.commutator G := by
-  have h : (_root_.commutator ↥X).map X.subtype ≤ _root_.commutator G := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  exact h
-
 theorem map_conj_centerOf {D X : Subgroup G} {k : G} (hk : k ∈ X)
     (hD : ∀ x ∈ X, ∀ d ∈ D, x * d * x⁻¹ ∈ D) :
     (centerOf D).map (MulAut.conj k).toMonoidHom = centerOf D := by
@@ -226,7 +205,7 @@ theorem map_conj_centerOf {D X : Subgroup G} {k : G} (hk : k ∈ X)
 
 private lemma factorization_30720_three : (30720 : ℕ).factorization 3 = 1 := by
   have h : (30720 : ℕ) = 3 * 10240 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

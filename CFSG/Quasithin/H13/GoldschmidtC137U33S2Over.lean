@@ -137,8 +137,8 @@ theorem gstar {g : Gam} (hP : g ∉ Ppt) (hL : g ∉ Pline) {H : Subgroup Gam} (
 theorem overgroup {P : Subgroup Gam} (hS : sSubG ≤ P) (hne : P ≠ ⊤) : P ≤ Ppt ∨ P ≤ Pline := by
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨g, hgP, hgn⟩ := IsConcreteLE.not_le_iff_exists.1 hcon.1
-  obtain ⟨h, hhP, hhn⟩ := IsConcreteLE.not_le_iff_exists.1 hcon.2
+  obtain ⟨g, hgP, hgn⟩ := not_le_iff_exists_mem_notMem.1 hcon.1
+  obtain ⟨h, hhP, hhn⟩ := not_le_iff_exists_mem_notMem.1 hcon.2
   by_cases hgl : g ∈ Pline
   · by_cases hhp : h ∈ Ppt
     ·

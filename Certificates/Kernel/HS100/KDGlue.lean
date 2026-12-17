@@ -22,6 +22,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Certificates.Kernel.LocalComp.ExcGlue
 
 public section
 
@@ -57,9 +59,6 @@ theorem hpS : ∀ j < hsS.length, permOK 100 7 (mask 7) (100 * 7) (HP.F j) (HPI 
   · exact kdPerm.1
   · exact kdPerm.2
 
-theorem kdId : imageList (1 : Equiv.Perm (Fin 100)) = (unpack 100 7 (pidn 100 7)).toList :=
-  CertificateChecks.KernelLC.ExcGlue.one_img (CFSG.KC.BfsPin.idK_of_szOK hw)
-
 theorem kdImg {wd : List Int} (h : lettersK 2 wd = true) :
     imageList (evalCodes hsS wd) = (unpack 100 7 (kdW wd)).toList :=
   CFSG.KS.SporSch.CodesImg.evalCodes_img hw hgS hpS kdId h
@@ -82,7 +81,7 @@ theorem kdLetters : lettersK 2 zW = true ∧ lettersK 2 m1W = true ∧ lettersK 
 
 theorem mul_img {g h : Equiv.Perm (Fin 100)} {G H : Nat} (hg : imageList g = (unpack 100 7 G).toList)
     (hh : imageList h = (unpack 100 7 H).toList) :
-    imageList (g * h) = (unpack 100 7 (kp G H)).toList := mulK_rep hw hg hh
+    imageList (g * h) = (unpack 100 7 (kp G H)).toList := SporSch.MOC.mulK_rep' hw hg hh
 
 theorem one_of {g : Equiv.Perm (Fin 100)} {G : Nat} (hg : imageList g = (unpack 100 7 G).toList)
     (h : Nat.beq G (pidn 100 7) = true) : g = 1 := by
@@ -154,13 +153,13 @@ theorem kd_bind : (pairTables hsA hsB).size = 2 ∧ (pairTables hsA⁻¹ hsB⁻�
       rw [Nat.eq_of_beq_eq_true g0]
       exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img imgHA
     · change toTable hsA⁻¹ = _
-      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (invK_rep imgHA i0)
+      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (SporSch.MOC.invK_rep' imgHA i0)
   · refine ⟨?_, ?_⟩
     · change toTable hsB = _
       rw [Nat.eq_of_beq_eq_true g1]
       exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img imgHB
     · change toTable hsB⁻¹ = _
-      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (invK_rep imgHB i1)
+      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (SporSch.MOC.invK_rep' imgHB i1)
 
 theorem kd_canon : ∀ l < 2, canonK 100 7 (mask 7) (100 * 7) (KD3.GP l) = true ∧
     canonK 100 7 (mask 7) (100 * 7) (KD3.GIP l) = true := by

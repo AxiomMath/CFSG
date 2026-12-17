@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152N2Fix
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -92,7 +93,7 @@ theorem zpowers_fixes_one [Finite V] (hcard : Nat.card V = 16) {z : MulAut V}
     · right; exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h5
   have hvbot : ∀ hbot : fixV (Subgroup.zpowers u) = ⊥, False := by
     intro hbot
-    have : v ∈ fixV (Subgroup.zpowers u) := mem_fixV_zpowers_iff.mpr huv
+    have : v ∈ fixV (Subgroup.zpowers u) := mem_fixV_zpowers_iff_apply.mpr huv
     rw [hbot, Subgroup.mem_bot] at this
     exact hv1 this
   rcases hp35 with rfl | rfl
@@ -249,7 +250,7 @@ theorem no_order_fifteen [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (hcard : Nat.ca
     have hW : ∀ g ∈ Subgroup.zpowers (z ^ (3 : ℤ)), ∀ v ∈ fixV (Subgroup.zpowers b),
         g v ∈ fixV (Subgroup.zpowers b) := by
       intro g hg v hv
-      rw [mem_fixV_zpowers_iff] at hv ⊢
+      rw [mem_fixV_zpowers_iff_apply] at hv ⊢
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
       have hck : b * (z ^ (3 : ℤ)) ^ m = (z ^ (3 : ℤ)) ^ m * b :=
         (Commute.zpow_right (show Commute b (z ^ (3 : ℤ)) from hcomm) m)
@@ -269,8 +270,8 @@ theorem no_order_fifteen [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (hcard : Nat.ca
       unfold Int.ModEq
       omega
     obtain ⟨v, hv, v', hv', hv1, hv'1, hne⟩ := exists_two_ne_one hV2 hfixb
-    have hbv : b v = v := mem_fixV_zpowers_iff.mp hv
-    have hbv' : b v' = v' := mem_fixV_zpowers_iff.mp hv'
+    have hbv : b v = v := mem_fixV_zpowers_iff_apply.mp hv
+    have hbv' : b v' = v' := mem_fixV_zpowers_iff_apply.mp hv'
     exact hne (fixed_unique_of_inverts hcard hz hinv hv1 hv'1 hbv hbv')
 
 end S152N2

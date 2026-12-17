@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7F0
 public import CFSG.ClassicalInvolution.AschTight.Sec71Basic
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Group
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_closure_triple {a b c : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    IsElemAbelian 2 (Subgroup.closure ({a, b, c} : Set G)) :=
-  CFSG.ClassicalInvolution.ConnectedA2.isElemAbelian_closure_triple ha hb hc hab hac hbc
 
 variable [Finite G]
 
@@ -60,14 +56,14 @@ theorem natCard_closure_triple_eight {z x y : G} (hz : z * z = 1) (hx : x * x = 
   have hinf : Subgroup.closure ({x, z} : Set G) ⊓ Subgroup.zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro e he
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hy2 he.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hy2 he.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
       apply hnot
       rw [← h1]
       exact he.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hy2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num
@@ -108,11 +104,11 @@ variable {z : G} {K₁ K₂ K₃ R₁ R₂ R₃ : Subgroup G} {u₁ u₂ u₃ : 
   (F : Frame3 Ω z K₁ K₂ K₃ R₁ R₂ R₃ u₁ u₂ u₃)
 include F
 
-theorem sq₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four F.hz₁ (F.syl₁.1 F.mem_u₁) F.ord₁
+theorem sq₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four F.hz₁ (F.syl₁.1 F.mem_u₁) F.ord₁
 
-theorem sq₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four F.hz₂ (F.syl₂.1 F.mem_u₂) F.ord₂
+theorem sq₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four F.hz₂ (F.syl₂.1 F.mem_u₂) F.ord₂
 
-theorem sq₃ : u₃ * u₃ = z := T7A.sq_eq_of_orderOf_four F.hz₃ (F.syl₃.1 F.mem_u₃) F.ord₃
+theorem sq₃ : u₃ * u₃ = z := Uniform.U4.mul_self_eq_of_orderOf_four F.hz₃ (F.syl₃.1 F.mem_u₃) F.ord₃
 
 theorem comm₁₂' : u₁ * u₂ = u₂ * u₁ := F.comm₁₂ u₁ F.mem_u₁ u₂ F.mem_u₂
 
@@ -192,16 +188,16 @@ variable [Finite G] (hΩ : HypOmegaGen Ω)
 include hΩ
 
 theorem u₁_not_mem₂ : u₁ ∉ K₂ := fun h =>
-  T7X.not_mem_inf_of_orderOf_four hΩ F.mem₁ F.mem₂ F.ne₁₂ F.ord₁ (F.syl₁.1 F.mem_u₁) h
+  A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ F.mem₁ F.mem₂ F.ne₁₂ F.ord₁ (F.syl₁.1 F.mem_u₁) h
 
 theorem u₁_not_mem₃ : u₁ ∉ K₃ := fun h =>
-  T7X.not_mem_inf_of_orderOf_four hΩ F.mem₁ F.mem₃ F.ne₁₃ F.ord₁ (F.syl₁.1 F.mem_u₁) h
+  A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ F.mem₁ F.mem₃ F.ne₁₃ F.ord₁ (F.syl₁.1 F.mem_u₁) h
 
 theorem u₂_not_mem₃ : u₂ ∉ K₃ := fun h =>
-  T7X.not_mem_inf_of_orderOf_four hΩ F.mem₂ F.mem₃ F.ne₂₃ F.ord₂ (F.syl₂.1 F.mem_u₂) h
+  A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ F.mem₂ F.mem₃ F.ne₂₃ F.ord₂ (F.syl₂.1 F.mem_u₂) h
 
 theorem u₃_not_mem₁ : u₃ ∉ K₁ := fun h =>
-  T7X.not_mem_inf_of_orderOf_four hΩ F.mem₁ F.mem₃ F.ne₁₃ F.ord₃ h (F.syl₃.1 F.mem_u₃)
+  A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ F.mem₁ F.mem₃ F.ne₁₃ F.ord₃ h (F.syl₃.1 F.mem_u₃)
 
 end NotMem
 
@@ -304,7 +300,7 @@ theorem y_not_mem_closure : u₂ * u₃ ∉ Subgroup.closure ({u₁ * u₂, z} :
 
 theorem isElemAbelian_B :
     IsElemAbelian 2 (Subgroup.closure ({z, u₁ * u₂, u₂ * u₃} : Set G)) :=
-  isElemAbelian_closure_triple F.z_sq F.x_sq F.y_sq F.z_comm_x F.z_comm_y F.x_comm_y
+  ConnectedA2.isElemAbelian_closure_triple F.z_sq F.x_sq F.y_sq F.z_comm_x F.z_comm_y F.x_comm_y
 
 theorem natCard_B : Nat.card ↥(Subgroup.closure ({z, u₁ * u₂, u₂ * u₃} : Set G)) = 8 :=
   natCard_closure_triple_eight F.z_sq F.x_sq F.y_sq F.z_ne_one (F.x_ne_one hΩ) (F.y_ne_one hΩ)
@@ -343,7 +339,7 @@ theorem mem_B_cases {c : G} (hc : c ∈ Subgroup.closure ({z, u₁ * u₂, u₂ 
     have : Commute w (u₂ * u₃) := Subgroup.mem_centralizer_singleton_iff.mp (hle hw)
     exact (this.zpow_right i).eq
   rw [hcl] at hc
-  obtain ⟨a, ha, b, hb, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm hc
+  obtain ⟨a, ha, b, hb, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm hc
   have hz1 : z ∈ R₁ := F.z_mem_R₁
   have hz2 : z ∈ R₂ := F.z_mem_R₂
   have hu1 : u₁ ∈ R₁ := F.mem_u₁
@@ -351,7 +347,7 @@ theorem mem_B_cases {c : G} (hc : c ∈ Subgroup.closure ({z, u₁ * u₂, u₂ 
   have hu3 : u₃ ∈ R₃ := F.mem_u₃
   rcases (Sec71.mem_closure_pair_iff F.x_sq F.z_sq F.z_comm_x.symm).mp ha with
     ha1 | ha1 | ha1 | ha1 <;>
-  rcases T7A.eq_one_or_eq_of_mem_zpowers hy2 hb with hb1 | hb1 <;> rw [ha1, hb1]
+  rcases eq_one_or_eq_of_mem_zpowers_two hy2 hb with hb1 | hb1 <;> rw [ha1, hb1]
   · left
     simp
   · right; right; right; left

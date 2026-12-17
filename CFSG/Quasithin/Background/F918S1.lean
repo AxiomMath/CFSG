@@ -268,7 +268,7 @@ theorem mem_of_stab_pair (hn : n = 4 ∨ n = 5) (hdir : IsIntDirect U₁ U₂ �
     (hg₁ : U₁.map g.toMonoidHom = U₁) (hg₂ : U₂.map g.toMonoidHom = U₂) : g ∈ L := by
   have hn1 : 1 ≤ n := by omega
   obtain ⟨l, hl, hinner⟩ := h1.exists_inner (Or.inl rfl) hn1 hgL hgL'
-    (mem_stabSub_iff_map_eq.2 hg₁) (stabSub_bot_le ⊤ (Subgroup.mem_top g))
+    (StabLat.mem_stabSub_iff_map.2 hg₁) (stabSub_bot_le ⊤ (Subgroup.mem_top g))
   set c : MulAut V := l⁻¹ * g with hc
   have hcomm : ∀ x ∈ L, c * x = x * c := by
     intro x hx

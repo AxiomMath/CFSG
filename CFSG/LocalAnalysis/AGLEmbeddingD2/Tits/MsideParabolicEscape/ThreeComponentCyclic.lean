@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.LayerOfNotCo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableNormalCyclic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Reduced
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.GNQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem isPSolvable_three_of_hasPrimeConstraint_of_cyclic {B : Type} [Group B] [
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨R, hRn, hR3, hCR⟩ := hc
   obtain ⟨W, hW3, hWR⟩ :=
-    CFSG.AGLEmbeddingD2.exists_isPGroup_map_mk_eq_of_isPGroup
+    exists_isPGroup_map_mk_eq
       (primeComplementCore (G := B) 3) hR3
   have : IsCyclic W := hcyc W hW3
   have hRcyc : IsCyclic R := by
@@ -41,14 +42,6 @@ theorem isPSolvable_three_of_hasPrimeConstraint_of_cyclic {B : Type} [Group B] [
     simpa [mul_assoc] using this.symm
   exact isPSolvable_of_normal_coprime_quotient_solvable (primeComplementCore (G := B) 3)
     (primeComplementCore_coprime 3) hsol
-
-theorem isPSolvable_three_of_coprime {K : Type} [Group K] [Finite K]
-    (h : Nat.Coprime 3 (Nat.card K)) : CFSG.HallHigman.IsPSolvable 3 K := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine isPSolvable_of_normal_coprime_quotient_solvable (⊤ : Subgroup K) ?_ ?_
-  · rwa [Subgroup.card_top]
-  · have : Subsingleton (K ⧸ (⊤ : Subgroup K)) := QuotientGroup.subsingleton_quotient_top
-    infer_instance
 
 theorem exists_three_component_of_cyclic {B : Type} [Group B] [Finite B]
     (hcyc : ∀ X : Subgroup B, IsPGroup 3 X → IsCyclic X)
@@ -83,7 +76,7 @@ theorem exists_three_component_of_cyclic {B : Type} [Group B] [Finite B]
         (pPrimeCore_three_quotient_eq_bot B) hK
     have h3K : 3 ∣ Nat.card K := by
       by_contra h
-      exact hnsK (isPSolvable_three_of_coprime ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h))
+      exact hnsK (LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h))
     have h3 : 3 ∣ Nat.card (J.map π) := by rw [hJmap]; exact h3K
     exact Nat.dvd_trans h3 (Subgroup.card_map_dvd π (H := J))
 

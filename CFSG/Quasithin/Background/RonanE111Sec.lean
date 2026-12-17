@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.RonanE111Wr
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,30 +29,21 @@ structure SecData (M XM YM : Subgroup G) (ℒ : Set (Subgroup G)) : Prop where
 variable [Finite G]
 
 omit [Finite G] in
-theorem sec_normalizer_of_conj_mem {L Y : Subgroup G} (hYn : ∀ l ∈ L, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y)
-    {a : G} (ha : a ∈ L) : a ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => hYn a ha y hy, fun hy => ?_⟩
-  have h := hYn a⁻¹ (L.inv_mem ha) _ hy
-  simpa [mul_assoc] using h
-
-omit [Finite G] in
 theorem sec_commutator_sup_le {L A Y : Subgroup G} (hAL : A ≤ L)
     (hYn : ∀ l ∈ L, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y) (hLA : L ≤ A ⊔ Y) :
     ⁅L, L⁆ ≤ ⁅A, A⁆ ⊔ Y := by
   have hAN : A ≤ Subgroup.normalizer (Y : Set G) := fun a ha =>
-    sec_normalizer_of_conj_mem hYn (hAL ha)
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hYn (hAL ha)
   refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
   have ha' : a ∈ Y ⊔ A := by rw [sup_comm]; exact hLA ha
   have hb' : b ∈ Y ⊔ A := by rw [sup_comm]; exact hLA hb
-  obtain ⟨y₁, hy₁, x₁, hx₁, rfl⟩ := E111R.exists_mul_of_mem_sup hAN ha'
-  obtain ⟨y₂, hy₂, x₂, hx₂, rfl⟩ := E111R.exists_mul_of_mem_sup hAN hb'
+  obtain ⟨y₁, hy₁, x₁, hx₁, rfl⟩ := SBd8.mem_sup_of_le_normalizer hAN ha'
+  obtain ⟨y₂, hy₂, x₂, hx₂, rfl⟩ := SBd8.mem_sup_of_le_normalizer hAN hb'
   obtain ⟨c, hc⟩ : ∃ c : G, c = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ := ⟨_, rfl⟩
   have hcA : c ∈ ⁅A, A⁆ := by
     rw [hc, ← commutatorElement_def]
     exact Subgroup.commutator_mem_commutator hx₁ hx₂
-  have hcL : c ∈ L := hAL (E111R.commutator_le_self A hcA)
+  have hcL : c ∈ L := hAL (sd_commutator_self_le A hcA)
   have hu₁ : x₁ * y₂ * x₁⁻¹ ∈ Y := hYn x₁ (hAL hx₁) y₂ hy₂
   have hu₂ : x₂ * y₁⁻¹ * x₂⁻¹ ∈ Y := hYn x₂ (hAL hx₂) y₁⁻¹ (Y.inv_mem hy₁)
   have hu₃ : c * (x₂ * y₁⁻¹ * x₂⁻¹) * c⁻¹ ∈ Y := hYn c hcL _ hu₂
@@ -67,9 +63,9 @@ theorem sec_conj_mem_sup {L C Y : Subgroup G} (hCL : C ≤ L)
     (hYn : ∀ l ∈ L, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y) (hCn : ∀ l ∈ L, ∀ c ∈ C, l * c * l⁻¹ ∈ C)
     {l : G} (hl : l ∈ L) {x : G} (hx : x ∈ C ⊔ Y) : l * x * l⁻¹ ∈ C ⊔ Y := by
   have hCN : C ≤ Subgroup.normalizer (Y : Set G) := fun c hc =>
-    sec_normalizer_of_conj_mem hYn (hCL hc)
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hYn (hCL hc)
   rw [sup_comm] at hx
-  obtain ⟨y, hy, c, hc, rfl⟩ := E111R.exists_mul_of_mem_sup hCN hx
+  obtain ⟨y, hy, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hCN hx
   have e : l * (y * c) * l⁻¹ = (l * y * l⁻¹) * (l * c * l⁻¹) := by group
   rw [e, sup_comm]
   exact Subgroup.mul_mem_sup (hYn l hl y hy) (hCn l hl c hc)
@@ -79,7 +75,7 @@ theorem sec_le_commutator_sup {L Y : Subgroup G} (hYL : Y ≤ L)
     (hYn : ∀ l ∈ L, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y)
     (hsimple : ∀ N : Subgroup G, Y ≤ N → N ≤ L → (N.subgroupOf L).Normal → N = Y ∨ N = L)
     (hnab : ¬ ⁅L, L⁆ ≤ Y) : L ≤ ⁅L, L⁆ ⊔ Y := by
-  have hCL : ⁅L, L⁆ ≤ L := E111R.commutator_le_self L
+  have hCL : ⁅L, L⁆ ≤ L := sd_commutator_self_le L
   have hCn : ∀ l ∈ L, ∀ c ∈ ⁅L, L⁆, l * c * l⁻¹ ∈ ⁅L, L⁆ := by
     intro l hl c hc
     have hc' : c ∈ derivedSeriesOf L 1 := hc
@@ -115,28 +111,6 @@ theorem key_le_perfectCore_sup {M XM YM : Subgroup G} {ℒ : Set (Subgroup G)}
   rwa [← hn n le_rfl] at h
 
 omit [Finite G] in
-theorem sec_conjSub_sup (e : G) (A B : Subgroup G) :
-    A1b.conjSub e (A ⊔ B) = A1b.conjSub e A ⊔ A1b.conjSub e B := by
-  unfold A1b.conjSub
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
-theorem sec_conjSub_iSup {ι : Sort*} (e : G) (F : ι → Subgroup G) :
-    A1b.conjSub e (⨆ i, F i) = ⨆ i, A1b.conjSub e (F i) := by
-  unfold A1b.conjSub
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
-theorem sec_le_normalizer_of_conj {A H : Subgroup G}
-    (hA : ∀ a ∈ A, ∀ h ∈ H, a * h * a⁻¹ ∈ H) : A ≤ Subgroup.normalizer (H : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hA a ha x hx, fun hx => ?_⟩
-  have h := hA a⁻¹ (A.inv_mem ha) _ hx
-  simpa [mul_assoc] using h
-
-omit [Finite G] in
 theorem sec_conj_mem_of_normal_subgroupOf {N S : Subgroup G} (hN : (N.subgroupOf S).Normal)
     {s : G} (hs : s ∈ S) {n : G} (hn : n ∈ N) (hnS : n ∈ S) : s * n * s⁻¹ ∈ N := by
   have h := hN.conj_mem ⟨n, hnS⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨s, hs⟩
@@ -168,18 +142,18 @@ theorem sec_simple_sup {L P D YM Y S N : Subgroup G}
   subst hS'
   have hYD : Y ≤ D := by rw [hY]; exact inf_le_left
   have hPY : P ≤ Subgroup.normalizer (Y : Set G) := by
-    refine sec_le_normalizer_of_conj fun p hp y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun p hp y hy => ?_
     rw [hY] at hy ⊢
     rw [Subgroup.mem_inf] at hy ⊢
     exact ⟨D.mul_mem (D.mul_mem (hPD hp) hy.1) (D.inv_mem (hPD hp)), hYn p (hPL hp) y hy.2⟩
   obtain ⟨W, hW⟩ : ∃ W : Subgroup G, W = (N ⊓ P) ⊔ YM := ⟨_, rfl⟩
   have hNP_YM : N ⊓ P ≤ Subgroup.normalizer (YM : Set G) := fun n hn =>
-    sec_normalizer_of_conj_mem hYn (hPL (Subgroup.mem_inf.mp hn).2)
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hYn (hPL (Subgroup.mem_inf.mp hn).2)
   have hWP : ∀ p ∈ P, ∀ w ∈ W, p * w * p⁻¹ ∈ W := by
     intro p hp w hw
     rw [hW] at hw ⊢
     rw [sup_comm] at hw
-    obtain ⟨y, hy, n, hn, rfl⟩ := E111R.exists_mul_of_mem_sup hNP_YM hw
+    obtain ⟨y, hy, n, hn, rfl⟩ := SBd8.mem_sup_of_le_normalizer hNP_YM hw
     have hn' := Subgroup.mem_inf.mp hn
     have e : p * (y * n) * p⁻¹ = (p * y * p⁻¹) * (p * n * p⁻¹) := by group
     rw [e, sup_comm]
@@ -192,7 +166,7 @@ theorem sec_simple_sup {L P D YM Y S N : Subgroup G}
     intro y hy w hw
     rw [hW] at hw ⊢
     rw [sup_comm] at hw
-    obtain ⟨y', hy', n, hn, rfl⟩ := E111R.exists_mul_of_mem_sup hNP_YM hw
+    obtain ⟨y', hy', n, hn, rfl⟩ := SBd8.mem_sup_of_le_normalizer hNP_YM hw
     have hn' := Subgroup.mem_inf.mp hn
     have hnL : n⁻¹ ∈ L := L.inv_mem (hPL hn'.2)
     have hz : (n⁻¹ * y * n⁻¹⁻¹) * y⁻¹ ∈ YM := YM.mul_mem (hYn n⁻¹ hnL y hy) (YM.inv_mem hy)
@@ -204,13 +178,13 @@ theorem sec_simple_sup {L P D YM Y S N : Subgroup G}
   have hYW : YM ≤ W := by rw [hW]; exact le_sup_right
   have hWL : W ≤ L := by rw [hW]; exact sup_le (inf_le_right.trans hPL) hYL
   have hLW : L ≤ Subgroup.normalizer (W : Set G) :=
-    hLkey.trans (sup_le (sec_le_normalizer_of_conj hWP) (sec_le_normalizer_of_conj hWY))
+    hLkey.trans (sup_le (CFSG.le_normalizer_of_conj hWP) (CFSG.le_normalizer_of_conj hWY))
   have hWnorm : (W.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWL).mpr hLW
   rcases hsimpleL W hYW hWL hWnorm with hW1 | hW2
   · left
     refine le_antisymm (fun x hx => ?_) hYN
-    obtain ⟨y, hy, p, hp, rfl⟩ := E111R.exists_mul_of_mem_sup hPY
+    obtain ⟨y, hy, p, hp, rfl⟩ := SBd8.mem_sup_of_le_normalizer hPY
       (by rw [sup_comm]; exact hNS hx)
     have hpN : p ∈ N := by
       have := N.mul_mem (N.inv_mem (hYN hy)) hx
@@ -229,7 +203,7 @@ theorem sec_simple_sup {L P D YM Y S N : Subgroup G}
     intro p hp
     have hpW : p ∈ W := by rw [hW2]; exact hPL hp
     rw [hW, sup_comm] at hpW
-    obtain ⟨y, hy, n, hn, rfl⟩ := E111R.exists_mul_of_mem_sup hNP_YM hpW
+    obtain ⟨y, hy, n, hn, rfl⟩ := SBd8.mem_sup_of_le_normalizer hNP_YM hpW
     have hn' := Subgroup.mem_inf.mp hn
     have hyP : y ∈ P := by
       have := P.mul_mem hp (P.inv_mem hn'.2)
@@ -264,7 +238,7 @@ theorem jdata_of_section {T M XM YM E J : Subgroup G} {ℒ : Set (Subgroup G)}
   have hLeKey : ∀ e ∈ E, A1b.conjSub e L₁ ≤ A1b.conjSub e D₁ ⊔ YM := by
     intro e he
     have h := A1b.conjSub_mono e hkey
-    rw [sec_conjSub_sup, hYe e he] at h
+    rw [wr_conjSub_sup, hYe e he] at h
     exact h
   obtain ⟨D, hD⟩ : ∃ D : Subgroup G, D = ⨆ e : E, A1b.conjSub (e : G) D₁ := ⟨_, rfl⟩
   have hDgen : ∀ e ∈ E, A1b.conjSub e D₁ ≤ D := by
@@ -280,7 +254,7 @@ theorem jdata_of_section {T M XM YM E J : Subgroup G} {ℒ : Set (Subgroup G)}
     exact (A1b.conjSub_mono _ hD₁L).trans (hLeXM _ e.2)
   have hDJ : D ≤ J := hDXM.trans hXJ
   have hDperf : ⁅D, D⁆ = D := by
-    refine le_antisymm (E111R.commutator_le_self D) ?_
+    refine le_antisymm (sd_commutator_self_le D) ?_
     calc D = ⨆ e : E, A1b.conjSub (e : G) D₁ := hD
       _ ≤ ⁅D, D⁆ := by
         refine iSup_le fun e => ?_
@@ -305,7 +279,7 @@ theorem jdata_of_section {T M XM YM E J : Subgroup G} {ℒ : Set (Subgroup G)}
   have hDle : ∀ e ∈ E, A1b.conjSub e D ≤ D := by
     intro e he
     have h : A1b.conjSub e D = ⨆ i : E, A1b.conjSub e (A1b.conjSub (i : G) D₁) := by
-      rw [hD, sec_conjSub_iSup]
+      rw [hD, E111R.conjSub_iSup]
     rw [h]
     refine iSup_le fun i => ?_
     rw [← A1b.conjSub_mul]
@@ -345,7 +319,7 @@ theorem jdata_of_section {T M XM YM E J : Subgroup G} {ℒ : Set (Subgroup G)}
     ⟨(fun e : G => A1b.conjSub e (D₁ ⊔ Y)) '' (E : Set G), fun S => Iff.rfl⟩
   have hD₁Y : D₁ ⊔ Y ∈ 𝒟 := (h𝒟 _).mpr ⟨1, E.one_mem, A1b.conjSub_one _⟩
   have hSdef : ∀ e ∈ E, A1b.conjSub e (D₁ ⊔ Y) = A1b.conjSub e D₁ ⊔ Y := fun e he => by
-    rw [sec_conjSub_sup, hYE e he]
+    rw [wr_conjSub_sup, hYE e he]
   have hSmem : ∀ e ∈ E, A1b.conjSub e (D₁ ⊔ Y) ∈ 𝒟 := fun e he => (h𝒟 _).mpr ⟨e, he, rfl⟩
   have hSD : ∀ e ∈ E, A1b.conjSub e (D₁ ⊔ Y) ≤ D := fun e he =>
     (A1b.conjSub_mono e (sup_le hD₁D hYD)).trans (le_of_eq (hDE e he))
@@ -373,7 +347,7 @@ theorem jdata_of_section {T M XM YM E J : Subgroup G} {ℒ : Set (Subgroup G)}
       have hP : A1b.conjSub e D₁ ≤ YM := h2.trans hYYM
       have hL : A1b.conjSub e L₁ ≤ YM := (hLeKey e he).trans (sup_le hP le_rfl)
       exact hS.SM.nonab _ (hLe e he)
-        ((Subgroup.commutator_mono hL hL).trans (E111R.commutator_le_self YM))
+        ((Subgroup.commutator_mono hL hL).trans (sd_commutator_self_le YM))
     · intro S hS1 S' hS2 hne
       obtain ⟨e, he, rfl⟩ := (h𝒟 _).mp hS1
       obtain ⟨e', he', rfl⟩ := (h𝒟 _).mp hS2
@@ -420,7 +394,7 @@ theorem jdata_of_section {T M XM YM E J : Subgroup G} {ℒ : Set (Subgroup G)}
   rw [← hmL]
   have hYm : A1b.conjSub m YM = YM := E111R.conjSub_eq_of_mem_normalizer (hS.M_Y hm)
   have h := A1b.conjSub_mono m hkey
-  rw [sec_conjSub_sup, hYm] at h
+  rw [wr_conjSub_sup, hYm] at h
   exact h
 
 end CFSG.Quasithin.RonanE111

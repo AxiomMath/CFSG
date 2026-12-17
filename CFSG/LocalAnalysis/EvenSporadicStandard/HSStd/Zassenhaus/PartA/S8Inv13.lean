@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8I
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Catalog
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Inv11
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -72,7 +76,7 @@ theorem inv_A_props :
     let eM : ↥M ⧸ center ↥M ≃* ↥a.M₁ ⧸ center ↥a.M₁ :=
       QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
     obtain ⟨f, hf, hkerf⟩ := a.M₁_cover
-    have hcA : center (alternatingGroup (Fin 6)) = ⊥ := center_eq_bot_of_simple s8_A6_simple s8_A6_nonab
+    have hcA : center (alternatingGroup (Fin 6)) = ⊥ := sd_center_eq_bot_of_simple isSimpleGroup_alt6 LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     have hkerf' : f.ker = center ↥a.M₁ := by
       refine le_antisymm hkerf (fun z hz => ?_)
       rw [MonoidHom.mem_ker]

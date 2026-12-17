@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526A
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526P0b
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -133,7 +134,7 @@ theorem exists_fixed_point_mul_aux_not_centralizes {L N : Subgroup X} (hL : IsC2
       Subgroup.inf_relIndex_right _ _
     rw [h2]
     exact hN.2.2.2
-  rcases liftOf_central_ext_aux1 hQ hKbn with hcen | htop
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hQ hKbn with hcen | htop
   · have hz : ψ ⟨a, ha⟩ ∈ Kb :=
       Subgroup.mem_map_of_mem ψ (show (⟨a, ha⟩ : ↥L) ∈ K₀.subgroupOf L from haK)
     have ha1 : a ^ 3 = 1 := by
@@ -165,12 +166,12 @@ theorem exists_fixed_point_mul_aux_fix {Y : Type} [Group Y] [Finite Y] (hY : Nat
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp : (MulAut.toPerm Y σ) ^ 3 ^ 1 = 1 := by
     rw [pow_one, ← map_pow, hσ, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hp
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hp
   by_contra hne
   push Not at hne
-  have hsub : (MulAut.toPerm Y σ).supportᶜ ⊆ {1} := by
+  have hsub : (MulAut.toPerm Y σ).supportFinsetᶜ ⊆ {1} := by
     intro y hy
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hy
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hy
     by_contra h1
     exact hne y (by simpa using h1) hy
   have hcard := Finset.card_le_card hsub
@@ -478,7 +479,7 @@ theorem exists_fixed_point_mul {T : Subgroup X} (hX : GNSetting X T) {Ls : Subgr
     ·
       intro g
       have hg : (g : X) ∈ N₁ ⊔ N₂ := hsup ▸ g.2
-      obtain ⟨y, hy, z, hz, hyz⟩ := IsNatSum.card_centralizer_dvd_six_aux_mem_sup
+      obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup'
         (fun a ha b hb => hUc a (hN₁U ha) b (hN₂U hb)) hg
       refine ⟨⟨y, hy⟩, f.symm ⟨z, hz⟩, Subtype.ext ?_⟩
       show (g : X) = y * (f (f.symm ⟨z, hz⟩) : X)

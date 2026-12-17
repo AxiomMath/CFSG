@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
 import CFSG.Adapters.TauCetiExceptional.EvenAll
 import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSylow
 import CFSG.RankThree.PartTwo.Sec16.KS16ProofGTwo
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -114,7 +118,7 @@ theorem not_hasType424_of_simple (N : Subgroup Γ) [IsSimpleGroup N]
     have hxb1 : xb ≠ 1 := by
       intro h1
       rw [hxb, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1)
+      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
         (Subtype.ext (by simpa using hx3))
       exact hx1 (congrArg Subtype.val h2)
     have hxb3 : xb ^ 3 = 1 := by
@@ -156,7 +160,7 @@ theorem not_hasType424_of_simple (N : Subgroup Γ) [IsSimpleGroup N]
       intro h1
       apply hyx
       rw [hyb, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1)
+      have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
         (Subtype.ext (by simpa using hy3))
       have h3 : y = 1 := congrArg Subtype.val h2
       rw [h3]
@@ -326,14 +330,6 @@ theorem g2_exists_e9 (k : Type) [Field k] :
     rw [hM] at h2 hl
     rw [h2, Matrix.SpecialLinearGroup.coe_mul, hl, Matrix.smul_mul, Matrix.one_mul]
 
-theorem isSimpleGroup_g2
-    {k : Type} [Field k] [Finite k] (hk : 3 ≤ Nat.card k) :
-    IsSimpleGroup (adjointGroup .G2 k) :=
-  CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv
-    (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card k hk)
-    (QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot.symm))
-
 end E9
 
 section FieldFixed
@@ -398,7 +394,7 @@ theorem not_hasType424_fixSub
     (hk : 3 ≤ Nat.card (fixSubfield σ)) :
     ¬ HasType424 (Item426.fixSub (KFacts.g2FieldHom K σ)) := by
   have : Finite (ModGL Tag.G2 K) := finite_modGL
-  have : IsSimpleGroup (adjointGroup Tag.G2 (fixSubfield σ)) := isSimpleGroup_g2 hk
+  have : IsSimpleGroup (adjointGroup Tag.G2 (fixSubfield σ)) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk
   have : IsSimpleGroup (fixN σ) := MulEquiv.isSimpleGroup (fixNEquiv σ)
   obtain ⟨u, v, hu1, hu3, hv3, huv, hvu⟩ := g2_exists_e9 (fixSubfield σ)
   set x := (fixNEquiv σ).symm u with hx
@@ -488,7 +484,7 @@ theorem not_hasType424_conj_field_three {K : Type} [Field K] [Finite K] [CharP K
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set Φ := KFacts.g2FieldHom K σ with hΦ
   have hN : g * Φ g * Φ (Φ g) = 1 := by
-    rw [KFacts.conj_mul_pow_three, ← map_pow, hσ3, map_one, mul_one] at hα3
+    rw [conj_mul_pow_three, ← map_pow, hσ3, map_one, mul_one] at hα3
     have hz : g * Φ g * Φ (Φ g) ∈ Subgroup.center (adjointGroup Tag.G2 K) := by
       rw [Subgroup.mem_center_iff]
       intro y
@@ -520,7 +516,7 @@ theorem not_hasType424_outer_g2_three {K : Type} [Field K] [Finite K] [CharP K 3
   have hgk' : α = MulAut.conj g * φ ^ (k : ℕ) := hgk
   have h3k : 2 * f ∣ 3 * (k : ℕ) := by
     have h1 : (MulAut.conj g * φ ^ (k : ℕ)) ^ 3 = 1 := hgk' ▸ hα3
-    rw [KFacts.conj_mul_pow_three, ← pow_mul] at h1
+    rw [conj_mul_pow_three, ← pow_mul] at h1
     refine hdvd _ (g * (φ ^ (k : ℕ)) g * (φ ^ (k : ℕ)) ((φ ^ (k : ℕ)) g))⁻¹ ?_
     rw [map_inv, mul_comm 3]
     exact eq_inv_of_mul_eq_one_right h1
@@ -550,7 +546,7 @@ theorem not_hasType424_outer_g2_three {K : Type} [Field K] [Finite K] [CharP K 3
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_three hf hK
   set σ := fr ^ m with hσdef
-  have hσ : ∀ c, σ c = c ^ 3 ^ m := ringAut_pow_apply_of_frobenius hfr m
+  have hσ : ∀ c, σ c = c ^ 3 ^ m := pow_apply_eq_pow_of_frobenius hfr m
   have hσ3 : σ ^ 3 = 1 := by
     rw [hσdef, ← pow_mul, mul_comm, ← hfm, ← hfro, pow_orderOf_eq_one]
   have hΦ : φ ^ (2 * m) = KFacts.g2FieldHom K σ :=
@@ -569,7 +565,7 @@ theorem not_hasType424_outer_g2_three {K : Type} [Field K] [Finite K] [CharP K 3
     have hinv : α⁻¹ = MulAut.conj (Φ g⁻¹) * Φ := by
       have hΦ2 : (Φ ^ 2)⁻¹ = Φ := by
         rw [inv_eq_iff_mul_eq_one, ← pow_succ, hΦ3]
-      rw [hα, mul_inv_rev, hΦ2, ← KFacts.mul_mulAutConj_mul_inv, map_inv, inv_mul_cancel_right]
+      rw [hα, mul_inv_rev, hΦ2, ← Fischer.mul_conj_mul_inv, map_inv, inv_mul_cancel_right]
     have hinv3 : (MulAut.conj (Φ g⁻¹) * Φ) ^ 3 = 1 := by
       rw [← hinv, inv_pow, hα3, inv_one]
     have hfix : Item426.fixSub α = Item426.fixSub α⁻¹ := by

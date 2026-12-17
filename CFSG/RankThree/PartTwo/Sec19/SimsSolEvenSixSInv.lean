@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ theorem eq_zero_or_eq_of_fix {i j : Fin 6} (hij : i ≠ j) {v : permBar 6}
       · rfl
       · exact hyij.symm
     · exact hyJ m (Finset.mem_compl.2 hm)
-  rcases zmod_two_cases' (y i) with h1 | h1 <;> rcases zmod_two_cases' (y a) with h2 | h2
+  rcases zmod2_cases (y i) with h1 | h1 <;> rcases zmod2_cases (y a) with h2 | h2
   · left
     show (y : permBar 6) = ((0 : Fin 6 → ZMod 2) : permBar 6)
     refine bar_mk_eq_iff.2 (Or.inl fun m => ?_)
@@ -159,7 +160,7 @@ theorem conj_eq_of_mem_Q (D : C.PiData) (hR : Nat.card ↥(Rc X) ≤ 2)
     rw [C.S.R_eq_inf] at h'
     exact h'.1
   have hl : barLen (Multiplicative.toAdd (D.piQ ⟨r, hrQ⟩)) ≠ 2 := by
-    rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hrQ hrR, toAdd_one, H2.barLen_zero]
+    rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hrQ hrR, toAdd_one, CFSG.RankThree.PartTwo.Sec19.SolEven.H4b.barLen_zero']
     norm_num
   exact C.R_central hR g (D.mem_M_of_conj_len_ne_two hR hsurj hrQ hr1 hl hg) r hrR
 
@@ -210,7 +211,7 @@ theorem exists_r (D : C.PiData) (hR2 : Nat.card ↥(Rc X) = 2) (hsurj : Function
   have hrP : r ∈ CFSG.Open.pCoreOf 2 (CGOf x) := H4b.twoConstrained_P C hx hx1
     (Subgroup.mem_inf.2 ⟨hQK hrQ, Subgroup.mem_centralizer_iff.2 hrc⟩)
   have hlr : barLen (Multiplicative.toAdd (D.piQ ⟨r, hrQ⟩)) ≠ 2 := by
-    rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hrQ hr, toAdd_one, H2.barLen_zero]
+    rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hrQ hr, toAdd_one, CFSG.RankThree.PartTwo.Sec19.SolEven.H4b.barLen_zero']
     norm_num
   obtain ⟨k, hkK, hkQ⟩ : ∃ k ∈ CGOf x, k * r * k⁻¹ ∉ CFSG.Open.pCoreOf 2 M := by
     by_contra hcon
@@ -321,7 +322,7 @@ theorem sixInv_exists :
       intro hmem
       rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hwc hmem, toAdd_one] at hπw
       have h3 := congrArg barLen hπw
-      rw [H2.barLen_zero, SixS.barLen_barInd_pair hij] at h3
+      rw [CFSG.RankThree.PartTwo.Sec19.SolEven.H4b.barLen_zero', SixS.barLen_barInd_pair hij] at h3
       omega
     refine ⟨w, w.2, ?_⟩
     rcases hcases w w.2 with h1 | h1 | h1

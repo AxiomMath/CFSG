@@ -39,7 +39,7 @@ theorem mem_of_centralizer_of_sq_mem {Y : Type} [Group Y] [Finite Y]
     rw [coe_mul, coe_mul, coe_inv, hNc x hx g g.2, mul_inv_cancel_right]
     exact hx⟩
   let π : ↥M →* ↥M ⧸ N.subgroupOf M := QuotientGroup.mk' _
-  let cM : ↥M := ⟨c, mem_sup_right (mem_zpowers c)⟩
+  let cM : ↥M := ⟨c, Subgroup.mem_sup_right (mem_zpowers c)⟩
   let K : Subgroup (↥M ⧸ N.subgroupOf M) := (L.subgroupOf M).map π
   let ψ : ↥L →* ↥K := (π.comp (inclusion (le_sup_left : L ≤ M))).codRestrict K fun l =>
     ⟨inclusion le_sup_left l, (mem_subgroupOf).mpr l.2, rfl⟩

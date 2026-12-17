@@ -31,6 +31,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item84PairProofTheta419Assembly
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofAssembly
 public import CFSG.RankThree.PartTwo.Sec8.Item87Res2Proof418
 import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,20 +58,8 @@ theorem center_statedProj_sp4 {F : Type} [Field F] [Finite F] [CharP F 2]
       apply projSpEquiv.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
       exact (hz (projSpEquiv y)).symm
-  rw [KFacts.center_statedSp_eq_bot, Subgroup.mem_bot] at hc'
+  rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2, Subgroup.mem_bot] at hc'
   rw [← MulEquiv.apply_symm_apply projSpEquiv z, hc', map_one]
-
-theorem center_trivial_of_mulEquiv {Q M : Type*} [Group Q] [Group M] (e : Q ≃* M)
-    (h : ∀ z : M, (∀ y, z * y = y * z) → z = 1) (z : Q) (hz : ∀ y, z * y = y * z) : z = 1 := by
-  have : e z = 1 := h (e z) fun y => by
-    obtain ⟨y, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz y]
-  exact e.injective (this.trans (map_one e).symm)
-
-theorem center_trivial_of_eq_bot {Q : Type*} [Group Q] (h : Subgroup.center Q = ⊥) (z : Q)
-    (hz : ∀ y, z * y = y * z) : z = 1 := by
-  have : z ∈ Subgroup.center Q := Subgroup.mem_center_iff.mpr fun y => (hz y).symm
-  rwa [h, Subgroup.mem_bot] at this
 
 theorem card_projSp_two_gt {m : ℕ} (hm : 3 ≤ m) :
     35942400 < Nat.card (projSp 2 (GaloisField 2 m)) := by
@@ -143,7 +134,7 @@ theorem ybarOne_core (h45 : Sec4.Item4_5) (h83 : Item83) (h84 : Pair84A) (hF : K
       have hzb := congrArg (fun φ : MulAut (Y ⧸ aschbacherSolvableCore 3 Y) =>
         φ (QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨z, hz⟩)) h1
       simp only [MulAut.one_apply] at hzb
-      rw [barAut_mk hbN hz (conj_mem_of_mem_normalizer hbN hz)] at hzb
+      rw [barAut_mk hbN hz (conj_mem_of_mem_normalizer' hbN hz)] at hzb
       have hθ := (QuotientGroup.eq_iff_div_mem).mp hzb
       exact ⟨_, hθ, by simp [div_eq_mul_inv]⟩
     have hab : a ∈ Subgroup.zpowers w :=
@@ -248,7 +239,7 @@ theorem ybarOne_core (h45 : Sec4.Item4_5) (h83 : Item83) (h84 : Pair84A) (hF : K
         have hNY := hM1 _hS
         have h3 := card_le_three_mul_card_inSubgroup_perfectResidual_of_isoPGUThree hm2 hP
         have hle := Subgroup.card_le_of_le
-          (Item87Proof.residual_le (barCentralizer (Subgroup.zpowers w) Y))
+          (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (barCentralizer (Subgroup.zpowers w) Y))
         have hcard := CFSG.HardMathSupport.Lang.E27Lie.card_isoPGUThree (by omega) hP
         rw [← hNY, hcard] at h3
         rw [← hNY, hcard] at hle
@@ -264,7 +255,7 @@ theorem ybarOne_core (h45 : Sec4.Item4_5) (h83 : Item83) (h84 : Pair84A) (hF : K
       have : Group.IsPerfect (ReeTag.F4.reeGamma K k) :=
         ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hk1 hK'⟩
       have : IsSimpleGroup (ReeTag.F4.reeGamma K k) :=
-        CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hk1 hK'
+        StandardType.gff_isSimpleGroup_reeGamma hk1 hK'
       have hpC : Group.IsPerfect (barCentralizer (Subgroup.zpowers w) Y) :=
         Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
       have hsC : IsSimpleGroup (barCentralizer (Subgroup.zpowers w) Y) := φ.isSimpleGroup
@@ -327,7 +318,7 @@ theorem ybarOne_of (h45 : Sec4.Item4_5) (h83 : Item83) (h84 : Pair84A) (hF : KF8
     have hX : X ∈ thetaComponentsAt 3 b := h.pairRel.2.2.1
     have hXb : X ≤ Subgroup.centralizer ({b} : Set G) :=
       (PartOne.mem_thetaComponentsAt_iff.mp hX).1
-    have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+    have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hJY : sec8J X a ≤ Y := le_sup_right.trans hIJ
     have hJ : sec8J X a ≠ ⊥ := Item812Res6.sec8J_ne_bot_of_gTwoPartner kF87INontriv_holds h84 h
     exact ybarOne_core h45 h83 h84 hF h hY hIJ hx hxY hD (Or.inr rfl) hJY (hJX.trans hXb)
@@ -346,7 +337,7 @@ theorem ybarOne_of (h45 : Sec4.Item4_5) (h83 : Item83) (h84 : Pair84A) (hF : KF8
       simp only [sec8I, hU, ↓reduceIte]
     have hIL : sec8I L a ≤ L := by
       rw [hIdef]
-      exact (Item87Proof.residual_le _).trans inf_le_left
+      exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hIY : sec8I L a ≤ Y := le_sup_left.trans hIJ
     have hIp : Group.IsPerfect (sec8I L a) := by
       rw [hIdef]

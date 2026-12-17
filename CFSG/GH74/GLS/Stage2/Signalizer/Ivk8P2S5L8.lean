@@ -35,7 +35,7 @@ theorem le_normalizer_of_greatest {z : G} {M V X : Subgroup G} (hMz : M = centra
       exact this
     obtain ⟨b, hbN, hbU⟩ : ∃ b ∈ normalizer (U : Set ↥(Fm M)), b ∉ U := by
       have := (Group.normalizerCondition_of_isNilpotent (G := ↥(Fm M))) U hUtop
-      exact IsConcreteLE.exists_of_lt this
+      exact exists_mem_notMem_of_lt this
     have hbM : (b : G) ∈ M := Fm_le M b.2
     have hbX : (b : G) ∈ normalizer (X : Set G) := by
       refine hgood b hbM fun v hv => ?_

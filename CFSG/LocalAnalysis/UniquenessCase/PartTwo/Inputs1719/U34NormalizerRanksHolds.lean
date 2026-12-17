@@ -16,6 +16,8 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -394,10 +396,10 @@ theorem succ_le_pRank_natNorm_of_scalar (hK : Nat.card K = 16) {p k : ℕ} (hp :
       Subgroup.zpowers (matAut (Matrix.GeneralLinearGroup.scalar (Fin 3) ζ)) = ⊥ := by
     rw [eq_bot_iff, ← natScalImage_inf_natImage_statedSU hK]
     exact fun x hx => ⟨hCle hx.2, hAle hx.1⟩
-  refine le_pRank hp (sup_le (hAle.trans Subgroup.le_normalizer)
+  refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp (sup_le (hAle.trans Subgroup.le_normalizer)
     (hCle.trans (natImage_statedScalars_le_natNorm _)))
     (CFSG.Open.IsElemAbelian.sup_of_commute (hE.map _)
-      (CFSG.Open.isElemAbelian_zpowers (orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hCord))) hcomm)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hCord))) hcomm)
     ?_
   rw [CFSG.card_sup_eq_mul_of_commute _ _ hcomm hdisj, Nat.card_zpowers, hCord,
     Subgroup.card_map_of_injective (f := matHom.comp (StatedSU 3 4 K).subtype)
@@ -452,7 +454,7 @@ theorem two_le_pRank_three_natNorm (hK : Nat.card K = 16) :
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := StatedSU 3 4 K) 3
     (by rw [card_statedSU_three_four hK]; norm_num)
   exact succ_le_pRank_natNorm_of_scalar hK Nat.prime_three (E := Subgroup.zpowers x)
-    (CFSG.Open.isElemAbelian_zpowers (orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hx)))
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hx)))
     (by rw [Nat.card_zpowers, hx, pow_one]) hωord
 
 theorem three_le_pRank_two_natNorm [CharP K 2] (hK : Nat.card K = 16) :
@@ -624,7 +626,7 @@ theorem three_le_pRank_two_natNorm [CharP K 2] (hK : Nat.card K = 16) :
   let AB : Subgroup (MulAut (StdMod (Fin 3) K)) := Subgroup.closure ({A, B} : Set _)
   let CC : Subgroup (MulAut (StdMod (Fin 3) K)) := Subgroup.closure ({C} : Set _)
   have hABcard : Nat.card ↥AB = 4 := by
-    exact CFSG.GroupTheory.card_closure_pair_eq_four (by simpa [pow_two] using hA2)
+    exact w183k3_card_closure_pair (by simpa [pow_two] using hA2)
       (by simpa [pow_two] using hB2) hAB hA1 hB1 hABne
   have hCord : orderOf C = 2 := orderOf_eq_prime hC2 hC1
   have hCcard : Nat.card ↥CC = 2 := by
@@ -728,7 +730,7 @@ theorem three_le_pRank_two_natNorm [CharP K 2] (hK : Nat.card K = 16) :
       exact hCmem
   have hcard8 : Nat.card ↥(AB ⊔ CC) = 2 ^ 3 := by
     rw [hEcard]; norm_num
-  exact le_pRank Nat.prime_two hEle hEel hcard8
+  exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two hEle hEel hcard8
 
 theorem k_U34NormalizerRanks_holds : K_U34NormalizerRanks := by
   intro K _ _ hK
@@ -742,7 +744,7 @@ theorem k_U34NormalizerRanks_holds : K_U34NormalizerRanks := by
       ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
   have h13 : 1 ≤ CFSG.Open.pRank 13 (natNorm (StatedSU 3 4 K)) := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-    exact CFSG.one_le_pRank_of_dvd_card (by norm_num) (by rw [hN]; norm_num)
+    exact s15_Three_one_le_pRank_of_dvd (by norm_num) (by rw [hN]; norm_num)
   refine ⟨hN, ?_, ?_, ?_, ?_⟩ <;> rw [htop _ (by norm_num)]
   · refine le_antisymm ?_ (three_le_pRank_two_natNorm hK)
     have h := CFSG.Quasithin.H.SU3.pRank_le (K := K) (n := 2) (by norm_num)

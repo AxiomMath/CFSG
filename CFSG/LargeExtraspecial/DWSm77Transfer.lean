@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3Eight
 public import CFSG.RankThree.Literature.FSmithTransfer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

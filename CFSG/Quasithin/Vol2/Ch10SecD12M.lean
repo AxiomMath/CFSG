@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.Quasithin.H13.StatementsCh7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,22 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecD
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique CFSG.Quasithin.E3
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {X Y : Subgroup G} (hXY : X ≤ Subgroup.normalizer (Y : Set G))
-    {c : G} (hc : c ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, x * y = c := by
-  have hc' : c ∈ ((X ⊔ Y : Subgroup G) : Set G) := hc
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right X Y hXY] at hc'
-  obtain ⟨x, hx, y, hy, rfl⟩ := Set.mem_mul.mp hc'
-  exact ⟨x, hx, y, hy, rfl⟩
-
-omit [Finite G] in
-theorem le_normalizer_of_comm {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    X ≤ Subgroup.normalizer (Y : Set G) := by
-  refine le_trans (fun x hx => ?_) (Subgroup.centralizer_le_normalizer _)
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (h x hx y hy).symm
 
 theorem exists_c {W W' A : Subgroup G} {g' : G}
     (hV : IsElemAbelian 2 (conjSubgroup (fsuVM T L I) g'))
@@ -37,13 +24,13 @@ theorem exists_c {W W' A : Subgroup G} {g' : G}
   have hWV : W ≤ conjSubgroup (fsuVM T L I) g' := hVg ▸ le_sup_left
   have hW'V : W' ≤ conjSubgroup (fsuVM T L I) g' := hVg ▸ le_sup_right
   have hAW : A ≤ W := hA ▸ inf_le_left
-  have hV2 : IsPGroup 2 ↥(conjSubgroup (fsuVM T L I) g') := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 ↥(conjSubgroup (fsuVM T L I) g') := G92.isPGroup_two_of_elem hV
   have hAW'le : A ⊔ W' ≤ conjSubgroup (fsuVM T L I) g' := sup_le (hAW.trans hWV) hW'V
-  have hAN : A ≤ Subgroup.normalizer (W' : Set G) := le_normalizer_of_comm fun a ha y hy =>
-    B2F.isElemAbelian_comm hV (hWV (hAW ha)) (hW'V hy)
+  have hAN : A ≤ Subgroup.normalizer (W' : Set G) := CFSG.q_normalizes_of_comm fun a ha y hy =>
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV (hAW ha)) (hW'V hy)
   have hw0' : w0 ∉ A ⊔ W' := by
     intro hw
-    obtain ⟨a, ha, w', hw', hew⟩ := exists_mul_of_mem_sup hAN hw
+    obtain ⟨a, ha, w', hw', hew⟩ := mem_sup_prod hAN hw
     have hw'W : w' ∈ W := by
       have : w' = a⁻¹ * w0 := by rw [← hew]; group
       rw [this]
@@ -79,9 +66,9 @@ theorem exists_u {W W' A U1 : Subgroup G} {g' : G}
     ∃ u ∈ U1, c * u ≠ u * c := by
   have hWV : W ≤ conjSubgroup (fsuVM T L I) g' := hVg ▸ le_sup_left
   have hW'V : W' ≤ conjSubgroup (fsuVM T L I) g' := hVg ▸ le_sup_right
-  have hWN : W ≤ Subgroup.normalizer (W' : Set G) := le_normalizer_of_comm fun a ha y hy =>
-    B2F.isElemAbelian_comm hV (hWV ha) (hW'V hy)
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup hWN (hVg ▸ hcV)
+  have hWN : W ≤ Subgroup.normalizer (W' : Set G) := CFSG.q_normalizes_of_comm fun a ha y hy =>
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV ha) (hW'V hy)
+  obtain ⟨w, hw, w', hw', rfl⟩ := mem_sup_prod hWN (hVg ▸ hcV)
   by_contra hcon
   push Not at hcon
   apply hcA

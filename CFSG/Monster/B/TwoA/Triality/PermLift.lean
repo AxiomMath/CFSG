@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Cbar.GenData
 public import CFSG.Monster.Visible.PermCompat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,10 +13,6 @@ namespace CFSG.Monster.B.TwoA
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Lifts CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.ScalarKernel Matrix
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 @[expose] def epsP (p : AutPerm) : ZMod 2 := kappaP p ΩC
 
@@ -51,7 +48,7 @@ theorem DQ_comm (δ δ' : Cocode) : DQ δ * DQ δ' = DQ δ' * DQ δ := by
 theorem rhoEquiv_DQ_smul (ε : ZMod 2) (δ : Cocode) :
     rhoEquiv (DQ (ε • δ)) = rhoEquiv (DQ δ) ^ ε.val := by
   rcases zmod2_cases ε with rfl | rfl
-  · rw [zero_smul, DQ_zero, ZMod.val_zero, pow_zero, rhoEquiv_one']
+  · rw [zero_smul, DQ_zero, ZMod.val_zero, pow_zero, Short.rhoEquiv_one]
   · rw [one_smul, ZMod.val_one, pow_one]
 
 theorem gLift_eq (p : AutPerm) : gLift p = thetaEquiv (gPair p) := by
@@ -128,16 +125,16 @@ theorem gammaP_add (p : AutPerm) (a b : C) :
   unfold gammaP
   rw [map_add, Submodule.coe_add, Pi.add_apply]
   linear_combination h + (epsP p * (permC p a : Fin 24 → ZMod 2) 0 +
-    epsP p * (permC p b : Fin 24 → ZMod 2) 0) * two_eq_zero'
+    epsP p * (permC p b : Fin 24 → ZMod 2) 0) * zmod_two_two
 
 theorem gammaP_ΩC (p : AutPerm) : gammaP p ΩC = 0 := by
   rw [gammaP, permC_ΩC, ΩC_apply_zero, mul_one, epsP]
-  linear_combination kappaP p ΩC * two_eq_zero'
+  linear_combination kappaP p ΩC * zmod_two_two
 
 theorem gammaP_add_ΩC (p : AutPerm) (c : C) : gammaP p (c + ΩC) = gammaP p c := by
   have h := gammaP_add p c ΩC
   rw [betaP_ΩC, gammaP_ΩC, add_zero] at h
-  linear_combination h - gammaP p c * two_eq_zero'
+  linear_combination h - gammaP p c * zmod_two_two
 
 theorem gammaP_add_smul_ΩC (p : AutPerm) (c : C) (m : ZMod 2) :
     gammaP p (c + m • ΩC) = gammaP p c := by
@@ -171,13 +168,13 @@ theorem E_vecMul_gSpin (p : AutPerm) (η : ZMod 2) (c : C₀) :
     rw [show (Ω : Fin 24 → ZMod 2) 0 = 1 from rfl, smul_eq_mul, mul_one]
   have he : η + kappaP p ΩC + epsP p = η := by
     rw [epsP]
-    linear_combination kappaP p ΩC * two_eq_zero'
+    linear_combination kappaP p ΩC * zmod_two_two
   rw [he, hc]
   have hs : kappaP p ↑c + (η + kappaP p ΩC) * μ₀ ((permC p) ↑c) +
       epsP p * ((permC p c : Fin 24 → ZMod 2) 0 + μ₀ (permC p c)) =
       gammaP p c + η * μ₀ (permC p c) := by
     rw [gammaP, epsP]
-    linear_combination kappaP p ΩC * μ₀ (permC p c) * two_eq_zero'
+    linear_combination kappaP p ΩC * μ₀ (permC p c) * zmod_two_two
   rw [hs]
 
 theorem permWord_single (p : Equiv.Perm (Fin 24)) (i : Fin 24) :
@@ -233,10 +230,6 @@ theorem permD_ind (p : AutPerm) (δ : Finset (Fin 24)) :
 theorem nOct_mapSet (p : AutPerm) (δ : Finset (Fin 24)) : nOct (mapSet p δ) = nOct δ := by
   rw [nOct, nOct, card_mapSet]
 
-theorem mk_zero_X_smul' (s : ℚ) (x : SpaceX) :
-    ((0 : symMat), s • x, (0 : SpaceW)) = s • ((0 : symMat), x, (0 : SpaceW)) := by
-  rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
-
 theorem Xlift_conj_rMinus (p : AutPerm) (i j : Fin 24) :
     Xlift (conjQ (gPair p) (rMinus i j)) =
       Xlift (rMinus ((p : Equiv.Perm (Fin 24)) i) ((p : Equiv.Perm (Fin 24)) j)) := by
@@ -266,7 +259,7 @@ theorem permC_aOdd (p : AutPerm) (c : C₀) (i : Fin 24) :
   rw [hl, coe_aOdd, mOdd, mOdd, hP, hi, coe_π₀, Submodule.coe_add, Submodule.coe_smul, coe_ΩC]
   funext k
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  linear_combination -(μ₀ (permC p c) * Ω k) * two_eq_zero'
+  linear_combination -(μ₀ (permC p c) * Ω k) * zmod_two_two
 
 theorem Xlift_conj_rOdd (p : AutPerm) (c : C₀) (i : Fin 24) :
     Xlift (conjQ (gPair p) (rOdd c i)) =
@@ -289,3 +282,17 @@ theorem Xlift_conj_rOct (p : AutPerm) (d : C) (δ : Finset (Fin 24)) :
   rfl
 
 end CFSG.Monster.B.TwoA
+
+end
+
+namespace CFSG.Monster.AxisCount
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Generated
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA (hE0 e0Cls)
+
+public theorem hE0_mul_self : hE0 * hE0 = 1 := OddCocode.hCocode_mul_self e0Cls
+
+end CFSG.Monster.AxisCount

@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import all CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofLift
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

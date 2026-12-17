@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RThmI
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -115,7 +116,7 @@ theorem conj_two_element {K : Subgroup F} {z k : F} (hK : IsClassical2A7 ⊤ K z
       group
     rw [this, one_zpow]
   have hy4 : 4 ≤ orderOf (g * k * g⁻¹) := by
-    rw [orderOf_conj_eq, hm]
+    rw [Monster.GMS.orderOf_conj_aux, hm]
     by_contra hlt
     have hm1 : m ≤ 1 := by
       by_contra hm2

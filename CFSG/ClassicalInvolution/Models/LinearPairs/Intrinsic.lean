@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Pairs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -200,18 +202,18 @@ theorem exists_isLongRootSL2_of_isCompl (h2 : (2 : K) ≠ 0) (hn : 2 ≤ n)
         (fun j => by simp only [ε, decide_eq_true_eq]))]
       exact card_fin_val_ge hn
   obtain ⟨P, hP⟩ := exists_sl_adapted (by omega) E hint ε hε
-  have hPQ := coe_mul_coe_inv P
-  have hQP := coe_inv_mul_coe P
+  have hPQ := sl_coe_mul_inv P
+  have hQP := sl_coe_inv_mul P
   have hN := negBlock_mul_self (K := K) n 0
   have hcompl₀ : IsCompl (eigSpace (negBlock K n 0) (-1)) (eigSpace (negBlock K n 0) 1) :=
     isCompl_eigSpace h2 hN
   have hsurj : ∀ v : Fin n → K, ∃ u, Matrix.toLin' (P : Matrix (Fin n) (Fin n) K) u = v := fun v =>
     ⟨((P⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) *ᵥ v, by
-      rw [Matrix.toLin'_apply, mulVec_mulVec, hPQ, Matrix.one_mulVec]⟩
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hPQ, Matrix.one_mulVec]⟩
   have hmapV : (eigSpace (negBlock K n 0) (-1)).map (Matrix.toLin' (P : Matrix (Fin n) (Fin n) K)) ≤
       V := by
     rintro _ ⟨v, hv, rfl⟩
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     refine mulVec_mem_of_columns fun a ha => ?_
     have hlt : a.val < 2 := by
       by_contra hcon
@@ -221,7 +223,7 @@ theorem exists_isLongRootSL2_of_isCompl (h2 : (2 : K) ≠ 0) (hn : 2 ≤ n)
   have hmapW : (eigSpace (negBlock K n 0) 1).map (Matrix.toLin' (P : Matrix (Fin n) (Fin n) K)) ≤
       W := by
     rintro _ ⟨v, hv, rfl⟩
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     refine mulVec_mem_of_columns fun a ha => ?_
     have hge : 2 ≤ a.val := by
       by_contra hcon

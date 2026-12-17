@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerFamiliesSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public noncomputable section
 
@@ -43,7 +46,7 @@ theorem orderOf_of_mem {t : G} (ht : t ∈ Subgroup.closure {J, J₁}) (ht1 : t 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   apply orderOf_eq_prime _ ht1
   rw [pow_two]
-  rcases mem_four_cases cfg.sq cfg.sq₁ cfg.comm ht with rfl | rfl | rfl | rfl
+  rcases closure_pair_subset cfg.sq cfg.sq₁ cfg.comm ht with rfl | rfl | rfl | rfl
   · exact mul_one 1
   · exact cfg.sq
   · exact cfg.sq₁
@@ -61,8 +64,8 @@ theorem le_of_two {Q : Subgroup G} {y y' : G} (hy : y ∈ Subgroup.closure {J, J
   have hJinv : J⁻¹ = J := inv_eq_of_mul_eq_one_right cfg.sq
   have hJ₁inv : J₁⁻¹ = J₁ := inv_eq_of_mul_eq_one_right cfg.sq₁
   have hboth : J ∈ Q ∧ J₁ ∈ Q := by
-    rcases mem_four_cases cfg.sq cfg.sq₁ cfg.comm hy with rfl | rfl | rfl | rfl <;>
-      rcases mem_four_cases cfg.sq cfg.sq₁ cfg.comm hy' with rfl | rfl | rfl | rfl
+    rcases closure_pair_subset cfg.sq cfg.sq₁ cfg.comm hy with rfl | rfl | rfl | rfl <;>
+      rcases closure_pair_subset cfg.sq cfg.sq₁ cfg.comm hy' with rfl | rfl | rfl | rfl
     all_goals try first
       | exact absurd rfl hy1
       | exact absurd rfl hy'1
@@ -113,9 +116,9 @@ theorem le_center_conj {Q : Subgroup G} {h : G}
   rcases hsp with ⟨-, huniq⟩ | h4
   · exfalso
     have h1 := huniq _ (conj_mem_center_conj (hT mem_left))
-      ((orderOf_conj h J).trans cfg.orderOf_eq)
+      ((Semidihedral.Principal.FivePowerColumn.orderOf_conj h J).trans cfg.orderOf_eq)
     have h2 := huniq _ (conj_mem_center_conj (hT mem_right))
-      ((orderOf_conj h J₁).trans cfg.orderOf_eq₁)
+      ((Semidihedral.Principal.FivePowerColumn.orderOf_conj h J₁).trans cfg.orderOf_eq₁)
     apply cfg.ne
     have h3 : h⁻¹ * J * h = h⁻¹ * J₁ * h := h1.trans h2.symm
     simpa using h3
@@ -136,7 +139,7 @@ theorem mem_normalizer_of_le_center [Finite G] {Q : Subgroup G} {h : G}
       exact T.one_mem
     · apply cfg.involution_mem
       · exact le_centralizer_of_le_center hT' (conj_mem_conj (hT ht).1)
-      · rw [orderOf_conj]
+      · rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj]
         exact cfg.orderOf_of_mem ht ht1
   have heq : T.map (MulAut.conj h⁻¹).toMonoidHom = T := by
     apply Subgroup.eq_of_le_of_card_ge hle
@@ -164,7 +167,7 @@ theorem exists_isSpecial_conj [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (h
       exact (Subgroup.mem_centralizer_iff.mp hy'Z.2 J hJ.1).symm
     obtain ⟨c, hcN, hc⟩ := cfg.conj_eq₁ y' hy'N hy'2 hy'J
     refine ⟨g * c, Or.inr ?_⟩
-    rw [← map_conj_map_conj, Subgroup.closure_le]
+    rw [← conjg_conjg, Subgroup.closure_le]
     intro z hz
     rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
     rcases hz with hz | hz <;> rw [hz]
@@ -196,7 +199,7 @@ theorem extend_conj_eq [Finite G] {lam : Subgroup.centralizer {J} →* ℂˣ}
       rwa [map_conj_inv_map_conj] at h4
     have hsp1' := hsp'.resolve_right hT'
     have hJh : h⁻¹ * J * h = J :=
-      hsp1'.2 _ (conj_mem_center_conj hsp1.1) ((orderOf_conj h J).trans cfg.orderOf_eq)
+      hsp1'.2 _ (conj_mem_center_conj hsp1.1) ((Semidihedral.Principal.FivePowerColumn.orderOf_conj h J).trans cfg.orderOf_eq)
     have hhN : h ∈ Subgroup.centralizer {J} := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc h * J = h * (h⁻¹ * J * h) := by rw [hJh]
@@ -244,10 +247,10 @@ theorem exists_isSpecial_eta_conj [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q
     rw [inv_inv]
     exact h'.symm
   · intro y' hy'Z hy'2
-    have hy' : η ^ j * y' * (η ^ j)⁻¹ ∈ Q := mem_conj_iff.mp hy'Z.1
+    have hy' : η ^ j * y' * (η ^ j)⁻¹ ∈ Q := mem_conjMap.mp hy'Z.1
     have hy'0 := huniq _ hy' (by
       rw [show η ^ j * y' * (η ^ j)⁻¹ = (η ^ j)⁻¹⁻¹ * y' * (η ^ j)⁻¹ by rw [inv_inv],
-        orderOf_conj]
+        Semidihedral.Principal.FivePowerColumn.orderOf_conj]
       exact hy'2)
     rw [← hj, ← hy'0]
     group

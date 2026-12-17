@@ -7,6 +7,8 @@ public import Certificates.Kernel.SporSch.J4S.RealK
 public import CFSG.Certificates.Kernel.SporSch.J4S11Sound
 public import CFSG.Certificates.Kernel.SporSch.J4SFormSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.J4S11.Fix
+import CFSG.Shared.Certificates.Kernel.SporSch.J4S.RealK
 
 public section
 
@@ -16,20 +18,6 @@ namespace CertificateChecks.KernelJ4PK
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KS.SporSch.J4B CFSG.KS.SporSch.J4E CFSG.KS.SporSch.J4PK
   CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2.Native CFSG.SectionRank.Native
-
-theorem hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6 := CertificateChecks.KernelJ4Q.hK
-
-theorem pAn : PairOK An A A :=
-  ⟨CertificateChecks.KernelSporSch.J4Real.hA, CertificateChecks.KernelSporSch.J4Real.hA⟩
-
-theorem pBn : PairOK Bn B Bi :=
-  ⟨CertificateChecks.KernelSporSch.J4Real.hB, CertificateChecks.KernelSporSch.J4Real.hB3⟩
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KC.J4Q.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
 
 theorem zero_enc : WfN (Array.replicate 112 0) ∧ encN (Array.replicate 112 0) = 0 :=
   ⟨⟨Array.size_replicate, fun i hi => by
@@ -41,7 +29,7 @@ theorem poly_enc {X : Array Nat} (hX : WfN X) : ∀ es : List Nat, (∀ e ∈ es
   | [], _ => zero_enc
   | e :: es, h => by
     have ih := poly_enc hX es fun e' he' => h e' (List.mem_cons_of_mem _ he')
-    have hp := powB_enc hK 7 e hX (h e List.mem_cons_self)
+    have hp := powB_enc CertificateChecks.KernelJ4Q.hK 7 e hX (h e List.mem_cons_self)
     have x := xor_enc hp.1 ih.1
     have e1 : polyRows X (e :: es) = xorRows112 (O.pow X e) (polyRows X es) := rfl
     rw [e1]
@@ -55,14 +43,14 @@ theorem case_ok (C : PrimeKerCase) {P Pi R : Nat}
     (hP : WfN C.P ∧ encN C.P = P) (hPi : WfN C.Pinv ∧ encN C.Pinv = Pi)
     (hR : WfN C.R ∧ encN C.R = R) (h : chk C P Pi R = true) : primeKerCaseOK C = true := by
   have hX : WfN (primeKerElt C).1 ∧ encN (primeKerElt C).1 = eltK c rm one A B Bi C.word C.exp :=
-    (powP_okB hK (wordP_ok' hK pAn pBn C.word hw) (fuel := 65) he).1
-  simp only [chk, caseK, strictB_eq, andB_iff] at h
+    (powP_okB CertificateChecks.KernelJ4Q.hK (wordP_ok' CertificateChecks.KernelJ4Q.hK KernelJ4Gam.pAn KernelJ4Gam.pBn C.word hw) (fuel := 65) he).1
+  simp only [chk, caseK, CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_andB_iff] at h
   obtain ⟨h1, h2⟩ := h
   unfold primeKerCaseOK
   rw [Bool.and_eq_true]
   constructor
-  · have m := powB_enc hK 7 C.order hX.1 hr
-    have i := CFSG.KS.SporSch.J4B.id_enc hK
+  · have m := powB_enc CertificateChecks.KernelJ4Q.hK 7 C.order hX.1 hr
+    have i := CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK
     have e1 : encN (O.pow (primeKerElt C).1 C.order) = encN (idRows 112) := by
       rw [m.2, hX.2, i.2]
       exact Nat.eq_of_beq_eq_true h1
@@ -71,13 +59,13 @@ theorem case_ok (C : PrimeKerCase) {P Pi R : Nat}
     rw [e2]
     exact beq_self_eq_true _
   · have hp := poly_enc hX.1 C.exps hes
-    have i := CFSG.KS.SporSch.J4B.id_enc hK
+    have i := CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK
     have hg := xor_enc hp.1 i.1
     have h2' : fixK c rm one (encN (xorRows112 (polyRows (primeKerElt C).1 C.exps) (idRows 112)))
         (encN C.P) (encN C.Pinv) (encN C.R) C.k = true := by
       rw [hg.2, hp.2, i.2, hX.2, hP.2, hPi.2, hR.2]
       exact h2
-    exact fixK_sound hK hg.1 hP.1 hPi.1 hR.1 hk h2'
+    exact FixPf.fixK_sound' CertificateChecks.KernelJ4Q.hK hg.1 hP.1 hPi.1 hR.1 hk h2'
 
 theorem ok5 : primeKerCaseOK kerCase5 = true :=
   case_ok kerCase5 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
@@ -93,7 +81,7 @@ theorem ok23 : primeKerCaseOK kerCase23 = true :=
 
 theorem ok29 : primeKerCaseOK kerCase29 = true :=
   case_ok kerCase29 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (CFSG.KS.SporSch.J4B.id_enc hK) (CFSG.KS.SporSch.J4B.id_enc hK) (CFSG.KS.SporSch.J4B.id_enc hK) c29
+    (by decide +kernel) (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK) (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK) (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK) c29
 
 theorem ok31 : primeKerCaseOK kerCase31 = true :=
   case_ok kerCase31 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
@@ -105,15 +93,12 @@ theorem ok37 : primeKerCaseOK kerCase37 = true :=
 
 theorem ok43 : primeKerCaseOK kerCase43 = true :=
   case_ok kerCase43 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (CFSG.KS.SporSch.J4B.id_enc hK) (CFSG.KS.SporSch.J4B.id_enc hK) (CFSG.KS.SporSch.J4B.id_enc hK) c43
+    (by decide +kernel) (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK) (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK) (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelJ4Q.hK) c43
 
 theorem primeKerOK_ok : primeKerOK = true := by
   unfold primeKerOK
   rw [ok5, ok7, ok23, ok29, ok31, ok37, ok43]
   rfl
-
-open CFSG CFSG.Sporadic CFSG.Sporadic.J4Schreier in
-theorem c12603 : primeKerOK = true := primeKerOK_ok
 
 end CertificateChecks.KernelJ4PK
 

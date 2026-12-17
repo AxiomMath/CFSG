@@ -4,16 +4,15 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoThmA
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInvForm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoConnectivity
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
-
-private lemma ggQ2xS_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private lemma ggQ2xS_zmod3_cases : ∀ ν : ZMod 3, ν = 0 ∨ ν = 1 ∨ ν = -1 := by decide
 
 private def ggQ2xS_lam (D : GGQ2Lin 3) (z : D.V ≃ₗ[ZMod 3] D.V) (k : D.ι) : ZMod 3 :=
   (2 : ZMod 3)⁻¹ * D.root k (z (D.coroot k))
@@ -26,13 +25,6 @@ private def ggQ2xS_simplePair (D : GGQ2Lin 3) (k : D.ι) : ↥D.rootPairs :=
   ⟨(D.root k, D.coroot k), k, 1, D.weyl.one_mem, rfl, by
     change D.root k = (D.root k).comp (LinearMap.id : D.V →ₗ[ZMod 3] D.V)
     rw [LinearMap.comp_id]⟩
-
-private lemma ggQ2xS_pair_self (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
-    γ.1.1 γ.1.2 = 2 := by
-  obtain ⟨k, w, _, hq2, hq1⟩ := γ.2
-  rw [hq2, hq1]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  rw [LinearEquiv.symm_apply_apply, D.root_coroot_self]
 
 private lemma ggQ2xS_mu_simplePair (D : GGQ2Lin 3) (z : D.V ≃ₗ[ZMod 3] D.V)
     (k : D.ι) : ggQ2xS_mu D z (ggQ2xS_simplePair D k) = ggQ2xS_lam D z k := rfl
@@ -58,7 +50,7 @@ private lemma ggQ2xS_lam_coroot (D : GGQ2Lin 3) (z : D.V ≃ₗ[ZMod 3] D.V)
       D.root k (z (D.coroot k)) • D.coroot k := by
     simpa [D.root_coroot_self k] using ggQ2xS_eigen D z hz k (D.coroot k)
   have h3 := congrArg (fun w : D.V => (2 : ZMod 3)⁻¹ • w) h2
-  simp only [smul_smul, inv_mul_cancel₀ ggQ2xS_two_ne_zero, one_smul] at h3
+  simp only [smul_smul, inv_mul_cancel₀ two_ne_zero_z3, one_smul] at h3
   simpa [ggQ2xS_lam] using h3
 
 private lemma ggQ2xS_lam_root (D : GGQ2Lin 3) (hbas : D.Basis)
@@ -87,9 +79,9 @@ private lemma ggQ2xS_mu_spec (D : GGQ2Lin 3) (hbas : D.Basis)
     rw [hmul, ggQ2xS_lam_coroot D z hz k, map_smul]
   have hmueq : ggQ2xS_mu D z γ = ggQ2xS_lam D z k := by
     show (2 : ZMod 3)⁻¹ * γ.1.1 (z γ.1.2) = ggQ2xS_lam D z k
-    rw [hzc, map_smul, smul_eq_mul, ggQ2xS_pair_self D γ,
+    rw [hzc, map_smul, smul_eq_mul, ggQ2x_rootPair_self D γ,
       mul_comm (ggQ2xS_lam D z k) 2, ← mul_assoc,
-      inv_mul_cancel₀ ggQ2xS_two_ne_zero, one_mul]
+      inv_mul_cancel₀ two_ne_zero_z3, one_mul]
   refine ⟨?_, ?_⟩
   · rw [hmueq]; exact hzc
   · intro v
@@ -132,12 +124,12 @@ private lemma ggQ2xS_exists_ne_zero_pair (D : GGQ2Lin 3) (i j : D.ι) :
     intro h
     have h' := DFunLike.congr_fun h (D.coroot i)
     rw [D.root_coroot_self i] at h'
-    exact ggQ2xS_two_ne_zero (by simpa using h')
+    exact two_ne_zero_z3 (by simpa using h')
   have hψ : D.root j ≠ 0 := by
     intro h
     have h' := DFunLike.congr_fun h (D.coroot j)
     rw [D.root_coroot_self j] at h'
-    exact ggQ2xS_two_ne_zero (by simpa using h')
+    exact two_ne_zero_z3 (by simpa using h')
   obtain ⟨u, hu⟩ : ∃ u, D.root i u ≠ 0 := by
     by_contra h
     exact hφ (LinearMap.ext (fun u => by
@@ -231,7 +223,7 @@ theorem ggQ2_lemmaN {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p) (hbas 
       simpa using this
     exact hk hcontra
   have hcases : μ = 1 ∨ μ = -1 := by
-    rcases ggQ2xS_zmod3_cases μ with h0 | h1 | h1
+    rcases zmod_three_cases μ with h0 | h1 | h1
     · exact absurd h0 hμ0
     · exact Or.inl h1
     · exact Or.inr h1

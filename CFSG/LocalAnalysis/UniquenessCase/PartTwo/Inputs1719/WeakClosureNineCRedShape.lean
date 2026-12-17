@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCRedInj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNRedA6
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNRedKer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.F6SQTK
 
 public section
 
@@ -25,7 +27,7 @@ theorem coordπ_surjective : Function.Surjective (coordπ Lb Tb) :=
 
 theorem coordπ_eq_one_iff (x : ↥(tcN1 Lb Tb)) :
     coordπ Lb Tb x = 1 ↔ (x : X) ∈ pCoreOf 2 (tcN1 Lb Tb) := by
-  rw [CFSG.mem_openPCoreOf_iff]
+  rw [RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   exact QuotientGroup.eq_one_iff x
 
 theorem coord_o2 : ∀ K : Subgroup (CoordB Lb Tb), K.Normal → IsPGroup 2 K → K = ⊥ :=
@@ -88,7 +90,7 @@ theorem mem_centralizer_coordπ_iff [Finite X] (y : ↥(tcN1 Lb Tb)) :
   · intro h
     rw [mem_centralizer_iff]
     intro l hl
-    have hlN : l ∈ tcN1 Lb Tb := mem_sup_left hl
+    have hlN : l ∈ tcN1 Lb Tb := Subgroup.mem_sup_left hl
     have hc := mem_centralizer_iff.mp h _ (NFW.mem_barSub_of_mem (π := coordπ Lb Tb) hlN hl)
     have hyL : (y : X) ∈ normalizer (Lb : Set X) := (sup_le le_normalizer inf_le_right) y.2
     have h1 : ((y * ⟨l, hlN⟩ * y⁻¹ : ↥(tcN1 Lb Tb)) : X) ∈ Lb :=
@@ -113,7 +115,7 @@ theorem exists_coord_automizer [Finite X] {A : Type} [Group A]
   set ρ₀ : ↥(tcN1 Lb Tb) →* A := φb.comp (Subgroup.inclusion hN1)
   have hle : CFSG.pCore 2 ↥(tcN1 Lb Tb) ≤ ρ₀.ker := fun y hy => by
     rw [MonoidHom.mem_ker]
-    exact (hk _).mpr (c.pCore_le_centralizer ((CFSG.mem_openPCoreOf_iff y).mpr hy))
+    exact (hk _).mpr (c.pCore_le_centralizer ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff y).mpr hy))
   set ρ := QuotientGroup.lift (CFSG.pCore 2 ↥(tcN1 Lb Tb)) ρ₀ hle
   have hρ : ∀ y, ρ (coordπ Lb Tb y) = ρ₀ y := fun y => QuotientGroup.lift_mk _ _ _
   refine ⟨ρ, fun a => ?_, ?_⟩
@@ -172,7 +174,7 @@ theorem isCoordGroup914_of_pre [Finite X] {A : Type} [Group A]
     h.of_equiv (Subgroup.centerCongr e).symm
   by_cases hZ : center ↥Lh = ⊥
   · have hker : ρ.ker = ⊥ := by
-      rw [hρk, NF914.centralizer_eq_map_center hCL, hZ, Subgroup.map_bot]
+      rw [hρk, centralizer_eq_map_center hCL, hZ, Subgroup.map_bot]
     let eB : CoordB Lb Tb ≃* A :=
       MulEquiv.ofBijective ρ ⟨(MonoidHom.ker_eq_bot_iff ρ).mp hker, hρs⟩
     refine ⟨⟨c.coord_sylow, inferInstance, Or.inl ⟨?_, isPerfect_iff.mp hq.1, ?_⟩⟩, h3 ?_⟩

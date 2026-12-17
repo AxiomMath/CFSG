@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.Co1StabSound
 public import CFSG.Certificates.Kernel.SporSch.Co1StabWSound
 public import CFSG.Certificates.Kernel.SporSch.Co1MatSound
 public import CFSG.Sporadic.Co1Block.CentCheck
+import CFSG.Certificates.Kernel.SporSch.Co1TowerLib
 
 public section
 
@@ -43,10 +44,6 @@ theorem bindFromK_sound {M M' : Nat → Nat} : ∀ {l : List Nat} {k : Nat},
       · exact Nat.eq_of_beq_eq_true hb
       · rw [← Nat.add_assoc, Nat.add_right_comm]
         exact bindFromK_sound h i (by simpa using hi)
-
-theorem mul_unpackK (X Y : Nat) :
-    mul (unpack 24 24 X) (unpack 24 24 Y) = unpack 24 24 (mulK X Y) :=
-  mulEqK_sound (Z := mulK X Y) (Nat.beq_refl _)
 
 theorem brayElts_of_K {tR : Rows} {d₁ : List (List Int)} {bidx : List Nat}
     {M MI M' : Nat → Nat} {N : Nat}
@@ -106,7 +103,7 @@ theorem centCheckOf_of_K {tR : Rows} {d₁ d₂ : List (List Int)} {bidx base si
     simp
   have hcm := commK_sound hc
   dsimp only [centCheckOf]
-  rw [e₂, hB, e₁, hcols, tower_sound hn hl]
+  rw [e₂, hB, e₁, hcols, TowerLib.tower_ok hn hl]
   simp only [Bool.and_true, Bool.true_and, Bool.and_eq_true, List.all_eq_true, List.length_map,
     List.length_range, decide_eq_true_eq]
   refine ⟨fun j hj' => hj j hj', fun g hg => ?_⟩

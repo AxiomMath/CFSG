@@ -65,7 +65,7 @@ theorem mem_pull_sup_iff (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂) {s : 
     have hmem : s ∈ (K₁ ⊔ K₂) ⊔ Oz z := by
       have e : s = k * (k⁻¹ * s) := by group
       rw [e]
-      exact mul_mem (mem_sup_left hk) (mem_sup_right hO)
+      exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hO)
     have hSyl := isSylowOf_of_syl2In hM.P_syl
     have hcard := hSyl.card_eq
     have hinf := inf_sup_le_of_odd hM.S_pgroup hcard card_Oz_odd
@@ -154,7 +154,7 @@ theorem l53Lat_of_absData (hII : II4_4_4_center) (_h2A7 : IVK.Lifted.II4_2A7)
     exact ⟨r, hr, hodd, Lat.hasSL2Model_hat hstd (Or.inl rfl) hs1,
       Lat.hasSL2Model_hat hstd (Or.inr rfl) hs2⟩
   · have hne : ¬ barOf z S ≤ IVK.Prod3.T1 (barOf z S) (barOf z K₁) := not_le_of_gt hD.Ca.1
-    obtain ⟨t, htS, htT⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+    obtain ⟨t, htS, htT⟩ := not_le_iff_exists_mem_notMem.1 hne
     obtain ⟨s, hsS, hsC, rfl⟩ := Pull.exists_of_mem_barOf htS
     exact ⟨s, hsS, fun hs => htT ⟨htS, (Lat.mem_normalizer_iff_bar hK₁ hsC).1 hs⟩⟩
   · intro ha

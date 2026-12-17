@@ -11,14 +11,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import Certificates.Certificate43
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 import CFSG.Timmesfeld.Bridge.Asc72Lift
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -43,7 +43,7 @@ theorem orderOf_image_mul_eq_four {Y : Type} [Group Y] [Finite Y] {E : Set Y}
     have hfour : orderOf (a * c * b) ∣ 2 ^ 2 := by
       rw [show (2 : ℕ) ^ 2 = 4 by norm_num]
       exact hdvd
-    have hq1 := CFSG.Timmesfeld.Special.eq_one_of_odd_of_dvd_two_pow hodd hfour
+    have hq1 := Quasithin.SBc15.L3.odd_dvd_two_pow hodd hfour
     omega
   · exact h4
   · exfalso
@@ -53,7 +53,7 @@ theorem orderOf_image_mul_eq_four {Y : Type} [Group Y] [Finite Y] {E : Set Y}
     have hfour : n ∣ 2 ^ 2 := by
       rw [show (2 : ℕ) ^ 2 = 4 by norm_num]
       exact hn4
-    have hn1' := CFSG.Timmesfeld.Special.eq_one_of_odd_of_dvd_two_pow hnodd hfour
+    have hn1' := Quasithin.SBc15.L3.odd_dvd_two_pow hnodd hfour
     omega
 
 theorem isSolvable_of_closure_triple_eq_top_of_eq {Y : Type} [Group Y] {a b c : Y}

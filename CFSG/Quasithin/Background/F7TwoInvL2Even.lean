@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Timmesfeld75.L2AutInvol
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,21 +16,6 @@ open CFSG.CGT.Timmesfeld75
 section Sl2
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [Finite F] in
-theorem isSimpleGroup_sl2_of_charTwo (hF : 4 ≤ Nat.card F) : IsSimpleGroup SL(2, F) := by
-  have := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hF
-  exact pslMulEquivSL.symm.isSimpleGroup
-
-omit [Finite F] in
-theorem sl2_nonabelian : ∃ x y : SL(2, F), x * y ≠ y * x := by
-  refine ⟨utriElt 1, ltriElt 1, fun h => ?_⟩
-  have h00 := congrArg (fun g : SL(2, F) => g 0 0) h
-  simp only [mul_apply_00, utriElt_apply_00, utriElt_apply_01, utriElt_apply_10, ltriElt_apply_00,
-    ltriElt_apply_01, ltriElt_apply_10, mul_one, zero_mul, add_zero] at h00
-  have h2 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  rw [h2] at h00
-  exact zero_ne_one h00
 
 theorem comm_of_isPGroup_sl2 (P : Subgroup SL(2, F)) (hP : IsPGroup 2 ↥P) {x y : SL(2, F)}
     (hx : x ∈ P) (hy : y ∈ P) : x * y = y * x := by
@@ -49,7 +36,7 @@ theorem comm_of_isPGroup_sl2 (P : Subgroup SL(2, F)) (hP : IsPGroup 2 ↥P) {x y
 
 theorem invAutGen_sl2_conj_involution {g : SL(2, F)} (hg2 : g * g = 1) (hg1 : g ≠ 1)
     (hF : 4 ≤ Nat.card F) : InvAutGen SL(2, F) (MulAut.conj g) :=
-  invAutGen_conj_of_abelian_two_subgroups (isSimpleGroup_sl2_of_charTwo hF) sl2_nonabelian hg2 hg1
+  invAutGen_conj_of_abelian_two_subgroups (H.Om4.sl2_isSimple hF) exists_noncommuting_sl2 hg2 hg1
     fun P hP _ hx _ hy => comm_of_isPGroup_sl2 P hP hx hy
 
 theorem invAutGen_sl2FieldAut {σ : F ≃+* F}
@@ -96,7 +83,7 @@ theorem invAutGen_sl2FieldAut {σ : F ≃+* F}
   set S : Subgroup SL(2, F) := ⨆ c, U c with hS
   have hu1 : φ (utriElt 1) = utriElt 1 := by rw [hφ, sl2FieldAut_utriElt, map_one]
   have hw : φ wElt = wElt := by
-    apply sl2_ext
+    apply SL_ext_entries
     · rw [hφ, sl2FieldAut_apply_00, wElt_apply_00, map_zero]
     · rw [hφ, sl2FieldAut_apply_01, wElt_apply_01, map_neg, map_one]
     · rw [hφ, sl2FieldAut_apply_10, wElt_apply_10, map_one]
@@ -167,7 +154,7 @@ theorem invAutGen_sl2FieldAut {σ : F ≃+* F}
     have h1 := hwS _ (hutri s)
     rwa [← hs, show (wElt : SL(2, F)) * ((wElt : SL(2, F))⁻¹ * x * wElt) * (wElt : SL(2, F))⁻¹ =
       x by group] at h1
-  refine invAutGen_of_odd_iSup (isSimpleGroup_sl2_of_charTwo hF) sl2_nonabelian hσ2 hφ1 hodd
+  refine invAutGen_of_odd_iSup (H.Om4.sl2_isSimple hF) exists_noncommuting_sl2 hσ2 hφ1 hodd
     hinv ?_
   show S = ⊤
   rw [eq_top_iff, ← utri_sup_ltri]
@@ -217,6 +204,6 @@ theorem invAutGen_of_statedPSL2_two {L : Type} [Group L] {f : ℕ}
     ∀ φ : MulAut L, φ * φ = 1 → φ ≠ 1 → InvAutGen L φ := by
   obtain ⟨-, -, h4, K, _, _, hK, ⟨e⟩⟩ := exists_psl2_of_statedClassicalModel h
   exact invAutGen_of_mulEquiv_forall e
-    (invAutGen_psl2_even ⟨f, two_le_of_four_le_two_pow h4, hK⟩)
+    (invAutGen_psl2_even ⟨f, two_le_of_four_le_pow h4, hK⟩)
 
 end CFSG.Quasithin.F7Two

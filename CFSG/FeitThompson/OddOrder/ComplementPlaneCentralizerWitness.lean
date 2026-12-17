@@ -93,7 +93,7 @@ theorem FPF_complement_plane_centralizer_witness :
     rw [h, orderOf_one] at hord
     exact hp.one_lt.ne hord
   have hzbot : (zpowers x : Subgroup G) ≠ ⊥ := fun h => hx1 (Subgroup.zpowers_eq_bot.mp h)
-  have : Group.IsSolvable ↥(zpowers x : Subgroup G) := isSolvable_of_isMulCommutative
+  have : Group.IsSolvable ↥(zpowers x : Subgroup G) := Group.instIsSolvableOfIsMulCommutative
   have hNlt : normalizer ((zpowers x : Subgroup G) : Set G) < ⊤ :=
     normalizer_coe_lt_top_of_isSolvable hna hzbot
   have hCN : centralizer ({x} : Set G) ≤ normalizer ((zpowers x : Subgroup G) : Set G) := by

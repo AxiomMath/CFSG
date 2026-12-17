@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneRestSevenInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,20 +17,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section General
 
 variable {G : Type} [Group G]
-
-theorem ggPow_mul_mem_of_normalizer {C : Subgroup G} {y c : G}
-    (hy : y ∈ Subgroup.normalizer (C : Set G)) (hc : c ∈ C) :
-    ∀ m : ℕ, ∃ c' ∈ C, (y * c) ^ m = y ^ m * c' := by
-  intro m
-  induction m with
-  | zero => exact ⟨1, C.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨c', hc', h⟩ := ih
-    refine ⟨y⁻¹ * c' * y * c, C.mul_mem ?_ hc, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) c').mp hc'
-      simpa using this
-    · rw [pow_succ, h, pow_succ]
-      group
 
 variable [Finite G]
 
@@ -103,7 +94,7 @@ theorem ggLe_pCoreOf_sup_centralizer_of_le_sup {K R Y : Subgroup G} (hRK : R ≤
   set N := K ⊓ Subgroup.normalizer (R : Set G) with hN
   set C := Subgroup.centralizer (K : Set G) with hC
   have hKC : K ≤ Subgroup.normalizer (C : Set G) := fun k hk =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hk)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hk)
   have hYC : Y ≤ Subgroup.normalizer (C : Set G) := hY.trans (sup_le hKC Subgroup.le_normalizer)
   have hCR : C ≤ Subgroup.normalizer (R : Set G) :=
     (Subgroup.centralizer_le hRK).trans (Subgroup.centralizer_le_normalizer _)
@@ -132,18 +123,18 @@ theorem ggLe_pCoreOf_sup_centralizer_of_le_sup {K R Y : Subgroup G} (hRK : R ≤
     obtain ⟨y, hy, c, hc, rfl⟩ := hx'
     obtain ⟨a, ha⟩ := hY2 ⟨y, hy⟩
     have ha' : y ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨c', hc', hpow⟩ := ggPow_mul_mem_of_normalizer (hYC hy) hc (2 ^ a)
+    obtain ⟨c', hc', hpow⟩ := exists_pow_mul_eq_pow_mul (hYC hy) hc (2 ^ a)
     refine ⟨a, hKCZ (Subgroup.mem_inf.mpr ⟨K.pow_mem hxK _, ?_⟩)⟩
     rw [hpow, ha', one_mul]
     exact hc'
   have hXc := ggLe_pCoreOf_sup_of_central hXZ hZodd h2
   have hNX : N ≤ Subgroup.normalizer (X : Set G) := fun n hn =>
-    mem_normalizer_inf (ggMem_normalizer_sup (hNY hn) (hKC (Subgroup.mem_inf.mp hn).1))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem (hNY hn) (hKC (Subgroup.mem_inf.mp hn).1))
       (Subgroup.le_normalizer hn)
   have hOX : pCoreOf 2 X ≤ pCoreOf 2 N :=
     ggLe_pCoreOf_two ((Subgroup.map_subtype_le _).trans inf_le_right)
       (hNX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X))
-      (ggPCoreOf_two_isPGroup X)
+      (Quasithin.H13.I1277.pcore_isPGroup X)
   intro y hy
   have hy' : y ∈ ((K ⊔ C : Subgroup G) : Set G) := hY hy
   rw [Subgroup.coe_mul_of_left_le_normalizer_right K C hKC] at hy'

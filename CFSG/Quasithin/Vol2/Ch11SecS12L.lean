@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12B
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,34 +20,6 @@ variable {G : Type} [Group G]
 
 section Generic
 
-theorem commutator_lt_of_isPGroup {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-    (B P : Subgroup H) (hBp : IsPGroup p B) (hPp : IsPGroup p P)
-    (hPB : P ≤ Subgroup.normalizer (B : Set H)) (hBne : B ≠ ⊥) : ⁅B, P⁆ < B := by
-  have hle : ⁅B, P⁆ ≤ B := (Subgroup.le_normalizer_iff_commutator_le_left).mp hPB
-  refine lt_of_le_of_ne hle fun heq => ?_
-  let S : Subgroup H := B ⊔ P
-  have hBnormS : (B.subgroupOf S).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (H := B) (K := S) le_sup_left).2
-      (sup_le Subgroup.le_normalizer hPB)
-  have hnil : Group.IsNilpotent ↑S :=
-    IsPGroup.isNilpotent (p := p) (IsPGroup.to_sup_of_normal_left' hBp hPp hPB)
-  obtain ⟨n, hn⟩ := (Subgroup.nilpotent_iff_lowerCentralSeries (G := ↑S)).mp hnil
-  have hlcs : ∀ n : ℕ, B.subgroupOf S ≤ (⊤ : Subgroup ↑S).lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => simp [Subgroup.lowerCentralSeries_zero]
-    | succ n ih =>
-      rw [Subgroup.lowerCentralSeries_succ]
-      have hcomm : ⁅B.subgroupOf S, P.subgroupOf S⁆ = B.subgroupOf S := by
-        apply (Subgroup.map_subtype_inj (H := S)).mp
-        rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
-          Subgroup.map_subgroupOf_eq_of_le le_sup_right, heq]
-      rw [← hcomm]
-      exact Subgroup.commutator_mono ih le_top
-  have hbot : B.subgroupOf S = ⊥ := bot_unique ((hlcs n).trans_eq hn)
-  apply hBne
-  rw [← Subgroup.map_subgroupOf_eq_of_le (le_sup_left : B ≤ S), hbot, Subgroup.map_bot]
-
 theorem commutator_le_of_isPGroup [Finite G] {Γ C S P : Subgroup G} (hP : IsPGroup 2 P)
     (hS : IsPGroup 2 S) (hCS : C < S) (hPS : P ≤ Subgroup.normalizer (S : Set G))
     (hPC : P ≤ Subgroup.normalizer (C : Set G)) (hSC : S ≤ Subgroup.normalizer (C : Set G))
@@ -55,7 +31,7 @@ theorem commutator_le_of_isPGroup [Finite G] {Γ C S P : Subgroup G} (hP : IsPGr
   have hSPS : ⁅S, P⁆ ≤ S := (Subgroup.le_normalizer_iff_commutator_le_left).mp hPS
   have hΓSP : Γ ≤ Subgroup.normalizer ((⁅S, P⁆ : Subgroup G) : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem_of fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     have hle : ⁅S, P⁆ ≤ ⁅S, P⁆.comap (MulAut.conj g).toMonoidHom := by
       rw [Subgroup.commutator_le]
       intro s hs p hp
@@ -69,7 +45,7 @@ theorem commutator_le_of_isPGroup [Finite G] {Γ C S P : Subgroup G} (hP : IsPGr
         ((Subgroup.mem_normalizer_iff.mp (hΓP hg) p).mp hp)
     exact hle hz
   rcases hsimple (⁅S, P⁆ ⊔ C) le_sup_right (sup_le hSPS hCS.le)
-      (fun g hg => mem_normalizer_sup_of (hΓSP hg) (hΓC hg)) with hJ | hJ
+      (fun g hg => mem_normalizer_sup_of_mem (hΓSP hg) (hΓC hg)) with hJ | hJ
   · exact hJ ▸ le_sup_left
   exfalso
   set N := Subgroup.normalizer (C : Set G) with hN
@@ -97,7 +73,7 @@ theorem commutator_le_of_isPGroup [Finite G] {Γ C S P : Subgroup G} (hP : IsPGr
     rw [hb, Subgroup.mem_bot] at h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
     exact hsC h1
-  have hlt := commutator_lt_of_isPGroup _ _ hSb hPb hPSb hSbne
+  have hlt := GorensteinWalter.SchurZassenhaus.commutator_lt_of_pGroups _ _ hSb hPb hPSb hSbne
   apply hlt.not_ge
   have hcomm : ⁅S.subgroupOf N, P.subgroupOf N⁆ = (⁅S, P⁆ : Subgroup G).subgroupOf N := by
     apply Subgroup.map_injective N.subtype_injective
@@ -168,7 +144,7 @@ theorem alphaPGL_surjective : Function.Surjective (alphaPGL e) :=
 
 theorem alphaPGL_eq_one_iff (γ : ↥Γ) : alphaPGL e γ = 1 ↔ (γ : G) ∈ pCoreOf 2 Γ := by
   rw [alphaPGL, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, map_eq_one_iff _ e.injective,
-    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, SecS.pCoreOf_two_eq_map]
+    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, C2A3Orbits.pCoreOf_eq_map_pCore]
   constructor
   · intro h
     exact ⟨γ, h, rfl⟩

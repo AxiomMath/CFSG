@@ -31,7 +31,7 @@ theorem exists_rankTwoMaximal_not_le (hB : BorelData3 P M x f W) {t₀ : GaloisF
   set C : Subgroup G := centralizer ({x} : Set G) with hC
   set ρ : C →* RedCent 3 x := QuotientGroup.mk' (primeComplementCore (G := C) 3) with hρdef
   obtain ⟨hc, hmem, hne⟩ := hρ t₀
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K R
+  obtain ⟨T, hT⟩ := RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K R
   set u : K := ⟨ρ ⟨f t₀, hc⟩, hmem.2⟩ with hu
   have huT : u ∈ (T : Subgroup K) := by
     have : (u : RedCent 3 x) ∈ (T : Subgroup K).map K.subtype := by rw [hT]; exact hmem

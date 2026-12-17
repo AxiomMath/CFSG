@@ -9,6 +9,7 @@ import CFSG.OddTranspositions.PartFour.Fourteen.ModelWreath
 import CFSG.OddTranspositions.PartFour.Fourteen.ModelO4Minus5
 import CFSG.OddTranspositions.PartFour.Fourteen.ModelO4Plus
 import CFSG.OddTranspositions.TheoremTwo.Assembly
+import CFSG.OddTranspositions.HalphaCard
 
 public section
 
@@ -86,7 +87,7 @@ theorem ascMainTheorem_of_inputs (h1 : TheoremOne) (h2 : AschbacherTheoremTwo)
     have h := le_solvableRadical hN hNs
     rw [solvableRadical_quotient_H hC] at h
     exact le_bot_iff.mp h
-  have hL' := ih _ ((natCard_quotient_Halpha_lt hC hrad).trans_eq hn) _ (imageClass hC) rfl
+  have hL' := ih _ ((card_quotient_Halpha_lt hC hrad).trans_eq hn) _ (imageClass hC) rfl
     (setup_quotient hC hsolv) hrad' hder'
   by_cases h3' : ∀ d ∈ imageClass hC, ∀ e ∈ imageClass hC, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)
   · rcases h2 G D hS hC (localSecond_of_threeTransp_imageClass hC h3') hrad with h | h

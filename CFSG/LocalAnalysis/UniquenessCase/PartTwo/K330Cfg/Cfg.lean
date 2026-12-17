@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen5CfgComp
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -30,7 +31,7 @@ theorem oneComp (c : Cfg145 M X₁ X₂ P) {J : Subgroup K} (hJ : IsComponentOf 
     ⟨X₁, X₂, le_sup_left, le_sup_right, c.card_left, c.card_right, hne, c.permutes⟩,
     c.exists_isSylowOf_two⟩
   · refine ⟨fun n hn g => ?_⟩
-    have hmap := hJu _ (isComponentOf_map_conj hJ g)
+    have hmap := hJu _ (RankThreeUC.S15.isComponentOf_conj_aux hJ g)
     have hmem : g * n * g⁻¹ ∈ J.map (MulAut.conj g).toMonoidHom :=
       ⟨n, hn, by simp [MulAut.conj_apply]⟩
     rwa [hmap] at hmem

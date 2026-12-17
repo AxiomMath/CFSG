@@ -14,27 +14,9 @@ universe u
 
 variable {G : Type u} [Group G] (σ : Setting G)
 
-private theorem pCore_ne_bot_of_isPLocal {r : ℕ} {H : Subgroup G} (hH : IsPLocal r H) :
-    CFSG.pCore r H ≠ ⊥ := by
-  obtain ⟨R, hR1, hRp, rfl⟩ := hH
-  have hRle : R ≤ Subgroup.normalizer (R : Set G) := Subgroup.le_normalizer
-  have hn : (R.subgroupOf (Subgroup.normalizer (R : Set G))).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hRle).mpr le_rfl
-  have hle : R.subgroupOf (Subgroup.normalizer (R : Set G)) ≤
-      CFSG.pCore r (Subgroup.normalizer (R : Set G)) :=
-    le_sSup ⟨hn, hRp.comap_subtype⟩
-  intro hbot
-  apply hR1
-  rw [eq_bot_iff]
-  intro g hg
-  have hmem : (⟨g, hRle hg⟩ : Subgroup.normalizer (R : Set G)) ∈
-      CFSG.pCore r (Subgroup.normalizer (R : Set G)) := hle hg
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hmem)
-
 theorem familyL_pCore_ne_bot {r : ℕ} {H : Subgroup G} (hH : H ∈ σ.familyL r) :
     CFSG.pCore r H ≠ ⊥ :=
-  pCore_ne_bot_of_isPLocal hH.1
+  IsPLocal.pCore_ne_bot hH.1
 
 variable [Finite G]
 

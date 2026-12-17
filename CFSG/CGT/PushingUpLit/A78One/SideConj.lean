@@ -11,17 +11,6 @@ open CFSG CFSG.Open CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.BHS CFSG.CGT.Pus
 
 variable {G : Type} [Group G]
 
-theorem mem_cj_iff (g : G) (H : Subgroup G) (x : G) : x ∈ cj g H ↔ g⁻¹ * x * g ∈ H := by
-  show x ∈ H.map (MulAut.conj g).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem cj_sup (g : G) (A B : Subgroup G) : cj g (A ⊔ B) = cj g A ⊔ cj g B :=
-  Subgroup.map_sup _ _ _
-
-theorem cj_card (g : G) (H : Subgroup G) : Nat.card (cj g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem cj_normalizer (g : G) (H : Subgroup G) :
     Subgroup.normalizer ((cj g H : Subgroup G) : Set G) = cj g (Subgroup.normalizer (H : Set G)) :=
   Subgroup.map_equiv_normalizer_eq H (MulAut.conj g) |>.symm
@@ -152,12 +141,6 @@ theorem isNatSL_cj {E W : Subgroup G} {n : ℕ} (g : G) (h : IsNatSL E W n) :
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
     rw [hsub]
     exact key
-
-omit [Finite G] in
-theorem cj_cj_inv (g : G) (N : Subgroup G) : cj g (cj g⁻¹ N) = N := by
-  ext x
-  rw [mem_cj_iff, mem_cj_iff]
-  simp [mul_assoc]
 
 omit [Finite G] in
 theorem mem_cj_of_mem (g : G) {H : Subgroup G} {x : G} (hx : x ∈ H) : g * x * g⁻¹ ∈ cj g H :=

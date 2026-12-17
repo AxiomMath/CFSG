@@ -9,30 +9,18 @@ public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.Ronan138W
-
-theorem eq_one_or_eq_or_eq_sq {K : Type*} [Field K] {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1)
-    {z : K} (hz : z ^ 3 = 1) : z = 1 ∨ z = ω ∨ z = ω ^ 2 := by
-  have h1 : 1 + ω + ω ^ 2 = 0 := by
-    have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω
-    exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hω1)
-  have hp : (z - 1) * (z - ω) * (z - ω ^ 2) = 0 := by
-    linear_combination hz + (z - z ^ 2) * h1 + (z - 1) * hω
-  rcases mul_eq_zero.mp hp with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
 
 theorem apply_eq_of_pow_three_eq_one {K : Type*} [Field K] {σ : K ≃+* K} {k : ℕ}
     (hσ : σ ^ 3 ^ k = 1) {ω : K} (hω : ω ^ 3 = 1) : σ ω = ω := by
   by_cases hω1 : ω = 1
   · rw [hω1, map_one]
   have hσω3 : σ ω ^ 3 = 1 := by rw [← map_pow, hω, map_one]
-  rcases eq_one_or_eq_or_eq_sq hω hω1 hσω3 with h | h | h
+  rcases eq_one_or_of_cube hω hω1 hσω3 with h | h | h
   · exact absurd (σ.injective (h.trans (map_one σ).symm)) hω1
   · exact h
   · exfalso

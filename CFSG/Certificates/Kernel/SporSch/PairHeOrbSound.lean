@@ -11,9 +11,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Certificates CFSG.Certificates.Native
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.PairNative
 
-theorem heoMask (w : Nat) : mask w = 2 ^ w - 1 := by
-  simp [mask, Nat.shiftLeft_eq]
-
 theorem heoFld (V o w : Nat) : fld(V, o, mask w) = V / 2 ^ o % 2 ^ w := by
   change (V >>> o) &&& mask w = _
   rw [heoMask, Nat.shiftRight_eq_div_pow]
@@ -42,7 +39,7 @@ theorem keyL_congr' (n : Nat) {f g : Nat → Nat} :
   | b :: bs, h => by
     change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) =
       strictN (keyL n g bs) (fun r => Nat.add (g b) (Nat.mul n r))
-    rw [strictN_val, strictN_val, keyL_congr' n fun c hc => h c (List.mem_cons_of_mem b hc),
+    rw [QMdlK.strictN_q, QMdlK.strictN_q, keyL_congr' n fun c hc => h c (List.mem_cons_of_mem b hc),
       h b List.mem_cons_self]
 
 theorem heoIx_lt {L t k c : Nat} (hL : 0 < L) (hc : c < L * t) : heoIx L k c < L * t := by
@@ -77,7 +74,7 @@ theorem heoLoop_spec {n L N w mw MB : Nat} {bs : List Nat} {Z KS R : Nat → Nat
         (keyL n (fun b => heoRd L w V k fld(MB, Nat.mul mw b, mask mw)) bs),
       strictB (heoMap N w Z V) (fun V' => heoLoop n L N w mw MB bs Z KS j fuel (Nat.succ k) V')) =
         true := h
-    rw [bAnd_iff, strictB_val] at h'
+    rw [bAnd_iff, CFSG.KS.PF.strictB_eqP] at h'
     rcases Nat.eq_or_lt_of_le hk1 with rfl | hlt
     · rw [Nat.eq_of_beq_eq_true h'.1]
       refine keyL_congr' n fun b hb => ?_
@@ -96,10 +93,32 @@ theorem heoAt_spec {w NR NL lv n L N mw MB OP : Nat} {LT PT X Z KS : Nat → Nat
     KS (Nat.add (Nat.mul j L) k) = keyL n (fun b => powF Z k (nfPtT w NR NL LT PT lv (nfX lv (X j))
       fld(OP, Nat.mul w (heoIx L k fld(MB, Nat.mul mw b, mask mw)), mask w))) bs := by
   unfold heoAt at h
-  rw [strictB_val, strictB_val] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   exact heoLoop_spec (R := fun m => nfPtT w NR NL LT PT lv (nfX lv (X j)) fld(OP, Nat.mul w m, mask w))
     hZ hIx L 0 _ (fun m hm => heoPack_fld hR hm) h k (Nat.zero_le k) (by omega) hk
 
 end CFSG.KS.SporSch
 
 end
+
+namespace CertificateChecks.KernelSpor.Fi22CtiA
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem pg_row {w m P i t : Nat} (ht : t < m) :
+    pg w (mask w) (pg (m * w) (mask (m * w)) P i) t = pg w (mask w) P (i * m + t) := by
+  unfold pg
+  rw [SporSch.heoMask, SporSch.heoMask]
+  change ((P >>> (m * w * i) &&& (2 ^ (m * w) - 1)) >>> (w * t) &&& (2 ^ w - 1)) =
+    (P >>> (w * (i * m + t)) &&& (2 ^ w - 1))
+  apply Nat.eq_of_testBit_eq
+  intro j
+  simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
+  by_cases hj : j < w
+  · have h1 : w * t + j < m * w := by nlinarith
+    have h2 : m * w * i + (w * t + j) = w * (i * m + t) + j := by ring
+    simp [hj, h1, h2]
+  · simp [hj]
+
+end CertificateChecks.KernelSpor.Fi22CtiA

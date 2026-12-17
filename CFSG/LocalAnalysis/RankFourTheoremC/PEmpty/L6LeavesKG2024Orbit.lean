@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Cycle
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -66,7 +68,7 @@ include h
 omit [DecidableEq Ω] in
 theorem cycle : z.IsCycle := isCycle_of_order h.prime h.order h.card_lt
 
-theorem card_support : z.support.card = p := card_support_eq h.prime h.order h.card_lt
+theorem card_support : z.supportFinset.card = p := card_support_eq h.prime h.order h.card_lt
 
 omit [DecidableEq Ω] in
 theorem p_ne_two : p ≠ 2 := by
@@ -94,7 +96,7 @@ theorem moved_all (hmove : ∃ x, z x ≠ x ∧ ∃ t ∈ T, t x ≠ x) :
   intro heq
   apply hne
   rw [← hi] at heq
-  simp only [Perm.mul_apply, perm_inv_apply_self] at heq
+  simp only [Perm.mul_apply, sylInvApply] at heq
   exact (z ^ i).injective heq
 
 theorem exists_two_in_orbit (hmove : ∀ x, z x ≠ x → ∃ t ∈ T, t x ≠ x) :
@@ -103,8 +105,8 @@ theorem exists_two_in_orbit (hmove : ∀ x, z x ≠ x → ∃ t ∈ T, t x ≠ x
   by_contra hcon
   push Not at hcon
   choose! g hgT hgne using hmove
-  set S := z.support with hS
-  have hmem : ∀ x, x ∈ S ↔ z x ≠ x := fun x => Equiv.Perm.mem_support
+  set S := z.supportFinset with hS
+  have hmem : ∀ x, x ∈ S ↔ z x ≠ x := fun x => Equiv.Perm.mem_supportFinset_iff
   have hgo : ∀ x, z x ≠ x → g x x ∈ orb T x := fun x hx => ⟨g x, hgT x hx, rfl⟩
   have hnot : ∀ x ∈ S, g x x ∉ S := by
     intro x hx hgx
@@ -119,7 +121,7 @@ theorem exists_two_in_orbit (hmove : ∀ x, z x ≠ x → ∃ t ∈ T, t x ≠ x
     refine ⟨(g y)⁻¹ * g x, T.mul_mem (T.inv_mem (hgT y hy')) (hgT x hx'), ?_⟩
     simp only [Perm.mul_apply]
     have : g x x = g y y := hxy
-    rw [this, perm_inv_apply_self]
+    rw [this, sylInvApply]
   have hdisj : Disjoint S (S.image fun x => g x x) := by
     rw [Finset.disjoint_left]
     intro a ha hb
@@ -150,7 +152,7 @@ theorem orbit_invariant {x y : Ω} (hx : z x ≠ x) (hy : z y ≠ y) (hne : y �
     rintro w ⟨t, ht, rfl⟩
     obtain ⟨s, hs, hsx⟩ := hyx
     refine ⟨((z ^ k) * t * (z ^ k)⁻¹) * s, T.mul_mem (h.conj_pow_mem k ht) hs, ?_⟩
-    have e : (z ^ k)⁻¹ (s x) = x := by rw [hsx, ← hk, perm_inv_apply_self]
+    have e : (z ^ k)⁻¹ (s x) = x := by rw [hsx, ← hk, sylInvApply]
     simp only [Perm.mul_apply, e]
   have hIter : ∀ n : ℕ, ∀ w ∈ orb T x, (z ^ (k * n)) w ∈ orb T x := by
     intro n
@@ -183,13 +185,13 @@ theorem exists_fixed_in_orbit {x : Ω} (hsub : ∀ w, z w ≠ w → w ∈ orb T 
     ∃ o ∈ orb T x, z o = o := by
   by_contra hcon
   push Not at hcon
-  have hset : orb T x = (z.support : Set Ω) := by
+  have hset : orb T x = (z.supportFinset : Set Ω) := by
     ext w
     constructor
     · intro hw
-      exact Finset.mem_coe.2 (Equiv.Perm.mem_support.2 (hcon w hw))
+      exact Finset.mem_coe.2 (Equiv.Perm.mem_supportFinset_iff.2 (hcon w hw))
     · intro hw
-      exact hsub w (Equiv.Perm.mem_support.1 (Finset.mem_coe.1 hw))
+      exact hsub w (Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_coe.1 hw))
   have hcard : Nat.card (orb T x) = p := by
     rw [hset, Nat.card_coe_set_eq, Set.ncard_coe_finset, h.card_support]
   have hdvd := card_orb_dvd T x
@@ -240,9 +242,9 @@ theorem free_at_o {x o : Ω} (hsub : ∀ w, z w ≠ w → w ∈ orb T x) (ho : o
       obtain ⟨s, hs, hso⟩ := orb_symm ho
       rw [← hso]
       exact hfix (t * s) (T.mul_mem ht hs)
-    have hsub1 : z.support ⊆ {o} := by
+    have hsub1 : z.supportFinset ⊆ {o} := by
       intro w hw
-      exact Finset.mem_singleton.2 (hall w (hsub w (Equiv.Perm.mem_support.1 hw)))
+      exact Finset.mem_singleton.2 (hall w (hsub w (Equiv.Perm.mem_supportFinset_iff.1 hw)))
     have := Finset.card_le_card hsub1
     rw [h.card_support, Finset.card_singleton] at this
     have := h.five_le
@@ -261,7 +263,7 @@ theorem fixed_outside {o : Ω} (hmove : ∃ w, z w ≠ w ∧ ∃ t ∈ T, t w �
       have hc : z * t * z⁻¹ * t⁻¹ ∈ T := T.mul_mem ((h.inv t).1 ht) (T.inv_mem ht)
       have hnot : t⁻¹ x ∉ orb T o := fun hmem => hx (by
         have := smul_mem_orb ht hmem
-        rwa [perm_apply_inv_self] at this)
+        rwa [sylApplyInv] at this)
       have hzf : z (t⁻¹ x) = t⁻¹ x := by
         by_contra hne
         exact hnot (hsub _ hne)
@@ -269,7 +271,7 @@ theorem fixed_outside {o : Ω} (hmove : ∃ w, z w ≠ w ∧ ∃ t ∈ T, t w �
         rw [Perm.inv_eq_iff_eq]
         exact hzf.symm
       have hx1 : (z * t * z⁻¹ * t⁻¹) x = x := by
-        simp only [Perm.mul_apply, hzf', perm_apply_inv_self, hzx]
+        simp only [Perm.mul_apply, hzf', sylApplyInv, hzx]
       have h1 := hfree _ hc hx1
       have h2 : z * t * z⁻¹ = t := mul_inv_eq_one.1 h1
       exact (mul_inv_eq_iff_eq_mul.1 h2).symm

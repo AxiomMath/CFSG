@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1OddACCheck
 public import CFSG.Sporadic.Schreier.Co1FullOrbits
 public import CFSG.Sporadic.Co1.Module.OddNative
 public import Certificates.Certificate2135
+import Certificates.Kernel.SporSch.Co1.OrbX2
+public import CFSG.Sporadic.Schreier.Co1OddACCheckInputs
 
 public section
 
@@ -54,7 +55,7 @@ theorem validRows_powRows {X : Array ℕ} (hX : validRows X = true) (k : ℕ) :
 theorem validRows_transposeRows (X : Array ℕ) : validRows (transposeRows 24 X) = true := by
   simp only [validRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
   refine ⟨by simp [transposeRows], fun i hi => ?_⟩
-  have h := CFSG.Sporadic.Co1.Module.Odd.transposeRows_lt X i
+  have h := Co1.Module.transposeRows_lt X i
   rw [Array.getElem?_eq_getElem hi, Option.getD_some] at h
   exact lt_of_lt_of_eq h (by norm_num)
 
@@ -147,11 +148,11 @@ theorem ncard_co1X_fix (Ms : List (Array ℕ)) :
     rw [hp, List.all_eq_true]
     constructor
     · intro h M hM
-      exact (CFSG.Sporadic.Co1.Module.Odd.isFixedN_iff M (fullOrb_two_lt hi)).1
+      exact (CFSG.Sporadic.Co1.Module.Odd.isFixedN_iff M (CertificateChecks.KernelSporSch.Co1Full2135.pts_lt hi)).1
         (h _ (List.mem_map_of_mem hM))
     · intro h Mt hMt
       obtain ⟨M, hM, rfl⟩ := List.mem_map.1 hMt
-      exact (CFSG.Sporadic.Co1.Module.Odd.isFixedN_iff M (fullOrb_two_lt hi)).2 (h M hM)
+      exact (CFSG.Sporadic.Co1.Module.Odd.isFixedN_iff M (CertificateChecks.KernelSporSch.Co1Full2135.pts_lt hi)).2 (h M hM)
   have hset : {v : Vec24 | v ∈ co1X ∧ ∀ M ∈ Ms, rowsMatrix 24 M *ᵥ v = v} =
       (fun i => toVecD 24 ((Native.fullOrb 2).pts[i]!)) '' {i | i < 98280 ∧ p i = true} := by
     ext v

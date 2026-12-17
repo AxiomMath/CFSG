@@ -132,3 +132,43 @@ structure CertificateFile where
     ChainArrays Q c.origArrs c.strongArrs c.baseArr c.wordArrs
 
 end CFSG.Monster.B.Mathieu
+
+end
+
+namespace CFSG.Monster.B.Mathieu
+
+public theorem wordValue_cons {G : Type*} [Group G] (gs : List G) (l : ℤ) (w : List ℤ) :
+    wordValue gs (l :: w) = letterValue gs l * wordValue gs w := by
+  simp [wordValue]
+
+end CFSG.Monster.B.Mathieu
+
+namespace CFSG.Sporadic.Schreier
+open CFSG.Monster.B.Mathieu
+
+public theorem letterValue_eq {M : Type*} [Group M] (gs : List M) (l : ℤ) :
+    letterValue gs l = if 0 < l then gs.getD (l.natAbs - 1) 1 else (gs.getD (l.natAbs - 1) 1)⁻¹ :=
+  rfl
+
+end CFSG.Sporadic.Schreier
+
+namespace CFSG.Monster.B.Mathieu
+
+public theorem wordValue_mem {G : Type*} [Group G] (gs : List G) (H : Subgroup G)
+    (hgs : ∀ g ∈ gs, g ∈ H) (w : List ℤ) : wordValue gs w ∈ H := by
+  induction w with
+  | nil => exact H.one_mem
+  | cons l w ih =>
+    rw [wordValue_cons]
+    refine H.mul_mem ?_ ih
+    have hg : gs.getD (l.natAbs - 1) 1 ∈ H := by
+      rw [List.getD_eq_getElem?_getD]
+      cases h : gs[l.natAbs - 1]? with
+      | none => exact H.one_mem
+      | some g => exact hgs g (List.mem_of_getElem? h)
+    rw [Sporadic.Schreier.letterValue_eq]
+    split
+    · exact hg
+    · exact H.inv_mem hg
+
+end CFSG.Monster.B.Mathieu

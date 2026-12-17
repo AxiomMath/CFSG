@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -42,14 +45,6 @@ theorem uc22p22r_L2_card_normalizer [Finite X] (h : IsL2 X n) (U : Sylow 2 X) :
     rfl
   rw [hcard1, ← h3, mul_comm, Subgroup.index_mul_card, Nat.card_congr e.toEquiv]
 
-theorem uc22p22r_dvd_succ {p : ℕ} (hpn : (2 : ℤ) ^ n ≡ -1 [ZMOD (p : ℤ)]) : p ∣ 2 ^ n + 1 := by
-  have h1 : (p : ℤ) ∣ -1 - 2 ^ n := Int.modEq_iff_dvd.1 hpn
-  have h2 : (p : ℤ) ∣ ((2 ^ n + 1 : ℕ) : ℤ) := by
-    have : ((2 ^ n + 1 : ℕ) : ℤ) = -(-1 - 2 ^ n) := by push_cast; ring
-    rw [this]
-    exact h1.neg_right
-  exact Int.natCast_dvd_natCast.1 h2
-
 theorem uc22p22r_L2_exists_orderOf [Finite X] (h : IsL2 X n) {p : ℕ} (hp : p.Prime)
     (hpn : (2 : ℤ) ^ n ≡ -1 [ZMOD (p : ℤ)]) : ∃ x : X, orderOf x = p := by
   have : Fact p.Prime := ⟨hp⟩
@@ -58,7 +53,7 @@ theorem uc22p22r_L2_exists_orderOf [Finite X] (h : IsL2 X n) {p : ℕ} (hp : p.P
     rw [← Nat.sq_sub_sq, one_pow]
   have hdvd : p ∣ Nat.card X := by
     rw [uc22p22r_L2_card h, h2]
-    exact ((uc22p22r_dvd_succ hpn).mul_right _).mul_left _
+    exact ((dvd_of_cong hpn).mul_right _).mul_left _
   exact exists_prime_orderOf_dvd_card' p hdvd
 
 theorem uc22p22r_L2_pElt_normalizer [Finite X] (h : IsL2 X n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -361,30 +356,6 @@ section Tools
 
 variable {G : Type} [Group G]
 
-theorem uc22p22r_map_conj_mul (K : Subgroup G) (g h : G) :
-    K.map (MulAut.conj (g * h)).toMonoidHom =
-      (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem uc22p22r_map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp
-
-theorem uc22p22r_inv_mul_mem_normalizer {K L : Subgroup G}
-    (hconj : ∀ g : G, K.map (MulAut.conj g).toMonoidHom = K ∨ K.map (MulAut.conj g).toMonoidHom = L)
-    {g h : G} (hg : g ∉ normalizer (K : Set G)) (hh : h ∉ normalizer (K : Set G)) :
-    g⁻¹ * h ∈ normalizer (K : Set G) := by
-  have hgL : K.map (MulAut.conj g).toMonoidHom = L :=
-    (hconj g).resolve_left fun h' => hg (Subgroup.mem_normalizer_iff_map_conj_eq.2 h')
-  have hhL : K.map (MulAut.conj h).toMonoidHom = L :=
-    (hconj h).resolve_left fun h' => hh (Subgroup.mem_normalizer_iff_map_conj_eq.2 h')
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  show K.map (MulAut.conj (g⁻¹ * h)).toMonoidHom = K
-  rw [uc22p22r_map_conj_mul, hhL, ← hgL, ← uc22p22r_map_conj_mul, inv_mul_cancel, uc22p22r_map_conj_one]
-
 theorem uc22p22r_normalizer_normal {K L : Subgroup G}
     (hconj : ∀ g : G, K.map (MulAut.conj g).toMonoidHom = K ∨ K.map (MulAut.conj g).toMonoidHom = L) :
     (normalizer (K : Set G)).Normal := by
@@ -518,7 +489,7 @@ theorem uc22p22r_exists_invariant_lift [Finite G] {T S N : Subgroup G} (hT2 : Is
   let θ : ↥T →* MulAut (↥N ⧸ S.subgroupOf N) := quotAutHom (S.subgroupOf N) ρ₀ hρ₀S
   have hθ : ∀ (t : ↥T) (x : ↥N), θ t (QuotientGroup.mk x) = QuotientGroup.mk (ρ₀ t x) :=
     fun t x => quotAutHom_mk _ _ _ t x
-  obtain ⟨Ps, hPs⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 2 p hT2 hodd θ
+  obtain ⟨Ps, hPs⟩ := exists_invariant 2 p hT2 hodd θ
   set q₀ : ↥N →* ↥N ⧸ S.subgroupOf N := QuotientGroup.mk' (S.subgroupOf N) with hq₀
   set Bt : Subgroup ↥N := (Ps : Subgroup (↥N ⧸ S.subgroupOf N)).comap q₀ with hBt
   refine ⟨Bt.map N.subtype, ?_, Subgroup.map_subtype_le _, ?_, ?_⟩
@@ -589,3 +560,39 @@ theorem uc22p22r_exists_fixed_ne_zero [Finite Vmod] {p : ℕ} (hp : p.Prime) {P 
 end Fixed
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem not_dvd_card_quotient_pElementSubgroup {X : Type} [Group X] [Finite X] {p : ℕ}
+    (hp : p.Prime) :
+    ¬ p ∣ Nat.card (X ⧸ CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)) := by
+  classical
+  have : Fact p.Prime := ⟨hp⟩
+  let L : Subgroup X := CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)
+  have hLn : L.Normal := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_pElementSubgroup_normal
+  intro hdvd
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective L x
+  obtain ⟨e, m, hpm, hm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos g).ne' p hp.ne_one
+  set n := m ^ Nat.totient (p ^ e) with hn
+  have hφpos : 0 < Nat.totient (p ^ e) := Nat.totient_pos.mpr (pow_pos hp.pos e)
+  have hmn : m ∣ n := dvd_pow_self m hφpos.ne'
+  have hpn : ¬ p ∣ n := fun h => hpm (hp.dvd_of_dvd_pow h)
+  have hgn : (QuotientGroup.mk' L g) ^ n = 1 := by
+    rw [← map_pow]
+    refine (QuotientGroup.eq_one_iff (N := L) (x := g ^ n)).mpr ?_
+    refine Subgroup.subset_closure ⟨Subgroup.mem_top _, ?_⟩
+    have hpow : (g ^ n) ^ p ^ e = 1 := by
+      obtain ⟨j, hj⟩ := hmn
+      rw [hj, ← pow_mul, show m * j * p ^ e = (p ^ e * m) * j by ring, ← hm,
+        pow_mul, pow_orderOf_eq_one, one_pow]
+    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hpow)
+    exact ⟨k, hk⟩
+  have hpdvdn : p ∣ n := by
+    rw [← hx]
+    exact orderOf_dvd_of_pow_eq_one hgn
+  exact hpn hpdvdn
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

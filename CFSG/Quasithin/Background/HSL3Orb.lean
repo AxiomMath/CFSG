@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3Fix
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -41,7 +43,7 @@ theorem eq_zero_or_eq_of_cross_eq_zero (hK : Nat.card K = 2) {y z : Fin 3 → K}
   rw [LinearIndependent.pair_iff' hz] at hdep
   push Not at hdep
   obtain ⟨μ, hμ⟩ := hdep
-  rcases eq_zero_or_eq_one_of_card hK μ with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK μ with rfl | rfl
   · left
     rw [← hμ, zero_smul]
   · right
@@ -51,7 +53,7 @@ theorem cross_ne_zero (hK : Nat.card K = 2) {u v : Fin 3 → K} (hu : u ≠ 0) (
     (huv : u ≠ v) : u ⨯₃ v ≠ 0 := by
   rw [crossProduct_ne_zero_iff_linearIndependent, LinearIndependent.pair_iff' hu]
   intro μ hμ
-  rcases eq_zero_or_eq_one_of_card hK μ with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK μ with rfl | rfl
   · rw [zero_smul] at hμ
     exact hv hμ.symm
   · rw [one_smul] at hμ
@@ -71,7 +73,7 @@ theorem exists_dot_eq_one_of_two (hK : Nat.card K = 2) {A B : Set (Fin 3 → K)}
   by_contra hcon
   push Not at hcon
   have h0 : ∀ a ∈ A, ∀ b ∈ B, b ⬝ᵥ a = 0 := fun a ha b hb =>
-    (eq_zero_or_eq_one_of_card hK _).resolve_right (hcon a ha b hb)
+    (eq_zero_or_one_of_card_two hK _).resolve_right (hcon a ha b hb)
   have hx' := (eq_zero_or_eq_cross hK hu hv huv (h0 u huA x hxB) (h0 v hvA x hxB)).resolve_left hx
   have hy' := (eq_zero_or_eq_cross hK hu hv huv (h0 u huA y hyB) (h0 v hvA y hyB)).resolve_left hy
   exact hxy (hx'.trans hy'.symm)
@@ -312,7 +314,7 @@ theorem card_fixV_le_four (hK : Nat.card K = 2) {x : MulAut (StdMod (Fin 3) K)} 
     apply hx
     refine MulEquiv.ext fun v => ?_
     rw [MulAut.one_apply]
-    exact H.mem_fixV_zpowers_iff.mp (h ▸ Subgroup.mem_top v)
+    exact mem_fixV_zpowers_iff_apply.mp (h ▸ Subgroup.mem_top v)
   have h1 := Subgroup.card_mul_index (fixV (Subgroup.zpowers x))
   rw [card_stdMod, hK, Fintype.card_fin] at h1
   have h2 : (fixV (Subgroup.zpowers x)).index ≠ 1 := fun h => hne (Subgroup.index_eq_one.mp h)
@@ -328,7 +330,7 @@ theorem three_le_of_fix (hK : Nat.card K = 2) {p : MulAut (PairMod K)} (hpN : p 
     (hU16 : Nat.card U * 4 = 2 ^ 6) :
     3 ≤ Nat.card ↥(U ⊓ V₁ K) ∧ 3 ≤ Nat.card ↥(U ⊓ V₂ K) := by
   have hUfix : U ≤ fixV (Subgroup.zpowers p) := fun u hu =>
-    H.mem_fixV_zpowers_iff.mpr (hU u hu)
+    mem_fixV_zpowers_iff_apply.mpr (hU u hu)
   have hcardU : Nat.card U = 16 := by omega
   have h16 : 16 ≤ Nat.card ↥(fixV (Subgroup.zpowers p)) :=
     hcardU ▸ Subgroup.card_le_of_le hUfix
@@ -347,7 +349,7 @@ theorem three_le_of_fix (hK : Nat.card K = 2) {p : MulAut (PairMod K)} (hpN : p 
       have h' : (v : PairMod K).2 = (w : PairMod K).2 := h
       apply Subtype.ext
       refine Prod.ext ?_ h'
-      rw [key _ (H.mem_fixV_zpowers_iff.mp v.2), key _ (H.mem_fixV_zpowers_iff.mp w.2), h']
+      rw [key _ (mem_fixV_zpowers_iff_apply.mp v.2), key _ (mem_fixV_zpowers_iff_apply.mp w.2), h']
     have h8 := Nat.card_le_card_of_injective _ hinj
     rw [card_stdMod, hK, Fintype.card_fin] at h8
     omega
@@ -370,8 +372,8 @@ theorem three_le_of_fix (hK : Nat.card K = 2) {p : MulAut (PairMod K)} (hpN : p 
     rw [← Nat.card_prod]
     refine Nat.card_le_card_of_injective
       (fun v => (⟨(v : PairMod K).1, ?_⟩, ⟨(v : PairMod K).2, ?_⟩)) ?_
-    · exact H.mem_fixV_zpowers_iff.mpr (key _ (H.mem_fixV_zpowers_iff.mp v.2)).1
-    · exact H.mem_fixV_zpowers_iff.mpr (key _ (H.mem_fixV_zpowers_iff.mp v.2)).2
+    · exact mem_fixV_zpowers_iff_apply.mpr (key _ (mem_fixV_zpowers_iff_apply.mp v.2)).1
+    · exact mem_fixV_zpowers_iff_apply.mpr (key _ (mem_fixV_zpowers_iff_apply.mp v.2)).2
     · intro v w h
       have h1 := congrArg (fun z => (z.1 : StdMod (Fin 3) K)) h
       have h2 := congrArg (fun z => (z.2 : StdMod (Fin 3) K)) h
@@ -396,16 +398,16 @@ theorem three_le_of_fix (hK : Nat.card K = 2) {p : MulAut (PairMod K)} (hpN : p 
       (fun v : ↥(fixV (Subgroup.zpowers (matAut γ))) =>
         (⟨((v : StdMod (Fin 3) K), 1), Subgroup.mem_inf.mpr ⟨?_, mem_V₁.mpr rfl⟩⟩ :
           ↥(U ⊓ V₁ K))) ?_)
-    · rw [hUeq, H.mem_fixV_zpowers_iff, pairHom_apply, pairAut_apply,
-        H.mem_fixV_zpowers_iff.mp v.2, map_one]
+    · rw [hUeq, mem_fixV_zpowers_iff_apply, pairHom_apply, pairAut_apply,
+        mem_fixV_zpowers_iff_apply.mp v.2, map_one]
     · intro v w h
       exact Subtype.ext (congrArg (fun z : ↥(U ⊓ V₁ K) => (z : PairMod K).1) h)
   · refine le_trans (by omega) (Nat.card_le_card_of_injective
       (fun v : ↥(fixV (Subgroup.zpowers (matAut (dualGL γ)))) =>
         (⟨(1, (v : StdMod (Fin 3) K)), Subgroup.mem_inf.mpr ⟨?_, mem_V₂.mpr rfl⟩⟩ :
           ↥(U ⊓ V₂ K))) ?_)
-    · rw [hUeq, H.mem_fixV_zpowers_iff, pairHom_apply, pairAut_apply,
-        H.mem_fixV_zpowers_iff.mp v.2, map_one]
+    · rw [hUeq, mem_fixV_zpowers_iff_apply, pairHom_apply, pairAut_apply,
+        mem_fixV_zpowers_iff_apply.mp v.2, map_one]
     · intro v w h
       exact Subtype.ext (congrArg (fun z : ↥(U ⊓ V₂ K) => (z : PairMod K).2) h)
 

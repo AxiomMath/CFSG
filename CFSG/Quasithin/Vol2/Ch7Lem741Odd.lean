@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch7Lem741
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,14 +52,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_odd_of_pow_two_pow {M : Type*} [Monoid M] {x : M} (hx : Odd (orderOf x))
-    {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  rcases Nat.eq_zero_or_pos j with h0 | hpos
-  · rwa [h0, pow_zero, orderOf_eq_one_iff] at hj
-  · rw [hj] at hx
-    exact absurd ((Nat.even_pow' hpos.ne').mpr even_two) (Nat.not_even_iff_odd.mpr hx)
-
 theorem exists_odd_lift {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤ V)
     {y' : MulAut (IntMod V hV)} (hy : y' ∈ autI hV ⊤) (hy1 : y' ≠ 1) (hyo : Odd (orderOf y'))
     (hfix : LeFixI hV U (Subgroup.zpowers y')) :
@@ -87,7 +80,7 @@ theorem exists_odd_lift {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤
   · intro hc
     have h1 : convI hV ⟨(g : G) ^ 2 ^ k, hyN⟩ = 1 := (convI_eq_one_iff hV _).2 hc
     rw [hconv] at h1
-    exact hy1 (eq_one_of_odd_of_pow_two_pow hyo h1)
+    exact hy1 (eq_one_of_odd_of_pow hyo h1)
 
 theorem betaH_le_of_odd {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤ V) {y : G}
     (hy : y ∈ Subgroup.normalizer (V : Set G) ⊓ Subgroup.centralizer (U : Set G))
@@ -119,7 +112,7 @@ theorem betaH_le_of_odd {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤
     rw [Ne, twoResidual_eq_bot_iff]
     intro hp
     obtain ⟨k, hk⟩ := hp ⟨y', hyU⟩
-    exact hy'1 (eq_one_of_odd_of_pow_two_pow hy'o (by simpa using congrArg Subtype.val hk))
+    exact hy'1 (eq_one_of_odd_of_pow hy'o (by simpa using congrArg Subtype.val hk))
   rw [mQuot_eq_rkIdx_comap hV hUV]
   unfold betaH
   exact iInf_le_of_le _ (iInf_le_of_le hU'top (iInf_le _ hres))

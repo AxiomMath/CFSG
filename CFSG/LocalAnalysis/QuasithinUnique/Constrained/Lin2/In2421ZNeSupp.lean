@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,8 +21,8 @@ theorem conjR_zpowers (s h : G) :
 
 theorem relIndex_conjR [Finite G] {S T : Subgroup G} (hST : S ≤ T) (h : G) :
     (conjR S h).relIndex (conjR T h) = S.relIndex T := by
-  have h1 := card_eq_mul_of_relIndex hST
-  have h2 := card_eq_mul_of_relIndex (conjR_mono hST h)
+  have h1 := card_eq_mul_relIndex_le hST
+  have h2 := card_eq_mul_relIndex_le (conjR_mono hST h)
   rw [card_conjR, card_conjR] at h2
   have hpos : 0 < Nat.card S := Nat.card_pos
   exact (Nat.eq_of_mul_eq_mul_left hpos (h1.symm.trans h2)).symm
@@ -50,8 +52,8 @@ theorem card_centerOf_R_of_ne_bot (hc : centerOf L ≠ ⊥) {x : G} (hx : x ∈ 
       (Subgroup.mem_centralizer_iff.1 (hZxR hy).2 z (hZR hz).1).symm
     have hN : lin2Z L (thompsonJ S) ≤
         Subgroup.normalizer (conjR (lin2Z L (thompsonJ S)) x : Set G) :=
-      le_normalizer_of_commute hcomm
-    have h := card_sup_mul_card_inf hN
+      le_normalizer_of_elementwise_commute hcomm
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
     rw [← hZR2, hZinf, Subgroup.card_bot, mul_one, hZcard, card_conjR, hZcard, ← pow_add] at h
     rw [h]
     congr 1
@@ -63,7 +65,7 @@ theorem not_forall_commute_Z (hc : centerOf L ≠ ⊥) {a : G} (haT : a ∈ T)
   intro hall
   by_cases haS : a ∈ S
   · have hRlt : thompsonJ S < S :=
-      lt_of_le_of_ne (thompsonJ_le_self S) (fun h => haR (by rw [h]; exact haS))
+      lt_of_le_of_ne (Setup.Campbell.thompsonJ_le_self' S) (fun h => haR (by rw [h]; exact haS))
     have hcard := E.card_Z_inf_centralizer hcfg hRlt (Z := lin2Z L (thompsonJ S)) rfl haS haR ha2
     have hle : lin2Z L (thompsonJ S) ≤
         lin2Z L (thompsonJ S) ⊓ Subgroup.centralizer ({a} : Set G) := fun y hy =>
@@ -122,7 +124,7 @@ theorem conjR_centerOf_le_centralizer {g w : G} (hw : w ∈ conjR (thompsonJ S) 
 omit E in
 theorem isPGroup_conjR_centerOf (g : G) : IsPGroup 2 ↥(conjR (centerOf (thompsonJ S)) g) :=
   (isPGroup_conjR_iff 2).2 (hcfg.sylowT.isPGroup.to_le
-    (inf_le_left.trans ((thompsonJ_le_self S).trans hcfg.S_le_T)))
+    (inf_le_left.trans ((Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T)))
 
 theorem conjR_centerOf_eq_sup (hc : centerOf L ≠ ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ S) (g : G) :
     conjR (centerOf (thompsonJ S)) g =

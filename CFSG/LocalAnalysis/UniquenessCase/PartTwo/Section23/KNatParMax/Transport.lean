@@ -63,17 +63,6 @@ theorem normalizer_subgroupOf_eq {G : Type} [Group G] {H S : Subgroup G} (hSH : 
       have h1 : (h : G) * (x : G) * (h : G)⁻¹ ∈ S := Subgroup.mem_subgroupOf.1 hx
       exact Subgroup.mem_subgroupOf.2 ((hh (x : G)).2 h1)
 
-theorem le_normalizer_of_subgroupOf_le {G : Type} [Group G] {H S X : Subgroup G} (hSH : S ≤ H)
-    (hXH : X ≤ H)
-    (h : X.subgroupOf H ≤ Subgroup.normalizer ((S.subgroupOf H : Subgroup ↥H) : Set ↥H)) :
-    X ≤ Subgroup.normalizer (S : Set G) := by
-  rw [normalizer_subgroupOf_eq hSH] at h
-  intro x hx
-  have hxH : (⟨x, hXH hx⟩ : ↥H) ∈ X.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
-  have h1 := h hxH
-  rw [Subgroup.mem_subgroupOf] at h1
-  simpa using h1
-
 private lemma mem_pointStab_iff_M01 {H S : Subgroup (MulAut W)} (hS : IsSylowIn 2 S H)
     (h : ↥H) :
     h ∈ KTabD.pointStab H hS.toSylow ↔ (h : MulAut W) ∈ stabSub (fixV S) := by

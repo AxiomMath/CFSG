@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN28X0Grp
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,35 +32,11 @@ theorem central_mem_sylow_two [Finite G] {C S : Subgroup G} (hS2 : IsPGroup 2 S)
   have h1 : N ≤ (Q : Subgroup ↥C) := hN2.le_sylow_of_normal Q
   exact h1 (Subgroup.mem_zpowers t₀)
 
-theorem exists_central_of_normal [Finite G] {S X : Subgroup G} (hS2 : IsPGroup 2 S) (hXS : X ≤ S)
-    (hSN : S ≤ Subgroup.normalizer (X : Set G)) (hX : X ≠ ⊥) :
-    ∃ z ∈ X, z ≠ 1 ∧ ∀ s ∈ S, s * z = z * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥S := hS2.isNilpotent
-  let H : Subgroup ↥S := X.subgroupOf S
-  have : H.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hXS).2 hSN
-  have hH : H ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro x hx
-    have h1 : (⟨x, hXS hx⟩ : ↥S) ∈ H := hx
-    rw [h, Subgroup.mem_bot] at h1
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val h1)
-  obtain ⟨⟨z, hz⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hH)
-  refine ⟨(z : G), hz.1, fun h => hz1 ?_, fun s hs => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    exact h
-  · have := Subgroup.mem_center_iff.1 hz.2 ⟨s, hs⟩
-    exact congrArg Subtype.val this
-
 theorem t_mem_X [Finite G] {Γ S X : Subgroup G} (e : ↥Γ ≃* Equiv.Perm (Fin 8)) (hSΓ : S ≤ Γ)
     (hS2 : IsPGroup 2 S) (hSidx : ¬ 2 ∣ (S.subgroupOf Γ).index) (hXS : X ≤ S)
     (hSN : S ≤ Subgroup.normalizer (X : Set G)) (hX : X ≠ ⊥) {t : G} (htS : t ∈ S) (ht1 : t ≠ 1)
     (htc : ∀ s ∈ S, s * t = t * s) : t ∈ X := by
-  obtain ⟨z, hzX, hz1, hzc⟩ := exists_central_of_normal hS2 hXS hSN hX
+  obtain ⟨z, hzX, hz1, hzc⟩ := harE16_exists_mem_center hS2 hXS hSN hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let S₀ : Subgroup ↥Γ := S.subgroupOf Γ
   let S' : Subgroup (Equiv.Perm (Fin 8)) := S₀.map (e : ↥Γ →* Equiv.Perm (Fin 8))

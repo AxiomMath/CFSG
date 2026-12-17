@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EType
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EULift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUCase
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7U4Lift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -27,7 +29,7 @@ theorem eq_card_of_quotient_psl2 {X : Type} [Group X] {N : Subgroup X} [N.Normal
     [Field F₀] [Finite F₀] (hF₀ : Odd (Nat.card F₀)) (eX : X ⧸ N ≃* GorensteinWalter.PSL2 F₀) :
     p ^ g = Nat.card F₀ := by
   obtain ⟨-, F', _, _, hF', ⟨eF'⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hXm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hXm
   have hQodd : Odd (p ^ g) := (hp.odd_of_ne_two hp2).pow
   have h1 : Nat.card (X ⧸ N) = p ^ g * ((p ^ g) ^ 2 - 1) / 2 := by
     rw [Nat.card_congr (eF'.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F').symm).toEquiv,
@@ -35,10 +37,10 @@ theorem eq_card_of_quotient_psl2 {X : Type} [Group X] {N : Subgroup X} [N.Normal
   have h3 : Nat.card (X ⧸ N) = Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) / 2 := by
     rw [Nat.card_congr eX.toEquiv, Catalog7Std.card_psl2_of_odd hF₀ rfl]
   have h4 : p ^ g * ((p ^ g) ^ 2 - 1) = Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) := by
-    have ha := Catalog7Std.two_dvd_mul_sq_sub (p ^ g)
-    have hb := Catalog7Std.two_dvd_mul_sq_sub (Nat.card F₀)
+    have ha := two_dvd_cubeSub (p ^ g)
+    have hb := two_dvd_cubeSub (Nat.card F₀)
     omega
-  exact Catalog7Std.eq_of_mul_sq_sub_eq (Nat.one_le_pow _ _ hp.pos) Nat.card_pos h4
+  exact eq_of_mul_sq_sub_one_eq (Nat.one_le_pow _ _ hp.pos) Nat.card_pos h4
 
 variable {r e : ℕ} {K : Type} [Field K] (h : UnitaryFieldData r e K)
 
@@ -93,7 +95,7 @@ theorem psu4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   have : Finite K := h.finite
   obtain ⟨-, F', _, _, hF', ⟨eF'⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hXm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hXm
   have hQodd : Odd (p ^ g) := (hp.odd_of_ne_two hp2).pow
   let eB : X ⧸ pPrimeCore 2 X ≃* GorensteinWalter.PSL2 F' :=
     eF'.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F').symm
@@ -109,7 +111,7 @@ theorem psu4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
         (by norm_num) α (orderOf_eq_prime hα2 hα1) 2 Nat.prime_two L' hL'
   have hcore : pPrimeCore 2 X = center X := by
     apply le_antisymm
-    · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hXq (pPrimeCore 2 X)
+    · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hXq (pPrimeCore 2 X)
         with h' | h'
       · exact h'
       · exfalso
@@ -137,7 +139,7 @@ theorem psu4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h')
   let eZ : X ⧸ center X ≃* X ⧸ pPrimeCore 2 X := QuotientGroup.quotientMulEquivOfEq hcore.symm
   have hXmZ : Blueprint.LieModel (X ⧸ center X) .PSL 2 p g :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hXm
+    Blueprint.LieModel.of_mulEquiv eZ.symm hXm
   have hXC : CFSG.Assembly.IsComponentOf X (centralizer ({x} : Set H)) := by
     have hsub : (X.subgroupOf (centralizer ({x} : Set H))).IsSubnormal := hX.choose_spec.2.1
     have hq : CFSG.IsQuasisimple (X.subgroupOf (centralizer ({x} : Set H))) :=
@@ -150,7 +152,7 @@ theorem psu4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
     · exact hg
   have hsX : SmallSource X := Or.inl ⟨p, g, hp, hp2, hg1, h5, hXmZ, hZodd⟩
   obtain ⟨-, -, -, hL₁⟩ := OddSelector.socle_images φ hinj hρW hXF hXC
-  have hcj := OddClassSelector.conj_injective hZ
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨hX', hX'map⟩ := OddClassSelector.isComponentOf_comap_conj hcj hL₁
   have hX'eq := comap_conj_map_eq φ hρW hcj hXF
   let eXX' : X ≃* (X.map ρ).comap MulAut.conj :=

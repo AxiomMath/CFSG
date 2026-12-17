@@ -34,7 +34,7 @@ theorem pCoreOf_Y_le_Ni (N : Subgroup (MulAut ↥(VZ T M))) :
     cx.c.hyp.le_normalizer (Y153_le Mc M hρY)
   refine S153E.mem_preAut153.2 ⟨Subgroup.mem_sup_left hρY, hρN, ?_⟩
   have : conjAct (VZ T M) ⟨ρ, hρN⟩ = 1 :=
-    (conjAct_eq_one_iff _ _).2 (pCoreOf_Y_le_centralizer cx hρ)
+    (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).2 (pCoreOf_Y_le_centralizer cx hρ)
   rw [this]
   exact N.one_mem
 
@@ -94,7 +94,7 @@ theorem centralizer_normalizes_Ni (cx : Ctx15350 T Mc M V₁ V₂ t) (N : Subgro
   have hrnN : r * n * r⁻¹ ∈ Subgroup.normalizer (VZ T M : Set G) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hrN hnN) (Subgroup.inv_mem _ hrN)
   refine S153E.mem_preAut153.2 ⟨hrI, hrnN, ?_⟩
-  have h1 : conjAct (VZ T M) ⟨r, hrN⟩ = 1 := (conjAct_eq_one_iff _ _).2 hrC
+  have h1 : conjAct (VZ T M) ⟨r, hrN⟩ = 1 := (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).2 hrC
   have : conjAct (VZ T M) ⟨r * n * r⁻¹, hrnN⟩ =
       conjAct (VZ T M) ⟨r, hrN⟩ * conjAct (VZ T M) ⟨n, hnN⟩ * (conjAct (VZ T M) ⟨r, hrN⟩)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul]
@@ -168,7 +168,7 @@ theorem centralizer_T_le_pCoreOf_Y (h113 : StageLemma14113) (c : Chain15354 cx N
       Subgroup.mul_mem _ (Subgroup.inv_mem _ hb) hB1
     have hY1 : b⁻¹ * (d * b * d⁻¹) ∈ Y153 Mc M := by
       have h1 : b⁻¹ * d * b⁻¹⁻¹ ∈ Y153 Mc M :=
-        (Subgroup.mem_normalizer_iff.mp (T_le_normalizer_Y cx (T.inv_mem hb.1)) d).mp hdY
+        (Subgroup.mem_normalizer_iff.mp (S153E55.T_le_normalizer_Y cx (T.inv_mem hb.1)) d).mp hdY
       have e : b⁻¹ * (d * b * d⁻¹) = (b⁻¹ * d * b⁻¹⁻¹) * d⁻¹ := by group
       rw [e]
       exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hdY)

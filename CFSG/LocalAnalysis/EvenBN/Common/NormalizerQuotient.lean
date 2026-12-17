@@ -184,3 +184,110 @@ theorem isPGroup_lift [Finite G] {p : ℕ} [Fact p.Prime] (hA : IsPGroup p A)
   rw [card_lift, hm, hn, pow_add]
 
 end CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.ModCoset
+open Subgroup
+open scoped commutatorElement Pointwise
+open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+variable {G : Type*} [Group G]
+
+public theorem exists_proj_of_mem_bar {Z X : Subgroup G} {x : Bar Z} (hx : x ∈ bar Z X) :
+    ∃ y : normalizer (Z : Set G), (y : G) ∈ X ∧ proj Z y = x := by
+  obtain ⟨y, hy, rfl⟩ := hx
+  exact ⟨y, mem_subgroupOf.1 hy, rfl⟩
+
+end CFSG.LocalAnalysis.EvenBN.G2.ModCoset
+
+namespace CFSG.LocalAnalysis.EvenBN.U4
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.U5.mem_normalizer_lift_of_proj {G : Type*} [Group G] [Finite G] {A : Subgroup G}
+    {Y : Subgroup (Bar A)} {g : normalizer (A : Set G)}
+    (hg : proj A g ∈ normalizer (Y : Set (Bar A))) : (g : G) ∈ normalizer (lift Y : Set G) := by
+  refine mem_normalizer_fintype fun x hx => ?_
+  obtain ⟨hxN, hxY⟩ := mem_lift_iff.1 hx
+  refine mem_lift_iff.2 ⟨mul_mem (mul_mem g.2 hxN) (inv_mem g.2), ?_⟩
+  have := (mem_normalizer_iff.1 hg _).1 hxY
+  rwa [← map_inv, ← map_mul, ← map_mul] at this
+
+end CFSG.LocalAnalysis.EvenBN.U4
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.ModCoset
+open Subgroup
+open scoped commutatorElement Pointwise
+open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+variable {G : Type*} [Group G]
+
+public theorem proj_comm_of_commutator_mem {Z : Subgroup G} {x y : normalizer (Z : Set G)}
+    (hxy : ⁅(x : G), (y : G)⁆ ∈ Z) : proj Z x * proj Z y = proj Z y * proj Z x := by
+  have h1 : proj Z ⁅x, y⁆ = 1 := proj_eq_one_iff.2 (by simpa [commutatorElement_def] using hxy)
+  rw [map_commutatorElement] at h1
+  exact commutatorElement_eq_one_iff_mul_comm.1 h1
+
+end CFSG.LocalAnalysis.EvenBN.G2.ModCoset
+
+namespace CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN2Aux
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Common
+open scoped MatrixGroups
+open scoped commutatorElement
+open NormalizerQuotient
+variable {G : Type*} [Group G] {W : Subgroup G}
+
+public theorem bar_sup {X Y : Subgroup G} (hX : X ≤ normalizer (W : Set G))
+    (hY : Y ≤ normalizer (W : Set G)) : bar W (X ⊔ Y) = bar W X ⊔ bar W Y := by
+  unfold bar
+  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
+
+end CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN2Aux
+
+namespace CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN2Aux
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Common
+open scoped MatrixGroups
+open scoped commutatorElement
+open NormalizerQuotient
+variable {G : Type*} [Group G] {W : Subgroup G}
+
+public theorem mem_bar_iff_exists {X : Subgroup G} {y : Bar W} :
+    y ∈ bar W X ↔ ∃ x : normalizer (W : Set G), (x : G) ∈ X ∧ proj W x = y := by
+  unfold bar
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨x, mem_subgroupOf.1 hx, rfl⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨x, mem_subgroupOf.2 hx, rfl⟩
+
+end CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN2Aux
+
+namespace CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1HatAux
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Common
+open scoped MatrixGroups
+variable {G : Type*} [Group G]
+
+public theorem bar_inf {A X Y : Subgroup G} (hAX : A ≤ X) (hAY : A ≤ Y) :
+    NormalizerQuotient.bar A (X ⊓ Y) = NormalizerQuotient.bar A X ⊓ NormalizerQuotient.bar A Y := by
+  ext y
+  obtain ⟨x, rfl⟩ := NormalizerQuotient.proj_surjective y
+  rw [NormalizerQuotient.mem_bar_iff (le_inf hAX hAY), Subgroup.mem_inf, Subgroup.mem_inf,
+    NormalizerQuotient.mem_bar_iff hAX, NormalizerQuotient.mem_bar_iff hAY]
+
+end CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1HatAux
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Sec312
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+variable {G : Type*} [Group G] {A : Subgroup G}
+
+public theorem bar_self : bar A A = ⊥ := by
+  ext y
+  obtain ⟨x, rfl⟩ := proj_surjective y
+  rw [mem_bar_iff le_rfl, Subgroup.mem_bot, proj_eq_one_iff]
+
+end CFSG.LocalAnalysis.EvenBN.U5.Sec312

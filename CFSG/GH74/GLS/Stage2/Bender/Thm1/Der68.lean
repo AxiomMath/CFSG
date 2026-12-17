@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Nilp
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der62
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der65
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -69,7 +72,7 @@ theorem prop6_8_of (h65 : Prop6_5) (h66 : Prop6_6) (h67 : Prop6_7) (hplane : Odd
     have : (Q : Subgroup ↥X) = ⊥ := (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp h
     exact Sylow.ne_bot_of_dvd_card Q hrX this
   have hXrn : normalizer (X : Set G) ≤ normalizer (Xr : Set G) :=
-    le_normalizer_of_characteristic (L := X) (H := normalizer (X : Set G)) le_rfl (Q : Subgroup ↥X)
+    le_normalizer_map_of_characteristic (K := X) (L := normalizer (X : Set G)) le_rfl (Q : Subgroup ↥X)
   have hXrz : z ∈ normalizer (Xr : Set G) := hXrn hXz
   have hXrp : IsPGroup r ↥Xr := sylow_image_isPGroup X Q
   have hXrF : Xr ≤ Fm M := hXrX.trans hXF
@@ -131,16 +134,16 @@ theorem prop6_8_of (h65 : Prop6_5) (h66 : Prop6_6) (h67 : Prop6_7) (hplane : Odd
         le_Op_of_isPGroup_of_le_Fm hs (sylow_image_isPGroup (Ep r M) default)
           ((Subgroup.map_subtype_le _).trans (Ep_le_Fm r M))
       have hOs : ¬ Op s M ≤ Cen z := fun h => hsn (hsylO.trans h)
-      have hzO : z ∈ normalizer ((Op s M : Subgroup G) : Set G) := le_normalizer_Op s M hC.z_mem
+      have hzO : z ∈ normalizer ((Op s M : Subgroup G) : Set G) := Thm2.le_normalizer_Op' s M hC.z_mem
       have hAP : ⁅Op s M, zpowers z⁆ ≤ Op s M :=
-        commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzO)
+        commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzO)
       have hA0 : ⁅Op s M, zpowers z⁆ ≠ ⊥ := by
         intro h
         apply hOs
         exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans
           (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers z)))
       have hAz : z ∈ normalizer ((⁅Op s M, zpowers z⁆ : Subgroup G) : Set G) :=
-        le_normalizer_commutator_zpowers (le_normalizer_Op s M hC.z_mem) (mem_Cen_self z)
+        le_normalizer_commutator_zpowers (Thm2.le_normalizer_Op' s M hC.z_mem) (mem_Cen_self z)
       have hAc : ⁅⁅Op s M, zpowers z⁆, zpowers z⁆ = ⁅Op s M, zpowers z⁆ :=
         commutator_zpowers_idem (A := Op s M) hC.orderOf_z hs hs2 (isPGroup_Op s hs M) hzO
       have hAE : ⁅Op s M, zpowers z⁆ ≤ Ep r M := hAP.trans (Op_le_Ep hs hr hsp M)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,11 +34,6 @@ open scoped commutatorElement
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem map_conj_eq_of_le {u : X} {K : Subgroup X}
-    (h : K.map (MulAut.conj u).toMonoidHom ≤ K) : K.map (MulAut.conj u).toMonoidHom = K := by
-  refine Subgroup.eq_of_le_of_card_ge h ?_
-  rw [Subgroup.card_map_of_injective (f := (MulAut.conj u).toMonoidHom) (MulAut.conj u).injective]
-
 omit [Finite X] in
 theorem mem_map_conj_iff_of_eq {u x : X} {K : Subgroup X} (hK : K.map (MulAut.conj u).toMonoidHom = K) :
     u * x * u⁻¹ ∈ K ↔ x ∈ K := by
@@ -51,19 +48,6 @@ theorem mem_map_conj_iff_of_eq {u x : X} {K : Subgroup X} (hK : K.map (MulAut.co
   · intro hx
     rw [← hK]
     exact ⟨x, hx, rfl⟩
-
-omit [Finite X] in
-theorem map_conj_eq_of_mem_normalizer {u : X} {K : Subgroup X}
-    (hu : u ∈ Subgroup.normalizer (K : Set X)) : K.map (MulAut.conj u).toMonoidHom = K := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hu z).1 hz
-  · intro hx
-    refine ⟨u⁻¹ * x * u, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hu) x).1 hx
-    simpa using this
 
 theorem map_conj_centralizer {u : X} {D : Subgroup X} (hu : u ∈ Subgroup.normalizer (D : Set X)) :
     (Subgroup.centralizer (D : Set X)).map (MulAut.conj u).toMonoidHom =
@@ -80,29 +64,6 @@ theorem map_conj_centralizer {u : X} {D : Subgroup X} (hu : u ∈ Subgroup.norma
   calc d * (u * x * u⁻¹) = u * ((u⁻¹ * d * u) * x) * u⁻¹ := by group
     _ = u * (x * (u⁻¹ * d * u)) * u⁻¹ := by rw [hxd]
     _ = u * x * u⁻¹ * d := by group
-
-omit [Finite X] in
-theorem centralizer_le_normalizer' (D : Subgroup X) :
-    Subgroup.centralizer (D : Set X) ≤ Subgroup.normalizer (D : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  have hc := Subgroup.mem_centralizer_iff.1 hx
-  constructor
-  · intro hd
-    have := hc d hd
-    have e : x * d * x⁻¹ = d := by
-      calc x * d * x⁻¹ = (x * d) * x⁻¹ := rfl
-        _ = (d * x) * x⁻¹ := by rw [this]
-        _ = d := by group
-    rw [e]; exact hd
-  · intro hd
-    have hx' := Subgroup.mem_centralizer_iff.1 (inv_mem hx) (x * d * x⁻¹) hd
-    have h2 : x⁻¹ * (x * d * x⁻¹) = d * x⁻¹ := by group
-    rw [h2] at hx'
-    have e : x * d * x⁻¹ = d := mul_right_cancel hx'
-    rw [e] at hd
-    exact hd
 
 theorem card_normalizer_zpowers_le {q : X} (hq : orderOf q = 3) :
     Nat.card ↥(Subgroup.normalizer ((Subgroup.zpowers q : Subgroup X) : Set X)) ≤
@@ -166,7 +127,7 @@ theorem isPGL29_of_normalizing {D I : Subgroup X} {u : X}
     IsPGL29 (I ⊔ Subgroup.zpowers u) I := by
   set C : Subgroup X := Subgroup.centralizer (D : Set X) with hC
   set N : Subgroup X := Subgroup.normalizer (D : Set X) with hNdef
-  have hCN : C ≤ N := centralizer_le_normalizer' D
+  have hCN : C ≤ N := centralizer_le_normalizer_set D
   have hcomm : ∀ x ∈ C, ∀ d ∈ D, x * d = d * x := fun x hx d hd =>
     (Subgroup.mem_centralizer_iff.1 hx d hd).symm
   have hIu : I.map (MulAut.conj u).toMonoidHom = I := by
@@ -211,7 +172,7 @@ theorem isPGL29_of_normalizing {D I : Subgroup X} {u : X}
     have := Subgroup.mul_self_mem_of_index_two hidx (⟨u, huN⟩ : N)
     exact Subgroup.mem_subgroupOf.1 this
   have hu2I : u * u ∈ I := by
-    obtain ⟨d, hd, i, hi, hdi⟩ := (mem_sup_of_commute (H := D) (K := I)
+    obtain ⟨d, hd, i, hi, hdi⟩ := (GL83.CompFam.mem_sup_of_commute (H := D) (K := I)
       (fun x hx y hy => (hcomm y (hIC hy) x hx).symm)).1 (hCeq ▸ hu2C)
     have hcm : Commute d i := (hcomm i (hIC hi) d hd).symm
     have h4 : (u * u) ^ 4 = 1 := by
@@ -277,7 +238,7 @@ theorem isPGL29_of_normalizing {D I : Subgroup X} {u : X}
     have hu'C : u⁻¹ ∉ C := fun h => huC (by simpa using Subgroup.inv_mem _ h)
     have hu'N : u⁻¹ ∈ N := Subgroup.inv_mem _ huN
     have h1 : u⁻¹ * τ ∈ C := hmulC _ _ hu'N hτN hu'C hτC
-    obtain ⟨d, hd, i, hi, hdi⟩ := (mem_sup_of_commute (H := D) (K := I)
+    obtain ⟨d, hd, i, hi, hdi⟩ := (GL83.CompFam.mem_sup_of_commute (H := D) (K := I)
       (fun x hx y hy => (hcomm y (hIC hy) x hx).symm)).1 (hCeq ▸ h1)
     have hd' : u * d * u⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.1 huN d).1 hd
     have hτeq : τ = (u * d * u⁻¹) * (u * i) := by

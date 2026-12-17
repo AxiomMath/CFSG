@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Index
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,17 +11,8 @@ open Subgroup
 
 variable {G : Type} [Group G] {E : Subgroup G}
 
-theorem conj_mem_of_mem_normalizer {n : G} (hn : n ∈ normalizer (E : Set G)) {e : G}
-    (he : e ∈ E) : n * e * n⁻¹ ∈ E :=
-  (mem_normalizer_iff.1 hn e).1 he
-
-theorem inv_conj_mem_of_mem_normalizer {n : G} (hn : n ∈ normalizer (E : Set G)) {e : G}
-    (he : e ∈ E) : n⁻¹ * e * n ∈ E := by
-  have := conj_mem_of_mem_normalizer (inv_mem hn) he
-  simpa using this
-
 @[expose] def conjE {E : Subgroup G} (n : G) (hn : n ∈ normalizer (E : Set G)) : MulAut E where
-  toFun e := ⟨n * e * n⁻¹, conj_mem_of_mem_normalizer hn e.2⟩
+  toFun e := ⟨n * e * n⁻¹, conj_mem_of_normalizer hn e.2⟩
   invFun e := ⟨n⁻¹ * e * n, inv_conj_mem_of_mem_normalizer hn e.2⟩
   left_inv e := Subtype.ext (by simp [mul_assoc])
   right_inv e := Subtype.ext (by simp [mul_assoc])

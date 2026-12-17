@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentOrthModel
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeGroup
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ResidualTwistedD.Conj
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ResidualTwistedD.FlagLinkM
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -67,7 +69,7 @@ theorem false_of_centCycBar_pomegaMinus {n : ℕ} (hn : n = 4 ∨ n = 5) {F : Ty
   have hS : ∑ w : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, chi (Q w) = -(2 : ℤ) ^ n := by
     have := charSum_statedQuadMinus hcard (by omega : 1 ≤ n) hirr
     simpa [hQ0] using this
-  have hK2 : ∀ c : F, c = 0 ∨ c = 1 := eq_zero_or_eq_one_of_natCard_eq_two hcard
+  have hK2 : ∀ c : F, c = 0 ∨ c = 1 := eq_zero_or_one_of_card_two hcard
   obtain ⟨S₀, hNJ, hneJ⟩ := h.parab
   obtain ⟨g, π', hπ', hQb, hBJ⟩ := exists_conj_borelQuotient hirr hn4 S₀ J hNJ
   have hv3 : v ^ 3 = 1 := h.pow

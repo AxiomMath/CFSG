@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7U4Anti
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -70,7 +72,7 @@ theorem false_of_anti [Finite K] [(generalizedFitting H).Normal] (c : Sp4Rec.Con
     rintro _ ⟨w, hw, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, hρg]
     refine ⟨MulAut.conjNormal c.a w, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_subgroupOf, Sp4Rec.mem_conjugate_iff]
+    rw [SetLike.mem_coe, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj]
     have hw' : (w : H) ∈ c.K := mem_subgroupOf.mp (SetLike.mem_coe.mp hw)
     have e : c.a * ((MulAut.conjNormal c.a w : generalizedFitting H) : H) * c.a⁻¹ = w := by
       change c.a * (c.a * (w : H) * c.a⁻¹) * c.a⁻¹ = w
@@ -83,7 +85,7 @@ theorem false_of_anti [Finite K] [(generalizedFitting H).Normal] (c : Sp4Rec.Con
     rw [MulEquiv.coe_toMonoidHom, hρg]
     refine ⟨MulAut.conjNormal c.a w, ?_, rfl⟩
     rw [SetLike.mem_coe, mem_subgroupOf]
-    exact Sp4Rec.mem_conjugate_iff.mp (mem_subgroupOf.mp (SetLike.mem_coe.mp hw))
+    exact SolAltLit.mem_conjugate_iff_conj.mp (mem_subgroupOf.mp (SetLike.mem_coe.mp hw))
   have hLR : ∀ y ∈ factorUL h, ρ c.a y ∈ factorUR h := by
     rcases hfac with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · intro y hy
@@ -315,7 +317,7 @@ theorem false_of_anti [Finite K] [(generalizedFitting H).Normal] (c : Sp4Rec.Con
       x * (g : H) = (g : H) * x := by
     intro g hg
     have h1 : ρ (x * (g : H) * x⁻¹) = ρ g := by
-      rw [map_mul, map_mul, map_inv, hρW, Catalog7L4.mul_conj_mul_inv, hg]
+      rw [map_mul, map_mul, map_inv, hρW, Fischer.mul_conj_mul_inv, hg]
     have h2 := hinj h1
     calc x * (g : H) = x * (g : H) * x⁻¹ * x := by group
       _ = (g : H) * x := by rw [h2]

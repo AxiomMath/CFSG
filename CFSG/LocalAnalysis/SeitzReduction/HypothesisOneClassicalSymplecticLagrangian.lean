@@ -139,7 +139,7 @@ theorem exists_mul_mul_transpose_eq_one [Finite K] [CharP K 2] {S : Matrix (Fin 
     rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', dotProduct_mulVec, ← mulVec_transpose,
       hS, dotProduct_comm]⟩
   have hBnd : (Matrix.toBilin' S).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero
       ((Matrix.isUnit_iff_isUnit_det _).mp hSu).ne_zero)
   push Not at halt
   obtain ⟨x, hx⟩ := halt

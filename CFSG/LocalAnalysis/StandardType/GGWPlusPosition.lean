@@ -9,53 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
 
-private theorem card_center_eq_card_inf_centralizer {M : Type} [Group M] (L' : Subgroup M) :
-    Nat.card (Subgroup.center L') =
-      Nat.card (L' ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) := by
-  have hmap : (Subgroup.center L').map L'.subtype =
-      L' ⊓ Subgroup.centralizer (L' : Set M) := by
-    ext g
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      refine ⟨c.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-      intro y hy
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨y, hy⟩)
-    · rintro ⟨hgL, hgc⟩
-      refine ⟨⟨g, hgL⟩, Subgroup.mem_center_iff.mpr ?_, rfl⟩
-      intro y
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hgc y.1 y.2)
-  rw [← hmap]
-  exact Nat.card_congr
-    ((Subgroup.center L').equivMapOfInjective L'.subtype L'.subtype_injective).toEquiv
-
-private theorem ggLAutImage_eq_inducedSub {M : Type} [Group M] [Finite M] {L' E : Subgroup M}
-    {R : Type} [Group R] {θ : L' ⧸ Subgroup.center L' ≃* R}
-    (hE : E ≤ Subgroup.normalizer (L' : Set M)) :
-    ggLAutImage L' θ E = TypeA.inducedSub (ggQuotHom θ) (ggGamma L' hE).range := by
-  ext a
-  constructor
-  · intro ha
-    change a ∈ (E.subgroupOf (Subgroup.normalizer (L' : Set M))).map (ggLAut L' θ) at ha
-    obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp ha
-    let b₀ : E := ⟨g.1, Subgroup.mem_subgroupOf.mp hg⟩
-    refine ⟨ggGamma L' hE b₀, ⟨b₀, rfl⟩, ?_⟩
-    intro l
-    have h1 : ggLAut L' θ g = ggBeta L' θ hE b₀ := by
-      rw [ggBeta_eq]
-    rw [h1]
-    exact ggBeta_ggQuotHom L' hE θ b₀ l
-  · intro ha
-    obtain ⟨γ, ⟨b, rfl⟩, hact⟩ := ha
-    change a ∈ (E.subgroupOf (Subgroup.normalizer (L' : Set M))).map (ggLAut L' θ)
-    refine Subgroup.mem_map.mpr ⟨⟨b.1, hE b.2⟩, Subgroup.mem_subgroupOf.mpr b.2, ?_⟩
-    symm
-    refine TypeA.induced_unique (ggQuotHom θ) (ggQuotHom_surjective θ) hact ?_
-    intro l
-    have h1 : ggLAut L' θ ⟨b.1, hE b.2⟩ = ggBeta L' θ hE b := by
-      rw [ggBeta_eq]
-    rw [h1]
-    exact ggBeta_ggQuotHom L' hE θ b l
-
 private theorem ggTorusSelfCent_inducedSub {L' R : Type} [Group L'] [Finite L'] [Group R]
     {ψ : L' →* R} (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
     {p : ℕ} (hp : p.Prime) (hZp : ¬ p ∣ Nat.card (Subgroup.center L'))
@@ -146,7 +99,7 @@ theorem ggTorusSelfCent_ggLAutImage {M : Type} [Group M] [Finite M] {L' E : Subg
     (hZ : ¬ p ∣ Nat.card (L' ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M)) :
     GGTorusSelfCent p (ggLAutImage L' θ E) := by
   have hZc : ¬ p ∣ Nat.card (Subgroup.center L') := by
-    rw [card_center_eq_card_inf_centralizer L']
+    rw [card_center_eq_inf L']
     exact hZ
   have hsc := ggTorusSelfCent_inducedSub (ψ := ggQuotHom θ) (ggQuotHom_surjective θ)
     (by rw [ker_ggQuotHom]) hp hZc (TableBBridge.ggTorusSelfCent_range hP)

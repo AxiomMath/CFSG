@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticAdaptedBasis
 public import CFSG.RankThree.PartOne.KC.SymplecticRegularUnipotent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -35,16 +37,12 @@ theorem omegaJ_nondeg (x : Fin 2 ⊕ Fin 2 → K) (h : ∀ y, omegaJ K x y = 0) 
   calc x = x ᵥ* (formJ 2 K * -(formJ 2 K)) := by rw [formJ_mul_neg, Matrix.vecMul_one]
     _ = 0 := by rw [← Matrix.vecMul_vecMul, h1, Matrix.zero_vecMul]
 
-theorem dotProduct_mulVec_transpose (N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
-    (x w : Fin 2 ⊕ Fin 2 → K) : (N *ᵥ x) ⬝ᵥ w = x ⬝ᵥ (Nᵀ *ᵥ w) := by
-  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
-
 theorem omegaJ_skew {N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (hNJ : Nᵀ * formJ 2 K + formJ 2 K * N = 0) (x y : Fin 2 ⊕ Fin 2 → K) :
     omegaJ K (N *ᵥ x) y = - omegaJ K x (N *ᵥ y) := by
   rw [omegaJ_apply, omegaJ_apply]
   have h1 : Nᵀ * formJ 2 K = -(formJ 2 K * N) := eq_neg_of_add_eq_zero_left hNJ
-  rw [dotProduct_mulVec_transpose, Matrix.mulVec_mulVec, h1, Matrix.neg_mulVec,
+  rw [spDot_mulVec_left, Matrix.mulVec_mulVec, h1, Matrix.neg_mulVec,
     ← Matrix.mulVec_mulVec, dotProduct_neg]
 
 theorem omegaJ_comm (x y : Fin 2 ⊕ Fin 2 → K) : omegaJ K x y = - omegaJ K y x := by
@@ -57,7 +55,7 @@ theorem setup_of_chain {N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (hli : LinearIndependent K c) : Setup (omegaJ K) (Matrix.toLin' N) c where
   alt := omegaJ_self
   nondeg := omegaJ_nondeg
-  skew x y := by simpa only [Matrix.toLin'_apply] using omegaJ_skew hNJ x y
+  skew x y := by simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using omegaJ_skew hNJ x y
   li := hli
   span := by
     apply hli.span_eq_top_of_card_eq_finrank'
@@ -71,12 +69,6 @@ theorem setup_of_chain {N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
 theorem symBasisMat_apply {α : Type*} (e f : Fin 2 → (Fin 2 ⊕ Fin 2 → α)) (r k : Fin 2 ⊕ Fin 2) :
     symBasisMat e f r k = Sum.elim e f k r :=
   rfl
-
-theorem transpose_mul_mul_apply {ι : Type*} [Fintype ι] (A J : Matrix ι ι K) (k l : ι) :
-    (Aᵀ * J * A) k l = (fun r => A r k) ⬝ᵥ (J *ᵥ fun s => A s l) := by
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec, Finset.sum_mul,
-    Finset.mul_sum, mul_assoc]
-  exact Finset.sum_comm
 
 theorem symBasisMat_gram {e f : Fin 2 → (Fin 2 ⊕ Fin 2 → K)}
     (hee : ∀ i j, omegaJ K (e i) (e j) = 0) (hff : ∀ i j, omegaJ K (f i) (f j) = 0)
@@ -100,12 +92,6 @@ theorem symBasisMat_mulVec (e f : Fin 2 → (Fin 2 ⊕ Fin 2 → K)) (v : Fin 2 
   ext r
   simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, symBasisMat_apply, mul_comm]
 
-theorem mul_eq_of_mulVec_col {ι : Type*} [Fintype ι] {N A N' : Matrix ι ι K}
-    (h : ∀ k, N *ᵥ (fun r => A r k) = A *ᵥ (fun s => N' s k)) : N * A = A * N' := by
-  ext r k
-  have := congrFun (h k) r
-  simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply] using this
-
 theorem exists_isometry_of_chain_transvection {N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (hNJ : Nᵀ * formJ 2 K + formJ 2 K * N = 0) {c : Fin 4 → (Fin 2 ⊕ Fin 2 → K)}
     (hli : LinearIndependent K c)
@@ -114,10 +100,10 @@ theorem exists_isometry_of_chain_transvection {N : Matrix (Fin 2 ⊕ Fin 2) (Fin
       Aᵀ * formJ 2 K * A = formJ 2 K ∧
       N * A = A * (γ • Matrix.single (Sum.inl 0) (Sum.inr 0) (1 : K)) := by
   have S := setup_of_chain hNJ hli
-  simp only [← Matrix.toLin'_apply] at h0 h1 h2 h3
+  simp only [← Matrix.mulVecLin_apply] at h0 h1 h2 h3
   obtain ⟨e, f, γ, hγ, hee, hff, hef, he0, he1, hf1, hf0⟩ := S.exists_adapted_transvection
     h0 h1 h2 h3
-  simp only [Matrix.toLin'_apply] at he0 he1 hf1 hf0
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at he0 he1 hf1 hf0
   refine ⟨symBasisMat e f, γ, hγ, symBasisMat_gram hee hff hef, ?_⟩
   apply mul_eq_of_mulVec_col
   intro k
@@ -138,10 +124,10 @@ theorem exists_isometry_of_chain_square_zero {N : Matrix (Fin 2 ⊕ Fin 2) (Fin 
       Aᵀ * formJ 2 K * A = formJ 2 K ∧ Dᵀ = D ∧ IsUnit D ∧
       N * A = A * Matrix.fromBlocks 0 D 0 0 := by
   have S := setup_of_chain hNJ hli
-  simp only [← Matrix.toLin'_apply] at h0 h1 h2' h3
+  simp only [← Matrix.mulVecLin_apply] at h0 h1 h2' h3
   obtain ⟨e, f, D, hee, hff, hef, he, hf, hD, hDu⟩ := S.exists_adapted_square_zero h2 h0 h1 h2'
     h3
-  simp only [Matrix.toLin'_apply] at he hf
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at he hf
   refine ⟨symBasisMat e f, D, symBasisMat_gram hee hff hef, hD, hDu, ?_⟩
   apply mul_eq_of_mulVec_col
   intro k
@@ -156,7 +142,7 @@ theorem not_chain_three_one_mat {N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) 
     (h0 : N *ᵥ c 0 = 0) (h1 : N *ᵥ c 1 = c 0) (h2' : N *ᵥ c 2 = c 1) (h3 : N *ᵥ c 3 = 0) :
     False := by
   have S := setup_of_chain hNJ hli
-  simp only [← Matrix.toLin'_apply] at h0 h1 h2' h3
+  simp only [← Matrix.mulVecLin_apply] at h0 h1 h2' h3
   exact S.not_chain_three_one h2 h0 h1 h2' h3
 
 theorem exists_statedSp_eq_of_isometry {r : ℕ}
@@ -205,6 +191,6 @@ theorem _root_.CFSG.RankThree.PartOne.NormalPrimeComplementsTrivial.of_conj_mul
     (h : NormalPrimeComplementsTrivial p (MulAut.conj t)) :
     NormalPrimeComplementsTrivial p (MulAut.conj (s * t * s⁻¹)) := by
   have h' := h.map_mulEquiv (MulAut.conj s)
-  rwa [CFSG.RankThree.PartOne.KCUnitaryDefining.mulAutCongr_conj] at h'
+  rwa [congr_conj_eq] at h'
 
 end CFSG.RankThree.PartOne.KCSymplecticInner

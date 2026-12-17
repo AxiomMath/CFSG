@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6XiStep3
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6XiExclusion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,8 +34,8 @@ theorem commutator_fixSubgroup_xi_twistedE6_two {K₂ : Type} [Field K₂] [Fini
     rw [pow_one]
     exact hσ c
   have hk : Nat.card (GaloisField 2 1) = 2 ^ 1 := GaloisField.card 2 1 (by omega)
-  have := charP_two_of_natCard_eq_two_pow hk
-  have : Finite (GaloisField 2 1) := finite_of_natCard_eq_two_pow hk
+  have := charTwo_of_natCard_eq_two_pow hk
+  have : Finite (GaloisField 2 1) := finite_of_card_eq_two_pow hk
   obtain ⟨ι⟩ := E6GraphFullCoset.nonempty_ringHom_of_card le_rfl hk hK₂'
   let _ : Algebra (GaloisField 2 1) K₂ := ι.toAlgebra
   obtain ⟨ht, -, -, -, -, ⟨eJ, -, heJ, hsec⟩⟩ :=
@@ -118,7 +120,7 @@ theorem false_of_xi_partner_inner_twistedE6_of_conj {G : Type} [Group G] [Finite
     rw [this]
     exact mul_mem hnN hg'N
   have hMeq : CFSG.conjugate G₀ g⁻¹ = G₀ := by
-    rw [conjugate_inv_eq_map]
+    rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj]
     exact (mem_normalizer_iff_map_conj_eq.1 hgN)
   exact hMC (by rw [hMeq]; exact h₀)
 

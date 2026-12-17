@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldAlign
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -33,7 +35,7 @@ theorem eq_top_of_forall_exists_map_eq_of_perfect
   intro a _ b _
   obtain ⟨h₁, hh₁, z₁, hz₁, rfl⟩ := hdec a
   obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := hdec b
-  rw [commutatorElement_mul_left_of_mem_center hz₁, commutatorElement_mul_right_of_mem_center hz₂,
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂,
     commutatorElement_def]
   exact H.mul_mem (H.mul_mem (H.mul_mem hh₁ hh₂) (H.inv_mem hh₁)) (H.inv_mem hh₂)
 
@@ -55,12 +57,12 @@ theorem levi_hom_ext {J : Finset (Fin (Tag.rank .E6))}
         (CFSG.LieType.CurtisTits.levi (adjDatumE6 F).rootGroup J).subtype := by
     refine iSup₂_le fun j hj => sup_le ?_ ?_ <;> intro y hy
     · have hyS : y ∈ CFSG.LieType.CurtisTits.levi (adjDatumE6 F).rootGroup J :=
-        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (mem_sup_left hy)
+        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (Subgroup.mem_sup_left hy)
       obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (isRoot_single .E6 j) y).1 hy
       exact ⟨⟨_, hyS⟩,
         h j hj _ (Or.inl rfl) c ⟨_, hyS⟩ (coe_xPar_eq_pinnedX (isRoot_single .E6 j) c), rfl⟩
     · have hyS : y ∈ CFSG.LieType.CurtisTits.levi (adjDatumE6 F).rootGroup J :=
-        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (mem_sup_right hy)
+        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (Subgroup.mem_sup_right hy)
       obtain ⟨c, rfl⟩ := (mem_rootGroup_iff (isRoot_neg_single .E6 j) y).1 hy
       exact ⟨⟨_, hyS⟩,
         h j hj _ (Or.inr rfl) c ⟨_, hyS⟩ (coe_xPar_eq_pinnedX (isRoot_neg_single .E6 j) c), rfl⟩
@@ -88,12 +90,6 @@ variable {F : Type} [Field F]
     g = Matrix.SpecialLinearGroup.transvection (Fin.castSucc_lt_succ (i := t)).ne c ∨
     g = Matrix.SpecialLinearGroup.transvection (Fin.castSucc_lt_succ (i := t)).ne' c}
 
-theorem commutator_mem_closure_q2 {M : Type*} [Group M] {S : Set M} {a b : M}
-    (ha : a ∈ Subgroup.closure S) (hb : b ∈ Subgroup.closure S) :
-    ⁅a, b⁆ ∈ Subgroup.closure S := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem upper_mem_closure_q2AdjSet : ∀ (d : ℕ) {i j : Fin 6} (hij : i < j),
     j.val = i.val + d + 1 → ∀ c : F,
       Matrix.SpecialLinearGroup.transvection hij.ne c ∈ Subgroup.closure (q2AdjSet F) := by
@@ -116,7 +112,7 @@ theorem upper_mem_closure_q2AdjSet : ∀ (d : ℕ) {i j : Fin 6} (hij : i < j),
     have h := Matrix.SpecialLinearGroup.commutatorElement_transvection hik.ne hkj.ne hij.ne c 1
     rw [mul_one] at h
     rw [← h]
-    refine commutator_mem_closure_q2 ?_ (ih hkj (by simp [k]; omega) 1)
+    refine commutator_mem_closure ?_ (ih hkj (by simp [k]; omega) 1)
     have hi : i.val < 5 := by omega
     have e1 : i = Fin.castSucc ⟨i.val, hi⟩ := Fin.ext rfl
     have e2 : k = Fin.succ ⟨i.val, hi⟩ := Fin.ext (by simp [k])
@@ -145,7 +141,7 @@ theorem lower_mem_closure_q2AdjSet : ∀ (d : ℕ) {i j : Fin 6} (hji : j < i),
     have h := Matrix.SpecialLinearGroup.commutatorElement_transvection hki.ne' hjk.ne' hji.ne' c 1
     rw [mul_one] at h
     rw [← h]
-    refine commutator_mem_closure_q2 ?_ (ih hjk (by simp [k]; omega) 1)
+    refine commutator_mem_closure ?_ (ih hjk (by simp [k]; omega) 1)
     have hk5 : k.val < 5 := by simp [k]; omega
     have e1 : k = Fin.castSucc ⟨k.val, hk5⟩ := Fin.ext rfl
     have e2 : i = Fin.succ ⟨k.val, hk5⟩ := Fin.ext (by simp [k]; omega)

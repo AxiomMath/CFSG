@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.MultiStarComp
 public import CFSG.ClassicalInvolution.ModelFacts.FundNoncentralBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -156,7 +157,7 @@ theorem exists_not_commuting_of_max [IsSimpleGroup G] (hnab : ∃ a b : G, a * b
       (∀ B ∈ V, Commutes x B) → ¬ Commutes q x := by
     rintro q hq hqV ⟨B, hB, hqB⟩ x hx hxV hqx
     exact hqV (mem_ncBlock_of_commutes_of_max hΩ hz hsingle hA₀ hmax hx hxV hq
-      (Gaps.commutes_symm hqx) hB hqB)
+      (Commutes.symm hqx) hB hqB)
   have hex : ∃ q ∈ Ω, q ∉ V ∧ ∃ B ∈ V, ¬ Commutes q B := by
     by_contra hcon
     push Not at hcon
@@ -184,7 +185,7 @@ theorem exists_not_commuting_of_max [IsSimpleGroup G] (hnab : ∃ a b : G, a * b
         rw [Subgroup.mem_center_iff]
         intro g
         exact hcomm g (hNtop ▸ Subgroup.mem_top g) w hw
-      rwa [center_eq_bot hnab] at hwc
+      rwa [center_eq_bot_of_nonabelian hnab] at hwc
     have hA₀le : A₀ ≤ W := le_iSup (fun B : ↥V => B.1) ⟨A₀, hA₀V⟩
     exact hne A₀ (hVΩ A₀ hA₀V) (eq_bot_iff.mpr (hWbot ▸ hA₀le))
   obtain ⟨q, hqΩ, hqV, hqB⟩ := hex
@@ -210,9 +211,9 @@ theorem exists_not_commuting_nbr_of_max [IsSimpleGroup G] (hnab : ∃ a b : G, a
     refine ⟨q, hqΩ, hqV, hqB, hqc, ?_, fun x hx hxV hqx => ?_⟩
     · intro hqK
       exact hqV (mem_ncBlock_of_commutes_of_max hΩ hz hsingle hA₀ hmax hKΩ hKc hqΩ
-        (Gaps.commutes_symm hqK) hqB.choose_spec.1 hqB.choose_spec.2)
+        (Commutes.symm hqK) hqB.choose_spec.1 hqB.choose_spec.2)
     · exact hqV (mem_ncBlock_of_commutes_of_max hΩ hz hsingle hA₀ hmax hx hxV hqΩ
-        (Gaps.commutes_symm hqx) hqB.choose_spec.1 hqB.choose_spec.2)
+        (Commutes.symm hqx) hqB.choose_spec.1 hqB.choose_spec.2)
   · exfalso
     push Not at hnbr
     have hVΩ : ∀ B ∈ V, B ∈ Ω := fun B hB => (hB.mem_centralizingMembers hA₀).1
@@ -226,7 +227,7 @@ theorem exists_not_commuting_nbr_of_max [IsSimpleGroup G] (hnab : ∃ a b : G, a
         push Not at hcon
         obtain ⟨B', hB'V, hBB'⟩ := hcon
         rcases hAS with hAV | hAP
-        · exact hnbr B hB hBV ⟨B', hB'V, hBB'⟩ A hAV (Gaps.commutes_symm hAB)
+        · exact hnbr B hB hBV ⟨B', hB'V, hBB'⟩ A hAV (Commutes.symm hAB)
         · exact hBV (mem_ncBlock_of_commutes_of_max hΩ hz hsingle hA₀ hmax hA hAP hB hAB hB'V
             hBB')
     have hall : ∀ Y, Relation.ReflTransGen
@@ -354,8 +355,8 @@ theorem exists_weak_star_nbr [Finite G] [IsSimpleGroup G] (hnab : ∃ x y : G, x
       (fun B hB => (hKc B (hblock ▸ hB)).1)
   rw [hblock] at ha₁V hcV hqcl
   exact ⟨i₀, i', a₁, a₂, c, q, fun e => hi'ne e.symm, hi₀na, hi'na, ha₁V, hcV, ha₂, hqΩ,
-    (hKc a₁ ha₁V).1, hKa₂, Gaps.commutes_symm (hKc a₁ ha₁V).2, (hKc c hcV).1,
-    Gaps.commutes_symm (hKc c hcV).2, hqc, hqK, hqa₁, hqcl a₂ ha₂.1.1 fun B hB => (hKc B hB).2⟩
+    (hKc a₁ ha₁V).1, hKa₂, Commutes.symm (hKc a₁ ha₁V).2, (hKc c hcV).1,
+    Commutes.symm (hKc c hcV).2, hqc, hqK, hqa₁, hqcl a₂ ha₂.1.1 fun B hB => (hKc B hB).2⟩
 
 theorem exists_weak_star [Finite G] [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x)
     {K : Subgroup G} {z : G} (h : RouteDSetup p f K z)

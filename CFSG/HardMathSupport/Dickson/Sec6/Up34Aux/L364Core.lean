@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,10 +16,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.Up34L364
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Dickson.Sec6
 open scoped commutatorElement
-
-theorem commutator_self_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem exists_perfect_lift {Y Q : Type*} [Group Y] [Group Q] (π : Y →* Q)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center Y) (α : MulAut Y)
@@ -35,9 +33,9 @@ theorem exists_perfect_lift {Y Q : Type*} [Group Y] [Group Q] (π : Y →* Q)
       obtain ⟨x, hx, rfl⟩ := hAle ha
       exact ⟨x, ⟨hx, ha⟩, rfl⟩
   set D : Subgroup Y := ⁅C, C⁆ with hD
-  have hDC : D ≤ C := commutator_self_le C
+  have hDC : D ≤ C := Subgroup.commutator_le_self C
   have hDA : D.map π = A := by rw [hD, Subgroup.map_commutator, hCA, hperf]
-  refine ⟨D, hDC.trans inf_le_left, le_antisymm (commutator_self_le D) ?_, hDA⟩
+  refine ⟨D, hDC.trans inf_le_left, le_antisymm (Subgroup.commutator_le_self D) ?_, hDA⟩
   have key : ∀ x ∈ C, ∃ d ∈ D, ∃ z ∈ Subgroup.center Y, x = d * z := by
     intro x hx
     have hx' : π x ∈ D.map π := by
@@ -73,14 +71,6 @@ theorem isCyclic_of_image {D B : Type*} [Group D] [Finite D] [Group B] (f : D �
       (f.subgroupMap_surjective (R₀ : Subgroup D))
   exact Subgroup.isCyclic_of_le hER
 
-theorem pow_apply_intertwine {Y Q : Type*} [Group Y] [Group Q] (π : Y →* Q) (α : MulAut Y)
-    (β : MulAut Q) (h : ∀ y, π (α y) = β (π y)) (n : ℕ) (y : Y) :
-    π ((α ^ n) y) = (β ^ n) (π y) := by
-  induction n generalizing y with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ih, h]
-
 theorem l364_core {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1)
     (φ : MulAut (StatedProj (StatedSL 3 K))) (hφ : IsConjByGL (StatedSL 3 K) φ)
     (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1) {A : Subgroup (StatedProj (StatedSL 3 K))}
@@ -108,7 +98,7 @@ theorem l364_core {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1)
     apply Up34Mat.exists_scalar_of_conj_scalar h3 (g ^ 3)
     intro x hx
     let xs : ↥(StatedSL 3 K) := ⟨x, CFSG.Open.StatedAPI.mem_statedSL_of_det hx⟩
-    have e3 := pow_apply_intertwine π₀ Φ φ hΦ 3 xs
+    have e3 := intertwine_pow π₀ Φ φ hΦ 3 xs
     rw [hφ3, MulAut.one_apply] at e3
     have hΦ3 : (((Φ ^ 3) xs : ↥(StatedSL 3 K)) : GL (Fin 3) K) = g ^ 3 * x * (g ^ 3)⁻¹ := by
       have : Φ ^ 3 = MulAut.conjNormal (g ^ 3) := (map_pow MulAut.conjNormal g 3).symm
@@ -123,7 +113,7 @@ theorem l364_core {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1)
     have hx : Φ x = x := by
       apply Subtype.ext
       show (MulAut.conjNormal g x : GL (Fin 3) K) = x
-      rw [MulAut.conjNormal_apply, ha, Up34C3.scalar_comm, mul_assoc, mul_inv_cancel, mul_one]
+      rw [MulAut.conjNormal_apply, ha, km4_scalar_comm, mul_assoc, mul_inv_cancel, mul_one]
     rw [MulAut.one_apply, ← hΦ x, hx]
   obtain ⟨c, hc⟩ := hg3
   have hD' : ⁅D.map (StatedSL 3 K).subtype, D.map (StatedSL 3 K).subtype⁆ =

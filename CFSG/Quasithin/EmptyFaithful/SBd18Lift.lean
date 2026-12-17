@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14LieG
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -160,7 +161,7 @@ theorem perfect_core {H P : Type} [Group H] [Group P]
     obtain ⟨z₂, hz₂, h2⟩ := key g₂ hg₂
     show ψ ⁅g₁, g₂⁆ = ⁅g₁, g₂⁆
     rw [map_commutatorElement, h1, h2]
-    exact SBd14.commutator_mul_central (hZc z₁ hz₁ g₂).symm (hZc z₂ hz₂ z₁)
+    exact commutator_mul_commuting (hZc z₁ hz₁ g₂).symm (hZc z₂ hz₂ z₁)
       (hZc z₂ hz₂ g₁).symm
   have hperf : ⁅K, K⁆ = K := by
     apply le_antisymm
@@ -179,7 +180,7 @@ theorem perfect_core {H P : Type} [Group H] [Group P]
       have e₂ : g₂ = k₂ * (k₂⁻¹ * g₂) := by group
       have hc : ⁅g₁, g₂⁆ = ⁅k₁, k₂⁆ := by
         rw [e₁, e₂]
-        exact SBd14.commutator_mul_central (hZc _ hz₁ k₂).symm (hZc _ hz₂ _) (hZc _ hz₂ k₁).symm
+        exact commutator_mul_commuting (hZc _ hz₁ k₂).symm (hZc _ hz₂ _) (hZc _ hz₂ k₁).symm
       rw [hc]
       exact Subgroup.commutator_mem_commutator hk₁ hk₂
   exact ⟨hperf, fun x hx => hfix hx, fun x hx => Subgroup.mem_comap.mp (hKH₀ hx), hcover⟩
@@ -263,23 +264,5 @@ theorem simple_nonabelian_of_card {P : Type} [Group P] (A : Subgroup P) [Finite 
         _ = b * a := by rw [h1, one_mul]
     · exact h
   exact Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hcomm)
-
-theorem card_quot_center_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) := by
-  have hmap : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-    ext z
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      refine Subgroup.mem_center_iff.mpr fun b => ?_
-      obtain ⟨b', rfl⟩ := e.surjective b
-      have := congrArg e (Subgroup.mem_center_iff.mp ha b')
-      simpa [map_mul] using this
-    · intro hz
-      refine ⟨e.symm z, Subgroup.mem_center_iff.mpr fun a => ?_, by simp⟩
-      apply e.injective
-      have := Subgroup.mem_center_iff.mp hz (e a)
-      simpa [map_mul] using this
-  exact Nat.card_congr
-    (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e hmap).toEquiv
 
 end CFSG.Quasithin.SBd18

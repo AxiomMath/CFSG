@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.S4Free.Stellmacher33Dihedral
 public import CFSG.RankThree.S4Free.StellmacherL24
 public import CFSG.RankThree.S4Free.StellmacherHosts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -14,29 +19,13 @@ section Dihedral
 
 variable {n : ℕ}
 
-theorem eq_zero_of_two_mul_eq_zero (hn : Odd n) {a : ZMod n} (h : 2 * a = 0) : a = 0 := by
-  have hu : IsUnit (2 : ZMod n) := by
-    have := (ZMod.unitOfCoprime 2 (Nat.coprime_two_left.mpr hn)).isUnit
-    rwa [ZMod.coe_unitOfCoprime, Nat.cast_ofNat] at this
-  exact hu.mul_right_eq_zero.mp h
-
-theorem exists_eq_sr (hn : Odd n) {x : DihedralGroup n} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    ∃ i, x = DihedralGroup.sr i := by
-  rcases x with i | i
-  · exfalso
-    apply hx1
-    rw [DihedralGroup.r_mul_r, ← DihedralGroup.r_zero] at hx
-    have hi : 2 * i = 0 := by rw [two_mul]; exact DihedralGroup.r.inj hx
-    rw [eq_zero_of_two_mul_eq_zero hn hi, DihedralGroup.r_zero]
-  · exact ⟨i, rfl⟩
-
 theorem sr_eq_sr_of_commute (hn : Odd n) {i j : ZMod n}
     (h : DihedralGroup.sr i * DihedralGroup.sr j = DihedralGroup.sr j * DihedralGroup.sr i) :
     i = j := by
   rw [DihedralGroup.sr_mul_sr, DihedralGroup.sr_mul_sr] at h
   have h' : j - i = i - j := DihedralGroup.r.inj h
   have h2 : 2 * (j - i) = 0 := by linear_combination h'
-  exact (sub_eq_zero.mp (eq_zero_of_two_mul_eq_zero hn h2)).symm
+  exact (sub_eq_zero.mp (zmod_odd_two_mul_eq_zero hn h2)).symm
 
 end Dihedral
 
@@ -50,7 +39,7 @@ theorem isPGroup_oTwoSub [Finite H] (L : Subgroup H) : IsPGroup 2 (oTwoSub L) :=
   (Stell.oTwo_isPGroup ↥L).map _
 
 theorem le_normalizer_oTwoSub (L : Subgroup H) : L ≤ normalizer (oTwoSub L : Set H) := by
-  refine le_normalizer_of_forall_conj_mem (fun g hg x hx => ?_)
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun g hg x hx => ?_)
   obtain ⟨y, hy, rfl⟩ := hx
   exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, (inferInstance : (oTwo ↥L).Normal).conj_mem _ hy _, rfl⟩
 

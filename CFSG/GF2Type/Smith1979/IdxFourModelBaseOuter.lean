@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.IdxFourModelBase
 public import CFSG.GF2Type.Smith1979.GammaU.Transport
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import Certificates.Kernel.IdxFour.LbarFacts
 
 public section
 
@@ -52,7 +53,7 @@ theorem vtBasis_lt : ∀ v ∈ vtBasis, v < 4096 := by decide
 theorem Vt0_le : Vt0 ≤ Submodule.span (ZMod 2) {y | ∃ l ∈ Lbar0,
     ∃ x : V12, f0 x a0V = 0 ∧ f0 x (theta0 a0V) = 0 ∧ y = l x - x} := by
   rw [theta0_a0V]
-  exact Certificates.certificate17608.2.2.2.2.2.2.2
+  exact KD.IF4T.facts17608.2.2.2.2.2.2.2
 
 theorem finrank_spanOf_of_indep : ∀ vs : List ℕ, (∀ v ∈ vs, v < 4096) →
     (∀ i < vs.length, vs[i]! ∉ spanList (vs.drop (i + 1))) →

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Lemma124
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CoprimeProduct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -119,13 +121,13 @@ theorem exists_T_noncomm (h : Cfg12 G m p B x L D K) :
     x_nontrivial h hR1 hR2 (hBR h.tri.mem)⟩
 
 theorem Jc_le_L (h : Cfg12 G m p B x L D K) : Jc B x K ≤ L :=
-  closureIn_le_of_le_normalizer h.K_le_L (inf_le_right.trans (cx_le_normalizer_L h))
+  l49c_closureIn_le h.K_le_L (inf_le_right.trans (cx_le_normalizer_L h))
 
 abbrev Sof (B : Subgroup G) (x : G) (K V : Subgroup G) : Subgroup G :=
   ⁅Jc B x K, pCoreOf 2 (Subgroup.normalizer (V : Set G)) ⊓ Subgroup.centralizer ({x} : Set G)⁆
 
 theorem B_le_cx (h : Cfg12 G m p B x L D K) : B ≤ Subgroup.centralizer ({x} : Set G) := fun _b hb =>
-  Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.tri.bmax.1 hb h.tri.mem)
+  Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.tri.bmax.1 hb h.tri.mem)
 
 theorem Jc_le_cx (h : Cfg12 G m p B x L D K) : Jc B x K ≤ Subgroup.centralizer ({x} : Set G) :=
   (Jc_le_L h).trans h.tri.comp.1
@@ -206,8 +208,8 @@ theorem S_ne_bot (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) (hnn : NoNbr1
     exact hJ2
   have hJO : Jc B x K ≤ pCoreOf 2 (Subgroup.normalizer (V : Set G)) := fun j hj =>
     hct ⟨hJV hj, Subgroup.le_centralizer_iff.1 hOJ hj⟩
-  have hK2 : IsPGroup 2 ↥K := hO2.to_le ((le_closureIn_self K _).trans hJO)
-  exact not_isPGroup_of_isQuasisimple h.K_qs hK2
+  have hK2 : IsPGroup 2 ↥K := hO2.to_le ((T173S.le_closureIn_self K _).trans hJO)
+  exact RankFourTheoremC.PEmpty.I291Zero.quasisimple_not_isPGroup h.K_qs hK2
 
 theorem S_basic (h : Cfg12 G m p B x L D K) {V : Subgroup G} (hBV : B ≤ Subgroup.normalizer (V : Set G))
     (hJV : Jc B x K ≤ Subgroup.normalizer (V : Set G)) :
@@ -237,9 +239,9 @@ theorem S_basic (h : Cfg12 G m p B x L D K) {V : Subgroup G} (hBV : B ≤ Subgro
     rw [e]
     exact mul_mem (hJL hj) h1
   · refine sup_le ?_ ?_
-    · exact le_normalizer_commutator Subgroup.le_normalizer
+    · exact le_normalizer_commutator_of Subgroup.le_normalizer
         (fun g hg => mem_normalizer_inf_cx (hJO hg) (Jc_le_cx h hg))
-    · exact le_normalizer_commutator (B_norm_Jc h)
+    · exact le_normalizer_commutator_of (B_norm_Jc h)
         (fun g hg => mem_normalizer_inf_cx (hBO hg) (B_le_cx h hg))
 
 theorem S_perfect (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) {V : Subgroup G}
@@ -314,7 +316,7 @@ theorem exists_invariant_sylow_core (h : Cfg12 G m p B x L D K)
     ∃ U : Subgroup G, U ≠ ⊥ ∧ IsPGroup 2 U ∧ U ≤ GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G)) ∧
       B ≤ Subgroup.normalizer (U : Set G) := by
   have hp := h.prime
-  have hBpg : IsPGroup p B := isPGroup_of_isElemAbelian h.tri.bmax.1
+  have hBpg : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.tri.bmax.1
   have hBO : B ≤ Subgroup.normalizer (GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G)) : Set G) :=
     (B_le_cx h).trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_glaPPrimeCoreOf p _))
   obtain ⟨S, ⟨hSO, hS2, hSmax⟩, -, hBS⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing hp Nat.prime_two
@@ -338,34 +340,19 @@ theorem exists_invariant_sylow_core (h : Cfg12 G m p B x L D K)
   rw [hg1, orderOf_one] at hord
   omega
 
-omit [Finite G] in
-theorem normalizer_commutator {A C : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : g ∈ Subgroup.normalizer ((⁅A, C⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at hA hC ⊢
-  unfold GLBConj at hA hC ⊢
-  rw [Subgroup.map_commutator, hA, hC]
-
-omit [Finite G] in
-theorem comm_le_left {A C : Subgroup G} (hC : C ≤ Subgroup.normalizer (A : Set G)) : (⁅A, C⁆ : Subgroup G) ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha c hc
-  rw [commutatorElement_def]
-  have h1 : c * a⁻¹ * c⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 (hC hc) a⁻¹).1 (Subgroup.inv_mem _ ha)
-  simpa [mul_assoc] using Subgroup.mul_mem _ ha h1
-
 theorem lemma125_i (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) (hnn : NoNbr12 p B x L D K) :
     ∃ S : Subgroup G, S ≤ L ∧ IsPGroup 2 S ∧ Jc B x K ⊔ B ≤ Subgroup.normalizer (S : Set G) ∧
       (⁅Jc B x K, S⁆ : Subgroup G) ≠ ⊥ := by
   obtain ⟨T, hT2, hTB, hTx⟩ := exists_T_noncomm h
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (T : Set G) :=
     Subgroup.zpowers_le.2 (hTB h.tri.mem)
-  have hV2 : IsPGroup 2 (⁅T, Subgroup.zpowers x⁆ : Subgroup G) := hT2.to_le (comm_le_left hxN)
+  have hV2 : IsPGroup 2 (⁅T, Subgroup.zpowers x⁆ : Subgroup G) := hT2.to_le (commutator_le_left_of_le_normalizer hxN)
   have hBx : ∀ b ∈ B, b ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := fun b hb => by
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [S3.centralizer_zpowers x]
-    exact Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.tri.bmax.1 hb h.tri.mem)
+    exact Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.tri.bmax.1 hb h.tri.mem)
   have hBV : B ≤ Subgroup.normalizer ((⁅T, Subgroup.zpowers x⁆ : Subgroup G) : Set G) := fun b hb =>
-    normalizer_commutator (hTB hb) (hBx b hb)
+    mem_normalizer_commutator_of_mem (hTB hb) (hBx b hb)
   have hJV : Jc B x K ≤ Subgroup.normalizer ((⁅T, Subgroup.zpowers x⁆ : Subgroup G) : Set G) := fun g hg =>
     Subgroup.centralizer_le_normalizer _ (J_cent_comm h hin hnn hT2 hTB hg)
   obtain ⟨S, hSL, -, hS2, hS1, hSN, hSJ⟩ := exists_S_of_N h hin hnn hTx hV2 hBV hJV

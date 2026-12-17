@@ -16,6 +16,8 @@ public meta import CFSG.GH74.KGroups.U33Inputs
 public import Certificates.Certificate5133
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
+import Certificates.Kernel.Misc.KGroups.U33Valid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,8 +34,6 @@ theorem QA_valid :
   Certificates.certificate5133.2.1
 
 theorem QP_ok : ValidSchreier QP := QP_valid.1
-
-theorem QA_ok : ValidSchreier QA := QA_valid.1
 
 theorem QP_closure : QP.originalSubgroup = Subgroup.closure {pa, pb} := by
   rw [QP, certificate_originalSubgroup]
@@ -83,12 +83,6 @@ theorem conj_AP :
   · exact ⟨conj_mem_self _ _ pa_mem _ hu, conj_mem_self _ _ pa_mem _ hv⟩
   · exact ⟨conj_mem_self _ _ pb_mem _ hu, conj_mem_self _ _ pb_mem _ hv⟩
   · exact ⟨hsu, hsv⟩
-
-theorem ws_pos : ∀ wk ∈ wsU, 0 < wk.2 := by
-  intro wk hwk
-  simp only [wsU, List.mem_cons, List.not_mem_nil, or_false] at hwk
-  rw [hwk]
-  norm_num
 
 theorem invol_P :
     ∀ x ∈ Subgroup.closure ({pa, pb} : Set (Equiv.Perm (Fin 28))), orderOf x = 2 →
@@ -165,7 +159,7 @@ theorem equiv_of_lieModel
   obtain ⟨e1⟩ := CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel h
   obtain ⟨e2⟩ := CFSG.Quasithin.u33Pres_mulEquiv_PSU3
   obtain ⟨e3⟩ := CFSG.Quasithin.u33Pres_mulEquiv_perm
-  have hsz : CFSG.Quasithin.u33Gens.size = 5 := CFSG.Quasithin.u33Chain_check.1
+  have hsz : CFSG.Quasithin.u33Gens.size = 5 := Certificates.certificate8080.1
   have hset : {g | ∃ k < CFSG.Quasithin.u33Gens.size,
       CFSG.Monster.B.Co2.permOfArr 28 CFSG.Quasithin.u33Gens[k]! = g} =
       Set.range CFSG.Quasithin.u33Img := by
@@ -213,7 +207,7 @@ theorem finite_mulAut : Finite (MulAut K) := by
 
 theorem card_mulAut : Nat.card (MulAut K) = 12096 := by
   obtain ⟨M, hP, hA⟩ := autModel e
-  rw [M.card_mulAut, hA, card_group QA QA_ok, QA_valid.2]
+  rw [M.card_mulAut, hA, card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2]
 
 theorem autCentralizer
     (R : Subgroup (MulAut K)) (hR : ElemAb 3 R) (hcard : Nat.card R = 9)
@@ -297,3 +291,58 @@ theorem fixed_solvable
 end Consequences
 
 end CFSG.GH74.KGroups.U33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.K28
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.U33
+open CFSG.Certificates
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.card_u33A : Nat.card QA.originalSubgroup = 12096 := by
+  rw [card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.K28
+
+namespace CFSG.LargeExtraspecial.AS35YR
+open Subgroup
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.U33
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.U33Inversion.u33_pa_mem : pa ∈ QP.originalSubgroup := by
+  rw [QP_closure]
+  exact subset_closure (Set.mem_insert _ _)
+
+end CFSG.LargeExtraspecial.AS35YR
+
+namespace CFSG.LargeExtraspecial.AS35YR
+open Subgroup
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.U33
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.U33Inversion.u33_pb_mem : pb ∈ QP.originalSubgroup := by
+  rw [QP_closure]
+  exact subset_closure (Set.mem_insert_of_mem _ rfl)
+
+end CFSG.LargeExtraspecial.AS35YR
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.K28
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.U33
+open CFSG.Certificates
+
+public theorem _root_.CFSG.LargeExtraspecial.AS35YR.card_QP : Nat.card QP.originalSubgroup = 6048 := by
+  rw [card_group QP QP_ok, QP_valid.2]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.K28
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.K28
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.U33
+open CFSG.Certificates
+
+public theorem _root_.CFSG.GH74.AS16.E2.u33_le : QP.originalSubgroup ≤ QA.originalSubgroup := by
+  rw [QP_closure, CFSG.GH74.KGroups.U33.QA_closure]
+  exact Subgroup.closure_mono (by rintro g (rfl | rfl) <;> simp)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.K28

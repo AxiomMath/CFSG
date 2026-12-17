@@ -16,10 +16,6 @@ section Mat
 variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
 
 omit [Finite K] [CharP K 2] in
-theorem matToG_apply (M : GL (Fin 3) E) (v : Vs K E) :
-    matToG K M v = ((M : Matrix (Fin 3) (Fin 3) E) *ᵥ v.1, v.2) := rfl
-
-omit [Finite K] [CharP K 2] in
 theorem matToG_injective : Function.Injective (matToG (E := E) K) := by
   intro M N h
   refine Matrix.GeneralLinearGroup.ext fun x y => ?_
@@ -52,20 +48,6 @@ theorem matToG_mem_O (D : EvenNormPlane K E) {M : GL (Fin 3) E}
     matToG K M ∈ TauCeti.QuadraticMap.orthogonalGroup (Qs D) := by
   refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.2 fun v => ?_
   rw [Qs_apply, Qs_apply, matToG_apply, sum_N_mulVec D hM]
-
-theorem N_sigma (D : EvenNormPlane K E) (z : E) : D.N (D.σ z) = D.N z := by
-  apply (algebraMap K E).injective
-  rw [D.algebraMap_N, D.algebraMap_N, D.sigma_sigma, mul_comm]
-
-theorem conjCoord_mem_O (D : EvenNormPlane K E) (k : Fin 3) :
-    conjCoord D k ∈ TauCeti.QuadraticMap.orthogonalGroup (Qs D) := by
-  refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.2 fun v => ?_
-  rw [Qs_apply, Qs_apply, conjCoord_apply]
-  congr 1
-  refine Finset.sum_congr rfl fun l _ => ?_
-  by_cases hl : l = k
-  · simp only [hl, ↓reduceIte, N_sigma]
-  · simp only [hl, ↓reduceIte]
 
 end Mat
 
@@ -221,12 +203,6 @@ section Model
 open CFSG.LieType.BorelTits CFSG.LieType.Steinberg
 
 variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
-
-theorem exists_card_eq_two_pow : ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  classical
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
 
 theorem unitaryInvolution_eq (D : EvenNormPlane K E) {f : ℕ} (hf : Nat.card K = 2 ^ f) [Finite E]
     [CharP E 2] : unitaryInvolution E 2 f = D.σ.toRingEquiv := by

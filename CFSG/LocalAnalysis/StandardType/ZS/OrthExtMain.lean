@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtCorank
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtFrame
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSevenCases
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -249,7 +250,7 @@ private theorem exists_hyperbolic_pair_of_singular
     ring
   have hva : QuadraticMap.polar Q v a₁ = 1 := by
     rw [ha₁, QuadraticMap.polar_add_right, hpw, QuadraticMap.polar_smul_right, smul_eq_mul,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hQv, mul_zero, mul_zero, add_zero]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQv, mul_zero, mul_zero, add_zero]
   have hva' : QuadraticMap.polar Q a₁ v = 1 := by
     rw [QuadraticMap.polar_comm]
     exact hva
@@ -271,7 +272,7 @@ private theorem exists_hyperbolic_pair_of_singular
   have hpa : QuadraticMap.polar Q a₁ a₂ = 0 := by
     rw [ha₂, sub_eq_add_neg, ← neg_smul, QuadraticMap.polar_add_right,
       QuadraticMap.polar_smul_right, smul_eq_mul, hva',
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hQa1, mul_one]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQa1, mul_one]
     field_simp
     ring
   exact ⟨a₁, a₂, hQa1, hQa2ne, hpa, by rw [ha₂, sub_add_cancel]⟩

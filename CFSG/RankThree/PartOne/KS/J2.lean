@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.PartOne.KS.J2FiveStructure
 public import CFSG.RankThree.PartOne.KS.Combine
 public import CFSG.RankThree.PartOne.KS.Arith
+import Certificates.Kernel.Misc.Perm.J5D2
+import Certificates.Kernel.Misc.Perm.J5D3
+import Certificates.Kernel.Misc.Perm.J5D5
+import Certificates.Kernel.Misc.Perm.J5W0
+import Certificates.Kernel.Misc.Perm.J5W1
+import Certificates.Kernel.Misc.Perm.J5W4
 
 public section
 
@@ -18,7 +24,7 @@ theorem j2Five_class_ncard {i N Nc : ℕ} (hi : i < 6)
     {y : Equiv.Perm (Fin 315) | ∃ g ∈ j2R, y = g * j2FiveLine ⟨i, hi⟩ * g⁻¹}.ncard = N := by
   have h := ncard_class_mul_card_centralizer j2R (j2FiveLine ⟨i, hi⟩)
   obtain ⟨hCeq, hcard⟩ := j2FiveC_eq hi hO
-  rw [← hCeq, hcard, card_j2R, ← hN] at h
+  rw [← hCeq, hcard, KD.J2Five.card_j2R, ← hN] at h
   have hpos : 0 < Nc := Nat.pos_of_ne_zero fun h0 => by rw [h0] at hN; omega
   exact Nat.eq_of_mul_eq_mul_right hpos h
 
@@ -50,27 +56,27 @@ theorem j2Five_record (i : Fin 6) :
   obtain ⟨v, hv⟩ := i
   interval_cases v
   · obtain ⟨h1, h2, h3, h4, h5⟩ := j2FiveGood_structure (i := 0) hv j2Five_cent_check_0
-      j2Five_good_check_0
+      CertificateChecks.KernelMisc.J2F.good0
     exact ⟨⟨h1, h3, h4, by simpa using j2Five_class_ncard (N := 24192) hv j2Five_cent_check_0 (by norm_num)⟩,
       fun _ => ⟨h2, h5⟩, fun h => by simp at h⟩
   · obtain ⟨h1, h2, h3, h4, h5⟩ := j2FiveGood_structure (i := 1) hv j2Five_cent_check_1
-      j2Five_good_check_1
+      CertificateChecks.KernelMisc.J2F.good1
     exact ⟨⟨h1, h3, h4, by simpa using j2Five_class_ncard (N := 24192) hv j2Five_cent_check_1 (by norm_num)⟩,
       fun _ => ⟨h2, h5⟩, fun h => by simp at h⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ :=
-      j2FiveBad_structure (i := 2) hv j2Five_cent_check_2 j2Five_bad_check_2
+      j2FiveBad_structure (i := 2) hv j2Five_cent_check_2 CertificateChecks.KernelMisc.J2F.bad2
     exact ⟨⟨h1, h3, h4, by simpa using j2Five_class_ncard (N := 4032) hv j2Five_cent_check_2 (by norm_num)⟩,
       fun h => by simp at h, fun _ => ⟨h2, h5, h6, h7, h8, h9, h10, h11⟩⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ :=
-      j2FiveBad_structure (i := 3) hv j2Five_cent_check_3 j2Five_bad_check_3
+      j2FiveBad_structure (i := 3) hv j2Five_cent_check_3 CertificateChecks.KernelMisc.J2F.bad3
     exact ⟨⟨h1, h3, h4, by simpa using j2Five_class_ncard (N := 4032) hv j2Five_cent_check_3 (by norm_num)⟩,
       fun h => by simp at h, fun _ => ⟨h2, h5, h6, h7, h8, h9, h10, h11⟩⟩
   · obtain ⟨h1, h2, h3, h4, h5⟩ := j2FiveGood_structure (i := 4) hv j2Five_cent_check_4
-      j2Five_good_check_4
+      CertificateChecks.KernelMisc.J2F.good4
     exact ⟨⟨h1, h3, h4, by simpa using j2Five_class_ncard (N := 24192) hv j2Five_cent_check_4 (by norm_num)⟩,
       fun _ => ⟨h2, h5⟩, fun h => by simp at h⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ :=
-      j2FiveBad_structure (i := 5) hv j2Five_cent_check_5 j2Five_bad_check_5
+      j2FiveBad_structure (i := 5) hv j2Five_cent_check_5 CertificateChecks.KernelMisc.J2F.bad5
     exact ⟨⟨h1, h3, h4, by simpa using j2Five_class_ncard (N := 4032) hv j2Five_cent_check_5 (by norm_num)⟩,
       fun h => by simp at h, fun _ => ⟨h2, h5, h6, h7, h8, h9, h10, h11⟩⟩
 
@@ -103,7 +109,7 @@ theorem R3E_J2_full_five_centralizer_structure :
 
 
 theorem j2_card_le : Nat.card j2R ≤ 2 * Nat.card j2P := by
-  rw [card_j2R, card_j2P]
+  rw [KD.J2Five.card_j2R, card_j2P]
 
 theorem j2FiveQ_isPGroup : IsPGroup 5 j2FiveQ := fun g => ⟨1, by
   apply Subtype.ext
@@ -134,7 +140,7 @@ theorem j2Five_core_bot (i : Fin 6) (B : Subgroup (Equiv.Perm (Fin 315))) (hPB :
     have hDq : IsQuasisimple (j2FiveD i) := by
       have := hDs
       obtain ⟨g, hg, h, hh, hne⟩ := hnonab
-      exact isQuasisimple_of_isSimpleGroup ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
+      exact LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
     refine line_core_bot_of_normal_component Nat.prime_five hPB hBR hDP hDq
       ((hDC.trans hCeq.le).trans inf_le_right) ?_ ?_
     · rw [← hCeq]

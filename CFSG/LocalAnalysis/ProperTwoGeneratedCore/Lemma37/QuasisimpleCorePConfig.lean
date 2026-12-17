@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePAlt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -144,7 +145,7 @@ theorem partC (hL : OneComponent Y e v L) (hc : BaseConfig Y e) (hv : v * v = e)
       commute := fun q hq p hp => Subgroup.mem_centralizer_iff.mp hp.2 q hq.2
       mem_inf := fun x hxQ hxP => by
         rcases hL.eq_one_or_eq_of_card_two hc hZ
-            (mem_center_of_mem_centralizer (l := ⟨x, hxQ.2⟩) hxP.2) with h | h
+            (mem_center_of_mem_centralizer_twistedA (l := ⟨x, hxQ.2⟩) hxP.2) with h | h
         · exact Or.inl (congrArg Subtype.val h)
         · exact Or.inr h
       order := hc.order

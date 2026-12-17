@@ -1,9 +1,11 @@
 module
 
 public import CFSG.Sporadic.J3.Simple
-public import CFSG.Sporadic.J3.Cert
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.J3K.Final
+public import Certificates.Data.CFSGNative.J3.Data
+public meta import Certificates.Data.CFSGNative.J3.Data
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.Sporadic.J3
 
 open CFSG.Blueprint
 
-theorem j3Facts : Facts Native.j3Data 3 := facts_of_check j3_check
+theorem j3Facts : Facts Native.j3Data 3 := facts_of_check CertificateChecks.KernelSpor.J3K.j3_cert
 
 private theorem seedA_eq : Native.j3Data.seedA = NativeSporadic.J3Seed1 := rfl
 

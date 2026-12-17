@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatSeed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathShortMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -52,7 +55,7 @@ theorem baumann_apply (ht : h.IsT0 t) :
   have hgF : ∀ f ∈ F, g * f = f * g := fun f hf => h.odd_centralizes_F hgN hf
   obtain ⟨hHfr1, hHfr2, hHfr3, hHfr4, hHfr5, hHfr6, hHfr7⟩ := h.frattini
   have hV' : CFSG.IsElementaryAbelian 2 V :=
-    BlueprintB2.isElementaryAbelian_iff.mpr (isElemAbelian_iff.mp h.V_elem)
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr (B6.isElemAbelian_iff.mp h.V_elem)
   have hJR : thompsonJ R ≤ R := B6.thompsonJ_le R
   have hJe : elemThompsonIn 2 R = thompsonJ R := elemThompsonIn_two_eq R
   have hPQ : CFSG.inSubgroup (CFSG.pCore 2) (oddOrderSubgroup (⊤ : Subgroup H)) ≤
@@ -71,7 +74,7 @@ theorem baumann_apply (ht : h.IsT0 t) :
     intro A hA
     have hA' : IsMaxElemAbelian R (A.map R.subtype) :=
       BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily.mpr
-        ⟨BlueprintB2.map_subtype_le_self A, by rwa [BlueprintB2.subgroupOf_map_subtype_self]⟩
+        ⟨Subgroup.map_subtype_le A, by rwa [map_subtype_subgroupOf_eq]⟩
     have hmain := (h.maxElem_structure ht hA').1
     have hVmap : (V.subgroupOf R).map R.subtype = V := Subgroup.map_subgroupOf_eq_of_le h.V_le_R
     have e1 : (A ⊓ Subgroup.centralizer ((V.subgroupOf R : Subgroup R) : Set R)).relIndex A =

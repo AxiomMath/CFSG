@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Lag
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKernel
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextBlock
 import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem epsOne_cent_two_bound_of_model {G : Type} [Group G] [Finite G]
   have hle : zpowers z ≤ normalizer (L : Set G) := by
     rw [zpowers_le]
     exact centralizer_le_normalizer _ hzC
-  have hcard := natCard_sup_mul_inf hle
+  have hcard := card_sup_mul_card_inf_of_normalizes hle
   rw [inf_comm, hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hz, EpsOne.card_L_of φ he,
     sup_comm, hsup] at hcard
   refine card_le_of_isPGroup_two_of_dvd hP ?_

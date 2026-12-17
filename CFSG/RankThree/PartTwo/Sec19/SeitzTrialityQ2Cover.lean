@@ -84,7 +84,7 @@ theorem cover_spec (h : coverCheck () = true) {p q : Pr} (hp : p ∈ sElems ()) 
 
 theorem factorization_three_aut : (3 * 211341312 : ℕ).factorization 3 = 5 := by
   have h : (3 * 211341312 : ℕ) = 3 ^ 5 * 2609152 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), Nat.add_zero]
 

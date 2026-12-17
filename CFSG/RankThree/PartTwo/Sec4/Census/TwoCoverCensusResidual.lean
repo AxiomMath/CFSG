@@ -17,6 +17,17 @@ import CFSG.Sporadic.Bridge.M22
 import CFSG.Sporadic.Bridge.J2
 public import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanksTwo
 public import CFSG.RankThree.PartTwo.Sec4.Census.Wiring
+import CFSG.Models.Blueprint
+import Certificates.Kernel.CosetJ.J4
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Th
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -89,8 +100,8 @@ theorem not_isTwoCover_j4
   have e' : NativeSporadic.J4 ≃* Spor .J4 := e
   have h₀ : CFSG.Monster.Schur.NoPerfectDoubleCover NativeSporadic.J4 :=
     CFSG.Sporadic.Recognition.J4Multiplier.noPerfectDoubleCover_J4
-      CFSG.ComponentClassification.RankTwoSporadic.J4.j4_foxCert
-      CFSG.ComponentClassification.RankTwoSporadic.J4.j4_formCert
+      CertificateChecks.KernelCosetJ.J4.foxCert
+      CertificateChecks.KernelCosetJ.J4.formCert
   have h₁ : CFSG.Monster.Schur.NoPerfectDoubleCover (Spor .J4) :=
     CFSG.Monster.Schur.NoPerfectDoubleCover.of_mulEquiv (G := NativeSporadic.J4)
       (H := Spor .J4) e' h₀
@@ -114,45 +125,45 @@ theorem three_lt_pRank_of_elem {Y X : Type} [Group Y] [Group X] [Finite Y]
     { toIsMulCommutative := hE.1
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hE.2 x x.2) }
-  have h4 := CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) E hEA hc
+  have h4 := PartOne.le_pRank_of_elementaryAbelian (by norm_num) E hEA hc
   have : Finite X := Finite.of_equiv _ e.toEquiv
-  have heq : CFSG.pRank 3 Y = CFSG.pRank 3 X := pRank_congr_mulEquiv (by norm_num) e
+  have heq : CFSG.pRank 3 Y = CFSG.pRank 3 X := ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv (by norm_num) e
   omega
 
 theorem three_lt_pRank_mcl :
     3 < CFSG.pRank 3 (Spor .McL) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.McL_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.mcl_elem e
 
 theorem three_lt_pRank_ly :
     3 < CFSG.pRank 3 (Spor .Ly) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.Ly_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.ly_elem e
 
 theorem three_lt_pRank_co2 :
     3 < CFSG.pRank 3 (Spor .Co2) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Co2.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.Co2_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.co2_elem e
 
 theorem three_lt_pRank_co3 :
     3 < CFSG.pRank 3 (Spor .Co3) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Co3.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.Co3_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.co3_elem e
 
 theorem three_lt_pRank_hn :
     3 < CFSG.pRank 3 (Spor .HN) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.HN_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.hn_elem e
 
 theorem three_lt_pRank_th :
     3 < CFSG.pRank 3 (Spor .Th) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.Th_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.th_elem e
 
 theorem three_lt_pRank_onan :
     3 < CFSG.pRank 3 (Spor .ONan) := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  exact three_lt_pRank_of_elem CFSG.SectionRank.ON_elementary_three_rank_four e
+  exact three_lt_pRank_of_elem CertificateChecks.KernelLocalQT.on_elem e
 
 end SporadicTwoCover
 
@@ -175,12 +186,12 @@ theorem twoCoverCensus_of_residual (h42 : Item4_2) (hGA : GriessMultipliersAllMo
   have hr3 : ∀ {X : Type} [Group X], (J ⧸ center J ≃* X) → 3 < CFSG.pRank 3 X → False :=
     fun e h => by
       have : Finite _ := Finite.of_equiv _ e.toEquiv
-      rw [← pRank_congr_mulEquiv (by norm_num) e] at h
+      rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv (by norm_num) e] at h
       omega
   have hrp : ∀ {X : Type} [Group X] (q : ℕ), q.Prime → 3 < q → (J ⧸ center J ≃* X) →
       3 ≤ CFSG.pRank q X → False := fun q hq' hq3 e h => by
     have : Finite _ := Finite.of_equiv _ e.toEquiv
-    rw [← pRank_congr_mulEquiv hq'.one_lt e] at h
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hq'.one_lt e] at h
     have := hstar q hq' hq3
     omega
   rcases h42 (J ⧸ center J) hS this hq.2.2 with
@@ -199,8 +210,8 @@ theorem twoCoverCensus_of_residual (h42 : Item4_2) (hGA : GriessMultipliersAllMo
         have h2 := (Prod.mk.inj h).2
         rw [h2] at hodd'
         exact (Nat.not_even_iff_odd.mpr hodd') even_two
-      have hm := blueprint_lieModel_of_classical (by decide)
-        (lieModel_of_mulEquiv f (lieModel_projSL hadm))
+      have hm := Models.LieModel.toBlueprint (by decide)
+        (KFacts.KS21Mult.lieModel_of_mulEquiv f (lieModel_projSL hadm))
       have := pRank_two_le_of_psl_two hGA hGC hq hZ2 hZnt hpp hp hm
       omega
   ·
@@ -318,7 +329,7 @@ theorem twoCoverCensus_of_residual (h42 : Item4_2) (hGA : GriessMultipliersAllMo
       · have hm := lieModel_projSL (n := 2) (p := 2) (e := 2)
           ⟨Nat.prime_two, by norm_num, by decide⟩
         obtain ⟨e5⟩ := PSL2_four_alternating_five_model _
-          (blueprint_lieModel_of_classical (by decide) (lieModel_of_mulEquiv f hm))
+          (Models.LieModel.toBlueprint (by decide) (KFacts.KS21Mult.lieModel_of_mulEquiv f hm))
         have := pRank_two_le_of_psl_two hGA hGC hq hZ2 hZnt (by norm_num) (by norm_num)
           (lieModel_psl_two_five_of_alternating e5)
         omega
@@ -339,7 +350,7 @@ theorem twoCoverCensus_of_residual (h42 : Item4_2) (hGA : GriessMultipliersAllMo
           ⟨Nat.prime_two, by norm_num, by decide⟩
         have := pRank_two_le_of_psl_two hGA hGC hq hZ2 hZnt (by norm_num) (by norm_num)
           (PSL3_two_PSL2_seven_paired_isomorphism _
-            (blueprint_lieModel_of_classical (by decide) (lieModel_of_mulEquiv f hm)))
+            (Models.LieModel.toBlueprint (by decide) (KFacts.KS21Mult.lieModel_of_mulEquiv f hm)))
         omega
       · obtain ⟨hcyc, hZ⟩ := hcov.psl34 J (hc f) hm2
         exact Or.inr (Or.inr (Or.inr ⟨⟨f⟩, hcyc, hZ⟩))

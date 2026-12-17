@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgTyped
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -92,8 +93,8 @@ theorem excRec_dInner {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L :
   classical
   have _ := hQS
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
   have h4 : 4 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
   rcases hτ with rfl | rfl | rfl
   · exact excRec_dInner_aux (Or.inr (Or.inl rfl)) kacE6 facts_E6 e6_tree e6_adj e6_check e6_lt
@@ -123,8 +124,8 @@ theorem excRec_dInner4 {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L 
       (e * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
   rcases hτ with rfl | rfl | rfl
   · exact excRec_dInner_aux (Or.inr (Or.inl rfl)) kacE6 facts_E6 e6_tree e6_adj e6_check e6_lt
       e6_card e6_dcount e6_dtrees (fun {F} _ x y h => e6_frames x y h) S hp hpL hT hTp i h4 hn

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2DegenTorus
 public import CFSG.Timmesfeld.Bridge.RootStructWTIFaithful
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,21 +14,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity RootClosure
 
 namespace RootDegen
-
-theorem conj_iterate {G : Type*} [Group G] (g w : G) (n : ℕ) :
-    (fun v => g * v * g⁻¹)^[n] w = g ^ n * w * (g ^ n)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, pow_succ']
-    group
-
-theorem map_conj_eq_of_forall {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (hg : ∀ u ∈ H, g * u * g⁻¹ ∈ H) : H.map (MulAut.conj g).toMonoidHom = H := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨u, hu, rfl⟩
-    exact hg u hu
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 namespace DegenConf
 
@@ -37,7 +26,7 @@ theorem commLambda : Moufang.CommLambda D :=
     (nCoreCommutatorInRoot_of_hyp C.hyp C.closure)
 
 theorem isPGroup_rootGroup (d : G) (hd : d ∈ D) : IsPGroup 2 (rootGroup D d) :=
-  OddLocal.isPGroup_two_of_mul_self fun _ hg => mul_self_eq_one_of_mem_rootGroup C.root hd hg
+  isPGroup_of_mul_self fun _ hg => mul_self_eq_one_of_mem_rootGroup C.root hd hg
 
 theorem four_le_card (hl : ∃ d ∈ D, ∃ e ∈ rootSet D d, e ≠ d) :
     4 ≤ Nat.card (rootGroup D b) := by
@@ -234,7 +223,7 @@ theorem exists_fixed_line (h1 : OneOpposite D b x) {h₀ : G}
     rw [← horbit]
     exact hR2.card_orbit L₁
   have hLm0 : (rootGroup D b ⊔ rootGroup D a).map (MulAut.conj h₀).toMonoidHom =
-      rootGroup D b ⊔ rootGroup D a := map_conj_eq_of_forall hh₀L
+      rootGroup D b ⊔ rootGroup D a := map_conj_eq_of_forall_conj hh₀L
   set σ₀ := ρ ⟨h₀, hh₀⟩ with hσ₀
   have hσ₀pow : σ₀ ^ orderOf h₀ = 1 := by
     rw [hσ₀, ← map_pow]
@@ -452,7 +441,7 @@ theorem false_of_oneOpposite (hl : ∃ d ∈ D, ∃ e ∈ rootSet D d, e ≠ d) 
       rw [e]
       exact Subgroup.mul_mem _ hcc (hnb _ hv))
     (fun v _ => by
-      rw [conj_iterate, pow_orderOf_eq_one, one_mul, inv_one, mul_one])
+      rw [iterate_conj, pow_orderOf_eq_one, one_mul, inv_one, mul_one])
     (by
       rw [hScard, hk]
       intro hdvd

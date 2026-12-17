@@ -15,21 +15,6 @@ open Matrix
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {hc : Ctx M Q Z B} {t : G} {Y : Subgroup G}
 
-private theorem bV_sum_ne_zero (D : Sec108Data hc t Y)
-    (AM : Smith81.Smith23E1.ActionModel M Q Z) {β : Fin 3 → AM.K} (hβ : β ≠ 0) :
-    (∑ i, β i • (D.bV AM i : AM.M₀.E)) ≠ 0 := by
-  intro hb
-  apply hβ
-  funext i
-  have hzero : (∑ i, β i • D.bV AM i : ↥(AM.Vsp hc t)) = 0 := by
-    apply Subtype.ext
-    simpa using hb
-  have hrepr := congrArg (fun v : ↥(AM.Vsp hc t) => (D.bV AM).coord i v) hzero
-  simp only [map_sum, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self,
-    Finsupp.single_apply, smul_eq_mul, map_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_ite, mul_one, mul_zero] at hrepr
-  simpa using hrepr
-
 private theorem phi_bV_sum_eq_self (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {β : Fin 3 → AM.K}
     (A : Matrix.SpecialLinearGroup (Fin 3) AM.K)
@@ -76,7 +61,7 @@ private theorem fix_Bsp_of_fix_sum (D : Sec108Data hc t Y)
     ∀ w ∈ D.Bsp AM, AM.φ ⟨r, hr⟩ w = w := by
   have hspan : D.Bsp AM = AM.K ∙ (∑ i, β i • (D.bV AM i : AM.M₀.E)) :=
     eq_span_singleton_of_mem_of_finrank_eq_one (D.finrank_Bsp AM) hβB
-      (bV_sum_ne_zero D AM hβ)
+      (Sec108Data.bV_sum_ne_zero D AM hβ)
   intro w hw
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp (hspan ▸ hw)
   rw [map_smul, hfix]
@@ -87,7 +72,7 @@ private theorem mem_normalizer_sup_of_fix_Bsp (D : Sec108Data hc t Y)
     r ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
   have hrM : r ∈ M := hrH.1
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  obtain ⟨b, hbB, z, hzZ, hxeq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨b, hbB, z, hzZ, hxeq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun b hb z hz => (Smith81.Z_central hc.hyp hz (hc.le hb)).symm) hx
   rw [hxeq]
   have hbQ : b ∈ Q := hc.le hbB

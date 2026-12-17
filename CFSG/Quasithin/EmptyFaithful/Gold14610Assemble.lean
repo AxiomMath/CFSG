@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Gold14610Props
 public import CFSG.Quasithin.EmptyFaithful.S152YF
 public import CFSG.Quasithin.EmptyFaithful.S1469CaseA0
 public import CFSG.Quasithin.EmptyFaithful.T1531InspBasic
+import CFSG.Shared.Quasithin.Background.A4Defs_2
 
 public section
 
@@ -15,36 +16,11 @@ namespace Gold14610
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem oTwoUpper_eq_self_of_perfect {K : Subgroup G} (hK : ⁅K, K⁆ = K) : oTwoUpper K = K := by
-  refine le_antisymm (oTwoUpper_le K) ?_
-  let N : Subgroup ↥K := (oTwoUpper K).subgroupOf K
-  have hN : N.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := conj_mem_oTwoUpper (X := K) (g := (g : G)) (Subgroup.le_normalizer g.2) hn
-    simpa using this⟩
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hK
-  have hP : IsPGroup 2 (↥K ⧸ N) := by
-    intro q
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper K g.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hk
-  have : Group.IsNilpotent (↥K ⧸ N) := hP.isNilpotent
-  have : Subsingleton (↥K ⧸ N) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent (↥K ⧸ N) ‹_›
-  intro g hg
-  have : (QuotientGroup.mk ⟨g, hg⟩ : ↥K ⧸ N) = 1 := Subsingleton.elim _ _
-  rw [QuotientGroup.eq_one_iff] at this
-  exact this
-
 theorem eq_oTwoUpper_of_perfect {I K S : Subgroup G} (hN : I ≤ Subgroup.normalizer (K : Set G))
     (hperf : ⁅K, K⁆ = K) (hS : IsPGroup 2 ↥S) (hsup : I = K ⊔ S) : K = oTwoUpper I := by
   have hSN : S ≤ Subgroup.normalizer (K : Set G) := (hsup ▸ le_sup_right : S ≤ I).trans hN
   rw [hsup]
-  exact (oTwoUpper_sup_eq (oTwoUpper_eq_self_of_perfect hperf).symm hS hSN).symm
+  exact (oTwoUpper_sup_eq (H13.A5.oTwoUpper_eq_of_perfect' hperf).symm hS hSN).symm
 
 omit [Finite G] in
 theorem isAlt_of_isAltBlockType {K : Subgroup G} {m : ℕ} (h : IsAltBlockType K m) :

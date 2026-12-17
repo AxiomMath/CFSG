@@ -2,13 +2,13 @@ module
 
 public import CFSG.Sporadic.SuzRecog.LevelTwoCheck
 public import CFSG.Certificates.Kernel.Spor.KeyBfsGen
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.KS.OrbElems
 
 open CFSG.KS.KeyBfsG CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzRecog.LevelTwo
-open CFSG.KS.KeyBfs (push_lt push_eq)
 
 @[expose] def stE (gs : Array Elt) (k : Nat) (u : Elt) : Elt :=
   (compA 1782 gs[k]!.1 u.1, compA 1782 u.2 gs[k]!.2)
@@ -110,34 +110,34 @@ theorem rel_inner {gs : Array Elt} {h k x : Nat} {u : Elt} {o : OSt} {t : GSt Na
         simp only
         rw [Std.HashMap.contains_insert]
         rcases Nat.lt_or_ge i t.1.size with a | a
-        · rw [push_lt a, e6 i a, Bool.or_true]
+        · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a, e6 i a, Bool.or_true]
         · have : i = t.1.size := by omega
           subst this
-          rw [push_eq, beq_self_eq_true, Bool.true_or]
+          rw [BfsReplay.push_eq, beq_self_eq_true, Bool.true_or]
       · simp only
-        rw [push_lt e4, getD_insert_ne (hne 0 e4), e7]
+        rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt e4, getD_insert_ne (hne 0 e4), e7]
       · simp only [Array.size_push] at hi
         simp only
         rcases Nat.lt_or_ge i t.1.size with a | a
         · obtain ⟨f1, f2, f3⟩ := e8 i a hi0
-          rw [push_lt a, push_lt (by omega : i < t.2.1.size), push_lt (by omega : i < t.2.2.1.size),
-            push_lt (by omega : t.2.1[i]! < t.1.size), getD_insert_ne (hne i a),
+          rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < t.2.1.size), ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < t.2.2.1.size),
+            ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : t.2.1[i]! < t.1.size), getD_insert_ne (hne i a),
             getD_insert_ne (hne _ (by omega))]
           exact ⟨f1, f2, f3⟩
         · have : i = t.1.size := by omega
           subst this
-          have p1 : (t.2.1.push h)[t.1.size]! = h := by rw [← e2]; exact push_eq
-          have p2 : (t.2.2.1.push k)[t.1.size]! = k := by rw [← e3]; exact push_eq
-          rw [push_eq, p1, p2, push_lt hh, getD_insert_ne (hne h hh), hu]
+          have p1 : (t.2.1.push h)[t.1.size]! = h := by rw [← e2]; exact BfsReplay.push_eq
+          have p2 : (t.2.2.1.push k)[t.1.size]! = k := by rw [← e3]; exact BfsReplay.push_eq
+          rw [BfsReplay.push_eq, p1, p2, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hh, getD_insert_ne (hne h hh), hu]
           refine ⟨hh, hk, ?_⟩
           rw [Std.HashMap.getD_insert]
           simp only [beq_self_eq_true, ↓reduceIte]
           rfl
     · simp only [Array.size_push]
       omega
-    · exact push_lt hh
+    · exact ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hh
     · simp only
-      rw [push_lt hh, getD_insert_ne (hne h hh), hu]
+      rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hh, getD_insert_ne (hne h hh), hu]
 
 theorem rel_outer {gs : Array Elt} {h : Nat} {o : OSt} {t : GSt Nat} (hR : Rel gs o t) :
     ∃ o' t', outerO gs h o = pure (ForInStep.yield o') ∧

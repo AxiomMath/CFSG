@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuInvol
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuPlane
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Certificates.Kernel.GMS78RuSoundS
 
 public section
 
@@ -100,7 +102,7 @@ theorem mem_of_code_eq_linId
     g ∈ R := by
   rw [← hNC]
   refine mem_inf.mpr ⟨hg, mem_centralizer_iff.mpr fun b hb => ?_⟩
-  have h1 := hM.eq_of_ν_eq (hM.normA g hg b hb) hb (by rw [h b hb, RuSimCode.linApply_linId])
+  have h1 := hM.eq_of_ν_eq (hM.normA g hg b hb) hb (by rw [h b hb, KC.GMS.Snd.linApply_id])
   calc b * g = (g * b * g⁻¹) * g := by rw [h1]
     _ = g * b := by group
 
@@ -320,7 +322,7 @@ theorem J_props (hRp : IsPGroup 2 R)
       intro hg
       apply hrne
       refine hM.code_unique hgA fun b hb => ?_
-      rw [RuSimCode.linApply_linId, hM.central g hg b hb]
+      rw [KC.GMS.Snd.linApply_id, hM.central g hg b hb]
       congr 1
       group
     have hrr : linComp r r = linId := by
@@ -350,11 +352,11 @@ theorem J_props (hRp : IsPGroup 2 R)
     obtain ⟨hxR, hxm⟩ := (hX x).mp hx
     have hxf : maskApply (adMat r) (μ x) = μ x := by
       rcases List.mem_cons.mp hxm with h | h
-      · rw [h, RuQCode.maskApply_zero]
+      · rw [h, RuN.maskApply_zero]
       · exact hrfix _ h
     obtain ⟨hcA, s, hs⟩ := hM.comm_xor_sq_mem_image hyN hy2 hrinv hyA hyR hxR hxf
     have hq : qC (μ x) = 0 := (hM.sq_eq_one_iff hxR).mp (hXel.2 x hx)
-    rw [hq, RuSimCode.fin8_xor_zero] at hs
+    rw [hq, fin8_xor_zero] at hs
     rcases (RuQCode.mem_tvOf.mp hr).2.2 s with h | h
     · left
       exact hM.ν_inj _ hcA (hs.trans h)
@@ -402,7 +404,7 @@ theorem J_props (hRp : IsPGroup 2 R)
         have hbR := (mem_inf.mp hb).2
         rw [← hM.ker _ (mul_mem (inv_mem haR) hbR), hM.mul _ (inv_mem haR) _ hbR,
           hM.μ_inv haR]
-        exact ⟨fun h => by rw [h]; exact Nat.xor_self _, RuQCode.nat_eq_of_xor_eq_zero⟩)
+        exact ⟨fun h => by rw [h]; exact Nat.xor_self _, Nat.eq_of_xor_eq_zero⟩)
     rw [hparts.2.1, hM.card_gmsA] at h
     rw [h]
     norm_num
@@ -434,7 +436,7 @@ theorem J_props (hRp : IsPGroup 2 R)
         · refine ⟨1, one_mem _, ?_⟩
           rw [hc]
           refine (hM.code_unique (hrA 1 (one_mem _)) fun b _ => ?_)
-          rw [RuSimCode.linApply_linId]
+          rw [KC.GMS.Snd.linApply_id]
           congr 1
           group
         · obtain ⟨y, hyJ, -, hyr⟩ := hlift c hc

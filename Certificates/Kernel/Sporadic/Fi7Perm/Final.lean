@@ -7,6 +7,9 @@ public import Certificates.Kernel.Sporadic.Fi7Perm.Sl2
 public import Certificates.Kernel.Sporadic.Fi7Perm.Sl3
 import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7GenGroup
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -102,10 +105,10 @@ theorem words_eq (hB : Bridge) : ∀ e ∈ SL, wordElt e.2.2 = g17 e.1 := by
         rw [hsh, hfu, hland]
         by_cases hev : z % 2 = 0
         · have hd : decC z = ((z / 2 : ℕ) : ℤ) := by unfold decC; rw [ite_eq_right (by omega)]
-          rw [beq_of hev, lIf_true, hIH, g17,
+          rw [beq_t hev, lIf_true, hIH, g17,
             ite_eq_left (by rw [hd]; exact_mod_cast (by omega : 0 < z / 2))]
         · have hd : decC z = -((z / 2 : ℕ) : ℤ) := by unfold decC; rw [ite_eq_left (by omega)]
-          rw [beq_ne hev, lIf_false, wordElt_invC hB (sl_codes e'' he''), hIH, g17,
+          rw [CFSG.KS.Fi24Net.beq_false hev, lIf_false, wordElt_invC hB (sl_codes e'' he''), hIH, g17,
             ite_eq_right (by rw [hd]; omega)]
   exact fun e he => key e.1 e he rfl
 
@@ -151,7 +154,7 @@ theorem comm_of (hB : Bridge) {i k : ℕ}
   unfold CFSG.KD.Fi7Perm.fEq at hq
   have e := eq_of_eqOK hB hq (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp))
     (app_lt (U_lt hi) (U_lt hk)) (app_lt (U_lt hk) (U_lt hi))
-  rwa [wordElt_append, wordElt_append, U_eq hB hi, U_eq hB hk] at e
+  rwa [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, U_eq hB hi, U_eq hB hk] at e
 
 theorem fi7Group (hB : Bridge) : Fi7Group := by
   have hq := CFSG.KD.Fi7Perm.Ck.fEq_t

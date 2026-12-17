@@ -4,6 +4,9 @@ public import CFSG.OddTranspositions.PartFour.ThirteenListThreeCover
 public import Certificates.Certificate704101
 import CFSG.OddTranspositions.PartFour.ThirteenListThreeCoverOrder
 import CFSG.Timmesfeld.Bridge.Asc72YCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -15,10 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 section Order
-
-theorem card_coverPG_le :
-    Finite (PG 6 coverWords) ∧ Nat.card (PG 6 coverWords) ≤ 19595520 :=
-  Certificates.certificate704101
 
 end Order
 
@@ -241,11 +240,6 @@ section Involutions
 
 variable {G : Type*} [Group G]
 
-private theorem eq_of_mul_eq_one_of_sq {x y : G} (hy : y * y = 1) (h : x * y = 1) : x = y :=
-  calc x = x * (y * y) := by rw [hy, mul_one]
-    _ = x * y * y := by rw [mul_assoc]
-    _ = y := by rw [h, one_mul]
-
 private theorem conj_mul_self {x y : G} (hx : x * x = 1) (hy : y * y = 1) :
     y * x * y * (y * x * y) = 1 :=
   calc y * x * y * (y * x * y) = y * x * (y * y) * x * y := by group
@@ -259,49 +253,11 @@ private theorem conj_eq_of_sq {x y : G} (hx : x * x = 1) (h : (x * y) ^ 2 = 1) :
     _ = x * (x * y * x * y) := by group
     _ = x := by rw [h', mul_one]
 
-private theorem braid_of_cube {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 3 = 1) :
-    x * y * x = y * x * y := by
-  have h' : x * y * x * (y * x * y) = 1 := by
-    rw [← h]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  calc x * y * x = x * y * x * (y * x * y * (y * x * y)) := by rw [conj_mul_self hx hy, mul_one]
-    _ = x * y * x * (y * x * y) * (y * x * y) := by group
-    _ = y * x * y := by rw [h', one_mul]
-
-private theorem commute_of_sq {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) :
-    x * y = y * x := by
-  have h1 : x * y * (x * y) = 1 := by rw [← h, pow_two]
-  rw [eq_inv_of_mul_eq_one_left h1, mul_inv_rev, inv_eq_of_mul_eq_one_right hx,
-    inv_eq_of_mul_eq_one_right hy]
-
 end Involutions
 
 section OddCentre
 
 variable {X : Type} [Group X]
-
-theorem eq_of_mk_eq_of_odd (hZ : Odd (Nat.card (Subgroup.center X))) {a b : X} (ha : a * a = 1)
-    (hb : b * b = 1) (h : (a : X ⧸ Subgroup.center X) = b) : a = b := by
-  rw [QuotientGroup.eq] at h
-  set z := a⁻¹ * b with hz
-  have hb' : b = a * z := by rw [hz, mul_inv_cancel_left]
-  have hza : a * z = z * a := Subgroup.mem_center_iff.mp h a
-  have hz2 : z * z = 1 := by
-    have : b * b = a * a * (z * z) := by
-      rw [hb', show a * z * (a * z) = a * (z * a) * z by group, ← hza]
-      group
-    rw [hb, ha, one_mul] at this
-    exact this.symm
-  have hdvd2 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, hz2])
-  have hdvdZ : orderOf z ∣ Nat.card (Subgroup.center X) := by
-    rw [← Subgroup.orderOf_mk z h]
-    exact orderOf_dvd_natCard _
-  have h1 : orderOf z = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h1 | h1
-    · exact h1
-    · rw [h1] at hdvdZ
-      exact absurd (even_iff_two_dvd.mpr hdvdZ) (Nat.not_even_iff_odd.mpr hZ)
-  rw [hb', orderOf_eq_one_iff.mp h1, mul_one]
 
 theorem mul_pow_eq_one_of_mk (hZ : Odd (Nat.card (Subgroup.center X))) {a b : X}
     (ha : a * a = 1) (hb : b * b = 1) {m : ℕ} (hm : m = 1 ∨ m = 2 ∨ m = 3)
@@ -310,17 +266,17 @@ theorem mul_pow_eq_one_of_mk (hZ : Odd (Nat.card (Subgroup.center X))) {a b : X}
   have hb' : (b : X ⧸ Subgroup.center X) * b = 1 := by rw [← QuotientGroup.mk_mul, hb]; rfl
   rcases hm with rfl | rfl | rfl
   · rw [pow_one] at h ⊢
-    rw [eq_of_mk_eq_of_odd hZ ha hb (eq_of_mul_eq_one_of_sq hb' h), hb]
+    rw [eq_of_mk_eq_of_sq hZ ha hb (mul_eq_one_imp hb' h), hb]
   · have hc : ((b * a * b : X) : X ⧸ Subgroup.center X) = a := by
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]
       exact conj_eq_of_sq ha' h
-    have heq := eq_of_mk_eq_of_odd hZ (conj_mul_self ha hb) ha hc
+    have heq := eq_of_mk_eq_of_sq hZ (conj_mul_self ha hb) ha hc
     calc (a * b) ^ 2 = a * (b * a * b) := by rw [pow_two]; simp only [mul_assoc]
       _ = 1 := by rw [heq, ha]
   · have hc : ((a * b * a : X) : X ⧸ Subgroup.center X) = (b * a * b : X) := by
       simp only [QuotientGroup.mk_mul]
-      exact braid_of_cube ha' hb' h
-    have heq := eq_of_mk_eq_of_odd hZ (conj_mul_self hb ha) (conj_mul_self ha hb) hc
+      exact braid_of_pow_three ha' hb' h
+    have heq := eq_of_mk_eq_of_sq hZ (conj_mul_self hb ha) (conj_mul_self ha hb) hc
     calc (a * b) ^ 3 = a * b * a * (b * a * b) := by
           simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       _ = 1 := by rw [← heq]; exact conj_mul_self hb ha
@@ -342,7 +298,7 @@ theorem list_prod_eq_one_of_mk (hZ : Odd (Nat.card (Subgroup.center X))) (l : Li
         hinv a List.mem_cons_self, ih (fun b hb => hinv b (List.mem_cons_of_mem a hb)) hcomm.2,
         one_mul]
   rw [← map_list_prod] at h
-  exact eq_of_mk_eq_of_odd hZ (hsq l hinv hcomm) (one_mul 1) h
+  exact eq_of_mk_eq_of_sq hZ (hsq l hinv hcomm) (one_mul 1) h
 
 end OddCentre
 
@@ -362,7 +318,7 @@ theorem nonempty_modelIso (hf : IsF3Form f)
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   have h3 : (3 : ZMod 3) = 0 := by decide
   have hQ : (LinearMap.BilinMap.toQuadraticMap f).polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hf.nondeg v
+    nondegenerate_polarBilin fun v hv => hf.nondeg v
       fun w => by
         have := hv w
         rw [LinearMap.BilinMap.polar_toQuadraticMap, hf.symm w v, ← two_mul] at this
@@ -595,7 +551,7 @@ theorem card_center_le_three {X : Type} [Group X] [Finite X]
         have horth := killVecs_orth
         rw [killVecs, List.pairwise_map] at horth
         refine horth.imp_of_mem fun {p q} hp hq hpq => ?_
-        refine commute_of_sq (hinvC _ _) (hinvC _ _) ?_
+        refine Monster.GMS.R433Cover.commute_of_sq (hinvC _ _) (hinvC _ _) ?_
         refine mul_pow_eq_one_of_mk hZ (hinvC _ _) (hinvC _ _) (Or.inr (Or.inl rfl)) ?_
         have hnp := killVecs_norm _ (List.mem_map_of_mem hp)
         have hnq := killVecs_norm _ (List.mem_map_of_mem hq)
@@ -654,7 +610,7 @@ theorem card_center_le_three {X : Type} [Group X] [Finite X]
       · rw [h, map_neg, reflBar_neg, hcw]
     have hmk : ((conjX dg u (dg j) : X) : X ⧸ Subgroup.center X) = d := by
       rw [himg u (dg j) (gvec j) (hdmk j), hrefl, hwd, MulEquiv.symm_apply_apply]
-    rw [← eq_of_mk_eq_of_odd hZ (hinvC u j) (mul_self_of_isConj hs2 hd) hmk]
+    rw [← eq_of_mk_eq_of_sq hZ (hinvC u j) (mul_self_of_isConj hs2 hd) hmk]
     exact hconjR u j
   have hrange : ψ.range = ⊤ := by
     rw [eq_top_iff, ← hncl]
@@ -665,7 +621,7 @@ theorem card_center_le_three {X : Type} [Group X] [Finite X]
     rw [Set.mem_singleton_iff] at ha
     subst ha
     exact hD x hax
-  obtain ⟨hfin, hcard⟩ := card_coverPG_le
+  obtain ⟨hfin, hcard⟩ := Certificates.certificate704101
   have hX : Nat.card X ≤ 19595520 :=
     (Nat.card_le_card_of_surjective ψ (MonoidHom.range_eq_top.mp hrange)).trans hcard
   have hXbar : 6531840 ≤ Nat.card (X ⧸ Subgroup.center X) := by
@@ -684,7 +640,7 @@ theorem oddTranspListThreeTranspReflSixCoverCard_holds :
     OddTranspListThreeTranspReflSixCoverCard := by
   intro X _ _ s hs _ hncl hO2 _ _ _ hZ f hsym hnd hT hM
   obtain ⟨φ, hφ⟩ := (fischerCentralQuotientModel_iff _).mp hM
-  have hodd := CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hO2
+  have hodd := GroupTheory.odd_card_center_of_pCore hO2
   have hle := CoverCard.card_center_le_three hs hncl hodd ⟨hsym, hnd⟩ hT φ hφ
   have h1 : 1 < Nat.card (Subgroup.center X) := (Subgroup.one_lt_card_iff_ne_bot _).mpr hZ
   obtain ⟨k, hk⟩ := hodd

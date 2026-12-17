@@ -7,6 +7,12 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinComp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Core2
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -368,73 +374,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-private theorem exists_of_mem_zpowers_sup' {a b x : G} (hab : a * b = b * a)
-    (hx : x ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) : ∃ i j : ℤ, x = a ^ i * b ^ j := by
-  let H : Subgroup G :=
-    { carrier := {x | ∃ i j : ℤ, x = a ^ i * b ^ j}
-      mul_mem' := by
-        rintro x y ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-        have hc : Commute (b ^ j) (a ^ k) := (Commute.zpow_zpow hab.symm j k)
-        refine ⟨i + k, j + l, ?_⟩
-        rw [_root_.zpow_add, _root_.zpow_add]
-        calc a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ i * (b ^ j * a ^ k) * b ^ l := by group
-          _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [hc.eq]
-          _ = a ^ i * a ^ k * (b ^ j * b ^ l) := by group
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro x ⟨i, j, rfl⟩
-        have hc : Commute (b ^ (-j)) (a ^ (-i)) := (Commute.zpow_zpow hab.symm (-j) (-i))
-        refine ⟨-i, -j, ?_⟩
-        rw [_root_.mul_inv_rev, ← _root_.zpow_neg, ← _root_.zpow_neg]
-        exact hc.eq }
-  have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ H := by
-    refine sup_le ?_ ?_
-    · rw [Subgroup.zpowers_le]
-      exact ⟨1, 0, by simp⟩
-    · rw [Subgroup.zpowers_le]
-      exact ⟨0, 1, by simp⟩
-  exact hle hx
-
-private theorem card_sup_of_commute' [Finite G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hA : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
-    Subgroup.mem_normalizer_iff.2 fun b => by
-      constructor
-      · intro hb
-        rw [hc a ha b hb, mul_inv_cancel_right]
-        exact hb
-      · intro hb
-        have h1 : a * b * a⁻¹ = b := by
-          have h' := hc a ha (a * b * a⁻¹) hb
-          calc a * b * a⁻¹ = a⁻¹ * (a * (a * b * a⁻¹)) := by group
-            _ = a⁻¹ * (a * b * a⁻¹ * a) := by rw [h']
-            _ = b := by group
-        rw [h1] at hb
-        exact hb
-  have hmul : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B hA
-  let f : A × B → ↥(A ⊔ B) := fun q => ⟨q.1 * q.2, Subgroup.mul_mem_sup q.1.2 q.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ he
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val he
-      have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = b' * (b : G)⁻¹ := by rw [h1]; group
-      have hmem : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem a'.2) a.2, by rw [h2]; exact B.mul_mem b'.2 (B.inv_mem b.2)⟩
-      rw [h, Subgroup.mem_bot] at hmem
-      have ha : a' = a := Subtype.ext (inv_mul_eq_one.1 hmem)
-      have hb : b' = b := Subtype.ext (mul_inv_eq_one.1 (h2 ▸ hmem))
-      rw [ha, hb]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by rw [← hmul]; exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
 theorem isElemAbelian_card_zpowers_sup [Finite G] {p : ℕ} (hp : p.Prime) {a b : G}
     (hab : a * b = b * a) (ha : a ^ p = 1) (hb : b ^ p = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1)
     (hint : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥) :
@@ -445,8 +384,8 @@ theorem isElemAbelian_card_zpowers_sup [Finite G] {p : ℕ} (hp : p.Prime) {a b 
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact (Commute.zpow_zpow hab i j).eq
   refine ⟨⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
-  · obtain ⟨i, j, hx⟩ := exists_of_mem_zpowers_sup' hab x.2
-    obtain ⟨k, l, hy⟩ := exists_of_mem_zpowers_sup' hab y.2
+  · obtain ⟨i, j, hx⟩ := lift_exists_zpow_mul hab x.2
+    obtain ⟨k, l, hy⟩ := lift_exists_zpow_mul hab y.2
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hx, hy]
     have h1 := (Commute.zpow_zpow hab i k)
@@ -455,11 +394,11 @@ theorem isElemAbelian_card_zpowers_sup [Finite G] {p : ℕ} (hp : p.Prime) {a b 
     have h4 : Commute (b ^ j) (b ^ l) := Commute.zpow_zpow_self b j l
     have h5 : Commute (a ^ i) (a ^ k) := Commute.zpow_zpow_self a i k
     exact ((h5.mul_right h2).mul_left (h3.symm.mul_right h4)).eq
-  · obtain ⟨i, j, rfl⟩ := exists_of_mem_zpowers_sup' hab hx
+  · obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul hab hx
     rw [(Commute.zpow_zpow hab i j).mul_pow, ← zpow_natCast, ← zpow_natCast, ← _root_.zpow_mul,
       ← _root_.zpow_mul, mul_comm i, mul_comm j, _root_.zpow_mul, _root_.zpow_mul, zpow_natCast,
       zpow_natCast, ha, hb, _root_.one_zpow, _root_.one_zpow, one_mul]
-  · rw [card_sup_of_commute' hcomm hint, Nat.card_zpowers, Nat.card_zpowers,
+  · rw [reduce_card_sup hcomm hint, Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_prime ha ha1, orderOf_eq_prime hb hb1, sq]
 
 end Pair
@@ -479,18 +418,8 @@ theorem eq_of_proj_x12_eq {a b : K} (h : proj 3 K (x12 a) = proj 3 K (x12 b)) : 
   have h1 : proj 3 K (x12 (a - b)) = 1 := by rw [← proj_x12_mul_inv, h, mul_inv_cancel]
   have h2 := eq_one_of_mem_coordBlockSL_of_proj_eq_one (x12_mem_coordBlockSL (a - b)) h1
   have h3 := congrArg (fun g : SpecialLinearGroup (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 1 2) h2
-  simp [x12, Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply] at h3
+  simp [x12] at h3
   exact sub_eq_zero.1 h3
-
-omit [Finite K] in
-theorem zpow_apply_eq_of_apply_eq {σ : K ≃+* K} {x : K} (hx : σ x = x) (k : ℤ) : (σ ^ k) x = x := by
-  have hx' : σ⁻¹ x = x := by
-    rw [RingAut.inv_apply, RingEquiv.symm_apply_eq]
-    exact hx.symm
-  induction k using Int.induction_on with
-  | zero => rfl
-  | succ n ih => rw [_root_.zpow_add_one, RingAut.mul_apply, hx, ih]
-  | pred n ih => rw [_root_.zpow_sub_one, RingAut.mul_apply, hx', ih]
 
 variable (hp : p.Prime) (hp2 : p ≠ 2) (hζ : IsPrimitiveRoot (lam ^ 3) p)
 include hp hp2 hζ
@@ -548,7 +477,7 @@ theorem centMod_R (k : ℤ) (s : projectiveSL 3 K)
   have hfk : ∀ c : K, (fieldAut 3 K σ ^ k) (proj 3 K (x12 c)) = proj 3 K (x12 ((σ ^ k) c)) := by
     intro c
     rw [← map_zpow, fieldAut_proj_x12]
-  obtain ⟨i, j, rfl⟩ := exists_of_mem_zpowers_sup' (rE_tE_commute hp hζ) hs
+  obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul (rE_tE_commute hp hζ) hs
   have hri : ∀ y ∈ J3 K, MulAut.conj (rE hp hζ ^ i) y = y := by
     intro y hy
     rw [MulAut.conj_apply, (Commute.zpow_left (rE_commute_J3 hp hζ hy) i).eq, mul_inv_cancel_right]
@@ -560,7 +489,7 @@ theorem centMod_R (k : ℤ) (s : projectiveSL 3 K)
   have h1 := h _ (hJc 1)
   have hζ2 : σ ((lam ^ 3) ^ (2 * j) * 1) = (lam ^ 3) ^ (2 * j) * 1 := by
     rw [map_mul, map_zpow₀, hζσ, map_one]
-  rw [MulAut.mul_apply, hconj, hfk, zpow_apply_eq_of_apply_eq hζ2 k, proj_x12_mul_inv] at h1
+  rw [MulAut.mul_apply, hconj, hfk, ringZpow_apply_eq_self hζ2 k, proj_x12_mul_inv] at h1
   have h2 := commute_of_mem_glaPPrimeCoreOf hp hq hdvd h1 hJ1
   have h3 : (lam ^ 3) ^ (2 * j) = 1 := by
     have := sub_eq_zero.1 (eq_zero_of_proj_x12_commute h2)
@@ -691,9 +620,9 @@ theorem glaPLayer_J3_inf_fixSubgroup_ne_bot :
   have hq0 : CFSG.Open.IsQuasisimple ↥(coordBlockSL (semilinearFixedSubfield σ) blk) :=
     isQuasisimple_coordBlockSL (J := blk) (by decide) h4
   have hq : CFSG.Open.IsQuasisimple ↥(L0 σ) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv (e1.trans e2).symm hq0
+    Open.IsQuasisimple.of_mulEquiv (e1.trans e2).symm hq0
   have hdvd : p ∣ Nat.card (↥(L0 σ) ⧸ Subgroup.center ↥(L0 σ)) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.natCard_quotient_center_congr (e1.trans e2)]
+    rw [← card_quotient_center_congr (e1.trans e2)]
     exact dvd_card_coordBlockSL_blk hp hp2 hζ₀
   rw [J3_inf_fixSubgroup_eq σ]
   refine CFSG.LocalAnalysis.GLTheoremA.Y10F.glaPLayer_ne_bot_of_normal_quasisimple hp le_rfl ?_ hq hdvd
@@ -750,7 +679,7 @@ theorem z1AutData_fieldAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h2K : (2 : 
   obtain ⟨hRel, hRcard⟩ := isElemAbelian_card_R hp hp2 hζ
   have hRu : ∀ s ∈ Subgroup.zpowers (rE hp hζ) ⊔ Subgroup.zpowers (tE hp hζ), s * uE = uE * s := by
     intro s hs
-    obtain ⟨i, j, rfl⟩ := exists_of_mem_zpowers_sup' (rE_tE_commute hp hζ) hs
+    obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul (rE_tE_commute hp hζ) hs
     have h1 : Commute (rE hp hζ ^ i) uE := Commute.zpow_left (rE_uE_commute hp hζ) i
     have h2 : Commute (tE hp hζ ^ j) uE := Commute.zpow_left (tE_uE_commute hp hζ) j
     exact (h1.mul_left h2).eq
@@ -758,7 +687,7 @@ theorem z1AutData_fieldAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h2K : (2 : 
     Subgroup.mem_sup_left (Subgroup.mem_zpowers _), rE_ne_one hp hζ, ?_, ?_, ?_,
     ⟨Subgroup.zpowers uE, ?_, ?_, ?_, ?_⟩, uE, uE_ne_one h2K, uE_sq, (rE_uE_commute hp hζ).symm, ?_⟩
   · intro s hs
-    obtain ⟨i, j, rfl⟩ := exists_of_mem_zpowers_sup' (rE_tE_commute hp hζ) hs
+    obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul (rE_tE_commute hp hζ) hs
     rw [map_mul, map_zpow, map_zpow, rE_fix hp hζ hζσ, tE_fix hp hζ hζσ]
   · rw [hJ]
     exact glaPComponent_centralizer_proj_diag3 hp hp2 hζ hF (prod_dr h0) rfl h01
@@ -780,7 +709,7 @@ theorem z1AutData_fieldAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h2K : (2 : 
   · rw [MonoidHom.map_zpowers]
     exact congrArg Subgroup.zpowers (uE_fix (σ := σ))
   · intro s hs
-    refine CFSG.LocalAnalysis.GLTheoremA.H81.normalizer_of_commute fun a ha => ?_
+    refine normalizer_of_commute fun a ha => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     exact (Commute.zpow_right (hRu s hs) n).eq
   · intro j hj

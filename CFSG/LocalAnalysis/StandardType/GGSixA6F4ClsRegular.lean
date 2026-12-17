@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCoreCent
 public import CFSG.LocalAnalysis.StandardType.GGSixA6F4ClsKilled
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcF4Kernel2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +89,7 @@ private theorem ggA6F4_char_sq {L : Type} [Field L] [CharP L 2] {ζ : Lˣ}
     rw [CFSG.RankThree.Chevalley.pow_val_eq_zpow_of_pow_eq_one hζp (2 * ggA6F4Val c γ)
       ((2 * (ggA6F4Val c γ).val : ℕ) : ℤ) hm]
     rw [zpow_natCast]
-  exact CFSG.RankThree.Chevalley.eq_of_pow_val_eq_pow_val hζ (hrel.trans h2n.symm)
+  exact eq_of_pow_val_eq hζ (hrel.trans h2n.symm)
 
 private theorem ggA6F4_independent_of_card {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {ζ : Lˣ} (hζ : orderOf ζ = 7)

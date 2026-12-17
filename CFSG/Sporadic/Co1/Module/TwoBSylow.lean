@@ -112,15 +112,6 @@ theorem map_conj_le_centralizer {s : G} {S : Subgroup G}
     _ = x * (s * y) * x⁻¹ := by rw [hy']
     _ = x * s * x⁻¹ * (x * y * x⁻¹) := by group
 
-theorem card_map_conj (S : Subgroup G) (x : G) :
-    Nat.card ↥(S.map (MulAut.conj x).toMonoidHom) = Nat.card ↥S :=
-  Subgroup.card_map_of_injective (MulAut.conj x).injective
-
-theorem map_conj_inf (S T : Subgroup G) (x : G) :
-    (S ⊓ T).map (MulAut.conj x).toMonoidHom =
-      S.map (MulAut.conj x).toMonoidHom ⊓ T.map (MulAut.conj x).toMonoidHom :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective
-
 theorem conj_mem_of_mem {K : Subgroup G} {g y : G} (hg : g ∈ K) (hy : y ∈ K) :
     (MulAut.conj g).toMonoidHom y ∈ K := by
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

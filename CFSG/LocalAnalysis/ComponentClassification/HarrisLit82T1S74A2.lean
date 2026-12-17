@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74ADefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73I
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F1Rad
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -162,7 +163,7 @@ theorem mem_spinE_of_commute_qThree [Invertible (2 : K)] {c : spinGroup (quadOdd
     have hk := MonoidHom.mem_ker.mpr hsn
     rw [ker_spinNormC_odd hp hp2 hK, mem_subgroupOf] at hk
     exact hk
-  have hjE : shortSeven K (upperSL2 γ) ∈ spinE K := mem_sup_left (mem_sup_left ⟨_, rfl⟩)
+  have hjE : shortSeven K (upperSL2 γ) ∈ spinE K := Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨_, rfl⟩)
   have hmem := mul_mem hjE hc'E
   rwa [mul_inv_cancel_left] at hmem
 
@@ -177,7 +178,7 @@ theorem a2_holds : A2 := by
   have hp2 : ringChar K ≠ 2 := fun h => by
     rw [hK, h] at hodd
     exact Nat.not_even_iff_odd.2 hodd ((Nat.even_pow' n.ne_zero).2 even_two)
-  have : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero_spin hp hp2 hK)
+  have : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero_of_card_eq hp hp2 hK)
   rintro c ⟨hct, hcq⟩
   exact mem_spinE_of_commute_qThree hp hp2 hK hct (mem_centralizer_singleton_iff.mp hcq)
 

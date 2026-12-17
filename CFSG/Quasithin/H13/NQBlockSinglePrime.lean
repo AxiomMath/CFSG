@@ -189,7 +189,7 @@ theorem commutator_mem_two_core_of_mem_radical {G : Type*} [Group G] [Finite G]
   have hxG : ((x : L) : G) ∈ XG := ⟨x, x.2, rfl⟩
   have h1 : ⁅r, ((x : L) : G)⁆ ∈ R := by
     rw [commutatorElement_def]
-    have h2 := (mem_normalizer_iff.mp (hXTR (mem_sup_left hxG)) r⁻¹).mp (inv_mem hr)
+    have h2 := (mem_normalizer_iff.mp (hXTR (Subgroup.mem_sup_left hxG)) r⁻¹).mp (inv_mem hr)
     have h3 := mul_mem hr h2
     simpa [mul_assoc] using h3
   have h2 : ⁅r, ((x : L) : G)⁆ ∈ XG := by
@@ -201,7 +201,7 @@ theorem commutator_mem_two_core_of_mem_radical {G : Type*} [Group G] [Finite G]
   have hCn : C.Normal := by
     refine ⟨fun c hc g => ?_⟩
     rw [hC, mem_comap] at hc ⊢
-    have hgG : (((g : X) : L) : G) ∈ XG ⊔ T := mem_sup_left ⟨g, g.2, rfl⟩
+    have hgG : (((g : X) : L) : G) ∈ XG ⊔ T := Subgroup.mem_sup_left ⟨g, g.2, rfl⟩
     have h3 := (mem_normalizer_iff.mp (hXTR hgG) _).mp hc
     simpa using h3
   have hC2 : IsPGroup 2 C := by

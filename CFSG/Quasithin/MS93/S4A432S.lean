@@ -4,6 +4,11 @@ public import CFSG.Quasithin.MS93.S4AL3
 public import CFSG.Quasithin.MS93.S4A431
 public import CFSG.Quasithin.MS93.S4ABridge
 public import CFSG.Quasithin.MS93.S4AL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -118,7 +123,7 @@ theorem card_usup_le_sq {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(Sta
     Nat.card ↥(Usup (puAmalgam h.le) ρ ν) ≤ Fintype.card F ^ 2 := by
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hνH : ¬ IsMVtx (puAmalgam h.le) ν := by
     rw [← isMVtx_iff_of_adj _ hρν]
     exact hρ
@@ -138,7 +143,7 @@ theorem uloc_le_of_normal {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hμ
   have hUn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hZs : ZM (puAmalgam h.le) μ ≤ stab _ μ :=
     (zm_le_qv_self _ hμ h.critDist_pos).trans (qv_le_stab _ μ)
   have hWc := zloc_le_centralizer_stab h hfull hμ
@@ -146,7 +151,7 @@ theorem uloc_le_of_normal {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
   have hyZ := hYZ hyY
   rw [zm_eq_uloc_sup_zloc h hfull hμ] at hyZ
   have hUW : Uloc h.le L μ ≤ Subgroup.normalizer (Zloc h.le L μ : Set _) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp
+    le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp
       (hWc.trans (Subgroup.centralizer_le ((uloc_le_zm h hfull hμ).trans hZs))))
   have hyZ' : y ∈ ((Uloc h.le L μ ⊔ Zloc h.le L μ : Subgroup _) : Set _) := hyZ
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hUW] at hyZ'
@@ -163,7 +168,7 @@ theorem uloc_le_of_normal {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
       natVec hψ ⟨u, hu⟩ := by
     by_contra hcon
     push Not at hcon
-    exact hv0 (eq_zero_of_forall_mulVec_eq hcon)
+    exact hv0 (eq_zero_of_fixed hcon)
   obtain ⟨l, rfl⟩ := toSL3_surjective hψs g
   set S : Set (Fin 3 → F) := {v | ∃ x : ↥(Uloc h.le L μ),
     ((x : ↥(Uloc h.le L μ)) : (puAmalgam h.le).Universal) ∈ Y ∧ natVec hψ x = v} with hS
@@ -234,10 +239,10 @@ theorem commutator_le_line_of_levi {F : Type} [Field F] [Fintype F]
   have hb0 := h.critDist_pos
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hUn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hZs : ZM (puAmalgam h.le) μ ≤ stab _ μ :=
     (zm_le_qv_self _ hμ hb0).trans (qv_le_stab _ μ)
   have hQs : Qv (puAmalgam h.le) μ ≤ stab _ μ := qv_le_stab _ μ
@@ -245,7 +250,7 @@ theorem commutator_le_line_of_levi {F : Type} [Field F] [Fintype F]
   have hWc := zloc_le_centralizer_stab h hfull hμ
   have hWn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Zloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp hWc)
+    le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp hWc)
   have hZcQ : ZM (puAmalgam h.le) μ ≤ Subgroup.centralizer (Qv (puAmalgam h.le) μ : Set _) :=
     zm_le_centralizer_qv _ h20 hμ
   set R₀ : Set (puAmalgam h.le).Universal := {r | ∃ y ∈ Qv (puAmalgam h.le) μ, ⁅x, y⁆ = r}
@@ -495,7 +500,7 @@ theorem linear_of_sameType (h17 : MS17i) (hb : 2 < critDist (puAmalgam h.le))
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) μ
   have hUn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hBV : Bloc h.le L μ ≤ Vv _ μ := bloc_le_vv h μ
   have hDs : Dloc h.le L μ ≤ stab _ μ := puTrans_le_stab h.le _ μ
   have hUZ : Uloc h.le L μ ≤ ZM (puAmalgam h.le) μ := uloc_le_zm h hfull hμ
@@ -546,7 +551,7 @@ theorem linear_of_sameType (h17 : MS17i) (hb : 2 < critDist (puAmalgam h.le))
     have := finite_qv _ h20 hνH
     have hle : Usup (puAmalgam h.le) ρ ν ≤ Qv _ ν := by
       rw [Usup, zv_of_isMVtx _ hρ]
-      exact commutator_le_of_le ((zm_le_qv_self _ hρ hb0).trans (qv_le_qv _ h20 hρ hνρ.symm))
+      exact commutator_le_M ((zm_le_qv_self _ hρ hb0).trans (qv_le_qv _ h20 hρ hνρ.symm))
         le_rfl
     exact Finite.of_injective _ (Subgroup.inclusion_injective hle)
   have hxR : ∀ y ∈ Qv (puAmalgam h.le) μ, ⁅x, y⁆ ∈ Usup (puAmalgam h.le) ρ ν := by
@@ -702,7 +707,7 @@ theorem linear_of_sameType (h17 : MS17i) (hb : 2 < critDist (puAmalgam h.le))
         exact this
       rw [commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1.symm
-    exact (le_inf (le_normalizer_of_le_centralizer hXc) ((hXV.trans hVs).trans hDn)).trans
+    exact (le_inf (le_normalizer_of_le_centralizer' hXc) ((hXV.trans hVs).trans hDn)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hXQ : ⁅X, Qv (puAmalgam h.le) μ⁆ ≤ S₀ ⊔ Dloc h.le L μ := by
     rw [hXdef]
@@ -723,7 +728,7 @@ theorem linear_of_sameType (h17 : MS17i) (hb : 2 < critDist (puAmalgam h.le))
     have hSZ : ((S₀ ⊔ Zloc h.le L μ : Subgroup _) : Set (puAmalgam h.le).Universal) =
         (S₀ : Set _) * (Zloc h.le L μ : Set _) :=
       Subgroup.coe_mul_of_left_le_normalizer_right _ _ ((hS₀U.trans (hUZ.trans hZs)).trans
-        (le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp
+        (le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp
           (zloc_le_centralizer_stab h hfull hμ))))
     have hm' : ⁅x, (k : (puAmalgam h.le).Universal)⁻¹ * y * (k : (puAmalgam h.le).Universal)⁆ ∈
         ((S₀ ⊔ Zloc h.le L μ : Subgroup _) : Set (puAmalgam h.le).Universal) := hm
@@ -755,7 +760,7 @@ theorem linear_of_sameType (h17 : MS17i) (hb : 2 < critDist (puAmalgam h.le))
     ⟨hv.1, hDV ⟨hv.2, hU'V hv.1⟩⟩
   have hUU' : Uloc h.le L μ ≤ U' := by
     have hY := uloc_le_of_normal h hfull hφ hμ (Y := U' ⊓ ZM (puAmalgam h.le) μ) inf_le_right
-      (le_normalizer_inf hU'n hZn) ?_
+      (le_normalizer_inf' hU'n hZn) ?_
     · exact hY.trans inf_le_left
     · intro hle
       apply hxy₀
@@ -806,7 +811,7 @@ theorem linear_of_sameType (h17 : MS17i) (hb : 2 < critDist (puAmalgam h.le))
     rw [Uloc, Dloc, ← puTrans_inf, hUD, puTrans, Subgroup.bot_subgroupOf, transN_bot]
   have : ((Dloc h.le L μ).subgroupOf (stab (puAmalgam h.le) μ)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hDn
-  have : Finite ↥(stab (puAmalgam h.le) μ) := finite_stab h hμ
+  have : Finite ↥(stab (puAmalgam h.le) μ) := S310.finite_stab_of_isMVtx h hμ
   have : Finite ↥S₀ := Finite.of_injective _ (Subgroup.inclusion_injective (hS₀U.trans
     ((uloc_le_zm h hfull hμ).trans hZs)))
   have hcard : Nat.card ↥S₀ ≤ Nat.card F ^ 2 := by

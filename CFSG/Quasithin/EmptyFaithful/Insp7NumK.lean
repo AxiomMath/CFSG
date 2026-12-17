@@ -50,7 +50,7 @@ theorem card_dvd_of_twoInner {L Gc : Type} [Group L] [Finite L] [Group Gc]
   have h1 : Nat.card (Ŝ.map ρ) ∣ Nat.card (Inn L) := Subgroup.card_dvd_of_le hle
   rw [Subgroup.card_map_of_injective hρ] at h1
   have h2 : Nat.card (Inn L) = Nat.card (L ⧸ Subgroup.center L) := by
-    rw [← ker_conj_eq_center]
+    rw [← qtwoDB40_ker_conj]
     exact (Nat.card_congr (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
   rw [h2] at h1
   exact h1.trans (Subgroup.index_dvd_card (Subgroup.center L))

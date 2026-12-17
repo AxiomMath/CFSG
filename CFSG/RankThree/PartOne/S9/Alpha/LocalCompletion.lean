@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S9.Alpha.Signalizer
 public import CFSG.RankThree.PartOne.S9.StatementsAlpha
 public import CFSG.RankThree.GroupTheory.SteinbergBMAlphaHyperplaneIndependence
 public import CFSG.SignalizerFunctorTheorem.SolvableTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -72,7 +74,7 @@ theorem alphaRankThreeLocalCompletion : AlphaRankThreeLocalCompletion := by
   refine ⟨fun B hBA hB => ?_, fun B D hBA hB hDA hD =>
     SteinbergBM.alpha_hyperplane_independence hp hp2 hA hAcard hα hBA hB hDA hD⟩
   have hsetup : AlphaSetup p A B :=
-    ⟨hp, hp2, fun x hx y hy => SteinbergBY.mul_comm_of_isMulCommutative hx hy,
+    ⟨hp, hp2, fun x hx y hy => suzPlane_mul_comm_of_mem hx hy,
       fun x hx => elemPow_eq_one_of_isElementaryAbelian x hx, hBA⟩
   exact hsetup.isPGroup_twoCoreAlpha hA.toIsMulCommutative hAcard hB hmix
 

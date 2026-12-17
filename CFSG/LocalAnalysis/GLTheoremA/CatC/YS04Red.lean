@@ -48,7 +48,7 @@ theorem kd26f_of_simple (h : KD26fSimple) : KD26f := by
       obtain ⟨x, ⟨hxD, ⟨g, hg⟩⟩, rfl⟩ := Subgroup.mem_map.1 hz
       refine ⟨Subgroup.mem_map.2 ⟨x, hxD, rfl⟩, ⟨QuotientGroup.mk' (Subgroup.center K) g, ?_⟩⟩
       rw [← hg]
-      exact (CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj g).symm
+      exact (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj g).symm
   have h1 := h (K ⧸ Subgroup.center K) inferInstance hna p hp hp2 hhyp (D.map φ) hD'
   rw [hinf, Subgroup.card_map_of_injective hφ, Subgroup.card_map_of_injective hφ] at h1
   exact h1

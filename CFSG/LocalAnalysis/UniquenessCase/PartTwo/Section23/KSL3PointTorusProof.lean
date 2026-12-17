@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.C41PfV
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListLevi
 public import CFSG.Quasithin.AppendixH.H9.H92.CoreRad.PCoreOfBasic
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -315,14 +318,14 @@ theorem exists_smul_e0_of_mem_stabW {W : Type} [CommGroup W] [Finite W]
   · intro h0
     have hzero : (D : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = 0 := by
       rw [mem_stdLine] at hDmem
-      exact vec3_eq (by simpa using h0) (by simpa using hDmem.1) (by simpa using hDmem.2)
+      exact vec3_ext (by simpa using h0) (by simpa using hDmem.1) (by simpa using hDmem.2)
     have h2 := congrArg (fun v => ((D⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K) *ᵥ v) hzero
     rw [ginv_g_mulVec, Matrix.mulVec_zero] at h2
     have h10 : (1 : K) = 0 := by simpa using congrFun h2 0
     exact one_ne_zero h10
   · rw [mem_stdLine] at hDmem
-    exact vec3_eq (by simp) (by simpa using hDmem.1) (by simpa using hDmem.2)
+    exact vec3_ext (by simp) (by simpa using hDmem.1) (by simpa using hDmem.2)
 
 private theorem exists_quot_trivial_of_commutator {W : Type} [CommGroup W] [Finite W]
     {H : Subgroup (MulAut W)} {ρ : ↥(StatedSL 3 K) →* ↥H} {f : W → Fin 3 → K}
@@ -593,14 +596,14 @@ theorem exists_smul_one_lev {W : Type} [CommGroup W] [Finite W]
         (A : Matrix (Fin 2) (Fin 2) K) *ᵥ (Matrix.toLin' L) x := by
     intro A x
     calc (Matrix.toLin' L) ((A : Matrix (Fin 2) (Fin 2) K) *ᵥ x)
-        = L *ᵥ ((A : Matrix (Fin 2) (Fin 2) K) *ᵥ x) := Matrix.toLin'_apply L _
+        = L *ᵥ ((A : Matrix (Fin 2) (Fin 2) K) *ᵥ x) := Matrix.mulVecLin_apply L _
       _ = (L * (A : Matrix (Fin 2) (Fin 2) K)) *ᵥ x :=
           Matrix.mulVec_mulVec x L (A : Matrix (Fin 2) (Fin 2) K)
       _ = ((A : Matrix (Fin 2) (Fin 2) K) * L) *ᵥ x := by rw [hLcomm A]
       _ = (A : Matrix (Fin 2) (Fin 2) K) *ᵥ (L *ᵥ x) :=
           (Matrix.mulVec_mulVec x (A : Matrix (Fin 2) (Fin 2) K) L).symm
       _ = (A : Matrix (Fin 2) (Fin 2) K) *ᵥ (Matrix.toLin' L) x := by
-          rw [Matrix.toLin'_apply]
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   obtain ⟨c, hc⟩ := CFSG.Quasithin.C41Pf.SL3N.exists_scalar_of_commute
     (Matrix.toLin' L).toAddMonoidHom hf
   refine ⟨c, ?_⟩
@@ -692,7 +695,7 @@ private theorem eq_zero_of_fixed_of_scalar {D : Matrix.SpecialLinearGroup (Fin 3
     have hμ : μ - 1 ≠ 0 := sub_ne_zero.mpr hμ1
     have hz : (μ - 1) * y 0 = 0 := by rw [sub_mul, one_mul, h, sub_self]
     exact (mul_eq_zero.mp hz).resolve_left hμ
-  exact vec3_eq h0 h1 h2
+  exact vec3_ext h0 h1 h2
 
 omit [CharP K 2] [Finite K] in
 private theorem uSL_eq_one_of_conj_fixed {D : Matrix.SpecialLinearGroup (Fin 3) K} {μ c : K}

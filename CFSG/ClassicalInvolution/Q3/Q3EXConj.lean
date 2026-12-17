@@ -111,7 +111,7 @@ theorem quadMinus_four_same_involution3 (hodd : Odd (Nat.card F)) {b c₀ : F}
   obtain ⟨F₀, rfl, rfl⟩ := h₀
   obtain ⟨F₁, rfl, rfl⟩ := h₁
   exact ModelFacts.TG3.false_of_orth_quadMinus_four3 (IsFundamental.two_ne_zero_of_odd hodd)
-    hirr h4 F₀ F₁ (span_le_perp_of_negSpace hodd horth)
+    hirr h4 F₀ F₁ (Gaps.span_le_perp_of_orth hodd horth)
 
 theorem false_of_skewRoot_quadMinus_four3 (h2 : (2 : F) ≠ 0) (hodd : Odd (Nat.card F))
     {b c₀ : F} (hirr : ∀ s : F, s ^ 2 + b * s + c₀ ≠ 0) (h4 : 2 ≤ Nat.card F)

@@ -85,7 +85,7 @@ theorem wPermA8_mem (l : List (Fin 6)) : wPermA8 l ∈ alternatingGroup (Fin 8) 
 theorem sqWordA8_spec : ∀ c c' : Fin 8, c ≠ 0 → c' ≠ 0 →
     wPermA8 (sqWordA8 c c') * transl c = transl c * wPermA8 (sqWordA8 c c') ∧
       wPermA8 (sqWordA8 c c') * wPermA8 (sqWordA8 c c') = transl c' := by
-  decide
+  decide +kernel
 
 theorem exists_sq_eq_translA {c c' : Fin 8} (hc : c ≠ 0) (hc' : c' ≠ 0) :
     ∃ s : alternatingGroup (Fin 8), s * translA c = translA c * s ∧ s ^ 2 = translA c' := by

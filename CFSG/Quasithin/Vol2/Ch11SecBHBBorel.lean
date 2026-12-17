@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBFactsHB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,24 +10,7 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB
 open CFSG.Open CFSG.QuasithinUnique
 open scoped commutatorElement
 
-theorem mem_normalizer_subgroupOf {Γ : Type*} [Group Γ] {K S : Subgroup Γ} {g : ↥K}
-    (h : (g : Γ) ∈ Subgroup.normalizer (S : Set Γ)) :
-    g ∈ Subgroup.normalizer ((S.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using Subgroup.mem_normalizer_iff.mp h (y : Γ)
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_pCoreOf_le_pCoreOf {K H : Subgroup G} (hKH : K ≤ H) :
-    K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  intro k hk
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hk,
-    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hKH hk)⟩
 
 theorem isPGroup_commutator_inf_of_isBorelIn (hFB : FactBorelComm) {H X K : Subgroup G}
     (hKH : K ≤ H) (hKperf : ⁅K, K⁆ = K) (hOK : pCoreOf 2 K ≤ kerIn X H)
@@ -131,7 +115,7 @@ theorem isPGroup_commutator_inf_of_isBorelIn (hFB : FactBorelComm) {H X K : Subg
     rintro _ ⟨a, ha, rfl⟩
     show φ (a : ↥K ⧸ CFSG.Open.pCore 2 ↥K) ∈ Subgroup.normalizer (S' : Set ↥Ks)
     rw [hφk]
-    apply mem_normalizer_subgroupOf
+    apply aor_mem_normalizer_subgroupOf_of_mem
     have h2 : ((ψ a : ↥Ks) : E2.StarQuot X H) ∈ E2.star X H (X ⊓ K) :=
       ⟨Subgroup.inclusion hKH a, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp ha),
         rfl⟩

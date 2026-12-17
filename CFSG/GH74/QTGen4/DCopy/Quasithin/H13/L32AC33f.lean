@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32AC33f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC33e
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -36,7 +40,7 @@ theorem mk_l1_mem_normalizer_szB12_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_
     QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, Setting147.l1H' C.S hy⟩ ∈ Subgroup.normalizer
       (szB12 T H K (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨t₀, C.ht₀H⟩) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  refine mem_normalizer_sup'' (C.mk_l1_mem_normalizer_szB1_F4 h1222 h1332 h1334 hy hy3)
+  refine mem_normalizer_sup_of_mem (C.mk_l1_mem_normalizer_szB1_F4 h1222 h1332 h1334 hy hy3)
     (mem_normalizer_map_conj ?_)
   have hTl1 := Setting147.T_le_N_l1_F4 C.S h1332
   have hy' : t₀⁻¹ * y * t₀ ∈ l1 T L V := by
@@ -102,7 +106,7 @@ theorem isSolvable_szX_F4 (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2_F4) (h1332 : S
     Group.isSolvable_of_surjective
       (f := MonoidHom.subgroupMap (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
         ((l1 T L V ⊔ T).subgroupOf H)) (MonoidHom.subgroupMap_surjective _ _)
-  exact isSolvable_sup_of_le_normalizer' (C.mk_l1T_le_normalizer_szB12_F4 h1222 h1332 h1334)
+  exact plumb_isSolvable_sup_of_le_normalizer (C.mk_l1T_le_normalizer_szB12_F4 h1222 h1332 h1334)
     (C.isSolvable_szB12 hA37) hLTb
 
 theorem mem_normalizer_l1_of_szB1_F4 (hA37 : A37ForSQTK) (h29 : Thm14_7_29_F4) (h1222 : Stmt12_2_2_F4)

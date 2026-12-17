@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152FinShape
 public import CFSG.Quasithin.EmptyFaithful.S152NBasic
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -82,7 +84,7 @@ theorem not_oTwoUpper_le_cSecIn [Finite G] {L N : Subgroup G} {H U : Subgroup G}
     rw [Nat.card_perm]
     simp [Nat.factorial]
   · refine not_oTwoUpper_le_of_quotIsoWith h.1 ?_
-    rw [S152Fin.card_Perm_five]
+    rw [card_perm_five]
     norm_num
   · refine not_oTwoUpper_le_of_quotIsoWith h.1 ?_
     rw [S152Fin.card_Wr]
@@ -95,7 +97,7 @@ theorem nonempty_oTwoQuot_equiv {H J : Subgroup G} {X Y : Type*} [Group X] [Grou
     (h : QuotIsoWith H (pCoreOf 2 H) J X Y) : Nonempty (OTwoQuot H ≃* X) := by
   obtain ⟨φ, hφ, hker, -⟩ := h
   have hker' : φ.ker = CFSG.Open.pCore 2 ↥H := by
-    rw [hker, S152Fin.pCoreOf_subgroupOf]
+    rw [hker, subgroupOf_pCoreOf_eq]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hφ)⟩
 
@@ -126,7 +128,7 @@ theorem cSecIn_eq_pCoreOf {T Mc M H : Subgroup G} (hs : Setting152 T Mc M) (hH :
   have hCH : cSecIn H L N ≤ H := S152Fin.cSecIn_le_left H L N
   have hCn : H ≤ Subgroup.normalizer (cSecIn H L N : Set G) := normalizes_cSecIn hst
   have hK : ¬ twoResidual H ≤ cSecIn H L N := by
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     exact not_oTwoUpper_le_cSecIn hst hshape
   have hmp := minParabolic_of_hStar hs hH h1519.seven_normalizer
   have hCker : cSecIn H L N ≤ kerIn (H ⊓ M) H :=

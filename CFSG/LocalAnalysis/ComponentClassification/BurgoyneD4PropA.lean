@@ -11,6 +11,6 @@ open CFSG.ComponentClassification.TBLit
 
 theorem burgoynePropA_of_E1_E2 (hE1 : BurgoyneExcOddCoreInput) (hE2 : BurgoynePropAE6E7) :
     BurgoynePropA :=
-  burgoynePropA_of_T2_E1_E2 burgoyneD4TrialityOddCoreInput_holds hE1 hE2
+  burgoynePropA_of_T2_E1_E2 CFSG.ComponentClassification.Burgoyne.D4.burgoyneD4TrialityOddCoreInput_holds hE1 hE2
 
 end CFSG.ComponentClassification.Burgoyne

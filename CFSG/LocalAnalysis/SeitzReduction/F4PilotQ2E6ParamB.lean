@@ -79,9 +79,6 @@ theorem a2Node13_mem : ∀ i : Fin 2, a2Node13 i ∈ e6TwoA2Nodes := by
 theorem isRoot_a2Root13 {i j : Fin 3} (h : i ≠ j) : IsRoot .E6 (a2Root13 i j) :=
   mem_rootFinset.1 (a2Root13_check i j h)
 
-theorem a2Root13_add (i j l : Fin 3) : a2Root13 i j + a2Root13 j l = a2Root13 i l :=
-  a2Root13_add_check i j l
-
 theorem a2Root13_add_ne_zero {i j k l : Fin 3} (hij : i ≠ j) (hkl : k ≠ l)
     (hex : ¬ (k = j ∧ l = i)) : a2Root13 i j + a2Root13 k l ≠ 0 :=
   a2Root13_add_ne_zero_check i j k l ⟨hij, hkl, hex⟩
@@ -107,7 +104,7 @@ theorem a2Root13_commutator {i j k' l : Fin 3} (hij : i ≠ j) (hkl : k' ≠ l)
   · subst hjk
     have hil : i ≠ l := fun h => hex ⟨rfl, h.symm⟩
     rw [ite_eq_left rfl]
-    have hs : a2Root13 i j + a2Root13 j l = a2Root13 i l := a2Root13_add i j l
+    have hs : a2Root13 i j + a2Root13 j l = a2Root13 i l := CFSG.SeitzReduction.F4Pilot.a2Root13_add_check i j l
     obtain ⟨σ, hσ, h⟩ := hroot (hs ▸ isRoot_a2Root13 hil)
     rw [h, isSign_eq_one hσ, one_mul, hs]
   · rw [ite_eq_right hjk]
@@ -116,7 +113,7 @@ theorem a2Root13_commutator {i j k' l : Fin 3} (hij : i ≠ j) (hkl : k' ≠ l)
       rw [ite_eq_left rfl]
       have hkj : k' ≠ j := fun h => hjk h.symm
       have hs : a2Root13 i j + a2Root13 k' i = a2Root13 k' j := by
-        rw [add_comm, a2Root13_add]
+        rw [add_comm, CFSG.SeitzReduction.F4Pilot.a2Root13_add_check]
       obtain ⟨σ, hσ, h⟩ := hroot (hs ▸ isRoot_a2Root13 hkj)
       rw [h, isSign_eq_one hσ, one_mul, hs, CharTwo.neg_eq]
     · rw [ite_eq_right hil]
@@ -153,11 +150,11 @@ theorem range_sl3ToE6Sc13 : (sl3ToE6Sc13 k).range = e6ScLevi k e6TwoA2Nodes := b
         e6ScLevi k e6TwoA2Nodes := CFSG.LieType.CurtisTits.rankOne_le_levi _ (a2Node13_mem i)
     cases s
     · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ g).1 hg
-      refine hrank (mem_sup_right ?_)
+      refine hrank (Subgroup.mem_sup_right ?_)
       rw [sl3ToE6Sc13_transvection, a2Root13_succ_castSucc]
       exact e6Data_valid.xm_mem_rootGroup k _ c
     · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ g).1 hg
-      refine hrank (mem_sup_left ?_)
+      refine hrank (Subgroup.mem_sup_left ?_)
       rw [sl3ToE6Sc13_transvection, a2Root13_castSucc_succ]
       exact e6Data_valid.xm_mem_rootGroup k _ c
   · refine iSup₂_le fun j hj => sup_le ?_ ?_
@@ -225,11 +222,11 @@ theorem e6ScLevi_hom_ext {H : Type*} [Group H] {J : Finset (Fin (Tag.rank .E6))}
   have hle : e6ScLevi k J ≤ (MonoidHom.eqLocus f₁ f₂).map (e6ScLevi k J).subtype := by
     refine iSup₂_le fun j hj => sup_le ?_ ?_ <;> intro y hy
     · have hyS : y ∈ e6ScLevi k J :=
-        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (mem_sup_left hy)
+        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (Subgroup.mem_sup_left hy)
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup k).1 hy
       exact ⟨⟨_, hyS⟩, h j hj _ (Or.inl rfl) c hyS, rfl⟩
     · have hyS : y ∈ e6ScLevi k J :=
-        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (mem_sup_right hy)
+        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (Subgroup.mem_sup_right hy)
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup k).1 hy
       exact ⟨⟨_, hyS⟩, h j hj _ (Or.inr rfl) c hyS, rfl⟩
   refine MonoidHom.ext fun y => ?_
@@ -246,11 +243,11 @@ theorem e6ScLevi_map_mem {H : Type*} [Group H] {J : Finset (Fin (Tag.rank .E6))}
   have hle : e6ScLevi k J ≤ (M.comap f).map (e6ScLevi k J).subtype := by
     refine iSup₂_le fun j hj => sup_le ?_ ?_ <;> intro y hy
     · have hyS : y ∈ e6ScLevi k J :=
-        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (mem_sup_left hy)
+        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (Subgroup.mem_sup_left hy)
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup k).1 hy
       exact ⟨⟨_, hyS⟩, h j hj _ (Or.inl rfl) c hyS, rfl⟩
     · have hyS : y ∈ e6ScLevi k J :=
-        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (mem_sup_right hy)
+        CFSG.LieType.CurtisTits.rankOne_le_levi _ hj (Subgroup.mem_sup_right hy)
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup k).1 hy
       exact ⟨⟨_, hyS⟩, h j hj _ (Or.inr rfl) c hyS, rfl⟩
   obtain ⟨y', hy', hyy'⟩ := hle x.2
@@ -263,8 +260,8 @@ theorem xm_mem_e6ScLevi {J : Finset (Fin (Tag.rank .E6))} {j : Fin (Tag.rank .E6
     e6Data_valid.xm k γ c ∈ e6ScLevi k J := by
   refine CFSG.LieType.CurtisTits.rankOne_le_levi _ hj ?_
   rcases hγ with rfl | rfl
-  · exact mem_sup_left (e6Data_valid.xm_mem_rootGroup k _ c)
-  · exact mem_sup_right (e6Data_valid.xm_mem_rootGroup k _ c)
+  · exact Subgroup.mem_sup_left (e6Data_valid.xm_mem_rootGroup k _ c)
+  · exact Subgroup.mem_sup_right (e6Data_valid.xm_mem_rootGroup k _ c)
 
 end HomExt
 
@@ -499,9 +496,9 @@ theorem twoE6ParamB_one_mem (e : L ≃* adjointGroup .F4 k) (hk : Nat.card k = 2
   rw [scLeviRestrict_apply, twoE6ParamB_apply]
   rcases hγ with rfl | rfl
   · rw [longA2Model_xm_one]
-    exact ⟨_, ⟨_, mem_sup_left (Adjoint.xPar_mem (isRoot_single _ 0) c), rfl⟩, rfl⟩
+    exact ⟨_, ⟨_, Subgroup.mem_sup_left (Adjoint.xPar_mem (isRoot_single _ 0) c), rfl⟩, rfl⟩
   · rw [longA2Model_xm_neg_one]
-    exact ⟨_, ⟨_, mem_sup_right (Adjoint.xPar_mem (isRoot_neg_single _ 0) c), rfl⟩, rfl⟩
+    exact ⟨_, ⟨_, Subgroup.mem_sup_right (Adjoint.xPar_mem (isRoot_neg_single _ 0) c), rfl⟩, rfl⟩
 
 end Param
 

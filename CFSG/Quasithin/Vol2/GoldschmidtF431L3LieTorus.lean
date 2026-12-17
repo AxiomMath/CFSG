@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinL3Torus
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualLin
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -110,11 +113,6 @@ theorem torus3_odd [Finite F] : Odd (Nat.card (torus3 F)) := by
     exact ⟨k - 1, by omega⟩
   exact (hodd.mul hodd).of_dvd_nat hdvd
 
-theorem exists_sq_eq_field [Finite F] (x : F) : ∃ y : F, y ^ 2 = x := by
-  have hinj : Function.Injective (frobenius F 2) := frobenius_inj F 2
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.mp hinj x
-  exact ⟨y, by simpa [frobenius_def] using hy⟩
-
 omit [CharP F 2] in
 theorem U_ext {c a b c' a' b' : F} (h : wP c * xP a * yP b = wP c' * xP a' * yP b') :
     c = c' ∧ a = a' ∧ b = b' := by
@@ -155,7 +153,7 @@ theorem torus3_trans [Finite F] {x y : projectiveSL 3 F}
   obtain ⟨c', rfl⟩ := mem_Wg.mp hy
   have hc : c ≠ 0 := fun h => hx1 (by rw [h, wP_zero])
   have hc' : c' ≠ 0 := fun h => hy1 (by rw [h, wP_zero])
-  obtain ⟨r, hr⟩ := exists_sq_eq_field (c' * c⁻¹)
+  obtain ⟨r, hr⟩ := exists_sq_K (c' * c⁻¹)
   have hr0 : r ≠ 0 := by
     rintro rfl
     have : c' * c⁻¹ = 0 := by rw [← hr]; ring
@@ -172,13 +170,6 @@ theorem exists_unit_ne_one [Finite F] (hq : 2 < Nat.card F) : ∃ ω : Fˣ, ω �
   have h : 1 < Nat.card Fˣ := by rw [Nat.card_units F]; omega
   have := Finite.one_lt_card_iff_nontrivial.mp h
   exact exists_ne 1
-
-theorem unit_ne_one_sq {ω : Fˣ} (h : ω ≠ 1) : (ω : F) ^ 2 ≠ 1 := by
-  intro h2
-  apply h
-  have h3 : ((ω : F) - 1) ^ 2 = 0 := by
-    linear_combination h2 + (1 - (ω : F)) * (CharP.cast_eq_zero F 2)
-  exact Units.ext (sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3))
 
 theorem torus3_centS [Finite F] (hq : 2 < Nat.card F) {x : projectiveSL 3 F}
     (hx : x ∈ projUnitriangular 3 F) (hc : ∀ b ∈ torus3 F, x * b = b * x) : x = 1 := by

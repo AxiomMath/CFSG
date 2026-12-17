@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.Mason73.Model44
 public import CFSG.LocalAnalysis.Mason73.Component44
 public import CFSG.LocalAnalysis.Mason73.Pullback44
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 

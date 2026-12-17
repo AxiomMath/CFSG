@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallI
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,9 +43,9 @@ theorem core_inf_centralizer_le_of_eleven
     (hJ : SolAltLit.IsAltTwoComponent t J 11)
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 11))
     {e f : X} (he : e ∈ J) (hf : f ∈ J) (he2 : e * e = 1) (hf2 : f * f = 1) (he1 : e ≠ 1)
-    (hf1 : f ≠ 1) (hef : e * f = f * e) (hse : (coreImage θ he).support.card ≤ 4)
-    (hsf : (coreImage θ hf).support.card ≤ 4)
-    (hdisj : Disjoint (coreImage θ he).support (coreImage θ hf).support) :
+    (hf1 : f ≠ 1) (hef : e * f = f * e) (hse : (coreImage θ he).supportFinset.card ≤ 4)
+    (hsf : (coreImage θ hf).supportFinset.card ≤ 4)
+    (hdisj : Disjoint (coreImage θ he).supportFinset (coreImage θ hf).supportFinset) :
     (pPrimeCore 2 (centralizer ({f} : Set X))).map (centralizer ({f} : Set X)).subtype ⊓
         centralizer ({e} : Set X) ≤
       (pPrimeCore 2 (centralizer ({e} : Set X))).map (centralizer ({e} : Set X)).subtype := by
@@ -62,21 +67,21 @@ theorem core_inf_centralizer_le_of_eleven
   have htf : t ∈ Cf := by
     rw [hCfdef, mem_centralizer_singleton_iff]
     exact (mem_centralizer_singleton_iff.mp (hJC hf)).symm
-  have hCene : Ce ≠ ⊤ := centralizer_ne_top_of_ne_one hnab he1
-  have hK : SectionRank.IsKGroupCat ↥Ce := UnbalancedCorr.isKGroupCat_of_ne_top hKP hCene
+  have hCene : Ce ≠ ⊤ := centralizer_ne_top hnab he1
+  have hK : SectionRank.IsKGroupCat ↥Ce := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hCene
   by_contra hX₀
   have he2' : e ^ 2 = 1 := by rw [sq]; exact he2
   have hf2' : f ^ 2 = 1 := by rw [sq]; exact hf2
   have hS : zpowers f ≠ ⊥ := fun h => hf1 (zpowers_eq_bot.mp h)
   have hT : zpowers e ≠ ⊥ := fun h => he1 (zpowers_eq_bot.mp h)
   have hST : zpowers f ≤ centralizer ((zpowers e : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hef.symm
   obtain ⟨-, hbc, hd⟩ := hbal X (zpowers f) (zpowers e) hS hT
     (IsElementaryAbelian.zpowers_of_pow_eq_one hf2')
     (IsElementaryAbelian.zpowers_of_pow_eq_one he2') hST
-  have hCe' : centralizer ((zpowers e : Subgroup X) : Set X) = Ce := centralizer_zpowers_eq' e
-  have hCf' : centralizer ((zpowers f : Subgroup X) : Set X) = Cf := centralizer_zpowers_eq' f
+  have hCe' : centralizer ((zpowers e : Subgroup X) : Set X) = Ce := centralizer_zpowers' e
+  have hCf' : centralizer ((zpowers f : Subgroup X) : Set X) = Cf := centralizer_zpowers' f
   rw [hCe', hCf'] at hbc hd
   obtain ⟨M, ⟨hMCe, hMpc⟩, hMX⟩ := hd hX₀
   obtain ⟨hX₀N, hc⟩ := hbc M ⟨hMCe, hMpc⟩
@@ -84,7 +89,7 @@ theorem core_inf_centralizer_le_of_eleven
   have hfM : f ∈ normalizer (M : Set X) := by
     obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hfN'
     obtain ⟨hgf, hgN⟩ := mem_inf.mp hg
-    rcases eq_one_or_eq_of_mem_zpowers hf2 hgf with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hf2 hgf with h | h
     · exact absurd (Subtype.ext h) hg1
     · exact h ▸ hgN
   have hOMCe : (pPrimeCore 2 ↥M).map M.subtype ≤ Oe := pPrimeCore_le_of_isPComponent hMCe hMpc
@@ -109,7 +114,7 @@ theorem core_inf_centralizer_le_of_eleven
         θ ((⟨e, he⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) = 1 := by
       rw [← map_mul, ← QuotientGroup.mk_mul, h1, QuotientGroup.mk_one, map_one]
     exact congrArg Subtype.val h2
-  have hse4 : 4 ≤ (coreImage θ he).support.card :=
+  have hse4 : 4 ≤ (coreImage θ he).supportFinset.card :=
     four_le_card_support_of_mem_alternatingGroup (coreImage_mem θ he) hθe2 hθe1
   have heN : e ∈ normalizer (J : Set X) := le_normalizer he
   have hee : e * e⁻¹ ∈ UnbalancedLayer.coreActionKernel J := by
@@ -124,7 +129,7 @@ theorem core_inf_centralizer_le_of_eleven
     intro x hx
     rw [Finset.mem_compl]
     exact Finset.disjoint_right.mp hdisj hx
-  have hcardβ : Fintype.card ↥((coreImage θ he).supportᶜ : Finset (Fin 11)) = 7 := by
+  have hcardβ : Fintype.card ↥((coreImage θ he).supportFinsetᶜ : Finset (Fin 11)) = 7 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
     omega
   let eJe : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* alternatingGroup (Fin 7) :=
@@ -134,7 +139,7 @@ theorem core_inf_centralizer_le_of_eleven
     rw [inf_comm]
     exact hJepc
   have hJeperf : ⁅Je, Je⁆ = Je :=
-    UnbalancedCorr.commutator_eq_of_isPComponent (le_inf (hJeJ.trans hJC) hJeCe) hJepc
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn (le_inf (hJeJ.trans hJC) hJeCe) hJepc
   have hres := primeResidual_eq_top_of_isPComponent (le_inf (hJeJ.trans hJC) hJeCe) hJepc
   obtain ⟨M', hM'Ce, hM'pc, hJeM', hJeM'pc, htype⟩ :=
     pump_type_in hPump hK hte ht2 hJeTC hJepc' (by decide) (le_refl 7) eJe
@@ -148,7 +153,7 @@ theorem core_inf_centralizer_le_of_eleven
     have h2 : M't ≤ UnbalancedLayer.coreActionKernel M :=
       GSThmB.B5a.le_coreActionKernel_of_ne hMCe hM'tCe hMpc hM'tpc h.2
     exact hfK ((sup_le h1 h2) (hJeM' hfJe))
-  have hMperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hMCe hMpc
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMCe hMpc
   have hX₀NM : Of ⊓ Ce ≤ normalizer (M : Set X) :=
     le_normalizer_of_le_normalizer_sup hMCe hMpc inf_le_right hX₀N
   have hX₀odd : Odd (Nat.card ↥(Of ⊓ Ce)) := by
@@ -156,7 +161,7 @@ theorem core_inf_centralizer_le_of_eleven
       rw [hOfdef, card_map_of_injective Cf.subtype_injective]
       exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
     exact h1.of_dvd_nat (card_dvd_of_le inf_le_left)
-  have hCfN : Cf ≤ normalizer (Of : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Cf)
+  have hCfN : Cf ≤ normalizer (Of : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Cf)
   have hX₀n : ∀ g ∈ Cf ⊓ Ce, ∀ x ∈ Of ⊓ Ce, g * x * g⁻¹ ∈ Of ⊓ Ce := by
     intro g hg x hx
     obtain ⟨hgf, hge⟩ := mem_inf.mp hg
@@ -168,7 +173,7 @@ theorem core_inf_centralizer_le_of_eleven
   have hX₀f : Of ⊓ Ce ≤ Cf := inf_le_left.trans (map_subtype_le _)
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) θ
   have hfJN : f ∈ normalizer (J : Set X) := le_normalizer hf
-  have hρJf : 5 ≤ 11 - (ρJ ⟨f, hfJN⟩).support.card := by
+  have hρJf : 5 ≤ 11 - (ρJ ⟨f, hfJN⟩).supportFinset.card := by
     have h1 : ρJ ⟨f, hfJN⟩ = coreImage θ hf := hρJ.apply_of_mem (by norm_num) ⟨f, hf⟩
     rw [h1]
     omega
@@ -207,7 +212,7 @@ theorem core_inf_centralizer_le_of_eleven
             (M.subgroupOf (centralizer ((zpowers e : Subgroup X) : Set X))) := by
           rw [hCe']
           exact hMpc
-        exact hN1 X hnab hKP hunb hnU (zpowers e) m' M hT (isPGroup_zpowers_of_mul_self he2) hm'
+        exact hN1 X hnab hKP hunb hnU (zpowers e) m' M hT (isPGroup_two_zpowers_of_mul_self he2) hm'
           h9 hMCe' hMpc' ⟨eM'⟩
       let θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m') :=
         (QuotientGroup.quotientMulEquivOfEq hZM).symm.trans eM'
@@ -216,9 +221,9 @@ theorem core_inf_centralizer_le_of_eleven
       have hρf : ρ ⟨f, hJeN hfJe⟩ ≠ 1 := fun h => hfK (hρ.mem_coreActionKernel _ h)
       have hsupp := card_support_action_le (le_refl 7) hkm' (by omega) θM hρ hJeN hres
         hJeperf hcardβ χ hfJe hρf (Or.inr ⟨t, htN, htt, hJeM, hJeJ.trans hJC, hJeMpc⟩)
-      have hσ4 : (ρ ⟨f, hfM⟩).support.card ≤ 4 := by
+      have hσ4 : (ρ ⟨f, hfM⟩).supportFinset.card ≤ 4 := by
         have h1 := hχ ⟨f, hfJe⟩ hf
-        have h2 : (ρ ⟨f, hfM⟩).support.card = (ρ ⟨f, hJeN hfJe⟩).support.card := rfl
+        have h2 : (ρ ⟨f, hfM⟩).supportFinset.card = (ρ ⟨f, hJeN hfJe⟩).supportFinset.card := rfl
         rw [h2, hsupp, ← card_support_ofSubtype, h1]
         exact hsf
       exact hMX' (hρ.le_coreActionKernel hfM hf2 hσ4 (by omega) hX₀NM inf_le_left)
@@ -254,9 +259,9 @@ theorem core_inf_centralizer_le_of_eleven
       · subst h
         let φt : ↥M' ≃* ↥M't := M'.equivMapOfInjective _ (MulAut.conj t).injective
         refine ⟨?_, ?_, ⟨(Sol78.fusionZStarQuotCongr φt).symm.trans eM'⟩⟩
-        · rw [hM'tdef, map_conj_map_conj_of_mul_self htt]
+        · rw [hM'tdef, map_conj_conj_of_sq htt]
           exact fun h => hne h.symm
-        · rw [hM'tdef, map_conj_map_conj_of_mul_self htt, sup_comm]
+        · rw [hM'tdef, map_conj_conj_of_sq htt, sup_comm]
           exact hJeM'
     obtain ⟨hMne, hJeMM, ⟨eMZ⟩⟩ := hdiag
     exact hMX' (le_coreActionKernel_of_diagonal_pump hMCe hMpc hte htt hMne eMZ hJeMM

@@ -127,7 +127,7 @@ theorem Frame3.hyp51At_ne (hs : Pre2A7 Ω K₀) (F : Frame3 Ω z K₁ K₂ K₃ 
     Subgroup.mem_centralizer_singleton_iff.mpr (DeltaClosure.comm_of_mem_elemAbelian hB hzB hcB)
   refine Hat2A7S8.hyp51At_of_zStar hB2 hcB hzB ?_ hzc ?_ ?_ hbY hZ
   · intro h
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hcord h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hcord h with h1 | h1
     · exact F.z_ne_one h1
     · exact hcz h1.symm
   · rw [← T8.cenZ_eq_centralizer]

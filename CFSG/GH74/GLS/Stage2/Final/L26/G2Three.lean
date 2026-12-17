@@ -2,13 +2,14 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23eRes
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Final.L26
 
 open Subgroup CFSG
-open CFSG.GH74.GLS.Stage2.Local (InducedPGL2 SL23 slMapEquiv sl2_model_center_inv commutator_mul_right_of_commute)
+open CFSG.GH74.GLS.Stage2.Local (InducedPGL2 SL23 slMapEquiv sl2_model_center_inv)
 open scoped commutatorElement
 
 section SL23
@@ -288,7 +289,7 @@ theorem three_case_core {L SB : Subgroup Y} {y : Y}
     have hbc : b * c = c * b := Subgroup.mem_centralizer_iff.mp hcC b hb
     have h1 : ⁅b, n₁⁆ = ⁅b, l⁆ := by
       rw [hn₁lc]
-      exact commutator_mul_right_of_commute hbc
+      exact OddStandard.SmallF3.Omega.commutatorElement_mul_right_central hbc
     have h2 : ⁅b, n₁⁆ ∈ T := by
       have : ⁅b, n₁⁆ = (b * n₁ * b⁻¹) * n₁⁻¹ := by simp [commutatorElement_def]
       rw [this]
@@ -318,9 +319,6 @@ theorem three_case_core {L SB : Subgroup Y} {y : Y}
 end Core
 
 section Solvable
-
-private theorem q3_mul : ∀ a b : SL23, a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
 
 private theorem q3_conj : ∀ g a : SL23, a ^ 4 = 1 → (g * a * g⁻¹) ^ 4 = 1 := by
   decide +kernel

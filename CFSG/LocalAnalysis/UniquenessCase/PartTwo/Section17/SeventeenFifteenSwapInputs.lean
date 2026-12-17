@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.LiftPermutes
 public import CFSG.GroupTheory.PermutingProducts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenSwap
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSeven
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +40,7 @@ theorem gap17_15_swapPairInner_of (D : Data G) {V₀ V L : Subgroup G} {r q : �
   have hTLsyl : CFSG.QuasithinUnique.IsSylowTwoOf (D.T ⊓ L) L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
       (CFSG.QuasithinUnique.Setup.Lift.isSylowTwoOf_of_isSylowOf D.sylowM) hLM
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hC.memL.1)
+      ((IsSubnormal.iff_subgroupOf hLM).mp hC.memL.1)
   have hSinfL : S ⊓ L = D.T ⊓ L := by
     ext x
     constructor
@@ -66,7 +67,7 @@ theorem gap17_15_swapPairInner_of (D : Data G) {V₀ V L : Subgroup G} {r q : �
           (CFSG.QuasithinUnique.twoPart_pos L).ne',
         Nat.factorization_mul (Nat.card_pos (α := ↥S)).ne'
           (Nat.card_pos (α := ↥L)).ne',
-        Finsupp.add_apply, Finsupp.add_apply] at h1
+        add_apply, add_apply] at h1
       have h2 : (CFSG.QuasithinUnique.twoPart L).factorization 2 =
           (Nat.card L).factorization 2 := by
         unfold CFSG.QuasithinUnique.twoPart

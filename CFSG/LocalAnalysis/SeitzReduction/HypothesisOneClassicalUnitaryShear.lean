@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitaryShearSupply
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadicalNode
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -53,7 +55,7 @@ theorem eq_of_mk_eq_of_pow_four (h : UnitaryFieldData 2 f K) (hn : 1 ≤ n)
         rw [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_eq]
       rw [← Units.val_pow_eq_pow_val, ← h5]
       exact h2.trans (by rw [Units.val_one, one_apply_eq])
-    exact Units.ext (eq_one_of_pow_four_eq_one_of_charTwo h3)
+    exact Units.ext (eq_one_of_pow_four_eq_one h3)
   apply Subtype.ext
   rw [hYc, hc1, map_one, mul_one]
 
@@ -174,10 +176,10 @@ theorem involutionCriterion_primeFormConj_of_ne (h : UnitaryFieldData 2 f K) {C 
           rw [← Matrix.mul_assoc, h3]
   have hL : L = W.orthogonalBilin Hf :=
     SesqShear.ker_sub_one_eq_orthogonalBilin_range h (hC.barTranspose h)
-      (primeFormGram_det_ne_zero C) hSiso
+      (det_ne_zero_of_gl C) hSiso
   have hW : W = L.orthogonalBilin Hf := by
     rw [hL, SesqShear.gramForm_orthogonalBilin_orthogonalBilin h (hC.barTranspose h)
-      (primeFormGram_det_ne_zero C)]
+      (det_ne_zero_of_gl C)]
   have hWL : W ≤ L := by
     rintro _ ⟨x, rfl⟩
     rw [hLdef, mem_ker_sub_one, Matrix.mulVecLin_apply, hNv, mulVec_sub, hSS]
@@ -259,7 +261,7 @@ theorem involutionCriterion_primeFormConj_of_ne (h : UnitaryFieldData 2 f K) {C 
           · intro hx y _
             rw [hβs_apply, ← Matrix.mulVecLin_apply, hx, map_zero]
           · intro hx
-            refine gramForm_separatingLeft h (primeFormGram_det_ne_zero C) _ fun y => ?_
+            refine gramForm_separatingLeft h (det_ne_zero_of_gl C) _ fun y => ?_
             rw [← hH.eq, map_eq_zero_iff _ (h.bar.injective)]
             exact hx y (Submodule.mem_top)
       refine forall_isShear_of_le_span_left hWL hL hW hP1 hPc

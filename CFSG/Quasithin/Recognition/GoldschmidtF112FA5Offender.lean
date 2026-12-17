@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5ZSub
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5TransvG
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Alpha
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Beta
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,9 +30,6 @@ theorem exists_ne_one_D : ∃ d ∈ D, d ≠ 1 := by
     simp
   rw [F.D_card] at hc
   omega
-
-omit F in
-theorem relIndex_ne_zero' {H K : Subgroup G} : H.relIndex K ≠ 0 := Subgroup.index_ne_zero_of_finite
 
 variable (hZ : ZData L1 L2 S Z)
 include hZ
@@ -75,7 +73,7 @@ theorem Z1_le_Q2 : Z1 L1 L2 S Z ≤ Q2 L1 L2 S := by
     have h2 : (Z2 L1 L2 S Z ⊓ Q1 L1 L2 S).relIndex (Z2 L1 L2 S Z) ≤ 2 :=
       F.relIndex_inf_Q1_le_two (fun e he => F.Q2_le_S (F.Z2_le_Q2 hZ he))
         (fun e he => by rw [F.Z2_sq hZ e he]; exact (Q1 L1 L2 S).one_mem)
-    exact (Subgroup.relIndex_le_of_le_left hsub relIndex_ne_zero').trans h2
+    exact (Subgroup.relIndex_le_of_le_left hsub fi24in_relIndex_ne_zero).trans h2
   have hL2cent : L2 ≤ Subgroup.centralizer (Z2 L1 L2 S Z : Set G) :=
     centralizes_of_alt5_transvection (F.Z2_sq hZ) hLV φ hφs hker hl1 hl2 hidx
   have hDZ : ∀ d ∈ D, ∀ z ∈ Z, d * z * d⁻¹ = z := by

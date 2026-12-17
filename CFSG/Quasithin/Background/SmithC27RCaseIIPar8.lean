@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimPerm
 public import CFSG.Quasithin.Background.SmithC27AltSetup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -210,8 +211,8 @@ private theorem card_swapGroupOf_zeta8 :
 
 theorem card_swapGroupOf_eight {z : Perm (Fin 8)} (hz : z * z = 1) (hf : ∀ x, z x ≠ x) :
     Nat.card (swapGroupOf z hz) = 16 := by
-  have hsupp : ∀ w : Perm (Fin 8), (∀ x, w x ≠ x) → w.support.card = 8 := fun w hw => by
-    rw [Finset.eq_univ_of_forall fun x => Perm.mem_support.2 (hw x), Finset.card_univ,
+  have hsupp : ∀ w : Perm (Fin 8), (∀ x, w x ≠ x) → w.supportFinset.card = 8 := fun w hw => by
+    rw [Finset.eq_univ_of_forall fun x => Perm.mem_supportFinset_iff.2 (hw x), Finset.card_univ,
       Fintype.card_fin]
   obtain ⟨σ, hσ⟩ := exists_conj_of_mul_self hz Claim2526.zeta8_mul_self
     (by rw [hsupp z hf, hsupp _ Claim2526.zeta8_ne])

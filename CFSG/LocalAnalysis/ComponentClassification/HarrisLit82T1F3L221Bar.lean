@@ -38,15 +38,10 @@ public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10025
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
 
 public noncomputable section
@@ -129,7 +124,7 @@ theorem mem_of_mem_sup_pPrimeCore {L : Subgroup X} (hL : L.IsSubnormal) {y : X}
     have h3 : 2 ∣ Nat.card O := by
       rw [← e5]
       exact Dvd.dvd.mul_right h2 _
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two X)) (even_iff_two_dvd.mpr h3)
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card X)) (even_iff_two_dvd.mpr h3)
   have h := mem_of_isSubnormal_of_odd_index (H := L.subgroupOf B) hL.subgroupOf
     (y := (⟨y, hy⟩ : ↥B)) (n := n) (Subtype.ext (by simpa using hyn)) hodd
   exact h
@@ -155,7 +150,7 @@ theorem conj_mem_of_commutator_mem {L : Subgroup X} (hL : L.IsSubnormal)
     have hmem : k * (w : X) * k⁻¹ ∈ L ⊔ pPrimeCore 2 X := by
       have h1 : k * (w : X) * k⁻¹ = (k * (w : X) * k⁻¹ * (w : X)⁻¹) * (w : X) := by group
       rw [h1]
-      exact mul_mem (mem_sup_right (hk w w.2)) (mem_sup_left w.2)
+      exact mul_mem (Subgroup.mem_sup_right (hk w w.2)) (Subgroup.mem_sup_left w.2)
     refine mem_of_mem_sup_pPrimeCore hL hmem (n := n) ?_
     rw [conj_pow, hwn, mul_one, mul_inv_cancel]
   | one => simp
@@ -228,9 +223,9 @@ theorem isSolvableTwoComponentIn_map_mk {z : X} (hz : orderOf z = 2) {K : Subgro
   set C' := centralizer ({(QuotientGroup.mk z : X ⧸ pPrimeCore 2 X)} :
     Set (X ⧸ pPrimeCore 2 X)) with hC'
   have hzz : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
-  have hCmap : C.map π = C' := map_centralizer_eq (odd_card_pPrimeCore_two X) hzz
+  have hCmap : C.map π = C' := map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card X) hzz
   have hodd2 : ¬ 2 ∣ Nat.card (pPrimeCore 2 X) := fun h2 =>
-    (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two X)) (even_iff_two_dvd.mpr h2)
+    (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card X)) (even_iff_two_dvd.mpr h2)
   let φ : ↥C →* ↥C' := (π.comp C.subtype).codRestrict _ (fun x => hCmap ▸ mem_map_of_mem π x.2)
   have hφs : Function.Surjective φ := by
     rintro ⟨y, hy⟩
@@ -332,7 +327,7 @@ theorem oPrimeResidualOf_le_of_bar {L K : Subgroup X} (hL : IsTwoComponentIn L �
     exact QuotientGroup.eq.mp h1
   have hmem : (x : X) ∈ L ⊔ pPrimeCore 2 X := by
     rw [show (x : X) = l * (l⁻¹ * x) by group]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hlx')
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hlx')
   exact mem_of_mem_sup_pPrimeCore hLs hmem hxn
 
 end F3L221

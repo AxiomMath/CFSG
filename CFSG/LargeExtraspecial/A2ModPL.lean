@@ -4,7 +4,6 @@ public import CFSG.LargeExtraspecial.A2ModLinesAbel
 public import CFSG.LargeExtraspecial.A2ModSLc
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
 public import CFSG.LargeExtraspecial.OrthoF2SpRadical
 public import CFSG.LieType.BorelTits.CompleteFlag

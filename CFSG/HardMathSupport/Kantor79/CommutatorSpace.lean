@@ -103,41 +103,6 @@ theorem commutatorSpace_closure_eq_iSup_movedSpace {ι : Type*} (x : ι → E �
   rintro w ⟨h, hh, v, rfl⟩
   exact (hcl hh).1 v
 
-omit [FiniteDimensional K E] in
-theorem finrank_span_pair_le_two (a b : E) :
-    finrank K ↥(Submodule.span K ({a, b} : Set E)) ≤ 2 := by
-  have hEq : Submodule.span K ({a, b} : Set E) =
-      Submodule.span K ({a} : Set E) ⊔ Submodule.span K ({b} : Set E) := by
-    refine le_antisymm ?_ (sup_le ?_ ?_)
-    · rw [Submodule.span_le]
-      intro x hx
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Submodule.mem_sup_left (Submodule.subset_span (by simp))
-      · exact Submodule.mem_sup_right (Submodule.subset_span (by simp))
-    · rw [Submodule.span_le]
-      intro x hx
-      rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact Submodule.subset_span (by simp)
-    · rw [Submodule.span_le]
-      intro x hx
-      rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact Submodule.subset_span (by simp)
-  rw [hEq]
-  have h1 : finrank K ↥(Submodule.span K ({a} : Set E)) ≤ 1 := by
-    have := finrank_span_le_card (R := K) ({a} : Set E)
-    simpa using this
-  have h2 : finrank K ↥(Submodule.span K ({b} : Set E)) ≤ 1 := by
-    have := finrank_span_le_card (R := K) ({b} : Set E)
-    simpa using this
-  have hsup : finrank K ↥(Submodule.span K ({a} : Set E) ⊔ Submodule.span K ({b} : Set E)) ≤
-      finrank K ↥(Submodule.span K ({a} : Set E)) +
-        finrank K ↥(Submodule.span K ({b} : Set E)) :=
-    Submodule.finrank_add_le_finrank_add_finrank _ _
-  omega
-
 theorem finrank_iSup_le_sum {ι : Type*} [Fintype ι] (M : ι → Submodule K E) :
     finrank K ↥(⨆ i, M i) ≤ ∑ i, finrank K ↥(M i) := by
   classical
@@ -170,3 +135,19 @@ theorem finrank_commutatorSpace_le {ι : Type*} [Fintype ι] (x : ι → E ≃�
 end FiniteDimensional
 
 end CFSG.HardMathSupport.Kantor79
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open CFSG.HardMathSupport.Kantor79
+open Module
+variable {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
+omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
+public theorem movedSpace_one_bot : movedSpace (1 : V ≃ₗ[K] V) = ⊥ := by
+  unfold movedSpace
+  rw [LinearMap.range_eq_bot]
+  ext v
+  simp
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel

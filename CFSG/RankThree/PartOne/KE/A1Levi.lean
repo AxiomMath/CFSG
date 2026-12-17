@@ -15,18 +15,6 @@ section Levi
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem iform_eq_sum_single (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ i, x i * iform (Pi.single i 1 : Fin τ.rank → ℤ) y := by
-  have h : ∀ i, iform (Pi.single i 1 : Fin τ.rank → ℤ) y = ∑ j, τ.symmetrizedCartan i j * y j := by
-    intro i
-    simp [iform, Pi.single_apply]
-  calc iform x y = ∑ i, ∑ j, x i * τ.symmetrizedCartan i j * y j := rfl
-    _ = ∑ i, x i * ∑ j, τ.symmetrizedCartan i j * y j := Finset.sum_congr rfl fun i _ => by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun j _ => by ring
-    _ = ∑ i, x i * iform (Pi.single i 1 : Fin τ.rank → ℤ) y :=
-        Finset.sum_congr rfl fun i _ => by rw [h i]
-
 theorem not_isRoot_add_sub_of_iform_eq_zero (hsl : ∀ j, τ.symmetrizer j j = 1)
     {α θ : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hθ : IsRoot τ θ) (h0 : iform α θ = 0) :
     ¬ IsRoot τ (α + θ) ∧ ¬ IsRoot τ (α - θ) := by
@@ -40,8 +28,8 @@ theorem not_isRoot_add_sub_of_iform_eq_zero (hsl : ∀ j, τ.symmetrizer j j = 1
     rw [iform_add_left, iform_add_right, iform_add_right, h0, h0', hself α hα, hself θ hθ] at h1
     omega
   · have h1 := hself _ hr
-    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, iform_neg_left,
-      iform_neg_right, iform_neg_right, iform_neg_left, h0, h0', hself α hα, hself θ hθ] at h1
+    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst,
+      HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0, h0', hself α hα, hself θ hθ] at h1
     omega
 
 theorem rootLevi_le_centralizer_rootRankOneGroup (hsl : ∀ j, τ.symmetrizer j j = 1)
@@ -52,7 +40,7 @@ theorem rootLevi_le_centralizer_rootRankOneGroup (hsl : ∀ j, τ.symmetrizer j 
   refine iSup₂_le fun α hα => ?_
   obtain ⟨hαroot, hαJ⟩ := hα
   have h0 : iform α θ = 0 := by
-    rw [iform_eq_sum_single]
+    rw [StandardType.iform_eq_sum_single_basis]
     refine Finset.sum_eq_zero fun i _ => ?_
     by_cases hi : i ∈ J
     · rw [hJ i hi, mul_zero]

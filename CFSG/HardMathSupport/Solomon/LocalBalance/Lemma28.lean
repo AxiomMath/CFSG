@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GL83PartI.I_33
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -96,7 +100,7 @@ theorem lemma28_isBZeroMax {G : Type} [Group G] [Finite G] {m : ℕ} (hS : GLSta
   obtain ⟨A₁, hA₁A, hA₁i, hne⟩ :=
     (GL83.I_33_1_proved G hS.charTwo 3 hp3 (by norm_num) A T hAne hAe hT2 hAT
       (Or.inl ⟨hTne, hmax⟩)).1 b hbA hb1
-  have hA₁e : IsElemAbelian 3 A₁ := isElemAbelian_mono hAe hA₁A
+  have hA₁e : IsElemAbelian 3 A₁ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hAe hA₁A
   have hcardA₁ : Nat.card A₁ = 3 ^ (k - 1) := by
     have h1 : Nat.card A = Nat.card (A₁.subgroupOf A) * (A₁.subgroupOf A).index :=
       (Subgroup.card_mul_index _).symm
@@ -118,7 +122,7 @@ theorem lemma28_isBZeroMax {G : Type} [Group G] [Finite G] {m : ℕ} (hS : GLSta
   set X : Subgroup G := T ⊓ Subgroup.centralizer (E : Set G) with hXdef
   have hbT : b ∈ Subgroup.normalizer (T : Set G) := hAT hbA
   have hbX : b ∈ Subgroup.normalizer (X : Set G) :=
-    mem_normalizer_inf_centralizer hbT fun a ha => elemAbelian_comm hAe (hEA ha) hbA
+    mem_normalizer_inf_centralizer hbT fun a ha => StandardType.a8nr_comm_of_mem hAe (hEA ha) hbA
   have hbdn : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
     Subgroup.le_normalizer
   have hPX : Subgroup.zpowers b ≤ Subgroup.normalizer (X : Set G) :=
@@ -141,10 +145,10 @@ theorem lemma28_isBZeroMax {G : Type} [Group G] [Finite G] {m : ℕ} (hS : GLSta
     have h' : ⁅Subgroup.zpowers b, X⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact h
     refine eq_bot_iff.2 ((Subgroup.commutator_mono le_rfl ?_).trans h'.le)
     exact inf_le_inf_left _ (Subgroup.centralizer_le fun x hx => hEA₁ hx)
-  have hSle : S ≤ X := GL83.commutator_le_of_le_normalizer hPX
+  have hSle : S ≤ X := comm_le_of_le_normalizer hPX
   have hS2 : IsPGroup 2 S := hT2.to_le (hSle.trans inf_le_left)
   have hSN : Subgroup.zpowers b ≤ Subgroup.normalizer (S : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ X _ hPX hbdn
+    normalizes_commutator_pair _ X _ hPX hbdn
   have hSC : ∀ e ∈ E, S ≤ Subgroup.centralizer ({e} : Set G) := fun e he =>
     hSle.trans (inf_le_right.trans (Subgroup.centralizer_le fun x hx => by
       rw [Set.mem_singleton_iff.1 hx]; exact he))
@@ -180,19 +184,19 @@ theorem lemma28_isBZeroMax {G : Type} [Group G] [Finite G] {m : ℕ} (hS : GLSta
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       rw [Set.mem_singleton_iff.1 hy]
-      exact elemAbelian_comm hB (hEB hd) he
+      exact StandardType.a8nr_comm_of_mem hB (hEB hd) he
     exact mem_gLAPPrimeCoreOf_conj (hw d hd hd1) hec
   have hBΔ : B ≤ Subgroup.normalizer (GLADelta 3 E : Set G) := fun e he =>
     Subgroup.mem_normalizer_fintype fun n hn => hconj e he n hn
   obtain ⟨Q, -, hQ2, hQc, hBQ⟩ := exists_sylow_normalized_of_not_dvd (q := 2) (GLADelta 3 E) B
-    (GL83.isPGroup_of_isElemAbelian hB) hBΔ (hp3.coprime_iff_not_dvd.1 hWcop)
+    (IsElemAbelian.isPGroup hB) hBΔ (hp3.coprime_iff_not_dvd.1 hWcop)
   have hQ1 : Q ≠ ⊥ := by
     intro h
     have h1 := hQc 1 (by simpa using hΔeven)
     rw [h, Subgroup.card_bot] at h1
     simp at h1
   have hloc : IsTwoLocal (Subgroup.normalizer (Q : Set G)) := ⟨Q, hQ1, hQ2, rfl⟩
-  obtain ⟨j, hj⟩ := exists_card_eq_pow (GL83.isPGroup_of_isElemAbelian hB)
+  obtain ⟨j, hj⟩ := exists_card_eq_pow (IsElemAbelian.isPGroup hB)
   have h1 : j ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (Q : Set G)) :=
     CFSG.SectionRank.le_pRank hp3.one_lt hBQ hB hj
   have h2 : CFSG.Open.pRank 3 (Subgroup.normalizer (Q : Set G)) ≤ GLATwoLocalRank 3 G :=

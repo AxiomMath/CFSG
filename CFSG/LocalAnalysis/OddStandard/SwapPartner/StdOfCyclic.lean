@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdBalDefs
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.LemmaC
 import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 import CFSG.LocalAnalysis.EvenSmallLie.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,9 +31,9 @@ theorem standardComponentIsStandard_of_isCyclic_sylow {Y : Type*} [Group Y] [Fin
     rw [mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer hh hx
+    · exact fun hx => conj_mem_centralizer_of_mem_normalizer hh hx
     · intro hx
-      have h1 := CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer (inv_mem hh) hx
+      have h1 := conj_mem_centralizer_of_mem_normalizer (inv_mem hh) hx
       rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at h1
   have hNKD : normalizer (K : Set Y) ≤ normalizer (D : Set Y) := by
     intro h hh
@@ -92,7 +93,7 @@ theorem standardComponentIsStandard_of_normal_cyclic {Y : Type*} [Group Y] [Fini
     standardComponentIsStandard H ∧ ∃ S : Sylow 2 (centralizer (H : Set Y)),
       IsCyclic (S : Subgroup (centralizer (H : Set Y))) := by
   have hzK : z ∈ centralizer (H : Set Y) :=
-    CFSG.SeitzReduction.mem_centralizer_of_le_centralizer_singleton hHt
+    mem_centralizer_of_le_centralizer_singleton hHt
   have hall : ∀ S : Sylow 2 (centralizer (H : Set Y)),
       IsCyclic (S : Subgroup (centralizer (H : Set Y))) :=
     isCyclic_sylow_of_forall_le_inf_centralizer hzK hz

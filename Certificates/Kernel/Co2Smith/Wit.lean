@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co2Smith.Cox
 public import Certificates.Kernel.Co2Smith.Root
 public import Certificates.Kernel.Co2Smith.WitK
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem entry_eq (cz : Bool) (s x t : Nat) (w : List Nat) (ht : t < 3) :
         glMaps_unpack _ (glBase_lt s) hx]
       congr 1
       congr 1
-      apply all_congr_mem
+      apply CFSG.all_eq_of
       intro j _
       rw [glMaps_unpack _ (glBase_lt j) (glBase_lt j)]
     · rw [Bool.not_eq_true] at hw
@@ -48,7 +49,7 @@ theorem wit_ok : glWitOK = true := by
       glMaps (glR e.2.2) 80 80 && decide (e.2.1 < 3)) =
       glWit0.all fun e => witEntryK glC0Let false 0 e.1 e.2.1 e.2.2 &&
         mapsK (wK LP e.2.2) 80 80 && decide (e.2.1 < 3) := by
-    apply all_congr_mem
+    apply CFSG.all_eq_of
     intro e _
     by_cases ht : e.2.1 < 3
     · rw [entry_eq _ _ _ _ _ ht]
@@ -66,7 +67,7 @@ theorem wit_ok : glWitOK = true := by
   have e1 : ∀ (L : List (Nat × List Nat)) (cz : Bool) (s : Nat),
       (L.all fun e => glWitEntryOK glC0Let cz glBase s e.1 0 e.2) =
         L.all fun e => witEntryK glC0Let cz s e.1 0 e.2 :=
-    fun L cz s => all_congr_mem fun e _ => entry_eq _ _ _ _ _ (by decide)
+    fun L cz s => CFSG.all_eq_of fun e _ => entry_eq _ _ _ _ _ (by decide)
   rw [← wit_k]
   unfold glWitOK glWitC0OK glWitCzOK witK
   rw [e0, e1, e1, e1, e1, e1]

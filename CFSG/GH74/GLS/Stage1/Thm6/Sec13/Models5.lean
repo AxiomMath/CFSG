@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Models4
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -10,23 +12,15 @@ namespace CFSG.GH74.GLS.Stage1.Thm6.Sec13
 open Subgroup
 open scoped commutatorElement
 
-theorem card_multiplicative_zmod (m : ℕ) [NeZero m] : Nat.card (Multiplicative (ZMod m)) = m := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 theorem card_E24 : Nat.card E24 = 4 ^ 2 := by
-  rw [Nat.card_fun, card_multiplicative_zmod]
+  rw [Nat.card_fun, f2_card_mult_zmod]
   simp
 
 theorem card_Z2n2 (n : ℕ) : Nat.card (Z2n2 n) = 4 ^ n := by
   have : NeZero (2 ^ n) := ⟨by positivity⟩
-  rw [Nat.card_prod, card_multiplicative_zmod]
+  rw [Nat.card_prod, f2_card_mult_zmod]
   rw [← mul_pow]
   norm_num
-
-theorem comm_of_equiv_comm {P M : Type*} [Group P] [CommGroup M] (e : P ≃* M) (a b : P) :
-    a * b = b * a := by
-  apply e.injective
-  rw [map_mul, map_mul, mul_comm]
 
 theorem transport_nonabelian {P M : Type*} [Group P] [Group M] (e : P ≃* M)
     (hcard : Nat.card M = 64) (hcomm : ∀ a b c : M, ⁅a, b⁆ * c = c * ⁅a, b⁆)

@@ -172,3 +172,18 @@ theorem exists_mu : ∃ μ : G → F, MuData D μ := by
 end Mu2
 
 end CFSG.GH74.GLS.Stage4.Hex
+
+end
+
+namespace CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4
+open scoped commutatorElement
+variable {G : Type} [Group G] {F : Type} [Field F]
+
+public theorem inv_eq_of_add {f : F → G} (h : ∀ c d, f (c + d) = f c * f d) (c : F) : (f c)⁻¹ = f (-c) := by
+  have h0 : f 0 = 1 := map_zero_of_add' h
+  have := h c (-c)
+  rw [add_neg_cancel, h0] at this
+  exact inv_eq_of_mul_eq_one_right this.symm
+
+end CFSG.GH74.GLS.Stage4.Hex

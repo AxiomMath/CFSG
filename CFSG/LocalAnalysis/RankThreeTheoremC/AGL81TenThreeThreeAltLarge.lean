@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAltCore
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_odd_conjSpec {Q : Type} [Group Q] {Lb : Subgroup Q} {Ω : Type*} 
     refine hodd.of_dvd_nat ((orderOf_map_dvd π x).trans ?_)
     rw [Subgroup.orderOf_mk]
   exact ⟨π x, hπ x,
-    CFSG.HardMathSupport.RichardWeiss.Coordinator.sign_eq_one_of_odd_orderOf hσodd, hσodd⟩
+    sign_eq_one_of_odd' hσodd, hσodd⟩
 
 section Models
 
@@ -131,10 +133,10 @@ theorem centralizes_large (h810 : Asc81bEightTen)
   have hPL : barM M (normalizer (S : Set G) ⊓ L) ≤ barM M L := AGLEmbedding.barM_mono inf_le_right
   have hβL := mk_mem_normalizer_barM hb hbL
   have hβP := mk_mem_normalizer_barM hb
-    (CFSG.HardMathSupport.RichardWeiss.Coordinator.mem_normalizer_inf
+    (WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (Subgroup.le_normalizer hbS) hbL)
   have hβE := mk_mem_normalizer_barM hb
-    (CFSG.HardMathSupport.RichardWeiss.Coordinator.mem_normalizer_inf hbS hbL)
+    (WeakClosure81.seven_twelve_root_mem_normalizer_inf hbS hbL)
   have hodd := odd_orderOf_bar hb hbo
   have e' : ↥(barM (L ⊔ S) L) ⧸ Subgroup.center ↥(barM (L ⊔ S) L) ≃*
       alternatingGroup (Fin m) :=

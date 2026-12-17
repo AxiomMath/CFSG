@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.Quasithin.Background.DicksonPerfectPSL2
 import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -97,7 +98,7 @@ theorem factPSL2NormA5 : FactPSL2NormA5 := by
   have hA60 : Nat.card A' = 60 := by
     rw [Subgroup.card_map_of_injective hιinj, Nat.card_congr eA.toEquiv, Nat.card_eq_fintype_card]
     decide
-  have hAns : ¬ Group.IsSolvable A' := fun hs => CFSG.Quasithin.Dickson.not_isSolvable_alt_five
+  have hAns : ¬ Group.IsSolvable A' := fun hs => not_isSolvable_alternatingGroup_five
     (Group.isSolvable_of_surjective
       (f := ((A.equivMapOfInjective ι hιinj).symm.trans eA).toMonoidHom) (MulEquiv.surjective _))
   have hconj : ∀ g ∈ B', ∀ x ∈ A', g * x * g⁻¹ ∈ A' := by

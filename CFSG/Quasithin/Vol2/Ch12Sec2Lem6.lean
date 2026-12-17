@@ -13,26 +13,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conjugate_eq {V : Subgroup G} {g : G} (h : CFSG.conjugate V g = V) :
-    g ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = g * x * g⁻¹ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at hyx
-      rw [← hyx]
-      group
-    rw [← this]
-    exact hy
-  · intro hx
-    rw [← h]
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem le_inf_conjugate {U V : Subgroup G} {g : G} (hUV : U ≤ V)
     (hg : g ∈ Subgroup.normalizer (U : Set G)) : U ≤ V ⊓ CFSG.conjugate V g := by
   refine le_inf hUV fun u hu => ?_
@@ -49,14 +29,14 @@ theorem stmt12_2_6_of (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3) : Stmt12_2_6 := by
   · rintro h ⟨hhH, hhM⟩
     refine ⟨hhH, ?_⟩
     rcases hTI h hhM with heq | hinf
-    · exact mem_normalizer_of_conjugate_eq heq
+    · exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' heq
     · exact absurd (eq_bot_iff.mpr (hinf ▸ le_inf_conjugate hUV (hHU hhH))) hU
   ·
     have hLV : L ≤ Subgroup.normalizer (V : Set G) := hH.irrPlus.2.2.1
     have h2 : IsPGroup 2 ↥V := (CFSG.Quasithin.exists_sylow_of_quasithinIsSylowTwo hH.sylow).elim
       fun S hS => (hS ▸ S.isPGroup).to_le hVT
     obtain ⟨M', hM', hVM'⟩ :=
-      CFSG.Quasithin.exists_maxTwoLocal_ge (L := Subgroup.normalizer (V : Set G))
+      NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (V : Set G))
         ⟨V, hH.irrPlus.2.1, h2, rfl⟩
     obtain ⟨-, ⟨-, huniq⟩, -⟩ :=
       h323 G T L hH.simple hH.nonabelian hH.qtke hH.sylow hH.maximal hH.faithful hH.quasisimple

@@ -92,7 +92,7 @@ theorem le_of_isPGroup {P : Subgroup G} (hP : IsPGroup p P) (hEP : E ≤ P) : P 
     · intro hx
       have : (⟨x, hx⟩ : P) ∈ X.subgroupOf P := htop ▸ Subgroup.mem_top _
       exact this
-  obtain ⟨y, hyN, hyX⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨y, hyN, hyX⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hlt)
   have hXP' : ∀ z : G, z ∈ X → z ∈ P := fun z hz => (Subgroup.mem_inf.1 hz).1
   have hyNG : (y : G) ∈ normalizer (X : Set G) := by
     rw [mem_normalizer_iff]
@@ -109,17 +109,9 @@ theorem le_of_isPGroup {P : Subgroup G} (hP : IsPGroup p P) (hEP : E ≤ P) : P 
   have hyM : (y : G) ∈ M := h.normalizer_le_of_le hEX (fun z hz => (Subgroup.mem_inf.1 hz).2) hyNG
   exact hyX (show (y : G) ∈ X from Subgroup.mem_inf.2 ⟨y.2, hyM⟩)
 
-omit [Finite G] h in
-theorem normal_pCoreOf_top (q : ℕ) : (pCoreOf q (⊤ : Subgroup G)).Normal := by
-  have hn : ((pCoreOf q (⊤ : Subgroup G)).subgroupOf ⊤).Normal := by
-    rw [CFSG.openPCoreOf_subgroupOf q ⊤]
-    exact CFSG.pCore_normal
-  exact Subgroup.normalizer_eq_top_iff.1
-    (eq_top_iff.2 ((Subgroup.normal_subgroupOf_iff_le_normalizer le_top).1 hn))
-
 theorem pCoreOf_le : pCoreOf p (⊤ : Subgroup G) ≤ M := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have := CFSG.LocalAnalysis.UniquenessCase.UCK.Hyp36.normal_pCoreOf_top (G := G) p
+  have := RankThreeTheoremC.TenSixTwelveSolv.pCoreOf_top_normal (X := G) p
   obtain ⟨P, hEP⟩ := IsPGroup.exists_le_sylow h.isPGroup
   have hO : IsPGroup p (pCoreOf p (⊤ : Subgroup G)) := by
     rw [pCoreOf]
@@ -129,7 +121,7 @@ theorem pCoreOf_le : pCoreOf p (⊤ : Subgroup G) ≤ M := by
 theorem comm_pCoreOf_top {q x : G} (hq : q ∈ pCoreOf 2 M) (hx : x ∈ pCoreOf p (⊤ : Subgroup G)) :
     q * x = x * q := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have := CFSG.LocalAnalysis.UniquenessCase.UCK.Hyp36.normal_pCoreOf_top (G := G) p
+  have := RankThreeTheoremC.TenSixTwelveSolv.pCoreOf_top_normal (X := G) p
   have hxM : x ∈ M := h.pCoreOf_le hx
   have hQn : ((pCoreOf 2 M).subgroupOf M).Normal := by
     rw [CFSG.openPCoreOf_subgroupOf 2 M]

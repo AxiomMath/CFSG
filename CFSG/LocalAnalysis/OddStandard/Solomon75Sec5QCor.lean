@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseZ
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseTools
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QAlt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QGrp
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +74,7 @@ theorem Z_eq_zpowers (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z) : Z = zpowers
       M.e.injective (by rw [map_one]; exact h1')
     have h3 : z ∈ oddCoreOf A :=
       mem_oddCoreOf_iff.2 ⟨hZA h.z_mem, (QuotientGroup.eq_one_iff _).1 h2⟩
-    have h4 := eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A) h3
+    have h4 := eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A) h3
       (h.Z_sq_eq_one h.z_mem)
     have := h.orderOf_z
     rw [h4, orderOf_one] at this
@@ -86,7 +88,7 @@ theorem Z_eq_zpowers (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z) : Z = zpowers
         M.e.injective (by rw [map_one]; exact hx1)
       have h3 : x ∈ oddCoreOf A :=
         mem_oddCoreOf_iff.2 ⟨hxA, (QuotientGroup.eq_one_iff _).1 h2⟩
-      rw [eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A) h3 (h.Z_sq_eq_one hx)]
+      rw [eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A) h3 (h.Z_sq_eq_one hx)]
       exact one_mem _
     · have hzc' : M.e (QuotientGroup.mk (⟨z, hZA h.z_mem⟩ : ↥A)) ∈ center M.K :=
         Subgroup.mem_center_iff.2 fun k => (hzc k).symm
@@ -99,7 +101,7 @@ theorem Z_eq_zpowers (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z) : Z = zpowers
         rw [← this]
         exact h3
       have h5 : x⁻¹ * z ∈ Z := mul_mem (inv_mem hx) h.z_mem
-      have h6 := eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A) h4 (h.Z_sq_eq_one h5)
+      have h6 := eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A) h4 (h.Z_sq_eq_one h5)
       have : x = z := inv_mul_eq_one.1 h6
       rw [this]
       exact Subgroup.mem_zpowers z
@@ -147,7 +149,7 @@ theorem exists_sq_eq_z (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z) {s : X}
       have hk1 : 1 ≤ k := by
         by_contra hk0
         have hk0' : k = 0 := by omega
-        rw [hk0', mul_zero, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hk
+        rw [hk0', mul_zero, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at hk
         exact hσ1 hk
       exact hind.exists_mem_fixSub_sq_ne_one hn hσ2 hk hk1
   obtain ⟨t, htfix, htsq, htc⟩ := ht
@@ -191,7 +193,7 @@ theorem exists_sq_eq_z (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z) {s : X}
       M.e.injective (by rw [map_one]; exact h1')
     have h3 : z ∈ oddCoreOf A :=
       mem_oddCoreOf_iff.2 ⟨hZA h.z_mem, (QuotientGroup.eq_one_iff _).1 h2⟩
-    have h4 := eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A) h3
+    have h4 := eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A) h3
       (h.Z_sq_eq_one h.z_mem)
     have := h.orderOf_z
     rw [h4, orderOf_one] at this
@@ -269,7 +271,7 @@ theorem cor56 : Solomon75Cor56 := by
   have hs1 : s ≠ 1 := fun h1' => hsZ (h1' ▸ Z.one_mem)
   have hgz : g⁻¹ * s * g = z := by
     rw [hZ] at hg
-    rcases (mem_zpowers_iff_of_orderOf_two hz2).1 hg with h2 | h2
+    rcases (gzNo_mem_zpowers_iff hz2).1 hg with h2 | h2
     · exact absurd (by simpa [mul_assoc] using congrArg (fun w => g * w * g⁻¹) h2) hs1
     · exact h2
   have hs2 : s * s = 1 := by
@@ -328,7 +330,7 @@ theorem cor56 : Solomon75Cor56 := by
   · exact orderOf_eq_prime (by rw [sq]; exact hw2) hw1
   · intro hmem
     have hmem' : ((c : X) * y * (c : X)⁻¹) * ((c : X) * y * (c : X)⁻¹) ∈ zpowers z := hZ ▸ hmem
-    rcases (mem_zpowers_iff_of_orderOf_two hz2).1 hmem' with h2 | h2
+    rcases (gzNo_mem_zpowers_iff hz2).1 hmem' with h2 | h2
     · exact hw1 h2
     · rw [hs₁] at h2
       have hg'z : (g * (c : X)⁻¹) * z = z * (g * (c : X)⁻¹) := by

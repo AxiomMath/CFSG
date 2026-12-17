@@ -26,7 +26,7 @@ theorem exists_x_F4 (h6210 : Stmt6_2_10_F4) :
       x ∉ Subgroup.normalizer (V : Set G) := by
   obtain ⟨a, haV, haC, hg⟩ := exists_a_noncomm_F4 hk h P hZ h6210
   obtain ⟨hτ, hNa⟩ := P.swap_norm a haV haC
-  have hτ2 : (P.ψ a).support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hτ
+  have hτ2 : (P.ψ a).supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
   set g' : ↥(HH T) := ⟨g, hk.g_mem⟩ with hg'
   have ha2 : (a : G) ^ 2 = 1 := h.toHyp611.isElemAbelian.2 a haV
   have haa : (a : G) * (a : G) = 1 := by rw [← pow_two]; exact ha2

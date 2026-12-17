@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveFieldTwoExcOrbit
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeNCStdEnvelope
 import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2CensusExcOrbit
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_minuscule_lift_of_twInndiag {f : ℕ} (hf : 1 ≤ f)
   refine ⟨t, ht3, htF, ht.symm ▸ r.2, ht.symm ▸ hr3val, ht9, htcentral, ?_⟩
   intro c
   rw [ht]
-  have h := SCFourCover.baseChange_rgrpConjAut hf hK (frobQEquiv hf) hσ Fr hFr r c
+  have h := E6ThreeModel.baseChange_rgrpConjAut hf hK (frobQEquiv hf) hσ Fr hFr r c
   change baseChangeGL (τ := Tag.E6) (algebraMap (GaloisField 2 (2 * f)) Ω) (Phi r c).1 =
     r.1 * baseChangeGL (τ := Tag.E6) (algebraMap (GaloisField 2 (2 * f)) Ω) c.1 * r.1⁻¹ at h
   rwa [hr] at h
@@ -261,8 +262,8 @@ theorem GGConfig.exists_source_centralizer_of_twistedE6_component
       heta, hval, hfixed, ht3, htFr, ht9, htcentral, hact, hcomponent⟩ :=
     hC.exists_marked_source_centralizer_of_twistedE6_qTwo hq psi hpsi hdiag Omega Fr hFr
   have hsame : M0 = M := SCFourCover.eq_of_map_eq hpsi.2.1.2
-    (SCFourCover.commutator_eq_self_of_isComponentOf hM0)
-    (SCFourCover.commutator_eq_self_of_isComponentOf hM) (hM0map.trans hML.symm)
+    (ggComponent_perfect hM0)
+    (ggComponent_perfect hM) (hM0map.trans hML.symm)
   subst M0
   exact ⟨hf, eta, t, heta, hval, hfixed, ht3, htFr, ht9, htcentral, hact, hcomponent⟩
 
@@ -361,7 +362,7 @@ theorem TwistedE6SourceCover.exists_native_langSetup
     exact halpha_ne (htcentral.mp hc)
   have hconj : ∃ g ∈ adjointGroup TwistTag.E6.tag GGL, g⁻¹ * r * g ∈ torusGroup TwistTag.E6.tag GGL :=
     exists_conj_torusGroup_of_prime_order
-      (isAlgebraic_zmod_algebraicClosure_of_finite (ZMod 2) 2)
+      (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure (ZMod 2) 2)
       Nat.prime_three (by decide) hr.1 hr3
   obtain ⟨D, hPhi, hDq, hmem⟩ := exists_langDatum_of_toral_twisted
     TwistTag.E6 1 le_rfl hr.2 hconj
@@ -439,7 +440,7 @@ theorem TwistedE6SourceCover.exists_native_rationalComponent
         have hc1 : c = 1 := hinj (hc.trans (map_one iota).symm)
         rw [hc1]
         exact Subgroup.one_mem _) (CFSG.Assembly.isComponentOf_iff_open.mp hN)
-  have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj
+  have hfix := LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding
     iota hinj alpha (rootDiagUnit TwistTag.E6.tag a) hcompat
   rw [hrange] at hfix
   rw [hfix] at hmap
@@ -499,7 +500,7 @@ theorem TwistedE6SourceCover.componentOrbitLength_eq_one_of_marked_native
   have hMarkR : MarkedModel lab (↥R ⧸ Subgroup.center ↥R) := MarkedModel.of_mulEquiv eZ hmodel
   have hna : ∃ u v : ↥R ⧸ Subgroup.center ↥R, u * v ≠ v * u := hqs.2.2
   have hMarkB : MarkedModel b (↥R ⧸ Subgroup.center ↥R) := by
-    apply largeEvenRawDatum_elim_const
+    apply GGDichotomy.rawDatum_elim_const
     refine largeEvenRawDatum_imp hRL.1 ?_ ?_ hRL.2
     · rintro Q _ I F ⟨e0⟩
       obtain ⟨u, v, huv⟩ := hna

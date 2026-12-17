@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F4N.L21
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -10,24 +12,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
 open CFSG.ASVolI.ChF
-
-theorem burnsideF4n_f2_smul_xv_iff {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) (hc : c.IsFaithful) (b : α.G2) :
-    f2 (c := c) b • c.xv = c.xv ↔ b ∈ α.α2.range := by
-  constructor
-  · intro h
-    have h1 : ((f2 (c := c) b : c.G0) : Y) ∈ c.φ1.range :=
-      (burnsideF4b_mem_stv_xv c _).mp (MulAction.mem_stabilizer_iff.mpr h)
-    have h2 : c.φ2 b ∈ c.φ1.range ⊓ c.φ2.range := ⟨h1, ⟨b, rfl⟩⟩
-    rw [c.inter] at h2
-    obtain ⟨d, hd⟩ := h2
-    exact ⟨d, hc.2.2 (by rw [c.comm2]; exact hd)⟩
-  · intro hb
-    exact MulAction.mem_stabilizer_iff.mp (burnsideF4b_f2_mem_stv_xv c hb)
-
-theorem burnsideF4n_orderOf_mul_comm {G : Type*} [Group G] (a b : G) :
-    orderOf (a * b) = orderOf (b * a) :=
-  SemiconjBy.orderOf_eq b (by simp [SemiconjBy, mul_assoc])
 
 theorem burnsideF4n_phi1_not_mem_inf {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
     (c : α.Completion Y) (hc : c.IsFaithful) {a : α.G1} (ha : a ∉ α.α1.range) :
@@ -349,7 +333,7 @@ theorem burnsideF4n_ker_eq
     exact hord
   have hsm := burnsideF4n_small_of_phat h46 hyp hκ β hβ hccl ρ hρ ⟨st, hst⟩
   have hsms := burnsideF4n_small_of_phat h46 hyp hκ β hβ hccl _ hρs ⟨st, hsts⟩
-  have hF := burnsideF4n_facts46All h46
+  have hF := burnsideF4k_facts46All h46
   have h413 := burnsideF4b_F413 hF (burnsideF4b_IotaSmall_of hF h45)
   have c1 := (h413 κ p f E Gp M₁ M₂ hyp _ _ hρs hsms).2
   have c2 := (h413 κ p f E Gp M₁ M₂ hyp _ ρ hρ hsm).2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.CentralExtElem
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.KCommAvg
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -84,7 +85,7 @@ abbrev Equot (A Aa : Subgroup G) (t : G) [(Aa.subgroupOf (Csub A Aa t)).Normal] 
 @[expose] noncomputable def thetaE : Equot A Aa t →* ↥A :=
   QuotientGroup.lift (Aa.subgroupOf (Csub A Aa t)) (thetaC H W) (fun x hx => by
     rw [ThCyc.mem_ker_thetaC H W W2]
-    exact mem_sup_left (mem_subgroupOf.1 hx))
+    exact Subgroup.mem_sup_left (mem_subgroupOf.1 hx))
 
 @[expose] def tauE : Equot A Aa t :=
   QuotientGroup.mk ⟨t, H.t_mem_inf_centralizer_Aa W W2⟩
@@ -123,11 +124,11 @@ theorem ker_thetaE (e : Equot A Aa t) (he : thetaE H W W2 e = 1) :
     have hCl : zpowers t ≤ centralizer (Aa : Set G) := by
       rw [zpowers_le]
       exact mem_centralizer_iff.2 fun y hy => (H.comm_of_mem_L (W.B_le (W2.Aa_le hy))).symm
-    obtain ⟨x, hx, r, hr, hcr⟩ := exists_mul_of_mem_sup hCl hc
+    obtain ⟨x, hx, r, hr, hcr⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hCl hc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     have hxC : x ∈ Csub A Aa t := H.Aa_le_inf_centralizer_Aa W W2 hx
     have hxt : ((c : ↥(Csub A Aa t)) : G) = x * t ^ k := hcr
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · left
       rw [QuotientGroup.eq_one_iff, mem_subgroupOf, hxt, h, mul_one]
       exact hx

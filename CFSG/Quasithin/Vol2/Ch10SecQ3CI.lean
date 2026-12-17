@@ -47,26 +47,6 @@ theorem exists_borel_of_e22Cases {H T X K : Subgroup G} (hn1 : 1 < E1.nParam H)
     · exact absurd hn1 (by rw [hnH]; exact lt_irrefl 1)
     · exact absurd hn1 (by rw [hnH]; exact lt_irrefl 1)
 
-omit [Finite G] in
-theorem isSylowTwoOf_top_subgroupOf {K S : Subgroup G} (hS : IsSylowTwoOf S K) :
-    IsSylowTwoOf (S.subgroupOf K) (⊤ : Subgroup K) := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-  exact hS.2.2
-
-omit [Finite G] in
-theorem coe_mem_normalizer {K S : Subgroup G} (hSK : S ≤ K) {d : ↥K}
-    (hd : d ∈ Subgroup.normalizer ((S.subgroupOf K : Subgroup K) : Set K)) :
-    (d : G) ∈ Subgroup.normalizer (S : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
-  · have h := (Subgroup.mem_normalizer_iff.mp hd ⟨w, hSK hw⟩).mp hw
-    exact h
-  · have hwK : w ∈ K := by
-      have h1 : (d : G) * w * (d : G)⁻¹ ∈ K := hSK hw
-      have h2 := K.mul_mem (K.mul_mem (K.inv_mem d.2) h1) d.2
-      simpa [mul_assoc] using h2
-    exact (Subgroup.mem_normalizer_iff.mp hd ⟨w, hwK⟩).mpr hw
-
 end C11AmS
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.H13 C11AmS
@@ -93,7 +73,7 @@ theorem fact10_2_3Cartan_of (hE22 : E2.E22Statement) (hDHB : Ch11.SecB.DerivedHa
   obtain ⟨d, hdN, hdo⟩ := hBC _ n hn2 htype _ (isSylowTwoOf_top_subgroupOf hS)
   have hdM : (d : E2.StarQuot X H) ∈ E2.star X H (X ⊓ K) := by
     rw [hBor]
-    exact ⟨d.2, coe_mem_normalizer hS.1 hdN⟩
+    exact ⟨d.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hdN⟩
   obtain ⟨⟨x, hxH⟩, hx, hxe⟩ := hdM
   have hxXK : x ∈ X ⊓ K := hx
   have hdvd : 2 ^ n - 1 ∣ orderOf x := by

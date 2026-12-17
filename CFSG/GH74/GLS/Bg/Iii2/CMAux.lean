@@ -92,7 +92,7 @@ theorem odd_card_bar_pPrimeCoreOf (u : G) (K : Subgroup G) :
   have h2 : Nat.card ((pPrimeCoreOf 2 K).subgroupOf (centralizer ({u} : Set G))) ∣
       Nat.card (pPrimeCoreOf 2 K) :=
     Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.subtype_injective _)
-  exact (card_pPrimeCoreOf_odd K).of_dvd_nat (h1.trans h2)
+  exact (Stage2.Signalizer.L52Two.odd_card_O K).of_dvd_nat (h1.trans h2)
 
 theorem lam_le_of_bar_le {x u : G} {K J Λ : Subgroup G} (hΛ : IsLam x u K Λ)
     (hJ : IsPCompIn 2 (centralizer ({u} : Set G)) J) (hle : bar u Λ ≤ bar u J) : Λ ≤ J := by

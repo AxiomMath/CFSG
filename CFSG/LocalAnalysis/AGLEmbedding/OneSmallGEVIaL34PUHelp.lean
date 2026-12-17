@@ -9,6 +9,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -28,7 +29,7 @@ theorem isComponentOf_map_top_of_surj (f : X →* Y) (hf : Function.Surjective f
     {L : Subgroup X} (hL : IsComponentOf L ⊤) (hLf : ¬ L ≤ f.ker) :
     IsComponentOf (L.map f) ⊤ := by
   refine ⟨le_top, ?_, ?_⟩
-  · have h := CFSG.RankThreeCoreUniqueness.Helpers.cfsg_isSubnormal_map f hL.2.1
+  · have h := IsSubnormal.map f hL.2.1
     rwa [Subgroup.map_top_of_surjective f hf] at h
   · have h := CFSG.LocalCores.isQuasisimple_map (isQuasisimple_localCores_of_open hL.2.2) f
       hLf
@@ -70,7 +71,7 @@ theorem not_nonempty_quotient_pCore_equiv {J B : Type*} [Group J] [Group B] {V :
     (hVn : V.Normal) (hV : IsPGroup 2 V) (hV1 : V ≠ ⊥) :
     ¬ Nonempty (J ⧸ CFSG.pCore 2 J ≃* B) := by
   rintro ⟨e⟩
-  exact pCore_two_ne_bot_of_mulEquiv e hVn hV hV1 (pCore_quotient_pCore_eq_bot' 2)
+  exact pCore_two_ne_bot_of_mulEquiv e hVn hV hV1 (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
 
 theorem exists_normal_two_perm_four :
     ∃ V : Subgroup (Equiv.Perm (Fin 4)), V.Normal ∧ IsPGroup 2 V ∧ V ≠ ⊥ := by

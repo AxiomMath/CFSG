@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBNormalForm
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_conjAut_eq_mulAut_conj (hn : 3 ≤ n) (A : GL (Fin n) K)
   have hdet : (B : Matrix (Fin n) (Fin n) K).det = 1 := by
     have h1 : (B : Matrix (Fin n) (Fin n) K).det * (B : Matrix (Fin n) (Fin n) K).det = 1 := by
       rw [← Matrix.det_mul, ← Units.val_mul, hB2, Units.val_one, Matrix.det_one]
-    exact eq_one_of_mul_self_eq_one_charTwo h1
+    exact eq_one_of_mul_self_charTwo h1
   set B' : SpecialLinearGroup (Fin n) K := ⟨B, hdet⟩ with hB'
   have hBB' : SpecialLinearGroup.toGL B' = B := Units.ext rfl
   have hcB : conjAut n K A = conjAut n K (SpecialLinearGroup.toGL B') := by

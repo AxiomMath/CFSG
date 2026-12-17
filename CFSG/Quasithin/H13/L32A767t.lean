@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32A767s
 public import CFSG.Quasithin.H13.L32A767r
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,28 +14,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {E : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (E : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (E : Set G) : Set G) := by
-  have key : ∀ x ∈ Subgroup.normalizer (E : Set G), ∀ c ∈ Subgroup.centralizer (E : Set G),
-      x * c * x⁻¹ ∈ Subgroup.centralizer (E : Set G) := by
-    intro x hx c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro e he
-    have he' : x⁻¹ * e * x ∈ E := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hx) e).mp he
-      simpa using this
-    have := hc _ he'
-    calc e * (x * c * x⁻¹) = x * ((x⁻¹ * e * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * e * x)) * x⁻¹ := by rw [this]
-      _ = x * c * x⁻¹ * e := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using this
 
 theorem exists_lift_three_comm {E X : Subgroup G} (hU : IsElemAbelian 2 E)
     (hXE : X ≤ Subgroup.normalizer (E : Set G))
@@ -43,7 +25,7 @@ theorem exists_lift_three_comm {E X : Subgroup G} (hU : IsElemAbelian 2 E)
   obtain ⟨g, hgX, hgc⟩ := (mem_autI hU).1 hc
   set N := X ⊓ Subgroup.centralizer (E : Set G) with hN
   have hA : IsPGroup 3 ↥(Subgroup.zpowers x₀) := fun y =>
-    ⟨1, Subtype.ext (by simpa using (isElemAbelian_zpowers_of_pow hx₀3).2 y y.2)⟩
+    ⟨1, Subtype.ext (by simpa using (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hx₀3).2 y y.2)⟩
   have hN3 : ¬ 3 ∣ Nat.card N := by
     obtain ⟨m, hm⟩ := h2.exists_card_eq
     rw [hm]
@@ -51,8 +33,8 @@ theorem exists_lift_three_comm {E X : Subgroup G} (hU : IsElemAbelian 2 E)
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
   have hAN : Subgroup.zpowers x₀ ≤ Subgroup.normalizer (N : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx₀)
-      (mem_normalizer_centralizer (hXE hx₀)))
+    Subgroup.zpowers_le.mpr (mem_normalizer_inf_of (Subgroup.le_normalizer hx₀)
+      (mem_normalizer_centralizer_of_mem_normalizer (hXE hx₀)))
   have hb : ∀ a ∈ Subgroup.zpowers x₀, (g : G)⁻¹ * (a * g * a⁻¹) ∈ N := by
     intro a ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha

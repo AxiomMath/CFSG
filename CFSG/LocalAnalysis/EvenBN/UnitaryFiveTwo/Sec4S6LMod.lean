@@ -74,11 +74,11 @@ theorem K₂sub_eq_sup_conj : K₂sub = X₂sub ⊔ X₂sub.map (MulAut.conj vSU
       · show levSLHom (CFSG.LocalAnalysis.ComponentInitial.sl2Upper F4 c) ∈
           X₂sub ⊔ X₂sub.map (MulAut.conj vSU).toMonoidHom
         rw [levSLHom_sl2Upper]
-        exact mem_sup_left (x₂SU_mem _)
+        exact Subgroup.mem_sup_left (x₂SU_mem _)
       · show levSLHom (CFSG.LocalAnalysis.ComponentInitial.sl2Lower F4 c) ∈
           X₂sub ⊔ X₂sub.map (MulAut.conj vSU).toMonoidHom
         rw [levSLHom_sl2Lower]
-        refine mem_sup_right ⟨x₂SU (bar c), x₂SU_mem _, ?_⟩
+        refine Subgroup.mem_sup_right ⟨x₂SU (bar c), x₂SU_mem _, ?_⟩
         show vSU * x₂SU (bar c) * vSU⁻¹ = vSU * x₂SU (bar c) * vSU
         rw [vSU_inv]
     exact hgen (Subgroup.mem_top V)

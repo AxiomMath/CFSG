@@ -17,3 +17,16 @@ theorem g2_simpleRow_1 : simpleRow .G2 ⟨1, by decide⟩ = true := by
   exact Certificates.certificate74.2
 
 end CFSG.LieType.Chevalley.RootOps
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley.RootOps
+
+public theorem simpleRow_G2
+    (j : Fin Tag.G2.rank) : simpleRow .G2 j = true := by
+  fin_cases j
+  exacts [g2_simpleRow_0, g2_simpleRow_1]
+
+end CFSG.LieType.Chevalley

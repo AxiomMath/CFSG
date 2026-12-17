@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8OmCoreAbs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
 
 public section
 
@@ -23,32 +25,6 @@ local notation "Ω[" Q "]" =>
       ∃ c ∈ E, c ≠ 1 ∧ ∃ L : Subgroup T, L ≤ Subgroup.centralizer ({c} : Set T) ∧
         CFSG.Open.IsSubnormal L (Subgroup.centralizer ({c} : Set T)) ∧
         CFSG.Open.IsQuasisimple ↥L ∧ 3 ∣ Nat.card (↥L ⧸ Subgroup.center ↥L)
-
-theorem centralizer_singleton_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (e : G →* H) =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hz
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    rw [hw]
-    have := hz x (Set.mem_singleton _)
-    show e x * e z = e z * e x
-    rw [← map_mul, ← map_mul, this]
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    rw [hw]
-    have h1 := hy (e x) (Set.mem_singleton _)
-    apply e.injective
-    simp only [map_mul]
-    simpa using h1
 
 theorem omCoreSingle_of_mulEquiv {T T' : Type} [Group T] [Finite T] [Group T'] [Finite T']
     (e : T ≃* T') (h : OmCoreSingle T') : OmCoreSingle T := by
@@ -75,14 +51,14 @@ theorem omCoreSingle_of_mulEquiv {T T' : Type} [Group T] [Finite T] [Group T'] [
     have h1 := hL'c hy
     have h2 : e.symm y ∈ (Subgroup.centralizer ({c'} : Set T')).map (e.symm : T' →* T) :=
       Subgroup.mem_map_of_mem _ h1
-    rw [centralizer_singleton_map_mulEquiv e.symm c', hxeq] at h2
+    rw [inv_map_centralizer e.symm c', hxeq] at h2
     exact h2
   · have := CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map e.symm hL'sub
-    rw [centralizer_singleton_map_mulEquiv e.symm c', hxeq] at this
+    rw [inv_map_centralizer e.symm c', hxeq] at this
     exact this
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MulEquiv.subgroupMap e.symm L') hL'q
-  · rw [← om_card_quotient_center_mulEquiv e.symm L']
+  · rw [← card_quotient_center_mulEquiv e.symm L']
     exact hL'dvd
 
 section Derived
@@ -110,9 +86,9 @@ theorem omCoreSingle_derived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
         rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hE'Ω]
         exact hE'el)
     have h1 := hmax _ hE''el
-    obtain ⟨k, hk⟩ := om_exists_card_eq_pow hp hE''el
-    obtain ⟨k', hk'⟩ := om_exists_card_eq_pow hp hE
-    rw [om_pRank_eq_of_card hp hE''el hk, om_pRank_eq_of_card hp hE hk'] at h1
+    obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE''el
+    obtain ⟨k', hk'⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
+    rw [HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hE''el hk, HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hE hk'] at h1
     have : Nat.card E' = Nat.card (E'.subgroupOf (Ω[Q])) :=
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE'Ω).toEquiv).symm
     rw [this, hcardÊ, hk, hk']
@@ -155,7 +131,7 @@ theorem omCoreSingle_derived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
         exact h
     rw [hcent]
     exact omIsSubnormal_subgroupOf_of_conj inf_le_left hL1 hL2
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLΩ).symm hL3
   · have e := Subgroup.subgroupOfEquivOfLe hLΩ
     rw [Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv]

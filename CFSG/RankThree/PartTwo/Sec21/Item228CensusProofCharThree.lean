@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 import CFSG.Models.PGLSimple
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -64,19 +66,13 @@ theorem cyc5Rem_ne_zero_of_ringEquiv {K L : Type*} [Field K] [Field L] (e : K �
   intro a b hab
   apply h (e.symm a) (e.symm b)
   have h1 := cyc5Rem_map e.symm.toRingHom a b
-  simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h1
+  simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at h1
   rw [h1, hab]
   simp
 
 theorem five_ne_zero_of_charThree {K : Type*} [Field K] [CharP K 3] : (5 : K) ≠ 0 := by
   intro h
   have h' : ((5 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K 3] at h'
-  norm_num at h'
-
-theorem two_ne_zero_of_charThree {K : Type*} [Field K] [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
   rw [CharP.cast_eq_zero_iff K 3] at h'
   norm_num at h'
 
@@ -150,7 +146,7 @@ theorem orderOf_ne_fifteen_projSL_three_nine (s : projSL 3 (GaloisField 3 2)) :
       have h1 := congrArg Matrix.GeneralLinearGroup.det hl
       rw [Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin, map_pow, hdet, one_pow] at h1
       exact h1
-    have hl1 : l = 1 := Units.ext (eq_one_of_pow_three_eq_one (by
+    have hl1 : l = 1 := Units.ext (cube_eq_one_imp_eq_one_charThree (by
       rw [← Units.val_pow_eq_pow_val, hl3, Units.val_one]))
     rw [← hl, hl1, map_one]
   have hcent : ∀ k : ℕ, A ^ k = 1 → s ^ k = 1 := fun k h =>
@@ -200,7 +196,7 @@ theorem eq_zero_of_commute_involution_two {K : Type*} [Field K] [CharP K 3]
     {s N : Matrix (Fin 2) (Fin 2) K} (hs : s * s = 1) (hs1 : s ≠ 1) (hsn : s ≠ -1)
     (hNs : N * s = s * N) (hN3 : N ^ 3 = 0) : N = 0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_three
   obtain ⟨α, l, hNeq⟩ : ∃ α l : K, N = α • (1 : Matrix (Fin 2) (Fin 2) K) + l • s := by
     obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d : K, s = !![a, b; c, d] := ⟨_, _, _, _, s.eta_fin_two⟩
     obtain ⟨w, x, y, z, rfl⟩ : ∃ w x y z : K, N = !![w, x; y, z] := ⟨_, _, _, _, N.eta_fin_two⟩
@@ -321,7 +317,7 @@ theorem eq_one_of_commute_fourGroup {K : Type*} [Field K] [CharP K 3] {a b u : G
     (hdb : (b : Matrix (Fin 3) (Fin 3) K).det = 1) (hdu : (u : Matrix (Fin 3) (Fin 3) K).det = 1)
     (hua : u * a = a * u) (hub : u * b = b * u) (hu3 : u ^ 3 = 1) : u = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_three
   set X : Subgroup (GL (Fin 3) K) := Subgroup.closure {a, b, u} with hXdef
   have haX : a ∈ X := Subgroup.subset_closure (by simp)
   have hbX : b ∈ X := Subgroup.subset_closure (by simp)
@@ -393,7 +389,7 @@ theorem eq_one_of_mk_eq_one {K : Type*} [Field K] [CharP K 3] {A : GL (Fin 3) K}
     rw [Fintype.card_fin] at h1
     rw [← h1]
     exact Units.ext (by rw [Matrix.GeneralLinearGroup.val_det_apply, hdet, Units.val_one])
-  have hl1 : l = 1 := Units.ext (eq_one_of_pow_three_eq_one (by
+  have hl1 : l = 1 := Units.ext (cube_eq_one_imp_eq_one_charThree (by
     rw [← Units.val_pow_eq_pow_val, hl3, Units.val_one]))
   rw [hl1, map_one]
 
@@ -430,7 +426,7 @@ theorem noL2Normal228_projSU_three_three_two : NoL2Normal228 (projSU 3 3 2) := b
   have : IsSimpleGroup (projSU 3 3 2) :=
     Sec19.Step1914TriProof.isSimpleGroup_projSU_three_of_ne_two 3 2 (by norm_num) (by norm_num)
   have hZ : Subgroup.center (projSU 3 3 2) = ⊥ :=
-    Item223CensusProof.center_eq_bot_of_isSimpleGroup not_prime_card_projSU_three_three_two
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card not_prime_card_projSU_three_three_two
   rw [hZ, Subgroup.mem_bot] at hyZ hy3
   have : Finite (projSU 3 3 2) := finite_projSU_three_three_two
   have hm2 : 2 ≤ m := by
@@ -514,7 +510,7 @@ theorem noL2Normal228_of_mulEquiv {Y S : Type} [Group Y] [Group S] (e : Y ≃* S
 
 theorem noL2Normal228_of_no15 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hnp : ¬ (Nat.card S).Prime) (h15 : ∀ g : S, orderOf g ≠ 15) : NoL2Normal228 S := by
-  have hZ := Item223CensusProof.center_eq_bot_of_isSimpleGroup hnp
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   refine Item22Res4Proof.noL2Normal228_of_hom (MonoidHom.id S)
     (by rw [MonoidHom.ker_id, hZ]) ?_
     fun x hx => Item22Res4Proof.not_five_dvd_centralizer_of_no15 h15 hx

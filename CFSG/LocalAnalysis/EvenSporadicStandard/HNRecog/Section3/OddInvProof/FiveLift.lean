@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvPro
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.A5OddGbar
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.FiberCount
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Gz9.Shape240
 
 public section
 
@@ -24,12 +25,12 @@ theorem oddInv_five_lift_bar {G : Type} [Group G] [Finite G] {a z x : G} (h : Is
     have := pow_orderOf_eq_one a
     rwa [h.orderOf_a] at this
   have hx2 : x ^ 2 = 1 := oddInv_sq_eq_one h hx
-  have hA2 : (barOf z ⟨a, haz⟩) ^ 2 = 1 := oddInv_barOf_sq_eq_one haz ha2
-  have hxB2 : (barOf z ⟨x, hxz⟩) ^ 2 = 1 := oddInv_barOf_sq_eq_one hxz hx2
+  have hA2 : (barOf z ⟨a, haz⟩) ^ 2 = 1 := Section4.barOf_sq_eq_one haz ha2
+  have hxB2 : (barOf z ⟨x, hxz⟩) ^ 2 = 1 := Section4.barOf_sq_eq_one hxz hx2
   have hA_out : barOf z ⟨a, haz⟩ ∉ _root_.commutator (Gbar z) :=
-    oddInv_barOf_not_mem_commutator h hOrb hNo haz haQ (IsConj.refl a)
+    gamma_barOf_not_mem_commutator h hOrb hNo haz haQ (IsConj.refl a)
   have hxB_out : barOf z ⟨x, hxz⟩ ∉ _root_.commutator (Gbar z) :=
-    oddInv_barOf_not_mem_commutator h hOrb hNo hxz hxQ hx
+    gamma_barOf_not_mem_commutator h hOrb hNo hxz hxQ hx
   obtain ⟨wB, hwB2, hwBout, hwBcomm⟩ :=
     oddInv_gbar_exists_outer e hA_out hxB_out hA2 hxB2
   obtain ⟨b, _hb_mem, hb⟩ :=
@@ -82,7 +83,7 @@ theorem oddInv_five_lift {G : Type} [Group G] [Finite G] {a z x : G} (h : IsF5Ty
     obtain ⟨e⟩ := nonempty_mulEquiv_Gbar h
     have hcbar2 : (c : ↥(Gx z) ⧸ Q) ^ 2 = 1 := by
       change (barOf z ⟨t₀, ht₀⟩) ^ 2 = 1
-      exact oddInv_barOf_sq_eq_one ht₀ ht₀sq
+      exact Section4.barOf_sq_eq_one ht₀ ht₀sq
     have hcbar1 : (c : ↥(Gx z) ⧸ Q) ≠ 1 := by
       intro h1
       apply ht₀out

@@ -31,7 +31,7 @@ theorem IsSaturated101.conj_eq_of_mem_normalizer (hc : Ctx M Q Z B) {X : Subgrou
   have hgC : conjSubgroup g C ≤ X ⊓ conjSubgroup g X := by
     refine le_inf ?_ (Subgroup.map_mono hCX)
     calc conjSubgroup g C ≤ conjSubgroup g (C ⊔ Z) := Subgroup.map_mono le_sup_left
-      _ = C ⊔ Z := conjSubgroup_eq_self_iff.mpr hgN
+      _ = C ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgN
       _ ≤ X := sup_le hCX hX.Z_le
   rcases IsSaturated101.inf_eq hc hX hsat hg with h | h
   · exact absurd (hgC.trans h.le) ((hC.conj hg).not_le_Z hc)
@@ -45,7 +45,7 @@ theorem IsSaturated101.mem_normalizer_of_mem_normalizer_LB {hc : Ctx M Q Z B} {n
   have hcC : Ctx M Q Z C := hC.ctx hc
   have HC : Sec10Hyp hcC n := hC.sec10 H
   have hgCZ := (hcC.mem_normalizer_LB_iff' HC.width HC.n_gt HC.noA2 hg).mp hgN
-  exact conjSubgroup_eq_self_iff.mp
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     (IsSaturated101.conj_eq_of_mem_normalizer hc hX hsat hC hCX hg hgCZ)
 
 theorem IsRootB.conj_inf_QB_of_mem_normalizer {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n)
@@ -57,7 +57,7 @@ theorem IsRootB.conj_inf_QB_of_mem_normalizer {hc : Ctx M Q Z B} {n : ℕ} (H : 
   have hgCZ := (hcC.mem_normalizer_LB_iff' HC.width HC.n_gt HC.noA2 hg).mp hgN
   have hle : conjSubgroup g C ≤ Z ⊔ C := by
     calc conjSubgroup g C ≤ conjSubgroup g (C ⊔ Z) := Subgroup.map_mono le_sup_left
-      _ = C ⊔ Z := conjSubgroup_eq_self_iff.mpr hgCZ
+      _ = C ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgCZ
       _ = Z ⊔ C := sup_comm _ _
   obtain ⟨p, hpQ, hp⟩ := hcC.exists_conj_of_le_ZB ((hC.conj hg).ctx hc) hle
   rw [conjSubgroup_inf, hcC.conj_Q_eq hg, ← QB_conj, ← hp, hcC.conj_inf_QB_of_mem_Q hpQ]

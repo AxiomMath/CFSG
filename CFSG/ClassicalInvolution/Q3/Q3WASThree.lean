@@ -47,10 +47,10 @@ theorem ShapeADict.kerInvolutionFree_three3 (hΩ : InClass3 Ω) (hex : ExactMemb
   have hy : w ∈ locLayer Ω z := le_centralizingLayer hL hw.mem
   have hy' : w' ∈ locLayer Ω z := le_centralizingLayer hL' hw'.mem
   have hinv : d.ψ (zElt (GaloisField 3 1) T0) = locElt Ω z w hy :=
-    psi_root_inv (by omega) odd_gf3 d (isLongRootSL2_Lc h2 hn T0) (by simpa using hLR)
+    psi_root_inv (by omega) Quasithin.Ch3E213M.OLB.odd_card_gf3 d (isLongRootSL2_Lc h2 hn T0) (by simpa using hLR)
       (le_centralizingLayer hL) hw.mem hw.orderOf_eq_two
   have hinv' : d.ψ (zElt (GaloisField 3 1) T2) = locElt Ω z w' hy' :=
-    psi_root_inv (by omega) odd_gf3 d (isLongRootSL2_Lc h2 hn T2) (by simpa using hLR')
+    psi_root_inv (by omega) Quasithin.Ch3E213M.OLB.odd_card_gf3 d (isLongRootSL2_Lc h2 hn T2) (by simpa using hLR')
       (le_centralizingLayer hL') hw'.mem hw'.orderOf_eq_two
   have hwe : locElt Ω z w hy = locElt Ω z w' hy' := hinv.symm.trans (hψ.trans hinv')
   have hww : w = w' := congrArg Subtype.val
@@ -64,7 +64,7 @@ theorem ShapeADict.kerInvolutionFree_three3 (hΩ : InClass3 Ω) (hex : ExactMemb
     have e : g⁻¹ * w' * g⁻¹⁻¹ = z := by rw [inv_inv, ← hww, hwg]; group
     exact e ▸ hw'.conj g⁻¹
   have hNz : conjSub g⁻¹ L' ∈ centralizingMembers Ω {z} :=
-    ⟨hNΩ, isSubnormal_le hNcl.subnormal⟩
+    ⟨hNΩ, Open.IsSubnormal.le hNcl.subnormal⟩
   have hNK : conjSub g⁻¹ L' = K :=
     eq_of_locImg_le_Q₀3 (by omega) hΩ hex hK hz hP1 hO3 d hNz
       (locImg_self_le_Q₀3 (by omega) hNΩ hNcl d)
@@ -73,7 +73,7 @@ theorem ShapeADict.kerInvolutionFree_three3 (hΩ : InClass3 Ω) (hex : ExactMemb
   have hc : Commutes L L' := by
     refine commutes_of_commutes_locImg3 hΩ hex hP1 hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes d.ψ
+    exact RouteD.commutes_map_hom d.ψ
       (commutes_Lc_of_disjoint h2 (nodePair_disjoint (by omega) (by omega) (by omega)))
   rw [hL'L] at hc
   exact not_commutes_self3 hw hc
@@ -163,7 +163,7 @@ theorem ACtx3.exists_middle_three {ι : Type} (c : ACtx3 3 Ω K z) (nd : Nodes3 
   have attach := fun (N : Subgroup G) (hN : N ∈ Ω) (hNK : Commutes N K) =>
     c.commutes_partner_iff hMFZ D hsingle hβ hwβ hnK hN hNK
   have hmemΩz : ∀ L ∈ centralizingMembers Ω {z}, conjSub t L ∈ centralizingMembers Ω {z} :=
-    fun L hL => conjSub_mem_centralizingMembers3 hconj htz hL
+    fun L hL => TypeEPattern.conjSub_mem_centralizingMembers hconj htz hL
   set σ := locAut hconj htz with hσdef
   have hσ2 : ∀ y, σ (σ y) = y := locAut_locAut hconj htz htt
   set ψ := c.d.ψ with hψ
@@ -171,7 +171,7 @@ theorem ACtx3.exists_middle_three {ι : Type} (c : ACtx3 3 Ω K z) (nd : Nodes3 
     have := c.hz.conj t
     rwa [htz] at this
   have hmem : conjSub t K ∈ centralizingMembers Ω {z} :=
-    ⟨hconj t K c.hK, isSubnormal_le hcK.subnormal⟩
+    ⟨hconj t K c.hK, Open.IsSubnormal.le hcK.subnormal⟩
   have hKt : conjSub t K = K :=
     eq_of_locImg_le_Q₀3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hmem
       (locImg_self_le_Q₀3 c.hm (hconj t K c.hK) hcK c.d)
@@ -226,9 +226,9 @@ theorem ACtx3.exists_middle_three {ι : Type} (c : ACtx3 3 Ω K z) (nd : Nodes3 
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (Gaps.commutes_symm
+    exact hfirst (Commutes.symm
       ((attach (nd.j 0) (nd.mem 0 (by omega)).1
-        (Gaps.commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+        (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   obtain ⟨g, hg0, hg2, hgσ⟩ := partner_chart_three_amb3 card_gf3 hcl ψ c.d.ker_le σ hσ2 hstab hfix
     hmove
   set α : SL(3 + 1, GaloisField 3 1) ≃* SL(3 + 1, GaloisField 3 1) :=
@@ -267,7 +267,7 @@ theorem ACtx3.exists_middle_three {ι : Type} (c : ACtx3 3 Ω K z) (nd : Nodes3 
   have hNK' : Commutes N K :=
     (commutes_K_of_ne3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hN hNK).symm
   have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htz hN).mpr hfixN
-  have hcβ : Commutes β N := Gaps.commutes_symm ((attach N hN.1 hNK').mpr hle)
+  have hcβ : Commutes β N := Commutes.symm ((attach N hN.1 hNK').mpr hle)
   have hcomm : ∀ T T' : Pair (3 + 1), Commute (α (zElt (GaloisField 3 1) T))
       (α (zElt (GaloisField 3 1) T')) := fun T T' => by
     show α _ * α _ = α _ * α _

@@ -32,9 +32,6 @@ theorem e8Ten_opp_case1 (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2)
   exact E8TenAux.case1_main D hK hHG (twBasic TwClass.e8Ten K h2 D) hXH hvQ hvB hvM hY1
 
 
-theorem e8TenTwo_check : E8TenTwo.e8TenTwoCheck () = true :=
-  Certificates.certificate81002
-
 theorem e8Ten_opp_case2 (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2)
     (D : LangLevi TwClass.e8Ten.tag K TwClass.e8Ten.w) (H : Subgroup (ModGL Tag.E8 K))
     (_hHG : H ≤ adjointGroup Tag.E8 K) (hXH : TwClass.e8Ten.X₁ D ⊔ TwClass.e8Ten.X₂ D ≤ H)
@@ -48,7 +45,7 @@ theorem e8Ten_opp_case2 (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2)
   have h2 : TwClass.e8Ten.minQ ≤ Nat.card K := by
     have : TwClass.e8Ten.minQ = 2 := rfl
     omega
-  exact E8TenAux.case2_main D e8TenTwo_check hK (twBasic TwClass.e8Ten K h2 D) hXH hvQ hvB hvM hne
+  exact E8TenAux.case2_main D Certificates.certificate81002 hK (twBasic TwClass.e8Ten K h2 D) hXH hvQ hvB hvM hne
 
 theorem e8Ten_opposite_two (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2)
     (D : LangLevi TwClass.e8Ten.tag K TwClass.e8Ten.w) (H : Subgroup (ModGL Tag.E8 K))

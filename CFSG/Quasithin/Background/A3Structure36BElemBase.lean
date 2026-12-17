@@ -34,14 +34,4 @@ theorem exists_involution (h : A36BHyp X) {K : Subgroup X} (hK : KernelSetup X K
     rw [Subgroup.orderOf_coe, ht] at hdvd
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hdvd)
 
-theorem IsElemAbelianOfRank.comm_pow {q n : ℕ} {P : Type*} [Group P]
-    (h : IsElemAbelianOfRank q n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ q = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 end CFSG.Quasithin.A36B

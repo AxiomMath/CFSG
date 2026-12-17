@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.SectionRank
 
 open Subgroup CFSG.LocalCores
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mem_center {X : Type*} [Group X] (a b : X) {z w : X}
-    (hz : z ∈ center X) (hw : w ∈ center X) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    Commute.commutator_eq (mem_center_iff.mp hz (b * w)).symm, mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_right_eq_mul_conj, Commute.commutator_eq (mem_center_iff.mp hw a),
-    mul_one, mul_inv_cancel_right]
 
 theorem perfect_central_supplement {X : Type*} [Group X] (hX : Group.IsPerfect X) :
     (∀ Y : Subgroup X, Y ⊔ center X = ⊤ → Y = ⊤) ∧ center X ≤ frattini X := by
@@ -30,7 +24,7 @@ theorem perfect_central_supplement {X : Type*} [Group X] (hX : Group.IsPerfect X
     intro g _ h _
     obtain ⟨y₁, hy₁, z₁, hz₁, rfl⟩ := hmem g
     obtain ⟨y₂, hy₂, z₂, hz₂, rfl⟩ := hmem h
-    rw [commutatorElement_mul_mem_center y₁ y₂ hz₁ hz₂]
+    rw [comm_mul_central y₁ y₂ hz₁ hz₂]
     exact commutator_le_self Y (commutator_mem_commutator hy₁ hy₂)
   refine ⟨h1, ?_⟩
   refine le_iInf₂ fun M (hM : IsCoatom M) => ?_
@@ -161,3 +155,92 @@ theorem minimal_semisimple_cover {X S : Type*} [Group X] [Group S] [Finite X]
   rw [← map_center_eq e.symm, hZ, Subgroup.map_bot]
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem up7a8_eq_top_of_sup_center {T : Type} [Group T] (hT : commutator T = ⊤)
+    {H : Subgroup T} (hH : H ⊔ Subgroup.center T = ⊤) : H = ⊤ := by
+  have hsup : ∀ x : T, ∃ h ∈ H, ∃ z ∈ Subgroup.center T, h * z = x := fun x => by
+    have hx : x ∈ H ⊔ Subgroup.center T := hH ▸ Subgroup.mem_top x
+    exact Subgroup.mem_sup_of_normal_right.1 hx
+  refine eq_top_iff.2 ?_
+  rw [← hT]
+  refine Subgroup.commutator_le.2 fun x _ y _ => ?_
+  obtain ⟨h1, hh1, z1, hz1, rfl⟩ := hsup x
+  obtain ⟨h2, hh2, z2, hz2, rfl⟩ := hsup y
+  rw [sd_commutator_mul_central hz1 hz2, commutatorElement_def]
+  exact H.mul_mem (H.mul_mem (H.mul_mem hh1 hh2) (H.inv_mem hh1)) (H.inv_mem hh2)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.RankThree.PartOne.SEITZ2
+open Subgroup
+open CFSG
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem center_eq_bot_of_solvableRadical {N : Type} [Group N] (h : solvableRadical N = ⊥) :
+    Subgroup.center N = ⊥ :=
+  le_bot_iff.1 (h ▸ le_sSup ⟨inferInstance, inferInstance⟩)
+
+end CFSG.RankThree.PartOne.SEITZ2
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LieType.Multipliers.L34Upper
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} {E : Type*} {S : Type*} [Group G] [Group E] [Group S]
+
+public theorem surjective_of_comp [Group.IsPerfect E] (q : E →* S) (hker : q.ker ≤ center E)
+    (φ : G →* E) (hφ : Function.Surjective (q.comp φ)) : Function.Surjective φ := by
+  have hc : ∀ y, ∃ c, (φ c)⁻¹ * y ∈ center E := fun y => by
+    obtain ⟨c, hc⟩ := hφ (q y)
+    refine ⟨c, hker ?_⟩
+    rw [MonoidHom.mem_ker, map_mul, map_inv, ← MonoidHom.comp_apply, hc, inv_mul_cancel]
+  have hle : commutator E ≤ φ.range := by
+    rw [_root_.commutator_def, Subgroup.commutator_le]
+    intro a _ b _
+    obtain ⟨c, hca⟩ := hc a
+    obtain ⟨d, hdb⟩ := hc b
+    have h : ⁅a, b⁆ = φ ⁅c, d⁆ := by
+      rw [map_commutatorElement]
+      calc ⁅a, b⁆ = ⁅φ c * ((φ c)⁻¹ * a), φ d * ((φ d)⁻¹ * b)⁆ := by
+            rw [mul_inv_cancel_left, mul_inv_cancel_left]
+        _ = ⁅φ c, φ d⁆ := comm_mul_central _ _ hca hdb
+    rw [h]
+    exact ⟨_, rfl⟩
+  exact fun y => MonoidHom.mem_range.mp (hle Group.IsPerfect.mem_commutator)
+
+end CFSG.LieType.Multipliers.L34Upper
+
+namespace CFSG.GH74.GLS.Th2.Obs
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X]
+
+public theorem inf_components_eq_bot_of_ne [Finite X] {J K : Subgroup X}
+    (hJ : IsComponent J) (hK : IsComponent K) (hne : J ≠ K)
+    (hZJ : Subgroup.center J = ⊥) : J ⊓ K = ⊥ := by
+  have hcomm : ⁅J, K⁆ = ⊥ :=
+    (CFSG.LocalCores.distinct_components_commute hJ hK).resolve_left hne
+  have hKcent : K ≤ Subgroup.centralizer (J : Set X) :=
+    Subgroup.commutator_eq_bot_iff_le_centralizer.mp (by rwa [Subgroup.commutator_comm] at hcomm)
+  refine eq_bot_iff.2 fun x hx => ?_
+  obtain ⟨hxJ, hxK⟩ := Subgroup.mem_inf.mp hx
+  have hxcent : x ∈ Subgroup.centralizer (J : Set X) := hKcent hxK
+  have hxZ : (⟨x, hxJ⟩ : ↥J) ∈ Subgroup.center ↥J := by
+    rw [Subgroup.mem_center_iff]
+    intro y
+    apply Subtype.ext
+    change (y : X) * x = x * (y : X)
+    exact Subgroup.mem_centralizer_iff.mp hxcent (y : X) y.2
+  rw [hZJ, Subgroup.mem_bot] at hxZ
+  exact Subtype.ext_iff.mp hxZ
+
+end CFSG.GH74.GLS.Th2.Obs

@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorSuzukiFamilies
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_11_15
 public import Certificates.Certificate43
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -41,7 +41,7 @@ theorem whole_centralizer_conjugate_of_card_not_coprime
     (xi1115_centralizer_card_coprime_index_core B hB) p hpB Q
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G QB PA
   have hPne : (P : Subgroup A) ≠ ⊥ := P.ne_bot_of_dvd_card hpA
-  obtain ⟨x, hxP, hxbot⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hPne)
+  obtain ⟨x, hxP, hxbot⟩ := exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hPne)
   have hx1 : x ≠ 1 := by simpa only [Subgroup.mem_bot] using hxbot
   have hxG1 : (x : G) ≠ 1 := by intro h; exact hx1 (Subtype.ext h)
   have hxPA : (x : G) ∈ (PA : Subgroup G) := by

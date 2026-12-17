@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,17 +33,17 @@ theorem HasInvariantMaximalOvergroups.map {X X' : Type*} [Group X] [Group X'] {U
     intro Q hQ hn
     apply hQ
     have := hn.map e.symm.toMonoidHom e.symm.surjective
-    rwa [map_symm_map] at this
+    rwa [map_symm_map_mulEquiv] at this
   refine ⟨Q₁.map e.toMonoidHom, Q₂.map e.toMonoidHom, ?_, ?_, ?_, hnn _ hn₁, hnn _ hn₂, ?_⟩
   · intro hEq
     exact hne (Subgroup.map_injective (f := e.toMonoidHom) e.injective hEq)
   · intro M' hUM'
     have hA : (M'.map e.symm.toMonoidHom).map e.toMonoidHom = M' := by
-      have := map_symm_map e.symm M'
+      have := map_symm_map_mulEquiv e.symm M'
       simpa using this
     have hUM : U ≤ M'.map e.symm.toMonoidHom := by
       have := Subgroup.map_mono (f := e.symm.toMonoidHom) hUM'
-      rwa [map_symm_map] at this
+      rwa [map_symm_map_mulEquiv] at this
     conv_lhs => rw [← hA, ← Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
     rw [key, hmax _ hUM]
     constructor
@@ -48,8 +51,8 @@ theorem HasInvariantMaximalOvergroups.map {X X' : Type*} [Group X] [Group X'] {U
       · left; rw [← h, hA]
       · right; rw [← h, hA]
     · rintro (h | h)
-      · left; rw [h, map_symm_map]
-      · right; rw [h, map_symm_map]
+      · left; rw [h, map_symm_map_mulEquiv]
+      · right; rw [h, map_symm_map_mulEquiv]
   · rw [← Subgroup.map_sup, hgen, Subgroup.map_top_of_surjective _ e.surjective]
   · intro α' hα'
     set α : MulAut X := e.trans (α'.trans e.symm) with hα
@@ -79,7 +82,7 @@ theorem HasInvariantMaximalOvergroups.of_isSylow {X X' : Type*} [Group X] [Group
   have h1 := h₀.map (MulAut.conj k)
   rw [hconj] at h1
   have h2 := h1.map e.symm
-  rwa [map_symm_map] at h2
+  rwa [map_symm_map_mulEquiv] at h2
 
 theorem HasInvariantMaximalOvergroups.twoGenerating {X : Type} [Group X] [Finite X]
     {U : Subgroup X} (hZ : Subgroup.center X = ⊥) (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤)
@@ -164,38 +167,6 @@ open CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootSubgroup_le_posUnipotent_of_pos
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (hpos : 0 < height α) : rootSubgroup τ K α ≤ posUnipotent τ K :=
-  le_iSup₂_of_le α ⟨hα, hpos⟩ le_rfl
-
-theorem torusGroup_normalizes_rootSubgroup
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    torusGroup τ K ≤ Subgroup.normalizer (rootSubgroup τ K α : Set (ModGL τ K)) := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, s⟩, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
-  intro g
-  have h := map_conj_torusElt_rootSubgroup i s hα (R := K)
-  constructor
-  · intro hg
-    rw [← h]
-    exact ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← h] at hg
-    obtain ⟨g', hg', he⟩ := hg
-    have : g' = g := by
-      simpa [MulAut.conj_apply] using he
-    rwa [← this]
-
-theorem yUnit_eq_weylElt_mul
-    (i : Fin τ.rank) (c : K) :
-    yUnit τ K i c = weylElt τ K i 1 * xUnit τ K i (-c) * (weylElt τ K i 1)⁻¹ := by
-  refine Units.ext ?_
-  rw [coe_yUnit, Units.val_mul, Units.val_mul, coe_xUnit, weylElt_mul_xOp_mul_inv]
-  congr 1
-  simp
-
 theorem adjointGroup_le_of_weylElt_mem
     {M : Subgroup (ModGL τ K)} (hU : posUnipotent τ K ≤ M)
     (hn : ∀ i : Fin τ.rank, weylElt τ K i 1 ∈ M) : adjointGroup τ K ≤ M := by
@@ -203,10 +174,10 @@ theorem adjointGroup_le_of_weylElt_mem
   rintro g ⟨i, c, hg | hg⟩
   · have : g = xUnit τ K i c := Units.ext hg
     rw [this]
-    exact hU (xUnit_mem_posUnipotent i c)
+    exact hU (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c)
   · have : g = yUnit τ K i c := Units.ext hg
-    rw [this, yUnit_eq_weylElt_mul]
-    exact mul_mem (mul_mem (hn i) (hU (xUnit_mem_posUnipotent i (-c)))) (inv_mem (hn i))
+    rw [this, LieType.Chevalley.yUnit_eq_conj]
+    exact mul_mem (mul_mem (hn i) (hU (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i (-c)))) (inv_mem (hn i))
 
 theorem reduced_word_extraction_of_posUnipotent
     (M : Subgroup (ModGL τ K))
@@ -229,7 +200,7 @@ theorem reduced_word_extraction_of_posUnipotent
         (coxeterSystem τ).length ((coxeterSystem τ).wordProd ω) + 1 := by
       rw [hred.eq, hred'.eq, List.length_cons]
     have hdesc : (coxeterSystem τ).IsLeftDescent w i := by
-      rw [isLeftDescent_iff_length, hw', ← mul_assoc, simple_mul_simple_self, one_mul, ← hw', hlen]
+      rw [isLeftDescent_iff_length, hw', ← mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, one_mul, ← hw', hlen]
     have hneg := (smul_single_mem_negRoots_iff w⁻¹ i).2
       ((coxeterSystem τ).isRightDescent_inv_iff.2 hdesc)
     set α := -(w⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ)) with hα
@@ -245,7 +216,7 @@ theorem reduced_word_extraction_of_posUnipotent
       rw [← hwα, ← (canonical_weyl_root_transport τ K).2.1 w α hαr] at hy'
       obtain ⟨u, hu, hun⟩ := hy'
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hun
-      have hu' : u ∈ M := hU (rootSubgroup_le_posUnipotent_of_pos hαr hαp hu)
+      have hu' : u ∈ M := hU (Quasithin.SmithCurtis.Chev.rootSubgroup_le_posUnipotent' hαr hαp hu)
       have hyz : y = (h * canonicalRep (coxeterSystem τ) K w) * u *
           (h * canonicalRep (coxeterSystem τ) K w)⁻¹ := by
         have h1 : h * (canonicalRep (coxeterSystem τ) K w * u *
@@ -255,7 +226,7 @@ theorem reduced_word_extraction_of_posUnipotent
       rw [hyz]
       exact mul_mem (mul_mem hz hu') (inv_mem hz)
     have hX : rootSubgroup τ K (Pi.single i 1) ≤ M :=
-      le_trans (rootSubgroup_le_posUnipotent_of_pos (isRoot_single τ i)
+      le_trans (Quasithin.SmithCurtis.Chev.rootSubgroup_le_posUnipotent' (isRoot_single τ i)
         (by rw [height_single]; exact one_pos)) hU
     have hn : weylElt τ K i 1 ∈ M := by
       rw [weylElt_eq_xUnit_mul]
@@ -363,3 +334,15 @@ theorem unique_Chevalley_positive_Sylow
 end Chevalley
 
 end CFSG.QuasithinUnique.Setup.X6
+
+end
+
+namespace CFSG.Quasithin.SBd8
+open CFSG.QuasithinUnique
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Setup.X6
+variable {F : Type} [Field F]
+
+end CFSG.Quasithin.SBd8

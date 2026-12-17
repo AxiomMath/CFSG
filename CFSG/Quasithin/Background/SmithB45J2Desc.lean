@@ -59,7 +59,7 @@ theorem exists_ne_zero_realPart {K : Type*} [Field K] (M : G →* Matrix (Fin n)
     have h2 := congrArg LinearMap.toMatrix' (f.isIntertwining' g)
     change LinearMap.toMatrix' (f.toLinearMap ∘ₗ Matrix.toLin' ((M g).map φ)) =
       LinearMap.toMatrix' (Matrix.toLin' ((N g).map ψ) ∘ₗ f.toLinearMap) at h2
-    simp only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin'] at h2
+    simp only [LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h2
     rw [h2, Matrix.map_map]
     congr 2
     funext x
@@ -74,10 +74,6 @@ theorem finrank_fieldFour_fun : finrank (ZMod 2) (Fin n → FieldFour) = 2 * n :
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_comm]
 
 end Restrict
-
-theorem frob_ofPrime (x : ZMod 2) : frob (ofPrime x) = ofPrime x := by
-  revert x
-  decide
 
 section Binary
 
@@ -141,7 +137,7 @@ theorem j2_binary_small (W : Type) [AddCommGroup W] [Module (ZMod 2) W]
       e.trans (Representation.Equiv.mk (LinearEquiv.refl _ _) fun g =>
         by rw [rep6b, matrixBaseChange_twist]; rfl)
     obtain ⟨e'⟩ := nonempty_equiv_restrictF4 N hN (by omega) ((toField k).comp frob) _
-      (fun x => by rw [RingHom.comp_apply, RingHom.comp_apply, frob_ofPrime]) _
+      (fun x => by rw [RingHom.comp_apply, RingHom.comp_apply, KC.B45M22.frob_ofPrime]) _
       (incl_comp_ne_zero U hU0 e₁)
     exact Or.inr ⟨eτ.trans e'⟩
   ·

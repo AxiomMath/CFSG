@@ -11,6 +11,7 @@ public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact1019RootChk
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact1019RootD4
 public import CFSG.LieType.Catalog.Realization
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,15 +34,6 @@ theorem linIndepPair_neg_left {r : ℕ} {x y : Fin r → ℤ} (h : LinIndepPair 
   intro a b hab
   have := h (-a) b (by rw [neg_smul, ← smul_neg]; simpa using hab)
   exact ⟨by omega, this.2⟩
-
-theorem openCone_comm' {r : ℕ} (Φ : Set (Fin r → ℤ)) (x y : Fin r → ℤ) :
-    openCone Φ x y = openCone Φ y x := by
-  ext ε
-  constructor <;> rintro ⟨hε, a, c, ha, hc, rfl⟩ <;> exact ⟨hε, c, a, hc, ha, add_comm _ _⟩
-
-theorem commRoots_symm {K : Type*} [Group K] {D : UniversalRootDatum K} {x y : Fin D.rank → ℤ}
-    (h : CommRoots D x y) : CommRoots D y x :=
-  ⟨linIndepPair_symm' h.1, by rw [openCone_comm']; exact h.2⟩
 
 theorem openCone_neg_single_eq_empty {K : Type*} [Group K] (D : UniversalRootDatum K)
     {i : Fin D.rank} (hAii : D.cartan i i = 2) {β : Fin D.rank → ℤ}
@@ -102,13 +94,13 @@ theorem four_roots_of_check {K : Type*} [Group K] (D : UniversalRootDatum K)
       first
       | exact absurd rfl hxy
       | exact hcα' _
-      | exact commRoots_symm (hcα' _)
+      | exact CommRoots.symm (hcα' _)
       | exact hcomm _ _ (by simp) (by simp) hxy hc01
       | exact hcomm _ _ (by simp) (by simp) hxy hc02
       | exact hcomm _ _ (by simp) (by simp) hxy hc12
-      | exact commRoots_symm (hcomm _ _ (by simp) (by simp) (Ne.symm hxy) hc01)
-      | exact commRoots_symm (hcomm _ _ (by simp) (by simp) (Ne.symm hxy) hc02)
-      | exact commRoots_symm (hcomm _ _ (by simp) (by simp) (Ne.symm hxy) hc12)
+      | exact CommRoots.symm (hcomm _ _ (by simp) (by simp) (Ne.symm hxy) hc01)
+      | exact CommRoots.symm (hcomm _ _ (by simp) (by simp) (Ne.symm hxy) hc02)
+      | exact CommRoots.symm (hcomm _ _ (by simp) (by simp) (Ne.symm hxy) hc12)
   · intro δ hδ hδα
     simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
     rcases hδ with rfl | rfl | rfl | rfl
@@ -156,7 +148,7 @@ theorem two_roots_of_check {K : Type*} [Group K] (D : UniversalRootDatum K)
       first
       | exact absurd rfl hxy
       | exact hcαb
-      | exact commRoots_symm hcαb
+      | exact CommRoots.symm hcαb
   · intro δ hδ hδα
     simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
     rcases hδ with rfl | rfl
@@ -194,7 +186,7 @@ theorem exists_fund_involution {t : StatedLieTag} {n p f : ℕ} [Fact p.Prime] (
       (MulAut.conj (1 : (modelUniv t n p f Fact.out).K)).toMonoidHom with hR1def
   have hR1 : R1 = (modelUniv t n p f Fact.out).D.rootGroup γ ⊔
       (modelUniv t n p f Fact.out).D.rootGroup (-γ) :=
-    CFSG.ClassicalInvolution.ModelFacts.map_conj_one _
+    LieType.Steinberg.map_conj_one _
   let e' : R1 ≃* SL(2, GaloisField p f) := e
   let z : R1 := e'.symm (-1)
   have hz2 : orderOf z = 2 :=
@@ -505,7 +497,7 @@ theorem involution_typeTrialityD4 : InvolutionAt FamTrialityD4 := by
   · intro δ hδ
     rcases (hmemS δ).1 hδ with rfl | rfl
     · rw [ite_eq_right hαb]
-      exact exists_isElemAbelian_of_isPGroup q.prime_p (hXp _ (hS _ hδ).1)
+      exact AGLEmbedding.P1Lie.exists_elemAbelian_of_pGroup_ne_bot q.prime_p (hXp _ (hS _ hδ).1)
         (hext.ne_bot _ (hS _ hδ).1)
     · rw [ite_eq_left rfl]
       exact exists_isElemAbelian_twistedRootGroup (K := GaloisField q.p (3 * q.exponent))

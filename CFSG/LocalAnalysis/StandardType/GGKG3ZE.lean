@@ -9,22 +9,6 @@ namespace CFSG.StandardType.GGKG3
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6
 open CFSG.StandardType.GGKG3.K3dCheck CFSG.StandardType.GGKG3.K3dWeyl
 
-private theorem kg3_e6RootVec_mem (m : Fin 72) : (e6RootVec m : Fin 6 → ℤ) ∈ k3Roots := by
-  change e6RootVec m ∈ (List.range 72).map e6Certificate.root
-  exact List.mem_map.mpr ⟨m, List.mem_range.mpr m.2, rfl⟩
-
-theorem k3_mem_k3Roots {γ : Fin Tag.E6.rank → ℤ}
-    (hγ : IsRoot Tag.E6 γ) : (γ : Fin 6 → ℤ) ∈ k3Roots := by
-  rw [isRoot_iff_exists_e6RootVec] at hγ
-  obtain ⟨m, hm⟩ := hγ
-  rw [← hm]
-  exact kg3_e6RootVec_mem m
-
-theorem k3Pair_single (y : Fin 6 → ZMod 7) (i : Fin 6) :
-    k3Pair y (Pi.single i 1 : Fin 6 → ℤ) = y i := by
-  unfold k3Pair
-  simp [Pi.single_apply]
-
 theorem k3_ZE (c : WeylGroup .E6)
     (h : ∀ y ∈ k3Ex, k3Star c y = y) : c = 1 := by
   have hinv : c⁻¹ = 1 := by

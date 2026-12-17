@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseIOneRankXAbs
 public import CFSG.LocalAnalysis.StandardType.GGPropFourOneThompson
 public import Mathlib.Tactic.Module
 public import Mathlib.Data.Nat.Prime.Int
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -35,14 +37,6 @@ theorem exists_zpow_mul_zpow_eq_one_of_isCyclic {C : Subgroup G} [IsCyclic C] [F
   refine ⟨-m, 1, fun h => hp1 h.2, ?_⟩
   rw [← hm']
   group
-
-private theorem conj_inv_zpow_aux (g t : G) (n : ℤ) : (g⁻¹ * t * g) ^ n = g⁻¹ * t ^ n * g := by
-  have := map_zpow (MulAut.conj g⁻¹) t n
-  simpa [MulAut.conj_apply] using this.symm
-
-private theorem conj_inv_pow_aux (g t : G) (n : ℕ) : (g⁻¹ * t * g) ^ n = g⁻¹ * t ^ n * g := by
-  have := map_pow (MulAut.conj g⁻¹) t n
-  simpa [MulAut.conj_apply] using this.symm
 
 theorem normalizer_le_normalizer_of_rank_three [Finite G] {p s : ℕ} [hp : Fact p.Prime]
     (hs : 1 ≤ s) {U U₁ V H C : Subgroup G} [IsCyclic C] (hVC : ∀ v ∈ V, v ^ p = 1 → v ∈ C)
@@ -162,7 +156,7 @@ theorem normalizer_le_normalizer_of_rank_three [Finite G] {p s : ℕ} [hp : Fact
       rw [← QuotientGroup.mk_zpow, QuotientGroup.eq, Subgroup.mem_subgroupOf] at hm
       convert hm using 1
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_zpow]
-      rw [conj_inv_zpow_aux]
+      rw [conj_inv_zpow]
       group
     obtain ⟨m, hm⟩ := hlift b hb hba
     obtain ⟨m', hm'⟩ := hlift c hc hca
@@ -172,7 +166,7 @@ theorem normalizer_le_normalizer_of_rank_three [Finite G] {p s : ℕ} [hp : Fact
     have hB := key _ hy3 hm'
     have hpow1 : ∀ y ∈ H, (g⁻¹ * y ^ (p ^ (s - 1) * k) * g) ^ p = 1 := by
       intro y hy
-      rw [conj_inv_pow_aux, ← pow_mul, show p ^ (s - 1) * k * p = p ^ s * k by
+      rw [Wreathed.BrauerWong.inv_conj_pow, ← pow_mul, show p ^ (s - 1) * k * p = p ^ s * k by
         rw [mul_comm (p ^ (s - 1)) k, mul_assoc, ← pow_succ, Nat.sub_add_cancel hs, mul_comm],
         pow_mul, hexp y hy, one_pow]
       group
@@ -180,7 +174,7 @@ theorem normalizer_le_normalizer_of_rank_three [Finite G] {p s : ℕ} [hp : Fact
       (hVC _ hA (hpow1 _ hy2)) (hVC _ hB (hpow1 _ hy3)) (hpow1 _ hy2) (hpow1 _ hy3)
     have h' : ((a ^ (-m) * b) ^ (p ^ (s - 1) * k)) ^ i *
         ((a ^ (-m') * c) ^ (p ^ (s - 1) * k)) ^ j = 1 := by
-      rw [conj_inv_zpow_aux, conj_inv_zpow_aux] at hijeq
+      rw [conj_inv_zpow, conj_inv_zpow] at hijeq
       have := congrArg (fun r => g * r * g⁻¹) hijeq
       simpa [mul_assoc] using this
     have hrel : (a ^ (-m) * b) ^ ((p ^ (s - 1) * k : ℕ) * i) *

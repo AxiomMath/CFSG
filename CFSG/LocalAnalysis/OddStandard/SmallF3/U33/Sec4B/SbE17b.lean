@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbE17a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,17 +13,17 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-private theorem l17_tlam_invol_comm (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
+public theorem l17_tlam_invol_comm (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     t * t = 1 ∧ lam * lam = 1 ∧ t * lam = lam * t := by
   obtain ⟨ht2, _, _, _, _, _, _⟩ := ctx13_relations hc
   obtain ⟨hlam2, _⟩ := ctx13_lam_facts hc
   exact ⟨by simpa [pow_two] using ht2, by simpa [pow_two] using hlam2,
     (l17_lam_comm hc).1.symm⟩
 
-private theorem l17_inv_t (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : t⁻¹ = t :=
+public theorem l17_inv_t (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : t⁻¹ = t :=
   inv_eq_of_mul_eq_one_right (l17_tlam_invol_comm hc).1
 
-private theorem l17_inv_lam (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam⁻¹ = lam :=
+public theorem l17_inv_lam (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam⁻¹ = lam :=
   inv_eq_of_mul_eq_one_right (l17_tlam_invol_comm hc).2.1
 
 theorem l17_card_tlam (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :

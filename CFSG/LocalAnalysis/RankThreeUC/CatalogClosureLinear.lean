@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.CatalogClosure
 public import CFSG.LargeExtraspecial.A2ModSL
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.StdBasis
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -17,29 +20,14 @@ open Matrix Subgroup CFSG.LargeExtraspecial.A2Mod
 
 variable {n : ℕ} {K : Type*} [Field K]
 
-theorem coe_mul' (a b : SpecialLinearGroup (Fin n) K) :
-    ((a * b : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (a : Matrix (Fin n) (Fin n) K) * (b : Matrix (Fin n) (Fin n) K) := rfl
-
-theorem coe_one' : ((1 : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := rfl
-
 theorem smul_eq_mulVec' (s : SpecialLinearGroup (Fin n) K) (x : Fin n → K) :
     s • x = (s : Matrix (Fin n) (Fin n) K) *ᵥ x := rfl
-
-theorem mulVec_inv_mulVec' (a : SpecialLinearGroup (Fin n) K) (x : Fin n → K) :
-    (a : Matrix (Fin n) (Fin n) K) *ᵥ ((a⁻¹ : SpecialLinearGroup (Fin n) K) *ᵥ x) = x := by
-  rw [mulVec_mulVec, sl_coe_mul_coe_inv, one_mulVec]
-
-theorem inv_mulVec_mulVec' (a : SpecialLinearGroup (Fin n) K) (x : Fin n → K) :
-    ((a⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((a : Matrix (Fin n) (Fin n) K) *ᵥ x) = x := by
-  rw [mulVec_mulVec, sl_coe_inv_mul_coe, one_mulVec]
 
 @[expose] def stab (U : Submodule K (Fin n → K)) : Subgroup (SpecialLinearGroup (Fin n) K) where
   carrier := {g | ∀ x, (g : Matrix (Fin n) (Fin n) K) *ᵥ x ∈ U ↔ x ∈ U}
   mul_mem' := by
     intro a b ha hb x
-    rw [coe_mul', ← mulVec_mulVec, ha, hb]
+    rw [coe_mul_specialLinear, ← mulVec_mulVec, ha, hb]
   one_mem' := by intro x; simp
   inv_mem' := by
     intro a ha x
@@ -53,11 +41,11 @@ theorem inv_mulVec_mulVec' (a : SpecialLinearGroup (Fin n) K) (x : Fin n → K) 
   mul_mem' := by
     rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
     refine ⟨fun u hu => ?_, fun x => ?_⟩
-    · rw [coe_mul', ← mulVec_mulVec, hb1 u hu, ha1 u hu]
+    · rw [coe_mul_specialLinear, ← mulVec_mulVec, hb1 u hu, ha1 u hu]
     · have h1 := ha2 ((b : Matrix (Fin n) (Fin n) K) *ᵥ x)
       have h2 := hb2 x
       have h3 := U.add_mem h1 h2
-      rw [coe_mul', ← mulVec_mulVec]
+      rw [coe_mul_specialLinear, ← mulVec_mulVec]
       simpa [sub_add_sub_cancel] using h3
   one_mem' := ⟨fun u _ => by simp, fun x => by simp⟩
   inv_mem' := by
@@ -76,7 +64,7 @@ theorem inv_mulVec_mulVec' (a : SpecialLinearGroup (Fin n) K) (x : Fin n → K) 
 theorem mulVec_mul_eq (a b : SpecialLinearGroup (Fin n) K) (x : Fin n → K) :
     ((a * b : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x =
       (a : Matrix (Fin n) (Fin n) K) *ᵥ ((b : Matrix (Fin n) (Fin n) K) *ᵥ x) := by
-  rw [coe_mul', mulVec_mulVec]
+  rw [coe_mul_specialLinear, mulVec_mulVec]
 
 theorem eq_of_mulVec_eq {a b : SpecialLinearGroup (Fin n) K}
     (h : ∀ x, (a : Matrix (Fin n) (Fin n) K) *ᵥ x = (b : Matrix (Fin n) (Fin n) K) *ᵥ x) :
@@ -87,7 +75,7 @@ theorem rad_mul_self [CharP K 2] {U : Submodule K (Fin n → K)} {g : SpecialLin
     (hg : g ∈ rad U) : g * g = 1 := by
   obtain ⟨h1, h2⟩ := hg
   refine eq_of_mulVec_eq fun x => ?_
-  rw [mulVec_mul_eq, coe_one', one_mulVec]
+  rw [mulVec_mul_eq, coe_one_specialLinear, one_mulVec]
   have hd := h2 x
   have hgd := h1 _ hd
   have e1 : (g : Matrix (Fin n) (Fin n) K) *ᵥ x =
@@ -111,21 +99,11 @@ theorem isPGroup_two_rad [CharP K 2] (U : Submodule K (Fin n → K)) : IsPGroup 
   apply Subtype.ext
   simpa [pow_one, sq] using rad_mul_self g.2
 
-theorem dual_apply_eq_dotProduct (f : Module.Dual K (Fin n → K)) (x : Fin n → K) :
-    f x = (fun i => f (Pi.single i 1)) ⬝ᵥ x := by
-  rw [LinearMap.pi_apply_eq_sum_univ f x]
-  simp only [dotProduct, smul_eq_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [mul_comm]
-  congr 2
-  ext j
-  simp [Pi.single_apply, eq_comm]
-
 theorem rad_ne_bot {U : Submodule K (Fin n → K)} (h0 : U ≠ ⊥) (h1 : U ≠ ⊤) : rad U ≠ ⊥ := by
   obtain ⟨u, huU, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
   obtain ⟨f, hf0, hfU⟩ := Submodule.exists_le_ker_of_lt_top U (lt_top_iff_ne_top.2 h1)
   set φ : Fin n → K := fun i => f (Pi.single i 1) with hφ
-  have hf : ∀ x, f x = φ ⬝ᵥ x := dual_apply_eq_dotProduct f
+  have hf : ∀ x, f x = φ ⬝ᵥ x := dual_apply_eq_dot f
   have hφu : φ ⬝ᵥ u = 0 := by rw [← hf]; exact hfU huU
   have hφ0 : φ ≠ 0 := by
     intro h
@@ -147,7 +125,7 @@ theorem rad_ne_bot {U : Submodule K (Fin n → K)} (h0 : U ≠ ⊥) (h1 : U ≠ 
   have h1 := hbot _ hmem
   have h2 := congrArg (fun g : SpecialLinearGroup (Fin n) K =>
     (g : Matrix (Fin n) (Fin n) K) *ᵥ (Pi.single i (1 : K))) h1
-  simp only [tv_mulVec hφu, coe_one', one_mulVec] at h2
+  simp only [tv_mulVec hφu, CFSG.coe_one_specialLinear, one_mulVec] at h2
   have h3 : (φ ⬝ᵥ Pi.single i (1 : K)) • u = 0 := by
     have := h2; simpa using this
   simp [dotProduct_single] at h3
@@ -185,7 +163,7 @@ theorem tv_mem_stab_of_mem {U : Submodule K (Fin n → K)} {v : Fin n → K} (hv
   by_cases h : φ ⬝ᵥ v = 0
   · rw [tv_mulVec h]
     exact U.add_mem_iff_left (U.smul_mem _ hv)
-  · rw [tv_of_dotProduct_ne_zero h, coe_one', one_mulVec]
+  · rw [tv_of_dotProduct_ne_zero h, coe_one_specialLinear, one_mulVec]
 
 theorem stab_sup_stab_eq_top {W W' : Submodule K (Fin n → K)} (hc : IsCompl W W') :
     stab W ⊔ stab W' = ⊤ := by
@@ -212,7 +190,7 @@ theorem stab_sup_stab_eq_top {W W' : Submodule K (Fin n → K)} (hc : IsCompl W 
         rwa [hfW, Submodule.mem_bot] at this
       simp [hf', this]
     set ψ : Fin n → K := fun i => f' (Pi.single i 1) with hψ
-    have hψf : ∀ x, f' x = ψ ⬝ᵥ x := dual_apply_eq_dotProduct f'
+    have hψf : ∀ x, f' x = ψ ⬝ᵥ x := dual_apply_eq_dot f'
     have hψv1 : ψ ⬝ᵥ (-v1) = 0 := by
       rw [dotProduct_neg, ← hψf, hf'W v1 hv1, neg_zero]
     set h : SpecialLinearGroup (Fin n) K := tv (-v1) ψ with hh
@@ -249,7 +227,7 @@ theorem fixSub_ne_top {S : Subgroup (SpecialLinearGroup (Fin n) K)} (hS : S ≠ 
   rw [Subgroup.eq_bot_iff_forall]
   intro s hs
   refine eq_of_mulVec_eq fun x => ?_
-  rw [(mem_fixSub.1 (htop ▸ Submodule.mem_top : x ∈ fixSub S)) s hs, coe_one',
+  rw [(mem_fixSub.1 (htop ▸ Submodule.mem_top : x ∈ fixSub S)) s hs, coe_one_specialLinear,
     one_mulVec]
 
 theorem fixSub_ne_bot [Finite K] [CharP K 2] {S : Subgroup (SpecialLinearGroup (Fin n) K)}
@@ -405,7 +383,7 @@ theorem not_rankThreeUC_of_SL_quotient {G : Type} [Group G] [Finite G]
   have h3 : rankThreeLocalRank p G = 3 := sigmaA_local_rank_three hS.rank p hp
   obtain ⟨H, hH2, hHr⟩ := rankThreeLocalRank_attained p (by rw [h3]; norm_num)
   obtain ⟨E, hEH, hEab, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained p hprime H
+    PreuniquenessRankFour.Helpers.pRank_attained p hprime H
   rw [hHr, h3] at hEcard
   obtain ⟨S0, hS0bot, hS02, hHeq⟩ := hH2
   have hEp : IsPGroup p E := fun x => ⟨1, by

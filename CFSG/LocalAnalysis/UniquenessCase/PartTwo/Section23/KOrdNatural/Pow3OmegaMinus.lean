@@ -6,15 +6,7 @@ import CFSG.Timmesfeld.Orders.ClassicalOmega
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.CurtisTits.SpecialLinear
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
@@ -31,13 +23,17 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesEmbed
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactPiece
 import CFSG.Open.QuasithinDefs
 import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 
@@ -47,11 +43,6 @@ open CFSG.Open
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-
-theorem card_statedOmega_quadMinus_two_eq (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) = Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) := by
-  rw [CFSG.SeitzReduction.F4Pilot.natCard_statedOmega_quadMinus_two hirr,
-    CFSG.SeitzReduction.F4Pilot.ordSL_two, ← pow_mul, show 2 * 2 = 4 from rfl]
 
 theorem pow_three_dvd_card_statedOmega_quadMinus_three (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Nat.card K ^ 3 ∣ Nat.card ↥(StatedOmega (StatedQuadMinus 3 K b c)) := by

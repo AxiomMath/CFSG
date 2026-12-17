@@ -82,3 +82,18 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Co2Shape CFSG.KS.Mathieu
 end CFSG.KS.SporSch.M24
 
 end
+
+namespace CFSG.KS.SporSch.M24.StabL
+
+public theorem ngetL_eq (l : List (List Nat)) (i : Nat) : ngetL l i = l.getD i [] := by
+  induction l generalizing i with
+  | nil => rfl
+  | cons x l ih =>
+    cases i with
+    | zero => rfl
+    | succ i =>
+      change ngetL l i = _
+      rw [ih]
+      simp
+
+end CFSG.KS.SporSch.M24.StabL

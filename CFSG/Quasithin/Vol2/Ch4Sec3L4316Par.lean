@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecB414PB
 public import CFSG.Quasithin.Vol2.Ch11SecB414PA
 public import CFSG.Quasithin.Vol2.Ch11SecS12O
 public import CFSG.Quasithin.Vol2.Ch11SecS12Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -22,25 +26,6 @@ open CFSG.ClassicalInvolution.ModelFacts.OddCover (uMat uSL coe_uSL uSL_mul uSL_
 open scoped MatrixGroups Matrix Pointwise
 
 namespace L4316
-
-theorem card_sup_mul_inf {G : Type} [Group G] [Finite G] {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(X ⊔ N) * Nat.card ↥(X ⊓ N) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
-      (_root_.sup_le hXN Subgroup.le_normalizer)
-  have : (N.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer_inf).mpr
-    fun x hx => mem_normalizer_inf (hXN hx) (Subgroup.le_normalizer hx)
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card ↥(X ⊓ N) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 variable {F : Type} [Field F]
 
@@ -164,7 +149,7 @@ theorem eq_Ptheta_zero_of_le (hF : Nat.card F = 4) {H : Subgroup (PGL3 F)} (hHB 
     le_pCoreOf_of_le_normalizer 2 inf_le_left
       (fun h hh => mem_normalizer_inf (Subgroup.le_normalizer hh) (hHO hh))
       ((pCoreOf_isPGroup 2 B).to_le inf_le_right)
-  have hprod := card_sup_mul_inf hHO
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hHO
   have hsupB : H ⊔ O ≤ B := _root_.sup_le hHB (pCoreOf_le 2 B)
   have h1 : Nat.card ↥(H ⊔ O) ≤ 960 := hcB ▸ Subgroup.card_le_of_le hsupB
   have h2 : Nat.card ↥(H ⊓ O) ≤ Nat.card ↥(pCoreOf 2 H) := Subgroup.card_le_of_le hinf
@@ -343,10 +328,10 @@ theorem exists_isMaxParabolic2 (hF : Nat.card F = 4) {H : Subgroup (PGL3 F)}
       perfectCore (Subgroup.normalizer (H : Set (PGL3 F))) = H := by
   obtain ⟨φ, hφ⟩ := exists_aut_map_eq_Ptheta_zero hF hp hne hcard
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 (PGL3 F)))
-  have hS := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+  have hS := L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨c, hc⟩ := exists_conj_S0P hF hS
   have hS0 : CFSG.QuasithinUnique.IsSylowTwoOf (S0P F) ⊤ := by
-    have h1 := C11P9A.isSylowTwoOf_map (MulAut.conj c⁻¹) hS
+    have h1 := F431.U42.isSylowTwoOf_top_map' (MulAut.conj c⁻¹) hS
     rwa [hc, Subgroup.map_map, show (MulAut.conj c⁻¹).toMonoidHom.comp
       (MulAut.conj c).toMonoidHom = MonoidHom.id _ by ext x; simp [MulAut.conj_apply, mul_assoc],
       Subgroup.map_id] at h1
@@ -413,7 +398,7 @@ theorem comm_mem_pCoreOf_K (hm : m = 2) {w : G} (hw : w ∈ Subgroup.zpowers y) 
   have h2 : (⟨y ^ j * k * (y ^ j)⁻¹ * k⁻¹, hmem⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
     rw [← s.modO2.2]
     exact h1
-  exact (mem_pCoreOf_iff' _).mpr h2
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
 
 theorem comm_mem_pCoreOf_K₂ (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     (hC : LemmaC53C56Six) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) (hm : m = 2)
@@ -446,7 +431,7 @@ theorem card_map_K₂ (hm : m = 2) (hα'k : ∀ γ, α' γ = 1 ↔ (γ : G) ∈ 
   have hOΓ : pCoreOf 2 K₂ ≤ KZ ⊔ Subgroup.zpowers y := (pCoreOf_le 2 K₂).trans hK₂Γ
   set H := (K₂.subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α' with hH
   have hperf : ⁅H, H⁆ = H := by
-    rw [hH, ← Subgroup.map_commutator, L4316.subgroupOf_perfect hK₂Γ s.K₂_perfect]
+    rw [hH, ← Subgroup.map_commutator, subgroupOf_perfect hK₂Γ s.K₂_perfect]
   have hne : H ≠ ⊥ := by
     intro h
     apply s.not_K₂_le_pCoreOf_KZ
@@ -462,7 +447,7 @@ theorem card_map_K₂ (hm : m = 2) (hα'k : ∀ γ, α' γ = 1 ↔ (γ : G) ∈ 
     ext k
     rw [MonoidHom.mem_ker, hα₀, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, ← MonoidHom.mem_ker, s.ker_levi, Subgroup.mem_subgroupOf,
-      mem_pCoreOf_iff']
+      RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have hO : pCoreOf 2 H = ((pCoreOf 2 K₂).subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α' :=
     le_antisymm (S12.pCoreOf_le_map hF hK₂Γ α' hperf hne α₀ hα₀s hα₀k)
       (S12.map_pCoreOf_le α' hK₂Γ)
@@ -500,7 +485,7 @@ theorem card_map_K₂ (hm : m = 2) (hα'k : ∀ γ, α' γ = 1 ↔ (γ : G) ∈ 
   rw [hfr] at h1
   rw [hgr] at h2
   rw [MonoidHom.range_eq_top.mpr hα₀s, Subgroup.card_top,
-    Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv.symm, card_SL2_four hF,
+    Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv.symm, card_sl2_four hF,
     hα₀k, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (pCoreOf_le 2 K₂)).toEquiv] at h3
   have hpos : 0 < Nat.card f.ker := Nat.card_pos
   have h4 : Nat.card f.ker * Nat.card H = Nat.card f.ker * (60 * Nat.card ↥(pCoreOf 2 H)) := by
@@ -527,9 +512,9 @@ theorem exists_P (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C5
   have hXΓ : Subgroup.zpowers y ≤ KZ ⊔ Subgroup.zpowers y := le_sup_right
   set H := (K₂.subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α' with hH
   have hperf : ⁅H, H⁆ = H := by
-    rw [hH, ← Subgroup.map_commutator, L4316.subgroupOf_perfect hK₂Γ s.K₂_perfect]
+    rw [hH, ← Subgroup.map_commutator, subgroupOf_perfect hK₂Γ s.K₂_perfect]
   have hneO : pCoreOf 2 H ≠ ⊥ := by
-    obtain ⟨k, hk, hkO⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨k, hk, hkO⟩ := not_le_iff_exists_mem_notMem.mp
       (s.pCoreOf_K₂_not_le h135 hR hC h36 h37 h38 h39 hm hZ hQL hα'k)
     intro h
     have h1 : α' ⟨k, hK₂Γ (pCoreOf_le 2 K₂ hk)⟩ ∈ pCoreOf 2 H :=

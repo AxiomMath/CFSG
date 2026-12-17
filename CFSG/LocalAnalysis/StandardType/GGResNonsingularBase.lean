@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResFixedWeylCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGResThreeSingularDefs
 public import CFSG.LocalAnalysis.StandardType.GGTwE6BadWeyl
 import CFSG.LocalAnalysis.StandardType.GGNbrU63Setup
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -101,19 +103,19 @@ theorem ggTBTorRowAt_singular_fields_of_card
     · exact hq2 Nat.one_le_two_pow hq (by simpa [ggTorM, hA] using h4)
   | e6Three h1 h2 h3 => exact ⟨Or.inr ⟨h1, h2⟩, h2.symm ▸ h3⟩
   | e8Three _ _ =>
-    exact (hbad _ l05nQW_ord_coxeterE8 (fun k => factorial_succ_ne_of_between (a := 12)
+    exact (hbad _ OrthF3.ct_od2_card_coxeterE8 (fun k => factorial_succ_ne_of_between (a := 12)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])) (by norm_num)).elim
   | e8Ind _ _ _ =>
-    exact (hbad _ l05nQW_ord_coxeterE8 (fun k => factorial_succ_ne_of_between (a := 12)
+    exact (hbad _ OrthF3.ct_od2_card_coxeterE8 (fun k => factorial_succ_ne_of_between (a := 12)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])) (by norm_num)).elim
   | e7 _ _ =>
-    exact (hbad _ l05nQW_ord_coxeterE7 (fun k => factorial_succ_ne_of_between (a := 9)
+    exact (hbad _ OrthF3.ct_od2_card_coxeterE7 (fun k => factorial_succ_ne_of_between (a := 9)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])) (by norm_num)).elim
   | f4 _ _ _ =>
-    exact (hbad _ l04fFRC_ord_card_coxeterF4 (fun k => factorial_succ_ne_of_between (a := 6)
+    exact (hbad _ OrthF3.ct_oj_card_coxeterF4 (fun k => factorial_succ_ne_of_between (a := 6)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])) (by norm_num)).elim
   | relE6 _ _ =>
-    exact (hbad _ l04fFRC_ord_card_coxeterF4 (fun k => factorial_succ_ne_of_between (a := 6)
+    exact (hbad _ OrthF3.ct_oj_card_coxeterF4 (fun k => factorial_succ_ne_of_between (a := 6)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])) (by norm_num)).elim
   | g2 _ _ =>
     exact (hbad _ l04fFRC_card_coxeterG2 (fun k => factorial_succ_ne_of_between (a := 3)
@@ -126,7 +128,7 @@ theorem ggTBTorRowAt_singular_fields_of_card
   | e6Ind h1 _ _ =>
     exfalso
     rcases hsing with ⟨k, -, -, hk'⟩ | ⟨h3, -⟩
-    · exact hE6 k (l05nQW_ord_coxeterE6 ▸ hk').symm
+    · exact hE6 k (OrthF3.ct_od2_card_coxeterE6 ▸ hk').symm
     · exact h1 h3
   | aInd _ h2 _ =>
     exfalso
@@ -265,7 +267,7 @@ theorem GGResLeviDatumCard.singular_card
       -, ⟨e, hMe⟩, -, -, -, -, -, ⟨fL, -⟩, -⟩ := hE
     refine Or.inr ⟨hp3, ?_⟩
     rw [← Nat.card_congr fL.toEquiv, hMe,
-      Nat.card_congr (CoxeterMatrix.E₆.reindexGroupEquiv e).toEquiv, l05nQW_ord_coxeterE6]
+      Nat.card_congr (CoxeterMatrix.E₆.reindexGroupEquiv e).toEquiv, OrthF3.ct_od2_card_coxeterE6]
 
 theorem ggInnerDiagOnLabel_row_of_nonsingular
     {G : Type} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -392,15 +394,15 @@ theorem ggIsTypeE6_of_card
   · exact ⟨e, hE⟩
   · subst hE
     rw [Nat.card_congr (CoxeterMatrix.E₇.reindexGroupEquiv e).toEquiv,
-      l05nQW_ord_coxeterE7] at hc
+      OrthF3.ct_od2_card_coxeterE7] at hc
     norm_num at hc
   · subst hE
     rw [Nat.card_congr (CoxeterMatrix.E₈.reindexGroupEquiv e).toEquiv,
-      l05nQW_ord_coxeterE8] at hc
+      OrthF3.ct_od2_card_coxeterE8] at hc
     norm_num at hc
   · subst hE
     rw [Nat.card_congr (CoxeterMatrix.F₄.reindexGroupEquiv e).toEquiv,
-      l04fFRC_ord_card_coxeterF4] at hc
+      OrthF3.ct_oj_card_coxeterF4] at hc
     norm_num at hc
   · subst hE
     rw [Nat.card_congr (CoxeterMatrix.G₂.reindexGroupEquiv e).toEquiv,
@@ -436,11 +438,11 @@ theorem ggInnerDiagOnLabel_row_of_e6Torus
     rw [← hM] at hdvd
     by_cases hp3 : p = 3
     · subst hp3
-      exact ⟨_, _, _, _, _, GGTBTorRowAt.e6Three htag rfl hdvd, l05nQW_ord_coxeterE6⟩
-    · exact ⟨_, _, _, _, _, GGTBTorRowAt.e6Ind hp3 (Or.inl htag) hdvd, l05nQW_ord_coxeterE6⟩
+      exact ⟨_, _, _, _, _, GGTBTorRowAt.e6Three htag rfl hdvd, OrthF3.ct_od2_card_coxeterE6⟩
+    · exact ⟨_, _, _, _, _, GGTBTorRowAt.e6Ind hp3 (Or.inl htag) hdvd, OrthF3.ct_od2_card_coxeterE6⟩
   · have hM : ggTorM lab = 2 ^ lab.n + 1 := by simp [ggTorM, htag]
     rw [← hM] at hdvd
-    exact ⟨_, _, _, _, _, GGTBTorRowAt.e6Ind hp3 (Or.inr htag) hdvd, l05nQW_ord_coxeterE6⟩
+    exact ⟨_, _, _, _, _, GGTBTorRowAt.e6Ind hp3 (Or.inr htag) hdvd, OrthF3.ct_od2_card_coxeterE6⟩
 
 theorem GGResHyp.levi_typLE6_of_e6Torus_L
     (hT : GGTBTorAll) (hLift : GGTBTorLiftRows)
@@ -567,7 +569,7 @@ theorem ggSingularWeylOrder_of_type
       Nat.card_congr ((CoxeterMatrix.A n).reindexGroupEquiv e).toEquiv, l05nK3a_card_coxeterA]
   · refine Or.inr ⟨hp3, ?_⟩
     rw [← Nat.card_congr f.toEquiv, hMe,
-      Nat.card_congr (CoxeterMatrix.E₆.reindexGroupEquiv e).toEquiv, l05nQW_ord_coxeterE6]
+      Nat.card_congr (CoxeterMatrix.E₆.reindexGroupEquiv e).toEquiv, OrthF3.ct_od2_card_coxeterE6]
 
 theorem GGResHyp.pow_three_le_card_gamma_J_of_twoLocalRank {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}
@@ -620,7 +622,7 @@ theorem GGResHyp.levi_typLE6_of_twE6_qplus_L
   obtain ⟨e, -⟩ := ggTwE6Bad_weylOfType hH
     (GGInnerDiagOnLabel.mono_label (fun _ h => ⟨h.1, rfl, h.2⟩) hL)
   have hcard : Nat.card (ggAutomizer L Bs) = 51840 :=
-    (Nat.card_congr e.toEquiv).symm.trans l05nQW_ord_coxeterE6
+    (Nat.card_congr e.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
   exact hD.typLE6_of_card hcard
 
 end CFSG.StandardType

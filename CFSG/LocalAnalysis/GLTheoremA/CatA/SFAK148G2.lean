@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148DownFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09TD4G2A
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -37,7 +38,7 @@ theorem K148G2SimpleFact_holds : K148G2SimpleFact := by
   have hk3 : (3 : ℕ∞) ≤ ENat.card (fixSubfield σ) := by
     rw [ENat.card_eq_coe_natCard]
     exact_mod_cast h3
-  have hS := CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 h3
+  have hS := Quasithin.H13.isSimpleGroup_adjointGroup_G2 h3
   have hfix : CFSG.RankThree.PartTwo.Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ) =
       fixSubgroup (fieldActor (t := TwistTag.D4) σ σ) :=
     Subgroup.ext fun _ => Iff.rfl

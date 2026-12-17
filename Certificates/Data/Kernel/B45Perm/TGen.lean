@@ -32,9 +32,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.LQT.TC
     wordF n w (pidn n w) G GI wd fun A =>
       bAnd(Nat.beq A S, Nat.beq (pcomp n w (mask w) A T) (pcomp n w (mask w) T A)))))
 
-private theorem strictB_eqT (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem letGP_eq_letGF (idn : Nat) (G GI : List Nat) (z : Int) (k : Nat → Nat → Bool)
     (f : Nat → Bool) (h : ∀ L LI, k L LI = f L) : letGP idn G GI z k = letGF idn G GI z f := by
   cases z with
@@ -58,7 +55,7 @@ theorem wordP_eq_wordF (n w idn : Nat) (G GI : List Nat) (wd : List Int) :
         letGF idn G GI z fun L => strictB (pcomp n w (mask w) L A) f) := rfl
     rw [hc, hf]
     refine ih _ _ fun A AI => letGP_eq_letGF _ _ _ _ _ _ fun L LI => ?_
-    simp only [strictB_eqT, h]
+    simp only [C690.gcSB, h]
 
 theorem tGenK_eq_tGenF (n w : Nat) (G GI : List Nat) (T TI S : Nat) (wd : List Int) :
     tGenK n w G GI T TI S wd = tGenF n w G GI T TI S wd := by

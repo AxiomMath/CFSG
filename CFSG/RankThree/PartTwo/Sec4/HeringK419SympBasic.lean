@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Symplectic
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem rep_inv_apply (g : H) (v : V) : D.ρ g⁻¹ (D.ρ g v) = v := by
   rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rep_apply_inv (g : H) (v : V) : D.ρ g (D.ρ g⁻¹ v) = v :=
-  rep_apply_inv_apply D.ρ g v
+  rep_apply_rep_inv D.ρ g v
 
 theorem β_rep_left (g : H) (u v : V) : D.F.β (D.ρ g u) v = D.F.β u (D.ρ g⁻¹ v) := by
   have := D.iso g u (D.ρ g⁻¹ v)

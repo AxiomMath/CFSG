@@ -84,13 +84,13 @@ theorem nbhd3Hyp_of_classical (hSB : Balance.SolvableL2PrimeBalance) (hF : Nat.c
     rw [hybar, ← map_mul]
     have : (⟨x * c, hxcC⟩ : ↥(centralizer ({c} : Set G))) * ⟨x * c, hxcC⟩ = 1 := Subtype.ext hxc2
     rw [this, map_one]
-  have hybar_ne : ybar ≠ 1 := fun h => hxc1 (S45.eq_one_of_proj_eq_one_of_sq hxcC h hxc2)
+  have hybar_ne : ybar ≠ 1 := fun h => hxc1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hxcC h hxc2)
   have hw_ne_y : xbar c ≠ ybar := by
     intro h
     have h1 : proj c ⟨x, hxc⟩ = 1 := by
       rw [← hwy, ← h]
       exact xbar_mul_self hc2
-    exact hx1 (S45.eq_one_of_proj_eq_one_of_sq hxc h1 hx2')
+    exact hx1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hxc h1 hx2')
   obtain ⟨σ⟩ := sl2_equiv_zmod3 (F₀ := F) hF
   have hJrA : blkA3 D ≤ D.ι.range := by
     rintro _ ⟨a, -, rfl⟩

@@ -30,7 +30,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecSSym2
 public import CFSG.Quasithin.Vol2.Ch11SecSSym4
 public import CFSG.Quasithin.Vol2.Ch11SecSSym5
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate100
 public import Certificates.Certificate101
 public import Certificates.Certificate102
@@ -45,6 +44,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -121,7 +121,7 @@ theorem trace_eq_one_of_pow_three {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det =
 
 theorem trace_sl2Mat_of_pow_three {γ : ↥(StSL 2 K)} (h3 : γ ^ 3 = 1) (h1 : γ ≠ 1) :
     sl2Mat γ 0 0 + sl2Mat γ 1 1 = 1 := by
-  refine trace_eq_one_of_pow_three (det_of_mem_statedSL γ) ?_ ?_
+  refine trace_eq_one_of_pow_three (A7.det_of_mem_statedSL γ) ?_ ?_
   · rw [← sl2Mat_pow, h3]
     rfl
   · intro h
@@ -148,7 +148,7 @@ theorem not_threeRank2_statedSL_two : ¬ FFC.ThreeRank2 ↥(StSL 2 K) := by
   have ty := trace_sl2Mat_of_pow_three hy3 hy1
   have txy := trace_sl2Mat_of_pow_three hxy3 hxy1
   have tx'y := trace_sl2Mat_of_pow_three hx'y3 hx'y1
-  have hCH := mul_self_eq_of_det (det_of_mem_statedSL x)
+  have hCH := mul_self_eq_of_det (A7.det_of_mem_statedSL x)
   rw [show (sl2Mat x 0 0 + sl2Mat x 1 1) = 1 from tx, one_smul] at hCH
   have hinv : sl2Mat x⁻¹ = sl2Mat x + 1 := by
     have h1 : sl2Mat x⁻¹ * sl2Mat x = 1 := by rw [← sl2Mat_mul, inv_mul_cancel]; rfl

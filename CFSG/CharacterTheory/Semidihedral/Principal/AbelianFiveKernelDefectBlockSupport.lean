@@ -84,11 +84,6 @@ section Transport
 
 variable {G : Type u} [Group G] [Fintype G] (e : G ≃* alternatingGroup (Fin 5))
 
-omit [Fintype G] in
-include e in
-theorem card_eq_sixty : Nat.card G = 60 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternating]
-
 @[expose] def sylowGenerator (i : Fin 6) : G := e.symm (fiveCycle i)
 
 omit [Fintype G] in
@@ -360,12 +355,6 @@ theorem pointPermutation_character (g : G) :
   exact DoublyTransitive.ofMulAction_character_eq_card_fixedBy g
 
 variable (basis : FiniteIrreducibleCharacterBasis G)
-
-theorem exists_principal_label : ∃ l : basis.index, (basis.representation l).character = 1 :=
-  (finiteIrreducibleCharacterBasis_contains_irreducible basis
-    (principalFiniteComplexRepresentation G)
-    (principalFiniteComplexRepresentation_isIrreducible G)).imp
-    fun _ hl => hl.trans (principalFiniteComplexRepresentation_character G)
 
 theorem exists_label_of_virtual_norm_one (f : G → ℂ) (hf : f ∈ virtualCharacters G)
     (hnorm : characterPairing f f = 1) (n : ℕ) (hpos : 0 < n) (hn : f 1 = n) :

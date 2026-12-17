@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.FinalAuxSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -185,14 +186,14 @@ theorem NT.FN_ne_top
     obtain ⟨J₁, hJ₁, hg'J₁⟩ := hJ
     refine ⟨J₁, hJ₁, J₁.map (MulAut.conj g').toMonoidHom, hbn.conj_mem_lcal h hg'A hJ₁,
       fun heq => hg'J₁ ?_⟩
-    exact Nonsolv.L69.map_conj_eq_self_iff.mp heq.symm
+    exact map_conjHom_eq_iff_mem_normalizer.mp heq.symm
   have hac : a ∉ Subgroup.centralizer (J₁ : Set G) := by
     intro hac
     have hK : a ∈ Subgroup.centralizer (kOf (θ b) : Set G) :=
       hbn.mem_centralizer_kOf h hJ₁ ha.mem hac
     have hKc : kOf (θ b) ≤ Subgroup.centralizer ({a} : Set G) := fun k hk =>
       Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hK k hk)
-    rw [← centralizer_zpowers_eq_singleton] at hKc
+    rw [← centralizer_zpowers_om] at hKc
     have hle : kOf (θ b) ≤ thetaOf θ (Subgroup.zpowers b ⊔ Subgroup.zpowers a) := by
       rw [← hF.inf_centralizer_eq_thetaOf hbn.mem hbn.ne_one (Subgroup.zpowers_le.mpr ha.mem)]
       exact le_inf (kOf_le _) hKc
@@ -214,11 +215,11 @@ theorem NT.FN_ne_top
     exact kOf_inf_centralizer_eq_of_NT h ha hbn
   have hΓeq : θ a ⊓ Subgroup.centralizer ({b} : Set G) =
       thetaOf θ (Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
-    rw [← centralizer_zpowers_eq_singleton]
+    rw [← centralizer_zpowers_om]
     exact hF.inf_centralizer_eq_thetaOf ha.mem ha.ne_one (Subgroup.zpowers_le.mpr hbA)
   have hΓ'eq : θ b ⊓ Subgroup.centralizer ({a} : Set G) =
       thetaOf θ (Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
-    rw [← centralizer_zpowers_eq_singleton, hF.inf_centralizer_eq_thetaOf hbn.mem hbn.ne_one
+    rw [← centralizer_zpowers_om, hF.inf_centralizer_eq_thetaOf hbn.mem hbn.ne_one
       (Subgroup.zpowers_le.mpr ha.mem), sup_comm]
   have hNT : ∀ n ∈ J₁ ⊓ Subgroup.centralizer ({a} : Set G),
       ∀ t ∈ J ⊓ Subgroup.centralizer (A : Set G),
@@ -230,7 +231,7 @@ theorem NT.FN_ne_top
       exact ⟨lcal_le hJ₁ hn.1, hn.2⟩
     have hnK : n ∈ Subgroup.normalizer (J : Set G) := by
       rw [← hKJ]
-      exact Nonsolv.le_normalizer_kOf (θ a) hn'.1
+      exact Thm41Aux.le_normalizer_kOf (θ a) hn'.1
     refine ⟨(Subgroup.mem_normalizer_iff.mp hnK t).mp ht.1, ?_⟩
     show n * t * n⁻¹ ∈ Subgroup.centralizer ({b} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotEndGraphBasic
 public import Mathlib.GroupTheory.FixedPointFree
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -258,7 +259,7 @@ theorem exists_normal_index_two_of_action_complement_of_isConj [Finite X]
   have hy2' : y ^ 2 = 1 := by rw [← hy2, pow_orderOf_eq_one]
   have hAy1 : ρ ⟨y, hyM⟩ ≠ 1 := fun h => hyout ⟨1, by rw [map_one, h]⟩
   have hAyι : ρ ⟨y, hyM⟩ = ι := by
-    have h := eq_of_sq_eq_one_of_ne_one_of_isCyclic (C' := C) (u := ⟨_, hyC⟩) (z := ⟨ι, hφC⟩)
+    have h := eq_of_sq_eq_one_of_isCyclic (C := C) (x := ⟨_, hyC⟩) (y := ⟨ι, hφC⟩)
       (Subtype.ext (by rw [SubgroupClass.coe_pow]; exact action_sq_eq_one ρ hyM hy2'))
       (Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hι2))
       (fun h => hAy1 (congrArg Subtype.val h)) (fun h => hι1 (congrArg Subtype.val h))

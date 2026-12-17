@@ -21,11 +21,6 @@ private noncomputable def tpa8_slGL :
 private noncomputable def tpa8_psi :=
   (Matrix.SpecialLinearGroup.toLin'_equiv (R := ZMod 2) (n := Fin 9)).symm.trans tpa8_slGL
 
-private theorem tpa8_centralizer_zpowers {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer (↑(Subgroup.zpowers x) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 private theorem tpa8_hasLabel_of_sl {E : Type} [Field E] [Finite E] {m f : ℕ}
     (hm : 3 ≤ m) (hf : 1 ≤ f) (hE : Nat.card E = 2 ^ f)
     {G : Type} [Group G] {J : Subgroup G}
@@ -173,7 +168,7 @@ private theorem tpa8_block_finrank_general {P : Type} [CommGroup P] {V : Type} [
       have hc := congrArg
         (fun q : Polynomial E => q.coeff (2 ^ Nat.gcd 3 (Module.finrank (ZMod 2) E))) h
       simp only [p, Polynomial.coeff_sub, Polynomial.coeff_X_pow_self, Polynomial.coeff_X,
-        ite_eq_right (show ¬ (1 = 2 ^ Nat.gcd 3 (Module.finrank (ZMod 2) E)) by omega),
+        ite_eq_right (show ¬ (2 ^ Nat.gcd 3 (Module.finrank (ZMod 2) E) = 1) by omega),
         Polynomial.coeff_zero] at hc
       norm_num at hc
     have hsub : (Finset.univ : Finset E).val ⊆ p.roots := by
@@ -436,7 +431,7 @@ theorem ggTablePA8SevenKnown_holds : GGTablePA8SevenKnown := by
     rw [hrange, top_inf_eq]
     show IsComponentOf J (Subgroup.centralizer
       (↑(Subgroup.zpowers x) : Set (Matrix.GeneralLinearGroup (Fin 9) (ZMod 2))))
-    rw [tpa8_centralizer_zpowers]
+    rw [centralizer_zpowers_om]
     exact hJcomp
   obtain ⟨P, instP, η, fr, i, hη, hgood, hJψ⟩ :=
     StarFour.exists_frame_of_component ψh tpa8_psi.injective ⊤ D J
@@ -556,11 +551,11 @@ theorem ggTablePA8SevenKnown_holds : GGTablePA8SevenKnown := by
         rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply])
     rw [hset] at hinf
     rw [← StarFour.repCentSL_groupRep η] at hinf
-    have hcompψ := CFSG.StandardType.isComponentOf_map_of_injective
+    have hcompψ := E6ThreeModel.isComponentOf_map_of_injective
       ψh tpa8_psi.injective hcomp
     rw [← hinf] at hcompψ
     rw [MonoidHom.range_eq_top.mpr tpa8_psi.surjective, top_inf_eq] at hcompψ
-    rw [tpa8_centralizer_zpowers] at hcompψ
+    rw [centralizer_zpowers_om] at hcompψ
     have h7 : 7 ∣ Nat.card (Subgroup.map ψh (fr.slOnBlock j)) := by
       rw [← Nat.card_congr (Subgroup.equivMapOfInjective (fr.slOnBlock j) ψh
         tpa8_psi.injective).toEquiv]
@@ -689,7 +684,7 @@ theorem ggTablePA8SevenKnown_holds : GGTablePA8SevenKnown := by
       have h1 : ψh e ∈ ψh.range ⊓
           Subgroup.centralizer (D : Set (Matrix.GeneralLinearGroup (Fin 9) (ZMod 2))) := by
         refine ⟨MonoidHom.mem_range.mpr ⟨e, rfl⟩, ?_⟩
-        rw [tpa8_centralizer_zpowers]
+        rw [centralizer_zpowers_om]
         exact hEx he
       rw [hinf] at h1
       obtain ⟨y, hy, hye⟩ := Subgroup.mem_map.mp h1

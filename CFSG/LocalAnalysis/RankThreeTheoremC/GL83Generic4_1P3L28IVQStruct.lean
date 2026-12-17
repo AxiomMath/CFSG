@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28L45
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28IVOuter
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28ThreeProved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43E9Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -174,7 +175,7 @@ theorem l28iv_card_le (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL28Th
     intro t ht
     refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz => ?_)
     exact (hcomm t ht z hz).symm
-  have hsup := e9_card_sup_mul_card_inf hTN
+  have hsup := nfCard_sup_mul_card_inf hTN
   rw [hTZ, Subgroup.card_bot, mul_one, hTc] at hsup
   rw [hcardQ, hsplit, hsup, ← hcardZ]
   calc Nat.card (Q'.map π) * Nat.card ↥(l28ivZ P x J) ≤ 27 * Nat.card ↥(l28ivZ P x J) :=

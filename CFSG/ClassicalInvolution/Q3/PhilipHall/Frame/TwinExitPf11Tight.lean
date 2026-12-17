@@ -20,17 +20,6 @@ section Restrict
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem aEmpty_restrictFamily_tight {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
-    {P : Set (Subgroup G)} (hPΩ : P ⊆ Ω) {X K : Subgroup G}
-    (hKX : K ≤ X) (hA : AEmpty Ω K) : AEmpty (restrictFamily P X) (K.subgroupOf X) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4Twin.aEmpty_restrict hΩ hPΩ hKX hA
-
-
-theorem aEmpty_conjClass_section_tight {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
-    {J : Subgroup G} (hJ : J ∈ Ω) (hA : AEmpty Ω J) {X : Subgroup G} (hJX : J ≤ X) :
-    AEmpty (CoreAssembly.conjClass (J.subgroupOf X)) (J.subgroupOf X) := by
-  rw [← restrictFamily_conjFamily hJX]
-  exact aEmpty_restrictFamily_tight hΩ (conjFamily_subset hΩ.conjInvariant hJ X) hJX hA
 
 end Restrict
 
@@ -113,7 +102,7 @@ theorem exists_lift_or_exit_tight {n : ℕ} (hT : Thm1RTwinLiftSetBelow n) (hB :
   have hzK : IsUniqueInvolution (tightCore R) t := Q8Datum.isUniqueInvolution_core hd
   have hlift : TightHasLift R t → ∃ L : Subgroup G, IsLiftOf K L z := by
     rintro ⟨L, hRL, hL⟩
-    refine ⟨L.map W.subtype, hz, ?_, Thm4Twin.F2.isClassicalMember3_map_subtype hWs hL⟩
+    refine ⟨L.map W.subtype, hz, ?_, isClassicalMember3_map_subnormal hWs hL⟩
     have hKR : R.map W.subtype = K := Subgroup.map_subgroupOf_eq_of_le hKW
     rw [← hKR]
     exact Subgroup.map_mono (htc ▸ hRL)

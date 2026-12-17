@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNsFrame
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreCl
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerRestCore
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -16,18 +17,6 @@ theorem card_center_specialLinear_dvd {d : ℕ} {K : Type} [Field K] [Finite K] 
   rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (R := K)
     (n := Fin d) ⟨0, hd⟩).toEquiv, Fintype.card_fin, ← Nat.card_units K]
   exact Subgroup.card_subgroup_dvd_card (rootsOfUnity d K)
-
-private theorem center_eq_bot_of_mulEquiv {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (h : Subgroup.center R' = ⊥) : Subgroup.center R = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center R' := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx y]
-  rw [h, Subgroup.mem_bot] at hx'
-  exact Subgroup.mem_bot.mpr (e.injective (hx'.trans (map_one e).symm))
 
 theorem ggSCWeylIrred_projectiveSL {d p : ℕ} {K : Type} [Field K] [Finite K] (hp : p.Prime)
     (hpK0 : (p : K) ≠ 0) (hpK : ¬ p ∣ Nat.card K - 1) (hd : 0 < d) :
@@ -53,7 +42,7 @@ theorem ggCenterPrime_projectiveSL {d p : ℕ} {K : Type} [Field K] [Finite K] (
       intro g
       obtain ⟨l, rfl⟩ := hψ g
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := d) (k := K)
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := d) (K := K)
       (by omega), Subgroup.mem_bot] at hzc
     exact hzc
   have hkerMap : ψ.ker ≤ (Subgroup.center (Matrix.SpecialLinearGroup (Fin d) K)).map φ := by
@@ -84,7 +73,7 @@ theorem ggTorusNbrSC_linearNs {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP
       ((CharP.cast_eq_zero_iff K 2 p).mp h)).symm)
   set e := TypeA.recipeEquiv d K with he
   refine ggTorusNbrSC_of_scWeylIrred hp
-    (center_eq_bot_of_mulEquiv e (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
+    (center_bot_of_mulEquiv e (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot'
       (by omega)))
     (fun φ hφ hφp => NbrInnerMore.ggOutdiagPrime_linear hp hpK (by omega) φ hφ hφp)
     (ggCenterPrime_of_mulEquiv e (ggCenterPrime_projectiveSL hp hpK hd))
@@ -100,7 +89,7 @@ theorem largeEvenLabelAll_torusNbrSC_linearNs {p : ℕ} (hp : p.Prime) {lab : La
   have hn : 1 ≤ n := hlab.1
   intro Q hQ
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ',
     ggTorusNbrSC_linearNs (d := l + 1) hp hp2 (by rwa [hK]) (by omega)⟩
 

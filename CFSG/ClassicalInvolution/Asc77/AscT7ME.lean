@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem su4_fixing_sq (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (α : Su K 
     (hsq : ∀ x, α (α x) * (rootInvSU K p f (show 2 ≤ 4 by norm_num) * x *
       (rootInvSU K p f (show 2 ≤ 4 by norm_num))⁻¹)⁻¹ ∈ Subgroup.center (Su K p f 4)) :
     ∃ ι : K, ι * ι = -1 ∧ unitaryInvolution K p f ι * ι = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=

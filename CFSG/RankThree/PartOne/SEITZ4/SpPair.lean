@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.SL2Line
 public import CFSG.RankThree.PartOne.SEITZ4.SpF2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,7 +63,7 @@ theorem subfieldPairSp_of_four_le {r : ℕ} {K : Type} [Field K] [Finite K] [Cha
       (H.inv_mem hgH)
   have hb2 : b ^ 2 ∉ k := fun h => hij (mem_subfield_of_sq_mem k h)
   have hk4 : 4 ∣ Nat.card k := by
-    obtain ⟨m, -, hm⟩ := exists_card_eq_two_pow k
+    obtain ⟨m, -, hm⟩ := spHomTriv_card k
     have h2m : 2 ≤ m := by
       by_contra hlt
       push Not at hlt
@@ -78,7 +79,7 @@ theorem subfieldPairSp_of_four_le {r : ℕ} {K : Type} [Field K] [Finite K] [Cha
     have hc' : planeHom hvw (u2 c) ∈ H := hc
     rwa [e] at hc'
   exact eq_top_of_rootSet_eq_univ (rootSet_eq_univ hG₀ hroot (isRat_single k _)
-    (single_ne_zero _))
+    (SymplecticHigher.single_ne_zero _))
 
 theorem subfieldPairSp {r : ℕ} (hr : 2 ≤ r) : SubfieldPairSp r := by
   intro K _ _ hchar k p hp hp5 hK A hne
@@ -86,7 +87,7 @@ theorem subfieldPairSp {r : ℕ} (hr : 2 ≤ r) : SubfieldPairSp r := by
   by_cases h2 : Nat.card k = 2
   · exact subfieldPairSp_of_card_two hr k h2 hp hp5 hK A hne
   · have h4 : 4 ≤ Nat.card k := by
-      obtain ⟨m, hm1, hm⟩ := exists_card_eq_two_pow k
+      obtain ⟨m, hm1, hm⟩ := spHomTriv_card k
       have hm2 : 2 ≤ m := by
         by_contra hlt
         have : m = 1 := by omega

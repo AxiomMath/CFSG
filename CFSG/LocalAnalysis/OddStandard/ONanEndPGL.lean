@@ -3,6 +3,8 @@ module
 public import Certificates.Data.ONanF2PGL
 public import CFSG.GH74.KGroups.L34Tables
 public import CFSG.Literature.GL52Group
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.PermCent.KG5124GlueBase
 
 public section
 
@@ -124,7 +126,7 @@ theorem isConj_of_order_four_of_index_three
   classical
   obtain ⟨hcount, hcent, hcos⟩ := pglCheck_parts h
   obtain ⟨M, hP, hA⟩ := autModel e
-  have hPA : QP.originalSubgroup ≤ QA.originalSubgroup := P_le_A
+  have hPA : QP.originalSubgroup ≤ QA.originalSubgroup := Kernel.PkCV.KGrp.K5124.P_le_A'
   have hnorm : ∀ a ∈ QA.originalSubgroup, ∀ p ∈ QP.originalSubgroup,
       a * p * a⁻¹ ∈ QP.originalSubgroup := by
     intro a ha p hp
@@ -225,7 +227,7 @@ theorem isConj_of_order_four_of_index_three
       _ = orderOf (((M.e u₁ : M.P) : Equiv.Perm (Fin 42))) := (Subgroup.orderOf_coe _).symm
       _ = 4 := by rw [hu₁e]; exact h4
   have hcls : Nat.card {y : X // IsConj (u₁ : X) y} = 3780 := by
-    have h5 := CFSG.Literature.GL52.card_isConj_mul_card_centralizer (u₁ : X)
+    have h5 := card_isConj_mul_card_centralizer (u₁ : X)
     rw [hcardC, hcardX] at h5
     omega
   have hmemK : ∀ x : X, orderOf x = 4 → x ∈ K := fun x hx =>

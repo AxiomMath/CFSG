@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMARCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ExtraspecialCriterion
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -11,17 +12,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G}
-
-omit [Finite G] in
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
-
-private theorem add_self_eq_zero_V6 (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
 
 theorem Rgrp_center_le (h : Setting25 G t z z₁ ι zv R0 F) {x : G} (hx : x ∈ Rgrp h)
     (hc : ∀ y ∈ Rgrp h, x * y = y * x) : x ∈ zpowers z := by
@@ -35,8 +25,8 @@ theorem Rgrp_center_le (h : Setting25 G t z z₁ ι zv R0 F) {x : G} (hx : x ∈
       rw [hcomm]; group
     rw [hE.2 v] at hconj
     have heich : eichF zv u v = v := coordElt_injective h.injective_ι hconj
-    have h0 : eichF zv u v + v = 0 := by rw [heich, add_self_eq_zero_V6]
-    rw [eichF_add_self] at h0
+    have h0 : eichF zv u v + v = 0 := by rw [heich, L27.v6_add_self]
+    rw [HaradaLA.eichF_add_self_aux] at h0
     rw [hv] at h0
     simp only [zero_smul, mul_zero, add_zero, zero_add] at h0
     rcases eq_zero_or_eq_zero_of_smul_eq_zero h0 with hb | hz
@@ -65,8 +55,8 @@ theorem Rgrp_center_le (h : Setting25 G t z z₁ ι zv R0 F) {x : G} (hx : x ∈
       rw [← hyE.inv.2 a, inv_inv]
       exact hstep
     have heich : eichF zv u' a = a := coordElt_injective h.injective_ι hstep2
-    have h0 : eichF zv u' a + a = 0 := by rw [heich, add_self_eq_zero_V6]
-    rw [eichF_add_self] at h0
+    have h0 : eichF zv u' a + a = 0 := by rw [heich, L27.v6_add_self]
+    rw [HaradaLA.eichF_add_self_aux] at h0
     rw [ha_perp] at h0
     simp only [zero_smul, mul_zero, add_zero, zero_add] at h0
     rcases eq_zero_or_eq_zero_of_smul_eq_zero h0 with hb | hz

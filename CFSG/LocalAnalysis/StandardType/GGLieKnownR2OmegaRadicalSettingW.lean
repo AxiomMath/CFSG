@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalIrr
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalIrrFour
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoSiegelConj
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
 
 public section
 

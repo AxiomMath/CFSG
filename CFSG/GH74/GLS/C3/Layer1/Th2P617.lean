@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61Wrap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem mem_normalizer_of_pRank_le_four_cent (hG4 : pRank 2 G ≤ 4) {b : G} (hb
   have hβb' : β * b = b * β := mem_centralizer_singleton_iff.1 hβC
   have hJ' : IsPCompIn 2 (centralizer ({b} : Set G)) (cj β J) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hJ β
-    rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hβC] at this
+    rwa [ggRCS_map_conj_eq_of_mem hβC] at this
   have hne : cj β J ≠ J := fun h => hβJ (mem_normalizer_of_cj_eq h)
   have hle : cj β J ≤ centralizerSection J (pPrimeCoreOf 2 J) :=
     Stage1.Thm2.Recip.le_cSec_of_ne hJ' hJ hne
@@ -47,7 +48,7 @@ theorem mem_normalizer_of_pRank_le_four_cent (hG4 : pRank 2 G ≤ 4) {b : G} (hb
       rw [this]
       exact one_mem _
     have hodd : Odd (orderOf b) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J) (Subgroup.orderOf_dvd_natCard _ hbO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J) (Subgroup.orderOf_dvd_natCard _ hbO)
     rw [hb2] at hodd
     exact absurd hodd (by decide)
   have hcd : CommDisj (zpowers b) (cj β E₀) := by
@@ -55,16 +56,16 @@ theorem mem_normalizer_of_pRank_le_four_cent (hG4 : pRank 2 G ≤ 4) {b : G} (hb
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
       exact (Commute.zpow_left (show Commute b q from hbEc q hq) m).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hb2 hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hz.1 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.2) hbEβ
-  have hbel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hb2
+  have hbel := isElementaryAbelian_zpowers_of_orderOf_two hb2
   have hW₀el : CFSG.IsElementaryAbelian 2 ↥(zpowers b ⊔ cj β E₀) :=
     hcd.isElementaryAbelian_sup' hbel hEβel le_rfl le_rfl
   have hW₀rk : pRank 2 ↥(zpowers b ⊔ cj β E₀) = 1 + pRank 2 ↥J := by
     rw [hcd.pRank_sup hbel hEβel le_rfl le_rfl, Th2.pRank_zpowers_of_orderOf_two hb2, hEβrk]
   have hbcs : b ∈ centralizerSection J (pPrimeCoreOf 2 J) :=
-    C3.Layer1.Back.mem_centralizerSection_of_centralizes hbJc (TwoThin.pPrimeCoreOf_le J)
+    C3.Layer1.Back.mem_centralizerSection_of_centralizes hbJc (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J)
   have hW₀cs : zpowers b ⊔ cj β E₀ ≤ centralizerSection J (pPrimeCoreOf 2 J) :=
     sup_le (zpowers_le.2 hbcs) hEβle
   have hW₀2 : IsPGroup 2 ↥(zpowers b ⊔ cj β E₀) := CFSG.IsElementaryAbelian.isPGroup 2 _

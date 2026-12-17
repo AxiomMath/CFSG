@@ -118,7 +118,7 @@ theorem exists_conj_rootGroup_le
   obtain ⟨-, ⟨eQ⟩, -⟩ := odd_arbitrary_root_pair_SL2_p_components .E6 K hK2 hβ
   have hLmap : L.map (adjointGroup .E6 K).subtype =
       rootSubgroup .E6 K (e6D5TwRoot 0) ⊔ rootSubgroup .E6 K (-e6D5TwRoot 0) := by
-    rw [hL, Subgroup.map_sup, map_subtype_rootGroup _ hβ, map_subtype_rootGroup _ (IsRoot.neg hβ)]
+    rw [hL, Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ hβ, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg hβ)]
   let eL : SL2 K ≃* L := (eQ.trans (MulEquiv.subgroupCongr hLmap.symm)).trans
     (L.equivMapOfInjective _ (adjointGroup .E6 K).subtype_injective).symm
   have : Finite L := Finite.of_equiv _ eL.toEquiv
@@ -128,7 +128,7 @@ theorem exists_conj_rootGroup_le
   have hUL : Ub ≤ L := le_sup_left
   have hcardU : Nat.card Ub = Nat.card K := by
     rw [Nat.card_congr (Ub.equivMapOfInjective _ (adjointGroup .E6 K).subtype_injective).toEquiv,
-      hUb, map_subtype_rootGroup _ hβ, CFSG.Blueprint.Chevalley.card_rootSubgroup]
+      hUb, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ hβ, CFSG.Blueprint.Chevalley.card_rootSubgroup]
   set U' : Subgroup L := Ub.subgroupOf L with hU'
   have hcardU' : Nat.card U' = Nat.card K := by
     rw [hU', ← hcardU]

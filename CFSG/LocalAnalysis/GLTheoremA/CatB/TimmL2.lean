@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmL2Unip
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_W_of_iff {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)} {w : Fin n
     w ∈ W_of A ↔ ∃ u, (M[A] - 1) *ᵥ u = w := by
   unfold W_of
   rw [LinearMap.mem_range]
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem sq_zero_of_involution {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)}
     (hAA : M[A] * M[A] = 1) (v : Fin n → ZMod 2) : (M[A] - 1) *ᵥ ((M[A] - 1) *ᵥ v) = 0 := by
@@ -34,7 +36,7 @@ theorem sq_zero_of_involution {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)}
     rw [sub_mulVec, one_mulVec]
   rw [hN', hN' v, mulVec_sub, hA2]
   rw [show (v - M[A] *ᵥ v) - (M[A] *ᵥ v - v) = (v + v) - (M[A] *ᵥ v + M[A] *ᵥ v) by abel,
-    add_self_zmod2, add_self_zmod2, sub_self]
+    inv_add_self_fin, inv_add_self_fin, sub_self]
 
 theorem W_of_facts {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)} (hAA : M[A] * M[A] = 1)
     (hA1 : A ≠ 1) :
@@ -53,7 +55,7 @@ theorem W_of_facts {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)} (hAA : M[A] 
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, Matrix.zero_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec]
     exact hcon v
   have hxW : (M[A] - 1) *ᵥ x ∈ W_of A := mem_W_of_iff.2 ⟨x, rfl⟩
   have hbot : W_of A ≠ ⊥ := by
@@ -70,7 +72,7 @@ theorem W_of_facts {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)} (hAA : M[A] 
   have hle : W_of A ≤ LinearMap.ker (Matrix.toLin' (M[A] - 1)) := by
     intro w hw
     obtain ⟨u, rfl⟩ := mem_W_of_iff.1 hw
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact sq_zero_of_involution hAA u
   have h1 := gen_rn (Matrix.toLin' (M[A] - 1))
   have h2 := Submodule.finrank_mono hle
@@ -162,19 +164,6 @@ theorem exists_normalizing_element (hn : 3 ≤ n) {A : Matrix.SpecialLinearGroup
   rw [← mulVec_mulVec, ← mulVec_mulVec, hL, hR, mulVec_add, hAx] at hmat
   exact hx (left_eq_add.1 (add_left_cancel hmat))
 
-theorem mem_normalizer_comap {G H : Type} [Group G] [Group H] (e : G ≃* H) (U : Subgroup H)
-    (g : G) :
-    g ∈ normalizer ((U.comap e.toMonoidHom : Subgroup G) : Set G) ↔
-      e g ∈ normalizer (U : Set H) := by
-  simp only [Subgroup.mem_normalizer_iff, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom,
-    map_mul, map_inv]
-  constructor
-  · intro hg h'
-    obtain ⟨h, rfl⟩ := e.surjective h'
-    exact hg h
-  · intro hg h
-    exact hg (e h)
-
 theorem not_isMaxTwoLocal_centralizer_SL {G : Type} [Group G] (hn : 3 ≤ n)
     (e : G ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) {z : G} (hz : orderOf z = 2) :
     ¬ IsMaxTwoLocalSubgroup (centralizer ({z} : Set G)) := by
@@ -219,10 +208,10 @@ theorem not_isMaxTwoLocal_centralizer_SL {G : Type} [Group G] (hn : 3 ≤ n)
     have hcomm : e g * e z = e z * e g := by
       have := congrArg e hg
       rwa [map_mul, map_mul] at this
-    exact (mem_normalizer_comap e _ g).2 (normalizer_unip_of_comm hcomm)
+    exact (bru_mem_normalizer_comap e _ g).2 (normalizer_unip_of_comm hcomm)
   have heq := hmax.2 (normalizer (P : Set G)) hTL hle
   have hmem : e.symm g₀ ∈ normalizer (P : Set G) := by
-    refine (mem_normalizer_comap e _ _).2 ?_
+    refine (bru_mem_normalizer_comap e _ _).2 ?_
     rw [MulEquiv.apply_symm_apply]
     exact hg₀N
   rw [heq, Subgroup.mem_centralizer_singleton_iff] at hmem

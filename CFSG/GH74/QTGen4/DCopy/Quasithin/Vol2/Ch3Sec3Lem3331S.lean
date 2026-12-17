@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3331
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3331S
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 namespace CFSG.Quasithin.H13
@@ -54,7 +59,7 @@ theorem card_C_Z_F4 [CFSG.GH74.QTGen4.Finite4 G]
       have h2 := hZV hz
       rw [hV4] at h2
       exact (sup_le_sup_right hVL _) h2
-    obtain ⟨u, hu, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCZU).mp h1
+    obtain ⟨u, hu, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCZU).mp h1
     refine ⟨u, ⟨?_, hu⟩, c, hc, rfl⟩
     have := (quasithinOmegaOneCenter T).mul_mem hz ((quasithinOmegaOneCenter T).inv_mem hc.1)
     rwa [mul_inv_cancel_right] at this
@@ -63,7 +68,7 @@ theorem card_C_Z_F4 [CFSG.GH74.QTGen4.Finite4 G]
   obtain ⟨t₂, ht₂, e₂⟩ := CZA6.mem_image_sylow ρ hLTN hTidx (fun t ht => hρT t ht) hH
     CZA6.s1_mem_sylowS6 s1_mem_alt
   have hTZ : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hfixZ : ∀ u : ↥(blockU L), (u : G) ∈ quasithinOmegaOneCenter T →
       Multiplicative.toAdd (β u) = 0 ∨ Multiplicative.toAdd (β u) = CZA6.w0 := by
     intro u huZ
@@ -87,7 +92,7 @@ theorem card_C_Z_F4 [CFSG.GH74.QTGen4.Finite4 G]
     fun z hz => ⟨hZT hz.1, hz.2⟩
   have hAd : CFSG.conjugate (quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G)) d ≤
       quasithinOmegaOneCenter T := fun x hx => by
-    have h1 := (mem_conjugate_iff.mp hx).1
+    have h1 := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx).1
     have := conj_mem_omegaOneCenter (Subgroup.inv_mem _ hdT) h1
     simpa [mul_assoc] using this
   have hAAd : (quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G)) ⊓
@@ -95,7 +100,7 @@ theorem card_C_Z_F4 [CFSG.GH74.QTGen4.Finite4 G]
     have h1 := (h27 G T M L D h d hdD hdM hdV hTC).1
     rw [eq_bot_iff] at h1 ⊢
     intro x hx
-    exact h1 ⟨hAC hx.1, mem_conjugate_iff.mpr (hAC (mem_conjugate_iff.mp hx.2))⟩
+    exact h1 ⟨hAC hx.1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hAC (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx.2))⟩
   have hcardAd : Nat.card (CFSG.conjugate
       (quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G)) d) =
       Nat.card ↥(quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G)) :=
@@ -156,7 +161,7 @@ theorem step3_3_31S_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
     CZA6.exists_rho_cZ h38 h39 h hA6 hTL
   have hρ1 : ∀ g (hg : g ∈ L ⊔ T), ρ ⟨g, hLTN hg⟩ = 1 ↔ g ∈ Q := fun g hg =>
     ⟨hK g hg _, fun hgQ => (hker g hg _).mpr (hQV hgQ)⟩
-  have hH := eq_alternatingGroup_or_eq_top (H := (ρ.comp (Subgroup.inclusion hLTN)).range)
+  have hH := eq_alt_or_top (H := (ρ.comp (Subgroup.inclusion hLTN)).range)
     (fun s hs => by
       obtain ⟨ℓ, hℓ, e⟩ := hρL s hs
       exact ⟨⟨ℓ, Subgroup.mem_sup_left hℓ⟩, e⟩)
@@ -172,7 +177,7 @@ theorem step3_3_31S_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
       rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv,
         nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
       rfl
-    rw [Vol2.Ch11.SecA.card_of_isPSL (by norm_num) hP, h2] at h1
+    rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hP, h2] at h1
     revert h1
     decide
   obtain ⟨-, h25b, -⟩ := h25 G T M L D h
@@ -184,7 +189,7 @@ theorem step3_3_31S_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
     rwa [hYP, hRP] at this
   have hdP : d ∈ Subgroup.normalizer (pre ρ hLTN p1 : Set G) := by
     rw [← hYP]
-    exact C1.mem_normalizer_sup (hDY hdD) hdT
+    exact mem_normalizer_sup' (hDY hdD) hdT
   have hdinv : ∀ {H : Subgroup G}, d ∈ Subgroup.normalizer (H : Set G) → ∀ x,
       d * x * d⁻¹ ∈ H → x ∈ H := by
     intro H hd x hx
@@ -193,13 +198,13 @@ theorem step3_3_31S_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
   have hQR : Q ≤ pre ρ hLTN r1 := fun g hg => (mem_pre ρ hLTN).mpr ⟨hQLT hg, by
     rw [(hρ1 g (hQLT hg)).mpr hg]
     exact Subgroup.one_mem _⟩
-  have hVdT : Vd ≤ T := fun x hx => hdinv hdT x (hVT (mem_conjugate_iff.mp hx))
-  have hVdR : Vd ≤ pre ρ hLTN r1 := fun x hx => hdinv hdR x (hQR (hVQ (mem_conjugate_iff.mp hx)))
+  have hVdT : Vd ≤ T := fun x hx => hdinv hdT x (hVT (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx))
+  have hVdR : Vd ≤ pre ρ hLTN r1 := fun x hx => hdinv hdR x (hQR (hVQ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)))
   have hVdLT : Vd ≤ L ⊔ T := hVdT.trans le_sup_right
   have hconjVd : ∀ g, d * g * d⁻¹ ∈ Subgroup.normalizer (V : Set G) → ∀ x ∈ Vd,
       g * x * g⁻¹ ∈ Vd := by
     intro g hg x hx
-    rw [mem_conjugate_iff] at hx ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx ⊢
     have e : d * (g * x * g⁻¹) * d⁻¹ = (d * g * d⁻¹) * (d * x * d⁻¹) * (d * g * d⁻¹)⁻¹ := by
       group
     rw [e]
@@ -210,7 +215,7 @@ theorem step3_3_31S_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
     hconjVd g (hLTV (pre_le_sup ρ hLTN p1 ((Subgroup.mem_normalizer_iff.mp hdP g).mp hg)))
   have hVdab : ∀ a ∈ Vd, ∀ b ∈ Vd, a * b = b * a := by
     intro a ha b hb
-    have h1 := hVab _ (mem_conjugate_iff.mp ha) _ (mem_conjugate_iff.mp hb)
+    have h1 := hVab _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb)
     have e : d * (a * b) * d⁻¹ = d * (b * a) * d⁻¹ := by
       calc d * (a * b) * d⁻¹ = (d * a * d⁻¹) * (d * b * d⁻¹) := by group
         _ = (d * b * d⁻¹) * (d * a * d⁻¹) := h1

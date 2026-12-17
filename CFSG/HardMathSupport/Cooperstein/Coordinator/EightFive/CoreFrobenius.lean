@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.PermLattice
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Perfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,10 +59,6 @@ theorem permSum_pairVec (w : Fin n → X) (a b : Fin n) :
   simp only [pairVec_apply, add_smul, ite_smul, one_smul, zero_smul, Finset.sum_add_distrib,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-theorem add_self_eq_zero' (x : X) : x + x = 0 := by
-  have h : (1 + 1 : ZMod 2) = 0 := by decide
-  rw [← one_smul (ZMod 2) x, ← add_smul, h, zero_smul]
-
 theorem coe_pairEW (a b : Fin n) : ((pairEW a b : evenWeight n) : Fin n → ZMod 2) = pairVec a b :=
   funext fun p => by rw [pairEW_apply, pairVec_apply]
 
@@ -69,7 +68,7 @@ omit [Module (ZMod 2) X] in
   QuotientAddGroup.lift (evenWeightOnes n) (φ.comp (evenWeight n).subtype) fun x hx => by
     rw [AddMonoidHom.mem_ker]
     obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes hx
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · have : (x : Fin n → ZMod 2) = 0 := funext hc
       simp [this]
     · have : (x : Fin n → ZMod 2) = allOnes n := funext fun i => hc i
@@ -107,7 +106,7 @@ theorem exists_heartEquiv_of_fixed (hn : 5 ≤ n) (ι : Fin m ↪ Fin n) {ω : F
     rw [permSum_apply, permSum_apply, map_sum]
     rw [← Equiv.sum_comp (g : Perm (Fin n))]
     refine Finset.sum_congr rfl fun q _ => ?_
-    rw [actPM_apply, perm_inv_apply_apply, ZMod.map_smul, hw]
+    rw [actPM_apply, ComponentClassification.SolMax.NFOrb.perm_inv_apply, ZMod.map_smul, hw]
   have hone : permSum w (allOnes n) = 0 := by
     refine hfix _ fun g => ?_
     rw [← hφ, actPM_allOnes]
@@ -129,7 +128,7 @@ theorem exists_heartEquiv_of_fixed (hn : 5 ≤ n) (ι : Fin m ↪ Fin n) {ω : F
       rw [hΦ, heartLift_mk, coe_pairEW, permSum_pairVec, hwω] at h1
       have h2 := congrArg (· + v) h1
       simp only [zero_add] at h2
-      rw [add_comm, ← add_assoc, add_self_eq_zero', zero_add] at h2
+      rw [add_comm, ← add_assoc, f2_add_self, zero_add] at h2
       exact h2
     refine hv0 (hfix v fun g => ?_)
     rw [← hwω, hw, hwb, hwω]
@@ -173,7 +172,7 @@ theorem false_of_functional (hn : 5 ≤ n) (ι : Fin m ↪ Fin n) {ω : Fin n}
     set q := (g : Perm (Fin n))⁻¹ p with hq
     have hh : (((gp p)⁻¹ * g * gp q : alternatingGroup (Fin n)) : Perm (Fin n)) ω = ω := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply, hgp]
-      rw [hq, perm_apply_inv_apply]
+      rw [hq, CFSG.perm_apply_inv_self]
       exact inv_apply_of_apply (hgp p)
     have h1 : (gp p)⁻¹ * g = ((gp p)⁻¹ * g * gp q) * (gp q)⁻¹ := by group
     rw [actPM_apply, hψapp, hψapp, ← endo_mul_apply, h1, endo_mul_apply, hffix _ hh]

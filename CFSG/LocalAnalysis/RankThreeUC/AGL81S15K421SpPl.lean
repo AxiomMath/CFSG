@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpB
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpCW
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,23 +24,6 @@ variable {F : Type} [Field F] [CharP F 2]
     by rw [← hmul, inv_mul_cancel, hone]⟩, hs g⟩
   map_one' := Subtype.ext (Units.ext hone)
   map_mul' g h := Subtype.ext (Units.ext (hmul g h))
-
-theorem sl2_symp (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (g : Matrix (Fin 2) (Fin 2) F)ᵀ * !![0, 1; 1, 0] * (g : Matrix (Fin 2) (Fin 2) F) =
-      !![0, 1; 1, 0] := by
-  have h2 := two_eq_zero_F F
-  have hdet : (g : Matrix (Fin 2) (Fin 2) F).det = 1 := g.2
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination ((g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination hdet + ((g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination hdet + ((g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination ((g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 1) * h2
 
 end Hom
 
@@ -125,8 +110,6 @@ theorem mem_centralizer_of_bd3 {x g : ↥(SpI F)} {u v w a b c : Matrix (Fin 2) 
     ((g : GL Idx F) : Matrix Idx Idx F) * ((h : GL Idx F) : Matrix Idx Idx F)
   rw [hx, hg, bd3_mul, bd3_mul, hu, hv, hw]
 
-theorem zmod3_val_one : (1 : ZMod 3).val = 1 := rfl
-
 theorem av_val (x : V3) :
     ((((monoSp F).av x : ↥(SpI F)) : GL Idx F) : Matrix Idx Idx F) =
       bd (fun j => (tm F 0 1) ^ (x j).val) := bc_aMat x
@@ -138,7 +121,7 @@ theorem av_rep0 :
   unfold bd3
   congr 1
   funext j
-  fin_cases j <;> simp [rep, zmod3_val_one]
+  fin_cases j <;> simp [rep, CFSG.val_one3]
 
 theorem av_rep1 :
     ((((monoSp F).av (rep 1) : ↥(SpI F)) : GL Idx F) : Matrix Idx Idx F) =
@@ -147,7 +130,7 @@ theorem av_rep1 :
   unfold bd3
   congr 1
   funext j
-  fin_cases j <;> simp [rep, zmod3_val_one]
+  fin_cases j <;> simp [rep, CFSG.val_one3]
 
 theorem av_rep2 :
     ((((monoSp F).av (rep 2) : ↥(SpI F)) : GL Idx F) : Matrix Idx Idx F) =
@@ -156,7 +139,7 @@ theorem av_rep2 :
   unfold bd3
   congr 1
   funext j
-  fin_cases j <;> simp [rep, zmod3_val_one]
+  fin_cases j <;> simp [rep, CFSG.val_one3]
 
 end Place
 

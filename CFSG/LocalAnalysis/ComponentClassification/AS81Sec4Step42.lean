@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step41
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowModel
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -146,11 +151,6 @@ theorem exists_dihedral_rel {X : Type*} [Group X] [Finite X] (h8 : Nat.card X = 
       · rw [pow_succ, hr2, ← mul_assoc]
         exact hne1 (hnot (K.mul_mem hx hyx) hτ)
 
-omit [Finite G] in
-theorem inf_normalizer_le_normalizer :
-    normalizer (E : Set G) ⊓ normalizer (F : Set G) ≤
-      normalizer ((E ⊔ F : Subgroup G) : Set G) := fun _ hn => mem_normalizer_sup hn.1 hn.2
-
 namespace PlaneData
 
 variable (hD : PlaneData G A R g E F)
@@ -184,7 +184,7 @@ theorem normalizer_inf_eq :
     normalizer ((E ⊔ F : Subgroup G) : Set G) ⊓ normalizer (E : Set G) =
       normalizer (E : Set G) ⊓ normalizer (F : Set G) :=
   le_antisymm (fun _ hn => ⟨hn.2, hD.mem_normalizer_F hn.1 hn.2⟩)
-    (fun _ hn => ⟨inf_normalizer_le_normalizer hn, hn.1⟩)
+    (fun _ hn => ⟨normalizer_inf_le_sup hn, hn.1⟩)
 
 theorem normalizer_le_normalizer_inf :
     normalizer ((E ⊔ F : Subgroup G) : Set G) ≤
@@ -223,7 +223,7 @@ theorem mem_of_mem_sup_odd' {S O : Subgroup G} (hS : IsPGroup 2 S) (hO : Odd (Na
   rw [coe_mul_of_left_le_normalizer_right S O hN] at hx'
   obtain ⟨s, hs, o, ho, rfl⟩ := hx'
   have hso : Commute s o := mem_centralizer_iff.mp (hOS ho) s hs
-  have hSO : S ⊓ O = ⊥ := two_subgroup_of_odd_eq_bot (S ⊓ O) O (hS.to_le inf_le_left) hO
+  have hSO : S ⊓ O = ⊥ := two_in_odd_eq_bot (S ⊓ O) O (hS.to_le inf_le_left) hO
     inf_le_right
   have hok : o ^ 2 ^ k = 1 := by
     have h1 : s ^ 2 ^ k * o ^ 2 ^ k = 1 := by rw [← hso.mul_pow]; exact hxk
@@ -307,7 +307,7 @@ theorem card_inf (hD' : PlaneData G A R g F E) :
     inf_le_left
   have hKH : ptsKer R E ≤ normalizer (E : Set G) ⊓ normalizer (F : Set G) := fun κ hκ =>
     Subgroup.mem_inf.mpr ⟨ptsKer_le_normalizer hκ, hD.ptsKer_le_normalizer_other hκ⟩
-  have h := card_eq_card_inf_ker_mul_card_map (pointsAction R E)
+  have h := card_eq_mul_card_map (pointsAction R E)
     ((normalizer (E : Set G) ⊓ normalizer (F : Set G)).subgroupOf (normalizer (E : Set G)))
   rw [hD.card_image_inf hD'] at h
   have hK' : (ptsKer R E).subgroupOf (normalizer (E : Set G)) = (pointsAction R E).ker :=
@@ -333,13 +333,13 @@ theorem factorization_card_inf (hD' : PlaneData G A R g F E) :
   have hpos : Nat.card (centralizer (E : Set G)) ≠ 0 := Nat.card_pos.ne'
   rw [hD.card_inf hD', ← hrel, ← mul_assoc, show 48 * 3 = 2 ^ 4 * 9 by norm_num,
     Nat.factorization_mul (by norm_num) hpos, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.coe_add, Pi.add_apply, hC]
+  simp only [FunLike.coe_add, Pi.add_apply, hC]
   rw [Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9)]
 
 theorem card_sup : Nat.card (E ⊔ F : Subgroup G) = 2 ^ 8 := by
   have hFE : F ≤ normalizer (E : Set G) := hD.F_le_normalizer
-  have h := card_sup_mul_card_inf hFE
+  have h := card_sup_mul_card_inf_ch62 hFE
   rw [card_inf_of_frame hD.frame, hD.frame.cardE, hD.frame.cardF] at h
   omega
 
@@ -367,7 +367,7 @@ theorem mem_of_mem_ptsKer {κ : G} (hκ : κ ∈ ptsKer R E) {k : ℕ} (hk : κ 
   have : Fintype ↥(pointsIn R E) := Fintype.ofFinite _
   obtain ⟨L, -, hLN, hperf, -, hK3, -, -⟩ := hD.exists_even
   obtain ⟨hpow, -⟩ := centralizes_of_relIndex_three centralizer_le_ptsKer
-    ptsKer_le_normalizer (fun n hn c hc => conj_mem_centralizer hn hc)
+    ptsKer_le_normalizer (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc)
     (fun n hn k hk => conj_mem_ptsKer hn hk) hK3 hLN hperf
   have h3 := hpow κ hκ
   have hC : κ ∈ centralizer (E : Set G) := by
@@ -462,7 +462,7 @@ theorem sq_mem_of_mem_inf (hD' : PlaneData G A R g F E) {S₁ : Subgroup G}
       rw [h, ← map_mul]
       rfl
   have hSS := hD.sup_le_sylow hS₁
-  have huS : u ∈ S₁ ⊓ normalizer (E : Set G) := ⟨hSS (mem_sup_right hu), hD.F_le_normalizer hu⟩
+  have huS : u ∈ S₁ ⊓ normalizer (E : Set G) := ⟨hSS (Subgroup.mem_sup_right hu), hD.F_le_normalizer hu⟩
   have hκ' : u⁻¹ * (x * x) ∈ ptsKer R E := by
     refine mem_ptsKer.mpr ⟨mul_mem (inv_mem (hD.F_le_normalizer hu)) (mul_mem hxE hxE), ?_⟩
     have e : (⟨u⁻¹ * (x * x), mul_mem (inv_mem (hD.F_le_normalizer hu)) (mul_mem hxE hxE)⟩ :
@@ -473,7 +473,7 @@ theorem sq_mem_of_mem_inf (hD' : PlaneData G A R g F E) {S₁ : Subgroup G}
     mul_mem (inv_mem huS) (mul_mem hx hx)
   have hE := hD.mem_of_mem_ptsKer hκ' (hpow _ hκS)
   rw [show x * x = u * (u⁻¹ * (x * x)) by group]
-  exact mul_mem (mem_sup_right hu) (mem_sup_left hE)
+  exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left hE)
 
 end PlaneData
 
@@ -519,7 +519,7 @@ include hD
 
 theorem normalizer_R_le : normalizer (R : Set G) ≤ normalizer (A : Set G) := by
   have hstd := hD.frame.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hR1 : R ≠ ⊥ := by
     intro h
     have := hD.frame.cardR
@@ -707,7 +707,7 @@ theorem step42_quot (hD' : PlaneData G A R g F E) {S₁ : Subgroup G}
     set Kb := (S₂.subgroupOf S₁).map π with hKb
     have hK4 : Nat.card Kb = 4 := by
       show Nat.card ((S₂.subgroupOf S₁).map π) = 4
-      have h := card_eq_card_inf_ker_mul_card_map π (S₂.subgroupOf S₁)
+      have h := card_eq_mul_card_map π (S₂.subgroupOf S₁)
       have hle : N ≤ S₂.subgroupOf S₁ := fun y hy => (hiff y).mpr (hSN hy)
       have hS₂' : Nat.card (S₂.subgroupOf S₁) = 2 ^ 10 :=
         (Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv).trans hcard₂

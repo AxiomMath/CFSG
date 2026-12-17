@@ -43,7 +43,7 @@ private theorem jcoreE7_levi
     ∃ γ ∈ (e7Datum K).roots, ggRootLevi (e7Datum K) γ ≤ J := by
   have hJ' : IsComponentOf (J.map (e7MinEquivAdjoint K).toMonoidHom)
       (Subgroup.centralizer {e7MinEquivAdjoint K u}) := by
-    rw [← LayerPDivExc.map_centralizer_singleton (e7MinEquivAdjoint K) u]
+    rw [← map_centralizer_singleton_eq (e7MinEquivAdjoint K) u]
     exact LayerPDivExc.isComponentOf_map (e7MinEquivAdjoint K).injective hJ
   have hv : ((e7MinEquivAdjoint K u : adjointGroup .E7 K) : ModGL .E7 K) ∈ torusGroup .E7 K :=
     jcoreE7_mem_torusGroup hu

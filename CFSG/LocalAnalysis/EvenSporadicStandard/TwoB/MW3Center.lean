@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.MW3Equiv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.MW3Co1Class
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.MW3Group
 public import CFSG.Monster.Existence.BabyW3Griess
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,14 +21,14 @@ theorem natCard_centralizer_inf_rhoQvis :
     Nat.card ↥(rhoQvis ⊓ Subgroup.centralizer ({cosetRep 1} : Set Gvis)) = 2 ^ 17 := by
   have h := ncard_conj_mul_natCard_inf_centralizer rhoQvis (cosetRep 1)
   have h1 : {u : Gvis | ∃ g ∈ rhoQvis, u = g⁻¹ * cosetRep 1 * g}.ncard = 256 :=
-    ncard_qmatClass_h1
+    B.CTIB.ncard_qmatClass_cosetRep_one
   rw [h1, natCard_rhoQvis] at h
   omega
 
 theorem natCard_map_piVis_centralizer :
     Nat.card ((Subgroup.centralizer ({cosetRep 1} : Set Gvis)).map piVis) =
       2 ^ 21 * 3 ^ 5 * 5 ^ 2 * 7 := by
-  have h := natCard_eq_natCard_map_mul piVis (Subgroup.centralizer ({cosetRep 1} : Set Gvis))
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker piVis (Subgroup.centralizer ({cosetRep 1} : Set Gvis))
   rw [ker_piVis, inf_comm, natCard_centralizer_inf_rhoQvis, natCard_centralizer_cosetRep_one] at h
   omega
 

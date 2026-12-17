@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteen
 public import CFSG.LocalAnalysis.WeakClosure81.SevenInH
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenShape
 public import CFSG.LocalAnalysis.WeakClosure81.W15TenSeven
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,25 +32,6 @@ structure XData15 (V₀ U H Q₀ : Subgroup G) (p : ℕ) (X : Subgroup G) (v : G
   heis : Nat.card ↥X = p ^ 3 → ∃ x z g : G, HeisConfig p X v x z g ∧
     iHull15 V₀ U H ⊓ centralizer ({z} : Set G) = ⊥ ∧
     iHull15 V₀ U H ⊓ centralizer ({x} : Set G) ≤ centralizer ({v} : Set G)
-
-omit [Finite G] in
-private theorem b15_relIndex_sup_eq_relIndex_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B h) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
 
 omit [Finite G] in
 private theorem b15_heisConfig_map {K : Type} [Group K] (f : K →* G)
@@ -129,7 +111,7 @@ private theorem b15_W15ElevenX_pair {V H E Q : Subgroup G} {p : ℕ} [Fact p.Pri
     obtain ⟨g, -, -, hnot⟩ := mem_omegaSet.mp hVΩ
     exact hnot (h.trans hIO)
   obtain ⟨v, hvV, hvI⟩ := Set.not_subset.mp hVnI
-  have hv : v * v = 1 := elemAbelian_mul_self hV hvV
+  have hv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hvV
   have hVv : V ≤ zpowers v ⊔ iSub V H E :=
     (le_zpowers_sup_of_relIndex_eq_two inf_le_left hindex hvV (fun h => hvI h.2)).trans
       (sup_le_sup_left inf_le_right _)
@@ -214,8 +196,8 @@ private theorem b15_W15ElevenX_pair_in {V H E Q I : Subgroup G} {p : ℕ} [Fact 
     hQp.of_equiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hQH) he).symm
   obtain ⟨P, v, hPQ, hPI, hPIQ, hvV, hvI, hvN, hPv, hcent, hcomm, hheis⟩ :=
     b15_W15ElevenX_pair (G := ↥H) (V := V.subgroupOf H) (H := ⊤) (E := E.subgroupOf H)
-      (Q := Q.subgroupOf H) hp (isElemAbelian_subgroupOf hV) (isTI_subgroupOf hVH hTI)
-      (isMulCommutative_subgroupOf hE) le_top (hEnorm.subgroupOf ⊤) (fun _ _ => le_top)
+      (Q := Q.subgroupOf H) hp (RankThreeTheoremC.thg_isElemAbelian_subgroupOf hV) (isTI_subgroupOf hVH hTI)
+      (EvenBN.Tits.I21.BranchZ.isMulCommutative_subgroupOf hE) le_top (hEnorm.subgroupOf ⊤) (fun _ _ => le_top)
       (subgroupOf_mem_omegaSet hVΩ hVH)
       (by rw [hKeq]; exact fun x hx => hQK hx) (by rw [hIeq]; exact fun x hx => hIQ hx)
       (by have := hQhat; infer_instance)
@@ -307,7 +289,7 @@ theorem Cfg1511.exists_xData {M V₀ V U S H P Q₀ : Subgroup G} {p : ℕ}
   have hXrelQ : X.relIndex Q₀ = Nat.card (iHull15 V₀ U H) := by
     have h1 : X.relIndex Q₀ = X.relIndex (iHull15 V₀ U H ⊔ X) := by
       rw [← hXsup, sup_comm]
-    rw [h1, b15_relIndex_sup_eq_relIndex_of_le_normalizer hXnormN,
+    rw [h1, relIndex_sup_eq_relIndex_of_le_normalizer hXnormN,
       ← Subgroup.inf_relIndex_right X (iHull15 V₀ U H), hXinf, Subgroup.relIndex_bot_left]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hI2 : IsPGroup 2 (iHull15 V₀ U H) :=
@@ -395,7 +377,7 @@ theorem conjClosure_eq (c : Cfg1511 M V₀ V U S H P Q₀ p)
       Subgroup.mem_sup_left (Hyp1510.v1Sub15_le_iHull15 V₀ U H hz'n)
     have hwz' : w * (m * z * m⁻¹) * w⁻¹ = m * z * m⁻¹ := by
       have hcomm : w * (m * z * m⁻¹) = (m * z * m⁻¹) * w :=
-        B2F.isElemAbelian_comm c.cex.hyp.elemAbelian₀ hw (v1Sub15_le_left V₀ U hz'n)
+        RankThreeTheoremC.parity_comm c.cex.hyp.elemAbelian₀ hw (v1Sub15_le_left V₀ U hz'n)
       rw [hcomm]; group
     have hiz' : i * (m * z * m⁻¹) * i⁻¹ = m * z * m⁻¹ := by
       have hcomm : i * (m * z * m⁻¹) = (m * z * m⁻¹) * i :=
@@ -416,3 +398,41 @@ theorem conjClosure_eq (c : Cfg1511 M V₀ V U S H P Q₀ p)
 end XData15
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Cfg1511
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {V₀ : Subgroup G} {V : Subgroup G} {U : Subgroup G} {S : Subgroup G} {H : Subgroup G} {P : Subgroup G} {Q₀ : Subgroup G} {X : Subgroup G} {p : ℕ} {v : G}
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.Cfg1511.exists_equiv_quot [((iHull15 V₀ U H).subgroupOf Q₀).Normal]
+    (c : Cfg1511 M V₀ V U S H P Q₀ p) (hX : XData15 V₀ U H Q₀ p X v) :
+    ∃ φ : ↥X →* (↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀), Function.Bijective φ ∧
+      ∀ x : ↥X, φ x = QuotientGroup.mk ⟨(x : G), hX.le x.2⟩ := by
+  refine ⟨(QuotientGroup.mk' ((iHull15 V₀ U H).subgroupOf Q₀)).comp (Subgroup.inclusion hX.le),
+    ⟨?_, ?_⟩, fun x => rfl⟩
+  · refine (injective_iff_map_eq_one _).2 fun x hx => ?_
+    have h1 : (Subgroup.inclusion hX.le x : ↥Q₀) ∈ (iHull15 V₀ U H).subgroupOf Q₀ :=
+      (QuotientGroup.eq_one_iff _).1 hx
+    have h2 : (x : G) ∈ X ⊓ iHull15 V₀ U H := ⟨x.2, Subgroup.mem_subgroupOf.1 h1⟩
+    rw [hX.inf_eq] at h2
+    exact Subtype.ext (Subgroup.mem_bot.1 h2)
+  · intro n
+    induction n using QuotientGroup.induction_on with
+    | H q =>
+      have hXN : X ≤ normalizer (iHull15 V₀ U H : Set G) :=
+        (hX.le_H c).trans (Hyp1510.le_normalizer_iHull15 V₀ U H)
+      have hq : (q : G) ∈ (↑(X ⊔ iHull15 V₀ U H) : Set G) := by
+        rw [hX.sup_eq]
+        exact q.2
+      rw [Subgroup.coe_mul_of_left_le_normalizer_right X (iHull15 V₀ U H) hXN] at hq
+      obtain ⟨x, hx, i, hi, hxi⟩ := hq
+      refine ⟨⟨x, hx⟩, ?_⟩
+      change (QuotientGroup.mk (Subgroup.inclusion hX.le ⟨x, hx⟩) :
+        ↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀) = QuotientGroup.mk q
+      rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
+      have h3 : x⁻¹ * (q : G) = i := by rw [← hxi]; group
+      simpa [h3] using hi
+
+end CFSG.LocalAnalysis.WeakClosure81.Cfg1511

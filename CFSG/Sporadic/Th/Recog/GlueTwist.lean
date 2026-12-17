@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Th.Recog.AutD
 public import CFSG.Sporadic.Th.Recog.YGhat
 public import CFSG.Sporadic.Th.Recog.SplitT
 public import CFSG.Sporadic.Th.Recog.ConjE8
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,8 +28,8 @@ theorem ThCore.orderOf_psi_t (C : ThCore G) : orderOf (C.ψ tLetter : G) = 3 := 
 theorem ThCore.psi_mem_normalizer (C : ThCore G) {m : ↥Max3.M}
     (hm : (m : ↥J) ∈ Subgroup.normalizer (Subgroup.zpowers (hswJ 6) : Set ↥J)) :
     (C.ψ m : G) ∈ Subgroup.normalizer (Subgroup.zpowers (C.ψ tLetter : G) : Set G) := by
-  rw [mem_normalizer_zpowers_iff orderOf_hswJ_six] at hm
-  rw [mem_normalizer_zpowers_iff C.orderOf_psi_t]
+  rw [mem_normalizer_zpowers_iff_of_order_three orderOf_hswJ_six] at hm
+  rw [mem_normalizer_zpowers_iff_of_order_three C.orderOf_psi_t]
   have key : ∀ n : ↥Max3.M, (m : ↥J) * hswJ 6 * (m : ↥J)⁻¹ = (n : ↥J) →
       (C.ψ m : G) * (C.ψ tLetter : G) * (C.ψ m : G)⁻¹ = (C.ψ n : G) := by
     intro n hn
@@ -272,7 +275,7 @@ theorem ThCore.exists_glueAt (C : ThCore G)
     exact hswJ_mul_self 0 (by decide)
   obtain ⟨y, hy, hyz⟩ := C.exists_conj_eq_z orderOf_tLetter h3 hj hj2
   let gy : ↥(Subgroup.normalizer (Subgroup.zpowers (C.ψ tLetter : G) : Set G)) :=
-    ⟨y, centralizer_le_normalizer_zpowers _ hy⟩
+    ⟨y, ggSix_centralizer_le_normalizer_zpowers _ hy⟩
   let ψ'₁ := ψ'₀.trans (MulAut.conj gy)
   have hψa : (ψ'₁ (lettersY 0) : G) = C.z := by
     rw [MulEquiv.trans_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,

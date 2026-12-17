@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutPt
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,11 +18,6 @@ open CFSG.LargeExtraspecial.S63 CFSG.Quasithin
 
 @[expose] noncomputable def d3t : MulAut D := MulAut.conj d4t
 
-theorem aut_mul_conj_inv {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
 theorem mem_centralizer_conj_iff {G : Type*} [Group G]
     (hinj : Function.Injective (MulAut.conj : G →* MulAut G)) (α : MulAut G) (g : G) :
     α ∈ Subgroup.centralizer ({MulAut.conj g} : Set (MulAut G)) ↔ α g = g := by
@@ -28,25 +25,13 @@ theorem mem_centralizer_conj_iff {G : Type*} [Group G]
   constructor
   · intro h
     have h1 : α * MulAut.conj g * α⁻¹ = MulAut.conj g := by rw [h]; group
-    rw [aut_mul_conj_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hinj h1
   · intro h
-    have h1 := aut_mul_conj_inv α g
+    have h1 := Fischer.mul_conj_mul_inv α g
     rw [h] at h1
     calc α * MulAut.conj g = (α * MulAut.conj g * α⁻¹) * α := by group
       _ = MulAut.conj g * α := by rw [h1]
-
-theorem conj_mem_autStab {G : Type} [Group G] {P : Subgroup G} {g : G} (hg : g ∈ P) :
-    MulAut.conj g ∈ autStab P := by
-  show ∀ x, x ∈ P ↔ MulAut.conj g x ∈ P
-  intro x
-  rw [MulAut.conj_apply]
-  constructor
-  · intro hx
-    exact P.mul_mem (P.mul_mem hg hx) (P.inv_mem hg)
-  · intro hx
-    have h := P.mul_mem (P.mul_mem (P.inv_mem hg) hx) hg
-    simpa [mul_assoc] using h
 
 theorem orderOf_conj {G : Type*} [Group G]
     (hinj : Function.Injective (MulAut.conj : G →* MulAut G)) (g : G) :

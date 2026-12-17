@@ -9,6 +9,7 @@ import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
 import CFSG.HardMathSupport.Dickson.I271.Support.CyclicCenter
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -41,7 +42,7 @@ theorem false_of_noSzOverTwo (h : CoreSetup X K L T Y n)
     exact mul_inv_eq_one.mp h1
   have hLNo : NoSzOverTwo ↥L := noSzOverTwo_of_injective φ hφ hNo
   have hSz : CFSG.Blueprint.SuzukiModel (Bar2 L) 2 n :=
-    CFSG.LocalAnalysis.EvenBN.GMSK.suzukiModel_of_lieModel_twistedB2 h.sz
+    RankThree.PartOne.K133.suzukiModel_of_lieModel h.sz
   exact hLNo.not_suzukiModel_quotient (CFSG.pCore 2 ↥L) (CFSG.pCore_isPGroup (p := 2) (G := ↥L))
     2 n hSz
 

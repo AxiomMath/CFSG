@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918Perm
 import CFSG.GroupTheory.OddOrderClosurePerfect
 import CFSG.Quasithin.EmptyFaithful.T1515gD
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,11 +66,6 @@ private theorem natCard_ne_one_of_isLeviBlock {X : Type} [Group X] [Finite X]
   · have hpos : 0 < Nat.card X := Nat.card_pos
     omega
 
-private theorem mem_of_pow_two_pow_mem_of_odd_order {X : Type} [Group X] {N : Subgroup X}
-    {x : X} {k : ℕ} (hx : x ^ 2 ^ k ∈ N) (hodd : Odd (orderOf x)) : x ∈ N :=
-  (Subgroup.zpowers_le.mpr hx)
-    (mem_zpowers_pow_iff.mpr (hodd.coprime_two_left.pow_left k).gcd_eq_one)
-
 private theorem oUpperTwo_le_of_normal_of_not_commutator_le_bot {R : Type} [Group R]
     [Finite R] {L N : Subgroup R} (hL : IsLeviBlock ↥L) (hNL : N ≤ L)
     (hN : (N.subgroupOf L).Normal) (hc : ¬ ⁅N, L⁆ ≤ ⊥) : S17.oUpperTwo L ≤ N := by
@@ -86,7 +82,7 @@ private theorem oUpperTwo_le_of_normal_of_not_commutator_le_bot {R : Type} [Grou
   refine (Subgroup.closure_le N).mpr ?_
   rintro x ⟨hxL, hxodd⟩
   obtain ⟨k, hk⟩ := IsLeviBlock.exists_pow_two_mem hL hN hNc (⟨x, hxL⟩ : ↥L)
-  refine mem_of_pow_two_pow_mem_of_odd_order (k := k) ?_ hxodd
+  refine mem_of_pow_mem_of_odd (k := k) ?_ hxodd
   simpa using Subgroup.mem_subgroupOf.mp hk
 
 private theorem isLeviFamily_of_blocks {R : Type} [Group R] [Finite R]
@@ -118,7 +114,7 @@ private theorem isLeviFamily_of_blocks {R : Type} [Group R] [Finite R]
     have hN0sub : ((⨆ i, M i).subgroupOf ⊤).Normal := by
       rw [← Subgroup.comap_subtype (H := ⨆ i, M i) (K := ⊤)]
       exact hN0normal.comap (⊤ : Subgroup R).subtype
-    exact CFSG.RankThree.PartOne.mem_of_two_power_of_odd_index (X := ⊤)
+    exact mem_of_two_power_of_odd_index (X := ⊤)
       hN0sub hidx (Subgroup.mem_top x) ⟨k, hk⟩
   have hsup_eq : (⨆ i, M i) =
       Opp 2 (⊤ : Subgroup R) ⊔ pCoreOf 2 (⊤ : Subgroup R) := by
@@ -205,11 +201,6 @@ private theorem nonempty_oUpperTwo_equiv_alternatingGroup_of_mulEquiv_perm {R : 
   let e3 : ↥(N.subgroupOf M) ≃* ↥N := Subgroup.subgroupOfEquivOfLe hNM
   exact ⟨e3.symm.trans ((MulEquiv.subgroupCongr hsub).trans (e1.trans e2))⟩
 
-private theorem isQuasisimple_alternatingGroup_six :
-    CFSG.Open.IsQuasisimple (alternatingGroup (Fin 6)) :=
-  ⟨Group.isPerfect_def.mp (CFSG.Quasithin.a7_isQuasisimple_alt6).1,
-    (CFSG.Quasithin.a7_isQuasisimple_alt6).2.1⟩
-
 private theorem block_facts_oUpperTwo {two : Prop} {R : Type} [Group R] [Finite R]
     (M : Subgroup R) (hpc : pCoreOf 2 M = ⊥) (hMb : IsLeviBlock ↥M)
     (h3 : CFSG.Open.IsQuasisimple ↥M → 3 ∣ Nat.card (↥M ⧸ center ↥M))
@@ -246,7 +237,7 @@ private theorem block_facts_oUpperTwo {two : Prop} {R : Type} [Group R] [Finite 
       rw [Nat.card_congr eN6.toEquiv, nat_card_alternatingGroup]
       norm_num
     have hqN : CFSG.Open.IsQuasisimple ↥N :=
-      CFSG.Open.IsQuasisimple.of_mulEquiv eN6 isQuasisimple_alternatingGroup_six
+      CFSG.Open.IsQuasisimple.of_mulEquiv eN6 HardMathSupport.Dickson.I271.alt6_isQuasisimple
     exact ⟨by rw [hcard, hcardN]; norm_num,
       Or.inl (CFSG.Open.IsQuasisimple.of_mulEquiv eN hqN)⟩
   · have hN_eq : N = M := by

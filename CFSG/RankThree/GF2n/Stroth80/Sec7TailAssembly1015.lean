@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec12Stmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailBasic
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailSylow
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -14,21 +15,12 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-theorem Vt_le_Wt_of_34 (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
-    (h5 : Sec5Hyp hc n t) :
-    Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := by
-  have h35 := (stroth_3_5 h34 hc h5.width h5.n_gt h5.noA2 h5.gen).2.1
-  have hel := hc.Vt_isElemAbelian h35 h5.mem h5.notQ
-  intro v hv
-  refine ⟨hc.Vt_le_Q t hv, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
-  exact congrArg Subtype.val (hel.1.is_comm.comm ⟨w, hw⟩ ⟨v, hv⟩)
-
 theorem Z0_le_CN_of_34 (h34 : Stroth34Statement) (hZc : Sec7CentreMpStatement) (hc : Ctx M Q Z B)
     {n : ℕ} {t : G} (hs : Sec7Hyp hc n t) {Z0 : Subgroup G}
     (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) : Z0 ≤ hc.CN t := by
   intro x hx
   refine ⟨hZ0.le hx, fun v hv => ?_⟩
-  exact (hZc G M Q Z B hc n t hs Z0 hZ0 x hx).2 v (Vt_le_Wt_of_34 h34 hc hs.toSec5 hv)
+  exact (hZc G M Q Z B hc n t hs Z0 hZ0 x hx).2 v (HS6.Vt_le_Wt h34 hc hs.toSec5 hv)
 
 omit [Finite G] in
 theorem not_omegaMinus_two_of_cases {hc : Ctx M Q Z B} {t : G}
@@ -62,8 +54,8 @@ theorem stroth710_of_steps (h34 : Stroth34Statement) (h77 : Stroth77Statement)
       ν ∈ Subgroup.normalizer (Z0 : Set G) := by
     intro ν hν hνL
     have hsub : conjSubgroup ν Z0 ≤ LB M Q B :=
-      (Subgroup.map_mono hZL).trans (conjSubgroup_eq_self_iff.mpr hνL).le
-    exact conjSubgroup_eq_self_iff.mp (hH1 ν hν hsub)
+      (Subgroup.map_mono hZL).trans (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hνL).le
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hH1 ν hν hsub)
   have hZCN := Z0_le_CN_of_34 h34 hZc hc hs hZ0
   rcases h77 G M Q Z B hc n t hs with ha | ⟨hb, -⟩ | ⟨hb, -⟩ | ⟨hb, -⟩
   · obtain ⟨s, hsR, hsc, g, hg, hgL, hgN⟩ := ha

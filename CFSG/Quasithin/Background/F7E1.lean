@@ -25,18 +25,13 @@ theorem relIndex_inf_map_subtype_eq {K A : Subgroup G} (hAK : A ≤ K) (N : Subg
   rw [Subgroup.map_subgroupOf_eq_of_le hAK] at h2
   rw [Subgroup.inf_relIndex_right, h2, h1]
 
-theorem conj_mem_of_normal_subgroupOf {Q : Type*} [Group Q] {P R : Subgroup Q} (hPR : P ≤ R)
-    (hn : (P.subgroupOf R).Normal) {x p : Q} (hx : x ∈ R) (hp : p ∈ P) : x * p * x⁻¹ ∈ P := by
-  have := hn.conj_mem ⟨p, hPR hp⟩ (by simpa [Subgroup.mem_subgroupOf] using hp) ⟨x, hx⟩
-  simpa [Subgroup.mem_subgroupOf] using this
-
 theorem le_of_normal_sylow {Q : Type*} [Group Q] [Finite Q] {P R : Subgroup Q}
     (hP : IsSylowTwoOf P R) (hn : (P.subgroupOf R).Normal) {X : Subgroup Q} (hXR : X ≤ R)
     (hX : IsPGroup 2 X) : X ≤ P := by
   obtain ⟨x, hx, hle⟩ := isSylowTwoOf_exists_conj_le hP hXR hX
   refine hle.trans fun y hy => ?_
   rw [mem_conjSub] at hy
-  have := conj_mem_of_normal_subgroupOf hP.1 hn hx hy
+  have := ComponentClassification.UnbalancedLayer.conj_mem_of_normal_subgroupOf hP.1 hn hx hy
   simpa [mul_assoc] using this
 
 theorem exists_index_two_of_isE [Finite G] {H T A K : Subgroup G} (hAel : IsElemAbelian 2 A)
@@ -90,7 +85,7 @@ theorem exists_index_two_of_isE [Finite G] {H T A K : Subgroup G} (hAel : IsElem
       rw [e]
       exact hPnorm
     have hB2 : IsPGroup 2 (A.subgroupOf K) :=
-      (isPGroup_of_isElemAbelian hAel).of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
+      (G92.isPGroup_two_of_elem hAel).of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
     rintro x ⟨⟨k, hk, rfl⟩, hxA⟩
     refine hPK ⟨k, ?_, rfl⟩
     have hkB : k ∈ A.subgroupOf K := hxA
@@ -217,8 +212,8 @@ theorem exists_nbr_relIndex_two [Finite G] (hyp : AmalgamHypV G₀ G₁ G₂ T V
   have hb2 : 2 ≤ critDist G₀ G₁ G₂ V := by omega
   obtain ⟨⟨β, hβnb, hdβ⟩, -⟩ := exists_nbrs_of_geodesic hyp.gen hγ.geodesic hb2
   have hAel : IsElemAbelian 2 A :=
-    isElemAbelian_mono (isElemAbelian_Vv_γ₁ hyp hV (by omega)) hA₁
-  have hAp : IsPGroup 2 A := isPGroup_of_isElemAbelian hAel
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Vv_γ₁ hyp hV (by omega)) hA₁
+  have hAp : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hAstab : A ≤ stab β ⊓ stab γ :=
     hA₁.trans ((Vv_γ₁_le_pCoreOf_stab_inf hyp hV hβnb hdβ).trans (pCoreOf_le 2 _))
   have hvt : vtype γ = true := vtype_eq_true_of_odd hyp.gen (by rw [hγ.dist_eq]; exact ha₂)
@@ -317,7 +312,7 @@ theorem exists_nbr_relIndex_two [Finite G] (hyp : AmalgamHypV G₀ G₁ G₂ T V
       refine hRH.trans ?_
       rw [le_conjSub_iff]
       have e : conjSub h⁻¹ (pCoreOf 2 H) = pCoreOf 2 H :=
-        F7.conjSub_eq_of_mem_normalizer (inv_mem (le_normalizer_pCoreOf 2 H hhH))
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem (le_normalizer_pCoreOf 2 H hhH))
       rw [e]
       exact hQS.trans hSG₁
     have hRN : R ≤ A ⊓ Subgroup.normalizer (conjSub h W : Set G) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryInputs
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryPiecesCore
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryPiecesSL2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -143,7 +145,7 @@ theorem uPiece_exists_mem_units (hf : 2 ≤ f) :
     rw [h.card_fixedField]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  obtain ⟨a, ha⟩ := exists_units_sq_ne_one_of_four_le hk
+  obtain ⟨a, ha⟩ := exists_unit_sq_ne_one_fin hk
   refine ⟨Units.map (h.fixedField.subtype : h.fixedField →* F) a, ⟨a, rfl⟩, fun h2 => ha ?_⟩
   apply Units.map_injective (f := (h.fixedField.subtype : h.fixedField →* F))
     h.fixedField.subtype.injective
@@ -180,15 +182,10 @@ theorem uPiece_natCard_piece {n : ℕ} {C : GL (Fin n) F} (hC : IsPrimeFormGram 
     (fun z hz => gramSUToSL_mem_center h hC hn hnq hz) S hB hrig
     (inf_center_eq_bot_of_le_blockSpecialLinear hi₀ hBI) hperf Φ hker
 
-omit [Field F] in
-theorem uPiece_four_le_pow (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
 include h in
 theorem uPiece_four_le_card (hf : 2 ≤ f) : 4 ≤ Nat.card F := by
   rw [h.card_eq_sq]
-  exact (uPiece_four_le_pow hf).trans (Nat.le_self_pow (by norm_num) _)
+  exact (four_le_two_pow hf).trans (Nat.le_self_pow (by norm_num) _)
 
 end Pieces
 
@@ -206,7 +203,7 @@ theorem pieceCards_unitary6 {G : Type} [Group G] [Finite G] (Φ : uGroup6 h →*
   classical
   have := h.finite
   have hF := uPiece_four_le_card h hf
-  have hq := uPiece_four_le_pow hf
+  have hq := four_le_two_pow hf
   obtain ⟨a₀, ha₀, hsq⟩ := uPiece_exists_mem_units h hf
   have hC := isPermGram_graphGram6 F
   have hnq : ¬(6 = 3 ∧ 2 ^ f = 2) := by omega
@@ -258,7 +255,7 @@ theorem pieceCards_unitary7 {G : Type} [Group G] [Finite G] (Φ : uGroup7 h →*
   classical
   have := h.finite
   have hF := uPiece_four_le_card h hf
-  have hq := uPiece_four_le_pow hf
+  have hq := four_le_two_pow hf
   obtain ⟨a₀, ha₀, hsq⟩ := uPiece_exists_mem_units h hf
   have hC := isPermGram_graphGram7 F
   have hnq : ¬(7 = 3 ∧ 2 ^ f = 2) := by omega

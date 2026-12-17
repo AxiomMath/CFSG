@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU2Step3
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

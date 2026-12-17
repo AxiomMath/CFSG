@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.Side
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -53,16 +57,16 @@ theorem inf_Z : Z ⊓ Z₂ = ⊥ := by
   · exact P.le_normalizer_of_le_cent (inf_le_left.trans P.side₁.Z_cent)
   · exact P.le_normalizer_of_le_cent (inf_le_right.trans P.side₂.Z_cent)
   · exact le_normalizer_of_conj fun t ht x hx =>
-      ⟨conj_mem_of_mem_normalizer (P.side₁.T_le_Z ht) hx.1,
-        conj_mem_of_mem_normalizer (P.side₂.T_le_Z ht) hx.2⟩
+      ⟨conj_mem_of_mem_normalizer' (P.side₁.T_le_Z ht) hx.1,
+        conj_mem_of_mem_normalizer' (P.side₂.T_le_Z ht) hx.2⟩
 
 theorem conj_Z₂ {x : G} (hxW : x ∈ Subgroup.normalizer (W : Set G)) {z : G} (hz : z ∈ Z₂) :
     x * z * x⁻¹ ∈ Z₂ := by
   have hxL : x ∈ Subgroup.normalizer (L₂ : Set G) := P.nl₂ hxW
-  refine P.side₂.mem_Z_of_cent (conj_mem_of_mem_normalizer hxW (P.side₂.Z_le_V hz))
+  refine P.side₂.mem_Z_of_cent (conj_mem_of_mem_normalizer' hxW (P.side₂.Z_le_V hz))
     (Subgroup.mem_centralizer_iff.2 fun l hl => ?_)
   have hl' : x⁻¹ * l * x ∈ L₂ := by
-    simpa using conj_mem_of_mem_normalizer (inv_mem hxL) hl
+    simpa using conj_mem_of_mem_normalizer' (inv_mem hxL) hl
   have hzl := Subgroup.mem_centralizer_iff.1 (P.side₂.Z_cent hz) _ hl'
   calc l * (x * z * x⁻¹) = x * ((x⁻¹ * l * x) * z) * x⁻¹ := by group
     _ = x * (z * (x⁻¹ * l * x)) * x⁻¹ := by rw [hzl]
@@ -95,7 +99,7 @@ theorem card_Z₂_of_ne_bot (hZ₂ : Z₂ ≠ ⊥) : Nat.card Z₂ = 2 ^ e := by
       rw [fr.c_one, hr]
     · have ht : r / fr.c z₀ ≠ 0 := div_ne_zero hr hc₀
       obtain ⟨x, -, -, hW, -, hN⟩ := fr.torus ht
-      refine ⟨⟨x * z₀ * x⁻¹, P.conj_Z₂ (mem_normalizer_of_conj_le hW) hz₀⟩, ?_⟩
+      refine ⟨⟨x * z₀ * x⁻¹, P.conj_Z₂ (od_mem_normalizer_of_conj_subset hW) hz₀⟩, ?_⟩
       show fr.c (x * z₀ * x⁻¹) = r
       rw [(hN z₀ hz₀N).2]
       field_simp
@@ -178,7 +182,7 @@ theorem Z₂_le_comm (hZ : Z ≠ ⊥) : Z₂ ≤ ⁅V, W⁆ := by
     linear_combination h0 - CharTwo.add_self_eq_zero (1 : GaloisField 2 e)
   obtain ⟨x, hxL, -, hxW, -, hxN⟩ := fr.torus ht0
   have hxV : x ∈ Subgroup.normalizer (V : Set G) := D.le_normalizer hxL
-  have hxW' : x ∈ Subgroup.normalizer (W : Set G) := mem_normalizer_of_conj_le hxW
+  have hxW' : x ∈ Subgroup.normalizer (W : Set G) := od_mem_normalizer_of_conj_subset hxW
   have hcjU : cj x ⁅V, W⁆ = ⁅V, W⁆ := by
     have e1 : cj x ⁅V, W⁆ = ⁅cj x V, cj x W⁆ := Subgroup.map_commutator _ _ _
     rw [e1, cj_eq_of_mem_normalizer_set hxV, cj_eq_of_mem_normalizer_set hxW']

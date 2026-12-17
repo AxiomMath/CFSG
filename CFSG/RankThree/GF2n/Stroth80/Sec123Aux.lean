@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Transitive
 public import CFSG.RankThree.GF2n.Stroth80.Satz5Hyperbolic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -29,12 +30,6 @@ private theorem stroth80_mulMap_injective {G : Type} [Group G] {Z B D : Subgroup
     rw [hzz] at h'
     exact mul_left_cancel h'
   exact Prod.ext (Subtype.ext hzz) (Subtype.ext hbb)
-
-theorem card_mul_le_of_inf_eq_bot {G : Type} [Group G] [Finite G] {Z B D : Subgroup G}
-    (hZ : Z ≤ D) (hB : B ≤ D) (hinf : Z ⊓ B = ⊥) :
-    Nat.card Z * Nat.card B ≤ Nat.card D := by
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_injective _ (stroth80_mulMap_injective hZ hB hinf)
 
 theorem exists_mul_of_card_eq {G : Type} [Group G] [Finite G] {Z B D : Subgroup G}
     (hZ : Z ≤ D) (hB : B ≤ D) (hinf : Z ⊓ B = ⊥)
@@ -64,20 +59,9 @@ theorem card_dvd_of_free_action {H X : Type} [Group H] [Finite H] [Finite X] [Mu
   rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits' H X), Nat.card_sigma]
   exact Finset.dvd_sum fun ω _ => dvd_of_eq (horb ω).symm
 
-theorem two_pow_sub_one_dvd {r k : ℕ} (_hr : 0 < r) (h : 2 ^ r - 1 ∣ 2 ^ k - 1) : r ∣ k := by
-  have hg := Nat.pow_sub_one_gcd_pow_sub_one 2 r k
-  rw [Nat.gcd_eq_left h] at hg
-  have hp1 : 0 < 2 ^ r := pow_pos (by norm_num) r
-  have hp2 : 0 < 2 ^ Nat.gcd r k := pow_pos (by norm_num) _
-  have h2 : 2 ^ r = 2 ^ Nat.gcd r k := by omega
-  have hr' : r = Nat.gcd r k := Nat.pow_right_injective (le_refl 2) h2
-  have hd := Nat.gcd_dvd_right r k
-  rw [← hr'] at hd
-  exact hd
-
 theorem eq_of_two_pow_bounds {r k : ℕ} (hr : 0 < r) (hdvd : 2 ^ r - 1 ∣ 2 ^ k - 1)
     (h1 : 2 ^ r ≤ 2 ^ k) (h2 : 2 ^ k < 2 ^ (2 * r)) : k = r := by
-  obtain ⟨s, hs⟩ := two_pow_sub_one_dvd hr hdvd
+  obtain ⟨s, hs⟩ := dvd_of_two_pow_sub_one_dvd hr hdvd
   have hk1 : r ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
   have hk2 : k < 2 * r := (Nat.pow_lt_pow_iff_right (by norm_num)).mp h2
   subst hs

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenL3TensorPointFixe
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenPairComponentRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeKernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKTensProd
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -107,7 +108,7 @@ theorem s168e3_case163_8F_of_l3_tensor
     s168e3_sig_eq_singleton_seven_of_l3_tensor c hK hg hne hL hK3 hT
   have hs : s15 D.M V₀ V hV L = 1 :=
     s15_eq_one_of_two_conj_l3_two c hK hg hne hL hK3
-  have hsimple : IsSimpleGroup ↥K := isSimpleGroup_of_isL3 hK3
+  have hsimple : IsSimpleGroup ↥K := s168e3_isSimpleGroup_of_isL3 hK3
   obtain ⟨-, -, hprod⟩ := s16k_components_conj hK hg hne hsimple
   obtain ⟨eK⟩ := hprod
   let Kg : Subgroup (MulAut (Vtil V₀ V hV)) := K.map (MulAut.conj g).toMonoidHom

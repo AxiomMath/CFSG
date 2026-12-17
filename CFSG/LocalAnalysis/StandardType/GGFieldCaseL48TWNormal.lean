@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWChain
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWCentAux
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 

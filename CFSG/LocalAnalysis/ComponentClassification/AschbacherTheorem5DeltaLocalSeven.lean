@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSix
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem pRank_le_bar {Y : Subgroup G} (hYH : Y ≤ Subgroup.normalizer (D : Set 
   have hE2 : IsPGroup 2 E := IsPGroup.of_card hcard
   have hEH : E ≤ Subgroup.normalizer (D : Set G) := hEY.trans hYH
   refine CFSG.SectionRank.le_pRank (by norm_num) (bar_mono D hEY)
-    (CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hE _) (toBar D)) ?_
+    (CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hE _) (toBar D)) ?_
   rw [card_bar_of_isPGroup hE2 hEH, hcard]
 
 theorem isSemisimple_bar (hyp : Hyp61 G D r Abar) (i : Fin r) :
@@ -80,7 +81,7 @@ theorem mem_fourGroupsInto_conj (hC : Counterexample G D r Abar) {g : G} (i : Fi
     (hVel : IsElemAbelian 2 V) (hV4 : Nat.card V = 4) :
     V ∈ fourGroupsInto (Subgroup.normalizer ((rightConjugate D g : Subgroup G) : Set G))
       (rightConjugate (Subgroup.normalizer ((rightConjugate D g : Subgroup G) : Set G)) g⁻¹) := by
-  obtain ⟨j, hji⟩ := Strong.exists_ne_index (two_le hC) i
+  obtain ⟨j, hji⟩ := exists_ne_of_two_le (two_le hC) i
   refine ⟨?_, hVel, hV4, fun v hv hv1 => ?_⟩
   · rw [normalizer_rightConjugate]
     exact hVA.trans inf_le_right
@@ -119,7 +120,7 @@ theorem lemma_6_7 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
   refine ⟨h2', h2, ?_⟩
   obtain ⟨W, hWA, hWel, hW4⟩ :=
     CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank (p := 2) h2'
-  obtain ⟨j, hji⟩ := Strong.exists_ne_index (two_le hC) i
+  obtain ⟨j, hji⟩ := exists_ne_of_two_le (two_le hC) i
   refine ⟨W, ⟨hWA.trans inf_le_right, hWel, by rw [hW4]; norm_num, fun w hw hw1 => ?_⟩,
     hWA.trans inf_le_left⟩
   have hwA' : w ∈ aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g i) := by

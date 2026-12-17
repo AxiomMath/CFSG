@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25Coh
 public import CFSG.Quasithin.Background.MulAutTwo
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem24
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,15 +17,6 @@ open scoped IsMulCommutative
 namespace Lem25
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_sup {H K : Subgroup G} {c : G}
-    (hH : c ∈ Subgroup.centralizer (H : Set G)) (hK : c ∈ Subgroup.centralizer (K : Set G)) :
-    c ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have h1 : H ≤ Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) :=
-    Subgroup.le_centralizer_iff.mp ((Subgroup.zpowers_le).mpr hH)
-  have h2 : K ≤ Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) :=
-    Subgroup.le_centralizer_iff.mp ((Subgroup.zpowers_le).mpr hK)
-  exact (Subgroup.le_centralizer_iff.mpr (sup_le h1 h2)) (Subgroup.mem_zpowers c)
 
 theorem actionOn_conj_eq_or_eq_inv {U W : Subgroup G} {h x : G} {p : ℕ} (hp : p.Prime)
     (hord : orderOf h = p) (hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a)
@@ -52,7 +46,7 @@ theorem actionOn_conj_eq_or_eq_inv {U W : Subgroup G} {h x : G} {p : ℕ} (hp : 
       _ = c * (c * y) := by rw [h2, h1]
       _ = y := by rw [← mul_assoc, hW2 c hc, one_mul]
   obtain ⟨u, hu, k, hk, huk⟩ :=
-    Lem24.exists_mul_of_mem_sup_normal ((Subgroup.zpowers_le).mpr hhU) hxh
+    sixK_mem_sup_factor ((Subgroup.zpowers_le).mpr hhU) hxh
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
   have hφu : φ ⟨u, Subgroup.le_normalizer hu⟩ = 1 :=
     (A4.actionOn_eq_one_iff _ _).mpr
@@ -154,7 +148,7 @@ theorem exists_mul_mem_centralizer_of_cocycle_axis {L V : Subgroup G} [IsMulComm
   let _ := MulAutTwo.zmod2Module hV2
   have : Module.Finite (ZMod 2) (Additive ↥V) := Module.Finite.of_finite
   have hfin : Module.finrank (ZMod 2) (Additive ↥V) = n :=
-    Nat.pow_right_injective le_rfl (MulAutTwo.card_eq_pow_finrank.symm.trans hVn)
+    Nat.pow_right_injective le_rfl (card_eq_pow_finrank_fag.symm.trans hVn)
   set ρ : ↥L →* (Additive ↥V ≃ₗ[ZMod 2] Additive ↥V) :=
     MulAutTwo.linEquiv.toMonoidHom.comp (A4.actionOn V L hLV) with hρ
   have hρ1 : ∀ (l : ↥L) (v : ↥V), ρ l (Additive.ofMul v) =
@@ -213,7 +207,7 @@ theorem exists_mul_mem_centralizer_of_cocycle_axis {L V : Subgroup G} [IsMulComm
       · show Additive.toMul (LinearEquiv.transvection h (Additive.ofMul x)) * x⁻¹ ∈ W
         rw [GroupTheory.GLnTwoSplitting.transvection_apply, toMul_add, toMul_ofMul, mul_comm x,
           mul_assoc, mul_inv_cancel, mul_one]
-        rcases GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one (f₀ (Additive.ofMul x))
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (f₀ (Additive.ofMul x))
           with h1 | h1
         · rw [h1, zero_smul, toMul_zero]
           exact W.one_mem

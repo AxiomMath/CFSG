@@ -39,13 +39,6 @@ omit [Finite G] in
 theorem rep_img_mem (ρ : Thompson.Rep Ω W) : ρ.img ∈ muGroup Ω W :=
   Thompson.piG_mem_muGroup (Subgroup.mem_sup_left (Thompson.le_MGrp_of_mem_D ρ.hR ρ.hr))
 
-omit [Finite G] in
-theorem muGroup_comm_of_E4 (h : MuIsoE4 Ω W) (a b : ↥(muGroup Ω W)) : a * b = b * a := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact mul_comm _ _
-
 theorem exists_sylow_frame {K K' : Subgroup G} {z : G} (hs : Hyp23Setting p f Ω K K' z)
     (hW : W ∈ WSet Ω) (hzW : z ∈ W) :
     ∃ (S : Sylow 2 G) (R R' : Subgroup G), W ≤ (S : Subgroup G) ∧ IsSylow2In R K ∧
@@ -64,9 +57,9 @@ theorem exists_sylow_frame {K K' : Subgroup G} {z : G} (hs : Hyp23Setting p f Ω
     Subgroup.mem_centralizer_singleton_iff.mpr (hWab w hw z hzW)
   obtain ⟨T, hT, hWT⟩ := IsSylow2In.exists_ge hW2 hWC
   have hR : IsSylow2In (T ⊓ K) K :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (T7A.isSubnormal_centralizer hΩ hK hz)
+    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (AscE184Sect.isSubnormal_member hΩ hK hz)
   have hR' : IsSylow2In (T ⊓ K') K' :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (T7A.isSubnormal_centralizer hΩ hK' hz')
+    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (AscE184Sect.isSubnormal_member hΩ hK' hz')
   obtain ⟨S, hTS⟩ := hT.2.1.exists_le_sylow
   exact ⟨S, T ⊓ K, T ⊓ K', hWT.trans hTS, hR, hR', inf_le_left.trans hTS,
     inf_le_left.trans hTS⟩

@@ -12,8 +12,6 @@ namespace CFSG.KS.HNArr
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier.Native
 open CFSG.Sporadic.He.Native CFSG.Sporadic.He Matrix
 
-theorem matJ_mul (g h : JH) : matJ (g * h) = matJ g * matJ h := rfl
-
 theorem matJ_one : matJ 1 = 1 := rfl
 
 theorem progRegsM_mat : ∀ (prog : List (ℕ × ℕ × ℕ)) (regs : Array (Array (Array ℕ))) (G : ℕ → JH),

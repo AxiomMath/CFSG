@@ -11,17 +11,6 @@ open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_invariant_sylow_of_not_dvd' {A H : Type*} [Group A] [Group H] [Finite H]
-    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hA : IsPGroup p A)
-    (hnd : ¬ p ∣ Nat.card (Sylow q H)) (φ : A →* MulAut H) :
-    ∃ P : Sylow q H, ∀ a : A, (P : Subgroup H).map (φ a).toMonoidHom = P := by
-  let := MulDistribMulAction.compHom H φ
-  obtain ⟨P, hP⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card (Sylow q H) hnd
-  refine ⟨P, fun a => ?_⟩
-  have h := congrArg (fun Q : Sylow q H => (Q : Subgroup H)) (MulAction.mem_fixedPoints.mp hP a)
-  rw [Sylow.pointwise_smul_def] at h
-  exact h
-
 theorem exists_conj_normalizes_inf {p : ℕ} [Fact p.Prime]
     {R V U Y : Subgroup G} (hVp : IsPGroup p V) (hRcop : Nat.Coprime p (Nat.card R))
     (hVR : V ≤ normalizer (R : Set G)) (hUV : U ≤ V)

@@ -42,15 +42,6 @@ theorem character_mem_blocksIrr_of_norm_one {V : Type} [AddCommGroup V] [Module 
     have h3 : (0 : ℝ) ≤ Module.finrank ℂ V := Nat.cast_nonneg _
     linarith
 
-theorem blocksInnerProduct_self_of_mem {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
-    BlocksInnerProduct χ χ = 1 := by
-  simpa using blocksInnerProduct_irreducible (⟨χ, hχ⟩ : BlocksIrr G) ⟨χ, hχ⟩
-
-theorem blocksInnerProduct_of_mem {χ ψ : G → ℂ} (hχ : χ ∈ BlocksIrr G) (hψ : ψ ∈ BlocksIrr G) :
-    BlocksInnerProduct χ ψ = if χ = ψ then 1 else 0 := by
-  simpa only [Subtype.mk.injEq] using
-    blocksInnerProduct_irreducible (⟨χ, hχ⟩ : BlocksIrr G) ⟨ψ, hψ⟩
-
 omit [Fintype G] in
 theorem identity_ne_zero_of_mem {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) : χ 1 ≠ 0 := by
   intro h
@@ -112,12 +103,6 @@ theorem blocksInnerProduct_regular {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     exact absurd (Finset.mem_univ _) h
 
 end Characters
-
-theorem one_mem_blocksIrr (G : Type) [Group G] : (1 : G → ℂ) ∈ BlocksIrr G := by
-  rw [blocksIrr_eq_irreducible_characters]
-  exact ⟨principalFiniteComplexRepresentation G,
-    principalFiniteComplexRepresentation_isIrreducible G,
-    principalFiniteComplexRepresentation_character G⟩
 
 section Product
 
@@ -218,8 +203,8 @@ theorem outerProductCharacter_injOn :
   have h1 : BlocksInnerProduct (outerProductCharacter α β) (outerProductCharacter α' β') = 1 := by
     rw [← heq, blocksInnerProduct_outerProductCharacter, blocksInnerProduct_self_of_mem hα,
       blocksInnerProduct_self_of_mem hβ, mul_one]
-  rw [blocksInnerProduct_outerProductCharacter, blocksInnerProduct_of_mem hα hα',
-    blocksInnerProduct_of_mem hβ hβ'] at h1
+  rw [blocksInnerProduct_outerProductCharacter, SmallDefect.blocksInnerProduct_irr hα hα',
+    SmallDefect.blocksInnerProduct_irr hβ hβ'] at h1
   by_cases ha : α = α' <;> by_cases hb : β = β' <;> simp [ha, hb] at h1 ⊢
 
 theorem regular_values_prod_eq_sum :
@@ -249,7 +234,7 @@ theorem outerProductCharacter_surjOn :
       (p.1 1 * p.2 1) * BlocksInnerProduct (outerProductCharacter p.1 p.2) χ = 0 := by
     intro p hp
     rw [Finset.mem_product, Set.Finite.mem_toFinset, Set.Finite.mem_toFinset] at hp
-    rw [blocksInnerProduct_of_mem (outerProductCharacter_mem_blocksIrr hp.1 hp.2) hχ,
+    rw [SmallDefect.blocksInnerProduct_irr (outerProductCharacter_mem_blocksIrr hp.1 hp.2) hχ,
       ite_eq_right (fun h => hnot ⟨p, hp, h⟩), mul_zero]
   have h : BlocksInnerProduct (∑ p ∈ (irreducibles_finite S).toFinset ×ˢ
       (irreducibles_finite N).toFinset, (p.1 1 * p.2 1) • outerProductCharacter p.1 p.2) χ =

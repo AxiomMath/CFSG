@@ -42,11 +42,11 @@ theorem altOn_subgroupOf_eq_range (s : Finset Ω) :
   constructor
   · rintro ⟨-, h⟩ x hx
     by_contra hxs
-    exact (Perm.mem_support.1 hx) (h x (by simpa using hxs))
+    exact (Perm.mem_supportFinset_iff.1 hx) (h x (by simpa using hxs))
   · intro h
     refine ⟨g.2, fun x hx => ?_⟩
     by_contra hne
-    exact hx (h (Perm.mem_support.2 hne))
+    exact hx (h (Perm.mem_supportFinset_iff.2 hne))
 
 @[expose] noncomputable def altOnEquiv (s : Finset Ω) :
     ↥(altOn (s : Set Ω)) ≃* ↥(alternatingGroup ↥s) :=

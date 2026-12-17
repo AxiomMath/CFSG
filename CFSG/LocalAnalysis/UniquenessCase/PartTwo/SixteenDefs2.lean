@@ -196,3 +196,43 @@ structure Counterex16 (D : Data G) (V₀ V L : Subgroup G) (hV : IsElemAbelian 2
 end Cases
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16c11_card_isSym_three {X : Type} [Group X] (h : IsSym X 3) :
+    Nat.card X = 6 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
+  norm_num
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16e_card_eq_two_mul_of_isSym_isAlt {X Y : Type} [Group X] [Group Y] {n : ℕ}
+    (hn : 2 ≤ n) (hX : IsSym X n) (hY : UC22.IsAlt Y n) : Nat.card X = 2 * Nat.card Y := by
+  obtain ⟨eX⟩ := hX
+  obtain ⟨eY⟩ := hY
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+  rw [Nat.card_congr eX.toEquiv, Nat.card_congr eY.toEquiv,
+    two_mul_nat_card_alternatingGroup]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16c2m_center_of_isSym_three {A : Type} [Group A] (h : IsSym A 3) :
+    ∀ κ : A, (∀ y : A, y * κ = κ * y) → κ = 1 := by
+  obtain ⟨e⟩ := h
+  intro κ hκ
+  have hc : ∀ y : Equiv.Perm (Fin 3), y * e κ = e κ * y := by
+    intro y
+    have h1 := congrArg e (hκ (e.symm y))
+    simpa using h1
+  have hs : ∀ σ : Equiv.Perm (Fin 3), (∀ y : Equiv.Perm (Fin 3), y * σ = σ * y) → σ = 1 := by
+    decide
+  exact e.injective (by rw [hs _ hc, map_one])
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

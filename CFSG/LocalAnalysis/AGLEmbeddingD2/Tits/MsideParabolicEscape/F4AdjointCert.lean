@@ -77,7 +77,7 @@ theorem sub_one_lvec {f : Module.End R (RootModule Tag.F4 R)} {fIdx : List ℕ �
     (f - 1) (lvec R L) = lvec R (L ++ fIdx L) := by
   have hneg : -lvec R L = lvec R L := by
     ext l
-    rw [Finsupp.neg_apply, CharTwo.neg_eq]
+    rw [neg_apply, CharTwo.neg_eq]
   rw [LinearMap.sub_apply, hf, one_apply_eq_self, sub_eq_add_neg, hneg, lvec_append, add_comm]
 
 @[expose] def certOK (fIdx : List ℕ → List ℕ) (piv : List ℕ) (pre : List (List ℕ))
@@ -131,8 +131,8 @@ theorem finrank_range_of_certOK
   have hli : LinearIndependent R z := by
     refine Fintype.linearIndependent_iff.2 fun g hg k => ?_
     have h1 := congrArg (fun v : RootModule Tag.F4 R => v (lab ⟨_, hpk k⟩)) hg
-    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
-      Finsupp.coe_zero, Pi.zero_apply, z, toVec_apply_lab] at h1
+    simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul,
+      FunLike.coe_zero, Pi.zero_apply, z, toVec_apply_lab] at h1
     rw [Finset.sum_eq_single k] at h1
     · rw [hdiag k k.2 k k.2, beq_self_eq_true] at h1
       simpa using h1

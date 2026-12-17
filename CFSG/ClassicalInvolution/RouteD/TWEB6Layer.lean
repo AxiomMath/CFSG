@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.NonClassicalLocal
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthFacts
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SemisimpleComponentStructure
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -54,7 +55,7 @@ theorem map_conj_eq (S : Subgroup H) [Group.IsSolvable S] {t : H} (ht : t * t = 
           _ = (q : H) * t * q := by rw [ht, one_mul]
       exact e1.trans e2.symm
   have : Group.IsPerfect ↥i.val := ⟨hQ.2.2.1⟩
-  have h1 : d.codRestrict S hdS = 1 := SolvableKernelContainment.hom_eq_one _
+  have h1 : d.codRestrict S hdS = 1 := hom_eq_one _
   have hdq : ∀ q : ↥i.val, (q : H) * (t * (q : H) * t⁻¹) = 1 := fun q =>
     congrArg Subtype.val (DFunLike.congr_fun h1 q)
   have hle : i.val.map (MulAut.conj t).toMonoidHom ≤ i.val := by

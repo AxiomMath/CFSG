@@ -81,7 +81,7 @@ theorem s2019SympOuter (Qs : ℕ → Prop) : S2019SympOuter Qs := by
     rintro ⟨-, h2⟩
     have h2' : ((2 : ℕ) : descentField σ) = 0 := by
       have := Fintype.ofFinite (descentField σ)
-      have := FiniteField.cast_card_eq_zero (descentField σ)
+      have := Nat.cast_card_eq_zero (descentField σ)
       rwa [← Nat.card_eq_fintype_card, h2] at this
     have h2K : ((2 : ℕ) : K) = 0 := by
       have := congrArg (descentField σ).subtype h2'

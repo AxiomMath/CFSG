@@ -373,10 +373,6 @@ theorem shActionHom_injective [Finite K] : Function.Injective (shActionHom (K :=
 theorem g2nr_eq_neg : g2nr = -g2r := List.ofFn_injective (by decide +kernel)
 
 omit [CharP K 2] in
-theorem g2N_mem_borelGroup (A B C D E F : K) : g2N A B C D E F ∈ borelGroup .G2 K :=
-  posUnipotent_le_borelGroup (g2N_mem_posUnipotent A B C D E F)
-
-omit [CharP K 2] in
 theorem pinnedX_mem_borelGroup {γ : Fin Tag.G2.rank → ℤ} (hγ : γ = g2r ∨ γ = g2a ∨ γ = g2u ∨
     γ = g2v ∨ γ = g2b ∨ γ = g2c) (x : K) : X γ x ∈ borelGroup .G2 K := by
   rcases hγ with rfl | rfl | rfl | rfl | rfl | rfl

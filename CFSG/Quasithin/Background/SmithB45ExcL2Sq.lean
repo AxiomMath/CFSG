@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithB45ExcBlocks
 public import CFSG.Quasithin.Background.SmithB45ExcL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyPrimeSquare
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -81,7 +84,7 @@ theorem fpf_Eb (hp5 : 5 ≤ p) {a b : K} (hb : b ≠ 0) (hab : ∀ l : ZMod p, a
       exact hnat l.val
     simp only [hl]
     rw [Finset.sum_const, Finset.card_univ, ZMod.card]
-    exact nsmul_odd_vec (hp_odd hp5) _
+    exact odd_nsmul_eq_self (hp_odd hp5) _
   have ha : a ≠ 0 := fun h0 => hab 0 (by simp [h0])
   have hba : ∀ l : ZMod p, b ≠ fpMap p K l * a := by
     intro l hl

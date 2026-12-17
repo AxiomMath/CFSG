@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Stmt
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -25,22 +28,6 @@ namespace AbsHyp
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_central_left {x y z : G} (hz : z ∈ center G) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz y
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * z * y * (z⁻¹ * x⁻¹) * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [← h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {x y z : G} (hz : z ∈ center G) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz x⁻¹
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * (y * z) * x⁻¹ * (z⁻¹ * y⁻¹) = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [← h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 end Central
 
@@ -129,9 +116,6 @@ section Fixed
 
 variable {L : Type} [Group L] (α : MulAut L)
 
-theorem mem_fixedSubgroup_iff {Q : Type*} [Group Q] {φ : MulAut Q} {x : Q} :
-    x ∈ fixedSubgroup Q φ ↔ φ x = x := Iff.rfl
-
 noncomputable def fixedLift :
     ↥(fixedSubgroup L α) →* ↥(fixedSubgroup (L ⧸ center L) (centerQuotAut α)) :=
   ((QuotientGroup.mk' (center L)).comp (fixedSubgroup L α).subtype).codRestrict _ (fun c => by
@@ -164,7 +148,7 @@ theorem commutator_top_le_range_fixedLift :
   have hz₁ : (α x)⁻¹ * x ∈ center L := QuotientGroup.eq.mp hg₁
   have hz₂ : (α y)⁻¹ * y ∈ center L := QuotientGroup.eq.mp hg₂
   have key : ⁅α x * ((α x)⁻¹ * x), α y * ((α y)⁻¹ * y)⁆ = ⁅α x, α y⁆ := by
-    rw [commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂]
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂]
   have e1 : α x * ((α x)⁻¹ * x) = x := by group
   have e2 : α y * ((α y)⁻¹ * y) = y := by group
   rw [e1, e2] at key
@@ -178,10 +162,6 @@ theorem commutator_top_le_range_fixedLift :
 end Fixed
 
 section PPrimeCore
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem pPrimeCore_eq_ker {G S : Type*} [Group G] [Finite G] [Group S] [IsSimpleGroup S]
     (hS : Even (Nat.card S)) (π : G →* S) (hπ : Function.Surjective π)
@@ -285,7 +265,7 @@ theorem ivk714Hyp_of_unique_component {L : Type} [Group L] [Finite L] (hL : CFSG
   have hπ₀ker : π₀.ker = center ↥A := by
     rw [MonoidHom.ker_comp_of_injective _ _ e.injective, QuotientGroup.ker_mk']
   have hS : Even (Nat.card (alternatingGroup (Fin 7))) := by
-    rw [card_alternatingGroup_seven]
+    rw [card_alt7]
     decide
   have := alternatingGroup.isSimpleGroup (α := Fin 7) (by norm_num)
   exact exists_quotient_pPrimeCore_equiv hS ψ hψsurj π₀ hπ₀surj (hπ₀ker ▸ hψker)

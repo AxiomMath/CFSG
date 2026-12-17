@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4Act
 public import CFSG.GH74.GLS.Stage2.OddAut.CoprimeCrit
 public import CFSG.GH74.GLS.Stage2.OddAut.FixStep
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,10 +78,6 @@ theorem InQ.inv {E : Submodule K (Fin 2 ⊕ Fin 2 → K)} {x : StatedSp 2 K} (hx
   one_mem' := InQ.one E
   inv_mem' := InQ.inv
 
-theorem pow_succ_mulVec {ι : Type} [Fintype ι] [DecidableEq ι] (N : Matrix ι ι K) (k : ℕ)
-    (v : ι → K) : N ^ (k + 1) *ᵥ v = N *ᵥ (N ^ k *ᵥ v) := by
-  rw [pow_succ', ← Matrix.mulVec_mulVec]
-
 theorem InQ.pow_eq_one {E : Submodule K (Fin 2 ⊕ Fin 2 → K)} {x : StatedSp 2 K} (hx : InQ E x)
     {p : ℕ} [Fact p.Prime] [CharP K p] (hp : p ≠ 2) : x ^ p = 1 := by
   set M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K := mx (x : GL _ K) with hM
@@ -89,7 +88,7 @@ theorem InQ.pow_eq_one {E : Submodule K (Fin 2 ⊕ Fin 2 → K)} {x : StatedSp 2
     rfl
   have h3 : N ^ 3 = 0 := by
     by_contra hne
-    obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hne
+    obtain ⟨v, hv⟩ := ggA6cs_exists_mulVec_ne_zero hne
     apply hv
     have hv1 : N *ᵥ v ∈ E := by rw [hNv]; exact hx.1 v
     have hv2 : N *ᵥ (N *ᵥ v) ∈ orth E := by rw [hNv]; exact hx.2 _ hv1
@@ -392,9 +391,9 @@ variable {Y : Type} [Group Y]
 
 theorem fix_of_commute_conj (hcen : Subgroup.center Y = ⊥) {z : MulAut Y} {g : Y}
     (h : MulAut.conj g * z = z * MulAut.conj g) : z g = g := by
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   apply hinj
-  have h1 := mulAut_conj_conj z g
+  have h1 := mul_conj_mul_inv z g
   rw [← h1, ← h, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem isPGroup_map_QE {p : ℕ} [Fact p.Prime] [CharP K p] (hp : p ≠ 2)
@@ -419,7 +418,7 @@ theorem caseA [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp : p ≠ 2)
     apply hu1
     apply eq_of_proj_eq (p := p) hu (one_pow p)
     rw [h, map_one]
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hv1 : MulAut.conj (proj 2 K u) ≠ 1 := by
     intro h
     apply hg0

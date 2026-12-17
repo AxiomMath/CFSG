@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadSyl
 public import CFSG.ClassicalInvolution.Q3.Q3DBFuzzyEdge
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,7 +59,7 @@ theorem ne_of_not_centralizes (ht : IsClassicalMember3 N t)
   apply hbad
   intro x hx
   have hxN : x ∈ N := oddCoreIn_le N hx
-  have hxc : x ∈ Subgroup.centralizer ({t} : Set G) := isSubnormal_le ht.subnormal hxN
+  have hxc : x ∈ Subgroup.centralizer ({t} : Set G) := IsSubnormal.le ht.subnormal hxN
   rw [hat]
   exact (Subgroup.mem_centralizer_singleton_iff.mp hxc).symm
 
@@ -145,13 +147,13 @@ theorem exists_sylowPair (h : EdgeSetup K z M N a t) :
     hbot _ (hRsyl.2.1.to_le inf_le_left) (inf_le_right.trans hR'syl.1)
       (inf_le_left.trans hRsyl.1)
   have hcard : Nat.card ↥(R ⊔ R') = 64 := by
-    have h1 := badEdge_natCard_sup_mul_natCard_inf hRnorm'
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hRnorm'
     rw [inf_comm, hinf, Subgroup.card_bot, hR'8, hR8] at h1
     rw [sup_comm]
     omega
   have hinvol : ∀ x ∈ R ⊔ R', x * x = 1 → x = 1 ∨ x = a ∨ x = t ∨ x = a * t := by
     intro x hx hx2
-    obtain ⟨r, hr, s, hs, rfl⟩ := badEdge_exists_mul_of_mem_sup hcomm hx
+    obtain ⟨r, hr, s, hs, rfl⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomm hx
     have hrs : r * s = s * r := hcomm r hr s hs
     have h2 : r * r * (s * s) = 1 := by
       calc r * r * (s * s) = r * (r * s) * s := by group
@@ -192,7 +194,7 @@ theorem symm (h : EdgeSetup K z M N a t) : EdgeSetup K z N M t a := by
 
 theorem theta_le_centralizer (h : EdgeSetup K z M N a t) :
     N ⊔ M ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.centralizer ({t} : Set G) :=
-  sup_le (isSubnormal_le h.invN.subnormal) inf_le_right
+  sup_le (IsSubnormal.le h.invN.subnormal) inf_le_right
 
 theorem theta_le_normalizer_oddCore (h : EdgeSetup K z M N a t) :
     N ⊔ M ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (oddCoreOf N : Set G) := by
@@ -238,7 +240,7 @@ theorem SylowPair.commutator_centM_mem_oddCore (h : EdgeSetup K z M N a t)
   have hxM : x ∈ M := hx.1
   have hxc : x ∈ Subgroup.centralizer ({t} : Set G) := hx.2
   have h1 : ⁅r, x⁆ ∈ oddCoreOf M := hp.commutator_le_oddCore h.invM x hxM r hr
-  have hNle : N ≤ Subgroup.centralizer ({t} : Set G) := isSubnormal_le h.invN.subnormal
+  have hNle : N ≤ Subgroup.centralizer ({t} : Set G) := IsSubnormal.le h.invN.subnormal
   have hrc : r ∈ Subgroup.centralizer ({t} : Set G) := hNle (hp.syl_R.1 hr)
   have h2 : ⁅r, x⁆ ∈ Subgroup.centralizer ({t} : Set G) := by
     rw [commutatorElement_def]
@@ -317,8 +319,8 @@ theorem oddCore_inf_eq (h : EdgeSetup K z M N a t) (hnab : ∃ x y : G, x * y �
     (hBelow : CIT3Below (Nat.card G)) :
     oddCoreOf M ⊓ oddCoreOf N = oddCoreOf M ⊓ Subgroup.centralizer ({t} : Set G) ∧
       oddCoreOf M ⊓ oddCoreOf N = oddCoreOf N ⊓ Subgroup.centralizer ({a} : Set G) := by
-  have hNc : N ≤ Subgroup.centralizer ({t} : Set G) := isSubnormal_le h.invN.subnormal
-  have hMc : M ≤ Subgroup.centralizer ({a} : Set G) := isSubnormal_le h.invM.subnormal
+  have hNc : N ≤ Subgroup.centralizer ({t} : Set G) := IsSubnormal.le h.invN.subnormal
+  have hMc : M ≤ Subgroup.centralizer ({a} : Set G) := IsSubnormal.le h.invM.subnormal
   have hAM : oddCoreOf M ≤ M := oddCoreIn_le M
   have hTN : oddCoreOf N ≤ N := oddCoreIn_le N
   refine ⟨le_antisymm (le_inf inf_le_left (inf_le_right.trans (hTN.trans hNc))) ?_,

@@ -5,6 +5,10 @@ public import CFSG.RankThree.ThinCatalog.SporadicJ1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankMat
 public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -92,7 +96,7 @@ theorem outThreeOrElemNine_of_sporadic {S : Type} [Group S] [Finite S]
     exact Or.inl ((outThreeBound_of_card_outer_dvd_two (by rw [hcard]; exact one_dvd 2)).of_mulEquiv
       (show S ≃* NativeSporadic.J1 from e))
   · have : Finite NativeSporadic.J2 := hfinC
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact Or.inr (Id2519.HasElemAb.of_mulEquiv e.symm (hasElemAb_nine_of_two_le_pRank
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)))
   · have : Finite NativeSporadic.J4 := hfinC
@@ -100,15 +104,15 @@ theorem outThreeOrElemNine_of_sporadic {S : Type} [Group S] [Finite S]
     exact Or.inr (Id2519.HasElemAb.of_mulEquiv e.symm (hasElemAb_nine_of_two_le_pRank
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)))
   · have : Finite NativeSporadic.HS := hfinC
-    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := HS_sylow3_square_witness
+    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
     exact Or.inr (Id2519.HasElemAb.of_mulEquiv e.symm (hasElemAb_nine_of_two_le_pRank
-      (two_le_pRank_of_square_witness h3p hx hy hxy hQ)))
+      (Vol2Native.two_le_pRank_of_square_witness h3p hx hy hxy hQ)))
   · have : Finite NativeSporadic.He := hfinC
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact Or.inr (Id2519.HasElemAb.of_mulEquiv e.symm (hasElemAb_nine_of_two_le_pRank
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)))
   · have : Finite NativeSporadic.Ru := hfinC
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact Or.inr (Id2519.HasElemAb.of_mulEquiv e.symm (hasElemAb_nine_of_two_le_pRank
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)))
 

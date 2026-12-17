@@ -12,6 +12,9 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Five
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Lagrange
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeA
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 
 public section
 

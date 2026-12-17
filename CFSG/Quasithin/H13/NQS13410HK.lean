@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410E
 public import CFSG.Quasithin.H13.NQS134Hat8
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -117,7 +120,7 @@ theorem rho_sign_of_comm (hInv : HatA6OddInverts) {K W : Subgroup G} (hhatK : A6
       rw [hα, conjQuot_mk, he, he]
       have e1 : (⟨((conjAct K ⟨r, hrK⟩ l : ↥K) : G), hKW (conjAct K ⟨r, hrK⟩ l).2⟩ :
           ↥(normalizer (W : Set G))) = r * ⟨l, hKW l.2⟩ * r⁻¹ :=
-        Subtype.ext (A5.conjAct_val K ⟨r, hrK⟩ l)
+        Subtype.ext (M22F.conjAct_apply_m22f K ⟨r, hrK⟩ l)
       rw [e1, map_mul, map_mul, map_inv]
   have hinv := hInv X hhatK.1 hhatK.2.1 e α (ρ r) hs' hcompat
   obtain ⟨c, hcL0, hc3, hcO, -⟩ := A6.exists_l0_c hhatK.2.1
@@ -130,7 +133,7 @@ theorem rho_sign_of_comm (hInv : HatA6OddInverts) {K W : Subgroup G} (hhatK : A6
   have h1 : α (c' : X) = (c' : X)⁻¹ := hinv _ hc'Z'
   set d : ↥K := conjAct K ⟨r, hrK⟩ c' * c'⁻¹ with hd
   have hdG : (d : G) = (r : G) * c' * (r : G)⁻¹ * (c' : G)⁻¹ := by
-    rw [hd, Subgroup.coe_mul, A5.conjAct_val, Subgroup.coe_inv]
+    rw [hd, Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
   have hd2 : d ^ 2 ^ k = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hdG, hk, Subgroup.coe_one])
   have hdX : (d : X) = (c' : X)⁻¹ * (c' : X)⁻¹ := by
     rw [hd, QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← conjQuot_mk, ← hα, h1]
@@ -149,7 +152,7 @@ theorem rho_sign_of_comm (hInv : HatA6OddInverts) {K W : Subgroup G} (hhatK : A6
     have h3 : orderOf (c' : X) ∣ 3 := orderOf_dvd_of_pow_eq_one hc3'
     have h4 : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h4 h2 h3)
-  exact hcO ((A6.mem_pCore_iff c').1 ((QuotientGroup.eq_one_iff _).1 hc1))
+  exact hcO ((szN4_mem_pCore_iff c').1 ((QuotientGroup.eq_one_iff _).1 hc1))
 
 theorem relIndex_mul_card_le_count {A W : Subgroup G}
     (ρ : ↥(normalizer (W : Set G)) →* Perm (Fin 6))
@@ -176,7 +179,7 @@ theorem relIndex_mul_card_le_count {A W : Subgroup G}
     decide_eq_true_iff
   refine ⟨f, hf, Nat.mul_le_mul ?_ ?_⟩
   ·
-    rw [← card_autOn_eq_relIndex hAN]
+    rw [← AutOn.card_autOn_eq_relIndex hAN]
     set X := (A.subgroupOf (normalizer (W : Set G))).map ρ with hX
     have hconj : ∀ n, conjAct W n = 1 ↔ ρ n = 1 := fun n => by
       rw [A4.conjAct_eq_one_iff, hker]
@@ -232,7 +235,7 @@ theorem relIndex_mul_card_lt_of_count {A W : Subgroup G}
   · by_contra hfi
     obtain ⟨a, ha, hρ⟩ := (hf i).1 (Bool.not_eq_false _ ▸ hfi)
     exact h4 i hi (hρ ▸ hAK a ha)
-  · obtain ⟨x, hxA, hxC⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  · obtain ⟨x, hxA, hxC⟩ := not_le_iff_exists_mem_notMem.1 hA
     obtain ⟨i, hi⟩ := hsurj _ (hK4x _ (hAK ⟨x, hAN hxA⟩ hxA))
     refine ⟨i, fun h0i => hxC ?_, (hf i).2 ⟨⟨x, hAN hxA⟩, hxA, hi.symm⟩⟩
     rw [h0i, h0] at hi
@@ -276,9 +279,9 @@ theorem mem_K_of_orderOf_three_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       have := Nat.card_congr e5.toEquiv
       rw [h60] at this
       omega
-    · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+    · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
       have := Nat.card_congr e3.toEquiv
-      rw [HSType.card_SL_three_two] at this
+      rw [E9P2.FinL3.card_sl3] at this
       omega
   · rw [h]
     exact subset_closure ⟨hx, hx3⟩

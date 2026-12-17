@@ -35,9 +35,9 @@ theorem cases_of_card_lstar (h : PUHyp M T L)
   rcases hcases with hX | hX | hX | hX | hX
   · exact Or.inl hX
   · obtain ⟨m, hm, hA⟩ := card_lstar_of_isDoubleSL3U h hX
-    exact absurd (hA.symm.trans h360) (S32.ordA_two_ne_360 hm)
-  · exact absurd ((card_lstar_of_isSL3TwoU h hX).symm.trans h360) (S32.ordA_two_ne_360 le_rfl)
-  · exact absurd ((card_lstar_of_isSL3TwoZ h hX).symm.trans h360) (S32.ordA_two_ne_360 le_rfl)
+    exact absurd (hA.symm.trans h360) (ordA_two_ne_360 hm)
+  · exact absurd ((card_lstar_of_isSL3TwoU h hX).symm.trans h360) (ordA_two_ne_360 le_rfl)
+  · exact absurd ((card_lstar_of_isSL3TwoZ h hX).symm.trans h360) (ordA_two_ne_360 le_rfl)
   · exact Or.inr hX
 
 theorem two_le_relIndex_xm (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
@@ -51,7 +51,7 @@ theorem two_le_relIndex_xm (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
     rw [← hgeo]
     exact xm_le_qv_geo_one _ h.hyp20 hb0 h.centHyp hc
   have hfin : Finite ↥(XM (puAmalgam h.le) α') := by
-    have : Finite ↥(imM h.le T) := finite_imM' h.le T
+    have : Finite ↥(imM h.le T) := S33.finite_imM_of_finite h.le T
     rw [puAmalgam.qv_baseB] at hXβ
     exact Finite.of_injective _ (Subgroup.inclusion_injective hXβ)
   have hne0 : (Qv (puAmalgam h.le) (baseA _)).relIndex (XM _ α') ≠ 0 := by
@@ -87,6 +87,6 @@ theorem s38End_of (h14 : MS14AS) (hSQ : SQTKQuot) (hT : S32.TypeFacts) (hB : SL3
     have hconc := h14 _ (hS.sq_SM lam hlam1) _ _ (hS.ffHyp_rhoM h lam hlam1 hirr he2 hSQ)
     refine hS.false_of_ffConclusion h lam hlam1 hirr he2 hT hconc htype fun h360 _ => ?_
     obtain ⟨m, hm, hA⟩ := card_lstar_of_isDoubleSL3U h hdbl
-    exact S32.ordA_two_ne_360 hm (hA.symm.trans h360)
+    exact ordA_two_ne_360 hm (hA.symm.trans h360)
 
 end CFSG.Quasithin.MS93.S38E

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIOrd3
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep3
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 

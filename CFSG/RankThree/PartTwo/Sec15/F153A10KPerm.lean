@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.F153A10KWit
 public import CFSG.RankThree.PartTwo.Sec15.F153A10KInv
 public import CFSG.RankThree.PartTwo.Sec15.F153A10KClass
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -114,14 +116,6 @@ theorem p2Stmt_holds : P2Stmt := by
 private theorem a10kp_inv_of_sq {x : Perm (Fin 10)} (hx : x ^ 2 = 1) : x⁻¹ = x :=
   inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hx)
 
-private theorem a10kp_comm_of_sq {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1)
-    (hy : y ^ 2 = 1) (hxy : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hy)
-  have hxy' : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hxy)
-  rw [mul_inv_rev, hx', hy'] at hxy'
-  exact hxy'.symm
-
 private theorem a10kp_transport {a c σ : Perm (Fin 10)} {x y : Fin 10} (hx : 4 ≤ x.val)
     (hy : 4 ≤ y.val) (hxy : x ≠ y) (ha : σ * a * σ⁻¹ = tZero)
     (hc : σ * c * σ⁻¹ = swap 0 1 * swap x y) :
@@ -133,12 +127,12 @@ private theorem a10kp_transport {a c σ : Perm (Fin 10)} {x y : Fin 10} (hx : 4 
 
 theorem klein_normal_form {E : Subgroup (Perm (Fin 10))} (hEA : E ≤ alternatingGroup (Fin 10))
     (hE2 : ∀ a ∈ E, a ^ 2 = 1) (h4 : Nat.card E = 4) :
-    (∃ x ∈ E, x.support.card = 8) ∨
+    (∃ x ∈ E, x.supportFinset.card = 8) ∨
       ∃ σ : Perm (Fin 10), ∃ a ∈ E, ∃ b ∈ E,
         (σ * a * σ⁻¹ = tZero ∧ σ * b * σ⁻¹ = taA) ∨ (σ * a * σ⁻¹ = tZero ∧ σ * b * σ⁻¹ = tbB) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    a10kp_comm_of_sq (hE2 x hx) (hE2 y hy) (hE2 _ (mul_mem hx hy))
+    mul_comm_of_sq (hE2 x hx) (hE2 y hy) (hE2 _ (mul_mem hx hy))
   obtain ⟨a, ha, ha1⟩ : ∃ a ∈ E, a ≠ 1 := by
     by_contra hcon
     have hbot : E = ⊥ := (Subgroup.eq_bot_iff_forall E).2 fun t ht => by
@@ -167,14 +161,14 @@ theorem klein_normal_form {E : Subgroup (Perm (Fin 10))} (hEA : E ≤ alternatin
   have hAs := card_support_of_involution (hEA ha) ha2 ha1
   have hBs := card_support_of_involution (hEA hb) (hE2 b hb) hb1
   have hABs := card_support_of_involution (hEA hab) (hE2 _ hab) hab1
-  by_cases hA8 : a.support.card = 8
+  by_cases hA8 : a.supportFinset.card = 8
   · exact Or.inl ⟨a, ha, hA8⟩
-  by_cases hB8 : b.support.card = 8
+  by_cases hB8 : b.supportFinset.card = 8
   · exact Or.inl ⟨b, hb, hB8⟩
-  by_cases hAB8 : (a * b).support.card = 8
+  by_cases hAB8 : (a * b).supportFinset.card = 8
   · exact Or.inl ⟨a * b, hab, hAB8⟩
-  have hB4 : b.support.card = 4 := hBs.resolve_right hB8
-  have hAB4 : (a * b).support.card = 4 := hABs.resolve_right hAB8
+  have hB4 : b.supportFinset.card = 4 := hBs.resolve_right hB8
+  have hAB4 : (a * b).supportFinset.card = 4 := hABs.resolve_right hAB8
   obtain ⟨σ, hσa⟩ := exists_conj_eq_tZero ha2 (hAs.resolve_right hA8)
   have hb'2 : (σ * b * σ⁻¹) ^ 2 = 1 := by
     rw [conj_pow, hE2 b hb]
@@ -182,11 +176,11 @@ theorem klein_normal_form {E : Subgroup (Perm (Fin 10))} (hEA : E ≤ alternatin
   have hbc : σ * b * σ⁻¹ * tZero = tZero * (σ * b * σ⁻¹) := by
     rw [← hσa, show σ * b * σ⁻¹ * (σ * a * σ⁻¹) = σ * (b * a) * σ⁻¹ by group,
       show σ * a * σ⁻¹ * (σ * b * σ⁻¹) = σ * (a * b) * σ⁻¹ by group, hcomm b hb a ha]
-  have hb'4 : (σ * b * σ⁻¹).support.card = 4 := by
-    rw [Equiv.Perm.card_support_conj, hB4]
-  have htb'4 : (tZero * (σ * b * σ⁻¹)).support.card = 4 := by
+  have hb'4 : (σ * b * σ⁻¹).supportFinset.card = 4 := by
+    rw [Equiv.Perm.card_supportFinset_conj, hB4]
+  have htb'4 : (tZero * (σ * b * σ⁻¹)).supportFinset.card = 4 := by
     rw [← hσa, show σ * a * σ⁻¹ * (σ * b * σ⁻¹) = σ * (a * b) * σ⁻¹ by group,
-      Equiv.Perm.card_support_conj, hAB4]
+      Equiv.Perm.card_supportFinset_conj, hAB4]
   have hb'ne : σ * b * σ⁻¹ ≠ tZero := by
     intro h
     apply hba

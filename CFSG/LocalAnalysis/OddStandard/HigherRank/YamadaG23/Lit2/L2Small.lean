@@ -2,30 +2,13 @@ module
 
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YCtx
+import CFSG.Shared.Blueprint.Catalog
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup CFSG.OddStandard.HigherRank.G2Three CFSG.OddStandard.HigherRank.G2Three.Sec1
-
-theorem l2_card_dvd_L34 {M : Type} [Group M] (hM : CFSG.Blueprint.LieModel M .PSL 3 2 2) :
-    Nat.card M ∣ 60480 := by
-  have h := CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero
-    (by norm_num : (3 : ℕ) ≠ 0) hM
-  obtain ⟨-, K, hKf, hKfin, hcard, ⟨e⟩⟩ := h
-  let := hKf
-  let := hKfin
-  have hcardM : Nat.card M = Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 K)) :=
-    Nat.card_congr e.toEquiv
-  have hdvd : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 K)) ∣
-      Nat.card (CFSG.Open.StatedSL 3 K) :=
-    Subgroup.card_dvd_of_surjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have hSL : Nat.card (CFSG.Open.StatedSL 3 K) = 60480 := by
-    rw [CFSG.Open.StatedAPI.card_statedSL_three K, hcard]
-    norm_num
-  rw [hcardM, ← hSL]
-  exact hdvd
 
 theorem l2_dvd_card_of_quotIso {G : Type} [Group G] [Finite G] {M E : Subgroup G} {Q : Type}
     [Group Q] [Finite Q] (hQ : IsQuotIso (normIn M E) (centIn M E) Q) (hE : IsE 4 ↥E)

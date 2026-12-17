@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelSpNormal
 import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 import CFSG.OddTranspositions.PartThree.Nine.Setup
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_spModel {X : Type} [Group X] {E : Set X}
     rw [mul_zero] at hr
     exact hc hr
   have hs1 : ψ s = spTransvection (r • u) 1 := by
-    rw [hψ, hψs, spTransvection_smul_eq, mul_one, ← hr]
+    rw [hψ, hψs, RankThree.PartOne.CTP.spTransvection_smul, mul_one, ← hr]
   have hu0 : r • u ≠ 0 := smul_ne_zero hr0 hu
   have hEs : ∀ x, x ∈ E ↔ IsConj s x := by
     obtain ⟨d₀, rfl⟩ := hcls
@@ -56,13 +57,13 @@ theorem exists_spModel {X : Type} [Group X] {E : Set X}
   refine ⟨k, F, inferInstance, inferInstance, ψ, hmk, hF, fun x => ⟨fun hx => ?_, ?_⟩⟩
   · obtain ⟨g, rfl⟩ := isConj_iff.mp ((hEs x).mp hx)
     refine ⟨spEnd (ψ g) (r • u), fun h0 => hu0 ?_, ?_⟩
-    · rw [← spEnd_spEnd_inv_apply (ψ g)⁻¹ (r • u), inv_inv, h0, map_zero]
-    · rw [map_mul, map_mul, map_inv, hs1, conj_spTransvection]
+    · rw [← RankThree.PartOne.CTP.spEnd_spEnd_inv (ψ g)⁻¹ (r • u), inv_inv, h0, map_zero]
+    · rw [map_mul, map_mul, map_inv, hs1, RankThree.PartOne.CTP.spTransvection_conj]
   · rintro ⟨v, hv, hψx⟩
-    obtain ⟨g, hg⟩ := exists_spEnd_eq hu0 hv
+    obtain ⟨g, hg⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' hu0 hv
     obtain ⟨g', rfl⟩ := ψ.surjective g
     refine (hEs x).mpr (isConj_iff.mpr ⟨g', ψ.injective ?_⟩)
-    rw [map_mul, map_mul, map_inv, hs1, conj_spTransvection, hg, hψx]
+    rw [map_mul, map_mul, map_inv, hs1, RankThree.PartOne.CTP.spTransvection_conj, hg, hψx]
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
@@ -168,9 +169,9 @@ theorem SpChart.vec_conj {hC : HypothesisC D} {hα : hC.alpha = {hC.d}} {k : ℕ
   refine ⟨hmem, ?_⟩
   have h1 : c.ρ ⟨(h : G) * z * (h : G)⁻¹, mem_Halpha_of_mem_commSet hC hα hmem⟩ =
       c.ρ (h * ⟨z, mem_Halpha_of_mem_commSet hC hα hz⟩ * h⁻¹) := rfl
-  rw [map_mul, map_mul, map_inv, c.map_eq z hz, conj_spTransvection, c.map_eq _ hmem] at h1
+  rw [map_mul, map_mul, map_inv, c.map_eq z hz, RankThree.PartOne.CTP.spTransvection_conj, c.map_eq _ hmem] at h1
   have hne : spEnd (c.ρ h) (c.vec z) ≠ 0 := fun h0 => c.vec_ne_zero z hz (by
-    rw [← spEnd_spEnd_inv_apply (c.ρ h)⁻¹ (c.vec z), inv_inv, h0, map_zero])
+    rw [← RankThree.PartOne.CTP.spEnd_spEnd_inv (c.ρ h)⁻¹ (c.vec z), inv_inv, h0, map_zero])
   exact eq_of_spTransvection_eq one_ne_zero hne h1
 
 end CFSG.OddTranspositions.PartThree

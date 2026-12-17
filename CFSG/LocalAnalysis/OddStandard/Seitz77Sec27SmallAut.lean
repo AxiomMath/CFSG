@@ -17,7 +17,7 @@ theorem card_mulAut_alternating_five_dvd :
   have hsurj : Function.Surjective
       (MulAut.conjNormal : Equiv.Perm (Fin 5) →* MulAut (alternatingGroup (Fin 5))) := by
     intro f
-    obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 5) (Or.inl rfl) f
+    obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 5) (Or.inl rfl) f
     refine ⟨σ, MulEquiv.ext fun g => Subtype.ext ?_⟩
     rw [MulAut.conjNormal_apply, hσ]
   have h := Subgroup.card_dvd_of_surjective hsurj

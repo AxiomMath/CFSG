@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatNI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -182,7 +188,7 @@ theorem V_le_commutator_sup (h : IsNatQuotSetting R M V ρ φ) {g : H}
       h.φ_equiv g u⁻¹ u₁ rfl
     have hφuinv : Multiplicative.toAdd (φ u⁻¹) = w₀ := by
       rw [map_inv, hu, toAdd_inv, toAdd_ofAdd]
-      exact neg_eq_self_of_char_two_module k w₀
+      exact neg_eq_self_mod k w₀
     let c : V := u * u₁
     have hcval : (c : H) = ⁅(u : H), g⁆ := by
       show (u : H) * (g * ((u⁻¹ : V) : H) * g⁻¹) = _
@@ -200,7 +206,7 @@ theorem V_le_commutator_sup (h : IsNatQuotSetting R M V ρ φ) {g : H}
     apply hw₀
     have h2 := eq_neg_of_add_eq_zero_right hsum.symm
     rw [h2]
-    exact neg_eq_self_of_char_two_module k w₀
+    exact neg_eq_self_mod k w₀
   have htop : W' = ⊤ := by
     obtain ⟨w₁, hw₁, hw₁1⟩ := hne
     rw [eq_top_iff]
@@ -359,7 +365,7 @@ theorem Baumann_Sylow (h : IsNatQuotSetting R M V ρ φ) (hJ : ⁅elemThompsonIn
   have hLQ : L ≤ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (V : Set H) : Subgroup H) : Set H) := by
     rw [hCR]
     intro x _
-    exact mem_normalizer_of_normal _ x
+    exact A10.mem_normalizer_of_normal _ x
   have hΦ : ((Subgroup.centralizer (V : Set H)).subgroupOf L).map
       (QuotientGroup.mk' (CFSG.pCore 2 L)) ≤ frattini (L ⧸ CFSG.pCore 2 L) := hFJ _ hCJ
   let X : Fin 2 → Subgroup H := ![J, cj J g]
@@ -427,7 +433,7 @@ theorem Baumann_Sylow (h : IsNatQuotSetting R M V ρ φ) (hJ : ⁅elemThompsonIn
     have := h.φ_ker ▸ hv
     exact Subgroup.mem_subgroupOf.mp this
   have hc5 : ⁅J, V ⊓ Subgroup.centralizer (L : Set H)⁆ = ⊥ := by
-    apply commutator_eq_bot_of_commute
+    apply ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm
     intro w hw y hy
     have hyker : (⟨y, hy.1⟩ : V) ∈ φ.ker := by
       rw [h.φ_ker]; exact Subgroup.mem_subgroupOf.mpr hy.2
@@ -490,7 +496,7 @@ theorem Baumann_Sylow (h : IsNatQuotSetting R M V ρ φ) (hJ : ⁅elemThompsonIn
       have hAB : A ≤ B' := inf_le_inf_left _ hCN
       have hmul := Subgroup.relIndex_mul_card A B'
       rw [inf_of_le_left hAB] at hmul
-      have hr0 : A.relIndex B' ≠ 0 := relIndex_ne_zero_of_finite _ _
+      have hr0 : A.relIndex B' ≠ 0 := relIndex_ne_zero_of_finite' _ _
       have hrodd : ¬ 2 ∣ A.relIndex B' := by
         have e1 : A = Subgroup.centralizer (V : Set H) ⊓ B' := by
           ext x
@@ -510,7 +516,7 @@ theorem Baumann_Sylow (h : IsNatQuotSetting R M V ρ φ) (hJ : ⁅elemThompsonIn
         intro hd
         exact hodd (hd.trans (Dvd.intro _ this))
       have hfac := congrArg (fun n => n.factorization 2) hmul.symm
-      simp only [Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply,
+      simp only [Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply,
         Nat.factorization_eq_zero_of_not_dvd hrodd, zero_add] at hfac
       exact hfac
     have c1 := card_eq_card_map_mul_card_inf_ker ρ (L ⊔ S)
@@ -522,7 +528,7 @@ theorem Baumann_Sylow (h : IsNatQuotSetting R M V ρ φ) (hJ : ⁅elemThompsonIn
     refine isSylowIn_of_card_eq le_sup_right ?_
     have hpos1 : Nat.card (slGamma k) ≠ 0 := Nat.card_pos.ne'
     have hpos2 : Nat.card ((L ⊔ S) ⊓ ρ.ker : Subgroup H) ≠ 0 := Nat.card_pos.ne'
-    rw [c2, hs1, c1, Nat.factorization_mul hpos1 hpos2, Finsupp.add_apply, hv, pow_add, ← hsl]
+    rw [c2, hs1, c1, Nat.factorization_mul hpos1 hpos2, add_apply, hv, pow_add, ← hsl]
   refine ⟨ℓ, hc1, hc2, hJρ, hSρ, hc3, hE2, hc5, ?_⟩
   set U : Subgroup H := E ⊓ Subgroup.centralizer (L : Set H) with hU
   set D : Subgroup H := V ⊓ Subgroup.centralizer (J : Set H) with hD

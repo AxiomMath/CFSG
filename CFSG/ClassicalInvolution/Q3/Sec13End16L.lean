@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13End16K
 import CFSG.ClassicalInvolution.Q3.Sec13RecogQ8
 public import CFSG.ClassicalInvolution.Q3.Sec13RecogS
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,27 +19,15 @@ open CFSG.ClassicalInvolution.Q3
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem e16l_add_add_self (x y : ZMod 2) : x + y + x = y := by
-  revert x y; decide
-
 private theorem e16l_ofVec_vec {n : ℕ} (v : Fin n → ZMod 2) : (ofVec v).vec = v := rfl
 
 private theorem e16l_ofVec_perm {n : ℕ} (v : Fin n → ZMod 2) : (ofVec v).perm = 1 := rfl
-
-private theorem e16l_conj_ofVec {n : ℕ} (a : Wr n) (v : Fin n → ZMod 2) :
-    a * ofVec v * a⁻¹ = ofVec (fun i => v (a.perm.symm i)) := by
-  refine Wr.ext ?_ ?_
-  · funext i
-    simp only [mul_vec, inv_vec, e16l_ofVec_vec, mul_perm, e16l_ofVec_perm, mul_one,
-      Equiv.apply_symm_apply]
-    exact e16l_add_add_self _ _
-  · simp [mul_perm, inv_perm, e16l_ofVec_perm]
 
 private def e16l_w {n : ℕ} (l : Fin n) : Fin n → ZMod 2 := fun i => if i = l then 0 else 1
 
 private theorem e16l_conj_w {n : ℕ} (a : Wr n) (l : Fin n) :
     a * ofVec (e16l_w l) * a⁻¹ = ofVec (e16l_w (a.perm l)) := by
-  rw [e16l_conj_ofVec]
+  rw [PhilipHall.Frame.TwinThinPf10.conj_ofVec]
   congr 1
   funext i
   simp only [e16l_w, Equiv.symm_apply_eq]
@@ -49,13 +40,6 @@ private theorem e16l_perm_fix {n : ℕ} (a : Wr n) (l : Fin n)
   have := congrFun hv (a.perm l)
   simp [e16l_w, hne] at this
 
-private theorem e16l_wsum_ofVec {n : ℕ} (v : Fin n → ZMod 2) : wsum (ofVec v) = ∑ i, v i := rfl
-
-private theorem e16l_wsum_allOnes : wsum (allOnes 7) = 1 := by decide
-
-private theorem e16l_zmod_ne_zero (x : ZMod 2) (hx : x ≠ 0) : x + 1 = 0 := by
-  revert x; decide
-
 private theorem e16l_lift_unique {a b : Wr 7} (ha : wsum a = 0) (hb : wsum b = 0)
     (h : mkQ 7 a = mkQ 7 b) : a = b := by
   rcases mkQ_eq_iff.mp h with h1 | h1
@@ -63,7 +47,7 @@ private theorem e16l_lift_unique {a b : Wr 7} (ha : wsum a = 0) (hb : wsum b = 0
   · exfalso
     have h2 : wsum (a⁻¹ * b) = 0 := by
       rw [wsum_mul, wsum_inv, ha, hb, add_zero]
-    rw [h1, e16l_wsum_allOnes] at h2
+    rw [h1, deqi_C_wsum_allOnes] at h2
     exact absurd h2 (by decide)
 
 private theorem e16l_lift_exists (q : AEQ 7) : ∃ a : Wr 7, wsum a = 0 ∧ mkQ 7 a = q := by
@@ -71,8 +55,8 @@ private theorem e16l_lift_exists (q : AEQ 7) : ∃ a : Wr 7, wsum a = 0 ∧ mkQ 
   by_cases ha : wsum a = 0
   · exact ⟨a, ha, rfl⟩
   · refine ⟨a * allOnes 7, ?_, ?_⟩
-    · rw [wsum_mul, e16l_wsum_allOnes]
-      exact e16l_zmod_ne_zero _ ha
+    · rw [wsum_mul, deqi_C_wsum_allOnes]
+      exact zmod2_add_one _ ha
     · show mkQ 7 (a * allOnes 7) = mkQ 7 a
       rw [mkQ_eq_iff]
       right
@@ -103,42 +87,6 @@ private theorem e16l_lift7_eq {q : AEQ 7} {a : Wr 7} (ha : wsum a = 0) (h : mkQ 
     e16l_lift7 q = a :=
   e16l_lift_unique (e16l_lift7_wsum q) ha (by rw [e16l_lift7_mkQ, h])
 
-private theorem e16l_exists_embed {n : ℕ} {ι : Fin 4 ↪ Fin n} {w : Wr n}
-    (hw : SupportedOn w (Set.range ι)) : ∃ w0 : Wr 4, embed ι w0 = w := by
-  classical
-  have hmap : ∀ i : Fin 4, ∃ j : Fin 4, w.perm (ι i) = ι j := by
-    intro i
-    by_cases hi : w.perm (ι i) ∈ Set.range ι
-    · obtain ⟨j, hj⟩ := hi
-      exact ⟨j, hj.symm⟩
-    · exfalso
-      have h1 : w.perm (w.perm (ι i)) = w.perm (ι i) := (hw _ hi).2
-      exact hi ⟨i, (w.perm.injective h1).symm⟩
-  choose p0 hp0 using hmap
-  have hinj : Function.Injective p0 := by
-    intro i i' hii
-    apply ι.injective
-    apply w.perm.injective
-    rw [hp0, hp0, hii]
-  let e0 : Equiv.Perm (Fin 4) := Equiv.ofBijective p0 (Function.Injective.bijective_of_finite hinj)
-  refine ⟨⟨fun k => w.vec (ι k), e0⟩, ?_⟩
-  refine Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
-  · by_cases hx : x ∈ Set.range ι
-    · obtain ⟨k, rfl⟩ := hx
-      rw [AE.embed_vec, AE.embedVec_apply]
-    · rw [AE.embed_vec, AE.embedVec_of_not_mem ι _ hx]
-      exact ((hw x hx).1).symm
-  · by_cases hx : x ∈ Set.range ι
-    · obtain ⟨k, rfl⟩ := hx
-      rw [AE.embed_perm, AE.embedPerm_apply]
-      exact (hp0 k).symm
-    · rw [AE.embed_perm, AE.embedPerm_of_not_mem ι _ hx]
-      exact ((hw x hx).2).symm
-
-private theorem e16l_cand_mem : ∀ w0 : Wr 4, w0.perm * w0.perm = 1 →
-    (∀ k, w0.vec k + w0.vec (w0.perm.symm k) = 1) → w0 ∈ kList ∨ w0 ∈ kStarList := by
-  decide +kernel
-
 private theorem e16l_zQ_vec : ∀ k : Fin 4, zQ.vec k = 1 := by decide
 
 private theorem e16l_mem_memBar {α : Finset (Fin 7)} {h : α.card = 4} {a : Wr 7} {w0 : Wr 4}
@@ -153,7 +101,7 @@ private theorem e16l_mem_memBar {α : Finset (Fin 7)} {h : α.card = 4} {a : Wr 
     simp only [mul_vec] at h1
     rw [h1]
     exact e16l_zQ_vec k
-  have hmem := e16l_cand_mem w0 hperm hvec
+  have hmem := EndHyp.e15i_cand_mem w0 hperm hvec
   subst hw
   rcases hmem with hk | hk
   · exact Or.inl (TL4.AECov.mkQ_embed_mem_memBar α h true hk)
@@ -178,18 +126,11 @@ private theorem e16l_cls_mul : ∀ g h : QuaternionGroup 2,
 private theorem e16l_fiber : ∀ g h : QuaternionGroup 2,
     e16l_cls h = e16l_cls g → h = g ∨ h = g * a 2 := by decide
 
-private theorem e16l_gen : ∀ g : QuaternionGroup 2,
-    ∃ n : Fin 4, ∃ m : Fin 2, g = a 1 ^ (n : ℕ) * xa 0 ^ (m : ℕ) := by decide
-
 private theorem e16l_mat : ∀ cu cv : ZMod 2 × ZMod 2,
     e16l_lin cu cv (e16l_lin cu cv (e16l_lin cu cv (1, 0))) = (1, 0) →
     e16l_lin cu cv (e16l_lin cu cv (e16l_lin cu cv (0, 1))) = (0, 1) →
     (cu = (1, 0) ∧ cv = (0, 1)) ∨ (cu = (0, 1) ∧ cv = (1, 1)) ∨ (cu = (1, 1) ∧ cv = (1, 0)) := by
   decide
-
-private theorem e16l_a2_sq : a 2 * a 2 = (1 : QuaternionGroup 2) := by decide
-
-private theorem e16l_a2_ne_one : (a 2 : QuaternionGroup 2) ≠ 1 := by decide
 
 private theorem e16l_cls_a1 : e16l_cls (a 1) = (1, 0) := by decide
 
@@ -215,7 +156,7 @@ private theorem e16l_eq_of_gen {A : Type*} [AddCommGroup A] (F G : QuaternionGro
     (hF : ∀ g h, F (g * h) = F g + F h) (hG : ∀ g h, G (g * h) = G g + G h)
     (h1 : F (a 1) = G (a 1)) (h2 : F (xa 0) = G (xa 0)) : ∀ g, F g = G g := by
   intro g
-  obtain ⟨n, m, rfl⟩ := e16l_gen g
+  obtain ⟨n, m, rfl⟩ := q8_gen g
   rw [hF, hG, e16l_hom_pow F hF, e16l_hom_pow F hF, e16l_hom_pow G hG, e16l_hom_pow G hG,
     h1, h2]
 
@@ -277,13 +218,13 @@ private theorem e16l_q8_group {A : Type*} [AddCommGroup A] [Module (ZMod 2) A]
       · exact h
       · exfalso
         have h1 : θ (θ (θ (a 2))) = a 2 := h3 _
-        rw [h, e16l_a2_sq, map_one, map_one] at h1
-        exact e16l_a2_ne_one h1.symm
+        rw [h, q8_a2_sq, map_one, map_one] at h1
+        exact q8_ne h1.symm
     have hsq : ∀ g, θ (θ g) = g := by
       intro g
       rcases hfib g with h | h
       · rw [h, h]
-      · rw [h, map_mul, ha2, h, mul_assoc, e16l_a2_sq, mul_one]
+      · rw [h, map_mul, ha2, h, mul_assoc, q8_a2_sq, mul_one]
     have hid : ∀ g, θ g = g := fun g => by
       have h1 := hsq (θ g)
       rw [h3 g] at h1
@@ -402,7 +343,7 @@ private theorem e16l_conj_vec_fix {n : ℕ} (A B : Wr n) (i : Fin n) (hA : A.per
   have hAB : (A * B).perm.symm i = i := by
     rw [mul_perm, Equiv.symm_apply_eq, Equiv.Perm.mul_apply, hB, hA]
   rw [mul_vec, inv_vec, hAB, hA, mul_vec, hA']
-  exact e16l_add_add_self _ _
+  exact StandardType.FF81.CentE6.add_add_self _ _
 
 private theorem e16l_prod_perm {G' : Type*} [Group G'] (f : Fin 7 → G')
     (hc : ∀ i j, f i * f j = f j * f i) (σ : Equiv.Perm (Fin 7)) :
@@ -412,24 +353,8 @@ private theorem e16l_prod_perm {G' : Type*} [Group G'] (f : Fin 7 → G')
   intro i j _
   exact hc _ _
 
-private theorem e16l_add_self_zmod (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 private theorem e16l_w_even (l : Fin 7) : ∑ i, e16l_w l i = 0 := by
   fin_cases l <;> decide
-
-private theorem e16l_sum_single (l : Fin 7) :
-    ∑ i, (Pi.single l (1 : ZMod 2) : Fin 7 → ZMod 2) i = 1 := by
-  rw [Finset.sum_pi_single']
-  simp
-
-private theorem e16l_q8_class : ∀ q : QuaternionGroup 2,
-    q = 1 ∨ q = QuaternionGroup.a 2 ∨ q * q = QuaternionGroup.a 2 := by
-  decide
-
-private theorem e16l_a2_ne_one' : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by
-  decide
 
 private theorem e16l_pow_fix (s : Equiv.Perm (Fin 7)) (S : Finset (Fin 7))
     (hs : ∀ l ∈ S, s l = l) (n : ℕ) : ∀ l ∈ S, (s ^ n) l = l := by
@@ -484,7 +409,7 @@ private theorem e16l_aux {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
     have h0 : (Pi.single l (1 : ZMod 2) + Pi.single l 1 : Fin 7 → ZMod 2) = 0 := by
       funext i
       simp only [Pi.add_apply, Pi.zero_apply]
-      exact e16l_add_self_zmod _
+      exact two_add_self _
     rw [hP, ← map_mul, ← ofAdd_add, h0, ofAdd_zero, map_one]
   have hPinj : ∀ l m, P l = P m → l = m := by
     intro l m hlm
@@ -494,7 +419,7 @@ private theorem e16l_aux {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
       exact hPsq m
     have hsum : ∑ i, (Pi.single l (1 : ZMod 2) + Pi.single m 1 : Fin 7 → ZMod 2) i = 0 := by
       simp only [Pi.add_apply]
-      rw [Finset.sum_add_distrib, e16l_sum_single, e16l_sum_single]
+      rw [Finset.sum_add_distrib, sec4I_sum_single, sec4I_sum_single]
       decide
     rcases (hS.eq_one_iff _ (by simpa using hsum)).mp hone with h1 | h1
     · have := congrFun h1 l
@@ -556,7 +481,7 @@ private theorem e16l_aux {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   have hvγ_even : ∑ i, vγ i = 0 := by
     simp only [hvγ]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
-      e16l_sum_single, e16l_sum_single, e16l_sum_single]
+      sec4I_sum_single, sec4I_sum_single, sec4I_sum_single]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     decide
   have hzβ : z = β (Multiplicative.ofAdd vγ) := by
@@ -592,7 +517,7 @@ private theorem e16l_aux {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
     intro f hf
     rw [hLdef]
     show e16l_lift7 (φ (β f)) = _
-    exact e16l_lift7_eq ((e16l_wsum_ofVec _).trans hf) (hφβ f hf).symm
+    exact e16l_lift7_eq ((TL4.wsum_ofVec _).trans hf) (hφβ f hf).symm
   have hPw : ∀ l, P l = β (Multiplicative.ofAdd (e16l_w l)) := by
     intro l
     have hfun : Multiplicative.ofAdd (e16l_w l) = Multiplicative.ofAdd (Pi.single l 1) *
@@ -782,17 +707,17 @@ private theorem e16l_aux {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
       rw [AE.zOf_perm]
       rfl
   have hz1 : e ⟨z, hKinv.mem⟩ = QuaternionGroup.a 2 := by
-    rcases e16l_q8_class (e ⟨z, hKinv.mem⟩) with h2 | h2 | h2
+    rcases q8_cases (e ⟨z, hKinv.mem⟩) with h2 | h2 | h2
     · have hz0 : z = 1 := congrArg Subtype.val (e.injective (h2.trans (map_one e).symm))
       exact absurd hz0 hKz
     · exact h2
     · have hsq : (⟨z, hKinv.mem⟩ * ⟨z, hKinv.mem⟩ : K) = 1 := Subtype.ext hKinv.sq
       rw [← map_mul, hsq, map_one] at h2
-      exact absurd h2.symm e16l_a2_ne_one'
+      exact absurd h2.symm q8_ne
   have hmemK : ∀ k ∈ K, AE.mkQ 7 (L k) ∈ AE.memBar (Sset)ᶜ hγcard true ∨
       AE.mkQ 7 (L k) ∈ AE.memBar (Sset)ᶜ hγcard false := by
     intro k hk
-    rcases e16l_q8_class (e ⟨k, hk⟩) with h1 | h1 | h1
+    rcases q8_cases (e ⟨k, hk⟩) with h1 | h1 | h1
     ·
       left
       have hk1 : k = 1 := congrArg Subtype.val (e.injective (h1.trans (map_one e).symm))
@@ -807,7 +732,7 @@ private theorem e16l_aux {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
       have hkk'' : (⟨k, hk⟩ * ⟨k, hk⟩ : K) = ⟨z, hKinv.mem⟩ :=
         e.injective (by rw [map_mul, h1, hz1])
       have hkk' : k * k = z := congrArg Subtype.val hkk''
-      obtain ⟨w0, hw0⟩ := e16l_exists_embed (hsupp k hk)
+      obtain ⟨w0, hw0⟩ := EndHyp.e15i_exists_embed (hsupp k hk)
       have hw : AE.embed (AE.emb (Sset)ᶜ hγcard) (w0 * w0) =
           AE.embed (AE.emb (Sset)ᶜ hγcard) AE.zQ := by
         rw [map_mul, hw0, ← map_mul L, hkk', hLz]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.RankThree.Coprime
 
 open Subgroup CFSG
 open scoped IsMulCommutative commutatorElement
-
-theorem eq_one_of_isSolvable_range {K H : Type*} [Group K] [Group H] [Group.IsPerfect K]
-    (f : K →* H) (hs : Group.IsSolvable f.range) (k : K) : f k = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  rcases subsingleton_or_nontrivial f.range with h | h
-  · exact congrArg Subtype.val (Subsingleton.elim (⟨f k, k, rfl⟩ : f.range) 1)
-  · exact absurd hs (Group.IsPerfect.not_isSolvable f.range)
 
 theorem lowerCentralSeries_two_eq_bot {P : Type*} [Group P]
     (h : ∀ x y z : P, ⁅x, y⁆ * z = z * ⁅x, y⁆) : (⊤ : Subgroup P).lowerCentralSeries 2 = ⊥ := by
@@ -57,7 +51,7 @@ theorem exists_elementary_two_lift {K : Type*} [Group K] [Finite K] (C : Subgrou
   have hC2 : ¬ 2 ∣ Nat.card C := fun h => (Nat.not_even_iff_odd.mpr hCodd) (even_iff_two_dvd.mpr h)
   have hVcard : Nat.card V = 2 ^ n := by
     rw [hV, Subgroup.card_map_of_injective W.subtype_injective, S.card_eq_multiplicity, hWcard,
-      Nat.factorization_mul (by positivity) Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hC2, add_zero]
   have hdisj : Disjoint V C := by

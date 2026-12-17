@@ -1,6 +1,7 @@
 module
 
 public import CFSG.FeitThompson.Foundations.PGroupNilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -95,11 +96,6 @@ theorem commutatorElement_left_eq_iff (s x y : R) :
     have h2 : x⁻¹ * y * s * (x⁻¹ * y)⁻¹ = s := by rw [h]; group
     calc x * s * x⁻¹ * s⁻¹ = x * (x⁻¹ * y * s * (x⁻¹ * y)⁻¹) * x⁻¹ * s⁻¹ := by rw [h2]
       _ = y * s * y⁻¹ * s⁻¹ := by group
-
-theorem relIndex_mul_natCard {A B : Subgroup R} (h : B ≤ A) :
-    B.relIndex A * Nat.card B = Nat.card A := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact Subgroup.index_mul_card _
 
 theorem relIndex_inf_centralizer_le_natCard [Finite R] (s : R) {A B : Subgroup R}
     (hAB : ∀ x ∈ A, ⁅x, s⁆ ∈ B) :

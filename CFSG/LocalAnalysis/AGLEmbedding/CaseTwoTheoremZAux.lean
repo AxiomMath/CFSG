@@ -63,7 +63,7 @@ theorem ReducedNongeneration.centralizer_le_of_pCore (h : ReducedNongeneration p
     (normalizer_le_weakCore p hQR hQ2 (hC.trans (pRank_mono p hp le_sup_right))).trans
       h.weakCore_le
   intro g hg
-  refine hNQ (mem_normalizer_sup_zpowers ?_ (Subgroup.mem_sup_right (hzconj g)))
+  refine hNQ (RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ (Subgroup.mem_sup_right (hzconj g)))
   rw [← Subgroup.mem_centralizer_iff.mp hg t htL, mul_inv_cancel_right]
   exact Subgroup.mem_sup_left (Subgroup.mem_zpowers t)
 

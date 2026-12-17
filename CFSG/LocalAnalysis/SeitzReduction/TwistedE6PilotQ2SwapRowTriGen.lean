@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2SwapRowTriRoots
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -129,9 +131,9 @@ theorem graphFixedRootGroup_le_sup_tri (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K �
   obtain ⟨-, -, hρA4, -, -, -, -, -, ρa6', ρb234', -⟩ := triRoots_check
   set n := twistedE6RelWeyl K triWord2 with hn
   set O := O₁ ⊔ O₂ ⊔ O₃.map (MulAut.conj n).toMonoidHom with hO
-  have m₁ : ∀ {x}, x ∈ O₁ → x ∈ O := fun hx => mem_sup_left (mem_sup_left hx)
-  have m₂ : ∀ {x}, x ∈ O₂ → x ∈ O := fun hx => mem_sup_left (mem_sup_right hx)
-  have m₃ : ∀ {x}, x ∈ O₃ → n * x * n⁻¹ ∈ O := fun hx => mem_sup_right ⟨_, hx, rfl⟩
+  have m₁ : ∀ {x}, x ∈ O₁ → x ∈ O := fun hx => Subgroup.mem_sup_left (Subgroup.mem_sup_left hx)
+  have m₂ : ∀ {x}, x ∈ O₂ → x ∈ O := fun hx => Subgroup.mem_sup_left (Subgroup.mem_sup_right hx)
+  have m₃ : ∀ {x}, x ∈ O₃ → n * x * n⁻¹ ∈ O := fun hx => Subgroup.mem_sup_right ⟨_, hx, rfl⟩
   have yA1 : ∀ s, twistedE6PairX σ triRootA1 s ∈ O := fun s =>
     m₁ (twistedE6PairX_mem_of_triOverlapB h₁ o1 o1ρ s)
   have yA1' : ∀ s, twistedE6PairX σ (-triRootA1) s ∈ O := fun s =>
@@ -158,25 +160,25 @@ theorem graphFixedRootGroup_le_sup_tri (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K �
     exact m₃ (twistedE6PairX_mem_of_triOverlapB h₃ o3' o3ρ' u)
   have yA3 : ∀ s, twistedE6PairX σ triRootA3 s ∈ O := fun s => by
     rw [← mul_one s, ← commutator_twistedE6PairX_of_triPairB σ p1 s 1]
-    exact commutatorElement_mem_tri (yA1' s) (yB13 1)
+    exact commutatorElement_mem (yA1' s) (yB13 1)
   have yA3' : ∀ s, twistedE6PairX σ (-triRootA3) s ∈ O := fun s => by
     rw [← mul_one s, ← commutator_twistedE6PairX_of_triPairB σ p2 s 1]
-    exact commutatorElement_mem_tri (yA1 s) (yB13' 1)
+    exact commutatorElement_mem (yA1 s) (yB13' 1)
   have yB34' : ∀ s, twistedE6PairX σ (-triRootB34) s ∈ O := fun s => by
     rw [← mul_one s, ← commutator_twistedE6PairX_of_triPairB σ p3 s 1]
-    exact commutatorElement_mem_tri (yB134' s) (yA1 1)
+    exact commutatorElement_mem (yB134' s) (yA1 1)
   have yB34 : ∀ s, twistedE6PairX σ triRootB34 s ∈ O := fun s => by
     rw [← mul_one s, ← commutator_twistedE6PairX_of_triPairB σ p4 s 1]
-    exact commutatorElement_mem_tri (yB134 s) (yA1' 1)
+    exact commutatorElement_mem (yB134 s) (yA1' 1)
   have htr : ∀ {c : K}, σ c = c → c₀ * c * 1 + σ (c₀ * c * 1) = c := fun {c} hc => by
     rw [mul_one, map_mul, hc, ← add_mul, hc₀, one_mul]
   have xA2 : ∀ {c : K}, σ c = c → pinnedX TwistTag.E6.tag K triRootA2 c ∈ O := fun {c} hc => by
     rw [← htr hc, ← commutator_twistedE6PairX_of_triFixedB σ f1 (c₀ * c) 1]
-    exact commutatorElement_mem_tri (yB34' _) (yB234 1)
+    exact commutatorElement_mem (yB34' _) (yB234 1)
   have xA2' : ∀ {c : K}, σ c = c → pinnedX TwistTag.E6.tag K (-triRootA2) c ∈ O :=
     fun {c} hc => by
       rw [← htr hc, ← commutator_twistedE6PairX_of_triFixedB σ f2 (c₀ * c) 1]
-      exact commutatorElement_mem_tri (yB34 _) (yB234' 1)
+      exact commutatorElement_mem (yB34 _) (yB234' 1)
   rw [graphFixedRootGroup_eq_iSup_orbitRankOneGroup hsurj]
   refine iSup_le fun a => (closure_le _).2 ?_
   fin_cases a <;> dsimp only <;> rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩) <;> dsimp only <;>

@@ -184,31 +184,4 @@ theorem mem_of_mem_commutator_sup_of_fixed {A Y Z : Subgroup G} (hZY : Z ≤ Y)
   have := QuotientGroup.eq_one_iff (N := H) (⟨x, hxY⟩ : Y) |>.1 hbot
   exact mem_subgroupOf.1 this
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf_eq {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have hnorm : ∀ (X : Subgroup N) (Y : Subgroup N) [Y.Normal],
-      Nat.card (X ⊔ Y : Subgroup N) * Nat.card (X ⊓ Y : Subgroup N) = Nat.card X * Nat.card Y := by
-    intro X Y _
-    have h1 := Subgroup.relIndex_mul_card (H := Y) (K := X ⊔ Y)
-    have h2 := Subgroup.relIndex_mul_card (H := Y) (K := X)
-    rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : Y ≤ X ⊔ Y)] at h1
-    rw [inf_comm] at h2
-    rw [← h1, ← h2]
-    ring
-  have h := hnorm (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ Y : Subgroup G, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
 end CFSG.LocalAnalysis.EvenBN.Common

@@ -3,6 +3,8 @@ module
 public import CFSG.Holt.H78.Sec4Prop49S5
 import CFSG.Holt.H78.Sec4KnownKV
 public import CFSG.Holt.H78.Sec4SEAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -173,11 +175,11 @@ omit [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem nonempty_p95Data (C : P49Config G Ω α v) : Nonempty C.P95Data := by
   obtain ⟨t, ht, u, hu, htu, hc, htuv, -⟩ := C.isTypeL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPt : IsPGroup 2 (Subgroup.zpowers t) := isPGroup_zpowers_of_orderOf_eq_two ht.1.1
-  have hPu : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_orderOf_eq_two hu.1.1
+  have hPt : IsPGroup 2 (Subgroup.zpowers t) := isPGroup_zpowers_of_orderOf_two ht.1.1
+  have hPu : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_orderOf_two hu.1.1
   have hnorm : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_iff.mpr hc.eq.symm)
+    exact Subgroup.centralizer_le_normalizer _ (Walter.J1Props.mem_centralizer_zpowers_iff.mpr hc.eq.symm)
   have hP := hPt.to_sup_of_normal_left' hPu hnorm
   have hPK : Subgroup.zpowers t ⊔ Subgroup.zpowers u ≤ C.K :=
     sup_le (Subgroup.zpowers_le.mpr (Subgroup.subset_closure ht))
@@ -283,7 +285,7 @@ theorem exists_mul_mem_normalizer (h : C.P95) {g : G} (hg : g ∈ stabilizer G �
     · intro hx
       exact ⟨g⁻¹ * x * g, hx, by simp [mul_assoc]⟩
   have hn : k⁻¹ * g ∈ Subgroup.normalizer (P.E : Set G) := by
-    refine mem_normalizer_of_conj (fun e he => ?_) (fun e he => ?_)
+    refine keyRR_mem_normalizer_of (fun e he => ?_) (fun e he => ?_)
     · have h1 : g * e * g⁻¹ ∈ E' := (hmemE' _).mpr (by simpa [mul_assoc] using he)
       have h2 := (hkE _).mp h1
       simpa [mul_assoc] using h2
@@ -330,7 +332,7 @@ theorem v_mem_E : v ∈ P.E := by
 
 theorem E_le_centralizer (h : C.P95) :
     P.E ≤ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) := fun _ he =>
-  mem_centralizer_zpowers_iff.mpr (P.commute_E h he P.v_mem_E)
+  Walter.J1Props.mem_centralizer_zpowers_iff.mpr (P.commute_E h he P.v_mem_E)
 
 theorem closure_longInvAt_le (h : C.P95) :
     Subgroup.closure {π : Equiv.Perm (fixSet Ω (Subgroup.zpowers v)) |
@@ -419,7 +421,7 @@ theorem closure_longInvAt_le (h : C.P95) :
         intro y hy
         exact Subgroup.subset_closure (hconjS g hg y hy)
       simpa using hle hz
-    exact mem_normalizer_of_conj (hcl π' hπ') (hcl π'⁻¹ (inv_mem hπ'))
+    exact keyRR_mem_normalizer_of (hcl π' hπ') (hcl π'⁻¹ (inv_mem hπ'))
   have hZC : Subgroup.closure S ≤ inducedPerm CK Φ hCKΦ := (Subgroup.closure_le _).mpr hSC
   have hsup := hZp.to_sup_of_normal_left' hÊ.2.1 (hÊ.1.trans hnorm)
   have heq := hÊ.2.2 _ (sup_le hZC hÊ.1) hsup le_sup_right

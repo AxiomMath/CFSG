@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.CStar
 public import CFSG.CGT.PushingUpLit.BHS.SL2Facts
 public import CFSG.CGT.PushingUpLit.BHS.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,30 +14,9 @@ open scoped LinearAlgebra.Projectivization Pointwise
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-theorem exists_minimal_not_le {S Y M : Subgroup Γ} (hSY : S ≤ Y) (hY : ¬ Y ≤ M) :
-    ∃ P : Subgroup Γ, S ≤ P ∧ P ≤ Y ∧ ¬ P ≤ M ∧
-      ∀ P' : Subgroup Γ, S ≤ P' → P' < P → P' ≤ M := by
-  obtain ⟨P, hP⟩ := (Set.toFinite {P : Subgroup Γ | S ≤ P ∧ P ≤ Y ∧ ¬ P ≤ M}).exists_minimal
-    ⟨Y, hSY, le_rfl, hY⟩
-  refine ⟨P, hP.prop.1, hP.prop.2.1, hP.prop.2.2, fun P' hSP' hlt => ?_⟩
-  by_contra hP'M
-  exact absurd (hP.2 ⟨hSP', hlt.le.trans hP.prop.2.1, hP'M⟩ hlt.le) (not_le_of_gt hlt)
-
-omit [Finite Γ] in
-theorem isSylowTwoOf_of_le {S M J : Subgroup Γ} (hS : IsSylowTwoOf S J) (hSM : S ≤ M)
-    (hMJ : M ≤ J) : IsSylowTwoOf S M :=
-  ⟨hSM, hS.2.1, fun hd => hS.2.2 (hd.trans (Dvd.intro _ (Subgroup.relIndex_mul_relIndex S M J hSM
-    hMJ)))⟩
-
 section SL2
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {G T V : Subgroup Γ}
-
-omit [Finite Γ] [Finite F] [CharP F 2] in
-theorem le_normalizer_inf_centralizer (hVG : G ≤ Subgroup.normalizer (V : Set Γ)) :
-    G ≤ Subgroup.normalizer ((G ⊓ Subgroup.centralizer (V : Set Γ) : Subgroup Γ) : Set Γ) :=
-  fun _ hg => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hVG hg⟩
 
 omit [Finite F] [CharP F 2] in
 theorem mem_cStarIn_of_map_mem_normalizer (hT : IsSylowTwoOf T G) (hT0 : T ≠ ⊥)
@@ -50,7 +30,7 @@ theorem mem_cStarIn_of_map_mem_normalizer (hT : IsSylowTwoOf T G) (hT0 : T ≠ �
   classical
   set K : Subgroup Γ := G ⊓ Subgroup.centralizer (V : Set Γ) with hK
   have hKG : K ≤ G := inf_le_left
-  have hGK : G ≤ Subgroup.normalizer (K : Set Γ) := le_normalizer_inf_centralizer hVG
+  have hGK : G ≤ Subgroup.normalizer (K : Set Γ) := normalizer_inf_centralizer hVG
   have hTK : T ≤ Subgroup.normalizer (K : Set Γ) := hT.1.trans hGK
   have hker : ∀ (x : Γ) (hx : x ∈ G), α ⟨x, hx⟩ = 1 ↔ x ∈ K := by
     intro x hx
@@ -105,7 +85,7 @@ theorem mem_cStarIn_of_map_mem_normalizer (hT : IsSylowTwoOf T G) (hT0 : T ≠ �
     refine ⟨hcl g hg hgn y, fun hy => ?_⟩
     have := hcl g⁻¹ (G.inv_mem hg) hgn' _ hy
     simpa [mul_assoc] using this
-  have hH : IsSylowTwoOf T T' := isSylowTwoOf_of_le hT le_sup_left hT'G
+  have hH : IsSylowTwoOf T T' := Quasithin.ya7_isSylowTwoOf_restrict hT le_sup_left hT'G
   have hfr := B6.frattini_two (H := G ⊓ Subgroup.normalizer (T' : Set Γ)) (N := T') (S := T)
     (le_inf hT'G Subgroup.le_normalizer) inf_le_right hH
   have hgmem : g ∈ G ⊓ Subgroup.normalizer (T' : Set Γ) := ⟨hg, hnormT'⟩
@@ -141,7 +121,7 @@ theorem map_eq_top_of_not_le_cStarIn (hT : IsSylowTwoOf T G) (hT0 : T ≠ ⊥)
     have hmem : (t : Γ) ∈ ((X ⊔ (G ⊓ Subgroup.centralizer (V : Set Γ)) : Subgroup Γ) : Set Γ) :=
       hTX htT
     rw [Subgroup.coe_mul_of_left_le_normalizer_right X (G ⊓ Subgroup.centralizer (V : Set Γ))
-      (hXG.trans (le_normalizer_inf_centralizer hVG))] at hmem
+      (hXG.trans (normalizer_inf_centralizer hVG))] at hmem
     obtain ⟨x, hx, k, hk, hxk⟩ := hmem
     have hxG : x ∈ G := hXG hx
     have hkα : α ⟨k, hk.1⟩ = 1 := (map_eq_one_iff_centralizer α hαk hk.1).mpr hk.2
@@ -171,7 +151,7 @@ theorem isMinParabolic2_of_minimal {G T P : Subgroup Γ} (hT : IsSylowTwoOf T G)
     (hTP : T ≤ P) (hPG : P ≤ G) (hP : ¬ P ≤ cStarIn G T)
     (hmin : ∀ X : Subgroup Γ, T ≤ X → X < P → X ≤ cStarIn G T) : IsMinParabolic2 T P := by
   have hTC : T ≤ cStarIn G T := le_cStarIn_self hT.1 hT.2.1 hT0
-  refine ⟨isSylowTwoOf_of_le hT hTP hPG, ?_, P ⊓ cStarIn G T, le_inf hTP hTC, ?_, ?_⟩
+  refine ⟨Quasithin.ya7_isSylowTwoOf_restrict hT hTP hPG, ?_, P ⊓ cStarIn G T, le_inf hTP hTC, ?_, ?_⟩
   · intro hPN
     exact hP fun x hx => inf_normalizer_le_cStarIn hT.2.1 hT0 ⟨hPG hx, hPN hx⟩
   · exact lt_of_le_of_ne inf_le_left fun h => hP (h ▸ inf_le_right)

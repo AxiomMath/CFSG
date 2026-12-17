@@ -43,7 +43,7 @@ theorem Ctx.not_le_QB_of_natural {R V : Subgroup G} (hc : Ctx M Q Z B)
     have hsurj : Function.Surjective (fun b : ↥B =>
         (⟨secVec ψ ⟨b, hBV b.2⟩, ⟨b, hBV b.2⟩, Subgroup.mem_sup_left b.2, rfl⟩ : D)) := by
       rintro ⟨x, b', hb', rfl⟩
-      obtain ⟨c₀, hc₀B, z, hzZ, hcz⟩ := exists_mul_of_mem_sup
+      obtain ⟨c₀, hc₀B, z, hzZ, hcz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
         (fun x hx z hz => hc.Z_central hz (hc.le hx)) hb'
       refine ⟨⟨c₀, hc₀B⟩, Subtype.ext ?_⟩
       show secVec ψ ⟨c₀, hBV hc₀B⟩ = secVec ψ b'
@@ -52,7 +52,7 @@ theorem Ctx.not_le_QB_of_natural {R V : Subgroup G} (hc : Ctx M Q Z B)
     calc Nat.card D ≤ Nat.card B := Nat.card_le_card_of_surjective _ hsurj
       _ = Nat.card Z := by
         obtain ⟨g, hg⟩ := hc.conj
-        rw [hg, card_conjSubgroup]
+        rw [hg, natCard_conjSubgroup]
       _ = Nat.card K := hK.symm
   let Γ : Set (Matrix ι ι K) := {A | ∃ (l : G) (hl : l ∈ LB M Q B),
     A = ((φ ⟨l, hLR hl⟩ : GL ι K) : Matrix ι ι K)}
@@ -115,7 +115,7 @@ theorem stroth310NotQB_of_34 (h34 : Stroth34Statement) : Stroth310NotQBStatement
   intro G _ _ M Q Z B hc n t hs hnat
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV := hc.B_le_Vt hs.mem
   have hVQ := hc.Vt_le_Q t
   rcases hnat with ⟨K, _, _, hK, m, hm, φ, hφr, -, hsec⟩ |

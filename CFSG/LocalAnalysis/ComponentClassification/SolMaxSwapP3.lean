@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveU
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapAE
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapP2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,10 +17,10 @@ variable {X : Type} [Group X]
 
 theorem fix_support_rho_of_perfect {M : Subgroup X} {n : ℕ}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} {b : X} (hbN : b ∈ normalizer (M : Set X))
-    (hb2 : b * b = 1) (h4 : (ρ ⟨b, hbN⟩).support.card ≤ 4) {L : Subgroup X}
+    (hb2 : b * b = 1) (h4 : (ρ ⟨b, hbN⟩).supportFinset.card ≤ 4) {L : Subgroup X}
     (hLN : L ≤ normalizer (M : Set X)) (hLb : L ≤ centralizer ({b} : Set X))
     (hperf : ⁅L, L⁆ = L) {y : X} (hy : y ∈ L) :
-    ∀ ω ∈ (ρ ⟨b, hbN⟩).support, ρ ⟨y, hLN hy⟩ ω = ω := by
+    ∀ ω ∈ (ρ ⟨b, hbN⟩).supportFinset, ρ ⟨y, hLN hy⟩ ω = ω := by
   classical
   set φ : ↥L →* Perm (Fin n) := ρ.comp (inclusion hLN) with hφdef
   have htop : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := by
@@ -41,13 +43,13 @@ theorem fixedLayer_facts_of_perm [Finite X] {C M : Subgroup X} {n : ℕ} (hMC : 
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) {b : X}
     (hbN : b ∈ normalizer (M : Set X)) (hb2 : b * b = 1)
-    (h4 : (ρ ⟨b, hbN⟩).support.card ≤ 4) (h5 : 5 ≤ n - (ρ ⟨b, hbN⟩).support.card) :
+    (h4 : (ρ ⟨b, hbN⟩).supportFinset.card ≤ 4) (h5 : 5 ≤ n - (ρ ⟨b, hbN⟩).supportFinset.card) :
     GSLit.fixedLayer M (zpowers b) ≤ C ⊓ centralizer ({b} : Set X) ∧
       IsPComponent 2 ((GSLit.fixedLayer M (zpowers b)).subgroupOf
         (C ⊓ centralizer ({b} : Set X))) ∧
       Nonempty (↥(GSLit.fixedLayer M (zpowers b)) ⧸
           pPrimeCore 2 ↥(GSLit.fixedLayer M (zpowers b)) ≃*
-        alternatingGroup ↥((ρ ⟨b, hbN⟩).supportᶜ : Finset (Fin n))) := by
+        alternatingGroup ↥((ρ ⟨b, hbN⟩).supportFinsetᶜ : Finset (Fin n))) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Jb, hJb, hJbpc, hmem, -, χ, -⟩ :=
@@ -55,7 +57,7 @@ theorem fixedLayer_facts_of_perm [Finite X] {C M : Subgroup X} {n : ℕ} (hMC : 
   set Y : Subgroup X := M ⊓ centralizer ({b} : Set X) with hYdef
   have hfl : GSLit.fixedLayer M (zpowers b) = (pLayer ↥Y 2).map Y.subtype := by
     unfold GSLit.fixedLayer
-    rw [centralizer_zpowers_eq' b]
+    rw [centralizer_zpowers' b]
   have hYC : Y ≤ C ⊓ centralizer ({b} : Set X) := inf_le_inf_right _ hMC
   have heq : GSLit.fixedLayer M (zpowers b) = Jb := by
     rw [hfl]
@@ -69,7 +71,7 @@ theorem fixedLayer_facts_of_perm [Finite X] {C M : Subgroup X} {n : ℕ} (hMC : 
         change IsPComponent 2 ((L.map Y.subtype).comap Y.subtype)
         rw [comap_map_eq_self_of_injective Y.subtype_injective]
         exact hL
-      have hperf : ⁅L', L'⁆ = L' := UnbalancedCorr.commutator_eq_of_isPComponent hL'Y hL'pc
+      have hperf : ⁅L', L'⁆ = L' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL'Y hL'pc
       obtain ⟨-, hres, -⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L' Y hL'Y).mp hL'pc
       have hL'M : L' ≤ M := hL'Y.trans inf_le_left
       have hL'N : L' ≤ normalizer (M : Set X) := hL'M.trans le_normalizer
@@ -81,7 +83,7 @@ theorem fixedLayer_facts_of_perm [Finite X] {C M : Subgroup X} {n : ℕ} (hMC : 
         rintro y ⟨hy, k, hk⟩
         refine hmem y (hL'M hy) (mem_centralizer_singleton_iff.mp (hL'b hy)) ⟨k, hk⟩ ?_
         intro ω hω
-        refine Finset.mem_compl.mpr fun hωb => (Perm.mem_support.mp hω) ?_
+        refine Finset.mem_compl.mpr fun hωb => (Perm.mem_supportFinset_iff.mp hω) ?_
         have hfix := fix_support_rho_of_perfect hbN hb2 h4 hL'N hL'b hperf hy ω hωb
         have happ := hρ.apply_of_mem (by omega) ⟨y, hL'M hy⟩
         change ((θ ((⟨y, hL'M hy⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M) : alternatingGroup (Fin n)) :
@@ -279,7 +281,7 @@ theorem exists_rho_ne_one [Finite X] {M K : Subgroup X} {r : ℕ} (hr : 4 ≤ r)
   have h2 : θ ((⟨x, hKM x.2⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M) = 1 := Subtype.ext h1
   rw [map_eq_one_iff _ θ.injective, QuotientGroup.eq_one_iff] at h2
   have h3 : (x : X) ∈ K ⊓ (pPrimeCore 2 ↥M).map M.subtype := ⟨x.2, ⟨_, h2, rfl⟩⟩
-  obtain ⟨y, hy, hyx⟩ := inf_pPrimeCore_le hKM h3
+  obtain ⟨y, hy, hyx⟩ := GSThmB.inf_oddCore_le hKM h3
   have hy' : y = x := Subtype.ext hyx
   rw [QuotientGroup.eq_one_iff, ← hy']
   exact hy
@@ -307,8 +309,8 @@ theorem pump_holds : Pump := by
   have he₀J : e₀ ∈ J := S.le hd.e₀E
   have he₀N : e₀ ∈ normalizer (M : Set X) := hJN he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ hd.e₀E
-  have he₀4 : (ρ ⟨e₀, he₀N⟩).support.card = 4 := by
-    rw [hπ e₀ he₀J he₀N, Perm.card_support_conj]
+  have he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4 := by
+    rw [hπ e₀ he₀J he₀N, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E hd.e₀E hd.e₀1
   obtain ⟨hAle, hApc, ⟨χA⟩⟩ :=
     fixedLayer_facts_of_perm hs.le hs.pc hρ he₀N he₀2 he₀4.le (by omega)
@@ -326,7 +328,7 @@ theorem pump_holds : Pump := by
   have hre₀ : r ∈ centralizer ({e₀} : Set X) := mem_centralizer_singleton_iff.mpr hd.re₀
   have hrA : r ∈ normalizer (A : Set X) := by
     refine GSLit.mem_normalizer_fixedLayer hrK.1 (centralizer_le_normalizer _ ?_)
-    rw [centralizer_zpowers_eq' e₀]
+    rw [centralizer_zpowers' e₀]
     exact hre₀
   have hrKA : r ∈ UnbalancedLayer.coreActionKernel A := mem_coreActionKernel_of_le hAM hrK hrA
   have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
@@ -334,14 +336,14 @@ theorem pump_holds : Pump := by
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2, pow_one])
   have hArpc := GSLit.fixedLayer_isPComponent hAle hAsub (zpowers_le.mpr hre₀)
     (zpowers_le.mpr hrKA) hR2 hAq
-  rw [centralizer_zpowers_eq' r, inf_comm (centralizer ({e₀} : Set X))] at hArpc
+  rw [centralizer_zpowers' r, inf_comm (centralizer ({e₀} : Set X))] at hArpc
   have hArle : fixA M e₀ r ≤ centralizer ({r} : Set X) ⊓ centralizer ({e₀} : Set X) := by
     have h1 := GSLit.fixedLayer_le_inf A (zpowers r)
-    rw [centralizer_zpowers_eq' r] at h1
+    rw [centralizer_zpowers' r] at h1
     exact le_inf (h1.trans inf_le_right) ((h1.trans inf_le_left).trans hAle)
-  have hcard : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hcard : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, he₀4]
-  obtain ⟨ψ⟩ := fixedLayer_coreQuot_equiv hAq (zpowers_le.mpr hrKA) hR2
+  obtain ⟨ψ⟩ := GSThmB.QPUJ.nonempty_fixedLayer_quot_equiv hAq (zpowers_le.mpr hrKA) hR2
   refine ⟨⟨ψ.trans (χA.trans (Equiv.altCongrHom (Fintype.equivFinOfCardEq hcard)))⟩,
     ⟨hArle, hArpc⟩, ?_⟩
   have he₀r : e₀ ∈ centralizer ({r} : Set X) := mem_centralizer_singleton_iff.mpr hd.re₀.symm
@@ -375,8 +377,8 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
   have he₀J : e₀ ∈ J := S.le hd.e₀E
   have he₀N : e₀ ∈ normalizer (M : Set X) := hJN he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ hd.e₀E
-  have he₀4 : (ρ ⟨e₀, he₀N⟩).support.card = 4 := by
-    rw [hπ e₀ he₀J he₀N, Perm.card_support_conj]
+  have he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4 := by
+    rw [hπ e₀ he₀J he₀N, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E hd.e₀E hd.e₀1
   obtain ⟨hAle, hApc, ⟨χA⟩⟩ :=
     fixedLayer_facts_of_perm hs.le hs.pc hρ he₀N he₀2 he₀4.le (by omega)
@@ -387,7 +389,7 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
   have hApcM : IsPComponent 2 (A.subgroupOf (M ⊓ centralizer ({e₀} : Set X))) :=
     CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hAMe (inf_le_inf_right _ hs.le) hApc
   obtain ⟨-, hAres, hAq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 A _ hAMe).mp hApcM
-  have hAperf : ⁅A, A⁆ = A := UnbalancedCorr.commutator_eq_of_isPComponent hAMe hApcM
+  have hAperf : ⁅A, A⁆ = A := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hAMe hApcM
   obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hs.le hs.pc htH
   have hMtK : conjBy M t ≤ UnbalancedLayer.coreActionKernel M :=
     GSThmB.B5a.le_coreActionKernel_of_ne hs.le hMtH hs.pc hMtpc (Ne.symm hs.swap)
@@ -395,7 +397,7 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
   have hre₀ : r ∈ centralizer ({e₀} : Set X) := mem_centralizer_singleton_iff.mpr hd.re₀
   have hrA : r ∈ normalizer (A : Set X) := by
     refine GSLit.mem_normalizer_fixedLayer hrK.1 (centralizer_le_normalizer _ ?_)
-    rw [centralizer_zpowers_eq' e₀]
+    rw [centralizer_zpowers' e₀]
     exact hre₀
   have hrKA : r ∈ UnbalancedLayer.coreActionKernel A := mem_coreActionKernel_of_le hAM hrK hrA
   have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
@@ -403,7 +405,7 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2, pow_one])
   have hArA : fixA M e₀ r ≤ A := (GSLit.fixedLayer_le_inf A (zpowers r)).trans inf_le_left
   obtain ⟨Φ, hΦ⟩ := exists_fixedLayer_coreQuot_equiv hAq (zpowers_le.mpr hrKA) hR2
-  have hcardA : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hcardA : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, he₀4]
   obtain ⟨τM, hτM, ψM, hψM⟩ := exists_image_equiv (M := M) (Je := A) (by omega) (by omega)
     (by omega) θ hρ (hAM.trans le_normalizer) hAres hAperf hcardA χA
@@ -422,7 +424,7 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
   obtain ⟨-, hArres, hArq⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ hArY).mp hlayer
   have hArperf : ⁅fixA M e₀ r, fixA M e₀ r⁆ = fixA M e₀ r :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hArY hlayer
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hArY hlayer
   obtain ⟨τ', hτ', ψN, hψN⟩ := exists_image_equiv (M := N₁) (Je := fixA M e₀ r) (k := n - 4)
     (by omega) hkm hm6 θN hρN (hArN.trans le_normalizer) hArres hArperf hcardA (Φ.trans χA)
     (exists_rho_ne_one (by omega) hρN hArN (LocalCores.isQuasisimple_nontrivial hArq))
@@ -450,16 +452,16 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
         ⟨f₁, hf₁N⟩ * (⟨a₁, le_normalizer ha₁N⟩ : ↥(normalizer (N₁ : Set X)))⁻¹ := rfl
     rw [h2, map_mul, map_inv, mul_inv_eq_one] at h1
     exact h1
-  have hf₁4 : (ρ ⟨f₁, hf₁M⟩).support.card = 4 := by
-    rw [hπ f₁ hf₁J hf₁M, Perm.card_support_conj]
+  have hf₁4 : (ρ ⟨f₁, hf₁M⟩).supportFinset.card = 4 := by
+    rw [hπ f₁ hf₁J hf₁M, Perm.card_supportFinset_conj]
     exact card_support_coreImage_of_four e hf₁J hf₁2 hf₁1 hd.DFc (hd.Fs ⟨f₁, hf₁J⟩ hf₁F)
   obtain ⟨φM, hφM⟩ := exists_fixAlt_equiv τM
-  have hβ : Fintype.card ↥(τM.supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hβ : Fintype.card ↥(τM.supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hτM]
   set q : ↥A ⧸ pPrimeCore 2 ↥A := ((⟨a₁, ha₁A⟩ : ↥A) : ↥A ⧸ pPrimeCore 2 ↥A) with hqdef
   have hq : Φ (((⟨a₁, ha₁⟩ : ↥(fixA M e₀ r)) : ↥(fixA M e₀ r) ⧸ pPrimeCore 2 ↥(fixA M e₀ r))) =
       q := hΦ ⟨a₁, ha₁⟩ ha₁A
-  set ψ : alternatingGroup ↥(τM.supportᶜ : Finset (Fin n)) ≃* fixAlt τ' :=
+  set ψ : alternatingGroup ↥(τM.supportFinsetᶜ : Finset (Fin n)) ≃* fixAlt τ' :=
     (φM.trans ψM.symm).trans (Φ.symm.trans ψN) with hψdef
   have hψg : ψ (φM.symm (ψM q)) = ψN (((⟨a₁, ha₁⟩ : ↥(fixA M e₀ r)) :
       ↥(fixA M e₀ r) ⧸ pPrimeCore 2 ↥(fixA M e₀ r))) := by
@@ -468,15 +470,15 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
   have hsupp := card_support_of_le_fixAlt (k := n - 4) (by omega) hτ' (le_refl (fixAlt τ')) hβ ψ
     (φM.symm (ψM q))
   rw [hψg, hψN ⟨a₁, ha₁⟩] at hsupp
-  have hσ4 : (ρN ⟨f₁, hf₁N⟩).support.card = 4 := by
+  have hσ4 : (ρN ⟨f₁, hf₁N⟩).supportFinset.card = 4 := by
     rw [hρNfa]
     refine hsupp.trans ?_
     rw [← card_support_ofSubtype, ← hφM, MulEquiv.apply_symm_apply, hqdef, hψM ⟨a₁, ha₁A⟩,
       ← hρfa, hf₁4]
-  have hσS : (ρN ⟨f₁, hf₁N⟩).support ⊆ τ'.supportᶜ := by
+  have hσS : (ρN ⟨f₁, hf₁N⟩).supportFinset ⊆ τ'.supportFinsetᶜ := by
     rw [hρNfa, ← hψN ⟨a₁, ha₁⟩]
     exact mem_fixAlt.mp (ψN _).2
-  have hScard : (τ'.supportᶜ).card = n - 4 := by
+  have hScard : (τ'.supportFinsetᶜ).card = n - 4 := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
   set πN : ↥N₁ →* alternatingGroup (Fin m) :=
@@ -490,7 +492,7 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
       rw [mem_fixAlt]
       intro ω hω
       by_contra hωF
-      exact (Perm.mem_support.mp hω) (hb ω hωF)
+      exact (Perm.mem_supportFinset_iff.mp hω) (hb ω hωF)
     obtain ⟨q', hq'⟩ := ψN.surjective ⟨b, hbF⟩
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q'
     have hxH : (x : X) ∈ Hn E := hs.le (hAM (hArA x.2))
@@ -503,9 +505,9 @@ theorem le_of_exact [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : �
     intro b hb
     have hdisj : Perm.Disjoint (b : Perm (Fin m)) (ρN ⟨f₁, hf₁N⟩) := by
       intro ω
-      by_cases hω : ω ∈ (ρN ⟨f₁, hf₁N⟩).support
+      by_cases hω : ω ∈ (ρN ⟨f₁, hf₁N⟩).supportFinset
       · exact Or.inl (hb ω hω)
-      · exact Or.inr (Perm.notMem_support.mp hω)
+      · exact Or.inr (Perm.notMem_supportFinset_iff.mp hω)
     obtain ⟨x, hxC, hxb⟩ := hρN.exists_lift hf₁N hf₁2 (b := b) hdisj.commute.eq
     exact ⟨x, hFH f₁ hf₁F hf₁1 hxC, hxb⟩
 
@@ -531,10 +533,10 @@ theorem eq_or_eq_of_pumpData [Finite X] {M : Subgroup X} {e₀ r : X} {N₁ N : 
   have hAe : fixA M e₀ r ≤ centralizer ({e₀} : Set X) := by
     have h1 := (((GSLit.fixedLayer_le_inf (GSLit.fixedLayer M (zpowers e₀)) (zpowers r)).trans
       inf_le_left).trans (GSLit.fixedLayer_le_inf M (zpowers e₀))).trans inf_le_right
-    rwa [centralizer_zpowers_eq'] at h1
+    rwa [centralizer_zpowers'] at h1
   have hAY : fixA M e₀ r ≤ (N₁ ⊔ conjBy N₁ e₀) ⊓ centralizer ({e₀} : Set X) :=
     le_inf hP.cover hAe
-  have hperf := UnbalancedCorr.commutator_eq_of_isPComponent hAY hP.layer
+  have hperf := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hAY hP.layer
   obtain ⟨-, -, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ hAY).mp hP.layer
   obtain ⟨h₁, h₁p⟩ := isPComponent_conj hP.le hP.pc he₀r
   obtain ⟨h₂, h₂p⟩ := isPComponent_conj hNC hNpc he₀r
@@ -559,7 +561,7 @@ theorem pumpLe_of_inputs (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
   have he₀o : orderOf e₀ = 2 := orderOf_eq_prime (by rw [sq]; exact he₀2) hd.e₀1
   have he₀r : e₀ ∈ centralizer ({r} : Set X) := mem_centralizer_singleton_iff.mpr hd.re₀.symm
   have hK : SectionRank.IsKGroupCat ↥(centralizer ({r} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top S.kProper (centralizer_ne_top_of_ne_one S.nonab hd.r1)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux S.kProper (centralizer_ne_top S.nonab hd.r1)
   have hkodd : Odd (n - 4) := by
     obtain ⟨a, ha⟩ := S.pair.2.1
     exact ⟨a - 2, by omega⟩
@@ -573,7 +575,7 @@ theorem pumpLe_of_inputs (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
   rcases htype with ⟨-, ⟨m, hmo, hkm, ⟨eN⟩⟩ | ⟨h7, -⟩⟩ | ⟨hne, -⟩
   · have hT : zpowers r ≠ ⊥ := fun h => hd.r1 (zpowers_eq_bot.mp h)
     have hCr : centralizer ((zpowers r : Subgroup X) : Set X) = centralizer ({r} : Set X) :=
-      centralizer_zpowers_eq' r
+      centralizer_zpowers' r
     have hNC' : N ≤ centralizer ((zpowers r : Subgroup X) : Set X) := by
       rw [hCr]
       exact hNC
@@ -582,7 +584,7 @@ theorem pumpLe_of_inputs (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
       rw [hCr]
       exact hNpc
     have hZ := hN1 X S.nonab S.kProper S.unbal S.notU (zpowers r) m N hT
-      (isPGroup_zpowers_of_mul_self hd.r2) hmo (by omega) hNC' hNpc' ⟨eN⟩
+      (isPGroup_two_zpowers_of_mul_self hd.r2) hmo (by omega) hNC' hNpc' ⟨eN⟩
     exact le_of_exact hs (by omega) hd hOr hFH hP hfix hside hmo hkm
       ((QuotientGroup.quotientMulEquivOfEq hZ).symm.trans eN)
   · omega
@@ -599,10 +601,10 @@ theorem dataExist_holds : DataExist := by
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by omega) (by omega) e
   have hρJe : ρJ ⟨e₀, le_normalizer he₀J⟩ = coreImage e he₀J :=
     hρJ.apply_of_mem (by omega) ⟨e₀, he₀J⟩
-  have hsuppJ : (ρJ ⟨e₀, le_normalizer he₀J⟩).support = D := by
+  have hsuppJ : (ρJ ⟨e₀, le_normalizer he₀J⟩).supportFinset = D := by
     rw [hρJe]
     exact S.support_coreImage_E he₀E he₀1
-  set Fx : Finset (Fin n) := (ρJ ⟨e₀, le_normalizer he₀J⟩).supportᶜ with hFxdef
+  set Fx : Finset (Fin n) := (ρJ ⟨e₀, le_normalizer he₀J⟩).supportFinsetᶜ with hFxdef
   obtain ⟨Jb, hJb, -, -, -, χ, hχ⟩ := exists_fixed_component_of_perm S.pair.1.2.1
     S.pair.1.2.2.1 hρJ (le_normalizer he₀J) he₀2 (by rw [hsuppJ, S.card]; omega)
   have hcard : Fintype.card ↥Fx = n - 4 := by
@@ -677,8 +679,8 @@ theorem dataExist_holds : DataExist := by
   obtain ⟨ρt, hρt⟩ := exists_isPermAction (M := conjBy M t) (by omega) (by omega) θt
   obtain ⟨πt, hπt⟩ := S.exists_perm_compat_of_swap hs.cent hMtH hMtpc hne' hJM' hρt
   have he₀Nt : e₀ ∈ normalizer ((conjBy M t : Subgroup X) : Set X) := hJNt he₀J
-  have hρt4 : (ρt ⟨e₀, he₀Nt⟩).support.card = 4 := by
-    rw [hπt e₀ he₀J he₀Nt, Perm.card_support_conj]
+  have hρt4 : (ρt ⟨e₀, he₀Nt⟩).supportFinset.card = 4 := by
+    rw [hπt e₀ he₀J he₀Nt, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E he₀E he₀1
   have he₀CF : e₀ ∈ centralizer (F : Set X) := by
     rw [mem_centralizer_iff]
@@ -687,14 +689,14 @@ theorem dataExist_holds : DataExist := by
   have hF2 : IsPGroup 2 F :=
     IsPGroup.of_card (n := 2) (by rw [(card_sq_of_klein hFk).1]; norm_num)
   set B : Subgroup X := zpowers e₀ ⊔ F with hBdef
-  have hB2 : IsPGroup 2 B := IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self he₀2)
+  have hB2 : IsPGroup 2 B := IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self he₀2)
     hF2 (zpowers_le.mpr (centralizer_le_normalizer _ he₀CF))
   have hBN : B ≤ normalizer ((conjBy M t : Subgroup X) : Set X) :=
     (sup_le (zpowers_le.mpr he₀J) hFJ).trans hJNt
   have hBe : B ≤ centralizer ({e₀} : Set X) :=
     sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl)) hFe
   have hJperf : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent S.pair.1.2.1 S.pair.1.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn S.pair.1.2.1 S.pair.1.2.2.1
   have hbA : ρt ⟨e₀, he₀Nt⟩ ∈ alternatingGroup (Fin n) :=
     IsPermAction.mem_alternatingGroup_of_perfect hJNt hJperf he₀J
   set b : alternatingGroup (Fin n) := ⟨ρt ⟨e₀, he₀Nt⟩, hbA⟩ with hbdef
@@ -736,17 +738,17 @@ theorem dataExist_holds : DataExist := by
     rw [h4]
     exact h3.eq.symm
   refine ⟨F, DF, (y : X), ⟨he₀E, he₀1, hFJ, hFk, hDFc, hFs, hdisj, hFe, y.2,
-    congrArg Subtype.val hy2, ?_, hcomm e₀ (mem_sup_left (mem_zpowers e₀)), ?_, ?_⟩⟩
+    congrArg Subtype.val hy2, ?_, hcomm e₀ (Subgroup.mem_sup_left (mem_zpowers e₀)), ?_, ?_⟩⟩
   · intro hy1
     have h1 : ρt ⟨e₀, he₀Nt⟩ = 1 := by
       rw [← hρy]
       have h2 : (⟨(y : X), hyN⟩ : ↥(normalizer ((conjBy M t : Subgroup X) : Set X))) = 1 :=
         Subtype.ext hy1
       rw [h2, map_one]
-    rw [h1, Perm.support_one, Finset.card_empty] at hρt4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hρt4
     exact absurd hρt4 (by norm_num)
   · intro g hg
-    exact mem_centralizer_singleton_iff.mpr (hcomm g (mem_sup_right hg)).symm
+    exact mem_centralizer_singleton_iff.mpr (hcomm g (Subgroup.mem_sup_right hg)).symm
   · have hyeN : (y : X) * e₀⁻¹ ∈ normalizer ((conjBy M t : Subgroup X) : Set X) :=
       mul_mem hyN (inv_mem he₀Nt)
     refine hρt.mem_coreActionKernel hyeN ?_

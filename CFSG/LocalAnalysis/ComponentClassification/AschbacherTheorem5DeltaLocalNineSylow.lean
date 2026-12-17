@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineOrbit
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,7 +25,7 @@ theorem mem_normalizer_orbitProduct (hyp : Hyp61 G D r Abar) {y : G}
     (hI : ∀ k ∈ I, ∀ l, (aschbacherThm5Preimage D (Abar k)).map (MulAut.conj y).toMonoidHom =
       aschbacherThm5Preimage D (Abar l) → l ∈ I) :
     y ∈ Subgroup.normalizer (orbitProduct D Abar I : Set G) := by
-  apply AschbacherToolkit.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   have hle : orbitProduct D Abar I ≤
       (orbitProduct D Abar I).comap (MulAut.conj y).toMonoidHom := by
     refine iSup₂_le fun k hk => ?_
@@ -83,11 +86,11 @@ theorem sylow_normalizes (h3 : AschbacherTheorem3.Theorem3Statement) (hin : Sect
   · rw [heq]
     exact hT'
   exfalso
-  obtain ⟨y, hyT', hyN, hyT, hyy⟩ := exists_sq_mem_of_lt hT'.isPGroup hlt
+  obtain ⟨y, hyT', hyN, hyT, hyy⟩ := exists_a_of_lt hT'.isPGroup hlt
   have hyL : y ∈ L := (hT'.le hyT').1
   have hyH : y ∈ H := (hT'.le hyT').2
   obtain ⟨i', hi'⟩ := hC.hyp.hperm y hyH i
-  obtain ⟨k, hki, hki'⟩ := Six.exists_third hr i i'
+  obtain ⟨k, hki, hki'⟩ := exists_ne_ne hr i i'
   have hyyi : y * y ∈ Subgroup.normalizer (aschbacherThm5Preimage D (Abar i) : Set G) :=
     hTi hyy
   have hPN : T ⊔ Subgroup.zpowers y ≤
@@ -144,7 +147,7 @@ theorem normalizes_of_le (h3 : AschbacherTheorem3.Theorem3Statement) (hin : Sect
     hTk l (hcle (AschbacherTheorem3.conj_mem_rightConjugate hp c))
   have hNl : Subgroup.normalizer (aschbacherThm5Preimage D (Abar l) : Set G) =
       rightConjugate (Subgroup.normalizer (aschbacherThm5Preimage D (Abar k) : Set G)) c := by
-    rw [AschbacherTheorem3.rightConjugate_normalizer, ← hl]
+    rw [AS81.rightConjugate_normalizer, ← hl]
     rfl
   rw [hNl, mem_rightConjugate_iff] at hp'
   simpa [mul_assoc] using hp'

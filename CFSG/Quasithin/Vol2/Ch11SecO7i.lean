@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO7h
 public import CFSG.Quasithin.Vol2.Ch11SecO7a
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -131,7 +134,7 @@ theorem list11_1_1List701Fact_holds : List11_1_1List701Fact := by
       ·
         exfalso
         have hcX : Nat.card X = 126000 := by
-          have h0 := SecA.C11P9B.card_mul_gcd_of_isPSU3 (X := X) h
+          have h0 := B69.card_psu_three_mul (X := X) h
           norm_num at h0
           omega
         have hYc := hc1 (h1 X (Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
@@ -142,7 +145,7 @@ theorem list11_1_1List701Fact_holds : List11_1_1List701Fact := by
       ·
         exfalso
         have hYX := hc2 (h2 X (Or.inr (Or.inr (Or.inr (Or.inl h))))).2.1
-        exact C10KH.not_list701Excl_of_fixed (A := 5) (hYX.trans (H13.NotLie.card_psl35 h))
+        exact C10KH.not_list701Excl_of_fixed (A := 5) (hYX.trans (S146zX.card_isPSL_three_five h))
           (by norm_num) (by decide) (by norm_num) (by norm_num) (by norm_num) hY
     ·
       exfalso
@@ -162,7 +165,7 @@ theorem list11_1_1List701Fact_holds : List11_1_1List701Fact := by
       exfalso
       obtain ⟨e⟩ := h
       have hYc := hc1 (h1 X (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e⟩)))))).2.1
-      rw [(Nat.card_congr e.toEquiv).trans card_nativeM23_1522] at hYc
+      rw [(Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m23_card] at hYc
       exact C10KH.not_list701Excl_fixed2 (M := 3400320) (A := 7) (B := 7) hYc (by norm_num)
         (by norm_num) (by decide) (by norm_num) (by norm_num) (by decide) (by norm_num) hY
     ·

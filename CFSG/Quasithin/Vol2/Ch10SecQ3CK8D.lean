@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8B
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,15 +14,15 @@ variable {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U Z : Subgroup V}
 
 theorem card_of_alt7 (h : AlternatingNatural L U Z 7) : Nat.card ↥L = 2520 := by
   obtain ⟨π, hπ⟩ := h
-  have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   rw [← Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)]
-  exact (card_alternatingGroup1527d 7 (by norm_num)).trans (by decide)
+  exact (SecA.card_alt 7 (by norm_num)).trans (by decide)
 
 theorem card_of_a7Four (h : A7Four L U Z) : Nat.card ↥L = 2520 := by
   obtain ⟨α, π, hπ⟩ := h
-  have hinj := FFC.injective_of_faithful_sec (FFC.a7Four_faithful α) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.a7Four_faithful α) hπ
   rw [← Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)]
-  exact (card_alternatingGroup1527d 7 (by norm_num)).trans (by decide)
+  exact (SecA.card_alt 7 (by norm_num)).trans (by decide)
 
 theorem pair_shape (hN : Nat.card ↥L = 2520 ∨ Nat.card ↥L = 7560) (h : B42ModulePair L U Z) :
     AlternatingNatural L U Z 7 ∨ A7Four L U Z := by
@@ -42,7 +44,7 @@ theorem pair_shape (hN : Nat.card ↥L = 2520 ∨ Nat.card ↥L = 7560) (h : B42
     have h1 : Nat.card ↥L ≤ Nat.card ↥Γ₀ := Nat.card_le_card_of_surjective π hπ.1
     have h2 : Nat.card ↥Γ₀ = 1080 :=
       card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [SecA.card_alt 6 (by norm_num)]
         decide)
     omega
   · obtain ⟨π, hπ⟩ := FFC.BinaryNaturalSL.exists_zmod h
@@ -80,10 +82,10 @@ theorem part2_direct [Finite V] (h2 : B51Part2 L) (hN : Nat.card ↥L = 2520) :
   · exact not_g2 (Or.inl hN) h
   · exact not_alternatingNatural1527d (n := 6) (by norm_num) (by rw [hN]; decide) h
   · obtain ⟨π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hc : Nat.card ↥(alternatingGroup (Fin 8)) = Nat.card ↥L :=
       Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)
-    rw [card_alternatingGroup1527d 8 (by norm_num), hN] at hc
+    rw [SecA.card_alt 8 (by norm_num), hN] at hc
     exact absurd hc (by decide)
   · exact not_g2d (Or.inl hN) h
   · obtain ⟨F, _, _, hF, π, hπ⟩ := h

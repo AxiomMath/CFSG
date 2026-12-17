@@ -12,13 +12,6 @@ private lemma ggKGCFiveCent_symm_comm {V : Type} [AddCommGroup V] [Module GGKGCF
     {y g : V ≃ₗ[GGKGCF] V} (hgy : g * y = y * g) : g.symm * y = y * g.symm :=
   Commute.inv_left hgy
 
-private lemma ggKGCFiveCent_coe_pow {V : Type} [AddCommGroup V] [Module GGKGCF V]
-    (y : V ≃ₗ[GGKGCF] V) (n : ℕ) :
-    ((y ^ n : V ≃ₗ[GGKGCF] V) : V →ₗ[GGKGCF] V) = (y : V →ₗ[GGKGCF] V) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, LinearEquiv.coe_toLinearMap_one, Module.End.one_eq_id]
-  | succ n ih => rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
 private lemma ggKGCFiveCent_map_fix {V : Type} [AddCommGroup V] [Module GGKGCF V]
     [FiniteDimensional GGKGCF V]
     {y g : V ≃ₗ[GGKGCF] V} (hgy : g * y = y * g) :
@@ -87,7 +80,7 @@ private lemma ggKGCFiveCent_ker_comm {V : Type} [AddCommGroup V] [Module GGKGCF 
     simp only [Pa, LinearMap.sum_apply, LinearMap.smul_apply]
     apply Finset.sum_congr rfl
     intro i _
-    rw [← ggKGCFiveCent_coe_pow (y := y) (i : ℕ)]
+    rw [← ggKGCFive_coe_pow (y := y) (i : ℕ)]
     rfl
   have hPb : ∀ u ∈ ggKGCFiveU y, (b.1.1 : V ≃ₗ[GGKGCF] V) u = Pb u := by
     intro u hu
@@ -95,7 +88,7 @@ private lemma ggKGCFiveCent_ker_comm {V : Type} [AddCommGroup V] [Module GGKGCF 
     simp only [Pb, LinearMap.sum_apply, LinearMap.smul_apply]
     apply Finset.sum_congr rfl
     intro i _
-    rw [← ggKGCFiveCent_coe_pow (y := y) (i : ℕ)]
+    rw [← ggKGCFive_coe_pow (y := y) (i : ℕ)]
     rfl
   have hPa_mem : Pa ∈ Algebra.adjoin GGKGCF ({(y : V →ₗ[GGKGCF] V)} : Set (V →ₗ[GGKGCF] V)) := by
     dsimp only [Pa]

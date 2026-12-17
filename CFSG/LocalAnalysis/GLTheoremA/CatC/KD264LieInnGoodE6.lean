@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodOut
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows.F4Six
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4Four
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -35,7 +37,7 @@ theorem perfectCentralizerPlanes_adjointGroup_E6_ge_five (K : Type) [Field K] [F
   · rcases degCount_E6_ge_two hcnt with h1 | h2 | h3 | h4 | h6
     ·
       have hd : p ∣ Nat.card K - 1 :=
-        CFSG.HardMathSupport.Timmesfeld.LocalTwo.dvd_sub_one_of_orderOf_eq_one hK1 h1
+        dvd_sub_one_of_orderOf_eq_one' hK1 h1
       by_cases hp7 : 7 ≤ p
       · exact perfectCentralizerPlanes_adjointGroup_E6_one K hp hp7 hd
       · have hp5' : p = 5 := by
@@ -45,7 +47,7 @@ theorem perfectCentralizerPlanes_adjointGroup_E6_ge_five (K : Type) [Field K] [F
         exact perfectCentralizerPlanes_adjointGroup_E6_five K hpK (Or.inl (by omega))
     ·
       have hd : p ∣ Nat.card K + 1 :=
-        CFSG.LieType.SeitzGeneration.ExcHigh.dvd_add_one_of_orderOf_eq_two hp h2
+        dvd_add_one_of_orderOf_eq_two hp h2
       by_cases hp7 : 7 ≤ p
       · exact perfectCentralizerPlanes_adjointGroup_E6_two K hp hp7 hpK hd h2
       · have hp5' : p = 5 := by
@@ -65,10 +67,10 @@ theorem perfectCentralizerPlanes_adjointGroup_E6_ge_five (K : Type) [Field K] [F
       exact perfectCentralizerPlanes_adjointGroup_E6_three K hp hp7 hpK h3
     ·
       exact perfectCentralizerPlanes_adjointGroup_E6_four K hp hp5
-        (CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.dvd_sq_add_one_of_orderOf_eq_four hp h4)
+        (dvd_sq_add_one_of_orderOf hp h4)
     ·
       have hd : p ∣ Nat.card K ^ 2 - Nat.card K + 1 :=
-        CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows.dvd_sq_sub_self_add_one_of_orderOf_eq_six
+        dvd_sq_sub_add_one_of_orderOf
           hp h6
       have hle : Nat.card K ≤ Nat.card K ^ 2 := Nat.le_self_pow (by norm_num) _
       refine perfectCentralizerPlanes_adjointGroup_E6_six K hp (by omega) ?_

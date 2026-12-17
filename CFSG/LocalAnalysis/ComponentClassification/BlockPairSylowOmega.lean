@@ -1,21 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCommonRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
 open CFSG.Open
 
 namespace CFSG.ComponentClassification.BlockPairSylowOmega
-
-theorem abelian_of_le {G : Type*} [Group G] {first second : Subgroup G}
-    (hle : first ≤ second) (hab : IsMulCommutative second) : IsMulCommutative first := by
-  apply isMulCommutative_iff.mpr
-  intro left right
-  apply Subtype.ext
-  change left.val * right.val = right.val * left.val
-  exact congrArg Subtype.val (isMulCommutative_iff.mp hab
-    (⟨left.val, hle left.property⟩ : second) (⟨right.val, hle right.property⟩ : second))
 
 theorem pair {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))

@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniLabelTwo
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniLabelPSU
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinDict
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -175,7 +177,7 @@ private theorem l05nL4d_tag_of_orth_component
           norm_num at h2
         have hb' : b - 1 + 1 = b := Nat.sub_add_cancel (by omega : 1 ≤ b)
         have hlab' : LargeEvenInLambda2 (⟨.twA, b - 1, k⟩ : LargeEvenLabel) :=
-          CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hk1 (by omega)
+          ggTUClA_lambda2_twA hk1 (by omega)
             (fun hb2' => by
               have hb3' : b = 3 := by omega
               by_contra hk2
@@ -266,7 +268,7 @@ theorem ggTCJD4TagKnown_holds :
   have : Finite R := hqP.2.1
   have hRsimple : IsSimpleGroup R := (hqP.2.2 hna).1
   have hRinn : InnDiagKind R (⟨.D, 4, n⟩ : LargeEvenLabel) φ := (hqP.2.2 hna).2 φ hφI
-  have hRcenter : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hRcenter : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hpow : ∀ m : ℕ, ∀ l : L', (φ ^ m) (ψ l) = ψ ((e ^ m) l) := by
     intro m
     induction m with
@@ -283,7 +285,7 @@ theorem ggTCJD4TagKnown_holds :
   intro labJ hlabJ hhasJ
   obtain ⟨hKcomp, ⟨edesc⟩⟩ := TCJ.ggTCJ_descent ψ hψ hker e φ hφind J hJ
   have hhasK : GGHasLabel labJ ((J.map ψ) ⧸ Subgroup.center (J.map ψ)) :=
-    ggHasLabel_of_mulEquiv edesc hhasJ
+    ggTP_hasLabel_of_mulEquiv edesc hhasJ
   exact l05nL4d_tag_of_orth_component ggLabelRigidInput_holds hn
     φ hRcenter hRinn hφ3 hKcomp hlabJ hhasK
 

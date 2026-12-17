@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymPath
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymLin
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymRel
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymPerm
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 
 public section
 
@@ -42,34 +45,6 @@ private lemma ggNineDepRowSymSuccAux_refl_conj {p : ℕ} [Fact p.Prime] {W : Typ
       _ = 1 := by group
   · rw [ggNineDepRowSymSuccAux_move_conj, LinearEquiv.finrank_map_eq]
     exact hdim
-
-private lemma ggNineDepRowSymSuccAux_isConj_map_iff {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (a b : G) : IsConj (e a) (e b) ↔ IsConj a b := by
-  rw [isConj_iff, isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨e.symm c, ?_⟩
-    apply e.injective
-    simpa only [map_mul, map_inv, MulEquiv.apply_symm_apply] using hc
-  · rintro ⟨c, hc⟩
-    exact ⟨e c, by simpa only [map_mul, map_inv] using congrArg e hc⟩
-
-private lemma ggNineDepRowSymSuccAux_commute_coe {p n : ℕ} [Fact p.Prime] {W : Type}
-    [AddCommGroup W] [Module (ZMod p) W] {Q : Subgroup (W ≃ₗ[ZMod p] W)}
-    {e : Q ≃* Equiv.Perm (Fin n)} {x y : Q} (h : Commute (e x) (e y)) :
-    Commute ((x : Q) : W ≃ₗ[ZMod p] W) ((y : Q) : W ≃ₗ[ZMod p] W) := by
-  have h1 : x * y = y * x := e.injective (by
-    rw [map_mul, map_mul]
-    exact h)
-  show (x : W ≃ₗ[ZMod p] W) * (y : W ≃ₗ[ZMod p] W) =
-    (y : W ≃ₗ[ZMod p] W) * (x : W ≃ₗ[ZMod p] W)
-  rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, h1]
-
-private lemma ggNineDepRowSymSuccAux_orderOf_e_coe {p n : ℕ} [Fact p.Prime] {W : Type}
-    [AddCommGroup W] [Module (ZMod p) W] {Q : Subgroup (W ≃ₗ[ZMod p] W)}
-    (e : Q ≃* Equiv.Perm (Fin n)) (x : Q) :
-    orderOf (e x) = orderOf ((x : Q) : W ≃ₗ[ZMod p] W) := by
-  rw [MulEquiv.orderOf_eq, Subgroup.orderOf_coe]
 
 private theorem ggNineDepRowSymSuccAux_d7
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -144,10 +119,10 @@ private theorem ggNineDepRowSymSuccAux {p N : ℕ} [Fact p.Prime]
     apply Subtype.ext
     show (((ggLinRestrictHom Tfix ⟨r i, X.hA (hrg i)⟩) w : ↥Tfix) : V) =
       ((w : V) - (α i (w : V)) • h i)
-    rw [l04nD2_restrict_apply, X.case.lin.refl_form i (w : V)]
+    rw [l6f2_restrict_apply, X.case.lin.refl_form i (w : V)]
   have hrefl : ∀ i, GGLinRefl ((q i : ↥(ggNineQ X)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix) := by
     intro i
-    have h := l04nD2_restrict_refl (p := p) hp2 Tfix ⟨r i, X.hA (hrg i)⟩ (hmem i)
+    have h := l6f3_restrict_refl (p := p) hp2 Tfix ⟨r i, X.hA (hrg i)⟩ (hmem i)
       (β := α i) (l04nD2_pair_diag X.case i) (X.case.lin.refl_form i)
     have hq_eq : ((q i : ↥(ggNineQ X)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix)
         = ggLinRestrictHom Tfix ⟨r i, X.hA (hrg i)⟩ := rfl
@@ -201,7 +176,7 @@ private theorem ggNineDepRowSymSuccAux {p N : ℕ} [Fact p.Prime]
     exact Equiv.Perm.isConj_swap hcd hab'
   let s0 : ↥(ggNineQ X) := e.symm t
   have hconj_Q : IsConj (q i0) s0 := by
-    apply (ggNineDepRowSymSuccAux_isConj_map_iff e (q i0) s0).mp
+    apply (isConj_equiv_iff e (q i0) s0).mp
     rwa [MulEquiv.apply_symm_apply]
   obtain ⟨xx, hxx⟩ := isConj_iff.mp hconj_Q
   have hs_eq : ((s0 : ↥(ggNineQ X)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -45,15 +46,11 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_of_mem_normalizer {H : Subgroup G} {m : G}
-    (hm : m ∈ Subgroup.normalizer (H : Set G)) {x : G} (hx : x ∈ H) : m * x * m⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hm x).mp hx
-
 @[expose] def normConj (H : Subgroup G) : Subgroup.normalizer (H : Set G) →* MulAut H where
   toFun m :=
-    { toFun := fun x => ⟨(m : G) * x * (m : G)⁻¹, conj_mem_of_mem_normalizer m.2 x.2⟩
+    { toFun := fun x => ⟨(m : G) * x * (m : G)⁻¹, conj_mem_of_norm m.2 x.2⟩
       invFun := fun x => ⟨(m : G)⁻¹ * x * (m : G)⁻¹⁻¹,
-        conj_mem_of_mem_normalizer (inv_mem m.2) x.2⟩
+        conj_mem_of_norm (inv_mem m.2) x.2⟩
       left_inv := fun x => Subtype.ext (by
         change (m : G)⁻¹ * ((m : G) * x * (m : G)⁻¹) * (m : G)⁻¹⁻¹ = x
         group)

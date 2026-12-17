@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515C
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515F
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankCases
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankNT1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -137,7 +139,7 @@ theorem xlevel_1519_gen (hT : LieOddRankTable) (hKSMOdd : KSMOdd) (hKSML3 : KSML
     rcases hd with h | h | h <;> rw [h] <;> simp [IsRankTwoPlus, hQ]
   have hdiv : p ∣ indexQ d.1 ^ 2 - 1 := by
     have : indexQ d.1 = Q.card := by rcases hd with h | h | h <;> rw [h] <;> rfl
-    rw [this]; exact dvd_sq_sub_one_of_dvd_add_one_s15 hpQ
+    rw [this]; exact dvd_sq_sub_one_of_dvd_add_one hpQ
   obtain ⟨hA1, hA2⟩ := hK517 X T T₁ T₂ hX hg Ls hLs d hrank2 heq p hp hdiv
   have hZs : ¬ p ∣ Nat.card (Subgroup.center ↥Ls) := by rw [hZL]; exact hp.not_dvd_one
   have hinv := gnImg_le_normalizer_of_dvd_gnA (IsGNPair.le_normalizer₁ hg.pair) hp hp2 h₁
@@ -167,10 +169,10 @@ theorem xlevel_1519_gen (hT : LieOddRankTable) (hKSMOdd : KSMOdd) (hKSML3 : KSML
     (rankDatum1512_of_pRank_three_eq_one (rankDatum hT hX hg.shape hIs hI) hm3I) hm3I
   have hpI : 1 ≤ CFSG.Open.pRank p I :=
     (one_le_pRank_iff_dvd I hp).2 (dvd_card_of_liftOf hI hdvdI)
-  have hpe : p ∣ 2 ^ Q.exponent + 1 := by rw [← card_eq_two_pow_s15 hQ]; exact hpQ
+  have hpe : p ∣ 2 ^ Q.exponent + 1 := by rw [← card_two_pow hQ]; exact hpQ
   obtain ⟨hZI, hcases⟩ := hshapeI
   rcases hcases with ⟨m, d', Q', hodd, hm2, hQ'p, hQ'e, hd', e', hrank'⟩ | ⟨-, hrank'⟩
-  · have hcard' : Q'.card = 2 ^ m := by rw [card_eq_two_pow_s15 hQ'p, hQ'e]
+  · have hcard' : Q'.card = 2 ^ m := by rw [card_two_pow hQ'p, hQ'e]
     have hmr : 1 ≤ rkLin 3 true (2 ^ m) p 1 := by
       have := hrank' p hp hp2
       rw [hd'] at this
@@ -183,7 +185,7 @@ theorem xlevel_1519_gen (hT : LieOddRankTable) (hKSMOdd : KSMOdd) (hKSML3 : KSML
       rw [hd']
       show p ∣ Q'.card ^ 2 - 1
       rw [hcard']
-      exact dvd_sq_sub_one_of_dvd_add_one_s15 hp_dvd
+      exact dvd_sq_sub_one_of_dvd_add_one hp_dvd
     obtain ⟨hA1I, -⟩ := hK517 X T T₁ T₂ hX hg Is hIs d' hrank2' e' p hp hdiv'
     exact not_dvd_card_gnA_of_ne hp hp2 h₁ hLs.1 hIs.1 hne.symm
       (by rw [hZL]; exact hp.not_dvd_one) hA1 hA1I

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.L32A767n
 public import CFSG.Quasithin.EmptyFaithful.S146G1
 public import CFSG.Quasithin.Background.F918P1
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,51 +19,6 @@ open scoped commutatorElement
 section Generic
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_normalizer_of_map_conj_eq {A : Subgroup Γ} {g : Γ}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ Subgroup.normalizer (A : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at hx'
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hye⟩ := hx
-    have hyx : y = x := by
-      have e : g * y * g⁻¹ = g * x * g⁻¹ := hye
-      simpa using e
-    rwa [← hyx]
-
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup Γ} {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (A : Set Γ)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-    simpa using h1
-
-theorem le_normalizer_commutator {A B X : Subgroup Γ}
-    (hA : X ≤ Subgroup.normalizer (A : Set Γ)) (hB : X ≤ Subgroup.normalizer (B : Set Γ)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup Γ) : Set Γ) := by
-  intro g hg
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hA hg),
-    map_conj_eq_of_mem_normalizer (hB hg)]
-
-theorem map_subtype_normal_of_char {N : Subgroup Γ} [hN : N.Normal] (C : Subgroup ↥N)
-    [hC : C.Characteristic] : (C.map N.subtype).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨c, hc, rfl⟩ g
-  let σ : MulAut ↥N := MulAut.conjNormal g
-  have h1 : σ c ∈ C := by
-    rw [← Subgroup.characteristic_iff_map_eq.mp hC σ]
-    exact ⟨c, hc, rfl⟩
-  exact ⟨σ c, h1, by simp [σ, MulAut.conjNormal_apply]⟩
 
 end Generic
 
@@ -131,7 +87,7 @@ theorem conjClosure_eq_commutator (hVL : V ≤ ⁅V, l1 T L V⁆) {K : Subgroup 
     conjClosure V H = ⁅conjClosure V H, K⁆ := by
   have hHU : H ≤ Subgroup.normalizer (conjClosure V H : Set G) := le_normalizer_conjClosure V H
   apply le_antisymm
-  · have hN := le_normalizer_commutator hHU hHK
+  · have hN := le_normalizer_commutator_of_le_normalizer₂ hHU hHK
     refine conjClosure_le fun g hg v hv => ?_
     have hvC : v ∈ ⁅conjClosure V H, K⁆ :=
       Subgroup.commutator_mono (le_conjClosure V H) hL1K (hVL hv)
@@ -234,7 +190,7 @@ theorem centralizer_eq_bot (h28 : Lemma14_7_28) (S : Setting147 G T L V H) {K : 
   have hcore : ∀ p : ℕ, p.Prime → CFSG.pCore p ↥C = ⊥ := by
     intro p hp
     have : Fact p.Prime := ⟨hp⟩
-    have hPn : ((CFSG.pCore p ↥C).map C.subtype).Normal := map_subtype_normal_of_char _
+    have hPn : ((CFSG.pCore p ↥C).map C.subtype).Normal := normal_map_of_characteristic _
     have hPp : IsPGroup p ↥((CFSG.pCore p ↥C).map C.subtype) :=
       CFSG.pCore_isPGroup.map C.subtype
     have hPC : (CFSG.pCore p ↥C).map C.subtype ≤ C := Subgroup.map_subtype_le _
@@ -299,7 +255,7 @@ theorem eq_sup_of_index (S : Setting147 G T L V H) {K : Subgroup G} (hKH : K ≤
     H = K ⊔ T := by
   have h := S.hyp
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo h.fsu.sylow hTH
   set Q := ↥H ⧸ CFSG.pCore 2 ↥H with hQ
   set f : ↥H →* Q := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hf
   have hfs : Function.Surjective f := QuotientGroup.mk'_surjective _
@@ -354,7 +310,7 @@ theorem IsList47.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h 
   rcases h with ⟨n, hn⟩ | ⟨n, hn⟩ | hu
   · exact Or.inl ⟨n, isPSL_congr e hn⟩
   · exact Or.inr (Or.inl ⟨n, isAlt_congr e hn⟩)
-  · exact Or.inr (Or.inr (isPSU_congr e hu))
+  · exact Or.inr (Or.inr (IsPSU.of_mulEquiv e hu))
 
 theorem lemma14_7_48_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     (h37 : A37ForSQTK) (h28 : Lemma14_7_28) (h29 : Thm14_7_29) (h30 : Lemma14_7_30)
@@ -380,7 +336,7 @@ theorem lemma14_7_48_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.St
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     have h1 := map_conj_mem_cComp hK hg
     rw [huniq, Set.mem_singleton_iff] at h1
     exact h1
@@ -389,7 +345,7 @@ theorem lemma14_7_48_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.St
   have hKbn : (modO2Image H K).Normal := hKn.map _ (QuotientGroup.mk'_surjective _)
   obtain ⟨e⟩ := modO2_mulEquiv hK
   let e' : cStar K ≃* ↥(modO2Image H K) :=
-    (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq_pCore K)).trans e
+    (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)).trans e
   have hqb : CFSG.IsQuasisimple ↥(modO2Image H K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e' (hq K hK)
   have hlb : IsList47 ↥(modO2Image H K) := (hlist K hK).of_mulEquiv e'

@@ -16,14 +16,6 @@ open CFSG CFSG.Assembly CFSG.StandardType S2MathAs3_1615
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.SectionRank.OddCover (diagHom)
 
-private theorem ltrcu2a_not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hsimple.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have : Group.IsPerfect Q := hperf
-  exact Group.IsPerfect.not_isSolvable Q
-
 private theorem ltrcu2_n_ge_two
     {d n : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData 2 n K)
     {L' : Type} [Group L'] [Finite L']
@@ -49,7 +41,7 @@ private theorem ltrcu2_n_ge_two
   have hqJ : CFSG.IsQuasisimple ↥(J.map ψ) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       (SURepair.isQuasisimple_map_of_isQuasisimple hψker hJ)
-  exact ltrcu2a_not_isSolvable_of_isQuasisimple hqJ hsolvJ
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqJ hsolvJ
 
 private theorem ltrcu2_block_perfect
     {d n : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n)

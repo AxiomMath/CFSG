@@ -18,7 +18,7 @@ theorem not_isSolvable_centralizer_of_isTwoComponentAt {X : Type*} [Group X] [Fi
   intro hs
   have : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hK.2.1)
-  exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     (isQuasisimple_quotient_of_isPComponent hK.2.1 hK.2.2) inferInstance
 
 theorem exists_mul_ne_mul_of_isTwoComponentAt {X : Type*} [Group X] [Finite X] {z : X}
@@ -49,7 +49,7 @@ theorem endKnownGroupsInputOn_evenLieType
       hIE hP htP ht hzt hzD hD hPD hDd hD8 hsolv hNP
   ·
     have hC := (PSL3Four.excludes_alternating_models_stated.{0} X
-      (CatLeaf.statedClassicalModel_of_lieModel_psl hL34)).2.1 z hK.1
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL34)).2.1 z hK.1
     have hC2 : IsPGroup 2 ↥(centralizer ({z} : Set X)) :=
       IsPGroup.of_card (n := 6) (by rw [hC]; norm_num)
     have : Group.IsNilpotent ↥(centralizer ({z} : Set X)) := hC2.isNilpotent

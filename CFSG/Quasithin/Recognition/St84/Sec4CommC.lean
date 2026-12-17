@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 
 import CFSG.Quasithin.Recognition.St84.Gen.Sec46W1Comm
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -308,7 +309,7 @@ private theorem s45_N_basic (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ}
       _ = X.Z (-1) := hconjZ1
   have hAVtZ0 : ⁅X.Qpm, conjSub t (X.Zconj)⁆ ≤ X.Z 0 := hAVt.trans hZm1Z0
   have hZconjL : X.Zconj ≤ X.L 0 := by
-    refine hVQ1.trans (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) ?_)
+    refine hVQ1.trans (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) ?_)
     exact (X.Q_le_Gi_adj 1).trans inf_le_left
   have hL0norm : X.Gi 0 ≤ Subgroup.normalizer (X.L 0 : Set G) :=
     le_normalizer_oTwoPrime (X.Gi 0)
@@ -386,7 +387,7 @@ private theorem s45_odd_mem_N (t : G) (hNleL : s45N X t ≤ X.L 0) (hQ0L : X.Q 0
     (Subgroup.mem_sup_of_normal_left (x := (⟨x, hxL⟩ : X.L 0))).mp hxsup
   have hqQ : (q : G) ∈ X.Q 0 := Subgroup.mem_subgroupOf.mp hq
   let q' : X.Q 0 := ⟨(q : G), hqQ⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp (pCoreOf_isPGroup' (X.Gi 0)) q'
+  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) q'
   have hqorder : orderOf q = 2 ^ k := by
     calc orderOf q = orderOf (q : G) := (Subgroup.orderOf_coe q).symm
       _ = orderOf q' := (Subgroup.orderOf_mk (q : G) hqQ).symm
@@ -461,7 +462,7 @@ private theorem s45_Z_zero_le_comm_Qpm (H : X.Sec4Hyp s r)
   have hbZ0 : b ∉ X.Z 0 := by
     intro hbZ
     have hPZ : IsPGroup 2 (X.Z 0) :=
-      (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
     have h2 : 2 ∣ orderOf b := by
       have h := IsPGroup.dvd_orderOf hPZ (g := (⟨b, hbZ⟩ : ↥(X.Z 0))) ?_
       · simpa using h
@@ -680,7 +681,7 @@ private theorem s45_Qpm_eq_sup_of_odd
   have hdGi : d ∈ X.Gi 0 := X.L_le_Gi 0 hdL
   have hdQ0 : d ∉ X.Q 0 := by
     intro hdQ
-    have hP : IsPGroup 2 (X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+    have hP : IsPGroup 2 (X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
     have h2 : 2 ∣ orderOf d := by
       have h := IsPGroup.dvd_orderOf hP (g := (⟨d, hdQ⟩ : ↥(X.Q 0))) ?_
       · simpa [Subgroup.orderOf_mk] using h
@@ -712,7 +713,7 @@ private theorem s45_Qpm_eq_sup_of_odd
   have hcent_eq : Subgroup.centralizer ({d} : Set G) =
       Subgroup.centralizer (Subgroup.zpowers d : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hA2 : IsPGroup 2 (X.Qpm) := (pCoreOf_isPGroup' (X.Gi 0)).to_le hQpmQ0
+  have hA2 : IsPGroup 2 (X.Qpm) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hQpmQ0
   have : Finite ↥X.Qpm :=
     finite_of_le_stabilizer X.hyp (H := X.Qpm) (hQpmQ0.trans (X.Q_le_Gi 0))
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA2
@@ -1214,7 +1215,7 @@ private theorem s45_inf_conjSub_eq_bot (H : X.Sec4Hyp s r) {D : Subgroup G} {t�
     rwa [show 1 + (m - 1) = m by ring, show 1 - (m - 1) = 2 - m by ring] at h
   set E : Subgroup G := D ⊓ conjSub t₁ D with hEdef
   have hE_le_D : E ≤ D := by rw [hEdef]; exact inf_le_left
-  have hE2 : IsPGroup 2 E := (pCoreOf_isPGroup' (X.Gi 0)).to_le (hE_le_D.trans hDQ)
+  have hE2 : IsPGroup 2 E := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (hE_le_D.trans hDQ)
   have hDconj_sq : conjSub (t₁ ^ 2) D = D :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hKD ht₁sq)
   have hE_norm : conjSub t₁ E = E := by

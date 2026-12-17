@@ -50,7 +50,7 @@ theorem rep_b0 : Rep 23 b0T b0 := rep_elt _
 
 theorem forall₂_cbT : List.Forall₂ (Rep 23) cbT cbG := by
   have h := filterProducts_spec (f := commT 23 b0T) (P := fun h => h * b0 = b0 * h)
-    (fun T g hT => (commT_iff rep_b0 hT).trans eq_comm) (forall₂_levelTables hn23 m23Certificate)
+    (fun T g hT => (OddStandard.commT_iff rep_b0 hT).trans eq_comm) (forall₂_levelTables hn23 m23Certificate)
     (Rep.idT hn23) (acc := []) (accG := []) .nil
   simp only [one_mul, List.map_id', List.append_nil] at h
   exact h
@@ -89,7 +89,7 @@ theorem card_le_cosetCount {f : Table → Bool}
   · rw [countP_eq_of_forall₂ forall₂_cbT (q := fun c => decide (c * b0 = b0 * c ∧ P (r * c)))
       (fun T g hT hg => ?_), countP_eq_of_forall₂ forall₂_cbT
       (q := fun c => decide (c * b0 = b0 * c ∧ P (r * c))) (fun T g hT hg => ?_)]
-    · rw [Bool.and_eq_true, commT_iff rep_b0 hT, hfP _ _ (Rep.compT hr hT), decide_eq_true_iff]
+    · rw [Bool.and_eq_true, OddStandard.commT_iff rep_b0 hT, hfP _ _ (Rep.compT hr hT), decide_eq_true_iff]
       exact ⟨fun h => ⟨h.1.symm, h.2⟩, fun h => ⟨h.1.symm, h.2⟩⟩
     · have hc : g * b0 = b0 * g := by
         rw [cbG, List.mem_reverse, List.mem_filter, decide_eq_true_iff] at hg
@@ -97,7 +97,7 @@ theorem card_le_cosetCount {f : Table → Bool}
       rw [hfP _ _ (Rep.compT hr hT), decide_eq_true_iff]
       exact ⟨fun h => ⟨hc, h⟩, fun h => h.2⟩
   · intro T g hT
-    rw [Bool.and_eq_true, commT_iff rep_b0 hT, hfP _ _ (Rep.compT hr hT)]
+    rw [Bool.and_eq_true, OddStandard.commT_iff rep_b0 hT, hfP _ _ (Rep.compT hr hT)]
     exact ⟨fun h => ⟨h.1.symm, h.2⟩, fun h => ⟨h.1.symm, h.2⟩⟩
   · exact fun g h => h.1
 

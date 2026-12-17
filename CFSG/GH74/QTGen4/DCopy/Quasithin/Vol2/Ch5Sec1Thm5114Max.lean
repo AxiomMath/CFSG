@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Max
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Thm5114
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -30,8 +31,8 @@ theorem isMaximalLocal_of_L34_F4
   set K := oTwoUpper H with hKdef
   have hperf : ⁅K, K⁆ = K := by
     rw [hKeq]
-    exact perfect_conjClosure hK₁.2.1
-  have hs : IsSimpleGroup (O2Q K) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hK
+    exact L827X.LBCaseBGlue2.conjClosure_commutator_glue2 hK₁.2.1
+  have hs : IsSimpleGroup (O2Q K) := Evidence.isSimpleGroup_of_lieModel hK
   have hKH : K ≤ H := oTwoUpper_le H
   have hKn : (K.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr (le_normalizer_oTwoUpper H)

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BkP85SpFus
 public import CFSG.GH74.Generic.S45.LEvSporOuter
 public import CFSG.GH74.GLS.C3.Layer1.BkP85SpLift
 public import CFSG.GH74.GLS.C3.Layer1.BkP85SpSeven
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -12,11 +14,6 @@ namespace CFSG.GH74.GLS.Th2.P85.Sp
 
 open Subgroup CFSG CFSG.ABGLocalTools Blueprint CFSG.GH74.GLS CFSG.GH74.GLS.Th2
   CFSG.GH74.GLS.Th2.P85 CFSG.GH74.GLS.Th2.P85.Alt CFSG.GH74.GLS.TwoThin
-
-theorem card_centralizer_conj' {G : Type} [Group G] (x g : G) :
-    Nat.card ↥(centralizer ({g * x * g⁻¹} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-  have h := Stage1.Thm2.Recip.map_centralizer_singleton_conj x g
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem p85_index_two_false
     {G : Type} [Group G] [Finite G]
@@ -55,7 +52,7 @@ theorem p85_index_two_false
   have hwb2 : orderOf (barMk ↥M ⟨w, hgM⟩) = 2 := orderOf_barMk hw2M
   have hg : g * w * g⁻¹ = x := by rw [hwdef]; group
   have hcardw : Nat.card ↥(centralizer ({w} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) :=
-    card_centralizer_conj x g
+    card_centralizer_inv_mul_mul_eq x g
   have hdom := two_adic_dom hxM hgM hx2 hw2 hCx hcardw
   have hynot : ∀ n ∈ (⊤ : Subgroup (Mb M)),
       n * barMk ↥M ⟨x, hxM⟩ * n⁻¹ ≠ barMk ↥M ⟨w, hgM⟩ := by

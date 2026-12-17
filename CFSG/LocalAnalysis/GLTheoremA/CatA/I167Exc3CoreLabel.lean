@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDet
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SLOrder
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcD4Action
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.Inputs123
 
 public section
 
@@ -29,7 +30,7 @@ theorem exc3core_t167_label {G : Type} [Group G] {f : ℕ} (h : catalogIs G (T16
   obtain ⟨i, hi, e⟩ := h
   unfold T167Idx at hi
   rcases hi with ⟨hf, n, hn, hn5, his⟩ | ⟨hf, n, hn, hn6, his⟩ | ⟨n, hn, hn3, hnk, hf, hdiv, his⟩
-  · exact Or.inl ⟨hf, n, hn, hn5, fld_lieModel_of_isLnA hn5 ⟨i, his, e⟩⟩
+  · exact Or.inl ⟨hf, n, hn, hn5, exists_label_isLnA_aux1 hn5 ⟨i, his, e⟩⟩
   · exact Or.inr (Or.inl ⟨hf, n, hn, hn6, fld_lieModel_of_isOmMA (by omega) ⟨i, his, e⟩⟩)
   · exact Or.inr (Or.inr ⟨hf, hdiv, n, hn, hn3, hnk, fld_lieModel_of_isOmPA hf hn3 hnk ⟨i, his, e⟩⟩)
 

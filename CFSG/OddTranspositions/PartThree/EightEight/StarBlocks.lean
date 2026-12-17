@@ -200,7 +200,7 @@ private theorem false_of_conj_data_DalphaStar (hC : HypothesisC D) {x w y : G}
     rw [he'eq, mul_assoc, ← hft.eq, ← mul_assoc]
   have hmodd : Odd (orderOf (y' * f)) := by
     rcases hC.setup.oddT.2 y' hy'D f hfD with hdvd | hodd
-    · exact absurd ((commute_iff_mul_sq_eq_one (hC.setup.oddT.mul_self_eq_one hy'D)
+    · exact absurd ((commute_iff_sq_eq_one (hC.setup.oddT.mul_self_eq_one hy'D)
         (hC.setup.oddT.mul_self_eq_one hfD)).mpr (orderOf_dvd_iff_pow_eq_one.mp hdvd)) hyf
     · exact hodd
   have hcop : (orderOf (y' * f)).Coprime (orderOf (x * y)) := by

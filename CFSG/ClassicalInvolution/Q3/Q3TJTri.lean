@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TJStmt
 public import CFSG.ClassicalInvolution.Q3.Q3ExcTwD4
 public import CFSG.ClassicalInvolution.AschTight.S19FChartD4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -128,7 +129,7 @@ theorem eq_conj_of_centralizes_td4 {X : Type} [Group X] (e : twistedGroup σ27 �
     (hcent : ∀ c ∈ Subgroup.centralizer ({z} : Set X), α c = c) :
     ∃ g : X, α = MulAut.conj g := by
   obtain ⟨τ, hτ⟩ : ∃ τ, τ = slShort σ27 σ27_cube (-1) := ⟨_, rfl⟩
-  have hτ2 : τ * τ = 1 := by rw [hτ, ← map_mul, neg_one_mul_neg_one_SL2, map_one]
+  have hτ2 : τ * τ = 1 := by rw [hτ, ← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : τ ≠ 1 := by
     intro h
     rw [hτ, ← map_one (slShort σ27 σ27_cube)] at h

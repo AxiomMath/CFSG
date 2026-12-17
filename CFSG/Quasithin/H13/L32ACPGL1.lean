@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32ACL34G
 public import CFSG.Quasithin.H13.L32AC42a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -140,7 +143,7 @@ theorem exists_t_move (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : Stmt12_2
       rw [map_pow, hk, hβ3]
     have hak : α k * k ∈ Subgroup.center ↥Kb := by
       refine mem_center_of_conj_eq_one ?_
-      rw [map_mul, conj_map_eq, hk, hαβ, inv_mul_cancel]
+      rw [map_mul, conj_apply_eq, hk, hαβ, inv_mul_cancel]
     have hkZ : k ∈ Subgroup.center ↥Kb :=
       mem_center_of_inv_mod hoddX (isSylowTwoOf_subgroupOf hS).2.1 hk3 hak (hαB k hkN)
     have hβ1 : β = 1 := by
@@ -162,12 +165,12 @@ theorem exists_t_move (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : Stmt12_2
   obtain ⟨s, hsLT, rfl⟩ := mem_modO2Image'.mp hmsLT
   have hs2 : ∃ k : ℕ, (s : G) ^ 2 ^ k = 1 := by
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (s ^ 2 ^ ks) = 1 := by rw [map_pow, hks]
-    obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 H) ⟨_, (mk_pCore_eq_one_iff _).mp h1⟩
+    obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 H) ⟨_, (NF314pt.yo2_mk_one_iff _).mp h1⟩
     refine ⟨ks + m, ?_⟩
     have hm' : (((s : G) ^ 2 ^ ks) ^ 2 ^ m) = 1 := by simpa using congrArg Subtype.val hm
     rw [pow_add, pow_mul, hm']
   have hTsyl : IsSylowTwoOf T (l1 T L V ⊔ T) := by
-    have hT := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+    have hT := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
     refine ⟨le_sup_right, hT.2.1, fun h2 => hT.2.2 ?_⟩
     have hmul := Subgroup.relIndex_mul_relIndex T (l1 T L V ⊔ T) H le_sup_right (sup_le hl1H hTH)
     exact h2.trans (Dvd.intro _ hmul)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS62O4b
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -47,17 +49,9 @@ private theorem finrank_sup_span_eq_two {a b : V} (ha0 : a ≠ 0) (hb0 : b ≠ 0
   omega
 
 omit [FiniteDimensional (ZMod 2) V] in
-private theorem eq_or_eq_of_mem_sup_span {a b x : V} (hx : x ∈ (ZMod 2 ∙ a) ⊔ (ZMod 2 ∙ b)) :
-    x = 0 ∨ x = a ∨ x = b ∨ x = a + b := by
-  obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
-  obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hz
-  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl <;> simp
-
-omit [FiniteDimensional (ZMod 2) V] in
 private theorem span_pair_singular {a b : V} (ha : q a = 0) (hb : q b = 0)
     (hab : polar q a b = 0) {x : V} (hx : x ∈ (ZMod 2 ∙ a) ⊔ (ZMod 2 ∙ b)) : q x = 0 := by
-  rcases eq_or_eq_of_mem_sup_span hx with rfl | rfl | rfl | rfl
+  rcases mem_span_pair_zmod2 hx with rfl | rfl | rfl | rfl
   · exact map_zero q
   · exact ha
   · exact hb
@@ -102,7 +96,7 @@ theorem ncard_tsPlane_inf_eq_bot_le_two (hV : finrank (ZMod 2) V = 4)
     · exact absurd (h ▸ huS) huℓ
     · exact h ▸ huS
   have hu : u = b ∨ u = a + b := by
-    rcases eq_or_eq_of_mem_sup_span
+    rcases mem_span_pair_zmod2
       ((sup_span_eq_of_ne hP2 haP hbP ha0 hb0 hab).symm ▸ huP) with h | h | h | h
     · exact absurd h hu0
     · exact absurd (h ▸ haℓ) huℓ

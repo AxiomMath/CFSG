@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwoBYe
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwoBF
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwoBSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -141,7 +142,7 @@ theorem TwoB_false_of_big
       y ≠ Δ.t * Δ.dz := by
     by_contra hno
     push Not at hno
-    have := card_le_of_forall_mem_finset YD.Y {1, Δ.t, Δ.dz, Δ.t * Δ.dz} fun y hy => by
+    have := card_le_of_forall_mem YD.Y {1, Δ.t, Δ.dz, Δ.t * Δ.dz} fun y hy => by
       simp only [Finset.mem_insert, Finset.mem_singleton]
       by_cases h1 : y = 1
       · exact Or.inl h1

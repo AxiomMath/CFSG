@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.FOCD.ClassicalOuter
 public import CFSG.RankThree.PartOne.FOCD.ExcOuter
 public import CFSG.RankThree.PartOne.FOCD.Exceptional
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -49,16 +50,8 @@ theorem defOuterComponent_of_certs : DefOuterComponent := by
     · have hnab : ∃ a b : T, a * b ≠ b * a := by
         by_contra h
         exact hcomm fun a b => by_contra fun h' => h ⟨a, b, h'⟩
-      exact outerComp_exceptional hp hp5 (center_eq_bot_of_nonab hs hnab) hm
+      exact outerComp_exceptional hp hp5 (center_eq_bot_of_simple' hs hnab) hm
 
 end Certs
-
-theorem defInnerComponent :
-    DefInnerComponent := by
-  exact defInnerComponent_of_certs
-
-theorem defOuterComponent :
-    DefOuterComponent := by
-  exact defOuterComponent_of_certs
 
 end CFSG.RankThree.PartOne.FOCD

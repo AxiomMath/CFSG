@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P310Two
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1G33
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type} [Group G]
-
-theorem klein_cases {x f w : G} (hx : x * x = 1) (hf : f * f = 1) (hxf : x * f = f * x)
-    (hw : w ∈ zpowers x ⊔ zpowers f) : w = 1 ∨ w = x ∨ w = f ∨ w = x * f := by
-  obtain ⟨u, hu, v, hv, rfl⟩ := Thm1P310.exists_mul_of_mem_sup (P := zpowers x) (D := zpowers f)
-    (fun u hu w hw => by
-      obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
-      obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
-      exact (Commute.zpow_zpow (show Commute x f from hxf) i j).eq) hw
-  rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hx hu with h1 | h1 <;>
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hf hv with h2 | h2 <;> rw [h1, h2]
-  · exact Or.inl (by simp)
-  · exact Or.inr (Or.inr (Or.inl (by simp)))
-  · exact Or.inr (Or.inl (by simp))
-  · exact Or.inr (Or.inr (Or.inr rfl))
 
 theorem exists_pow_not_mem_sq_mem {V : Subgroup G} {b : G} (hb2 : ∃ k : ℕ, b ^ (2 ^ k) = 1)
     (hb : b ∉ V) : ∃ c ∈ zpowers b, c ∉ V ∧ c ^ 2 ∈ V := by
@@ -60,7 +48,7 @@ theorem exists_mem_normalizer_not_mem [Finite G] {V W : Subgroup G} (hVW : V ≤
     have : (⟨w, hw⟩ : ↥W) ∈ U := by rw [h]; exact Subgroup.mem_top _
     exact this
   have hlt := hnc U hUtop
-  obtain ⟨b, hbN, hbU⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbN, hbU⟩ := exists_mem_notMem_of_lt hlt
   have hbV : (b : G) ∉ V := hbU
   refine ⟨b, b.2, ?_, hbV⟩
   rw [Subgroup.mem_normalizer_iff] at hbN ⊢

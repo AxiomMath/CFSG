@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Core
 public import CFSG.GH74.Uniqueness.SU.SU1BgMaxClass
 public import CFSG.GH74.Uniqueness.SU.SU1MaxClassShape
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -308,32 +310,6 @@ section Abstract
 
 variable {P : Type} [Group P]
 
-theorem eq_of_sq_eq_one_of_mem_zpowers [Finite P] {a s t : P} (hs : s ∈ zpowers a) (ht : t ∈ zpowers a)
-    (hs2 : s * s = 1) (ht2 : t * t = 1) (hs1 : s ≠ 1) (ht1 : t ≠ 1) : s = t := by
-  classical
-  by_contra hst
-  let _ : Fintype (zpowers a) := Fintype.ofFinite _
-  have hle := IsCyclic.card_pow_eq_one_le (α := zpowers a) (n := 2) (by norm_num)
-  have hsub : ({1, ⟨s, hs⟩, ⟨t, ht⟩} : Finset (zpowers a)) ⊆ Finset.univ.filter (fun x : zpowers a => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · simp
-    · exact Subtype.ext (by simpa [sq] using hs2)
-    · exact Subtype.ext (by simpa [sq] using ht2)
-  have h3 : ({1, ⟨s, hs⟩, ⟨t, ht⟩} : Finset (zpowers a)).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp only [Finset.mem_singleton]
-      intro h
-      exact hst (congrArg Subtype.val h)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨fun h => hs1 ?_, fun h => ht1 ?_⟩
-      · exact (congrArg Subtype.val h).symm
-      · exact (congrArg Subtype.val h).symm
-  have := Finset.card_le_card hsub
-  omega
-
 theorem inv_mul_mem_of_index_two' {M : Subgroup P} (hM : M.index = 2) {x z : P} (hx : x ∉ M) (hz : z ∉ M) :
     z⁻¹ * x ∈ M := by
   rw [Subgroup.mul_mem_iff_of_index_two hM, inv_mem_iff]
@@ -408,7 +384,7 @@ theorem sd_unique_involution [Finite P] {n : ℕ} (hn : 4 ≤ n) {a z : P}
     exact hnc (this ▸ hc)
   intro s hsR hs1 hs2
   by_cases hs : s ∈ zpowers a
-  · exact eq_of_sq_eq_one_of_mem_zpowers hs hu hs2 hu2 hs1 hu1
+  · exact eq_of_mem_zpowers_of_mul_self_eq_one hs hu hs2 hu2 hs1 hu1
   · exfalso
     set c := z⁻¹ * s with hc
     have hcM : c ∈ zpowers a := inv_mul_mem_of_index_two' hM hs hz

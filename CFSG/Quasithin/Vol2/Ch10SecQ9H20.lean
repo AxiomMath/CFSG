@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem card_eq_o2G_mul (X : Subgroup G)
     (e : ↥X ⧸ CFSG.pCore 2 ↥X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
     Nat.card X = Nat.card (o2G X) * 168 := by
   rw [card_o2G, Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥X),
-    Nat.card_congr e.toEquiv, card_SL_three_two, mul_comm]
+    Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3, mul_comm]
 
 theorem le_o2G (X : Subgroup G) {N : Subgroup G} (hNX : N ≤ X)
     (hN : X ≤ Subgroup.normalizer (N : Set G)) (hp : IsPGroup 2 N) : N ≤ o2G X := by

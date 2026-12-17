@@ -109,7 +109,7 @@ theorem exists_orth_anisotropic (h2 : (2 : K) ≠ 0) {M : Matrix (Fin 3) (Fin 3)
     ∃ g : Fin 3 → K, e ⬝ᵥ (M *ᵥ g) = 0 ∧ g ⬝ᵥ (M *ᵥ g) ≠ 0 := by
   let B := Matrix.toBilin' M
   have hB : B.Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.2 (Matrix.nondegenerate_of_det_ne_zero hM)
+    Matrix.nondegenerate_toBilin'_iff.2 (Matrix.Nondegenerate.of_det_ne_zero hM)
   have hBapply : ∀ x y, B x y = x ⬝ᵥ (M *ᵥ y) := fun x y => Matrix.toBilin'_apply' M x y
   let W : Submodule K (Fin 3 → K) := Submodule.span K {e}
   have hW : finrank K W = 1 := finrank_span_singleton he

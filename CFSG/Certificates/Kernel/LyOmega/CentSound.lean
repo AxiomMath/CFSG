@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.LyOmega.Cent
 import all CFSG.Certificates.Kernel.LyOmega.SoundB5
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.LyOmega.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,14 +17,6 @@ open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KC.Loop
 namespace CentPf
 
 open CFSG.KS.Ord CFSG.KS.LyOm.SB5
-
-private theorem bAnd2 {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-private theorem bIf2 {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c <;> simp_all
 
 private theorem quad_key {C : SConsts} (hC : sConstsOK C = true) {a b c : ℕ} {x y : ℕ → ℕ}
     (ha : a < 5) (hb : b < 5) (hc : c < 5) (hx : ∀ t < 7 * 7, x t < 5) (hy : ∀ t < 7 * 7, y t < 5) :
@@ -69,7 +64,7 @@ private theorem quad_key {C : SConsts} (hC : sConstsOK C = true) {a b c : ℕ} {
   push_cast
   ring
 
-private theorem sVld' {C : SConsts} (hC : sConstsOK C = true) {X : ℕ} (h : sVld C X = true) :
+public theorem sVld' {C : SConsts} (hC : sConstsOK C = true) {X : ℕ} (h : sVld C X = true) :
     LCanon 11 7 7 X :=
   lcanon_iff.2 (validM_canon (sc_consts hC) (d := 7) (S := 77) h)
 
@@ -92,30 +87,30 @@ private theorem sConjTree' {C : SConsts} (hC : sConstsOK C = true) {G Z P L : �
         smM (G (L k)) * smM (Z (P k)) = smM (Z k) * smM (G (L k))) ∧
       (∀ i < n, ∀ j < n, Z i = Z j → i = j) := by
   unfold sConjTree at h
-  obtain ⟨h0, h⟩ := bAnd2 h
-  obtain ⟨h1, h2⟩ := bAnd2 h
+  obtain ⟨h0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have H1 := (allBelow_iff (Nat.le_mul_of_pos_left n (by norm_num))).1 h1
   have hm2 : n * n ≤ 64 * Nat.succ (Nat.shiftRight (n * n) 6) := by
     change n * n ≤ 64 * ((n * n) >>> 6 + 1)
     rw [Nat.shiftRight_eq_div_pow]
     omega
   have H2 := (allBelow_iff hm2).1 h2
-  have hZ : ∀ k < n, LCanon 11 7 7 (Z k) := fun k hk => sVld' hC (bAnd2 (H1 k hk)).1
-  refine ⟨beq_iff.1 h0, hZ, fun k hk0 hkn => ?_, fun i hi j hj hij => ?_⟩
-  · have hk := (bIf2 (bAnd2 (H1 k hkn)).2).2 (by
+  have hZ : ∀ k < n, LCanon 11 7 7 (Z k) := fun k hk => sVld' hC (SporSch.Pf.band_t (H1 k hk)).1
+  refine ⟨beq_eq_true.1 h0, hZ, fun k hk0 hkn => ?_, fun i hi j hj hij => ?_⟩
+  · have hk := (KC.Co2R3.Snd.bif_true (SporSch.Pf.band_t (H1 k hkn)).2).2 (by
       cases hb : Nat.beq k 0
       · rfl
-      · exact absurd (beq_iff.1 hb) (by omega))
-    obtain ⟨hP, hk⟩ := bAnd2 hk
-    obtain ⟨hL, hk⟩ := bAnd2 hk
-    have hP' := blt_iff.1 hP
-    have hL' := blt_iff.1 hL
+      · exact absurd (beq_eq_true.1 hb) (by omega))
+    obtain ⟨hP, hk⟩ := SporSch.Pf.band_t hk
+    obtain ⟨hL, hk⟩ := SporSch.Pf.band_t hk
+    have hP' := blt_eq_true.1 hP
+    have hL' := blt_eq_true.1 hL
     have hGL := hG _ hL'
     have hZP := hZ (P k) (by omega)
     have e1 := sMul_fact hC hGL hZP
     have e2 := sMul_fact hC (hZ k hkn) hGL
     refine ⟨hP', hL', ?_⟩
-    rw [← e1.2, ← e2.2, beq_iff.1 hk]
+    rw [← e1.2, ← e2.2, beq_eq_true.1 hk]
   · have key : ∀ i < n, ∀ j < n, i < j → Z i ≠ Z j := by
       intro i hi j hj hlt heq
       have ht : n * i + j < n * n := by nlinarith
@@ -128,7 +123,7 @@ private theorem sConjTree' {C : SConsts} (hC : sConstsOK C = true) {G Z P L : �
       change Bool.rec (motive := fun _ => Bool) true
         (Bool.rec (motive := fun _ => Bool) true false (Nat.beq (Z ((n * i + j) / n)) (Z ((n * i + j) % n))))
         (Nat.blt ((n * i + j) / n) ((n * i + j) % n)) = true at hb
-      rw [hd, hmd, blt_iff.2 hlt, beq_iff.2 heq] at hb
+      rw [hd, hmd, blt_eq_true.2 hlt, beq_eq_true.2 heq] at hb
       exact Bool.false_ne_true hb
     rcases lt_trichotomy i j with hlt | heq | hgt
     · exact absurd hij (key i hi j hj hlt)
@@ -136,10 +131,6 @@ private theorem sConjTree' {C : SConsts} (hC : sConstsOK C = true) {G Z P L : �
     · exact absurd hij.symm (key j hj i hi hgt)
 
 end CentPf
-
-theorem sVld_sound {C : SConsts} (hC : sConstsOK C = true) {X : ℕ} (h : sVld C X = true) :
-    LCanon 11 7 7 X :=
-  CentPf.sVld' hC h
 
 theorem sQuad_sound {C : SConsts} (hC : sConstsOK C = true) {a b c X : ℕ} (ha : a < 5) (hb : b < 5)
     (hc : c < 5) (hX : LCanon 11 7 7 X) :

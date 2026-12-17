@@ -20,9 +20,6 @@ open CFSG.KLie.CT (notB)
   strictB (pidn 42 6) fun e => strictB (RP 3) fun r =>
     scanSl (kuK 42 6 r 72 L34C4.P e) L34R.T 1344 s
 
-theorem kCanon4 : allN 72 (fun c => canonK 42 6 (mask 6) (42 * 6) (L34C4.P c)) = true := by
-  quickRfl
-
 theorem kNegKu : notB (kuK 42 6 (pidn 42 6) 0 L34C4.P (pidn 42 6) (L34R.G 0)) = true := by
   quickRfl
 

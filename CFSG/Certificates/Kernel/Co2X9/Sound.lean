@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Co2X9
 public import CFSG.Certificates.Kernel.Co2Syl.Sound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem blkX_spec {b : Nat} (h : blkX CF G D W N b = true) :
   have := recAll (p := fun i => implK (Nat.blt (Nat.add (Nat.mul 64 b) i) N)
     (andK (recT CF G N (Nat.add (Nat.mul 64 b) i)) (cenK CF G D W (Nat.add (Nat.mul 64 b) i))))
     64 h i hi
-  have hb : Nat.blt (Nat.add (Nat.mul 64 b) i) N = true := blt_iff.2 hN
+  have hb : Nat.blt (Nat.add (Nat.mul 64 b) i) N = true := blt_eq_true.2 hN
   rw [implK_eq, hb, ite_eq_left rfl, andK_eq, Bool.and_eq_true] at this
   exact this
 
@@ -44,7 +45,7 @@ theorem cenK_spec {k : Nat} (h : cenK CF G D W k = true) :
   rcases h with h | h | ⟨h1, h2⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true h)
   · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true h))
-  · exact Or.inr (Or.inr ⟨blt_iff.1 h1, Nat.ne_of_beq_eq_false h2⟩)
+  · exact Or.inr (Or.inr ⟨blt_eq_true.1 h1, Nat.ne_of_beq_eq_false h2⟩)
 
 theorem cen_sound (hR : TreeRecs CF G N) (hc : Nat.card (genMon G) ≤ N)
     (hC : ∀ k < N, cenK CF G D W k = true) :
@@ -64,7 +65,7 @@ theorem sqW_sound (hR : TreeRecs CF G N) {k : Nat} (h : sqWK CF N D k = true) :
     ∃ y ∈ genMon G, y * y = MatP 22 D := by
   unfold sqWK at h
   rw [andK_eq, Bool.and_eq_true] at h
-  exact ⟨_, tree_mem hR k (blt_iff.1 h.1), by rw [← MatP_mulV, Nat.eq_of_beq_eq_true h.2]⟩
+  exact ⟨_, tree_mem hR k (blt_eq_true.1 h.1), by rw [← MatP_mulV, Nat.eq_of_beq_eq_true h.2]⟩
 
 theorem conjK_sound {F A B : Nat} (h : conjK F A B = true) :
     MatP 22 F * MatP 22 A = MatP 22 B * MatP 22 F := by

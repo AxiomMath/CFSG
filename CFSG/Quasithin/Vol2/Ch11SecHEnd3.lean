@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHEnd2
 public import CFSG.Quasithin.Vol2.Ch11SecHLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,7 +44,7 @@ include d
 theorem false (i : Inp32) : False := by
   obtain ⟨hcV, F, _, _, hF, π, hπ⟩ := d.exists_sl3 i
   have hcP : IsMulCommutative ↥(pOf T I H h) := (d.isElemAbelian_P i).1
-  have hchar : CharP F 2 := charP_two_of_card hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨φ, hφadd, hφbij, hφeq⟩ := exists_coords hπ
   have hyL : conjAct (fsuV T I) ⟨y, d.y_mem_normalizer_V⟩ ∈ autOn L (fsuV T I) :=
     ⟨⟨y, d.y_mem_normalizer_V⟩, Subgroup.mem_subgroupOf.mpr d.yL, rfl⟩
@@ -54,7 +55,7 @@ theorem false (i : Inp32) : False := by
     rw [← hφeq γ w, hγ]
   have hγyU : IsUnit ((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := Units.isUnit _
   have hdet : ((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-    det_eq_one_of_mem_statedSL γ.2
+    H13.det_eq_one_of_mem_statedSL_ch615 γ.2
   obtain ⟨v, hv, hvB⟩ := Set.not_subset.mp d.not_fsuV_le_B
   obtain ⟨W₀, W₁, hW01, hW₀, hW₁⟩ := d.exists_two_natural i hF hπ
   obtain ⟨u₀, hu₀, hz₀, α₀, hα₀, hrel₀⟩ :=
@@ -134,7 +135,7 @@ theorem false (i : Inp32) : False := by
     have h1 := hsqg (φ ⟨w, hw⟩)
     rw [← hγy, ← hγy] at h1
     have h2 := congrArg Subtype.val (hφbij.1 h1)
-    rw [conjAct_apply_coe, conjAct_apply_coe] at h2
+    rw [M22F.conjAct_apply_m22f, M22F.conjAct_apply_m22f] at h2
     calc w * y ^ 2 = (y * (y * w * y⁻¹) * y⁻¹) * y ^ 2 := by rw [h2]
       _ = y ^ 2 * w := by rw [pow_two]; group
   have hyC : y ∈ Subgroup.centralizer (fsuV T I : Set G) :=

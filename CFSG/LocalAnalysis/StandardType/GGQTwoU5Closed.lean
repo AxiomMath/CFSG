@@ -15,6 +15,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsSUOuter
 public import CFSG.Models.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
 
 public section
 
@@ -24,12 +27,6 @@ open Subgroup CFSG.Open CFSG.Models CFSG.StandardType
 open CFSG.GGQ2Prime (le_twoLocalPrimeRank U52OrderThreeAutInner)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_sup {Bs L K : Subgroup G}
-    (hL : Bs ≤ normalizer (L : Set G)) (hK : Bs ≤ normalizer (K : Set G)) :
-    Bs ≤ normalizer ((L ⊔ K : Subgroup G) : Set G) :=
-  (le_inf hL hK).trans (inf_normalizer_le_normalizer_sup L K)
 
 omit [Finite G] in
 theorem le_normalizer_finset_sup {Bs : Subgroup G} {𝒦 : Finset (Subgroup G)}
@@ -45,7 +42,7 @@ theorem le_normalizer_finset_sup {Bs : Subgroup G} {𝒦 : Finset (Subgroup G)}
       simp
   | insert K s hKs ih =>
       rw [Finset.sup_insert]
-      exact le_normalizer_sup (h K (Finset.mem_insert_self K s))
+      exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (h K (Finset.mem_insert_self K s))
         (ih (fun K' hK' => h K' (Finset.mem_insert_of_mem hK')))
 
 end CFSG.StandardType.QTwo.U5
@@ -54,53 +51,15 @@ namespace CFSG.StandardType.QTwo.U5
 
 open Subgroup CFSG.Open CFSG.Models
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.GGQ2Prime (U52OrderThreeAutInner exists_noncomm_of_simple center_eq_bot_of_noncomm model_SU
-  u52_finite u52_center u52OrderThreeAutInner)
+open CFSG.GGQ2Prime (U52OrderThreeAutInner exists_noncomm_of_simple model_SU u52_finite u52_center
+  u52OrderThreeAutInner)
 
 section Generic
 
 variable {M : Type} [Group M]
 
-theorem conj_injective_of_center (hZ : center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hc : a ∈ center M := by
-    rw [mem_center_iff]
-    intro y
-    have := congrArg (fun φ : MulAut M => φ y) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc y * a = (a * y * a⁻¹) * a := by rw [this]
-      _ = a * y := by group
-  rwa [hZ, mem_bot] at hc
-
-theorem centralizer_inner_eq_bot (hZ : center M = ⊥) :
-    centralizer ((inner M : Subgroup (MulAut M)) : Set (MulAut M)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro α hα
-  rw [mem_bot]
-  ext g
-  rw [MulAut.one_apply]
-  have hc := mem_centralizer_iff.1 hα (MulAut.conj g) ⟨g, rfl⟩
-  have h1 : ∀ z, α g * z * (α g)⁻¹ = g * z * g⁻¹ := by
-    intro z
-    have := congrArg (fun φ : MulAut M => φ (α.symm z)) hc
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] at this
-    exact this.symm
-  have hcen : g⁻¹ * α g ∈ center M := by
-    rw [mem_center_iff]
-    intro z
-    have := h1 z
-    calc z * (g⁻¹ * α g) = g⁻¹ * (g * z * g⁻¹) * α g := by group
-      _ = g⁻¹ * (α g * z * (α g)⁻¹) * α g := by rw [this]
-      _ = g⁻¹ * α g * z := by group
-  rw [hZ, mem_bot] at hcen
-  calc α g = g * (g⁻¹ * α g) := by group
-    _ = g := by rw [hcen, mul_one]
-
 @[expose] noncomputable def innerEquiv (hZ : center M = ⊥) : M ≃* inner M :=
-  MonoidHom.ofInjective (conj_injective_of_center hZ)
+  MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
 
 theorem exists_pair_of_elemAbelian {E : Subgroup M} (hE : IsElemAbelian 3 E)
     (hc : 9 ≤ Nat.card E) :
@@ -144,7 +103,7 @@ theorem u52MultiplierTrivial :
     U52MultiplierTrivial := by
   intro E _ _ hperf hL
   have hmod := hL.statedClassicalModel_of_ne_zero (by norm_num)
-  have hs := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod
+  have hs := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hmod
   have hQ : CFSG.IsQuasisimple E := ⟨Group.isPerfect_def.mpr hperf, hs,
     exists_noncomm_of_simple Nat.prime_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)⟩
@@ -169,7 +128,7 @@ theorem u52AutRankInput : U52AutRankInput := by
   exact CFSG.StandardType.PRankBounds.not_twoLocalRankFour_of_psu5
     CFSG.StandardType.ggUFiveTwoLocalInnerInput_holds
     CFSG.StandardType.ggUFiveTwoOuterCentInput_holds
-    (centralizer_inner_eq_bot hZ) hmod
+    (GH74.Generic.S45.centralizer_inner_bot hZ) hmod
     ⟨E, P, fun a _ => by rw [hN]; trivial, hE, h81, fun a _ => by rw [hN]; trivial, hP1, hP, hEP⟩
 
 end CFSG.StandardType.QTwo.U5

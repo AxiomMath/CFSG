@@ -31,9 +31,6 @@ private abbrev teConj_f4Datum0 : UniversalRootDatum (Multiplicative (ZMod 2)) wh
   divisible := ∅
   rootGroup := fun _ => ⊥
 
-private theorem teConj_f4_height_le_rootFinset :
-    ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) ≤ 11 := by decide +kernel
-
 private theorem teConj_f4_height_eleven_eq_highest :
     ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) = 11 → v = teConj_f4Highest := by decide +kernel
 
@@ -69,7 +66,7 @@ private theorem teConj_f4_height_le0 :
   have hδ' : IsRoot .F4 δ :=
     (CFSG.LieType.Chevalley.isRoot_iff_mem_roots (τ := .F4)).2 hδ
   have hle : (∑ i, δ i) ≤ 11 :=
-    teConj_f4_height_le_rootFinset δ (mem_rootFinset.2 hδ')
+    f4_height_le_rootFinset δ (mem_rootFinset.2 hδ')
   have hsum : (∑ i : Fin (Tag.rank .F4), teConj_f4Highest i) = 11 := teConj_f4_highest_sum
   omega
 
@@ -121,7 +118,7 @@ private theorem teConj_f4_eq_highest_of_isMaxHeight0
   have h1 : (∑ i, teConj_f4Highest i) ≤ ∑ i, γ i := hmax teConj_f4Highest hθ
   have hγ' : IsRoot .F4 γ :=
     (CFSG.LieType.Chevalley.isRoot_iff_mem_roots (τ := .F4)).2 hγ
-  have h2 : (∑ i, γ i) ≤ 11 := teConj_f4_height_le_rootFinset γ (mem_rootFinset.2 hγ')
+  have h2 : (∑ i, γ i) ≤ 11 := f4_height_le_rootFinset γ (mem_rootFinset.2 hγ')
   have hsum : (∑ i, γ i) = 11 := by
     have := teConj_f4_highest_sum
     omega
@@ -291,5 +288,17 @@ theorem twE6_exists_weyl_of_not_long
     refine ⟨w * u, ?_⟩
     rw [weylAction_mul_apply, hu]
   · exact absurd hi (Set.notMem_empty i)
+
+end CFSG.StandardType.LieKnownR2.Short
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public lemma twE6Alpha_isRoot : IsRoot .F4 twE6Alpha :=
+  mem_rootFinset.1 (show twE6Alpha ∈ rootFinset .F4 by decide +kernel)
 
 end CFSG.StandardType.LieKnownR2.Short

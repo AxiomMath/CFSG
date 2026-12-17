@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.QOneOrder
 public import CFSG.CharacterTheory.BrauerLinearThree.FourGLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,10 +23,6 @@ theorem centralizer_singleton_eq_subgroupOf (x : K) :
     Subgroup.mem_centralizer_singleton_iff]
   exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
 
-theorem card_subgroupOf_of_le {A : Subgroup G} (h : A ≤ K) :
-    Nat.card (A.subgroupOf K) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem card_centralizer_singleton_subgroup (x : K) :
     Nat.card (Subgroup.centralizer ({x} : Set K)) =
       Nat.card (Subgroup.centralizer ({(x : G)} : Set G) ⊓ K : Subgroup G) := by
@@ -35,7 +33,7 @@ theorem card_centralizer_singleton_subgroup_of_le (x : K)
     (h : Subgroup.centralizer ({(x : G)} : Set G) ≤ K) :
     Nat.card (Subgroup.centralizer ({x} : Set K)) =
       Nat.card (Subgroup.centralizer ({(x : G)} : Set G)) := by
-  rw [centralizer_singleton_eq_subgroupOf, card_subgroupOf_of_le h]
+  rw [centralizer_singleton_eq_subgroupOf, toAConfig_aux_card h]
 
 theorem card_centralizer_closure_pair_subgroup (x y : K)
     (h : Subgroup.centralizer ({(x : G)} : Set G) ≤ K) :
@@ -47,12 +45,12 @@ theorem card_centralizer_closure_pair_subgroup (x y : K)
   have heq : Subgroup.centralizer ((Subgroup.closure {x, y} : Subgroup K) : Set K) =
       (Subgroup.centralizer ({(x : G)} : Set G) ⊓
         Subgroup.centralizer ({(y : G)} : Set G)).subgroupOf K := by
-    rw [Subgroup.centralizer_closure, CFSG.Wreathed.BrauerWreathedOrder.centralizer_pair_eq,
+    rw [Subgroup.centralizer_closure, centralizer_pair,
       centralizer_singleton_eq_subgroupOf, centralizer_singleton_eq_subgroupOf]
     ext w
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-  rw [heq, card_subgroupOf_of_le hle, Subgroup.centralizer_closure,
-    CFSG.Wreathed.BrauerWreathedOrder.centralizer_pair_eq]
+  rw [heq, toAConfig_aux_card hle, Subgroup.centralizer_closure,
+    centralizer_pair]
 
 theorem exists_wreath_subgroup [Finite G] (n : ℕ) (S : Sylow 2 G) (S₁ S₂ T : G)
     (hSK : (S : Subgroup G) ≤ K) (hgen : Subgroup.closure {S₁, S₂, T} = (S : Subgroup G))
@@ -74,7 +72,7 @@ theorem exists_wreath_subgroup [Finite G] (n : ℕ) (S : Sylow 2 G) (S₁ S₂ T
     rw [Sylow.coe_subtype, Subgroup.map_subgroupOf_eq_of_le hSK, MonoidHom.map_closure, ← hgen]
     congr 1
     simp only [Set.image_insert_eq, Set.image_singleton, Subgroup.coe_subtype]
-  · rw [Sylow.coe_subtype, card_subgroupOf_of_le hSK, hcard]
+  · rw [Sylow.coe_subtype, toAConfig_aux_card hSK, hcard]
 
 theorem card_centralizer_inf_conj [Finite G] (g a b : G) :
     Nat.card (Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.EscapeTwoCore
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -12,19 +13,6 @@ open CFSG.Open
 section Abstract
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem pCore_quotient_pCore_eq_bot' (p : ℕ) : CFSG.pCore p (X ⧸ CFSG.pCore p X) = ⊥ := by
-  let Q := CFSG.pCore p X
-  let K := (CFSG.pCore p (X ⧸ Q)).comap (QuotientGroup.mk' Q)
-  have hKn : K.Normal := CFSG.pCore_normal.comap _
-  have hKp : IsPGroup p K := IsPGroup.comap_of_ker_isPGroup CFSG.pCore_isPGroup _
-    (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup)
-  have hKQ : K ≤ Q := le_sSup ⟨hKn, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective Q x
-  exact (QuotientGroup.eq_one_iff y).mpr (hKQ hx)
 
 omit [Finite X] in
 theorem le_pCore_of_isPGroup_of_le_commutative_normal {p : ℕ} {W T : Subgroup X} (hWn : W.Normal)
@@ -72,23 +60,6 @@ theorem fitting_le_pPrimeCore_two (hX : CFSG.pCore 2 X = ⊥) :
   rw [this, orderOf_one] at hx
   exact absurd hx (by norm_num)
 
-theorem commutator_eq_bot_of_le_normalizer {L T : Subgroup X} (hL : IsComponentOf L ⊤)
-    (hT : IsPGroup 2 T) (hLT : L ≤ Subgroup.normalizer (T : Set X)) : ⁅L, T⁆ = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let Z := L ⊔ T
-  have hLZ : L ≤ Z := le_sup_left
-  have hTZ : T ≤ Z := le_sup_right
-  have hZN : Z ≤ Subgroup.normalizer (T : Set X) := sup_le hLT Subgroup.le_normalizer
-  have hcomp := ComponentClassification.LocalComponents.of_overgroup hL hLZ
-  have hTn : (T.subgroupOf Z).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hTZ).mpr hZN
-  have hTp : IsPGroup 2 (T.subgroupOf Z) := hT.comap_subtype
-  have : Group.IsNilpotent (T.subgroupOf Z) := hTp.isNilpotent
-  have hc := ComponentClassification.LocalComponents.commutes_with_solvable_subnormal _ _ hcomp
-    (ComponentClassification.Components.chain_of_mathlib_subnormal hTn.isSubnormal)
-  have hmap := congrArg (Subgroup.map Z.subtype) hc
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLZ,
-    Subgroup.map_subgroupOf_eq_of_le hTZ, Subgroup.map_bot] at hmap
-
 theorem eq_bot_of_normalized_by_components (hX : CFSG.pCore 2 X = ⊥) {T : Subgroup X}
     (hT : IsPGroup 2 T)
     (hL : ∀ L : Subgroup X, IsComponentOf L ⊤ → L ≤ Subgroup.normalizer (T : Set X))
@@ -97,7 +68,7 @@ theorem eq_bot_of_normalized_by_components (hX : CFSG.pCore 2 X = ⊥) {T : Subg
   have hFs : Fs ≤ Subgroup.centralizer (T : Set X) := by
     refine sup_le ((fitting_le_pPrimeCore_two hX).trans hO) (sSup_le fun L hLc => ?_)
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-      (commutator_eq_bot_of_le_normalizer hLc hT (hL L hLc))
+      (LocalAnalysis.GLTheoremB.commutator_eq_bot_of_normalizes hLc hT (hL L hLc))
   have hTC : T ≤ Subgroup.centralizer (Fs : Set X) := Subgroup.le_centralizer_iff.mp hFs
   have hTF : T ≤ Fs := hTC.trans (ComponentClassification.GeneralizedFitting.centralizer_le X)
   have : Fs.Normal := ComponentClassification.GeneralizedFitting.normal X
@@ -121,7 +92,7 @@ theorem exists_component_not_le_normalizer_or_not_le_centralizer {S : Subgroup X
   by_contra hcon
   rw [not_or, not_not] at hcon
   obtain ⟨hL, hO⟩ := hcon
-  have hbot := eq_bot_of_normalized_by_components (pCore_quotient_pCore_eq_bot' 2)
+  have hbot := eq_bot_of_normalized_by_components (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     (hS.map _) (fun L hLc => by_contra fun hn => hL ⟨L, hLc, hn⟩) hO
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
   exact hSQ hbot

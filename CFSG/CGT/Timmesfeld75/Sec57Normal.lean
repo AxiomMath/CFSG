@@ -21,7 +21,7 @@ theorem Sec57Cfg.normIn_ne_bot_mid (c : Sec57Cfg T T₁ g) (hx₁ : T₁ = conjS
   have hu : IsUIdx T T₁ x₁ :=
     ⟨by rw [← hx₁]; exact hP.ne, by rw [← hx₁, hS₁.card_normIn_swap]⟩
   have hcomm := c.hcomm x₁ hu
-  have hA₁ne : conjSubgroup x₁ (secA T T₁) ≠ ⊥ := fun h => c.hA (conjSubgroup_eq_bot_iff.1 h)
+  have hA₁ne : conjSubgroup x₁ (secA T T₁) ≠ ⊥ := fun h => c.hA (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
   obtain ⟨⟨a, ha⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA₁ne
   obtain ⟨⟨b, hb⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 c.conj_secA_ne_bot
   have ha1' : a ≠ 1 := fun h => ha1 (Subtype.ext h)

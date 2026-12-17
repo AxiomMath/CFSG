@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113TCent
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Y
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_MinT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem exists_goodE_norm2 {B M : Subgroup Q} {c : Q} (Tr : Triple3 B M c)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnorm : ∀ (L S : Subgroup Q) (f : Q), S ≤ L → (∀ l ∈ L, f * l = l * f) →
       f ∈ Subgroup.normalizer (S : Set Q) :=
-    fun _ _ _ hSL hf => t113_mem_normalizer_of_commute fun j hj => hf j (hSL hj)
+    fun _ _ _ hSL hf => mem_normalizer_of_commutes fun j hj => hf j (hSL hj)
   have hB0M : ∀ b ∈ t113B0 B M, ∀ l ∈ M, b * l = l * b := fun b hb l hl =>
     (Tr.B0_comm_K hb l (Tr.L_le_K hl)).symm
   rcases hmode with ⟨y, hy, ho, hnc, T₁, hT₁M, hT₁ne, hT₁2, hyT₁⟩ | ⟨⟨y, hy, ho, hnc⟩, hSU⟩
@@ -130,7 +132,7 @@ theorem exists_goodE_norm2 {B M : Subgroup Q} {c : Q} (Tr : Triple3 B M c)
               exact h2
             exact mul_inv_eq_iff_eq_mul.1 h3
           have hHN : t113H B M ≤ Subgroup.normalizer (T' : Set (MulAut ↥M)) := by
-            apply mt113_le_normalizer
+            apply le_normalizer_of_forall_conj
             rintro _ ⟨a', rfl⟩ x hx
             obtain ⟨n, hn, rfl⟩ := hx
             have hn' : (n : Q) ∈ T := hn

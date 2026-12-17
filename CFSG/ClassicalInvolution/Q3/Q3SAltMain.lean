@@ -118,7 +118,7 @@ theorem not_nine_dvd_card_centralizer_zStd (h8 : 8 ≤ n) (h10 : n ≤ 10) :
   interval_cases n <;> simp at this
 
 theorem exists_conj_zStd (h : 8 ≤ n) {z : alternatingGroup (Fin n)} (hz : orderOf z = 2)
-    (hs : ((z : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 8) :
+    (hs : ((z : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 8) :
     ∃ c : Perm (Fin n), c * (z : Perm (Fin n)) * c⁻¹ = ((zStd n h : alternatingGroup (Fin n)) :
       Perm (Fin n)) := by
   have hZ : orderOf ((z : alternatingGroup (Fin n)) : Perm (Fin n)) = 2 := by
@@ -133,7 +133,7 @@ theorem exists_conj_zStd (h : 8 ≤ n) {z : alternatingGroup (Fin n)} (hz : orde
 
 theorem noWeakClassical3At_alternating_of_support {z : alternatingGroup (Fin n)} (h8 : 8 ≤ n)
     (h10 : n ≤ 10) (hz : orderOf z = 2)
-    (hs : ((z : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 8) :
+    (hs : ((z : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 8) :
     NoWeakClassical3At z := by
   obtain ⟨c, hc⟩ := exists_conj_zStd h8 hz hs
   have hez : MulAut.conjNormal (H := alternatingGroup (Fin n)) c z = zStd n h8 :=
@@ -147,15 +147,15 @@ theorem noWeakClassical3At_alternating_of_support {z : alternatingGroup (Fin n)}
 theorem IsClassicalMember3.card_support_eq_eight (hn : n ≤ 11)
     {z : alternatingGroup (Fin n)} {L : Subgroup (alternatingGroup (Fin n))}
     (hL : IsClassicalMember3 L z) :
-    ((z : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 8 := by
+    ((z : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 8 := by
   have hZ : orderOf ((z : alternatingGroup (Fin n)) : Perm (Fin n)) = 2 := by
     rw [Subgroup.orderOf_coe]; exact hL.orderOf_eq_two
   have hsign : Perm.sign ((z : alternatingGroup (Fin n)) : Perm (Fin n)) = 1 :=
     Perm.mem_alternatingGroup.mp z.2
   obtain ⟨m, -, hc⟩ := even_of_sign_eq_one hZ hsign
   have h8 := hL.eight_le_card_support
-  have hle : ((z : alternatingGroup (Fin n)) : Perm (Fin n)).support.card ≤ n := by
-    simpa using Finset.card_le_univ ((z : alternatingGroup (Fin n)) : Perm (Fin n)).support
+  have hle : ((z : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card ≤ n := by
+    simpa using Finset.card_le_univ ((z : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset
   omega
 
 theorem noWeakClassical3_alternating_of_le_ten (h8 : 8 ≤ n) (h10 : n ≤ 10) :

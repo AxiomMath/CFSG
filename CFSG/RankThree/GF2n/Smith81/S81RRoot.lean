@@ -7,6 +7,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec1110Core
 public import CFSG.RankThree.GF2n.Smith81.S81LFusion
 public import CFSG.RankThree.GF2n.Smith81.S81LModel
 public import CFSG.RankThree.GF2n.Smith81.TiRecognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,9 +26,6 @@ variable {G : Type} [Group G] {M Q Z X : Subgroup G} {x : G} {K : Type} [Field K
 section CaseII
 variable [Finite G] [CharP K 2]
 
-private theorem x_mul_Z_comm' (hs : Sit M Q Z X x) {z : G} (hz : z ∈ Z) : x * z = z * x :=
-  mul_inv_eq_iff_eq_mul.mp (hs.x_cent (smith_1_12 hs) z hz)
-
 omit [CharP K 2] in
 theorem caseII_of_nf (hD : GlobalModelData M Q Z γ M₀) (hs : Sit M Q Z X x) (Tx : XAct M₀ x)
     (hP1 : Cs Tx ≤ Submodule.span K {e | e ∈ Cs Tx ∧ RootPt M₀ e})
@@ -37,7 +36,7 @@ theorem caseII_of_nf (hD : GlobalModelData M Q Z γ M₀) (hs : Sit M Q Z X x) (
     obtain ⟨q, hq, hqw⟩ := hI w hw
     apply hNF w hw hw1
     refine isConj_iff.mpr ⟨q, ?_⟩
-    have hxw : x * w = w * x := x_mul_Z_comm' hs hw
+    have hxw : x * w = w * x := E3LCond.x_mul_Z_comm hs hw
     calc q * x * q⁻¹ = ⁅q, x⁆ * x := by rw [commutatorElement_def]; group
       _ = w * x := by rw [hqw]
       _ = x * w := hxw.symm
@@ -96,7 +95,7 @@ theorem phi_eq_of_mul_mem_Q {B : Subgroup G} {ψ : M₀.E ≃ₗ[K] Cube K}
     have := Q.inv_mem hsx
     simpa [mul_inv_rev] using this
   have hxL : x ∈ Lgen M (LB M Q B) := by
-    have h1 : x * (s : G)⁻¹ ∈ Lgen M (LB M Q B) := Q_le_Lgen M Q B hxs
+    have h1 : x * (s : G)⁻¹ ∈ Lgen M (LB M Q B) := q_le_lgen M Q B hxs
     have h2 := (Lgen M (LB M Q B)).mul_mem h1 s.2
     simpa using h2
   refine ⟨hxL, ?_⟩
@@ -150,12 +149,12 @@ theorem smith212E3LRoot_of_inputs (hFE1 : Smith24E3LUniformStatement)
     rw [Submodule.map_span] at h2
     have h3 : e ∈ Submodule.span K ((ψ'.symm : Cube K →ₗ[K] M₀.E) ''
         {ξ | ξ ∈ LinearMap.ker (rho K (tInv1 K) - 1) ∧ IsPure K ξ}) := by
-      simpa only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using h2
+      simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using h2
     refine Submodule.span_mono ?_ h3
     rintro _ ⟨ξ, ⟨hξC, hξP⟩, rfl⟩
     refine ⟨?_, rootPt_of_pure d' H hξP⟩
     rw [hCs]
-    simpa only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] using hξC
+    simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] using hξC
   have hII : CaseII Q Z x :=
     caseII_of_nf hD hs Tx hP1 (fun w hw hw1 => hNFx x (IsConj.refl x) hxM hxQ w hw hw1)
   obtain ⟨⟨d₁, hd₁⟩, hd₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
@@ -199,7 +198,7 @@ theorem smith212E3LRoot_of_inputs (hFE1 : Smith24E3LUniformStatement)
     refine ⟨M₀.π dd, mem_piSub.mpr ⟨dd, hddD, rfl⟩, ?_⟩
     have hev := d'.equivariant u d₀ (Subgroup.mem_inf.mp hd₀).1
     rw [hu] at hev
-    simp only [f, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe]
+    simp only [f, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap]
     rw [hddπ, hev]
     rfl
   have key := irred_range_tInv1 _ hS' hSR' hstab
@@ -225,7 +224,7 @@ theorem smith212E3LRoot_of_inputs (hFE1 : Smith24E3LUniformStatement)
   · refine sup_le ?_ le_sup_right
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    rcases eq_one_or_eq_of_mem_zpowers hs.x_sq hb with rfl | rfl
+    rcases mem_zpowers_involution hs.x_sq hb with rfl | rfl
     · simp only [commutatorElement_def, inv_one, mul_one, mul_inv_cancel]
       exact Subgroup.one_mem _
     · have hcQ : ⁅a, b⁆ ∈ Q := comm_mem_Q H hs.memM ha

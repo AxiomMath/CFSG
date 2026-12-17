@@ -18,7 +18,7 @@ theorem d4Mat_pow_twelve : ∀ e ∈ d4WeylTab, (d4Mat e) ^ 12 = 1 := by
 theorem smul_eq_d4Mat_mulVec (w : WeylGroup Tag.D4) {e : ℕ}
     (he : ∀ i, w • (Pi.single i 1 : Fin Tag.D4.rank → ℤ) = d4RootVec (d4Dig i (d4TupCode e)))
     (v : Fin Tag.D4.rank → ℤ) : w • v = d4Mat e *ᵥ v := by
-  rw [CFSG.RankThree.Chevalley.smul_eq_sum_smul_single]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   funext k
   simp only [Finset.sum_apply, Pi.smul_apply, he, smul_eq_mul, d4Mat, Matrix.mulVec,
     dotProduct, Matrix.of_apply]

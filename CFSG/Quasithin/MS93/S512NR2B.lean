@@ -24,18 +24,18 @@ include hc
 
 theorem nclStab_le_stab_δ :
     S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ μ₁) ≤ stab _ δ :=
-  hc.nclStab_le_qv.trans (qv_le_stab_of_dist_le_two _ h.hyp20 (isMVtx_baseA _) hc.dist_δ.le)
+  hc.nclStab_le_qv.trans (qv_le_stab_of_dist_le_two _ h.hyp20 (PU.isMVtx_baseA _) hc.dist_δ.le)
 
 theorem nclStab_le_stab_μ₁ :
     S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ μ₁) ≤ stab _ μ₁ :=
-  hc.nclStab_le_qv.trans (qv_le_stab_of_dist_le_two _ h.hyp20 (isMVtx_baseA _) hc.dist_μ₁.le)
+  hc.nclStab_le_qv.trans (qv_le_stab_of_dist_le_two _ h.hyp20 (PU.isMVtx_baseA _) hc.dist_μ₁.le)
 
 theorem zh_le_centralizer {γ ρ : Vtx (puAmalgam h.le)}
     (hγ : (puAmalgam h.le).treeGraph.Adj (baseA _) γ) (hρ : IsMVtx _ ρ)
     (hdρ : (puAmalgam h.le).treeGraph.dist (baseA _) ρ = 2) :
     ZH _ γ ≤ Subgroup.centralizer (ZM _ ρ : Set (puAmalgam h.le).Universal) :=
   (zh_le_zm _ hγ).trans
-    ((zm_le_qv_of_dist_lt _ (isMVtx_baseA _) (by rw [hdρ, hc.b4]; norm_num)).trans
+    ((zm_le_qv_of_dist_lt _ (PU.isMVtx_baseA _) (by rw [hdρ, hc.b4]; norm_num)).trans
       (Subgroup.le_centralizer_iff.1 (zm_le_centralizer_qv _ h.hyp20 hρ)))
 
 theorem critR_le_centralizer_β (hd : S5.IsSp4Data M T L k F a) :
@@ -44,7 +44,7 @@ theorem critR_le_centralizer_β (hd : S5.IsSp4Data M T L k F a) :
   critR_le_centralizer h hd hc.isMVtx_δ hc.adj.symm (le_nclStab _ _ _) hc.nclStab_le_stab_δ
     hc.isPGroup_nclStab (fun hle => hc.crit₁.2.2 ((le_nclStab _ _ _).trans hle))
     (hc.relIndex_centralizer_le hc.isMVtx_δ hc.dist_δ hc.nclStab_eq hc.relIndex_bSub_δ)
-    (qv_le_stab_of_adj _ hc.adj) (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _))
+    (qv_le_stab_of_adj _ hc.adj) (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _))
     ((qv_le_stab_of_adj _ (adj_baseA_baseB (puAmalgam h.le)).symm).trans
       (S310.stab_le_normalizer_nclStab _ _ _))
     (hc.zh_le_centralizer (adj_baseA_baseB _) hc.isMVtx_μ₁ hc.dist_μ₁)
@@ -63,8 +63,8 @@ theorem critR_le_centralizer_smul (hd : S5.IsSp4Data M T L k F a)
     rw [← hyα, adj_smul]
     exact adj_baseA_baseB _
   have hγ : ¬ IsMVtx _ (y⁻¹ • baseB (puAmalgam h.le)) := by
-    rw [isMVtx_smul]
-    exact not_isMVtx_baseB _
+    rw [PU.isMVtx_smul]
+    exact PU.not_isMVtx_baseB _
   rw [Subgroup.commutator_comm]
   exact critR_le_centralizer h hd hc.isMVtx_μ₁ hadjμ hc.zm_δ_le hc.nclStab_le_stab_μ₁
     hc.isPGroup_nclStab (fun hle => hc.crit₁'.2.2 (hc.zm_δ_le.trans hle))
@@ -96,7 +96,7 @@ theorem critR_le_xm (hd : S5.IsSp4Data M T L k F a) :
   intro r hr
   have hrQ : r ∈ Qv _ (baseA (puAmalgam h.le)) := hc.zm_δ_le_qv (hc.critR_le_zm_δ hr)
   have hQβ : Qv _ (baseA (puAmalgam h.le)) ≤ Qv _ (baseB (puAmalgam h.le)) :=
-    qv_le_qv _ h.hyp20 (isMVtx_baseA _) (adj_baseA_baseB _)
+    qv_le_qv _ h.hyp20 (PU.isMVtx_baseA _) (adj_baseA_baseB _)
   have hrC : r ∈ Subgroup.centralizer (Qv _ (baseA (puAmalgam h.le)) :
       Set (puAmalgam h.le).Universal) :=
     Subgroup.centralizer_le hQβ (hc.critR_le_centralizer_β hd hr)

@@ -10,6 +10,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuSetting
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitU
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUGen
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -54,9 +55,9 @@ theorem exists_data_thompson_at (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z 
   have hwK : w ∈ K ⊓ W := ⟨by rw [← hρaK]; exact ρa.hRK.1 hw.1, hw.2⟩
   have hvK : v ∈ K' ⊓ W := ⟨by rw [← hρbK]; exact ρb.hRK.1 hv.1, hv.2⟩
   have hwcJ : wc ∈ J ⊓ W := ⟨by rw [← hρcK]; exact ρc.hRK.1 hwc.1, hwc.2⟩
-  have hw2 : w * w = z := sq_eq_involution_of_orderOf_four hz hwK.1 hw4
-  have hv2 : v * v = z := sq_eq_involution_of_orderOf_four hzK' hvK.1 hv4
-  have hwc2 : wc * wc = t := sq_eq_involution_of_orderOf_four ht hwcJ.1 hwc4
+  have hw2 : w * w = z := U4.mul_self_eq_of_orderOf_four hz hwK.1 hw4
+  have hv2 : v * v = z := U4.mul_self_eq_of_orderOf_four hzK' hvK.1 hv4
+  have hwc2 : wc * wc = t := U4.mul_self_eq_of_orderOf_four ht hwcJ.1 hwc4
   have hzW : z ∈ W := hw2 ▸ W.mul_mem hwK.2 hwK.2
   have htW : t ∈ W := hwc2 ▸ W.mul_mem hwcJ.2 hwcJ.2
   have hwvW : w * v ∈ W := W.mul_mem hwK.2 hvK.2
@@ -69,12 +70,12 @@ theorem exists_data_thompson_at (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z 
   have hu1 : w * v ≠ 1 := by
     intro h
     have hwi : w = v⁻¹ := eq_inv_of_mul_eq_one_left h
-    exact Hat2A7S.T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hw4 hwK.1
+    exact A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hw4 hwK.1
       (by rw [hwi]; exact K'.inv_mem hvK.1)
   have huz : w * v ≠ z := by
     intro h
     have hwi : w = z * v⁻¹ := by rw [← h]; group
-    exact Hat2A7S.T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hw4 hwK.1
+    exact A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hw4 hwK.1
       (by rw [hwi]; exact K'.mul_mem hzK'.mem (K'.inv_mem hvK.1))
   have htu : t * (w * v) = (w * v) * t := hcW _ htW _ hwvW
   refine ⟨w * v, W, ⟨?_, hW, hzW, htW⟩, ?_⟩

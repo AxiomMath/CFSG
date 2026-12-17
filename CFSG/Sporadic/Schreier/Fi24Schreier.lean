@@ -27,18 +27,6 @@ theorem card_mulAut_fi24prime :
     Nat.card (MulAut Fi24prime) = 2 * Nat.card Fi24prime := by
   rw [Nat.card_congr autEquivR.toEquiv, Sporadic.Fi24.card_R, Sporadic.Fi24.card_Fi24prime]
 
-theorem center_fi24prime : Subgroup.center Fi24prime = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hJ : Sporadic.Fi24.fi24EquivJ z ∈ Subgroup.center Sporadic.Fi24.J := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    have := congrArg Sporadic.Fi24.fi24EquivJ (hz (Sporadic.Fi24.fi24EquivJ.symm g))
-    simpa using this
-  rw [Sporadic.Fi24.center_J, Subgroup.mem_bot] at hJ
-  exact Sporadic.Fi24.fi24EquivJ.injective (hJ.trans (map_one _).symm)
-
 theorem card_inner_of_center_eq_bot (G : Type) [Group G] (h : Subgroup.center G = ⊥) :
     Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner G) = Nat.card G := by
   have hinj : Function.Injective (MulAut.conj : G →* MulAut G) := by

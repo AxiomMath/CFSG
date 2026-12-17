@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ26b
 public import CFSG.RankThree.Asc83Table.GL23
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,7 +37,7 @@ theorem card_CHB : Nat.card M.CHB = 48 := by
   have hCH : M.CHB ≤ ruH M.T := inf_le_left
   let f : M.CHB.subgroupOf (ruH M.T) →* SigmaL2F4 := M.φ.comp (M.CHB.subgroupOf (ruH M.T)).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hCH] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hCH] at h
   have hker : Nat.card f.ker = 8 := by
     have hc : Nat.card ↥(ruQ M.T ⊓ Subgroup.centralizer (M.B : Set G)) = 8 := by
       rw [M.centralizer_Q_eq, M.card_centralizer_S_B]
@@ -112,7 +114,7 @@ theorem jel_spec : M.jel ∈ ruH M.T ∧ M.jel ∉ M.K ∧ M.jel ^ 2 = 1 ∧
     (M.bel : G) * M.jel = M.jel * M.bel ∧ IsConj M.z M.jel :=
   M.exists_inv_centralizer_B.choose_spec
 
-theorem jel_inv : M.jel⁻¹ = M.jel := inv_eq_self_of_sq M.jel_spec.2.2.1
+theorem jel_inv : M.jel⁻¹ = M.jel := inv_self_of_sq M.jel_spec.2.2.1
 
 theorem jel_conj_HB {x : G} (hx : x ∈ M.HB) : M.jel * x * M.jel⁻¹ ∈ M.HB := by
   obtain ⟨hjH, -, -, hjb, -⟩ := M.jel_spec
@@ -406,7 +408,7 @@ theorem lemma_J25 :
     exact Subtype.ext (orderOf_eq_one_iff.mp h1)
   have hcard : Nat.card (↥M.CHB ⧸ M.B.subgroupOf M.CHB) = 16 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (M.B.subgroupOf M.CHB)
-    rw [M.card_CHB, card_subgroupOf_of_le M.B_le_CHB, M.card_B] at h
+    rw [M.card_CHB, GH74.GLS.TwoThin.card_subgroupOf_eq M.B_le_CHB, M.card_B] at h
     omega
   have hbij : Function.Bijective f :=
     hinj.bijective_of_nat_card_le (by rw [hcard, M.card_TB])

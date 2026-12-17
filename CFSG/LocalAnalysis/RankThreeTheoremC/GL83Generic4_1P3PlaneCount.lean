@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Lem42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,8 +20,8 @@ theorem isLargeObstruction_inv {p : ℕ} {M : Subgroup G} {y : G} (h : IsLargeOb
     IsLargeObstruction p M y⁻¹ := by
   obtain ⟨hyM, hy1, hyp, hrk, hCM⟩ := h
   refine ⟨M.inv_mem hyM, inv_ne_one.mpr hy1, by rw [inv_pow, hyp, inv_one], ?_, ?_⟩
-  · rwa [l28lem42_centralizer_inv]
-  · rwa [l28lem42_centralizer_inv]
+  · rwa [centralizer_inv_eq]
+  · rwa [centralizer_inv_eq]
 
 omit [Finite G] in
 theorem zpow_two_eq_inv_of_pow_three {x : G} (hx3 : x ^ 3 = 1) : x ^ (2 : ℤ) = x⁻¹ := by
@@ -34,8 +36,8 @@ theorem eq_or_eq_inv_of_mem_zpowers {x : G} (hx3 : x ^ 3 = 1) {a b : G} (ha : a 
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
   have hx2 := zpow_two_eq_inv_of_pow_three hx3
-  rw [l28lem42_zpow_emod hx3 i] at ha1 ⊢
-  rw [l28lem42_zpow_emod hx3 j] at hb1 ⊢
+  rw [zpow_emod_three hx3 i] at ha1 ⊢
+  rw [zpow_emod_three hx3 j] at hb1 ⊢
   rcases (by omega : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2) with hi | hi | hi <;>
   rcases (by omega : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2) with hj | hj | hj <;>
   simp only [hi, hj, zpow_zero, zpow_one, hx2, ne_eq, not_true_eq_false] at ha1 hb1 ⊢ <;>
@@ -60,7 +62,7 @@ theorem false_of_plane_lines (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
     obtain ⟨b, hb⟩ := hT₀2.exists_card_eq
     rw [hb]
     exact Nat.Coprime.pow_right _ (by norm_num)
-  have hcommD : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb => l28lem42_comm hDel ha hb
+  have hcommD : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb => RankThreeUC.S15.tiPair_comm hDel ha hb
   have hgood : ∀ y ∈ D, y ≠ 1 →
       T₀ ⊓ centralizer ({y} : Set G) ≤ centralizer ({z} : Set G) := by
     intro y hyD hy1
@@ -173,8 +175,8 @@ theorem not_largeObstruction_of_transitive_plane (hS : Setting G) (hU0 : FullCor
       norm_num
     have hD'el : IsElemAbelian 3 (zpowers k ⊔ zpowers x) :=
       CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3
-        (CFSG.AGLEmbedding.isElemAbelian_zpowers hk3)
-        (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) (fun e he => by
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hk3)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) (fun e he => by
           rw [mem_centralizer_iff]
           intro a ha
           obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp ha
@@ -182,7 +184,7 @@ theorem not_largeObstruction_of_transitive_plane (hS : Setting G) (hU0 : FullCor
     refine false_of_plane_lines hS hU0 hD1 K1 K2 K3 K4 hno hKM hKA hL hA1 hA3 hE1 hE3 hp hM
       (sup_le (zpowers_le.mpr (hK₀M hk)) (zpowers_le.mpr hxM)) hD'el hD'c
       (z := k) (Subgroup.mem_sup_left (mem_zpowers k)) hk1 fun w hw hwk => ?_
-    obtain ⟨t, ht, c, hc, rfl⟩ := u3l42_decomp (T := zpowers k) (Z := zpowers x)
+    obtain ⟨t, ht, c, hc, rfl⟩ := u3l42_decomp (B := zpowers k) (C := zpowers x)
       (fun t ht c hc => hKz t (zpowers_le.mpr hk ht) c hc) hw
     have hc1 : c ≠ 1 := by
       rintro rfl
@@ -203,7 +205,7 @@ theorem mem_elem27_of_pow_three {Q E : Subgroup G} (hQc : ∀ a ∈ Q, ∀ b ∈
     rw [zpowers_eq_closure, centralizer_closure]
     exact mem_centralizer_singleton_iff.mpr (hcomm e he)
   have hel := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hEel
-    (CFSG.AGLEmbedding.isElemAbelian_zpowers hy3) hcent
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcent
   have hle : E ⊔ zpowers y ≤ Q := sup_le hEQ (zpowers_le.mpr hyQ)
   have h4 := le_pRank_of_elemAbelian_card (p := 3) hle hel (k := 4)
     (by rw [hcard, hEcard]; norm_num)
@@ -232,13 +234,13 @@ theorem lemma42_of_transitive_plane (hS : Setting G) (hU0 : FullCoreLocal G) (hD
     exact ((Commute.zpow_right (show Commute k x from hcomm k hk) j).eq).symm
   have hEel : IsElemAbelian 3 (K₀ ⊔ zpowers x) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hK₀el
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) hcentx
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hcentx
   have hEcard : Nat.card ↥(K₀ ⊔ zpowers x) = 3 ^ 3 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three K₀ hx3 hxK₀ hcomm, hK₀c]
     norm_num
   have hEM : K₀ ⊔ zpowers x ≤ M := sup_le hK₀M (zpowers_le.mpr hxM)
   have hEC : K₀ ⊔ zpowers x ≤ centralizer ({u} : Set G) := fun e he =>
-    mem_centralizer_singleton_iff.mpr (l28lem42_comm hEel he huE)
+    mem_centralizer_singleton_iff.mpr (RankThreeUC.S15.tiPair_comm hEel he huE)
   have hu1 : u ≠ 1 := fun h => hux (h ▸ one_mem _)
   have hLO : IsLargeObstruction 3 M u :=
     ⟨hEM huE, hu1, hEel.2 u huE, le_pRank_of_elemAbelian_card hEC hEel hEcard, hCu⟩

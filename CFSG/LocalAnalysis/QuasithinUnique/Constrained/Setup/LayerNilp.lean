@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpF
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -139,7 +141,7 @@ theorem nilpotent_offender_natural_S3_factors {G Fn A : Subgroup (V ≃ₗ[k] V)
     { N_le := le_sup_left
       N_normal := (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le (Subgroup.le_normalizer) hCA)
-      N_abelian := fun x y => Subtype.ext (cyclic_comm hCcyc x x.2 y y.2)
+      N_abelian := fun x y => Subtype.ext (commute_of_isCyclic hCcyc x x.2 y y.2)
       N_odd := Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le hCF)
       A_le := le_sup_right
       A_elem := hAel
@@ -158,7 +160,7 @@ theorem nilpotent_offender_natural_S3_factors {G Fn A : Subgroup (V ≃ₗ[k] V)
   have hLG : ⁅C, A⁆ ≤ G := hLF.trans hFG
   have hI2 : Module.finrank k ↥(commGL ⁅C, A⁆ ⊤) = 2 := hT.finrank_I
   have hLsub : (⁅C, A⁆.subgroupOf G).IsSubnormal :=
-    isSubnormal_trans (B := ⁅C, A⁆) (L := Fn) (K := G) hLF hFG (hsub _ hLF) hFn.isSubnormal
+    fj_isSubnormal_subgroupOf_trans (E := ⁅C, A⁆) (Y := Fn) (X := G) hLF hFG (hsub _ hLF) hFn.isSubnormal
   obtain ⟨D, hLD, hDconj, hDset, hDL, hDeq⟩ :=
     exists_abelian_closure hLG hAG hk hL3 hI2 hLperf hLsub hAel hAne hoff hstrict
   have hDF : D ≤ Fn := by

@@ -144,13 +144,6 @@ theorem lup10d_fr_fix_span {b0 : Fin 4} (hb0 : b0 ≠ 1) {v w : lup10fa_Vec}
 theorem lup10d_fr_tau_four : lup10ab_tau (4 : Fin 5) = 0 := by
   decide +kernel
 
-theorem lup10d_fr_tau_ne_zero : ∀ j : Fin 4, lup10ab_tau j.castSucc ≠ 0 := by
-  decide +kernel
-
-theorem lup10d_fr_tau_inj :
-    ∀ i j : Fin 4, i ≠ j → lup10ab_tau i.castSucc ≠ lup10ab_tau j.castSucc := by
-  decide +kernel
-
 @[expose] noncomputable def lup10d_fr_zb {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H)
     (κ : M.V ≃ₗ[ZMod 3] (Fin 5 → ZMod 3)) (z : lup10fa_Vec) : ↥Bs :=
@@ -167,18 +160,6 @@ theorem lup10d_fr_model_mul {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     M.model (Additive.ofMul (b₁ * b₂)) =
       M.model (Additive.ofMul b₁) + M.model (Additive.ofMul b₂) := by
   rw [ofMul_mul, map_add]
-
-theorem lup10d_fr_model_pow {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
-    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (b : ↥Bs) (n : ℕ) :
-    M.model (Additive.ofMul (b ^ n)) = n • M.model (Additive.ofMul b) := by
-  rw [ofMul_pow, map_nsmul]
-
-theorem lup10d_fr_smul_model {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
-    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (b : ↥Bs) (t : ZMod 3) :
-    t • M.model (Additive.ofMul b) = M.model (Additive.ofMul (b ^ t.val)) := by
-  rw [show t • M.model (Additive.ofMul b) =
-      (t.val : ZMod 3) • M.model (Additive.ofMul b) from by rw [ZMod.natCast_zmod_val],
-    Nat.cast_smul_eq_nsmul, lup10d_fr_model_pow]
 
 theorem lup10d_fr_simple_mem {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (hLH : L ≤ H) (k : M.ι) :
@@ -200,10 +181,10 @@ theorem lup10d_fr_yV_fixed {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
   intro j hj
   have hk1 : e (lup10ab_tau j.castSucc) ≠ M.a := by
     intro h
-    exact lup10d_fr_tau_ne_zero j (e.injective (h.trans he0))
+    exact lup10aj_tau_ne_zero j (e.injective (h.trans he0))
   have hk2 : e (lup10ab_tau j.castSucc) ≠ M.b := by
     intro h
-    exact lup10d_fr_tau_inj j b0 hj (e.injective (h.trans hb0.symm))
+    exact lup10aj_tau_inj j b0 hj (e.injective (h.trans hb0.symm))
   have h := hκs j.castSucc M.yV
   rw [show M.yV = M.model (Additive.ofMul ⟨y, M.hy⟩) from rfl, ggLin_apply_ofMul,
     M.y_fixed_J _ hk1 hk2] at h
@@ -231,7 +212,7 @@ theorem lup10d_fr_yV_not_mem_span {G : Type} [Group G] [Finite G]
         M.model (Additive.ofMul ((⟨x, M.hx⟩ : ↥Bs) ^ (t * ν⁻¹).val)) := by
       rw [show M.model (Additive.ofMul ⟨y, M.hy⟩) = M.yV from rfl, hky',
         show M.xV = M.model (Additive.ofMul ⟨x, M.hx⟩) from rfl,
-        lup10d_fr_smul_model M ⟨x, M.hx⟩ (t * ν⁻¹)]
+        lup10aj_smul_model M ⟨x, M.hx⟩ (t * ν⁻¹)]
     have h2 : (⟨y, M.hy⟩ : ↥Bs) = ⟨x, M.hx⟩ ^ (t * ν⁻¹).val :=
       Additive.ofMul.injective (M.model.injective h1)
     exact congrArg Subtype.val h2
@@ -287,8 +268,8 @@ theorem lup10d_fr_zB_mem_D {G : Type} [Group G] [Finite G]
           M.model (Additive.ofMul ((⟨y, M.hy⟩ : ↥Bs) ^ c.val)) := by
           rw [show M.xV = M.model (Additive.ofMul ⟨x, M.hx⟩) from rfl,
             show M.yV = M.model (Additive.ofMul ⟨y, M.hy⟩) from rfl,
-            lup10d_fr_smul_model M ⟨x, M.hx⟩ (a * ν⁻¹),
-            lup10d_fr_smul_model M ⟨y, M.hy⟩ c]
+            lup10aj_smul_model M ⟨x, M.hx⟩ (a * ν⁻¹),
+            lup10aj_smul_model M ⟨y, M.hy⟩ c]
       _ = M.model (Additive.ofMul ((⟨x, M.hx⟩ : ↥Bs) ^ (a * ν⁻¹).val *
           (⟨y, M.hy⟩ : ↥Bs) ^ c.val)) := by
           rw [lup10d_fr_model_mul M]
@@ -384,10 +365,10 @@ theorem lup10d_fr_WJ_real {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {x y
     obtain ⟨j, hj, rfl⟩ := hs
     have hk1 : e (lup10ab_tau j.castSucc) ≠ M.a := by
       intro h
-      exact lup10d_fr_tau_ne_zero j (e.injective (h.trans he0))
+      exact lup10aj_tau_ne_zero j (e.injective (h.trans he0))
     have hk2 : e (lup10ab_tau j.castSucc) ≠ M.b := by
       intro h
-      exact lup10d_fr_tau_inj j b0 hj (e.injective (h.trans hb0.symm))
+      exact lup10aj_tau_inj j b0 hj (e.injective (h.trans hb0.symm))
     refine ⟨M.simple (e (lup10ab_tau j.castSucc)), ?_, hκs j.castSucc⟩
     rw [hAJ]
     exact Subgroup.subset_closure ⟨_, ⟨hk1, hk2⟩, rfl⟩
@@ -563,7 +544,7 @@ theorem lup10d_fr_O_real {G : Type} [Group G] [Finite G]
         t • M.model (Additive.ofMul (lup10d_fr_zb M κ z)) := by
       apply κ.injective
       rw [map_smul, lup10d_fr_zb_model M κ z, LinearEquiv.apply_symm_apply, ← ht]
-    rw [lup10d_fr_smul_model M (lup10d_fr_zb M κ z) t] at hmodel
+    rw [lup10aj_smul_model M (lup10d_fr_zb M κ z) t] at hmodel
     have hb_eq : b = lup10d_fr_zb M κ z ^ t.val :=
       Additive.ofMul.injective (M.model.injective hmodel)
     have hbG : (b : G) = ((lup10d_fr_zb M κ z : ↥Bs) : G) ^ t.val := by
@@ -587,7 +568,8 @@ theorem lup10d_forced_reflection {G : Type} [Group G] [Finite G] {B Bs : Subgrou
       ¬ Nonempty (GGQTwoModel 3 Bs x y D L J K))
     {y : G} {K : Subgroup G} (hnb : GGNbr 3 B x D J y K)
     (M : GGQTwoAmbModel 3 Bs x y L (L ⊔ K)) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hV : Submodule.span (ZMod 3)
       (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤)
     (hbas : M.toLin.Basis) (hLab : lup10d_LabelData 3 Bs x L J M) (hSC : lup10d_SCData Bs J)

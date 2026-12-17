@@ -12,7 +12,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentPQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Cyclic
 public import CFSG.GroupTheory.SteinbergCBFTSCN
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
 import CFSG.Timmesfeld.Bridge.Asc72WreathStruct
 import CFSG.GroupTheory.TwoReflections
 
@@ -29,7 +29,7 @@ theorem le_relPPrimeCore_of_normal_coprime (hp : p.Prime) {N H : Subgroup Γ}
     (hcop : Nat.Coprime p (Nat.card N)) : N ≤ CFSG.Open.relPPrimeCore p H := by
   have hcop' : Nat.Coprime p (Nat.card (N.subgroupOf H)) := by
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have h := CFSG.le_pPrimeCore_of_normal_coprime (p := p) hN hcop'
+  have h := LocalAnalysis.ComponentInitial.le_pPrimeCore (p := p) hN hcop'
   rw [CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_eq_map
     hp H, ← Subgroup.map_subgroupOf_eq_of_le hNH]
   exact Subgroup.map_mono h
@@ -447,7 +447,7 @@ theorem centralizer_pCoreOf_eq_pCoreOf_of_cyclic_sylow {H : Subgroup Γ} (hH : H
     refine ⟨?_, ?_⟩
     · exact H.mul_mem (H.mul_mem hx (hCleH hy)) (H.inv_mem hx)
     · exact (hCnormalH.conj_mem yH yH.2 xH).2
-  have hCleY : C ≤ Y := CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hCleH hCn hCp
+  have hCleY : C ≤ Y := ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hCleH hCn hCp
   exact le_antisymm hCleY hYleC
 
 theorem exists_orderOf_eq_prime_of_normal_pPrime_index_prime
@@ -702,7 +702,7 @@ theorem abelian_minimal_normal_contradiction {H V : Subgroup Γ} (_hH : H.Normal
   by_cases hrp : r = p
   · subst r
     have hVleY : V ≤ CFSG.Open.pCoreOf p H :=
-      CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hVleH hn hVp
+      ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hVleH hn hVp
     rw [hYbot] at hVleY
     exact hVne (le_bot_iff.mp hVleY)
   · have hpr : Nat.Coprime p r := by

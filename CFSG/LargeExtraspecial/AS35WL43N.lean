@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35WComp
 public import CFSG.RankThree.PartTwo.Census.OddClassical.LinearFourThree
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

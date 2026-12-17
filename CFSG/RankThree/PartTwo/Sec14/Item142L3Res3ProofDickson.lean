@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.SeitzGeneration.DicksonSplitPair
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ variable {K : Type} [Field K]
 
 theorem card_psl2_dvd (F : Type*) [Field F] [Finite F] :
     Nat.card (PSL2MatrixGroup F) ∣ Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [← card_SL_two F, Subgroup.card_eq_card_quotient_mul_card_subgroup
+  rw [← card_SL_two_D4 F, Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (SpecialLinearGroup (Fin 2) F))]
   exact Dvd.intro _ rfl
 

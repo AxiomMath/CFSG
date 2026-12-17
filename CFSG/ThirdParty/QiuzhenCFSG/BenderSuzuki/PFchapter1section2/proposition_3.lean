@@ -2279,8 +2279,8 @@ public theorem proposition_3_V_inf_centralizer_fixed_Q0_le_sup
       (algebraMap (FixedPoints.subfield P F) F : FixedPoints.subfield P F → F) = Subtype.val := by
     ext x; rfl
   let sigma : F ≃ₐ[FixedPoints.subfield P F] F :=
-    AlgEquiv.ofRingEquiv
-      (f := (vmodWAut (QuotientGroup.mk vV) : F ≃+* F))
+    AlgEquiv.ofCommutes
+      (vmodWAut (QuotientGroup.mk vV) : F ≃+* F)
       (by
         intro r
         have htemp : algebraMap (FixedPoints.subfield P F) F r = (r : F) := rfl
@@ -2290,7 +2290,6 @@ public theorem proposition_3_V_inf_centralizer_fixed_Q0_le_sup
       (vmodWAut (QuotientGroup.mk vV) : F ≃+* F) = rhoP p := by
     have htemp : (sigma : F ≃+* F) = (vmodWAut (QuotientGroup.mk vV) : F ≃+* F) := by
       dsimp [sigma]
-      rfl
     have htemp' : (sigma : F ≃+* F) = (rhoP p : F ≃+* F) := by
       calc
         (sigma : F ≃+* F) = ((MulSemiringAction.toAlgAut (↥P) (↥(FixedPoints.subfield (↥P) F)) F) p : F ≃+* F) := by
@@ -2425,7 +2424,7 @@ public theorem proposition_3
   let : Algebra (ZMod 2) F := ZMod.algebra F 2
   let toAlg : (F ≃+* F) →* (F ≃ₐ[ZMod 2] F) :=
     { toFun := fun e =>
-        AlgEquiv.ofRingEquiv (f := e) (by
+        AlgEquiv.ofCommutes (e := e) (by
           intro x
           have h :
               (e.toRingHom.comp (algebraMap (ZMod 2) F) :

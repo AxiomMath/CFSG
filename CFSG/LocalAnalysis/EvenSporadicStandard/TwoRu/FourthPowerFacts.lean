@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.FourthPowers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.EvenSporadicStandard.TwoRu
 open Subgroup
 
 variable {L J : Type*} [Group L] [Group J]
-
-theorem eq_one_or_eq_of_mem_zpowers {t : L} (ht : orderOf t = 2) {c : L} (hc : c ∈ zpowers t) :
-    c = 1 ∨ c = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-  have h2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul]
-    simp [h2]
-  · right
-    rw [hm, zpow_add, zpow_mul]
-    simp [h2]
 
 theorem exists_conj_or_conj_mul_of_ker {q : L →* J} (hq : Function.Surjective q) {t : L}
     (ht : orderOf t = 2) (hker : q.ker = zpowers t) {x y : L} {h : J}
@@ -32,7 +22,7 @@ theorem exists_conj_or_conj_mul_of_ker {q : L →* J} (hq : Function.Surjective 
   rw [hker] at hc
   refine ⟨g, ?_⟩
   have hy : y = g * x * g⁻¹ * ((g * x * g⁻¹)⁻¹ * y) := by group
-  rcases eq_one_or_eq_of_mem_zpowers ht hc with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht hc with h1 | h1
   · left
     rw [hy, h1, mul_one]
   · right
@@ -51,7 +41,7 @@ theorem fourthPowerDichotomy_of_facts {q : L →* J} (hq : Function.Surjective q
   have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht; exact absurd ht (by decide)
   have htc : ∀ y : L, y * t = t * y := fun y => mem_center_iff.1 (hcen (mem_zpowers t)) y
   have hkq : ∀ x : L, q x = 1 → x = 1 ∨ x = t := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers ht (hker ▸ hx)
+    GH72.eq_one_or_eq_of_mem_zpowers ht (hker ▸ hx)
   have hqt : q t = 1 := by rw [← MonoidHom.mem_ker, hker]; exact mem_zpowers t
   have hinvol : ∀ v : L, v ^ 2 = 1 → v ≠ 1 → v ≠ t → q v ∈ Z := by
     intro v hv2 hv1 hvt

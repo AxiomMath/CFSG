@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L44
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126Base
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L46
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem sec126_D_data [Finite G] {t h : G} {A B V : Subgroup G} (ht2 : t * t = 1
     intro d hd
     exact Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hd).2
   have hsND : s ∈ normalizer (D : Set G) := Subgroup.centralizer_le_normalizer _ hsCD
-  have hDe : CFSG.Open.IsElemAbelian 2 D := sec126_isElemAbelian_of_le hV hDV
+  have hDe : CFSG.Open.IsElemAbelian 2 D := HarrisU33.S4A.pt_elem_of_le hV hDV
   have hF : CFSG.Open.IsElemAbelian 2 (D ⊔ zpowers s) :=
     sec4_isElemAbelian_sup_zpowers le_rfl hDe hsCD hsord
   have hFc : Nat.card ↥(D ⊔ zpowers s) = 2 * Nat.card ↥D :=
@@ -76,15 +77,15 @@ theorem sec126_D_data [Finite G] {t h : G} {A B V : Subgroup G} (ht2 : t * t = 1
         _ = h⁻¹ * (t * x) * h := by rw [hs_def]; group
     exact mul_left_cancel (mul_right_cancel h3)
   obtain ⟨hle32, h32⟩ := hrank _ hF'C (sec4_isElemAbelian_conjugate hF h⁻¹)
-  rw [sec126_card_conjugate, hFc] at hle32
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hFc] at hle32
   have hD16 : Nat.card ↥D = 16 := by omega
   have hF32 : Nat.card ↥(CFSG.conjugate (D ⊔ zpowers s) h⁻¹) = 32 := by
-    rw [sec126_card_conjugate, hFc]
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hFc]
     omega
   obtain ⟨g, hgC, hgF⟩ := h32 hF32
   have hFA : D ⊔ zpowers s = CFSG.conjugate A (g * h) := by
-    have h0 := sec126_conjugate_inv_cancel (D ⊔ zpowers s) h⁻¹
-    rw [hgF, inv_inv, sec126_conjugate_conjugate] at h0
+    have h0 := Quasithin.H13.conjugate_conjugate_inv' (D ⊔ zpowers s) h⁻¹
+    rw [hgF, inv_inv, GF2Type.CenterFour.cj_conj_conj] at h0
     exact h0.symm
   have hgt : g * t = t * g := Subgroup.mem_centralizer_singleton_iff.mp hgC
   have hgt' : g⁻¹ * t * g = t := by
@@ -125,14 +126,14 @@ theorem sec126_D_data [Finite G] {t h : G} {A B V : Subgroup G} (ht2 : t * t = 1
       rw [hyd]
       exact hd
   have hDeq : CFSG.conjugate B (g * h) = D :=
-    Subgroup.eq_of_le_of_card_ge hBD (by rw [hD16, sec126_card_conjugate, hB])
+    Subgroup.eq_of_le_of_card_ge hBD (by rw [hD16, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hB])
   have hhc : h * (h⁻¹ * g * h) = g * h := by group
   refine ⟨h⁻¹ * g * h, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff, hs_def]
     calc h⁻¹ * g * h * (h⁻¹ * t * h) = h⁻¹ * (g * t) * h := by group
       _ = h⁻¹ * (t * g) * h := by rw [hgt]
       _ = h⁻¹ * t * h * (h⁻¹ * g * h) := by group
-  · rw [sec126_conjugate_conjugate, hhc]
+  · rw [GF2Type.CenterFour.cj_conj_conj, hhc]
     exact hDeq.symm
   · rw [hhc]
     exact hFA

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpDisp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.ComponentClassification.Foote5.OddLieCore
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-
-theorem conj_injective_of_center_eq_bot {T : Type*} [Group T] (h : center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← h, mem_center_iff]
-  intro g
-  have hg : x * g * x⁻¹ = g := by
-    have := congrArg (fun φ : MulAut T => φ g) (MonoidHom.mem_ker.1 hx)
-    simpa [MulAut.conj_apply] using this
-  calc g * x = x * g * x⁻¹ * x := by rw [hg]
-    _ = x * g := by group
 
 theorem ClSp.commute_psp {r : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hKc : Nat.card K = p ^ f) (hr : 2 ≤ r)
@@ -52,9 +42,9 @@ theorem oddLieCoreFamilyInput_psp_of (h4 : ClSp.SpFourThreeSkewInput) :
     · exact h
     all_goals omega
   obtain ⟨-, K, _, _, hKc, ⟨θ⟩⟩ := hcl
-  have hZ := center_eq_bot_of_mulEquiv θ (center_eq_bot_of_simple hna)
+  have hZ := kdSporC_center_eq_bot_of_equiv θ (center_eq_bot_of_nonabelian hna)
   refine commute_of_congr θ (fun R' hR'odd hR'i hR'c =>
-    ClSp.commute_psp hp hp2 hf hKc hn (conj_injective_of_center_eq_bot hZ) h4 _ ?_ hR'odd hR'i
+    ClSp.commute_psp hp hp2 hf hKc hn (conj_injective_of_center_bot hZ) h4 _ ?_ hR'odd hR'i
       hR'c) hRodd hRi hRc
   rw [MulEquiv.orderOf_eq]
   exact hi

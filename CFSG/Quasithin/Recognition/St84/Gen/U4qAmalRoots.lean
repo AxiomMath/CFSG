@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalModel
 public import CFSG.Quasithin.H13.U4ParExt
 public import CFSG.RankThree.CentralLiftU.HypRankOneConj
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -87,16 +89,12 @@ theorem u4xbMat_comm_sMat {t : K} (ht : h.bar t = t) (y : K) :
   · simp only [map_add, map_zero, map_mul, ht]
     ring
 
-theorem sMat_zero_u4 : sMat h 0 0 0 = 1 := by
-  ext i j
-  simp [sMat_apply]
-
 @[expose] noncomputable def u4RootA : Subgroup (hypSU h 2 0) where
   carrier := {g | ∃ y : K, ((g : GL Ix K) : Matrix Ix Ix K) = sMat h 0 y 0}
   mul_mem' := by
     rintro g g' ⟨y, hg⟩ ⟨y', hg'⟩
     exact ⟨y + y', by rw [coe_mul_hypSU, hg, hg', sMat_mul]; simp⟩
-  one_mem' := ⟨0, (sMat_zero_u4 h).symm⟩
+  one_mem' := ⟨0, (H13.Sec53F.Unit.sMat_zero_zero_zero h).symm⟩
   inv_mem' := by
     rintro g ⟨y, hg⟩
     exact ⟨y, by rw [coe_inv_of_sMat (sAdm_zero_y h y) hg, map_zero]⟩
@@ -130,35 +128,13 @@ theorem mem_u4RootB {g : hypSU h 2 0} :
 theorem u4xbElt_mem_u4RootB {t : K} (ht : h.bar t = t) : u4xbElt h ht ∈ u4RootB h :=
   ⟨t, ht, rfl⟩
 
-theorem parP_inf_parP2_eq_u4 : parP h ⊓ parP2 h = hypBorel h 2 0 := by
-  ext g
-  rw [Subgroup.mem_inf, mem_hypBorel]
-  constructor
-  · rintro ⟨h1, h2⟩ i hi1 hi2
-    interval_cases i
-    · exact MulAction.mem_stabilizer_iff.mp h1
-    · exact MulAction.mem_stabilizer_iff.mp h2
-  · intro hg
-    exact ⟨MulAction.mem_stabilizer_iff.mpr (hg 1 le_rfl (by norm_num)),
-      MulAction.mem_stabilizer_iff.mpr (hg 2 (by norm_num) le_rfl)⟩
-
 theorem hypUnitriangular_le_inf_u4 : hypUnitriangular h 2 0 ≤ parP h ⊓ parP2 h := by
-  rw [parP_inf_parP2_eq_u4 h]
+  rw [H13.Sec53F.Unit.parP_inf_parP2 h]
   exact hypUnitriangular_le_hypBorel h
 
 theorem hypTorus_le_inf_u4 : hypTorus h 2 0 ≤ parP h ⊓ parP2 h := by
-  rw [parP_inf_parP2_eq_u4 h]
+  rw [H13.Sec53F.Unit.parP_inf_parP2 h]
   exact hypTorus_le_hypBorel h
-
-theorem radQ_le_hypUnitriangular_u4 : radQ h ≤ hypUnitriangular h 2 0 := by
-  rintro g ⟨x, y, c, -, hg⟩
-  refine mem_hypUnitriangular.mpr ⟨?_, fun a => ?_⟩
-  · intro i j hij
-    rw [hg, sMat_apply]
-    rcases ix_cases i with rfl | rfl | rfl | rfl <;>
-      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> simp
-  · rw [hg, sMat_apply]
-    rcases ix_cases a with rfl | rfl | rfl | rfl <;> simp
 
 theorem radQ_le_inf_u4 : radQ h ≤ parP h ⊓ parP2 h :=
   (radQ_le_hypUnitriangular_u4 h).trans (hypUnitriangular_le_inf_u4 h)
@@ -499,7 +475,7 @@ theorem mem_u4RootB_of_comm_diag {d u : hypSU h 2 0} {q : Ix → K}
   have hy0 : y = 0 := by rw [← h.bar_bar y, hy, map_zero]
   have hx0 : x = 0 := by rw [← h.bar_bar x, hx, map_zero]
   refine ⟨t, ht, ?_⟩
-  rw [hM, hx0, hy0, hc0, sMat_zero_u4, Matrix.mul_one]
+  rw [hM, hx0, hy0, hc0, H13.Sec53F.Unit.sMat_zero_zero_zero, Matrix.mul_one]
 
 theorem mem_radQ_of_comm_diag {d u : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q) (h24 : q ie2 ≠ q if2)
@@ -587,21 +563,6 @@ theorem comm_of_mem_u4RootA {d g : hypSU h 2 0} {q : Ix → K}
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [h12, h43, mul_comm]
 
-omit [Field K] in
-private theorem eq_one_of_mul_self_u4 {F : Type} [Field F] [CharP F 2] {x : F} (hx : x * x = 1) :
-    x = 1 := by
-  have h0 : (x + 1) * (x + 1) = 0 := by
-    have e : (x + 1) * (x + 1) = x * x + (x + x) + 1 := by ring
-    rw [e, hx, CharTwo.add_self_eq_zero, add_zero, CharTwo.add_self_eq_zero]
-  have h1 : x + 1 = 0 := mul_self_eq_zero.mp h0
-  rw [← CharTwo.neg_eq (1 : F)]
-  exact eq_neg_of_add_eq_zero_left h1
-
-private theorem prod_ix_u4 (g : Ix → K) : ∏ a, g a = g ie1 * g ie2 * g if1 * g if2 := by
-  simp only [Fintype.prod_sum_type, Fin.prod_univ_two, Finset.univ_eq_empty, Finset.prod_empty,
-    one_mul, ie1, ie2, if1, if2]
-  ring
-
 theorem eq_one_of_comm_u4Roots {d : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q)
     (ha : d * syElt h 1 = syElt h 1 * d)
@@ -617,9 +578,9 @@ theorem eq_one_of_comm_u4Roots {d : hypSU h 2 0} {q : Ix → K}
     rw [H1, b1] at b2
     exact inv_injective b2
   have hdet := (mem_gramSU.mp d.2).2
-  rw [hd, det_diagonal, prod_ix_u4, h12, H2, H1] at hdet
+  rw [hd, det_diagonal, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.lv_prod_ix, h12, H2, H1] at hdet
   have h4 : (q if1 * q if1) * (q if1 * q if1) = 1 := by rw [← hdet]; ring
-  have hl : q if1 = 1 := eq_one_of_mul_self_u4 (eq_one_of_mul_self_u4 h4)
+  have hl : q if1 = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h4)
   have hq : q = fun _ => 1 := by
     funext i
     rcases ix_cases i with rfl | rfl | rfl | rfl

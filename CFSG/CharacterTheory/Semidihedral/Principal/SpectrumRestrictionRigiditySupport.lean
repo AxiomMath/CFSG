@@ -50,7 +50,7 @@ theorem exists_multiplicity (θ : FiniteComplexRepresentation.{u, w} H) :
       (∀ c, characterPairing θ.character (basis.representation c).character = m c) ∧
       Module.finrank ℂ θ.vector =
         ∑ c, m c * Module.finrank ℂ (basis.representation c).vector := by
-  choose m hm using characterPairing_basis_natural basis θ
+  choose m hm using CyclicInversion.character_pairing_nat basis θ
   exact ⟨m, hm, finrank_eq_sum_multiplicity basis θ m fun c => (hm c).symm⟩
 
 theorem degree_pos (c : basis.index) : 0 < Module.finrank ℂ (basis.representation c).vector := by

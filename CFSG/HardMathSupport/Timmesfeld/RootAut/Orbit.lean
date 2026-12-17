@@ -2,6 +2,7 @@ module
 
 public import TauCeti.LinearAlgebra.RootSystem.NumberOfRoots
 public import Mathlib.Data.List.GetD
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -21,12 +22,8 @@ inductive IsOrbitRoot (M : Matrix (Fin n) (Fin n) ℤ) : (Fin n → ℤ) → Pro
 
 @[expose] def ofList (l : List ℤ) : Fin n → ℤ := fun j => l.getD j 0
 
-theorem getD_ofFn (f : Fin n → ℤ) (i : Fin n) : (List.ofFn f).getD i 0 = f i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_ofFn]
-  simp
-
 theorem ofList_ofFn (f : Fin n → ℤ) : ofList (n := n) (List.ofFn f) = f :=
-  funext fun i => getD_ofFn f i
+  funext fun i => getD_ofFn_eq f i
 
 @[expose] def reflectList (M : Matrix (Fin n) (Fin n) ℤ) (i : Fin n) (l : List ℤ) : List ℤ :=
   List.ofFn (coordReflect M i (ofList l))
@@ -112,7 +109,7 @@ theorem walkList_perm {M : Matrix (Fin n) (Fin n) ℤ} {σ : Equiv.Perm (Fin n)}
     simp only [walkList]
     rw [List.getD_replicate (x := (1 : ℤ)) (σ i).2, List.getD_replicate (x := (1 : ℤ)) i.2]
   | succ k ih =>
-    simp only [walkList, mulVecList, getD_ofFn]
+    simp only [walkList, mulVecList, getD_ofFn_eq]
     rw [← Equiv.sum_comp σ]
     exact Finset.sum_congr rfl fun j _ => by rw [hσ, ih]
 

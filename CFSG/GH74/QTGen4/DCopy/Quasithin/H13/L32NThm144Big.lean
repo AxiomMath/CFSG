@@ -8,6 +8,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NStatements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma4Four
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -52,13 +54,13 @@ theorem fsuU_le_pCoreOf_F4 (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two_F4
     fsuU T V ≤ pCoreOf 2 (l32nH T V) := by
   have h2 := (h1284 G T L V 3 (h.hyp1281One_F4 h13322 hV) (fsuV1 T V) (l32nH T V)
     (h.isTSub_fsuV1_F4 hV) (h.isHzOne_l32nH_F4 h13322 hV h1283)).2.1.1
-  exact le_of_tildeOf_le (h.fsuU_le_l32nH_F4 hV) h.fsuV1_le_pCoreOf
+  exact L1233.le_of_tildeOf_le (h.fsuU_le_l32nH_F4 hV) h.fsuV1_le_pCoreOf
     (h2.trans ((Subgroup.closure_le _).mpr fun _ hx => hx.1.1))
 
 theorem fsuU_le_F4 (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two_F4) (hV : StmtL32NModule_F4)
     (h1283 : Lemma12_8_3_F4) (h1284 : Lemma12_8_4_F4) : fsuU T V ≤ T :=
   (h.fsuU_le_pCoreOf_F4 h13322 hV h1283 h1284).trans
-    (pCoreOf_two_le_of_isSylowTwoOf (h.isSylowTwoOf_l32nH_F4 hV))
+    (F53Push.pCoreOf_le_of_sylow (h.isSylowTwoOf_l32nH_F4 hV))
 
 end Hyp14310One
 
@@ -67,7 +69,7 @@ theorem thm144Big_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4
     (h14323 : Lemma14323Ge_F4) (h14413 : Lemma14413Big_F4) : Thm144Big_F4 := by
   intro G _ _ T L V h hext
   by_contra hne
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have h1283 := lemma12_8_3_F4 h12213
   have h1284 := lemma12_8_4_F4 h1222 h37 h38 h39

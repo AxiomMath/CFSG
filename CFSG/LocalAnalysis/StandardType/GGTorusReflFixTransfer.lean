@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTorusReflFixDefs
 
 import CFSG.LocalAnalysis.StandardType.GGKGReflection
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

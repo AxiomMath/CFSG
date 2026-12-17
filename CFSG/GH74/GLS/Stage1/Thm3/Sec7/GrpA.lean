@@ -4,6 +4,10 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,61 +17,10 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_of_le_normalizer {A B : Subgroup G} (hnorm : A ≤ Subgroup.normalizer (B : Set G))
-    {y : G} (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hy' : y ∈ (↑(A ⊔ B) : Set G) := hy
-  rw [hset] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hy'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem le_normalizer_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h : b * x * b⁻¹ = x := by rw [← hc x hx b hb]; group
-    rwa [h]
-  · intro hx
-    have hcomm := hc _ hx b hb
-    have : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * ((b * x * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [hcomm]
-        _ = b * x * b⁻¹ := by group
-    rwa [this]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G}
-    (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b :=
-  mem_sup_of_le_normalizer (le_normalizer_of_commute (fun b hb a ha => (hc a ha b hb).symm)) hy
-
-theorem card_sup_mul_card_inf {A B : Subgroup G} (h : B ≤ normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  set M := B ⊔ A with hM
-  have hBM : B ≤ M := le_sup_left
-  have hAM : A ≤ M := le_sup_right
-  have : (A.subgroupOf M).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have hsup : B.subgroupOf M ⊔ A.subgroupOf M = ⊤ :=
-    codisjoint_iff.1 (Subgroup.codisjoint_subgroupOf_sup B A)
-  have h1 := Subgroup.relIndex_sup_right (H := B.subgroupOf M) (K := A.subgroupOf M)
-  rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hBM] at h1
-  have h2 := Subgroup.card_mul_index (A.subgroupOf M)
-  have h3 : Nat.card ↥(A.subgroupOf M) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv
-  rw [h1, h3] at h2
-  have h4 := Subgroup.relIndex_mul_card A B
-  rw [sup_comm] at hM
-  rw [← hM, ← h2, mul_assoc, h4]
-
-theorem card_sup_mul_card_inf_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B :=
-  card_sup_mul_card_inf (le_normalizer_of_commute hc)
-
 theorem dedekind_le {A B C : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAC : A ≤ C)
     (hBC : B ⊓ C ≤ A) : (A ⊔ B) ⊓ C ≤ A := by
   rintro x ⟨hx, hxC⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hbC : b ∈ C := by
     have h1 : a⁻¹ * (a * b) ∈ C := C.mul_mem (C.inv_mem (hAC ha)) hxC
     simpa using h1
@@ -81,7 +34,7 @@ theorem mem_sup_zpowers_two {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hc : a 
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hy
     exact ((show Commute a b from hc).zpow_zpow i j).eq
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm hx
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha₁
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 ha₂
   have zp : ∀ {w : G}, w * w = 1 → ∀ k : ℤ, w ^ k = 1 ∨ w ^ k = w := by
@@ -100,56 +53,6 @@ theorem mem_sup_zpowers_two {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hc : a 
   · right; right; left; rw [h1, h2, one_mul]
   · right; left; rw [h1, h2, mul_one]
   · right; right; right; rw [h1, h2]
-
-theorem relIndex_two_pigeon {X H : Subgroup G} (hH : H.relIndex X = 2) {x y : G} (hx : x ∈ X)
-    (hy : y ∈ X) : x ∈ H ∨ y ∈ H ∨ x⁻¹ * y ∈ H := by
-  have h2 : (H.subgroupOf X).index = 2 := hH
-  have hN : (H.subgroupOf X).Normal := Subgroup.normal_of_index_eq_two h2
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.1 h2
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hxH, hyH, hxy⟩ := hcon
-  have hx' : (⟨x, hx⟩ : ↥X) ∉ H.subgroupOf X := hxH
-  have hy' : (⟨y, hy⟩ : ↥X) ∉ H.subgroupOf X := hyH
-  have hxy' : (⟨x, hx⟩ : ↥X)⁻¹ * ⟨y, hy⟩ ∉ H.subgroupOf X := hxy
-  have h3 : (⟨x, hx⟩ : ↥X) * a ∈ H.subgroupOf X := by
-    rcases ha ⟨x, hx⟩ with h | h
-    · exact h.1
-    · exact absurd h.1 hx'
-  have h4 : (⟨y, hy⟩ : ↥X) * a ∈ H.subgroupOf X := by
-    rcases ha ⟨y, hy⟩ with h | h
-    · exact h.1
-    · exact absurd h.1 hy'
-  have h5 : ((⟨x, hx⟩ : ↥X) * a)⁻¹ * ((⟨y, hy⟩ : ↥X) * a) ∈ H.subgroupOf X :=
-    (H.subgroupOf X).mul_mem ((H.subgroupOf X).inv_mem h3) h4
-  have h6 : a⁻¹ * ((⟨x, hx⟩ : ↥X)⁻¹ * ⟨y, hy⟩) * a⁻¹⁻¹ ∈ H.subgroupOf X := by
-    have e : ((⟨x, hx⟩ : ↥X) * a)⁻¹ * ((⟨y, hy⟩ : ↥X) * a) =
-        a⁻¹ * ((⟨x, hx⟩ : ↥X)⁻¹ * ⟨y, hy⟩) * a⁻¹⁻¹ := by group
-    rw [← e]; exact h5
-  have h7 := hN.conj_mem _ h6 a
-  have e2 : a * (a⁻¹ * ((⟨x, hx⟩ : ↥X)⁻¹ * ⟨y, hy⟩) * a⁻¹⁻¹) * a⁻¹ =
-      (⟨x, hx⟩ : ↥X)⁻¹ * ⟨y, hy⟩ := by group
-  rw [e2] at h7
-  exact hxy' h7
-
-theorem sq_mem_of_relIndex_two {X H : Subgroup G} (hH : H.relIndex X = 2) {x : G} (hx : x ∈ X) :
-    x * x ∈ H := by
-  have h2 : (H.subgroupOf X).index = 2 := hH
-  have := Subgroup.mul_self_mem_of_index_two h2 ⟨x, hx⟩
-  exact this
-
-theorem conj_mem_of_relIndex_two {X H : Subgroup G} (hH : H.relIndex X = 2) {x h : G} (hx : x ∈ X)
-    (hh : h ∈ H) (hHX : H ≤ X) : x * h * x⁻¹ ∈ H := by
-  have h2 : (H.subgroupOf X).index = 2 := hH
-  have hN : (H.subgroupOf X).Normal := Subgroup.normal_of_index_eq_two h2
-  have h1 : (⟨h, hHX hh⟩ : ↥X) ∈ H.subgroupOf X := hh
-  exact hN.conj_mem _ h1 ⟨x, hx⟩
-
-theorem card_eq_two_mul_of_relIndex_two {A B : Subgroup G} (hAB : A ≤ B) (h : A.relIndex B = 2) :
-    Nat.card ↥B = 2 * Nat.card ↥A := by
-  have := Subgroup.relIndex_mul_card A B
-  rw [inf_eq_left.2 hAB, h] at this
-  omega
 
 theorem relIndex_le_two_of_pigeon [Finite G] {X H : Subgroup G}
     (h : ∀ x ∈ X, ∀ y ∈ X, x ∈ H ∨ y ∈ H ∨ x⁻¹ * y ∈ H) : H.relIndex X ≤ 2 := by

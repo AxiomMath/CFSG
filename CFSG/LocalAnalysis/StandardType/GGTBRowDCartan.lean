@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.StandardType
 
 theorem ggCartanD_forkTree {k : ℕ} (hk : 4 ≤ k) (root : Fin k) (hroot : root.1 = 0) :
     (∀ i j, ggCoxeterMatrixD k i j ≠ 6) ∧
-      (∀ i j : Fin k, i ≠ j → (CartanMatrix.D k i j ≠ 0 ↔
+      (∀ i j : Fin k, i ≠ j → ((CartanMatrix.D k).submatrix Fin.rev Fin.rev i j ≠ 0 ↔
         ((i ≠ root ∧ ggDForkPar k i = j) ∨ (j ≠ root ∧ ggDForkPar k j = i)))) ∧
       (∀ i : Fin k, i ≠ root → (ggDForkPar k i).1 < i.1) := by
   have hval : ∀ i : Fin k, (ggDForkPar k i).1 = if i.1 + 1 = k then k - 3 else i.1 - 1 := by
@@ -25,7 +27,7 @@ theorem ggCartanD_forkTree {k : ℕ} (hk : 4 ≤ k) (root : Fin k) (hroot : root
   · have hij' : i.1 ≠ j.1 := fun h => hij (Fin.ext h)
     have hi := i.2
     have hj := j.2
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, hval]
+    simp only [D_apply', Fin.ext_iff, hval]
     split_ifs <;> omega
   · have hi' : i.1 ≠ 0 := fun h => hi (Fin.ext (h.trans hroot.symm))
     have hi2 := i.2
@@ -37,7 +39,7 @@ theorem ggCartanD_det_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {k : ℕ}
   rw [CartanMatrix.D_det hk]
   have h4 : ((4 : ℤ) : ZMod p) = 2 * 2 := by norm_num
   rw [h4]
-  exact mul_ne_zero (zmod_two_ne_zero hp2) (zmod_two_ne_zero hp2)
+  exact mul_ne_zero (two_ne_zero_of_ne_two hp2) (two_ne_zero_of_ne_two hp2)
 
 end CFSG.StandardType
 

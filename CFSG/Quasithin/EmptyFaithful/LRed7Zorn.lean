@@ -157,15 +157,6 @@ theorem wordTable_spec : ∀ c : Fin 64, 0 < c.val → applyW (wordTable.getD c.
 
 abbrev M2 : Type := Multiplicative (Ix3 → ZMod 2)
 
-theorem subG2_le_cayley :
-    subG2 ≤ cayleyGroup (ZMod 2) := by
-  rw [← g2Two_commutator_eq]
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact (cayleyGroup (ZMod 2)).mul_mem ((cayleyGroup (ZMod 2)).mul_mem
-    ((cayleyGroup (ZMod 2)).mul_mem ha hb) ((cayleyGroup (ZMod 2)).inv_mem ha))
-    ((cayleyGroup (ZMod 2)).inv_mem hb)
-
 theorem code_mulVec_A' (v : Ix3 → ZMod 2) : code (A6 *ᵥ v) = applyM colsA (code v) := by
   have h := code_mulVec_A (v (.inl 0)) (v (.inl 1)) (v (.inl 2)) (v (.inr 0)) (v (.inr 1))
     (v (.inr 2))
@@ -239,7 +230,7 @@ theorem card_map_PH {Wm : Subgroup (Multiplicative (quasithinZorn (ZMod 2)))}
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hker, hcard] at h1
   have h2 : Nat.card ↥((zornR (ZMod 2)).subgroupOf Wm) = 2 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRW).toEquiv, LRed6.card_zornR]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRW).toEquiv, H13.card_zornR]
     simp
   rw [h2] at h1
   rw [hrange]
@@ -247,7 +238,7 @@ theorem card_map_PH {Wm : Subgroup (Multiplicative (quasithinZorn (ZMod 2)))}
 
 
 @[expose] noncomputable def actEnd : U33G →* AddMonoid.End (Ix3 → ZMod 2) :=
-  g2Act.comp ((Subgroup.inclusion subG2_le_cayley).comp u33EquivSubG2.toMonoidHom)
+  g2Act.comp ((Subgroup.inclusion CFSG.Quasithin.JonesParshall.subG2_le).comp u33EquivSubG2.toMonoidHom)
 
 theorem actEnd_mul (g h : U33G) (w : Ix3 → ZMod 2) : actEnd (g * h) w = actEnd g (actEnd h w) := by
   rw [map_mul]
@@ -293,18 +284,18 @@ theorem phi_apply (g : U33G) (w : M2) :
 @[expose] noncomputable def gb : U33G := u33EquivSubG2.symm ⟨(g2b : Amb), ab_mem_subG2 1⟩
 
 theorem actEnd_ga (w : Ix3 → ZMod 2) : actEnd ga w = A6 *ᵥ w := by
-  show g2Act (Subgroup.inclusion subG2_le_cayley (u33EquivSubG2 (u33EquivSubG2.symm
+  show g2Act (Subgroup.inclusion CFSG.Quasithin.JonesParshall.subG2_le (u33EquivSubG2 (u33EquivSubG2.symm
     ⟨(g2a : Amb), ab_mem_subG2 0⟩))) w = _
   rw [MulEquiv.apply_symm_apply]
-  have : Subgroup.inclusion subG2_le_cayley ⟨(g2a : Amb), ab_mem_subG2 0⟩ = g2a := Subtype.ext rfl
+  have : Subgroup.inclusion CFSG.Quasithin.JonesParshall.subG2_le ⟨(g2a : Amb), ab_mem_subG2 0⟩ = g2a := Subtype.ext rfl
   rw [this, g2Act_eq_mulVec, cmat_g2a]
   rfl
 
 theorem actEnd_gb (w : Ix3 → ZMod 2) : actEnd gb w = B6 *ᵥ w := by
-  show g2Act (Subgroup.inclusion subG2_le_cayley (u33EquivSubG2 (u33EquivSubG2.symm
+  show g2Act (Subgroup.inclusion CFSG.Quasithin.JonesParshall.subG2_le (u33EquivSubG2 (u33EquivSubG2.symm
     ⟨(g2b : Amb), ab_mem_subG2 1⟩))) w = _
   rw [MulEquiv.apply_symm_apply]
-  have : Subgroup.inclusion subG2_le_cayley ⟨(g2b : Amb), ab_mem_subG2 1⟩ = g2b := Subtype.ext rfl
+  have : Subgroup.inclusion CFSG.Quasithin.JonesParshall.subG2_le ⟨(g2b : Amb), ab_mem_subG2 1⟩ = g2b := Subtype.ext rfl
   rw [this, g2Act_eq_mulVec, cmat_g2b]
   rfl
 
@@ -376,7 +367,7 @@ theorem phi_PH {g : U33G} {m : Multiplicative (quasithinZorn (ZMod 2))} (hm : m 
   rw [phi_apply, PH_apply, PH_apply, toAdd_ofAdd]
   congr 1
   have h1 : cayleyTr (Multiplicative.toAdd m) = 0 := hm
-  show g2Act (Subgroup.inclusion subG2_le_cayley (u33EquivSubG2 g)) (zP (Multiplicative.toAdd m)) = _
+  show g2Act (Subgroup.inclusion CFSG.Quasithin.JonesParshall.subG2_le (u33EquivSubG2 g)) (zP (Multiplicative.toAdd m)) = _
   rw [g2Act_apply, ← g2_zP_apply _ _ h1]
   rfl
 
@@ -392,7 +383,7 @@ theorem g2FixBound_two (Wm : Subgroup (Multiplicative (quasithinZorn (ZMod 2))))
   obtain ⟨z, hz, hzT⟩ := exists_fixed_T
   have hbound := u33_fixbound card_M2 phi hirr hz (sq_M2 z) hzT (Wm.map PH)
     (card_map_PH hWO hRW hcard)
-  have : Finite U33G := finite_u33
+  have : Finite U33G := F6.GoldAmL4.u33_finite
   refine le_trans ?_ hbound
   refine Nat.card_le_card_of_injective
     (fun γ => ⟨u33EquivSubG2.symm ⟨(γ.1 : Amb), hc ▸ γ.1.2⟩, ?_⟩) ?_

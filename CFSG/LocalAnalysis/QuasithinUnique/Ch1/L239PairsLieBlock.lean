@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieSub
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieCoprime
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsBlocks
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,9 +30,9 @@ theorem commutator_blockU_le_blockZ [Finite G] {B Q : Subgroup G} (hB : IsShort2
     hQB.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 B)
   have hBnB : B ≤ Subgroup.normalizer (B : Set G) := Subgroup.le_normalizer
   have hBnU : B ≤ Subgroup.normalizer (blockU B : Set G) :=
-    le_normalizer_commutator_of_le_normalizer B _ _ hBnQB hBnB
+    normalizes_commutator_pair B _ _ hBnQB hBnB
   have hQnU : Q ≤ Subgroup.normalizer (blockU B : Set G) :=
-    le_normalizer_commutator_of_le_normalizer Q _ _ hQnQB hQB
+    normalizes_commutator_pair Q _ _ hQnQB hQB
   have hQBle : blockQ B ≤ B := CFSG.LieType.BorelTits.pCoreOf_le 2 B
   have hUB : blockU B ≤ B := by
     refine Subgroup.commutator_le.2 fun x hx b hb => ?_
@@ -35,9 +40,9 @@ theorem commutator_blockU_le_blockZ [Finite G] {B Q : Subgroup G} (hB : IsShort2
     rw [this]
     exact B.mul_mem (hQBle hx) (B.mul_mem (B.mul_mem hb (B.inv_mem (hQBle hx))) (B.inv_mem hb))
   have hBnC : B ≤ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) :=
-    hBnB.trans (normalizer_le_normalizer_centralizer B)
+    hBnB.trans (normalizer_le_centralizer_normalizer B)
   have hQnC : Q ≤ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) :=
-    hQB.trans (normalizer_le_normalizer_centralizer B)
+    hQB.trans (normalizer_le_centralizer_normalizer B)
   have hBnZ : B ≤ Subgroup.normalizer (blockZ B : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hBnU hg, hBnC hg⟩
   have hQnZ : Q ≤ Subgroup.normalizer (blockZ B : Set G) := fun g hg =>
@@ -51,9 +56,9 @@ theorem commutator_blockU_le_blockZ [Finite G] {B Q : Subgroup G} (hB : IsShort2
     rw [this]
     exact (blockU B).mul_mem hu h1
   have hBV : B ≤ Subgroup.normalizer ((⁅blockU B, Q⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le_normalizer B _ _ hBnU hBQ
+    normalizes_commutator_pair B _ _ hBnU hBQ
   have hW : B ≤ Subgroup.normalizer ((blockZ B ⊔ ⁅blockU B, Q⁆ : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_sup (hBnZ hg) (hBV hg)
+    fun g hg => mem_normalizer_sup' (hBnZ hg) (hBV hg)
   rcases hirr _ le_sup_left (sup_le hZU hV) hW with h | h
   · exact h ▸ le_sup_right
   · exfalso
@@ -194,7 +199,7 @@ theorem ParabolicFacts.no_a3 [Finite G] (hF : ParabolicFacts P Q) {B : Subgroup 
     have : Nat.card A = 3 := by rw [hAdef, Nat.card_zpowers, ht]
     rw [this]
     exact coprime_three_card (hQ.to_le hWQle)
-  have hfit := fitting_commutator_inf_centralizer hWab hAW hWcard
+  have hfit := comm_inf_centralizer_eq_bot hWab hAW hWcard
   have hAWeq : ⁅A, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hidem
   rw [hAWeq] at hfit
   have hWQbot : ⁅W, Q⁆ = ⊥ := by
@@ -237,7 +242,7 @@ theorem ParabolicFacts.no_quasisimple [Finite G] (hF : ParabolicFacts P Q) {B : 
     have hB2g : IsPGroup 2 ↥B := hQ.to_le hBQle
     have hcore : CFSG.pCore 2 ↥B = ⊤ := by
       rw [eq_top_iff]
-      refine le_pCore_of_normal (N := (⊤ : Subgroup ↥B)) fun x => ?_
+      refine Quasithin.J4Fam.le_pCore_two (K := (⊤ : Subgroup ↥B)) fun x => ?_
       obtain ⟨k, hk⟩ := hB2g (x : ↥B)
       exact ⟨k, Subtype.ext (by simpa using hk)⟩
     have hsubs : Subsingleton (↥B ⧸ CFSG.pCore 2 ↥B) := by
@@ -283,12 +288,12 @@ theorem ParabolicFacts.no_quasisimple [Finite G] (hF : ParabolicFacts P Q) {B : 
       rw [hid]
       refine mul_mem (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hq hb)) ?_
       have hn : b ∈ Subgroup.normalizer ((⁅Q, Q⁆ : Subgroup G) : Set G) :=
-        le_normalizer_commutator_of_le_normalizer B Q Q hBQ hBQ hb
+        normalizes_commutator_pair B Q Q hBQ hBQ hb
       have := (Subgroup.mem_normalizer_iff.1 hn _).1 (Subgroup.commutator_mem_commutator hq hq')
       exact Subgroup.mem_sup_right this
     have hQBle : ⁅Q, B⁆ ≤ Q := (commutator_le_inf_of_normalizes hBQ hQB).trans inf_le_right
     have hsupQ : ⁅Q, B⁆ ⊔ ⁅Q, Q⁆ = Q :=
-      le_antisymm (sup_le hQBle (commutator_self_le Q)) (hgen.trans hQ1)
+      le_antisymm (sup_le hQBle (Subgroup.commutator_le_self Q)) (hgen.trans hQ1)
     have hQfin : Finite Q := Finite.of_injective _ Q.subtype_injective
     have hQBeq : ⁅Q, B⁆ = Q := eq_of_sup_commutator_eq (p := 2) hQ hQBle hsupQ
     have hQleB : Q ≤ B ⊓ Q := by

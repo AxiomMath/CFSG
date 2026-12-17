@@ -27,6 +27,7 @@ import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRank
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.Open.StatedAPI
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -68,7 +69,7 @@ private theorem ggRankOneModel_PSp
     (Dv := (Symplectic.rootDatum n (GaloisField 2 f)).divisible) rfl
   exact ⟨Steinberg.Sp.x n (GaloisField 2 f), Steinberg.Sp.commC, O,
     Steinberg.Sp.chevalleyExtras hn2 O _ (Steinberg.Sp.commutatorFormula O),
-    fun h hh i => PsiDiag.Symp.ggTorus_conj_x _ (single_mem_roots i) h hh⟩
+    fun h hh i => PsiDiag.Symp.ggTorus_conj_x _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) h hh⟩
 
 private theorem ggStdPos_rankOneIn_eq {K : Type*} [Group K] {D : UniversalRootDatum K}
     {nn : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {k : Type*} [Field k] [Finite k]
@@ -110,7 +111,7 @@ private theorem ggStdPos_rankOneIn_eq {K : Type*} [Group K] {D : UniversalRootDa
       rw [ha, ← hbg, mul_inv_cancel_right]
   have hS := hyp r _ hr
   have hγ : weylAction D.isFiniteType w (Pi.single i 1) ∈ D.roots :=
-    weylAction_mem_roots (single_mem_roots i) w
+    weylAction_mem_roots (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) w
   have hsq : ∀ β ∈ D.roots, ∀ z ∈ D.rootGroup β, ψ z ^ 2 ^ 1 = 1 := by
     intro β hβ z hz
     obtain ⟨c, rfl⟩ := ((hE.param β hβ).1 z).mp hz
@@ -287,7 +288,7 @@ private theorem exists_stdPos {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Fin
       rw [hE', Subgroup.card_map_of_injective (StatedSp n F).subtype_injective]
       exact hcard
     obtain ⟨P, hP, hPE⟩ := TableBSymp.exists_conj_eq_range_spTorusGL hp2
-      (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) hζ hζp hESp
+      (natCast_ne_zero_of_odd hp hp2) hζ hζp hESp
       (TableB.isElemAbelian_map hE _) hcard'
     refine ⟨⟨P⁻¹, inv_mem hP⟩, ?_⟩
     rintro _ ⟨e, he, rfl⟩
@@ -332,7 +333,7 @@ theorem exists_toralPos {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F]
       rw [hE', Subgroup.card_map_of_injective (StatedSp n F).subtype_injective]
       exact hcard
     obtain ⟨P, hP, hPE⟩ := TableBSymp.exists_conj_eq_range_spTorusGL hp2
-      (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) hζ hζp hESp
+      (natCast_ne_zero_of_odd hp hp2) hζ hζp hESp
       (TableB.isElemAbelian_map hE _) hcard'
     refine ⟨⟨P⁻¹, inv_mem hP⟩, ?_⟩
     rintro _ ⟨e, he, rfl⟩

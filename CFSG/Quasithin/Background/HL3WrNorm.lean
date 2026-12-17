@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HL3WrModel
 public import CFSG.Quasithin.Background.HSL3Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -203,10 +205,6 @@ theorem commutator_SL32 :
     exact hc
   · exact h
 
-theorem ringEquiv_zmod_two_apply (σ : ZMod 2 ≃+* ZMod 2) (z : ZMod 2) : σ z = z := by
-  have h := RingHom.ext_zmod (σ : ZMod 2 →+* ZMod 2) (RingHom.id _)
-  exact congrArg (fun f : ZMod 2 →+* ZMod 2 => f z) h
-
 theorem exists_std (α : MulAut ↥SL32) :
     ∃ A : ↥SL32, (∀ a, α a = A * a * A⁻¹) ∨ (∀ a, α a = A * dualSL a * A⁻¹) := by
   set β : MulAut (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
@@ -214,7 +212,7 @@ theorem exists_std (α : MulAut ↥SL32) :
   obtain ⟨A, σ, ε, hε, hstd⟩ := SL3Pair.exists_eq_stdAut β
   have hσ : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2), M.map σ = M := fun M => by
     ext i j
-    exact ringEquiv_zmod_two_apply σ (M i j)
+    exact zmodTwo_ringEquiv_apply σ (M i j)
   have hαβ : ∀ a : ↥SL32, mat (α a) =
       ((β ((SL3Pair.slEquiv (ZMod 2)).symm a) : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
         Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
@@ -519,7 +517,7 @@ theorem mem_img_of_preserves {x : ↥norm}
           rw [show mat B⁻¹ * (mat B * mat (dualSL (tr i j hij)) * mat B⁻¹) * mat B =
             (mat B⁻¹ * mat B) * mat (dualSL (tr i j hij)) * (mat B⁻¹ * mat B) by
               simp only [Matrix.mul_assoc], mat_inv_mul, Matrix.one_mul, Matrix.mul_one]
-        rw [hm1, hm2, Matrix.one_mul, SL3Pair.transvection_transpose'] at h4
+        rw [hm1, hm2, Matrix.one_mul, transvection_transpose_eq_transvection] at h4
         exact h4.symm
       have hz := eq_zero_of_right_fix (key 0 1 (by decide) (by decide))
         (key 1 2 (by decide) (by decide)) (key 2 1 (by decide) (by decide))

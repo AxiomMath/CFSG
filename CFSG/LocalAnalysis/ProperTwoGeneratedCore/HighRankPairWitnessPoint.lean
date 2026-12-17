@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionArbitraryC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureAmbientConjugation
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairWitnessCommutator
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorPairRankLocalIdentification
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 
@@ -21,22 +24,11 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G]
 
-theorem class_fixed_point_unique {H : Subgroup G} {z : G}
-    (h : InvolutionPointLocalEmbedding H z) {t : G} (ht : t ∈ involutionPointClass z)
-    {γ δ : rightCosetSpace H} (hγ : rightCosetTranslate H γ t = γ)
-    (hδ : rightCosetTranslate H δ t = δ) : γ = δ := by
-  obtain ⟨_, huniq, _⟩ := (involution_point_unique_containment_action h.distinguished_mem
-    h.distinguished_order).2 h.unique_containment
-  obtain ⟨ω, -, hω⟩ := huniq t ht
-  have hγ' : pointRightCosetMul H γ t = γ := by rw [pointRightCosetMul_eq_translate]; exact hγ
-  have hδ' : pointRightCosetMul H δ t = δ := by rw [pointRightCosetMul_eq_translate]; exact hδ
-  exact (hω γ hγ').trans (hω δ hδ').symm
-
 theorem commute_fixes_class_fixed_point {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) {t g : G} (ht : t ∈ involutionPointClass z)
     (hgt : Commute g t) {γ : rightCosetSpace H} (hγ : rightCosetTranslate H γ t = γ) :
     rightCosetTranslate H γ g = γ := by
-  apply class_fixed_point_unique h ht _ hγ
+  apply PairInvolutionFixedField.class_fixed_unique h ht _ hγ
   rw [rightCosetTranslate_mul, hgt.eq, ← rightCosetTranslate_mul, hγ]
 
 theorem minimalLocalFailure_at_fixed_point {H : Subgroup G} {z : G}
@@ -61,11 +53,6 @@ theorem minimalLocalFailure_at_fixed_point {H : Subgroup G} {z : G}
   exact ⟨h'', hclass'.trans hclass⟩
 
 
-omit [Finite G] in
-theorem mem_localHull {z u y : G} (hy : y ∈ involutionPointClass z) (hyu : Commute y u) :
-    y ∈ localInvolutionPointHull z u :=
-  Subgroup.subset_closure ⟨hy, Subgroup.mem_centralizer_singleton_iff.mpr hyu.eq⟩
-
 theorem involution_mem_pointClass_of_mem_localHull {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) {r : G} (hr : orderOf r = 2) (hrz : Commute r z)
     (hesc : ¬ Subgroup.centralizer ({r} : Set G) ≤ H) {y : G}
@@ -73,7 +60,7 @@ theorem involution_mem_pointClass_of_mem_localHull {H : Subgroup G} {z : G}
     y ∈ involutionPointClass z := by
   set L := localInvolutionPointHull z r
   have hse := native_strong_embedding_of_order_conditions (h.local_embedding r hr hrz hesc)
-  have hzL : z ∈ L := mem_localHull (distinguished_mem_pointClass z) hrz.symm
+  have hzL : z ∈ L := ShultStronglyClosedTI.mem_localInvolutionPointHull (distinguished_mem_pointClass z) hrz.symm
   have hinv : ∀ x : L, orderOf (x : G) = 2 → IsInvolution x := fun x hx =>
     ⟨fun h1 => by
       have : (x : G) = 1 := congrArg Subtype.val h1
@@ -124,7 +111,7 @@ theorem le_localHull_of_commutator_eq {H : Subgroup G} {t : G}
       h hcomm hR1 hsH hs hst hesc
   set L := localInvolutionPointHull t s
   have hLY : L ≤ Subgroup.centralizer ({s} : Set G) := localInvolutionPointHull_le_centralizer t s
-  have htL : t ∈ L := mem_localHull (distinguished_mem_pointClass t) hst.symm
+  have htL : t ∈ L := ShultStronglyClosedTI.mem_localInvolutionPointHull (distinguished_mem_pointClass t) hst.symm
   rw [← hMt, Subgroup.commutator_le]
   intro m hm k hk
   have hkL : k ∈ L := (Subgroup.zpowers_le.mpr htL) hk
@@ -143,11 +130,11 @@ theorem mem_normalizer_localHull {z r f : G} (hfr : Commute f r) :
       k * d * k⁻¹ ∈ localInvolutionPointHull z r := by
     intro k hkr d hd
     have hdr : Commute d r := (Subgroup.mem_centralizer_singleton_iff.mp hd.2)
-    apply mem_localHull
+    apply ShultStronglyClosedTI.mem_localInvolutionPointHull
     · have := pointClass_right_conjugate_mem hd.1 k⁻¹
       simpa [rightConjugateElem] using this
     · exact (hkr.mul_left hdr).mul_left hkr.inv_left
-  exact mem_normalizer_closure (hconj f hfr) (fun d hd => by
+  exact mem_normalizer_closure_of_conj (hconj f hfr) (fun d hd => by
     have := hconj f⁻¹ hfr.inv_left d hd
     rwa [inv_inv] at this)
 

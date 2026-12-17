@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4W49Hat
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4W49Cover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -215,7 +221,7 @@ theorem hatData (hcard : Nat.card (Hbar T) = 56448) :
         _ = g * e a b := by group
     rw [hH.cent] at hgc
     have hTO : T ≤ normalizer (AltStdSec.oddCoreOf (normalizer (T : Set G)) : Set G) :=
-      le_normalizer_of_conj' fun y hy x hx => conj_mem_oddCoreOf' (le_normalizer hy) hx
+      CFSG.le_normalizer_of_conj fun y hy x hx => conj_mem_oddCoreOf (le_normalizer hy) hx
     have hm := Subgroup.coe_mul_of_left_le_normalizer_right T _ hTO
     have hg' : (g : G) ∈ (T : Set G) * (AltStdSec.oddCoreOf (normalizer (T : Set G)) : Set G) := by
       rw [← hm]
@@ -432,7 +438,7 @@ theorem card_K1T : Nat.card (Q.map (normalizer (T : Set G)).subtype ⊓ T : Subg
 include hH he hsh hcard hQmap hQOc in
 theorem mem_conj_K1T_iff (y : G) :
     y ∈ conjSub z (Q.map (normalizer (T : Set G)).subtype ⊓ T) ↔ ∃ b, y = e 0 b := by
-  rw [mem_conjSub_iff, mem_K1T_iff c hH he hsh hcard hQmap hQOc]
+  rw [mem_conjSub_iff', mem_K1T_iff c hH he hsh hcard hQmap hQOc]
   constructor
   · rintro ⟨a, ha⟩
     refine ⟨a, ?_⟩
@@ -449,8 +455,8 @@ theorem T_eq_sup : T = (Q.map (normalizer (T : Set G)).subtype ⊓ T) ⊔
   refine le_antisymm (fun t ht => ?_) (sup_le inf_le_right fun y hy => ?_)
   · obtain ⟨a, b, rfl⟩ := he.surj t ht
     rw [he.split]
-    exact mul_mem (mem_sup_left ((mem_K1T_iff c hH he hsh hcard hQmap hQOc _).2 ⟨a, rfl⟩))
-      (mem_sup_right ((mem_conj_K1T_iff c hH he hsh hcard hQmap hQOc _).2 ⟨b, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_K1T_iff c hH he hsh hcard hQmap hQOc _).2 ⟨a, rfl⟩))
+      (Subgroup.mem_sup_right ((mem_conj_K1T_iff c hH he hsh hcard hQmap hQOc _).2 ⟨b, rfl⟩))
   · obtain ⟨b, rfl⟩ := (mem_conj_K1T_iff c hH he hsh hcard hQmap hQOc _).1 hy
     exact he.mem 0 b
 
@@ -471,7 +477,7 @@ theorem card_Q : Nat.card Q = 1344 := by
 theorem mem_conj_K1_iff {y : G} :
     y ∈ conjSub z (Q.map (normalizer (T : Set G)).subtype) ↔
       ∃ q ∈ Q, y = zN c hH * q * (zN c hH)⁻¹ := by
-  rw [mem_conjSub_iff]
+  rw [mem_conjSub_iff']
   constructor
   · rintro ⟨q, hq, hqy⟩
     refine ⟨q, hq, ?_⟩
@@ -532,7 +538,7 @@ theorem card_F1 : Nat.card (F1 c hH ψ) = 168 := by
   have hinj : Function.Injective (ψ.comp (kapD c hH)) := hψinj.comp (kapD_injective c hH)
   rw [F1, card_map_of_injective (normalizer (T : Set G)).subtype_injective,
     ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
-    CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3]
+    card_GL_three_two]
 
 include hH he hsh hcard hQmap hQOc hψQ hψ in
 theorem F1_inf_T : F1 c hH ψ ⊓ T = ⊥ := by
@@ -563,7 +569,7 @@ theorem K1T_sup_F1 : (Q.map (normalizer (T : Set G)).subtype ⊓ T) ⊔ F1 c hH 
   have hKH : K ≤ normalizer (T : Set G) := map_subtype_le Q
   have hFK : F1 c hH ψ ≤ K := F1_le c hH hψQ
   have hnorm : F1 c hH ψ ≤ normalizer ((K ⊓ T : Subgroup G) : Set G) :=
-    le_normalizer_of_conj' fun g hg x hx => mem_inf.2
+    CFSG.le_normalizer_of_conj fun g hg x hx => mem_inf.2
       ⟨mul_mem (mul_mem (hFK hg) (mem_inf.1 hx).1) (inv_mem (hFK hg)),
         (mem_normalizer_iff.1 (hKH (hFK hg)) x).1 (mem_inf.1 hx).2⟩
   have hinf : (K ⊓ T) ⊓ F1 c hH ψ = ⊥ := by
@@ -575,7 +581,7 @@ theorem K1T_sup_F1 : (Q.map (normalizer (T : Set G)).subtype ⊓ T) ⊔ F1 c hH 
     rw [hK, card_map_of_injective (normalizer (T : Set G)).subtype_injective,
       card_Q c hH he hsh hcard hQmap hQO]
   refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left hFK) ?_
-  rw [card_sup_of_inf_eq_bot hnorm hinf, card_K1T c hH he hsh hcard hQmap hQOc,
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hnorm hinf, card_K1T c hH he hsh hcard hQmap hQOc,
     card_F1 c hH hψinj, hKcard]
 
 include hH he hsh hcard hQmap hQO hQOc in
@@ -624,12 +630,12 @@ theorem normalizer_le : normalizer (T : Set G) ≤
       conjSub z (Q.map (normalizer (T : Set G)).subtype)) ⊔
         AltStdSec.oddCoreOf (normalizer (T : Set G))) ⊔ zpowers z with hM
   have hQM : ∀ q ∈ Q, ((q : normalizer (T : Set G)) : G) ∈ M := fun q hq =>
-    mem_sup_left (mem_sup_left (mem_sup_left ⟨q, hq, rfl⟩))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨q, hq, rfl⟩))
   have hQzM : ∀ q ∈ Q, ((zN c hH * q * (zN c hH)⁻¹ : normalizer (T : Set G)) : G) ∈ M :=
-    fun q hq => mem_sup_left (mem_sup_left (mem_sup_right ((mem_conj_K1_iff c hH).2 ⟨q, hq, rfl⟩)))
+    fun q hq => Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right ((mem_conj_K1_iff c hH).2 ⟨q, hq, rfl⟩)))
   have hOM : ∀ o ∈ ON T, ((o : normalizer (T : Set G)) : G) ∈ M := fun o ho =>
-    mem_sup_left (mem_sup_right (mem_oddCoreOf_of_mem_ON ho))
-  have hzM : z ∈ M := mem_sup_right (mem_zpowers z)
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_oddCoreOf_of_mem_ON ho))
+  have hzM : z ∈ M := Subgroup.mem_sup_right (mem_zpowers z)
   intro g hg
   suffices h : ∀ gN : normalizer (T : Set G), (gN : G) ∈ M from h ⟨g, hg⟩
   intro gN
@@ -673,7 +679,7 @@ theorem sup_inf_oddCore : (Q.map (normalizer (T : Set G)).subtype ⊔
   have hX := hatData c hH he hsh hcard
   set K := Q.map (normalizer (T : Set G)).subtype with hK
   have hnorm : conjSub z K ≤ normalizer (K : Set G) :=
-    le_normalizer_of_conj' fun y hy x hx => by
+    CFSG.le_normalizer_of_conj fun y hy x hx => by
       rw [← K1_comm_conj c hH hQQz x hx y hy, mul_inv_cancel_right]
       exact hx
   have hm := Subgroup.coe_mul_of_right_le_normalizer_left K (conjSub z K) hnorm

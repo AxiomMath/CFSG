@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcRestProof
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +59,7 @@ theorem bform_eq_zero_of_mem_eigE8 {lam : ZMod 5} (hlam : lam * lam = -1)
   have h2 : (2 : ZMod 5) * NoOffRest.bform .E8 5 x y = 0 := by
     rw [two_mul]
     exact hzero
-  exact (mul_eq_zero.mp h2).resolve_left (NoOffRest.two_ne_zero_zmod (by norm_num))
+  exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two (by norm_num))
 
 theorem mem_eigE8_of_forall_bform_eq_zero {lam : ZMod 5} (hlam : lam * lam = -1)
     {z : Fin Tag.E8.rank → ZMod 5}
@@ -107,7 +108,7 @@ theorem exists_mem_eigE8_bform_redMod_ne_zero {lam : ZMod 5} (hlam : lam * lam =
     have h3 := h0
     push_cast at h3
     simpa using h3
-  exact NoOffRest.two_ne_zero_zmod (p := 5) (by norm_num) h2
+  exact two_ne_zero_of_ne_two (p := 5) (by norm_num) h2
 
 end Isotropic
 

@@ -43,7 +43,7 @@ theorem Frame2.weaklyClosed_A (F : Frame2 G z) : WeaklyClosedIn F.A F.T := s39_6
 theorem Frame2.weaklyClosed_A' (F : Frame2 G z) : WeaklyClosedIn F.A' F.T := by
   refine ⟨F.A'_le_T, fun g hg => ?_⟩
   have hel := Gen.isElemAbelian_conjSubgroup g F.A'_elem
-  have hcard : Nat.card (cjS g F.A') = 64 := by rw [Gen.card_conjSubgroup, F.card_A']
+  have hcard : Nat.card (cjS g F.A') = 64 := by rw [RankThree.GF2n.Stroth80.endgC_card, F.card_A']
   rcases F.A_max _ hg hel hcard with h | h
   · exfalso
     apply s39_6_1 F
@@ -67,7 +67,7 @@ theorem Frame2.weaklyClosed_J (F : Frame2 G z) : WeaklyClosedIn F.J F.T := by
 theorem Frame2.normalizer_J_le (F : Frame2 G z) {x : G}
     (hx : x ∈ Subgroup.normalizer (F.J : Set G)) :
     x ∈ Subgroup.normalizer (F.A : Set G) ∧ x ∈ Subgroup.normalizer (F.A' : Set G) := by
-  have hxJ : cjS x F.J = F.J := Gen.mem_normalizer_iff_cj.1 hx
+  have hxJ : cjS x F.J = F.J := RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj.1 hx
   have hA : cjS x F.A ≤ F.T := by
     refine le_trans ?_ F.J_le_T
     rw [← hxJ]
@@ -76,13 +76,13 @@ theorem Frame2.normalizer_J_le (F : Frame2 G z) {x : G}
     refine le_trans ?_ F.J_le_T
     rw [← hxJ]
     exact Subgroup.map_mono le_sup_right
-  exact ⟨Gen.mem_normalizer_iff_cj.2 (F.weaklyClosed_A.2 x hA),
-    Gen.mem_normalizer_iff_cj.2 (F.weaklyClosed_A'.2 x hA')⟩
+  exact ⟨RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj.2 (F.weaklyClosed_A.2 x hA),
+    RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj.2 (F.weaklyClosed_A'.2 x hA')⟩
 
 omit [Finite G] in
 theorem Frame2.T_le_normalizer_J (F : Frame2 G z) : F.T ≤ Subgroup.normalizer (F.J : Set G) := by
   intro t ht
-  rw [Gen.mem_normalizer_iff_cj]
+  rw [RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj]
   have hA : cjS t F.A = F.A := by
     apply le_antisymm
     · rintro _ ⟨a, ha, rfl⟩

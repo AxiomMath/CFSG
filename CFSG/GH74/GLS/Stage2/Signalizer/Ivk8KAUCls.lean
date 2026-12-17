@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUDef
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAOrth
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSU
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +30,7 @@ theorem ka_u_transfer (hn : 3 ≤ n) {A A' H : uU h n} {c : K} (hc : c ≠ 0)
     exact hH
   have e2 : MulAut.congr (uConjAut h (by omega) H) (uConjAut h (by omega) A') =
       uConjAut h (by omega) A := by
-    rw [ka_orth_congr_eq, ← e1]
+    rw [congr_self_eq, ← e1]
     simp only [map_mul, map_inv]
     group
   rw [← e2]
@@ -172,16 +173,6 @@ section Specialize
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-include h in
-theorem ka_u_two_ne_zero (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
-
 theorem ka_u_pair_anti {n : ℕ} (A : uU h n) {l : K} (hl0 : l ≠ 0) (hN : h.norm l = -1)
     (hAA : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = (l ^ 2) • 1) :
@@ -205,14 +196,14 @@ theorem ka_u_pair_even (hp2 : p ≠ 2) {n : ℕ} (A : uU h n) {l : K} (hl0 : l �
     (hAA : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = (l ^ 2) • 1) : ∃ m, n = m + m := by
   obtain ⟨h1, h2⟩ := ka_u_pair_anti h A hl0 hN hAA
-  exact exists_half_of_antiunitary h (ka_u_two_ne_zero (h := h) hp2) h1 h2
+  exact exists_half_of_antiunitary h (Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two (h := h) hp2) h1 h2
 
 theorem ka_u4_pair [Finite K] (hP : KAU4Pair) (hp2 : p ≠ 2) (A : uU h 4) (l : K) (hl0 : l ≠ 0)
     (hN : h.norm l = -1)
     (hAA : ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = (l ^ 2) • 1) :
     KAAll (uConjAut h (by norm_num) A) := by
-  have h2 := ka_u_two_ne_zero (h := h) hp2
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two (h := h) hp2
   obtain ⟨hU', hA'2⟩ := ka_u_pair_anti h A hl0 hN hAA
   obtain ⟨Hm, hHU, hHA⟩ := exists_paired_unitary_normal_form (m := 2) h h2 hU' hA'2 hl0 hN
   set HG := uGL h Hm hHU with hHG
@@ -258,7 +249,7 @@ theorem ka_u_q_cases (hp2 : p ≠ 2) : p ^ f = 3 ∨ 5 ≤ p ^ f := by
 
 theorem ka_u_no_symp_odd (hp2 : p ≠ 2) {n : ℕ} (hn : Odd n) (A : uU h n)
     (hA : kaUBar h A (-1)) : False := by
-  have h2 := ka_u_two_ne_zero (h := h) hp2
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two (h := h) hp2
   set Am := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hAm
   have hU : (Am.map h.bar)ᵀ * Am = 1 := (mem_uU h).1 A.2
   have d1 : (Am.map h.bar).det * Am.det = 1 := by

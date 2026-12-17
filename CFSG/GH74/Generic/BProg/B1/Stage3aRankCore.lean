@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B1.Assembly2
 import CFSG.GH74.Generic.BProg.B1.JPrime
 import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.Generic.JMaxCongr
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,18 +29,6 @@ theorem rankCertified_zpowers_involution {X : Type} [Group X] [Finite X] {a : X}
     simp [ha2]
   · rw [Nat.card_zpowers, hord]
     norm_num
-
-theorem eq_one_or_eq_of_mem_zpowers_two {X : Type} [Group X] {a p : X} (haa : a * a = 1)
-    (hp : p ∈ zpowers a) : p = 1 ∨ p = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
-  have ha2 : a ^ 2 = 1 := by rw [sq]; exact haa
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [zpow_mul, zpow_two, ← sq, ha2, one_zpow]
-  · right
-    obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [zpow_add_one, zpow_mul, zpow_two, ← sq, ha2, one_zpow, one_mul]
 
 theorem rankCertified_of_commuting_range {X : Type} [Group X] {K : Subgroup X} {Y : Type}
     [Group Y] {r s : ℕ} (hK : RankCertified ↥K r) (hY : RankCertified Y s) (ψ : Y →* X)
@@ -81,17 +70,17 @@ theorem false_of_central_involution_pair {X : Type} [Group X] [Finite X] (hX : G
       refine rankCertified_of_commuting_range hK hY (zpowers b).subtype (fun k hk y => ?_)
         (fun y hy => ?_)
       · obtain ⟨y, hy⟩ := y
-        rcases eq_one_or_eq_of_mem_zpowers_two hbb hy with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hbb hy with rfl | rfl
         · simp
         · exact (hbK k hk).symm
       · obtain ⟨y, hy'⟩ := y
-        rcases eq_one_or_eq_of_mem_zpowers_two hbb hy' with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hbb hy' with rfl | rfl
         · rfl
         · exact absurd hy hbnK
     exact hX4.not_gen4 (by have := hr3 haK; omega) hX
   · have hcommAB : ∀ (p : ↥(zpowers a)) (q : ↥(zpowers b)), Commute (p : X) (q : X) := by
       intro p q
-      rcases eq_one_or_eq_of_mem_zpowers_two haa p.2 with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa p.2 with h | h
       · rw [h]
         exact Commute.one_left _
       · rw [h]
@@ -105,13 +94,13 @@ theorem false_of_central_involution_pair {X : Type} [Group X] [Finite X] (hX : G
       refine rankCertified_of_commuting_range hK hY ψ (fun k hk y => ?_) (fun y hy => ?_)
       · rw [hψ]
         have h1 : Commute k (y.1 : X) := by
-          rcases eq_one_or_eq_of_mem_zpowers_two haa y.1.2 with h | h
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa y.1.2 with h | h
           · rw [h]
             exact Commute.one_right _
           · rw [h]
             exact hac k
         have h2 : Commute k (y.2 : X) := by
-          rcases eq_one_or_eq_of_mem_zpowers_two hbb y.2.2 with h | h
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hbb y.2.2 with h | h
           · rw [h]
             exact Commute.one_right _
           · rw [h]
@@ -120,8 +109,8 @@ theorem false_of_central_involution_pair {X : Type} [Group X] [Finite X] (hX : G
       · obtain ⟨⟨p, hp⟩, ⟨q, hq⟩⟩ := y
         rw [hψ] at hy
         change p * q ∈ K at hy
-        rcases eq_one_or_eq_of_mem_zpowers_two haa hp with hp1 | hpa <;>
-          rcases eq_one_or_eq_of_mem_zpowers_two hbb hq with hq1 | hqb
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa hp with hp1 | hpa <;>
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hbb hq with hq1 | hqb
         · subst hp1
           subst hq1
           rfl

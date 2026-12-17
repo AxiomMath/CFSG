@@ -10,15 +10,6 @@ open CFSG CFSG.Assembly Matrix TestLin
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
 
-private theorem ggQ2s08bf2_card_bs (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
-    (κ : M.V ≃ₗ[ZMod 3] Vn n) : Nat.card ↥Bs = 3 ^ n := by
-  have hV : Nat.card M.V = 3 ^ n := by
-    rw [Nat.card_congr κ.toEquiv]
-    simp [Vn]
-  calc Nat.card ↥Bs = Nat.card (Additive ↥Bs) := rfl
-    _ = Nat.card M.V := Nat.card_congr M.model.toEquiv
-    _ = 3 ^ n := hV
-
 private theorem ggQ2s08bf2_comm (M : GGQ2LDatum 3 Bs L x) :
     ∀ a b : ↥Bs, a * b = b * a := by
   intro a b
@@ -26,26 +17,6 @@ private theorem ggQ2s08bf2_comm (M : GGQ2LDatum 3 Bs L x) :
   apply M.model.injective
   rw [ofMul_mul, ofMul_mul, map_add, map_add]
   exact add_comm _ _
-
-private theorem ggQ2s08bf2_card_comap (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
-    (κ : M.V ≃ₗ[ZMod 3] Vn n) (R : Subgroup (Vn n ≃ₗ[ZMod 3] Vn n))
-    (hR : R ≤ (ggAutomizer ⊤ Bs).map (ggQ2CellLin M κ)) :
-    Nat.card ↥(R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs) = Nat.card ↥R := by
-  have hinj : Function.Injective (ggQ2CellLin M κ) := ggQ2CellLin_injective M κ
-  have hmap : (R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs).map (ggQ2CellLin M κ) = R := by
-    apply le_antisymm
-    · intro r hr
-      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hr
-      exact hφ.1
-    · intro r hr
-      obtain ⟨φ, hφA, hφr⟩ := Subgroup.mem_map.mp (hR hr)
-      refine Subgroup.mem_map.mpr ⟨φ, ⟨?_, hφA⟩, hφr⟩
-      exact Subgroup.mem_comap.mpr (hφr ▸ hr)
-  have hcard : Nat.card ↥((R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs).map
-      (ggQ2CellLin M κ)) = Nat.card ↥(R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs) :=
-    Subgroup.card_map_of_injective (f := ggQ2CellLin M κ) hinj
-  rw [hmap] at hcard
-  exact hcard.symm
 
 theorem ggQ2s08_big_bound [Finite G]
     (hTBW : GGTBWNormInputOn (fun p lab => p = 3 ∧ GGQ2S08BigLabel lab))
@@ -66,7 +37,7 @@ theorem ggQ2s08_big_bound [Finite G]
         IsCompl H (Submodule.span (ZMod 3) {κ M.xV}) → (∀ a ∈ R, ∀ h ∈ H, a h ∈ H) →
         8 * Nat.card R < 3 ^ (lab.rank * (lab.rank - 1) / 2)) := by
   classical
-  have hBs : Nat.card ↥Bs = 3 ^ (lab.rank + 1) := ggQ2s08bf2_card_bs M κ
+  have hBs : Nat.card ↥Bs = 3 ^ (lab.rank + 1) := ggQ2s08ab_card_bs M κ
   have hab : ∀ a b : ↥Bs, a * b = b * a := ggQ2s08bf2_comm M
   have hN : 10 ≤ lab.rank + 1 := by
     have h9 : 9 ≤ lab.rank := hlab.2.2
@@ -90,13 +61,13 @@ theorem ggQ2s08_big_bound [Finite G]
   · intro R hR
     let A' : Subgroup (MulAut ↥Bs) :=
       R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs
-    have hcard : Nat.card ↥A' = Nat.card ↥R := ggQ2s08bf2_card_comap M κ R hR
+    have hcard : Nat.card ↥A' = Nat.card ↥R := ggQ2s08ab_card_comap M κ R hR
     have hbound := ggQ2s08_hsmall_irr M.hx hN hBs hW hstab (A := A') inf_le_right
     rwa [hcard] at hbound
   · intro R H hR hH hpres
     let A' : Subgroup (MulAut ↥Bs) :=
       R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs
-    have hcard : Nat.card ↥A' = Nat.card ↥R := ggQ2s08bf2_card_comap M κ R hR
+    have hcard : Nat.card ↥A' = Nat.card ↥R := ggQ2s08ab_card_comap M κ R hR
     let H' : Subgroup ↥Bs :=
       { carrier := {b | κ (M.model (Additive.ofMul b)) ∈ H}
         one_mem' := by

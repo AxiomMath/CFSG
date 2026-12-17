@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThree
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnMain
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -14,15 +17,6 @@ open scoped Pointwise
 section RGD
 
 variable {X : Type*} [Group X]
-
-theorem card_sup_mul_card_inf_of_normal (A B : Subgroup X) [A.Normal] :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h2 := Subgroup.relIndex_mul_card A B
-  have h3 := Subgroup.relIndex_sup_right B A
-  rw [inf_eq_left.2 le_sup_right, h3, sup_comm] at h1
-  rw [← h1, ← h2]
-  ring
 
 variable {n : ℕ} {H : Subgroup X} {r₁ r₂ : X} {U : Subgroup X} {root : ℤ → Subgroup X}
 
@@ -87,7 +81,7 @@ theorem rgd2_eq_bot_of_normal_of_coprime [Finite X] (R : RGD2 n H r₁ r₂ U ro
   ·
     exfalso
     apply hB
-    have hprod := card_sup_mul_card_inf_of_normal A (H ⊔ U)
+    have hprod := RankThree.PartTwo.KFacts.KF430ONProof.card_sup_inf_of_normal A (H ⊔ U)
     rw [hAtop, Subgroup.card_top] at hprod
     have h1 : r ^ m ∣ Nat.card A * Nat.card ↥(H ⊔ U) := by
       rw [← hprod]
@@ -159,37 +153,6 @@ section Cells
 
 variable {G : Type*} [Group G]
 
-theorem normalCore_eq_bot_of_cells (B U : Subgroup G)
-    (hUnorm : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ ∈ U) (c₀ : G)
-    (hmeet : ∀ u ∈ U, c₀ * u * c₀⁻¹ ∈ B → u = 1)
-    (hKC : ∀ k ∈ B, (∀ u ∈ U, k * u = u * k) → k ∈ U) : B.normalCore = ⊥ := by
-  have hKU : ∀ u ∈ U, u ∈ B.normalCore → u = 1 := fun u hu hK => hmeet u hu (hK c₀)
-  refine eq_bot_iff.mpr fun k hk => ?_
-  have hkB : k ∈ B := Subgroup.normalCore_le B hk
-  have hcomm : ∀ u ∈ U, k * u = u * k := by
-    intro u hu
-    have h1 : k * u * k⁻¹ * u⁻¹ ∈ B.normalCore := by
-      have h2 : u * k⁻¹ * u⁻¹ ∈ B.normalCore :=
-        (Subgroup.normalCore_normal B).conj_mem k⁻¹ (B.normalCore.inv_mem hk) u
-      simpa [mul_assoc] using B.normalCore.mul_mem hk h2
-    have h3 : k * u * k⁻¹ * u⁻¹ ∈ U := U.mul_mem (hUnorm k hkB u hu) (U.inv_mem hu)
-    have h4 := hKU _ h3 h1
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h4
-    exact h4
-  exact Subgroup.mem_bot.mpr (hKU k (hKC k hkB hcomm) hk)
-
-theorem exists_mul_eq_of_cells_of_not_mem (B U : Subgroup G) (hUB : U ≤ B) (c₀ : G)
-    (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u) (A : Subgroup G) [A.Normal]
-    {a : G} (haA : a ∈ A) (haB : a ∉ B) (g : G) : ∃ x ∈ A, ∃ y ∈ B, g = x * y := by
-  by_cases hg : g ∈ B
-  · exact ⟨1, A.one_mem, g, hg, (one_mul g).symm⟩
-  obtain ⟨b₁, hb₁, u₁, hu₁, rfl⟩ := (hcell a).resolve_left haB
-  obtain ⟨b₂, hb₂, u₂, hu₂, rfl⟩ := (hcell g).resolve_left hg
-  refine ⟨(b₂ * b₁⁻¹) * (b₁ * c₀ * u₁) * (b₂ * b₁⁻¹)⁻¹, ‹A.Normal›.conj_mem _ haA _,
-    (b₂ * b₁⁻¹) * (u₁⁻¹ * u₂), B.mul_mem (B.mul_mem hb₂ (B.inv_mem hb₁))
-      (hUB (U.mul_mem (U.inv_mem hu₁) hu₂)), ?_⟩
-  group
-
 theorem eq_bot_of_cells_of_coprime [Finite G] (B U : Subgroup G) (hUB : U ≤ B)
     (hUnorm : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ ∈ U) (c₀ : G)
     (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u)
@@ -201,13 +164,13 @@ theorem eq_bot_of_cells_of_coprime [Finite G] (B U : Subgroup G) (hUB : U ≤ B)
   · rw [eq_bot_iff, ← normalCore_eq_bot_of_cells B U hUnorm c₀ hmeet hKC]
     exact Subgroup.normal_le_normalCore.2 hAB
   exfalso
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.1 hAB
+  obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.1 hAB
   have htop : A ⊔ B = ⊤ := by
     refine eq_top_iff.2 fun g _ => ?_
     obtain ⟨x, hx, y, hy, rfl⟩ :=
-      exists_mul_eq_of_cells_of_not_mem B U hUB c₀ hcell A haA haB g
+      exists_mul_eq_of_two_cells B U hUB c₀ hcell A haA haB g
     exact Subgroup.mul_mem_sup hx hy
-  have hprod := card_sup_mul_card_inf_of_normal A B
+  have hprod := RankThree.PartTwo.KFacts.KF430ONProof.card_sup_inf_of_normal A B
   rw [htop, Subgroup.card_top, ← B.index_mul_card] at hprod
   have hidx : B.index * Nat.card ↥(A ⊓ B) = Nat.card A := by
     refine Nat.eq_of_mul_eq_mul_right (Nat.card_pos : 0 < Nat.card B) ?_
@@ -652,7 +615,7 @@ theorem trialityA2ToralOuterInvolution_holds :
     rw [hφFdef, iterateFrobeniusEquiv_apply, iterateFrobenius_def, pow_one]
   have hε : σ ^ (3 - 2) * φF ^ (f / 2) = Θ ζ := RingEquiv.ext fun c => by
     change (σ ^ 1) ((φF ^ (f / 2)) c) = Θ ζ c
-    rw [pow_one, ringAut_pow_apply_of_frobenius hφF, hσ, hδ, ← pow_mul, ← pow_add]
+    rw [pow_one, pow_apply_eq_pow_of_frobenius hφF, hσ, hδ, ← pow_mul, ← pow_add]
     congr 2
     omega
   have hgp : (MulAut.conj g * fieldActor (t := TwistTag.D4) σ (σ ^ (3 - 2) * φF ^ (f / 2))) ^ 2 =

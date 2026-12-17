@@ -41,6 +41,7 @@ public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -385,7 +386,7 @@ theorem asB45TrialityD4_holds :
     CFSG.QuasithinUnique.Setup.X6.exists_mulEquiv_triality_model hX
   have hZL : Subgroup.center ↥L = ⊥ := by
     have : Group.IsPerfect ↥L := hq.1
-    have : Finite (MulAut V) := B42Disp.finite_mulAut
+    have : Finite (MulAut V) := finite_mulAut_z
     have h0 := CFSG.SectionRank.triality_even_perfect_odd_cover_trivial hX
       (QuotientGroup.mk' (Subgroup.center ↥L)) (QuotientGroup.mk'_surjective _)
       (QuotientGroup.ker_mk' _).le

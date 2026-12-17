@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.FixVZPowers
 public import CFSG.HardMathSupport.Cooperstein.Proving.OrderThreeFix
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.EightFixFree
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -35,35 +37,22 @@ private abbrev zmodTwo (hV : ∀ v : V, v ^ 2 = 1) : Module (ZMod 2) (Additive V
     rw [toMul_nsmul, toMul_zero]
     exact hV _
 
-theorem card_fixV_zpowers_conj (g y : MulAut V) :
-    Nat.card (fixV (Subgroup.zpowers (g * y * g⁻¹))) = Nat.card (fixV (Subgroup.zpowers y)) :=
-  CFSG.Quasithin.card_fixV_zpowers_conj g y
-
-theorem fixV_zpowers_le {S : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ S) :
-    fixV S ≤ fixV (Subgroup.zpowers g) :=
-  fun _ hv _ hx => hv _ (Subgroup.zpowers_le.2 hg hx)
-
 theorem ne_one_of_fixV_eq_bot [Finite V] (hV1 : 1 < Nat.card V) {x : MulAut V}
     (hx : fixV (Subgroup.zpowers x) = ⊥) : x ≠ 1 := by
   rintro rfl
   have htop : fixV (Subgroup.zpowers (1 : MulAut V)) = ⊤ :=
-    eq_top_iff.2 fun v _ => mem_fixV_zpowers_iff.2 rfl
+    eq_top_iff.2 fun v _ => Quasithin.mem_fixV_zpowers_iff_apply.2 rfl
   rw [hx] at htop
   have h1 := congrArg (fun S : Subgroup V => Nat.card S) htop
   simp only [Subgroup.card_bot, Subgroup.card_top] at h1
   omega
-
-theorem eq_one_of_pow_three_of_pow_two {G : Type*} [Group G] {x : G} (h3 : x ^ 3 = 1)
-    (h2 : x ^ 2 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, one_mul]
 
 theorem notMem_zpowers_of_conj {G : Type*} [Group G] {g x y : G} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1)
     (hgx : g * x * g⁻¹ = x) (hgy : g * y * g⁻¹ = y⁻¹) : y ∉ Subgroup.zpowers x := by
   intro hy
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hy
   apply hy1
-  refine eq_one_of_pow_three_of_pow_two hy3 ?_
+  refine eq_one_of_cube_sq hy3 ?_
   have h1 : g * y * g⁻¹ = y := by rw [← hk, ← conj_zpow, hgx]
   rw [hgy] at h1
   rw [pow_two]
@@ -117,7 +106,7 @@ theorem two_pow_eight_le_card_of_three [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       rw [inv_eq_iff_mul_eq_one, ← pow_succ', h₂]
     calc g * (x₁ * x₂) * g⁻¹ = (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) := by group
       _ = x₁ * x₂ ^ 2 := by rw [g₁, g₂, hinv]
-  rw [f₁, Subgroup.card_bot, one_mul, ← hconj₁, card_fixV_zpowers_conj] at hA
+  rw [f₁, Subgroup.card_bot, one_mul, ← hconj₁, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj] at hA
   have hz3 : (x₁ * x₂) ^ 3 = 1 := by
     have hc : Commute x₁ x₂ := c₁₂
     rw [hc.mul_pow, h₁, h₂, one_mul]
@@ -138,7 +127,7 @@ theorem two_pow_eight_le_card_of_three [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       rw [inv_eq_iff_mul_eq_one, ← pow_succ', h₃]
     calc g' * (x₁ * x₂ * x₃) * g'⁻¹ = (g' * (x₁ * x₂) * g'⁻¹) * (g' * x₃ * g'⁻¹) := by group
       _ = x₁ * x₂ * x₃ ^ 2 := by rw [hg'z, g'₃, hinv]
-  rw [← hconj₂, card_fixV_zpowers_conj] at hB
+  rw [← hconj₂, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj] at hB
   set a := Nat.card (fixV (Subgroup.zpowers (x₁ * x₂)))
   set c := Nat.card (fixV (Subgroup.zpowers (x₁ * x₂ * x₃)))
   have ha0 : 0 < a := Nat.card_pos
@@ -149,9 +138,9 @@ theorem two_pow_eight_le_card_of_three [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   have hP3 : IsPGroup 3 (Subgroup.zpowers x₁) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime h₁ hx₁, pow_one])
   have hst : Subgroup.zpowers x₁ ≤ stabSub (fixV (Subgroup.zpowers (x₁ * x₂ * x₃))) := by
-    refine B1.le_stabSub_of_invariant fun k hk w hw => ?_
+    refine Quasithin.le_stabSub_of_forall fun k hk w hw => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw ⊢
     have hcomm : Commute (x₁ ^ j) (x₁ * x₂ * x₃) :=
       (((Commute.refl x₁).mul_right c₁₂).mul_right c₁₃).zpow_left j
     have h1 : (x₁ ^ j) ((x₁ * x₂ * x₃) w) = (x₁ * x₂ * x₃) ((x₁ ^ j) w) :=
@@ -164,7 +153,7 @@ theorem two_pow_eight_le_card_of_three [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     rw [← card_eq_two_pow_rk hV]
     exact Subgroup.card_subgroup_dvd_card _
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hev : Even i := Proving.two_pow_mod_three_even i (by rw [← hi]; exact hmod)
+  have hev : Even i := even_of_two_pow_mod_three i (by rw [← hi]; exact hmod)
   obtain ⟨k, rfl⟩ := hev
   have hk : 1 ≤ k := by
     by_contra hk0
@@ -198,9 +187,9 @@ theorem false_of_fixV_eq [Finite V] {B : Subgroup (MulAut V)} (hB16 : Nat.card B
   have hbot : fixV B = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
-    have hby : b y = y := mem_fixV_zpowers_iff.1 (hle hy)
+    have hby : b y = y := Quasithin.mem_fixV_zpowers_iff_apply.1 (hle hy)
     have hxy : x y ∈ fixV B := by
-      rw [heq, mem_fixV_zpowers_iff]
+      rw [heq, Quasithin.mem_fixV_zpowers_iff_apply]
       have h1 := congrArg (fun φ : MulAut V => φ y) hxb
       simp only [MulAut.mul_apply] at h1
       rw [← h1, hby]
@@ -223,7 +212,7 @@ theorem false_of_fixV_eq [Finite V] {B : Subgroup (MulAut V)} (hB16 : Nat.card B
         simpa [pow_succ, MulAut.mul_apply] using h1
       calc x y = x (x (x y)) := by rw [← h5]
         _ = y := h6
-    have : y ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff.2 h3
+    have : y ∈ fixV (Subgroup.zpowers x) := Quasithin.mem_fixV_zpowers_iff_apply.2 h3
     rw [hxf] at this
     exact this
   rw [hbot, Subgroup.card_bot, mul_one] at hoff

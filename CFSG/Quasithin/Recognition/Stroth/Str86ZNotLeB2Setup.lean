@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoTrans
 import CFSG.Quasithin.Recognition.Stroth.Str83Moufang
 public import CFSG.Quasithin.Recognition.Stroth.BenderH7
 public import CFSG.Quasithin.Recognition.Stroth.F112Tree
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -22,7 +23,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem mem_str86Core_iff {L1 L2 S : Subgroup G} {x : G} :
     x ∈ str86Core L1 L2 S ↔ ∀ h ∈ P2 L1 L2 S, h⁻¹ * x * h ∈ Q1 L1 L2 S := by
-  simp only [str86Core, Subgroup.mem_iInf, mem_conj_smul_iff']
+  simp only [str86Core, Subgroup.mem_iInf, H13.AS91.mem_conj_smul]
 
 theorem str86_s_inf_conj_bigB_le_q2 {L1 L2 S : Subgroup G} {n : ℕ}
     (hF : F112Hyp L1 L2 S) (hSB : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G))
@@ -118,7 +119,7 @@ theorem str86Core_le_q2 {L1 L2 S : Subgroup G} {n : ℕ}
   rw [← hTI]
   intro x hx
   refine Subgroup.mem_inf.mpr ⟨hQ1S (str86Core_le_q1 L1 L2 S hx), ?_⟩
-  rw [mem_conj_smul_iff']
+  rw [H13.AS91.mem_conj_smul]
   exact hQ1S ((mem_str86Core_iff.mp hx) g hg)
 
 theorem str86_b2_core {L1 L2 S : Subgroup G} {n : ℕ}

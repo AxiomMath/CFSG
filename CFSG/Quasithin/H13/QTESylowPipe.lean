@@ -54,8 +54,8 @@ theorem ordersOver_of_pipeline (C : CosetCert R a b N)
       bfsVis N ((gens' h).map Prod.snd) 0 ∧
       ClosedOK N ((gens' h).map Prod.snd) 0 (blocksArr.getD h #[]) := by
     intro h hh
-    rw [hsnd h, hblocksArr, blocksOf_getD ROm N Aa Ab par gen xs hh]
-    exact ⟨rfl, by rw [← blocksOf_getD ROm N Aa Ab par gen xs hh]; exact hbc.2 h hh⟩
+    rw [hsnd h, hblocksArr, KC.LQT.PPC.blocksOf_getD' ROm N Aa Ab par gen xs hh]
+    exact ⟨rfl, by rw [← KC.LQT.PPC.blocksOf_getD' ROm N Aa Ab par gen xs hh]; exact hbc.2 h hh⟩
   obtain ⟨hrlt, hrmem, hrcl, hrex⟩ := hrep
   have htab : ∀ t ∈ ROm, ∀ i < N, arrImg t i < N := tabs_lt_of_actsOn C hgsR
   have hrepR : ∀ i < N, repR.getD i 0 < N ∧ Reach ROm (repR.getD i 0) i := by

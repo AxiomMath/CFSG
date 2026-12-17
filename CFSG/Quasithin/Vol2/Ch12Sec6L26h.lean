@@ -126,27 +126,6 @@ open CFSG.Quasithin.CosetGeom
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem card_sup_of_comm {S : Type*} [Group S] [Finite S] {A B : Subgroup S}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    hAB a a.2 b b.2
-  let f := MonoidHom.noncommCoprod A.subtype B.subtype hc
-  have hinj : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨a, b⟩ hab
-    have hab' : (a : S) * b = 1 := hab
-    have hba : (a : S) = (b : S)⁻¹ := eq_inv_of_mul_eq_one_left hab'
-    have ha : (a : S) ∈ A ⊓ B := ⟨a.2, by rw [hba]; exact B.inv_mem b.2⟩
-    rw [hinf, Subgroup.mem_bot] at ha
-    have hb : (b : S) = 1 := by rw [ha, one_mul] at hab'; exact hab'
-    rw [Subgroup.mem_bot, Prod.ext_iff]
-    exact ⟨Subtype.ext ha, Subtype.ext hb⟩
-  have hrange : f.range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
-omit [Finite G] in
 theorem mem_sup_of_comm {S : Type*} [Group S] {A B : Subgroup S}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : S} (hx : x ∈ A ⊔ B) :
     ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
@@ -170,23 +149,6 @@ theorem mem_sup_of_comm {S : Type*} [Group S] {A B : Subgroup S}
   rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hle] at hx'
   obtain ⟨a, ha, b, hb, rfl⟩ := hx'
   exact ⟨a, ha, b, hb, rfl⟩
-
-omit [Finite G] in
-theorem card_tildeOf_mul {V₁ X : Subgroup G} (hV₁ : Nat.card V₁ = 2) (hV₁X : V₁ ≤ X)
-    (hXN : X ≤ Subgroup.normalizer (V₁ : Set G)) : Nat.card ↥(tildeOf V₁ X) * 2 = Nat.card X := by
-  have h := relIndex_secImg (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁) (T := V₁) (H := X)
-    le_rfl hV₁X hXN
-  have hbot : secImg (Subgroup.normalizer (V₁ : Set G)) V₁ V₁ = ⊥ := by
-    rw [eq_bot_iff]
-    intro y hy
-    obtain ⟨x, hx, rfl⟩ := mem_secImg.mp hy
-    exact Subgroup.mem_bot.mpr (secMk_eq_one_iff.mpr hx)
-  rw [hbot, Subgroup.relIndex_bot_left] at h
-  have e := Subgroup.relIndex_mul_card V₁ X
-  rw [inf_eq_left.2 hV₁X, hV₁] at e
-  change Nat.card ↥(secImg (Subgroup.normalizer (V₁ : Set G)) V₁ X) * 2 = Nat.card X
-  rw [h]
-  exact e
 
 section Hyp
 
@@ -295,7 +257,7 @@ theorem card_fix_eight (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hS := setup h hidx hV hyp5 hcard hC hgH hI hv hvp
   have hab := h.isElemAbelian_tilde
   have hcomm : ∀ a ∈ tildeOf V₁ (conjClosure Vp H), ∀ b ∈ tildeOf V₁ (conjClosure Vp H),
-      a * b = b * a := fun a ha b hb => isElemAbelian_comm hab ha hb
+      a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hab ha hb
   have hUH : conjClosure Vp H ≤ H := h.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 H)
   have hVpU : Vp ≤ conjClosure Vp H := le_conjClosure Vp H
   have hVpgU : conjSub (y ^ 2)⁻¹ Vp ≤ conjClosure Vp H := HypF91.conjSub_inv_le_U hgH hVpU
@@ -306,12 +268,12 @@ theorem card_fix_eight (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hVpgN : conjSub (y ^ 2)⁻¹ Vp ≤ Subgroup.normalizer (V₁ : Set G) :=
     hVpgU.trans (hUH.trans hH)
   have hc1 : Nat.card ↥(tildeOf V₁ Vp) = 16 := by
-    have := card_tildeOf_mul h.card_V₁ h.V₁_le_Vp hVpN
+    have := S153E59.card_tilde_mul h.card_V₁ h.V₁_le_Vp hVpN
     rw [hcard] at this
     omega
   have hc2 : Nat.card ↥(tildeOf V₁ (conjSub (y ^ 2)⁻¹ Vp)) = 16 := by
-    have := card_tildeOf_mul h.card_V₁ hS.Z_le_B hVpgN
-    rw [card_conjSub, hcard] at this
+    have := S153E59.card_tilde_mul h.card_V₁ hS.Z_le_B hVpgN
+    rw [Loc442Q.card_conjSub_eq, hcard] at this
     omega
   have hcI : Nat.card ↥(tildeOf V₁ (Vp ⊔ conjSub (y ^ 2)⁻¹ Vp)) = 256 := by
     rw [hF.tilde_UI_sup, card_sup_of_comm (A := tildeOf V₁ Vp)

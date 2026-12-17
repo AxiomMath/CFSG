@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Binary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +21,7 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 theorem Uop_add (U : Multiplicative K →* (E ≃ₗ[ZMod 2] E)) (a b : K) :
     Uop U (a + b) = Uop U a * Uop U b := by
   ext x
-  simp only [Uop, ofAdd_add, map_mul, mul_apply_eq_comp, LinearEquiv.coe_coe]
+  simp only [Uop, ofAdd_add, map_mul, mul_apply_eq_comp, LinearEquiv.coe_toLinearMap]
 
 theorem Uop_zero (U : Multiplicative K →* (E ≃ₗ[ZMod 2] E)) : Uop U 0 = 1 := by
   ext x
@@ -29,13 +31,9 @@ theorem Uop_comm (U : Multiplicative K →* (E ≃ₗ[ZMod 2] E)) (a b : K) :
     Uop U a * Uop U b = Uop U b * Uop U a := by
   rw [← Uop_add, ← Uop_add, add_comm]
 
-theorem End_add_self (x : Module.End (ZMod 2) E) : x + x = 0 := by
-  ext e
-  simp [add_self_eq_zero_of_zmod_two]
-
 theorem End_nsmul_odd {n : ℕ} (hn : Odd n) (x : Module.End (ZMod 2) E) : n • x = x := by
   obtain ⟨k, rfl⟩ := hn
-  rw [add_comm, add_nsmul, one_nsmul, mul_comm, mul_nsmul, two_nsmul, End_add_self, add_zero]
+  rw [add_comm, add_nsmul, one_nsmul, mul_comm, mul_nsmul, two_nsmul, Quasithin.RonanF95.TwoInv.add_self_End, add_zero]
 
 end Ops
 
@@ -154,7 +152,7 @@ theorem Eb_mul_Eb (hp5 : 5 ≤ p) (b : K) : Eb U b * Eb U b = Eb U b := by
   rw [add_mul, mul_add, mul_add, eL_mul_eL_self U hp5, eL_mul_eU U hp5, eU_mul_eL U hp5,
     eU_mul_eU hK U hp5]
   calc eL U b + eU U + (eU U + eU U) = eL U b + (eU U + eU U) + eU U := by abel
-    _ = eL U b + eU U := by rw [End_add_self, add_zero]
+    _ = eL U b + eU U := by rw [Quasithin.RonanF95.TwoInv.add_self_End, add_zero]
 
 include hK in
 theorem Eb_mul_Eb_of_ne (hp5 : 5 ≤ p) (b b' : K) (hb : b ≠ 0)
@@ -163,17 +161,17 @@ theorem Eb_mul_Eb_of_ne (hp5 : 5 ≤ p) (b b' : K) (hb : b ≠ 0)
   rw [add_mul, mul_add, mul_add, eL_mul_eL_of_ne hK U b b' hb hb', eL_mul_eU U hp5,
     eU_mul_eL U hp5, eU_mul_eU hK U hp5]
   calc eU U + eU U + (eU U + eU U) = (eU U + eU U) + (eU U + eU U) := by abel
-    _ = 0 := End_add_self _
+    _ = 0 := Quasithin.RonanF95.TwoInv.add_self_End _
 
 include hK in
 theorem Eb_mul_eU (hp5 : 5 ≤ p) (b : K) : Eb U b * eU U = 0 := by
   unfold Eb
-  rw [add_mul, eL_mul_eU U hp5, eU_mul_eU hK U hp5, End_add_self]
+  rw [add_mul, eL_mul_eU U hp5, eU_mul_eU hK U hp5, Quasithin.RonanF95.TwoInv.add_self_End]
 
 include hK in
 theorem eU_mul_Eb (hp5 : 5 ≤ p) (b : K) : eU U * Eb U b = 0 := by
   unfold Eb
-  rw [mul_add, eU_mul_eL U hp5, eU_mul_eU hK U hp5, End_add_self]
+  rw [mul_add, eU_mul_eL U hp5, eU_mul_eU hK U hp5, Quasithin.RonanF95.TwoInv.add_self_End]
 
 omit [Fintype K] in
 theorem eL_smul (m : ZMod p) (hm : m ≠ 0) (b : K) : eL U (fpMap p K m * b) = eL U b := by
@@ -358,7 +356,7 @@ theorem frob_mul_Bl {g : Kˣ} {τ : E ≃ₗ[ZMod 2] E}
 theorem End_nsmul_even {n : ℕ} (hn : Even n) (x : Module.End (ZMod 2) E) : n • x = 0 := by
   obtain ⟨k, rfl⟩ := hn
   rw [add_nsmul]
-  exact End_add_self _
+  exact Quasithin.RonanF95.TwoInv.add_self_End _
 
 theorem sum_Bl (hK : Fintype.card K = p ^ 2) {g : Kˣ} (hg : ∀ x : Kˣ, x ∈ Subgroup.zpowers g)
     (hp5 : 5 ≤ p) : eU U + ∑ j ∈ Finset.range (p + 1), Bl U g j = 1 := by
@@ -425,7 +423,7 @@ theorem sum_Bl (hK : Fintype.card K = p ^ 2) {g : Kˣ} (hg : ∀ x : Kˣ, x ∈ 
   rw [hN]
   simp only [hsplit]
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, End_nsmul_even hev, zero_add,
-    hS, hT, add_assoc, End_add_self, add_zero]
+    hS, hT, add_assoc, Quasithin.RonanF95.TwoInv.add_self_End, add_zero]
 
 end Lines
 
@@ -611,11 +609,6 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Module.Finite (ZMod 2
 variable (hK : Fintype.card K = p ^ 2) (U : Multiplicative K →* (E ≃ₗ[ZMod 2] E))
 
 omit [Module.Finite (ZMod 2) E] in
-theorem nsmul_odd_vec {n : ℕ} (hn : Odd n) (m : E) : n • m = m := by
-  have h := LinearMap.congr_fun (End_nsmul_odd hn (1 : Module.End (ZMod 2) E)) m
-  simpa using h
-
-omit [Module.Finite (ZMod 2) E] in
 theorem Uop_mul_Eb (a b : K) : Uop U a * Eb U b = Eb U b * Uop U a := by
   unfold Eb
   rw [mul_add, add_mul, Uop_mul_eL, Uop_mul_eU, eU_mul_Uop]
@@ -634,7 +627,7 @@ theorem exists_moved_vector (hp5 : 5 ≤ p) (b : K) (hb : Eb U b ≠ 0) :
     rw [LinearMap.sum_apply]
     simp only [hcon _ _ hmem]
     rw [Finset.sum_const, Finset.card_univ, hK]
-    exact nsmul_odd_vec ((hp_odd hp5).pow) _
+    exact odd_nsmul_eq_self ((hp_odd hp5).pow) _
   have h2 : Eb U b (eU U (Eb U b x)) = 0 := by
     have := LinearMap.congr_fun (Eb_mul_eU hK U hp5 b) (Eb U b x)
     simpa using this
@@ -812,12 +805,12 @@ theorem exists_moved_in_fixed_line (hp5 : 5 ≤ p) {τ : E ≃ₗ[ZMod 2] E}
     rw [LinearMap.sum_apply]
     simp only [hUfix]
     rw [Finset.sum_const, Finset.card_univ, ZMod.card]
-    exact nsmul_odd_vec (hp_odd hp5) m
+    exact odd_nsmul_eq_self (hp_odd hp5) m
   have hz : eL U ω m = 0 := by
     have h1 : eL U ω * Eb U 1 = 0 := by
       unfold Eb
       rw [mul_add, eL_mul_eL_of_ne hK U ω 1 hω0 hbω, eL_mul_eU U hp5]
-      exact End_add_self _
+      exact Quasithin.RonanF95.TwoInv.add_self_End _
     rw [← hm]
     simpa using LinearMap.congr_fun h1 y
   exact heL.symm.trans hz

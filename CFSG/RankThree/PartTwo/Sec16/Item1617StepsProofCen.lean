@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofE
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -14,30 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.PartTwo.Sec15
   CFSG.RankThree.PartTwo.Sec16 CFSG.GH74.GLS CFSG.ABGLocalTools
 open scoped Pointwise
-
-theorem exists_conj_eq_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P Q K : Subgroup G} (hP : IsSylowOf p P K) (hQ : IsSylowOf p Q K) :
-    ∃ k ∈ K, Q = P.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨SP, rfl⟩ := hP
-  obtain ⟨SQ, rfl⟩ := hQ
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K SP SQ
-  refine ⟨k, k.2, ?_⟩
-  rw [← hk, Sylow.coe_subgroup_smul]
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_smul_pointwise_iff_exists, MulAut.smul_def,
-    MulAut.conj_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨z, ⟨z, hz, rfl⟩, by simp⟩
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨k * z * k⁻¹, ⟨z, hz, rfl⟩, by simp⟩
-
-theorem exists_isSylowOf_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup G} (hP : IsPGroup p P) (hPK : P ≤ K) : ∃ T, IsSylowOf p T K ∧ P ≤ T := by
-  have hP' : IsPGroup p (P.subgroupOf K) := hP.comap_subtype
-  obtain ⟨T₀, hT₀⟩ := hP'.exists_le_sylow
-  refine ⟨(T₀ : Subgroup K).map K.subtype, ⟨T₀, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hT₀ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 theorem eq_one_of_isPGroup_of_not_dvd {G : Type*} [Group G] {P T : Subgroup G}
     (hP : IsPGroup 3 P) (hT : ¬ 3 ∣ Nat.card T) [Finite T] {x : G} (hxP : x ∈ P) (hxT : x ∈ T) :
@@ -52,21 +34,6 @@ theorem eq_one_of_isPGroup_of_not_dvd {G : Type*} [Group G] {P T : Subgroup G}
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conj_mem_thetaG {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    {t : G} (ht : t ∈ (aschbacherSolvableCore 3 ↥L).map L.subtype) :
-    g * t * g⁻¹ ∈ (aschbacherSolvableCore 3 ↥L).map L.subtype := by
-  obtain ⟨t', ht', rfl⟩ := ht
-  have hmap := Sec4.map_aschbacherSolvableCore (conjL L hg)
-  have hmem : conjL L hg t' ∈ aschbacherSolvableCore 3 ↥L := by
-    rw [← hmap]
-    exact Subgroup.mem_map_of_mem _ ht'
-  exact ⟨_, hmem, conjL_apply_coe L hg t'⟩
-
-theorem not_three_dvd_card_thetaG (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 ↥L).map L.subtype) := by
-  rw [Subgroup.card_map_of_injective L.subtype_injective]
-  exact (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1
 
 theorem isSylowOf_sup_thetaG {L D : Subgroup G} (hDL : D ≤ L) (hD9 : Nat.card D = 9)
     (hD3 : IsPGroup 3 D) :
@@ -86,7 +53,7 @@ theorem isSylowOf_sup_thetaG {L D : Subgroup G} (hDL : D ≤ L) (hD9 : Nat.card 
   rw [hbot, Subgroup.card_bot, mul_one, hD9, sup_comm] at h1
   refine ⟨h1, isSylowOf_of_card le_sup_right ?_⟩
   rw [h1, hD9, Nat.factorization_mul (by intro h0; rw [h0] at hθ3; simp at hθ3) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3, zero_add,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3, zero_add,
     show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same]
 
@@ -131,9 +98,9 @@ theorem mem_zpowers_of_trivial {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {
   set X := Subgroup.zpowers u ⊔ Dt with hX
   have hXN : X ≤ Subgroup.normalizer (Dt : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr huDt) Subgroup.le_normalizer
-  obtain ⟨T, hTsyl, huT⟩ := exists_isSylowOf_le hu3g (le_sup_left : Subgroup.zpowers u ≤ X)
+  obtain ⟨T, hTsyl, huT⟩ := F135Last.exists_sylowOf_ge hu3g (le_sup_left : Subgroup.zpowers u ≤ X)
   have hSsyl : IsSylowOf 3 (T ⊓ Dt) Dt := hTsyl.inf_of_le_normalizer le_sup_right hXN
-  obtain ⟨m, hm, hSeq⟩ := exists_conj_eq_of_isSylowOf hDsyl hSsyl
+  obtain ⟨m, hm, hSeq⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hDsyl hSsyl
   have hm' : m ∈ (θG : Set G) * (D : Set G) := hDtset ▸ hm
   obtain ⟨t, ht, d₀, hd₀, rfl⟩ := hm'
   have htL : t ∈ L := hθL ht
@@ -209,11 +176,11 @@ theorem center_eq_bot_of_isZ3 {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {n
   have : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt).1
   obtain ⟨-, h2⟩ := Sec19.Step1914TriProof.isSimpleGroup_of_isoLThreePi hn hiso
-  obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
   have hq2 : 2 < 2 ^ n := by
     have : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
     omega
-  exact center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
 
 theorem card_inf_eq_nine_of_inner {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {n : ℕ}
     (hz : IsZ3LThreeTwo A c L n) {A' : Subgroup G} (hA'ab : CFSG.Assembly.IsElemAbelian 3 A')
@@ -230,7 +197,7 @@ theorem card_inf_eq_nine_of_inner {A L : Subgroup G} {c : G} (h : Ctx169 G A c L
   set θG := θ.map L.subtype with hθG
   have hθ3 := not_three_dvd_card_thetaG L
   have hθnorm : θ.Normal := by
-    have := Sec4.aschbacherSolvableCore_characteristic ↥L
+    have := Ronan148B.PS.theta_characteristic ↥L
     infer_instance
   have hA'comm : ∀ a ∈ A', ∀ b ∈ A', a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hA'ab.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -260,9 +227,9 @@ theorem card_inf_eq_nine_of_inner {A L : Subgroup G} {c : G} (h : Ctx169 G A c L
     have : ρA'.ker = (Subgroup.zpowers c).subgroupOf A' := by
       ext a
       rw [MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-    rw [this, card_subgroupOf_of_le (Subgroup.zpowers_le.mpr hcA'), h.card_zpowers]
+    rw [this, natCard_subgroupOf (Subgroup.zpowers_le.mpr hcA'), h.card_zpowers]
   have hR9 : Nat.card ρA'.range = 9 := by
-    have h1 := card_eq_card_range_mul_card_ker ρA'
+    have h1 := card_eq_range_mul_ker ρA'
     rw [hA'27, hkercard] at h1
     omega
   set ι : ↥L ⧸ θ →* MulAut (↥L ⧸ θ) := MulAut.conj with hι
@@ -293,7 +260,7 @@ theorem card_inf_eq_nine_of_inner {A L : Subgroup G} {c : G} (h : Ctx169 G A c L
       obtain ⟨t, ht, hte⟩ := hly y y.2
       set p := L.normalizerMonoidHom ⟨a, hA'N a.2⟩ y with hp
       set q : ↥L := ⟨l, hl⟩ * y * ⟨l, hl⟩⁻¹ with hq
-      have hm : (p : G) = a * y * a⁻¹ := Sec4.normalizerMonoidHom_apply_coe _ _
+      have hm : (p : G) = a * y * a⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom _ _
       have htm : t = p * q⁻¹ :=
         Subtype.ext (by simp only [hq, Subgroup.coe_mul, Subgroup.coe_inv, hm]; exact hte)
       rw [htm] at ht
@@ -340,7 +307,7 @@ theorem card_inf_eq_nine_of_inner {A L : Subgroup G} {c : G} (h : Ctx169 G A c L
     have h1 := hD₁comm ⟨a, ha⟩ _ hx'
     rw [QuotientGroup.mk'_apply, hρapp] at h1
     set p := L.normalizerMonoidHom ⟨a, hA'N ha⟩ x' with hp
-    have hm : (p : G) = a * x' * a⁻¹ := Sec4.normalizerMonoidHom_apply_coe _ _
+    have hm : (p : G) = a * x' * a⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom _ _
     rw [QuotientGroup.eq] at h1
     refine ⟨⟨p, ?_, hm⟩, ?_⟩
     · change QuotientGroup.mk' θ p ∈ D₁
@@ -358,12 +325,12 @@ theorem card_inf_eq_nine_of_inner {A L : Subgroup G} {c : G} (h : Ctx169 G A c L
     refine sup_le (fun a ha => ?_) Subgroup.le_normalizer
     exact Subgroup.mem_normalizer_fintype fun x hx => (hact a ha x hx).1
   have hA'3 : IsPGroup 3 A' := IsPGroup.of_card (n := 3) (by rw [hA'27]; norm_num)
-  obtain ⟨T, hTsyl, hA'T⟩ := exists_isSylowOf_le hA'3 (le_sup_left : A' ≤ A' ⊔ Dt)
+  obtain ⟨T, hTsyl, hA'T⟩ := F135Last.exists_sylowOf_ge hA'3 (le_sup_left : A' ≤ A' ⊔ Dt)
   have hSsyl : IsSylowOf 3 (T ⊓ Dt) Dt := hTsyl.inf_of_le_normalizer le_sup_right hDtN
   have hS9 : Nat.card (T ⊓ Dt : Subgroup G) = 9 := by
     rw [hSsyl.card_eq, hDtcard,
       Nat.factorization_mul (by intro h0; rw [h0] at hθ3; simp at hθ3) (by norm_num),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3, zero_add,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3, zero_add,
       show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
   have hSA' : T ⊓ Dt ≤ A' ⊓ L := by
@@ -429,7 +396,7 @@ theorem ks1618Card_of (h1616 : Step1616) (hI : KS1618Inner) : KS1618Card := by
   have hmemA' : ∀ x, x ∈ A' ↔ g * x * g⁻¹ ∈ A := fun x => by
     rw [hA', Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
   have hA'ab : CFSG.Assembly.IsElemAbelian 3 A' :=
-    Proof1617.isElemAbelian_map' _ h.isElemAbelian
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ h.isElemAbelian
   have hA'27 : Nat.card A' = 27 := by
     rw [hA', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, h.card_eq]
   have hcA' : c ∈ A' := (hmemA' c).mpr hgc
@@ -457,7 +424,7 @@ theorem ks1618Card_of (h1616 : Step1616) (hI : KS1618Inner) : KS1618Card := by
     rwa [heq] at h1
   have h9 := Proof1617.card_inf_eq_nine_of_inner h hz hA'ab hA'27 hcA' hA'max hinner
   have hAA' : A'.map (MulAut.conj g).toMonoidHom = A := by
-    rw [hA', Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+    rw [hA', Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   have heq : A ⊓ L.map (MulAut.conj g).toMonoidHom =
       (A' ⊓ L).map (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, hAA']

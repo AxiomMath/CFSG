@@ -14,11 +14,6 @@ theorem pCore_card_two_pow {Q : Type} [Group Q] [Finite Q] (B : Subgroup Q) :
   have hp := CFSG.pCore_isPGroup (p := 2) (G := ↥B)
   exact (IsPGroup.iff_card).mp hp
 
-theorem card_eq_quot_mul {Q : Type} [Group Q] (B : Subgroup Q) :
-    Nat.card ↥B = Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) * Nat.card (CFSG.pCore 2 ↥B) := by
-  rw [mul_comm, ← Subgroup.card_mul_index (CFSG.pCore 2 ↥B)]
-  rfl
-
 theorem card_map_dvd {G H : Type} [Group G] [Group H] (f : G →* H) (N : Subgroup G) :
     Nat.card ↥(N.map f) ∣ Nat.card ↥N := by
   let g : ↥N →* ↥(N.map f) :=
@@ -66,16 +61,6 @@ theorem odd_normal_eq_bot {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q}
     have h2N : 2 ∣ Nat.card N := dvd_trans h2 hd
     exfalso
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2N)
-
-theorem isExt_card_eq {X : Type} [Group X] {PV PY : ∀ (V : Type) [Group V], Prop}
-    (h : CFSG.Quasithin.IsExt X PV PY) :
-    ∃ (V : Subgroup X) (_ : V.Normal), PV ↥V ∧ PY (X ⧸ V) ∧
-      Nat.card X = Nat.card ↥V * Nat.card (X ⧸ V) := by
-  obtain ⟨V, hVn, hPV, hPY⟩ := h
-  refine ⟨V, hVn, hPV, hPY, ?_⟩
-  have hm := Subgroup.card_mul_index V
-  rw [Subgroup.index] at hm
-  exact hm.symm
 
 theorem card_dvd_of_injective {G H : Type} [Group G] [Group H] [Finite H] (f : G →* H)
     (hf : Function.Injective f) : Nat.card G ∣ Nat.card H := by

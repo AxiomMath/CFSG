@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.A38cOrders
 public import CFSG.Quasithin.H13.VolIA38SLThree
 public import CFSG.Quasithin.Vol2.Ch10SecQ1Sp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,7 +24,7 @@ theorem b42_card_two_of_a38Types
     (hL : A38Types ↥L) [hs : IsSimpleGroup ↥L] :
     BinaryNaturalSL L ⊤ ⊥ 3 1 ∨ AlternatingNatural L ⊤ ⊥ 5 := by
   have hcard : A38Order (Nat.card ↥L) := a38Order_card hL
-  have hnc := InternalSec.exists_noncomm_of_isQuasisimple hB.2.2.1
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB.2.2.1
   have hGL : G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
     hB.2.1 ▸ le_normalizer_quasithinGenFitting G
   have hnt : Nontrivial ↥L := hs.toNontrivial
@@ -51,7 +55,7 @@ theorem b42_card_two_of_a38Types
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hA2] at h
       exact h.symm
     have hLc2 : Nat.card ↥L = 2 ^ n * (4 ^ n - 1) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_two_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_SL_two_pow hFc]
     rcases Nat.lt_or_ge n 2 with h2 | h2
     · have hn1 : n = 1 := by omega
       subst hn1
@@ -84,7 +88,7 @@ theorem b42_card_two_of_a38Types
       rw [hJL] at e
       refine a38Order_not_rankTwoOrder hcard
         (Or.inr (Or.inr (Or.inr (Or.inl ⟨n, h1, ?_⟩))))
-      rw [← Nat.card_congr e.toEquiv, card_Sp4_pow hFc, ordBC_two_two_pow h1, ← pow_mul,
+      rw [← Nat.card_congr e.toEquiv, card_Sp4_pow hFc, GroupTheory.ordBC_two_two_pow h1, ← pow_mul,
         ← pow_mul, mul_comm n 4, mul_comm n 2]
   ·
     exfalso
@@ -100,7 +104,7 @@ theorem b42_card_two_of_a38Types
     exfalso
     omega
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (QuasithinUnique.Bridge.alt_isSimple (m := 7) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_a38Order_2520).elim
     rw [← Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)]
@@ -110,7 +114,7 @@ theorem b42_card_two_of_a38Types
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3
@@ -120,20 +124,20 @@ theorem b42_card_two_of_a38Types
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     rcases hn with rfl | rfl
     · refine card_false ?_ not_a38Order_20160
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_four hF2]
     · refine card_false ?_ not_a38Order_9999360
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five hF2]
   ·
     exfalso
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 4) (by norm_num)) π hR.1
     refine card_false ?_ not_a38Order_20160
-    rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_two]
+    rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_SL_four_two]
   ·
     exfalso
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 5) (by norm_num)) π hR.1
     refine card_false ?_ not_a38Order_9999360
-    rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_two]
+    rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five_zmod_two]
 
 end CFSG.Quasithin

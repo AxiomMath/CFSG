@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDStrongOrbit
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem lemmaQ {V A M M' : Subgroup G} {k : ℕ} (hV2 : ∀ v ∈ V, v ^ 2 = 1)
     apply hne
     refine hU _ huV hu1 (le_trans ?_ hle)
     exact inf_le_right
-  have hv2 : IsPGroup 2 (zpowers v) := isPGroup_two_zpowers_of_sq_eq_one (hV2 v hvV)
+  have hv2 : IsPGroup 2 (zpowers v) := frattini_isPGroup_zpowers (hV2 v hvV)
   have h2k := hδ v hvM' hv2 a ha hu1 hCu
   have hle : (A ⊓ centralizer ({v} : Set G)).relIndex A ≤ B.relIndex A := by
     refine relIndex_le_of_le_left ?_ (Subgroup.index_ne_zero_of_finite (H := B.subgroupOf A))

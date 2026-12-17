@@ -78,7 +78,7 @@ theorem nsJA2_eq_of_blockSU_of_card_three_le
     simpa [Y] using hc
   have hYcomp : CFSG.Assembly.IsComponentOf Y (ψ.range ⊓ Subgroup.centralizer S) :=
     ⟨hYle, hYsub, hYq⟩
-  have hEq : J = Y := eq_of_isComponentOf_le hJ hYcomp hiJ'
+  have hEq : J = Y := QTwo.plh_eq_of_isComponentOf_of_le hJ hYcomp hiJ'
   simpa [P, Y] using hEq
 
 theorem nsJA2_false_of_solvable_blockSU_two_one
@@ -111,7 +111,7 @@ theorem nsJA2_exists_triple
   have hDleBs : D ≤ Bs := hcfg.1.1.2.2.1.1.trans hcfg.1.1.2.1.1
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := h.four_le; omega⟩
   have hm : 2 < m + 1 := by have := h.four_le; omega
-  have hufd : UnitaryFieldData 2 f K := ggNSPosPC_ufd h
+  have hufd : UnitaryFieldData 2 f K := ggNSPosPE3_ufd h
   let ψ' : ↥(unitarySU 2 f K (m + 1)) →* G := nsJA2Cover h.card ψ
   let δwit : (e : G) → e ∈ Bs → Fin (m + 1) → Kˣ := fun e he =>
     Classical.choose (nsJA2Cover_mem_suPairs h.card

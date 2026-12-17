@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K1510R.StairThomp
 public import CFSG.RankThree.PartOne.S12.Sec1510Node
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S12.Sec12FusChoice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -129,7 +130,7 @@ theorem stair_of_empty {p : ℕ} (hp5 : p = 5) (h155 : Node155) {A : Subgroup G}
     intro n hn
     refine Subgroup.mem_subgroupOf.2 (hNJ _ ?_)
     rw [← hQsub] at hn
-    exact Sec1510Node.mem_normalizer_of_subgroupOf hQC hn
+    exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hQC hn
   intro g hg
   obtain ⟨k, hk, hkn⟩ := hQ'frat ⟨g, hg⟩
   have hk' : k ∈ (lieNormalizer 5 E).subgroupOf Ce := (sup_le hVN hQ'N) hk

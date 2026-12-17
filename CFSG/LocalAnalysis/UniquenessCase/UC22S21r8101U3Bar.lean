@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InnerTorusFacts
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyEightOq
 import CFSG.RankThree.PartOne.Q1327S.Arith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -25,7 +27,7 @@ theorem u4p_eq_five_or_eleven_le {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hev
     (hpd : p ∣ 2 ^ n + 1) : p = 5 ∨ 11 ≤ p := by
   have h3 : p ≠ 3 := by
     rintro rfl
-    exact UC6S898.not_three_dvd_two_pow_add_one_of_even hev hpd
+    exact not_three_dvd_two_pow_add_one_of_even hev hpd
   have h7 : p ≠ 7 := CFSG.RankThree.PartOne.Q1327S.ne_seven_of_dvd_two_pow_add_one hpd
   have h2 := hp.two_le
   rcases lt_or_ge p 11 with h11 | h11
@@ -76,7 +78,7 @@ theorem not_dvd_n (u : U4P D L K n p) {r : ℕ} (hr : r.Prime) (hrp : r ∣ 2 ^ 
   rcases (Nat.Prime.dvd_mul hr).1 h with h | h
   · exact u.r_ne_two hr hrp ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
   · obtain rfl := (Nat.prime_dvd_prime_iff_eq hr u.prime_p).1 h
-    exact UC6S898.not_dvd_two_pow_sub_one_self hr hrp
+    exact not_dvd_two_pow_sub_one hr hrp
 
 theorem r_dvd_two_pow (u : U4P D L K n p) {r : ℕ} (hrp : r ∣ 2 ^ p - 1) : r ∣ 2 ^ n - 1 :=
   hrp.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 u.p_dvd_n)
@@ -233,12 +235,12 @@ theorem u81_comm (u : U4P D L K n p) {r : ℕ} (hr : r.Prime) (hrp : r ∣ 2 ^ p
     have a10 : Commute x₁ y₀ := (hcomm y₀ hy₀.2 x₁ hx₁.2).symm
     have a11 : Commute x₁ y₁ := congrArg Subtype.val
       (mul_comm' (⟨x₁, hx₁⟩ : ↥(barImage D.M R ⊓ barImage D.M K)) ⟨y₁, hy₁⟩)
-    have a20 : Commute c y₀ := (hC (mem_sup_left hy₀.2) hc.2).symm
-    have a21 : Commute c y₁ := (hC (mem_sup_right hy₁.2) hc.2).symm
+    have a20 : Commute c y₀ := (hC (Subgroup.mem_sup_left hy₀.2) hc.2).symm
+    have a21 : Commute c y₁ := (hC (Subgroup.mem_sup_right hy₁.2) hc.2).symm
     have a22 : Commute c d :=
       congrArg Subtype.val (mul_comm' (⟨c, hc⟩ : ↥(barImage D.M R ⊓ centralizer _)) ⟨d, hd⟩)
-    exact (((a00.mul_right a01).mul_right (hC (mem_sup_left hx₀.2) hd.2)).mul_left
-      ((a10.mul_right a11).mul_right (hC (mem_sup_right hx₁.2) hd.2))).mul_left
+    exact (((a00.mul_right a01).mul_right (hC (Subgroup.mem_sup_left hx₀.2) hd.2)).mul_left
+      ((a10.mul_right a11).mul_right (hC (Subgroup.mem_sup_right hx₁.2) hd.2))).mul_left
       ((a20.mul_right a21).mul_right a22)
   intro x hx y hy
   have hxM := hR.le hx

@@ -50,7 +50,7 @@ theorem baseChangeGL_rootDiagUnit_mem_twistedFixed [IsAlgClosed L] {σ : K →+*
     baseChangeGL (algebraMap K L) (rootDiagUnit TwistTag.E6.tag b) ∈
       twistedFixedGroup TwistTag.E6 L Fr := by
   refine ⟨?_, ?_⟩
-  · rw [baseChangeGL_rootDiagUnit]
+  · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact (exceptional_Lang_adjoint_diagonal_lift _ L _).1
   · change twistHom TwistTag.E6 L Fr (baseChangeGL (algebraMap K L)
       (rootDiagUnit TwistTag.E6.tag b)) = baseChangeGL (algebraMap K L)
@@ -102,7 +102,7 @@ theorem exists_compat_of_mem_graphFixedTorus {n : ℕ} (hK : Nat.card K = (2 ^ n
     rw [h1]
     change _ = algebraMap K L (σ (b i : K))
     rw [hσ, map_pow]
-  · rw [baseChangeGL_rootDiagUnit]
+  · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     exact hι i
@@ -166,7 +166,7 @@ theorem entrywise_mem_twInndiag {σ : K ≃+* K} (δ : K ≃+* K) {w : ModGL Twi
       rw [units_map_entrywiseHom_rootDiagUnit_ringEquiv]
       refine rootDiagUnit_mem_twInndiag fun i => ?_
       have hδσ : δ.toRingHom.comp σ.toRingHom = σ.toRingHom.comp δ.toRingHom :=
-        congrArg RingEquiv.toRingHom (ringEquiv_mul_comm_of_finite δ σ)
+        congrArg RingEquiv.toRingHom (ComponentClassification.UnbalancedCatalog.ringAut_commute δ σ)
       apply Units.ext
       simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
       rw [hb i]

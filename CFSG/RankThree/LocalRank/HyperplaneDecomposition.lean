@@ -43,6 +43,7 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,23 +129,6 @@ end Averaging
 
 section Hyperplane
 
-theorem sup_eq_top_of_index_eq_prime {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
-    {D E : Subgroup G} (hD : D.index = p) (hE : E.index = p) (hDE : D ≠ E) : D ⊔ E = ⊤ := by
-  have h := Subgroup.relIndex_mul_index (le_sup_left : D ≤ D ⊔ E)
-  rw [hD] at h
-  rcases (Nat.dvd_prime hp).mp (Dvd.intro_left _ h) with h1 | h1
-  · exact Subgroup.index_eq_one.mp h1
-  · exfalso
-    rw [h1] at h
-    have hrel : D.relIndex (D ⊔ E) = 1 :=
-      Nat.eq_of_mul_eq_mul_right hp.pos (h.trans (one_mul p).symm)
-    have hED : E ≤ D := le_sup_right.trans (Subgroup.relIndex_eq_one.mp hrel)
-    have h2 := Subgroup.relIndex_mul_index hED
-    rw [hD, hE] at h2
-    have hrel2 : E.relIndex D = 1 :=
-      Nat.eq_of_mul_eq_mul_right hp.pos (h2.trans (one_mul p).symm)
-    exact hDE (le_antisymm (Subgroup.relIndex_eq_one.mp hrel2) hED)
-
 theorem natCast_card_subgroup_ne_zero {G : Type*} [Group G] [Finite G] {K : Type*} [Field K]
     {p : ℕ} (hp : p.Prime) (hG : ∀ g : G, g ^ p = 1) (hK : (p : K) ≠ 0) (B : Subgroup G) :
     (Nat.card B : K) ≠ 0 := by
@@ -192,7 +176,7 @@ theorem averaging_eq_zero_of_mem_invariants (hp : p.Prime) (hA : ∀ a : A, a ^ 
           _ = w := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
             one_apply_eq_self] }
   have hS : S = ⊤ := by
-    rw [eq_top_iff, ← sup_eq_top_of_index_eq_prime hp hD hE hDE]
+    rw [eq_top_iff, ← hyperplane_sup_eq_top hp hD hE hDE]
     exact sup_le (fun d hd => hwD d hd) (fun e he => hwE e he)
   have hwtop : w ∈ Representation.invariants (α.comp (⊤ : Subgroup A).subtype) := by
     rw [Representation.mem_invariants]

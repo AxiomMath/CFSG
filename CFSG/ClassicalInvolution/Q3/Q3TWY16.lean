@@ -37,7 +37,7 @@ theorem exists_noncommuting_pair_spin3 (hQ : (polarBilin Q).Nondegenerate)
     ∃ T ∈ 𝓕, ∃ T' ∈ 𝓕, Commutes T R₀ ∧ Commutes T R₁ ∧ Commutes T' R₀ ∧ Commutes T' R₁ ∧
       ¬ Commutes T T' ∧ T ≠ T' := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨i₀, hi₀⟩ := cq.map_mem _ h₀
   obtain ⟨i₁, hi₁⟩ := cq.map_mem _ h₁
   have hdata := adj_data hodd (by omega) hi₀ hi₁ (cq.modelAdj h₀ h₁ hadj)
@@ -115,10 +115,10 @@ theorem exists_noncommuting_members3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω
   obtain ⟨N, hN, hNT⟩ := e.comp T hT
   obtain ⟨N', hN', hN'T⟩ := e.comp T' hT'
   refine ⟨N, hN, N', hN', ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hK hT hNT hKR).mpr c0)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hβ hT hNT hβR).mpr c1)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN' hK hT' hN'T hKR).mpr c0')
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN' hβ hT' hN'T hβR).mpr c1')
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hK hT hNT hKR).mpr c0)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hβ hT hNT hβR).mpr c1)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN' hK hT' hN'T hKR).mpr c0')
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN' hβ hT' hN'T hβR).mpr c1')
   · exact fun h => hnc ((e.commutes_iff hY hΩ hex hP1 hO3 hN hN' hT hNT hN'T).mp h)
   · intro h
     refine hne (eq_of_map_eq_of_pow3 e.φ e.ker_le (e.ker_cop hY) (hY.pow3 T hT)

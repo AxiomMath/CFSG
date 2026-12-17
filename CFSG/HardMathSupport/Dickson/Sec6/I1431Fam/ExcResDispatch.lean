@@ -39,7 +39,7 @@ theorem excres_noField_of_lang {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = 
     rw [hβdef, MulAut.conj_apply]
     exact hx c
   have hτG2 : τ ≠ .G2 := by rcases hτ with rfl | rfl | rfl | rfl <;> decide
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three (by exact_mod_cast hL3)
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three (by exact_mod_cast hL3)
     (fun h => absurd h hτG2) hT ha3 h1
   have hPIL := perfectInLayer_of_langSetup_of_prime S Nat.prime_three ι hι hrange β hβ hT ha3 h1
     hTame

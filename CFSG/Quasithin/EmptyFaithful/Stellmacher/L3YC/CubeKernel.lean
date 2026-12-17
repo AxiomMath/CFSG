@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.V4Aut
 public import CFSG.Quasithin.EmptyFaithful.T1515C6P
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.Open
 namespace Stellmacher.L3YC
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {y : G} {a : ℕ} (hy : y ^ 3 ^ a = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  intro x
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp x.2
-  refine ⟨a, Subtype.ext ?_⟩
-  show (x : G) ^ 3 ^ a = 1
-  rw [← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
 
 variable [Finite G]
 
@@ -37,9 +30,9 @@ theorem centralizes_of_cube_kernel {H V Q : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA := card_mulAut_of_card_four hV4 hsq
   obtain ⟨P₀, hP₀S, hyP₀⟩ := exists_isSylowIn_ge 3
-    (Subgroup.zpowers_le.mpr hyH : Subgroup.zpowers y ≤ H) (isPGroup_zpowers_of_pow hya)
+    (Subgroup.zpowers_le.mpr hyH : Subgroup.zpowers y ≤ H) (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hya)
   obtain ⟨P₁, hP₁S, hgP₁⟩ := exists_isSylowIn_ge 3
-    (Subgroup.zpowers_le.mpr hgH : Subgroup.zpowers g ≤ H) (isPGroup_zpowers_of_pow hgm)
+    (Subgroup.zpowers_le.mpr hgH : Subgroup.zpowers g ≤ H) (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hgm)
   obtain ⟨n, hnH, hn⟩ := isSylowIn_conj_of hP₀S hP₁S
   have hgP₀ : n⁻¹ * g * n ∈ P₀ := by
     have hg1 : g ∈ P₁ := hgP₁ (Subgroup.mem_zpowers g)

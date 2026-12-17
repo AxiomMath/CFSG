@@ -7,33 +7,14 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
 namespace CFSG.Quasithin.H13.A7
 
 open Polynomial Module
-
-theorem commute_aeval_of_commute {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
-    {t x : A} (h : Commute t x) (p : R[X]) : Commute t (aeval x p) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add]
-    exact hp.add_right hq
-  | monomial n r =>
-    rw [aeval_monomial]
-    exact (Algebra.commute_algebraMap_right r t).mul_right (h.pow_right n)
-
-theorem irreducible_X_sq_add_X_add_one_zmod_two :
-    Irreducible (X ^ 2 + X + 1 : (ZMod 2)[X]) := by
-  refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot ?_ ?_
-  · have : (X ^ 2 + X + 1 : (ZMod 2)[X]).natDegree = 2 := by compute_degree!
-    rw [this]
-    decide
-  · intro x hx
-    rw [IsRoot, eval_add, eval_add, eval_pow, eval_X, eval_one] at hx
-    revert hx
-    fin_cases x <;> decide
 
 theorem A7_small_binary_S5_representations_kill_A5 {W : Type*} [AddCommGroup W]
     [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W] (hW : finrank (ZMod 2) W ≤ 6)
@@ -42,7 +23,7 @@ theorem A7_small_binary_S5_representations_kill_A5 {W : Type*} [AddCommGroup W]
     ∀ a ∈ alternatingGroup (Fin 5), β a = 1 := by
   classical
   set f : (ZMod 2)[X] := X ^ 2 + X + 1 with hfdef
-  have hfirr : Irreducible f := irreducible_X_sq_add_X_add_one_zmod_two
+  have hfirr : Irreducible f := irreducible_quad
   have : Fact (Irreducible f) := ⟨hfirr⟩
   have hf0 : f ≠ 0 := hfirr.ne_zero
   have hfdeg : f.natDegree = 2 := by
@@ -80,7 +61,7 @@ theorem A7_small_binary_S5_representations_kill_A5 {W : Type*} [AddCommGroup W]
     | ih p =>
       rw [hφmk]
       have hc : Commute ((β g : W →ₗ[ZMod 2] W)) J := LinearMap.ext fun v => hβJ g v
-      exact LinearMap.congr_fun (commute_aeval_of_commute hc p).eq w
+      exact LinearMap.congr_fun (commute_aeval_right hc p).eq w
   let β' : Equiv.Perm (Fin 5) →* (W ≃ₗ[AdjoinRoot f] W) :=
     { toFun := fun g =>
         { toFun := β g

@@ -4,6 +4,7 @@ public import CFSG.Walter.Bender1970.S1.QdNotInvolved
 public import CFSG.Adapters.GlaubermanZJ
 public import CFSG.Walter.W67.Section5.Lemma53
 public import CFSG.Walter.W67.Section5.P56Series
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_normalizer_ZJ (S : Subgroup G) :
     S ≤ Subgroup.normalizer ((Glauberman.ZJ (G := G) S : Subgroup G) : Set G) := by
   intro g hg
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   have h1 := Adapters.thompsonCenter_map_mulEquiv S (MulAut.conj g)
   have hle : S.map (MulAut.conj g).toMonoidHom ≤ S := by
     rintro _ ⟨y, hy, rfl⟩

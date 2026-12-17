@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KGenTwoModAbFix
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

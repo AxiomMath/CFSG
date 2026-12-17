@@ -201,7 +201,7 @@ theorem mem_normalizer_of_isComponent (hO : CFSG.pPrimeCore 3 G = ⊥) {z : G}
   have hYK : Y ≤ Subgroup.normalizer (K : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hzK)
   have hZ3 : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
-  obtain ⟨S, hS, hZS⟩ := Sec13.Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨S, hS, hZS⟩ := Sec14.Ronan148D.exists_isSylowOf_ge
     (le_sup_right : Z ≤ Y) hZ3
   have hSK : IsSylowOf 3 (S ⊓ K) K := hS.inf_of_le_normalizer le_sup_left hYK
   have hLK : L ≤ K := le_sup_left.trans le_sup_left

@@ -42,15 +42,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup
 
-theorem exists_rep_of_ker_le {J B L : Type*} [Group J] [Group B] [Group L] (f : J →* B)
-    (hf : Function.Surjective f) (ρ : J →* L) (hker : ∀ j : J, f j = 1 → ρ j = 1) :
-    ∃ ρ' : B →* L, ∀ j : J, ρ' (f j) = ρ j := by
-  have hle : f.ker ≤ ρ.ker := fun j hj =>
-    MonoidHom.mem_ker.mpr (hker j (MonoidHom.mem_ker.mp hj))
-  refine ⟨f.liftOfSurjective hf ⟨ρ, hle⟩, fun j => ?_⟩
-  exact MonoidHom.liftOfRightInverse_comp_apply f (Function.surjInv hf)
-    (Function.rightInverse_surjInv hf) ⟨ρ, hle⟩ j
-
 theorem exists_noncomm_of_sup_eq_top {X : Type} [Group X] {A B : Subgroup X}
     (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b)
     (htop : A ⊔ B = ⊤) (hX : ∃ a b : X, a * b ≠ b * a) : ∃ a ∈ A, ∃ b ∈ B, a * b ≠ b * a := by
@@ -186,7 +177,7 @@ theorem not_two_pow_of_partition {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
   have hq2 : 2 ≤ q := by
     rw [← hq]
     calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hn
+      _ ≤ 2 ^ n := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hn
   have hq1 : 1 ≤ q := by omega
   set r : ℕ := q - 1 with hr
   have hq_eq : q = r + 1 := by rw [hr]; exact (Nat.sub_add_cancel hq1).symm
@@ -199,7 +190,7 @@ theorem not_two_pow_of_partition {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     ring
   have hm5 : 5 ≤ q ^ 3 - q ^ 2 + 1 := by
     rw [hm_eq]
-    have hq22 : 2 ^ 2 ≤ q ^ 2 := pow_le_pow_left' hq2 2
+    have hq22 : 2 ^ 2 ≤ q ^ 2 := pow_le_pow_left hq2 2
     have hr1 : 1 ≤ r := by rw [hr]; omega
     have h4 : 4 ≤ q ^ 2 * r := by
       calc 4 = 2 ^ 2 * 1 := by norm_num

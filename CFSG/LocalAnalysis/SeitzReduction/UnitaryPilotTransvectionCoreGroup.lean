@@ -470,10 +470,6 @@ theorem tvAdm_single {k : Fin n} (hk : k ∈ ({i, j}ᶜ : Finset (Fin n))) {c s 
     Pi.single_eq_of_ne (ne_right_of_mem_compl hk).symm _,
     by rw [tvBar_single, single_dotProduct, Pi.single_eq_same, hs]⟩
 
-theorem exists_add_bar_eq {t : K} (ht : h.bar t = t) : ∃ s : K, s + h.bar s = t := by
-  obtain ⟨s, hs⟩ := h.traceLin_surjective ⟨t, h.mem_fixedField.mpr ht⟩
-  exact ⟨s, congrArg Subtype.val hs⟩
-
 theorem bar_norm (c : K) : h.bar (h.bar c * c) = h.bar c * c := by
   rw [map_mul, h.bar_bar, mul_comm]
 

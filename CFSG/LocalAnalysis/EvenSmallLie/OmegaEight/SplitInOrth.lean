@@ -98,9 +98,9 @@ theorem inducesOrth_of_refl (hR : RadicalData ε L U Q P a ψ p)
   set IP := (φ.comp (inclusion hR.P_le_normalizer)).range
   have hIPI : IP ≤ I := by
     rintro _ ⟨x, rfl⟩
-    exact ⟨inclusion hR.P_le_normalizer x, mem_subgroupOf.2 (mem_sup_left x.2), rfl⟩
+    exact ⟨inclusion hR.P_le_normalizer x, mem_subgroupOf.2 (Subgroup.mem_sup_left x.2), rfl⟩
   have hr : φ ⟨x₀, hx₀N⟩ ∈ I :=
-    ⟨⟨x₀, hx₀N⟩, mem_subgroupOf.2 (mem_sup_right (mem_zpowers x₀)), rfl⟩
+    ⟨⟨x₀, hx₀N⟩, mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_zpowers x₀)), rfl⟩
   have hrIP : φ ⟨x₀, hx₀N⟩ ∉ IP := by
     rintro ⟨x, hx⟩
     have h1 := hR.dickC_colsF_lin x.2

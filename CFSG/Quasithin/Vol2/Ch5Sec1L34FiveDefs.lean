@@ -41,25 +41,6 @@ theorem fiveInner_of_card_outer_le_two {W : Type} [Group W] [Finite W]
   obtain ⟨x, hx⟩ := h4
   exact ⟨x, hx.symm⟩
 
-theorem center_eq_bot_of_isSimpleGroup {W : Type*} [Group W] [IsSimpleGroup W] {a b : W}
-    (hab : a * b ≠ b * a) : Subgroup.center W = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center W) with h | h
-  · exact h
-  · have ha : a ∈ Subgroup.center W := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
-theorem center_eq_bot_of_card_not_prime {W : Type*} [Group W] [IsSimpleGroup W]
-    (h : ¬ (Nat.card W).Prime) : Subgroup.center W = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center W) with hc | hc
-  · exact hc
-  · have hmem : ∀ b : W, b ∈ Subgroup.center W := fun b => by
-      rw [hc]
-      exact Subgroup.mem_top b
-    have : IsMulCommutative W := ⟨⟨fun a b => Subgroup.mem_center_iff.mp (hmem b) a⟩⟩
-    exact absurd (Group.is_simple_iff_prime_card.mp inferInstance) h
-
 theorem nonempty_quotCenter_equiv {X W : Type*} [Group X] [Group W] (e : X ≃* W)
     (hW : Subgroup.center W = ⊥) :
     Subgroup.center X = ⊥ ∧ Nonempty (X ⧸ Subgroup.center X ≃* W) := by
@@ -91,15 +72,6 @@ theorem card_eq_of_isSylowTwoOf_top {W : Type*} [Group W] [Finite W] {S : Subgro
   simp only [add_zero] at h2
   rw [hj, h2]
 
-theorem isSylowTwoOf_map_mulEquiv {W W' : Type*} [Group W] [Group W'] (e : W ≃* W')
-    {S : Subgroup W} (hS : IsSylowTwoOf S ⊤) : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hS.2.1.map _, ?_⟩
-  have h1 : ((S.map e.toMonoidHom).subgroupOf ⊤).index = (S.map e.toMonoidHom).index :=
-    Subgroup.relIndex_top_right _
-  have h2 : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right S
-  rw [h1, Subgroup.index_map_of_bijective e.bijective, ← h2]
-  exact hS.2.2
-
 theorem fiveRigid_of_mulEquiv {W W' : Type} [Group W] [Group W'] (e : W ≃* W')
     (h : FiveRigid W) : FiveRigid W' := by
   obtain ⟨hZ, hinn, hno⟩ := h
@@ -112,26 +84,9 @@ theorem fiveRigid_of_mulEquiv {W W' : Type} [Group W] [Group W'] (e : W ≃* W')
     rw [MulEquiv.apply_symm_apply] at h2
     rw [MulAut.conj_apply, ← e.apply_symm_apply (α y), h2, map_mul, map_mul, map_inv,
       MulEquiv.apply_symm_apply]
-  · refine hno _ _ (isSylowTwoOf_map_mulEquiv e.symm hS) (Subgroup.map_mono hSH) ?_
+  · refine hno _ _ (F431.U42.isSylowTwoOf_top_map' e.symm hS) (Subgroup.map_mono hSH) ?_
     rw [Subgroup.card_map_of_injective e.symm.injective,
       Subgroup.card_map_of_injective e.symm.injective]
     exact hcard
-
-theorem mem_normalizer_of_commute {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, x * g = g * x) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : g * x * g⁻¹ = x := by rw [← h x hx]; group
-    rw [h1]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    have h2 : g * x = g * (g * x * g⁻¹) := by
-      calc g * x = g * x * g⁻¹ * g := by group
-        _ = g * (g * x * g⁻¹) := h1
-    rw [mul_left_cancel h2]
-    exact hx
 
 end CFSG.Quasithin.H13.FiveNorm

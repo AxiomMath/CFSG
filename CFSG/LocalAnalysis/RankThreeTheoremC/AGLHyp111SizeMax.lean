@@ -248,8 +248,4 @@ theorem hyp111Pair_of_competitorFactor (h9 : AGL81NineCompetitorQ G) (hg : AGLGl
   ∀ (A K : Type) [Group A] [Finite A] [Group K], (IsAltTwoP 3 A ∨ IsLinThreeFour A) →
     NineThreeListGroup 3 K → Involves A K → IsAltTwoP 3 K ∨ IsLinThreeFour K
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 end CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111

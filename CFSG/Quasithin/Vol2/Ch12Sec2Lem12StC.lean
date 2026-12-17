@@ -52,10 +52,6 @@ theorem pairing_permAct {n : ℕ} (σ : Equiv.Perm (Fin n)) (m x : PermMod n) :
   rw [Equiv.Perm.inv_def, Equiv.symm_apply_apply]
 
 open G6 in
-theorem permAct_allOnes {n : ℕ} (σ : Equiv.Perm (Fin n)) : permAct n σ (allOnes n) = allOnes n :=
-  rfl
-
-open G6 in
 theorem pairing_permAct_eq {n : ℕ} (σ : Equiv.Perm (Fin n)) (m x : PermMod n)
     (hσ : m⁻¹ * permAct n σ⁻¹ m ∈ Subgroup.zpowers (allOnes n)) (hx : x ∈ coreMod n) :
     pairing m (permAct n σ x) = pairing m x := by
@@ -78,7 +74,7 @@ theorem rel_inv {n : ℕ} {σ : Equiv.Perm (Fin n)} {m : PermMod n}
   have h2 : m = permAct n σ⁻¹ m * allOnes n ^ k := by
     have := congrArg (permAct n σ⁻¹) h1
     rw [← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one, MulAut.one_apply, map_mul,
-      map_zpow, permAct_allOnes] at this
+      map_zpow, LocalAnalysis.UniquenessCase.PartTwo.s1614_permAct_allOnes] at this
     exact this
   have hp : permAct n σ⁻¹ m = m * (allOnes n ^ k)⁻¹ := eq_mul_inv_of_mul_eq h2.symm
   have h3 : m⁻¹ * permAct n σ⁻¹ m = (allOnes n ^ k)⁻¹ := by

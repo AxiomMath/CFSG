@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K266Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,22 +15,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G]
-
-private theorem inner_rep_unique {K : Subgroup G} (hZ : Subgroup.center ↥K = ⊥) {k k' : G}
-    (hk : k ∈ K) (hk' : k' ∈ K) (h : ∀ x ∈ K, k * x * k⁻¹ = k' * x * k'⁻¹) : k = k' := by
-  have hz : k'⁻¹ * k ∈ K := K.mul_mem (K.inv_mem hk') hk
-  have hcen : (⟨k'⁻¹ * k, hz⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    rintro ⟨x, hx⟩
-    apply Subtype.ext
-    have h1 : k * x = (k' * x * k'⁻¹) * k := by rw [← h x hx]; group
-    show x * (k'⁻¹ * k) = k'⁻¹ * k * x
-    calc x * (k'⁻¹ * k) = k'⁻¹ * ((k' * x * k'⁻¹) * k) := by group
-      _ = k'⁻¹ * (k * x) := by rw [h1]
-      _ = k'⁻¹ * k * x := by group
-  rw [hZ, Subgroup.mem_bot] at hcen
-  have h2 : k'⁻¹ * k = 1 := congrArg Subtype.val hcen
-  exact (inv_mul_eq_one.mp h2).symm
 
 private theorem conj_comm_iff {a c x : G} (h : a * x * a⁻¹ = c * x * c⁻¹) :
     a * x = x * a ↔ c * x = x * c := by
@@ -45,7 +31,7 @@ private theorem isElemAbelian_range_of {B : Subgroup G} (hB : IsElemAbelian 3 B)
     show ρ b * ρ c = ρ c * ρ b
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_commute hB b.2 c.2)
+    exact Subtype.ext (RankThreeUC.S15.tiPair_comm hB b.2 c.2)
   · rintro _ ⟨b, rfl⟩
     have hb3 : b ^ 3 = (1 : B) := Subtype.ext (hB.2 b b.2)
     rw [← map_pow, hb3, map_one]
@@ -105,7 +91,7 @@ theorem i266G2_of_facts (G : Type) [Group G] [Finite G] (n : ℕ)
   choose! kf hkfK hkf using hinn
   have kf_mul : ∀ b ∈ B, ∀ c ∈ B, kf (b * c) = kf b * kf c := by
     intro b hb c hc
-    apply inner_rep_unique hZK (hkfK _ (B.mul_mem hb hc)) (K.mul_mem (hkfK b hb) (hkfK c hc))
+    apply eq_of_act_eq hZK (hkfK _ (B.mul_mem hb hc)) (K.mul_mem (hkfK b hb) (hkfK c hc))
     intro x hx
     have hcx : c * x * c⁻¹ ∈ K := by
       rw [hkf c hc x hx]
@@ -128,7 +114,7 @@ theorem i266G2_of_facts (G : Type) [Group G] [Finite G] (n : ℕ)
     · intro h x hx
       exact (hρcomm b x hx).mpr (by rw [h, one_mul, mul_one])
     · intro h
-      refine inner_rep_unique hZK (hρK b) (K.one_mem) (fun x hx => ?_)
+      refine eq_of_act_eq hZK (hρK b) (K.one_mem) (fun x hx => ?_)
       have h2 : ρ b * x = x * ρ b := (hρcomm b x hx).mp (h x hx)
       rw [one_mul, inv_one, mul_one, mul_inv_eq_iff_eq_mul]
       exact h2
@@ -271,7 +257,7 @@ theorem i266G2_of_facts (G : Type) [Group G] [Finite G] (n : ℕ)
       intro h hh
       have hzB : Subgroup.zpowers (b : G) ≤ B := Subgroup.zpowers_le.mpr b.2
       have hhB : h ∈ B := hzB hh
-      exact isElemAbelian_commute hB hhB hcB
+      exact RankThreeUC.S15.tiPair_comm hB hhB hcB
     have hinf : Subgroup.zpowers (b : G) ⊓ (B ⊓ centModSubgroup 3 K) = ⊥ := by
       rw [eq_bot_iff]
       rintro g ⟨hg1, hg2⟩
@@ -285,7 +271,7 @@ theorem i266G2_of_facts (G : Type) [Group G] [Finite G] (n : ℕ)
       rw [hordy] at hdvd
       obtain ⟨m, hm⟩ : (3 : ℤ) ∣ k := by exact_mod_cast hdvd
       rw [Subgroup.mem_bot, hm, zpow_mul, zpow_ofNat, hb3, one_zpow]
-    have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hordb] at hcard
     exact hcard
   have hmax : ∀ E' : Subgroup G, E' ≤ B → GLAPLayer 3 (K ⊓ Subgroup.centralizer (E' : Set G)) ≠ ⊥ →
@@ -297,7 +283,7 @@ theorem i266G2_of_facts (G : Type) [Group G] [Finite G] (n : ℕ)
       rintro _ ⟨f, rfl⟩
       exact MonoidHom.mem_range.mpr ⟨(f : B), (hρF f).symm⟩
     have hρFK : ρF.range ≤ K := hρFrange.trans hDK
-    have hρFEA : IsElemAbelian 3 ρF.range := isElemAbelian_mono hDEA hρFrange
+    have hρFEA : IsElemAbelian 3 ρF.range := MovingAround.l1110_isElemAbelian_of_le hDEA hρFrange
     have hKCD : K ⊓ Subgroup.centralizer (E' : Set G) = K ⊓ Subgroup.centralizer (ρF.range : Set G) := by
       ext x
       rw [Subgroup.mem_inf, Subgroup.mem_inf]
@@ -328,7 +314,7 @@ theorem i266G2_of_facts (G : Type) [Group G] [Finite G] (n : ℕ)
       push Not at hc
       exact hlay' (hLayer G K ρF.range hKcat hEven hρFEA hc hρFK)
     have hD'card : Nat.card ρF.range ≤ 3 := by
-      obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (isPGroup_of_isElemAbelian hρFEA)
+      obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hρFEA)
       rw [hk] at hD'9 ⊢
       rcases k with _ | _ | k
       · norm_num

@@ -14,24 +14,16 @@ section PRank
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem le_pRank_of_elem {p : ℕ} (hp : 1 < p) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : CFSG.Open.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.Open.pRank p H := CFSG.SectionRank.le_pRank hp hEH hE hk
-
-theorem exists_elem_of_pRank {p : ℕ} (hp : 1 < p) (H : Subgroup G) :
-    ∃ E : Subgroup G, E ≤ H ∧ CFSG.Open.IsElemAbelian p E ∧
-      Nat.card E = p ^ CFSG.Open.pRank p H := CFSG.SectionRank.exists_pRank hp H
-
 theorem one_le_pRank_of_le {p : ℕ} (hp : 1 < p) {R₁ R₀ : Subgroup G} (h : R₁ ≤ R₀)
     (h1 : 1 ≤ CFSG.Open.pRank p R₁) : 1 ≤ CFSG.Open.pRank p R₀ := by
-  obtain ⟨E, hE, hEa, hEc⟩ := exists_elem_of_pRank hp R₁
-  exact h1.trans (le_pRank_of_elem hp (hE.trans h) hEa hEc)
+  obtain ⟨E, hE, hEa, hEc⟩ := SectionRank.exists_pRank hp R₁
+  exact h1.trans (SectionRank.le_pRank hp (hE.trans h) hEa hEc)
 
 theorem pRank_le_pRank_map {p : ℕ} (hp : 1 < p) {G' : Type*} [Group G'] [Finite G']
     (f : G →* G') (hf : Function.Injective f) (Q : Subgroup G) :
     CFSG.Open.pRank p Q ≤ CFSG.Open.pRank p (Q.map f) := by
-  obtain ⟨E, hE, hEa, hEc⟩ := exists_elem_of_pRank hp Q
-  refine le_pRank_of_elem hp (Subgroup.map_mono hE) ⟨?_, ?_⟩ ?_
+  obtain ⟨E, hE, hEa, hEc⟩ := SectionRank.exists_pRank hp Q
+  refine SectionRank.le_pRank hp (Subgroup.map_mono hE) ⟨?_, ?_⟩ ?_
   · have := hEa.1
     infer_instance
   · rintro _ ⟨a, ha, rfl⟩

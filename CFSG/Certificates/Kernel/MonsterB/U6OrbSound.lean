@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.MonsterB.U6Orb
 public import CFSG.Certificates.Kernel.MonsterB.BfsReplaySound
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,35 +11,18 @@ namespace CFSG.KC.U6Orb
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.Monster.B.TwoA.Census
 
-theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
 theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem pw2_eq (w : ℕ) : pw2 w = 2 ^ w := by
   change 1 <<< w = 2 ^ w
   rw [Nat.shiftLeft_eq, Nat.one_mul]
 
-theorem fget_eq (X i w : ℕ) : fget X i w = X >>> (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& (pw2 w - 1) = _
-  rw [pw2_eq, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem bit_eq (X i : ℕ) : bit X i = X.testBit i := by
-  have h1 : (X >>> i) &&& 1 = X / 2 ^ i % 2 := by
-    rw [Nat.shiftRight_eq_div_pow]
-    exact Nat.and_two_pow_sub_one_eq_mod _ 1
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [h1, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 theorem allN_iff (n : ℕ) (f : ℕ → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => simp [allN]
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq_true, ih]
+    rw [SortTree.andB_true_iff, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -62,7 +46,7 @@ theorem allL_iff {α : Type} (f : α → Bool) (L : List α) : allL f L = true �
   | nil => simp [allL]
   | cons x L ih =>
     change andB (f x) (allL f L) = true ↔ _
-    rw [andB_eq_true, ih]
+    rw [SortTree.andB_true_iff, ih]
     simp
 
 theorem boundL_iff (b : ℕ) (L : List ℕ) : boundL b L = true ↔ ∀ x ∈ L, x < b := by
@@ -70,7 +54,7 @@ theorem boundL_iff (b : ℕ) (L : List ℕ) : boundL b L = true ↔ ∀ x ∈ L,
 
 theorem shapeL_iff (n b : ℕ) (LL : List (Array ℕ)) :
     shapeL n b LL = true ↔ ∀ a ∈ LL, a.size = n ∧ ∀ x ∈ a.toList, x < b := by
-  simp only [shapeL, allL_iff, andB_eq_true, Nat.beq_eq, lenL_eq, boundL_iff, Array.length_toList]
+  simp only [shapeL, allL_iff, SortTree.andB_true_iff, Nat.beq_eq, lenL_eq, boundL_iff, Array.length_toList]
 
 theorem packL_cons (w x : ℕ) (L : List ℕ) : packL w (x :: L) = x ||| (packL w L <<< w) := rfl
 
@@ -94,7 +78,7 @@ theorem fget_packL {w : ℕ} : ∀ {L : List ℕ}, (∀ x ∈ L, x < 2 ^ w) →
     ∀ i (hi : i < L.length), fget (packL w L) i w = L[i]
   | [], _, i, hi => by simp at hi
   | x :: L, h, i, hi => by
-    rw [packL_cons, or_shl_eq (h x (by simp)), fget_eq]
+    rw [packL_cons, or_shl_eq (h x (by simp)), U6.Snd.fget_eq]
     rcases i with _ | i
     · simp only [Nat.zero_mul, Nat.shiftRight_zero, List.getElem_cons_zero]
       rw [Nat.mul_comm, Nat.mul_add_mod]
@@ -104,7 +88,7 @@ theorem fget_packL {w : ℕ} : ∀ {L : List ℕ}, (∀ x ∈ L, x < 2 ^ w) →
           Nat.shiftRight_eq_div_pow (packL w L * 2 ^ w + x) w]
         rw [Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos w),
           Nat.div_eq_of_lt (h x (by simp)), Nat.zero_add]
-      rw [hw, ← fget_eq, List.getElem_cons_succ]
+      rw [hw, ← U6.Snd.fget_eq, List.getElem_cons_succ]
       exact fget_packL (fun y hy => h y (by simp [hy])) i (by simpa using hi)
 
 theorem getElem!_toList {α : Type} [Inhabited α] (a : Array α) {i : ℕ} (hi : i < a.size) :
@@ -125,7 +109,7 @@ theorem nodupM_spec : ∀ (L : List ℕ) (M : ℕ), nodupM L M = true →
     L.Nodup ∧ ∀ x ∈ L, M.testBit x = false
   | [], _, _ => by simp
   | x :: L, M, h => by
-    rw [nodupM_cons, andB_eq_true, notB_eq, bit_eq, pw2_eq] at h
+    rw [nodupM_cons, SortTree.andB_true_iff, O8.PA.ctNotB_eq, F2Mat.bit_eq_testBit, pw2_eq] at h
     obtain ⟨h1, h2⟩ := h
     obtain ⟨hnd, hb⟩ := nodupM_spec L _ h2
     have h1' : M.testBit x = false := by simpa using h1
@@ -159,7 +143,7 @@ theorem actD_eq_actK {rows : Array ℕ} (hs : rows.size = 22) (hb : ∀ x ∈ ro
     (v : ℕ) : CFSG.Monster.B.Co2.Native.actD 22 rows v = actK (packL 22 rows.toList) v := by
   rw [CFSG.Monster.B.Co2.Native.actD, actGo_eq, Nat.zero_xor]
   refine xorK_congr fun t ht => ?_
-  rw [bit_eq, fget_packA hb (by omega)]
+  rw [F2Mat.bit_eq_testBit, fget_packA hb (by omega)]
   cases v.testBit t <;> rfl
 
 theorem vec_lt {L : Array ℕ} (h : boundL (pw2 22) L.toList = true) :
@@ -230,7 +214,7 @@ theorem edge_sound {L : Array ℕ} {R : Array (Array ℕ)} {D : ℕ} {Ef : ℕ �
   intro i hi k hk
   simp only [edgeLOK, strictB_eq, edgeOK, allN_iff] at h
   have h' := h i hi k hk
-  rw [andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h'
+  rw [SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq] at h'
   have hLb : ∀ x ∈ L.toList, x < 2 ^ 22 := fun x hx => by
     have := (boundL_iff _ _).1 hL x hx
     rwa [pw2_eq] at this
@@ -245,8 +229,6 @@ theorem edge_sound {L : Array ℕ} {R : Array (Array ℕ)} {D : ℕ} {Ef : ℕ �
   rw [packR_get hR (by omega), fget_packA hLb (by omega), fget_packA hLb (by omega)] at h'
   rw [h'.2, actD_eq_actK hR1 hRb]
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem memOK_sound {L : Array ℕ} {s X wX I wI n m c : ℕ} (hm : L.size = m)
     (hL : boundL (pw2 22) L.toList = true) (h : memOK L.toList s X wX I wI n m c = true) :
     ∀ j < m, (∃ t < n, fget X t wX = s ^^^ L[j]!) ∧ s ^^^ L[j]! < 2 ^ 22 ∧
@@ -259,7 +241,7 @@ theorem memOK_sound {L : Array ℕ} {s X wX I wI n m c : ℕ} (hm : L.size = m)
     have := (boundL_iff _ _).1 hL x hx
     rwa [pw2_eq] at this
   rw [fget_packA hLb hj] at h'
-  simp only [andB_eq_true, Nat.blt_eq, Nat.beq_eq, notB_eq, Bool.not_eq_true', pw2_eq] at h'
+  simp only [SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq, O8.PA.ctNotB_eq, Bool.not_eq_true', pw2_eq] at h'
   refine ⟨⟨_, h'.1, h'.2.1⟩, h'.2.2.1, fun e => ?_⟩
   have h2 := h'.2.2.2
   have e' : Nat.xor s L[j]! = c := e
@@ -275,7 +257,7 @@ theorem nodup_of_card_le {L : List ℕ} (h : L.length ≤ L.toFinset.card) : L.N
 
 theorem sortOK_sound {L : List ℕ} {S w n : ℕ} (h : sortOK L S w n = true) :
     L.Nodup ∧ ∀ x ∈ L, x < 2 ^ 22 := by
-  simp only [sortOK, andB_eq_true, Nat.beq_eq, lenL_eq, strictB_eq, allN_iff] at h
+  simp only [sortOK, SortTree.andB_true_iff, Nat.beq_eq, lenL_eq, strictB_eq, allN_iff] at h
   obtain ⟨hn, hb, h⟩ := h
   have hLb : ∀ x ∈ L, x < 2 ^ 22 := fun x hx => by
     have := (boundL_iff _ _).1 hb x hx
@@ -343,3 +325,13 @@ theorem bfs_sound {L : Array ℕ} {R : Array (Array ℕ)} {D : ℕ} {Ef : ℕ �
 end CFSG.KC.U6Orb
 
 end
+
+namespace CFSG.KC.Orb14
+open CFSG.KLie.CT
+open CFSG.KC.U6Orb
+
+public theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
+  rw [U6.Snd.fget_eq]
+  exact Nat.mod_lt _ (Nat.two_pow_pos w)
+
+end CFSG.KC.Orb14

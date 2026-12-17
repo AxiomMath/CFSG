@@ -10,23 +10,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_conj_eq (c x : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * x * c⁻¹} : Set G) := by
-  ext z
-  simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    calc c * w * c⁻¹ * (c * x * c⁻¹) = c * (w * x) * c⁻¹ := by group
-      _ = c * (x * w) * c⁻¹ := by rw [hw]
-      _ = c * x * c⁻¹ * (c * w * c⁻¹) := by group
-  · intro hz
-    refine ⟨c⁻¹ * z * c, ?_, by group⟩
-    calc c⁻¹ * z * c * x = c⁻¹ * (z * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * z) * c := by rw [hz]
-      _ = x * (c⁻¹ * z * c) := by group
-
 variable [Finite G] {p : ℕ} [hp : Fact p.Prime]
 
 noncomputable def sylowZpowers {g : G} (hg : orderOf g = p) (h2 : ¬ p ^ 2 ∣ Nat.card G) :

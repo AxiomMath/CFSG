@@ -14,11 +14,11 @@ private def threeCycle : Perm (Fin 6) := swap 0 1 * swap 1 2
 private def twoThreeCycles : Perm (Fin 6) := swap 0 1 * swap 1 2 * swap 3 4 * swap 4 5
 
 private theorem cycleType_threeCycle : threeCycle.cycleType = {3} := by
-  have h : threeCycle.support.card = 3 := by decide +kernel
-  exact card_support_eq_three_iff.mp h
+  have h : threeCycle.supportFinset.card = 3 := by decide +kernel
+  exact card_supportFinset_eq_three_iff.mp h
 
 private theorem cycleType_twoThreeCycles : twoThreeCycles.cycleType = {3, 3} := by
-  have h : twoThreeCycles.support.card = 6 ∧ twoThreeCycles ^ 3 = 1 := by decide +kernel
+  have h : twoThreeCycles.supportFinset.card = 6 ∧ twoThreeCycles ^ 3 = 1 := by decide +kernel
   have htype := Perm.cycleType_of_pow_prime_eq_one h.2
   have hsum := Perm.sum_cycleType twoThreeCycles
   rw [htype, Multiset.sum_replicate, smul_eq_mul, h.1] at hsum

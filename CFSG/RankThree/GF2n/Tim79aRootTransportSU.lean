@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79aRootTransport
 public import CFSG.Timmesfeld.Transvection.ModelRankSU
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_isUTransGroup_of_transvConclusionSU {K : Type} [Group K] {Δ : Se
   obtain ⟨g, rfl⟩ := (hΔ A).1 hA
   have hσ := unitaryInvolution_involutive (card_galoisField_two_mul hf)
   have hX₀ := ModelRank.isUTransGroup_rootGroup_unitaryLongRoot hσ (m := m) (by omega)
-  exact ⟨m, Φ, _, _, hm, hΦ, hker, suMat_mulVec_ne_zero _ g (single_one_ne_zero _),
+  exact ⟨m, Φ, _, _, hm, hΦ, hker, suMat_mulVec_ne_zero _ g (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _),
     (uForm_mulVec _ g _ _).trans (uForm_single_self (lowIdx_ne_rev _ _)), hX₀.conjSub g, rfl⟩
 
 end Extraction

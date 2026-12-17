@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.SmallWeylRootFamily
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -401,7 +402,7 @@ theorem RootFamily.dataFinset_classification_four [Finite V] [Nonempty ι] (hT :
       ((T.dataFinset hT).card = 15 ∧ ∀ i, Set.ncard {q | q ∈ T.dataFinset hT ∧
         q ≠ T.datum hT i ∧ ¬ (T.datum hT i).Adj q} = 6) := by
   have hmem : ∀ i, T.datum hT i ∈ T.dataFinset hT := fun i => (T.mem_dataFinset hT).mpr ⟨i, rfl⟩
-  rcases rootSet_classification_four RootFamily.add_self_eq_zero hV (T.dataFinset hT)
+  rcases rootSet_classification_four f2_add_self hV (T.dataFinset hT)
     (T.dataFinset_nonempty hT) (T.dataFinset_isSymm hT) (T.dataFinset_isClosed hT)
     (T.dataFinset_isConn hT) with h | ⟨h3, hadj⟩ | ⟨h6, hu⟩ | ⟨h10, hv⟩ | ⟨h12, hv⟩ | ⟨h15, hv⟩
   · exact Or.inl h

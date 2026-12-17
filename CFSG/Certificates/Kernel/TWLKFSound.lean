@@ -291,7 +291,7 @@ theorem twlkF_surv1 (hp : 3 ≤ p) (hN : 5 ≤ N) {RF : List (List ℕ)}
     (hC : kCover N S T = true) (hS : ∀ i < S.length, kPat1NAt p N RF S i = true) :
     ¬ GGTWSurv1 .frame p N := by
   rintro ⟨pos, c0, m, n, ha, αa, lam, mu, hpat, hpair, hdot, hx, -, -, hkf⟩
-  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := twPat1_wit hpat
+  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := l05nLC_pat1_wit hpat
   have hpatB := (ggTWNPat1B_iff pos c0.val mi ni hmi hni).mpr hpat
   obtain ⟨wits, ents, hchk⟩ := pat1N_of_cover hC hS (ggTWPosNat pos) c0.val mi ni
     (twPosNat_mem pos) c0.isLt hmi hni hpatB

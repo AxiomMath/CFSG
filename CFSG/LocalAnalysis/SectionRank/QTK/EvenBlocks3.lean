@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -8,9 +11,8 @@ namespace CFSG.SectionRank.QTK
 
 open Matrix CFSG.Assembly CFSG.Assembly.RankThreeEven
 open CFSG.RankThree.PartTwo.Census (threeCycleMat threeCycleMat_pow_three threeCycleMat_pow_val_add
-  threeCycleMat_pow_val_zero_one det_threeCycleMat eq_one_of_mul_self_eq_one isElemAbelian_range
-  le_localRank_quotient_of_le_normalizer le_normalizer_of_conj_mem pslReindex
-  localRank_eq_of_mulEquiv)
+  threeCycleMat_pow_val_zero_one det_threeCycleMat eq_one_of_mul_self_eq_one
+  le_localRank_quotient_of_le_normalizer pslReindex localRank_eq_of_mulEquiv)
 
 variable {K : Type} [Field K] [CharP K 2]
 
@@ -153,7 +155,7 @@ theorem three_le_localRank_PSL_blocks3 [Finite K] (m : ℕ) :
     rw [ha]
     simp
   refine le_localRank_quotient_of_le_normalizer _ Nat.prime_three (E := φ.range) (P := ψ.range)
-    (isElemAbelian_range (fun a => ?_) φ) ?_ ?_ ?_ ?_ ?_
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun a => ?_) φ) ?_ ?_ ?_ ?_ ?_
   · apply Multiplicative.toAdd.injective
     rw [toAdd_pow, toAdd_one]
     funext b
@@ -189,7 +191,7 @@ theorem three_le_localRank_PSL_blocks3 [Finite K] (m : ℕ) :
       rw [hc]
       rfl
     simp [yMat3, scalar_apply] at this
-  · refine le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨a, rfl⟩ _ ⟨X, rfl⟩
     refine ⟨Multiplicative.ofAdd (threeCycleMat K ^ (a.toAdd 0).val * X.toAdd *
       threeCycleMat K ^ (-(a.toAdd 1)).val), ?_⟩

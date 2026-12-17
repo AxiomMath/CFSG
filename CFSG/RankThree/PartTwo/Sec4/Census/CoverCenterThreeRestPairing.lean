@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
 public import CFSG.CharacterTheory.Semidihedral.CentralTransferSplitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,42 +16,6 @@ open scoped commutatorElement
 section Commutators
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_center_left {a b z : G} (hz : z ∈ center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h : ∀ g, g * z = z * g := mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_center_right {a b z : G} (hz : z ∈ center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h : ∀ g, g * z = z * g := mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_left_of_mem_center {a a' b : G} (h : ⁅a', b⁆ ∈ center G) :
-    ⁅a * a', b⁆ = ⁅a', b⁆ * ⁅a, b⁆ := by
-  have hc : ∀ g, g * ⁅a', b⁆ = ⁅a', b⁆ * g := mem_center_iff.mp h
-  calc ⁅a * a', b⁆ = a * ⁅a', b⁆ * (b * a⁻¹ * b⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a', b⁆ * a * (b * a⁻¹ * b⁻¹) := by rw [hc a]
-    _ = ⁅a', b⁆ * ⁅a, b⁆ := by rw [commutatorElement_def a b]; group
-
-theorem commutatorElement_mul_right_of_mem_center {a b b' : G} (h : ⁅a, b'⁆ ∈ center G) :
-    ⁅a, b * b'⁆ = ⁅a, b⁆ * ⁅a, b'⁆ := by
-  have hc : ∀ g, g * ⁅a, b'⁆ = ⁅a, b'⁆ * g := mem_center_iff.mp h
-  calc ⁅a, b * b'⁆ = a * b * a⁻¹ * (⁅a, b'⁆ * b⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * a⁻¹ * (b⁻¹ * ⁅a, b'⁆) := by rw [hc b⁻¹]
-    _ = ⁅a, b⁆ * ⁅a, b'⁆ := by rw [commutatorElement_def a b]; group
-
-theorem commutatorElement_conj (g a b : G) :
-    ⁅g * a * g⁻¹, g * b * g⁻¹⁆ = g * ⁅a, b⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]; group
 
 end Commutators
 
@@ -71,7 +38,7 @@ theorem commutatorElement_eq_liftComm (hker : π.ker ≤ center X) (a' b' : X) :
         Function.surjInv hπ (π b') * ((Function.surjInv hπ (π b'))⁻¹ * b')⁆ := by
         rw [mul_inv_cancel_left, mul_inv_cancel_left]
     _ = liftComm hπ (π a') (π b') := by
-        rw [commutatorElement_mul_center_left ha, commutatorElement_mul_center_right hb,
+        rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left ha, StandardType.TwoLocalAt.commutatorElement_mul_center_right hb,
           liftComm]
 
 theorem liftComm_mem_ker {a b : S} (hab : a * b = b * a) : liftComm hπ a b ∈ π.ker := by
@@ -96,7 +63,7 @@ theorem liftComm_mul_left (hker : π.ker ≤ center X) {a a' b : S} (h : a' * b 
   have h1 := commutatorElement_eq_liftComm hπ hker
     (Function.surjInv hπ a * Function.surjInv hπ a') (Function.surjInv hπ b)
   rw [hm, Function.surjInv_eq hπ] at h1
-  rw [← h1, commutatorElement_mul_left_of_mem_center (hker (liftComm_mem_ker hπ h))]
+  rw [← h1, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hker (liftComm_mem_ker hπ h))]
   rfl
 
 theorem liftComm_mul_right (hker : π.ker ≤ center X) {a b b' : S} (h : a * b' = b' * a) :

@@ -54,14 +54,14 @@ theorem isConj_of_pairing_eq_zero {k : ℕ} (hk : 4 ≤ k) (ε π : Bool)
   have hxy : fiveForm k ε (x + y) (x + y) = 2 * fiveForm k ε x x := by
     rw [fiveNorm_add, hQ, hb]; ring
   have hbw : fiveForm k ε (x + y) w = 0 := by
-    rw [fiveForm_add_left, hxw, hyw, add_zero]
+    rw [fiveForm_add_left', hxw, hyw, add_zero]
   have hQz : fiveForm k ε ((x + y) + w) ((x + y) + w) = fiveForm k ε x x := by
     rw [fiveNorm_add, hxy, hwQ, hbw, two_mul]
     abel
   have hxz : fiveForm k ε x ((x + y) + w) = fiveForm k ε x x := by
     rw [fiveForm_add_right, fiveForm_add_right, hxw, hb]; ring
   have hzy : fiveForm k ε ((x + y) + w) y = fiveForm k ε x x := by
-    rw [fiveForm_add_left, fiveForm_add_left, hb, hQ, hwy]; ring
+    rw [fiveForm_add_left', fiveForm_add_left', hb, hQ, hwy]; ring
   obtain ⟨g₁, hg₁, hc₁⟩ := isConj_of_pairing_ne hk ε π hx hxπ (by rw [hQz]; exact hx)
     (by rw [hQz]; exact hxπ) hQz (by rw [hxz]; exact hx)
   obtain ⟨g₂, hg₂, hc₂⟩ := isConj_of_pairing_ne hk ε π (by rw [hQz]; exact hx)

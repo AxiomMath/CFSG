@@ -4,6 +4,7 @@ public import CFSG.Monster.B.TwoA.Amalgam.LocalBldProd
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBldUnit
 public import CFSG.Monster.B.TwoA.Amalgam.Flag2
 import all CFSG.Fischer.F4
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -82,7 +83,7 @@ theorem isFlagModel_plane4Model :
       plane4_v_eq_iff, mem_Bam_iff_of_mem_Pc (g * h⁻¹).2]
     constructor
     · rintro ⟨⟨h2, h3⟩, h0⟩ k hk
-      rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+      rcases fin4_cases k with rfl | rfl | rfl | rfl
       · exact h0
       · exact absurd rfl hk
       · exact h2
@@ -90,13 +91,13 @@ theorem isFlagModel_plane4Model :
     · intro hk
       exact ⟨⟨hk 2 (by decide), hk 3 (by decide)⟩, hk 0 (by decide)⟩
   · rw [mem_Qam_iff_of_mem_Pc (g * h⁻¹).2]
-    rcases E6.StdF4.fin4_cases j with rfl | rfl | rfl | rfl
+    rcases fin4_cases j with rfl | rfl | rfl | rfl
     · rw [incProduct_adj_z (by decide) (by decide)]
       change plane4Flag g = plane4Flag h ↔ _
       rw [plane4Flag_eq_iff]
       constructor
       · rintro ⟨h2, h3⟩ k hk1 hk0
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact absurd rfl hk0
         · exact absurd rfl hk1
         · exact h2
@@ -109,7 +110,7 @@ theorem isFlagModel_plane4Model :
       rw [plane4_ln_eq_iff, plane4_v_eq_iff]
       constructor
       · rintro ⟨h3, h0⟩ k hk1 hk2
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact h0
         · exact absurd rfl hk1
         · exact absurd rfl hk2
@@ -121,7 +122,7 @@ theorem isFlagModel_plane4Model :
       rw [plane4_pt_eq_iff, plane4_v_eq_iff]
       constructor
       · rintro ⟨h2, h0⟩ k hk1 hk3
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact h0
         · exact absurd rfl hk1
         · exact h2

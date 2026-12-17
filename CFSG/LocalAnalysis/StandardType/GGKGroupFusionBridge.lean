@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitz
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoAutK
 public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteen
 public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteenFourteenP
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -20,7 +21,7 @@ theorem ggIsComponentOf_map {G' : Type} [Group G'] (f : G →* G') {L X : Subgro
   obtain ⟨hLX, hs, hq⟩ := hL
   refine ⟨Subgroup.map_mono hLX, ?_, ?_⟩
   · exact (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).2
-      (CFSG.ComponentClassification.Components.chain_map f
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_map f
         ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open L X).1 hs))
   · rw [CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
     exact CFSG.LocalCores.isQuasisimple_map hq f hLf
@@ -68,7 +69,7 @@ theorem ggAutK_layer_ne_bot [Finite G] {E₀ K M C L₁ : Subgroup G} (hL₁ : I
       (QuotientGroup.mk' (CFSG.pCore 2 ↥Hb)) ≤ LargeEvenLayer (⊤ : Subgroup (GGHypQuot Hb)) :=
     le_sSup hQ
   rw [hbot] at hle
-  exact ggComponent_ne_bot hQ (le_bot_iff.mp hle)
+  exact ne_bot_of_isComponentOf' hQ (le_bot_iff.mp hle)
 
 end Layer
 
@@ -97,7 +98,7 @@ theorem ggStepTwoComponentInput_of_kgroupLayer (h313 : GGLemmaThreeThirteenInput
   have hnorm : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     h313 G p hp hp2 (Subgroup.centralizer {b}) (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
       (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1
-        (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+        (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤

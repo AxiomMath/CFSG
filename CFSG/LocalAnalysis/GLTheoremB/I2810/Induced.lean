@@ -5,6 +5,7 @@ public import CFSG.LieType.ChevTwo.OutData
 import CFSG.LocalAnalysis.GLTheoremB.I2810.InducedAux
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,10 +18,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810
 
 section Induced
 variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
-
-omit [Finite X] in
-theorem c_card_indAut (h : Setup28 W K S) {B : Subgroup X} (hB : B ≤ S) :
-    Nat.card ↥(indAut W K B) = (kerAct W K S).relIndex B := InducedAux.card_indAut h hB
 
 omit [Finite X] in
 theorem c_indAut_elemAbelian (_h : Setup28 W K S) {A : Subgroup X} (_hAS : A ≤ S)
@@ -215,8 +212,8 @@ theorem K_eq_comm (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a ∈ S)
       Subgroup.commutator_le.mpr fun m hm k hk => (hcon m hm).2 k hk
     have h2 : ⁅⁅Subgroup.zpowers a, K⁆, K⁆ ≤ W := by
       rw [Subgroup.commutator_comm (Subgroup.zpowers a) K]; exact h1
-    have h3 := CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma_normal
-      (X := K) (Y := Subgroup.zpowers a) (Z := K) (N := W) h1 h2
+    have h3 := three_subgroups_mod_normal
+      (A := K) (B := Subgroup.zpowers a) (C := K) (K := W) h1 h2
     rw [h.hK.2.1] at h3
     apply hna
     refine ⟨haS, fun k hk => ?_⟩
@@ -274,7 +271,7 @@ theorem c2_outer (h : Setup28 W K S) (h2 : Hyp28Two W K S) {a : X} (haS : a ∈ 
   rcases hcases with h1 | h1
   ·
     have hφ1 : InducedAux.indHom W K S h.hN ⟨a, haS⟩ = 1 := by
-      refine InducedAux.aut_eq_one hperf le_rfl _ fun x => ?_
+      refine aut_eq_one hperf le_rfl _ fun x => ?_
       have h2 := hind x
       rw [h1, MulAut.one_apply] at h2
       exact QuotientGroup.eq.mp (e.injective h2).symm

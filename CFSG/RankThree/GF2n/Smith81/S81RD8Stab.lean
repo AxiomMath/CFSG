@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81A5Root
 public import CFSG.RankThree.GF2n.Smith81.S81BA5Form
+import CFSG.Mathlib.LinearAlgebra.ExteriorPower.Basic
 
 open Matrix exteriorPower
 
@@ -10,14 +11,6 @@ public section
 namespace CFSG.RankThree.GF2n.Smith81.A5Cube
 
 variable {K : Type} [Field K]
-
-theorem ι3_ne_zero_of_linearIndependent {v : Fin 3 → Fin 6 → K} (hv : LinearIndependent K v) :
-    ιMulti K 3 v ≠ 0 := by
-  intro h0
-  obtain ⟨g, -, hgp⟩ := exists_gam_p0_eq_iota v hv
-  rw [h0] at hgp
-  have hp : p0 K = 0 := g.injective (by rw [map_zero]; exact hgp)
-  exact p0_ne_zero hp
 
 private theorem stabPure_shear (x y z : Fin 6 → K) (c d : K) :
     ιMulti K 3 ![x, y + c • x, z + d • x] = ιMulti K 3 ![x, y, z] := by
@@ -48,7 +41,7 @@ private theorem stabPure_pivot {σ : GL (Fin 6) K} {w θ : Fin 6 → K}
     exact stabPure_shear (t 0) (t 1) (t 2) c1 c2
   have hne : ιMulti K 3 ![t 0, y1, y2] ≠ 0 := by
     rw [hι1]
-    exact ι3_ne_zero_of_linearIndependent ht
+    exact u6_iotaMulti_ne_zero_of_li ht
   have hli : LinearIndependent K ![t 0, y1, y2] := linearIndependent_of_ιMulti_ne_zero hne
   have hli12 : LinearIndependent K ![y1, y2] := (linearIndependent_finCons.mp hli).1
   have hfix1 : rho K σ (ιMulti K 3 ![t 0, y1, y2]) = ιMulti K 3 ![t 0, y1, y2] := by
@@ -63,7 +56,7 @@ private theorem stabPure_pivot {σ : GL (Fin 6) K} {w θ : Fin 6 → K}
   have hw2 : w ∈ Submodule.span K (Set.range ![y1, y2]) := by
     by_contra hw2
     have hlin : LinearIndependent K ![w, y1, y2] := linearIndependent_finCons.mpr ⟨hli12, hw2⟩
-    exact ι3_ne_zero_of_linearIndependent hlin hz
+    exact u6_iotaMulti_ne_zero_of_li hlin hz
   have hy1mem : y1 ∈ Submodule.span K (Set.range t) := by
     rw [hy1]
     exact Submodule.add_mem _ (Submodule.subset_span (Set.mem_range_self (1 : Fin 3)))

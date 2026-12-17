@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2LinBlocksDefs
 import CFSG.LocalAnalysis.StandardType.GGQ2LinBlocksBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2LinTorusAutBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -265,10 +267,6 @@ private theorem linPlanePart_mul_of_mem_levi {S : Finset (Fin t)} {g h : GL (Lin
   rw [hprod]
   simp [linPlanePart]
 
-private theorem zmod3_mul_self' {a : ZMod 3} (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
 omit [Finite K] [CharP K 2] in
 private theorem coe_apply_of_mat_levi {S : Finset (Fin t)}
     {G : Matrix (Fin t ⊕ Fin t) (Fin t ⊕ Fin t) K}
@@ -301,12 +299,6 @@ private theorem planeBlock_eq_zero_of_mat_levi {S : Finset (Fin t)}
   rfl
 
 omit [Finite K] [CharP K 2] in
-private theorem mul_conj_mul' {A B N N' L R : Matrix (Fin 2) (Fin 2) K} (h : N' * N = 1) :
-    L * (A * B) * R = L * A * N' * (N * B * R) := by
-  rw [show A * B = A * (N' * N) * B by rw [h, Matrix.mul_one]]
-  simp only [Matrix.mul_assoc]
-
-omit [Finite K] [CharP K 2] in
 private theorem normBlock_mul_lin {e : PlaneRaw.V t}
     {G : Matrix (Fin t ⊕ Fin t) (Fin t ⊕ Fin t) K}
     (hG : G * SpBlocks.planeIdem t (PlaneRaw.Code.extSupport e)ᶜ =
@@ -325,19 +317,7 @@ private theorem normBlock_mul_lin {e : PlaneRaw.V t}
   rw [SpBlocks.normBlock, hsum, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [SpBlocks.normBlock, SpBlocks.normBlock]
-  exact mul_conj_mul' (SpBlocks.coe_normSL_inv_mul (e c))
-
-omit [Finite K] [CharP K 2] in
-private theorem conj_commute' {Na Na' Nb Nb' B Za Zb Z : Matrix (Fin 2) (Fin 2) K}
-    (ha : Na' * Na = 1) (hb : Nb' * Nb = 1) (hZa : Na * Za * Na' = Z) (hZb : Nb * Zb * Nb' = Z)
-    (hB : B * Zb = Za * B) : Na * B * Nb' * Z = Z * (Na * B * Nb') := by
-  calc Na * B * Nb' * Z = Na * B * Nb' * (Nb * Zb * Nb') := by rw [hZb]
-    _ = Na * B * (Nb' * Nb) * Zb * Nb' := by simp only [Matrix.mul_assoc]
-    _ = Na * (B * Zb) * Nb' := by rw [hb, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = Na * (Za * B) * Nb' := by rw [hB]
-    _ = Na * Za * (Na' * Na) * B * Nb' := by rw [ha, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = (Na * Za * Na') * (Na * B * Nb') := by simp only [Matrix.mul_assoc]
-    _ = Z * (Na * B * Nb') := by rw [hZa]
+  exact mul_conj_mul (SpBlocks.coe_normSL_inv_mul (e c))
 
 private theorem normBlock_commute_lin (hK : Nat.card K = 2)
     (hζ : Function.Injective ζ) {e : PlaneRaw.V t} {g : GL (LinIdx t ε) K}
@@ -364,8 +344,8 @@ private theorem normBlock_commute_lin (hK : Nat.card K = 2)
     exact h
   have hZa := SpBlocks.coe_normSL_conj_zeta hK hζ ha (e a)
   have hZb := SpBlocks.coe_normSL_conj_zeta hK hζ hb (e b)
-  rw [zmod3_mul_self' ha] at hZa
-  rw [zmod3_mul_self' hb] at hZb
+  rw [sign_sq ha] at hZa
+  rw [sign_sq hb] at hZb
   exact conj_commute' (SpBlocks.coe_normSL_inv_mul _) (SpBlocks.coe_normSL_inv_mul _)
     hZa hZb hB
 
@@ -664,7 +644,7 @@ private theorem tau_commute_ycode_extension_of_lin {e u : PlaneRaw.V t} {i₀ : 
   have hzero : ∀ i ∈ PlaneRaw.Code.extSupport e, (u - (e i₀ * u i₀) • e) i = 0 := by
     intro i hi
     have h := (PlaneRaw.mem_centExt e u).mp hu i hi i₀ ((PlaneRaw.mem_extSupport e i₀).mpr hi₀)
-    have hsq := zmod3_mul_self' ((PlaneRaw.mem_extSupport e i).mp hi)
+    have hsq := sign_sq ((PlaneRaw.mem_extSupport e i).mp hi)
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     linear_combination e i * h - u i * hsq
   have hdec : tau ζ t ε u = tau ζ t ε e ^ (e i₀ * u i₀).val *
@@ -677,29 +657,24 @@ private theorem tau_commute_ycode_extension_of_lin {e u : PlaneRaw.V t} {i₀ : 
   exact (h1.pow_left _).mul_left h2
 
 omit [Finite K] in
-private theorem sl2W_mul_self' :
-    (sl2W : SpecialLinearGroup (Fin 2) K) * sl2W = 1 := by
-  rw [sl2W_mul_sl2W, sp_units_neg_one_eq_one_of_two (CharP.cast_eq_zero K 2), map_one]
-
-omit [Finite K] in
 private theorem extSwap_mul_self' {e : PlaneRaw.V t} {i j : Fin t} (hij : i ≠ j) :
     (SpBlocks.extSwap (K := K) e i j hij : ↥(StatedSp t K)) *
       SpBlocks.extSwap (K := K) e i j hij = 1 := by
   unfold SpBlocks.extSwap
   split_ifs with h
-  · rw [← map_mul, sl2W_mul_self', map_one]
+  · rw [← map_mul, SympMinus.smuElt_sl2W_mul_self, map_one]
   · set a : ↥(StatedSp t K) := lam i sl2W
     set b : ↥(StatedSp t K) := lam j sl2W
     set r : ↥(StatedSp t K) := rho i j hij sl2W
     have ha : a * a = 1 := by
       dsimp only [a]
-      rw [← map_mul, sl2W_mul_self', map_one]
+      rw [← map_mul, SympMinus.smuElt_sl2W_mul_self, map_one]
     have hb : b * b = 1 := by
       dsimp only [b]
-      rw [← map_mul, sl2W_mul_self', map_one]
+      rw [← map_mul, SympMinus.smuElt_sl2W_mul_self, map_one]
     have hr : r * r = 1 := by
       dsimp only [r]
-      rw [← map_mul, sl2W_mul_self', map_one]
+      rw [← map_mul, SympMinus.smuElt_sl2W_mul_self, map_one]
     have hra : r * a * r⁻¹ = b := by
       have h := congrArg (fun f => f sl2W)
         (conj_rho_sl2W_comp_lam_fst (k := K) (i := i) (j := j) hij)
@@ -833,7 +808,7 @@ private theorem centExt_of_tau_commute_ycode_lin
     have hu : u = SpBlocks.swapVec e i j u := tau_injective' hζ htau
     have hui := congrFun hu i
     rw [SpBlocks.swapVec_apply_fst e hij] at hui
-    have hsq := zmod3_mul_self' hei
+    have hsq := sign_sq hei
     calc e i * u i = e i * (e i * e j * u j) := by rw [hui]
       _ = (e i * e i) * (e j * u j) := by ring
       _ = e j * u j := by rw [hsq, one_mul]

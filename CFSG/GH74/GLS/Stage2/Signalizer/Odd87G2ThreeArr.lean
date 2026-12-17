@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.G2ThreeMaxCheck
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -18,12 +19,6 @@ theorem ofFn_get (f : Fin 196 → ℕ) {p : ℕ} (hp : p < 196) : (Array.ofFn f)
 
 theorem idx_lt (r c : Fin 14) : 14 * r.val + c.val < 196 := by
   have := r.2; have := c.2; omega
-
-theorem list_sum_range (n : ℕ) (f : ℕ → ℕ) :
-    ((List.range n).map f).sum = ∑ l ∈ Finset.range n, f l := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]; simp
 
 theorem M_idArr : M idArr = 1 := by
   ext r c
@@ -57,12 +52,12 @@ theorem sum_filterMap_nz (L : List ℕ) (a f : ℕ → ℕ) :
 theorem rowNZ_sum (A : Array ℕ) (r : ℕ) (f : ℕ → ℕ) :
     ((rowNZ A r).map fun t => t.2 * f t.1).sum = ∑ l ∈ Finset.range 14, A[14 * r + l]! * f l := by
   unfold rowNZ
-  rw [sum_filterMap_nz (List.range 14) (fun l => A[14 * r + l]!) f, list_sum_range]
+  rw [sum_filterMap_nz (List.range 14) (fun l => A[14 * r + l]!) f, onSeven_list_sum_range]
 
 theorem colNZ_sum (A : Array ℕ) (c : ℕ) (f : ℕ → ℕ) :
     ((colNZ A c).map fun t => t.2 * f t.1).sum = ∑ l ∈ Finset.range 14, A[14 * l + c]! * f l := by
   unfold colNZ
-  rw [sum_filterMap_nz (List.range 14) (fun l => A[14 * l + c]!) f, list_sum_range]
+  rw [sum_filterMap_nz (List.range 14) (fun l => A[14 * l + c]!) f, onSeven_list_sum_range]
 
 theorem rowsOf_get (A : Array ℕ) {r : ℕ} (hr : r < 14) : (rowsOf A)[r]! = rowNZ A r := by
   unfold rowsOf

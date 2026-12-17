@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A5M22HatCent
 public import CFSG.Quasithin.H13.A5M22HatAut
 public import CFSG.Quasithin.H13.A5Facts1321
 public import CFSG.Quasithin.Background.HConj
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,44 +18,6 @@ open scoped Matrix commutatorElement
 section Quasi
 
 variable {Q : Type*} [Group Q]
-
-theorem eq_top_of_not_le_center (hperf : commutator Q = ⊤)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) [N.Normal]
-    (hN : ¬ N ≤ Subgroup.center Q) : N = ⊤ := by
-  have hmap : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center Q)))
-    with h | h
-  · refine absurd (fun n hn => ?_) hN
-    have h1 : QuotientGroup.mk' (Subgroup.center Q) n = 1 := by
-      have : QuotientGroup.mk' (Subgroup.center Q) n ∈ N.map (QuotientGroup.mk' _) :=
-        ⟨n, hn, rfl⟩
-      rw [h] at this
-      exact this
-    exact (QuotientGroup.eq_one_iff n).mp h1
-  ·
-    have hdec : ∀ a : Q, ∃ c ∈ Subgroup.center Q,
-        (QuotientGroup.mk a : Q ⧸ N) = QuotientGroup.mk c := by
-      intro a
-      have : QuotientGroup.mk' (Subgroup.center Q) a ∈ N.map (QuotientGroup.mk' _) := by
-        rw [h]
-        trivial
-      obtain ⟨n, hn, hna⟩ := this
-      refine ⟨n⁻¹ * a, QuotientGroup.eq.mp hna, ?_⟩
-      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff n⁻¹).mpr (N.inv_mem hn), one_mul]
-    rw [eq_top_iff, ← hperf, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    obtain ⟨c, hc, hac⟩ := hdec a
-    obtain ⟨d, -, hbd⟩ := hdec b
-    have hcd : ⁅c, d⁆ = 1 :=
-      commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hc d).symm
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' N ⁅a, b⁆ = 1
-    rw [map_commutatorElement]
-    change ⁅(QuotientGroup.mk a : Q ⧸ N), (QuotientGroup.mk b : Q ⧸ N)⁆ = 1
-    rw [hac, hbd]
-    change ⁅QuotientGroup.mk' N c, QuotientGroup.mk' N d⁆ = 1
-    rw [← map_commutatorElement, hcd, map_one]
 
 theorem eq_of_mk_eq (hperf : commutator Q = ⊤) (α : MulAut Q)
     (h : ∀ γ : Q, (QuotientGroup.mk (α γ) : Q ⧸ Subgroup.center Q) = QuotientGroup.mk γ)
@@ -84,16 +49,6 @@ section Tools
 
 variable {W : Type*} [CommGroup W] [Finite W]
 
-theorem index_two_pow (hW : ∀ w : W, w ^ 2 = 1) (H : Subgroup W) : ∃ k, H.index = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨N, hN⟩ := IsPGroup.iff_card.mp (show IsPGroup 2 W from
-    fun w => ⟨1, by rw [pow_one]; exact hW w⟩)
-  have hdvd : H.index ∣ 2 ^ N := by
-    rw [← hN]
-    exact H.index_dvd_card
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact ⟨k, hk⟩
-
 omit [Finite W] in
 theorem rkIdx_of_index {H : Subgroup W} {k : ℕ} (h : H.index = 2 ^ k) : rkIdx H = k := by
   rw [rkIdx, h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
@@ -118,19 +73,12 @@ theorem rkIdx_le_of_le (hW : ∀ w : W, w ^ 2 = 1) {A B : Subgroup W} (hAB : A �
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h
 
 omit [Finite W] in
-theorem fixV_zpowers_le_mul (a b : MulAut W) :
-    fixV (Subgroup.zpowers a) ⊓ fixV (Subgroup.zpowers b) ≤ fixV (Subgroup.zpowers (a * b)) :=
-  fun w hw => H.Mathieu.mem_fixV_zpowers_iff.mpr (by
-    rw [MulAut.mul_apply, H.Mathieu.mem_fixV_zpowers_iff.mp hw.2,
-      H.Mathieu.mem_fixV_zpowers_iff.mp hw.1])
-
-omit [Finite W] in
 theorem rkIdx_fixV_conj (g a : MulAut W) :
     rkIdx (fixV (Subgroup.zpowers (g * a * g⁻¹))) = rkIdx (fixV (Subgroup.zpowers a)) := by
   have h : fixV (Subgroup.zpowers (g * a * g⁻¹)) =
       (fixV (Subgroup.zpowers a)).comap (g⁻¹ : MulAut W).toMonoidHom := by
     ext w
-    rw [Subgroup.mem_comap, H.Mathieu.mem_fixV_zpowers_iff, H.Mathieu.mem_fixV_zpowers_iff,
+    rw [Subgroup.mem_comap, mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply,
       MulEquiv.coe_toMonoidHom, MulAut.mul_apply, MulAut.mul_apply]
     constructor
     · intro h1
@@ -163,7 +111,7 @@ theorem ten_le_rkIdx (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 12) {
   have hmod := card_modEq_fix (MulAut.toPerm W g) (by
     rw [← map_pow, ← hg11, pow_orderOf_eq_one, map_one])
   have hF : Nat.card {x // MulAut.toPerm W g x = x} = Nat.card (fixV (Subgroup.zpowers g)) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun x => H.Mathieu.mem_fixV_zpowers_iff.symm)
+    Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixV_zpowers_iff_apply.symm)
   rw [hF, hcard] at hmod
   obtain ⟨c, hc⟩ : ∃ c, Nat.card (fixV (Subgroup.zpowers g)) = 2 ^ c := by
     have hdvd : Nat.card (fixV (Subgroup.zpowers g)) ∣ 2 ^ 12 :=
@@ -192,7 +140,7 @@ theorem ten_le_rkIdx (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 12) {
     have htop := Subgroup.index_eq_one.mp h1
     have hg1 : g = 1 := MulEquiv.ext fun w => by
       have : w ∈ fixV (Subgroup.zpowers g) := by rw [htop]; trivial
-      exact H.Mathieu.mem_fixV_zpowers_iff.mp this
+      exact mem_fixV_zpowers_iff_apply.mp this
     rw [hg1, orderOf_one] at hg11
     omega
 
@@ -208,7 +156,7 @@ section Main
 variable {K : Type} [Field K] [Finite K] {Γ₀ : Subgroup (GL (Fin 6) K)}
 
 theorem sq_eq_one_stdMod (hK : Nat.card K = 4) (w : StdMod (Fin 6) K) : w ^ 2 = 1 := by
-  have h2 := two_eq_zero_of_card hK
+  have h2 := two_eq_zero_of_card_four hK
   rw [sq]
   apply Multiplicative.toAdd.injective
   funext i
@@ -234,7 +182,7 @@ theorem eq_one_of_commute (hK : Nat.card K = 4) (hperf : commutator ↥Γ₀ = �
         exact mul_mul_mul_comm _ _ _ _ }
   have hker : δ.ker = fixV (Subgroup.zpowers v) := by
     ext w
-    rw [MonoidHom.mem_ker, H.Mathieu.mem_fixV_zpowers_iff]
+    rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff_apply]
     exact mul_inv_eq_one
   have hcardU : Nat.card δ.range ≤ 4 := by
     rw [← Subgroup.index_ker, hker]
@@ -306,7 +254,7 @@ theorem eq_one_of_commute (hK : Nat.card K = 4) (hperf : commutator ↥Γ₀ = �
   have hfix := fixV_natAut_eq_bot hK hperf hz hz3 hz1 hg
   refine MulEquiv.ext fun w => ?_
   have hu : δ w ∈ fixV (Subgroup.zpowers (natAut Γ₀ z)) :=
-    H.Mathieu.mem_fixV_zpowers_iff.mpr (hzN _ ⟨w, rfl⟩)
+    mem_fixV_zpowers_iff_apply.mpr (hzN _ ⟨w, rfl⟩)
   rw [hfix, Subgroup.mem_bot] at hu
   exact mul_inv_eq_one.mp hu
 
@@ -327,7 +275,7 @@ theorem three_le_rkIdx
   have hcard : Nat.card ↥Γ₀ = 3 * 443520 := by
     have h1 := (Subgroup.center ↥Γ₀).card_eq_card_quotient_mul_card_subgroup
     rw [Nat.card_congr e.toEquiv, hZ3] at h1
-    have h2 : Nat.card ↥CFSG.Open.quasithinM22 = 443520 := CFSG.Sporadic.Schreier.m22_card
+    have h2 : Nat.card ↥CFSG.Open.quasithinM22 = 443520 := CFSG.Sporadic.Mathieu.card_M22
     rw [h2] at h1
     omega
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩

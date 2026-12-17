@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 public import CFSG.RankThree.PartTwo.KFacts.KSL3PiOrder3TypeC
 public import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -114,7 +118,7 @@ theorem card_projImage_glPi (hK : PiField π p f K) :
         rw [← GeneralLinearGroup.val_det_apply, h1, Units.val_one]
       · rintro ⟨-, h1⟩
         exact Units.ext (by rw [GeneralLinearGroup.val_det_apply, h1, Units.val_one])
-    rw [this, Proof1617.card_subgroupOf_of_le (slPi_le_glPi hπ)]
+    rw [this, natCard_subgroupOf (slPi_le_glPi hπ)]
   set ν : ↥G' →* ProjGenLinGroup (Fin 3) K := ProjGenLinGroup.mk.comp G'.subtype with hν
   have hνrange : ν.range = projImage G' := by
     rw [hν, MonoidHom.range_comp, Subgroup.range_subtype]
@@ -123,7 +127,7 @@ theorem card_projImage_glPi (hK : PiField π p f K) :
     { toFun := fun u => ⟨⟨GeneralLinearGroup.scalar (Fin 3) (u : Kˣ),
         (scalar_mem_glPi_iff hK _).mpr u.2⟩, by
           rw [MonoidHom.mem_ker, hν, MonoidHom.comp_apply, Subgroup.coe_subtype,
-            KFacts.mk_eq_one_iff_mem_statedScalars']
+            Sec4.mk_eq_one_iff_mem_statedScalars]
           exact ⟨_, rfl⟩⟩
       map_one' := by
         apply Subtype.ext
@@ -143,7 +147,7 @@ theorem card_projImage_glPi (hK : PiField π p f K) :
       exact Subtype.ext (Units.ext h2)
     · rintro ⟨x, hx⟩
       rw [MonoidHom.mem_ker, hν, MonoidHom.comp_apply, Subgroup.coe_subtype,
-        KFacts.mk_eq_one_iff_mem_statedScalars'] at hx
+        Sec4.mk_eq_one_iff_mem_statedScalars] at hx
       obtain ⟨c, hc⟩ := hx
       have hcμ : c ∈ μ := (scalar_mem_glPi_iff hK c).mp (hc ▸ x.2)
       refine ⟨⟨c, hcμ⟩, Subtype.ext (Subtype.ext ?_)⟩
@@ -151,8 +155,8 @@ theorem card_projImage_glPi (hK : PiField π p f K) :
       exact hc
   have hνker : Nat.card ν.ker = Nat.card μ :=
     (Nat.card_congr (MulEquiv.ofBijective sc hscbij).toEquiv).symm
-  have h1 := Proof1617.card_eq_card_range_mul_card_ker δ
-  have h2 := Proof1617.card_eq_card_range_mul_card_ker ν
+  have h1 := card_eq_range_mul_ker δ
+  have h2 := card_eq_range_mul_ker ν
   rw [hδrange, hδker] at h1
   rw [hνrange, hνker] at h2
   have hμpos : 0 < Nat.card μ := Nat.card_pos
@@ -244,7 +248,7 @@ theorem conjHom_injective (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq
       _ = _ := by rw [h2]
   have hgs := mem_statedScalars_of_commute_mk hK hq hq2 hc
   apply Subtype.ext
-  exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr hgs
+  exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr hgs
 
 theorem exists_typeC_of_inndiag (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (hq2 : 2 < p ^ f) (h81 : ¬ 81 ∣ Nat.card (slPi π 3 (p ^ f) K))
@@ -330,8 +334,8 @@ theorem exists_typeC_of_inndiag (hK : PiField π p f K) (hq : ModThree π (p ^ f
     apply Subtype.ext
     simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     rw [← hdx, ← map_pow]
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr h3
-  obtain ⟨x, hx⟩ := KFacts.exists_conj_mem_sylow S hC₀3
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr h3
+  obtain ⟨x, hx⟩ := exists_conj_le S hC₀3
   obtain ⟨h, hh, hhx⟩ := x.2
   set D := (stdTypeC K).map (MulAut.conj h).toMonoidHom with hD
   have hDC : IsTypeC π (p ^ f) K D := isTypeC_map_conj hstd hh
@@ -354,7 +358,7 @@ theorem exists_typeC_of_inndiag (hK : PiField π p f K) (hq : ModThree π (p ^ f
     convert this using 1
     exact Subtype.ext hyz.symm
   have hDt9 : Nat.card Dt = 9 := by
-    rw [hDt, Proof1617.card_subgroupOf_of_le (fun z hz => by
+    rw [hDt, natCard_subgroupOf (fun z hz => by
       obtain ⟨y, hy, rfl⟩ := hz
       exact hDH y hy)]
     rw [← hDC.2.2.1]
@@ -363,7 +367,7 @@ theorem exists_typeC_of_inndiag (hK : PiField π p f K) (hq : ModThree π (p ^ f
       ext y
       simp only [MonoidHom.mem_ker, MonoidHom.coe_comp, Function.comp_apply,
         Subgroup.coe_subtype, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        KFacts.mk_eq_one_iff_mem_statedScalars']
+        Sec4.mk_eq_one_iff_mem_statedScalars]
     have h1 := card_range_eq_of_ker_eq _ _ hker
     rwa [MonoidHom.range_comp, MonoidHom.range_comp, Subgroup.range_subtype] at h1
   refine ⟨P₀, ?_, ?_, D, hDC, ?_, ?_⟩

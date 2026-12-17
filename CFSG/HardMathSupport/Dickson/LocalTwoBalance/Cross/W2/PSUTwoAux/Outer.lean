@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DGood
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DLift
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DNonsplit
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_semilinear_scalar (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)
             (M : GL (Fin n) K) := by group
       _ = _ := by rw [h6]
   have h7 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) h5
-  simp only [Units.val_mul, coe_glAut, scalar_coe_eq_smul_one, Matrix.smul_mul,
+  simp only [Units.val_mul, coe_glAut, val_scalar_gl, Matrix.smul_mul,
     Matrix.one_mul] at h7
   exact h7
 
@@ -105,7 +106,7 @@ theorem exists_eigenbasis (hq : ℓ ^ f = 2) {x : primeFormUnitary h (idGram K n
   classical
   have hfin := h.finite
   have hpq : 3 ∣ ℓ ^ f + 1 := by rw [hq]
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h Nat.prime_three hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h Nat.prime_three hpq
   have : NeZero 3 := ⟨by norm_num⟩
   set T : Module.End K (Fin n → K) := ((toLinU h n x :
     LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) with hT
@@ -198,7 +199,7 @@ theorem torusMat_comm_eigen (h : UnitaryFieldData ℓ f K) {x : primeFormUnitary
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, torusMat_mulVec, torusMat_mulVec,
       Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, h₁, h₂, e1, e2]
     module
-  exact Matrix.toLin'.injective (LinearMap.ext fun v => by simpa [Matrix.toLin'_apply] using key v)
+  exact Matrix.toLin'.injective (LinearMap.ext fun v => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using key v)
 
 theorem torusMat_pow_three (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) {b₁ b₂ : Fin n → K}
     (hb : IsONPair h b₁ b₂) (c : Kˣ) :
@@ -218,7 +219,7 @@ theorem tau_tau (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) {τ : K ≃+* 
     (hτ : τ ≠ RingEquiv.refl K) (a : K) : τ (τ a) = a := by
   by_cases ha : a = 0
   · rw [ha, map_zero, map_zero]
-  have h3 : a ^ 3 = 1 := pow_three_eq_one h hq ha
+  have h3 : a ^ 3 = 1 := LieType.SeitzGeneration.cube_eq_one_of_two h hq ha
   rw [tau_apply_eq_inv h hq hτ h3, map_inv₀, tau_apply_eq_inv h hq hτ h3, inv_inv]
 
 theorem mulVec_map_tau (τ : K ≃+* K) (hττ : ∀ a, τ (τ a) = a) (A : Matrix (Fin n) (Fin n) K)
@@ -277,7 +278,7 @@ theorem torus_contradiction (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
   have hpq : 3 ∣ ℓ ^ f + 1 := by rw [hq]
   have hν0 : ν ≠ 0 := by rintro rfl; norm_num at hν3
   have hlam0 : lam ≠ 0 := by rintro rfl; norm_num at hlam3
-  have hνb : h.bar ν * ν = 1 := bar_eq_inv_of_pow_eq_one h hpq hν3
+  have hνb : h.bar ν * ν = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hν3
   have hττ := tau_tau h hq hτ
   set xm : Matrix (Fin n) (Fin n) K := ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hxm
   set Mg : GL (Fin n) K := (M : GL (Fin n) K) with hMg
@@ -287,7 +288,7 @@ theorem torus_contradiction (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
   have hMMi : Mm * Mi = 1 := Units.mul_inv Mg
   have hMiM : Mi * Mm = 1 := Units.inv_mul Mg
   obtain ⟨ω, hω1⟩ : ∃ ω : Kˣ, ω ≠ 1 := by
-    have h3 : Nat.card Kˣ = 3 := card_units_eq_three h hq
+    have h3 : Nat.card Kˣ = 3 := Malle.E27Lie.card_units_eq_three_of_pow_eq_two h hq
     have : Nontrivial Kˣ := Finite.one_lt_card_iff_nontrivial.1 (by rw [h3]; norm_num)
     exact exists_ne 1
   have hωnorm := norm_eq_one_of_unit h hq ω
@@ -400,7 +401,7 @@ theorem torus_contradiction (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
     obtain ⟨c, -, hc⟩ := (primeFormConjHom_eq_one_iff_of_ne hn3 hne _).1 h1
     have hzm : ((y' * y⁻¹ : primeFormUnitary h (idGram K n)) : GL (Fin n) K).val =
         (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-      rw [hc, scalar_coe_eq_smul_one]
+      rw [hc, val_scalar_gl]
     rw [hzm, smul_one_mulVec] at hzu₁ hzu₂
     have hc1 : (c : K) = ((ω⁻¹ : Kˣ) : K) := smul_left_injective K hu₁0 hzu₁
     have hc2 : (c : K) = (ω : K) := smul_left_injective K hu₂0 hzu₂
@@ -538,7 +539,7 @@ theorem outer_pattern (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
     have := hcc3 i
     rw [hi] at this
     norm_num at this
-  have hccb : ∀ i, h.bar (cc i) * cc i = 1 := fun i => bar_eq_inv_of_pow_eq_one h hpq (hcc3 i)
+  have hccb : ∀ i, h.bar (cc i) * cc i = 1 := fun i => GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq (hcc3 i)
   have h1 : ∀ ν : K, ν ≠ 0 → ν ≠ (c : K) → (Finset.univ.filter fun i => cc i = ν).card ≤ 1 := by
     intro ν hν0 hνl
     rw [Finset.card_le_one]
@@ -546,7 +547,7 @@ theorem outer_pattern (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
     by_contra hij
     have hci : cc i = ν := (Finset.mem_filter.1 hi).2
     have hcj : cc j = ν := (Finset.mem_filter.1 hj).2
-    exact torus_contradiction hn hq hH hxD hx1 hτ hg hlam3 hrel (pow_three_eq_one h hq hν0) hνl
+    exact torus_contradiction hn hq hH hxD hx1 hτ hg hlam3 hrel (LieType.SeitzGeneration.cube_eq_one_of_two h hq hν0) hνl
       (hb.pair hij) (by rw [hbe i, hci]) (by rw [hbe j, hcj])
   have h3 : (Finset.univ.filter fun i => cc i = (c : K)).card ≤ 3 := by
     by_contra hcon
@@ -588,7 +589,7 @@ theorem outer_pattern (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
   · rw [← hcard]
     refine card_le_finrank_of_eigen hb _ (fun i hi => ?_)
     rw [LinearMap.mem_ker]
-    simp [Matrix.toLin'_apply, hbe i, hi]
+    simp [Matrix.toLin'_apply', hbe i, hi]
 
 end Pattern
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.GGToral.PkWalkCommon
 public import CFSG.Certificates.Kernel.GGToral.PkCase
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPFamilie
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.E6Aux.Diag
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotAlignTori
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -15,27 +19,16 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (ExcCopy.exists_fixed_structure
   ExcCopy.isPerfect_adjointGroup ExcCopy.isSimpleGroup_adjointGroup_of_perfect
-  exists_field_or_inndiag_FG exists_field_or_inndiag_E
-  mem_of_pow_eq_one_of_pow_mem)
+  exists_field_or_inndiag_FG exists_field_or_inndiag_E)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner_le_innAutDerived
   commutator_le_innAutDerived mem_innAutDerived_congr)
-
-private theorem three_le_card_of_ringChar_ne_two {K : Type} [Field K] [Finite K]
-    (hK2 : ringChar K ≠ 2) : 3 ≤ Nat.card K := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hn]
-  have h2 := hℓ.two_le
-  calc 3 ≤ ringChar K := by omega
-    _ ≤ ringChar K ^ (n : ℕ) := Nat.le_self_pow n.ne_zero _
 
 private theorem three_le_card_subfield {K : Type} [Field K] [Finite K] (hK2 : ringChar K ≠ 2)
     (k : Subfield K) : 3 ≤ Nat.card k := by
   have : CharP K (ringChar K) := ringChar.charP K
   have : CharP k (ringChar K) := (k.subtype.charP_iff k.subtype_injective _).2 inferInstance
   have : Finite k := Subtype.finite
-  exact three_le_card_of_ringChar_ne_two (by rw [ringChar.eq k (ringChar K)]; exact hK2)
+  exact orthU3_three_le_card (by rw [ringChar.eq k (ringChar K)]; exact hK2)
 
 section Field
 
@@ -56,7 +49,7 @@ theorem compsNormal_entrywiseAdjointAut (τ : Tag) {K : Type} [Field K] [Finite 
     exact ⟨e x, e y, fun h => hxy (e.injective (by simpa using h))⟩
   have := hJn
   exact compsNormal_fixSubgroup_of_le hJC
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hJs
+    (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs
       hJnc) hsol
 
 end Field
@@ -114,7 +107,7 @@ theorem compsNormal_untw {τ : Tag} (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 �
     (β : MulAut ↥(adjointGroup τ K)) (hβ : β ^ p = 1) (hβ1 : β ≠ 1)
     (hout : β ∉ innAutDerived ↥(adjointGroup τ K)) : CompsNormal ↥(fixSubgroup β) := by
   classical
-  have hG2K : τ = .G2 → 3 ≤ Nat.card K := fun _ => three_le_card_of_ringChar_ne_two hK2
+  have hG2K : τ = .G2 → 3 ≤ Nat.card K := fun _ => orthU3_three_le_card hK2
   have hdisp : (∃ (σ : K ≃+* K) (ψ : MulAut ↥(adjointGroup τ K)),
       σ ≠ 1 ∧ ψ * β * ψ⁻¹ = entrywiseAdjointAut τ σ) ∨
     (∃ h ∈ inndiagGroup τ K, (∀ c : adjointGroup τ K, (β c : ModGL τ K) = h * c * h⁻¹) ∧

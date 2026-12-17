@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C35Setup
 public import CFSG.Quasithin.Background.F918Z4c1Sz
 public import CFSG.RankThree.PartOne.KFOUT3.SLCard
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,20 +15,6 @@ namespace CFSG.Quasithin.C35
 open CFSG.Open hiding StatedSL StatedSp StatedSU StatedProj StatedScalars
 open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise
-
-theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hu2 : ¬ 2 ∣ u := fun ⟨k, hk⟩ => by obtain ⟨j, hj⟩ := hu; omega
-  have hv2 : ¬ 2 ∣ v := fun ⟨k, hk⟩ => by obtain ⟨j, hj⟩ := hv; omega
-  have h2 := congrArg (padicValNat 2) h
-  rw [Nat.padicValNat_def, Nat.padicValNat_def] at h2
-  rw [Nat.multiplicity_mul (by positivity) (by rintro rfl; exact hu2 (dvd_zero 2)),
-    Nat.multiplicity_mul (by positivity) (by rintro rfl; exact hv2 (dvd_zero 2)),
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hu2,
-    multiplicity_eq_zero_of_not_dvd hv2] at h2
-  simpa using h2
 
 theorem odd_pow_sub_one {a k : ℕ} (ha : Even a) (hk : 0 < k) (ha1 : 1 ≤ a) : Odd (a ^ k - 1) := by
   have : Even (a ^ k) := Nat.even_pow.mpr ⟨ha, hk.ne'⟩
@@ -52,7 +41,7 @@ theorem psl2_ne_sl3 {m n : ℕ} (hn : 1 < n) :
     have h' : 2 ^ m * (4 ^ m - 1) = 2 ^ (3 * n) * (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) := by
       rw [h, mul_comm 3 n, pow_mul]
       ring
-    have hm3 := eq_of_two_pow_mul_odd hodd1 hodd2 h'
+    have hm3 := eq_of_pow_mul_odd hodd1 hodd2 h'
     subst hm3
     have e1 : (2 : ℕ) ^ (3 * n) = (2 ^ n) ^ 3 := by rw [mul_comm, pow_mul]
     have e2 : (4 : ℕ) ^ (3 * n) = ((2 ^ n) ^ 3) ^ 2 := by
@@ -164,14 +153,6 @@ theorem card_statedSL_three {F : Type} [Field F] [Fintype F] :
   rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 3 F).toEquiv,
     CFSG.RankThree.PartOne.KFOUT3.card_SL3_eq, Nat.card_eq_fintype_card]
 
-theorem not_isPGroup_of_perfect {D : Subgroup G} (hne : D ≠ ⊥) (hperf : ⁅D, D⁆ = D) :
-    ¬ IsPGroup 2 ↥D := by
-  intro hp
-  have : Group.IsNilpotent ↥D := hp.isNilpotent
-  have : Nontrivial ↥D := (Subgroup.nontrivial_iff_ne_bot D).mpr hne
-  have : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hperf
-  exact Group.IsPerfect.not_isNilpotent ↥D inferInstance
-
 theorem le_pCore_or_eq_top {X : Subgroup G} (hX : ⁅X, X⁆ = X) (hS : IsSimpleGroup (ModO2 X))
     (N : Subgroup ↥X) [N.Normal] : N ≤ CFSG.pCore 2 ↥X ∨ N = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -197,7 +178,7 @@ theorem le_pCore_or_eq_top {X : Subgroup G} (hX : ⁅X, X⁆ = X) (hS : IsSimple
       have hx : QuotientGroup.mk' N x = QuotientGroup.mk' N (d⁻¹ * x) := by
         rw [map_mul, map_inv, hdN, inv_one, one_mul]
       rw [hx, ← map_pow, hk', map_one]
-    exact C48.eq_top_of_isPGroup_quotient hX N h2
+    exact noTwoQuotient_of_perfect hX N h2
 
 theorem eq_of_le_normalizer {X D : Subgroup G} (hDX : D ≤ X)
     (hXN : X ≤ Subgroup.normalizer (D : Set G)) (hD : ⁅D, D⁆ = D) (hDne : D ≠ ⊥)
@@ -208,7 +189,7 @@ theorem eq_of_le_normalizer {X D : Subgroup G} (hDX : D ≤ X)
   · exfalso
     have hp : IsPGroup 2 ↥(D.subgroupOf X) :=
       (CFSG.pCore_isPGroup (G := ↥X) (p := 2)).to_le hle
-    exact not_isPGroup_of_perfect hDne hD
+    exact C31Spor.not_isPGroup_of_perfect hDne hD
       (hp.of_equiv (Subgroup.subgroupOfEquivOfLe hDX))
   · exact le_antisymm hDX fun x hx =>
       Subgroup.mem_subgroupOf.mp (htop ▸ Subgroup.mem_top (⟨x, hx⟩ : ↥X))
@@ -222,16 +203,9 @@ theorem mem_cComp_self_of_simple {X : Subgroup G} (hne : X ≠ ⊥) (hX : ⁅X, 
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hp : IsPGroup 2 ↥P := ((CFSG.pCore_isPGroup (G := ↥X) (p := 2)).to_le hle).of_equiv
       (Subgroup.subgroupOfEquivOfLe hPX.le)
-    exact not_isPGroup_of_perfect hK'ne hK'perf (hp.to_le hK'P)
+    exact C31Spor.not_isPGroup_of_perfect hK'ne hK'perf (hp.to_le hK'P)
   · exact hPX.ne (le_antisymm hPX.le fun x hx =>
       Subgroup.mem_subgroupOf.mp (htop ▸ Subgroup.mem_top (⟨x, hx⟩ : ↥X)))
-
-omit [Finite G] in
-theorem mem_cComp_sup {X T : Subgroup G} (hX : X ∈ cComp X)
-    (hT : T ≤ Subgroup.normalizer (X : Set G)) : X ∈ cComp (X ⊔ T) :=
-  cComp_mem_of_subnormal (A3.subnormal_of_normal le_sup_left
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hT))) hX
 
 omit [Finite G] in
 theorem isQuasisimple_modO2 {X : Subgroup G} (hX : ⁅X, X⁆ = X) (hS : IsSimpleGroup (ModO2 X)) :
@@ -273,7 +247,7 @@ theorem le_normalizer_Y {T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : S
   have htRK : t ∈ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hTR ht, hTK ht⟩
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hTK ht, normalizer_le_normalizer_normalizer _ htRK⟩
+    ⟨hTK ht, burnsideC2h_normalizer_le_normalizer_normalizer _ htRK⟩
 
 theorem le_normalizer_R_of_inner (h22 : ASC22One G) (h : HypC28 H R M L V)
     (hK : CFSG.Open.IsComponentOf K H) (hHN : H ≤ Subgroup.normalizer (K : Set G))
@@ -297,13 +271,13 @@ theorem le_normalizer_R_of_inner (h22 : ASC22One G) (h : HypC28 H R M L V)
       refine ⟨hr, k, hk, k⁻¹ * r, ⟨H.mul_mem (H.inv_mem (hK.1 hk)) (h.le_H (h.le_M hr)),
         Subgroup.mul_mem _ hkN hrK, ?_, fun x hx => ?_⟩, by group⟩
       · rw [hO]
-        exact normalizer_le_normalizer_centerOf K (Subgroup.mul_mem _ hkN hrK)
+        exact H13.normalizer_le_normalizer_centerOf_self K (Subgroup.mul_mem _ hkN hrK)
       · rw [hO]
         have hz := hinnk x⁻¹ (K.inv_mem hx)
         have heq : x * (k⁻¹ * r) * x⁻¹ * (k⁻¹ * r)⁻¹ =
             k⁻¹ * ((r * x⁻¹ * r⁻¹)⁻¹ * (k * x⁻¹ * k⁻¹))⁻¹ * k⁻¹⁻¹ := by group
         rw [heq]
-        exact conj_mem_centerOf hkN (Subgroup.inv_mem _ hz)
+        exact F112R.St84.u4q_conj_mem_centerOf hkN (Subgroup.inv_mem _ hz)
     rw [hset] at hmem
     obtain ⟨a, ha, c, hc, hac⟩ := hmem
     exact ⟨a, ha, c, hc, hac⟩
@@ -367,7 +341,7 @@ theorem eq_perfectCore_Y (hC41 : ASC41Statement G)
       · exact Or.inr (Or.inl h2)
       · exact Or.inr (Or.inr h3)
       · exact absurd h4' h4
-    obtain ⟨T, hT, hRT⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge h.le_M h.pgroup
+    obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge h.le_M h.pgroup
     have hTK : T ≤ Subgroup.normalizer (K : Set G) := hT.1.trans hb.2.1
     have hTX : T ≤ Subgroup.normalizer (perfectCore Y : Set G) :=
       (le_normalizer_Y hTK (T_le_normalizer_R h hT hRT)).trans
@@ -376,7 +350,7 @@ theorem eq_perfectCore_Y (hC41 : ASC41Statement G)
       sup_le ((perfectCore_le Y).trans (inf_le_left.trans hK.1)) (hT.1.trans h.le_H)
     have h' := c2_9_three hA3 h hT hRT (sup_le_sup_right hM0X T) hX'H
     have hXc : perfectCore Y ∈ cComp (perfectCore Y ⊔ T) :=
-      mem_cComp_sup (mem_cComp_self_of_simple hXne hXperf hS) hTX
+      F146Field.Case2b.mem_cComp_sup_of_normalizes (mem_cComp_self_of_simple hXne hXperf hS) hTX
     have hXM : ¬ perfectCore Y ≤ M ⊓ (perfectCore Y ⊔ T) := fun hle =>
       hne (hnormal ((hle.trans inf_le_left).trans (le_normalizer_conjClosure L M)))
     obtain ⟨-, -, -, hcase⟩ := hC41 _ R _ L V _ h' hXc hchar (isQuasisimple_modO2 hXperf hS) hXM

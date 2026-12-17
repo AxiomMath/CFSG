@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.HZL34Gen
 public import CFSG.Quasithin.Background.HL3NineW9
 public import CFSG.Quasithin.Background.HZCoc24
 public import Certificates.Certificate7236
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -178,7 +181,7 @@ theorem rep_y : CFSG.Sporadic.Th.Rep 512 Native.l34Data.tB
 
 theorem card_G34 : Nat.card G34 = 960 := by
   have H : Hyp G34 Native.l34Data ⟨iota (rho9 xG), iota_x_mem⟩ ⟨iota (rho9 yG), iota_y_mem⟩ :=
-    ⟨by norm_num, closure_pair_eq_top rfl _ _, rep_x, rep_y,
+    ⟨by norm_num, closure_pair_top rfl _ _, rep_x, rep_y,
       Certificates.certificate7236⟩
   rw [card_eq H]
   rfl
@@ -327,14 +330,14 @@ theorem L34_le_stab : L34 ≤ img9 ⊓ centSub (Subgroup.zpowers z0) :=
 
 theorem perfectCore_stab :
     perfectCore (img9 ⊓ centSub (Subgroup.zpowers z0)) = L34 := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   have hEq : L34 = img9 ⊓ centSub (Subgroup.zpowers z0) :=
     Subgroup.eq_of_le_of_card_ge L34_le_stab (by rw [card_L34]; exact card_stab_le)
   rw [← hEq, perfectCore_eq_self_of_perfect commutator_L34]
 
 theorem uM_mul_self (t : ℕ) : uM t * uM t = 1 := by
   show um (fc t) (fc (t / 4)) 0 * um (fc t) (fc (t / 4)) 0 = 1
-  rw [um_mul, add_self_F4, mul_zero, add_zero, add_self_F4, add_self_F4]
+  rw [um_mul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, mul_zero, add_zero, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4]
   exact um_zero
 
 @[expose] def uG (t : ℕ) : GL (Fin 3) F4 := ⟨uM t, uM t, uM_mul_self t, uM_mul_self t⟩
@@ -410,7 +413,7 @@ theorem conj_uG_y {t : ℕ} (ht : t < 16) :
   exact congrArg rho9 (Units.ext (u_conj t ht).2)
 
 theorem L34_le_normalizer_Rbar : L34 ≤ Subgroup.normalizer (Rbar : Set (MulAut W9)) := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   rw [L34, Subgroup.closure_le]
   rintro _ (rfl | rfl) <;> refine Subgroup.mem_normalizer_fintype fun k hk => ?_ <;>
     obtain ⟨t, ht, rfl⟩ := mem_Rbar.1 hk
@@ -420,7 +423,7 @@ theorem L34_le_normalizer_Rbar : L34 ≤ Subgroup.normalizer (Rbar : Set (MulAut
     exact rho9_uG_mem_Rbar (actM_u_lt t ht).2
 
 theorem Rbar_le_pCoreOf : Rbar ≤ pCoreOf 2 L34 := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Rbar_le_L34 L34_le_normalizer_Rbar
     isPGroup_Rbar
 
@@ -482,14 +485,9 @@ theorem S1_le_L34 : S1 ≤ L34 := by
   obtain ⟨p, hp, rfl⟩ := mem_S1.1 hφ
   exact mem_L34_of_cols ((cols_sG hp).trans (sWord_ok p hp).symm)
 
-theorem factorization_960 : (960 : ℕ).factorization 2 = 6 := by
-  rw [show (960 : ℕ) = 2 ^ 6 * 15 by norm_num, Nat.factorization_mul (by positivity) (by norm_num),
-    Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem pCoreOf_L34_le : pCoreOf 2 L34 ≤ Rbar := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   set N := CFSG.Open.pCore 2 ↥L34 with hN
   have hNn : N.Normal := CFSG.LieType.BorelTits.pCore_normal 2
   have hNp : IsPGroup 2 N := CFSG.LieType.BorelTits.pCore_isPGroup 2

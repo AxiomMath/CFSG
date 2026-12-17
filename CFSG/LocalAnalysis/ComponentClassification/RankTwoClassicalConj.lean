@@ -15,7 +15,7 @@ variable {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
 
 omit [DecidableEq ι] in
 theorem eq_zero_of_rank_eq_zero {M : Matrix ι ι K} (h : M.rank = 0) : M = 0 := by
-  rw [Matrix.rank_eq_finrank_span_cols, Submodule.finrank_eq_zero, Submodule.span_eq_bot] at h
+  rw [← Matrix.finrank_span_range_col,Submodule.finrank_eq_zero, Submodule.span_eq_bot] at h
   ext i j
   exact congrFun (h _ ⟨j, rfl⟩) i
 
@@ -151,10 +151,6 @@ theorem Represents.conj {e : rankTwoQuot A ≃* Assembly.LowTwoRank.StatedProj H
   rw [h1, h2, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
     QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, map_mul, map_mul, map_inv,
     he, hf]
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem orderOf_conj' {M : Type*} [Group M] (x b : M) : orderOf (b * x * b⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
 
 theorem IsInvolutionOfRank.conj {e : rankTwoQuot A ≃* Assembly.LowTwoRank.StatedProj H}
     {x b : G} {ℓ : ℕ} (h : IsInvolutionOfRank e x ℓ) (hb : b ∈ A) :
@@ -311,23 +307,23 @@ theorem exists_hasRank (D : ClassicalModel A) (hZ : Odd (Nat.card (center ↥A))
   have hx2' : x ^ 2 = 1 := by rw [← hx2]; exact pow_orderOf_eq_one x
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     exact ⟨_, hx2, M, hM, hM2, rfl⟩
   | unitary n m hn hm K hK e =>
-    have := charP_two_of_card (k := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     exact ⟨_, hx2, M, hM, hM2, rfl⟩
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     exact ⟨_, hx2, M, hM, hM2, rfl⟩
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     exact ⟨_, hx2, M, hM, hM2, rfl⟩
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     exact ⟨_, hx2, M, hM, hM2, rfl⟩
 
@@ -335,27 +331,27 @@ theorem hasRank_unique (D : ClassicalModel A) {x : G} {ℓ ℓ' : ℕ} (h : D.Ha
     (h' : D.HasRank x ℓ') : ℓ = ℓ' := by
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, rfl⟩ := h
     obtain ⟨-, M', hM', hM'2, rfl⟩ := h'
     rw [hM.eq_of_orderOf_eq_two hM' hM2 hM'2]
   | unitary n m hn hm K hK e =>
-    have := charP_two_of_card (k := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
     obtain ⟨-, M, hM, hM2, rfl⟩ := h
     obtain ⟨-, M', hM', hM'2, rfl⟩ := h'
     rw [hM.eq_of_orderOf_eq_two hM' hM2 hM'2]
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, rfl⟩ := h
     obtain ⟨-, M', hM', hM'2, rfl⟩ := h'
     rw [hM.eq_of_orderOf_eq_two hM' hM2 hM'2]
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, rfl⟩ := h
     obtain ⟨-, M', hM', hM'2, rfl⟩ := h'
     rw [hM.eq_of_orderOf_eq_two hM' hM2 hM'2]
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, rfl⟩ := h
     obtain ⟨-, M', hM', hM'2, rfl⟩ := h'
     rw [hM.eq_of_orderOf_eq_two hM' hM2 hM'2]
@@ -375,7 +371,7 @@ theorem suzukiType_unique (D : ClassicalModel A) {x : G} {L L' : Letter} {ℓ �
   | linear => exact h.elim
   | unitary => exact h.elim
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, -, hL⟩ := h
     obtain ⟨-, M', hM', hM'2, -, hL'⟩ := h'
     obtain rfl := hM.eq_of_orderOf_eq_two hM' hM2 hM'2
@@ -383,7 +379,7 @@ theorem suzukiType_unique (D : ClassicalModel A) {x : G} {L L' : Letter} {ℓ �
       | exact not_letterHolds_a_c hL hL' | exact not_letterHolds_a_c hL' hL
       | exact (Nat.not_even_iff_odd.mpr hL hL'.1) | exact (Nat.not_even_iff_odd.mpr hL' hL.1))
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, -, hL⟩ := h
     obtain ⟨-, M', hM', hM'2, -, hL'⟩ := h'
     obtain rfl := hM.eq_of_orderOf_eq_two hM' hM2 hM'2
@@ -391,7 +387,7 @@ theorem suzukiType_unique (D : ClassicalModel A) {x : G} {L L' : Letter} {ℓ �
       | exact not_letterHolds_a_c hL hL' | exact not_letterHolds_a_c hL' hL
       | exact (Nat.not_even_iff_odd.mpr hL hL'.1) | exact (Nat.not_even_iff_odd.mpr hL' hL.1))
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, -, hL⟩ := h
     obtain ⟨-, M', hM', hM'2, -, hL'⟩ := h'
     obtain rfl := hM.eq_of_orderOf_eq_two hM' hM2 hM'2

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,7 +27,7 @@ theorem I1430At_of_facts (G : Type) [Group G] [Finite G]
   have hKq : CFSG.Open.IsKGroup (PQuot 3 J) := CFSG.Open.IsKGroup.quotient hXJ _
   have hcatJ : IsCatalogGroup (PSimple 3 J) :=
     CFSG.LocalAnalysis.GLTheoremA.I2611.isCatalogGroup_center_quotient' hKq hJQ
-  have hDel : IsElemAbelian 3 D := isElemAbelian_mono hE hDE
+  have hDel : IsElemAbelian 3 D := MovingAround.l1110_isElemAbelian_of_le hE hDE
   have hDJ : ∀ d ∈ D, ∀ j ∈ J, d * j = j * d := fun d hd j hj =>
     Subgroup.mem_centralizer_iff.1 (hXD (hJX hj)) d hd
   obtain ⟨x, hxE, hxD⟩ : ∃ x ∈ E, x ∉ D := by
@@ -38,12 +42,12 @@ theorem I1430At_of_facts (G : Type) [Group G] [Finite G]
     exact hxD (D.one_mem)
   have hxJ : x ∈ Subgroup.normalizer (J : Set G) := hEJ hxE
   have hxD_comm : ∀ d ∈ D, d * x = x * d := fun d hd =>
-    isElemAbelian_commute hE (hDE hd) hxE
-  have hxnorm : x ∈ Subgroup.normalizer (D : Set G) := mem_normalizer_of_commute
+    RankThreeUC.S15.tiPair_comm hE (hDE hd) hxE
+  have hxnorm : x ∈ Subgroup.normalizer (D : Set G) := normalizer_of_commute
     (fun d hd => (hxD_comm d hd).symm)
   have hcardx : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
-  have hcard_mul := card_sup_mul_card_inf_of_le_normalizer (A := D) (B := Subgroup.zpowers x)
+  have hcard_mul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := D) (B := Subgroup.zpowers x)
     (Subgroup.zpowers_le.2 hxnorm)
   rw [hD9, hcardx] at hcard_mul
   have hsupE : D ⊔ Subgroup.zpowers x ≤ E := sup_le hDE
@@ -119,7 +123,7 @@ theorem I1430At_of_facts (G : Type) [Group G] [Finite G]
   have hOutJ : catalogIs (PSimple 3 J) I1430Out := catalogIs_center_quot_of_equiv e I1430Out hOut
   have hO1 : catalogIs (PSimple 3 J) (sporIs .ONan) → Nat.card (Subgroup.center (PQuot 3 J)) = 1 := by
     intro h
-    rw [← card_center_eq_of_equiv e]
+    rw [← card_center_transfer e]
     exact hOcard (catalogIs_center_quot_of_equiv e.symm _ h)
   obtain ⟨i, hi, hiso⟩ := hOutJ
   unfold T1430

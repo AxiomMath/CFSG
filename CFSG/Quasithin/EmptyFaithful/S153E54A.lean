@@ -100,9 +100,6 @@ theorem dih_rel : (DihedralGroup.r 1 : DihedralGroup 3) ≠ 1 ∧
       (DihedralGroup.r 1)⁻¹ := by
   decide +kernel
 
-theorem nat_card_dih : Nat.card (DihedralGroup 3) = 6 := by
-  rw [DihedralGroup.nat_card]
-
 end S153E54
 
 end CFSG.Quasithin

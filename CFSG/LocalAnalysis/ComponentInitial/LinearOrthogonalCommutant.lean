@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearOrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -235,11 +236,6 @@ variable {Q : QuadraticForm k V}
 theorem polarBilin_isSymm : LinearMap.BilinForm.IsSymm (polarBilin Q) :=
   LinearMap.BilinForm.isSymm_iff.mpr ⟨fun _ _ => polar_comm _ _ _⟩
 
-theorem odd_natCard_of_ringChar_ne_two [Finite k] (hk : ringChar k ≠ 2) : Odd (Nat.card k) := by
-  have := Fintype.ofFinite k
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-  exact Nat.mod_two_ne_zero.mp fun h => hk (FiniteField.even_card_iff_char_two.mpr h)
-
 theorem orthoTripleGL_mem_orthogonalGroup (h2 : (2 : k) ≠ 0) {u : Fin 3 → V} {a : k}
     (hu : ∀ i j, polarBilin Q (u i) (u j) = if i = j then a else 0) (ha : a ≠ 0)
     {M : GL (Fin 3) k} (hM : (M : Matrix (Fin 3) (Fin 3) k)ᵀ * M = 1) :
@@ -257,7 +253,7 @@ theorem exists_mem_secondDerived_neg [Finite k] (hk : ringChar k ≠ 2) [FiniteD
         h₁ v = -v ∧ h₂ v = -v ∧ ∀ y, h₁ y = -y → h₂ y = -y → ∃ c : k, y = c • v := by
   have h2 : (2 : k) ≠ 0 := Ring.two_ne_zero hk
   obtain ⟨-, hbasis⟩ := finite_odd_symmetric_equal_value_orthogonal_basis
-    (odd_natCard_of_ringChar_ne_two hk) rfl (by omega) hQ polarBilin_isSymm
+    (GH74.KGroups.L3Eps.odd_card_of_ringChar_ne_two hk) rfl (by omega) hQ polarBilin_isSymm
   obtain ⟨e, heo, he0, hea, -⟩ := hbasis (polar Q v v) v hv rfl
   set a := polar Q v v with ha
   let u : Fin 3 → V := fun i => e (Fin.castLE (by omega) i)
@@ -312,7 +308,7 @@ theorem exists_basis_polar_one [Finite k] (hk : ringChar k ≠ 2) [FiniteDimensi
       (∀ i : Fin (finrank k V), (i : ℕ) < finrank k V - 1 → polar Q (e i) (e i) = 1) ∧
       ∀ i, polar Q (e i) (e i) ≠ 0 := by
   obtain ⟨hex, hbasis⟩ := finite_odd_symmetric_equal_value_orthogonal_basis
-    (odd_natCard_of_ringChar_ne_two hk) rfl hd hQ polarBilin_isSymm
+    (GH74.KGroups.L3Eps.odd_card_of_ringChar_ne_two hk) rfl hd hQ polarBilin_isSymm
   obtain ⟨v, hv⟩ := hex 1 one_ne_zero
   obtain ⟨e, heo, -, hea, hel⟩ := hbasis 1 v one_ne_zero hv
   refine ⟨e, heo, hea, fun i => ?_⟩

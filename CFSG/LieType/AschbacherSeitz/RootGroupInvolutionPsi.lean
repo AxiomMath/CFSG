@@ -4,6 +4,7 @@ public import CFSG.LieType.AschbacherSeitz.RootGroupInvolution
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG CFSG.Open CFSG.StandardType CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Steinberg.Minuscule
 open CFSG.LieType.Steinberg.TwistedE6
 open CFSG.LieType.Steinberg.Exceptional
-
-theorem inf_center_eq_bot_of_isPGroup_two_of_oddCenter {U : Type} [Group U] [Finite U]
-    {X : Subgroup U} (hX : IsPGroup 2 X) (hodd : Odd (Nat.card (Subgroup.center U))) :
-    X ⊓ Subgroup.center U = ⊥ :=
-  CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hX hodd
 
 private theorem adjDatum_rootGroup_sq_one
     {τ : Tag} {F : RootOperatorFamily τ} {K : Type} [Field K] [CharP K 2]
@@ -142,7 +138,7 @@ theorem rootGroupInvolutionPsi_F4 (n f : ℕ) (_hf : 1 ≤ f) {G : Type} [Group 
     (GaloisField 2 f)) hγ u hker hsq ?_ ?_
   · exact rootGroup_ne_bot (F := rootOperatorFamily Tag.F4) hγ'
   · exact inf_center_eq_bot_of_isPGroup_two_of_oddCenter
-      (X := (adjDatum (rootOperatorFamily Tag.F4) (GaloisField 2 f)).rootGroup γ)
+      (W := (adjDatum (rootOperatorFamily Tag.F4) (GaloisField 2 f)).rootGroup γ)
       (fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hsq x x.2)⟩)
       (odd_center_adjoint Tag.F4 (GaloisField 2 f))
 
@@ -166,7 +162,7 @@ theorem rootGroupInvolutionPsi_E6 (n f : ℕ) (_hf : 1 ≤ f) {G : Type} [Group 
   refine exists_involution_mem_ggRootSub (Δ := e6Datum (GaloisField 2 f)) hγ u hker hsq ?_ ?_
   · exact e6Data_valid.rootGroup_ne_bot (GaloisField 2 f) hγ'
   · exact inf_center_eq_bot_of_isPGroup_two_of_oddCenter
-      (X := (e6Datum (GaloisField 2 f)).rootGroup γ)
+      (W := (e6Datum (GaloisField 2 f)).rootGroup γ)
       (fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hsq x x.2)⟩)
       (odd_center_e6 f)
 
@@ -190,7 +186,7 @@ theorem rootGroupInvolutionPsi_E7 (n f : ℕ) (hf : 1 ≤ f) {G : Type} [Group G
   refine exists_involution_mem_ggRootSub (Δ := e7Datum (GaloisField 2 f)) hγ u hker hsq ?_ ?_
   · exact e7Data_valid.rootGroup_ne_bot (GaloisField 2 f) hγ'
   · exact inf_center_eq_bot_of_isPGroup_two_of_oddCenter
-      (X := (e7Datum (GaloisField 2 f)).rootGroup γ)
+      (W := (e7Datum (GaloisField 2 f)).rootGroup γ)
       (fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hsq x x.2)⟩)
       (odd_center_e7 f hf)
 
@@ -215,7 +211,7 @@ theorem rootGroupInvolutionPsi_E8 (n f : ℕ) (_hf : 1 ≤ f) {G : Type} [Group 
     (GaloisField 2 f)) hγ u hker hsq ?_ ?_
   · exact rootGroup_ne_bot (F := rootOperatorFamily Tag.E8) hγ'
   · exact inf_center_eq_bot_of_isPGroup_two_of_oddCenter
-      (X := (adjDatum (rootOperatorFamily Tag.E8) (GaloisField 2 f)).rootGroup γ)
+      (W := (adjDatum (rootOperatorFamily Tag.E8) (GaloisField 2 f)).rootGroup γ)
       (fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hsq x x.2)⟩)
       (odd_center_adjoint Tag.E8 (GaloisField 2 f))
 
@@ -245,7 +241,7 @@ theorem rootGroupInvolutionPsi_twistedE6 (n f : ℕ) (hf : 1 ≤ f) {G : Type} [
   have : Finite (twistedE6Group 2 f) := Subtype.finite
   refine exists_involution_mem_ggRootSub (Δ := twistedE6Datum 2 f) hγ u hker hsq hne ?_
   exact inf_center_eq_bot_of_isPGroup_two_of_oddCenter
-    (X := (twistedE6Datum 2 f).rootGroup γ)
+    (W := (twistedE6Datum 2 f).rootGroup γ)
     (fun x => ⟨1, Subtype.ext (by
       simpa [pow_two] using hsq x x.2)⟩)
     (odd_center_twistedE6 f hf)

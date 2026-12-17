@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.Collection
 public import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -13,16 +15,6 @@ open scoped commutatorElement
 section Commutator
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left (x₁ x₂ y : G) :
-    ⁅x₁ * x₂, y⁆ = x₁ * ⁅x₂, y⁆ * x₁⁻¹ * ⁅x₁, y⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right (x y₁ y₂ : G) :
-    ⁅x, y₁ * y₂⁆ = ⁅x, y₁⁆ * (y₁ * ⁅x, y₂⁆ * y₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
 
 theorem commutatorElement_mem_of_mem_iSup {ι κ : Sort*} {A : ι → Subgroup G}
     {B : κ → Subgroup G} {N : Subgroup G} (hA : ∀ i, A i ≤ Subgroup.normalizer (N : Set G))
@@ -40,14 +32,14 @@ theorem commutatorElement_mem_of_mem_iSup {ι κ : Sort*} {A : ι → Subgroup G
     · show ⁅(1 : G), b⁆ ∈ N
       rw [show ⁅(1 : G), b⁆ = 1 by rw [commutatorElement_def]; group]
       exact one_mem N
-    rw [commutatorElement_mul_left]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     exact mul_mem (hconj (hA' hx₁) h₂) h₁
   refine Subgroup.iSup_induction' B (C := fun y _ => ⁅x, y⁆ ∈ N) (fun j b hb => step j b hb)
     ?_ (fun y₁ y₂ hy₁ _ h₁ h₂ => ?_) hy
   · show ⁅x, (1 : G)⁆ ∈ N
     rw [show ⁅x, (1 : G)⁆ = 1 by rw [commutatorElement_def]; group]
     exact one_mem N
-  rw [commutatorElement_mul_right]
+  rw [commutatorElement_mul_right']
   exact mul_mem h₁ (hconj (hB' hy₁) h₂)
 
 theorem iSup_subgroupOf {ι : Sort*} {F : Subgroup G} {T : ι → Subgroup G} (hT : ∀ i, T i ≤ F) :
@@ -97,18 +89,6 @@ theorem prod_map_flatMap {M : Type*} [Monoid M] (φ : V → M) (f : V → List V
   | cons m l ih =>
     rw [List.flatMap_cons, List.map_append, List.prod_append, ih, List.map_cons, List.prod_cons]
 
-theorem exists_nodup_sorted {α : Type*} {s : Set α} (hs : s.Finite) (f : α → ℤ) :
-    ∃ L : List α, L.Nodup ∧ (∀ a, a ∈ L ↔ a ∈ s) ∧ L.Pairwise (fun a b => f a ≤ f b) := by
-  refine ⟨hs.toFinset.toList.mergeSort (fun a b => decide (f a ≤ f b)), ?_, fun a => ?_, ?_⟩
-  · exact (List.mergeSort_perm _ _).nodup_iff.mpr (Finset.nodup_toList _)
-  · rw [(List.mergeSort_perm _ _).mem_iff, Finset.mem_toList, hs.mem_toFinset]
-  · refine (List.pairwise_mergeSort (fun a b c hab hbc => ?_) (fun a b => ?_) _).imp ?_
-    · simp only [decide_eq_true_eq] at hab hbc ⊢
-      exact hab.trans hbc
-    · simpa using le_total (f a) (f b)
-    · intro a b h
-      simpa using h
-
 theorem exists_list_flatMap_pairBlock {β : Type*} [LinearOrder β] {ord : V → β}
     (hord : Function.Injective ord) (hρ : ∀ v, ρ (ρ v) = v) (key : V → ℤ)
     (hkey : ∀ v, key (ρ v) = key v) {S : Set V} (hS : S.Finite) (hSρ : ∀ v ∈ S, ρ v ∈ S) :
@@ -156,3 +136,23 @@ theorem exists_list_flatMap_pairBlock {β : Type*} [LinearOrder β] {ord : V →
 end Blocks
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.ClassicalInvolution.G2D4Models
+
+public theorem sup_centralizer_conj_eq_top_iff {G : Type*} [Group G] (g u v : G) :
+    Subgroup.centralizer ({g * u * g⁻¹} : Set G) ⊔ Subgroup.centralizer ({g * v * g⁻¹} : Set G) =
+        ⊤ ↔
+      Subgroup.centralizer ({u} : Set G) ⊔ Subgroup.centralizer ({v} : Set G) = ⊤ := by
+  rw [← map_conj_cen, ← map_conj_cen,
+    ← Subgroup.map_sup]
+  constructor
+  · intro h
+    exact Subgroup.map_injective (MulAut.conj g).injective
+      (h.trans (Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective).symm)
+  · intro h
+    rw [h]
+    exact Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
+
+end CFSG.ClassicalInvolution.G2D4Models

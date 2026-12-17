@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.Relations
 public import Certificates.Certificate197003
+import CFSG.Shared.Certificates.Kernel.Om2K.BGlue
 
 public section
 
@@ -40,7 +41,7 @@ theorem q8_S0Y {x y : HY} (hx : x ∈ closureY wS0) (hy : y ∈ closureY wS0) (h
     (hyy : y * y = t0Y) (hyx : y * x * y⁻¹ = x⁻¹) :
     (x ∈ R0Y ∧ y ∈ R0Y) ∨ ∃ s ∈ closureY wT, TwinFailY x y s := by
   have hw := wordYOK_of_sub wS0_sub
-  have h := Certificates.certificate197003.1 (phi x) ((mem_closureY_iff hw).1 hx) (phi y)
+  have h := CertificateChecks.KernelOm2.certB.1 (phi x) ((mem_closureY_iff hw).1 hx) (phi y)
     ((mem_closureY_iff hw).1 hy) (by rw [← map_mul, hxx, phi_t0Y])
     (by rw [← map_mul, hyy, phi_t0Y]) (by rw [← map_inv, ← map_mul, ← map_mul, hyx, map_inv])
   rcases h with ⟨h1, h2⟩ | ⟨s, hs, hf⟩
@@ -51,7 +52,7 @@ theorem q8_S0Y {x y : HY} (hx : x ∈ closureY wS0) (hy : y ∈ closureY wS0) (h
 theorem q8_ScY {x y : HY} (hx : x ∈ closureY wSc) (hy : y ∈ closureY wSc) (hxx : x * x = tcY)
     (hyy : y * y = tcY) (hyx : y * x * y⁻¹ = x⁻¹) : ∃ s ∈ closureY wCc, TwinFailY x y s := by
   have hw := wordYOK_of_sub wSc_sub
-  obtain ⟨s, hs, hf⟩ := Certificates.certificate197003.2.1 (phi x)
+  obtain ⟨s, hs, hf⟩ := CertificateChecks.KernelOm2.certB.2.1 (phi x)
     ((mem_closureY_iff hw).1 hx) (phi y) ((mem_closureY_iff hw).1 hy) (by rw [← map_mul, hxx, phi_tcY])
     (by rw [← map_mul, hyy, phi_tcY]) (by rw [← map_inv, ← map_mul, ← map_mul, hyx, map_inv])
   obtain ⟨s', hs', rfl⟩ := exists_of_mem_G (wordYOK_of_sub wCc_sub) hs

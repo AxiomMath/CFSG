@@ -118,7 +118,7 @@ private theorem slActN_transvection_apply {n : ℕ} (b : Module.Basis (Fin n) (Z
   have hlin : (slActN b (Matrix.SpecialLinearGroup.transvection hij c) : V →ₗ[ZMod p] V) =
       LinearMap.transvection (c • b.coord j) (b i) := by
     refine b.ext fun k => ?_
-    rw [LinearEquiv.coe_coe, slActN_apply_basis, LinearMap.transvection.apply,
+    rw [LinearEquiv.coe_toLinearMap, slActN_apply_basis, LinearMap.transvection.apply,
       CFSG.LinearGroups.coe_transvection, LinearMap.smul_apply, Module.Basis.coord_apply,
       Module.Basis.repr_self, smul_eq_mul]
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, add_smul,

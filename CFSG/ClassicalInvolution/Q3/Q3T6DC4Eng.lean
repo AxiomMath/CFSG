@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 public import CFSG.ClassicalInvolution.Q3.Q3T6DPart1b
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,9 +53,9 @@ theorem _root_.CFSG.ClassicalInvolution.Asc77.T3CII.Std20F.concl20_4_of_98
   have hAS : A ≤ (S : Subgroup G) := fun x hx => hx.1
   have hA'S : A' ≤ (S : Subgroup G) :=
     (show A' ≤ W ⊔ A from hWA ▸ le_sup_right).trans (sup_le d.hWS hAS)
-  have hA'W : A' ≤ Subgroup.normalizer (W : Set G) := le_normalizer_of_commutes hcomm'
+  have hA'W : A' ≤ Subgroup.normalizer (W : Set G) := q_normalizes_of_comm hcomm'
   have hJWK : W ⊓ J ≤ Subgroup.normalizer ((W ⊓ K : Subgroup G) : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => hWc x hx.1 y hy.1
+    q_normalizes_of_comm fun x hx y hy => hWc x hx.1 y hy.1
   have hzA : z ∈ A := hzc
   have hzpA : Subgroup.zpowers z ≤ A := Subgroup.zpowers_le.mpr hzA
   have hle : A ≤ centralizerModOdd A J ⊔ Subgroup.zpowers z := by
@@ -148,7 +151,7 @@ theorem _root_.CFSG.ClassicalInvolution.Asc77.T3CII.Std20F.concl20_4_of_98
   refine ⟨le_antisymm hle (sup_le (fun x hx => hx.1) hzpA), ?_⟩
   rw [Subgroup.disjoint_def]
   intro x hxJ hxz
-  rcases eq_one_or_eq_of_mem_zpowers hzK.sq hxz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzK.sq hxz with h | h
   · exact h
   · exfalso
     subst h

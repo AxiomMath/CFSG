@@ -11,6 +11,7 @@ public import CFSG.Quasithin.H13.LocDblSporadic
 public import CFSG.Quasithin.H13.NQBlockFiveOrders
 public import CFSG.Quasithin.H13.NQCoreT2Rank
 public import CFSG.Quasithin.H13.NQCoreSChainOrbits
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

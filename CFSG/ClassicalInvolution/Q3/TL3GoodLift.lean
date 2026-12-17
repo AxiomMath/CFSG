@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3Harris
 public import CFSG.ClassicalInvolution.Q3.TL3Conv
 public import CFSG.ClassicalInvolution.Q3.TL3SecOdd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem TightDatum.good_of_hasLift (hd : TightDatum R S t) (h : TightHasLift R t
   classical
   obtain ⟨L, hKL, hL⟩ := h
   set C : Subgroup Y := Subgroup.centralizer ({t} : Set Y) with hC
-  have hLC : L ≤ C := isSubnormal_le hL.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hL.subnormal
   have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   set N : Subgroup C := classicalInvolutionOddCore C with hN
   set π : C →* C ⧸ N := QuotientGroup.mk' N with hπ
@@ -52,7 +53,7 @@ theorem TightDatum.good_of_hasLift (hd : TightDatum R S t) (h : TightHasLift R t
     exact h1
   have hOtop : oddCoreIn (⊤ : Subgroup (C ⧸ N)) = ⊥ := oddCoreIn_top_quotient_eq_bot' C
   have hOLb : classicalInvolutionOddCore Lb = ⊥ := by
-    have h1 : IsSubnormal (oddCoreIn Lb) ⊤ := isSubnormal_trans (isSubnormal_oddCoreIn Lb) hLbsub
+    have h1 : IsSubnormal (oddCoreIn Lb) ⊤ := IsSubnormal.trans (isSubnormal_oddCoreIn Lb) hLbsub
     have h2 := le_oddCoreIn_of_isSubnormal h1 (odd_card_oddCoreIn Lb)
     rw [hOtop, le_bot_iff] at h2
     exact (Subgroup.map_eq_bot_iff_of_injective _ Lb.subtype_injective).mp h2
@@ -82,7 +83,7 @@ theorem TightDatum.good_of_hasLift (hd : TightDatum R S t) (h : TightHasLift R t
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact hRN o ho hoC
   have hS0N : S0.subgroupOf C ⊓ N = ⊥ :=
-    OddQ.inf_eq_bot_of_two (d.S_two.comap_subtype) (CFSG.ComponentClassification.OddCore.odd_card C)
+    ComponentClassification.AS81.inf_eq_bot_of_isPGroup (d.S_two.comap_subtype) (CFSG.ComponentClassification.OddCore.odd_card C)
   have hPbcard : Nat.card Pb = Nat.card S0 := by
     have hbij : Function.Bijective (π.subgroupMap (S0.subgroupOf C)) :=
       ⟨TwistQ.subgroupMap_injective hS0N, MonoidHom.subgroupMap_surjective _ _⟩
@@ -125,7 +126,7 @@ theorem TightDatum.good_of_hasLift (hd : TightDatum R S t) (h : TightHasLift R t
     show π _ = QuotientGroup.mk' N c * π s * (QuotientGroup.mk' N c)⁻¹
     rw [show QuotientGroup.mk' N c = π c from rfl, ← map_inv, ← map_mul, ← map_mul, hcs', map_mul,
       hπo o ho hoC, mul_one]
-  obtain ⟨y0, hy03, hy01⟩ := sl2Three_exists_order_three
+  obtain ⟨y0, hy03, hy01⟩ := sl_fin_exists_order_three
   obtain ⟨c0, hc0⟩ := QuotientGroup.mk'_surjective N ((e.symm y0 : Lb) : C ⧸ N)
   have hNpos : 0 < orderOf c0 := orderOf_pos c0
   obtain ⟨a, b, hb3, hNab⟩ := Nat.exists_eq_pow_mul_and_not_dvd hNpos.ne' 3 (by norm_num)

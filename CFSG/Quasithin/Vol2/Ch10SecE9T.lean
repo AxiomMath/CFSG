@@ -82,7 +82,7 @@ theorem core_facts (h311 : Theorem311Stmt)
   have hK₂ : CFSG.conjugate K₁ s ∈
       cComp (Subgroup.normalizer (T1 T L : Set G) ⊔ (preIn Ψ (A.prod A) ⊔ T)) := by
     have h1 := cComp_map_mulEquiv (MulAut.conj s⁻¹) hK₁
-    rwa [A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hsG₀))] at h1
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hsG₀))] at h1
   have hne : K₁ ≠ CFSG.conjugate K₁ s := SecA.ne_conjugate hsn
   obtain ⟨e₂⟩ := nonempty_modO2_conjugate K₁ s
   have hc₁ := C10P34.center_eq_bot_of_mulEquiv e

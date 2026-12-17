@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S5C
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -18,7 +19,7 @@ theorem eq_A₂sub_or_eq_Ssub_of_conj_e₁ {R : Subgroup SU52} (hAR : A₂sub �
   by_cases hRA : R ≤ A₂sub
   · exact Or.inl (le_antisymm hRA hAR)
   right
-  obtain ⟨r, hrR, hrA⟩ := IsConcreteLE.not_le_iff_exists.1 hRA
+  obtain ⟨r, hrR, hrA⟩ := not_le_iff_exists_mem_notMem.1 hRA
   have hr10 : mat r 1 0 ≠ 0 := fun h0 => hrA (mem_A₂sub.2 ⟨hR hrR, h0⟩)
   refine le_antisymm hR fun y hy => le_of_coord_omega (B := (Ssub : Set SU52))
     (fun x => mat x 1 0) hAR hR (fun x hx z hz hxz => ?_) (fun z hz h0 => mem_A₂sub.2 ⟨hz, h0⟩)
@@ -143,7 +144,7 @@ theorem t_conj_mem_D₁ (h : d.Hyp) {k : G} (hk : k ∈ d.D₁) : d.t * k * d.t 
     rw [h.t_inv]
     exact h.t_conj_mem_W hw
   have htX : d.t ∈ d.XW :=
-    Subgroup.mem_inf.2 ⟨d.AWT.le_normalizer (mem_sup_right (mem_zpowers _)), htW⟩
+    Subgroup.mem_inf.2 ⟨d.AWT.le_normalizer (Subgroup.mem_sup_right (mem_zpowers _)), htW⟩
   have := h.conj_mem_D₁ htX hk
   rwa [h.t_inv] at this
 
@@ -186,7 +187,7 @@ theorem P_le_normalizer_R₃ (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, 
 theorem P_inf_H (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹ * v⁻¹ ∈ d.W)
     (hKY : ∀ m ∈ d.M, m ∈ normalizer (d.Y : Set G)) : d.P ⊓ d.H = d.S := by
   refine le_antisymm (fun x hx => ?_) (le_inf (h.S_le_P hK hKY) fun s hs =>
-    h.R_le_H (mem_sup_left hs))
+    h.R_le_H (Subgroup.mem_sup_left hs))
   obtain ⟨hxP, hxH⟩ := Subgroup.mem_inf.1 hx
   have hxP₀ : x ∈ d.P₀ := by rwa [← h.P_eq_P₀ hK hKY]
   have hθ : x * d.t * x⁻¹ * d.t = 1 :=
@@ -202,7 +203,7 @@ theorem t_not_mem_P (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m
   exact h.t_not_mem_L (d.pull_le_L _ this)
 
 theorem t_mem_normalizer_P (h : d.Hyp) : d.t ∈ normalizer (d.P : Set G) :=
-  mem_normalizer_sup (mem_normalizer_fintype fun k hk => by
+  conj_sup_mem (mem_normalizer_fintype fun k hk => by
       rw [h.t_inv]
       exact h.t_conj_mem_D₁ hk)
     (mem_normalizer_fintype fun k hk => by
@@ -215,7 +216,7 @@ theorem t_conj_mem_P (h : d.Hyp) {k : G} (hk : k ∈ d.P) : d.t * k * d.t ∈ d.
 
 theorem NHS_le_normalizer_P (h : d.Hyp) :
     normalizer (d.S : Set G) ⊓ d.H ≤ normalizer (d.P : Set G) := fun _n hn =>
-  mem_normalizer_sup (mem_normalizer_fintype fun _k hk => h.conj_mem_D₁ (h.NHS_le_XW hn) hk)
+  conj_sup_mem (mem_normalizer_fintype fun _k hk => h.conj_mem_D₁ (h.NHS_le_XW hn) hk)
     (mem_normalizer_fintype fun _k hk => h.conj_mem_D₂ (h.NHS_le_XC₀ hn) hk)
 
 end Data.Hyp

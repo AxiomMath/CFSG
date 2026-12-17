@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2Main
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem gammaK_le_normalizer_of_standard [Finite G] {K Q : Subgroup G}
   by_contra hnK
   have hHne : H ≠ ⊥ := ne_bot_of_one_le_pRank hrk
   have hH2 : IsPGroup 2 H := hQ.isPGroup.to_le hHQ
-  obtain ⟨u, huH, hu2⟩ := exists_involution_mem hH2 hHne
+  obtain ⟨u, huH, hu2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hH2 hHne
   have hnC : n ∉ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
     rw [hK.2.2.2.1]; exact hnK
   have hodd := hK.2.2.1 n hnC
@@ -87,7 +88,7 @@ theorem mem_of_two_element [Finite G] {K L : Subgroup G} (hKL : K ≤ L)
     have h1 : (pPrimeCoreOf 2 L).subgroupOf L = pPrimeCore 2 ↥L :=
       Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
     have h2 := Subgroup.subgroupOf_sup (A := pPrimeCoreOf 2 L) (A' := K) (B := L)
-      (TwoThin.pPrimeCoreOf_le L) hKL
+      (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) hKL
     rw [← hLeq, Subgroup.subgroupOf_self, h1] at h2
     exact h2.symm
   have hmem : (⟨s, hs⟩ : ↥L) ∈ pPrimeCore 2 ↥L ⊔ K.subgroupOf L := by rw [hsup]; trivial

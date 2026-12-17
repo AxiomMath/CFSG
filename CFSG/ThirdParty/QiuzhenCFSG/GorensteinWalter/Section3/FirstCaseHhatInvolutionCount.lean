@@ -77,16 +77,6 @@ private theorem firstCase_klein_V_normal
       (pCore_normal (p := 2) (G := c.Hhat)).conj_mem
         x0 hx0 (⟨h, hh⟩ : c.Hhat), by simp⟩
 
-private theorem firstCase_klein_V_sq_one
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    (hklein : IsKleinFour (pCore 2 c.Hhat))
-    {v : G} (hv : v ∈ twoCoreOf c.Hhat) :
-    v * v = 1 := by
-  have hV := firstCase_klein_V_klein c hklein
-  simpa [pow_two] using
-    congrArg Subtype.val (hV.mul_self (⟨v, hv⟩ : twoCoreOf c.Hhat))
-
 private theorem firstCase_klein_V_involution
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G)
@@ -109,7 +99,7 @@ private theorem firstCase_klein_H_involution_centralizes_V_mem
   classical
   let V : Subgroup G := twoCoreOf c.Hhat
   have hVklein : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVleHhat : V ≤ c.Hhat := by
     dsimp [V, twoCoreOf]
     exact Subgroup.map_subtype_le (pCore 2 c.Hhat)
@@ -136,7 +126,7 @@ private theorem firstCase_klein_H_involution_centralizes_V_mem
           y hy (⟨h, hh⟩ : c.H)
     have hSnormal : (c.S : Subgroup G) ≤
         Subgroup.normalizer (c.U : Set G) :=
-      (centralizerSetup_S_le_H c).trans (le_normalizer_of_isNormalIn hUnorm)
+      (centralizerSetup_S_le_H c).trans (le_normalizer_of_isNormalIn_local hUnorm)
     have hset : (c.H : Set G) = (c.S : Set G) * (c.U : Set G) := by
       rw [← hSU, Subgroup.coe_mul_of_left_le_normalizer_right c.S c.U hSnormal]
       rfl
@@ -299,7 +289,7 @@ public theorem firstCase_klein_fixed_V_involution_card_one
   classical
   let V : Subgroup G := twoCoreOf c.Hhat
   have hVklein : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVleHhat : V ≤ c.Hhat := by
     dsimp [V, twoCoreOf]
     exact Subgroup.map_subtype_le (pCore 2 c.Hhat)
@@ -471,12 +461,12 @@ public theorem firstCase_klein_commuting_fiber_card
   classical
   have hVne : twoCoreOf c.Hhat ≠ ⊥ := by
     intro hbot
-    have hcard := (firstCase_klein_V_klein c hklein).card_four
+    have hcard := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     rw [hbot] at hcard
     simp at hcard
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   have hVleS : twoCoreOf c.Hhat ≤ (c.S : Subgroup G) := by
     rw [← (theorem_2_6 hmin c).2.1]
     exact inf_le_left
@@ -492,7 +482,7 @@ public theorem firstCase_klein_commuting_fiber_card
   have hvC : v ∈ (c.S : Subgroup G) ⊓
       Subgroup.centralizer (c.U : Set G) :=
     ⟨hVleS hvV, hVcentU hvV⟩
-  obtain ⟨g, hgHhat, hgv⟩ := theorem26_involutions_in_C_conjugate
+  obtain ⟨g, hgHhat, hgv⟩ := branch_one_involutions_in_C_conjugate
     hmin c hNorm hvI c.t_involution hvC htC
   let A : Type u :=
     {x : {x : G // IsInvolution x ∧ x ∈ c.Hhat} // Commute v x}
@@ -585,12 +575,12 @@ public theorem firstCase_klein_Hhat_involution_count_with_K
   let : Fintype W := Fintype.ofFinite W
   let : Fintype JH := Fintype.ofFinite JH
   have hVklein : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVleHhat : V ≤ c.Hhat := by
     dsimp [V, twoCoreOf]
     exact Subgroup.map_subtype_le (pCore 2 c.Hhat)
   have hWcard : Nat.card W = 3 := by
-    simpa [W, V] using firstCase_klein_V_involution_count c hklein
+    simpa [W, V] using firstCase_V_nontrivial_involutions_card c hklein
   have hQcard : ∀ w : W, Nat.card (Q w) = 3 + 2 * Nat.card K := by
     intro w
     have hf := firstCase_klein_commuting_fiber_card hmin c hklein

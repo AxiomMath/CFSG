@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section6E
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +42,7 @@ theorem card_le_card_normalizer_R :
   have hTCP : b.T ≤ Subgroup.normalizer ((b.C ⊔ d.P : Subgroup G) : Set G) := by
     intro x hx
     have hxC : x ∈ Subgroup.normalizer (b.C : Set G) := by
-      refine mem_normalizer_of_conj_mem fun y hy => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
       rcases b.mem_T_iff.mp hx with rfl | rfl | rfl | rfl
       · have hyc : y * (h.t * b.τ) = (h.t * b.τ) * y :=
           Subgroup.mem_centralizer_singleton_iff.mp (b.C_le_centralizer (Or.inr (Or.inr rfl)) hy)
@@ -52,7 +54,7 @@ theorem card_le_card_normalizer_R :
         exact hy
       · rw [one_mul, inv_one, mul_one]
         exact hy
-    exact mem_normalizer_sup hxC (b.T_le_normalizer d.t_mem d.τ_mem hx)
+    exact mem_normalizer_sup' hxC (b.T_le_normalizer d.t_mem d.τ_mem hx)
   have hdisj' : Disjoint b.T (b.C ⊔ d.P) := Subgroup.disjoint_of_coprime_natCard (by
     rw [b.isKleinFour_T.card_four, hCP, show (4 : ℕ) = 2 ^ 2 by norm_num]
     exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr ((b.odd_card_C hq5).mul
@@ -90,7 +92,7 @@ theorem exists_mem_normalizer_not_mem_centralizer :
       Subgroup.centralizer ((TS : Subgroup N) : Set N) := by
     intro y hy
     have hyT : (y : G) ∈ Subgroup.normalizer (b.T : Set G) := by
-      refine mem_normalizer_of_conj_mem fun x hx => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have h1 := (Subgroup.mem_normalizer_iff.mp hy ⟨x, hTN hx⟩).mp (by
         rw [hTS, Subgroup.mem_subgroupOf]; exact hx)
       rw [hTS, Subgroup.mem_subgroupOf] at h1
@@ -191,7 +193,7 @@ theorem exists_orderOf_three :
   obtain ⟨y, hyP, hyT, hyC⟩ := d.exists_mem_normalizer_not_mem_centralizer hp hq5 hp3
   obtain ⟨s, hsT⟩ := b.exists_setup
   have hy3 : y ^ 3 ∈ Subgroup.centralizer (b.T : Set G) := by
-    have := centralizer_subgroupOf_normalizer_normal s.T
+    have := centralizer_normal_normalizer s.T
     have h3 := Subgroup.pow_index_mem
       ((Subgroup.centralizer (s.T : Set G)).subgroupOf (Subgroup.normalizer (s.T : Set G)))
       (⟨y, hsT ▸ hyT⟩ : Subgroup.normalizer (s.T : Set G))

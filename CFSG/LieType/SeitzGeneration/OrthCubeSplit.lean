@@ -48,13 +48,6 @@ theorem mem_elementaryGroup_of_odd_pow (hQ : (polarBilin Q).Nondegenerate)
     g ∈ elementaryGroup Q :=
   hE ▸ mem_orthDerived_of_odd_pow hQ hT (hp.odd_of_ne_two hp2) hg hgp
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem hypPair_orth_symm {P P' : HypPair Q} (h : P.Orth P') : P'.Orth P where
-  ee := by rw [polar_comm]; exact h.ee
-  ef := by rw [polar_comm]; exact h.fe
-  fe := by rw [polar_comm]; exact h.ef
-  ff := by rw [polar_comm]; exact h.ff
-
 theorem exists_stable_cube_diag (hQ : (polarBilin Q).Nondegenerate)
     (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (hE : orthDerived Q = elementaryGroup Q) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -98,7 +91,7 @@ theorem exists_stable_cube_diag (hQ : (polarBilin Q).Nondegenerate)
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
     change (pairBlock P).blk (diagT ζ) ((pairBlock P').blk (diagT ζ) v) =
       (pairBlock P').blk (diagT ζ) ((pairBlock P).blk (diagT ζ) v)
-    exact (pairBlock P).blk_comm (pairBlock P') (pairBlock_m_ι_of_orth (hypPair_orth_symm h))
+    exact (pairBlock P).blk_comm (pairBlock P') (pairBlock_m_ι_of_orth (ClassicalInvolution.RouteD.hypOrth_symm h))
       (pairBlock_m_ι_of_orth h) _ _ v
   have hscal : ∀ {c : K} {v : V}, v ≠ 0 → c • v = v → c = 1 := by
     intro c v hv h
@@ -117,9 +110,9 @@ theorem exists_stable_cube_diag (hQ : (polarBilin Q).Nondegenerate)
     change (g P₁ ^ a) ((g P₂ ^ b) ((g P₃ ^ c) P₂.e)) = P₂.e at e2
     change (g P₁ ^ a) ((g P₂ ^ b) ((g P₃ ^ c) P₃.e)) = P₃.e at e3
     rw [hfix_e h13 c, hfix_e h12 b, hpow_e] at e1
-    rw [hfix_e h23 c, hpow_e, map_smul, hfix_e (hypPair_orth_symm h12) a] at e2
-    rw [hpow_e, map_smul, hfix_e (hypPair_orth_symm h23) b, map_smul,
-      hfix_e (hypPair_orth_symm h13) a] at e3
+    rw [hfix_e h23 c, hpow_e, map_smul, hfix_e (ClassicalInvolution.RouteD.hypOrth_symm h12) a] at e2
+    rw [hpow_e, map_smul, hfix_e (ClassicalInvolution.RouteD.hypOrth_symm h23) b, map_smul,
+      hfix_e (ClassicalInvolution.RouteD.hypOrth_symm h13) a] at e3
     exact ⟨hdvd a ha (hscal P₁.e_ne_zero e1), hdvd b hb (hscal P₂.e_ne_zero e2),
       hdvd c hc (hscal P₃.e_ne_zero e3)⟩
   obtain ⟨E, hEab, hEcard, hEform, -⟩ := exists_cube_of_three hp (hcomm h12) (hcomm h13)

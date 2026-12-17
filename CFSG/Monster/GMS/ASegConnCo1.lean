@@ -7,7 +7,7 @@ public import Certificates.Certificate10028
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public import CFSG.Sporadic.Co1.Module.OddNative
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
+import Certificates.Kernel.Co1M.C10076
 
 public section
 
@@ -18,9 +18,6 @@ open CFSG.Blueprint.NativeSporadic CFSG.Sporadic.Co1.Module CFSG.Sporadic.Co1.Mo
 
 namespace ASegConn
 
-theorem diamCheck_ok : diamCheck = true :=
-  Certificates.certificate10028
-
 theorem diamCheck_spec {p : ℕ} (hp : p < 98280) :
     inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280
         ((orbitOf 2 98280).pts[0]! ^^^ (orbitOf 2 98280).pts[p]!) = true ∨
@@ -28,17 +25,13 @@ theorem diamCheck_spec {p : ℕ} (hp : p < 98280) :
           ((orbitOf 2 98280).pts[0]! ^^^ (orbitOf 2 98280).pts[q]!) = true ∧
         inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280
           ((orbitOf 2 98280).pts[p]! ^^^ (orbitOf 2 98280).pts[q]!) = true := by
-  have h := diamCheck_ok
+  have h := Certificates.certificate10028
   unfold diamCheck diamCheckT at h
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, List.any_eq_true, List.mem_map,
     List.mem_filter] at h
   rcases h p hp with h1 | ⟨w, ⟨q, ⟨hq, hq2⟩, rfl⟩, hw⟩
   · exact Or.inl h1
   · exact Or.inr ⟨q, hq, hq2, hw⟩
-
-theorem pt_lt
-    {p : ℕ} (hp : p < 98280) : (orbitOf 2 98280).pts[p]! < 2 ^ 24 :=
-  ((vOrbitOK_facts orbitOK_v₂).2 p hp).1
 
 theorem inPts_iff_mem
     {w : ℕ} (hw : w < 2 ^ 24) :
@@ -63,18 +56,18 @@ theorem co1_diam_base
     {y : Vec24} (hy : y ∈ co1Orbit 0) :
     v₂ + y ∈ co1Orbit 0 ∨ ∃ w ∈ co1Orbit 0, v₂ + w ∈ co1Orbit 0 ∧ y + w ∈ co1Orbit 0 := by
   obtain ⟨p, hp, rfl⟩ := exists_pt_of_mem hy
-  have h0 : (orbitOf 2 98280).pts[0]! = 2 := pts_zero
+  have h0 : (orbitOf 2 98280).pts[0]! = 2 := CertificateChecks.KernelCo1M.pairs_pts0
   rcases diamCheck_spec hp with h | ⟨q, hq, h1, h2⟩
   · left
-    have := (inPts_iff_mem (Nat.xor_lt_two_pow (pt_lt (by norm_num)) (pt_lt hp))).1 h
+    have := (inPts_iff_mem (Nat.xor_lt_two_pow (CertificateChecks.KernelCo1M.pt_lt76 (by norm_num)) (CertificateChecks.KernelCo1M.pt_lt76 hp))).1 h
     rw [toVecD_xor, h0, toVecD_v₂] at this
     exact this
   · right
     refine ⟨toVecD 24 (orbitOf 2 98280).pts[q]!, toVecD_pt_mem hq, ?_, ?_⟩
-    · have := (inPts_iff_mem (Nat.xor_lt_two_pow (pt_lt (by norm_num)) (pt_lt hq))).1 h1
+    · have := (inPts_iff_mem (Nat.xor_lt_two_pow (CertificateChecks.KernelCo1M.pt_lt76 (by norm_num)) (CertificateChecks.KernelCo1M.pt_lt76 hq))).1 h1
       rw [toVecD_xor, h0, toVecD_v₂] at this
       exact this
-    · have := (inPts_iff_mem (Nat.xor_lt_two_pow (pt_lt hp) (pt_lt hq))).1 h2
+    · have := (inPts_iff_mem (Nat.xor_lt_two_pow (CertificateChecks.KernelCo1M.pt_lt76 hp) (CertificateChecks.KernelCo1M.pt_lt76 hq))).1 h2
       rw [toVecD_xor] at this
       exact this
 

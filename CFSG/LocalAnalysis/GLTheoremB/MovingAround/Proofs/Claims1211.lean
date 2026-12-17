@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input312
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -23,17 +27,9 @@ theorem isPGroup_subgroupOf {p : ℕ} {X R : Subgroup G} (hRX : R ≤ X) (hR : I
     IsPGroup p ↥(R.subgroupOf X) :=
   hR.of_equiv (Subgroup.subgroupOfEquivOfLe hRX).symm
 
-omit [Finite G] in
-theorem exists_sylow_of_isSylowIn {p : ℕ} [Fact p.Prime] {X R : Subgroup G}
-    (hR : IsSylowIn p X R) : ∃ S : Sylow p ↥X, (S : Subgroup ↥X).map X.subtype = R := by
-  obtain ⟨S, hS⟩ := (isPGroup_subgroupOf hR.1 hR.2.1).exists_le_sylow
-  refine ⟨S, hR.2.2 _ (Subgroup.map_subtype_le _) (S.isPGroup.map _) ?_⟩
-  intro r hr
-  exact ⟨⟨r, hR.1 hr⟩, hS (Subgroup.mem_subgroupOf.2 hr), rfl⟩
-
 theorem pPrimePCore_le_sup {p : ℕ} [Fact p.Prime] {X R : Subgroup G} (hR : IsSylowIn p X R) :
     pPrimePCore p X ≤ GLAPPrimeCoreOf p X ⊔ R := by
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowIn hR
+  obtain ⟨S, hS⟩ := Claims126b.exists_sylow_of_isSylowIn' hR
   have hπ : Function.Surjective (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) :=
     QuotientGroup.mk'_surjective _
   have hle : CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X) ≤
@@ -63,34 +59,13 @@ theorem le_pRank_of_card {p : ℕ} [Fact p.Prime] {H E : Subgroup G} (hEH : E �
   · exact ⟨E, hEH, hE, hk⟩
 
 omit [Finite G] in
-theorem card_gLBConj (g : G) (H : Subgroup G) : Nat.card ↥(GLBConj g H) = Nat.card ↥H := by
-  unfold GLBConj
-  exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
-theorem isPGroup_gLBConj {p : ℕ} (g : G) {H : Subgroup G} (hH : IsPGroup p ↥H) :
-    IsPGroup p ↥(GLBConj g H) := by
-  unfold GLBConj
-  exact hH.map _
-
-omit [Finite G] in
-theorem isElemAbelian_gLBConj {p : ℕ} (g : G) {H : Subgroup G} (hH : IsElemAbelian p H) :
-    IsElemAbelian p (GLBConj g H) := by
-  unfold GLBConj
-  exact hH.map _
-
-omit [Finite G] in
-theorem gLBConj_self {g : G} {H : Subgroup G} (hg : g ∈ H) : GLBConj g H = H :=
-  gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)
-
-omit [Finite G] in
 theorem le_cg_of_mem_centerOf {R : Subgroup G} {z : G} (hz : z ∈ centerOf R) : R ≤ Cg z := by
   intro r hr
   rw [Cg, Subgroup.mem_centralizer_iff]
   intro g hg
   rw [Set.mem_singleton_iff] at hg
   rw [hg]
-  exact (((mem_centerOf_iff' R z).1 hz).2 r hr).symm
+  exact (((Lemma1314b.mem_centerOf_iff_aux R z).1 hz).2 r hr).symm
 
 theorem exists_gLBConj_eq {p : ℕ} [Fact p.Prime] {X R S : Subgroup G} (hR : IsSylowIn p X R)
     (hS : IsSylowIn p X S) : ∃ x ∈ X, GLBConj x S = R := by
@@ -103,41 +78,24 @@ theorem exists_gLBConj_eq {p : ℕ} [Fact p.Prime] {X R S : Subgroup G} (hR : Is
     rwa [gLBConj_inv_gLBConj] at this
   have h2 : GLBConj x⁻¹ R ≤ X := by
     have := gLBConj_mono x⁻¹ hR.1
-    rwa [gLBConj_self (X.inv_mem hxX)] at this
-  have h3 : GLBConj x⁻¹ R = S := hS.2.2 _ h2 (isPGroup_gLBConj _ hR.2.1) h1
+    rwa [HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_gLBConj_self (X.inv_mem hxX)] at this
+  have h3 : GLBConj x⁻¹ R = S := hS.2.2 _ h2 (Claims1110.isPGroup_conj _ hR.2.1) h1
   rw [← h3, gLBConj_gLBConj_inv]
-
-theorem isSylowIn_inf {p : ℕ} [Fact p.Prime] {X O R : Subgroup G} (hR : IsSylowIn p X R)
-    (hOX : O ≤ X) (hXO : X ≤ Subgroup.normalizer (O : Set G)) : IsSylowIn p O (R ⊓ O) := by
-  refine ⟨inf_le_right, isPGroup_of_le' hR.2.1 inf_le_left, fun R' hR'O hR'p hle => ?_⟩
-  obtain ⟨x, hxX, T, hTp, hTX, hRT, hR'T⟩ :=
-    exists_conj_le_pGroup' hR.1 hR.2.1 (hR'O.trans hOX) hR'p
-  have hTR : T = R := hR.2.2 T hTX hTp hRT
-  rw [hTR] at hR'T
-  have hO : GLBConj x O = O := gLBConj_eq_of_mem_normalizer (hXO hxX)
-  have h1 : GLBConj x R' ≤ R ⊓ O := by
-    refine le_inf hR'T ?_
-    have := gLBConj_mono x hR'O
-    rwa [hO] at this
-  have h2 : Nat.card ↥R' ≤ Nat.card ↥(R ⊓ O) := by
-    rw [← card_gLBConj x R']
-    exact Subgroup.card_le_of_le h1
-  exact (Subgroup.eq_of_le_of_card_ge hle h2).symm
 
 theorem le_sup_normalizer_inf {p : ℕ} [Fact p.Prime] {X O R : Subgroup G} (hR : IsSylowIn p X R)
     (hOX : O ≤ X) (hXO : X ≤ Subgroup.normalizer (O : Set G)) :
     X ≤ O ⊔ Subgroup.normalizer ((R ⊓ O : Subgroup G) : Set G) := by
   intro c hc
-  have hS := isSylowIn_inf hR hOX hXO
+  have hS := Claims1110d.isSylowIn_inf' hR hOX hXO
   have hO : GLBConj c O = O := gLBConj_eq_of_mem_normalizer (hXO hc)
   have hcO : GLBConj c (R ⊓ O) ≤ O := by
     have := gLBConj_mono c (inf_le_right : R ⊓ O ≤ O)
     rwa [hO] at this
   have hcS : IsSylowIn p O (GLBConj c (R ⊓ O)) := by
-    refine ⟨hcO, isPGroup_gLBConj c hS.2.1, fun R' hR'O hR'p hle => ?_⟩
+    refine ⟨hcO, Claims1110.isPGroup_conj c hS.2.1, fun R' hR'O hR'p hle => ?_⟩
     have h1 : GLBConj c⁻¹ R' ≤ X := by
       have := gLBConj_mono c⁻¹ (hR'O.trans hOX)
-      rwa [gLBConj_self (X.inv_mem hc)] at this
+      rwa [HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_gLBConj_self (X.inv_mem hc)] at this
     have hc' : c⁻¹ ∈ Subgroup.normalizer (O : Set G) := (hXO (X.inv_mem hc))
     have h2 : GLBConj c⁻¹ R' ≤ O := by
       have := gLBConj_mono c⁻¹ hR'O
@@ -145,7 +103,7 @@ theorem le_sup_normalizer_inf {p : ℕ} [Fact p.Prime] {X O R : Subgroup G} (hR 
     have h3 : R ⊓ O ≤ GLBConj c⁻¹ R' := by
       have := gLBConj_mono c⁻¹ hle
       rwa [gLBConj_inv_gLBConj] at this
-    have h4 : GLBConj c⁻¹ R' = R ⊓ O := hS.2.2 _ h2 (isPGroup_gLBConj _ hR'p) h3
+    have h4 : GLBConj c⁻¹ R' = R ⊓ O := hS.2.2 _ h2 (Claims1110.isPGroup_conj _ hR'p) h3
     rw [← h4, gLBConj_gLBConj_inv]
   obtain ⟨y, hyO, hy⟩ := exists_gLBConj_eq hS hcS
   rw [gLBConj_gLBConj] at hy
@@ -160,16 +118,6 @@ end Sylow
 section PrimeCore
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_glaPPrimeCoreOf (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer ((GLAPPrimeCoreOf p X : Subgroup G) : Set G) := by
-  have hn : ((GLAPPrimeCoreOf p X).subgroupOf X).Normal := by
-    have e : (GLAPPrimeCoreOf p X).subgroupOf X = CFSG.pPrimeCore p ↥X :=
-      Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-    rw [e]
-    exact CFSG.pPrimeCore_normal
-  exact Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.map_subtype_le _)
 
 theorem not_dvd_card_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] (X : Subgroup G) :
     ¬ p ∣ Nat.card ↥(GLAPPrimeCoreOf p X) := by
@@ -189,7 +137,7 @@ theorem glaPPrimeCoreOf_le_of_hyperplanes {X H M : Subgroup G} (hHX : H ≤ X)
     rw [← Finite.one_lt_card_iff_nontrivial, hHc]
     norm_num
   have hHV : H ≤ Subgroup.normalizer ((GLAPPrimeCoreOf 3 X : Subgroup G) : Set G) :=
-    hHX.trans (le_normalizer_glaPPrimeCoreOf 3 X)
+    hHX.trans (GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' 3 X)
   have hgen := CFSG.RankThree.PartOne.KE8F.le_iSup_hyperplane_centralizers hHV
     (not_dvd_card_glaPPrimeCoreOf X)
   refine hgen.trans (iSup₂_le fun B hB => ?_)
@@ -268,8 +216,8 @@ theorem isElemAbelian_sup_zpowers {U : Subgroup P} (hU : IsElemAbelian 3 U) {w :
     intro h hh k hk
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact ((show Commute h w from hc h hh).zpow_right n).eq
-  refine ⟨Lemma1111.isElemAbelian_sup hU (Lemma1111.isElemAbelian_zpowers hw3) hc', ?_⟩
-  have h := Lemma1111.card_sup_mul_card_inf U (Subgroup.zpowers w) hc'
+  refine ⟨QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hU (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hw3) hc', ?_⟩
+  have h := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm U (Subgroup.zpowers w) hc'
   rw [Lemma1111.inf_zpowers_trivial hw3 hw1 hwU, Lemma1111.card_zpowers_three hw1 hw3] at h
   omega
 
@@ -473,7 +421,7 @@ theorem omegaOne_facts {R₁ R₂ : Subgroup G} (hR₂ : R₂ ≤ R₁)
   have hcomm : ⁅R₁, omegaOne 3 R₂⁆ ≤ centerOf (omegaOne 3 R₂) := by
     rw [Subgroup.commutator_le]
     intro r hr x hx
-    rw [mem_centerOf_iff']
+    rw [Lemma1314b.mem_centerOf_iff_aux]
     refine ⟨?_, fun w hw => ((hc r hr x (hle₂ hx)).2 w (hle₂ hw)).symm⟩
     rw [commutatorElement_def]
     exact (omegaOne 3 R₂).mul_mem (hconj r hr x hx) ((omegaOne 3 R₂).inv_mem hx)
@@ -493,7 +441,7 @@ theorem isExtraspecialThreeFive_of_card {W : Subgroup G} (hexp : ∀ x ∈ W, x 
     apply Subtype.ext
     have hmem : ⁅(x : G), (y : G)⁆ ∈ centerOf W :=
       hcl (Subgroup.commutator_mem_commutator x.2 y.2)
-    have h := ((mem_centerOf_iff' W _).1 hmem).2 z z.2
+    have h := ((Lemma1314b.mem_centerOf_iff_aux W _).1 hmem).2 z z.2
     simp only [Subgroup.coe_mul, commutatorElement_def, Subgroup.coe_inv] at h ⊢
     exact h.symm
   have hab' : ∀ U : Subgroup ↥W, IsElemAbelian 3 U → Nat.card ↥U ≤ 27 := by
@@ -538,7 +486,7 @@ theorem exists_ekIn {R : Subgroup G} (hR : IsSylowIn 3 ⊤ R) {E : Subgroup G} {
     exists_conj_le_pGroup' (le_top : R ≤ ⊤) hR.2.1 (le_top : E₄ ≤ ⊤) hE₄.isPGroup
   have hTR : T = R := hR.2.2 T le_top hTp hRT
   rw [hTR] at hE₄T
-  exact ⟨GLBConj x E₄, hE₄T, isElemAbelian_gLBConj x hE₄, by rw [card_gLBConj, hE₄c]⟩
+  exact ⟨GLBConj x E₄, hE₄T, Claims1110.isElemAbelian_conj x hE₄, by rw [Lemma1112b.card_glbConj, hE₄c]⟩
 
 theorem core_le (h : Cex127 G m 3 B M E A N D) (hA3 : CFSG.Open.pRank 3 A = 3)
     (hk : CFSG.Open.pRank 3 (E ⊓ A) = 2) (hE5 : 5 ≤ CFSG.Open.pRank 3 E) {z : G}
@@ -574,7 +522,7 @@ theorem claim1211_m3_holds : Claim1211_m3 := by
   have hR₀S : IsSylowIn 3 (Cg z) R₀ :=
     ⟨le_cg_of_mem_centerOf hzR₀, hR₀G.2.1, fun R' _ hR'p hle => hR₀G.2.2 R' le_top hR'p hle⟩
   obtain ⟨x, -, hx⟩ := exists_gLBConj_eq hR hR₀S
-  have hRG : IsSylowIn 3 ⊤ R := hx ▸ isSylowIn_top_gLBConj hR₀G x
+  have hRG : IsSylowIn 3 ⊤ R := hx ▸ isSylowIn_gLBConj' hR₀G x
   have hRMs : IsSylowIn 3 M R :=
     ⟨hRM, hR.2.1, fun R' _ hR'p hle => hRG.2.2 R' le_top hR'p hle⟩
   have hΓ : GLBCore 3 4 R ≤ M := (setting_facts h hcom.2.1.1 hcom.2.1.2 hRMs).2.1
@@ -665,8 +613,8 @@ theorem tI3_of_quotient {X : Subgroup G}
   set O' := CFSG.GH74.GLS.pPrimePCore 3 ↥X with hO'
   set π := QuotientGroup.mk' O' with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective O'
-  obtain ⟨S', hS'⟩ := exists_sylow_of_isSylowIn hS
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowIn hT
+  obtain ⟨S', hS'⟩ := Claims126b.exists_sylow_of_isSylowIn' hS
+  obtain ⟨T', hT'⟩ := Claims126b.exists_sylow_of_isSylowIn' hT
   have hSO : S ⊔ pPrimePCore 3 X = (((S' : Subgroup ↥X).map π).comap π).map X.subtype := by
     rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.map_sup, hS', map_pPrimePCore]
   have hTO : T ⊔ pPrimePCore 3 X = (((T' : Subgroup ↥X).map π).comap π).map X.subtype := by
@@ -715,16 +663,6 @@ open Matrix
 
 variable {F : Type} [Field F]
 
-theorem three_eq_zero_of_card [Finite F] (hF9 : Nat.card F = 9) : (3 : F) = 0 := by
-  have := Fintype.ofFinite F
-  have h9 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, hF9] at h9
-  have : (3 : F) * 3 = 0 := by
-    have e : ((9 : ℕ) : F) = 3 * 3 := by norm_num
-    rw [← e]
-    exact h9
-  exact mul_self_eq_zero.1 this
-
 theorem pow_three_of_fixes (h3 : (3 : F) = 0) {g : Matrix (Fin 2) (Fin 2) F} (hdet : g.det = 1)
     {v : Fin 2 → F} (hv : v ≠ 0) (hgv : g *ᵥ v = v) : g ^ 3 = 1 := by
   have hker : (g - 1).det = 0 := by
@@ -767,7 +705,7 @@ theorem tI_statedSL [Finite F] (hF9 : Nat.card F = 9) (S T : Sylow 3 ↥(StatedS
   classical
   let : MulAction ↥(StatedSL 2 F) (Fin 2 → F) := slAct
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 := three_eq_zero_of_card hF9
+  have h3 := three_eq_zero_of_card_nine hF9
   have hdvd : 3 ∣ Nat.card (Fin 2 → F) := by
     rw [Nat.card_fun, Nat.card_fin, hF9]
     norm_num
@@ -1057,7 +995,7 @@ theorem mem_normalizer_sup_of_normalizes {Y : Type} [Group Y] [Finite Y] {p : �
   have hW' : GLBConj y⁻¹ (CFSG.pPrimeCore p Y ⊔ Q) = CFSG.pPrimeCore p Y ⊔ Q :=
     gLBConj_eq_of_mem_normalizer (Subgroup.inv_mem _ hy)
   have hS' : IsSylowIn p (CFSG.pPrimeCore p Y ⊔ Q) (GLBConj y Q) := by
-    refine ⟨?_, isPGroup_gLBConj y hQ, fun R' hR' hR'p hle => ?_⟩
+    refine ⟨?_, Claims1110.isPGroup_conj y hQ, fun R' hR' hR'p hle => ?_⟩
     · rw [← hW]
       exact gLBConj_mono y le_sup_right
     · have h1 : GLBConj y⁻¹ R' ≤ CFSG.pPrimeCore p Y ⊔ Q := by
@@ -1066,7 +1004,7 @@ theorem mem_normalizer_sup_of_normalizes {Y : Type} [Group Y] [Finite Y] {p : �
       have h2 : Q ≤ GLBConj y⁻¹ R' := by
         have := gLBConj_mono y⁻¹ hle
         rwa [gLBConj_inv_gLBConj] at this
-      have h3 := hS.2.2 _ h1 (isPGroup_gLBConj _ hR'p) h2
+      have h3 := hS.2.2 _ h1 (Claims1110.isPGroup_conj _ hR'p) h2
       rw [← h3, gLBConj_gLBConj_inv]
   obtain ⟨o, ho, hoeq⟩ := exists_gLBConj_eq hS hS'
   rw [gLBConj_gLBConj] at hoeq
@@ -1190,8 +1128,8 @@ theorem cTilde_isPConstrained_of_inputs (hI : Input24_5) (hZR : Claim1211_ZR) :
       have hb : b ∈ Subgroup.center G := htop' ▸ Subgroup.mem_top b
       exact hab (Subgroup.mem_center_iff.1 hb a)
   have hKX : CFSG.Open.IsKGroup (↥(Cg z) ⧸ O) :=
-    CFSG.KCore.KGroupNonab.quotient CFSG.Open.isCatalogGroup_isoInvariant
-      (CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant
+    CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup
+      (CFSG.KCore.KProperNonab.kGroupNonab GLTheoremA.H248.isoInvariant_isCatalogGroup
         h.standing.kProper (Cg z) hCne) O
   have hOX : GLAPPrimeCore 3 (↥(Cg z) ⧸ O) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot (G := ↥(Cg z)) Nat.prime_three
@@ -1220,7 +1158,7 @@ theorem cTilde_isPConstrained_of_inputs (hI : Input24_5) (hZR : Claim1211_ZR) :
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hH₅R.trans hR₀C)).toEquiv
     exact le_pRank_of_card le_top ((hH₅.subgroupOf _).map π) hUc
   set P : Subgroup (↥(Cg z) ⧸ O) := R'.map π with hPdef
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowIn hR₀S
+  obtain ⟨S, hS⟩ := Claims126b.exists_sylow_of_isSylowIn' hR₀S
   have hSR' : (S : Subgroup ↥(Cg z)) = R' := by
     rw [hR'def, ← hS]
     exact (Subgroup.comap_map_eq_self_of_injective (Cg z).subtype_injective _).symm
@@ -1352,7 +1290,7 @@ theorem claim1211_ZR_of_A0 (hA0 : Claim1211_A0) : Claim1211_ZR := by
   have hR₀S : IsSylowIn 3 (Cg z) R₀ :=
     ⟨le_cg_of_mem_centerOf hzR₀, hR₀G.2.1, fun R' _ hR'p hle => hR₀G.2.2 R' le_top hR'p hle⟩
   obtain ⟨c, -, hc⟩ := exists_gLBConj_eq hR hR₀S
-  have hRG : IsSylowIn 3 ⊤ R := hc ▸ isSylowIn_top_gLBConj hR₀G c
+  have hRG : IsSylowIn 3 ⊤ R := hc ▸ isSylowIn_gLBConj' hR₀G c
   have hEAp : IsPGroup 3 ↥(E ⊔ A) := lemma104_i_holds hF hEA
   obtain ⟨g, -, T, hTp, -, hRT, hEAT⟩ :=
     exists_conj_le_pGroup' (le_top : R ≤ ⊤) hRG.2.1 (le_top : E ⊔ A ≤ ⊤) hEAp
@@ -1361,7 +1299,7 @@ theorem claim1211_ZR_of_A0 (hA0 : Claim1211_A0) : Claim1211_ZR := by
   have hEARs : E ⊔ A ≤ GLBConj g⁻¹ R := by
     have := gLBConj_mono g⁻¹ hEAT
     rwa [gLBConj_inv_gLBConj] at this
-  have hRsG : IsSylowIn 3 ⊤ (GLBConj g⁻¹ R) := isSylowIn_top_gLBConj hRG g⁻¹
+  have hRsG : IsSylowIn 3 ⊤ (GLBConj g⁻¹ R) := isSylowIn_gLBConj' hRG g⁻¹
   suffices hcyc : IsCyclic ↥(centerOf (GLBConj g⁻¹ R)) by
     have hmap : (GLBConj g⁻¹ R).map (MulAut.conj g⁻¹).toMonoidHom = R :=
       gLBConj_gLBConj_inv g R
@@ -1395,11 +1333,11 @@ theorem claim1211_ZR_of_A0 (hA0 : Claim1211_A0) : Claim1211_ZR := by
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hH9]
     norm_num
   have hVcomm : ∀ v ∈ V, ∀ r ∈ GLBConj g⁻¹ R, r * v = v * r := fun v hv r hr =>
-    ((mem_centerOf_iff' (GLBConj g⁻¹ R) v).1 (hVZ hv)).2 r hr
+    ((Lemma1314b.mem_centerOf_iff_aux (GLBConj g⁻¹ R) v).1 (hVZ hv)).2 r hr
   have hSC := lemma104_ii_holds hF hEA
   have hVle : ∀ X : Subgroup G, IsSCp 3 ⊤ X → X ≤ GLBConj g⁻¹ R → V ≤ X := by
     intro X hX hXR
-    have hsup : IsElemAbelian 3 (V ⊔ X) := Lemma1111.isElemAbelian_sup hVel hX.2.1
+    have hsup : IsElemAbelian 3 (V ⊔ X) := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hVel hX.2.1
       (fun v hv e he => (hVcomm v hv e (hXR he)).symm)
     have := hX.2.2 (V ⊔ X) le_top hsup le_sup_right
     rw [← this]

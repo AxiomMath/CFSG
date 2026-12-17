@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -172,11 +173,6 @@ theorem coroot_pow_eq_one_of_pow {a b : Fin n} {ω : K} {p : ℕ} (hω : ω ^ p 
   rw [corootVec, mul_pow, ← Pi.mulSingle_pow, ← Pi.mulSingle_pow, hω, inv_pow, hω, inv_one,
     Pi.mulSingle_one, Pi.mulSingle_one, mul_one]
 
-theorem sq_eq_one_imp_eq_one_charTwo [CharP K 2] {r : K} (h : r ^ 2 = 1) : r = 1 := by
-  have h0 : (r - 1) ^ 2 = 0 := by
-    linear_combination h + (1 - r) * (CharP.cast_eq_zero K 2)
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h0)
-
 theorem eq_one_of_pow_prime_eq_one_of_not_dvd {p : ℕ} (hp : p.Prime) {r : K} (hr : r ^ p = 1)
     (hndvd : ¬ p ∣ Nat.card K - 1) : r = 1 := by
   have hr0 : r ≠ 0 := by
@@ -278,7 +274,7 @@ theorem exists_noncentral_of_dvd_card [Finite K] [CharP K 2] {m : ℕ} (hm : 2 �
     have e := apply_self_eq_of_mem_center hc ⟨0, by omega⟩ ⟨1, by omega⟩
     rw [coe_diagElt, diagonal_apply_eq, diagonal_apply_eq, corootVec_apply_left h01,
       corootVec_apply_right h01] at e
-    refine sq_eq_one_imp_eq_one_charTwo ?_
+    refine gmb_eq_one_of_sq_eq_one ?_
     rw [sq]
     nth_rw 2 [e]
     exact mul_inv_cancel₀ hr0

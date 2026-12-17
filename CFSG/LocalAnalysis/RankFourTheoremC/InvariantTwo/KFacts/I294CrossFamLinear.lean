@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossF
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamilies
 public import CFSG.Adapters.LinearCatalogStated
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,7 +22,7 @@ theorem isMulCommutative_of_isPGroup_GL_matrix (hp2 : Odd p) (hpK : ¬ p ∣ Nat
   let ψ : GL (Fin n) K ≃* (Module.End K (Fin n → K))ˣ := Matrix.GeneralLinearGroup.toLin
   have h1 : IsPGroup p (P.map ψ.toMonoidHom) := hP.map ψ.toMonoidHom
   have hfr : Module.finrank K (Fin n → K) = n := Module.finrank_fin_fun K
-  exact isMulCommutative_of_map_injective ψ.toMonoidHom ψ.injective
+  exact isMulCommutative_of_map ψ.toMonoidHom ψ.injective
     (isMulCommutative_of_isPGroup_GL (V := Fin n → K) hp2 hpK he hpe (by rw [hfr]; exact hne) h1)
 
 theorem le_pRank_centralizer_GL_matrix (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K) {e : ℕ}
@@ -39,42 +40,6 @@ end Matrix
 section Stated
 
 variable {K : Type} [Field K] [Finite K] {n p : ℕ} [hp : Fact p.Prime]
-
-theorem not_dvd_card_scalars (hn : 0 < n) (hg : ¬ p ∣ Nat.gcd n (Nat.card K - 1)) :
-    ¬ p ∣ Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) := by
-  intro hd
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hd
-  obtain ⟨c, hc⟩ : ((z : StatedSL n K) : GL (Fin n) K) ∈ StatedScalars (Fin n) K := z.2
-  have hdet : (Matrix.GeneralLinearGroup.det ((z : StatedSL n K) : GL (Fin n) K) : K) = 1 :=
-    CFSG.Open.StatedAPI.det_of_mem_statedSL (z : StatedSL n K).2
-  rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  have hcn : c ^ n = 1 := Units.ext (by simpa using hdet)
-  have hscal : Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin n) (R := K)) := by
-    intro a b hab
-    have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) hab
-    exact Units.ext (by simpa [Matrix.GeneralLinearGroup.scalar] using this)
-  have hzp : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
-  have hcp : c ^ p = 1 := by
-    apply hscal
-    rw [map_pow, map_one, hc]
-    exact congrArg (fun w : (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) =>
-      ((w : StatedSL n K) : GL (Fin n) K)) hzp
-  have hc1 : c ≠ 1 := by
-    intro h
-    apply (hz ▸ (hp.out.one_lt.ne' : p ≠ 1) : orderOf z ≠ 1)
-    have : z = 1 := by
-      apply Subtype.ext
-      apply Subtype.ext
-      rw [← hc, h, map_one]
-      rfl
-    rw [this, orderOf_one]
-  have hord : orderOf c = p := orderOf_eq_prime hcp hc1
-  apply hg
-  refine Nat.dvd_gcd ?_ ?_
-  · rw [← hord]
-    exact orderOf_dvd_of_pow_eq_one hcn
-  · rw [← hord, ← Nat.card_units]
-    exact orderOf_dvd_natCard c
 
 theorem isMulCommutative_sylow_statedProj {r : ℕ} [Fact r.Prime]
     (hGL : ∀ P : Subgroup (GL (Fin n) K), IsPGroup r P → IsMulCommutative P)
@@ -100,7 +65,7 @@ theorem three_le_pRank_centralizer_statedProj_large (hp5 : 5 ≤ p) (hpK : ¬ p 
   have hn : 0 < n := by
     have := Nat.mul_pos (by omega : 0 < 5) he
     omega
-  have hN := not_dvd_card_scalars hn hg
+  have hN := RankThreeTheoremC.KFactProofs.heisAR_not_dvd_card_scalars hn hg
   obtain ⟨ŷ, hŷp, rfl⟩ := exists_pow_eq_one_lift
     ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) hN y hy
   set Y : GL (Fin n) K := ((ŷ : StatedSL n K) : GL (Fin n) K) with hY

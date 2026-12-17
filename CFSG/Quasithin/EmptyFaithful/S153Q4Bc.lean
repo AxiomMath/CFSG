@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q4Bb
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -30,21 +32,13 @@ theorem mem_cen {p : MulAut W} {y : W} : y ∈ cen p ↔ ∃ w : W, p w * w⁻¹
 
 theorem nHom_mem_cen (p : MulAut W) (w : W) : p w * w⁻¹ ∈ cen p := ⟨w, rfl⟩
 
-private theorem bc_apply_comm {p : MulAut W} (hpz : p * z = z * p) (w : W) :
-    p (z w) = z (p w) := by
-  simpa only [MulAut.mul_apply] using congrArg (fun g : MulAut W => g w) hpz
-
-private theorem bc_invol_apply {p : MulAut W} (hpp : p * p = 1) (w : W) :
-    p (p w) = w := by
-  simpa only [MulAut.mul_apply, MulAut.one_apply] using congrArg (fun g : MulAut W => g w) hpp
-
 theorem ZCtx.pt_triv [Finite W] (C : ZCtx W z) {o : Subgroup W} (ho : IsPt z o) {p : MulAut W}
     (hpz : p * z = z * p) (hpp : p * p = 1) (hpo : ∀ w ∈ o, p w ∈ o) : ∀ w ∈ o, p w = w := by
   intro w hw
   by_cases hw1 : w = 1
   · subst hw1
     exact map_one p
-  · have hpc := bc_apply_comm hpz
+  · have hpc := apply_comm hpz
     have hp2 := bc_invol_apply hpp
     rcases C.pt_elems ho hw hw1 (hpo w hw) with h | h | h | h
     · exact absurd (calc w = p (p w) := (hp2 w).symm
@@ -81,7 +75,7 @@ theorem Ctx.fix_sup [Finite W] (C : Ctx W Ah z lab) {p : MulAut W} (hp : p ∈ A
 theorem Ctx.cen_spec [Finite W] (C : Ctx W Ah z lab) {p : MulAut W} (hp : p ∈ Ah) (hp1 : p ≠ 1)
     (hpp : p * p = 1) {V : Subgroup W} (hV : Nat.card ↥V = 16) (hpV : ∀ v ∈ V, p v = v) :
     IsPt z (cen p) ∧ cen p ≤ V := by
-  have hpc := bc_apply_comm (C.zc p hp)
+  have hpc := apply_comm (C.zc p hp)
   have hp2 := bc_invol_apply hpp
   have hVker : V ≤ (nHom p).ker := fun v hv => by
     rw [MonoidHom.mem_ker, nHom_apply, hpV v hv, mul_inv_cancel]

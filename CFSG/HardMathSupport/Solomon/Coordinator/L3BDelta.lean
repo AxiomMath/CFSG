@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaGlue
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaGlueU
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -46,7 +48,7 @@ theorem two_lt_of_quasisimple {p f : ℕ} {K : Type} [Field K] {Y : Type*} [Grou
   have hsolQ : Group.IsSolvable (Y ⧸ Subgroup.center Y) :=
     Group.isSolvable_of_isSolvable_injective (f := e'.toMonoidHom) e'.injective
   have hsolY : Group.IsSolvable Y :=
-    CFSG.Quasithin.isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Y))
+    isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Y))
       (by rw [QuotientGroup.ker_mk'])
   have : Group.IsPerfect Y := (Group.isPerfect_def (G := Y)).2 hY.1
   have : Nontrivial Y := by
@@ -64,7 +66,7 @@ theorem innDiagPSU3Trivial_of_model (hmodel : PSUModel) : InnDiagPSU3Trivial := 
   let e : (Y ⧸ Subgroup.center Y) ≃* unitaryPSU h 3 := θ.trans ψ.symm
   refine eq_one_of_transport hY.1 e hD hH hα
     (φ := MulAut.congr ψ.symm φ) (fun y => ?_) (fun D' H' hD' hc hH' hmem => ?_)
-  · exact (congrArg ψ.symm (hcomp y)).trans (congr_apply_apply ψ.symm φ _).symm
+  · exact (congrArg ψ.symm (hcomp y)).trans (mulAut_congr_apply_apply ψ.symm φ _).symm
   · rw [hA] at hmem ⊢
     exact hmodel h hq hD' hc hH' hmem
 

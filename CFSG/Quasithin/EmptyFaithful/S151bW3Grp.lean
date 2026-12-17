@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableMinimalNorm
 public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxWreath
 public import CFSG.Quasithin.EmptyFaithful.S151bW3Mod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Open
 section Generic
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem le_pCore_open151b {p : ℕ} {N : Subgroup Y} (hN : N.Normal) (hp : IsPGroup p N) :
-    N ≤ CFSG.Open.pCore p Y :=
-  le_sSup ⟨hN, hp⟩
 
 theorem exists_normal_pGroup_le151b (hsolv : Group.IsSolvable Y) (N : Subgroup Y) [N.Normal]
     (hN : N ≠ ⊥) :
@@ -33,12 +29,6 @@ theorem exists_normal_pGroup_le151b (hsolv : Group.IsSolvable Y) (N : Subgroup Y
       inferInstance
   have : Fact r.Prime := ⟨hr⟩
   exact ⟨r, M, hr, hMn, hMN, hMne, IsPGroup.of_card hcard⟩
-
-theorem five_le_of_prime_ne151b {r : ℕ} (hr : r.Prime) (h2 : r ≠ 2) (h3 : r ≠ 3) : 5 ≤ r := by
-  by_contra h
-  push Not at h
-  have := hr.two_le
-  interval_cases r <;> first | omega | exact absurd hr (by norm_num)
 
 theorem a131Concl_of_solvable151b (hsolv : Group.IsSolvable Y)
     (hO2 : ∀ N : Subgroup Y, N.Normal → IsPGroup 2 N → N = ⊥)
@@ -68,20 +58,13 @@ theorem a131Concl_of_solvable151b (hsolv : Group.IsSolvable Y)
     by_cases hr2 : r = 2
     · subst hr2
       exact hK₀ne (hO2 K₀ hK₀n hK₀p)
-    · exact hK₀ne (hR r hr (five_le_of_prime_ne151b hr hr2 hr3) K₀ hK₀n hK₀p)
+    · exact hK₀ne (hR r hr (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3) K₀ hK₀n hK₀p)
   have hfit : CFSG.fittingSubgroup Y = CFSG.pCore 3 Y := CFSG.Fitting_eq_pcore Y 3 hpp
   have hcent := CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv
   have hF : Subgroup.centralizer (CFSG.Open.pCore 3 Y : Set Y) ≤ CFSG.Open.pCore 3 Y := by
     rw [← hfit]
     exact hcent
   exact A1c.A131Concl_of_surjective (by norm_num : 3 ≠ 2) hF _ M φ hφ rfl hrk
-
-omit [Finite Y] in
-theorem mem_centralizer_zpowers151b {s k : Y} (h : k * s = s * k) :
-    k ∈ Subgroup.centralizer (Subgroup.zpowers s : Set Y) := by
-  refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact (Commute.zpow_left (show Commute s k from h.symm) j).eq
 
 theorem eq_bot_of_centralizer151b (hsolv : Group.IsSolvable Y)
     (hO2 : ∀ N : Subgroup Y, N.Normal → IsPGroup 2 N → N = ⊥)
@@ -97,7 +80,7 @@ theorem eq_bot_of_centralizer151b (hsolv : Group.IsSolvable Y)
   have hr2 : r ≠ 2 := by rintro rfl; exact hKne (hO2 K hKn hKp)
   have hr3 : r = 3 := by
     by_contra h3
-    exact hKne (hR r hr (five_le_of_prime_ne151b hr hr2 h3) K hKn hKp)
+    exact hKne (hR r hr (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 h3) K hKn hKp)
   subst hr3
   have hs2g : IsPGroup 2 (Subgroup.zpowers s) := isPGroup_zpowers_of_pow_eq_one151b hs2
   have hcyc := hA.1 (Subgroup.zpowers s) hs2g (fun h => hs1 (Subgroup.zpowers_eq_bot.mp h))
@@ -112,9 +95,9 @@ theorem eq_bot_of_centralizer151b (hsolv : Group.IsSolvable Y)
   obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' 3 hK3
   have hk' : orderOf (k : Y) = 3 := by rw [Subgroup.orderOf_coe]; exact hk
   have hkZ : (k : Y) ∈ Z :=
-    ⟨le_pCore_open151b hKn hKp k.2, mem_centralizer_zpowers151b (hCs _ (hKC k.2))⟩
+    ⟨SteinbergCC.le_pCore_of_normal_of_isPGroup hKn hKp k.2, mem_centralizer_zpowers151b (hCs _ (hKC k.2))⟩
   have haZ : a ∈ Z :=
-    ⟨le_pCore_open151b hPn hP3 haP, mem_centralizer_zpowers151b has.symm⟩
+    ⟨SteinbergCC.le_pCore_of_normal_of_isPGroup hPn hP3 haP, mem_centralizer_zpowers151b has.symm⟩
   have hao : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   have hle_k : Subgroup.zpowers (k : Y) ≤ Z := Subgroup.zpowers_le.mpr hkZ
   have hle_a : Subgroup.zpowers a ≤ Z := Subgroup.zpowers_le.mpr haZ

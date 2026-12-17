@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf19Sect
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -30,13 +31,13 @@ theorem e189AE5Q8_proved : E189AE5Q8 := by
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant (e18_3Q8 G Ω K S R W H c) c.stand.aEmpty
   have hΦ : HypOmegaGen (restrictFamily Ω Y) := hypOmegaGen_restrict hΩ Y
-  have hΛ : HypOmegaGen Λ := hypOmegaGen_of_sub hΦ hΛsub hΛc
-  have hΛq8 := fun L (hL : L ∈ Λ) => q8_restrict c.stand.q8 Y L (hΛsub hL)
-  have hΛ2 := fun L (hL : L ∈ Λ) => two_restrict c.stand.two Y L (hΛsub hL)
+  have hΛ : HypOmegaGen Λ := hypOmegaGen_sub hΦ hΛsub hΛc
+  have hΛq8 := fun L (hL : L ∈ Λ) => TwinThmE.q8_restrict c.stand.q8 Y L (hΛsub hL)
+  have hΛ2 := fun L (hL : L ∈ Λ) => TwinThmE.two_restrict c.stand.two Y L (hΛsub hL)
   have hΛA : ∀ L ∈ Λ, AEmpty Λ L :=
     aEmpty_of_sub hΦ hΛsub fun L hL => by
       obtain ⟨L₀, hL₀, hL₀Y, rfl⟩ := hL
-      exact AEmpty.restrict hΩ hL₀Y (hAΩ L₀ hL₀)
+      exact C25J.aEmpty_restrict_gen hΩ hL₀Y (hAΩ L₀ hL₀)
   have hzY : z ∈ Y := hKY hz.mem
   have hz' := isUniqueInvolution_subgroupOf hz hKY
   have hzJ : IsUniqueInvolution (conjSub k K) t := by
@@ -45,7 +46,7 @@ theorem e189AE5Q8_proved : E189AE5Q8 := by
   have htY : t ∈ Y := hJY hzJ.mem
   have ht' := isUniqueInvolution_subgroupOf hzJ hJY
   have ht2 : t * t = 1 := hzJ.sq
-  have ha2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have ha2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt
   have ha1 : z * t ≠ 1 := by
     intro h1
     apply htz
@@ -56,7 +57,7 @@ theorem e189AE5Q8_proved : E189AE5Q8 := by
   have hzz : z' = (⟨z, hzY⟩ : ↥Y) := hz'K.eq hz'
   subst hzz
   have hKstw : K''.map Y.subtype ∈ twinSet Ω K :=
-    map_mem_twinSet_restrict hKY (⟨hΛsub hK''tw.1, hK''tw.2⟩ :
+    Asc77.twinSet_map hKY (⟨hΛsub hK''tw.1, hK''tw.2⟩ :
       K'' ∈ twinSet (restrictFamily Ω Y) (K.subgroupOf Y))
   have hKsΩ : K''.map Y.subtype ∈ Ω := hKstw.1
   obtain ⟨z₂, hz₂K, hz₂Ks⟩ := hKstw.2
@@ -80,7 +81,7 @@ theorem e189AE5Q8_proved : E189AE5Q8 := by
   have hW₂abel : ∀ a ∈ conjSub x W, ∀ b ∈ conjSub x W, a * b = b * a := by
     obtain ⟨η, hη, hWη⟩ := hW₂
     obtain ⟨S₁, hS₁, hinv⟩ := hη
-    have := etaAbelian_of_gen hΩ S₁ η hS₁ hinv
+    have := TwinThmE.etaAbelian_of_gen hΩ S₁ η hS₁ hinv
     rwa [← hWη] at this
   obtain ⟨x₀, hx₀, hx₀4, hx₀R⟩ := exists_order_four_inf_W hΩ hW₂ hW₂S hK hRΩ hRK hRS₂
   have hx₀sq : x₀ * x₀ = z := by
@@ -150,7 +151,7 @@ theorem e189AE5Q8_proved : E189AE5Q8 := by
           _ = (vY * vY) * (n * n) := by group
       rw [h3, hv2Y, one_mul] at hu2Y
       exact hu2Y
-    have hn1 : n = 1 := Ae5Q8.eq_one_of_odd_orderOf hnn hnodd
+    have hn1 : n = 1 := eq_one_of_odd_orderOf_of_mul_self hnn hnodd
     rw [hn1, mul_one] at hgn
     exact congrArg Subtype.val hgn
   have hgH : (g : G) ∈ H := hYH g.2
@@ -161,7 +162,7 @@ theorem e189AE5Q8_proved : E189AE5Q8 := by
     rw [this, h]
     group
   have hKW₂ : K ⊓ conjSub x W ∈ USet Ω := inf_W_mem_USet' hΩ hW₂ hW₂S hK hRΩ hRK hRS₂
-  have hKperp : K''.map Y.subtype ∈ KPerp Ω K := mem_kPerp_of_twin_gen' hΩ hKsΩ hK hz₂Ks' hz
+  have hKperp : K''.map Y.subtype ∈ KPerp Ω K := Q3T7M.mem_kPerp_of_twin hΩ hKsΩ hK hz₂Ks' hz
   have hR₂Ω : conjSub (s : G) R ∈ RSet Ω := RSet.conj hΩ.conjInvariant hRΩ (s : G)
   have hR₂S₂ : conjSub (s : G) R ≤ (S₂ : Subgroup G) := by
     intro v hv

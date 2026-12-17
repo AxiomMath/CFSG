@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81TP2
 public import CFSG.RankThree.GF2n.Smith81.S81BNCore
 public import CFSG.RankThree.GF2n.Smith81.S81E7Form
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem qf_smul (c : K) (v : V K) : qf (c • v) = c ^ 2 * qf v := by
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
   by_cases ha : a < opp a
-  · simp only [ite_eq_left ha, Finsupp.smul_apply, smul_eq_mul]
+  · simp only [ite_eq_left ha, smul_apply, smul_eq_mul]
     ring
   · simp only [ite_eq_right ha, mul_zero]
 
@@ -53,7 +54,7 @@ theorem qf_add (u v : V K) : qf (u + v) = qf u + qf v + beta u v := by
   unfold qf
   rw [beta_eq_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun a _ => ?_
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   split_ifs <;> ring
 
 theorem qf_eq_zero_of_support {v : V K} (h : ∀ a, v a = 0 ∨ v (opp a) = 0) : qf v = 0 := by
@@ -184,16 +185,16 @@ theorem Hop_apply (ε : Rt) (v : V K) (b : Fin e7Data.d) :
     Hop K ε v b = ((pr b ε : ℤ) : K) * v b := by
   induction v using Finsupp.induction_linear with
   | zero => simp
-  | add v w hv hw => simp only [map_add, Finsupp.add_apply, hv, hw, mul_add]
+  | add v w hv hw => simp only [map_add, add_apply, hv, hw, mul_add]
   | single a c =>
     have e : (Finsupp.single a c : V K) = c • Finsupp.single a 1 := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
     rw [e, map_smul, Hop_single]
-    simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply]
+    simp only [smul_apply, smul_eq_mul, Finsupp.single_apply]
     by_cases hab : a = b
-    · rw [ite_eq_left hab, ← hab]
+    · rw [ite_eq_left hab.symm, ← hab]
       ring
-    · simp [hab]
+    · simp [Ne.symm hab]
 
 @[expose] def algA (K : Type) [Field K] (P : Set Rt) : Submodule K (Module.End K (V K)) :=
   Submodule.span K ({Y | ∃ γ ∈ P, Y = e7Data.rootOp K γ} ∪ {Y | ∃ γ ∈ P, Y = Hop K γ})
@@ -209,9 +210,9 @@ theorem Hop_mem_algA {P : Set Rt} {γ : Rt} (hγ : γ ∈ P) : Hop K γ ∈ algA
 theorem rootOp_neg_add_apply {δ : Rt} (hδ : IsRoot .E7 δ) (v : V K) :
     e7Data.rootOp K δ (e7Data.rootOp K (-δ) v) + e7Data.rootOp K (-δ) (e7Data.rootOp K δ v) =
       Hop K δ v := by
-  have hδ' : IsRoot .E7 (-δ) := isRoot_neg hδ
+  have hδ' : IsRoot .E7 (-δ) := GF2Type.SmithTypeE.E8.F.isRoot_neg hδ
   refine Finsupp.ext fun b => ?_
-  rw [Finsupp.add_apply, Hop_apply, rootOp_apply hδ (e7Data.rootOp K (-δ) v) b,
+  rw [add_apply, Hop_apply, rootOp_apply hδ (e7Data.rootOp K (-δ) v) b,
     rootOp_apply hδ' (e7Data.rootOp K δ v) b]
   rcases pr_mem hδ b with h1 | h1 | h1
   ·
@@ -236,11 +237,11 @@ theorem rootOp_Hop_add_apply {δ : Rt} (hδ : IsRoot .E7 δ) (ε : Rt) (v : V K)
     e7Data.rootOp K δ (Hop K ε v) + Hop K ε (e7Data.rootOp K δ v) =
       ((ipR δ ε : ℤ) : K) • e7Data.rootOp K δ v := by
   refine Finsupp.ext fun b => ?_
-  rw [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, rootOp_apply hδ (Hop K ε v) b,
+  rw [add_apply, smul_apply, smul_eq_mul, rootOp_apply hδ (Hop K ε v) b,
     Hop_apply ε v (shift (-δ) b), Hop_apply ε (e7Data.rootOp K δ v) b, rootOp_apply hδ v b]
   by_cases h1 : pr b δ = 1
   · have h2 : pr b (-δ) = -1 := by simp [pr_neg, h1]
-    have h3 := pr_shift (isRoot_neg hδ) h2 ε
+    have h3 := pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hδ) h2 ε
     rw [MinData.toWeight_neg, neg_dotProduct] at h3
     have hc : pr (shift (-δ) b) ε = pr b ε - ipR δ ε := by
       rw [h3]
@@ -460,7 +461,7 @@ theorem algA_apply_single_zero {P : Set Rt} (hP : ∀ β ∈ P, IsRoot .E7 β) {
     rcases hx with ⟨γ, hγ, rfl⟩ | ⟨γ, hγ, rfl⟩
     · rw [rootOp_single (K := K) (hP γ hγ) a]
       split_ifs with hpr
-      · have hne : shift γ a ≠ b := fun e => hb (Or.inr ⟨γ, hγ, hpr, e.symm⟩)
+      · have hne : b ≠ shift γ a := fun e => hb (Or.inr ⟨γ, hγ, hpr, e⟩)
         rw [Finsupp.single_apply, ite_eq_right hne]
       · simp
     · have hab : a ≠ b := fun e => hb (Or.inl e.symm)
@@ -541,7 +542,7 @@ theorem line_coord_vanish {P : Set Rt} (hP : ∀ β ∈ P, IsRoot .E7 β)
     have hcoord : ∀ z : V K, Y z (opp (shift g a)) =
         ((pr (opp (shift g a)) d : ℤ) : K) * z (opp (shift g a)) := by
       intro z
-      rw [hYdef, LinearMap.add_apply, Finsupp.add_apply, rootOp_apply (hP g hg) z,
+      rw [hYdef, LinearMap.add_apply, add_apply, rootOp_apply (hP g hg) z,
         ite_eq_right hne, zero_add, Hop_apply]
     have hc : ((pr (opp (shift g a)) d : ℤ) : K) ≠ 0 := by
       rcases pr_mem (hP d hd) (opp (shift g a)) with h' | h' | h'

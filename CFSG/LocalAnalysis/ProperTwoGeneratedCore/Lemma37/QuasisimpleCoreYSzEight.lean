@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreY
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzEightAut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXCriterion
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem mem_of_szModel
     calc (l : X) * l * (k * k) = l * (l * k) * k := by group
       _ = l * (k * l) * k := by rw [hlk]
       _ = l * k * (l * k) := by group
-  have hllZ : l * l ∈ Subgroup.center L := mem_center_of_mem_centralizer (by
+  have hllZ : l * l ∈ Subgroup.center L := mem_center_of_mem_centralizer_twistedA (by
     rw [Subgroup.coe_mul, eq_inv_of_mul_eq_one_left hll]
     exact Subgroup.inv_mem _ (Subgroup.mul_mem _ hk hk))
   have hl1 : (l : X) * l = 1 := congrArg Subtype.val (mul_self_eq_one_of_szModel hZ eS hllZ)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJSpModel
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenCore
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

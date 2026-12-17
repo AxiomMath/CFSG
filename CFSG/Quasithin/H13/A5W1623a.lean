@@ -5,6 +5,13 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2A
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -16,9 +23,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {n : ℕ}
 
-theorem card_zmod_two : Nat.card (ZMod 2) = 2 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-
 theorem eq_conj_of_slConjugation (A : GL (Fin n) (ZMod 2))
     (hU : ∀ u ∈ unitriangular n (ZMod 2),
       CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation n (ZMod 2) A u ∈
@@ -27,7 +31,7 @@ theorem eq_conj_of_slConjugation (A : GL (Fin n) (ZMod 2))
       CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation n (ZMod 2) A g =
         u * g * u⁻¹ := by
   have hdet : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 :=
-    eq_one_of_ne_zero _ ((isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
+    zmod2_eq_one _ ((isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
   set g₀ : SpecialLinearGroup (Fin n) (ZMod 2) := ⟨A, hdet⟩ with hg₀
   have hinv : ((A⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
       ((g₀⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) := by
@@ -52,16 +56,12 @@ theorem eq_conj_of_slConjugation (A : GL (Fin n) (ZMod 2))
   rw [normalizer_unitriangular, upperTriangular_eq_unitriangular] at hN
   exact ⟨g₀, hN, hφg⟩
 
-theorem ringEquiv_zmod_two_eq_one (σ : ZMod 2 ≃+* ZMod 2) : σ = 1 :=
-  RingEquiv.ext fun c => by
-    rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with rfl | rfl <;> simp
-
 theorem graphAut_ne_conj (hn : 3 ≤ n) {u : SpecialLinearGroup (Fin n) (ZMod 2)}
     (hu : u ∈ unitriangular n (ZMod 2)) :
     ¬ ∀ g, graphAut n g = u * g * u⁻¹ := by
   intro h
   have hr := reflection_mem_parabolic (n := n) (j := n - 1) (by omega) (by omega)
-  have hU := unitriangular_le_flagStabilizer (n := n) (Set.Icc 1 (n - 1) \ {n - 1}) hu
+  have hU := KG1297.unitriangular_le_flag (n := n) (Set.Icc 1 (n - 1) \ {n - 1}) hu
   have hmem := (flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {n - 1})).mul_mem
     ((flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {n - 1})).mul_mem hU hr)
     ((flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {n - 1})).inv_mem hU)
@@ -74,7 +74,7 @@ theorem mulAut_cases (hn : 3 ≤ n) (ψ : MulAut (SpecialLinearGroup (Fin n) (ZM
     (∃ u ∈ unitriangular n (ZMod 2), ∀ g, ψ g = u * g * u⁻¹) ∨
       ∃ u ∈ unitriangular n (ZMod 2), ∀ g, ψ g = graphAut n (u * g * u⁻¹) := by
   obtain ⟨A, σ, ε, hε, hψ⟩ := CFSG.RankThree.PartOne.AUTSL.exists_eq_std_of_mulAut_sl hn ψ
-  rw [ringEquiv_zmod_two_eq_one σ, map_one, mul_one] at hψ
+  rw [field_trivial σ, map_one, mul_one] at hψ
   rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
   · rw [pow_zero, mul_one] at hψ
     subst hψ
@@ -85,7 +85,7 @@ theorem mulAut_cases (hn : 3 ≤ n) (ψ : MulAut (SpecialLinearGroup (Fin n) (ZM
       graphFun_mem_unitriangular (hU u hu)
     obtain ⟨A', σ', ε', hε', hψ'e⟩ :=
       CFSG.RankThree.PartOne.AUTSL.exists_eq_std_of_mulAut_sl hn ψ'
-    rw [ringEquiv_zmod_two_eq_one σ', map_one, mul_one] at hψ'e
+    rw [field_trivial σ', map_one, mul_one] at hψ'e
     rcases (by omega : ε' = 0 ∨ ε' = 1) with rfl | rfl
     · rw [pow_zero, mul_one] at hψ'e
       rw [hψ'e] at hU'
@@ -148,14 +148,10 @@ theorem card_sup_dvd_mul {G : Type*} [Group G] (N I : Subgroup G)
   rw [hcI] at h2
   exact Nat.mul_dvd_mul_left _ h2
 
-theorem card_sl3_two : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [card_SL_eq (by norm_num), card_zmod_two]
-  decide
-
 theorem pCore_sl3_two : CFSG.pCore 2 (SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs : IsSimpleGroup (SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    sl_isSimple_of_card_two card_zmod_two le_rfl
+    sl_isSimple_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two le_rfl
   have : (CFSG.pCore 2 (SpecialLinearGroup (Fin 3) (ZMod 2))).Normal := CFSG.pCore_normal
   rcases hs.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 (SpecialLinearGroup (Fin 3) (ZMod 2)))
     with h | h
@@ -164,7 +160,7 @@ theorem pCore_sl3_two : CFSG.pCore 2 (SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥
     have hp := CFSG.pCore_isPGroup (p := 2) (G := SpecialLinearGroup (Fin 3) (ZMod 2))
     rw [h] at hp
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (hp.of_equiv Subgroup.topEquiv)
-    rw [card_sl3_two] at hk
+    rw [E9P2.FinL3.card_sl3] at hk
     have h8 : k < 8 := by
       by_contra hk8
       have : 2 ^ 8 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -209,7 +205,7 @@ theorem eq_of_graph_of_map_le {j : ℕ} (hj : 1 ≤ j) (hjn : j < n)
     (hM : ∀ g ∈ flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j}),
       ψ g ∈ flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j})) : n - j = j := by
   set M := flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j}) with hMdef
-  have hUM : u ∈ M := unitriangular_le_flagStabilizer _ hu
+  have hUM : u ∈ M := KG1297.unitriangular_le_flag _ hu
   have hr : u⁻¹ * reflection n (ZMod 2) j hj hjn * u ∈ M :=
     M.mul_mem (M.mul_mem (M.inv_mem hUM) (reflection_mem_parabolic hj hjn)) hUM
   have h1 := hM _ hr
@@ -217,20 +213,6 @@ theorem eq_of_graph_of_map_le {j : ℕ} (hj : 1 ≤ j) (hjn : j < n)
       reflection n (ZMod 2) j hj hjn by group, graphAut_apply,
     graphFun_reflection hj hjn] at h1
   exact eq_of_reflection_mem_parabolic (by omega) (by omega) h1
-
-theorem mul_pow_mul_inv_mem {G : Type*} [Group G] {N : Subgroup G} {x u : G} (hx : x ∈ N)
-    (hu : u ∈ Subgroup.normalizer (N : Set G)) (r : ℕ) : (x * u) ^ r * (u ^ r)⁻¹ ∈ N := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    have h1 : u ^ r * x * (u ^ r)⁻¹ ∈ N :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hu r) x).mp hx
-    have e : (x * u) ^ (r + 1) * (u ^ (r + 1))⁻¹ =
-        ((x * u) ^ r * (u ^ r)⁻¹) * (u ^ r * x * (u ^ r)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact N.mul_mem ih h1
 
 theorem mem_of_pow_two_pow_mem {G : Type*} [Group G] {N : Subgroup G} {g : G} {e m : ℕ}
     (hm : Odd m) (hgm : g ^ m = 1) (hN : g ^ 2 ^ e ∈ N) : g ∈ N := by
@@ -253,7 +235,7 @@ theorem mem_perfectCore_of_odd {a j : ℕ} (h : a + 3 ≤ n) (haj : a < j) (hja 
   have hQN : flagStabilizer n (ZMod 2) J ≤ Subgroup.normalizer (N : Set _) := fun q hq =>
     L3316.mem_normalizer_perfectCore (Subgroup.le_normalizer hq)
   have hUN : U ≤ Subgroup.normalizer (N : Set _) :=
-    (unitriangular_le_flagStabilizer J).trans hQN
+    (KG1297.unitriangular_le_flag J).trans hQN
   set i₀ : Fin 3 := ⟨j - 1 - a, by omega⟩ with hi₀
   set i₁ : Fin 3 := ⟨j - a, by omega⟩ with hi₁
   have h10 : i₁ ≠ i₀ := fun e => by
@@ -291,7 +273,7 @@ theorem mem_perfectCore_of_odd {a j : ℕ} (h : a + 3 ≤ n) (haj : a < j) (hja 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e, he⟩ := (SzN2.isSylowTwoOf_unitriangular (K := ZMod 2) (n := n) (by omega)).2.1 ⟨u, hu⟩
   have hue : u ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  have h2 := mul_pow_mul_inv_mem hx (hUN hu) (2 ^ e)
+  have h2 := pow_mul_inv_mem hx (hUN hu) (2 ^ e)
   rw [hue, inv_one, mul_one] at h2
   exact mem_of_pow_two_pow_mem hm hgm h2
 

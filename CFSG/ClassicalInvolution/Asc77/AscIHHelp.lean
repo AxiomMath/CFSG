@@ -36,20 +36,6 @@ theorem injOn_of_ker_le_center {ψ : M →* G} (hker : ψ.ker ≤ Subgroup.cente
   rw [this]
   exact Subgroup.one_mem _
 
-theorem natCard_map_of_injOn (ψ : M →* G) {R : Subgroup M} (hinj : ∀ x ∈ R, ψ x = 1 → x = 1) :
-    Nat.card (R.map ψ) = Nat.card R := by
-  let e₀ : ↥R →* ↥(R.map ψ) :=
-    (ψ.comp R.subtype).codRestrict (R.map ψ) (fun x => Subgroup.mem_map_of_mem ψ x.2)
-  have he₀inj : Function.Injective e₀ := by
-    intro x y hxy
-    have hxy' : ψ x = ψ y := congrArg Subtype.val hxy
-    have h1 : ψ ((x : M)⁻¹ * y) = 1 := by simp [map_mul, map_inv, hxy']
-    exact Subtype.ext (inv_mul_eq_one.mp (hinj _ (R.mul_mem (R.inv_mem x.2) y.2) h1))
-  have he₀surj : Function.Surjective e₀ := by
-    rintro ⟨_, r, hr, rfl⟩
-    exact ⟨⟨r, hr⟩, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective e₀ ⟨he₀inj, he₀surj⟩)).symm
-
 theorem isPerfect_of_map (ψ : M →* G) {R : Subgroup M} (hinj : ∀ x ∈ R, ψ x = 1 → x = 1)
     (hperf : Group.IsPerfect (R.map ψ)) : Group.IsPerfect R := by
   rw [Subgroup.isPerfect_iff]

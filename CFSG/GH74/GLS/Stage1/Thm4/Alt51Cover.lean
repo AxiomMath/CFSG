@@ -25,7 +25,7 @@ theorem q8Perm_ne (i : Fin 4) : q8Perm i ≠ 1 := by
   revert i
   decide
 
-theorem q8Perm_supp (i : Fin 4) : (q8Perm i).support.card = 4 := by
+theorem q8Perm_supp (i : Fin 4) : (q8Perm i).supportFinset.card = 4 := by
   revert i
   decide
 
@@ -34,7 +34,7 @@ theorem q8Perm_indep : ∀ c : Fin 4 → Fin 2, c ≠ 0 →
   decide
 
 theorem cycleType_of_sq_four {σ : Perm (Fin 8)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
-    (hs : σ.support.card = 4) : σ.cycleType = {2, 2} := by
+    (hs : σ.supportFinset.card = 4) : σ.cycleType = {2, 2} := by
   have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact h2) h1
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)

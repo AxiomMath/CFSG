@@ -294,9 +294,7 @@ theorem eq_ext6_of_commute {X : Matrix (Fin 6) (Fin 6) F4c}
   rw [ext6, hb, Matrix.reindex_apply, Matrix.reindex_apply, Matrix.submatrix_submatrix]
   simp
 
-theorem f4c_pow_five : ∀ c : F4c, c ^ 5 = 1 → c = 1 := by decide
 theorem f4c_pow_seven : ∀ c : F4c, c ^ 7 = 1 → c = 1 := by decide
-theorem f4c_pow_eleven : ∀ c : F4c, c ^ 11 = 1 → c = 1 := by decide
 
 end U6
 

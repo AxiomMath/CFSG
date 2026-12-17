@@ -313,14 +313,14 @@ private theorem selfDual_perfectData {m n p : ℕ} {K : Type} [Field K] [Finite 
     (unitary_full_group_order H.hE H.hHf H.hHfl (n := Module.finrank E W) rfl
       (by rw [ha_dim]; omega)).2.2.2.2.1
   have hθ : θ.range = commutator ↥U := by
-    refine CFSG.LocalAnalysis.GLTheoremA.H1431c.lieSEightSp_range_eq_commutator_of_perfect θ
+    refine lieSEightSp_range_eq_commutator_of_perfect θ
       hSUperf (unitaryDet H.Hf) ?_
     rw [hkerSU, hθrange]
   have hψ_range : (selfDualPsi H).range =
       ⁅spSupported x ({h} : Set K[X]), spSupported x ({h} : Set K[X])⁆ := by
     rw [show selfDualPsi H = (spSupported x ({h} : Set K[X])).subtype.comp
       (H.φ.symm.toMonoidHom.comp θ) from rfl]
-    exact CFSG.LocalAnalysis.GLTheoremA.H1431c.lieSEightSp_range_comp_eq_commutator H.φ θ hθ
+    exact HardMathSupport.Solomon.Coordinator.LieComp.range_comp_eq_commutator H.φ θ hθ
   exact ⟨hSUperf, hψ_inj, hψ_range⟩
 
 private structure SelfDualUnitaryData {m n p : ℕ} {K : Type} [Field K] [Finite K]

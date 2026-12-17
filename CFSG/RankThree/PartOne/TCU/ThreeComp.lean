@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.TCU.IsoLine
 public import CFSG.RankThree.PartOne.TCP.ThreeComp
 public import CFSG.RankThree.PartOne.S11d.PSUDescent
 public import CFSG.RankThree.PartOne.TCU.TwistFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -115,7 +116,7 @@ theorem exists_twistSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpQ : p ∣ 
     have hdet : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = μ ^ 3 := by
       have h1 : linOf (A : GL (Fin 3) K) = μ • LinearMap.id :=
         LinearMap.ext fun v => by rw [hu1 v]; rfl
-      rw [← LinearMap.det_toLin' ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)]
+      rw [← Matrix.det_mulVecLin ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)]
       change LinearMap.det (linOf (A : GL (Fin 3) K)) = _
       rw [h1, LinearMap.det_smul, LinearMap.det_id, mul_one, Module.finrank_fin_fun]
     have hdet1 : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=

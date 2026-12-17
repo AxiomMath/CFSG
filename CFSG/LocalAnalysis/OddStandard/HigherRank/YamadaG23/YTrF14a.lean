@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocB
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocC
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -116,7 +117,7 @@ theorem f14a_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
       exact (Subgroup.map_injective hf).eq_iff.mp hres
     · intro h X hXS hX
       rw [hS] at hXS
-      obtain ⟨X₁, hX₁le, hX₁eq⟩ := exists_eq_map_of_le hf (V := gf.S) hXS
+      obtain ⟨X₁, hX₁le, hX₁eq⟩ := exists_eq_map_of_le hf (L := gf.S) hXS
       have hX' : IsExtraspecialTwo 2 X₁ := by
         rw [← isExtraspecialTwo_map hf 2 X₁, hX₁eq]
         exact hX

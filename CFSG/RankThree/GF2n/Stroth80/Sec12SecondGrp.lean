@@ -1,13 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer perfect_action_inner)
-open CFSG.ComponentClassification.SolvableKernelContainment (hom_eq_one)
 
 variable {H : Type*} [Group H]
 

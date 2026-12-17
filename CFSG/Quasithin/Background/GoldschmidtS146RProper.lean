@@ -86,7 +86,7 @@ theorem pCoreOf_le_kerIn {H₂ : Subgroup G} (c : Ctx146 T M K) (hsyl : IsSylowT
     pCoreOf 2 H₂ ≤ kerIn (H₂ ⊓ M) H₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_kerIn_of_le_normalizer (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H₂)
-    ((pCoreOf_two_le_of_isSylowTwoOf hsyl).trans c.le_M)) ?_
+    ((F53Push.pCoreOf_le_of_sylow hsyl).trans c.le_M)) ?_
   exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H₂
 
 end Proper

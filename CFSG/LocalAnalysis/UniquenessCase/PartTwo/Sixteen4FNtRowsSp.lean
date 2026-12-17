@@ -17,14 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {X : Type} [CommGroup X] [Finite X]
 
-private theorem s16nt_pRank_nt_top {L : Subgroup (MulAut X)}
-    (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q L) :
-    ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q (⊤ : Subgroup ↥L) := by
-  obtain ⟨q, hqp, hq2, hqr⟩ := hnt
-  exact ⟨q, hqp, hq2, by
-    rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup L]
-    exact hqr⟩
-
 theorem s16nt_sum_sp (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     (hqs : CFSG.Open.IsQuasisimple ↥L)
     (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q L) {n k : ℕ}
@@ -49,7 +41,7 @@ theorem s16nt_sum_sp (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
   let := hKf
   let := hKfin
   refine ⟨FFModel.nat (StatedSp (n / 2) K), s16nt_cover_sp (n / 2) hKcard, hreal, ?_⟩
-  rw [s16nt_card_natMod (StatedSp (n / 2) K), hKcard]
+  rw [H13.card_mod_nat (StatedSp (n / 2) K), hKcard]
   simp only [Fintype.card_sum, Fintype.card_fin, pow_one]
   congr 1
   rw [← Nat.mul_two (n / 2)]
@@ -69,7 +61,7 @@ theorem s16nt_irr_sp (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
   have hD : S16BoundCover (FFModel.nat (StatedSp (n / 2) K)) m :=
     s16nt_cover_sp (K := K) (n / 2) hKcard
   have hmod : Nat.card (FFModel.nat (StatedSp (n / 2) K)).Mod = 2 ^ (m * n) := by
-    rw [s16nt_card_natMod, hKcard]
+    rw [H13.card_mod_nat, hKcard]
     simp only [Fintype.card_sum, Fintype.card_fin]
     have hdiv : n / 2 + n / 2 = n := by
       rw [← Nat.two_mul, Nat.two_mul_div_two_of_even hshape.1]

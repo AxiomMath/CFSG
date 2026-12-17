@@ -100,7 +100,7 @@ private lemma sec5b_vecWeight_e01 :
     vecWeight (Pi.single (0 : Fin 6) (1 : ZMod 2) + Pi.single (1 : Fin 6) (1 : ZMod 2)) = 2 := by
   decide +kernel
 
-private lemma sec5b_isEvenVec_e67 :
+public lemma sec5b_isEvenVec_e67 :
     IsEvenVec (Pi.single (6 : Fin 8) (1 : ZMod 2) + Pi.single (7 : Fin 8) (1 : ZMod 2)) := by
   unfold IsEvenVec
   decide +kernel

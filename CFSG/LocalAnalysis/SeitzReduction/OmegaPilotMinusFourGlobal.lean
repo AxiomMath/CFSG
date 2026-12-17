@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightCommFork
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGlobal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -26,7 +29,7 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
 theorem center_forkBlock_two (hF : 4 ≤ Nat.card F) (P : Finset (Fin (2 + 1))) :
     center (forkBlock F 2 P) = ⊥ := by
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := F) hF
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := F) hF
   have : IsSimpleGroup (forkBlock F 2 P) :=
     (forkBlockEquiv (F := F) 2 (by omega) P).symm.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (forkBlock F 2 P)) with h | h
@@ -36,7 +39,7 @@ theorem center_forkBlock_two (hF : 4 ≤ Nat.card F) (P : Finset (Fin (2 + 1))) 
       (mem_center_iff.1 (h ▸ Subgroup.mem_top (G := forkBlock F 2 P) y) x)
     have hperf : ⁅(⊤ : Subgroup (forkBlock F 2 P)), (⊤ : Subgroup (forkBlock F 2 P))⁆ =
         (⊤ : Subgroup (forkBlock F 2 P)) := by
-      have h1 := commutator_subgroupOf_eq_of_le_perfect (le_refl (forkBlock F 2 P))
+      have h1 := commutator_subgroupOf_self (le_refl (forkBlock F 2 P))
         (commutator_forkBlock hF (by omega) P)
       rwa [Subgroup.subgroupOf_self] at h1
     have hbot : ⁅(⊤ : Subgroup (forkBlock F 2 P)), (⊤ : Subgroup (forkBlock F 2 P))⁆ =
@@ -137,7 +140,7 @@ theorem minusPieceCore_le_sup_minusNode_four [CharP F 2] (C₀ : MinusFieldCover
   have heq : forkBlock F 2 ∅ ⊔ forkBlock F 2 {Fin.last 2} = (M.subgroupOf E).map π' :=
     Subgroup.eq_of_le_of_card_ge hAM (by rw [hcardM, card_forkBlock_sup hF])
   have hMp : ⁅M.subgroupOf E, M.subgroupOf E⁆ = M.subgroupOf E :=
-    commutator_subgroupOf_eq_of_le_perfect hME (commutator_centralizerPerfectCore _)
+    commutator_subgroupOf_self hME (commutator_centralizerPerfectCore _)
   have hUp : ⁅minusNode C₀ 2 ⊔ minusNode C₀ 3, minusNode C₀ 2 ⊔ minusNode C₀ 3⁆ =
       minusNode C₀ 2 ⊔ minusNode C₀ 3 := by
     have h := commutator_iSup_of_perfect (A := fun i : Bool =>
@@ -146,7 +149,7 @@ theorem minusPieceCore_le_sup_minusNode_four [CharP F 2] (C₀ : MinusFieldCover
         · exact commutator_minusNode C₀ 3
         · exact commutator_minusNode C₀ 2)
     rwa [iSup_bool_eq] at h
-  have hUp' := commutator_subgroupOf_eq_of_le_perfect (sup_le hU2E hU3E) hUp
+  have hUp' := commutator_subgroupOf_self (sup_le hU2E hU3E) hUp
   have hle := le_of_map_le_of_perfect hker hMp hUp' (by
     rw [Subgroup.subgroupOf_sup hU2E hU3E, Subgroup.map_sup, hA, hB, heq])
   intro x hx
@@ -244,9 +247,9 @@ theorem exists_weakCT_minus_four {f : ℕ} (hKf : Nat.card K = 2 ^ f) (hq : 4 �
   obtain ⟨Ψ', -, hcen, hmodel⟩ := exists_weakCT_spinPlus_of_pieces_two_pow (n := 2 + 2)
     (by omega) (by omega : 1 ≤ 2 * f) hF hF4 (minusNode C₀) hG₀ hcomm hpair
   have hZ : center G₀ = ⊥ := by
-    rw [hcen, center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
+    rw [hcen, SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
   have hG₀L : LieModel G₀ .POmegaPlus (2 + 2) 2 (2 * f) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   have hD : minusPieceCore e {Fin.last 2} ≤ G₀ := by
     refine (minusPieceCore_le_sup_minusNode_four C₀ hq hF4).trans ?_

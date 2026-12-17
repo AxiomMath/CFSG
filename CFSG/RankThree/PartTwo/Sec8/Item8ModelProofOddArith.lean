@@ -3,6 +3,11 @@ module
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import CFSG.RankThree.PartTwo.KFacts.K71OddCharArith
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
@@ -149,13 +154,6 @@ theorem prime_pow_le_lin {q ℓ v : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) (h3 : ¬ 3
       le_of_prime_pow_dvd_sl3OddPart hℓ hℓ2 hℓ3 (by omega) (by rwa [← sl3Order_factor (by omega)])
     exact ⟨by omega, fun _ => by omega⟩
 
-theorem su3Order_factor {q : ℕ} (hq : 1 ≤ q) :
-    (q ^ 2 - 1) * (q ^ 3 + 1) = (q - 1) * ((q + 1) ^ 2 * (q ^ 2 - q + 1)) := by
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have h3 : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
-  zify [hq, h2, h3]
-  ring
-
 theorem prime_pow_le_unit {q ℓ v : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) (h3 : ¬ 3 ∣ q) (hℓ : ℓ.Prime)
     (h : ℓ ^ v ∣ (q ^ 2 - 1) * (q ^ 3 + 1)) :
     ℓ ^ v ≤ 3 * (q + 1) ^ 2 ∧ (ℓ ≠ 3 → ℓ ^ v ≤ 2 * (q + 1) ^ 2) := by
@@ -241,21 +239,6 @@ theorem prime_pow_le_unit {q ℓ v : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) (h3 : ¬ 
       · exact (Nat.le_of_dvd (by omega) h').trans hq3
     exact ⟨by omega, fun _ => by omega⟩
 
-theorem not_dvd_pow_pow_sub_one {ℓ f j : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hj : 1 ≤ j) :
-    ¬ ℓ ∣ (ℓ ^ f) ^ j - 1 := by
-  intro h
-  have h1 : ℓ ∣ (ℓ ^ f) ^ j := dvd_pow (dvd_pow_self ℓ (by omega)) (by omega)
-  have h2 : 1 ≤ (ℓ ^ f) ^ j := Nat.one_le_pow _ _ (pow_pos hℓ.pos f)
-  have : ℓ ∣ (ℓ ^ f) ^ j - ((ℓ ^ f) ^ j - 1) := Nat.dvd_sub h1 h
-  rw [show (ℓ ^ f) ^ j - ((ℓ ^ f) ^ j - 1) = 1 by omega] at this
-  exact hℓ.one_lt.ne' (Nat.dvd_one.mp this)
-
-theorem not_dvd_pow_pow_add_one {ℓ f j : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hj : 1 ≤ j) :
-    ¬ ℓ ∣ (ℓ ^ f) ^ j + 1 := by
-  intro h
-  have h1 : ℓ ∣ (ℓ ^ f) ^ j := dvd_pow (dvd_pow_self ℓ (by omega)) (by omega)
-  exact hℓ.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h1).mp h))
-
 theorem dvd_and_padicValNat_of_mul {N ℓ a d Y : ℕ} (hℓ : ℓ.Prime) (hd : ¬ ℓ ∣ d)
     (hY : ¬ ℓ ∣ Y) (h : N * d = ℓ ^ a * Y) : ℓ ^ a ∣ N ∧ padicValNat ℓ N = a := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -271,9 +254,9 @@ theorem dvd_and_padicValNat_of_mul {N ℓ a d Y : ℕ} (hℓ : ℓ.Prime) (hd : 
   have hv := congrArg (padicValNat ℓ) h
   rw [OddChar.PadicValNatAux.mul hN0 hd0,
     OddChar.PadicValNatAux.mul (pow_ne_zero _ hℓ.ne_zero) hY0,
-    OddChar.PadicValNatAux.pow, OddChar.PadicValNatAux.self hℓ.one_lt, mul_one,
-    OddChar.PadicValNatAux.eq_zero_of_not_dvd hd,
-    OddChar.PadicValNatAux.eq_zero_of_not_dvd hY] at hv
+    padicValNat_pow', OddChar.PadicValNatAux.self hℓ.one_lt, mul_one,
+    padicValNat_eq_zero_of_not_dvd hd,
+    padicValNat_eq_zero_of_not_dvd hY] at hv
   omega
 
 structure ModelPart (N ℓ a : ℕ) : Prop where
@@ -314,9 +297,9 @@ theorem not_dvd (h : L3Data N p e) {d X : ℕ} (hd : d = 1 ∨ d = 3)
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hpd
       omega
   · rcases hX with rfl | rfl <;> rcases hp.dvd_mul.mp hpX with h1 | h1
-    · exact not_dvd_pow_pow_sub_one hp he (by norm_num) h1
-    · exact not_dvd_pow_pow_sub_one hp he (by norm_num) h1
-    · exact not_dvd_pow_pow_sub_one hp he (by norm_num) h1
+    · exact not_dvd_pow_sub_one hp he (by norm_num) h1
+    · exact not_dvd_pow_sub_one hp he (by norm_num) h1
+    · exact not_dvd_pow_sub_one hp he (by norm_num) h1
     · exact not_dvd_pow_pow_add_one hp he (by norm_num) h1
 
 theorem padicValNat_eq (h : L3Data N p e) : (p ^ e) ^ 3 ∣ N ∧ padicValNat p N = 3 * e := by

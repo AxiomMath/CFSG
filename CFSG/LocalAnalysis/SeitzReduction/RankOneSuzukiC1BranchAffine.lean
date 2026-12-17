@@ -92,26 +92,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_mul (H : Subgroup G) (x y : G) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      H.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [mul_assoc]
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    rwa [inv_inv] at this
-
 theorem mem_normalizer_of_map_le {H : Subgroup G} [Finite H] {g : G}
     (hg : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set G) := by
   have heq : H.map (MulAut.conj g).toMonoidHom = H := by
@@ -140,7 +120,7 @@ noncomputable def familyAction {N : Subgroup G} {K : Type*} (F : K → Subgroup 
   mul_smul n m c := hinj (by
     show F (hinv _ (n * m).2 c).choose = F (hinv _ n.2 (hinv _ m.2 c).choose).choose
     rw [← (hinv _ (n * m).2 c).choose_spec, ← (hinv _ n.2 _).choose_spec,
-      ← (hinv _ m.2 c).choose_spec, map_conj_mul]
+      ← (hinv _ m.2 c).choose_spec, Subgroup.map_conj_map_conj]
     rfl)
 
 noncomputable def familyPerm {N : Subgroup G} {K : Type*} (F : K → Subgroup G)

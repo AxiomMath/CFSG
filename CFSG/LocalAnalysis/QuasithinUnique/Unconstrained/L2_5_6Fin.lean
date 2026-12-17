@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6M10
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -87,20 +90,6 @@ theorem subgroupOf_normalizer {L B : Subgroup G} (hBL : B ≤ L) :
         Subgroup.coe_mul, Subgroup.coe_inv] using hg)
       simpa only [SetLike.mem_coe, Subgroup.mem_subgroupOf] using h1
 
-theorem subgroupOf_centralizer {L B : Subgroup G} (hBL : B ≤ L) :
-    (L ⊓ Subgroup.centralizer (B : Set G)).subgroupOf L =
-      Subgroup.centralizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
-  ext ⟨l, hl⟩
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨-, hc⟩ ⟨h, hh⟩ hhB
-    have h1 := Subgroup.mem_centralizer_iff.mp hc h hhB
-    exact Subtype.ext h1
-  · intro hc
-    refine ⟨hl, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-    have h1 := hc ⟨g, hBL hg⟩ (by simpa only [SetLike.mem_coe, Subgroup.mem_subgroupOf] using hg)
-    exact congrArg Subtype.val h1
-
 theorem card_eq_sixteen_of_sylow {L Q : Subgroup G} (hQ : IsSylowTwoOf Q L)
     (hL : Nat.card ↥L = 7920) : Nat.card ↥Q = 16 := by
   obtain ⟨hQL, hp, hodd⟩ := hQ
@@ -139,11 +128,11 @@ theorem m11A6Normalizer : M11A6Normalizer := by
   have hsimple : IsSimpleGroup ↥(B.subgroupOf L) :=
     eB₁.isSimpleGroup (H := alternatingGroup (Fin 6))
   have hB₁c : Nat.card ↥(B.subgroupOf L) = 360 :=
-    (Nat.card_congr eB₁.toEquiv).trans Unc25G2.card_alternatingGroup_six
+    (Nat.card_congr eB₁.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hQ₁c : Nat.card ↥(Q.subgroupOf L) = 16 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQL).toEquiv).trans hQc
   have hN := Unc25G2.subgroupOf_normalizer hBL
-  have hC := Unc25G2.subgroupOf_centralizer hBL
+  have hC := subgroupOf_centralizer hBL
   have hQN₁ : Q.subgroupOf L ≤ Subgroup.normalizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
     intro q hq
     rw [← hN]

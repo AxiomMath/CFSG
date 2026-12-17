@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13816h
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -33,16 +34,16 @@ theorem trivial_mod_fix [Finite W] (hSzE : SzEnd) {Mp L : Subgroup (MulAut W)} {
       _ = t⁻¹ * ((t * h * t⁻¹) * σ) * t := by rw [e]
       _ = h * σ' := by rw [hσ']; group
   have hσF : ∀ u ∈ fixV Mp, σ u ∈ fixV Mp := fun u hu => map_mem_fixV hσMp hu
-  have htF : ∀ u ∈ fixV Mp, t u ∈ fixV Mp := fun u hu => map_mem_fixV_of_conj htMp' hu
+  have htF : ∀ u ∈ fixV Mp, t u ∈ fixV Mp := fun u hu => QuasithinUnique.Setup.X1.Tight.fixV_stable htMp' hu
   have htF' : ∀ u ∈ fixV Mp, t⁻¹ u ∈ fixV Mp := fun u hu =>
-    map_mem_fixV_of_conj (fun m hm => by simpa using htMp m hm) hu
+    QuasithinUnique.Setup.X1.Tight.fixV_stable (fun m hm => by simpa using htMp m hm) hu
   have hσ'F : ∀ u ∈ fixV Mp, σ' u ∈ fixV Mp := fun u hu => by
     rw [hσ', MulAut.mul_apply, MulAut.mul_apply]
     exact htF' _ (hσF _ (htF u hu))
   have h1 := hSzE W L (commV L) (commV L ⊓ fixV Mp) f hSz σ hσ3
-    (fun u hu => map_mem_commV hσL hu) (fun u hu => ⟨map_mem_commV hσL hu.1, hσF u hu.2⟩) hσL
+    (fun u hu => B513N.mem_commV_of_commute hσL hu) (fun u hu => ⟨B513N.mem_commV_of_commute hσL hu.1, hσF u hu.2⟩) hσL
   have h2 := hSzE W L (commV L) (commV L ⊓ fixV Mp) f hSz σ' hσ'3
-    (fun u hu => map_mem_commV hσ'L hu) (fun u hu => ⟨map_mem_commV hσ'L hu.1, hσ'F u hu.2⟩)
+    (fun u hu => B513N.mem_commV_of_commute hσ'L hu) (fun u hu => ⟨B513N.mem_commV_of_commute hσ'L hu.1, hσ'F u hu.2⟩)
     hσ'L
   let Q : Subgroup W :=
     { carrier := {w | σ w * w⁻¹ ∈ fixV Mp}
@@ -141,7 +142,7 @@ theorem false_of_modFiveIii_grp [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     norm_num)
   rcases hcase with ⟨⟨hcomm, hmod⟩, -⟩ | hB | hD2 | hD3
   · rcases hmod with ⟨n', hn'⟩ | h31 | ⟨f, hf⟩ | ⟨a, ha1, ha⟩ | h5
-    · exact h3 (three_dvd_card_of_natural_sl2 hn')
+    · exact h3 (three_dvd_card_of_binaryNaturalSL_two hn')
     · have := card_le_168_of_natural_sl3 h31
       omega
     · rw [← hcomm] at hf

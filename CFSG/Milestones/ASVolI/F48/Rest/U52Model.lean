@@ -8,6 +8,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Milestones.ASVolI.F48.Rest.U52Inputs
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -26,9 +29,6 @@ theorem burnsideF48t_gf4Mul_lt {a b : ℕ} (ha : a < 4) (hb : b < 4) : burnsideF
 
 theorem burnsideF48t_gf4Sq_lt {a : ℕ} (ha : a < 4) : burnsideF48t_gf4Sq a < 4 := by
   interval_cases a <;> decide
-
-theorem burnsideF48t_xor_lt {a b : ℕ} (ha : a < 4) (hb : b < 4) : a ^^^ b < 4 :=
-  Nat.xor_lt_two_pow (n := 2) ha hb
 
 variable {K : Type} [Field K] {ω : K}
 
@@ -60,12 +60,12 @@ theorem burnsideF48t_u52_dv_dot (h2 : (2 : K) = 0) (hω : ω ^ 2 = ω + 1) {a b 
       burnsideF48t_gf4D ω a[j]! * burnsideF48t_gf4D ω b[j]! := fun j hj =>
     burnsideF48t_gf4D_mul h2 hω (ha j hj) (hb j hj)
   simp only [dotProduct, Fin.sum_univ_five, burnsideF48t_u52dv, burnsideF48t_u52Dot]
-  rw [burnsideF48t_gf4D_xor h2 (burnsideF48t_xor_lt (burnsideF48t_xor_lt (burnsideF48t_xor_lt
+  rw [burnsideF48t_gf4D_xor h2 (xor_lt (xor_lt (xor_lt
       (hm 0 (by norm_num)) (hm 1 (by norm_num))) (hm 2 (by norm_num))) (hm 3 (by norm_num)))
       (hm 4 (by norm_num)),
-    burnsideF48t_gf4D_xor h2 (burnsideF48t_xor_lt (burnsideF48t_xor_lt
+    burnsideF48t_gf4D_xor h2 (xor_lt (xor_lt
       (hm 0 (by norm_num)) (hm 1 (by norm_num))) (hm 2 (by norm_num))) (hm 3 (by norm_num)),
-    burnsideF48t_gf4D_xor h2 (burnsideF48t_xor_lt (hm 0 (by norm_num)) (hm 1 (by norm_num)))
+    burnsideF48t_gf4D_xor h2 (xor_lt (hm 0 (by norm_num)) (hm 1 (by norm_num)))
       (hm 2 (by norm_num)),
     burnsideF48t_gf4D_xor h2 (hm 0 (by norm_num)) (hm 1 (by norm_num)),
     hd 0 (by norm_num), hd 1 (by norm_num), hd 2 (by norm_num), hd 3 (by norm_num),
@@ -99,7 +99,7 @@ theorem burnsideF48t_u52_dv_TV (h2 : (2 : K) = 0) (hω : ω ^ 2 = ω + 1) (bar :
   have hslt : burnsideF48t_u52Dot (burnsideF48t_u52Bar u) v < 4 := by
     have hb := burnsideF48t_u52_small_bar hu
     simp only [burnsideF48t_u52Dot]
-    refine burnsideF48t_xor_lt (burnsideF48t_xor_lt (burnsideF48t_xor_lt (burnsideF48t_xor_lt
+    refine xor_lt (xor_lt (xor_lt (xor_lt
       ?_ ?_) ?_) ?_) ?_ <;> exact burnsideF48t_gf4Mul_lt (hb _ (by norm_num)) (hv _ (by norm_num))
   rw [burnsideF48t_trans_mulVec, hs]
   funext j
@@ -134,9 +134,6 @@ theorem burnsideF48t_u52_card_SU (h : UnitaryFieldData 2 1 K) :
   norm_num at hc
   exact_mod_cast hc
 
-theorem burnsideF48t_u52_bar (h : UnitaryFieldData 2 1 K) (c : K) : h.bar c = c ^ 2 := by
-  rw [UnitaryFieldData.bar_apply, pow_one]
-
 theorem burnsideF48t_u52_scalars (h : UnitaryFieldData 2 1 K) :
     (StatedScalars (Fin 5) K).subgroupOf (StatedSU 5 (2 ^ 1) K) = ⊥ := by
   rw [eq_bot_iff]
@@ -152,7 +149,7 @@ theorem burnsideF48t_u52_scalars (h : UnitaryFieldData 2 1 K) :
   rw [Matrix.det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
   have h00 := congrFun (congrFun hu 0) 0
   rw [Matrix.diagonal_map (map_zero _), Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal,
-    Matrix.diagonal_apply_eq, Matrix.one_apply_eq, burnsideF48t_u52_bar h] at h00
+    Matrix.diagonal_apply_eq, Matrix.one_apply_eq, UnitaryFourCover.bar_apply_two h] at h00
   have hl3 : (l : K) ^ 3 = 1 := by rw [← h00]; ring
   have hl1 : (l : K) = 1 := by
     have hl2 : (l : K) ^ 2 = 1 := by

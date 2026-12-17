@@ -26,7 +26,7 @@ theorem jOutBody_map_mulEquiv {Q R : Type} [Group Q] [Group R] (φ : Q ≃* R) {
     ext x
     rw [Subgroup.mem_map_equiv, hmem, MulEquiv.apply_symm_apply]
   have hLc : IsComponentOf L ⊤ := by
-    have h1 := CFSG.isComponentOf_map_mulEquiv φ.symm hL'
+    have h1 := WeakClosure81.fourFive_isComponentOf_map φ.symm hL'
     rwa [Subgroup.map_top_of_surjective φ.symm.toMonoidHom φ.symm.surjective] at h1
   have hLne : ⁅L, J⁆ ≠ ⊥ := by
     intro hbot

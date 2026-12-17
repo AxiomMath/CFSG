@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBE6IndTwistWitness
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelCentE
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -187,7 +188,7 @@ theorem cover_centralizer_three {f : ℕ} (hf : 1 ≤ f)
       rw [← hx (δ b) ha]
       group
     have hcZ : (δ b (φ x₀)) * (φ x₀)⁻¹ ∈ Subgroup.center L := by
-      rw [← CFSG.GroupTheory.ker_conj_eq_center, MonoidHom.mem_ker, map_mul, map_inv, hcy]
+      rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, MonoidHom.mem_ker, map_mul, map_inv, hcy]
       group
     have h1 : ψ (δ b (φ x₀)) = ψ (φ x₀) := by
       have h := hZ ((δ b (φ x₀)) * (φ x₀)⁻¹) hcZ

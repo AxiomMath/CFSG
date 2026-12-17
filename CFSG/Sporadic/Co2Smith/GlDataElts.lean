@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlData
-public import CFSG.Sporadic.Co2Smith.GlDataCheck
+import Certificates.Kernel.Co2Smith.Elem
+import Certificates.Kernel.Co2Smith.Letters
+public import CFSG.Sporadic.Co2Smith.GlRefineFacts
 
 public section
 
@@ -39,7 +41,7 @@ end Perm
 theorem glElem_parts :
     Native.glLetOK = true ∧ Native.glOrdOK = true ∧ Native.glPtOK = true ∧
       Native.glCOK = true ∧ Native.glArcOK = true ∧ Native.glGenOK = true := by
-  have h := glElem_check
+  have h := CertificateChecks.KernelCo2Smith.elem_ok
   simp only [Native.glElemOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -55,7 +57,7 @@ theorem glLet_spec :
 
 theorem glElt_val {k : ℕ} (hk : k < 22) :
     (glElt k).val.val = rowsMatrix 22 Native.glRows[k]! :=
-  glL.val_eq k (glRows_size ▸ hk)
+  glL.val_eq k (CertificateChecks.KernelCo2Smith.glRows_size ▸ hk)
 
 theorem z0_val' : z0.val.val = rowsMatrix 22 Native.glZ :=
   x16K_eq ▸ x16K_val

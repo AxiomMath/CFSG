@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -21,13 +23,6 @@ section Classify
 
 @[expose] def IsAnisoRef (b c : k) (X : Matrix (Fin 2) (Fin 2) k) : Prop :=
   X 0 1 = c * X 1 0 + b * X 0 0 ∧ X 1 1 = X 0 0
-
-theorem ne_zero_of_irr [Finite k] [CharP k 2] {b c : k} (hirr : ∀ s : k, s ^ 2 + b * s + c ≠ 0) :
-    b ≠ 0 := by
-  rintro rfl
-  obtain ⟨r, hr⟩ := isSquare_of_charTwo' c
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  exact hirr r (by linear_combination hr + r ^ 2 * h2)
 
 theorem aniso_classify {b c p s r t : k} (hb : b ≠ 0) (h2 : (2 : k) = 0)
     (e0 : p ^ 2 + b * p * s + c * s ^ 2 = 1) (e1 : r ^ 2 + b * r * t + c * t ^ 2 = c)
@@ -82,15 +77,11 @@ variable {b c : k}
 @[expose] def AnisoType (b c : k) (n : ZMod 2) (X : Matrix (Fin 2) (Fin 2) k) : Prop :=
   (n = 0 ∧ IsAnisoRot b c X) ∨ (n = 1 ∧ IsAnisoRef b c X)
 
-theorem mul_apply_fin_two (X Y : Matrix (Fin 2) (Fin 2) k) (i j : Fin 2) :
-    (X * Y) i j = X i 0 * Y 0 j + X i 1 * Y 1 j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem IsAnisoRot.mul {X Y : Matrix (Fin 2) (Fin 2) k} (hX : IsAnisoRot b c X)
     (hY : IsAnisoRot b c Y) : IsAnisoRot b c (X * Y) := by
   obtain ⟨hX1, hX2⟩ := hX
   obtain ⟨hY1, hY2⟩ := hY
-  refine ⟨?_, ?_⟩ <;> simp only [mul_apply_fin_two, hX1, hX2, hY1, hY2] <;> ring
+  refine ⟨?_, ?_⟩ <;> simp only [mul_apply_two, hX1, hX2, hY1, hY2] <;> ring
 
 theorem isAnisoRot_one : IsAnisoRot b c (1 : Matrix (Fin 2) (Fin 2) k) :=
   ⟨by simp, by simp⟩
@@ -100,7 +91,7 @@ theorem IsAnisoRot.commute {X Y : Matrix (Fin 2) (Fin 2) k} (hX : IsAnisoRot b c
   obtain ⟨hX1, hX2⟩ := hX
   obtain ⟨hY1, hY2⟩ := hY
   ext i j
-  rw [mul_apply_fin_two, mul_apply_fin_two]
+  rw [mul_apply_two, mul_apply_two]
   fin_cases i <;> fin_cases j <;> simp [hX1, hX2, hY1, hY2] <;> ring
 
 theorem IsAnisoRot.inv {X : GL (Fin 2) k} (hX : IsAnisoRot b c (X : Matrix (Fin 2) (Fin 2) k)) :
@@ -138,12 +129,12 @@ theorem AnisoType.mul [CharP k 2] {m n : ZMod 2} {X Y : Matrix (Fin 2) (Fin 2) k
   rcases hX with ⟨rfl, hX1, hX2⟩ | ⟨rfl, hX1, hX2⟩ <;>
     rcases hY with ⟨rfl, hY1, hY2⟩ | ⟨rfl, hY1, hY2⟩
   · exact Or.inl ⟨by decide, IsAnisoRot.mul ⟨hX1, hX2⟩ ⟨hY1, hY2⟩⟩
-  · refine Or.inr ⟨by decide, ?_, ?_⟩ <;> simp only [mul_apply_fin_two, hX1, hX2, hY1, hY2]
+  · refine Or.inr ⟨by decide, ?_, ?_⟩ <;> simp only [mul_apply_two, hX1, hX2, hY1, hY2]
     · linear_combination (-(b * c * X 1 0 * Y 1 0)) * h2
     · linear_combination (b * X 1 0 * Y 0 0) * h2
-  · refine Or.inr ⟨by decide, ?_, ?_⟩ <;> simp only [mul_apply_fin_two, hX1, hX2, hY1, hY2] <;>
+  · refine Or.inr ⟨by decide, ?_, ?_⟩ <;> simp only [mul_apply_two, hX1, hX2, hY1, hY2] <;>
       ring
-  · refine Or.inl ⟨by decide, ?_, ?_⟩ <;> simp only [mul_apply_fin_two, hX1, hX2, hY1, hY2]
+  · refine Or.inl ⟨by decide, ?_, ?_⟩ <;> simp only [mul_apply_two, hX1, hX2, hY1, hY2]
     · linear_combination (b * X 0 0 * Y 0 0) * h2
     · linear_combination (-(b * X 0 0 * Y 1 0)) * h2
 

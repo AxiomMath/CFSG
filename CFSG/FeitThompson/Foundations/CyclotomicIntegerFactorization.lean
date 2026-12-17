@@ -34,7 +34,7 @@ noncomputable def primitiveRootFactorProd (n : ℕ) : ℂ[X] :=
 private lemma exp_two_pi_I_div_pow (n a : ℕ) :
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (n : ℂ)) ^ a
       = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((a : ℂ) / (n : ℂ))) := by
-  rw [← Complex.exp_nat_mul]
+  rw [← Complex.exp_natCast_mul]
   congr 1
   ring
 

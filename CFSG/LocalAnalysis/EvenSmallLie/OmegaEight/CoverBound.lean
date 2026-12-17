@@ -1,8 +1,21 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.CoverCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.CoverUniqueBound
 public import CFSG.Certificates.Kernel.Misc.Coset.PGChain
+import Certificates.Kernel.OmegaEight.C3006G
+import Certificates.Kernel.OmegaEight.Coset3006
+public import CFSG.Certificates.CosetTableCompactColumns
+public meta import CFSG.Certificates.CosetTableCompactColumns
+public import CFSG.Certificates.CosetTableShort
+public meta import CFSG.Certificates.CosetTableShort
+public import CFSG.GroupTheory.LocalCores.Fitting
+public meta import CFSG.GroupTheory.LocalCores.Fitting
+public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.CoverData
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
+public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
+public meta import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
+public import CFSG.Sporadic.SmallOddCore.CheckSpec
+public import Certificates.Certificate3006
 
 public section
 
@@ -13,7 +26,7 @@ open Subgroup CFSG.CosetTable CFSG.LieType.Multipliers CFSG.RankThree.PerfectCov
 
 theorem cycPerm_genCycles
     (j : Fin 8) : cycPerm 360 (genCycles j) = gen j := by
-  have h := gen_check
+  have h := CertificateChecks.KernelO8.C3006.gen3006
   simp only [List.all_eq_true, List.mem_finRange, true_implies, beq_iff_eq] at h
   exact Rep.unique (fun x => h j x) (rep_gen (by omega))
 
@@ -36,7 +49,7 @@ theorem model_facts
     : (∀ r ∈ rels, word r = 1) ∧ (∀ i, word (commWords (pairs i)) = gens i) ∧
     (∀ j, word (genWords j) = cycPerm 360 (genCycles j)) ∧ word uWord * word uWord = 1 ∧
     word tuWord = rhoT * word uWord * rhoT⁻¹ := by
-  have h := model_check
+  have h := CertificateChecks.KernelO8.C3006.model3006
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1.1, fun i => h.1.1.1.2 i (List.mem_finRange i),
     fun j => h.1.1.2 j (List.mem_finRange j), h.1.2, h.2⟩
@@ -78,7 +91,7 @@ theorem card_PG_rels
     : Finite (PG 4 rels) ∧ Nat.card (PG 4 rels) ≤ 174182400 := by
   obtain ⟨fY, cY⟩ := SympSix.card_PG_rels
   obtain ⟨f, c⟩ := CFSG.KC.MiscCoset.card_le_of_index_restrict rels (subsetOf 4 [0, 1, 2])
-    pres_check ⟨fY, cY⟩
+    CertificateChecks.KernelO8.C3006.pres3006 ⟨fY, cY⟩
   exact ⟨f, c.trans (by norm_num)⟩
 
 theorem isPresentation_omegaT :
@@ -95,7 +108,7 @@ theorem card_cover_le
     : Finite (PG 4 coverWs) ∧ Nat.card (PG 4 coverWs) ≤ 4 * 174182400 := by
   obtain ⟨f₁, c₁⟩ := SympSix.card_cover_le
   obtain ⟨f, c⟩ := CFSG.KC.MiscCoset.card_le_of_index_restrict coverWs (subsetOf 4 [0, 1, 2])
-    cover_check ⟨f₁, c₁⟩
+    CertificateChecks.KernelO8.C3006.cover3006 ⟨f₁, c₁⟩
   exact ⟨f, c.trans (by norm_num)⟩
 
 theorem lift_commWords (i : Fin 4) :
@@ -151,7 +164,7 @@ theorem card_hopfMultiplier_le :
 theorem lift_rhoGens_coverRelators :
     ∀ r ∈ coverRelators (wordSet rels) (fun i => FreeGroup.mk (commWords (pairs i))),
       FreeGroup.lift rhoGens r = 1 := by
-  have h := rho_check
+  have h := CertificateChecks.KernelO8.C3006.rho3006
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   intro r hr
   rw [coverRelators_eq] at hr

@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUKs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUKs2Check
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 @[expose] public section
 
@@ -20,8 +21,6 @@ noncomputable def y8Perm : Equiv.Perm (Fin 820) := permOfArr 820 y8Arr
 
 noncomputable def CKs7 : Subgroup (Equiv.Perm (Fin 820)) :=
   U43ExtStar ⊓ centralizer ({rP 4} : Set (Equiv.Perm (Fin 820)))
-
-theorem repCoset_eq_seven : ∀ j < 9, repCoset[j]! = 7 → j = 4 := by decide
 
 end Inv7
 
@@ -57,7 +56,7 @@ theorem invRelW_iff {k : ℕ} {v vi : Array ℕ} {V W : Equiv.Perm (Fin 820)} (h
     (hvi : Rep 820 vi W) {w : List (Array ℕ)} {g : Equiv.Perm (Fin 820)} (hw : RepW 820 w g) :
     invRelW (tArr k) v vi w = true ↔
       (g * tP k) * (g * tP k) = 1 ∧ (g * tP k) * V = W * (g * tP k) := by
-  have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+  have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (CertificateChecks.KernelCU43Aut.rep_tA k) hw
   unfold invRelW
   rw [Bool.and_eq_true]
   exact and_congr (allLt_sq_iff hH) (allLt_twist_iff hH hv hvi)
@@ -103,7 +102,7 @@ theorem card_cent_Ks2 {v ξ : Array ℕ} {V X : Equiv.Perm (Fin 820)} (hv : Rep 
     rw [card_eq_countW_P (f := commW (tArr k) [v, ξ])
       (Pr := fun g => g * tP k * V = V * (g * tP k) ∧ g * tP k * X = X * (g * tP k))]
     intro w g hw _
-    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (CertificateChecks.KernelCU43Aut.rep_tA k) hw
     simp only [commW, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
     exact and_congr (allLt_comm_iff hH hv) (allLt_comm_iff hH hξ)
   rw [h 0 (by norm_num), h 2 (by norm_num), h 5 (by norm_num), h 7 (by norm_num)]

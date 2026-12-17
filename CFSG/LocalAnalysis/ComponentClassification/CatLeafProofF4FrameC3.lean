@@ -104,7 +104,7 @@ theorem f4_levi_C3_recognition_frame
       (MulEquiv.subgroupCongr map_subtype_iSup_c3)
   refine ⟨(adjointGroup .F4 K).subtype.comp Ψ, ?_, ?_,
     LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
   · intro x hx
     exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
   · rw [MonoidHom.range_comp, hrange, map_subtype_iSup_c3]

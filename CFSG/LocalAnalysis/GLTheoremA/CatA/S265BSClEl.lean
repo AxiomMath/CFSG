@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Blocks4
 import CFSG.ClassicalGroups.Alternating.OrderEleven
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
 import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -16,7 +17,7 @@ theorem ten_dvd_finrank_of_geomSum_eq_zero {F V : Type*} [Field F] [AddCommGroup
     (hTN : ∀ v ∈ N, T v ∈ N) (hS : ∀ v ∈ N, (∑ i ∈ Finset.range 11, T ^ i) v = 0) :
     10 ∣ Module.finrank F N := by
   have hchar : CharP F 2 :=
-    CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.card_two_charP hF
+    EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hF
   have hfin : Finite F := Nat.finite_of_card_ne_zero (by omega)
   have h2 : ∀ w : N, (2 : ℕ) • w = 0 := fun w => by
     rw [← Nat.cast_smul_eq_nsmul F, CharP.cast_eq_zero, zero_smul]

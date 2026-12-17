@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovQDef
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovArith
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovP3
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3ListNum
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,7 +14,7 @@ theorem five_dvd_card_of_onto_A5_cv {Q : Type} [Group Q] [Finite Q] {Kt P : Subg
     (φ : ↥Kt →* ↥(alternatingGroup (Fin 5))) (hφ : Function.Surjective φ) : 5 ∣ Nat.card P := by
   have hrange : φ.range = ⊤ := MonoidHom.range_eq_top.2 hφ
   have h := Subgroup.card_ker_mul_card_range φ
-  rw [hrange, Subgroup.card_top, card_alternatingGroup_five_kz3] at h
+  rw [hrange, Subgroup.card_top, card_alternatingGroup_fin_five] at h
   have h5K : 5 ∣ Nat.card ↥Kt := by
     rw [← h]
     exact Dvd.dvd.mul_left (by norm_num) _

@@ -8,7 +8,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggQ2tbd_cent_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem ggQ2tbd_cent_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J)
     (M : GGQ2LDatum p Bs L x) :
     (Subgroup.centralizer (L : Set G)).subgroupOf Bs = Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) := by
@@ -70,7 +70,7 @@ private theorem ggQ2tbd_cent_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
   · rw [Subgroup.zpowers_le, Subgroup.mem_subgroupOf]
     exact hxcen
 
-private theorem ggQ2tbd_card_x {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem ggQ2tbd_card_x {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J)
     (M : GGQ2LDatum p Bs L x) : Nat.card (Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs)) = p := by
   obtain ⟨hcfg, -, -⟩ := hS
@@ -88,7 +88,7 @@ private theorem ggQ2tbd_card_x {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
   rw [Nat.card_zpowers]
   exact orderOf_eq_prime hpow hne
 
-private theorem ggQ2tbd_card_Bs {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem ggQ2tbd_card_Bs {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs L : Subgroup G} {x : G} (M : GGQ2LDatum p Bs L x) :
     Nat.card ↥Bs = p ^ Module.finrank (ZMod p) M.V := by
   have hE : Finite (Additive ↥Bs) :=

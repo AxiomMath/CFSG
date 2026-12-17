@@ -75,7 +75,7 @@ theorem Hyp.mem_of_conj_mem (h : Hyp S A₁ A₂ H) {Ai Aj : Subgroup G}
     (hxg : g⁻¹ * x * g ∈ Aj) : g ∈ H := by
   refine h.mem_of_conjugate_inf_ne_bot hi hj (g := g) ?_
   intro hbot
-  have hmem : g⁻¹ * x * g ∈ conjugate Ai g ⊓ Aj := ⟨conj_mem_conjugate hx g, hxg⟩
+  have hmem : g⁻¹ * x * g ∈ conjugate Ai g ⊓ Aj := ⟨LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hx g, hxg⟩
   rw [hbot, Subgroup.mem_bot] at hmem
   apply hx1
   calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group

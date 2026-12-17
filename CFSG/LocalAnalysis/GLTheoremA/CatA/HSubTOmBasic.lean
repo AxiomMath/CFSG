@@ -69,12 +69,14 @@ public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -157,7 +159,7 @@ theorem even_finrank_of_le_movV {t : StatedSp 4 (ZMod 2)}
     apply LinearMap.ext
     intro w
     apply Subtype.ext
-    rw [CFSG.LinearAlgebra.coe_aeval_restrict_apply hinv q2 w]
+    rw [StandardType.OrdPNS.coe_aeval_restrict_apply hinv q2 w]
     have hw : (w : Fin 4 ⊕ Fin 4 → ZMod 2) ∈ movV t := hW w.2
     rw [movV, primaryComponent, LinearMap.mem_ker] at hw
     exact hw

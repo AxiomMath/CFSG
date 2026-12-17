@@ -123,7 +123,7 @@ theorem isU4_of_natOmegaMinus_six {W : Type} [CommGroup W] [Finite W]
     S18.exists_natCoords_of_natOmegaMinus hN
   let _hFieldF : Field F := hFfield
   let _hFiniteF : Finite F := hFfin
-  have _hCharF : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have _hCharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   obtain ⟨E, hEf, hEdata, ⟨eSU⟩⟩ :=
     CFSG.ComponentClassification.RankTwoClassical.nonempty_statedOmega_quadMinus_three_equiv
       (K := F) (m := a) (b := b) (c := c) hFcard hbc
@@ -174,7 +174,7 @@ theorem isU4_commutator_eq_top_and_griessHopfMultiplier_subsingleton
     split <;> simp_all
   have hcard : Nat.card (CFSG.Blueprint.Multiplier.generic .PSU 4 2 f ×
       CFSG.Blueprint.Multiplier.exceptional .PSU 4 2 f) = 1 := by
-    rw [CFSG.RankThree.PartOne.card_generic_exceptional, hgen, hexc]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hgen, hexc]
     norm_num
   have _hSubGenExc : Subsingleton (CFSG.Blueprint.Multiplier.generic .PSU 4 2 f ×
       CFSG.Blueprint.Multiplier.exceptional .PSU 4 2 f) :=
@@ -275,7 +275,7 @@ theorem s168e3_exists_normal_cover_omegaMinus_six_four
     S18.exists_natCoords_of_natOmegaMinus hNat
   let _hFieldFm : Field F := hFfield
   let _hFiniteFm : Finite F := hFfin
-  have _hCharFm : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have _hCharFm : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   have hU4L : IsU4 ↥(lBar V₀ V hV L) 2 :=
     isU4_of_natOmegaMinus_six (a := 2) (by norm_num) hNat
   have hsimpleL : IsSimpleGroup ↥(lBar V₀ V hV L) :=

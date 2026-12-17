@@ -19,34 +19,10 @@ private theorem exists_coord_sq_eq_one_inv {θ : Fin TwistTag.E6.tag.rank → �
   have h : ∀ α ∈ rootFinset TwistTag.E6.tag, ∃ j, α j * α j = 1 := by decide +kernel
   exact h θ (mem_rootFinset.2 hθ)
 
-private theorem rootChar_mul_inv {τ : Tag} {K : Type} [Field K] (a b : Fin τ.rank → Kˣ)
-    (v : Fin τ.rank → ℤ) : rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-private theorem rootChar_pow_inv {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ) (n : ℕ)
-    (v : Fin τ.rank → ℤ) : rootChar (a ^ n) v = rootChar a v ^ n := by
-  simp only [rootChar, Pi.pow_apply, ← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_natCast, ← zpow_mul, ← zpow_natCast (a i ^ v i), ← zpow_mul, mul_comm]
-
-private theorem rootChar_mulSingle_inv {τ : Tag} {K : Type} [Field K] (j : Fin τ.rank) (c : Kˣ)
-    (v : Fin τ.rank → ℤ) : rootChar (Pi.mulSingle j c) v = c ^ v j := by
-  rw [rootChar, Finset.prod_eq_single j
-    (fun k _ hk => by rw [Pi.mulSingle_eq_of_ne hk, one_zpow])
-    (fun h => absurd (Finset.mem_univ j) h), Pi.mulSingle_eq_same]
-
 private theorem rootChar_coroot_inv {τ : Tag} {K : Type} [Field K] (β : Fin τ.rank → ℤ)
     (c : Kˣ) (v : Fin τ.rank → ℤ) :
     rootChar (fun i => c ^ iform β (Pi.single i 1)) v = c ^ iform β v :=
   CFSG.ClassicalInvolution.ModelFacts.Levi.rootChar_thetaDiag β c v
-
-private theorem iform_neg_left_inv {τ : Tag} (x y : Fin τ.rank → ℤ) :
-    iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left, neg_one_mul]
-
-private theorem iform_neg_right_inv {τ : Tag} (x y : Fin τ.rank → ℤ) :
-    iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right, neg_one_mul]
 
 private theorem rootChar_eq_one_of_commute_inv {L : Type} [Field L]
     (a : Fin TwistTag.E6.tag.rank → Lˣ) {θ : Fin TwistTag.E6.tag.rank → ℤ}
@@ -101,7 +77,7 @@ private theorem exists_pow_succ_eq_inv {L : Type} [Field L] [IsAlgClosed L] (q :
   have hb₀' : b₀ ^ (q + 1) = a := funext hb₀
   obtain ⟨j, hj⟩ := exists_coord_sq_eq_one_inv hθ
   have hζ : rootChar b₀ θ ^ (q + 1) = 1 := by
-    rw [← rootChar_pow_inv, hb₀', ha]
+    rw [← LieType.Chevalley.rootChar_pow, hb₀', ha]
   have hε : (Pi.mulSingle j (rootChar b₀ θ ^ (-θ j)) : Fin TwistTag.E6.tag.rank → Lˣ) ^ (q + 1) =
       1 := by
     funext k
@@ -112,7 +88,7 @@ private theorem exists_pow_succ_eq_inv {L : Type} [Field L] [IsAlgClosed L] (q :
     · rw [Pi.mulSingle_eq_of_ne hk, one_pow]
   refine ⟨b₀ * Pi.mulSingle j (rootChar b₀ θ ^ (-θ j)), ?_, ?_⟩
   · rw [mul_pow, hε, mul_one, hb₀']
-  · rw [rootChar_mul_inv, rootChar_mulSingle_inv, ← zpow_mul, neg_mul, hj, zpow_neg_one,
+  · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_mulSingle_inv, ← zpow_mul, neg_mul, hj, zpow_neg_one,
       mul_inv_cancel]
 
 private theorem conj_coroot_inv {L : Type} [Field L] {β : Fin TwistTag.E6.tag.rank → ℤ}
@@ -130,7 +106,7 @@ private theorem conj_coroot_inv {L : Type} [Field L] {β : Fin TwistTag.E6.tag.r
   refine CFSG.HardMathSupport.Timmesfeld.Tables.T1b.eq_of_rootChar_eq fun u => ?_
   rw [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_weylAct, rootChar_coroot_inv,
     rootChar_coroot_inv, ← iform_smul (rootReflection β) β ((rootReflection β)⁻¹ • u),
-    smul_inv_smul, rootReflection_smul_self hβ, iform_neg_left_inv, zpow_neg, inv_zpow]
+    smul_inv_smul, rootReflection_smul_self hβ, Timmesfeld.CrossChar.iform_neg_fst, zpow_neg, inv_zpow]
 
 private theorem exists_reflection_inv {L : Type} [Field L]
     (F' : ModGL TwistTag.E6.tag L →* ModGL TwistTag.E6.tag L)
@@ -222,7 +198,7 @@ private theorem exists_fixed_inverter_aux {L : Type} [Field L] [IsAlgClosed L] {
     intro α hα γ hγ
     rw [dotProduct_mulVec_eq_iform]
     rcases hα with rfl | rfl <;> rcases hγ with rfl | rfl <;>
-      simp only [iform_neg_left_inv, iform_neg_right_inv, h0, neg_zero]
+      simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
   obtain ⟨y, hyS, hyC, hyM, hyW, hFyM, hFyW⟩ := exists_reflection_inv F' hFn hβ
   have hFyS : F' y ∈ rootSpan TwistTag.E6.tag L {β, -β} := hFS β hβ y hyS
   have ht : y⁻¹ * F' y ∈ torusGroup TwistTag.E6.tag L := by
@@ -279,7 +255,7 @@ theorem exists_fixed_coroot_inverter {L : Type} [Field L] [IsAlgClosed L] {q : �
       ∀ y ∈ rootSpan TwistTag.E6.tag L {θ, -θ}, m * y = y * m := by
   have hρρ : ∀ x : Fin TwistTag.E6.tag.rank → ℤ,
       permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm x) = x :=
-    fun x => Lang.E6Descent.TwistedDiag.permLattice_permLattice' x
+    fun x => CFSG.RankThree.E6.permLattice_e6Rho_e6Rho x
   have hvw : v = Lang.E6Descent.twE6W0 := by
     refine ext_single fun k => ?_
     have h1 : v • (Pi.single k 1 : Fin TwistTag.E6.tag.rank → ℤ) =

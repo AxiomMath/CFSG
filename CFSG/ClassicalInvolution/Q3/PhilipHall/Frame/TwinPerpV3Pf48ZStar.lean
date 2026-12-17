@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf48Z
 public import CFSG.Adapters.Involutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_odd_moving (hO : classicalInvolutionOddCore G = ⊥)
       sup_le (fun p hp => by rw [Subgroup.mem_comap, (hπ1 p).mpr hp]; exact one_mem _)
         (Subgroup.zpowers_le.mpr (Subgroup.mem_zpowers (π w)))
     intro a ha
-    exact eq_one_or_of_mem_zpowers_of_mul_self hsq (hle (hWw ha))
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hsq (hle (hWw ha))
   have hconjw : ∀ s ∈ (S : Subgroup G), π s * π w = π w * π s := by
     intro s hs
     rcases himg _ (hWn s hs w hwW) with h | h
@@ -133,7 +134,7 @@ theorem exists_odd_moving (hO : classicalInvolutionOddCore G = ⊥)
   set L : Subgroup G := Subgroup.normalClosure (U : Set G) with hL
   have hLN : L ≤ N2 := Subgroup.normalClosure_le_normal (fun u hu => hPW (hWw (hUW hu)))
   have hLsplit : ∀ x ∈ L, ρ x = 1 ∨ ρ x = ρ w := fun x hx =>
-    eq_one_or_of_mem_zpowers_of_mul_self hρsq (hLN hx)
+    eq_one_or_eq_of_mem_zpowers_of_mul_self hρsq (hLN hx)
   have hLM : ∀ x ∈ L, ρ (x * x) = 1 := fun x hx => by
     rw [map_mul]
     rcases hLsplit x hx with h | h
@@ -177,7 +178,7 @@ theorem exists_odd_moving (hO : classicalInvolutionOddCore G = ⊥)
       have hrange : f.range ≤ CFSG.oddCore (G ⧸ P) := by
         rintro _ ⟨x, rfl⟩
         exact (hρker _).mp (hRM x.2)
-      exact Odd.of_dvd_nat (odd_card_oddCore _) (Subgroup.card_dvd_of_le hrange)
+      exact Odd.of_dvd_nat (OddStandard.SmallF3.Omega.ff_odd_card_oddCore _) (Subgroup.card_dvd_of_le hrange)
     have h1 := odd_elt_eq_one_of_central hO R P hP
       (fun r hr n hn => (Subgroup.mem_centralizer_iff.mp (hRC hr) n hn).symm) hodd
       (Subgroup.subset_normalClosure rfl) hy'odd

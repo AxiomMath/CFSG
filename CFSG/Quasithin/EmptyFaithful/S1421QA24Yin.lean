@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA24Bender
 public import CFSG.Quasithin.EmptyFaithful.S1421QA24Borel
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -124,7 +125,7 @@ theorem false_of_y_le (hSL2 : A312SL2Fact) (h36 : A36ForSQTK)
     have hmem : y₁ ∈ pCoreOf 2 (yOfL22 T M) := by
       rw [c.st.facts.y_oTwo]
       exact ⟨hy, hy₁C⟩
-    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 (yOfL22 T M)) hmem
+    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 (yOfL22 T M)) hmem
     have h3 : 3 ∣ 2 ^ j := by rw [← hy₁3]; exact orderOf_dvd_of_pow_eq_one hj
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega

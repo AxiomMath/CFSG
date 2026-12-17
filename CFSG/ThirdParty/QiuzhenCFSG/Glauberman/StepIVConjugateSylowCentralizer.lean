@@ -151,7 +151,7 @@ public theorem exists_conjugate_with_sylow_centralizer
           rw [Subgroup.map_inf (H := (NSV : Subgroup ↥NV)) (K := C')
             (f := NV.subtype) NV.subtype_injective]
     _ = (S : Subgroup G) ⊓ NV ⊓ C := by
-          rw [hNSV_map, map_subgroupOf_eq_of_le' hC_le_NV]
+          rw [hNSV_map, map_subgroupOf_eq hC_le_NV]
     _ = C ⊓ (S : Subgroup G) := by
           rw [inf_assoc, inf_eq_right.2 hC_le_NV, inf_comm]
 

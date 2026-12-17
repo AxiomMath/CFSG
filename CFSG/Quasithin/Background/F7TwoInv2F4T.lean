@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.SP.GlueDefs
 public import CFSG.Quasithin.Background.F7TwoDefs
 public import CFSG.Quasithin.Background.F7TwoInvExcBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -88,7 +90,7 @@ theorem octX_five_le_tKernel (hK : Nat.card K = 2 ^ (2 * m + 1)) : X[5] ≤ tKer
 
 theorem map_conj_nL_octX_six :
     (X[6]).map (MulAut.conj ((wT) * weylOne K * (wT)⁻¹)).toMonoidHom = X[-2] := by
-  simp only [mul_inv_rev, conjSub_mul]
+  simp only [mul_inv_rev, LieType.Chevalley.map_conj_mul]
   rw [map_conj_weylTwo_inv (k := 6) (by decide), show octSig₁ 6 = 4 by decide,
     map_conj_weylOne_inv (k := 4) (by decide), show octSig₂ 4 = 4 by decide,
     map_conj_weylTwo_inv (k := 4) (by decide), show octSig₁ 4 = 6 by decide,
@@ -99,7 +101,7 @@ theorem map_conj_nL_octX_six :
 
 theorem map_conj_nL_octX_five :
     (X[5]).map (MulAut.conj ((wT) * weylOne K * (wT)⁻¹)).toMonoidHom = X[-3] := by
-  simp only [mul_inv_rev, conjSub_mul]
+  simp only [mul_inv_rev, LieType.Chevalley.map_conj_mul]
   rw [map_conj_weylTwo_inv (k := 5) (by decide), show octSig₁ 5 = 5 by decide,
     map_conj_weylOne_inv (k := 5) (by decide), show octSig₂ 5 = 3 by decide,
     map_conj_weylTwo_inv (k := 3) (by decide), show octSig₁ 3 = 7 by decide,
@@ -116,14 +118,14 @@ theorem map_conj_weylTwo_rankOneGroupOne (hK : Nat.card K = 2 ^ (2 * m + 1)) :
 
 theorem map_conj_nJ_octX_neg_three :
     (X[-3]).map (MulAut.conj (weylTwo K * weylOne K * (weylTwo K)⁻¹)).toMonoidHom = X[1] := by
-  simp only [conjSub_mul]
+  simp only [LieType.Chevalley.map_conj_mul]
   rw [map_conj_weylTwo_inv (k := -3) (by decide), show octSig₁ (-3) = -7 by decide,
     map_conj_weylOne (k := -7) (by decide), show octSig₂ (-7) = -1 by decide,
     map_conj_weylTwo (k := -1) (by decide), show octSig₁ (-1) = 1 by decide]
 
 theorem map_conj_nJ_octX_three :
     (X[3]).map (MulAut.conj (weylTwo K * weylOne K * (weylTwo K)⁻¹)).toMonoidHom = X[-1] := by
-  simp only [conjSub_mul]
+  simp only [LieType.Chevalley.map_conj_mul]
   rw [map_conj_weylTwo_inv (k := 3) (by decide), show octSig₁ 3 = 7 by decide,
     map_conj_weylOne (k := 7) (by decide), show octSig₂ 7 = 1 by decide,
     map_conj_weylTwo (k := 1) (by decide), show octSig₁ 1 = -1 by decide]
@@ -149,7 +151,7 @@ theorem invGen_tOne (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     intro h
     rw [h] at ht
     exact tOne_ne_one hK (by rw [← ht]; group)
-  have hRΓ : rankOneGroupOne K m ≤ Γ := rankOneGroupOne_le_reeGamma hK
+  have hRΓ : rankOneGroupOne K m ≤ Γ := RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK
   have hR := rankOneGroupOne_le_closure_invXi hm hK hAR hA2 hA1
   have h1 : (rankOneGroupOne K m).map (MulAut.conj wT).toMonoidHom ≤
       Subgroup.closure (invXi Γ (sylowL m K 1)) := by

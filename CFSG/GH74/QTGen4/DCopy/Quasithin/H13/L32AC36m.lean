@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC36j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -135,7 +136,7 @@ theorem psiK_injective_hat_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
     rw [e, hΨk₀]
     exact hΨx
   rw [← MonoidHom.ker_eq_bot_iff]
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hHat.1
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hHat.1
       (psiKU hF hV₁I).ker with hN | hN
   · have hdvd : Nat.card (psiKU hF hV₁I).ker ∣ 3 := hHat.2.1 ▸ Subgroup.card_dvd_of_le hN
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3

@@ -1,10 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PerfectAut
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,7 +17,7 @@ theorem centerDescend_injective {X : Type*} [Group X] (hp : Group.IsPerfect X) :
     Function.Injective (centerDescend X) := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
-  refine Proving.eq_one_of_isPerfect_of_mul_inv_mem_center hp σ fun k => ?_
+  refine eq_one_of_mod_center hp σ fun k => ?_
   have h := congrArg (fun τ : MulAut (X ⧸ center X) => τ (k : X ⧸ center X)) hσ
   simp only [centerDescend_mk, MulAut.one_apply] at h
   rw [QuotientGroup.eq] at h

@@ -110,3 +110,20 @@ theorem omega₁_eq_sInf (P : Type*) [Group P] (p : ℕ) :
   · exact sInf_le Subgroup.subset_closure
 
 end CFSG.Foundations.SteinbergCA
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus
+
+public theorem isQuasisimple_alternatingGroup_six :
+    CFSG.IsQuasisimple ↥(alternatingGroup (Fin 6)) := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
+    alternatingGroup.isSimpleGroup (by simp)
+  have hcen : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
+    alternatingGroup.center_eq_bot (by simp)
+  refine (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mpr ⟨?_, ?_⟩
+  · exact commutator_alternatingGroup_eq_top (by simp)
+  · exact ((QuotientGroup.quotientMulEquivOfEq hcen).trans
+      (QuotientGroup.quotientBot (G := alternatingGroup (Fin 6)))).isSimpleGroup
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus

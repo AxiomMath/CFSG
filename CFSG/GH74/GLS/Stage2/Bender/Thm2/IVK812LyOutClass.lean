@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812LyThreeCycle
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812Cover
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LyOutPerm
 public import CFSG.Sporadic.Recognition.LyonsLocalBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,7 +28,7 @@ theorem isConj_x₁_of_normalizes_sylow
   obtain ⟨g, hg⟩ := isConj_iff.1 (D.one_class τ t hτ2 D.order_t)
   set A' : Subgroup Y := A.map (MulAut.conj g).toMonoidHom with hA'def
   set x' : Y := g * x * g⁻¹ with hx'def
-  have hA'card : Nat.card ↥A' = 2 ^ 8 := by rw [hA'def, card_map_conj, hA]
+  have hA'card : Nat.card ↥A' = 2 ^ 8 := by rw [hA'def, LocalAnalysis.GLTheoremA.H1017.card_map_conj, hA]
   have hA'n : A' ≤ normalizer (zpowers x' : Set Y) := map_conj_le_normalizer_zpowers g hAn
   have hτcen : A ≤ centralizer ({τ} : Set Y) := fun a ha => by
     rw [mem_centralizer_singleton_iff]; exact hτc a ha

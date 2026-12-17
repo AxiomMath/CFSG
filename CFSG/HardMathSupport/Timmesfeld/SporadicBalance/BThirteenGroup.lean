@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.B68Defs
 public import CFSG.GroupTheory.FixedPointCount
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +49,7 @@ theorem isConj_of_orderOf_thirteen {S : Type*} [Group S] [Finite S]
     (hS : ¬ 13 ^ 2 ∣ Nat.card S) {t n : S} (ht : orderOf t = 13) (hn : n * t * n⁻¹ = t ^ 6)
     {h : S} (hh : orderOf h = 13) : IsConj t h := by
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨P, hP⟩ := CFSG.Monster.Existence.StdOdd.Cert.exists_sylow_eq_of_card_eq_prime hS
+  obtain ⟨P, hP⟩ := exists_sylow_eq hS
     (zpowers t) (by rw [Nat.card_zpowers, ht])
   have hhp : IsPGroup 13 (zpowers h) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hh, pow_one])
@@ -116,7 +120,7 @@ theorem card_fix_le_four {Γ X : Type*} [Group Γ] [Finite Γ] [MulAction Γ X]
     refine isConj_of_orderOf_thirteen hS ht' hn' ?_
     have h13 : orderOf h.1 = 13 := by
       obtain ⟨c, hc⟩ := isConj_iff.1 h.2.2
-      rw [← hc, orderOf_conj_eq, ht]
+      rw [← hc, ComponentClassification.RankTwoClassical.orderOf_conj', ht]
     rw [Subgroup.orderOf_mk]
     exact h13
   have hinj : Nat.card {h : Γ // h ∈ S ∧ IsConj t h} ≤ Nat.card {h : S // IsConj t' h} := by
@@ -319,31 +323,6 @@ section Cosets
 
 variable {G : Type} [Group G] [Finite G] {N : Fin 4 → ℕ}
 
-theorem conj_eq_inv_of_trivial_inf {K : Subgroup G} {y : G}
-    (hyK : ∀ k ∈ K, y * k * y⁻¹ ∈ K) (hy2 : y * y = 1)
-    (hfix : ∀ k ∈ K, k * y = y * k → k = 1) {k : G} (hk : k ∈ K) : y * k * y⁻¹ = k⁻¹ := by
-  let φ : K →* K :=
-    { toFun := fun a => ⟨y * a * y⁻¹, hyK a a.2⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by ext; simp [mul_assoc] }
-  have hφ : MonoidHom.FixedPointFree φ := by
-    intro a ha
-    have h : y * (a : G) * y⁻¹ = a := congrArg Subtype.val ha
-    apply Subtype.ext
-    apply hfix a a.2
-    calc (a : G) * y = y * a * y⁻¹ * y := by rw [h]
-      _ = y * a := by group
-  have hinv : Function.Involutive φ := by
-    intro a
-    apply Subtype.ext
-    change y * (y * (a : G) * y⁻¹) * y⁻¹ = a
-    have hy : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-    rw [hy]
-    calc y * (y * (a : G) * y) * y = (y * y) * a * (y * y) := by group
-      _ = a := by rw [hy2]; group
-  have h := congrFun (MonoidHom.FixedPointFree.coe_eq_inv_of_involutive hφ hinv) ⟨k, hk⟩
-  exact congrArg Subtype.val h
-
 theorem inf_centralizer_eq_bot (hCap : Cap13 (G := G) N) {x t : G} (hx : orderOf x = 13)
     (ht : Inv N 0 t) (htx : t * x = x * t) {K : Subgroup G}
     (hKx : K ≤ centralizer ({x} : Set G)) (hodd : Odd (Nat.card K)) (h13 : ¬ 13 ∣ Nat.card K) :
@@ -412,7 +391,7 @@ theorem coset_mem {x t : G} {K : Subgroup G} (ht : Inv N 0 t) (htx : t * x = x *
   refine ⟨?_, ?_⟩
   · rw [e]
     exact Inv.of_isConj ht (isConj_iff.2 ⟨m⁻¹, by rw [inv_inv]⟩)
-  · exact commute_mul_of_commute htx (mem_centralizer_singleton_iff.1 (hKx hk))
+  · exact mul_comm_mul htx (mem_centralizer_singleton_iff.1 (hKx hk))
 
 theorem card_mul_card_le {ι : Type*} [Fintype ι] {x : G} {t : ι → G} {K : Subgroup G}
     (ht : ∀ i, Inv N 0 (t i)) (htx : ∀ i, t i * x = x * t i)
@@ -527,7 +506,7 @@ theorem eq_bot_of_conj {G : Type} [Group G] [Finite G] (hp2 : ¬ 13 ^ 2 ∣ Nat.
     (hKn : ∀ c ∈ centralizer ({x} : Set G), ∀ k ∈ K, c * k * c⁻¹ ∈ K)
     (hodd : Odd (Nat.card K)) (h13 : ¬ 13 ∣ Nat.card K) : K = ⊥ := by
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨S, hS⟩ := CFSG.Monster.Existence.StdOdd.Cert.exists_sylow_eq_of_card_eq_prime hp2
+  obtain ⟨S, hS⟩ := exists_sylow_eq hp2
     (zpowers x) (by rw [Nat.card_zpowers, hx])
   have hx₀p : IsPGroup 13 (zpowers x₀) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx₀, pow_one])
@@ -535,7 +514,7 @@ theorem eq_bot_of_conj {G : Type} [Group G] [Finite G] (hp2 : ¬ 13 ^ 2 ∣ Nat.
   rw [hS] at hg
   have hyo : orderOf (g⁻¹ * x₀ * g) = orderOf x := by
     rw [CFSG.Monster.Existence.StdOdd.Cert.orderOf_inv_mul_mul, hx₀, hx]
-  have hC := CFSG.Monster.Existence.StdOdd.Cert.centralizer_singleton_eq_of_mem_zpowers hg hyo
+  have hC := centralizer_singleton_eq_of_mem_zpowers hg hyo
   let K' : Subgroup G := K.map (MulAut.conj g).toMonoidHom
   have hmem : ∀ k : G, k ∈ K → g * k * g⁻¹ ∈ K' := fun k hk =>
     Subgroup.mem_map.2 ⟨k, hk, rfl⟩

@@ -5,20 +5,14 @@ public import CFSG.LocalAnalysis.StandardType.GGLieBridgeHolds
 public import CFSG.LocalAnalysis.StandardType.GGFinModelRoots
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeChar
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE7
 
 public section
 
@@ -131,19 +125,6 @@ private theorem a6glue_exists_complement
     refine Subgroup.eq_of_le_of_card_ge hHle ?_
     rw [hDc, hj_eq, hj]
 
-private theorem a6glue_mem_center_of_commutators {A : Type} [Group A]
-    (hperf : commutator A = ⊤) {N : Subgroup A} (hN : N ≤ Subgroup.center A) {x : A}
-    (hx : ∀ z, ⁅x, z⁆ ∈ N) : x ∈ Subgroup.center A := by
-  have : Group.IsPerfect A := ⟨hperf⟩
-  have hstep : x ∈ Subgroup.upperCentralSeriesStep (Subgroup.center A) := fun z => hN (hx z)
-  have h2 : Subgroup.upperCentralSeries A 2 = Subgroup.center A :=
-    Group.IsPerfect.upperCentralSeries_eq_center A (by norm_num)
-  refine h2 ▸ ?_
-  rw [Subgroup.mem_upperCentralSeries_succ_iff]
-  intro z
-  rw [Subgroup.upperCentralSeries_one]
-  exact hstep z
-
 private noncomputable def a6glue_range_quotCenter_equiv {A B : Type} [Group A] [Group B]
     (f : A →* B) (hperf : commutator A = ⊤) (hker : f.ker ≤ Subgroup.center A) :
     f.range ⧸ Subgroup.center f.range ≃* A ⧸ Subgroup.center A := by
@@ -154,7 +135,7 @@ private noncomputable def a6glue_range_quotCenter_equiv {A B : Type} [Group A] [
     rw [MonoidHom.mem_ker]
     constructor
     · intro ha
-      refine a6glue_mem_center_of_commutators hperf hker (fun z => ?_)
+      refine rckExc_mem_center_of_commutators hperf hker (fun z => ?_)
       have hza : f.rangeRestrict a ∈ Subgroup.center f.range :=
         (QuotientGroup.eq_one_iff _).mp ha
       have hcomm : f.rangeRestrict z * f.rangeRestrict a =

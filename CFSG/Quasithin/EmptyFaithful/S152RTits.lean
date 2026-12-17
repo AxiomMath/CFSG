@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152RDef
 public import CFSG.LieType.BorelTits.Tits
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem noE9CentralizedByInvolution_of_reeTitsModel_tits
     have hc : Nat.card (Subgroup.zpowers l) = 2 := by rw [Nat.card_zpowers, hord]
     exact IsPGroup.of_card (n := 1) (by rw [hc]; norm_num)
   obtain ⟨S, P, hPtop, hN, -, -, hSP⟩ := hBT _ hUbot hUp
-  have hEP : E ≤ P := fun x hx => hN (centralizer_singleton_le_normalizer_zpowers l (hEl hx))
+  have hEP : E ≤ P := fun x hx => hN (ggCentralizer_le_normalizer_zpowers l (hEl hx))
   have hSsyl : IsSylowTwoOf (S : Subgroup X) ⊤ := by
     refine ⟨le_top, S.isPGroup, ?_⟩
     rw [show ((S : Subgroup X).subgroupOf ⊤).index = (S : Subgroup X).index from

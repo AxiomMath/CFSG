@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Misc
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 private theorem center_ne_bot_of_mem_center [Finite G] {I : Subgroup G} {u : G}
     (hu : orderOf u = 2) (huI : u ∈ I) (hc : ∀ a ∈ I, a * u = u * a) :
@@ -45,20 +40,9 @@ private theorem center_ne_bot_of_mem_center [Finite G] {I : Subgroup G} {u : G}
     have hdvd : 2 ∣ Nat.card (oddCore ↥I) := by
       rw [← horder]
       exact (oddCore ↥I).orderOf_dvd_natCard hmem
-    exact (odd_card_oddCore' ↥I).not_two_dvd_nat hdvd
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥I).not_two_dvd_nat hdvd
   rw [hbot] at hqcenter
   exact hqne (Subgroup.mem_bot.mp hqcenter)
-
-private theorem isSimpleGroup_of_statedClassicalModel {Q : Type} [Group Q]
-    {t : CFSG.Open.StatedLieTag} {n p f : ℕ}
-    (h : CFSG.Open.StatedClassicalModel Q t n p f) : IsSimpleGroup Q :=
-  (CFSG.LieType.Simplicity.fam_classical_converse Q ⟨t, n, p, f, h⟩).2.2
-
-private theorem not_prime_of_two_dvd {n : ℕ} (h2 : 2 ∣ n) (hne : n ≠ 2) : ¬ n.Prime := by
-  intro hp
-  rcases hp.eq_two_or_odd' with h | ho
-  · exact hne h
-  · exact ho.not_two_dvd_nat h2
 
 private theorem not_prime_card_of_smallF3OmegaQuotient {Q : Type} [Group Q]
     (h : SmallF3OmegaQuotient Q) : ¬ (Nat.card Q).Prime := by
@@ -131,12 +115,12 @@ private theorem not_prime_card_of_smallF3StarQuotient {Q : Type} [Group Q]
 private theorem isSimpleGroup_of_smallF3OmegaQuotient {Q : Type} [Group Q]
     (h : SmallF3OmegaQuotient Q) : IsSimpleGroup Q := by
   rcases h with h | h | h | h | h | h <;>
-    exact isSimpleGroup_of_statedClassicalModel (h.statedClassicalModel_of_ne_zero (by norm_num))
+    exact ffOutFFRankAutMain_isSimple (h.statedClassicalModel_of_ne_zero (by norm_num))
 
 private theorem isSimpleGroup_of_smallF3StarQuotient {Q : Type} [Group Q]
     (h : SmallF3StarQuotient Q) : IsSimpleGroup Q := by
   rcases h with h | h | h | h <;>
-    exact isSimpleGroup_of_statedClassicalModel (h.statedClassicalModel_of_ne_zero (by norm_num))
+    exact ffOutFFRankAutMain_isSimple (h.statedClassicalModel_of_ne_zero (by norm_num))
 
 private theorem false_of_center_ne_bot_of_simple [Finite G] {I : Subgroup G} {u : G}
     (hu : orderOf u = 2) (huI : u ∈ I) (hc : ∀ a ∈ I, a * u = u * a)
@@ -199,7 +183,7 @@ theorem eq_of_le_of_isTwoU43 [Finite G] {K I : Subgroup G} (hKI : K ≤ I)
   have hψinj : Function.Injective ψ := Subgroup.inclusion_injective hKI
   have hKodd : Odd (Nat.card φ.ker) := by
     rw [hker]
-    exact (odd_card_oddCore' ↥I).of_dvd_nat
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥I).of_dvd_nat
       (Subgroup.card_comap_dvd_of_injective (oddCore ↥I) ψ hψinj)
   have hKle : φ.ker ≤ oddCore ↥K := by
     show φ.ker ≤ sSup {N : Subgroup ↥K | N.Normal ∧ Odd (Nat.card N)}
@@ -243,7 +227,7 @@ theorem eq_of_le_of_isTwoU43 [Finite G] {K I : Subgroup G} (hKI : K ≤ I)
     omega
   have hOI_le_center : oddCore ↥I ≤ Subgroup.center ↥I := by
     have hIopen : CFSG.Open.IsQuasisimple ↥I := ⟨hI.1.commutator_eq_top, hI.2.1⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       hIopen (oddCore ↥I) with h | h
     · exact h
     · exact absurd h hOI_ne_top

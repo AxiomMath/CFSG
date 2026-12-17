@@ -33,7 +33,7 @@ theorem Z0_normalizes_of_ZV (h73a : Stroth73aStatement) (hZV : Sec7ZVStatement) 
   have hconj := Ut_conj_of_normalizes (hc.conj_Q_eq hg) (hc.conj_Z_eq hg) u
   have hgV : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
     ((congrArg (conjSubgroup g) hZu).symm.trans hconj.symm).trans hZu'
-  exact h73a G M Q Z B hc n t hs hno Z0 hZ0 g hg (conjSubgroup_eq_self_iff.mp hgV)
+  exact h73a G M Q Z B hc n t hs hno Z0 hZ0 g hg (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgV)
 
 theorem stroth73c_first_aux (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t)
     (h73a : Stroth73aStatement) (hno : ¬ Conc71abcd hc n t) (hCV : Sec7CVStatement)

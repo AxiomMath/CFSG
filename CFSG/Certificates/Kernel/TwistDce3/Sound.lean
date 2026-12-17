@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.TwistDce3.Defs
 public import CFSG.Certificates.Kernel.TwistDce2.Sound
 import CFSG.Certificates.Kernel.TwistDce3.Fold
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem dce_sound_comm {PB : ℕ} {F RD RW RA WD RJ : ℕ → ℕ} {INVM BS NB N
   · rw [hid c hc]
     exact ⟨by omega, hT c hc⟩
   · rw [hid c hc]
-    exact ⟨by omega, CFSG.Certificates.TwDce2.Walk.inv_comm_of (hT c hc)⟩
+    exact ⟨by omega, comm_inv_of_comm (hT c hc)⟩
 
 end CFSG.Certificates.TwDce3
 

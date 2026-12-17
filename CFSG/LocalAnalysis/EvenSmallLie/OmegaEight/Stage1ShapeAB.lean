@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Fusion
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Sylow
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -70,24 +73,24 @@ theorem shapeAB (hUL : U ≤ L) (hUmax : ∀ V : Subgroup G, V ≤ L → IsPGrou
           x * y * x⁻¹ ∈ (Q ⊔ zpowers t : Subgroup G) ∧ x * y * x⁻¹ ∈ L
         rw [← mem_normalizer_iff.1 hxN y, ← mem_normalizer_iff.1 hxL y]
       obtain ⟨l, hl, rfl | rfl⟩ := hA.mem_iff.1 hxC
-      · exact mem_sup_left (hP ▸ ⟨hl, hxQ⟩)
+      · exact Subgroup.mem_sup_left (hP ▸ ⟨hl, hxQ⟩)
       · have hlQ : l ∈ normalizer (Q : Set G) := by
           simpa using mul_mem hxQ (inv_mem htQ)
-        exact mul_mem (mem_sup_left (hP ▸ ⟨hl, hlQ⟩)) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (hP ▸ ⟨hl, hlQ⟩)) (Subgroup.mem_sup_right (mem_zpowers t))
     · refine sup_le (fun x hx => ?_) (zpowers_le.2 ⟨mem_centralizer_singleton_iff.2 rfl,
-        mem_normalizer_sup htQ (le_normalizer (mem_zpowers t))⟩)
+        mem_normalizer_sup' htQ (le_normalizer (mem_zpowers t))⟩)
       rw [hP] at hx
-      refine ⟨hA.le_centralizer hx.1, mem_normalizer_sup hx.2 (mem_normalizer_zpowers ?_)⟩
+      refine ⟨hA.le_centralizer hx.1, mem_normalizer_sup' hx.2 (normalizer_zpowers_of_commute ?_)⟩
       exact hA.commute_of_mem hx.1
   · apply le_antisymm
     · rintro x ⟨hxC, hxQ⟩
       obtain ⟨l, hl, h | h⟩ := hA.mem_iff.1 hxC <;> rw [h] at hxQ ⊢
-      · exact mem_sup_left (hQ l hl fun q hq => (mem_centralizer_iff.1 hxQ q hq).symm)
+      · exact Subgroup.mem_sup_left (hQ l hl fun q hq => (mem_centralizer_iff.1 hxQ q hq).symm)
       · have htQ' : t ∈ centralizer (Q : Set G) := hA.t_mem_centralizer hQL
         have hlQ : l ∈ centralizer (Q : Set G) := by
           simpa using Subgroup.mul_mem _ hxQ (Subgroup.inv_mem _ htQ')
-        exact mul_mem (mem_sup_left (hQ l hl fun q hq => (mem_centralizer_iff.1 hlQ q hq).symm))
-          (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (hQ l hl fun q hq => (mem_centralizer_iff.1 hlQ q hq).symm))
+          (Subgroup.mem_sup_right (mem_zpowers t))
     · refine sup_le (fun x hx => ⟨hA.le_centralizer (hQL hx),
         mem_centralizer_iff.2 fun y hy => hQab y hy x hx⟩) (zpowers_le.2 ⟨
         mem_centralizer_singleton_iff.2 rfl, hA.t_mem_centralizer hQL⟩)

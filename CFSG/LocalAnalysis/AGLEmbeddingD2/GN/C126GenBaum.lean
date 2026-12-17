@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenBlocks
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem autI_baum_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   classical
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := fun w => IntMod.sq_eq_one w
   have hT := h.isSylow
-  refine le_antisymm (fun x hx => ?_) (autI_mono hV (thompsonJ_le_baum T))
+  refine le_antisymm (fun x hx => ?_) (autI_mono hV (C5.thompsonJ_le_baum' T))
   have hxH : x ∈ autI hV H := autI_mono hV (inf_le_left.trans hT.1) hx
   have hex : ∀ L, ∃ t : MulAut (IntMod V hV), L ∈ I →
       t ∈ L ∧ t ∈ autI hV (thompsonJ T) ∧ orderOf t = 2 := by
@@ -236,7 +237,7 @@ theorem exists_twoResidual_le_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T
     have hk' : k ∈ ((I₀ ⊔ pCoreOf 2 H : Subgroup G) : Set G) := hKIQ hk
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hI₀N] at hk'
     obtain ⟨i, hi, q, hq, rfl⟩ := hk'
-    have hqT : q ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT hq
+    have hqT : q ∈ T := Quasithin.pCoreOf_le_of_isSylowTwoOf hT hq
     have hJTN : T ≤ Subgroup.normalizer (thompsonJ T : Set G) :=
       Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T)
     have hz' : (q * t) * z * (q * t)⁻¹ ∈ thompsonJ T :=
@@ -250,7 +251,7 @@ theorem exists_twoResidual_le_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       h.le_pCoreOf_of_isPGroup_of_le_kerIn (hT.2.1.to_le (thompsonJ_le_self T))
         ((le_conjClosure _ _).trans hle)
-    exact h1.trans (MinParabolic.pCoreOf_le_centralizer hred)
+    exact h1.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
   have hclH : conjClosure (thompsonJ T) H ≤ H :=
     conjClosure_le fun y hy z hz => H.mul_mem (H.mul_mem hy (hJTH hz)) (H.inv_mem hy)
   have hKcl := (h.le_kerIn_or_twoResidual_le hclH (le_normalizer_conjClosure _ _)).resolve_left

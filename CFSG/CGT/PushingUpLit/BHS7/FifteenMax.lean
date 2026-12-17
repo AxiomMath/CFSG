@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.BHS.ThreeSixC
 public import CFSG.CGT.PushingUpLit.BHS5.JSplit
 public import CFSG.CGT.PushingUpLit.BHS7.Pending
 public import CFSG.CGT.PushingUpLit.BHS7.VFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,8 +29,8 @@ theorem wt_le_card_vSub (hG : CharTwo G) (hT : IsSylowTwoOf T G) (h13 : Seven13 
   have hGN : G ≤ Subgroup.normalizer ((vSub G T : Subgroup Γ) : Set Γ) := le_normalizer_vSub G T
   have hTN : T ≤ Subgroup.normalizer ((vSub G T : Subgroup Γ) : Set Γ) := hT.1.trans hGN
   have hsyl : IsSylowTwoOf (autOn T (vSub G T)) (autOn G (vSub G T)) :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hT hGN
-  have hX2 : IsPGroup 2 ↥X := isPGroup_of_isElemAbelian2 hX
+    AutOn.isSylowTwoOf_autOn hT hGN
+  have hX2 : IsPGroup 2 ↥X := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hX
   obtain ⟨S, hS, hXS⟩ := B6.exists_isSylowTwoOf_ge hX2 hXG
   obtain ⟨g, hg, hgS⟩ := B6.isSylowTwoOf_exists_conj hsyl hS
   set X' : Subgroup (MulAut ↥(vSub G T)) := A1b.conjSub g⁻¹ X with hX'
@@ -45,7 +47,7 @@ theorem wt_le_card_vSub (hG : CharTwo G) (hT : IsSylowTwoOf T G) (h13 : Seven13 
   have hwtX : wt X' = wt X := by
     unfold wt
     rw [hX', show A1b.conjSub g⁻¹ X = X.map (MulAut.conj g⁻¹).toMonoidHom from rfl,
-      Glauberman.card_map_conj, Glauberman.fixV_map_conj, Subgroup.card_map_of_injective
+      LocalAnalysis.GLTheoremA.H1017.card_map_conj, Glauberman.fixV_map_conj, Subgroup.card_map_of_injective
         (g⁻¹).injective]
   have hX'el : IsElemAbelian2 X' := isElemAbelian2_conjSub hX g⁻¹
   obtain ⟨Y, hY, hYmax⟩ := Set.exists_max_image {Z : Subgroup (MulAut ↥(vSub G T)) | Z ≤ X'}

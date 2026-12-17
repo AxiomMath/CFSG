@@ -3,6 +3,14 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Input1433Reduction
 public import CFSG.Models.PGLSimple
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -82,9 +90,6 @@ theorem L3Order.size {p s n : ℕ} (h : L3Order p s n) : (s = 3 ∧ n = 20160) �
       rw [← hn] at this
       norm_num at this
       omega
-
-theorem not_dvd_pow_of_ne {q p k : ℕ} (hq : q.Prime) (hp : p.Prime) (hqp : q ≠ p) :
-    ¬ q ∣ p ^ k := fun h => hqp ((Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow h))
 
 theorem dvd_three_factors {q v a b c : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q)
     (hd : q ^ v ∣ a * a * b * c) (hab : Nat.gcd a b ∣ 2) (hac : Nat.gcd a c ∣ 3)
@@ -360,18 +365,11 @@ theorem qpow_minus {q s n v : ℕ} (hq : q.Prime) (hqr : ¬ q ∣ s + 1) (hs : 4
 theorem qpow_bound {p s n q v : ℕ} (hq : q.Prime) (hp : p.Prime) (hqp : q ≠ p)
     (hL : L3Order p s n) (hdiv : q ^ v ∣ n) : q ^ (3 * v) ≤ n := by
   obtain ⟨⟨k, -, hk⟩, h⟩ := hL
-  have hqr : ¬ q ∣ s + 1 := by rw [hk]; exact not_dvd_pow_of_ne hq hp hqp
+  have hqr : ¬ q ∣ s + 1 := by rw [hk]; exact pn_pow hq hp hqp
   rcases h with h | h
   · exact qpow_plus hq hqr h.2.1 h.1 h.2.2 hdiv
   · exact qpow_minus hq hqr h.2.1 h.1 h.2.2 hdiv
 
-
-theorem sub_one_le_pow' (Q a : ℕ) : Q ^ a - 1 ≤ Q ^ a := Nat.sub_le _ _
-
-theorem add_one_le_pow' {Q : ℕ} (hQ : 2 ≤ Q) (a : ℕ) : Q ^ a + 1 ≤ Q ^ (a + 1) := by
-  rw [pow_succ]
-  have : 1 ≤ Q ^ a := Nat.one_le_pow _ _ (by omega)
-  nlinarith
 
 theorem mul_le_pow_add' {X Y Q a b : ℕ} (hX : X ≤ Q ^ a) (hY : Y ≤ Q ^ b) :
     X * Y ≤ Q ^ (a + b) := by
@@ -399,16 +397,6 @@ theorem sum_Icc_two_succ (n : ℕ) : 2 * ∑ i ∈ Icc 2 (n + 1), (i + 1) = n * 
     rw [Finset.sum_Icc_succ_top (by omega : 2 ≤ m + 1 + 1)]
     nlinarith [ih]
 
-theorem sum_Icc_one (n : ℕ) : ∑ i ∈ Icc 1 n, 2 * i = n * (n + 1) := by
-  induction n with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
-    nlinarith [ih]
-
-theorem two_mul_tri (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
-  Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-
 theorem prod_le_pow_sum {Q : ℕ} {s : Finset ℕ} {f g : ℕ → ℕ} (h : ∀ i ∈ s, f i ≤ Q ^ g i) :
     ∏ i ∈ s, f i ≤ Q ^ (∑ i ∈ s, g i) := by
   rw [← Finset.prod_pow_eq_pow_sum]
@@ -420,13 +408,6 @@ theorem dvd_sq_sub_one {Q : ℕ} (hQ : 1 ≤ Q) : Q - 1 ∣ Q ^ 2 - 1 := by
     rw [show (t + 1) ^ 2 = t * (t + 2) + 1 by ring]; simp
   rw [Nat.add_sub_cancel, e]
   exact dvd_mul_right t (t + 2)
-
-theorem succ_dvd_sq_sub_one {Q : ℕ} (hQ : 1 ≤ Q) : Q + 1 ∣ Q ^ 2 - 1 := by
-  obtain ⟨t, rfl⟩ : ∃ t, Q = t + 1 := ⟨Q - 1, by omega⟩
-  have e : (t + 1) ^ 2 - 1 = (t + 1 + 1) * t := by
-    rw [show (t + 1) ^ 2 = (t + 1 + 1) * t + 1 by ring]; simp
-  rw [e]
-  exact dvd_mul_right _ _
 
 theorem sq_sub_one_dvd_prod (n Q : ℕ) (hn : 1 ≤ n) :
     Q ^ 2 - 1 ∣ ∏ i ∈ Icc 2 (n + 1), (Q ^ i - 1) :=
@@ -448,7 +429,7 @@ theorem shape_A (n Q : ℕ) (hn : 1 ≤ n) (hQ : 2 ≤ Q) :
     · have hS := sum_Icc_two n
       have hN := two_mul_tri n
       have hY : ∏ i ∈ Icc 2 (n + 1), (Q ^ i - 1) ≤ Q ^ (∑ i ∈ Icc 2 (n + 1), i) :=
-        prod_le_pow_sum (fun i _ => sub_one_le_pow' Q i)
+        prod_le_pow_sum (fun i _ => sub_one_le_pow Q i)
       have hlt : ∑ i ∈ Icc 2 (n + 1), i < 2 * (n * (n + 1) / 2) := by
         nlinarith
       exact lt_of_le_of_lt hY (Nat.pow_lt_pow_right (by omega) hlt)
@@ -475,7 +456,7 @@ theorem shape_twistedA (n Q : ℕ) (hn : 2 ≤ n) (hQ : 2 ≤ Q) :
       rw [h2]
       show (Q ^ 2 - 1) * (Q ^ 3 + 1) < Q ^ 6
       have h3 : Q ^ 3 + 1 ≤ Q ^ 4 := by
-        have := add_one_le_pow' hQ 3
+        have := pow_add_one_le hQ 3
         simpa using this
       have h4 : Q ^ 2 - 1 < Q ^ 2 := Nat.sub_lt (by positivity) one_pos
       calc (Q ^ 2 - 1) * (Q ^ 3 + 1) ≤ (Q ^ 2 - 1) * Q ^ 4 := Nat.mul_le_mul_left _ h3
@@ -489,8 +470,8 @@ theorem shape_twistedA (n Q : ℕ) (hn : 2 ≤ n) (hQ : 2 ≤ Q) :
           apply prod_le_pow_sum
           intro i _
           split_ifs
-          · exact sub_one_le_pow' Q i
-          · exact add_one_le_pow' hQ i
+          · exact sub_one_le_pow Q i
+          · exact pow_add_one_le hQ i
         have hsum : ∑ i ∈ Icc 2 (3 + 1), (if Even i then i else i + 1) = 10 := by decide
         rw [hsum] at hY
         exact lt_of_le_of_lt hY (Nat.pow_lt_pow_right (by omega) (by norm_num))
@@ -501,8 +482,8 @@ theorem shape_twistedA (n Q : ℕ) (hn : 2 ≤ n) (hQ : 2 ≤ Q) :
           apply prod_le_pow_sum
           intro i _
           split_ifs
-          · exact (sub_one_le_pow' Q i).trans (Nat.pow_le_pow_right (by omega) (by omega))
-          · exact add_one_le_pow' hQ i
+          · exact (sub_one_le_pow Q i).trans (Nat.pow_le_pow_right (by omega) (by omega))
+          · exact pow_add_one_le hQ i
         have hlt : ∑ i ∈ Icc 2 (n + 1), (i + 1) < 2 * (n * (n + 1) / 2) := by
           nlinarith
         exact lt_of_le_of_lt hY (Nat.pow_lt_pow_right (by omega) hlt)
@@ -516,8 +497,8 @@ theorem shape_BC (n Q : ℕ) (hn : 2 ≤ n) (hQ : 2 ≤ Q) :
     simp only [mul_one] at h1
     exact (Nat.gcd_dvd_right _ _).trans ((dvd_sq_sub_one (by omega)).trans h1)
   · have hY : ∏ i ∈ Icc 1 n, (Q ^ (2 * i) - 1) ≤ Q ^ (∑ i ∈ Icc 1 n, 2 * i) :=
-      prod_le_pow_sum (fun i _ => sub_one_le_pow' Q (2 * i))
-    rw [sum_Icc_one] at hY
+      prod_le_pow_sum (fun i _ => sub_one_le_pow Q (2 * i))
+    rw [cof_sum_two_mul] at hY
     exact lt_of_le_of_lt hY (Nat.pow_lt_pow_right (by omega) (by nlinarith))
 
 theorem shape_D (m Q : ℕ) (hm : 3 ≤ m) (hQ : 2 ≤ Q) :
@@ -528,10 +509,10 @@ theorem shape_D (m Q : ℕ) (hm : 3 ≤ m) (hQ : 2 ≤ Q) :
   · simp only [orderD, Nat.add_sub_cancel, mul_assoc]
   · exact Dvd.dvd.mul_right (Nat.gcd_dvd_right _ _) _
   · have hP : ∏ i ∈ Icc 1 m, (Q ^ (2 * i) - 1) ≤ Q ^ (∑ i ∈ Icc 1 m, 2 * i) :=
-      prod_le_pow_sum (fun i _ => sub_one_le_pow' Q (2 * i))
-    rw [sum_Icc_one] at hP
+      prod_le_pow_sum (fun i _ => sub_one_le_pow Q (2 * i))
+    rw [cof_sum_two_mul] at hP
     have hY : (Q ^ (m + 1) - 1) * ∏ i ∈ Icc 1 m, (Q ^ (2 * i) - 1) ≤ Q ^ (m + 1) * Q ^ (m * (m + 1)) :=
-      Nat.mul_le_mul (sub_one_le_pow' Q (m + 1)) hP
+      Nat.mul_le_mul (sub_one_le_pow Q (m + 1)) hP
     rw [← pow_add] at hY
     exact lt_of_le_of_lt hY (Nat.pow_lt_pow_right (by omega) (by nlinarith))
 
@@ -543,11 +524,11 @@ theorem shape_twistedD (m Q : ℕ) (hm : 3 ≤ m) (hQ : 2 ≤ Q) :
   · simp only [orderTwistedD, Nat.add_sub_cancel, mul_assoc]
   · exact Dvd.dvd.mul_right (Nat.gcd_dvd_right _ _) _
   · have hP : ∏ i ∈ Icc 1 m, (Q ^ (2 * i) - 1) ≤ Q ^ (∑ i ∈ Icc 1 m, 2 * i) :=
-      prod_le_pow_sum (fun i _ => sub_one_le_pow' Q (2 * i))
-    rw [sum_Icc_one] at hP
+      prod_le_pow_sum (fun i _ => sub_one_le_pow Q (2 * i))
+    rw [cof_sum_two_mul] at hP
     have hY : (Q ^ (m + 1) + 1) * ∏ i ∈ Icc 1 m, (Q ^ (2 * i) - 1)
         ≤ Q ^ (m + 1 + 1) * Q ^ (m * (m + 1)) :=
-      Nat.mul_le_mul (add_one_le_pow' hQ (m + 1)) hP
+      Nat.mul_le_mul (pow_add_one_le hQ (m + 1)) hP
     rw [← pow_add] at hY
     exact lt_of_le_of_lt hY (Nat.pow_lt_pow_right (by omega) (by nlinarith))
 
@@ -558,8 +539,8 @@ theorem shape_E6 (Q : ℕ) (hQ : 2 ≤ Q) :
   · simp only [orderE6, mul_assoc]
   · exact dvd_mul_of_dvd_right ((Nat.gcd_dvd_right _ _).trans (dvd_sq_sub_one (by omega))) _
   · have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add'
-      (sub_one_le_pow' Q 12) (sub_one_le_pow' Q 9)) (sub_one_le_pow' Q 8))
-      (sub_one_le_pow' Q 6)) (sub_one_le_pow' Q 5)) (sub_one_le_pow' Q 2)
+      (sub_one_le_pow Q 12) (sub_one_le_pow Q 9)) (sub_one_le_pow Q 8))
+      (sub_one_le_pow Q 6)) (sub_one_le_pow Q 5)) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_twistedE6 (Q : ℕ) (hQ : 2 ≤ Q) :
@@ -569,8 +550,8 @@ theorem shape_twistedE6 (Q : ℕ) (hQ : 2 ≤ Q) :
   · simp only [orderTwistedE6, mul_assoc]
   · exact dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _ |>.trans (succ_dvd_sq_sub_one (by omega))) _
   · have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add'
-      (sub_one_le_pow' Q 12) (add_one_le_pow' hQ 9)) (sub_one_le_pow' Q 8))
-      (sub_one_le_pow' Q 6)) (add_one_le_pow' hQ 5)) (sub_one_le_pow' Q 2)
+      (sub_one_le_pow Q 12) (pow_add_one_le hQ 9)) (sub_one_le_pow Q 8))
+      (sub_one_le_pow Q 6)) (pow_add_one_le hQ 5)) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_E7 (Q : ℕ) (hQ : 2 ≤ Q) :
@@ -580,8 +561,8 @@ theorem shape_E7 (Q : ℕ) (hQ : 2 ≤ Q) :
   · simp only [orderE7, mul_assoc]
   · exact dvd_mul_of_dvd_right ((Nat.gcd_dvd_right _ _).trans (dvd_sq_sub_one (by omega))) _
   · have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add'
-      (mul_le_pow_add' (sub_one_le_pow' Q 18) (sub_one_le_pow' Q 14)) (sub_one_le_pow' Q 12))
-      (sub_one_le_pow' Q 10)) (sub_one_le_pow' Q 8)) (sub_one_le_pow' Q 6)) (sub_one_le_pow' Q 2)
+      (mul_le_pow_add' (sub_one_le_pow Q 18) (sub_one_le_pow Q 14)) (sub_one_le_pow Q 12))
+      (sub_one_le_pow Q 10)) (sub_one_le_pow Q 8)) (sub_one_le_pow Q 6)) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_E8 (Q : ℕ) (hQ : 2 ≤ Q) :
@@ -590,24 +571,24 @@ theorem shape_E8 (Q : ℕ) (hQ : 2 ≤ Q) :
     (Q ^ 12 - 1) * (Q ^ 8 - 1) * (Q ^ 2 - 1), 1, by norm_num, ?_, one_dvd _, ?_⟩
   · simp only [orderE8, mul_assoc, Nat.div_one]
   · have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add'
-      (mul_le_pow_add' (mul_le_pow_add' (sub_one_le_pow' Q 30) (sub_one_le_pow' Q 24))
-      (sub_one_le_pow' Q 20)) (sub_one_le_pow' Q 18)) (sub_one_le_pow' Q 14))
-      (sub_one_le_pow' Q 12)) (sub_one_le_pow' Q 8)) (sub_one_le_pow' Q 2)
+      (mul_le_pow_add' (mul_le_pow_add' (sub_one_le_pow Q 30) (sub_one_le_pow Q 24))
+      (sub_one_le_pow Q 20)) (sub_one_le_pow Q 18)) (sub_one_le_pow Q 14))
+      (sub_one_le_pow Q 12)) (sub_one_le_pow Q 8)) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_F4 (Q : ℕ) (hQ : 2 ≤ Q) :
     ∃ N Y c : ℕ, 1 ≤ N ∧ orderF4 Q = Q ^ N * Y / c ∧ c ∣ Y ∧ Y < Q ^ (2 * N) := by
   refine ⟨24, (Q ^ 12 - 1) * (Q ^ 8 - 1) * (Q ^ 6 - 1) * (Q ^ 2 - 1), 1, by norm_num, ?_, one_dvd _, ?_⟩
   · simp only [orderF4, mul_assoc, Nat.div_one]
-  · have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (sub_one_le_pow' Q 12)
-      (sub_one_le_pow' Q 8)) (sub_one_le_pow' Q 6)) (sub_one_le_pow' Q 2)
+  · have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' (sub_one_le_pow Q 12)
+      (sub_one_le_pow Q 8)) (sub_one_le_pow Q 6)) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_G2 (Q : ℕ) (hQ : 2 ≤ Q) :
     ∃ N Y c : ℕ, 1 ≤ N ∧ orderG2 Q = Q ^ N * Y / c ∧ c ∣ Y ∧ Y < Q ^ (2 * N) := by
   refine ⟨6, (Q ^ 6 - 1) * (Q ^ 2 - 1), 1, by norm_num, ?_, one_dvd _, ?_⟩
   · simp only [orderG2, mul_assoc, Nat.div_one]
-  · have h := mul_le_pow_add' (sub_one_le_pow' Q 6) (sub_one_le_pow' Q 2)
+  · have h := mul_le_pow_add' (sub_one_le_pow Q 6) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_trialityD4 (Q : ℕ) (hQ : 2 ≤ Q) :
@@ -619,7 +600,7 @@ theorem shape_trialityD4 (Q : ℕ) (hQ : 2 ≤ Q) :
       have h8 : Q ^ 8 = Q ^ 4 * Q ^ 4 := by ring
       have h9' : Q ^ 9 = Q ^ 8 * Q := by ring
       nlinarith
-    have h := mul_le_pow_add' (mul_le_pow_add' h9 (sub_one_le_pow' Q 6)) (sub_one_le_pow' Q 2)
+    have h := mul_le_pow_add' (mul_le_pow_add' h9 (sub_one_le_pow Q 6)) (sub_one_le_pow Q 2)
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_suzuki (Q : ℕ) (hQ : 2 ≤ Q) :
@@ -639,7 +620,7 @@ theorem shape_ree (Q : ℕ) (hQ : 2 ≤ Q) :
   refine ⟨3, (Q ^ 3 + 1) * (Q - 1), 1, by norm_num, ?_, one_dvd _, ?_⟩
   · simp only [orderRee, mul_assoc, Nat.div_one]
   · have h4 : Q ^ 3 + 1 ≤ Q ^ 4 := by
-      have := add_one_le_pow' hQ 3
+      have := pow_add_one_le hQ 3
       simpa using this
     have hlt : Q - 1 < Q := Nat.sub_lt (by omega) one_pos
     have hY : (Q ^ 3 + 1) * (Q - 1) < Q ^ 5 := by
@@ -652,18 +633,14 @@ theorem shape_twistedF4 (Q : ℕ) (hQ : 2 ≤ Q) :
     ∃ N Y c : ℕ, 1 ≤ N ∧ orderTwistedF4 Q = Q ^ N * Y / c ∧ c ∣ Y ∧ Y < Q ^ (2 * N) := by
   refine ⟨12, (Q ^ 6 + 1) * (Q ^ 4 - 1) * (Q ^ 3 + 1) * (Q - 1), 1, by norm_num, ?_, one_dvd _, ?_⟩
   · simp only [orderTwistedF4, mul_assoc, Nat.div_one]
-  · have h7 : Q ^ 6 + 1 ≤ Q ^ 7 := by simpa using add_one_le_pow' hQ 6
-    have h4' : Q ^ 3 + 1 ≤ Q ^ 4 := by simpa using add_one_le_pow' hQ 3
+  · have h7 : Q ^ 6 + 1 ≤ Q ^ 7 := by simpa using pow_add_one_le hQ 6
+    have h4' : Q ^ 3 + 1 ≤ Q ^ 4 := by simpa using pow_add_one_le hQ 3
     have h1 : Q - 1 ≤ Q ^ 1 := by rw [pow_one]; exact Nat.sub_le _ _
-    have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' h7 (sub_one_le_pow' Q 4)) h4') h1
+    have h := mul_le_pow_add' (mul_le_pow_add' (mul_le_pow_add' h7 (sub_one_le_pow Q 4)) h4') h1
     exact lt_of_le_of_lt h (Nat.pow_lt_pow_right (by omega) (by norm_num))
 
 theorem shape_tits : orderTits = 2 ^ 11 * 8775 ∧ 8775 < 2 ^ (2 * 11) := by
   unfold orderTits; norm_num
-
-theorem card_ge_two (q : TauCeti.PrimePower) : 2 ≤ q.card := by
-  rw [TauCeti.PrimePower.card_def]
-  exact le_trans q.prime_p.two_le (Nat.le_self_pow q.exponent_pos.ne' q.p)
 
 theorem lie_char_part (d : TauCeti.LieTypeIndex) (hd : d.Valid) :
     ∃ v M : ℕ, lieOrderFormula d = d.characteristic ^ v * M ∧ M < d.characteristic ^ (2 * v) := by
@@ -748,10 +725,6 @@ theorem card_eq_pow_of_charP (K : Type) [Field K] [Finite K] (p : ℕ) [Fact p.P
   have := Fintype.ofFinite K
   obtain ⟨n, -, h⟩ := FiniteField.card K p
   exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, h]⟩
-
-theorem card_center_transfer {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) :=
-  Nat.card_congr (Subgroup.centerCongr e).toEquiv
 
 noncomputable def sl3Equiv (K : Type) [Field K] :
     Matrix.SpecialLinearGroup (Fin 3) K ≃* CFSG.Open.StatedSL 3 K :=
@@ -1027,10 +1000,6 @@ theorem one_ne_char_part {q v M : ℕ} (hq : q.Prime) (h : 1 = q ^ v * M)
     rw [← h] at h1
     exact hq.one_lt.ne' (Nat.dvd_one.1 h1)
 
-theorem card_alt (n : ℕ) (hn : 2 ≤ n) : Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 theorem amb_small_contra {p n : ℕ}
     (hn : n = 60 ∨ n = 168 ∨ n = 360 ∨ n = 504 ∨ n = 6048 ∨ n = 25920)
     (hgroup : n = 1 ∨ ∃ s, L3Order p s n) : False := by
@@ -1119,7 +1088,7 @@ theorem l3CharUnique_of_bridge (hb : LieOrderBridge) :
     | alternating n hn5 =>
       simp only [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi
       have hcard : Nat.card (H ⧸ Subgroup.center H) = n.factorial / 2 :=
-        (Nat.card_congr e.toEquiv).trans (card_alt n (by omega))
+        (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, hq2⟩
       · exact (amb_small_contra (by rw [hcard]; norm_num [Nat.factorial]) hgroup).elim
       · exact (amb_small_contra (by rw [hcard]; norm_num [Nat.factorial]) hgroup).elim

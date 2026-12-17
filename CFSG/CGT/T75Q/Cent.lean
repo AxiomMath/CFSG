@@ -116,7 +116,7 @@ theorem eq_one_of_fixed_T₁ (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (hc : Se
   have hℓT₁ : ℓ ∈ T₁ := (mem_normIn.1 hℓ).1
   have hℓsq : ℓ ^ 2 = 1 := by
     rw [pow_two]
-    exact elemAbelian_mul_self hcfg.wc₁.1 hℓT₁
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc₁.1 hℓT₁
   have hord : orderOf ℓ = 2 := orderOf_eq_prime hℓsq hℓ1
   have hcard : 4 ≤ Nat.card (normIn T₁ T) := by
     rw [hc.card_normIn_swap, hc.card_normIn]
@@ -130,7 +130,7 @@ theorem eq_one_of_fixed_T₁ (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (hc : Se
       have h2 := Subgroup.card_le_of_le hle
       rw [Nat.card_zpowers, hord] at h2
       omega
-    obtain ⟨x, hx, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨x, hx, hxn⟩ := not_le_iff_exists_mem_notMem.1 hnle
     refine ⟨x, hx, ?_, ?_⟩
     · rintro rfl
       exact hxn (Subgroup.one_mem _)
@@ -184,7 +184,7 @@ theorem centralizer_hSub_le_centralizer_T₁ (h1 : Sec4NoA) (h62 : Sec62) (h63 :
       (Subgroup.mem_centralizer_singleton_iff.2 (hcL ℓ₀ hℓ₀))
   have hT₁card : Nat.card T₁ = 2 ^ n := by
     obtain ⟨x, hx⟩ := hc.hy.pair.conj
-    rw [hx, card_conjSubgroup, hc.hT, ← pow_mul, one_mul]
+    rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hc.hT, ← pow_mul, one_mul]
   have hL₁card : Nat.card (normIn T₁ T) = 2 ^ (n - 1) := by
     rw [hc.card_normIn_swap, hc.card_normIn, ← pow_mul, one_mul]
   have hrel : (normIn T₁ T).relIndex T₁ = 2 := by
@@ -206,7 +206,7 @@ theorem centralizer_hSub_le_centralizer_T₁ (h1 : Sec4NoA) (h62 : Sec62) (h63 :
       · exact h
     have := Subgroup.relIndex_eq_one.2 hle
     omega
-  have haa : a * a = 1 := elemAbelian_mul_self hT₁ab haT₁
+  have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT₁ab haT₁
   set u : G := c * a * c⁻¹ with hu
   have huT₁ : u ∈ T₁ := (Subgroup.mem_normalizer_iff.1 hcN a).1 haT₁
   have huL : u ∉ normIn T₁ T := by
@@ -248,7 +248,7 @@ theorem centralizer_hSub_le_centralizer_T₁ (h1 : Sec4NoA) (h62 : Sec62) (h63 :
       · exact absurd h' hhaL
     set lam : G := (h * a * h⁻¹) * a with hlam
     have hlamT : lam ∈ T₁ := (normIn_le T₁ T) hlamL
-    have hlamsq : lam * lam = 1 := elemAbelian_mul_self hT₁ab hlamT
+    have hlamsq : lam * lam = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT₁ab hlamT
     have hha : h * a * h⁻¹ = lam * a := by
       rw [hlam]
       calc h * a * h⁻¹ = (h * a * h⁻¹) * (a * a) := by rw [haa, mul_one]

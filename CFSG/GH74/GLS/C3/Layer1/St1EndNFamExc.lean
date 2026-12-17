@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamGen
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Exc
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem outer_comm_G2
       obtain ⟨-, Θ, -, -, hker, -⟩ :=
         odd_F4_and_nonexceptional_G2_automorphism_normal_form hpp hp2 hf K hK .G2 (Or.inr ⟨rfl, h3⟩)
       exact outer_comm_of_ker_eq_inner Θ hker
-  exact isMulCommutative_of_mulEquiv'
+  exact isMulCommutative_of_mulEquiv
     (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e) hC
 
 
@@ -58,7 +59,7 @@ theorem outer_comm_D4
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card .D4 hpp hf hm'
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -⟩ :=
     odd_triality_exact_automorphism_normal_form hpp hp2 hf K hK σ hσ
-  exact isMulCommutative_of_mulEquiv'
+  exact isMulCommutative_of_mulEquiv
     (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e)
     (outer_comm_of_ker_eq_inner Θ hker)
 
@@ -76,7 +77,7 @@ theorem lem711_d4 :
     ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → Lem711Empty (fun X _ => LieModel X .trialityD4 0 p f) := by
   intro p f hp hp2 hf X _ _ L K x y h hM
   have hxL : x ∈ L := h.x_mem_L_of_outer_comm
-    (outer_comm_D4 (IVK.chevalleyExceptionalModel_of_lieModel_D4 hM) (hp.odd_of_ne_two hp2))
+    (outer_comm_D4 (Uniqueness.SU.K.R3.FamLieAux.chevalley_of_lieModel_trialityD4 hM) (hp.odd_of_ne_two hp2))
   exact h.false_of_comp_mem_of_mem hxL fun y hy2 hy1 B hB =>
     IVK.GHInv.mem_of_isCompIn_D4 hp hp2 hM hf y
       (orderOf_eq_prime (by rw [pow_two]; exact hy2) hy1) hB

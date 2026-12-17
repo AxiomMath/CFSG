@@ -23,21 +23,9 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem isKGroup_mono {X H : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) (hHX : H ≤ X) :
-    CFSG.Open.IsKGroup ↥H :=
-  hX.of_le hHX
-
-theorem isSubnormal_inf {A B : Subgroup G} (h : IsSubnormal A B) (C : Subgroup G) :
-    IsSubnormal (A ⊓ C) (B ⊓ C) :=
-  h.inf C
-
 theorem isSubnormal_trans_normal {A B C : Subgroup G} (h : IsSubnormal A B) (hBC : B ≤ C)
     (hn : (B.subgroupOf C).Normal) : IsSubnormal A C :=
   h.trans (.step hBC hn (.refl C))
-
-theorem cgsIn_mono {H X S : Subgroup G} (h : H ≤ X) : cgsIn H S ≤ cgsIn X S :=
-  iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ =>
-    inf_le_inf_right _ h
 
 end Basic
 
@@ -124,10 +112,6 @@ end EightFour
 section EightFourMain
 
 variable {G : Type} [Group G] [Finite G] {X S : Subgroup G}
-
-omit [Finite G] in
-theorem barM_isPGroup (hS : IsPGroup 2 S) : IsPGroup 2 (barM X S) :=
-  (hS.comap_subtype (K := X)).map _
 
 theorem isSylowTwoOf_hGrp (hyp : Asc81bHyp X S) : IsSylowTwoOf S (hGrp X S) := by
   have hSX := hyp.twoRadical.1
@@ -249,10 +233,6 @@ theorem mem_blockQ_of_pow {B : Subgroup G} (hBP : B ≤ pGrp X) {b : G} (hb : b 
   exact hle ⟨hQ, hb⟩
 
 omit [Finite G] in
-theorem mem_pCore_of_mem_pCoreOf {B : Subgroup G} {b : ↥B} (h : (b : G) ∈ pCoreOf 2 B) :
-    b ∈ CFSG.pCore 2 ↥B := (CFSG.mem_openPCoreOf_iff b).mp h
-
-omit [Finite G] in
 theorem false_of_two_element {B : Subgroup G} {T : Type*} [Group T] (α : ↥B →* T)
     (hαs : Function.Surjective α) (hαk : α.ker = CFSG.pCore 2 ↥B)
     (h2 : ∀ b : ↥B, ∀ k : ℕ, (b : G) ^ 2 ^ k = 1 → (b : G) ∈ pCoreOf 2 B)
@@ -263,7 +243,7 @@ theorem false_of_two_element {B : Subgroup G} {T : Type*} [Group T] (α : ↥B �
   have hj' : b ^ 2 ^ (j + 1) = 1 := by
     rw [pow_succ', pow_mul]
     exact congrArg Subtype.val hj
-  have hb := mem_pCore_of_mem_pCoreOf (h2 b (j + 1) (by
+  have hb := E2.BorelLift.mem_pCore_of_coe (h2 b (j + 1) (by
     rw [← Subgroup.coe_pow, hj', Subgroup.coe_one]))
   rw [← hαk, MonoidHom.mem_ker] at hb
   exact ht1 hb

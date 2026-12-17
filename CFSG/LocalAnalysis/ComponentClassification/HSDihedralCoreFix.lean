@@ -1,13 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HSDihedral
 
 open CFSG Subgroup
-open CFSG.ComponentClassification.HSFLit (ElemAbelianTwo eq_one_or_eq_of_mem_zpowers)
+open CFSG.ComponentClassification.HSFLit (ElemAbelianTwo)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -90,13 +91,6 @@ theorem four_le_card_fix {Y : Subgroup G} (hY : ElemAbelianTwo Y) (hY8 : Nat.car
   have : Nat.card ↥(Y ⊓ centralizer ({t} : Set G)) = 3 := by omega
   rw [this] at hdvd
   norm_num at hdvd
-
-omit [Finite G] in
-theorem card_le_card_of_finset [Finite G] {E : Subgroup G} (s : Finset G)
-    (hs : ∀ x ∈ s, x ∈ E) : s.card ≤ Nat.card E := by
-  calc s.card = (s : Set G).ncard := (Set.ncard_coe_finset s).symm
-    _ ≤ (E : Set G).ncard := Set.ncard_le_ncard (fun x hx => hs x hx) (Set.toFinite _)
-    _ = Nat.card E := Nat.card_coe_set_eq _
 
 theorem eq_of_card_le_four {E : Subgroup G} (hE : Nat.card E ≤ 4) {a b c d : G} (ha : a ∈ E)
     (hb : b ∈ E) (hc : c ∈ E) (hd : d ∈ E) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)

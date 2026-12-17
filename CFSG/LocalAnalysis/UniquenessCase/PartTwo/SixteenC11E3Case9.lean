@@ -31,9 +31,9 @@ theorem s1611e3_case9_dimD2 {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup
     S16C11DimD2 D V₀ V hV := by
   have hv1 : v1Sub D.M V₀ V hV L = V₀ := s1611e3_nine_v1Sub h9
   obtain ⟨Z, hZ, hZnorm, hZL, hZJ, hZf, -⟩ := s16t_case9_frame D h.h1217 hV hc hv1 h9
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   obtain ⟨-, hL3, hs15, hsum, -⟩ := h9
-  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16c167_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hcls : Set.ncard {Y : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV,
         Y = (lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom} = 2 := by
@@ -58,16 +58,6 @@ theorem s1611e3_case9_dimD2 {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup
 section Certified
 
 
-theorem s1611e3_case9_routeF_k2 {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup G}
-    {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) (h9 : Case168_9 D V₀ V hV L)
-    (hV0 : V₀ ≠ ⊥) (hk : D.k = 2) : normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M := by
-  exact s1611e3_case9_core_routeF_k2 h hc h9 hV0 hk
-
-theorem s1611e3_case9_three_dvd_of_k1 {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup G}
-    {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) (h9 : Case168_9 D V₀ V hV L)
-    (hV0 : V₀ ≠ ⊥) (hk : D.k = 1) : 3 ∣ Nat.card ↥(F11.CTilde D.M V₀ V) := by
-  exact s1611e3_case9_core_three_dvd_of_k1 h hc h9 hV0 hk
-
 theorem s1611e3_normalizer_le_of_case9 {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) (h9 : Case168_9 D V₀ V hV L) :
     normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M := by
@@ -81,13 +71,13 @@ theorem s1611e3_normalizer_le_of_case9 {D : Data G} (h : S1611e3Std D) {V₀ V L
   by_cases hV0 : V₀ = ⊥
   · subst hV0
     exact hDD (s1611e3_tiConj_of_bot D V)
-  · have hk2 := s16c167_k_le_two D
+  · have hk2 := TwelveSeven.k_le_two D
     have hk1 := TwelveShort.one_le_k D
     by_cases hk : D.k = 2
-    · exact s1611e3_case9_routeF_k2 h hc h9 hV0 hk
+    · exact s1611e3_case9_core_routeF_k2 h hc h9 hV0 hk
     · have hk' : D.k = 1 := by omega
       exact hDD (s1611e3_tiConj_of_dvd h hc.setting.hyp16 Nat.prime_three (by norm_num)
-        (s16c1614_sp_three_of_k_eq_one D hk') (s1611e3_case9_three_dvd_of_k1 h hc h9 hV0 hk'))
+        (S17.isStronglyPEmbedded_of_k_eq_one D hk') (s1611e3_case9_core_three_dvd_of_k1 h hc h9 hV0 hk'))
 
 end Certified
 

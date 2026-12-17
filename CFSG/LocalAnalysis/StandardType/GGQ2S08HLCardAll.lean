@@ -117,43 +117,6 @@ private lemma ggQ2s08y_card_le_card_of_le {G : Type*} [Group G] [Finite G] {H K 
   Nat.card_le_card_of_injective (fun _x : ↥H => (⟨_x.1, h _x.2⟩ : ↥K))
     (fun _x _y hxy => Subtype.ext (congrArg (fun z : ↥K => (z : G)) hxy))
 
-private lemma ggQ2s08y_card_sup_le_mul {G : Type*} [Group G] [Finite G] (W K : Subgroup G)
-    (h : K ≤ Subgroup.normalizer (W : Set G)) :
-    Nat.card ↥(W ⊔ K) ≤ Nat.card ↥W * Nat.card ↥K := by
-  let S : Set G := {x | ∃ w ∈ W, ∃ k ∈ K, w * k = x}
-  have hmul : ∀ {x y : G}, x ∈ S → y ∈ S → x * y ∈ S := by
-    rintro x y ⟨w₁, hw₁, k₁, hk₁, rfl⟩ ⟨w₂, hw₂, k₂, hk₂, rfl⟩
-    have hw : k₁ * w₂ * k₁⁻¹ ∈ W :=
-      (Subgroup.le_normalizer_iff.mp h) k₁ hk₁ w₂ hw₂
-    exact ⟨w₁ * (k₁ * w₂ * k₁⁻¹), W.mul_mem hw₁ hw, k₁ * k₂, K.mul_mem hk₁ hk₂, by group⟩
-  have hinv : ∀ {x : G}, x ∈ S → x⁻¹ ∈ S := by
-    rintro x ⟨w, hw, k, hk, rfl⟩
-    have hw' : k⁻¹ * w⁻¹ * k ∈ W := by
-      have hmem := (Subgroup.le_normalizer_iff.mp h) k⁻¹ (K.inv_mem hk) w⁻¹ (W.inv_mem hw)
-      simpa only [inv_inv] using hmem
-    exact ⟨k⁻¹ * w⁻¹ * k, hw', k⁻¹, K.inv_mem hk, by group⟩
-  have hmem : ∀ x ∈ W ⊔ K, x ∈ S := by
-    intro x hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction (p := fun y _ => y ∈ S) ?_ ?_ ?_ ?_ hx
-    · intro y hy
-      rcases hy with hyW | hyK
-      · exact ⟨y, hyW, 1, K.one_mem, by simp⟩
-      · exact ⟨1, W.one_mem, y, hyK, by simp⟩
-    · exact ⟨1, W.one_mem, 1, K.one_mem, by simp⟩
-    · intro y z _ _ hy hz
-      exact hmul hy hz
-    · intro y _ hy
-      exact hinv hy
-  have hcard : Nat.card ↥(W ⊔ K) ≤ Nat.card (↥W × ↥K) := by
-    refine Nat.card_le_card_of_surjective
-      (fun p : ↥W × ↥K => (⟨p.1 * p.2, ?_⟩ : ↥(W ⊔ K))) ?_
-    · exact (W ⊔ K).mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)
-    · rintro ⟨x, hx⟩
-      obtain ⟨w, hw, k, hk, hwk⟩ := hmem x hx
-      exact ⟨(⟨w, hw⟩, ⟨k, hk⟩), Subtype.ext hwk⟩
-  simpa only [Nat.card_prod] using hcard
-
 private theorem ggQ2s08y_card_diagramSubgroup_le {p : ℕ} [Fact p.Prime] {E : Type*} [Group E]
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type*} [Fintype Λ]
     (_ι : Additive E ≃+ V) (_φ : Λ → MulAut E) (h : Λ → V) (α : Λ → Module.Dual (ZMod p) V)

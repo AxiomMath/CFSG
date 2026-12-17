@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S3cLine
 public import CFSG.LargeExtraspecial.S3cEven
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -87,7 +90,7 @@ theorem finrank_le_contractRad_add_one [FiniteDimensional (ZMod 2) V] {v : V}
       exact C.mk_eq_zero_of_mem_span _ (hsame φ φ₁ hφ' hφ₁')
     have hsum : φ + φ₁ ∈ hT.contractRad (C.psi hp) := by
       refine (hT.mem_contractRad).mpr fun χ => ?_
-      rw [hT.add_left, C.theta_psi hv hp, C.theta_psi hv hp, hmk, vec_add_self]
+      rw [hT.add_left, C.theta_psi hv hp, C.theta_psi hv hp, hmk, f2_add_self]
     have e : φ = (φ + φ₁) - φ₁ := by abel
     rw [e]
     exact Submodule.sub_mem _ (Submodule.mem_sup_left hsum)
@@ -146,7 +149,7 @@ theorem exists_point_perp (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.wid
     have e : S.cl (((y : G) * h * g) * S.z * ((y : G) * h * g)⁻¹) +
         S.cl ((h * g) * S.z * (h * g)⁻¹) = (s : S.Qt ≃ₗ[ZMod 2] S.Qt)
           (S.cl ((h * g) * S.z * (h * g)⁻¹)) - S.cl ((h * g) * S.z * (h * g)⁻¹) := by
-      rw [hsp, sub_eq_add_neg, vec_neg]
+      rw [hsp, sub_eq_add_neg, neg_eq_self']
     rw [QuadraticMap.polar, e, C.totallySingular _ hwW, S.q_cl_conj_z hb₁Q, S.q_cl_conj_z hbQ,
       sub_zero, sub_zero]
   have hne1 : S.cl (((y : G) * h * g) * S.z * ((y : G) * h * g)⁻¹) ≠
@@ -159,11 +162,11 @@ theorem exists_point_perp (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.wid
     ((S.polar_cl_eq_zero_iff hb₁Q hbQ).mp hpol) hne1
   have hweq : S.cl ((kw * g) * S.z * (kw * g)⁻¹) = (s : S.Qt ≃ₗ[ZMod 2] S.Qt)
       (S.cl ((h * g) * S.z * (h * g)⁻¹)) - S.cl ((h * g) * S.z * (h * g)⁻¹) := by
-    rw [hkweq, hsp, sub_eq_add_neg, vec_neg]
+    rw [hkweq, hsp, sub_eq_add_neg, neg_eq_self']
   have hwQ := S.conj_mul_mem_QG hkw haQ
   have hwQa : (kw * g) * S.z * (kw * g)⁻¹ ∈ S.Qa g :=
     S.mem_Qa_of_cl_mem haQ hne hwQ (by rw [hweq]; exact hwW)
-  rcases zmod2_eq_zero_or_eq_one (polar S.q (S.cl ((kw * g) * S.z * (kw * g)⁻¹))
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q (S.cl ((kw * g) * S.z * (kw * g)⁻¹))
     (S.cl ((ke * g) * S.z * (ke * g)⁻¹))) with h0 | h1
   · refine ⟨kw, hkw, hwQa, (S.polar_cl_eq_zero_iff hwQ heQ).mp h0, ?_⟩
     rw [hweq, sub_self]

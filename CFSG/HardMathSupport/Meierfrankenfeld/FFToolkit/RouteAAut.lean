@@ -130,7 +130,7 @@ theorem weight_lt_of_route_A_aut (hW : ∀ w : W, w * w = 1) {L E : Subgroup (Mu
   have hdisp := displacement_of_heisCfg_aut hW e hp2 hZ hρ hgen (hE hbE) hb2
     (psiAut_ne_one hW hperf hirr hE hEel e hcent hbE hb1')
   have hmono : (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index :=
-    Subgroup.index_antitone (QuasithinUnique.Setup.X1.fixV_anti ((Subgroup.zpowers_le).2 hbE))
+    Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti ((Subgroup.zpowers_le).2 hbE))
   calc Nat.card E ≤ 2 ^ m := hEcard
     _ < 2 ^ ρ := Nat.pow_lt_pow_right (by norm_num) hmρ
     _ ≤ (fixV (Subgroup.zpowers b)).index := hdisp

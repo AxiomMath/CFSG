@@ -18,6 +18,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10W
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf11Vec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf4Thin
 public import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -267,7 +271,7 @@ theorem comm_of_phi_comm {M : Type} [Group M] {Δ P : Set (Subgroup G)} (hΩ : H
     fun hL => ((h2 _ (hPΔ hL)).of_equiv (Subgroup.subgroupOfEquivOfLe (le_pSpan hL)).symm).map _
   have hN : (L₁.subgroupOf (pSpan P)).map φ ≤
       Subgroup.normalizer ((L₂.subgroupOf (pSpan P)).map φ : Set M) :=
-    le_normalizer_of_comm hc
+    q_normalizes_of_comm hc
   set S := (L₁.subgroupOf (pSpan P)).map φ ⊔ (L₂.subgroupOf (pSpan P)).map φ with hSdef
   have hS2 : IsPGroup 2 ↥S := (hm h₁).to_sup_of_normal_right' (hm h₂) hN
   have hQ2 : IsPGroup 2 ((S.comap φ).map (pSpan P).subtype) :=
@@ -291,22 +295,9 @@ abbrev famA (R A : Subgroup Y) : Set (Subgroup Y) :=
 
 abbrev xA (R A : Subgroup Y) : Subgroup Y := TC.Thin.pSpan (famA R A)
 
-theorem conjSub_le_normalizer {J L : Subgroup Y} (h : J ≤ Subgroup.normalizer (L : Set Y))
-    (x : Y) : conjSub x J ≤ Subgroup.normalizer (conjSub x L : Set Y) := by
-  intro y hy
-  rw [mem_conjSub_iff] at hy
-  have h1 := Subgroup.mem_normalizer_iff.mp (h hy)
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  rw [mem_conjSub_iff, mem_conjSub_iff]
-  have e : x⁻¹ * (y * w * y⁻¹) * x =
-      (x⁻¹ * y * x) * (x⁻¹ * w * x) * (x⁻¹ * y * x)⁻¹ := by group
-  rw [e]
-  exact h1 _
-
 theorem conjSub_mem_famA {R A : Subgroup Y} {x : Y} (hx : x ∈ Subgroup.normalizer (A : Set Y))
     {L : Subgroup Y} (hL : L ∈ famA R A) : conjSub x L ∈ famA R A := by
-  refine ⟨conjInvariant_conjClass (tightCore R) x L hL.1, ?_⟩
+  refine ⟨Asc77.conjInvariant_conjClass (tightCore R) x L hL.1, ?_⟩
   have h1 := conjSub_mono (n := x) hL.2
   rwa [conjSub_eq_self_of_mem hx] at h1
 
@@ -318,46 +309,13 @@ theorem mem_normalizer_xA {R A : Subgroup Y} {x : Y} (hx : x ∈ Subgroup.normal
   TC.Thin.mem_normalizer_pSpan (fun _ hL => conjSub_mem_famA hx hL)
     (fun _ hL => conjSub_mem_famA (inv_mem hx) hL)
 
-theorem conjSub_eq_of_normalizer {K : Subgroup Y} {y : Y}
-    (hy : y ∈ Subgroup.normalizer (K : Set Y)) : conjSub y K = K := by
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro h
-    have := (Subgroup.mem_normalizer_iff.mp hy _).mp h
-    simpa [mul_assoc] using this
-  · intro h
-    apply (Subgroup.mem_normalizer_iff.mp hy _).mpr
-    simpa [mul_assoc] using h
-
 theorem conjSub_xA {R A : Subgroup Y} {x : Y} (hx : x ∈ Subgroup.normalizer (A : Set Y)) :
     conjSub x (xA R A) = xA R A :=
-  conjSub_eq_of_normalizer (mem_normalizer_xA hx)
+  RouteD.conjSub_eq_of_mem_normalizer (mem_normalizer_xA hx)
 
 theorem le_xA_iff {R A J : Subgroup Y} (hJ : J ∈ Om R) :
     J ≤ xA R A ↔ J ≤ Subgroup.normalizer (A : Set Y) :=
   ⟨fun h => h.trans (xA_le R A), fun h => TC.Thin.le_pSpan ⟨hJ, h⟩⟩
-
-theorem le_normalizer_of_subgroupOf {X J L : Subgroup Y} (hJX : J ≤ X) (hLX : L ≤ X)
-    (h : J.subgroupOf X ≤ Subgroup.normalizer ((L.subgroupOf X : Subgroup X) : Set X)) :
-    J ≤ Subgroup.normalizer (L : Set Y) := by
-  intro j hj
-  have hj' := Subgroup.mem_normalizer_iff.mp
-    (h (show (⟨j, hJX hj⟩ : X) ∈ J.subgroupOf X from Subgroup.mem_subgroupOf.mpr hj))
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  by_cases hy : y ∈ X
-  · have := hj' ⟨y, hy⟩
-    simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using this
-  · constructor
-    · intro hyL
-      exact absurd (hLX hyL) hy
-    · intro hyL
-      exfalso
-      apply hy
-      have e : y = j⁻¹ * (j * y * j⁻¹) * j := by group
-      rw [e]
-      exact X.mul_mem (X.mul_mem (X.inv_mem (hJX hj)) (hLX hyL)) (hJX hj)
 
 end Fam
 
@@ -597,7 +555,7 @@ theorem oddCore_le_commutator {P : Set (Subgroup G)} (hP2 : ∀ L ∈ P, IsPGrou
         CommGroup.primaryComponent (Group.Abelianization G) 2 := by
       rw [Subgroup.map_le_iff_le_comap]
       refine pSpan_le fun L hL l hl => ?_
-      obtain ⟨k, hk⟩ := OddQuot.two_elt (hP2 L hL) hl
+      obtain ⟨k, hk⟩ := exists_two_pow_eq_one (hP2 L hL) hl
       exact CommGroup.mem_primaryComponent.mpr ⟨k, by rw [← map_pow, hk, map_one]⟩
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective (s := commutator G) x
     exact htop ⟨g, by rw [hgen]; exact Subgroup.mem_top g, rfl⟩
@@ -715,9 +673,6 @@ include H
 
 theorem hypOmega : HypOmegaGen (Om R) := (CoreData.of_S H.cfg.std.perp.core).hyp
 
-omit H in
-theorem mem_K : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
-
 theorem mem_K' : K' ∈ Om R := H.cfg.std.hK'.1
 
 theorem isUniqueInvolution_t : IsUniqueInvolution (tightCore R) t :=
@@ -745,7 +700,7 @@ theorem perp_conj (x : Y) {J : Subgroup Y} (hJ : J ∈ Om R)
   set J₀ := conjSub x⁻¹ J with hJ₀
   have hJ₀Ω : J₀ ∈ Om R := H.hypOmega.conjInvariant _ _ hJ
   have hJ₀N : J₀ ≤ Subgroup.normalizer (tightCore R : Set Y) := by
-    have := conjSub_le_normalizer hJN x⁻¹
+    have := Sec7.conjSub_le_normalizer hJN x⁻¹
     rwa [conjSub_inv_conjSub] at this
   have hJeq : J = conjSub x J₀ := by rw [hJ₀, conjSub_conjSub_inv]
   by_cases hne : J₀ = tightCore R
@@ -779,7 +734,7 @@ theorem swap : ∃ y : Y, conjSub y (tightCore R) = K' ∧ conjSub y K' = tightC
   · exfalso
     apply H.cfg.std.hne
     have h2 : conjSub y K' = conjSub y (tightCore R) := by rw [h, hy]
-    exact conjSub_injective y h2
+    exact BSC.BSD.conjSub_inj y h2
 
 theorem perp_conj' (x : Y) {J : Subgroup Y} (hJ : J ∈ Om R)
     (hJN : J ≤ Subgroup.normalizer (conjSub x K' : Set Y)) :
@@ -793,7 +748,7 @@ theorem perp_conj' (x : Y) {J : Subgroup Y} (hJ : J ∈ Om R)
   · right
     rw [h, conjSub_mul, hy']
 
-theorem mem_K1 : conjSub b (tightCore R) ∈ Om R := H.hypOmega.conjInvariant _ _ mem_K
+theorem mem_K1 : conjSub b (tightCore R) ∈ Om R := H.hypOmega.conjInvariant _ _ AAE7.Hyp.mem_K
 
 theorem mem_K1' : conjSub b K' ∈ Om R := H.hypOmega.conjInvariant _ _ H.mem_K'
 
@@ -804,7 +759,7 @@ theorem iu1' : IsUniqueInvolution (conjSub b K') (b * t * b⁻¹) :=
   H.isUniqueInvolution_t'.conj b
 
 theorem ne1 : conjSub b K' ≠ conjSub b (tightCore R) := fun h =>
-  H.cfg.std.hne (conjSub_injective b h)
+  H.cfg.std.hne (BSC.BSD.conjSub_inj b h)
 
 theorem K1_le_X : conjSub b (tightCore R) ≤ xA R A := (le_xA_iff H.mem_K1).mpr H.K_le
 
@@ -912,7 +867,7 @@ theorem trans1 (hT : Thm4RTwinBelow 3 n) {J : Subgroup Y} (hJ : J ∈ Om R)
     set X := xA R A with hX
     have hJN : secImage X J ≤
         Subgroup.normalizer (secImage X (conjSub b (tightCore R)) : Set (SecQuot X)) :=
-      TC.Thin.le_normalizer_of_comm fun y hy x hx => (hcomm x hx y hy).symm
+      q_normalizes_of_comm fun y hy x hx => (hcomm x hx y hy).symm
     obtain ⟨m, hm, hmN⟩ := OddQuot.exists_conj_normalized
       (CFSG.ComponentClassification.OddCore.odd_card ↥X)
       (U := J.subgroupOf X) (K := (conjSub b (tightCore R)).subgroupOf X)
@@ -922,7 +877,7 @@ theorem trans1 (hT : Thm4RTwinBelow 3 n) {J : Subgroup Y} (hJ : J ∈ Om R)
     have hmX : conjSub (m : Y) (conjSub b (tightCore R)) ≤ X := H.conj_le_X H.K1_le_X m.2
     have hJN' : J ≤ Subgroup.normalizer (conjSub ((m : Y) * b) (tightCore R) : Set Y) := by
       rw [conjSub_mul]
-      exact le_normalizer_of_subgroupOf hJX hmX hmN
+      exact LocalAnalysis.AGL81TheoremCD.Section8.le_normalizer_of_subgroupOf hJX hmX hmN
     rcases H.perp_conj ((m : Y) * b) hJ hJN' with h | h
     · exact Or.inl ⟨m, m.2, by rw [h, conjSub_mul]⟩
     · exact Or.inr ⟨m, m.2, by rw [h, conjSub_mul]⟩
@@ -967,7 +922,7 @@ theorem comm_of_secImage_comm (hT : Thm4RTwinBelow 3 n) {J J' : Subgroup Y} (hJ'
       secImage (xA R A) J := ⟨⟨x, hJX hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
   have hmy : QuotientGroup.mk' (classicalInvolutionOddCore ↥(xA R A)) ⟨y, hJ'X hy⟩ ∈
       secImage (xA R A) J' := ⟨⟨y, hJ'X hy⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
-  obtain ⟨a, ha⟩ := OddQuot.two_elt (H.two J' hJ') hy
+  obtain ⟨a, ha⟩ := exists_two_pow_eq_one (H.two J' hJ') hy
   have hya : (⟨y, hJ'X hy⟩ : ↥(xA R A)) ^ 2 ^ a = 1 := Subtype.ext (by simpa using ha)
   exact congrArg Subtype.val (AAE7.comm_of_mk_comm (H.oddCore_le_center hT)
     (CFSG.ComponentClassification.OddCore.odd_card _) hya (hc _ hmx _ hmy))
@@ -988,7 +943,7 @@ theorem K1'_conj (hT : Thm4RTwinBelow 3 n) :
       have hcY := H.comm_of_secImage_comm hT hJ H.K1'_le_X hJX
         (H.comm_of_not_conj hT H.mem_K1' hJ H.K1'_le_X hJX hnc)
       have hJN : J ≤ Subgroup.normalizer (conjSub b K' : Set Y) :=
-        TC.Thin.le_normalizer_of_comm fun y hy x hx => (hcY x hx y hy).symm
+        q_normalizes_of_comm fun y hy x hx => (hcY x hx y hy).symm
       rcases H.perp_conj' b hJ hJN with h | h
       · exact absurd ⟨x, hx, hxJ.trans h⟩ hcon
       · exact Or.inl h
@@ -1001,7 +956,7 @@ theorem K1'_conj (hT : Thm4RTwinBelow 3 n) :
       have hcY := H.comm_of_secImage_comm hT hJ H.K1_le_X hJX
         (H.comm_of_not_conj hT H.mem_K1 hJ H.K1_le_X hJX hnc)
       have hJN : J ≤ Subgroup.normalizer (conjSub b (tightCore R) : Set Y) :=
-        TC.Thin.le_normalizer_of_comm fun y hy x hx => (hcY x hx y hy).symm
+        q_normalizes_of_comm fun y hy x hx => (hcY x hx y hy).symm
       rcases H.perp_conj b hJ hJN with h | h
       · exact absurd ⟨x⁻¹, X.inv_mem hx, by rw [← h, ← hxJ, conjSub_inv_conjSub]⟩ hcon
       · exact Or.inr h
@@ -1083,7 +1038,7 @@ theorem false_of_e8 (hT : Thm4RTwinBelow 3 n) {E' : Subgroup (SecQuot (xA R A))}
 theorem eq_K1'_of_comm {J : Subgroup Y} (hJ : J ∈ Om R) (hne : J ≠ conjSub b (tightCore R))
     (hc : ∀ x ∈ conjSub b (tightCore R), ∀ y ∈ J, x * y = y * x) : J = conjSub b K' := by
   have hJN : J ≤ Subgroup.normalizer (conjSub b (tightCore R) : Set Y) :=
-    le_normalizer_of_comm fun x hx y hy => (hc y hy x hx).symm
+    q_normalizes_of_comm fun x hx y hy => (hc y hy x hx).symm
   rcases H.perp_conj b hJ hJN with h | h
   · exact absurd h hne
   · exact h
@@ -1298,7 +1253,7 @@ theorem fix_iff_cent (hT : Thm4RTwinBelow 3 n) {J : Subgroup Y} (hJ : J ∈ Om R
     rw [secAutX_mk] at h1
     have hmem := OddQuot.inv_mul_mem_of_mk_eq h1
     have hcen := H.oddCore_le_center hT hmem
-    obtain ⟨k, hk⟩ := OddQuot.two_elt (H.two J hJ) hj
+    obtain ⟨k, hk⟩ := exists_two_pow_eq_one (H.two J hJ) hj
     have hc2 : (⟨j, hJX hj⟩ : ↥(xA R A)) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
     have ha2 : (conjX (xA R A) heX ⟨j, hJX hj⟩) ^ 2 ^ k = 1 := by
       rw [← map_pow, hc2, map_one]
@@ -1602,25 +1557,13 @@ section Derive
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
 
-theorem mem_normalizer_of_conjSub_eq {K : Subgroup Y} {x : Y} (h : conjSub x K = K) :
-    x ∈ Subgroup.normalizer (K : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have := conj_mem_conjSub (n := x) hy
-    rwa [h] at this
-  · intro hy
-    rw [← h, mem_conjSub_iff] at hy
-    simpa [mul_assoc] using hy
-
 theorem oddCoreIn_E_eq_bot {E : Subgroup Y} (hEC : E ≤ Subgroup.centralizer ({e} : Set Y))
     (hEn : ∀ g ∈ Subgroup.centralizer ({e} : Set Y), E.map (MulAut.conj g).toMonoidHom = E)
     (hOe : oddCoreIn (Subgroup.centralizer ({e} : Set Y)) = ⊥) : oddCoreIn E = ⊥ := by
   have hN : Subgroup.centralizer ({e} : Set Y) ≤ Subgroup.normalizer (E : Set Y) :=
-    fun g hg => mem_normalizer_of_conjSub_eq (hEn g hg)
+    fun g hg => F7K.mem_normalizer_of_conjSub_eq' (hEn g hg)
   have hsub : IsSubnormal E (Subgroup.centralizer ({e} : Set Y)) :=
-    isSubnormal_of_normal_subgroupOf hEC ((Subgroup.normal_subgroupOf_iff_le_normalizer hEC).mpr hN)
+    Quasithin.A3.subnormal_of_normal hEC ((Subgroup.normal_subgroupOf_iff_le_normalizer hEC).mpr hN)
   have := oddCoreIn_le_of_isSubnormal hsub
   rw [hOe] at this
   exact le_bot_iff.mp this
@@ -1704,7 +1647,7 @@ theorem exists_b (hc : P23Cfg n Y R S t K' W u e g)
   have hcomm := OddQuot.commutes_of_twin_pgroup hΩ h2 hK hc.std.hK'.1 hc.std.hne.symm hz hz'
   have hKK2 : IsPGroup 2 ↥(tightCore R ⊔ K') :=
     (h2 _ hK).to_sup_of_normal_right' (h2 _ hc.std.hK'.1)
-      (le_normalizer_of_comm fun x hx y hy => hcomm x hx y hy)
+      (q_normalizes_of_comm fun x hx y hy => hcomm x hx y hy)
   set H₀ := Subgroup.centralizer ({t} : Set Y) ⊓ B with hH₀
   have hKKH : tightCore R ⊔ K' ≤ H₀ :=
     sup_le (le_inf (hct hz) (hKE.trans le_sup_right)) (le_inf (hct hz') (hK'E.trans le_sup_right))

@@ -16,7 +16,7 @@ abbrev PMod : Type := Multiplicative (FanoPoint → ZMod 2)
 
 theorem fanoPointAct_val (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (p : FanoPoint) :
     (fanoPointAct g p).1 = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ p.1 := by
-  simp [fanoPointAct, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+  simp [fanoPointAct, Matrix.SpecialLinearGroup.toLin'_apply]
 
 theorem fanoPointAct_mul (g h : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (p : FanoPoint) :
     fanoPointAct (g * h) p = fanoPointAct g (fanoPointAct h p) := by

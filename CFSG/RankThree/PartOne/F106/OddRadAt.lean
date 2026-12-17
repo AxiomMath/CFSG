@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.N143.Weyl613Small
 import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.RankThree.PartOne.N143.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,10 +42,6 @@ theorem card_solvableRadical_perfectResidual_eq {G G' : Type*} [Group G] [Group 
   rw [← CFSG.LieType.SteinbergBR.solvableRadical_map_equiv ε,
     Subgroup.card_map_of_injective ε.injective]
 
-theorem orderOf_mulAut_congr {T T' : Type*} [Group T] [Group T'] (e : T ≃* T')
-    (β : MulAut T) : orderOf (MulAut.congr e β) = orderOf β :=
-  MulEquiv.orderOf_eq (MulAut.congr e) β
-
 theorem oddRadConcl_congr {T T' : Type} [Group T] [Group T'] (e : T ≃* T') (β : MulAut T) :
     OddRadConcl T' (MulAut.congr e β) ↔ OddRadConcl T β := by
   have hcongr : ∀ x : T, (MulAut.congr e β) (e x) = e (β x) := fun x => by
@@ -75,6 +72,6 @@ theorem oddRadConcl_congr {T T' : Type} [Group T] [Group T'] (e : T ≃* T') (β
 theorem oddRadConcl_of_mulEquiv {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
     (h : ∀ β' : MulAut T', orderOf β' = 5 → OddRadConcl T' β') (β : MulAut T)
     (hβ : orderOf β = 5) : OddRadConcl T β :=
-  (oddRadConcl_congr e β).mp (h _ (by rw [orderOf_mulAut_congr]; exact hβ))
+  (oddRadConcl_congr e β).mp (h _ (by rw [gdf_orderOf_congr]; exact hβ))
 
 end CFSG.RankThree.PartOne.F106

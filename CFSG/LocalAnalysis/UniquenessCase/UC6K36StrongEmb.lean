@@ -17,32 +17,12 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem one_le_pRank_of_isPGroup {q : ℕ} [Fact q.Prime] {S : Subgroup G} (hS : IsPGroup q S)
-    (hS1 : S ≠ ⊥) : 1 ≤ CFSG.Open.pRank q S := by
-  have hdvd : q ∣ Nat.card S :=
-    hS.card_eq_or_dvd.resolve_left fun h => hS1 (Subgroup.card_eq_one.mp h)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥S) q hdvd
-  have hxq : (x : G) ^ q = 1 := by
-    have := pow_orderOf_eq_one x
-    rw [hx] at this
-    exact congrArg Subtype.val this
-  have hx1 : (x : G) ≠ 1 := by
-    intro h
-    have : x = 1 := Subtype.ext h
-    rw [this, orderOf_one] at hx
-    exact (Fact.out : q.Prime).one_lt.ne hx
-  have hz : Subgroup.zpowers (x : G) ≤ S := Subgroup.zpowers_le.2 x.2
-  have hel : IsElemAbelian q (Subgroup.zpowers (x : G)) := CFSG.Open.isElemAbelian_zpowers hxq
-  have hcard : Nat.card (Subgroup.zpowers (x : G)) = q ^ 1 := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hxq hx1, pow_one]
-  exact CFSG.SectionRank.le_pRank (Fact.out : q.Prime).one_lt hz hel hcard
-
 theorem isStronglyPEmbedded_of_rankThreeGamma_le_sylow {q : ℕ} [Fact q.Prime] {S H : Subgroup G}
     (hS : CFSG.ABGLocalTools.IsSylowOf q S ⊤) (hS1 : S ≠ ⊥)
     (hΓ : rankThreeGamma 1 q S ≤ H) (hH : H ≠ ⊤) : IsStronglyPEmbedded q H := by
   have hNS : normalizer (S : Set G) ≤ H :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := q) (k := 1) le_rfl
-      (one_le_pRank_of_isPGroup hS.isPGroup hS1)).trans hΓ
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := q) (k := 1) le_rfl
+      (PartOne.Section8.covfacts_gamma_one_le_pRank hS.isPGroup hS1)).trans hΓ
   have hSH : S ≤ H := (Subgroup.le_normalizer (H := S)).trans hNS
   exact CFSG.RankThree.PartOne.isStronglyPEmbedded_of_normalizer_sylow_le hH
     (hS.of_le hSH le_top) hS1 hNS fun x hx hxo =>

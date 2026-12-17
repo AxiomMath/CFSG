@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,9 +35,6 @@ theorem eq_of_mem_zpowers_four {t x : G} (ht : orderOf t = 4) (hx : x ∈ zpower
     calc t ^ (3 : ℤ) * t = t ^ 4 := by rw [zpow_ofNat]; group
       _ = 1 := ht4
 
-theorem orderOf_sq_of_four {t : G} (ht : orderOf t = 4) : orderOf (t ^ 2) = 2 := by
-  rw [orderOf_pow_of_dvd (by norm_num) (by rw [ht]; norm_num), ht]
-
 theorem eq_sq_of_orderOf_two {t x : G} (ht : orderOf t = 4) (hx : x ∈ zpowers t)
     (hx2 : orderOf x = 2) : x = t ^ 2 := by
   rcases eq_of_mem_zpowers_four ht hx with rfl | rfl | rfl | rfl
@@ -43,14 +42,6 @@ theorem eq_sq_of_orderOf_two {t x : G} (ht : orderOf t = 4) (hx : x ∈ zpowers 
   · omega
   · rfl
   · rw [orderOf_inv] at hx2; omega
-
-theorem eq_or_eq_inv_of_orderOf_four {t x : G} (ht : orderOf t = 4) (hx : x ∈ zpowers t)
-    (hx4 : orderOf x = 4) : x = t ∨ x = t⁻¹ := by
-  rcases eq_of_mem_zpowers_four ht hx with rfl | rfl | rfl | rfl
-  · rw [orderOf_one] at hx4; omega
-  · exact Or.inl rfl
-  · rw [orderOf_sq_of_four ht] at hx4; omega
-  · exact Or.inr rfl
 
 section Cyclic4
 
@@ -93,7 +84,7 @@ theorem false_of_bender27 {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [K.No
   have hCP : ∀ {T₁ T₂ : Subgroup Y}, T₁ ∈ 𝒯 → T₂ ∈ 𝒯 → ∀ {x y : Y}, x ∈ T₁ → y ∈ T₂ →
       x * y ≠ y * x → T₁ = T₂ := fun hT₁ hT₂ x y hx hy hxy => by
     by_contra hne
-    exact hxy (commute_of_commutator_eq_bot (hcomm _ hT₁ _ hT₂ hne) hx hy)
+    exact hxy (comm_of_commutator_eq_bot (hcomm _ hT₁ _ hT₂ hne) hx hy)
   have ha1 : a ≠ 1 := haΓ.1
   have haa : a ^ 2 = 1 := by rw [← ha2]; exact pow_orderOf_eq_one a
   have haT : a ∈ T := mem_inf.mpr ⟨hΓP a haΓ, haK⟩
@@ -184,7 +175,7 @@ theorem false_of_bender27 {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [K.No
           rw [hd.inf_centralizer, mem_bot] at hmem
           have h2 : n⁻¹ * p * n = p⁻¹ := eq_inv_of_mul_eq_one_right hmem
           rw [h2, mul_inv_cancel, inv_mul_cancel]
-      · have hyt := commute_of_commutator_eq_bot (hcomm T'' hT'' T₁ hT₁ hTT) hyT'' ht₁T
+      · have hyt := comm_of_commutator_eq_bot (hcomm T'' hT'' T₁ hT₁ hTT) hyT'' ht₁T
         rw [hy, hpc] at hyt
         have h1 : (n⁻¹ * p * n) * p * (c * c) = p * (n⁻¹ * p * n) * (c * c) := by
           calc (n⁻¹ * p * n) * p * (c * c) = ((n⁻¹ * p * n) * c) * (p * c) := by
@@ -211,7 +202,7 @@ theorem false_of_bender27 {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [K.No
         have : t₁⁻¹ * t₁⁻¹ = a⁻¹ := by rw [hat]; group
         rw [this]
         exact inv_mem haZ
-    · have hxt := commute_of_commutator_eq_bot (hcomm T' hT' T₁ hT₁ hTT) hxT' ht₁T
+    · have hxt := comm_of_commutator_eq_bot (hcomm T' hT' T₁ hT₁ hTT) hxT' ht₁T
       have hmT : s⁻¹ * t₁ * s * t₁⁻¹ ∈ T := by
         have : s⁻¹ * t₁ * s * t₁⁻¹ = s⁻¹ * (t₁ * s * t₁⁻¹) := by group
         rw [this]

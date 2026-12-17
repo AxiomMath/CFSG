@@ -12,14 +12,6 @@ open CFSG.Assembly CFSG.ABGLocalTools
 
 variable {G : Type} [Group G]
 
-theorem mem_cj_iff' (g : G) (H : Subgroup G) (x : G) : x ∈ cj g H ↔ g⁻¹ * x * g ∈ H := by
-  show x ∈ H.map (MulAut.conj g).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem mem_cj_of_mem' (g : G) {H : Subgroup G} {x : G} (hx : x ∈ H) : g * x * g⁻¹ ∈ cj g H :=
-  Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-
 theorem side_case {L V Z J T S M : Subgroup G} {e : ℕ} (hs : Sp4Side G L V Z J T M e)
     (hSM : S ⊓ M = T) {x n : G} (hxS : x ∈ S) (hn : n ∈ M) (hx : n⁻¹ * x * n ∈ J) : x ∈ J := by
   have hL : n * (n⁻¹ * x * n) * n⁻¹ ∈ L := by
@@ -36,16 +28,13 @@ theorem side_case {L V Z J T S M : Subgroup G} {e : ℕ} (hs : Sp4Side G L V Z J
 
 theorem cj_cj' (a b : G) (H : Subgroup G) : cj a (cj b H) = cj (a * b) H := by
   ext x
-  rw [mem_cj_iff', mem_cj_iff', mem_cj_iff']
+  rw [mem_cj_iff, mem_cj_iff, mem_cj_iff]
   have : b⁻¹ * (a⁻¹ * x * a) * b = (a * b)⁻¹ * x * (a * b) := by group
   rw [this]
 
-theorem card_cj' (g : G) (H : Subgroup G) : Nat.card (cj g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem elemAb2_cj' (g : G) {H : Subgroup G} (hH : ElemAb2 H) : ElemAb2 (cj g H) := by
   intro x hx y hy
-  rw [mem_cj_iff'] at hx hy
+  rw [mem_cj_iff] at hx hy
   obtain ⟨h1, h2⟩ := hH _ hx _ hy
   refine ⟨?_, ?_⟩
   · calc x * y = g * (g⁻¹ * x * g * (g⁻¹ * y * g)) * g⁻¹ := by group
@@ -55,16 +44,10 @@ theorem elemAb2_cj' (g : G) {H : Subgroup G} (hH : ElemAb2 H) : ElemAb2 (cj g H)
     calc x * x = g * (g⁻¹ * x * g * (g⁻¹ * x * g)) * g⁻¹ := by group
       _ = 1 := by rw [h3]; group
 
-theorem cj_mono' (g : G) {H K : Subgroup G} (h : H ≤ K) : cj g H ≤ cj g K :=
-  Subgroup.map_mono h
-
-theorem cj_sup' (g : G) (A B : Subgroup G) : cj g (A ⊔ B) = cj g A ⊔ cj g B :=
-  Subgroup.map_sup _ _ _
-
 theorem cj_eq_of_mem_normalizer' {g : G} {H : Subgroup G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) : cj g H = H := by
   ext y
-  rw [mem_cj_iff']
+  rw [mem_cj_iff]
   have h1 := Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * y * g)
   have h2 : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
   rw [h2] at h1
@@ -78,7 +61,7 @@ theorem exists_conj_le_sylow' [Finite G] {S K U : Subgroup G} (hS : IsSylowOf 2 
   have hP : IsSylowOf 2 ((Q : Subgroup K).map K.subtype) K := ⟨Q, rfl⟩
   obtain ⟨k, hk, hkc⟩ := hS.exists_mem_conj hP
   refine ⟨k⁻¹, K.inv_mem hk, fun x hx => ?_⟩
-  rw [mem_cj_iff', inv_inv] at hx
+  rw [mem_cj_iff, inv_inv] at hx
   have hxP : k * x * k⁻¹ ∈ (Q : Subgroup K).map K.subtype :=
     ⟨⟨k * x * k⁻¹, hUK hx⟩, hQ (Subgroup.mem_subgroupOf.2 hx), rfl⟩
   have h1 := (hkc _).1 hxP
@@ -131,7 +114,7 @@ theorem utype_case (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) (h410 : Sp
   have hcent := inf_central' h.base.sup h.base.elem_V h.base.elem_V₂ hig
   have hcj : cj g J ≤ Subgroup.centralizer ({i} : Set G) := by
     intro z hz
-    rw [mem_cj_iff'] at hz
+    rw [mem_cj_iff] at hz
     have h0 := hcent hz
     rw [Subgroup.mem_centralizer_singleton_iff] at h0 ⊢
     have h1 : g⁻¹ * (z * i) * g = g⁻¹ * (i * z) * g := by
@@ -151,14 +134,14 @@ theorem utype_case (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) (h410 : Sp
   have hV₂J : V₂ ≤ J := by rw [← h.base.sup]; exact le_sup_right
   have hA : ∀ W : Subgroup G, W ≤ cj (n * g) J → ElemAb2 W → Nat.card W = 2 ^ (3 * e) →
       W = V ∨ W = V₂ := fun W hW hW2 hWc => h.base.A_S W (hW.trans hnle) hW2 hWc
-  have h1 := hA (cj (n * g) V) (cj_mono' _ hVJ) (elemAb2_cj' _ h.base.elem_V)
-    (by rw [card_cj', h.base.card_V])
-  have h2 := hA (cj (n * g) V₂) (cj_mono' _ hV₂J) (elemAb2_cj' _ h.base.elem_V₂)
-    (by rw [card_cj', h.base.card_V₂])
+  have h1 := hA (cj (n * g) V) (cj_mono _ hVJ) (elemAb2_cj' _ h.base.elem_V)
+    (by rw [card_cj, h.base.card_V])
+  have h2 := hA (cj (n * g) V₂) (cj_mono _ hV₂J) (elemAb2_cj' _ h.base.elem_V₂)
+    (by rw [card_cj, h.base.card_V₂])
   have hne : cj (n * g) V ≠ cj (n * g) V₂ := fun hh =>
     V_ne_V₂' h (Subgroup.map_injective (MulAut.conj (n * g)).injective hh)
   have hJJ : cj (n * g) J = J := by
-    rw [← h.base.sup, cj_sup']
+    rw [← h.base.sup, cj_sup_eq]
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
     · exact absurd (h1.trans h2.symm) hne
     · rw [h1, h2]
@@ -170,7 +153,7 @@ theorem utype_case (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) (h410 : Sp
     have h4 : n⁻¹ * (n * g) = g := by group
     rw [h4] at h3
     exact h3.symm
-  have : x ∈ cj g J := (mem_cj_iff' g J x).2 hx
+  have : x ∈ cj g J := (mem_cj_iff g J x).2 hx
   rwa [hgJ] at this
 
 omit [Finite G] in
@@ -183,7 +166,7 @@ theorem ti_normalizer {L' V' Z' M' : Subgroup G} (hs : Sp4Side G L' V' Z' J T M'
     rw [h2, h1]
     group
   have hv : n⁻¹ * w * n ∈ cj n⁻¹ Z' := by
-    rw [mem_cj_iff', inv_inv]
+    rw [mem_cj_iff, inv_inv]
     have h3 : n * (n⁻¹ * w * n) * n⁻¹ = w := by group
     rw [h3]
     exact hw
@@ -196,7 +179,7 @@ theorem ti_normalizer {L' V' Z' M' : Subgroup G} (hs : Sp4Side G L' V' Z' J T M'
   rw [← hs.normalizer_Z, Subgroup.mem_normalizer_iff]
   intro y
   have h4 : y ∈ Z' ↔ y ∈ cj n⁻¹ Z' := by rw [hcj]
-  rw [h4, mem_cj_iff', inv_inv]
+  rw [h4, mem_cj_iff, inv_inv]
 
 theorem z_case (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) {i g x : G}
     (hi : i ∈ Z ∨ i ∈ Z₂) (hi1 : i ≠ 1) (hig : g⁻¹ * i * g ∈ Z ∨ g⁻¹ * i * g ∈ Z₂)
@@ -218,7 +201,7 @@ theorem z_case (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) {i g x : G}
     exact side_case h.side₁ h.base.S_inf_M hxS hn hx
   ·
     have hw : s * i * s⁻¹ ∈ Z₂ := by
-      have := mem_cj_of_mem' s hi
+      have := mul_mem_cj s hi
       rwa [hZs.1] at this
     have hn : s * g ∈ M₂ := ti_normalizer h.side₂ hw (hconj i hi1) (by rw [hsi]; exact hig)
     have := side_case h.side₂ h.base.S_inf_M₂ hxs hn (by rw [hsx]; exact hx)
@@ -226,7 +209,7 @@ theorem z_case (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) {i g x : G}
     simpa [mul_assoc] using h5
   ·
     have hw : s * i * s⁻¹ ∈ Z := by
-      have := mem_cj_of_mem' s hi
+      have := mul_mem_cj s hi
       rwa [hZs.2] at this
     have hn : s * g ∈ M := ti_normalizer h.side₁ hw (hconj i hi1) (by rw [hsi]; exact hig)
     have := side_case h.side₁ h.base.S_inf_M hxs hn (by rw [hsx]; exact hx)
@@ -283,11 +266,11 @@ theorem sp4_413 (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) (h410 : Sp4St
       have hiVV : x * x ∈ V ⊓ V₂ := by
         rcases hiV with hv | hv
         · refine ⟨hv, ?_⟩
-          have := mem_cj_of_mem' x hv
+          have := mul_mem_cj x hv
           rw [hcomm, hsw.1] at this
           exact this
         · refine ⟨?_, hv⟩
-          have := mem_cj_of_mem' x hv
+          have := mul_mem_cj x hv
           rw [hcomm, hsw.2] at this
           exact this
       have hig : g⁻¹ * (x * x) * g ∈ V ⊓ V₂ := by rw [hid]; exact hxg2

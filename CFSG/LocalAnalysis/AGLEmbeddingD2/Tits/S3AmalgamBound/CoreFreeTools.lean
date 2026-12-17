@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Permutable
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -86,7 +88,7 @@ theorem eq_of_card_eq_prime_of_pRank_le_one {p : ℕ} (hp : p.Prime) {S Y P : Su
         exact ⟨w, hw, y, hy, hcomm w hw y hy⟩
     have hcard := card_sup_of_permutable hperm hinf
     rw [hW, hZ₁card] at hcard
-    have hcoe := coe_sup_eq_mul_of_permutable hperm
+    have hcoe := coe_sup_eq_mul_of_mul_comm hperm
     have hWp : ∀ w ∈ W, w ^ p = 1 := by
       intro w hw
       have := pow_card_eq_one' (G := W) (x := ⟨w, hw⟩)

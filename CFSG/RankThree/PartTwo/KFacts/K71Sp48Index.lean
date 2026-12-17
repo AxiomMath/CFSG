@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -117,21 +118,13 @@ section Index
 
 variable {F : Type} [Field F] [CharP F 2] [Finite F]
 
-omit [Finite F] in
-theorem three_ne_zero_of_charTwo : (3 : F) ≠ 0 := by
-  have h31 : (3 : F) = 1 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    linear_combination h2
-  rw [h31]
-  exact one_ne_zero
-
 theorem card_le_three_mul_card_inf_sp4T (hF : 4 ≤ Nat.card F)
     {E : Subgroup (StatedSp 2 F)} (hE : E ≤ Subgroup.centralizer {sp4T F})
     (hE3 : ∀ y ∈ E, y ^ 3 = 1) :
     Nat.card E ≤
       3 * Nat.card (E ⊓ inSubgroup perfectResidual (Subgroup.centralizer {sp4T F}) :
         Subgroup (StatedSp 2 F)) := by
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3 : (3 : F) ≠ 0 := three_ne_zero_char_two
   set f : E →* (Matrix (Fin 2) (Fin 2) F)ˣ :=
     (block0Hom F h3).toHomUnits.comp (Subgroup.inclusion hE) with hf
   have hfval : ∀ y : E, ((f y : (Matrix (Fin 2) (Fin 2) F)ˣ) : Matrix (Fin 2) (Fin 2) F) =
@@ -192,7 +185,7 @@ theorem card_le_three_mul_card_inf_sp4T (hF : 4 ≤ Nat.card F)
 
 theorem sp4T_not_mem_perfectResidual (hF : 4 ≤ Nat.card F) :
     sp4T F ∉ inSubgroup perfectResidual (Subgroup.centralizer {sp4T F}) := by
-  rw [inSubgroup_perfectResidual_centralizer_sp4T_eq three_ne_zero_of_charTwo hF]
+  rw [inSubgroup_perfectResidual_centralizer_sp4T_eq three_ne_zero_char_two hF]
   rintro ⟨B, hB⟩
   have h1 := congrArg (fun g : StatedSp 2 F =>
     ((g : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) (.inl 0) (.inl 0)) hB

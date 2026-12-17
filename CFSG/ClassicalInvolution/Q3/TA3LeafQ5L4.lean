@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4Nc
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4Lin
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4T2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,17 +16,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.ComponentClassif
   PSpL HBlocks StabL
 
 namespace Q5L4
-
-theorem odd_of_pow_mod_eight_ne_one {p f : ℕ} (hp : Odd p) (h : p ^ f % 8 ≠ 1) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | hf
-  · exfalso
-    apply h
-    have hm : Odd (p ^ k) := hp.pow
-    rw [pow_add, Nat.mul_mod]
-    have h8 : p ^ k % 8 < 8 := Nat.mod_lt _ (by norm_num)
-    have hodd8 : p ^ k % 2 = 1 := Nat.odd_iff.mp hm
-    interval_cases hr : p ^ k % 8 <;> omega
-  · exact hf
 
 variable {K : Type} [Field K] [Fintype K]
 
@@ -99,13 +89,13 @@ theorem noQ8Datum_l4Ne3 : ∀ (F : Type) [Group F], SmallL4Ne3 F → NoQ8Datum F
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h8, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC _ R S t hD _
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let := Fintype.ofFinite K
   let e : ↥N ≃* projectiveSL 4 K := eN.trans (e₀.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 K)))
   obtain ⟨hodd, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
-  have hfo : Odd f := Q5L4.odd_of_pow_mod_eight_ne_one (hp.odd_of_ne_two hp2) h8
+  have hfo : Odd f := odd_of_pow_mod_eight_ne_one (hp.odd_of_ne_two hp2) h8
   have hKodd : Odd (Nat.card K) := hK ▸ hodd
   have hchar : ringChar K ≠ 2 := by
     rw [Ne, FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card]
@@ -133,7 +123,7 @@ theorem noQ8Datum_l4Ne3 : ∀ (F : Type) [Group F], SmallL4Ne3 F → NoQ8Datum F
     have hu : e' ⟨t, htN⟩ = proj 4 K k₀ := by
       rw [show e' ⟨t, htN⟩ = MulAut.conj (proj 4 K h) (e ⟨t, htN⟩) from rfl, ← hg, hh]
     obtain ⟨-, hpf⟩ := Q5L4.J₀_eq_L h4K
-    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) Q5L4.J₀_le_centralizer
+    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) PSpL.J₀_le_centralizer
       (fun M hM hMp => le_J₀ hM hMp) (Q5L4.noOddNormal_J₀ h4K) (Q5L4.noQ8Fix_Nc h4K hp hK)
 
 theorem smallSimpleLeaf_l4Ne3 : SmallSimpleLeaf SmallL4Ne3 :=

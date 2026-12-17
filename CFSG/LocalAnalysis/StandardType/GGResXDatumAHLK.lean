@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormNbr
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumAHL
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumARank
 public import CFSG.LocalAnalysis.StandardType.GGGammaHypsK
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -66,7 +67,7 @@ theorem ggResXDatumA_compat_K (_hRig : GGLabelRigidInput)
     intro k hk
     exact Subgroup.mem_centralizer_singleton_iff.mp (hKy hk)
   obtain ⟨hnk, hbk, α, hlin, hpair, hyker⟩ :=
-    ggHLT_lin (ggHLT_odd_ggTorM hlab) hdvdM hBs hSdef hN w hw V ι hyB hyK
+    ggHLT_lin (l05nPlB1_odd_ggTorM hlab) hdvdM hBs hSdef hN w hw V ι hyB hyK
   let φ : Fin lab.rank → MulAut ↥Bs := fun k => ggTDρB K Bs (ggTDnH w hnk k)
   let hvec : Fin lab.rank → V := fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))
   have hfx : ∀ i, α i (hvec i) = 2 := by
@@ -100,7 +101,7 @@ theorem ggResXDatumA_compat_K (_hRig : GGLabelRigidInput)
     simpa only [ψ] using hw.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   refine ⟨lab, hlab, hHas, htag, hrank, hdvd, hdvdM, Fin lab.rank, inferInstance, inferInstance,
     CoxeterMatrix.A lab.rank, CartanMatrix.A lab.rank, V, hVadd, hVmod, ι, φ, hvec, α,
-    Equiv.refl _, ggHLT_coxeter_reindex_refl _, ggHLT_weyl_A (by omega),
+    Equiv.refl _, ggHLT_coxeter_reindex_refl _, ggResII_isWeyl_A (by omega),
     ggIntCartan_A lab.rank, hlin, hrefl, hpair, ⟨e, he⟩, hcl, S, hN, hW', hM, ψ, hcompat, hA⟩
 
 end CFSG.StandardType

@@ -22,7 +22,7 @@ theorem glaPComponent_of_isComponentOf_of_pPrimeCoreOf_eq_bot {G : Type*} [Group
   refine ⟨hJ.1, hJ.2.1, ⟨le_top, barX_isSubnormal_top p hJ.2.1, ?_⟩, ?_⟩
   · let e : ↥J ≃* ↥(barX p C J) :=
       (Subgroup.subgroupOfEquivOfLe hJ.1).symm.trans (Subgroup.equivMapOfInjective _ _ hinj)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hJ.2.2
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hJ.2.2
   · intro J' hlt _ heq
     have h1 : J'.subgroupOf C = J.subgroupOf C := Subgroup.map_injective hinj heq
     have h2 : J' = J := by
@@ -43,7 +43,7 @@ theorem centralizer_pCore_le_pCore_of_noComp {G : Type*} [Group G] [Finite G] {p
         exact y.2
       · have h := hL.2.1.map C.subtype
         rwa [Subgroup.map_top, Subgroup.range_subtype] at h
-      · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+      · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
           (Subgroup.equivMapOfInjective L C.subtype C.subtype_injective) hL.2.2
     exact hnc (L.map C.subtype)
       (glaPComponent_of_isComponentOf_of_pPrimeCoreOf_eq_bot hO hcomp)

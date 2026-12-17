@@ -43,12 +43,6 @@ namespace CFSG.LieType.Ree
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.BorelTits
   CFSG.LieType.RootSystem
 
-theorem wordProd_smul {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 namespace ReeTag
 
 variable {t : ReeTag} {K : Type} [Field K]
@@ -129,7 +123,7 @@ variable (t) in
 
 theorem negOne_smul_single (t : ReeTag) (i : Fin t.tag.rank) :
     t.negOne • (Pi.single i 1 : Fin t.tag.rank → ℤ) = -Pi.single i 1 := by
-  rw [negOne, wordProd_smul]
+  rw [negOne, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   cases t <;> decide +kernel
 
@@ -296,3 +290,22 @@ theorem exceptional_short_faithful (t : ReeTag) (K : Type) [Field K] [Finite K]
   shortFaithful (CharP.cast_eq_zero K t.prime) g hg h
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.RankThree.PartOne.KLR
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+
+public theorem _root_.CFSG.RankThree.Chevalley.dualRoot_neg_F4 {γ : Fin ReeTag.F4.tag.rank → ℤ} (hγ : IsRoot ReeTag.F4.tag γ) :
+    ReeTag.F4.dualRoot (-γ) = -ReeTag.F4.dualRoot γ := by
+  funext j
+  have hdvd : ReeTag.F4.quadForm γ ∣ 2 * ReeTag.F4.dualMapInt γ j :=
+    Int.dvd_of_emod_eq_zero ((ReeTag.rootDualityCheck_spec hγ).2.1 j)
+  have h1 : ReeTag.F4.dualMapInt (-γ) j = -ReeTag.F4.dualMapInt γ j := by
+    simp [ReeTag.dualMapInt]
+  simp only [ReeTag.dualRoot, Pi.neg_apply, h1, ReeTag.quadForm_neg]
+  rw [mul_neg, Int.neg_ediv_of_dvd hdvd]
+
+end CFSG.RankThree.PartOne.KLR

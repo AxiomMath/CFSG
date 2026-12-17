@@ -54,7 +54,7 @@ theorem gs81Step10CDiagInput_of (I : In81)
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h2 := orderOf_dvd_natCard (⟨z', h1⟩ : ↥(pPrimeCore 2 ↥F))
     rw [Subgroup.orderOf_mk, hz'2] at h2
-    exact Nat.not_even_iff_odd.mpr OddQuot.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
+    exact Nat.not_even_iff_odd.mpr Burgoyne.C.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
   have hJF : ∀ {J : Subgroup H}, X10.AzComp K d J → J ≤ F := fun hJc =>
     hJc.1.trans inf_le_right
   obtain ⟨hC₁, hP₁, hE₁⟩ := Hyp59.L81Hyp.Data.azComp_facts hS hJ₁

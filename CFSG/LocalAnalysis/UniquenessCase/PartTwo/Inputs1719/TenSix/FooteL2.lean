@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteGen
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneration
 import CFSG.GF2Type.Aschbacher1976Common.DihedralRank
 import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,12 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix
 open CFSG.GH74.GLS.IVK CFSG.Open Subgroup
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K]
-
-private theorem mulAut_conj_mul_conj (α : MulAut K) (x : K) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 private theorem conj_mem_gammaRk_of_commute {m : ℕ} {A Y D : Subgroup (MulAut K)}
     (hY : innAut K ≤ Y) (hDA : D ≤ A) (hD : 2 ^ m ≤ Nat.card D) {x : K}
@@ -48,7 +44,7 @@ private theorem conj_mem_gammaRk_one_of_fixed {A Y : Subgroup (MulAut K)} (hY : 
     MulAut.conj x ∈ gammaRk 1 A Y := by
   refine conj_mem_gammaRk_one_of_commute hY hγA hγ2 hγ1 ?_
   have h0 : γ * MulAut.conj x * γ⁻¹ = MulAut.conj x := by
-    rw [mulAut_conj_mul_conj, hx]
+    rw [mul_conj_mul_inv, hx]
   calc MulAut.conj x * γ = (γ * MulAut.conj x * γ⁻¹) * γ := by rw [h0]
     _ = γ * MulAut.conj x := by group
 
@@ -76,7 +72,7 @@ private theorem exists_two_ne_one {A : Subgroup (MulAut K)} (hA : IsElemAbelian 
     have : Nat.card A = 2 := by rw [← h, hcard]
     omega
   obtain ⟨β, hβA, hβnot⟩ :=
-    (IsConcreteLE.lt_iff_le_and_exists.mp (lt_of_le_of_ne (Subgroup.zpowers_le.mpr hαA) hne')).2
+    (lt_iff_le_and_exists_mem_notMem.mp (lt_of_le_of_ne (Subgroup.zpowers_le.mpr hαA) hne')).2
   refine ⟨α, β, hαA, hβA, hα2, hA.2 β hβA, hα1, ?_, ?_⟩
   · intro hβ1
     exact hβnot (hβ1 ▸ Subgroup.one_mem (Subgroup.zpowers α))
@@ -197,7 +193,7 @@ private theorem hasDihedralSylowTwo_of_mulEquiv_L2 (hF : L2Field F) (e : K ≃* 
   obtain ⟨m, hm, ⟨d⟩⟩ := hgw S
   have h1 : CFSG.ComponentClassification.AschbacherKnownGroup.HasDihedralSylowTwo
       (CFSG.GorensteinWalter.PSL2 F) := ⟨S, m + 1, by omega, ⟨by simpa using d⟩⟩
-  exact CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2.hasDihedralSylowTwo_of_mulEquiv
+  exact CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer
     (e.trans (L2.equivPSL F)).symm h1
 
 
@@ -242,7 +238,7 @@ private theorem innAut_le_gammaRk_one_of_four_group_generation {A : Subgroup (Mu
     have hγG : γ ∈ gammaRk 1 A Y :=
       mem_gammaRk_of_mem hAY (by simpa using hA2) (hset γ hγ).1
     simp only [hHdef, Subgroup.mem_comap] at hx ⊢
-    rw [← mulAut_conj_mul_conj γ x]
+    rw [← mul_conj_mul_inv γ x]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hγG hx) (Subgroup.inv_mem _ hγG)
   have hP1 : ∀ γ ∈ ({α, β, α * β} : Set (MulAut K)), ∀ x : K, γ x = x →
       Odd (orderOf x) → x ∈ H := by
@@ -302,7 +298,7 @@ theorem innAut_le_gammaRk_one_of_card_eight (hF : L2Field F) (e : K ≃* L2 F)
   have : Finite K := Finite.of_injective (e : K → L2 F) e.injective
   have hcenter : Subgroup.center K = ⊥ := center_eq_bot_of_mulEquiv_L2 e
   have hconjinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    CFSG.ComponentClassification.FooteLit.injective_mulAut_conj hcenter
+    conj_injective_of_center_bot hcenter
   have hdih : CFSG.ComponentClassification.AschbacherKnownGroup.HasDihedralSylowTwo K :=
     hasDihedralSylowTwo_of_mulEquiv_L2 hF e
   have hEel : IsElemAbelian 2 (A.comap (MulAut.conj : K →* MulAut K)) :=
@@ -321,7 +317,7 @@ theorem innAut_le_gammaRk_one_of_card_eight (hF : L2Field F) (e : K ≃* L2 F)
     have h1 : A ⊓ innAut K = A := inf_eq_left.mpr hAle
     have h2 : Nat.card ↥(A ⊓ innAut K) = 8 := by rw [h1, h8]
     omega
-  obtain ⟨α, hαA, hαout⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨α, hαA, hαout⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hα1 : α ≠ 1 := fun h => hαout (h ▸ Subgroup.one_mem (innAut K))
   have hα2 : α ^ 2 = 1 := hA.2 α hαA
   obtain ⟨f, hf, hq⟩ := CFSG.ABGLocalTools.card_eq_ringChar_pow (F := F)
@@ -341,7 +337,7 @@ theorem innAut_le_gammaRk_one_of_card_eight (hF : L2Field F) (e : K ≃* L2 F)
     rw [h, h8] at hcardα
     omega
   obtain ⟨β, hβA, hβnot⟩ :=
-    (IsConcreteLE.lt_iff_le_and_exists.mp (lt_of_le_of_ne (Subgroup.zpowers_le.mpr hαA) hne')).2
+    (lt_iff_le_and_exists_mem_notMem.mp (lt_of_le_of_ne (Subgroup.zpowers_le.mpr hαA) hne')).2
   have hβ1 : β ≠ 1 := fun h => hβnot (h ▸ Subgroup.one_mem (Subgroup.zpowers α))
   have hβ2 : β ^ 2 = 1 := hA.2 β hβA
   have hαβ : α * β = β * α := hcommA α hαA β hβA
@@ -409,7 +405,7 @@ theorem innAut_le_gammaRk_two_of_card_eight (hF : L2Field F) (h9 : 9 < Nat.card 
     simp only [hHdef, Subgroup.mem_comap]
     refine conj_mem_gammaRk_of_commute hIY hWA hW4 fun d hd => ?_
     have h0 : d * MulAut.conj x * d⁻¹ = MulAut.conj x := by
-      rw [mulAut_conj_mul_conj, hfix d hd]
+      rw [mul_conj_mul_inv, hfix d hd]
     calc MulAut.conj x * d = (d * MulAut.conj x * d⁻¹) * d := by rw [h0]
       _ = d * MulAut.conj x := by group
   rw [innAut, ← Subgroup.map_top (MulAut.conj : K →* MulAut K), Subgroup.map_le_iff_le_comap]

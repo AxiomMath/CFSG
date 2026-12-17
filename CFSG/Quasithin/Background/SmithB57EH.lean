@@ -97,7 +97,7 @@ theorem move_mem (x : LG 6) (w : V) : D.f x w * w⁻¹ ∈ commV L :=
 theorem der_isDer (w : V) : IsDer n6ActL (D.der w) := by
   intro x y
   have hmem : D.f x (D.mv y w : V) ∈ commV L :=
-    FFC.commV_invariant (S.conj_mem D.hP4 (D.f_mem_G x)) (D.mv y w).2
+    CGT.PushingUpLit.CGT6.commV_invariant_norm (S.conj_mem D.hP4 (D.f_mem_G x)) (D.mv y w).2
   have e : D.mv (x * y) w = ⟨D.f x (D.mv y w : V), hmem⟩ * D.mv x w := by
     apply Subtype.ext
     show D.f ((x : Perm (Fin 6)) * y) w * w⁻¹ = D.f x (D.f y w * w⁻¹) * (D.f x w * w⁻¹)
@@ -110,7 +110,7 @@ theorem der_conj {w : V} {s : Perm (Fin 6)} (hs : D.f s w = w) (hs' : D.f s⁻¹
     (x y : LG 6) (hy : (y : Perm (Fin 6)) = s * x * s⁻¹) :
     D.der w y = n6Act s (D.der w x) := by
   have hmem : D.f s (D.mv x w : V) ∈ commV L :=
-    FFC.commV_invariant (S.conj_mem D.hP4 (D.f_mem_G s)) (D.mv x w).2
+    CGT.PushingUpLit.CGT6.commV_invariant_norm (S.conj_mem D.hP4 (D.f_mem_G s)) (D.mv x w).2
   have e : D.mv y w = ⟨D.f s (D.mv x w : V), hmem⟩ := by
     apply Subtype.ext
     show D.f y w * w⁻¹ = D.f s (D.f x w * w⁻¹)
@@ -195,7 +195,7 @@ theorem split_W :
     intro l hl
     obtain ⟨σl, rfl⟩ := D.f_surj ((le_sup_left : L ≤ L ⊔ A) hl)
     set x : LG 6 := ⟨σl, (D.mem_L_iff σl).1 hl⟩ with hx
-    have hlu : D.f σl u ∈ commV L := FFC.commV_invariant (S.conj_mem D.hP4 (D.f_mem_G σl)) u.2
+    have hlu : D.f σl u ∈ commV L := CGT.PushingUpLit.CGT6.commV_invariant_norm (S.conj_mem D.hP4 (D.f_mem_G σl)) u.2
     set m₂ : ↥(commV L) := ⟨D.f σl u, hlu⟩ * u⁻¹ with hm₂
     have hm : D.f σl v * v⁻¹ = ((D.mv x w₀ * m₂⁻¹ : ↥(commV L)) : V) := by
       show D.f σl (w₀ * (u : V)⁻¹) * (w₀ * (u : V)⁻¹)⁻¹ =
@@ -212,7 +212,7 @@ theorem split_W :
     intro g hg
     rw [hv, map_mul, map_inv, hw₀A g hg, huA g hg]
   have hvM : v ∈ fixV (L ⊔ A) := by
-    rw [FFC.fixV_sup]
+    rw [LocalAnalysis.RankThreeUC.fixV_sup_RT]
     exact ⟨hvL, hvA⟩
   have hvW : v ∈ fixV (pCoreOf 3 G) :=
     (fixV (pCoreOf 3 G)).mul_mem hw₀.1 ((fixV (pCoreOf 3 G)).inv_mem (D.U_le_W u.2))

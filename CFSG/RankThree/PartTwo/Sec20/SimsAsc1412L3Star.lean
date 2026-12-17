@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3Gen
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
 import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -141,7 +147,7 @@ theorem omegaG_jG_le_of_mem_famG_zero1412 {T A : Subgroup G} (hA : A ∈ Sec3.fa
         one_zpow]
   have hle := Sec3.card_le_two_pow_pRank (sup_le hA.1 ((zpowers_le).mpr (hET ⟨hzJ, hzc, hz2⟩)))
     hel
-  have hcard := Sec3.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [hinf, Subgroup.card_bot, mul_one, hA.2.2, hzp, Nat.sub_zero] at hcard
   rw [hcard] at hle
   have : 2 ^ CFSG.pRank 2 T * 2 ≤ 2 ^ CFSG.pRank 2 T * 1 := by simp at hle
@@ -160,15 +166,6 @@ theorem relIndex_eq_card_map1412 (hK : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X) (A 
     (CFSG.pCore 2 X).relIndex A =
       Nat.card (A.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X))) := by
   rw [← relIndex_ker, QuotientGroup.ker_mk', hK]
-
-omit [Finite X] in
-theorem isElemTwo_map1412 {Y : Type*} [Group Y] (f : X →* Y) {A : Subgroup X}
-    (hA : Sec3.IsElemTwo A) : Sec3.IsElemTwo (A.map f) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hA.1 a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, hA.2 a ha, map_one]
 
 theorem exists_outer_of_star1412 (hK : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X)
     (hstar : Star1412 X S)
@@ -201,7 +198,7 @@ theorem exists_outer_of_star1412 (hK : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X)
   have h4 : Nat.card ↥(L.map π ⊓ A.map π) = 4 := by
     have hpos : 0 < Nat.card ↥(L.map π ⊓ A.map π) := Nat.card_pos
     have hpos' : 0 < (L.map π).relIndex (A.map π) :=
-      Nat.pos_of_ne_zero (Sec3.relIndex_ne_zero_of_finite _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     nlinarith
   refine ⟨A, hA, hAQ, hA8, h4, ?_⟩
   by_contra hall
@@ -212,17 +209,6 @@ theorem exists_outer_of_star1412 (hK : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X)
   have : L.map π ⊓ A.map π = A.map π := inf_eq_right.mpr hle
   rw [this, hcard] at h4
   norm_num at h4
-
-theorem not_isPGroup_of_simple1412 {Ω : Type*} [Group Ω] [Finite Ω] [IsSimpleGroup Ω]
-    (hnc : ∃ x y : Ω, x * y ≠ y * x) {p : ℕ} [Fact p.Prime] : ¬ IsPGroup p Ω := by
-  intro hp
-  obtain ⟨x, y, hxy⟩ := hnc
-  have : Nontrivial Ω := ⟨⟨x * y, y * x, hxy⟩⟩
-  have hZ := hp.center_nontrivial
-  rcases (Subgroup.center Ω).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact ((Subgroup.nontrivial_iff_ne_bot (Subgroup.center Ω)).mp hZ) h
-  · have hx : x ∈ Subgroup.center Ω := h ▸ Subgroup.mem_top x
-    exact hxy ((Subgroup.mem_center_iff.mp hx y).symm)
 
 theorem inf_eq_bot_of_inf_omegaOut_eq_bot1412 {G : Type*} [Group G] {L : Subgroup G} {b : G}
     (hout : OuterInput1412 L b) {R : Subgroup G}
@@ -286,7 +272,7 @@ theorem le_zpowers_of_isPGroup_normal1412 {G : Type*} [Group G] [Finite G] {L : 
     rcases omegaOut_le_or_inf_eq_bot1412 hout hRn with hle | h
     · exfalso
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact not_isPGroup_of_simple1412 hout.noncomm (hR2.to_le hle)
+      exact not_isPGroup_of_isSimpleGroup hout.noncomm (hR2.to_le hle)
     · exact h
   have hRcent : R ≤ centralizer (Ω : Set G) := by
     intro r hr
@@ -374,7 +360,7 @@ theorem comap_centralizer_le_normalizer1412 :
       normalizer (((zpowers (QuotientGroup.mk' (CFSG.pPrimeCore 3 X) a)).comap
         (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) : Subgroup X) : Set X) := by
   intro g hg
-  refine Sec3.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [mem_comap] at hg hx ⊢
   obtain ⟨n, hn⟩ := mem_zpowers_iff.mp hx
   have hgb : Commute (QuotientGroup.mk' (CFSG.pPrimeCore 3 X) g)
@@ -410,31 +396,6 @@ end PY
 
 section Star2
 
-omit [Finite X] in
-theorem relIndex_centralizer_conj_of_mem_normalizer1412 {W : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (W : Set X)) (x : X) :
-    (centralizer ({g * x * g⁻¹} : Set X)).relIndex W =
-      (centralizer ({x} : Set X)).relIndex W := by
-  have hcomap : (centralizer ({g * x * g⁻¹} : Set X)).comap
-      (MulAut.conj g).toMonoidHom = centralizer ({x} : Set X) := by
-    ext y
-    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      have h1 : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
-        calc g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-          _ = g * y * g⁻¹ * (g * x * g⁻¹) := hy.symm
-          _ = g * (y * x) * g⁻¹ := by group
-      exact (mul_left_cancel (mul_right_cancel h1)).symm
-    · intro hy
-      calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-        _ = g * (x * y) * g⁻¹ := by rw [hy]
-        _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [← hcomap, Subgroup.relIndex_comap]
-  congr 1
-  exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp hg).symm
-
 variable (hK : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X) {a : X}
 include hK
 
@@ -463,7 +424,7 @@ theorem le_sup_of_map_inf_ne_bot1412
       rw [map_comap_centralizer1412]
       exact hc
     have hyN := hCY hy
-    refine Sec3.mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨w, hw, rfl⟩ := hz
     refine ⟨y * w * y⁻¹, (mem_normalizer_iff.mp hyN w).1 hw, ?_⟩
     simp only [map_mul, map_inv]
@@ -540,7 +501,7 @@ theorem four_le_relIndex_of_star1412 (h : Hyp1411 X L S)
     interval_cases r <;> norm_num
   have hrelA : ∀ e ∈ A, (centralizer ({e} : Set X)).relIndex W ≤ 2 := fun e he =>
     (Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr he))
-      (Sec3.relIndex_ne_zero_of_finite _ _)).trans hrel2
+      (relIndex_ne_zero_of_finite' _ _)).trans hrel2
   set E : Subgroup (X ⧸ CFSG.pPrimeCore 3 X) := Lst ⊓ A.map π with hE
   have hAmapC : A.map π ≤ centralizer ({b} : Set (X ⧸ CFSG.pPrimeCore 3 X)) := by
     rw [← hYmap]
@@ -553,7 +514,7 @@ theorem four_le_relIndex_of_star1412 (h : Hyp1411 X L S)
   set CW : Subgroup X := centralizer (W : Set X) ⊓ Y with hCW
   have hCWY : Y ≤ normalizer (CW : Set X) := by
     intro y hy
-    refine Sec3.mem_normalizer_of_conj_mem fun z hz => mem_inf.mpr ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun z hz => mem_inf.mpr ⟨?_, ?_⟩
     · rw [mem_centralizer_iff]
       intro w hw
       have hw' : y⁻¹ * w * y ∈ W := by
@@ -587,7 +548,7 @@ theorem four_le_relIndex_of_star1412 (h : Hyp1411 X L S)
       fin_cases i
       · exact hrelA e heA
       · change (centralizer ({gh * e * gh⁻¹} : Set X)).relIndex W ≤ 2
-        rw [relIndex_centralizer_conj_of_mem_normalizer1412 (hWY hghY)]
+        rw [CFSG.relIndex_centralizer_conj (hWY hghY)]
         exact hrelA e heA
     set w : X := e * (gh * e * gh⁻¹) with hw
     have hwmem : w ∈ closure (Set.range u) :=
@@ -644,10 +605,10 @@ theorem four_le_relIndex_of_star1412 (h : Hyp1411 X L S)
       fin_cases i
       · exact hrelA e heA
       · change (centralizer ({gh₁ * e * gh₁⁻¹} : Set X)).relIndex W ≤ 2
-        rw [relIndex_centralizer_conj_of_mem_normalizer1412 (hWY hgh₁Y)]
+        rw [CFSG.relIndex_centralizer_conj (hWY hgh₁Y)]
         exact hrelA e heA
       · change (centralizer ({gh₂ * e * gh₂⁻¹} : Set X)).relIndex W ≤ 2
-        rw [relIndex_centralizer_conj_of_mem_normalizer1412 (hWY hgh₂Y)]
+        rw [CFSG.relIndex_centralizer_conj (hWY hgh₂Y)]
         exact hrelA e heA
     have hD : LY ≤ closure (Set.range u) ⊔ P := by
       have hΩmap : Ω ≤ (closure (Set.range u)).map π := by
@@ -701,24 +662,6 @@ theorem four_le_relIndex_of_star1412 (h : Hyp1411 X L S)
 end Star2
 
 section PartB
-
-open scoped commutatorElement in
-theorem commutator_eq_self_of_simple1412 {G : Type*} [Group G] {Ω : Subgroup G}
-    [IsSimpleGroup Ω] (hnc : ∃ x y : Ω, x * y ≠ y * x) : ⁅Ω, Ω⁆ = Ω := by
-  have h1 : ⁅(⊤ : Subgroup Ω), (⊤ : Subgroup Ω)⁆ = ⊤ := by
-    rcases (⁅(⊤ : Subgroup Ω), (⊤ : Subgroup Ω)⁆).normal_of_characteristic.eq_bot_or_eq_top
-      with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have hc : ⁅x, y⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hc
-    · exact h
-  have h2 := congrArg (Subgroup.map Ω.subtype) h1
-  rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
 
 variable (hK : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X)
 include hK
@@ -811,7 +754,7 @@ theorem exists_perfect_le_centralizer_fourChar_three1412 (h : Hyp1411 X L S)
         exact map_mono hK'Y
       · intro c hc
         obtain ⟨y, hy, rfl⟩ : c ∈ Y.map π := by rw [hYmap]; exact hc
-        refine Sec3.mem_normalizer_of_conj_mem fun z hz => ?_
+        refine mem_normalizer_of_forall fun z hz => ?_
         obtain ⟨k, hk, rfl⟩ := hz
         exact ⟨y * k * y⁻¹, hK'n y hy k hk, by simp only [map_mul, map_inv]⟩
     intro k hk
@@ -836,7 +779,7 @@ theorem exists_perfect_le_centralizer_fourChar_three1412 (h : Hyp1411 X L S)
   have hWP : W ≤ P := (Sec3.omegaG_le _).trans (pJ1412_le SY P 2)
   have hWY : Y ≤ normalizer (W : Set X) := by
     intro g hg
-    refine Sec3.mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     exact conj_mem_omegaG_pJ1412 hPSY (fun p hp => (mem_normalizer_iff.mp (hYP hg) p).1 hp)
       (fun p hp => by
         have := (mem_normalizer_iff.mp (hYP (Y.inv_mem hg)) p).1 hp
@@ -849,7 +792,7 @@ theorem exists_perfect_le_centralizer_fourChar_three1412 (h : Hyp1411 X L S)
   have hLYp : ⁅LY, LY⁆ = LY := CFSG.Quasithin.perfectCore_perfect _
   have hYΩ : Y ≤ normalizer ((Ω.comap π : Subgroup X) : Set X) := by
     intro g hg
-    refine Sec3.mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     rw [mem_comap] at hz ⊢
     rw [map_mul, map_mul, map_inv]
     exact (mem_normalizer_iff.mp (hob.norm hg) _).1 hz
@@ -857,7 +800,7 @@ theorem exists_perfect_le_centralizer_fourChar_three1412 (h : Hyp1411 X L S)
     hYΩ.trans (CFSG.Quasithin.normalizer_le_normalizer_perfectCore _)
   have hΩp : ⁅Ω, Ω⁆ = Ω := by
     have : IsSimpleGroup Ω := hob.simple
-    exact commutator_eq_self_of_simple1412 hob.noncomm
+    exact commutator_eq_of_simple hob.noncomm
   have hLYmap : LY.map π = Ω := by
     rw [hLYdef, CFSG.Quasithin.map_perfectCore,
       map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _),
@@ -871,7 +814,7 @@ theorem exists_perfect_le_centralizer_fourChar_three1412 (h : Hyp1411 X L S)
     have hA'S := hfam 0 _ hA'
     have hA'P : (A₀ ⊓ P) ⊔ W ≤ P := sup_le inf_le_right hWP
     have haA' : a ∈ (A₀ ⊓ P) ⊔ W :=
-      mem_sup_left ⟨haA, show π a ∈ zpowers b from mem_zpowers b⟩
+      Subgroup.mem_sup_left ⟨haA, show π a ∈ zpowers b from mem_zpowers b⟩
     have haQ : a ∉ CFSG.pCore 2 X := fun haQ => hb1 ((mk'_eq_one_iff1412 hK a).2 haQ)
     have h8 : (CFSG.pCore 2 X).relIndex ((A₀ ⊓ P) ⊔ W) = 8 :=
       hstar.2.2 _ hA'S (fun hle => haQ (hle haA'))
@@ -901,7 +844,7 @@ theorem sup_normalizer_fourChar_three_eq_top_of_star1412 (h : Hyp1411 X L S)
   have hSN : S ≤ normalizer (Sec18.fourChar S 3 : Set X) := by
     intro s hs
     rw [Sec18.Item181ThreeProof.fourChar_three]
-    exact Sec3.mem_normalizer_of_conj_mem fun e he => Sec3.conj_mem_omegaG_jG hs he
+    exact mem_normalizer_of_forall fun e he => Sec3.conj_mem_omegaG_jG hs he
   have hΩM : omegaOut1412 (L.map π) b ≤ (normalizer (Sec18.fourChar S 3 : Set X)).map π := by
     rw [← hLYmap]
     exact map_mono (hLYC.trans (Subgroup.centralizer_le_normalizer _))

@@ -3,6 +3,7 @@ module
 import CFSG.ClassicalInvolution.Asc77.AscT3CLate9AEng
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateHexMain
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateSwap
+import CFSG.Shared.ClassicalInvolution.Asc77.AscT3CLateHexMain
 
 public section
 
@@ -17,23 +18,6 @@ section Std
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
   {K K' J : Subgroup G} {S : Sylow 2 G} {R R' W V : Subgroup G} {z t : G}
-
-private theorem Std20.late_toG (d : Std20 p f K K' J S R R' W V z t) :
-    Std20G K K' J S R R' W V z t :=
-  { toStd20F :=
-      { d with
-        hyp := d.late_hΩ
-        late_ne_inv := d.late_ne_inv
-        late_mnorm := mem_normalizer_of_mem_omegaStarNbr d.branch.odd d.hyp d.viol.star d.viol.hzJ
-        late_card2 := fun hU hK hR =>
-          Sec7.natCard_eq_two_mul_of_mem_USet d.branch.odd d.hyp hU hK hR }
-    late_hWc := d.late_hWc
-    late_t_mem_W := d.late_t_mem_W
-    late_z_mem_W := d.late_z_mem_W
-    late_hW := d.late_hW
-    late_JW := d.late_JW
-    late_exists_swap := d.late_exists_swap
-    late_swap_data := fun hu huK => d.late_swap_data hu huK }
 
 theorem Std20.late_W_le_N_K (d : Std20 p f K K' J S R R' W V z t) :
     W ≤ Subgroup.normalizer (K : Set G) := by

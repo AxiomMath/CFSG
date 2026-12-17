@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22Three
+import Certificates.Kernel.SlpRelC.Fi22Glue
 
 public section
 
@@ -24,7 +25,7 @@ theorem two_pow_fifty_four_le_card_of_cover
     rw [MonoidHom.mem_ker]
     show e (QuotientGroup.mk k) = 1 ↔ k ∈ Subgroup.center L
     rw [← map_one e, e.injective.eq_iff, QuotientGroup.eq_one_iff]
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, hD⟩ := fi22_coverData
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hD⟩ := CertificateChecks.KernelSlpRel.fi22_coverData_exists
   obtain ⟨P₀, P₁, P₂, Q₀, Q₁, Q₂, c, ω, N, r, hωK, hω1, hs⟩ :=
     fi22_cover_struct π hπs hker.le (by rw [hker]; exact hZ) hD
   have hs' := hs.map ρ hρ

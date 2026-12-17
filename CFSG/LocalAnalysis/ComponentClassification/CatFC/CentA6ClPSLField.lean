@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLInner
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearSemilinearConjugacy
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDescent
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Transport
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -124,7 +126,7 @@ theorem a6_psl_field (hO : LieOrderFormulasInput) {f : ℕ} (hK : Nat.card K = 3
       have := CatalogueBGeneralLinear.specialLinear_perfect 2 (fixedField K τ) le_rfl
         (Or.inr (by omega)) (Or.inr (by omega))
       have hb := a6_psl_field_witness τ hD' (by omega) Group.IsPerfect.commutator_eq_top
-      rw [card_SL_two] at hb
+      rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two] at hb
       have h1 : 27 * 728 ≤ Nat.card (fixedField K τ) * (Nat.card (fixedField K τ) ^ 2 - 1) := by
         refine Nat.mul_le_mul h27 ?_
         have : 729 ≤ Nat.card (fixedField K τ) ^ 2 := by nlinarith

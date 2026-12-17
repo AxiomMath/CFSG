@@ -21,13 +21,6 @@ theorem pRank_map_subtype_eq (X : Subgroup G) (Y : Subgroup ↥X) :
     ← CFSG.Foundations.SteinbergCA.pRank_coe_eq_open_pRank Nat.prime_three]
   exact CFSG.RankThree.PartOne.Quotient36.pRank_map_subtype Nat.prime_three.one_lt Y
 
-theorem isSylowOf_subgroupOf_top {H P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P H) :
-    CFSG.ABGLocalTools.IsSylowOf 3 (P.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff H, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.2 hP.le, Subgroup.map_top, Subgroup.range_subtype]
-  exact hP
-
 namespace SliceCore
 
 variable {D : Data G} {L D₃ Y H : Subgroup G}
@@ -90,7 +83,7 @@ theorem exists_normal_pRank_eq_one (hK : UCK.K332Cyc) (h82 : F08.R82 D) (hSg : U
     have hy : φ (Subgroup.subgroupOfEquivOfLe hPH x) = 1 := hψx
     have hy1 := hφ (Subgroup.subgroupOfEquivOfLe hPH x) (hEL hxE) hy
     exact (MulEquiv.map_eq_one_iff _).1 hy1
-  have hcl := hK ↥H hHK (P.subgroupOf H) (isSylowOf_subgroupOf_top hP) hrank (E.subgroupOf H)
+  have hcl := hK ↥H hHK (P.subgroupOf H) (RankThreeTheoremC.GL83P3L28Cl.isSylowOf_subgroupOf hP) hrank (E.subgroupOf H)
     (fun x hx => Subgroup.mem_subgroupOf.2 (hEP (Subgroup.mem_subgroupOf.1 hx)))
     (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv]; exact hE3) hwc Q hQc ψ hdisj
   set N' := Subgroup.normalClosure ((E.subgroupOf H : Subgroup ↥H) : Set ↥H) with hN'

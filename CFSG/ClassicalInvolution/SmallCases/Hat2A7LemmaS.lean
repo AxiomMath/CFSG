@@ -18,9 +18,9 @@ variable {G : Type*} [Group G] [Finite G]
 theorem le_normalizer_of_isSubnormal_of_perfect_of_normal {K H N : Subgroup G}
     (hK : IsSubnormal K H) (hperf : ⁅K, K⁆ = K) (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal)
     [Group.IsSolvable ↥N] : N ≤ Subgroup.normalizer (K : Set G) := by
-  have hKH : K ≤ H := isSubnormal_le hK
+  have hKH : K ≤ H := IsSubnormal.le hK
   have h1 : IsSubnormal (K.subgroupOf H) (⊤ : Subgroup ↥H) := by
-    have h := isSubnormal_subgroupOf hK H
+    have h := ComponentClassification.LBalance.subnormal_subgroupOf hK H
     rwa [Subgroup.subgroupOf_self] at h
   have hperfK : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hperf
   have eK : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH

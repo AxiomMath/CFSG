@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Cat
 public import CFSG.Sporadic.Schreier.TitsInner
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -23,12 +24,12 @@ theorem g2EvenOuterFixedCatalog_of_families (h : ∀ τ, G2EvenOuterFamily τ) :
   intro n _ S _ _ _ hE σ hσ hout D hD hL
   obtain ⟨τ, m, f, hadm, hmS⟩ := hE
   have hP : IsPComponent 2 D :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+    GH74.E2.isPComponent_two_of_component hD
   have hZD : Open.fusionZStar ↥D = center ↥D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1
       (ComponentClassification.CatLeaf.pPrimeCore_ne_top_of_isPComponent hP)
   obtain ⟨rfl, hf⟩ := h τ S m f hadm hmS σ hσ hout D hP n
-    (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    (LieModel.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq hZD).symm hL)
   obtain rfl : m = 0 := hadm.2.2.1
   rw [← hf]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Nine92SylMat
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Nine92SylStab
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Nine92SylWeak
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -102,7 +103,7 @@ theorem card_le_of_isPGroup_le_centralizer_b_two
     ⟨⟨x, hEC₂ hx⟩, hES (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hPle : Nat.card P ≤ Nat.card S₂ := by
     rw [Subgroup.card_map_of_injective C₂.subtype_injective, Sylow.card_eq_multiplicity]
-    exact fs81Nt_card_le_of_isPGroup hP hPC
+    exact card_le_of_isPGroup_le hP hPC
   have hS₂N : S₂ ≤ Subgroup.normalizer (E : Set G) :=
     le_normalizer_of_isPGroup_of_oE6 hstd' hB hfus hX
       (fun A hA h3 => mem_wE6_of_mem_oE6_of_pow_three hA h3) hS₂p hES₂

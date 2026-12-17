@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.M11Branch
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,17 +15,6 @@ section SL2Three
 theorem sl2Three_eq_sq_mul_sq :
     ∀ g : SL(2, ZMod 3), ∃ a b : SL(2, ZMod 3), g = a * a * (b * b) := by
   decide +kernel
-
-theorem sl2Three_index_ne_two (H : Subgroup SL(2, ZMod 3)) : H.index ≠ 2 := by
-  intro h
-  have hH : H = ⊤ := by
-    rw [eq_top_iff]
-    intro g _
-    obtain ⟨a, b, rfl⟩ := sl2Three_eq_sq_mul_sq g
-    exact H.mul_mem (Subgroup.mul_self_mem_of_index_two h a)
-      (Subgroup.mul_self_mem_of_index_two h b)
-  rw [hH, Subgroup.index_top] at h
-  exact absurd h (by norm_num)
 
 theorem sl2Three_no_card_twelve (H : Subgroup SL(2, ZMod 3)) : Nat.card H ≠ 12 := by
   intro h
@@ -54,9 +44,9 @@ theorem m11_member_equiv (h : Q3.IsClassicalMember3 R z) : Nonempty (R ≃* SL(2
 theorem m11_classical_eq (h : Q3.IsClassicalMember3 R z) (h' : Q3.IsClassicalMember3 R' z) :
     R = R' := by
   have hRC : R ≤ Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11) :=
-    isSubnormal_le h.subnormal
+    IsSubnormal.le h.subnormal
   have hR'C : R' ≤ Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11) :=
-    isSubnormal_le h'.subnormal
+    IsSubnormal.le h'.subnormal
   have hC : Nat.card (Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11)) ≤ 48 :=
     Q3.card_centralizer_le_of_orderOf_eq_two h.orderOf_eq_two
   have hR : Nat.card R = 24 := h.card_eq_of_mulEquiv_m11 (MulEquiv.refl _)

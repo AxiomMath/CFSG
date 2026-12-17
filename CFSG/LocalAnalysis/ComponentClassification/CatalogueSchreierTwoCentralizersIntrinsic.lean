@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierTwoCentralizersConjugacy
 public import CFSG.LocalAnalysis.ComponentClassification.ZStarTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_2
 
 public section
 
@@ -20,8 +22,8 @@ theorem intrinsicCentralizer_map {H : Type*} [Group H] (equivalence : G ≃* H)
     (intrinsicCentralizer T).map equivalence.toMonoidHom =
       intrinsicCentralizer (T.map equivalence.toMonoidHom) := by
   unfold intrinsicCentralizer
-  rw [UniversalComponentBlock.subgroup_centralizer_map]
-  rw [CFSG.centerIn_eq_map_center, ZStarTransport.mapped_center,
+  rw [map_centralizer_of_equiv]
+  rw [CFSG.centerIn_eq_map_center, map_center_subtype_of_mulEquiv,
     CFSG.centerIn_eq_map_center]
 
 theorem sylow_image_eq_conjugate [Finite G] (p : ℕ) [Fact p.Prime]

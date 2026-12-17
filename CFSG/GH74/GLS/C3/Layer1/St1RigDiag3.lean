@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1RigDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,7 +27,7 @@ theorem perfect_le_twoResidual {P A : Subgroup Y} (hPA : P ≤ A) (hP : Group.Is
     rwa [Subgroup.index, ← hN] at this
   have hsolv : Group.IsSolvable (↥A ⧸ N) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hf : (QuotientGroup.mk' N).comp (Subgroup.inclusion hPA) = 1 :=
-    SolvableKernelContainment.hom_eq_one _
+    hom_eq_one _
   have h1 : (Subgroup.inclusion hPA ⟨p, hp⟩ : ↥A) ∈ N := by
     have := congrArg (fun f => f ⟨p, hp⟩) hf
     simpa using this
@@ -91,7 +93,7 @@ theorem mem_normalizer_lam {z u q : G} {J Λ : Subgroup G} (hΛ : IsLam z u J Λ
     (hq : q ∈ centralizer ({u} : Set G)) (hqJ : q ∈ normalizer (J : Set G)) :
     q ∈ normalizer (Λ : Set G) := by
   have hqX : q ∈ normalizer ((J ⊓ centralizer ({u} : Set G) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hqJ (Subgroup.le_normalizer hq)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hqJ (Subgroup.le_normalizer hq)
   have hqX' : q⁻¹ ∈ normalizer ((J ⊓ centralizer ({u} : Set G) : Subgroup G) : Set G) :=
     inv_mem hqX
   rw [Subgroup.mem_normalizer_iff]
@@ -279,7 +281,7 @@ theorem exists_diag_of_mem
     rintro _ ⟨m, hm, rfl⟩
     have hmΛ : (m : G) ∈ Λ := Subgroup.mem_subgroupOf.mp hm
     obtain ⟨l, hl, o, ho, hlo⟩ := hΘcov m hmΛ
-    have hoY : o ∈ centralizer ({t} : Set G) := hΛt (pPrimeCoreOf_le Λ ho)
+    have hoY : o ∈ centralizer ({t} : Set G) := hΛt (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Λ ho)
     have hlY : l ∈ centralizer ({t} : Set G) := hΛt (hΘΛ hl)
     refine ⟨⟨l, hlY⟩, Subgroup.mem_subgroupOf.mpr (hΘΛ' hl), ?_⟩
     have h1 : barMk ↥(centralizer ({t} : Set G)) ⟨o, hoY⟩ = 1 := h.ker o hoY ho

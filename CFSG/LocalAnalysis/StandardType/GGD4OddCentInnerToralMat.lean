@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentInnerCentJ
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,21 +18,10 @@ section Diagonal
 
 variable {E : Type} [Field E]
 
-theorem coe_diagGL3 (a b c : Eˣ) :
-    ((diagGL E a b c : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E) =
-      Matrix.diagonal ![(a : E), b, c] := rfl
-
-theorem diagGL_one : diagGL E 1 1 1 = 1 := by
-  apply Units.ext
-  rw [coe_diagGL3, Units.val_one, Units.val_one, ← Matrix.diagonal_one]
-  congr 1
-  ext i
-  fin_cases i <;> rfl
-
 theorem diagGL_pow (a b c : Eˣ) (k : ℕ) :
     diagGL E a b c ^ k = diagGL E (a ^ k) (b ^ k) (c ^ k) := by
   induction k with
-  | zero => rw [pow_zero, pow_zero, pow_zero, pow_zero, diagGL_one]
+  | zero => rw [pow_zero, pow_zero, pow_zero, pow_zero, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one]
   | succ k ih => rw [pow_succ, ih, diagGL_mul, pow_succ, pow_succ, pow_succ]
 
 theorem diagGL_eq_iff {a b c a' b' c' : Eˣ} :
@@ -39,7 +29,7 @@ theorem diagGL_eq_iff {a b c a' b' c' : Eˣ} :
   constructor
   · intro h
     have h' := congrArg (fun g : GL (Fin 3) E => (g : Matrix (Fin 3) (Fin 3) E)) h
-    simp only [coe_diagGL3] at h'
+    simp only [CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val] at h'
     have h0 := congrFun (congrFun h' 0) 0
     have h1 := congrFun (congrFun h' 1) 1
     have h2 := congrFun (congrFun h' 2) 2
@@ -55,12 +45,12 @@ theorem diagGL_comm (a b c a' b' c' : Eˣ) :
 
 theorem det_diagGL (a b c : Eˣ) :
     ((diagGL E a b c : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E).det = a * b * c := by
-  rw [coe_diagGL3, Matrix.det_diagonal, Fin.prod_univ_three]
+  rw [HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val, Matrix.det_diagonal, Fin.prod_univ_three]
   rfl
 
 theorem diagGL_self (a : Eˣ) : diagGL E a a a = scal a := by
   apply Units.ext
-  rw [coe_diagGL3, coe_scal, Matrix.scalar_apply]
+  rw [HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val, coe_scal, Matrix.scalar_apply]
   congr 1
   ext i
   fin_cases i <;> rfl
@@ -77,7 +67,7 @@ theorem IsDiagGL.inv {M : GL (Fin 3) E} (hM : IsDiagGL M) : IsDiagGL M⁻¹ := b
   obtain ⟨a, b, c, rfl⟩ := hM
   exact ⟨_, _, _, diagGL_inv E a b c⟩
 
-theorem isDiagGL_one : IsDiagGL (1 : GL (Fin 3) E) := ⟨1, 1, 1, diagGL_one.symm⟩
+theorem isDiagGL_one : IsDiagGL (1 : GL (Fin 3) E) := ⟨1, 1, 1, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one.symm⟩
 
 theorem IsDiagGL.commute {M N : GL (Fin 3) E} (hM : IsDiagGL M) (hN : IsDiagGL N) :
     M * N = N * M := by
@@ -86,19 +76,6 @@ theorem IsDiagGL.commute {M N : GL (Fin 3) E} (hM : IsDiagGL M) (hN : IsDiagGL N
   exact diagGL_comm a b c a' b' c'
 
 theorem isDiagGL_scal (c : Eˣ) : IsDiagGL (scal c) := ⟨c, c, c, (diagGL_self c).symm⟩
-
-theorem eq_diagonal_of_commute_diagonal {d : Fin 3 → E} (hd : Function.Injective d)
-    {M : Matrix (Fin 3) (Fin 3) E} (h : M * Matrix.diagonal d = Matrix.diagonal d * M) :
-    M = Matrix.diagonal fun i => M i i := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    rw [Matrix.diagonal_apply_eq]
-  · rw [Matrix.diagonal_apply_ne _ hij]
-    have h1 := congrFun (congrFun h i) j
-    rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
-    have h2 : M i j * (d j - d i) = 0 := by linear_combination h1
-    exact (mul_eq_zero.mp h2).resolve_right (sub_ne_zero.mpr (hd.ne (Ne.symm hij)))
 
 theorem isDiagGL_of_eq_diagonal {M : GL (Fin 3) E}
     (h : (M : Matrix (Fin 3) (Fin 3) E) =
@@ -112,7 +89,7 @@ theorem isDiagGL_of_eq_diagonal {M : GL (Fin 3) E}
   have h1 : (M : Matrix (Fin 3) (Fin 3) E) 1 1 ≠ 0 := fun h1 => hdet (by rw [h1]; ring)
   have h2 : (M : Matrix (Fin 3) (Fin 3) E) 2 2 ≠ 0 := fun h2 => hdet (by rw [h2]; ring)
   refine ⟨Units.mk0 _ h0, Units.mk0 _ h1, Units.mk0 _ h2, Units.ext ?_⟩
-  rw [coe_diagGL3]
+  rw [HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val]
   conv_lhs => rw [h]
   congr 1
   ext i
@@ -134,7 +111,7 @@ theorem isDiagGL_of_commute {ω : Eˣ} (hω : IsPrimitiveRoot (ω : E) 3) {M : G
   refine isDiagGL_of_eq_diagonal (eq_diagonal_of_commute_diagonal
     (d := ![(1 : E), ω, ω ^ 2]) (injective_one_omega_sq hω) ?_)
   have := congrArg Units.val h
-  rw [Units.val_mul, Units.val_mul, coe_diagGL3] at this
+  rw [Units.val_mul, Units.val_mul, HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val] at this
   simpa [Units.val_pow_eq_pow_val] using this
 
 theorem mem_sc_of_commute_heis {ω : Eˣ} (hω : IsPrimitiveRoot (ω : E) 3) {lam : Eˣ}
@@ -142,7 +119,7 @@ theorem mem_sc_of_commute_heis {ω : Eˣ} (hω : IsPrimitiveRoot (ω : E) 3) {la
     (hX : M * monomGL E lam = monomGL E lam * M) : M ∈ sc E := by
   obtain ⟨a, b, c, rfl⟩ := isDiagGL_of_commute hω hD
   have h' := congrArg (fun g : GL (Fin 3) E => (g : Matrix (Fin 3) (Fin 3) E)) hX
-  simp only [Units.val_mul, coe_diagGL3] at h'
+  simp only [Units.val_mul, CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val] at h'
   have h10 := congrFun (congrFun h' 1) 0
   have h21 := congrFun (congrFun h' 2) 1
   simp [monomGL, Matrix.mul_apply, Matrix.diagonal] at h10 h21
@@ -160,7 +137,7 @@ variable {n : ℕ} {E : Type} [Field E] (hU : UnitaryFieldData 2 n E)
 theorem diagGL_mem_unitaryIsom3_iff (a b c : Eˣ) :
     diagGL E a b c ∈ unitaryIsom3 hU ↔
       (a : E) ^ (2 ^ n + 1) = 1 ∧ (b : E) ^ (2 ^ n + 1) = 1 ∧ (c : E) ^ (2 ^ n + 1) = 1 := by
-  rw [mem_unitaryIsom3, coe_diagGL3, Matrix.diagonal_map (map_zero _),
+  rw [mem_unitaryIsom3, HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.diagGL_val, Matrix.diagonal_map (map_zero _),
     Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one,
     Matrix.diagonal_injective.eq_iff, funext_iff, Fin.forall_fin_succ, Fin.forall_fin_succ,
     Fin.forall_fin_succ]
@@ -194,7 +171,7 @@ theorem card_isDiagGL_conj_pow_three (h3 : 3 ∣ 2 ^ n + 1) {ω : Eˣ}
       rootsOfUnity 3 E => (⟨⟨g⁻¹ * diagGL E (t.1 : Eˣ) (t.2.1 : Eˣ) (t.2.2 : Eˣ) * g,
         conj_diagGL_mem hU h3 hg (hr3 t.1) (hr3 t.2.1) (hr3 t.2.2)⟩,
       ⟨(t.1 : Eˣ), (t.2.1 : Eˣ), (t.2.2 : Eˣ), by group⟩, Subtype.ext (by
-        rw [SubgroupClass.coe_pow, conj_diagGL_pow, hr3, hr3, hr3, diagGL_one, mul_one,
+        rw [SubgroupClass.coe_pow, conj_diagGL_pow, hr3, hr3, hr3, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one, mul_one,
           inv_mul_cancel]
         rfl)⟩ : {u : unitaryIsom3 hU // IsDiagGL (g * (u : GL (Fin 3) E) * g⁻¹) ∧ u ^ 3 = 1}))
     ⟨fun t t' h => ?_, ?_⟩).symm.trans ?_
@@ -206,7 +183,7 @@ theorem card_isDiagGL_conj_pow_three (h3 : 3 ∣ 2 ^ n + 1) {ω : Eˣ}
     exact Prod.ext (Subtype.ext e1) (Prod.ext (Subtype.ext e2) (Subtype.ext e3))
   · rintro ⟨⟨u, hu⟩, ⟨a, b, c, habc⟩, hu3⟩
     have hp : diagGL E (a ^ 3) (b ^ 3) (c ^ 3) = diagGL E 1 1 1 := by
-      rw [← diagGL_pow, ← habc, diagGL_one]
+      rw [← diagGL_pow, ← habc, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one]
       have := congrArg Subtype.val hu3
       rw [SubgroupClass.coe_pow, OneMemClass.coe_one] at this
       rw [conj_pow, this, mul_one, mul_inv_cancel]
@@ -243,7 +220,7 @@ theorem card_isDiagGL_conj_det_pow_three (h3 : 3 ∣ 2 ^ n + 1) {ω : Eˣ}
           Matrix (Fin 3) (Fin 3) E).det = 1
         rw [hdet, ← Units.val_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one]⟩,
       Subtype.ext (by
-        rw [SubgroupClass.coe_pow, conj_diagGL_pow, hr3, hr3, hi3, diagGL_one, mul_one,
+        rw [SubgroupClass.coe_pow, conj_diagGL_pow, hr3, hr3, hi3, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one, mul_one,
           inv_mul_cancel]
         rfl)⟩ : {u : unitaryIsom3 hU // (IsDiagGL (g * (u : GL (Fin 3) E) * g⁻¹) ∧
           (((u : unitaryIsom3 hU) : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E).det = 1) ∧
@@ -257,7 +234,7 @@ theorem card_isDiagGL_conj_det_pow_three (h3 : 3 ∣ 2 ^ n + 1) {ω : Eˣ}
     exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
   · rintro ⟨⟨u, hu⟩, ⟨⟨a, b, c, habc⟩, hud⟩, hu3⟩
     have hp : diagGL E (a ^ 3) (b ^ 3) (c ^ 3) = diagGL E 1 1 1 := by
-      rw [← diagGL_pow, ← habc, diagGL_one]
+      rw [← diagGL_pow, ← habc, HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU.diagGL_one_one_one]
       have := congrArg Subtype.val hu3
       rw [SubgroupClass.coe_pow, OneMemClass.coe_one] at this
       rw [conj_pow, this, mul_one, mul_inv_cancel]

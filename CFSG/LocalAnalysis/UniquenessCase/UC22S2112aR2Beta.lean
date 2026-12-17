@@ -60,7 +60,7 @@ theorem uc22s2112r2_two_le_pRank {M L L' X X' C : Subgroup G} {q : ℕ} (hq : q.
   have hcard : ∀ {Y : Subgroup G}, Y ≤ C → IsElemAbelian q Y → Nat.card Y = q →
       Nat.card ((Y.subgroupOf C).map ψ.rangeRestrict) = q ^ 1 := by
     intro Y hYC hYel hYc
-    rw [UC6S846.card_map_of_disjoint_ker _ _ (hdisj (hYel.subgroupOf C)), pow_one, ← hYc]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ (hdisj (hYel.subgroupOf C)), pow_one, ← hYc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYC).toEquiv
   have hmem : ∀ {Y K : Subgroup G}, Y ≤ K → ∀ x ∈ (Y.subgroupOf C).map ψ.rangeRestrict,
       (x : ↥M ⧸ CFSG.pCore 2 ↥M) ∈ (K.subgroupOf M).map π := by
@@ -90,7 +90,7 @@ theorem uc22s2112r2_two_le_pRank {M L L' X X' C : Subgroup G} {q : ℕ} (hq : q.
     (hcard hXC hXel hXc) (hcard hX'C hX'el hX'c) hFF hint
   have h2 : 2 ≤ CFSG.pRank q ↥ψ.range := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-    exact UC6S846.le_pRank' hq le_top hWel hWc
+    exact GLTheoremA.S11.y10xE_le_pRank hq le_top hWel hWc
   exact uc22s2112r2_le_pRank ψ.rangeRestrict (MonoidHom.rangeRestrict_surjective ψ) hker hq hq2 h2
 
 theorem uc22s2112r2_sec7Hyp (hGA : GriessAllModelsStatement) {D : Data G} {Ch : Choice2011 G}
@@ -136,11 +136,11 @@ theorem uc22s2112r2_sec7Hyp (hGA : GriessAllModelsStatement) {D : Data G} {Ch : 
     exact hr.odd_of_ne_two hr2
   have hmN : m ∉ normalizer (L : Set G) := fun hmN => uc22s2112r2_not_inv hX hb hmN hbo hθ hinv
   have hMm : D.M.map (MulAut.conj m).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hL' : L.map (MulAut.conj m).toMonoidHom ∈ calC D.M :=
     UC6S846.calC_map D.M (MulAut.conj m) hMm hL
   have hne : L ≠ L.map (MulAut.conj m).toMonoidHom := fun h =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 h.symm)
+    hmN (sz32b_mem_normalizer_iff_map.2 h.symm)
   have hX'L' : X.map (MulAut.conj m).toMonoidHom ≤ L.map (MulAut.conj m).toMonoidHom :=
     Subgroup.map_mono hXL
   have hX'c : Nat.card (X.map (MulAut.conj m).toMonoidHom) = p := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TwinSmallTwin
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinFrame
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem exists_leaf_frame (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hodd : Od
   have hQι : ∀ x, quadMinus n K b c (leafIota n b c i j x) = -quadMinus n K b c (planeLin n x) :=
     fun x => by
     have h := polar_leafIota b c hij x x
-    rw [polar_self_eq_two_mul, polar_self_eq_two_mul] at h
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
     have h' : (2 : K) * (quadMinus n K b c (leafIota n b c i j x) +
         quadMinus n K b c (planeLin n x)) = 0 := by
       linear_combination h

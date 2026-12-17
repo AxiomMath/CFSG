@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.SeriesCenters
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases
 public import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSections
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LieType.Ree.ReeHolds
 public import CFSG.LieType.Ree.BorelOvergroupClassification
 public import CFSG.LieType.Ree.LargeReeSylowOpposition
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -196,7 +197,7 @@ theorem ree_standard_position (Q : Subgroup ↥(t.reeGamma K a)) (hQ : Q ≠ ⊥
   have hSc : (S : Subgroup ↥(t.reeGamma K a)) =
       ((t.reeFixedPosUnipotent K a).subgroupOf (t.reeGamma K a)).map
         (MulAut.conj c).toMonoidHom := by
-    rw [← hc, coe_smul_sylow_eq_map]
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj]
     rfl
   have hBN : ∀ b : ↥(t.reeGamma K a), (b : ModGL t.tag K) ∈ t.reeFixedBorel K a →
       b ∈ Subgroup.normalizer
@@ -280,7 +281,7 @@ theorem ree_standard_position (Q : Subgroup ↥(t.reeGamma K a)) (hQ : Q ≠ ⊥
       obtain ⟨z, hz, hzx⟩ := hx
       have : z = x := (MulAut.conj c⁻¹).injective hzx
       rwa [this] at hz
-    · obtain ⟨j, hj⟩ := Set.nonempty_iff_ne_empty.2 hJe
+    · obtain ⟨j, hj⟩ := Set.ne_empty_iff_nonempty.1 hJe
       have hJj : J₀ ⊆ {j} := by
         intro k hk
         by_contra hkj

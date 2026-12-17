@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Sporadic46
 import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -30,17 +31,11 @@ theorem isChevTwoRankTwoModel_of (hB : BridgeExceptional46) {X : Type} [Group X]
   · exact Or.inr ⟨q.exponent, Or.inr (Or.inl
       (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv f (hB.trialityD4 q hv hq2)))⟩
   · exact Or.inr ⟨2 * m + 1, Or.inr (Or.inr (Or.inl
-      (CFSG.SectionRank.suzukiModel_of_mulEquiv f (suzukiModel_of_index m hm))))⟩
+      (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv f (suzukiModel_of_index m hm))))⟩
   · exact Or.inr ⟨2 * m + 1, Or.inr (Or.inr (Or.inr (Or.inl
       (CFSG.SectionRank.reeTitsModel_of_mulEquiv f (hB.reeF4 m hm)))))⟩
   · exact Or.inr ⟨1, Or.inr (Or.inr (Or.inr (Or.inr
       (CFSG.SectionRank.reeTitsModel_of_mulEquiv f (hB.tits ht)))))⟩
-
-theorem mod_three_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : p % 3 = 1 ∨ p % 3 = 2 := by
-  have : p % 3 ≠ 0 := fun h0 => by
-    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp (Nat.dvd_of_mod_eq_zero h0)
-    omega
-  omega
 
 theorem mem_sporadics42not46 {s : SporadicName} (hs : s ∈ sporadics42) (hs46 : s ∉ sporadics46) :
     s ∈ sporadics42not46 := by

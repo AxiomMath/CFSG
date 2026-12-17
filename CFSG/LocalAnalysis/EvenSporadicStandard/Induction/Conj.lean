@@ -2,6 +2,8 @@ module
 
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,35 +13,15 @@ open Subgroup CFSG.EvenSporadicStandard.Solomon78
 
 variable {G : Type} [Group G]
 
-theorem map_conj_map_conj (K : Subgroup G) (a x : G) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      K.map (MulAut.conj (x * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
 section MulEquiv
 
 variable {A B : Type} [Group A] [Group B]
-
-theorem mem_normalizer_map_mulEquiv (e : A ≃* B) (K : Subgroup A) (a : A) :
-    e a ∈ normalizer ((K.map e.toMonoidHom : Subgroup B) : Set B) ↔ a ∈ normalizer (K : Set A) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h k
-    have := h (e k)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at this
-    simpa using this
-  · intro h b
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-    simpa using h (e.symm b)
 
 theorem stdBare_map_mulEquiv (e : A ≃* B) {K : Subgroup A} (h : StdBare K) :
     StdBare (K.map e.toMonoidHom) := by
   refine ⟨fun b => ?_, fun b hb => ?_⟩
   · obtain ⟨a, rfl⟩ := e.surjective b
-    rw [← CFSG.StandardSubgroupAPI.map_conj_map_mulEquiv, ← Subgroup.map_commutator]
+    rw [← map_conj_map_mulEquiv, ← Subgroup.map_commutator]
     intro hbot
     exact h.1 a ((Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hbot)
   · obtain ⟨a, rfl⟩ := e.surjective b
@@ -52,7 +34,7 @@ theorem stdBare_map_mulEquiv (e : A ≃* B) {K : Subgroup A} (h : StdBare K) :
         (centralizer (K : Set A) ⊓ (centralizer (K : Set A)).map
           (MulAut.conj a).toMonoidHom).map e.toMonoidHom := by
       rw [CFSG.StandardSubgroupAPI.centralizer_map_mulEquiv,
-        ← CFSG.StandardSubgroupAPI.map_conj_map_mulEquiv, Subgroup.map_inf _ _ _ e.injective]
+        ← map_conj_map_mulEquiv, Subgroup.map_inf _ _ _ e.injective]
     rw [heq, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
     exact hodd
 

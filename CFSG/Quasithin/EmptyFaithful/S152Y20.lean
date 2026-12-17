@@ -104,7 +104,7 @@ theorem mem_normalizer_inf_centralizer (h : Data T Mc M) {J : Subgroup G} (hJM :
       have := (Subgroup.mem_normalizer_iff.mp hinv (conjAct (V154 T Mc M) ⟨j, hjN⟩)).mp
         (mem_autOn_of_mem hjN hj)
       simpa using this
-    obtain ⟨j'', hj''N, hj''J, hj''⟩ := mem_autOn_iff_exists.mp hconj
+    obtain ⟨j'', hj''N, hj''J, hj''⟩ := FLc.mem_autOn_iff.mp hconj
     have hc : j''⁻¹ * (n'⁻¹ * j * n') ∈ Subgroup.centralizer (V154 T Mc M : Set G) :=
       (conjAct_eq_iff hj''N hj'N).mp hj''
     have h1 : (n'⁻¹ * j * n') * v = v * (n'⁻¹ * j * n') := by
@@ -157,7 +157,7 @@ theorem frattini_main (h : Data T Mc M) (h1513 : Lemma15113Concl T Mc M)
         (mBar0_normalizer T Mc M) (mem_autOn_of_mem hxN hx)
       have hnb' : nb ∈ autOn (m0Of T Mc M) (V154 T Mc M) := by
         rw [autOn_m0Of]; exact hnb
-      obtain ⟨y, hyN, hyM0, hy⟩ := mem_autOn_iff_exists.mp hnb'
+      obtain ⟨y, hyN, hyM0, hy⟩ := FLc.mem_autOn_iff.mp hnb'
       have hyM : y ∈ M := m0Of_le T Mc M hyM0
       have hnM : y⁻¹ * x ∈ M := M.mul_mem (M.inv_mem hyM) hx
       have hnN : y⁻¹ * x ∈ Subgroup.normalizer (V154 T Mc M : Set G) := h.hMV hnM
@@ -181,7 +181,7 @@ theorem frattini_field (h : Data T Mc M) (h1513 : Lemma15113Concl T Mc M)
   · intro x hx
     obtain ⟨y, hy, n, hn, hxy⟩ := frattini_main h h1513 h1514 x⁻¹ (M.inv_mem hx)
     have hsyl : IsSylowTwoOf (T ⊓ m0Of T Mc M) (m0Of T Mc M) :=
-      A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_le151 h.qtfe.sylow h.T_le) (m0Of_le T Mc M)
+      A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo h.qtfe.sylow h.T_le) (m0Of_le T Mc M)
         h.le_normalizer_m0Of
     have hM0 : m0Of T Mc M = oTwoUpper (m0Of T Mc M) ⊔ (T ⊓ m0Of T Mc M) :=
       eq_oTwoUpper_sup_of_isSylowTwoOf hsyl

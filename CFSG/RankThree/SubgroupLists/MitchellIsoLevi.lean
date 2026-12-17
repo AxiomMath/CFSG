@@ -125,7 +125,7 @@ theorem exists_leviBlock_eq_of_mem (hneg : (-1 : GL V₄ K) ∈ G) {A : SL(2, K)
   · refine ⟨w, Subgroup.mem_subgroupOf.mp hw, w.2, ?_⟩
     rw [hA', show r = 1 by linear_combination h, one_smul]
   · have hmC : (-1 : GL V₄ K) ∈ isoCent K :=
-      Subgroup.mem_inf.mpr ⟨neg_one_mem_statedSp_two, by rw [mem_matCent]; simp⟩
+      Subgroup.mem_inf.mpr ⟨ComponentClassification.Sol76.Sig.GSYard02.neg_one_mem_statedSp2, by rw [mem_matCent]; simp⟩
     refine ⟨-1 * w, G.mul_mem hneg (Subgroup.mem_subgroupOf.mp hw), mul_mem hmC w.2, ?_⟩
     rw [leviBlock_val_mul _ w.2, hA', show r = -1 by linear_combination h]
     ext i j

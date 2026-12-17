@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -36,18 +38,12 @@ theorem commute_or_eq_of_isQuasisimple {L M : Subgroup S} (hL : CFSG.Open.IsQuas
     rw [hperf] at h3
     exact le_antisymm hML (Subgroup.subgroupOf_eq_top.1 (top_le_iff.1 h3))
 
-theorem commutator_eq_self_of_commutator_eq_top {L : Subgroup S} (h : commutator ↥L = ⊤) :
-    ⁅L, L⁆ = L := by
-  have hmap := Subgroup.map_commutator (⊤ : Subgroup ↥L) ⊤ L.subtype
-  rw [← commutator_def, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hmap
-  exact hmap.symm
-
 theorem gLAPPrimeCoreOf_eq_bot_of_isQuasisimple [Finite S] (hp : p.Prime) {C L : Subgroup S}
     (hLC : L ≤ C) (hLn : ∀ g ∈ C, ∀ l ∈ L, g * l * g⁻¹ ∈ L) (hL : CFSG.Open.IsQuasisimple ↥L)
     (hpL : p ∣ Nat.card L) (hCL : IsPGroup p ↥(C ⊓ Subgroup.centralizer (L : Set S))) :
     GLAPPrimeCoreOf p C = ⊥ := by
   refine gLAPPrimeCoreOf_eq_bot_of_perfect hp hLC hLn
-    (commutator_eq_self_of_commutator_eq_top hL.1) ?_ hCL
+    (commutator_self_eq_of_commutator_eq_top hL.1) ?_ hCL
   intro M hML hMn hcop m hm l hl
   rcases commute_or_eq_of_isQuasisimple hL hML hMn with h | h
   · exact h m hm l hl

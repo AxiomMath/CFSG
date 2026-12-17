@@ -109,7 +109,7 @@ theorem lem510_cyc_weak_thm (h44 : II4_44) (h2A7 : II4_2A7) : Lem510_cyc' := by
   have huQ : (u : G) ∈ Qof S K := hker' u hu
   have hpP : (p : G) ∈ Pof S K := Subgroup.mem_subgroupOf.1 hp
   have hQX : Qof S K ≤ Qof S K ⊔ zpowers b := le_sup_left
-  have hbX : b ∈ Qof S K ⊔ zpowers b := mem_sup_right (mem_zpowers b)
+  have hbX : b ∈ Qof S K ⊔ zpowers b := Subgroup.mem_sup_right (mem_zpowers b)
   have hXcomm : ∀ x ∈ Qof S K ⊔ zpowers b, ∀ y ∈ Qof S K ⊔ zpowers b, x * y = y * x := by
     intro x hx y hy
     have : IsCyclic ↥(Qof S K ⊔ zpowers b) := hXc
@@ -200,7 +200,7 @@ theorem lem510_cyc_weak_thm (h44 : II4_44) (h2A7 : II4_2A7) : Lem510_cyc' := by
     rw [std6r1_Qz_eq h, std6r1_Rz_eq h]
     apply le_antisymm
     · intro x hx
-      exact ⟨hQF hx, mem_sup_right hx⟩
+      exact ⟨hQF hx, Subgroup.mem_sup_right hx⟩
     · rintro x ⟨hxF, hxR⟩
       have hxS : x ∈ S := hFS hxF
       obtain ⟨m, hm⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hxF)
@@ -227,7 +227,7 @@ theorem lem510_cyc_weak_thm (h44 : II4_44) (h2A7 : II4_2A7) : Lem510_cyc' := by
     have hkle : ρ.ker ≤ (Pof S K ⊔ zpowers (s : G)).subgroupOf S := by
       rw [hker]
       intro x hx
-      exact Subgroup.mem_subgroupOf.2 (mem_sup_right (hQF (Subgroup.mem_subgroupOf.1 hx)))
+      exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_right (hQF (Subgroup.mem_subgroupOf.1 hx)))
     have h2 := Subgroup.relIndex_map_map ρ ((Pof S K ⊔ zpowers (s : G)).subgroupOf S) ⊤
     rw [← MonoidHom.range_eq_map, sup_eq_left.2 hkle, top_sup_eq, Subgroup.relIndex_top_right]
       at h2
@@ -250,7 +250,7 @@ theorem lem510_cyc_weak_thm (h44 : II4_44) (h2A7 : II4_2A7) : Lem510_cyc' := by
     intro t ht ht2 htF
     by_cases htc : t ∈ cSec K
     · rw [hPz]
-      exact mem_sup_right (hQF ⟨ht, htc⟩)
+      exact Subgroup.mem_sup_right (hQF ⟨ht, htc⟩)
     · exact absurd ⟨t, ht, ht2, htF, htc⟩ hA
   have hFA : ∀ f ∈ zpowers (s : G), InducesFAut f K := by
     intro f hf

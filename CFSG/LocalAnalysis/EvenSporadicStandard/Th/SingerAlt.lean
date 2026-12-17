@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Singer
 public import Mathlib.GroupTheory.GroupAction.Ring
 public import Mathlib.LinearAlgebra.BilinearMap
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,10 +27,6 @@ abbrev F2Vec4 : Type := Fin 4 → ZMod 2
 @[expose] def compound (S : Matrix (Fin 4) (Fin 4) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2) :=
   Matrix.of fun a p => wedge (fun m => S m (pairFst p)) (fun m => S m (pairSnd p)) a
 
-theorem zmod_two_cases' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem neg_eq_self_f2Vec4 (v : F2Vec4) : -v = v := by
   funext m
   simp only [Pi.neg_apply]
@@ -47,10 +44,10 @@ theorem biadd_eq_mulVec (β : F2Vec4 → F2Vec4 → F2Vec4)
     simpa using this
   have hs1 : ∀ (c : ZMod 2) x y, β (c • x) y = c • β x y := by
     intro c x y
-    rcases zmod_two_cases' c with rfl | rfl <;> simp [hz1]
+    rcases zmod2_cases c with rfl | rfl <;> simp [hz1]
   have hs2 : ∀ (c : ZMod 2) x y, β x (c • y) = c • β x y := by
     intro c x y
-    rcases zmod_two_cases' c with rfl | rfl <;> simp [hz2]
+    rcases zmod2_cases c with rfl | rfl <;> simp [hz2]
   let βL : F2Vec4 →ₗ[ZMod 2] F2Vec4 →ₗ[ZMod 2] F2Vec4 := LinearMap.mk₂ (ZMod 2) β h₁ hs1 h₂ hs2
   have key : β x y = ∑ j, ∑ i, (y j * x i) • β (ei i) (ei j) := by
     have hx : x = ∑ i, x i • ei i := pi_eq_sum_univ x

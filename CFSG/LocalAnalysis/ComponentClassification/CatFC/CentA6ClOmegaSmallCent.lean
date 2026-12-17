@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmal
 public import CFSG.RankThree.PartOne.KF.RankGL
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalScalarSquareStructureNonsquare
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem omega_cent_split {n : ℕ} (hK : Nat.card K = 3) (hn : finrank K V = n)
     (hnonscalar : ∀ c : K, A.toLinearMap ≠ c • (1 : Module.End K V))
     (b : K) (hb : b ≠ 0) (hroot : (d : K) = b ^ 2) (hpos : (μ : K) / (d : K) = 1) :
     5760 < Nat.card (orthogonalOperatorCentralizer Q A.toLinearMap) := by
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_three hK)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK)
   have hnd := positive_square_kernel_nondegenerate Q hQ A d μ b d.ne_zero hb h2 hsquare hroot
     hsim hpos
   have hcompl := square_kernels_isCompl A d b hb h2 hsquare hroot
@@ -74,7 +76,7 @@ theorem omega_cent_paired {n : ℕ} (hK : Nat.card K = 3) (hn : finrank K V = n)
     (_hnonscalar : ∀ c : K, A.toLinearMap ≠ c • (1 : Module.End K V))
     (b : K) (hb : b ≠ 0) (hroot : (d : K) = b ^ 2) (hneg : (μ : K) / (d : K) = -1) :
     5760 < Nat.card (orthogonalOperatorCentralizer Q A.toLinearMap) := by
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_three hK)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK)
   have hcompl := square_kernels_isCompl A d b hb h2 hsquare hroot
   have hgeom := negative_square_kernel_geometry Q hQ A d μ b d.ne_zero hb h2 hsquare hroot hsim
     hneg
@@ -140,7 +142,7 @@ theorem omega_cent_field_pos {n : ℕ} (hK : Nat.card K = 3) (hn : finrank K V =
     (hns : ¬ IsSquare (d : K)) (hpos : (μ : K) / (d : K) = 1) :
     5760 < Nat.card (orthogonalOperatorCentralizer Q A.toLinearMap) := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_three hK)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK)
   have hs := CatalogueBOrthogonalScalarSquareStructure.original_endomorphism_square A d hsquare
   let := scalarField A.toLinearMap d hns hs
   let := evaluationModule A.toLinearMap
@@ -177,7 +179,7 @@ theorem omega_cent_field_neg {n : ℕ} (hK : Nat.card K = 3) (hn : finrank K V =
     (hns : ¬ IsSquare (d : K)) (hneg : (μ : K) / (d : K) = -1) :
     5760 < Nat.card (orthogonalOperatorCentralizer Q A.toLinearMap) := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_three hK)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK)
   have hs := CatalogueBOrthogonalScalarSquareStructure.original_endomorphism_square A d hsquare
   let := scalarField A.toLinearMap d hns hs
   let := evaluationModule A.toLinearMap

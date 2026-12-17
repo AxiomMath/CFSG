@@ -38,3 +38,14 @@ structure UTableSpec (mulE : ℕ → ℕ → ℕ) (tI : ℕ) : Prop where
     ∃ φ, UWitness mulE tI (i, k) φ
 
 end CFSG.EvenSporadicStandard.Fin76b
+
+end
+
+namespace CertificateChecks.KernelPg
+open CFSG.EvenSporadicStandard.Fin76b
+set_option maxRecDepth 400000
+set_option maxHeartbeats 0
+
+public theorem pgc_dL : ∀ i < 8, ∀ j < 8, dMul i j < 8 := by decide +kernel
+
+end CertificateChecks.KernelPg

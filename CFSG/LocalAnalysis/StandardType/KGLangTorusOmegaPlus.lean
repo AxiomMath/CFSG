@@ -18,6 +18,8 @@ import Mathlib.LinearAlgebra.Matrix.CharP
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOrthSplitC
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSplitSp
 import CFSG.LocalAnalysis.StandardType.KGLangTorusSpan
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -195,30 +197,6 @@ private theorem kgLangCOmPAux_cHom_range (𝕂 : Type) [Field 𝕂] [CharP 𝕂 
     exact (TableBOrth.projMkEquiv
       (TableBOrth.scalars_subgroupOf_omegaPlus_eq_bot (K := 𝕂) hm1)).apply_symm_apply r
 
-private theorem kgLangCOmPAux_odd_card_of_isElemAbelian {p : ℕ} {G : Type*} [Group G] [Finite G]
-    (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgroup G} (hE : IsElemAbelian p E) :
-    Odd (Nat.card E) := by
-  rw [← Nat.not_even_iff_odd]
-  intro heven
-  have h2 : 2 ∣ Nat.card E := even_iff_two_dvd.mp heven
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hgp : g ^ p = 1 := Subtype.ext (hE.2 (g : G) g.2)
-  have hdivp : orderOf g ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hgp
-  have hdiv2 : orderOf g ∣ 2 := by rw [hg]
-  have hcop : Nat.Coprime 2 p := by
-    have hnotdvd : ¬ p ∣ 2 := by
-      intro h
-      have hple : p ≤ 2 := Nat.le_of_dvd (by norm_num) h
-      have hpge : 2 ≤ p := hp.two_le
-      omega
-    exact (hp.coprime_iff_not_dvd.mpr hnotdvd).symm
-  have h1 : orderOf g = 1 := by
-    have hgcd := Nat.dvd_gcd hdiv2 hdivp
-    rw [Nat.coprime_iff_gcd_eq_one.mp hcop] at hgcd
-    exact Nat.dvd_one.mp hgcd
-  rw [h1] at hg
-  omega
-
 private noncomputable def kgLangCOmPAux_fieldOm {𝕂 : Type} [Field 𝕂] [CharP 𝕂 2] {m : ℕ}
     (hm : 1 ≤ m) (σ : 𝕂 ≃+* 𝕂) :
     LargeEvenOmega (LargeEvenQPlus 𝕂 m) →* LargeEvenOmega (LargeEvenQPlus 𝕂 m) where
@@ -349,21 +327,6 @@ private theorem kgLangCOmPAux_tau_scalar (m : ℕ) (𝕂 : Type) [Field 𝕂] [C
           Matrix.scalar (Fin m ⊕ Fin m) r := by rw [Matrix.mul_assoc]
     _ = Matrix.scalar (Fin m ⊕ Fin m) r := by rw [hJJ, one_mul]
 
-private theorem kgLangCOmPAux_map_scalar (m : ℕ) (𝕂 : Type) [Field 𝕂]
-    (σ : 𝕂 ≃+* 𝕂) (r : 𝕂) :
-    (Matrix.scalar (Fin m ⊕ Fin m) r).map σ = Matrix.scalar (Fin m ⊕ Fin m) (σ r) := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.scalar_apply, Matrix.diagonal_apply, apply_ite σ, map_zero]
-
-private theorem kgLangCOmPAux_mapMatrix_iterate (m : ℕ) (𝕂 : Type) [Field 𝕂]
-    (σ : 𝕂 ≃+* 𝕂) (n : ℕ) (a : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂) :
-    (⇑(RingHom.mapMatrix σ.toRingHom))^[n] a = a.map (σ ^ n) := by
-  induction n with
-  | zero => simp [Matrix.map_id]
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, RingHom.mapMatrix_apply, Matrix.map_map, pow_succ']
-      rfl
-
 private theorem kgLangCOmPAux_tau_eq_inv {𝕂 : Type} [Field 𝕂] [CharP 𝕂 2] {m : ℕ}
     (A : LargeEvenOmega (LargeEvenQPlus 𝕂 m)) :
     kgLangCOmPAux_tau m 𝕂 (((A : LargeEvenOmega (LargeEvenQPlus 𝕂 m)) :
@@ -409,130 +372,6 @@ private theorem kgLangCOmPAux_tau_eq_inv {𝕂 : Type} [Field 𝕂] [CharP 𝕂 
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂)
   rw [kgLangCOmPAux_tau, hinv, Subgroup.coe_inv, Matrix.GeneralLinearGroup.coe_inv, hAm]
 
-private theorem kgLangCOmPAux_adjoin_comm_reduced {ι : Type} [Fintype ι] [DecidableEq ι]
-    {𝕂 : Type} [Field 𝕂] [Finite 𝕂] [CharP 𝕂 2]
-    (P : Subgroup (GL ι 𝕂)) (hab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) (hodd : Odd (Nat.card P)) :
-    (∀ x ∈ Algebra.adjoin 𝕂 ((fun g : GL ι 𝕂 => (g : Matrix ι ι 𝕂)) '' (P : Set _)),
-      ∀ y ∈ Algebra.adjoin 𝕂 ((fun g : GL ι 𝕂 => (g : Matrix ι ι 𝕂)) '' (P : Set _)),
-        x * y = y * x) ∧
-    ∀ x ∈ Algebra.adjoin 𝕂 ((fun g : GL ι 𝕂 => (g : Matrix ι ι 𝕂)) '' (P : Set _)),
-      IsNilpotent x → x = 0 := by
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · have := hι
-    exact ⟨fun x _ y _ => Subsingleton.elim _ _, fun x _ _ => Subsingleton.elim _ _⟩
-  · set s : Set (Matrix ι ι 𝕂) :=
-      (fun g : GL ι 𝕂 => (g : Matrix ι ι 𝕂)) '' (P : Set _) with hs
-    let S : Subalgebra 𝕂 (Matrix ι ι 𝕂) := Algebra.adjoin 𝕂 s
-    have hs_pair : s.Pairwise Commute := by
-      intro a ha b hb _
-      obtain ⟨g, hg, rfl⟩ := ha
-      obtain ⟨h, hh, rfl⟩ := hb
-      show Commute (↑g : Matrix ι ι 𝕂) (↑h : Matrix ι ι 𝕂)
-      rw [commute_iff_eq, ← Matrix.GeneralLinearGroup.coe_mul, ← Matrix.GeneralLinearGroup.coe_mul,
-        hab g hg h hh]
-    have hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := by
-      have : IsMulCommutative S := Algebra.isMulCommutative_adjoin 𝕂 hs_pair
-      intro x hx y hy
-      have hcommS : ∀ a b : S, a * b = b * a :=
-        isMulCommutative_iff.mp (inferInstance : IsMulCommutative S)
-      simpa using congrArg Subtype.val (hcommS ⟨x, hx⟩ ⟨y, hy⟩)
-    refine ⟨hcomm, ?_⟩
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : Algebra (ZMod 2) 𝕂 := ZMod.algebra 𝕂 2
-    let : Fintype 𝕂 := Fintype.ofFinite 𝕂
-    let f := Module.finrank (ZMod 2) 𝕂
-    let m := Nat.card P
-    let k := f * Nat.totient m
-    have hcard : 2 ^ f = Nat.card 𝕂 := FiniteField.pow_finrank_eq_natCard 2 𝕂
-    have hm_pos : 0 < m := by
-      have : Nonempty P := ⟨⟨1, one_mem P⟩⟩
-      change 0 < Nat.card P
-      exact Nat.card_pos
-    have hf_pos : 0 < f := by
-      change 0 < Module.finrank (ZMod 2) 𝕂
-      exact Module.finrank_pos
-    have hk_pos : 0 < k := by
-      change 0 < f * Nat.totient m
-      exact Nat.mul_pos hf_pos (Nat.totient_pos.mpr hm_pos)
-    have hcop : Nat.Coprime 2 m := hodd.coprime_two_left
-    have hk_mod : 2 ^ k ≡ 1 [MOD m] := by
-      have h1 : (2 ^ Nat.totient m) ^ f ≡ 1 ^ f [MOD m] :=
-        (Nat.ModEq.pow_totient hcop).pow f
-      rw [one_pow] at h1
-      have h2 : (2 ^ Nat.totient m) ^ f = 2 ^ k := by
-        change (2 ^ Nat.totient m) ^ f = 2 ^ (f * Nat.totient m)
-        rw [Nat.mul_comm, pow_mul]
-      rwa [← h2]
-    have hfixK : ∀ c : 𝕂, c ^ (2 ^ k) = c := by
-      intro c
-      have hq : 2 ^ k = (Nat.card 𝕂) ^ Nat.totient m := by
-        change 2 ^ (f * Nat.totient m) = (Nat.card 𝕂) ^ Nat.totient m
-        rw [← hcard, pow_mul]
-      rw [hq, ← Fintype.card_eq_nat_card]
-      exact FiniteField.pow_card_pow (Nat.totient m) c
-    have hfixS : ∀ x ∈ S, x ^ (2 ^ k) = x := by
-      intro x hxS
-      refine Algebra.adjoin_induction (p := fun x _ => x ^ (2 ^ k) = x) ?_ ?_ ?_ ?_ hxS
-      · intro y hy
-        obtain ⟨g, hg, rfl⟩ := hy
-        have hgm : (↑g : Matrix ι ι 𝕂) ^ m = 1 := by
-          have h : g ^ m = 1 := by
-            have h' := congrArg Subtype.val (pow_card_eq_one' (G := P) (x := ⟨g, hg⟩))
-            simp only [Subgroup.coe_pow] at h'
-            simpa [m] using h'
-          have h2 := congrArg (fun u : GL ι 𝕂 => (u : Matrix ι ι 𝕂)) h
-          simpa using h2
-        have h := pow_eq_pow_of_modEq (x := (↑g : Matrix ι ι 𝕂)) hk_mod hgm
-        rwa [pow_one] at h
-      · intro r
-        have hr : algebraMap 𝕂 (Matrix ι ι 𝕂) r = Matrix.scalar ι r := by
-          simp [Matrix.algebraMap_eq_diagonal, Matrix.scalar_apply]
-        rw [hr, ← map_pow, hfixK r]
-      · intro a b ha hb ha' hb'
-        rw [add_pow_char_pow_of_commute (p := 2) (n := k) (hcomm a ha b hb), ha', hb']
-      · intro a b ha hb ha' hb'
-        rw [Commute.mul_pow (hcomm a ha b hb) (2 ^ k), ha', hb']
-    intro x hxS hnil
-    obtain ⟨n, hn⟩ := hnil
-    have hiter : ∀ t : ℕ, x ^ ((2 ^ k) ^ t) = x := by
-      intro t
-      induction t with
-      | zero => simp
-      | succ t ih => rw [pow_succ, pow_mul, ih]; exact hfixS x hxS
-    have h2k_ge_two : 2 ≤ 2 ^ k := by
-      calc (2 : ℕ) = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk_pos
-    have hle : n ≤ (2 ^ k) ^ n :=
-      (le_of_lt Nat.lt_two_pow_self).trans (Nat.pow_le_pow_left h2k_ge_two n)
-    have hzero : x ^ ((2 ^ k) ^ n) = 0 := by
-      rw [show (2 ^ k) ^ n = n + ((2 ^ k) ^ n - n) from (Nat.add_sub_cancel' hle).symm]
-      rw [pow_add, hn, zero_mul]
-    rw [hiter n] at hzero
-    exact hzero
-
-private theorem kgLangCOmPAux_conj_conj {R : Type*} [Group R] (f : MulAut R) (x : R) :
-    (MulAut.conj f) (MulAut.conj x) = MulAut.conj (f x) := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem kgLangCOmPAux_mulAut_conj_injective {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff (MulAut.conj : G →* MulAut G)]
-  rw [eq_bot_iff]
-  intro a ha
-  rw [MonoidHom.mem_ker] at ha
-  rw [← hZ]
-  rw [Subgroup.mem_center_iff]
-  intro b
-  have h : a * b * a⁻¹ = b := by
-    have := congrArg (fun φ : MulAut G => φ b) ha
-    simpa [MulAut.conj_apply] using this
-  have hab : a * b = b * a := by
-    calc a * b = a * b * a⁻¹ * a := by group
-      _ = b * a := by rw [h]
-  exact hab.symm
-
 theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m n : ℕ} (hm : 4 ≤ m)
     (𝕂 : Type) [Field 𝕂] [Finite 𝕂] (h𝕂 : Nat.card 𝕂 = 2 ^ n)
     (J : Subgroup (MulAut (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus 𝕂 m)))))
@@ -542,7 +381,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
     (hfp : orderOf f = p) :
     KGLangTorusInput p J (MulAut.conj f).toMonoidHom := by
   classical
-  have : CharP 𝕂 2 := LayerCC.charP_two_of_natCard h𝕂
+  have : CharP 𝕂 2 := charP_two_of_card h𝕂
   have hm1 : 1 ≤ m := by omega
   have hm3 : 3 ≤ m := by omega
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
@@ -557,7 +396,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
         MulAut.conj (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus 𝕂 m)) B) := hAB
     have h2 : LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus 𝕂 m)) A =
         LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus 𝕂 m)) B :=
-      kgLangCOmPAux_mulAut_conj_injective
+      conj_injective_of_center_bot
         (kgLangCOmPAux_center_eq_bot (𝕂 := 𝕂) hm3) h1
     exact (TableBOrth.projMkEquiv
       (TableBOrth.scalars_subgroupOf_omegaPlus_eq_bot (K := 𝕂) hm1)).injective h2
@@ -594,7 +433,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
       (MulAut.conj f) (c a) = c (S a) := by
     intro a
     have hgraph := hσgraph a (S a) (kgLangCOmPAux_fieldOm_val hm1 σ a)
-    have hcc := kgLangCOmPAux_conj_conj (R := LargeEvenProj (LargeEvenOmega (LargeEvenQPlus 𝕂 m)))
+    have hcc := mulAutConj_conjAut (G := LargeEvenProj (LargeEvenOmega (LargeEvenQPlus 𝕂 m)))
       f (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus 𝕂 m)) a)
     change (MulAut.conj f)
         (MulAut.conj (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus 𝕂 m)) a)) =
@@ -623,7 +462,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
   have hcardPhat : Nat.card Phat = Nat.card E := by
     rw [← hcP]
     exact Nat.card_congr (Subgroup.equivMapOfInjective Phat c hc_inj).toEquiv
-  have hEodd : Odd (Nat.card E) := kgLangCOmPAux_odd_card_of_isElemAbelian hp hp2 hE
+  have hEodd : Odd (Nat.card E) := kgLangCSpAux_odd_card_of_isElemAbelian hp hp2 hE
   set P : Subgroup (GL (Fin m ⊕ Fin m) 𝕂) :=
     Phat.map (LargeEvenOmega (LargeEvenQPlus 𝕂 m)).subtype with hP
   have hPab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := by
@@ -655,7 +494,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂 := RingHom.mapMatrix σ.toRingHom
   have hβsc : ∀ r : 𝕂, β (Matrix.scalar (Fin m ⊕ Fin m) r) =
       Matrix.scalar (Fin m ⊕ Fin m) (σ r) :=
-    fun r => kgLangCOmPAux_map_scalar m 𝕂 σ r
+    fun r => kgLangCSpAux_map_scalar m 𝕂 σ r
   have hβP : ∀ g ∈ P, β (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂) ∈
       (fun g : GL (Fin m ⊕ Fin m) 𝕂 =>
         (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂)) '' (P : Set _) := by
@@ -692,7 +531,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
   have hβp : ∀ a ∈ B, (⇑β)^[p] a = a := by
     intro a _
     rw [show ⇑β = ⇑(RingHom.mapMatrix σ.toRingHom) from rfl,
-      kgLangCOmPAux_mapMatrix_iterate m 𝕂 σ p a]
+      kgLangCSpAux_mapMatrix_iterate m 𝕂 σ p a]
     have hσp : σ ^ p = 1 := by rw [← hσo]; exact pow_orderOf_eq_one σ
     rw [hσp]
     exact Matrix.map_id a
@@ -811,7 +650,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
     have hmem : M + 1 ∈ B := by
       rw [hM]
       exact add_mem (x.2).1 (Subalgebra.one_mem B)
-    have hzero := (kgLangCOmPAux_adjoin_comm_reduced P hPab hPodd).2 _ hmem hnil
+    have hzero := (kgLangCOmMAux_adjoin_comm_reduced P hPab hPodd).2 _ hmem hnil
     have hx1mat : ((x : GL (Fin m ⊕ Fin m) 𝕂) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂) = 1 := by
       have h : M = -1 := eq_neg_of_add_eq_zero_left hzero
@@ -952,7 +791,7 @@ theorem kgLangC_torusInput_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m
             Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂) := by
         intro i
         rw [show (⇑β)^[i] Mu = Mu.map (σ ^ i) from
-          kgLangCOmPAux_mapMatrix_iterate m 𝕂 σ i Mu, hMu]
+          kgLangCSpAux_mapMatrix_iterate m 𝕂 σ i Mu, hMu]
         exact (kgLangCOmPAux_fieldOm_iter_val hm1 σ i u).symm
       have hlist : (List.range p).map (fun i : ℕ => (⇑β)^[i] Mu) =
           (List.range p).map (fun i : ℕ =>
@@ -1029,7 +868,7 @@ theorem kgLangTorusDatumCont_omegaPlus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
         (Nat.card (Subgroup.center (HopfCover (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus 𝕂 m)))))) p) :
     KGLangTorusDatumCont p (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus 𝕂 m))) (LargeEvenInnSet _)
       (LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus 𝕂 m)))) := by
-  have : CharP 𝕂 2 := LayerCC.charP_two_of_natCard h𝕂
+  have : CharP 𝕂 2 := charP_two_of_card h𝕂
   have hm3 : 3 ≤ m := by omega
   have hs : IsSimpleGroup (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus 𝕂 m))) :=
     CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadPlus (K := 𝕂) hm3

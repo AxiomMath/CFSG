@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 import CFSG.Open.Defs
 import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -10,51 +13,13 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint TableB
 
-private theorem toNat_factor_le_twAOrder {q q' : ℕ} (h : q ≤ q') (i : ℕ) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat ≤ ((q' : ℤ) ^ i - (-1) ^ i).toNat := by
-  have : (q : ℤ) ^ i ≤ (q' : ℤ) ^ i := pow_le_pow_left₀ (by positivity) (by exact_mod_cast h) i
-  exact Int.toNat_le_toNat (by linarith)
-
 private theorem ordTwistedA_le_of_le_twAOrder {m q q' : ℕ} (h : q ≤ q')
     (hg : Nat.gcd (m + 1) (q' + 1) ≤ Nat.gcd (m + 1) (q + 1)) :
     CFSG.Open.ordTwistedA m q ≤ CFSG.Open.ordTwistedA m q' := by
   unfold CFSG.Open.ordTwistedA
   exact Nat.div_le_div (Nat.mul_le_mul (Nat.pow_le_pow_left h _)
-    (Finset.prod_le_prod fun i _ => toNat_factor_le_twAOrder h i)) hg
+    (Finset.prod_le_prod fun i _ => toNat_factor_le_plainOrd h i)) hg
     (Nat.gcd_pos_of_pos_left _ m.succ_pos).ne'
-
-private theorem two_pow_mod_six_twAOrder (k : ℕ) :
-    2 ^ (2 * k + 1) % 6 = 2 ∧ 2 ^ (2 * k + 2) % 6 = 4 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have e1 : 2 ^ (2 * (k + 1) + 1) = 2 ^ (2 * k + 1) * 4 := by ring
-    have e2 : 2 ^ (2 * (k + 1) + 2) = 2 ^ (2 * k + 2) * 4 := by ring
-    rw [e1, e2]
-    omega
-
-private theorem gcd_six_of_odd_twAOrder {m : ℕ} (hm : Odd m) : Nat.gcd 6 (2 ^ m + 1) = 3 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h := (two_pow_mod_six_twAOrder k).1
-  rw [Nat.gcd_rec 6 (2 ^ (2 * k + 1) + 1), show (2 ^ (2 * k + 1) + 1) % 6 = 3 by omega]
-  norm_num
-
-private theorem gcd_six_le_twAOrder {g n : ℕ} (hn : 1 ≤ n) (hgn : g ∣ n) :
-    Nat.gcd 6 (2 ^ n + 1) ≤ Nat.gcd 6 (2 ^ g + 1) := by
-  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    have h := (two_pow_mod_six_twAOrder j).2
-    rw [show 2 * (j + 1) = 2 * j + 2 by ring, Nat.gcd_rec 6 (2 ^ (2 * j + 2) + 1),
-      show (2 ^ (2 * j + 2) + 1) % 6 = 5 by omega]
-    calc Nat.gcd 5 6 = 1 := by norm_num
-      _ ≤ Nat.gcd 6 (2 ^ g + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
-  · rw [gcd_six_of_odd_twAOrder (odd_two_mul_add_one k),
-      gcd_six_of_odd_twAOrder (Odd.of_dvd_nat (odd_two_mul_add_one k) hgn)]
-
-private theorem ordTwistedA_five_le_twAOrder {g n : ℕ} (hn : 1 ≤ n) (hgn : g ∣ n) :
-    CFSG.Open.ordTwistedA 5 (2 ^ g) ≤ CFSG.Open.ordTwistedA 5 (2 ^ n) :=
-  ordTwistedA_le_of_le_twAOrder (Nat.pow_le_pow_right two_pos (Nat.le_of_dvd hn hgn))
-    (gcd_six_le_twAOrder hn hgn)
 
 private theorem pow_fifteen_le_ordTwistedA_five_twAOrder {q : ℕ} (hq : 2 ≤ q) :
     q ^ 15 ≤ CFSG.Open.ordTwistedA 5 q := by
@@ -146,7 +111,7 @@ theorem largeEvenLabelAll_twA_not_marking_twA_five {lab : LargeEvenLabel}
     rcases hrank with rfl | rfl
     · exact (ordTwistedA_two_lt_five_twAOrder (Nat.one_lt_two_pow (by omega))
         (Nat.pow_le_pow_right two_pos (Nat.le_of_dvd hn hgn))).le
-    · exact ordTwistedA_five_le_twAOrder hn hgn
+    · exact ordTwistedA_five_two_pow_le_of_dvd hn hgn
   omega
 
 end CFSG.StandardType.SCFourCover

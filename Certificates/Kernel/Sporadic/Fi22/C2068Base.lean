@@ -10,6 +10,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 @[expose] public section
 
@@ -21,15 +23,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.Text
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Fischer CFSG.Sporadic.FischerOddCore CFSG.Sporadic.FischerOddCore.Native
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22LabX
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem unpack_get' {n w P x : Nat} (hx : x < n) : (unpack n w P)[x]! = pg w (mask w) P x := by
-  rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
 
 theorem cn_lt {q : Nat} (h : Fi22X.cn q = true) : ∀ x < 3510, pg 12 (mask 12) q x < 3510 := by
   have h' : bAnd(szOK 3510 12, bAnd(Nat.beq (Nat.shiftRight q (3510 * 12)) (nat_lit 0),
@@ -53,24 +46,11 @@ theorem not_allN {n : Nat} {f : Nat → Bool} (h : Bool.not (allN n f) = true) :
   rw [allN_of_forall hc] at h
   exact absurd h (by decide)
 
-theorem parLt_of_forall {n chunks : ℕ} {p : ℕ → Bool} (h : ∀ i < n, p i = true) :
-    parLt n chunks p = true := by
-  unfold parLt
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨c, -, rfl⟩ := List.mem_map.1 hx
-  change allLt (n / chunks + 1) (fun k => !(decide (c * (n / chunks + 1) + k < n)) ||
-    p (c * (n / chunks + 1) + k)) = true
-  refine allLt_iff.2 fun k _ => ?_
-  by_cases hk : c * (n / chunks + 1) + k < n
-  · simp [h _ hk]
-  · simp [hk]
-
 theorem countP_range_eq {N M : ℕ} {f g : ℕ → Bool} (φ ψ : ℕ → ℕ)
     (h1 : ∀ I < N, f I = true → φ I < M ∧ g (φ I) = true ∧ ψ (φ I) = I)
     (h2 : ∀ k < M, g k = true → ψ k < N ∧ f (ψ k) = true ∧ φ (ψ k) = k) :
     (List.range N).countP f = (List.range M).countP g := by
-  rw [← card_fin_subtype_eq_countP, ← card_fin_subtype_eq_countP]
+  rw [← CFSG.card_fin_subtype_eq_countP', ← CFSG.card_fin_subtype_eq_countP']
   refine Nat.card_congr
     { toFun := fun I => ⟨⟨φ I.1, (h1 I.1 I.1.2 I.2).1⟩, (h1 I.1 I.1.2 I.2).2.1⟩
       invFun := fun k => ⟨⟨ψ k.1, (h2 k.1 k.1.2 k.2).1⟩, (h2 k.1 k.1.2 k.2).2.1⟩
@@ -92,7 +72,7 @@ theorem fixCount_eq {p : Nat} : fixCount 3510 (unpack 3510 12 p) = fixK p := by
   unfold fixCount fixK
   refine countP_range_rec (f := fun i => (unpack 3510 12 p)[i]! == i)
     (g := fun i => Nat.beq (pg 12 (mask 12) p i) i) 3510 fun i hi => ?_
-  rw [unpack_get' hi]
+  rw [SporSch.unpack_getT hi]
   cases h : Nat.beq (pg 12 (mask 12) p i) i
   · simp only [beq_eq_false_iff_ne, ne_eq]
     exact fun he => by rw [he, Nat.beq_refl] at h; exact Bool.noConfusion h
@@ -112,7 +92,7 @@ theorem tr_cn {k : Nat} (hk : k < 1060) : Fi22X.cn (Fi22TC.TR k) = true := by
   have e : Nat.add (Nat.mul (k / 20) 20) (k % 20) = k := by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [strictB_eq', e] at h
+  rw [CFSG.KS.PF.strictB_eqP, e] at h
   exact bIf_of_true (Nat.blt_eq ▸ hk) h
 
 theorem row_at {I : Nat} (hI : I < 262144) : rowI I = true := by
@@ -129,7 +109,7 @@ theorem inv_at {k : Nat} (hk : k < 6143) : invRow k = true := by
   have e : Nat.add (Nat.mul (k / 64) 64) (k % 64) = k := by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [strictB_eq', e] at h
+  rw [CFSG.KS.PF.strictB_eqP, e] at h
   exact bIf_of_true (Nat.blt_eq ▸ hk) h
 
 theorem root_at {j : Nat} (hj : j < 79) : rootRow j = true := by
@@ -138,7 +118,7 @@ theorem root_at {j : Nat} (hj : j < 79) : rootRow j = true := by
   have e : Nat.add (Nat.mul (j / 8) 8) (j % 8) = j := by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [strictB_eq', e] at h
+  rw [CFSG.KS.PF.strictB_eqP, e] at h
   exact bIf_of_true (Nat.blt_eq ▸ hj) h
 
 theorem conj_at {j : Nat} (hj : j < 79) : conjRow j = true := by
@@ -147,7 +127,7 @@ theorem conj_at {j : Nat} (hj : j < 79) : conjRow j = true := by
   have e : Nat.add (Nat.mul (j / 8) 8) (j % 8) = j := by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [strictB_eq', e] at h
+  rw [CFSG.KS.PF.strictB_eqP, e] at h
   exact bIf_of_true (Nat.blt_eq ▸ hj) h
 
 theorem inv_parts {k : Nat} (hk : k < 6143) :
@@ -177,10 +157,10 @@ theorem row_inv {I : Nat} (hI : I < 262144) (hinv : isInvK I = true) :
       conjB s (NB (PP I * 10 + s)) I = true := by
   have h := row_at hI
   unfold rowI at h
-  rw [strictB_eq', hinv] at h
+  rw [CFSG.KS.PF.strictB_eqP, hinv] at h
   change bAnd(Nat.blt (PP I) 6143, bAnd(Nat.beq (SV (PP I)) I, strictB (LB (PP I)) _)) = true at h
   obtain ⟨h1, h2, h3⟩ := by simpa only [bAnd_iff] using h
-  rw [strictB_eq'] at h3
+  rw [CFSG.KS.PF.strictB_eqP] at h3
   obtain ⟨h4, h5, h6⟩ := by simpa only [bAnd_iff] using h3
   refine ⟨Nat.blt_eq ▸ h1, Nat.eq_of_beq_eq_true h2, Nat.blt_eq ▸ h4, fun hd => ?_, fun hd => ?_,
     fun s hs => ?_⟩
@@ -190,11 +170,11 @@ theorem row_inv {I : Nat} (hI : I < 262144) (hinv : isInvK I = true) :
       cases e : Nat.beq (DE (PP I)) 0
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e) hd
-    rw [hb, strictB_eq', strictB_eq'] at h5
+    rw [hb, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h5
     obtain ⟨a, b, c, d, e⟩ := by simpa only [bAnd_iff] using h5
     exact ⟨Nat.blt_eq ▸ a, Nat.blt_eq ▸ b, Nat.eq_of_beq_eq_true c, Nat.blt_eq ▸ d, e⟩
   · have h7 := allN_spec h6 s hs
-    rw [strictB_eq'] at h7
+    rw [CFSG.KS.PF.strictB_eqP] at h7
     obtain ⟨a, b, c⟩ := by simpa only [bAnd_iff] using h7
     rw [Nat.add_eq, Nat.mul_eq] at a b c
     exact ⟨Nat.blt_eq ▸ a, Nat.eq_of_beq_eq_true b, c⟩
@@ -202,7 +182,7 @@ theorem row_inv {I : Nat} (hI : I < 262144) (hinv : isInvK I = true) :
 theorem row_noinv {I : Nat} (hI : I < 262144) (hinv : isInvK I = false) : PP I = 6143 := by
   have h := row_at hI
   unfold rowI at h
-  rw [strictB_eq', hinv] at h
+  rw [CFSG.KS.PF.strictB_eqP, hinv] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem pp_lt_inv {I : Nat} (hI : I < 262144) (h : PP I < 6143) : isInvK I = true := by
@@ -210,10 +190,6 @@ theorem pp_lt_inv {I : Nat} (hI : I < 262144) (h : PP I < 6143) : isInvK I = tru
   · rw [row_noinv hI e] at h
     exact absurd h (lt_irrefl _)
   · rfl
-
-theorem getElem!_ofFn' {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem get_set! {A : Array Nat} {i v I : Nat} (hI : I < A.size) :
     (A.set! i v)[I]! = if i = I then v else A[I]! := by
@@ -250,11 +226,11 @@ theorem rec_line {L : Nat} (hL : L < 48) :
     fi22ExtInvRecLines[L]! = unpack 1920 20 (Fi22LabT.Rec.L L) := by
   have h := hexBind_sound Fi22LabT.Rec.all L hL
   rw [Nat.zero_add, ← Fi22LabT.Rec.eq] at h
-  rw [fi22ExtInvRecLines, getElem!_ofFn' _ hL]
+  rw [fi22ExtInvRecLines, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hL]
   exact h
 
 theorem rec_get {k f : Nat} (hk : k < 6143) (hf : f < 15) : fi22ExtInvRec k f = RF k f := by
-  rw [fi22ExtInvRec, rec_line (by omega), unpack_get' (by omega)]
+  rw [fi22ExtInvRec, rec_line (by omega), SporSch.unpack_getT (by omega)]
   rfl
 
 theorem sv_mono : ∀ b, b < 6143 → ∀ a < b, SV a < SV b
@@ -301,24 +277,24 @@ theorem field_get {f d I : Nat} (hf : f < 15) (hI : I < 262144) :
 theorem lab_get {I : Nat} (hI : I < 262144) : fi22ExtLabelsRec.lab[I]! = labOf I := by
   unfold fi22ExtLabelsRec
   dsimp only
-  rw [getElem!_ofFn' _ hI]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hI]
   dsimp only
-  rw [field_get (by norm_num) hI, labOf, strictN_eq']
+  rw [field_get (by norm_num) hI, labOf, CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem dep_get {I : Nat} (hI : I < 262144) : fi22ExtLabelsRec.dep[I]! = depOf I := by
   unfold fi22ExtLabelsRec
   dsimp only
-  rw [getElem!_ofFn' _ hI]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hI]
   dsimp only
-  rw [field_get (by norm_num) hI, depOf, strictN_eq']
+  rw [field_get (by norm_num) hI, depOf, CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem par_get {I : Nat} (hI : I < 262144) (h : PP I < 6143) :
     fi22ExtLabelsRec.par[I]! = PR (PP I) := by
   unfold fi22ExtLabelsRec
   dsimp only
-  rw [getElem!_ofFn' _ hI]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hI]
   dsimp only
   rw [field_get (by norm_num) hI, show Nat.blt (PP I) 6143 = true from Eq.mpr Nat.blt_eq h]
   rfl
@@ -327,7 +303,7 @@ theorem gen_get {I : Nat} (hI : I < 262144) (h : PP I < 6143) :
     fi22ExtLabelsRec.gen[I]! = GN (PP I) := by
   unfold fi22ExtLabelsRec
   dsimp only
-  rw [getElem!_ofFn' _ hI]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hI]
   dsimp only
   rw [field_get (by norm_num) hI, show Nat.blt (PP I) 6143 = true from Eq.mpr Nat.blt_eq h]
   rfl
@@ -345,7 +321,7 @@ theorem nb_get {I s : Nat} (hI : I < 262144) (hs : s < 10) (h : PP I < 6143) :
   rw [NB, e3, e4]
   unfold fi22ExtLabelsRec
   dsimp only
-  rw [getElem!_ofFn' _ (by omega)]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
   dsimp only
   rw [e1, e2, field_get (by omega) hI, show Nat.blt (PP I) 6143 = true from Eq.mpr Nat.blt_eq h]
 
@@ -373,11 +349,11 @@ theorem tr3_eq {a b c p : Nat} (ha : a < 1024) (hb : b < 32) (hc : c < 4) (hp : 
   have l2 : tr 1056 c p < 3510 := tr_lt (by rw [Nat.add_eq]; omega) hp
   have l1 : tr 1024 b (tr 1056 c p) < 3510 := tr_lt (by rw [Nat.add_eq]; omega) l2
   unfold tr3
-  rw [h2, unpack_get' hp]
+  rw [h2, SporSch.unpack_getT hp]
   change (fi22TLevels[0]!.tr[a]!)[(fi22TLevels[1]!.tr[b]!)[tr 1056 c p]!]! = _
-  rw [h1, unpack_get' l2]
+  rw [h1, SporSch.unpack_getT l2]
   change (fi22TLevels[0]!.tr[a]!)[tr 1024 b (tr 1056 c p)]! = _
-  rw [h0, unpack_get' l1]
+  rw [h0, SporSch.unpack_getT l1]
   rfl
 
 theorem qi_eq :fi22ExtQiArr = unpack 3510 12 (LI 0) := by
@@ -389,7 +365,7 @@ noncomputable abbrev Dp (t : Nat) (ht : t < 6) : Fin 3510 :=
 
 theorem perm_val {P : Nat} {G : Equiv.Perm (Fin 3510)} (h : Rep 3510 (unpack 3510 12 P) G)
     (y : Fin 3510) : (G y : Nat) = pg 12 (mask 12) P y.val := by
-  rw [← h y, unpack_get' y.2]
+  rw [← h y, SporSch.unpack_getT y.2]
 
 theorem conj_apply {H : Subgroup (Equiv.Perm (Fin 3510))} (a b : H) (x : Fin 3510) :
     ((a * b * a⁻¹ : H) : Equiv.Perm (Fin 3510)) x =
@@ -400,14 +376,14 @@ theorem steps_size :fi22ExtSteps.size = 10 := by
   rw [fi22ExtSteps, Array.size_ofFn]
 
 theorem labOf_inv {J : Nat} (h : PP J < 6143) : labOf J = LB (PP J) := by
-  rw [labOf, strictN_eq', show Nat.blt (PP J) 6143 = true from Eq.mpr Nat.blt_eq h]
+  rw [labOf, CFSG.KS.PF.strictN_eqP, show Nat.blt (PP J) 6143 = true from Eq.mpr Nat.blt_eq h]
 
 theorem labOf_noinv {J : Nat} (h : PP J = 6143) : labOf J = 79 := by
-  rw [labOf, strictN_eq', h]
+  rw [labOf, CFSG.KS.PF.strictN_eqP, h]
   rfl
 
 theorem depOf_inv {J : Nat} (h : PP J < 6143) : depOf J = DE (PP J) := by
-  rw [depOf, strictN_eq', show Nat.blt (PP J) 6143 = true from Eq.mpr Nat.blt_eq h]
+  rw [depOf, CFSG.KS.PF.strictN_eqP, show Nat.blt (PP J) 6143 = true from Eq.mpr Nat.blt_eq h]
 
 theorem roots_size : fi22ExtRootsRec.size = 79 := by simp [fi22ExtRootsRec]
 

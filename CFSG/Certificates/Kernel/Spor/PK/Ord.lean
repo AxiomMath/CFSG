@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.BFS
 public import CFSG.Certificates.Kernel.Spor.PK.Enc
 public import Certificates.Data.Kernel.Spor.M11
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -58,15 +59,7 @@ theorem cycF_congr {n : Nat} {f g : Nat → Nat} (hf : ∀ x < n, f x < n) (h : 
     {i : Nat} (hi : i < n) : cycF n f i = cycF n g i :=
   cycW_congr hf h i n i 1 hi
 
-private theorem foldr_lcm_dvd_iff (a : Nat → Nat) (m : Nat) : ∀ l : List Nat,
-    l.foldr (fun i s => Nat.lcm s (a i)) 1 ∣ m ↔ ∀ i ∈ l, a i ∣ m
-  | [] => by simp
-  | i :: l => by
-    rw [List.foldr_cons, Nat.lcm_dvd_iff, foldr_lcm_dvd_iff a m l]
-    simp only [List.mem_cons, forall_eq_or_imp]
-    exact and_comm
-
-private theorem ordF_dvd_iff (n : Nat) (f : Nat → Nat) (m : Nat) :
+public theorem ordF_dvd_iff (n : Nat) (f : Nat → Nat) (m : Nat) :
     ordF n f ∣ m ↔ ∀ i < n, cycF n f i ∣ m := by
   unfold ordF
   rw [foldr_lcm_dvd_iff]

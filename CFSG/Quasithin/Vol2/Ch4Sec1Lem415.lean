@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec1Lem414
 public import CFSG.Quasithin.Background.G2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +29,7 @@ theorem lemma_4_1_5_one (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {Rp V I :
     (hVle : V ≤ omegaOneCenterOf Rp) (hI : IsGammaStar M Mp Mm I)
     (hRRp : pCoreOf 2 I ≤ Rp) : V ≤ centerOf (pCoreOf 2 I) := by
   have hVM : V ≤ M :=
-    hVle.trans ((omegaOneCenterOf_le Rp).trans (hRp.1.trans (centralizerSection_le_left _ _ _)))
+    hVle.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Rp).trans (hRp.1.trans (centralizerSection_le_left _ _ _)))
   obtain ⟨H, hH, hHM⟩ := hI.1.2
   obtain ⟨H₁, hH₁, hHH₁⟩ := exists_inM_of_pCoreOf_ne_bot hH.2
   have hH₁M : ¬ H₁ ≤ M := fun hle => hHM (hHH₁.trans hle)
@@ -48,9 +50,9 @@ theorem lemma_4_1_5_two (h : Hyp4_1_1 G T M Mp) {Rp V : Subgroup G}
     (hVle : V ≤ omegaOneCenterOf Rp) (hVeq : V = ⁅omegaOneCenterOf Rp, Mp⁆) :
     Subgroup.normalizer (V : Set G) ≤ M := by
   refine isUniqueM_normalizer_le (lemma_4_1_2 h hRp) hV1
-    (hRp.2.1.to_le (hVle.trans (omegaOneCenterOf_le Rp))) fun g hg => ?_
+    (hRp.2.1.to_le (hVle.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Rp))) fun g hg => ?_
   rw [hVeq]
-  exact mem_normalizer_commutator (normalizer_le_normalizer_omegaOneCenterOf Rp hg.2)
+  exact mem_normalizer_commutator' (normalizer_le_normalizer_omegaOneCenterOf Rp hg.2)
     (h.normal hg.1)
 
 theorem lemma_4_1_5_three (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {Rp V I H : Subgroup G}
@@ -65,7 +67,7 @@ theorem lemma_4_1_5_three (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {Rp V I
         rw [Subgroup.commutator_le]
         intro v hv m hm
         have hm' : m ∈ oTwoUpper (Mp ⊓ H) ⊔ pCoreOf 2 Mp := hMp ▸ hm
-        obtain ⟨a, ha, o, ho, rfl⟩ := (mem_sup_of_le_normalizer
+        obtain ⟨a, ha, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer
           (hHpMp.trans (h.Mp_le.trans h.le_normalizer_pCoreOf_Mp))).mp hm'
         have hvo : Commute v o :=
           (commute_of_le_omegaOneCenterOf hVle hv (h.pCoreOf_Mp_le hRp ho)).symm

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.OfForK
 public import CFSG.Alternating.Multipliers.Main
 public import Certificates.Certificate725103
 public import Certificates.Certificate725104
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,25 +24,17 @@ theorem prime_eq_of_dvd {p a b : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2)
   · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)
 
-theorem card_A8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-theorem card_A9 : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 theorem conclK_A8 {L V MK : Subgroup (alternatingGroup (Fin 8))}
     (h : KConfig (alternatingGroup (Fin 8)) L V MK) : ConclK (alternatingGroup (Fin 8)) L V MK :=
   conclK_of_altProp (altProp_of_chk Certificates.certificate725103) (by norm_num)
-    (fun _ hp hp5 hd => prime_eq_of_dvd (a := 6) (b := 2) hp hp5 (by rw [card_A8] at hd; exact hd))
-    (by rw [card_A8]; norm_num) (by rw [card_A8]; norm_num) h
+    (fun _ hp hp5 hd => prime_eq_of_dvd (a := 6) (b := 2) hp hp5 (by rw [card_alt8] at hd; exact hd))
+    (by rw [card_alt8]; norm_num) (by rw [card_alt8]; norm_num) h
 
 theorem conclK_A9 {L V MK : Subgroup (alternatingGroup (Fin 9))}
     (h : KConfig (alternatingGroup (Fin 9)) L V MK) : ConclK (alternatingGroup (Fin 9)) L V MK :=
   conclK_of_altProp (altProp_of_chk Certificates.certificate725104) le_rfl
-    (fun _ hp hp5 hd => prime_eq_of_dvd (a := 6) (b := 4) hp hp5 (by rw [card_A9] at hd; exact hd))
-    (by rw [card_A9]; norm_num) (by rw [card_A9]; norm_num) h
+    (fun _ hp hp5 hd => prime_eq_of_dvd (a := 6) (b := 4) hp hp5 (by rw [card_alt9] at hd; exact hd))
+    (by rw [card_alt9]; norm_num) (by rw [card_alt9]; norm_num) h
 
 theorem forK_A8 :
     ForK (fun S _ => Nonempty (S ≃* alternatingGroup (Fin 8))) :=

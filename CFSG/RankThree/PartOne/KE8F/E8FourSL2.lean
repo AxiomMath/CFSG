@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KE8F.PairEmbed
 public import CFSG.RankThree.PartOne.KE8F.E8Lang
 public import CFSG.RankThree.PartOne.KE8F.BaseCase
 public import CFSG.RankThree.PartOne.CTP.LinearCore
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.RankThree.PartOne.KE.CTStatement
 
 public noncomputable section
 
@@ -83,7 +85,7 @@ theorem exists_four_commuting_SL2 (D : E8P4Frame0 K L ℓ f) (hℓ2 : ℓ ≠ 2)
       _ ≤ ℓ ^ 2 := Nat.pow_le_pow_left hℓ.two_le 2
       _ ≤ ℓ ^ (2 * f) := Nat.pow_le_pow_right hℓ.pos (by omega)
   have hperf : ⁅(⊤ : Subgroup SL(2, k₂)), (⊤ : Subgroup SL(2, k₂))⁆ = ⊤ :=
-    Group.isPerfect_def.1 (CFSG.RankThree.PartOne.CTP.isPerfect_sl2 hk4)
+    Group.isPerfect_def.1 (isPerfect_sl2 hk4)
   have hroot : ∀ j, IsRoot .E8 (qv j) := fun j => isRoot_toVec (qr_mem j)
   have hvroot : ∀ j, IsRoot .E8 (e8P4V *ᵥ qv j) := fun j => by
     have := IsRoot.smul (hroot j) ((coxeterSystem .E8).wordProd e8P4WW)

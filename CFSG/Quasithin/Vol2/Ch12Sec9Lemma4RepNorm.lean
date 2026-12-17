@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4RepCodeB
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatSix
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHat
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -155,7 +157,7 @@ theorem exists_coord_DI {DI : Subgroup G} {z b p d : G}
 theorem mem_normalizer_V₂ [Finite G] {V₂ : Subgroup G} {z b x : G}
     (hV : ∀ v ∈ V₂, v = 1 ∨ v = z ∨ v = b ∨ v = z * b) (hxz : x * z * x⁻¹ = z)
     (hxb : x * b * x⁻¹ ∈ V₂) (hzV : z ∈ V₂) : x ∈ Subgroup.normalizer (V₂ : Set G) := by
-  apply mem_normalizer_of_conj_mem_of_finite
+  apply mem_normalizer_of_forall_conj_mem
   intro v hv
   rcases hV v hv with rfl | rfl | rfl | rfl
   · simp
@@ -193,7 +195,7 @@ theorem normalizes_V₂ [Finite G] (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
   have hV₁z : ∀ v ∈ V₁, v = 1 ∨ v = z := fun v hv => by
     by_cases hv1 : v = 1
     · exact Or.inl hv1
-    · exact Or.inr (SteinbergBS.eq_of_card_le_two hV₁2.le hv hz hv1 hz1)
+    · exact Or.inr (eq_of_mem_of_card_le_two hV₁2.le hv hz hv1 hz1)
   have hV₂e : ∀ v ∈ V₂, v = 1 ∨ v = z ∨ v = b ∨ v = z * b := fun v hv =>
     L128P.eq_of_mem_four hs.le hV₁2 hV₂4 hz hz1 hbV₁ hb hv
   have hVZ := lemma12_8_8_three h1222 h12213 hs
@@ -234,7 +236,7 @@ theorem normalizes_V₂ [Finite G] (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
   have hF : Frame z b p d := frame_of hz hz1 hb hbV₁ hzV₂ hV₁z hp hp1 hd hd1 hdp hcV hcD hcVD hsV
     hDI2 hVD
   have hN : V₂ ≤ Subgroup.normalizer (DI : Set G) := fun u hu =>
-    mem_normalizer_of_conj_mem_of_finite fun w hw => by
+    mem_normalizer_of_forall_conj_mem fun w hw => by
       rw [hcVD u hu w hw, mul_inv_cancel_right]
       exact hw
   have hcoord : ∀ y ∈ V₂ ⊔ DI, ∃ n : Fin 16, coord z b p d n = y := fun y hy =>
@@ -278,7 +280,7 @@ theorem normalizes_V₂ [Finite G] (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
     fun c hc y hy => by
       rw [Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc).2 y hy, mul_inv_cancel_right]
   have hV₁N : V₁ ≤ Subgroup.normalizer (centerOf (i128 T L V V₁) : Set G) := fun v hv =>
-    mem_normalizer_of_conj_mem_of_finite fun c hc => by
+    mem_normalizer_of_forall_conj_mem fun c hc => by
       rw [hcen c hc v (le_conjClosure (u128 V V₁) _ (hVU v (hs.v1.1 hv)))]
       exact hc
   have hkDI : ∀ w ∈ DI, ∃ u ∈ V₂, k * w * k⁻¹ = w * u := by

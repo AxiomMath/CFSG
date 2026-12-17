@@ -14,6 +14,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModDTop
 public import CFSG.Quasithin.EmptyFaithful.S14610QHat
 public import CFSG.Quasithin.EmptyFaithful.S14610QW
 public import CFSG.Quasithin.EmptyFaithful.SBd5UL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem card_le_of_c134_corrM {K R V W S : Subgroup G} {y : G} (d : L32Data K R 
     Nat.card (Subgroup.closure {x : G | ∃ k ∈ K, ∃ z ∈ V, k * z * k⁻¹ = x}) ≤ 8 := by
   classical
   have hcl := d.closure_le
-  have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => comm_of_sq d.Wsq ha hb
+  have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => four_comm d.Wsq ha hb
   have hWZ : W ≤ centerOf (c134Q (K ⊔ R) K) := fun a ha =>
     Subgroup.mem_inf.mpr ⟨d.WQ ha,
       Subgroup.mem_centralizer_iff.mpr fun q hq => (d.Wcent a ha q hq).symm⟩
@@ -173,7 +174,7 @@ theorem exists_c134Case_of_c27_corrM (hM : C134L32CorrM) {H R M K V : Subgroup G
     (hRN : R ≤ Subgroup.normalizer (K : Set G)) :
     ∃ i : ℕ, IsC134CaseM i (K ⊔ R) R K := by
   have hMSp : IsMSPair (K ⊔ R) R := SBd5.c27_caseG hq hC
-  have hcomp : K ∈ cComp (K ⊔ R) := SBd5.mem_cComp_sup' hK hRN
+  have hcomp : K ∈ cComp (K ⊔ R) := S151TC.mem_cComp_sup_of_normalizer hK hRN
   have hset : ((K ⊔ R : Subgroup G) : Set G) = (K : Set G) * (R : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K R hRN
   obtain ⟨e⟩ := hq
@@ -238,7 +239,7 @@ theorem card_conjClosure_K_le_corrM (hC27 : ASC27Statement G) (hM : C134L32CorrM
       y_norm := hyN
       y_fpf := hyfpf }
   have hAP : omegaOneCenterOf (pCoreOf 2 K) ≤ pCoreOf 2 (K ⊔ R₁) :=
-    (A4.omegaOneCenterOf_le _).trans (pCoreOf_le_pCoreOf_sup hRN)
+    (A4.omegaOneCenterOf_le _).trans (pCoreOf_le_pCoreOf_sup_of_normalizer hRN)
   have d : L32Data K R₁ (VZ T M) (wOf1469 K) ((T ⊓ I) ⊓ K) y :=
     { hq := hq
       vd := hvd

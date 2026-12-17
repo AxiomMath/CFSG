@@ -30,7 +30,7 @@ private theorem exists_mem_normalizer_sylow_of_isJ1 {L : Subgroup G} (hJ1 : IsJ1
   have hQbmap : (Qb : Subgroup (Bar2 L)) = Q.map π := rfl
   have hker : π.ker ≤ Q := by
     rw [show π.ker = CFSG.pCore 2 ↥L from QuotientGroup.ker_mk' _]
-    exact CFSG.fitting_pCore_le_sylow Q
+    exact BenderSuzuki.External.hkt_pCore_le_sylow Q
   have hcomap : (Qb : Subgroup (Bar2 L)).comap π = Q := by
     rw [hQbmap]
     exact Subgroup.comap_map_eq_self hker

@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Solomon.Proving.AutSixBalance
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.GH74.GLS.LU.Local.FiveCbarF
 public import CFSG.Models.Blueprint
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_3
 
 public section
 
@@ -18,8 +20,6 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Coordinator
   CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.ComponentClassification.CatLeaf CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder three_dvd_tableOrder_cases)
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
-  (exists_noncomm_quotient_center_of_quasisimple)
 
 theorem card_mulAut_dvd_of_centerQuot {M Q : Type*} [Group M] [Group.IsPerfect M] [Group Q]
     (e : M ⧸ Subgroup.center M ≃* Q) : Nat.card (MulAut M) ∣ Nat.card (MulAut Q) :=
@@ -28,32 +28,6 @@ theorem card_mulAut_dvd_of_centerQuot {M Q : Type*} [Group M] [Group.IsPerfect M
       (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom M))
     ((MulAut.congr e).injective.comp
       (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective M))
-
-theorem card_dvd_card_mulAut_of_center_eq_bot {Y : Type*} [Group Y]
-    (hZ : Subgroup.center Y = ⊥) : Nat.card Y ∣ Nat.card (MulAut Y) := by
-  refine Subgroup.card_dvd_of_injective (MulAut.conj : Y →* MulAut Y) fun a b hab => ?_
-  have h : ∀ x : Y, a * x * a⁻¹ = b * x * b⁻¹ := fun x => by
-    have := congrArg (fun φ : MulAut Y => φ x) hab
-    simpa only [MulAut.conj_apply] using this
-  have hc : b⁻¹ * a ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [← h g]
-      _ = b⁻¹ * a * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
-theorem card_mulAut_le_of_outer' {G : Type*} [Group G] [Finite G] {k : ℕ}
-    (h : Nat.card (Outer G) ≤ k) : Nat.card (MulAut G) ≤ k * Nat.card G := by
-  have h1 := (inner G).card_eq_card_quotient_mul_card_subgroup
-  have h2 : Nat.card (inner G) ≤ Nat.card G := by
-    have hsurj : Function.Surjective
-        (MonoidHom.rangeRestrict (MulAut.conj : G →* MulAut G)) :=
-      MonoidHom.rangeRestrict_surjective _
-    exact Nat.card_le_card_of_surjective _ hsurj
-  rw [h1]
-  exact Nat.mul_le_mul h h2
 
 theorem alt_case {L : Type} [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L)
     (hA : AltCentralQuotient L) (h7 : ¬ 7 ∣ Nat.card L)
@@ -80,7 +54,7 @@ theorem alt_case {L : Type} [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L
     exact ((Nat.Prime.dvd_mul (by norm_num)).1 h7f).resolve_left (by norm_num)
   have hdvd := card_mulAut_dvd_of_centerQuot e
   interval_cases n
-  · rw [CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five] at hdvd
+  · rw [RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five] at hdvd
     exact absurd (haut.trans hdvd) (by norm_num)
   · rw [CFSG.HardMathSupport.Solomon.Proving.AutSixBalance.card_mulAut_alt6] at hdvd
     exact absurd (haut.trans hdvd) (by norm_num)
@@ -92,7 +66,7 @@ theorem spor_case (hSpM : SporadicMultipliers) (hOut : SporadicOuterLeTwo)
   have : Group.IsPerfect L := ⟨hq.1⟩
   obtain ⟨s, ⟨e⟩⟩ := hS
   have hs := eq_of_three_dvd_sporadicMultiplierOrder
-    (h3.trans (card_center_dvd_sporadicMultiplierOrder hSpM hq s e))
+    (h3.trans (Solomon.Coordinator.card_center_dvd_mult hSpM hq s e))
   have hcard : Nat.card L = Nat.card (L ⧸ Subgroup.center L) * Nat.card (Subgroup.center L) :=
     (Subgroup.center L).card_eq_card_quotient_mul_card_subgroup
   rw [Nat.card_congr e.toEquiv, hOrd s] at hcard
@@ -105,7 +79,7 @@ theorem spor_case (hSpM : SporadicMultipliers) (hOut : SporadicOuterLeTwo)
       exact e.symm.isSimpleGroup
     have hnab : ∃ a b : (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.J3).Group,
         a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := exists_noncomm_quotient_center_of_quasisimple hq
+      obtain ⟨a, b, hab⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
       refine ⟨e a, e b, fun h => hab (e.injective ?_)⟩
       rw [map_mul, map_mul]
       exact h
@@ -113,13 +87,13 @@ theorem spor_case (hSpM : SporadicMultipliers) (hOut : SporadicOuterLeTwo)
       Finite.of_equiv _ e.toEquiv
     have : Finite (MulAut (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.J3).Group) :=
       Finite.of_injective (fun f => (f : _ → _)) DFunLike.coe_injective
-    have hZS := center_eq_bot_of_isSimpleGroup hnab
+    have hZS := Solomon.Coordinator.b3Lie_center_eq_bot hnab
     have hOutS := hOut _ hsimple hnab TauCeti.SporadicName.J3 ⟨MulEquiv.refl _⟩
     have hdvdAut := haut.trans (card_mulAut_dvd_of_centerQuot e)
     have hSord : Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.J3).Group =
         orderJ3 := hOrd TauCeti.SporadicName.J3
-    have hle := card_mulAut_le_of_outer' hOutS
-    obtain ⟨m, hm⟩ := card_dvd_card_mulAut_of_center_eq_bot hZS
+    have hle := EvenSporadicStandard.HSStd.Zassenhaus.ONan.card_mulAut_le_of_card_outer_le hOutS
+    obtain ⟨m, hm⟩ := card_dvd_card_mulAut hZS
     have hpos : 0 < Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.J3).Group :=
       Nat.card_pos
     have hm2 : m ≤ 2 := by
@@ -139,18 +113,6 @@ theorem spor_case (hSpM : SporadicMultipliers) (hOut : SporadicOuterLeTwo)
     rw [hm, hSord] at hdvdAut
     interval_cases m <;> exact absurd hdvdAut (by decide +kernel)
   all_goals exact h7s (by decide +kernel)
-
-theorem untwistedModel_of_all {τ : CFSG.Blueprint.Chevalley.Tag}
-    {c : TauCeti.PrimePower → TauCeti.LieTypeIndex}
-    (hB : CFSG.TauCetiBridge.Even.UntwistedBridgeAll τ c) (q : TauCeti.PrimePower)
-    (hv : (c q).Valid) {S : Type} [Group S]
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨c q, hv⟩) :
-    CFSG.Blueprint.UntwistedChevalleyModel S τ (q.p ^ q.exponent) := by
-  have hK := CFSG.TauCetiBridge.card_fieldOf q Nat.one_pos
-  rw [pow_one] at hK
-  obtain ⟨φ⟩ := hB q hv (CFSG.TauCetiBridge.fieldOf q 1) hK
-  exact ⟨CFSG.TauCetiBridge.fieldOf q 1, inferInstance, inferInstance, hK.trans q.card_def,
-    ⟨e.trans φ.symm⟩⟩
 
 theorem twistedModel_of_all {t : CFSG.Blueprint.Chevalley.TwistTag}
     {c : TauCeti.PrimePower → TauCeti.LieTypeIndex}

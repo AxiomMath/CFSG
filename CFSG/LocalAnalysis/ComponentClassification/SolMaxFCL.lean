@@ -64,7 +64,7 @@ theorem exists_lift_involution [Finite X] {M : Subgroup X}
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -82,7 +82,7 @@ theorem exists_lift_involution [Finite X] {M : Subgroup X}
       (∀ x y : X, y ∈ S → y ∉ Q → y ∈ Q.map (MulAut.conj x).toMonoidHom →
         Q ⊓ Q.map (MulAut.conj x).toMonoidHom = ⊥) →
     ∀ f ∈ normalizer (Sol78.signalizerCompletion E E : Set X), f * f = 1 → f * t = t * f →
-      ∀ hfN : f ∈ normalizer (M : Set X), (ρ ⟨f, hfN⟩).support.card = 2 →
+      ∀ hfN : f ∈ normalizer (M : Set X), (ρ ⟨f, hfN⟩).supportFinset.card = 2 →
         centralizer ({f} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)
 
 @[expose] def SignalizerNineFusionCountEightInput : Prop :=
@@ -95,7 +95,7 @@ theorem exists_lift_involution [Finite X] {M : Subgroup X}
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -115,9 +115,9 @@ theorem exists_lift_involution [Finite X] {M : Subgroup X}
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
       (∃ q ∈ Q, ∃ m ∈ S, m ∈ M ∧ (∀ y ∈ Q, y * m = m * y) ∧ s = q * m) → False
 
 end CFSG.ComponentClassification.SolMax

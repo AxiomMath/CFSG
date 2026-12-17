@@ -12,7 +12,7 @@ namespace CFSG.AGLEmbedding
 
 theorem citedBlockTransvectionCyclic_holds
     (hTPLT : CitedBlockTransvectionPLType) : CitedBlockTransvectionCyclic :=
-  citedBlockTransvectionCyclic_of_PLType
-    (asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved) hTPLT
+  CFSG.AGLEmbedding.citedBlockTransvectionCyclic_of_sp
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved) hTPLT
 
 end CFSG.AGLEmbedding

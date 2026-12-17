@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Q
+import CFSG.Mathlib.GroupTheory.RegularWreathProduct
 
 public section
 
@@ -10,18 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_wreath_s3_z2 :
-    Nat.card (Equiv.Perm (Fin 3) ≀ᵣ Multiplicative (ZMod 2)) = 72 := by
-  rw [RegularWreathProduct.card]
-  have h1 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    rfl
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_eq_fintype_card]
-    exact ZMod.card 2
-  rw [h1, h2]
-  norm_num
 
 theorem V154_eq_VZ_of_six {T Mc M : Subgroup G} (h6 : Ce15Six T Mc M 3) :
     V154 T Mc M = VZ T M := by
@@ -33,9 +22,6 @@ theorem V154_eq_VZ_of_six {T Mc M : Subgroup G} (h6 : Ce15Six T Mc M 3) :
     omega
   · exact V154_eq_VZ hc
 
-
-theorem not_le_mc_of_isMf {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) :
-    ¬ M ≤ Mc := fun hMMc => hM.2.1 (hM.1.1.1.2 Mc hq.mc_max.1 hMMc).symm
 
 theorem exists_six3Data {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (h6 : Ce15Six T Mc M 3)
@@ -52,10 +38,10 @@ theorem exists_six3Data {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (
     rw [hV]
     exact le_normalizer_VZ T M
   have hTM : T ≤ M := hM.1.1.2
-  have hsyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 hq.sylow hTM
+  have hsyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hq.sylow hTM
   have hcardM : Nat.card (autOn M (V154 T Mc M)) = 72 := by
     obtain ⟨e⟩ := h110
-    rw [Nat.card_congr e.toEquiv, card_wreath_s3_z2]
+    rw [Nat.card_congr e.toEquiv, card_wreath_s3]
   obtain ⟨hcardV, A₁, A₂, hdir, ⟨e₁⟩, ⟨e₂⟩, ⟨t, ht, hconj⟩, hinf, hsup⟩ := h6
   have hA₀ : mBar0 T Mc M ≤ autOn M (V154 T Mc M) := by
     unfold mBar0 JhatOn
@@ -87,12 +73,12 @@ theorem exists_setting_six3 {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T M
       omega
   have hVT : V154 T Mc M ≤ T := by
     rw [hV]
-    exact (isTwoReducedIn_VZ hq hM.1.1).2
+    exact (s14118_isTwoReducedIn hq hM.1.1).2
   have hZV : quasithinOmegaOneCenter T ≤ V154 T Mc M := by
     rw [hV]
     exact le_conjClosure _ _
   have hJC : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
-    le_inf (thompsonJ_le_self151 T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
+    le_inf (S152Fin.thompsonJ_le_left T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hrank : 1 < CFSG.Open.pRank 2 T :=
     one_lt_pRank_of_card hVe hVT (by have := h6.card_eq; omega)
   have hJR : thompsonJ T = thompsonJ (T ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327y
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -92,7 +95,7 @@ theorem le_of_comm_blk (htop : commV K₁ ⊔ commV K₂ = ⊤) (hTH : T ≤ H) 
       have h3 : c₁ * u * c₁⁻¹ = u := h2
       calc c₁ * u = (c₁ * u * c₁⁻¹) * c₁ := by group
         _ = u * c₁ := by rw [h3]
-    have hwu : Commute u w := B2F.isElemAbelian_comm hU huU (blk_le K₁ hw)
+    have hwu : Commute u w := LocalAnalysis.RankThreeTheoremC.parity_comm hU huU (blk_le K₁ hw)
     exact (hwu.mul_right ((Commute.symm hcu).zpow_right k)).eq
   have hU₁X₂ : ∀ u ∈ blk hU K₁, ∀ x ∈ X₂, u * x = x * u := by
     intro u hu x hx
@@ -106,7 +109,7 @@ theorem le_of_comm_blk (htop : commV K₁ ⊔ commV K₂ = ⊤) (hTH : T ≤ H) 
       have h3 : c₂ * u * c₂⁻¹ = u := h2
       calc c₂ * u = (c₂ * u * c₂⁻¹) * c₂ := by group
         _ = u * c₂ := by rw [h3]
-    have hwu : Commute u w := B2F.isElemAbelian_comm hU huU (blk_le K₂ hw)
+    have hwu : Commute u w := LocalAnalysis.RankThreeTheoremC.parity_comm hU huU (blk_le K₂ hw)
     exact (hwu.mul_right ((Commute.symm hcu).zpow_right k)).eq
   have hPX : ∀ {W : Subgroup G} {c : G}, W ≤ U → c ∈ Subgroup.normalizer (W : Set G) →
       (∀ p ∈ P, p * c * p⁻¹ * c⁻¹ ∈ W) → ∀ p ∈ P,
@@ -175,7 +178,7 @@ theorem le_of_comm_blk (htop : commV K₁ ⊔ commV K₂ = ⊤) (hTH : T ≤ H) 
     rw [hexp] at hwc
     have hcomm₁ : w * a₁ = a₁ * w := hUZ w hw a₁ (hWU ha₁)
     have hcomm₂ : w * a₂ = a₂ * w := hUZ w hw a₂ (hWU ha₂)
-    have hcomm₃ : a₁ * a₂ = a₂ * a₁ := B2F.isElemAbelian_comm hU (hWU ha₁) (hWU ha₂)
+    have hcomm₃ : a₁ * a₂ = a₂ * a₁ := LocalAnalysis.RankThreeTheoremC.parity_comm hU (hWU ha₁) (hWU ha₂)
     have h3 : w ^ 3 * (a₁ * a₁ * a₂) = 1 := by
       calc w ^ 3 * (a₁ * a₁ * a₂) = w * (w * a₁) * ((w * a₁) * a₂) := by
             rw [pow_succ, pow_succ, pow_one]
@@ -242,7 +245,7 @@ theorem le_of_comm_blk (htop : commV K₁ ⊔ commV K₂ = ⊤) (hTH : T ≤ H) 
     have hcz : ∀ a ∈ Subgroup.zpowers (convI hU ⟨c₁, hc₁N⟩),
         ∀ b ∈ Subgroup.zpowers (convI hU ⟨c₂, hc₂N⟩), a * b = b * a := fun a ha b hb =>
       B.comm a ((Subgroup.zpowers_le).2 hc₁K ha) b ((Subgroup.zpowers_le).2 hc₂K hb)
-    obtain ⟨p', ⟨i, rfl⟩, q', ⟨j, rfl⟩, hpq⟩ := S1417.exists_mul_of_mem_sup_of_commute hcz hyL'
+    obtain ⟨p', ⟨i, rfl⟩, q', ⟨j, rfl⟩, hpq⟩ := mem_sup_of_comm hcz hyL'
     set e := c₁ ^ i * c₂ ^ j with hedef
     have heN : e ∈ Subgroup.normalizer (U : Set G) :=
       Subgroup.mul_mem _ (Subgroup.zpow_mem _ hc₁N i) (Subgroup.zpow_mem _ hc₂N j)

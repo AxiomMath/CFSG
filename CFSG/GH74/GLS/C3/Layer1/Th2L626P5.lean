@@ -39,7 +39,7 @@ theorem trivial_of_commute_unb
     obtain ⟨e⟩ := kBar_equiv_bar hlt.2.1.2.2
     have hs' : IsSimpleGroup ↥(bar v L) := e.symm.isSimpleGroup
     have hc : center ↥(bar v L) = ⊥ :=
-      center_eq_bot_of_isSimple hs' (isComponent_bar hlt.2.1.2.2).1
+      Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs' (isComponent_bar hlt.2.1.2.2).1
     exact false_of_shape2M12_of_center_bot hvert.2.2.1 hc
 
 end Pumpup

@@ -66,7 +66,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146G4
 public import CFSG.Quasithin.EmptyFaithful.S146R2
 public import CFSG.Quasithin.EmptyFaithful.S146R3
 public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1He
@@ -78,6 +77,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31J4OffRun
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import Certificates.Kernel.J4Count.FixCE
+public import Certificates.Certificate7014
 
 public section
 
@@ -92,34 +92,6 @@ theorem prc_one_col : PRc 1 colMats.one := by
   obtain ⟨h1, h2⟩ := id_enc CertificateChecks.KernelJ4Q.hK
   exact ⟨_, h1, h2, by rw [map_one, rowsMatrix_idRows]⟩
 
-theorem getN_out {d : ℕ} {l : List ℕ} {i : ℕ} (h : l.length ≤ i) : getN d l i = d := by
-  rw [getN_eq_getD]
-  exact List.getD_eq_default _ _ h
-
-theorem g5_getL {m : ℕ} (hm : m < 3) : (g5Mats ())[m]? = (locMats ())[m]? := by
-  unfold g5Mats
-  have hl : (locMats ()).size = 3 := CertificateChecks.KernelJ4Q.matFacts.locSize
-  exact Array.getElem?_append_left (by rw [hl]; exact hm)
-
-theorem g5i_getL {m : ℕ} (hm : m < 3) : (g5Invs ())[m]? = (locInvs ())[m]? := by
-  unfold g5Invs
-  have hl : (locInvs ()).size = 3 := by
-    have := CertificateChecks.KernelJ4Q.matFacts.locSize
-    simpa [locInvs] using this
-  exact Array.getElem?_append_left (by rw [hl]; exact hm)
-
-theorem g5_getB (m : ℕ) : (g5Mats ())[m + 3]? = baseMats[m]? := by
-  unfold g5Mats
-  have hl : (locMats ()).size = 3 := CertificateChecks.KernelJ4Q.matFacts.locSize
-  rw [Array.getElem?_append_right (by omega), hl, Nat.add_sub_cancel]
-
-theorem g5i_getB (m : ℕ) : (g5Invs ())[m + 3]? = baseInvs[m]? := by
-  unfold g5Invs
-  have hl : (locInvs ()).size = 3 := by
-    have := CertificateChecks.KernelJ4Q.matFacts.locSize
-    simpa [locInvs] using this
-  rw [Array.getElem?_append_right (by omega), hl, Nat.add_sub_cancel]
-
 theorem gen5_out {k : ℕ} (hk : 5 ≤ k) : gen5 k = 1 := by
   unfold gen5
   rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -133,16 +105,16 @@ theorem prc_g5 (k : ℕ) : PRc (gen5 k) (getN colMats.one colMats.g5 k) := by
       · rw [g5_getL h3]
         exact (CertificateChecks.KernelJ4Q.loc_gens k).1
       · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
-        rw [g5_getB]
+        rw [CertificateChecks.KernelJ4Cov3.g5_getB]
         exact (CertificateChecks.KernelJ4Q.base_gens m).1
     · by_cases h3 : k < 3
       · rw [g5_getL h3, (CertificateChecks.KernelJ4Q.loc_gens k).2]
         interval_cases k <;> rfl
       · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
-        rw [g5_getB, (CertificateChecks.KernelJ4Q.base_gens m).2]
+        rw [CertificateChecks.KernelJ4Cov3.g5_getB, (CertificateChecks.KernelJ4Q.base_gens m).2]
         have : m < 2 := by omega
         interval_cases m <;> rfl
-  · rw [gen5_out hk, getN_out (by exact hk)]
+  · rw [gen5_out hk, CertificateChecks.KernelJ4NPV.vjg_getN_ge (by exact hk)]
     exact prc_one_col
 
 theorem prc_g5i (k : ℕ) : PRc (gen5 k)⁻¹ (getN colMats.one colMats.g5i k) := by
@@ -154,16 +126,16 @@ theorem prc_g5i (k : ℕ) : PRc (gen5 k)⁻¹ (getN colMats.one colMats.g5i k) :
       · rw [g5i_getL h3]
         exact (CertificateChecks.KernelJ4Q.loc_invs k).1
       · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
-        rw [g5i_getB]
+        rw [CertificateChecks.KernelJ4Cov3.g5i_getB]
         exact (CertificateChecks.KernelJ4Q.base_invs m).1
     · by_cases h3 : k < 3
       · rw [g5i_getL h3, (CertificateChecks.KernelJ4Q.loc_invs k).2]
         interval_cases k <;> rfl
       · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
-        rw [g5i_getB, (CertificateChecks.KernelJ4Q.base_invs m).2]
+        rw [CertificateChecks.KernelJ4Cov3.g5i_getB, (CertificateChecks.KernelJ4Q.base_invs m).2]
         have : m < 2 := by omega
         interval_cases m <;> rfl
-  · rw [gen5_out hk, inv_one, getN_out (by exact hk)]
+  · rw [gen5_out hk, inv_one, CertificateChecks.KernelJ4NPV.vjg_getN_ge (by exact hk)]
     exact prc_one_col
 
 theorem prc_uJ {j : ℕ} (hj : j < 11) : PRc (uJ j) (getN colMats.one colMats.us j) := by
@@ -182,7 +154,7 @@ theorem prc_kJ (i : ℕ) : PRc (kJ i) (getN colMats.one colMats.ks i) := by
       unfold kJ
       rw [List.getD_eq_default _ _ (by rw [kWords_length]; exact hi)]
       rfl
-    rw [e, getN_out (by exact hi)]
+    rw [e, CertificateChecks.KernelJ4NPV.vjg_getN_ge (by exact hi)]
     exact prc_one_col
 
 theorem colMats_ok : MatsOK colMats where

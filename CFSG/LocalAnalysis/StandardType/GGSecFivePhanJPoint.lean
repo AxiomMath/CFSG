@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePumpupRoots
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpupMemberRoots
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -31,7 +32,7 @@ theorem ggDReflect_single_sub_single {k : ℕ} {ε : Fin k → ℤ} (hε : ∀ a
       (Pi.single a (ε a) - Pi.single b (ε b)) = -1 := by
     rw [hδ, hγ, ggDDot_single_add_single,
       ggDPair_apply_right hab (ε a) (-(ε b)),
-      ggDPair_apply_of_ne (fun h => hac h.symm) (fun h => hbc h.symm) (ε a) (-(ε b))]
+      single_add_single_apply_of_ne (fun h => hac h.symm) (fun h => hbc h.symm) (ε a) (-(ε b))]
     rcases hε b with h | h <;> simp [h]
   rw [ggDReflect, hdot, neg_one_smul]
   abel
@@ -340,7 +341,7 @@ theorem ggDk_stdSub_point_phan {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
     have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
       congrArg Subtype.val (hBs.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     have hNN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-      GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+      ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
     have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
       GGDichotomy.le_normalizer_stdSub hcomm hBBs hcfg.1.1.2.2.1 hNN
     have hel : ∀ b ∈ Bs, b ^ p = 1 := hBs.2

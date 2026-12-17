@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.WrPack
 public import CFSG.Certificates.Kernel.WrTwinSound
 public import CFSG.ClassicalInvolution.Q3.AE.PermElt
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -16,23 +17,16 @@ variable {n e pp : Nat}
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-theorem land15 (a : Nat) : a &&& 15 = a % 16 := by
-  have h := Nat.and_two_pow_sub_one_eq_mod a 4
-  norm_num at h
-  exact h
-
 theorem pmK_eq : ∀ (m x y : Nat), pmK m x y = pmul m x y
   | 0, _, _ => rfl
   | m + 1, x, y => by
     change ((x >>> (4 * (y &&& 15))) &&& 15) + 16 * pmK m x (y >>> 4) = _
-    rw [pmK_eq m, pmul, land15, land15, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
+    rw [pmK_eq m, pmul, FzUT.and15, FzUT.and15, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
 
 theorem pm_enc (hn : n ≤ 8) (a b : Wr n) : pm n (enc a) (enc b) = enc (a * b) := by
   unfold pm
   rw [pmK_eq]
   exact (enc_mul hn a b).symm
-
-theorem enc_inj (hn : n ≤ 8) {a b : Wr n} (h : enc a = enc b) : a = b := enc_injective hn h
 
 theorem lvl_mul (hn : n ≤ 8) (σ τ : Equiv.Perm (Fin n)) :
     pairMul n (lvl σ) (lvl τ) = lvl (σ * τ) := by
@@ -97,7 +91,7 @@ theorem eqPi_perm' {x y : Wr n} (h : eqPi x y = true) : x.perm = y.perm := by
 theorem beq_enc (hn : n ≤ 8) (x y : Wr n) : Nat.beq (enc x) (enc y) = decide (x = y) := by
   refine Bool.eq_iff_iff.2 ?_
   rw [Nat.beq_eq, decide_eq_true_eq]
-  exact ⟨enc_inj hn, congrArg enc⟩
+  exact ⟨CFSG.KC.WrTwin.enc_injective hn, congrArg enc⟩
 
 theorem eqPiP_enc (hn : n ≤ 8) (hp : enc (allOnes n) = pp) (x y : Wr n) :
     eqPiP n pp (enc x) (enc y) = eqPi x y := by
@@ -134,17 +128,12 @@ theorem samePerm_iff (hn : n ≤ 8) (a b : Wr n) :
   · intro h i hi
     rw [nib_enc_perm hn a i hi, nib_enc_perm hn b i hi, h]
 
-theorem ofVec_mul_ofPerm (a : Wr n) : ofVec a.vec * ofPerm a.perm = a := by
-  refine Wr.ext (funext fun i => ?_) (one_mul _)
-  change a.vec i + 0 = a.vec i
-  rw [add_zero]
-
 theorem lvl_fst (σ : Equiv.Perm (Fin n)) : (lvl σ).1 = enc (ofPerm σ) := rfl
 
 theorem lvl_snd (σ : Equiv.Perm (Fin n)) : (lvl σ).2 = enc (ofPerm σ)⁻¹ := rfl
 
 theorem pm_lvl (hn : n ≤ 8) (a : Wr n) : pm n (enc (ofVec a.vec)) (lvl a.perm).1 = enc a := by
-  rw [lvl_fst, pm_enc hn, ofVec_mul_ofPerm]
+  rw [lvl_fst, pm_enc hn, TL4.Mdl117.ofVec_mul_ofPerm]
 
 theorem perm_comm_of_eqPi {x y : Wr n} (h : eqPi (y * x) (x * y) = true) :
     x.perm * y.perm = y.perm * x.perm := by
@@ -200,7 +189,7 @@ theorem sqOK_sound (hn : n ≤ 8) (hp : enc (allOnes n) = pp) {P : List (Nat × 
   rw [hA, Bool.not_true, Bool.false_or] at h1
   have h2 := List.all_eq_true.1 h1 _ hV
   beta_reduce at h2
-  simp only [pm_enc hn, ofVec_mul_ofPerm] at h2
+  simp only [pm_enc hn, TL4.Mdl117.ofVec_mul_ofPerm] at h2
   have hB : ((G.map enc).all fun s =>
       eqPiP n pp (pm n (enc (c * c * (c * c))) s) (pm n s (enc (c * c * (c * c))))) = true := by
     rw [List.all_eq_true]
@@ -263,7 +252,7 @@ theorem q8OK_sound (hn : n ≤ 8) (he : enc (1 : Wr n) = e) (hp : enc (allOnes n
   simp only [lvl_fst, pm_enc hn] at h3 hpre
   rw [hpre, Bool.not_true, Bool.false_or] at h3
   have h4 := List.all_eq_true.1 h3 _ hVy
-  simp only [pm_enc hn, ofVec_mul_ofPerm, q8P_enc hn he hp, hq, Bool.not_true,
+  simp only [pm_enc hn, TL4.Mdl117.ofVec_mul_ofPerm, q8P_enc hn he hp, hq, Bool.not_true,
     Bool.false_or, List.any_map, List.any_eq_true, Bool.and_eq_true, Function.comp_apply,
     eqPiP_enc hn hp] at h4
   exact h4

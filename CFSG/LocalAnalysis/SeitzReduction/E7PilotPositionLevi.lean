@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionOrder
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -239,28 +240,8 @@ theorem posPerpU_le_perpLevi : posPerpU K ≤ EPilot.perpLevi .E7 K := fun _ hx 
       rootSpan .E7 K posPerpRoots ≤ rootSpan .E7 K (EPilot.perpRoots .E7)) (mem_subgroupOf.1 hx))
 
 theorem natCard_posPerpU [Finite K] : Nat.card (posPerpU K) = Nat.card K ^ 30 := by
-  rw [posPerpU, Nat.card_congr (subgroupOfEquivOfLe (EPilot.rootSpan_le_adjointGroup' _)).toEquiv,
+  rw [posPerpU, Nat.card_congr (subgroupOfEquivOfLe (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)).toEquiv,
     card_rootSpan posPerpRoots_pos posPerpRoots_closed, posPerpRoots_ncard]
-
-theorem radicalRoots_highRoot_pos :
-    ∀ β ∈ EPilot.radicalRoots .E7 (highRoot .E7), IsRoot .E7 β ∧ 0 < height β := by
-  rintro β ⟨hβ, hpos⟩
-  refine ⟨hβ, (IsRoot.height_pos_iff hβ).2 ?_⟩
-  rw [iform_comm, EPilot.iform_highRoot (Or.inr (Or.inl rfl))] at hpos
-  rcases hβ.nonneg_or_nonpos with h | h
-  · exact h
-  · exact absurd (h (highNode .E7)) (not_le.2 hpos)
-
-theorem radicalRoots_highRoot_closed : ∀ α ∈ EPilot.radicalRoots .E7 (highRoot .E7),
-    ∀ β ∈ EPilot.radicalRoots .E7 (highRoot .E7), ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
-      IsRoot .E7 (a • α + b • β) → a • α + b • β ∈ EPilot.radicalRoots .E7 (highRoot .E7) := by
-  rintro α ⟨-, hα⟩ β ⟨-, hβ⟩ a b ha hb hr
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  refine ⟨hr, ?_⟩
-  rw [iform_add_left, ← Nat.cast_smul_eq_nsmul ℤ a α, ← Nat.cast_smul_eq_nsmul ℤ b β,
-    iform_smul_left, iform_smul_left]
-  nlinarith
 
 theorem radicalRoots_highRoot_ncard : (EPilot.radicalRoots .E7 (highRoot .E7)).ncard = 33 := by
   rw [EPilot.radicalRoots, Timmesfeld.ExceptionalOrders.ncard_setOf_isRoot_and]
@@ -269,7 +250,7 @@ theorem radicalRoots_highRoot_ncard : (EPilot.radicalRoots .E7 (highRoot .E7)).n
 theorem natCard_rootRadical_highRoot [Finite K] :
     Nat.card (EPilot.rootRadical .E7 K (highRoot .E7)) = Nat.card K ^ 33 := by
   rw [EPilot.rootRadical,
-    Nat.card_congr (subgroupOfEquivOfLe (EPilot.rootSpan_le_adjointGroup' _)).toEquiv,
+    Nat.card_congr (subgroupOfEquivOfLe (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)).toEquiv,
     card_rootSpan radicalRoots_highRoot_pos radicalRoots_highRoot_closed,
     radicalRoots_highRoot_ncard]
 
@@ -283,7 +264,7 @@ theorem exists_sylow_perpLevi_eq [Finite K] [CharP K 2] :
       (S : Subgroup (EPilot.perpLevi .E7 K)) = (posPerpU K).subgroupOf (EPilot.perpLevi .E7 K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set D := EPilot.perpLevi .E7 K with hDdef
-  obtain ⟨f, -, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, -, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   have hUcard := natCard_posPerpU (K := K)
   have hUD2 : IsPGroup 2 ((posPerpU K).subgroupOf D) := by
     refine IsPGroup.of_card (n := f * 30) ?_
@@ -306,7 +287,7 @@ theorem exists_sylow_perpLevi_eq [Finite K] [CharP K 2] :
     rw [hQMb, mem_bot] at hx
     exact hx
   let φ : S' × Q → (S' ⊔ Q : Subgroup (adjointGroup .E7 K)) := fun p =>
-    ⟨(p.1 : adjointGroup .E7 K) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨(p.1 : adjointGroup .E7 K) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hφ : Function.Injective φ := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ h
     obtain ⟨x, hx⟩ := a
@@ -440,7 +421,7 @@ theorem map_perpLeviHom_subgroupOf {H : Subgroup (ModGL .E7 K)}
     (hH : H ≤ rootSpan .E7 K (EPilot.perpRoots .E7)) :
     ((H.subgroupOf (adjointGroup .E7 K)).subgroupOf (EPilot.perpLevi .E7 K)).map
       (perpLeviHom K) = H := by
-  have hHC : H ≤ adjointGroup .E7 K := hH.trans (EPilot.rootSpan_le_adjointGroup' _)
+  have hHC : H ≤ adjointGroup .E7 K := hH.trans (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
@@ -536,7 +517,7 @@ theorem forall_normal_isPGroup_eq_bot_perpLevi [Finite K] [CharP K 2] (hq : 4 �
   intro x hx
   rw [highRootDU, mem_subgroupOf, mem_subgroupOf] at hx
   rw [highRootDJ, mem_subgroupOf, mem_subgroupOf]
-  exact mem_sup_left hx
+  exact Subgroup.mem_sup_left hx
 
 end D
 
@@ -551,10 +532,10 @@ theorem exists_highRootDJ_eq_sup [CharP K 2] : ∃ nD : EPilot.perpLevi .E7 K,
   have hnD : n ∈ rootSpan .E7 K (EPilot.perpRoots .E7) :=
     (sup_le rootSubgroup_highRootD_le_rootSpan_perpRoots.1
       rootSubgroup_highRootD_le_rootSpan_perpRoots.2) hnJ
-  have hnC : n ∈ adjointGroup .E7 K := EPilot.rootSpan_le_adjointGroup' _ hnD
+  have hnC : n ∈ adjointGroup .E7 K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hnD
   refine ⟨⟨⟨n, hnC⟩, mem_subgroupOf.2 hnD⟩, ?_⟩
   apply map_injective perpLeviHom_injective
-  rw [Subgroup.map_sup, map_perpLeviHom_highRootDJ, map_map_conj_eq, map_perpLeviHom_highRootDU]
+  rw [Subgroup.map_sup, map_perpLeviHom_highRootDJ, LieType.Steinberg.map_map_conj, map_perpLeviHom_highRootDU]
   exact congrArg _ (map_conj_rootSubgroup_highRootD hn).symm
 
 theorem rootSubgroup_highRootD_eq_map :
@@ -562,7 +543,7 @@ theorem rootSubgroup_highRootD_eq_map :
       (MulAut.conj (e7RepConj K 0 : ModGL .E7 K)⁻¹).toMonoidHom := by
   have h := map_conj_e7RepConj_rootSubgroup (K := K) 0 (e7RepPreHigh_isRoot 0)
   rw [e7RepWeyl_smul_e7RepPreHigh] at h
-  rw [← h, map_conj_map_conj, inv_mul_cancel, highRootD_eq]
+  rw [← h, ct2_map_map, inv_mul_cancel, highRootD_eq]
   ext x
   simp
 
@@ -576,8 +557,8 @@ theorem exists_map_highRootDJ_eq [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   rw [sylow_inf_centralizer_eq_highRootDU S hS] at hd
   obtain ⟨nD, hJ⟩ := exists_highRootDJ_eq_sup (K := K)
   have h := map_mulEquiv_sup_map_conj_eq (perpLeviHom K) ι (highRootDU K) nD d hd
-  rw [← hJ, map_perpLeviHom_highRootDU, rootSubgroup_highRootD_eq_map, map_conj_map_conj,
-    map_conj_map_conj] at h
+  rw [← hJ, map_perpLeviHom_highRootDU, rootSubgroup_highRootD_eq_map, ct2_map_map,
+    ct2_map_map] at h
   have hmemC : ∀ x : EPilot.perpLevi .E7 K, perpLeviHom K x ∈ adjointGroup .E7 K := fun x =>
     (x : adjointGroup .E7 K).2
   have hn₀ : ((e7RepConj K 0 : adjointGroup .E7 K) : ModGL .E7 K)⁻¹ ∈ adjointGroup .E7 K :=
@@ -608,7 +589,7 @@ theorem xLeviE7_eq_map : xLeviE7 K =
     (EPilot.perpLevi .E7 K).map (MulAut.conj (e7RepConj K 0)).toMonoidHom := by
   rw [xLeviE7, EPilot.rootPerpLevi, ← e7RepWeyl_zero_smul_highRoot,
     ← EPilot.map_conj_rootSpan_perpRoots (Or.inr (Or.inl rfl)) (e7RepWeyl 0), EPilot.perpLevi,
-    CFSG.LieType.Chevalley.map_conj_subgroupOf (EPilot.rootSpan_le_adjointGroup' _)]
+    Timmesfeld.Bridge.map_conj_subgroupOf_eq (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
   rfl
 
 variable (K) in
@@ -659,13 +640,13 @@ theorem factF5E7 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) : FactF5E7 K := 
   apply map_injective (adjointGroup .E7 K).subtype_injective
   have h2 := map_xLeviHom_map_perpLeviEquivXLevi ((highRootDJ K).map
     (((perpLeviEquivXLevi K).trans ι).trans (perpLeviEquivXLevi K).symm).toMonoidHom)
-  rw [h, map_conj_map_conj, ← map_map_mulEquiv_conj, ← posJE7_subgroupOf_eq_map] at h2
+  rw [h, ct2_map_map, ← map_map_mulEquiv_conj, ← posJE7_subgroupOf_eq_map] at h2
   have hsub : (adjointGroup .E7 K).subtype (e7RepConj K 0 * ⟨c, hc⟩) =
       (e7RepConj K 0 : ModGL .E7 K) * c := by
     simp only [map_mul, Subgroup.coe_subtype]
   rw [Subgroup.map_map]
   refine h2.trans ?_
-  rw [map_map_conj_eq, posJE7, subgroupOf_map_subtype,
+  rw [LieType.Steinberg.map_map_conj, posJE7, subgroupOf_map_subtype,
     inf_eq_left.2 EPilot.highRootSL2_le_adjointGroup, hsub]
 
 end Transport

@@ -3,6 +3,11 @@ module
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 public import CFSG.ClassicalInvolution.SubnormalCommutator
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,97 +17,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {Q : Type*} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-private theorem seven_eight_core_grp_map_subtype_top (X : Subgroup Q) :
-    (⊤ : Subgroup ↥X).map X.subtype = X := by
-  ext x
-  constructor
-  · rintro ⟨y, -, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, trivial, rfl⟩
-
-private theorem seven_eight_core_grp_dvd_sum_range_id {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p ∣ ∑ i ∈ Finset.range p, i := by
-  have hcop : Nat.Coprime p 2 := by
-    rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd Nat.prime_two]
-    exact (hp.odd_of_ne_two hp2).not_two_dvd_nat
-  have h2 : p ∣ (∑ i ∈ Finset.range p, i) * 2 := by
-    rw [Finset.sum_range_id_mul_two]
-    exact dvd_mul_right p (p - 1)
-  exact hcop.dvd_of_dvd_mul_right h2
-
-private theorem seven_eight_core_grp_mul_pow_of_commutator_central {G : Type*} [Group G]
-    {x y z : G} (hyx : y * x = x * y * z) (hzx : z * x = x * z) (hzy : z * y = y * z) (n : ℕ) :
-    (x * y) ^ n = x ^ n * y ^ n * z ^ (∑ i ∈ Finset.range n, i) := by
-  have hz : ∀ m : ℕ, y ^ m * x = x * y ^ m * z ^ m := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      calc y ^ (m + 1) * x = y * (y ^ m * x) := by rw [pow_succ', mul_assoc]
-        _ = y * (x * y ^ m * z ^ m) := by rw [ih]
-        _ = (y * x) * y ^ m * z ^ m := by group
-        _ = x * y * z * y ^ m * z ^ m := by rw [hyx]
-        _ = x * y * (z * y ^ m) * z ^ m := by group
-        _ = x * y * (y ^ m * z) * z ^ m := by
-            rw [(Commute.pow_right (show Commute z y from hzy) m).eq]
-        _ = x * y ^ (m + 1) * z ^ (m + 1) := by rw [pow_succ', pow_succ']; group
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    set t := ∑ i ∈ Finset.range n, i with ht
-    have hzxt : Commute (z ^ t) x := Commute.pow_left hzx _
-    have hzyt : Commute (z ^ (n + t)) y := Commute.pow_left hzy _
-    rw [Finset.sum_range_succ, ← ht]
-    calc (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := pow_succ _ _
-      _ = x ^ n * y ^ n * z ^ t * (x * y) := by rw [ih]
-      _ = x ^ n * y ^ n * (z ^ t * x) * y := by group
-      _ = x ^ n * y ^ n * (x * z ^ t) * y := by rw [hzxt.eq]
-      _ = x ^ n * (y ^ n * x) * z ^ t * y := by group
-      _ = x ^ n * (x * y ^ n * z ^ n) * z ^ t * y := by rw [hz n]
-      _ = x ^ (n + 1) * y ^ n * z ^ (n + t) * y := by rw [pow_succ, pow_add]; group
-      _ = x ^ (n + 1) * y ^ n * (z ^ (n + t) * y) := by group
-      _ = x ^ (n + 1) * y ^ n * (y * z ^ (n + t)) := by rw [hzyt.eq]
-      _ = x ^ (n + 1) * y ^ (n + 1) * z ^ (t + n) := by rw [pow_succ, add_comm n t]; group
-
-omit [Finite Q] in
-private theorem seven_eight_core_grp_conj_commutator_inv {v y : Q} (hv2 : v * v = 1) :
-    v * ⁅y, v⁆ * v⁻¹ = (⁅y, v⁆)⁻¹ := by
-  have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
-  have hmain : v * (y * v * y⁻¹ * v) * v = v * y * v * y⁻¹ := by
-    calc v * (y * v * y⁻¹ * v) * v
-        = v * y * v * y⁻¹ * (v * v) := by group
-      _ = v * y * v * y⁻¹ := by rw [hv2, mul_one]
-  rw [commutatorElement_inv, commutatorElement_def, hvinv, hmain, commutatorElement_def, hvinv]
-
-omit [Finite Q] in
-private theorem seven_eight_core_grp_map_conj_eq_self {Z : Subgroup Q} {l : Q}
-    (hl : l ∈ Subgroup.normalizer (Z : Set Q)) :
-    Z.map (MulAut.conj l) = Z := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hl
-  exact hl
-
-omit [Finite Q] in
-private theorem seven_eight_core_grp_normalizer_le_normalizer_map {M : Subgroup Q}
-    (K : Subgroup M) [K.Characteristic] :
-    Subgroup.normalizer (M : Set Q) ≤ Subgroup.normalizer (K.map M.subtype : Set Q) := by
-  have key : ∀ g ∈ Subgroup.normalizer (M : Set Q), ∀ x ∈ K.map M.subtype,
-      g * x * g⁻¹ ∈ K.map M.subtype := by
-    rintro g hg _ ⟨k, hk, rfl⟩
-    set φ : MulAut M := M.normalizerMonoidHom ⟨g, hg⟩
-    have hφ : K.map φ.toMonoidHom = K := characteristic_iff_map_eq.mp inferInstance φ
-    have hk' : φ k ∈ K := by
-      rw [← hφ]
-      exact ⟨k, hk, rfl⟩
-    exact ⟨φ k, hk', rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 omit [Finite Q] in
 private theorem seven_eight_core_grp_commutator_conj (Z : Subgroup Q) (v l : Q)
@@ -134,18 +48,10 @@ private theorem seven_eight_core_grp_commutator_conj_Lb {Lb X : Subgroup Q} {v :
     group]
 
 omit [Finite Q] in
-private theorem seven_eight_core_grp_le_normalizer_commutator (H : Subgroup Q) :
-    H ≤ Subgroup.normalizer (⁅H, H⁆ : Subgroup Q) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rw [Subgroup.map_commutator,
-    seven_eight_core_grp_map_conj_eq_self (Z := H) (Subgroup.le_normalizer hx)]
-
-omit [Finite Q] in
 private theorem seven_eight_core_grp_commutator_commutator_le (H : Subgroup Q) :
     ⁅⁅H, H⁆, H⁆ ≤ ⁅H, H⁆ :=
   (Subgroup.le_normalizer_iff_commutator_le_left (H := H) (K := ⁅H, H⁆)).mp
-    (seven_eight_core_grp_le_normalizer_commutator H)
+    (le_normalizer_commutator_self H)
 
 omit [Finite Q] in
 private theorem seven_eight_core_grp_commutator_zpowers_eq_bot_iff (Z : Subgroup Q) (v : Q) :
@@ -227,10 +133,10 @@ theorem IsMinCommInvariant.exists_prime_isPGroup {Lb Xb : Subgroup Q} {v : Q}
     have hFlt : (fittingSubgroup ↥Xb).map Xb.subtype < Xb := by
       have hh := (Subgroup.map_subtype_lt_map_subtype (G' := Xb)
         (H := fittingSubgroup ↥Xb) (K := ⊤)).mpr hflt
-      rwa [seven_eight_core_grp_map_subtype_top] at hh
+      rwa [map_top_subtype_eq] at hh
     have hFn : Lb ≤ Subgroup.normalizer
         (((fittingSubgroup ↥Xb).map Xb.subtype : Subgroup Q) : Set Q) :=
-      h.normalizes.trans (seven_eight_core_grp_normalizer_le_normalizer_map (M := Xb)
+      h.normalizes.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := Xb)
         (fittingSubgroup ↥Xb))
     have hminF : ⁅(fittingSubgroup ↥Xb).map Xb.subtype, Subgroup.zpowers v⁆ = ⊥ :=
       h.minimal _ hFlt hFn
@@ -273,7 +179,7 @@ theorem IsMinCommInvariant.exists_prime_isPGroup {Lb Xb : Subgroup Q} {v : Q}
     exfalso
     have hmap_join : (⨆ p : (Nat.card ↥Xb).primeFactors.attach,
         (CFSG.pCore p.1.1 ↥Xb).map Xb.subtype) = Xb := by
-      rw [← Subgroup.map_iSup, ← hjoin, seven_eight_core_grp_map_subtype_top]
+      rw [← Subgroup.map_iSup, ← hjoin, map_top_subtype_eq]
     apply h.ne_bot
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer, ← hmap_join]
     refine iSup_le fun p => ?_
@@ -281,11 +187,11 @@ theorem IsMinCommInvariant.exists_prime_isPGroup {Lb Xb : Subgroup Q} {v : Q}
       intro hEq
       refine hs p ?_
       apply Subgroup.map_injective Xb.subtype_injective
-      rw [hEq, seven_eight_core_grp_map_subtype_top]
+      rw [hEq, map_top_subtype_eq]
     have hFlt : (CFSG.pCore p.1.1 ↥Xb).map Xb.subtype < Xb :=
       lt_of_le_of_ne (Subgroup.map_subtype_le _) hFne
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer]
-    exact h.minimal _ hFlt (h.normalizes.trans (seven_eight_core_grp_normalizer_le_normalizer_map
+    exact h.minimal _ hFlt (h.normalizes.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (M := Xb) (CFSG.pCore p.1.1 ↥Xb)))
 
 theorem IsMinCommInvariant.conj_mem_centralizer_commutator {Lb Xb : Subgroup Q} {v : Q}
@@ -304,7 +210,7 @@ theorem IsMinCommInvariant.conj_mem_centralizer_commutator {Lb Xb : Subgroup Q} 
     have hh := (Subgroup.map_subtype_lt_map_subtype (G' := Xb)
       (H := _root_.commutator ↥Xb) (K := ⊤)).mpr hcomm
     simpa only [_root_.commutator, Subgroup.map_commutator,
-      seven_eight_core_grp_map_subtype_top] using hh
+      map_top_subtype_eq] using hh
   have hDn : Lb ≤ Subgroup.normalizer ((⁅Xb, Xb⁆ : Subgroup Q) : Set Q) := by
     intro l' hl'
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -387,7 +293,7 @@ private theorem seven_eight_core_grp_T_eq {Lb Xb : Subgroup Q} {v : Q}
   have hbot : ⁅Xb, Subgroup.zpowers v⁆ = ⊥ := by
     have h1 : ⁅Xb, Subgroup.zpowers v⁆ ≤
         ⁅⁅Xb, Subgroup.zpowers v⁆, Subgroup.zpowers v⁆ :=
-      CFSG.ClassicalInvolution.commutator_le_commutator_commutator_of_coprime Xb
+      RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm Xb
         (Subgroup.zpowers v) hzv hcop
     have h2 : ⁅⁅Xb, Subgroup.zpowers v⁆, Subgroup.zpowers v⁆ ≤
         ⁅(⨆ l : Lb, seven_eight_core_grp_fam Lb Xb v l), Subgroup.zpowers v⁆ :=
@@ -414,7 +320,7 @@ private theorem seven_eight_core_grp_commutator_central {Lb Xb : Subgroup Q} {v 
     have hh := (Subgroup.map_subtype_lt_map_subtype (G' := Xb)
       (H := _root_.commutator ↥Xb) (K := ⊤)).mpr hcomm
     simpa only [_root_.commutator, Subgroup.map_commutator,
-      seven_eight_core_grp_map_subtype_top] using hh
+      map_top_subtype_eq] using hh
   have hDn : Lb ≤ Subgroup.normalizer ((⁅Xb, Xb⁆ : Subgroup Q) : Set Q) := by
     intro l' hl'
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -487,7 +393,7 @@ theorem IsMinCommInvariant.pow_eq_one {Lb Xb : Subgroup Q} {v : Q}
             rw [hz]
             exact hcl y⁻¹ (Xb.inv_mem hyX) x⁻¹ (Xb.inv_mem hxX) y hyX
           exact commutatorElement_eq_one_iff_mul_comm.mp h1
-        have hformula := seven_eight_core_grp_mul_pow_of_commutator_central hyx hzx hzy p
+        have hformula := mul_pow_of_commutator_central hyx hzx hzy p
         have hzp : z ^ p = 1 := by
           have hcomm : Commute x⁻¹ z := by
             rw [hz]
@@ -497,7 +403,7 @@ theorem IsMinCommInvariant.pow_eq_one {Lb Xb : Subgroup Q} {v : Q}
             exact h1.inv_left
           rw [hz, Commute.commutatorElement_pow_right hcomm p, inv_pow, hxp, inv_one,
             commutatorElement_one_right]
-        obtain ⟨t, ht⟩ := seven_eight_core_grp_dvd_sum_range_id hp hp2
+        obtain ⟨t, ht⟩ := prime_dvd_sum_range hp hp2
         rw [hformula, hxp, hyp, one_mul, one_mul, ht, pow_mul, hzp, one_pow]
       one_mem' := ⟨Xb.one_mem, one_pow p⟩,
       inv_mem' := fun {x} hx => by
@@ -544,7 +450,7 @@ theorem IsMinCommInvariant.pow_eq_one {Lb Xb : Subgroup Q} {v : Q}
       exact Xb.mul_mem hyX hmem
     have hwinv : v * w * v⁻¹ = w⁻¹ := by
       rw [hw]
-      exact seven_eight_core_grp_conj_commutator_inv hv2
+      exact w16g_conj_commutator_self_inv hv2
     obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hX ⟨w, hwX⟩
     have hkw : orderOf w = p ^ k := by
       rw [← Subgroup.orderOf_mk w hwX]

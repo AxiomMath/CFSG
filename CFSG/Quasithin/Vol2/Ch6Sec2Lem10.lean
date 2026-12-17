@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem9
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -39,7 +40,7 @@ theorem almostSpecialHyp_Gz (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_
   have hZ2 : Nat.card Z = 2 := h.card_omega h331 h432 h512 h614 h615
   have hZS4 : Nat.card (ch6ZS T L V) = 4 := by rw [h.toHyp611Nat.card_ZS]; norm_num
   have hV := h.toHyp611.isElemAbelian
-  have hZSel : IsElemAbelian 2 (ch6ZS T L V) := B2F.isElemAbelian_mono inf_le_left hV
+  have hZSel : IsElemAbelian 2 (ch6ZS T L V) := Fan86.Sigma3.elem_mono inf_le_left hV
   have hZC : Z ≤ Subgroup.centralizer (T : Set G) := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨⟨-, hy⟩, -⟩
@@ -64,9 +65,9 @@ theorem almostSpecialHyp_Gz (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_
     have hZO : Z ≤ pCoreOf 2 H := by
       refine le_pCoreOf_of_le_normalizer 2 (fun z hz => ?_) (fun x hx => ?_) ?_
       · exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
-          B2F.isElemAbelian_comm hZSel (hZZS hy) (hZZS hz)
+          LocalAnalysis.RankThreeTheoremC.parity_comm hZSel (hZZS hy) (hZZS hz)
       · exact Subgroup.centralizer_le_normalizer _ hx
-      · exact B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hZZS hZSel)
+      · exact G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hZZS hZSel)
     exact fun h0 => hZ1 (eq_bot_iff.mpr (h0 ▸ hZO))
   have hlt : Z < ch6ZS T L V := by
     refine lt_of_le_of_ne hZZS fun he => ?_
@@ -138,7 +139,7 @@ theorem lemma_6_2_10_one_three_five (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 
   have hZZS := h.omega_le_ZS h331 h432 h512 h614 h615
   have hUQ : U ≤ pCoreOf 2 H := by
     intro x hx
-    have hQ := omegaOneCenterOf_le _ ((secImg_le_iff.1 hA.G22_one.2) ⟨x, hcc hx⟩ hx)
+    have hQ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hA.G22_one.2) ⟨x, hcc hx⟩ hx)
     exact (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 hQ
   have hcommQ : ∀ x ∈ U, ∀ q ∈ pCoreOf 2 H, x * q * x⁻¹ * q⁻¹ ∈ Z := by
     intro x hx q hq
@@ -182,21 +183,21 @@ theorem lemma_6_2_10_one_three_five (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 
     have h1 : V ⊓ C ≤ pCoreOf 2 C := by
       refine le_pCoreOf_of_le_normalizer 2 inf_le_right (fun x hx => ?_) ?_
       · exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hCN hx, Subgroup.le_normalizer hx⟩
-      · exact (B2F.isPGroup_of_isElemAbelian hV).to_le inf_le_left
+      · exact (G92.isPGroup_two_of_elem hV).to_le inf_le_left
     have h2 : pCoreOf 2 C ≤ pCoreOf 2 H :=
       le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 C).trans (centralizerMod_le_left _ _ _))
         (hHC.trans (normalizer_le_normalizer_pCoreOf 2 C)) (pCoreOf_isPGroup 2 C)
     exact h1.trans h2
   have hUH : U ≤ H := conjClosure_le fun x hx z hz => by
     have hzH : z ∈ H := Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      B2F.isElemAbelian_comm hV (hZZS hy).1 hz.1
+      LocalAnalysis.RankThreeTheoremC.parity_comm hV (hZZS hy).1 hz.1
     exact H.mul_mem (H.mul_mem hx hzH) (H.inv_mem hx)
   have hUC : U ≤ C := by
     intro u hu
     refine mem_centralizerMod.mpr ⟨hUH hu, hcc hu, fun y hy => ?_⟩
     exact hcommQ u hu y (hUQ hy)
   have hVH : V ≤ H := fun v hv => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-    B2F.isElemAbelian_comm hV (hZZS hy).1 hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hZZS hy).1 hv
   have h5 : ⁅V, U⁆ ≤ V ⊓ U := by
     refine le_inf (Subgroup.le_normalizer_iff_commutator_le_left.mp (hUC.trans hCN)) ?_
     rw [Subgroup.commutator_comm]

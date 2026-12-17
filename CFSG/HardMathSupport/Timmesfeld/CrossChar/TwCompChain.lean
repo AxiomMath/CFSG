@@ -405,15 +405,15 @@ theorem commute_rootSL2_of_iform_eq_zero (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .
       rcases hs with rfl | rfl <;> rcases ht with rfl | rfl <;>
         simp only [show ∀ v : Fin τ.rank → ℤ, -v = (-1 : ℤ) • v from fun v => by
           rw [neg_one_smul], iform_smul_left, iform_smul_right, h0, mul_zero]
-    have hss := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hsr
-    have htt := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ htr
+    have hss := Dickson.Sec6.I1431.excOth_iform_self hτ hsr
+    have htt := Dickson.Sec6.I1431.excOth_iform_self hτ htr
     have hne : s ≠ t := fun h => by rw [h] at hst; omega
     have hne' : s ≠ -t := fun h => by
       rw [h, show -t = (-1 : ℤ) • t by rw [neg_one_smul], iform_smul_left] at hst
       omega
     have hnot : ¬ IsRoot τ (s + t) := by
       intro hr
-      have := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hr
+      have := Dickson.Sec6.I1431.excOth_iform_self hτ hr
       rw [iform_add_left, iform_add_right, iform_add_right, hst, iform_comm t s, hst] at this
       omega
     exact (simply_laced_root_commutator_unit τ hτ hsr htr hne hne').2 hnot L
@@ -493,8 +493,8 @@ theorem exists_commutator_step (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
     (hr : IsRoot τ (α + γ)) (ε ε' : Lˣ) :
     ∃ ε'' : Lˣ, ∀ t : L, ⁅pinnedX τ L α ((ε : L) * t), pinnedX τ L γ ((ε' : L) * 1)⁆ =
       pinnedX τ L (α + γ) ((ε'' : L) * t) := by
-  have hαα := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hα
-  have hγγ := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hγ
+  have hαα := Dickson.Sec6.I1431.excOth_iform_self hτ hα
+  have hγγ := Dickson.Sec6.I1431.excOth_iform_self hτ hγ
   have hne : α ≠ γ := fun h => by rw [h] at hαγ; omega
   have hne' : α ≠ -γ := fun h => by
     rw [h, show -γ = (-1 : ℤ) • γ by rw [neg_one_smul], iform_smul_left] at hαγ
@@ -633,12 +633,6 @@ theorem isSLFrame_chainHom (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E
       refine ⟨Matrix.SpecialLinearGroup.transvection hab (((ε⁻¹ : Lˣ) : L) * c), ?_⟩
       rw [hε, ← mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
 
-theorem rootSL2_HSL_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (t : Lˣ) :
-    rootSL2 τ L β (HSL t) =
-      rootDiagUnit τ (fun i => t ^ corootPair β (Pi.single i 1)) :=
-  CFSG.RankThree.PartOne.rootSL2_HSL_eq_rootDiagUnit hβ _
-    (fun δ _ => corootPair_eq_sum hβ δ) t
-
 section Block
 
 open CFSG.ClassicalInvolution.Phan (blockMat blockMat_apply)
@@ -776,7 +770,7 @@ theorem chainHom_blockTorusProd {β : Fin m → Fin τ.rank → ℤ} (hβ : ∀ 
     intro hk
     have hkm : k < m := by omega
     rw [blockTorusProd, dite_eq_left hkm, map_mul, ih (by omega), ← MonoidHom.comp_apply, hψ,
-      rootSL2_HSL_eq (hβ _), ← rootDiagUnit_mul]
+      StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hβ _), ← rootDiagUnit_mul]
     congr 1
     funext i
     rw [Pi.mul_apply, chainExp_succ β hkm, _root_.zpow_add, ← zpow_natCast, ← _root_.zpow_mul]
@@ -823,7 +817,7 @@ theorem chainHom_injective (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E
     rfl
   have h1 : ψ x = 1 := hx
   rw [hxQ, chainHom_blockTorusProd hβ hψ ζ m le_rfl, ← rootDiagUnit_one] at h1
-  have h2 := rootDiagUnit_injective h1
+  have h2 := C14W1.rootDiagUnit_injective' h1
   have h3 : ζ = 1 := hcenter ζ hζp fun i => congrFun h2 i
   rw [Subgroup.mem_bot, hxQ]
   apply Subtype.ext
@@ -837,3 +831,24 @@ end Hom
 end Chain
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+open CFSG.RankThree.PartOne.KF4
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem e7FiveFrame {L : Type} [Field L] : IsA2Frame (rhoSigma L 1) (sigmaRoot 1) where
+  injective := rhoSigma_injective 1
+  isRoot _ _ hij := isRoot_sigmaRoot 1 hij
+  neg i j := (sigmaRoot_neg 1 i j).symm
+  add := sigmaRoot_add 1
+  transv := rhoSigma_transvection 1
+  range := by rw [rhoSigma_range, sigmaSet_eq]
+  diag := rhoSigma_diagonal 1
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

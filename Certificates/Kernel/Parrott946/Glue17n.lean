@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.Parrott946.Glue17c
 public import Certificates.Kernel.Parrott946.Glue17d
+import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -44,12 +46,12 @@ theorem kuv_cover {y : P45} (hy : y ∈ conjClass A (u * v)) :
   have ht : PRep 45 6 (KUV.T KUV.r0) (u * v) := by
     rw [br]
     exact prep_uv
-  obtain ⟨c, hc, -, hcl', -⟩ := conjOrb_reps (g := gA') hn45 KUV.h (prep_gens b0 b1 b2) KUV.cl
+  obtain ⟨c, hc, -, hcl', -⟩ := conjOrb_reps (g := gA') CFSG.KC.Pk442010.hn45' KUV.h (prep_gens b0 b1 b2) KUV.cl
     KUV.tr0 (by decide) ht ps_lt KUV.k
-  have hr : c KUV.r0 = u * v := prep_eq (hc _ (by decide)) ht
+  have hr : c KUV.r0 = u * v := Suz27216.suzPrep_eq (hc _ (by decide)) ht
   obtain ⟨g, hg, rfl⟩ := hy
   rw [← closure_gA] at hg
-  have hO := conj_closed_A (O := {z | ∃ i < 36, c i = z}) (by
+  have hO := CFSG.conj_closed (S := {z | ∃ i < 36, c i = z}) (by
     rintro _ ⟨k, hk, rfl⟩ _ ⟨i, hi, rfl⟩
     obtain ⟨j, hj, e⟩ := hcl' i hi k hk
     exact ⟨j, hj, e.symm⟩) g hg (u * v) ⟨KUV.r0, by decide, hr⟩
@@ -72,7 +74,7 @@ theorem inv_comm_b5 {x : P45} (hx : x ∈ A) (h2 : x * x = 1)
   obtain ⟨c, hc, e⟩ := conj_of_fix hx h2 h1 uv_memA uv_inv.1 uv_inv.2 (by rw [hf, fixC_uv])
   obtain ⟨i, hi, hp⟩ := kuv_cover ⟨c, hc, e⟩
   have hk := c17_kuv
-  rw [strictB_eq', strictB_eq'] at hk
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hk
   have hk' := allN_spec hk i hi
   rw [Bool.or_eq_true, Bool.not_eq_true'] at hk'
   rcases hk' with hk' | hk'
@@ -80,7 +82,7 @@ theorem inv_comm_b5 {x : P45} (hx : x ∈ A) (h2 : x * x = 1)
     rw [hc'] at hk'
     exact absurd hk' (by decide)
   · rw [Nat.eq_of_beq_eq_true hk'] at hp
-    exact prep_eq hp prep_uv
+    exact Suz27216.suzPrep_eq hp prep_uv
 
 end CertificateChecks.Parrott946
 

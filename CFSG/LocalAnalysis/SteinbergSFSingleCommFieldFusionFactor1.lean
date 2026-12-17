@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

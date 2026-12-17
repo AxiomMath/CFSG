@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF1
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNFDefs
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Families
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +24,7 @@ theorem triOdd_sigma_pow_three {X : Type} [Field X] [Finite X] (σ : X ≃+* X) 
   have := Fintype.ofFinite X
   refine RingEquiv.ext fun c => ?_
   show (σ ^ 3) c = c
-  rw [nf1_pow_apply σ q hσ 3 c, ← hX, Nat.card_eq_fintype_card]
+  rw [sigma_pow_apply σ q hσ 3 c, ← hX, Nat.card_eq_fintype_card]
   exact FiniteField.pow_card c
 
 theorem triOdd_sigma_ne_one {X : Type} [Field X] [Finite X] (σ : X ≃+* X) (q : ℕ) (hq : 2 ≤ q)
@@ -89,7 +93,7 @@ theorem triOdd_plane_shape {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
   have hcx : MulAut.conj x ∈ E := by rw [hx]; exact hγE
   have hcx3 : MulAut.conj x ^ 3 = 1 := by rw [hx]; exact hγ3
   have hcx1 : MulAut.conj x ≠ 1 := by rw [hx]; exact hγ1
-  have hx3 : x ^ 3 = 1 := nf1_conj_injective hZ (by rw [map_pow, hx, hγ3, map_one])
+  have hx3 : x ^ 3 = 1 := conj_injective_of_center_bot hZ (by rw [map_pow, hx, hγ3, map_one])
   have hx1 : x ≠ 1 := fun h => hcx1 (by rw [h, map_one])
   obtain ⟨β, hβE, hβout⟩ : ∃ β ∈ E, ∀ g : C0 σ, β ≠ MulAut.conj g := by
     by_contra hcon
@@ -201,7 +205,7 @@ theorem triOdd_exists_plane_with_tau {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
     rw [hEeq]; exact Subgroup.subset_closure (by simp)
   have hcx3 : MulAut.conj x ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hcx1 : MulAut.conj x ≠ 1 := fun h =>
-    hx1 (nf1_conj_injective hZ (h.trans (map_one MulAut.conj).symm))
+    hx1 (conj_injective_of_center_bot hZ (h.trans (map_one MulAut.conj).symm))
   have hτ3 : tauAut σ ^ 3 = 1 := by
     have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 3) (A := E) (tauAut σ) hτ
     exact this
@@ -219,8 +223,8 @@ theorem triOdd_exists_plane_with_tau {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
     exact this
   have h1 : tauAut σ * MulAut.conj x * (tauAut σ)⁻¹ = MulAut.conj x := by
     rw [← hcomm.eq]; group
-  rw [aut_conj_conj] at h1
-  exact nf1_conj_injective hZ h1
+  rw [Fischer.mul_conj_mul_inv] at h1
+  exact conj_injective_of_center_bot hZ h1
 
 omit [Finite X] in
 theorem triOdd_closure_fixUnion_conj_iff (φ : MulAut (C0 σ)) (E : Subgroup (MulAut (C0 σ))) :
@@ -249,14 +253,14 @@ theorem triOdd_closure_fixUnion_eq_top_of_gline (hJ : TriOddJPlanes) {ℓ f : �
     have hmem : (MulAut.congr φ).toMonoidHom ψ ∈ innerAut (C0 σ) := hle ⟨ψ, hψ, rfl⟩
     obtain ⟨g, hg⟩ := hmem
     refine ⟨φ⁻¹ g, ?_⟩
-    have h1 : φ * ψ * φ⁻¹ = MulAut.conj g := (congr_apply_eq φ ψ).symm.trans hg.symm
+    have h1 : φ * ψ * φ⁻¹ = MulAut.conj g := (mulAut_congr_eq φ ψ).symm.trans hg.symm
     have h2 : ψ = φ⁻¹ * MulAut.conj g * φ := by
       rw [← h1]; group
     rw [h2, show φ⁻¹ * MulAut.conj g * φ = MulAut.conj (φ⁻¹ g) by
-      have := aut_conj_conj φ⁻¹ g
+      have := Fischer.mul_conj_mul_inv φ⁻¹ g
       rwa [inv_inv] at this]
   have hτE' : tauAut σ ∈ E' := by
-    have hmem : φ * β * φ⁻¹ ∈ E' := ⟨β, hβE, congr_apply_eq φ β⟩
+    have hmem : φ * β * φ⁻¹ ∈ E' := ⟨β, hβE, mulAut_congr_eq φ β⟩
     rcases hφ with h | h
     · rw [← h]; exact hmem
     · have := E'.inv_mem hmem

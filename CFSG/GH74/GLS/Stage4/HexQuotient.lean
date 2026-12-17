@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage4.HexRGD
 public import CFSG.GH74.GLS.SP.GlueMap
 public import CFSG.GH74.GLS.SP.GlueBN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -83,21 +85,11 @@ theorem hexQuotSystem_U
 
 omit hd
 
-theorem nat_card_map_of_inf_ker_eq_bot {G G' : Type*} [Group G] [Group G'] (π : G →* G')
-    (S : Subgroup G) (h : S ⊓ π.ker = ⊥) : Nat.card (S.map π) = Nat.card S := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (π.subgroupMap S) ⟨?_, π.subgroupMap_surjective S⟩)
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  have hx' : (x : G) ∈ S ⊓ π.ker := ⟨x.2, by simpa using congrArg Subtype.val hx⟩
-  rw [h] at hx'
-  exact Subtype.ext (by simpa using hx')
-
 include hd
 
 theorem card_hexQuotGroup {i : ℤ} (h1 : 1 ≤ i) (h6 : i ≤ 6) :
     Nat.card ((hexGroup X i).map (hexProj K)) = Nat.card (hexGroup X i) := by
-  refine nat_card_map_of_inf_ker_eq_bot (hexProj K) (hexGroup X i) ?_
+  refine Walter.Suzuki.card_map_of_inf_ker_eq_bot (hexProj K) (hexGroup X i) ?_
   rw [eq_bot_iff, ← posUnipotent_inf_ker_hexProj hd]
   exact inf_le_inf_right _ (hexGroup_le_posUnipotent h1 h6)
 

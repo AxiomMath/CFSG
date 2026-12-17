@@ -11,13 +11,6 @@ open Matrix CFSG.LargeExtraspecial.A2Mod
 
 variable {F : Type*} [Field F] {σ : F ≃+* F}
 
-theorem sigma_cube (h3 : orderOf σ = 3) (x : F) : σ (σ (σ x)) = x := by
-  have h := pow_orderOf_eq_one σ
-  rw [h3] at h
-  have := congrArg (fun f : F ≃+* F => f x) h
-  simp only [pow_succ, pow_zero, one_mul, RingAut.mul_apply] at this
-  exact this
-
 @[expose] def IsRat (σ : F ≃+* F) (v : Fin 3 → F) : Prop := ∀ i, σ (v i) = v i
 
 @[expose] def IsRatM (σ : F ≃+* F) (M : Matrix (Fin 3) (Fin 3) F) : Prop :=

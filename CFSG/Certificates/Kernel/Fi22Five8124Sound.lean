@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveOrbit
 public import CFSG.RankThree.Native.ChainCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.RankThree.Native (commutator_closure_eq_closure)
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem pow_mod5 {g : G} (h : g ^ 5 = 1) (n : ℕ) : g ^ n = g ^ (n % 5) := by
-  conv_lhs => rw [← Nat.div_add_mod n 5, pow_add, pow_mul, h, one_pow, one_mul]
 
 theorem plane_of {q1 q2 : G} (h1 : q1 ^ 5 = 1) (h2 : q2 ^ 5 = 1) (hc : q1 * q2 = q2 * q1)
     (hne : q1 ≠ 1) (hn : ∀ e < 5, q2 ≠ q1 ^ e) : PlaneData q1 q2 := by
@@ -50,9 +48,9 @@ theorem plane_of {q1 q2 : G} (h1 : q1 ^ 5 = 1) (h2 : q2 ^ 5 = 1) (hc : q1 * q2 =
       · exact ⟨2, rfl⟩
       · exact ⟨4, rfl⟩
     have e2 : q2 = q1 ^ ((5 - a) * c % 5) := by
-      calc q2 = q2 ^ (b * c) := by rw [pow_mod5 h2, hc5, pow_one]
+      calc q2 = q2 ^ (b * c) := by rw [pow_mod_five h2, hc5, pow_one]
         _ = q1 ^ ((5 - a) * c) := by rw [pow_mul, hqb, ← pow_mul]
-        _ = _ := pow_mod5 h1 _
+        _ = _ := pow_mod_five h1 _
     exact hn _ (Nat.mod_lt _ (by norm_num)) e2
 
 @[expose] def lineExp (j : ℕ) : ℕ × ℕ :=
@@ -71,7 +69,7 @@ theorem lineE_pow {q1 q2 : G} (hc : q1 * q2 = q2 * q1) (h1 : q1 ^ 5 = 1) (h2 : q
     · simp
     · simp
     · rw [(hC.pow_right (j - 1)).mul_pow, ← pow_mul, mul_one, mul_comm k]
-  rw [e, pow_mod5 h1 (k * (lineExp j).1), pow_mod5 h2 (k * (lineExp j).2)]
+  rw [e, pow_mod_five h1 (k * (lineExp j).1), pow_mod_five h2 (k * (lineExp j).2)]
 
 theorem planeMap_inj {q1 q2 : G} (hD : PlaneData q1 q2) {a b c d : ℕ} (ha : a < 5) (hb : b < 5)
     (hc : c < 5) (hd : d < 5) (h : q1 ^ a * q2 ^ b = q1 ^ c * q2 ^ d) : a = c ∧ b = d := by

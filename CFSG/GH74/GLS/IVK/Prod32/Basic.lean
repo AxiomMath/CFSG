@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Statements.Sec32
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31g
 public import CFSG.RankThree.PartOne.S10.ComponentOrbitSemisimpleLocalRankWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,34 +15,6 @@ open scoped commutatorElement
 
 section A0
 variable {H : Type} [Group H] [Finite H] {K₁ K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H}
-
-omit [Finite H] in
-theorem mem_sup_of_comm {K₁ K₂ : Subgroup H} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (x : H) :
-    x ∈ K₁ ⊔ K₂ ↔ ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b := by
-  constructor
-  · intro hx
-    let S : Subgroup H :=
-      { carrier := {x | ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b}
-        one_mem' := ⟨1, K₁.one_mem, 1, K₂.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', K₁.mul_mem ha ha', b * b', K₂.mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by group
-            _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-            _ = a * a' * (b * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, K₁.inv_mem ha, b⁻¹, K₂.inv_mem hb, ?_⟩
-          have := hc a ha b⁻¹ (K₂.inv_mem hb)
-          calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-            _ = a⁻¹ * b⁻¹ := by
-              have h1 : a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
-              rw [h1, ← hc a ha b hb, mul_inv_rev] }
-    have hle : K₁ ⊔ K₂ ≤ S := sup_le (fun a ha => ⟨a, ha, 1, K₂.one_mem, by simp⟩)
-      (fun b hb => ⟨1, K₁.one_mem, b, hb, by simp⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
 
 theorem Setting.normal (hS : Setting H K₁ K₂ z) : (K₁ ⊔ K₂).Normal := by
   rw [← hS.fstar]; exact (CFSG.LocalCores.generalized_fitting_characteristic).2
@@ -89,15 +63,6 @@ theorem exists_center_ne_one_of_type {K : Subgroup H}
     obtain ⟨w, hw⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
     exact ⟨w, w.2, fun h => hw (Subtype.ext h)⟩
 
-omit [Finite H] in
-theorem eq_one_or_eq_of_mem_zpowers {z g : H} (hz : orderOf z = 2) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; rw [zpow_mul]; simp [hz2]
-  · right; rw [zpow_add, zpow_mul]; simp [hz2]
-
 theorem Setting.inter_le (hS : Setting H K₁ K₂ z) : K₁ ⊓ K₂ ≤ zpowers z := by
   intro x hx
   have h1 : ∀ y ∈ K₁ ⊔ K₂, y * x = x * y := by
@@ -139,7 +104,7 @@ theorem Setting.center_mem₁ (hS : Setting H K₁ K₂ z) {w : ↥K₁} (hw : w
 theorem Setting.z_mem₁ (hS : Setting H K₁ K₂ z) : z ∈ K₁ := by
   obtain ⟨w, hw, hw1⟩ := exists_center_ne_one_of_type hS.type₁
   have hwK : (w : H) ∈ zpowers z := hS.center_mem₁ hw
-  rcases eq_one_or_eq_of_mem_zpowers hS.z_ord hwK with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hS.z_ord hwK with h | h
   · exact absurd (Subtype.ext h) hw1
   · rw [← h]; exact w.2
 
@@ -230,7 +195,7 @@ theorem Setting.index_le_two (hS : Setting H K₁ K₂ z) : (normalizer (K₁ : 
 
 theorem Setting.normalizer₁₂ (hS : Setting H K₁ K₂ z) {x : H} (hx : x ∈ normalizer (K₁ : Set H)) :
     x ∈ normalizer (K₂ : Set H) := by
-  rw [CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.mem_normalizer_iff_conj_eq] at hx ⊢
+  rw [mem_normalizer_iff_conj_eq] at hx ⊢
   rcases hS.symm.conj_dichotomy x with h | h
   · exact h
   · exfalso
@@ -247,11 +212,11 @@ theorem Setting.swap (hS : Setting H K₁ K₂ z) {x : H} (hx : x ∉ normalizer
     K₁.map (MulAut.conj x).toMonoidHom = K₂ ∧ K₂.map (MulAut.conj x).toMonoidHom = K₁ := by
   refine ⟨?_, ?_⟩
   · rcases hS.conj_dichotomy x with h | h
-    · exact absurd ((CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.mem_normalizer_iff_conj_eq K₁ x).mpr h) hx
+    · exact absurd ((mem_normalizer_iff_conj_eq K₁ x).mpr h) hx
     · exact h
   · rcases hS.symm.conj_dichotomy x with h | h
     · exact absurd (hS.normalizer_eq ▸
-        ((CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.mem_normalizer_iff_conj_eq K₂ x).mpr h)) hx
+        ((mem_normalizer_iff_conj_eq K₂ x).mpr h)) hx
     · exact h
 
 theorem Setting.conj_mem₂ (hS : Setting H K₁ K₂ z) {x : H} (hx : x ∈ normalizer (K₁ : Set H))
@@ -300,7 +265,7 @@ theorem Hyp.z_central (h : Hyp H K₁ K₂ z T a) (g : H) : g * z * g⁻¹ = z :
       _ = g * (z * (g⁻¹ * (k : H) * g)) * g⁻¹ := by rw [h1]
       _ = (g * z * g⁻¹) * k := by group
   rw [hS.zK] at hmem
-  rcases eq_one_or_eq_of_mem_zpowers hS.z_ord hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hS.z_ord hmem with h1 | h1
   · exfalso
     have hz1 : z = 1 := by
       calc z = g⁻¹ * (g * z * g⁻¹) * g := by group

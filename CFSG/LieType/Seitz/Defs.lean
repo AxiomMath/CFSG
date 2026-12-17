@@ -58,3 +58,39 @@ theorem mem_fixedPoints {F : Subgroup (MulAut K)} {k : K} : k ∈ fixedPoints F 
   Iff.rfl
 
 end CFSG.LieType.Seitz
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.LieType.Seitz
+variable {X : Type*} [Group X]
+
+public theorem seitzHyperGamma_congr_le_map {p : ℕ} (c : MulAut X) (E : Subgroup (MulAut X)) :
+    seitzHyperGamma p (E.map (MulAut.congr c).toMonoidHom) ≤
+      (seitzHyperGamma p E).map c.toMonoidHom := by
+  have hinj : Function.Injective (MulAut.congr c).toMonoidHom := (MulAut.congr c).injective
+  refine iSup₂_le fun F' hF' => ?_
+  obtain ⟨hF'E, hF'p⟩ := hF'
+  set F := F'.comap (MulAut.congr c).toMonoidHom with hF
+  have hFE : F ≤ E := by
+    intro a ha
+    obtain ⟨a', ha', hfa⟩ := hF'E ha
+    rw [← hinj hfa]
+    exact ha'
+  have hmap : F.map (MulAut.congr c).toMonoidHom = F' := by
+    rw [hF, Subgroup.map_comap_eq, inf_of_le_right (hF'E.trans (Subgroup.map_le_range _ E))]
+  have hFp : F.relIndex E = p := by
+    rw [← Subgroup.relIndex_map_map_of_injective F E hinj, hmap]
+    exact hF'p
+  intro y hy
+  refine ⟨c⁻¹ y, ?_, by simp⟩
+  refine (le_iSup₂_of_le F ⟨hFE, hFp⟩ le_rfl : fixedPoints F ≤ seitzHyperGamma p E) ?_
+  rw [mem_fixedPoints]
+  intro a ha
+  have h1 := (mem_fixedPoints.1 hy) ((MulAut.congr c).toMonoidHom a)
+    (hmap ▸ Subgroup.mem_map_of_mem _ ha)
+  have h2 : c (a (c⁻¹ y)) = y := by simpa [MulAut.congr_apply] using h1
+  have h3 := congrArg (c⁻¹ : MulAut X) h2
+  rwa [MulAut.inv_apply_self] at h3
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three

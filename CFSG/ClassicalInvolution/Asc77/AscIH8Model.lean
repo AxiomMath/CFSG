@@ -10,9 +10,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
   CFSG.ClassicalInvolution.RouteD
 open scoped commutatorElement MatrixGroups
 
-theorem ih8_isFundTag_mf {t : StatedLieTag} (h : Generic.IsFundTag t) : ModelFacts.IsFundTag t := by
-  cases t <;> trivial
-
 structure Ih8Model (p f : ℕ) [Fact p.Prime] {G : Type} [Group G] (Ω : Set (Subgroup G))
     (t : StatedLieTag) (k e : ℕ) where
   isFundTag : Generic.IsFundTag t
@@ -68,7 +65,7 @@ theorem fund_subset_cls (hne : Ω.Nonempty) (hG2 : t ≠ .G2) (hD4 : t ≠ .tria
   obtain ⟨R₀, hR₀⟩ := M.cls_nonempty hne
   intro R hR
   obtain ⟨g, hg⟩ := ModelFacts.fundamentalSingleClass t k p e Fact.out
-    (ih8_isFundTag_mf M.isFundTag) M.admissible hG2 hD4 R₀ (M.cls_sub hR₀) R hR
+    (isFundTag_modelFacts M.isFundTag) M.admissible hG2 hD4 R₀ (M.cls_sub hR₀) R hR
   rw [hg]
   exact M.cls_conj R₀ hR₀ g
 

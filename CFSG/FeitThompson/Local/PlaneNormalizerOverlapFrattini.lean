@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.SylowInterNormalSylowOrder
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -45,7 +47,7 @@ theorem FNI_plane_normalizer_overlap_frattini
   set C : Subgroup G := centralizer (A : Set G)
   set N : Subgroup G := normalizer (A : Set G)
   have hCD : C = E ⊓ C := (inf_eq_right.2 hCE).symm
-  have hNC : N ≤ normalizer (C : Set G) := normalizer_le_normalizer_centralizer A
+  have hNC : N ≤ normalizer (C : Set G) := normalizer_le_centralizer_normalizer A
   have hEN : E ≤ normalizer (C : Set G) := hEA.trans hNC
   have hCN : C ≤ N := Subgroup.centralizer_le_normalizer _
   obtain ⟨E₁, E₂, E₃, hsplit, -⟩ := FNI_sigma_complement_three_factors h₁ G hG M E hsc
@@ -62,7 +64,7 @@ theorem FNI_plane_normalizer_overlap_frattini
   obtain ⟨-, -, -, -, -, hπ₁, -, -⟩ := FNI_sigma_complement_prime_data h₁ G hG M E hsc
   have hQcyc : IsCyclic Q := by
     rw [← hS]
-    exact isCyclic_map_subtype ((hπ₁ ▸ hτ₁ : q ∈ _root_.CFSG.FeitThompson.piOnePrimes' ↥E).2.1 S)
+    exact PrimeFixedTIPGroupTransport.isCyclic_map_subtype ((hπ₁ ▸ hτ₁ : q ∈ _root_.CFSG.FeitThompson.piOnePrimes' ↥E).2.1 S)
   have hCnormalE : ((C.subgroupOf E)).Normal := normal_subgroupOf_of_le_normalizer hEN
   have hScard := natCard_inf_sylow (p := q) (C.subgroupOf E) S
   have hmapinf : Subgroup.map E.subtype ((C.subgroupOf E) ⊓ (S : Subgroup ↥E)) = C ⊓ Q := by

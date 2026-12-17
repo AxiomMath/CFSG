@@ -43,7 +43,7 @@ theorem sec710_of (hG : Goldschmidt1974)
     intro hyM
     have hxyc : x * y = y * x := elemAbelian_mul_comm hMab hxM hyM
     have hy2 : y * y = 1 := mul_self_eq_one_of_mem_classD hwcT.1 hyD
-    have hx2 : x * x = 1 := elemAbelian_mul_self hwcT.1 hl.xT
+    have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hwcT.1 hl.xT
     have h2 : (x * y) ^ 2 = 1 := by
       calc (x * y) ^ 2 = x * y * (x * y) := by rw [pow_two]
         _ = x * (y * x) * y := by group
@@ -88,7 +88,7 @@ theorem sec710_of (hG : Goldschmidt1974)
         (hc.sec73 h1 h62 h63 h66 (by omega) hnat hd' he').2
       M_le := hMX
       M_comm := fun a ha b hb => elemAbelian_mul_comm hMab ha hb
-      M_sq := fun a ha => elemAbelian_mul_self hMab ha
+      M_sq := fun a ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hMab ha
       M_gen := closure_classD_cfgM hc
       M_card := card_cfgM_three hc
       gen := ?_

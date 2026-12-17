@@ -25,7 +25,7 @@ theorem exists_inv3 (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1) (
     (hD4 : t ≠ .trialityD4) {R : Subgroup (ModelK 3 t n 1)} (hR : R ∈ ModelFund 3 t n 1) :
     ∃ x : ModelK 3 t n 1, IsInvIn R x := by
   obtain ⟨φ⟩ := fund_equiv_sl2 (by norm_num) hfund hadm hG2 hD4 hR
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := Q3W.odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   refine ⟨((φ.symm (-1) : R) : ModelK 3 t n 1), (φ.symm (-1)).2, ?_, ?_⟩
   · have h : φ.symm (-1) * φ.symm (-1) = 1 := by
       rw [← map_mul]
@@ -42,7 +42,7 @@ theorem inv_unique3 (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1) (
     (hD4 : t ≠ .trialityD4) {R : Subgroup (ModelK 3 t n 1)} (hR : R ∈ ModelFund 3 t n 1)
     {x y : ModelK 3 t n 1} (hx : IsInvIn R x) (hy : IsInvIn R y) : x = y := by
   obtain ⟨φ⟩ := fund_equiv_sl2 (by norm_num) hfund hadm hG2 hD4 hR
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := Q3W.odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have key : ∀ (w : ModelK 3 t n 1) (hw : IsInvIn R w), (⟨w, hw.1⟩ : R) = φ.symm (-1) := by
     intro w hw
     have hw2 : (⟨w, hw.1⟩ : R) ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using hw.2.1)
@@ -118,7 +118,7 @@ theorem exists_commuting_pair_ne3 (hfund : IsFundTag t) (hadm : StatedLieAdmissi
     have e : r₀ * (y * r₀ * y⁻¹)⁻¹ = r₀ * y * r₀⁻¹ * y⁻¹ := by group
     rwa [e] at h
   have hz : r₀ ∈ Subgroup.center (ModelK 3 t n 1) :=
-    ModelFacts.mem_center_of_commutators_mem_center hK hcent
+    ComponentClassification.RankTwoOddLie.mem_center_of_commutator_mem_center hK hcent
   exact hr₀.2.2 (eq_one_of_mem_center hfund hadm hnA1 hR₀ hr₀.1 hz)
 
 theorem exists_pair_indep_images {c : CompData} (hc : c = CompData.model t n)
@@ -154,7 +154,7 @@ theorem exists_pair_indep_images {c : CompData} (hc : c = CompData.model t n)
         simp only [map_mul, map_inv]
       rw [MonoidHom.mem_ker, e, ← hzb y]
       group
-    have hrsZ := ModelFacts.mem_center_of_commutators_mem_center hK hcent
+    have hrsZ := ComponentClassification.RankTwoOddLie.mem_center_of_commutator_mem_center hK hcent
     have e : r * s⁻¹ = (r * s) * (s * s)⁻¹ := by group
     rw [e]
     exact Subgroup.mul_mem _ hrsZ (Subgroup.inv_mem _ hs2')
@@ -198,20 +198,10 @@ section Comp
 
 variable {t : StatedLieTag} {n : ℕ}
 
-theorem singleClass_of_eq_model {c : CompData} (hc : c = CompData.model t n)
-    (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1) (hG2 : t ≠ .G2)
-    (hD4 : t ≠ .trialityD4) : ∀ R ∈ c.fund, ∀ R' ∈ c.fund, ∃ g : c.G, R' = conjSub g R := by
-  subst hc
-  exact ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three hfund hadm hG2 hD4
-
 theorem commFamilyConnected_of_eq_model {c : CompData} (hc : c = CompData.model t n)
     (h : CommFamilyConnected (ModelFund 3 t n 1)) : CommFamilyConnected c.fund := by
   subst hc
   exact h
-
-theorem not_psl_two_of_admissible {t : StatedLieTag} {n : ℕ} (hadm : StatedLieAdmissible t n 3 1) :
-    ¬ (t = .PSL ∧ n = 2) :=
-  CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
 
 end Comp
 

@@ -7,6 +7,8 @@ public import CFSG.FeitThompson.Representations.SymplecticBasesAlternatingForms
 public import Mathlib.Algebra.Module.ZMod
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG.FeitThompson
 
@@ -23,41 +25,12 @@ universe u
 
 variable {p : ℕ} {P : Type u} [Group P]
 
-theorem commutatorElement_mul_left_of_commutator_le_center
-    (hcl : commutator P ≤ Subgroup.center P) (x y t : P) :
-    ⁅x * y, t⁆ = ⁅x, t⁆ * ⁅y, t⁆ := by
-  have hy : ⁅y, t⁆ ∈ Subgroup.center P :=
-    commutatorElement_mem_center_of_commutator_le_center hcl y t
-  have h' : x * ⁅y, t⁆ * x⁻¹ = ⁅y, t⁆ := by
-    rw [Subgroup.mem_center_iff.mp hy x]; group
-  rw [commutatorElement_mul_left_eq_conj_mul, h']
-  exact (Subgroup.mem_center_iff.mp hy ⁅x, t⁆).symm
-
-theorem commutatorElement_mul_right_of_commutator_le_center
-    (hcl : commutator P ≤ Subgroup.center P) (x y t : P) :
-    ⁅x, y * t⁆ = ⁅x, y⁆ * ⁅x, t⁆ := by
-  have ht : ⁅x, t⁆ ∈ Subgroup.center P :=
-    commutatorElement_mem_center_of_commutator_le_center hcl x t
-  have h' : y * ⁅x, t⁆ * y⁻¹ = ⁅x, t⁆ := by
-    rw [Subgroup.mem_center_iff.mp ht y]; group
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  calc ⁅x, y⁆ * y * ⁅x, t⁆ * y⁻¹ = ⁅x, y⁆ * (y * ⁅x, t⁆ * y⁻¹) := by group
-    _ = ⁅x, y⁆ * ⁅x, t⁆ := by rw [h']
-
-theorem commutatorElement_right_eq_one_of_mem_center {x c : P} (hc : c ∈ Subgroup.center P) :
-    ⁅x, c⁆ = 1 :=
-  commutatorElement_eq_one_iff_commute.2 (Subgroup.mem_center_iff.mp hc x)
-
-theorem commutatorElement_left_eq_one_of_mem_center {x c : P} (hc : c ∈ Subgroup.center P) :
-    ⁅c, x⁆ = 1 :=
-  commutatorElement_eq_one_iff_commute.2 (Subgroup.mem_center_iff.mp hc x).symm
-
 theorem commutatorElement_mul_center (hcl : commutator P ≤ Subgroup.center P) (a b : P) {u v : P}
     (hu : u ∈ Subgroup.center P) (hv : v ∈ Subgroup.center P) : ⁅a * u, b * v⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_of_commutator_le_center hcl,
-    commutatorElement_mul_right_of_commutator_le_center hcl,
-    commutatorElement_mul_right_of_commutator_le_center hcl,
-    commutatorElement_right_eq_one_of_mem_center hv,
+  rw [commutatorElement_mul_left_of_commutator_le_center_local hcl,
+    commutatorElement_mul_right_of_commutator_le_center_local hcl,
+    commutatorElement_mul_right_of_commutator_le_center_local hcl,
+    TBSBaer.commutator_eq_one_of_right_mem_center hv,
     commutatorElement_left_eq_one_of_mem_center hu,
     commutatorElement_left_eq_one_of_mem_center hu]
   simp
@@ -129,7 +102,7 @@ variable [NeZero p] {z : P} (hcl : commutator P ≤ Subgroup.center P)
 include hcl hz
 
 theorem commutatorElement_mem_zpowers (x y : P) : (⁅x, y⁆ : P) ∈ Subgroup.zpowers z :=
-  hz ▸ commutatorElement_mem_center_of_commutator_le_center hcl x y
+  hz ▸ central_of_class hcl x y
 
 include hzo
 
@@ -140,7 +113,7 @@ theorem zmodLog_commutatorElement_pow_left (x y : P) (n : ℕ) :
       simp [commutatorElement_left_eq_one_of_mem_center (Subgroup.one_mem (Subgroup.center P)),
         zmodLog_one (p := p) hzo]
   | succ k ih =>
-      rw [pow_succ, commutatorElement_mul_left_of_commutator_le_center hcl,
+      rw [pow_succ, commutatorElement_mul_left_of_commutator_le_center_local hcl,
         zmodLog_mul hzo (commutatorElement_mem_zpowers hcl hz (x ^ k) y)
           (commutatorElement_mem_zpowers hcl hz x y), ih]
       push_cast
@@ -150,10 +123,10 @@ theorem zmodLog_commutatorElement_pow_right (x y : P) (n : ℕ) :
     zmodLog p z ⁅x, y ^ n⁆ = (n : ZMod p) * zmodLog p z ⁅x, y⁆ := by
   induction n with
   | zero =>
-      simp [commutatorElement_right_eq_one_of_mem_center (Subgroup.one_mem (Subgroup.center P)),
+      simp [TBSBaer.commutator_eq_one_of_right_mem_center (Subgroup.one_mem (Subgroup.center P)),
         zmodLog_one (p := p) hzo]
   | succ k ih =>
-      rw [pow_succ, commutatorElement_mul_right_of_commutator_le_center hcl,
+      rw [pow_succ, commutatorElement_mul_right_of_commutator_le_center_local hcl,
         zmodLog_mul hzo (commutatorElement_mem_zpowers hcl hz x (y ^ k))
           (commutatorElement_mem_zpowers hcl hz x y), ih]
       push_cast
@@ -232,7 +205,7 @@ theorem commutator_le_center (h : IsExtraspecial p P) : commutator P ≤ Subgrou
 
 theorem commutatorElement_mem_center (h : IsExtraspecial p P) (x y : P) :
     (⁅x, y⁆ : P) ∈ Subgroup.center P :=
-  commutatorElement_mem_center_of_commutator_le_center h.commutator_le_center x y
+  central_of_class h.commutator_le_center x y
 
 theorem exists_zpowers_eq_center (h : IsExtraspecial p P) :
     ∃ z : P, Subgroup.zpowers z = Subgroup.center P ∧ orderOf z = p := by
@@ -264,7 +237,7 @@ theorem commFormFun_add_left (u v w : h.QuotientCenter) :
   obtain ⟨y, rfl⟩ := h.proj_surjective v
   obtain ⟨t, rfl⟩ := h.proj_surjective w
   rw [← h.proj_mul, commFormFun_proj, commFormFun_proj, commFormFun_proj,
-    commutatorElement_mul_left_of_commutator_le_center h.commutator_le_center,
+    commutatorElement_mul_left_of_commutator_le_center_local h.commutator_le_center,
     zmodLog_mul hzo (commutatorElement_mem_zpowers h.commutator_le_center hz x t)
       (commutatorElement_mem_zpowers h.commutator_le_center hz y t)]
 
@@ -275,7 +248,7 @@ theorem commFormFun_add_right (u v w : h.QuotientCenter) :
   obtain ⟨y, rfl⟩ := h.proj_surjective v
   obtain ⟨t, rfl⟩ := h.proj_surjective w
   rw [← h.proj_mul, commFormFun_proj, commFormFun_proj, commFormFun_proj,
-    commutatorElement_mul_right_of_commutator_le_center h.commutator_le_center,
+    commutatorElement_mul_right_of_commutator_le_center_local h.commutator_le_center,
     zmodLog_mul hzo (commutatorElement_mem_zpowers h.commutator_le_center hz x y)
       (commutatorElement_mem_zpowers h.commutator_le_center hz x t)]
 

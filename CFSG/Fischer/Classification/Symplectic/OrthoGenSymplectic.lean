@@ -51,7 +51,7 @@ private theorem toLin_sympTransvectionGL_apply (v x : ι → ZMod 2) :
     MulEquiv.apply_symm_apply _ _
   rw [h, symplecticTransvection_apply, one_mul]
 
-private theorem sympTransvectionGL_mulVec_aux (v x : ι → ZMod 2) :
+public theorem sympTransvectionGL_mulVec_aux (v x : ι → ZMod 2) :
     (sympTransvectionGL b halt v : Matrix ι ι (ZMod 2)) *ᵥ x = x + b x v • v := by
   simpa [GeneralLinearGroup.coe_toLin] using toLin_sympTransvectionGL_apply (halt := halt) v x
 
@@ -62,7 +62,7 @@ private theorem eq_sympTransvectionGL_iff (g : GL ι (ZMod 2)) (v : ι → ZMod 
   rw [toLin_sympTransvectionGL_apply]
   simp [GeneralLinearGroup.coe_toLin]
 
-private theorem sympTransvectionGL_mem_fischerTransvections_aux {v : ι → ZMod 2} (hv : v ≠ 0) :
+public theorem sympTransvectionGL_mem_fischerTransvections_aux {v : ι → ZMod 2} (hv : v ≠ 0) :
     sympTransvectionGL b halt v ∈ fischerTransvections (fun x y => b x y) (fun v => v ≠ 0) :=
   ⟨v, hv, (eq_sympTransvectionGL_iff _ v).mp rfl⟩
 
@@ -72,7 +72,7 @@ private theorem eq_sympTransvectionGL_of_mem_aux {g : GL ι (ZMod 2)}
   obtain ⟨v, hv, hgv⟩ := hg
   exact ⟨v, hv, (eq_sympTransvectionGL_iff g v).mpr hgv⟩
 
-private theorem sympTransvectionGL_mem_fischerMatrixGroup_aux (v : ι → ZMod 2) :
+public theorem sympTransvectionGL_mem_fischerMatrixGroup_aux (v : ι → ZMod 2) :
     sympTransvectionGL b halt v ∈
       (fischerMatrixGroup fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y) := by
   have hb : b.IsAlt := halt
@@ -136,30 +136,17 @@ end Transvection
 
 variable {b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)} {halt : ∀ x, b x x = 0}
 
-theorem sympTransvectionGL_mulVec (v x : ι → ZMod 2) :
-    (sympTransvectionGL b halt v : Matrix ι ι (ZMod 2)) *ᵥ x = x + b x v • v :=
-  sympTransvectionGL_mulVec_aux v x
-
-theorem sympTransvectionGL_mem_fischerTransvections {v : ι → ZMod 2} (hv : v ≠ 0) :
-    sympTransvectionGL b halt v ∈ fischerTransvections (fun x y => b x y) (fun v => v ≠ 0) :=
-  sympTransvectionGL_mem_fischerTransvections_aux hv
-
 theorem eq_sympTransvectionGL_of_mem_fischerTransvections (halt : ∀ x, b x x = 0)
     {g : GL ι (ZMod 2)} (hg : g ∈ fischerTransvections (fun x y => b x y) (fun v => v ≠ 0)) :
     ∃ v, v ≠ 0 ∧ g = sympTransvectionGL b halt v :=
   eq_sympTransvectionGL_of_mem_aux hg
-
-theorem sympTransvectionGL_mem_fischerMatrixGroup (v : ι → ZMod 2) :
-    sympTransvectionGL b halt v ∈
-      (fischerMatrixGroup fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y) :=
-  sympTransvectionGL_mem_fischerMatrixGroup_aux v
 
 theorem fischerTransvections_bilin_subset (halt : ∀ x, b x x = 0) :
     fischerTransvections (fun x y => b x y) (fun v => v ≠ 0) ⊆
       (fischerMatrixGroup fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y) := by
   intro g hg
   obtain ⟨v, -, rfl⟩ := eq_sympTransvectionGL_of_mem_fischerTransvections halt hg
-  exact sympTransvectionGL_mem_fischerMatrixGroup v
+  exact sympTransvectionGL_mem_fischerMatrixGroup_aux v
 
 theorem fischerMatrixGroup_bilin_eq_closure (b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2))
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :

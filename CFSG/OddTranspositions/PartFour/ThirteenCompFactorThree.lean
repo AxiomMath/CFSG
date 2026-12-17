@@ -48,18 +48,6 @@ private noncomputable def fi24CarrierEquiv :
 section Simple
 
 
-private theorem not_isMulCommutative_of_not_prime {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ¬ IsMulCommutative S := fun hc => by
-  have := hc
-  exact h ((Group.is_simple_iff_prime_card (α := S)).mp inferInstance)
-
-private theorem center_eq_bot_of_not_prime {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : Subgroup.center S = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center S) with hc | hc
-  · exact hc
-  · exact absurd ⟨⟨fun a b => Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top b) a⟩⟩
-      (not_isMulCommutative_of_not_prime h)
-
 private theorem isPerfect_of_not_prime {S : Type} [Group S] [IsSimpleGroup S]
     (h : ¬ (Nat.card S).Prime) : Group.IsPerfect S := by
   refine ⟨?_⟩
@@ -111,7 +99,7 @@ theorem oddTranspFactors_of_mulEquiv_mulAut_fi24 {X : Type} [Group X]
   have hnp : ¬ (Nat.card CFSG.Blueprint.NativeSporadic.Fi24prime).Prime := by
     rw [CFSG.Sporadic.Fi24.card_Fi24prime]
     norm_num
-  have hZ := center_eq_bot_of_not_prime hnp
+  have hZ := center_eq_bot_of_isSimpleGroup_of_not_prime hnp
   have hinj : Function.Injective
       (MulAut.conj : CFSG.Blueprint.NativeSporadic.Fi24prime →* MulAut _) := by
     rw [injective_iff_map_eq_one]

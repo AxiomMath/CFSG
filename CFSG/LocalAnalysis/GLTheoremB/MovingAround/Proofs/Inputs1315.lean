@@ -10,6 +10,14 @@ public import CFSG.HardMathSupport.Dickson.KD.CharP
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagChev
 public import CFSG.Adapters.StatedSmallProjOrders
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -51,12 +59,6 @@ omit [Field F] in
 theorem entries_of_eq {X Y : Matrix (Fin 2) (Fin 2) F} (h : X = Y) :
     X 0 0 = Y 0 0 ∧ X 0 1 = Y 0 1 ∧ X 1 0 = Y 1 0 ∧ X 1 1 = Y 1 1 :=
   ⟨by rw [h], by rw [h], by rw [h], by rw [h]⟩
-
-omit [Field F] in
-theorem matrix_ext_two {X Y : Matrix (Fin 2) (Fin 2) F} (h00 : X 0 0 = Y 0 0) (h01 : X 0 1 = Y 0 1)
-    (h10 : X 1 0 = Y 1 0) (h11 : X 1 1 = Y 1 1) : X = Y := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> assumption
 
 theorem center_eq_bot : Subgroup.center (L2S F) = ⊥ := by
   rw [eq_bot_iff]
@@ -116,7 +118,7 @@ theorem center_eq_bot : Subgroup.center (L2S F) = ⊥ := by
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range]
     refine ⟨Units.mk0 (M 0 0) ha0, Units.ext ?_⟩
     rw [Matrix.GeneralLinearGroup.coe_scalar]
-    refine matrix_ext_two ?_ ?_ ?_ ?_ <;> simp [hM.symm, he, hb, hd]
+    refine binary_ext ?_ ?_ ?_ ?_ <;> simp [hM.symm, he, hb, hd]
 
 theorem uGL_add (v w : F) : uGL (v + w) = uGL v * uGL w := by
   apply Units.ext
@@ -212,11 +214,6 @@ theorem exists_le_conj {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.P
 
 variable {F : Type} [Field F]
 
-theorem charP_of_card [Finite F] {p n : ℕ} (hp : p.Prime) (hF : Nat.card F = p ^ n) : CharP F p := by
-  have := Fintype.ofFinite F
-  have : Fact p.Prime := ⟨hp⟩
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hF)
-
 theorem not_dvd_card_L2S [Finite F] {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hF : Nat.card F = p ^ n) :
     ¬ p ^ (n + 1) ∣ Nat.card (L2S F) := by
   intro h
@@ -240,18 +237,18 @@ theorem exists_le_conj_Ubar [Finite F] {p n : ℕ} [hp : Fact p.Prime] (hn : 1 �
 theorem pGroup_facts [Finite F] {p n : ℕ} [hp : Fact p.Prime] (hn : 1 ≤ n)
     (hF : Nat.card F = p ^ n) {S : Subgroup (L2S F)} (hS : IsPGroup p S) :
     IsElemAbelian p S ∧ Nat.card S ≤ p ^ n := by
-  have := charP_of_card hp.out hF
+  have := UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp.out hF
   obtain ⟨g, hg⟩ := exists_le_conj_Ubar hn hF hS
   have hel : IsElemAbelian p ((Ubar F).map (MulAut.conj g).toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map (isElemAbelian_Ubar p) _
-  refine ⟨Lemma1315b.elemAbelian_mono hel hg, ?_⟩
+  refine ⟨l1110_isElemAbelian_of_le hel hg, ?_⟩
   calc Nat.card S ≤ Nat.card ((Ubar F).map (MulAut.conj g).toMonoidHom) := Subgroup.card_le_of_le hg
     _ = Nat.card (Ubar F) := Subgroup.card_map_of_injective (MulAut.conj g).injective
     _ = p ^ n := by rw [card_Ubar, hF]
 
 theorem exists_pGroup_card [Finite F] {p n : ℕ} [hp : Fact p.Prime] (hF : Nat.card F = p ^ n) :
     ∃ S : Subgroup (L2S F), IsPGroup p S ∧ Nat.card S = p ^ n := by
-  have := charP_of_card hp.out hF
+  have := UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp.out hF
   exact ⟨Ubar F, Lemma1315b.isPGroup_of_elemAbelian (isElemAbelian_Ubar p), by rw [card_Ubar, hF]⟩
 
 end Sylow
@@ -277,7 +274,7 @@ theorem dGL_mul_uGL (a : Fˣ) (v : F) : dGL a * uGL v = uGL ((a : F) ^ 2 * v) * 
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_dGL, coe_uGL, coe_uGL]
   have ha : (a : F) ≠ 0 := a.ne_zero
-  refine matrix_ext_two ?_ ?_ ?_ ?_ <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  refine binary_ext ?_ ?_ ?_ ?_ <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   field_simp
 
 theorem conj_uHom (a : Fˣ) (v : F) :
@@ -287,27 +284,10 @@ theorem conj_uHom (a : Fˣ) (v : F) :
   congr 1
   exact Subtype.ext (dGL_mul_uGL a v)
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {S : Subgroup G} [Finite S] {n : G}
-    (h : ∀ x ∈ S, n * x * n⁻¹ ∈ S) : n ∈ Subgroup.normalizer (S : Set G) := by
-  have hle : S.map (MulAut.conj n).toMonoidHom ≤ S := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : S.map (MulAut.conj n).toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by
-    have hyx' : n * y * n⁻¹ = n * x * n⁻¹ := hyx
-    simpa using hyx'
-  rwa [← this]
-
 theorem torus_fact [Finite F] {p n : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) (hn : 1 ≤ n)
     (hF : Nat.card F = p ^ n) {S : Subgroup (L2S F)} (hS : IsPGroup p S) (hSp : Nat.card S = p) :
     ∃ m ∈ Subgroup.normalizer (S : Set (L2S F)), ∃ s ∈ S, m * s * m⁻¹ ≠ s := by
-  have := charP_of_card hp.out hF
+  have := UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp.out hF
   obtain ⟨g, hg⟩ := exists_le_conj_Ubar hn hF hS
   have hS1 : (⊥ : Subgroup (L2S F)) ≠ S := by
     intro h
@@ -355,7 +335,7 @@ theorem torus_fact [Finite F] {p n : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) (h
     symm
     refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hsS) ?_
     rw [Nat.card_zpowers, hord, hSp]
-  refine ⟨m, mem_normalizer_of_conj_mem fun x hx => ?_, s0, hsS, ?_⟩
+  refine ⟨m, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_, s0, hsS, ?_⟩
   · rw [hSz] at hx ⊢
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     have : m * s0 ^ i * m⁻¹ = (s0 ^ 4) ^ i := by
@@ -404,12 +384,8 @@ theorem frobGL_mem {j : ℕ} {A : GL (Fin 2) F} (hA : A ∈ StatedSL 2 F) : frob
   rw [StatedAPI.det_of_mem_statedSL hA, map_one] at h
   exact h.symm
 
-theorem statedSL_normal : (StatedSL 2 F).Normal := by
-  rw [StatedAPI.statedSL_eq_ker_det]
-  exact MonoidHom.normal_ker _
-
 @[expose] noncomputable def semiS (g : GL (Fin 2) F) (j : ℕ) (A : StatedSL 2 F) : StatedSL 2 F :=
-  ⟨g * frobGL p j A * g⁻¹, (statedSL_normal (F := F)).conj_mem _ (frobGL_mem p A.2) g⟩
+  ⟨g * frobGL p j A * g⁻¹, (ComponentClassification.HarrisLit.L3U3.statedSL_two_normal (F := F)).conj_mem _ (frobGL_mem p A.2) g⟩
 
 @[expose] def IsSemi (α : MulAut (L2S F)) (g : GL (Fin 2) F) (j : ℕ) : Prop :=
   ∀ A : StatedSL 2 F, α (QuotientGroup.mk A) = QuotientGroup.mk (semiS p g j A)
@@ -442,7 +418,7 @@ theorem frobGL_uGL (j : ℕ) (v : F) : frobGL p j (uGL v) = uGL (v ^ p ^ j) := b
   apply Units.ext
   rw [coe_frobGL, coe_uGL, coe_uGL]
   have h0 : (0 : F) ^ p ^ j = 0 := zero_pow (pow_ne_zero j hp.out.ne_zero)
-  refine matrix_ext_two ?_ ?_ ?_ ?_ <;> simp [h0]
+  refine binary_ext ?_ ?_ ?_ ?_ <;> simp [h0]
 
 theorem IsSemi.mul {α β : MulAut (L2S F)} {g h : GL (Fin 2) F} {j i : ℕ} (hα : IsSemi p α g j)
     (hβ : IsSemi p β h i) : IsSemi p (α * β) (g * frobGL p j h) (i + j) := by
@@ -707,23 +683,11 @@ theorem fixed_card_le [Finite F] (hp5 : 5 ≤ p) (hF : Nat.card F = p ^ p) (hI :
     rw [← hvs s s.2, ← hvs s' s'.2, h2]
   exact (Nat.card_le_card_of_injective φ hφ).trans (card_fix_le p)
 
-theorem conj_injective {K : Type*} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  have := Lemma1315b.mem_center_of_conj_eq_one (MonoidHom.mem_ker.1 ha)
-  rwa [hZ] at this
-
-theorem conj_apply_aut {K : Type*} [Group K] (x : MulAut K) (s : K) :
-    MulAut.conj (x s) = x * MulAut.conj s * x⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, MulAut.apply_inv_self, map_inv]
-
 theorem comap_conj_facts {K : Type} [Group K] [Finite K] {p : ℕ} (hZ : Subgroup.center K = ⊥)
     {E : Subgroup (MulAut K)} (hEI : E ≤ innerAut K) (hE : IsElemAbelian p E) :
     Nat.card (E.comap (MulAut.conj : K →* MulAut K)) = Nat.card E ∧
       IsElemAbelian p (E.comap (MulAut.conj : K →* MulAut K)) := by
-  have hinj := conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine ⟨?_, ⟨⟨fun a b => ?_⟩⟩, fun s hs => ?_⟩
   · have hmap := Subgroup.map_comap_eq_self (f := (MulAut.conj : K →* MulAut K)) hEI
     conv_rhs => rw [← hmap]
@@ -732,7 +696,7 @@ theorem comap_conj_facts {K : Type} [Group K] [Finite K] {p : ℕ} (hZ : Subgrou
     apply hinj
     change MulAut.conj ((a : K) * b) = MulAut.conj ((b : K) * a)
     rw [map_mul, map_mul]
-    exact Lemma1315b.comm_of_mem hE (Subgroup.mem_comap.1 a.2) (Subgroup.mem_comap.1 b.2)
+    exact RankThreeUC.S15.tiPair_comm hE (Subgroup.mem_comap.1 a.2) (Subgroup.mem_comap.1 b.2)
   · apply hinj
     rw [map_pow, map_one]
     exact hE.2 _ hs
@@ -753,14 +717,14 @@ theorem elemAbelian_aut_card [Finite F] (hp5 : 5 ≤ p) (hF : Nat.card F = p ^ p
     have hxp : x ^ p = 1 := hE.2 x hxE
     have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
     set E₀ := E ⊓ innerAut (L2S F) with hE₀
-    have hE₀el : IsElemAbelian p E₀ := Lemma1315b.elemAbelian_mono hE inf_le_left
+    have hE₀el : IsElemAbelian p E₀ := l1110_isElemAbelian_of_le hE inf_le_left
     obtain ⟨hcard₀, hel₀⟩ := comap_conj_facts hZ (inf_le_right : E₀ ≤ innerAut (L2S F)) hE₀el
     have hfix₀ : ∀ s ∈ E₀.comap (MulAut.conj : L2S F →* MulAut (L2S F)), x s = s := by
       intro s hs
-      apply conj_injective hZ
-      rw [conj_apply_aut]
+      apply conj_injective_of_center_bot hZ
+      rw [conj_apply_eq]
       have hc : x * MulAut.conj s = MulAut.conj s * x :=
-        Lemma1315b.comm_of_mem hE hxE (Subgroup.mem_inf.1 (Subgroup.mem_comap.1 hs)).1
+        RankThreeUC.S15.tiPair_comm hE hxE (Subgroup.mem_inf.1 (Subgroup.mem_comap.1 hs)).1
       rw [hc, mul_inv_cancel_right]
     have hS₀ : Nat.card (E₀.comap (MulAut.conj : L2S F →* MulAut (L2S F))) ≤ p :=
       fixed_card_le p hp5 hF hI hxo hxI (Lemma1315b.isPGroup_of_elemAbelian hel₀) hfix₀
@@ -815,7 +779,7 @@ variable {F : Type} [Field F]
 theorem exists_frobenius_pow [Finite F] (p : ℕ) [Fact p.Prime] [CharP F p] (σ : F ≃+* F) :
     ∃ j : ℕ, ∀ x : F, σ x = x ^ p ^ j := by
   let : Algebra (ZMod p) F := ZMod.algebra F p
-  let σ' : F ≃ₐ[ZMod p] F := AlgEquiv.ofRingEquiv (f := σ) fun x =>
+  let σ' : F ≃ₐ[ZMod p] F := AlgEquiv.ofCommutes (e := σ) fun x =>
     DFunLike.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod p) F))
       (algebraMap (ZMod p) F)) x
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod p) F).2 σ'
@@ -880,36 +844,12 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut)
 theorem l2Facts_model {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hF : Nat.card F = p ^ p) : Lemma1315b.L2Facts p (L2S F) := by
   have : Fact p.Prime := ⟨hp⟩
-  have := charP_of_card hp hF
+  have := UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hF
   have h1 : 1 ≤ p := hp.one_lt.le
   exact ⟨center_eq_bot, fun S hS => pGroup_facts h1 hF hS, exists_pGroup_card hF,
     fun E hE => elemAbelian_aut_card p hp5 hF inputAutPSL2_holds hE,
     fun x hx hxI S hS hfix => fixed_card_le p hp5 hF inputAutPSL2_holds hx hxI hS hfix,
     fun S hS hSp => torus_fact hp5 h1 hF hS hSp⟩
-
-theorem elemAbelian_of_map_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {p : ℕ} {S : Subgroup G} (h : IsElemAbelian p (S.map f)) :
-    IsElemAbelian p S := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun s hs => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (h.1.is_comm.comm ⟨f a, a, a.2, rfl⟩ ⟨f b, b, b.2, rfl⟩)
-  · apply hf
-    rw [map_pow, map_one]
-    exact h.2 _ ⟨s, hs, rfl⟩
-
-theorem inner_of_congr {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') {α : MulAut K}
-    (h : MulAut.congr e α ∈ innerAut K') : α ∈ innerAut K := by
-  obtain ⟨k', hk'⟩ := h
-  refine ⟨e.symm k', ?_⟩
-  ext y
-  have h1 := DFunLike.congr_fun hk' (e y)
-  simp only [MulAut.congr_apply, MulAut.conj_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, h1]
 
 theorem l2Facts_of_mulEquiv {p : ℕ} {K K' : Type} [Group K] [Finite K] [Group K'] [Finite K']
     (e : K ≃* K') (h : Lemma1315b.L2Facts p K') : Lemma1315b.L2Facts p K := by
@@ -920,7 +860,7 @@ theorem l2Facts_of_mulEquiv {p : ℕ} {K K' : Type} [Group K] [Finite K] [Group 
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 h1
   · intro S hS
     obtain ⟨hel, hc⟩ := hP (S.map e.toMonoidHom) (hS.map _)
-    refine ⟨elemAbelian_of_map_injective e.injective hel, ?_⟩
+    refine ⟨HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' e.injective hel, ?_⟩
     rwa [Subgroup.card_map_of_injective e.injective] at hc
   · refine ⟨S₀.map e.symm.toMonoidHom, hS₀p.map _, ?_⟩
     rw [Subgroup.card_map_of_injective e.symm.injective, hS₀c]
@@ -928,10 +868,10 @@ theorem l2Facts_of_mulEquiv {p : ℕ} {K K' : Type} [Group K] [Finite K] [Group 
     obtain ⟨hc, hinn⟩ := hE (E.map (MulAut.congr e).toMonoidHom)
       (CFSG.SectionRank.isElemAbelian_map hE' _)
     rw [Subgroup.card_map_of_injective (MulAut.congr e).injective] at hc hinn
-    exact ⟨hc, fun h α hα => inner_of_congr e (hinn h ⟨α, hα, rfl⟩)⟩
+    exact ⟨hc, fun h α hα => HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e (hinn h ⟨α, hα, rfl⟩)⟩
   · intro x hx hxI S hS hfix
     have h := hX (MulAut.congr e x) (by rw [MulEquiv.orderOf_eq]; exact hx)
-      (fun h => hxI (inner_of_congr e h)) (S.map e.toMonoidHom) (hS.map _) (by
+      (fun h => hxI (HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e h)) (S.map e.toMonoidHom) (hS.map _) (by
         rintro _ ⟨s, hs, rfl⟩
         simp [MulAut.congr_apply, hfix s hs])
     rwa [Subgroup.card_map_of_injective e.injective] at h
@@ -976,7 +916,7 @@ theorem input3_3_of_chevTwoOdd (h : Prop1116Design.InputChevTwoOdd) : Lemma1315b
     apply SchurFacts.center_eq_bot_of_not_sq_dvd hp hK.1 hcore
     apply SchurFacts.not_sq_dvd_sixty_or_168 hp (by omega)
     rcases hcases with ⟨⟨f⟩, -⟩ | ⟨h7, -⟩
-    · exact Or.inl ((Nat.card_congr f.toEquiv).trans Prop1116Design.card_alt_five)
+    · exact Or.inl ((Nat.card_congr f.toEquiv).trans card_alternatingGroup_fin_five)
     · exact Or.inr (Prop1116Design.card_statedProj_two_seven h7)
   have eZ : K ≃* K ⧸ Subgroup.center K :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
@@ -992,27 +932,6 @@ section ChevDown
 
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple PSimple PQuot CentMod InducesInnerMod)
 open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut barOf)
-
-theorem glaPComponent_self_of_quasisimple {Y : Type*} [Group Y] {p : ℕ} {S : Subgroup Y}
-    (hq : CFSG.Open.IsQuasisimple ↥S) (hO : GLAPPrimeCore p ↥S = ⊥) : GLAPComponent p S S := by
-  have hker : (QuotientGroup.mk' (GLAPPrimeCore p ↥S)).ker = ⊥ := by
-    rw [QuotientGroup.ker_mk', hO]
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore p ↥S)) :=
-    (MonoidHom.ker_eq_bot_iff _).1 hker
-  have hL : (S.subgroupOf S).map (QuotientGroup.mk' (GLAPPrimeCore p ↥S)) = ⊤ := by
-    rw [Subgroup.subgroupOf_self, Subgroup.map_top, MonoidHom.range_eq_top]
-    exact QuotientGroup.mk'_surjective _
-  refine ⟨le_rfl, IsSubnormal.refl S, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · rw [hL]; exact IsSubnormal.refl _
-  · rw [hL]
-    let e : ↥S ≃* ↥(⊤ : Subgroup (↥S ⧸ GLAPPrimeCore p ↥S)) :=
-      (MulEquiv.ofBijective (QuotientGroup.mk' (GLAPPrimeCore p ↥S))
-        ⟨hinj, QuotientGroup.mk'_surjective _⟩).trans Subgroup.topEquiv.symm
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq
-  · intro J hJ _ h
-    have h1 : J.subgroupOf S = S.subgroupOf S := Subgroup.map_injective hinj h
-    rw [Subgroup.subgroupOf_self] at h1
-    exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hJ)
 
 abbrev Hol (K : Type) [Group K] : Type := K ⋊[MonoidHom.id (MulAut K)] MulAut K
 
@@ -1066,8 +985,8 @@ theorem kin_coreOf_eq_bot {p : ℕ} (hO : GLAPPrimeCore p K = ⊥) : GLAPPrimeCo
 omit [Finite K] in
 theorem kin_component {p : ℕ} (hK : CFSG.Open.IsQuasisimple K) (hO : GLAPPrimeCore p K = ⊥) :
     GLAPComponent p (Kin K) (Kin K) :=
-  glaPComponent_self_of_quasisimple
-    (CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (kinEquiv K) hK)
+  HardMathSupport.Timmesfeld.Proving.glaPComponent_self
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (kinEquiv K) hK)
     (kin_core_eq_bot hO)
 
 omit [Finite K] in
@@ -1192,7 +1111,7 @@ theorem factorization_le_one {q N : ℕ} (_hq : q.Prime) (hq2 : q ≠ 2) (hq3 : 
     Nat.factorization_mul (by positivity) (by positivity), Nat.factorization_pow,
     Nat.factorization_pow, Nat.prime_two.factorization, Nat.prime_three.factorization,
     hr'.factorization]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, Finsupp.single_apply, smul_eq_mul]
   split_ifs <;> omega
 
 end Chev2Arith
@@ -1303,7 +1222,6 @@ theorem inputChevTwoOdd_holds : Prop1116Design.InputChevTwoOdd := by
       exfalso
       obtain ⟨d, hv⟩ := d
       unfold CFSG.Yardstones.Md0ec50421ce4.ambiguousChev at hi
-      split at hi <;> simp_all
       split at hi <;> simp_all
 
 theorem input3_3_holds : Lemma1315b.Input3_3 :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseBar
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.AGLEmbedding (Asc81bHyp IsWeakSBlock IsTwoPrimeComponent barM Asc81bEi
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_inf_of_le_normalizer {S L : Subgroup G}
-    (hSL : S ≤ Subgroup.normalizer (L : Set G)) :
-    S ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := fun _ hs =>
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs, hSL hs⟩
 
 theorem neX1_le_normalizer_inf {S L : Subgroup G} (hSL : S ≤ Subgroup.normalizer (L : Set G)) :
     neX1 S L ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=

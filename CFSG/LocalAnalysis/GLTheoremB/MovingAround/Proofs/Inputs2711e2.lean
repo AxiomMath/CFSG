@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2711e
 public import Certificates.Certificate271103
 public import Certificates.Certificate271104
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,8 +52,8 @@ theorem eq_of_isElemAbelian_of_le_sup {G : Type} [Group G] [Finite G] {p : ℕ} 
   have hcomm : ∀ y ∈ W ⊓ E, y * q ^ j = q ^ j * y := by
     intro y hy
     obtain ⟨hyW, hyE⟩ := Subgroup.mem_inf.1 hy
-    have h1 : y * (q ^ k * e) = q ^ k * e * y := isElemAbelian_commute hW hyW hwW
-    have h2 : y * e = e * y := isElemAbelian_commute hE hyE he
+    have h1 : y * (q ^ k * e) = q ^ k * e * y := RankThreeUC.S15.tiPair_comm hW hyW hwW
+    have h2 : y * e = e * y := RankThreeUC.S15.tiPair_comm hE hyE he
     rw [hkj] at h1
     have h3 : y * q ^ j * e = q ^ j * y * e := by
       calc y * q ^ j * e = y * (q ^ j * e) := by group
@@ -110,16 +113,16 @@ theorem ne_bot_of_nonabelian [Finite X] (hp : p.Prime) {L B : Subgroup X} (hB : 
   have hRB := Inputs2711d.card_range_barHom_mul hin
   rw [hB0, Subgroup.card_bot, mul_one] at hRB
   have hBc : p ^ 4 ≤ Nat.card B := by
-    rw [Inputs27.card_eq_pow_pRank hp hB]
+    rw [Claims1116.card_eq_pow_pRank' hp hB]
     exact Nat.pow_le_pow_right hp.pos hB4
   obtain ⟨g, hg⟩ := hconj A (CFSG.Open.IsElemAbelian.isPGroup hAel)
   have hgc : Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-    CFSG.RankThree.Asc83Table.card_map_conj g A
+    H1017.card_map_conj g A
   have heq : A.map (MulAut.conj g).toMonoidHom = P :=
     Subgroup.eq_of_le_of_card_ge hg (by rw [hP4, hgc, hAc, hRB]; exact hBc)
   have hel : IsElemAbelian p P := heq ▸ CFSG.SectionRank.isElemAbelian_map hAel _
   obtain ⟨x, hx, y, hy, hxy⟩ := hnab
-  exact hxy (isElemAbelian_commute hel hx hy)
+  exact hxy (RankThreeUC.S15.tiPair_comm hel hx hy)
 
 end NeBot
 
@@ -403,7 +406,7 @@ theorem sporPairCase_Co1_five
   have hqE : q ∉ E := by
     intro hq
     obtain ⟨e, he, hqe⟩ := hnab
-    exact hqe (isElemAbelian_commute hE hq he)
+    exact hqe (RankThreeUC.S15.tiPair_comm hE hq he)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hPp
   have hk4 : 4 ≤ k := by
     by_contra h
@@ -437,9 +440,9 @@ theorem sporPairCase_Co1_five
     · obtain ⟨e, he, hqe⟩ := hnab
       exact ⟨q, hqP, e, hEP he, hqe⟩
   have hB₀el : IsElemAbelian 5 (B ⊓ Subgroup.centralizer (L : Set X)) :=
-    isElemAbelian_mono hB inf_le_left
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hB inf_le_left
   have hB₀c : Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) = 5 := by
-    have h1 := Inputs27.card_eq_pow_pRank hp hB₀el
+    have h1 := Claims1116.card_eq_pow_pRank' hp hB₀el
     have h2 : Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) ≠ 1 := fun h =>
       hB0 (Subgroup.card_eq_one.1 h)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hC1 with h | h
@@ -447,7 +450,7 @@ theorem sporPairCase_Co1_five
       exact absurd rfl h2
     · rw [h1, h, pow_one]
   have hBc : 625 ≤ Nat.card B := by
-    rw [Inputs27.card_eq_pow_pRank hp hB]
+    rw [Claims1116.card_eq_pow_pRank' hp hB]
     calc 625 = 5 ^ 4 := by norm_num
       _ ≤ 5 ^ CFSG.Open.pRank 5 B := Nat.pow_le_pow_right (by norm_num) hrk4
   have hR := Inputs2711d.card_range_barHom_mul hin
@@ -461,7 +464,7 @@ theorem sporPairCase_Co1_five
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 5 A).1 hA
     obtain ⟨g, hg⟩ := hconjP A (CFSG.Open.IsElemAbelian.isPGroup hA')
     refine ⟨g, le_of_eq (huniq _ hg (CFSG.SectionRank.isElemAbelian_map hA' _) ?_)⟩
-    rw [card_map_conj, ← hEc]
+    rw [H1017.card_map_conj, ← hEc]
     exact hAc
   · rw [hEc]
     exact hR125
@@ -488,7 +491,7 @@ theorem eq_of_isElemAbelian_of_fixed {G : Type} [Group G] [Finite G] {p : ℕ} (
     obtain ⟨hzW, hzE⟩ := Subgroup.mem_inf.1 hz
     refine Subgroup.mem_inf.2 ⟨hzE, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hW hzW hwW
+    exact RankThreeUC.S15.tiPair_comm hW hzW hwW
   have hsmall : Nat.card ↥(W ⊓ E) ≤ p ^ 2 :=
     (Subgroup.card_le_of_le hle).trans (hfix w (hWP hwW) hwE)
   have e1 := Subgroup.relIndex_mul_card (H := W) (K := W ⊔ E)
@@ -544,9 +547,9 @@ theorem eq_of_isElemAbelian_of_fixed {G : Type} [Group G] [Finite G] {p : ℕ} (
       rw [← hsupeq]
       refine sup_le (fun v hv => ?_) (fun v hv => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact isElemAbelian_commute hW hv hzW
+        exact RankThreeUC.S15.tiPair_comm hW hv hzW
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact isElemAbelian_commute hE hv hzE
+        exact RankThreeUC.S15.tiPair_comm hE hv hzE
     have hzx : z * x = x * z := (Subgroup.mem_centralizer_singleton_iff.1 (hPC hx)).symm
     have hzy : z * y = y * z := (Subgroup.mem_centralizer_singleton_iff.1 (hPC hy)).symm
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hzE, ?_⟩, ?_⟩
@@ -674,33 +677,6 @@ section GammaPlanes
 
 variable {X : Type} [Group X] {p : ℕ}
 
-theorem isElemAbelian_sup_of_forall_commute {G : Type} [Group G] {H K : Subgroup G}
-    (hH : IsElemAbelian p H) (hK : IsElemAbelian p K) (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) :
-    IsElemAbelian p (H ⊔ K) := by
-  have hcomm : ∀ a ∈ (H : Set G) ∪ K, ∀ b ∈ (H : Set G) ∪ K, a * b = b * a := by
-    rintro a (ha | ha) b (hb | hb)
-    · exact isElemAbelian_commute hH ha hb
-    · exact hc a ha b hb
-    · exact (hc b hb a ha).symm
-    · exact isElemAbelian_commute hK ha hb
-  have hsup : H ⊔ K = Subgroup.closure ((H : Set G) ∪ K) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  have hmc : IsMulCommutative (Subgroup.closure ((H : Set G) ∪ K)) :=
-    Subgroup.isMulCommutative_closure (fun a ha b hb _ => hcomm a ha b hb)
-  have hab : ∀ a ∈ Subgroup.closure ((H : Set G) ∪ K), ∀ b ∈ Subgroup.closure ((H : Set G) ∪ K),
-      a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : Subgroup.closure ((H : Set G) ∪ K)) ⟨b, hb⟩)
-  rw [hsup]
-  refine ⟨hmc, fun a ha => ?_⟩
-  induction ha using Subgroup.closure_induction with
-  | mem _ h =>
-    rcases h with h | h
-    · exact hH.2 _ h
-    · exact hK.2 _ h
-  | one => exact one_pow p
-  | mul a b ha hb h₁ h₂ => rw [(show Commute a b from hab a ha b hb).mul_pow, h₁, h₂, one_mul]
-  | inv a _ h => rw [inv_pow, h, inv_one]
-
 theorem card_le_card_range_barHom [Finite X] {L B : Subgroup X} (hB : IsElemAbelian p B)
     (hin : ∀ b ∈ B, ∃ k ∈ L, k⁻¹ * b ∈ Subgroup.centralizer (L : Set X))
     (hmax : ∀ A : Subgroup X, A ≤ B ⊔ L → IsElemAbelian p A → Nat.card A ≤ Nat.card B)
@@ -717,7 +693,7 @@ theorem card_le_card_range_barHom [Finite X] {L B : Subgroup X} (hB : IsElemAbel
   have hTLel : IsElemAbelian p TL :=
     CFSG.SectionRank.isElemAbelian_map (CFSG.SectionRank.isElemAbelian_map hT _) _
   have hTLL : TL ≤ L := Subgroup.map_subtype_le _
-  have hB₀el : IsElemAbelian p B₀ := isElemAbelian_mono hB inf_le_left
+  have hB₀el : IsElemAbelian p B₀ := RankFourTheoremC.crossRank_isElemAbelian_of_le hB inf_le_left
   have hcomm : ∀ a ∈ TL, ∀ c ∈ B₀, a * c = c * a := fun a ha c hc =>
     Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc).2 a (hTLL ha)
   have hinf : TL ⊓ B₀ = ⊥ := by
@@ -767,7 +743,7 @@ theorem eq_gammaTwo_of_conj_planes [Finite X] (hp : p.Prime) {L B : Subgroup X}
   have hWeq : R.map τ.toMonoidHom = T := by
     rw [hτ]
     refine Subgroup.eq_of_le_of_card_ge hg ?_
-    rw [CFSG.RankThree.Asc83Table.card_map_conj, hAc]
+    rw [H1017.card_map_conj, hAc]
     exact hTc
   refine eq_gammaTwo_of_gen hp hLq hB hin τ hS fun s hs => ?_
   obtain ⟨f₁, hf₁T, f₂, hf₂T, hf₁, hf₂, hs₁, hs₂, m, hm, hpm⟩ := hSl s hs
@@ -960,7 +936,7 @@ theorem hn_conj_of_facts {C : MCert}
   obtain ⟨g, hg⟩ := exists_map_conj_le hsyl (CFSG.Open.IsElemAbelian.isPGroup hA)
   refine ⟨g, le_of_eq ?_⟩
   exact eq_of_isElemAbelian_of_fixed Nat.prime_three hspanP hEel hcs hPc hfix hq₁P hq₂P hxy hg
-    (CFSG.SectionRank.isElemAbelian_map hA _) (by rw [card_map_conj]; exact hAc)
+    (CFSG.SectionRank.isElemAbelian_map hA _) (by rw [H1017.card_map_conj]; exact hAc)
 
 theorem regUnit_mem_span_of_eq_word {C : MCert}
     {hC : mcertCheck (opsP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2 C = true}
@@ -994,7 +970,7 @@ theorem sporPairCase_HN_three_of_data
   obtain ⟨σ⟩ := hname
   obtain ⟨β⟩ := hBr .HN
   have hZ1 : Nat.card (Subgroup.center ↥L) = 1 := by
-    have h := CFSG.HardMathSupport.Dickson.I271.card_center_dvd_multiplier hSpM hLq .HN eS
+    have h := HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM hLq .HN eS
     have h1 :
         CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.sporadicMultiplierOrder .HN = 1 := by
       decide
@@ -1077,7 +1053,7 @@ theorem hn_gen_data :
       regUnit_ne_one' (specP 5 133) hC h1 (hHO1 r hr 1)
     refine ⟨hr1, fun hmem => ?_⟩
     have hr3 : regUnit (specP 5 133) hC r ^ 3 = 1 := regUnit_pow (specP 5 133) hC (hfixo r hr)
-    rcases mem_zpowers_of_pow_three hr3 hr1 hmem with h | h | h
+    rcases mem_zpowers_three_cases hr3 hr1 hmem with h | h | h
     · exact regUnit_ne_one' (specP 5 133) hC h2 (hHO1 s hs 1) h
     · exact regUnit_ne_pow' (specP 5 133) hC h3 (hHO1 s hs 1) (hHO1 r hr 1)
         (h.trans (pow_one _).symm)

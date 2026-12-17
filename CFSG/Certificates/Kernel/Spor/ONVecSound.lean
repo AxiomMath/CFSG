@@ -6,6 +6,7 @@ public import Certificates.Data.Kernel.Spor.ONVecK
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.ONKSound
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -20,17 +21,9 @@ theorem rowsV_size (R : Nat → Nat) : (rowsV R).size = 154 := by
   unfold rowsV
   exact Array.size_ofFn
 
-theorem size_transpose' (d : Nat) (X : Array V) : (transpose d X).size = d := by
-  unfold transpose
-  exact Array.size_ofFn
-
 theorem size_rowsOf' (d : Nat) (s : String) : (rowsOf d s).size = d := by
   unfold rowsOf
   exact Array.size_ofFn
-
-theorem size_mul' (d : Nat) (X Y : Array V) : (mul d X Y).size = X.size := by
-  unfold mul
-  exact Array.size_map
 
 theorem arr_ext' {α : Type} [Inhabited α] {n : Nat} {X Y : Array α} (hX : X.size = n)
     (hY : Y.size = n) (h : ∀ i < n, X[i]! = Y[i]!) : X = Y := by
@@ -39,14 +32,6 @@ theorem arr_ext' {α : Type} [Inhabited α] {n : Nat} {X Y : Array α} (hX : X.s
   have hi : i < n := by rw [hX] at h1; exact h1
   have := h i hi
   rwa [getElem!_pos X i h1, getElem!_pos Y i h2] at this
-
-theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] {a : Array α} {f : α → β} {j : Nat}
-    (h : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos _ j (by rw [Array.size_map]; exact h), Array.getElem_map, getElem!_pos a j h]
-
-theorem getElem!_ofFn' {α : Type} [Inhabited α] {n : Nat} {f : Fin n → α} {j : Nat} (h : j < n) :
-    (Array.ofFn f)[j]! = f ⟨j, h⟩ := by
-  rw [getElem!_pos _ j (by rw [Array.size_ofFn]; exact h), Array.getElem_ofFn]
 
 theorem rowsV_get {R : Nat → Nat} {i : Nat} (hi : i < 154) : (rowsV R)[i]! = vOf (R i) := by
   unfold rowsV
@@ -89,7 +74,7 @@ theorem unitK_spec {L : List Nat} {X : Nat → Nat} (h : unitK L X = true) :
   rw [PackFld.strictB_eqP] at h1
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h1
   refine ⟨h2, ?_⟩
-  rw [Nat.eq_of_beq_eq_true h3, PackFld.shl_eq, Nat.one_mul]
+  rw [Nat.eq_of_beq_eq_true h3, PF.shl_eq, Nat.one_mul]
 
 theorem imgK_spec {L : List Nat} {C D : Nat → Nat} (h : imgK L C D = true) :
     ∀ i < 154, canon (D i) = true ∧ mv L (C i) = D i := by
@@ -170,7 +155,7 @@ theorem colsK_transpose {C : Nat → Nat} {cs : List Char} (h : colsK C cs = tru
   refine ⟨hc, arr_ext' (size_transpose' _ _) (rowsV_size _) fun j hj => ?_⟩
   rw [rowsV_get hj]
   have := colsK_sound h j hj
-  rw [getElem!_map' (by rw [size_transpose']; exact hj)] at this
+  rw [YGroups.DCE.BigOmega.getElem!_map_lt (by rw [size_transpose']; exact hj)] at this
   exact ofV_inj' (vB_of_rowC (rowC_transpose _ j)) (fun i hi => vB_canon (hc j hj) i (by omega))
     this
 
@@ -183,12 +168,6 @@ theorem canonM_rowsV {R : Nat → Nat} (hR : ∀ i < 154, canon (R i) = true) :
 theorem canonM_transpose (X : Array V) : canonM 154 (transpose 154 X) = true :=
   canonM_of (size_transpose' 154 X) fun i _ => rowC_transpose X i
 
-theorem canonM_rowsOf (s : String) : canonM 154 (rowsOf 154 s) = true := by
-  refine canonM_of (size_rowsOf' 154 s) fun i hi => ?_
-  unfold rowsOf
-  rw [getElem!_ofFn' hi]
-  exact rowC_ofFn _ _
-
 theorem transpose_transpose {X : Array V} (hX : canonM 154 X = true) :
     transpose 154 (transpose 154 X) = X :=
   eq_of_canonM (canonM_transpose _) hX (by rw [toMat_transpose, toMat_transpose,
@@ -196,28 +175,20 @@ theorem transpose_transpose {X : Array V} (hX : canonM 154 X = true) :
 
 theorem rowsOf_eq {C R : Nat → Nat} {cs : List Char} (h : colsK C cs = true)
     (hT : tposK C R = true) : rowsOf 154 (String.ofList cs) = rowsV R := by
-  rw [← transpose_transpose (canonM_rowsOf _), (colsK_transpose h).2, transpose_rowsV hT]
-
-theorem comb_congr' {d : Nat} {Y Y' : Array V} (h : ∀ j < d, Y[j]! = Y'[j]!) (r : V) :
-    comb d Y r = comb d Y' r := by
-  induction d with
-  | zero => simp only [comb, Nat.fold_zero]
-  | succ d ih =>
-    simp only [comb] at ih ⊢
-    rw [Nat.fold_succ, Nat.fold_succ, ih (fun j hj => h j (by omega)), h d (by omega)]
+  rw [← transpose_transpose (CertificateChecks.KernelONOut.rowsOf_canon _), (colsK_transpose h).2, transpose_rowsV hT]
 
 theorem comb_rowsV {C : Nat → Nat} {L : List Nat}
     (hL : L.length = 154 ∧ ∀ j < 154, L.getD j 0 = C j) (hC : ∀ j < 154, canon (C j) = true)
     (X : Nat) : comb 154 (rowsV C) (vOf X) = vOf (mv L X) := by
   rw [vOf_mv (by rw [hL.1]; intro j hj; rw [hL.2 j hj]; exact hC j hj), hL.1]
-  exact comb_congr' (fun j hj => by rw [map_vOf_get (by omega), hL.2 j hj, rowsV_get hj]) _
+  exact comb_congr (fun j hj => by rw [map_vOf_get (by omega), hL.2 j hj, rowsV_get hj]) _
 
 theorem mul_rowsV {X : Array V} {R : Nat → Nat} {C : Nat → Nat} {L : List Nat}
     (hL : L.length = 154 ∧ ∀ j < 154, L.getD j 0 = C j) (hC : ∀ j < 154, canon (C j) = true)
     (hX : X = rowsV R) {D : Nat → Nat} (hD : ∀ i < 154, mv L (R i) = D i) :
     mul 154 X (rowsV C) = rowsV D := by
   subst hX
-  refine arr_ext' (by rw [size_mul', rowsV_size]) (rowsV_size _) fun i hi => ?_
+  refine arr_ext' (by rw [CFSG.KS.ONOut.mul_size', rowsV_size]) (rowsV_size _) fun i hi => ?_
   rw [mul_getElem! (by rw [rowsV_size]; exact hi), rowsV_get hi, rowsV_get hi, comb_rowsV hL hC,
     hD i hi]
 

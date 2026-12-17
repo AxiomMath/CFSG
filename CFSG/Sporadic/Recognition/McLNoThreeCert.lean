@@ -1,11 +1,11 @@
 module
 
 public import Certificates.Certificate5186
-public import Certificates.Certificate5187
 public import CFSG.Sporadic.Recognition.McLASEnum
 public import CFSG.Sporadic.Recognition.McLNoThree
 public import CFSG.Sporadic.Recognition.McLNoThreeTransport
 public import CFSG.Sporadic.SmallOddCore.McL
+import Certificates.Kernel.McLAS.NoThreeF
 
 public section
 
@@ -30,7 +30,7 @@ theorem mclNoThreeNormalized_of_certs :
     norm_num
   · intro V hV hnV
     rw [← Subgroup.map_eq_bot_iff_of_injective V (f := mclP.subtype) Subtype.val_injective]
-    refine Certificates.certificate5187 _ (Subgroup.map_subtype_le V) (hV.map _) ?_
+    refine CertificateChecks.KernelMcLAS.NoThr.noThree_sylTwo _ (Subgroup.map_subtype_le V) (hV.map _) ?_
     intro a ha
     have haN := hnV ((Subgroup.mem_subgroupOf (h := (⟨a, F.le ha⟩ : ↥mclP))).2 ha)
     rw [mem_normalizer_iff]

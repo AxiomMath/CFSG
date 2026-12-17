@@ -20,10 +20,6 @@ theorem bz2_xor (a b : Bool) : bz2 (a ^^ b) = bz2 a + bz2 b := by
 theorem bz2_and (a b : Bool) : bz2 (a && b) = bz2 a * bz2 b := by
   cases a <;> cases b <;> decide
 
-theorem forceB_q (v : Nat) (k : Nat → Nat) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
 theorem testBit_low32 (x j : Nat) (hj : j < 32) :
     (Nat.land x (nat_lit 4294967295)).testBit j = x.testBit j := by
   change (x &&& (2 ^ 32 - 1)).testBit j = _
@@ -44,7 +40,7 @@ theorem vmLoop_bit : ∀ (k M v acc : Nat) {j : Nat}, j < 32 →
     have e : vmLoop (k + 1) M v acc = vmLoop k (M >>> 32) (v >>> 1)
         (Nat.xor acc (Nat.mul (Nat.land v 1) (Nat.land M 4294967295))) := by
       change forceB _ _ = _
-      rw [forceB_q]
+      rw [BenesW.forceB_eq]
       rfl
     rw [e, vmLoop_bit k _ _ _ hj, Finset.sum_range_succ']
     have h1 : (Nat.xor acc (Nat.mul (Nat.land v 1) (Nat.land M 4294967295))).testBit j =
@@ -78,7 +74,7 @@ theorem vmLoop_lt : ∀ (k M v acc : Nat), acc < 2 ^ 32 → vmLoop k M v acc < 2
     have e : vmLoop (k + 1) M v acc = vmLoop k (M >>> 32) (v >>> 1)
         (Nat.xor acc (Nat.mul (Nat.land v 1) (Nat.land M 4294967295))) := by
       change forceB _ _ = _
-      rw [forceB_q]
+      rw [BenesW.forceB_eq]
       rfl
     rw [e]
     apply vmLoop_lt
@@ -139,7 +135,7 @@ theorem mmLoop_bit (k0 B : Nat) : ∀ (k A s acc : Nat), acc < 2 ^ (32 * s) → 
         (by omega))), Bool.and_false]
     have e : mmLoop k0 B (k + 1) A (32 * s) acc = mmLoop k0 B k (A >>> 32) (32 * (s + 1)) acc' := by
       change forceB _ _ = _
-      rw [forceB_q]
+      rw [BenesW.forceB_eq]
       rfl
     rw [e, mmLoop_bit k0 B k _ (s + 1) acc' hlt i j hj]
     have hb : acc'.testBit (32 * i + j) = if i < s then acc.testBit (32 * i + j)
@@ -231,7 +227,7 @@ theorem eLoop_eq (fromK : Bool) (k : Nat) : ∀ (n R i st : Nat),
     have e : eLoop fromK k (n + 1) R i st =
         eLoop fromK k n (R >>> 32) (i + 1) (eBody fromK k i (fld32 R 0) st) := by
       change forceB _ _ = _
-      rw [forceB_q]
+      rw [BenesW.forceB_eq]
       rfl
     rw [e, eLoop_eq fromK k n]
     simp only [List.range_succ_eq_map, List.foldl_cons, List.foldl_map, Nat.add_zero]
@@ -265,7 +261,7 @@ theorem wfRec (M : Nat) : ∀ n, Nat.rec (motive := fun _ => Bool) true
     · exact wfRec M n h.1 i hi
     · subst hi
       have h2 := Nat.eq_of_beq_eq_true h.2
-      rw [CFSG.KC.BM.SL.nshr, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at h2
+      rw [CFSG.KC.Benes.nshr, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at h2
       rcases h2 with h2 | h2
       · exact absurd h2 (by norm_num)
       · exact h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf14Ae5Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWAe5Sylow
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem perm_ne_of_sq_eq_zOf {ι : Fin 4 ↪ Fin 5} {a : Wr 5} (ha : a * a = zOf
   have e : a.perm.symm s = s := by
     rw [Equiv.symm_apply_eq]
     exact hfix.symm
-  rw [e, ite_eq_left hs, zmod_two_add_self] at h1
+  rw [e, ite_eq_left hs, zmod2_add_self] at h1
   exact absurd h1 (by decide)
 
 theorem perm_eq_of_conj_comm {ι : Fin 4 ↪ Fin 5} {p : Fin 5} (hp : p ∉ Set.range ι)
@@ -83,7 +84,7 @@ theorem perm_eq_of_conj_comm {ι : Fin 4 ↪ Fin 5} {p : Fin 5} (hp : p ∉ Set.
         have e2 : d y = 0 := by
           simp only [hd, e]
           ring_nf
-          exact zmod_two_add_self _
+          exact zmod2_add_self _
         have e3 : (1 : Equiv.Perm (Fin 5)).symm y = y := rfl
         rw [e2, e3, (h₁ y hy).1, zero_add]
       · exact (h₁ y hy).2
@@ -242,12 +243,6 @@ theorem exists_embed_w0 {ι₀ : Fin 4 ↪ Fin 5} {p : Fin 5} (hp : ∀ y, y ∈
       revert r
       decide
 
-theorem memAt_le_aeSub {n : ℕ} (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
-    memAt α h b ≤ aeSub n := by
-  cases b
-  · exact memKStar_le_aeSub _
-  · exact memK_le_aeSub _
-
 theorem vec_of_conj_comm {X : Type*} [Group X] (ψ : X →* AEQ 5) {p : Fin 5} {b₁ b₂ : Bool} {k₁ k₂ : X}
     (hk₁ : ψ k₁ ∈ memBar (miss p) (card_miss p) b₁) (hk₂ : ψ k₂ ∈ memBar (miss p) (card_miss p) b₂)
     (hsq₁ : ψ (k₁ * k₁) = zBar (miss p) (card_miss p))
@@ -288,7 +283,7 @@ theorem vec_of_conj_comm {X : Type*} [Group X] (ψ : X →* AEQ 5) {p : Fin 5} {
   have hσ : a₁.perm * a₁.perm = 1 := by
     have := congrArg Wr.perm hsq₁'
     rwa [mul_perm, zOf_perm] at this
-  refine ⟨a₁, a₂, hs₁, hs₂, hψ₁.symm, hψ₂.symm, memAt_le_aeSub _ _ _ ha₁, memAt_le_aeSub _ _ _ ha₂, ?_, ?_⟩
+  refine ⟨a₁, a₂, hs₁, hs₂, hψ₁.symm, hψ₂.symm, AE.memAt_le_aeSub _ _ _ ha₁, AE.memAt_le_aeSub _ _ _ ha₂, ?_, ?_⟩
   · rw [mul_perm, ← hperm]
     exact hσ
   · rw [mul_perm, inv_perm, ← hperm]

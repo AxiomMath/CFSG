@@ -7,6 +7,11 @@ public import CFSG.Sporadic.Schreier.PairOuter
 public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.Mathieu.Simple
 public import CFSG.Sporadic.Schreier.ImagePairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.SporSch.Pair.J2Chain
+import Certificates.Kernel.SporSch.Pair.J2Fib
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 
@@ -23,14 +28,6 @@ theorem j2Gen_mem_P (k : ℕ) (hk : k < 2) : j2Gen k ∈ j2P := by
 
 theorem j2Gen_mem (k : ℕ) (hk : k < 2) : j2Gen k ∈ j2Chain.originalSubgroup :=
   j2P_eq_original ▸ j2Gen_mem_P k hk
-
-theorem j2_baseFaithful :
-    BaseFaithful j2Chain.originalSubgroup PairJ2.bs := by
-  have h := baseFaithful_of_valid j2Chain_valid.1
-  rwa [j2Chain_base] at h
-
-theorem j2_bs_lt : ∀ b ∈ PairJ2.bs, b < 315 := by
-  decide
 
 theorem j2_bs_eq : PairJ2.bs = j2Chain.base.toList.map Fin.val := j2Chain_base.symm
 
@@ -85,14 +82,14 @@ theorem j2_reps
 theorem j2_word_orders :
     orderOf (j2Gen 0) = 2 ∧ orderOf (j2Gen 1) = 3 ∧ orderOf (j2Gen 0 * j2Gen 1) = 7 ∧
       orderOf (j2Gen 0 * j2Gen 1 * (j2Gen 0)⁻¹ * (j2Gen 1)⁻¹) = 12 := by
-  obtain ⟨h1, h2, h3, h4⟩ := PairJ2.word_orders
+  obtain ⟨h1, h2, h3, h4⟩ := CertificateChecks.KernelSporSch.PJ2.ords
   have ha := j2Gen_mem 0 (by norm_num)
   have hb := j2Gen_mem 1 (by norm_num)
-  have o1 := (ordB_iff j2_baseFaithful j2_bs_lt repW_j2wA ha (by norm_num)).1 h1
-  have o2 := (ordB_iff j2_baseFaithful j2_bs_lt repW_j2wB hb (by norm_num)).1 h2
-  have o3 := (ordB_iff j2_baseFaithful j2_bs_lt (repW_patW repW_j2wA repW_j2wB [false, true])
+  have o1 := (ordB_iff CertificateChecks.KernelSporSch.PJ2Fib.faithful CertificateChecks.KernelSporSch.PJ2Fib.bs_lt repW_j2wA ha (by norm_num)).1 h1
+  have o2 := (ordB_iff CertificateChecks.KernelSporSch.PJ2Fib.faithful CertificateChecks.KernelSporSch.PJ2Fib.bs_lt repW_j2wB hb (by norm_num)).1 h2
+  have o3 := (ordB_iff CertificateChecks.KernelSporSch.PJ2Fib.faithful CertificateChecks.KernelSporSch.PJ2Fib.bs_lt (repW_patW repW_j2wA repW_j2wB [false, true])
     (patProd_mem _ ha hb _) (by norm_num)).1 h3
-  have o4 := (ordB_iff j2_baseFaithful j2_bs_lt (repW_patW repW_j2wA repW_j2wB PairJ2.commPat)
+  have o4 := (ordB_iff CertificateChecks.KernelSporSch.PJ2Fib.faithful CertificateChecks.KernelSporSch.PJ2Fib.bs_lt (repW_patW repW_j2wA repW_j2wB PairJ2.commPat)
     (patProd_mem _ ha hb _) (by norm_num)).1 h4
   have hrel : PatRel [([false, true], 7), ([false, true, false] ++ List.replicate (3 - 1) true,
       12)] (j2Gen 0) (j2Gen 1) := by
@@ -109,14 +106,14 @@ theorem j2_card_order
     Nat.card {x : j2Chain.originalSubgroup // orderOf x = m} =
       countW (fun w => ordB PairJ2.bs w m) PairJ2.blocks [] := by
   rw [card_orderOf_coe]
-  exact card_eq_countW j2ChainArrays (by norm_num) PairJ2.chain_check.1 j2_groups
-    (Pr := fun g => orderOf g = m) fun w g hw hg => ordB_iff j2_baseFaithful j2_bs_lt hw hg hm
+  exact card_eq_countW CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1 j2_groups
+    (Pr := fun g => orderOf g = m) fun w g hw hg => ordB_iff CertificateChecks.KernelSporSch.PJ2Fib.faithful CertificateChecks.KernelSporSch.PJ2Fib.bs_lt hw hg hm
 
 theorem j2_card_pairs :
     Nat.card {p : j2Chain.originalSubgroup × j2Chain.originalSubgroup // orderOf p.1 = 2 ∧
       orderOf p.2 = 3 ∧ PatRel PairJ2.conds p.1 p.2} = 1209600 := by
   obtain ⟨h1', h2, h3, h4⟩ := PairJ2.classes
-  rw [card_pairs_eq_classTotalNF j2ChainArrays (by norm_num) PairJ2.chain_check.1 j2_bs_eq
+  rw [card_pairs_eq_classTotalNF CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1 j2_bs_eq
     j2_groups (by norm_num) (by norm_num) (by decide) j2_gens PairJ2.cl j2_reps h1' h2 h3
     (h4.trans PairJ2.counts.1.symm)]
   exact PairJ2.total
@@ -159,7 +156,7 @@ theorem AT_J2_Schreier :
   have : IsSimpleGroup j2P := j2PermEquiv.symm.isSimpleGroup
   have : Finite Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.fam_j2_simplicity.1
   have hgen : Subgroup.closure ({j2a, j2b} : Set j2P) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   have ha' : orderOf j2a = 2 := by rw [← Subgroup.orderOf_coe]; exact ha
   have hb' : orderOf j2b = 3 := by rw [← Subgroup.orderOf_coe]; exact hb
   have hab' : orderOf (j2a * j2b) = 7 := by rw [← Subgroup.orderOf_coe]; exact hab

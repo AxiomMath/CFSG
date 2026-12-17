@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveActual
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveAbelianLift
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveFieldActor
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveModelBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -15,33 +17,6 @@ open Subgroup CFSG CFSG.RankThree.LocalRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.ComponentClassification.OutcomeLocal
 
 namespace KCEvenUnitaryFive
-
-theorem card_sup_dvd_of_le_normalizer {G : Type*} [Group G] [Finite G] (N I : Subgroup G)
-    (hI : I ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(N ⊔ I) ∣ Nat.card ↥N * Nat.card ↥I := by
-  set M := N ⊔ I with hM
-  have hNM : N ≤ M := le_sup_left
-  have hIM : I ≤ M := le_sup_right
-  have hMn : M ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hI
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMn
-  have htop : N.subgroupOf M ⊔ I.subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNM hIM, hM, Subgroup.subgroupOf_self]
-  have h1 : (N.subgroupOf M).index = (N.subgroupOf M).relIndex (I.subgroupOf M) := by
-    have := Subgroup.relIndex_sup_right (H := I.subgroupOf M) (K := N.subgroupOf M)
-    rw [sup_comm, htop, Subgroup.relIndex_top_right] at this
-    exact this
-  have h2 : (N.subgroupOf M).relIndex (I.subgroupOf M) ∣ Nat.card ↥(I.subgroupOf M) :=
-    Subgroup.index_dvd_card _
-  have h3 : Nat.card ↥(N.subgroupOf M) * (N.subgroupOf M).index = Nat.card ↥M :=
-    Subgroup.card_mul_index _
-  have hcN : Nat.card ↥(N.subgroupOf M) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv
-  have hcI : Nat.card ↥(I.subgroupOf M) = Nat.card ↥I :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIM).toEquiv
-  rw [← h3, hcN, h1]
-  rw [hcI] at h2
-  exact Nat.mul_dvd_mul_left _ h2
 
 end KCEvenUnitaryFive
 
@@ -114,7 +89,7 @@ theorem planeLocalCoreOdd_primeFormP_five {f : ℕ} {K : Type} [Field K]
         have := (Odd.of_dvd_nat hodd hd)
         rw [Nat.odd_iff] at this
         omega
-      have hd := card_sup_dvd_of_le_normalizer ⁅S, A⁆ (autThetaT 5 B A) (hIS.trans hSnorm)
+      have hd := GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct.card_dvd_product ⁅S, A⁆ (autThetaT 5 B A) (hIS.trans hSnorm)
       rw [hW]
       intro h2
       have h3 := h2.trans hd

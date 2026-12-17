@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeELocal
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -166,7 +167,7 @@ theorem not_locImg_eq_map_fund {tY : StatedLieTag} {nY : ℕ} (hY : YData p f tY
       (centralizingLayer_le_centralizer Ω {z} w'.2)
   have hrc : r ∈ Subgroup.center (modelUniv tY nY p f Fact.out).K := by
     have := hY.perfK
-    refine mem_center_of_comm_mem_center fun s => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hr]
     rw [commutatorElement_def, ← hcentral (ψ s), mul_inv_cancel_right, mul_inv_cancel]
   have hr1 : r = 1 := hY.central R hR r hrR hrc

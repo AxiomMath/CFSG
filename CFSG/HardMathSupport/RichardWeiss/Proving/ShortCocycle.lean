@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.Proving.ShortQuotient
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderGlue
 public import CFSG.HardMathSupport.RichardWeiss.Proving.HeartCohomology
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,23 +14,6 @@ open CFSG.RankThree.PartTwo CFSG.QuasithinUnique CFSG.HardMathSupport.Cooperstei
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {N : ℕ}
-
-theorem conj_mem_commutator_VL {V L : Subgroup G} {m : G} (hmV : ∀ v ∈ V, m * v * m⁻¹ ∈ V)
-    (hmL : ∀ l ∈ L, m * l * m⁻¹ ∈ L) {x : G} (hx : x ∈ ⁅V, L⁆) : m * x * m⁻¹ ∈ ⁅V, L⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  refine Subgroup.closure_induction (p := fun x _ => m * x * m⁻¹ ∈
-    Subgroup.closure {g | ∃ g₁ ∈ V, ∃ g₂ ∈ L, ⁅g₁, g₂⁆ = g}) ?_ ?_ ?_ ?_ hx
-  · rintro _ ⟨v, hv, l, hl, rfl⟩
-    apply Subgroup.subset_closure
-    refine ⟨m * v * m⁻¹, hmV v hv, m * l * m⁻¹, hmL l hl, ?_⟩
-    simp only [commutatorElement_def]; group
-  · simp
-  · intro x y _ _ hx hy
-    have : m * (x * y) * m⁻¹ = (m * x * m⁻¹) * (m * y * m⁻¹) := by group
-    rw [this]; exact Subgroup.mul_mem _ hx hy
-  · intro x _ hx
-    have : m * x⁻¹ * m⁻¹ = (m * x * m⁻¹)⁻¹ := by group
-    rw [this]; exact Subgroup.inv_mem _ hx
 
 @[expose] noncomputable def piA {U : Subgroup G} (π : ↥U →* Multiplicative (altHeart N)) (g : G) :
     altHeart N :=

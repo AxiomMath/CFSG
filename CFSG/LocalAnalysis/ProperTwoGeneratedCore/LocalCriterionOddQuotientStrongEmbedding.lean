@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddQuotientLifting
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingInheritance
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -74,16 +75,6 @@ theorem strong_embedding_proper_overgroup {Y M : Subgroup G}
     apply hg
     convert hgM using 1
     group
-
-omit [Finite G] [Finite Q] in
-theorem odd_quotient_rightConjugate_map (f : G →* Q) (Y : Subgroup G) (g : G) :
-    (rightConjugate Y g).map f = rightConjugate (Y.map f) (f g) := by
-  rw [rightConjugate, Subgroup.conjBy, rightConjugate, Subgroup.conjBy,
-    Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  change f (g⁻¹ * x * (g⁻¹)⁻¹) = (f g)⁻¹ * f x * ((f g)⁻¹)⁻¹
-  simp only [map_mul, map_inv]
 
 theorem strong_embedding_image_of_contained_odd_kernel (f : G →* Q)
     (hf : Function.Surjective f) (hodd : Odd (Nat.card f.ker))

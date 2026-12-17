@@ -5,6 +5,7 @@ public import CFSG.Goldschmidt.Steps.G312Lin
 import CFSG.Goldschmidt.Steps.Balance
 import CFSG.Goldschmidt.Steps.Sec8Tools
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Goldschmidt.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_two_pow_mem
   have hOK : goldschmidtOddCore K ≤ ΨK.ker := by
     intro o ho
     rw [MonoidHom.mem_ker]
-    exact hΨO _ (Balance.oddCoreOf_le_of_normal hKH hKn ⟨o, ho, rfl⟩)
+    exact hΨO _ (Ppp.oddCoreOf_mono hKH hKn ⟨o, ho, rfl⟩)
   set Ψbar := QuotientGroup.lift (goldschmidtOddCore K) ΨK hOK with hΨbar
   have hcomp : ∀ L : Subgroup (K ⧸ goldschmidtOddCore K), IsComponentOf L ⊤ →
       L ≤ Ψbar.ker := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.GMS.LocalSylow
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Closure
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,11 +15,10 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.SeitzReduction.RankOne.GMS43 (exists_pow_central_of_ne card_le_four_of_centralizer_le
   card_le_two_of_inf_eq_bot lt_card_commutator_of_mul_lt
   exists_sylow_stronglyClosed_of_commutator_bound)
-open CFSG.SeitzReduction.RankOne.GMS28 (exists_mem_normalizer_of_not_isSylowOf)
 
 theorem relIndex_le_two_of_forall_mul_mem {H : Type*} [Group H] [Finite H] {K X : Subgroup H}
     (hmul : ∀ a ∈ X, ∀ b ∈ X, a ∉ K → b ∉ K → a * b ∈ K) : K.relIndex X ≤ 2 := by
-  have hc := card_le_two_mul_of_mul_mem hmul
+  have hc := card_le_two_mul_inf hmul
   have h1 := relIndex_mul_card K X
   rw [inf_comm] at hc
   have hpos : 0 < Nat.card (K ⊓ X : Subgroup H) := Nat.card_pos
@@ -71,7 +72,7 @@ theorem exists_mul_eq {w : H} (hw : w ∈ V ⊔ T) : ∃ v ∈ V, ∃ p ∈ T, w
 theorem exists_mul_eq_of_not_mem {w : H} (hw : w ∈ V ⊔ T) (hwV : w ∉ V ⊔ zpowers t) :
     ∃ v ∈ V, ∃ p ∈ T, w = v * p ∧ p ∉ U ⊔ zpowers t := by
   obtain ⟨v, hv, p, hp, rfl⟩ := h.exists_mul_eq hw
-  exact ⟨v, hv, p, hp, rfl, fun hpB => hwV (mul_mem (mem_sup_left hv) (h.B_le_Vt hpB))⟩
+  exact ⟨v, hv, p, hp, rfl, fun hpB => hwV (mul_mem (Subgroup.mem_sup_left hv) (h.B_le_Vt hpB))⟩
 
 theorem mul_self_mem_of_mul_mul_eq_one {v p : H} (hv : v ∈ V) (hp : p ∈ T)
     (h1 : v * p * (v * p) = 1) : p * p ∈ U := by
@@ -114,14 +115,14 @@ theorem mem_sup_of_mul_conj_mem {S : Subgroup H} (hSp : IsPGroup 2 S) (hES : V �
       _ = e₁ * t * e₁⁻¹ * (t * t) := by group
       _ = e₁ * t * e₁⁻¹ := by rw [htt, mul_one]
   have hc : e₁⁻¹ * w ∈ S ⊓ centralizer ({t} : Set H) := by
-    refine mem_inf.mpr ⟨mul_mem (inv_mem (hES (mem_sup_left he₁))) hw, ?_⟩
+    refine mem_inf.mpr ⟨mul_mem (inv_mem (hES (Subgroup.mem_sup_left he₁))) hw, ?_⟩
     rw [mem_centralizer_singleton_iff]
     calc e₁⁻¹ * w * t = e₁⁻¹ * (w * t * w⁻¹) * w := by group
       _ = e₁⁻¹ * (e₁ * t * e₁⁻¹) * w := by rw [hconj]
       _ = t * (e₁⁻¹ * w) := by group
   have hT := h.inf_centralizer_le hSp (le_sup_right.trans hES) hc
   rw [show w = e₁ * (e₁⁻¹ * w) by group]
-  exact mul_mem (mem_sup_left he₁) (mem_sup_right hT)
+  exact mul_mem (Subgroup.mem_sup_left he₁) (Subgroup.mem_sup_right hT)
 
 theorem rightConjugate_mul_self {U' : Subgroup H} (hU' : U' ≤ V) (g : H) :
     ∀ x ∈ rightConjugate U' g, x * x = 1 := by
@@ -199,7 +200,7 @@ theorem card_inf_centralizer_sq_le_of_not_mem {S : Subgroup H} (hSp : IsPGroup 2
     rfl
   have heq1 : ∀ a : S, (a : S ⧸ N) = 1 ↔ (a : H) ∈ V := fun a => by
     rw [QuotientGroup.eq_one_iff, hN, mem_subgroupOf]
-  have htS : t ∈ S := hES (mem_sup_right h.mem_T)
+  have htS : t ∈ S := hES (Subgroup.mem_sup_right h.mem_T)
   set T' : S := ⟨t, htS⟩ with hT'
   set W' : S := ⟨w, hw⟩ with hW'
   set j : S ⧸ N := (T' : S ⧸ N) with hj
@@ -280,7 +281,7 @@ theorem card_inf_centralizer_sq_le_of_not_mem {S : Subgroup H} (hSp : IsPGroup 2
 theorem exists_isSylowOf_le_normalizer :
     ∃ S : Subgroup H, IsSylowOf 2 S (normalizer (V : Set H)) ∧ V ⊔ T ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact exists_isSylowOf_le h.sup_le_normalizer h.isPGroup_sup
+  exact RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge h.sup_le_normalizer h.isPGroup_sup
 
 theorem relIndex_sup_eq : V.relIndex (V ⊔ T) = U.relIndex T := by
   have : (V.subgroupOf T).Normal := normal_subgroupOf_of_le_normalizer h.le_normalizer
@@ -304,7 +305,7 @@ theorem relIndex_U_B : U.relIndex (U ⊔ zpowers t) = 2 := by
     exact mul_mem hu hu'
   · have h1 : U.relIndex (U ⊔ zpowers t) ≠ 1 := by
       rw [Ne, relIndex_eq_one]
-      exact fun hle => hs.t_not_mem_U (hle (mem_sup_right (mem_zpowers t)))
+      exact fun hle => hs.t_not_mem_U (hle (Subgroup.mem_sup_right (mem_zpowers t)))
     have h2 := relIndex_mul_card U (U ⊔ zpowers t)
     have h3 : 0 < Nat.card (U ⊔ zpowers t : Subgroup H) := Nat.card_pos
     have h4 : U.relIndex (U ⊔ zpowers t) ≠ 0 := by
@@ -411,9 +412,9 @@ theorem relIndex_le_of_relIndex_eq_two (hx : ∃ x ∈ V ⊔ T, x * x = 1 ∧ x 
     rw [← map_mul, heq1]
     exact hY _ (mem_subgroupOf.mp ha)
   set Vb := ((V ⊔ T).subgroupOf S).map π with hVb
-  have htS : t ∈ S := hES (mem_sup_right h.mem_T)
+  have htS : t ∈ S := hES (Subgroup.mem_sup_right h.mem_T)
   set j := π ⟨t, htS⟩ with hj
-  have hjV : j ∈ Vb := ⟨⟨t, htS⟩, mem_subgroupOf.mpr (mem_sup_right h.mem_T), rfl⟩
+  have hjV : j ∈ Vb := ⟨⟨t, htS⟩, mem_subgroupOf.mpr (Subgroup.mem_sup_right h.mem_T), rfl⟩
   have hV2 : ∀ v ∈ Vb, v * v = 1 :=
     hsq _ fun w hw => h.mul_self_mem_of_relIndex_eq_two hTB hx hw
   have hV4 : Nat.card Vb = 4 := by
@@ -444,7 +445,7 @@ theorem relIndex_le_of_relIndex_eq_two (hx : ∃ x ∈ V ⊔ T, x * x = 1 ∧ x 
     have h1 := (heq b a).mp hab
     have haS₀ : (a : H) ∈ V ⊔ T := by
       rw [show (a : H) = b * ((b : H)⁻¹ * a) by group]
-      exact mul_mem (mem_subgroupOf.mp hb) (mem_sup_left h1)
+      exact mul_mem (mem_subgroupOf.mp hb) (Subgroup.mem_sup_left h1)
     exact hXE (mem_inf.mpr ⟨mem_subgroupOf.mp ha, haS₀⟩)
 
 end Basic
@@ -469,24 +470,24 @@ theorem exists_sylow_of_no_involution (hinv : ∀ y ∈ V ⊔ T, y * y = 1 → y
         _ = 1 := by rw [hxx]; group)
   have hNS : normalizer ((V ⊔ T : Subgroup H) : Set H) ≤
       normalizer ((V ⊔ zpowers t : Subgroup H) : Set H) := by
-    refine le_normalizer_of_conj_mem fun m hm k hk => ?_
+    refine le_normalizer_of_forall_conj fun m hm k hk => ?_
     rcases mem_or_exists_mul_of_mem_sup_zpowers hs.t_mul_t hs.t_mem_normalizer_V hk with
       hkV | ⟨v, hv, rfl⟩
-    · exact hinvol m hm k (mem_sup_left hkV) (hs.V_mul_self k hkV)
+    · exact hinvol m hm k (Subgroup.mem_sup_left hkV) (hs.V_mul_self k hkV)
     · rw [show m * (v * t) * m⁻¹ = (m * v * m⁻¹) * (m * t * m⁻¹) by group]
-      exact mul_mem (hinvol m hm v (mem_sup_left hv) (hs.V_mul_self v hv))
-        (hinvol m hm t (mem_sup_right h.mem_T) hs.t_mul_t)
+      exact mul_mem (hinvol m hm v (Subgroup.mem_sup_left hv) (hs.V_mul_self v hv))
+        (hinvol m hm t (Subgroup.mem_sup_right h.mem_T) hs.t_mul_t)
   have hP : IsPGroup 2 (V ⊔ T : Subgroup H) := hsyl.isPGroup
   have hSyl : IsSylowOf 2 (V ⊔ T) ⊤ := by
     by_contra htop
-    obtain ⟨P, hPS, z, hzP, hzN, hzS⟩ := exists_mem_normalizer_of_not_isSylowOf hP htop
+    obtain ⟨P, hPS, z, hzP, hzN, hzS⟩ := ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf hP htop
     have hzB := hs.normalizer_Vt_le_normalizer_B (hNS hzN)
     have hle : V ⊔ T ⊔ zpowers z ≤ normalizer ((U ⊔ zpowers t : Subgroup H) : Set H) :=
       sup_le hsyl.le (zpowers_le.mpr hzB)
     have hp' : IsPGroup 2 (V ⊔ T ⊔ zpowers z : Subgroup H) :=
       P.isPGroup.to_le (sup_le hPS (zpowers_le.mpr hzP))
     have heq := hsyl.eq_of_le le_sup_left hle hp'
-    exact hzS (heq ▸ mem_sup_right (mem_zpowers z))
+    exact hzS (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
   obtain ⟨-, hp, hidx⟩ := isSylowOf_iff.mp hSyl
   rw [relIndex_top_right] at hidx
   refine ⟨hp.toSylow hidx, IsPGroup.toSylow_coe hp hidx, fun v hv g hg => ?_⟩
@@ -516,7 +517,7 @@ theorem exists_sylow_of_relIndex_eq_two (hn : 3 ≤ n)
     have hX2 := h.rightConjugate_mul_self hU' g
     obtain ⟨h4, h2'⟩ := h.relIndex_le_of_relIndex_eq_two hx hTB hsyl.isPGroup hsyl.le hES hUS hX2
     by_cases hX0 : rightConjugate U' g ⊓ (V ⊔ T) ≤ V
-    · obtain ⟨w, hwX, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hUE
+    · obtain ⟨w, hwX, hwE⟩ := not_le_iff_exists_mem_notMem.mp hUE
       have hw0 : w ∉ V ⊔ T := fun hw0 => hwE (hX0 (mem_inf.mpr ⟨hwX, hw0⟩))
       have hC := h.card_inf_centralizer_sq_le_of_not_mem hsyl.isPGroup hsyl.le hES (hUS hwX) hw0
       refine ⟨w, hwX, lt_card_commutator_of_mul_lt hs.V_comm (hsyl.le (hUS hwX)) ?_⟩
@@ -538,7 +539,7 @@ theorem exists_sylow_of_relIndex_eq_two (hn : 3 ≤ n)
       have hq3 : 0 < q ^ 3 := by positivity
       have := Nat.le_of_mul_le_mul_left h5 hq3
       omega
-    · obtain ⟨w, hw, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hX0
+    · obtain ⟨w, hw, hwE⟩ := not_le_iff_exists_mem_notMem.mp hX0
       obtain ⟨hwX, hw0⟩ := mem_inf.mp hw
       have hC := hs.card_inf_centralizer_le h.sylow h.U_le h.le_normalizer hw0 hwE
       refine ⟨w, hwX, lt_card_commutator_of_mul_lt hs.V_comm (hsyl.le (hUS hwX)) ?_⟩

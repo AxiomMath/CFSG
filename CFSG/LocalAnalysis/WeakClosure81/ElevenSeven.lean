@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.ElevenSevenAlt
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwo
 public import CFSG.CGT.PushingUpLit.EightOneBlocksBasic
 public import CFSG.RankThree.PartTwo.Late.Uniqueness
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.Open CFSG.LocalAnalysis.UniquenessCas
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conjSubgroup_iSup {ι : Sort*} (A : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, A i) g = ⨆ i, conjSubgroup (A i) g :=
-  Subgroup.map_iSup _ _
 
 omit [Finite G] in
 theorem conjSubgroup_oTwoIn (X : Subgroup G) (g : G) :
@@ -179,7 +175,7 @@ theorem normalizes_of_hyperplaneRigid_of_family {A R : Subgroup G} {Ω : Set (Su
     rw [h, Subgroup.relIndex_self] at hBrel
     omega
   obtain ⟨a₀, ha₀A, ha₀B⟩ :=
-    (IsConcreteLE.lt_iff_le_and_exists.mp (lt_of_le_of_ne hBA hBneA)).2
+    (lt_iff_le_and_exists_mem_notMem.mp (lt_of_le_of_ne hBA hBneA)).2
   have : Fintype ↥B := Fintype.ofFinite _
   set T : Subgroup G := ⨆ b : ↥B, Y (conjSubgroup X (b : G)) with hT
   have hTΩ : ∀ b : ↥B, conjSubgroup X (b : G) ∈ Ω :=
@@ -291,7 +287,7 @@ theorem le_normalizer_of_hyperplaneRigid {H L A : Subgroup G} (hH : IsCharacteri
     A ≤ Subgroup.normalizer (L : Set G) := by
   refine normalizes_of_hyperplaneRigid_of_family (A := A) (R := oTwoIn H)
     (Ω := {X | IsBlockOfInX H X ∧ ∃ n : ℕ, 1 ≤ n ∧ IsNaturalAltModule ↥X n}) (Y := blockU)
-    hA hrigid (isPGroup_oTwoIn H) ?_ ?_ ?_ ?_ ?_ ?_ ?_ L ⟨hL, hnat⟩
+    hA hrigid (SixThree.isPGroup_oTwoIn H) ?_ ?_ ?_ ?_ ?_ ?_ ?_ L ⟨hL, hnat⟩
   · rintro X ⟨hX, n, hn, hnat⟩ a ha
     exact ⟨isBlockOfInX_conjugate hX (hAH ha), n, hn,
       IsNaturalAltModule.of_mulEquiv ((MulAut.conj a⁻¹).subgroupMap X) hnat⟩

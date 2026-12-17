@@ -11,6 +11,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Twelve
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Adapters.TauCetiExceptional.TwistedBlock
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -26,7 +27,7 @@ theorem orderOf_neg_natCast_zmod {p q e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
     (he : orderOf (q : ZMod p) = e) : orderOf (((-(q : ℤ) : ℤ)) : ZMod p) = ennola e := by
   have : Fact p.Prime := ⟨hp⟩
   have he0 : e ≠ 0 := he ▸ orderOf_natCast_ne_zero hp hpq
-  have h1 : (-1 : ZMod p) ≠ 1 := neg_one_ne_one_zmod hp hp2
+  have h1 : (-1 : ZMod p) ≠ 1 := linAlg_neg_one_ne hp hp2
   push_cast
   unfold ennola
   split_ifs with h h'
@@ -123,3 +124,29 @@ theorem not_rankLE2_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K
 end Adjoint
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open CFSG.LieType.SeitzGeneration
+
+public theorem degCountTw_eq_two' {e : ℕ} (h : degCountTw e = 2) : e = 3 ∨ e = 4 := by
+  have h60 := le_sixty_of_degCountTw_pos (e := e) (by omega)
+  have key : ∀ e ≤ 60, degCountTw e = 2 → e = 3 ∨ e = 4 := by decide
+  exact key e h60 h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.T263
+open CFSG.LieType.SeitzGeneration
+
+public theorem degCountTw_mem {e : ℕ} (h : 2 ≤ degCountTw e) :
+    e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by
+  have h60 : e ≤ 60 := le_sixty_of_degCountTw_pos (by omega)
+  have key : ∀ e : Fin 61, 2 ≤ degCountTw (e : ℕ) →
+      ((e : ℕ) = 1 ∨ (e : ℕ) = 2 ∨ (e : ℕ) = 3 ∨ (e : ℕ) = 4 ∨ (e : ℕ) = 6) := by decide
+  exact key ⟨e, by omega⟩ h
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX

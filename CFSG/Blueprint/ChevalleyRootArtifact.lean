@@ -402,3 +402,25 @@ theorem e8_root_certificate :
   artifact_root_certificate .E8
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem d4_height_four_check : ∀ l ∈ TwistTag.D4.tag.artifactRoots, 4 ≤ l.sum →
+    l = [1, 1, 1, 1] ∨ l = [1, 1, 2, 1] := by
+  decide
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+namespace CFSG.RankThree.PartTwo.Census.Carrier.D4Even
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot {v : Fin TwistTag.D4.tag.rank → ℤ}
+    (h : List.ofFn v ∉ TwistTag.D4.tag.artifactRoots) : ¬ IsRoot TwistTag.D4.tag v :=
+  fun hv => h (isRoot_iff_mem_artifactRoots.1 hv)
+
+end CFSG.RankThree.PartTwo.Census.Carrier.D4Even

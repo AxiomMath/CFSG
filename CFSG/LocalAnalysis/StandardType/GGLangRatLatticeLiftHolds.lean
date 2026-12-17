@@ -19,18 +19,13 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.LieType.Steinberg.Adjoint
 open scoped TensorProduct
 
-private theorem langRatLL_rootChar_mul {τ : Tag} {L : Type} [Field L]
-    (a b : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 private noncomputable def langRatLL_val
     {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) (L : Type) [Field L] (v : Fin τ.rank → ℤ) :
     TSc Ψ L →+ Additive Lˣ :=
   (AddMonoidHom.mk' (fun t : Additive (Fin τ.rank → Lˣ) =>
       Additive.ofMul (rootChar (Additive.toMul t) v)) (fun s t => by
         show Additive.ofMul (rootChar (Additive.toMul s * Additive.toMul t) v) = _
-        rw [langRatLL_rootChar_mul]
+        rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul]
         rfl)).comp (langRatPiT Ψ L).toAddMonoidHom
 
 private theorem langRatLL_val_apply
@@ -61,7 +56,7 @@ theorem langRatSigmaT_rootChar
     rw [h1, h2, rootChar_Hchar, rootChar_Hchar, iform_smul, ← zpow_natCast, ← zpow_natCast,
       ← zpow_mul, ← zpow_mul, mul_comm]
   | add x y hx hy =>
-    simp only [map_add, toMul_add, langRatLL_rootChar_mul, hx, hy, mul_pow]
+    simp only [map_add, toMul_add, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hx, hy, mul_pow]
 
 theorem langRatLatticeLift_holds :
     LangRatLatticeLift := by

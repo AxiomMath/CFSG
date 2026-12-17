@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.Bridge
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilp
 import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.RGroupExclusionGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -63,7 +65,7 @@ theorem conj_eq_inv_of_card_three {Q : Subgroup G} {b : G} (hQ3 : Nat.card ↥Q 
 private theorem le_normalizer_commutator_zpowers_of_commute {K A : Subgroup G} {b : G}
     (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hAb : ∀ a ∈ A, a * b = b * a) :
     A ≤ Subgroup.normalizer ((⁅K, Subgroup.zpowers b⁆ : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun a ha n hn => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha n hn => ?_
   have hle : ⁅K, Subgroup.zpowers b⁆ ≤
       (⁅K, Subgroup.zpowers b⁆ : Subgroup G).comap (MulAut.conj a).toMonoidHom := by
     rw [Subgroup.commutator_le]

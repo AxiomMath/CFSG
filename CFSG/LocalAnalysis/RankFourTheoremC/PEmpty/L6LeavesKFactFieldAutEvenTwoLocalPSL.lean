@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEv
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenProj
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenZsig
 public import CFSG.GH74.Generic.S1.KL5Ord
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,17 +15,6 @@ namespace KFAE
 open CFSG.Open (StatedLieTag StatedLieAdmissible StatedClassicalModel StatedProj StatedSL)
 open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
-
-theorem prime_dvd_pow_sub_one {p a : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) :
-    p ∣ a ^ (p - 1) - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : (a : ZMod p) ≠ 0 := fun h => ha ((ZMod.natCast_eq_zero_iff a p).1 h)
-  have h2 := ZMod.pow_card_sub_one_eq_one h1
-  have ha0 : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; exact ha (dvd_zero p))
-  have h3 : ((a ^ (p - 1) - 1 : ℕ) : ZMod p) = 0 := by
-    rw [Nat.cast_sub (Nat.one_le_pow _ _ ha0), Nat.cast_pow, h2]
-    simp
-  exact (ZMod.natCast_eq_zero_iff _ p).1 h3
 
 theorem twoLocalWhen_PSL : TwoLocalWhen .PSL (fun n f₀ => ¬ IsExcRow .PSL n f₀) := by
   intro K _ _ hs hab n f f₀ p hP hadm hmodel ht hp hp5 hpK hdiv hf
@@ -49,7 +39,7 @@ theorem twoLocalWhen_PSL : TwoLocalWhen .PSL (fun n f₀ => ¬ IsExcRow .PSL n f
     have hpn' : p ≤ n := Nat.le_of_dvd (by omega) hpn
     have hp2f : ¬ p ∣ 2 ^ f := fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1
       (hp.dvd_of_dvd_pow h))
-    have hferm := prime_dvd_pow_sub_one hp hp2f
+    have hferm := dvd_pow_pred_sub_one hp hp2f
     have hmem : p - 1 ∈ Finset.Icc 2 n := Finset.mem_Icc.2 ⟨by omega, by omega⟩
     have hprod : p ∣ ∏ j ∈ Finset.Icc 2 n, ((2 ^ f) ^ j - 1) :=
       hferm.trans (Finset.dvd_prod_of_mem (fun j => (2 ^ f) ^ j - 1) hmem)

@@ -171,12 +171,6 @@ theorem minorMap_minorMap_lowU [CharP K 2] (a b c d : K) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [lowU] <;> (ring_nf; simp [h2, h4])
 
-theorem minorMap_minorJ [CharP K 2] : minorMap (minorJ K) = minorJ K := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two, minorIdx_three, minorJ_apply,
-      CharTwo.neg_eq]
-
 theorem minorMap_dmat (s t : K) :
     minorMap (dmat s t) = dmat (s * t) (s * t⁻¹) := by
   ext i j
@@ -205,10 +199,6 @@ theorem Jsp_mul_self : (Jsp : antiSp K) * Jsp = 1 :=
   Subtype.ext (Units.ext minorJ_mul_self)
 
 theorem Jsp_inv : (Jsp : antiSp K)⁻¹ = Jsp := inv_eq_of_mul_eq_one_right Jsp_mul_self
-
-theorem minorJ_mul_mul_minorJ_apply (M : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
-    (minorJ K * M * minorJ K) i j = M i.rev j.rev := by
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
 
 theorem glMat_Jsp_conj (g : antiSp K) :
     glMat (((Jsp * g * Jsp : antiSp K)) : GL (Fin 4) K) =
@@ -262,7 +252,7 @@ theorem minorHom_minorHom_lowUSp [CharP K 2] (a b c d : K) :
   congr 1 <;> (ring_nf; simp [h2, h4])
 
 theorem minorHom_Jsp [CharP K 2] : minorHom K (Jsp : antiSp K) = Jsp :=
-  Subtype.ext (Units.ext minorMap_minorJ)
+  Subtype.ext (Units.ext Quasithin.F7Two.minorMap_minorJ)
 
 theorem minorHom_lowerUniSp_le [CharP K 2] :
     (lowerUniSp K).map (minorHom K) ≤ lowerUniSp K := by
@@ -344,7 +334,7 @@ theorem lower_unipotent_minor_coordinates [CharP K 2] :
     (∀ s t : Kˣ, minorHom K (dSp s t) = dSp (s * t) (s * t⁻¹) ∧
       minorHom K (minorHom K (dSp s t)) = dSp (s ^ 2) (t ^ 2)) :=
   ⟨lowUMap_bijective, mem_lowerUniSp_iff, mem_upperUniSp_iff, Jsp_mul_self, upperUniSp_eq_map,
-    minorMap_minorJ, minorHom_lowerUniSp_le, minorHom_upperUniSp_le, minorMap_lowU,
+    Quasithin.F7Two.minorMap_minorJ, minorHom_lowerUniSp_le, minorHom_upperUniSp_le, minorMap_lowU,
     minorMap_minorMap_lowU, fun s t => ⟨minorHom_dSp s t, minorHom_minorHom_dSp s t⟩⟩
 
 theorem lower_unipotent_minor_coordinates_finite [CharP K 2] [Finite K] :

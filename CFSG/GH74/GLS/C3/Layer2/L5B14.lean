@@ -15,8 +15,8 @@ theorem sameInvolutionFusionPattern_of_hom {G Gs : Type} [Group G] [Group Gs] [F
     (hφ : ∀ u v : ↥S, orderOf u = 2 → orderOf v = 2 →
       (IsConj (u : G) (v : G) ↔ IsConj (φ u) (φ v))) :
     SameInvolutionFusionPattern G Gs := by
-  obtain ⟨Q, hQ⟩ := L4.PartB6.exists_sylow_eq_of_isSylowOf_top hS
-  obtain ⟨Q', hQ'⟩ := L4.PartB6.exists_sylow_eq_of_isSylowOf_top hsyl
+  obtain ⟨Q, hQ⟩ := GroupTheory.isSylowOf_top_exists hS
+  obtain ⟨Q', hQ'⟩ := GroupTheory.isSylowOf_top_exists hsyl
   let e : ↥(Q : Subgroup G) ≃* ↥(Q' : Subgroup Gs) :=
     (MulEquiv.subgroupCongr hQ).trans
       ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hQ'.symm))

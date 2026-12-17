@@ -63,7 +63,7 @@ theorem rootPoint_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {E
   have : Finite (MulAut ↥V) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have hq : 1 < Nat.card K := Finite.one_lt_card
   have hZfix := fix_of_autOn (L := L) (V := V)
-  have hcomm := commV_autOn_eq_top hfl.le_normalizer hfl.commutator_eq
+  have hcomm := BK4.commV_autOn_top hfl.le_normalizer hfl.commutator_eq
   have hsq : ∀ u : ↥V, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hfl.elem.2 u u.2)
   have hEV : ∀ {e : G}, e ∈ E → e ∈ Subgroup.normalizer (V : Set G) := fun he => (hEX he).2
   have hEL : ∀ {e : G}, e ∈ E → e ∈ Subgroup.normalizer (L : Set G) := fun he =>
@@ -175,7 +175,7 @@ theorem rootPoint_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {E
     obtain ⟨x, hx⟩ := hψbij.2 c'
     obtain ⟨e, he, heV, hxe⟩ := SecA.mem_autOn_iff.mp x.2
     exact ⟨e, he, by rw [← hx, hψ x]; exact hxe.symm⟩
-  obtain ⟨l, hl0, hl1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hfl.two_le hK
+  obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hfl.two_le hK
   have hZle := le_acomm hf hZfix hcomm hsq hl0 hl1 hy
   have hle1 : acomm π y ≤ (⁅V, E⁆).subgroupOf V := by
     refine (Subgroup.closure_le _).mpr ?_

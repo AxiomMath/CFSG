@@ -15,7 +15,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
@@ -99,7 +98,7 @@ theorem exists_mulEquiv_SG_of_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q 
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect M := ⟨hM.1⟩
   have hZp : IsPGroup p (Subgroup.center M) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot hp hO
+    HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hO
   have hodd : Odd (Nat.card (Subgroup.center M)) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hZp
     rw [hn]
@@ -111,7 +110,7 @@ theorem exists_mulEquiv_SG_of_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q 
       CFSG.LieType.Steinberg.CentralExt.SUOdd.statedSU_odd_exists_section_of_central hK
         Q.exponent_pos (n := 3) (le_refl 3) (by decide) hq hπ hC
   have hbij := CFSG.Quasithin.F6.bijective_of_scalar_cover_of_map_ne_bot hφ hker
-    (CFSG.QuasithinUnique.Ch1.card_scalars_dvd_three (p := Q.p) (f := Q.exponent)
+    (RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (p := Q.p) (f := Q.exponent)
       (Or.inr ⟨hK, rfl⟩)) (by rw [hmap]; exact hZ)
   have hcardZ : Nat.card (Subgroup.center M) = Nat.gcd 3 (Q.p ^ Q.exponent + 1) := by
     rw [← hmap, Subgroup.card_map_of_injective hbij.1,

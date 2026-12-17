@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFive
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.PCentralLayerGLA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.FiveCentralLeaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.KGroupCarrier
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -17,19 +18,19 @@ section Table
 
 
 theorem card_B_dvd_monsterOrder : Nat.card NativeSporadic.B ∣ monsterOrder := by
-  rw [CFSG.RankThree.OddKernel.card_B_eq]
+  rw [ComponentClassification.CatLeaf.card_nativeB']
   unfold monsterOrder
   decide +kernel
 
 theorem not_forty_one_dvd_card_B : ¬ 41 ∣ Nat.card NativeSporadic.B := by
-  rw [CFSG.RankThree.OddKernel.card_B_eq]
+  rw [ComponentClassification.CatLeaf.card_nativeB']
   decide +kernel
 
 theorem tabBFiveBNoComp_of_kGroup (hGA : GriessAllModelsStatement) (hSpM : SporadicMultipliers)
     (hB : CFSG.Open.IsKGroup NativeSporadic.B) : TabBFiveBNoComp := by
   intro J hJ
   have hfin : Finite NativeSporadic.B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hR := bFiveRel
   set C := Subgroup.centralizer ({zFive} : Set NativeSporadic.B) with hC
   have hPC : FiveLocal.P xFive qFive ≤ C := fun g hg =>
@@ -44,7 +45,7 @@ theorem tabBFiveBNoComp_of_kGroup (hGA : GriessAllModelsStatement) (hSpM : Spora
       (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_five Nat.card_pos.ne').1 h56
     have hle2 : (Nat.card C).factorization 5 ≤ (Nat.card NativeSporadic.B).factorization 5 :=
       (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2 hCB 5
-    rw [CFSG.RankThree.Native.factorization_card_B_five] at hle2
+    rw [RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five] at hle2
     omega
   have hP : Nat.card (FiveLocal.P xFive qFive) = 5 ^ (Nat.card C).factorization 5 := by
     rw [hfac]

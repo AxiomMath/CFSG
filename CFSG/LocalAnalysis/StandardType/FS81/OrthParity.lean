@@ -6,6 +6,8 @@ public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarElementary
 public import CFSG.RankThree.PartOne.KC.OrthogonalHighWittFixedSpace
 public import CFSG.RankThree.Literature.FSmithOrthogonal
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -17,16 +19,6 @@ open CFSG.ClassicalGroups.Orthogonal
 open Multiplicative
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-private theorem neg_eq_self_zmod_two (v : V) : -v = v := by
-  have hvv : v + v = 0 := by
-    have h2v : (2 : ZMod 2) • v = 0 := by
-      rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
-    rwa [two_smul] at h2v
-  exact neg_eq_of_add_eq_zero_right hvv
-
-private theorem zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 :=
-  (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c
 
 private def coordOne {r : ℕ} (i : Fin r) : Fin r → Multiplicative (ZMod 3) :=
   Pi.mulSingle (M := fun _ : Fin r => Multiplicative (ZMod 3)) i (ofAdd (1 : ZMod 3))
@@ -44,10 +36,6 @@ private noncomputable def frameA {Q : QuadraticForm (ZMod 2) V}
     {A : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ} (F : SevOm.Frame Q 3 A r) (i : Fin r) :
     V ≃ₗ[ZMod 2] V :=
   F.ι (frameS F i)
-
-private theorem toAdd_piMul_apply {p r : ℕ} (f : Fin r → Multiplicative (ZMod p)) (j : Fin r) :
-    toAdd (OrthTorus.piMul r p f) j = toAdd (f j) := by
-  rw [OrthTorus.piMul_apply, toAdd_ofAdd]
 
 private theorem toAdd_frameS {Q : QuadraticForm (ZMod 2) V}
     {A : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ} (F : SevOm.Frame Q 3 A r) (i j : Fin r) :
@@ -107,7 +95,7 @@ private theorem frameA_sq_apply {Q : QuadraticForm (ZMod 2) V}
     rw [← add_assoc]; exact hx0
   have h2 : frameA F i (frameA F i w) = -(frameA F i w + w) :=
     eq_neg_of_add_eq_zero_left h1
-  rw [neg_add, neg_eq_self_zmod_two, neg_eq_self_zmod_two] at h2
+  rw [neg_add, neg_V, neg_V] at h2
   exact h2.trans (add_comm _ _)
 
 private theorem frameA_span [FiniteDimensional (ZMod 2) V]
@@ -128,7 +116,7 @@ private theorem frameA_span [FiniteDimensional (ZMod 2) V]
     intro h
     rw [Submodule.mem_span_singleton] at h
     obtain ⟨c, hc⟩ := h
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc; exact haw0 hc.symm
     · rw [one_smul] at hc; exact haw_ne hc.symm
   have hlt : Submodule.span (ZMod 2) {w} < Submodule.span (ZMod 2) {w, frameA F i w} := by
@@ -185,7 +173,7 @@ private theorem frameA_Q_eq_one [FiniteDimensional (ZMod 2) V]
     (hU : finrank (ZMod 2) (F.U i) = 2) : Q w = 1 := by
   by_contra h1
   have hQw : Q w = 0 := by
-    rcases zmod_two_eq_zero_or_one (Q w) with h | h
+    rcases zmod2_cases (Q w) with h | h
     · exact h
     · exact absurd h h1
   have hpw : polar Q w w = 0 := by
@@ -256,7 +244,7 @@ private theorem reflect_conj_frameA [FiniteDimensional (ZMod 2) V]
     rw [reflect_apply hQw_ne, hpw, zero_div, zero_smul, sub_zero]
   have hρaw : reflect Q w (frameA F i w) = (frameA F i ^ 2) w := by
     rw [reflect_apply hQw_ne, hpolar_aw, hQw, div_one, one_smul, hpow2,
-      frameA_sq_apply F i hw, sub_eq_add_neg, neg_eq_self_zmod_two]
+      frameA_sq_apply F i hw, sub_eq_add_neg, neg_V]
     abel
   have hpolar_a2 : polar Q w (frameA F i (frameA F i w)) = 1 := by
     rw [frameA_sq_apply F i hw, QuadraticMap.polar_add_right, hpw, hpolar_aw]
@@ -424,7 +412,7 @@ theorem mul_inv_mem_orthDerived_of_not_mem [FiniteDimensional (ZMod 2) V]
           (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ x), h0,
           ofAdd_zero])
     have h1 : (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ x).toAdd = 1 :=
-      CFSG.RankThree.Literature.FSmith.zmod2_eq_one_of_ne_zero hx0
+      zmod_two_eq_one hx0
     rw [← ofAdd_toAdd
       (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ x), h1]
   have hg' : g' ∉ (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ).ker := by

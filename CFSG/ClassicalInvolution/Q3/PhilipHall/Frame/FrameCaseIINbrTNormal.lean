@@ -25,7 +25,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3TIYOAMain
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -37,7 +36,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 import CFSG.ClassicalInvolution.Asc77.AscS22B
 import CFSG.ClassicalInvolution.Asc77.AscS24Alpha
@@ -60,7 +58,6 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
@@ -95,7 +92,6 @@ import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.Sporadic.Schreier.J4SNoCompCover
 
 public section
@@ -116,22 +112,6 @@ open scoped commutatorElement
 section Transfer
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem aviol_symm_of_hypOmegaGen {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
-    {K J : Subgroup G} {zK zJ : G} (hK : K ∈ Ω) (h : AViol Ω K J zK zJ) :
-    AViol Ω J K zJ zK where
-  star := Q3T6.Mu.omegaStarNbr_symm hΩ hK h.mem h.star
-  not_nbr := fun hn => h.not_nbr (Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ h.mem hK hn)
-  hzK := h.hzJ
-  hzJ := h.hzK
-  no_conj := by
-    intro g hg hcon
-    have hg' : g ∈ pairNormalizers K J zK zJ := by
-      unfold pairNormalizers at hg ⊢
-      rw [Set.pair_comm, sup_comm]
-      exact hg
-    apply h.no_conj g⁻¹ ((pairNormalizers K J zK zJ).inv_mem hg')
-    rw [← hcon, conjSub_inv_conjSub]
 
 theorem omegaOfSet_subset_of_normalizes {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     (hN : ∀ K ∈ Ω, ∀ L ∈ omegaNbr Ω K, L ∉ twinSet Ω K → K ≤ Subgroup.normalizer (L : Set G))
@@ -216,7 +196,7 @@ theorem omegaNbr_twin_of_transfer {G : Type} [Group G] [Finite G] {K J : Subgrou
       · obtain ⟨zB, zC, hv⟩ := h'
         exact ih.trans (h95 B hBΩ C zB zC hv)
       · obtain ⟨zC, zB, hv⟩ := h'
-        exact ih.trans (h95 B hBΩ C zB zC (aviol_symm_of_hypOmegaGen hΩ hCΩ hv))
+        exact ih.trans (h95 B hBΩ C zB zC (Thm3Step.S5.aViol_symm hΩ hCΩ hv))
       · rw [NDB.NDBG.twinSet_eq_of_mem ht]
         exact ih
   have hLa : L ∈ aStar (CoreAssembly.conjClass K) K := by rw [h.star]; exact hLΩ

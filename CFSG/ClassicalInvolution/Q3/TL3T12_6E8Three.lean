@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T25
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,8 +70,8 @@ theorem card_le_of_conj_pair {C D : Subgroup Y} (a b : Y) (B : Set Y)
         _ = _ := by rw [← h2]; group)
   have hf : Function.Injective f := by
     intro x y hxy
-    induction x using Quotient.inductionOn' with | _ c => ?_
-    induction y using Quotient.inductionOn' with | _ c' => ?_
+    induction x using Quotient.inductionOn with | _ c => ?_
+    induction y using Quotient.inductionOn with | _ c' => ?_
     apply Quotient.sound'
     rw [QuotientGroup.leftRel_apply]
     exact hg c c' hxy
@@ -96,7 +98,7 @@ theorem e8_top_le_closure (hE : E8Struct (⊤ : Subgroup Y) E) {z : Y} (hzE : z 
     (hy3 : orderOf y = 3) :
     E ≤ Subgroup.closure {w : Y | w * z = z * w ∧ ∃ a : ℕ, w ^ 3 ^ a = 1} := by
   classical
-  have hcomm : ∀ a b : Y, a ∈ E → b ∈ E → a * b = b * a := fun a b ha hb => comm_of_sq hE.sq ha hb
+  have hcomm : ∀ a b : Y, a ∈ E → b ∈ E → a * b = b * a := fun a b ha hb => four_comm hE.sq ha hb
   have hinv : ∀ e ∈ E, e⁻¹ = e := fun e he => inv_eq_of_mul_eq_one_right (hE.sq e he)
   set S₀ : Set Y := {w : Y | w * z = z * w ∧ ∃ a : ℕ, w ^ 3 ^ a = 1} with hS₀
   set T : Subgroup Y := Subgroup.closure S₀ with hT

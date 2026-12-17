@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQBlockResidualBar
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalPSLTwoSections
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzClassical
 public import CFSG.LieType.Ree.SuzukiUnipotentStructure
+import CFSG.Shared.LieType.Ree.SuzukiUnipotentStructure
 
 public section
 
@@ -83,35 +84,6 @@ theorem exists_surjective_projective_two_ker_eq_solvableRadical
   rw [← MonoidHom.comap_ker, (MonoidHom.ker_eq_bot_iff _).mpr ψ.injective, MonoidHom.comap_bot]
   exact hker
 
-theorem suzukiZ0_isElementaryAbelian_card {a : ℕ} {k : Type}
-    [Field k] [Finite k] (hk : Nat.card k = 2 ^ (2 * a + 1)) :
-    CFSG.IsElementaryAbelian 2 (LieType.Ree.suzukiZ0 a k) ∧
-      Nat.card (LieType.Ree.suzukiZ0 a k) = 2 ^ (2 * a + 1) := by
-  have hθ0 : 2 ^ (a + 1) ≠ 0 := pow_ne_zero _ two_ne_zero
-  have hcoe := LieType.Ree.coe_suzukiZ0 (a := a) hk
-  have hmem : ∀ z : LieType.Ree.suzukiZ0 a k, ∃ v : k, LieType.Ree.suzukiSElt a k 0 v = z :=
-    fun z => (LieType.Ree.mem_suzukiZ0_iff hk).mp z.2
-  refine ⟨{ toIsMulCommutative := ⟨⟨fun x y => Subtype.ext ?_⟩⟩
-            exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-              Subtype.ext ?_ }, ?_⟩
-  · obtain ⟨v, hv⟩ := hmem x
-    obtain ⟨w, hw⟩ := hmem y
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hv, ← hw, LieType.Ree.suzukiSElt_mul hk,
-      LieType.Ree.suzukiSElt_mul hk]
-    congr 1
-    simp [zero_pow hθ0, add_comm]
-  · obtain ⟨v, hv⟩ := hmem x
-    rw [Subgroup.coe_pow, ← hv, sq, LieType.Ree.suzukiSElt_mul hk, OneMemClass.coe_one,
-      ← LieType.Ree.suzukiSElt_zero_zero hk]
-    obtain ⟨h2, -⟩ := LieType.Ree.suzuki_frob_data a hk
-    congr 1
-    · simp
-    · rw [zero_pow hθ0, zero_mul, add_zero]
-      linear_combination v * h2
-  · have hinj : Function.Injective fun v : k => LieType.Ree.suzukiSElt a k 0 v :=
-      fun v w h => (LieType.Ree.suzukiSElt_inj.mp h).2
-    rw [← hk, ← SetLike.coe_sort_coe, hcoe, Nat.card_range_of_injective hinj]
-
 theorem sqt_nonquasisimple_Ccomponent_prime_linear_radical_quotient_and_no_Suzuki_section
     {D : Type} [Group D] [Finite D] (hSQT : CFSG.IsStronglyQuasithin D)
     (hD : CFSG.IsCComponent (⊤ : Subgroup D)) :
@@ -153,7 +125,7 @@ theorem sqt_nonquasisimple_Ccomponent_prime_linear_radical_quotient_and_no_Suzuk
     have hRad : Group.IsSolvable (CFSG.solvableRadical D) :=
       SignalizerFunctorTheorem.Nonsolvable.isSolvable_solvableRadical
     have hBR : (CFSG.solvableRadical D).comap B.subtype ≤ CFSG.solvableRadical B := by
-      refine SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical (Normal.comap inferInstance _)
+      refine Timmesfeld.Bridge.le_solvableRadical' (Normal.comap inferInstance _)
         ?_
       let ι : ↥((CFSG.solvableRadical D).comap B.subtype) →* ↥(CFSG.solvableRadical D) :=
         (B.subtype.comp ((CFSG.solvableRadical D).comap B.subtype).subtype).codRestrict _
@@ -165,7 +137,7 @@ theorem sqt_nonquasisimple_Ccomponent_prime_linear_radical_quotient_and_no_Suzuk
       η.toMonoidHom.comp (QuotientGroup.mk' (CFSG.solvableRadical B)) with hσ
     have hσs : Function.Surjective σ := η.surjective.comp (QuotientGroup.mk'_surjective _)
     set Z₀ := LieType.Ree.suzukiZ0 a k with hZ₀
-    obtain ⟨hZe, hZc⟩ := suzukiZ0_isElementaryAbelian_card (a := a) hcard
+    obtain ⟨hZe, hZc⟩ := ComponentClassification.UnbalancingLocal.suzukiZ0_elementary (m := a) hcard
     set P₁ := Z₀.comap σ with hP₁
     set K₀ := (CFSG.solvableRadical B).subgroupOf P₁ with hK₀
     set χ : ↥P₁ →* ↥Z₀ := (σ.comp P₁.subtype).codRestrict Z₀ fun x => x.2 with hχ

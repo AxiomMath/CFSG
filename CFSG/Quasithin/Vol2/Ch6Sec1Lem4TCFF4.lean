@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SCutComp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpModels
 public import CFSG.Quasithin.Vol2.Ch3Sec3Obs3324
 public import CFSG.Quasithin.Vol2.Ch11SecO8A
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,20 +53,6 @@ private theorem g2_order_ne {n : ℕ} (hn2 : 2 ≤ n) :
   have hn := exp_lt_of_two_pow_dvd hd
   interval_cases n <;> norm_num at h
 
-private theorem one_le_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hc : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with h0 | h0
-  · have h1 := Finite.one_lt_card (α := K)
-    rw [hc, h0, pow_zero] at h1
-    exact absurd h1 (lt_irrefl 1)
-  · exact h0
-
-private theorem commutator_subgroup_le_self {G : Type} [Group G] (H : Subgroup G) :
-    ⁅H, H⁆ ≤ H := by
-  refine Subgroup.commutator_le.mpr fun g hg h hh => ?_
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)) (H.inv_mem hh)
-
 section TitsNotB55
 
 
@@ -85,14 +72,14 @@ theorem titsNotB55Fact_holds : FFStep.TitsNotB55Fact := by
   · have h1 := (Nat.card_congr f.toEquiv).symm.trans hX
     rcases Nat.lt_or_ge n 2 with hlt | hge
     · obtain rfl : n = 1 := by
-        have := one_le_of_card_eq_two_pow hc
+        have := one_le_of_card_field hc
         omega
       have hK2 : Nat.card K = 2 := hc.trans (by norm_num)
       have hSp : Nat.card (StatedSp 2 K) = 720 := by
         rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two K, hK2];
           norm_num
       have : Finite ↥(StatedSp 2 K) := Nat.finite_of_card_ne_zero (by simp [hSp])
-      have hcard := Subgroup.card_le_of_le (commutator_subgroup_le_self (StatedSp 2 K))
+      have hcard := Subgroup.card_le_of_le (sd_commutator_self_le (StatedSp 2 K))
       rw [h1, hSp] at hcard
       omega
     · have h4 : 4 ≤ Nat.card K := by
@@ -108,16 +95,16 @@ theorem titsNotB55Fact_holds : FFStep.TitsNotB55Fact := by
   · have h1 := (Nat.card_congr f.toEquiv).symm.trans hX
     rcases Nat.lt_or_ge n 2 with hlt | hge
     · obtain rfl : n = 1 := by
-        have := one_le_of_card_eq_two_pow hc
+        have := one_le_of_card_field hc
         omega
       have hG : Nat.card (CFSG.Open.quasithinG2 K) = 12096 := by
-        rw [CFSG.Quasithin.Vol2.Ch11.SecC.O8.card_quasithinG2 hc, hc]; norm_num
+        rw [card_quasithinG2_1527d hc, hc]; norm_num
       have : Finite ↥(CFSG.Open.quasithinG2 K) := Nat.finite_of_card_ne_zero (by simp [hG])
-      have hcard := Subgroup.card_le_of_le (commutator_subgroup_le_self (CFSG.Open.quasithinG2 K))
+      have hcard := Subgroup.card_le_of_le (sd_commutator_self_le (CFSG.Open.quasithinG2 K))
       rw [h1, hG] at hcard
       omega
     · rw [CFSG.Quasithin.H13.Obs3324.commutator_quasithinG2_eq (by omega) hc,
-        CFSG.Quasithin.Vol2.Ch11.SecC.O8.card_quasithinG2 hc, hc] at h1
+        card_quasithinG2_1527d hc, hc] at h1
       exact g2_order_ne hge h1
   · have h5' : Nonempty (X ≃* alternatingGroup (Fin 7)) := h5
     obtain ⟨f⟩ := h5'

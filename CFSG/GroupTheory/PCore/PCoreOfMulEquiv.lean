@@ -50,14 +50,6 @@ theorem map_centralizer_eq_of_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') (
     (Subgroup.mem_centralizer_iff.mp hy) (e s) ⟨s, hs, rfl⟩
   simpa using congrArg e.symm hy'
 
-theorem centralizer_subgroupOf_singleton {K : Subgroup G} {x : G} (hx : x ∈ K) :
-    (Subgroup.centralizer ({x} : Set G)).subgroupOf K =
-      Subgroup.centralizer ({⟨x, hx⟩} : Set ↥K) := by
-  ext m
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
-
 theorem map_pCoreOf_inf_centralizer_mulEquiv {G' : Type*} [Group G'] {M : Subgroup G}
     (ψ : ↥M ≃* G') {x : G} (hx : x ∈ M) :
     ((CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer ({x} : Set G))).subgroupOf M).map

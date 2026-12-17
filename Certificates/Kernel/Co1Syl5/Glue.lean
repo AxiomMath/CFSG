@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.SporSch.Co1StabSound
 public import CFSG.Certificates.Kernel.SporSch.Co1StabWSound
 public import CFSG.Certificates.Kernel.SporSch.Co1BfsSound
 public import CFSG.RankThree.PartOne.SPOR.Co1SylowGenData
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -30,14 +31,6 @@ theorem base_eq : co1PlaneBase = (List.range 4).map fun i => unpack 24 24 (S.M i
     ← Nat.eq_of_beq_eq_true h1, ← Nat.eq_of_beq_eq_true h2, ← Nat.eq_of_beq_eq_true h3]
   rfl
 
-theorem rows_getD {N : Nat} {M : Nat → Nat} {j : Nat} (hj : j < N) :
-    ((List.range N).map fun i => unpack 24 24 (M i)).getD j one = unpack 24 24 (M j) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
-  rfl
-
-theorem one_u : one = unpack 24 24 oneK :=
-  CFSG.KC.Co1B.one_eq.trans (unpackR_eq_unpack _)
-
 theorem pow_u (M : Nat) : ∀ e : Nat, pow (unpack 24 24 M) e = unpack 24 24 (powWK M e)
   | 0 => by
     have h : powWK M 0 = oneK := rfl
@@ -58,7 +51,7 @@ theorem check : co1SylowGenOK co1SylowDerivs 41 39 = true := by
   unfold co1SylowGenOK
   rw [dag_eq]
   dsimp only
-  rw [rows_getD (by rw [hN]; decide), rows_getD (by rw [hN]; decide), pow_u, pow_u,
+  rw [KernelCo1B.Tri2045.rows_getD (by rw [hN]; decide), KernelCo1B.Tri2045.rows_getD (by rw [hN]; decide), pow_u, pow_u,
     CFSG.KC.Co1B.one_eq, ← unpackR_eq_unpack, ← unpackR_eq_unpack, CFSG.KC.Co1B.beq_unpack,
     CFSG.KC.Co1B.beq_unpack]
   exact kP

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M11Std.Setting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -27,7 +29,7 @@ theorem disjoint_L_zpowers : Disjoint H.L (zpowers H.t) := by
   rw [Subgroup.disjoint_def]
   intro x hxL hxt
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hxt
-  rcases J1Std.zpow_eq_one_or_self H.t_sq n with h | h
+  rcases zpow_eq_one_or_eq H.t_sq n with h | h
   · exact h
   · exfalso
     rw [h] at hxL
@@ -87,7 +89,7 @@ theorem invol_centralizer {x : G} (hx : x ∈ centralizer ({H.t} : Set G)) (hx2 
   rw [H.centralizer_eq] at hx
   obtain ⟨ℓ, hℓ, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer H.zpowers_t_le hx
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hs
-  rcases J1Std.zpow_eq_one_or_self H.t_sq n with h | h
+  rcases zpow_eq_one_or_eq H.t_sq n with h | h
   · rw [h, mul_one] at hx2 hx1 ⊢
     exact Or.inr (Or.inl ⟨hℓ, hx2, hx1⟩)
   · rw [h] at hx2 hx1 ⊢

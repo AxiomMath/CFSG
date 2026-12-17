@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.PktDecode
+import CFSG.Init.GetElem
 
 public section
 
@@ -38,7 +39,7 @@ theorem numerOf_mono {CH : List (Nat × Nat)} {S : List Nat} {T j : Nat}
   unfold numerOf
   rw [decodeRows_text hc hS hn hl,
     List.getElem!_toArray (xs := (List.range 48).map fun i => lineRows (lineOf CH S i)),
-    getElem!_map_range _ hj, mono_rows h ht,
+    collAux_range_map_get _ hj, mono_rows h ht,
     ← Array.foldl_toList]
   obtain ⟨-, hT2⟩ := tab_facts hT t ht
   have hk : kNumMono T t u =
@@ -61,7 +62,7 @@ theorem numerOf_sparse {CH : List (Nat × Nat)} {S : List Nat} {SG : List (List 
   unfold numerOf
   rw [decodeRows_text hc hS hn hl,
     List.getElem!_toArray (xs := (List.range 48).map fun i => lineRows (lineOf CH S i)),
-    getElem!_map_range _ hj]
+    collAux_range_map_get _ hj]
   change sumAt ((lineRows (lineOf CH S j))[t]!) u = gF (fld (recOf SG t) u)
   generalize lineOf CH S j = p at h ⊢
   unfold sparseOK at h

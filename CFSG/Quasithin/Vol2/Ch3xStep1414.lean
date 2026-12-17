@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch3xLemma1414
 public import CFSG.Quasithin.EmptyFaithful.S1414
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Input311Solvable
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -40,7 +44,7 @@ theorem step1414_core {T M₁ P K₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hKV : ¬ oTwoUpper P ≤ Subgroup.centralizer (V : Set G) := by
     intro hK
     apply hPC
-    rw [hmin.eq_twoResidual_sup, F6.twoResidual_eq_oTwoUpper]
+    rw [hmin.eq_twoResidual_sup, H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_le_sup_right (le_inf (hKP.trans hPM₁) hK) T
   obtain ⟨W, hWV, hWel, hWred, hWnc⟩ :=
     Ch3x.exists_internal_twoReduced hV hPN hVP hKP hKn hodd hKV
@@ -51,7 +55,7 @@ theorem step1414_core {T M₁ P K₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     rw [← this]
     exact le_inf (B6.thompsonJ_le T) hle
   obtain ⟨-, -, hSyl, -⟩ := E2_3_two_of_isSolvable hWel hmin hsolvP hSQT hWred hJW
-  rwa [F6.twoResidual_eq_oTwoUpper] at hSyl
+  rwa [H13.twoResidual_eq_oTwoUpper_bridge] at hSyl
 
 theorem lemma_1414_core (h1413 : StageLemma1413)
     (h311 : EmptyFaithfulMultiple.Input311Solvable) : StageLemma1414 := by
@@ -90,11 +94,11 @@ theorem lemma_1414_core (h1413 : StageLemma1413)
   have hT₁ : IsSylowTwoOf T M₁ := ⟨hTM₁, hT2, hodd hTM₁⟩
   have hV₁ := hV M₁ hM₁
   have hMN : M₁ ≤ Subgroup.normalizer (VZ T M₁ : Set G) := hV₁.2.1
-  have hJTM₁ : thompsonJ T ≤ M₁ := (C1GN.thompsonJ_le T).trans hTM₁
+  have hJTM₁ : thompsonJ T ≤ M₁ := (Setup.Campbell.thompsonJ_le_self' T).trans hTM₁
   by_cases hJV : thompsonJ T ≤ Subgroup.centralizer (VZ T M₁ : Set G)
   · exact ordLE_of_le_centralizer hT₁ hMN hNJ hJV
   set I : Subgroup G := thompsonJ M₁ with hI
-  have hIM : I ≤ M₁ := C1GN.thompsonJ_le M₁
+  have hIM : I ≤ M₁ := Setup.Campbell.thompsonJ_le_self' M₁
   have hMI : M₁ ≤ Subgroup.normalizer (I : Set G) := fun x hx =>
     normalizer_le_normalizer_thompsonJ M₁ (Subgroup.le_normalizer hx)
   have hJTI : thompsonJ T ≤ I := B6.thompsonJ_le_of_sylow hT₁
@@ -139,23 +143,23 @@ theorem lemma_1414_core (h1413 : StageLemma1413)
       by_cases hJQ : thompsonJ T ≤ pCoreOf 2 P
       ·
         have hJeq : thompsonJ (pCoreOf 2 P) = thompsonJ T :=
-          B6.thompsonJ_eq_of_le hJQ (B6.pCoreOf_two_le_of_isSylowTwoOf hsylP)
+          GammaExtra.thompsonJ_eq_of_le hJQ (pCoreOf_le_of_isSylowTwoOf hsylP)
         have hPNJ : P ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
           rw [← hJeq]
           exact (le_normalizer_pCoreOf 2 P).trans (normalizer_le_normalizer_thompsonJ _)
         exact fun x hx => hNJ (hPNJ hx)
       have hSQT : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p P ≤ 2 := fun p hp hp2 =>
-        EmptyFaithfulMultiple.pRank_le_two_of_pCoreOf_ne_bot_cat hqtke hPH.2 hp hp2
+        pRank_le_two_of_pCoreOf_ne_bot hqtke hPH.2 hp hp2
       obtain ⟨hVe, I', hSb, -⟩ := hblocks
       have hVT : VZ T M₁ ≤ T :=
-        (A4.le_pCoreOf_of_isTwoReducedIn hV₁).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT₁)
+        (A4.le_pCoreOf_of_isTwoReducedIn hV₁).trans (pCoreOf_le_of_isSylowTwoOf hT₁)
       have hSyl : IsSylowTwoOf (baum T) (oTwoUpper P ⊔ baum T) :=
         step1414_core hVe hT₁ hVT hMN hsolv hSb hPmem hPM₁ (hPK.trans hKX) hPC hSQT hJQ
       have hTS : T ≤ Subgroup.normalizer (baum T : Set G) :=
         fun t ht => normalizer_le_normalizer_baum T (Subgroup.le_normalizer ht)
       have hbaumT : baum T ≤ T := C1GN.baum_le T
       have hbaum1 : baum T ≠ ⊥ := fun hb =>
-        thompsonJ_ne_bot hT2 hT1 (le_bot_iff.mp (hb ▸ thompsonJ_le_baum T))
+        H13.thompsonJ_ne_bot' hT2 hT1 (le_bot_iff.mp (hb ▸ C1GN.thompsonJ_le_baum T))
       have hM₀ : InH T (M ⊓ Subgroup.normalizer (baum T : Set G)) := by
         refine ⟨le_inf hTM hTS, fun h0 => hbaum1 (le_bot_iff.mp ?_)⟩
         rw [← h0]
@@ -170,7 +174,7 @@ theorem lemma_1414_core (h1413 : StageLemma1413)
         (M ⊓ Subgroup.normalizer (baum T : Set G)) P (baum T) hM₀ hPH hPsolv hPuniq hbaum1 hbaumT
         hSyl inf_le_right
       have hR₀2 : IsPGroup 2 R₀ := hT2.to_le (hR₀S.trans hbaumT)
-      obtain ⟨M'', hM'', hNM''⟩ := exists_maxTwoLocal_ge
+      obtain ⟨M'', hM'', hNM''⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀1, hR₀2, rfl⟩
       have hM''M : M'' = M := hU.2 M'' ⟨hM'', le_trans le_sup_left (hR₀N.trans hNM'')⟩
       exact hM''M ▸ (le_sup_right.trans hR₀N).trans hNM''
@@ -182,7 +186,7 @@ theorem lemma_1414_core (h1413 : StageLemma1413)
   obtain ⟨i, hi, y, hy, rfl⟩ := frattini_decomp hT₁ hIM hMI hJTI x hx
   have hle : M₁ ⊓ M ≤ Subgroup.normalizer
       ((M₁ ⊓ Subgroup.centralizer (VZ T M₁ : Set G) : Subgroup G) : Set G) :=
-    inf_le_left.trans (le_normalizer_inf_centralizer hMN)
+    inf_le_left.trans (normalizer_inf_centralizer hMN)
   have hi' := hIle hi
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hle] at hi'
   obtain ⟨c, hc, a, ha, rfl⟩ := Set.mem_mul.mp hi'

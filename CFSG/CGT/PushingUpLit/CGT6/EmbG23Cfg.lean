@@ -2,29 +2,13 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndCfg
 public import CFSG.CGT.PushingUpLit.CGT6.EmbG23.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG CFSG.Blueprint
-
-theorem eq_one_of_mem_center_sl2' {K : Type*} [Field K] [CharP K 2]
-    {A : Matrix.SpecialLinearGroup (Fin 2) K}
-    (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) : A = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have h2 : r ^ 2 = 1 := by simpa using hr
-  have h3 : (r + 1) ^ 2 = 0 := by
-    rw [add_sq, h2, one_pow, mul_one, CharTwo.two_eq_zero, zero_mul, add_zero,
-      CharTwo.add_self_eq_zero]
-  have h4 : r = 1 := by
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 h3
-    rw [CharTwo.add_eq_zero] at this
-    exact this
-  subst h4
-  ext i j
-  have := congrFun (congrFun hrA i) j
-  simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
 
 theorem card_center_of_ySL3 {V : Type} [CommGroup V] {Y : Subgroup (MulAut V)} (hY : YSL Y 3) :
     Nat.card Y = 504 ∧ ∀ z ∈ Subgroup.center ↥Y, z = 1 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -33,7 +34,7 @@ theorem pCoreOf_two_of_subnormal [Finite G] (hG : SQTKHypCat G) {L : Subgroup G}
   have h1 := SQTKHyp.pCoreOf_le_of_subnormal 2 hL
   have h2 : pCoreOf 2 (⊤ : Subgroup G) = ⊥ :=
     (CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := G))).trans
-      ((A3.pCore_eq_openCore 2 G).symm.trans hG.o2)
+      ((Open.pCore_eq_pCore 2 G).symm.trans hG.o2)
   rw [h2] at h1
   exact le_bot_iff.mp h1
 

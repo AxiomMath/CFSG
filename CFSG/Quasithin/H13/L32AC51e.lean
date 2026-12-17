@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC51c
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem pCore_sl3_eq_bot : CFSG.Open.pCore 2 (SLn 3) = ⊥ := by
     have hp := CFSG.LieType.BorelTits.pCore_isPGroup (G := SLn 3) 2
     rw [h] at hp
     obtain ⟨k, hk⟩ := hp.exists_card_eq
-    rw [Subgroup.card_top, CFSG.QuasithinUnique.Vol2Native.L239.card_sl_three card_zmod_two] at hk
+    rw [Subgroup.card_top, card_sl_three card_zmod_two] at hk
     have h3 : 3 ∣ 2 ^ k := by
       rw [← hk]
       norm_num

@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35YTSymp
 public import CFSG.LargeExtraspecial.AS35YTSpOrd
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClWitt
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -27,7 +29,7 @@ theorem range_isometry (hiso : ∀ x v, Q (ρ x v) = Q v) : ∀ g ∈ ρ.range, 
 
 theorem polar_apply_apply (hiso : ∀ x v, Q (ρ x v) = Q v) (x : X) (a b : V) :
     polar Q (ρ x a) (ρ x b) = polar Q a b :=
-  AS35YS.polar_map_YS (hiso x) a b
+  polar_map_YL (hiso x) a b
 
 theorem polar_eq_zero_of_fixed (hiso : ∀ x v, Q (ρ x v) = Q v) {v : V} (hv : ∀ x, ρ x v = v)
     {u : V} (hu : u ∈ commSpaceOf ρ ⊤) : polar Q v u = 0 := by
@@ -75,8 +77,8 @@ theorem mem_radU_iff_fixed (hQ : Q.polarBilin.Nondegenerate) (hiso : ∀ x v, Q 
   rfl
 
 theorem natAct_mem_isometryGroup (hiso : ∀ x v, Q (ρ x v) = Q v) (x : X) :
-    natAct hiso x ∈ LinearMap.BilinForm.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) :=
-  LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun v w =>
+    natAct hiso x ∈ LinearMap.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) :=
+  LinearMap.mem_isometryGroup_iff.mpr fun v w =>
     AS35YS.bQuo_quoHom (hiso := range_isometry hiso) (hU := range_mem_commSpaceOf) _ v w
 
 theorem natAct_injective [Finite X] (hQ : Q.polarBilin.Nondegenerate)
@@ -134,10 +136,10 @@ theorem exists_card_le_spOrd [Finite X] (hQ : Q.polarBilin.Nondegenerate)
   refine ⟨j, hdim, ?_⟩
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤)) := Module.finite_of_finite (ZMod 2)
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤) ≃ₗ[ZMod 2] AS35YS.Quo Q (commSpaceOf ρ ⊤)) :=
-    AS35YR.finite_linearEquiv_YR
+    O62.finite_linearEquiv
   have h1 := Nat.card_le_card_of_injective
     (fun x : X => (⟨natAct hiso x, natAct_mem_isometryGroup hiso x⟩ :
-      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤))))
+      LinearMap.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤))))
     fun a b hab => natAct_injective hQ hiso hinj h2 (congrArg Subtype.val hab)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup j
     (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) AS35YS.bQuo_isAlt AS35YS.bQuo_nondegenerate hdim,
@@ -154,12 +156,12 @@ theorem range_natAct_eq [Finite X] (hQ : Q.polarBilin.Nondegenerate)
     (hj : finrank (ZMod 2) (AS35YS.Quo Q (commSpaceOf ρ ⊤)) = 2 * j)
     (hX : Nat.card X = 2 ^ (j ^ 2) * ∏ i ∈ Finset.Icc 1 j, (2 ^ (2 * i) - 1)) :
     (natAct hiso).range =
-      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) := by
+      LinearMap.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) := by
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤)) := Module.finite_of_finite (ZMod 2)
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤) ≃ₗ[ZMod 2] AS35YS.Quo Q (commSpaceOf ρ ⊤)) :=
-    AS35YR.finite_linearEquiv_YR
+    O62.finite_linearEquiv
   have hle : (natAct hiso).range ≤
-      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) := by
+      LinearMap.isometryGroup (AS35YS.bQuo Q (commSpaceOf ρ ⊤)) := by
     rintro _ ⟨x, rfl⟩
     exact natAct_mem_isometryGroup hiso x
   refine Subgroup.eq_of_le_of_card_ge hle ?_
@@ -211,20 +213,20 @@ theorem exists_natural_symplectic [Finite X] (hQ : Q.polarBilin.Nondegenerate)
     obtain ⟨u, rfl⟩ := b.equivFun.surjective y
     obtain ⟨w, rfl⟩ := b.equivFun.surjective z
     rw [hψ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      CFSG.RankThree.GF2n.Stroth80.Classify.basis_toGL_mulVec_equivFun,
-      CFSG.RankThree.GF2n.Stroth80.Classify.basis_toGL_mulVec_equivFun, ← hG, ← hG]
-    exact (LinearMap.BilinForm.mem_isometryGroup_iff.mp (natAct_mem_isometryGroup hiso x)) u w
+      toGL_mulVec_equivFun,
+      toGL_mulVec_equivFun, ← hG, ← hG]
+    exact (LinearMap.mem_isometryGroup_iff.mp (natAct_mem_isometryGroup hiso x)) u w
   have hψinj : Function.Injective ψ :=
     b.toGL.injective.comp (natAct_injective hQ hiso hinj h2)
   have hψsurj : ∀ A : StatedSp m' (ZMod 2), ∃ x, ψ x = A := by
     rintro ⟨A, hA⟩
     obtain ⟨g, rfl⟩ := b.toGL.surjective A
-    have hg : g ∈ LinearMap.BilinForm.isometryGroup F := by
-      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+    have hg : g ∈ LinearMap.isometryGroup F := by
+      rw [LinearMap.mem_isometryGroup_iff]
       intro u w
       have h' := (mem_statedSp_iff_forall _).mp hA (b.equivFun u) (b.equivFun w)
-      rw [CFSG.RankThree.GF2n.Stroth80.Classify.basis_toGL_mulVec_equivFun,
-        CFSG.RankThree.GF2n.Stroth80.Classify.basis_toGL_mulVec_equivFun, ← hG, ← hG] at h'
+      rw [toGL_mulVec_equivFun,
+        toGL_mulVec_equivFun, ← hG, ← hG] at h'
       exact h'
     rw [← hrange] at hg
     obtain ⟨x, hx⟩ := hg
@@ -255,7 +257,7 @@ theorem exists_natural_symplectic [Finite X] (hQ : Q.polarBilin.Nondegenerate)
     rw [h1, h2]
     have : (Submodule.Quotient.mk ⟨ρ x v, apply_mem_commSpaceOf ρ (Subgroup.mem_top x) hv⟩ : W) =
         natAct hiso x (Submodule.Quotient.mk ⟨v, hv⟩) := rfl
-    rw [this, ← CFSG.RankThree.GF2n.Stroth80.Classify.basis_toGL_mulVec_equivFun]
+    rw [this, ← toGL_mulVec_equivFun]
     rfl
   · intro u hu v hv
     rw [hπU ⟨u, hu⟩, hπU ⟨v, hv⟩, ← hG, hF, AS35YS.bQuo_mk]

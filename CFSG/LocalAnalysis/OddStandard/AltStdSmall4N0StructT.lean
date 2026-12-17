@@ -36,7 +36,7 @@ theorem cm_s_mem_P {q : G} (hq : q ∈ P) : cm q s ∈ P := by
   exact mul_mem hq (conj_s_mem hn hS (inv_mem hq))
 
 omit [Finite G] c hF in
-theorem E_le_P : E θ hn ≤ P := fun _ he => hS.B0_le (mem_sup_left he)
+theorem E_le_P : E θ hn ≤ P := fun _ he => hS.B0_le (Subgroup.mem_sup_left he)
 
 omit hF in
 theorem cm_s_of_mem_B0 {q : G} (hq : q ∈ B0 θ hn z) : cm q s ∈ E θ hn := by

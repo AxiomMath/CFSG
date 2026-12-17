@@ -10,6 +10,7 @@ import CFSG.LieType.Multipliers.ThreeThreeCenter
 public import CFSG.GH74.KGroups.L33Inputs
 public import CFSG.GroupTheory.E8GenFacts
 import CFSG.GH74.KGroups.L33
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -22,7 +23,7 @@ theorem k_L33AutE8_holds :
   intro Y _ _ hq hU
   change E8GenFacts Y
   let F := genFittingFStar Y
-  have hFnormal : F.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal Y
+  have hFnormal : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hZ : Subgroup.center ↥F = ⊥ :=
     CFSG.LieType.Multipliers.center_eq_bot_of_lieModel_psl_three_three hq hU
   have hN : Subgroup.centralizer (F : Set Y) = ⊥ :=

@@ -36,7 +36,7 @@ theorem pa_comm_c3p : pa * c3p * pa⁻¹ * c3p⁻¹ ≠ 1 ∧ A5.InK4 (pa * c3p 
 omit [Finite G] in
 theorem a5Frame_conjAct_eq_one_iff {T K W : Subgroup G} (F : A5.Frame T K W)
     (g : ↥(normalizer (W : Set G))) : conjAct W g = 1 ↔ F.ρ g = 1 := by
-  rw [U3.s134_conjAct_eq_one_iff]
+  rw [U3.GC137.conjAct_eq_one_iff_gc]
   exact ⟨fun h => A5.Frame.rho_eq_one_of_mem F g h, fun h => A5.Frame.mem_centralizer_of_rho F g h⟩
 
 theorem a5Frame_relIndex_mul_card_lt {T K W : Subgroup G} (F : A5.Frame T K W) {A : Subgroup G}
@@ -47,13 +47,13 @@ theorem a5Frame_relIndex_mul_card_lt {T K W : Subgroup G} (F : A5.Frame T K W) {
   classical
   set X := (A.subgroupOf (normalizer (W : Set G))).map F.ρ with hX
   have h1 : (A ⊓ centralizer (W : Set G)).relIndex A = Nat.card ↥X := by
-    rw [← card_autOn_eq_relIndex hAN]
+    rw [← AutOn.card_autOn_eq_relIndex hAN]
     exact Nat.card_congr (U3.mapMulEquivOfKer (conjAct W) F.ρ (a5Frame_conjAct_eq_one_iff F)
       (A.subgroupOf (normalizer (W : Set G)))).toEquiv
   have hXK4 : ∀ σ ∈ X, A5.InK4 σ := by
     rintro _ ⟨a, ha, rfl⟩
     exact hAK a (mem_subgroupOf.1 ha)
-  obtain ⟨a₀, ha₀A, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  obtain ⟨a₀, ha₀A, ha₀C⟩ := not_le_iff_exists_mem_notMem.1 hA
   set σ₀ := F.ρ ⟨a₀, hAN ha₀A⟩ with hσ₀
   have hσ₀X : σ₀ ∈ X := ⟨⟨a₀, hAN ha₀A⟩, mem_subgroupOf.2 ha₀A, rfl⟩
   have hσ₀1 : σ₀ ≠ 1 := fun h => ha₀C (A5.Frame.mem_centralizer_of_rho F _ h)
@@ -63,7 +63,7 @@ theorem a5Frame_relIndex_mul_card_lt {T K W : Subgroup G} (F : A5.Frame T K W) {
     rw [← F.equiv a]
     congr 1
     apply Subtype.ext
-    rw [A5.conjAct_val]
+    rw [M22F.conjAct_apply_m22f]
     show (a : G) * w * (a : G)⁻¹ = w
     rw [mem_centralizer_iff.mp (mem_inf.1 w.2).2 (a : G) (mem_subgroupOf.1 ha),
       mul_inv_cancel_right]

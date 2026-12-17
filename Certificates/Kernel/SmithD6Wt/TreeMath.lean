@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SmithD6Wt.Tree
 public import CFSG.Certificates.Kernel.SmithD6WtTreeSound
 public import CFSG.GF2Type.SmithTypeE.DMod.GensV
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -26,13 +28,13 @@ theorem tree_recs : ∀ i < 75735, wtRecOK JG.wtD JG.wtG (J.wt64C.flatten.getD i
     split_ifs at hlen with h <;> omega
   have h := wtTreeChunks_ok (i / 2048) hc37
   rw [d6WtTreeOK, nthC_eq] at h
-  have h2 := wtTreeGo_sound _ _ h (i % 2048) (by rw [getD_eq hc]; exact hj)
+  have h2 := wtTreeGo_sound _ _ h (i % 2048) (by rw [CFSG.KC.U6Three.getD_lt hc]; exact hj)
   have hfi := hf (i % 2048) hj
   have hi' : 2048 * (i / 2048) + i % 2048 = i := Nat.div_add_mod i 2048
   rw [hi'] at hfi
   obtain ⟨hv, hx⟩ := wt64_facts.2.2.2 _ _ hfi
   have key : J.wt64C.flatten.getD i 0 = (J.wt64C.getD (i / 2048) []).getD (i % 2048) 0 := by
-    rw [List.getD_eq_getElem _ _ hv, hx, getD_eq hc]
+    rw [List.getD_eq_getElem _ _ hv, hx, CFSG.KC.U6Three.getD_lt hc]
     exact (List.getD_eq_getElem _ _ hj).symm
   rw [Nat.mul_eq, hi'] at h2
   rw [key]

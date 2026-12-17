@@ -3,6 +3,7 @@ module
 import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
 public import CFSG.LinearAlgebra.RootGroupSL.Datum
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -252,11 +253,6 @@ private lemma slTransvection_mem_sup_low [CharP k 2] {i j : Fin (Module.finrank 
   convert lowElt_sl_mem φ χ ψ using 1
   exact Subtype.ext (slTransvection_coe_eq hij c (lowElt φ χ ψ) h)
 
-private lemma commutator_mem_of_mem {G : Type*} [Group G] {H : Subgroup G} {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 end GenerationAux
 
 variable [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
@@ -290,7 +286,7 @@ theorem QK_sup_J0SL_eq_top (hdX : Module.finrank k E ≤ Module.finrank k X) :
         rw [← hcomm]
         exact map_commutatorElement (f := e.toMonoidHom) _ _
       rw [heq]
-      exact commutator_mem_of_mem
+      exact commutatorElement_mem
         (Subgroup.mem_sup_left
           (slTransvection_mem_QK hij1 c _ 0 0 (transvection_inl_inr_inl a x₀ c)))
         (slTransvection_mem_sup_low hjk1 (1 : k) _ _ _
@@ -321,7 +317,7 @@ theorem QK_sup_J0SL_eq_top (hdX : Module.finrank k E ≤ Module.finrank k X) :
         rw [← hcomm]
         exact map_commutatorElement (f := e.toMonoidHom) _ _
       rw [heq]
-      exact commutator_mem_of_mem
+      exact commutatorElement_mem
         (slTransvection_mem_sup_low hik c _ _ _ (transvection_inr_inl_inl x a₀ c))
         (Subgroup.mem_sup_left
           (slTransvection_mem_QK hkj (1 : k) _ 0 0 (transvection_inl_inr_inl a₀ x' (1 : k))))
@@ -350,7 +346,7 @@ theorem QK_sup_J0SL_eq_top (hdX : Module.finrank k E ≤ Module.finrank k X) :
         rw [← hcomm]
         exact map_commutatorElement (f := e.toMonoidHom) _ _
       rw [heq]
-      exact commutator_mem_of_mem
+      exact commutatorElement_mem
         (slTransvection_mem_sup_low hik c _ _ _ (transvection_inr_inr_inr_inl b' x₀ c))
         (Subgroup.mem_sup_left
           (slTransvection_mem_QK hkj (1 : k) _ _ _

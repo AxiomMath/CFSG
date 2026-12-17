@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.LinearCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -81,11 +85,11 @@ theorem scalar_quotient_torus_rank_succ {K : Type} [Field K] [Finite K] {p f n r
       (v : (Fin m → ZMod r) →+ (Fin n → ZMod r)), (∀ u, ∑ i, v u i = 0) →
         ∀ u, torusWit ζ hζ v u ∈ H := by
     rcases hH with ⟨hK, rfl, hrq⟩ | ⟨hK, rfl, hrq⟩
-    · obtain ⟨ζ, hζ⟩ := exists_zeta (K := K) (r := r) (by rw [hK]; exact hrq)
+    · obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := r) (by rw [hK]; exact hrq)
       exact ⟨ζ, hζ, fun hζ' m v hv u => torusWit_mem_SL hζ' v hv u⟩
     · have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
-      obtain ⟨ζ, hζ⟩ := exists_zeta (K := K) (r := r)
-        (by rw [hK, sq_sub_one_eq hq]; exact Dvd.dvd.mul_right hrq _)
+      obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := r)
+        (by rw [hK, sq_sub_one_eq_3a hq]; exact Dvd.dvd.mul_right hrq _)
       have hζu : ζ ^ (p ^ f + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζ ▸ hrq)
       exact ⟨ζ, hζ, fun hζ' m v hv u => torusWit_mem_SU (by positivity) hζ' hζu v hv u⟩
   have hζ : ζ ^ r = 1 := by rw [← hζr]; exact pow_orderOf_eq_one ζ
@@ -105,7 +109,7 @@ theorem scalar_quotient_torus_rank_succ {K : Type} [Field K] [Finite K] {p f n r
       have := hu0 (Fin.castSucc (Fin.castSucc i))
       simpa [sumZeroHom, sumZeroVec] using this
   have hycen : y ∈ Subgroup.center H :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.scalars_le_center H hy
+    LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H hy
   have hx : (QuotientGroup.mk y : H ⧸ C) ^ r = 1 := by
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact hyr
@@ -138,7 +142,7 @@ theorem scalar_quotient_torus_rank_succ {K : Type} [Field K] [Finite K] {p f n r
         simpa [sumZeroHom, sumZeroVec] using this) u hgc
     apply hyC
     rw [← QuotientGroup.eq_one_iff, ← hu, hu1, map_one]
-  have := le_pRank_of_extend hrp (fun a b => mul_comm a b) multiplicative_zmod_pow_eq_one
+  have := le_pRank_of_extend hrp (fun a b => mul_comm a b) pow_eq_one_zmod
     (card_multiplicative_zmod m) φ hφ (QuotientGroup.mk y) hx hcx hxf
   simpa using this
 

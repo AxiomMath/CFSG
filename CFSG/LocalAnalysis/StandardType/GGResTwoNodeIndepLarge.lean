@@ -21,19 +21,14 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6a_rowAt_mono {G : Type} [Group G] {p : ℕ} {J X : Subgroup G}
+public theorem l6a_rowAt_mono {G : Type} [Group G] {p : ℕ} {J X : Subgroup G}
     {R R' : ℕ → LargeEvenLabel → LargeEvenLabel → Prop}
     (hRR : ∀ labJ labX, R p labJ labX → R' p labJ labX) (h : GGResRowAt R p J X) :
     GGResRowAt R' p J X := by
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hr⟩ := h
   exact ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hRR _ _ hr⟩
 
-theorem l6a_xdatum_of_A {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} (h : GGResXDatumA p Bs X n) : GGResXDatum p Bs X := by
-  obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl⟩ := h
-  exact ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, hW, hC, hlin, hrefl, hpair, hf, hcl⟩
-
-private theorem l6a_A_of_Ax {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
+public theorem l6a_A_of_Ax {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} {z : G} (h : GGResXDatumAx p Bs X z n) : GGResXDatumA p Bs X n := by
   obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl, -⟩ := h
   exact ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl⟩
@@ -54,7 +49,7 @@ theorem l6a_reflGen_of_side {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
       hlin, hrefl, hpair, hf, hcl, hfJ, hclJ, hconj⟩ := h
     exact ggIndep_reflGenerated_of_closure hrefl hcl
 
-private lemma l6a_row_facts {p : ℕ} {J X : LargeEvenLabel} (h : ggRowTwoNode p J X)
+public lemma l6a_row_facts {p : ℕ} {J X : LargeEvenLabel} (h : ggRowTwoNode p J X)
     (h9 : 8 ≤ X.rank) : (X.tag = .A ∨ X.tag = .twA) ∧ p ∣ X.rank + 1 := by
   rcases h with ⟨-, hp1, hp2, hX⟩ | ⟨-, hp1, hp2, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩
   · subst hX
@@ -71,14 +66,6 @@ private lemma l6a_row_facts {p : ℕ} {J X : LargeEvenLabel} (h : ggRowTwoNode p
   · subst hX
     have h0 : (⟨.twE6, 0, J.n⟩ : LargeEvenLabel).rank = 0 := rfl
     rw [h0] at h9; omega
-
-private lemma l6a_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  have h2 := hp.two_le
-  rcases (by omega : p = 2 ∨ p = 3 ∨ p = 4 ∨ 5 ≤ p) with h | h | h | h
-  · exact absurd h hp2
-  · exact absurd h hp3
-  · subst h; exact absurd hp (by norm_num)
-  · exact h
 
 private theorem l6a_closeL (hKG : GGReflClassLargeInput') (hOrb : GGResCentBoundInput)
     (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) (hJr : GGForkJr) (hPump : GGForkPumpOr)
@@ -184,7 +171,7 @@ theorem ggResTwoNodeIndepL_large (hKG : GGReflClassLargeInput') (hOrb : GGResCen
             exact hCell G p B Bs x L D J y K hH hF hS hE
               (Or.inl ⟨⟨labJ, labX, hJΛ, hXΛ, hJlab, hXlab, ⟨hRowN, hp3, h9⟩⟩, hxL, hnc⟩)
     ·
-      have hp5 : 5 ≤ p := l6a_five_le (Fact.out) hp2 hp3
+      have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three (Fact.out) hp2 hp3
       have hN : 10 ≤ labX.rank + 1 := by rw [ite_eq_right hp3] at h8; omega
       rcases hA with hAx | ⟨hpg, hXA⟩
       · have hXA : GGResXDatumA p Bs L labX.rank := l6a_A_of_Ax hAx
@@ -276,7 +263,7 @@ theorem ggResTwoNodeIndepK_large (hKG : GGReflClassLargeInput') (hOrbK : GGResCe
       by_cases hp3 : p = 3
       · exact ggTwoNodeIndepAtK_three hKG hOrbK hp3 hH hy hstrong hLrefl hN9 hdvd
           (ggIndep_moving_L hFix hH hy hLrefl) e hMeq hC hφ hrefl hpair hAK hind
-      · exact l6a_closeK hKG hOrbK hFix hJr hPump hLB hSP (l6a_five_le (Fact.out) hp2 hp3) hH hy
+      · exact l6a_closeK hKG hOrbK hFix hJr hPump hLB hSP (Nat.Prime.five_le_of_ne_two_of_ne_three (Fact.out) hp2 hp3) hH hy
           hstrong (by rw [ite_eq_right hp3] at h8; omega) hdvd hXA hXs hLrefl e hMeq hC hφ hrefl hpair hAK
           hind
     rcases hA with hAx | ⟨hpg, hXA⟩
@@ -307,7 +294,7 @@ theorem ggResTwoNodeIndepK_large (hKG : GGReflClassLargeInput') (hOrbK : GGResCe
               rw [ite_eq_right hp3] at h8
               have h2 : p ^ 2 ≤ labX.rank + 1 := Nat.le_of_dvd (by omega) h1
               have h3 : 25 ≤ p ^ 2 := by
-                have := l6a_five_le (Fact.out) hp2 hp3
+                have := Nat.Prime.five_le_of_ne_two_of_ne_three (Fact.out) hp2 hp3
                 nlinarith
               omega
             rw [hp3] at h1

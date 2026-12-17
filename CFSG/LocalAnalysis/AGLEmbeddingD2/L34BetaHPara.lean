@@ -152,7 +152,7 @@ theorem D2L34BetaConf3.exists_orderThree_inverted
     hK.centralizer_eq_bot hL hc.le_K hAcard hV hVE
   refine ⟨y, hyK, hy3, fun hy₀ => hyN (hX₀ ▸ hy₀), fun u hu => hy _ (Subgroup.mem_map_of_mem π hu),
     ?_⟩
-  obtain ⟨x, hxU, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hU.2.2.2
+  obtain ⟨x, hxU, hxW⟩ := not_le_iff_exists_mem_notMem.mp hU.2.2.2
   refine ⟨⟨x, hUH hxU⟩, Subgroup.mem_subgroupOf.mpr hxU, fun h1 => hxW ?_⟩
   have : (⟨x, hUH hxU⟩ : H) ∈ primeComplementCore (G := H) 3 := (QuotientGroup.eq_one_iff _).mp h1
   exact ⟨_, this, rfl⟩
@@ -177,7 +177,7 @@ theorem d2L34BetaHPara3
   set π := QuotientGroup.mk' (primeComplementCore (G := H) 3) with hπ
   set S := CFSG.pCore 2 ↥H with hS
   have hKnc : ∃ a ∈ K, ∃ b ∈ K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isQuasisimple hK.component.2.2
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hK.component.2.2
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   have : K.Normal := hK.normal
   have hLnorm : (barM H L).Normal :=
@@ -196,7 +196,7 @@ theorem d2L34BetaHPara3
   have hW'H : (primeComplementCore (G := H) 3).map H.subtype ≤ H := Subgroup.map_subtype_le _
   have hUH : U ≤ H := hU.2.2.1.trans (sup_le hW'H hT₀H)
   have hSU : S ≤ U.subgroupOf H := fun x hx =>
-    Subgroup.mem_subgroupOf.mpr (hU.2.1 ((mem_pCore_two_iff_mem_pCoreOf x).mp hx))
+    Subgroup.mem_subgroupOf.mpr (hU.2.1 ((Quasithin.szN4_mem_pCore_iff x).mp hx))
   have hU2 : IsPGroup 2 (U.subgroupOf H) := hU.1.comap_subtype
   have hUY : (U.subgroupOf H).map (QuotientGroup.mk' S) ≤
       Subgroup.normalizer (Yt : Set (↥H ⧸ S)) := by

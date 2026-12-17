@@ -52,7 +52,7 @@ theorem heisCfg_Eel {p n : ℕ} [CharP K p] (hp2 : (2 : K) ≠ 0) {v : Fin r ⊕
   xy i j hij := Eel_comm _ _ _ _ (by rw [hab]; simp [hij])
   z1 := by
     intro h
-    obtain ⟨w, hw⟩ := exists_form_ne_zero hv
+    obtain ⟨w, hw⟩ := StandardType.RCKFlag.rckFlagSp_exists_form_ne hv
     have e := congrArg (fun g => mat r K g *ᵥ w) h
     simp only [Eel_mulVec, map_one, Matrix.one_mulVec, form_zero_right, zero_smul, add_zero] at e
     have e2 : (-2 * form w v) • v = 0 := by
@@ -161,7 +161,7 @@ theorem exists_form_one_zero {x y : Fin r ⊕ Fin r → K} (hy : y ≠ 0) (hxy :
     by_contra hx
     exact hcon ⟨(form x w)⁻¹ • w, by rw [form_smul_right, inv_mul_cancel₀ hx],
       by rw [form_smul_right, hw, mul_zero]⟩
-  obtain ⟨s, hs⟩ := exists_form_ne_zero hy
+  obtain ⟨s, hs⟩ := StandardType.RCKFlag.rckFlagSp_exists_form_ne hy
   set w₁ := (form y s)⁻¹ • s with hw₁
   have hw₁1 : form y w₁ = 1 := by rw [hw₁, form_smul_right, inv_mul_cancel₀ hs]
   refine hxy (form x w₁) (eq_of_sub_eq_zero (eq_zero_of_forall_form_eq_zero fun w => ?_))
@@ -175,7 +175,7 @@ theorem exists_form_one_zero {x y : Fin r ⊕ Fin r → K} (hy : y ≠ 0) (hxy :
 theorem form_eq_zero_of_eig (g : StatedSp r K) (hK2 : (2 : K) ≠ 0) {x y : Fin r ⊕ Fin r → K}
     (hx : mat r K g *ᵥ x = x) (hy : mat r K g *ᵥ y = -y) : form x y = 0 := by
   have h := form_mulVec g x y
-  rw [hx, hy, form_neg_right] at h
+  rw [hx, hy, ClassicalInvolution.Balance.StrongBalance.Sp.form_neg_right] at h
   have : (2 : K) * form x y = 0 := by linear_combination -h
   exact (mul_eq_zero.1 this).resolve_left hK2
 
@@ -183,7 +183,7 @@ theorem exists_eig_partner (g : StatedSp r K) (hK2 : (2 : K) ≠ 0)
     (hG2 : ∀ w, mat r K g *ᵥ (mat r K g *ᵥ w) = w) {ε : K} (hε : ε * ε = 1)
     {x : Fin r ⊕ Fin r → K} (hx0 : x ≠ 0) (hx : mat r K g *ᵥ x = ε • x) :
     ∃ y, mat r K g *ᵥ y = ε • y ∧ form x y = 1 := by
-  obtain ⟨s, hs⟩ := exists_form_ne_zero hx0
+  obtain ⟨s, hs⟩ := StandardType.RCKFlag.rckFlagSp_exists_form_ne hx0
   set y₀ := s + ε • (mat r K g *ᵥ s) with hy₀
   have h1 : mat r K g *ᵥ y₀ = ε • y₀ := by
     rw [hy₀, Matrix.mulVec_add, Matrix.mulVec_smul, hG2, smul_add, smul_smul, hε, one_smul,

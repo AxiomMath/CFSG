@@ -141,7 +141,7 @@ theorem exists_sylow_stronglyClosed_of_commutator_bound {S E : Subgroup D} (hES 
     omega
   have hSyl : IsSylowOf 2 S ⊤ := by
     by_contra htop
-    obtain ⟨P, hSP, z, hzP, hzN, hzS⟩ := GMS28.exists_mem_normalizer_of_not_isSylowOf hSp htop
+    obtain ⟨P, hSP, z, hzP, hzN, hzS⟩ := ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf hSp htop
     have hconj : rightConjugate E z ≤ S := by
       intro x hx
       rw [mem_rightConjugate_iff] at hx
@@ -152,7 +152,7 @@ theorem exists_sylow_stronglyClosed_of_commutator_bound {S E : Subgroup D} (hES 
     have hp : IsPGroup 2 (S ⊔ zpowers z : Subgroup D) :=
       P.isPGroup.to_le (sup_le hSP (zpowers_le.mpr hzP))
     have heq := hsyl.eq_of_le le_sup_left hle hp
-    exact hzS (heq ▸ mem_sup_right (mem_zpowers z))
+    exact hzS (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
   obtain ⟨-, hp, hidx⟩ := isSylowOf_iff.mp hSyl
   rw [relIndex_top_right] at hidx
   set P : Sylow 2 D := hp.toSylow hidx with hPdef

@@ -92,9 +92,9 @@ theorem eig_parts {c rm ONE : ℕ} {V : ℕ → ℕ} {Xp Yp Cp : ℕ} {e : ℕ �
         (mulB c rm (powB c rm ONE (cubeP c rm ONE Xp Yp Cp 0 e.2.1 e.2.2.1) e.2.2.2 (nat_lit 3))
           (V e.1)) = true := by
   unfold eig31021 at h
-  rw [strictF_eq] at h
-  obtain ⟨h1, h2⟩ := andB_tt h
-  exact ⟨h1, andB_tt h2⟩
+  rw [ThCent.L.strictF_eq7] at h
+  obtain ⟨h1, h2⟩ := CFSG.KS.Fi24FreeK.and_t h
+  exact ⟨h1, CFSG.KS.Fi24FreeK.and_t h2⟩
 
 theorem eigOK_of {regs : Array (Array V4)} {I X Y C : Array V4} {e : ℕ × ℕ × ℕ × ℕ}
     (hs : e.1 < regs.size) (h1 : rowsDiffer (cubeProd X Y C 0 e.2.1 e.2.2.1) I = true)
@@ -115,8 +115,8 @@ theorem conj_parts {c rm ONE : ℕ} {V : ℕ → ℕ} {Xp Yp Cp : ℕ} {d : List
           d.2.1 (nat_lit 3)) (powB c rm ONE Cp d.2.2 (nat_lit 3)))
           (wordR c rm ONE V d.1)) = true := by
   unfold conj31021 at h
-  rw [strictF_eq] at h
-  exact andB_tt h
+  rw [ThCent.L.strictF_eq7] at h
+  exact CFSG.KS.Fi24FreeK.and_t h
 
 theorem conjOK_of {regs : Array (Array V4)} {X Y C : Array V4} {d : List ℕ × ℕ × ℕ} {i j : ℕ}
     (hs : ∀ r ∈ d.1, r < regs.size)
@@ -176,7 +176,7 @@ theorem thPlaneOK_K : thPlaneOK () = true := by
   · rw [List.all_eq_true]
     intro e he
     have h := List.all_eq_true.1 p31021_eig e he
-    rw [strictF_eq] at h
+    rw [ThCent.L.strictF_eq7] at h
     obtain ⟨h1, h2, h3, h4⟩ := eig_facts e he
     exact eig_of pX pY pC h1 h2 h3 h4 h
   · rw [slp5.1]
@@ -189,7 +189,7 @@ theorem thPlaneOK_K : thPlaneOK () = true := by
     intro i hi j hj
     have hrow := conjRow hi
     unfold conjRow31021 at hrow
-    rw [strictF_eq, List.all_eq_true] at hrow
+    rw [ThCent.L.strictF_eq7, List.all_eq_true] at hrow
     rcases Bool.or_eq_true_iff.1 (hrow j (List.mem_range.2 hj)) with h | h
     · rw [Nat.eq_of_beq_eq_true h]
       rfl

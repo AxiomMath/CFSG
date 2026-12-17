@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Swap
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Conj
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NonSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_mem_not_zpowers {z : G} {U : Subgroup G} (hU : IVK.IsFourSubgroup
   push Not at hcon
   have hle : U ≤ zpowers z := hcon
   have hz2 : z ^ 2 = 1 := by
-    have := four_sq_eq_one hU hzU
+    have := Stage1.Thm3.Sec6.P49T.sq_of_four hU hzU
     rwa [← pow_two] at this
   have h1 : Nat.card ↥U ≤ Nat.card ↥(zpowers z) := Subgroup.card_le_of_le hle
   have h2 : Nat.card ↥(zpowers z) ≤ 2 := by
@@ -31,26 +32,10 @@ theorem exists_mem_not_zpowers {z : G} {U : Subgroup G} (hU : IVK.IsFourSubgroup
   have := hU.2
   omega
 
-omit [Finite G] in
-theorem comm_of_mem_four {U : Subgroup G} (hU : IVK.IsFourSubgroup U) {a b : G} (ha : a ∈ U)
-    (hb : b ∈ U) : a * b = b * a := by
-  have := hU.1.toIsMulCommutative
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥U) ⟨b, hb⟩)
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (U : Subgroup G) (c : G) :
-    (U.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = U := by
-  ext y
-  constructor
-  · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro hy
-    exact ⟨c * y * c⁻¹, ⟨y, hy, rfl⟩, by simp [mul_assoc]⟩
-
 theorem lemma29Alt_of_map_conj_inv {z : G} {k : Kind} (U : Subgroup G) (c : G)
     (h : Lemma29Alt z k (U.map (MulAut.conj c⁻¹).toMonoidHom)) : Lemma29Alt z k U := by
   have := lemma29Alt_map_conj (z := z) (k := k) _ c h
-  have e := map_conj_map_conj_inv U c⁻¹
+  have e := StandardType.ggQ2s08t1c_map_conj_map_conj_inv U c⁻¹
   rw [inv_inv] at e
   rwa [e] at this
 
@@ -65,7 +50,7 @@ theorem twoNilp_centralizer_of_nonswap {z : G} {k : Kind} {S : Subgroup G}
     {U : Subgroup G} (hU : IVK.IsFourSubgroup U) (hzU : z ∈ U) {u : G} (huU : u ∈ U)
     (huS : u ∈ S) (hu1 : u ∉ zpowers z) (hu : u ∈ Cen z)
     (hnsw : ¬ Swaps z u L₁ L₂) : TwoNilp ↥(centralizer (U : Set G)) := by
-  have hu2 : u * u = 1 := four_sq_eq_one hU huU
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU huU
   rcases swaps_or_normalizes hp.ne hp.comps hu with hsw | ⟨hc₁, hc₂⟩
   · exact absurd hsw hnsw
   · have hn₁ : toBar z ⟨u, hu⟩ ∈ normalizer (L₁ : Set (CentralizerBar z)) := by
@@ -93,7 +78,7 @@ theorem lemma29Alt_of_z_mem {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx
     show u ∈ centralizer ({z} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact comm_of_mem_four hU huU hzU
-  have hu2 : u * u = 1 := four_sq_eq_one hU huU
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU huU
   by_cases hsw : Swaps z u L₁ L₂
   · exact hswap u huS hu hu2 hu1 hsw U hU hzU huU
   · exact Or.inl ((hasNormal2Compl_iff_twoNilp _).mpr
@@ -130,7 +115,7 @@ theorem lemma29FirstAt_of_pair {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2
     show u ∈ centralizer ({z} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact comm_of_mem_four hU₁ huU₁ hzU₁
-  have hu2 : u * u = 1 := four_sq_eq_one hU₁ huU₁
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU₁ huU₁
   have hW : IsPGroup 2 ↥(zpowers u) := by
     have hord : orderOf u ∣ 2 ^ 1 := by
       rw [pow_one]

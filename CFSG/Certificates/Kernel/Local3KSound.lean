@@ -6,6 +6,9 @@ import all CFSG.Certificates.Kernel.LocalCompCubSound
 import CFSG.Certificates.Kernel.Co1BMulSound
 import CFSG.Sporadic.HS.SmallF2Spec
 import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Local3Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound
 
 namespace CFSG.KC.Local3K
 
@@ -18,27 +21,13 @@ open scoped Matrix
 theorem seqN_eq {α : Sort _} (y : Nat) (k : Nat → α) : seqN y k = k y := by
   cases y <;> rfl
 
-theorem getD_cases {α : Type*} (L : List α) (c : Nat) (x : α) : L.getD c x ∈ L ∨ L.getD c x = x := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : L[c]? with
-  | none => exact Or.inr rfl
-  | some y => exact Or.inl (List.mem_of_getElem? h)
-
 theorem mat_mul (d X Y : Nat) : rowsMatrix d (unpackR d (mulF d X Y)) =
     rowsMatrix d (unpackR d X) * rowsMatrix d (unpackR d Y) :=
   CFSG.KC.LocalComp.Cub.rowsMatrix_unpackR_mulF d X Y
 
-theorem mat_id (d : Nat) : rowsMatrix d (unpackR d (idF d)) = 1 :=
-  CFSG.KC.LocalComp.Cub.rowsMatrix_unpackR_idF d
-
 theorem mat_pow {d X e : Nat} (he : e < 65536) :
     rowsMatrix d (unpackR d (powK d X e)) = rowsMatrix d (unpackR d X) ^ e :=
   CFSG.KC.LocalComp.Cub.rowsMatrix_powF (nb := 16) (by norm_num; exact he)
-
-theorem vec_vmF (d X v : Nat) :
-    toVecD d (vmF d X v) = toVecD d v ᵥ* rowsMatrix d (unpackR d X) := by
-  rw [← CFSG.KC.F2W.vecMulN_unpackR]
-  exact toVecD_vecMulN d _ _
 
 theorem mod_eq_of_toVecD {d u w : Nat} (h : toVecD d u = toVecD d w) : u % 2 ^ d = w % 2 ^ d := by
   apply Nat.eq_of_testBit_eq
@@ -56,14 +45,14 @@ variable {d : Nat} {S : Submonoid (Matrix (Fin d) (Fin d) (ZMod 2))}
 theorem evalLettersK_mem {L : List Nat} (hL : ∀ X ∈ L, rowsMatrix d (unpackR d X) ∈ S) :
     ∀ w : List Nat, rowsMatrix d (unpackR d (evalLettersK d L w)) ∈ S
   | [] => by
-    rw [evalLettersK, mat_id]
+    rw [evalLettersK, F2AlgRank.unpackR_mat_idF]
     exact S.one_mem
   | c :: w => by
     rw [evalLettersK, mat_mul]
     refine S.mul_mem ?_ (evalLettersK_mem hL w)
-    rcases getD_cases L c (idF d) with h | h
+    rcases getD_mem_or L c (idF d) with h | h
     · exact hL _ h
-    · rw [h, mat_id]
+    · rw [h, F2AlgRank.unpackR_mat_idF]
       exact S.one_mem
 
 theorem extendLettersK_mem : ∀ (ds : List (List Nat)) {L : List Nat},
@@ -86,7 +75,7 @@ theorem evalGenK_mat {m : Nat} {x : Fin m → Sˣ} {G Gi : List Nat}
     ∀ w : List (Fin m × Bool), rowsMatrix d (unpackR d (evalGenK d G Gi w)) =
       valHom S (FreeGroup.lift x (FreeGroup.mk w))
   | [] => by
-    rw [evalGenK, mat_id, ← FreeGroup.one_eq_mk, map_one, map_one]
+    rw [evalGenK, F2AlgRank.unpackR_mat_idF, ← FreeGroup.one_eq_mk, map_one, map_one]
   | (i, b) :: w => by
     have e : FreeGroup.lift x (FreeGroup.mk ((i, b) :: w)) =
         (if b then x i else (x i)⁻¹) * FreeGroup.lift x (FreeGroup.mk w) := by
@@ -179,12 +168,6 @@ theorem mergeRoundsK_perm : ∀ (f : Nat) (ls : List (List Nat)),
   | 0, _ => List.Perm.refl _
   | f + 1, ls => (mergeRoundsK_perm f _).trans (mergePairsK_perm ls)
 
-theorem flatten_singletons : ∀ l : List Nat, (l.map fun x => [x]).flatten = l
-  | [] => rfl
-  | a :: l => by
-    rw [List.map_cons, List.flatten_cons, flatten_singletons l]
-    rfl
-
 theorem sortK_perm {l s : List Nat} (h : sortK l = some s) : s.Perm l := by
   have hp := mergeRoundsK_perm 64 (l.map fun x => [x])
   rw [flatten_singletons] at hp
@@ -273,9 +256,9 @@ theorem local3_units {d A B : Nat} {csA csB : List Char} {m : Nat} {D : Local3Da
     rw [List.length_map, hlen]
   have hGi_mem : ∀ i : Fin m, rowsMatrix d (unpackR d (G.getD i (idF d))) ∈ S := by
     intro i
-    rcases getD_cases G i (idF d) with h | h
+    rcases getD_mem_or G i (idF d) with h | h
     · exact hGS _ h
-    · rw [h, mat_id]
+    · rw [h, F2AlgRank.unpackR_mat_idF]
       exact S.one_mem
   have hne : ∀ i : Fin m, D.ords.getD i 0 ≠ 0 := fun i => (hords i i.2).1.1.1
   have hlt : ∀ i : Fin m, D.ords.getD i 0 < 65536 := fun i => (hords i i.2).1.2
@@ -283,7 +266,7 @@ theorem local3_units {d A B : Nat} {csA csB : List Char} {m : Nat} {D : Local3Da
     intro i
     have e := congrArg (fun X => rowsMatrix d (unpackR d X))
       (Nat.eq_of_beq_eq_true (hords i i.2).2)
-    rw [mat_pow (hlt i), mat_id] at e
+    rw [mat_pow (hlt i), F2AlgRank.unpackR_mat_idF] at e
     exact e
   let x : Fin m → Sˣ := fun i => unitOf S (hGi_mem i) (hne i) (hpow i)
   have hxval : ∀ i : Fin m, rowsMatrix d (unpackR d (G.getD i (idF d))) = valHom S (x i) :=
@@ -313,7 +296,7 @@ theorem rels_of_relsK {d m : Nat} {S : Submonoid (Matrix (Fin d) (Fin d) (ZMod 2
   unfold relsK at h
   rw [List.all_eq_true] at h
   have e := congrArg (fun X => rowsMatrix d (unpackR d X)) (Nat.eq_of_beq_eq_true (h r hr))
-  rw [hW, mat_id, ← map_one (valHom S)] at e
+  rw [hW, F2AlgRank.unpackR_mat_idF, ← map_one (valHom S)] at e
   exact valHom_injective S e
 
 theorem lift_posW {H : Type*} [Group H] {m : Nat} {x : Fin m → H} (hx : ∀ i, x i ^ 2 = 1)
@@ -337,7 +320,7 @@ theorem posOK_mem {m : Nat} {rq : List (List (Fin m × Bool))} :
     intro r' hr'
     rcases List.mem_cons.1 hr' with rfl | hr'
     · rw [h.1]
-      exact getD_cases rq k []
+      exact getD_mem_or rq k []
     · exact posOK_mem rs ks h.2 r' hr'
   | [], _ :: _, h => by simp [posOK] at h
   | _ :: _, [], h => by simp [posOK] at h

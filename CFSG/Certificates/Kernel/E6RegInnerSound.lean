@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.E6RegInner
 public import CFSG.Certificates.Kernel.E6RegPairSound
 public import CFSG.Certificates.Kernel.E6PlaneLinesSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem vec3_combVec (c₁ c₂ : ℕ) (v₁ v₂ : List ℕ) :
       (c₁ : ZMod 3) • vec3 (τ := .E6) v₁ + (c₂ : ZMod 3) • vec3 (τ := .E6) v₂ := by
   funext j
   simp only [vec3, combVec, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  rw [getD_range_map' _ _ j.2, ZMod.natCast_mod]
+  rw [getD_map_range _ _ j.2, ZMod.natCast_mod]
   push_cast
   rfl
 
@@ -54,7 +55,7 @@ theorem root_add_of_sumRootL {a b : ℕ} (ha : a < e6Certificate.roots.length)
     have := congrArg (fun l : List ℤ => l[(i : ℕ)]?) hcv
     simpa [List.getElem?_zipWith, List.getElem?_ofFn] using this
   rw [← this]
-  exact RootCertificate.isRoot_root e6Certificate_check c hc
+  exact RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check c hc
 
 theorem exists_a2_of_a2FixedL {kvec t : List ℕ} {w : WeylGroup .E6}
     (hrep : e6Certificate.Represents t w)
@@ -69,8 +70,8 @@ theorem exists_a2_of_a2FixedL {kvec t : List ℕ} {w : WeylGroup .E6}
   have hbkill := hbk
   simp only [killIdx, List.mem_filter, List.mem_range] at hak hbk
   refine ⟨e6Certificate.root a, e6Certificate.root b,
-    RootCertificate.isRoot_root e6Certificate_check a hak.1,
-    RootCertificate.isRoot_root e6Certificate_check b hbk.1, root_add_of_sumRootL hak.1 hbk.1 hsum,
+    RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check a hak.1,
+    RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check b hbk.1, root_add_of_sumRootL hak.1 hbk.1 hsum,
     triPairing_eq_zero_of_mem_killIdx hakill, triPairing_eq_zero_of_mem_killIdx hbkill, ?_, ?_⟩
   · rw [← RootCertificate.tupleVec_eq hrep]
     exact List.ofFn_injective (by simpa [fixesIdxL] using hafix)
@@ -80,7 +81,7 @@ theorem exists_a2_of_a2FixedL {kvec t : List ℕ} {w : WeylGroup .E6}
 theorem isConj3_comb {a₁ a₂ b₁ b₂ : Fin Tag.E6.rank → ZMod 3} {t : WeylGroup .E6}
     (h₁ : IsConj3 a₁ b₁ t) (h₂ : IsConj3 a₂ b₂ t) (c₁ c₂ : ZMod 3) :
     IsConj3 (c₁ • a₁ + c₂ • a₂) (c₁ • b₁ + c₂ • b₂) t := fun v => by
-  rw [triPairing_comb', triPairing_comb', h₁ v, h₂ v]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_comb, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_comb, h₁ v, h₂ v]
 
 theorem shift_conj {a b : Fin Tag.E6.rank → ZMod 3} {t w : WeylGroup .E6} (h : IsConj3 a b t)
     (hw : w ∈ charStabilizer (triChar b)) :
@@ -133,7 +134,7 @@ theorem e6RegularInnerLine_of_checks {rows : List (List ℕ)}
     have hconj := isConj3_comb h₁ h₂ c₁ c₂
     have hkw : triPairing (vec3 (τ := .E6) (combVec c₁.val c₂.val r7 c0))
         (e6Shift (h⁻¹ * w * h)) = 0 := by
-      rw [hkP, triPairing_comb', hsh₁, hsh₂, ← triPairing_comb']
+      rw [hkP, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_comb, hsh₁, hsh₂, ← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_comb]
       exact hk
     rcases h4 with h4 | h4 | h4
     · exact absurd h4 hne

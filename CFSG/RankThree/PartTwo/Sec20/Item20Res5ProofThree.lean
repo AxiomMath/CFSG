@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
 import CFSG.RankThree.PartTwo.Sec4.T444.Step452
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 
@@ -82,8 +83,8 @@ theorem mem_pCore_of_isSimpleGroup {M K : Subgroup G} (hKM : K ≤ M)
     show ι _ ∈ R ⊓ K'
     rw [← hk']
     exact ⟨hr, hrK⟩
-  have h1 := (Sec18.mem_pCore_iff_mem_pCoreOf _).mp (hJO hJmem)
-  rw [Sec18.mem_pCore_iff_mem_pCoreOf]
+  have h1 := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp (hJO hJmem)
+  rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   exact hOKM h1
 
 theorem conj_mem_centralizer_of_normal {X : Type*} [Group X] {Q : Subgroup X} (hQ : Q.Normal)
@@ -316,7 +317,7 @@ theorem item203One1_of_items
     rw [Res5.pRank_top_quotient_eq P2 hP23,
       ← CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 3 (by norm_num) M]
     obtain ⟨P, hP, hP2', hMP⟩ := h.1.mem_scriptM.1.1
-    exact (Sec18.pRank_le_localRank_of_isTwoLocal Nat.prime_three ⟨P, hP, hP2', hMP⟩).trans
+    exact (PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal Nat.prime_three ⟨P, hP, hP2', hMP⟩).trans
       h.1.toTheoremFourHyp.localRank_three.le
   have hkey : ∀ z ∈ Q, (∀ q ∈ Q, z * q = q * z) → z ^ 3 = 1 → z ∈ Bs := by
     intro z hzQ hzc hz3

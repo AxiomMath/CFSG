@@ -100,7 +100,7 @@ theorem false_of_conj_xUnit_pow [Fintype K] (ι : K →+* L) (i : Fin τ.rank) {
     simp only [Units.val_mul, mul_apply_eq_comp, coe_xUnit] at h1
     rw [xOp_eq_sum_xCoeff, xOp_eq_sum_xCoeff] at h1
     simp only [LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
-      Finsupp.coe_finsetSum, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] at h1
+      FunLike.coe_sum, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul] at h1
     exact h1
   have := coeff_one_eq_zero_of_forall ι hm hq x y key
   rw [hx1] at this

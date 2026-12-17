@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutFixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroCoordinates
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem card_isometryGroup_three (hodd : ringChar F ≠ 2) (R : GL (Fin 3) F)
     (hR : (R : Matrix (Fin 3) (Fin 3) F)ᵀ = R) :
     Nat.card (CatalogueBGraphForm.isometryGroup 3 F R) =
       2 * (Nat.card F * (Nat.card F ^ 2 - 1)) := by
-  have hodd' : Odd (Nat.card F) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two F hodd
+  have hodd' : Odd (Nat.card F) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hodd
   have hnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hodd R hR
   obtain ⟨d, psi, e, -⟩ :=
     CatalogueBOrthogonalThreeSimilarity.finite_odd_orthogonal_three_trace_zero_similarity hodd'
@@ -60,17 +61,6 @@ theorem card_isometryGroup_three (hodd : ringChar F ≠ 2) (R : GL (Fin 3) F)
     Nat.card_congr (CatalogueBLinearTwo.pglEquivCoordinateD_all_fields F).toEquiv.symm,
     card_rootsOfUnity_two h2, CFSG.GorensteinWalter.pgl2_card_formula]
   ring
-
-omit [Finite F] in
-theorem eq_one_or_eq_neg_one_of_sq_eq_one (u : Fˣ) (hu : u ^ 2 = 1) : u = 1 ∨ u = -1 := by
-  have hu' : (u : F) * (u : F) = 1 := by
-    have := congrArg Units.val hu
-    simpa [sq] using this
-  rcases mul_self_eq_one_iff.1 hu' with h | h
-  · left
-    exact Units.ext (by simpa using h)
-  · right
-    exact Units.ext (by simpa using h)
 
 omit [Finite F] in
 theorem card_soForm_mul_two (hodd : ringChar F ≠ 2) (R : GL (Fin 3) F) :
@@ -108,7 +98,7 @@ theorem card_soForm_mul_two (hodd : ringChar F ≠ 2) (R : GL (Fin 3) F) :
     · rintro ⟨g, rfl⟩
       exact (mem_rootsOfUnity 2 _).2 (hsq g)
     · intro hu
-      rcases eq_one_or_eq_neg_one_of_sq_eq_one u ((mem_rootsOfUnity 2 u).1 hu) with rfl | rfl
+      rcases sq_eq_one_dichotomy u ((mem_rootsOfUnity 2 u).1 hu) with rfl | rfl
       · exact ⟨1, map_one d⟩
       · refine ⟨⟨-1, hneg⟩, ?_⟩
         apply Units.ext

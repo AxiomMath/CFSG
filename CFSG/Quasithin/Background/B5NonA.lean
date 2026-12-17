@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B5IrrA
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -139,7 +140,7 @@ theorem commSub_commV_eq (hperf : ⁅L, L⁆ = L) : commSub (commV L) L = commV 
 theorem commutator_L_A_eq (h : B51Hyp G L) (hAG : A ≤ G) (hA2 : IsPGroup 2 A) (hAne : A ≠ ⊥) :
     ⁅L, A⁆ = L := by
   have hn : ∀ b ∈ A, ∀ k ∈ L, b * k * b⁻¹ ∈ L := fun b hb k hk => normal_L h b (hAG hb) k hk
-  rcases B1Red.commutator_eq_or_commute (Or.inl (B1Red.isQuasisimple_to_open (quasi_L h))) hn
+  rcases B1Red.commutator_eq_or_commute (Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (quasi_L h))) hn
     with h1 | h1
   · exact h1
   · exfalso
@@ -151,8 +152,8 @@ theorem commutator_L_A_eq (h : B51Hyp G L) (hAG : A ≤ G) (hA2 : IsPGroup 2 A) 
 omit [Finite V] in
 theorem sup_le_stabSub {J : Subgroup V} (hL : ∀ x ∈ L, ∀ w ∈ J, x w ∈ J)
     (hA : ∀ a ∈ A, ∀ w ∈ J, a w ∈ J) : L ⊔ A ≤ stabSub J :=
-  sup_le (fun x hx => mem_stabSub_of_inv (hL x hx) (hL x⁻¹ (L.inv_mem hx)))
-    (fun a ha => mem_stabSub_of_inv (hA a ha) (hA a⁻¹ (A.inv_mem ha)))
+  sup_le (fun x hx => LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hL x hx) (hL x⁻¹ (L.inv_mem hx)))
+    (fun a ha => LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hA a ha) (hA a⁻¹ (A.inv_mem ha)))
 
 theorem exists_chief_pair (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L)
     (hU : ¬ commV L ∈ IrrPlus L ⊤) (hA : IsFFStarMin G A) :
@@ -166,7 +167,7 @@ theorem exists_chief_pair (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L)
   have hLperf' : Group.IsPerfect ↥L := hLq.1
   have hLperf : ⁅L, L⁆ = L := Subgroup.commutator_eq_self
   have hLnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open hLq)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq)
   have hLne : commV L ≠ ⊥ := by
     intro h0
     rw [commV_eq_commSub, commSub_eq_bot_iff] at h0
@@ -177,11 +178,11 @@ theorem exists_chief_pair (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L)
     exact h0 (Subgroup.mem_top v) l l.2
   obtain ⟨I, hI⟩ := B1Red.exists_mem_irrPlus hLperf hLne
   have hE : oTwoUpper L = L := B1Red.oTwoUpper_eq_of_perfect hLperf'
-  have hCF := B1Red.allTwoChiefFactorsCentral_of_quasisimple (B1Red.isQuasisimple_to_open hLq)
+  have hCF := B1Red.allTwoChiefFactorsCentral_of_quasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq)
   have hLA := commutator_L_A_eq h hAG hA2 hA.1.2.1
   have hIA : ∀ a ∈ A, ∀ w ∈ I, a w ∈ I := by
     intro a ha w hw
-    have h1 := B1_5_3 hV hA hE hLA hCF a ha I hI
+    have h1 := B7_2_2 hV hA hE hLA hCF a ha I hI
     have h2 : a w ∈ I.map a.toMonoidHom := Subgroup.mem_map_of_mem _ hw
     rwa [h1] at h2
   obtain ⟨hIL, hIcomm, hIlt, hIirr⟩ := irr_data hI

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D2Decomp
 public import CFSG.Quasithin.Background.A1cA131
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -152,7 +154,7 @@ theorem isCyclic_inf_centralizer_of_faithful {X P A : Subgroup (MulAut V)} {p : 
   have hPK : P ≤ K := le_sup_left
   let ā : ↥K := ⟨a, haK⟩
   have hā2 : ā ^ 2 = 1 := Subtype.ext (hA2.2 a haA)
-  have hT2 : IsPGroup 2 (Subgroup.zpowers ā) := A1c.isPGroup_two_zpowers hā2
+  have hT2 : IsPGroup 2 (Subgroup.zpowers ā) := GroupTheory.isPGroup_zpowers_of_sq_eq_one hā2
   have hT1 : Subgroup.zpowers ā ≠ ⊥ := by
     intro h
     rw [Subgroup.zpowers_eq_bot] at h
@@ -257,7 +259,7 @@ theorem D2_14_4 (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r : ℚ
   have hcard : Nat.card ↥(A.subgroupOf K) = 2 ^ rk A := by
     rw [← card_eq_two_pow_of_isPGroup hA2.isElemAbelian2.isPGroup]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv
-  have := le_pRank Nat.prime_two (X := ⊤) le_top hE hcard
+  have := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two (H := ⊤) le_top hE hcard
   omega
 
 end CFSG.Quasithin

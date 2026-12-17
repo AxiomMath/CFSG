@@ -242,14 +242,14 @@ private lemma trace_eq_finrank [Fintype Ω] {E : Matrix Ω Ω ℝ} {W : Submodul
     (hE2 : E * E = E) (hEW : ∀ v, v ∈ W ↔ E *ᵥ v = v) :
     E.trace = Module.finrank ℝ W := by
   classical
-  have hP : LinearMap.IsProj W (Matrix.toLin' E) := by
+  have hP : LinearMap.IsProj W E.mulVecLin := by
     constructor
     · intro x
-      rw [hEW, toLin'_apply, mulVec_mulVec, hE2]
+      rw [hEW, Matrix.mulVecLin_apply, mulVec_mulVec, hE2]
     · intro x hx
-      rw [toLin'_apply]
+      rw [Matrix.mulVecLin_apply]
       exact (hEW x).1 hx
-  rw [← Matrix.trace_toLin'_eq, hP.trace]
+  rw [← Matrix.trace_mulVecLin_eq, hP.trace]
 
 private lemma orbitalMatrix_mul_projector [Fintype Ω] {p : orbitRel.Quotient K (Ω × Ω) → ℝ}
     {E : Matrix Ω Ω ℝ} (hE2 : E * E = E) (hEW : ∀ v, v ∈ jointEigenspace p ↔ E *ᵥ v = v)

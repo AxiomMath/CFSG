@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckW
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import all CFSG.Fischer.F4
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -50,7 +51,7 @@ theorem Fsub_inf_A₁sub : Fsub ⊓ A₁sub = Z₂sub := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [x₃Mat, x₄Mat, Matrix.mul_apply, Fin.sum_univ_five])
   rw [e]
-  exact mul_mem (mem_sup_left (x₃SU_mem γ)) (mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_left (x₃SU_mem γ)) (Subgroup.mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, rfl⟩))
 
 theorem X₃sub_inf_ZX₄sub : X₃sub ⊓ ZX₄sub = ⊥ := by
   rw [eq_bot_iff]
@@ -106,8 +107,8 @@ theorem exists_Fsub_of_mem_Z₂sub {g : SU52} (hg : g ∈ Z₂sub) :
       (f₂ * (x₂SU F4.ω * f₂ * (x₂SU F4.ω)⁻¹)) := by
   obtain ⟨γ, β, hβ, hm⟩ := exists_of_mem_Z₂sub hg
   have hZ₁ : ∀ (b : F4) (h : (0 : F4) * bar 0 = b + bar b), x₁SU 0 b h ∈ Fsub := fun b h =>
-    mem_sup_left (mem_sup_left (mem_x₁Sub.2 ⟨0, b, rfl, rfl⟩))
-  have hX₃ : ∀ q : F4, x₃SU q ∈ Fsub := fun q => mem_sup_left (mem_sup_right (x₃SU_mem q))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_x₁Sub.2 ⟨0, b, rfl, rfl⟩))
+  have hX₃ : ∀ q : F4, x₃SU q ∈ Fsub := fun q => Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem q))
   refine ⟨x₁SU 0 _ (trF4_valid (bar F4.ω * γ)), hZ₁ _ _,
     x₁SU 0 _ (trF4_valid γ) * x₃SU (β + trF4 (bar F4.ω * γ) + trF4 γ),
     mul_mem (hZ₁ _ _) (hX₃ _), ext_mat ?_⟩
@@ -128,7 +129,7 @@ theorem mem_closure_orbV (c : Fin 3 → F4) : c ∈ AddSubmonoid.closure (Set.ra
     · exact ⟨by convert hv 0 using 1; decide, by convert hv 1 using 1; decide⟩
   have key : ∀ (i : Fin 3) (a : F4), Pi.single i a ∈ AddSubmonoid.closure (Set.range orbV) := by
     intro i a
-    rcases F4_cases a with rfl | rfl | rfl | rfl
+    rcases LargeExtraspecial.SMod20.Aut.F4_cases a with rfl | rfl | rfl | rfl
     · rw [Pi.single_zero]
       exact zero_mem _
     · exact (hb i).1

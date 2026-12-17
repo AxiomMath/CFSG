@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBS3Vertex
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyModel
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.FrattiniChief
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -58,7 +63,7 @@ theorem exists_ctx_of_hom [Finite G] (hP : S3Par L P d) (hk : k ∈ L) (hko : or
     rwa [hko] at this
   have hk'3 : k' ^ 3 = 1 := Subtype.ext (by simpa [hk'] using hk3)
   have hσ3 : ψ k' ^ 3 = 1 := by rw [← map_pow, hk'3, map_one]
-  have hkL : k ∉ pCoreOf 2 L := not_mem_pCoreOf_of_orderOf_three hko
+  have hkL : k ∉ pCoreOf 2 L := AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three hko
   have hσ1 : ψ k' ≠ 1 := fun h => hkL (by rw [← hk']; exact (hker k').mp h)
   obtain ⟨hτ2, hτσ, hgen0, hord⟩ := perm3_facts (ψ k') hσ3 hσ1
   obtain ⟨t', ht'⟩ := hsurj (Equiv.swap (0 : Fin 3) 1)
@@ -94,7 +99,7 @@ theorem exists_ctx_of_hom [Finite G] (hP : S3Par L P d) (hk : k ∈ L) (hko : or
       rwa [hx3] at this
     have hx3' : x' ^ 3 = 1 := Subtype.ext (by simpa [hx'] using hx3x)
     have hσx3 : ψ x' ^ 3 = 1 := by rw [← map_pow, hx3', map_one]
-    have hxL : x ∉ pCoreOf 2 L := not_mem_pCoreOf_of_orderOf_three hx3
+    have hxL : x ∉ pCoreOf 2 L := AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three hx3
     have hσx1 : ψ x' ≠ 1 := fun h => hxL (by rw [← hx']; exact (hker x').mp h)
     rcases hord (ψ x') hσx3 hσx1 with h | h
     · left
@@ -162,11 +167,11 @@ theorem Ctx.rel [Finite G] (h : Ctx L P d k t) {Γ : Type*} [Group Γ] (μ : ↥
   have hkne : μ h.kP ≠ 1 := by
     intro h1
     rw [hker] at h1
-    exact not_mem_pCoreOf_of_orderOf_three (L := P) h.hk3 h1
+    exact AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three (H := P) h.hk3 h1
   have hdne : μ h.dP ≠ 1 := by
     intro h1
     rw [hker] at h1
-    exact not_mem_pCoreOf_of_orderOf_three (L := P) h.hd3 h1
+    exact AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three (H := P) h.hd3 h1
   have ht2 : μ h.tP ^ 2 = 1 := by
     rw [← map_pow, hker, Subgroup.coe_pow, htv]
     exact h.ht2
@@ -214,27 +219,6 @@ theorem Ctx.d_mem_cent (h : Ctx L P d k t) : d ∈ dsCentMod P L (pCoreOf 2 P) :
 theorem pow_four_of_pow_three {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) : g ^ 4 = g := by
   calc g ^ 4 = g ^ 3 * g := pow_succ g 3
     _ = g := by rw [h, one_mul]
-
-theorem zpow_cases_of_pow_three {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) (hg1 : g ≠ 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g ∨ g ^ k = g ^ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hord : orderOf g = 3 := orderOf_eq_prime hg hg1
-  have hk : g ^ (k % 3) = g ^ k := by
-    have h0 : g ^ (k % (orderOf g : ℤ)) = g ^ k := by
-      exact zpow_mod_orderOf g k
-    rw [hord] at h0
-    exact_mod_cast h0
-  have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h3 with h | h | h
-  · left
-    rw [h, zpow_zero] at hk
-    exact hk.symm
-  · right; left
-    rw [h, zpow_one] at hk
-    exact hk.symm
-  · right; right
-    rw [h] at hk
-    exact hk.symm.trans (by simp)
 
 theorem nine_dvd_card {H : Type*} [Group H] [Finite H] (a b : H) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hba : b ≠ a) (hba2 : b ≠ a ^ 2) :
@@ -291,7 +275,7 @@ theorem nine_dvd_card {H : Type*} [Group H] [Finite H] (a b : H) (ha : a ^ 3 = 1
   have key : Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b)
       * Nat.card ↥(Subgroup.zpowers a ⊓ Subgroup.zpowers b)
       = Nat.card ↥(Subgroup.zpowers a) * Nat.card ↥(Subgroup.zpowers b) :=
-    CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hcomm
+    card_sup_mul_card_inf_of_comm hcomm
   have hbot : Nat.card ↥(⊥ : Subgroup H) = 1 := by
     exact Subgroup.card_bot
   rw [hinf, hbot, hA, hB] at key
@@ -380,10 +364,6 @@ theorem ne_and_ne_sq_of_inverts {Γ : Type*} [Group Γ] {a b c : Γ} (ha3 : a ^ 
         _ = a * c := by rw [ha4]
     exact (mul_right_cancel (e1.symm.trans hbc)).symm
 
-theorem finite_mulAut_of_finite {W : Type*} [Group W] [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun _f : MulAut W => (_f : W → W))
-    (fun _f _g hfg => MulEquiv.ext (fun x => congrFun hfg x))
-
 theorem Ctx.relIndex_sixteen [Finite4 G] (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful)
     (hRankBounds : DSLeaf LeafRankBounds) (h : Ctx L P d k t) :
     (dsFrattini (pCoreOf 2 P)).relIndex (pCoreOf 2 P) = 16 := by
@@ -441,7 +421,7 @@ theorem Ctx.relIndex_sixteen [Finite4 G] (hFrattiniFaithful : DSLeaf LeafFrattin
       exact hle
     have h16 : 2 ^ 5 ≤ 16 := le_trans h5 h2n
     norm_num at h16
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hn
   have hker : ∀ p : ↥P, actHom hPQ hPΦ p = 1 ↔ (p : G) ∈ pCoreOf 2 P := by
     intro p
     rw [actHom_eq_one_iff hPQ hPΦ p]
@@ -451,7 +431,7 @@ theorem Ctx.relIndex_sixteen [Finite4 G] (hFrattiniFaithful : DSLeaf LeafFrattin
   obtain ⟨hne1, hne2⟩ := ne_and_ne_sq_of_inverts ha3 ha1 hca hbc
   have : Finite (MulAut (↥(pCoreOf 2 P) ⧸
       (dsFrattini (pCoreOf 2 P)).subgroupOf (pCoreOf 2 P))) :=
-    finite_mulAut_of_finite
+    finite_mulAut_82
   have hdiv : 9 ∣ Nat.card (MulAut (↥(pCoreOf 2 P) ⧸
       (dsFrattini (pCoreOf 2 P)).subgroupOf (pCoreOf 2 P))) :=
     nine_dvd_card (actHom hPQ hPΦ h.kP) (actHom hPQ hPΦ h.dP) ha3 hb3 hba.symm ha1 hb1 hne1 hne2

@@ -253,3 +253,160 @@ end Completion
 end RankTwoAmalgam
 
 end CFSG.Quasithin
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem burnsideF46_stv_lv_eq_map (c : α.Completion Y) :
+    stv c c.lv = (⊤ : Subgroup α.G2).map (f2 (c := c)) := by
+  refine le_antisymm (fun g hg => ?_) ?_
+  · obtain ⟨a, rfl⟩ := stv_lv_le_range_f2 c hg
+    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_top a)
+  · rintro _ ⟨a, -, rfl⟩
+    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a)
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem burnsideF46_pathMap_zero_x (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
+    {ph : GPath α.graphHat n} (h0 : ph 0 = xhat) : (c.graphCovering hc).pathMap ph 0 = c.xv := by
+  rw [GraphCovering.pathMap_apply, h0]
+  exact Θ_xhat c hc
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem burnsideF46_pathMap_zero_l (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
+    {ph : GPath α.graphHat n} (h0 : ph 0 = lhat) : (c.graphCovering hc).pathMap ph 0 = c.lv := by
+  rw [GraphCovering.pathMap_apply, h0]
+  exact Θ_lhat c hc
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem burnsideF46_Θ_smul_xi2 (c : α.Completion Y) (hc : c.IsFaithful) (a : α.G2)
+    (v : α.Γhat) : c.Θ hc (α.xi2 a • v) = f2 (c := c) a • c.Θ hc v := by
+  rw [Θ_smul c hc, theta0_xi2 c hc]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] {c : α.Completion Y}
+
+public theorem burnsideF46_card_stabPath_smul {u : c.Γ} {n : ℕ} (k : ℕ)
+    (h : ∀ q ∈ GPath.nbPaths c.graph u n, Nat.card (q.stabPath : Subgroup c.G0) = k)
+    (g : c.G0) {q : GPath c.graph n} (hq : q ∈ GPath.nbPaths c.graph (g • u) n) :
+    Nat.card (q.stabPath : Subgroup c.G0) = k := by
+  have hq' : g⁻¹ • q ∈ GPath.nbPaths c.graph u n := by
+    have := nbPaths_smul hq g⁻¹
+    rwa [inv_smul_smul] at this
+  have e : q = g • (g⁻¹ • q) := by rw [← GPath.mul_smul', mul_inv_cancel, GPath.one_smul']
+  rw [e, GPath.stabPath_smul]
+  show Nat.card ((g⁻¹ • q).stabPath.map (MulAut.conj g).toMonoidHom) = k
+  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
+  exact h _ hq'
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+
+public theorem burnsideF45_mem_stv_lv_iff {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+    (c : α.Completion Y) (g : c.G0) : g ∈ stv c c.lv ↔ g ∈ (f2 (c := c)).range := by
+  constructor
+  · intro hg
+    exact stv_lv_le_range_f2 c hg
+  · rintro ⟨a, rfl⟩
+    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a)
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+
+public theorem burnsideF4n_stv_lv_eq_range {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+    (c : α.Completion Y) : stv c c.lv = (f2 (c := c)).range :=
+  le_antisymm (stv_lv_le_range_f2 c) (by
+    rintro _ ⟨a, rfl⟩
+    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a))
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} {Yb : Type} [Group Y] [Group Yb]
+
+public theorem burnsideF46_lift_x {β : α.Completion Y} {ι : α.Completion Yb} (hβ : β.IsFaithful)
+    (hι : ι.IsFaithful) {n : ℕ} {p : GPath β.graph n} (hp : p ∈ GPath.nbPaths β.graph β.xv n) :
+    ∃ ph : GPath α.graphHat n, ph 0 = xhat ∧ (β.graphCovering hβ).pathMap ph = p ∧
+      (ι.graphCovering hι).pathMap ph ∈ GPath.nbPaths ι.graph ι.xv n := by
+  obtain ⟨ph, ⟨hph0, hphp⟩, -⟩ := (β.graphCovering hβ).lift_path xhat n p
+    (by rw [hp.1]; exact (Θ_xhat β hβ).symm)
+  refine ⟨ph, hph0, hphp, burnsideF46_pathMap_zero_x ι hι hph0, ?_⟩
+  rw [(ι.graphCovering hι).noBack_pathMap_iff, ← (β.graphCovering hβ).noBack_pathMap_iff, hphp]
+  exact hp.2
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem burnsideF46_pathMap_smul_xi2 (c : α.Completion Y) (hc : c.IsFaithful) (a : α.G2) {n : ℕ}
+    (ph : GPath α.graphHat n) :
+    (c.graphCovering hc).pathMap (α.xi2 a • ph) = f2 (c := c) a • (c.graphCovering hc).pathMap ph :=
+  GPath.ext' fun i _ => by
+    simp only [GraphCovering.pathMap_apply, GPath.smul_apply]
+    exact burnsideF46_Θ_smul_xi2 c hc a (ph i)
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} {Yb : Type} [Group Y] [Group Yb]
+
+public theorem burnsideF46_corr_x {β : α.Completion Y} {ι : α.Completion Yb} (hβ : β.IsFaithful)
+    (hι : ι.IsFaithful) {n : ℕ} (hn : 1 ≤ n) {p : GPath β.graph n}
+    (hp : p ∈ GPath.nbPaths β.graph β.xv n) :
+    ∃ q ∈ GPath.nbPaths ι.graph ι.xv n,
+      (p.stabPath : Subgroup β.G0).comap (f1 (c := β)) =
+          (q.stabPath : Subgroup ι.G0).comap (f1 (c := ι)) ∧
+        (stv β β.xv ⊓ stv β (p 1)).comap (f1 (c := β)) =
+          (stv ι ι.xv ⊓ stv ι (q 1)).comap (f1 (c := ι)) := by
+  obtain ⟨ph, hph0, hphp, hq⟩ := burnsideF46_lift_x hβ hι hp
+  refine ⟨_, hq, ?_, ?_⟩
+  · rw [← hphp, comap_f1_stabPath β hβ ph hph0, comap_f1_stabPath ι hι ph hph0]
+  · rw [← hphp, comap_f1_stv_inf β hβ ph hph0 hn, comap_f1_stv_inf ι hι ph hph0 hn]
+
+end CFSG.ASVolI

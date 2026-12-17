@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFourSL7
 public import CFSG.Adapters.CatalogueFieldBridges.Unitary
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -329,10 +331,6 @@ theorem T0_map {ω : K} (σ : K ≃+* K) (hσ : σ ω = ω) (v : Fin 3 → ZMod 
   have hc : ∀ x, σ (chi ω x) = chi ω x := fun x => by rw [chi, map_pow, hσ]
   simp [T0, diagonal_map, hc]
 
-theorem eq_zero_of_eq_neg (x : ZMod 3) (h : x = -x) : x = 0 := by
-  revert x h
-  decide
-
 omit [CharP K 2] in
 theorem T0_eq_scalar {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {v : Fin 3 → ZMod 3} {c : K}
     (h : T0 ω v = scalar _ c) : v = 0 := by
@@ -340,7 +338,7 @@ theorem T0_eq_scalar {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {v : Fin 3 �
   have h1 := congrArg (fun M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K => M (.inl i) (.inl i)) h
   have h2 := congrArg (fun M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K => M (.inr i) (.inr i)) h
   simp only [T0, fromBlocks_apply₁₁, fromBlocks_apply₂₂, diagonal_apply_eq, scalar_apply] at h1 h2
-  exact eq_zero_of_eq_neg _ (chi_injective hω hω1 (h1.trans h2.symm))
+  exact StandardType.QTwo.zmod3_eq_zero_of_eq_neg _ (chi_injective hω hω1 (h1.trans h2.symm))
 
 @[expose] def r6 (M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K) : Matrix (Fin 6) (Fin 6) K :=
   M.submatrix e6.symm e6.symm
@@ -618,21 +616,6 @@ theorem exists_twist_u7 [CharP K 2] {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1
       exact this
     exact Multiplicative.toAdd.injective (T0_eq_scalar hω hω1 (r6_injective h1))
 
-theorem exists_cube_root (h : UnitaryFieldData 2 f K) : ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  classical
-  have := h.finite
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 : 3 ∣ Fintype.card Kˣ := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, h.card]
-    have : 2 ^ (2 * f) % 3 = 1 := CFSG.two_pow_mod_three_of_even (even_two_mul f)
-    omega
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card 3 h3
-  refine ⟨x, ?_, fun h1 => ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hx, pow_orderOf_eq_one, Units.val_one]
-  · rw [show x = 1 from Units.ext h1, orderOf_one] at hx
-    norm_num at hx
-
 theorem exists_rankFour_psu6 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : Even f)
     (e : X ≃* primeFormP h ((1 : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) (hc : center X = ⊥)
     {H : Subgroup (MulAut X)} (hinn : (MulAut.conj : X →* MulAut X).range ≤ H) {α : MulAut X}
@@ -641,10 +624,10 @@ theorem exists_rankFour_psu6 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : 
     ∃ F : Subgroup (MulAut X), F ≤ H ∧ IsElemAbelian 3 F ∧ Nat.card F = 81 := by
   subst hp
   have : CharP K 2 := h.charP
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root h
-  have h2f := CFSG.two_pow_mod_three_of_even hf
+  obtain ⟨ω, hω, hω1⟩ := GLTheoremA.T266U6.blk_exists_omega h
+  have h2f := two_pow_mod_three_even hf
   have hbω : h.bar ω = ω := by
-    rw [UnitaryFieldData.bar_apply, ← pow_mod_three hω (2 ^ f), h2f, pow_one]
+    rw [UnitaryFieldData.bar_apply, ← CFSG.LocalAnalysis.RankThreeTheoremC.TorusE27.pow_mod_three hω (2 ^ f), h2f, pow_one]
   obtain ⟨g, hg, htw⟩ := exists_twist_u6 h hω hω1 hbω
   have hcop : Nat.Coprime 6 (2 ^ f + 1) := by
     rw [show 6 = 2 * 3 from rfl, Nat.coprime_mul_iff_left, Nat.coprime_two_left,
@@ -652,7 +635,7 @@ theorem exists_rankFour_psu6 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : 
     refine ⟨(Nat.even_pow.2 ⟨even_two, by have := h.one_le; omega⟩).add_one, by omega⟩
   exact exists_rankFour_psu h (by norm_num) (fun h1 => absurd h1.1 (by norm_num))
     (primeFormConjHom_mem_inner_of_coprime h hcop) e hc hinn hαH hα hαn g hg
-    SpE27.pow_three_eq_one SpE27.card_e27 htw
+    pow_three_multiplicative_fin_three SpE27.card_e27 htw
 
 theorem exists_rankFour_psu7 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : Even f)
     (e : X ≃* primeFormP h ((1 : GL (Fin 7) K) : Matrix (Fin 7) (Fin 7) K)) (hc : center X = ⊥)
@@ -662,10 +645,10 @@ theorem exists_rankFour_psu7 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : 
     ∃ F : Subgroup (MulAut X), F ≤ H ∧ IsElemAbelian 3 F ∧ Nat.card F = 81 := by
   subst hp
   have : CharP K 2 := h.charP
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root h
-  have h2f := CFSG.two_pow_mod_three_of_even hf
+  obtain ⟨ω, hω, hω1⟩ := GLTheoremA.T266U6.blk_exists_omega h
+  have h2f := two_pow_mod_three_even hf
   have hbω : h.bar ω = ω := by
-    rw [UnitaryFieldData.bar_apply, ← pow_mod_three hω (2 ^ f), h2f, pow_one]
+    rw [UnitaryFieldData.bar_apply, ← CFSG.LocalAnalysis.RankThreeTheoremC.TorusE27.pow_mod_three hω (2 ^ f), h2f, pow_one]
   obtain ⟨g, hg, htw⟩ := exists_twist_u7 h hω hω1 hbω
   have hcop : Nat.Coprime 7 (2 ^ f + 1) := by
     rw [Nat.Prime.coprime_iff_not_dvd (by norm_num : Nat.Prime 7)]
@@ -677,7 +660,7 @@ theorem exists_rankFour_psu7 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : 
     rcases this with h3 | h3 | h3 <;> rw [h3] at h7 <;> norm_num at h7 <;> omega
   exact exists_rankFour_psu h (by norm_num) (fun h1 => absurd h1.1 (by norm_num))
     (primeFormConjHom_mem_inner_of_coprime h hcop) e hc hinn hαH hα hαn g hg
-    SpE27.pow_three_eq_one SpE27.card_e27 htw
+    pow_three_multiplicative_fin_three SpE27.card_e27 htw
 
 theorem exists_rankFour_psu4 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : Odd f)
     (e : X ≃* primeFormP h ((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) (hc : center X = ⊥)
@@ -686,17 +669,17 @@ theorem exists_rankFour_psu4 {X : Type} [Group X] [Finite X] (hp : p = 2) (hf : 
     (hαn : α ∉ (MulAut.conj : X →* MulAut X).range) :
     ∃ F : Subgroup (MulAut X), F ≤ H ∧ IsElemAbelian 3 F ∧ Nat.card F = 81 := by
   subst hp
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root h
-  have h2f := CFSG.two_pow_mod_three_of_odd hf
+  obtain ⟨ω, hω, hω1⟩ := GLTheoremA.T266U6.blk_exists_omega h
+  have h2f := GLTheoremA.T123C.two_pow_mod_three hf
   have hbω : h.bar ω * ω = 1 := by
-    rw [UnitaryFieldData.bar_apply, ← pow_mod_three hω (2 ^ f), h2f, ← pow_succ, hω]
+    rw [UnitaryFieldData.bar_apply, ← CFSG.LocalAnalysis.RankThreeTheoremC.TorusE27.pow_mod_three hω (2 ^ f), h2f, ← pow_succ, hω]
   obtain ⟨g, hg, htw⟩ := exists_twist_u4 h hω hω1 hbω
   have hcop : Nat.Coprime 4 (2 ^ f + 1) :=
     Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 (Nat.even_pow.2 ⟨even_two,
       by have := h.one_le; omega⟩).add_one)
   exact exists_rankFour_psu h (by norm_num) (fun h1 => absurd h1.1 (by norm_num))
     (primeFormConjHom_mem_inner_of_coprime h hcop) e hc hinn hαH hα hαn g hg
-    SpE27.pow_three_eq_one SpE27.card_e27 htw
+    pow_three_multiplicative_fin_three SpE27.card_e27 htw
 
 end LieClAut
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCTransfer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,7 +42,7 @@ theorem eq_or_eq_of_le_sup {C M N N' T : Subgroup X} (hMC : M ≤ C) (hNC : N �
   have hc₁ := commutator_le_oddIn_of_ne hNC hMC hN hM (Ne.symm h1)
   have hc₂ := commutator_le_oddIn_of_ne hN'C hMC hN' hM (Ne.symm h2)
   have hCN : C ≤ normalizer (((pPrimeCore 2 C).map C.subtype : Subgroup X) : Set X) :=
-    fun g hg => UnbalancedGS.normalizer_le_normalizer_map_of_characteristic C (pPrimeCore 2 C)
+    fun g hg => normalizer_le_normalizer_map_characteristic C (pPrimeCore 2 C)
       (le_normalizer hg)
   have hsup : ∀ m ∈ M, ∀ x ∈ N ⊔ N', x⁻¹ * m⁻¹ * x * m ∈ (pPrimeCore 2 C).map C.subtype := by
     intro m hm
@@ -63,7 +64,7 @@ theorem mem_normalizer_of_le {C M T : Subgroup X} (hMC : M ≤ C)
     (hTO : ¬ T ≤ (pPrimeCore 2 C).map C.subtype) {w : X} (hwC : w ∈ C)
     (hwT : w ∈ normalizer (T : Set X)) : w ∈ normalizer (M : Set X) := by
   have hMw : conjugate M w ≤ C := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h2 := mul_mem (mul_mem (inv_mem hwC) (hMC hy)) hwC
     rwa [show w⁻¹ * (w * y * w⁻¹) * w = y by group] at h2
   have hMwc : IsPComponent 2 ((conjugate M w).subgroupOf C) := by
@@ -71,10 +72,10 @@ theorem mem_normalizer_of_le {C M T : Subgroup X} (hMC : M ≤ C)
     rwa [conjugate_subgroupOf_eq] at h1
   have hTw : T ≤ conjugate M w := by
     intro t ht
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     exact hTM ((mem_normalizer_iff.mp hwT t).mp ht)
   rcases eq_or_eq_of_le_sup hMC hMw hMw hM hMwc hMwc hTM (by rw [sup_idem]; exact hTw) hTperf
-    hTO with h | h <;> exact mem_normalizer_of_conjugate_eq h.symm
+    hTO with h | h <;> exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h.symm
 
 theorem not_le_oddIn_of_nontrivial {C T : Subgroup X} (hT : Nontrivial (T ⧸ pPrimeCore 2 T)) :
     ¬ T ≤ (pPrimeCore 2 C).map C.subtype := by
@@ -113,7 +114,7 @@ theorem fixedLayer_le_of_isoCorr (hS : SchreierFor Blueprint.Catalog)
     ht2 htz (mem_coreActionKernel.mp htLe).1 heK (mem_coreActionKernel.mp htLe).2 hKe rfl rfl rfl
     rfl
   have hVeq : gsFixedLayer (Lz ⊔ conjugate Lz e) t = gsFixedLayer Lz t := by rw [hezK]
-  have hLzz : conjugate Lz z = Lz := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hzLz
+  have hLzz : conjugate Lz z = Lz := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hzLz
   have hKe' : ∀ k ∈ Lz ⊔ conjugate Lz z, k⁻¹ * t⁻¹ * k * t ∈
       (pPrimeCore 2 (centralizer ({z} : Set X))).map (centralizer ({z} : Set X)).subtype := by
     rw [hLzz, sup_idem]

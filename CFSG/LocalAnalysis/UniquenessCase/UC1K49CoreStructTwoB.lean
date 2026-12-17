@@ -92,15 +92,6 @@ theorem Wt49.Si1_mul_A0 (hW : Wt49 A0 A1 A2 X Xi S Si) :
     _ = A0 * (Xi * Si * X) := by noncomm_ring
 
 omit [Finite V] in
-theorem Wt49.cube_mul_A1_A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) :
-    (A1 * A2 ^ 2) ^ 3 = 1 := by
-  rw [Commute.mul_pow (Commute.pow_right (show Commute A1 A2 from hW.comm12) 2) 3,
-    hW.cube1]
-  have hA2sq3 : (A2 ^ 2) ^ 3 = 1 := by
-    rw [← pow_mul, show 2 * 3 = 3 * 2 by norm_num, pow_mul, hW.cube2, one_pow]
-  rw [hA2sq3, one_mul]
-
-omit [Finite V] in
 theorem Wt49.cube_mul_A0_A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) :
     (A0 * A2 ^ 2) ^ 3 = 1 := by
   rw [Commute.mul_pow (Commute.pow_right (show Commute A0 A2 from hW.comm02) 2) 3,
@@ -213,55 +204,6 @@ theorem Wt49.invariance_A0_A1A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) :
   intro v hv
   exact ⟨range_e2_invariant_of_comm (A0 * A1 * A2) A0 hz_A0 v hv.1,
     range_e2_invariant_of_comm (A0 * A1 * A2) (A1 * A2 ^ 2) hz_A1A2sq v hv.2⟩
-
-omit [Finite V] in
-theorem Wt49.fpf_A0_A1A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2) :
-    ∀ v ∈ (LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 (A1 * A2 ^ 2))),
-      (A0 * A1 * A2) v = v → v = 0 := by
-  have c01 : Commute A0 A1 := hW.comm01
-  have c02 : Commute A0 A2 := hW.comm02
-  have hA0_A1A2 : A0 * (A1 * A2) = (A1 * A2) * A0 := (Commute.mul_right c01 c02).eq
-  have hA1c : A1 ^ 2 * A1 = 1 := by rw [← pow_succ]; exact hW.cube1
-  have hA2c : A2 ^ 2 * A2 = 1 := by rw [← pow_succ]; exact hW.cube2
-  intro v hv hzv
-  have hA0v : A0 v = v := (mem_range_e2_iff A0 hW.cube0 v).mp hv.1
-  have hA1A2sq : (A1 * A2 ^ 2) v = v :=
-    (mem_range_e2_iff (A1 * A2 ^ 2) hW.cube_mul_A1_A2sq v).mp hv.2
-  have hz_eq : (A0 * A1 * A2) v = A1 (A2 v) := by
-    calc (A0 * A1 * A2) v = (A0 * (A1 * A2)) v := by rw [mul_assoc]
-      _ = A0 ((A1 * A2) v) := by rw [mul_apply_eq_comp]
-      _ = ((A1 * A2) * A0) v := by rw [← mul_apply_eq_comp, hA0_A1A2]
-      _ = (A1 * A2) (A0 v) := by rw [mul_apply_eq_comp]
-      _ = (A1 * A2) v := by rw [hA0v]
-      _ = A1 (A2 v) := by rw [mul_apply_eq_comp]
-  have h1 : A1 (A2 v) = v := by rw [hz_eq] at hzv; exact hzv
-  have h2 : A1 (A2 (A2 v)) = v := by
-    have h := hA1A2sq
-    rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp] at h
-    exact h
-  have hA2eq : A2 v = A2 (A2 v) := by
-    have h : (A1 ^ 2) (A1 (A2 v)) = (A1 ^ 2) (A1 (A2 (A2 v))) := by rw [h1, h2]
-    calc A2 v = (A1 ^ 2) (A1 (A2 v)) := by
-          rw [← mul_apply_eq_comp, hA1c, one_apply_eq_self]
-      _ = (A1 ^ 2) (A1 (A2 (A2 v))) := h
-      _ = A2 (A2 v) := by rw [← mul_apply_eq_comp, hA1c, one_apply_eq_self]
-  have hA2sq2 : (A2 ^ 2) v = v := by
-    have h : A2 (A2 v) = A2 (A2 (A2 v)) := congrArg A2 hA2eq
-    calc (A2 ^ 2) v = A2 (A2 v) := by rw [pow_two, mul_apply_eq_comp]
-      _ = A2 (A2 (A2 v)) := h
-      _ = ((A2 * A2) * A2) v := by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
-      _ = (1 : Module.End (ZMod 2) V) v := by rw [← pow_two A2, hA2c]
-      _ = v := one_apply_eq_self v
-  have hA2v : A2 v = v := by rw [hA2eq]; exact hA2sq2
-  have hA1v : A1 v = v := by
-    calc A1 v = A1 ((A2 ^ 2) v) := by rw [hA2sq2]
-      _ = (A1 * A2 ^ 2) v := by rw [mul_apply_eq_comp]
-      _ = v := hA1A2sq
-  have hmem : v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) :=
-    ⟨(mem_range_e2_iff A0 hW.cube0 v).mpr hA0v,
-      (mem_range_e2_iff A1 hW.cube1 v).mpr hA1v⟩
-  rw [hD.1] at hmem
-  exact (Submodule.mem_bot _).mp hmem
 
 theorem Wt49.fixed_A0_le_Wbz2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2) :
     (LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 (A1 * A2 ^ 2))) ≤ Wbz2 A0 A1 A2 := by

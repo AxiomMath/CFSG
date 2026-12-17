@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GL83PartI.I_24_3.CoverQuotient
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 import CFSG.Walter.AStar.Subnormal
 import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,7 +44,7 @@ theorem weakCore_eq_top_of_cover {L : Type} [Group L] [Finite L] {p : ℕ} [Fact
       (GLBWeakCore p (T : Subgroup L))
     rw [top_le_iff.1 h2, Subgroup.comap_top, QuotientGroup.ker_mk'] at h4
     exact h4.symm
-  exact eq_top_of_sup_eq_top_of_le_center hq.1 primeCentre_le_center h3
+  exact CFSG.eq_top_of_sup_eq_top_of_le_center hq.1 primeCentre_le_center h3
 
 end Cover
 

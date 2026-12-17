@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SEITZ3.MaxDefs
 public import CFSG.RankThree.PartOne.SEITZ3.PlaneCount
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.RankThree.PartOne.CTP.SeitzFineG2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem closure_cenGen_adjointG2_eq_top
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
     omega
   have hpq2 : p ∣ Nat.card X ^ 2 - 1 := by
-    rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ hq1]
+    rw [sq_sub_one _ hq1]
     exact Dvd.dvd.mul_left hpq _
   have hΦ : Function.Injective (a1a1Hom X) := a1a1Hom_injective
   have hcardM : Nat.card (stdA1A1 X) = (Nat.card X * (Nat.card X ^ 2 - 1)) ^ 2 := card_stdA1A1
@@ -191,7 +192,7 @@ theorem extSeitzAtInnerFor_G2_even
   · exfalso
     have hq1 : 1 ≤ Nat.card X := Nat.card_pos
     have hnd : ¬ p ∣ Nat.card X ^ 2 - 1 := by
-      rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ hq1]
+      rw [sq_sub_one _ hq1]
       intro h
       rcases (Nat.Prime.dvd_mul hp).1 h with h | h
       · exact hP (by rwa [← hXq])
@@ -202,7 +203,7 @@ theorem extSeitzAtInnerFor_G2_even
       rw [hcard₁] at h1
       exact (dvd_pow_self p two_ne_zero).trans h1
     have h1 := CFSG.RankThree.PartOne.K128.pRank_le_one_G2 X hp hp5 hXm q.exponent_pos hdvd hnd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
     omega
 
 end Assembly

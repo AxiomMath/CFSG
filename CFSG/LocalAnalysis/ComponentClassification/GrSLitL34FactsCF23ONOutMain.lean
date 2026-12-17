@@ -51,7 +51,7 @@ theorem onOuterComponentsInput_of_local
       apply hJ.iso.symm.injective
       rw [map_mul, map_mul]
       exact Subtype.ext hab.symm
-  have hBtop : B = ⊤ := QuasithinUnique.Id2519.isComponent_eq_top_of_isSimpleGroup hB
+  have hBtop : B = ⊤ := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup hB
   have hZB : Nat.card (center B) = 1 := by
     have hbot : center B = ⊥ := by
       rw [eq_bot_iff]

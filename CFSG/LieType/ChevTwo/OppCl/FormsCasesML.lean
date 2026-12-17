@@ -96,7 +96,7 @@ theorem lift_mid_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
     intro r hr g hg h hgh
     have hr' : r⁻¹ ∈ Rh := inv_mem hr
     have hPinv : ∀ v ∈ Φ.perp W', r⁻¹ v ∈ Φ.perp W' :=
-      perp_invariant Φ Rh C.hiso W' C.hW'inv r⁻¹ hr'
+      FS.perp_inv Φ Rh C.hiso W' C.hW'inv r⁻¹ hr'
     have hhv : ∀ v, ρ h v = r (ρ g (r⁻¹ v)) := fun v => by
       have h1 := hgh (r⁻¹ v)
       rw [hrinv r v] at h1

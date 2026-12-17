@@ -13,21 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16h_e3_CycThreeCentA_isPGroup_two_of_le {V U : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hUV : U ≤ V) : IsPGroup 2 U := by
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using hV.2 g.1 (hUV g.2))⟩
-
-private theorem s16h_e3_CycThreeCentA_wConj_le_v (D : Data G) {V₀ V L : Subgroup G}
-    (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {X : Subgroup G}
-    (hX : X ∈ wConj D.M V₀ V hV L) : X ≤ V := by
-  obtain ⟨m, hm, rfl⟩ := hX
-  have hW : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hVm : conjSubgroup V m = V :=
-    conjSubgroup_eq_iff_mem_normalizer.mpr (h.hyp125.pairFacts.le_normalizer hm)
-  exact (Subgroup.map_mono hW).trans (le_of_eq hVm)
-
-omit [Finite G] in
 private theorem s16h_e3_CycThreeCentA_orderOf_eq_three_of_mem_barSub
     {V₀ V E : Subgroup G} (hV : IsElemAbelian 2 V) (hEab : IsElemAbelian 3 E)
     {φ : MulAut (Vtil V₀ V hV)} (hφ : φ ∈ barSub V₀ V hV E) (hφ1 : φ ≠ 1) :
@@ -114,7 +99,7 @@ theorem s16h_e3_CycThreeCent_exists_three_fix
       hpσ h3 hn76 hct X hX Y hY hXY u hu
     have hH : F11.Hyp11 D V₀ V := Hyp125.hyp11 S.h127 h.hyp151.hyp125
     have hV0p : IsPGroup 2 V₀ :=
-      s16h_e3_CycThreeCentA_isPGroup_two_of_le h.hyp151.hyp125.pairFacts.elemAbelian₀ le_rfl
+      RankThree.GF2n.Tim77.notation_isPGroup_two_of_le h.hyp151.hyp125.pairFacts.elemAbelian₀ le_rfl
     have h4 : Nat.card V₀ ≤ 4 := by
       rw [card_eq_two_pow_mSub hV0p]
       have hsmall : mSub V₀ ≤ 2 := h.hyp16.small

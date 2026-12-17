@@ -9,7 +9,6 @@ namespace CFSG.RankThree.PartOne.TCX.Ree
 open Subgroup CFSG
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.RankThree.PartOne.TCX.F4 (LayerClaimsF4)
 
 theorem mem_zpowers_pow_of_two_power {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -72,7 +71,7 @@ theorem layerClaims_of_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {D : Type} 
     let e : D ≃* ↥φ.range := MonoidHom.ofInjective hφ
     let e' : D ⧸ Subgroup.center D ≃* ↥φ.range ⧸ Subgroup.center ↥φ.range :=
       QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
-    exact ⟨t', n', f'', hf'', lieModel_of_mulEquiv e' hM⟩
+    exact ⟨t', n', f'', hf'', Blueprint.LieModel.of_mulEquiv e' hM⟩
   · obtain ⟨k₁, hk₁⟩ := ho₁
     obtain ⟨k₂, hk₂⟩ := ho₂
     refine ⟨φ e₁, ⟨e₁, rfl⟩, by rw [hαφ, he₁], φ e₂, ⟨e₂, rfl⟩, by rw [hαφ, he₂],

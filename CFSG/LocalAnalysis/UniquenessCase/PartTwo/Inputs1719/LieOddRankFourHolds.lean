@@ -115,7 +115,7 @@ theorem card_center_dvd_two_psp43 {X : Type} [Group X] [Finite X]
     (hqs : CFSG.Open.IsQuasisimple X) (hX : LieModel (X ⧸ Subgroup.center X) .PSp 2 3 1) :
     Nat.card (Subgroup.center X) ∣ 2 := by
   have h := center_dvd_of_row
-    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.isQuasisimple_of_open' hqs)
+    (Quasithin.B1Red.isQuasisimple_of_open hqs)
     (MulEquiv.refl _) (CFSG.LieType.Steinberg.CentralExt.GriessClassical.psp_four_three_row
       (CFSG.Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hX))
   simpa [genericOrders, exceptionalOrders] using h
@@ -124,7 +124,7 @@ theorem card_center_dvd_six_o73 {K Y : Type} [Group K] [Finite K] [Group Y]
     (hqs : CFSG.Open.IsQuasisimple K) (e : K ⧸ Subgroup.center K ≃* Y)
     (hY : LieModel Y .POmegaOdd 3 3 1) : Nat.card (Subgroup.center K) ∣ 6 := by
   have h := center_dvd_of_row
-    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.isQuasisimple_of_open' hqs)
+    (Quasithin.B1Red.isQuasisimple_of_open hqs)
     e (CFSG.LieType.Steinberg.CentralExt.GriessClassical.pomegaOdd_three_three_row
       (CFSG.Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hY))
   simpa [genericOrders, exceptionalOrders] using h

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGE6Inner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -103,11 +109,6 @@ theorem fieldAutE6_inv {δ : F ≃+* F} (hδ2 : δ * δ = 1) :
     (fieldAutE6 F δ)⁻¹ = fieldAutE6 F δ :=
   inv_eq_of_mul_eq_one_right (fieldAutE6_sq hδ2)
 
-theorem mulAut_conj_conj {M : Type*} [Group M] (φ : MulAut M) (g : M) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 @[expose] def intU (F : Type) [Field F] : Subgroup (MulAut (C6 F)) :=
   (U6 F).map (MulAut.conj : C6 F →* MulAut (C6 F))
 
@@ -134,7 +135,7 @@ theorem T0_isPGroup [CharP F 2] {δ : F ≃+* F} (hδ2 : δ * δ = 1) : IsPGroup
   constructor
   · rintro ⟨u, hu, rfl⟩
     show fieldAutE6 F δ * MulAut.conj u * (fieldAutE6 F δ)⁻¹ ∈ intU F
-    rw [mulAut_conj_conj]
+    rw [Fischer.mul_conj_mul_inv]
     exact ⟨fieldAutE6 F δ u, (mem_stabU_iff.mp hs u).mpr hu, rfl⟩
   · rintro ⟨u, hu, hu'⟩
     have hy : y = (fieldAutE6 F δ)⁻¹ * MulAut.conj u * fieldAutE6 F δ := by
@@ -142,7 +143,7 @@ theorem T0_isPGroup [CharP F 2] {δ : F ≃+* F} (hδ2 : δ * δ = 1) : IsPGroup
       group
     rw [hy]
     have hs' : (fieldAutE6 F δ)⁻¹ ∈ stabU F := (stabU F).inv_mem hs
-    have h2 := mulAut_conj_conj (fieldAutE6 F δ)⁻¹ u
+    have h2 := Fischer.mul_conj_mul_inv (fieldAutE6 F δ)⁻¹ u
     rw [inv_inv] at h2
     rw [h2]
     exact ⟨(fieldAutE6 F δ)⁻¹ u, (mem_stabU_iff.mp hs' u).mpr hu, rfl⟩
@@ -153,24 +154,6 @@ theorem T0_isPGroup [CharP F 2] {δ : F ≃+* F} (hδ2 : δ * δ = 1) : IsPGroup
 
 theorem B'_le_stabU (Θ : MulAut (C6 F) →* (F ≃+* F) × Multiplicative (ZMod 2)) (δ : F ≃+* F) :
     B' Θ δ ≤ stabU F := inf_le_left
-
-theorem mem_zpowers_of_sq {Q : Type*} [Group Q] {q : Q} (hq : q * q = 1) {x : Q}
-    (hx : x ∈ Subgroup.zpowers q) : x = 1 ∨ x = q := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, hn | hn⟩
-  · left
-    rw [hn, zpow_mul]
-    have : q ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hq
-    rw [this, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul]
-    have : q ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hq
-    rw [this, one_zpow, one_mul]
-
-theorem exists_pow_eq_one_of_mem {G : Type*} [Group G] {P : Subgroup G} (hP : IsPGroup 2 ↥P)
-    {p : G} (hp : p ∈ P) : ∃ m : ℕ, p ^ (2 ^ m) = 1 := by
-  obtain ⟨m, hm⟩ := hP ⟨p, hp⟩
-  exact ⟨m, congrArg Subtype.val hm⟩
 
 theorem intU_le_T0 (δ : F ≃+* F) : intU F ≤ T0 F δ := le_sup_left
 
@@ -204,10 +187,10 @@ theorem T0_maximal [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     · simp
   have hinU : ∀ y ∈ P, y ∈ stabU F → Θ y = 1 → y ∈ T0 F δ := by
     intro y hy hys hΘy
-    obtain ⟨m, hm⟩ := exists_pow_eq_one_of_mem hP hy
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hP hy
     obtain ⟨g, rfl⟩ := e6_inner_of_ker hF Θ hΘ hΘy hm
     exact intU_le_T0 δ ⟨g, inner_two_mem_U6 hys hm, rfl⟩
-  rcases mem_zpowers_of_sq hq hpB.2 with h1 | h2
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hq hpB.2 with h1 | h2
   · exact hinU p hp hpB.1 h1
   · have hδP : fieldAutE6 F δ ∈ P := hTP (fieldAutE6_mem_T0 δ)
     have hp' : p * (fieldAutE6 F δ)⁻¹ ∈ P := P.mul_mem hp (P.inv_mem hδP)
@@ -219,10 +202,6 @@ theorem T0_maximal [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     have := hinU _ hp' hps hΘp
     have hmul := (T0 F δ).mul_mem this (fieldAutE6_mem_T0 δ)
     simpa using hmul
-
-theorem mulAut_mul_conj' {M : Type*} [Group M] (φ : MulAut M) (g : M) :
-    φ * MulAut.conj g = MulAut.conj (φ g) * φ := by
-  rw [← mulAut_conj_conj, inv_mul_cancel_right]
 
 theorem mem_T0 {δ : F ≃+* F} (hδ2 : δ * δ = 1) {y : MulAut (C6 F)} (hy : y ∈ T0 F δ) :
     ∃ u ∈ U6 F, y = MulAut.conj u ∨ y = MulAut.conj u * fieldAutE6 F δ := by
@@ -239,12 +218,12 @@ theorem mem_T0 {δ : F ≃+* F} (hδ2 : δ * δ = 1) {y : MulAut (C6 F)} (hy : y
         · refine ⟨u * u', (U6 F).mul_mem hu hu', Or.inr ?_⟩
           rw [map_mul, mul_assoc]
         · refine ⟨u * fieldAutE6 F δ u', (U6 F).mul_mem hu (hU u' hu'), Or.inr ?_⟩
-          rw [mul_assoc, mulAut_mul_conj', map_mul, mul_assoc]
+          rw [mul_assoc, aut_mul_conj, map_mul, mul_assoc]
         · refine ⟨u * fieldAutE6 F δ u', (U6 F).mul_mem hu (hU u' hu'), Or.inl ?_⟩
           calc MulAut.conj u * fieldAutE6 F δ * (MulAut.conj u' * fieldAutE6 F δ)
               = MulAut.conj u * (fieldAutE6 F δ * MulAut.conj u') * fieldAutE6 F δ := by group
             _ = MulAut.conj u * (MulAut.conj (fieldAutE6 F δ u') * fieldAutE6 F δ) *
-                  fieldAutE6 F δ := by rw [mulAut_mul_conj']
+                  fieldAutE6 F δ := by rw [aut_mul_conj]
             _ = MulAut.conj u * MulAut.conj (fieldAutE6 F δ u') *
                   (fieldAutE6 F δ * fieldAutE6 F δ) := by group
             _ = MulAut.conj (u * fieldAutE6 F δ u') := by rw [hsq, mul_one, map_mul]
@@ -253,7 +232,7 @@ theorem mem_T0 {δ : F ≃+* F} (hδ2 : δ * δ = 1) {y : MulAut (C6 F)} (hy : y
         rcases ha with rfl | rfl
         · exact ⟨u⁻¹, (U6 F).inv_mem hu, Or.inl (by rw [map_inv])⟩
         · refine ⟨fieldAutE6 F δ u⁻¹, hU _ ((U6 F).inv_mem hu), Or.inr ?_⟩
-          rw [mul_inv_rev, fieldAutE6_inv hδ2, ← map_inv, mulAut_mul_conj'] }
+          rw [mul_inv_rev, fieldAutE6_inv hδ2, ← map_inv, aut_mul_conj] }
   have hle : T0 F δ ≤ Y := by
     refine sup_le ?_ ?_
     · rintro _ ⟨u, hu, rfl⟩
@@ -306,7 +285,7 @@ theorem e6_lang [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n)
         calc MulAut.conj u * fieldAutE6 F δ * (MulAut.conj u * fieldAutE6 F δ)
             = MulAut.conj u * (fieldAutE6 F δ * MulAut.conj u) * fieldAutE6 F δ := by group
           _ = MulAut.conj u * (MulAut.conj (fieldAutE6 F δ u) * fieldAutE6 F δ) *
-                fieldAutE6 F δ := by rw [mulAut_mul_conj']
+                fieldAutE6 F δ := by rw [aut_mul_conj]
           _ = MulAut.conj u * MulAut.conj (fieldAutE6 F δ u) *
                 (fieldAutE6 F δ * fieldAutE6 F δ) := by group
           _ = MulAut.conj (u * fieldAutE6 F δ u) := by rw [hsq, mul_one, map_mul]
@@ -315,7 +294,7 @@ theorem e6_lang [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     refine ⟨x * MulAut.conj v, (stabU F).mul_mem (B'_le_stabU Θ δ hx) (conj_mem_stabU hv), ?_⟩
     have hconj : MulAut.conj u * fieldAutE6 F δ =
         MulAut.conj v * fieldAutE6 F δ * (MulAut.conj v)⁻¹ := by
-      rw [huv, map_mul, map_inv, ← mulAut_conj_conj]
+      rw [huv, map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
       group
     have : σ = x * (x⁻¹ * σ * x) * x⁻¹ := by group
     rw [this, hy, hconj]

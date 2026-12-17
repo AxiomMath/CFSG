@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceLinearBlocks
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,57 +23,6 @@ section Three
 variable (hk : Nat.card k = 3)
 include hk
 
-theorem three_eq_zero_of_card : (3 : k) = 0 := by
-  let : Fintype k := Fintype.ofFinite k
-  have h := FiniteField.cast_card_eq_zero k
-  rw [← Nat.card_eq_fintype_card, hk] at h
-  exact_mod_cast h
-
-theorem two_ne_zero_of_card : (2 : k) ≠ 0 := by
-  intro h
-  have h3 := three_eq_zero_of_card hk
-  have : (1 : k) = 0 := by
-    calc (1 : k) = 3 - 2 := by norm_num
-      _ = 0 := by rw [h3, h, sub_zero]
-  exact one_ne_zero this
-
-theorem eq_zero_or_one_or_neg_one (x : k) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  let : Fintype k := Fintype.ofFinite k
-  have h2 := two_ne_zero_of_card hk
-  have h01 : (0 : k) ≠ 1 := zero_ne_one
-  have h0m : (0 : k) ≠ -1 := by
-    intro h
-    exact one_ne_zero (neg_eq_zero.mp h.symm)
-  have h1m : (1 : k) ≠ -1 := by
-    intro h
-    apply h2
-    calc (2 : k) = 1 + 1 := by norm_num
-      _ = 0 := by rw [show (1 : k) + 1 = 1 - -1 by ring, ← h, sub_self]
-  have hcard : ({0, 1, -1} : Finset k).card = Fintype.card k := by
-    rw [Finset.card_insert_of_notMem (by simp [h01, h0m]), Finset.card_pair h1m,
-      ← Nat.card_eq_fintype_card, hk]
-  have heq := Finset.eq_univ_of_card _ hcard
-  have hx : x ∈ ({0, 1, -1} : Finset k) := by rw [heq]; exact Finset.mem_univ x
-  simpa using hx
-
-theorem ringEquiv_eq_one (σ : k ≃+* k) : σ = 1 := by
-  refine RingEquiv.ext fun x => ?_
-  rcases eq_zero_or_one_or_neg_one hk x with rfl | rfl | rfl
-  · exact map_zero σ
-  · exact map_one σ
-  · change σ (-1) = -1
-    rw [map_neg, map_one]
-
-theorem unit_mul_self (c : kˣ) : c * c = 1 := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_one]
-  rcases eq_zero_or_one_or_neg_one hk (c : k) with h | h | h
-  · exact absurd h c.ne_zero
-  · rw [h, one_mul]
-  · rw [h]
-    ring
-
 theorem center_mul_self {z : SL(n, k)} (hz : z ∈ center SL(n, k)) : z * z = 1 := by
   obtain ⟨r, hrn, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
   apply Subtype.ext
@@ -91,16 +41,9 @@ theorem center_mul_self {z : SL(n, k)} (hz : z ∈ center SL(n, k)) : z * z = 1 
 
 end Three
 
-theorem eq_one_of_mul_self {G : Type*} [Group G] {z : G} (hz : z * z = 1) {m : ℕ} (hm : Odd m)
-    (hzm : z ^ m = 1) : z = 1 := by
-  obtain ⟨t, rfl⟩ := hm
-  have h2 : z ^ 2 = 1 := by rw [sq]; exact hz
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hzm
-  exact hzm
-
 theorem isQuasisimple_coordBlockSL_three {J : Finset (Fin n)} (hJ : 3 ≤ J.card) :
     Open.IsQuasisimple (coordBlockSL k J) :=
-  Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     ((MonoidHom.ofInjective (blockSLOn_injective (k := k) J)).trans
       (MulEquiv.subgroupCongr (range_blockSLOn J))).symm
     ((AssemblyBPredicates.isQuasisimple_iff_native _).mpr
@@ -123,7 +66,7 @@ theorem isComponentOf_block_centralizer_three (h2 : (2 : k) ≠ 0) {X : Type} [G
       intro i hi j hj
       rw [mem_coordSet] at hi hj
       rw [hi, hj]
-    refine ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle ?_,
+    refine ⟨hle, Quasithin.A3.subnormal_of_normal hle ?_,
       isQuasisimple_coordBlockSL_three hcard⟩
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro s y hs hy

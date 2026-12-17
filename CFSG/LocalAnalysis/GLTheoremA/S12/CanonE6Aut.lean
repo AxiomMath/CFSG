@@ -82,17 +82,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutTwE6
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -113,7 +109,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -146,13 +141,17 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.Census.Exceptional.TrialityD4
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.Timmesfeld.Outcome
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate7014
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -196,7 +195,7 @@ theorem le_conj_range_of_isElemAbelian_E6 {K : Type} [Field K] [Finite K] {f : �
   obtain ⟨g, a, hga⟩ := (hker _).1 hΘ1
   have hα : e = MulAut.conj g * exactNormalAut .E6 K a 1 0 :=
     eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-      rw [hga h, exactQ_zero, AutSt.units_map_entrywiseHom_one, inv_one, mul_one, mul_one]
+      rw [hga h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one, mul_one]
   obtain ⟨k, -, hk⟩ := Nat.exists_mul_mod_eq_one_of_coprime
     ((Nat.coprime_primes Nat.prime_three hp).2 (Ne.symm hp3)) hp.one_lt
   rw [← TableBExc.pow_mul_eq_self_of_mod hk hep, pow_mul]
@@ -221,7 +220,7 @@ theorem not_pow_five_dvd_E6_four {K : Type} [Field K] [Finite K] (hK : Nat.card 
 theorem card_le_five_pow_four_aut_E6 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 2)
     {E : Subgroup (MulAut (adjointGroup .E6 K))} (hE : IsElemAbelian 5 E) : Nat.card E ≤ 5 ^ 4 := by
   have : Finite (adjointGroup .E6 K) := generated_group_finite .E6 K
-  have : Finite (MulAut (adjointGroup .E6 K)) := TableBSymp.finite_mulAut
+  have : Finite (MulAut (adjointGroup .E6 K)) := finite_mulAut_82
   have hle := le_conj_range_of_isElemAbelian_E6 hK Nat.prime_five (by norm_num) (by norm_num)
     (by norm_num) hE
   have hinj : Function.Injective

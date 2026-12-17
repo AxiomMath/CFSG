@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K74Irreducible
 public import CFSG.RankThree.PartTwo.KFacts.K74Plane
 public import Certificates.Certificate8171
 public import Certificates.Certificate8172
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -64,9 +65,6 @@ theorem mono_check_trans : ∀ i j : Fin 3, ∃ R ∈ n0Raw,
 @[expose] def m13 : R9 := ⟨0, 0, 1, 1, 0, 1, 0, 1, 0⟩
 
 theorem m13_check : rdet m13 = 1 ∧ rpowR m13 13 = rone ∧ m13 ≠ rone := by
-  decide
-
-theorem a4_no_four : ∀ y : alternatingGroup (Fin 4), y ^ 4 = 1 → y ^ 2 = 1 := by
   decide
 
 theorem s4_no_q8 : ∀ s t : Equiv.Perm (Fin 4), s ^ 4 = 1 → s ^ 2 = t ^ 2 →
@@ -208,7 +206,7 @@ section Sym7
 @[expose] def z7 : Equiv.Perm (Fin 7) :=
   ⟨![0, 1, 2, 4, 5, 3, 6], ![0, 1, 2, 5, 3, 4, 6], by decide, by decide⟩
 
-theorem card_support_y7_z7 : ∀ i j : Fin 3, ((y7 ^ (i : ℕ) * z7 ^ (j : ℕ)).support.card = 3 →
+theorem card_support_y7_z7 : ∀ i j : Fin 3, ((y7 ^ (i : ℕ) * z7 ^ (j : ℕ)).supportFinset.card = 3 →
     i = 0 ∨ j = 0) := by
   decide
 
@@ -249,13 +247,13 @@ theorem isSwap_pow_three {σ : Equiv.Perm (Fin 7)} (hy : σ * y7 = y7 * σ)
     (fun i => by rw [← hF (y7 i), ← hF i, hy'])
     (fun i => by rw [← hF (z7 i), ← hF i, hz'])
     (fun i j h => σ.injective (by rw [hF i, hF j]; exact h))
-  have hsupp : (σ ^ 3).support = Finset.univ.filter fun i =>
+  have hsupp : (σ ^ 3).supportFinset = Finset.univ.filter fun i =>
       f7 (σ 0) (σ 3) (σ 6) (f7 (σ 0) (σ 3) (σ 6) (f7 (σ 0) (σ 3) (σ 6) i)) ≠ i := by
     ext i
-    simp only [Equiv.Perm.mem_support, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
     rw [← hF i, ← hF (σ i), ← hF (σ (σ i))]
     simp only [pow_succ, pow_zero, one_mul, Equiv.Perm.mul_apply]
-  rw [← Equiv.Perm.card_support_eq_two, hsupp]
+  rw [← Equiv.Perm.card_supportFinset_eq_two, hsupp]
   exact hcard
 
 end Sym7
@@ -336,8 +334,8 @@ theorem conj_z7_eq_inv {σ : Equiv.Perm (Fin 7)} (hy : σ * y7 = y7 * σ)
   have hzmem : (⟨z7, z7_mem⟩ : alternatingGroup (Fin 7)) ∈ eStd := ⟨0, 1, by simp⟩
   obtain ⟨g', hg', hσz⟩ := hN _ hzmem
   obtain ⟨i, j, hij⟩ := hg'
-  have hsupp : (y7 ^ (i : ℕ) * z7 ^ (j : ℕ)).support.card = 3 := by
-    rw [← hij, ← hσz, Equiv.Perm.card_support_conj]
+  have hsupp : (y7 ^ (i : ℕ) * z7 ^ (j : ℕ)).supportFinset.card = 3 := by
+    rw [← hij, ← hσz, Equiv.Perm.card_supportFinset_conj]
     decide
   have hy' : ∀ k : ℕ, σ * y7 ^ k * σ⁻¹ = y7 ^ k := fun k => by
     rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, hy, mul_inv_cancel_right]
@@ -454,7 +452,7 @@ theorem isIrreducibleOn_of_order_four {B : Subgroup G} [Finite B]
     rw [← hvv] at happ
     have h0 := congrFun happ 0
     have h1 := congrFun happ 1
-    simp only [LinearEquiv.coe_coe] at h0 h1
+    simp only [LinearEquiv.coe_toLinearMap] at h0 h1
     rw [← he] at h0 h1
     simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
     obtain ⟨hx, hy⟩ := no_eigen_of_order_four _ _ _ _ (by simpa [pow_succ] using hM4)

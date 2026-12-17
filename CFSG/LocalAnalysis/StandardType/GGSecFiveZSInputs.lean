@@ -210,3 +210,181 @@ def WitnessInput : Prop :=
 end UseForm
 
 end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType
+
+public lemma l05nK42_permMap_apply
+    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (σ : Equiv.Perm (Fin n)) (k : Fin n) :
+    ZS.permMap p b σ (b k) = b (σ k) :=
+  Module.Basis.equiv_apply (b := b) (b' := b) (e := σ) (i := k)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
+
+omit [Module.Finite (ZMod p) U] in
+public theorem exists_isRefl_of_ne_bot {J : Subgroup (U ≃ₗ[ZMod p] U)} (hgen : ReflGen p J)
+    (hnonbot : J ≠ ⊥) : ∃ r ∈ J, IsRefl p r := by
+  by_contra h
+  push Not at h
+  have hset : {t : U ≃ₗ[ZMod p] U | t ∈ J ∧ IsRefl p t} = ∅ := by
+    ext t
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+    exact h t
+  exact hnonbot (by rw [hgen, hset]; simp)
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+
+public theorem owR34_classRefl_smul_gen {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+    (Q : QuadraticForm (ZMod 3) V) (c u : ZMod 3) (hu : u ≠ 0) :
+    ClassRefl 3 Q c = ClassRefl 3 (u • Q) (u * c) := by
+  ext t
+  simp only [ClassRefl, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hr, hiso, a, ha, hta⟩
+    refine ⟨hr, ?_, a, ?_, hta⟩
+    · intro v
+      show (u • Q) (t v) = (u • Q) v
+      simp only [_root_.smul_apply, smul_eq_mul]
+      rw [hiso v]
+    · show (u • Q) a = u * c
+      rw [_root_.smul_apply, ha]
+      rfl
+  · rintro ⟨hr, hiso, a, ha, hta⟩
+    refine ⟨hr, ?_, a, ?_, hta⟩
+    · intro v
+      have h := hiso v
+      simp only [_root_.smul_apply, smul_eq_mul] at h
+      exact mul_left_cancel₀ hu h
+    · have h := ha
+      simp only [_root_.smul_apply, smul_eq_mul] at h
+      exact mul_left_cancel₀ hu h
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+
+public theorem wMon_diagMap_apply {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+    {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) (d : Fin n → (ZMod p)ˣ) (i : Fin n) :
+    diagMap p f d (f i) = ((d i : (ZMod p)ˣ) : ZMod p) • f i := by
+  unfold diagMap
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply]
+  have hX : (LinearEquiv.piCongrRight fun j => LinearEquiv.smulOfUnit (d j))
+      (f.equivFun (f i)) = Pi.single i ((d i : (ZMod p)ˣ) : ZMod p) := by
+    funext j
+    rw [LinearEquiv.piCongrRight_apply]
+    by_cases h : i = j
+    · subst h
+      simp [Module.Basis.equivFun_self, LinearEquiv.smulOfUnit, Units.smul_def, smul_eq_mul,
+        mul_one]
+    · simp [Module.Basis.equivFun_self, LinearEquiv.smulOfUnit, h]
+  rw [hX, Module.Basis.equivFun_symm_apply, Fintype.sum_eq_single i]
+  · simp
+  · intro j hj
+    simp [Pi.single_eq_of_ne hj]
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.HdRo7C
+
+public lemma hdRo7CGenAux_permMap_apply {p : ℕ} {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V)
+    (σ : Equiv.Perm (Fin m)) (k : Fin m) :
+    ZS.permMap p b σ (b k) = b (σ k) :=
+  Module.Basis.equiv_apply (b := b) (b' := b) (e := σ) (i := k)
+
+end CFSG.StandardType.HdRo7C
+
+namespace CFSG.StandardType.ZS.NFourData
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
+
+omit [Module.Finite (ZMod p) U] in
+public lemma zs4n4_reflGen {x y z : U ≃ₗ[ZMod p] U} (hx : IsRefl p x) (hy : IsRefl p y)
+    (hz : IsRefl p z) : ReflGen p (Subgroup.closure ({x, y, z} : Set (U ≃ₗ[ZMod p] U))) := by
+  unfold ReflGen
+  refine le_antisymm (Subgroup.closure_mono ?_) ((Subgroup.closure_le _).mpr fun w hw => hw.1)
+  intro w hw
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
+  rcases hw with rfl | rfl | rfl
+  · exact ⟨Subgroup.subset_closure (by simp), hx⟩
+  · exact ⟨Subgroup.subset_closure (by simp), hy⟩
+  · exact ⟨Subgroup.subset_closure (by simp), hz⟩
+
+end CFSG.StandardType.ZS.NFourData
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
+
+public theorem permMap_one (f : Module.Basis (Fin n) (ZMod p) U) : permMap p f 1 = 1 := by
+  show f.equiv f 1 = 1
+  rw [show (1 : Equiv.Perm (Fin n)) = Equiv.refl (Fin n) from rfl, Module.Basis.equiv_refl]
+  rfl
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem _root_.CFSG.StandardType.ZS.ImpExtStd.zsnc_reflGen_closure_insert {H : Subgroup (U ≃ₗ[ZMod p] U)}
+    {a : U ≃ₗ[ZMod p] U} (hH : ReflGen p H) (ha : IsRefl p a) :
+    ReflGen p (Subgroup.closure (insert a (H : Set (U ≃ₗ[ZMod p] U)))) := by
+  unfold ReflGen
+  set F := Subgroup.closure (insert a (H : Set (U ≃ₗ[ZMod p] U))) with hFdef
+  have hmem : a ∈ F := by
+    rw [hFdef]
+    exact Subgroup.subset_closure (Set.mem_insert a _)
+  have hHmem : H ≤ F := by
+    intro h hh
+    rw [hFdef]
+    exact Subgroup.subset_closure (Set.mem_insert_of_mem a hh)
+  have hS : H ≤ Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ F ∧ IsRefl p t} := by
+    rw [hH]
+    refine (Subgroup.closure_le _).mpr ?_
+    rintro t ⟨htH, htr⟩
+    exact Subgroup.subset_closure ⟨hHmem htH, htr⟩
+  refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun _ hx => hx.1)
+  rw [hFdef]
+  refine (Subgroup.closure_le _).mpr ?_
+  intro x hx
+  rcases Set.mem_insert_iff.mp hx with rfl | hx
+  · exact Subgroup.subset_closure ⟨hmem, ha⟩
+  · exact hS hx
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem isIsom_inv {Q : QuadraticForm (ZMod p) U} {g : U ≃ₗ[ZMod p] U}
+    (hg : IsIsom p Q g) : IsIsom p Q g⁻¹ := by
+  intro v
+  have h := hg (g⁻¹ v)
+  simpa using h.symm
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem isIsom_mul {Q : QuadraticForm (ZMod p) U} {g h : U ≃ₗ[ZMod p] U}
+    (hg : IsIsom p Q g) (hh : IsIsom p Q h) : IsIsom p Q (g * h) := by
+  intro v
+  rw [mul_apply_eq_comp, hg, hh]
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem zs4d_reflGen_sup {A B : Subgroup (U ≃ₗ[ZMod p] U)} (hA : ReflGen p A)
+    (hB : ReflGen p B) : ReflGen p (A ⊔ B) :=
+  le_antisymm (sup_le
+      ((Eq.le hA).trans (Subgroup.closure_mono fun _ ht => ⟨Subgroup.mem_sup_left ht.1, ht.2⟩))
+      ((Eq.le hB).trans (Subgroup.closure_mono fun _ ht => ⟨Subgroup.mem_sup_right ht.1, ht.2⟩)))
+    ((Subgroup.closure_le _).mpr fun _ ht => ht.1)
+
+end CFSG.StandardType.ZS

@@ -14,11 +14,6 @@ section Block
 
 variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F} (k : Subfield F)
 
-omit [CharP F 2] in
-theorem antidiag_three : (antidiag 3 : Matrix (Fin 3) (Fin 3) F) = !![0, 0, 1; 0, 1, 0; 1, 0, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [antidiag]
-
 @[expose] def blk3 (A : Matrix (Fin 2) (Fin 2) k) : Matrix (Fin 3) (Fin 3) F :=
   !![(A 0 0 : F), 0, (A 0 1 : F); 0, 1, 0; (A 1 0 : F), 0, (A 1 1 : F)]
 
@@ -45,7 +40,7 @@ theorem blk3_isometry (hk : ∀ c ∈ k, σ c = c) {A : Matrix (Fin 2) (Fin 2) k
     have := congrArg (fun x : k => (x : F)) hA
     simpa [Matrix.det_fin_two] using this
   have hfix : ∀ a : k, σ (a : F) = a := fun a => hk a a.2
-  rw [antidiag_three]
+  rw [QuasithinUnique.Setup.Family.antidiag_three']
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [conjTr, blk3, Matrix.mul_apply, Fin.sum_univ_three, hfix] <;>

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL38g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,7 +30,7 @@ theorem le_oddCoreIn_of_le_of_normalizes {M R X : Subgroup G} (hRM : R ≤ M)
       obtain ⟨o', ho', x, hx, rfl⟩ := hz'
       have e : o * (o' * x) * o⁻¹ = (o * o' * (x * o⁻¹ * x⁻¹)) * x := by group
       rw [e]
-      refine mul_mem (mem_sup_left (mul_mem (mul_mem ho ho') ?_)) (mem_sup_right hx)
+      refine mul_mem (Subgroup.mem_sup_left (mul_mem (mul_mem ho ho') ?_)) (Subgroup.mem_sup_right hx)
       exact (mem_normalizer_iff.mp (hXO hx) _).mp (inv_mem ho)
     intro o ho
     rw [mem_normalizer_iff]
@@ -36,12 +39,12 @@ theorem le_oddCoreIn_of_le_of_normalizes {M R X : Subgroup G} (hRM : R ≤ M)
     have := key o⁻¹ (inv_mem ho) _ h
     rwa [show o⁻¹ * (o * z * o⁻¹) * o⁻¹⁻¹ = z by group] at this
   have hRP : R ≤ normalizer ((O ⊔ X : Subgroup G) : Set G) :=
-    le_normalizer_sup (hRM.trans hMO) hRX
+    le_normalizer_sup_of (hRM.trans hMO) hRX
   have hMP : M ≤ normalizer ((O ⊔ X : Subgroup G) : Set G) := by
     rw [← hsup]
     exact sup_le hRP hOP
   have hPodd : Odd (Nat.card (O ⊔ X : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer hXO (Nat.coprime_two_left.mp (coprime_card_oddCoreIn M))
+    odd_card_sup hXO (Nat.coprime_two_left.mp (coprime_card_oddCoreIn M))
       (Nat.coprime_two_left.mp hXodd)
   have h := inf_le_oddCoreIn (Nat.coprime_two_left.mpr hPodd) hMP
   have hPM : O ⊔ X ≤ M := sup_le (map_subtype_le _) (hXR.trans hRM)
@@ -80,7 +83,7 @@ theorem commutator_oddCoreIn_inf_centralizer_le {H M : Subgroup G} (hM : IsTwoCo
   have hsup : (M ⊓ centralizer ({x} : Set G)) ⊔ oddCoreIn M = M := by
     have h := inf_centralizer_sup_oddCoreIn_eq
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2, pow_one])) (zpowers_le.mpr hxM)
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   obtain ⟨hR2, -, hRsup, -⟩ := cover_facts hMq inf_le_left hsup
   set R := oddResidualIn (M ⊓ centralizer ({x} : Set G))
   have hRM : R ≤ M := hR2.1.trans inf_le_left
@@ -88,7 +91,7 @@ theorem commutator_oddCoreIn_inf_centralizer_le {H M : Subgroup G} (hM : IsTwoCo
   have hsub : ((M ⊓ centralizer ({x} : Set G)).subgroupOf C).IsSubnormal := by
     have h0 : (M.subgroupOf H).IsSubnormal :=
       ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M H hM.1).mp hM.2).1
-    have h1 := isSubnormal_subgroupOf_of_le (inf_le_left : C ≤ H) h0
+    have h1 := isSubnormal_subgroupOf_mono (inf_le_left : C ≤ H) h0
     convert h1 using 1
     ext z
     simp only [mem_subgroupOf, mem_inf]
@@ -111,8 +114,8 @@ theorem commutator_oddCoreIn_inf_centralizer_le {H M : Subgroup G} (hM : IsTwoCo
   have hYRO : Y ⊓ R ≤ oddCoreIn M :=
     le_oddCoreIn_of_le_of_normalizes hRM hRsup inf_le_right
       (Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn C))
-      (fun r hr => mem_normalizer_inf (hRY hr) (le_normalizer hr))
-  have hOMH : oddCoreIn M ≤ oddCoreIn H := oddCoreIn_le_of_isTwoComponentIn hM
+      (fun r hr => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRY hr) (le_normalizer hr))
+  have hOMH : oddCoreIn M ≤ oddCoreIn H := FooteLit.oddCoreIn_le_of_isTwoComponentIn hM
   have hHO : H ≤ normalizer (oddCoreIn H : Set G) := le_normalizer_oddCoreIn H
   obtain ⟨Kc, hKc⟩ := exists_subgroup_commutator_mem (C := H) (A := Y) hHO
   have hRK : R ≤ Kc := fun r hr => (hKc r).mpr ⟨hM.1 (hRM hr), fun y hy => by
@@ -171,7 +174,7 @@ theorem oddCoreIn_inf_inf_le_oddCoreIn {H : Subgroup G} {f u : G} (hfH : f ∈ H
   refine le_oddCoreIn_of_commutator_le hZH hZodd ?_ fun M hM' => ?_
   ·
     have hzf : zpowers f ≤ centralizer ((zpowers u : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq, zpowers_le]
+      rw [centralizer_zpowers', zpowers_le]
       exact mem_centralizer_singleton_iff.mpr hfu
     have hS2 := isPGroup_sup_of_le_centralizer
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hf2, pow_one]))
@@ -180,20 +183,20 @@ theorem oddCoreIn_inf_inf_le_oddCoreIn {H : Subgroup G} {f u : G} (hfH : f ∈ H
     have hZS : Yf ⊓ Yu ≤ centralizer ((zpowers f ⊔ zpowers u : Subgroup G) : Set G) := by
       refine le_centralizer_iff.mp (sup_le ?_ ?_)
       · refine le_centralizer_iff.mp ?_
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers']
         exact inf_le_left.trans (hYfC.trans inf_le_right)
       · refine le_centralizer_iff.mp ?_
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers']
         exact inf_le_right.trans (hYuC.trans inf_le_right)
     have hN : H ⊓ centralizer ((zpowers f ⊔ zpowers u : Subgroup G) : Set G) ≤
         normalizer ((Yf ⊓ Yu : Subgroup G) : Set G) := by
       intro g hg
       obtain ⟨hgH, hgS⟩ := mem_inf.mp hg
       have hgf : g ∈ centralizer ({f} : Set G) :=
-        centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_left (mem_zpowers f))) hgS
+        centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_left (mem_zpowers f))) hgS
       have hgu : g ∈ centralizer ({u} : Set G) :=
-        centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers u))) hgS
-      exact mem_normalizer_inf (le_normalizer_oddCoreIn _ ⟨hgH, hgf⟩)
+        centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (mem_zpowers u))) hgS
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn _ ⟨hgH, hgf⟩)
         (le_normalizer_oddCoreIn _ ⟨hgH, hgu⟩)
     exact commutator_oddTwoCoreIn_le_of_normalizes hSH hS2 hZH hZodd hZS hN
   ·
@@ -228,7 +231,7 @@ theorem theta_zpowers_le_oddCoreIn {H M₁ M₂ : Subgroup G} (hM₁ : IsTwoComp
     · rw [h1]
       exact Or.inr (sup_oddCoreIn_le_coreActionKernel hM₁ hM₂ hne hu)
     · exact Or.inl (sup_oddCoreIn_le_coreActionKernel hM hM₁ h1 hf)
-  rw [theta, centralizer_zpowers_eq]
+  rw [theta, centralizer_zpowers']
   refine sup_le ?_ ?_
   · exact (Subgroup.commutator_mono (hOxle f hOf) le_rfl).trans
       (commutator_oddCoreIn_inf_centralizer_zpowers_le hM₂ hf2 hfQ hu)

@@ -23,7 +23,7 @@ theorem kgLin_holds :
   classical
   obtain ⟨F, hF', hFf, d, hd, hcard, A, u, e, hαu, hu⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.innDiag_linear_data hcen hF hin
-  have h2 : (2 : F) = 0 := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.two_eq_zero_of_card hcard
+  have h2 : (2 : F) = 0 := two_eq_zero_of_natCard_pow hcard
   have hue : MulAut.congr e α = u := by
     ext z
     obtain ⟨l, rfl⟩ := e.surjective z
@@ -56,7 +56,7 @@ theorem kgLin_holds :
   obtain ⟨eJM⟩ := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.nonempty_centerQuot_of_map_eq
     (LargeEvenProjMk (StatedSL d F))
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ker_projMk_le_center hM.2.2.1 hMJ
-  obtain ⟨eMZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eMZ⟩ := psimple_equiv
     (Subgroup.equivMapOfInjective M _ hMinj)
   let := hEf
   let := hEalg
@@ -64,7 +64,7 @@ theorem kgLin_holds :
     (F := F) (E := E) h2
   have hlabK' : GGHasLabel ⟨.C, k, f⟩
       ((K.map e.toMonoidHom) ⧸ Subgroup.center (K.map e.toMonoidHom)) :=
-    ggHasLabel_of_mulEquiv
+    ggTP_hasLabel_of_mulEquiv
       (QuotientGroup.congr (Subgroup.center K) (Subgroup.center (K.map e.toMonoidHom))
         (K.equivMapOfInjective e.toMonoidHom e.injective) (Subgroup.map_center_eq _))
       hlabK

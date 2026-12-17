@@ -148,13 +148,13 @@ theorem finrank_fixVec_eq_of_map (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
     have hγQ := map_oQE hQ hle hSL₂ hO₂ γ
     rw [← card_oQE_inf_centralizer hQ (hiso h₁), ← card_oQE_inf_centralizer hQ (hiso h₂)]
     have hmem : ∀ x : ↥(oQE oe Q₂ ⊓ centralizer ((H₁.map (oKappaGL oe) : Subgroup (GL ι K)) :
-        Set (GL ι K))), ((γ ⟨x, mem_sup_left x.2.1⟩ : ↥(oXt oe Q₂)) : GL ι K) ∈
+        Set (GL ι K))), ((γ ⟨x, Subgroup.mem_sup_left x.2.1⟩ : ↥(oXt oe Q₂)) : GL ι K) ∈
           oQE oe Q₂ ⊓ centralizer ((H₂.map (oKappaGL oe) : Subgroup (GL ι K)) :
             Set (GL ι K)) := by
       intro x
       obtain ⟨hxQ, hxC⟩ := Subgroup.mem_inf.mp x.2
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-      · have h1 : γ ⟨x, mem_sup_left x.2.1⟩ ∈ (oQE oe Q₂).subgroupOf (oXt oe Q₂) := by
+      · have h1 : γ ⟨x, Subgroup.mem_sup_left x.2.1⟩ ∈ (oQE oe Q₂).subgroupOf (oXt oe Q₂) := by
           rw [← hγQ]
           exact ⟨_, hxQ, rfl⟩
         exact h1
@@ -164,7 +164,7 @@ theorem finrank_fixVec_eq_of_map (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
             (H₂.map (oKappaGL oe)).subgroupOf (oXt oe Q₂) := hk
         rw [← hγ] at hk'
         obtain ⟨k₁, hk₁, hk₁k⟩ := hk'
-        have hc : k₁ * ⟨x, mem_sup_left x.2.1⟩ = ⟨x, mem_sup_left x.2.1⟩ * k₁ :=
+        have hc : k₁ * ⟨x, Subgroup.mem_sup_left x.2.1⟩ = ⟨x, Subgroup.mem_sup_left x.2.1⟩ * k₁ :=
           Subtype.ext (mem_centralizer_iff.mp hxC _ hk₁)
         have h2 := congrArg (fun z : ↥(oXt oe Q₂) => ((γ z : ↥(oXt oe Q₂)) : GL ι K)) hc
         simp only [map_mul] at h2
@@ -172,8 +172,8 @@ theorem finrank_fixVec_eq_of_map (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
         simpa only [Subgroup.coe_mul] using h2
     refine Nat.card_le_card_of_injective (fun x => ⟨_, hmem x⟩) fun x y hxy => ?_
     have h1 := congrArg Subtype.val hxy
-    have h2 : (⟨(x : GL ι K), mem_sup_left x.2.1⟩ : ↥(oXt oe Q₂)) = ⟨(y : GL ι K),
-        mem_sup_left y.2.1⟩ := γ.injective (Subtype.ext h1)
+    have h2 : (⟨(x : GL ι K), Subgroup.mem_sup_left x.2.1⟩ : ↥(oXt oe Q₂)) = ⟨(y : GL ι K),
+        Subgroup.mem_sup_left y.2.1⟩ := γ.injective (Subtype.ext h1)
     have h3 := congrArg Subtype.val h2
     exact Subtype.ext h3
   have hβ' : ((H'.map (oKappaGL oe)).subgroupOf (oXt oe Q₂)).map β.symm.toMonoidHom =

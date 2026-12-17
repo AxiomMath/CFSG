@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
 import CFSG.Walter.Cited.OddQuotient
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -16,7 +17,7 @@ theorem fusionOddCore_prod_eq_bot_of_rhyp {B : Type} [Group B] [Finite B] {B₀ 
     (hR : RHyp B B₀) (hev : Even (Nat.card ↥B₀)) :
     fusionOddCore (Multiplicative (ZMod 2) × B) = ⊥ := by
   have hodd : Odd (Nat.card (fusionOddCore (Multiplicative (ZMod 2) × B))) :=
-    CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd _
+    CGT.Timmesfeld75.odd_card_fusionOddCore _
   set N := fusionOddCore (Multiplicative (ZMod 2) × B) with hN
   rw [eq_bot_iff]
   rintro ⟨a, b⟩ hab
@@ -82,7 +83,7 @@ theorem inf_fusionOddCore_centralizer_eq_bot_of_equiv {X : Type} [Group X] [Fini
         (K := (fusionOddCore X ⊓ centralizer ({z} : Set X)).subgroupOf
           (centralizer ({z} : Set X))), Subgroup.subgroupOf_map_subtype, inf_assoc, inf_idem]
     rw [h1]
-    exact Odd.of_dvd_nat (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd X)
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
       (Subgroup.card_dvd_of_le inf_le_left)
   have hle := CFSG.EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd
     (X := ↥(centralizer ({z} : Set X))) hodd
@@ -119,7 +120,7 @@ private theorem centralizerMk_bijective {X : Type} [Group X] [Finite X] {z : X}
     exact Subtype.ext this
   · intro y
     have hy := CFSG.Walter.Suzuki.centralizer_mk_le_map (fusionOddCore X)
-      (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd X) htt y.2
+      (CGT.Timmesfeld75.odd_card_fusionOddCore X) htt y.2
     obtain ⟨c, hc, hcy⟩ := hy
     exact ⟨⟨c, hc⟩, Subtype.ext hcy⟩
 
@@ -153,7 +154,7 @@ theorem quotient_setting {X : Type} [Group X] [Finite X] (hK : CFSG.SectionRank.
   have hzO : z ∉ fusionOddCore X := by
     intro hzmem
     have hodd2 : Odd (orderOf z) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.M23Std.natCard_fusionOddCore_odd X)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
         (Subgroup.orderOf_dvd_natCard _ hzmem)
     have hev2 : Even (orderOf z) := by rw [hz]; exact ⟨1, by norm_num⟩
     exact (Nat.not_even_iff_odd.2 hodd2) hev2

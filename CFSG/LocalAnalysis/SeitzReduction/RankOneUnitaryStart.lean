@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStart
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarLocal
 public import CFSG.GH74.Uniqueness.Bender.Sylow2Special
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -122,11 +123,11 @@ theorem facts_of_card_sylow (h : U3Start G L f t T)
     have hyz : Commute y z :=
       commute_of_mem_zpowers hz (mem_centralizer_iff.mp h.mem_centralizer_szT₁ y hy)
     have hz2 : z ^ 2 = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · exact one_pow 2
       · exact h.sq_eq_one
     rw [hyz.mul_pow, hz2, mul_one] at hx2
-    exact mul_mem (mem_sup_left (hinv y hy hx2)) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (hinv y hy hx2)) (Subgroup.mem_sup_right hz)
 
 theorem szA_facts_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) :
@@ -147,7 +148,7 @@ theorem szA_facts_of_card_sylow (h : U3Start G L f t T)
     have hbz : Commute b z := commute_of_mem_zpowers hz
       (mem_centralizer_iff.mp htC b (szA₁_le _ hb))
     have hz2 : z ^ 2 = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · exact one_pow 2
       · exact h.sq_eq_one
     rw [hbz.mul_pow, hA₁sq b hb, hz2, one_mul]

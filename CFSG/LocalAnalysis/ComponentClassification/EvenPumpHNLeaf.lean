@@ -21,15 +21,11 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
     Blueprint.Catalog S → ∀ (σ : MulAut S) (P : Subgroup S), ProperFixedComponent σ P →
     ¬ IsHNType (↥P ⧸ Open.fusionZStar ↥P)
 
-theorem card_carrier_HN :
-    Nat.card (NativeSporadic.Carrier .HN) = 273030912000000 :=
-  Sporadic.HNSchreier.card_HN
-
 theorem card_of_isHNType
     {K : Type} [Group K] (h : IsHNType K) :
     Nat.card K = 273030912000000 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_carrier_HN]
+  rw [Nat.card_congr e.toEquiv, RankThree.PartOne.SPOR.hn_card]
 
 theorem hn_dvd_and_double_le
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
@@ -44,7 +40,7 @@ theorem hn_dvd_and_double_le
     apply h.ne_one
     refine MulEquiv.ext fun y => ?_
     have hy : σ y = y :=
-      LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff.mp (htop ▸ mem_top y)
+      CatFC.nfdc_mem_fixedSubgroup.mp (htop ▸ mem_top y)
     simpa using hy
   have hidx : 2 ≤ (fixedSubgroup σ).index := by
     have h0 : (fixedSubgroup σ).index ≠ 0 := Subgroup.index_ne_zero_of_finite
@@ -108,7 +104,7 @@ theorem not_isHNType_of_properFixedComponent_oddLie
   rcases hGLS S τ n p f hp hp2 hadm hm σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm'⟩ |
       ⟨-, -, -, h8⟩
   · exact lieModel_card_ne_HN hO hadm' hm' hcard
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)

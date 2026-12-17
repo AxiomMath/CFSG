@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKacTable
 public import CFSG.LocalAnalysis.StandardType.GGKacK0V2
 public import CFSG.LocalAnalysis.StandardType.GGKacTableShapes
 public import CFSG.LocalAnalysis.StandardType.GGKacTablePatternList
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -20,9 +21,6 @@ private lemma ltrk0t1_smul_set (n i p : ℕ) :
   rw [ltrk0t1_smul, List.map_set, List.map_replicate, Nat.mul_one]
   rfl
 
-private lemma ltrk0t1_mul_cancel {p a b : ℕ} (hp : 0 < p) (h : p * a = p * b) : a = b :=
-  Nat.mul_left_cancel hp h
-
 private lemma ltrk0t1_smul_inj {p : ℕ} (hp : 0 < p) :
     Function.Injective (ltrk0t1_smul p) := by
   intro u v h
@@ -35,8 +33,8 @@ private lemma ltrk0t1_smul_inj {p : ℕ} (hp : 0 < p) :
   have hg : (u.map (fun x => p * x)).getD i 0 = (v.map (fun x => p * x)).getD i 0 := by
     rw [ltrk0t1_smul] at h
     exact congrArg (fun l => l.getD i 0) h
-  rw [k0patAct_getD_map (fun x => p * x) (by rfl),
-      k0patAct_getD_map (fun x => p * x) (by rfl)] at hg
+  rw [getD_map_zero (fun x => p * x) (by rfl),
+      getD_map_zero (fun x => p * x) (by rfl)] at hg
   exact Nat.mul_left_cancel hp hg
 
 private lemma ltrk0t1_act_eq_smul_iff {p : ℕ} (hp : 0 < p) (a s : List ℕ) :
@@ -199,7 +197,7 @@ private lemma ltrk0t1_datum_smul (D : K0Diag) (s rho : List ℕ) (d n st p : ℕ
     k0Datum D (ltrk0t1_smul p s) rho d n st = k0Datum D s rho d n st := by
   apply ltrk0t1_datum_zeroSet
   intro i
-  rw [ltrk0t1_smul, k0patAct_getD_map (fun x => p * x) (by rfl)]
+  rw [ltrk0t1_smul, getD_map_zero (fun x => p * x) (by rfl)]
   constructor
   · intro h; exact (Nat.mul_eq_zero.mp h).resolve_left hp.ne'
   · intro h; rw [h, Nat.mul_zero]

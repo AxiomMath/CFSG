@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.TwoGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,19 +14,6 @@ open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC CFSG.Open
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem ext2Decomp_zpowers_eq {t : K} (ht : t ^ 2 = 1) {g : K} (hg : g ∈ zpowers t) :
-    g = 1 ∨ g = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have ht' : t ^ (2 : ℤ) = 1 := by simpa [zpow_two, pow_two] using ht
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    have hn : n = 2 * (n / 2) := by omega
-    rw [hn, zpow_mul, ht', one_zpow]
-  · right
-    have hn : n = 2 * (n / 2) + 1 := by omega
-    rw [hn, zpow_add, zpow_mul, ht', one_zpow, one_mul, zpow_one]
 
 omit [Finite K] in
 theorem ext2Decomp_comm_zpowers {R : Subgroup K} {t : K} (hR : IsExt2 R t) {r g : K} (hr : r ∈ R)
@@ -101,8 +89,8 @@ theorem ext2Decomp_rep {R : Subgroup K} {t : K} (hR : IsExt2 R t) {x y : K} (hx 
       ext2Decomp_phi hR hx hy q = (a, b) := by
     intro q hq
     exact Prod.ext (Subtype.ext hq.1) (Subtype.ext hq.2)
-  rcases ext2Decomp_zpowers_eq hR.t_sq a.2 with ha | ha <;>
-    rcases ext2Decomp_zpowers_eq hR.t_sq b.2 with hb | hb
+  rcases shapeThree_mem_zpowers hR.t_sq a.2 with ha | ha <;>
+    rcases shapeThree_mem_zpowers hR.t_sq b.2 with hb | hb
   · refine ⟨1, Or.inl rfl, key _ ?_⟩
     simp [ha, hb]
   · refine ⟨⟨x, hx⟩, Or.inr (Or.inl rfl), key _ ?_⟩
@@ -212,7 +200,7 @@ theorem ext2Decomp_card_aux {t : K} (n : ℕ) :
       obtain ⟨y, hy, hxy⟩ := hnc
       have hne : ⁅x, y⁆ ≠ 1 := fun h => hxy (commutatorElement_eq_one_iff_mul_comm.mp h)
       have hxyt : ⁅x, y⁆ = t :=
-        (ext2Decomp_zpowers_eq hR.t_sq (hR.comm_mem x hx y hy)).resolve_left hne
+        (shapeThree_mem_zpowers hR.t_sq (hR.comm_mem x hx y hy)).resolve_left hne
       obtain ⟨hR', hcard⟩ := IsExt2.decomp hR hx hy hxyt
       have hpos : 0 < Nat.card ↥(R ⊓ centralizer ({x, y} : Set K)) := Nat.card_pos
       obtain ⟨k, hk⟩ := ih (Nat.card ↥(R ⊓ centralizer ({x, y} : Set K))) (by omega)

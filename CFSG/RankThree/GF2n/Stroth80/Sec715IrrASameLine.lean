@@ -87,8 +87,8 @@ theorem ConfigAData.exists_eM_dmap_eq_pureT (h310chi : Stroth310ChiStatement)
     intro h0
     have hR := bar_mono' (fun y hy => (Ctx.mem_CN.mp hy).1) hv₀N
     have hZ := (delta_eq_zero_iff hCRW hMp hS hs hZ0 hR).mp h0
-    have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 (gm * um * gm⁻¹)).mp hZ
-    exact hne (conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
+    have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff hQZ0 (gm * um * gm⁻¹)).mp hZ
+    exact hne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
   obtain ⟨f'', y'', hf'', hy'', hqy'', hxy''⟩ :=
     D.exists_pureT_of_conj h310chi h52a hMp hs hr hp T hZ0 hgM hv₀ hv₀N hΔ0
   obtain ⟨a, ha⟩ := hL _ hv₀ hv₀N

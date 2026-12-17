@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape3
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4LemmaW
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Sec5T
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -370,7 +371,7 @@ theorem str83G4_x_eq_commutator_sup_z1
   obtain ⟨hF, hB', ha, hSz, hL2, hZI⟩ := hfr
   refine le_antisymm ?_ (str83N_le_x hfr')
   have hZ2p : IsPGroup 2 (Z2 L1 L2 S) :=
-    (pCoreOf_isPGroup 2 (P2 L1 L2 S)).to_le (omegaOneCenterOf_le (Q2 L1 L2 S))
+    (pCoreOf_isPGroup 2 (P2 L1 L2 S)).to_le (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S))
   have hsolvZ2 : Group.IsSolvable ↥(Z2 L1 L2 S) := by
     let : Group.IsNilpotent ↥(Z2 L1 L2 S) := hZ2p.isNilpotent
     exact Group.IsNilpotent.to_isSolvable

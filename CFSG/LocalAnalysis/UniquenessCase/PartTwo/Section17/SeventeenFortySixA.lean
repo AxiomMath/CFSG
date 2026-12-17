@@ -29,6 +29,10 @@ public import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34QConj
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34QHat
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -67,7 +71,7 @@ theorem l_ne_three_of_even {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
   have hmodelK : LieModel (K ⧸ Subgroup.center K) t m 2 n :=
     CFSG.Blueprint.LieModel.of_mulEquiv e hmodel
   have hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ := isSylowTwoOf_sylowBar2 hL
-  have h3dvd : 3 ∣ 2 ^ n - 1 := CFSG.Quasithin.A319.three_dvd_two_pow_sub_one he
+  have h3dvd : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one_of_even he
   have hsidePSL : t = .PSL → ¬ 3 ∣ m := by
     intro ht h3m
     have hm : m = 4 := by
@@ -120,7 +124,7 @@ theorem s17_46_not_psu_seven
   have hB := Inputs1719.BorelChevOver.of_on hK3 hmodel ⟨by decide, by simp⟩
   have h3 : 3 ∣ 2 ^ n + 1 := by
     have hmod : (2 ^ n + 1) % 3 = 0 := by
-      rw [Nat.add_mod, CFSG.two_pow_mod_three_of_odd hnOdd]
+      rw [Nat.add_mod, GLTheoremA.T123C.two_pow_mod_three hnOdd]
     exact Nat.dvd_iff_mod_eq_zero.mpr hmod
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_calC ctx.mem_calC
   have hmodelK : CFSG.Blueprint.LieModel
@@ -170,7 +174,7 @@ theorem s17_46_core
     exact fun he => l_ne_three_of_even ctx h44_3 hK4 hK3 he hl
   obtain ⟨r, hr, hrdvd, h2n⟩ :=
     CFSG.Timmesfeld.exists_prime_dvd_two_pow_sub_one_not_dvd_two_mul (m := n) hn2
-  have hr7 : 7 ≤ r := s13_seven_le_of_dvd hnOdd hr hrdvd
+  have hr7 : 7 ≤ r := CFSG.seven_le_of_prime_dvd_two_pow_sub_one hnOdd hr hrdvd
   have hr2 : r ≠ 2 := by omega
   have hrn : ¬ r ∣ n := fun h => h2n (h.trans (dvd_mul_left n 2))
   rw [hl] at hrank
@@ -233,7 +237,7 @@ theorem s17_46_core
     exact le_antisymm hΓ1 (by omega)
   have hLX : L = X := by
     rw [ctx.X_eq]
-    exact (uc22s217_conjClosure_eq_of_ncard_eq_one hconj1).symm
+    exact (UC22.conjClosure_eq_self_of_ncard_eq_one hconj1).symm
   have hDc3 : 3 ≤ CFSG.Open.pRank r Dc := hC3.trans (pRank_cartan_le_pRank_Dc ctx hr)
   have hnotStrong : ¬ IsStronglyPEmbedded r D.M := by
     intro hsp

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K1320.L4Mat
 public import CFSG.RankThree.PartOne.KF.R8Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -53,7 +54,6 @@ theorem adSL_blkA_apply (i : Fin 2) (X : Matrix.SpecialLinearGroup (Fin 2) K) (k
       exact iotaK_apply_qBasis X _ _
     · simp only [hli, ite_false]
       rw [Module.Basis.repr_self, Finsupp.single_apply]
-      simp [eq_comm]
   · simp [hkl]
 
 open Matrix.SpecialLinearGroup in
@@ -301,12 +301,6 @@ theorem comm_single_of_comm_transvection {X : Matrix (Fin 4) (Fin 4) K} {i j : F
     Matrix.single i j (1 : K) * X = X * Matrix.single i j 1 := by
   rw [add_mul, mul_add, one_mul, mul_one] at h
   exact add_left_cancel h
-
-omit [Finite K] in
-theorem eq_one_of_sq_eq_one {x : K} (h : x ^ 2 = 1) : x = 1 := by
-  have h0 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h2 : (x - 1) ^ 2 = 0 := by linear_combination h + (1 - x) * h0
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h2)
 
 omit [Finite K] in
 theorem eq_tlSL_of_comm (X : Matrix.SpecialLinearGroup (Fin 4) K)

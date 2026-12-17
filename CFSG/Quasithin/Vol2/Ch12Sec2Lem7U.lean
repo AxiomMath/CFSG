@@ -1,15 +1,15 @@
 module
 
-public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7NQ
 public import CFSG.Quasithin.H13.NQBlockResidualUniqueM
 public import CFSG.Quasithin.H13.NQBlockRadicalR2
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7Stmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Quasithin.H13
 
-open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique Lem7NQ
+open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 
 theorem lem1227NotQuasisimple_of_unique
     (h331 : Stmt3_3_1) (h3214 : Stmt3_2_14) : Lem1227NotQuasisimple := by
@@ -65,7 +65,7 @@ theorem lem1227NotQuasisimple_of_unique
     hU.2 M ⟨hMmax, sup_le hX₀M hH.normalizes⟩
   have hYM : Y ≤ M := by
     rw [hMeq, hX₀]
-    exact le_normalizer_map X'
+    exact LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype X'
   apply hHs.2.1
   rw [hHX]
   exact sup_le (hXY.trans hYM) hH.normalizes

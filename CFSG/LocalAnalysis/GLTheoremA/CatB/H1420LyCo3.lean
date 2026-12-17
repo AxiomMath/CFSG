@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K14SporRows1
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420LyLie
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,13 +29,13 @@ theorem cardRow_mcl_co3 (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges)
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co3.isSimpleGroup_Co3 e.symm
   refine K14Spor.cardRow_of_centShapeRk (s := .Co3) (Q := ↥co3P) hOut
     (e.symm.trans (hbr .Co3).some)
-    (S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num)) co3_centShapeRk ?_
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num)) co3_centShapeRk ?_
   intro T _ hT hcard
   rcases hT with ⟨hC, -, -⟩ | ⟨n, hn, -, -, ⟨f⟩⟩
   · have : Finite T := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
     exact not_isChevSimple_of_card_mcl hb hcard Nat.prime_three hC
   · refine hF n ?_
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega),
+    rw [← Quasithin.Vol2.Ch10.SecA.card_alt n (by omega),
       ← Nat.card_congr f.toEquiv]
     exact hcard
 

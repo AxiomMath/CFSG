@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootB4b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem comm_Q4_Q4_mem {q q' : G} (hq : q ∈ d.Q4) (hq' : q' ∈ d.Q4) : ⁅q, 
   exact (mem_commLeftIn.1 (hle hq)).2
 
 theorem comm_t_mem_B2_of_mem_Q4 {q : G} (hq : q ∈ d.Q4) : ⁅q, h.t⁆ ∈ d.B2 := by
-  have htK : h.t ∈ h.Kp := h.P_sup_Tsyl_le_J_Kp.2 (mem_sup_right h.t_mem_Tsyl)
+  have htK : h.t ∈ h.Kp := h.P_sup_Tsyl_le_J_Kp.2 (Subgroup.mem_sup_right h.t_mem_Tsyl)
   have hle : d.Q4 ≤ commLeftIn h.t d.B2 := by
     refine sup_le (fun v hv => mem_commLeftIn.2 ⟨d.Q4_le_normalizer_B2 (d.S₄_le_Q4 hv), ?_⟩)
       (fun b hb => mem_commLeftIn.2 ⟨le_normalizer hb, ?_⟩)
@@ -84,12 +85,12 @@ theorem conj_mem_Q4 {x : G} (hxN : x ∈ normalizer (d.B2 : Set G))
   mul_mem' := fun {x y} hx hy => by
     have hS12 : h.S₁ ≤ h.S₂ := h.S₁_le_S₂_le_S₃_le_S₄_le_S.1
     refine ⟨mul_mem hx.1 hy.1, mul_mem hx.2.1 hy.2.1, fun v hv => ?_, fun b hb => ?_, ?_⟩
-    · rw [commutatorElement_mul_left_eq]
+    · rw [commutatorElement_mul_left_eq_conj_mul]
       exact mul_mem ((mem_normalizer_iff.1 hx.1 _).1 (hy.2.2.1 v hv)) (hx.2.2.1 v hv)
-    · rw [commutatorElement_mul_left_eq, ← mem_centralizer_iff.1 hx.2.1 _
+    · rw [commutatorElement_mul_left_eq_conj_mul, ← mem_centralizer_iff.1 hx.2.1 _
         (hS12 (hy.2.2.2.1 b hb)), mul_inv_cancel_right]
       exact mul_mem (hy.2.2.2.1 b hb) (hx.2.2.2.1 b hb)
-    · rw [commutatorElement_mul_left_eq]
+    · rw [commutatorElement_mul_left_eq_conj_mul]
       exact mul_mem (d.conj_mem_Q4 hx.1 hx.2.2.1 hy.2.2.2.2) hx.2.2.2.2
   one_mem' := ⟨one_mem _, one_mem _, fun v _ => by rw [commutatorElement_one_left]; exact one_mem _,
     fun b _ => by rw [commutatorElement_one_left]; exact one_mem _,
@@ -126,7 +127,7 @@ theorem conj_Kp_mem_B4 {k x : G} (hk : k ∈ h.Kp) (hx : x ∈ d.B4) : k * x * k
   have hconj : ∀ {M : Subgroup G}, k ∈ normalizer (M : Set G) → ∀ y ∈ M, k⁻¹ * y * k⁻¹⁻¹ ∈ M :=
     fun hM y hy => (mem_normalizer_iff.1 (inv_mem hM) y).1 hy
   refine ⟨mul_mem (mul_mem hNB hx.1) (inv_mem hNB), ?_, fun v hv => ?_, fun b hb => ?_, ?_⟩
-  · have := mem_normalizer_centralizer (hN2 hk)
+  · have := mem_normalizer_centralizer_of_mem (hN2 hk)
     exact (mem_normalizer_iff.1 this x).1 hx.2.1
   · rw [e]
     exact (mem_normalizer_iff.1 hNB _).1 (hx.2.2.1 _ (hconj (hN4 hk) v hv))
@@ -141,7 +142,7 @@ theorem conj_Kp_mem_B4 {k x : G} (hk : k ∈ h.Kp) (hx : x ∈ d.B4) : k * x * k
     exact hQ
 
 theorem Kp_le_normalizer_B4 : h.Kp ≤ normalizer (d.B4 : Set G) := fun k hk =>
-  mem_normalizer_of_conj_mem (fun x hx => d.conj_Kp_mem_B4 hk hx) fun x hx => by
+  mem_normalizer_of_both (fun x hx => d.conj_Kp_mem_B4 hk hx) fun x hx => by
     have := d.conj_Kp_mem_B4 (inv_mem hk) hx
     rwa [inv_inv] at this
 
@@ -171,7 +172,7 @@ theorem t_not_mem_B4 : h.t ∉ d.B4 := by
   intro ht
   obtain ⟨w, hw, hwt⟩ := d.exists_WA_comm_t (i := .i10) (h.V_le_R₁ (by decide))
     (h.V_le_CH rfl (Or.inl rfl)) (h.elt_rootElt_mem_V .i10 1)
-  have h1 := ht.2.2.2.1 w (mem_sup_left hw)
+  have h1 := ht.2.2.2.1 w (Subgroup.mem_sup_left hw)
   rw [← commutatorElement_inv, hwt] at h1
   have h2 := inv_mem h1
   rw [inv_inv] at h2
@@ -212,7 +213,7 @@ theorem comm_pow_mem {x : G} (hx : x ∈ d.B4) (k : ℕ) :
   | succ k ih =>
     have e : ⁅x ^ (k + 1), h.t⁆ * (⁅x, h.t⁆ ^ (k + 1))⁻¹ =
         (x * (⁅x ^ k, h.t⁆ * (⁅x, h.t⁆ ^ k)⁻¹) * x⁻¹) * ⁅x, ⁅x, h.t⁆ ^ k⁆ := by
-      rw [pow_succ' x k, commutatorElement_mul_left_eq, pow_succ]
+      rw [pow_succ' x k, commutatorElement_mul_left_eq_conj_mul, pow_succ]
       simp only [commutatorElement_def]
       group
     rw [e]
@@ -249,7 +250,7 @@ theorem isPGroup_B4 : IsPGroup 2 d.B4 := by
       exact mul_mem (mul_mem (mul_mem (d.comm_Q4_Q4_mem (inv_mem haQ) (inv_mem haQ'))
         ((mem_normalizer_iff.1 (hN (inv_mem (mul_mem haQ haQ'))) _).1 (inv_mem hβB)))
         ((mem_normalizer_iff.1 (hN (inv_mem haQ')) _).1 hb)) hb'
-    · rw [commutatorElement_mul_left_eq]
+    · rw [commutatorElement_mul_left_eq_conj_mul]
       simp only [hβ, ha, ha', commutatorElement_def]
       group
   one_mem' := ⟨1, one_mem _, 1, one_mem _, by rw [commutatorElement_one_left, one_mul]⟩
@@ -277,7 +278,7 @@ theorem Kp_le_normalizer_imB4 : h.Kp ≤ normalizer (d.imB4 : Set G) := by
     conv_rhs => rw [← hkt']
     group
   intro k hk
-  refine mem_normalizer_of_conj_mem (key hk) fun v hv => ?_
+  refine mem_normalizer_of_both (key hk) fun v hv => ?_
   have := key (inv_mem hk) v hv
   rwa [inv_inv] at this
 

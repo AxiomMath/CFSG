@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,17 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK429H
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec4.RonanK429
 open CFSG.RankThree.PartTwo.KFacts
-
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    IsQuasisimple Q := by
-  obtain ⟨hp, hs⟩ := h
-  have : Group.IsPerfect Q := ⟨hp⟩
-  refine ⟨inferInstance, hs, ?_⟩
-  by_contra hc
-  push Not at hc
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hs.toNontrivial
-  have hnc := Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q)
-  exact hnc ⟨⟨hc⟩⟩
 
 section Model
 
@@ -41,7 +32,7 @@ theorem noCfgS429_of_subgroupModel [Finite S] {P : Subgroup G'} (e : S ≃* P)
     · intro hy
       exact ⟨e.symm ⟨y, hy⟩, by simp [f]⟩
   refine Good429.of_map f hf ?_
-  rw [map_centralizer_singleton f hf s, hr]
+  rw [k329o3f_centralizer_map f hf s, hr]
   exact h (f s) (e s).2 (by rw [orderOf_injective f hf s]; exact hs)
 
 end Model
@@ -49,12 +40,6 @@ end Model
 section Free
 
 variable {S : Type} [Group S]
-
-theorem normal_subgroupOf_of_forall_conj' {R C : Subgroup S}
-    (h : ∀ g ∈ C, ∀ r ∈ R, g * r * g⁻¹ ∈ R) : (R.subgroupOf C).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact h g g.2 x hx⟩
 
 end Free
 
@@ -71,7 +56,7 @@ theorem good429_of_selfCentralizing' {C R : Subgroup S} (hRC : R ≤ C)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set R' : Subgroup C := R.subgroupOf C
-  have hR'n : R'.Normal := normal_subgroupOf_of_forall_conj' hRn
+  have hR'n : R'.Normal := normal_of_conj hRn
   have hO : CFSG.pCore 2 C = ⊥ := by
     set O := CFSG.pCore 2 C
     have hO2 : IsPGroup 2 O := CFSG.pCore_isPGroup
@@ -124,7 +109,7 @@ theorem good429_of_simpleNormal' {C L : Subgroup S} (hLC : L ≤ C)
   have := hKp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set L' : Subgroup C := L.subgroupOf C
-  have hL'n : L'.Normal := normal_subgroupOf_of_forall_conj' hLn
+  have hL'n : L'.Normal := normal_of_conj hLn
   have := hL'n
   have eL : L' ≃* L := Subgroup.subgroupOfEquivOfLe hLC
   have : IsSimpleGroup L' := eL.isSimpleGroup

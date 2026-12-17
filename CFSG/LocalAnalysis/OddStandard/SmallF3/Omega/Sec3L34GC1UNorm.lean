@@ -14,24 +14,18 @@ variable {A : Type} [Group A] [Finite A] {H : Subgroup A} {𝒮 : Set (Subgroup 
 omit [Finite A] in
 private theorem l34g_conj_self {S : Subgroup A} (hx2 : x * x = 1) :
     CFSG.conjugate (CFSG.conjugate S x) x = S := by
-  rw [l34g_conjugate_conjugate, hx2]
+  rw [GF2Type.CenterFour.cj_conj_conj, hx2]
   ext g
-  rw [sec63P_mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   simp
-
-omit [Finite A] in
-private theorem l34g_conj_pow_of_conj {S : Subgroup A} {g : A}
-    (h : CFSG.conjugate S g = S) (k : ℕ) : CFSG.conjugate S (g ^ k) = S := by
-  rw [sec63P_conjugate_eq_iff] at h ⊢
-  exact (normalizer (S : Set A)).pow_mem h k
 
 omit [Finite A] in
 private theorem l34g_conj_sq_of_eq {S : Subgroup A} {p : A}
     (hx2 : x * x = 1) (hpx : p * x = x * p)
     (h : CFSG.conjugate S p = CFSG.conjugate S x) :
     CFSG.conjugate S (p * p) = S := by
-  rw [← l34g_conjugate_conjugate S p p, h, l34g_conjugate_conjugate S x p, hpx.symm,
-    ← l34g_conjugate_conjugate S p x, h, l34g_conj_self hx2]
+  rw [← GF2Type.CenterFour.cj_conj_conj S p p, h, GF2Type.CenterFour.cj_conj_conj S x p, hpx.symm,
+    ← GF2Type.CenterFour.cj_conj_conj S p x, h, l34g_conj_self hx2]
 
 omit [Finite A] in
 private theorem l34g_pow_two_eq_of_pow_eq_one {p : A} {m : ℕ} (hp : p ^ (3 ^ m) = 1) :
@@ -56,18 +50,6 @@ private theorem l34g_eq_conj_of_conj_eq {K T : Subgroup A} (hx2 : x * x = 1)
   rw [← h, l34g_conj_self hx2]
 
 omit [Finite A] in
-private theorem l34g_conj_mem_conj {S : Subgroup A} {d : A} (hx2 : x * x = 1) (hd : d ∈ S) :
-    x * d * x⁻¹ ∈ CFSG.conjugate S x := by
-  rw [sec63P_mem_conjugate_iff]
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_left hx2
-  have hxx : x * (x * d * x⁻¹) * x⁻¹ = d := by
-    rw [hxi]
-    rw [show x * (x * d * x) * x = (x * x) * d * (x * x) by group, hx2]
-    group
-  rw [hxx]
-  exact hd
-
-omit [Finite A] in
 private theorem l34g_mul_comm_of_comm {R S T : Subgroup A}
     (hSR : ∀ a ∈ S, ∀ b ∈ R, a * b = b * a)
     (hTR : ∀ a ∈ T, ∀ b ∈ R, a * b = b * a)
@@ -80,7 +62,7 @@ private theorem l34g_norm_fixed (hF : L34GFac H 𝒮 x) {S : Subgroup A} {p c : 
     CFSG.conjugate S p = S := by
   have hpcc : p * c * p⁻¹ = c := by rw [hpc]; group
   have hcSp : c ∈ CFSG.conjugate S p := by
-    rw [sec63P_mem_conjugate_iff, hpcc]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hpcc]
     exact hcS
   by_contra hne
   have hbot : S ⊓ CFSG.conjugate S p = ⊥ := hF.inf_eq_bot hS hSp (fun h => hne h.symm)
@@ -125,8 +107,8 @@ private theorem l34g_norm_diag_central (hF : L34GFac H 𝒮 x) {S S' : Subgroup 
     have h' := congrArg (fun T => CFSG.conjugate T x) h
     rw [l34g_conj_self hx2, l34g_conj_self hx2] at h'
     exact hne h'
-  have he' : x * d' * x⁻¹ ∈ CFSG.conjugate S' x := l34g_conj_mem_conj hx2 hd'
-  have hxd : x * d * x⁻¹ ∈ CFSG.conjugate S x := l34g_conj_mem_conj hx2 hd
+  have he' : x * d' * x⁻¹ ∈ CFSG.conjugate S' x := mem_conjugate_mul_conj hx2 hd'
+  have hxd : x * d * x⁻¹ ∈ CFSG.conjugate S x := mem_conjugate_mul_conj hx2 hd
   refine hF.eq_one_of_centralizes fun R hR r hr => ?_
   by_cases hRS : R = S
   · subst R
@@ -154,7 +136,7 @@ private theorem l34g_norm_swapped (hF : L34GFac H 𝒮 x) {C0 : Subgroup A}
     obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp (hF.ne_bot hS)
     have hdne : (a : A) ≠ 1 := fun h => ha (Subtype.ext h)
     have hd'Sp : p⁻¹ * (a : A) * p ∈ CFSG.conjugate S p := by
-      rw [sec63P_mem_conjugate_iff, show p * (p⁻¹ * (a : A) * p) * p⁻¹ = a by group]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show p * (p⁻¹ * (a : A) * p) * p⁻¹ = a by group]
       exact a.2
     have hdeq := l34g_norm_diag_eq hpx (hpC _ (hswap S hS hSx a a.2))
     exact hdne (hF.diag_eq_one hS hSx a.2

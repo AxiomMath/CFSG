@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bInputs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -24,7 +25,7 @@ theorem toBar_mem_bar_iff {K Y : Subgroup G} (hY : Y ≤ normalizer (K : Set G))
     have hmem : (y : G)⁻¹ * x ∈ oddCoreIn K := by
       have h1 : y⁻¹ * x ∈ coreIn K := QuotientGroup.eq.mp hyx
       exact h1
-    have h2 := mul_mem (mem_sup_left hy : (y : G) ∈ Y ⊔ oddCoreIn K) (mem_sup_right hmem)
+    have h2 := mul_mem (Subgroup.mem_sup_left hy : (y : G) ∈ Y ⊔ oddCoreIn K) (Subgroup.mem_sup_right hmem)
     simpa using h2
   · intro hx
     rw [← bar_sup_core hY]
@@ -87,9 +88,9 @@ theorem bar_weakClosure {K T S : Subgroup G} (hSN : S ≤ normalizer (K : Set G)
         exact hc h2
       exact (toBar_mem_bar_iff hSN ⟨x, hxN⟩).mp h1
     obtain ⟨o, ho, hle⟩ := le_rightConjugate_of_le_sup_core hSN hTy2 hTyS
-    have hoN : o ∈ normalizer (K : Set G) := hKN (core_le K ho)
+    have hoN : o ∈ normalizer (K : Set G) := hKN (AS76b.Lemma22Full.core_le K ho)
     set k' : normalizer (K : Set G) := y * (⟨o, hoN⟩ : normalizer (K : Set G))⁻¹ with hk'def
-    have hk'K : (k' : G) ∈ K := mul_mem hyK (inv_mem (core_le K ho))
+    have hk'K : (k' : G) ∈ K := mul_mem hyK (inv_mem (AS76b.Lemma22Full.core_le K ho))
     have hk'S : rightConjugate T k' ≤ S := by
       have h1 : rightConjugate T k' = rightConjugate (rightConjugate T y) o⁻¹ := by
         rw [rightConjugate_mul]
@@ -112,7 +113,7 @@ theorem normalIn_of_le_normalizer {K T W : Subgroup G} (hTN : T ≤ normalizer (
   have hKN : K ≤ normalizer (K : Set G) := le_normalizer
   have hKTN : K ⊔ T ≤ normalizer (K : Set G) := sup_le hKN hTN
   have hWN : W ≤ normalizer (K : Set G) := hW.trans hKTN
-  have hle : W ⊔ oddCoreIn K ≤ K ⊔ T := sup_le hW ((core_le K).trans le_sup_left)
+  have hle : W ⊔ oddCoreIn K ≤ K ⊔ T := sup_le hW ((AS76b.Lemma22Full.core_le K).trans le_sup_left)
   have hconj : ∀ g ∈ K ⊔ T, ∀ x ∈ W ⊔ oddCoreIn K, g * x * g⁻¹ ∈ W ⊔ oddCoreIn K := by
     intro g hg x hx
     let g' : normalizer (K : Set G) := ⟨g, hKTN hg⟩

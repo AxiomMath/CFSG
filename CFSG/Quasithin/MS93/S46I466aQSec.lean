@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S46I467TLab
 public import CFSG.Quasithin.MS93.S46Ker
 public import CFSG.Quasithin.MS93.S4AFAbs
 public import CFSG.Quasithin.MS93.S4AFSec
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -18,42 +19,6 @@ open scoped commutatorElement
 section Grp
 
 variable {𝔾 : Type*} [Group 𝔾]
-
-theorem relIndex_ne_zero_of_finite' {H K : Subgroup 𝔾} [Finite K] : H.relIndex K ≠ 0 := by
-  intro h0
-  have := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h0, zero_mul] at this
-  exact Nat.card_pos.ne' this.symm
-
-theorem commutator_sup_le_of {H₁ H₂ A N : Subgroup 𝔾}
-    (hN₁ : H₁ ≤ Subgroup.normalizer (N : Set 𝔾)) (hN₂ : H₂ ≤ Subgroup.normalizer (N : Set 𝔾))
-    (h₁ : ⁅H₁, A⁆ ≤ N) (h₂ : ⁅H₂, A⁆ ≤ N) : ⁅H₁ ⊔ H₂, A⁆ ≤ N := by
-  let S : Subgroup 𝔾 :=
-    { carrier := {y | y ∈ Subgroup.normalizer (N : Set 𝔾) ∧ ∀ x ∈ A, ⁅y, x⁆ ∈ N}
-      one_mem' := ⟨one_mem _, fun x _ => by simp⟩
-      mul_mem' := by
-        rintro y₁ y₂ ⟨hy₁, k₁⟩ ⟨hy₂, k₂⟩
-        refine ⟨mul_mem hy₁ hy₂, fun x hx => ?_⟩
-        have e : ⁅y₁ * y₂, x⁆ = y₁ * ⁅y₂, x⁆ * y₁⁻¹ * ⁅y₁, x⁆ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact mul_mem ((Subgroup.mem_normalizer_iff.mp hy₁ _).mp (k₂ x hx)) (k₁ x hx)
-      inv_mem' := by
-        rintro y ⟨hy, k⟩
-        refine ⟨inv_mem hy, fun x hx => ?_⟩
-        have e : ⁅y⁻¹, x⁆ = y⁻¹ * ⁅y, x⁆⁻¹ * y := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        have hy' : y⁻¹ ∈ Subgroup.normalizer (N : Set 𝔾) := inv_mem hy
-        have := (Subgroup.mem_normalizer_iff.mp hy' _).mp (inv_mem (k x hx))
-        simpa [mul_assoc] using this }
-  have hS : H₁ ⊔ H₂ ≤ S := by
-    refine sup_le (fun y hy => ⟨hN₁ hy, fun x hx => ?_⟩) (fun y hy => ⟨hN₂ hy, fun x hx => ?_⟩)
-    · exact h₁ (Subgroup.commutator_mem_commutator hy hx)
-    · exact h₂ (Subgroup.commutator_mem_commutator hy hx)
-  rw [Subgroup.commutator_le]
-  intro y hy x hx
-  exact (hS hy).2 x hx
 
 theorem exists_mem_sq_mem_commutator_mem {Q P : Subgroup 𝔾} [Finite Q] (hQ : IsPGroup 2 Q)
     (hPQ : P ≤ Q) (hQP : Q ≤ Subgroup.normalizer (P : Set 𝔾)) (hne : P ≠ Q) :
@@ -134,7 +99,7 @@ theorem commutator_stab_le_of_section {y : Vtx (puAmalgam h.le)} (hy : IsMVtx _ 
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
   have hBA : B ≤ A := hBC.trans hCA
-  have : Finite ↥(stab (puAmalgam h.le) y) := finite_stab h hy
+  have : Finite ↥(stab (puAmalgam h.le) y) := S310.finite_stab_of_isMVtx h hy
   have : Finite ↥A := Finite.of_injective _ (Subgroup.inclusion_injective hAs)
   have : Finite ↥C := Finite.of_injective _ (Subgroup.inclusion_injective hCA)
   obtain ⟨ψ₀, hψ₀s, hψ₀⟩ := exists_natural_Uloc h hφ hy
@@ -207,7 +172,7 @@ theorem commutator_stab_le_of_section {y : Vtx (puAmalgam h.le)} (hy : IsMVtx _ 
     have htow := Subgroup.relIndex_mul_relIndex B C A hBC hCA
     have hle : Nat.card S ≤ Nat.card (fixV (Subgroup.zpowers (ρ a))) :=
       Subgroup.card_le_of_le hSfix
-    have hpos : 0 < B.relIndex C := Nat.pos_of_ne_zero relIndex_ne_zero_of_finite'
+    have hpos : 0 < B.relIndex C := Nat.pos_of_ne_zero I467.relIndex_ne_zero_of_finite
     have h1 : Nat.card (commV (Subgroup.zpowers (ρ a))) * B.relIndex C ≤
         C.relIndex A * B.relIndex C := by
       calc Nat.card (commV (Subgroup.zpowers (ρ a))) * B.relIndex C

@@ -49,14 +49,9 @@ theorem kq1 : Nat.beq (quadK QA QU 1) 0 = true := by quickRfl
 theorem kq4096 : Nat.beq (quadK QA QU 4096) 1 = true := by quickRfl
 theorem klow : allN 4096 (fun c => Nat.beq (quadK QA QU c) 0) = true := by quickRfl
 
-theorem false_of {b : Bool} (h : Bool.not b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem m0 : memK F2.T F2.S 98280 0 = false := false_of (by quickRfl)
-theorem m1 : memK F2.T F2.S 98280 1 = false := false_of (by quickRfl)
-theorem mu : memK F2.T F2.S 98280 10876918 = false := false_of (by quickRfl)
+theorem m0 : memK F2.T F2.S 98280 0 = false := Bool.eq_false_of_not_eq_true' (by quickRfl)
+theorem m1 : memK F2.T F2.S 98280 1 = false := Bool.eq_false_of_not_eq_true' (by quickRfl)
+theorem mu : memK F2.T F2.S 98280 10876918 = false := Bool.eq_false_of_not_eq_true' (by quickRfl)
 theorem kfw : FW.N = 552 := rfl
 theorem kfu : FU.N = 552 := rfl
 

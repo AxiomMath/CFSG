@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Borel
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251h
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4PC
 import CFSG.Mathlib.Arithmetic.TwoPowSubOneSeven
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -24,9 +25,9 @@ theorem uc22s2114_k1
     (hfaith : ∀ b ∈ c.B0, CentralizesBar b L → b = 1) (hn3 : 3 ≤ c.n) :
     Is3D4 (BarInf L) f ∧ c.n = 3 ∧ c.B0 ≤ normalizer (D.T : Set G) := by
   have hodd : Odd c.n := u4p_odd_n D Ch hH c (uc22p2251h_isStronglyPEmbedded D hk)
-  have hBT : c.B0 ≤ normalizer (D.T : Set G) := u4x_B0_le_normalizer c hodd
+  have hBT : c.B0 ≤ normalizer (D.T : Set G) := Ctx21.B0_le_normalizer c hodd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTL : IsSylowOf 2 (D.T ⊓ L) L := uc22p2214_isSylowOf_inf D.sylowM hL.1
+  have hTL : IsSylowOf 2 (D.T ⊓ L) L := ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   have hf2 : IsPowTwo (2 * f) := by
     obtain ⟨k, rfl⟩ := hf
     exact ⟨k + 1, by rw [pow_succ']⟩

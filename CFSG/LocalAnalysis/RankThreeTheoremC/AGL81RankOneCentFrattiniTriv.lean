@@ -5,19 +5,11 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.theorem_1_18
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentStepFiveThree
 import CFSG.RankThree.Transfer.PGroup
 import CFSG.RankThree.GF2n.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent
-
-theorem mem_of_pow_mem_of_coprime' {G : Type*} [Group G] {H : Subgroup G} {g : G} {i j : ℕ}
-    (hij : Nat.Coprime i j) (hi : g ^ i ∈ H) (hj : g ^ j ∈ H) : g ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab i j
-  rw [hij.gcd_eq_one, Nat.cast_one] at h
-  have e : g = (g ^ i) ^ (Nat.gcdA i j) * (g ^ j) ^ (Nat.gcdB i j) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact mul_mem (zpow_mem hi _) (zpow_mem hj _)
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
 
@@ -107,7 +99,7 @@ theorem hasNormalPComplement_of_comm_mem_frattini_sylow (T : Sylow p K)
     have hn0 : n ≠ 0 := (orderOf_pos g).ne'
     have hcop : Nat.Coprime (ordProj[p] n) (ordCompl[p] n) :=
       Nat.Coprime.pow_left _ (Nat.coprime_ordCompl hp hn0)
-    refine mem_of_pow_mem_of_coprime' hcop ?_ ?_
+    refine mem_of_pow_mem_of_pow_mem hcop ?_ ?_
     ·
       have hgk : (g ^ ordProj[p] n) ^ (ordCompl[p] n) = 1 := by
         rw [← pow_mul, Nat.ordProj_mul_ordCompl_eq_self, hn, pow_orderOf_eq_one]

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Section6AKey
 public import CFSG.GH74.Uniqueness.Section6Cor64
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,10 +16,6 @@ open Subgroup
 namespace Section6A
 
 variable {X : Type} [Group X]
-
-theorem conjugate_le_conjugate {A B : Subgroup X} (hAB : A ≤ B) (g : X) :
-    conjugate A g ≤ conjugate B g :=
-  fun _ hx => mem_conjugate_iff.mpr (hAB (mem_conjugate_iff.mp hx))
 
 end Section6A
 
@@ -53,7 +53,7 @@ theorem invertedSet_subset_oddHull (hZ : IsInvariantInvolutionSet Z) {z : X} {p 
   have hxW : x ∈ W := hx.1
   have hxM : x ∈ M := hW.le_M hxW
   have hodd : Odd (orderOf x) :=
-    Section6A.odd_orderOf_of_isPGroup hW.prime hW.ne_two hW.pgroup hxW
+    odd_orderOf_of_isPGroup hW.prime hW.ne_two hW.pgroup hxW
   have hx' : z * x⁻¹ * z⁻¹ = x := by
     have e : z * x⁻¹ * z⁻¹ = (z * x * z⁻¹)⁻¹ := by group
     rw [e, hx.2, inv_inv]
@@ -65,7 +65,7 @@ theorem invertedSet_subset_oddHull (hZ : IsInvariantInvolutionSet Z) {z : X} {p 
     rw [hxx]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨hz, hzM⟩)
       (Subgroup.subset_closure ⟨hZ.2 z hz x, M.mul_mem (M.mul_mem (M.inv_mem hxM) hzM) hxM⟩)
-  exact subset_oddHull (mem_of_mul_self_mem_of_odd_orderOf hodd hmem) hodd
+  exact subset_oddHull (mem_of_sq_mem_of_odd hodd hmem) hodd
 
 variable [Finite X]
 
@@ -102,7 +102,7 @@ theorem ZDSetup.pPrimeCoreIn_lSubgroup_le (S : ZDSetup X Z M) {z : X} (hz : z �
   have htO : t ∈ normalizer ((pPrimeCoreIn L : Subgroup X) : Set X) := hLO htL
   have hOD : pPrimeCoreIn L ≤ D := by
     refine le_inf hOM fun x hx => ?_
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     exact hOM ((Subgroup.mem_normalizer_iff.mp htO x).mp hx)
   have hDL : D ≤ normalizer ((pPrimeCoreIn L : Subgroup X) : Set X) := fun d hd =>
     mem_normalizer_pPrimeCoreIn (h.le_normalizer_lSubgroup hZ ht htM hz hzM hd)
@@ -136,14 +136,14 @@ theorem ZDSetup.not_doublyTransitive_of_normal_subgroup
       exact hYM
     · obtain ⟨m, hmM, hm⟩ := h.exists_mem_conjugate_of_doublyTransitive hD hβΩ
         (conjugate_mem_omega (self_mem_omega M) g) hβM hg
-      have hYm : conjugate Y m = Y := conjugate_eq_iff_mem_normalizer.mpr (hYn hmM)
+      have hYm : conjugate Y m = Y := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hYn hmM)
       calc Y = conjugate Y m := hYm.symm
-        _ ≤ conjugate β m := Section6A.conjugate_le_conjugate hYβ m
+        _ ≤ conjugate β m := GLS.C3.Layer1.Back.conjugate_le_conjugate' hYβ m
         _ = conjugate M g := hm
   have hcore : Y ≤ M.normalCore := by
     intro y hy
     show ∀ b : X, b * y * b⁻¹ ∈ M
-    exact fun b => mem_conjugate_iff.mp (hall b hy)
+    exact fun b => Bender.mem_conjugate_iff_mul_inv.mp (hall b hy)
   rcases hsimple.eq_bot_or_eq_top_of_normal M.normalCore with hbot | htop
   · rw [hbot] at hcore
     exact hY1 (le_bot_iff.mp hcore)
@@ -207,16 +207,16 @@ theorem ZDSetup.exists_isSylowOf_normalizes_sup (S : ZDSetup X Z M) (hT2 : Theor
   have hiM : i ∈ M := (Subgroup.mem_inf.mp (pPrimeCoreIn_le D hiK)).1
   have hP'syl : ABGLocalTools.IsSylowOf q (conjugate Pq i⁻¹) K :=
     isSylowOf_conjugate_of_mem hPq (K.inv_mem hiK)
-  have hP'R' : conjugate Pq i⁻¹ ≤ conjugate R i⁻¹ := Section6A.conjugate_le_conjugate hPqR _
+  have hP'R' : conjugate Pq i⁻¹ ≤ conjugate R i⁻¹ := GLS.C3.Layer1.Back.conjugate_le_conjugate' hPqR _
   have hR'M : conjugate R i⁻¹ ≤ M := by
     intro x hx
-    have hx' : i⁻¹ * x * i⁻¹⁻¹ ∈ R := mem_conjugate_iff.mp hx
+    have hx' : i⁻¹ * x * i⁻¹⁻¹ ∈ R := Bender.mem_conjugate_iff_mul_inv.mp hx
     have e : x = i * (i⁻¹ * x * i⁻¹⁻¹) * i⁻¹ := by group
     rw [e]
     exact M.mul_mem (M.mul_mem hiM (hRM hx')) (M.inv_mem hiM)
   have hR'p : IsPGroup q (conjugate R i⁻¹) := hRp.map (MulAut.conj i⁻¹⁻¹).toMonoidHom
   have hzR' : z ∈ normalizer ((conjugate R i⁻¹ : Subgroup X) : Set X) := by
-    rw [normalizer_conjugate, mem_conjugate_iff, inv_inv, his']
+    rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv, inv_inv, his']
     exact hsN
   have hcomm : ∀ x ∈ conjugate R i⁻¹, z * x * z⁻¹ * x⁻¹ ∈ oddHull Z M := by
     intro x hx
@@ -224,7 +224,7 @@ theorem ZDSetup.exists_isSylowOf_normalizes_sup (S : ZDSetup X Z M) (hT2 : Theor
     have hc : z * x * z⁻¹ * x⁻¹ ∈ conjugate R i⁻¹ :=
       (conjugate R i⁻¹).mul_mem hzx ((conjugate R i⁻¹).inv_mem hx)
     have hodd : Odd (orderOf (z * x * z⁻¹ * x⁻¹)) :=
-      Section6A.odd_orderOf_of_isPGroup hq hq2 hR'p hc
+      odd_orderOf_of_isPGroup hq hq2 hR'p hc
     have hxM : x ∈ M := hR'M hx
     have e : z * x * z⁻¹ * x⁻¹ = z * (x * z * x⁻¹) := by rw [hzi]; group
     have hmem : z * x * z⁻¹ * x⁻¹ ∈ zHull Z M := by
@@ -302,7 +302,7 @@ theorem ZDSetup.prop63
       _ = y * (y * z) * z := by rw [← hyc]
       _ = (y * y) * (z * z) := by group
       _ = 1 := by rw [hy2, hz2, one_mul]
-  have hyz1 : y * z = 1 := eq_one_of_mem_of_sq_eq_one hKodd hyzK hyyz
+  have hyz1 : y * z = 1 := eq_one_of_mul_self_of_odd hKodd hyzK hyyz
   apply hyz
   rw [eq_inv_of_mul_eq_one_left hyz1, hzi]
 

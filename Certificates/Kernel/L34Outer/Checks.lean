@@ -50,7 +50,6 @@ open Certificates.L34Outer
     bAnd(canonK 42 6 (mask 6) (42 * 6) (XP j),
       Nat.beq (pcomp 42 6 (mask 6) (XP j) Z) (pcomp 42 6 (mask 6) (pcomp 42 6 (mask 6) Z Z) (XP j))))
 
-theorem ch19768_sz : szOK 42 6 = true := by quickRfl
 theorem ch19768_gp : allN 6 (fun k => permOK 42 6 (mask 6) (42 * 6) (GP k) (GPI k)) = true := by
   quickRfl
 theorem ch19768_r4 : Nat.beq (pcomp 42 6 (mask 6) (GP 3) (pcomp 42 6 (mask 6) (GP 3) (GP 3)))

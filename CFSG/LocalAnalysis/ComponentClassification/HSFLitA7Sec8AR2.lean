@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -35,11 +38,6 @@ theorem conj_pow_eq_of_conj_eq {g h : X} {T : Subgroup X}
         rw [pow_succ']; group]
       exact hgT _ h2
 
-omit [Finite X] in
-theorem pow_odd_of_sq {h : X} (hh : h * h = 1) {m : ℕ} (hm : Odd m) : h ^ m = h := by
-  obtain ⟨j, rfl⟩ := hm
-  rw [pow_succ, pow_mul, pow_two, hh, one_pow, one_mul]
-
 namespace AData
 
 variable (A : AData S F T₁)
@@ -54,7 +52,7 @@ theorem exists_p : ∃ c ∈ MA.ZList, ∃ p : X, p ∈ normalizer (A.D₁.S₁ 
   have hgT : ∀ τ ∈ T₁, p₀ * τ * p₀⁻¹ ∈ T₁ := fun τ hτ' => A.conj_mem_T₁_of_actsW hc hW hτ'
   have hact : ∀ τ ∈ T₁, p₀ ^ m * τ * (p₀ ^ m)⁻¹ = A.D₂.w₂ * τ * A.D₂.w₂⁻¹ := by
     intro τ hτ'
-    rw [(conj_pow_eq_of_conj_eq hτ hgT m τ hτ').1, pow_odd_of_sq A.w₂₂_sq hm]
+    rw [(conj_pow_eq_of_conj_eq hτ hgT m τ hτ').1, pow_odd_of_mul_self A.w₂₂_sq hm]
   refine ⟨c, hc, p₀ ^ m, pow_mem hN m, ?_, hact, a, ?_⟩
   · obtain ⟨g1, g2, g3, g4, g5, g6, g7⟩ := A.ι_mem_T₁_gens
     obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hW
@@ -90,7 +88,7 @@ variable {A} (B : A.PData)
 
 theorem S₁_le_R₂ : A.D₁.S₁ ≤ B.R₂ := le_sup_left
 
-theorem p_mem_R₂ : B.p ∈ B.R₂ := mem_sup_right (mem_zpowers _)
+theorem p_mem_R₂ : B.p ∈ B.R₂ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem isPGroup_R₂ : IsPGroup 2 B.R₂ :=
   IsPGroup.to_sup_of_normal_left' A.D₁.isPGroup_S₁ (isPGroup_zpowers_of_pow B.hpow)
@@ -130,7 +128,7 @@ theorem p_sq_mem_S₁ : B.p * B.p ∈ A.D₁.S₁ := by
   have hmax := A.D₁.S₁_maximal _ (B.isPGroup_R₂.to_le hle) le_sup_left
     (sup_le A.D₁.S₁_le (zpowers_le.mpr hE))
   rw [← hmax]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem exists_σ : ∃ σ ∈ MA.ZList, B.p * B.p = A.ι σ := by
   obtain ⟨σ, hσ⟩ := A.mem_range_of_mem_S₁ B.p_sq_mem_S₁
@@ -199,7 +197,7 @@ theorem p_conj_M1 {m : MA} (hm : MA.inM1 m = true) :
 
 theorem exists_ρ : ∃ ρ : MA, MA.inW ρ = true ∧ B.p * A.ι MA.w₂ * B.p⁻¹ = A.ι (MA.w₂ * ρ) := by
   have hmem : B.p * A.ι MA.w₂ * B.p⁻¹ ∈ A.D₁.S₁ :=
-    conj_mem_of_mem_normalizer B.hN (A.ι_mem_S₁ _)
+    conj_mem_of_normalizer B.hN (A.ι_mem_S₁ _)
   obtain ⟨s, hs⟩ := A.mem_range_of_mem_S₁ hmem
   have hC := inv_mul_mem_centralizer (H := T₁) (fun τ hτ => A.conj_w₂_of_actsW B.hc B.hW hτ)
   rw [← hs] at hC

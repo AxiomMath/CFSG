@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Uniq.Graph
 public import CFSG.Fischer.Classification.Basic.Heisenberg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -63,11 +65,6 @@ theorem Pair.conj_mul_pow_eq_inv (hP : Pair X E) {d f : X} (hd : d ∈ E) (hf : 
   rw [Pair.inv_eq hP hd] at h
   rw [← h, Pair.conj_mul_eq_inv hP hd hf, inv_pow]
 
-theorem conj_commutatorElement (g a b : X) :
-    g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 variable (hP : Pair X E) {d e z : X} (hd : d ∈ E) (he : e ∈ E) (hz : z ∈ E)
   (hde : d * e ≠ e * d) (hdz : d * z ≠ z * d) (hez : e * z ≠ z * e)
   (hzl : z * (d * e * d) ≠ d * e * d * z)
@@ -88,7 +85,7 @@ theorem Pair.cubeRel_of_affine : CubeRel (d * e) (d * z) where
 
 include hP hd he hz hde hdz hez hzl in
 theorem Pair.commute_commutator_of_affine : Commute d ⁅d * e, d * z⁆ := by
-  have h := conj_commutatorElement d (d * e) (d * z)
+  have h := conj_comm_eq d (d * e) (d * z)
   rw [Pair.inv_eq hP hd, Pair.conj_mul_eq_inv hP hd he, Pair.conj_mul_eq_inv hP hd hz,
     (Pair.cubeRel_of_affine hP hd he hz hde hdz hez hzl).commutator_inv_inv] at h
   show d * _ = _ * d
@@ -126,8 +123,8 @@ theorem Pair.mod_three_eq_zero_of_affine {i j : ℕ} (h : (d * e) ^ i * (d * z) 
       inv_eq_of_mul_eq_one_right (by rw [← h']; simp only [mul_assoc])
     rw [Pair.inv_eq hP (Pair.mul_mul_mem hP hd he)] at h''
     rw [← h'']
-  have hx2 := sq_eq_inv_of_pow_three hR.cube_left
-  have hy2 := sq_eq_inv_of_pow_three hR.cube_right
+  have hx2 := pow_two_eq_inv hR.cube_left
+  have hy2 := pow_two_eq_inv hR.cube_right
   have hi : i % 3 < 3 := Nat.mod_lt _ (by norm_num)
   have hj : j % 3 < 3 := Nat.mod_lt _ (by norm_num)
   generalize i % 3 = a at h hi ⊢
@@ -161,9 +158,9 @@ theorem Pair.mod_eq_of_affine {a b m a' b' m' : ℕ}
   have hR := Pair.cubeRel_of_affine hP hd he hz hde hdz hez hzl
   have hdc := Pair.commute_commutator_of_affine hP hd he hz hde hdz hez hzl
   have hxa : (d * e) ^ (2 * a' + a) = ((d * e) ^ a')⁻¹ * (d * e) ^ a := by
-    rw [pow_add, pow_mul, sq_eq_inv_of_pow_three hR.cube_left, inv_pow]
+    rw [pow_add, pow_mul, pow_two_eq_inv hR.cube_left, inv_pow]
   have hyb : (d * z) ^ (b + 2 * b') = (d * z) ^ b * ((d * z) ^ b')⁻¹ := by
-    rw [pow_add, pow_mul, sq_eq_inv_of_pow_three hR.cube_right, inv_pow]
+    rw [pow_add, pow_mul, pow_two_eq_inv hR.cube_right, inv_pow]
   have hcy : Commute (⁅d * e, d * z⁆ ^ m' * (⁅d * e, d * z⁆ ^ m)⁻¹) ((d * z) ^ b') :=
     ((hR.commute_commutator_right.pow_left m').mul_left
       (hR.commute_commutator_right.pow_left m).inv_left).pow_right b'
@@ -292,7 +289,7 @@ theorem Pair.inter_closure_eq_range_of_affine :
         rw [hfn] at hff
         exact mul_eq_one_iff_eq_inv.1 (by rw [← hff]; simp only [mul_assoc])
       have hf' : f = n * d * n⁻¹ := by
-        have hninv : n⁻¹ = n ^ 2 := (sq_eq_inv_of_pow_three hn3).symm
+        have hninv : n⁻¹ = n ^ 2 := (pow_two_eq_inv hn3).symm
         calc f = d * n * d * d := by rw [hfn, mul_assoc (d * n) d d, Pair.mul_self hP hd, mul_one]
           _ = n * n * d := by rw [hdnd, hninv, sq]
           _ = n * d * (d * n * d) := by

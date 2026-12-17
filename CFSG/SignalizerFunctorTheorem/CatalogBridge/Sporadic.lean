@@ -17,6 +17,8 @@ public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.M12
 public import CFSG.Sporadic.Schreier.RuDefs
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -26,7 +28,7 @@ namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 
 theorem finite_carrier (s : TauCeti.SporadicName) (hs : s ≠ .M := by decide) :
     Finite (NativeSporadic.Carrier s) :=
-  Sporadic.finite_carrier_of_ne_M s hs
+  Sporadic.Catalog.finite_carrier_of_ne_M s hs
 
 theorem noOddOuter_M11
     : NoOddOuter (NativeSporadic.Carrier .M11) := by
@@ -126,7 +128,7 @@ theorem noOddOuter_ONan :
   · rcases Quasithin.SteinbergCB.ON_large_prime_outer_automorphisms_absent q hq hdvd
       with rfl | rfl <;> omega
   · show 3 ∣ Nat.card NativeSporadic.ON
-    rw [Sporadic.ON.card_ON]
+    rw [CFSG.Sporadic.ON.card_ON_eq]
     norm_num
 
 theorem noOddOuter_McL :
@@ -150,7 +152,7 @@ theorem noOddOuter_Ru :
   refine NoOddOuter.of_card_outer_le_two ?_
   rw [show Nat.card (Outer (NativeSporadic.Carrier .Ru)) =
       Nat.card (Outer Sporadic.RuSchreier.ruP) from
-    card_outer_eq_of_mulEquiv Sporadic.RuSchreier.ruEquivP,
+    RankThree.PartOne.card_outer_eq_of_mulEquiv Sporadic.RuSchreier.ruEquivP,
     Sporadic.RuSchreier.card_outer_ruP]
   norm_num
 

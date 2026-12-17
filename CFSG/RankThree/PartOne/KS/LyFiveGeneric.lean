@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -157,27 +158,11 @@ end Fixed
 
 section Class
 
-theorem card_stabilizer_conjAct' {G : Type*} [Group G] (x : G) :
-    Nat.card (MulAction.stabilizer (ConjAct G) x) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun g => ⟨ConjAct.ofConjAct g.1, ?_⟩
-      invFun := fun g => ⟨ConjAct.toConjAct g.1, ?_⟩
-      left_inv := fun g => rfl
-      right_inv := fun g => rfl }
-  · obtain ⟨g, hg⟩ := g
-    rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, mul_inv_eq_iff_eq_mul] at hg
-    exact Subgroup.mem_centralizer_singleton_iff.2 hg
-  · obtain ⟨g, hg⟩ := g
-    rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, ConjAct.ofConjAct_toConjAct,
-      mul_inv_eq_iff_eq_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hg
-
 theorem card_centralizer_mul_le {H : Type*} [Group H] [Finite H] (t : H) {N : ℕ}
     (hN : N ≤ Nat.card (MulAction.orbit (ConjAct H) t)) :
     Nat.card (Subgroup.centralizer ({t} : Set H)) * N ≤ Nat.card H := by
   have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct H) t)
-  rw [Nat.card_prod, Nat.card_congr ConjAct.toConjAct.symm.toEquiv, card_stabilizer_conjAct'] at h
+  rw [Nat.card_prod, Nat.card_congr ConjAct.toConjAct.symm.toEquiv, card_stabilizer_conjAct] at h
   rw [← h, mul_comm]
   exact Nat.mul_le_mul_right _ hN
 

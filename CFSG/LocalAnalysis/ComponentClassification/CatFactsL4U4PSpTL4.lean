@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4PSpJL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TFrameL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OddBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -56,13 +58,6 @@ theorem coe_bdHom (P : GL (Fin 4) F)
 @[expose] def bdGens : Set (SpecialLinearGroup (Fin 2) F × SpecialLinearGroup (Fin 2) F) :=
   {(slU 1, 1), (slL 1, 1), (1, slU 1), (1, slL 1)}
 
-theorem trace_inv_SL2 (x : SpecialLinearGroup (Fin 2) F) :
-    ((x⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace =
-      (x : Matrix (Fin 2) (Fin 2) F).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  simp [Matrix.trace, Fin.sum_univ_two]
-  ring
-
 theorem trace_bdHom (P : GL (Fin 4) F)
     (x : SpecialLinearGroup (Fin 2) F × SpecialLinearGroup (Fin 2) F) :
     ((bdHom P x : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).trace =
@@ -77,7 +72,7 @@ theorem trace_bdGens (P : GL (Fin 4) F) {x : SpecialLinearGroup (Fin 2) F ×
   have h1 : ((1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace = 2 := by
     rw [Matrix.SpecialLinearGroup.coe_one, Matrix.trace_one, Fintype.card_fin]
     norm_num
-  rw [trace_bdHom, trace_bdHom, Prod.fst_inv, Prod.snd_inv, trace_inv_SL2, trace_inv_SL2]
+  rw [trace_bdHom, trace_bdHom, Prod.fst_inv, Prod.snd_inv, trace_inv_sl2, trace_inv_sl2]
   rcases hx with rfl | rfl | rfl | rfl
   all_goals
     simp only [slU, slL, h1]
@@ -341,7 +336,7 @@ theorem exists_odd_lift (hF : Fintype.card F % 4 = 3) {X Y : SpecialLinearGroup 
   have hYm : Y ^ m ∈ scalars 4 F := by
     rw [← proj_eq_one_iff, map_pow, hm, pow_orderOf_eq_one]
   have hzm : z ^ m = 1 := by
-    have e1 := pow_conj_eq (hcen hzs) hYX m
+    have e1 := conj_pow_eq_of_central (hcen hzs) hYX m
     rw [← mem_center_iff.mp (hcen hYm) X, mul_inv_cancel_right] at e1
     have e2 := congrArg (· * X⁻¹) e1
     simp only [mul_inv_cancel, mul_inv_cancel_right] at e2
@@ -619,7 +614,7 @@ theorem innerPSpAt_t_L4 (hF : Fintype.card F % 4 = 3) {p f : ℕ} (hp : p.Prime)
     split_ifs with hq3
     · refine subset_closure ⟨hSC ⟨x, rfl⟩, ?_⟩
       have h3 : (3 : F) = 0 := by
-        have := FiniteField.cast_card_eq_zero F
+        have := Nat.cast_card_eq_zero F
         rw [hq3] at this
         exact_mod_cast this
       have hx3 : x ^ 3 = 1 := by

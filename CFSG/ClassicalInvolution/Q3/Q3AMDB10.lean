@@ -43,7 +43,7 @@ theorem exists_sylow_centralized_of_centAct_eq_one [Finite G]
     (h : centAct e hCN g = 1) :
     ∃ P : Subgroup G, IsSylow2In P M ∧ P ≤ Subgroup.centralizer ({(g : G)} : Set G) := by
   by_cases hg1 : (g : G) = 1
-  · obtain ⟨P, hP⟩ := exists_isSylow2In M
+  · obtain ⟨P, hP⟩ := AschTight.Sec7.exists_isSylow2In M
     refine ⟨P, hP, fun x _ => ?_⟩
     rw [hg1, Subgroup.mem_centralizer_singleton_iff]
     simp

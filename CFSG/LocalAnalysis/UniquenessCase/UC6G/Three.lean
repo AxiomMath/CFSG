@@ -24,7 +24,7 @@ theorem hooks_dataOfSetup (hS : Standing G) (S : Setup G) : Hooks (PartTwo.Three
     exfalso
     have h1 : CFSG.Open.twoLocalPrimeRank 3 ↥H ≤ evenRank ↥H :=
       CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank 3 Nat.prime_three (by norm_num)
-    have h2 := CFSG.RankThree.PartTwo.evenRank_subgroup_le H
+    have h2 := RankThree.PartOne.Sec9A.evenRank_subgroup_le H
     rw [hS.rank] at h2
     omega
   three_mem_top := fun h => by

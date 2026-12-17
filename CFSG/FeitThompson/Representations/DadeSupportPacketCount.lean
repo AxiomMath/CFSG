@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Representations.DadeSupportPacketsLocalClasses
 import CFSG.FeitThompson.Representations.DadeCosetConjugatesDisjoint
 import CFSG.FeitThompson.Representations.TwoTISaturationsFourRegionAverage
 import Mathlib.Data.Set.Card.Arithmetic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -53,12 +54,6 @@ def stabilizerToConjActSubgroupEquiv (L : Subgroup G) (a : G) :
   left_inv x := by ext; simp
   right_inv y := by ext; simp
 
-theorem ncard_setOf_conj_mul_natCard_inf_centralizer (L : Subgroup G) (a : G) :
-    {b : G | ∃ l ∈ L, l * a * l⁻¹ = b}.ncard *
-      Nat.card ↥(L ⊓ Subgroup.centralizer ({a} : Set G)) = Nat.card L := by
-  rw [← orbit_toConjActSubgroup L a, ← Nat.card_congr (stabilizerToConjActSubgroupEquiv L a),
-    ← MulAction.index_stabilizer, Subgroup.index_mul_card, natCard_toConjActSubgroup]
-
 namespace IsDadeData
 
 variable [Finite G] {L : Subgroup G} {A : Set G} {H : G → Subgroup G} {a : G}
@@ -102,7 +97,7 @@ theorem ncard_dadeSupport (hD : IsDadeData L A H) (ha : a ∈ A) :
 theorem ncard_dadeSupport_mul_natCard (hD : IsDadeData L A H) (ha : a ∈ A) :
     (dadeSupport H a).ncard * Nat.card L
       = {b : G | ∃ l ∈ L, l * a * l⁻¹ = b}.ncard * Nat.card G := by
-  rw [← ncard_setOf_conj_mul_natCard_inf_centralizer L a,
+  rw [← ncard_conj_mul_card_inf_centralizer L a,
     ← hD.ncard_dadeSupport_mul_natCard_inf_centralizer ha]
   ring
 

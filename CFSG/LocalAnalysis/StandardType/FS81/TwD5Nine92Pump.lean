@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.LBalancePrimeCore
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate709602
 public import Certificates.Certificate709610
 
 public section
@@ -98,7 +97,7 @@ theorem nineJ_glapComponent_layerCentralizer {G : Type} [Group G] [Finite G] {b�
       ((Subgroup.commutator_le_self _).trans inf_le_right)
   refine CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.glaPComponent_down
     Nat.prime_three hY hJW ?_
-  exact le_inf (inf_le_left.trans (CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le 3 _))
+  exact le_inf (inf_le_left.trans (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le 3 _))
     inf_le_right
 
 theorem nineJ_statedClassicalModel_two_and_center {G : Type} [Group G] [Finite G] {b₀ : G}
@@ -205,7 +204,7 @@ theorem center_quotient_eq_bot_of_three_component
   have hQcore : GLAPPrimeCore 3 Q = ⊥ :=
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥M) 3
   have hOddCenter : Odd (Nat.card (Subgroup.center Q)) := by
-    have hP := CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot
+    have hP := HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center
       Nat.prime_three hQcore
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hP
     rw [hn]
@@ -303,7 +302,7 @@ theorem exists_pComponent_centralizer_b_two
       GLAPComponent 3 (L ⊓ Subgroup.centralizer ({b₀} : Set G)) (nineJ K (B.b 2)) := by
   have hKC : K ≤ Subgroup.centralizer ({b₀} : Set G) := hstd.2.1.2.1
   have hKproper' : CFSG.IsKProper G :=
-    CFSG.ComponentClassification.CatalogueKProper.isKProper_of_kProper hKproper
+    LocalAnalysis.ComponentInitial.isKProper_of_kProper hKproper
   have hJY := nineJ_glapComponent_centralizer_inf hstd hB hrec hchar hfus
   have hJinput := nineJ_glapComponent_layerCentralizer hstd hB hrec hchar hfus
   have hb0ord : orderOf b₀ = 3 := hstd.2.1.1

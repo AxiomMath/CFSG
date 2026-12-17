@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88NOrderEight
 import CFSG.RankThree.PartTwo.Sec8.Hering88NLemmaA
 import CFSG.HardMathSupport.Lang.AnisoE6.E6InF4
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NBeta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -118,12 +121,12 @@ theorem sp4two_residual {Q : Type} [Group Q] [Finite Q] {C : Subgroup Q}
     rwa [Subgroup.derivedSeries_one] at h
   have e' : commutator C ≃* commutator CFSG.ComponentClassification.PresentationLocal.sympFour :=
     ((commutator C).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-      (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))
+      (MulEquiv.subgroupCongr (sk_map_commutator φ))
   have := CFSG.ComponentClassification.PresentationLocal.isSimpleGroup_commutator_sympFour
   have hs : IsSimpleGroup (commutator C) := e'.isSimpleGroup
   have hC : Nat.card C = 720 := by
     rw [Nat.card_congr e.toEquiv]
-    exact Item812Res2.card_projSp_two_one
+    exact PGLModel.card_projSp_two_two
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := C) 5 (by rw [hC]; norm_num)
   have hwC : w ∈ commutator C :=
@@ -148,7 +151,7 @@ theorem thetaQuotMulAut_eq_one_of_isInnerAut {G : Type} [Group G] [Finite G] {Y 
   classical
   set α := Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨w, hwN⟩) with hα
   have hZ := Hering88F.center_eq_bot_of_case1 hY1
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨g, hg⟩ := hin
   have hgα : MulAut.conj g = α := hg
   by_contra hne
@@ -166,7 +169,7 @@ theorem thetaQuotMulAut_eq_one_of_isInnerAut {G : Type} [Group G] [Finite G] {Y 
     exact map_one _
   have hπ : imageModTheta Y W ≤ barCentralizer (Subgroup.zpowers w) Y := by
     rw [← KFacts.imageModTheta_centralizer_eq hwN ⟨1, by simpa using hw3⟩]
-    exact Hering88F.imageModTheta_mono' (le_inf hWY hWw)
+    exact Item812Res11.imageModTheta_mono (le_inf hWY hWw)
   have hπg : imageModTheta Y W ≤ Subgroup.centralizer ({g} : Set (Y ⧸ aschbacherSolvableCore 3 Y)) := by
     intro x hx
     have hx' := (KFacts.mem_barCentralizer_zpowers_iff hwN x).mp (hπ hx)
@@ -196,7 +199,7 @@ theorem exists_pow_eight_adjointGroup_G2 {K : Type} [Field K] [Finite K] [CharP 
     rw [map_pow, map_one]; exact h))
   set f : ZMod 2 →+* K := ZMod.castHom (dvd_refl 2) K with hf
   refine ⟨⟨CFSG.LieType.Chevalley.baseChangeGL f (t₀ : ModGL .G2 (ZMod 2)),
-    CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem f t₀.2⟩, ?_, ?_⟩
+    Quasithin.R3c18.baseChangeGL_mem_adj f t₀.2⟩, ?_, ?_⟩
   · apply Subtype.ext
     rw [Subgroup.coe_pow, ← map_pow, ← Subgroup.coe_pow, h8, Subgroup.coe_one, map_one,
       Subgroup.coe_one]
@@ -288,7 +291,7 @@ theorem swap_data_of_order_eight
     · exact KFacts.InducesStdKind.inducesOuterTheta Y h' (by decide)
   have hX : X ∈ thetaComponentsAt 3 b := h.pairRel.2.2.1
   have hXb : X ≤ Subgroup.centralizer ({b} : Set G) := (PartOne.mem_thetaComponentsAt_iff.mp hX).1
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJY : sec8J X a ≤ Y := le_sup_right.trans hIJ
   have hJb : sec8J X a ≤ Subgroup.centralizer ({b} : Set G) := hJX.trans hXb
   have hJp : Group.IsPerfect (sec8J X a) := Item87Proof.isPerfect_residual _
@@ -379,7 +382,7 @@ theorem kF88Case1ClassBOneUnitary_of
   have hk := h84 G A x L a b X 1 h
   have haX : a ∈ Subgroup.normalizer (X : Set G) :=
     hk.elim (fun h' => h'.mem_normalizer) (fun h' => h'.mem_normalizer)
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJY : sec8J X a ≤ Y := le_sup_right.trans hIJ
   have hJX_img : imageModTheta X (sec8J X a) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) X) :=

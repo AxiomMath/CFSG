@@ -99,7 +99,7 @@ theorem normalizerQuotientTwoGeneratedStar_of_c19_5 (h5 : C19_5 p f) (h16 : C19_
     intro x hx
     rw [← xGroup_eq_gammaGen]
     refine h16 G K z ht hIH x ?_ (hP.to_le (Subgroup.zpowers_le.mpr hx))
-    rw [← normalizer_eq_centralizer_of_tight ht.toTightBranch]
+    rw [← S19R.TightStdDelta.normEq ht.toTightBranch]
     exact hPN hx
   obtain ⟨s, hs, hsP⟩ := twoGen_of_concl19_5 hX hP hPX
   refine ⟨s, hs, le_antisymm (sup_le (le_sup_left.trans hsP.le) inf_le_left) ?_⟩

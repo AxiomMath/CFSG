@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch1EightTwoOrd
 public import CFSG.Quasithin.Vol2.Ch1EightFourMain
 public import CFSG.Quasithin.H13.VolIRankTwoA38
 public import CFSG.Quasithin.H13.VolIA38SLThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -37,7 +43,7 @@ theorem oddCore_eq_bot_of_a38Types
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.oddCore X) with hb | ht
   · exact hb
   · exfalso
-    have hodd := A312.odd_card_oddCore X
+    have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
     rw [ht, Subgroup.card_top] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_of_a38Order (a38Order_card hA))
 
@@ -74,7 +80,7 @@ theorem card_of_isSporadic {s : TauCeti.SporadicName} {m : ℕ} (h : IsSporadic 
 theorem oddL3Shape_of_psl3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsPSL 3 p 1 X) :
     OddL3Shape (Nat.card X) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hc := card_psl3_mul (K := K)
+  have hc := Timmesfeld.ClassicalOrders.card_psl_three_mul_gcd (K := K)
   rw [hK, pow_one, ← Nat.card_congr e.toEquiv] at hc
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact ⟨p, _, _, hp, h3, hc, Or.inl ⟨rfl, gcd_three_eq _⟩⟩
@@ -82,7 +88,7 @@ theorem oddL3Shape_of_psl3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsPSL 3
 theorem oddL3Shape_of_psu3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsPSU 3 p 1 X) :
     OddL3Shape (Nat.card X) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hc := card_psu3_mul hp le_rfl hK
+  have hc := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp le_rfl hK
   rw [← Nat.card_congr e.toEquiv, pow_one] at hc
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact ⟨p, _, _, hp, h3, hc, Or.inr ⟨rfl, gcd_three_eq _⟩⟩
@@ -91,7 +97,7 @@ theorem oddL3Shape_of_sl3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSL3 p 
     OddL3Shape (Nat.card X) := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
   have hc : Nat.card X * 1 = p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 - 1)) := by
-    rw [mul_one, Nat.card_congr e.toEquiv, card_sl3, hK]
+    rw [mul_one, Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact ⟨p, 1, _, hp, h3, hc, Or.inl ⟨rfl, Or.inl rfl⟩⟩
 
@@ -177,15 +183,15 @@ theorem case_of_a312Case
       ((show Nat.card ↥L = 9999360 by rw [card_of_isPSL' (by norm_num) hL]; decide) ▸ hO)).elim
   ·
     obtain ⟨-, hL | hL⟩ := h
-    · exact (not_a38Order_2520 (card_alt7 hL ▸ hO)).elim
+    · exact (not_a38Order_2520 (S146zX.card_isAlt_seven hL ▸ hO)).elim
     · exact (false_of_isHat hA hL).elim
   ·
     rcases h with ⟨-, hL⟩ | ⟨-, hL⟩
-    · exact (not_a38Order_2520 (card_alt7 hL ▸ hO)).elim
+    · exact (not_a38Order_2520 (S146zX.card_isAlt_seven hL ▸ hO)).elim
     · exact (false_of_isHat hA hL).elim
   ·
     rcases h with ⟨p, hp, hp3, -, hL⟩ | ⟨hB, p, hp, hL, h5, h8⟩
-    · exact (not_a38Order_of_r2 hp (five_le_of_three_lt hp hp3)
+    · exact (not_a38Order_of_r2 hp (five_le_of_prime hp hp3)
         (two_mul_card_of_l2sq hp hp3 hL) hO).elim
     · exact ⟨hB, Or.inr ⟨p, hp, h5, h8, hL⟩⟩
   ·
@@ -204,13 +210,13 @@ theorem case_of_a312Case
       (by norm_num)).elim
   ·
     rcases h with ⟨-, hL⟩ | ⟨-, hL⟩
-    · exact (not_a38Order_443520 (card_of_isSporadic_M22' hL ▸ hO)).elim
+    · exact (not_a38Order_443520 (Vol2.Ch10.A312C.card_m22 hL ▸ hO)).elim
     · exact (false_of_isHat hA hL).elim
   ·
     exact (hfix (card_of_isSporadic h.2 CFSG.Sporadic.Schreier.m23_card) fixShape_m23
       (by norm_num)).elim
   ·
-    exact (not_a38Order_244823040 (card_of_isSporadic_M24' h.2 ▸ hO)).elim
+    exact (not_a38Order_244823040 (Vol2.Ch10.A312C.card_m24 h.2 ▸ hO)).elim
   ·
     exact ⟨h.1, Or.inl h.2⟩
   ·
@@ -238,7 +244,7 @@ theorem isAlt5_modO2 {B : Subgroup Q} (h : IsAlt 5 ↥B) : IsAlt 5 (ModO2 B) := 
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥B := e.isSimpleGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : Nat.card ↥B = 60 := card_alt5 ⟨e⟩
+  have hc : Nat.card ↥B = 60 := H13.L32A.C.card_of_isAlt_five ⟨e⟩
   have hbot : CFSG.pCore 2 ↥B = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 ↥B) with hb | ht
     · exact hb
@@ -292,9 +298,9 @@ theorem lemma128TwoAS_form_of_inputs
   · exact absurd (eq_of_modO2Image_eq hL hK hLK heq) hLK'
   · obtain ⟨hA5, hJ⟩ := case_of_a312Case hBL hKbA hcase
     obtain ⟨eL⟩ := Vol2.Ch11.SecA.modO2Image_quotEquiv hBH
-    refine ⟨IsAlt.of_mulEquiv eL.symm (isAlt5_modO2 hA5), ?_⟩
+    refine ⟨isAlt_congr eL.symm (isAlt5_modO2 hA5), ?_⟩
     rcases hJ with hJ | ⟨p, hp, h5, h8, hp1⟩
-    · exact Or.inl (IsSporadic.of_mulEquiv eK.symm hJ)
+    · exact Or.inl (isSporadic_congr eK.symm hJ)
     · exact Or.inr ⟨p, hp, h5, h8, isPSL_of_mulEquiv hp1 eK.symm⟩
   · exact (false_of_a312Nonquasi hKbA hnq).elim
 

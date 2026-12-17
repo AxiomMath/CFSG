@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -129,10 +130,6 @@ theorem getD_badd (A B : List ℕ) (i : ℕ) :
         show ((a ^^^ b) :: badd as bs).getD (i + 1) 0 = _
         rw [List.getD_cons_succ, List.getD_cons_succ, List.getD_cons_succ, ih]
 
-theorem getD_take_of_lt (B : List ℕ) {d i : ℕ} (hi : i < d) :
-    (B.take d).getD i 0 = B.getD i 0 := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hi, ite_true]
-
 theorem getD_bone (d i : ℕ) : (bone d).getD i 0 = if i < d then 2 ^ i else 0 := by
   unfold bone
   by_cases h : i < d
@@ -177,7 +174,7 @@ theorem decM_bmul [Fintype ι] (e : ι ≃ Fin d) (A B : List ℕ) :
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [hf]
   simp only
-  rw [decM_apply, decM_apply, getD_take_of_lt B (e r).2]
+  rw [decM_apply, decM_apply, take_getD B (e r).2]
 
 theorem decM_badd (e : ι ≃ Fin d) (A B : List ℕ) :
     decM e (badd A B) = decM e A + decM e B := by

@@ -15,6 +15,8 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,18 +30,6 @@ noncomputable def rangeEquivOfKerEq {K X₁ X₂ : Type*} [Group K] [Group X₁]
     (ψ₁ : K →* X₁) (ψ₂ : K →* X₂) (h : ψ₁.ker = ψ₂.ker) : ψ₁.range ≃* ψ₂.range :=
   (QuotientGroup.quotientKerEquivRange ψ₁).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq h).trans (QuotientGroup.quotientKerEquivRange ψ₂))
-
-theorem commutator_le_of_mem_thetaComponents_of_ne {H : Type*} [Group H] [Finite H]
-    {L₁ L₂ : Subgroup H} (h₁ : L₁ ∈ thetaComponents 3 H) (h₂ : L₂ ∈ thetaComponents 3 H)
-    (hne : L₁ ≠ L₂) : ⁅L₁, L₂⁆ ≤ aschbacherSolvableCore 3 H := by
-  set π := QuotientGroup.mk' (aschbacherSolvableCore 3 H)
-  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence (H := H) Nat.prime_three
-  have hK₁ := isComponent_map_of_mem_thetaComponents Nat.prime_three h₁
-  have hK₂ := isComponent_map_of_mem_thetaComponents Nat.prime_three h₂
-  have hKne : L₁.map π ≠ L₂.map π := fun h => hne (hbij.injOn h₁ h₂ h)
-  have hcomm := (CFSG.LocalCores.distinct_components_commute hK₁ hK₂).resolve_left hKne
-  rw [← Subgroup.map_commutator, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hcomm
-  exact hcomm
 
 theorem eq_bot_of_normal_of_quasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
     (hZ : Nat.card (Subgroup.center Q) = 3) {M : Subgroup Q} (hM : M.Normal)
@@ -151,7 +141,7 @@ theorem resProj_range {L : Subgroup G}
       J'.map L.subtype := by
     rw [hJ', CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective
       L.subtype L.subtype_injective, hCL,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+      map_subtype_centralizer]
   have hd'3 : d' ^ 3 = 1 := Subtype.ext (by simpa using hd3)
   have hd'1 : d' ≠ 1 := fun h => hd1 (congrArg Subtype.val h)
   have hd3p : IsPGroup 3 (Subgroup.zpowers d') :=
@@ -257,7 +247,7 @@ theorem centralizer_le_normalizer_residual {A L B Lb : Subgroup G} {c b d : G}
   have hCd : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({d} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr
       (hBbd ▸ Subgroup.subset_closure (Set.mem_insert_of_mem b rfl)))
-  exact (Late.le_normalizer_inf (hCb.trans hN) (hCd.trans Subgroup.le_normalizer)).trans
+  exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCb.trans hN) (hCd.trans Subgroup.le_normalizer)).trans
     (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
       _)
 
@@ -346,7 +336,7 @@ theorem exists_mem_not_mem_zpowers {A L B Lb : Subgroup G} {c b d : G} (h : Sec1
     have h' := congrArg (fun K : Subgroup G => Nat.card K) heq
     simp only [hzd, h9] at h'
     omega
-  obtain ⟨a₀, ha₀, ha₀d⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a₀, ha₀, ha₀d⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨a₀, ha₀, ha₀d, fun ha₀B => ha₀d ?_⟩
   have hB9 : Nat.card B = 9 := by
     have := hB.2
@@ -432,7 +422,7 @@ theorem residual_eq_of_isLBConfig {A L B Lb Lb' : Subgroup G} {c b d b' d' : G}
   rw [← hJ'def] at hJ'C hJ'm
   have hneH : J.subgroupOf C ≠ J'.subgroupOf C := fun heq => hne (by
     rw [← Subgroup.map_subgroupOf_eq_of_le hJC, ← Subgroup.map_subgroupOf_eq_of_le hJ'C, heq])
-  have hcomm := commutator_le_of_mem_thetaComponents_of_ne hJm hJ'm hneH
+  have hcomm := Sec15.commutator_le_of_mem_thetaComponents hJm hJ'm hneH
   set Θ := (aschbacherSolvableCore 3 ↥C).map C.subtype with hΘdef
   have hcommG : ∀ j ∈ J, ∀ y ∈ J', ⁅j, y⁆ ∈ Θ := fun j hj y hy =>
     ⟨_, hcomm (Subgroup.commutator_mem_commutator
@@ -443,13 +433,13 @@ theorem residual_eq_of_isLBConfig {A L B Lb Lb' : Subgroup G} {c b d b' d' : G}
   rw [← hJdef] at hJN
   have hCΘ : C ≤ Subgroup.normalizer (Θ : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map C _
+      (normalizer_le_normalizer_characteristic_map C _
         inferInstance)
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥C) Nat.prime_three
   have hMn : (Θ.subgroupOf J).Normal :=
     Subgroup.normal_subgroupOf_iff_le_normalizer_inf.mpr
-      (Late.le_normalizer_inf (hJC.trans hCΘ) Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hJC.trans hCΘ) Subgroup.le_normalizer)
   have hM3 : ¬ 3 ∣ Nat.card (Θ.subgroupOf J) := fun h3 => hθ3 (h3.trans (by
     rw [← Subgroup.card_map_of_injective J.subtype_injective, Subgroup.subgroupOf_map_subtype]
     refine (Subgroup.card_dvd_of_le inf_le_left).trans ?_

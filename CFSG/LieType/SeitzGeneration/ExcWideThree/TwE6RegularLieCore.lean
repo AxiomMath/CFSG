@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieSL2
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieRad
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootTransport
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieHeis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -24,22 +25,6 @@ open CFSG.LieType.SeitzGeneration CFSG.LieType.SeitzGeneration.ExcOuterLeOne
 
 
 local notation "θ₀" => CFSG.LieType.Chevalley.e6HighestRoot
-
-theorem mem_map_conj_iff {Γ : Type*} [Group Γ] (H : Subgroup Γ) (g u : Γ) :
-    u ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * u * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * u * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem map_conj_mul {Γ : Type*} [Group Γ] (H : Subgroup Γ) (a b : Γ) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem twE6InnerLineLie_core
     (K : Type) [Field K] [Finite K] (σ : K ≃+* K) (q : ℕ) (hK3 : ringChar K ≠ 3)
@@ -172,8 +157,8 @@ theorem twE6InnerLineLie_core
   have hSbar : (rootSpan TwistTag.E6.tag L {θ₀, -θ₀}).map
       (MulAut.conj (baseChangeGL ι u₃)).toMonoidHom =
       (rootSpan TwistTag.E6.tag L {β₁ + β₂, -(β₁ + β₂)}).map (MulAut.conj g0c).toMonoidHom := by
-    rw [← hconj, hdec, map_conj_mul,
-      map_conj_eq_of_mem_normalizer (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan
+    rw [← hconj, hdec, map_conj_mul_eq,
+      map_conj_eq_of_mem_normalizer' (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan
         hrootsθ ht₃)]
   have hSchar : ∀ u : twistedE6RootGroup K σ,
       u ∈ twE6LongRootSL2 ((TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom)
@@ -181,7 +166,7 @@ theorem twE6InnerLineLie_core
       baseChangeGL ι (u : ModGL TwistTag.E6.tag K) ∈
         (rootSpan TwistTag.E6.tag L {β₁ + β₂, -(β₁ + β₂)}).map (MulAut.conj g0c).toMonoidHom := by
     intro u
-    rw [hSeq, mem_map_conj_iff, hSL2, ← hSbar, mem_map_conj_iff]
+    rw [hSeq, ffTorus_mem_map_conj_iff, hSL2, ← hSbar, ffTorus_mem_map_conj_iff]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, hU₃c]
     exact Iff.rfl
   refine ⟨(TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom,
@@ -349,7 +334,7 @@ theorem twE6InnerLineLie_core
       · rw [h]; exact hδ₁₂r
     have hxQ : xG ∈ twE6LongRootRadical ((TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom) := by
       rw [TwE6LongRoot.twE6LongRootRadical_map (MulAut.conj U₃) (TwE6LongRoot.stdX σ),
-        mem_map_conj_iff]
+        ffTorus_mem_map_conj_iff]
       apply hRad
       rw [hconjι, hrad]
       have hy₀Q : y₀ ∈ rootSpan TwistTag.E6.tag L
@@ -389,7 +374,7 @@ theorem twE6InnerLineLie_core
       have hmem : nw * κ * nw⁻¹ ∈ (torusGroup TwistTag.E6.tag L ⊔
           rootSpan TwistTag.E6.tag L {θ₀, -θ₀}).map (MulAut.conj nw).toMonoidHom :=
         Subgroup.mem_map.2 ⟨κ, hκ, by simp [MulAut.conj_apply]⟩
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hnwN, htransport _ hrootsθ,
+      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hnwN, htransport _ hrootsθ,
         himg1] at hmem
       exact hmem
     have hy₁ : nw * y₀ * nw⁻¹ ∈ rootSpan TwistTag.E6.tag L {β₁, β₂, β₁ + β₂} := by
@@ -416,7 +401,7 @@ theorem twE6InnerLineLie_core
         (S := {β₁ + β₂, -(β₁ + β₂)}) hSγ) hk)) _ rfl
     have hy₁c : rootDiagUnit TwistTag.E6.tag a * (nw * y₀ * nw⁻¹) =
         (nw * y₀ * nw⁻¹) * rootDiagUnit TwistTag.E6.tag a :=
-      (Subgroup.mem_centralizer_iff.1 ((rootSpan_le_centralizer_rootDiagUnit (L := L) a
+      (Subgroup.mem_centralizer_iff.1 ((HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootSpan_le_centralizer (L := L) a
         (S := {β₁, β₂, β₁ + β₂}) hS3) hy₁)) _ rfl
     have hcommY : rootDiagUnit TwistTag.E6.tag a * (nw * κ * y₀ * κ⁻¹ * nw⁻¹) =
         (nw * κ * y₀ * κ⁻¹ * nw⁻¹) * rootDiagUnit TwistTag.E6.tag a := by
@@ -447,7 +432,7 @@ theorem twE6InnerLineLie_core
           rw [mul_inv_eq_iff_eq_mul.2 hcommY]
     have hxX : xG ∉ (TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom := by
       intro hxmem
-      rw [mem_map_conj_iff] at hxmem
+      rw [ffTorus_mem_map_conj_iff] at hxmem
       obtain ⟨c, hc⟩ := mem_rootSubgroup.1 (show ((U₃⁻¹ * xG * U₃ : twistedE6RootGroup K σ) :
         ModGL TwistTag.E6.tag K) ∈ rootSubgroup TwistTag.E6.tag K e6HighestRoot from hxmem)
       have h1 : baseChangeGL ι ((U₃⁻¹ * xG * U₃ : twistedE6RootGroup K σ) :

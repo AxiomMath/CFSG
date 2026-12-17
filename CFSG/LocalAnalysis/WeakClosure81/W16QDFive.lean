@@ -171,7 +171,7 @@ theorem comm_mem_iSub16_of_mem_oddCoreCenter [Finite X] (d : DichCfg M V₀ V U 
         calc (i * (k : G) ^ m) * w * (i * (k : G) ^ m)⁻¹
             = i * ((k : G) ^ m * w * ((k : G) ^ m)⁻¹) * i⁻¹ := by group
           _ = (k : G) ^ m * w * ((k : G) ^ m)⁻¹ := by
-              rw [B2F.isElemAbelian_comm hIab hiI hxI]
+              rw [RankThreeTheoremC.parity_comm hIab hiI hxI]
               group
       have hL2 : (t * (k : G) * t⁻¹) * w * (t * (k : G) * t⁻¹)⁻¹ =
           (k : G) * w * (k : G)⁻¹ := by
@@ -324,7 +324,7 @@ theorem two_le_of_fixedPointFree [Finite X] (d : DichCfg M V₀ V U S H φ) {p :
       rw [Subgroup.coe_pow]
     rw [hgp]
     have hiI : (i : G) ∈ iSub16 V H := hI₀_le_I i.2
-    rw [B2F.isElemAbelian_comm hIab hzpI hiI, mul_inv_cancel_right]
+    rw [RankThreeTheoremC.parity_comm hIab hzpI hiI, mul_inv_cancel_right]
   have hfixeq : ∀ a : {x : ↥(conjClosure V₀ H) // σ x = x}, (a.1 : G) = 1 := by
     intro a
     by_contra hne

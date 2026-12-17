@@ -1,20 +1,13 @@
 module
 public import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
 open scoped commutatorElement
-
-theorem eq_one_of_mul_self {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
-    (hQ : Odd (Nat.card Q)) {q : G} (hq : q ∈ Q) (h : q * q = 1) : q = 1 := by
-  have h1 : orderOf q ∣ Nat.card Q := Subgroup.orderOf_dvd_natCard Q hq
-  have h2 : orderOf q ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
-  have : orderOf q = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-    · exact h
-    · rw [h] at h1
-      exact absurd (even_iff_two_dvd.mpr h1) (Nat.not_even_iff_odd.mpr hQ)
-  exact orderOf_eq_one_iff.mp this
 
 theorem eq_zero_of_neg_eq {M : Type*} [AddCommGroup M] [Finite M]
     (hM : Odd (Nat.card M)) {m : M} (h : -m = m) : m = 0 := by
@@ -34,10 +27,6 @@ theorem exists_pow_sq {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
   refine ⟨n + 1, ?_⟩
   rw [← pow_mul, show 2 * (n + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
     one_mul]
-
-private theorem comm_center {G : Type*} [Group G] {q : G} (hq : q ∈ center G) (g : G) :
-    g * q = q * g :=
-  (mem_center_iff.mp hq g)
 
 private theorem fix_of_fix {G : Type*} [Group G] [Finite G] {Q Q₀ : Subgroup G} [Q.Normal]
     (hQodd : Odd (Nat.card Q)) (hQ₀Q : Q₀ ≤ Q) (hQ₀Z : Q₀ ≤ center G)
@@ -300,18 +289,6 @@ private theorem F_mul {G : Type*} [Group G] {Q₀ : Subgroup G} (hQ₀Z : Q₀ �
   rw [h, comm_center (hQ₀Z hv) u, show v * x * v⁻¹ * x⁻¹ * u * u⁻¹ = v * x * v⁻¹ * x⁻¹ by group]
   exact Q₀.mul_mem hv hu
 
-private theorem prod_pair {G : Type*} [Group G] {a b e : G} (hb : b * b = 1) :
-    (a * b) * (b * e) = a * e := by
-  calc (a * b) * (b * e) = a * (b * b) * e := by group
-    _ = a * e := by rw [hb, mul_one]
-
-private theorem pair_sq {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
-
 private theorem rotate_eigen {G M : Type*} [Group G] [AddCommGroup M] [DistribMulAction G M]
     {a b a' b' t : G} (ha : t * a * t⁻¹ = a') (hb : t * b * t⁻¹ = b')
     (h : ∃ m : M, m ≠ 0 ∧ a • m = -m ∧ b • m = m) :
@@ -360,12 +337,12 @@ theorem comm_of_frame_action {G M : Type*} [Group G] [Finite G] [AddCommGroup M]
     · rw [smul_add, smul_smul, h2, one_smul, add_comm]
   have hU₁ : ∃ m : M, m ≠ 0 ∧ d₂ • m = -m ∧ d₃ • m = m := rotate_eigen ht1 ht2 hU₃
   have hU₂ : ∃ m : M, m ≠ 0 ∧ d₃ • m = -m ∧ d₁ • m = m := rotate_eigen ht2 ht3 hU₁
-  have hz11 : (d₂ * d₃) * (d₂ * d₃) = 1 := pair_sq h2 h3 h23
-  have hz22 : (d₃ * d₁) * (d₃ * d₁) = 1 := pair_sq h3 h1 h13.symm
-  have hz33 : (d₁ * d₂) * (d₁ * d₂) = 1 := pair_sq h1 h2 h12
-  have hz12 : (d₂ * d₃) * (d₃ * d₁) = (d₁ * d₂) := by rw [prod_pair h3, h12]
-  have hz23 : (d₃ * d₁) * (d₁ * d₂) = (d₂ * d₃) := by rw [prod_pair h1, h23]
-  have hz31 : (d₁ * d₂) * (d₂ * d₃) = (d₃ * d₁) := by rw [prod_pair h2, h13]
+  have hz11 : (d₂ * d₃) * (d₂ * d₃) = 1 := mul_mul_self_eq_one h2 h3 h23
+  have hz22 : (d₃ * d₁) * (d₃ * d₁) = 1 := mul_mul_self_eq_one h3 h1 h13.symm
+  have hz33 : (d₁ * d₂) * (d₁ * d₂) = 1 := mul_mul_self_eq_one h1 h2 h12
+  have hz12 : (d₂ * d₃) * (d₃ * d₁) = (d₁ * d₂) := by rw [mul_t_t_swap h3, h12]
+  have hz23 : (d₃ * d₁) * (d₁ * d₂) = (d₂ * d₃) := by rw [mul_t_t_swap h1, h23]
+  have hz31 : (d₁ * d₂) * (d₂ * d₃) = (d₃ * d₁) := by rw [mul_t_t_swap h2, h13]
   have hinv : ∀ {z : G}, z * z = 1 → z⁻¹ = z := fun h => inv_eq_of_mul_eq_one_right h
   have hz21 : (d₃ * d₁) * (d₂ * d₃) = (d₁ * d₂) := by
     rw [← hinv hz22, ← hinv hz11, ← mul_inv_rev, hz12, hinv hz33]

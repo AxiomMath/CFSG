@@ -66,15 +66,15 @@ theorem exists_fixed_in_invariant {G Ω : Type*} [Group G] [MulAction G Ω] (g :
     refine Equiv.ext fun p => Subtype.ext ?_
     rw [hpow, hg, one_smul]
     rfl
-  have h := Equiv.Perm.card_compl_support_modEq hσ
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hσ
   have hcard : Fintype.card Φ = Φ.ncard := by
     rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
   rw [hcard] at h
   by_contra! hne
-  have h0 : (σ.supportᶜ).card = 0 := by
+  have h0 : (σ.supportFinsetᶜ).card = 0 := by
     rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro p hp
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hp
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hp
     have hv := congrArg Subtype.val hp
     exact hne p p.2 hv
   rw [h0] at h

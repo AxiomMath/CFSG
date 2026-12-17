@@ -28,7 +28,7 @@ theorem not_heInspCfg_L3 {f : ℕ} (hf : 1 ≤ f)
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   have hK : ∃ k : ℕ, Nat.card K = 2 ^ k := ⟨f, hcard⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hT₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hT₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   have hres := linear_three_residual_of_cover hK (proj 3 K) (proj_surjective 3 K)
     (ker_proj 3 K).le
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q3 K j), ∀ y ∈ perfectCore (Q3 K j),
@@ -71,7 +71,7 @@ theorem not_heInspCfg_Sp4 {f : ℕ} (hf : 2 ≤ f)
   have hres : ResidualOvergroupsAt (StatedProj (StatedSp 2 K)) (projUnipotent 2 K)
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q2 K j), ∀ y ∈ perfectCore (Q2 K j),
       proj 2 K x = proj 2 K y → x = y := fun j x _ y _ h => proj_injective_charTwo h
   let eN : ∀ j : Fin 2, ↥(perfectCore (Q2 K j)) ≃* ↥(perfectCore ((Q2 K j).map (proj 2 K))) :=

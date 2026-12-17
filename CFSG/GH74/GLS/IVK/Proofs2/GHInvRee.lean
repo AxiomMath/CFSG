@@ -4,6 +4,11 @@ public import CFSG.LieType.Ree.SmallReeInvolutionComponents
 public import CFSG.LieType.Ree.SuzukiReeOuterTwoPart
 public import CFSG.GH74.GLS.C3.Layer1.Th2Conn
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public noncomputable section
 
@@ -30,8 +35,8 @@ theorem card_inf_centralizer_smallRee
   set C := smallReeInvCentralizer a K with hCdef
   have hCmap : (Γ ⊓ Subgroup.centralizer {t}).map (MulAut.conj g).toMonoidHom = C := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      CFSG.LocalAnalysis.ComponentInitial.map_conj_eq_of_mem_normalizer
-        (Subgroup.le_normalizer hgΓ), map_centralizer_singleton,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+        (Subgroup.le_normalizer hgΓ), map_centralizer_singleton_apply,
       MulAut.conj_apply, hgt]
     rfl
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective,
@@ -95,22 +100,6 @@ theorem ordProj_two_card_inf_centralizer_smallRee
   rw [hmul, CFSG.LieType.Chevalley.ordProj_two_two_mul hq0, ordProj_two_small_Ree_PSL2 a]
 
 
-theorem mul_comm_of_sq_eq_one {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, h1, h2] at h3
-  exact h3.symm
-
-theorem exists_card_eq_two_pow_of_sq_eq_one' {X : Type*} [Group X] [Finite X] (E : Subgroup X)
-    (hE : ∀ e ∈ E, e * e = 1) : ∃ d : ℕ, Nat.card E = 2 ^ d := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 E := fun g => ⟨1, by
-    rw [pow_one, pow_two]
-    exact Subtype.ext (hE g g.2)⟩
-  exact (IsPGroup.iff_card).1 hp
-
 theorem ree_model_data
     {T : Type} [Group T] {f : ℕ} (h : ReeTitsModel T .twistedG2 3 f) :
     ∃ (a : ℕ) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K ReeTag.G2.prime),
@@ -128,8 +117,8 @@ theorem ordProj_two_card_centralizer_ree
     {T : Type} [Group T] {f : ℕ} (h : ReeTitsModel T .twistedG2 3 f) {t : T} (ht : orderOf t = 2) :
     ordProj[2] (Nat.card ↥(Subgroup.centralizer ({t} : Set T))) = 8 := by
   obtain ⟨a, K, _, _, _, hK, ⟨e⟩⟩ := ree_model_data h
-  rw [card_centralizer_eq_of_mulEquiv e t]
-  have h1 := card_centralizer_subtype (ReeTag.G2.reeGamma K a) (e t)
+  rw [card_centralizer_congr e t]
+  have h1 := card_centralizer_subgroup (ReeTag.G2.reeGamma K a) (e t)
   rw [h1]
   have hord : orderOf ((e t : ↥(ReeTag.G2.reeGamma K a)) : ModGL ReeTag.G2.tag K) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
@@ -151,8 +140,8 @@ theorem ree_card_elementary_le
     have hle : E ≤ Subgroup.centralizer ({t} : Set T) := by
       intro x hx
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact mul_comm_of_sq_eq_one (hE x hx) (hE t htE) (hE _ (E.mul_mem hx htE))
-    obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one' E hE
+      exact comm_of_sq_eq_one (hE x hx) (hE t htE) (hE _ (E.mul_mem hx htE))
+    obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one E hE
     have hdvd : 2 ^ d ∣ Nat.card ↥(Subgroup.centralizer ({t} : Set T)) := by
       rw [← hd]
       exact Subgroup.card_dvd_of_le hle
@@ -166,7 +155,7 @@ theorem ree_card_outer_elementary
     {T : Type} [Group T] [Finite T] {f : ℕ} (h : ReeTitsModel T .twistedG2 3 f)
     (E : Subgroup (Outer T)) (hE : ∀ e ∈ E, e * e = 1) : Nat.card E ≤ 2 ^ 0 := by
   have ho := (small_Ree_case h).1
-  obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one' E hE
+  obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one E hE
   have hne : Nat.card (Outer T) ≠ 0 := Nat.card_pos.ne'
   have hdvd : 2 ^ d ∣ Nat.card (Outer T) := by
     rw [← hd]

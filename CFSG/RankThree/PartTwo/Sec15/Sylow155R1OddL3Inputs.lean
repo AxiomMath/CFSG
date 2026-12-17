@@ -47,12 +47,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.RankThree.SubgroupLists.SL3Involutions
 
 public section
 
@@ -90,20 +91,6 @@ theorem res1OddL3_odd_commutator_outer {S : Type} [Group S] {p e : ℕ}
     obtain ⟨-, hd, -⟩ := derived_of_commutator_mem hMc hMcard hMcomm
     exact Odd.of_dvd_nat (by decide : Odd 3) (hd.trans (Nat.gcd_dvd_left _ _))
 
-private theorem abelian_index_le_two_of_le {S : Type} [Group S] {R P : Subgroup S} [Finite P]
-    (hRP : R ≤ P) {A : Subgroup P} (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hi : A.index ≤ 2) :
-    ∃ B : Subgroup R, (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) ∧ B.index ≤ 2 := by
-  refine ⟨A.comap (Subgroup.inclusion hRP), fun a ha b hb => ?_, ?_⟩
-  · apply Subgroup.inclusion_injective hRP
-    rw [map_mul, map_mul]
-    exact hA _ ha _ hb
-  · rw [Subgroup.index_comap]
-    calc A.relIndex (Subgroup.inclusion hRP).range ≤ A.relIndex ⊤ :=
-          Subgroup.relIndex_le_of_le_right le_top
-            (by rw [Subgroup.relIndex_top_right]; exact Subgroup.index_ne_zero_of_finite)
-      _ = A.index := Subgroup.relIndex_top_right A
-      _ ≤ 2 := hi
-
 private theorem exists_abelian_of_sylow {S : Type} [Group S] [Finite S] {p e : ℕ} (hp2 : p ≠ 2)
     (hS : StatedClassicalModel S .PSL 3 p e ∨ StatedClassicalModel S .PSU 3 p e)
     (P : Sylow 2 S) : ∃ A : Subgroup P, (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ A.index ≤ 2 := by
@@ -139,68 +126,6 @@ theorem res1OddL3_abelian_index_le_two {S : Type} [Group S] [Finite S] {p e : �
   obtain ⟨P, hRP⟩ := hR.exists_le_sylow
   obtain ⟨A, hA, hi⟩ := exists_abelian_of_sylow hp2 hS P
   exact abelian_index_le_two_of_le hRP hA hi
-
-private theorem card_le_four_of_pRank_le {G : Type} [Group G] [Finite G]
-    (h : CFSG.Open.pRank 2 (⊤ : Subgroup G) ≤ 2) (E : Subgroup G)
-    (hE1 : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hE2 : ∀ a ∈ E, a ^ 2 = 1) :
-    Nat.card E ≤ 4 := by
-  have hP : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE2 x x.2)⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hEA : CFSG.Open.IsElemAbelian 2 E := ⟨⟨⟨fun a b => Subtype.ext (hE1 _ a.2 _ b.2)⟩⟩, hE2⟩
-  have hk2 : k ≤ CFSG.Open.pRank 2 (⊤ : Subgroup G) :=
-    CFSG.SectionRank.le_pRank (by norm_num) le_top hEA hk
-  rw [hk]
-  calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (hk2.trans h)
-    _ = 4 := by norm_num
-
-private theorem pRank_two_statedProj_le_two {K : Type} [Field K] [Finite K]
-    (hK : Odd (Nat.card K)) {H : Subgroup (GL (Fin 3) K)}
-    (hdet : ∀ g ∈ H, (g : Matrix (Fin 3) (Fin 3) K).det = 1) :
-    CFSG.Open.pRank 2 (⊤ : Subgroup (StatedProj H)) ≤ 2 := by
-  classical
-  have h2 : (2 : K) ≠ 0 := CFSG.Wreathed.OddLinearThreeCentralizerCore.two_ne_zero K hK
-  have hZ : ¬ 2 ∣ Nat.card ((StatedScalars (Fin 3) K).subgroupOf H) := by
-    intro h2Z
-    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2Z
-    have hg3 : g ^ 3 = 1 := by
-      obtain ⟨c, hc⟩ := (Subgroup.mem_subgroupOf.1 g.2 : ((g : ↥H) : GL (Fin 3) K) ∈
-        StatedScalars (Fin 3) K)
-      have hdg := hdet (g : ↥H) (g : ↥H).2
-      rw [← hc] at hdg
-      have hc3 : c ^ 3 = 1 := by
-        apply Units.ext
-        have : (((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) :
-            Matrix (Fin 3) (Fin 3) K)).det = (c : K) ^ 3 := by
-          simp
-        rw [this] at hdg
-        simpa using hdg
-      apply Subtype.ext
-      apply Subtype.ext
-      rw [Subgroup.coe_pow, Subgroup.coe_pow]
-      show (((g : ↥H) : GL (Fin 3) K)) ^ 3 = 1
-      rw [← hc, ← map_pow, hc3, map_one]
-    have := orderOf_dvd_of_pow_eq_one hg3
-    rw [hg] at this
-    omega
-  rw [CFSG.SectionRank.pRank_quotient_eq _ hZ]
-  refine CFSG.SectionRank.pRank_le (by norm_num) fun E _ hE => ?_
-  have hle : Nat.card (E.map H.subtype) ≤ 4 := by
-    apply CFSG.RankThree.SubgroupLists.card_le_four_of_sq_eq_one_sl3 h2
-    · rintro _ ⟨x, hx, rfl⟩
-      rw [← map_mul, ← sq, hE.2 x hx, map_one]
-    · rintro _ ⟨x, -, rfl⟩
-      exact hdet _ x.2
-  have hc : Nat.card (E.map H.subtype) = Nat.card E :=
-    Nat.card_congr (E.equivMapOfInjective _ H.subtype_injective).symm.toEquiv
-  rw [hc] at hle
-  simpa using hle
-
-private theorem det_eq_one_of_le_ker {K : Type} [Field K] {H : Subgroup (GL (Fin 3) K)}
-    (hH : H ≤ (Matrix.GeneralLinearGroup.det : GL (Fin 3) K →* Kˣ).ker) :
-    ∀ g ∈ H, (g : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  intro g hg
-  have h2 := congrArg Units.val (MonoidHom.mem_ker.1 (hH hg))
-  rwa [Matrix.GeneralLinearGroup.val_det_apply] at h2
 
 theorem res1OddL3_card_elemAbelian_le_four {S : Type} [Group S] [Finite S] {p e : ℕ}
     (hp2 : p ≠ 2) (hS : StatedClassicalModel S .PSL 3 p e ∨ StatedClassicalModel S .PSU 3 p e) :

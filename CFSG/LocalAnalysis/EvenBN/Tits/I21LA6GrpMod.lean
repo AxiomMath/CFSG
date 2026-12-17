@@ -71,16 +71,6 @@ end Arith
 
 section Main
 
-theorem a6grp_perfect_map_one {G H : Type*} [Group G] [Group H] [Group.IsSolvable H]
-    [Group.IsPerfect G] (f : G →* H) (g : G) : f g = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra h
-    have : Nontrivial f.range := not_subsingleton_iff_nontrivial.mp h
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  have h1 : (⟨f g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h1
-
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Module.Finite (ZMod 2) V]
   {G : Type*} [Group G]
 

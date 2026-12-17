@@ -92,14 +92,6 @@ theorem sigma_mmul (hd : 0 < d) (hV : V.toList.Nodup) (hVd : ∀ v ∈ V, v < 2 
   rw [permOfMat_mmul hA.1] at h1
   exact h1.unique (rep_compA (rep_permOfMat hd hV hVd hB) (rep_permOfMat hd hV hVd hA))
 
-theorem invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
     Rep n (invCand n t) g⁻¹ := by
   have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
@@ -127,7 +119,7 @@ theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep
       · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
   intro x
   obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
+  rw [KC.YModel.Sem.invCand_eq_foldl]
   have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
     rw [ht.apply (g⁻¹ x).2]
     simp

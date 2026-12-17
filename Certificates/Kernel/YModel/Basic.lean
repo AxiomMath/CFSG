@@ -4,19 +4,12 @@ public import CFSG.Certificates.Kernel.YModel.Sound
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Data.Nat.Bitwise
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Certificates.Kernel.YModel.NetSem
+import CFSG.Shared.Certificates.Data.Kernel.YModel.Text
 
 public section
 
 namespace CFSG.KC.YModel
-
-theorem decChunkC_eq (len : Nat) : ∀ (N : Nat) (t : List Nat),
-    decChunkC len N (t.map Char.ofNat) = (decChunk len N t).map Char.ofNat := by
-  induction len with
-  | zero => intro N t; rfl
-  | succ len ih =>
-    intro N t
-    change List.cons _ (decChunkC len _ _) = (List.cons _ (decChunk len _ _)).map Char.ofNat
-    rw [ih, List.map_cons]
 
 theorem charsOf_eq (L : List (Nat × Nat)) : charsOf L = (bytesOf L).map Char.ofNat := by
   induction L with
@@ -67,18 +60,13 @@ theorem relsOK_of_weqK {k m : Nat} {Nf : Nat → Nat} {rels : List (List Nat)}
     rw [h1, h2]
     rfl
 
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
-theorem andB_eq_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem transOK_point {k w b lo hi a0 cnt : Nat} {U TT : Nat → Nat}
     (h : transOK k w U TT b lo hi a0 cnt = true) :
     ∀ a, a0 ≤ a → a < a0 + cnt → transOK k w U TT b lo hi a 1 = true := by
   induction cnt with
   | zero => intro a h1 h2; omega
   | succ c ih =>
-    have h' := andB_eq_true h
+    have h' := KS.Fi24FreeK.and_t h
     intro a h1 h2
     rcases Nat.lt_or_ge a (a0 + c) with h3 | h3
     · exact ih h'.2 a h1 h3
@@ -108,8 +96,8 @@ theorem schOK_gen {k w Z lo hi top a0 cnt : Nat} {U TT : Nat → Nat} :
     simpa using Nat.eq_of_beq_eq_true h
   | cons rec rs ih =>
     intro r0 h
-    have h1 := andB_eq_true h
-    have h2 := andB_eq_true h1.2
+    have h1 := KS.Fi24FreeK.and_t h
+    have h2 := KS.Fi24FreeK.and_t h1.2
     have h3 : List.rec (motive := fun _ => Nat → Bool)
         (fun r => Nat.beq r (Nat.mul cnt (Nat.sub hi lo)))
         (fun rec _ ih r => andB (Nat.blt r (Nat.mul cnt (Nat.sub hi lo)))
@@ -172,15 +160,11 @@ theorem getElem!_linesA {n : Nat → Nat} {w lines c : Nat} {F : Nat → Nat} (h
 theorem getElem!_unpackA {n w F i : Nat} (h : i < n) : (unpackA n w F)[i]! = fieldAt w F i := by
   simp [unpackA, h]
 
-theorem fieldAt_eq (w X i : Nat) : fieldAt w X i = (X >>> (w * i)) % 2 ^ w := by
-  change (X >>> (w * i)) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftLeft_eq, one_mul, Nat.and_two_pow_sub_one_eq_mod]
-
 theorem fieldAt_signExt {n F i : Nat} (hF : F < 2 ^ (32 * n)) (hn : n + 1 < 2 ^ 32) :
     fieldAt 32 (signExt n F) i =
       if i < n then fieldAt 32 F i else if i = n then n + 1 else if i = n + 1 then n else 0 := by
   have hn' : n < 2 ^ 32 := by omega
-  rw [fieldAt_eq, fieldAt_eq]
+  rw [Sem.fieldAt_eq', Sem.fieldAt_eq']
   apply Nat.eq_of_testBit_eq
   intro j
   rw [Nat.testBit_mod_two_pow]

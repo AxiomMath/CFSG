@@ -41,50 +41,6 @@ theorem eq_scalar_of_commute_sl2 {A : GL (Fin 2) F}
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h10, h01, h11]
 
-theorem det_eq_neg_one_of_mul_self {A : GL (Fin 2) F} (hA : A * A = 1)
-    (hA1 : A ≠ 1) (hA2 : A ≠ -1) : (A : Matrix (Fin 2) (Fin 2) F).det = -1 := by
-  have hM : (A : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) = 1 :=
-    congrArg Units.val hA
-  have e00 := congrFun (congrFun hM 0) 0
-  have e01 := congrFun (congrFun hM 0) 1
-  have e10 := congrFun (congrFun hM 1) 0
-  have e11 := congrFun (congrFun hM 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [det_fin_two]
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1
-  by_cases hs : a + d = 0
-  · have hd : d = -a := by linear_combination hs
-    rw [hd]
-    linear_combination -e00
-  · exfalso
-    have hb : b = 0 := (mul_eq_zero.mp (by linear_combination e01 : b * (a + d) = 0)).resolve_right
-      hs
-    have hc : c = 0 := (mul_eq_zero.mp (by linear_combination e10 : c * (a + d) = 0)).resolve_right
-      hs
-    rw [hb, hc] at e00 e11
-    have had : a = d := by
-      have h1 : (a - d) * (a + d) = 0 := by linear_combination e00 - e11
-      linear_combination (mul_eq_zero.mp h1).resolve_right hs
-    have ha : a = 1 ∨ a = -1 := by
-      have h1 : (a - 1) * (a + 1) = 0 := by linear_combination e00
-      rcases mul_eq_zero.mp h1 with h | h
-      · exact Or.inl (by linear_combination h)
-      · exact Or.inr (by linear_combination h)
-    rcases ha with ha | ha
-    · apply hA1
-      apply Units.ext
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d] at ha hb hc had ⊢ <;>
-        simp_all
-    · apply hA2
-      apply Units.ext
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d] at ha hb hc had ⊢ <;>
-        simp_all
-
 end TwoByTwo
 
 section Levi

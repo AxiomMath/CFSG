@@ -7,6 +7,11 @@ public import CFSG.Quasithin.H13.NQRigidWMGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Background.InternalSecB56
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -26,10 +31,10 @@ theorem false_of_card_dvd_six {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasi
   have hperf : commutator X = ⊤ := Group.IsPerfect.commutator_eq_top
   have hnc : ¬ ∀ a b : X, a * b = b * a := by
     intro hc
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     exact hab (hc a b)
   have hnt : Nontrivial X := by
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     exact ⟨⟨a, b, fun hh => hab (by rw [hh])⟩⟩
   have hd : Nat.card X ∈ Nat.divisors 6 := Nat.mem_divisors.2 ⟨h, by norm_num⟩
   have hd' : Nat.divisors 6 = {1, 2, 3, 6} := by decide
@@ -75,19 +80,6 @@ section Subnormal
 
 variable {Ω : Type} [Group Ω]
 
-theorem isSubnormal_subgroupOf {K X : Subgroup Ω} (h : IsSubnormal K X) :
-    (K.subgroupOf X).IsSubnormal := by
-  have h1 := A3.subnormal_comap X.subtype h
-  have e2 : X.comap X.subtype = ⊤ := by ext x; simp
-  rw [e2] at h1
-  exact A3.subnormal_top_iff.1 h1
-
-theorem ne_bot_of_isQuasisimple {K : Subgroup Ω} (hK : CFSG.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  rintro rfl
-  exact InternalSec.not_commute_of_isQuasisimple hK fun a ha b hb => by
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
-
 theorem eq_of_subnormal_of_isSimpleGroup {K X : Subgroup Ω} (hX : IsSimpleGroup ↥X) (hKX : K ≤ X)
     (hsn : (K.subgroupOf X).IsSubnormal) (hK : K ≠ ⊥) : K = X := by
   rcases hsn.eq_bot_or_top_of_isSimpleGroup hX with h | h
@@ -101,18 +93,12 @@ theorem eq_of_subnormal_of_isSimpleGroup {K X : Subgroup Ω} (hX : IsSimpleGroup
     simpa using this
   · exact le_antisymm hKX (Subgroup.subgroupOf_eq_top.1 h)
 
-theorem gwQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.GorensteinWalter.IsQuasisimple Q := by
-  have : Group.IsPerfect Q := h.1
-  obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple h
-  exact ⟨⟨⟨a, b, fun hh => hab (by rw [hh])⟩⟩, Group.IsPerfect.commutator_eq_top, h.2.1⟩
-
 theorem le_or_le_of_subnormal {J K G₁ G₂ : Subgroup Ω} [Finite Ω] (hKJ : K ≤ J)
     (hsn : IsSubnormal K J) (hK : CFSG.IsQuasisimple ↥K) (h₁ : G₁ ≤ J) (h₂ : G₂ ≤ J)
     (hn₁ : (G₁.subgroupOf J).Normal) (hn₂ : (G₂.subgroupOf J).Normal) (hKG : K ≤ G₁ ⊔ G₂) :
     K ≤ G₁ ∨ K ≤ G₂ := by
   have hKc : CFSG.GorensteinWalter.IsComponentOf K J :=
-    ⟨hKJ, isSubnormal_subgroupOf hsn, gwQuasisimple hK⟩
+    ⟨hKJ, ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsn, gwQuasisimple hK⟩
   rcases CFSG.GorensteinWalter.fstar_component_le_or_commutator_eq_bot_of_subnormal_subgroupOf h₁
     hn₁.isSubnormal hKc with h | hc₁
   · exact Or.inl h
@@ -127,7 +113,7 @@ theorem le_or_le_of_subnormal {J K G₁ G₂ : Subgroup Ω} [Finite Ω] (hKJ : K
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hc₂
   have hKC : K ≤ Subgroup.centralizer (K : Set Ω) := hKG.trans (sup_le hle₁ hle₂)
-  exact InternalSec.not_commute_of_isQuasisimple hK fun a ha b hb =>
+  exact not_commute_of_isQuasisimple1527d hK fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hKC ha) b hb).symm
 
 theorem conj_mem_of_mem_sup_zpowers {G₁ G₂ : Subgroup Ω} {t : Ω}
@@ -136,9 +122,9 @@ theorem conj_mem_of_mem_sup_zpowers {G₁ G₂ : Subgroup Ω} {t : Ω}
     ∀ x ∈ (G₁ ⊔ G₂) ⊔ Subgroup.zpowers t, ∀ g ∈ G₁, x * g * x⁻¹ ∈ G₁ := by
   intro x hx g hg
   have htN : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup Ω) : Set Ω) :=
-    InternalSec.mem_normalizer_sup ht₁ ht₂
+    mem_normalizer_sup_of_mem ht₁ ht₂
   obtain ⟨m, hm, s, hs, rfl⟩ :=
-    (B19Aux.mem_sup_iff_of_le_normalizer (Subgroup.zpowers_le.2 htN)).1 hx
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Subgroup.zpowers_le.2 htN)).1 hx
   have hz : Subgroup.zpowers t ≤ Subgroup.normalizer (G₁ : Set Ω) := Subgroup.zpowers_le.2 ht₁
   have e2 : m * s * g * (m * s)⁻¹ = m * (s * g * s⁻¹) * m⁻¹ := by group
   rw [e2]
@@ -155,21 +141,21 @@ theorem qlist_of_sl2 {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgroupOf X)
     (hK : CFSG.IsQuasisimple ↥K) {n : ℕ} {F : Type} [Field F] [Finite F] (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) (e : ↥X ≃* ↥(StatedSL 2 F)) : B56QuasisimpleList ↥K := by
   rcases Nat.lt_or_ge 1 n with h2 | h1
-  · have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  · have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
     have hsimple : IsSimpleGroup ↥X := by
-      have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+      have := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       exact e.isSimpleGroup
-    have hKeq : K = X := eq_of_subnormal_of_isSimpleGroup hsimple hKX hsn (ne_bot_of_isQuasisimple hK)
+    have hKeq : K = X := eq_of_subnormal_of_isSimpleGroup hsimple hKX hsn (S152V.ne_bot_of_quasisimple hK)
     exact Or.inl ⟨n, F, inferInstance, inferInstance, hF, ⟨(MulEquiv.subgroupCongr hKeq).trans e⟩⟩
   · exfalso
     have hn1 : n = 1 := le_antisymm h1 hn
     subst hn1
     have hX : Nat.card ↥X = 6 := by
-      rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+      rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
       norm_num
     exact false_of_card_dvd_six hK (hX ▸ Subgroup.card_dvd_of_le hKX)
 
@@ -180,7 +166,7 @@ theorem qlist_of_sl3 {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgroupOf X)
   have hsimple : IsSimpleGroup ↥X := by
     have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd hF hm
     exact e.isSimpleGroup
-  have hKeq : K = X := eq_of_subnormal_of_isSimpleGroup hsimple hKX hsn (ne_bot_of_isQuasisimple hK)
+  have hKeq : K = X := eq_of_subnormal_of_isSimpleGroup hsimple hKX hsn (S152V.ne_bot_of_quasisimple hK)
   exact Or.inr (Or.inl ⟨m, F, inferInstance, inferInstance, hF, ⟨(MulEquiv.subgroupCongr hKeq).trans e⟩⟩)
 
 omit [Finite Ω] in
@@ -194,7 +180,7 @@ theorem qlist_of_alt6 {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgroupOf X
   have hsimple : IsSimpleGroup ↥X := by
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
-  have hKeq : K = X := eq_of_subnormal_of_isSimpleGroup hsimple hKX hsn (ne_bot_of_isQuasisimple hK)
+  have hKeq : K = X := eq_of_subnormal_of_isSimpleGroup hsimple hKX hsn (S152V.ne_bot_of_quasisimple hK)
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨(MulEquiv.subgroupCongr hKeq).trans e⟩))))
 
 omit [Finite Ω] in
@@ -214,10 +200,10 @@ theorem qlist_of_perm_five {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgrou
     exact Equiv.Perm.mem_alternatingGroup.2 (h1 (Subgroup.mem_top ⟨p, hp⟩))
   have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hKpeq : Kp = alternatingGroup (Fin 5) :=
-    eq_of_subnormal_of_isSimpleGroup hsimple hKpA hsnp.subgroupOf (ne_bot_of_isQuasisimple hKq)
+    eq_of_subnormal_of_isSimpleGroup hsimple hKpA hsnp.subgroupOf (S152V.ne_bot_of_quasisimple hKq)
   have eA : ↥K ≃* ↥(alternatingGroup (Fin 5)) := eK.trans (MulEquiv.subgroupCongr hKpeq)
   obtain ⟨e₀, -⟩ := A5Model.exists_mulEquiv_A5_SL2_four
-  exact Or.inl ⟨2, GaloisField 2 2, inferInstance, inferInstance, by simpa using A5Model.card_gf4,
+  exact Or.inl ⟨2, GaloisField 2 2, inferInstance, inferInstance, by simpa using card_galoisField_two_two,
     ⟨eA.trans (e₀.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2
       (GaloisField 2 2)))⟩⟩
 
@@ -230,13 +216,13 @@ theorem qlist_of_image_sl2 {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgrou
       simp [hF] at this
     · exact hn
   rcases Nat.lt_or_ge 1 n with h2 | h1
-  · have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  · have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
     have hsimple : IsSimpleGroup ↥(StatedSL 2 F) :=
-      CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+      H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
     have hker : π.ker = ⊥ := by
       rcases hsimple.eq_bot_or_eq_top_of_normal π.ker with h | h
       · exact h
@@ -250,14 +236,14 @@ theorem qlist_of_image_sl2 {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgrou
           rw [this] at hg
           have := congrArg Subtype.val hg
           simpa using this.symm
-        exact ne_bot_of_isQuasisimple hK (eq_bot_iff.2 (hX ▸ hKX))
+        exact S152V.ne_bot_of_quasisimple hK (eq_bot_iff.2 (hX ▸ hKX))
     have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hker
     exact qlist_of_sl2 hKX hsn hK hn hF (MulEquiv.ofBijective π ⟨hinj, hπ⟩).symm
   · exfalso
     have hn1 : n = 1 := le_antisymm h1 hn
     subst hn1
     have hS : Nat.card ↥(StatedSL 2 F) = 6 := by
-      rw [R3c.card_statedSL_two_pow hF]
+      rw [SmithD321.card_statedSL_two hF]
       norm_num
     have hX : Nat.card ↥X ∣ 6 := hS ▸ Subgroup.card_dvd_of_surjective hπ
     exact false_of_card_dvd_six hK ((Subgroup.card_dvd_of_le hKX).trans hX)
@@ -288,15 +274,15 @@ theorem b56QL_of_subnormal {J K : Subgroup (MulAut V)} (hKJ : K ≤ J) (hsn : Is
   ·
     obtain ⟨hEq, -, hlist⟩ := h1
     have hKE : K ≤ quasithinGenFitting J :=
-      le_sup_of_le_right (le_sSup ⟨hKJ, hsn, B1Red.isQuasisimple_to_open hK⟩)
+      le_sup_of_le_right (le_sSup ⟨hKJ, hsn, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hK⟩)
     have hEJ := quasithinGenFitting_le J
     have hsnE : IsSubnormal K (quasithinGenFitting J) := A3.subnormal_of_le_of_le hsn hKE hEJ
-    rcases A3.eq_top_or_le_center_of_subnormal hEq (isSubnormal_subgroupOf hsnE) with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hEq (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsnE) with h | h
     · have hKeq : K = quasithinGenFitting J := le_antisymm hKE (Subgroup.subgroupOf_eq_top.1 h)
       rw [hKeq]
       exact hlist
     · exfalso
-      refine InternalSec.not_commute_of_isQuasisimple hK fun a ha b hb => ?_
+      refine not_commute_of_isQuasisimple1527d hK fun a ha b hb => ?_
       have h1 : (⟨a, hKE ha⟩ : ↥(quasithinGenFitting J)) ∈
           Subgroup.center ↥(quasithinGenFitting J) :=
         h (show (⟨a, hKE ha⟩ : ↥(quasithinGenFitting J)) ∈ K.subgroupOf (quasithinGenFitting J) from ha)
@@ -307,12 +293,12 @@ theorem b56QL_of_subnormal {J K : Subgroup (MulAut V)} (hKJ : K ≤ J) (hsn : Is
     subst hsup
     obtain ⟨hn₁, hn₂⟩ := normal_of_commute hc
     rcases le_or_le_of_subnormal hKJ hsn hK le_sup_left le_sup_right hn₁ hn₂ hKJ with h | h
-    · have hsn₁ := isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_left)
+    · have hsn₁ := ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_left)
       rcases hf₁ with ⟨n, F, _, _, hn, hF, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨m, F, _, _, -, hm, hF, ⟨e⟩⟩
       · exact qlist_of_sl2 h hsn₁ hK hn hF e
       · exact qlist_of_perm_five h hsn₁ hK e
       · exact qlist_of_sl3 h hsn₁ hK hm hF e
-    · have hsn₂ := isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_right)
+    · have hsn₂ := ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_right)
       rcases hf₂ with ⟨n, F, _, _, hn, hF, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨m, F, _, _, -, hm, hF, ⟨e⟩⟩
       · exact qlist_of_sl2 h hsn₂ hK hn hF e
       · exact qlist_of_perm_five h hsn₂ hK e
@@ -321,7 +307,7 @@ theorem b56QL_of_subnormal {J K : Subgroup (MulAut V)} (hKJ : K ≤ J) (hsn : Is
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hc' : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
     have htN : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) :=
-      InternalSec.mem_normalizer_sup ht₁ ht₂
+      mem_normalizer_sup_of_mem ht₁ ht₂
     have hKG : K ≤ G₁ ⊔ G₂ := by
       have h1 : K ≤ ⁅J, J⁆ := InternalSec.le_commutator_of_perfect hKJ hK.1
       rw [hJt] at h1
@@ -337,15 +323,15 @@ theorem b56QL_of_subnormal {J K : Subgroup (MulAut V)} (hKJ : K ≤ J) (hsn : Is
       rw [hJt, sup_comm G₁ G₂] at hk
       exact conj_mem_of_mem_sup_zpowers hc' ht₂ ht₁ k hk h hh
     rcases le_or_le_of_subnormal hKJ hsn hK h₁J h₂J hn₁ hn₂ hKG with h | h
-    · exact qlist_of_alt6 h (isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h h₁J)) hK e₁
+    · exact qlist_of_alt6 h (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h h₁J)) hK e₁
     · exact (InternalSec.not_le_of_card_prime hK h hc₂).elim
   ·
     subst hsup
     obtain ⟨hn₁, hn₂⟩ := normal_of_commute hc
     rcases le_or_le_of_subnormal hKJ hsn hK le_sup_left le_sup_right hn₁ hn₂ hKJ with h | h
-    · exact qlist_of_sl3_two h (isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_left))
+    · exact qlist_of_sl3_two h (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_left))
         hK e₁
-    · have hsn₂ := isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_right)
+    · have hsn₂ := ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (A3.subnormal_of_le_of_le hsn h le_sup_right)
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, π, hR⟩
       · exact qlist_of_sl3_two h hsn₂ hK e₂
       · exact qlist_of_image_sl2 h hsn₂ hK hF π hR.1
@@ -356,18 +342,10 @@ section Module
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-theorem omegaOneCenter_le_Sgp153 (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
-    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
-  unfold quasithinOmegaOneCenter
-  refine Subgroup.closure_mono fun z hz => ?_
-  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
-  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV, Subgroup.centralizer_le (s := (Sgp153 T V₁ : Set G))
-      (t := (T : Set G)) (by intro x hx; exact hx.1) hz.1.2⟩, hz.2⟩
-
 theorem isTwoReduced_UI (c : Ctx15325 T Mc M V₁ V₂ Yp I t) (hF : Facts153 T M V₁ Yp I) :
     IsElemAbelian 2 (UI153 T I) ∧ IsTwoReducedIn I (UI153 T I) := by
   have hsyl : IsSylowTwoOf (Sgp153 T V₁) I := hF.sylow
-  have hZ := omegaOneCenter_le_Sgp153 c.hyp
+  have hZ := SBc5.omegaOneCenter_le_Sgp c.hyp
   exact ⟨(conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 c.charTwo hZ).2,
     isTwoReducedIn_conjClosure_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 c.charTwo hZ⟩
 
@@ -387,16 +365,16 @@ theorem autOn_thompsonJ_le_ffJ (hWe : IsElemAbelian 2 W) (hWI : W ≤ I)
       rw [h0]
       exact bot_le
     · have hoff : IsFFOffender I W A := ⟨hA, hAC⟩
-      exact B6.le_ffJ (offenderImages_isFFStarOffender hWe hWI hIN ⟨A, hoff, rfl⟩)
+      exact B19.le_ffJ (offenderImages_isFFStarOffender hWe hWI hIN ⟨A, hoff, rfl⟩)
   set D : Subgroup G := ((ffJ (autOn I W)).comap (conjAct W)).map
     (Subgroup.normalizer (W : Set G)).subtype with hD
   have hJD : thompsonJ I ≤ D := by
     refine iSup₂_le fun A hA => ?_
     intro a ha
     have haN : a ∈ Subgroup.normalizer (W : Set G) := hIN (hA.1 ha)
-    exact ⟨⟨a, haN⟩, hAJ A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+    exact ⟨⟨a, haN⟩, hAJ A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
   intro φ hφ
-  obtain ⟨⟨g, hgN⟩, hgJ, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+  obtain ⟨⟨g, hgN⟩, hgJ, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   obtain ⟨n, hn, hng⟩ := hJD hgJ
   have hnn : n = ⟨g, hgN⟩ := Subtype.ext hng
   rw [hnn] at hn
@@ -412,7 +390,7 @@ theorem autOn_mem_list_of_component {L : Subgroup G} (h56 : AsB56) (hWe : IsElem
   have hO2 : pCoreOf 2 (autOn I W) = ⊥ := Setup.pCoreOf_autOn_eq_bot hred
   have hKJ : autOn L W ≤ ffJ (autOn I W) :=
     (InternalSec.autOn_le_autOn_of_le hLJ').trans (autOn_thompsonJ_le_ffJ hWe hWI hIN)
-  have hKne : autOn L W ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hKne : autOn L W ≠ ⊥ := S152V.ne_bot_of_quasisimple hq
   have hJne : ffJ (autOn I W) ≠ ⊥ := fun h => hKne (le_bot_iff.1 (h ▸ hKJ))
   have hV : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hWe.2 v v.2)
   have hcases := h56 ↥W hV (ffJ (autOn I W)) hJne (InternalSec.b53Hyp_ffJ_autOn hIN hSQ hO2)

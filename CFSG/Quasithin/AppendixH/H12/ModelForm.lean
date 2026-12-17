@@ -20,14 +20,8 @@ open Matrix
 theorem Qcols_valid : ValidN 12 Qcols := by
   constructor <;> decide
 
-private theorem gmv_zU_eq (x : ℕ) : gmv zU x = mvN z12 x := by
-  rw [gmv, zU_val, colsN_decN validN_z12]
-
 private theorem glHom_zU_dc (c : ℕ) : glHom zU (dc c) = dc (mvN z12 c) := by
   rw [glHom_dc, zU_val, colsN_decN validN_z12]
-
-private theorem gmv_gU_eq (i c : ℕ) : gmv (gU i) c = mvN (gG.getD i one12) c := by
-  rw [gmv, gU_val, colsN_decN (validN_getD validN_gG i)]
 
 private theorem quadN_gU0 (c : ℕ) (hc : c < 4096) :
     quadN 12 Qcols (mvN (gG.getD 0 one12) c) = quadN 12 Qcols c := by
@@ -59,7 +53,7 @@ theorem quadN_gmv {g : Γ12} (hg : g ∈ G0) {c : ℕ} (hc : c < 4096) :
     rw [gmv_one hc]
   have hstep : ∀ i < 2, ∀ y, P y → P (gU i * y) := by
     intro i hi y hy c hc
-    rw [gmv_mul, gmv_gU_eq]
+    rw [gmv_mul, gmv_gU]
     rw [quadN_gU i hi (gmv y c) (gmv_lt y c)]
     exact hy c hc
   exact G_induction (p := P) h1 hstep hg c hc
@@ -72,7 +66,7 @@ theorem polN_gmv {g : Γ12} (hg : g ∈ G0) {a b : ℕ} (ha : a < 4096) (hb : b 
 private theorem polN_omega {a b : ℕ} (ha : a < 4096) (hb : b < 4096) :
     polN 12 Qcols (mvN z12 a) (mvN z12 b) = polN 12 Qcols a b := by
   have h := polN_gmv (g := zU) zU_mem (a := a) (b := b) ha hb
-  rwa [gmv_zU_eq, gmv_zU_eq] at h
+  rwa [gmv_zU, gmv_zU] at h
 
 private theorem quadOf_polar {n : ℕ} (Q : Matrix (Fin n) (Fin n) (ZMod 2))
     (v w : Fin n → ZMod 2) :
@@ -166,16 +160,6 @@ private theorem sq_mul (v w : Vec12) : v * (v * w) = w := by
 private theorem zU_sq_apply (v : Vec12) : glHom zU (glHom zU v) = v * glHom zU v := by
   rw [← dc_cd v, glHom_zU_dc, glHom_zU_dc, omega_sq (cd_lt v), dc_xor]
 
-private theorem f4_add_re (x y : FieldFour) : (x + y).re = (x.re ^^ y.re) := rfl
-
-private theorem f4_add_im (x y : FieldFour) : (x + y).im = (x.im ^^ y.im) := rfl
-
-private theorem f4_mul_re (x y : FieldFour) :
-    (x * y).re = ((x.re && y.re) ^^ (x.im && y.im)) := rfl
-
-private theorem f4_mul_im (x y : FieldFour) :
-    (x * y).im = (((x.re && y.im) ^^ (x.im && y.re)) ^^ (x.im && y.im)) := rfl
-
 @[expose] def smulV (c : FieldFour) (v : Vec12) : Vec12 :=
   (if c.re then v else 1) * (if c.im then glHom zU v else 1)
 
@@ -197,14 +181,14 @@ theorem smulV_add (c d : FieldFour) (v : Vec12) : smulV (c + d) v = smulV c v * 
   rcases c with ⟨cr, ci⟩
   rcases d with ⟨dr, di⟩
   cases cr <;> cases ci <;> cases dr <;> cases di <;>
-    simp only [smulV, f4_add_re, f4_add_im, ite_true, mul_self_vec12]
+    simp only [smulV, CFSG.Quasithin.HatA6.ff_add_re, CFSG.Quasithin.HatA6.ff_add_im, ite_true, mul_self_vec12]
   all_goals simp [mul_self_vec12, sq_mul, mul_comm, mul_left_comm]
 
 theorem smulV_mul (c d : FieldFour) (v : Vec12) : smulV (c * d) v = smulV c (smulV d v) := by
   rcases c with ⟨cr, ci⟩
   rcases d with ⟨dr, di⟩
   cases cr <;> cases ci <;> cases dr <;> cases di <;>
-    simp only [smulV, f4_mul_re, f4_mul_im, zU_sq_apply, map_mul, ite_true]
+    simp only [smulV, CFSG.Quasithin.HatA6.ff_mul_re, CFSG.Quasithin.HatA6.ff_mul_im, zU_sq_apply, map_mul, ite_true]
   all_goals simp [mul_self_vec12, sq_mul, mul_comm, mul_left_comm]
 
 theorem smulV_mul_vec (c : FieldFour) (u v : Vec12) : smulV c (u * v) = smulV c u * smulV c v := by
@@ -266,7 +250,7 @@ private theorem decide_b2z_eq_one (q : Bool) : decide (b2z q = 1) = q := by
 
 private theorem quadN_zU {c : ℕ} (hc : c < 4096) :
     quadN 12 Qcols (mvN z12 c) = quadN 12 Qcols c := by
-  rw [← gmv_zU_eq c]
+  rw [← gmv_zU c]
   exact quadN_gmv zU_mem hc
 
 private theorem smulV_omega_dc (a : ℕ) : smulV FieldFour.ω (dc a) = dc (mvN z12 a) := by

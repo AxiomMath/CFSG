@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalGroups
 public import Certificates.Certificate9452
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -39,9 +40,6 @@ theorem genB_cW1 : genB cW1 = true :=
 theorem genB_cW2 : genB cW2 = true :=
   (tabCheck_spec tabCheck_T).2.2.2.2 cW2 (by simp [gensT])
 
-theorem genB_cSg : genB cSg = true :=
-  (tabCheck_spec tabCheck_T).2.2.2.2 cSg (by simp [gensT])
-
 theorem mem_normalizer_zpowers {g x : H6} (h : g * x * g⁻¹ ∈ Subgroup.zpowers x) :
     g ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup H6) : Set H6) := by
   refine Subgroup.mem_normalizer_fintype fun n hn => ?_
@@ -49,15 +47,10 @@ theorem mem_normalizer_zpowers {g x : H6} (h : g * x * g⁻¹ ∈ Subgroup.zpowe
   rw [← conj_zpow]
   exact Subgroup.zpow_mem _ h k
 
-theorem sp62_frame_tables :
-    chkN () = true ∧ chkTT () = true ∧ chkS0 () = true ∧ chkWordsX () = true ∧
-      chkDCWords () = true :=
-  Certificates.certificate9452
-
 @[expose] def N0 : Subgroup H6 := Hgen gensN
 
 theorem tabCheck_N : tabCheck gensN 1296 propN = true :=
-  sp62_frame_tables.1
+  Certificates.certificate9452.1
 
 theorem N0_spec :
     propN0 (tabOf gensN 1296) = true ∧ propN1 (tabOf gensN 1296) = true ∧
@@ -114,9 +107,6 @@ theorem centralizer_N0_le :
 
 theorem elt_cIo_mem_N0 : elt cIo ∈ N0 := elt_mem_Hgen (c := cIo) (by simp [gensN])
 
-theorem genB_cIo : genB cIo = true :=
-  (tabCheck_spec tabCheck_N).2.2.2.2 cIo (by simp [gensN])
-
 theorem genB_cTau : genB cTau = true :=
   (tabCheck_spec tabCheck_N).2.2.2.2 cTau (by simp [gensN])
 
@@ -148,16 +138,16 @@ theorem irr_B0 (W : Subgroup H6)
     have := forall_of_allCheck hirr t ht
     simpa [ht1] using this
   have hσN : elt cSg ∈ N0 := T0_le_N0 (elt_mem_Hgen (c := cSg) (by simp [gensT]))
-  have hσrep : Rep (elt cSg) cSg := rep_elt (genB_isoB genB_cSg)
+  have hσrep : Rep (elt cSg) cSg := rep_elt (genB_isoB LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg)
   have h0 : Rep (elt cW0) cW0 := rep_elt (genB_isoB genB_cW0)
   have h1 : Rep (elt cW1) cW1 := rep_elt (genB_isoB genB_cW1)
   have h2 : Rep (elt cW2) cW2 := rep_elt (genB_isoB genB_cW2)
   have hs0' : elt cSg * elt cW0 * (elt cSg)⁻¹ = elt cW1 :=
-    ((hσrep.conj genB_cSg h0).eq_iff h1).2 (beq_iff_eq.1 hs0)
+    ((hσrep.conj LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg h0).eq_iff h1).2 (beq_iff_eq.1 hs0)
   have hs1' : elt cSg * elt cW1 * (elt cSg)⁻¹ = elt cW2 :=
-    ((hσrep.conj genB_cSg h1).eq_iff h2).2 (beq_iff_eq.1 hs1)
+    ((hσrep.conj LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg h1).eq_iff h2).2 (beq_iff_eq.1 hs1)
   have hs2' : elt cSg * elt cW2 * (elt cSg)⁻¹ = elt cW0 :=
-    ((hσrep.conj genB_cSg h2).eq_iff h0).2 (beq_iff_eq.1 hs2)
+    ((hσrep.conj LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg h2).eq_iff h0).2 (beq_iff_eq.1 hs2)
   have hall : elt cW0 ∈ W ∨ elt cW1 ∈ W ∨ elt cW2 ∈ W → B0 ≤ W := by
     intro h
     have h01 : elt cW0 ∈ W → elt cW1 ∈ W := fun h => hs0' ▸ hnorm hσN _ h
@@ -192,7 +182,7 @@ theorem irr_B0 (W : Subgroup H6)
   obtain ⟨⟨hIo1, hIo1N⟩, ⟨hIo2, hIo2N⟩, -⟩ := cIo1_cIo2_cTau12
   rcases hp with hp | hp | hp
   · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
-    exact hall (Or.inl (hmain _ _ genB_cIo genB_cW0 elt_cIo_mem_N0 hv))
+    exact hall (Or.inl (hmain _ _ LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma.genB_cIo genB_cW0 elt_cIo_mem_N0 hv))
   · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
     exact hall (Or.inr (Or.inl (hmain _ _ hIo1 genB_cW1 hIo1N hv)))
   · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
@@ -244,7 +234,7 @@ theorem pcore_N0_le
       exact h (((hrc.pow 81).eq_one_iff).1 (h81 _ hc))
 
 theorem tabCheck_TT : tabCheck gensT 81 propTT = true :=
-  sp62_frame_tables.2.1
+  Certificates.certificate9452.2.1
 
 theorem TT_spec :
     allCheck genB (tabOf gensT 81) = true ∧
@@ -326,7 +316,7 @@ theorem inf_centralizer_T0 :
       exact Subgroup.mem_centralizer_iff.1 hxC b (B0_le_T0 hb)
     have hσB := mem_B0_of_comm hxB hxz hσ (Subgroup.mem_centralizer_iff.1 hxC _ hσ).symm
     obtain ⟨t, ht, hrep⟩ := Hgen_rep tabCheck_B hσB
-    have hteq : t = cSg := (hrep.eq_iff (rep_elt (genB_isoB genB_cSg))).1 rfl
+    have hteq : t = cSg := (hrep.eq_iff (rep_elt (genB_isoB LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg))).1 rfl
     have := TT_spec.2.2.2.2.1
     simp only [Bool.not_eq_true'] at this
     rw [← hteq] at this
@@ -346,7 +336,7 @@ theorem card_inf_centralizer_T0 :
 @[expose] def S0 : Subgroup H6 := Hgen gensS0
 
 theorem tabCheck_S0 : tabCheck gensS0 432 propS0 = true :=
-  sp62_frame_tables.2.2.1
+  Certificates.certificate9452.2.2.1
 
 theorem card_S0 : Nat.card S0 = 432 :=
   (tabCheck_spec tabCheck_S0).2.2.1
@@ -390,13 +380,13 @@ theorem sigma_not_mem_normalizer :
   have h := S0_spec.2
   simp only [Bool.not_eq_true', Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq] at h
   have h0 : Rep (elt cW0) cW0 := rep_elt (genB_isoB genB_cW0)
-  have hσrep : Rep (elt cSg) cSg := rep_elt (genB_isoB genB_cSg)
-  have hcj := hσrep.conj genB_cSg h0
+  have hσrep : Rep (elt cSg) cSg := rep_elt (genB_isoB LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg)
+  have hcj := hσrep.conj LocalAnalysis.RankThreeTheoremC.TenNineOneThree.genB_cSg h0
   have hmem : elt cSg * elt cW0 * (elt cSg)⁻¹ ∈ Subgroup.zpowers (elt cW0) :=
     (Subgroup.mem_normalizer_iff.1 hσ (elt cW0)).1 (Subgroup.mem_zpowers _)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
   have h3 : elt cW0 ^ 3 = 1 := pow_three_elt (g := cW0) (by simp)
-  rcases zpow_cases_of_pow_three h3 k with h4 | h4 | h4
+  rcases zpow_cases h3 k with h4 | h4 | h4
   ·
     rw [h4] at hk
     have hω : elt cW0 = 1 := by
@@ -468,7 +458,7 @@ theorem wordsX_spec :
       evalWordC gensX wordTau = cTau ∧ evalWordC gensX wordIo = cIo ∧
       evalWordC gensX wordGD = cGD ∧
       ∀ p ∈ dcPairs, genB p.1 = true := by
-  have hw := sp62_frame_tables.2.2.2.1
+  have hw := Certificates.certificate9452.2.2.2.1
   simp only [chkWordsX, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hw
   obtain ⟨⟨⟨⟨⟨hg, hcomm⟩, ht⟩, hi⟩, hd⟩, hdc⟩ := hw
   exact ⟨hg, hcomm, ht, hi, hd, fun p hp => (hdc p hp).1⟩
@@ -490,14 +480,14 @@ theorem mem_of_gensX
     {X : Subgroup H6} (h : ∀ c ∈ gensX, elt c ∈ X) :
     elt cTau ∈ X ∧ elt cIo ∈ X ∧ elt cGD ∈ X := by
   obtain ⟨hL, -, ht, hi, hd, -⟩ := wordsX_spec
-  exact ⟨elt_mem_of_evalWordC hL h genB_cTau ht, elt_mem_of_evalWordC hL h genB_cIo hi,
+  exact ⟨elt_mem_of_evalWordC hL h genB_cTau ht, elt_mem_of_evalWordC hL h LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma.genB_cIo hi,
     elt_mem_of_evalWordC hL h genB_cGD hd⟩
 
 theorem gD_mem_of_rep
     {X : Subgroup H6} (hN : N0 ≤ X) {r : List ℕ}
     (hr : r ∈ dcPairs.map Prod.fst) (hrX : elt r ∈ X) : elt cGD ∈ X := by
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hr
-  have hw := sp62_frame_tables.2.2.2.2
+  have hw := Certificates.certificate9452.2.2.2.2
   simp only [chkDCWords, beq_iff_eq, List.all_eq_true] at hw
   have hgp : genB p.1 = true := wordsX_spec.2.2.2.2.2 p hp
   have hL : ∀ c ∈ gensN ++ [p.1], genB c = true := by

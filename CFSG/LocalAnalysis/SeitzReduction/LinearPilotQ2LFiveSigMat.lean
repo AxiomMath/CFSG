@@ -357,7 +357,7 @@ theorem eq_top_of_unitriangular_le_of_swap {H : Subgroup (SpecialLinearGroup (Fi
     (h01 : swapSL01 F ∈ H) (h12 : swapSL12 F ∈ H) : H = ⊤ := by
   have hup : ∀ (i j : Fin 3) (h : i < j) (a : F), SpecialLinearGroup.transvection h.ne a ∈ H :=
     fun i j h a =>
-      hU (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular h a)
+      hU (QuasithinUnique.K1.transvection_mem_unitriangular h a)
   have h10 : ∀ a : F, SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) a ∈ H := by
     intro a
     rw [← swapSL01_conj_transvection_zero_one]

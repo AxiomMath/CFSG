@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallOrth.PlusFourGroups
 public import CFSG.ClassicalInvolution.SmallOrth.Layer
 public import CFSG.ClassicalInvolution.SmallOrth.PlusFour
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -84,7 +85,7 @@ theorem eichler_mem_range_sup {w : V} (hw : polar Q P.e w = 0) :
   have h1 : polar Q P.e (n 0 1 • P'.e) = 0 := by rw [polar_smul_right_eq, h.ee, mul_zero]
   have h2 : polar Q P.e ((-n 1 0) • P'.f) = 0 := by rw [polar_smul_right_eq, h.ef, mul_zero]
   have h3 : eichler Q P.e ((-n 1 0) • P'.f) = eichler Q P'.f ((-(-n 1 0)) • P.e) := by
-    rw [eichler_swap P.Q_e (by rw [map_smul_eq_sq, P'.Q_f, mul_zero]) h2, eichler_smul_left]
+    rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg P.Q_e (by rw [map_smul_eq_sq, P'.Q_f, mul_zero]) h2, eichler_smul_left]
     congr 1
     module
   rw [hdec, eichler_add_smul_self P.Q_e, ← eichler_mul h1 h2, h3,
@@ -98,30 +99,19 @@ theorem elementaryGroup_eq_sup (hQ : (polarBilin Q).Nondegenerate) :
       (fun _ hw => eichler_mem_range_sup h hdim hw) (exists_mem_range_sup_apply_e_eq_f h hdim))
     (range_sup_le_elementaryGroup h hdim)
 
-theorem isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple H := by
-  obtain ⟨hperf, hsimple⟩ := hG
-  refine ⟨?_, ?_⟩
-  · have : commutator H = (commutator G).map e.toMonoidHom := by
-      rw [commutator, commutator, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective _ e.surjective]
-    rw [this, hperf, Subgroup.map_top_of_surjective _ e.surjective]
-  · exact (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
-      (Subgroup.map_center_eq e)).symm.isSimpleGroup
-
 theorem isQuasisimple_specialLinearGroup_two [Finite K] (h4 : 4 ≤ Nat.card K) :
     CFSG.Open.IsQuasisimple SL(2, K) := by
-  obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one (K := K) h4
+  obtain ⟨a, ha, hasq⟩ := ClassicalInvolution.exists_ne_zero_sq_ne_one (F := K) h4
   exact ⟨SL2.commutator_eq_top ha hasq, ProjectiveSpecialLinearGroup.rank_two_simple h4⟩
 
 theorem isQuasisimple_range_thetaL [Finite K] (h4 : 4 ≤ Nat.card K) :
     CFSG.Open.IsQuasisimple ↥(thetaL h hdim).range :=
-  isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (thetaL_injective h hdim))
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (MonoidHom.ofInjective (thetaL_injective h hdim))
     (isQuasisimple_specialLinearGroup_two h4)
 
 theorem isQuasisimple_range_thetaR [Finite K] (h4 : 4 ≤ Nat.card K) :
     CFSG.Open.IsQuasisimple ↥(thetaR h hdim).range :=
-  isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (thetaR_injective h hdim))
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (MonoidHom.ofInjective (thetaR_injective h hdim))
     (isQuasisimple_specialLinearGroup_two h4)
 
 include h hdim in

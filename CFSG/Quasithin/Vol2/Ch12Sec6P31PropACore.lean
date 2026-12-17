@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WA
 public import CFSG.Milestones.ASVolI.A3Aut.Core
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -133,19 +134,6 @@ theorem pRank_add_pRank_le_of_commute {p : ℕ} [Finite X] (hp : p.Prime) {A B :
   exact CFSG.SectionRank.le_pRank hp.one_lt
     (sup_le (hEAA.trans le_sup_left) (hEBB.trans le_sup_right)) hsup hcard
 
-theorem inf_centralizer_eq_bot_of_center_eq_bot {K : Subgroup X}
-    (hZ : Subgroup.center ↥K = ⊥) :
-    K ⊓ Subgroup.centralizer (K : Set X) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hzc : (⟨z, hz.1⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro k
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hz.2 (k : X) k.2)
-  rw [hZ, Subgroup.mem_bot] at hzc
-  exact congrArg Subtype.val hzc
-
 theorem commutator_le_pCoreOf_of_burnsideAut_SolvBorel {K L T : Subgroup X} [K.Normal]
     [Finite X] (hSB : CFSG.ASVolI.burnsideAut_SolvBorel ↥K ((T ⊓ K).subgroupOf K))
     (hTL : T ≤ Subgroup.normalizer (L : Set X)) (hLK : L ≤ K)
@@ -156,9 +144,9 @@ theorem commutator_le_pCoreOf_of_burnsideAut_SolvBorel {K L T : Subgroup X} [K.N
   have hU2 : IsPGroup 2 U := hT2.to_le inf_le_left
   have hUK : U ≤ K := inf_le_right
   have hUN : U ≤ Subgroup.normalizer (L : Set X) := inf_le_left.trans hTL
-  have hUsolv : Group.IsSolvable ↥U := CFSG.Quasithin.F1.isSolvable_of_isPGroup_two hU2
+  have hUsolv : Group.IsSolvable ↥U := S126T2.isSolvable_of_isPGroup hU2
   have hsolv : Group.IsSolvable ↥(L ⊔ U) :=
-    CFSG.Quasithin.F1.isSolvable_sup_of_le_normalizer hLsolv hUsolv hUN
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hLsolv hUsolv hUN
   have hLVK : L ⊔ U ≤ K := sup_le hLK hUK
   let Y : Subgroup ↥K := (L ⊔ U).subgroupOf K
   have hYsolv : Group.IsSolvable ↥Y :=
@@ -428,7 +416,7 @@ theorem false_of_propA {K L₁ T : Subgroup X} [K.Normal] [Finite X]
     (hyx' : y * x⁻¹ ∉ pCoreOf 2 L₁) : False := by
   let C : Subgroup X := Subgroup.centralizer (K : Set X)
   let W : Subgroup X := K ⊔ C
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hZ
   have hcomm : ∀ k ∈ K, ∀ c ∈ C, k * c = c * k := by
     intro k hk c hc
     exact Subgroup.mem_centralizer_iff.mp hc k hk

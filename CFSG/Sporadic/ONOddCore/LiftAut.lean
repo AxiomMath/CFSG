@@ -113,8 +113,8 @@ theorem eq_liftAut_of_cand
     {k : ℕ} (hk : k < 12) {β : MulAut onM} {a : ℕ}
     (hβa : ∀ i < 3, β (hGen i) = candElem k a i) {i : ℕ} (hi : i < (recK k).lifts.length)
     (himg : ∀ j < 3, liftImg ((recK k).lifts.getD i default) j = candElem k a j) :
-    β = liftAut hk (getD_mem hi default) := by
-  have h : β.toMonoidHom = (liftAut hk (getD_mem hi default)).toMonoidHom := by
+    β = liftAut hk (AGLEmbedding.MaxD2.getD_mem_of_lt hi default) := by
+  have h : β.toMonoidHom = (liftAut hk (AGLEmbedding.MaxD2.getD_mem_of_lt hi default)).toMonoidHom := by
     apply hom_ext_hGens
     intro j hj
     simp only [MulEquiv.coe_toMonoidHom]
@@ -124,7 +124,7 @@ theorem eq_liftAut_of_cand
 theorem mem_liftSet_iff
     {k : ℕ} (hk : k < 12) {β : MulAut onM} :
     β ∈ liftSet k ↔
-      ∃ i, ∃ hi : i < (recK k).lifts.length, β = liftAut hk (getD_mem hi default) := by
+      ∃ i, ∃ hi : i < (recK k).lifts.length, β = liftAut hk (AGLEmbedding.MaxD2.getD_mem_of_lt hi default) := by
   constructor
   · intro hβ
     obtain ⟨a, ha, hβa⟩ := exists_candidate hk hβ
@@ -139,15 +139,15 @@ theorem mem_liftSet_iff
 theorem liftAut_injective
     {k : ℕ} (hk : k < 12) {i j : ℕ} (hi : i < (recK k).lifts.length)
     (hj : j < (recK k).lifts.length)
-    (h : liftAut hk (getD_mem hi default) = liftAut hk (getD_mem hj default)) : i = j := by
+    (h : liftAut hk (AGLEmbedding.MaxD2.getD_mem_of_lt hi default) = liftAut hk (AGLEmbedding.MaxD2.getD_mem_of_lt hj default)) : i = j := by
   obtain ⟨a, ha, hca⟩ := exists_cand_of_lift hk hi
   obtain ⟨b, hb, hcb⟩ := exists_cand_of_lift hk hj
   obtain ⟨-, himga⟩ := candOK_lift hk ha hca
   obtain ⟨-, himgb⟩ := candOK_lift hk hb hcb
   have hab : ∀ t < 3, candElem k a t = candElem k b t := by
     intro t ht
-    rw [← himga t ht, ← himgb t ht, ← liftHom_gen hk (getD_mem hi default) ht,
-      ← liftHom_gen hk (getD_mem hj default) ht, ← liftAut_apply, ← liftAut_apply, h]
+    rw [← himga t ht, ← himgb t ht, ← liftHom_gen hk (AGLEmbedding.MaxD2.getD_mem_of_lt hi default) ht,
+      ← liftHom_gen hk (AGLEmbedding.MaxD2.getD_mem_of_lt hj default) ht, ← liftAut_apply, ← liftAut_apply, h]
   have hdig : ∀ t < 3, digit a t = digit b t := by
     intro t ht
     have e := hab t ht
@@ -167,7 +167,7 @@ theorem liftAut_injective
 theorem ncard_liftSet
     {k : ℕ} (hk : k < 12) : (liftSet k).ncard = (recK k).lifts.length := by
   have hset : liftSet k = (fun i : Fin (recK k).lifts.length =>
-      liftAut hk (getD_mem i.2 default)) '' Set.univ := by
+      liftAut hk (AGLEmbedding.MaxD2.getD_mem_of_lt i.2 default)) '' Set.univ := by
     ext β
     rw [mem_liftSet_iff hk]
     constructor

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecPartEmb
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecSwapDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS2a
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,9 +39,6 @@ variable {z : G} {n : ℕ}
 theorem mem_centralizer_of_partner {a : G} (ha : a ∈ Partners z) :
     a ∈ centralizer ({z} : Set G) :=
   mem_centralizer_singleton_iff.2 ha.2.2
-
-theorem self_mem_centralizer (z : G) : z ∈ centralizer ({z} : Set G) :=
-  mem_centralizer_singleton_iff.2 rfl
 
 variable (D : NearData z n)
 
@@ -274,19 +272,9 @@ theorem isSwap_symm (hn : 7 ≤ n) {d d' : G} (D : NearData d n) (D' : NearData 
   refine isSwap_of_nat_card_centralizer (by simpa using hn) (D'.π_mul_self D.sq)
     (D'.π_ne_one D.ne_one hd'.2.1.symm) h3
 
-theorem fixFin_card_add_support_card (σ : Perm (Fin n)) :
-    (fixFin σ).card + σ.support.card = n := by
-  classical
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i => σ i = i)
-  have hs : σ.support = Finset.univ.filter (fun i => ¬ σ i = i) := by
-    ext i; simp [mem_support]
-  rw [hs]
-  simpa [fixFin] using h
-
 theorem isNearPerm_of_isSwap (hn : 11 ≤ n) {σ : Perm (Fin n)} (hσ : σ.IsSwap) : IsNearPerm σ := by
-  have h := fixFin_card_add_support_card σ
-  rw [card_support_eq_two.2 hσ] at h
+  have h := AltStdCycTwo.StageF.card_fixFin_add_card_support σ
+  rw [card_supportFinset_eq_two.2 hσ] at h
   constructor <;> omega
 
 theorem isNearPerm_mul_of_isSwap (hn : 11 ≤ n) {τ τ' : Perm (Fin n)} (hτ : τ.IsSwap)
@@ -296,8 +284,8 @@ theorem isNearPerm_mul_of_isSwap (hn : 11 ≤ n) {τ τ' : Perm (Fin n)} (hτ : 
     by_cases hx : τ x = x
     · exact Or.inl hx
     · exact Or.inr (fixes_of_comm_swap hτ hτ' hc hne hx)
-  have h := fixFin_card_add_support_card (τ * τ')
-  rw [hd.card_support_mul, card_support_eq_two.2 hτ, card_support_eq_two.2 hτ'] at h
+  have h := AltStdCycTwo.StageF.card_fixFin_add_card_support (τ * τ')
+  rw [hd.card_supportFinset_mul, card_supportFinset_eq_two.2 hτ, card_supportFinset_eq_two.2 hτ'] at h
   constructor <;> omega
 
 omit [Group G] in
@@ -397,10 +385,10 @@ theorem isSwap_of_swap_partners (hn : 11 ≤ n) {d d₁ d₂ : G} (D : NearData 
   set s₂ : Perm {i // σ₁ i = i} := σ₂.subtypePerm (fun x => fix_iff_of_comm hc x) with hs₂def
   have hof : Perm.ofSubtype s₂ = σ₂ := ofSubtype_subtypePerm _ hsupp
   have hs₂swap : s₂.IsSwap := by
-    rw [← card_support_eq_two]
-    have h1 := support_ofSubtype s₂
+    rw [← card_supportFinset_eq_two]
+    have h1 := supportFinset_ofSubtype s₂
     rw [hof] at h1
-    rw [← Finset.card_map (Function.Embedding.subtype _), ← h1, card_support_eq_two.2 hs₂]
+    rw [← Finset.card_map (Function.Embedding.subtype _), ← h1, card_supportFinset_eq_two.2 hs₂]
   obtain ⟨τ', hτ's, hτ'c, hτ'ne, hΨs⟩ := embedding_swap_cases hαβ (by omega) Ψ hinj hτ hcomm
     hneΨ hs₂swap
   have hΨd : Ψ s₂ = D₁.π ⟨d₂, mem_centralizer_singleton_iff.2 h12⟩ := by

@@ -11,7 +11,7 @@ open Equiv Subgroup
 
 theorem cycleType_eq_replicate_iff_of_pow_three_eq_one {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Perm α} (h : σ ^ 3 = 1) (k : ℕ) :
-    σ.cycleType = Multiset.replicate k 3 ↔ σ.support.card = 3 * k := by
+    σ.cycleType = Multiset.replicate k 3 ↔ σ.supportFinset.card = 3 * k := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   constructor
   · intro hk
@@ -67,7 +67,7 @@ theorem cycleType_sbar₃ : (sbar₃ : Perm (Fin 9)).cycleType = {3, 3, 3} :=
   (cycleType_eq_replicate_iff_of_pow_three_eq_one (by decide) 3).mpr (by decide)
 
 private theorem cycleType_eq_two_two_two_two {σ : Perm (Fin 9)} (h : σ ^ 2 = 1)
-    (hs : σ.support.card = 2 * 4) : σ.cycleType = {2, 2, 2, 2} := by
+    (hs : σ.supportFinset.card = 2 * 4) : σ.cycleType = {2, 2, 2, 2} := by
   rw [← multiset_replicate_four_two, cycleType_eq_replicate_iff_of_sq_eq_one h]
   exact hs
 
@@ -113,25 +113,6 @@ theorem bbar₃_conj_sbar₃ : bbar₃ * sbar₃ * bbar₃⁻¹ = sbar₃⁻¹ :
 theorem tbar_conj_sbar₁ : tbar * sbar₁ * tbar⁻¹ = sbar₁⁻¹ :=
   Subtype.ext (show (tbar : Perm (Fin 9)) * sbar₁ * (tbar : Perm (Fin 9))⁻¹ =
     (sbar₁ : Perm (Fin 9))⁻¹ by decide)
-
-theorem card_centralizer_conj {X : Type*} [Group X] (g a : X) :
-    Nat.card (centralizer ({g * a * g⁻¹} : Set X)) = Nat.card (centralizer ({a} : Set X)) := by
-  have h : centralizer ({g * a * g⁻¹} : Set X) =
-      (centralizer ({a} : Set X)).map (MulAut.conj g).toMonoidHom := by
-    ext x
-    simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by group⟩
-      calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
-        _ = g⁻¹ * (g * a * g⁻¹ * x) * g := by rw [hx]
-        _ = a * (g⁻¹ * x * g) := by group
-    · rintro ⟨y, hy, rfl⟩
-      calc g * y * g⁻¹ * (g * a * g⁻¹) = g * (y * a) * g⁻¹ := by group
-        _ = g * (a * y) * g⁻¹ := by rw [hy]
-        _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [h, card_map_of_injective (MulAut.conj g).injective]
 
 theorem card_centralizer_sbar₁ :
     Nat.card (centralizer ({sbar₁} : Set (alternatingGroup (Fin 9)))) = 1080 := by

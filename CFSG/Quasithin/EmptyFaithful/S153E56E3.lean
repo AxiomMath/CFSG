@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -195,7 +196,7 @@ theorem card_F [Finite G] (h : NatStr J R E r β φ) {F X : Subgroup G} (hFR : F
       exact Subgroup.mem_top ρ
     exact h2 h3
   have hcard' : Nat.card ↥(φF.range ⊔ φX.range) = Nat.card φF.range * Nat.card φX.range :=
-    S153E57.card_sup_of_inf_eq_bot hinf
+    card_sup_of_inf hinf
   rw [hsup', Subgroup.card_top, card_MR] at hcard'
   have hpos : 0 < Nat.card E := Nat.card_pos
   have hAA : Nat.card φF.range = Nat.card φX.range :=

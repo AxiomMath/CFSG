@@ -15,13 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y7b_t_sq (c : Ctx7 G L) : c.s.t * c.s.t = 1 := by
-  rw [← pow_two, ← c.s.t_order]
-  exact pow_orderOf_eq_one c.s.t
-
-private lemma y7b_B_le_H (c : Ctx7 G L) (hb : B5Std c) : c.s.fr.B ≤ c.s.H :=
-  (s3_B_le_S c.s).trans ((s3_S_le_L c.s).trans (s3_L_le_H c.s hb.hH.hS))
-
 private lemma y7b_C_le_NBM (c : Ctx7 G L) (hb : B5Std c) :
     y7bC c.s ≤ normalizer (y7bBM c.s : Set G) := by
   refine sup_le ?_ ?_
@@ -114,7 +107,7 @@ theorem y7b_relIndex_C_Xp (c : Ctx7 G L) (hb : B5Std c) :
           intro hle
           have hcard : Nat.card ↥(c.s.fr.E ⊓ c.s.fr.F) = Nat.card ↥c.s.fr.E := by
             rw [inf_eq_left.mpr hle]
-          rw [y7b_E_inf_F hb.hH, y7b_card_V hb.hH, y7b_card_E hb.hH] at hcard
+          rw [y7b_E_inf_F hb.hH, y4_card_V hb.hH, y7b_card_E hb.hH] at hcard
           exact absurd hcard (by norm_num)
         obtain ⟨e, heE, heF⟩ := Set.not_subset.mp hnotEF
         obtain ⟨m, hmM4, hmφ⟩ := y7b_phi_M4 c hb e heE

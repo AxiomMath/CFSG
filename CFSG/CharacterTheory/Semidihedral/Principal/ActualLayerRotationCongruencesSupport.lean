@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualLayerDegreeProductSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.OrderFourDegreeCongruence
 public import CFSG.CharacterTheory.Semidihedral.Principal.OddFourierFamily
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -25,7 +26,7 @@ theorem character_ne_one_of_not_mem_ker {K : Type*} [Group K] [Finite K]
       (Module.finrank ℂ data.vector : ℂ) := by
     rw [← Representation.char_one data.representation]
     exact h
-  exact CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank _ hn hpow htr
+  exact BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank _ hn hpow htr
 
 theorem family_character_nonconstant {G : Type} [Group G] [Fintype G] {t : G}
     [IsSimpleGroup (CFSG.generalizedFitting (Gamma t))]
@@ -44,7 +45,7 @@ theorem family_character_nonconstant {G : Type} [Group G] [Fintype G] {t : G}
     exact (basis_character_one localBasis lφ).1
   refine ⟨hφ1, ?_⟩
   have : Finite (Gamma t) := Finite.of_surjective _ (QuotientGroup.mk'_surjective (NZ t))
-  obtain ⟨γ, hγ1, hγodd⟩ := exists_ne_one_odd_orderOf_of_isSimpleGroup hnonab
+  obtain ⟨γ, hγ1, hγodd⟩ := exists_odd_orderOf hnonab
   have hγ1' : (γ : Gamma t) ≠ 1 := fun h => hγ1 (Subtype.ext h)
   have hγodd' : Odd (orderOf (γ : Gamma t)) := by rwa [Subgroup.orderOf_coe]
   obtain ⟨y, hy, hκy⟩ := exists_odd_orderOf_map_ne_one (kappa t)

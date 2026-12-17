@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.E8Five.Defs
 public import Certificates.Data.E8FiveStab
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -134,14 +135,6 @@ theorem card_filter_eq (P : (Fin 4 → ZMod 5) → Prop) [DecidablePred P] (Q : 
     rw [h, enc_dec hn.1]
     exact hn.2
 
-theorem natCast_eq_zero_iff_of_lt {x : ℕ} (hx : x < 5) : ((x : ℕ) : ZMod 5) = 0 ↔ x = 0 := by
-  rw [ZMod.natCast_eq_zero_iff]
-  constructor
-  · intro h
-    exact Nat.eq_zero_of_dvd_of_lt h hx
-  · rintro rfl
-    exact dvd_zero 5
-
 theorem dotProduct_eq_zero_iff (f c : Fin 4 → ZMod 5) :
     dotProduct f c = 0 ↔ dot5 (enc f) (enc c) = 0 := by
   have hcast : dotProduct f c = ((dot5 (enc f) (enc c) : ℕ) : ZMod 5) := by
@@ -152,7 +145,7 @@ theorem dotProduct_eq_zero_iff (f c : Fin 4 → ZMod 5) :
     push_cast
     simp only [ZMod.natCast_zmod_val]
     ring
-  rw [hcast, natCast_eq_zero_iff_of_lt (dot5_lt _ _)]
+  rw [hcast, k7_cast_eq_zero (dot5_lt _ _)]
 
 @[expose] def colMap (M : List (List ℤ)) (c : Fin 4 → ZMod 5) : Fin Tag.E8.rank → ZMod 5 :=
   fun i => ∑ k : Fin 4, (((M.getD i []).getD k 0 : ℤ) : ZMod 5) * c k
@@ -201,7 +194,7 @@ theorem charVal_colMap_eq_zero_iff (M : List (List ℤ)) (l : List ℤ) (c : Fin
     have v3 : ((3 : Fin 4) : ℕ) = 3 := rfl
     simp only [v0, v1, v2, v3]
     ring
-  rw [hcast, natCast_eq_zero_iff_of_lt (dot5_lt _ _)]
+  rw [hcast, k7_cast_eq_zero (dot5_lt _ _)]
 
 theorem e8Count5_colMap (M : List (List ℤ)) (c : Fin 4 → ZMod 5) :
     e8Count5 (colMap M c) = cntRootsK (rowsOfK M Tag.E8.artifactRoots) (enc c) := by

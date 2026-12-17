@@ -1,11 +1,13 @@
 module
 
-public import Certificates.Certificate8096
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeMain
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeModel
+import Certificates.Kernel.O8Minus434.Glue
+public import Certificates.Data.Item434OmegaMinus
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -16,18 +18,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.ComponentClassification.J2C
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf size_pushWords pushWords_getElem!)
 open Item434Kit Subgroup
 
-
-theorem omegaMinus434_elts_check : eltsCheck = true :=
-  Certificates.certificate8096.1
-
-theorem omegaMinus434_wreath_check : wreathCheck = true :=
-  Certificates.certificate8096.2.1
-
-theorem omegaMinus434_cent_check : centCheck = true :=
-  Certificates.certificate8096.2.2.1
-
-theorem omegaMinus434_chain_check : genChainCheck = true :=
-  Certificates.certificate8096.2.2.2
 
 @[expose] noncomputable def zPerm (i : Fin 3) : Equiv.Perm (Fin 136) := permOfArr 136 (zArr i)
 
@@ -49,7 +39,7 @@ theorem mem_omegaT_of_memOK {g : Array ℕ} (h : memOK g = true) : permOfArr 136
 
 theorem elts_spec : (∀ i : Fin 3, memOK (zArr i) = true) ∧ memOK tArr = true ∧
     ∀ k : Fin 3, memOK sArrs[(k : ℕ)]! = true := by
-  have h := omegaMinus434_elts_check
+  have h := CertificateChecks.KernelO8M434.elts_k
   simp only [eltsCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hz, ht⟩, hs⟩ := h
   exact ⟨fun i => allLt_spec hz i.2, ht, fun k => allLt_spec hs k.2⟩
@@ -74,7 +64,7 @@ theorem rep_vecElt (v : Fin 3 → ZMod 3) :
     (rep_powArr (rep_zPerm 2) _)
 
 theorem wreathFacts_perm : WreathFacts zPerm tPerm := by
-  have h := omegaMinus434_wreath_check
+  have h := CertificateChecks.KernelO8M434.wreath_k
   simp only [wreathCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨hz3, hzc⟩, ht3⟩, htz⟩, hind⟩, htn⟩ := h
   obtain ⟨rt, rti⟩ := rep_tPerm
@@ -136,7 +126,7 @@ theorem card_wreathW_omegaT : Nat.card (wreathW zT tT) = 81 := by
 
 theorem sPerm_spec : (∀ k : Fin 3, sPerm k ^ 5 = 1) ∧
     ∀ k i : Fin 3, i ≠ k → sPerm k * zPerm i = zPerm i * sPerm k := by
-  have h := omegaMinus434_cent_check
+  have h := CertificateChecks.KernelO8M434.cent_k
   simp only [centCheck, Bool.and_eq_true] at h
   obtain ⟨h5, hc⟩ := h
   refine ⟨fun k => eq_of_eqA (rep_powArr (rep_sPerm k) 5) rep_idA (allLt_spec h5 k.2),
@@ -173,7 +163,7 @@ theorem three_le_size_genS : 3 ≤ genS.size := by
   simp [sArrs, sCols, genWords]
 
 theorem closure_range_sPerm : Subgroup.closure (Set.range sPerm) = omegaT := by
-  have h := omegaMinus434_chain_check
+  have h := CertificateChecks.KernelO8M434.chain_k
   simp only [genChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   have hK := ofArrays_card (n := 136) (hn := by norm_num) (hk := three_le_size_genS)
     (hb := by decide) (by norm_num : 0 < 4) h.1

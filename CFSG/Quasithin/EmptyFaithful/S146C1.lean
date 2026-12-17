@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146B0
 public import CFSG.Quasithin.EmptyFaithful.S146R5
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,11 +24,11 @@ theorem relIndex_pCoreOf_of_kbarIsL3Two {K : Subgroup G} (h : KbarIsL3Two K) :
 theorem four_lt_relIndex_of_kbarIsL3Two {T H K : Subgroup G} (hT : IsSylowTwoOf T H) (hKH : K ≤ H)
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) (h : KbarIsL3Two K) :
     4 < (pCoreOf 2 H).relIndex T := by
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hT
   have hsub : IsSubnormal K H :=
-    A4.subnormal_of_normal hKH ((Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hHK)
+    A3.subnormal_of_normal hKH ((Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hHK)
   have hKS : IsSylowTwoOf (T ⊓ K) K := isSylowTwoOf_inf_normal hT hKH (hT.1.trans hHK)
-  have hOK : pCoreOf 2 K ≤ T ⊓ K := pCoreOf_two_le_of_isSylowTwoOf hKS
+  have hOK : pCoreOf 2 K ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hKS
   have hQK : pCoreOf 2 H ⊓ K = pCoreOf 2 K := by
     refine le_antisymm ?_ (le_inf (A4.pCoreOf_le_of_subnormal 2 hsub) (pCoreOf_le 2 K))
     have hnorm : K ≤ Subgroup.normalizer ((pCoreOf 2 H ⊓ K : Subgroup G) : Set G) := fun x hx =>
@@ -64,7 +65,7 @@ theorem four_lt_relIndex_of_kbarIsL3Two {T H K : Subgroup G} (hT : IsSylowTwoOf 
     rw [← Subgroup.inf_relIndex_right (pCoreOf 2 H) (T ⊓ K), hQK']
     exact hr
   have h2 : (pCoreOf 2 H).relIndex (T ⊓ K) ≤ (pCoreOf 2 H).relIndex T :=
-    Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_fin _ _)
+    Subgroup.relIndex_le_of_le_right inf_le_left (Stroth.s1_relIndex_ne_zero _ _)
   omega
 
 end CFSG.Quasithin

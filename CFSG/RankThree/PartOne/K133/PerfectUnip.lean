@@ -64,7 +64,7 @@ theorem perfect_trivial_on_section [FiniteDimensional K V] (ρ : G →* Module.E
     have hw' : w ∈ W' := h1 ▸ hw
     exact W'.sub_mem (hW' g w hw') hw'
   · have hlt : W' < W := lt_of_le_of_ne hle (fun h => hEq (h ▸ le_rfl))
-    obtain ⟨f₀, hf₀W, hf₀W'⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨f₀, hf₀W, hf₀W'⟩ := exists_mem_notMem_of_lt hlt
     have hspan : W' ⊔ (K ∙ f₀) = W := by
       have hle2 : W' ⊔ (K ∙ f₀) ≤ W :=
         sup_le hle ((Submodule.span_singleton_le_iff_mem _ _).2 hf₀W)

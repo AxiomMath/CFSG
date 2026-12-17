@@ -27,7 +27,7 @@ theorem exists_mulEquiv_orthElementary_rank_of_twistedD (hZ : OddCenterRest) {Y 
       hq2 e
     rw [hq2] at hmodel
     obtain ⟨⟨-, hf, hn⟩, K, hKf, hKfin, hK, b, c, hirr, ⟨e'⟩⟩ := hmodel
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hZ1 : Nat.card (Subgroup.center ↥L) = 1 := by
       rcases hZ Y L hL hodd (Or.inr (Or.inr (Or.inl ⟨⟨_, hv⟩, hdI, ⟨e⟩⟩))) with h1 | ⟨-, ⟨e6⟩⟩
       · exact h1

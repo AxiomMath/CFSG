@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Lifted.CentSylow
 public import CFSG.GH74.GLS.IVK.Lifted.PGLQuot
 public import CFSG.GH74.GLS.IVK.Lifted.OuterStruct
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.QuatMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,16 +19,6 @@ open Subgroup Matrix CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GorensteinWalter 
 open scoped commutatorElement
 
 section Transfer
-
-theorem isDihedralTwoGroup_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) {n : ℕ}
-    (h : IsDihedralTwoGroup A n) : IsDihedralTwoGroup B n := by
-  obtain ⟨hn, k, hk, hk2, ⟨d⟩⟩ := h
-  exact ⟨hn, k, hk, hk2, ⟨e.symm.trans d⟩⟩
-
-theorem isSemidihedralTwoGroup_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) {n : ℕ}
-    (h : IsSemidihedralTwoGroup A n) : IsSemidihedralTwoGroup B n := by
-  obtain ⟨hn, ⟨d⟩⟩ := h
-  exact ⟨hn, ⟨e.symm.trans d⟩⟩
 
 end Transfer
 
@@ -105,8 +98,8 @@ theorem sl_outer_structure
   refine ⟨hrel, ?_⟩
   have eM : ↥M ≃* ↥(M.map ι) := Subgroup.equivMapOfInjective M ι hι
   rcases hdih with ⟨n, hn⟩ | ⟨n, hn⟩
-  · exact Or.inl ⟨n, isDihedralTwoGroup_congr eM.symm hn⟩
-  · exact Or.inr ⟨n, isSemidihedralTwoGroup_congr eM.symm hn⟩
+  · exact Or.inl ⟨n, Stage1.Thm3.Sec7.dih_transport eM.symm hn⟩
+  · exact Or.inr ⟨n, Stage1.Thm3.Sec7.sd_transport eM.symm hn⟩
 
 theorem sl_dihedral_field {Q : Type} [Group Q] [Finite Q] (hodd : Odd (Nat.card F))
     (h3 : 3 < Nat.card F) (e : Q ≃* SpecialLinearGroup (Fin 2) F) (M : Subgroup (MulAut Q))
@@ -143,7 +136,7 @@ theorem sl_dihedral_field {Q : Type} [Group Q] [Finite Q] (hodd : Odd (Nat.card 
   have eM : ↥M ≃* ↥(M.map ι) := Subgroup.equivMapOfInjective M ι hι
   have hdih' : ∃ n, IsDihedralTwoGroup ↥(M.map ι) n := by
     obtain ⟨n, hn⟩ := hdih
-    exact ⟨n, isDihedralTwoGroup_congr eM hn⟩
+    exact ⟨n, Stage1.Thm3.Sec7.dih_transport eM hn⟩
   intro φ hφ
   have h1 := dihedral_overgroup_field hL2 e₀ (M.map ι) hM' P₀' hP₀'M hdih' (ι φ) ⟨φ, hφ, rfl⟩
   have : ι φ = psl2AutHom (MulAut.congr e φ) := rfl
@@ -155,38 +148,6 @@ end Bridge
 section A7
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem card_of_double_cover_alt7 (h7 : IsDoubleCoverOfAlt Q 7) : Nat.card Q = 5040 := by
-  obtain ⟨-, hZ, ⟨iso⟩⟩ := h7
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center Q), Nat.card_congr iso.toEquiv, hZ,
-    Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem eq_or_eq_of_index_two {X : Type} [Group X] {D M T : Subgroup X} (hDM : D ≤ M) (hMT : M ≤ T)
-    (hidx : (D.subgroupOf T).index = 2) : M = D ∨ M = T := by
-  by_cases hMD : M ≤ D
-  · exact Or.inl (le_antisymm hMD hDM)
-  · right
-    have hex : ∃ m ∈ M, m ∉ D := by
-      by_contra hcon
-      push Not at hcon
-      exact hMD fun m hm => hcon m hm
-    obtain ⟨m, hmM, hmD⟩ := hex
-    apply le_antisymm hMT
-    intro y hy
-    by_cases hyD : y ∈ D
-    · exact hDM hyD
-    · have key := Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨y, hy⟩ : T))
-        (b := (⟨m⁻¹, T.inv_mem (hMT hmM)⟩ : T))
-      have h1 : (⟨y, hy⟩ : T) ∉ D.subgroupOf T := hyD
-      have h2 : (⟨m⁻¹, T.inv_mem (hMT hmM)⟩ : T) ∉ D.subgroupOf T := fun hh =>
-        hmD (by simpa using D.inv_mem (Subgroup.mem_subgroupOf.1 hh))
-      have h3 := key.2 (iff_of_false h1 h2)
-      have h4 : y * m⁻¹ ∈ D := Subgroup.mem_subgroupOf.1 h3
-      have : y = (y * m⁻¹) * m := by group
-      rw [this]
-      exact M.mul_mem (hDM h4) hmM
 
 theorem a7_cases (h2A7 : II4_2A7) (h7 : IsDoubleCoverOfAlt Q 7)
     (M : Subgroup (MulAut Q)) (hM : IsPGroup 2 ↥M) (P : Sylow 2 Q)
@@ -279,7 +240,7 @@ theorem a7_dihedral
   set z : Q := (zc : Q) with hz
   have hzcen : z ∈ Subgroup.center Q := zc.2
   have hz2 : orderOf z = 2 := by rw [hz, Subgroup.orderOf_coe]; exact hzc2
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hznorm : z ∈ normalizer ((P : Subgroup Q) : Set Q) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -308,7 +269,7 @@ theorem a7_dihedral
     show MulAut.conj (x : Q) = 1 ↔ (x : Q) ∈ zpowers z
     constructor
     · intro h
-      rcases hcen x (mem_center_of_conj_eq_one h) with h1 | h1
+      rcases hcen x (ii4_mem_center_of_conj_eq_one h) with h1 | h1
       · rw [h1]
         exact one_mem _
       · rw [h1]
@@ -404,7 +365,7 @@ theorem ivk_1_4hij_outer_of_II4
           (gammaOf hodd h3 (MulAut.congr e φ)).right = 1 := by
         rintro _ ⟨x, rfl⟩ hord
         by_contra hσ
-        have hφ2 : ρ x * ρ x = 1 := mul_self_eq_one_of_orderOf_eq_two hord
+        have hφ2 : ρ x * ρ x = 1 := mul_self_of_orderOf_eq_two hord
         have hα2 : MulAut.congr e (ρ x) * MulAut.congr e (ρ x) = 1 := by
           rw [← map_mul, hφ2, map_one]
         have hF : InducesFAut (x : G) K := ⟨hS₁N x.2, hOK.quasi, hOK.kgrp, hOK.rank,
@@ -426,7 +387,7 @@ theorem ivk_1_4hij_outer_of_II4
       have hMD := a7_range_eq h2A7 h7 hOK ρ.range hMp Pbar hDM hno
       refine ⟨by rw [hMD, Subgroup.relIndex_self]; norm_num, ?_, fun _ => hMD⟩
       obtain ⟨n, hn⟩ := a7_dihedral h7 hOK Pbar
-      exact Or.inl ⟨n, isDihedralTwoGroup_congr (MulEquiv.subgroupCongr hMD.symm) hn⟩
+      exact Or.inl ⟨n, Stage1.Thm3.Sec7.dih_transport (MulEquiv.subgroupCongr hMD.symm) hn⟩
   obtain ⟨hrel, hdih, hmid⟩ := key
   have hN : ((Qof S K).subgroupOf (S1 S K)).Normal := by
     rw [← hker]
@@ -443,8 +404,8 @@ theorem ivk_1_4hij_outer_of_II4
     have eΦ : (↥(S1 S K) ⧸ (Qof S K).subgroupOf (S1 S K)) ≃* ↥ρ.range :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans (QuotientGroup.quotientKerEquivRange ρ)
     rcases hdih with ⟨n, hn⟩ | ⟨n, hn⟩
-    · exact Or.inl ⟨n, isDihedralTwoGroup_congr eΦ.symm hn⟩
-    · exact Or.inr ⟨n, isSemidihedralTwoGroup_congr eΦ.symm hn⟩
+    · exact Or.inl ⟨n, Stage1.Thm3.Sec7.dih_transport eΦ.symm hn⟩
+    · exact Or.inr ⟨n, Stage1.Thm3.Sec7.sd_transport eΦ.symm hn⟩
 
 end Main
 

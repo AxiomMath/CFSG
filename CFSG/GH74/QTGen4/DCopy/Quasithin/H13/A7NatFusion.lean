@@ -64,12 +64,12 @@ theorem A7NatPre.exists_conj_of_conj_F4 (h331 : Stmt3_3_1_F4) (hyp : Hyp1223 G T
     rcases hwt w hw with h2 | h2 | h2 <;> rw [← hy] at h2 <;> simp at h2
   have hnV : n ∈ normalizer (V : Set G) := by
     rcases h'.TI n hnM with hVn | hVn
-    · exact mem_normalizer_of_conjugate_eq hVn
+    · exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hVn
     · exfalso
       have hmem : (y : G) ∈ V ⊓ CFSG.conjugate V n := by
         refine ⟨y.2, ?_⟩
         show (y : G) ∈ CFSG.conjugate V n
-        rw [mem_conjugate_iff_mem, hnx]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hnx]
         have : n * (n⁻¹ * (x : G) * n) * n⁻¹ = x := by group
         rw [this]
         exact x.2

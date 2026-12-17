@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtI51ConjD
 public import CFSG.Quasithin.H13.GoldschmidtI51GQLoc
 public import CFSG.Quasithin.H13.GoldschmidtI51Geom2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -20,7 +24,7 @@ theorem Q01_not_normal (hD : IsDSystem D Gs) :
       have := (hG0 a⁻¹ ((Gs 0).inv_mem ha.1) n hn).2
       simpa using this))
   have hQ0Q2 : QQ Gs 0 ≤ QQ Gs 2 := loc2_noNormal_20 hD (Q0_le_P02 hD)
-    (fun a ha m hm => normalizes_pCoreOf (Gs 0) ha.1 hm) (fun m₁ h₁ m₂ h₂ => by
+    (fun a ha m hm => HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ha.1 hm) (fun m₁ h₁ m₂ h₂ => by
       rcases Q0_cases hD m₁ h₁ m₂ h₂ with h | h | h
       · exact Or.inl (hNQ2 ⟨h₁, h⟩)
       · exact Or.inr (Or.inl (hNQ2 ⟨h₂, h⟩))
@@ -41,13 +45,13 @@ theorem Q01_conj_ne (hD : IsDSystem D Gs) {g : G} (hg : g ∈ Gs 0) (hg1 : g ∉
     have : n ∈ cj g⁻¹ K := by rw [mem_cj]; simpa using hn
     rwa [heq] at this
   have hP : ∀ a ∈ Gs 0 ⊓ Gs 1, ∀ n ∈ K, a * n * a⁻¹ ∈ K :=
-    fun a ha n hn => ⟨normalizes_pCoreOf (Gs 0) ha.1 hn.1, normalizes_pCoreOf (Gs 1) ha.2 hn.2⟩
+    fun a ha n hn => ⟨HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ha.1 hn.1, HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ha.2 hn.2⟩
   obtain ⟨-, -, hmax0⟩ :
       Gs 0 ⊓ Gs 1 ⊓ Gs 2 ≤ Gs 0 ⊓ Gs 1 ∧ A6.IsMaxSubgroupIn (Gs 0 ⊓ Gs 1) (Gs 0) :=
     ((hD.d3max 0 1 2 (by decide) (by decide) (by decide)).2 (Gs 0 ⊓ Gs 1)).2 (Or.inl rfl)
   have hnorm : ∀ a ∈ Gs 0, ∀ n ∈ K, a * n * a⁻¹ ∈ K := by
     have hP' : Gs 0 ⊓ Gs 1 ≤ Subgroup.normalizer (K : Set G) ⊓ Gs 0 :=
-      le_inf (le_normalizer_of_conj hP) inf_le_left
+      le_inf (CFSG.le_normalizer_of_conj hP) inf_le_left
     rcases hmax0 _ hP' inf_le_right with hW | hW
     · exfalso
       have hgW : g ∈ Subgroup.normalizer (K : Set G) ⊓ Gs 0 :=
@@ -58,21 +62,6 @@ theorem Q01_conj_ne (hD : IsDSystem D Gs) {g : G} (hg : g ∈ Gs 0) (hg1 : g ∉
       have : a ∈ Subgroup.normalizer (K : Set G) ⊓ Gs 0 := by rw [hW]; exact ha
       exact (Subgroup.mem_normalizer_iff.1 this.1 n).1 hn
   exact Q01_not_normal hD hnorm
-
-theorem forall_of_three {X : Type*} [Finite X] (hX : Nat.card X = 3) {a b c : X}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (w : X) : w = a ∨ w = b ∨ w = c := by
-  classical
-  have := Fintype.ofFinite X
-  by_contra hw
-  push Not at hw
-  obtain ⟨hw1, hw2, hw3⟩ := hw
-  have h4 : ({a, b, c, w} : Finset X).card = 4 := by
-    rw [Finset.card_insert_of_notMem (by simp [hab, hac, Ne.symm hw1]),
-      Finset.card_insert_of_notMem (by simp [hbc, Ne.symm hw2]),
-      Finset.card_insert_of_notMem (by simp [Ne.symm hw3]), Finset.card_singleton]
-  have h5 := Finset.card_le_univ ({a, b, c, w} : Finset X)
-  rw [Nat.card_eq_fintype_card] at hX
-  omega
 
 theorem line_pts (hD : IsDSystem D Gs) {s q t : G} (hs : s ∈ Gs 1) (hs0 : s ∉ Gs 0)
     (hq : q ∈ QQ Gs 0) (hq1 : q ∉ QQ Gs 1) (ht : t ∈ Gs 1) :
@@ -124,7 +113,7 @@ theorem P_dec (hD : IsDSystem D Gs) {s0 q0 p : G} (hs0 : s0 ∈ Gs 1) (hs00 : s0
   · have hq0P : q0 ∈ Gs 0 ⊓ Gs 1 := Q0_le_P01 hD hq0
     refine ⟨q0⁻¹ * p, (Gs 0 ⊓ Gs 1).mul_mem ((Gs 0 ⊓ Gs 1).inv_mem hq0P) hp,
       p⁻¹ * q0 * p, ?_, by simpa [mul_assoc] using h, by group⟩
-    simpa using normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem hp.1) hq0
+    simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem hp.1) hq0
 
 omit [Finite G] in
 theorem not_mem_G1_of_far {f : G} (hf : f ∈ Gs 0) (hnf : ¬ Nr Gs f) :
@@ -141,7 +130,7 @@ theorem T16 (hD : IsDSystem .C3 Gs) {s0 f t f' t' : G} (hs0 : s0 ∈ Gs 1) (hs00
   obtain ⟨p, hp, p', hp', hfp⟩ := hGQ.farT f hf hnf f' hf' hnf'
   obtain ⟨h1, hh1, r, hr, hh1s, hpr⟩ := P_dec hD hs0 hs00 hq0 hq01 hp
   have hr'Q : f⁻¹ * r * f ∈ QQ Gs 0 := by
-    simpa using normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem hf) hr
+    simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem hf) hr
   have hw : (f⁻¹ * r * f) * p' ∈ Gs 0 ⊓ Gs 1 :=
     (Gs 0 ⊓ Gs 1).mul_mem (Q0_le_P01 hD hr'Q) hp'
   have hf'eq : f' = h1 * f * ((f⁻¹ * r * f) * p') := by
@@ -164,12 +153,12 @@ theorem T16 (hD : IsDSystem .C3 Gs) {s0 f t f' t' : G} (hs0 : s0 ∈ Gs 1) (hs00
     obtain ⟨n, hn, hnc⟩ := Q01_conj_ne hD ((Gs 0).inv_mem hf') hf'1
     rw [inv_inv] at hnc
     have huQ : f'⁻¹ * n * f' ∈ QQ Gs 0 := by
-      simpa using normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem hf') hn.1
+      simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem hf') hn.1
     have hu1 : f'⁻¹ * n * f' ∉ QQ Gs 1 := fun h => hnc ⟨huQ, h⟩
     have hnG0 : n ∈ Gs 0 := TT_le 0 (QQ_le_TT hD 0 hn.1)
     have huG1 : f'⁻¹ * n * f' ∈ Gs 1 := TT_le 1 (QQ_le_TT hD 0 huQ)
     have hs0n : s0⁻¹ * n * s0 ∈ Gs 0 := by
-      have := normalizes_pCoreOf (Gs 1) ((Gs 1).inv_mem hs0) hn.2
+      have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ((Gs 1).inv_mem hs0) hn.2
       simpa using TT_le 0 (QQ_le_TT hD 1 this)
     have hut : f'⁻¹ * n * f' * t'' ∈ Gs 1 := (Gs 1).mul_mem huG1 ht''G1
     have hu' : (q0 * t'')⁻¹ * (f'⁻¹ * n * f' * t'') ∈ Gs 0 := by

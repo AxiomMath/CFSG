@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.F918Z6Symm
 public import CFSG.Quasithin.Background.F918Z4d
 public import CFSG.Quasithin.Background.F918Z3Cg2Fix
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -34,7 +37,7 @@ variable [Finite V] {D X G T' : Subgroup (MulAut V)} {s : MulAut V}
 theorem normalizes_X_of_normalizes_D (hZ : Z37 D X G T' s) {a : MulAut V} (haG : a ∈ G)
     (ha' : ∀ y ∈ D, a⁻¹ * y * a ∈ D) {x : MulAut V} (hx : x ∈ X) : a * x * a⁻¹ ∈ X := by
   have hg : a * x * a⁻¹ ∈ D ⊔ X := hZ.DX_norm a haG x (Subgroup.mem_sup_right hx)
-  obtain ⟨y, hy, x', hx', hyx⟩ := Z3Cg2.exists_mul_of_mem_sup hZ.comm hg
+  obtain ⟨y, hy, x', hx', hyx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZ.comm hg
   have hcent : ∀ z ∈ D, (a * x * a⁻¹) * z = z * (a * x * a⁻¹) := by
     intro z hz
     have h1 := hZ.comm _ (ha' z hz) x hx
@@ -62,7 +65,7 @@ theorem normalizes_X_of_normalizes_D (hZ : Z37 D X G T' s) {a : MulAut V} (haG :
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (hyc g g.2).symm
-    rw [Z3Cg2.center_eq_bot_of_simple hpq', Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_ne hpq', Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   rw [hyx, hy1, one_mul]
   exact hx'

@@ -86,7 +86,7 @@ theorem Chart4.exists_z
     have hz' : s⁻¹ * i * s = y * x := hz
     refine ⟨y * x, d.X.mul_mem hyX (d.Q_le_X hx), fun hmem => hyQS ?_, ?_, ?_,
       c.act_mul_of_mem_Q k hyX hx hact⟩
-    · have := d.QS.mul_mem hmem (d.QS.inv_mem (mem_sup_left hx : x ∈ d.QS))
+    · have := d.QS.mul_mem hmem (d.QS.inv_mem (Subgroup.mem_sup_left hx : x ∈ d.QS))
       simpa using this
     · rw [← hz']
       calc s⁻¹ * i * s * (s⁻¹ * i * s) = s⁻¹ * (i * i) * s := by group

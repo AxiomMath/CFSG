@@ -75,7 +75,7 @@ theorem mem_Lbar_mul_of_factor (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
   obtain ⟨y, hyX, -, s, hs, n, hn, hkr⟩ := exists_mul_mul_of_factor H ht hfac hk
   rw [mem_Lbar_mul_iff, hkr]
   have hnL := Nbar_le_normalizer H.conj_mem H.conj_ne (Lbar_mem_Dset ht) hn
-  have hs' : s * τ = τ * s := Lbar_comm S H.conj_mem hs hτL
+  have hs' : s * τ = τ * s := Setting.Lbar_comm S H.conj_mem hs hτL
   have e : (y * s * n)⁻¹ * τ * (y * s * n) = n⁻¹ * τ * n := by
     calc (y * s * n)⁻¹ * τ * (y * s * n) = n⁻¹ * s⁻¹ * (y⁻¹ * (τ * y)) * s * n := by group
       _ = n⁻¹ * s⁻¹ * (y⁻¹ * (y * τ)) * s * n := by rw [hτX y hyX]
@@ -154,8 +154,8 @@ theorem commute_of_mem_Lbar_inf_Nbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar
   have hcP : c ∈ (zpowers x ⊔ S.Lbar ((k : G) * g) : Subgroup S.O) := by
     have : c = x * (S.ρ k * x⁻¹ * (S.ρ k)⁻¹) := by rw [hc]; group
     rw [this]
-    exact mul_mem (mem_sup_left (mem_zpowers x))
-      (mem_sup_right (conj_mem_Lbar_mul S k (inv_mem hxL)))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers x))
+      (Subgroup.mem_sup_right (conj_mem_Lbar_mul S k (inv_mem hxL)))
   obtain ⟨j, hj⟩ := hP ⟨c, hcP⟩
   have hcj : c ^ (2 ^ j) = 1 := congrArg Subtype.val hj
   have hnorm : ∀ a ∈ X, ∀ n ∈ X ⊓ Nbar S g t, a * n * a⁻¹ ∈ X ⊓ Nbar S g t := by
@@ -163,7 +163,7 @@ theorem commute_of_mem_Lbar_inf_Nbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar
     obtain ⟨k', rfl⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar (hXR ha))
     exact ⟨X.mul_mem (X.mul_mem ha hn.1) (X.inv_mem ha),
       conj_mem_Nbar haQ (commute_of_mem_Rbar haQ (hXR ha)) hn.2⟩
-  rcases commute_or_eq_of_normalized hq inf_le_left hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hq inf_le_left hnorm with hcen | heq
   · have hc1 := hZ c hcX (fun y' hy' => hcen c ⟨hcX, hcN⟩ y' hy') j hcj
     calc x * S.ρ k = c * (S.ρ k * x) := by rw [hc]; group
       _ = S.ρ k * x := by rw [hc1, one_mul]

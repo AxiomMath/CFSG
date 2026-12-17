@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineBasic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -38,11 +39,6 @@ theorem sublineL_le_centralizer_torusL (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0,
 theorem torusL_le_centralizer_sublineL (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :
     torusL J C hJ ≤ Subgroup.centralizer (sublineL J C hJ : Set (J.specialSubgroup ⧸ C)) :=
   fun y hy => Subgroup.mem_centralizer_iff.mpr fun x hx => sublineL_commute_torusL hJ x hx y hy
-
-theorem pow_three_eq_one_of_pow_six {x : K} (hx : x ^ 6 = 1) : x ^ 3 = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hsq : (x ^ 3 - 1) ^ 2 = 0 := by linear_combination hx + (1 - x ^ 3) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsq)
 
 theorem sublineL_inf_torusL (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     (hC : C ≤ scalarCenter J) : sublineL J C hJ ⊓ torusL J C hJ = ⊥ := by

@@ -63,7 +63,7 @@ theorem orderOf_conjNormal {G : Type} [Group G] [Finite G] {M : Subgroup G} [M.N
     rw [hMC] at hKpc
     have hsn : (K.subgroupOf M).IsSubnormal := hKpc.choose_spec.2.1
     obtain ⟨x, hx, y, hy, hxy⟩ := hKab
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq hsn with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hsn with h | h
     · refine hKM.not_ge fun m hm => ?_
       have : (⟨m, hm⟩ : ↥M) ∈ K.subgroupOf M := by rw [h]; trivial
       exact this
@@ -234,7 +234,7 @@ theorem isSimpleGroup_layer [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b *
       have h' := congrArg (map (layer (MBar z₁)).subtype) (Group.isPerfect_def.1 hq.1)
       rwa [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h'
     have hIsL : GrSLit.IsL34Type (↥(layer (MBar z₁)) ⧸ Open.fusionZStar ↥(layer (MBar z₁))) :=
-      GSThmB.OddQuot.lieModel_of_equiv (QuotientGroup.quotientMulEquivOfEq hZs.symm) hL34'
+      Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZs.symm) hL34'
     have hVN : barOf (centralizer {z₁}) (𝒱 ⊓ centralizer {z₁}) ≤
         normalizer ((layer (MBar z₁) : Subgroup (MBar z₁)) : Set (MBar z₁)) := by
       rw [normalizer_eq_top]

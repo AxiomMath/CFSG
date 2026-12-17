@@ -88,7 +88,7 @@ theorem rho_conjG (g : Sp4 F) (x : ↥(L ⊔ pCoreOf 2 M)) :
 theorem rhoIm_conjG (g : Sp4 F) (X : Subgroup G) :
     (C.conjG g).rhoIm X = (C.rhoIm X).map (MulAut.conj g⁻¹).toMonoidHom := by
   ext y
-  rw [(C.conjG g).mem_rhoIm, mem_map_conj, C.mem_rhoIm, inv_inv]
+  rw [(C.conjG g).mem_rhoIm, mem_map_conj_iff', C.mem_rhoIm, inv_inv]
   constructor
   · rintro ⟨x, hxK, hxX, rfl⟩
     refine ⟨x, hxK, hxX, ?_⟩
@@ -104,7 +104,7 @@ theorem rhoIm_map_conj {X : Subgroup G} (hX : X ≤ L ⊔ pCoreOf 2 M) {l : G}
     C.rhoIm (X.map (MulAut.conj l).toMonoidHom) =
       (C.rhoIm X).map (MulAut.conj (C.rho ⟨l, hl⟩)).toMonoidHom := by
   ext y
-  rw [C.mem_rhoIm, mem_map_conj, C.mem_rhoIm]
+  rw [C.mem_rhoIm, mem_map_conj_iff', C.mem_rhoIm]
   constructor
   · rintro ⟨x, hxK, ⟨z, hz, rfl⟩, rfl⟩
     refine ⟨z, hX hz, hz, ?_⟩

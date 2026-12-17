@@ -169,3 +169,29 @@ theorem e8_conclusionB [Finite K] : ConclusionB (e8Datum K) K (e8Par K) :=
     (e8_chevalleyExtras K)
 
 end CFSG.LieType.Steinberg.Adjoint
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem isPGroup_two_rootGroup_F4
+    (K : Type) [Field K]
+    [CharP K 2]
+    {γ : Fin (f4Datum K).rank → ℤ} (hγ : γ ∈ (f4Datum K).roots) :
+    IsPGroup 2 ((f4Datum K).rootGroup γ) := by
+  rw [isPGroup_iff_pow_pow_eq_one]
+  intro g
+  refine ⟨1, ?_⟩
+  rw [pow_one]
+  apply Subtype.ext
+  obtain ⟨c, hc⟩ :=
+    (mem_rootGroup_iff (mem_adjDatum_roots.1 hγ) (g : ↥(adjointGroup .F4 K))).1 g.2
+  simp only [SubmonoidClass.coe_pow, Subgroup.coe_one]
+  rw [← hc, pow_two, ← xPar_add, CharTwo.add_self_eq_zero, xPar_zero]
+
+end CFSG.StandardType.LieKnownR2.Short

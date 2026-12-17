@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -161,10 +163,6 @@ theorem oddGen_le_of_sq {L N : Subgroup G} (h : ∀ x ∈ oddGen L, x ^ 2 ∈ N)
   rw [← hk]
   exact h _ (pow_mem (mem_oddGen hg hodd) k)
 
-theorem orderOf_conj_eq (n g : G) : orderOf (n * g * n⁻¹) = orderOf g := by
-  have h := orderOf_injective (MulAut.conj n).toMonoidHom (MulAut.conj n).injective g
-  rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
-
 theorem conj_mem_oddGen {L : Subgroup G} {n x : G} (hn : n ∈ L) (hx : x ∈ oddGen L) :
     n * x * n⁻¹ ∈ oddGen L := by
   have hle : (oddGen L).map (MulAut.conj n).toMonoidHom ≤ oddGen L := by
@@ -172,7 +170,7 @@ theorem conj_mem_oddGen {L : Subgroup G} {n x : G} (hn : n ∈ L) (hx : x ∈ od
     rintro _ ⟨g, ⟨hg, hodd⟩, rfl⟩
     refine subset_closure ⟨?_, ?_⟩
     · exact mul_mem (mul_mem hn hg) (inv_mem hn)
-    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, orderOf_conj_eq]
+    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact hodd
   exact hle ⟨x, hx, rfl⟩
 
@@ -211,7 +209,7 @@ theorem le_oddGen_of_fixed [Finite G] {L T : Subgroup G} {h : G} (hhL : h ∈ L)
   refine mul_mem (mem_oddGen ?_ ?_) (mem_oddGen hhL hodd)
   · exact mul_mem (mul_mem (inv_mem (hTL s.2)) (inv_mem hhL)) (hTL s.2)
   · rw [show (s : G)⁻¹ * h⁻¹ * s = (s : G)⁻¹ * h⁻¹ * (s : G)⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj_eq, orderOf_inv]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, orderOf_inv]
     exact hodd
 
 theorem false_of_isEightGroup_le {E C : Subgroup G} (hE : IsEightGroup E) (hC : IsCyclic C)

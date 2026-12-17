@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20o
 import CFSG.GH74.Filter.Lie.SepWitness
 import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20v
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,10 +40,10 @@ theorem uc22pwex_torusCoordHom_ker_pTorsion {τ : Tag} {R : Type*} [CommRing R]
   refine uc22pwex_eq_one_of_prod_zpow_eq_one hB hcop ht fun j => Units.ext ?_
   have h' := torusCoordHom_apply_rootVec_single (R := R) t j
   rw [h, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-    rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h'
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j)] at h'
   have h'' := congrArg (fun v : RootModule τ R =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h'
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h''
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h''
   rw [Units.val_one, ← h'']
 
 theorem uc22pwex_e6_torusCoordHom_ker {K : Type} [Field K] {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
@@ -65,7 +66,7 @@ theorem uc22pwex_e6_borelWit {G : Type} [Group G] [Finite G] {n : ℕ} (hG : Lie
     {p : ℕ} (hp : p.Prime) (hpn : p ∣ 2 ^ n - 1) (hp3 : p ≠ 3) : uc22p20oBorelWit G p 4 := by
   obtain ⟨F, _, _, hF, ⟨e₀⟩⟩ := uc22pwex_e6_model hG
   let e : G ≃* ↥(adjointGroup .E6 F) := e₀.trans (CFSG.GH74.Filter.Lie.adjointQuotientEquiv .E6 F)
-  have : CharP F 2 := uc22pwex_charP_two hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hle : posUnipotent .E6 F ≤ adjointGroup .E6 F := posUnipotent_le_adjointGroup
   obtain ⟨hU, hidx⟩ := isPGroup_and_not_dvd_index 2 hle (card_posUnipotent (τ := .E6) (K := F))
   have hpF : p ∣ Nat.card F - 1 := by rw [hF]; exact hpn

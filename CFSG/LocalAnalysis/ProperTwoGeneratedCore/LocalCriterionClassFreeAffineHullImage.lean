@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHullAutomorphisms
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionIndexTwoLocalHull
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem hull_domain_intersection_odd
     (hclassfree : involutionPointClass z ∩ (N : Set G) = ∅)
     (hLclass : ∀ l ∈ L, orderOf l = 2 → l ∈ involutionPointClass z) :
     Odd (Nat.card (L.subgroupOf E)) := by
-  apply CFSG.ProperTwoGeneratedCore.odd_card_of_no_order_two
+  apply odd_card_of_no_order_two
   intro e he horder
   have heorder : orderOf (e : G) = 2 := (Subgroup.orderOf_coe e).trans horder
   have hempty : (e : G) ∈ (∅ : Set G) :=

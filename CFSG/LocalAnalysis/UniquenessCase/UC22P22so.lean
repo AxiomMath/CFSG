@@ -14,6 +14,9 @@ import CFSG.Open.StatedAPI
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -32,13 +35,13 @@ theorem eq_bot_of_normal_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ := P22y.center_eq_bot_of_isL2Ev h
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have := P22y.charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have : Finite X := Finite.of_equiv _ e.toEquiv.symm
-  have hn := P22y.one_le_of_card hF
+  have hn := one_le_of_card_field hF
   have hcard : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv, CFSG.Open.StatedAPI.card_statedSL_two, hF]
   by_cases h4 : 4 ≤ Nat.card F
-  · have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := P22y.isSimpleGroup_sl2 h4
+  · have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := isSimpleGroup_SL_two_of_charTwo h4
     have : IsSimpleGroup X :=
       (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm).isSimpleGroup
     have := hP
@@ -88,23 +91,13 @@ theorem eq_bot_of_normal_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X 
       rw [hZ] at hc
       exact le_bot_iff.1 hc
 
-theorem pCoreOf_le_of_isSylowOf {P H : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 2 P H) :
-    pCoreOf 2 H ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQp := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
-  have hPN : P ≤ normalizer (pCoreOf 2 H : Set G) :=
-    hP.le.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
-  have hsup : IsPGroup 2 (pCoreOf 2 H ⊔ P : Subgroup G) := hQp.to_sup_of_normal_left' hP.isPGroup hPN
-  have heq := hP.eq_of_le le_sup_right (sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 H) hP.le) hsup
-  exact le_sup_left.trans heq.le
-
 theorem Z_le_jOf (D : Data G) : D.Z ≤ jOf D.T := by
   obtain ⟨A, hA⟩ := exists_mem_elemThompsonFamily ↥D.T
   have hmax := isMax_of_mem_family hA
   refine le_trans ?_ (le_jOf_of_isMax hmax)
   obtain ⟨hAT, hAel, hAmax⟩ := hmax
   have hZ : ∀ z ∈ D.Z, z ∈ D.T ∧ (∀ k ∈ D.T, k * z = z * k) ∧ z ^ 2 = 1 := fun z hz =>
-    CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz
+    CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hz
   have hZel : IsElemAbelian 2 D.Z := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun z hz => (hZ z hz).2.2⟩
     exact ((hZ b b.2).2.1 a (hZ a a.2).1)
@@ -133,7 +126,7 @@ theorem exists_isMax_le (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) (h3
   have hA'N : A' ≤ proofN D := (le_jOf_of_isMax hmax).trans (uc22p22e_jOf_le D.sylowM)
   obtain ⟨hA'T, hA'el, hA'max⟩ := hmax
   have hU := uc22p22xf_hel D
-  have hUT := uc22p22xf_UleT D
+  have hUT := Data.u_le_T D
   have hUc : D.U ≤ centralizer (D.U : Set G) := fun u hu =>
     Subgroup.mem_centralizer_iff.2 fun v hv => hU.comm hv hu
   have hext : ∀ X : Subgroup G, A' ≤ X → X ≤ D.T → IsElemAbelian 2 X → X = A' := fun X hAX hXT hXel =>
@@ -179,32 +172,6 @@ omit [Finite G] in
 theorem isMax_of_isMax_of_le {T R B A : Subgroup G} (hB : CFSG.Quasithin.IsMaxElemAbelian T B) (hBR : B ≤ R)
     (hRT : R ≤ T) (hA : CFSG.Quasithin.IsMaxElemAbelian R A) : CFSG.Quasithin.IsMaxElemAbelian T A :=
   ⟨hA.1.trans hRT, hA.2.1, fun Y hYT hYel => (hB.2.2 Y hYT hYel).trans (hA.2.2 B hBR hB.2.1)⟩
-
-omit [Finite G] in
-theorem isMax_of_le {T R B : Subgroup G} (hB : CFSG.Quasithin.IsMaxElemAbelian T B) (hBR : B ≤ R)
-    (hRT : R ≤ T) : CFSG.Quasithin.IsMaxElemAbelian R B :=
-  ⟨hBR, hB.2.1, fun Y hYR hYel => hB.2.2 Y (hYR.trans hRT) hYel⟩
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of {V : Subgroup G} {g : G} (hg : g ∈ normalizer (V : Set G)) :
-    g ∈ normalizer (centralizer (V : Set G) : Set G) := by
-  have key : ∀ y ∈ normalizer (V : Set G), ∀ x ∈ centralizer (V : Set G), y * x * y⁻¹ ∈ centralizer (V : Set G) := by
-    intro y hy x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro u hu
-    have hu' : y⁻¹ * u * y ∈ V := by
-      have h := (mem_normalizer_iff.1 hy (y⁻¹ * u * y)).2
-      apply h
-      simpa [mul_assoc] using hu
-    have hc := hx _ hu'
-    calc u * (y * x * y⁻¹) = y * ((y⁻¹ * u * y) * x) * y⁻¹ := by group
-      _ = y * (x * (y⁻¹ * u * y)) * y⁻¹ := by rw [hc]
-      _ = y * x * y⁻¹ * u := by group
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 end P22so
 

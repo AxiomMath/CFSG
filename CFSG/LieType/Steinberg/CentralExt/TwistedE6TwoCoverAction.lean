@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoMultiplierRow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAlphaThreeWeakLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 set_option linter.style.haveILetI false
 
@@ -44,7 +45,7 @@ theorem exists_sc_aut_lift (δ : MulAut stdGroup) :
 
 theorem sc_aut_lift_unique {β γ : MulAut (twistedE6Group 2 1)}
     (h : ∀ u, isogenyStd (β u) = isogenyStd (γ u)) : β = γ := by
-  have heq := CFSG.RankThree.PartOne.hom_eq_of_div_central
+  have heq := hom_eq_of_perfect
     isPerfect_twistedE6Group β.toMonoidHom γ.toMonoidHom fun u => by
       apply ker_isogenyStd_le_center
       change isogenyStd (β u / γ u) = 1

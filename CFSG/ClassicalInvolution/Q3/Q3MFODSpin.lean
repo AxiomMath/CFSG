@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3OTBase
 public import CFSG.ClassicalInvolution.Q3.Q3TY13
 public import CFSG.ClassicalInvolution.Q3.Q3MFODSim
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,11 +25,6 @@ section Data
 
 variable {F : Type} [Field F] [Finite F] {ι : Type} [Fintype ι] [DecidableEq ι]
   {Q : QuadraticForm F (ι → F)}
-
-theorem ringEquiv_eq_refl_of_card_three (hF : Nat.card F = 3) (φ : F ≃+* F) :
-    φ = RingEquiv.refl F := by
-  refine RingEquiv.ext fun x => ?_
-  rcases cases_of_card_three hF x with rfl | rfl | rfl <;> simp
 
 theorem exists_sim_data3 (hF3 : Nat.card F = 3) [Group.IsPerfect (spinGroup Q)]
     (hZ3 : ∀ c ∈ Subgroup.center (spinGroup Q), ¬ 3 ∣ orderOf c)

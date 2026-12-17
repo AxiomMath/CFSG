@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX9Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem isSimpleGroup_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLie
   have he : e ≠ 0 := by
     rintro rfl
     simp at hq
-  have h2 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : 4 ≤ Nat.card (GaloisField p e) := by
     rw [GaloisField.card p e he]
     omega
@@ -118,12 +119,6 @@ section Fix
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem subgroupOf_map_subtype_self {K : Subgroup G} (H : Subgroup ↥K) :
-    (H.map K.subtype).subgroupOf K = H := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_map_iff_mem K.subtype_injective
-
 theorem map_fix_eq {X : Subgroup G} {b : G} (hb2 : b * b = 1) (hb : conjSub b X = X) :
     ((X ⊓ Subgroup.centralizer ({b} : Set G)).subgroupOf X).map
         (QuotientGroup.mk' (classicalInvolutionOddCore ↥X)) =
@@ -147,7 +142,7 @@ theorem map_fix_eq {X : Subgroup G} {b : G} (hb2 : b * b = 1) (hb : conjSub b X 
       exact CFSG.ComponentClassification.OddCore.odd_card ↥X
     have hconj : ∀ a ∈ Subgroup.zpowers b, conjSub a X = X := by
       intro a ha
-      rcases eq_one_or_eq_of_mem_zpowers hb2 ha with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb2 ha with h | h
       · rw [h, conjSub_one]
       · rw [h]
         exact hb
@@ -157,7 +152,7 @@ theorem map_fix_eq {X : Subgroup G} {b : G} (hb2 : b * b = 1) (hb : conjSub b X 
       rwa [← Thompson.oddCoreOf_conjSub_eq, hconj a ha] at h1
     have hx : ∀ a ∈ Subgroup.zpowers b, (y₀ : G)⁻¹ * (a * y₀ * a⁻¹) ∈ oddCoreOf X := by
       intro a ha
-      rcases eq_one_or_eq_of_mem_zpowers hb2 ha with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb2 ha with h | h
       · rw [h]
         simp
       · rw [h]

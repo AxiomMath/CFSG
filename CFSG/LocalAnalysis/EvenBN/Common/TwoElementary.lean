@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Common
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-private theorem mul_comm_of_mem {H : Subgroup G} [IsMulCommutative H] {x y : G} (hx : x ∈ H)
-    (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : H) ⟨y, hy⟩)
-
-private theorem mul_self_eq_one_of_mem {H : Subgroup G} [IsElementaryAbelian 2 H] {x : G} (hx : x ∈ H) :
-    x * x = 1 := by
-  rw [← sq]
-  exact elemPow_eq_one_of_isElementaryAbelian x hx
 
 theorem exists_mul_of_le_normalizer {A B : Subgroup G} (hBA : B ≤ normalizer (A : Set G)) :
     ∀ s ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, s = a * b := by
@@ -59,8 +52,8 @@ theorem inf_le_centralizer : A ⊓ B ≤ centralizer (S : Set G) := by
   rw [mem_centralizer_iff]
   intro s hs
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul s hs
-  calc a * b * z = a * (z * b) := by rw [mul_assoc, mul_comm_of_mem hb hz.2]
-    _ = z * (a * b) := by rw [← mul_assoc, mul_comm_of_mem ha hz.1, mul_assoc]
+  calc a * b * z = a * (z * b) := by rw [mul_assoc, suzPlane_mul_comm_of_mem hb hz.2]
+    _ = z * (a * b) := by rw [← mul_assoc, suzPlane_mul_comm_of_mem ha hz.1, mul_assoc]
 
 theorem not_le_left : ¬ A ≤ B := by
   have := h.isElementaryAbelian_right
@@ -68,7 +61,7 @@ theorem not_le_left : ¬ A ≤ B := by
   obtain ⟨x, hx, y, hy, hxy⟩ := h.exists_mul_ne
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul x hx
   obtain ⟨a', ha', b', hb', rfl⟩ := h.exists_mul y hy
-  exact hxy (mul_comm_of_mem (B.mul_mem (hAB ha) hb) (B.mul_mem (hAB ha') hb'))
+  exact hxy (suzPlane_mul_comm_of_mem (B.mul_mem (hAB ha) hb) (B.mul_mem (hAB ha') hb'))
 
 theorem not_le_right : ¬ B ≤ A := by
   have := h.isElementaryAbelian_left
@@ -76,7 +69,7 @@ theorem not_le_right : ¬ B ≤ A := by
   obtain ⟨x, hx, y, hy, hxy⟩ := h.exists_mul_ne
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul x hx
   obtain ⟨a', ha', b', hb', rfl⟩ := h.exists_mul y hy
-  exact hxy (mul_comm_of_mem (A.mul_mem ha (hBA hb)) (A.mul_mem ha' (hBA hb')))
+  exact hxy (suzPlane_mul_comm_of_mem (A.mul_mem ha (hBA hb)) (A.mul_mem ha' (hBA hb')))
 
 theorem inf_centralizer_right {b : G} (hb : b ∈ B) (hbA : b ∉ A) :
     S ⊓ centralizer ({b} : Set G) = B := by
@@ -88,7 +81,7 @@ theorem inf_centralizer_right {b : G} (hb : b ∈ B) (hbA : b ∉ A) :
       have h1 : b * (a' * b') = (a' * b') * b := (mem_centralizer_singleton_iff.mp hxb).symm
       calc b * a' = b * (a' * b') * b'⁻¹ := by group
         _ = a' * b' * b * b'⁻¹ := by rw [h1]
-        _ = a' * (b * b') * b'⁻¹ := by rw [mul_assoc a', mul_comm_of_mem hb' hb]
+        _ = a' * (b * b') * b'⁻¹ := by rw [mul_assoc a', suzPlane_mul_comm_of_mem hb' hb]
         _ = a' * b := by group
     by_cases ha'B : a' ∈ B
     · exact B.mul_mem ha'B hb'
@@ -97,7 +90,7 @@ theorem inf_centralizer_right {b : G} (hb : b ∈ B) (hbA : b ∉ A) :
       rw [h.inf_centralizer_left a' ha' ha'B] at hbC
       exact absurd hbC hbA
   · intro x hx
-    exact ⟨h.le_right hx, mem_centralizer_singleton_iff.mpr (mul_comm_of_mem hb hx).symm⟩
+    exact ⟨h.le_right hx, mem_centralizer_singleton_iff.mpr (suzPlane_mul_comm_of_mem hb hx).symm⟩
 
 theorem symm : TwoElementaryProduct S B A where
   le_left := h.le_right
@@ -141,8 +134,8 @@ theorem mem_or_mem_of_mul_self_eq_one {x : G} (hx : x ∈ S) (hx2 : x * x = 1) :
   by_cases haB : a ∈ B
   · exact Or.inr (B.mul_mem haB hb)
   · left
-    have ha2 := mul_self_eq_one_of_mem ha
-    have hb2 := mul_self_eq_one_of_mem hb
+    have ha2 := QuasithinUnique.Setup.X7Sec.sq_of_mem ha
+    have hb2 := QuasithinUnique.Setup.X7Sec.sq_of_mem hb
     have hab : b * a = a * b := by
       have e : a * (a * b * (a * b)) * b = b * a := by
         calc a * (a * b * (a * b)) * b = (a * a) * (b * a) * (b * b) := by group
@@ -159,9 +152,9 @@ theorem le_or_le {E : Subgroup G} (hES : E ≤ S) [IsElementaryAbelian 2 E] : E 
   obtain ⟨e₁, he₁, he₁A⟩ := Set.not_subset.mp hne.1
   obtain ⟨e₂, he₂, he₂B⟩ := Set.not_subset.mp hne.2
   have he₂A : e₂ ∈ A :=
-    (h.mem_or_mem_of_mul_self_eq_one (hES he₂) (mul_self_eq_one_of_mem he₂)).resolve_right he₂B
+    (h.mem_or_mem_of_mul_self_eq_one (hES he₂) (QuasithinUnique.Setup.X7Sec.sq_of_mem he₂)).resolve_right he₂B
   have he₁C : e₁ ∈ S ⊓ centralizer ({e₂} : Set G) :=
-    ⟨hES he₁, mem_centralizer_singleton_iff.mpr (mul_comm_of_mem he₁ he₂)⟩
+    ⟨hES he₁, mem_centralizer_singleton_iff.mpr (suzPlane_mul_comm_of_mem he₁ he₂)⟩
   rw [h.inf_centralizer_left e₂ he₂A he₂B] at he₁C
   exact he₁A he₁C
 
@@ -298,7 +291,7 @@ theorem card_le_of_isMulCommutative {X : Subgroup G} (hXS : X ≤ S) [IsMulCommu
   · push Not at hX
     obtain ⟨x, hx, hxA, hxB⟩ := hX
     have hXC : X ≤ S ⊓ centralizer ({x} : Set G) := fun y hy =>
-      ⟨hXS hy, mem_centralizer_singleton_iff.mpr (mul_comm_of_mem hy hx)⟩
+      ⟨hXS hy, mem_centralizer_singleton_iff.mpr (suzPlane_mul_comm_of_mem hy hx)⟩
     exact (card_le_of_le hXC).trans ((h.card_inf_centralizer_le (hXS hx) hxA hxB).trans
       min_le_max)
 

@@ -16,7 +16,7 @@ theorem z18_hcl (h : L41GPh17 t L S x₁ x₂ lam rho) {V₂ : Subgroup G}
     (hCt : ∀ c ∈ V₂, c * t = t * c → c ∈ l41V1 t x₁ x₂ rho lam)
     {z : G} (hz : z ∈ V₂) {k : G} (hk : k ∈ l41Q1 t x₁ x₂ rho) (hzt : t * z * t⁻¹ = z * k) :
     z ∈ l41V1 t x₁ x₂ rho lam := by
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have htM : t ∈ l41M t x₁ x₂ rho :=
     Subgroup.le_normalizer (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))

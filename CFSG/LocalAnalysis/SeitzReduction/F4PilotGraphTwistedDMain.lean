@@ -93,17 +93,6 @@ section Inputs
 
 end Inputs
 
-theorem exists_isNeighbourFrame_of_ne {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
-    [Finite K] [CharP K 2]
-    (e : L ≃* adjointGroup .F4 K) {N : AmalgamNeighbour}
-    (hN : N ≠ .X') : ∃ e₂ : L ≃* adjointGroup .F4 K, IsNeighbourFrame e e₂ N := by
-  cases N with
-  | X => exact ⟨e, rfl⟩
-  | Y =>
-    have hc : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := ‹CharP K 2›
-    exact ⟨e.trans (graphAutF4 K).symm, hc, rfl⟩
-  | X' => exact absurd rfl hN
-
 section Reduction
 
 theorem exists_twD_param_of_cover {G : Type} [Group G] {K : Type} [Field K] [Finite K]
@@ -153,7 +142,7 @@ theorem twistedE6GraphRowDInput_of_modelLeviInput (hML : TwistedE6GraphRowModelL
   intro G _ _ L K _ _ _ e t f hw hf N₁ N₂ hN h6 h8 e₁ he₁ F _ _ _ h ε ΦX hr hker hc hn
   have hN₂ : N₂ ≠ .X' := by
     rcases hN with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> decide
-  obtain ⟨e₂, he₂⟩ := exists_isNeighbourFrame_of_ne e hN₂
+  obtain ⟨e₂, he₂⟩ := exists_isNeighbourFrame e hN₂
   obtain ⟨c, hcirr, Θ, hΘ, ε', s₀, H⟩ :=
     hML G L K e t f hw hf N₁ N₂ hN h6 h8 e₁ he₁ e₂ he₂ F h ε ΦX hr hker hc hn
   obtain ⟨Φ, hi, hrΦ, ht, hnΦ⟩ :=

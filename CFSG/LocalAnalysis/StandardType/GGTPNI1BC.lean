@@ -35,20 +35,6 @@ theorem tpbc_hasLabel_B_iff_C (n f : ℕ) (X : Type) [Group X] :
   dsimp only [GGHasLabel, CFSG.StandardType.LargeEvenRawDatum]
   rfl
 
-theorem tpbc_card_le_of_isElemAbelian_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)}
-    (hA : IsElemAbelian p A) : Nat.card A ≤ p :=
-  TableBExcSmallRest.card_le_of_isElemAbelian_sl2 hp hp2 hA
-
-theorem tpbc_statedClassicalModel_of_hasLabel_C {X : Type} [Group X] {n f : ℕ}
-    (hn : 3 ≤ n) (hf : 1 ≤ f) (hX : GGHasLabel ⟨.C, n, f⟩ X) :
-    StatedClassicalModel X .PSp n 2 f := by
-  obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := hX
-  refine ⟨⟨Nat.prime_two, hf, by omega, ?_⟩, K, hF, hfin, hK, ⟨e⟩⟩
-  intro h
-  simp only [Prod.mk.injEq] at h
-  omega
-
 theorem tpbc_exists_spLift_top {L : Type} [Group L] [Finite L] {n f : ℕ} (hn : 4 ≤ n)
     (hperf : commutator L = ⊤)
     (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSp n 2 f) :
@@ -66,36 +52,6 @@ theorem tpbc_exists_spLift_top {L : Type} [Group L] [Finite L] {n f : ℕ} (hn :
         (Subgroup.topEquiv (G := L)).symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   exact ggSpLiftInput_holds (G := L) (L := (⊤ : Subgroup L)) n f hn hperfTop hmodTop
-
-private theorem tpbc_centerQuotAut_conj {X : Type} [Group X] (g : X) :
-    centerQuotAut X (MulAut.conj g : MulAut X) =
-      MulAut.conj (QuotientGroup.mk g : X ⧸ Subgroup.center X) := by
-  ext q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-  simp [centerQuotAut_mk, MulAut.conj_apply]
-
-private theorem tpbc_ggInducedAut_conj {X : Type} [Group X] {R : Type} [Group R]
-    (θ : X ⧸ Subgroup.center X ≃* R) (g : X) :
-    ggInducedAut θ (MulAut.conj g : MulAut X) =
-      MulAut.conj (θ (g : X ⧸ Subgroup.center X)) := by
-  change MulAut.congr θ (centerQuotAut X (MulAut.conj g)) =
-    MulAut.conj (θ (g : X ⧸ Subgroup.center X))
-  rw [tpbc_centerQuotAut_conj, mulAut_congr_conj]
-
-theorem tpbc_mem_inn_of_subset_inn {X : Type} [Group X] {R : Type} [Group R]
-    (hperf : commutator X = ⊤) (θ : X ⧸ Subgroup.center X ≃* R) {I : Set (MulAut R)}
-    (hI : I ⊆ LargeEvenInnSet R) {A : Subgroup (MulAut X)} (hind : GGInducedInn A θ I) :
-    A ≤ (MulAut.conj : X →* MulAut X).range := by
-  rintro a ha
-  have h1 : ggInducedAut θ a ∈ I := hind a ha
-  obtain ⟨r, hr⟩ := hI h1
-  obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (θ.symm r)
-  refine ⟨g, ?_⟩
-  apply ggInducedAut_injective_of_perfect hperf θ
-  have hgr : θ (g : X ⧸ Subgroup.center X) = r := by
-    rw [show (g : X ⧸ Subgroup.center X) = θ.symm r from hg, MulEquiv.apply_symm_apply]
-  rw [tpbc_ggInducedAut_conj, hgr]
-  exact hr
 
 private theorem tpbc_tag_BC_of_ggLabelIso {lab labL : LargeEvenLabel}
     (h : GGLabelIso lab labL) (htag : labL.tag = .B ∨ labL.tag = .C) (hr : 4 ≤ labL.rank) :
@@ -148,59 +104,6 @@ private theorem tpbc_mem_inn_of_marking
 
 section Transport
 
-private theorem tpbc_mem_center_of_conj_eq_one {X : Type*} [Group X] {z : X}
-    (hz : MulAut.conj z = 1) : z ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : z * g * z⁻¹ = g := by
-    have := congrArg (fun τ : MulAut X => τ g) hz
-    simpa [MulAut.conj_apply] using this
-  calc g * z = z * g * z⁻¹ * z := by rw [h1]
-    _ = z * g := by group
-
-private theorem tpbc_conj_injective {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have h1 : MulAut.conj (a * b⁻¹) = 1 := by
-    rw [map_mul, map_inv, hab, mul_inv_cancel]
-  have h2 := tpbc_mem_center_of_conj_eq_one h1
-  rw [hZ, Subgroup.mem_bot] at h2
-  exact mul_inv_eq_one.mp h2
-
-private theorem tpbc_ggAutFixedSubgroup_conj {X : Type*} [Group X] (g : X) :
-    ggAutFixedSubgroup (MulAut.conj g : MulAut X) = Subgroup.centralizer ({g} : Set X) := by
-  ext l
-  rw [mem_ggAutFixedSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have h' : g * l = l * g := by
-      have := congrArg (· * g) h
-      simpa [mul_assoc] using this
-    exact h'.symm
-  · intro h
-    rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-
-private theorem tpbc_map_centralizer_singleton {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (d : G) :
-    (Subgroup.centralizer ({d} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e d} : Set H) := by
-  ext h
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact hg.map e.toMonoidHom
-  · intro hh
-    refine ⟨e.symm h, e.injective ?_, e.apply_symm_apply h⟩
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hh.eq
-
-private theorem tpbc_isComponentOf_map_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) {J C : Subgroup G} (h : CFSG.Assembly.IsComponentOf J C) :
-    CFSG.Assembly.IsComponentOf (J.map e.toMonoidHom) (C.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Assembly.IsSubnormal.map e.toMonoidHom h.2.1,
-    CFSG.Assembly.IsQuasisimple.of_mulEquiv
-      (J.equivMapOfInjective e.toMonoidHom e.injective).symm h.2.2⟩
-
 theorem tpbc_of_core
     (hcore : TpbcCore) : GGI1PairRankOn GGPairBC := by
   intro p hp hp2 L _ _ J y E labL labJ hΛL hΛJ hpair hlabL hlabJ hy hyE hE hcomp hfix hmark
@@ -228,7 +131,7 @@ theorem tpbc_of_core
     · subst h
       exact hlabJ
   have hmodL : StatedClassicalModel (L ⧸ Subgroup.center L) .PSp (m + 1) 2 n :=
-    tpbc_statedClassicalModel_of_hasLabel_C (by omega) hn1 hlabL_C
+    spn_statedClassicalModel_of_hasLabel_C (by omega) hn1 hlabL_C
   obtain ⟨φ, hφinj, hφtop⟩ :=
     tpbc_exists_spLift_top (L := L) (n := m + 1) (f := n) (by omega) hmark.1 hmodL
   have hφsurj : Function.Surjective φ := MonoidHom.range_eq_top.mp hφtop
@@ -238,7 +141,7 @@ theorem tpbc_of_core
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (by omega) (GaloisField.card 2 n (by omega))
   have hSpCenter : Subgroup.center (StatedSp (m + 1) (GaloisField 2 n)) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := m + 1) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := m + 1) (by omega)
   have hZL : Subgroup.center L = ⊥ := by
     apply le_antisymm _ bot_le
     intro z hz
@@ -252,7 +155,7 @@ theorem tpbc_of_core
     tpbc_mem_inn_of_marking hΛL htagL (by show 4 ≤ mL; omega) hlabL hmark
   obtain ⟨x₀, hx₀⟩ := hinn hyE
   let Ē : Subgroup L := E.comap (MulAut.conj : L →* MulAut L)
-  have hĒelem : IsElemAbelian p Ē := hE.comap (tpbc_conj_injective hZL)
+  have hĒelem : IsElemAbelian p Ē := hE.comap (conj_injective_of_center_bot hZL)
   have hx₀Ē : x₀ ∈ Ē := by
     rw [Subgroup.mem_comap, hx₀]
     exact hyE
@@ -271,12 +174,12 @@ theorem tpbc_of_core
     exact h
   have hcomp₀ : CFSG.Assembly.IsComponentOf J (Subgroup.centralizer ({x₀} : Set L)) := by
     have heq : ggAutFixedSubgroup y = Subgroup.centralizer ({x₀} : Set L) := by
-      rw [← hx₀, tpbc_ggAutFixedSubgroup_conj]
+      rw [← hx₀, D4Inner.four_ggAutFixed_conj]
     simpa [heq] using hcomp
   have hcomp' : CFSG.Assembly.IsComponentOf J'
       (Subgroup.centralizer ({x} : Set (StatedSp (m + 1) (GaloisField 2 n)))) := by
-    have hmap := tpbc_isComponentOf_map_mulEquiv α hcomp₀
-    rw [tpbc_map_centralizer_singleton α x₀] at hmap
+    have hmap := SporadicShape.gk1_isComponentOf_map_mulEquiv α hcomp₀
+    rw [map_centralizer_singleton_eq α x₀] at hmap
     exact hmap
   have hJ'lab : GGHasLabel ⟨.C, m, n⟩ (↥J' ⧸ Subgroup.center ↥J') :=
     ggHasLabel_quotCenter_of_mulEquiv

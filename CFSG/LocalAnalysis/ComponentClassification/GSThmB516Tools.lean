@@ -2,38 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bPerfectAction
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bL34Tools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
-
-theorem exists_pow_odd_orderOf_map_eq {G Q : Type*} [Group G] [Finite G] [Group Q]
-    (π : G →* Q) (g : G) (hg : Odd (orderOf (π g))) :
-    ∃ k : ℕ, Odd (orderOf (g ^ k)) ∧ π (g ^ k) = π g := by
-  obtain ⟨v, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  set d := orderOf (π g) with hd
-  have hcop : Nat.Coprime (2 ^ v) d := Nat.Coprime.pow_left v (Nat.coprime_two_left.mpr hg)
-  have hgm : g ^ (2 ^ v * m) = 1 := by rw [← hn, pow_orderOf_eq_one]
-  rcases Nat.lt_or_ge d 2 with hd2 | hd2
-  · have hd0 : d ≠ 0 := fun h0 => by
-      rw [h0] at hg
-      obtain ⟨r, hr⟩ := hg
-      omega
-    have hd1 : d = 1 := by omega
-    refine ⟨orderOf g, ?_, ?_⟩
-    · rw [pow_orderOf_eq_one, orderOf_one]
-      exact odd_one
-    · rw [pow_orderOf_eq_one, map_one]
-      exact (orderOf_eq_one_iff.mp hd1).symm
-  · obtain ⟨w, -, hw⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hd2
-    refine ⟨2 ^ v * w, ?_, ?_⟩
-    · have hdvd : orderOf (g ^ (2 ^ v * w)) ∣ m := by
-        apply orderOf_dvd_of_pow_eq_one
-        rw [← pow_mul, show 2 ^ v * w * m = 2 ^ v * m * w by ring, pow_mul, hgm, one_pow]
-      exact hm.of_dvd_nat hdvd
-    · rw [map_pow, ← pow_mod_orderOf, ← hd, hw, pow_one]
 
 theorem exists_twoSubgroup_lift {G : Type*} [Group G] [Finite G] {M : Subgroup G}
     {A : Subgroup (G ⧸ pPrimeCore 2 G)} (hA : IsPGroup 2 A)
@@ -74,11 +49,11 @@ theorem exists_twoSubgroup_lift {G : Type*} [Group G] [Finite G] {M : Subgroup G
     have hk0 : Nat.card f.ker ≠ 0 := Nat.card_pos.ne'
     have hodd : ¬ 2 ∣ Nat.card f.ker := fun h2 =>
       absurd (Nat.Coprime.coprime_dvd_right h2 hkerodd) (by norm_num)
-    rw [Nat.factorization_mul (by positivity) hk0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) hk0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   have hRker : (R : Subgroup M') ⊓ f.ker = ⊥ := by
-    apply eq_bot_of_isPGroup_two_of_coprime (R.isPGroup.to_le inf_le_left)
+    apply eq_bot_of_isPGroup_of_coprime (R.isPGroup.to_le inf_le_left)
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) hkerodd
   have hinj : ∀ u ∈ (R : Subgroup M'), ∀ v ∈ (R : Subgroup M'), f u = f v → u = v := by
     intro u hu v hv huv
@@ -124,14 +99,6 @@ theorem oddBarConj_eq_one_of_mem_coreActionKernel {L : Subgroup G}
   rw [hoe]
   simp only [coe_mul, coe_inv]
   group
-
-theorem oddBarConj_eq_conj {L : Subgroup G} (k : L) (hk : (k : G) ∈ normalizer (L : Set G)) :
-    oddBarConj L ⟨k, hk⟩ = MulAut.conj (k : L ⧸ pPrimeCore 2 L) := by
-  ext y
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [oddBarConj_apply_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
 
 theorem mem_coreActionKernel_of_odd {J : Subgroup G} {z x : G} (hzJ : z ∈ J)
     (hxN : x ∈ normalizer (J : Set G)) (hxz : x * z = z * x)
@@ -198,8 +165,8 @@ theorem exists_conjugate_le_P (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
   have hJm : conjugate h.J m = h.J := by
     unfold conjugate
     exact (mem_normalizer_iff_map_conj_eq.mp (inv_mem hmN))
-  rw [← hJm, ← conjugate_coreActionKernel, mem_conjugate_iff]
-  exact hEK (mem_conjugate_iff.mp hy)
+  rw [← hJm, ← conjugate_coreActionKernel, SolAltLit.mem_conjugate_iff_conj]
+  exact hEK (SolAltLit.mem_conjugate_iff_conj.mp hy)
 
 end Hyp52
 
@@ -256,7 +223,7 @@ theorem isCyclic_of_le_P (hB7 : EmbedsTQuotStatement) (hST : SuzukiTausskyInput)
     have hle : C ⊔ zpowers u ≤ h.P := sup_le hCP (zpowers_le.mpr (hAP huA))
     apply eq_of_le_of_card_ge hle
     have hlt : C < C ⊔ zpowers u :=
-      lt_of_le_of_ne le_sup_left fun he => huC (he ▸ mem_sup_right (mem_zpowers u))
+      lt_of_le_of_ne le_sup_left fun he => huC (he ▸ Subgroup.mem_sup_right (mem_zpowers u))
     have hdvd : Nat.card C ∣ Nat.card ↥(C ⊔ zpowers u) := Subgroup.card_dvd_of_le le_sup_left
     have hne : Nat.card C ≠ Nat.card ↥(C ⊔ zpowers u) := fun he =>
       (ne_of_lt hlt) (eq_of_le_of_card_ge le_sup_left he.ge)
@@ -331,7 +298,7 @@ theorem eq_of_involutions (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
   set F' := conjugate F m with hF'
   have hF'c : ∀ x ∈ F', ∀ y ∈ F', x * y = y * x := by
     intro x hx y hy
-    rw [mem_conjugate_iff] at hx hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx hy
     have := hFc _ hx _ hy
     calc x * y = m⁻¹ * ((m * x * m⁻¹) * (m * y * m⁻¹)) * m := by group
       _ = m⁻¹ * ((m * y * m⁻¹) * (m * x * m⁻¹)) * m := by rw [this]
@@ -341,7 +308,7 @@ theorem eq_of_involutions (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     exact card_map_of_injective (MulAut.conj m⁻¹).injective
   have := h.isCyclic_of_le_P hB7 hST hT hm hF'c (hcard ▸ hF8)
   have hmem : ∀ {w : H}, w ∈ F → m⁻¹ * w * m ∈ F' := fun {w} hw => by
-    rw [hF', mem_conjugate_iff]
+    rw [hF', SolAltLit.mem_conjugate_iff_conj]
     convert hw using 1
     group
   have hsq : ∀ {w : H}, orderOf w = 2 → (m⁻¹ * w * m) ^ 2 = 1 := fun {w} hw => by

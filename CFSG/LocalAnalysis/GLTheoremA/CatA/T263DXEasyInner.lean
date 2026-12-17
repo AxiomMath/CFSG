@@ -21,8 +21,8 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.GLTheoremA.T263
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
-open CFSG.ComponentClassification.OuterAutomorphisms
-  (Outer congr_mem_inner_iff inner innAutDerived mem_innAutDerived_congr)
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner innAutDerived
+  mem_innAutDerived_congr)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (t6outtrid4_commutator_le_range)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (exists_catEquiv_trialityD4
   twistedE6Inndiag_eq_inn_of_mod_three)
@@ -103,7 +103,7 @@ private theorem inducesInnerMod_of_model {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
         (mem_innAutDerived_congr eP).2 hα
       have h2 : (MulAut.congr eP (chevAut p S ⟨x, hx⟩)) ^ p = 1 := by
         rw [← map_pow, hαp, map_one]
-      exact (congr_mem_inner_iff eP _).1 (hM _ h1 h2)
+      exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eP _).1 (hM _ h1 h2)
   exact (chevAut_mem_inner_iff hp hL hx).1 hinner
 
 private theorem inducesInnerMod_of_outPNice {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type}
@@ -183,7 +183,7 @@ theorem inducesInnerMod_e6Inner {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : T
         have ha' : MulAut.congr eA a ∈ innAutDerived (adjointGroup Tag.E6 K) :=
           (mem_innAutDerived_congr eA).2 ha
         have ha3' : (MulAut.congr eA a) ^ 3 = 1 := by rw [← map_pow, ha3, map_one]
-        exact (congr_mem_inner_iff eA a).1
+        exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eA a).1
           (inner_of_pow_three_adjointE6 q.prime_p hK' h3K ha' ha3')
       · have hm : ChevalleyExceptionalModel (↥S ⧸ Subgroup.center ↥S) .E6 q.p q.exponent :=
           ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,

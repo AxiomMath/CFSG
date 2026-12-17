@@ -37,7 +37,7 @@ theorem properFixed_data_of_pump {G : Type} [Group G]
   have haN : a ∈ normalizer (M : Set G) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   set c : MulAut M := M.normalizerMonoidHom ⟨a, haN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : G) = a * x * a⁻¹ := fun x => rfl
   have hc2 : ∀ x, c (c x) = x := by
@@ -48,7 +48,7 @@ theorem properFixed_data_of_pump {G : Type} [Group G]
       _ = x := by rw [haa]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({a} : Set G)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -93,7 +93,7 @@ theorem properFixed_data_of_pump {G : Type} [Group G]
     exact fun h2 => hfk (h2.trans (Subgroup.card_dvd_of_injective g hg))
   obtain ⟨eTP⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective F hF hFk
   have htypeP : IsL34Type (P ⧸ Open.fusionZStar P) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTP htype
+    Blueprint.LieModel.of_mulEquiv eTP htype
   have hcomap := GSThmB.OddQuot.comap_fusionZStar_of_surjective F hF hFk
   obtain ⟨w₁, hw₁, rfl⟩ := hz₁
   obtain ⟨w₂, hw₂, rfl⟩ := hz₂
@@ -131,7 +131,7 @@ theorem held_of_proper_fixed_l34 (hD : L34ProperFixedCenterTrivial)
   obtain ⟨hMq, hcat, σ, hσ, P, hPF, hP, hPne, htypeP, hrank⟩ :=
     properFixed_data_of_pump hK ha hbtop hMb hMp hMa hTM hTp hlt htype hz₁ hz₂ hs₁ hs₂ hn₁ hn₂
       hne hc
-  have hZ := hD _ hMq (isPGroup_center_quotient M) hcat σ hσ P hPF hP hPne htypeP hrank
+  have hZ := hD _ hMq (FooteLit.isPGroup_center_quotient_pPrimeCore M) hcat σ hσ P hPF hP hPne htypeP hrank
   let e : (M ⧸ pPrimeCore 2 M) ≃* (M ⧸ pPrimeCore 2 M) ⧸ center (M ⧸ pPrimeCore 2 M) :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   have hsimp : IsSimpleGroup (M ⧸ pPrimeCore 2 M) := (MulEquiv.isSimpleGroup_congr e).mpr hMq.2.1

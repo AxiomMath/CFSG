@@ -72,7 +72,7 @@ theorem y7b_card_M6 (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(M6 c.e) = 2 ^ 1
     · exact Subgroup.le_normalizer (s3_z_mem_A c.s)
     · exact Subgroup.centralizer_le_normalizer _ hd_cent
   have hcardAV1 : Nat.card ↥(AV1 c.e) = 64 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (H := V1 c.e) (K := c.s.fr.A) hVnorm
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := V1 c.e) (N := c.s.fr.A) hVnorm
     rw [hV1A, hcardZ, y7b_card_V1 c hb, y56_card_A hH] at h
     have hsup : AV1 c.e = V1 c.e ⊔ c.s.fr.A := by rw [AV1, sup_comm]
     rw [hsup]
@@ -116,7 +116,7 @@ theorem y7b_card_M7 (c : Ctx7 G L) (hb : B6Std c) : Nat.card ↥(M7 c.s) = 2 ^ 1
     have h3 := (M3 c.s).mul_mem h1 ((M3 c.s).inv_mem hm)
     simpa only [commutatorElement_def] using h3
   have hcardBM3 : Nat.card ↥(c.s.fr.B ⊔ M3 c.s) = 256 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.fr.B) (K := M3 c.s) hBnorm
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.fr.B) (N := M3 c.s) hBnorm
     rw [hBM3, y7b_card_F hH, y54_card_B hH, y7b_card_M3 c hb5] at h
     omega
   have hcardM7 : Nat.card ↥(M7 c.s) = 4 * Nat.card ↥(c.s.fr.B ⊔ M3 c.s) := by

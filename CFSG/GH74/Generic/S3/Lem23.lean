@@ -64,16 +64,6 @@ theorem IsSL2Comp.mul (h : IsSL2Comp F w₁ e J) : IsSL2Comp F (w₁ * e) e J :=
   rw [centralizer_pair_mul]
   exact h
 
-theorem isComponent_subgroupOf_of_le {L K H : Subgroup G} (hLK : L ≤ K) (hKH : K ≤ H)
-    (h : IsComponent (L.subgroupOf H)) : IsComponent (L.subgroupOf K) := by
-  refine ⟨?_, ?_⟩
-  · exact LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLK).symm
-      (LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hLK.trans hKH)) h.1)
-  · have := h.2.comap (Subgroup.inclusion hKH)
-    convert this using 1
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-
 theorem IsSL2Comp.of_isCompC {I : Subgroup G} {w₁ e : G} (hI : IsCompC I e)
     (hw : I ≤ centralizer ({w₁} : Set G)) (he : e ∈ I) (hF : Nonempty (SL(2, F) ≃* I)) :
     IsSL2Comp F w₁ e I := by
@@ -86,7 +76,7 @@ theorem IsSL2Comp.of_isCompC {I : Subgroup G} {w₁ e : G} (hI : IsCompC I e)
     · exact (mem_centralizer_singleton_iff.1 (hI.1 hi)).symm
   have hCe : centralizer ({w₁, e} : Set G) ≤ centralizer ({e} : Set G) :=
     Subgroup.centralizer_le (by simp)
-  exact ⟨hIC, isComponent_subgroupOf_of_le hIC hCe hI.2, he, hF⟩
+  exact ⟨hIC, OddStandard.SmallF3.Omega.isComponent_subgroupOf_of_le hIC hCe hI.2, he, hF⟩
 
 
 theorem ncard_image_mul_two_of_fibres {α β : Type*} (T : Set α) (hT : T.Finite) (f : α → β)

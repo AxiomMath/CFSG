@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofU42
 import CFSG.RankThree.PartTwo.Sec21.Item223KFactsProofCore
 import CFSG.RankThree.PartTwo.Sec21.Item21Early2ProofModels
+import CFSG.Init.Core
 
 public section
 
@@ -47,16 +48,8 @@ theorem exists_ne_one_mem_centralizer_of_card_nine {G : Type*} [Group G] [Finite
   calc t * b = b * t * b⁻¹ * b := by rw [h1]
     _ = b * t := by group
 
-theorem fin_four_compl_two : ∀ a b : Fin 4, a ≠ b →
-    ∃ c d : Fin 4, c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b ∧ c ≠ d := by
-  decide
-
 theorem fin_four_compl_three : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c →
     ∃ d : Fin 4, d ≠ a ∧ d ≠ b ∧ d ≠ c := by
-  decide
-
-theorem fin_four_cover : ∀ a b c d : Fin 4, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
-    ∀ x : Fin 4, x = a ∨ x = b ∨ x = c ∨ x = d := by
   decide
 
 theorem sum_fin_four_of_ne {M : Type*} [AddCommMonoid M] {a b c d : Fin 4} (hab : a ≠ b)
@@ -228,7 +221,7 @@ open scoped Matrix
 theorem ks211U42FourGroup_holds : KS211U42FourGroup := by
   intro D T hDe hD9 hTe hT4 hDT
   set K := GaloisField 2 (2 * 1) with hKdef
-  have hU : UnitaryFieldData 2 1 K := Item223KFactsProof.unitaryFieldData_galoisField le_rfl
+  have hU : UnitaryFieldData 2 1 K := GH74.Uniqueness.Bender.unitaryFieldData_gf le_rfl
   have hfin : Finite K := hU.finite
   have : Fintype K := Fintype.ofFinite K
   have hcardK : Fintype.card K = 4 := by

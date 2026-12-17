@@ -11,16 +11,6 @@ namespace CFSG.RankThree.PartOne.N143X
 
 open Matrix CFSG CFSG.Assembly.LowTwoRank
 
-theorem isElementaryAbelian_of_equiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : IsElementaryAbelian p G) : IsElementaryAbelian p H :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e h
-
-theorem not_dvd_card_scalarKernel' {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (M : Subgroup (GL ι K)) [Finite M] {d p : ℕ} (hp : p.Prime) (hpd : ¬ p ∣ d)
-    (hd : ∀ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c ∈ M → c ^ d = 1) :
-    ¬ p ∣ Nat.card ((StatedScalars ι K).subgroupOf M) :=
-  CFSG.Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
-
 theorem exists_cover_of_matrix_model {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] (M : Subgroup (GL ι K)) {T : Type} [Group T] (e : T ≃* StatedProj M) {p : ℕ}
     (hp : p.Prime) {d : ℕ}
@@ -52,14 +42,14 @@ theorem exists_cover_of_matrix_model {ι : Type} [Fintype ι] [DecidableEq ι] {
     exact Subgroup.mem_center_iff.1 hcen (y : GL ι K)
   have hpk : ¬ p ∣ Nat.card π.ker := by
     rw [hπker]
-    exact not_dvd_card_scalarKernel' M hp hpd hd
+    exact Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
   have hEp : IsPGroup p E := by
     have := hE
     exact IsElementaryAbelian.isPGroup p E
   obtain ⟨F₀, hF₀p, hF₀map, hF₀inj, hdvd⟩ := exists_lift_card_normalizerRange_dvd π hπ hker hpk hEp
   let eF : F₀ ≃* E := (MonoidHom.ofInjective hF₀inj).trans (MulEquiv.subgroupCongr (by
     rw [MonoidHom.range_comp, Subgroup.range_subtype, hF₀map]))
-  have hF₀el : IsElementaryAbelian p F₀ := isElementaryAbelian_of_equiv eF.symm hE
+  have hF₀el : IsElementaryAbelian p F₀ := IsElementaryAbelian.of_mulEquiv eF.symm hE
   have : IsElementaryAbelian p F₀ := hF₀el
   refine ⟨F₀.map M.subtype, IsElementaryAbelian.map_subtype, ?_, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩

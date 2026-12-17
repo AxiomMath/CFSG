@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,11 +30,6 @@ theorem false_of_center_eq_top_of_perfect {Y : Type*} [Group Y] [Nontrivial Y] [
   have : a ∈ commutator Y := by rw [h2]; exact Subgroup.mem_top a
   rw [h1, Subgroup.mem_bot] at this
   exact ha this
-
-theorem card_multiplicative_fin_zmod (p n : ℕ) [Fact p.Prime] :
-    Nat.card (Multiplicative (Fin n → ZMod p)) = p ^ n := by
-  rw [Nat.card_eq_fintype_card]
-  simp [Fintype.card_multiplicative, ZMod.card]
 
 theorem card_le_three_of_central_elemAbelian (h36 : A36ForSQTKCat) {Q : Type} [Group Q]
     (hQ : SQTKHypCat Q) {K : Subgroup Q} (hK : K ∈ cComp (⊤ : Subgroup Q)) {E : Subgroup Q}

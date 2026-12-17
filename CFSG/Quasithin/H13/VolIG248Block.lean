@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.VolIG248Module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,35 +12,6 @@ namespace CFSG.Quasithin.H13.VolI
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin
   CFSG.Quasithin.A5Model Subgroup
 open scoped commutatorElement
-
-theorem isQuasisimple_of_mulEquiv_alt5 {Q : Type*} [Group Q]
-    (e : Q ≃* alternatingGroup (Fin 5)) : CFSG.IsQuasisimple Q := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hsimp : IsSimpleGroup Q := e.isSimpleGroup
-  obtain ⟨a, b, hab⟩ : ∃ a b : Q, a * b ≠ b * a := by
-    obtain ⟨a', b', h⟩ : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by decide
-    refine ⟨e.symm a', e.symm b', fun h' => h ?_⟩
-    have := congrArg e h'
-    simpa using this
-  have hcenter : center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-    · exact h
-    · exfalso
-      apply hab
-      have hc : a ∈ center Q := h ▸ mem_top a
-      exact (mem_center_iff.mp hc b).symm
-  let e' : Q ⧸ center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  refine ⟨⟨?_⟩, e'.isSimpleGroup, e'.symm a, e'.symm b, fun h => hab ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      apply hab
-      have hc : ⁅a, b⁆ ∈ commutator Q := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hc
-    · exact h
-  · have := congrArg e' h
-    simpa using this
 
 variable {G : Type} [Group G]
 
@@ -81,7 +53,7 @@ theorem blockZ_eq : blockZ L = ⊥ := by
   rw [hZ]
   have hZL : L ≤ normalizer ((conjClosure V₁ L ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
     fun l hl => inf_normalizer_le_normalizer_inf ⟨X.St.D.hnorm hl,
-      normalizer_le_normalizer_centralizer'' L (le_normalizer hl)⟩
+      normalizer_le_centralizer_normalizer L (le_normalizer hl)⟩
   rcases X.St.irreducible_L inf_le_left hZL with h | h
   · exact h
   · exfalso
@@ -92,7 +64,7 @@ theorem blockZ_eq : blockZ L = ⊥ := by
     group
 
 theorem mem_pCore_iff (x : ↥L) : x ∈ CFSG.pCore 2 ↥L ↔ X.St.D.θ x = 1 := by
-  rw [AppC.mem_pCore_iff_mem_blockQ, X.theta_eq_one_iff]
+  rw [ModA5.mem_pCore_iff_mem_blockQ', X.theta_eq_one_iff]
   rfl
 
 theorem ker_theta : X.St.D.θ.ker = CFSG.pCore 2 ↥L := by
@@ -130,7 +102,7 @@ theorem isShort2 : IsShort2 L := by
     exact ⟨fun x hx => ⟨hx, mem_centralizer_iff.2 fun y hy => X.VL_comm hy hx⟩,
       fun x hx => X.VL_sq hx⟩
   · left
-    exact isQuasisimple_of_mulEquiv_alt5
+    exact C126.A5.isQuasisimple_of_alt_five
       ((QuotientGroup.quotientMulEquivOfEq X.ker_theta.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective _ X.St.D.surj))
   · rw [X.blockZ_eq, X.blockU_eq]
@@ -148,7 +120,7 @@ theorem isAltType : IsAltType L 5 := by
       rw [← X.St.D.equiv]
       congr 1
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       exact huv
     show ((Multiplicative.toAdd (X.St.D.ψ (e v)) : ↥Ev) : Fin 5 → ZMod 2) i = _
     rw [h1, toAdd_pact, pw_coe]

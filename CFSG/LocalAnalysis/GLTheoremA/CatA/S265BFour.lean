@@ -49,7 +49,7 @@ theorem quFour_pumpup {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω} {
     rw [Subgroup.normalizer_eq_top_iff.2 h.cfg.normal]
     exact Subgroup.mem_top b
   have hb3 : b ^ 3 = 1 := h.cfg.elem.2 b h.cfg.hb
-  have hbp := CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hb3
+  have hbp := ggIsPGroup_zpowers hb3
   have hJ := (FR.i91CompAt_holds (G := Ω) hp (by norm_num) ⊤ S b h.cfg.comp h.cfg.chev hb3
     h.cfg.prop h.cfg.ipart).1
   obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp hbN hbp hJ

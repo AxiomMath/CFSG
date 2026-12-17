@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.S146zRSyl
 public import CFSG.Quasithin.EmptyFaithful.S146zRSLA
 public import CFSG.Quasithin.EmptyFaithful.S146zRSLB
 public import CFSG.Quasithin.EmptyFaithful.S14612DB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -43,35 +47,12 @@ theorem q_hat_normalizes_U [Finite X] (hF : CaseIFacts N₁ N₂ ŝ) {That Hhat 
   have hN : t ∈ Subgroup.normalizer ((N₁ ⊔ N₂ : Subgroup X) : Set X) :=
     (Subgroup.normalizer_eq_top_iff.mpr hF.normal) ▸ Subgroup.mem_top t
   have ht' : t ∈ Subgroup.normalizer ((That ⊓ (N₁ ⊔ N₂) : Subgroup X) : Set X) :=
-    q_mem_normalizer_inf (Subgroup.le_normalizer ht) hN
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) hN
   exact (Subgroup.normalizer _).mul_mem hk' ht'
 
 end TwoClosed
 
 section SimpleSL2
-
-theorem q_center_sl2_char_two {F : Type*} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have hchar : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h1 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * hchar
-  have h2 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h1)
-  subst h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrz]
-  simp
-
-theorem q_isSimpleGroup_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] (hq : 4 ≤ Nat.card F) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have h : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hq
-  let e : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
-    (QuotientGroup.quotientMulEquivOfEq q_center_sl2_char_two).trans QuotientGroup.quotientBot
-  exact e.symm.isSimpleGroup
 
 theorem q_nonabelian_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] (hq : 4 ≤ Nat.card F) :
     ∃ a b : Matrix.SpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
@@ -227,7 +208,7 @@ variable {G : Type} [Group G] [Finite G] {T M H PQ : Subgroup G} {p : ℕ}
 theorem q_odd_of_dvd_pred {F : Type} [Field F] [Finite F] [CharP F 2] {r : ℕ} (hr : r.Prime)
     (hd : r ∣ Nat.card F - 1) : r ≠ 2 := by
   rintro rfl
-  obtain ⟨n, hn, hcard⟩ := SL2Sylow.exists_card_eq_two_pow (F := F)
+  obtain ⟨n, hn, hcard⟩ := He11.exists_card_eq_two_pow (F := F)
   rw [hcard] at hd
   have h1 : 2 ∣ 2 ^ n := dvd_pow_self 2 hn.ne'
   have h2 := Nat.dvd_sub h1 hd
@@ -257,7 +238,7 @@ theorem q_prime_dvd_pred (S : Setting146 G T M) (hred : IsRedCE T M H PQ p) (hma
     fun A hAN hUA hAs => sl2_le_normalizer_of_solvable_ambient hq e₂ inf_le_right hAN
       hSyl₂.2.1 hSyl₂.2.2 hUA hAs
   have hHnorm := q_hat_normalizes_U hF hSyl (q_hatT_le_hatH hred)
-    (q_image_mono (oTwoUpper_le H)) hKle (q_hatH_solvable S hred)
+    (imageOTwoQuot_mono (oTwoUpper_le H)) hKle (q_hatH_solvable S hred)
     (fun x hx => q_hat_decomp S hred hx) hP₁ hP₂
   have hEq := q_inf_sup_eq hF hSyl
   have hB₁ := sl2_normalizer_inf_solvable_dvd e inf_le_right hSyl₁.2.1 hSyl₁.2.2
@@ -277,7 +258,7 @@ theorem q_prime_dvd_pred (S : Setting146 G T M) (hred : IsRedCE T M H PQ p) (hma
       exact hHnorm x hx
     have h2 : x ∈ Subgroup.normalizer ((N₁ ⊔ N₂ : Subgroup (OTwoQuot (mcOf T))) : Set _) :=
       (Subgroup.normalizer_eq_top_iff.mpr hF.normal) ▸ Subgroup.mem_top x
-    exact q_mem_normalizer_inf (Subgroup.le_normalizer h1) h2
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer h1) h2
   have hsup : Group.IsSolvable ↥(imageOTwoQuot (mcOf T) H ⊔
       (Subgroup.normalizer (Uh : Set (OTwoQuot (mcOf T))) ⊓ (N₁ ⊔ N₂))) :=
     isSolvable_sup_of_normalizes hHB (q_hatH_solvable S hred) hBs
@@ -318,8 +299,8 @@ theorem q_hatK_le {K₁ : Subgroup G} {s : G} (hK₁ : K₁ ∈ cComp (mcOf T)) 
   have hK₂G : conjSub s K₁ ≤ mcOf T := le_of_mem_cComp (conjSub_mem_cComp_of_mem hK₁ hsG)
   calc imageOTwoQuot (mcOf T) (oTwoUpper H)
       ≤ imageOTwoQuot (mcOf T) (K₁ ⊔ conjSub s K₁) :=
-        q_image_mono (hKz ▸ le_conjClosure _ _)
-    _ = _ := q_image_sup hK₁G hK₂G
+        imageOTwoQuot_mono (hKz ▸ le_conjClosure _ _)
+    _ = _ := imageOTwoQuot_sup hK₁G hK₂G
 
 theorem q_hat_normalizes_U_sl2 (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     {N₁ N₂ : Subgroup (OTwoQuot (mcOf T))} {ŝ : OTwoQuot (mcOf T)} (hF : CaseIFacts N₁ N₂ ŝ)
@@ -332,7 +313,7 @@ theorem q_hat_normalizes_U_sl2 (S : Setting146 G T M) (hred : IsRedCE T M H PQ p
   have hSyl₁ := q_isSylowTwoOf_inf_fst hF hSyl
   have hSyl₂ := q_isSylowTwoOf_inf_snd hF hSyl
   let e₂ : ↥N₂ ≃* Matrix.SpecialLinearGroup (Fin 2) F := (q_equiv_snd hF).trans e
-  exact q_hat_normalizes_U hF hSyl (q_hatT_le_hatH hred) (q_image_mono (oTwoUpper_le H)) hKle
+  exact q_hat_normalizes_U hF hSyl (q_hatT_le_hatH hred) (imageOTwoQuot_mono (oTwoUpper_le H)) hKle
     (q_hatH_solvable S hred) (fun x hx => q_hat_decomp S hred hx)
     (fun A hAN hUA hAs => sl2_le_normalizer_of_solvable_ambient hq e inf_le_right hAN
       hSyl₁.2.1 hSyl₁.2.2 hUA hAs)
@@ -372,7 +353,7 @@ theorem q_relIndex_eq_eight (h12 : Stage14612PartP) (S : Setting146 G T M)
   have h3 := Subgroup.relIndex_mul_card H₀ H
   rw [inf_eq_left.mpr hdec.le, h2, h1, hb] at h3
   have hHcard : Nat.card H = 9 * 2 ^ (b + 3) := by rw [← h3]; ring
-  have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_le151 S.hyp.sylow hTH
+  have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.sylow hTH
   have hT := q_card_of_isSylowTwoOf hSyl
   rw [hHcard, q_factorization_two_mul 9 (b + 3) (by norm_num)] at hT
   have h4 := Subgroup.relIndex_mul_card (pCoreOf 2 H) T
@@ -405,12 +386,12 @@ theorem q_sl2_setup (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (iS : Input14614No
   obtain ⟨eK⟩ := q_oTwoQuot_equiv_image (subnormal_of_mem_cComp hK₁)
   let e1 : Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥(imageOTwoQuot (mcOf T) K₁) := e.symm.trans eK
   have hs : IsSimpleGroup ↥(imageOTwoQuot (mcOf T) K₁) :=
-    haveI := q_isSimpleGroup_sl2 hq
+    haveI := isSimpleGroup_SL_two_of_charTwo hq
     e1.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(imageOTwoQuot (mcOf T) K₁), a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := q_nonabelian_sl2 hq
     exact ⟨e1 a, e1 b, fun h => hab (e1.injective (by simpa using h))⟩
-  obtain ⟨n, hn, hcardF⟩ := SL2Sylow.exists_card_eq_two_pow (F := F)
+  obtain ⟨n, hn, hcardF⟩ := He11.exists_card_eq_two_pow (F := F)
   have hcard : Nat.card ↥(imageOTwoQuot (mcOf T) K₁) =
       Nat.card F * (Nat.card F ^ 2 - 1) := by
     rw [← Nat.card_congr e1.toEquiv]

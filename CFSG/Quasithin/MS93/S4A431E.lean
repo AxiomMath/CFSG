@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A431D
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -150,7 +151,7 @@ theorem concl431_vi (hC : CentHyp (puAmalgam h.le)) (hb : 2 < critDist (puAmalga
       exact fun hh => hh hγ
     have hHQ : Hloc h.le L (geo (puAmalgam h.le) α' α 2) ≤ Qv _ (geo (puAmalgam h.le) α' α 1) := by
       rw [Hloc]
-      refine (commutator_le_of_le ((Subgroup.le_normalizer_iff_commutator_le_left.mp
+      refine (commutator_le_M ((Subgroup.le_normalizer_iff_commutator_le_left.mp
         ((ltil_le_stab h _).trans (stab_le_normalizer_vv h _))).trans (vv_le_qv h hb hγ))
           le_rfl).trans ?_
       exact qv_le_qv _ h20 hγ h1γ.symm
@@ -246,7 +247,7 @@ theorem concl431_vii_at (hC : CentHyp (puAmalgam h.le)) (hb : 2 < critDist (puAm
       Fintype.card F ^ 2 := by
     obtain ⟨n, hn⟩ := hφ.1
     have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-    have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
     rw [usup_eq_commutator_uloc h hfull hρ'M hμρ.symm, card_commutator_eq hψ hβs,
       ← Nat.card_eq_fintype_card]
     have hT : IsPGroup 2 ↥((Qv (puAmalgam h.le) (geo (puAmalgam h.le) γ (g • ρ) 1)).subgroupOf
@@ -257,7 +258,7 @@ theorem concl431_vii_at (hC : CentHyp (puAmalgam h.le)) (hb : 2 < critDist (puAm
     have hUQ : Usup (puAmalgam h.le) (g • ρ) (geo (puAmalgam h.le) γ (g • ρ) 1) ≤
         Qv _ (geo (puAmalgam h.le) γ (g • ρ) 1) := by
       rw [Usup, zv_of_isMVtx _ hρ'M]
-      exact commutator_le_of_le ((zm_le_qv_self _ hρ'M hb0).trans
+      exact commutator_le_M ((zm_le_qv_self _ hρ'M hb0).trans
         (qv_le_qv _ h20 hρ'M hμρ.symm)) le_rfl
     have := finite_qv _ h20 hμH
     exact Finite.of_injective _ (Subgroup.inclusion_injective hUQ)

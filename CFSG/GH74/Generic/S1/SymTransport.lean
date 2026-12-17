@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.Props
 public import CFSG.GH74.Generic.JMaxCongr
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,33 +12,10 @@ open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.Blueprint Subgroup CFSG.GH74.Generic
 
 variable {G : Type} [Group G]
 
-theorem map_centralizer_conj (x g : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * x * g⁻¹} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w ∈ centralizer ({x} : Set G) := hw
-    rw [mem_centralizer_singleton_iff] at hw'
-    rw [mem_centralizer_singleton_iff]
-    change g * w * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * w * g⁻¹)
-    calc g * w * g⁻¹ * (g * x * g⁻¹) = g * (w * x) * g⁻¹ := by group
-      _ = g * (x * w) * g⁻¹ := by rw [hw']
-      _ = g * x * g⁻¹ * (g * w * g⁻¹) := by group
-  · intro hz
-    rw [mem_centralizer_singleton_iff] at hz
-    refine ⟨g⁻¹ * z * g, ?_, by change g * (g⁻¹ * z * g) * g⁻¹ = z; group⟩
-    show g⁻¹ * z * g ∈ centralizer ({x} : Set G)
-    rw [mem_centralizer_singleton_iff]
-    have h1 : z * (g * x * g⁻¹) = g * x * g⁻¹ * z := hz
-    calc g⁻¹ * z * g * x = g⁻¹ * (z * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹ * z) * g := by rw [h1]
-      _ = x * (g⁻¹ * z * g) := by group
-
 @[expose] noncomputable def cenConj (x g : G) :
     ↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({g * x * g⁻¹} : Set G)) :=
   (MulEquiv.subgroupMap (MulAut.conj g) (centralizer ({x} : Set G))).trans
-    (MulEquiv.subgroupCongr (map_centralizer_conj x g))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_conj x g))
 
 theorem cenConj_val (x g : G) (u : ↥(centralizer ({x} : Set G))) :
     ((cenConj x g u : ↥(centralizer ({g * x * g⁻¹} : Set G))) : G) = g * (u : G) * g⁻¹ := rfl
@@ -86,42 +64,12 @@ theorem S1Setup.conj {x : G} {K : Subgroup (CentralizerBar x)} (h : S1Setup G x 
     rw [← barConj_xbar x g]
     exact Subgroup.mem_map_of_mem _ h.shape.2
 
-theorem centralizer_map_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) (S : Subgroup A) :
-    centralizer ((S.map f.toMonoidHom : Subgroup B) : Set B) =
-      (centralizer (S : Set A)).map f.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨f.symm y, ?_, f.apply_symm_apply y⟩
-    show f.symm y ∈ centralizer (S : Set A)
-    rw [mem_centralizer_iff]
-    intro s hs
-    have h1 := mem_centralizer_iff.1 hy (f s) (Subgroup.mem_map_of_mem _ hs)
-    apply f.injective
-    rw [map_mul, map_mul, f.apply_symm_apply]
-    exact h1
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w ∈ centralizer (S : Set A) := hw
-    show f w ∈ centralizer ((S.map f.toMonoidHom : Subgroup B) : Set B)
-    rw [mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    have h1 := mem_centralizer_iff.1 hw' s hs
-    change f s * f w = f w * f s
-    rw [← map_mul, ← map_mul, h1]
-
-theorem layer_map_mulEquiv' {A B : Type} [Group A] [Group B] (f : A ≃* B) :
-    (layer A).map f.toMonoidHom = layer B := by
-  have hbij := (CFSG.LocalCores.component_isomorphism f).2
-  change MulEquiv.mapSubgroup f (sSup {K : Subgroup A | IsComponent K}) = layer B
-  rw [OrderIso.map_sSup, ← sSup_image]
-  exact congrArg sSup hbij.image_eq
-
 theorem S1Front.conj {x : G} {K : Subgroup (CentralizerBar x)} (h : S1Front G x K) (g : G) :
     S1Front G (g * x * g⁻¹) (K.map (barConj x g).toMonoidHom) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← h.layer_eq]
-    exact (layer_map_mulEquiv' (barConj x g)).symm
-  · rw [centralizer_map_mulEquiv, h.cent_eq, MonoidHom.map_zpowers]
+    exact (OddStandard.SmallF3.Omega.ff_layer_map (barConj x g)).symm
+  · rw [centralizer_map_mulEquiv_toMonoidHom, h.cent_eq, MonoidHom.map_zpowers]
     rfl
   · intro u hu hu2 hub hune hconj
     have hu0 : g⁻¹ * u * g ∈ centralizer ({x} : Set G) := by

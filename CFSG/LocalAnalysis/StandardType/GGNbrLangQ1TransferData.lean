@@ -10,20 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 
-private theorem l02qj12_not_isCyclic {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {D : Subgroup G} (hDel : CFSG.Open.IsElemAbelian p D) (hDcard : Nat.card D = p ^ 2) :
-    ¬ IsCyclic ↥D := by
-  rintro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := D) (h := hcyc)
-  have hgp : g ^ p = 1 := by
-    apply Subtype.ext
-    simpa using hDel.2 (g : G) g.2
-  have hdvd : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one hgp
-  have hcard : orderOf g = p ^ 2 := by rw [hg, hDcard]
-  have hpp : p ^ 2 ∣ p := hcard ▸ hdvd
-  have hle : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hpp
-  nlinarith [hp.two_le]
-
 theorem l02qj12_closure_pair_eq_of_card {G : Type} [Group G] [Finite G] {p : ℕ}
     (hp : p.Prime) {x d : G} {D : Subgroup G} (hxD : x ∈ D) (hx1 : x ≠ 1)
     (hDel : CFSG.Open.IsElemAbelian p D) (hDcard : Nat.card D = p ^ 2) (hdD : d ∈ D)

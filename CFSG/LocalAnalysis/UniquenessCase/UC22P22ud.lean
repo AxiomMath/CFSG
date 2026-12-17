@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22u
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ua
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem uc22p22u_c117W (D : Data G) (h869 : F08.R869 D) : R117W D := by
   generalize hX : F11.CTilde D.M ⊥ V = X at hVc ⊢
   have hXM : X ≤ D.M := by rw [hVc]; exact inf_le_left
   have hXC : X ≤ centralizer (V : Set G) := by rw [hVc]; exact inf_le_right
-  have hn : D.M ≤ normalizer (X : Set G) := by rw [hVc]; exact uc22p22u_normalizes_cent hMV
+  have hn : D.M ≤ normalizer (X : Set G) := by rw [hVc]; exact normalizer_inf_centralizer hMV
   have hsub : IsSubnormal X D.M :=
     IsSubnormal.step hXM ((Subgroup.normal_subgroupOf_iff_le_normalizer hXM).2 hn) (IsSubnormal.refl D.M)
   have A1 : ∀ L : Subgroup G, L ≤ X →
@@ -36,7 +37,7 @@ theorem uc22p22u_c117W (D : Data G) (h869 : F08.R869 D) : R117W D := by
     intro L hLX hL
     by_contra hnt
     have hLM : L ≤ D.M := hLX.trans hXM
-    have hN := h869 L hL L le_rfl (sup_eq_left.2 (uc22p21c_pCoreOf_le L)) hnt
+    have hN := h869 L hL L le_rfl (sup_eq_left.2 (uc22p20b_pCoreOf_le L)) hnt
     have hU := uc22p22u_uniqueMax_of_calN D hLM hN
     exact hTI (uc22p22u_isTI_of_uniqueMax D hVel hMV (hLX.trans hXC) hU)
   intro K hK

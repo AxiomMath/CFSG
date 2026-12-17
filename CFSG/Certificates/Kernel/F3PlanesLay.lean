@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.F3PlanesSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -102,13 +103,6 @@ theorem testBit_mul_fp3Geo {P a : Nat} (ha : a < 2 ^ P) (n j : Nat) :
 @[expose] def fp3LayB (w e N h : Nat) (B : Nat → Nat → Bool) (j : Nat) : Bool :=
   decide (j % (h * w) < h * e) && decide (j / (h * w) * h + j % (h * w) / e < N) &&
     B (j / (h * w) * h + j % (h * w) / e) (j % (h * w) % e)
-
-theorem fp3DM {j D q r : Nat} (h : j = q * D + r) (hr : r < D) : j / D = q ∧ j % D = r := by
-  subst h
-  have hD : 0 < D := by omega
-  constructor
-  · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hD, Nat.div_eq_of_lt hr, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr]
 
 theorem testBit_fp3Msk {w e h : Nat} (hew : e ≤ w) (n i : Nat) :
     (((2 ^ (h * e) - 1) <<< (h * e)) * fp3Geo ((h + h) * w) n).testBit i =

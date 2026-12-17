@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,18 +47,10 @@ section Finite
 
 variable [Finite G]
 
-theorem exists_conjSub_eq_of_sylow (S₁ S₂ : Sylow 2 G) :
-    ∃ g : G, conjSub g (S₁ : Subgroup G) = (S₂ : Subgroup G) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₁ S₂
-  refine ⟨g, ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul]
-  ext x
-  simp [conjSub, Subgroup.pointwise_smul_def]
-
 theorem mem_etaSet_of_le (hΩ : ConjInvariant Ω) {S₁ S₂ : Sylow 2 G} {η : Set (Subgroup G)}
     (h : η ∈ etaSet Ω (S₁ : Subgroup G)) (hsub : ∀ V ∈ η, V ≤ (S₂ : Subgroup G)) :
     η ∈ etaSet Ω (S₂ : Subgroup G) := by
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₁ S₂
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S₂
   refine ⟨fun V hV => ⟨(h.1 hV).1, hsub V hV⟩, h.2.1, fun η' hη' hd => ?_⟩
   exact ncard_le_of_mem_etaSet_conj hΩ hg h hη' hd
 
@@ -129,7 +122,7 @@ theorem HypOmegaMod.eq_or_sup_mem_RSet (hΩ : HypOmegaMod p f Ω) {K U V : Subgr
   have hTK : U ⊔ V ≤ J := sup_le hUK hVK
   obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT hTK
   have hR₁card : Nat.card R₁ = 2 * Nat.card U := by rw [← hRU, hR₁.natCard_eq hRJ]
-  rcases eq_or_eq_of_natCard_eq_two_mul le_sup_left hTR₁ hR₁card with h | h
+  rcases eq_or_eq_of_between le_sup_left hTR₁ hR₁card with h | h
   · left
     have hVU : V ≤ U := h ▸ le_sup_right
     have hcard := hΩ.natCard_eq_of_mem_USet hp hK hU hV hUK hVK
@@ -141,3 +134,45 @@ theorem HypOmegaMod.eq_or_sup_mem_RSet (hΩ : HypOmegaMod p f Ω) {K U V : Subgr
 end Finite
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem etaSet_conj (hΩ : ConjInvariant Ω) {S : Subgroup G} {η : Set (Subgroup G)}
+    (h : η ∈ etaSet Ω S) (g : G) : conjSub g '' η ∈ etaSet Ω (conjSub g S) := by
+  refine ⟨?_, inDistinctMembers_image_conj hΩ h.2.1 g, fun η' hη' hd => ?_⟩
+  · rintro _ ⟨U, hU, rfl⟩
+    exact ⟨USet.conj hΩ (h.1 hU).1 g, conjSub_mono (h.1 hU).2⟩
+  · rw [Set.ncard_image_of_injective _ (conjSub_injective g)]
+    exact ncard_le_of_mem_etaSet_conj hΩ rfl h hη' hd
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem exists_conj_le_of_isSylow2In [Finite G] {P Y U : Subgroup G} (hP : IsSylow2In P Y)
+    (hU : IsPGroup 2 U) (hUY : U ≤ Y) : ∃ y ∈ Y, U ≤ conjSub y P := by
+  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (hP.2.1.comap_subtype (K := Y))
+  have hPQ : (Q : Subgroup ↥Y).map Y.subtype = P :=
+    hP.2.2 _ (Subgroup.map_subtype_le _) (Q.isPGroup.map _) fun x hx =>
+      ⟨⟨x, hP.1 hx⟩, hQ (show (⟨x, hP.1 hx⟩ : ↥Y) ∈ P.subgroupOf Y from
+        Subgroup.mem_subgroupOf.mpr hx), rfl⟩
+  obtain ⟨Q', hQ'⟩ := IsPGroup.exists_le_sylow (hU.comap_subtype (K := Y))
+  obtain ⟨y, hy⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥Y) Q Q'
+  refine ⟨y, y.2, fun x hx => ?_⟩
+  have hxQ' : (⟨x, hUY hx⟩ : ↥Y) ∈ (Q' : Subgroup ↥Y) :=
+    hQ' (show (⟨x, hUY hx⟩ : ↥Y) ∈ U.subgroupOf Y from Subgroup.mem_subgroupOf.mpr hx)
+  rw [← hy, mem_conjSub_iff] at hxQ'
+  rw [mem_conjSub_iff, ← hPQ]
+  exact ⟨_, hxQ', rfl⟩
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7

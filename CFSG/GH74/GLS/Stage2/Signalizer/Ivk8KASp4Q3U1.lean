@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4U1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -13,64 +16,21 @@ open CFSG.ComponentClassification CFSG.ComponentClassification.CatFactsSp4
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open scoped commutatorElement
 
-theorem kaQ3_two_ne_zero {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) : (2 : F) ≠ 0 := by
-  intro h2
-  have h3 := CFSG.LieType.HighestRoot.three_eq_zero hK
-  have : (1 : F) = 0 := by linear_combination h3 - h2
-  exact one_ne_zero this
-
-theorem kaQ3_ringChar_ne_two {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) :
-    ringChar F ≠ 2 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).2 (by rw [h])
-  exact kaQ3_two_ne_zero hK (by exact_mod_cast h')
-
-theorem kaQ3_pPrimeCore_SL2 {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) :
-    CFSG.pPrimeCore 2 (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  have h2 := kaQ3_two_ne_zero hK
-  rw [CFSG.pPrimeCore_eq_bot_iff]
-  intro N hN hcop
-  by_cases hNZ : N ≤ center (Matrix.SpecialLinearGroup (Fin 2) F)
-  · rw [eq_bot_iff]
-    intro z hz
-    rcases eq_one_or_neg_of_mem_center (hNZ hz) with h1 | h1
-    · exact (Subgroup.mem_bot).mpr (Subtype.ext h1)
-    · exfalso
-      have hzn : z = negOneSL := Subtype.ext h1
-      have hdvd := Subgroup.orderOf_dvd_natCard N hz
-      rw [hzn, orderOf_negOneSL h2] at hdvd
-      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hcop hdvd
-  · exfalso
-    have := hN
-    have h8 := CFSG.LieType.HighestRoot.eight_le_card_of_normal hK (MulEquiv.refl _) N hNZ
-    have h24 := CFSG.LieType.HighestRoot.card_eq_24 hK
-      (MulEquiv.refl (Matrix.SpecialLinearGroup (Fin 2) F))
-    have hdvd : Nat.card N ∣ 24 := h24 ▸ Subgroup.card_subgroup_dvd_card N
-    have hodd : Nat.card N % 2 = 1 := by
-      rcases Nat.even_or_odd (Nat.card N) with he | ho
-      · exfalso
-        have : 2 ∣ Nat.card N := even_iff_two_dvd.mp he
-        exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hcop this
-      · exact Nat.odd_iff.mp ho
-    have hle : Nat.card N ≤ 24 := Nat.le_of_dvd (by norm_num) hdvd
-    generalize Nat.card N = n at hdvd h8 hodd hle
-    interval_cases n <;> omega
-
 theorem kaQ3_pPrimeCore_E1 {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) :
     CFSG.pPrimeCore 2 (E1 F) = ⊥ := by
-  rw [← CFSG.pPrimeCore_map_iso 2 (E1Equiv (kaQ3_two_ne_zero hK)), kaQ3_pPrimeCore_SL2 hK,
+  rw [← CFSG.pPrimeCore_map_iso 2 (E1Equiv (two_ne_zero_of_card_three hK)), IVK.Lifted.pPrimeCore_two_sl2_three hK,
     Subgroup.map_bot]
 
 theorem kaQ3_pPrimeCore_E2 {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) :
     CFSG.pPrimeCore 2 (E2 F) = ⊥ := by
-  rw [← CFSG.pPrimeCore_map_iso 2 (E2Equiv (kaQ3_two_ne_zero hK)), kaQ3_pPrimeCore_SL2 hK,
+  rw [← CFSG.pPrimeCore_map_iso 2 (E2Equiv (two_ne_zero_of_card_three hK)), IVK.Lifted.pPrimeCore_two_sl2_three hK,
     Subgroup.map_bot]
 
 theorem kaQ3_X0_hRp {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup (StatedProj (StatedSp 2 F))}
     (hX : IsPGroup p ↥X) (hXle : X ≤ X0 F)
     (hnorm : ∀ r ∈ X0 F, r ∈ normalizer (X : Set (StatedProj (StatedSp 2 F)))) : X = ⊥ := by
-  have h2 := kaQ3_two_ne_zero hK
+  have h2 := two_ne_zero_of_card_three hK
   have hE1 : X ⊓ E1 F = ⊥ :=
     kaU1_inf_eq_bot_of_pPrimeCore hp hp2 hX (fun e he => hnorm e (E1_le_X0 h2 he))
       (kaQ3_pPrimeCore_E1 hK)
@@ -111,7 +71,7 @@ theorem kaQ3_mem_closure_odd {F : Type} [Field F] [Finite F] (hK : Nat.card F = 
 
 theorem kaQ3_X0_gen {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) :
     Subgroup.closure {x : StatedProj (StatedSp 2 F) | x ∈ X0 F ∧ Odd (orderOf x)} = X0 F := by
-  have h2 := kaQ3_two_ne_zero hK
+  have h2 := two_ne_zero_of_card_three hK
   refine le_antisymm ?_ ?_
   · rw [Subgroup.closure_le]
     exact fun x hx => hx.1
@@ -126,7 +86,7 @@ theorem kaQ3_X0_gen {F : Type} [Field F] [Finite F] (hK : Nat.card F = 3) :
 
 theorem kaSp4U1Three_thm : KASp4U1Three := by
   intro F _ _ hK
-  have hodd : ringChar F ≠ 2 := kaQ3_ringChar_ne_two hK
+  have hodd : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK
   have hθα : ∀ g, MulAut.conj (u1 F) (proj 2 F g) = proj 2 F (MulAut.conj (T1 F) g) := by
     intro g
     have hu : u1 F = proj 2 F (T1 F) := rfl

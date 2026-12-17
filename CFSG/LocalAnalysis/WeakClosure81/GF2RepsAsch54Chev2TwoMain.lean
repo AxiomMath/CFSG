@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5CF2a
 import CFSG.LocalAnalysis.UniquenessCase.UC22ListB
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeSchreier
 import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -33,7 +34,7 @@ private theorem blueprintLieModel_tits_of_models {X : Type} [Group X] {n f : ℕ
       cases idx <;> simp_all only [CFSG.Models.NamesTag]
     subst hidx
     exact Or.inr (Or.inr (Or.inl ⟨rfl, by decide,
-      CFSG.HardMathSupport.Timmesfeld.DefChar.lot_reeTitsModel_tits_of_index hv e⟩))
+      HardMathSupport.Cooperstein.Coordinator.reeTitsModel_tits_of_lie hv e⟩))
 
 private theorem exists_blueprint_lieModel_of_smallParabolic {X : Type} [Group X]
     {t : StatedLieTag} {n f : ℕ} (hm : CFSG.Models.LieModel X t n 2 f)

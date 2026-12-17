@@ -2,6 +2,11 @@ module
 
 public import CFSG.LargeExtraspecial.S3Thompson
 public import CFSG.LargeExtraspecial.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,44 +21,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-private theorem exists_mem_normalizer_not_mem_of_lt [Finite G] {P S₀ : Subgroup G}
-    (hP : IsPGroup 2 P) (hlt : S₀ < P) :
-    ∃ x ∈ P, x ∉ S₀ ∧ x ∈ normalizer (S₀ : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt' : S₀.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hlt.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ S₀.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
-  refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S₀ : Set G)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hlt.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
-
-private theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    change g⁻¹ * x * g ∈ H
-    rw [mem_normalizer_iff.mp hg]
-    convert hx using 1
-    group
-
-private theorem conj_mul_conj (u a b : G) : u * (a * b) * u⁻¹ = u * a * u⁻¹ * (u * b * u⁻¹) := by
-  group
-
-private theorem conj_conj (u v a : G) : u * v * a * (u * v)⁻¹ = u * (v * a * v⁻¹) * u⁻¹ := by
-  group
-
 theorem sigma3_of_transvections {H : Subgroup G} {z t u₁ u₂ : G} (hzz : z * z = 1)
     (htt : t * t = 1) (hzt : z * t = t * z) (hu₁ : u₁ ∈ H) (hu₂ : u₂ ∈ H)
     (h1z : u₁ * z * u₁⁻¹ = z) (h1t : u₁ * t * u₁⁻¹ = t * z) (h2z : u₂ * z * u₂⁻¹ = t * z)
@@ -61,9 +28,9 @@ theorem sigma3_of_transvections {H : Subgroup G} {z t u₁ u₂ : G} (hzz : z * 
     ∀ a ∈ ({z, t, t * z} : Set G), ∀ b ∈ ({z, t, t * z} : Set G), a ≠ b →
       ∃ u ∈ H, u * z * u⁻¹ = a ∧ u * t * u⁻¹ = b := by
   have h1tz : u₁ * (t * z) * u₁⁻¹ = t := by
-    rw [conj_mul_conj, h1t, h1z, mul_assoc, hzz, mul_one]
+    rw [aux_conj_mul, h1t, h1z, mul_assoc, hzz, mul_one]
   have h2tz : u₂ * (t * z) * u₂⁻¹ = z := by
-    rw [conj_mul_conj, h2t, h2z, ← mul_assoc, htt, one_mul]
+    rw [aux_conj_mul, h2t, h2z, ← mul_assoc, htt, one_mul]
   intro a ha b hb hab
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
   rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
@@ -71,70 +38,17 @@ theorem sigma3_of_transvections {H : Subgroup G} {z t u₁ u₂ : G} (hzz : z * 
   · exact ⟨1, H.one_mem, by group, by group⟩
   · exact ⟨u₁, hu₁, h1z, h1t⟩
   · refine ⟨u₁ * u₂ * u₁, H.mul_mem (H.mul_mem hu₁ hu₂) hu₁, ?_, ?_⟩
-    · rw [conj_conj, conj_conj, h1z, h2z, h1tz]
-    · rw [conj_conj, conj_conj, h1t, h2tz, h1z]
+    · rw [conj_frob_eq, conj_frob_eq, h1z, h2z, h1tz]
+    · rw [conj_frob_eq, conj_frob_eq, h1t, h2tz, h1z]
   · exact absurd rfl hab
   · refine ⟨u₁ * u₂, H.mul_mem hu₁ hu₂, ?_, ?_⟩
-    · rw [conj_conj, h2z, h1tz]
-    · rw [conj_conj, h2t, h1t]
+    · rw [conj_frob_eq, h2z, h1tz]
+    · rw [conj_frob_eq, h2t, h1t]
   · refine ⟨u₂ * u₁, H.mul_mem hu₂ hu₁, ?_, ?_⟩
-    · rw [conj_conj, h1z, h2z]
-    · rw [conj_conj, h1t, h2tz]
+    · rw [conj_frob_eq, h1z, h2z]
+    · rw [conj_frob_eq, h1t, h2tz]
   · exact ⟨u₂, hu₂, h2z, h2t⟩
   · exact absurd rfl hab
-
-theorem mem_normalizer_closure_pair {a b x : G}
-    (hxa : x * a * x⁻¹ ∈ closure ({a, b} : Set G)) (hxb : x * b * x⁻¹ ∈ closure ({a, b} : Set G))
-    (hxa' : x⁻¹ * a * x ∈ closure ({a, b} : Set G))
-    (hxb' : x⁻¹ * b * x ∈ closure ({a, b} : Set G)) :
-    x ∈ normalizer (closure ({a, b} : Set G) : Set G) := by
-  have key : ∀ y : G, y * a * y⁻¹ ∈ closure ({a, b} : Set G) →
-      y * b * y⁻¹ ∈ closure ({a, b} : Set G) →
-      ∀ v ∈ closure ({a, b} : Set G), y * v * y⁻¹ ∈ closure ({a, b} : Set G) := by
-    intro y hya hyb v hv
-    have hle : (closure ({a, b} : Set G)).map (MulAut.conj y).toMonoidHom ≤
-        closure ({a, b} : Set G) := by
-      rw [MonoidHom.map_closure, closure_le]
-      rintro _ ⟨w, hw, rfl⟩
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-      rcases hw with rfl | rfl
-      · exact hya
-      · exact hyb
-    exact hle ⟨v, hv, rfl⟩
-  rw [mem_normalizer_iff]
-  intro v
-  constructor
-  · exact key x hxa hxb v
-  · intro hv
-    have := key x⁻¹ (by simpa using hxa') (by simpa using hxb') _ hv
-    simpa [mul_assoc] using this
-
-theorem mem_closure_pair_iff {a b x : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    x ∈ closure ({a, b} : Set G) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
 
 end Generic
 
@@ -230,7 +144,7 @@ theorem z_mem_Qa_of_mem_QG {g t : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S
     have hlt : S₀ < S₀ ⊔ S.QG := by
       refine lt_of_le_of_ne le_sup_left fun h => ?_
       have hcomm : ∀ y ∈ S.QG, t * y = y * t := fun y hy => by
-        have hy' : y ∈ S₀ ⊔ S.QG := mem_sup_right hy
+        have hy' : y ∈ S₀ ⊔ S.QG := Subgroup.mem_sup_right hy
         rw [← h] at hy'
         exact htc y hy'
       rcases S.eq_one_or_z_of_commute htQ hcomm with h' | h'
@@ -265,7 +179,7 @@ theorem z_mem_Qa_of_mem_QG {g t : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S
     have hlt : S₀ < S₀ ⊔ T.QG := by
       refine lt_of_le_of_ne le_sup_left fun h => hzQt ?_
       refine T.mem_QG_of_commute hzTM fun y hy => ?_
-      have hy' : y ∈ S₀ ⊔ T.QG := mem_sup_right hy
+      have hy' : y ∈ S₀ ⊔ T.QG := Subgroup.mem_sup_right hy
       rw [← h] at hy'
       exact hzc y hy'
     obtain ⟨u, huP, huS, huN⟩ := exists_mem_normalizer_not_mem_of_lt hP hlt
@@ -302,7 +216,7 @@ theorem z_mem_Qa_of_mem_QG {g t : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S
   have hinj : Function.Injective (MulAut.conj (v * u)).toMonoidHom :=
     (MulAut.conj (v * u)).injective
   have hidx : (S.Qa g ⊓ S₀).relIndex (S.Qa g) = 2 := by
-    rw [← hQa, S.Qa_eq_map, ← map_conj_eq_of_mem_normalizer hg'N, ← map_inf_eq _ _ _ hinj,
+    rw [← hQa, S.Qa_eq_map, ← map_conj_eq_of_mem_normalizer' hg'N, ← map_inf_eq _ _ _ hinj,
       relIndex_map_map_of_injective _ _ hinj, hQS]
     exact hFi
   exact hzQt (T.mem_QG_of_sq_eq_one_of_commute inf_le_left hidx S.z_sq fun f hf => hzc f hf.2)
@@ -312,22 +226,22 @@ theorem exists_polar_eq_zero_eq_one {u v : S.Qt} (hv : v ≠ 0) (huv : v ≠ u) 
   by_contra h
   push Not at h
   have h' : ∀ w, QuadraticMap.polar S.q w u = 0 → QuadraticMap.polar S.q w v = 0 := fun w hw =>
-    (CFSG.RankThree.Literature.FSmith.zmod2_cases _).resolve_right (h w hw)
+    (zmod2_cases _).resolve_right (h w hw)
   obtain ⟨w₀, hw₀⟩ : ∃ w₀, QuadraticMap.polar S.q w₀ v = 1 := by
     by_contra h0
     push Not at h0
     apply hv
     refine S.q_nondegenerate.1 v fun w => ?_
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm]
-    exact (CFSG.RankThree.Literature.FSmith.zmod2_cases _).resolve_right (h0 w)
+    exact (zmod2_cases _).resolve_right (h0 w)
   have hw₀u : QuadraticMap.polar S.q w₀ u = 1 := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (QuadraticMap.polar S.q w₀ u) with h1 | h1
+    rcases zmod2_cases (QuadraticMap.polar S.q w₀ u) with h1 | h1
     · rw [h' w₀ h1] at hw₀
       exact absurd hw₀ (by decide)
     · exact h1
   have heq : ∀ w, QuadraticMap.polar S.q w v = QuadraticMap.polar S.q w u := by
     intro w
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (QuadraticMap.polar S.q w u) with h1 | h1
+    rcases zmod2_cases (QuadraticMap.polar S.q w u) with h1 | h1
     · rw [h1, h' w h1]
     · have h2 : QuadraticMap.polar S.q (w + w₀) u = 0 := by
         rw [QuadraticMap.polar_add_left, h1, hw₀u]
@@ -399,7 +313,7 @@ theorem QG_le_normalizer_pair {t : G} (htQ : t ∈ S.QG) :
   have h1 := key x hx
   have h2 := key x⁻¹ (S.QG.inv_mem hx)
   rw [inv_inv] at h2
-  exact mem_normalizer_closure_pair h1.1 h1.2 h2.1 h2.2
+  exact mem_normalizer_closure_pair_of_conj_mem h1.1 h1.2 h2.1 h2.2
 
 theorem lemma_3_8_1 {g t : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S.QG) (hne : t ≠ S.z) :
     S.QG ⊔ S.Qa g ≤ normalizer (closure ({S.z, t} : Set G) : Set G) ∧
@@ -420,7 +334,7 @@ theorem lemma_3_8_1 {g t : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S.QG) (h
     obtain ⟨u₂, hu₂, h2z⟩ := T.exists_conj_eq_mul_z hzQt S.z_ne_one (by rw [hTz]; exact hne.symm)
     rw [hTz, ← htz] at h2z
     refine sigma3_of_transvections S.z_mul_z (by rw [← hTz]; exact T.z_mul_z) htz.symm
-      (mem_sup_left hu₁) (mem_sup_right hu₂) ?_ h1t h2z ?_
+      (Subgroup.mem_sup_left hu₁) (Subgroup.mem_sup_right hu₂) ?_ h1t h2z ?_
     · rw [S.z_comm (S.QG_le_M hu₁)]
       group
     · rw [← hTz, T.z_comm (T.QG_le_M hu₂)]
@@ -449,8 +363,8 @@ theorem lemma_3_8_2 {g t e : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S.QG) 
     (by rw [hTz]; exact hne.symm) hez (by rw [hTz]; exact hezt)
   rw [hTz, ← htz] at h2z
   refine sigma3_of_transvections S.z_mul_z (by rw [← hTz]; exact T.z_mul_z) htz.symm
-    ⟨mem_sup_left hu₁, mem_centralizer_singleton_iff.mpr h1e⟩
-    ⟨mem_sup_right hu₂, mem_centralizer_singleton_iff.mpr h2e⟩ ?_ h1t h2z ?_
+    ⟨Subgroup.mem_sup_left hu₁, mem_centralizer_singleton_iff.mpr h1e⟩
+    ⟨Subgroup.mem_sup_right hu₂, mem_centralizer_singleton_iff.mpr h2e⟩ ?_ h1t h2z ?_
   · rw [S.z_comm (S.QG_le_M hu₁)]
     group
   · rw [← hTz, T.z_comm (T.QG_le_M hu₂)]
@@ -478,7 +392,7 @@ theorem lemma_3_8_1_mulAut {g t : G} (hgt : g * S.z * g⁻¹ = t) (htQ : t ∈ S
   have himg : ∀ (w : closure ({S.z, t} : Set G)), (w : G) ≠ 1 →
       (w : G) ∈ ({S.z, t, t * S.z} : Set G) := by
     intro w hw
-    rcases (mem_closure_pair_iff S.z_mul_z htt hzt).mp w.2 with h | h | h | h
+    rcases (mem_closure_pair_of_invol S.z_mul_z htt hzt).mp w.2 with h | h | h | h
     · exact absurd h hw
     · simp [h]
     · simp [h]

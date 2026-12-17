@@ -3,31 +3,17 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSmallOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
 namespace CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix
 
 open OuterAutomorphisms
-
-theorem center_eq_bot : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by simp)
-
-theorem inner_conjugation_injective :
-    Function.Injective (MulAut.conj : alternatingGroup (Fin 6) →*
-      MulAut (alternatingGroup (Fin 6))) := by
-  apply (MonoidHom.ker_eq_bot_iff _).mp
-  apply le_antisymm _ bot_le
-  intro element helement
-  have hcentral : element ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    apply Subgroup.mem_center_iff.mpr
-    intro other
-    have hconjugate := congrArg (fun automorphism : MulAut (alternatingGroup (Fin 6)) =>
-      automorphism other) helement
-    change element * other * element⁻¹ = other at hconjugate
-    have heq := congrArg (fun a : alternatingGroup (Fin 6) => a * element) hconjugate
-    simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq.symm
-  rwa [center_eq_bot] at hcentral
 
 theorem inner_card : Nat.card (inner (alternatingGroup (Fin 6))) = 360 := by
   change Nat.card (MulAut.conj : alternatingGroup (Fin 6) →*

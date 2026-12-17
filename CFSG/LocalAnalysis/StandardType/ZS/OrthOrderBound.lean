@@ -17,18 +17,14 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinear
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.StandardType.ZS
-
-private theorem sum_Icc_two_mul (m : ℕ) :
-    ∑ i ∈ Finset.Icc 1 m, 2 * i = m * (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1) (fun i => 2 * i), ih]
-    ring
 
 private theorem sum_inv_sq_le (q m : ℕ) (hq : 3 ≤ q) :
     ∑ j ∈ Finset.range m, (1 : ℝ) / (q : ℝ) ^ (2 * (j + 1)) ≤ 1 / 8 := by
@@ -89,7 +85,7 @@ private theorem prod_two_mul_sub_one_ge (q m : ℕ) (hq : 3 ≤ q) :
     Finset.prod_congr rfl hfac
   rw [hcongr, Finset.prod_mul_distrib]
   have hprod : ∏ i ∈ Finset.Icc 1 m, (q : ℝ) ^ (2 * i) = (q : ℝ) ^ (m * (m + 1)) := by
-    rw [Finset.prod_pow_eq_pow_sum, sum_Icc_two_mul]
+    rw [Finset.prod_pow_eq_pow_sum, cof_sum_two_mul]
   have hx0 : ∀ i ∈ Finset.Icc 1 m, 0 ≤ 1 / (q : ℝ) ^ (2 * i) := by
     intro i _; positivity
   have hx1 : ∀ i ∈ Finset.Icc 1 m, 1 / (q : ℝ) ^ (2 * i) ≤ 1 := by
@@ -381,9 +377,9 @@ private theorem mk'_reflect_eq_or {K V : Type*} [Field K] [Finite K] [AddCommGro
   have hv0 : Q v ≠ 0 := (isUnit_of_invertible (Q v)).ne_zero
   have hν0 : ν ≠ 0 := fun h => hν (by rw [h]; exact ⟨0, by simp⟩)
   have hv₁ : Q (P₁.e + (1 : K) • P₁.f) = 1 :=
-    CFSG.ClassicalInvolution.map_hypPair_add_smul P₁ 1
+    LieType.Universal.Spin.map_hyp P₁ 1
   have hvν : Q (P₁.e + ν • P₁.f) = ν :=
-    CFSG.ClassicalInvolution.map_hypPair_add_smul P₁ ν
+    LieType.Universal.Spin.map_hyp P₁ ν
   obtain ⟨t, ht, h | h⟩ := CFSG.ClassicalInvolution.exists_sq_or_sq_mul_of_ne_zero hν hv0
   · left
     have hmem : reflect Q v * reflect Q (P₁.e + (1 : K) • P₁.f) ∈
@@ -444,7 +440,7 @@ private theorem card_le_four_of_closure_pair {G : Type*} [Group G] (a b : G)
     intro x; rw [hgen]; exact Subgroup.mem_top x
   have hsurj : Function.Surjective (fun i : Fin 4 => ![1, a, b, a * b] i) := by
     intro x
-    rcases CFSG.ClassicalInvolution.eq_one_or_eq_or_eq_mul_of_mem_closure_pair haa hbb hab
+    rcases closure_pair_subset haa hbb hab
       (hmem x) with rfl | rfl | rfl | rfl
     · exact ⟨0, rfl⟩
     · exact ⟨1, rfl⟩

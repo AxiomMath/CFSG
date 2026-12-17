@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.ComponentInitial.KProperLocal
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,43 +34,11 @@ theorem isComponentOf_map_conj {K H : Subgroup G} (hK : CFSG.Assembly.IsComponen
       (H.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hKH, hs, hq⟩ := hK
   refine ⟨Subgroup.map_mono hKH, ?_, ?_⟩
-  · have := Components.chain_map (MulAut.conj g).toMonoidHom
+  · have := GLTheoremA.I142N.isSubnormal_map (MulAut.conj g).toMonoidHom
       ((AssemblyBPredicates.isSubnormal_iff_open K H).1 hs)
     exact (AssemblyBPredicates.isSubnormal_iff_open _ _).2 this
   · rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
     exact (isQuasisimple_congr (K.equivMapOfInjective _ (MulAut.conj g).injective)).1 hq
-
-theorem map_conj_centralizer_singleton (g t : G) :
-    (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * t * g⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff] at hy
-    rw [mem_centralizer_iff]
-    rintro _ rfl
-    have := hy t rfl
-    change g * t * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * t * g⁻¹)
-    simp only [mul_assoc, inv_mul_cancel_left]
-    rw [← mul_assoc t, this, mul_assoc]
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    rw [mem_centralizer_iff] at hx
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff.1 hh]
-    have := hx (g * t * g⁻¹) rfl
-    have h2 : t * (g⁻¹ * x * g) = g⁻¹ * ((g * t * g⁻¹) * x) * g := by group
-    have h3 : g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-    rw [h2, h3, this]
-
-theorem assembly_isSubnormal_inf {A B : Subgroup G} (h : CFSG.Assembly.IsSubnormal A B)
-    (C : Subgroup G) : CFSG.Assembly.IsSubnormal (A ⊓ C) (B ⊓ C) :=
-  h.inf C
-
-theorem isComponentOf_of_le {K H H' : Subgroup G} (hK : CFSG.Assembly.IsComponentOf K H)
-    (hKH' : K ≤ H') (hH'H : H' ≤ H) : CFSG.Assembly.IsComponentOf K H' :=
-  hK.of_le_of_le hKH' hH'H
 
 abbrev conjSub (g : G) (K : Subgroup G) : Subgroup G := K.map (MulAut.conj g).toMonoidHom
 
@@ -155,7 +124,7 @@ theorem isComponentOf_centralizer_of_commute (hJ : IsUniversalComponent J) {g h 
     intro y hy
     exact (mem_centralizer_iff.1 (hLC hy) v v.2).symm
   have hcomp := isUniversalComponent_conjSub hJ h v hvL hv2
-  refine isComponentOf_of_le hcomp hLC ?_
+  refine Assembly.IsComponentOf.of_le_of_le hcomp hLC ?_
   intro x hx
   rw [mem_centralizer_iff] at hx ⊢
   rintro _ rfl
@@ -367,7 +336,7 @@ theorem isComponentOf_normalizer_blockGroup (hq : CFSG.Assembly.IsQuasisimple J)
     CFSG.Assembly.IsComponentOf K (normalizer (blockGroup J : Set G)) := by
   have hKM := isComponentOf_blockGroup hq hJ heven hK
   refine ⟨hKM.1.trans le_normalizer, ?_, hKM.2.2⟩
-  exact assembly_isSubnormal_trans hKM.2.1 (CFSG.Assembly.IsSubnormal.step le_normalizer
+  exact Assembly.IsSubnormal.trans hKM.2.1 (CFSG.Assembly.IsSubnormal.step le_normalizer
     (Subgroup.normal_in_normalizer) (CFSG.Assembly.IsSubnormal.refl _))
 
 theorem centralizer_le_normalizer_blockGroup (hJ : IsUniversalComponent J)
@@ -531,3 +500,178 @@ theorem universal_component_commuting_block_normalizer {G : Type} [Group G] [Fin
     fun hs hnab hCeven => normalizer_blockGroup_lt_top hq hJ heven hs hnab hCeven⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Eight2
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.ASVolI.burnsideJ410_conj_centralizer (u g : X) :
+    conjugate (centralizer ({u} : Set X)) g = centralizer ({g⁻¹ * u * g} : Set X) := by
+  have h1 := LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g⁻¹ u
+  rwa [inv_inv] at h1
+
+end CFSG.ComponentClassification.GSThmB.Eight2
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
+
+public theorem comp_le_or_commute_aux {M : Type*} [Group M] [Finite M] {B H K : Subgroup M}
+    (hB : CFSG.Assembly.IsComponentOf B H) (hKH : K ≤ H)
+    (hK : H ≤ Subgroup.normalizer (K : Set M)) : B ≤ K ∨ ⁅B, K⁆ = ⊥ := by
+  have hBH := hB.1
+  have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
+  have hKn : (K.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 hK
+  rcases CFSG.LocalCores.component_normal_subgroup hc hKn with h | h
+  · left
+    intro x hx
+    have hx' : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
+    exact Subgroup.mem_subgroupOf.1 (h hx')
+  · right
+    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
+    intro x hx
+    have hx' : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
+    have h1 := (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h) hx'
+    rw [Subgroup.mem_centralizer_iff] at h1
+    rw [Subgroup.mem_centralizer_iff]
+    intro y hy
+    have hy' : (⟨y, hKH hy⟩ : H) ∈ K.subgroupOf H := Subgroup.mem_subgroupOf.2 hy
+    exact congrArg Subtype.val (h1 ⟨y, hKH hy⟩ hy')
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
+
+namespace CFSG.GH74.Generic.S45
+open CFSG
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {X : Type} [Group X]
+
+public theorem conjSub_one_comp (K : Subgroup X) : conjSub 1 K = K := by
+  ext v
+  simp [conjSub, Subgroup.mem_map]
+
+end CFSG.GH74.Generic.S45
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+open CFSG.Assembly
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem strictNbr_component_eq {X : Type*} [Group X] [Finite X] {J K₁ K₂ N : Subgroup X}
+    (hJ : CFSG.Assembly.IsQuasisimple J) (h₁ : CFSG.Assembly.IsComponentOf K₁ N)
+    (h₂ : CFSG.Assembly.IsComponentOf K₂ N) (hJ₁ : J ≤ K₁) (hJ₂ : J ≤ K₂) : K₁ = K₂ := by
+  rcases isComponentOf_eq_or_commute h₁ h₂ with h | h
+  · exact h
+  · exact absurd (hJ₁.trans ((Subgroup.commutator_eq_bot_iff_le_centralizer.1 h).trans
+      (Subgroup.centralizer_le hJ₂))) (not_le_centralizer_self_of_isQuasisimple hJ)
+
+end CFSG.StandardType.LieKnownR2.ExcPos
+
+namespace CFSG.ComponentClassification.OddSelector
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+variable {k : Type} [Field k] [Finite k]
+
+end CFSG.ComponentClassification.OddSelector
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input183
+variable {Y : Type} [Group Y] [Finite Y]
+
+public theorem comp_le_or_comm {B H N : Subgroup Y} (hB : CFSG.Assembly.IsComponentOf B H)
+    (hNH : N ≤ H) (hN : H ≤ Subgroup.normalizer (N : Set Y)) :
+    B ≤ N ∨ ⁅B, N⁆ = ⊥ := by
+  have hBH := hB.1
+  have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
+  have hNn : (N.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).2 hN
+  rcases CFSG.LocalCores.component_normal_subgroup hc hNn with h | h
+  · left
+    intro x hx
+    have := h (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H)
+    exact Subgroup.mem_subgroupOf.mp this
+  · right
+    have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hBH h
+    rwa [inf_eq_left.2 hNH] at this
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input183
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG
+open scoped commutatorElement
+variable {V : Type} [CommGroup V] [Finite V]
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65
+open Subgroup
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {H : Type} [Group H] {t : H} {L : Subgroup H}
+
+public theorem diag_mem_normalizer_sup (ht : t * t = 1) :
+    t ∈ normalizer ((L ⊔ conjSub t⁻¹ L : Subgroup H) : Set H) := by
+  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
+  have hLL : conjSub t⁻¹ (conjSub t⁻¹ L) = L := by
+    have := conjSub_inv_conjSub t L
+    rw [ht'] at this ⊢
+    exact this
+  have h : t⁻¹ ∈ normalizer ((L ⊔ conjSub t⁻¹ L : Subgroup H) : Set H) := by
+    rw [mem_normalizer_iff_map_conj_eq]
+    have h1 : conjSub t⁻¹ (L ⊔ conjSub t⁻¹ L) = conjSub t⁻¹ L ⊔ conjSub t⁻¹ (conjSub t⁻¹ L) :=
+      Subgroup.map_sup _ _ _
+    change conjSub t⁻¹ (L ⊔ conjSub t⁻¹ L) = L ⊔ conjSub t⁻¹ L
+    rw [h1, hLL, sup_comm]
+  have h' := inv_mem h
+  rw [inv_inv] at h'
+  exact h'
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65
+
+namespace CFSG.StandardType.F4ExplicitPos.OrbitSelection
+open CFSG
+open CFSG.Assembly
+open scoped commutatorElement
+
+public theorem _root_.CFSG.StandardType.LieCore.ggLieCentOrbit_comp_le_or_commutator_eq_bot {G : Type*} [Group G]
+    {X K U : Subgroup G} [Finite ↥X] (hK : IsComponentOf K X) (hU : IsSubnormal U X) :
+    K ≤ U ∨ ⁅K, U⁆ = ⊥ := by
+  have hUX : U ≤ X := hU.le
+  have hK' := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
+    hK.1).1 hK
+  rcases CFSG.LocalCores.component_subnormal_subgroup hK' hU.subgroupOf with h | h
+  · exact Or.inl (CFSG.LocalCores.le_of_subgroupOf_le hK.1 h)
+  · right
+    have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hK.1 h
+    rwa [inf_of_le_left hUX] at this
+
+end CFSG.StandardType.F4ExplicitPos.OrbitSelection
+
+namespace CFSG.SeitzReduction.LinearPilot
+open CFSG
+open Subgroup
+set_option linter.unusedSectionVars false
+
+public theorem eq_commutator_of_isComponent_of_isQuasisimple {G : Type*} [Group G] [Finite G]
+    {B : Subgroup G} (hB : IsComponent B) (hq : IsQuasisimple (commutator G)) :
+    B = commutator G := by
+  have hc : IsComponent (commutator G) := ⟨hq, Subgroup.Normal.isSubnormal inferInstance⟩
+  rcases CFSG.LocalCores.distinct_components_commute hB hc with h | h
+  · exact h
+  · exfalso
+    have hBB : ⁅B, B⁆ = B := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hB.1.1
+    have hBQ : B ≤ commutator G := by
+      rw [← hBB, _root_.commutator_def]
+      exact Subgroup.commutator_mono le_top le_top
+    have hBC : B ≤ centralizer (B : Set G) :=
+      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans (Subgroup.centralizer_le hBQ)
+    have hbot : B = ⊥ := by
+      rw [← hBB]
+      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hBC
+    have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
+    rw [hbot] at hnt
+    obtain ⟨x, y, hxy⟩ := hnt
+    exact hxy (Subsingleton.elim x y)
+
+end CFSG.SeitzReduction.LinearPilot

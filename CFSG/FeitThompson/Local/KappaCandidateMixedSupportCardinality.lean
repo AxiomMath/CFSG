@@ -14,6 +14,8 @@ import CFSG.FeitThompson.Local.PacketConjugationDescription
 import CFSG.FeitThompson.Local.TwoCoreMixedSaturationMeasure
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.KappaPairMixedDensity
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -42,15 +44,6 @@ theorem sigmaDelta_eq_sigmaPacketSupport [Finite G] (T : Subgroup G) :
     Set.mem_image, Set.singleton_mul, Set.mem_smul_set, smul_eq_mul, exists_prop]
   tauto
 
-theorem natCard_of_isDirect [Finite G] {X Y W : Subgroup G} (h : Prep03.IsDirect X Y W) :
-    Nat.card X = Nat.card Y * Nat.card W := by
-  obtain ⟨-, -, hsup, hinf, hcomm⟩ := h
-  have hc : ∀ x ∈ Y, ∀ y ∈ W, Commute x y := by
-    intro x hx y hy
-    exact ((mem_centralizer_iff.1
-      ((Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm) hx)) y hy).symm
-  exact natCard_of_coe_eq_mul (by rw [← hsup]; exact coe_sup_eq_mul_of_commute hc) hinf
-
 theorem isTIWithNormalizer_mixedTorusSet [Finite G] {Z : Subgroup G} {I : Set (Subgroup G)}
     {KT : Subgroup G → Subgroup G} (hne : (Prep03.mixedTorusSet Z I KT).Nonempty)
     (hnorm : normalizer (Prep03.mixedTorusSet Z I KT) = Z)
@@ -65,7 +58,7 @@ theorem isTIWithNormalizer_mixedTorusSet [Finite G] {Z : Subgroup G} {I : Set (S
     have hg' : g⁻¹ ∉ Z := fun hc => hg (by simpa using inv_mem hc)
     rw [Set.disjoint_iff_inter_eq_empty]
     refine Eq.trans (congrArg _ ?_) (hti g⁻¹ hg')
-    exact (Set.image_congr' fun x => by simp only [MulAut.conj_apply, inv_inv]).symm
+    exact (Set.image_congr' rfl fun x => by simp only [MulAut.conj_apply, inv_inv]).symm
 
 theorem finsum_natCast_int_rat {α : Type*} {I : Set α} (hI : I.Finite) (f : α → ℕ) :
     ((∑ᶠ V ∈ I, (f V : ℤ) : ℤ) : ℚ) = ∑ᶠ V ∈ I, (f V : ℚ) := by

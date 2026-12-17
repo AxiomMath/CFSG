@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34ON
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34McL
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34HS
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34Small
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.Th.Certificate
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -78,7 +81,7 @@ theorem sl3SporadicResidual_of_dvd {f : ℕ} (hf : 1 ≤ f) {s : TauCeti.Sporadi
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide) (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide) (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide) (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide) (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide) (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide) (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide) (by decide)
@@ -86,8 +89,8 @@ theorem sl3SporadicResidual_of_dvd {f : ℕ} (hf : 1 ≤ f) {s : TauCeti.Sporadi
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide) (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide) (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide) (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide) (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide) (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide) (by decide)
   case B => exact gen _ Monster.Existence.card_nativeB (by decide) (by decide)
   case M => exact absurd rfl hs
 
@@ -112,7 +115,7 @@ theorem hn_false_of_card_twenty_thousand {S : Type} [Group S] [Finite S] (hS : I
   rcases ComponentClassification.CatLeaf.exists_conj_or_not_mem_range σ with ⟨u, rfl⟩ | hout
   · obtain ⟨B, hB, hcardB⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     have h := ComponentClassification.RestrictedStd.Spor.hnLocalComponentsInput_holds S e u
-      (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
     rw [hcardB, hcard] at h
     norm_num at h
   · have h := SporadicRefine.hn_outer_card_quotient_center e hσ hout hD
@@ -190,7 +193,7 @@ theorem false_of_sporadic_PSL_three_of_inputs (hMinn : MonsterInnerInput)
       have h := UnitaryPilot.co1_fixed_card_quotient hS hna e hσ hD
       rw [hcard] at h
       norm_num at h
-    case Co2 => exact UnitaryPilot.co2_false_of_fixed_component hS hna e hσ hD
+    case Co2 => exact SporadicRefine.false_of_co2_component hS hna e hσ hD
     case Co3 =>
       rcases UnitaryPilot.co3_fixed_card_quotient hS hna e hσ hD with h | h <;>
         rw [hcard] at h <;> norm_num at h

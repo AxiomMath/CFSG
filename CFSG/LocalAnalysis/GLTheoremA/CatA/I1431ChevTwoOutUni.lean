@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutBase
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutUni
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuBadAux.Diag
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerivedOdd
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -74,7 +76,7 @@ theorem u42Layer_fieldAut_psu (h : UnitaryFieldData 2 f K) (hn : 3 ≤ n) {σ : 
     have hcard72 := card_primeFormP_three_two h₀ hq2
     have : Group.IsSolvable (primeFormP h₀ ((1 : GL (Fin 3) (fixSubfield σ)) :
         Matrix (Fin 3) (Fin 3) (fixSubfield σ))) :=
-      CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two
+      AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo
         (by rw [hcard72])
     have : Group.IsSolvable ↥j.range :=
       Group.isSolvable_of_isSolvable_injective (f := eJ.symm.toMonoidHom) eJ.symm.injective

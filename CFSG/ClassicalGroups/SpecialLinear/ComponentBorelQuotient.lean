@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCoverUncond
 public import CFSG.GroupTheory.SylowTwoOfConj
 public import CFSG.LieType.SteinbergBRTriangularSolvable
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +49,7 @@ theorem isMulCommutative_upperTriangular_quotient_pCore {F : Type} [Field F] [Fi
     rw [Nat.card_fun, Nat.card_units, Nat.card_fin]
   have hodd : Odd (Nat.card (Fin n → Fˣ)) := by
     rw [hcard]
-    exact (odd_card_sub_one_of_char_two (F := F)).pow
+    exact (odd_card_sub_one (F := F)).pow
   have himg_bot : (CFSG.pCore 2 ↥B).map φ = ⊥ := by
     have hoddimg : Odd (Nat.card ((CFSG.pCore 2 ↥B).map φ)) :=
       Odd.of_dvd_nat hodd (Subgroup.card_subgroup_dvd_card _)
@@ -105,7 +106,7 @@ theorem isMulCommutative_normalizer_quotient_pCore_of_linear_component
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (m + 1) F
   have hU2 : IsPGroup 2 U := hU.2.1
   have hZcenter : Z ≤ Subgroup.center SL := hker
-  have hoddF : Odd (Nat.card F - 1) := odd_card_sub_one_of_char_two
+  have hoddF : Odd (Nat.card F - 1) := odd_card_sub_one
   have hcenter_dvd : Nat.card (Subgroup.center SL) ∣ Nat.card F - 1 := by
     rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center]
     exact CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_scalars_dvd

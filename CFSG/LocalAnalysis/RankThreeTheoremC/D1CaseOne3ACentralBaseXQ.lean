@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACz
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3AFi22
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3AKappaClass
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

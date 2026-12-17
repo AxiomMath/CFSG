@@ -2,6 +2,10 @@ module
 
 public import CFSG.Monster.GMS.S347
 public import CFSG.Monster.GMS.S342
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,13 +55,6 @@ theorem isConj_of_mem_typeSet {a z₀ x y : G} {K : GMSType} (h : y ∈ typeSet 
     | exact h.1.1
     | exact h.1
 
-theorem commute_of_mul_self {p b : G} (hp : p * p = 1) (hb : b * b = 1)
-    (hpb : (p * b) * (p * b) = 1) : p * b = b * p := by
-  have hpi : p⁻¹ = p := inv_eq_of_mul_eq_one_right hp
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : p * b = (p * b)⁻¹ := eq_inv_of_mul_eq_one_left hpb
-  rw [h1, mul_inv_rev, hpi, hbi]
-
 end Defs
 
 
@@ -82,15 +79,15 @@ theorem even_orderOf_of_mem_twoANbr {a z₀ : G} (hnc : ¬ IsConj a z₀) (ha2 :
     (hab : b ∈ twoBNbr a z₀ a) : Even (orderOf (a * x)) := by
   by_contra hodd
   obtain ⟨k, hk⟩ := Nat.not_even_iff_odd.mp hodd
-  have haa : a * a = 1 := mul_self_eq_one_of_orderOf ha2
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hxA).symm.trans ha2)
-  have hbb : b * b = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hb.1).symm.trans ha2)
+  have haa : a * a = 1 := mul_self_of_orderOf_eq_two ha2
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans ha2)
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb.1).symm.trans ha2)
   have hab2 : (a * b) * (a * b) = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hab.2).symm.trans hz2)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hab.2).symm.trans hz2)
   have hxb2 : (x * b) * (x * b) = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hb.2).symm.trans ha2)
-  have hab' : a * b = b * a := commute_of_mul_self haa hbb hab2
-  have hxb' : x * b = b * x := commute_of_mul_self hxx hbb hxb2
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb.2).symm.trans ha2)
+  have hab' : a * b = b * a := comm_of_sq_eq_one haa hbb hab2
+  have hxb' : x * b = b * x := comm_of_sq_eq_one hxx hbb hxb2
   set g := (a * x) ^ k with hg
   have hga : g * a * g⁻¹ = x := by
     rw [hg, (conj_pow_mul_self haa hxx k).1]
@@ -115,7 +112,7 @@ theorem exists_orderOf_eq_two_pow
     (hxw : x ∈ Subgroup.centralizer ({w} : Set G)) : ∃ k, orderOf (a * x) = 2 ^ k := by
   have haQ : a ∈ leechQ w := mem_leechQ_of_isConj_mul hSLS hTV hL hG (IsConj.refl a) hw haw hwa
   have hxx : x * x = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hxA).symm.trans hG.1.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans hG.1.1)
   have hsq : (a * x) ^ 2 ∈ leechQ w := by
     have h1 : x * a * x⁻¹ ∈ leechQ w := conj_mem_leechQ hxw haQ
     have e : (a * x) ^ 2 = a * (x * a * x⁻¹) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.CodeLatticeUnimodular
 public import CFSG.Monster.Code.Weights
+import CFSG.Shared.Monster.Code.Bits
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.Monster
 open Code
 
 theorem mogCode_allOnes_mem : allOnes ∈ Code.C := Code.Ω_mem_C
-
-private theorem sum_bitLift_eq (d : Fin 24 → ZMod 2) :
-    ∑ i, bitLift (d i) = (hammingNorm d : ℤ) := by
-  rw [hammingNorm_eq_sum_val]
-  push_cast
-  rfl
 
 theorem mogCode_weight_emod_four : ∀ d ∈ Code.C, weight d % 4 = 0 := by
   intro d hd

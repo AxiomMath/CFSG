@@ -35,7 +35,7 @@ theorem chain_shape24 {V : Type*} [CommGroup V] [Finite V] (e : V ≃* W11)
       (greedyOff24 (k := 7) le_rfl) e
       ((Subgroup.map_mono (f := congrHom e) hBA).trans hAR) hBe hB
     have hlen : l.length = 7 := by
-      have hc := (card_of_chainSub hchain (chainAut24_injective e g) hind).symm.trans hB
+      have hc := (chain_card hchain (chainAut24_injective e g) hind).symm.trans hB
       exact Nat.pow_right_injective (le_refl 2) hc
     have hle6 : l.length ≤ 6 := by
       rw [predOff24] at hpred
@@ -46,7 +46,7 @@ theorem chain_shape24 {V : Type*} [CommGroup V] [Finite V] (e : V ≃* W11)
     (T24s2.toSub_injective _ _) card_T24s2 (fun _ h1 h2 => T24s2.mem_invols h1 h2)
     (greedyOff24 (k := rk ↥A) (by omega)) e hAR hA2 hcard
   have hlen : l.length = rk ↥A := by
-    have hc := (card_of_chainSub hchain (chainAut24_injective e g) hind).symm.trans hcard
+    have hc := (chain_card hchain (chainAut24_injective e g) hind).symm.trans hcard
     exact Nat.pow_right_injective (le_refl 2) hc
   have hinv : ∀ a ∈ l, a * a = 1 := (isCommInvol_of_indepList hind).1
   have hd : 11 - Nat.log 2 (fixMasks 11 act24s2 l).length ≤ l.length + 1 := by

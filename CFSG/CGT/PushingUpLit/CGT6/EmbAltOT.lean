@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.InvolutionQuadratic
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltEnd
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltDih
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,24 +18,9 @@ section Basic
 
 variable {V : Type} [CommGroup V]
 
-private theorem commV_zpowers_conj (x g : MulAut V) :
+public theorem commV_zpowers_conj (x g : MulAut V) :
     commV (Subgroup.zpowers (g * x * g⁻¹)) = (commV (Subgroup.zpowers x)).map g.toMonoidHom :=
   CFSG.Quasithin.commV_zpowers_conj_eq x g
-
-private theorem mem_zpowers_sq {x : MulAut V} (hx : x ^ 2 = 1) {z : MulAut V}
-    (hz : z ∈ Subgroup.zpowers x) : z = 1 ∨ z = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have h2 : (orderOf x : ℤ) ∣ 2 := by exact_mod_cast hd
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-  · left
-    have : x = 1 := orderOf_eq_one_iff.mp h1
-    rw [this, one_zpow]
-  · have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-    rw [← zpow_mod_orderOf, h1]
-    rcases hk with hk | hk
-    · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_zero]
-    · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_one]
 
 theorem commV_zpowers_le_fixV_self (hV : ∀ v : V, v ^ 2 = 1) {x : MulAut V}
     (hx : x ^ 2 = 1) : commV (Subgroup.zpowers x) ≤ fixV (Subgroup.zpowers x) :=
@@ -84,7 +71,7 @@ theorem commV_zpowers_le_fixV (hV : ∀ v : V, v ^ 2 = 1) (hm : 7 ≤ m) (hodd :
     rw [← this, mem_fixV.mp hx y hy]
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨z, hz, v, rfl⟩
-  rcases mem_zpowers_sq ht hz with h | h
+  rcases zpowers_eq_of_sq ht hz with h | h
   · rw [h]; simp
   · rw [h]
     have hv : v ∈ commV Y ⊔ fixV Y := by rw [hsplit]; trivial
@@ -96,10 +83,6 @@ theorem commV_zpowers_le_fixV (hV : ∀ v : V, v ^ 2 = 1) (hm : 7 ≤ m) (hodd :
         _ = t x * x⁻¹ := by rw [mul_inv_cancel, mul_one]
     rw [h1]
     exact mul_mem (htC x hx) (inv_mem hx)
-
-private theorem commV_invariant_of_normalizing {Y : Subgroup (MulAut V)} {c : MulAut V}
-    (hnorm : ∀ y ∈ Y, c * y * c⁻¹ ∈ Y) {w : V} (hw : w ∈ commV Y) : c w ∈ commV Y :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hnorm hw
 
 theorem centralizes_of_fix_commV {Y : Subgroup (MulAut V)}
     (hsplit : commV Y ⊔ fixV Y = ⊤) {c : MulAut V} (hnorm : ∀ y ∈ Y, c * y * c⁻¹ ∈ Y)
@@ -140,83 +123,6 @@ private theorem comp_eq_or_commute' {Γ : Type} [Group Γ] [Finite Γ] {t : Γ} 
   rw [hC] at hYd
   exact LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hYd hY
 
-private theorem exists_comm_involutions (m : ℕ) (hm : 6 ≤ m) :
-    ∃ a₁ a₂ : alternatingGroup (Fin m), a₁ ^ 2 = 1 ∧ a₂ ^ 2 = 1 ∧ a₁ ≠ 1 ∧ a₂ ≠ 1 ∧
-      a₁ ≠ a₂ ∧ a₁ * a₂ = a₂ * a₁ := by
-  have hcomm : ∀ {a b c d : Fin m}, a ≠ c → a ≠ d → b ≠ c → b ≠ d →
-      Commute (swap a b) (swap c d) := by
-    intro a b c d hac had hbc hbd
-    have : (swap a b).Disjoint (swap c d) := by
-      intro x
-      by_cases hx : x = a ∨ x = b
-      · right
-        apply swap_apply_of_ne_of_ne
-        · rcases hx with rfl | rfl <;> assumption
-        · rcases hx with rfl | rfl <;> assumption
-      · left
-        simp only [not_or] at hx
-        exact swap_apply_of_ne_of_ne hx.1 hx.2
-    exact this.commute
-  let p : ℕ → Fin m := fun i => if h : i < m then ⟨i, h⟩ else ⟨0, by omega⟩
-  have hp : ∀ i j, i < m → j < m → i ≠ j → p i ≠ p j := fun i j hi hj hij h => by
-    simp only [p, hi, hj, dite_true, Fin.mk.injEq] at h
-    exact hij h
-  have h01 := hp 0 1 (by omega) (by omega) (by omega)
-  have h23 := hp 2 3 (by omega) (by omega) (by omega)
-  have h45 := hp 4 5 (by omega) (by omega) (by omega)
-  have hsq : ∀ {a b : Fin m}, a ≠ b → swap a b * swap a b = 1 := fun _ => swap_mul_self _ _
-  have c01_23 := hcomm (a := p 0) (b := p 1) (c := p 2) (d := p 3) (hp 0 2 (by omega) (by omega)
-    (by omega)) (hp 0 3 (by omega) (by omega) (by omega)) (hp 1 2 (by omega) (by omega) (by omega))
-    (hp 1 3 (by omega) (by omega) (by omega))
-  have c01_45 := hcomm (a := p 0) (b := p 1) (c := p 4) (d := p 5) (hp 0 4 (by omega) (by omega)
-    (by omega)) (hp 0 5 (by omega) (by omega) (by omega)) (hp 1 4 (by omega) (by omega) (by omega))
-    (hp 1 5 (by omega) (by omega) (by omega))
-  have c23_45 := hcomm (a := p 2) (b := p 3) (c := p 4) (d := p 5) (hp 2 4 (by omega) (by omega)
-    (by omega)) (hp 2 5 (by omega) (by omega) (by omega)) (hp 3 4 (by omega) (by omega) (by omega))
-    (hp 3 5 (by omega) (by omega) (by omega))
-  have mem1 : swap (p 0) (p 1) * swap (p 2) (p 3) ∈ alternatingGroup (Fin m) := by
-    rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap h01,
-      Equiv.Perm.sign_swap h23]
-    decide
-  have mem2 : swap (p 0) (p 1) * swap (p 4) (p 5) ∈ alternatingGroup (Fin m) := by
-    rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap h01,
-      Equiv.Perm.sign_swap h45]
-    decide
-  refine ⟨⟨_, mem1⟩, ⟨_, mem2⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply Subtype.ext
-    show (swap (p 0) (p 1) * swap (p 2) (p 3)) ^ 2 = 1
-    rw [c01_23.mul_pow, pow_two, pow_two, hsq h01, hsq h23, mul_one]
-  · apply Subtype.ext
-    show (swap (p 0) (p 1) * swap (p 4) (p 5)) ^ 2 = 1
-    rw [c01_45.mul_pow, pow_two, pow_two, hsq h01, hsq h45, mul_one]
-  · intro h
-    have := congrArg (fun f : alternatingGroup (Fin m) => (f : Perm (Fin m)) (p 0)) h
-    simp only [Perm.mul_apply, OneMemClass.coe_one, Perm.coe_one, id_eq] at this
-    rw [swap_apply_of_ne_of_ne (hp 0 2 (by omega) (by omega) (by omega))
-      (hp 0 3 (by omega) (by omega) (by omega)), swap_apply_left] at this
-    exact h01 this.symm
-  · intro h
-    have := congrArg (fun f : alternatingGroup (Fin m) => (f : Perm (Fin m)) (p 0)) h
-    simp only [Perm.mul_apply, OneMemClass.coe_one, Perm.coe_one, id_eq] at this
-    rw [swap_apply_of_ne_of_ne (hp 0 4 (by omega) (by omega) (by omega))
-      (hp 0 5 (by omega) (by omega) (by omega)), swap_apply_left] at this
-    exact h01 this.symm
-  · intro h
-    have := congrArg (fun f : alternatingGroup (Fin m) => (f : Perm (Fin m)) (p 2)) h
-    simp only [Perm.mul_apply] at this
-    rw [swap_apply_left, swap_apply_of_ne_of_ne (hp 2 4 (by omega) (by omega) (by omega))
-      (hp 2 5 (by omega) (by omega) (by omega)),
-      swap_apply_of_ne_of_ne (hp 2 0 (by omega) (by omega) (by omega))
-        (hp 2 1 (by omega) (by omega) (by omega)),
-      swap_apply_of_ne_of_ne (hp 3 0 (by omega) (by omega) (by omega))
-        (hp 3 1 (by omega) (by omega) (by omega))] at this
-    exact h23.symm this
-  · apply Subtype.ext
-    show (swap (p 0) (p 1) * swap (p 2) (p 3)) * (swap (p 0) (p 1) * swap (p 4) (p 5)) =
-      (swap (p 0) (p 1) * swap (p 4) (p 5)) * (swap (p 0) (p 1) * swap (p 2) (p 3))
-    exact ((Commute.refl (swap (p 0) (p 1))).mul_right c01_45 |>.mul_left
-      (c01_23.symm.mul_right c23_45 |>.symm.symm)).eq
-
 variable {V : Type} [CommGroup V] [Finite V] {G T Y : Subgroup (MulAut V)}
 
 theorem EndCfg4.normalizes_of_commute (h2 : Alt2Rank1) (h : EndCfg4 G T Y)
@@ -237,7 +143,7 @@ theorem EndCfg4.normalizes_of_commute (h2 : Alt2Rank1) (h : EndCfg4 G T Y)
     exact this
   · exfalso
     obtain ⟨ε⟩ := hY
-    obtain ⟨a₁, a₂, ha1, ha2, ha1n, ha2n, ha12, hac⟩ := exists_comm_involutions m (by omega)
+    obtain ⟨a₁, a₂, ha1, ha2, ha1n, ha2n, ha12, hac⟩ := cbp_exists_comm_involutions m (by omega)
     obtain ⟨y₁, rfl⟩ := ε.surjective a₁
     obtain ⟨y₂, rfl⟩ := ε.surjective a₂
     have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
@@ -334,7 +240,7 @@ theorem EndCfg4.commV_ne (h2 : Alt2Rank1) (h : EndCfg4 G T Y) (hV : ∀ v : V, v
     Subgroup.subset_closure ⟨(c : MulAut V), Subgroup.mem_zpowers _, e, rfl⟩
   have hw2 : (c : MulAut V) e * e⁻¹ ∈ fixV Y := hP1 (heq ▸ hw1)
   have hw3 : (c : MulAut V) e * e⁻¹ ∈ commV Y :=
-    mul_mem (commV_invariant_of_normalizing hnorm he) (inv_mem he)
+    mul_mem (commV_invariant_norm hnorm he) (inv_mem he)
   have h5 : (c : MulAut V) e * e⁻¹ ∈ commV Y ⊓ fixV Y := ⟨hw3, hw2⟩
   rw [hEC, Subgroup.mem_bot, mul_inv_eq_one] at h5
   exact hce h5

@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S13e
 import CFSG.LocalAnalysis.UniquenessCase.UC22S13f
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Thirteen4a
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +39,7 @@ theorem uc22s13g_orderOf_mk {M : Subgroup G} {x₀ : G} (hx₀M : x₀ ∈ M) {r
     have h1 : (⟨x₀, hx₀M⟩ : ↥M) ^ r = 1 := Subtype.ext (by simpa using hx₀1)
     rw [← map_pow, h1, map_one]
   · intro h1
-    obtain ⟨k, hk⟩ := uc22s13b_isPGroup_pCoreOf M ⟨x₀, (uc22s13b_mem_pCoreOf_iff hx₀M).2 h1⟩
+    obtain ⟨k, hk⟩ := Quasithin.H13.I1277.pcore_isPGroup M ⟨x₀, (uc22s13b_mem_pCoreOf_iff hx₀M).2 h1⟩
     have h3 : x₀ ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
     have h4 : r ∣ 2 ^ k := by
       rw [← hx₀r]
@@ -170,10 +174,10 @@ theorem uc22s13g_endgame (hThin : PartTwo.ThinList13) (hCyc : CyclicSylowThreeOu
     rw [map_zpow, map_pow, hconj]
     exact zpow_mem (pow_mem hwL _) i
   have hAp : IsPGroup q A :=
-    IsPGroup.of_card (n := 1) (by rw [hA, PartTwo.s13_card_map_conj, hAq, pow_one])
+    IsPGroup.of_card (n := 1) (by rw [hA, card_map_mulAutConj, hAq, pow_one])
   have hcent : L ⊓ centralizer (A : Set G) ≤ D.M.map (MulAut.conj g⁻¹).toMonoidHom :=
     inf_le_right.trans ((centralizer_le_normalizer _).trans
-      (PartTwo.s13_normalizer_map_conj_le g⁻¹ hNA))
+      (normalizer_map_conj_le g⁻¹ hNA))
   exact uc22s13b_mem_of_odd hq hq2 (PartTwo.s13_le_of_mem_calC hL) (hS.hyp131.normal L hL)
     hL.2.1 hAp (hAL.trans (uc22s13f_cMStar_le _ _)) hAL hcent
     (sup_le (PartTwo.s13_le_of_mem_calC hK) (uc22s13f_cMStar_le _ _))
@@ -209,7 +213,7 @@ theorem r133_of (hThin : PartTwo.ThinList13)
   · exact Or.inr hexc
   refine Or.inl ?_
   have hr2 : r ≠ 2 := by
-    have := PartTwo.s13_seven_le_of_dvd hs hr hrs
+    have := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrs
     omega
   have hrn : r ∣ 2 ^ n - 1 := hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)
   have hthin := PartTwo.s13_thin_of_not_unitary D hS hK hnu

@@ -4,29 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRu
 public import CFSG.Sporadic.Schreier.RuMix
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleSporD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.Sol76.Sig
 
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit
-
-theorem mem_of_isSubnormal_of_orderOf_prime {L : Type*} [Group L] [Finite L] {p : ℕ}
-    (hp : p.Prime) (hp2 : ¬ p ^ 2 ∣ Nat.card L) {K : Subgroup L} (hK : K.IsSubnormal)
-    (hpK : p ∣ Nat.card K) {y : L} (hy : orderOf y = p) : y ∈ K := by
-  revert hpK
-  induction hK with
-  | top => exact fun _ => mem_top y
-  | step H M hHM _ hN ih =>
-    intro hpH
-    have hyM : y ∈ M := ih (hpH.trans (Subgroup.card_dvd_of_le hHM))
-    have : (H.subgroupOf M).Normal := hN
-    have hM2 : ¬ p ^ 2 ∣ Nat.card M := fun h => hp2 (h.trans (Subgroup.card_subgroup_dvd_card M))
-    have hHp : p ∣ Nat.card (H.subgroupOf M) := by
-      rwa [Nat.card_congr (subgroupOfEquivOfLe hHM).toEquiv]
-    have hy' : orderOf (⟨y, hyM⟩ : M) = p := by rw [Subgroup.orderOf_mk, hy]
-    exact Subgroup.mem_subgroupOf.mp
-      (Sporadic.RuSchreier.mem_of_orderOf_prime_of_normal hp hM2 (H.subgroupOf M) hHp hy')
 
 theorem seven_dvd_card_quot_center_of_isComponent {L : Type*} [Group L] [Finite L]
     (hL : Nat.card L = 116480) {a b c d : L} (ha : orderOf a = 13) (hb : orderOf b = 13)

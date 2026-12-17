@@ -143,3 +143,15 @@ set_option compiler.extract_closed false
     pbOK mus sz && fixOK mus sz
 
 end CFSG.LocalAnalysis.GLTheoremA.H1017.Fi24RankNative
+
+end
+
+namespace CFSG.KC.Fi22RkS
+open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi24RankNative
+variable {n : Nat} {I : Array (Array Nat)}
+
+public theorem stabs_get {p : Nat} (hp : p < n) : (stabs n I)[p]! = stabList I p := by
+  unfold stabs
+  rw [getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
+
+end CFSG.KC.Fi22RkS

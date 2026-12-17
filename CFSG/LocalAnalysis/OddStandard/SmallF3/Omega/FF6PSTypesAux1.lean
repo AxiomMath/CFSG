@@ -15,22 +15,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
   {Q : QuadraticForm (ZMod 3) V}
 
 omit [FiniteDimensional (ZMod 3) V] in
-theorem ffOutFF6PSTypes_toProj_eq_or_eq_piOrth {a b : OGroup Q}
-    (h : toProj Q a = toProj Q b) : a = b ∨ a = piOrth Q * b := by
-  have hmem : a / b ∈ piGroup Q := by
-    refine (QuotientGroup.eq_iff_div_mem (N := piGroup Q)).mp ?_
-    change toProj Q a = toProj Q b
-    exact h
-  rcases mem_piGroup_iff.mp hmem with h1 | h1
-  · left
-    rw [div_eq_mul_inv] at h1
-    exact mul_inv_eq_one.mp h1
-  · right
-    rw [div_eq_mul_inv] at h1
-    rw [← h1]
-    group
-
-omit [FiniteDimensional (ZMod 3) V] in
 theorem ffOutFF6PSTypes_conj_map {G : Type*} [Group G] (f : OGroup Q →* G)
     (a b : OGroup Q) : f a * f b * (f a)⁻¹ = f (a * b * a⁻¹) := by
   rw [map_mul, map_mul, map_inv]

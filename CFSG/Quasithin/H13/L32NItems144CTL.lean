@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32NItems144CTL9
 public import CFSG.Quasithin.H13.L32NItems144CTL4
 public import CFSG.Quasithin.H13.L32NItems144CTL8
 public import CFSG.Quasithin.H13.L32NLem1445a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -115,7 +117,7 @@ theorem lemma1444CTL_holds (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 :
       (L14332.l32nH_le_normalizer_fsuU T V (S.Wg_le_H hxW)) q).mp hq
   rcases S.cfg.map_conj_cases hxU with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact false_of_normalizes S h12213 h13322 hV hD hxW hxQ
-      (Q8SqE9.mem_normalizer_of_map_eq h1) (Q8SqE9.mem_normalizer_of_map_eq h2)
+      (linodd_mem_normalizer_of_map_eq h1) (linodd_mem_normalizer_of_map_eq h2)
   · obtain ⟨σ, hσW, hσQ, hσ2, h12, h21⟩ := exists_swap_invol S hxW hxQ h1 h2
     exact false_of_swap S h331 h12213 h13322 hV h37 h39 hRest
       (lemma1434One_of_inputs h1332 h1352 h1381) hK9 hD hσW hσQ hσ2

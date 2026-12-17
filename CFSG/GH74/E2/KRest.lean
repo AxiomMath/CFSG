@@ -64,7 +64,7 @@ theorem k0Rest2_of (h1 : Sz8Facts) (h2 : TwoM12Facts) (h3 : TwoSz8Facts) : K0Res
     intro K _ _ hK α hα2 hα1 L hL hq
     rcases hK with hK | hK | hK
     · exact absurd (h1.fixed_solvable K hK α hα2 hα1 L hL)
-        (CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq)
+        (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq)
     · exact ⟨h2.pumpUp K hK α hα2 hα1 L hL hq, hK⟩
     · exact (h3.fixed_false K hK α hα2 hα1 L hL hq).elim
 

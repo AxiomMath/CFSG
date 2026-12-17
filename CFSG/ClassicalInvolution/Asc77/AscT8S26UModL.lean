@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8S26UModLA
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26UDesc
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26UDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -392,22 +393,6 @@ theorem s26_center_of_conj {G : Type} [Group G] (g x : G)
   rw [e, e'] at this
   exact mul_left_cancel (mul_right_cancel this)
 
-theorem s26_odd_of_pow_mod_four {p e : ℕ} (h : p ^ e % 4 = 3) : Odd e := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even] at hne
-  obtain ⟨k, rfl⟩ := hne
-  have hsq : p ^ (k + k) = (p ^ k) ^ 2 := by
-    rw [← pow_mul]
-    ring_nf
-  rw [hsq] at h
-  rcases Nat.even_or_odd (p ^ k) with ⟨j, hj⟩ | ⟨j, hj⟩
-  · rw [hj] at h
-    ring_nf at h
-    omega
-  · rw [hj] at h
-    ring_nf at h
-    omega
-
 open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank in
 theorem s26_aut164L (p : ℕ) [Fact p.Prime] : S26Aut164L p := by
   intro e hadm h4 Y _ ψ hker hsurj R hR s hs n hn hord β hβ hβ2
@@ -424,7 +409,7 @@ theorem s26_aut164L (p : ℕ) [Fact p.Prime] : S26Aut164L p := by
     obtain ⟨σ, -, -, -, hcard, -⟩ := finite_field_automorphism_fixed_field_cardinality
       (F := GaloisField p e) (Fact.out : p.Prime) (Nat.one_le_iff_ne_zero.mpr he) hF
     rw [hcard]
-    exact s26_odd_of_pow_mod_four h4
+    exact odd_of_pow_mod_four_eq_three h4
   have hperf : Group.IsPerfect SL(3, GaloisField p e) :=
     Group.isPerfect_def.2 (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero .PSL 3 p e
       Fact.out trivial hadm).1.1

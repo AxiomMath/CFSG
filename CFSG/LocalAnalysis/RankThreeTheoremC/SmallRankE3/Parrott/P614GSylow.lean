@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614GBender
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614GAlt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1BlockPushUp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -146,7 +147,7 @@ theorem false_of_sylow (c : Ctx M B H S K z) (hTI : KFactBenderTI) (hGen : KFact
   obtain ⟨Y, hYX, hYsub, hYX', hYC⟩ := hCGT G (K ⊔ S) S (c.kGroup _ hXH) hchar hSX hne
   have hYK : Y ≤ K := le_of_le_sup_of_isShort2 c.isPGroup_S hSK hYX hYX'.1.1
   have hYsubK : IsSubnormal Y K := by
-    have h := isSubnormal_inf_of_normal hYsub le_sup_left
+    have h := RankThreeUC.S15.GN15.isSubnormal_inf_normal hYsub le_sup_left
       (normal_subgroupOf_sup_of_le_normalizer_left hSK)
     rwa [inf_eq_left.mpr hYK] at h
   rcases (c.subnormal_cases hYsubK rfl).2 with hYO | hYtop

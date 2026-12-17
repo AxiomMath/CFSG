@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec84InputStmt
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Int.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem psu6TwoPart_holds : PSU6TwoPartStatement := by
     have hi2 : 2 ≤ i := (Finset.mem_Icc.mp hi).1
     have hodd : Odd (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) :=
       Even.sub_odd (hqe.pow_of_ne_zero (by omega)) hneg.pow
-    have hnn := CFSG.Timmesfeld.ClassicalOrders.pow_sub_neg_one_pow_nonneg h1q i
+    have hnn := arith_twisted_nonneg h1q i
     rw [← Int.odd_natCast, Int.toNat_of_nonneg hnn]
     exact hodd
   have hPodd : Odd (∏ i ∈ Finset.Icc 2 6, (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i).toNat) :=
@@ -35,7 +36,7 @@ theorem psu6TwoPart_holds : PSU6TwoPartStatement := by
       (fun n : ℕ => Odd n) (fun a b ha hb => Odd.mul ha hb) odd_one hfac
   have hdvd : (2 ^ f + 1 : ℕ) ∣ (((2 ^ f : ℕ) : ℤ) ^ 3 - (-1) ^ 3).toNat := by
     rw [← Int.natCast_dvd_natCast,
-      Int.toNat_of_nonneg (CFSG.Timmesfeld.ClassicalOrders.pow_sub_neg_one_pow_nonneg h1q 3)]
+      Int.toNat_of_nonneg (arith_twisted_nonneg h1q 3)]
     have e1 : ((2 ^ f + 1 : ℕ) : ℤ) = ((2 ^ f : ℕ) : ℤ) + 1 := by
       rw [Nat.cast_add, Nat.cast_one]
     have e2 : ((2 ^ f : ℕ) : ℤ) ^ 3 - (-1) ^ 3 = ((2 ^ f : ℕ) : ℤ) ^ 3 + 1 ^ 3 := by

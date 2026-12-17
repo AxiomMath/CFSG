@@ -8,6 +8,9 @@ import CFSG.RankThree.LocalRank.ThetaCoreQuotients
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCommutatorFactorization
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.RankThree.LocalRank.SolvablePrimeComplementCore
 
 public section
 
@@ -103,26 +106,13 @@ theorem commutator_le_centralizer_of_normalizes {X : Type*} [Group X] {Q K S : S
     _ = q * s * q⁻¹ * (s⁻¹ * k) := by rw [h2']
     _ = ⁅q, s⁆ * k := by simp only [commutatorElement_def]; group
 
-theorem commutator_le_left_of_normalizes {X : Type*} [Group X] {Q S : Subgroup X}
-    (hSQ : S ≤ normalizer (Q : Set X)) : ⁅Q, S⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq s hs
-  have h := (Subgroup.mem_normalizer_iff.mp (hSQ hs) q).mp hq
-  have h' := (Subgroup.mem_normalizer_iff.mp (hSQ (S.inv_mem hs)) q).mp hq
-  rw [commutatorElement_def]
-  have e : q * s * q⁻¹ * s⁻¹ = q * (s * q⁻¹ * s⁻¹) := by group
-  rw [e]
-  refine Q.mul_mem hq ?_
-  have := Q.inv_mem ((Subgroup.mem_normalizer_iff.mp (hSQ hs) q).mp hq)
-  simpa [mul_assoc] using this
-
 theorem eq_bot_of_centralizes_pcore_and_layer {X : Type*} [Group X] [Finite X] {p : ℕ}
     (hp : p.Prime) (hθ : aschbacherSolvableCore p X = ⊥) {T : Subgroup X} (hT : ¬ p ∣ Nat.card T)
     (hTP : T ≤ Subgroup.centralizer (pCore p X : Set X))
     (hTE : T ≤ Subgroup.centralizer (layer X : Set X)) : T = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hTF : T ≤ Subgroup.centralizer (fittingSubgroup X : Set X) :=
-    hTP.trans (Subgroup.centralizer_le (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot
+    hTP.trans (Subgroup.centralizer_le (S8.fittingSubgroup_le_pCore_of_theta_eq_bot
       hp hθ))
   have hTstar : T ≤ Subgroup.centralizer (generalizedFitting X : Set X) := by
     rw [Subgroup.le_centralizer_iff, generalizedFitting, sup_le_iff]
@@ -136,7 +126,7 @@ theorem eq_bot_of_centralizes_pcore_and_layer {X : Type*} [Group X] [Finite X] {
   have hCsF : Cs ≤ fittingSubgroup X :=
     CFSG.LocalCores.fitting_characteristic.2.2 Cs hCsn inferInstance
   have hTP' : T ≤ pCore p X :=
-    hTstar.trans (hCsF.trans (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot hp hθ))
+    hTstar.trans (hCsF.trans (S8.fittingSubgroup_le_pCore_of_theta_eq_bot hp hθ))
   have hTp : IsPGroup p T := pCore_isPGroup.to_le hTP'
   rcases hTp.card_eq_or_dvd with h1 | hdvd
   · exact Subgroup.card_eq_one.mp h1
@@ -170,7 +160,7 @@ theorem normal_p_core_centralizing_two_commutator_produces_theta_component_of
     intro J hJ
     have h : ⁅Q.map π, A.map π⁆ = Q.map π := by
       rw [← Subgroup.map_commutator, hQA]
-    have h2 := commutator_le_normalizer_of_components (H := Q.map π) (B := A.map π) hAbar hJ
+    have h2 := S8.commutator_normalizes_component (U := Q.map π) (E := A.map π) hAbar hJ
     rwa [h] at h2
   have hzA : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.mpr ha
   have hzQ : Subgroup.zpowers a ≤ normalizer (Q : Set H) := hzA.trans hAQ
@@ -202,7 +192,7 @@ theorem normal_p_core_centralizing_two_commutator_produces_theta_component_of
       rw [Subgroup.map_eq_bot_iff] at h1
       exact h1.trans (QuotientGroup.ker_mk' N).le
     have hDQN : ⁅Q, Subgroup.zpowers a⁆ ≤ Q ⊓ N :=
-      le_inf (commutator_le_left_of_normalizes hzQ) hD1
+      le_inf (comm_le_of_le_normalizer hzQ) hD1
     have hcenQN : ⁅Q ⊓ N, Subgroup.zpowers a⁆ = ⊥ := by
       have h1 := Subgroup.commutator_mono (le_refl (Q ⊓ N)) hzA
       rw [Subgroup.commutator_comm (Q ⊓ N) A] at h1
@@ -219,7 +209,7 @@ theorem normal_p_core_centralizing_two_commutator_produces_theta_component_of
       exact Subgroup.le_normalizer_map π
         (Subgroup.mem_map_of_mem π (hzQ (Subgroup.mem_zpowers a)))
     set T := ⁅Q.map π, Subgroup.zpowers (π a)⁆ with hT
-    have hTQ : T ≤ Q.map π := commutator_le_left_of_normalizes hzπ
+    have hTQ : T ≤ Q.map π := comm_le_of_le_normalizer hzπ
     have hTE : T ≤ Subgroup.centralizer (layer (H ⧸ N) : Set (H ⧸ N)) := by
       rw [le_centralizer_layer_iff]
       intro J hJ

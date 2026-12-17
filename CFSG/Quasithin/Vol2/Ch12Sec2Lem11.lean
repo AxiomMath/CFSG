@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11Stmts
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7
 public import CFSG.Quasithin.Vol2.KGFact4413PGt3
 public import CFSG.Quasithin.Vol2.Ch12Sec2StatementsPrime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,8 +25,8 @@ omit [Finite G] in
 theorem card_of_lieModel_psl_two {Q : Type} [Group Q] {m : ℕ} (h : LieModel Q .PSL 2 2 m) :
     Nat.card Q = 2 ^ m * (4 ^ m - 1) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
-  have h2 := L34.two_le_card_field K
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
+  have h2 := HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two K
   rw [hK] at h2
   have hm : 1 ≤ m := by
     rcases Nat.eq_zero_or_pos m with h0 | h0
@@ -63,24 +68,24 @@ theorem card_of_list443 {Q : Type} [Group Q] [Finite Q]
       Nat.card Q = 360 ∨ Nat.card Q = 2520 ∨ Nat.card Q = 1080 ∨ Nat.card Q = 6048 := by
   rcases h with ⟨n, -, hn⟩ | h3 | h4 | he | he | ⟨-, hZ, he⟩ | hU
   · exact Or.inl ⟨n, card_of_lieModel_psl_two hn⟩
-  · obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel h3
+  · obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel h3
     rw [Nat.card_congr e.toEquiv, card_sl_zmod_two]
     exact Or.inr (Or.inl (by decide))
-  · obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel h4
+  · obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel h4
     rw [Nat.card_congr e.toEquiv, card_sl_zmod_two]
     exact Or.inr (Or.inr (Or.inl (by decide)))
   · obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
     exact Or.inr (Or.inr (Or.inr (Or.inl (by decide))))
   · obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by decide)))))
   · obtain ⟨e⟩ := he
     rw [(Subgroup.center Q).card_eq_card_quotient_mul_card_subgroup, hZ,
-      Nat.card_congr e.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+      Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by decide))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Lem7.card_of_lieModel_psu_three_three hU))))))
+      (LieModel.card_psu_three_three hU))))))
 
 omit [Finite G] in
 theorem oTwoUpper_eq_self_of_odd {A : Subgroup G} (hA : Odd (Nat.card A)) : oTwoUpper A = A :=
@@ -120,20 +125,20 @@ theorem stmt12_2_11_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3
       Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 1080 ∨ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := by
     rcases hcase with ⟨e⟩ | ⟨-, hZ, he, -, -⟩ | ⟨hU, -, -⟩
     · obtain ⟨e⟩ := e
-      exact Or.inl (by rw [Nat.card_congr e.toEquiv, Lem8.card_sl_five_zmod_two])
+      exact Or.inl (by rw [Nat.card_congr e.toEquiv, card_sl_five_zmod_two])
     · obtain ⟨e⟩ := he
       refine Or.inr (Or.inl ?_)
       rw [(Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)).card_eq_card_quotient_mul_card_subgroup, hZ,
-        Nat.card_congr e.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+        Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
       decide
-    · exact Or.inr (Or.inr (card_of_lieModel_psu_three_three hU))
+    · exact Or.inr (Or.inr (LieModel.card_psu_three_three hU))
   have key : 1 < E1.nParam H → ∀ (C : Subgroup G), C ≤ H ⊓ M → Odd (Nat.card C) →
       (∃ k : ℕ, C.relIndex (H ⊓ M) = 2 ^ k) → ∀ (p : ℕ) (A : Subgroup G), p.Prime → 3 < p →
       A ≤ C → A ≠ ⊥ → IsElemAbelian p A → (A : Set G) * (T : Set G) = (T : Set G) * A →
         False := by
     intro hn C hCHM hCodd hChall p A hp hp3 hAC hA1 hAel hAT
     have hAHM : A ≤ H ⊓ M := hAC.trans hCHM
-    have hNA := Ch4.lemma4413NAPGt3_of hE G H T (H ⊓ M) hH.simple hH.nonabelian hH.qtke hHs.1.2
+    have hNA := CFSG.Quasithin.H13.Ch4.lemma4413NAPGt3_of_lie hE G H T (H ⊓ M) hH.simple hH.nonabelian hH.qtke hHs.1.2
       hn hmin.isSylow hmin.uniqueMax C hCHM hCodd hChall p A hp hp3 hAC hAel hAT
     have hAMV : A ≤ hH.MV := fun a ha => ⟨(hAHM ha).2, (hHMV ▸ hAHM ha).2⟩
     have hAN : A ≤ Subgroup.normalizer (V : Set G) := fun a ha => (hAMV ha).2
@@ -159,7 +164,7 @@ theorem stmt12_2_11_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3
       ·
         have h9 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 9999360 := by
           obtain ⟨e⟩ := e
-          rw [Nat.card_congr e.toEquiv, Lem8.card_sl_five_zmod_two]
+          rw [Nat.card_congr e.toEquiv, card_sl_five_zmod_two]
         rcases card_of_list443 hlist with ⟨n, hn'⟩ | h | h | h | h | h | h
         · exact psl_two_card_ne (m := n) _ (Or.inl rfl) (hn'.symm.trans h9)
         all_goals rw [h9] at h; exact absurd h (by decide)
@@ -167,7 +172,7 @@ theorem stmt12_2_11_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3
         have h10 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 1080 := by
           obtain ⟨e⟩ := hA6
           rw [(Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)).card_eq_card_quotient_mul_card_subgroup,
-            hZ, Nat.card_congr e.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+            hZ, Nat.card_congr e.toEquiv, card_altGroup (by norm_num)]
           decide
         rcases hrest with ⟨-, -, -, hhat, -⟩ | ⟨m, -, hLie, -⟩ | ⟨hL3, -⟩
         · obtain ⟨⟨z, hzZ, hzV⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
@@ -184,18 +189,18 @@ theorem stmt12_2_11_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3
           exact hhat ⟨hperf, hZ, hA6⟩ hcard6 z ⟨hzV, hzTL⟩ hord (hv z ⟨hzV, hzT⟩ hz1')
         · exact psl_two_card_ne (m := 2 * m) _ (Or.inr (Or.inl rfl))
             ((card_of_lieModel_psl_two hLie).symm.trans h10)
-        · obtain ⟨e3⟩ := nonempty_mulEquiv_sl_two_of_lieModel hL3
+        · obtain ⟨e3⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL3
           rw [Nat.card_congr e3.toEquiv] at h10
           rcases card_sl_three_four_five (Or.inl rfl) with h | h | h <;> rw [h] at h10 <;>
             exact absurd h10 (by decide)
       ·
-        have h60 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := card_of_lieModel_psu_three_three hU
+        have h60 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := LieModel.card_psu_three_three hU
         rcases hrest with ⟨-, -, -, -, hU33⟩ | ⟨m, -, hLie, -⟩ | ⟨hL3, -⟩
         · obtain ⟨V₃, hV₃, hV₃c, hV₃n, hno⟩ := hU33 hU hV6
           exact hno (hV3 V₃ hV₃ hV₃c hV₃n)
         · exact psl_two_card_ne (m := 2 * m) _ (Or.inr (Or.inr rfl))
             ((card_of_lieModel_psl_two hLie).symm.trans h60)
-        · obtain ⟨e3⟩ := nonempty_mulEquiv_sl_two_of_lieModel hL3
+        · obtain ⟨e3⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL3
           rw [Nat.card_congr e3.toEquiv] at h60
           rcases card_sl_three_four_five (Or.inl rfl) with h | h | h <;> rw [h] at h60 <;>
             exact absurd h60 (by decide)

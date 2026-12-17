@@ -33,50 +33,6 @@ theorem exists_zpow_mul_of_mem_zpowers_sup' {G : Type*} [Group G] {K : Subgroup 
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   exact ⟨i, k, hk, hak.symm⟩
 
-theorem isElemAbelian_sup_of_commute {G : Type*} [Group G] {E F : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 E) (hF : CFSG.Open.IsElemAbelian 3 F)
-    (hcomm : ∀ e ∈ E, ∀ f ∈ F, e * f = f * e) : CFSG.Open.IsElemAbelian 3 (E ⊔ F) := by
-  have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hFc : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hF.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hN : E ≤ Subgroup.normalizer (F : Set G) := fun e he =>
-    Subgroup.centralizer_le_normalizer F (Subgroup.mem_centralizer_iff.mpr fun f hf =>
-      (hcomm e he f hf).symm)
-  have hset : ((E ⊔ F : Subgroup G) : Set G) = E * F :=
-    Subgroup.coe_mul_of_left_le_normalizer_right E F hN
-  have hmem : ∀ x ∈ E ⊔ F, ∃ e ∈ E, ∃ f ∈ F, x = e * f := fun x hx => by
-    have : x ∈ ((E ⊔ F : Subgroup G) : Set G) := hx
-    rw [hset] at this
-    obtain ⟨e, he, f, hf, h⟩ := this
-    exact ⟨e, he, f, hf, h.symm⟩
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨e, he, f, hf, hx⟩ := hmem x x.2
-    obtain ⟨e', he', f', hf', hy⟩ := hmem y y.2
-    show (x : G) * y = y * x
-    rw [hx, hy]
-    have c1 : Commute e e' := hEc e he e' he'
-    have c2 : Commute e f' := hcomm e he f' hf'
-    have c3 : Commute f e' := (hcomm e' he' f hf).symm
-    have c4 : Commute f f' := hFc f hf f' hf'
-    exact (Commute.mul_left (c1.mul_right c2) (c3.mul_right c4)).eq
-  · obtain ⟨e, he, f, hf, rfl⟩ := hmem x hx
-    have c : Commute e f := hcomm e he f hf
-    rw [c.mul_pow, hE.2 e he, hF.2 f hf, mul_one]
-
-theorem commutatorElement_mul_mul' {G : Type*} [Group G] {x y s₁ s₂ : G} (h1 : Commute x s₁)
-    (h2 : Commute x y) (h3 : Commute x s₂) (h4 : Commute y s₁) (h5 : Commute y s₂) :
-    ⁅x * s₁, y * s₂⁆ = ⁅s₁, s₂⁆ := by
-  have hx : Commute x (s₁ * y * s₂ * s₁⁻¹) :=
-    ((h1.mul_right h2).mul_right h3).mul_right h1.inv_right
-  have hy : Commute y (s₂ * s₁⁻¹ * s₂⁻¹) := (h5.mul_right h4.inv_right).mul_right h5.inv_right
-  calc ⁅x * s₁, y * s₂⁆ = x * (s₁ * y * s₂ * s₁⁻¹) * x⁻¹ * (s₂⁻¹ * y⁻¹) := by
-        rw [commutatorElement_def]; group
-    _ = (s₁ * y * s₂ * s₁⁻¹) * (s₂⁻¹ * y⁻¹) := by rw [hx.eq, mul_inv_cancel_right]
-    _ = s₁ * (y * (s₂ * s₁⁻¹ * s₂⁻¹)) * y⁻¹ := by group
-    _ = s₁ * ((s₂ * s₁⁻¹ * s₂⁻¹) * y) * y⁻¹ := by rw [hy.eq]
-    _ = ⁅s₁, s₂⁆ := by rw [commutatorElement_def]; group
-
 theorem zpow_eq_one_of_zpow_mem' {G : Type*} [Group G] {c : G} (hc3 : c ^ 3 = 1)
     {M : Subgroup G} (hcM : c ∉ M) {k : ℤ} (hk : c ^ k ∈ M) : c ^ k = 1 := by
   have hck : c ^ k = c ^ (k % 3) := by
@@ -136,10 +92,6 @@ theorem pow_three_mul_of_central {G : Type*} [Group G] {f e u : G} (hf3 : f ^ 3 
     _ = u * ((u * u) * (f * f)) * (f * (e * e)) * e := by rw [hfuu]
     _ = (u * u * u) * (f * f * f) * (e * e * e) := by group
     _ = 1 := by rw [hu3', hf3', he3']; group
-
-theorem zpow_pow_three_eq_one {G : Type*} [Group G] {c : G} (hc3 : c ^ 3 = 1) (k : ℤ) :
-    (c ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
 
 end M12Inv
 

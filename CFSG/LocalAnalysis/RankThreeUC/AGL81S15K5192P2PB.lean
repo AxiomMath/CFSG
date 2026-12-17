@@ -3,22 +3,13 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsPair
 public import CFSG.LieType.BorelTits.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.QuasithinUnique KFactsPair
-
-private theorem exists_odd_map_eq {G H : Type*} [Group G] [Finite G] [Group H] (f : G →* H)
-    (x : G) (hx : Odd (orderOf (f x))) : ∃ y : G, Odd (orderOf y) ∧ f y = f x := by
-  obtain ⟨a, m, hm, hxm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime
-    (Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hx) : Nat.Coprime (2 ^ a) (orderOf (f x)))
-  have h0 : Odd (orderOf (x ^ 2 ^ a)) := by
-    refine Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one ?_)
-    rw [← pow_mul, ← hxm, pow_orderOf_eq_one]
-  exact ⟨(x ^ 2 ^ a) ^ j, Odd.of_dvd_nat h0 (orderOf_pow_dvd j), by rw [map_pow, map_pow, hj]⟩
 
 private theorem mem_alternatingGroup_of_odd {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Equiv.Perm α} (h : Odd (orderOf σ)) : σ ∈ alternatingGroup α := by

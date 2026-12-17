@@ -6,6 +6,10 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -13,44 +17,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup CFSG.Open
 open scoped commutatorElement Pointwise
-
-private lemma w16l_orderOf_eq_two {L : Type*} [Group L] {t : L} (ht2 : t * t = 1) (ht1 : t ≠ 1) :
-    orderOf t = 2 := by
-  refine orderOf_eq_prime ?_ ht1
-  simpa [pow_two] using ht2
-
-private lemma w16l_card_zpowers_of_order_two {L : Type*} [Group L] {t : L}
-    (ht : orderOf t = 2) : Nat.card (Subgroup.zpowers t) = 2 := by
-  rw [Nat.card_zpowers, ht]
-
-private lemma w16l_odd_card_fusionOddCore_aux (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (fusionOddCore H)) := by
-  have h : fusionOddCore H = CFSG.pPrimeCore 2 H := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext N
-    exact and_congr Iff.rfl Nat.coprime_two_left.symm
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := H))
-
-private lemma w16l_zpowers_eq_one_or {L : Type*} [Group L] {u : L} (hu : u * u = 1) {x : L}
-    (hx : x ∈ Subgroup.zpowers u) : x = 1 ∨ x = u := by
-  let K : Subgroup L :=
-    { carrier := {y : L | y = 1 ∨ y = u}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl hu
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (inv_eq_of_mul_eq_one_right hu) }
-  exact (Subgroup.zpowers_le (g := u) (H := K)).mpr (Or.inr rfl) hx
 
 private lemma w16l_eq_top_of_ker_le_of_map_eq_top {G H : Type*} [Group G] [Group H]
     (f : G →* H) {S : Subgroup G} (hker : f.ker ≤ S) (hmap : S.map f = ⊤) : S = ⊤ := by
@@ -74,10 +40,10 @@ theorem w16l_one_structure {L X : Type} [Group L] [Finite L] [Group X] [Finite X
   let T : Subgroup L := Subgroup.zpowers t
   let OX : Subgroup X := fusionOddCore X
   let E0 : Subgroup L := OX.comap ψ
-  have ht : orderOf t = 2 := w16l_orderOf_eq_two ht2 ht1
-  have hTcard : Nat.card T = 2 := w16l_card_zpowers_of_order_two ht
-  have hOodd : Odd (Nat.card (fusionOddCore L)) := w16l_odd_card_fusionOddCore_aux L
-  have hOXodd : Odd (Nat.card OX) := w16l_odd_card_fusionOddCore_aux X
+  have ht : orderOf t = 2 := orderOf_eq_two' ht2 ht1
+  have hTcard : Nat.card T = 2 := card_zpowers_eq_two ht
+  have hOodd : Odd (Nat.card (fusionOddCore L)) := CGT.Timmesfeld75.odd_card_fusionOddCore L
+  have hOXodd : Odd (Nat.card OX) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hE0normal : E0.Normal := inferInstance
   have hmapE0 : E0.map ψ = OX := by
     simpa [E0, OX] using Subgroup.map_comap_eq_self_of_surjective hψ OX
@@ -228,7 +194,7 @@ theorem w16l_one_structure {L X : Type} [Group L] [Finite L] [Group X] [Finite X
       rw [← h, hTE0]
       exact trivial
     obtain ⟨t', ht', e, he, hge⟩ := hg
-    have ht'case : t' = 1 ∨ t' = t := w16l_zpowers_eq_one_or ht2 ht'
+    have ht'case : t' = 1 ∨ t' = t := RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 ht'
     obtain ⟨pq, hpq, -⟩ := hcompl.existsUnique ⟨e, he⟩
     obtain ⟨⟨p, hpP⟩, ⟨q, hqE⟩⟩ := pq
     have hpqL : (p : L) * (q : L) = e := by
@@ -441,7 +407,7 @@ theorem w16l_one_structure {L X : Type} [Group L] [Finite L] [Group X] [Finite X
         rw [← h, hTO]
         exact trivial
       obtain ⟨t', ht', o, ho, hge⟩ := hg
-      have ht'case : t' = 1 ∨ t' = t := w16l_zpowers_eq_one_or ht2 ht'
+      have ht'case : t' = 1 ∨ t' = t := RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 ht'
       have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
       have hformula : g⁻¹ * t * g = o⁻¹ * t * o := by
         rw [← hge]

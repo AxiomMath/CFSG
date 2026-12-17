@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingCentralBender
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingCentralQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,11 +52,6 @@ theorem commutator_dichotomy {x : X} (hx : orderOf x = 2) (hhull : involutionPoi
   · exact Or.inl (hker g h)
   · exact Or.inr (hker _ (by rw [map_mul, map_inv, h, inv_mul_cancel]))
 
-theorem commutator_map_quotient (Z : Subgroup X) [Z.Normal] :
-    (commutator X).map (QuotientGroup.mk' Z) = commutator (X ⧸ Z) := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective Z), commutator_def]
-
 theorem normSplit_of_central_not_mem [Finite X] {M : Subgroup X} {x u : X}
     (hx : orderOf x = 2) (hhull : involutionPointHull x = ⊤)
     (hu : u ∈ Subgroup.center X) (hu2 : orderOf u = 2) (Z : Subgroup X) [Z.Normal]
@@ -68,11 +65,11 @@ theorem normSplit_of_central_not_mem [Finite X] {M : Subgroup X} {x u : X}
   have huD' : x⁻¹ * u ∈ D := (hdich u).resolve_left huD
   have hmemZ : ∀ w : X, w ∈ Z ↔ w = 1 ∨ w = u := by
     intro w
-    rw [hZ, mem_zpowers_of_orderOf_two hu2]
+    rw [hZ, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu2]
   refine Or.inr ⟨u, hu2 ▸ pow_orderOf_eq_one u, hu, ?_, ?_, ?_, ?_⟩
   · rw [eq_bot_iff]
     rintro w ⟨hwu, hwD⟩
-    rcases (mem_zpowers_of_orderOf_two hu2).mp hwu with rfl | rfl
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu2).mp hwu with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hwD huD
   · rw [eq_top_iff]
@@ -85,7 +82,7 @@ theorem normSplit_of_central_not_mem [Finite X] {M : Subgroup X} {x u : X}
       have h := Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers u) :
         u ∈ Subgroup.zpowers u ⊔ D) (Subgroup.mem_sup_right hmem)
       rwa [mul_inv_cancel_left] at h
-  · have hDmap := commutator_map_quotient (X := X) Z
+  · have hDmap := map_commutator_mk (X := X) Z
     let ψ : D →* commutator (X ⧸ Z) := (q.comp D.subtype).codRestrict _
       (fun d => hDmap ▸ ⟨d, d.property, rfl⟩)
     have hψ : Function.Surjective ψ := by
@@ -116,15 +113,6 @@ theorem normSplit_of_central_not_mem [Finite X] {M : Subgroup X} {x u : X}
     have h := D.mul_mem (D.inv_mem huD') (hcls t ht)
     simpa only [mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel_left] using h
 
-theorem isMulCommutative_of_sq_eq_one {K : Subgroup X} (hK : ∀ k ∈ K, k ^ 2 = 1) :
-    IsMulCommutative K := by
-  have hinv : ∀ k ∈ K, k⁻¹ = k := fun k hk =>
-    inv_eq_of_mul_eq_one_left (by rw [← pow_two]; exact hK k hk)
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  have hab := hinv _ (K.mul_mem a.property b.property)
-  rw [mul_inv_rev, hinv _ b.property, hinv _ a.property] at hab
-  exact hab.symm
-
 theorem false_of_central_mem_commutator (hcov : BenderDoubleCoverRigidity)
     {X : Type} [Group X] [Finite X] {M : Subgroup X} {x u : X}
     (hx : orderOf x = 2) (hM : M ≠ ⊤) (huniq : ∀ g : X, x ∈ rightConjugate M g ↔ g ∈ M)
@@ -137,9 +125,9 @@ theorem false_of_central_mem_commutator (hcov : BenderDoubleCoverRigidity)
   obtain ⟨hdich, -⟩ := commutator_dichotomy hx hhull
   have hmemZ : ∀ w : X, w ∈ Z ↔ w = 1 ∨ w = u := by
     intro w
-    rw [hZ, mem_zpowers_of_orderOf_two hu2]
+    rw [hZ, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu2]
   have hZD : Z ≤ D := hZ ▸ Subgroup.zpowers_le.mpr huD
-  have hDmap := commutator_map_quotient (X := X) Z
+  have hDmap := map_commutator_mk (X := X) Z
   have hxx : x * x = 1 := by simpa only [pow_two] using (orderOf_eq_prime_iff.mp hx).1
   have huu : u * u = 1 := by simpa only [pow_two] using (orderOf_eq_prime_iff.mp hu2).1
   have hxu : Commute x u := Subgroup.mem_center_iff.mp hu x
@@ -258,7 +246,7 @@ theorem normSplit_of_central_involution (hcov : BenderDoubleCoverRigidity)
   have huc : ∀ g : X, g * u = u * g := fun g => Subgroup.mem_center_iff.mp hu g
   have hmemZ : ∀ w : X, w ∈ Z ↔ w = 1 ∨ w = u := by
     intro w
-    rw [hZ, mem_zpowers_of_orderOf_two hu2]
+    rw [hZ, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu2]
   have huM : u ∈ M := centralizer_le_of_unique huniq
     (Subgroup.mem_centralizer_singleton_iff.mpr (huc x).symm)
   have hZM : Z ≤ M := hZ ▸ Subgroup.zpowers_le.mpr huM

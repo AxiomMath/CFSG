@@ -155,7 +155,7 @@ theorem gomiChevLevi_forall_eq_and_isPIsolatedOver (hψ : Function.Surjective ψ
       (show (K.subgroupOf (P ⊔ H)).map ψ ∈ S from ⟨K, hK, rfl⟩)
       (show (K'.subgroupOf (P ⊔ H)).map ψ ∈ S from ⟨K', hK', rfl⟩)
     have hxnorm : x ∈ normalizer ((((K.subgroupOf (P ⊔ H)).map ψ : Subgroup Γ)) : Set Γ) :=
-      map_subgroupOf_le_normalizer ψ hHK hxH
+      J4L4.map_le_normalizer_map ψ hHK hxH
     have hfix : (((K.subgroupOf (P ⊔ H)).map ψ)).map (MulAut.conj x).toMonoidHom =
         (K.subgroupOf (P ⊔ H)).map ψ := Subgroup.mem_normalizer_iff_map_conj_eq.mp hxnorm
     rw [hfix] at hxeq
@@ -164,6 +164,6 @@ theorem gomiChevLevi_forall_eq_and_isPIsolatedOver (hψ : Function.Surjective ψ
       (hLevi.le_of_mem K' hK')).mp hxeq).symm
   · exact hiso'.inf_centralizer_of_isDirectProduct hN hSG hH' hHN
       (show (K.subgroupOf (P ⊔ H)).map ψ ∈ S from ⟨K, hK, rfl⟩)
-      (hS _ ⟨K, hK, rfl⟩) (map_subgroupOf_le_normalizer ψ hHK)
+      (hS _ ⟨K, hK, rfl⟩) (J4L4.map_le_normalizer_map ψ hHK)
 
 end CFSG.GroupTheory

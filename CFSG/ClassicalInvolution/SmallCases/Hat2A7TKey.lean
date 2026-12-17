@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TFix
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TTwoTight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Hat2A7
 section Key
 
 variable {F : Type} [Group F] [Finite F]
-
-omit [Finite F] in
-theorem mem_normalizer_map_conj {M : Subgroup F} {x : F} (hx : x ∈ Subgroup.normalizer (M : Set F))
-    (g : F) : g * x * g⁻¹ ∈ Subgroup.normalizer ((M.map (MulAut.conj g).toMonoidHom : Subgroup F) :
-      Set F) := by
-  rw [← map_conj_eq_iff_mem_normalizer, map_map_conj]
-  have h1 : g * x * g⁻¹ * g = g * x := by group
-  rw [h1]
-  have h2 := map_conj_eq_iff_mem_normalizer.mpr hx
-  calc M.map (MulAut.conj (g * x)).toMonoidHom
-      = (M.map (MulAut.conj x).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-        rw [map_map_conj]
-    _ = M.map (MulAut.conj g).toMonoidHom := by rw [h2]
 
 variable (hZ : CenterTrivial F) (IH : ClassicalCommuteBelow F) (P1 : ClassicalQuasisimple F)
 
@@ -47,7 +36,7 @@ theorem mem_normalizer_of_conj_mem {K : Subgroup F} {z : F} (hK : IsClassical2A7
     group
   have hbo : orderOf b = 2 := orderOf_eq_prime (by rw [pow_two]; exact hb2) hb1
   obtain ⟨N, hN, hbN⟩ := exists_member_normalized hZ IH hK hodd
-    (Subgroup.zpowers_le.mpr hb) (isPGroup_zpowers_of_orderOf_eq_two hbo)
+    (Subgroup.zpowers_le.mpr hb) (isPGroup_zpowers_of_two hbo)
   have hbN' : b ∈ Subgroup.normalizer (N : Set F) := hbN (Subgroup.mem_zpowers b)
   obtain ⟨zN, hzN⟩ := hN.1
   obtain ⟨R, hRN, hR2, hR8, hRb⟩ := exists_two_subgroup_centralizing hzN.witness hbN' hb2
@@ -67,7 +56,7 @@ theorem mem_normalizer_of_conj_mem {K : Subgroup F} {z : F} (hK : IsClassical2A7
     intro r hr
     have h1 : g⁻¹ * r * g ∈ Subgroup.normalizer (M' : Set F) :=
       hR'M' ⟨r, hr, by simp⟩
-    have h2 := mem_normalizer_map_conj h1 g
+    have h2 := conj_mem_normalizer_map h1 g
     have h3 : g * (g⁻¹ * r * g) * g⁻¹ = r := by group
     rwa [h3] at h2
   obtain ⟨zM, hzM⟩ := isMember_map_conj hM'.1 g

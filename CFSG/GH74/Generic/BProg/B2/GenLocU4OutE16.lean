@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrame
 import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtMu
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -145,7 +147,7 @@ theorem not_sectional_of_E16' {J : Type} [Group J] [Finite J] {A : Type} [Group 
   have hW'card : Nat.card ↥W' = Nat.card ↥W :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWinn).toEquiv
   have hW'ea : CFSG.IsElementaryAbelian 2 ↥W' := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (G := ↥(innJoin α)) (fun x hx y hy => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (G := ↥(innJoin α)) (fun x hx y hy => ?_)
       (fun x hx => ?_)
     · apply Subtype.ext
       exact congrArg (fun z : ↥W => (z : MulAut J)) (mul_comm' (⟨x.1, hx⟩ : W) ⟨y.1, hy⟩)
@@ -251,7 +253,7 @@ theorem not_sectional_of_pauli_form [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (h
     ¬ SectionalTwoRankLE ↥(innJoin α) 4 := by
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hPc : cT h (P : Matrix (Fin 4) (Fin 4) K) * (P : Matrix (Fin 4) (Fin 4) K) = 1 :=
     (GenLocU4OutFrame.isUnitaryU_iff_cT h _).1 hP
   have hPc' : (P : Matrix (Fin 4) (Fin 4) K) * cT h (P : Matrix (Fin 4) (Fin 4) K) = 1 := mul_eq_one_comm.mp hPc
@@ -482,12 +484,6 @@ theorem m4_eq_diag : (m4 : Matrix (Fin 4) (Fin 4) K) = Matrix.diagonal ![1, -1, 
   ext a b
   fin_cases a <;> fin_cases b <;> simp [m4, Matrix.diagonal]
 
-theorem diag_comm_diag (d σ : Fin 4 → K) : Matrix.diagonal σ * Matrix.diagonal d = Matrix.diagonal d * Matrix.diagonal σ := by
-  rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
 theorem sign_pauli {σ : Fin 4 → K} (hσ : ∀ i, σ i = 1 ∨ σ i = -1)
     (hprod : σ 0 * σ 1 * σ 2 * σ 3 = 1) (i : Fin 4) :
     Matrix.diagonal σ * (mm i : Matrix (Fin 4) (Fin 4) K) = mm i * Matrix.diagonal σ ∨
@@ -507,14 +503,14 @@ theorem sign_pauli {σ : Fin 4 → K} (hσ : ∀ i, σ i = 1 ∨ σ i = -1)
     · right; show diagonal σ * m1 = -(m1 * diagonal σ)
       rw [diag_m1 hs hc02, h, neg_one_smul]
   · left; show diagonal σ * m2 = m2 * diagonal σ
-    rw [m2_eq_diag]; exact diag_comm_diag _ _
+    rw [m2_eq_diag]; exact diag_comm _ _
   · rcases hpm 0 1 with h | h
     · left; show diagonal σ * m3 = m3 * diagonal σ
       rw [diag_m3 hs hc01, h, one_smul]
     · right; show diagonal σ * m3 = -(m3 * diagonal σ)
       rw [diag_m3 hs hc01, h, neg_one_smul]
   · left; show diagonal σ * m4 = m4 * diagonal σ
-    rw [m4_eq_diag]; exact diag_comm_diag _ _
+    rw [m4_eq_diag]; exact diag_comm _ _
 
 theorem skew_pauli (a : K) (i : Fin 4) :
     (a • (m1 : Matrix (Fin 4) (Fin 4) K)) * mm i = mm i * (a • m1) ∨
@@ -528,11 +524,6 @@ theorem skew_pauli (a : K) (i : Fin 4) :
     rw [Matrix.smul_mul, Matrix.mul_smul, m13]
   · left; show (a • m1) * m4 = m4 * (a • m1)
     rw [Matrix.smul_mul, Matrix.mul_smul, m14]
-
-theorem prod_sigma {σ : Fin 4 → K} (hσ : ∀ i, σ i = 1 ∨ σ i = -1) :
-    σ 0 * σ 1 * σ 2 * σ 3 = 1 ∨ σ 0 * σ 1 * σ 2 * σ 3 = -1 := by
-  rcases hσ 0 with h0 | h0 <;> rcases hσ 1 with h1 | h1 <;> rcases hσ 2 with h2 | h2 <;>
-    rcases hσ 3 with h3 | h3 <;> simp [h0, h1, h2, h3]
 
 end Signs
 
@@ -559,7 +550,7 @@ theorem not_sectional_su4_sp_or_plus {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
         μ * μ = (B : Matrix (Fin 4) (Fin 4) K).det)) :
     ¬ SectionalTwoRankLE ↥(innJoin α) 4 := by
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨hBU, hBg⟩ := hB
   have hu : ∀ g : ↥(StatedSU 4 (p ^ f) K),
       (((α a g : ↥(StatedSU 4 (p ^ f) K)) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * (B : Matrix (Fin 4) (Fin 4) K) =
@@ -581,7 +572,7 @@ theorem not_sectional_su4_sp_or_plus {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
       (GenLocU4OutE16.skew_pauli a₀)
   · obtain ⟨U, σ, hU, hσ, hBdef⟩ := GenLocU4OutFrame.exists_sym_nf_pm hp hp2 hK hq hsym hBU
     have hprod : σ 0 * σ 1 * σ 2 * σ 3 = 1 := by
-      rcases GenLocU4OutE16.prod_sigma hσ with h1 | h1
+      rcases prod_sign hσ with h1 | h1
       · exact h1
       · exfalso
         have hdet : (B : Matrix (Fin 4) (Fin 4) K).det = U.det * U.det * (σ 0 * σ 1 * σ 2 * σ 3) := by

@@ -9,20 +9,6 @@ namespace CFSG.Quasithin.H13.NQCore
 
 open CFSG.QuasithinUnique CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem le_of_sylowTwo {G : Type*} [Group G] [Finite G] {S V H : Subgroup G} (hS : IsSylowTwoOf S H)
-    (hSV : S ≤ V) (hVH : V ≤ H) (hV : IsPGroup 2 V) : V ≤ S := by
-  have hmul := Subgroup.relIndex_mul_relIndex S V H hSV hVH
-  have hSH : ¬ 2 ∣ S.relIndex H := hS.2.2
-  have hodd : ¬ 2 ∣ S.relIndex V := fun h => hSH (hmul ▸ Dvd.dvd.mul_right h _)
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hV
-  have hdvd : S.relIndex V ∣ 2 ^ k := hk ▸ Subgroup.relIndex_dvd_card S V
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hj0 : j = 0 := by
-    by_contra h
-    exact hodd (hj ▸ dvd_pow_self 2 h)
-  rw [hj0, pow_zero, Subgroup.relIndex_eq_one] at hj
-  exact hj
-
 theorem exists_inner_of_odd_outer {A : Type*} [Group A] {L : Subgroup A} {g : A}
     (hg : g ∈ Subgroup.normalizer (L : Set A)) (hodd : Odd (Nat.card (Outer ↥L)))
     (hg2 : ∃ k : ℕ, g ^ 2 ^ k = 1) :

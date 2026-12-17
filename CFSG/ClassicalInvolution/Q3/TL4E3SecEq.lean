@@ -49,7 +49,7 @@ theorem E3.secH_eq_orbGen_of {J : Subgroup Y} {u : Y}
   · refine subnormalClosure_le ?_ ?_
     · rw [tightCore_subgroupOf hKC]
       exact Subgroup.subgroupOf_mono C hKX
-    · exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    · exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   · have claim : ∀ H M : Subgroup C, IsSubnormal H M → M = ⊤ →
         (tightCore R).subgroupOf C ≤ H → X ≤ H.map C.subtype := by
       intro H M hsub

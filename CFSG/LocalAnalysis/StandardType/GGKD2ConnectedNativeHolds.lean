@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwE6CompAct
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwE6Conn
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwSmall
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeUniInner
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B3Q
 public import CFSG.Quasithin.Background.B3ThreeModel
 public import CFSG.Quasithin.Background.B3ThreeStruct
@@ -38,6 +37,7 @@ public import CFSG.Quasithin.EmptyFaithful.S143KO
 public import CFSG.Quasithin.EmptyFaithful.S143KP
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15421
 public import CFSG.RankThree.PartOne.N143.HighEvenU
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -58,34 +58,6 @@ private lemma ltrkna_absTag_ne_g2 (T : GGKacType) :
     GGK0MarkedKacIface1587.absTag T ≠ .G2 := by
   cases T <;> simp [GGK0MarkedKacIface1587.absTag]
 
-private lemma ltrkna_map_center_eq {C Q : Type*} [Group C] [Group Q] (φ : C ≃* Q) :
-    (Subgroup.center C).map (φ : C →* Q) = Subgroup.center Q := by
-  apply le_antisymm
-  · rintro q ⟨z, hz, rfl⟩
-    have hz' : ∀ g : C, g * z = z * g := Subgroup.mem_center_iff.mp hz
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := φ.surjective y
-    calc (φ : C →* Q) x * (φ : C →* Q) z = (φ : C →* Q) (x * z) :=
-          (map_mul (φ : C →* Q) x z).symm
-      _ = (φ : C →* Q) (z * x) := congrArg (φ : C →* Q) (hz' x)
-      _ = (φ : C →* Q) z * (φ : C →* Q) x := map_mul (φ : C →* Q) z x
-  · intro q hq
-    have hq' : ∀ y : Q, y * q = q * y := Subgroup.mem_center_iff.mp hq
-    refine Subgroup.mem_map.mpr ⟨φ.symm q, ?_, ?_⟩
-    · rw [Subgroup.mem_center_iff]
-      intro x
-      apply φ.injective
-      simp only [map_mul, MulEquiv.apply_symm_apply]
-      exact hq' (φ x)
-    · simp
-
-private lemma ltrkna_congr_symm_apply {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (f : MulAut B) (x : A) :
-    ((MulAut.congr e).symm f) x = e.symm (f (e x)) := by
-  show (MulAut.congr e.symm f) x = e.symm (f (e x))
-  rfl
-
 private lemma ltrkna_card_quot_ne_360 {X : Type} [Group X]
     (hlab : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel) X) : Nat.card X ≠ 360 := by
   classical
@@ -96,7 +68,7 @@ private lemma ltrkna_card_quot_ne_360 {X : Type} [Group X]
   let : Finite K := hfin
   obtain ⟨eK⟩ := hQ
   have hK' : Nat.card K = 2 ^ 3 := hK
-  have : CharP K 2 := CFSG.StandardType.LayerCC.charP_two_of_natCard hK'
+  have : CharP K 2 := charP_two_of_card hK'
   have hbot : (LargeEvenScalars (Fin (1 + 1)) K).subgroupOf
       (LargeEvenSLGroup (Fin (1 + 1)) K) = ⊥ :=
     CFSG.LocalAnalysis.GLTheoremA.scalars_subgroupOf_eq_bot K
@@ -109,7 +81,7 @@ private lemma ltrkna_card_quot_ne_360 {X : Type} [Group X]
     rw [Nat.card_congr e.toEquiv]
     change Nat.card (↥(LargeEvenSLGroup (Fin 2) K)) = 504
     rw [Nat.card_congr (CFSG.LocalAnalysis.GLTheoremA.lsEquiv K).toEquiv,
-      CFSG.StandardType.ggSL2_card K, hK]
+      LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K, hK]
     norm_num
   have hcard : Nat.card X = 504 := by
     rw [Nat.card_congr eK.toEquiv]
@@ -215,7 +187,7 @@ theorem connectedNativeAction_holds :
       hτ (a := rho.a) rho.a_torus (fun i => rho.a_pow i) hpow rho.a_ne hG2q
       (i := rho.repr j) (rho.qs j hqs) h360 hyZ hyF hyStab
   let e : (↥C ⧸ Subgroup.center ↥C) ≃* (↥Q ⧸ Subgroup.center ↥Q) :=
-    QuotientGroup.congr (Subgroup.center ↥C) (Subgroup.center ↥Q) φ (ltrkna_map_center_eq φ)
+    QuotientGroup.congr (Subgroup.center ↥C) (Subgroup.center ↥Q) φ (center_map_mulEquiv_k324 φ)
   let β : MulAut (↥C ⧸ Subgroup.center ↥C) :=
     (MulAut.congr e).symm
       (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥Q v)
@@ -240,26 +212,26 @@ theorem connectedNativeAction_holds :
     show ((MulAut.congr e).symm
         (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥Q v))
       (QuotientGroup.mk' (Subgroup.center ↥C) d) = _
-    rw [ltrkna_congr_symm_apply]
+    rw [mfc_mulAut_congr_symm]
     dsimp only [e]
     have hcm : (QuotientGroup.congr (Subgroup.center ↥C) (Subgroup.center ↥Q) φ
-        (ltrkna_map_center_eq φ)) (QuotientGroup.mk' (Subgroup.center ↥C) d) =
+        (center_map_mulEquiv_k324 φ)) (QuotientGroup.mk' (Subgroup.center ↥C) d) =
         QuotientGroup.mk' (Subgroup.center ↥Q) (φ d) :=
       QuotientGroup.congr_mk (Subgroup.center ↥C) (Subgroup.center ↥Q) φ
-        (ltrkna_map_center_eq φ) d
+        (center_map_mulEquiv_k324 φ) d
     rw [hcm]
     change (QuotientGroup.congr (Subgroup.center ↥C) (Subgroup.center ↥Q) φ
-        (ltrkna_map_center_eq φ)).symm
+        (center_map_mulEquiv_k324 φ)).symm
       ((CFSG.ComponentClassification.PerfectAutomorphisms.onCenterQuotient v)
         (QuotientGroup.mk' (Subgroup.center ↥Q) (φ d))) = _
     rw [CFSG.ComponentClassification.PerfectAutomorphisms.onCenterQuotient_apply_mk]
     have hcm' : (QuotientGroup.congr (Subgroup.center ↥C) (Subgroup.center ↥Q) φ
-        (ltrkna_map_center_eq φ)) (QuotientGroup.mk' (Subgroup.center ↥C)
+        (center_map_mulEquiv_k324 φ)) (QuotientGroup.mk' (Subgroup.center ↥C)
           ⟨rho.modelAction g (d : R), hpres d d.2⟩) =
         QuotientGroup.mk' (Subgroup.center ↥Q)
           (φ ⟨rho.modelAction g (d : R), hpres d d.2⟩) :=
       QuotientGroup.congr_mk (Subgroup.center ↥C) (Subgroup.center ↥Q) φ
-        (ltrkna_map_center_eq φ) ⟨rho.modelAction g (d : R), hpres d d.2⟩
+        (center_map_mulEquiv_k324 φ) ⟨rho.modelAction g (d : R), hpres d d.2⟩
     rw [MulEquiv.symm_apply_eq, hcm']
     congr 1
     apply Subtype.ext

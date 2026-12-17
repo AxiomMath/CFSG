@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP5H
 public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,23 +18,6 @@ namespace CFSG.Quasithin.E2.TI2b.Sp4
 
 open CFSG.Open CFSG.QuasithinUnique B6
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-
-private theorem exists_ne_zero_ne_one_E29 {k : Type} [Field k] [Finite k] (hk : 4 ≤ Nat.card k) :
-    ∃ t : k, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  have := Fintype.ofFinite k
-  have hcard : ({0, 1} : Finset k).card < (Finset.univ : Finset k).card := by
-    have h1 : ({0, 1} : Finset k).card ≤ 2 := Finset.card_le_two
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨t, -, ht⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
-  exact ⟨t, ht.1, ht.2⟩
-
-private theorem eq_zero_of_mul_eq_self_E29 {k : Type} [Field k] {t x : k} (ht : t ≠ 1)
-    (h : t * x = x) : x = 0 := by
-  have h1 : (t - 1) * x = 0 := by linear_combination h
-  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr ht)
 
 private theorem eq_zero_of_sq_mul_eq_self_E29 {k : Type} [Field k] [CharP k 2] {t x : k}
     (ht : t ≠ 1) (h : t ^ 2 * x = x) : x = 0 := by
@@ -40,7 +28,7 @@ private theorem eq_zero_of_sq_mul_eq_self_E29 {k : Type} [Field k] [CharP k 2] {
 private theorem eq_one_of_dd_fixed {k : Type} [Field k] [CharP k 2] [Finite k]
     (hk : 4 ≤ Nat.card k) {v : antiSp k} (hv : v ∈ antiUnipotent k)
     (hfix : ∀ x y : kˣ, dd x y * v * (dd x y)⁻¹ = v) : v = 1 := by
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one_E29 hk
+  obtain ⟨t, ht0, ht1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hk
   obtain ⟨a, b, c, d, rfl⟩ := hv
   have hx := hfix (Units.mk0 t ht0) 1
   have hy := hfix 1 (Units.mk0 t ht0)
@@ -48,30 +36,12 @@ private theorem eq_one_of_dd_fixed {k : Type} [Field k] [CharP k 2] [Finite k]
   obtain ⟨h1, h2, h3, -⟩ := CFSG.QuasithinUnique.Setup.X7b.uElt_inj hx
   obtain ⟨-, -, -, h4⟩ := CFSG.QuasithinUnique.Setup.X7b.uElt_inj hy
   simp only [Units.val_mk0, Units.val_one, inv_one, mul_one] at h1 h2 h3 h4
-  have ha : a = 0 := eq_zero_of_mul_eq_self_E29 ht1 h1
-  have hb : b = 0 := eq_zero_of_mul_eq_self_E29 ht1 h2
+  have ha : a = 0 := LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht1 h1
+  have hb : b = 0 := LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht1 h2
   have hc : c = 0 := eq_zero_of_sq_mul_eq_self_E29 ht1 h3
   have hd : d = 0 := eq_zero_of_sq_mul_eq_self_E29 ht1 h4
   subst ha hb hc hd
-  exact CFSG.QuasithinUnique.Setup.X7b.uElt_zero_eq_one
-
-private theorem conjSub_eq_map_conj {G : Type} [Group G] (g : G) (X : Subgroup G) :
-    CFSG.Quasithin.B6.conjSub g X = X.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [CFSG.Quasithin.B6.mem_conjSub, Subgroup.mem_map]
-  constructor
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-
-private theorem eq_of_card_two_of_ne_one {G : Type} [Group G] {H : Subgroup G}
-    (h2 : Nat.card H = 2) {a b : G} (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    a = b := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h2
-  have h1 : (⟨a, ha⟩ : H) = y := huniq _ (fun h => ha1 (congrArg Subtype.val h))
-  have h1' : (⟨b, hb⟩ : H) = y := huniq _ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h1'.symm)
+  exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 private theorem exists_coord_sp4 {A : Type} [Group A] [Finite A] {Ts Ms K : Subgroup A} [K.Normal]
     {n : ℕ} (hn2 : 2 ≤ n) (hTs : IsSylowTwoOf Ts ⊤) (hSp : IsSp4Prime n ↥K)
@@ -96,7 +66,7 @@ private theorem exists_coord_sp4 {A : Type} [Group A] [Finite A] {Ts Ms K : Subg
     CFSG.Quasithin.A4.isSylowTwoOf_inf_normal hTs le_top
       (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge
   have hS' : IsSylowTwoOf ((Ts ⊓ K).subgroupOf K) ⊤ :=
-    CFSG.Quasithin.Ch3E213M.P5.isSylowTwoOf_subgroupOf_top hS
+    isSylowTwoOf_top_subgroupOf hS
   have hP : IsSylowTwoOf (((Ts ⊓ K).subgroupOf K).map θ₁.toMonoidHom) ⊤ := by
     have h := CFSG.Quasithin.Ch3E213M.P5.isSylowTwoOf_map_equiv θ₁ hS'
     rwa [Subgroup.map_top_of_surjective θ₁.toMonoidHom θ₁.surjective] at h
@@ -105,7 +75,7 @@ private theorem exists_coord_sp4 {A : Type} [Group A] [Finite A] {Ts Ms K : Subg
   obtain ⟨g, -, hg⟩ := CFSG.Quasithin.B6.isSylowTwoOf_exists_conj hP hT
   let θ : ↥K ≃* antiSp k := θ₁.trans (MulAut.conj g)
   have hθU : ((Ts ⊓ K).subgroupOf K).map θ.toMonoidHom = antiUnipotent k := by
-    rw [hg, conjSub_eq_map_conj, Subgroup.map_map]
+    rw [hg, C126.conjSub_eq_map, Subgroup.map_map]
     rfl
   have hB : ((Ms ⊓ K).subgroupOf K).map θ.toMonoidHom =
       Subgroup.normalizer ((antiUnipotent k : Subgroup (antiSp k)) : Set (antiSp k)) := by
@@ -209,7 +179,7 @@ theorem four_le_card_of_sp4 {A : Type} [Group A] [Finite A] {Ts Ms K Es : Subgro
       apply he1
       have := congrArg (fun x => m⁻¹ * x * m) h
       simpa [mul_assoc] using this
-    have hge : m * e * m⁻¹ = e := eq_of_card_two_of_ne_one h2 hg he hg1 he1
+    have hge : m * e * m⁻¹ = e := eq_of_card_two h2 hg he hg1 he1
     have h3 : m * e = e * m := mul_inv_eq_iff_eq_mul.mp hge
     rw [← h3, mul_inv_cancel_right]
   obtain ⟨k, hk, hfin, hchar, θ, hkcard, hB⟩ := exists_coord_sp4 hn2 hTs hSp hMK

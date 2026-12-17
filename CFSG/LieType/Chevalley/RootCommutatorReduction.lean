@@ -90,7 +90,7 @@ theorem mem_commPairs_rep
   obtain ⟨hx, hy, -, hbox, -⟩ := repShape_spec hr
   rw [mem_commPairs, mem_commCandidates]
   refine ⟨fun ⟨⟨⟨h1, _⟩, h2, _⟩, h⟩ => ⟨h1, h2, h⟩, fun ⟨h1, h2, h⟩ => ⟨?_, h⟩⟩
-  obtain ⟨-, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨-, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have hα : τ.rootCertificate.root r.1 = Pi.single (⟨r.1, hx⟩ : Fin τ.rank) 1 := hb ⟨r.1, hx⟩
   have hyr := isRoot_rootCertificate_root (lt_length_of_mem_repsOf hr).2
   have hnn := (IsRoot.height_pos_iff hyr).1 hy
@@ -234,7 +234,7 @@ theorem exists_smul_rep_of_pos
     rw [← hpe]
     exact hw
   rw [hw'] at h3 h4
-  obtain ⟨-, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨-, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   exact ⟨x, hxmem, (w.map (simple τ)).prod, h3.symm.trans (hb j),
     h4.symm.trans (root_rootPos ⟨β, hβ⟩)⟩
 
@@ -246,7 +246,7 @@ theorem longest_smul_single
   simp only [longestCheck, List.all_eq_true, List.mem_finRange, true_implies, List.any_eq_true,
     beq_iff_eq] at h
   obtain ⟨k, -, hk⟩ := h j
-  obtain ⟨hr, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨hr, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have hj : (j : ℕ) < τ.rootCertificate.roots.length := lt_of_lt_of_le j.2 hr
   obtain ⟨-, -, h3, -⟩ := walkPair_spec (RootOps.dataChecks τ).tab
     ((longestWord τ).map τ.idx) hj hj
@@ -313,7 +313,7 @@ theorem mem_commPairs_iff_of_isRoot
     (hne : α ≠ β) (hne' : α ≠ -β) (p : ℕ × ℕ) :
     p ∈ commPairs τ α β ↔ 0 < p.1 ∧ 0 < p.2 ∧ IsRoot τ (p.1 • α + p.2 • β) := by
   obtain ⟨r, hr, w, rfl, rfl⟩ := exists_smul_rep hα hβ hne hne'
-  rw [commPairs_smul, ← smul_nsmul_add_nsmul_eq, isRoot_smul_iff]
+  rw [commPairs_smul, ← smul_nsmul_add_nsmul, isRoot_smul_iff]
   exact mem_commPairs_rep hr p
 
 theorem exists_commPairs_eq_rep
@@ -324,3 +324,17 @@ theorem exists_commPairs_eq_rep
   exact ⟨r, hr, by rw [commPairs_smul, (repShape_spec hr).2.2.1]⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Lang.AlphaThree.E6Gen
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem not_isRoot_of_isRootB {v : Fin Tag.E6.rank → ℤ} (h : RootOps.isRootB Tag.E6 v = false) :
+    ¬ IsRoot Tag.E6 v := fun hr => by
+  rw [← RootOps.isRootB_iff, h] at hr
+  exact Bool.false_ne_true hr
+
+end CFSG.HardMathSupport.Lang.AlphaThree.E6Gen

@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.S12.Sec13Base
 import CFSG.RankThree.PartOne.S12.Sec12A
 import CFSG.RankThree.PartOne.S11d.ThetaCalc
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,14 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 
 @[expose] def SplitKt (p : ℕ) (E : Subgroup G) (t : MulAut E) : Prop :=
   ∃ f : ℕ, p ∣ 2 ^ f - 1 ∧ KFAt p E f t
-
-omit [Finite G] in
-theorem kZero_le_centralizer (p : ℕ) (E : Subgroup G) (t : MulAut E) :
-    kZero p E t ≤ Subgroup.centralizer (autFixedInG E t : Set G) := by
-  unfold kZero pElementSubgroup
-  rw [Subgroup.closure_le]
-  rintro x ⟨hx, -⟩
-  exact (Subgroup.map_subtype_le _) hx
 
 omit [Finite G] in
 theorem kZero_normalized (p : ℕ) (E : Subgroup G) (t : MulAut E) {h : G}
@@ -50,7 +43,7 @@ theorem kZero_normalized (p : ℕ) (E : Subgroup G) (t : MulAut E) {h : G}
 omit [Finite G] in
 theorem kZero_normal_in (p : ℕ) (E : Subgroup G) (t : MulAut E) :
     ((kZero p E t).subgroupOf (Subgroup.centralizer (autFixedInG E t : Set G))).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (kZero_le_centralizer p E t)]
+  rw [Subgroup.normal_subgroupOf_iff (S13K.kZero_le_centralizer_fixed p E t)]
   intro n k hn hk
   exact (Subgroup.mem_normalizer_iff.1 (kZero_normalized p E t hk) n).1 hn
 
@@ -58,7 +51,7 @@ theorem kZero_mem_thetaCompCentralizer {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     (hq : CFSG.IsQuasisimple ↥(kZero p E t)) {D : Subgroup G} (hD : D = autFixedInG E t) :
     kZero p E t ∈ thetaCompCentralizer p D := by
   subst hD
-  have hle := kZero_le_centralizer p E t
+  have hle := S13K.kZero_le_centralizer_fixed p E t
   refine ⟨(kZero p E t).subgroupOf (Subgroup.centralizer (autFixedInG E t : Set G)), ?_, ?_⟩
   · refine mem_thetaComponents_of_quasisimple hp ?_ (kZero_normal_in p E t).isSubnormal
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle).symm hq
@@ -85,31 +78,6 @@ theorem exists_gen_autMovedInG {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : I
     rw [haz, hcardM] at h2
     exact hp.one_lt.ne' h2
   exact ⟨a, haE, ha1, CFSG.elemPow_eq_one_of_isElementaryAbelian (p := p) (A := E) _ haE, haz.symm⟩
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {K : Subgroup G} {S₀ : Subgroup K} {a : K}
-    (ha : a ∈ Subgroup.normalizer (S₀ : Set K)) :
-    (a : G) ∈ Subgroup.normalizer ((S₀.map K.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨a * s * a⁻¹, (Subgroup.mem_normalizer_iff.1 ha s).1 hs, by simp⟩
-  · rintro ⟨s', hs', hx⟩
-    have hxK : x ∈ K := by
-      have : (a : G)⁻¹ * (s' : G) * (a : G) ∈ K := K.mul_mem (K.mul_mem (K.inv_mem a.2) s'.2) a.2
-      have e : x = (a : G)⁻¹ * (s' : G) * (a : G) := by
-        have h1 : (a : G) * x * (a : G)⁻¹ = s' := hx.symm
-        calc x = (a : G)⁻¹ * ((a : G) * x * (a : G)⁻¹) * (a : G) := by group
-          _ = _ := by rw [h1]
-      rw [e]
-      exact this
-    refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-    have h2 : a * ⟨x, hxK⟩ * a⁻¹ ∈ S₀ := by
-      have : a * ⟨x, hxK⟩ * a⁻¹ = s' := Subtype.ext hx.symm
-      rw [this]
-      exact hs'
-    exact (Subgroup.mem_normalizer_iff.1 ha _).2 h2
 
 theorem splitKt_data {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
     (h : Sec12Hyp G p A c L E) (hEA : E = A) {t : MulAut E} (ht : t ∈ reflectionSet p E)
@@ -146,7 +114,7 @@ theorem splitKt_data {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
       have hy' : y ∈ E ⊓ Subgroup.centralizer (kZero p E t : Set G) := hcent ▸ hy
       exact Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hSK) hy'.2
     have haN : a ∈ Subgroup.normalizer (S : Set G) :=
-      mem_normalizer_map_subtype (a := (⟨a, haK⟩ : ↥(kZero p E t))) hSn
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (x := (⟨a, haK⟩ : ↥(kZero p E t))) hSn
     have hEN : E ≤ Subgroup.normalizer (S : Set G) := by
       rw [hdec]
       refine sup_le (hCS.trans (Subgroup.centralizer_le_normalizer _)) ?_

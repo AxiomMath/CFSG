@@ -10,6 +10,7 @@ public import CFSG.Sporadic.J2
 import all CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHS
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -33,7 +34,7 @@ theorem burnsideA315s_noConfig_M24 :
 theorem burnsideA315s_noConfig_J2Grp :
     ∀ S B : Subgroup ↥CFSG.Sporadic.J2.J, ¬ burnsideA315x_Config ↥CFSG.Sporadic.J2.J S B := by
   have hS : Nat.card ↥CFSG.Quasithin.A312J2.j2CtxA.S = 2 ^ 7 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top CFSG.Quasithin.A312J2.j2A_sylow
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top CFSG.Quasithin.A312J2.j2A_sylow
       (m := 4725) (by rw [CFSG.Sporadic.J2.card_J]; norm_num) (by decide)
   exact burnsideA315s_false_of_list CFSG.Quasithin.A312J2.j2A_sylow
     (CFSG.Quasithin.E2P.SporB.lat_all _ CFSG.Quasithin.A312J2.j2A_hL)
@@ -54,7 +55,7 @@ theorem burnsideA315s_noConfig_HS :
     ∀ S B : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .HS),
       ¬ burnsideA315x_Config (CFSG.Blueprint.NativeSporadic.Carrier .HS) S B := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .HS ≃* ↥(J hsData) :=
-    seedEquiv hs_facts.toBaseFacts
+    seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts
   have h : ∀ S B : Subgroup ↥(J hsData), ¬ burnsideA315x_Config ↥(J hsData) S B :=
     burnsideA315s_false_of_list (hs_S_sylow hsLat_of_cert) (L := #[1, 15, 21, 3, 3])
       (hs_complete hsLat_of_cert)
@@ -69,11 +70,11 @@ theorem burnsideA315s_noConfig_Ru :
     ∀ S B : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .Ru),
       ¬ burnsideA315x_Config (CFSG.Blueprint.NativeSporadic.Carrier .Ru) S B := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .Ru ≃* ↥(J ruData) :=
-    seedEquiv ru_facts.toBaseFacts
+    seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts
   have h : ∀ S B : Subgroup ↥(J ruData), ¬ burnsideA315x_Config ↥(J ruData) S B :=
     burnsideA315s_false_of_list ru_S_sylow (L := #[1, 15, 21, 3, 3]) ru_complete
       (fun j hj => by rw [ru_card_S]; exact ru_member_card j hj) (by decide) (N := 8906625)
-      (by norm_num [ru_card, ru_card_S]) (by norm_num)
+      (by norm_num [RuK.ru_card, ru_card_S]) (by norm_num)
   exact @burnsideA315s_noConfig_of_equiv (CFSG.Blueprint.NativeSporadic.Carrier .Ru)
     ↥(J ruData) _ _ e h
 
@@ -87,7 +88,7 @@ theorem burnsideA315s_noConfig_He :
   have h : ∀ S B : Subgroup ↥CFSG.Sporadic.He.J, ¬ burnsideA315x_Config ↥CFSG.Sporadic.He.J S B :=
     burnsideA315s_false_of_list (he_S_sylow hHe) (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3])
       (he_complete hHe) (fun j hj => by rw [he_card_S hHe]; exact he_member_card hHe j hj)
-      (by decide) (N := 3935925) (by rw [he_card, he_card_S hHe]; ring) (by norm_num)
+      (by decide) (N := 3935925) (by rw [KD.HeDc.he_card, he_card_S hHe]; ring) (by norm_num)
   exact @burnsideA315s_noConfig_of_equiv (CFSG.Blueprint.NativeSporadic.Carrier .He)
     ↥CFSG.Sporadic.He.J _ _ e h
 

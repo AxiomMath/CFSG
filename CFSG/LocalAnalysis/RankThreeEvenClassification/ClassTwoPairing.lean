@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalCore
+public import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -14,11 +15,6 @@ open scoped commutatorElement
 local instance classTwoCenterCommGroup {G : Type u} [Group G] : CommGroup (Subgroup.center G) :=
   @IsMulCommutative.instCommGroup (Subgroup.center G) inferInstance inferInstance
 
-theorem classTwo_commutator_mem_center {G : Type u} [Group G]
-    (hclass : commutator G ≤ Subgroup.center G) (first second : G) :
-    ⁅first, second⁆ ∈ Subgroup.center G :=
-  hclass (Subgroup.commutator_mem_commutator (Subgroup.mem_top first) (Subgroup.mem_top second))
-
 theorem center_conjugate_eq {G : Type u} [Group G]
     (central element : G) (hcentral : central ∈ Subgroup.center G) :
     element * central * element⁻¹ = central := by
@@ -28,8 +24,8 @@ theorem classTwo_commutator_mul_left {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) (first second third : G) :
     ⁅first * second, third⁆ = ⁅first, third⁆ * ⁅second, third⁆ := by
   rw [commutatorElement_mul_left_eq_conj_mul,
-    center_conjugate_eq _ _ (classTwo_commutator_mem_center hclass second third)]
-  exact Subgroup.mem_center_iff.mp (classTwo_commutator_mem_center hclass first third) _
+    center_conjugate_eq _ _ (central_of_class hclass second third)]
+  exact Subgroup.mem_center_iff.mp (central_of_class hclass first third) _
 
 theorem classTwo_commutator_mul_right {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) (first second third : G) :
@@ -39,11 +35,11 @@ theorem classTwo_commutator_mul_right {G : Type u} [Group G]
     ⁅first, second⁆ * second * ⁅first, third⁆ * second⁻¹ =
         ⁅first, second⁆ * (second * ⁅first, third⁆ * second⁻¹) := by group
     _ = ⁅first, second⁆ * ⁅first, third⁆ := by
-      rw [center_conjugate_eq _ _ (classTwo_commutator_mem_center hclass first third)]
+      rw [center_conjugate_eq _ _ (central_of_class hclass first third)]
 
 @[expose] def classTwoCommutatorHomRight {G : Type u} [Group G]
     (hclass : commutator G ≤ Subgroup.center G) (first : G) : G →* Subgroup.center G where
-  toFun second := ⟨⁅first, second⁆, classTwo_commutator_mem_center hclass first second⟩
+  toFun second := ⟨⁅first, second⁆, central_of_class hclass first second⟩
   map_one' := Subtype.ext (commutatorElement_one_right first)
   map_mul' second third := Subtype.ext (classTwo_commutator_mul_right hclass first second third)
 

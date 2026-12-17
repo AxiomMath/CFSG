@@ -54,7 +54,7 @@ theorem D1CompI.exists_sylow (hd : D1CompI p P M H R Rbar K) :
   have hcat : IsCatalogGroup K :=
     IsCatalogGroup.of_mulEquiv e (hd.cfg.catalog.isCatalogGroup_center_quotient hd.comp)
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hd.comp.2.1
+    (IsSubnormal.mathlib hd.comp.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨z, hzR, hzK, hzp, hzc⟩ := hd.z
   obtain ⟨hN, hKX₀⟩ := hd.cfg.red.rankOne_principle hd.comp hd.noncyclic hzR hzK hzp hzc

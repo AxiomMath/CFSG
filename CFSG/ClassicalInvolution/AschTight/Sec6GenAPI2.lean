@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -98,7 +99,7 @@ theorem eq_or_sup_mem_RSet (hΩ : HypOmegaGen Ω) {K U V : Subgroup G} (hK : K �
   have hTK : U ⊔ V ≤ J := sup_le hUK hVK
   obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT hTK
   have hR₁card : Nat.card R₁ = 2 * Nat.card U := by rw [← hRU, hR₁.natCard_eq hRJ]
-  rcases eq_or_eq_of_natCard_eq_two_mul le_sup_left hTR₁ hR₁card with h | h
+  rcases eq_or_eq_of_between le_sup_left hTR₁ hR₁card with h | h
   · left
     have hVU : V ≤ U := h ▸ le_sup_right
     have hcard := natCard_eq_of_mem_USet hΩ hK hU hV hUK hVK
@@ -151,3 +152,64 @@ theorem mem_etaSet_of_cover (hΩ : HypOmegaGen Ω) {S : Subgroup G} {η : Set (S
 end Finite
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem isSubnormal_of_hypOmegaGen (hΩ : HypOmegaGen Ω) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
+    (hzK : IsUniqueInvolution K z) :
+    IsSubnormal K (Subgroup.centralizer ({z} : Set G)) := by
+  set H : Subgroup G := ⨆ J ∈ twinSet Ω K, J with hH
+  have hKtw : K ∈ twinSet Ω K := ⟨hK, z, hzK, hzK⟩
+  have hKH : K ≤ H := le_iSup₂_of_le K hKtw le_rfl
+  have hJz : ∀ J ∈ twinSet Ω K, IsUniqueInvolution J z := by
+    rintro J ⟨-, z', hz'K, hz'J⟩
+    rwa [hzK.eq hz'K]
+  have hHN : H ≤ Subgroup.normalizer (K : Set G) := by
+    refine iSup₂_le fun J hJ => ?_
+    by_cases hJK : J = K
+    · rw [hJK]
+      exact Subgroup.le_normalizer
+    · exact le_normalizer_of_twin hΩ hJ.1 hK hJK (hJz J hJ) hzK
+  have hHC : H ≤ Subgroup.centralizer ({z} : Set G) :=
+    iSup₂_le fun J hJ => le_centralizer_of_unique (hJz J hJ)
+  have hnormK : (K.subgroupOf H).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hHN
+  have hle : ∀ d ∈ Subgroup.centralizer ({z} : Set G), ∀ x ∈ H, d * x * d⁻¹ ∈ H := by
+    intro d hd x hx
+    have hdz : d * z * d⁻¹ = z := by
+      rw [Subgroup.mem_centralizer_singleton_iff] at hd
+      rw [hd, mul_inv_cancel_right]
+    have hmapd : ∀ J ∈ twinSet Ω K, conjSub d J ∈ twinSet Ω K := by
+      intro J hJ
+      refine ⟨hΩ.conjInvariant d J hJ.1, z, hzK, ?_⟩
+      have := (hJz J hJ).conj d
+      rwa [hdz] at this
+    have hsub : H.map (MulAut.conj d).toMonoidHom ≤ H := by
+      rw [hH, Subgroup.map_iSup]
+      refine iSup_le fun J => ?_
+      rw [Subgroup.map_iSup]
+      exact iSup_le fun hJ => le_iSup₂_of_le (conjSub d J) (hmapd J hJ) le_rfl
+    exact hsub ⟨x, hx, rfl⟩
+  have hnormH : (H.subgroupOf (Subgroup.centralizer ({z} : Set G))).Normal := by
+    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hHC]
+    intro c hc
+    rw [Subgroup.mem_normalizer_iff]
+    intro h
+    constructor
+    · exact hle c hc h
+    · intro hch
+      have := hle c⁻¹ (Subgroup.inv_mem _ hc) _ hch
+      simpa [mul_assoc] using this
+  exact IsSubnormal.step hKH hnormK (IsSubnormal.step hHC hnormH (IsSubnormal.refl _))
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame

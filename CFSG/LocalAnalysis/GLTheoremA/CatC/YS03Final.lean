@@ -32,7 +32,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6LRow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MTwisted
-public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Weyl
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangI5E6Holds
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6LFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MModel

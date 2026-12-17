@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
 public import CFSG.GroupTheory.QuaternionCentralizers
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -87,34 +88,11 @@ theorem sl2_sylow_facts {L : Type} [Group L] [Finite L] {q : ℕ} (hL : HasSL2Mo
     exact e.symm.injective (h1.trans h2.symm)
 
 
-theorem mul_self_eq_one_of_card_le_two' {Z : Type*} [Group Z] [Finite Z] (hZ : Nat.card Z ≤ 2) (w : Z) :
-    w * w = 1 := by
-  have h := pow_card_eq_one' (G := Z) (x := w)
-  have hpos : 0 < Nat.card Z := Nat.card_pos
-  interval_cases hc : Nat.card Z
-  · rw [pow_one] at h; rw [h, one_mul]
-  · rw [← sq]; exact h
-
 section Abstract
 
 variable {Cb : Type} [Group Cb] [Finite Cb] {L₁ L₂ : Subgroup Cb} {q : ℕ}
 
 
-
-theorem eq_of_card_two {Z : Type} [Group Z] (h : Nat.card Z = 2) {a b : Z} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨x, y, hxy, hs⟩ := Nat.card_eq_two_iff.1 h
-  have hmem : ∀ w : Z, w = x ∨ w = y := fun w => by
-    have : w ∈ ({x, y} : Set Z) := by rw [hs]; trivial
-    simpa using this
-  rcases hmem 1 with h1 | h1 <;> rcases hmem a with ha' | ha' <;> rcases hmem b with hb' | hb'
-  · exact absurd (ha'.trans h1.symm) ha
-  · exact absurd (ha'.trans h1.symm) ha
-  · exact absurd (hb'.trans h1.symm) hb
-  · exact ha'.trans hb'.symm
-  · exact ha'.trans hb'.symm
-  · exact absurd (hb'.trans h1.symm) hb
-  · exact absurd (ha'.trans h1.symm) ha
-  · exact absurd (ha'.trans h1.symm) ha
 
 
 theorem comm_of_card_two {Z : Type} [Group Z] (h : Nat.card Z = 2) (a b : Z) : a * b = b * a := by
@@ -122,7 +100,7 @@ theorem comm_of_card_two {Z : Type} [Group Z] (h : Nat.card Z = 2) (a b : Z) : a
   · rw [ha]; simp
   by_cases hb : b = 1
   · rw [hb]; simp
-  rw [eq_of_card_two h ha hb]
+  rw [cxw_eq_of_ne_one h ha hb]
 
 theorem mem_inf_of_central_sylow (hodd : Odd q) (hsl : HasSL2Model ↥L₁ (fun r => r = q))
     (hcard : Nat.card ↥(L₁ ⊓ L₂) = 2) (Q : Sylow 2 ↥L₁) {l₁ : Cb} (hl₁ : l₁ ∈ L₁) (hl₁4 : l₁ ^ 4 = 1)
@@ -161,7 +139,7 @@ theorem mem_inf_of_central_sylow (hodd : Odd q) (hsl : HasSL2Model ↥L₁ (fun 
         rw [hbot, Subgroup.card_bot] at hcard
         omega
       exact Subgroup.ne_bot_iff_exists_ne_one.1 hne
-    have hζsq : ζ * ζ = 1 := mul_self_eq_one_of_card_le_two' hcard.le ζ
+    have hζsq : ζ * ζ = 1 := mul_self_eq_one_of_card_le_two hcard.le ζ
     let ζ' : ↥L₁ := Subgroup.inclusion inf_le_left ζ
     have hζ'1 : ζ' ≠ 1 := by
       intro h

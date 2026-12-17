@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.L5.Tables
 public import CFSG.GH74.GLS.C3.Layer2.L5C5dInputs
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -23,10 +25,6 @@ theorem sh0L_getD (a : Nat) : Sh0L.getD a 1 = ev (sh0C.getD a 1) := by
 theorem sh0L_length : Sh0L.length = 128 := by
   rw [sh0L_eq, List.length_map]
   decide +kernel
-
-theorem getD_toList {α : Type*} (a : Array α) (i : Nat) (d : α) :
-    a.getD i d = a.toList.getD i d := by
-  rw [← KT.getD_toArray, Array.toArray_toList]
 
 section
 
@@ -70,7 +68,7 @@ theorem mt0_getD_eq (n : Nat) : mt0.getD n 0 = tF n := by
     conv_lhs => rw [e]
     rw [KT.mt0_getD ha hb, h2, sh0Idx_getD hn h1]
   · unfold mt0
-    simp only [KT.getD_toArray]
+    simp only [toArray_getD]
     rw [List.getD_eq_default _ _ (by rw [KT.length_flatMap_range]; omega)]
 
 theorem inv0_getD_eq (n : Nat) : inv0.getD n 0 = iT n := by
@@ -79,7 +77,7 @@ theorem inv0_getD_eq (n : Nat) : inv0.getD n 0 = iT n := by
   · obtain ⟨h1, h2⟩ := iF_spec hc h
     rw [KT.inv0_getD (by rw [sh0L_length]; exact h), h2, sh0Idx_getD hn h1]
   · unfold inv0
-    rw [KT.getD_toArray, List.getD_eq_default _ _ (by rw [List.length_map, sh0L_length]; omega)]
+    rw [toArray_getD, List.getD_eq_default _ _ (by rw [List.length_map, sh0L_length]; omega)]
 
 theorem mt0_fun : (fun n => mt0.getD n 0) = tF := funext (mt0_getD_eq hc hn)
 
@@ -103,11 +101,6 @@ theorem relsL_perm :
     relsL.Perm (relsUT (fun n => mt0.getD n 0) gI fun i => Wd.getD i []) := by
   unfold relsL
   exact List.mergeSort_perm _ _
-
-theorem all_eq_of_perm {α : Type*} {l l' : List α} (h : l.Perm l') (P : α → Bool) :
-    l.all P = l'.all P := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact ⟨fun H x hx => H x (h.mem_iff.2 hx), fun H x hx => H x (h.mem_iff.1 hx)⟩
 
 theorem all_cons_of_mem {α : Type*} {r : α} {l : List α} (h : r ∈ l) (P : α → Bool) :
     l.all P = (r :: l).all P := by
@@ -148,14 +141,14 @@ variable (hc : sh0Chk = true) (hn : ((sh0C.map ev).map pcode).Nodup)
 include hc hn
 
 theorem Wd_getD_eq (i : Nat) : Wd.getD i [] = wdK.getD i [] := by
-  rw [getD_toList, Wd_eq, mt0_fun hc hn]
+  rw [KC.G24Lin.getD_toList, Wd_eq, mt0_fun hc hn]
   rfl
 
 theorem W_fun : (fun i => Wd.getD i []) = fun i => wdK.getD i [] := funext (Wd_getD_eq hc hn)
 
 theorem relsL_all (hm : relK ∈ relsK) (P : List Nat × List Nat → Bool) :
     relsL.all P = (relK :: relsK).all P := by
-  rw [all_eq_of_perm relsL_perm, mt0_fun hc hn, W_fun hc hn, ← all_cons_of_mem hm]
+  rw [all_perm relsL_perm, mt0_fun hc hn, W_fun hc hn, ← all_cons_of_mem hm]
   rfl
 
 theorem classifyChk_eq (hm : relK ∈ relsK) : classifyChk =
@@ -188,12 +181,12 @@ theorem gamTabs_getD {m j : Nat} (hm : m < 4) (hj : j < 128) :
     (gamTabs.getD m #[]).getD j 0 = evFromT tF (xsK.getD m []) 0 (wdK.getD j []) := by
   have h1 : gamTabs.getD m #[] = gamArr (xsData.getD m []) := by
     unfold gamTabs
-    rw [KT.getD_toArray]
+    rw [toArray_getD]
     interval_cases m <;> rfl
   have h2 : ∀ x, (gamArr x).getD j 0 = evI x (Wd.getD j []) := by
     intro x
     unfold gamArr
-    rw [KT.getD_toArray, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
+    rw [toArray_getD, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
       List.getElem_range]
   rw [h1, h2, Wd_getD_eq hc hn]
   unfold evI evFrom evFromT

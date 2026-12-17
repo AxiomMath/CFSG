@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Tri
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -71,8 +74,8 @@ theorem sup01_comm2 {P0 P1 P2 : Subgroup Q} (h0 : P0 ≤ M) (h1 : P1 ≤ GLBConj
 theorem mem_join {P0 P1 P2 : Subgroup Q} (h0 : P0 ≤ M) (h1 : P1 ≤ GLBConj c M)
     (h2 : P2 ≤ GLBConj (c ^ 2) M) {z : Q} (hz : z ∈ P0 ⊔ P1 ⊔ P2) :
     ∃ u ∈ P0, ∃ v ∈ P1, ∃ w ∈ P2, u * v * w = z := by
-  obtain ⟨q, hq, w, hw, rfl⟩ := t113_mem_sup (T.sup01_comm2 h0 h1 h2) hz
-  obtain ⟨u, hu, v, hv, rfl⟩ := t113_mem_sup
+  obtain ⟨q, hq, w, hw, rfl⟩ := mem_sup_of_comm (T.sup01_comm2 h0 h1 h2) hz
+  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm
     (fun p hp r hr => T.comm01 p (h0 hp) r (h1 hr)) hq
   exact ⟨u, hu, v, hv, w, hw, rfl⟩
 
@@ -141,8 +144,8 @@ theorem Y_spec {y : Q} (hy : y ∈ M) (ho : orderOf y = 3) (hnc : ∃ m ∈ M, y
       (∀ z ∈ t113Y c y, z ∈ t113B0 B M → z = 1) := by
   have m1 := T.conj1_mem hy
   have m2 := T.conj2_mem hy
-  have o1 : orderOf (c⁻¹ * y * c) = 3 := by rw [t113_orderOf_conj, ho]
-  have o2 : orderOf ((c ^ 2)⁻¹ * y * c ^ 2) = 3 := by rw [t113_orderOf_conj, ho]
+  have o1 : orderOf (c⁻¹ * y * c) = 3 := by rw [orderOf_conj_inv, ho]
+  have o2 : orderOf ((c ^ 2)⁻¹ * y * c ^ 2) = 3 := by rw [orderOf_conj_inv, ho]
   have h0 : Subgroup.zpowers y ≤ M := Subgroup.zpowers_le.2 hy
   have h1 : Subgroup.zpowers (c⁻¹ * y * c) ≤ GLBConj c M := Subgroup.zpowers_le.2 m1
   have h2 : Subgroup.zpowers ((c ^ 2)⁻¹ * y * c ^ 2) ≤ GLBConj (c ^ 2) M :=
@@ -167,8 +170,8 @@ theorem Y12_spec {y : Q} (hy : y ∈ M) (ho : orderOf y = 3) (hnc : ∃ m ∈ M,
       (∀ z ∈ t113Y12 c y, z ∈ t113B0 B M → z = 1) := by
   have m1 := T.conj1_mem hy
   have m2 := T.conj2_mem hy
-  have o1 : orderOf (c⁻¹ * y * c) = 3 := by rw [t113_orderOf_conj, ho]
-  have o2 : orderOf ((c ^ 2)⁻¹ * y * c ^ 2) = 3 := by rw [t113_orderOf_conj, ho]
+  have o1 : orderOf (c⁻¹ * y * c) = 3 := by rw [orderOf_conj_inv, ho]
+  have o2 : orderOf ((c ^ 2)⁻¹ * y * c ^ 2) = 3 := by rw [orderOf_conj_inv, ho]
   have h1 : Subgroup.zpowers (c⁻¹ * y * c) ≤ GLBConj c M := Subgroup.zpowers_le.2 m1
   have h2 : Subgroup.zpowers ((c ^ 2)⁻¹ * y * c ^ 2) ≤ GLBConj (c ^ 2) M :=
     Subgroup.zpowers_le.2 m2
@@ -214,7 +217,7 @@ theorem Y12_noncyclic {y : Q} (hy : y ∈ M) (ho : orderOf y = 3)
       u ≠ 1 ∧ v ∉ Subgroup.zpowers u := by
   have m1 := T.conj1_mem hy
   have m2 := T.conj2_mem hy
-  have o1 : orderOf (c⁻¹ * y * c) = 3 := by rw [t113_orderOf_conj, ho]
+  have o1 : orderOf (c⁻¹ * y * c) = 3 := by rw [orderOf_conj_inv, ho]
   have hu1 : c⁻¹ * y * c ≠ 1 := by
     intro h
     rw [h, orderOf_one] at o1

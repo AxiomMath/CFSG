@@ -46,16 +46,6 @@ theorem heckeDeg_mul_card_conj (g : G4 K n) :
   rw [← card_conj_inf]
   exact Subgroup.relIndex_mul_card _ _
 
-theorem upMat_eq (hK : Nat.card K = (2 ^ n) ^ 2) (u : ↥(UpperU K n)) :
-    upMat u = wMat n (paramW u).1 (paramW u).2.1 (paramW u).2.2.1 (paramW u).2.2.2 := by
-  obtain ⟨a, b, c, d, -, h⟩ :=
-    exists_wCond_of_mem n hK (u : SU (unitaryInvolution K 2 n) 4).2 (mem_UpperU.mp u.2)
-  have hu : upMat u = wMat n a b c d := h
-  have hp : paramW u = (a, b, c, d) := by
-    simp [paramW, hu, wMat]
-  rw [hp]
-  exact hu
-
 @[expose] def permVal : Fin 8 → Fin 4 → Fin 4 :=
   ![![0, 1, 2, 3], ![1, 0, 3, 2], ![0, 2, 1, 3], ![1, 3, 0, 2], ![2, 0, 3, 1], ![3, 1, 2, 0],
     ![2, 3, 0, 1], ![3, 2, 1, 0]]
@@ -96,7 +86,7 @@ theorem conj_mem_U_iff_patK (hK : Nat.card K = (2 ^ n) ^ 2) (i : Fin 8) (u : ↥
     intro a b
     rw [gm_nHom_conj_inv, permOf_wTab, permTab_apply, permTab_apply]
     have : gm (u : G4 K n) = upMat u := rfl
-    rw [this, upMat_eq hK u]
+    rw [this, upMat_eq_wMat hK u]
   rw [mem_UpperU']
   have h2 : IsUpperUni (gm ((nHom K n (wTab i))⁻¹ * (u : G4 K n) * nHom K n (wTab i))) ↔
       ∀ x y : Fin 4, y < x → wMat n (paramW u).1 (paramW u).2.1 (paramW u).2.2.1

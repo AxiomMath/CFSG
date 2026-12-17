@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosTorus
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux
 public import CFSG.ClassicalInvolution.Phan.Center
+import CFSG.Mathlib.Algebra.WithConv
 
 public section
 
@@ -89,13 +90,6 @@ theorem ggNSPosPB2_exists_notMem {n : ℕ} (hn : 4 ≤ n) (s : Finset (Fin n)) (
   rw [this, Finset.card_univ, Fintype.card_fin] at hs
   omega
 
-private theorem ggNSPosPB2_sum_single {n : ℕ} (m : Fin n) (c : ℕ) :
-    (∑ x, (Pi.single (M := fun _ => ℕ) m c) x) = c := by
-  rw [Finset.sum_eq_single m]
-  · simp
-  · intro x _ hx; simp [Pi.single_eq_of_ne hx]
-  · intro h; exact absurd (Finset.mem_univ m) h
-
 private theorem ggNSPosPB2_add_sub_one (p : ℕ) (hp : 1 ≤ p) : 1 + (p - 1) = p := by
   rw [add_comm, Nat.sub_add_cancel hp]
 
@@ -158,7 +152,7 @@ theorem ggNSPosPB2_exists_sep {K : Type} [Field K] [Finite K] [CharP K 2] {f n :
               (Pi.single (M := fun _ => ℕ) j 1 + Pi.single (M := fun _ => ℕ) k (p - 1)) x : ℕ) =
             (∑ x, Pi.single (M := fun _ => ℕ) j 1 x) +
               ∑ x, Pi.single (M := fun _ => ℕ) k (p - 1) x := Finset.sum_add_distrib
-        rw [hsum, ggNSPosPB2_sum_single, ggNSPosPB2_sum_single]
+        rw [hsum, qtwoDU2_sum_single, qtwoDU2_sum_single]
         exact ggNSPosPB2_add_sub_one p (le_of_lt hp1)
       · have hvj : (Pi.single (M := fun _ => ℕ) j 1 +
             Pi.single (M := fun _ => ℕ) k (p - 1)) j = 1 := by
@@ -192,7 +186,7 @@ theorem ggNSPosPB2_exists_sep {K : Type} [Field K] [Finite K] [CharP K 2] {f n :
                 (Pi.single (M := fun _ => ℕ) i 1 + Pi.single (M := fun _ => ℕ) k (p - 1)) x : ℕ) =
               (∑ x, Pi.single (M := fun _ => ℕ) i 1 x) +
                 ∑ x, Pi.single (M := fun _ => ℕ) k (p - 1) x := Finset.sum_add_distrib
-          rw [hsum, ggNSPosPB2_sum_single, ggNSPosPB2_sum_single]
+          rw [hsum, qtwoDU2_sum_single, qtwoDU2_sum_single]
           exact ggNSPosPB2_add_sub_one p (le_of_lt hp1)
         · have hvj : (Pi.single (M := fun _ => ℕ) i 1 +
               Pi.single (M := fun _ => ℕ) k (p - 1)) j = 0 := by
@@ -220,7 +214,7 @@ theorem ggNSPosPB2_exists_sep {K : Type} [Field K] [Finite K] [CharP K 2] {f n :
                 (Pi.single (M := fun _ => ℕ) i 1 + Pi.single (M := fun _ => ℕ) j (p - 1)) x : ℕ) =
               (∑ x, Pi.single (M := fun _ => ℕ) i 1 x) +
                 ∑ x, Pi.single (M := fun _ => ℕ) j (p - 1) x := Finset.sum_add_distrib
-          rw [hsum, ggNSPosPB2_sum_single, ggNSPosPB2_sum_single]
+          rw [hsum, qtwoDU2_sum_single, qtwoDU2_sum_single]
           exact ggNSPosPB2_add_sub_one p (le_of_lt hp1)
         · have hvj : (Pi.single (M := fun _ => ℕ) i 1 +
               Pi.single (M := fun _ => ℕ) j (p - 1)) j = p - 1 := by

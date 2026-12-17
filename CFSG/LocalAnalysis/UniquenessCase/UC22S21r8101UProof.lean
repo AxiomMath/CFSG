@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8101UFrat
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XD
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,7 +57,7 @@ theorem u81_normalizer_le
     Subgroup.centralizer_le_normalizer _
   have hCM : centralizer (B : Set G) ≤ D.M :=
     (Subgroup.centralizer_le (Set.singleton_subset_iff.2 (hb.frame.mem 0))).trans
-      ((CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers _).trans
+      ((ggSix_centralizer_le_normalizer_zpowers _).trans
         (hb.normalizer_zpowers_le u hBM h847 he h869 0))
   obtain ⟨y, hyNM, hyo⟩ := u.u81_exists_mem_normalizer hsp hfour hR hBR hBel hΩ hC1
   have hY : IsStronglyPEmbedded n

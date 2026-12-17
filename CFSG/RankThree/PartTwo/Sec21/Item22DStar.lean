@@ -295,3 +295,19 @@ theorem le_iGroup [Finite G] (h2130 : Item2130) (h222 : Item222) {A E U L : Subg
     exact hRle (htop ▸ Subgroup.mem_top (⟨a, ha⟩ : A))
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G]
+
+public theorem mem_of_mem_centralizer_of_orderOf_eq_three {A : Subgroup G} (hA : A ∈ partTwoF G)
+    {x : G} (hx : x ∈ Subgroup.centralizer (A : Set G)) (hx3 : orderOf x = 3) : x ∈ A :=
+  Sec4.mem_of_maximal_of_commute ⟨hA.1, fun B hB hAB => (hA.2.1 B hB hAB).le⟩
+    (by rw [← hx3]; exact pow_orderOf_eq_one x) fun a ha => Subgroup.mem_centralizer_iff.mp hx a ha
+
+end CFSG.RankThree.PartTwo.Sec21

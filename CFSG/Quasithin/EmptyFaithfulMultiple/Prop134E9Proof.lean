@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -21,7 +23,7 @@ theorem prop134E9He_of (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat) (h38 : A3
   have hirr := irr_modO2Image hPH (inf_le_left.trans hS.1) inf_le_right
     (irr_of_setup hS hXH hX h9 hPX hP3 hP9)
   have hNT : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤ modO2Image H S :=
-    modO2Image_mono inf_le_left
+    H13.L32A.modO2Image_mono inf_le_left
   have hNP : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤
       Subgroup.normalizer (modO2Image H P : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     modO2Image_le_normalizer inf_le_right
@@ -86,11 +88,11 @@ theorem prop134E9He_of (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat) (h38 : A3
     have htL : t ∉ Subgroup.normalizer (L : Set G) := by
       intro h
       apply hnbL
-      rw [← A38.map_conj_eq_iff, ← hLtb, hLt, A38.map_conj_eq_iff.mpr h]
+      rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, ← hLtb, hLt, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr h]
     set A := P ⊓ L with hA
     have hAH : A ≤ H := inf_le_left.trans hPH
     have hAb : modO2Image H A = modO2Image H P ⊓ modO2Image H L := by
-      refine le_antisymm (le_inf (modO2Image_mono inf_le_left) (modO2Image_mono inf_le_right))
+      refine le_antisymm (le_inf (H13.L32A.modO2Image_mono inf_le_left) (H13.L32A.modO2Image_mono inf_le_right))
         fun x hx => ?_
       obtain ⟨⟨a, haH⟩, haP, rfl⟩ := hx.1
       have haL : a ∈ L :=
@@ -140,7 +142,7 @@ theorem prop134E9He_of (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat) (h38 : A3
     have hPLLt : P ≤ L ⊔ Lt := by
       refine hPpull _ hOLt (hPK.trans ?_)
       rw [← hLtb]
-      exact sup_le (modO2Image_mono le_sup_left) (modO2Image_mono le_sup_right)
+      exact sup_le (H13.L32A.modO2Image_mono le_sup_left) (H13.L32A.modO2Image_mono le_sup_right)
     have hLLtS : L ⊔ Lt ≤ conjClosure L S := by
       refine sup_le (le_conjClosure L S) ?_
       rintro _ ⟨l, hl, rfl⟩

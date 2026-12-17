@@ -6,6 +6,9 @@ public import CFSG.GH74.GLS.Stage2.OddAut.HeisField
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -207,8 +210,8 @@ theorem false_of_heis5_frame {p f : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hf : 1 
   classical
   obtain ⟨hr, hr2, -, -, -, hZodd, -, hZbot, -⟩ := id h2
   have hcen : Subgroup.center (projectiveSL 5 K) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
+  have hinj := conj_injective_of_center_bot hcen
   have hξ0 : ξ ≠ 0 := by rintro rfl; simp at hξ5
   set Δ : GL (Fin 5) K := diagGLK (fun i : Fin 5 => ξ ^ (i : ℕ)) hdiag with hΔdef
   obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZbot
@@ -277,7 +280,7 @@ theorem false_of_heis5_frame {p f : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hf : 1 
         MulAut.conj (c * (z : MulAut (projectiveSL 5 K)) c⁻¹) := by
       have : (z : MulAut (projectiveSL 5 K)) * (MulAut.conj c)⁻¹ * (z : MulAut (projectiveSL 5 K))⁻¹ =
           MulAut.conj ((z : MulAut (projectiveSL 5 K)) c⁻¹) := by
-        have := mulAut_conj_conj (z : MulAut (projectiveSL 5 K)) c⁻¹
+        have := mul_conj_mul_inv (z : MulAut (projectiveSL 5 K)) c⁻¹
         simpa [map_inv] using this
       calc MulAut.conj c * (z : MulAut (projectiveSL 5 K)) * (MulAut.conj c)⁻¹ *
             (z : MulAut (projectiveSL 5 K))⁻¹

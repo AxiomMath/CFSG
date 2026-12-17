@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.U44DataTorus
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.RankThree.PartOne.KF.R7Levi
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

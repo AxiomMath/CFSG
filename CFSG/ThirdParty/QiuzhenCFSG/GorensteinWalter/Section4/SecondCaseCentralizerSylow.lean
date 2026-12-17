@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentCentralSylow
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -26,51 +27,6 @@ namespace CFSG.GorensteinWalter
 universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
-
-/-- If a normal subgroup `E` generates the whole group with a subgroup `C`,
-then `C` has the same index as `E ∩ C` in `E`.  This is the cardinal part of
-the second isomorphism theorem for the non-normal factor `C`. -/
-private lemma index_eq_index_of_normal_sup
-    {G : Type u} [Group G] [Finite G]
-    (E C : Subgroup G) (hE : E.Normal) (hEC : E ⊔ C = ⊤) :
-    C.index = ((E ⊓ C).subgroupOf E).index := by
-  classical
-  let : E.Normal := hE
-  let b : G ⧸ C := QuotientGroup.mk (1 : G)
-  have horbit : MulAction.orbit E b = Set.univ := by
-    apply Set.eq_univ_iff_forall.mpr
-    intro q
-    refine Quotient.inductionOn' q ?_
-    intro g
-    have hg : g ∈ E ⊔ C := by
-      rw [hEC]
-      trivial
-    rcases ((@Subgroup.mem_sup_of_normal_left G _ E C hE g).mp hg) with ⟨e, he, c, hc, rfl⟩
-    refine ⟨⟨e, he⟩, ?_⟩
-    change (e : G) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-      (QuotientGroup.mk (e * c : G) : G ⧸ C)
-    have hsmul : (e : G) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-        QuotientGroup.mk (e * 1 : G) := rfl
-    rw [hsmul, mul_one]
-    rw [QuotientGroup.eq]
-    simpa using hc
-  have hstab : MulAction.stabilizer E b = C.subgroupOf E := by
-    ext e
-    rw [MulAction.mem_stabilizer_iff]
-    rw [Subgroup.mem_subgroupOf]
-    change (e : E) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-      (QuotientGroup.mk (1 : G) : G ⧸ C) ↔ (e : G) ∈ C
-    have hsmul : (e : E) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-        QuotientGroup.mk ((e : G) * 1 : G) := rfl
-    rw [hsmul, mul_one]
-    rw [QuotientGroup.eq]
-    simp
-  have hindex : (MulAction.stabilizer E b).index = C.index := by
-    rw [MulAction.index_stabilizer]
-    rw [horbit, Set.ncard_univ]
-    rfl
-  rw [← hindex]
-  rw [hstab, ← Subgroup.inf_subgroupOf_right, inf_comm]
 
 /-- The intersection of a Sylow `2`-subgroup with a normal subgroup is a
 Sylow `2`-subgroup of that normal subgroup. -/

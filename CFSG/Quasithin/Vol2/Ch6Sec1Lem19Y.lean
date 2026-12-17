@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19X
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.GH74.M12.HypGroup
 
 public section
 
@@ -46,31 +52,6 @@ theorem exists_pow_mul_pow (hc : q₁ * q₂ = q₂ * q₁) (h1 : q₁ ^ 3 = 1) 
     have e2 : q₂ ^ ((3 - j) % 3) = (q₂ ^ j)⁻¹ := by
       rw [← pow_eq_pow_mod _ h2, eq_inv_iff_mul_eq_one, ← pow_add, Nat.sub_add_cancel hj.le, h2]
     rw [e1, e2, mul_inv_rev, (hcomm.pow_pow i j).inv_inv.eq]
-
-theorem zpowers_sq_eq {x : Q} (hx : x ^ 3 = 1) : Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
-  apply le_antisymm
-  · rw [Subgroup.zpowers_le]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2
-  · rw [Subgroup.zpowers_le]
-    have h4 : (x ^ 2) ^ 2 = x := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hx, one_mul, pow_one]
-    have := Subgroup.pow_mem (Subgroup.zpowers (x ^ 2)) (Subgroup.mem_zpowers (x ^ 2)) 2
-    rwa [h4] at this
-
-theorem eq_zpowers_of_card_three {N : Subgroup Q} (hcard : Nat.card N = 3) {n : Q} (hn : n ∈ N)
-    (hn1 : n ≠ 1) : N = Subgroup.zpowers n := by
-  have : Finite N := Nat.finite_of_card_ne_zero (by omega)
-  have hle : Subgroup.zpowers n ≤ N := Subgroup.zpowers_le.mpr hn
-  have hdvd : orderOf n ∣ 3 := by
-    rw [← hcard, ← Subgroup.orderOf_mk n hn]
-    exact orderOf_dvd_natCard _
-  have ho : orderOf n = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hn1
-    · exact h
-  have : Finite (Subgroup.zpowers n) := Finite.Set.subset _ hle
-  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [hcard, Nat.card_zpowers, ho]
 
 theorem eq_line_of_card (hc : q₁ * q₂ = q₂ * q₁) (h1 : q₁ ^ 3 = 1) (h2 : q₂ ^ 3 = 1)
     {N : Subgroup Q} (hN : N ≤ Subgroup.closure ({q₁, q₂} : Set Q)) (hcard : Nat.card N = 3) :
@@ -1178,7 +1159,7 @@ theorem false_of_swap (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
   have hIP : I ≤ Subgroup.normalizer (P : Set G) :=
     hY.I_le.trans (le_normalizer_conjClosure _ _)
   have hKi : ∀ i, Ks i ≤ K := fun i => by rw [← hdec.iSup_eq]; exact le_iSup Ks i
-  have hsup : Ks 0 ⊔ Ks 1 = K := by rw [← hdec.iSup_eq, G6.iSup_fin_two]
+  have hsup : Ks 0 ⊔ Ks 1 = K := by rw [← hdec.iSup_eq, iSup_fin_two]
   have hc01 : ∀ a ∈ Ks 0, ∀ b ∈ Ks 1, a * b = b * a := fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hdec.centralize 0 1 (by decide) ha) b hb).symm
   have hdisj : Ks 0 ⊓ Ks 1 = ⊥ :=
@@ -1210,7 +1191,7 @@ theorem false_of_swap (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
       (∀ k ∈ Ks i, L619.act0 hW _ P ⟨x, hIN hxI⟩ * k * (L619.act0 hW _ P ⟨x, hIN hxI⟩)⁻¹ ∈ Ks i) →
       x ∈ Subgroup.normalizer (L619.preimg φ (Ks i) : Set G) := by
     intro i x hxI hfix
-    refine H13.mem_normalizer_of_forall_conj_mem_of_le fun p hp => ?_
+    refine od_mem_normalizer_of_conj_subset fun p hp => ?_
     obtain ⟨hpP, hpK⟩ := (L619.mem_preimg φ).mp hp
     have hxp : x * p * x⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hIP hxI) p).mp hpP
     refine (L619.mem_preimg φ).mpr ⟨hxp, ?_⟩
@@ -1312,11 +1293,11 @@ theorem false_of_swap (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
   have hθ : ∀ i, Nonempty (↥(Ks i) ≃* Equiv.Perm (Fin 3)) := by
     intro i
     rcases hdec.small rfl i with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-    · obtain ⟨e₂⟩ := L619.nonempty_gl2_mulEquiv_perm3'
+    · obtain ⟨e₂⟩ := GL4.nonempty_gl2_mulEquiv_perm3
       exact ⟨e.trans e₂⟩
     · exfalso
       have := Nat.card_congr e.toEquiv
-      rw [h6' i, L619.card_GL32] at this
+      rw [h6' i, card_GL_three_two] at this
       omega
     · exfalso
       have := Nat.card_congr e.toEquiv

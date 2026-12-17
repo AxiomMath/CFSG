@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.SmallDegreeAux
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AltSixSevenAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -30,7 +33,7 @@ theorem mem_centralizer_of_centerQuotientAut_eq_one {X : Type} [Group X] {L : Su
     obtain ⟨z₂, hz₂, e₂⟩ : ∃ z ∈ Subgroup.center ↥L, c l₂ = l₂ * z :=
       ⟨_, h1 l₂, (mul_inv_cancel_left _ _).symm⟩
     rw [map_commutatorElement, e₁, e₂]
-    exact CFSG.AGLEmbedding.AltSixSevenAut.commutatorElement_mul_central hz₁ hz₂
+    exact commutatorElement_mul_center hz₁ hz₂
   have h3 : ∀ l : ↥L, c l = l := by
     have hle : commutator ↥L ≤ MonoidHom.eqLocus (c : ↥L →* ↥L) (MonoidHom.id ↥L) :=
       Subgroup.commutator_le.2 fun a _ b _ => h2 a b
@@ -71,7 +74,7 @@ theorem index_centralizer_le_three_of_alt6
   set θ : U →* MulAut ↥J := J.normalizerMonoidHom.comp (ι.codRestrict _ hNJ) with hθ
   set χ : U →* MulAut (↥J ⧸ CFSG.pCore 2 ↥J) := (pCoreQuotientAut ↥J).comp θ with hχ
   have hχcard : Nat.card (MulAut (↥J ⧸ CFSG.pCore 2 ↥J)) = 6 := by
-    rw [card_mulAut_eq_of_equiv eJ, card_mulAut_perm_three]
+    rw [card_mulAut_congr eJ, card_mulAut_perm_three]
   have : Finite (MulAut (↥J ⧸ CFSG.pCore 2 ↥J)) :=
     Nat.finite_of_card_ne_zero (by rw [hχcard]; norm_num)
   have hχidx : χ.ker.index ≤ 3 :=
@@ -80,7 +83,7 @@ theorem index_centralizer_le_three_of_alt6
   · have h1 : Cc.index ∣ χ.ker.index := Subgroup.index_dvd_of_le (hle.trans hψker)
     exact (Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h1).trans hχidx
   exfalso
-  obtain ⟨u, huχ, huψ⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨u, huχ, huψ⟩ := not_le_iff_exists_mem_notMem.1 hle
   obtain ⟨k, hk⟩ := hU u
   have hα1 : ψ u ≠ 1 := huψ
   set α' := MulAut.congr eL (ψ u) with hα'

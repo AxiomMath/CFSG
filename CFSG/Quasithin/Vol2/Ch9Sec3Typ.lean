@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrL
 public import CFSG.Quasithin.Vol2.Ch9Sec3Cart
 public import CFSG.Quasithin.Vol2.Ch9Sec3Conj
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -125,7 +127,7 @@ theorem mem_r0_of_comm (h37c : Vol2Native.A37ForSQTKCat)
     intro x hx y hy hxy
     have hmem : x * y⁻¹ ∈ D := D.mul_mem hx (D.inv_mem hy)
     have hodd : Odd (orderOf (x * y⁻¹)) := hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hmem)
-    have h1 := eq_one_of_odd_of_mem (S.hyp.fsu.sylow.1.to_le inf_le_left) hxy hodd
+    have h1 := F53Push.eq_one_of_odd_of_mem (S.hyp.fsu.sylow.1.to_le inf_le_left) hxy hodd
     exact mul_inv_eq_one.mp h1
   have hBP : B ≤ Subgroup.normalizer (P₀ : Set G) := inf_le_left.trans (hD.1.trans inf_le_right)
   have hset : ((P₀ ⊔ B : Subgroup G) : Set G) = (P₀ : Set G) * (B : Set G) :=
@@ -187,7 +189,7 @@ theorem mem_r0_of_comm (h37c : Vol2Native.A37ForSQTKCat)
     exact Units.ext (by simpa using h1)
   have haa1 : a = a' := mul_right_cancel (hfst.symm.trans hsnd)
   have ha1 : a = 1 := by
-    have h3 := pow_three_eq_one_of_card_four hK4 a
+    have h3 := burnsideB4h_unq_pow_three hK4 a
     rw [← haa1] at hprod
     calc a = a ^ 3 * (a * a)⁻¹ := by group
       _ = 1 := by rw [h3, hprod, inv_one, one_mul]
@@ -230,7 +232,7 @@ theorem mem_r0_of_comm (h37c : Vol2Native.A37ForSQTKCat)
   simp only [coe_diagOf] at h6
   have h7 : ω⁻¹ = ω := Units.ext (by simpa using h6)
   apply hω
-  have h3 := pow_three_eq_one_of_card_four hK4 ω
+  have h3 := burnsideB4h_unq_pow_three hK4 ω
   calc ω = ω ^ 3 * (ω * ω)⁻¹ := by group
     _ = ω ^ 3 * (ω * ω⁻¹)⁻¹ := by rw [h7]
     _ = 1 := by rw [h3, mul_inv_cancel, inv_one, one_mul]

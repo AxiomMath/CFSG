@@ -36,11 +36,6 @@ theorem nonempty_mulEquiv_of_tables {G H : Type*} [Group G] [Group H] {n : ℕ} 
 section Phi
 
 
-theorem phi_phi' (x : U33G) : u33Phi' (u33Phi' x) = x := by
-  apply u33PresHom_injective
-  rw [u33PresHom_phi', u33PresHom_phi', ← mul_assoc, ← mul_assoc, u33Pi_sq, one_mul, mul_assoc,
-    u33Pi_sq, mul_one]
-
 end Phi
 
 section Model
@@ -93,7 +88,7 @@ theorem mem_Ssub_iff {g : G2Group k} : g ∈ Ssub h2 hk2 ↔ ∃ i < 64, g = sEl
       rw [rho_mul h2 hk2]
       congr 2
       change u33Tel u33GenPG j = _ at hj
-      rw [show u33Tel u33GenPG (j : ℕ) = u33Phi' t from hj, phi_phi']
+      rw [show u33Tel u33GenPG (j : ℕ) = u33Phi' t from hj, G22Shape.phi_phi]
   · rintro ⟨i, hi, rfl⟩
     by_cases hi32 : i < 32
     · refine Or.inl ⟨u33Tel u33GenPG i, ?_, by simp [sEl, hi32]⟩
@@ -115,11 +110,6 @@ theorem sEl_bijective : Function.Bijective (fun i : Fin 64 =>
   exact ⟨⟨i, hi⟩, rfl⟩
 
 end Model
-
-theorem telG_mul {i j l : ℕ} (hi : i < 64) (hj : j < 64) (hl : l < 64)
-    (h : compL (tl i) (tl j) = tl l) : telG i * telG j = telG l :=
-  eq_of_reprG (reprG_mul (reprG_tel i hi) (reprG_tel j hj))
-    (show ReprG (compL (tl i) (tl j)) (telG l) by rw [h]; exact reprG_tel l hl)
 
 theorem telG_bijective : Function.Bijective (fun i : Fin 64 =>
     (⟨telG i, m12Data.Tel_mem_T i⟩ : ↥m12Data.T)) := by
@@ -150,7 +140,7 @@ theorem S_mulEquiv_T : Nonempty (↥(Ssub h2 hk2) ≃* ↥m12Data.T) := by
   intro i j
   obtain ⟨hl, hS, hT⟩ := hom_chk i i.2 j j.2
   refine ⟨⟨mulIdx i j, hl⟩, Subtype.ext (sEl_mul h2 hk2 i.2 j.2 hl hS), Subtype.ext ?_⟩
-  exact telG_mul (sigAt_lt_chk i i.2) (sigAt_lt_chk j j.2) (sigAt_lt_chk _ hl) hT
+  exact eq_of_compL_eq (sigAt_lt_chk i i.2) (sigAt_lt_chk j j.2) (sigAt_lt_chk _ hl) hT
 
 end Iso
 

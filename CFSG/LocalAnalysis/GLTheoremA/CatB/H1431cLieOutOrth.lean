@@ -29,8 +29,7 @@ open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.i
 open CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.HardMathSupport.Dickson.Sec6.I923.OrthAux
 open CFSG.HardMathSupport.Dickson.Sec6 (FamDHigh FamTwD blueprintLieModel_D
   blueprintLieModel_twistedD)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv
-  conj_ne_of_not_mem_innAutDerived)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (conj_ne_of_not_mem_innAutDerived)
 open scoped commutatorElement
 
 variable {T Pc : TauCeti.CFSGIndex → Prop} {tm tf tN : ℕ}
@@ -58,7 +57,7 @@ theorem typeLayer_fieldAutT {G : Prop} (S : SubfieldSetup k Q₀ Q σ p)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := IsPGroup.isNilpotent hquot
   exact typeLayer_of_fixed_normal_simple _ _ _ hfix (subfieldDerivedImage_le k S.hext)
-    inferInstance hJs hJnab fun hT => hG (catalogIs_of_mulEquiv e.symm hT)
+    inferInstance hJs hJnab fun hT => hG (ys03_catalogIs_of_mulEquiv e.symm hT)
 
 end Field
 

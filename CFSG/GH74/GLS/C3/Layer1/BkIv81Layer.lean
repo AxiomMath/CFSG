@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainKGroupTwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -18,99 +20,6 @@ section Copy
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem fixedSubgroup_conj_eq_centralizer' (z : X) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj z) = Subgroup.centralizer ({z} : Set X) := by
-  ext m
-  change z * m * z⁻¹ = m ↔ m ∈ Subgroup.centralizer ({z} : Set X)
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem twoComponent_le_or_le_of_le_sup' {A B : Subgroup X} (hAsub : IsSubnormal A ⊤)
-    (hBsub : IsSubnormal B ⊤) (hcomm : ⁅A, B⁆ = ⊥) {t : X}
-    (hAinv : A.map (MulAut.conj t).toMonoidHom = A)
-    (hBinv : B.map (MulAut.conj t).toMonoidHom = B) {C : Subgroup X}
-    (hC : C = Subgroup.centralizer ({t} : Set X)) {Lc : Subgroup C}
-    (hLc : TwoComponents.IsTwoComponent Lc) (hle : Lc.map C.subtype ≤ A ⊔ B) :
-    Lc.map C.subtype ≤ A ∨ Lc.map C.subtype ≤ B := by
-  classical
-  have hfixed : FixedCommutingProduct.fixedSubgroup (MulAut.conj t) = C := by
-    rw [hC]
-    exact fixedSubgroup_conj_eq_centralizer' t
-  have : Group.IsPerfect Lc := ⟨TwoComponents.perfect hLc⟩
-  have : Group.IsPerfect (Lc.map C.subtype) := Group.IsPerfect.map C.subtype
-  have hderived := FixedCommutingProduct.derived_fixed A B hcomm (MulAut.conj t) hAinv hBinv
-  rw [hfixed] at hderived
-  have hle'' : Lc.map C.subtype ≤ (A ⊔ B) ⊓ C := le_inf hle (Subgroup.map_subtype_le Lc)
-  have hprod : Lc.map C.subtype ≤ (A ⊓ C) ⊔ (B ⊓ C) :=
-    calc Lc.map C.subtype = ⁅Lc.map C.subtype, Lc.map C.subtype⁆ :=
-          Subgroup.commutator_eq_self.symm
-      _ ≤ ⁅(A ⊔ B) ⊓ C, (A ⊔ B) ⊓ C⁆ := Subgroup.commutator_mono hle'' hle''
-      _ ≤ (A ⊓ C) ⊔ (B ⊓ C) := hderived
-  have hlocal : Lc ≤ A.subgroupOf C ⊔ B.subgroupOf C := by
-    have hmap : Lc.map C.subtype ≤ (A.subgroupOf C ⊔ B.subgroupOf C).map C.subtype := by
-      rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype]
-      exact hprod
-    have hcomap := Subgroup.map_le_iff_le_comap.mp hmap
-    rwa [Subgroup.comap_map_eq_self_of_injective C.subtype_injective] at hcomap
-  have hAlocal : IsSubnormal (A.subgroupOf C) ⊤ := Components.chain_of_mathlib_subnormal
-    ((Components.mathlib_subnormal_of_chain hAsub Subgroup.IsSubnormal.top).subgroupOf)
-  have hBlocal : IsSubnormal (B.subgroupOf C) ⊤ := Components.chain_of_mathlib_subnormal
-    ((Components.mathlib_subnormal_of_chain hBsub Subgroup.IsSubnormal.top).subgroupOf)
-  have hpairJoin : sSup ({A.subgroupOf C, B.subgroupOf C} : Set (Subgroup C)) =
-      A.subgroupOf C ⊔ B.subgroupOf C := by simp
-  have hpairSub : ∀ s ∈ ({A.subgroupOf C, B.subgroupOf C} : Set (Subgroup C)),
-      IsSubnormal s ⊤ := by
-    intro s hs
-    rcases Set.mem_insert_iff.mp hs with rfl | hs
-    · exact hAlocal
-    · rw [Set.mem_singleton_iff.mp hs]
-      exact hBlocal
-  obtain ⟨cont, hcont, hcontle⟩ := TwoComponentJoins.exists_le_of_le_sSup Lc hLc
-    ({A.subgroupOf C, B.subgroupOf C} : Set (Subgroup C)) hpairSub (by rwa [hpairJoin])
-  rcases Set.mem_insert_iff.mp hcont with rfl | hcont
-  · left
-    calc Lc.map C.subtype ≤ (A.subgroupOf C).map C.subtype := Subgroup.map_mono hcontle
-      _ = A ⊓ C := Subgroup.subgroupOf_map_subtype A C
-      _ ≤ A := inf_le_left
-  · right
-    rw [Set.mem_singleton_iff.mp hcont] at hcontle
-    calc Lc.map C.subtype ≤ (B.subgroupOf C).map C.subtype := Subgroup.map_mono hcontle
-      _ = B ⊓ C := Subgroup.subgroupOf_map_subtype B C
-      _ ≤ B := inf_le_left
-
-omit [Finite X] in
-theorem isComponentOf_conj_map' {Q : Subgroup X} (hQ : IsComponentOf Q ⊤) (t : X) :
-    IsComponentOf (Q.map (MulAut.conj t).toMonoidHom) ⊤ :=
-  (LocalComponents.equiv_iff (MulAut.conj t) Q).mpr hQ
-
-omit [Finite X] in
-theorem conj_comp_conj_eq_id' {t : X} (ht2 : t * t = 1) :
-    (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom = MonoidHom.id X := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hti,
-    MonoidHom.id_apply]
-  calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-    _ = x := by rw [ht2]; simp
-
-omit [Finite X] in
-theorem map_conj_map_conj_of_mul_self_eq_one' {t : X} (ht2 : t * t = 1) (K : Subgroup X) :
-    (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = K := by
-  rw [Subgroup.map_map, conj_comp_conj_eq_id' ht2, Subgroup.map_id]
-
-omit [Finite X] in
-theorem layer_eq_sup_sSup' {Q : Subgroup X} (hQ : IsComponentOf Q ⊤) :
-    Layer.subgroup X = Q ⊔ sSup {R : Subgroup X | IsComponentOf R ⊤ ∧ R ≠ Q} := by
-  have hset : {R : Subgroup X | IsComponentOf R ⊤} =
-      insert Q {R : Subgroup X | IsComponentOf R ⊤ ∧ R ≠ Q} := by
-    ext R
-    by_cases hRQ : R = Q
-    · subst hRQ
-      simp [hQ]
-    · simp [hRQ]
-  rw [Layer.subgroup, hset, sSup_insert]
-
 theorem otherComponents_data' {Q : Subgroup X} (hQ : IsComponentOf Q ⊤) {t : X} (ht2 : t * t = 1)
     (hQinv : Q.map (MulAut.conj t).toMonoidHom = Q) :
     (sSup {R : Subgroup X | IsComponentOf R ⊤ ∧ R ≠ Q}).map (MulAut.conj t).toMonoidHom =
@@ -122,9 +31,9 @@ theorem otherComponents_data' {Q : Subgroup X} (hQ : IsComponentOf Q ⊤) {t : X
   refine ⟨?_, ?_, ?_⟩
   · have hS'inv : ∀ R ∈ S', R.map (MulAut.conj t).toMonoidHom ∈ S' := by
       rintro R ⟨hR, hRQ⟩
-      refine ⟨isComponentOf_conj_map' hR t, fun h => hRQ ?_⟩
+      refine ⟨LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hR t, fun h => hRQ ?_⟩
       have := congrArg (fun K => K.map (MulAut.conj t).toMonoidHom) h
-      simp only [map_conj_map_conj_of_mul_self_eq_one' ht2, hQinv] at this
+      simp only [map_conj_conj_of_sq ht2, hQinv] at this
       exact this
     have hle1 : (sSup S').map (MulAut.conj t).toMonoidHom ≤ sSup S' := by
       rw [Subgroup.map_le_iff_le_comap]
@@ -133,7 +42,7 @@ theorem otherComponents_data' {Q : Subgroup X} (hQ : IsComponentOf Q ⊤) {t : X
       exact le_sSup (hS'inv R hR)
     refine le_antisymm hle1 ?_
     have := Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) hle1
-    rwa [map_conj_map_conj_of_mul_self_eq_one' ht2] at this
+    rwa [map_conj_conj_of_sq ht2] at this
   · rw [Subgroup.commutator_comm]
     apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     refine sSup_le fun b hb => ?_
@@ -189,11 +98,11 @@ theorem dichotomy_group {X : Type} [Group X] [Finite X] {B : Subgroup X} [B.Norm
     rw [← CatalogueBAlternating.primeCore_two_eq_oddCore]
     exact pPrimeCore_quotient_pPrimeCore_eq_bot 2
   have hlayer := twoComponent_le_layer_of_l2PrimeBalance l2PrimeBalance hO hπt rfl hLc
-  rw [layer_eq_sup_sSup' hQ] at hlayer
+  rw [Balance.layer_eq_sup_sSup hQ] at hlayer
   have hmap : ((K.map π).subgroupOf (centralizer ({π u} : Set (X ⧸ pPrimeCore 2 X)))).map
       (centralizer ({π u} : Set (X ⧸ pPrimeCore 2 X))).subtype = K.map π :=
     Subgroup.map_subgroupOf_eq_of_le hKπ
-  rcases twoComponent_le_or_le_of_le_sup' hQ.2.1 hBsub hcomm hQinv hBinv rfl hLc hlayer with h | h
+  rcases Balance.twoComponent_le_or_le_of_le_sup hQ.2.1 hBsub hcomm hQinv hBinv rfl hLc hlayer with h | h
   · left
     rw [hmap] at h
     have := Subgroup.map_le_iff_le_comap.mp h

@@ -5,6 +5,7 @@ import all CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434ClUnitary
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434ClNum
 import CFSG.RankThree.PartOne.KC.OrthogonalFactorization
 import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlaneDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -83,7 +84,7 @@ theorem two_le_multiplicity_of_quasisimple (hx : OddOrderIsometry Q 5 x) {h : K[
   by_contra hlt
   have hpos := hx.primaryMultiplicity_pos hh
   have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-  exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+  exact a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
 
 theorem selfDual_a5 (hx : OddOrderIsometry Q 5 x) {h : K[X]} [Fact (Irreducible h)]
     (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1)
@@ -110,7 +111,7 @@ theorem selfDual_a5 (hx : OddOrderIsometry Q 5 x) {h : K[X]} [Fact (Irreducible 
     have hcardF : Nat.card hU.fixedField = ℓ ^ (f * d) := hU.card_fixedField
     have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) hU.fixedField ⧸
         Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) hU.fixedField)) = 60 := by
-      rw [← card_quotient_center_of_mulEquiv (e₁.trans φ), h60]
+      rw [← card_quotient_center_congr (e₁.trans φ), h60]
     obtain ⟨-, h45⟩ := sl_a5 (le_refl 2) hSL
     rw [hcardF] at h45
     rcases h45 with h4 | h5
@@ -135,7 +136,7 @@ theorem selfDual_a5 (hx : OddOrderIsometry Q 5 x) {h : K[X]} [Fact (Irreducible 
     have hSU : Nat.card (↥(CFSG.Open.StatedSU (primaryMultiplicity x.toLinearMap h) (ℓ ^ (f * d))
         (AdjoinRoot h)) ⧸ Subgroup.center ↥(CFSG.Open.StatedSU
           (primaryMultiplicity x.toLinearMap h) (ℓ ^ (f * d)) (AdjoinRoot h))) = 60 := by
-      rw [card_quotient_center_of_mulEquiv (e₃.trans e₁.symm), h60]
+      rw [card_quotient_center_congr (e₃.trans e₁.symm), h60]
     exact su_a5_false hU hm3 hSU
 
 theorem paired_not_a5 (hx : OddOrderIsometry Q 5 x) {h : K[X]} [Fact (Irreducible h)]
@@ -156,7 +157,7 @@ theorem paired_not_a5 (hx : OddOrderIsometry Q 5 x) {h : K[X]} [Fact (Irreducibl
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin (primaryMultiplicity x.toLinearMap h))
       (AdjoinRoot h) ⧸ Subgroup.center (Matrix.SpecialLinearGroup
         (Fin (primaryMultiplicity x.toLinearMap h)) (AdjoinRoot h))) = 60 := by
-    rw [← card_quotient_center_of_mulEquiv e₁, h60]
+    rw [← card_quotient_center_congr e₁, h60]
   obtain ⟨-, h45⟩ := sl_a5 hm hSL
   omega
 

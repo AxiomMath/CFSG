@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67ReeMain
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.HighestRoot.ModelCenter
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -97,7 +98,7 @@ theorem exists_cover_of_closed_fin_of_not_dvd {S X Q : Type} [Group S] [Finite S
       have c₂ : ∀ g : X, g * z₂ = z₂ * g := Subgroup.mem_center_iff.1 hz₂
       have key : ⁅x₁, x₂⁆ = ⁅α s₁, α s₂⁆ := by
         rw [e₁, e₂]
-        exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_comm_mul_central _ _ _ _ c₁ c₂
+        exact uc22pwlie_comm_mul_central _ _ _ _ c₁ c₂
       rw [key]
       exact ⟨⁅s₁, s₂⁆, by simp [map_commutatorElement]⟩
     have hle : commutator X ≤ α.range := by
@@ -167,7 +168,7 @@ theorem isFundTag_of_not_ree {X : Type} [Group X] [Finite X] {t : StatedLieTag} 
       (CFSG.GH74.GLS.Stage2.Bender.Thm1.ree_card_center_eq_one
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native X).mp hqs)
         ⟨_, hf1, hX⟩)
-    exact hRee ⟨k, hq, LieModel.of_quotient_center hZ hX⟩
+    exact hRee ⟨k, hq, GH74.E2.lieModel_of_center_bot hZ hX⟩
   all_goals trivial
 
 end Ree
@@ -188,7 +189,7 @@ theorem exists_cover_of_lieModel {X : Type} [Group X] [Finite X] {t : StatedLieT
   set U := CFSG.ClassicalInvolution.Generic.modelUniv t n r f hr with hU
   have : Finite U.K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv hr2 hr
-      (CFSG.ClassicalInvolution.Asc77.ih8_isFundTag_mf hfund) hadm
+      (ClassicalInvolution.Asc77.isFundTag_modelFacts hfund) hadm
   obtain ⟨-, hUm⟩ := CFSG.ClassicalInvolution.ModelFacts.modelClauseZero t n r f hr hfund hadm
   obtain ⟨e⟩ := CFSG.ClassicalInvolution.Upgrade.lieModel_unique hr2 hfund hUm hX
   let ρ : U.K →* X ⧸ Subgroup.center X :=
@@ -226,7 +227,7 @@ theorem exists_cover_of_lieModel_three_full {X : Type} [Group X] [Finite X] {t :
   set U := CFSG.ClassicalInvolution.Generic.modelUniv t n 3 1 Nat.prime_three with hU
   have : Finite U.K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three
-      (CFSG.ClassicalInvolution.Asc77.ih8_isFundTag_mf hfund) hadm
+      (ClassicalInvolution.Asc77.isFundTag_modelFacts hfund) hadm
   obtain ⟨-, hUm⟩ := CFSG.ClassicalInvolution.ModelFacts.modelClauseZero t n 3 1 Nat.prime_three
     hfund hadm
   obtain ⟨e⟩ := CFSG.ClassicalInvolution.Upgrade.lieModel_unique (by norm_num) hfund hUm hX
@@ -262,7 +263,7 @@ theorem not_dvd_card_center_of_lieModel {X : Type} [Group X] [Finite X] {t : Sta
     · exact exists_cover_of_lieModel_three_full hfund hadm hqs hX hex
   have : Finite (CFSG.ClassicalInvolution.Generic.modelUniv t n r f hr).K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv hr2 hr
-      (CFSG.ClassicalInvolution.Asc77.ih8_isFundTag_mf hfund) hadm
+      (ClassicalInvolution.Asc77.isFundTag_modelFacts hfund) hadm
   have hUq := (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero t n r f hr hfund hadm).1
   have : Group.IsPerfect (CFSG.ClassicalInvolution.Generic.modelUniv t n r f hr).K := ⟨hUq.1⟩
   exact not_dvd_card_center_of_cover

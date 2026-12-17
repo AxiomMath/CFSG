@@ -4,6 +4,13 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdClaimGSL
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Layer
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Basic
 public import CFSG.GH74.GLS.Stage2.Local.P34OneG
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,12 +50,6 @@ theorem mem_zpowers_of_odd_mul {s k a : G} (hsk : s = k * a) (hka : a * k = k * 
       _ = k ^ (orderOf a * j) := by rw [haN, mul_one]
   rw [this]
   exact Subgroup.pow_mem _ (Subgroup.mem_zpowers k) _
-
-theorem odd_orderOf_oddCore {a : G} (ha : a ∈ OddCore z) : Odd (orderOf a) := by
-  obtain ⟨a', ha', rfl⟩ := ha
-  show Odd (orderOf (a' : G))
-  rw [Subgroup.orderOf_coe]
-  exact P34.odd_orderOf_of_mem_pPrimeCore ha'
 
 structure LDat (z : G) (K₁ K₂ : Subgroup G) (L₁ L₂ : Subgroup (CentralizerBar z)) : Prop where
   le₁ : K₁ ≤ Cen z
@@ -226,7 +227,7 @@ theorem mem_inf_of_central_of_layer (ctx : Stage2Ctx G z k S) (hL : LDat z K₁ 
   have hbar : toBar z ⟨u, huC⟩ ∈ L₁ ⊔ L₂ := by
     rw [← barOf_sup_eq hL]; exact bar_mem_barOf_iff.2 ⟨u, huC, huS.2, rfl⟩
   obtain ⟨l₁, hl₁, l₂, hl₂, hll⟩ :=
-    CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hD.comm hbar
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hD.comm hbar
   have hsqb : toBar z ⟨u, huC⟩ * toBar z ⟨u, huC⟩ = 1 := by
     rw [← map_mul, show (⟨u, huC⟩ : ↥(Cen z)) * ⟨u, huC⟩ = 1 from Subtype.ext hu2, map_one]
   rw [hll] at hsqb
@@ -243,12 +244,12 @@ theorem mem_inf_of_central_of_layer (ctx : Stage2Ctx G z k S) (hL : LDat z K₁ 
       have : l₂ * l₂ = (l₁ * l₁)⁻¹ := eq_inv_of_mul_eq_one_right hsq
       rw [this]; exact L₁.inv_mem (L₁.mul_mem hl₁ hl₁), L₂.mul_mem hl₂ hl₂⟩
   have hl₁4 : l₁ ^ 4 = 1 := by
-    have h1 := mul_self_eq_one_of_card_le_two' hD.card.le (⟨l₁ * l₁, hsq₁⟩ : ↥(L₁ ⊓ L₂))
+    have h1 := mul_self_eq_one_of_card_le_two hD.card.le (⟨l₁ * l₁, hsq₁⟩ : ↥(L₁ ⊓ L₂))
     have h2 : (l₁ * l₁) * (l₁ * l₁) = 1 := congrArg (fun w : ↥(L₁ ⊓ L₂) => (w : CentralizerBar z)) h1
     calc l₁ ^ 4 = (l₁ * l₁) * (l₁ * l₁) := by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
       _ = 1 := h2
   have hl₂4 : l₂ ^ 4 = 1 := by
-    have h1 := mul_self_eq_one_of_card_le_two' hD.card.le (⟨l₂ * l₂, hsq₂⟩ : ↥(L₁ ⊓ L₂))
+    have h1 := mul_self_eq_one_of_card_le_two hD.card.le (⟨l₂ * l₂, hsq₂⟩ : ↥(L₁ ⊓ L₂))
     have h2 : (l₂ * l₂) * (l₂ * l₂) = 1 := congrArg (fun w : ↥(L₁ ⊓ L₂) => (w : CentralizerBar z)) h1
     calc l₂ ^ 4 = (l₂ * l₂) * (l₂ * l₂) := by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
       _ = 1 := h2
@@ -293,18 +294,6 @@ theorem mem_inf_of_central_of_layer (ctx : Stage2Ctx G z k S) (hL : LDat z K₁ 
   rw [hll]
   exact (L₁ ⊓ L₂).mul_mem ⟨hl₁, hl₁₂⟩ ⟨hl₂₁, hl₂⟩
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_zpowers' {z y : G} (hz2 : z * z = 1) (h : y ∈ zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
-  have hsq : z ^ 2 = 1 := by rw [sq]; exact hz2
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [← Int.emod_add_mul_ediv n 2, h0, zero_add, zpow_mul]
-    simp [hsq]
-  · right
-    rw [← Int.emod_add_mul_ediv n 2, h1, zpow_add, zpow_mul]
-    simp [hsq]
-
 theorem isFourSubgroup_zpowers_sup {z w : G} (hz : z * z = 1) (hw : w * w = 1) (hzw : z * w = w * z)
     (hz1 : z ≠ 1) (hw1 : w ≠ 1) (hne : z ≠ w) : IVK.IsFourSubgroup (zpowers z ⊔ zpowers w) := by
   have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ zpowers w, a * b = b * a := by
@@ -314,11 +303,11 @@ theorem isFourSubgroup_zpowers_sup {z w : G} (hz : z * z = 1) (hw : w * w = 1) (
     exact ((Commute.zpow_zpow (show Commute z w from hzw) i j)).eq
   have hsq : ∀ x ∈ zpowers z ⊔ zpowers w, x * x = 1 := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hcomm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     have ha2 : a * a = 1 := by
-      rcases eq_one_or_eq_of_zpowers' hz ha with h | h <;> rw [h] <;> simp [hz]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz ha with h | h <;> rw [h] <;> simp [hz]
     have hb2 : b * b = 1 := by
-      rcases eq_one_or_eq_of_zpowers' hw hb with h | h <;> rw [h] <;> simp [hw]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw hb with h | h <;> rw [h] <;> simp [hw]
     calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [← hcomm a ha b hb]
       _ = (a * a) * (b * b) := by group
@@ -343,9 +332,9 @@ theorem isFourSubgroup_zpowers_sup {z w : G} (hz : z * z = 1) (hw : w * w = 1) (
     have hinf : zpowers z ⊓ zpowers w = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hx1, hx2⟩
-      rcases eq_one_or_eq_of_zpowers' hz hx1 with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hx1 with h | h
       · simp [h]
-      · rcases eq_one_or_eq_of_zpowers' hw hx2 with h' | h'
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw hx2 with h' | h'
         · exact absurd (h.symm.trans h') hz1
         · exact absurd (h.symm.trans h') hne
     have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (zpowers z) (zpowers w) hcomm).1
@@ -394,7 +383,7 @@ theorem claimG (ctx : Stage2Ctx G z k S) (hP : Stage1Pair G z S q L₁ L₂)
   have hzS : z ∈ S := ctx.z_mem
   have hzR : z ∈ R := by
     rw [← hRC]
-    exact ⟨hzS, one_z_mem_LC hP hz2⟩
+    exact ⟨hzS, Signalizer.Ivk8.BT.ResD.z_mem_LC hP hz2⟩
   have hSz : ∀ s ∈ S, s * z = z * s := fun s hs => ctx.S_comm_z hs
   have hz1 : z ≠ 1 := fun h => by rw [h, orderOf_one] at hz2; omega
   have hw1 : w ≠ 1 := fun h => by rw [h, orderOf_one] at hw2; omega
@@ -413,7 +402,7 @@ theorem claimG (ctx : Stage2Ctx G z k S) (hP : Stage1Pair G z S q L₁ L₂)
       rw [h]
       exact (map_one (toBar z)).symm
     have hz_ne : toBar z ⟨z, hzC⟩ ≠ 1 := one_toBar_z_ne_one hz2
-    have := eq_of_card_two hD.card (a := ⟨_, hub⟩) (b := ⟨_, hzb⟩)
+    have := cxw_eq_of_ne_one hD.card (a := ⟨_, hub⟩) (b := ⟨_, hzb⟩)
       (fun h => hu_ne (congrArg (fun w : ↥(L₁ ⊓ L₂) => (w : CentralizerBar z)) h))
       (fun h => hz_ne (congrArg (fun w : ↥(L₁ ⊓ L₂) => (w : CentralizerBar z)) h))
     exact eq_of_toBar_eq hSp huR.1 hzS huC hzC
@@ -490,7 +479,7 @@ theorem claimG (ctx : Stage2Ctx G z k S) (hP : Stage1Pair G z S q L₁ L₂)
     have hnorm := hn L₁ hPS.c₁ (hD.sup ▸ le_sup_left)
     apply hP.ne
     ext x
-    rw [← h1, SL2Bound.bar_mem_conjugate_iff]
+    rw [← h1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact Subgroup.mem_normalizer_iff.1 hnorm x
   have hrel4 : R.relIndex S ≤ 4 := by rw [← hRC]; exact hidx
   have hrel2 : R.relIndex (S1 S z) ≤ 2 := by

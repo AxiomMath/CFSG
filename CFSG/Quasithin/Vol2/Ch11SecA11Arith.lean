@@ -2,20 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA02Arith
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecA
 
-theorem odd_oSL2_arith {m : ℕ} (hm : 1 ≤ m) : Odd (oSL2 m) := odd_two_pow_sub_one (by omega)
-
 theorem oSL2_lt_oSL2 {a b : ℕ} (h : a < b) : oSL2 a < oSL2 b := two_pow_sub_one_lt (by omega)
-
-theorem eq_of_two_pow_mul_eq {a b m o : ℕ} (hm : Odd m) (ho : Odd o)
-    (h : 2 ^ a * m = 2 ^ b * o) : m = o := by
-  have hab := eq_of_two_pow_mul_odd hm ho h
-  subst hab
-  exact Nat.eq_of_mul_eq_mul_left (by positivity) h
 
 theorem oSL2_ne {n c k : ℕ} (hc : c < oSL2 k) (hne : ∀ j < k, oSL2 j ≠ c) : oSL2 n ≠ c := by
   intro h
@@ -33,17 +27,13 @@ theorem oSL2_eq_fifteen {n : ℕ} (h : oSL2 n = 15) : n = 2 := by
     simp only [oSL2] at this h
     omega
 
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem eq_five_of_sl2 {p n b : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 ≤ n) (hb : n ≤ b)
     (h : p * (p ^ 2 - 1) = 2 ^ b * oSL2 n) : p = 5 ∧ n = 2 := by
   set x := 2 ^ n with hx
   have hx4 : 4 ≤ x := four_le_two_pow hn
   have hxb : x ≤ 2 ^ b := Nat.pow_le_pow_right (by norm_num) hb
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hfac : oSL2 n = (x - 1) * (x + 1) := two_pow_two_mul_sub_one n
+  have hfac : oSL2 n = (x - 1) * (x + 1) := two_pow_double_sub_one n
   have hcop : Nat.Coprime p (2 ^ b) := (Nat.coprime_primes hp Nat.prime_two |>.mpr hp2).pow_right b
   have hdvd : p ∣ (x - 1) * (x + 1) := by
     rw [← hfac]
@@ -105,11 +95,11 @@ theorem eq_five_of_sl2 {p n b : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 ≤ 
         zify [this]
         ring
       rw [hm, mul_one] at hp5
-      have hodd1 : Odd (x - 1) := odd_two_pow_sub_one (by omega)
+      have hodd1 : Odd (x - 1) := odd_two_pow_sub_one' (by omega)
       have hodd2 : Odd (2 ^ (n - 1) + 1) := by
         have : Even (2 ^ (n - 1)) := (Nat.even_pow' (by omega)).mpr even_two
         exact this.add_one
-      have heq := eq_of_two_pow_mul_eq hodd1 hodd2 hp5
+      have heq := eq_of_two_pow_mul hodd1 hodd2 hp5
       have h2 : 2 ^ (n - 1) = 2 ^ 1 := by omega
       have hn2 : n - 1 = 1 := Nat.pow_right_injective le_rfl h2
       have hn2' : n = 2 := by omega

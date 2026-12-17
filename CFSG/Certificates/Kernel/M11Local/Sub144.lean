@@ -155,7 +155,7 @@ theorem sub144_sylow (K : Subgroup ↥NativeSporadic.M11)
   intro R hR hle
   obtain ⟨m, hm⟩ := hR.exists_card_eq
   have hdvd : Nat.card R ∣ Nat.card ↥NativeSporadic.M11 := Subgroup.card_subgroup_dvd_card R
-  rw [hm, M11.card_M11] at hdvd
+  rw [hm, CFSG.Sporadic.Mathieu.card_M11] at hdvd
   have hm2 : m ≤ 2 := by
     by_contra hc
     have h27 : 3 ^ 3 ∣ 7920 := (pow_dvd_pow 3 (by omega)).trans hdvd

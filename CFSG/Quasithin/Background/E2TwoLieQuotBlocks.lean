@@ -6,6 +6,7 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Quasithin.Background.E2TwoLieQuot
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,32 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique
 open scoped commutatorElement MatrixGroups
 
 namespace E2
-
-theorem isQuasisimple_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  obtain ⟨a, b, hab⟩ := hnc
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-  have hperf : Group.IsPerfect X := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hab
-      have hc : ⁅a, b⁆ ∈ commutator X := by
-        rw [_root_.commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hc
-    · exact h
-  have hsimple : IsSimpleGroup (X ⧸ (⊥ : Subgroup X)) :=
-    (QuotientGroup.quotientBot (G := X)).isSimpleGroup
-  exact CFSG.LieType.CurtisTits.isQuasisimple_of_isSimpleGroup_quotient ⊥ bot_le hperf hsimple
-    ⟨QuotientGroup.mk a, QuotientGroup.mk b, fun h => hab (by
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-        Subgroup.mem_bot] at h
-      exact inv_mul_eq_one.mp h)⟩
 
 theorem exists_noncomm_of_isSimpleGroup {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (h2 : 2 ∣ Nat.card X) (hgt : 2 < Nat.card X) : ∃ a b : X, a * b ≠ b * a := by
@@ -68,12 +43,12 @@ theorem exists_noncomm_of_isSimpleGroup {X : Type} [Group X] [Finite X] [IsSimpl
 
 theorem isPSL_two_of_mulEquiv_SL2' {X : Type} [Group X] {F : Type} [Field F] [Finite F]
     {k : ℕ} (hF : Nat.card F = 2 ^ k) (hk : 2 ≤ k) (e : X ≃* SL(2, F)) : IsPSL 2 2 k X := by
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hk4 : 4 ≤ 2 ^ k := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
   have ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* SL(2, F) :=
-    (QuotientGroup.quotientMulEquivOfEq CFSG.Quasithin.Vol2.KGNat.center_SL2_eq_bot).trans
+    (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
       QuotientGroup.quotientBot
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, fun h => ?_, fun h => ?_⟩, F, inferInstance,
     inferInstance, hF, ⟨e.trans (ePSL.symm.trans
@@ -85,19 +60,12 @@ theorem isPSL_two_of_mulEquiv_SL2' {X : Type} [Group X] {F : Type} [Field F] [Fi
     simp only at this
     omega
 
-theorem card_SL2 {F : Type} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num)]
-  have hI : Finset.Icc 2 2 = ({2} : Finset ℕ) := by decide
-  rw [hI, Finset.prod_singleton]
-  norm_num
-
 variable {W : Type} [CommGroup W]
 
 theorem card_of_isL2Natural_one {L : Subgroup (MulAut W)} {C : Subgroup W}
     (h : IsL2Natural L C 1) : Nat.card L = 6 := by
   obtain ⟨-, F, _, _, hF, e, -⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_SL2, Nat.card_eq_fintype_card, hF]
+  rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, Nat.card_eq_fintype_card, hF]
   norm_num
 
 theorem sixty_le_card_of_block {L : Subgroup (MulAut W)} {C : Subgroup W}
@@ -110,7 +78,7 @@ theorem sixty_le_card_of_block {L : Subgroup (MulAut W)} {C : Subgroup W}
       have : m = 1 := by omega
       exact hne (this ▸ hm)
     obtain ⟨-, F, _, _, hF, e, -⟩ := hm
-    rw [Nat.card_congr e.toEquiv, card_SL2, Nat.card_eq_fintype_card, hF]
+    rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, Nat.card_eq_fintype_card, hF]
     have h4 : 4 ≤ 2 ^ m :=
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
@@ -137,7 +105,7 @@ theorem exists_simple_normal_of_block {L : Subgroup (MulAut W)}
     have hPSL : IsPSL 2 2 m ↥L := isPSL_two_of_mulEquiv_SL2' hF' hm2 e
     have hsimp : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 2 m hPSL).2
     have hcard : Nat.card ↥L = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_SL2, hF']
+      rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hF']
     have h4 : 4 ≤ 2 ^ m :=
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2

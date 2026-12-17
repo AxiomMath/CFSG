@@ -262,34 +262,6 @@ section Paper
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_four {l g : G} (hl : orderOf l = 4)
-    (hg : g ∈ zpowers l) (hg4 : orderOf g = 4) : g = l ∨ g = l⁻¹ := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hg
-  have hl4 : l ^ 4 = 1 := by simpa [hl] using pow_orderOf_eq_one l
-  have hmod : l ^ (i % (4 : ℤ)) = l ^ i := by simpa [hl] using zpow_mod_orderOf l i
-  rw [← hmod] at hg4 ⊢
-  have hj : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
-  rcases hj with h | h | h | h
-  · rw [h] at hg4
-    simp at hg4
-  · left
-    rw [h]; simp
-  · exfalso
-    rw [h] at hg4
-    have h2 : (l ^ (2 : ℤ)) ^ 2 = 1 := by
-      simp only [zpow_ofNat]
-      rw [← pow_mul]; exact hl4
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [hg4] at this
-    omega
-  · right
-    rw [h]
-    have : l ^ (3 : ℤ) * l = 1 := by
-      simp only [zpow_ofNat]
-      rw [← pow_succ]; exact hl4
-    exact eq_inv_of_mul_eq_one_left this
-
 end Paper
 
 end CFSG.EvenSporadicStandard.TwoHS

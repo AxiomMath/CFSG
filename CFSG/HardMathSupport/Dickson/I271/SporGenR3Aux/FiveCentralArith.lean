@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.MonsterDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -57,10 +58,6 @@ theorem le_of_three_pow_dvd {k : ℕ} (h : 3 ^ k ∣ monsterOrder) : k ≤ 20 :=
   revert h21
   unfold monsterOrder
   norm_num
-
-theorem pow_dvd_mul_div {q a P d : ℕ} (hd : d ∣ P) : q ^ a ∣ q ^ a * P / d := by
-  rw [Nat.mul_div_assoc _ hd]
-  exact dvd_mul_right _ _
 
 theorem pow_dvd_ordA {q n : ℕ} (hn : 1 ≤ n) : q ^ (n * (n + 1) / 2) ∣ ordA n q := by
   unfold ordA

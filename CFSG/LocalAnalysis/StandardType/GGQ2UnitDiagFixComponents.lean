@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUTwo
 import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSU
 import CFSG.ClassicalGroups.Unitary.Simple
 import CFSG.ClassicalGroups.Unitary.Perfect
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -182,11 +185,6 @@ private lemma udf_four_le_card_blockSU {K : Type} [Field K] {m : ℕ} {G : Type}
   have hntrivJ : Nontrivial ↥J := CFSG.ComponentClassification.Quasisimple.nontrivial hJ.2.2
   exact @Group.IsPerfect.not_isSolvable ↥J _ hntrivJ hperfJ hsolvJ
 
-private theorem udf_aut_mul_conj_mul_inv {P : Type} [Group P] (x : MulAut P) (g : P) :
-    x * MulAut.conj g * x⁻¹ = MulAut.conj (x g) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 private noncomputable def udf_psi :
     ↥(unitarySU 2 1 K N) →* MulAut (LargeEvenProj (unitarySU 2 1 K N)) :=
   (MulAut.conj : LargeEvenProj (unitarySU 2 1 K N) →*
@@ -213,7 +211,7 @@ private theorem udf_suPairs_norm (h : UnitaryFieldData 2 1 K)
           udf_psi (K := K) (N := N) u *
           (TableB.projConj (unitarySU 2 1 K N) (udf_norm h ζ w))⁻¹
         = MulAut.conj ((TableB.projConj (unitarySU 2 1 K N) (udf_norm h ζ w))
-            (LargeEvenProjMk (unitarySU 2 1 K N) u)) := udf_aut_mul_conj_mul_inv _ _
+            (LargeEvenProjMk (unitarySU 2 1 K N) u)) := mul_conj_mul_inv _ _
       _ = MulAut.conj (LargeEvenProjMk (unitarySU 2 1 K N) v) := by rw [h1]
       _ = udf_psi (K := K) (N := N) v := rfl
 
@@ -252,7 +250,7 @@ private theorem udf_center_eq_bot (hK : Nat.card K = 4) (hN : 4 ≤ N) :
     by_contra hab
     exact h (show ∃ a b : LargeEvenProj (unitarySU 2 1 K N), a * b ≠ b * a from
       ⟨a, b, hab⟩)
-  exact TableBUE.center_eq_bot_of_simple hnab'
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab'
 
 private theorem udf_conj_injective (hK : Nat.card K = 4) (hN : 4 ≤ N) :
     Function.Injective (MulAut.conj :
@@ -292,11 +290,11 @@ private theorem udf_conj_comm_iff {P : Type} [Group P]
   constructor
   · intro hcomm
     have h1 : x * MulAut.conj y * x⁻¹ = MulAut.conj y := by rw [hcomm]; group
-    rw [udf_aut_mul_conj_mul_inv] at h1
+    rw [mul_conj_mul_inv] at h1
     exact hinj h1
   · intro hxy
     have h1 : x * MulAut.conj y * x⁻¹ = MulAut.conj y := by
-      rw [udf_aut_mul_conj_mul_inv, hxy]
+      rw [mul_conj_mul_inv, hxy]
     calc x * MulAut.conj y = x * MulAut.conj y * x⁻¹ * x := by group
       _ = MulAut.conj y * x := by rw [h1]
 
@@ -381,10 +379,10 @@ private theorem udf_component_iff_block (h : UnitaryFieldData 2 1 K)
         (udf_psi (K := K) (N := m + 1)))
         ((udf_psi (K := K) (N := m + 1)).range ⊓
           Subgroup.centralizer (udf_S h ζ U)) :=
-      ⟨isSubnormal_le_of_assembly (hsub i), hsub i, hq i hcard⟩
-    exact ⟨i, hcard, CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJ hB hJI⟩
+      ⟨IsSubnormal.le (hsub i), hsub i, hq i hcard⟩
+    exact ⟨i, hcard, QTwo.plh_eq_of_isComponentOf_of_le hJ hB hJI⟩
   · rintro ⟨i, hcard, rfl⟩
-    exact ⟨isSubnormal_le_of_assembly (hsub i), hsub i, hq i hcard⟩
+    exact ⟨IsSubnormal.le (hsub i), hsub i, hq i hcard⟩
 
 theorem unitIsComponentOfDiagFixIff_holds : UnitIsComponentOfDiagFixIff := by
   intro K _ _ ζ N hK hζ hN U Y

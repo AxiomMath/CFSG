@@ -24,31 +24,6 @@ open scoped Pointwise
 
 universe u
 
-/-- A normalizer of a subgroup normalizes the ambient image of each
-characteristic subgroup. -/
-public theorem proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
-    {X : Type u} [Group X] (H : Subgroup X) (K : Subgroup H)
-    [K.Characteristic] :
-    Subgroup.normalizer (H : Set X) ≤
-      Subgroup.normalizer (K.map H.subtype : Set X) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem (K.map H.subtype)
-    (Subgroup.normalizer (H : Set X)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set X) := ⟨g, g.property⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap
-        (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
-
 /-- Inverted-set cardinality is multiplicative across a `t`-invariant
 internal direct product. -/
 public theorem proposition102_invertedCard_mul_of_internalDirectProduct

@@ -280,7 +280,7 @@ theorem fixed_ptStab_eq :
 include hΨ in
 theorem ncard_span_cliqueVecs :
     ((Submodule.span (ZMod 2) (cliqueVecs Ψ C) : Set fixedL)).ncard = 2048 := by
-  rw [H.span_cliqueVecs hΦ hΨ, Submodule.map_coe, LinearEquiv.coe_coe,
+  rw [H.span_cliqueVecs hΦ hΨ, Submodule.map_coe, LinearEquiv.coe_toLinearMap,
     Set.ncard_image_of_injective _ (H.coordEquiv hΦ Ψ).injective, Cert.ncard_cliqueSpan]
 
 include hroot hΨ in

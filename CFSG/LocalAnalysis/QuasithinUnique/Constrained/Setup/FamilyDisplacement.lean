@@ -47,6 +47,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -611,13 +612,6 @@ theorem odd_quartic_rank_ge {n : ℕ} (hn : Odd n) {W : Type*} [AddCommGroup W]
     obtain ⟨k, hk⟩ := h4
     omega
   exact absurd (odd_quartic_order_lt hn x hx hR) (not_lt.2 hm)
-
-theorem finrank_range_conj {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    (e : W ≃ₗ[ZMod 2] W) (f : W →ₗ[ZMod 2] W) :
-    finrank (ZMod 2) (LinearMap.range ((e : W →ₗ[ZMod 2] W) ∘ₗ f ∘ₗ (e.symm : W →ₗ[ZMod 2] W))) =
-      finrank (ZMod 2) (LinearMap.range f) := by
-  rw [LinearMap.range_comp, LinearEquiv.range_comp]
-  exact LinearEquiv.finrank_map_eq e _
 
 theorem finrank_range_sub_one_conj {G W : Type*} [Group G] [AddCommGroup W] [Module (ZMod 2) W]
     (ρ : G →* (W ≃ₗ[ZMod 2] W)) (g a : G) :

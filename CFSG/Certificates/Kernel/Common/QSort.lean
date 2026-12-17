@@ -218,7 +218,7 @@ private theorem sort_range (lt : α → α → Bool) (as : Vector α n) (lo hi :
     have := qpartition_range as lt lo hi w hlo hhi
     rw [hp] at this
     exact this
-  | case2 as lo hi w hlo hhi h mid hmid as₁ hp h₂ ih₁ _ ih₂ =>
+  | case2 as lo hi w hlo hhi h mid hmid as₁ hp h₂ ih₁ ih₂ =>
     rw [Array.qsort.sort, dite_eq_left h, hp]
     dsimp only
     rw [dite_eq_right h₂]
@@ -240,7 +240,7 @@ private theorem sort_sorted (lt : α → α → Bool) (htrans : ∀ a b c, lt a 
     have := qpartition_spec lt hasymm as lo hi w hlo hhi h
     rw [hp] at this
     exact absurd this.lt_hi (by simpa using h₂)
-  | case2 as lo hi w hlo hhi h mid hmid as₁ hp h₂ ih₁ _ ih₂ =>
+  | case2 as lo hi w hlo hhi h mid hmid as₁ hp h₂ ih₁ ih₂ =>
     intro i j hi' hij hj
     rw [Array.qsort.sort, dite_eq_left h, hp]
     dsimp only

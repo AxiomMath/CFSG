@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK10F
 public import CFSG.Quasithin.Vol2.Ch11SecBK10E
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,17 +16,6 @@ open scoped commutatorElement
 namespace BK10
 
 variable {G : Type} [Group G]
-
-theorem map_conj_mul (J : Subgroup G) (x y : G) :
-    J.map (MulAut.conj (x * y)).toMonoidHom =
-      (J.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem map_conj_one (J : Subgroup G) : J.map (MulAut.conj (1 : G)).toMonoidHom = J := by
-  ext x
-  rw [mem_map_conj_iff]
-  simp
 
 theorem conj_mem_centralizer {D : Subgroup G} {g a : G}
     (ha : a ∈ Subgroup.centralizer ((D.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) :
@@ -73,13 +64,13 @@ theorem commutator_le_of_torusRigid {H S J A D : Subgroup G}
   have hconj : ∀ s : G, CFSG.conjugate J s = J.map (MulAut.conj s⁻¹).toMonoidHom := fun s => rfl
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := by
     have h1 := hAS 1 S.one_mem
-    rwa [hconj, inv_one, map_conj_one] at h1
+    rwa [hconj, inv_one, conj_map_one] at h1
   obtain ⟨a, ha, hβ⟩ := exists_isCoprimePrimeAut hJq hAJ hcop hnot
   obtain ⟨g, hgcl, hgD⟩ := hg
   have haD := conj_mem_centralizer (hgD ha)
   have hS2 : IsPGroup 2 S := hS.2.1
   have hJH : J ≤ H := le_of_mem_cComp hJ
-  have hQ : IsSylowTwoOf (S ⊓ J) J := isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hJ) hS
+  have hQ : IsSylowTwoOf (S ⊓ J) J := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hJ) hS
   by_cases hSJ : S ≤ Subgroup.normalizer (J : Set G)
   · have hcl := conjClosure_eq_of_le_normalizer hSJ
     rw [hcl] at hD hgcl
@@ -90,13 +81,13 @@ theorem commutator_le_of_torusRigid {H S J A D : Subgroup G}
   have htH : t ∈ H := hS.1 ht
   have hM : J.map (MulAut.conj t).toMonoidHom ∈ cComp H := map_conj_mem_cComp hJ htH
   set M := J.map (MulAut.conj t).toMonoidHom with hMdef
-  have hne : J ≠ M := fun h => htJ (A38.map_conj_eq_iff.mp h.symm)
+  have hne : J ≠ M := fun h => htJ (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hJM : J ≤ Subgroup.normalizer (M : Set G) := le_normalizer_of_mem_cComp hM hJ
   have hMJ : M ≤ Subgroup.normalizer (J : Set G) := le_normalizer_of_mem_cComp hJ hM
   obtain ⟨hcomm, -⟩ := lemma_1_2_1_two_of_a3 h37 hJ hM hne
   rcases lemma_1_2_1_three_of_a3_sq h37 h38 hJ with hn | ⟨hcard, -⟩
   · exact hSJ (hS.1.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hJH).mp hn))
-  have hJmem : J ∈ conjSubgroupsBy H J := ⟨1, H.one_mem, (map_conj_one J).symm⟩
+  have hJmem : J ∈ conjSubgroupsBy H J := ⟨1, H.one_mem, (conj_map_one J).symm⟩
   have hMmem : M ∈ conjSubgroupsBy H J := ⟨t, htH, rfl⟩
   have hset : conjSubgroupsBy H J = {J, M} := by
     symm
@@ -117,10 +108,10 @@ theorem commutator_le_of_torusRigid {H S J A D : Subgroup G}
       t⁻¹ * s ∈ Subgroup.normalizer (J : Set G) := by
     intro s hs
     rcases hconjmem s (hS.1 hs) with h | h
-    · exact Or.inl (A38.map_conj_eq_iff.mp h)
+    · exact Or.inl (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     · right
-      apply A38.map_conj_eq_iff.mp
-      rw [map_conj_mul, h, hMdef, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+      apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
+      rw [conj_map_mul, h, hMdef, ← conj_map_mul, inv_mul_cancel, conj_map_one]
   have hcl : conjClosure J S = J ⊔ M := by
     apply le_antisymm
     · change Subgroup.closure _ ≤ J ⊔ M
@@ -129,7 +120,7 @@ theorem commutator_le_of_torusRigid {H S J A D : Subgroup G}
       rcases hSorb s hs with hsJ | hsJ
       · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hsJ j).mp hj)
       · apply Subgroup.mem_sup_right
-        rw [hMdef, mem_map_conj_iff]
+        rw [hMdef, burnsideJ27_mem_map_conj]
         have h1 := (Subgroup.mem_normalizer_iff.mp hsJ j).mp hj
         have h2 : t⁻¹ * s * j * (t⁻¹ * s)⁻¹ = t⁻¹ * (s * j * s⁻¹) * t := by group
         rwa [h2] at h1
@@ -158,10 +149,10 @@ theorem commutator_le_of_torusRigid {H S J A D : Subgroup G}
     exact hy
   have hHJ₀ : H ≤ Subgroup.normalizer ((J ⊔ M : Subgroup G) : Set G) := by
     intro h hh
-    apply A38.map_conj_eq_iff.mp
+    apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
     rw [Subgroup.map_sup]
     have hMh : M.map (MulAut.conj h).toMonoidHom = J.map (MulAut.conj (h * t)).toMonoidHom := by
-      rw [map_conj_mul]
+      rw [conj_map_mul]
     have hinj : J.map (MulAut.conj h).toMonoidHom ≠ M.map (MulAut.conj h).toMonoidHom :=
       fun e => hne (Subgroup.map_injective (MulAut.conj h).injective e)
     rcases hconjmem h hh with h1 | h1 <;>

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -68,7 +72,7 @@ theorem exists_pair_of_mem_of_finrank_eq_two [FiniteDimensional (ZMod 2) V]
     have h1 := finrank_span_singleton (K := ZMod 2) hp0
     rw [h, hU2] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨x, hxU, hxp⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxU, hxp⟩ := exists_mem_notMem_of_lt hlt
   have hli : LinearIndependent (ZMod 2) ![p, x] := by
     refine linearIndependent_pair_iff.mpr ⟨hp0, fun h => hxp (h ▸ Submodule.zero_mem _),
       fun h => hxp (h ▸ Submodule.mem_span_singleton_self p)⟩
@@ -100,7 +104,7 @@ theorem exists_eichler_of_isTypeA_pair [FiniteDimensional (ZMod 2) V]
     have hyα : y ∈ commSpace α := by
       have : y = c • p + x := by
         rw [hc]
-        rw [add_comm x y, add_assoc, vec_add_self, add_zero]
+        rw [add_comm x y, add_assoc, f2_add_self, add_zero]
       rw [this]
       exact Submodule.add_mem _ (Submodule.smul_mem _ c hpα)
         (hspx ▸ Submodule.subset_span (by simp))
@@ -132,7 +136,7 @@ theorem isTypeC_mul_of_not_orthogonal [FiniteDimensional (ZMod 2) V]
     rw [hspy] at hb
     obtain ⟨s, r, rfl⟩ := Submodule.mem_span_pair.mp ha
     obtain ⟨s', r', rfl⟩ := Submodule.mem_span_pair.mp hb
-    apply zmod2_eq_one_of_ne_zero
+    apply zmod_two_eq_one
     intro h0
     apply hab
     simp only [polar_add_left, polar_add_right, polar_smul_left, polar_smul_right, smul_eq_mul,
@@ -237,7 +241,7 @@ theorem timmesfeld_12_2 [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
             (LinearMap.BilinForm.orthogonal q.polarBilin (Submodule.span (ZMod 2) {v, w})) :=
           LinearMap.BilinForm.orthogonal_le hle
       _ = Submodule.span (ZMod 2) {v, w} :=
-          LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q) _
+          LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q) _
   rcases eq_one_or_eq_eichler_of_totallySingular hq hli hv hw hvw ht hcomm hfix with h | h
   · exact absurd h ht1
   subst h
@@ -248,24 +252,24 @@ theorem timmesfeld_12_2 [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
   refine ⟨hA, hc, le_antisymm ?_ ?_, le_antisymm ?_ ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     have hxv : polar q v x = 0 := mem_orthogonal_span_singleton_iff.mp hx
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, polar_comm q x v, hxv, hw]
     simp only [zero_smul, mul_zero, add_zero, add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
   · rw [Submodule.span_singleton_le_iff_mem]
     refine ⟨xw, mem_orthogonal_span_singleton_iff.mpr (by rw [polar_comm]; exact hxwv), ?_⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, hxwv, hxww, hw]
     simp
   · rintro _ ⟨x, hx, rfl⟩
     have hxw : polar q w x = 0 := mem_orthogonal_span_singleton_iff.mp hx
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, polar_comm q x w, hxw, hw]
     simp only [zero_smul, zero_mul, add_zero, add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self w)
   · rw [Submodule.span_singleton_le_iff_mem]
     refine ⟨xv, mem_orthogonal_span_singleton_iff.mpr (by rw [polar_comm]; exact hxvw), ?_⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, hxvv, hxvw, hw]
     simp
 

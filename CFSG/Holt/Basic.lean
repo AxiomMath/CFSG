@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.Fixed
 public import CFSG.Open.FusionDefs
 public import CFSG.RankThree.PartTwo.Sec21.UniqueFixedPoint
+import CFSG.Mathlib.Algebra.Group.Action.Units
 
 public section
 
@@ -16,14 +17,6 @@ theorem exists_fixes_exactly {x : X} (h : ∃! ω : Ω, x • ω = ω) :
     ∃ α : Ω, ∀ ω, x • ω = ω ↔ ω = α := by
   obtain ⟨α, hα, huniq⟩ := h
   exact ⟨α, fun ω => ⟨huniq ω, fun h => h ▸ hα⟩⟩
-
-theorem conj_smul_eq_self_iff {x : X} {α : Ω} (hx : ∀ ω, x • ω = ω ↔ ω = α) (g : X) (ω : Ω) :
-    (g * x * g⁻¹) • ω = ω ↔ ω = g • α := by
-  rw [mul_smul, mul_smul, smul_eq_iff_eq_inv_smul, hx, inv_smul_eq_iff]
-
-theorem orderOf_eq_of_isConj {x d : X} (h : IsConj x d) : orderOf x = orderOf d := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
 
 theorem existsUnique_fixed_of_isConj {x d : X} (hx : ∃! ω : Ω, x • ω = ω) (hd : IsConj x d) :
     ∃! ω : Ω, d • ω = ω := by
@@ -50,17 +43,13 @@ section Counting
 
 variable [Finite Ω] {z : X}
 
-theorem isPGroup_zpowers_of_orderOf_eq_two {x : X} (hx : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-
 theorem odd_card (hz : orderOf z = 2) (hlong : ∃! ω : Ω, z • ω = ω) : Odd (Nat.card Ω) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨α, hα⟩ := exists_fixes_exactly hlong
   have hF : fixSet Ω (Subgroup.zpowers z) = {α} := by
     ext ω
     rw [fixSet_zpowers, mem_fixedBy, Set.mem_singleton_iff, hα]
-  have hmod := card_modEq_card_fixSet (Ω := Ω) (isPGroup_zpowers_of_orderOf_eq_two hz)
+  have hmod := card_modEq_card_fixSet (Ω := Ω) (isPGroup_zpowers_of_orderOf_two hz)
   have h1 : Nat.card ({α} : Set Ω) = 1 := Nat.card_unique
   rw [hF, h1] at hmod
   exact Nat.odd_iff.mpr hmod
@@ -95,11 +84,6 @@ theorem exists_sylow_eq_iff_fusionIsSylowIn_top {p : ℕ} {P : Subgroup X} :
   · rintro ⟨-, hP, hmax⟩
     exact ⟨⟨P, hP, by rintro Q hQ hle; exact le_of_eq (hmax Q le_top hQ hle)⟩, rfl⟩
 
-theorem mem_smul_sylow_iff {p : ℕ} {S : Sylow p X} {g x : X} :
-    x ∈ ((g • S : Sylow p X) : Subgroup X) ↔ g⁻¹ * x * g ∈ (S : Subgroup X) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-    ← map_inv, MulAut.conj_apply, inv_inv]
-
 variable {z : X}
 
 theorem exists_isConj_mem_center_sylow [Finite X] (hlong : ∃! ω : Ω, z • ω = ω)
@@ -112,11 +96,11 @@ theorem exists_isConj_mem_center_sylow [Finite X] (hlong : ∃! ω : Ω, z • �
   obtain ⟨g, rfl⟩ := exists_smul_eq X S₀ S
   obtain ⟨α, hα⟩ := exists_fixes_exactly hlong
   have hdS : g * z * g⁻¹ ∈ ((g • S₀ : Sylow 2 X) : Subgroup X) := by
-    rw [mem_smul_sylow_iff, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
+    rw [Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
     exact hzS₀
   have hSc : ((g • S₀ : Sylow 2 X) : Subgroup X) ≤ Subgroup.centralizer {g * z * g⁻¹} := by
     intro x hx
-    have hc := Subgroup.mem_centralizer_singleton_iff.mp (hS₀ (mem_smul_sylow_iff.mp hx))
+    have hc := Subgroup.mem_centralizer_singleton_iff.mp (hS₀ (Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff.mp hx))
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc x * (g * z * g⁻¹) = g * ((g⁻¹ * x * g) * z) * g⁻¹ := by group
       _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [hc]

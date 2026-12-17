@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53H
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53D
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -25,11 +30,11 @@ theorem commute_of_inf_conjugate_eq_bot_of_le {P : Subgroup G} (hPS : P ≤ S)
     (hRP : S ⊓ L ≤ P) {y : G} (hy : y ∈ normalizer (P : Set G))
     (hRy : S ⊓ L ⊓ conjugate (S ⊓ L) y = ⊥) {r a : G} (hr : r ∈ S ⊓ L)
     (ha : a ∈ conjugate (S ⊓ L) y) : a * r = r * a := by
-  have haS : a ∈ S := hPS (conjugate_le_of_mem_normalizer hy hRP ha)
+  have haS : a ∈ S := hPS (RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hy hRP ha)
   have h1 : a * r * a⁻¹ * r⁻¹ ∈ S ⊓ L := mul_mem (h.conj_mem_R haS hr) (inv_mem hr)
   have h2 : a * r * a⁻¹ * r⁻¹ ∈ conjugate (S ⊓ L) y := by
     have h3 : r * a⁻¹ * r⁻¹ ∈ conjugate (S ⊓ L) y := by
-      rw [mem_conjugate_iff] at ha ⊢
+      rw [SolAltLit.mem_conjugate_iff_conj] at ha ⊢
       have hyr : y * r * y⁻¹ ∈ S := hPS ((mem_normalizer_iff.mp hy r).mp (hRP hr))
       rw [show y * (r * a⁻¹ * r⁻¹) * y⁻¹ =
         (y * r * y⁻¹) * (y * a * y⁻¹)⁻¹ * (y * r * y⁻¹)⁻¹ by group]
@@ -47,10 +52,10 @@ theorem inf_conjugate_R_eq_bot_of_le {P : Subgroup G} (hPS : P ≤ S) (hRP : S �
     S ⊓ L ⊓ conjugate (S ⊓ L) y = ⊥ := by
   by_contra hne
   have hN : P ≤ normalizer ((S ⊓ L ⊓ conjugate (S ⊓ L) y : Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun s hs v hv =>
+    refine le_normalizer_of_conj fun s hs v hv =>
       mem_inf.mpr ⟨h.conj_mem_R (hPS hs) hv.1, ?_⟩
-    have hv2 := mem_conjugate_iff.mp (mem_inf.mp hv).2
-    rw [mem_conjugate_iff]
+    have hv2 := SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hv).2
+    rw [SolAltLit.mem_conjugate_iff_conj]
     have hys : y * s * y⁻¹ ∈ S := hPS ((mem_normalizer_iff.mp hy s).mp hs)
     rw [show y * (s * v * s⁻¹) * y⁻¹ = (y * s * y⁻¹) * (y * v * y⁻¹) * (y * s * y⁻¹)⁻¹ by
       group]
@@ -65,15 +70,15 @@ theorem inf_conjugate_R_eq_bot_of_le {P : Subgroup G} (hPS : P ≤ S) (hRP : S �
     rcases h.center_R hna huR (fun r hr => (huS r (hRP hr)).symm) with h1 | h1
     · exact absurd h1 (hne1 hu2)
     · exact h1
-  have hytR : y * t * y⁻¹ ∈ S ⊓ L := hut ▸ mem_conjugate_iff.mp (mem_inf.mp huN).2
+  have hytR : y * t * y⁻¹ ∈ S ⊓ L := hut ▸ SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp huN).2
   have hytZ : ∀ r ∈ S ⊓ L, y * t * y⁻¹ * r = r * (y * t * y⁻¹) := by
     intro r hr
-    have h1 := h.tZ _ (hPS (conj_mem_of_mem_normalizer hy (hRP hr)))
+    have h1 := h.tZ _ (hPS (conj_inv_mem_of_mem_normalizer hy (hRP hr)))
     calc y * t * y⁻¹ * r = y * (t * (y⁻¹ * r * y)) * y⁻¹ := by group
       _ = y * ((y⁻¹ * r * y) * t) * y⁻¹ := by rw [h1]
       _ = r * (y * t * y⁻¹) := by group
   rcases h.center_R hna hytR hytZ with h1 | h1
-  · exact hne1 (by rw [orderOf_conj', h.t2]) h1
+  · exact hne1 (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.t2]) h1
   · exact hyt h1
 
 include ε in
@@ -96,14 +101,14 @@ theorem conj_t_eq_of_b (hD : Foote5AutData 𝕊 Lin)
   have hcomm : ∀ a ∈ conjugate (S ⊓ L) b, ∀ r ∈ S ⊓ L, a * r = r * a := fun a ha r hr =>
     h.commute_of_inf_conjugate_eq_bot_of_le inf_le_left hRP hb hRb hr ha
   have hPS : conjugate (S ⊓ L) b ≤ S :=
-    (conjugate_le_of_mem_normalizer hb hRP).trans inf_le_left
+    (RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hb hRP).trans inf_le_left
   obtain ⟨y₀, hy₀R, hy₀2, hnc⟩ := h.exists_noncentral_involution_R hna
   obtain ⟨c₀, hc₀R, hc₀⟩ := h.exists_conj_mul_t ε hD (mem_inf.mp hy₀R).1 hy₀2 hnc
   have hA : b⁻¹ * y₀⁻¹ * b ∈ conjugate (S ⊓ L) b := by
-    rw [mem_conjugate_iff, show b * (b⁻¹ * y₀⁻¹ * b) * b⁻¹ = y₀⁻¹ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show b * (b⁻¹ * y₀⁻¹ * b) * b⁻¹ = y₀⁻¹ by group]
     exact inv_mem hy₀R
   have hB : b⁻¹ * c₀⁻¹ * b ∈ conjugate (S ⊓ L) b := by
-    rw [mem_conjugate_iff, show b * (b⁻¹ * c₀⁻¹ * b) * b⁻¹ = c₀⁻¹ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show b * (b⁻¹ * c₀⁻¹ * b) * b⁻¹ = c₀⁻¹ by group]
     exact inv_mem hc₀R
   have htQ : b⁻¹ * t * b ∈ Q := by
     have h1 := h.commutator_mem_Q_of_centralizes ε hD hPS hcomm hA hB
@@ -111,7 +116,7 @@ theorem conj_t_eq_of_b (hD : Foote5AutData 𝕊 Lin)
     rwa [show b⁻¹ * y₀⁻¹ * b * (b⁻¹ * c₀⁻¹ * b) * (b⁻¹ * y₀⁻¹ * b)⁻¹ * (b⁻¹ * c₀⁻¹ * b)⁻¹ =
       b⁻¹ * (y₀⁻¹ * (c₀⁻¹ * y₀ * c₀)) * b by group, ← h2] at h1
   have htS₀ : b⁻¹ * t * b ∈ S ⊓ centralizer ({w} : Set G) :=
-    conj_mem_of_mem_normalizer hb (hRP h.tR)
+    conj_inv_mem_of_mem_normalizer hb (hRP h.tR)
   have htt : b⁻¹ * t * b * (b⁻¹ * t * b) = 1 := by
     rw [show b⁻¹ * t * b * (b⁻¹ * t * b) = b⁻¹ * (t * t) * b by group, ht22]; group
   have htc : IsConj t (b⁻¹ * t * b) := isConj_iff.mpr ⟨b⁻¹, by rw [inv_inv]⟩

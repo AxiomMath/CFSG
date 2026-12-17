@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.T75G.Sec68Main
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.CGT.Timmesfeld75.Sec68FromCorB
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -29,12 +31,6 @@ theorem ordA_two_mul_gcd (f : ℕ) :
     rw [show Finset.Icc 2 (2 + 1) = {2, 3} by decide, Finset.prod_pair (by norm_num)]
   rw [h]
   exact Nat.div_mul_cancel hdvd
-
-theorem three_dvd_two_pow_sub_one {f : ℕ} (hf : Even f) : 3 ∣ 2 ^ f - 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [this]
-  exact Nat.sub_one_dvd_pow_sub_one 4 k
 
 theorem numeric_G2 {q X : ℕ} (hq : 2 ≤ q)
     (hX : X * 3 = (q ^ 2) ^ 3 * (((q ^ 2) ^ 2 - 1) * ((q ^ 2) ^ 3 - 1)))
@@ -103,7 +99,7 @@ theorem ordA_two_ne_ordG2 {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
   have hf2 : f = 2 * g := by omega
   subst hf2
   have hgcd : Nat.gcd 3 (2 ^ (2 * g) - 1) = 3 :=
-    Nat.gcd_eq_left (three_dvd_two_pow_sub_one (even_two_mul g))
+    Nat.gcd_eq_left (three_dvd_two_pow_sub_one_of_even (even_two_mul g))
   have hX := ordA_two_mul_gcd (2 * g)
   rw [hgcd, pow_mul'] at hX
   rw [pow_mul'] at h
@@ -122,7 +118,7 @@ theorem ordA_two_ne_ordTrialityD4 {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
   have hf4 : f = 4 * g := by omega
   subst hf4
   have hgcd : Nat.gcd 3 (2 ^ (4 * g) - 1) = 3 :=
-    Nat.gcd_eq_left (three_dvd_two_pow_sub_one ⟨2 * g, by ring⟩)
+    Nat.gcd_eq_left (three_dvd_two_pow_sub_one_of_even ⟨2 * g, by ring⟩)
   have hX := ordA_two_mul_gcd (4 * g)
   rw [hgcd, pow_mul'] at hX
   rw [pow_mul'] at h
@@ -155,12 +151,12 @@ theorem sec68Inspection_direct : Sec68Inspection := by
   have hcard : Nat.card Y = ordA 2 (2 ^ f) := by
     rw [← Nat.card_congr e.toEquiv]
     exact (card_statedClassicalModel_two
-      (statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) hLM)).1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLM)).1 rfl
   rcases hexc with ⟨g, hg⟩ | hU | ⟨g, hg⟩ | hJ
-  · have hc := Final.chevalleyExceptionalModel_of_lieModel (by decide) hg
+  · have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hg
     exact ordA_two_ne_ordG2 hf hc.1.2.1 (hcard.symm.trans (card_chevalleyExceptionalModel_two hc))
   · exact ordA_two_ne_psu33 hf (hcard.symm.trans (card_lieModel_psu33 hU))
-  · have hc := Final.chevalleyExceptionalModel_of_lieModel (by decide) hg
+  · have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hg
     exact ordA_two_ne_ordTrialityD4 hf hc.1.2.1
       (hcard.symm.trans (card_chevalleyExceptionalModel_two hc))
   · obtain ⟨e'⟩ := hJ

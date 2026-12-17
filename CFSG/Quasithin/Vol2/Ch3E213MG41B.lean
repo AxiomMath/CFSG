@@ -82,11 +82,6 @@ theorem mem_or_mem_orth {W : Submodule k (Fin 4 → k)} (hW : DInv G₀ W) {v : 
   · exact Or.inr (mem_orthogonal_iff.mpr h)
 
 omit [CharP k 2] in
-theorem bil_isRefl : (spBil : LinearMap.BilinForm k (Fin 4 → k)).IsRefl := fun x y h => by
-  rw [bil_symm]
-  exact h
-
-omit [CharP k 2] in
 theorem bil_nondegenerate : (spBil : LinearMap.BilinForm k (Fin 4 → k)).Nondegenerate :=
   minorForm_nondegenerate
 
@@ -162,7 +157,7 @@ omit [CharP k 2] in
 theorem map_orth (g : antiSp k) (W : Submodule k (Fin 4 → k)) :
     (orthogonal spBil W).map (natLin g) = orthogonal spBil (W.map (natLin g)) := by
   ext y
-  simp only [Submodule.mem_map, mem_orthogonal_iff, natLin_apply']
+  simp only [Submodule.mem_map, mem_orthogonal_iff, natLin_apply]
   constructor
   · rintro ⟨x, hx, rfl⟩ z ⟨w, hw, rfl⟩
     rw [bil_act]
@@ -179,7 +174,7 @@ theorem dInv_map {W : Submodule k (Fin 4 → k)} (hW : DInv G₀ W) {g : antiSp 
   have hd' := conj_mem_transvSet hd (G₀.inv_mem hg)
   rw [inv_inv] at hd'
   refine Submodule.mem_map.mpr ⟨natAct (g⁻¹ * d * g) w, hW _ hd' w hw, ?_⟩
-  rw [natLin_apply', natLin_apply', ← natAct_mul, ← natAct_mul]
+  rw [natLin_apply, natLin_apply, ← natAct_mul, ← natAct_mul]
   congr 1
   group
 
@@ -187,7 +182,7 @@ omit [CharP k 2] in
 theorem finrank_map (g : antiSp k) (W : Submodule k (Fin 4 → k)) :
     Module.finrank k (W.map (natLin g)) = Module.finrank k W := by
   have hinj : Function.Injective (natLin g) := fun x y h => by
-    rw [natLin_apply', natLin_apply'] at h
+    rw [natLin_apply, natLin_apply] at h
     exact act_injective g h
   exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj W)).symm
 

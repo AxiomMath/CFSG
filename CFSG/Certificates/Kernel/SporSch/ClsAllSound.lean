@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.SporSch.ClsAll
 public import CFSG.Certificates.Kernel.SporSch.PtCntSound
 public import CFSG.Certificates.Kernel.SporSch.J1CentSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -40,8 +43,8 @@ theorem enumJ_succ' (n w m nw BP nb mx my r s : Nat) (LR TR : Nat → Nat) (R : 
         (TR (roff n nw (LR i) + k) :: L) c) c := by
   change strictN (LR i) (fun Q => foldUp (rcnt Q) (fun k c => strictN (TR (roff n nw Q + k))
     (fun t => enumJ n w m nw BP nb mx my r s LR TR R d (i + 1) (t :: L) c)) c) = _
-  rw [CIdx.strictN_eq]
-  simp only [CIdx.strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
+  simp only [CFSG.KS.PF.strictN_eqP]
 
 theorem cntJB_eq' (n w m nw BP nb mx my r s : Nat) (LR TR : Nat → Nat) (R : List Nat)
     (lo len : Nat) : cntJB n w m nw BP nb mx my r s LR TR R lo len =
@@ -50,19 +53,13 @@ theorem cntJB_eq' (n w m nw BP nb mx my r s : Nat) (LR TR : Nat → Nat) (R : Li
   unfold cntJB
   rw [PtCnt.foldUp_add, Nat.zero_add]
   intro l c
-  rw [CIdx.strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
   change Bool.rec (motive := fun _ => Nat) c (c + _) (Nat.blt (lo + l) (rcnt (LR 0))) = _
   by_cases h : lo + l < rcnt (LR 0)
   · rw [show Nat.blt (lo + l) (rcnt (LR 0)) = true by rw [Nat.blt_eq]; exact h, ite_eq_left h]
     rfl
   · rw [show Nat.blt (lo + l) (rcnt (LR 0)) = false from Bool.eq_false_iff.2 fun e =>
       h (by rw [Nat.blt_eq] at e; exact e), ite_eq_right h, Nat.add_zero]
-
-theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-theorem ble_iff {a b : Nat} : Nat.ble a b = true ↔ a ≤ b := by rw [Nat.ble_eq]
-
-theorem beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
 
 section Chain
 
@@ -113,7 +110,7 @@ theorem enumJ_count {mx r s : Nat} {R : List Nat} : ∀ d i, i + d = nb →
     have hin : i < nb := by omega
     rw [enumJ_succ', foldUp_add_lt (g := fun k => (products (trLists n S base (i + 1) d)).countP
       fun h => decide (orderOf (pre * trP n S base i k * h) = mx))]
-    · rw [trLists_succ, PtCnt.countP_products_cons, List.map_map, PtCnt.sum_list_range,
+    · rw [trLists_succ, PtCnt.countP_products_cons, List.map_map, onSeven_list_sum_range,
         rcnt_eq hQ hin]
       congr 1
     · intro k hk c'
@@ -129,7 +126,7 @@ theorem cntJ_count {mx r s : Nat} {R : List Nat} (hnb : 0 < nb) {k0 : Nat}
       (products (trLists n S base 1 (nb - 1))).countP
         fun h => decide (orderOf (trP n S base 0 k0 * h) = mx) := by
   unfold cntJ
-  rw [CIdx.strictN_eq, CIdx.strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   change enumJ n w (mask w) (n * w) BP nb mx 0 r s LR TR R (nb - 1) 1
     [TR (roff n (n * w) (LR 0) + k0)] 0 = _
   rw [enumJ_count hQ (nb - 1) 1 (by omega) _ (trP n S base 0 k0) (tr_fix hQ hnb hk).1
@@ -151,7 +148,7 @@ theorem card_ord_eq_sum {mx r s : Nat} {R CS : List Nat} {L : Nat} (hnb : 0 < nb
     rcnt_eq hQ hnb, sum_congr rfl fun k hk => cntJ_count hQ hnb (mem_range.1 hk)]
   obtain ⟨d, rfl⟩ : ∃ d, nb = d + 1 := ⟨nb - 1, by omega⟩
   rw [show (0 : Nat) = 0 + 0 from rfl, trLists_succ, PtCnt.countP_products_cons, List.map_map,
-    PtCnt.sum_list_range]
+    onSeven_list_sum_range]
   refine sum_congr rfl fun k _ => ?_
   simp only [Function.comp_apply, Nat.add_sub_cancel]
 
@@ -170,31 +167,31 @@ theorem clsGK_facts {mx N K ncl : Nat} {E CL O IX PA LB DP : Nat → Nat} {k : N
         eqB w (mask w) BP nb (apL w (mask w) (elemT n (n * w) LR TR nb (E k)))
           (conjF w (mask w) (PS (LB k)) (PSI (LB k))
             (apL w (mask w) (elemT n (n * w) LR TR nb (E (PA k))))) = true) := by
-  have hkK : Nat.blt k K = true := blt_iff.2 hk
-  simp only [clsGK, hkK, CIdx.strictB_eq] at h
-  obtain ⟨h1, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h2, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h3, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h4, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h5, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h6, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h7, h8⟩ := (CIdx.bAnd_iff' _ _).1 h
-  refine ⟨blt_iff.1 h1, ble_iff.1 h2, blt_iff.1 h3, blt_iff.1 h4, fun hk1 => ?_, h6,
+  have hkK : Nat.blt k K = true := blt_eq_true.2 hk
+  simp only [clsGK, hkK, CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h6, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h
+  refine ⟨blt_eq_true.1 h1, ble_gl.1 h2, blt_eq_true.1 h3, blt_eq_true.1 h4, fun hk1 => ?_, h6,
     fun l hl => ?_, fun hne => ?_⟩
-  · have e : Nat.blt (Nat.succ k) (O (Nat.succ (CL k))) = true := blt_iff.2 hk1
+  · have e : Nat.blt (Nat.succ k) (O (Nat.succ (CL k))) = true := blt_eq_true.2 hk1
     simp only [e] at h5
-    exact blt_iff.1 h5
+    exact blt_eq_true.1 h5
   · have := (allN_iff.1 h7) l hl
-    obtain ⟨a1, a⟩ := (CIdx.bAnd_iff' _ _).1 this
-    obtain ⟨a2, a3⟩ := (CIdx.bAnd_iff' _ _).1 a
-    exact ⟨ble_iff.1 a1, blt_iff.1 a2, a3⟩
-  · have e : Nat.beq k (O (CL k)) = false := Bool.eq_false_iff.2 fun e => hne (beq_iff.1 e)
+    obtain ⟨a1, a⟩ := (bAnd_iff _ _).1 this
+    obtain ⟨a2, a3⟩ := (bAnd_iff _ _).1 a
+    exact ⟨ble_gl.1 a1, blt_eq_true.1 a2, a3⟩
+  · have e : Nat.beq k (O (CL k)) = false := Bool.eq_false_iff.2 fun e => hne (beq_eq_true.1 e)
     simp only [e] at h8
-    obtain ⟨a1, a⟩ := (CIdx.bAnd_iff' _ _).1 h8
-    obtain ⟨a2, a⟩ := (CIdx.bAnd_iff' _ _).1 a
-    obtain ⟨a3, a⟩ := (CIdx.bAnd_iff' _ _).1 a
-    obtain ⟨a4, a5⟩ := (CIdx.bAnd_iff' _ _).1 a
-    exact ⟨ble_iff.1 a1, blt_iff.1 a2, blt_iff.1 a3, blt_iff.1 a4, a5⟩
+    obtain ⟨a1, a⟩ := (bAnd_iff _ _).1 h8
+    obtain ⟨a2, a⟩ := (bAnd_iff _ _).1 a
+    obtain ⟨a3, a⟩ := (bAnd_iff _ _).1 a
+    obtain ⟨a4, a5⟩ := (bAnd_iff _ _).1 a
+    exact ⟨ble_gl.1 a1, blt_eq_true.1 a2, blt_eq_true.1 a3, blt_eq_true.1 a4, a5⟩
 
 omit hQ in
 theorem clsGHdK_facts {K ncl zp Z : Nat} {E O : Nat → Nat}
@@ -203,19 +200,19 @@ theorem clsGHdK_facts {K ncl zp Z : Nat} {E O : Nat → Nat}
       (∀ i, i + 1 < ncl → E (O i) < E (O (i + 1))) ∧ zp < K ∧
       ∀ x < n, apL w (mask w) (elemT n (n * w) LR TR nb (E zp)) x = pg w (mask w) Z x := by
   unfold clsGHdK at h
-  obtain ⟨h1, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h2, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h3, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h4, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h5, h6⟩ := (CIdx.bAnd_iff' _ _).1 h
-  refine ⟨beq_iff.1 h1, beq_iff.1 h2, fun i hi => blt_iff.1 ((allN_iff.1 h3) i hi),
-    fun i hi => ?_, blt_iff.1 h5, fun x hx => ?_⟩
+  obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h
+  refine ⟨beq_eq_true.1 h1, beq_eq_true.1 h2, fun i hi => blt_eq_true.1 ((allN_iff.1 h3) i hi),
+    fun i hi => ?_, blt_eq_true.1 h5, fun x hx => ?_⟩
   · have := (allN_iff.1 h4) i (by omega)
-    have e : Nat.blt (Nat.succ i) ncl = true := blt_iff.2 hi
+    have e : Nat.blt (Nat.succ i) ncl = true := blt_eq_true.2 hi
     simp only [e] at this
-    exact blt_iff.1 this
+    exact blt_eq_true.1 this
   · unfold eqAllK at h6
-    exact beq_iff.1 ((allN_iff.1 h6) x hx)
+    exact beq_eq_true.1 ((allN_iff.1 h6) x hx)
 
 structure ClsFacts (n : Nat) (S : Array (Array Nat)) (base : Array Nat) (kO nb N mx : Nat)
     (E CL O : Nat → Nat) (K ncl : Nat) : Prop where

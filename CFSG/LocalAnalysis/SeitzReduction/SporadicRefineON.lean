@@ -18,26 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (autFixed mem_autFixed
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification (PSL3Four.F4 PSL3Four.frob PSL3Four.frob_apply)
 
-theorem frob_ne_one : PSL3Four.frob ≠ 1 := by
-  intro h
-  have hall : ∀ x : PSL3Four.F4, x = 0 ∨ x = 1 := by
-    intro x
-    have hx : x ^ 2 = x := by
-      rw [← PSL3Four.frob_apply, h]
-      rfl
-    have h0 : x * (x - 1) = 0 := by
-      rw [mul_sub, mul_one, ← pow_two, hx, sub_self]
-    rcases mul_eq_zero.1 h0 with h1 | h1
-    · exact .inl h1
-    · exact .inr (sub_eq_zero.1 h1)
-  classical
-  have hinj : Function.Injective fun x : PSL3Four.F4 => decide (x = 1) := by
-    intro x y hxy
-    rcases hall x with rfl | rfl <;> rcases hall y with rfl | rfl <;> simp_all
-  have h4 := Nat.card_le_card_of_injective _ hinj
-  rw [card_F4, Nat.card_eq_fintype_card, Fintype.card_bool] at h4
-  norm_num at h4
-
 section ON
 
 
@@ -56,7 +36,7 @@ theorem onPv_outer_false_of_fix_sylow {α : MulAut Pv}
     rcases hcases with h | h
     · exact ⟨_, .inl rfl, h⟩
     · exact ⟨_, .inr rfl, h⟩
-  have hk4 : Nat.card PSL3Four.F4 = 4 := by rw [card_F4]; norm_num
+  have hk4 : Nat.card PSL3Four.F4 = 4 := by rw [CFSG.ComponentClassification.PSL3Four.natCard_F4']; norm_num
   have hγ2 : γ * γ = 1 := induced_sq hα2 hL hc
   have hγout : γ ∉ (MulAut.conj : LinearFlag.projectiveSL 3 PSL3Four.F4 →*
       MulAut (LinearFlag.projectiveSL 3 PSL3Four.F4)).range := by
@@ -67,7 +47,7 @@ theorem onPv_outer_false_of_fix_sylow {α : MulAut Pv}
       exact absurd this.2.1 (by norm_num)
     · have := RankThree.PartTwo.KFacts.L34.eq_of_conjAut_mul_mem_range hk4 PSL3Four.frob_apply
         A PSL3Four.frob (ε := 0) (by norm_num) (by rwa [pow_zero, mul_one])
-      exact frob_ne_one this.1
+      exact ComponentClassification.HarrisLit.Hin.SporX.frob_ne_one this.1
   have hcardγ : Nat.card (autFixed γ) = 168 ∨ Nat.card (autFixed γ) = 60 ∨
       Nat.card (autFixed γ) = 72 := by
     rcases RankThree.PartTwo.KFacts.L34.involution_cases_card hk4 PSL3Four.frob_apply hγ2 with
@@ -158,7 +138,7 @@ theorem on_outer_false_of_fix_two_subgroup {S : Type} [Group S] [Finite S]
   set α₀ := MulAut.congr f σ with hα₀
   have hα₀2 : α₀ * α₀ = 1 := Sporadic.FischerOddCore.congr_mul_self f σ hσ2
   have hα₀out : α₀ ∉ (MulAut.conj : Pv →* MulAut Pv).range :=
-    fun h => hout ((Sporadic.FischerOddCore.congr_mem_inner_iff f σ).1 h)
+    fun h => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv f σ).1 h)
   set T₁ : Subgroup Pv := T₀.map f.toMonoidHom with hT₁def
   have hT₁ : Nat.card T₁ = 512 := by
     rw [hT₁def, Subgroup.card_map_of_injective f.injective, hT₀]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6RootKillWeyl
+import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeRoots
+import Certificates.Kernel.E6WK.Assembly
 
 public section
 
@@ -9,19 +11,9 @@ namespace CFSG.StandardType.TwE6FieldCore
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.StandardType.TwE6RootKill
 
-theorem twE6Perm_symm_symm (k : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm.symm (TwistTag.E6.perm.symm k) = k := by
-  revert k
-  decide
-
-theorem permLattice_permLattice_twE6 (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm x) = x := by
-  funext k
-  simp only [permLattice, Function.comp_apply, twE6Perm_symm_symm]
-
 theorem iform_permLattice_left_twE6 (x y : Fin TwistTag.E6.tag.rank → ℤ) :
     iform (permLattice TwistTag.E6.perm x) y = iform x (permLattice TwistTag.E6.perm y) := by
-  conv_lhs => rw [← permLattice_permLattice_twE6 y]
+  conv_lhs => rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm y]
   exact iform_permLattice_E6 x _
 
 theorem wkMatrix_eq_add (w : WeylGroup TwistTag.E6.tag) (j : Fin TwistTag.E6.tag.rank) :
@@ -39,16 +31,6 @@ theorem wkMatrix_eq_add (w : WeylGroup TwistTag.E6.tag) (j : Fin TwistTag.E6.tag
 section Rows
 
 
-theorem iform_self_of_isRoot_twE6 {β : Fin TwistTag.E6.tag.rank → ℤ}
-    (hβ : IsRoot TwistTag.E6.tag β) : iform β β = 2 := by
-  obtain ⟨w, k, rfl⟩ := isRoot_iff_exists_smul_single.1 hβ
-  rw [iform_smul, iform_single_single, show TwistTag.E6.tag.symmetrizer = 1 from rfl,
-    Matrix.one_apply_eq, mul_one]
-
-theorem iform_neg_right_twE6 (x y : Fin TwistTag.E6.tag.rank → ℤ) :
-    iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right, neg_one_mul]
-
 theorem wkMatrix_rootReflection_mul {β : Fin TwistTag.E6.tag.rank → ℤ}
     (hβ : IsRoot TwistTag.E6.tag β) (w : WeylGroup TwistTag.E6.tag)
     (j : Fin TwistTag.E6.tag.rank) :
@@ -59,7 +41,7 @@ theorem wkMatrix_rootReflection_mul {β : Fin TwistTag.E6.tag.rank → ℤ}
     rootReflection_smul (hβ.permLattice TwistTag.E6.cartan_perm)]
   funext k
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, permLattice,
-    Function.comp_apply, twE6Perm_symm_symm]
+    Function.comp_apply, E6SignedGraph.perm_symm_symm]
   ring
 
 theorem corootPair_eq_zero_of_wkMatrix_eq_zero {w : WeylGroup TwistTag.E6.tag}
@@ -70,20 +52,20 @@ theorem corootPair_eq_zero_of_wkMatrix_eq_zero {w : WeylGroup TwistTag.E6.tag}
   have hwj : w • (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ) =
       -permLattice TwistTag.E6.perm (Pi.single j 1) := by
     have h := congrArg (permLattice TwistTag.E6.perm) (eq_neg_of_add_eq_zero_right hj)
-    rw [permLattice_permLattice_twE6] at h
+    rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at h
     exact h
   have h0 : iform (permLattice TwistTag.E6.perm (wkMatrix w i))
       (w • (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) = 0 := by
-    rw [hwj, iform_neg_right_twE6, iform_permLattice_E6, wkMatrix_eq_add, iform_add_left,
+    rw [hwj, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_neg_right, iform_permLattice_E6, wkMatrix_eq_add, iform_add_left,
       iform_permLattice_left_twE6, ← neg_neg (permLattice TwistTag.E6.perm (Pi.single j 1)),
-      ← hwj, iform_neg_right_twE6, iform_smul, add_neg_cancel, neg_zero]
+      ← hwj, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_neg_right, iform_smul, add_neg_cancel, neg_zero]
   rw [corootPair, h0, mul_zero, Int.zero_ediv]
 
 theorem corootPair_wkMatrix_self {w : WeylGroup TwistTag.E6.tag} {i : Fin TwistTag.E6.tag.rank}
     (hβ : IsRoot TwistTag.E6.tag (wkMatrix w i)) :
     corootPair (permLattice TwistTag.E6.perm (wkMatrix w i))
       (w • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ)) = 1 := by
-  have h2 := iform_self_of_isRoot_twE6 hβ
+  have h2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_self hβ
   have hγ : iform (permLattice TwistTag.E6.perm (wkMatrix w i))
       (permLattice TwistTag.E6.perm (wkMatrix w i)) = 2 := by
     rw [iform_permLattice_E6, h2]
@@ -127,7 +109,7 @@ theorem mem_closure_rootReflection_of_wkMatrix {p : ℕ}
   induction m using Nat.strong_induction_on with
   | _ m ih =>
   intro w hm hw
-  rcases Certificates.certificate830101 w with
+  rcases CertificateChecks.KernelE6WK.e6wk_trichotomy w with
     ⟨i, hi⟩ | hz | ⟨R, C, hdet⟩
   ·
     have hrow := wkMatrix_rootReflection_mul hi w
@@ -172,7 +154,7 @@ theorem mem_closure_rootReflection_of_wkMatrix {p : ℕ}
         rfl
       rw [wkMatrix_eq_add] at hj
       have h := congrArg (permLattice TwistTag.E6.perm) (eq_neg_of_add_eq_zero_right hj)
-      rw [permLattice_permLattice_twE6] at h
+      rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at h
       rw [h, hu']
       rfl
     rw [hw0, inv_inv, mul_inv_cancel]

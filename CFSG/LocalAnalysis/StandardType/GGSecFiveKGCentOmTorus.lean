@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdPosDTorus
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_mem_ggTorus_vec_eq_smul {n : ℕ} {K : Type} [Field K] [Finite K]
         Units.val_mul, mul_inv, mul_comm]
   have hsingle : ∀ (i : Fin n) (a : Kˣ), P (Pi.mulSingle i a) := by
     intro i a
-    obtain ⟨j, hji, -⟩ := exists_ne_and_ne hn i i
+    obtain ⟨j, hji, -⟩ := exists_ne_ne hn i i
     obtain ⟨d, hd⟩ := isSquare_of_charTwo' (a : K)
     have hd0 : d ≠ 0 := by
       rintro rfl

@@ -53,7 +53,7 @@ theorem et_not_central : ¬ ∀ y ∈ p23XE R e x, (e * t) * y = y * (e * t) := 
   have htc : ∀ y ∈ rLayer (Om R) e, t * y = y * t := by
     intro y hy
     have hye : e * y = y * e :=
-      (Subgroup.mem_centralizer_singleton_iff.mp (AAE7.rLayer_le_centralizer' (Om R) e hy)).symm
+      (Subgroup.mem_centralizer_singleton_iff.mp (TwinPerpV3.rLayer_le_centralizer (Om R) e hy)).symm
     have h1 := hcen y ((le_sup_left : rLayer (Om R) e ≤ p23XE R e x) hy)
     have h2 : e * (t * y) = e * (y * t) := by
       calc e * (t * y) = (e * t) * y := by group

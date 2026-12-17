@@ -21,7 +21,7 @@ theorem c134Ex_card_field {n : ℕ} {F : Type} [Field F] [Fintype F] (h : Fintyp
     have := Fintype.one_lt_card (α := F)
     omega
   refine ⟨Nat.one_le_iff_ne_zero.2 hn, ?_⟩
-  have h0 := FiniteField.cast_card_eq_zero F
+  have h0 := Nat.cast_card_eq_zero F
   rw [h, Nat.cast_pow, Nat.cast_ofNat] at h0
   exact (pow_eq_zero_iff hn).1 h0
 
@@ -55,23 +55,6 @@ theorem c134Ex_card_of_sum {A V Z : Subgroup G} {ι : Type} [Fintype ι] [Decida
   obtain ⟨-, hZ, β, hs, hk, -⟩ := h
   rw [c134Ex_card_section hZ β hs hk, Nat.card_fun, Nat.card_fun, ← pow_mul]
   simp [Nat.card_eq_fintype_card]
-
-theorem c134Ex_fixed_zero {F : Type} [Field F] (w : Fin 3 → F)
-    (h : ∀ g : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F),
-      ((g : Matrix.GeneralLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec w = w) :
-    w = 0 := by
-  have key : ∀ A : Matrix (Fin 3) (Fin 3) F, A.det = 1 → A.mulVec w = w := by
-    intro A hA
-    have hg : Matrix.GeneralLinearGroup.mkOfDetNeZero A (by rw [hA]; exact one_ne_zero) ∈
-        CFSG.Assembly.LowTwoRank.StatedSL 3 F :=
-      Subgroup.subset_closure (by simpa using hA)
-    exact h ⟨_, hg⟩
-  have e1 := congrFun (key !![1, 1, 0; 0, 1, 0; 0, 0, 1] (by simp [Matrix.det_fin_three])) 0
-  have e2 := congrFun (key !![1, 0, 0; 1, 1, 0; 0, 0, 1] (by simp [Matrix.det_fin_three])) 1
-  have e3 := congrFun (key !![1, 0, 1; 0, 1, 0; 0, 0, 1] (by simp [Matrix.det_fin_three])) 0
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] at e1 e2 e3
-  funext i
-  fin_cases i <;> simp [*]
 
 theorem c134Ex_case12 {Q : Subgroup G} {n : ℕ} {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 2 ^ n) {M : Type} [AddCommGroup M] [Module F M]

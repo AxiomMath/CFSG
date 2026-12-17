@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Rk2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5L2
 public import CFSG.Assembly.OrderReductions.LinearOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +18,7 @@ theorem rankOne_L2_extra {n : ℕ} (hn : 2 ≤ n) {X : Type} [Group X] [Finite X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hR : RankOneSyl (⊤ : Subgroup X) S (2 ^ n) :=
     rankOneSyl_top_of_isPSL_two_cs5 hn hX hS
-  obtain ⟨P, hPS⟩ := exists_sylow_of_isSylowTwoOf_top_cs5 hS
+  obtain ⟨P, hPS⟩ := QA24.exists_sylow_two_of_top hS
   have hidx : (⊤ ⊓ Subgroup.normalizer (S : Set X)).relIndex ⊤ =
       (Subgroup.normalizer (S : Set X)).index := by
     rw [top_inf_eq, Subgroup.relIndex_top_right]
@@ -195,7 +197,7 @@ theorem rk1_dih [Finite Y] [X.Normal] {E : Subgroup Y} {h : Y} {N : Subgroup Y} 
     calc e * b = (e * b * e⁻¹ * b⁻¹) * (b * e) := by group
       _ = b * e := by rw [h2]; simp
   have hD₀2 : IsPGroup 2 (E ⊓ X : Subgroup Y) :=
-    isPGroup_of_sq_eq_one_cs5 fun x hx => hE.2 x hx.1
+    OddStandard.Solomon75.isPGroup_two_of_sq fun x hx => hE.2 x hx.1
   have hSnormD₀ : S ≤ Subgroup.normalizer ((E ⊓ X : Subgroup Y) : Set Y) := by
     intro s hs
     have hsB := hSB hs
@@ -311,7 +313,7 @@ theorem rk1_dih [Finite Y] [X.Normal] {E : Subgroup Y} {h : Y} {N : Subgroup Y} 
       rw [← hR.zcard]
       exact Subgroup.card_map_of_injective (MulAut.conj h).injective
     have hqq : q * q ≤ Nat.card ↥W := by
-      have := card_mul_le_card_sup_cs5 hZZ'
+      have := sa_card_mul_le_sup hZZ'
       rw [hcardZ', hR.zcard] at this
       exact this
     have hD'2 : IsPGroup 2 (W ⊓ N : Subgroup Y) := hN2.to_le inf_le_right

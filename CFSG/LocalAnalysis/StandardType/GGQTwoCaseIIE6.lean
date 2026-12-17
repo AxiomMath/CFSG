@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoS1Transport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleE
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCaseIIDual
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCaseIINonsplit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +54,7 @@ private lemma ggQ2xE6_tau_coroot (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃
 private lemma ggQ2xE6_cartan_eq (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₆.reindex e) (i j : Fin 6) :
     (D.cartan (e i) (e j) : ZMod 3) = ggECartan 6 i j := by
-  rw [ggQ2xQ_cartan_E6 D e hE i j]
+  rw [ggQ2xCT_cartan_E6 D e hE i j]
   rfl
 
 private lemma ggQ2xE6_root (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.ι)
@@ -88,11 +90,6 @@ private lemma ggQ2xE6a_bil_sum (u v : Fin 6 → ZMod 3) :
   apply Finset.sum_congr rfl
   intro i _
   rw [ggQ2xE6a_mulVec_sum]
-
-private lemma ggQ2xE6a_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private lemma ggQ2xE6a_two_mul_div_two (A : ZMod 3) : (2 * A) / 2 = A :=
-  mul_div_cancel_left₀ A ggQ2xE6a_two_ne_zero
 
 private lemma ggQ2xE6a_mulVec_single (k : Fin 6) :
     (ggECartan 6).mulVec (Pi.single k 1) k = 2 := by
@@ -191,7 +188,7 @@ private lemma ggQ2xE6_refl_invol (z : Fin 6 → ZMod 3) (hz : ggEBil 6 z z ≠ 0
 private lemma ggQ2xE6_refl_single (k : Fin 6) (v : Fin 6 → ZMod 3) :
     ggERefl 6 (Pi.single k 1) v = ggESimple 6 k v := by
   unfold ggERefl ggESimple
-  rw [ggQ2xE6_bil_single_self k, ggQ2xE6_bil_single k v, ggQ2xE6a_two_mul_div_two]
+  rw [ggQ2xE6_bil_single_self k, ggQ2xE6_bil_single k v, ggQ2xE7c_two_mul_div_two]
 
 private lemma ggQ2xE6a_simple_smul (j : Fin 6) (c : ZMod 3) (x : Fin 6 → ZMod 3) :
     ggESimple 6 j (c • x) = c • ggESimple 6 j x := by
@@ -263,14 +260,14 @@ private lemma ggQ2xE6_closure_bil (S : Set (Fin 6)) {ρ : Fin 6 → ZMod 3}
 private lemma ggQ2xE6_simple_coord (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₆.reindex e) (j : Fin 6) (v : Fin 6 → ZMod 3) :
     ggLinConj (ggQ2xE6_tauC D hbas e) (D.simpleRefl (e j)) v = ggESimple 6 j v := by
-  rw [ggLinConj_apply]
+  rw [ggQ2xT_apply]
   unfold GGQ2Lin.simpleRefl ggESimple
   rw [Module.reflection_apply, map_sub, map_smul]
   rw [ggQ2xE6_root D hbas e hE j ((ggQ2xE6_tauC D hbas e).symm v),
     ggQ2xE6_tau_coroot D hbas e j]
   simp
 
-private lemma ggQ2xE6b_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 6 → ZMod 3))
+public lemma ggQ2xE6b_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 6 → ZMod 3))
     {g h : D.V ≃ₗ[ZMod 3] D.V} {z w : Fin 6 → ZMod 3} (hz : ggEBil 6 z z ≠ 0)
     (hg : ∀ v, ggLinConj τ g v = ggERefl 6 z v) (hh : ∀ v, ggLinConj τ h v = ggERefl 6 w v)
     (v : Fin 6 → ZMod 3) :
@@ -320,13 +317,6 @@ private lemma ggQ2xE6_refl_mem (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D
         group
       rw [hw, ggQ2xE6b_conj_act D τ hz hg hu_eq v, ggQ2xE6_refl_single j σ]
 
-private lemma ggQ2xE6_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 6 → ZMod 3))
-    {g h : D.V ≃ₗ[ZMod 3] D.V} {z w : Fin 6 → ZMod 3} (hz : ggEBil 6 z z ≠ 0)
-    (hg : ∀ v, ggLinConj τ g v = ggERefl 6 z v) (hh : ∀ v, ggLinConj τ h v = ggERefl 6 w v)
-    (v : Fin 6 → ZMod 3) :
-    ggLinConj τ (g * h * g⁻¹) v = ggERefl 6 (ggERefl 6 z w) v :=
-  ggQ2xE6b_conj_act D τ hz hg hh v
-
 private noncomputable def ggQ2xE6_Z (D : GGQ2Lin 3)
     (τ : D.V ≃ₗ[ZMod 3] (Fin 6 → ZMod 3)) (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) :
     Set (Fin 6 → ZMod 3) :=
@@ -343,7 +333,7 @@ private lemma ggQ2xE6_Z_roots (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.
     have hparab : D.parab (e '' (Set.univ : Set (Fin 6))) = D.weyl := by
       rw [Set.image_univ_of_surjective e.surjective]; rfl
     have hwA : w ∈ A := hW (by rwa [hparab] at hw)
-    have hskA : D.simpleRefl (e k) ∈ A := hW (ggQ2xQ_simpleRefl_mem_weyl D (e k))
+    have hskA : D.simpleRefl (e k) ∈ A := hW (ggQ2x_simpleRefl_mem_weyl D (e k))
     exact ⟨w * D.simpleRefl (e k) * w⁻¹,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hwA hskA) (Subgroup.inv_mem _ hwA), hwz⟩
 
@@ -357,7 +347,7 @@ private lemma ggQ2xE6_Z_closed (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D
   refine ⟨?_, gz * gw * gz⁻¹,
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hgzA hgwA) (Subgroup.inv_mem _ hgzA), ?_⟩
   · rw [ggQ2xE6_refl_iso z hz0 w w]; exact hw0
-  · exact ggQ2xE6_conj_act D (ggQ2xE6_tauC D hbas e) hz0 hgz hgw
+  · exact ggQ2xE6b_conj_act D (ggQ2xE6_tauC D hbas e) hz0 hgz hgw
 
 private lemma ggQ2xE6_refl_centre (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₆.reindex e) (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V))
@@ -374,13 +364,13 @@ private lemma ggQ2xE6_refl_centre (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 �
   have hφ' : (φ.comp ((ggQ2xE6_tauC D hbas e).symm :
       (Fin 6 → ZMod 3) ≃ₗ[ZMod 3] D.V).toLinearMap)
       (ggQ2xE6_tauC D hbas e c) = 2 := by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hφ
   have heq : Module.reflection hφ' = ggLinConj (ggQ2xE6_tauC D hbas e) t := by
     rw [ht_eq]
     apply LinearEquiv.ext; intro v
-    rw [ggLinConj_apply, Module.reflection_apply, Module.reflection_apply]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, map_sub, map_smul]
+    rw [ggQ2xT_apply, Module.reflection_apply, Module.reflection_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, map_sub, map_smul]
   have ht' : Module.reflection hφ'
       ∈ A.map (ggLinConj (ggQ2xE6_tauC D hbas e)).toMonoidHom := by
     rw [heq]
@@ -403,7 +393,7 @@ private lemma ggQ2xE6_refl_centre (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 �
     intro w
     have h1 := horth (ggQ2xE6_tauC D hbas e w)
     rw [hB'_apply] at h1
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
       using h1
   have hcc : ggEBil 6 (ggQ2xE6_tauC D hbas e c) (ggQ2xE6_tauC D hbas e c) ≠ 0 := by
     intro h0
@@ -456,7 +446,7 @@ private lemma ggQ2xE6_rho_rad (v : Fin 6 → ZMod 3) : ggEBil 6 ggQ2xE6_rho v = 
     ggQ2xE6a_mulVec_rho_zero]
   simp
 
-private lemma ggQ2xE6z_bil_add_right (u v v' : Fin 6 → ZMod 3) :
+public lemma ggQ2xE6z_bil_add_right (u v v' : Fin 6 → ZMod 3) :
     ggEBil 6 u (v + v') = ggEBil 6 u v + ggEBil 6 u v' := by
   unfold ggEBil
   rw [Matrix.mulVec_add, dotProduct_add]
@@ -577,7 +567,7 @@ private lemma ggQ2xE6_Z_lift (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.�
     rw [ggQ2xE6z_bil_rho_right, mul_zero]
   · intro w
     have h := hcoord (τ w)
-    rw [ggLinConj_apply, LinearEquiv.symm_apply_apply] at h
+    rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply] at h
     apply τ.injective
     rw [h, map_add, map_smul, LinearEquiv.apply_symm_apply, ← hψD]
 
@@ -1234,14 +1224,6 @@ private lemma ggQ2xE6_cover1 : ∀ z : Fin 6 → ZMod 3, ggEBil 6 z z = 1 →
     horth, w.2.2.2.1, w.2.2.2.2, hs, hmu, ?_⟩
   rw [← hwz, hdec]
 
-private lemma ggQ2xE6c_bil_add_right (u v v' : Fin 6 → ZMod 3) :
-    ggEBil 6 u (v + v') = ggEBil 6 u v + ggEBil 6 u v' := by
-  have hneg : ggEBil 6 u (-v') = - ggEBil 6 u v' := by
-    rw [show -v' = (-1 : ZMod 3) • v' by simp, ggQ2xE6_bil_smul_right]
-    ring
-  rw [show v + v' = v - (-v') by abel, ggQ2xE6_bil_sub_right, hneg]
-  ring
-
 private lemma ggQ2xE6c_bil_neg_right (u v : Fin 6 → ZMod 3) :
     ggEBil 6 u (-v) = - ggEBil 6 u v := by
   rw [show -v = (-1 : ZMod 3) • v by simp, ggQ2xE6_bil_smul_right]
@@ -1250,7 +1232,7 @@ private lemma ggQ2xE6c_bil_neg_right (u v : Fin 6 → ZMod 3) :
 private lemma ggQ2xE6c_refl_of_norm2 (z w : Fin 6 → ZMod 3) (hz : ggEBil 6 z z = 2) :
     ggERefl 6 z w = w - ggEBil 6 z w • z := by
   unfold ggERefl
-  rw [hz, ggQ2xE6a_two_mul_div_two]
+  rw [hz, ggQ2xE7c_two_mul_div_two]
 
 private lemma ggQ2xE6_lemE (γ δ : Fin 6 → ZMod 3) (hγ : ggEBil 6 γ γ = 2) (hδ : ggEBil 6 δ δ = 2)
     (h0 : ggEBil 6 γ δ = 0) (μ : ZMod 3) :
@@ -1264,11 +1246,11 @@ private lemma ggQ2xE6_lemE (γ δ : Fin 6 → ZMod 3) (hγ : ggEBil 6 γ γ = 2)
   have hδρ : ggEBil 6 δ ggQ2xE6_rho = 0 :=
     (ggQ2xE6_bil_symm δ ggQ2xE6_rho).trans (ggQ2xE6_rho_rad δ)
   have hv : ggEBil 6 γ (γ + δ + μ • ggQ2xE6_rho) = 2 := by
-    rw [ggQ2xE6c_bil_add_right, ggQ2xE6c_bil_add_right, hγ, h0,
+    rw [ggQ2xE6z_bil_add_right, ggQ2xE6z_bil_add_right, hγ, h0,
       ggQ2xE6_bil_smul_right, hγρ, mul_zero]
     ring
   have hw : ggEBil 6 δ (-γ + δ + μ • ggQ2xE6_rho) = 2 := by
-    rw [ggQ2xE6c_bil_add_right, ggQ2xE6c_bil_add_right, ggQ2xE6c_bil_neg_right,
+    rw [ggQ2xE6z_bil_add_right, ggQ2xE6z_bil_add_right, ggQ2xE6c_bil_neg_right,
       (ggQ2xE6_bil_symm δ γ).trans h0, hδ, ggQ2xE6_bil_smul_right, hδρ, mul_zero]
     ring
   have h1 : ggERefl 6 γ (γ + δ + μ • ggQ2xE6_rho) = -γ + δ + μ • ggQ2xE6_rho := by
@@ -1308,17 +1290,13 @@ private lemma ggQ2xE6_closure_neg {γ : Fin 6 → ZMod 3} (hγ : γ ∈ ggEClosu
     rw [h]
     exact ggQ2xE6_closure_simple Set.univ (Set.mem_univ j) hw
 
-private lemma ggQ2xE6c_zmod3_cases (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = 2 := by
-  revert a
-  decide
-
 private lemma ggQ2xE6_core (Z : Set (Fin 6 → ZMod 3)) (hZ0 : ∀ z ∈ Z, ggEBil 6 z z ≠ 0)
     (hZroots : ggEClosure 6 Set.univ ⊆ Z) (hZcl : ∀ z ∈ Z, ∀ w ∈ Z, ggERefl 6 z w ∈ Z)
     (hlift : ∀ z ∈ Z, ∀ l : ZMod 3, l ≠ 0 → z + l • ggQ2xE6_rho ∉ Z) :
     Z ⊆ ggEClosure 6 Set.univ := by
   intro z hz
   have hzz : ggEBil 6 z z ≠ 0 := hZ0 z hz
-  rcases ggQ2xE6c_zmod3_cases (ggEBil 6 z z) with h0 | h1 | h2
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (ggEBil 6 z z) with h0 | h1 | h2
   · exact absurd h0 hzz
   · obtain ⟨γ, hγΦ, δ, hδΦ, hγδ, s, μ, hs, hμ, hzγδ⟩ := ggQ2xE6_cover1 z h1
     have hγγ : ggEBil 6 γ γ = 2 := ggQ2xE6_closure_bil Set.univ hγΦ
@@ -1390,7 +1368,7 @@ private lemma ggQ2xE6_reflSet (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.
     have hCsym : ∀ i j, D.cartan i j = D.cartan j i :=
       ggQ2xQ_cartan_symm_of_reindex CoxeterMatrix.E₆
         (by intro a b; fin_cases a <;> fin_cases b <;> decide) D e hE
-    refine ⟨hW (Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2xQ_simpleRefl_mem_weyl D k))
+    refine ⟨hW (Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2x_simpleRefl_mem_weyl D k))
       (Subgroup.inv_mem _ hw)), ?_⟩
     obtain ⟨h, heq⟩ := ggQ2xQ_conj_simpleRefl D hbas hCsym k hw
     exact ⟨w (D.coroot k), ggQ2xQ_form D hbas (w (D.coroot k)), h, heq⟩

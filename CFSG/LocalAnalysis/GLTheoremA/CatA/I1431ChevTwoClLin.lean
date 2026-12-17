@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec21.Hering214Lin2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -29,7 +33,7 @@ theorem lin_four_le_of_valid {n : ℕ} {q : TauCeti.PrimePower}
 theorem lin_inner_of_model {X : Type} [Group X] {m : ℕ} (h : StatedClassicalModel X .PSL m 2 1)
     (hm : 3 ≤ m) {α : MulAut X} (hα : α ^ 3 = 1) : α ∈ inner X := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartTwo.Sec21.Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one h
+    Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one h
   obtain ⟨y, hy⟩ := CFSG.RankThree.PartTwo.Sec21.Hering214.inner_of_pow_three_eq_one hK hm
     (α := MulAut.congr φ α) (by rw [← map_pow, hα, map_one])
   refine ⟨φ.symm y, (MulAut.congr φ).injective ?_⟩
@@ -50,8 +54,8 @@ theorem lin_local81_psl {K : Type} [Field K] [CharP K 2] [Finite K] {m : ℕ} (h
 theorem lin_local81_of_model {X : Type} [Group X] {m : ℕ}
     (h : StatedClassicalModel X .PSL m 2 1) (hm : 8 ≤ m) : Local81 X := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartTwo.Sec21.Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one h
-  have := CFSG.RankThree.PartTwo.Sec21.Hering214.charP_two_of_natCard_eq_two hK
+    Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one h
+  have := charP_two_of_card_two hK
   exact Local81.congr (φ.trans
     (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL m
       K).symm).symm (lin_local81_psl hm)
@@ -63,7 +67,7 @@ theorem false_of_linear (hGA : CFSG.Open.GriessAllModelsStatement)
     {n : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A n q).Valid) (hq : q.card = 2)
     (e : Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.lie ⟨.A n q, hv⟩).Group)
     {α : MulAut (Y ⧸ Subgroup.center Y)} (hP : U42Pumpup (Y ⧸ Subgroup.center Y) α) : False := by
-  obtain ⟨hp2, hf1⟩ := cl_primePower_card_two hq
+  obtain ⟨hp2, hf1⟩ := primePower_card_two hq
   have hn4 := lin_four_le_of_valid hv hq
   have hmodel : StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSL (n + 1) 2 1 := by
     have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA n q hv
@@ -72,7 +76,7 @@ theorem false_of_linear (hGA : CFSG.Open.GriessAllModelsStatement)
     rwa [hp2, hf1] at h'
   rcases Nat.lt_or_ge n 7 with h7 | h7
   · have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-    have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := cl_center_eq_bot_of_simple
+    have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_nonabelian
       (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hY)
     have hcard : Nat.card (Y ⧸ Subgroup.center Y) = orderA n 2 := by
       rw [hLO ⟨.A n q, hv⟩ _ ⟨e⟩]

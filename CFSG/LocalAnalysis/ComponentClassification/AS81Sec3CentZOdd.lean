@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step39
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,13 +39,13 @@ theorem le_zpowers_sup_of_odd
   have hxN : zpowers x ≤ normalizer (W : Set G) := zpowers_le.mpr hxW
   set Y := W ⊔ zpowers x with hYdef
   have hYodd : Odd (Nat.card Y) := by
-    have h := card_sup_mul_card_inf hxN
+    have h := card_sup_mul_card_inf_ch62 hxN
     have h1 : Nat.card Y ∣ Nat.card W * Nat.card (zpowers x) := ⟨_, h.symm⟩
     rw [Nat.card_zpowers, hS.order_x] at h1
     exact (hWo.mul (by decide : Odd 3)).of_dvd_nat h1
   have hEY : E ≤ normalizer (Y : Set G) := by
     intro e he
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hYdef, Subgroup.map_sup]
     refine sup_le_sup ?_ ?_
     · rintro _ ⟨o, ho, rfl⟩
@@ -82,7 +85,7 @@ theorem le_zpowers_sup_of_odd
     obtain ⟨d, hd, xi, hxi, hdxi⟩ := hc'
     have hdX : d ∈ X := by
       have h1 : w ∈ X := (mem_inf.mp hw).1
-      have h2 : xi ∈ X := hYX (mem_sup_right hxi)
+      have h2 : xi ∈ X := hYX (Subgroup.mem_sup_right hxi)
       have h3 := X.mul_mem h1 (X.inv_mem h2)
       rwa [hkc, ← hdxi, mul_inv_cancel_right] at h3
     have hd1 : d = 1 := by
@@ -114,7 +117,7 @@ theorem oddCoreIn_centralizer_le_normalizer
     intro e he
     refine mem_centralizer_iff.mpr fun s hs => ?_
     have hs' : s ∈ sec2Z A₁ E F := by rw [← hSz.Zs_eq]; exact hs
-    exact (mem_centralizer_iff.mp (mem_inf.mp hs').2.2 e (mem_sup_left he)).symm
+    exact (mem_centralizer_iff.mp (mem_inf.mp hs').2.2 e (Subgroup.mem_sup_left he)).symm
   have hxC : x ∈ C := mem_centralizer_iff.mpr fun s hs => (H.x_comm_Zs hs).symm
   have hCW : C ≤ normalizer (W : Set G) := AS76b.le_normalizer_oddCoreIn C
   have hWX := H.le_zpowers_sup_of_odd h17 (AS76b.odd_card_oddCoreIn C) (hEC.trans hCW)
@@ -130,7 +133,7 @@ theorem oddCoreIn_centralizer_le_normalizer
   have hxZ : x ∈ centerIn A₁ := by rw [hS.center_A₁]; exact mem_zpowers x
   have hxA : x ∈ A := hS.le hxZ.1
   have hOK : AS76b.oddCoreIn (centralizer (A : Set G)) ≤ centralizer (A : Set G) :=
-    AS76b.oddCoreIn_le _
+    Asc76X.oddCoreIn_le _
   have hWQ₀ : W ≤ normalizer (Q₀ : Set G) := hWX.trans (sup_le (zpowers_le.mpr hQ.x_Q₀)
     (hOK.trans ((centralizer_le (SetLike.coe_subset_coe.mpr (hQ₀D.trans hDA))).trans
       (centralizer_le_normalizer _))))
@@ -141,7 +144,7 @@ theorem oddCoreIn_centralizer_le_normalizer
   have hWQ : W ≤ normalizer (Q : Set G) := by
     intro w hw
     obtain ⟨b, hbB, hbc⟩ := hinner w (mem_centralizer_singleton_iff.mp (hWx hw))
-    have hwz : w * z = z * w := (mem_centralizer_iff.mp (AS76b.oddCoreIn_le C hw) z hzC).symm
+    have hwz : w * z = z * w := (mem_centralizer_iff.mp (Asc76X.oddCoreIn_le C hw) z hzC).symm
     have hcz : (b⁻¹ * w) * z = z * (b⁻¹ * w) :=
       (mem_centralizer_iff.mp hbc z (hSz.T_le (hSz.Q_le H.z_mem_Q))).symm
     have hbz : b ∈ centralizer ({z} : Set G) := by

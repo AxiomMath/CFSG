@@ -33,3 +33,27 @@ theorem card_of_reeTitsModel_twistedG2 {G : Type} [Group G] {p f : ℕ}
   exact mul_right_comm _ _ _
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.P211X
+
+public theorem not_sixteen_dvd_ordRee (k : ℕ) : ¬ 16 ∣ Open.ordRee (3 ^ (2 * k + 1)) := by
+  rw [← ZMod.natCast_eq_zero_iff]
+  have h9 : (9 : ZMod 16) ^ k = 1 ∨ (9 : ZMod 16) ^ k = 9 := by
+    induction k with
+    | zero => exact Or.inl (pow_zero _)
+    | succ k ih =>
+      rcases ih with h | h
+      · exact Or.inr (by rw [pow_succ, h, one_mul])
+      · exact Or.inl (by rw [pow_succ, h]; decide)
+  have hq1 : 1 ≤ 3 ^ (2 * k + 1) := Nat.one_le_pow _ _ (by norm_num)
+  have hq : ((3 : ℕ) : ZMod 16) ^ (2 * k + 1) = 3 * 9 ^ k := by
+    rw [pow_succ, pow_mul]
+    norm_num
+    ring
+  rw [Open.ordRee, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hq1, Nat.cast_add, Nat.cast_pow,
+    Nat.cast_pow, Nat.cast_one, hq]
+  rcases h9 with h | h <;> rw [h] <;> decide
+
+end CFSG.ComponentClassification.GSThmB.P211X

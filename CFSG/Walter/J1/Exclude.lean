@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.J1.Nu
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -156,10 +160,10 @@ theorem card_oddPart_ne_125 {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : I
       rw [e2] at e1
       calc y * y = (y₁ * y₂)⁻¹ * (y₁ * y₂) := by rw [← hwy, ← e1]
         _ = 1 := inv_mul_cancel _
-    exact hy1 (eq_one_of_mul_self_of_odd (odd_orderOf_of_mem (by rw [ha]; decide) hy) hy2)
+    exact hy1 (eq_one_of_odd_of_mul_self (ABGTheoremB.odd_orderOf_of_mem (by rw [ha]; decide) hy) hy2)
   have hνT : ν ∈ Subgroup.normalizer ((GorensteinWalter.kleinFourOfCommutingInvolutions a b'
       hT'.mul_self_a hT'.mul_self_b hT'.2.2.2 : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     have hab3 : ν * (a * b') * ν⁻¹ = a := by
       rw [show ν * (a * b') * ν⁻¹ = (ν * a * ν⁻¹) * (ν * b' * ν⁻¹) by group, h1, h2,
         hT'.b_mul_mul]
@@ -179,7 +183,7 @@ theorem card_oddPart_ne_125 {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : I
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨k, rfl⟩
     exact (Commute.zpow_left (hwν.symm) k).eq
-  have hwodd : Odd (orderOf w) := odd_orderOf_of_mem (by rw [hA]; decide) hwA
+  have hwodd : Odd (orderOf w) := ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hwA
   have hwB : w ∈ B := hBodd w hwC hwodd
   have hνB : ν ∈ B := hXB (Subgroup.mem_zpowers ν)
   have hw5 : orderOf w = 5 := by
@@ -213,7 +217,7 @@ theorem card_oddPart_ne_125 {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : I
       set Bx := B ⊓ Subgroup.centralizer ({x} : Set G)
       have hWN : W ≤ Subgroup.normalizer (Bx : Set G) := by
         rw [Subgroup.zpowers_le]
-        refine mem_normalizer_of_conj_mem fun z hz => ?_
+        refine mem_normalizer_of_forall fun z hz => ?_
         rw [hBab w hwB z hz.1, mul_inv_cancel_right]
         exact hz
       have hWB : W ⊔ Bx ≤ B := sup_le ((Subgroup.zpowers_le).mpr hwB) inf_le_left
@@ -241,7 +245,7 @@ theorem card_oddPart_ne_125 {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : I
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨k, rfl⟩
     exact (Commute.zpow_left (habel w hwA z hz) k).eq
-  have hAAW : A ≤ AW := fun z hz => hAWodd z (hAC hz) (odd_orderOf_of_mem (by rw [hA]; decide) hz)
+  have hAAW : A ≤ AW := fun z hz => hAWodd z (hAC hz) (ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hz)
   have hAWeq : AW = A := by
     refine (Subgroup.eq_of_le_of_card_ge hAAW ?_).symm
     have := Subgroup.card_dvd_of_le hAAW

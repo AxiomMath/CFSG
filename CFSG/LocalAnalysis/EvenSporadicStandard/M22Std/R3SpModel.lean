@@ -23,7 +23,7 @@ theorem exists_outerWr1 {X : Type} [Group X] [Finite X] {z : X} (hz2 : z * z = 1
   have hn : ∀ e ∈ egaLayer X, z * e * z⁻¹ ∈ egaLayer X := fun e he => hEn.conj_mem e he z
   have hzE' : z ∉ egaLayer X := fun h => hzE (Subgroup.mem_sup_left h)
   have hc : StatedClassicalModel (egaLayer X) .PSp 2 2 2 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
   have hK2 : Nat.card K = 2 ^ 2 := by simpa using hK
   have hK4 : Nat.card K = 4 := by rw [hK2]; norm_num

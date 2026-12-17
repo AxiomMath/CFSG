@@ -323,7 +323,7 @@ theorem eq_one_of_map_eq_mul_scalar [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n
   set D := A * M * A⁻¹ with hD
   have hσD : GeneralLinearGroup.map (σ : F →+* F) D = D := by
     ext i j
-    rw [Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom, hd]
+    rw [Matrix.GeneralLinearGroup.map_apply, RingHom.coe_coe, hd]
     by_cases hij : i = j
     · subst hij
       rw [diagonal_apply_eq]

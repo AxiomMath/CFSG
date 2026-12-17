@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscE187Delta
 public import CFSG.ClassicalInvolution.Asc77.AscE187EndA
 public import CFSG.ClassicalInvolution.Asc77.AscE187P1
 public import CFSG.ClassicalInvolution.Asc77.Lemma310
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -102,22 +104,22 @@ theorem E187C.part1_core_of {g : G} (hc : ConjInvariant Ω) (hSH : (S : Subgroup
     intro w hw hw1
     have hw2 : w * w = 1 := hEsq w hw
     have hA2 : IsPGroup 2 (Subgroup.zpowers w) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_sq hw1 hw2]; norm_num)
+      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_involution hw1 hw2]; norm_num)
     have hc1 : conjSub g R ≤ Subgroup.centralizer ((Subgroup.zpowers w : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       intro y hy
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hEcent _ hR₁ hR₁S w hw y hy
     have hc2 : conjSub g R' ≤ Subgroup.centralizer ((Subgroup.zpowers w : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       intro y hy
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hEcent _ hR₁' hR₁'S w hw y hy
     have hXne : Subgroup.centralizer ((Subgroup.zpowers w : Subgroup G) : Set G) ≠ ⊤ := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       exact hnt hw1
     have := hcl hK₁tw hne₁ hR₁' hR₁'K hR₁'S w hw1 hw2 hA2 (sup_le hc1 hc2) hXne
-    rwa [centralizer_zpowers_eq_singleton] at this
+    rwa [centralizer_zpowers'] at this
   have hW₁ab : ∀ x ∈ conjSub g W, ∀ y ∈ conjSub g W, x * y = y * x := habel
   have huv' : u * v = v * u := hW₁ab u (hEW huE) v (hEW hvE)
   set U : Subgroup G := Subgroup.closure ({u, v} : Set G) with hU

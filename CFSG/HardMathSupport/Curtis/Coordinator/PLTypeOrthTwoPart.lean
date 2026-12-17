@@ -93,7 +93,7 @@ theorem orthTwoPart_holds : OrthTwoPart := by
       exact hodd' (dvd_zero 2)
     generalize (((2 : ℤ) ^ (m + 1) - ε) *
         ∏ i ∈ Finset.Icc 1 m, (((2 : ℤ) ^ 2) ^ i - 1)).natAbs = N at hN hne hodd'
-    rw [hN, Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+    rw [hN, Nat.factorization_mul (by positivity) hne, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hodd']
     simp
     ring

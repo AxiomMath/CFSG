@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarAutL2
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarGroups
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 theorem nonempty_mulEquiv_psl2Model_of_lieModel {X : Type} [Group X] {f : ℕ}
     (h : LieModel X .PSL 2 2 f) : Nonempty (X ≃* CFSG.Theory.Comparator.PSL2Model f) := by
-  have hadm := F4Pilot.statedLieAdmissible_of_lieModel h
+  have hadm := LieModel.admissible h
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm h
   have : Fintype K := Fintype.ofFinite K
   have : Fintype (GaloisField 2 f) := Fintype.ofFinite _
@@ -57,30 +58,6 @@ theorem card_le_of_isPGroup_of_card_dvd {G : Type*} [Group G] [Finite G] {P : Su
   rw [hk]
   exact Nat.le_of_dvd hN (hcop.dvd_of_dvd_mul_right h1)
 
-theorem eq_one_of_forall_inv_mul_mem_center {D : Type*} [Group D] [Group.IsPerfect D]
-    {α : MulAut D} (hα : ∀ d : D, d⁻¹ * α d ∈ center D) : α = 1 := by
-  let φ : D →* center D :=
-    { toFun := fun d => ⟨d⁻¹ * α d, hα d⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        change (a * b)⁻¹ * α (a * b) = (a⁻¹ * α a) * (b⁻¹ * α b)
-        have ha : ∀ g : D, g * (a⁻¹ * α a) = (a⁻¹ * α a) * g := fun g =>
-          mem_center_iff.mp (hα a) g
-        rw [map_mul, mul_inv_rev]
-        calc b⁻¹ * a⁻¹ * (α a * α b) = b⁻¹ * (a⁻¹ * α a) * α b := by group
-          _ = (a⁻¹ * α a) * b⁻¹ * α b := by rw [ha b⁻¹]
-          _ = (a⁻¹ * α a) * (b⁻¹ * α b) := by group) }
-  have hker : φ.ker = ⊤ := by
-    rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := D)]
-    exact Group.Abelianization.commutator_le_ker φ
-  ext d
-  have hd : d ∈ φ.ker := hker ▸ mem_top d
-  rw [MonoidHom.mem_ker] at hd
-  have hd' : d⁻¹ * α d = 1 := congrArg Subtype.val hd
-  rw [MulAut.one_apply]
-  calc α d = d * (d⁻¹ * α d) := by group
-    _ = d := by rw [hd', mul_one]
-
 @[expose] noncomputable def quotientCenterAutHom (D : Type*) [Group D] :
     MulAut D →* MulAut (D ⧸ center D) where
   toFun α := QuotientGroup.congr (center D) (center D) α
@@ -102,7 +79,7 @@ theorem quotientCenterAutHom_injective {D : Type*} [Group D] [Group.IsPerfect D]
     Function.Injective (quotientCenterAutHom D) := by
   rw [injective_iff_map_eq_one]
   intro α hα
-  refine eq_one_of_forall_inv_mul_mem_center fun d => ?_
+  refine mulAut_eq_one_of_inv_mul_mem_center fun d => ?_
   have h := congrArg (fun β : MulAut (D ⧸ center D) => β (QuotientGroup.mk d)) hα
   simp only [quotientCenterAutHom_mk, MulAut.one_apply] at h
   have h1 : (α d)⁻¹ * d ∈ center D := QuotientGroup.eq.mp h
@@ -147,7 +124,7 @@ theorem card_le_of_isPGroup_fixedSubgroup {J : Type} [Group J] [Finite J] {τ : 
     (hDm : LieModel (D ⧸ center D) .PSL 2 2 n) (h2 : FixedCentralizerTwoSmall τ D)
     {Q : Subgroup (fixedSubgroup τ)} (hQ : IsPGroup 2 Q) :
     Nat.card Q ≤ 2 * (2 ^ n * 2 ^ padicValNat 2 n) := by
-  have hn : 2 ≤ n := two_le_of_lieModel_PSL_two_two hDm
+  have hn : 2 ≤ n := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   have hN : D.Normal := normal_of_isComponent_of_twoSmall hD h2
   have hQN : Q ≤ normalizer (D : Set (fixedSubgroup τ)) := by
     rw [normalizer_eq_top_iff.mpr hN]

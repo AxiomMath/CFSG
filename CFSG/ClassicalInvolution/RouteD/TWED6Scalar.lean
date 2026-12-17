@@ -383,16 +383,16 @@ theorem scalar_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup G} {t
   have hKJ : ∀ a (h : a < 6), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by d6_idx)) (by d6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hmemz : ∀ a (h : a < 6), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hn45 : Commutes (nd.J ⟨4, by omega⟩) (nd.J ⟨5, by omega⟩) :=
-    nd.commutes_of_not_adj (fin_ne_of_val_ne (by d6_idx)) (by d6_idx)
+    nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hN4ne : N ≠ nd.J ⟨4, by omega⟩ := fun h => hN5 (h ▸ hn45)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hcentM : M ≤ Subgroup.centralizer ({t} : Set G) := fun n hn =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hMβ t ht.mem n hn).symm
   have hcentN : N ≤ Subgroup.centralizer ({t} : Set G) := fun n hn => by

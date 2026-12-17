@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C124AsmOrder
 public import CFSG.Quasithin.Background.C124AsmQuot
 public import CFSG.Quasithin.Background.C124Perf
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Open.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -20,26 +23,16 @@ theorem alt_noncomm {m : ℕ} (hm : m = 5 ∨ m = 6 ∨ m = 7) :
     ∃ a b : ↥(alternatingGroup (Fin m)), a * b ≠ b * a := by
   by_contra h
   push Not at h
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin m)) := isSimpleGroup_alt (by omega)
+  have hs : IsSimpleGroup ↥(alternatingGroup (Fin m)) := Bridge.alt_isSimple (by omega)
   have : IsMulCommutative ↥(alternatingGroup (Fin m)) := ⟨⟨fun a b => h a b⟩⟩
   have hp := hs.prime_card
   rcases card_alt_cases hm with ⟨-, h5⟩ | ⟨-, h5⟩ | ⟨-, h5⟩ <;> rw [h5] at hp <;> norm_num at hp
-
-omit [Finite G] in
-theorem pCore_le_subgroupOf_oTwoZIn' (L : Subgroup G) :
-    CFSG.pCore 2 ↥L ≤ (oTwoZIn L).subgroupOf L := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf]
-  refine ⟨x, ?_, rfl⟩
-  show QuotientGroup.mk' (CFSG.pCore 2 ↥L) x ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)
-  rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
-  exact Subgroup.one_mem _
 
 theorem isQuasisimple_of_altQuotient {X L : Subgroup G} {m : ℕ} (hL : L ∈ cComp X)
     (halt : IsAltQuotient L (oTwoZIn L) m) (hm : m = 5 ∨ m = 6 ∨ m = 7) :
     CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨φ, hφs, hφk⟩ := halt
-  have hle : CFSG.pCore 2 ↥L ≤ φ.ker := hφk ▸ pCore_le_subgroupOf_oTwoZIn' L
+  have hle : CFSG.pCore 2 ↥L ≤ φ.ker := hφk ▸ Vol2.Ch10.SecC.C10KH.pCore_le_subgroupOf_oTwoZIn L
   let φ' : (↥L ⧸ CFSG.pCore 2 ↥L) →* ↥(alternatingGroup (Fin m)) := QuotientGroup.lift _ φ hle
   have hφ's : Function.Surjective φ' := fun a => by
     obtain ⟨x, rfl⟩ := hφs a
@@ -58,7 +51,7 @@ theorem isQuasisimple_of_altQuotient {X L : Subgroup G} {m : ℕ} (hL : L ∈ cC
       exact hy
     · intro hx
       exact ⟨x, hx, rfl⟩
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin m)) := isSimpleGroup_alt (by omega)
+  have hs : IsSimpleGroup ↥(alternatingGroup (Fin m)) := Bridge.alt_isSimple (by omega)
   let e : ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) ≃*
       ↥(alternatingGroup (Fin m)) :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
@@ -79,14 +72,14 @@ theorem exists_surj_alt_aux {X V L : Subgroup G} {m : ℕ} {hV : IsElemAbelian 2
   have hLC : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
     (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-      (pCoreOf_le_centralizer hred)
+      (H13.U3.pCoreOf_le_centralizer_of_reduced hred)
   obtain ⟨φ, hφs, hφk⟩ := halt
   set σ := starHom hV L hLN with hσ
   have hσs : Function.Surjective σ := starHom_surjective hV hLN
   have hσk : ∀ x : ↥L, x ∈ σ.ker ↔ (x : G) ∈ L ⊓ Subgroup.centralizer (V : Set G) := by
     intro x
     rw [ker_starHom hV hLN, Subgroup.mem_subgroupOf]
-  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin m)) := isSimpleGroup_alt hm
+  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin m)) := Bridge.alt_isSimple hm
   have hK : σ.ker ≤ φ.ker := by
     have hnorm : (σ.ker.map φ).Normal := Subgroup.Normal.map inferInstance φ hφs
     rcases hsimple.eq_bot_or_eq_top_of_normal (σ.ker.map φ) with h | h
@@ -95,7 +88,7 @@ theorem exists_surj_alt_aux {X V L : Subgroup G} {m : ℕ} {hV : IsElemAbelian 2
       rw [h] at this
       exact this
     · exfalso
-      refine not_commute_of_isQuasisimple hq ?_
+      refine Insp9.qs_not_commutative hq ?_
       have hrep : ∀ a : ↥(autI hV L), ∃ n : ↥L, (n : G) ∈ oTwoZIn L ∧ σ n = a := by
         intro a
         obtain ⟨l, rfl⟩ := hσs a
@@ -132,7 +125,7 @@ theorem card_of_surj_alt {W : Type} [CommGroup W] [Finite W] {H : Subgroup (MulA
     (hψ : ∃ ψ : ↥H →* ↥(alternatingGroup (Fin m)), Function.Surjective ψ) :
     ∃ z : ℕ, Odd z ∧ Nat.card ↥H = Nat.card ↥(alternatingGroup (Fin m)) * z := by
   obtain ⟨ψ, hψs⟩ := hψ
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin m)) := isSimpleGroup_alt hm
+  have hs : IsSimpleGroup ↥(alternatingGroup (Fin m)) := Bridge.alt_isSimple hm
   have hKne : ψ.ker ≠ ⊤ := by
     intro h
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥(alternatingGroup (Fin m)))
@@ -140,7 +133,7 @@ theorem card_of_surj_alt {W : Type} [CommGroup W] [Finite W] {H : Subgroup (MulA
     exact hx (MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top g))
   have hKc : ψ.ker ≤ Subgroup.center ↥H :=
     CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top
-      (B1Red.isQuasisimple_to_open hq) ψ.ker hKne
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) ψ.ker hKne
   refine ⟨Nat.card ψ.ker, ?_, ?_⟩
   · by_contra hodd
     have h2 : 2 ∣ Nat.card ψ.ker := even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hodd)

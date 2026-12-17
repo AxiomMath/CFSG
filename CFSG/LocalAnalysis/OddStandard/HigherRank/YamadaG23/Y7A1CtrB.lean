@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Q8b
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6SGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,15 +13,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {A V P3 D : Subgroup G} {a₁ b₁ a₂ b₂ z : G}
 
-private lemma sq_eq_one_of_mem_zpowers {z g : G} (hz2 : z ^ 2 = 1)
-    (hg : g ∈ Subgroup.zpowers z) : g ^ 2 = 1 :=
-  orderOf_dvd_iff_pow_eq_one.mp
-    ((orderOf_dvd_of_mem_zpowers hg).trans (orderOf_dvd_iff_pow_eq_one.mpr hz2))
-
 private lemma notMem_zpowers_of_sq {z g : G} (hz : z ≠ 1) (hz2 : z ^ 2 = 1)
     (hg2 : g ^ 2 = z) : g ∉ Subgroup.zpowers z := by
   intro hg
-  have h1 : g ^ 2 = 1 := sq_eq_one_of_mem_zpowers hz2 hg
+  have h1 : g ^ 2 = 1 := conclC_sq_one hz2 hg
   rw [hg2] at h1
   exact hz h1
 
@@ -53,11 +49,6 @@ private lemma le_supComm (H K : Subgroup G)
     exact ⟨h, hh, 1, K.one_mem, by simp⟩
   · intro k hk
     exact ⟨1, H.one_mem, k, hk, by simp⟩
-
-private lemma mem_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k :=
-  le_supComm H K hcomm hx
 
 private lemma mul_notMem_left {U W Z : Subgroup G} (hUW : U ⊓ W = Z) {u w : G}
     (hu : u ∈ U) (hw : w ∈ W) (hwZ : w ∉ Z) : u * w ∉ U := by
@@ -104,7 +95,7 @@ theorem y7a_inv_W (_hrel : Y6ARel a₁ b₁ a₂ b₂ z) (_hz : z ≠ 1) (hP3z :
     (hne : ∃ x ∈ D, x ∈ (closure {a₂, b₂} : Subgroup G) ⊔ V ∧ x ∉ V) :
     (closure {a₂, b₂} : Subgroup G) ≤ D := by
   obtain ⟨x, hxD, hxWV, hxV⟩ := hne
-  obtain ⟨w, hwW, v, hvV, hxwv⟩ := mem_sup_of_comm hVc hxWV
+  obtain ⟨w, hwW, v, hvV, hxwv⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hVc hxWV
   have hwD : w ∈ D := by
     have h : x * v⁻¹ ∈ D := D.mul_mem hxD (D.inv_mem (hVD hvV))
     rw [hxwv] at h
@@ -132,7 +123,7 @@ theorem y7a_inv_U (_hrel : Y6ARel a₁ b₁ a₂ b₂ z) (_hz : z ≠ 1) (hP3z :
     (hne : ∃ x ∈ D, x ∈ (closure {a₁, b₁} : Subgroup G) ⊔ V ∧ x ∉ V) :
     (closure {a₁, b₁} : Subgroup G) ≤ D := by
   obtain ⟨x, hxD, hxUV, hxV⟩ := hne
-  obtain ⟨w, hwW, v, hvV, hxwv⟩ := mem_sup_of_comm hVc hxUV
+  obtain ⟨w, hwW, v, hvV, hxwv⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hVc hxUV
   have hwD : w ∈ D := by
     have h : x * v⁻¹ ∈ D := D.mul_mem hxD (D.inv_mem (hVD hvV))
     rw [hxwv] at h
@@ -163,7 +154,7 @@ theorem y7a_inv_UW (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARel a�
     (hne : ∃ x ∈ D, x ∉ V) :
     (closure {a₁, b₁} : Subgroup G) ≤ D ∨ (closure {a₂, b₂} : Subgroup G) ≤ D := by
   obtain ⟨x, hxD, hxV⟩ := hne
-  obtain ⟨a, haA, v, hvV, hxav⟩ := mem_sup_of_comm hVc (hDA hxD)
+  obtain ⟨a, haA, v, hvV, hxav⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hVc (hDA hxD)
   have hzV : z ∈ V := by
     have h : z ∈ A ⊓ V := by rw [hVA]; exact Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩
     exact h.2

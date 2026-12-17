@@ -14,7 +14,7 @@ namespace CFSG.KC.F4Gamma
 
 open CFSG.LieType.Simplicity.TitsBits CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Ree CFSG.KC.F4Salt CFSG.KC.F4Rank CFSG.KC.F4Syl3 CFSG.KD.F4Gamma
-open CFSG.RankThree.PartTwo.Sec21.FF81.F4 (invClosure finite_adj wordOfCodes_flip flipCode)
+open CFSG.RankThree.PartTwo.Sec21.FF81.F4 (invClosure wordOfCodes_flip flipCode)
 open CFSG.RankThree.PartOne.SEITZX (wordOfCodes)
 
 section Gens
@@ -102,12 +102,6 @@ theorem stabElt_spec {j : ℕ} (hj : j < 3) : (stabElt K j ∈ Subgroup.closure 
 
 end Gens2
 
-theorem factorization_two_card_Gamma' : (35942400 : ℕ).factorization 2 = 12 := by
-  have h : (35942400 : ℕ) = 2 ^ 12 * 8775 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem gamma_sylow2_kc (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prime]
     (hK : Nat.card K = 2) :
     ∃ V₀ : Subgroup (adjointGroup ReeTag.F4.tag K),
@@ -115,7 +109,7 @@ theorem gamma_sylow2_kc (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prime
         invClosure V₀ ≠ V₀ := by
   have : CharP K 2 := ‹CharP K ReeTag.F4.prime›
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (adjointGroup ReeTag.F4.tag K) := finite_adj
+  have : Finite (adjointGroup ReeTag.F4.tag K) := RankThree.PartTwo.Sec21.FF81.F4.finite_adjF
   have hVΓ : Subgroup.closure (gSet K) ≤ reeFixed ReeTag.F4 K 0 := by
     rw [Subgroup.closure_le]
     rintro _ ⟨k, hk, rfl⟩
@@ -140,7 +134,7 @@ theorem gamma_sylow2_kc (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prime
     CFSG.RankThree.PartTwo.Sec21.FF79.L41.isSylowOf_of_card_p hVΓ ?_,
     invClosure_ne_of_flag basis_ok lam_ok mu_ok gSet_spec ⟨0, by norm_num, rfl⟩ chi_gK_zero⟩
   rw [hcard, CFSG.RankThree.PartTwo.Census.Carrier.Tits.card_reeFixed hK,
-    factorization_two_card_Gamma']
+    CFSG.RankThree.PartTwo.Sec21.FF81.F4.factorization_two_card_Gamma]
   norm_num
 
 end CFSG.KC.F4Gamma

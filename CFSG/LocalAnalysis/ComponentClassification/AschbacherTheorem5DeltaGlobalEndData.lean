@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalTAbelian
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalAbelian
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,11 +46,6 @@ theorem isElemAbelian_omegaOne {P : Subgroup G} (hP : IsMulCommutative P) :
     have hyz : y * z = z * y := congrArg Subtype.val (hP.is_comm.comm ⟨y, hyP⟩ ⟨z, hzP⟩)
     rw [(Commute.mul_pow hyz 2), ihy, ihz, one_mul]
   | inv y hy ihy => rw [inv_pow, ihy, inv_one]
-
-omit [Finite G] in
-theorem mem_omegaOne {P : Subgroup G} {x : G} (hx : x ∈ P) (hx2 : x ^ 2 = 1) :
-    x ∈ AschbacherTheorem3.omegaOne P :=
-  Subgroup.subset_closure ⟨hx, hx2⟩
 
 namespace EndHyp
 
@@ -189,7 +185,7 @@ theorem le_rightConjugate_of_le_sup {M N R : Subgroup G} (hM2 : IsPGroup 2 M)
     have h1 := Subgroup.relIndex_mul_card M (M ⊔ N)
     rw [inf_eq_left.mpr le_sup_left] at h1
     have h2 := Subgroup.relIndex_mul_card N (N ⊔ M)
-    rw [inf_eq_left.mpr le_sup_left, AschbacherTheorem3.relIndex_sup_of_le_normalizer hMN] at h2
+    rw [inf_eq_left.mpr le_sup_left, zb_relIndex_sup hMN] at h2
     have h3 := Subgroup.relIndex_mul_card N M
     rw [sup_comm] at h2
     rw [← h2, ← h3, mul_comm (N.relIndex M)] at h1

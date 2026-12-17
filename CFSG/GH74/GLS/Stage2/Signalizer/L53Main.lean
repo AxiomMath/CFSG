@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Trans
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Glauberman
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -62,7 +63,7 @@ theorem lemma5_3_core {G : Type} [Group G] [Finite G] {k : Kind} {S T Tstar : Su
       rw [← hkey]; exact kInfty_map' H.subtype hι SH
     have hH : H ≤ normalizer (((kInfty SH).map H.subtype : Subgroup G) : Set G) := by
       have := (map_mem_normalizer_iff H.subtype hι (Q := ⊤) (B := kInfty SH)).mpr
-        (normalizer_top_of_normal hn1)
+        (gmi_top_le_normalizer hn1)
       rwa [Subgroup.map_top, Subgroup.range_subtype] at this
     rw [hkinf]
     exact hH
@@ -76,7 +77,7 @@ theorem lemma5_3_core {G : Type} [Group G] [Finite G] {k : Kind} {S T Tstar : Su
       intro hgT
       apply hn
       refine (Subgroup.commutator_mono_right ((Subgroup.zpowers_le).mpr hgT)).trans ?_
-      exact comm_le_of_chief_nilp hTnil hTn hXT hc
+      exact LocalAnalysis.GLTheoremB.MovingAround.GlaubermanB.comm_le_of_chief hTnil hTn hXT hc
     have hgp : IsPGroup p ↥(zpowers g) := hSHp.to_le ((Subgroup.zpowers_le).mpr hgS)
     have hq' : ∀ x ∈ X, ⁅⁅x, g⁆, g⁆ ∈ Y := fun x hx =>
       hq (Subgroup.commutator_mem_commutator

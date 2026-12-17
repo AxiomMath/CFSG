@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.DualPieceScalar
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.FixedSpaceDim
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.SemilinearPm
 public import Mathlib.Tactic.Basify
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -136,7 +140,7 @@ theorem finrank_ker_chain_eq_range (hσ : Function.Surjective σ) (hB : B.Separa
       ((lam⁻¹ : Kˣ) : K) • (e : Module.End K V) := coe_sclGL _ _
   have hxapp : ∀ v, ((x : LinearMap.GeneralLinearGroup K V) : Module.End K V) v =
       ((lam⁻¹ : Kˣ) : K) • (e : Module.End K V) v := fun v => by rw [hxc]; rfl
-  have hx3 : x ^ 3 = 1 := sclGL_pow_three (units_pow_three_eq_one_of_card_four hK lam⁻¹) he3
+  have hx3 : x ^ 3 = 1 := sclGL_pow_three (units_pow_three_of_card_four hK lam⁻¹) he3
   have hker : LinearMap.ker ((e : Module.End K V) - (lam : K) • 1) =
       LinearMap.ker (((x : LinearMap.GeneralLinearGroup K V) : Module.End K V) - 1) := by
     rw [hxc, ker_inv_smul_sub_one]

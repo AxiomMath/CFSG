@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 public import CFSG.Assembly.InCatalogConverse
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -16,7 +17,7 @@ theorem sporadic_isSimple_of_ne_M
     (s : TauCeti.SporadicName) (hs : s ≠ .M) : IsSimpleGroup s.Group :=
   by
   obtain ⟨-, hsimp⟩ := CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M s hs
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨e⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   exact (MulEquiv.isSimpleGroup_congr e).1 hsimp
 
 theorem lie_isSimple_of_index

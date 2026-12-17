@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sg
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sf
 public import CFSG.Milestones.ASVolI.B6
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -26,7 +28,7 @@ theorem isNaturalL2Prime_of_natSL2 {G : Type} [Group G] {L V : Subgroup G} {e : 
     (hLN : L ≤ normalizer (V : Set G)) (h : NatSL2 L V e) : CFSG.Quasithin.IsNaturalL2Prime e L V := by
   obtain ⟨F, _, _, hF, α, hα, hαk, β, hβ, hβk, hβα⟩ := h
   exact Or.inl ⟨he, F, inferInstance, inferInstance, hF,
-    ⟨fun l hl => CFSG.Quasithin.A4.mem_normalizer_commutator (hLN hl) (Subgroup.le_normalizer hl),
+    ⟨fun l hl => mem_normalizer_commutator' (hLN hl) (Subgroup.le_normalizer hl),
       α, hα, hαk, β, hβ, hβk, hβα⟩⟩
 
 namespace P22s
@@ -35,38 +37,11 @@ section FFJ
 
 variable {W : Type} [CommGroup W]
 
-theorem le_normalizer_ffJ (X : Subgroup (MulAut W)) : X ≤ normalizer (ffJ X : Set (MulAut W)) := by
-  refine le_normalizer_of_conj fun g hg j hj => ?_
-  have hle : (ffJ X).map (MulAut.conj g).toMonoidHom ≤ ffJ X := by
-    unfold CFSG.Quasithin.ffJ
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun A => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun hA => ?_
-    rintro _ ⟨y, hy, rfl⟩
-    have hmem : (MulAut.conj g).toMonoidHom y ∈ CFSG.Quasithin.B1.conjAut g A := by
-      rw [CFSG.Quasithin.B1.mem_conjAut]
-      simpa [MulAut.conj_apply, mul_assoc] using hy
-    exact CFSG.Quasithin.B19.le_ffJ (X := X) (CFSG.Quasithin.B1.isFFStarOffender_conjAut hA hg) hmem
-  have := hle ⟨j, hj, rfl⟩
-  simpa [MulAut.conj_apply] using this
-
 end FFJ
 
 section AutI
 
 variable {G : Type} [Group G] {V : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V)
-
-theorem autI_le_normalizer_autI {K A : Subgroup G} (hKA : K ≤ normalizer (A : Set G)) :
-    autI hV K ≤ normalizer (autI hV A : Set (MulAut (IntMod V hV))) := by
-  refine le_normalizer_of_conj fun x hx y hy => ?_
-  obtain ⟨g, hgK, rfl⟩ := (CFSG.Quasithin.mem_autI hV).1 hx
-  obtain ⟨a, haA, rfl⟩ := (CFSG.Quasithin.mem_autI hV).1 hy
-  refine (CFSG.Quasithin.mem_autI hV).2 ⟨g * a * g⁻¹, (mem_normalizer_iff.1 (hKA hgK) a).1 haA, ?_⟩
-  simp only [map_mul, map_inv]
-
-theorem isPGroup_autI {T : Subgroup G} (hT : IsPGroup 2 T) : IsPGroup 2 ↥(autI hV T) :=
-  hT.comap_subtype.map _
 
 theorem autI_le_normalizer_of_mod {K A : Subgroup G} (hAN : A ≤ normalizer (V : Set G))
     (h : ∀ g ∈ K, ∀ a ∈ A, ∃ a' ∈ A, g * a * g⁻¹ * a'⁻¹ ∈ centralizer (V : Set G)) :
@@ -198,12 +173,12 @@ theorem uc22p22sh_natural_of_binary {L : Subgroup G} (hLN : L ≤ normalizer (V 
       have h3 := congrArg (secEval (Multiplicative (Fin 2 → K))) h1
       rw [secEval_mk, secEval_mk] at h3
       exact (congrArg Multiplicative.toAdd h3).symm
-    have hlin : Matrix.toLin' ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-        Matrix.toLin' (1 : Matrix (Fin 2) (Fin 2) K) := by
+    have hlin : Matrix.mulVecLin ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
+        Matrix.mulVecLin (1 : Matrix (Fin 2) (Fin 2) K) := by
       refine LinearMap.ext fun x => ?_
-      rw [Matrix.toLin'_one, LinearMap.id_apply, Matrix.toLin'_apply]
+      rw [Matrix.mulVecLin_one, LinearMap.id_apply, Matrix.mulVecLin_apply]
       exact hfixm x
-    have hmat := Matrix.toLin'.injective hlin
+    have hmat := Matrix.mulVecLin_injective hlin
     rw [Subgroup.mem_bot]
     exact Subtype.ext (Units.ext hmat)
   set e₀ : ↥(StatedSL 2 K) ≃* ↥(autI hV L) :=
@@ -279,19 +254,6 @@ end Binary
 
 namespace P22s
 
-theorem pCoreOf_le_of_isSubnormal {G : Type} [Group G] [Finite G] {A B : Subgroup G}
-    (h : CFSG.Open.IsSubnormal A B) : pCoreOf 2 A ≤ pCoreOf 2 B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  induction h with
-  | refl A => exact le_rfl
-  | @step A M B hAM hn _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 A).trans hAM) ?_
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hn).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
-
 end P22s
 
 open P22s
@@ -322,13 +284,13 @@ theorem uc22p22sh_natural (h69 : CFSG.ASVolI.B_6_9) (hTC : CFSG.RankThree.PartOn
   have hLN : L ≤ normalizer (V₀ : Set G) := hLL0.trans hL0N
   have hL0H : H ≤ normalizer (c.L0 : Set G) := sup_le Subgroup.le_normalizer c.hL0.1.1
   have hO : pCoreOf 2 L ≤ centralizer (V₀ : Set G) := by
-    refine (pCoreOf_le_of_isSubnormal hLsub).trans fun x hx => ?_
+    refine (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hLsub).trans fun x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact (Subgroup.mem_centralizer_iff.1 ((uc22p22se_V0_facts c.toCtx21).1 hv).2 x hx).symm
   have hQH : autI hU c.L0 ≤ autI hU H := CFSG.Quasithin.autI_mono hU le_sup_left
   have hHQ : autI hU H ≤ normalizer (autI hU c.L0 : Set (MulAut (IntMod V₀ hU))) :=
-    autI_le_normalizer_autI hU hL0H
+    Quasithin.burnsideC121_p4_autI_le_normalizer hU hL0H
   have hQp : ⁅autI hU c.L0, autI hU c.L0⁆ = autI hU c.L0 := uc22p22sg_autI_perfect hU hL0N c.hL0.1.2.1
   have hQ : autI hU c.L0 ≠ ⊥ := by
     rw [Ne, CFSG.Quasithin.autI_eq_bot_iff hU hL0N]
@@ -336,8 +298,8 @@ theorem uc22p22sh_natural (h69 : CFSG.ASVolI.B_6_9) (hTC : CFSG.RankThree.PartOn
   have hfac : ∀ i, (∃ e : ℕ, 1 ≤ e ∧ Nonempty (↥(Hs i) ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 e))) ∨
       ∃ k : ℕ, Nonempty (↥(Hs i) ≃* Equiv.Perm (Fin (2 ^ k + 1))) := fun i =>
     (h5 i).imp (fun ⟨e, he, hψ, _, _⟩ => ⟨e, he, hψ⟩) (fun ⟨k, hψ, _, _⟩ => ⟨k, hψ⟩)
-  obtain ⟨hQJ, hQeq, hD⟩ := uc22p22sf_structure (le_normalizer_ffJ _) hprod
-    (isPGroup_autI hU D.sylowM.isPGroup) hdir htrans hfac hQH hHQ hQp hQ
+  obtain ⟨hQJ, hQeq, hD⟩ := uc22p22sf_structure (Quasithin.EmptyFaithfulMultiple.FFL.le_normalizer_ffJ _) hprod
+    (AGLEmbeddingD2.Tits.S3AmalgamBound.isPGroup_autI hU D.sylowM.isPGroup) hdir htrans hfac hQH hHQ hQp hQ
   have hLne : autI hU L ≠ ⊥ := by
     rw [Ne, CFSG.Quasithin.autI_eq_bot_iff hU hLN]
     exact hne

@@ -14,13 +14,6 @@ section Conj
 
 variable {W : Type} [CommGroup W]
 
-theorem congr_eq (m x : MulAut W) : MulAut.congr m x = m * x * m⁻¹ := by
-  ext v
-  rfl
-
-theorem mem_fixV_zpowers {x : MulAut W} {v : W} : v ∈ fixV (Subgroup.zpowers x) ↔ x v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem mQuot_map_congr (m : MulAut W) (A B : Subgroup (MulAut W)) :
     E3.mQuot (A.map (MulAut.congr m).toMonoidHom) (B.map (MulAut.congr m).toMonoidHom) =
       E3.mQuot A B := by

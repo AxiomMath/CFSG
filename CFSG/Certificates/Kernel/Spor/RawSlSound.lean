@@ -56,11 +56,6 @@ theorem allN_of_forall {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) 
       have hl' : l < 64 := hl
       rw [e6, Nat.add_eq]; rw [e64] at hq; omega)))]
 
-theorem bIf_of_true {c t e : Bool} (hc : c = true) (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    t = true := by
-  subst hc
-  exact h
-
 theorem levelK_of_sl {n w m nw pm idn kS root T R NS CH : Nat} {S SI TR TRI : Nat → Nat}
     (hh : lvHdK n w m nw idn TR kS root T R = true)
     (hs : ∀ s < NS, lvSlK n w m nw S SI TR TRI kS T R (s * CH) CH = true)
@@ -121,3 +116,13 @@ theorem levelK_of_sl {n w m nw pm idn kS root T R NS CH : Nat} {S SI TR TRI : Na
 end CFSG.KS.Raw
 
 end
+
+namespace CFSG.KS.Raw
+
+public theorem schP_sz {n w : Nat} (h : szOK n w = true) : n < 16777216 ∧ n + 1 < 2 ^ w := by
+  unfold szOK at h
+  obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
+  refine ⟨by simpa [Nat.blt_eq] using h1, ?_⟩
+  simpa [Nat.blt_eq, Nat.shiftLeft_eq] using h2
+
+end CFSG.KS.Raw

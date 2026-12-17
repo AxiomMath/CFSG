@@ -4,6 +4,8 @@ public import Certificates.Data.J4M2.QStruct
 public import Certificates.Kernel.J4Q.QT2AC
 public import Certificates.Kernel.J4Q.MaskU
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
 
 @[expose] public section
 
@@ -20,16 +22,6 @@ theorem getD_map_frTable (a : Array (Array V2)) (i : Nat) :
     (a.map frTable)[i]?.getD idT = frTable (a[i]?.getD (idRows ())) := by
   rw [Array.getElem?_map]
   cases a[i]? <;> rfl
-
-theorem get!_range_map {α : Type} [Inhabited α] (f : Nat → α) {m n : Nat} (hn : n < m) :
-    (((List.range m).map f).toArray)[n]! = f n := by
-  rw [getElem!_pos _ n (by simp [hn])]
-  simp
-
-theorem get!_map {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {n : Nat}
-    (hn : n < a.size) : (a.map f)[n]! = f a[n]! := by
-  rw [getElem!_pos _ n (by simpa using hn), getElem!_pos _ n hn]
-  simp
 
 theorem foldl_congr_mem {α β : Type} {f g : α → β → α} :
     ∀ (l : List β) (a : α), (∀ b ∈ l, ∀ x, f x b = g x b) → l.foldl f a = l.foldl g a
@@ -78,7 +70,7 @@ theorem uG5_chk : allR 11 (fun j =>
   quickRfl
 
 theorem gmats_get {n : Nat} (hn : n < 32) : gmats[n]! = CFSG.Quasithin.J4M2.wordT (genWord n) :=
-  get!_range_map (fun n => CFSG.Quasithin.J4M2.wordT (genWord n)) hn
+  CFSG.get!_range_map (fun n => CFSG.Quasithin.J4M2.wordT (genWord n)) hn
 
 theorem gmats_size : gmats.size = 32 := by simp [gmats]
 
@@ -103,7 +95,7 @@ theorem gm_enc {n : Nat} (hn : n < 32) : WfA gmats[n]! ∧ encR gmats[n]! = gmK 
     rfl
 
 theorem gtabs_get {n : Nat} (hn : n < 32) : gtabs[n]! = frTable gmats[n]! :=
-  get!_map frTable gmats (by rw [gmats_size]; exact hn)
+  CFSG.arr_map_get! frTable gmats (by rw [gmats_size]; exact hn)
 
 def uRowsT : Array (Array V2) := ((List.range 11).map fun j => CFSG.Quasithin.J4M2.wordT (uWord j)).toArray
 
@@ -119,7 +111,7 @@ theorem uRowsT_enc : ∀ j < Us.length,
   exact (Nat.eq_of_beq_eq_true (allR_spec uG5_chk j hj')).symm
 
 theorem uTabs_get {j : Nat} (hj : j < 11) : uTabs[j]! = frTable (CFSG.Quasithin.J4M2.wordT (uWord j)) :=
-  get!_range_map (fun j => frTable (CFSG.Quasithin.J4M2.wordT (uWord j))) hj
+  CFSG.get!_range_map (fun j => frTable (CFSG.Quasithin.J4M2.wordT (uWord j))) hj
 
 theorem etaM_eq (m : Nat) : etaM m = etaRows uRowsT 11 m := by
   unfold etaM etaRows
@@ -139,7 +131,7 @@ theorem zM_enc : WfA zM ∧ encR zM = ZM :=
 theorem zT_eq : zT = frTable zM := rfl
 
 theorem qM_get {k : Nat} (hk : k < 12) : qM[k]! = gmats[k]! :=
-  get!_range_map (fun k => gmats[k]!) hk
+  CFSG.get!_range_map (fun k => gmats[k]!) hk
 
 theorem qM_size : qM.size = 12 := by simp [qM]
 
@@ -150,13 +142,13 @@ theorem qM_enc {k : Nat} (hk : k < 12) : WfA qM[k]! ∧ encR qM[k]! = getN one Q
   exact h
 
 theorem qT_get {k : Nat} (hk : k < 12) : qT[k]! = frTable qM[k]! :=
-  get!_map frTable qM (by rw [qM_size]; exact hk)
+  CFSG.arr_map_get! frTable qM (by rw [qM_size]; exact hk)
 
 theorem qI_get {k : Nat} (hk : k < 12) : qI[k]! = invRows qM[k]! :=
-  get!_map invRows qM (by rw [qM_size]; exact hk)
+  CFSG.arr_map_get! invRows qM (by rw [qM_size]; exact hk)
 
 theorem qIT_get {k : Nat} (hk : k < 12) : qIT[k]! = frTable qI[k]! :=
-  get!_map frTable qI (by simp [qI, qM_size]; exact hk)
+  CFSG.arr_map_get! frTable qI (by simp [qI, qM_size]; exact hk)
 
 theorem qinv_chk : allR 12 (fun k => andB (canonJ pad (getN one QIs k))
     (Nat.beq (mulJ c rm (getN one QAs k) (getN one QIs k)) one)) = true := by
@@ -216,10 +208,10 @@ theorem oInv_enc {i : Nat} (hi : i < 5) :
   exact invRows_enc hK hg.1 h.1 (by rw [hg.2]; exact h.2)
 
 theorem oI_get {i : Nat} (hi : i < 5) : oI[i]! = invRows gmats[12 + i]! :=
-  get!_range_map (fun i => invRows gmats[12 + i]!) hi
+  CFSG.get!_range_map (fun i => invRows gmats[12 + i]!) hi
 
 theorem oIT_get {i : Nat} (hi : i < 5) : oIT[i]! = frTable oI[i]! :=
-  get!_map frTable oI (by simp [oI]; exact hi)
+  CFSG.arr_map_get! frTable oI (by simp [oI]; exact hi)
 
 noncomputable def cmK : Nat := mulJ c rm (mulJ c rm (mulJ c rm YA YB) (oiK 0)) (oiK 1)
 

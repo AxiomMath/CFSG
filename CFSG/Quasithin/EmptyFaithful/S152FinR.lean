@@ -42,7 +42,7 @@ theorem stageFinal152R : StageFinal152R := by
   have hFF : ¬ @IsFFModule (V154 T Mc M) (commGroupOfElemAbelian hV₂)
       (autOn (nOfR152 T Mc M) (V154 T Mc M)) := by
     rw [hFr]
-    exact not_isFFModule_of_lemma1518 hV₂ h1518
+    exact S151.not_isFFModule_of_lemma1518 hV₂ h1518
   refine final_core (Z := zSOf T Mc M B₀) hAm hFF hVQ hUab hsV hZV
     h26₃ h27 h28 (input152Kernel G T Mc M hs H hH hAm.sylow₂ hC hq)
     (fun E hEH hE => relIndex_pCoreOf_le_four hq hEH hE)

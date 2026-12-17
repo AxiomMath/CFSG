@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.E2.Cl2CaseDefs
 import CFSG.GH74.E2.Cl2E2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -14,32 +19,10 @@ section Aux
 
 variable {Q : Type*} [Group Q]
 
-private theorem cT_cube {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) : g (g (g x)) = x := by
-  have := congrArg (fun f : MulAut Q => f x) hg
-  simpa [pow_succ, MulAut.mul_apply] using this
-
-private theorem cT_eq_one_of_zpow_odd (hQ : IsPGroup 2 Q) {x : Q} {m : ℤ}
-    (hm : Odd m) (hx : x ^ m = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := hQ x
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : (orderOf x : ℤ) ∣ m := orderOf_dvd_iff_zpow_eq_one.2 hx
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  by_contra hne
-  have hj0 : j ≠ 0 := by
-    rintro rfl
-    exact hne (orderOf_eq_one_iff.1 (by rw [hj]; rfl))
-  have h3 : (2 : ℤ) ∣ m := by
-    refine dvd_trans ?_ h2
-    rw [hj]
-    rcases j with _ | j'
-    · exact absurd rfl hj0
-    · exact ⟨2 ^ j', by push_cast; ring⟩
-  exact (Int.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h3)
-
 private theorem cT_eq_one_of_eps (hQ : IsPGroup 2 Q) {g : MulAut Q} {u : Q} (hu : g u = u)
     (he : eps g u = 1) : u = 1 := by
   rw [eps, hu, hu] at he
-  refine cT_eq_one_of_zpow_odd hQ (m := 3) ⟨1, by norm_num⟩ ?_
+  refine cC_eq_one_of_zpow_odd hQ (m := 3) ⟨1, by norm_num⟩ ?_
   rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_three']
   exact he
 
@@ -47,7 +30,7 @@ private theorem cT_KL [Finite Q] (hQ : IsPGroup 2 Q) {g : MulAut Q} (hg : g ^ 3 
     {H : Subgroup Q} (hH : ∀ x ∈ H, g x ∈ H) {f : Q → Q}
     (hmul : ∀ x ∈ H, ∀ y ∈ H, f (x * y) = f x * f y) (h1 : ∀ x ∈ H, f (g x) = f x)
     (h2 : ∀ x ∈ H, g x = x → f x = 1) : ∀ x ∈ H, f x = 1 := by
-  have h3 : ∀ y, g (g (g y)) = y := cT_cube hg
+  have h3 : ∀ y, g (g (g y)) = y := cC_cube hg
   let ĝ : MulAut H :=
     { toFun := fun x => ⟨g x, hH x x.2⟩
       invFun := fun x => ⟨g (g x), hH _ (hH x x.2)⟩
@@ -80,32 +63,15 @@ section Bilin
 
 variable {Q : Type*} [Group Q] {a b : MulAut Q} {N : Subgroup Q}
 
-private theorem cT_mul_right {u k k' : Q} (h : ⁅u, k'⁆ ∈ center Q) :
-    ⁅u, k * k'⁆ = ⁅u, k⁆ * ⁅u, k'⁆ := by
-  have hc : k * ⁅u, k'⁆ = ⁅u, k'⁆ * k := Subgroup.mem_center_iff.1 h k
-  calc ⁅u, k * k'⁆ = ⁅u, k⁆ * (k * ⁅u, k'⁆ * k⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅u, k⁆ * ⁅u, k'⁆ := by rw [hc]; group
-
-private theorem cT_mul_left {u v k : Q} (h : ⁅v, k⁆ ∈ center Q) :
-    ⁅u * v, k⁆ = ⁅v, k⁆ * ⁅u, k⁆ := by
-  have hc : u * ⁅v, k⁆ = ⁅v, k⁆ * u := Subgroup.mem_center_iff.1 h u
-  calc ⁅u * v, k⁆ = (u * ⁅v, k⁆ * u⁻¹) * ⁅u, k⁆ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅v, k⁆ * ⁅u, k⁆ := by rw [hc]; group
-
 private theorem cT_mulz (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q)
     (z z' : Q) : ⁅u, z * z'⁆ = ⁅u, z⁆ * ⁅u, z'⁆ :=
-  cT_mul_right (h.N_central (h.comm_mem hQ hu z'))
+  commutatorElement_mul_right_of_mem_center (h.N_central (h.comm_mem hQ hu z'))
 
 private theorem cT_mulu (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {u u' : Q} (hu' : u' ∈ dsub Q)
     (z : Q) : ⁅u * u', z⁆ = ⁅u, z⁆ * ⁅u', z⁆ := by
   have hc : ⁅u', z⁆ ∈ center Q := h.N_central (h.comm_mem hQ hu' z)
-  rw [cT_mul_left hc]
+  rw [LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central hc]
   exact (Subgroup.mem_center_iff.1 hc ⁅u, z⁆).symm
-
-private theorem cT_abInv (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) : AbInv2 a b (dsub Q) :=
-  ⟨h.dsub_comm hQ, h.dsub_inva, h.dsub_invb⟩
 
 private theorem cT_ab (h : Cl3 Q a b N) (z : Q) : a (b z) = b (a z) := by
   have := congrArg (fun f : MulAut Q => f z) h.bpair.comm
@@ -244,7 +210,7 @@ private theorem cT_tp_core (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hA : AbInv2 a 
       a x ∈ wsub a b (dsub Q) hA w ∧ b x ∈ wsub a b (dsub Q) hA w := fun w {x} hx =>
     wsub_inv hQ h.bpair.a_cube h.bpair.b_cube h.bpair.comm hA w hx
   have hsurj : ∀ v ∈ wsub a b (dsub Q) hA .wp, ∃ w ∈ wsub a b (dsub Q) hA .wp, a w = v :=
-    fun v hv => ⟨a (a v), (hinv .wp (hinv .wp hv).1).1, cT_cube h.bpair.a_cube v⟩
+    fun v hv => ⟨a (a v), (hinv .wp (hinv .wp hv).1).1, cC_cube h.bpair.a_cube v⟩
   have hm' : ∀ z : Q, ∀ v ∈ wsub a b (dsub Q) hA .wm, ⁅v, z⁆ = 1 := fun z v hv => by
     rw [hm v hv, commutatorElement_one_left]
   refine cT_false hQ h fun u hu z hz => ?_
@@ -311,7 +277,7 @@ theorem Cl3.N_fixed_free (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {n : Q} (hn : n �
       rw [← h0] at hm
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hm
       exact ⟨by rw [map_zpow, h1], by rw [map_zpow, h2]⟩
-  have hA := cT_abInv hQ h
+  have hA := Enum.abInv hQ h
   refine cT_nff_core hQ h hA hNfix ?_ ?_
   · intro u hu
     obtain ⟨huD, hbu, he⟩ := (mem_wsub_wa hA).1 hu
@@ -327,7 +293,7 @@ theorem Cl3.N_fixed_free (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {n : Q} (hn : n �
 theorem Cl3.tensor_plus (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hP : NTypeP a b N) :
     ∃ u ∈ dsub Q, u ≠ 1 ∧ a (b u) = u ∧ eps a u = 1 := by
   by_contra hcon
-  have hA := cT_abInv hQ h
+  have hA := Enum.abInv hQ h
   refine cT_tp_core hQ h hA hP ?_ ?_ ?_
   · intro u hu
     obtain ⟨huD, hbu, he⟩ := (mem_wsub_wa hA).1 hu

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,10 +14,6 @@ theorem exists_mul_ne_mul_of_isQuasisimple {L : Type*} [Group L] (hL : Assembly.
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2
   simpa only [isMulCommutative_iff, not_forall] using
     Group.IsPerfect.not_isMulCommutative (L ⧸ Subgroup.center L)
-
-theorem inCatalog_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Assembly.InCatalog Y) : Assembly.InCatalog X :=
-  CFSG.Assembly.inCatalog_isoInvariant e h
 
 theorem quasisimple_quotient_inCatalog (G : Type) [Group G]
     (hK : Assembly.KProper Assembly.InCatalog G) (L : Subgroup G) (hLG : L < ⊤)
@@ -33,14 +31,6 @@ theorem quasisimple_quotient_inCatalog (G : Type) [Group G]
     ⟨e a, e b, ?_⟩)
   rwa [← map_mul, ← map_mul, ne_eq, e.injective.eq_iff]
 
-theorem center_eq_bot_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)).resolve_right
-    fun htop => ?_
-  obtain ⟨a, b, hab⟩ := hnonab
-  have ha : a ∈ Subgroup.center G := htop ▸ Subgroup.mem_top a
-  exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem standard_quotient_inCatalog (G : Type) [Group G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (hK : Assembly.KProper Assembly.InCatalog G)
     (L : Subgroup G) (hL : Assembly.ComponentType.IsStandardSubgroup L) :
@@ -48,7 +38,7 @@ theorem standard_quotient_inCatalog (G : Type) [Group G] [IsSimpleGroup G]
   have hLG : L < ⊤ := by
     refine lt_top_iff_ne_top.2 fun htop => ?_
     have heven : Even (Nat.card (Subgroup.centralizer (L : Set G))) := hL.2.1
-    rw [htop, Subgroup.coe_top, Subgroup.centralizer_univ, center_eq_bot_of_isSimpleGroup hnonab,
+    rw [htop, Subgroup.coe_top, Subgroup.centralizer_univ, GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab,
       Subgroup.card_bot] at heven
     exact Nat.not_even_one heven
   exact ⟨hLG, quasisimple_quotient_inCatalog G hK L hLG hL.1⟩

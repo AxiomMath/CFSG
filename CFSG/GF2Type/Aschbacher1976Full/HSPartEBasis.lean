@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSAutBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,11 +43,11 @@ theorem exists_basis (hz : orderOf z = 2) (hV : HSV z T V) :
   have hsq : ∀ {a : G}, a ∈ V → a * a = 1 := fun ha => hsAut_mul_self hV ha
   refine ⟨t₁, t₂, ht₁V, ht₂V, ht₁z, ?_, ?_⟩
   · intro hmem
-    rcases Width.mem_zpowers_involution hz hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
     · exact h2one h
     · exact h2z h
   · intro hmem
-    rcases Width.mem_zpowers_involution hz hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
     · apply h2t
       have := hsq ht₁V
       calc t₂ = t₁ * (t₁ * t₂) := by rw [← mul_assoc, this, one_mul]

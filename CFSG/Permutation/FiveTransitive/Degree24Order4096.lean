@@ -22,7 +22,7 @@ private theorem order_seven_support_eq_twenty_one_of_stabilizer_card_not_dvd_sev
     (hnotSeven :
       ¬7 ∣ Nat.card (fixingSubgroup P s))
     (u : P) (huorder : orderOf u = 7) :
-    (u : Equiv.Perm X).support.card = 21 := by
+    (u : Equiv.Perm X).supportFinset.card = 21 := by
   classical
   let g : Equiv.Perm X := u
   have hgorder : orderOf g = 7 := by
@@ -37,12 +37,12 @@ private theorem order_seven_support_eq_twenty_one_of_stabilizer_card_not_dvd_sev
   have hsum := g.sum_cycleType
   rw [hk, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 24 := by
+  have hsupportLe : g.supportFinset.card ≤ 24 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 24 := hcard
-  have hnotSupportLe : ¬g.support.card ≤ 14 := by
+  have hnotSupportLe : ¬g.supportFinset.card ≤ 14 := by
     intro hsupport
     have hfixedCard :
         5 ≤ Fintype.card (Function.fixedPoints g) := by
@@ -83,7 +83,7 @@ private theorem order_seven_support_eq_twenty_one_of_stabilizer_card_not_dvd_sev
     rw [hequal]
     exact hsevenT
   have hsupportEq :
-      (k + 1) * 7 = g.support.card :=
+      (k + 1) * 7 = g.supportFinset.card :=
     hsum
   have hkThree : k + 1 = 3 := by
     omega
@@ -119,7 +119,7 @@ private theorem sylow_seven_centralizer_card_dvd_forty_two_of_support_twenty_one
       orderOf uP = orderOf u :=
         Subgroup.orderOf_coe _
       _ = 7 := huorder
-  have hgsupport : g.support.card = 21 := by
+  have hgsupport : g.supportFinset.card = 21 := by
     simpa only [g, uP] using
       order_seven_support_eq_twenty_one_of_stabilizer_card_not_dvd_seven
         X P hcard h5 s hs hnotSeven uP huPorder
@@ -166,15 +166,15 @@ private theorem sylow_seven_centralizer_card_dvd_forty_two_of_support_twenty_one
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (Degree19.centralizerToSupport g).comp centMap
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hsupportMapMem :
       ∀ q : C, supportMap q ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro q
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -192,11 +192,11 @@ private theorem sylow_seven_centralizer_card_dvd_forty_two_of_support_twenty_one
       C →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hsupportCentMapInjective :
       Function.Injective supportCentMap := by
@@ -217,25 +217,25 @@ private theorem sylow_seven_centralizer_card_dvd_forty_two_of_support_twenty_one
     let wP : P := w
     let wPerm : Equiv.Perm X := wP
     have hwFixSupport :
-        ∀ x ∈ g.support, wPerm x = x := by
+        ∀ x ∈ g.supportFinset, wPerm x = x := by
       intro x hx
       have happly :=
         congrFun
           (congrArg DFunLike.coe hwSupportOne)
-          (⟨x, hx⟩ : g.support)
+          (⟨x, hx⟩ : g.supportFinset)
       exact congrArg Subtype.val happly
     have hwSupportSubset :
-        wPerm.support ⊆ g.supportᶜ := by
+        wPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       exact
-        Equiv.Perm.mem_support.mp hx
+        Equiv.Perm.mem_supportFinset_iff.mp hx
           (hwFixSupport x hxg)
     have hwSupportCard :
-        wPerm.support.card ≤ 3 := by
+        wPerm.supportFinset.card ≤ 3 := by
       calc
-        wPerm.support.card ≤ g.supportᶜ.card :=
+        wPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hwSupportSubset
         _ = 3 := by
           rw [Finset.card_compl, hcard, hgsupport]
@@ -248,25 +248,25 @@ private theorem sylow_seven_centralizer_card_dvd_forty_two_of_support_twenty_one
     exact hnotAlt
       (alternatingGroup_le_of_nontrivial_support_le_seven
         X P hcard h5 wP.prop hwPermNe (by
-          change wPerm.support.card ≤ 7
+          change wPerm.supportFinset.card ≤ 7
           omega))
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       hgSupportExtend]
   have hsupportTypeCard :
-      Fintype.card g.support = 21 := by
+      Fintype.card g.supportFinset = 21 := by
     rw [Fintype.card_coe, hgsupport]
   have hsupportCentralizerCard :
       Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support))) = 2058 := by
+              Set (Equiv.Perm g.supportFinset))) = 2058 := by
     rw [Equiv.Perm.nat_card_centralizer,
       hgSupportCycleType, hcycleType,
       hsupportTypeCard]
@@ -344,7 +344,7 @@ theorem five_point_stabilizer_card_ne_four_thousand_ninety_six
         7 * 2984509440 by norm_num,
       Nat.factorization_mul (by norm_num)
         (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 7 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd
@@ -504,7 +504,7 @@ theorem five_point_stabilizer_card_ne_four_thousand_ninety_six
           Subgroup.orderOf_coe _
         _ = 7 := hvOrderT
     have hvSupport :
-        (vP : Equiv.Perm X).support.card = 21 :=
+        (vP : Equiv.Perm X).supportFinset.card = 21 :=
       order_seven_support_eq_twenty_one_of_stabilizer_card_not_dvd_seven
         X P hcard h5 s hs hnotSeven
           vP hvOrderP

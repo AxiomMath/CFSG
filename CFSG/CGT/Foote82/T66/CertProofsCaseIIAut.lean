@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote82.T66.CitedCaseII
 public import CFSG.CGT.Foote82.T66.CertProofsOmegaSixA6Centralizer
 public import Certificates.Certificate919150
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Misc.OmegaSix.FinalF
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.CGT.Foote82.OmegaSix
 
 open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.ClassicalInvolution.Sp62Rec.Z6NA
   CFSG.RankThree.PartTwo
-
-theorem fiveCheck_holds : fiveCheck () = true :=
-  Certificates.certificate919150.1
-
-theorem pairCheck_holds : pairCheck () = true :=
-  Certificates.certificate919150.2
 
 theorem pow_five_eq_mul {M : Type*} [Monoid M] (y : M) : y ^ 5 = y * (y * (y * (y * y))) := by
   rw [pow_succ, pow_succ, pow_succ, pow_succ, pow_one]
@@ -26,10 +22,6 @@ theorem glCode_pow_five (y : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) :
       (compA (glCode y) (glCode y)))) := by
   rw [← isArrCode_glCode.mul, ← isArrCode_glCode.mul, ← isArrCode_glCode.mul,
     ← isArrCode_glCode.mul, pow_five_eq_mul]
-
-theorem getElem!_pair_zero (u v : Array ℕ) : (#[u, v] : Array (Array ℕ))[0]! = u := rfl
-
-theorem getElem!_pair_one (u v : Array ℕ) : (#[u, v] : Array (Array ℕ))[1]! = v := rfl
 
 theorem aGL_ne_one : aGL ≠ 1 := by
   intro h
@@ -53,7 +45,7 @@ theorem exists_conj_bGL
     {y : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
     (hy : y ∈ omegaMinusTwo 2) (hy5 : y ^ 5 = 1) (hy1 : y ≠ 1) :
     ∃ g ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1, g * bGL * g⁻¹ = y := by
-  have h := fiveCheck_holds
+  have h := KD.OmegaSix.fiveCheck_ok
   simp only [fiveCheck, Bool.and_eq_true, Array.all_eq_true] at h
   obtain ⟨hT, hall⟩ := h
   obtain ⟨k, hk, hke⟩ := exists_omegaEnum hy
@@ -94,7 +86,7 @@ theorem exists_conj_aGL
     (hrel : ∀ w ∈ relators, (w.map (pairGen x)).prod = 1) :
     ∃ o ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1, o * bGL = bGL * o ∧
       o * aGL * o⁻¹ = x := by
-  have h := pairCheck_holds
+  have h := KD.OmegaSix.pairCheck_ok
   simp only [pairCheck, Array.all_eq_true] at h
   obtain ⟨k, hk, hke⟩ := exists_omegaEnum hx
   have hxk := h k hk
@@ -107,10 +99,10 @@ theorem exists_conj_aGL
     intro w hw
     rw [beq_iff_eq, ← arr_prod_map isArrCode_glCode (s := pairGen x) w fun i hi => ?_, hrel w hw,
       isArrCode_glCode.one]
-    rcases (by have := relators_letters w hw i hi; omega : i = 0 ∨ i = 1) with rfl | rfl
-    · rw [getElem!_pair_zero]
+    rcases (by have := KC.OmegaSix.relators_lt w hw i hi; omega : i = 0 ∨ i = 1) with rfl | rfl
+    · rw [KC.Co2SmithS.get2_zero]
       rfl
-    · rw [getElem!_pair_one]
+    · rw [KC.Co2SmithS.get2_one]
       rfl
   rw [hne, hall, Bool.false_or, Bool.not_true, Bool.false_or, Array.any_eq_true'] at hxk
   obtain ⟨o', ho'C, hja⟩ := hxk
@@ -168,7 +160,7 @@ theorem caseIIAut_holds :
   obtain ⟨g, hg, hgb⟩ := exists_conj_bGL (θ (gen6 1)).2 hy5 hy1
   have hx'mem : g⁻¹ * ((θ (gen6 0) : ↥(omegaMinusTwo 2)) : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) * g ∈
       omegaMinusTwo 2 := by
-    have h := conj_mem_omegaMinusTwo (inv_mem hg) (θ (gen6 0)).2
+    have h := CaseII.conj_mem_omega (inv_mem hg) (θ (gen6 0)).2
     rwa [inv_inv] at h
   have hx'1 : g⁻¹ * ((θ (gen6 0) : ↥(omegaMinusTwo 2)) : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) * g ≠
       1 := by
@@ -188,7 +180,7 @@ theorem caseIIAut_holds :
           ((θ (gen6 i) : ↥(omegaMinusTwo 2)) : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) := by
       intro i hi
       rw [MulAut.conj_apply, inv_inv]
-      rcases (by have := relators_letters w hw i hi; omega : i = 0 ∨ i = 1) with rfl | rfl
+      rcases (by have := KC.OmegaSix.relators_lt w hw i hi; omega : i = 0 ∨ i = 1) with rfl | rfl
       · rfl
       · rw [← hgb]
         show bGL = _

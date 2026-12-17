@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Dihedral.OriginalOddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
 namespace CFSG.DihedralBlueprint
 
 variable {G H : Type} [Group G] [Group H]
-
-theorem subgroup_map_equiv_inverse (e : G ≃* H) (P : Subgroup G) :
-    (P.map e.toMonoidHom).map e.symm.toMonoidHom = P := by
-  rw [← Subgroup.comap_equiv_eq_map_symm']
-  exact Subgroup.comap_map_eq_self_of_injective e.injective P
 
 theorem isSylowIn_map_equiv (e : G ≃* H) (p : ℕ) (P R : Subgroup G)
     (hP : IsSylowIn p P R) :
@@ -20,14 +16,14 @@ theorem isSylowIn_map_equiv (e : G ≃* H) (p : ℕ) (P R : Subgroup G)
   intro Q hQR hQp hPQ
   have hback : Q.map e.symm.toMonoidHom ≤ R := by
     have h := Subgroup.map_mono (f := e.symm.toMonoidHom) hQR
-    rwa [subgroup_map_equiv_inverse e R] at h
+    rwa [map_symm_map_equiv e R] at h
   have hPback : P ≤ Q.map e.symm.toMonoidHom := by
     have h := Subgroup.map_mono (f := e.symm.toMonoidHom) hPQ
-    rwa [subgroup_map_equiv_inverse e P] at h
+    rwa [map_symm_map_equiv e P] at h
   have heq := hP.2.2 _ hback (hQp.map e.symm.toMonoidHom) hPback
   have h := congrArg (Subgroup.map e.toMonoidHom) heq
   have hinverse : (Q.map e.symm.toMonoidHom).map e.toMonoidHom = Q := by
-    simpa only [MulEquiv.symm_symm] using subgroup_map_equiv_inverse e.symm Q
+    simpa only [MulEquiv.symm_symm] using map_symm_map_equiv e.symm Q
   rwa [hinverse] at h
 
 theorem isSylowIn_map_equiv_iff (e : G ≃* H) (p : ℕ) (P R : Subgroup G) :
@@ -35,7 +31,7 @@ theorem isSylowIn_map_equiv_iff (e : G ≃* H) (p : ℕ) (P R : Subgroup G) :
   constructor
   · intro h
     have hback := isSylowIn_map_equiv e.symm p _ _ h
-    simpa only [subgroup_map_equiv_inverse] using hback
+    simpa only [map_symm_map_equiv] using hback
   · exact isSylowIn_map_equiv e p P R
 
 theorem normalizedBy_map_equiv (e : G ≃* H) (P R : Subgroup G)
@@ -67,7 +63,7 @@ theorem hasNormalTwoComplement_map_equiv_iff (e : G ≃* H) (R : Subgroup G) :
   constructor
   · intro h
     have hback := hasNormalTwoComplement_map_equiv e.symm _ h
-    simpa only [subgroup_map_equiv_inverse] using hback
+    simpa only [map_symm_map_equiv] using hback
   · exact hasNormalTwoComplement_map_equiv e R
 
 variable [Finite G] [Finite H]
@@ -89,8 +85,8 @@ theorem oddCoreOf_map_equiv (e : G ≃* H) (R : Subgroup G) :
         ((oddCoreOf (R.map e.toMonoidHom)).map e.symm.toMonoidHom).map e.toMonoidHom =
           oddCoreOf (R.map e.toMonoidHom) := by
       simpa only [MulEquiv.symm_symm] using
-        subgroup_map_equiv_inverse e.symm (oddCoreOf (R.map e.toMonoidHom))
-    rw [hinverse, subgroup_map_equiv_inverse e R] at h
+        map_symm_map_equiv e.symm (oddCoreOf (R.map e.toMonoidHom))
+    rw [hinverse, map_symm_map_equiv e R] at h
     exact h
   · exact oddCoreOf_map_le_equiv e R
 

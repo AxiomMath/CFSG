@@ -35,7 +35,7 @@ private theorem exists_dynkinType_of_twoD (hΨ : IsRootComponent Ψ) (h5 : 5 ≤
   refine ⟨t, e, ht, fun β γ => ?_, hrank, ?_⟩
   · simpa only [Matrix.of_apply] using he β γ
   · rw [← hrank]
-    exact (compRank_le Ψ).trans (rank_le_eight τ)
+    exact (compRank_le_rank Ψ).trans (rank_le_eight τ)
 
 private theorem exists_perm_of_twoD (hΨ : IsRootComponent Ψ)
     (hiso : ∀ x y, iform (δ x) (δ y) = iform x y) (hmaps : ∀ γ ∈ Ψ, δ γ ∈ Ψ)
@@ -122,16 +122,16 @@ private theorem exists_fixed_adj_of_fork (hsl : ∀ β ∈ simpleRoots Ψ, iform
       simpa [Pi.single_apply] using hbc
 
 private theorem cartanD_fork_adj :
-    ((DynkinType.D 5).cartanMatrix (⟨3, by decide⟩ : Fin 5) ⟨2, by decide⟩ = -1 ∧
-      (DynkinType.D 5).cartanMatrix (⟨4, by decide⟩ : Fin 5) ⟨2, by decide⟩ = -1) ∧
-    ((DynkinType.D 6).cartanMatrix (⟨4, by decide⟩ : Fin 6) ⟨3, by decide⟩ = -1 ∧
-      (DynkinType.D 6).cartanMatrix (⟨5, by decide⟩ : Fin 6) ⟨3, by decide⟩ = -1) ∧
-    ((DynkinType.D 7).cartanMatrix (⟨5, by decide⟩ : Fin 7) ⟨4, by decide⟩ = -1 ∧
-      (DynkinType.D 7).cartanMatrix (⟨6, by decide⟩ : Fin 7) ⟨4, by decide⟩ = -1) ∧
-    ((DynkinType.D 8).cartanMatrix (⟨6, by decide⟩ : Fin 8) ⟨5, by decide⟩ = -1 ∧
-      (DynkinType.D 8).cartanMatrix (⟨7, by decide⟩ : Fin 8) ⟨5, by decide⟩ = -1) := by
+    ((DynkinType.D 5).cartanMatrix (⟨0, by decide⟩ : Fin 5) ⟨2, by decide⟩ = -1 ∧
+      (DynkinType.D 5).cartanMatrix (⟨1, by decide⟩ : Fin 5) ⟨2, by decide⟩ = -1) ∧
+    ((DynkinType.D 6).cartanMatrix (⟨0, by decide⟩ : Fin 6) ⟨2, by decide⟩ = -1 ∧
+      (DynkinType.D 6).cartanMatrix (⟨1, by decide⟩ : Fin 6) ⟨2, by decide⟩ = -1) ∧
+    ((DynkinType.D 7).cartanMatrix (⟨0, by decide⟩ : Fin 7) ⟨2, by decide⟩ = -1 ∧
+      (DynkinType.D 7).cartanMatrix (⟨1, by decide⟩ : Fin 7) ⟨2, by decide⟩ = -1) ∧
+    ((DynkinType.D 8).cartanMatrix (⟨0, by decide⟩ : Fin 8) ⟨2, by decide⟩ = -1 ∧
+      (DynkinType.D 8).cartanMatrix (⟨1, by decide⟩ : Fin 8) ⟨2, by decide⟩ = -1) := by
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-    simp only [DynkinType.cartanMatrix_D, ← CFSG.LieType.Universal.Spin.cartanD_eq] <;>
+    simp only [DynkinType.cartanMatrix_D] <;>
     decide
 
 private theorem exists_fixed_adj_of_countType
@@ -158,16 +158,16 @@ private theorem exists_fixed_adj_of_countType
   · exact absurd hcardt (by decide)
   · exact absurd h5t (by decide)
   · exact exists_fixed_adj_of_fork hsl he hσ hσM hσ1
-      (N := 40) (a := ⟨3, by decide⟩) (b := ⟨4, by decide⟩) (c₀ := ⟨2, by decide⟩)
+      (N := 40) (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (c₀ := ⟨2, by decide⟩)
       (by decide) (by decide) (by decide) h1 h51 h52
   · exact exists_fixed_adj_of_fork hsl he hσ hσM hσ1
-      (N := 60) (a := ⟨4, by decide⟩) (b := ⟨5, by decide⟩) (c₀ := ⟨3, by decide⟩)
+      (N := 60) (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (c₀ := ⟨2, by decide⟩)
       (by decide) (by decide) (by decide) h2 h61 h62
   · exact exists_fixed_adj_of_fork hsl he hσ hσM hσ1
-      (N := 84) (a := ⟨5, by decide⟩) (b := ⟨6, by decide⟩) (c₀ := ⟨4, by decide⟩)
+      (N := 84) (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (c₀ := ⟨2, by decide⟩)
       (by decide) (by decide) (by decide) h3 h71 h72
   · exact exists_fixed_adj_of_fork hsl he hσ hσM hσ1
-      (N := 112) (a := ⟨6, by decide⟩) (b := ⟨7, by decide⟩) (c₀ := ⟨5, by decide⟩)
+      (N := 112) (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (c₀ := ⟨2, by decide⟩)
       (by decide) (by decide) (by decide) h4 h81 h82
   · exact absurd hcardt (by decide)
 

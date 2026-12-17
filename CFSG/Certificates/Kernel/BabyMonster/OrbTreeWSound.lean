@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.BabyMonster.CTIB.OrbTreeW
 public import CFSG.Certificates.Kernel.BabyMonster.OrbTreeSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -18,12 +20,12 @@ theorem mem_ptsB {B n : ℕ} {SB : List ℕ} {x : ℕ} : x ∈ ptsB B n SB ↔ �
 theorem incB_spec {B n bound : ℕ} {SB : List ℕ} {i : ℕ} (h : incB B n bound SB i = true) :
     ptB B SB i < bound ∧ (i + 1 < n → ptB B SB i < ptB B SB (i + 1)) := by
   unfold incB at h
-  rw [andB_eq_true, blt_iff] at h
+  rw [Pkt.pkt_andB_eq_true, blt_eq_true] at h
   refine ⟨h.1, fun hi => ?_⟩
   have h2 := h.2
-  have hb : Nat.blt (Nat.succ i) n = true := blt_iff.2 hi
+  have hb : Nat.blt (Nat.succ i) n = true := blt_eq_true.2 hi
   rw [hb] at h2
-  exact blt_iff.1 h2
+  exact blt_eq_true.1 h2
 
 theorem incB_mono {B n bound : ℕ} {SB : List ℕ} (h : ∀ i < n, incB B n bound SB i = true) :
     ∀ j < n, ∀ i < j, ptB B SB i < ptB B SB j := by
@@ -55,7 +57,7 @@ theorem closB_spec {act : ℕ → ℕ → ℕ} {ngen B n : ℕ} {SB EB : List �
     ∃ j < n, act k (ptB B SB i) = ptB B SB j := by
   unfold closB at h
   have h' := allLt_eq_true.1 h k hk
-  rw [andB_eq_true, blt_iff, beq_iff] at h'
+  rw [Pkt.pkt_andB_eq_true, blt_eq_true, beq_eq_true] at h'
   exact ⟨_, h'.1, h'.2⟩
 
 theorem treeB_spec {act : ℕ → ℕ → ℕ} {ngen B n r : ℕ} {SB TB : List ℕ} {i : ℕ}
@@ -66,13 +68,13 @@ theorem treeB_spec {act : ℕ → ℕ → ℕ} {ngen B n r : ℕ} {SB TB : List 
         act (tLab (ptB B TB i)) (ptB B SB (tPar (ptB B TB i))) = ptB B SB i) := by
   unfold treeB at h
   by_cases hr : i = r
-  · have hb : Nat.beq i r = true := beq_iff.2 hr
+  · have hb : Nat.beq i r = true := beq_eq_true.2 hr
     rw [hb] at h
-    exact ⟨fun _ => hr, fun h' => absurd (beq_iff.1 h) h'⟩
-  · have hb : Nat.beq i r = false := Bool.eq_false_iff.2 fun e => hr (beq_iff.1 e)
+    exact ⟨fun _ => hr, fun h' => absurd (beq_eq_true.1 h) h'⟩
+  · have hb : Nat.beq i r = false := Bool.eq_false_iff.2 fun e => hr (beq_eq_true.1 e)
     rw [hb] at h
     unfold edgeB at h
-    simp only [andB_eq_true, blt_iff, beq_iff] at h
+    simp only [Pkt.pkt_andB_eq_true, blt_eq_true, beq_eq_true] at h
     refine ⟨fun e => ?_, fun _ => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
     have := h.2.2.1
     omega

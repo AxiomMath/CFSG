@@ -1,28 +1,14 @@
 module
 
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin Equiv
-
-lemma b5_FiveSevenReg_even_swap_mul_swap {Δ : Type*} [Fintype Δ] [DecidableEq Δ]
-    {x y z w : Δ} (hxy : x ≠ y) (hzw : z ≠ w) :
-    Equiv.swap x y * Equiv.swap z w ∈ alternatingGroup Δ :=
-  Perm.mul_mem_alternatingGroup_of_isSwap (Perm.swap_isSwap_iff.2 hxy)
-    (Perm.swap_isSwap_iff.2 hzw)
-
-lemma b5_FiveSevenReg_swap_mem_iff_of_mem {Δ : Type*} [DecidableEq Δ] {s : Set Δ} {u v : Δ}
-    (hu : u ∈ s) (hv : v ∈ s) (x : Δ) : Equiv.swap u v x ∈ s ↔ x ∈ s := by
-  by_cases hx : x = u
-  · rw [hx, Equiv.swap_apply_left]
-    exact ⟨fun _ => hu, fun _ => hv⟩
-  · by_cases hy : x = v
-    · rw [hy, Equiv.swap_apply_right]
-      exact ⟨fun _ => hv, fun _ => hu⟩
-    · rw [Equiv.swap_apply_of_ne_of_ne hx hy]
 
 lemma b5_FiveSevenReg_swap_mem_iff_of_notMem {Δ : Type*} [DecidableEq Δ] {s : Set Δ} {u v : Δ}
     (hu : u ∉ s) (hv : v ∉ s) (x : Δ) : Equiv.swap u v x ∈ s ↔ x ∈ s := by
@@ -93,7 +79,7 @@ theorem exists_smul_eq_of_maxOver_eq_stabilizer {Δ : Type*} [Fintype Δ] [Decid
     by_contra hδΓ
     have hβ₀δ : β₀ ≠ δ := fun h => hδΓ (h ▸ hβ₀Γ)
     have hcK : Equiv.swap β₀ δ * Equiv.swap δ α ∈ K :=
-      hAlt (b5_FiveSevenReg_even_swap_mul_swap hβ₀δ hδα)
+      hAlt (swap_mul_swap_mem_alternatingGroup hβ₀δ hδα)
     have hcβ₀ : (Equiv.swap β₀ δ * Equiv.swap δ α) β₀ = δ := by
       rw [Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hβ₀δ hβ₀α, Equiv.swap_apply_left]
     have hcN' : Equiv.swap β₀ δ * Equiv.swap δ α ∉ N' := by
@@ -114,12 +100,12 @@ theorem exists_smul_eq_of_maxOver_eq_stabilizer {Δ : Type*} [Fintype Δ] [Decid
     have hαβ₀ : α ≠ β₀ := hβ₀α.symm
     have hαβ₁ : α ≠ β₁ := fun h => hαΓ (h.symm ▸ hβ₁Γ)
     have hgK : Equiv.swap α δ * Equiv.swap β₀ β₁ ∈ K :=
-      hAlt (b5_FiveSevenReg_even_swap_mul_swap hδα.symm hβ₀.symm)
+      hAlt (swap_mul_swap_mem_alternatingGroup hδα.symm hβ₀.symm)
     have hgN' : Equiv.swap α δ * Equiv.swap β₀ β₁ ∈ N' := by
       intro x
       rw [Perm.mul_apply]
       exact (b5_FiveSevenReg_swap_mem_iff_of_notMem hαΓ hδΓ (Equiv.swap β₀ β₁ x)).trans
-        (b5_FiveSevenReg_swap_mem_iff_of_mem hβ₀Γ hβ₁Γ x)
+        (swap_apply_mem_iff hβ₀Γ hβ₁Γ x)
     have hgα : (Equiv.swap α δ * Equiv.swap β₀ β₁) α = δ := by
       rw [Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hαβ₀ hαβ₁, Equiv.swap_apply_left]
     have hgstab : Equiv.swap α δ * Equiv.swap β₀ β₁ ∉ MulAction.stabilizer (Perm Δ) α := by

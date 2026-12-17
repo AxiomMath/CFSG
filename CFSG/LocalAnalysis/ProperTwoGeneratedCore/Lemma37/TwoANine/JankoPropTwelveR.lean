@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveK
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,12 +12,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve
 open Subgroup CFSG.Semidihedral.Principal.PrimewiseScalar
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 namespace Hyp
 
@@ -74,7 +71,7 @@ theorem eq_one_of_comm_t (h : Hyp fr) {m : G} (hmK : m ∈ fr.K) (hm3 : orderOf 
   have hmtz : m * (fr.t * z) = fr.t * z * m := by
     rw [← mul_assoc, hmt, mul_assoc, hmz, ← mul_assoc]
   have hmN : m ∈ normalizer (fr.P3bbar : Set G) := by
-    refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     rw [h.P3bbar_eq_S_inf] at hx ⊢
     obtain ⟨hxS, hxtz⟩ := Subgroup.mem_inf.mp hx
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (h.K_le_normalizer_S hmK) x).mp
@@ -102,7 +99,7 @@ theorem eq_one_of_comm_t (h : Hyp fr) {m : G} (hmK : m ∈ fr.K) (hm3 : orderOf 
 theorem t_mem_normalizer_zpowers {m : G} (h : Hyp fr) (htm : fr.t * m * fr.t⁻¹ = m⁻¹) :
     fr.t ∈ normalizer ((zpowers m : Subgroup G) : Set G) := by
   have := h.t_inv
-  refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← conj_zpow, htm]
   exact zpow_mem (inv_mem (Subgroup.mem_zpowers m)) k
@@ -123,7 +120,7 @@ theorem exists_m (h : Hyp fr) : ∃ m : G, m ∈ fr.K ∧ orderOf m = 3 ∧
     ⟨m₀.1, m₀.2, by rw [Subgroup.orderOf_coe]; exact hm₀⟩
   obtain ⟨hmK, hmy⟩ := Subgroup.mem_inf.mp hmD'
   have hmP : m ∈ centralizer (fr.P3bar : Set G) := by
-    rw [hyP, centralizer_zpowers]
+    rw [hyP, centralizer_zpowers']
     exact hmy
   have htD : fr.t ∈ D := Subgroup.mem_inf.mpr ⟨h.t_mem_K, h.t_mem_centralizer_of_mem_P3bar hy⟩
   have hmD : zpowers m ≤ D := Subgroup.zpowers_le.mpr hmD'
@@ -138,7 +135,7 @@ theorem exists_m (h : Hyp fr) : ∃ m : G, m ∈ fr.K ∧ orderOf m = 3 ∧
       ⟨fr.t, htD⟩
     exact Subgroup.mem_subgroupOf.mp this
   have htm' : fr.t * m * fr.t⁻¹ = m⁻¹ := by
-    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hm3 htm with h1 | h1 | h1
+    rcases mem_zpowers_three hm3 htm with h1 | h1 | h1
     · exfalso
       have : m = 1 := by
         calc m = fr.t⁻¹ * (fr.t * m * fr.t⁻¹) * fr.t := by group

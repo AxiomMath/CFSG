@@ -132,11 +132,6 @@ theorem code_eq_cid_iff (u : P10) : code u = Core.cid ↔ u = 1 := by
 theorem contains_iff {l : List (List ℕ)} {c : List ℕ} : l.contains c = true ↔ c ∈ l := by
   simp
 
-theorem exists_P0_of_code {c : List ℕ} (hc : c ∈ Core.p0Lit) : ∃ p ∈ P0, code p = c := by
-  have h := List.all_eq_true.mp p0_perm_check c hc
-  obtain ⟨σ, hσ⟩ := exists_pcode_eq (n := 10) (of_decide_eq_true h)
-  exact ⟨σ, (mem_P0_iff σ).mpr (by rw [code_eq_pcode, hσ]; exact hc), hσ⟩
-
 theorem inv_eq_sq {x : P10} (hx3 : x ^ 3 = 1) : x⁻¹ = x * x := by
   rw [inv_eq_iff_mul_eq_one, ← pow_two, ← pow_succ']
   exact hx3
@@ -164,7 +159,7 @@ theorem exists_conj_rep {x : P10} (hx : x ∈ A6Models.psl29) (hx3 : x ^ 3 = 1) 
   rw [h3, h1] at h
   simp only [Bool.not_true, Bool.false_or, List.any_eq_true, beq_iff_eq] at h
   obtain ⟨pc, hpc, rc, hrc, he⟩ := h
-  obtain ⟨p, hp, rfl⟩ := exists_P0_of_code hpc
+  obtain ⟨p, hp, rfl⟩ := A6Facts.exists_P0_of_code hpc
   obtain ⟨r, -, rfl⟩ := exists_psl29_of_code
     (List.all_eq_true.mp reps_psl rc hrc |> contains_iff.mp)
   refine ⟨p, hp, r, hrc, ?_⟩

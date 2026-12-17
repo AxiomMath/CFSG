@@ -176,7 +176,7 @@ theorem torus_data_blockGL (a : primaryFactors (x : Module.End K V))
     exact congrArg _ (invol_commute_torusRep hm M r).eq
   · refine ⟨e ⟨0, by omega⟩, fun h => ?_⟩
     have h1 := congrArg (fun w => e.repr w ⟨1, by omega⟩) h
-    simp only [iotaGL_entry, map_smul, Basis.repr_self, Finsupp.smul_apply] at h1
+    simp only [iotaGL_entry, map_smul, Basis.repr_self, _root_.smul_apply] at h1
     have h2 := invol_apply_one_zero (m := primaryMultiplicity (x : Module.End K V) (a : K[X]))
       (E := AdjoinRoot (a : K[X])) (by omega)
     simp [h2, Fin.ext_iff] at h1

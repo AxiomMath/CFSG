@@ -7,6 +7,7 @@ public import CFSG.Quasithin.MS93.S512TBad
 public import CFSG.Quasithin.MS93.S512TStmt
 public import CFSG.Quasithin.MS93.S512TThree
 public import CFSG.Quasithin.MS93.S512TTwo
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -87,14 +88,14 @@ theorem puTrans_le_centralizer_of_normal (h32 : S32) (h : PUHyp M T L)
     (hRn : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer (R : Set _))
     (hRc : Nat.card R < (2 ^ k) ^ 4) :
     puTrans h.le L (baseA _) ≤ Subgroup.centralizer (R : Set (puAmalgam h.le).Universal) := by
-  rw [S5B.xm_baseA_eq h] at hRX
-  obtain ⟨R₀, hR₀X, hR₀M, rfl⟩ := S5B.exists_eq_imM h.le hRX
+  rw [S5.xm_baseA_eq h] at hRX
+  obtain ⟨R₀, hR₀X, hR₀M, rfl⟩ := S5.exists_eq_imM h.le hRX
   have hRn₀ : M ≤ Subgroup.normalizer (R₀ : Set G) := by
     rw [puAmalgam.stab_baseA] at hRn
     exact S512T.le_normalizer_of_imM h.le le_rfl hR₀M hRn
-  rw [S5B.card_imM h.le hR₀M] at hRc
+  rw [S33.card_imM h.le hR₀M] at hRc
   have key := le_centralizer_L_M h hd (h32 G M T L h).2.1 hR₀X hRn₀ hRc
-  rw [S5B.puTrans_L_baseA h, S512T.imM_le_centralizer_iff h.le h.L_le hR₀M]
+  rw [S5.puTrans_L_baseA h, S512T.imM_le_centralizer_iff h.le h.L_le hR₀M]
   exact Subgroup.le_centralizer_iff.1 key
 
 theorem le_stabCenter_of_not_case56 (h32 : S32) (h54 : S54) (hq55 : S5Q2.Q2Cent55)
@@ -112,7 +113,7 @@ theorem le_stabCenter_of_not_case56 (h32 : S32) (h54 : S54) (hq55 : S5Q2.Q2Cent5
       (Subgroup.mem_centralizer_iff.1 (hRL hw) r hr).symm
   have hcase1 : Zq M L ≤ Subgroup.centralizer (M : Set G) →
       R ≤ stabCenter _ (baseA (puAmalgam h.le)) := fun hZc =>
-    hRC.trans (S5Q2.xm_inf_centralizer_le_stabCenter h hZc (isMVtx_baseA _))
+    hRC.trans (S5Q2.xm_inf_centralizer_le_stabCenter h hZc (PU.isMVtx_baseA _))
   rcases Nat.lt_or_ge k 2 with hk | hk
   · obtain rfl : k = 1 := by have := hd.1; omega
     by_cases hXU : Xq M = Uq M T L ⊔ Zq M L
@@ -158,19 +159,19 @@ theorem commutator_zm_le_stabCenter_of_gen_e (h32 : S32) (h52 : S52)
       S5.rconj y E ⊔ E ⊔ Qv _ (baseA (puAmalgam h.le)) = stab _ (baseA _)) :
     ⁅ZM _ (y⁻¹ • γ), ZM _ γ⁆ ≤ stabCenter _ (baseA (puAmalgam h.le)) := by
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have key := commutator_zm_le_dSub_of_gen h32 h52 h hmin hb hd hβγ hl hy hgen
   have hdist := dist_triangle _ (baseA (puAmalgam h.le)) (baseB _) γ
   rw [dist_eq_one_of_adj _ hαβ, dist_eq_one_of_adj _ hβγ] at hdist
   have hdμ : (puAmalgam h.le).treeGraph.dist (baseA _) (y⁻¹ • γ) ≤ 2 := by
-    have := dist_smul _ y⁻¹ (baseA (puAmalgam h.le)) γ
+    have := PU.dist_smul _ y⁻¹ (baseA (puAmalgam h.le)) γ
     rw [(mem_stab _).1 (inv_mem hy)] at this
     rw [this]
     exact hdist
-  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   have hZμ : ZM _ (y⁻¹ • γ) ≤ Qv _ (baseA (puAmalgam h.le)) :=
-    zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).2 hγM) (by rw [tdist_comm]; omega)
+    zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).2 hγM) (by rw [tdist_comm]; omega)
   have hJ : ⁅ZM _ (y⁻¹ • γ), ZM _ γ⁆ ≤ Subgroup.centralizer
       (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _) := by
     refine (Subgroup.commutator_mono hZμ le_rfl).trans ?_
@@ -263,7 +264,7 @@ theorem s512TwoF_holds_e (h32 : S32) (h52 : S52) (h54 : S54) (hZ : S5Q2.Q2EvenZ)
     zm_le_qv_of_dist_lt _ hγM (by rw [SimpleGraph.dist_comm, hαγ]; omega)
   have hQαρ : Qv _ (baseA (puAmalgam h.le)) ≤
       Qv _ (geo _ μ₁ (geo _ (baseA (puAmalgam h.le)) α' 2) 1) :=
-    qv_le_qv _ hyp (isMVtx_baseA _) hρα.symm
+    qv_le_qv _ hyp (PU.isMVtx_baseA _) hρα.symm
   have hNs : Qv _ (baseA (puAmalgam h.le)) ≤ stab _ μ₁ :=
     hQαρ.trans (qv_le_stab_of_adj _ hμρ.symm)
   have bad := S512T.bad_vertex h54 h hmin hb hd hμM hμρ hEε hrel hquad hEQ hNs hEN hNc

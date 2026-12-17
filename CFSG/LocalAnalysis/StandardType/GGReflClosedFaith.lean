@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -239,7 +240,7 @@ theorem ggReflClosed_of_faithful {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
       rw [two_smul]
       exact eq_neg_iff_add_eq_zero.mp hneg2
     rcases smul_eq_zero.mp h2z with h | h
-    · exact absurd h (zmod_two_ne_zero hp)
+    · exact absurd h (two_ne_zero_of_ne_two hp)
     · exact h
   have hmap_le : ∀ x ∈ LinearMap.range (Tl - LinearMap.id),
       π x ∈ Submodule.span (ZMod p) ({v} : Set V) := by

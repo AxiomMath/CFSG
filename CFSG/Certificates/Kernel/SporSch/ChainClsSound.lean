@@ -28,26 +28,6 @@ theorem chainK_commAllCount (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
       CS.sum :=
   chainK_commAllCount' hQ hn hbs hG hL hc
 
-theorem chainK_classes (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
-    (hQ : ChainK n w gens words bv PS PSI LR TR TRI kS BP NS CH)
-    {LB CJ RP SZ ZC : Nat → Nat} {c cap L NB : Nat} (hL : ordK LR k ≤ NB * L)
-    (hinv : ∀ s < NB, allBlk (s * L) (fun j => bIf(Nat.blt j (ordK LR k),
-      clsInvK n w (mask w) (n * w) (pidn n w) LR TR k PS PSI gens.length LB CJ RP c
-        (ordK LR k) j, true)) L = true)
-    (hrep : ∀ l < c, clsRepK n w (mask w) (n * w) (pidn n w) LR TR k LB RP SZ ZC
-      (ordK LR k) l = true)
-    (hcap : ∀ l < c, SZ l ≤ cap) :
-    classOK n (gens.map toTable).toArray (gens.map fun g => toTable g⁻¹).toArray
-        (allTables (certificate hn gens words bv hbs)) cap = true ∧
-      (classes n (gens.map toTable).toArray (gens.map fun g => toTable g⁻¹).toArray
-        (allTables (certificate hn gens words bv hbs)) cap).map (fun c => c.2.1.size) =
-        (List.range c).map SZ ∧
-      (classes n (gens.map toTable).toArray (gens.map fun g => toTable g⁻¹).toArray
-        (allTables (certificate hn gens words bv hbs)) cap).map
-          (fun c => (allTables (certificate hn gens words bv hbs)).countP (commT n c.1)) =
-        (List.range c).map ZC :=
-  chainK_classes' hn hbs hQ hL hinv hrep hcap
-
 end CFSG.KS.SporSch.ChainCls
 
 end

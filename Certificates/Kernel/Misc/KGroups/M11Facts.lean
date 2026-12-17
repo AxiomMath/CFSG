@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Misc.KGroups.M11Checks
 public import Certificates.Kernel.Misc.KGroups.M11Valid
 public import CFSG.Certificates.Kernel.Misc.KGrpProof
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 set_option maxRecDepth 400000
 
@@ -47,10 +48,10 @@ theorem closedAll : ∀ k < 7920, closedAt (mul 11) AG 2 7920 E CT k = true :=
     · exact closed3
 
 theorem listM : ExactList pcode NativeSporadic.M11 7920 E := by
-  have clos := clos_card_proved (pcode_enc_proved hn) [m11gA, m11gB] hA (by norm_num) treeAll
-    ((allN_iff _ _).1 sortB)
+  have clos := CFSG.KC.Misc.Clos.clos_card (CFSG.KC.Misc.Clos.pcode_enc hn) [m11gA, m11gB] hA (by norm_num) treeAll
+    ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortB)
   rw [G_eq]
-  exact ⟨clos.1, (clos.2.2 closedAll).2, sort_distinct_proved ((allN_iff _ _).1 sortB)⟩
+  exact ⟨clos.1, (clos.2.2 closedAll).2, CFSG.KC.Misc.Clos.sort_distinct ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortB)⟩
 
 theorem ws_pos : ∀ wk ∈ ws, 0 < wk.2 := by
   intro wk hwk
@@ -58,18 +59,18 @@ theorem ws_pos : ∀ wk ∈ ws, 0 < wk.2 := by
   rcases hwk with rfl | rfl <;> norm_num
 
 theorem ordsF : orderOf m11gA = 2 ∧ orderOf m11gB = 4 ∧ PairInv ws m11gA m11gB := by
-  obtain ⟨h1, h2⟩ := andB_iff.1 ordAB
-  obtain ⟨h2, h3⟩ := andB_iff.1 h2
+  obtain ⟨h1, h2⟩ := CFSG.KC.LQT.P.andB_iff.1 ordAB
+  obtain ⟨h2, h3⟩ := CFSG.KC.LQT.P.andB_iff.1 h2
   rw [← hGA] at h1 h3
   rw [← hGB] at h2 h3
-  exact ⟨(ordK_iff_proved hn _ (by norm_num)).1 h1, (ordK_iff_proved hn _ (by norm_num)).1 h2,
-    (pairK_iff_proved hn _ _ ws ws_pos).1 h3⟩
+  exact ⟨(CFSG.KC.Misc.KG.ordK_iff hn _ (by norm_num)).1 h1, (CFSG.KC.Misc.KG.ordK_iff hn _ (by norm_num)).1 h2,
+    (CFSG.KC.Misc.KG.pairK_iff hn _ _ ws ws_pos).1 h3⟩
 
 theorem x0F : m11x0 ∈ NativeSporadic.M11 ∧ orderOf m11x0 = 3 := by
-  obtain ⟨h4, h5⟩ := andB_iff.1 x0B
+  obtain ⟨h4, h5⟩ := CFSG.KC.LQT.P.andB_iff.1 x0B
   rw [← hX] at h5
   exact ⟨exact_mem_proved hn listM (by unfold ix0; norm_num)
-    (hX.trans (Nat.eq_of_beq_eq_true h4).symm), (ordK_iff_proved hn _ (by norm_num)).1 h5⟩
+    (hX.trans (Nat.eq_of_beq_eq_true h4).symm), (CFSG.KC.Misc.KG.ordK_iff hn _ (by norm_num)).1 h5⟩
 
 theorem c2F : Nat.card {x // x ∈ NativeSporadic.M11 ∧ orderOf x = 2} = 165 :=
   (cnt_ord_proved hn listM (by norm_num)).symm.trans (Nat.eq_of_beq_eq_true c2B)
@@ -104,9 +105,9 @@ theorem facts : (Q.check = true ∧ Q.orderCertificate = 7920)
     ∧ E9At NativeSporadic.M11 m11gA
     ∧ Cent3At NativeSporadic.M11 m11x0 :=
   ⟨⟨M11C.valid, M11C.order⟩, ordsF, x0F, c2F, cAF, cFF,
-    cent_sound_proved hn listM hGA hGB ((allN_iff _ _).1 centB), c3F, cXF,
-    e9_sound_proved hn listM hGA ((allN_iff _ _).1 inAB) e9B,
-    cent3_sound_proved hn listM hX ((allN_iff _ _).1 inXB) cent3B⟩
+    cent_sound_proved hn listM hGA hGB ((CFSG.KC.Misc.Clos.allN_iff _ _).1 centB), c3F, cXF,
+    e9_sound_proved hn listM hGA ((CFSG.KC.Misc.Clos.allN_iff _ _).1 inAB) e9B,
+    cent3_sound_proved hn listM hX ((CFSG.KC.Misc.Clos.allN_iff _ _).1 inXB) cent3B⟩
 
 end CertificateChecks.KernelMisc.M11K
 

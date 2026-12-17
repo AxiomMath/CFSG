@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmas
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -141,7 +142,7 @@ theorem orthogonal_char_two_plane_vector_stabilizer [CharP K 2] (hdim : finrank 
   have : FiniteDimensional K V := Module.finite_of_finrank_eq_succ hdim
   have hx0 : x ≠ 0 := fun h => hx (by rw [h, map_zero])
   have hxx : polar Q x x = 0 := by
-    rw [polar_self_eq_two_mul, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_mul]
   obtain ⟨v, hv⟩ := exists_polar_ne_zero hQ hx0
   obtain ⟨y, hxy⟩ : ∃ y, polar Q x y = 1 :=
     ⟨(polar Q x v)⁻¹ • v, by rw [polar_smul_right_eq, inv_mul_cancel₀ hv]⟩
@@ -208,7 +209,7 @@ theorem quadratic_anisotropic_line_splitting (hK : ringChar K ≠ 2)
     rw [LinearMap.mem_ker, polarBilin_apply_apply]
   refine ⟨fun x hx => ?_, fun hV => ?_⟩
   · have hxx : polar Q x x ≠ 0 := by
-      rw [polar_self_eq_two_mul]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       exact mul_ne_zero h2 hx
     have hsplit : ∀ z : V, z - (polar Q x z / polar Q x x) • x ∈
         LinearMap.ker (polarBilin Q x) := fun z => by
@@ -268,12 +269,12 @@ theorem orthogonal_reflection_vector_correction (hK : ringChar K ≠ 2) {x y : V
     · have h1 : reflect Q (x + y) y = -x := by
         rw [reflect_apply hp]
         have hpol : polar Q (x + y) y = Q (x + y) := by
-          rw [polar_add_left, QuadraticMap.map_add Q, polar_self_eq_two_mul, hx, hy]
+          rw [polar_add_left, QuadraticMap.map_add Q, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, hy]
           ring
         rw [hpol, div_self hp, one_smul]
         abel
       have h2' : reflect Q x (-x) = x := by
-        rw [map_neg, reflect_apply hxa, polar_self_eq_two_mul, mul_div_assoc, div_self hxa]
+        rw [map_neg, reflect_apply hxa, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, mul_div_assoc, div_self hxa]
         module
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
         mul_apply_eq_comp, h1, h2']
@@ -289,7 +290,7 @@ theorem orthogonal_reflection_vector_correction (hK : ringChar K ≠ 2) {x y : V
         rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right]
         ring
       have hpol : polar Q (x - y) y = -Q (x - y) := by
-        rw [polar_sub_left, polar_self_eq_two_mul, hQm, hx, hy]
+        rw [polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQm, hx, hy]
         ring
       rw [hpol, neg_div, div_self hm, neg_smul, one_smul, sub_neg_eq_add]
       abel

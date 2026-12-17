@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Dich
 public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Cls
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -73,7 +75,7 @@ theorem swapMap_eig1 : (eig1 (tauT1 F)).map (swapMap F : (Fin 2 ⊕ Fin 2 → F)
 
 
 theorem invData_tauT1 [Finite F] (hodd : Odd (Nat.card F)) : InvData (pairedSympForm F 2) (tauT1 F) where
-  two_ne_zero := two_ne_zero_of_odd_card hodd
+  two_ne_zero := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   sq := tauT1_sq
   isometry := tauT1_isometry
   alt := pairedSympForm_isAlt
@@ -92,10 +94,10 @@ theorem mem_statedSp_iff_toLin' {A : GL (Fin 2 ⊕ Fin 2) F} :
     have hB : (pairedSympForm F 2).comp (Matrix.toLin' (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F))
         (Matrix.toLin' (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) = pairedSympForm F 2 := by
       refine LinearMap.ext fun x => LinearMap.ext fun y => ?_
-      simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply]
+      simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact h x y
     have hM := congrArg LinearMap.BilinForm.toMatrix' hB
-    rw [LinearMap.BilinForm.toMatrix'_comp, LinearMap.toMatrix'_toLin', pairedSympForm,
+    rw [LinearMap.BilinForm.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, pairedSympForm,
       LinearMap.BilinForm.toMatrix'_toBilin'] at hM
     exact hM
 
@@ -241,29 +243,6 @@ end Model
 
 section Leaf
 
-theorem isCoatom_of_map_equiv {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) {C : Subgroup G}
-    (h : IsCoatom (C.map ψ.toMonoidHom)) : IsCoatom C := by
-  refine ⟨?_, fun M hM => ?_⟩
-  · intro htop
-    apply h.1
-    rw [htop, Subgroup.map_top_of_surjective _ ψ.surjective]
-  · have hlt : C.map ψ.toMonoidHom < M.map ψ.toMonoidHom := by
-      refine ⟨Subgroup.map_mono hM.le, fun hle => hM.2 ?_⟩
-      intro m hm
-      have : ψ m ∈ C.map ψ.toMonoidHom := hle ⟨m, hm, rfl⟩
-      obtain ⟨c, hc, hcm⟩ := this
-      have : c = m := ψ.injective hcm
-      rw [← this]
-      exact hc
-    have htop := h.2 _ hlt
-    rw [eq_top_iff]
-    intro m _
-    have : ψ m ∈ M.map ψ.toMonoidHom := by rw [htop]; exact Subgroup.mem_top _
-    obtain ⟨c, hc, hcm⟩ := this
-    have : c = m := ψ.injective hcm
-    rw [← this]
-    exact hc
-
 theorem sp4Max : Sp4Max := by
   intro X _ _ K q u hset
   have : K.Normal := hset.normal
@@ -285,7 +264,7 @@ theorem sp4Max : Sp4Max := by
   have hcardK : Nat.card F * (Nat.card F ^ 2 - 1) / 2 < Nat.card ↥(P'.subgroupOf K) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP'K).toEquiv, hFq]
     exact hcard
-  obtain ⟨g, hg⟩ := exists_conj_u1_of_big hodd e huK hPu (perfect_subgroupOf hP'K hperf) hcardK
+  obtain ⟨g, hg⟩ := exists_conj_u1_of_big hodd e huK hPu (commutator_subgroupOf_eq_of_commutator_eq hP'K hperf) hcardK
   let ψ : ↥K ≃* StatedProj (StatedSp 2 F) := e.trans (MulAut.conj g⁻¹)
   have hψ : ψ uK = u1 F := by
     change (MulAut.conj g⁻¹) (e uK) = u1 F

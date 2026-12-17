@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1 Module
 
 variable {F : Type} [Group F]
-
-private lemma mul_comm_of_isE (hF : IsE 3 F) : ∀ a b : F, a * b = b * a := by
-  have : IsMulCommutative (⊤ : Subgroup F) := hF.1.1
-  intro a b
-  exact congrArg Subtype.val
-    (mul_comm' (M := (⊤ : Subgroup F)) ⟨a, Subgroup.mem_top a⟩ ⟨b, Subgroup.mem_top b⟩)
 
 private def linearEquivToMulAut {F : Type} [CommGroup F] [Module (ZMod 2) (Additive F)]
     (E : Additive F ≃ₗ[ZMod 2] Additive F) : MulAut F where
@@ -28,43 +24,6 @@ private def linearEquivToMulAut {F : Type} [CommGroup F] [Module (ZMod 2) (Addit
 private lemma linearEquivToMulAut_apply {F : Type} [CommGroup F] [Module (ZMod 2) (Additive F)]
     (E : Additive F ≃ₗ[ZMod 2] Additive F) (x : F) :
     linearEquivToMulAut E x = (E (Additive.ofMul x)).toMul := rfl
-
-private lemma exists_basis_pair {A : Type*} [AddCommGroup A] [Module (ZMod 2) A]
-    (hfin : Module.finrank (ZMod 2) A = 3) {a b : A} (ha : a ≠ 0) (hb : b ≠ 0)
-    (hab : a ≠ b) : ∃ B : Basis (Fin 3) (ZMod 2) A, B 0 = a ∧ B 1 = b := by
-  have hli2 : LinearIndependent (ZMod 2) ![a, b] := by
-    rw [LinearIndependent.pair_iff' ha]
-    intro c
-    have hc : c = 0 ∨ c = 1 := by
-      have h : c.val = 0 ∨ c.val = 1 := by have := c.val_lt; omega
-      rcases h with h | h
-      · left; exact (ZMod.val_eq_zero c).mp h
-      · right
-        rw [← ZMod.natCast_zmod_val c, h]
-        norm_num
-    rcases hc with rfl | rfl
-    · simpa using (Ne.symm hb)
-    · simpa using hab
-  have hproper : Submodule.span (ZMod 2) (Set.range ![a, b]) < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    have h1 : Module.finrank (ZMod 2) ↥(Submodule.span (ZMod 2) (Set.range ![a, b])) = 2 := by
-      rw [finrank_span_eq_card hli2]; simp
-    rw [htop] at h1
-    have : Module.finrank (ZMod 2) A = 2 := by simpa using h1
-    omega
-  obtain ⟨c, -, hc⟩ := _root_.IsConcreteLE.exists_of_lt hproper
-  have hli3 : LinearIndependent (ZMod 2) (Fin.snoc ![a, b] c) :=
-    LinearIndependent.finSnoc hli2 hc
-  have hcard : Fintype.card (Fin 3) = Module.finrank (ZMod 2) A := by simp [hfin]
-  refine ⟨basisOfLinearIndependentOfCardEqFinrank hli3 hcard, ?_, ?_⟩
-  · simp
-  · simp
-
-private lemma add_self_eq_zero_zmod2 {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
-    (x : M) : x + x = 0 := by
-  have h1 : x + x = (1 : ZMod 2) • x + (1 : ZMod 2) • x := by rw [one_smul]
-  rw [h1, ← add_smul, show (1 : ZMod 2) + 1 = 0 by decide, zero_smul]
 
 private lemma alt_pair_zero {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (d : V → V → V)
@@ -92,7 +51,7 @@ private lemma alt_pair_zero {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       apply B.ext
       intro i
       fin_cases i <;> simp [LinearMap.comp_apply, hT1_0, hT1_1, hT1_2, add_assoc,
-        add_self_eq_zero_zmod2]
+        QuasithinUnique.Setup.Family.add_self_eq_zero_of_zmod_two]
     exact congrFun (congrArg DFunLike.coe hcomp) x
   have hT2 : Function.Involutive T2 := by
     intro x
@@ -100,7 +59,7 @@ private lemma alt_pair_zero {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       apply B.ext
       intro i
       fin_cases i <;> simp [LinearMap.comp_apply, hT2_0, hT2_1, hT2_2, add_assoc,
-        add_self_eq_zero_zmod2]
+        QuasithinUnique.Setup.Family.add_self_eq_zero_of_zmod_two]
     exact congrFun (congrArg DFunLike.coe hcomp) x
   have hT3 : Function.Involutive T3 := by
     intro x
@@ -113,7 +72,7 @@ private lemma alt_pair_zero {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     have h2 : d (B 0) (B 1) + d (B 1) (B 0) = 0 := by
       have h := halt (B 0 + B 1)
       simpa only [hl, hr, halt, zero_add, add_zero] using h
-    have h3 : d (B 1) (B 0) + d (B 1) (B 0) = 0 := add_self_eq_zero_zmod2 _
+    have h3 : d (B 1) (B 0) + d (B 1) (B 0) = 0 := QuasithinUnique.Setup.Family.add_self_eq_zero_of_zmod_two _
     exact (add_right_cancel_iff.mp (by rw [h2, h3])).symm
   let u : V := d (B 0) (B 1)
   have hu1 : u = T1 u := by
@@ -200,7 +159,7 @@ theorem gl_alt_zero (hF : IsE 3 F) (c : F → F → F)
   · rw [hb]; exact h1l a
   by_cases hab : a = b
   · rw [hab]; exact halt b
-  have hcomm := mul_comm_of_isE hF
+  have hcomm := isE_three_comm hF
   let : CommGroup F := { ‹Group F› with mul_comm := hcomm }
   have h2 : ∀ x : F, x ^ 2 = 1 := fun x => hF.1.2 x trivial
   let : Module (ZMod 2) (Additive F) :=

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Tactic.DeriveFintype
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -229,7 +231,7 @@ theorem gword_ne : ga * (gb * gb) * ga * (gb * gb) ≠ 1 := by decide
 
 theorem closure_ga_gb : Subgroup.closure ({ga, gb} : Set (Perm (Fin 4))) = ⊤ := by
   have h := Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 4) (isCycle_finRotate (n := 2))
-    (support_finRotate (n := 2)) 0
+    (supportFinset_finRotate (n := 2)) 0
   have e : (swap 0 ((finRotate 4) 0) : Perm (Fin 4)) = ga := by decide
   have e' : finRotate 4 = gb := rfl
   rw [e, e', Set.pair_comm] at h
@@ -317,12 +319,9 @@ theorem nonempty_mulEquiv_M128 {S : Type*} [Group S]
   exact ⟨MulEquiv.ofBijective Ψ ((Nat.bijective_iff_injective_and_card Ψ).mpr ⟨hinj, hcard'⟩)⟩
 
 
-theorem card_perm_fin4 : Nat.card (Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]; decide
-
 theorem not_two_dvd_index (P : Subgroup (Perm (Fin 4))) (hP : Nat.card P = 8) : ¬ 2 ∣ P.index := by
   have h := P.card_mul_index
-  rw [hP, card_perm_fin4] at h
+  rw [hP, card_perm_four] at h
   omega
 
 theorem exists_conj_R0 (R : Subgroup (Perm (Fin 4))) (hR : Nat.card R = 8) :

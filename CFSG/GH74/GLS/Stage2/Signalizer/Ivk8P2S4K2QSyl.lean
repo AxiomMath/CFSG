@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2QGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2L31
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.SimpleGroupReductions
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

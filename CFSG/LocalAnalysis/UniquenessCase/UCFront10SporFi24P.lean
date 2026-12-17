@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate10511
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatSeq
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Order
 import CFSG.Certificates.NativeValidSchreier
@@ -24,7 +23,10 @@ import CFSG.Quasithin.Background.A1bGroups
 import CFSG.Quasithin.Background.B3Basic
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
-import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.Fi24PDc2.Final
+public import Certificates.Data.Kernel.Fi24PDc2.Defs
+public import Certificates.Data.Kernel.SporLatDc2Check
 
 public section
 
@@ -102,17 +104,10 @@ end Elements
 section Facts
 
 
-theorem facts :
-    CFSG.KC.SLD2.dc2Check C D = true ∧
-    (∀ l < 2, ∀ p < 378, (fi24PStrong[l]!)[p]! = L (Nat.add 6 l) p) ∧
-    shapeOK = true ∧ letOK = true ∧ D.sep = [0, 1, 2, 5] ∧ sbOK = true ∧
-    CFSG.KD.Fi24PDc2.SB.C.flatten.length = 256 :=
-  Certificates.certificate10511
-
 theorem shape_parts :
     (∀ i < 2, ∀ l ∈ CFSG.KD.Fi24PDc2.LT.hw.getD i [], l = 6 ∨ l = 7) ∧
     ∀ i < 4, ∀ l ∈ CFSG.KD.Fi24PDc2.LT.sgw.getD i [], l = 4 ∨ l = 5 := by
-  have h := facts.2.2.1
+  have h := KD.Fi24PDc2.facts.2.2.1
   unfold shapeOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -132,14 +127,14 @@ theorem let_parts :
     (∀ p < 378, L 4 p = wordF L (CFSG.KD.Fi24PDc2.LT.hw.getD 0 []) p) ∧
     (∀ p < 378, L 5 p = wordF L (CFSG.KD.Fi24PDc2.LT.hw.getD 1 []) p) ∧
     (∀ i < 4, ∀ p < 378, L i p = wordF L (CFSG.KD.Fi24PDc2.LT.sgw.getD i []) p) := by
-  have h := facts.2.2.2.1
+  have h := KD.Fi24PDc2.facts.2.2.2.1
   unfold letOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h4, h5⟩, h0⟩, h1⟩, h2⟩, h3⟩ := h
   have wk : ∀ {l : Nat} {w : List Nat}, wOK l w = true → ∀ p < 378, L l p = wordF L w p :=
     fun {l w} hw p hp => by
       unfold wOK at hw
-      exact Nat.eq_of_beq_eq_true (CFSG.KC.SLOm.all_range hw p hp)
+      exact Nat.eq_of_beq_eq_true (CFSG.all_range hw p hp)
   refine ⟨wk h4, wk h5, fun i hi p hp => ?_⟩
   interval_cases i
   · exact wk h0 p hp
@@ -162,8 +157,8 @@ theorem good_a : Good 378 (tab 378 ga).toArray (L 6) := by
       have e := act_eq ga ⟨p, hp⟩
       rw [Subgroup.smul_def, Equiv.Perm.smul_def] at e
       exact e
-    rw [tabA_getD, ha, ← rep_fi24Pa ⟨p, hp⟩, facts.2.1 0 (by norm_num) p hp]
-  · rw [← facts.2.1 0 (by norm_num) p hp, rep_fi24Pa ⟨p, hp⟩]
+    rw [tabA_getD, ha, ← rep_fi24Pa ⟨p, hp⟩, KD.Fi24PDc2.facts.2.1 0 (by norm_num) p hp]
+  · rw [← KD.Fi24PDc2.facts.2.1 0 (by norm_num) p hp, rep_fi24Pa ⟨p, hp⟩]
     exact Fin.isLt _
 
 theorem good_b : Good 378 (tab 378 gb).toArray (L 7) := by
@@ -172,8 +167,8 @@ theorem good_b : Good 378 (tab 378 gb).toArray (L 7) := by
       have e := act_eq gb ⟨p, hp⟩
       rw [Subgroup.smul_def, Equiv.Perm.smul_def] at e
       exact e
-    rw [tabA_getD, ha, ← rep_fi24Pb ⟨p, hp⟩, facts.2.1 1 (by norm_num) p hp]
-  · rw [← facts.2.1 1 (by norm_num) p hp, rep_fi24Pb ⟨p, hp⟩]
+    rw [tabA_getD, ha, ← rep_fi24Pb ⟨p, hp⟩, KD.Fi24PDc2.facts.2.1 1 (by norm_num) p hp]
+  · rw [← KD.Fi24PDc2.facts.2.1 1 (by norm_num) p hp, rep_fi24Pb ⟨p, hp⟩]
     exact Fin.isLt _
 
 theorem good_E0 {l : Nat} (hl : l = 6 ∨ l = 7) :
@@ -219,7 +214,7 @@ section Sylow
 
 
 theorem hsep : ∀ g : ↥fi24P, (∀ p ∈ D.sep, act 378 g p = p) → g = 1 := by
-  rw [facts.2.2.2.2.1]
+  rw [KD.Fi24PDc2.facts.2.2.2.2.1]
   exact sep0
 
 theorem card_S : Nat.card (Subgroup.closure {x | x ∈ els.take C.ns}) = 2 ^ C.k := by
@@ -234,8 +229,8 @@ theorem card_S : Nat.card (Subgroup.closure {x | x ∈ els.take C.ns}) = 2 ^ C.k
     · exact hL 3 (by decide)
   have hlen : (els.take C.ns).length = 4 := rfl
   have h := card_closure_of_omC (els.take C.ns) L hS (x0 := [0, 1, 2, 5]) (by decide) sep0
-    (by rw [hlen]; exact facts.2.2.2.2.2.1)
-  rw [h, facts.2.2.2.2.2.2]
+    (by rw [hlen]; exact KD.Fi24PDc2.facts.2.2.2.2.2.1)
+  rw [h, KD.Fi24PDc2.facts.2.2.2.2.2.2]
   rfl
 
 end Sylow
@@ -245,7 +240,7 @@ theorem fi24P_k105 :
       Group.IsSolvable ↥H → ¬ 3 ∣ Nat.card ↥H → H ≤ S := by
   intro S H hS hSH _hsol h3
   have hsound := CFSG.KC.SLD2.dc2Check_sound (n := 378) C (by rfl) D els (by rfl) hL card_S hN
-    hsep Certificates.certificate10511.1
+    hsep KD.Fi24PDc2.facts.1
   have hodd : ¬ 2 ∣ C.N1 * C.N2 := by
     change ¬ 2 ∣ 567 * 135
     decide

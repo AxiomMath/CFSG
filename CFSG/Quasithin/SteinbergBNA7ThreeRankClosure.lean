@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.SteinbergBNA7A3Actor
 public import CFSG.Quasithin.SteinbergBNA7E6Word
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SteinbergBQRankOneNormalClosureSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public noncomputable section
 
@@ -138,24 +143,6 @@ theorem pCore_map_eq_bot (hφ : Function.Injective φ) {H : Subgroup G₁}
   rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (H.equivMapOfInjective φ hφ), h1,
     Subgroup.map_bot]
 
-theorem map_le_normalizer_map {S B : Subgroup G₁} (h : S ≤ normalizer (B : Set G₁)) :
-    S.map φ ≤ normalizer ((B.map φ : Subgroup G₂) : Set G₂) := by
-  rintro _ ⟨s, hs, rfl⟩
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact ⟨s * b * s⁻¹, (mem_normalizer_iff.1 (h hs) b).1 hb, by simp⟩
-  · rintro ⟨b, hb, he⟩
-    refine ⟨s⁻¹ * b * s, ?_, ?_⟩
-    · have := (mem_normalizer_iff.1 (h (inv_mem hs)) b).1 hb
-      simpa using this
-    · have : g = φ s⁻¹ * (φ s * g * (φ s)⁻¹) * φ s := by
-        rw [map_inv]
-        group
-      rw [this, ← he]
-      simp [map_mul, map_inv]
-
 theorem map_le_inf_centralizer {S R : Subgroup G₁} (h : S ≤ R ⊓ centralizer (R : Set G₁)) :
     S.map φ ≤ R.map φ ⊓ centralizer ((R.map φ : Subgroup G₂) : Set G₂) := by
   rintro _ ⟨s, hs, rfl⟩
@@ -186,11 +173,6 @@ theorem mem_of_conj_mem_of_inverts {N : Subgroup Γ} {t b : Γ} (hb : b * t * b�
   exact mul_mem hb2 hb2
 
 end Inverts
-
-theorem injective_fin3 {W : Type*} {a b c : W} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    Function.Injective ![a, b, c] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
 section Linear
 
@@ -271,7 +253,7 @@ theorem a3_linear_actor (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X)
   · rw [hM, card_map_of_injective hinj]
     exact hB3
   · rw [hM, hM]
-    exact map_le_normalizer_map hTstB
+    exact H13.NQCat.G2Rad.map_le_normalizer_map hTstB
   ·
     intro k hk hk1
     have hKV : ⁅K, V⁆ = U := by rw [Subgroup.commutator_comm]; exact hVK
@@ -315,7 +297,7 @@ theorem a3_linear_actor (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X)
         rw [hL, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
           one_apply_eq_self, map_sub, hc]
       intro k' hk'
-      exact mem_normalizer_of_conj (key k' hk') fun g hg => by
+      exact mem_normalizer_of_both (key k' hk') fun g hg => by
         simpa using key k'⁻¹ (inv_mem hk') g hg
     have hRU : R ⊓ U = U := by
       rcases hirr _ inf_le_right hRK with h | h
@@ -441,7 +423,7 @@ theorem pRank_three_le_two {X : Subgroup G}
   apply csSup_le'
   rintro r ⟨E, hE, hcard⟩
   have h9 := h3 (E.map X.subtype) (map_subtype_le E)
-    (CFSG.QuasithinUnique.Setup.Lift.isElementaryAbelian_of_equiv
+    (H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm
       (E.equivMapOfInjective X.subtype X.subtype_injective).symm hE)
   rw [card_map_of_injective X.subtype_injective, hcard] at h9
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 (h9.trans (by norm_num))
@@ -474,12 +456,12 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
       mul_mem' := by
         rintro x y ⟨hx, hx'⟩ ⟨hy, hy'⟩
         refine ⟨mul_mem hx hy, fun j hj w hw => ?_⟩
-        rw [SteinbergBQ.RankOneHead.mul_apply', hy' j hj w hw, hx' j hj w hw]
+        rw [gl_mul_apply, hy' j hj w hw, hx' j hj w hw]
       one_mem' := ⟨one_mem _, fun j _ w _ => rfl⟩
       inv_mem' := by
         rintro x ⟨hx, hx'⟩
         refine ⟨inv_mem hx, fun j hj w hw => ?_⟩
-        rw [← hx' j hj w hw, SteinbergBQ.RankOne.inv_apply_apply, hx' j hj w hw] }
+        rw [← hx' j hj w hw, CFSG.gl_inv_apply_apply, hx' j hj w hw] }
   obtain ⟨-, -, hindep, -, -, -, -, ht0, hconjN, htransN⟩ := hNi Ni fun i n => Iff.rfl
   set i₀ : Fin s := ⟨0, hs⟩
   have ht1 : t ≠ 1 := by
@@ -575,11 +557,11 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
     set X₀ : Fin 3 → W := ![p, (b : W →ₗ[ZMod 2] W) p,
       (b : W →ₗ[ZMod 2] W) ((b : W →ₗ[ZMod 2] W) p)]
     have hX₀ : Function.Injective X₀ := by
-      refine injective_fin3 (fun h => hbp h.symm) (fun h => hbp ?_) (fun h => hbp ?_)
+      refine vec3_injective (fun h => hbp h.symm) (fun h => hbp ?_) (fun h => hbp ?_)
       · have h' := congrArg (b : W →ₗ[ZMod 2] W) h
         rw [hbW] at h'
         exact h'
-      · exact (SteinbergBQ.RankOneHead.injective_apply b h).symm
+      · exact (RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective b h).symm
     have hX₀W : ∀ m, X₀ m ∈ Wi i₀ := by
       have hp : p ∈ Wi i₀ := hPW p hpP
       have hbp' : (b : W →ₗ[ZMod 2] W) p ∈ Wi i₀ := hWinv i₀ b hbN p hp
@@ -619,7 +601,7 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
     choose hh hhH hhW hhN using htransN i₀
     let Xs : Fin s → Fin 3 → W := fun j m => (hh j : W →ₗ[ZMod 2] W) (X₀ m)
     have hXs : ∀ j, Function.Injective (Xs j) := fun j =>
-      (SteinbergBQ.RankOneHead.injective_apply (hh j)).comp hX₀
+      (RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective (hh j)).comp hX₀
     have hXsW : ∀ j m, Xs j m ∈ Wi j := fun j m => by
       rw [← hhW j]
       exact Submodule.mem_map_of_mem (hX₀W m)
@@ -633,8 +615,8 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
       intro j g σ hσ m
       show ((hh j * g * (hh j)⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W)
         ((hh j : W →ₗ[ZMod 2] W) (X₀ m)) = (hh j : W →ₗ[ZMod 2] W) (X₀ (σ m))
-      rw [SteinbergBQ.RankOneHead.mul_apply', SteinbergBQ.RankOneHead.mul_apply',
-        SteinbergBQ.RankOne.inv_apply_apply, hσ]
+      rw [gl_mul_apply, gl_mul_apply,
+        CFSG.gl_inv_apply_apply, hσ]
     have hinvol : ∀ j (g : LinearMap.GeneralLinearGroup (ZMod 2) W), g * g = 1 →
         hh j * g * (hh j)⁻¹ * (hh j * g * (hh j)⁻¹) = 1 := by
       intro j g hg
@@ -690,7 +672,7 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
         (hreal j t ht0 ha2 (mul_mem (mul_mem (hhH j) htH) (inv_mem (hhH j))) _ hs12)
         (hreal j (t * b) (mul_mem ht0 hb0) htb2
           (mul_mem (mul_mem (hhH j) (mul_mem htH hbH)) (inv_mem (hhH j))) _
-          fun m => by rw [SteinbergBQ.RankOneHead.mul_apply']; exact hs02 m) (σ j)
+          fun m => by rw [gl_mul_apply]; exact hs02 m) (σ j)
     have h1 := CFSG.QuasithinUnique.Setup.Lift.sym_three_pow_section_forces_three_rank s Y₀ f hf
     have h2 := pRank_three_le_two h3
     omega
@@ -743,7 +725,7 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
         have h1 : (Wi i₀).map (φ y : W →ₗ[ZMod 2] W) = (Wi i₁).map (φ y : W →ₗ[ZMod 2] W) := by
           rw [hj₀, hj₁, hj]
         exact hi01 (hWinj _ _ (Submodule.map_injective_of_injective
-          (SteinbergBQ.RankOneHead.injective_apply (φ y)) h1))
+          (RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective (φ y)) h1))
       change Xor ((Wi i₀).map (φ (y * x₁) : W →ₗ[ZMod 2] W) = Wi i₀)
         ((Wi i₀).map (φ y : W →ₗ[ZMod 2] W) = Wi i₀)
       rw [hmul, hj₀]
@@ -797,7 +779,7 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
       exact hu
     | mul x y _ _ hx hy =>
       intro u hu
-      rw [SteinbergBQ.RankOneHead.mul_apply']
+      rw [gl_mul_apply]
       exact hx _ (hy u hu)
   rcases hWirr i₀ U (by rw [hW0]; exact le_top) hUN with h | h
   · exact Or.inl h

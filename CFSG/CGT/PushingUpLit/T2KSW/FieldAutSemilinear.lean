@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.Coord
 public import CFSG.CGT.PushingUpLit.T2KSW.RD
+import CFSG.Mathlib.FieldTheory.Fixed
 
 public section
 
@@ -202,7 +203,7 @@ theorem card_line_fixed_le [Finite F] (σ : F ≃+* F) (a : (Fin 2 → F) → (F
 theorem card_eq_fixCard_pow [Finite F] (σ : F ≃+* F) : Nat.card F = fixCard σ ^ orderOf σ := by
   have h := CFSG.GorensteinWalter.nat_card_eq_fixedSubfield_card_pow_orderOf F σ
   have e : Nat.card (FixedPoints.subfield (Subgroup.zpowers σ) F) = fixCard σ :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixedSubfield_zpowers_iff σ x)
+    Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixedSubfield_iff σ x)
   rw [← e]
   exact h
 
@@ -225,7 +226,7 @@ theorem ψe_vec (w : Fin 2 → Fq n) : H.D.ψe (H.vec w) = w :=
 include H in
 theorem conj_mem_blockZ {m z : G} (hm : m ∈ M) (hz : z ∈ blockZ L) : m * z * m⁻¹ ∈ blockZ L :=
   ⟨conj_mem_blockU (H.normal hm) hz.1,
-    (Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer (H.normal hm)) z).1 hz.2⟩
+    (Subgroup.mem_normalizer_iff.1 (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (H.normal hm)) z).1 hz.2⟩
 
 include H in
 theorem ψe_conj_congr {m : G} (hm : m ∈ M) {v v' : G} (hv : v ∈ blockU L) (hv' : v' ∈ blockU L)
@@ -423,7 +424,7 @@ theorem exists_mem_Rl_phi_eq_uMat (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hA 
     obtain ⟨s', hs'⟩ := hA r.1 (Rl_le_L r.2) r.2.1
     exact ⟨Multiplicative.ofAdd s', hs'.symm⟩
   have hWR : oTwoIn L ≤ Rl L T :=
-    le_inf (NatBlock.oTwoIn_le_sylow H.le H.normal hT) (oTwoIn_le L)
+    le_inf (NatBlock.oTwoIn_le_sylow H.le H.normal hT) (SixThree.oTwoIn_le L)
   have hker : f.ker = (oTwoIn L).subgroupOf (Rl L T) := by
     ext r
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
@@ -649,7 +650,7 @@ theorem vco_conj_of_theta_eq_zero {x : G} (hx : x ∈ M) {u : G} (hu : u ∈ Qc 
   have hcL : (x * u * x⁻¹) * (x * v * x⁻¹)⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
     have e : (x * u * x⁻¹) * (x * v * x⁻¹)⁻¹ = x * (u * v⁻¹) * x⁻¹ := by group
     rw [e]
-    exact (Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer (H.normal hx)) _).1 hc
+    exact (Subgroup.mem_normalizer_iff.1 (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (H.normal hx)) _).1 hc
   have hco := H.coords_eq_of_mul_inv_mem (u := ⟨x * u * x⁻¹, hxu⟩) (u' := ⟨x * v * x⁻¹, hxvQ⟩) hcL
   have hv' := H.vco_blockU hxv
   refine ⟨?_, ?_⟩
@@ -672,7 +673,7 @@ theorem exists_param (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hA : H.Adapted T
     (hy : y ∈ Rl L T ⊔ Dc L T) :
     ∃ (s : Fq n) (r d : G) (hr : r ∈ L), r ∈ T ∧ d ∈ Dc L T ∧ y = r * d ∧
       H.D.φ ⟨r, hr⟩ = uMat s := by
-  obtain ⟨r, hr, d, hd, rfl⟩ := (Aux.mem_sup_iff_mul (H.Rl_le_normalizer_Dc hT)).1 hy
+  obtain ⟨r, hr, d, hd, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (H.Rl_le_normalizer_Dc hT)).1 hy
   obtain ⟨s, hs⟩ := hA r hr.2 hr.1
   exact ⟨s, r, d, hr.2, hr.1, hd, rfl, hs⟩
 
@@ -862,7 +863,7 @@ theorem theta_eq_zero_iff_mem_sup (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {u :
     rw [e]
     exact mul_mem (Subgroup.mem_sup_right hE) (Subgroup.mem_sup_left hv)
   · intro hu'
-    obtain ⟨v, hv, e, he, rfl⟩ := (Aux.mem_sup_iff_mul (H.blockU_normalizes_Ec hT)).1 hu'
+    obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (H.blockU_normalizes_Ec hT)).1 hu'
     refine (H.theta_eq_zero_iff _).2 ⟨v, hv, ?_⟩
     have : v * e * v⁻¹ ∈ Ec L T :=
       (Subgroup.mem_normalizer_iff.1 (H.blockU_normalizes_Ec hT hv) e).1 he
@@ -1066,7 +1067,7 @@ theorem chi_of_mem_centralizer {d : G} (hd : d ∈ Qc L M) : H.chi ⟨d, hd.1⟩
 include H in
 theorem chi_eq_one_of_mem (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {x : G}
     (hx : x ∈ Rl L T ⊔ Dc L T) (hxM : x ∈ M) : H.chi ⟨x, hxM⟩ = 1 := by
-  obtain ⟨r, hr, d, hd, rfl⟩ := (Aux.mem_sup_iff_mul (H.Rl_le_normalizer_Dc hT)).1 hx
+  obtain ⟨r, hr, d, hd, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (H.Rl_le_normalizer_Dc hT)).1 hx
   have hdQ : d ∈ Qc L M := Dc_le_Qc hT hd
   have e : (⟨r * d, hxM⟩ : ↥M) = ⟨r, H.le hr.2⟩ * ⟨d, hdQ.1⟩ := rfl
   rw [e, map_mul, H.chi_of_mem_L hr.2, H.chi_of_mem_centralizer hdQ, mul_one]
@@ -1103,7 +1104,7 @@ theorem mem_sup_of_chi_eq_one (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {x : G} 
           Matrix (Fin 2) (Fin 2) (Fq n)) * A := by
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun w => ?_
-      simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
       rw [hAmul, hAmul]
       exact H.act_mulVec hxM hl w
     apply Subtype.ext

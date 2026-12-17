@@ -16,7 +16,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndT
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrOddOrbitWitness
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
-public import CFSG.Walter.J1
+import CFSG.Mathlib.Algebra.Group.Basic
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -28,17 +29,12 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem zStarIn_le_coreActionKernel (J : Subgroup G) : zStarIn J ≤ coreActionKernel J := by
-  rw [show zStarIn J = J ⊓ coreActionKernel J from GSThmB.map_fusionZStar_eq J]
-  exact inf_le_right
-
 theorem exists_mul_of_mem_sup_zStar {S J B : Subgroup G} (hS2 : IsPGroup 2 S)
     (hBSJ : B ≤ S ⊓ J) {y : G} (hy : y ∈ B ⊔ S ⊓ zStarIn J) :
     ∃ b ∈ B, ∃ z ∈ S ⊓ zStarIn J, b * z = y := by
   have hcomm : ∀ b ∈ B, ∀ z ∈ S ⊓ zStarIn J, z * b = b * z := fun b hb z hz =>
     mul_comm_of_mem_coreActionKernel hS2 (mem_inf.mp hz).1
-      (zStarIn_le_coreActionKernel J (mem_inf.mp hz).2) (mem_inf.mp (hBSJ hb)).1
+      (GrS5.zStarIn_le_coreActionKernel J (mem_inf.mp hz).2) (mem_inf.mp (hBSJ hb)).1
       (mem_inf.mp (hBSJ hb)).2
   have hBN : B ≤ normalizer ((S ⊓ zStarIn J : Subgroup G) : Set G) := fun b hb =>
     mem_normalizer_iff.mpr fun h => ⟨fun hh => by
@@ -55,11 +51,6 @@ theorem exists_mul_of_mem_sup_zStar {S J B : Subgroup G} (hS2 : IsPGroup 2 S)
     exact hy
   obtain ⟨b, hb, z, hz, rfl⟩ := hy'
   exact ⟨b, hb, z, hz, rfl⟩
-
-omit [Finite G] in
-theorem mul_comm_of_commutator_eq_one {x y : G} (h : x⁻¹ * y⁻¹ * x * y = 1) : x * y = y * x := by
-  calc x * y = y * x * (x⁻¹ * y⁻¹ * x * y) := by group
-    _ = y * x := by rw [h, mul_one]
 
 section Std
 
@@ -98,7 +89,7 @@ theorem jq_mem_l34BHat (hB : IsElemTwo B) {b : G} (hb : b ∈ B) :
   have hbJ : b ∈ J := (mem_inf.mp (hBSJ hb)).2
   refine ⟨(hT _).2 ⟨b, hBSJ hb, hbJ, rfl⟩, fun t ht => ?_, ?_⟩
   · obtain ⟨w, hwP, hwJ, rfl⟩ := hqT0 t ht
-    have hc := (hBc b (hBSJ hb)).2 (mem_sup_left hb) w hwP
+    have hc := (hBc b (hBSJ hb)).2 (Subgroup.mem_sup_left hb) w hwP
     have hcJ : b⁻¹ * w⁻¹ * b * w ∈ J :=
       mul_mem (mul_mem (mul_mem (inv_mem hbJ) (inv_mem hwJ)) hbJ) hwJ
     have hk : jq J ⟨b⁻¹ * w⁻¹ * b * w, hcJ⟩ ∈ q.ker := by
@@ -108,7 +99,7 @@ theorem jq_mem_l34BHat (hB : IsElemTwo B) {b : G} (hb : b ∈ B) :
         (⟨b, hbJ⟩ : ↥J)⁻¹ * (⟨w, hwJ⟩ : ↥J)⁻¹ * ⟨b, hbJ⟩ * ⟨w, hwJ⟩ := rfl
     rw [MonoidHom.mem_ker, e1] at hk
     simp only [map_mul, map_inv] at hk
-    exact mul_comm_of_commutator_eq_one hk
+    exact comm_of_form hk
   · rw [← map_mul]
     exact (congrArg (jq J) (Subtype.ext (hB.2 b hb) :
       (⟨b, hbJ⟩ * ⟨b, hbJ⟩ : ↥J) = 1)).trans (map_one _)
@@ -128,7 +119,7 @@ theorem exists_of_mem_l34BHat (hS2 : IsPGroup 2 S) (hB : IsElemTwo B)
     ((hBc p hpP).1 (commutator_mem_zStarIn_of_central hqker hT hpJ hec))
   have hzb : z * b = b * z :=
     mul_comm_of_mem_coreActionKernel hS2 (mem_inf.mp hz).1
-      (zStarIn_le_coreActionKernel J (mem_inf.mp hz).2) (mem_inf.mp (hBSJ hb)).1
+      (GrS5.zStarIn_le_coreActionKernel J (mem_inf.mp hz).2) (mem_inf.mp (hBSJ hb)).1
       (mem_inf.mp (hBSJ hb)).2
   have hzz : z * z = 1 := by
     calc z * z = b * b * (z * z) := by rw [hB.2 b hb, one_mul]

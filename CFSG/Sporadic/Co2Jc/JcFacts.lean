@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Jc.ModuleFacts
 public import CFSG.Sporadic.Co2Jc.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +51,6 @@ private theorem qA_zero_tA : qA 0 tA = tA := by
   rw [coe_qA_apply (k := 0) (by norm_num) (x := tA), coe_tA, qK_comm_z0 (by norm_num)]
   group
 
-private theorem qA_one_tA : qA 1 tA = tA := by
-  apply Subtype.ext
-  rw [coe_qA_apply (k := 1) (by norm_num) (x := tA), coe_tA, qK_comm_z0 (by norm_num)]
-  group
-
 private theorem qWord_tA_of_lt_two {w : List ℕ} (hw : ∀ k ∈ w, k < 2) :
     qWord w tA = tA := by
   induction w with
@@ -98,7 +94,7 @@ private theorem qWord_flatMap_tA {u : List ℕ} (hu : ∀ k ∈ u, k < 4) :
 private theorem sylS_le_stabilizer :
     sylS ≤ MulAction.stabilizer (MulAut ↥Jc) tA := by
   intro g hg
-  obtain ⟨u, hu, rfl⟩ := exists_word hg
+  obtain ⟨u, hu, rfl⟩ := exists_word_aux hg
   rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
   exact qWord_flatMap_tA hu
 
@@ -155,7 +151,7 @@ theorem card_T0 : Nat.card T0 = 2 ^ 18 := by
 private theorem factorization_natCard_Co2 : (Nat.card K).factorization 2 = 18 := by
   rw [CFSG.Sporadic.Co2Cert.natCard_Co2,
     show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -207,9 +203,9 @@ private noncomputable def subgroupEquiv_E :
 private theorem out_E :
     ∀ α : MulAut ↥(⊤ ⊓ centralizer ({(tA : K)} : Set K)),
       ∃ e : ↥(⊤ ⊓ centralizer ({(tA : K)} : Set K)), α = MulAut.conj e :=
-  CFSG.Sporadic.Co2Schreier.forall_inner_of_mulEquiv
-    (K := ↥(⊤ ⊓ centralizer ({(tA : K)} : Set K)))
-    (H := ↥(centralizer ({z0} : Set K))) subgroupEquiv_E exists_eq_conj_Cz
+  allInner_of_mulEquiv
+    (X := ↥(⊤ ⊓ centralizer ({(tA : K)} : Set K)))
+    (Y := ↥(centralizer ({z0} : Set K))) subgroupEquiv_E exists_eq_conj_Cz
 
 theorem jcFacts_T0 : JcFacts (⊤ : Subgroup K) Jc T0 (tA : K) :=
   { le := le_top

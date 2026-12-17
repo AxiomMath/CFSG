@@ -15,16 +15,12 @@ open Certificates.DepED4Low Certificates.TwoDepSmall Certificates.DepASmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nPB_isRefl_of_valid {q : GGDepANPair} (hq : GGDepELNValid q) :
-    GGDepELIsRefl (ggDepELNRflOf q) :=
-  ⟨ggDepELToZ q.1, ggDepELToZ q.2, ggDepELNValid_dot hq, rfl⟩
-
-private lemma l05nPB_refl_mul_self_of_isRefl (r : Module.End (ZMod 3) (GGDepAE 3 6))
+public lemma l05nPB_refl_mul_self_of_isRefl (r : Module.End (ZMod 3) (GGDepAE 3 6))
     (hr : GGDepELIsRefl r) : r * r = 1 := by
   rcases hr with ⟨c, f, h, rfl⟩
-  exact l05nL6_refl_invol c f h
+  exact l05nLB_depA_refl_mul_self c f h
 
-private lemma l05nPB_fix_refl {q : GGDepANPair} {z : List ℕ} (hq : GGDepELNValid q)
+public lemma l05nPB_fix_refl {q : GGDepANPair} {z : List ℕ} (hq : GGDepELNValid q)
     (hz : z.length = 6) (h : ggDepANDot 3 q.2 z = 0) :
     ggDepELNRflOf q (ggDepELToZ z) = ggDepELToZ z := by
   have hdot : ggDepAdot (ggDepELToZ q.2) (ggDepELToZ z) = 0 := by
@@ -32,9 +28,9 @@ private lemma l05nPB_fix_refl {q : GGDepANPair} {z : List ℕ} (hq : GGDepELNVal
     rw [h] at hcast
     exact hcast.symm
   show ggDepARefl (ggDepELToZ q.1) (ggDepELToZ q.2) (ggDepELToZ z) = ggDepELToZ z
-  rw [l05nNC_refl_apply, hdot, zero_smul, sub_zero]
+  rw [l05nPT_refl_apply, hdot, zero_smul, sub_zero]
 
-private lemma l05nPB_conj_fold (C : Submonoid (Module.End (ZMod 3) (GGDepAE 3 6)))
+public lemma l05nPB_conj_fold (C : Submonoid (Module.End (ZMod 3) (GGDepAE 3 6)))
     (q : GGDepANPair) (hq : GGDepELNValid q) :
     ∀ fixes : List GGDepANPair,
       (∀ g ∈ fixes, GGDepELNValid g) →
@@ -61,19 +57,19 @@ private lemma l05nPB_conj_fold (C : Submonoid (Module.End (ZMod 3) (GGDepAE 3 6)
             = ggDepELNRflOf g * (G * G') * ggDepELNRflOf g := by simp only [mul_assoc]
           _ = ggDepELNRflOf g * 1 * ggDepELNRflOf g := by rw [hGG']
           _ = ggDepELNRflOf g * ggDepELNRflOf g := by rw [mul_one]
-          _ = 1 := l05nPB_refl_mul_self_of_isRefl _ (l05nPB_isRefl_of_valid hgv)
+          _ = 1 := l05nPB_refl_mul_self_of_isRefl _ (DELK.dkHH_isRefl hgv)
       · rw [List.foldr_cons]
         exact (ggDepELNConj_rfl hvrest hgv).1
       · rw [List.foldr_cons, (ggDepELNConj_rfl hvrest hgv).2, hEq]
         simp only [mul_assoc]
 
-private lemma l05nPB_word_cons (news : List GGDepANPair) (q : GGDepANPair) (g : ℕ)
+public lemma l05nPB_word_cons (news : List GGDepANPair) (q : GGDepANPair) (g : ℕ)
     (w : List ℕ) :
     ggDepELNWord news q (g :: w) =
       ggDepANConj 3 (ggDepELNWord news q w) (ggDepELNGen news g) := by
   simp [ggDepELNWord]
 
-private lemma l05nPB_word_J {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELNValid q)
+public lemma l05nPB_word_J {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELNValid q)
     (S : Submonoid (Module.End (ZMod 3) (GGDepAE 3 6)))
     (w : List ℕ) (hw : ∀ g ∈ w, g < 6 + news.length)
     (hmem : ∀ g ∈ w, ggDepELNRflOf (ggDepELNGen news g) ∈ S)
@@ -170,7 +166,7 @@ theorem ggDepELPZTest_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, G
       have hfixz : ggDepELNRflOf (ggDepELNWord news (ggDepELNGen news e.1) e.2) zvec = zvec := by
         rw [← hztest]
         exact l05nPB_fix_refl hv hzl hdotmod
-      exact ⟨hv, hm, l05nPB_isRefl_of_valid hv, hfixz⟩
+      exact ⟨hv, hm, DELK.dkHH_isRefl hv, hfixz⟩
     have horbit : ∀ q ∈ orbP, GGDepELNValid q ∧
         ggDepELNRflOf q ∈ ggDepELPZOrbit A zvec := by
       intro q hq
@@ -216,7 +212,7 @@ theorem ggDepELPZTest_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, G
         (ggDepELNGen_valid hnews (by omega)) hJmem
       have hqinJ : ggDepELNRflOf qin ∈ ggDepELPZJRefl := by
         rw [ggDepELPZJRefl]
-        exact ⟨hqinM, l05nPB_isRefl_of_valid hqinV⟩
+        exact ⟨hqinM, DELK.dkHH_isRefl hqinV⟩
       set fixes : List GGDepANPair := e.2.2.map (fun k => fixP.getD k ([], [])) with hfixes
       have hgetmem : ∀ k ∈ e.2.2, fixP.getD k ([], []) ∈ fixP := by
         intro k hk
@@ -257,7 +253,7 @@ theorem ggDepELPZTest_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, G
       rcases hs with ⟨t, ht, rfl⟩
       obtain ⟨q, hq, rfl⟩ := hTWC t ht
       rw [(ggTWLMatOfPair_lin (p := 3) (N := 7) (horbit q hq).1).2]
-      exact l05nPB_refl_mul_self_of_isRefl _ (l05nPB_isRefl_of_valid (horbit q hq).1)
+      exact l05nPB_refl_mul_self_of_isRefl _ (DELK.dkHH_isRefl (horbit q hq).1)
     have hS_orbit : ∀ s ∈ ggDepELPZOrbit A zvec, s * s = 1 :=
       l05nPB_orbit_involution A zvec (fun s hs => l05nPB_refl_mul_self_of_isRefl s hs.2.1)
     have hSm_sub : Sm ⊆ (M : Set (Module.End (ZMod 3) (GGDepAE 3 6))) := by

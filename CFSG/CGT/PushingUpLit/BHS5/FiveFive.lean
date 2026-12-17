@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS5.FiveA
 public import CFSG.CGT.PushingUpLit.BHS5.Indep
 public import CFSG.CGT.PushingUpLit.BHS.FourSixB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.RankThree.PartOne CFSG.CGT.PushingUp
 section General
 
 variable {G : Type*} [Group G]
-
-theorem conjSub_eq_of_mem_normalizer' {g : G} {H : Subgroup G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjSub g H = H := by
-  ext x
-  rw [mem_conjSub_iff]
-  have := Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) x
-  simpa using this.symm
 
 theorem nonComm_conjSub {H K : Subgroup G} (g : G)
     (h : ∃ a ∈ H, ∃ b ∈ K, a * b ≠ b * a) :
@@ -108,9 +102,9 @@ theorem dCore_genD : dCore (genD P) (Hyp51.offSet P) (genD P ⊓ M) = ∅ := by
   have hcore : A ∈ dCore P (Hyp51.offSet P) M := by
     refine ⟨hA.1, fun g hg => ?_⟩
     have hg' : g ∈ genD P ⊔ T := by rw [genD, sup_eq h hV]; exact hg
-    obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_mem_sup hTN hg'
+    obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_sup hTN hg'
     have h1 : A ≤ conjSub a (genD P ⊓ M) := hA.2 a ha
-    rw [conjSub_mul, conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer (h.minpar.le_M ht))]
+    rw [conjSub_mul, BHS.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer (h.minpar.le_M ht))]
     exact h1.trans (conjSub_mono a inf_le_right)
   rw [dCore_eq_empty h hV] at hcore
   exact hcore
@@ -134,7 +128,7 @@ theorem not_le_M_of_mem {F A : Subgroup (MulAut V)} (hFP : F ≤ P)
   intro hFM
   have h43 := h.hyp43 hV
   exact h43.ne_bot A hA (Hyp51.eq_bot_of_normal_le_M h hFP hFn hFM hAF
-    (isPGroup_of_isElemAbelian2 (h43.elemAb A hA)))
+    (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h43.elemAb A hA)))
 
 omit hV in
 theorem false_of_opResidual_le_bot (hres : opResidual 2 P ≤ ⊥) : False := by
@@ -187,11 +181,11 @@ theorem trans_of_indep {ℰ : Set (Subgroup (MulAut V))}
   have hPconj : ∀ E ∈ 𝒪, ∀ g ∈ P, conjSub g E ∈ 𝒪 := by
     rintro E ⟨t, ht, rfl⟩ g hg
     have hg' : g ∈ genD P ⊔ T := by rw [genD, sup_eq h hV]; exact hg
-    obtain ⟨a, ha, t', ht', rfl⟩ := exists_mul_of_mem_sup hTN hg'
+    obtain ⟨a, ha, t', ht', rfl⟩ := exists_mul_of_sup hTN hg'
     refine ⟨t' * t, T.mul_mem ht' ht, ?_⟩
     have hmem : conjSub (t' * t) E₀ ∈ ℰ := hconj E₀ hE₀ _ (P.mul_mem (h.minpar.T_le ht')
       (h.minpar.T_le ht))
-    rw [conjSub_mul a t', conjSub_mul t' t, conjSub_eq_of_mem_normalizer' (hP'n _ ?_ ha)]
+    rw [conjSub_mul a t', conjSub_mul t' t, BHS.conjSub_eq_of_mem_normalizer (hP'n _ ?_ ha)]
     rw [← conjSub_mul]
     exact hmem
   have hcompl : ∀ E ∈ ℰ \ 𝒪, ∀ g ∈ P, conjSub g E ∈ ℰ \ 𝒪 := by
@@ -207,8 +201,8 @@ theorem trans_of_indep {ℰ : Set (Subgroup (MulAut V))}
     set F₂ : Subgroup (MulAut V) := ⨆ E ∈ ℰ \ 𝒪, E with hF₂
     have hF₁P : F₁ ≤ P := (iSup₂_le fun E hE => (hleP' E (h𝒪ℰ hE)).trans (genD_le h hV))
     have hF₂P : F₂ ≤ P := (iSup₂_le fun E hE => (hleP' E hE.1).trans (genD_le h hV))
-    have hF₁n : P ≤ Subgroup.normalizer (F₁ : Set (MulAut V)) := le_normalizer_iSup hPconj
-    have hF₂n : P ≤ Subgroup.normalizer (F₂ : Set (MulAut V)) := le_normalizer_iSup hcompl
+    have hF₁n : P ≤ Subgroup.normalizer (F₁ : Set (MulAut V)) := FourTwoTools.le_normalizer_iSup hPconj
+    have hF₂n : P ≤ Subgroup.normalizer (F₂ : Set (MulAut V)) := FourTwoTools.le_normalizer_iSup hcompl
     obtain ⟨A₀, hA₀, hA₀E⟩ := hsub E₀ hE₀
     obtain ⟨A₁, hA₁, hA₁E⟩ := hsub E₁ hE₁
     have hE₀𝒪 : E₀ ∈ 𝒪 := ⟨1, T.one_mem, (conjSub_one E₀).symm⟩
@@ -353,7 +347,7 @@ theorem five_five (hsym : BHSSymType) (h : Hyp51 P T M) (hV : ∀ v : V, v ^ 2 =
     by_cases h3 : 3 ≤ Nat.card A
     · exact Or.inl (slType2_of_card_ge_three h43' hV hAout h3)
     · right
-      have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian2 (h43.elemAb A hA)
+      have hA2 : IsPGroup 2 A := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h43.elemAb A hA)
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hA2
       have hbot : A ≠ ⊥ := h43.ne_bot A hA
       have hcard : Nat.card A = 2 := by

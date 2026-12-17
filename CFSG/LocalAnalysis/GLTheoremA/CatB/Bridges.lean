@@ -8,23 +8,14 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerOmega
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.Models.Blueprint
 public import CFSG.Blueprint.SourceClassicalTransportOrthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
-
-theorem exists_lieIndex {S : Type} [Group S] {P : LieTypeIndex → Prop}
-    (h : catalogIs S (onLie P)) :
-    ∃ (d : LieTypeIndex) (hv : d.Valid), P d ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨d, hv⟩) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic _ _ => exact hi.elim
-  | alternating _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie j => exact ⟨j.1, j.2, hi, ⟨e⟩⟩
 
 theorem lieIndex_isSp6two {S : Type} [Group S] (h : catalogIs S S9.isSp6two) :
     ∃ (q : PrimePower) (hv : (LieTypeIndex.B 3 q).Valid), q.card = 2 ∧
@@ -97,12 +88,6 @@ theorem lieIndex_isD4two {S : Type} [Group S] (h : catalogIs S S9.isD4two) :
     · exact hP.elim
   | _ => exact hP.elim
 
-theorem exists_ringEquiv_zmod_two {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Nonempty (K ≃+* ZMod 2) := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hK, ZMod.card])⟩
-
 @[expose] noncomputable def statedProjZMod2Equiv {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Subgroup (GL ι (ZMod 2))) : StatedProj H ≃* H :=
   (QuotientGroup.quotientMulEquivOfEq (by
@@ -121,12 +106,12 @@ theorem exists_ringEquiv_zmod_two {K : Type} [Field K] (hK : Nat.card K = 2) :
 theorem bridge_sp6two {S : Type} [Group S] (h : catalogIs S S9.isSp6two) :
     Nonempty (S ≃* CFSG.Sporadic.Co2Smith.Sp62) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isSp6two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
   · rw [h1, h2] at hm
     obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
-    obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (K := K) (by rw [hK]; norm_num)
+    obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (F := K) (by rw [hK]; norm_num)
     exact ⟨e'.trans (statedProjEquivZMod2 φ
       (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSp φ 3))⟩
   · rw [h1, h2] at hm
@@ -135,9 +120,9 @@ theorem bridge_sp6two {S : Type} [Group S] (h : catalogIs S S9.isSp6two) :
 theorem bridge_u4two {S : Type} [Group S] (h : catalogIs S S9.isU4two) :
     Nonempty (S ≃* CFSG.GH74.Exceptional.PSp43) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   have : Fintype K := Fintype.ofFinite K
@@ -153,18 +138,18 @@ theorem bridge_u4two {S : Type} [Group S] (h : catalogIs S S9.isU4two) :
 theorem bridge_u5two {S : Type} [Group S] (h : catalogIs S S9.isU5two) :
     Nonempty (S ≃* CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.SU52) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU5two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 4 q hv e
+  have hm := lieModel_twistedA_pp 4 q hv e
   rw [h1, h2] at hm
   exact CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.modelEquiv (hm.toBlueprint (by decide))
 
 theorem bridge_u3eight {S : Type} [Group S] (h : catalogIs S S9.isU3eight) :
     Nonempty (S ≃* StatedProj (StatedSU 3 (2 ^ 3) (GaloisField 2 6))) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU3eight h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 2 q hv e
+  have hm := lieModel_twistedA_pp 2 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   have : Fintype K := Fintype.ofFinite K
@@ -180,11 +165,6 @@ section Omega
 open Matrix CFSG.Adapters.RankTwoModelTransports CFSG.Blueprint.EvenSource
 
 variable {K L : Type} [Field K] [Field L]
-
-theorem statedQuadPlus_map (φ : K ≃+* L) (n : ℕ) (v : Fin n ⊕ Fin n → K) :
-    StatedQuadPlus n L (φ ∘ v) = φ (StatedQuadPlus n K v) := by
-  unfold StatedQuadPlus
-  simp [map_sum, map_mul]
 
 theorem map_matrixOrthogonal_plus (φ : K ≃+* L) (n : ℕ) :
     (matrixOrthogonal (StatedQuadPlus n K)).map
@@ -213,10 +193,10 @@ theorem map_matrixOrthogonal_plus (φ : K ≃+* L) (n : ℕ) :
     have hw : φ ∘ (φ.symm ∘ w) = w := by funext x; simp
     have h1 := hmul (φ.symm ∘ w)
     rw [hw] at h1
-    rw [h1, statedQuadPlus_map, this, ← statedQuadPlus_map, hw]
+    rw [h1, Blueprint.EvenSource.statedQuadPlus_map, this, ← Blueprint.EvenSource.statedQuadPlus_map, hw]
   · intro H v
     have := H (φ ∘ v)
-    rw [hmul v, statedQuadPlus_map, statedQuadPlus_map] at this
+    rw [hmul v, Blueprint.EvenSource.statedQuadPlus_map, Blueprint.EvenSource.statedQuadPlus_map] at this
     exact φ.injective this
 
 theorem glCongr_statedOmega_plus (φ : K ≃+* L) (n : ℕ) :
@@ -230,12 +210,12 @@ end Omega
 theorem bridge_d4two {S : Type} [Group S] (h : catalogIs S S9.isD4two) :
     Nonempty (S ≃* CFSG.AGLEmbedding.Om8) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isD4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
-  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (K := K) (by rw [hK]; norm_num)
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (F := K) (by rw [hK]; norm_num)
   exact ⟨e'.trans (statedProjEquivZMod2 φ (glCongr_statedOmega_plus φ 4))⟩
 
 def pp2 : PrimePower := ⟨2, 1, Nat.prime_two, Nat.one_pos⟩
@@ -277,3 +257,72 @@ theorem catalogIs_u4two_of_statedProj {X : Type} [Group X] {K : Type} [Field K] 
 
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U48
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.CatB
+
+public theorem card_of_isU4two {S : Type} [Group S] (h : catalogIs S S9.isU4two) : Nat.card S = 25920 := by
+  obtain ⟨g⟩ := bridge_u4two h
+  rw [Nat.card_congr g.toEquiv]
+  exact CFSG.LieType.Multipliers.U42.card_PSp43
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.U48
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265A
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+variable {Ω : Type} [Group Ω] [Finite Ω] {K : Subgroup Ω}
+
+omit [Finite Ω] in
+public theorem three_dvd_card_of_sp6 (hJ : catalogIs (PSimple 3 K) S9.isSp6two) :
+    3 ∣ Nat.card ↥K := by
+  obtain ⟨e⟩ := CatB.bridge_sp6two hJ
+  have hc : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
+    rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
+      show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.prod_insert (by norm_num),
+      Finset.prod_pair (by norm_num)]
+    norm_num
+  have h3 : 3 ∣ Nat.card (PSimple 3 K) := by
+    rw [(Nat.card_congr e.toEquiv).trans hc]
+    norm_num
+  exact h3.trans ((Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _))
+
+end CFSG.LocalAnalysis.GLTheoremA.S265A
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem i1416_chev3_of_u42 {S : Type} [Group S] (h : catalogIs S S9.isU4two) : IsChevSimple 3 S := by
+  obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU4two h
+  exact Or.inr ⟨.lie ⟨.twistedA 3 q, hv⟩, ⟨hq2, rfl⟩, ⟨e⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+open CFSG.LocalAnalysis.GLTheoremA.CatB
+
+public theorem lieIndex_u6two {S : Type} [Group S] (h : catalogIs S S9.isU6two) :
+    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 5 q).Valid), q.card = 2 ∧
+      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
+  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
+  cases d with
+  | twistedA r q =>
+    rcases r with _ | _ | _ | _ | _ | _ | r
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact ⟨q, hv, hP, ⟨e⟩⟩
+    · exact hP.elim
+  | _ => exact hP.elim
+
+end CFSG.LocalAnalysis.GLTheoremA

@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec8.Item86ResProofUnitary
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 
 public section
 
@@ -24,12 +27,6 @@ open scoped commutatorElement
 
 namespace Item812Res6
 
-theorem eq_bot_of_isPerfect_of_isSolvable {H : Type*} [Group H] {P : Subgroup H}
-    (hp : Group.IsPerfect P) (hs : Group.IsSolvable P) : P = ⊥ := by
-  by_contra hne
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  exact Group.IsPerfect.not_isSolvable P hs
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem eq_one_of_mem_theta_of_pow {Y : Subgroup G} {x : G}
@@ -37,7 +34,7 @@ theorem eq_one_of_mem_theta_of_pow {Y : Subgroup G} {x : G}
     x = 1 := by
   obtain ⟨t, ht, rfl⟩ := hx
   have hk' : t ^ 3 ^ k = 1 := Subtype.ext (by simpa using hk)
-  have := KFacts.eq_one_of_pow_three_pow_eq_one (Item812Res4.not_dvd_card_core Y) ht hk'
+  have := KFacts.eq_one_of_pow_three_pow_eq_one (KFacts.not_three_dvd_card_aschbacherSolvableCore Y) ht hk'
   simp [this]
 
 theorem actY_eq_one_of_commutator_mem {Y : Subgroup G} {w : Subgroup.normalizer (Y : Set G)}
@@ -136,7 +133,7 @@ theorem mem_normalizer_of_trivial_mod_theta {X Y J : Subgroup G} {b u : G}
     u ∈ Subgroup.normalizer (X : Set G) := by
   by_contra hu
   have hne := Sec6.ne_map_conj_of_not_mem_normalizer hu
-  have hXu := Sec6.map_conj_mem_thetaComponentsAt hub hX
+  have hXu := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hub hX
   have hcomm := Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hX hXu hne
   set θC := inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G)) with hθC
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 Y) with hπ
@@ -190,7 +187,7 @@ theorem mem_normalizer_of_trivial_mod_theta {X Y J : Subgroup G} {b u : G}
       calc Ĵ = ⁅Ĵ, Ĵ⁆ := (Subgroup.isPerfect_iff.mp hĴp).symm
         _ ≤ Ŝ := hle
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h1)
-  have hĴ1 : Ĵ = ⊥ := eq_bot_of_isPerfect_of_isSolvable hĴp hĴs
+  have hĴ1 : Ĵ = ⊥ := GroupTheory.eq_bot_of_isPerfect_of_isSolvable hĴp hĴs
   have hJθ : ∀ y : G, ∀ hy : y ∈ J, (⟨y, hJY hy⟩ : Y) ∈ aschbacherSolvableCore 3 Y := by
     intro y hy
     have h1 : π ⟨y, hJY hy⟩ ∈ Ĵ := ⟨⟨y, hJY hy⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
@@ -205,7 +202,7 @@ theorem mem_normalizer_of_trivial_mod_theta {X Y J : Subgroup G} {b u : G}
   have hfinj : Function.Injective f := by
     intro y z h
     exact Subtype.ext (congrArg (fun w : aschbacherSolvableCore 3 Y => ((w : Y) : G)) h)
-  exact hJ (eq_bot_of_isPerfect_of_isSolvable hJp
+  exact hJ (GroupTheory.eq_bot_of_isPerfect_of_isSolvable hJp
     (Group.isSolvable_of_isSolvable_injective hfinj))
 
 theorem false_of_mem_normalizer_of_pow {X : Subgroup G} {a u : G}
@@ -304,7 +301,7 @@ theorem zpowers_sup_inf_eq {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G}
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc x hx a haA)
   obtain ⟨Pa, hPa, hAPa⟩ :=
-    Item812Res4.exists_isMaxPSub_le (Item812Res4.isPGroup_of_isElemAbelian hAab) hAC
+    Item812Res4.exists_isMaxPSub_le (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) hAC
   refine le_antisymm (sup_le ((Subgroup.zpowers_le).mpr haA) inf_le_left) fun x hx => ?_
   obtain ⟨y, hyPY, hva, -⟩ := exists_mem_inf_of_pow_three h hPa (hAPa hx) (hAab.2 x hx)
   have hyA : y ∈ A := by
@@ -335,7 +332,7 @@ theorem fin812PaExp_of_84 (h84 : Pair84A) : Fin812PaExp := by
   set H := Subgroup.centralizer ({a} : Set G) with hH
   have hNY := h.normalizer_zpowers_le_normalizer_Y
   have hHN : H ≤ Subgroup.normalizer (Y : Set G) := fun x hx =>
-    hNY (Item812Res2.mem_normalizer_zpowers_of_commute
+    hNY (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_singleton_iff.mp hx))
   have hPaH : Pa ≤ H := hPa.1
   have hPap : IsPGroup 3 Pa := hPa.2.1
@@ -345,7 +342,7 @@ theorem fin812PaExp_of_84 (h84 : Pair84A) : Fin812PaExp := by
     · exact KFacts.InducesStdKind.inducesOuterTheta X hk (by decide)
   have hJ : sec8J X a ≠ ⊥ := sec8J_ne_bot_of_projSp hout ha3 h.item89_X
   have hJp : Group.IsPerfect (sec8J X a) :=
-    Item86ResProof.isPerfect_inSubgroup_perfectResidual' _
+    Item87Proof.isPerfect_residual _
   have hJX : sec8J X a ≤ X := (Subgroup.map_subtype_le _).trans inf_le_left
   have hJY : sec8J X a ≤ Y := le_sup_right.trans h.le_Y
   obtain ⟨k, hk⟩ := hPap ⟨w, hwPa⟩

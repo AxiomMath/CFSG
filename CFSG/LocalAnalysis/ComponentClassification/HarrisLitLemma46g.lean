@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46gTools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46c
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSemidihedralQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -79,7 +83,7 @@ theorem pCore_cyclic_or_dihedral [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b 
         rw [pow_one]
         exact IsKleinFour.nonempty_mulEquiv
   ·
-    rcases GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral (by omega : 1 ≤ k)
+    rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group (by omega : 1 ≤ k)
       (((pCore 2 _).subgroupOf (pCore 2 _ ⊔ zpowers (hσ.tBar i j))).map eQ.toMonoidHom) with
       hc | ⟨k', hk', ⟨eH⟩⟩
     · exact .inl ((eP.trans (equivMapOfInjective _ _ eQ.injective)).isCyclic.mpr hc)
@@ -99,7 +103,7 @@ theorem pCore_cyclic_or_dihedral [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b 
         rw [eq_bot_iff]
         intro x hx
         rw [mem_bot]
-        rcases eq_one_or_eq_of_mem_zpowers_two htbo x.2 with h1 | h1
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements htbo x.2 with h1 | h1
         · exact Subtype.ext h1
         · exact absurd (by rw [← h1]; exact hx) htbP
       have hidx : ((pCore 2 _).subgroupOf (pCore 2 _ ⊔ zpowers (hσ.tBar i j))).index = 2 := by
@@ -135,7 +139,7 @@ theorem closure_odd_le_centralizer_pCore [IsSimpleGroup X] (hnonab : ∃ a b : X
   have hP2 : IsPGroup 2 ↥(pCore 2 (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) := pCore_isPGroup
   rcases hσ.pCore_cyclic_or_dihedral hnonab hK hSch hFC hKC i j hQ with hc | ⟨k, hk, ⟨e⟩⟩
   · exact mem_centralizer_of_odd_of_isPGroup_mulAut
-      (FiveTransitive.CyclicTwoAutomorphismKernel.automorphism_two_group hP2) hx
+      (automorphism_two_group hP2) hx
   · rcases Nat.lt_or_ge k 2 with hk2 | hk2
     · have hk1 : k = 1 := by omega
       subst hk1

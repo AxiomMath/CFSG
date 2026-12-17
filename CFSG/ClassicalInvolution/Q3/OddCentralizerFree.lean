@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.TheoremQNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,33 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 
 @[expose] def OddCoreFreeInvolutions (S : Subgroup G) : Prop :=
   ∀ s ∈ S, s * s = 1 → oddCoreIn (S ⊓ Subgroup.centralizer ({s} : Set G)) = ⊥
-
-omit [Finite G] in
-theorem mem_sup_iff_of_commute {R R' : Subgroup G} (hc : ∀ a ∈ R, ∀ b ∈ R', a * b = b * a)
-    {x : G} : x ∈ R ⊔ R' ↔ ∃ a ∈ R, ∃ b ∈ R', a * b = x := by
-  constructor
-  · intro hx
-    let P : Subgroup G :=
-      { carrier := {x | ∃ a ∈ R, ∃ b ∈ R', a * b = x}
-        one_mem' := ⟨1, R.one_mem, 1, R'.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', R.mul_mem ha ha', b * b', R'.mul_mem hb hb', ?_⟩
-          have h := hc a' ha' b hb
-          calc a * a' * (b * b') = a * (a' * b) * b' := by group
-            _ = a * (b * a') * b' := by rw [h]
-            _ = a * b * (a' * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, R.inv_mem ha, b⁻¹, R'.inv_mem hb, ?_⟩
-          rw [mul_inv_rev]
-          exact hc a⁻¹ (R.inv_mem ha) b⁻¹ (R'.inv_mem hb) }
-    have hle : R ⊔ R' ≤ P :=
-      sup_le (fun a ha => ⟨a, ha, 1, R'.one_mem, by simp⟩)
-        (fun b hb => ⟨1, R.one_mem, b, hb, by simp⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
 
 theorem eq_one_of_central_of_oddCoreIn_eq_bot {X₁ : Subgroup G} (hX₁ : oddCoreIn X₁ = ⊥) {x : G}
     (hx : x ∈ X₁) (hcent : ∀ r ∈ X₁, x * r = r * x) {m : ℕ} (hm : Odd m) (hxm : x ^ m = 1) :
@@ -108,32 +84,11 @@ theorem commute_of_oddCoreIn_inf_eq_bot {W X₁ : Subgroup G} {s n : G} (hX₁W 
   rw [hX₁, Subgroup.mem_bot] at h1
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
-omit [Finite G] in
-theorem commutator_pair {R R' : Subgroup G} (hc : ∀ a ∈ R, ∀ b ∈ R', a * b = b * a) {n₁ a n₂ b : G}
-    (hn₁ : n₁ ∈ R) (ha : a ∈ R) (hn₂ : n₂ ∈ R') (hb : b ∈ R') :
-    ⁅n₁ * n₂, a * b⁆ = ⁅n₁, a⁆ * ⁅n₂, b⁆ := by
-  have e1 : n₂ * a = a * n₂ := (hc a ha n₂ hn₂).symm
-  have e2 : n₁⁻¹ * (n₂ * b * n₂⁻¹) = (n₂ * b * n₂⁻¹) * n₁⁻¹ :=
-    hc n₁⁻¹ (R.inv_mem hn₁) (n₂ * b * n₂⁻¹)
-      (R'.mul_mem (R'.mul_mem hn₂ hb) (R'.inv_mem hn₂))
-  have e3 : a⁻¹ * (n₂ * b * n₂⁻¹ * b⁻¹) = (n₂ * b * n₂⁻¹ * b⁻¹) * a⁻¹ :=
-    hc a⁻¹ (R.inv_mem ha) (n₂ * b * n₂⁻¹ * b⁻¹)
-      (R'.mul_mem (R'.mul_mem (R'.mul_mem hn₂ hb) (R'.inv_mem hn₂)) (R'.inv_mem hb))
-  calc ⁅n₁ * n₂, a * b⁆ = n₁ * n₂ * (a * b) * (n₂⁻¹ * n₁⁻¹) * (b⁻¹ * a⁻¹) := by
-        simp only [commutatorElement_def, mul_inv_rev]
-    _ = n₁ * (n₂ * a) * b * n₂⁻¹ * n₁⁻¹ * b⁻¹ * a⁻¹ := by group
-    _ = n₁ * (a * n₂) * b * n₂⁻¹ * n₁⁻¹ * b⁻¹ * a⁻¹ := by rw [e1]
-    _ = n₁ * a * (n₂ * b * n₂⁻¹ * n₁⁻¹) * b⁻¹ * a⁻¹ := by group
-    _ = n₁ * a * (n₁⁻¹ * (n₂ * b * n₂⁻¹)) * b⁻¹ * a⁻¹ := by rw [← e2]
-    _ = n₁ * a * n₁⁻¹ * ((n₂ * b * n₂⁻¹ * b⁻¹) * a⁻¹) := by group
-    _ = n₁ * a * n₁⁻¹ * (a⁻¹ * (n₂ * b * n₂⁻¹ * b⁻¹)) := by rw [← e3]
-    _ = ⁅n₁, a⁆ * ⁅n₂, b⁆ := by simp only [commutatorElement_def]; group
-
 theorem oddCoreFreeInvolutions_sup {R R' : Subgroup G} (hc : ∀ a ∈ R, ∀ b ∈ R', a * b = b * a)
     (hi : R ⊓ R' = ⊥) (hR : OddCoreFreeInvolutions R) (hR' : OddCoreFreeInvolutions R') :
     OddCoreFreeInvolutions (R ⊔ R') := by
   intro s hs hs2
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hc).mp hs
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).mp hs
   have hab : a * b = b * a := hc a ha b hb
   have hsq : a * a * (b * b) = 1 := by
     have : a * b * (a * b) = a * a * (b * b) := by
@@ -207,7 +162,7 @@ theorem oddCoreFreeInvolutions_sup {R R' : Subgroup G} (hc : ∀ a ∈ R, ∀ b 
   intro n hn
   rw [Subgroup.mem_bot]
   have hnC : n ∈ (R ⊔ R') ⊓ Subgroup.centralizer ({a * b} : Set G) := oddCoreIn_le _ hn
-  obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ := (mem_sup_iff_of_commute hc).mp hnC.1
+  obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ := (mem_sup_of_forall_commute hc).mp hnC.1
   have hcn : Commute n₁ n₂ := hc n₁ hn₁ n₂ hn₂
   have hcomm₁ : ∀ r ∈ R ⊓ Subgroup.centralizer ({a * b} : Set G), n₁ * r = r * n₁ := by
     have h := commute_of_oddCoreIn_inf_eq_bot (W := R ⊔ R') (s := a * b)
@@ -268,7 +223,7 @@ theorem oddCoreFreeInvolutions_sup {R R' : Subgroup G} (hc : ∀ a ∈ R, ∀ b 
     exact mul_left_cancel this
   have hcab : ⁅n₁ * n₂, a * b⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr
     (Subgroup.mem_centralizer_singleton_iff.mp hnC.2)
-  rw [commutator_pair hc hn₁ ha hn₂ hb] at hcab
+  rw [comm_prod hc hn₁ ha hn₂ hb] at hcab
   have hu : ⁅n₁, a⁆ ∈ R := by
     have : ⁅n₁, a⁆ = n₁ * (a * n₁⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
     rw [this]

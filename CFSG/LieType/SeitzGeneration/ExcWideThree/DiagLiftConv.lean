@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -60,7 +62,7 @@ theorem fixed_lift_class_trivial {k : Type} [Field k] [Finite k] (φ : k →+* k
     rw [hn1, hT0, nWord_conj_minTorus, hu0, foldr_e6StarS_zpow, hT1]
     congr 1
     funext l
-    rw [wordProd_smul_eq_foldr]
+    rw [rf_wordProd_smul_eq_foldr]
   set yh := g1 * T0 * g1⁻¹ with hyh
   have hyhπ : ((e6Isogeny k yh : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
       g0 * rootDiagUnit Tag.E6 (e6RootParams u0) * g0⁻¹ := by
@@ -174,7 +176,7 @@ theorem not_mem_adjointGroup_of_not_fixed {K : Type} [Field K] [Finite K]
   have hF₃ : baseChangeGL φ g3 = g3 * canonicalRep (coxeterSystem Tag.E6) K₃ w := by
     apply hbcinj
     rw [baseChangeGL_baseChangeGL, hφL, ← baseChangeGL_baseChangeGL, hg3, map_mul,
-      baseChangeGL_canonicalRep, hg3, ← units_map_entrywiseHom_eq_baseChangeGL]
+      baseChangeGL_canonicalRep, hg3, ← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact hg0
   have hω₃3 : ω₃ ^ 3 = 1 := by
     apply units_map_subtype_injective K₃
@@ -202,7 +204,7 @@ theorem not_mem_adjointGroup_of_not_fixed {K : Type} [Field K] [Finite K]
     funext i
     simp only [e6RootParams]
     rw [show (∏ l, (ω ^ m l) ^ Tag.E6.cartan l i) = ω ^ (∑ l, Tag.E6.cartan l i * m l) by
-      rw [← liftProd_zpow_sum]
+      rw [← prodZpowSum]
       refine Finset.prod_congr rfl fun l _ => ?_
       rw [← zpow_mul, mul_comm]]
     rw [← zpow_natCast]
@@ -210,10 +212,10 @@ theorem not_mem_adjointGroup_of_not_fixed {K : Type} [Field K] [Finite K]
   have hπ : ((e6Isogeny K₃ x : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃) =
       g3 * rootDiagUnit Tag.E6 (e6RootParams (fun l => ω₃ ^ m l)) * g3⁻¹ := by
     apply hbcinj
-    rw [hxπ, hbcι, hy, map_mul, map_mul, map_inv, hg3, baseChangeGL_rootDiagUnit]
+    rw [hxπ, hbcι, hy, map_mul, map_mul, map_inv, hg3, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     have hd : (fun i => Units.map K₃.subtype.toMonoidHom
         (e6RootParams (fun l => ω₃ ^ m l) i)) = fun i => ω ^ k i := by
-      rw [← hparams, ← e6RootParams_map']
+      rw [← hparams, ← SmallQ3.e6RootParams_map]
       congr 1
       funext l
       simp only [map_zpow]

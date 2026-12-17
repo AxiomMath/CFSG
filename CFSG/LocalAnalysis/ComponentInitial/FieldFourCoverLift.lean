@@ -13,35 +13,6 @@ open Subgroup
 
 variable {X P : Type*} [Group X] [Group P]
 
-theorem card_comap_of_surjective [Finite X] {f : X →* P} (hf : Function.Surjective f)
-    (H : Subgroup P) : Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  let ψ : H.comap f →* H := (f.comp (H.comap f).subtype).codRestrict _ fun x => x.2
-  have hψ : Function.Surjective ψ := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hψker : ψ.ker = f.ker.subgroupOf (H.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, ← OneMemClass.coe_eq_one]
-    rfl
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, hψker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (f.ker_le_comap H)).toEquiv] at h1
-  exact h1
-
-theorem isElementaryAbelian_of_sq_eq_one {H : Subgroup X} (h : ∀ x ∈ H, x ^ 2 = 1) :
-    CFSG.IsElementaryAbelian 2 H := by
-  have h' : ∀ x : H, x ^ 2 = 1 := fun x => Subtype.ext (by
-    rw [Subgroup.coe_pow, h x x.2, Subgroup.coe_one])
-  have hinv : ∀ x : H, x⁻¹ = x := fun x => by
-    rw [inv_eq_iff_mul_eq_one, ← sq, h']
-  have hcomm : IsMulCommutative H := ⟨⟨fun a b => by
-    calc a * b = (a * b)⁻¹ := (hinv _).symm
-      _ = b * a := by rw [mul_inv_rev, hinv, hinv]⟩⟩
-  exact
-    { toIsMulCommutative := hcomm
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one h' }
-
 section Central
 
 variable {π : X →* P}

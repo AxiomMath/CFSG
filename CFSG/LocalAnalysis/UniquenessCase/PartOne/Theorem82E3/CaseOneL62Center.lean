@@ -123,7 +123,7 @@ private theorem card_inf_normalizer_eq_eighty_one (hP : Nat.card h.P = 81)
   let Q : Subgroup G := S ⊓ Subgroup.normalizer (h.A : Set G)
   have hQ3 : IsPGroup 3 Q := hS.to_inf_left
   have hQM : Q ≤ D.M := (inf_le_right : Q ≤ Subgroup.normalizer (h.A : Set G)).trans hNA
-  obtain ⟨R, hR, hQR⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge
+  obtain ⟨R, hR, hQR⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge
     (p := 3) hQM hQ3
   have hRcard : Nat.card R = 81 := by
     have hReq : Nat.card R = 3 ^ (Nat.card ↥D.M).factorization 3 :=
@@ -312,7 +312,7 @@ theorem forall_ne_zero_of_commute_of_l62 (hCA : K7L6TwoCentA) (hlie : IsLie811 c
     have hcard := congrArg (fun K : Subgroup G => Nat.card K) hEq
     rw [h.card_A, hP] at hcard
     norm_num at hcard
-  obtain ⟨t, htP, htA⟩ := _root_.IsConcreteLE.exists_of_lt hAP
+  obtain ⟨t, htP, htA⟩ := _root_.exists_mem_notMem_of_lt hAP
   obtain ⟨σ, ε, hε, hsig⟩ := s.exists_signed_perm_of_mem_P htP
   let tbar : c.Lbar := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥c.L) ⟨t, h.P_le_L htP⟩
   let Tf : (Fin 3 → ZMod 3) → (Fin 3 → ZMod 3) := fun u i => ε i * u (σ i)
@@ -352,7 +352,7 @@ private theorem exists_conj_maps_of_l62 (hP : Nat.card h.P = 81)
   have hQM : Q ≤ D.M := (inf_le_right : Q ≤ Subgroup.normalizer (h.A : Set G)).trans hNA
   have hQ3 : IsPGroup 3 Q := hS.to_inf_left
   have hQcard : Nat.card Q = 81 := card_inf_normalizer_eq_eighty_one hP hNA hS hAS hlt
-  obtain ⟨k, hkM, hk⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup
     (p := 3) h.sylow hQM hQ3
   have hQmap : Q.map (MulAut.conj k⁻¹).toMonoidHom = h.P := by
     apply Subgroup.eq_of_le_of_card_ge ?_ ?_

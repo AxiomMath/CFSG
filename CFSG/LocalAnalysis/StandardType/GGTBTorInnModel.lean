@@ -25,7 +25,7 @@ theorem exists_innModel_of_tbGroup {I : Set (MulAut R)}
   have heq : ∀ l, e l = ψ l := fun _ => rfl
   let B : Subgroup (MulAut R) := A.map (MulAut.congr e).toMonoidHom
   let j : R →* MulAut R := MulAut.conj
-  have hj : Function.Injective j := CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+  have hj : Function.Injective j := conj_injective_of_center_bot hcenter
   have hBinn : B ≤ j.range := by
     rintro _ ⟨a, ha, rfl⟩
     obtain ⟨φ, hφ, hφeq⟩ := hAI a ha

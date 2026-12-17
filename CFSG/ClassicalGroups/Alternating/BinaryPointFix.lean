@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticTransvection
 public import CFSG.ClassicalGroups.Alternating.Transvections
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -16,7 +19,7 @@ theorem apply_eq_zero_of_mul_apply_eq (hB : B.IsAlt) {u w y : V} (huw : B u w = 
     (hy : ((binarySymplecticTransvection B hB u * binarySymplecticTransvection B hB w :
       LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) y = y) :
     B y u = 0 ∧ B y w = 0 := by
-  rw [gl_mul_apply, binarySymplecticTransvection_apply, binarySymplecticTransvection_apply,
+  rw [i285_mul_apply, binarySymplecticTransvection_apply, binarySymplecticTransvection_apply,
     map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, add_assoc] at hy
   have h0 : (B y u + B y w * B w u) • u + B y w • w = 0 := by
     rw [add_comm]
@@ -37,21 +40,7 @@ theorem mul_apply_of_apply_eq_zero (hB : B.IsAlt) {u w v : V} (hu : B v u = 0)
       LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v = v := by
   have h1 : (binarySymplecticTransvection B hB w : V →ₗ[ZMod 2] V) v = v := by
     rw [binarySymplecticTransvection_apply, hw, zero_smul, add_zero]
-  rw [gl_mul_apply, h1, binarySymplecticTransvection_apply, hu, zero_smul, add_zero]
-
-theorem linearIndependent_pair_of_ne {a b : V} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
-    LinearIndependent (ZMod 2) ![a, b] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  rcases zmod_two_cases s with rfl | rfl <;> rcases zmod_two_cases t with rfl | rfl
-  · exact ⟨rfl, rfl⟩
-  · rw [zero_smul, one_smul, zero_add] at hst
-    exact absurd hst hb
-  · rw [zero_smul, one_smul, add_zero] at hst
-    exact absurd hst ha
-  · rw [one_smul, one_smul] at hst
-    refine absurd ?_ hab
-    rw [← sub_eq_zero, sub_eq_add_neg, ZModModule.neg_eq_self, hst]
+  rw [i285_mul_apply, h1, binarySymplecticTransvection_apply, hu, zero_smul, add_zero]
 
 theorem eq_zero_or_eq_of_forall [FiniteDimensional (ZMod 2) V] (hB : B.IsAlt)
     (hBn : B.Nondegenerate) (hdim : 3 ≤ finrank (ZMod 2) V) {v₀ y : V} (hv₀ : v₀ ≠ 0)
@@ -60,9 +49,9 @@ theorem eq_zero_or_eq_of_forall [FiniteDimensional (ZMod 2) V] (hB : B.IsAlt)
   rw [not_or] at hne
   obtain ⟨hy0, hyv⟩ := hne
   obtain ⟨u, hu0, hyu, hu_ne0, hu_ne⟩ : ∃ u, B v₀ u = 0 ∧ B y u = 1 ∧ u ≠ 0 ∧ u ≠ v₀ := by
-    rcases zmod_two_cases (B v₀ y) with hvy | hvy
+    rcases zmod2_cases (B v₀ y) with hvy | hvy
     · obtain ⟨u, hu⟩ :=
-        alternating_pairing_surjectivity hBn (linearIndependent_pair_of_ne hv₀ hy0 (Ne.symm hyv))
+        alternating_pairing_surjectivity hBn (linearIndependent_pair_zmod_two hv₀ hy0 (Ne.symm hyv))
           ![0, 1]
       have h0 := congrFun hu 0
       have h1 := congrFun hu 1
@@ -94,7 +83,7 @@ theorem eq_zero_or_eq_of_forall [FiniteDimensional (ZMod 2) V] (hB : B.IsAlt)
       · intro h0
         exact ht0 (by simpa using h0)
   obtain ⟨w, hw⟩ :=
-    alternating_pairing_surjectivity hBn (linearIndependent_pair_of_ne hv₀ hu_ne0 (Ne.symm hu_ne))
+    alternating_pairing_surjectivity hBn (linearIndependent_pair_zmod_two hv₀ hu_ne0 (Ne.symm hu_ne))
       ![0, 1]
   have hw0 := congrFun hw 0
   have hw1 := congrFun hw 1
@@ -137,7 +126,7 @@ theorem eq_transvection_of_forall_fix [FiniteDimensional (ZMod 2) V] (hB : B.IsA
 
 theorem orderOf_mul_ne_four (hB : B.IsAlt) (hBn : B.Nondegenerate) (a b : V) :
     orderOf (binarySymplecticTransvection B hB a * binarySymplecticTransvection B hB b) ≠ 4 := by
-  rcases zmod_two_cases (B a b) with h | h
+  rcases zmod2_cases (B a b) with h | h
   · have hcomm : binarySymplecticTransvection B hB a * binarySymplecticTransvection B hB b *
         binarySymplecticTransvection B hB a = binarySymplecticTransvection B hB b := by
       rw [mul_mul_self, symm_apply hB a b, h, zero_smul, add_zero]

@@ -4,6 +4,8 @@ public import CFSG.OddTranspositions.PartThree.Eleven.Wong.FusionNotConj
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.OddCore
 public import CFSG.GroupTheory.PGroup.LtInfNormalizer
 public import CFSG.GH74.GLS.SP.GenOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -156,30 +158,6 @@ theorem exists_isConj_t_tu [Finite G] :
     exact htu
   · exact ⟨D, rfl, rfl, rfl, htu⟩
 
-private theorem map_conj_centralizer_singleton_fusion {X : Type*} [Group X] (g t : X) :
-    (Subgroup.centralizer ({t} : Set X)).map (MulAut.conj g) =
-      Subgroup.centralizer ({g * t * g⁻¹} : Set X) := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    change (g * y * g⁻¹) ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set X)
-    have hy' : y * t = t * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-        _ = g * (t * y) * g⁻¹ := by rw [hy']
-        _ = (g * t * g⁻¹) * (g * y * g⁻¹) := by group)
-  · intro x hx
-    have hx' : x * (g * t * g⁻¹) = (g * t * g⁻¹) * x :=
-      Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · change (g⁻¹ * x * g) ∈ Subgroup.centralizer ({t} : Set X)
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-          _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx']
-          _ = t * (g⁻¹ * x * g) := by group)
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
 private theorem factorization_14400_two : (14400 : ℕ).factorization 2 = 6 := by
   rw [Nat.factorization_def 14400 Nat.prime_two]
   have h1 : (14400 : ℕ) = 2 ^ 6 * 225 := by norm_num
@@ -239,7 +217,7 @@ theorem exists_mem_normalizer_E_conj_t_ne [Finite G]
   have hcard_inf :
       Nat.card ↥(centralizer ({D.t} : Set G) ⊓ centralizer ({D.t * D.u} : Set G)) = 240 := by
     rw [hCeq, D.centralizer_t_inf_centralizer_u,
-      CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hA_norm D.closure_t_u_inf_A,
+      inv_card_sup hA_norm D.closure_t_u_inf_A,
       card_closure_pair D.orderOf_t D.orderOf_u D.t_commute_u D.u_ne_t, card_A_fusion D]
   have hcardCy : Nat.card (centralizer ({D.t * D.u} : Set G)) = 14400 := by
     obtain ⟨c, hc⟩ := isConj_iff.mp htu
@@ -282,7 +260,7 @@ theorem exists_mem_normalizer_E_conj_t_ne [Finite G]
     rw [D.card_E, hVcard] at hc
     norm_num at hc
   obtain ⟨z₀, hz₀, hz₀E⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hV2 hE_lt_V)
+    _root_.exists_mem_notMem_of_lt (CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hV2 hE_lt_V)
   have hz₀V : z₀ ∈ V := (mem_inf.mp hz₀).1
   have hz₀N : z₀ ∈ normalizer (D.E : Set G) := (mem_inf.mp hz₀).2
   refine ⟨z₀, hz₀N, ?_⟩

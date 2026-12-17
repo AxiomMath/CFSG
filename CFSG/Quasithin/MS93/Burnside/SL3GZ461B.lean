@@ -27,7 +27,7 @@ theorem burnsideSL3G_uloc_inf_qv_eq_commutator_centerOf (h : PUHyp M T L) (hU : 
   have hα'ε := adj_geo_one_of_isCritical _ hb0 hc'
   obtain ⟨n, F, _, _, φ, hcard, hφs, hφ⟩ := exists_natural_flat h hU
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   obtain ⟨ψ, -, hψ⟩ := exists_natural_flat_at h hφs hφ hc.1
   obtain ⟨ψ', -, hψ'⟩ := exists_natural_flat_at h hφs hφ hc'.1

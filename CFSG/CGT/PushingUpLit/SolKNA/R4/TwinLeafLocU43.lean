@@ -2,9 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafMain
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocU43Pairs
-public import Certificates.Certificate320330
-public import Certificates.Certificate320331
 public import Certificates.Certificate320332
+import Certificates.Kernel.U43Pk.CovFacts
+import Certificates.Kernel.U43Pk.Facts
 
 public section
 
@@ -65,9 +65,9 @@ theorem pairWit_P43 : ∀ x t : MulAut P43, orderOf x = 8 → orderOf t = 2 → 
   have : Finite P43 := Nat.finite_of_card_ne_zero (by rw [card_P43]; norm_num)
   have : Finite (MulAut P43) :=
     Finite.of_injective (fun f : MulAut P43 => (f : P43 → P43)) DFunLike.coe_injective
-  have hs : sylowOK u43Data = true := Certificates.certificate320330
-  have hc : coverOK u43Data = true := Certificates.certificate320331
-  have hr : repsOK u43Data = true := Certificates.certificate320332
+  have hs : sylowOK u43Data = true := CertificateChecks.KernelU43Pk.sylowOK_true
+  have hc : coverOK u43Data = true := CertificateChecks.KernelU43Pk.coverOK_true
+  have hr : repsOK u43Data = true := CertificateChecks.Batch320332.u43_reps_320332_0
   exact pairWit_of_sylow (CFSG.ComponentClassification.OuterAutomorphisms.inner_normal P43)
     (ssub_isPGroup hs) (ssub_index_odd hs) (pairWit_of_checks hs hc hr) hx ht hxt
 

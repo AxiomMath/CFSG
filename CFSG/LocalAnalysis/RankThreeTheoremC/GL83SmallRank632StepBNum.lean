@@ -3,17 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632NearCyclic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632GL3Part
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Gen3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
-
-private theorem isPGroup_two_of_sq {W : Type*} [Group W] (h : ∀ v : W, v ^ 2 = 1) :
-    IsPGroup 2 W := fun v => ⟨1, by simpa using h v⟩
-
-private theorem exists_card_eq_two_pow {W : Type*} [Group W] [Finite W] (h : ∀ v : W, v ^ 2 = 1) :
-    ∃ n : ℕ, Nat.card W = 2 ^ n :=
-  (isPGroup_two_of_sq h).exists_card_eq
 
 private theorem fixed_apply_mem {Γ V : Type*} [Group Γ] [Group V] (ρ : Γ →* MulAut V) {x y : Γ}
     (hxy : x * y = y * x) {v : V} (hv : v ∈ fixedSubgroup ρ x) : ρ y v ∈ fixedSubgroup ρ x := by
@@ -61,7 +55,7 @@ theorem card_dvd_eighty_one_of_fixed_data {Γ V : Type*} [Group Γ] [Finite Γ] 
     (hz : z ^ 3 = 1) (hzc : ∀ a : Γ, a * z = z * a) (hxz : x * z = z * x) {b : ℕ}
     (hb : ¬ 3 ∣ b) (hg : g * x * g⁻¹ = x * z ^ b) (hfree : ∀ v : V, ρ z v = v → v = 1)
     (hnear : NearCyclic ↥(fixedSubgroup ρ x)) : Nat.card Γ ∣ 81 := by
-  obtain ⟨m, hm⟩ := exists_card_eq_two_pow hV2
+  obtain ⟨m, hm⟩ := exists_card_eq_two_pow_of_sq hV2
   have hV3 : ¬ 3 ∣ Nat.card V := by
     rw [hm]
     intro h
@@ -69,7 +63,7 @@ theorem card_dvd_eighty_one_of_fixed_data {Γ V : Type*} [Group Γ] [Finite Γ] 
     omega
   have hF2 : ∀ v : fixedSubgroup ρ x, v ^ 2 = 1 := fun v => Subtype.ext (hV2 v)
   have hF8 : Nat.card (fixedSubgroup ρ x) ≤ 8 := hnear.card_le_eight hF2
-  obtain ⟨n, hn⟩ := exists_card_eq_two_pow hF2
+  obtain ⟨n, hn⟩ := exists_card_eq_two_pow_of_sq hF2
   have hmod : Nat.card (fixedSubgroup ρ x) ≡ 1 [MOD 3] :=
     card_modEq_one_of_fixedPointFree (fixedAut ρ hxz) (fixedAut_pow_three ρ hxz hz)
       fun v hv => Subtype.ext (hfree v (congrArg Subtype.val hv))

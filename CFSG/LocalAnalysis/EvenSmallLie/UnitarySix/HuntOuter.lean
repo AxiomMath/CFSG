@@ -63,9 +63,9 @@ theorem Hyp.card_le_of_le_M22
 theorem Hyp.conj_eq_of_hexadAut
     {g : G} (hg : conjSubgroup E g ≤ normalizer (E : Set G)) :
     conjSubgroup E g = E := by
-  have hB2 := SolomonWong.conjSubgroup_sq H.todd.E_sq g
+  have hB2 := OmegaEight.sq_eq_one_of_mem_conjSubgroup H.todd.E_sq g
   have hcard : Nat.card (conjSubgroup E g) = 2 ^ 10 := by
-    rw [SolomonWong.card_conjSubgroup, H.todd.card_E]
+    rw [S153E.card_conjSubgroup153, H.todd.card_E]
   by_cases hin : ((conjSubgroup E g).subgroupOf (normalizer (E : Set G))).map (rhoF f) ≤ M22
   · by_cases hne : ((conjSubgroup E g).subgroupOf (normalizer (E : Set G))).map (rhoF f) = ⊥
     · have hBE : conjSubgroup E g ≤ E := fun b hb => by

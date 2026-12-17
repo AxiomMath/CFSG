@@ -2,7 +2,12 @@ module
 
 public import CFSG.Sporadic.Schreier.ONThreePoint
 public import CFSG.Sporadic.Schreier.ONOuterDefs
-public import CFSG.Sporadic.Schreier.ONCheckLocal
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON.Order2212
+import Certificates.Kernel.Sporadic.ON4.Final
+public import CFSG.Sporadic.Schreier.ONCheckLocalInputs
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -13,7 +18,7 @@ open CFSG.ONSchreier.Native CFSG.Sporadic.ON.Native CFSG.Certificates
 theorem prep_qS
     {j : ℕ} (hj : j < 7) :
     PRep N qonStrongArrs[j]! (sgen j) ∧ PRep N qonInvArrs[j]! (sgen j)⁻¹ := by
-  have hF := chainFacts qon_chain_cert.1
+  have hF := chainFacts CertificateChecks.KernelSpor.ON.facts2212.1
   have hs : j < qonStrongArrs.size := by rw [strong_parts.1]; exact hj
   have h1 := qon_arrays.prep_strong hF j hs
   have h2 := qon_arrays.prep_strongInv hF hs
@@ -32,14 +37,14 @@ theorem prep_wordArrs
     ∀ j (hj : j < (evalList ws).length), PRep N (wordArrs ws)[j]! (evalList ws)[j] := by
   intro j hj
   have hj' : j < ws.size := by simpa [evalList] using hj
-  rw [wordArrs, pwords_eq, getElem!_map' _ _ hj']
+  rw [wordArrs, KS.PW.pwords_eq, getElem!_map_of_lt _ _ hj']
   simp only [evalList, List.getElem_map, Array.getElem_toList]
   rw [getElem!_pos ws j hj']
   exact prep_wordArr (hw _ (by simp))
 
 theorem wordArrs_size
     (ws : Array (List ℤ)) : (wordArrs ws).size = (evalList ws).length := by
-  simp [wordArrs, pwords_eq, evalList]
+  simp [wordArrs, KS.PW.pwords_eq, evalList]
 
 theorem words_ok :
     (∀ w ∈ Data.TWords.toList, plettersOK 7 w = true) ∧
@@ -65,7 +70,7 @@ theorem prep_onc :
 
 theorem prep_onc_inv :
     PRep N (pinvCand nPts (wordArr Data.pairConjugatorWord)) onc⁻¹ :=
-  prep_inv_of_pisInv prep_onc seed_invs_cert.2.2
+  prep_inv_of_pisInv prep_onc CertificateChecks.KernelSpor.ON4K.seeds_ok.2.2
 
 theorem onc_mem :
     onc ∈ Pv := evalS_mem _
@@ -75,7 +80,7 @@ theorem prep_wm :
     PRep N (commGens nPts (wordArrs Data.MWords) Data.MCommutatorSpecs)[j]! onWMgens[j] := by
   intro j hj
   have hj' : j < Data.MCommutatorSpecs.size := by simpa [onWMgens] using hj
-  rw [commGens_eq, getElem!_map' _ _ hj']
+  rw [commGens_eq, getElem!_map_of_lt _ _ hj']
   simp only [onWMgens, List.getElem_map, Array.getElem_toList]
   rw [getElem!_pos _ j hj']
   have hspec : ∀ s ∈ Data.MCommutatorSpecs.toList, (1 ≤ s.1 ∧ s.1 ≤ 3) ∧
@@ -83,7 +88,7 @@ theorem prep_wm :
   obtain ⟨ha, hb, hk⟩ := hspec Data.MCommutatorSpecs[j] (by simp)
   have h3 : (evalList Data.MWords).length = 3 := onMgens_length
   rw [← h3] at ha hb hk
-  exact prep_commArr (prep_wordArrs words_ok.2.1) (fun j hj => allBelowN_spec seed_invs_cert.1
+  exact prep_commArr (prep_wordArrs words_ok.2.1) (fun j hj => allBelowN_spec CertificateChecks.KernelSpor.ON4K.seeds_ok.1
     (by omega)) ha hb hk
 
 theorem prep_wl :
@@ -91,7 +96,7 @@ theorem prep_wl :
     PRep N (commGens nPts (wordArrs Data.LWords) Data.LCommutatorSpecs)[j]! onWLgens[j] := by
   intro j hj
   have hj' : j < Data.LCommutatorSpecs.size := by simpa [onWLgens] using hj
-  rw [commGens_eq, getElem!_map' _ _ hj']
+  rw [commGens_eq, getElem!_map_of_lt _ _ hj']
   simp only [onWLgens, List.getElem_map, Array.getElem_toList]
   rw [getElem!_pos _ j hj']
   have hspec : ∀ s ∈ Data.LCommutatorSpecs.toList, (1 ≤ s.1 ∧ s.1 ≤ 2) ∧
@@ -99,7 +104,7 @@ theorem prep_wl :
   obtain ⟨ha, hb, hk⟩ := hspec Data.LCommutatorSpecs[j] (by simp)
   have h2 : (evalList Data.LWords).length = 2 := onLgens_length
   rw [← h2] at ha hb hk
-  exact prep_commArr (prep_wordArrs words_ok.2.2.1) (fun j hj => allBelowN_spec seed_invs_cert.2.1
+  exact prep_commArr (prep_wordArrs words_ok.2.2.1) (fun j hj => allBelowN_spec CertificateChecks.KernelSpor.ON4K.seeds_ok.2.1
     (by omega)) ha hb hk
 
 theorem commSpec_mem {G : Type*} [Group G] {H : Subgroup G} {g : List G} (hg : ∀ x ∈ g, x ∈ H)
@@ -127,10 +132,6 @@ theorem onWLgens_mem
   obtain ⟨s, -, rfl⟩ := List.mem_map.1 hg
   exact commSpec_mem (fun x hx => evalList_mem hx) s
 
-theorem getElem!_append_left' {α : Type*} [Inhabited α] (a b : Array α) {j : ℕ}
-    (hj : j < a.size) : (a ++ b)[j]! = a[j]! := by
-  rw [getElem!_pos _ j (by simp; omega), getElem!_pos a j hj, Array.getElem_append_left hj]
-
 theorem getElem!_append_right' {α : Type*} [Inhabited α] (a b : Array α) {j : ℕ}
     (hj : a.size ≤ j) : (a ++ b)[j]! = b[j - a.size]! := by
   by_cases h : j - a.size < b.size
@@ -144,7 +145,7 @@ theorem prep_append {a b : Array (Array ℕ)} {la lb : List (Equiv.Perm (Fin N))
     ∀ j (hj : j < (la ++ lb).length), PRep N (a ++ b)[j]! (la ++ lb)[j] := by
   intro j hj
   by_cases h : j < la.length
-  · rw [List.getElem_append_left h, getElem!_append_left' a b (by omega)]
+  · rw [List.getElem_append_left h, arr_getElem!_append_left a b (by omega)]
     exact hA j h
   · rw [List.getElem_append_right (by omega), getElem!_append_right' a b (by omega), ha]
     exact hB _ _
@@ -170,7 +171,7 @@ theorem prep_conjAll {g : Array (Array ℕ)} {gl : List (Equiv.Perm (Fin N))} {c
       PRep N (conjAll nPts c ci g)[j]! (gl.map fun y => x * y * x⁻¹)[j] := by
   intro j hj
   have hj' : j < gl.length := by simpa using hj
-  rw [conjAll_eq, getElem!_map' _ _ (by omega), List.getElem_map]
+  rw [KS.PW.conjAll_eq, getElem!_map_of_lt _ _ (by omega), List.getElem_map]
   exact prep_conj hc hci (hg j hj')
 
 theorem prep_joint :
@@ -181,7 +182,7 @@ theorem prep_joint :
 
 theorem jointArrs_size :
     jointArrs.size = onJgens.length := by
-  simp [jointArrs, conjAll_eq, wordArrs_size, onJgens, onMgens]
+  simp [jointArrs, KS.PW.conjAll_eq, wordArrs_size, onJgens, onMgens]
 
 theorem onJgens_mem
     {g : Equiv.Perm (Fin N)} (hg : g ∈ onJgens) : g ∈ Pv := by
@@ -267,39 +268,39 @@ theorem tFacts :
     LocalFacts onTChain (extendStrong nPts (wordArrs Data.TWords) Data.TChain.strongWords)
       Data.TChain :=
   localFacts_of _ _ _ _ _ (wordArrs_size _) (prep_wordArrs words_ok.1)
-    (fun _ hg => evalList_mem hg) bigBase_T t_chain_cert
+    (fun _ hg => evalList_mem hg) bigBase_T CertificateChecks.KernelSpor.ON4K.t_ok
 
 theorem mFacts :
     LocalFacts onMChain (extendStrong nPts (wordArrs Data.MWords) Data.MChain.strongWords)
       Data.MChain :=
   localFacts_of _ _ _ _ _ (wordArrs_size _) (prep_wordArrs words_ok.2.1)
-    (fun _ hg => evalList_mem hg) bigBase_M m_chain_cert
+    (fun _ hg => evalList_mem hg) bigBase_M CertificateChecks.KernelSpor.ON4K.m_ok
 
 theorem lFacts :
     LocalFacts onLChain (extendStrong nPts (wordArrs Data.LWords) Data.LChain.strongWords)
       Data.LChain :=
   localFacts_of _ _ _ _ _ (wordArrs_size _) (prep_wordArrs words_ok.2.2.1)
-    (fun _ hg => evalList_mem hg) bigBase_L l_chain_cert
+    (fun _ hg => evalList_mem hg) bigBase_L CertificateChecks.KernelSpor.ON4K.l_ok
 
 theorem mcommFacts :
     LocalFacts onMcommChain (extendStrong nPts
       (commGens nPts (wordArrs Data.MWords) Data.MCommutatorSpecs) Data.McommChain.strongWords)
       Data.McommChain :=
   localFacts_of _ _ _ _ _ (by simp [commGens_eq, onWMgens]) prep_wm
-    (fun _ hg => onWMgens_mem hg) bigBase_Mcomm mcomm_chain_cert
+    (fun _ hg => onWMgens_mem hg) bigBase_Mcomm CertificateChecks.KernelSpor.ON4K.mc_ok
 
 theorem lcommFacts :
     LocalFacts onLcommChain (extendStrong nPts
       (commGens nPts (wordArrs Data.LWords) Data.LCommutatorSpecs) Data.LcommChain.strongWords)
       Data.LcommChain :=
   localFacts_of _ _ _ _ _ (by simp [commGens_eq, onWLgens]) prep_wl
-    (fun _ hg => onWLgens_mem hg) bigBase_Lcomm lcomm_chain_cert
+    (fun _ hg => onWLgens_mem hg) bigBase_Lcomm CertificateChecks.KernelSpor.ON4K.lc_ok
 
 theorem jointFacts :
     LocalFacts onJointChain (extendStrong nPts jointArrs Data.jointChain.strongWords)
       Data.jointChain :=
   localFacts_of _ _ _ _ _ jointArrs_size prep_joint (fun _ hg => onJgens_mem hg) bigBase_joint
-    joint_chain_cert
+    CertificateChecks.KernelSpor.ON4K.joint_ok
 
 theorem onTChain_sub :
     onTChain.originalSubgroup = onT := bigChain_originalSubgroup _ _ _ _

@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Generation
 import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Planes
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointTypes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,7 +70,7 @@ theorem exists_central_orderOf {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact 
   have hzle : zpowers z ≤ (R : Subgroup X) ⊓ N := Subgroup.zpowers_le.2 hzU
   have hAp : IsPGroup p (zpowers z) := R.isPGroup.to_le (hzle.trans inf_le_left)
   have hA1 : zpowers z ≠ ⊥ := fun h => hz1 (by simpa [h] using Subgroup.mem_zpowers z)
-  obtain ⟨a, ha, hao⟩ := exists_mem_orderOf_eq_of_isPGroup_ne_bot hAp hA1
+  obtain ⟨a, ha, hao⟩ := rcn_exists_orderOf_eq hAp hA1
   refine ⟨a, hzle ha, hao, fun g hg => ?_⟩
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   exact (Commute.zpow_right (show Commute g z from hzc g hg) j).eq
@@ -76,7 +81,7 @@ theorem card_le_of_le_centralizer {X : Type*} [Group X] [Finite X] {p : ℕ} [Fa
   have hp : p.Prime := Fact.out
   by_contra hlt
   push Not at hlt
-  obtain ⟨k, hk⟩ := GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hB
+  obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hB
   have hk2 : 2 ≤ k := by
     by_contra h
     have h1 : p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
@@ -159,7 +164,7 @@ theorem dvd_card_of_plane {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Pri
     p ∣ Nat.card K := by
   have hp : p.Prime := Fact.out
   by_contra hndvd
-  have hinj := conj_injective_of_center_eq_bot hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   have hqinj : Function.Injective
       ((QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner K)).comp
         E.subtype) := by
@@ -200,7 +205,7 @@ theorem gl83NongenerationList_of_kfacts (h243 : GL83ComponentPCoreTrivial) (h241
   have hsimple : IsSimpleGroup (↥K ⧸ center ↥K) := hKc.2.2.2
   have hnonab : ∃ a b : ↥K ⧸ center ↥K, a * b ≠ b * a := exists_noncomm_center_quotient hperf
   have hcatK : IsCatalogGroup (↥K ⧸ center ↥K) := hcat K (center ↥K) inferInstance hsimple hnonab
-  have hcenter : center (↥K ⧸ center ↥K) = ⊥ := center_eq_bot_of_simple hnonab
+  have hcenter : center (↥K ⧸ center ↥K) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have hW : GLBWeakCore p (R : Subgroup X) ≤ GLBCore p 2 (R : Subgroup X) := by
     refine sSup_le_sSup ?_
     rintro N ⟨Q, hQR, hQ2, -, rfl⟩
@@ -226,7 +231,7 @@ theorem gl83NongenerationList_of_kfacts (h243 : GL83ComponentPCoreTrivial) (h241
       · refine exists_type_of_oneLie
           (h241.2 _ hsimple hnonab hcatK p hp hp2 T hTnc hT fun h => h2 ?_)
         exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt _
-          (conj_injective_of_center_eq_bot hcenter)).trans h
+          (conj_injective_of_center_bot hcenter)).trans h
     obtain ⟨i, e, hi⟩ := hlist
     refine ⟨i, e, hi, Or.inr fun g hgR hgp => ?_⟩
     by_contra hgK
@@ -238,8 +243,8 @@ theorem gl83NongenerationList_of_kfacts (h243 : GL83ComponentPCoreTrivial) (h241
     have hAR : zpowers g ⊔ zpowers z ≤ (R : Subgroup X) :=
       sup_le (Subgroup.zpowers_le.2 hgR) (Subgroup.zpowers_le.2 hzR)
     have hAel : IsElemAbelian p (zpowers g ⊔ zpowers z) :=
-      IsElemAbelian.sup_of_commute (GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hgp)
-        (GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hzp') (by
+      IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hgp)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp') (by
           rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
           exact (Commute.zpow_zpow (show Commute g z from hzc g hgR) m n).eq)
     exact hnot (le_glbCore_two_of_closure_fixed hperf hZ hAR hAel hcR hcK hcp

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.BenderClose
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -59,12 +60,12 @@ theorem top_of_conj_z [Finite G] [IsSimpleGroup G] {z : G}
     rw [← hk₁, ← hk₂]
     group
   have hSE := CFSG.Quasithin.isStronglyEmbedded_of_centralizer_le hne hzM hzinv hcent hfus
-  have hF := CFSG.Quasithin.Kleidman.fusionStronglyEmbedded_of_isStronglyEmbedded hSE
+  have hF := ShultStronglyClosedTI.order_strong_embedding_of_native hSE
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hG2 : Even (Nat.card G) := by
     have hzo : orderOf z = 2 := orderOf_eq_prime hzsq hz1
     exact even_iff_two_dvd.mpr (hzo ▸ orderOf_dvd_natCard z)
-  rcases CFSG.Open.Thm.bender_strongly_embedded G M hF with hcyc |
+  rcases Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_3 G M hF with hcyc |
       ⟨M', N', hM', hN', hMN', -, hodd, hidx, hB⟩
   ·
     obtain ⟨a, ha2, ha1, haz, S, hzS, haS⟩ := hcomm
@@ -103,13 +104,13 @@ theorem top_of_conj_z [Finite G] [IsSimpleGroup G] {z : G}
       rw [h2, ← hmap, Subgroup.card_map_of_injective ψ.injective, hS] at hcard
       omega
     rcases hB with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-    · exact key (e₀.symm.trans e) (CFSG.Open.Thm.bender_psl2_borel f hf)
+    · exact key (e₀.symm.trans e) (Open.bender_psl2_borel_full f hf)
         (by calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf)
-    · exact key (e₀.symm.trans e) (CFSG.Open.Thm.bender_psu3_borel f hf)
+    · exact key (e₀.symm.trans e) (CFSG.Open.bender_psu3_borel_full f hf)
         (by calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf)
-    · exact key (e₀.symm.trans e) (CFSG.Open.Thm.bender_suzuki_borel a ha)
+    · exact key (e₀.symm.trans e) (CFSG.Open.bender_suzuki_borel_full a ha)
         (by calc 4 ≤ 2 ^ 3 := by norm_num
           _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega))
 

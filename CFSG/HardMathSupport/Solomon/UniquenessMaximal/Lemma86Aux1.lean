@@ -31,7 +31,7 @@ theorem conjAut_apply {Q N : Subgroup G} (hN : N ≤ Subgroup.normalizer (Q : Se
 noncomputable def fqRho {Q N : Subgroup G} (hN : N ≤ Subgroup.normalizer (Q : Set G)) :
     ↥N →* MulAut (↥Q ⧸ frattini ↥Q) where
   toFun n := QuotientGroup.congr (frattini ↥Q) (frattini ↥Q) (conjAut hN n)
-    (CFSG.Quasithin.Vol2.Ch10.SecB.SL2Inv.map_frattini_mulEquiv _)
+    (LocalAnalysis.NilpotentFrattiniAction.map_frattini_mulEquiv _)
   map_one' := by
     ext x
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -76,7 +76,7 @@ noncomputable def LinPkg.ofCore {Q N : Subgroup G} (hQ2 : IsPGroup 2 Q)
     ρ_π := by
       intro n q q' h
       show QuotientGroup.congr (frattini ↥Q) (frattini ↥Q) (conjAut hN n)
-        (CFSG.Quasithin.Vol2.Ch10.SecB.SL2Inv.map_frattini_mulEquiv _)
+        (LocalAnalysis.NilpotentFrattiniAction.map_frattini_mulEquiv _)
         (QuotientGroup.mk q) = QuotientGroup.mk q'
       rw [QuotientGroup.congr_mk]
       congr 1
@@ -91,7 +91,7 @@ noncomputable def LinPkg.ofCore {Q N : Subgroup G} (hQ2 : IsPGroup 2 Q)
         have h2 := congrArg (fun φ : MulAut (↥Q ⧸ frattini ↥Q) => φ (QuotientGroup.mk ⟨q, hq⟩)) h1
         simp only [MulAut.one_apply] at h2
         change QuotientGroup.congr (frattini ↥Q) (frattini ↥Q) (conjAut hN n)
-          (CFSG.Quasithin.Vol2.Ch10.SecB.SL2Inv.map_frattini_mulEquiv _)
+          (LocalAnalysis.NilpotentFrattiniAction.map_frattini_mulEquiv _)
           (QuotientGroup.mk ⟨q, hq⟩) = QuotientGroup.mk ⟨q, hq⟩ at h2
         rw [QuotientGroup.congr_mk] at h2
         have h3 := (QuotientGroup.eq_iff_div_mem).1 h2
@@ -101,7 +101,7 @@ noncomputable def LinPkg.ofCore {Q N : Subgroup G} (hQ2 : IsPGroup 2 Q)
         ext x
         obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
         change QuotientGroup.congr (frattini ↥Q) (frattini ↥Q) (conjAut hN n)
-          (CFSG.Quasithin.Vol2.Ch10.SecB.SL2Inv.map_frattini_mulEquiv _)
+          (LocalAnalysis.NilpotentFrattiniAction.map_frattini_mulEquiv _)
           (QuotientGroup.mk x) = QuotientGroup.mk x
         rw [QuotientGroup.congr_mk]
         refine (QuotientGroup.eq_iff_div_mem).2 ?_

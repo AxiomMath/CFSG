@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.SL2Involution
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -169,7 +170,7 @@ theorem DiagData.isUniqueInvolution [Finite F] {φ : SL(2, F) →* G} {E : Subgr
     rintro _ ⟨s, rfl⟩ hs
     rw [← map_mul] at hs
     have hs' : s * s = 1 := hD.inj (hs.trans (map_one φ).symm)
-    rcases sl2_sq_eq_one (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) hs' with
+    rcases sl2_eq_one_or_neg_one_of_mul_self (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) hs' with
       h | h
     · exact Or.inl (by rw [h, map_one])
     · exact Or.inr (by rw [h])
@@ -516,3 +517,599 @@ theorem exists_ne (Fr : ToralFrame F Ω E S) : ∃ K ∈ S, ∃ L ∈ S, K ≠ L
 end ToralFrame
 
 end CFSG.ClassicalInvolution.Generic
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.AE8End.SectData
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+
+public theorem e8h_conjSub_eq_self {Q : Type*} [Group Q] {M : Subgroup Q} {q : Q}
+    (hq : q⁻¹ = q) (hM : ∀ x ∈ M, q * x * q⁻¹ ∈ M) : conjSub q M = M := by
+  have hqq : q * q = 1 := by
+    have := mul_inv_cancel q
+    rwa [hq] at this
+  ext m
+  rw [mem_conjSub_iff, hq]
+  constructor
+  · intro hm
+    have h1 := hM _ hm
+    rw [hq, show q * (q * m * q) * q = m by
+      rw [show q * (q * m * q) * q = (q * q) * m * (q * q) by group, hqq, one_mul, mul_one]] at h1
+    exact h1
+  · intro hm
+    have h1 := hM m hm
+    rwa [hq] at h1
+
+end CFSG.ClassicalInvolution.Q3.Sec13.AE8End.SectData
+
+namespace CFSG.ClassicalInvolution.Asc77.AscP1Nine3
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem exists_conjSub_eq_sylow [Finite G] (S₁ S₂ : Sylow 2 G) :
+    ∃ g : G, conjSub g (S₁ : Subgroup G) = (S₂ : Subgroup G) := by
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₁ S₂
+  refine ⟨g, ?_⟩
+  rw [← hg, Sylow.coe_subgroup_smul]
+  ext x
+  simp [conjSub, Subgroup.pointwise_smul_def]
+
+end CFSG.ClassicalInvolution.Asc77.AscP1Nine3
+
+namespace CFSG.ClassicalInvolution.ModelFacts.E7Model
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.perpB_conj_conj_inv {G : Type} [Group G] (g : G) (S : Subgroup G) :
+    conjSub g (conjSub g⁻¹ S) = S := by
+  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
+
+end CFSG.ClassicalInvolution.ModelFacts.E7Model
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem pc_comm_symm {A B : Subgroup G} (h : Commutes A B) : Commutes B A :=
+  fun x hx y hy => (h y hy x hx).symm
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+
+omit [Fact p.Prime] in
+public theorem _root_.CFSG.ClassicalInvolution.Uniform.U4.mul_self_eq_of_orderOf_four {J : Subgroup G} {z u : G} (hz : IsUniqueInvolution J z)
+    (hu : u ∈ J) (h4 : orderOf u = 4) : u * u = z := by
+  have h1 : (u * u) * (u * u) = 1 := by
+    have := pow_orderOf_eq_one u
+    rw [h4] at this
+    calc (u * u) * (u * u) = u ^ 4 := by simp [pow_succ, mul_assoc]
+      _ = 1 := this
+  rcases hz.unique (u * u) (J.mul_mem hu hu) h1 with h | h
+  · exfalso
+    have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
+    rw [h4] at this
+    omega
+  · exact h
+
+end CFSG.ClassicalInvolution.Asc77
+
+namespace CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7.conjSub_sup_eq (g : G) (A B : Subgroup G) :
+    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B :=
+  Subgroup.map_sup _ _ _
+
+end CFSG.ClassicalInvolution.Asc77.Thompson
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_conjSub_self {t : G} (h2t : t * t = 1) (L : Subgroup G) :
+    conjSub t (conjSub t L) = L := by
+  rw [← conjSub_mul, h2t, conjSub_one]
+
+end CFSG.ClassicalInvolution.RouteD.Gaps
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf10
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+set_option linter.unusedSectionVars false
+variable {X : Type} {X' : Type} [Group X] [Group X']
+
+public theorem _root_.CFSG.ClassicalInvolution.Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv (σ : X ≃* X') {K : Subgroup X} {z : X} (h : IsUniqueInvolution K z) :
+    IsUniqueInvolution (K.map σ.toMonoidHom) (σ z) where
+  mem := ⟨z, h.mem, rfl⟩
+  ne_one := fun h1 => h.ne_one (σ.injective (by simpa using h1))
+  sq := by rw [← map_mul, h.sq, map_one]
+  unique := by
+    rintro _ ⟨y, hy, rfl⟩ hy2
+    have : y * y = 1 := σ.injective (by simpa [map_mul] using hy2)
+    rcases h.unique y hy this with h1 | h1
+    · left; simp [h1]
+    · right; simp [h1]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf10
+
+namespace CFSG.ClassicalInvolution.Asc77.AscHypOmega
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.ih8_mem_normalizer_of_conjSub_eq {K : Subgroup G} {n : G} (h : conjSub n K = K) :
+    n ∈ Subgroup.normalizer (K : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have := conj_mem_conjSub (n := n) hx
+    rwa [h] at this
+  · intro hx
+    rw [← h, mem_conjSub_iff] at hx
+    simpa [mul_assoc] using hx
+
+end CFSG.ClassicalInvolution.Asc77.AscHypOmega
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Cert
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.ThmB.mul_self_eq_involution_of_orderOf_four {T : Subgroup G} {z u : G} (hz : IsUniqueInvolution T z)
+    (hu : u ∈ T) (hu4 : orderOf u = 4) : u * u = z := by
+  have h4 : u ^ 4 = 1 := hu4 ▸ pow_orderOf_eq_one u
+  have h1 : u * u ≠ 1 := by
+    intro h
+    have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
+    rw [hu4] at this
+    norm_num at this
+  have h2 : u * u * (u * u) = 1 := by
+    calc u * u * (u * u) = u ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
+      _ = 1 := h4
+  exact (hz.unique _ (T.mul_mem hu hu) h2).resolve_left h1
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Cert
+
+namespace CFSG.ClassicalInvolution.Asc77.T7B
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem conjSub_closure_three (g a b c : G) :
+    conjSub g (Subgroup.closure ({a, b, c} : Set G)) =
+      Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹, g * c * g⁻¹} : Set G) := by
+  unfold conjSub
+  rw [MonoidHom.map_closure, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton]
+  rfl
+
+end CFSG.ClassicalInvolution.Asc77.T7B
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.LinkZ2S
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+
+public theorem e_symm_a_two_eq {G : Type} [Group G] {L P : Subgroup G} {z : G}
+    (hz : IsUniqueInvolution L z) (hPL : P ≤ L) (e : ↥P ≃* QuaternionGroup 2) :
+    ((e.symm (QuaternionGroup.a 2) : ↥P) : G) = z := by
+  have hsq : ((e.symm (QuaternionGroup.a 2) : ↥P) : G) *
+      (e.symm (QuaternionGroup.a 2) : G) = 1 := by
+    rw [← Subgroup.coe_mul, ← map_mul, show QuaternionGroup.a 2 * QuaternionGroup.a 2 =
+      (1 : QuaternionGroup 2) by decide, map_one, Subgroup.coe_one]
+  rcases hz.unique _ (hPL (e.symm _).2) hsq with h | h
+  · exfalso
+    have h1 : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h
+    rw [map_eq_one_iff _ e.symm.injective] at h1
+    exact absurd h1 (by decide)
+  · exact h
+
+end CFSG.ClassicalInvolution.Q3.TL4.LinkZ2S
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem comm_uniqueInvolution {J : Subgroup G} {t : G} (ht : IsUniqueInvolution J t)
+    {g : G} (hg : g ∈ J) : g * t = t * g :=
+  mul_inv_eq_iff_eq_mul.1 (ht.conj_eq (conjSub_eq_self_of_mem hg))
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem commutes_join_of_commutes {A B C : Subgroup G} (hB : Commutes A B) (hC : Commutes A C) :
+    Commutes A (B ⊔ C) := by
+  intro a ha y hy
+  have hle : B ⊔ C ≤ Subgroup.centralizer ({a} : Set G) := sup_le
+    (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (hB a ha b hb).symm)
+    (fun c hc => Subgroup.mem_centralizer_singleton_iff.mpr (hC a ha c hc).symm)
+  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
+
+end CFSG.ClassicalInvolution.RouteD
+
+namespace CFSG.ClassicalInvolution.RouteD.NonClassical
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3W.le_centralizer_of_commutes3 {K N : Subgroup G} (h : Commutes N K) {z : G} (hz : z ∈ K) :
+    N ≤ Subgroup.centralizer ({z} : Set G) := by
+  intro n hn
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact h n hn z hz
+
+end CFSG.ClassicalInvolution.RouteD.NonClassical
+
+namespace CFSG.ClassicalInvolution.Asc77.AscE186
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime] [Finite G]
+
+omit [Fact p.Prime] [Finite G] in
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.TG3.mem_sup_of_commutes {A B : Subgroup G} (h : Commutes A B) {g : G}
+    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
+  let S : Subgroup G :=
+    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, a * b = g}
+      mul_mem' := by
+        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
+        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
+        rw [mul_assoc a b (a' * b'), ← mul_assoc b a' b', ← h a' ha' b hb]
+        simp only [mul_assoc]
+      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
+      inv_mem' := by
+        rintro _ ⟨a, ha, b, hb, rfl⟩
+        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
+        rw [mul_inv_rev, h a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)] }
+  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
+    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
+  exact hle hg
+
+end CFSG.ClassicalInvolution.Asc77.AscE186
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem conjSub_iSup_le {η : Set (Subgroup G)} {g : G} (h : ∀ U ∈ η, conjSub g U ∈ η) :
+    conjSub g (⨆ U ∈ η, U) ≤ ⨆ U ∈ η, U := by
+  change (⨆ U ∈ η, U).map (MulAut.conj g).toMonoidHom ≤ _
+  rw [Subgroup.map_le_iff_le_comap]
+  refine iSup₂_le fun U hU => ?_
+  rw [← Subgroup.map_le_iff_le_comap]
+  exact le_iSup₂ (f := fun V (_ : V ∈ η) => V) (conjSub g U) (h U hU)
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+
+namespace CFSG.ClassicalInvolution.Asc77.ExactLayer
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem conjSub_zpowers (g c : G) :
+    conjSub g (Subgroup.zpowers c) = Subgroup.zpowers (g * c * g⁻¹) := by
+  unfold conjSub
+  rw [MonoidHom.map_zpowers]
+  rfl
+
+end CFSG.ClassicalInvolution.Asc77.ExactLayer
+
+namespace CFSG.ClassicalInvolution.RouteD.TWS8
+open CFSG.ClassicalInvolution.Generic
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3TZ.conjSub_iSup₂3 (g : G) (s : Set (Subgroup G)) :
+    conjSub g (⨆ N ∈ s, N) = ⨆ N ∈ conjSub g '' s, N := by
+  rw [iSup_image]
+  unfold conjSub
+  rw [Subgroup.map_iSup]
+  refine iSup_congr fun N => ?_
+  rw [Subgroup.map_iSup]
+
+end CFSG.ClassicalInvolution.RouteD.TWS8
+
+namespace CFSG.ClassicalInvolution.Asc77.AscQuot
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_of_normal (X : Subgroup G) [X.Normal] (y : G) : conjSub y X = X := by
+  ext x
+  rw [mem_conjSub_iff]
+  constructor
+  · intro h
+    have := ‹X.Normal›.conj_mem _ h y
+    simpa [mul_assoc] using this
+  · intro h
+    have := ‹X.Normal›.conj_mem _ h y⁻¹
+    simpa [mul_assoc] using this
+
+end CFSG.ClassicalInvolution.Asc77.AscQuot
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThin
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem conjSub_eq_of_le_fin {n : G} {H : Subgroup G} (h : conjSub n H ≤ H) :
+    conjSub n H = H := by
+  refine Subgroup.eq_of_le_of_card_ge h ?_
+  have : Nat.card ↥(conjSub n H) = Nat.card ↥H :=
+    Subgroup.card_map_of_injective (f := (MulAut.conj n).toMonoidHom) (MulAut.conj n).injective
+  exact this.ge
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThin
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {M : Type} [Group M]
+
+public theorem conjSub_le_commutator {F : Subgroup M} (hperf : F ≤ ⁅F, F⁆) (y : M) :
+    conjSub y F ≤ ⁅conjSub y F, conjSub y F⁆ := by
+  have h := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hperf
+  rwa [Subgroup.map_commutator] at h
+
+end CFSG.ClassicalInvolution.Asc77
+
+namespace CFSG.ClassicalInvolution.Asc77.T75
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_of_natCard_eq_two_mul [Finite G] {R U : Subgroup G} (hUR : U ≤ R)
+    (hcard : Nat.card R = 2 * Nat.card U) {r : G} (hr : r ∈ R) : conjSub r U = U := by
+  have hrel : U.relIndex R = 2 := by
+    have h1 := Subgroup.relIndex_mul_card U R
+    rw [inf_eq_left.mpr hUR, hcard] at h1
+    have hU0 : 0 < Nat.card U := Nat.card_pos
+    exact Nat.eq_of_mul_eq_mul_right hU0 h1
+  have hidx : (U.subgroupOf R).index = 2 := hrel
+  have hN : (U.subgroupOf R).Normal := Subgroup.normal_of_index_eq_two hidx
+  have key : ∀ s ∈ R, ∀ x ∈ U, s * x * s⁻¹ ∈ U := by
+    intro s hs x hx
+    have h1 : (⟨x, hUR hx⟩ : ↥R) ∈ U.subgroupOf R := hx
+    exact hN.conj_mem _ h1 ⟨s, hs⟩
+  ext x
+  rw [mem_conjSub_iff]
+  constructor
+  · intro hx
+    have := key r hr _ hx
+    simpa [mul_assoc] using this
+  · intro hx
+    have := key r⁻¹ (R.inv_mem hr) x hx
+    simpa [mul_assoc] using this
+
+end CFSG.ClassicalInvolution.Asc77.T75
+
+namespace CFSG.ClassicalInvolution.Asc77.T3CII
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups commutatorElement Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_top (g : G) : conjSub g (⊤ : Subgroup G) = ⊤ :=
+  Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
+
+end CFSG.ClassicalInvolution.Asc77.T3CII
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.LinkDisc.B2b
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_inf_centralizer_singleton (g a : G) (B : Subgroup G) :
+    conjSub g (B ⊓ Subgroup.centralizer ({a} : Set G)) =
+      conjSub g B ⊓ Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
+  ext x
+  simp only [Subgroup.mem_inf, mem_conjSub_iff, Subgroup.mem_centralizer_singleton_iff]
+  refine and_congr_right fun _ => ⟨fun h2 => ?_, fun h2 => ?_⟩
+  · calc x * (g * a * g⁻¹) = g * (g⁻¹ * x * g * a) * g⁻¹ := by group
+      _ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by rw [h2]
+      _ = g * a * g⁻¹ * x := by group
+  · calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
+      _ = g⁻¹ * (g * a * g⁻¹ * x) * g := by rw [h2]
+      _ = a * (g⁻¹ * x * g) := by group
+
+end CFSG.ClassicalInvolution.Q3.TL4.LinkDisc.B2b
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.S289L2
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.e15h2_sq_eq {J : Subgroup X} {w s : X} (hw : IsUniqueInvolution J w)
+    (hsJ : s ∈ J) (hs4 : orderOf s = 4) : s ^ 2 = w := by
+  have h2 : orderOf (s ^ 2) = 2 := by
+    rw [orderOf_pow_of_dvd (by norm_num) (by rw [hs4]; norm_num), hs4]
+  rcases hw.unique _ (J.pow_mem hsJ 2)
+    (by rw [← pow_add]; exact orderOf_dvd_iff_pow_eq_one.mp (by rw [hs4])) with h | h
+  · rw [h, orderOf_one] at h2
+    exact absurd h2 (by norm_num)
+  · exact h
+
+end CFSG.ClassicalInvolution.Q3.TL4.S289L2
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G]
+
+end CFSG.ClassicalInvolution.RouteD
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem conjSub_closure_pair (h : G) (x y : G) :
+    conjSub h (Subgroup.closure ({x, y} : Set G)) =
+      Subgroup.closure ({h * x * h⁻¹, h * y * h⁻¹} : Set G) := by
+  unfold conjSub
+  rw [MonoidHom.map_closure, Set.image_pair]
+  simp [MulAut.conj_apply]
+
+end CFSG.ClassicalInvolution.Asc77
+
+namespace CFSG.ClassicalInvolution.Asc77.AscL62
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem isUniqueInvolution_of_le {K A : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
+    (hAK : A ≤ K) (hzA : z ∈ A) : IsUniqueInvolution A z where
+  mem := hzA
+  ne_one := hz.ne_one
+  sq := hz.sq
+  unique := fun y hy hy2 => hz.unique y (hAK hy) hy2
+
+end CFSG.ClassicalInvolution.Asc77.AscL62
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.Generic
+
+public theorem commutes_map_hom {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) {A B : Subgroup X}
+    (h : Commutes A B) : Commutes (A.map φ) (B.map φ) := by
+  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+  rw [← map_mul, ← map_mul, h x hx y hy]
+
+end CFSG.ClassicalInvolution.RouteD
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+set_option linter.unusedSectionVars false
+variable {H : Type} {G : Type} [Group H] [Group G]
+
+public theorem uniqueInv_of_comap {ψ : H →* G} (hψ : Function.Injective ψ) {J : Subgroup G}
+    {u : G} (h : IsUniqueInvolution J u) {u' : H} (hu : ψ u' = u) :
+    IsUniqueInvolution (J.comap ψ) u' where
+  mem := by rw [Subgroup.mem_comap, hu]; exact h.mem
+  ne_one := by
+    intro h1
+    apply h.ne_one
+    rw [← hu, h1, map_one]
+  sq := hψ (by rw [map_mul, hu, map_one]; exact h.sq)
+  unique := by
+    intro y hy hy2
+    rw [Subgroup.mem_comap] at hy
+    have h2 : ψ y * ψ y = 1 := by rw [← map_mul, hy2, map_one]
+    rcases h.unique _ hy h2 with h1 | h1
+    · left
+      exact hψ (by rw [h1, map_one])
+    · right
+      exact hψ (by rw [h1, hu])
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.e4_mem_normalizer_of_conjSub_eq {c : G} {N : Subgroup G} (h : conjSub c N = N) :
+    c ∈ Subgroup.normalizer (N : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have := conj_mem_conjSub (n := c) hx
+    rwa [h] at this
+  · intro hx
+    rw [← h, mem_conjSub_iff] at hx
+    simpa [mul_assoc] using hx
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+
+public theorem conjSub_le_of_mem {G : Type*} [Group G] {X J : Subgroup G} {g : G} (hg : g ∈ X)
+    (hJ : J ≤ X) : conjSub g J ≤ X :=
+  (conjSub_mono hJ).trans (conjSub_eq_self_of_mem hg).le
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1
+
+namespace CFSG.ClassicalInvolution.NDB.NDBG
+open CFSG.ClassicalInvolution.Generic
+
+public theorem card_conjSub {X : Type} [Group X] (g : X) (H : Subgroup X) :
+    Nat.card ↥(conjSub g H) = Nat.card ↥H :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.ClassicalInvolution.NDB.NDBG
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_map_equiv {A B : Type} [Group A] [Group B] (ι : A ≃* B) (k : A) (S : Subgroup A) :
+    conjSub (ι k) (S.map ι.toMonoidHom) = (S.map (MulAut.conj k).toMonoidHom).map ι.toMonoidHom := by
+  unfold conjSub
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp [MulAut.conj_apply]
+
+end CFSG.ClassicalInvolution.RouteD.Gaps
+
+namespace CFSG.ClassicalInvolution.ModelFacts.E7Model
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+
+public theorem conjSub_inv_conjSub {G : Type} [Group G] (g : G) (S : Subgroup G) :
+    conjSub g⁻¹ (conjSub g S) = S := by
+  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
+
+end CFSG.ClassicalInvolution.ModelFacts.E7Model
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_of_mem_normalizer {n : G} {K : Subgroup G}
+    (hn : n ∈ Subgroup.normalizer (K : Set G)) : conjSub n K = K := by
+  ext x
+  rw [mem_conjSub_iff]
+  constructor
+  · intro h
+    have := (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * x * n)).mp h
+    simpa [mul_assoc] using this
+  · intro h
+    refine (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * x * n)).mpr ?_
+    simpa [mul_assoc] using h
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23

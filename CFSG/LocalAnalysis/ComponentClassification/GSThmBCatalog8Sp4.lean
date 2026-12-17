@@ -39,3 +39,15 @@ theorem Sec8Case.exists_params (hc : h.Sec8Case) :
 end Hyp52
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Eight2
+
+public theorem isSec8JType_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {p f : ℕ}
+    (h : IsSec8JType Y p f) : IsSec8JType Y' p f := by
+  rcases h with h | ⟨hp, hf, ⟨e6⟩⟩
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e h)
+  · exact Or.inr ⟨hp, hf, ⟨e.symm.trans e6⟩⟩
+
+end CFSG.ComponentClassification.GSThmB.Eight2

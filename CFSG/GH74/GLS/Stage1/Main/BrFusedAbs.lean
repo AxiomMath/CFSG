@@ -92,7 +92,7 @@ theorem centralizer_le_of_sylow_inf {H : Type} [Group H] [Finite H] (hO : pPrime
   have hK : pPrimeCore 2 ↥D = ⊥ := by
     have hnorm := CFSG.GH74.GLS.Stage1.Thm6.Prod.pPrimeCore_map_normal D 2
     have hle : (pPrimeCore 2 ↥D).map D.subtype ≤ pPrimeCore 2 H := by
-      apply CFSG.le_pPrimeCore_of_normal_coprime hnorm
+      apply LocalAnalysis.ComponentInitial.le_pPrimeCore hnorm
       rw [Subgroup.card_map_of_injective D.subtype_injective]
       exact CFSG.pPrimeCore_coprime_card
     rw [hO] at hle

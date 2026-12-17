@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineNotNormal
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Nine
 public import CFSG.Adapters.LieModelOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -50,18 +54,12 @@ end S3dGeneric
 
 section S3dOrders
 
-theorem s39d_odd_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  rw [Nat.odd_iff]
-  omega
-
 theorem s39d_card_psl2 {Y : Type} [Group Y] {m : ℕ} (hm : 1 ≤ m) (h : LieModel Y .PSL 2 2 m) :
     Nat.card Y = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
   rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) h]
   show CFSG.Open.ordA 1 (2 ^ m) = _
   unfold CFSG.Open.ordA
-  have hg : Nat.gcd (1 + 1) (2 ^ m - 1) = 1 := Nat.coprime_two_left.2 (s39d_odd_pow_sub_one hm)
+  have hg : Nat.gcd (1 + 1) (2 ^ m - 1) = 1 := Nat.coprime_two_left.2 (odd_two_pow_sub_one' hm)
   rw [show Finset.Icc 2 (1 + 1) = {2} by decide, Finset.prod_singleton, hg, Nat.div_one]
   simp
 
@@ -375,7 +373,7 @@ theorem s39d_I₁_le_E (hp : d.CaseHyp) : d.I₁ ≤ normalizer (d.E : Set G) :=
 
 theorem s39d_I₁_le_VA (hp : d.CaseHyp) :
     d.I₁ ≤ normalizer ((d.V ⊔ d.A₂ : Subgroup G) : Set G) := fun _x hx =>
-  Common.mem_normalizer_sup (hp.hyp.I_le_normalizer_V (d.I₁_le_I hx))
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hp.hyp.I_le_normalizer_V (d.I₁_le_I hx))
     (mem_normalizer_fintype fun _ ha => hp.hyp.conj_mem_A₂ (s39d_I₁_le_H hp hx).1
       (s39d_I₁_le_H hp hx).2 ha)
 
@@ -448,7 +446,7 @@ theorem s39d_card_C_E_I₁ (hp : d.CaseHyp) :
       have hxC : (x : G) ∈ C := hx
       have : (Subgroup.inclusion (inf_le_left : R₀ ≤ d.E) x) ∈ ψ.ker := by
         rw [hψk]
-        exact mem_sup_right (hCA₂ hxC)
+        exact Subgroup.mem_sup_right (hCA₂ hxC)
       exact this
     calc (2 ^ f) ^ 2 = Nat.card C := hCcard.symm
       _ = Nat.card (C.subgroupOf R₀) := (Nat.card_congr (subgroupOfEquivOfLe hCR).toEquiv).symm
@@ -514,7 +512,7 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 
 theorem s39d_E_le_normalizer_D (hp : d.CaseHyp) (k : d.Know92) :
     d.E ≤ normalizer (d.D : Set G) := by
-  obtain ⟨S, hS, hPS⟩ := s39c_exists_sylow_L₂ hp
+  obtain ⟨S, hS, hPS⟩ := sec312_exists_S hp
   obtain ⟨hSED, -, hDchar⟩ := k.s9_1 S hS hPS
   have hDS : d.D ≤ S := hSED ▸ le_sup_right
   have hSN : S ≤ normalizer (d.D : Set G) :=
@@ -812,20 +810,6 @@ section S3dMain
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem s39d_card_map_of_inf_bot {X : Type*} [Group X] [Finite X] (O : Subgroup X) [O.Normal]
-    (Y : Subgroup X) (hY : Y ⊓ O = ⊥) : Nat.card (Y.map (QuotientGroup.mk' O)) = Nat.card Y := by
-  have hinj : Function.Injective ((QuotientGroup.mk' O).comp Y.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hxO : (x : X) ∈ O := (QuotientGroup.eq_one_iff _).1 hx
-    have : (x : X) ∈ Y ⊓ O := ⟨x.2, hxO⟩
-    rw [hY, Subgroup.mem_bot] at this
-    exact Subtype.ext this
-  have hr : ((QuotientGroup.mk' O).comp Y.subtype).range = Y.map (QuotientGroup.mk' O) := by
-    rw [MonoidHom.range_comp, range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem s39d_bar_Y₁_le (hp : d.CaseHyp) :
     bar d.D (normalClosureIn (s39dC₁ d) d.N₁) ≤
       normalClosure ((bar d.D d.N₁ : Subgroup (Bar d.D)) : Set (Bar d.D)) := by
@@ -898,7 +882,7 @@ theorem s39d_main (hp : d.CaseHyp) (k : d.Know92) (he : d.Sec39e) (hi : d.Sec39I
     rw [← h2]
     exact Subgroup.map_mono (s39d_bar_Y₁_le hp)
   have hcardθ : Nat.card ((bar d.D Y₁).map (QuotientGroup.mk' (OD d))) = Nat.card d.M₁ := by
-    rw [s39d_card_map_of_inf_bot _ _ hinj, hcardbar, hMY]
+    rw [GorensteinWalter.subgroup_card_of_quotient_injective _ _ hinj, hcardbar, hMY]
   have hdvd : Nat.card d.M₁ ∣ Nat.card (CFSG.layer (Bar d.D ⧸ OD d)) := by
     rw [← hcardθ]
     exact Subgroup.card_dvd_of_le hle

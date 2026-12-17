@@ -9,31 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I2016Sp
 
 open CFSG.Yardstones.Md0ec50421ce4
 
-private theorem nonempty_equiv_alt6_of_isA6' {Q : Type} [Group Q] (h : catalogIs Q S8.isA6) :
-    Nonempty (Q ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  rcases hi with hi | hi
-  · cases i with
-    | alternating n hn =>
-      have hn6 : n = 6 := hi
-      subst hn6
-      exact ⟨e⟩
-    | _ => exact hi.elim
-  · cases i with
-    | lie j =>
-      obtain ⟨d, hv⟩ := j
-      cases d with
-      | A n q =>
-        rcases n with _ | _ | n
-        · exact hi.elim
-        · have hq : q.card = 9 := hi
-          have hdup := ((TauCeti.LieTypeIndex.valid_iff _).1 hv).2
-          rw [TauCeti.LieTypeIndex.isDuplicateRepresentative_iff] at hdup
-          exact (hdup (Or.inl ⟨rfl, Or.inr (Or.inr hq)⟩)).elim
-        · exact hi.elim
-      | _ => exact hi.elim
-    | _ => exact hi.elim
-
 private def fpfSigma6 : alternatingGroup (Fin 6) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 4 5, by
     rw [Equiv.Perm.mem_alternatingGroup]
@@ -46,7 +21,7 @@ private theorem orderOf_fpfSigma6 : orderOf fpfSigma6 = 4 := by
 
 theorem a6_data {S : Type} [Group S] (h : catalogIs S S8.isA6) :
     IsSimpleGroup S ∧ 5 ∣ Nat.card S ∧ ∃ y : S, orderOf y = 4 := by
-  obtain ⟨e⟩ := nonempty_equiv_alt6_of_isA6' h
+  obtain ⟨e⟩ := S8.L84.ClsRed.nonempty_equiv_a6 h
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨e.isSimpleGroup, ?_, e.symm fpfSigma6, ?_⟩
   · rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]

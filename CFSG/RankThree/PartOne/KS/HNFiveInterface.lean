@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KS.HNFiveForms
 public import CFSG.RankThree.CentralExtension.PrimeToPKernel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -222,7 +223,7 @@ theorem interface [Finite G] (T : Subgroup (GL (Fin 4) (ZMod 5))) (hX : XU ≠ 1
   apply Subtype.ext
   rw [conjOnNormal_apply]
   have hy' : (y : G) ∈ zpowers z := by
-    have := fact5
+    have := CFSG.instFactPrimeFive
     rw [hR.commData.center_eq, mem_subgroupOf] at hy
     exact hy
   obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hy'

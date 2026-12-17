@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -42,7 +44,7 @@ theorem IsDec12.isSylowTwoOf_tU (S : Setting146 G T M) {PQ : Subgroup G}
     exact Subgroup.one_mem _
   have hAK : centralizerMod (quasithinOmegaOneCenter T) H (Subgroup.zpowers u) ≤
       Subgroup.normalizer ((H ⊓ Subgroup.centralizer ({u} : Set G) : Subgroup G) : Set G) := by
-    refine S146A.le_normalizer_of_forall_conj_mem fun a ha k hk => ?_
+    refine CFSG.le_normalizer_of_conj fun a ha k hk => ?_
     obtain ⟨hkH, hkc⟩ := hk
     have haH : a ∈ H := ha.1
     have ha' := (centralizerMod (quasithinOmegaOneCenter T) H (Subgroup.zpowers u)).inv_mem ha

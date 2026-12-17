@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YCtx
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YHyp
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YSylow
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,12 +16,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
-
-private theorem centralizer_singleton_le_normalizer_zpowers {G : Type} [Group G] (t : G) :
-    Subgroup.centralizer ({t} : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, ← Subgroup.normalizer_singleton]
-  exact Subgroup.normalizer_le_normalizer_closure ({t} : Set G)
 
 theorem s3_comm_t_of_mem_T {x : G} (hx : x ∈ s.T) : x * s.t = s.t * x :=
   (Subgroup.mem_centralizer_iff.mp (s.sylow_T.1 hx) s.t (by simp)).symm
@@ -39,7 +35,7 @@ theorem s3_t_mem_R : s.t ∈ s.R := by
       exact (Subgroup.mem_centralizer_iff.mp s.t_mem x hx).symm
     · exact inf_le_left
   have hXn : X ≤ Subgroup.normalizer (Subgroup.zpowers s.t : Set G) :=
-    hXc.trans (centralizer_singleton_le_normalizer_zpowers s.t)
+    hXc.trans (ggCentralizer_le_normalizer_zpowers s.t)
   have htX : s.t ∈ X := by
     apply Subgroup.mem_sup_right
     exact Subgroup.mem_inf.mpr
@@ -78,10 +74,6 @@ theorem s3_S_le_T : s.fr.S ≤ s.T :=
 theorem s3_A_le_T : s.fr.A ≤ s.T :=
   (s3_A_le_S s).trans (s3_S_le_T s)
 
-theorem s3_z_mem_A : s.fr.z ∈ s.fr.A := by
-  show s.fr.b₁ ^ 2 ∈ s.fr.A
-  exact Subgroup.pow_mem s.fr.A (Subgroup.subset_closure (by simp)) 2
-
 theorem s3_z_mem_L : s.fr.z ∈ L :=
   s3_A_le_L s (s3_z_mem_A s)
 
@@ -106,33 +98,6 @@ theorem s3_z_order (hA : LFactsA s) : orderOf s.fr.z = 2 :=
 
 theorem s3_cen_S (hA : LFactsA s) : cen s.fr.S = s.fr.Z :=
   hA.cen_S
-
-private theorem four_mul {G : Type} [Group G] {z t x y : G} (hzz : z * z = 1) (htt : t * t = 1)
-    (hzt : t * z = z * t)
-    (hx : x = 1 ∨ x = z ∨ x = t ∨ x = z * t)
-    (hy : y = 1 ∨ y = z ∨ y = t ∨ y = z * t) :
-    x * y = 1 ∨ x * y = z ∨ x * y = t ∨ x * y = z * t := by
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl
-  · left; rw [one_mul]
-  · right; left; rw [one_mul]
-  · right; right; left; rw [one_mul]
-  · right; right; right; rw [one_mul]
-  · right; left; rw [mul_one]
-  · left; rw [hzz]
-  · right; right; right; rfl
-  · right; right; left; rw [← mul_assoc, hzz, one_mul]
-  · right; right; left; rw [mul_one]
-  · right; right; right; rw [hzt]
-  · left; rw [htt]
-  · right; left; rw [← mul_assoc, hzt, mul_assoc, htt, mul_one]
-  · right; right; right; rw [mul_one]
-  · right; right; left; rw [mul_assoc, hzt, ← mul_assoc, hzz, one_mul]
-  · right; left; rw [mul_assoc, htt, mul_one]
-  · left
-    calc (z * t) * (z * t) = z * ((t * z) * t) := by group
-      _ = z * ((z * t) * t) := by rw [hzt]
-      _ = z * (z * (t * t)) := by group
-      _ = 1 := by rw [htt, mul_one, hzz]
 
 theorem s3_mem_zt_iff (hA : LFactsA s) {w : G} :
     w ∈ zt s ↔ w = 1 ∨ w = s.fr.z ∨ w = s.t ∨ w = s.fr.z * s.t := by

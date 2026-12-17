@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.J4Row.Chk
 public import CFSG.Certificates.Kernel.J4NPVerdict.Rep
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4Facts
+import Certificates.Kernel.J4Q.X0
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.KC.J4Row
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.KC.J4Q CFSG.KC.Loop CFSG.KC.J4NPV
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4 (RowFactsJ)
-
-theorem neN_ne {a b : Nat} (h : neN a b = true) : a ≠ b := by
-  rintro rfl
-  unfold neN notB at h
-  rw [Nat.beq_refl] at h
-  exact Bool.false_ne_true h
 
 theorem allR_mem {α : Type} {f : α → Bool} : ∀ {l : List α}, allR f l = true → ∀ x ∈ l, f x = true
   | [], _, x, hx => absurd hx List.not_mem_nil
@@ -60,21 +55,6 @@ theorem allBelowR_lt {f : Nat → Bool} : ∀ {n : Nat}, allBelowR n f = true �
     · exact allBelowR_lt h2 i hi
     · exact h1
 
-theorem allNeK_not_mem {x : Nat} : ∀ {l : List Nat}, allNeK x l = true → x ∉ l
-  | [], _ => List.not_mem_nil
-  | y :: l, h => by
-    change andB (neN x y) (allNeK x l) = true at h
-    obtain ⟨h1, h2⟩ := vj_andB_iff.1 h
-    rw [List.mem_cons, not_or]
-    exact ⟨neN_ne h1, allNeK_not_mem h2⟩
-
-theorem distinctK_nodup : ∀ {l : List Nat}, distinctK l = true → l.Nodup
-  | [], _ => List.nodup_nil
-  | x :: l, h => by
-    change andB (allNeK x l) (distinctK l) = true at h
-    obtain ⟨h1, h2⟩ := vj_andB_iff.1 h
-    exact List.nodup_cons.2 ⟨allNeK_not_mem h1, distinctK_nodup h2⟩
-
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
 theorem vjRep_unique {M M' : Nat} {x : J} (h : VjRep M x) (h' : VjRep M' x) : M = M' := by
@@ -109,7 +89,7 @@ theorem vjRep_powJ (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {M : Nat} {x 
     exact vjRep_one hK
   | e + 1 => by
     change VjRep (strictN (powJ c rm one M e) fun a => mulJ c rm a M) _
-    rw [vj_strictN_eq, pow_succ]
+    rw [KS.Ord.strictN_eqO, pow_succ]
     exact vjRep_mul hK (vjRep_powJ hK h e) h
 
 @[expose] def RegOK (R : List (Nat × Nat)) : Prop := ∀ q ∈ R, ∃ x : J, VjRep q.1 x ∧ VjRep q.2 x⁻¹
@@ -248,7 +228,7 @@ theorem elK_facts (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {Z Zi U N : Na
   obtain ⟨hc, h⟩ := vj_andB_iff.1 h
   obtain ⟨hd, h⟩ := vj_andB_iff.1 h
   obtain ⟨hi, hl⟩ := vj_andB_iff.1 h
-  refine ⟨fun e he => ?_, nodup_of_rep hE (distinctK_nodup hd), fun e he => ?_, ?_⟩
+  refine ⟨fun e he => ?_, nodup_of_rep hE (CertificateChecks.KernelJ4Q.nodup_of_distinctK hd), fun e he => ?_, ?_⟩
   · obtain ⟨M, hM, hMe⟩ := exists_rep_of_mem hE he
     exact eq_of_vjRep (vjRep_mul hK hMe hu) (vjRep_mul hK hu hMe) (allR_mem hc M hM)
   · obtain ⟨M, hM, hMe⟩ := exists_rep_of_mem hE he

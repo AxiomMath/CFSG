@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DWRtAbstract
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -96,7 +97,7 @@ theorem not_isTransClass34_adjointGroup
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C T S
     refine ⟨g * d₀ * g⁻¹, hD.conj_mem g hd₀, ?_⟩
     have hmem : g * d₀ * g⁻¹ ∈ ((g • T : Sylow 2 C) : Subgroup C) := by
-      rw [coe_smul_sylow_eq_map]
+      rw [Glauberman.sylow_smul_subgroup_eq_map_conj]
       exact ⟨d₀, hT (Subgroup.mem_zpowers d₀), by simp [MulAut.conj_apply]⟩
     rw [hg, hS] at hmem
     exact hmem
@@ -149,7 +150,7 @@ theorem not_isTransClass34_adjointGroup
       · have hx' : x = xUnit τ K i c := Units.ext hx
         subst hx'
         exact ⟨⟨xUnit τ K i c, xUnit_mem_adjointGroup i c⟩, Subgroup.mem_iSup_of_mem i
-          (posUnipotent_le_parabolicSubgroup {i} (xUnit_mem_posUnipotent i c)), rfl⟩
+          (posUnipotent_le_parabolicSubgroup {i} (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c)), rfl⟩
       · have hx' : x = yUnit τ K i c := Units.ext hx
         subst hx'
         exact ⟨⟨yUnit τ K i c, yUnit_mem_adjointGroup i c⟩, Subgroup.mem_iSup_of_mem i

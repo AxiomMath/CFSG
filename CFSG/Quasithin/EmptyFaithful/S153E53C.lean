@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E53A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,17 +53,6 @@ section OddOmega
 
 variable {X : Type*} [Group X]
 
-theorem mem_of_odd_of_index_two {Ω : Subgroup X} (hidx : Ω.index = 2) {g : X}
-    (hodd : Odd (orderOf g)) : g ∈ Ω := by
-  have hsq : g * g ∈ Ω := Subgroup.mul_self_mem_of_index_two hidx g
-  obtain ⟨m, hm⟩ := hodd
-  have h1 : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  have e : g = (g * g) ^ (m + 1) := by
-    calc g = g ^ (orderOf g + 1) := by rw [pow_succ, h1, one_mul]
-      _ = (g * g) ^ (m + 1) := by rw [hm, ← pow_two, ← pow_mul]; ring_nf
-  rw [e]
-  exact Subgroup.pow_mem _ hsq _
-
 end OddOmega
 
 section One53
@@ -85,7 +75,7 @@ theorem lemma_15_3_53_one (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V�
     · exact h
     · exfalso
       obtain ⟨a, ha, b, hb, hne⟩ := h52
-      exact hne (B2F.isElemAbelian_comm hab ha hb)
+      exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
   have hcard16 : Nat.card (IntMod (VZ T M) hV) = 16 := cx.c.hyp.card_VZ
   obtain ⟨N₁, N₂, hΩ, h36, hinf, hcomm, hiso₁, hiso₂, hc₁, hc₂⟩ :=
     exists_omegaFourPlus_split hcard16 (qW_spec cx).1 (qW_spec cx).2.1 (qW_spec cx).2.2.1
@@ -121,7 +111,7 @@ theorem lemma_15_3_53_one (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V�
     rw [hYbar, oTwoUpper]
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hyX, hyodd⟩
-    exact mem_of_odd_of_index_two (X := ↥(autI hV M)) hidx (g := ⟨y, hyX⟩) (by
+    exact mem_of_odd_of_index_two (G := ↥(autI hV M)) hidx (g := ⟨y, hyX⟩) (by
       rw [Subgroup.orderOf_mk]
       exact hyodd) |> fun h => by simpa [Subgroup.mem_subgroupOf] using h
   have hUΩ : autI hV (UH153 T M V₁ Mc) ≤ N₁ ⊔ N₂ := hsyl.1

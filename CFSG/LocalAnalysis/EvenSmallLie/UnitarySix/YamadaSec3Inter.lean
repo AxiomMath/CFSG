@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Facts
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Tools
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndConj
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3600
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Glue3600
 
 public noncomputable section
 
@@ -51,20 +54,20 @@ theorem valid_spec : validA 693 au₁ = true ∧ validA 693 au₂ = true ∧ val
     validA 693 aj₀ = true ∧ validA 693 aab = true ∧ validA 693 aba = true ∧
     validA 693 aaba = true ∧ validA 693 abcb = true ∧ chK1.O.all (validA 693) = true ∧
     chK2.O.all (validA 693) = true := by
-  have h := valid_check
+  have h := CertificateChecks.KernelU6.Sec3.valid_k
   unfold validCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
-theorem rep_au₁ : Rep 693 au₁ pu₁ := rep_wA tabs_check _ (by decide)
-theorem rep_au₂ : Rep 693 au₂ pu₂ := rep_wA tabs_check _ (by decide)
-theorem rep_aw₀ : Rep 693 aw₀ pw₀ := rep_wA tabs_check _ (by decide)
-theorem rep_aj₀ : Rep 693 aj₀ pj₀ := rep_wA tabs_check _ (by decide)
-theorem rep_aab : Rep 693 aab pab := rep_wA tabs_check _ (by decide)
-theorem rep_aba : Rep 693 aba pba := rep_wA tabs_check _ (by decide)
-theorem rep_aaba : Rep 693 aaba paba := rep_wA tabs_check _ (by decide)
-theorem rep_abcb : Rep 693 abcb pbcb := rep_wA tabs_check _ (by decide)
+theorem rep_au₁ : Rep 693 au₁ pu₁ := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_au₂ : Rep 693 au₂ pu₂ := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_aw₀ : Rep 693 aw₀ pw₀ := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_aj₀ : Rep 693 aj₀ pj₀ := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_aab : Rep 693 aab pab := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_aba : Rep 693 aba pba := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_aaba : Rep 693 aaba paba := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
+theorem rep_abcb : Rep 693 abcb pbcb := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
 
 theorem all_O_spec {c : ChainData} {p : Array ℕ → Bool} (h : c.O.all p = true) :
     ∀ w ∈ c.gens, p (wA w) = true := by
@@ -83,19 +86,19 @@ theorem grp_fixO {c : ChainData} (hg : c.GensOK) {p : ℕ} (hp : p < 693)
     rw [hG, SetLike.mem_coe, MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def]
     have h1 := all_O_spec h w hw
     rw [beq_iff_eq] at h1
-    exact Fin.ext (by rw [← (rep_wA tabs_check w (hg w hw)) ⟨p, hp⟩]; exact h1)
+    exact Fin.ext (by rw [← (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k w (hg w hw)) ⟨p, hp⟩]; exact h1)
   have := hle hx
   rwa [MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def] at this
 
 theorem S_fix0 : ∀ x ∈ chS.grp, x 0 = 0 := by
-  have h := fix_check
+  have h := CertificateChecks.KernelU6.Sec3.fix_k
   unfold fixCheck at h
   simp only [Bool.and_eq_true] at h
   exact grp_fixO gensOK_chS (by norm_num) h.1.1
 
 theorem sIntFix_spec : pu₂ 381 = 0 ∧ pu₁ 1 = 0 ∧ pw₀ 1 = 0 ∧ (∀ x ∈ chT2.grp, x 381 = 381) ∧
     ∀ x ∈ chT1.grp, x 1 = 1 := by
-  have h := sIntFix_check
+  have h := CertificateChecks.KernelU6.Sec3.sIntFix_k
   unfold sIntFix at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -126,7 +129,7 @@ theorem fix_of_conj_mem {g x : Equiv.Perm (Fin 693)} {q : Fin 693} (hq : g q = 0
 theorem sInt_spec : ∀ x ∈ chS.grp, (pu₂ * x * pu₂⁻¹ ∈ chS.grp ↔ x ∈ chT2.grp) ∧
     (pu₁ * x * pu₁⁻¹ ∈ chS.grp ↔ x ∈ chT1.grp) ∧ (x = 1 ∨ pw₀ * x * pw₀⁻¹ ∉ chS.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := sInt_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.sInt_k' x hx
   obtain ⟨f2, f1, f0, fT2, fT1⟩ := sIntFix_spec
   unfold sIntAt at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq,
@@ -157,7 +160,7 @@ theorem sInt_spec : ∀ x ∈ chS.grp, (pu₂ * x * pu₂⁻¹ ∈ chS.grp ↔ x
 theorem t2Int_spec : ∀ x ∈ chT2.grp, (pab * x * pab⁻¹ ∈ chT2.grp ↔ x ∈ chX1.grp) ∧
     (pba * x * pba⁻¹ ∈ chT2.grp ↔ x ∈ chX2.grp) ∧ (x = 1 ∨ paba * x * paba⁻¹ ∉ chT2.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := t2Int_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.t2Int_k' x hx
   unfold t2IntAt at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -172,14 +175,14 @@ theorem t2Int_spec : ∀ x ∈ chT2.grp, (pab * x * pab⁻¹ ∈ chT2.grp ↔ x 
 
 theorem t1Int_spec : ∀ x ∈ chT1.grp, (pbcb * x * pbcb⁻¹ ∈ chT1.grp ↔ x ∈ chX3.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := t1Int_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.t1Int_k' x hx
   unfold t1IntAt at h
   simp only [beq_iff_eq] at h
   rw [mem_chT1_iff (rep_conj valid_spec.2.2.2.2.2.2.2.1 rep_abcb hX), mem_chX3_iff hX, h]
 
 theorem sNorm_spec : (∀ s ∈ chS.O, siftA 693 lvS chS.B 0 (conjA 693 aj₀ s) = true) ∧
     ∀ k < 15, siftA 693 lvS chS.B 0 (gA k) = true := by
-  have h := sNorm_check
+  have h := CertificateChecks.KernelU6.Sec3.sNorm_k'
   unfold sNormCheck at h
   simp only [Bool.and_eq_true, Array.all_eq_true, List.all_eq_true, List.mem_range] at h
   refine ⟨fun s hs => ?_, h.2⟩
@@ -187,7 +190,7 @@ theorem sNorm_spec : (∀ s ∈ chS.O, siftA 693 lvS chS.B 0 (conjA 693 aj₀ s)
   exact h.1 i hi
 
 theorem gP_mem_chS {k : ℕ} (hk : k < 15) : gP k ∈ chS.grp :=
-  (mem_chS_iff (rep_gA tabs_check (by omega))).2 (sNorm_spec.2 k hk)
+  (mem_chS_iff (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by omega))).2 (sNorm_spec.2 k hk)
 
 theorem chT2_le_chS : chT2.grp ≤ chS.grp := grp_le fun w hw => by
   simp only [chT2, List.mem_cons, List.not_mem_nil, or_false] at hw
@@ -234,5 +237,15 @@ theorem T2_inf_aba : chT2.grp ⊓ conjR chT2.grp paba = ⊥ :=
 
 theorem T1_inf_bcb : chT1.grp ⊓ conjR chT1.grp pbcb = chX3.grp :=
   inf_eq_of_forall chX3_le_chT1 fun x hx => by rw [mem_conjR]; exact t1Int_spec x hx
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaSec3
+
+end
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaSec3
+
+public theorem inv_mul_fix {t g : Equiv.Perm (Fin 693)} {p : Fin 693} (h : t p = g p) :
+    (t⁻¹ * g) p = p := by
+  rw [Equiv.Perm.mul_apply, ← h, perm_inv_apply']
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaSec3

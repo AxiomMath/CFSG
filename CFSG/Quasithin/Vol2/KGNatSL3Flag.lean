@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGNatSL3Real
 public import CFSG.Quasithin.Vol2.KGNatComm
 public import CFSG.Quasithin.Vol2.KGNatSL3Std
+import CFSG.Mathlib.LinearAlgebra.FiniteSpan
 
 public section
 
@@ -68,12 +69,12 @@ theorem mem_gmap {g : Matrix.SpecialLinearGroup (Fin 3) K} {S : Submodule K (Fin
       ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x ∈ S := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
       inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
     exact hy
   · intro hx
     refine ⟨_, hx, ?_⟩
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
       mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
 
 theorem card_gmap (g : Matrix.SpecialLinearGroup (Fin 3) K) (S : Submodule K (Fin 3 → K)) :
@@ -82,8 +83,8 @@ theorem card_gmap (g : Matrix.SpecialLinearGroup (Fin 3) K) (S : Submodule K (Fi
     intro x y h
     have := congrArg (Matrix.toLin' ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K)) h
-    rwa [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
+    rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
       inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec,
       Matrix.one_mulVec] at this
   exact Nat.card_congr (Submodule.equivMapOfInjective _ hinj S).toEquiv.symm
@@ -188,7 +189,7 @@ theorem factFlagSL3_holds : Ch11.SecA.FactFlagSL3 := by
   have hPl : UStable (stdPlane K) := fun a b c _ hx => uMat_mem_stdPlane a b c hx
   have hT : UStable (⊤ : Submodule K (Fin 3 → K)) := fun _ _ _ _ _ => Submodule.mem_top
   refine ⟨_, _, _, isFlagW_pre hW hf hg hL (by rw [card_stdLine, pow_one]),
-    isFlagW_pre hW hf hg hPl card_stdPlane, isFlagW_pre hW hf hg hT card_top3,
+    isFlagW_pre hW hf hg hPl card_stdPlane, isFlagW_pre hW hf hg hT card_top_vec,
     fun w hw => Submodule.map_mono stdLine_le_stdPlane hw,
     fun w hw => Submodule.map_mono le_top hw, fun U hU => ?_, fun U hU => ?_, fun U hU => ?_⟩
   · obtain ⟨S, hS, hc, rfl⟩ := exists_eq_pre_of_isFlagW hW hf hg hU

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9LemEDef
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9LemEProofAux
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9GrpSeven
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -29,7 +32,7 @@ theorem lemma15121E9_of (hSt : Struct15121E9) (hT : Lemma15120TypesInput)
   have hYL : Y' ≤ Subgroup.normalizer (L : Set G) :=
     (lemE_le_oTwoUpper hYp hYMG).trans (le_sup_left.trans h197.1)
   have hV16 : Nat.card V₂ = 16 := (hS.ranks_six ⟨5, Or.inr rfl, hE.pre.h5⟩).2.1
-  have hV2e : IsElemAbelian 2 V₂ := lemE_isElemAbelian_of_le hVe hS.v2_le
+  have hV2e : IsElemAbelian 2 V₂ := IsElemAbelian.mono hVe hS.v2_le
   have h20 := hT G T Mc M Z₁ Z₂ V₁ V₂ L hC h17 h18 h19 hL
   rcases hSt G T Mc M Z₁ Z₂ V₁ V₂ L hC h17 h18 h19 hL h20 hant with ⟨H, hHB, hHP⟩ | hb | hN
   ·
@@ -48,7 +51,7 @@ theorem lemma15121E9_of (hSt : Struct15121E9) (hT : Lemma15120TypesInput)
         (fun h hh => hH₀V h hh v hv) l hl
     ·
       obtain ⟨x, hxV, hx1, hxC⟩ := lemE_exists_ne_one (P := s1516 T Z₁ ⊓ L) hV16
-        (h18.four.2.1.to_le inf_le_left) (fun y hy w hw => lemE_conj_mem (hSV hy.1) hw)
+        (h18.four.2.1.to_le inf_le_left) (fun y hy w hw => uq_conj_mem (hSV hy.1) hw)
       have hxc : x ∈ centerOf (s1516 T Z₁ ⊓ L) :=
         show x ∈ (s1516 T Z₁ ⊓ L) ⊓ Subgroup.centralizer ((s1516 T Z₁ ⊓ L : Subgroup G) : Set G)
           from ⟨⟨hVS hxV, hVL hxV⟩, hxC⟩

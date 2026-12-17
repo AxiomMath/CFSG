@@ -29,7 +29,7 @@ theorem ys07_of_cat29_inputs
           CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds), hLie⟩ CatB.u4InnRest_holds hI5.toI107Res4.toI107Res3 hR
     fun G _ _ _m _ p _ =>
       S9Cat21Inputs.toS9Cat19InputsK hI3
-        ⟨i137_of_comp h137'.chev h137'.bt h137'.o5 h137'.l3, i137_3_of_comp h137'.chev h137'.bt h137'.o5 h137'.l3,
+        ⟨i137At_of_comp h137'.chev h137'.bt h137'.o5 h137'.l3, i137_3_of_comp h137'.chev h137'.bt h137'.o5 h137'.l3,
           I141F.i141At_of_facts hPar G p,
           CatB.I2610.i2610_of_facts (G := G) h2610.u6 h2610.f4 h2610.te6
             (fun Y _ _ => lBalanceAt_holds Y 3 Nat.prime_three)⟩

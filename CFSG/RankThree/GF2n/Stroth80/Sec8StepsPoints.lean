@@ -20,29 +20,6 @@ theorem sec8PointTI_central {G : Type} [Group G] {M Q Z B : Subgroup G} (hc : Ct
   rw [cen_eq, Subgroup.mem_inf] at hz'
   exact Subgroup.mem_centralizer_iff.mp hz'.2 b (hc.le hb)
 
-theorem sec8PointTI_mul_of_mem_sup {G : Type} [Group G] {B Z : Subgroup G}
-    (hc : ∀ b ∈ B, ∀ z ∈ Z, b * z = z * b) {y : G} (hy : y ∈ B ⊔ Z) :
-    ∃ b ∈ B, ∃ z ∈ Z, y = b * z := by
-  let S : Subgroup G :=
-    { carrier := {y | ∃ b ∈ B, ∃ z ∈ Z, y = b * z}
-      mul_mem' := by
-        rintro _ _ ⟨b₁, hb₁, z₁, hz₁, rfl⟩ ⟨b₂, hb₂, z₂, hz₂, rfl⟩
-        refine ⟨b₁ * b₂, B.mul_mem hb₁ hb₂, z₁ * z₂, Z.mul_mem hz₁ hz₂, ?_⟩
-        have h : z₁ * b₂ = b₂ * z₁ := (hc b₂ hb₂ z₁ hz₁).symm
-        calc b₁ * z₁ * (b₂ * z₂) = b₁ * (z₁ * b₂) * z₂ := by group
-          _ = b₁ * (b₂ * z₁) * z₂ := by rw [h]
-          _ = b₁ * b₂ * (z₁ * z₂) := by group
-      one_mem' := ⟨1, B.one_mem, 1, Z.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨b, hb, z, hz, rfl⟩
-        refine ⟨b⁻¹, B.inv_mem hb, z⁻¹, Z.inv_mem hz, ?_⟩
-        have h : z⁻¹ * b⁻¹ = b⁻¹ * z⁻¹ := (hc b⁻¹ (B.inv_mem hb) z⁻¹ (Z.inv_mem hz)).symm
-        rw [_root_.mul_inv_rev, h] }
-  have hle : B ⊔ Z ≤ S :=
-    sup_le (fun b hb => ⟨b, hb, 1, Z.one_mem, by simp⟩)
-      (fun z hz => ⟨1, B.one_mem, z, hz, by simp⟩)
-  exact hle hy
-
 theorem sec8PointTI_mem_sup_iff {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     {K : Type} [Field K] {γ : G → K} (hc : Ctx M Q Z B) (M₀ : Tim79.QuadModel Q Z K γ) {x : G} :
     x ∈ B ⊔ Z ↔ x ∈ Q ∧ M₀.π x ∈ M₀.img B := by
@@ -51,7 +28,7 @@ theorem sec8PointTI_mem_sup_iff {G : Type} [Group G] [Finite G] {M Q Z B : Subgr
   constructor
   · intro hx
     obtain ⟨b, hb, z, hz, rfl⟩ :=
-      sec8PointTI_mul_of_mem_sup (fun _ hb _ hz => sec8PointTI_central hc hb hz) hx
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun _ hb _ hz => sec8PointTI_central hc hb hz) hx
     refine ⟨Q.mul_mem (hBQ hb) (hZQ hz), ?_⟩
     rw [M₀.π_mul b (hBQ hb) z (hZQ hz), (M₀.π_ker z (hZQ hz)).mpr hz, add_zero]
     exact Tim79.QuadModel.pi_mem_img M₀ hb (hBQ hb)
@@ -111,7 +88,7 @@ theorem sec8PointsTrans {G : Type} [Group G] [Finite G]
     by_contra hcon
     push Not at hcon
     obtain ⟨g, hg⟩ := hc.conj
-    have hcard : Nat.card B = Nat.card Z := by rw [hg, card_conjSubgroup]
+    have hcard : Nat.card B = Nat.card Z := by rw [hg, natCard_conjSubgroup]
     have hBZ : B ≤ Z := fun x hx => hcon x hx
     exact hc.ne (Subgroup.eq_of_le_of_card_ge hBZ hcard.ge)
   have hbV : b ∈ Vt M (LB M Q B) B Z t := hBV hbB

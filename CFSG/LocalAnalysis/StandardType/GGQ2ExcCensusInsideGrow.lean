@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusChecks
 public import Certificates.Data.CFSGNative.ExcCensus.Inside
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -24,10 +26,6 @@ theorem root_rt_eq (hT : Chk.tabsOK m T = true) (u t : Root m) :
     rw [root_reflection m t u v]
     push_cast at h ⊢
     exact h
-
-private theorem testBit_false_of_lt_two_pow {n x i : ℕ} (hx : x < 2 ^ n) (hi : n ≤ i) :
-    x.testBit i = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) hi))
 
 private theorem imgN_fold_lt (hT : Chk.tabsOK m T = true) (u : Root m) (c : ℕ) :
     ∀ n, n ≤ nroots m →
@@ -129,7 +127,7 @@ private theorem subN_iff_testBit {c z : ℕ} (hc : c < 2 ^ nroots m) :
           | true => exact absurd hb hci
         rw [hcif]
         rfl
-    · rw [testBit_false_of_lt_two_pow hc (Nat.le_of_not_lt hi)]
+    · rw [testBit_ge hc (Nat.le_of_not_lt hi)]
       rfl
 
 private theorem closN_fold_testBit {c : ℕ} (t : ℕ) :
@@ -258,8 +256,8 @@ theorem growC_subset (hT : Chk.tabsOK m T = true) {c : ℕ} (hc : c < 2 ^ nroots
     (fun _ _ hbit => mem_ofMask.mpr hbit)
     (fun i hi j hj hadj => hC i hi j ((mem_ofMask_closN hT hc j).mp hj) hadj)
     (fun _ _ hbit => hcC (mem_ofMask.mpr hbit))
-    (fun _ ht => testBit_false_of_lt_two_pow hc ht)
-    (fun _ ht => testBit_false_of_lt_two_pow (closN_lt c) ht)
+    (fun _ ht => testBit_ge hc ht)
+    (fun _ ht => testBit_ge (closN_lt c) ht)
     (nroots m)
   exact hspec.2 t.val t.isLt ht
 

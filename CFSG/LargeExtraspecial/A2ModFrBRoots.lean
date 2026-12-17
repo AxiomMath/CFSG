@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrBLevi
 public import CFSG.LargeExtraspecial.A2ModCfg
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -20,13 +23,9 @@ section CharTwo
 
 variable {n b c}
 
-omit [Field K] in
-theorem neg_one_eq_one_of_two_eq_zero [Field K] (h2 : (2 : K) = 0) : (-1 : K) = 1 := by
-  rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, h2]
-
 theorem lr_swap (h2 : (2 : K) = 0) {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) :
     lr n b c hij s t = lr n b c hij.symm t s := by
-  rw [lr, HypFrame.longRoot_swap, neg_one_eq_one_of_two_eq_zero h2]
+  rw [lr, HypFrame.longRoot_swap, neg_one_eq_one_of_two h2]
 
 theorem lr_mul_self (h2 : (2 : K) = 0) {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) :
     lr n b c hij s t * lr n b c hij s t = 1 := by
@@ -40,10 +39,6 @@ theorem commutator_lr {i j k : Fin (n - 1)} (hij : i ≠ j) (hjk : j ≠ k) (hik
     (s t u : Bool) : ⁅lr n b c hij s t, lr n b c hjk (!t) u⁆ = lr n b c hik s u := by
   rw [lr, lr, HypFrame.commutator_longRoot_longRoot, mul_one]
 
-theorem mul_mul_inv_eq_commutatorElement_mul {G : Type*} [Group G] (x y : G) :
-    x * y * x⁻¹ = ⁅x, y⁆ * y := by
-  rw [commutatorElement_def, inv_mul_cancel_right]
-
 theorem lr_conj_shortWeyl (h2 : (2 : K) = 0) (l : Fin (n - 1)) {k m : Fin (n - 1)}
     (hkm : k ≠ m) (u v : Bool) :
     (minusFrame n b c).shortWeyl l true * lr n b c hkm u v *
@@ -51,7 +46,7 @@ theorem lr_conj_shortWeyl (h2 : (2 : K) = 0) (l : Fin (n - 1)) {k m : Fin (n - 1
       lr n b c hkm (shortWeylBool l k u) (shortWeylBool l m v) := by
   have hs : ∀ p : Fin (n - 1), (longWeylSign l p : K) = 1 := fun p => by
     by_cases hp : p = l
-    · rw [hp, longWeylSign_self, neg_one_eq_one_of_two_eq_zero h2]
+    · rw [hp, longWeylSign_self, neg_one_eq_one_of_two h2]
     · exact longWeylSign_of_ne hp
   rw [lr, OddFrame.shortWeyl_conj_longRoot, hs, hs, one_mul, one_mul]
 
@@ -89,8 +84,8 @@ theorem map_lr_mem {i₀ j₀ : Fin (n - 1)} (h₀ : i₀ ≠ j₀) (hmem : Ψ (
     intro i j hij
     have hc : IsConj (elemTv i₀ j₀) (elemTv i j) :=
       isConj_tv (Pi.single_ne_zero_iff.mpr one_ne_zero) (Pi.single_ne_zero_iff.mpr one_ne_zero)
-        (single_dotProduct_single_of_ne h₀) (Pi.single_ne_zero_iff.mpr one_ne_zero)
-        (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dotProduct_single_of_ne hij)
+        (single_dot_single_ne h₀) (Pi.single_ne_zero_iff.mpr one_ne_zero)
+        (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dot_single_ne hij)
     obtain ⟨g, hg⟩ := isConj_iff.mp hc
     have hc' : IsConj (lr n b c h₀ true false) (lr n b c hij true false) := by
       refine isConj_iff.mpr ⟨leviZ n b c hn hirr hK g, ?_⟩
@@ -187,7 +182,7 @@ theorem nodeA_mul_eq (h2 : (2 : K) = 0) :
     (iA_ne_iB hn).symm true true true
   rw [Bool.not_true, lr_swap h2 (iC_ne_iA hn) false true,
     lr_swap h2 (iA_ne_iB hn).symm true true] at hcomm
-  rw [mul_mul_inv_eq_commutatorElement_mul, hcomm]
+  rw [conj_eq_commutator_mul, hcomm]
 
 omit [Finite K] in
 theorem nodeB_mul_eq (h2 : (2 : K) = 0) :
@@ -197,7 +192,7 @@ theorem nodeB_mul_eq (h2 : (2 : K) = 0) :
   have hcomm := commutator_lr (b := b) (c := c) (iC_ne_iB hn).symm (iC_ne_iA hn)
     (iA_ne_iB hn).symm false false false
   rw [Bool.not_false, lr_swap h2 (iA_ne_iB hn).symm false false] at hcomm
-  rw [mul_mul_inv_eq_commutatorElement_mul, hcomm]
+  rw [conj_eq_commutator_mul, hcomm]
 
 variable {X : Type} [Group X] {D : Set X} (Ψ : spinGroup (quadMinus n K b c) →* X)
   (hcls : ∀ x ∈ D, ∀ g : X, g * x * g⁻¹ ∈ D)
@@ -211,7 +206,7 @@ theorem isLeviNode :
     have h01 : (⟨0, by omega⟩ : Fin (n - 1)) ≠ ⟨1, by omega⟩ := by simp
     have hc : IsConj (elemTv (⟨0, by omega⟩ : Fin (n - 1)) ⟨1, by omega⟩) (tv v φ) :=
       isConj_tv (Pi.single_ne_zero_iff.mpr one_ne_zero) (Pi.single_ne_zero_iff.mpr one_ne_zero)
-        (single_dotProduct_single_of_ne h01) hv hφ h
+        (single_dot_single_ne h01) hv hφ h
     have hc' := MonoidHom.map_isConj (leviZ n b c hn hirr hK) hc
     rw [leviZ_elemTv_eq_lr n hn hirr hK h01] at hc'
     exact map_mem_of_isConj Ψ hcls (hD h01 true false) hc'

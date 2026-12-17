@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42Alt7
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +18,7 @@ theorem asB42Alt7_ctx {V : Type} [CommGroup V] [Finite V]
   by_cases h16 : Nat.card V = 2 ^ 4
   · exact Or.inr (B42Alt7.case7 hV C hirr hA h16)
   · have hbig : 32 ≤ Nat.card V := by
-      obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := V)).1 (B42A57.isPGroup_two hS2)
+      obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := V)).1 (H13.L32A.HeisMod.isPGroup_two hS2)
       rw [hk] at hlo h16 ⊢
       have hk4 : 4 ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).1 hlo
       have hk5 : 5 ≤ k := by

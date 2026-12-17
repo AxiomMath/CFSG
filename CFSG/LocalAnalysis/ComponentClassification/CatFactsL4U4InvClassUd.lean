@@ -78,11 +78,8 @@ theorem blkSU_injective : Function.Injective (blkSU (p := p) (f := f) (K := K)) 
   have := congrArg Matrix.toBlocks₁₁ hgg
   rwa [blkSU_apply, blkSU_apply, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₁] at this
 
-theorem unorm_neg (a : K) : h.norm (-a) = h.norm a := by
-  rw [UnitaryFieldData.norm, UnitaryFieldData.norm, map_neg, neg_mul_neg]
-
 theorem unorm_neg_one : h.norm (-1 : K) = 1 := by
-  rw [unorm_neg, UnitaryFieldData.norm, map_one, one_mul]
+  rw [LieType.SeitzGeneration.singerUG_norm_neg, UnitaryFieldData.norm, map_one, one_mul]
 
 theorem unorm_one : h.norm (1 : K) = 1 := by
   rw [UnitaryFieldData.norm, map_one, one_mul]
@@ -107,7 +104,7 @@ theorem exists_sqrt_neg_one_norm_one (hq : p ^ f % 4 = 3) :
 
 @[expose] noncomputable def xD1 {i : K} (hi : i * i = -1) (hiN : h.norm i = 1) :
     unitarySU p f K 3 :=
-  diagSU h i (-i) 1 hiN (by rw [unorm_neg]; exact hiN) (unorm_one h) (by linear_combination -hi)
+  diagSU h i (-i) 1 hiN (by rw [LieType.SeitzGeneration.singerUG_norm_neg]; exact hiN) (unorm_one h) (by linear_combination -hi)
 
 theorem blkSU_wD1 : blkSU (wD1 h) = diagonal (Sum.elim ![-1, 1, -1] fun _ => 1) :=
   blkSU_diagSU h _ _ _ _ _ _ _
@@ -143,7 +140,7 @@ variable {P : Type*} [Group P] {ρ : unitarySU p f K 3 →* P}
 include hρ
 
 theorem D1_involution (hp : p ≠ 2) : orderOf (ρ (wD1 h)) = 2 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   refine orderOf_eq_two_of hρ ⟨1, ?_⟩ ?_
   · rw [map_pow, blkSU_wD1, diagonal_pow, one_smul, ← diagonal_one]
     congr 1
@@ -161,7 +158,7 @@ theorem D1_involution (hp : p ≠ 2) : orderOf (ρ (wD1 h)) = 2 := by
 theorem D1_z4z2 (hp : p ≠ 2) {i : K} (hi : i * i = -1) (hiN : h.norm i = 1) :
     orderOf (ρ (xD1 h hi hiN)) = 4 ∧ orderOf (ρ (wD1 h)) = 2 ∧
       Commute (ρ (xD1 h hi hiN)) (ρ (wD1 h)) ∧ ρ (wD1 h) ≠ ρ (xD1 h hi hiN) ^ 2 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hi2 : i ^ 2 = -1 := by rw [pow_two, hi]
   have hx2 : blkSU (xD1 h hi hiN ^ 2) = diagonal (Sum.elim ![-1, -1, 1] fun _ => 1) := by
     rw [map_pow, blkSU_xD1, diagonal_pow]

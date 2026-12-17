@@ -7,6 +7,7 @@ public import CFSG.Open.FusionDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,63 +19,17 @@ namespace LemmaX
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj_inv_iff {M : Subgroup G} {g t : G} :
-    t ∈ M.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * t * g⁻¹ ∈ M := by
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hm
-  · intro h
-    exact ⟨g * t * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem mem_map_conj_iff {M : Subgroup G} {g t : G} :
-    t ∈ M.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * t * g ∈ M := by
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hm
-  · intro h
-    exact ⟨g⁻¹ * t * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem stronglyClosed_map_conj {A S : Subgroup G} (hcl : fusionStronglyClosed (A : Set G) S)
     (k : G) : fusionStronglyClosed ((A.map (MulAut.conj k).toMonoidHom : Subgroup G) : Set G)
       (S.map (MulAut.conj k).toMonoidHom) := by
   intro a ha g hg
-  rw [SetLike.mem_coe, mem_map_conj_iff] at ha
-  rw [mem_map_conj_iff] at hg
-  rw [SetLike.mem_coe, mem_map_conj_iff]
+  rw [SetLike.mem_coe, mem_map_conj_iff'] at ha
+  rw [mem_map_conj_iff'] at hg
+  rw [SetLike.mem_coe, mem_map_conj_iff']
   have e : k⁻¹ * (g⁻¹ * a * g) * k =
       (k⁻¹ * g * k)⁻¹ * (k⁻¹ * a * k) * (k⁻¹ * g * k) := by group
   rw [e] at hg ⊢
   exact hcl _ ha _ hg
-
-theorem not_mem_of_odd_card {K : Subgroup G} (hK : Odd (Nat.card K)) {t : G}
-    (ht : orderOf t = 2) : t ∉ K := by
-  intro htK
-  have h2 : 2 ∣ Nat.card K := ht ▸ Subgroup.orderOf_dvd_natCard K htK
-  exact (Nat.not_even_iff_odd.2 hK) (even_iff_two_dvd.2 h2)
-
-theorem exists_mem_orderOf_eq_two [Finite G] {K : Subgroup G} (hK : ¬ Odd (Nat.card K)) :
-    ∃ t ∈ K, orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := K) 2
-    (Nat.not_odd_iff_even.1 hK).two_dvd
-  exact ⟨t, t.2, (Subgroup.orderOf_coe t).trans ht⟩
-
-theorem isPGroup_zpowers_of_pow_eq_one {t : G} {n : ℕ} (ht : t ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  rintro ⟨s, hs⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-
-theorem exists_conj_mem_sylow [Finite G] (P : Sylow 2 G) {t : G} {n : ℕ} (ht : t ^ 2 ^ n = 1) :
-    ∃ g : G, g * t * g⁻¹ ∈ (P : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hR⟩ := (isPGroup_zpowers_of_pow_eq_one ht).exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G R P
-  refine ⟨g, ?_⟩
-  rw [← hg]
-  exact ⟨t, hR (Subgroup.mem_zpowers t), by simp [MulAut.conj_apply]⟩
 
 theorem isStronglyEmbeddedOrder_iff (M : Subgroup G) :
     CFSG.BenderSuzuki.IsStronglyEmbeddedOrder M ↔ fusionStronglyEmbedded M := by
@@ -108,7 +63,7 @@ theorem fusionStronglyEmbedded_comap [Finite G] {G' : Type*} [Group G'] [Finite 
   · by_contra hodd
     obtain ⟨x, hx, hx2⟩ := exists_mem_orderOf_eq_two hodd
     obtain ⟨hxM, hxg⟩ := Subgroup.mem_inf.1 hx
-    have hgx : g * x * g⁻¹ ∈ M'.comap f := mem_map_conj_inv_iff.1 hxg
+    have hgx : g * x * g⁻¹ ∈ M'.comap f := mem_conjMap.1 hxg
     by_cases hfx : f x = 1
     · exact not_mem_of_odd_card hker hx2 (MonoidHom.mem_ker.2 hfx)
     · have hfx2 : orderOf (f x) = 2 := by
@@ -117,7 +72,7 @@ theorem fusionStronglyEmbedded_comap [Finite G] {G' : Type*} [Group G'] [Finite 
         · exact absurd (orderOf_eq_one_iff.1 h) hfx
         · exact h
       apply not_mem_of_odd_card (h3 (f g) hg) hfx2
-      refine Subgroup.mem_inf.2 ⟨hxM, mem_map_conj_inv_iff.2 ?_⟩
+      refine Subgroup.mem_inf.2 ⟨hxM, mem_conjMap.2 ?_⟩
       have : f (g * x * g⁻¹) ∈ M' := hgx
       simpa [map_mul, map_inv] using this
 

@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148MInd
 import CFSG.RankThree.PartTwo.Sec14.Ronan148MLemTheta
 import CFSG.RankThree.PartTwo.Sec14.Ronan148MLemSol
 import CFSG.RankThree.PartTwo.Sec14.Ronan148MLemIdx
+import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -22,34 +25,8 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem oPrimeResidualOf_mono {p : ℕ} {K H : Subgroup G} (h : K ≤ H) :
-    oPrimeResidualOf p K ≤ oPrimeResidualOf p H := by
-  rintro _ ⟨x, hx, rfl⟩
-  have key : ∀ y : ↥K, y ∈ oPrimeResidual p ↥K → (y : G) ∈ oPrimeResidualOf p H := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem z hz =>
-      obtain ⟨k, hk⟩ := hz
-      refine ⟨⟨z, h z.2⟩, Subgroup.subset_closure ⟨k, ?_⟩, rfl⟩
-      apply Subtype.ext
-      simpa using congrArg Subtype.val hk
-    | one => exact Subgroup.one_mem _
-    | mul y z _ _ hy hz => simpa using (oPrimeResidualOf p H).mul_mem hy hz
-    | inv y _ hy => simpa using (oPrimeResidualOf p H).inv_mem hy
-  exact key x hx
-
-omit [Finite G] in
 theorem oPrimeResidualOf_le' {p : ℕ} (X : Subgroup G) : oPrimeResidualOf p X ≤ X :=
   Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem inSubgroup_perfectResidual_le (X : Subgroup G) : inSubgroup perfectResidual X ≤ X :=
-  Subgroup.map_subtype_le _
-
-theorem isPerfect_inSubgroup_perfectResidual148 (X : Subgroup G) :
-    Group.IsPerfect ↥(inSubgroup perfectResidual X) := by
-  have := (perfect_residual_characterization (G := ↥X)).2.2.1
-  exact Group.IsPerfect.map X.subtype
 
 section Five
 
@@ -78,19 +55,19 @@ theorem step148RankFive_of_sol
   set X := deltaZero A (lB A) Y with hXdef
   set C := X ⊓ Subgroup.centralizer ({e} : Set G) with hCdef
   set M := inSubgroup perfectResidual (oPrimeResidualOf 3 C) with hMdef
-  have hMC : M ≤ C := (inSubgroup_perfectResidual_le _).trans (oPrimeResidualOf_le' C)
+  have hMC : M ≤ C := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (oPrimeResidualOf_le' C)
   have hMX : M ≤ X := hMC.trans inf_le_left
   have hMe : M ≤ Subgroup.centralizer ({e} : Set G) := hMC.trans inf_le_right
   have hXY : X ≤ Y := deltaZero_le Y
   have hMY : M ≤ Y := hMX.trans hXY
   have hMM : M ≤ Y ⊔ A := hMY.trans le_sup_left
-  have hMperf : Group.IsPerfect ↥M := isPerfect_inSubgroup_perfectResidual148 _
+  have hMperf : Group.IsPerfect ↥M := Sec8.Item87Proof.isPerfect_residual _
   have hKmem := hP.2.2.2.2.2.1
   have hKY : K ≤ Y ⊓ Subgroup.centralizer ({e} : Set G) := le_of_mem_thetaComponentsIn hKmem
   have hKΔ : K = deltaZero A (lB A) K := hP.2.2.2.2.2.2.1
   have hKX : K ≤ X := by
     rw [hKΔ]
-    exact deltaZero_mono148 (hKY.trans inf_le_left)
+    exact deltaZero_mono (hKY.trans inf_le_left)
   have hKC : K ≤ C := le_inf hKX (hKY.trans inf_le_right)
   have hKM' : K ≤ Y ⊔ A := (hKY.trans inf_le_left).trans le_sup_left
   have hKperf : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hKmem
@@ -115,9 +92,9 @@ theorem step148RankFive_of_sol
   have hK3' : 3 ∣ Nat.card (↥K ⧸ aschbacherSolvableCore 3 ↥K) := by
     rwa [← Nat.card_congr φK.toEquiv]
   have hKO : K ≤ oPrimeResidualOf 3 C := by
-    have h1 := oPrimeResidualOf_mono (p := 3) hKC
+    have h1 := Sec17.oPrimeResidualOf_mono' (p := 3) hKC
     rwa [oPrimeResidualOf_eq_self_of_simple_theta hKperf hKs' hK3'] at h1
-  have hKM : K ≤ M := Item134Arg128Fail.le_inSubgroup_perfectResidual hKperf hKO
+  have hKM : K ≤ M := Sec6.le_inSubgroup_perfectResidual_of_isPerfect hKperf hKO
   obtain ⟨n, hn, hKn, hJn, hkind⟩ := hF
   have hA3 : ∀ a ∈ A, a ^ 3 = 1 := h.isE27.1.2
   set σ := alpha148 A Y e he with hσ

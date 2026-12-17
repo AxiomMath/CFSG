@@ -113,3 +113,72 @@ structure Hyp31 {G : Type} [Group G] [Finite G] (A : Subgroup G) : Prop where
       SylowInTightTwoNilpotent R (rightConjugate A g)
 
 end CFSG.ComponentClassification.AS76b
+
+end
+
+namespace CFSG.AGLEmbedding.SUPair
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+open scoped commutatorElement
+variable {Y : Type} [Group Y] [Finite Y]
+
+public theorem exists_two_pow_mem {T : Subgroup Y} {t : Y} (ht : t ∈ T) :
+    ∃ a : ℕ, t ^ (2 ^ a) ∈ oUpperTwo T := by
+  obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos t).ne'
+  refine ⟨a, subset_closure ⟨T.pow_mem ht _, ?_⟩⟩
+  have hdvd : 2 ^ a ∣ orderOf t := ⟨m, hn⟩
+  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd, hn,
+    Nat.mul_div_cancel_left m (pow_pos two_pos a)]
+  exact hm
+
+end CFSG.AGLEmbedding.SUPair
+
+namespace CFSG.ComponentClassification.RankTwoOddLie
+open Subgroup
+open CFSG.ABGLocalTools
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+open scoped MatrixGroups
+variable {G : Type} [Group G]
+
+end CFSG.ComponentClassification.RankTwoOddLie
+
+namespace CFSG.AGLEmbedding.SUPair
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+open scoped commutatorElement
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem _root_.CFSG.AGLEmbedding.oUpperTwo_le_self (X : Subgroup Y) : oUpperTwo X ≤ X :=
+  (closure_le _).mpr fun _ hx => hx.1
+
+end CFSG.AGLEmbedding.SUPair
+
+namespace CFSG.ComponentClassification.Asc75T4
+open Subgroup
+open CFSG.ABGLocalTools
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSylowOf_top_of_normalizer_le {S H : Subgroup G} (hS : IsSylowOf 2 S H)
+    (hN : normalizer (S : Set G) ≤ H) : IsSylowOf 2 S ⊤ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨T, hT, hST⟩ := OddStandard.ONanRec.exists_isSylowOf_of_le' hS.isPGroup (le_top : S ≤ ⊤)
+  by_cases hTS : T ≤ S
+  · rwa [le_antisymm hTS hST] at hT
+  exfalso
+  have : Group.IsNilpotent T := hT.isPGroup.isNilpotent
+  have hlt : S.subgroupOf T < ⊤ := by
+    refine lt_top_iff_ne_top.mpr fun h => hTS fun x hx => ?_
+    have : (⟨x, hx⟩ : T) ∈ S.subgroupOf T := h ▸ mem_top _
+    exact this
+  obtain ⟨y, hyN, hyS⟩ := exists_mem_notMem_of_lt
+    (Group.normalizerCondition_of_isNilpotent (S.subgroupOf T) hlt)
+  rw [← subgroupOf_normalizer_eq hST, mem_subgroupOf] at hyN
+  have hyH := hN hyN
+  have hle : S ⊔ zpowers (y : G) ≤ H := sup_le hS.le ((zpowers_le).mpr hyH)
+  have h2 : IsPGroup 2 ↥(S ⊔ zpowers (y : G)) :=
+    hT.isPGroup.to_le (sup_le hST ((zpowers_le).mpr y.2))
+  have heq := hS.eq_of_le le_sup_left hle h2
+  exact hyS (show (y : G) ∈ S from heq ▸ Subgroup.mem_sup_right (mem_zpowers _))
+
+end CFSG.ComponentClassification.Asc75T4

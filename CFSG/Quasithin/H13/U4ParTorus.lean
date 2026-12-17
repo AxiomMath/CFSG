@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U4ParModule
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -40,13 +42,10 @@ theorem ne_zero_of_bar_mul {a : K} (ha : h.bar a * a = 1) : a ≠ 0 := by
   rintro rfl
   simp at ha
 
-theorem bar_eq_inv_of_bar_mul {a : K} (ha : h.bar a * a = 1) : h.bar a = a⁻¹ :=
-  eq_inv_of_mul_eq_one_left ha
-
 theorem torMat_gram {a : K} (ha : h.bar a * a = 1) :
     ((torMat a).map h.bar)ᵀ * hypGram 2 0 K * torMat a = hypGram 2 0 K := by
   have ha0 := ne_zero_of_bar_mul h ha
-  have hb : h.bar a = a⁻¹ := bar_eq_inv_of_bar_mul h ha
+  have hb : h.bar a = a⁻¹ := LieType.SeitzGeneration.singerUF_bar_eq_inv h ha
   ext i j
   rw [Matrix.mul_apply, sum_ix]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
@@ -75,7 +74,7 @@ theorem torElt_mem_parP {a : K} (ha : h.bar a * a = 1) : torElt h ha ∈ parP h 
 theorem torMat_mul_sMat {a : K} (ha : h.bar a * a = 1) (x y c : K) :
     torMat a * sMat h x y c = sMat h (a⁻¹ * a⁻¹ * x) (a⁻¹ * a⁻¹ * y) c * torMat a := by
   have ha0 := ne_zero_of_bar_mul h ha
-  have hb : h.bar a = a⁻¹ := bar_eq_inv_of_bar_mul h ha
+  have hb : h.bar a = a⁻¹ := LieType.SeitzGeneration.singerUF_bar_eq_inv h ha
   ext i j
   rw [torMat, diagonal_mul, mul_diagonal]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
@@ -88,16 +87,6 @@ theorem coe_conj_torElt {a : K} (ha : h.bar a * a = 1) {g : hypSU h 2 0} {x y c 
       sMat h (a⁻¹ * a⁻¹ * x) (a⁻¹ * a⁻¹ * y) c := by
   rw [coe_mul_hypSU, coe_mul_hypSU, coe_torElt, hg, coe_torElt_inv, torMat_mul_sMat h ha,
     mul_assoc, torMat_mul, mul_inv_cancel₀ (ne_zero_of_bar_mul h ha), torMat_one, mul_one]
-
-omit [Field K] in
-theorem eq_one_of_mul_self_eq_one {F : Type} [Field F] [CharP F 2] {x : F} (hx : x * x = 1) :
-    x = 1 := by
-  have h0 : (x + 1) * (x + 1) = 0 := by
-    have e : (x + 1) * (x + 1) = x * x + (x + x) + 1 := by ring
-    rw [e, hx, CharTwo.add_self_eq_zero, add_zero, CharTwo.add_self_eq_zero]
-  have h1 : x + 1 = 0 := mul_self_eq_zero.mp h0
-  rw [← CharTwo.neg_eq (1 : F)]
-  exact eq_neg_of_add_eq_zero_left h1
 
 theorem exists_torus_scalar :
     ∃ a : K, h.bar a * a = 1 ∧ h.bar (a⁻¹ * a⁻¹) ≠ a⁻¹ * a⁻¹ := by
@@ -118,7 +107,7 @@ theorem exists_torus_scalar :
     have h4 : (a * a) * (a * a) = 1 := by
       have e : (a * a) * (a * a) = (a * a) * (a⁻¹ * a⁻¹)⁻¹ := by rw [mul_inv, inv_inv]
       rw [e, ← heq, mul_inv_cancel₀ (mul_ne_zero ha0 ha0)]
-    have h1 : a = 1 := eq_one_of_mul_self_eq_one (eq_one_of_mul_self_eq_one h4)
+    have h1 : a = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h4)
     apply hz
     rw [ha] at h1
     have e := congrArg (· * h.bar z) h1
@@ -213,7 +202,7 @@ theorem parabolic_irred_full {Y : Type} [Group Y] {m : ℕ} (hm : 2 ≤ m) {T M�
   intro W hZW hWQ hMW
   obtain ⟨-, K, _, h, ψ, hψ, -, -, hMψ, -, hO⟩ := recog_of hm hY hpair hsp
   have hZ : centerOf (pCoreOf 2 (perfectCore M)) = (zRad h).map ψ := by
-    rw [hO, centerOf_map_of_inj hψ, centerOf_radQ]
+    rw [hO, ASVolI.burnsideC56_tr_centerOf hψ, centerOf_radQ]
   rw [hZ] at hZW
   rw [hO] at hWQ
   rw [hZ, hO]
@@ -238,5 +227,22 @@ theorem parabolic_irred_full {Y : Type} [Group Y] {m : ℕ} (hm : 2 ≤ m) {T M�
     rw [← hW, e]
   · right
     rw [← hW, e]
+
+end CFSG.Quasithin.H13.U4Par
+
+end
+
+namespace CFSG.Quasithin.H13.U4Par
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem coe_torElt_pow {a : K} (ha : h.bar a * a = 1) (n : ℕ) :
+    (((torElt h ha ^ n : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) = torMat (a ^ n) := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, torMat_one]; rfl
+  | succ n ih =>
+      rw [pow_succ, coe_mul_hypSU, ih, coe_torElt, torMat_mul, ← pow_succ]
 
 end CFSG.Quasithin.H13.U4Par

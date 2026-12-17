@@ -146,11 +146,6 @@ theorem coordJ_mul_422 {j₁ j₂ : G} (h₁ : j₁ ∈ S.J) (h₂ : j₂ ∈ S.
   · exact hmul
   · exact S.hD.hT.cw.mul a₁' ha₁' a₂' ha₂'
 
-theorem m_conj_422 {n : G} (hn : n ∈ S.N) {z : G} (hz : z ∈ S.Z) :
-    S.m (n * z * n⁻¹) = ((S.rhoG n).1 : M2) * S.m z * ((S.rhoG n).2 : M2)ᵀ := by
-  rw [S.rhoG_of_mem hn]
-  exact S.hD.hT.m_conj S.N S.hD.hK.norm ⟨n, hn⟩ hz
-
 theorem coordJ_conj_422 {n : G} (hn : n ∈ S.N) {j : G} (hj : j ∈ S.J) :
     S.coordJ_422 (n * j * n⁻¹) =
       (((S.rhoG n).1 : M2) *ᵥ (S.coordJ_422 j).1, ((S.rhoG n).2 : M2) *ᵥ (S.coordJ_422 j).2) := by

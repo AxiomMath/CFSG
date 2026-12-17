@@ -48,7 +48,7 @@ theorem card_D_ge_eight (hJo : CFSec8JOrder) {h : Hyp52 X} (hc : h.Sec8Case) :
 theorem exists_central_inv_D {h : Hyp52 X} (h8 : 8 ≤ Nat.card h.D) :
     ∃ z ∈ h.D, z * z = 1 ∧ z ≠ 1 ∧ ∀ d ∈ h.D, z * d = d * z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hD2 : IsPGroup 2 h.D := (Six.isPGroup_S h).to_le inf_le_left
+  have hD2 : IsPGroup 2 h.D := (Hyp52.isPGroup_S_aux h).to_le inf_le_left
   have hnt : Nontrivial h.D := by
     rw [← Finite.one_lt_card_iff_nontrivial]
     omega

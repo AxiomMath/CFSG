@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem uc22p22q_ctilde_le {M V₀ V : Subgroup G} : F11.CTilde M V₀ V ≤ M :=
-  fun _ hc => (uc22p22q_mem_ctilde.1 hc).1
+  fun _ hc => (PartTwo.c23ne_mem_cTilde_iff.1 hc).1
 
 theorem uc22p22q_hyp11_unpack (D : Data G) {V₀ V : Subgroup G} (hH : F11.Hyp11 D V₀ V) :
     InCalV D.M V ∧ V₀ ≤ V ∧ D.M ≤ normalizer (V₀ : Set G) ∧
@@ -47,8 +47,8 @@ theorem uc22p22q_pRank_ctilde_le_one (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : S
   push Not at hlt
   obtain ⟨E, hEC, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hpP.one_lt (F11.CTilde D.M V₀ V)
   have hEM : E ≤ D.M := hEC.trans uc22p22q_ctilde_le
-  have hEp : IsPGroup p E := uc22p22e_isPGroup_of_elem hE
-  have hEnc : ¬ IsCyclic E := uc22p22n_not_isCyclic_of_card hpP hE (by
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
+  have hEnc : ¬ IsCyclic E := PartTwo.s16k_not_isCyclic_of_elemAbelian hpP hE (by
     rw [hEcard]
     exact Nat.pow_le_pow_right hpP.pos hlt)
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
@@ -58,7 +58,7 @@ theorem uc22p22q_pRank_ctilde_le_one (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : S
   have hEab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hEctil : ∀ e ∈ E, e ∈ D.M ∧ e ∈ normalizer (V₀ : Set G) ∧ ∀ v ∈ V, e * v * e⁻¹ * v⁻¹ ∈ V₀ :=
-    fun e he => uc22p22q_mem_ctilde.1 (hEC he)
+    fun e he => PartTwo.c23ne_mem_cTilde_iff.1 (hEC he)
   by_cases hA : ∀ e ∈ E, ∀ d ∈ V₀, e * d * e⁻¹ = d
   ·
     refine hH.2.1 (uc22p22n_isTI_of_noncyclic D h61 hp hV hEM hEp hEnc ?_)
@@ -105,7 +105,7 @@ theorem uc22p22q_pRank_ctilde_le_one (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : S
       exact hfpf d₂ hd₂V₀ hd21 h3
     obtain ⟨c, hcC, hcu⟩ := uc22p22q_coset_transitive
       (fun m hm c hc => uc22p22q_ctilde_conj_mem hV.2.2.1 hMV₀ hm hc) hV₀V hVab h4eq
-      (fun c hc v hv => (uc22p22q_mem_ctilde.1 hc).2.2 v hv) hu'V (hgen u' hu'V (by
+      (fun c hc v hv => (PartTwo.c23ne_mem_cTilde_iff.1 hc).2.2 v hv) hu'V (hgen u' hu'V (by
         intro h
         exact huV₀ (by
           have : u = u' * d₁⁻¹ := by simp [hu']

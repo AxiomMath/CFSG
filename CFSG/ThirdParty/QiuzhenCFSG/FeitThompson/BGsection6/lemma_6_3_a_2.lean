@@ -85,7 +85,7 @@ public theorem CFSG.lemma_6_3_a_2
       fixedPointSubgroup (↥K) (↥H ⧸ Xsub) =
           (fixedPointSubgroup (↥K) (↥H)).map (QuotientGroup.mk' Xsub) := by
             simpa [Xsub] using
-              proposition_1_5_d (G := ↥H) (A := ↥K) (by infer_instance) hcopHK.symm
+              CFSG.fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := ↥H) (A := ↥K) (by infer_instance) hcopHK.symm
                 (π := ∅) Xsub hXsub_inv
       _ = ((subgroupCentralizerIn H K).subgroupOf H).map (QuotientGroup.mk' Xsub) := by
             rw [hfixedH]
@@ -159,7 +159,7 @@ public theorem CFSG.lemma_6_3_a_2
   have hcomplQ :
       IsCompl (fixedPointSubgroup (↥K) (↥H ⧸ Xsub))
         (commutatorAction (A := ↥K) (G := ↥H ⧸ Xsub)) := by
-    exact proposition_1_6_d (G := ↥H ⧸ Xsub) (A := ↥K) (by infer_instance) hcopQ hQcomm
+    exact CFSG.isCompl_fixedPointSubgroup_commutatorAction_of_solvable_coprime_of_isMulCommutative (G := ↥H ⧸ Xsub) (A := ↥K) (by infer_instance) hcopQ hQcomm
   have hfixQ_bot : fixedPointSubgroup (↥K) (↥H ⧸ Xsub) = ⊥ := by
     simpa [hcommQ_top] using hcomplQ.inf_eq_bot
   have hmap_bot :

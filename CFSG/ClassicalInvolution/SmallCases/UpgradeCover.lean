@@ -9,25 +9,16 @@ namespace CFSG.ClassicalInvolution.Upgrade
 
 open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank CFSG.Blueprint
 
-theorem statedClassicalModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n r e : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel X t n r e) : StatedClassicalModel X t n r e :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
-theorem chevalleyExceptionalModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag}
-    {n r e : ℕ} (ht : t ∈ chevalleyExceptionalTags) (h : LieModel X t n r e) :
-    ChevalleyExceptionalModel X t r e :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h ht
-
 theorem lieModel_unique {X Y : Type} [Group X] [Group Y] {t : StatedLieTag} {n r e : ℕ}
     (hr2 : r ≠ 2) (hFT : IsFundTag t) (hX : LieModel X t n r e) (hY : LieModel Y t n r e) :
     Nonempty (X ≃* Y) := by
   by_cases hcl : t ∈ classicalTags
-  · exact statedClassicalModel_unique hr2 (statedClassicalModel_of_lieModel hcl hX)
-      (statedClassicalModel_of_lieModel hcl hY)
+  · exact statedClassicalModel_unique hr2 (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical hcl hX)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical hcl hY)
   · have hch : t ∈ chevalleyExceptionalTags := by
       cases t <;> first | exact absurd (by decide) hcl | decide | exact hFT.elim
-    exact chevalleyExceptionalModel_unique (chevalleyExceptionalModel_of_lieModel hch hX)
-      (chevalleyExceptionalModel_of_lieModel hch hY)
+    exact chevalleyExceptionalModel_unique (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hch hX)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hch hY)
 
 theorem lieModelCentralCover : LieModelCentralCover := by
   intro t n r e hr hr2 hFT hadm X _ _ _ hX

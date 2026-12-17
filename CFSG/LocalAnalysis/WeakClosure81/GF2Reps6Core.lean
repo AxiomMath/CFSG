@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6Gen
 import CFSG.Quasithin.EmptyFaithful.SBd14Ind
 import CFSG.GroupTheory.ConjKerCenter
 import CFSG.GroupTheory.OddOrderClosurePResidual
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -44,23 +49,6 @@ private theorem restrictAut_apply {G : Type*} [Group G] (φ : MulAut G) (H : Sub
     (hφH : H.map φ.toMonoidHom = H) (x : H) : (restrictAut φ H hφH x : G) = φ x :=
   rfl
 
-private theorem center_eq_bot_of_simple_of_perfect {X : Type*} [Group X]
-    [IsSimpleGroup X] (hperf : commutator X = ⊤) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hle : (⊤ : Subgroup X) ≤ Subgroup.centralizer (⊤ : Set X) := by
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      have hx' : x ∈ Subgroup.center X := h ▸ Subgroup.mem_top x
-      exact Subgroup.mem_center_iff.mp hx' y
-    have hcomm : commutator X = ⊥ := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hle
-    rw [hcomm] at hperf
-    exact top_ne_bot hperf.symm
-
 private theorem eq_one_of_quotientCenterAut_eq_one {L : Type*} [Group L]
     (hperf : Group.IsPerfect L) (ψ : MulAut L) (h : quotientCenterAut ψ = 1) : ψ = 1 := by
   apply CFSG.Quasithin.SBd14.eq_one_of_central_perfect hperf ψ
@@ -73,50 +61,6 @@ private theorem eq_one_of_quotientCenterAut_eq_one {L : Type*} [Group L]
   have h' : ψ x * ((ψ x)⁻¹ * x) * (ψ x)⁻¹ = x * (ψ x)⁻¹ := by group
   rw [h'] at hconj
   simpa [mul_inv_rev] using (Subgroup.center L).inv_mem hconj
-
-private theorem sq_eq_one_of_conj_mul_self_eq_one {X : Type*} [Group X]
-    (hZ : Subgroup.center X = ⊥) {x : X} (h : MulAut.conj x * MulAut.conj x = 1) :
-    x * x = 1 := by
-  have hconj : MulAut.conj (x * x) = 1 := by
-    rw [map_mul, h]
-  have hcent : x * x ∈ Subgroup.center X := by
-    rw [← CFSG.GroupTheory.ker_conj_eq_center, MonoidHom.mem_ker]
-    exact hconj
-  rw [hZ] at hcent
-  exact Subgroup.mem_bot.mp hcent
-
-private theorem eq_one_of_sq_eq_one_of_odd_center {X : Type*} [Group X]
-    (hZ : Odd (Nat.card (Subgroup.center X))) {c : X}
-    (hc : c ∈ Subgroup.center X) (hc2 : c * c = 1) : c = 1 := by
-  have h1 : orderOf (⟨c, hc⟩ : Subgroup.center X) ∣ Nat.card ↥(Subgroup.center X) :=
-    orderOf_dvd_natCard _
-  have h2 : orderOf (⟨c, hc⟩ : Subgroup.center X) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa [pow_two] using hc2
-  have h3 : Nat.gcd 2 (Nat.card ↥(Subgroup.center X)) = 1 :=
-    Nat.coprime_two_left.mpr hZ
-  have h4 : orderOf (⟨c, hc⟩ : Subgroup.center X) = 1 :=
-    Nat.dvd_one.mp (h3 ▸ Nat.dvd_gcd h2 h1)
-  have := orderOf_eq_one_iff.mp h4
-  exact congrArg Subtype.val this
-
-private theorem eq_of_mk_eq_of_sq_center {G : Type*} [Group G]
-    (hodd : Odd (Nat.card (Subgroup.center G))) {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (QuotientGroup.mk a : G ⧸ Subgroup.center G) = QuotientGroup.mk b) : a = b := by
-  have hz : a⁻¹ * b ∈ Subgroup.center G := QuotientGroup.eq.mp hab
-  set ζ := a⁻¹ * b with hζ
-  have hbζ : b = a * ζ := by rw [hζ]; group
-  have hcomm : a * ζ = ζ * a := Subgroup.mem_center_iff.mp hz a
-  have hζ2 : ζ * ζ = 1 := by
-    have hbb : b * b = (a * a) * (ζ * ζ) := by
-      rw [hbζ]
-      calc a * ζ * (a * ζ) = a * (ζ * a) * ζ := by group
-        _ = a * (a * ζ) * ζ := by rw [hcomm]
-        _ = (a * a) * (ζ * ζ) := by group
-    rwa [hb, ha, one_mul, eq_comm] at hbb
-  have hζ1 := eq_one_of_sq_eq_one_of_odd_center hodd hz hζ2
-  rw [hbζ, hζ1, mul_one]
 
 private theorem exists_sq_eq_one_lift_center {G : Type*} [Group G]
     (hodd : Odd (Nat.card (Subgroup.center G))) {y : G ⧸ Subgroup.center G}
@@ -138,66 +82,6 @@ private theorem exists_sq_eq_one_lift_center {G : Type*} [Group G]
   · rw [QuotientGroup.mk_pow, hk, pow_succ, pow_mul, sq]
     have h : ((x₀ : G ⧸ Subgroup.center G) * (x₀ : G ⧸ Subgroup.center G)) = 1 := hy
     rw [h, one_pow, one_mul]
-
-private theorem map_centralizer_singleton_aut {G : Type*} [Group G] (φ : MulAut G) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    simpa using congrArg φ (hz x rfl)
-  · intro h
-    rw [Subgroup.mem_centralizer_iff] at h
-    refine ⟨φ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff]
-    have := congrArg φ.symm (h (φ x) rfl)
-    simpa using this
-
-private theorem mem_center_subgroup_iff {G : Type*} [Group G] {L : Subgroup G} (x : L) :
-    x ∈ Subgroup.center L ↔ (x : G) ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    exact congrArg Subtype.val (h ⟨y, hy⟩)
-  · intro h y
-    exact Subtype.ext (h y y.2)
-
-private theorem commutatorElement_mul_central_left {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have hcy : z * y = y * z := (Subgroup.mem_center_iff.mp hz y).symm
-  rw [commutatorElement_def]
-  rw [show (x * z) * y * (x * z)⁻¹ * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ by group]
-  rw [hcy]
-  group
-
-private theorem commutatorElement_mul_central_right {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_central_left hz, commutatorElement_inv]
-
-private theorem commutator_sup_center_eq {G : Type*} [Group G] {Z X : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) [Z.Normal] : ⁅X ⊔ Z, X ⊔ Z⁆ = ⁅X, X⁆ := by
-  apply le_antisymm
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    obtain ⟨x, hx, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha
-    obtain ⟨y, hy, z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-    rw [commutatorElement_mul_central_left (hZ hz),
-      commutatorElement_mul_central_right (hZ hz')]
-    exact Subgroup.commutator_mem_commutator hx hy
-  · exact Subgroup.commutator_mono le_sup_left le_sup_left
-
-private theorem le_of_perfect_le_sup_center {G : Type*} [Group G] {M Z : Subgroup G}
-    (hperf : Group.IsPerfect G) (hZ : Z ≤ Subgroup.center G) [Z.Normal]
-    (h : (⊤ : Subgroup G) ≤ M ⊔ Z) : (⊤ : Subgroup G) ≤ M := by
-  have hG : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-    rw [← _root_.commutator_def (G := G)]
-    exact hperf.commutator_eq_top
-  calc (⊤ : Subgroup G) = ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := hG.symm
-    _ ≤ ⁅M ⊔ Z, M ⊔ Z⁆ := Subgroup.commutator_mono h h
-    _ = ⁅M, M⁆ := commutator_sup_center_eq hZ (X := M)
-    _ ≤ M := Subgroup.commutator_le_self M
 
 theorem odd_or_le_two_of_le_quadY_sup [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {G A M : Subgroup (MulAut V)} (hAG : A ≤ G) (hA : IsQuadratic A) {a : MulAut V}
@@ -305,12 +189,12 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
     have h := Group.IsPerfect.ofSurjective (f := π)
       (QuotientGroup.mk'_surjective (center ↥L))
     exact h.commutator_eq_top
-  have hZcenter : Subgroup.center X = ⊥ := center_eq_bot_of_simple_of_perfect hperfX
+  have hZcenter : Subgroup.center X = ⊥ := center_eq_bot_of_simple_perfect_d4cls hperfX
   have hφaB : φ aA ∈ B := by
     rw [hφa]
     exact hβB
   have hxx : x * x = 1 := by
-    refine sq_eq_one_of_conj_mul_self_eq_one hZcenter ?_
+    refine mul_self_eq_one_of_conj hZcenter ?_
     rw [← hβconj]
     exact hBsq (φ aA) hφaB
   have hx1 : x ≠ 1 := by
@@ -436,7 +320,7 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
     let z : ↥L := ⟨(t : MulAut V)⁻¹ * U,
       L.mul_mem (L.inv_mem t.2) hUL⟩
     have hz_center : z ∈ Subgroup.center ↥L := by
-      rw [mem_center_subgroup_iff]
+      rw [mem_center_iff_mem_centralizer]
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
       have h := hz_central l hl
@@ -470,7 +354,7 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
         _ = ((t : MulAut V) * (t : MulAut V)) * (U * U) := by group
         _ = 1 := by rw [ht2', hU2, one_mul]
     have hzsq : z * z = 1 := Subtype.ext (by simpa [z] using hzsq_amb)
-    have hz1 : z = 1 := eq_one_of_sq_eq_one_of_odd_center hZ hz_center hzsq
+    have hz1 : z = 1 := eq_one_of_odd_center hZ hz_center hzsq
     have hzamb : (t : MulAut V)⁻¹ * U = 1 := congrArg Subtype.val hz1
     have hUeq : U = (t : MulAut V) := by
       have h : (t : MulAut V) * U = 1 := by
@@ -524,7 +408,7 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
           _ = π t := by group
           _ = x := hπt
       have heq : l * t * l⁻¹ = t :=
-        eq_of_mk_eq_of_sq_center hZ hu2 ht2 (huπ.trans hπt.symm)
+        eq_of_mk_eq_of_mul_self_eq_one hZ hu2 ht2 (huπ.trans hπt.symm)
       calc t * l = (l * t * l⁻¹) * l := by rw [heq]
         _ = l * t := by group
   let K0 : Subgroup ↥L := ⁅CLt, CLt⁆
@@ -635,7 +519,7 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
     apply Subtype.ext
     simpa [ψu, uA, Subgroup.normalizerMonoidHom_apply_apply_coe] using hut u u.2
   have hCLt_inv : CLt.map ψu.toMonoidHom = CLt := by
-    rw [map_centralizer_singleton_aut ψu t, hψu_t]
+    rw [map_centralizer_singleton_apply ψu t, hψu_t]
   have hK0_inv : K0.map ψu.toMonoidHom = K0 := by
     rw [show K0 = ⁅CLt, CLt⁆ from rfl, Subgroup.map_commutator, hCLt_inv]
   have hK_inv : K.map ψu.toMonoidHom = K := by
@@ -971,7 +855,7 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
       have hy_ne_one : y ≠ 1 := by
         intro hy1
         have htlc : tl ∈ Subgroup.center ↥L := (QuotientGroup.eq_one_iff tl).mp hy1
-        have htl1 : tl = 1 := eq_one_of_sq_eq_one_of_odd_center hZ htlc htl_sq
+        have htl1 : tl = 1 := eq_one_of_odd_center hZ htlc htl_sq
         have ht1 : t = 1 := by
           have h : l' * t * l'⁻¹ = 1 := htl1
           calc t = l'⁻¹ * (l' * t * l'⁻¹) * l' := by group
@@ -1035,7 +919,7 @@ theorem false_of_l3OddPointed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subg
         apply hne
         rw [hah_eq, ha_l']
         have htl_eq : tl = t :=
-          eq_of_mk_eq_of_sq_center hZ htl_sq ht2 (hxy.symm.trans hπt.symm)
+          eq_of_mk_eq_of_mul_self_eq_one hZ htl_sq ht2 (hxy.symm.trans hπt.symm)
         rw [show tl = t from htl_eq, ← htca]
       have hy_eq : y = (MulAut.conj (π l')) x := by
         show π tl = (MulAut.conj (π l')) x

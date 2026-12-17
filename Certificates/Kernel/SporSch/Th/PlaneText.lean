@@ -6,6 +6,7 @@ public import CFSG.Sporadic.ThSchreier.PlaneChainDataInputs
 public import CFSG.Sporadic.ThSchreier.PlaneSepDataInputs
 meta import CFSG.Sporadic.ThSchreier.PlaneSepDataInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.ThTextProved
 
 public section
 
@@ -45,7 +46,7 @@ theorem kW : (decodeWords 124 ((List.range 1110).map SWN)).length = 124 ∧
 
 theorem sw_eq : natsOf (String.ofList ThSW.chars) = (List.range 1110).map SWN := by
   have e := Nat.eq_of_beq_eq_true bSW
-  obtain ⟨h1, h2⟩ := thBind_sound (hex := false) (R := SWN) (cs := ThSW.chars) (by rw [e])
+  obtain ⟨h1, h2⟩ := CFSG.KS.SporSch.thBind_sound_proved (hex := false) (R := SWN) (cs := ThSW.chars) (by rw [e])
   simp only [Bool.false_eq_true, ite_false, e] at h1 h2
   apply List.ext_getElem
   · simp [h1]
@@ -57,12 +58,6 @@ theorem facts2316 : chainSmallRows.length = 108 ∧ (∀ n ∈ chainSmallRows, n
     chainPerm0.length = 54 ∧ chainPerm1.length = 54 := by
   rw [ThCSR.eq, ThCP0.eq, ThCP1.eq]
   exact ⟨(scan0 sCSR).1, (scan0 sCSR).2, (scan0 sCP0).1, (scan0 sCP1).1⟩
-
-theorem facts2319 : sepFNats.length = 248 ∧ (∀ n ∈ sepFNats, n < 2 ^ 248) ∧
-    sepWords.length = 124 ∧ (∀ w ∈ sepWords, ∀ l ∈ w, l = 1 ∨ l = 2) ∧
-    sepRowNats.length = 248 ∧ (∀ n ∈ sepRowNats, n < 2 ^ 248) ∧ sepWords.getD 0 [] = [] := by
-  rw [ThSF.eq, ThSR.eq, ThSW.eq, sw_eq]
-  exact ⟨(scan0 sSF).1, (scan0 sSF).2, kW.1, kW.2.1, (scan0 sSR).1, (scan0 sSR).2, kW.2.2⟩
 
 end CertificateChecks.KernelSporSch.ThPlane
 

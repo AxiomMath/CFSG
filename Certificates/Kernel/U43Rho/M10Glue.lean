@@ -29,7 +29,7 @@ theorem ne_one_of_moved {p : ℕ} {g : Equiv.Perm (Fin 820)} (hp : Rep 820 (unpa
     (h : bIf(Nat.beq (pg 10 (mask 10) p 0) 0, false, true) = true) : g ≠ 1 := by
   intro hg
   have h0 := hp ⟨0, by norm_num⟩
-  rw [CFSG.KS.Raw.Orb.unpack_get (by norm_num : (0 : ℕ) < 820), hg, Equiv.Perm.one_apply] at h0
+  rw [SporSch.unpack_getT (by norm_num : (0 : ℕ) < 820), hg, Equiv.Perm.one_apply] at h0
   have hb : Nat.beq (pg 10 (mask 10) p 0) 0 = true := by
     rw [h0]
     rfl
@@ -40,18 +40,18 @@ theorem rhoCheck_K : rhoCheck = true := by
   unfold rhoCheck
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · exact CFSG.KS.U43Mod.isInvA_of_rep rep_rhoArr (CFSG.KC.Misc.RuInv.P.rep_invCand rep_rhoArr)
+  · exact CFSG.KS.Raw.isInvA_of_rep rep_rhoArr (CFSG.KS.Raw.rep_invCand rep_rhoArr)
   · exact (eqA_iff (rep_compA rep_rhoArr rep_rhoArr) rep_idA).2 rho_sq_K
-  · exact (inP_iff (rep_compA rep_rhoArr (CFSG.KC.Misc.RuInv.P.rep_invCand (rep_tA 5)))).2
+  · exact (inP_iff (rep_compA rep_rhoArr (CFSG.KS.Raw.rep_invCand (rep_tA 5)))).2
       rho_coset_K
   · exact (inP_iff (rep_compA rep_fA (rep_compA (rep_tA 5)
-      (rep_compA (CFSG.KC.Misc.RuInv.P.rep_invCand rep_fA)
-        (CFSG.KC.Misc.RuInv.P.rep_invCand (rep_tA 7)))))).2
+      (rep_compA (CFSG.KS.Raw.rep_invCand rep_fA)
+        (CFSG.KS.Raw.rep_invCand (rep_tA 7)))))).2
       (mem_of_inPK (rep_pc rep_f (rep_pc (rep_TK 5) (rep_pc rep_f_inv
         (rep_TKI (by norm_num))))) kPhi57)
   · exact (inP_iff (rep_compA rep_fA (rep_compA (rep_tA 7)
-      (rep_compA (CFSG.KC.Misc.RuInv.P.rep_invCand rep_fA)
-        (CFSG.KC.Misc.RuInv.P.rep_invCand (rep_tA 5)))))).2
+      (rep_compA (CFSG.KS.Raw.rep_invCand rep_fA)
+        (CFSG.KS.Raw.rep_invCand (rep_tA 5)))))).2
       (mem_of_inPK (rep_pc rep_f (rep_pc (rep_TK 7) (rep_pc rep_f_inv
         (rep_TKI (by norm_num))))) kPhi75)
 

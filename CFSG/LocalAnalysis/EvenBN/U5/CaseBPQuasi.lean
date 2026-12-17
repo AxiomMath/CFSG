@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBParts
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsU5Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -25,24 +26,6 @@ theorem sec52_map_le_centralizer_map {X Y : Subgroup G} (φ : G →* G)
   rintro _ ⟨y, hy, rfl⟩
   rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (hXY hx) y hy]
 
-theorem sec52_map_map_conj (A : Subgroup G) (a b : G) :
-    (A.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      A.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem sec52_sup_le_centralizer_sup {X₁ X₂ Y₁ Y₂ : Subgroup G}
-    (h11 : X₁ ≤ centralizer (Y₁ : Set G)) (h12 : X₁ ≤ centralizer (Y₂ : Set G))
-    (h21 : X₂ ≤ centralizer (Y₁ : Set G)) (h22 : X₂ ≤ centralizer (Y₂ : Set G)) :
-    X₁ ⊔ X₂ ≤ centralizer ((Y₁ ⊔ Y₂ : Subgroup G) : Set G) := by
-  refine sup_le ?_ ?_
-  · rw [le_centralizer_iff]
-    exact sup_le (le_centralizer_iff.1 h11) (le_centralizer_iff.1 h12)
-  · rw [le_centralizer_iff]
-    exact sup_le (le_centralizer_iff.1 h21) (le_centralizer_iff.1 h22)
-
 theorem sec52_commute_aux {K : Subgroup G} {s t : G} (hs : s * s = 1) (hst : s * t = t * s)
     (hKt : K.map (MulAut.conj t).toMonoidHom ≤ centralizer (K : Set G))
     (h15 : K.map (MulAut.conj (s * t)).toMonoidHom ≤ centralizer (K : Set G)) :
@@ -50,14 +33,14 @@ theorem sec52_commute_aux {K : Subgroup G} {s t : G} (hs : s * s = 1) (hst : s *
       centralizer ((K ⊔ K.map (MulAut.conj s).toMonoidHom : Subgroup G) : Set G) := by
   have e1 : (K.map (MulAut.conj s).toMonoidHom).map (MulAut.conj t).toMonoidHom =
       K.map (MulAut.conj (s * t)).toMonoidHom := by
-    rw [sec52_map_map_conj, hst]
+    rw [Subgroup.map_conj_map_conj, hst]
   have e2 : (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj s).toMonoidHom =
-      K.map (MulAut.conj (s * t)).toMonoidHom := sec52_map_map_conj K t s
+      K.map (MulAut.conj (s * t)).toMonoidHom := Subgroup.map_conj_map_conj K t s
   have e3 : (K.map (MulAut.conj (s * t)).toMonoidHom).map (MulAut.conj s).toMonoidHom =
       K.map (MulAut.conj t).toMonoidHom := by
-    rw [sec52_map_map_conj, ← mul_assoc, hs, one_mul]
+    rw [Subgroup.map_conj_map_conj, ← mul_assoc, hs, one_mul]
   rw [Subgroup.map_sup]
-  refine sec52_sup_le_centralizer_sup hKt ?_ ?_ ?_
+  refine sup_le_centralizer_sup hKt ?_ ?_ ?_
   · have := sec52_map_le_centralizer_map (MulAut.conj s).toMonoidHom h15
     rwa [e3] at this
   · rwa [e1]
@@ -71,13 +54,6 @@ section Diagonal
 
 variable {G : Type*} [Group G] {t : G}
 
-theorem sec52_range_diag_le_of_le {A B : Subgroup G} (hBA : B ≤ A)
-    (hA : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
-    (hB : ⁅B, B.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥) :
-    (Common.diagonalHom B t hB).range ≤ (Common.diagonalHom A t hA).range := by
-  rintro _ ⟨b, rfl⟩
-  exact ⟨⟨b, hBA b.2⟩, rfl⟩
-
 theorem sec52_range_diag_sup {B C : Subgroup G}
     (hA : ⁅B ⊔ C, (B ⊔ C).map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
     (hB : ⁅B, B.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
@@ -89,8 +65,8 @@ theorem sec52_range_diag_sup {B C : Subgroup G}
   have hle : B ⊔ C ≤ (((Common.diagonalHom B t hB).range ⊔
       (Common.diagonalHom C t hC).range).comap (Common.diagonalHom (B ⊔ C) t hA)).map
         (B ⊔ C).subtype :=
-    sup_le (fun b hb => ⟨⟨b, mem_sup_left hb⟩, mem_sup_left ⟨⟨b, hb⟩, rfl⟩, rfl⟩)
-      (fun c hc => ⟨⟨c, mem_sup_right hc⟩, mem_sup_right ⟨⟨c, hc⟩, rfl⟩, rfl⟩)
+    sup_le (fun b hb => ⟨⟨b, Subgroup.mem_sup_left hb⟩, Subgroup.mem_sup_left ⟨⟨b, hb⟩, rfl⟩, rfl⟩)
+      (fun c hc => ⟨⟨c, Subgroup.mem_sup_right hc⟩, Subgroup.mem_sup_right ⟨⟨c, hc⟩, rfl⟩, rfl⟩)
   rintro _ ⟨a, rfl⟩
   obtain ⟨b, hb, hba⟩ := hle a.2
   rw [show b = a from Subtype.ext hba] at hb
@@ -139,9 +115,9 @@ theorem sec52_center_eq_ker {A : Subgroup G} (hA : ⁅A, A.map (MulAut.conj t⁻
 
 theorem sec52_isPerfect_sup_conj {K : Subgroup G} (s : G) (hK : ⁅K, K⁆ = K) :
     Group.IsPerfect (K ⊔ K.map (MulAut.conj s).toMonoidHom : Subgroup G) := by
-  have : Group.IsPerfect K := (Common.isPerfect_subgroup_iff_commutator_eq K).2 hK
+  have : Group.IsPerfect K := (isPerfect_iff_commutator_eq K).2 hK
   have : Group.IsPerfect (K.map (MulAut.conj s).toMonoidHom) :=
-    (Common.isPerfect_subgroup_iff_commutator_eq _).2 (by rw [← Subgroup.map_commutator, hK])
+    (isPerfect_iff_commutator_eq _).2 (by rw [← Subgroup.map_commutator, hK])
   exact Common.isPerfect_sup_of_isPerfect
 
 end Diagonal

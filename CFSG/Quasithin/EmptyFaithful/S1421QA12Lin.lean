@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12LinS
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12Torus
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -75,8 +79,8 @@ theorem lin_false_of_ker_bot {π : SpecialLinearGroup (Fin 3) K →* X} (h : Lin
         perfectCore ((Q3 K 0).map π) =
       Subgroup.normalizer (((unitriangular 3 K).map π : Subgroup X) : Set X) ⊓
         perfectCore ((Q3 K 1).map π)) : False := by
-  obtain ⟨u, hu⟩ := exists_unit_ne_one hK
-  obtain ⟨c, hc, hker', hsq⟩ := lin_core h (exists_finset_card_four hK) heq u
+  obtain ⟨u, hu⟩ := exists_units_ne_one_of_four_le hK
+  obtain ⟨c, hc, hker', hsq⟩ := lin_core h (exists_finset_four hK) heq u
   rw [hker, Subgroup.mem_bot] at hker'
   have h00 := congrFun (congrFun (congrArg (fun x : SpecialLinearGroup (Fin 3) K =>
     (x : Matrix (Fin 3) (Fin 3) K)) hker') 0) 0
@@ -107,7 +111,7 @@ theorem lin_four [CharP K 2] {π : SpecialLinearGroup (Fin 3) K →* X} (h : Lin
       Nat.card (Subgroup.normalizer (((unitriangular 3 K).map π : Subgroup X) : Set X)) =
         3 * Nat.card ((unitriangular 3 K).map π) := by
   classical
-  have hK4 : ∃ s : Finset K, s.card = 4 := exists_finset_card_four (le_of_eq hK.symm)
+  have hK4 : ∃ s : Finset K, s.card = 4 := exists_finset_four (le_of_eq hK.symm)
   have hcube : ∀ a : K, a ≠ 0 → a ^ 3 = 1 := by
     intro a ha
     have := Fintype.ofFinite K
@@ -195,7 +199,7 @@ theorem lin_psl_01 [CharP K 2] {π : SpecialLinearGroup (Fin 3) K →* X} (h : L
         perfectCore ((Q3 K 0).map π) ⊓ perfectCore ((Q3 K 1).map π) ∧
       Nat.card (Subgroup.normalizer (((unitriangular 3 K).map π : Subgroup X) : Set X)) =
         3 * Nat.card ((unitriangular 3 K).map π) := by
-  have hK4 := exists_finset_card_four hK
+  have hK4 := exists_finset_four hK
   have hcube : ∀ u : Kˣ, u ^ 3 = 1 := by
     intro u
     obtain ⟨c, hc, -, hsq⟩ := lin_core h hK4 heq u
@@ -213,43 +217,7 @@ end Core
 
 section Assemble
 
-omit [Group X] in
-theorem map_equiv_symm_map {A B' : Type*} [Group A] [Group B'] (e : A ≃* B') (H : Subgroup A) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-theorem normalizer_map_equiv {A B' : Type*} [Group A] [Group B'] (σ : A ≃* B') (H : Subgroup A) :
-    Subgroup.normalizer ((H.map σ.toMonoidHom : Subgroup B') : Set B') =
-      (Subgroup.normalizer (H : Set A)).map σ.toMonoidHom := by
-  have h := Subgroup.comap_normalizer_eq_of_surjective (H.map σ.toMonoidHom)
-    (f := σ.toMonoidHom) σ.surjective
-  rw [Subgroup.comap_map_eq_self_of_injective σ.injective] at h
-  rw [← h, Subgroup.map_comap_eq_self_of_surjective σ.surjective]
-
 variable [Finite K] [Finite X]
-
-theorem residualOvergroupsAt_sl3 (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) :
-    ResidualOvergroupsAt (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K)
-      (fun j => Q3 K j) := by
-  have hB := isSolvable_upperTriangular (n := 3) (K := K) hK
-  have h := residualOvergroupsAt_of_rank_two_data
-    (π := MonoidHom.id (SpecialLinearGroup (Fin 3) K)) Function.surjective_id
-    (V := unitriangular 3 K) (B := upperTriangular 3 K) (Q := Q3 K) (H := H3 K)
-    (fun x hx => by
-      rw [MonoidHom.mem_ker] at hx
-      rw [show x = 1 from hx]
-      exact one_mem _)
-    (unitriangular_le_upperTriangular 3 K)
-    (fun j => by
-      rw [Q3_eq]
-      exact upperTriangular_le_flagStabilizer _)
-    Q3_ne covBy_Q3 (fun A hVA hAt => contained_in_Q3 hVA hAt) hB commutator_Q3_le
-    (fun j A hVA hAQ hAns => H3_le_of_nonsolvable hB j hVA hAQ hAns)
-  simpa [Subgroup.map_id] using h
 
 theorem borel_isPSL {n : ℕ} (hn : 2 ≤ n) (hX : IsPSL 3 2 n X) {U P P' : Subgroup X}
     (hU : IsSylowTwoOf U ⊤) (hPar : IsTwoParabolicsOver U P P')
@@ -266,7 +234,7 @@ theorem borel_isPSL {n : ℕ} (hn : 2 ≤ n) (hX : IsPSL 3 2 n X) {U P P' : Subg
     rfl
   have hVπ : (unitriangular 3 K).map π = U := by
     rw [hπU, ← hφU]
-    exact map_equiv_symm_map φ U
+    exact map_symm_map_mulEquiv φ U
   have hQ : ∀ j : Fin 2, (Q3 K j).map π =
       (projStabilizer (flagSpace 3 K ((j : ℕ) + 1))).map φ.symm.toMonoidHom := fun j => by
     rw [hπ, ← Subgroup.map_map]
@@ -333,12 +301,12 @@ theorem false_of_isSL3 {n : ℕ} (hn : 2 ≤ n) (hX : IsSL3 (2 ^ n) X) {U P P' :
   obtain ⟨S, hS⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hU₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ := by
     rw [← hS]
-    exact isSylowTwoOf_top_of_sylow S
+    exact H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨φ, hφU, hres⟩ := (residualOvergroupsAt_sl3 hK2).exists_iso_of_isSylow e₁ hU₀ hU
   set π : SpecialLinearGroup (Fin 3) K →* X := φ.symm.toMonoidHom with hπ
   have hVπ : (unitriangular 3 K).map π = U := by
     rw [← hφU]
-    exact map_equiv_symm_map φ U
+    exact map_symm_map_mulEquiv φ U
   have hker : π.ker = ⊥ := MonoidHom.ker_eq_bot_iff _ |>.mpr φ.symm.injective
   have hN : Subgroup.normalizer (((unitriangular 3 K).map π : Subgroup X) : Set X) ≤
       (upperTriangular 3 K).map π := by

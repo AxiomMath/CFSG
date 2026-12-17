@@ -62,12 +62,12 @@ private theorem fixed_card_eq_zero
   · exact h
   · exfalso
     apply hne
-    have hs : g.support.card = 0 := by
+    have hs : g.supportFinset.card = 0 := by
       rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.sum_cycleType,hY] at h
-      have hb := Finset.card_le_univ g.support
+      have hb := Finset.card_le_univ g.supportFinset
       rw [hY] at hb
       omega
-    exact Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp hs)
+    exact Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp hs)
 
 theorem centralizer_card
     {Y : Type*} [Fintype Y] [DecidableEq Y]
@@ -83,7 +83,7 @@ theorem centralizer_card
   have hsum := g.sum_cycleType
   rw [hk,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,ho] at hsum
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.sum_cycleType,hY] at hf
-  have hb := Finset.card_le_univ g.support
+  have hb := Finset.card_le_univ g.supportFinset
   rw [hY] at hb
   have he : k + 1 = 5 := by omega
   rw [Equiv.Perm.nat_card_centralizer,hk,ho,he,hY]

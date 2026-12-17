@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Split
 public import CFSG.Quasithin.H13.VolIC129BorelMain
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -119,7 +124,7 @@ theorem swapGen_imJ_of (hL : IsShort2 L) (hSN : S ≤ normalizer (L : Set G))
     have := D.swapGen_im hU hUS hSN hA _ hmem
     refine Subgroup.closure_mono ?_ this
     intro s hs
-    exact ⟨D.im_mono (GammaExtra.le_thompsonJ hA) hs.1, hs.2⟩
+    exact ⟨D.im_mono (B6.le_thompsonJ hA) hs.1, hs.2⟩
   intro g hg
   obtain ⟨y, hy, rfl⟩ := (D.mem_im).1 hg
   obtain ⟨y', hy', hyy⟩ := Subgroup.mem_map.1 (hW hy)
@@ -158,7 +163,7 @@ theorem a5_core_single (hL : IsShort2 L) (hSN : S ≤ normalizer (L : Set G))
     obtain ⟨ℓ, rfl⟩ := hα a
     apply ha
     have h1 : ℓ ∈ P.α.ker := by
-      rw [hαk, mem_pCore_iff_mem_blockQ]
+      rw [hαk, ModA5.mem_pCore_iff_mem_blockQ']
       exact hle ℓ.2
     exact h1
   obtain ⟨y₀, hy₀J, hy₀⟩ := exists_mem_thompsonJ_pi_ne_one_of hL hSN hJ D hLQ
@@ -202,7 +207,7 @@ theorem a5_core_single (hL : IsShort2 L) (hSN : S ≤ normalizer (L : Set G))
     intro d hd j hj'
     obtain ⟨s, hs, rfl⟩ := (D.mem_im).1 hd
     obtain ⟨y, hy, rfl⟩ := (D.mem_im).1 hj'
-    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := thompsonJ_conj_mem hs hy
+    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := YG.AppC.thompsonJ_conj_mem hs hy
     have : D.π s * D.π y * (D.π s)⁻¹ = D.π (s * y * s⁻¹) := by
       rw [map_mul, map_mul, map_inv]
     rw [this]
@@ -230,11 +235,11 @@ theorem a5_core_single (hL : IsShort2 L) (hSN : S ≤ normalizer (L : Set G))
       have h3 : y * (u : G) * y⁻¹ = u := congrArg Subtype.val h2
       calc (y : G) * u = (y * u * y⁻¹) * y := by group
         _ = u * y := by rw [h3]
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian S
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian S
     have huA : (u : G) ∈ A :=
       inf_centralizer_le_of_isMaxElemAbelian hU hUS hA
-        ⟨u.2, mem_centralizer_iff.2 fun a ha => hcJ a (GammaExtra.le_thompsonJ hA ha)⟩
-    have huJ : (u : G) ∈ thompsonJ S := GammaExtra.le_thompsonJ hA huA
+        ⟨u.2, mem_centralizer_iff.2 fun a ha => hcJ a (B6.le_thompsonJ hA ha)⟩
+    have huJ : (u : G) ∈ thompsonJ S := B6.le_thompsonJ hA huA
     have huΩ : (u : G) ∈ omegaOneCenterOf (thompsonJ S) :=
       Subgroup.subset_closure ⟨⟨huJ, mem_centralizer_iff.2 fun y hy => hcJ y hy⟩,
         C1.blockU_sq hL u u.2⟩
@@ -286,21 +291,11 @@ theorem exists_a5Pi_std (hL : IsShort2 L) (hSN : S ≤ normalizer (L : Set G))
     rw [A5Pi.im_conj, Subgroup.card_map_of_injective (MulAut.conj ρ).injective, hD8]
   exact ⟨P.conj ρ, hJ', hB', Subgroup.eq_of_le_of_card_ge hle (by rw [Dstd_card, hcard])⟩
 
-theorem blockU_le_pCoreOf_sup (hL : IsShort2 L) (hSN : S ≤ normalizer (L : Set G)) :
-    blockU L ≤ pCoreOf 2 (L ⊔ S) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (C1.blockU_le_blockQ hL).trans ?_
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_left) ?_
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-  exact (sup_le Subgroup.le_normalizer hSN).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
-
 theorem sup_inf_centralizer_eq (hL : IsShort2 L) (hS2 : IsPGroup 2 S)
     (hSN : S ≤ normalizer (L : Set G)) :
     (L ⊔ S) ⊓ centralizer (blockU L : Set G) = pCoreOf 2 (L ⊔ S) :=
   C1.inf_centralizer_blockU_eq hL le_sup_left (sup_le Subgroup.le_normalizer hSN)
-    (fun _ hg => C1.exists_pow_mem_of_mem_sup hS2 hSN hg)
+    (fun _ hg => exists_pow_mem hS2 hSN hg)
 
 theorem a5_blockU_le_baum (hL : IsShort2 L) (h5 : IsAltType L 5) (hS2 : IsPGroup 2 S)
     (hSN : S ≤ normalizer (L : Set G)) (hsyl : IsSylowTwoOf S (L ⊔ S)) :
@@ -308,8 +303,8 @@ theorem a5_blockU_le_baum (hL : IsShort2 L) (h5 : IsAltType L 5) (hS2 : IsPGroup
   obtain ⟨P⟩ := nonempty_a5pi hL h5
   have hU := isElemAbelian_blockU hL
   have hQ := sup_inf_centralizer_eq hL hS2 hSN
-  have hUQ := blockU_le_pCoreOf_sup hL hSN
-  have hQS : pCoreOf 2 (L ⊔ S) ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hUQ := H13.VolI.blockU_le_pCoreOf hL hSN
+  have hQS : pCoreOf 2 (L ⊔ S) ≤ S := pCoreOf_le_of_isSylowTwoOf hsyl
   have hUS : blockU L ≤ S := hUQ.trans hQS
   have hQU : ∀ q ∈ pCoreOf 2 (L ⊔ S), ∀ u ∈ blockU L, q * u = u * q := by
     intro q hq u hu
@@ -321,15 +316,15 @@ theorem a5_blockU_le_baum (hL : IsShort2 L) (h5 : IsAltType L 5) (hS2 : IsPGroup
     intro A hA hAS
     have hAN : A ≤ normalizer (L : Set G) := hAS.trans hSN
     set K := A ⊓ centralizer (blockU L : Set G) with hK
-    have hKe : IsElemAbelian 2 K := B2F.isElemAbelian_mono inf_le_left hA
+    have hKe : IsElemAbelian 2 K := Fan86.Sigma3.elem_mono inf_le_left hA
     have hcomm : ∀ k ∈ K, ∀ u ∈ blockU L, k * u = u * k := fun k hk u hu =>
       (mem_centralizer_iff.1 hk.2 u hu).symm
     have hB1e := B2F.isElemAbelian_sup_of_commute hKe hU hcomm
-    have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have h2 := card_sup_mul_card_inf_of_comm hcomm
     have h3 : Nat.card ↥(K ⊓ blockU L) ≤
         Nat.card ↥(blockU L ⊓ centralizer (A : Set G)) := by
       refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, mem_centralizer_iff.2 fun a ha => ?_⟩
-      exact B2F.isElemAbelian_comm hA ha hx.1.1
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hA ha hx.1.1
     have h4 := P.card_im_mul hAN
     have h5' := P.card_fix hAN
     have h6 := P.card_blockU
@@ -377,7 +372,7 @@ theorem a5_baum_inf_centralizer (hL : IsShort2 L) (h5 : IsAltType L 5) (hS2 : Is
   have hUB := a5_blockU_le_baum hL h5 hS2 hSN hsyl
   have hQ := sup_inf_centralizer_eq hL hS2 hSN
   have hBS : baum S ≤ S := inf_le_left
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
   refine le_antisymm (fun q hq => ?_) (sup_le (le_inf hUB ?_) (inf_le_inf_left _ ?_))
   · have hqP : q ∈ pCoreOf 2 (L ⊔ S) := by
       rw [← hQ]; exact ⟨le_sup_right (a := L) (hBS hq.1), hq.2⟩
@@ -392,11 +387,11 @@ theorem a5_baum_inf_centralizer (hL : IsShort2 L) (h5 : IsAltType L 5) (hS2 : Is
       ⟨mul_mem (hUB hu) hq.1, mem_centralizer_iff.2 fun γ hγ => hc γ hγ⟩
     have e : q = u⁻¹ * (u * q) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (inv_mem hu)) (mem_sup_right huq)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hu)) (Subgroup.mem_sup_right huq)
   · intro u hu
     rw [mem_centralizer_iff]
     intro v hv
-    exact C1.blockU_comm hL v hv u (C1.blockU_le_blockQ hL hu)
+    exact C1.blockU_comm hL v hv u (H13.Ch4.G2Ru.blockU_le_blockQ hL hu)
   · exact Subgroup.centralizer_le hUL
 
 end A5
@@ -407,14 +402,14 @@ theorem baum_le_normalizer_of_central {L R : Subgroup G} (hL : IsShort2 L)
     {e : G} (heU : e ∈ blockU L) (heZ : e ∉ blockZ L) (heR : e ∈ R)
     (hec : ∀ y ∈ thompsonJ R, y * e = e * y) :
     baum R ≤ normalizer (L : Set G) := by
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
   have hVe : IsElemAbelian 2 (blockU L ⊓ R) :=
-    B2F.isElemAbelian_mono inf_le_left (isElemAbelian_blockU hL)
+    Fan86.Sigma3.elem_mono inf_le_left (isElemAbelian_blockU hL)
   have heA : ∀ A : Subgroup G, IsMaxElemAbelian R A → e ∈ A := fun A hA =>
     inf_centralizer_le_of_isMaxElemAbelian hVe inf_le_right hA
-      ⟨⟨heU, heR⟩, mem_centralizer_iff.2 fun a ha => hec a (GammaExtra.le_thompsonJ hA ha)⟩
-  obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian R
-  have heJ : e ∈ thompsonJ R := GammaExtra.le_thompsonJ hA₀ (heA A₀ hA₀)
+      ⟨⟨heU, heR⟩, mem_centralizer_iff.2 fun a ha => hec a (B6.le_thompsonJ hA ha)⟩
+  obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian R
+  have heJ : e ∈ thompsonJ R := B6.le_thompsonJ hA₀ (heA A₀ hA₀)
   have heΩ : e ∈ omegaOneCenterOf (thompsonJ R) :=
     Subgroup.subset_closure ⟨⟨heJ, mem_centralizer_iff.2 fun y hy => hec y hy⟩,
       C1.blockU_sq hL e heU⟩

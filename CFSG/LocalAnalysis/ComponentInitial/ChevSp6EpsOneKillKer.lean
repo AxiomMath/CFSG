@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -117,7 +118,7 @@ theorem card_le_of_kernel [Finite G] {D : Subgroup G} {z : G} (hEJ : E ≤ Jh)
     rintro ⟨-, hz⟩
     obtain ⟨j, hj, hjE⟩ := hzK
     exact hjE (hz j hj)
-  have hJK : Jh ≤ K := fun j hj => ⟨Jh_le_X hj, fun j' hj' => hcomm j hj j' hj'⟩
+  have hJK : Jh ≤ K := fun j hj => ⟨Subgroup.le_normalizer hj, fun j' hj' => hcomm j hj j' hj'⟩
   have hKY : K ≤ extSub K hzKK hz2 := fun x hx => Or.inl hx
   have hzY : z ∈ extSub K hzKK hz2 := Or.inr (by rw [hz2]; exact one_mem _)
   have hDY : D ≤ extSub K hzKK hz2 := hD ▸ sup_le (hJK.trans hKY) (zpowers_le.2 hzY)
@@ -150,19 +151,19 @@ theorem card_le_of_kernel [Finite G] {D : Subgroup G} {z : G} (hEJ : E ≤ Jh)
       _ ≤ _ := h1
   have hDlt : D < (R : Subgroup (extSub K hzKK hz2)).map (extSub K hzKK hz2).subtype :=
     lt_of_le_of_ne hDR fun h => by rw [h] at hlt'; exact lt_irrefl _ hlt'
-  obtain ⟨n, hnR, hnN, hnD⟩ := exists_mem_normalizer_not_mem_of_lt hR'2 hDlt
+  obtain ⟨n, hnR, hnN, hnD⟩ := exists_mem_normalizer_ssub_twoGroup hR'2 hDlt
   have hnY : n ∈ extSub K hzKK hz2 := by
     obtain ⟨y, -, rfl⟩ := hnR
     exact y.2
-  have hzD : z ∈ D := hD ▸ mem_sup_right (mem_zpowers z)
+  have hzD : z ∈ D := hD ▸ Subgroup.mem_sup_right (mem_zpowers z)
   rcases hnY with hnK | hnzK
-  · exact hnD (hD ▸ mem_sup_left (hker n hnK.1 hnN hnK.2))
-  · have hnzN : n * z ∈ normalizer (D : Set G) := mul_mem hnN (Jh_le_X hzD)
+  · exact hnD (hD ▸ Subgroup.mem_sup_left (hker n hnK.1 hnN hnK.2))
+  · have hnzN : n * z ∈ normalizer (D : Set G) := mul_mem hnN (Subgroup.le_normalizer hzD)
     have hJ := hker (n * z) hnzK.1 hnzN hnzK.2
     apply hnD
     have e : n = (n * z) * z⁻¹ := by group
     rw [e]
-    exact mul_mem (hD ▸ mem_sup_left hJ) (inv_mem hzD)
+    exact mul_mem (hD ▸ Subgroup.mem_sup_left hJ) (inv_mem hzD)
 
 end Kernel
 

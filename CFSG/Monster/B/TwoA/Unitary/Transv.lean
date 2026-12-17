@@ -8,7 +8,6 @@ public meta import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public meta import CFSG.Monster.B.TwoA.Unitary.Orbit1408Data
 public import Certificates.Certificate3125
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3059
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
@@ -18,9 +17,7 @@ public import Certificates.Certificate3081
 public import Certificates.Certificate3124
 public import Certificates.Certificate3175
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate16016
@@ -164,24 +161,17 @@ theorem singPt_five : singPt 5 = Rsp := by
   rw [singPt, singVec_five]
   rfl
 
-theorem five_twelve_mem :
-    (5 : ℕ) ∈ o14PtOrb[0]! ∧ (12 : ℕ) ∈ o14PtOrb[1]! :=
-  Certificates.certificate3125.1
-
 theorem singPt_five_mem : singPt 5 ∈ ptOrbit 0 :=
-    ⟨5, five_twelve_mem.1, rfl⟩
+    ⟨5, CertificateChecks.Batch3125.five_twelve_mem_0.1, rfl⟩
 
 theorem singPt_twelve_mem : singPt 12 ∈ ptOrbit 1 :=
-    ⟨12, five_twelve_mem.2, rfl⟩
-
-theorem singGen_vals : singGen 3 5 = 1 ∧ singGen 0 1 = 12 :=
-  Certificates.certificate3125.2
+    ⟨12, CertificateChecks.Batch3125.five_twelve_mem_0.2, rfl⟩
 
 theorem singPt_twelve :
     singPt 12 = sigmaAct Rsp
     (phiU (genU 3 * genU 0)) := by
-  rw [← singPt_five, ← singPt_singIdx, singIdx_mul, singIdx_genU, singIdx_genU, singGen_vals.1,
-    singGen_vals.2]
+  rw [← singPt_five, ← singPt_singIdx, singIdx_mul, singIdx_genU, singIdx_genU, CertificateChecks.Batch3125.singGen_vals_1.1,
+    CertificateChecks.Batch3125.singGen_vals_1.2]
 
 @[expose] def fixTauPts :
     Set (Submodule F4 V6) :=
@@ -244,7 +234,7 @@ theorem fixTauPts_eq :
 
 theorem ncard_ptOrbit_zero :
     (ptOrbit 0).ncard = 126 := by
-  rw [ncard_ptOrbit (c := 0) (by norm_num), card_singPart.1]
+  rw [ncard_ptOrbit (c := 0) (by norm_num), CertificateChecks.Batch3124.card_singPart_13.1]
 
 theorem ncard_setOf_isSingPt :
     {R : Submodule F4 V6 | IsSingPt R}.ncard = 693 := by

@@ -55,7 +55,7 @@ theorem not_of_properFixedComponent_oddLie
       ⟨-, -, -, h8⟩
   · exact hRodd _ τ' n' p f' hp hp2 hadm' hm' hRL
   · apply hR504 _ hRL
-    rw [← CatLeaf.card_of_lieModel_psl_two_eight hO h8]
+    rw [← GSThmB.X10Rec.card_psl_two_eight hO h8]
     exact Subgroup.card_quotient_dvd_card _
 
 theorem not_of_properFixedComponent_evenLie_inner

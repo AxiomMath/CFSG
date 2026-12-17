@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.WeakClosureFusion
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvOrth
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -16,7 +19,7 @@ theorem isPGroup_sup_zpowers_of_commute {x y : G} (hxy : Commute x y) {i j : ℕ
     (hx : x ^ 3 ^ i = 1) (hy : y ^ 3 ^ j = 1) :
     IsPGroup 3 ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
   intro g
-  obtain ⟨a, ha, b, hb, hg⟩ := fs81Sp_mem_sup_of_commute (A := Subgroup.zpowers x)
+  obtain ⟨a, ha, b, hb, hg⟩ := exists_mul_of_mem_sup_of_comm (A := Subgroup.zpowers x)
     (B := Subgroup.zpowers y) (fun a ha b hb => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -73,7 +76,7 @@ theorem fs81_three_elem_decomp {b₀ : G} {K E : Subgroup G}
       one_zpow, Subgroup.coe_one]
   obtain ⟨P, hPle⟩ := IsPGroup.exists_le_sylow (p := 3) (G := C) hP
   have hyKD : y ∈ K ⊔ D := fs81Sp_sylow_le_normal hidx P (hPle (Subgroup.mem_zpowers _))
-  obtain ⟨a, ha, d, hd, hyad⟩ := fs81Sp_mem_sup_of_commute fs81Sp_comm hyKD
+  obtain ⟨a, ha, d, hd, hyad⟩ := exists_mul_of_mem_sup_of_comm fs81Sp_comm hyKD
   have haA : a ∈ E ⊓ K := by
     rw [← hCK]
     refine ⟨Subgroup.mem_centralizer_iff.mpr fun x hx => ?_, ha⟩
@@ -195,7 +198,7 @@ theorem fs81_three_elem_mem_E {b₀ : G} {K E : Subgroup G} (hb₀ : orderOf b�
     refine mem_zpowers_of_isCyclic_sup hb₀ (hcyc d' hd' hd'3) ?_ hne3
     rw [hne]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers d') _
-  have := Basis3.mem_normalizer_zpowers_of_conj (a := e) (g := n) (by rw [hzpe]; exact hnb)
+  have := CFSG.mem_normalizer_zpowers_of_conj_mem (z := e) (g := n) (by rw [hzpe]; exact hnb)
   rwa [hzpe] at this
 
 end CFSG.StandardType.FrameRoute.FS81

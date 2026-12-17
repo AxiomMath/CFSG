@@ -13,42 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 
 namespace Q81
 
-theorem mem_closure_pair_cases {G : Type*} [Group G] {a c : G} (ha : a * a = 1)
-    (hc : c * c = 1) (hac : a * c = c * a) {x : G} (hx : x ∈ closure {a, c}) :
-    x = 1 ∨ x = a ∨ x = c ∨ x = a * c := by
-  have h16 : a * c * (a * c) = 1 := by
-    rw [mul_assoc, ← mul_assoc c, ← hac, mul_assoc, hc, mul_one, ha]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact .inr (.inl rfl)
-    · exact .inr (.inr (.inl rfl))
-  | one => exact .inl rfl
-  | mul y y' _ _ hy hy' =>
-    rcases hy with h | h | h | h <;> rcases hy' with h' | h' | h' | h' <;> rw [h, h']
-    · exact .inl (mul_one 1)
-    · exact .inr (.inl (one_mul a))
-    · exact .inr (.inr (.inl (one_mul c)))
-    · exact .inr (.inr (.inr (one_mul _)))
-    · exact .inr (.inl (mul_one a))
-    · exact .inl ha
-    · exact .inr (.inr (.inr rfl))
-    · exact .inr (.inr (.inl (by rw [← mul_assoc, ha, one_mul])))
-    · exact .inr (.inr (.inl (mul_one c)))
-    · exact .inr (.inr (.inr hac.symm))
-    · exact .inl hc
-    · exact .inr (.inl (by rw [← mul_assoc, ← hac, mul_assoc, hc, mul_one]))
-    · exact .inr (.inr (.inr (mul_one _)))
-    · exact .inr (.inr (.inl (by rw [mul_assoc, ← hac, ← mul_assoc, ha, one_mul])))
-    · exact .inr (.inl (by rw [mul_assoc, hc, mul_one]))
-    · exact .inl h16
-  | inv y _ hy =>
-    rcases hy with h | h | h | h <;> rw [h]
-    · exact .inl inv_one
-    · exact .inr (.inl (inv_eq_of_mul_eq_one_left ha))
-    · exact .inr (.inr (.inl (inv_eq_of_mul_eq_one_left hc)))
-    · exact .inr (.inr (.inr (inv_eq_of_mul_eq_one_left h16)))
-
 theorem card_le_four {G : Type*} [Group G] [Finite G] {E Y : Subgroup G} (hEY : E ≤ Y)
     (hY : Nat.card Y = 8) {y : G} (hy : y ∈ Y) (hyE : y ∉ E) : Nat.card E ≤ 4 := by
   have hdvd : Nat.card E ∣ 2 ^ 3 := by
@@ -89,26 +53,6 @@ theorem le_normalizer_inf {G : Type*} [Group G] {P N : Subgroup G} (hN : N.Norma
     refine mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hr) (mem_inf.mp hh).1) hr, ?_⟩
     have h2 := hN.conj_mem _ (mem_inf.mp hh).2 r⁻¹
     rwa [inv_inv] at h2
-
-theorem centralizer_inf_mul {G : Type*} [Group G] (z a : G) :
-    centralizer ({z} : Set G) ⊓ centralizer {z * a} = centralizer {z} ⊓ centralizer {a} := by
-  ext x
-  simp only [mem_inf, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, ?_⟩
-    calc x * a = z⁻¹ * (z * x) * a := by group
-      _ = z⁻¹ * (x * z) * a := by rw [h1]
-      _ = z⁻¹ * (x * (z * a)) := by group
-      _ = z⁻¹ * (z * a * x) := by rw [h2]
-      _ = a * x := by group
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, ?_⟩
-    calc x * (z * a) = x * z * a := by group
-      _ = z * x * a := by rw [h1]
-      _ = z * (x * a) := by group
-      _ = z * (a * x) := by rw [h2]
-      _ = z * a * x := by group
 
 theorem isPComponent_subgroupOf {G : Type*} [Group G] [Finite G] {K H : Subgroup G}
     (hKH : K ≤ H) (h : IsPComponent 2 K) : IsPComponent 2 (K.subgroupOf H) := by

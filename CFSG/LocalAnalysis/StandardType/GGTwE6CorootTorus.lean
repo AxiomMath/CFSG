@@ -37,7 +37,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
@@ -71,10 +70,8 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -132,11 +129,7 @@ public import CFSG.RankThree.PartOne.KE.Basic
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
@@ -170,12 +163,12 @@ private theorem twE6_twFrob_rootDiagUnit {L : Type} [Field L]
   have hi : (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) =
       permLattice TwistTag.E6.perm (Pi.single (TwistTag.E6.perm.symm i) 1) := by
     rw [permLattice_single, Equiv.apply_symm_apply]
-  rw [weylTuple, twE6W0_inv_smul, hi, twE6W0_smul_permLattice, rootChar_neg_vec_E6Four,
+  rw [weylTuple, twE6W0_inv_smul, hi, twE6W0_smul_permLattice, ClassicalInvolution.G2D4Models.rootChar_neg_inv,
     rootChar, Finset.prod_eq_single (TwistTag.E6.perm.symm i) (fun j _ hj => by
       rw [Pi.single_eq_of_ne hj, zpow_zero]) (fun h => absurd (Finset.mem_univ _) h)]
   simp only [Pi.single_eq_same, zpow_one]
   ext1
-  simp [hFr, Pi.pow_apply, twistPerm_symm_symm_apply_E6]
+  simp [hFr, Pi.pow_apply, E6SignedGraph.perm_symm_symm]
 
 private theorem frobRootMap_twE6_neg {L : Type} [Field L] [IsAlgClosed L]
     {Fr : L →+* L} {q : ℕ} (hq0 : 0 < q)
@@ -185,7 +178,7 @@ private theorem frobRootMap_twE6_neg {L : Type} [Field L] [IsAlgClosed L]
     FrobRootMap D (Equiv.neg (Fin TwistTag.E6.tag.rank → ℤ)) where
   isRoot_iff γ := ⟨fun h => by simpa using IsRoot.neg h, fun h => IsRoot.neg h⟩
   neg_eq γ := rfl
-  iform_eq γ δ := TwE6InnerAbs.iform_neg_neg' γ δ
+  iform_eq γ δ := LangRat.j4cSix_iform_neg_neg γ δ
   map_rootSubgroup γ hγ := by
     have hsurj : Function.Surjective Fr := fun y => by
       obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq y hq0
@@ -218,9 +211,9 @@ private theorem frobRootMap_twE6_neg {L : Type} [Field L] [IsAlgClosed L]
       rw [← rootDiagUnit_pow, rootDiagUnit_one]
       exact h9
     have hap : ∀ i, a i ^ (q + 1) = 1 := fun i => by simpa using congrFun ha9 i
-    have h4 := TwE6InnerAbs.rootChar_pow_eq_one' hap γ
+    have h4 := CTTorus.rootChar_pow_eq_one hap γ
     change rootChar a (-γ) = rootChar a γ ^ D.q
-    rw [hq, TwE6InnerAbs.rootChar_neg']
+    rw [hq, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
     apply inv_eq_of_mul_eq_one_left
     rw [← pow_succ]
     exact h4
@@ -258,20 +251,6 @@ private theorem coroot_eq_conj {L : Type} [Field L]
   rw [canonicalRep_wordProd hω, ht]
   exact (list_prod_weylElt_conj_corootTuple ω _ s).symm
 
-private theorem weylElt_mem_rootSpan_E6 {L : Type} [Field L]
-    {S : Set (Fin Tag.E6.rank → ℤ)} {j : Fin Tag.E6.rank}
-    (h1 : (Pi.single j 1 : Fin Tag.E6.rank → ℤ) ∈ S)
-    (h2 : (-Pi.single j 1 : Fin Tag.E6.rank → ℤ) ∈ S) (u : Lˣ) :
-    weylElt Tag.E6 L j u ∈ rootSpan Tag.E6 L S := by
-  have hx : ∀ c : L, xUnit Tag.E6 L j c ∈ rootSpan Tag.E6 L S := fun c =>
-    le_iSup₂_of_le (f := fun δ (_ : δ ∈ S) => rootSubgroup Tag.E6 L δ) _ h1 le_rfl
-      (xUnit_mem_rootSubgroup j c)
-  have hy : ∀ c : L, yUnit Tag.E6 L j c ∈ rootSpan Tag.E6 L S := fun c =>
-    le_iSup₂_of_le (f := fun δ (_ : δ ∈ S) => rootSubgroup Tag.E6 L δ) _ h2 le_rfl
-      (yUnit_mem_rootSubgroup j c)
-  rw [CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul]
-  exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-
 private theorem isRoot_pair_E6 (δ : Fin Tag.E6.rank → ℤ) (hδ : IsRoot Tag.E6 δ) :
     ∀ α ∈ ({δ, -δ} : Set (Fin Tag.E6.rank → ℤ)), IsRoot Tag.E6 α := by
   intro α hα
@@ -299,7 +278,7 @@ private theorem coroot_mem_rootSpan {L : Type} [Field L]
     have e : torusElt Tag.E6 L j s = weylElt Tag.E6 L j s * (weylElt Tag.E6 L j 1)⁻¹ :=
       eq_mul_inv_of_mul_eq (weylElt_eq_torusElt_mul_weylElt_one j s).symm
     rw [e]
-    exact mul_mem (weylElt_mem_rootSpan_E6 h1 h2 s) (inv_mem (weylElt_mem_rootSpan_E6 h1 h2 1))
+    exact mul_mem (E6Three.twLine_weylElt_mem_rootSpan h1 h2 s) (inv_mem (E6Three.twLine_weylElt_mem_rootSpan h1 h2 1))
   rw [coroot_eq_conj, ← image_pair_E6]
   exact canonicalRep_conj_mem_rootSpan (isRoot_pair_E6 _ (IsRoot.basis j)) ht
 
@@ -314,18 +293,7 @@ private theorem nRootW_mem_rootSpan {L : Type} [Field L]
       ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.E6.rank → ℤ)) := by simp
   rw [← image_pair_E6]
   exact canonicalRep_conj_mem_rootSpan (isRoot_pair_E6 _ (IsRoot.basis j))
-    (weylElt_mem_rootSpan_E6 h1 h2 1)
-
-private theorem weylElt_conj_torusElt_E6 {L : Type} [Field L]
-    (j : Fin Tag.E6.rank) (s : Lˣ) :
-    weylElt Tag.E6 L j 1 * torusElt Tag.E6 L j s * (weylElt Tag.E6 L j 1)⁻¹ =
-      (torusElt Tag.E6 L j s)⁻¹ := by
-  rw [torusElt_eq_rootDiagUnit, weylElt_conj_rootDiagUnit, rootDiagUnit_inv]
-  congr 1
-  funext k
-  rw [Tag.cartan_self, Pi.inv_apply, ← zpow_mul, ← zpow_add, ← zpow_neg]
-  congr 1
-  ring
+    (E6Three.twLine_weylElt_mem_rootSpan h1 h2 1)
 
 private theorem commutator_coroot_nRootW {L : Type} [Field L]
     (w : WeylGroup Tag.E6) (j : Fin Tag.E6.rank) (s : Lˣ) :
@@ -334,7 +302,7 @@ private theorem commutator_coroot_nRootW {L : Type} [Field L]
       coroot (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) (s ^ 2) := by
   have h1 := coroot_eq_conj (L := L) w j s
   have h2 := coroot_eq_conj (L := L) w j (s ^ 2)
-  have h3 := weylElt_conj_torusElt_E6 (L := L) j s
+  have h3 := SCFourCover.weylElt_conj_torusElt (Ω := L) j s
   rw [h1, h2, pow_two, torusElt_mul]
   unfold nRootW
   set C := canonicalRep (coxeterSystem Tag.E6) L w
@@ -418,7 +386,7 @@ private theorem exists_corootTorus_le_of_isComponentOf {L : Type} [Field L] [IsA
     ∃ α : Fin Tag.E6.rank → ℤ, IsRoot Tag.E6 α ∧ rootChar a α = 1 ∧
       ∀ s : Lˣ, s ^ (S.D.q + 1) = 1 → coroot α s ∈ K := by
   obtain ⟨i, -, rfl⟩ := exists_rationalComponent_eq_of_isComponentOf S hp hT hap
-    (langSetup_hTame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1) hfin hK
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1) hfin hK
   induction i using Quotient.inductionOn with
   | h x =>
     obtain ⟨α, hα⟩ := x
@@ -478,35 +446,6 @@ private theorem weylElt_mem_Γ_of_conj {L : Type} [Field L] [IsAlgClosed L]
   rw [hΓ]
   refine ⟨_, hn k, ?_⟩
   simp [mul_assoc]
-
-private theorem isComponentOf_map_conj' {G : Type*} [Group G] {K H : Subgroup G} (hK : IsComponentOf K H)
-    (g : G) :
-    IsComponentOf (K.map (MulAut.conj g).toMonoidHom) (H.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hKH, hs, hq⟩ := hK
-  exact ⟨Subgroup.map_mono hKH, CFSG.Open.IsSubnormal.map _ hs,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (K.equivMapOfInjective (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).symm hq⟩
-
-private theorem map_conj_centralizer_singleton {G : Type*} [Group G] (c x : G) :
-    (Subgroup.centralizer {x}).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer {c * x * c⁻¹} := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    change c * z * c⁻¹ * (c * x * c⁻¹) = c * x * c⁻¹ * (c * z * c⁻¹)
-    calc c * z * c⁻¹ * (c * x * c⁻¹) = c * (z * x) * c⁻¹ := by group
-      _ = c * (x * z) * c⁻¹ := by rw [hz]
-      _ = _ := by group
-  · intro h
-    refine ⟨c⁻¹ * y * c, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      calc c⁻¹ * y * c * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * x * c⁻¹) * y) * c := by rw [h]
-        _ = _ := by group
-    · change c * (c⁻¹ * y * c) * c⁻¹ = y
-      group
 
 private theorem not_five_dvd_of_even_primePow {q : ℕ} (hq2 : Even q) (hqpow : IsPrimePow q) :
     ¬ 5 ∣ q := by
@@ -572,7 +511,7 @@ theorem exists_corootTorus_le_frame
   have hK0 : IsComponentOf (K'.map (MulAut.conj g⁻¹).toMonoidHom)
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}) := by
     have h := isComponentOf_map_conj' hK g⁻¹
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, map_conj_centralizer_singleton] at h
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, map_conj_cen] at h
     have e : g⁻¹ * (g * rootDiagUnit Tag.E6 a * g⁻¹) * g⁻¹⁻¹ = rootDiagUnit Tag.E6 a := by
       group
     rw [e, ← hΓ] at h

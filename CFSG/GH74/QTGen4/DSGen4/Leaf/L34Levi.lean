@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieV1
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieV2
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+public import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.GH74.QTGen4.DSGen4.L34
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
   CFSG.LocalAnalysis.ComponentInitial.LinearCover CFSG.QuasithinUnique.Setup.X7a
-
-theorem cube_eq_one_of_card_four {F : Type} [Field F] [Finite F] (hq : Nat.card F = 4) {x : F}
-    (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have := Fintype.ofFinite F
-  have hc : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card]; exact hq
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rw [hc] at h
-  simpa using h
 
 theorem mem_pCore_iff_mem_pCoreOf {G : Type*} [Group G] (N : Subgroup G) (x : ↥N) :
     x ∈ CFSG.pCore 2 N ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 N := by
@@ -469,7 +463,7 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
     CFSG.Quasithin.oTwoQuot ↥(Subgroup.normalizer
       ((CFSG.QuasithinUnique.Fin257.L3.V2 : Subgroup (projectiveSL 3 F)) :
         Set (projectiveSL 3 F))) ≃* Matrix.SpecialLinearGroup (Fin 2) F := by
-  have hq3 : ∀ x : F, x ≠ 0 → x ^ 3 = 1 := fun _ hx => cube_eq_one_of_card_four hq hx
+  have hq3 : ∀ x : F, x ≠ 0 → x ^ 3 = 1 := fun _ hx => StandardType.QTwoFrameTorus.frame_pow_three_eq_one hq hx
   set N := Subgroup.normalizer
     ((CFSG.QuasithinUnique.Fin257.L3.V2 : Subgroup (projectiveSL 3 F)) :
       Set (projectiveSL 3 F)) with hNdef
@@ -510,7 +504,7 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
     CFSG.Quasithin.oTwoQuot ↥(Subgroup.normalizer
       ((CFSG.QuasithinUnique.Fin257.L3.V1 : Subgroup (projectiveSL 3 F)) :
         Set (projectiveSL 3 F))) ≃* Matrix.SpecialLinearGroup (Fin 2) F := by
-  have hq3 : ∀ x : F, x ≠ 0 → x ^ 3 = 1 := fun _ hx => cube_eq_one_of_card_four hq hx
+  have hq3 : ∀ x : F, x ≠ 0 → x ^ 3 = 1 := fun _ hx => StandardType.QTwoFrameTorus.frame_pow_three_eq_one hq hx
   set N := Subgroup.normalizer
     ((CFSG.QuasithinUnique.Fin257.L3.V1 : Subgroup (projectiveSL 3 F)) :
       Set (projectiveSL 3 F)) with hNdef

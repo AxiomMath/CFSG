@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -113,7 +114,7 @@ theorem card_sylow_map_le_of_psl2 {hC : HypothesisC D} {T : Sylow 2 (Halpha D hC
     rw [← ha, ← hHcard]
     exact Subgroup.card_subgroup_dvd_card _
   rw [ha, ← pow_succ']
-  exact Nat.pow_le_pow_right (by norm_num) (CFSG.CGT.T75E.le_of_two_pow_dvd_mul_odd hodd hdvd)
+  exact Nat.pow_le_pow_right (by norm_num) (StandardType.ggAKFG_le_of_two_pow_dvd hodd hdvd)
 
 theorem false_of_commutator_mulEquiv_psu3 {hC : HypothesisC D}
     {T : Sylow 2 (Halpha D hC.alpha)} {S : Sylow 2 G} {U : Subgroup G} (h3 : Conclusion9_3 D hC)

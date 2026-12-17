@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -143,7 +146,7 @@ theorem innGroup_equiv (L₀ : Subgroup H) :
   have hker : (MulAut.conj : ↥L₀ →* MulAut ↥L₀).ker = Subgroup.center ↥L₀ := by
     ext x
     rw [MonoidHom.mem_ker]
-    exact conj_eq_one_iff x
+    exact HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center x
   exact ⟨(QuotientGroup.quotientKerEquivRange (MulAut.conj : ↥L₀ →* MulAut ↥L₀)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hker)⟩
 
@@ -187,7 +190,7 @@ theorem opCore_inn_trivial [Finite ↥L₀] {p : ℕ} (hp : p.Prime) (hqs : CFSG
       have h1 : (MulAut.conj x : MulAut ↥L₀) ∈ innGroup L₀ := mem_innGroup.2 ⟨x, rfl⟩
       rw [hDbot] at h1
       have h2 : MulAut.conj x = 1 := h1
-      have := (conj_eq_one_iff x).1 h2
+      have := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center x).1 h2
       exact (Subgroup.mem_center_iff.1 this y).symm
     have hbot : commutator ↥L₀ = ⊥ := by
       rw [_root_.commutator_def]
@@ -207,7 +210,7 @@ theorem opCore_inn_trivial [Finite ↥L₀] {p : ℕ} (hp : p.Prime) (hqs : CFSG
       obtain ⟨hy, hD'⟩ := ha
       obtain ⟨l, rfl⟩ := mem_innGroup.1 hD'
       have hlW : l ∈ W := ⟨hy, hD'⟩
-      have := (conj_eq_one_iff l).2 (hW hlW)
+      have := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center l).2 (hW hlW)
       rw [Subgroup.mem_bot]
       exact this
     rw [eq_bot_iff]
@@ -250,9 +253,9 @@ theorem CPSetting.exists_decomp (hS : CPSetting p T M L) (i₀ : ι) {n : H}
     exact hn
   have hTn : normT T (L i₀) ≤ Subgroup.normalizer ((⨆ i, L i : Subgroup H) : Set H) :=
     inf_le_left.trans hS.T_le_normalizer_K
-  obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_mem_sup hTn hNL
+  obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup hTn hNL
   have hk' : k ∈ L i₀ ⊔ centL (L i₀) := hS.K_le_sup i₀ hk
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup (Subgroup.centralizer_le_normalizer _) hk'
+  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_sup (Subgroup.centralizer_le_normalizer _) hk'
   exact ⟨l, hl, c, hc, t, ht, rfl⟩
 
 theorem CPSetting.actImg_normL (hS : CPSetting p T M L) (i₀ : ι) :

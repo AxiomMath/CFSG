@@ -5,6 +5,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteF
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneration
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -30,14 +32,14 @@ theorem le_of_forall_centralizer_le_gen (hK : AschbacherKnownGroup.AschbacherKno
     refine le_of_isKleinFour_inf_centralizer_le hV
       (fun x hx => mem_normalizer_oddCoreIn (hTN (hVT hx))) (odd_card_oddCoreIn M)
       fun w hw hw1 => (inf_le_inf_right _ (map_subtype_le _)).trans (hC w (hVT hw) ?_)
-    exact orderOf_eq_prime (sq_eq_one_of_isKleinFour hV hw) hw1
+    exact orderOf_eq_prime (kleinFour_sq hV hw) hw1
   by_cases hA : ∃ t ∈ T, orderOf t = 2 ∧ t ∈ coreActionKernel M
   ·
     obtain ⟨t, htT, ht, htC⟩ := hA
     have ht2 : IsPGroup 2 (zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
     have h1 := le_oddResidualIn_inf_centralizer_sup ht2 (zpowers_le.mpr htC) hMres
-    rw [FooteLit.centralizer_zpowers_eq] at h1
+    rw [centralizer_zpowers'] at h1
     exact h1.trans (sup_le ((oddResidualIn_le _).trans (hC t htT ht)) hO)
   push Not at hA
   have hTC : ∀ x ∈ T, x ∈ coreActionKernel M → x = 1 := by
@@ -101,7 +103,7 @@ theorem le_of_forall_centralizer_le_gen (hK : AschbacherKnownGroup.AschbacherKno
     · rintro _ ⟨x, hx, rfl⟩
       have hx2 : x ^ 2 = 1 := Subtype.ext (by
         rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-        exact sq_eq_one_of_isKleinFour hV hx)
+        exact kleinFour_sq hV hx)
       rw [← map_pow, hx2, map_one]
   have hgen := footeL2_fix_generation hK hcalc hSnc hD hnab hT'p hT'iso hV' hV'T'
   set K := ⨆ (t : G) (_ : t ∈ T) (_ : orderOf t = 2), M ⊓ centralizer ({t} : Set G) with hKdef
@@ -147,7 +149,7 @@ theorem le_of_forall_centralizer_le_gen (hK : AschbacherKnownGroup.AschbacherKno
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkm
     have h3 : m = k * (k⁻¹ * m) := by group
     rw [h3]
-    refine mul_mem (mem_sup_left hkK) (mem_sup_right ⟨_, hkm, ?_⟩)
+    refine mul_mem (Subgroup.mem_sup_left hkK) (Subgroup.mem_sup_right ⟨_, hkm, ?_⟩)
     simp
   exact hMK.trans (sup_le hKH hO)
 

@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.L32NSp4Over
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
 public section
 
@@ -44,7 +45,7 @@ theorem card_Vt_inf_QB_plus (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
   obtain ⟨u, -, hu0, -, hW, -, -⟩ := hc.omega_points_core h34 hRoot hs hnatSO hK
     (ElemMatrixIso.plus hm) hQ h3 hX φ hφ hker ψ hψ hsing
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B :=
-    le_inf (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
+    le_inf (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
   have hW0card : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
       Nat.card Z * Nat.card K ^ (Fintype.card (Fin m ⊕ Fin m) - 1) := by
     have h1 := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left
@@ -84,7 +85,7 @@ theorem card_Vt_inf_QB_minus (h34 : Stroth34Statement) (hRoot : Stroth310RootSta
   obtain ⟨u, -, hu0, -, hW, -, -⟩ := hc.omega_points_core h34 hRoot hs hnatSO hK
     (ElemMatrixIso.minus hm hirr) hQ h3 hX φ hφ hker ψ hψ hsing
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B :=
-    le_inf (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
+    le_inf (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
   have hW0card : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
       Nat.card Z * Nat.card K ^ (Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) - 1) := by
     have h1 := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left
@@ -104,7 +105,7 @@ theorem card_Vt_of_omegaPlus (hc : Ctx M Q Z B) {t : G} {m : ℕ} (_hm : 3 ≤ m
     Nat.card (Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
   obtain ⟨K, fK, finK, hK, hnat⟩ := hom
   have := card_V_of_naturalRep (Z := Z) (V := Vt M (LB M Q B) B Z t)
-    (R := Rt M (LB M Q B) t) (N := hc.CN t) sec39_Z_le_Vt hK hnat
+    (R := Rt M (LB M Q B) t) (N := hc.CN t) aux_Z_le_Vt hK hnat
   simpa [Fintype.card_sum, Fintype.card_fin, two_mul] using this
 
 omit [Finite G] in
@@ -113,7 +114,7 @@ theorem card_Vt_of_omegaMinus (hc : Ctx M Q Z B) {t : G} {m : ℕ} (hm : 2 ≤ m
     Nat.card (Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
   obtain ⟨K, fK, finK, hK, b, c, hirr, hnat⟩ := hom
   have := card_V_of_naturalRep (Z := Z) (V := Vt M (LB M Q B) B Z t)
-    (R := Rt M (LB M Q B) t) (N := hc.CN t) sec39_Z_le_Vt hK hnat
+    (R := Rt M (LB M Q B) t) (N := hc.CN t) aux_Z_le_Vt hK hnat
   rw [this]
   congr 1
   simp only [Fintype.card_sum, Fintype.card_fin]
@@ -131,17 +132,6 @@ theorem Ctx.card_Vt_inf_QB_of_omegaNat (h34 : Stroth34Statement)
   · obtain ⟨m, b, c, hm, hirr, hnat⟩ := hminus
     exact ⟨m, hm, card_Vt_of_omegaMinus hc hm ⟨K, fK, finK, hK, b, c, hirr, hnat⟩,
       card_Vt_inf_QB_minus h34 hRoot hc hs hm ⟨K, fK, finK, hK, b, c, hirr, hnat⟩⟩
-theorem bilin_orthogonal_sup_eq_inf {K E : Type} [Field K] [AddCommGroup E] [Module K E]
-    (B : LinearMap.BilinForm K E) (U W : Submodule K E) :
-    B.orthogonal (U ⊔ W) = B.orthogonal U ⊓ B.orthogonal W := by
-  ext e
-  constructor
-  · intro h
-    exact ⟨fun u hu => h u (Submodule.mem_sup_left hu),
-      fun w hw => h w (Submodule.mem_sup_right hw)⟩
-  · rintro ⟨h1, h2⟩ x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
-    rw [map_add, LinearMap.add_apply, h1 y hy, h2 z hz, add_zero]
 
 theorem card_QB_inf_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n t) (hom : OmegaNat hc t) :
@@ -214,7 +204,7 @@ theorem card_QB_inf_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
       Nat.card_congr (Equiv.subtypeEquivRight fun e => (hVsub_mem e).symm)
     have hQcard : Nat.card ↥(Vt M (LB M Q B) B Z t) =
         Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) :=
-      M₀.card_eq hVQ sec39_Z_le_Vt
+      M₀.card_eq hVQ aux_Z_le_Vt
     have hVcard : Nat.card ↥Vsub = Nat.card Z ^ (2 * m) := by
       rw [hVcardImg]
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
@@ -242,7 +232,7 @@ theorem card_QB_inf_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
         exact ⟨hx, hxB⟩
     have hinfimg : M₀.img ((Q ⊓ QB B) ⊓ Vt M (LB M Q B) B Z t) =
         M₀.img (Q ⊓ QB B) ⊓ M₀.img (Vt M (LB M Q B) B Z t) :=
-      quadModel_img_inf M₀ (le_inf hc.Z_le_Q hc.Z_le_QB.1) sec39_Z_le_Vt inf_le_left hVQ
+      quadModel_img_inf M₀ (le_inf hc.Z_le_Q hc.Z_le_QB.1) aux_Z_le_Vt inf_le_left hVQ
     have hset : ∀ e, e ∈ U ⊓ Vsub ↔ e ∈ M₀.img (Vt M (LB M Q B) B Z t ⊓ QB B) := by
       intro e
       rw [Submodule.mem_inf, hUmem, hVsub_mem, hsetV]
@@ -258,7 +248,7 @@ theorem card_QB_inf_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
       have h1 : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) =
           Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t ⊓ QB B)) :=
         M₀.card_eq ((inf_le_left : Vt M (LB M Q B) B Z t ⊓ QB B ≤ _).trans hVQ)
-          (le_inf sec39_Z_le_Vt hc.Z_le_QB.1)
+          (le_inf aux_Z_le_Vt hc.Z_le_QB.1)
       rw [hVQB] at h1
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
       rw [← h1, ← pow_succ', show 2 * m - 1 + 1 = 2 * m by omega]

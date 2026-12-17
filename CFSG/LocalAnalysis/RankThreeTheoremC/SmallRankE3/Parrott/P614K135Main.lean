@@ -29,7 +29,7 @@ theorem eq_pCoreOf_of_radical {X : Type} [Group X] [Finite X] {R P : Subgroup X}
     have hy' : (⟨y, hy⟩ : ↥(pCoreOf 2 P)) ∈ R.subgroupOf (pCoreOf 2 P) := htop ▸ mem_top _
     exact mem_subgroupOf.mp hy'
   have : Group.IsNilpotent ↥(pCoreOf 2 P) := hQp.isNilpotent
-  obtain ⟨n, hnN, hnR⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨n, hnN, hnR⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := ↥(pCoreOf 2 P)) _ hlt)
   rw [← subgroupOf_normalizer_eq hRP, mem_subgroupOf] at hnN
   exact hnR (mem_subgroupOf.mpr (hQN ⟨n.2, hnN⟩))

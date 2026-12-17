@@ -27,7 +27,6 @@ public import Certificates.Certificate113
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import Certificates.Kernel.J4Count.KFacts
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.L5U5.ModelsBridge
 public import CFSG.GH74.Statements
@@ -36,7 +35,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -61,15 +59,11 @@ theorem equiv_P_of_szModel
   exact ⟨e.trans ((CFSG.ShultStronglyClosedTI.suzukiCoverNativeEquiv 1).trans
     (e2.symm.trans e3))⟩
 
-theorem cent_QS_check :
-    NativeChecks.centInCheck (elemsT QA) (elemsT QS) = true :=
-  Certificates.certificate5115
-
 theorem cent_QS :
     ∀ σ ∈ QA.originalSubgroup, (∀ q ∈ QS.originalSubgroup, σ * q = q * σ) →
     σ ∈ QS.originalSubgroup := by
   intro σ hσ hc
-  have h1 := List.all_eq_true.1 cent_QS_check σ ((mem_elemsT QA QA_ok σ).2 hσ)
+  have h1 := List.all_eq_true.1 Certificates.certificate5115 σ ((mem_elemsT QA QA_ok σ).2 hσ)
   have hCS : (elemsT QS).all (fun q => decide (σ * q = q * σ)) = true := by
     rw [List.all_eq_true]
     intro q hq

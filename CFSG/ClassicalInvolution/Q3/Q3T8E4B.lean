@@ -31,6 +31,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7E9Comp
 public import CFSG.ClassicalInvolution.Q3.Q3T7E9Main
 public import CFSG.ClassicalInvolution.SmallCases.NDBH5
 public import CFSG.ClassicalInvolution.Uniform.U4Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -50,11 +52,6 @@ namespace T8V
 open CFSG.ClassicalInvolution.Asc77.T8V
 section Img
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem le_oddCoreOf_of_normal_odd' {M N : Subgroup G} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M :=
-  CFSG.ClassicalInvolution.Asc77.T8V.le_oddCoreOf_of_normal_odd' hNM hn hodd
 
 theorem comm_mem_oddCoreOf_layerRes {a y : G} {M : Subgroup G} (hy : y ∈ T8.cenZ a)
     (hyN : y ∈ Subgroup.normalizer (M : Set G))
@@ -89,7 +86,7 @@ theorem comm_mem_oddCoreOf_layerRes {a y : G} {M : Subgroup G} (hy : y ∈ T8.ce
       (Subgroup.mem_normalizer_iff.mp hyL k).mp hk
     rw [commutatorElement_def]
     exact (Q3NL.exactCore3 a M).mul_mem h1 ((Q3NL.exactCore3 a M).inv_mem hk)
-  exact le_oddCoreOf_of_normal_odd' hNL hnorm hodd hmem
+  exact AschTight.S1911.le_oddCoreOf_of_le_of_odd hNL hnorm hodd hmem
 
 theorem mk_mem_oddCoreOf_layerImg {a : G} {M : Subgroup G} (hM : M ∈ Q3NL.tqMembers3 Ω a)
     (c : ↥(Q3NL.exactLayer3 Ω a)) (hc : (c : G) ∈ oddCoreOf (Q3NL.exactCore3 a M)) :
@@ -160,7 +157,7 @@ theorem oddCoreOf_layerJoin_le_E4 [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z 
   have hK : K ∈ Ω := hs.stand.mem
   obtain ⟨t₁, ht1sq, ht1ne, hne, htt1, hzt1, -, -, -, hC1, hC2, -⟩ :=
     exists_good_involution_E4 hs hdisc hE
-  have hJmem : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hs.hJ
+  have hJmem : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hs.hJ
   have hCt : Subgroup.centralizer ({t} : Set G) ≤ sigmaNorm Ω K :=
     (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hJΩ (hnt _ hJΩ) hs.ht).trans
       (T8.normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK hJmem)
@@ -326,7 +323,7 @@ theorem exists_fixed_lift (hΩ : HypOmegaMod Ω) {a y : G} (hy : y ∈ T8.cenZ a
   set N : Subgroup G := oddCoreOf (Q3NL.exactLayer3 Ω a) with hN
   have hx : ∀ b ∈ Subgroup.zpowers y, (w₀ : G)⁻¹ * (b * (w₀ : G) * b⁻¹) ∈ N := by
     intro b hb
-    rcases mem_zpowers_involution hy2 hb with hb1 | hb1
+    rcases mem_zpowers_of_mul_self hy2 hb with hb1 | hb1
     · rw [hb1]
       simp
     · rw [hb1]
@@ -345,7 +342,7 @@ theorem exists_fixed_lift (hΩ : HypOmegaMod Ω) {a y : G} (hy : y ∈ T8.cenZ a
     obtain ⟨m, hm⟩ := T8.exists_orderOf_eq_two_pow hy2
     exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
   obtain ⟨n, hnN, hfix⟩ := Balance.Bootstrap.exists_fixed_mem_coset_of_isPGroup hA2
-    (odd_natCard_oddCoreOf _) hAN hx
+    (Asc77.oddCoreOf_odd_natCard _) hAN hx
   have hnY : n ∈ Q3NL.exactLayer3 Ω a := (mem_oddCoreOf_iff.mp hnN).1
   refine ⟨⟨(w₀ : G) * n, (Q3NL.exactLayer3 Ω a).mul_mem w₀.2 hnY⟩, ?_, ?_⟩
   · exact hfix y (Subgroup.mem_zpowers y)
@@ -395,10 +392,6 @@ section Triv
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-theorem oddCoreOf_inf_le_oddCoreOf {L Y : Subgroup G} (hLY : L ≤ Y) :
-    oddCoreOf Y ⊓ L ≤ oddCoreOf L :=
-  CFSG.ClassicalInvolution.Asc77.T8W.oddCoreOf_inf_le_oddCoreOf hLY
-
 theorem mem_oddCoreOf_layerRes_of_mk_mem {a : G} {M : Subgroup G}
     (hM : M ∈ Q3NL.tqMembers3 Ω a)
     (c : ↥(Q3NL.exactLayer3 Ω a)) (hcM : (c : G) ∈ Q3NL.exactCore3 a M)
@@ -425,7 +418,7 @@ theorem mem_oddCoreOf_layerRes_of_mk_mem {a : G} {M : Subgroup G}
     · exact (Q3NL.exactCore3 a M).mul_mem ((Q3NL.exactCore3 a M).inv_mem (mem_oddCoreOf_iff.mp
         hc'L).1)
         hcM
-  have h3 := oddCoreOf_inf_le_oddCoreOf hLY hmem
+  have h3 := T8W.oddCoreOf_inf_le_oddCoreOf hLY hmem
   have : (c : G) = (c' : G) * ((c' : G)⁻¹ * c) := by group
   rw [this]
   exact (oddCoreOf (Q3NL.exactCore3 a M)).mul_mem hc'L h3
@@ -599,7 +592,7 @@ theorem layerJoin_le_sigmaNorm_E4 [IsSimpleGroup G] (hgen : E4SecGen3)
       _ = z * (t₁ * t) := by rw [mul_assoc]
       _ = z * (t * t₁) := by rw [htt1]
       _ = z * t * t₁ := by rw [mul_assoc])
-  have hJmem : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hs.hJ
+  have hJmem : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hs.hJ
   have hCt : Subgroup.centralizer ({t} : Set G) ≤ sigmaNorm Ω K :=
     (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hJΩ (hnt _ hJΩ) hs.ht).trans
       (T8.normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK hJmem)

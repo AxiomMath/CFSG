@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5f
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -11,17 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 variable {G : Type} [Group G]
 
 section Center
-
-theorem map_center_eq_centerOf (K : Subgroup G) :
-    (Subgroup.center ↥K).map K.subtype = centerOf K := by
-  ext x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hk ⟨g, hg⟩)
-  · rintro ⟨hxK, hxc⟩
-    refine ⟨⟨x, hxK⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hxc g g.2
 
 theorem card_center_eq (K : Subgroup G) :
     Nat.card ↥(Subgroup.center ↥K) = Nat.card ↥(centerOf K) := by
@@ -88,7 +78,7 @@ theorem seven_dvd_of_isAlt_seven (Y : Type) [Group Y] (h : IsAlt 7 Y) : 7 ∣ Na
   decide
 
 theorem seven_dvd_of_isPSU (Y : Type) [Group Y] (h : IsPSU 3 3 1 Y) : 7 ∣ Nat.card Y := by
-  rw [SBc11.card_of_isPSU_three_three h]
+  rw [Vol2.Ch11.SecA.card_of_isPSU_three h]
   norm_num
 
 theorem nine_dvd_of_isAlt_six (Y : Type) [Group Y] (h : IsAlt 6 Y) : 9 ∣ Nat.card Y := by

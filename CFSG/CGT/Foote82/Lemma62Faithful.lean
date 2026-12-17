@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.Lemma62Min
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -34,17 +36,10 @@ private theorem rimg_le_range {X : Subgroup P} (r : ↥X →* Q) (A : Subgroup P
     rimg X r A ≤ r.range :=
   Subgroup.map_le_range _ _
 
-private theorem subgroupOf_commutator {X A B : Subgroup P} (hA : A ≤ X) (hB : B ≤ X) :
-    ⁅A.subgroupOf X, B.subgroupOf X⁆ = ⁅A, B⁆.subgroupOf X := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hA hB)]
-
 private theorem rimg_commutator {X : Subgroup P} (r : ↥X →* Q) {A B : Subgroup P} (hA : A ≤ X)
     (hB : B ≤ X) : ⁅rimg X r A, rimg X r B⁆ = rimg X r ⁅A, B⁆ := by
   unfold rimg
-  rw [← Subgroup.map_commutator, subgroupOf_commutator hA hB]
+  rw [← Subgroup.map_commutator, rcs_commutator_subgroupOf hA hB]
 
 private theorem rimg_le_normalizer {X : Subgroup P} (r : ↥X →* Q) {A B : Subgroup P} (hA : A ≤ X)
     (hB : B ≤ X) (h : B ≤ Subgroup.normalizer (A : Set P)) :
@@ -73,39 +68,15 @@ private theorem isPGroup_rimg {X : Subgroup P} (r : ↥X →* Q) {A : Subgroup P
     (h : IsPGroup p A) : IsPGroup p (rimg X r A) :=
   (h.comap_of_injective X.subtype X.subtype_injective).map r
 
-private theorem isQuasisimple_native {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-
-private theorem isQuasisimple_open {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 private theorem isQuasisimple_rimg {X : Subgroup P} (r : ↥X →* Q) {A : Subgroup P} (hA : A ≤ X)
     (hq : CFSG.Open.IsQuasisimple ↥A) (hnt : ∃ a : ↥X, (a : P) ∈ A ∧ r a ≠ 1) :
     CFSG.Open.IsQuasisimple ↥(rimg X r A) := by
   have hq' : CFSG.Open.IsQuasisimple ↥(A.subgroupOf X) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hA) hq
-  refine isQuasisimple_open (CFSG.LocalCores.isQuasisimple_map (isQuasisimple_native hq') r ?_)
+  refine LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_map (Quasithin.C126.c126_isQuasisimple_of_open hq') r ?_)
   intro hle
   obtain ⟨a, haA, har⟩ := hnt
   exact har (MonoidHom.mem_ker.1 (hle (Subgroup.mem_subgroupOf.2 haA)))
-
-private theorem commute_or_eq_of_normalized {A N : Subgroup P} (hA : CFSG.Open.IsQuasisimple ↥A)
-    (hNA : N ≤ A) (hnorm : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) :
-    (∀ n ∈ N, ∀ a ∈ A, n * a = a * n) ∨ N = A := by
-  have hN : (N.subgroupOf A).Normal := ⟨fun n hn a => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact hnorm a a.2 n hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hA
-    (N.subgroupOf A) with h | h
-  · left
-    intro n hn a ha
-    have hc := h (show (⟨n, hNA hn⟩ : A) ∈ N.subgroupOf A from hn)
-    have := (Subgroup.mem_center_iff.mp hc) ⟨a, ha⟩
-    exact (congrArg Subtype.val this).symm
-  · right
-    exact le_antisymm hNA (Subgroup.subgroupOf_eq_top.mp h)
 
 private theorem commutator_kernel_eq_bot {S L K C : Subgroup P}
     (hLq : CFSG.Open.IsQuasisimple ↥L)
@@ -148,7 +119,7 @@ private theorem commutator_kernel_eq_bot {S L K C : Subgroup P}
     have hnorm : ∀ a ∈ L, ∀ n ∈ L ⊓ (N ⊔ K), a * n * a⁻¹ ∈ L ⊓ (N ⊔ K) := fun a ha n hn =>
       ⟨L.mul_mem (L.mul_mem ha hn.1) (L.inv_mem ha),
         (Subgroup.le_normalizer_iff.1 hLM) a ha n hn.2⟩
-    rcases commute_or_eq_of_normalized hLq inf_le_left hnorm with hcomm | heq
+    rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hLq inf_le_left hnorm with hcomm | heq
     · refine le_bot_iff.1 (Subgroup.commutator_le.2 fun n hn l hl => ?_)
       have hnY : n ∈ ((L ⊔ K : Subgroup P) : Set P) := hn.2
       rw [Subgroup.coe_mul_of_left_le_normalizer_right L K hLK] at hnY
@@ -299,7 +270,7 @@ private theorem rimg_isSubnormal_centralizer {S L : Subgroup P}
     (hsub : IsSubnormal L (Subgroup.centralizer (S : Set P) ⊓ X)) :
     IsSubnormal (rimg X r L) (r.range ⊓ Subgroup.centralizer (rimg X r S : Set Q)) := by
   have hLS' : ⁅L.subgroupOf X, S.subgroupOf X⁆ = ⊥ := by
-    rw [subgroupOf_commutator hLX hSX, hLS, Subgroup.bot_subgroupOf]
+    rw [rcs_commutator_subgroupOf hLX hSX, hLS, Subgroup.bot_subgroupOf]
   have hLC' : ⁅L.subgroupOf X, r.ker⁆ = ⊥ := by
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLX, hLC, Subgroup.map_bot]
@@ -504,7 +475,7 @@ private theorem irrSec_comap_subtype {W : Submodule (ZMod 2) V} {L : Subgroup (G
   obtain ⟨hCU, hmin⟩ := h
   refine ⟨?_, fun J₀ hJ₀ hCJ hJU => ?_⟩
   · refine lt_of_le_of_ne (Submodule.comap_mono hCU.le) fun heq => ?_
-    obtain ⟨x, hxU, hxC⟩ := _root_.IsConcreteLE.exists_of_lt hCU
+    obtain ⟨x, hxU, hxC⟩ := _root_.exists_mem_notMem_of_lt hCU
     have hx : (⟨x, hUW hxU⟩ : ↥W) ∈ U.comap W.subtype := hxU
     rw [← heq] at hx
     exact hxC hx
@@ -598,7 +569,7 @@ theorem Conf62.reduce {G S L K : Subgroup (GLV V)} (hc : Conf62 G S L K) (hmin :
       exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨hHG h.2, h.1⟩, h.2⟩⟩
     rwa [inf_eq_left.2 hLH, e] at h
   have hnt : ∃ a : ↥(S ⊔ L ⊔ K), (a : GLV V) ∈ L ∧ resK hSK hLK a ≠ 1 := by
-    obtain ⟨x, hxU, hxC⟩ := _root_.IsConcreteLE.exists_of_lt hc.setup.irrTilde.1
+    obtain ⟨x, hxU, hxC⟩ := _root_.exists_mem_notMem_of_lt hc.setup.irrTilde.1
     have hxfix : x ∉ fixedSpace L := fun hf => hxC ⟨hf, hxU⟩
     simp only [mem_fixedSpace_iff, not_forall] at hxfix
     obtain ⟨l, hl, hlx⟩ := hxfix
@@ -638,3 +609,34 @@ theorem Conf62.reduce {G S L K : Subgroup (GLV V)} (hc : Conf62 G S L K) (hmin :
     rimg_min _ hSH hLH hSK hLK hmin, hne', hcard, hfix₀⟩
 
 end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82.CaseII
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem conj_mem_layerIn' {G : Subgroup (GLV V)} {g e : GLV V} (hg : g ∈ G)
+    (he : e ∈ layerIn G) : g * e * g⁻¹ ∈ layerIn G := by
+  have : (CFSG.layer ↥G).Characteristic := CFSG.LocalCores.layer_characteristic
+  obtain ⟨e₀, he₀, rfl⟩ := he
+  have hn : (CFSG.layer ↥G).Normal := inferInstance
+  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, hn.conj_mem e₀ he₀ ⟨g, hg⟩, rfl⟩
+
+end CFSG.CGT.Foote82.CaseII
+
+namespace CFSG.CGT.Foote82.Lemma63
+open CFSG.Open
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem perfect_ne_bot_of_isQuasisimple {L : Subgroup (GLV V)}
+    (hq : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L ∧ L ≠ ⊥ := by
+  have : Nontrivial ↥L := ComponentClassification.Quasisimple.nontrivial hq
+  have : Group.IsPerfect ↥L := Group.isPerfect_def.2 hq.1
+  exact ⟨Subgroup.isPerfect_iff.1 inferInstance, (Subgroup.nontrivial_iff_ne_bot L).1 inferInstance⟩
+
+end CFSG.CGT.Foote82.Lemma63

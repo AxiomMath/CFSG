@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg
 
 variable {Y : Type*} [Group Y]
-
-theorem mem_normalizer_of_forall {H : Subgroup Y} {c : Y} (h1 : ∀ x ∈ H, c * x * c⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, c⁻¹ * x * c ∈ H) : c ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
 
 theorem exists_abelian_normalized_subgroup [Finite Y] {C N : Subgroup Y} (hN : N ≠ ⊥)
     (hCN : C ≤ Subgroup.normalizer (N : Set Y)) (hCsolv : Group.IsSolvable C)
@@ -81,7 +74,7 @@ theorem exists_commuting_pair [Finite Y] {P C N : Subgroup Y}
     ∃ x y : Y, x ∈ N ∧ y ∈ N ∧ x ≠ 1 ∧ y ≠ 1 ∧ Commute x u₁ ∧ Commute y u₂ ∧ Commute x y := by
   obtain ⟨V, hVN, hV1, hVcomm, hCV⟩ := exists_abelian_normalized_subgroup hN hCN hCsolv hCcop
   have hPV : P ≤ Subgroup.normalizer (V : Set Y) := fun c hc =>
-    mem_normalizer_of_forall (fun x hx => hCV c (hPC hc) x hx) (fun x hx => by
+    mem_normalizer_of_both (fun x hx => hCV c (hPC hc) x hx) (fun x hx => by
       simpa using hCV c⁻¹ (inv_mem (hPC hc)) x hx)
   have hVcop : Nat.Coprime 3 (Nat.card V) :=
     hN3.coprime_dvd_right (Subgroup.card_dvd_of_le hVN)

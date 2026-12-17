@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ConjNormalFaithful
 public import CFSG.LieType.SeitzGeneration.QuasiHigh2Linear
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddLinear
 import CFSG.Models.Blueprint
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -53,12 +54,12 @@ theorem exists_liftStable_of_four (hF : ringChar F ≠ 2) (hn : 3 ≤ n)
   set X : Matrix (Fin n) (Fin n) F := (A : Matrix (Fin n) (Fin n) F) with hXdef
   set Y : Matrix (Fin n) (Fin n) F := (B : Matrix (Fin n) (Fin n) F) with hYdef
   have hXX : X * X = (a : F) • 1 := by
-    rw [← scalarGL_coe_eq_smul, ← ha, pow_two, Units.val_mul]
+    rw [← GLTheoremA.T173A.coe_scalar_eq_smul_one, ← ha, pow_two, Units.val_mul]
   have hYY : Y * Y = (b : F) • 1 := by
-    rw [← scalarGL_coe_eq_smul, ← hb, pow_two, Units.val_mul]
+    rw [← GLTheoremA.T173A.coe_scalar_eq_smul_one, ← hb, pow_two, Units.val_mul]
   have hYX : Y * X = (u : F) • (X * Y) := by
     have := congrArg Units.val hu
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, scalarGL_coe_eq_smul, smul_mul_assoc,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, GLTheoremA.T173A.coe_scalar_eq_smul_one, smul_mul_assoc,
       one_mul] at this
     exact this
   have hY0 : Y ≠ 0 := by
@@ -110,9 +111,9 @@ theorem exists_liftStable_of_four (hF : ringChar F ≠ 2) (hn : 3 ≤ n)
     refine mem_of_conjAut_mem_of_sup_eq hn hgen (fun c => hmemS _ (fun w hw => ?_) fun w hw => ?_)
       (hmemS _ hWX (inv_mulVec_mem_of_pow_scalar two_pos ha hWX))
       (hmemS _ hWY (inv_mulVec_mem_of_pow_scalar two_pos hb hWY)) rfl rfl hC
-    · rw [scalarGL_coe_eq_smul, smul_mulVec, one_mulVec]
+    · rw [GLTheoremA.T173A.coe_scalar_eq_smul_one, smul_mulVec, one_mulVec]
       exact W.smul_mem _ hw
-    · rw [← map_inv, scalarGL_coe_eq_smul, smul_mulVec, one_mulVec]
+    · rw [← map_inv, GLTheoremA.T173A.coe_scalar_eq_smul_one, smul_mulVec, one_mulVec]
       exact W.smul_mem _ hw
   exact hCK.1 w hw
 
@@ -140,7 +141,7 @@ theorem iSup_centralizer_eq_of_seitzHyperGamma {G : Type*} [Group G] {L E : Subg
     (⨆ e ∈ E, ⨆ (_ : e ≠ 1), L ⊓ centralizer ({e} : Set G)) = L := by
   set c : G →* MulAut ↥L := MulAut.conjNormal with hc
   have h4' : Nat.card (E.map c) = 4 := by
-    rw [Subgroup.card_map_of_injective (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+    rw [Subgroup.card_map_of_injective (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   refine le_antisymm (iSup₂_le fun x _ => iSup_le fun _ => inf_le_left) ?_
   intro y hy
   have hy' : (⟨y, hy⟩ : ↥L) ∈ seitzHyperGamma 2 (E.map c) := h ▸ mem_top _
@@ -210,7 +211,7 @@ theorem seitzFour_psl_of_nonlinear (hNL : SeitzFourPSLNonlinear) :
   have hE' : IsElemAbelian 2 (E.map (MulAut.conjNormal : G →* MulAut ↥L)) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 2 hE _
   have h4' : Nat.card (E.map (MulAut.conjNormal : G →* MulAut ↥L)) = 4 := by
-    rw [Subgroup.card_map_of_injective (Subgroup.conjNormal_injective_of_centralizer_eq_bot hC), h4]
+    rw [Subgroup.card_map_of_injective (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   by_cases hlin : (E.map (MulAut.conjNormal : G →* MulAut ↥L)).map (QuasiHigh2.modelAut θ) ≤
       linearAutGroup n K
   · exact LinSeitz.seitzHyperGamma_two_of_linear hperf hKchar hn θ hE' h4' hlin

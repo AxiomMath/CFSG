@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2A5
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 
 public section
 
@@ -43,9 +44,9 @@ theorem Ux_inf {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd) (hI : P₂.
   have h := c.data
   set Gi : Subgroup G := Subgroup.normalizer (s2Phi S L : Set G) with hGi
   have hLx : IsShort2 (conjR L x) := Lin2.IsShort2.map_equiv h.isShort (MulAut.conj x⁻¹)
-  have h5x : IsAltType (conjR L x) 5 := L238.IsAltType.map_equiv h.alt5 (MulAut.conj x⁻¹)
+  have h5x : IsAltType (conjR L x) 5 := AppCS2.isAltType_map_equiv h.alt5 (MulAut.conj x⁻¹)
   have hUx : blockU (conjR L x) = conjR (blockU L) x :=
-    Lin2.blockU_map_equiv (MulAut.conj x⁻¹) L
+    blockU_map_equiv (MulAut.conj x⁻¹) L
   have hZx : blockZ (conjR L x) = ⊥ := AppC.blockZ_eq_bot_of_alt5 hLx h5x
   have hLxG : conjR L x ≤ Gi := conjR_L_le_phi hxφ
   have hLn : conjR L x ≤ Subgroup.normalizer
@@ -75,13 +76,13 @@ theorem Ux_inf {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd) (hI : P₂.
     have hXn : X ≤ Subgroup.normalizer (pCoreOf 2 Gi : Set G) :=
       hXG.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 Gi)
     have hN : pCoreOf 2 Gi ⊓ X ≤ pCoreOf 2 X := by
-      refine le_pCoreOf_of_normalizes inf_le_right ?_
+      refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_right ?_
         ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 Gi).to_inf_left)
       intro y hy
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hXn hy, Subgroup.le_normalizer hy⟩
     have hLR : L ⊔ baum S ≤ X := sup_le le_sup_left (c.R_le_SI.trans le_sup_right)
     have hN' : pCoreOf 2 X ⊓ (L ⊔ baum S) ≤ pCoreOf 2 (L ⊔ baum S) := by
-      refine le_pCoreOf_of_normalizes inf_le_right ?_
+      refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_right ?_
         ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 X).to_inf_left)
       intro y hy
       exact Subgroup.inf_normalizer_le_normalizer_inf

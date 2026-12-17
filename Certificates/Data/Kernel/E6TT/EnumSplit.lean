@@ -9,16 +9,13 @@ namespace CFSG.KC.E6TT
 
 open CFSG.KC.Enum (strictN strictB)
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem sumP_succS (n : Nat) (f : Nat → Nat) (p : Nat) :
     sumP (n + 1) f p = nIf(Nat.beq (Nat.land p 127) 0, 0,
       Nat.add (f (Nat.sub (Nat.land p 127) 1)) (sumP n f (Nat.shiftRight p 7))) := by
   show strictN p (fun p => strictN (Nat.land p 127) fun e =>
       nIf(Nat.beq e 0, 0, strictN (Nat.sub e 1) fun a =>
         Nat.add (f a) (sumP n f (Nat.shiftRight p 7)))) = _
-  rw [strictN_eq', strictN_eq', strictN_eq']
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
 
 theorem sumP_add_le (f : Nat → Nat) : ∀ (a b p : Nat),
     sumP (a + b) f p ≤ sumP a f p + sumP b f (Nat.shiftRight p (7 * a))

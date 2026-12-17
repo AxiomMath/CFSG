@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.Co3SecondCheck
 public import CFSG.Sporadic.Schreier.M12
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingOuterBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierCyclicCentralFactor
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Init.Data.Array.Basic
 
 public noncomputable section
 
@@ -67,16 +70,13 @@ theorem co3M1_preserves :
 @[expose] def co3ItLab (k : Fin 12) : Fin 276 :=
   co3It.get ((finCongr co3It_length).symm (co3C12⁻¹ k))
 
-theorem co3_permCongrHom_apply {α β : Type*} (e : α ≃ β) (σ : Equiv.Perm α) (y : β) :
-    e.permCongrHom σ y = e (σ (e.symm y)) := rfl
-
 theorem co3ItLab_kappa1
     (m : co3M1) (k : Fin 12) :
     co3ItLab (co3Kappa1 m k) = (m : Equiv.Perm (Fin 276)) (co3ItLab k) := by
   unfold co3ItLab co3Kappa1
   simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
     Equiv.Perm.mul_apply]
-  rw [Equiv.Perm.coe_inv, Equiv.symm_apply_apply, co3_permCongrHom_apply, Equiv.symm_apply_apply,
+  rw [Equiv.Perm.coe_inv, Equiv.symm_apply_apply, permCongrHom_apply_apply, Equiv.symm_apply_apply,
     get_restrictHom]
 
 theorem co3C12_inv :
@@ -133,7 +133,7 @@ theorem co3M112Arrs_size : co3M112Arrs.size = 13 := co3Field12_size' 0 rfl
 theorem co3M112Arrs_inv : ∀ j < co3M112Arrs.size,
     isInvA 12 co3M112Arrs[j]! (rawInvs 12 co3M112Arrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field12 (f := 0) (by norm_num) hj
 
 theorem co3M112Arrays :
@@ -170,16 +170,12 @@ theorem card_co3X12 :
 
 theorem co3Kappa1Gens_size : co3Kappa1Gens.size = 6 := by simp [co3Kappa1Gens]
 
-theorem co3_getElem!_ofFn {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem rep_co3Kappa1Gens :
     ∀ k < co3Kappa1Gens.size,
     Rep 12 co3Kappa1Gens[k]! (if h : k < 6 then co3Kappa1 (co3M1GenElt ⟨k, h⟩) else 1) := by
   intro k hk
   rw [co3Kappa1Gens_size] at hk
-  rw [dite_eq_left hk, co3Kappa1Gens, co3_getElem!_ofFn _ hk]
+  rw [dite_eq_left hk, co3Kappa1Gens, getElem!_ofFn_lt _ hk]
   exact rep_kappa1 (rep_co3M1Arr (by show k < 11; omega))
 
 theorem rep_co3M112Gens : ∀ j < (co3M112Arrs.extract 0 5).size,
@@ -214,7 +210,7 @@ theorem co3X12_eq_M12 :
     rintro _ (rfl | rfl)
     · exact mem_co3X12_of_sift (rep_imageList m12gA) co3Second_check.2.2.2.1
     · exact mem_co3X12_of_sift (rep_imageList m12gB) co3Second_check.2.2.2.2
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_co3X12, m12_card])).symm
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_co3X12, CFSG.Sporadic.Mathieu.card_M12])).symm
 
 theorem co3Kappa1_range :
     co3Kappa1.range = NativeSporadic.M12 := by
@@ -244,7 +240,7 @@ theorem card_ker_co3Kappa1 :
     Nat.card co3Kappa1.ker = 2 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup co3Kappa1.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange co3Kappa1).toEquiv, co3Kappa1_range,
-    m12_card, card_co3M1] at h1
+    CFSG.Sporadic.Mathieu.card_M12, card_co3M1] at h1
   omega
 
 theorem co3Kappa1_ker :
@@ -257,7 +253,7 @@ theorem co3M1CommArrs_size : co3M1CommArrs.size = 8 := co3Field276_size' 9 rfl
 theorem co3M1CommArrs_inv : ∀ j < co3M1CommArrs.size,
     isInvA 276 co3M1CommArrs[j]! (rawInvs 276 co3M1CommArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field276 (f := 9) (by norm_num) hj
 
 theorem co3M1CommArrays : ChainArrays co3M1CommChain
@@ -355,7 +351,7 @@ theorem co3Kappa1L_range :
     rw [← co3Kappa1_range]
     exact ⟨Subgroup.inclusion co3L_le_M1 l, (MonoidHom.comp_apply _ _ _).symm⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [m12_card, ← card_co3L]
+  rw [CFSG.Sporadic.Mathieu.card_M12, ← card_co3L]
   exact (Nat.card_congr (MonoidHom.ofInjective co3Kappa1L_injective).toEquiv).le
 
 @[expose] def co3LEquivM12 :
@@ -516,3 +512,13 @@ theorem AT_Co3_second_centralizer_Schreier :
     co3L1_sup_Z1, co3L_isPerfect, co3L_center, co3M1_outer_solvable⟩
 
 end CFSG.Sporadic.Schreier.Co3
+
+end
+
+namespace CFSG.RankThree.PartOne
+open CFSG.Sporadic.Schreier.Co3
+
+public theorem co3TtM1_val :
+    ((co3TtM1 : co3M1) : Equiv.Perm (Fin 276)) = co3Tt := rfl
+
+end CFSG.RankThree.PartOne

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitCompBasic
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlane
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -135,16 +136,6 @@ theorem isComponentOf_of_normalizes {G : Type*} [Group G] {L K : Subgroup G} (hL
   intro g m hg hm
   exact hn m hm g hg
 
-theorem normalized_commutator {G : Type*} [Group G] {M P : Subgroup G}
-    (h : ∀ m ∈ M, ∀ g ∈ P, m * g * m⁻¹ ∈ P) : ∀ m ∈ M, ∀ g ∈ ⁅P, P⁆, m * g * m⁻¹ ∈ ⁅P, P⁆ := by
-  intro m hm g hg
-  have hle : P.map (MulAut.conj m).toMonoidHom ≤ P := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h m hm y hy
-  have h1 : (MulAut.conj m) g ∈ (⁅P, P⁆).map (MulAut.conj m).toMonoidHom := ⟨g, hg, rfl⟩
-  rw [Subgroup.map_commutator] at h1
-  exact Subgroup.commutator_mono hle hle h1
-
 end SpNonsplitComp
 
 
@@ -186,10 +177,10 @@ theorem ggSpNonsplitCompInput_holds : GGSpNonsplitCompInput := by
     obtain ⟨hq, hodd⟩ := spFixed_four_two h42.2 blocks h42.1
     obtain ⟨⟨eA⟩, -⟩ := spFixed_four_two_alt h42.2 blocks h42.1
     refine ⟨⁅spFixedFactor x, spFixedFactor x⁆,
-      isComponentOf_of_normalizes ((commutator_le_self _).trans (spFixedFactor_le_centralizer x))
+      isComponentOf_of_normalizes ((Subgroup.commutator_le_self _).trans (spFixedFactor_le_centralizer x))
         (normalized_commutator (spFixedFactor_normalized x)) hq, ?_⟩
     intro y k' hy hyL i hi
-    refine dvd_of_mem_centralizer hp hp2 he1 hCp hcunit hreal hx hk hmem1 (commutator_le_self _)
+    refine dvd_of_mem_centralizer hp hp2 he1 hCp hcunit hreal hx hk hmem1 (Subgroup.commutator_le_self _)
       (fun z hz hzp => hodd hp hp2 z hz hzp)
       (fun z hz hc => eq_one_of_mem_of_mulEquiv eA ?_ hz hc) hy hyL i hi
     exact alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)

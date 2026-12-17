@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.LeechForm
 public import CFSG.Monster.B.Short.ParityCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -41,9 +42,6 @@ theorem leech_inv_mul_mul_eq_zpow_of {z r q : G} {b : ZMod 2} (hz : z ∈ center
 theorem leech_zpow_mul_zpow_mul_cancel {z : G} (hzz : z * z = 1) (n : ℕ) (r : G) :
     z ^ n * (z ^ n * r) = r := by
   rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul, pow_two, hzz, one_pow, one_mul]
-
-theorem leech_inv_mul_comm_of_comm {q r : G} (h : q * r = r * q) : q⁻¹ * r = r * q⁻¹ :=
-  (Commute.inv_left (show Commute q r from h)).eq
 
 theorem leech_apply_eq_of_zpow {z : G} (_hz : z ∈ center G) (hzz : z * z = 1) (n : ℕ) (F : G → G)
     {r x : G} (hx : x = z ^ n * r) (hF : F (z ^ n * r) = z ^ n * F r) (hFr : F r = z ^ n * r) :
@@ -101,7 +99,7 @@ theorem leechJ_le_Jmat_right (r₁ r₂ : Q) : leechJ r₁ r₂ ≤ Jmat r₂ :=
 
 theorem thetaEquiv_comm_rhoEquiv_iff (p : Pvis) (r : Q) :
     thetaEquiv p * rhoEquiv r = rhoEquiv r * thetaEquiv p ↔ conjQ p r = r := by
-  have h := thetaEquiv_conj_rhoEquiv p r
+  have h := Visible.thetaEquiv_conj_rhoEquiv p r
   constructor
   · intro hc
     apply rhoEquiv_injective
@@ -147,7 +145,7 @@ theorem map_rhoHom_le_leechJ {r₁ r₂ : Q} {M : Subgroup Q} (hM : M ≤ leechC
   obtain ⟨h1, h2⟩ := mem_leechC_iff.1 (hM hq)
   have key : ∀ r : Q, q * r = r * q → rhoHom q * rhoEquiv r = rhoEquiv r * rhoHom q := by
     intro r h
-    have h' : q⁻¹ * r = r * q⁻¹ := leech_inv_mul_comm_of_comm h
+    have h' : q⁻¹ * r = r * q⁻¹ := inv_comm_of h
     exact (rhoEquiv_mul r q⁻¹).symm.trans ((congrArg rhoEquiv h'.symm).trans (rhoEquiv_mul q⁻¹ r))
   exact mem_leechJ_iff.2 ⟨rhoEquiv_mem_Gvis _, key r₁ h1, key r₂ h2⟩
 
@@ -230,7 +228,7 @@ theorem normal_leechRho {r₁ r₂ : Q} {M : Subgroup Q}
   have e1 : (n : SpaceB ≃ₗ[ℚ] SpaceB) = rhoEquiv t⁻¹ := ht.2.symm
   have e2 : rhoEquiv (conjQ p t⁻¹) =
       (g : SpaceB ≃ₗ[ℚ] SpaceB) * (n : SpaceB ≃ₗ[ℚ] SpaceB) * (g : SpaceB ≃ₗ[ℚ] SpaceB)⁻¹ := by
-    rw [← thetaEquiv_conj_rhoEquiv p t⁻¹, hp, e1]
+    rw [← Visible.thetaEquiv_conj_rhoEquiv p t⁻¹, hp, e1]
   exact ⟨conjQ p t, hM p hpJ t ht.1, (rhoHom_apply _).trans
     ((congrArg rhoEquiv (map_inv (conjQ p) t).symm).trans e2)⟩
 

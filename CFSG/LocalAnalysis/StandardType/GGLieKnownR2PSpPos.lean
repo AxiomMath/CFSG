@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2SpForms
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2SUForms
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2PSUPos
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2PSLPos
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -45,33 +46,6 @@ namespace CFSG.StandardType.LieKnownR2.PSp
                 GGRootVia (ggU .PSU m'K f) K R βK) ∨
               (∃ (mK : ℕ) (βK : Fin (ggU .PSp mK f).D.rank → ℤ), m'J ≤ mK ∧
                 βK ∈ (ggU .PSp mK f).D.roots ∧ GGRootVia (ggU .PSp mK f) K R βK)))
-
-private theorem l10sdsp_card_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 := by
-  have h := Polynomial.SplittingField.adjoin_rootSet
-    (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2))
-  have hpoly : (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2)) = 0 := by simp
-  have hempty : (Polynomial.X ^ 2 ^ 0 - Polynomial.X :
-      Polynomial (ZMod 2)).rootSet (GaloisField 2 0) = ∅ := by
-    ext x
-    simp only [Polynomial.mem_rootSet, hpoly, ne_eq, not_true_eq_false, false_and,
-      Set.mem_empty_iff_false]
-  change Algebra.adjoin (ZMod 2) ((Polynomial.X ^ 2 ^ 0 - Polynomial.X :
-    Polynomial (ZMod 2)).rootSet (GaloisField 2 0)) = ⊤ at h
-  rw [hempty, Algebra.adjoin_empty] at h
-  have hsurj : Function.Surjective (algebraMap (ZMod 2) (GaloisField 2 0)) := by
-    intro x
-    have : x ∈ (⊥ : Subalgebra (ZMod 2) (GaloisField 2 0)) := by rw [h]; trivial
-    exact Algebra.mem_bot.mp this
-  rw [← Nat.card_congr (Equiv.ofBijective _ ⟨(algebraMap (ZMod 2) (GaloisField 2 0)).injective,
-    hsurj⟩), Nat.card_zmod]
-
-private theorem l10sdsp_ns_of_component {X : Type} [Group X] {J G₀ D : Subgroup X}
-    (h : CFSG.Assembly.IsComponentOf J (G₀ ⊓ Subgroup.centralizer (D : Set X))) :
-    ¬ Group.IsSolvable ↥J := by
-  have : Group.IsPerfect ↥J := Group.isPerfect_def.mpr h.2.2.1
-  have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := h.2.2.2
-  have : Nontrivial ↥J := (QuotientGroup.mk'_surjective (Subgroup.center ↥J)).nontrivial
-  exact Group.IsPerfect.not_isSolvable ↥J
 
 private theorem l10sdsp_innerNoCentral_sp
     {f mK : ℕ} (hf : 1 ≤ f) (hmK : 2 ≤ mK) (hne : (mK, 2 ^ f) ≠ (2, 2))
@@ -119,7 +93,7 @@ theorem jDim_sp
     have hf01 : f = 0 ∨ f = 1 := by omega
     have hK : Nat.card (GaloisField 2 f) = 2 := by
       rcases hf01 with rfl | rfl
-      · exact l10sdsp_card_galoisField_two_zero
+      · exact card_galoisField_two_zero
       · simpa using GaloisField.card 2 1 (by norm_num)
     have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
       CFSG.StandardType.isSolvable_specialLinear_of_card_eq_two (ι := Fin 2)
@@ -157,7 +131,7 @@ theorem ggSixLieKnownPos_PSp_of_explicit
       obtain ⟨φK, hφKrange, hφKker, uK, hRKdef⟩ := hviaK
       have hJns : ¬ Group.IsSolvable ↥φJ.range := by
         rw [hφJrange]
-        exact l10sdsp_ns_of_component h15
+        exact POmega.pomega_ns_of_component h15
       have hJpos : 1 ≤ mJ ∧ (mJ = 1 → 2 ≤ f) := jDim_sp φJ hJns
       have hmK2 : 2 ≤ mK := by omega
       have hne : (mK, 2 ^ f) ≠ (2, 2) := by
@@ -176,7 +150,7 @@ theorem ggSixLieKnownPos_PSp_of_explicit
       obtain ⟨φJ, hφJrange, hφJker, uJ, hRJdef⟩ := hviaJ
       have hJns : ¬ Group.IsSolvable ↥φJ.range := by
         rw [hφJrange]
-        exact l10sdsp_ns_of_component h15
+        exact POmega.pomega_ns_of_component h15
       have hdimJ := PSL.jDim_psl hf φJ hφJker hJns h5 h6 hB₁p
         (hφJrange ▸ h13) (hφJrange ▸ h14) h10 h12
       rcases hnbr e he hene K hKG hKcomp hJK hKne hKodd with
@@ -207,7 +181,7 @@ theorem ggSixLieKnownPos_PSp_of_explicit
       obtain ⟨φJ, hφJrange, hφJker, uJ, hRJdef⟩ := hviaJ
       have hJns : ¬ Group.IsSolvable ↥φJ.range := by
         rw [hφJrange]
-        exact l10sdsp_ns_of_component h15
+        exact POmega.pomega_ns_of_component h15
       have hJdim := PSU.jDim_selfDual_psu φJ hJns
       rcases hnbr e he hene K hKG hKcomp hJK hKne hKodd with
         ⟨m'K, βK, hlt, hβK, hlong, hviaK⟩ | ⟨mK, βK, hle, hβK, hviaK⟩

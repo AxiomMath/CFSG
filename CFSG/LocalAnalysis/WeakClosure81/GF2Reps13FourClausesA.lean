@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundB
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -20,14 +21,14 @@ theorem s134_clause_two (hW : ∀ w : W, w * w = 1) {Y K : Subgroup (MulAut W)}
   set K' : Subgroup (MulAut W) := K.map (MulAut.conj g).toMonoidHom with hK'def
   have hK' : IsComponentOf K' Y := by
     rw [hK'def]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK hg
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hK hg
   have hne : K' ≠ K := by
     intro h
     apply hgK
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     exact hK'def.trans h
   have hcomm : ⁅K, K'⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hK hK' (Ne.symm hne)
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hK hK' (Ne.symm hne)
   have hRK : ⁅K, K⁆ = K := by
     have hq := hK.2.2.1
     have hmap := Subgroup.map_subtype_commutator K

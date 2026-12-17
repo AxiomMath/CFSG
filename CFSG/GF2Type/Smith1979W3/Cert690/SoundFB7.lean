@@ -233,7 +233,7 @@ theorem pglF11_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
       rw [hu2, hK.code_one] at hcode
       exact beq_iff_eq.mpr hcode.symm
   have hucOut : uc ∈ D.outers :=
-    (mem_outers_iff_of_ok (pglF11Of_outersOK h11)).mpr ⟨hucE, hisInv, huc0⟩
+    (mem_outers_iff_of_pglOutersOK (pglF11Of_outersOK h11)).mpr ⟨hucE, hisInv, huc0⟩
   obtain ⟨hn12, hnodup, hone_lt, hone_eq, huIdx_lt, huIdx_eq, hinv_size, hinv,
     hmexact, hcexact, hmask⟩ := pglF11Of_facts h11 hucOut
   have hcardCg : Nat.card ↥(KPGL ⊓ Subgroup.centralizer {u}) = 12 := by
@@ -504,7 +504,7 @@ theorem pglF10_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
   have hec_ne : ec ≠ 0 := by
     intro h0
     apply he0
-    rw [← hec_eq, h0, vec_zero]
+    rw [← hec_eq, h0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]
   have hqB : qB false ec = false := by
     have h := hq0
     rw [← hec_eq, qModel_vec] at h
@@ -551,7 +551,7 @@ theorem pglF10_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
         have hvec : Code.vec (Code.act (hK.code (x : V₀ ≃ₗ[ZMod 2] V₀)) ec) = Code.vec ec := by
           rw [← apply_vec_of_hasCode (hK.hasCode_code (hLK x.2)) ec]
           simpa [hec_eq] using hfix x x.2
-        exact vec_injective_of_lt hact_lt hec_lt hvec⟩
+        exact LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj hact_lt hec_lt hvec⟩
     exact Array.mem_toList_iff.mp hxList
   let idxOf : L → ℕ := fun x => (fIdx D ec).getD (hK.code (x : V₀ ≃ₗ[ZMod 2] V₀)) (fN D ec)
   have hidx_lt : ∀ x : L, idxOf x < fN D ec := by
@@ -807,7 +807,7 @@ theorem pglF10_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
           rw [← apply_vec_of_hasCode (hK.hasCode_elem hhE) ec]
           simpa [hec_eq] using hfix
         have hact : Code.act (D.elems[hh]!) ec = ec :=
-          vec_injective_of_lt (Code.act_lt _ _) hec_lt hvec
+          LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) hec_lt hvec
         exact beq_iff_eq.mpr hact
     have hnormIff := normEq_iff hh hhh
     by_cases hnorm : normalizesMask ((fConj D ec)[hh]!) m (fN D ec) = true

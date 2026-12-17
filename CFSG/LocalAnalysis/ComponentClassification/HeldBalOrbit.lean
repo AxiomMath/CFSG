@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKNormalMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceTypes
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -92,7 +95,7 @@ theorem heldKOrbitData (hLay : HeldTwoALayerFact) (hAK : HeldTwoAKFact)
       ((subgroupOfEquivOfLe hTC).trans (subgroupOfEquivOfLe hKD)).symm hKq
   have hT : IsPComponent 2 (((gsFixedLayer L u).subgroupOf D).subgroupOf
       (centralizer ({t} : Set ↥D))) :=
-    LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent ⟨hTq, hTn.isSubnormal⟩
+    GH74.E2.isPComponent_two_of_component ⟨hTq, hTn.isSubnormal⟩
   have hTE : (gsFixedLayer L u).subgroupOf D ≤ pLayer ↥D 2 := by
     intro x hx
     obtain ⟨y, hy, hyx⟩ := gsFixedLayer_le_pLayer_centralizer ha2 hLa hsub hu.1
@@ -126,7 +129,7 @@ theorem fixedComponent_orbit_trichotomy {H : Type*} [Group H] [Finite H] {t : H}
       have hsup := (heq hindex).2 hMt.symm
       have hMsub : M.IsSubnormal :=
         ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 M).mp hM).1
-      have hMcore : pPrimeCore 2 M = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hH hMsub
+      have hMcore : pPrimeCore 2 M = ⊥ := HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hH hMsub
       rw [hMcore, Subgroup.map_bot, sup_bot_eq] at hsup
       rw [hsup]
       exact hMsub

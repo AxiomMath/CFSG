@@ -11,35 +11,15 @@ open CFSG.Monster.Code MulAction
 
 open scoped Pointwise
 
-theorem bridgeQ_zero : bridgeQ 0 = 0 := by decide
-
-theorem bridgeQ_one : bridgeQ 1 = 1 := by decide
-
 theorem bridgeQ_two : bridgeQ 2 = 2 := by decide
 
 theorem bridgeQ_three : bridgeQ 3 = 3 := by decide
-
-theorem bridgeQ_inv_apply (i : Fin 24) : bridgeQ⁻¹ (bridgeQ i) = i := by
-  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
 
 theorem conj_mem_AutPerm
     {g : Equiv.Perm (Fin 24)} (hg : g ∈ CFSG.Blueprint.NativeSporadic.M24) :
     bridgeQ⁻¹ * g * bridgeQ ∈ AutPerm :=
   (mem_AutPerm_iff_conj _).2 ⟨g, hg, fun i => by
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]⟩
-
-theorem autPerm_maps_two (u v : Fin 24) (huv : u ≠ v) :
-    ∃ p ∈ AutPerm, p 0 = u ∧ p 1 = v := by
-  obtain ⟨g, g0, g1⟩ := CFSG.Sporadic.Mathieu.exists_smul_eq_two
-    CFSG.Sporadic.Mathieu.m24_hyp (by decide) (by norm_num) (bridgeQ u) (bridgeQ v)
-    (bridgeQ.injective.ne huv)
-  refine ⟨bridgeQ⁻¹ * (g : Equiv.Perm (Fin 24)) * bridgeQ, conj_mem_AutPerm g.2, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, bridgeQ_zero]
-    have h : (g : Equiv.Perm (Fin 24)) 0 = bridgeQ u := g0
-    rw [h, bridgeQ_inv_apply]
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, bridgeQ_one]
-    have h : (g : Equiv.Perm (Fin 24)) 1 = bridgeQ v := g1
-    rw [h, bridgeQ_inv_apply]
 
 theorem autPerm_maps_four
     (u v w z : Fin 24) (huv : u ≠ v) (huw : u ≠ w) (huz : u ≠ z)
@@ -123,7 +103,7 @@ instance isPretransitive_duads :
     have key : ∀ s : Set.powersetCard (Fin 24) 2, ∃ p : AutPerm, p • pair01 = s := by
       intro s
       obtain ⟨u, v, huv, rfl⟩ := CFSG.Sporadic.Mathieu.exists_duad s
-      obtain ⟨p, hp, h0, h1⟩ := autPerm_maps_two u v huv
+      obtain ⟨p, hp, h0, h1⟩ := Schur.autPerm_maps_two' u v huv
       refine ⟨⟨p, hp⟩, Subtype.ext ?_⟩
       rw [smul_pair01, CFSG.Sporadic.Mathieu.duad_val]
       change ({p 0, p 1} : Finset (Fin 24)) = {u, v}
@@ -186,7 +166,7 @@ theorem isMultiplyPretransitive_rest :
       exact Equiv.symm_apply_apply _ _
     rw [this, g3']
 
-private theorem swap01_not_mem : B 1 ∘ ⇑(Equiv.swap (0 : Fin 24) 1) ∉ C := by decide +kernel
+public theorem swap01_not_mem : B 1 ∘ ⇑(Equiv.swap (0 : Fin 24) 1) ∉ C := by decide +kernel
 
 private theorem B1_mem : B 1 ∈ C := B_mem_C 1
 

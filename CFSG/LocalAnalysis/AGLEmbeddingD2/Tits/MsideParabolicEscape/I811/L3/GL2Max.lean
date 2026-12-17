@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Dickson
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Transitive
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.L3Leaves
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_7
 
 public section
 
@@ -11,18 +14,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3
 open Matrix CFSG.BenderSuzuki.MatrixGroups CFSG.Glauberman.Dickson
 
 variable {F : Type} [Field F]
-
-theorem mem_normalizer_zpowers_of_conj_mem {G : Type} [Group G] [Finite G] {c g : G}
-    (h : g * c * g⁻¹ ∈ Subgroup.zpowers c) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom ≤ Subgroup.zpowers c := by
-    rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
-    exact h
-  have hcard : Nat.card (Subgroup.zpowers c) ≤
-      Nat.card ((Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact Subgroup.eq_of_le_of_card_ge hle hcard
 
 @[expose] def cSL : Matrix.SpecialLinearGroup (Fin 2) F := ⟨cMat, cMat_det⟩
 
@@ -95,7 +86,7 @@ theorem gl2NonsplitMax [Finite F] (hq : Nat.card F % 3 = 2)
     norm_num at h
     exact h
   obtain ⟨S, hScyc, hScard, hNS, ⟨w, hwN, -, -, hwinv, -, hRN⟩, -, hconj⟩ :=
-    h84_nonsplit_torus_data (F := F) hF
+    BenderSuzuki.External.h84_nonsplit_torus_data (F := F) hF
   set π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
   have htr : (Matrix.trace (cSL (F := F) : Matrix (Fin 2) (Fin 2) F)) ^ 2 ≠ (4 : F) := by
     simp only [cSL, cMat, Matrix.trace_fin_two_of]

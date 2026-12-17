@@ -39,16 +39,13 @@ theorem autBarHom_mk (x : ↥(Subgroup.normalizer (K : Set G))) (k : ↥K) :
     autBarHom K x (QuotientGroup.mk k) = QuotientGroup.mk (K.normalizerMonoidHom x k) :=
   QuotientGroup.congr_mk _ _ (K.normalizerMonoidHom x) (map_center_eq K _) k
 
-theorem coe_normalizerMonoidHom (x : ↥(Subgroup.normalizer (K : Set G))) (k : ↥K) :
-    ((K.normalizerMonoidHom x k : ↥K) : G) = (x : G) * k * (x : G)⁻¹ := rfl
-
 theorem autBarHom_apply_of_comm (x : ↥(Subgroup.normalizer (K : Set G))) {k : G} (hk : k ∈ K)
     (hc : (x : G) * k = k * (x : G)) :
     autBarHom K x (QuotientGroup.mk ⟨k, hk⟩) = QuotientGroup.mk ⟨k, hk⟩ := by
   rw [autBarHom_mk]
   congr 1
   apply Subtype.ext
-  rw [coe_normalizerMonoidHom, hc, mul_inv_cancel_right]
+  rw [nmh_coe, hc, mul_inv_cancel_right]
 
 theorem autBarHom_of_mem (x : ↥(Subgroup.normalizer (K : Set G))) (hxK : (x : G) ∈ K) :
     autBarHom K x = MulAut.conj (QuotientGroup.mk (⟨x, hxK⟩ : ↥K) : ↥K ⧸ Subgroup.center ↥K) := by
@@ -71,7 +68,7 @@ theorem mem_centralizer_of_autBarHom_eq_one (hK : ⁅K, K⁆ = K)
       congrArg Subtype.val (hzc ⟨w, hw⟩)
     have hzG : (z : G) = ((x : G) * k * (x : G)⁻¹)⁻¹ * k := by
       rw [hz]
-      simp only [Subgroup.coe_mul, InvMemClass.coe_inv, coe_normalizerMonoidHom]
+      simp only [Subgroup.coe_mul, InvMemClass.coe_inv, CFSG.nmh_coe]
     have hkz : k * (z : G)⁻¹ = (z : G)⁻¹ * k := by
       have := hzC k hk
       calc k * (z : G)⁻¹ = (z : G)⁻¹ * (z * k) * (z : G)⁻¹ := by group
@@ -135,7 +132,7 @@ theorem false_of_charTwo_centralizer (x : ↥(Subgroup.normalizer (K : Set G)))
     show ((⁅a, b⁆ : ↥K) : G) ∈ Subgroup.centralizer ({(x : G)} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h3 := congrArg Subtype.val hcomm
-    rw [hφ, coe_normalizerMonoidHom] at h3
+    rw [hφ, nmh_coe] at h3
     calc (⁅a, b⁆ : ↥K).1 * (x : G) = (x : G) * (⁅a, b⁆ : ↥K).1 * (x : G)⁻¹ * (x : G) := by rw [h3]
       _ = (x : G) * (⁅a, b⁆ : ↥K).1 := by group
   have hPmap : P.map ρ = Pb :=
@@ -167,7 +164,7 @@ theorem false_of_charTwo_centralizer (x : ↥(Subgroup.normalizer (K : Set G)))
       (Subgroup.mem_centralizer_singleton_iff.1 hg).symm
     have h4 : K.normalizerMonoidHom x g = g := by
       apply Subtype.ext
-      rw [coe_normalizerMonoidHom, h3, mul_inv_cancel_right]
+      rw [nmh_coe, h3, mul_inv_cancel_right]
     rw [h4, inv_mul_cancel]
     exact Z.one_mem
   have hnorm : (N'.subgroupOf (K ⊓ Subgroup.centralizer ({(x : G)} : Set G))).Normal := by

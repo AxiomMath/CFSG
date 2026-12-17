@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S14C13B1b
 public import CFSG.LargeExtraspecial.S14C13A
 public import CFSG.LargeExtraspecial.S14C10Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -56,7 +58,7 @@ theorem quotientIso_of_sym3 {N : Subgroup Y}
 theorem eq_one_of_central_of_equiv {P A : Type*} [Group P] [Group A] [IsSimpleGroup A]
     (hnc : ∃ a b : A, a * b ≠ b * a) (e : P ≃* A) {p : P} (hp : ∀ q, p * q = q * p) :
     p = 1 := by
-  have h1 := eq_one_of_central_of_simple hnc (z := e p) fun a => by
+  have h1 := struct_center_trivial hnc (z := e p) fun a => by
     obtain ⟨q, rfl⟩ := e.surjective a
     rw [← map_mul, hp q, map_mul]
   exact e.injective (h1.trans (map_one e).symm)
@@ -104,7 +106,7 @@ theorem b1_final (hYb : Ybar13Stmt) [IsSimpleGroup G]
     eq_one_of_central_of_equiv (exists_noncomm_RmodN haQ hperf) ePR hp
   have hCt0 := b1_Ct_le hYb hSt hocc hext h7 hF hR0 hmap Φ hΦs hΦk hpre hK1 hZ
   have hCt := le_antisymm hCt0 (Ct0_le _)
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have : (Mbar0 S).Normal := timmesfeldFStar_normal S.Mbar
   have htop : Mbar0 S = ⊤ := eq_top_of_centralizer_le (Rbar_le_Mbar (Nbar_le_Rbar htN)) hF
     hext.1 htN hSt.ne_one (fun y hy hyc => eq_one_or_eq_of_centralizes_Nbar hSt hext hy hyc)
@@ -126,7 +128,7 @@ theorem claim14_13B1_of (hCE : CentralExtInput.{0}) (h2 : PSLPSU10Input) (hYb : 
   intro G _ _ _ S g t hSt hocc hext h6 h7 h8 hF ih
   obtain ⟨H, C, ht, ht1, hVQ, hcase, -⟩ := case_of_occurs hocc
   have haQ := H.conj_mem
-  have htN := S6.self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htc : ∀ y ∈ Nbar S g t, t * y = y * t := fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
   have hperf := rbarPerfectStmt_of hCE G S g t _ hSt hocc hext
@@ -162,9 +164,9 @@ theorem claim14_13B1_of (hCE : CentralExtInput.{0}) (h2 : PSLPSU10Input) (hYb : 
   · rcases h3 with h3 | h3
     · obtain ⟨e⟩ := h3
       exact b1_final hYb hSt hocc hext h6 h7 hF hperf hR0 hmap (e.toMonoidHom.comp φ)
-        (e.surjective.comp hφs) ((ker_mulEquiv_comp φ e).trans hφk)
+        (e.surjective.comp hφs) ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e).trans hφk)
     · obtain ⟨e⟩ := h3
       exact b1_final hYb hSt hocc hext h6 h7 hF hperf hR0 hmap (e.toMonoidHom.comp φ)
-        (e.surjective.comp hφs) ((ker_mulEquiv_comp φ e).trans hφk)
+        (e.surjective.comp hφs) ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e).trans hφk)
 
 end CFSG.LargeExtraspecial.S14

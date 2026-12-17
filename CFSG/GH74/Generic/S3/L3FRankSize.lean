@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -86,31 +88,13 @@ theorem ordA_four_le (q : ℕ) : ordA 4 q ≤ q ^ 24 := by
     _ ≤ q ^ 10 * (q ^ 2 * (q ^ 3 * (q ^ 4 * q ^ 5))) := by gcongr <;> omega
     _ = q ^ 24 := by ring
 
-private theorem toNat_sub_one_pow (q i : ℕ) (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have : ((q : ℤ) ^ i - (-1 : ℤ) ^ i) = ((q ^ i - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h1]
-    rw [hi.neg_one_pow]
-  rw [this]
-  exact Int.toNat_natCast _
-
-private theorem toNat_add_one_pow (q i : ℕ) (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  have : ((q : ℤ) ^ i - (-1 : ℤ) ^ i) = ((q ^ i + 1 : ℕ) : ℤ) := by
-    push_cast
-    rw [hi.neg_one_pow]
-    ring
-  rw [this]
-  exact Int.toNat_natCast _
-
 theorem ordTwistedA_three_le {q : ℕ} (hq : 1 ≤ q) : ordTwistedA 3 q ≤ 2 * q ^ 15 := by
   unfold ordTwistedA
   have e : Finset.Icc 2 (3 + 1) = {2, 3, 4} := by decide
   rw [show 3 * (3 + 1) / 2 = 6 from rfl, e]
   rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton,
-    toNat_sub_one_pow q 2 hq (by decide), toNat_add_one_pow q 3 (by decide),
-    toNat_sub_one_pow q 4 hq (by decide)]
+    toNat_pow_sub_neg_one_pow q 2 hq (by decide), toNat_pow_odd q 3 (by decide),
+    toNat_pow_sub_neg_one_pow q 4 hq (by decide)]
   have h3 : q ^ 3 + 1 ≤ 2 * q ^ 3 := by
     have := Nat.one_le_pow 3 q hq
     omega
@@ -126,8 +110,8 @@ theorem ordTwistedA_four_le {q : ℕ} (hq : 1 ≤ q) : ordTwistedA 4 q ≤ 4 * q
   have e : Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} := by decide
   rw [show 4 * (4 + 1) / 2 = 10 from rfl, e]
   rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton, toNat_sub_one_pow q 2 hq (by decide), toNat_add_one_pow q 3 (by decide),
-    toNat_sub_one_pow q 4 hq (by decide), toNat_add_one_pow q 5 (by decide)]
+    Finset.prod_singleton, toNat_pow_sub_neg_one_pow q 2 hq (by decide), toNat_pow_odd q 3 (by decide),
+    toNat_pow_sub_neg_one_pow q 4 hq (by decide), toNat_pow_odd q 5 (by decide)]
   have h3 : q ^ 3 + 1 ≤ 2 * q ^ 3 := by
     have := Nat.one_le_pow 3 q hq
     omega

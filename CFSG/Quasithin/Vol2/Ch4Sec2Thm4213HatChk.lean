@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -76,10 +77,6 @@ theorem centralA_iff {gs : Array (Array ℕ)} (hgs : ∀ k < gs.size, validA n g
   rw [centralA, allLt_iff]
   exact forall₂_congr fun k hk => cmA_iff (rep_of_validA (hgs k hk)) ht
 
-theorem map_getElem! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {j : ℕ}
-    (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos (a.map f) j (by simpa using hj), Array.getElem_map, getElem!_pos a j hj]
-
 theorem memA_iff {ps : List ℕ} {c : ArrCert} {ks t : Array ℕ} :
     memA n ps c ks t = true ↔
       ∃ j < c.pts.size, ks[j]! = keyA n ps t ∧ eqA n t c.pts[j]! = true := by
@@ -108,7 +105,7 @@ theorem memA_of_mem {gs : Array (Array ℕ)} {ps : List ℕ} {c : ArrCert} (hps 
   have hrj := rep_of_validA (hval j hj)
   rw [hgj] at hrj
   refine memA_iff.2 ⟨j, hj, ?_, (eqA_iff ht hrj).2 rfl⟩
-  rw [keysOf, map_getElem! _ _ hj]
+  rw [keysOf, arr_map_get! _ _ hj]
   exact keyA_eq hps (hval j hj) hvt (by rw [hgj, permOfArr_eq_of_rep ht])
 
 theorem mem_of_memA {gs : Array (Array ℕ)} {ps : List ℕ} {c : ArrCert} (hps : ∀ p ∈ ps, p < n)
@@ -135,7 +132,7 @@ theorem card_le_of_coverOK {gs₁ gs₂ : Array (Array ℕ)} {ps : List ℕ} {c�
   have hin : ∀ a : ↥A, ι a ∈ (List.range c₁.pts.size).filter fun i =>
       (c₁.pts.map fun t => memA n ps c₂ (keysOf n ps c₂) t)[i]! := by
     intro a
-    rw [List.mem_filter, List.mem_range, map_getElem! _ _ (hι a)]
+    rw [List.mem_filter, List.mem_range, arr_map_get! _ _ (hι a)]
     refine ⟨hι a, ?_⟩
     have hr := rep_of_validA (hval₁ (ι a) (hι a))
     rw [hιa] at hr

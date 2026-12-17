@@ -17,52 +17,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G]
 
-private theorem gensL_mulVec_xx (i : Fin 6) :
-    (gensL i).mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  revert i
-  decide +kernel
-
-private theorem closureL_mulVec_xx {g : Mat6} (hg : g ∈ closureL) :
-    g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  induction hg using Submonoid.closure_induction with
-  | mem g hg =>
-      obtain ⟨i, rfl⟩ := hg
-      exact gensL_mulVec_xx i
-  | one => exact Matrix.one_mulVec _
-  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
-
-private theorem actsAsK_eq_of {Bs : Subgroup G} {κ : Additive ↥Bs →+ Vec6}
-    (hH : ∀ v : Vec6, v 5 = 0 → ∃ b : ↥Bs, κ (Additive.ofMul b) = v)
-    {φ : MulAut ↥Bs} {g h : Mat6} (hg : g ∈ closureL) (hh : h ∈ closureL)
-    (hgact : ActsAsK κ φ g) (hhact : ActsAsK κ φ h) : g = h := by
-  have key : ∀ v : Vec6, g.mulVec v = h.mulVec v := by
-    intro v
-    have hv5 : hpart v 5 = 0 := by
-      simp [hpart, Pi.single_eq_same]
-    obtain ⟨b, hb⟩ := hH (hpart v) hv5
-    have hgb : g.mulVec (hpart v) = h.mulVec (hpart v) := by
-      rw [← hb, ← hgact b, hhact b]
-    have hge : g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) :=
-      closureL_mulVec_xx hg
-    have hhe : h.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) :=
-      closureL_mulVec_xx hh
-    have hv : hpart v + (v 5) • Pi.single 5 (1 : ZMod 3) = v := by
-      simp only [hpart]
-      exact sub_add_cancel v (v 5 • Pi.single 5 (1 : ZMod 3))
-    calc
-      g.mulVec v = g.mulVec (hpart v + (v 5) • Pi.single 5 (1 : ZMod 3)) :=
-            (congrArg (fun w => g.mulVec w) hv).symm
-      _ = g.mulVec (hpart v) + (v 5) • g.mulVec (Pi.single 5 (1 : ZMod 3)) := by
-            rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-      _ = h.mulVec (hpart v) + (v 5) • h.mulVec (Pi.single 5 (1 : ZMod 3)) := by
-            rw [hgb, hge, hhe]
-      _ = h.mulVec (hpart v + (v 5) • Pi.single 5 (1 : ZMod 3)) := by
-            rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-      _ = h.mulVec v := congrArg (fun w => h.mulVec w) hv
-  refine Matrix.ext fun i j => ?_
-  have := congrFun (key (Pi.single j (1 : ZMod 3))) i
-  simpa [Matrix.mulVec_single_one] using this
-
 theorem ggE6Dep_extractK {Bs X : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 : y ≠ 1)
     (hy3 : y ^ 3 = 1) (hcardBs : Nat.card Bs = 3 ^ 6) {κ : Additive ↥Bs →+ Vec6} (hκ : GGE6DepKFrame Bs X y κ)
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] (ρ : Λ → MulAut ↥Bs)

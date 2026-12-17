@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalRea
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFixedTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataFaithful
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -34,8 +36,8 @@ theorem isLagrangianDisplacement_of_involution {s : V ≃ₗ[K] V}
     rw [← hpol x (s y), hss]
   refine ⟨fun x => ?_, fun x y => ?_, fun x => ?_, fun x hx => ?_⟩
   · rw [hN, hN, map_sub, hss, vec_sub_eq_add K, vec_sub_eq_add K, vec_sub_eq_add K]
-    have h := vec_add_self_eq_zero K (s x)
-    have h' := vec_add_self_eq_zero K x
+    have h := omegaInv_add_self K (s x)
+    have h' := omegaInv_add_self K x
     calc x + s x + (s x + x) = (s x + s x) + (x + x) := by abel
       _ = 0 := by rw [h, h', add_zero]
   · rw [hN, hN, polar_sub_left, polar_sub_right, hpol']

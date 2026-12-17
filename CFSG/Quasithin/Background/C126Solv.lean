@@ -32,7 +32,7 @@ theorem concl1_of_perfectCore_le {C₁ C₂ : Subgroup G → Subgroup G} (hC : I
   have hTH : T ≤ H := hT.1
   have hC1T : C₁ T ≤ T := h1Z.trans ((Subgroup.closure_le T).mpr fun x hx => hx.1.1)
   have hC1cent : ∀ t ∈ T, ∀ c ∈ C₁ T, c * t = t * c := fun t ht c hc =>
-    ((Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenterOf_le_centerOf T (h1Z hc)).2 t ht)).symm
+    ((Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T (h1Z hc)).2 t ht)).symm
   have hA1 : H ⊓ Subgroup.centralizer (C₁ T : Set G) ≤ M := by
     refine hmin.le_of_lt (le_inf hTH fun t ht => Subgroup.mem_centralizer_iff.mpr fun c hc =>
       hC1cent t ht c hc) (lt_of_le_of_ne inf_le_left fun he => h1 ?_)

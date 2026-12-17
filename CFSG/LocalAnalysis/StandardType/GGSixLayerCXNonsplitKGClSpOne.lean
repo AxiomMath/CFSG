@@ -68,7 +68,7 @@ theorem not_ggNbrClauseFiveMarking_sl_two {G : Type} [Group G] {f : ℕ} {F' : T
       unfold MarkedModel at h
       rwa [hc] at h
     exact CFSG.SeitzReduction.RankOne.sl2EvenTypeDet _ f _ _ _ hL
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX') hX'
+      (LieModel.admissible hX') hX'
   refine not_ggNbrClauseFiveMarking_of_inner hp hp3 hinn (fun lab _ hc hX hHS => ?_)
     (fun lab hlab hc hX => ?_)
   · obtain ⟨hT, -, hD⟩ := hdet lab hc hX

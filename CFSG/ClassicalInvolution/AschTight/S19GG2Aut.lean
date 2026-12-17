@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S19FGraph
 public import CFSG.ClassicalInvolution.AschTight.S19GTrace
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,24 +16,13 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem map_eq_self_of_fixes {G : Type*} [Group G] {α : MulAut G} {R : Subgroup G}
-    (hfix : ∀ x ∈ R, α x = x) : R.map α.toMonoidHom = R := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change α y ∈ R
-    rw [hfix y hy]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, hfix x hx⟩
-
 theorem eq_of_fixes_g2 (hodd : Odd (Nat.card K)) (σ : K →+* K) (β : MulAut ↥(adjointGroup .G2 K))
     (hβ : ∀ u, (β u : ModGL .G2 K) = Units.map (entrywiseHom σ) (u : ModGL .G2 K))
     (g : adjointGroup .G2 K) {R : Subgroup ↥(adjointGroup .G2 K)}
     (hR : R ∈ fundamentalSubgroups .G2 (g2Datum K)) (hfix : ∀ x ∈ R, (MulAut.conj g * β) x = x)
     (c : K) : σ c = c := by
   obtain ⟨i, h, rfl⟩ := exists_eq_conjSub_g2Chart hR
-  have hK2 := CFSG.ClassicalInvolution.Balance.Bootstrap.ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   exact eq_of_fixes_conjSub (g2Chart K i) (g2Chart_injective hK2 i) β σ
     (fun A => Subtype.ext (by rw [hβ, coe_g2Chart, coe_g2Chart, simpleRootSL2_entrywise]))
     (fun c hc => linAct_g2Chart hodd i hc) g h hfix c
@@ -110,7 +101,7 @@ theorem exists_conj_of_fixes_g2_three {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K 
       have h := hgk
       rw [hφ] at h
       exact h
-    have hαR := map_eq_self_of_fixes hfix
+    have hαR := map_eq_of_fix hfix
     rw [hαβ] at hαR
     exact absurd hαR (graphInvolution_not_normalize m g hR)
 

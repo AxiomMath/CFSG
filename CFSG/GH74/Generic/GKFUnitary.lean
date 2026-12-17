@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.SymSchur
 public import CFSG.GH74.Generic.GKFTables
+import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -57,12 +59,12 @@ theorem psu4_cover_of_griess (hGA : GriessMultipliersAllModels) {K : Type} [Grou
     QuotientGroup.ker_mk' _
   have hk₀c : p₀.ker ≤ center ↥(StatedSU 4 (p ^ n) F) := by
     rw [hk₀]
-    exact CFSG.LieType.Universal.Spin.statedScalars_subgroupOf_le_center _
+    exact Open.StatedAPI.statedScalars_subgroupOf_le_center _
   have hS₀ : Group.IsPerfect ↥(StatedSU 4 (p ^ n) F) :=
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hF (by norm_num) (fun h => by
       simp only [Prod.mk.injEq] at h
       omega)
-  obtain ⟨α, hαs, hαc⟩ := exists_lift_of_odd_index hS₀ hK.1 p₀ hp₀ hk₀c (centralQuotientMap e)
+  obtain ⟨α, hαs, hαc⟩ := RankThree.PerfectCover.exists_lift_of_odd_index hS₀ hK.1 p₀ hp₀ hk₀c (centralQuotientMap e)
     (centralQuotientMap_surjective e) (centralQuotientMap_ker e).le
     (by rw [centralQuotientMap_ker e]; exact h2) _ hmodd
     (by rw [hcardM, hk₀, S1.card_scalars_statedSU_four hp hu.one_le hF])

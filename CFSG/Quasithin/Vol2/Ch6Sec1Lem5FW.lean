@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.GoldschmidtC137U33Ord
 public import CFSG.Quasithin.Background.SmithB51G2DExcl
 public import CFSG.Quasithin.EmptyFaithful.LRed5Models
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FR
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
@@ -94,7 +97,7 @@ theorem g2Derived_of_b51_ch615 {V : Type} [CommGroup V] [Finite V] {G L : Subgro
   · exfalso
     have h1 := card_eq_of_nat_realizes1527d (hreal 0)
     rw [card_statedSL_three1527d, hK] at h1
-    rcases LRed5.sl3_cases (EmptyFaithfulMultiple.FFL.one_le_of_card hK) with hm | hm
+    rcases LRed5.sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       rw [hc] at h1
       norm_num at h1
@@ -102,16 +105,16 @@ theorem g2Derived_of_b51_ch615 {V : Type} [CommGroup V] [Finite V] {G L : Subgro
   · exfalso
     have h1 := card_eq_of_nat_realizes1527d h₁
     rcases hn with rfl | rfl
-    · rw [card_statedSL_four_zmod1527d] at h1
+    · rw [StatedAPI.card_statedSL_four_zmod_two] at h1
       omega
-    · rw [card_statedSL_five_zmod1527d] at h1
+    · rw [StatedAPI.card_statedSL_five_zmod_two] at h1
       omega
   · exfalso
     have h1 := card_eq_of_nat_realizes1527d (hreal ⟨0, hk1⟩)
     rcases hn with rfl | rfl
-    · rw [card_statedSL_four_zmod1527d] at h1
+    · rw [StatedAPI.card_statedSL_four_zmod_two] at h1
       omega
-    · rw [card_statedSL_five_zmod1527d] at h1
+    · rw [StatedAPI.card_statedSL_five_zmod_two] at h1
       omega
 
 theorem isSylowTwoOf_subgroupOf_ch615 {Γ : Type*} [Group Γ] [Finite Γ] {S F : Subgroup Γ}
@@ -253,7 +256,7 @@ section U33
 
 theorem isPGroup_outer_u33_ch615 :
     IsPGroup 2 (Outer U33G) :=
-  isPGroup_outer_of_card_le_ch615 center_u33Pres_eq_bot
+  isPGroup_outer_of_card_le_ch615 LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G
     (by rw [card_u33Pres]; exact card_mulAut_u33Pres_le)
 
 theorem dLemmaFacts_u33_ch615
@@ -264,16 +267,16 @@ theorem dLemmaFacts_u33_ch615
     have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr h
     have htop : Subgroup.center U33G = ⊤ := eq_top_iff.mpr fun g _ =>
       Subgroup.mem_center_iff.mpr fun y => hcomm y g
-    rw [center_u33Pres_eq_bot] at htop
+    rw [LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G] at htop
     have h1 : Nat.card (⊤ : Subgroup U33G) = Nat.card (⊥ : Subgroup U33G) := by rw [htop]
     rw [Subgroup.card_top, Subgroup.card_bot, card_u33Pres] at h1
     omega
   have hNX : ∀ S₀ : Subgroup U33G, IsSylowTwoOf S₀ ⊤ → ∀ g : U33G,
       (∀ s ∈ S₀, g * s * g⁻¹ ∈ S₀) → g ∈ S₀ := by
     intro S₀ hS₀ g hg
-    have htr := SBd8.TrioShape.of_equiv_sylow (MulEquiv.refl U33G) GoldS146R.isSylowTwoOf_u33_T
+    have htr := SBd8.TrioShape.of_equiv_sylow (MulEquiv.refl U33G) GoldC3.u33_isSylowT
       SBd8.trioShape_u33G hS₀
-    have hgN := mem_normalizer_of_conj_mem_l32_ch615 hg
+    have hgN := mem_normalizer_of_forall hg
     rw [htr.1] at hgN
     exact hgN
   exact dLemmaFacts_of_mulEquiv_ch615 e hns (exists_eq_conj_of_outer_ch615 isPGroup_outer_u33_ch615)
@@ -322,7 +325,7 @@ theorem false_of_case1_g2two_nofix_ch615
   have hS := c.isSylowTwoOf_genFitting_ch615 hU
   obtain ⟨K', _, _, hK', π, hπ⟩ := g2Derived_of_b51_ch615 h6048 h1.2.1.1
   rw [hfix, bot_inf_eq] at hπ
-  have : CharP K' 2 := FFC.charP_two_of_card_pow hK'
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have h64 := G64.RealizesVia.card_eq hπ
   rw [B5.G2D.card_zornQMod, Subgroup.card_bot, mul_one,
     (by simpa using hK' : Nat.card K' = 2)] at h64

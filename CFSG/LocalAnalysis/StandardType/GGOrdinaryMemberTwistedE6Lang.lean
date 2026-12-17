@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UData
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.F4TwoLang
 public import CFSG.LocalAnalysis.StandardType.GGLangRatCompC
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTQuot
-public import Certificates.Certificate8064
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.F4TwoModel
 public noncomputable section
 namespace CFSG.StandardType
@@ -43,9 +42,9 @@ theorem ggG0_ne_L_of_twistedE6_E7_join {p : ℕ} {B Bs : Subgroup G} {x : G} {L 
     · exact ggAutomizer_le_ggAutomizerJoin (Or.inl rfl)
   obtain ⟨σ, hM⟩ := hE7
   have h7 : Nat.card (ggAutomizerJoin L Bs 𝒦) = 2903040 := by
-    rw [← Nat.card_congr e.toEquiv, hM, card_coxeterGroup_reindex, card_coxeterE7_group]
+    rw [← Nat.card_congr e.toEquiv, hM, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE7]
   have h6 : Nat.card (ggAutomizer L Bs) = 51840 := by
-    rw [← Nat.card_congr w.toEquiv, card_coxeterE6_group]
+    rw [← Nat.card_congr w.toEquiv, OrthF3.ct_od2_card_coxeterE6]
   rw [hA] at h7
   omega
 

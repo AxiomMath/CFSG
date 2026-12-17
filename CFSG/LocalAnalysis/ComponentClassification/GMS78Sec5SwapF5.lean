@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5CoordSz
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -27,13 +29,6 @@ theorem sum_sum_eq_sum_diag {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRi
     · rw [Finset.mem_offDiag] at hp ⊢
       exact ⟨hp.2.1, hp.1, Ne.symm hp.2.2⟩
   rw [hoff, add_zero]
-
-omit [CharP K 2] in
-theorem pow_two_pow_eq_mod {m : ℕ} (hK : Fintype.card K = 2 ^ m) (x : K) (k : ℕ) :
-    x ^ 2 ^ k = x ^ 2 ^ (k % m) := by
-  have h1 : x ^ 2 ^ m = x := by rw [← hK]; exact FiniteField.pow_card x
-  have h2 : ∀ t : ℕ, x ^ 2 ^ (m * t) = x := VLike.pow_two_pow_mul_eq_self h1
-  conv_lhs => rw [← Nat.div_add_mod k m, pow_add, pow_mul, h2]
 
 theorem exists_monomial_of_quadratic {a : ℕ} (ha : 1 ≤ a) (hK : Fintype.card K = 2 ^ (2 * a + 1))
     {α β : K →+ K} (hα : ∃ w, α w ≠ 0)
@@ -65,7 +60,7 @@ theorem exists_monomial_of_quadratic {a : ℕ} (ha : 1 ≤ a) (hK : Fintype.card
     simp [hs] at h2
   have hshift : ∀ (x : K) (i : Fin m), (x ^ 2 ^ (i : ℕ)) ^ θ = x ^ 2 ^ ((i + s : Fin m) : ℕ) := by
     intro x i
-    rw [hθ, ← pow_mul, ← pow_add, pow_two_pow_eq_mod hK x ((i : ℕ) + (a + 1)), Fin.val_add]
+    rw [hθ, ← pow_mul, ← pow_add, pow_two_pow_mod hK x ((i : ℕ) + (a + 1)), Fin.val_add]
   have hαθ : ∀ u : K, α u ^ θ = ∑ x : Fin m, c (x - s) ^ θ * u ^ 2 ^ (x : ℕ) := by
     intro u
     rw [hc, hθ, sum_pow_char_pow]
@@ -94,7 +89,7 @@ theorem exists_monomial_of_quadratic {a : ℕ} (ha : 1 ≤ a) (hK : Fintype.card
   have hdiag : ∀ u : K, α u ^ θ * α u + β (u ^ θ * u) = 0 := by
     intro u
     rw [← pow_succ, ← pow_succ, h u, CharTwo.add_self_eq_zero]
-  have hθadd : ∀ x y : K, (x + y) ^ θ = x ^ θ + y ^ θ := fun x y => VLike.add_pow_two_pow x y _
+  have hθadd : ∀ x y : K, (x + y) ^ θ = x ^ θ + y ^ θ := fun x y => frob_add x y _
   have hsymm : ∀ u w : K, α u ^ θ * α w + β (u ^ θ * w) = α w ^ θ * α u + β (w ^ θ * u) := by
     intro u w
     have h1 := hdiag (u + w)
@@ -345,7 +340,7 @@ theorem conj_eq_of_pow_two_pow_eq_one (h : RootCoords P a y u v κ) (ha : 1 ≤ 
     exact this.symm
   have hred : ∀ (w : BinaryGaloisField (2 * a + 1)) (j : ℕ),
       w ^ 2 ^ j = w ^ 2 ^ (j % (2 * a + 1)) :=
-    fun w j => SwapF5.pow_two_pow_eq_mod hK w j
+    fun w j => pow_two_pow_mod hK w j
   have hmod : (i * 2 ^ k) % (2 * a + 1) = 0 := by
     by_contra hr
     have hrm : (i * 2 ^ k) % (2 * a + 1) < 2 * a + 1 := Nat.mod_lt _ (by omega)

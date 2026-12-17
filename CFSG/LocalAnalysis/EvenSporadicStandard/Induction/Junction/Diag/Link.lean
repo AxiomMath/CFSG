@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Diag.Step
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -41,7 +45,7 @@ theorem DiagData.s_mem_normalizer (h : DiagData T W W' M K s) :
     refine ⟨fun hx => h.conj_mem s h.s_mem x hx, fun hx => ?_⟩
     have := h.conj_mem s⁻¹ (W.inv_mem h.s_mem) _ hx
     simpa [mul_assoc] using this
-  exact mem_normalizer_sup hW' (h.W_le_normalizer h.s_mem)
+  exact mem_normalizer_sup_of_mem hW' (h.W_le_normalizer h.s_mem)
 
 theorem DiagData.isComp_conj_diagX (h : DiagData T W W' M K s) :
     IsCompIn ((diagX h).map (MulAut.conj s).toMonoidHom)
@@ -71,7 +75,7 @@ theorem DiagData.layer_eq (h : DiagData T W W' M K s) :
     · rw [hZXs]
       exact le_trans le_sup_right Subgroup.le_normalizer
     intro z hz
-    refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_sup.2 ⟨?_, ?_⟩)
+    refine Subgroup.centralizer_le_normalizer _ (n1_mem_centralizer_sup.2 ⟨?_, ?_⟩)
     · exact mem_centralizer_iff.2 fun g hg => (hZ.commute_of_ne hX hZX z hz g hg).symm
     · exact mem_centralizer_iff.2 fun g hg => (hZ.commute_of_ne hXs hZXs z hz g hg).symm
   refine le_antisymm ?_ (conjClosure_le_of_le_normalizer h.K_le_sup_X hlayer)
@@ -82,12 +86,12 @@ theorem DiagData.layer_eq (h : DiagData T W W' M K s) :
   refine sup_le ?_ ?_
   · refine le_of_perfect_diag h.perfect_diagX h.commute_diagX
       (fun x hx => ⟨s * x * s⁻¹, ⟨x, hx, by simp [MulAut.conj_apply]⟩, h.mem_K_of_mem_X hx⟩)
-      hKC (fun g hg => hconjC g (le_layerIn_of_isCompIn hX hg))
+      hKC (fun g hg => hconjC g (ThmU.IsCompIn.le_layerIn hX hg))
   · have hperf : ⁅X.map (MulAut.conj s).toMonoidHom, X.map (MulAut.conj s).toMonoidHom⁆ =
         X.map (MulAut.conj s).toMonoidHom := by
       rw [← Subgroup.map_commutator, h.perfect_diagX]
     refine le_of_perfect_diag hperf (fun a ha b hb => (h.commute_diagX b hb a ha).symm)
-      (fun y hy => ?_) hKC (fun g hg => hconjC g (le_layerIn_of_isCompIn hXs hg))
+      (fun y hy => ?_) hKC (fun g hg => hconjC g (ThmU.IsCompIn.le_layerIn hXs hg))
     obtain ⟨x, hx, rfl⟩ := hy
     refine ⟨x, hx, ?_⟩
     have hmem := h.mem_K_of_mem_X hx

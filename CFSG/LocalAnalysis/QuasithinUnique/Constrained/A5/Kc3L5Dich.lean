@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3L5Std
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -25,9 +26,6 @@ theorem num_card_cases {n : ℕ} (hk : ∃ k : ℕ, k ≤ 5 ∧ n = 2 ^ k)
     (h : n ≡ 1 [MOD 5] ∨ n ≡ 2 [MOD 5]) : n = 1 ∨ n = 2 ∨ n = 16 ∨ n = 32 := by
   obtain ⟨k, hk, rfl⟩ := hk
   interval_cases k <;> simp [Nat.ModEq] at h ⊢
-
-theorem eq_one_or_two_of_dvd {n : ℕ} (h : n ∣ 2) : n = 1 ∨ n = 2 :=
-  (Nat.dvd_prime Nat.prime_two).1 h
 
 theorem fixed_mod_five {Vg : Subgroup Gl} {x : Gl} (hx5 : orderOf x = 5)
     (hxN : x ∈ Subgroup.normalizer (Vg : Set Gl)) :
@@ -56,7 +54,7 @@ theorem card_fixedAdd_cases {Vg : Subgroup Gl} (hV2 : IsPGroup 2 Vg) (hV16 : Nat
   obtain ⟨hmod, hdvd⟩ := fixed_mod_five hx5 hxN
   have hcases : Nat.card (fixedAdd (Vg : Set Gl)) ≡ 1 [MOD 5] ∨
       Nat.card (fixedAdd (Vg : Set Gl)) ≡ 2 [MOD 5] := by
-    rcases eq_one_or_two_of_dvd hdvd with h | h
+    rcases dvd_two_cases hdvd with h | h
     · left; rw [h] at hmod; exact hmod
     · right; rw [h] at hmod; exact hmod
   have h4 := num_card_cases (card_eq_pow _) hcases
@@ -174,7 +172,7 @@ theorem exists_fixed_vector {Vg : Subgroup Gl} {x : Gl} (hx5 : orderOf x = 5)
   rw [h2] at hmod
   have hinf : Nat.card ↥(fixedAdd (Vg : Set Gl) ⊓
       fixedAdd ((Subgroup.zpowers x : Subgroup Gl) : Set Gl)) = 2 := by
-    rcases eq_one_or_two_of_dvd hdvd with h | h
+    rcases dvd_two_cases hdvd with h | h
     · rw [h] at hmod
       exact absurd hmod (by decide)
     · exact h
@@ -293,7 +291,7 @@ theorem not_both_two {Vg : Subgroup Gl} (hV2 : IsPGroup 2 Vg) (hV16 : Nat.card V
       rw [Nat.ModEq] at hmod
       omega
     have heq : Nat.card ↥(hyper c' ⊓ fixedAdd (Vg : Set Gl)) = 2 := by
-      rcases eq_one_or_two_of_dvd hdv with h | h
+      rcases dvd_two_cases hdv with h | h
       · rw [h] at hev2; omega
       · exact h
     have hinfeq : hyper c' ⊓ fixedAdd (Vg : Set Gl) = fixedAdd (Vg : Set Gl) :=
@@ -334,7 +332,7 @@ theorem not_both_two {Vg : Subgroup Gl} (hV2 : IsPGroup 2 Vg) (hV16 : Nat.card V
   have hcD : c ∉ δ.range := by
     intro hcDm
     have h1 : Nat.card ↥(δ.range ⊓ fixedAdd ((Subgroup.zpowers x : Subgroup Gl) : Set Gl)) = 1 := by
-      rcases eq_one_or_two_of_dvd hdvD with h | h
+      rcases dvd_two_cases hdvD with h | h
       · exact h
       · rw [hD16, h] at hmodD
         exact absurd hmodD (by decide)

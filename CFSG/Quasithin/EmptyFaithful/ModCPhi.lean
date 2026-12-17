@@ -11,15 +11,6 @@ open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isMulCommutative_blockU {K : Subgroup G} (hshort : IsShort2 K) :
-    IsMulCommutative ↥(blockU K) := by
-  have hUQ : blockU K ≤ blockQ K ⊓ Subgroup.centralizer (blockQ K : Set G) := hshort.2.2.1.1
-  have hUQ' : blockU K ≤ blockQ K := hUQ.trans inf_le_left
-  have hcomm' : ∀ a ∈ blockU K, ∀ b ∈ blockU K, a * b = b * a := fun a ha b hb =>
-    ((Subgroup.mem_centralizer_iff.mp (hUQ ha).2) b (hUQ' hb)).symm
-  exact ⟨⟨fun a b => Subtype.ext (hcomm' a a.2 b b.2)⟩⟩
-
 theorem exists_core_equiv_six {K : Subgroup G} (hshort : IsShort2 K) (hA : IsAlt 6 (OTwoQuot K))
     (hW : Nat.card ↥(blockU K) = 2 ^ 5) :
     ∃ Φ : ↥(blockU K) ≃* ↥(coreMod 6), ∀ g : MulAut ↥(blockU K), g ∈ autOn K (blockU K) ↔
@@ -42,7 +33,7 @@ theorem exists_core_equiv_six {K : Subgroup G} (hshort : IsShort2 K) (hA : IsAlt
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨eA⟩ := H13.nonempty_autOn_mulEquiv_of_simple hKW hO2 hne
     ((QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)).trans e)
-  have hc' := H13.commV_autOn_eq_top hKW hcomm
+  have hc' := Vol2.Ch11.SecB.BK4.commV_autOn_top hKW hcomm
   have hsq' : ∀ w : ↥(blockU K), w ^ 2 = 1 := fun w => Subtype.ext (hshort.2.2.1.2 w w.2)
   exact ModA6.exists_core_equiv hsq' (by rw [hW]; norm_num) (autOn K (blockU K)) ⟨eA⟩ hc'
 
@@ -68,7 +59,7 @@ theorem exists_core_equiv_seven {K : Subgroup G} (hshort : IsShort2 K) (hA : IsA
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨eA⟩ := H13.nonempty_autOn_mulEquiv_of_simple hKW hO2 hne
     ((QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)).trans e)
-  have hc' := H13.commV_autOn_eq_top hKW hcomm
+  have hc' := Vol2.Ch11.SecB.BK4.commV_autOn_top hKW hcomm
   have hsq' : ∀ w : ↥(blockU K), w ^ 2 = 1 := fun w => Subtype.ext (hshort.2.2.1.2 w w.2)
   let ρ : alternatingGroup (Fin 7) →* MulAut ↥(blockU K) :=
     (autOn K (blockU K)).subtype.comp eA.symm.toMonoidHom

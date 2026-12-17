@@ -3,6 +3,9 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
 public import CFSG.Certificates.Kernel.Spor.RawOrbBfs
+import CFSG.Init.GetElem
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -82,12 +85,12 @@ theorem inv_push {G : Subgroup (Equiv.Perm (Fin 2300))} {steps : Array (Array �
     exact absurd this (by decide)
   have sy : (seen.set! y true)[y]! = true :=
     Array.getElem!_set!_self _ _ _ (by rw [hI.seen_size]; exact hyn)
-  have pts_lt : ∀ k < pts.size, (pts.push y)[k]! = pts[k]! := fun k hk => push_get_lt hk
-  have pts_m : (pts.push y)[pts.size]! = y := push_get_eq rfl
+  have pts_lt : ∀ k < pts.size, (pts.push y)[k]! = pts[k]! := fun k hk => ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hk
+  have pts_m : (pts.push y)[pts.size]! = y := KS.SporSch.RuOrbKS.push_atR rfl
   have tr_lt : ∀ k < pts.size, (tr.push (compA 2300 g tr[h]!))[k]! = tr[k]! := fun k hk =>
-    push_get_lt (by rw [hI.tr_size]; exact hk)
+    ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hI.tr_size]; exact hk)
   have tr_m : (tr.push (compA 2300 g tr[h]!))[pts.size]! = compA 2300 g tr[h]! :=
-    push_get_eq hI.tr_size.symm
+    KS.SporSch.RuOrbKS.push_atR hI.tr_size.symm
   have hsz : (pts.push y).size = pts.size + 1 := by simp
   refine ⟨by simp [hI.tr_size], by simp, by rw [Array.size_set!, hI.seen_size], ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_⟩
@@ -127,7 +130,7 @@ theorem inv_push {G : Subgroup (Equiv.Perm (Fin 2300))} {steps : Array (Array �
     · rw [tr_m, pts_m]
       obtain ⟨⟨τ, hτ, hrep⟩, hb'⟩ := hI.tr_rep h hh
       refine ⟨⟨σ * τ, G.mul_mem hσ hτ, rep_compA hg hrep⟩, ?_⟩
-      rw [compA_get hb, hb']
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hb, hb']
   · intro h' hh' _ s hs
     have hlt : h' < pts.size := by omega
     rw [pts_lt h' hlt]
@@ -157,8 +160,6 @@ theorem forIn_array_eq {α β : Type} [Inhabited α] (xs : Array α) (init : β)
 theorem stepP_yield3 {β γ δ : Type} {I : ℕ → β × γ × δ → Prop} {Q : β × γ × δ → Prop} {a : ℕ}
     {X : β × γ × δ} (h : I (a + 1) X) :
     CFSG.KS.Raw.Orb.StepP I Q a (.yield (X.1, X.2.1, X.2.2)) := h
-
-theorem singleton_get {α : Type} [Inhabited α] (x : α) : (#[x] : Array α)[0]! = x := rfl
 
 theorem mem_steps {steps : Array (Array ℕ)} {s : Array ℕ} (hs : s ∈ steps) :
     ∃ j < steps.size, steps[j]! = s := by
@@ -249,8 +250,8 @@ theorem orbitTr_facts (G : Subgroup (Equiv.Perm (Fin 2300))) (steps : Array (Arr
         have hP := inv_push hI' hσ hg
           (by rw [getElem!_pos steps j hj]; exact Array.getElem_mem hj) ha' ha'.le hy
         rw [hx, htx] at hP
-        refine ⟨hP, by simp; omega, by rw [push_get_lt ha', hx], ?_, fun j' hj' => ?_⟩
-        · rw [push_get_lt (by rw [hI'.tr_size]; exact ha'), htx]
+        refine ⟨hP, by simp; omega, by rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt ha', hx], ?_, fun j' hj' => ?_⟩
+        · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hI'.tr_size]; exact ha'), htx]
         · rcases Nat.lt_succ_iff_lt_or_eq.1 hj' with hj' | rfl
           · exact seen_mono (hcl j' hj')
           · exact Array.getElem!_set!_self _ _ _

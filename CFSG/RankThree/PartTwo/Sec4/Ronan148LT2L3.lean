@@ -139,8 +139,8 @@ theorem commute_of_commute_conj_permGL3 {g h h' : GL (Fin 3) F}
     _ = h' * h := by group
 
 theorem diagGL_mul_permGL3_eq_conj (t : Fin 3 → Fˣ) (ht : t 0 * t 1 * t 2 = 1) :
-    TauCeti.diagGL t * permGL3 =
-      TauCeti.diagGL ![1, t 1, t 1 * t 2] * permGL3 * (TauCeti.diagGL ![1, t 1, t 1 * t 2])⁻¹ := by
+    Matrix.GeneralLinearGroup.diagonal t * permGL3 =
+      Matrix.GeneralLinearGroup.diagonal ![1, t 1, t 1 * t 2] * permGL3 * (Matrix.GeneralLinearGroup.diagonal ![1, t 1, t 1 * t 2])⁻¹ := by
   rw [eq_mul_inv_iff_mul_eq, mul_assoc, permGL3_mul_diagGL, ← mul_assoc, ← map_mul]
   congr 2
   funext i
@@ -153,10 +153,10 @@ theorem diagGL_mul_permGL3_eq_conj (t : Fin 3 → Fˣ) (ht : t 0 * t 1 * t 2 = 1
     rw [mul_comm]
 
 theorem entry_eq_zero_of_commute {d : Fin 3 → Fˣ} {h : GL (Fin 3) F}
-    (hc : h * TauCeti.diagGL d = TauCeti.diagGL d * h) {k l : Fin 3} (hkl : d l ≠ d k) :
+    (hc : h * Matrix.GeneralLinearGroup.diagonal d = Matrix.GeneralLinearGroup.diagonal d * h) {k l : Fin 3} (hkl : d l ≠ d k) :
     (h : Matrix (Fin 3) (Fin 3) F) k l = 0 := by
   have e := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) k l) hc
-  simp only [Units.val_mul, TauCeti.diagGL_coe, mul_diagonal, diagonal_mul] at e
+  simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, mul_diagonal, diagonal_mul] at e
   have hne : ((d l : Fˣ) : F) - d k ≠ 0 := sub_ne_zero.mpr fun h => hkl (Units.ext h)
   have : (h : Matrix (Fin 3) (Fin 3) F) k l * (((d l : Fˣ) : F) - d k) = 0 := by
     linear_combination e
@@ -170,7 +170,7 @@ theorem mul_apply_diag_of_row {h h' : Matrix (Fin 3) (Fin 3) F} {k : Fin 3}
   · simp
 
 @[expose] noncomputable def entryHom (d : Fin 3 → Fˣ) (k : Fin 3) (hk : ∀ l, l ≠ k → d l ≠ d k) :
-    Subgroup.centralizer {TauCeti.diagGL d} →* Fˣ where
+    Subgroup.centralizer {Matrix.GeneralLinearGroup.diagonal d} →* Fˣ where
   toFun h :=
     { val := (h : GL (Fin 3) F) k k
       inv := ((h : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) k k
@@ -198,7 +198,7 @@ theorem mul_apply_diag_of_row {h h' : Matrix (Fin 3) (Fin 3) F} {k : Fin 3}
     rfl
 
 theorem coe_entryHom (d : Fin 3 → Fˣ) (k : Fin 3) (hk : ∀ l, l ≠ k → d l ≠ d k)
-    (h : Subgroup.centralizer {TauCeti.diagGL d}) :
+    (h : Subgroup.centralizer {Matrix.GeneralLinearGroup.diagonal d}) :
     ((entryHom d k hk h : Fˣ) : F) = (h : GL (Fin 3) F) k k := rfl
 
 end GL3
@@ -231,8 +231,8 @@ theorem false_of_perfect_cyclic {M : Subgroup (ProjGenLinGroup (Fin 3) F)} (hM :
 
 theorem false_of_perfect_diag {M : Subgroup (ProjGenLinGroup (Fin 3) F)} (hM : ⁅M, M⁆ = M)
     {d : Fin 3 → Fˣ}
-    (hMx : M ≤ Subgroup.centralizer {ProjGenLinGroup.mk (TauCeti.diagGL d)})
-    (hx : ProjGenLinGroup.mk (TauCeti.diagGL d) ∈ M) (hdet : d 0 * d 1 * d 2 = 1)
+    (hMx : M ≤ Subgroup.centralizer {ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d)})
+    (hx : ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) ∈ M) (hdet : d 0 * d 1 * d 2 = 1)
     (h3 : ∀ i j, d i ^ 3 = d j ^ 3) (hne : ¬ (d 0 = d 1 ∧ d 1 = d 2)) : False := by
   obtain ⟨hL, hLM⟩ := perfect_le_map_centralizer hM hMx
   set L := ⁅M.comap ProjGenLinGroup.mk, M.comap ProjGenLinGroup.mk⁆ with hLdef
@@ -243,9 +243,9 @@ theorem false_of_perfect_diag {M : Subgroup (ProjGenLinGroup (Fin 3) F)} (hM : �
   obtain ⟨u, hu⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp hyx.symm
   have hdety : GeneralLinearGroup.det y = 1 := commutator_le_ker_det L hy
   rw [← hu, map_mul, GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdety
-  have hdetd : GeneralLinearGroup.det (TauCeti.diagGL d) = d 0 * d 1 * d 2 := by
+  have hdetd : GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal d) = d 0 * d 1 * d 2 := by
     apply Units.ext
-    rw [GeneralLinearGroup.val_det_apply, TauCeti.diagGL_coe, det_diagonal, Fin.prod_univ_three]
+    rw [GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal, Fin.prod_univ_three]
     simp
   rw [hdetd, hdet, one_mul] at hdety
   have key : ∀ k : Fin 3, (∀ l, l ≠ k → d l ≠ d k) → d k * u = 1 := by
@@ -258,7 +258,7 @@ theorem false_of_perfect_diag {M : Subgroup (ProjGenLinGroup (Fin 3) F)} (hM : �
     simp only [coe_entryHom, Units.val_one] at hzk
     rw [Units.val_mul, Units.val_one, ← hzk]
     change _ = ((Subgroup.subtype _ z : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) k k
-    rw [← hu, Units.val_mul, TauCeti.diagGL_coe]
+    rw [← hu, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     simp [GeneralLinearGroup.scalar]
   have hcube : ∀ a b : Fˣ, a ^ 2 = b ^ 2 → a ^ 3 = b ^ 3 → a = b := by
     intro a b h2 h3'
@@ -344,11 +344,11 @@ theorem rotL_ne [Fact (1 < N)] : ∃ v : ZMod N × ZMod N, rotL v ≠ v :=
 variable {ζ : Fˣ} (hζ : ζ ^ N = 1)
 
 @[expose] noncomputable def τ3 : Multiplicative (ZMod N × ZMod N) →* GL (Fin 3) F :=
-  TauCeti.diagGL.comp (vec3.comp ((MonoidHom.prodMap (expHom ζ hζ) (expHom ζ hζ)).comp
+  Matrix.GeneralLinearGroup.diagonal.comp (vec3.comp ((MonoidHom.prodMap (expHom ζ hζ) (expHom ζ hζ)).comp
     (MulEquiv.prodMultiplicative (ZMod N) (ZMod N)).toMonoidHom))
 
 theorem τ3_apply (v : ZMod N × ZMod N) :
-    τ3 hζ (.ofAdd v) = TauCeti.diagGL (vec3 (expHom ζ hζ (.ofAdd v.1), expHom ζ hζ (.ofAdd v.2))) :=
+    τ3 hζ (.ofAdd v) = Matrix.GeneralLinearGroup.diagonal (vec3 (expHom ζ hζ (.ofAdd v.1), expHom ζ hζ (.ofAdd v.2))) :=
   rfl
 
 theorem τ3_injective (hζo : orderOf ζ = N) : Function.Injective (τ3 hζ) := by
@@ -356,7 +356,7 @@ theorem τ3_injective (hζo : orderOf ζ = N) : Function.Injective (τ3 hζ) := 
   obtain ⟨v, rfl⟩ := Multiplicative.ofAdd.surjective x
   obtain ⟨w, rfl⟩ := Multiplicative.ofAdd.surjective y
   rw [τ3_apply, τ3_apply] at hxy
-  have h := TauCeti.diagGL_injective hxy
+  have h := Matrix.GeneralLinearGroup.diagonal_injective hxy
   have h0 := congrFun h 0
   have h1 := congrFun h 1
   have e0 := Multiplicative.ofAdd.injective (expHom_injective hζ hζo h0)
@@ -434,7 +434,7 @@ theorem noCQAt_of_pgl {x : H}
 theorem noCQ425_projImage_three (hH : H ≤ StatedSL 3 F) {a k : ℕ} {ζ : Fˣ}
     (hζo : orderOf ζ = 3 ^ (a + 1))
     (hT : ∀ t : Fin 3 → Fˣ, (∀ i, t i ^ (3 ^ (a + 1)) = 1) → t 0 * t 1 * t 2 = 1 →
-      TauCeti.diagGL t ∈ H)
+      Matrix.GeneralLinearGroup.diagonal t ∈ H)
     (hw : permGL3 ∈ H) (hcard : Nat.card H = 3 ^ (2 * (a + 1) + 1) * k) (hk : ¬ 3 ∣ k) :
     NoCQ425 (projImage H) := by
   classical
@@ -510,7 +510,7 @@ theorem noCQ425_projImage_three (hH : H ≤ StatedSL 3 F) {a k : ℕ} {ζ : Fˣ}
   have hx1 := hxy.2
   set d : Fin 3 → Fˣ := vec3 (expHom ζ hζ (.ofAdd v.1),
     expHom ζ hζ (.ofAdd v.2)) with hd
-  have hτv : ((τ (.ofAdd v) : H) : GL (Fin 3) F) = TauCeti.diagGL d := τ3_apply hζ v
+  have hτv : ((τ (.ofAdd v) : H) : GL (Fin 3) F) = Matrix.GeneralLinearGroup.diagonal d := τ3_apply hζ v
   have hdprod : d 0 * d 1 * d 2 = 1 := vec3_prod _
   rcases (by omega : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2) with hj | hj | hj
   ·
@@ -526,7 +526,7 @@ theorem noCQ425_projImage_three (hH : H ≤ StatedSL 3 F) {a k : ℕ} {ζ : Fˣ}
       have hdc : ∀ i, d i ^ 3 = c := by
         intro i
         have := congrArg (fun m : GL (Fin 3) F => (m : Matrix (Fin 3) (Fin 3) F) i i) hc
-        simp only [GeneralLinearGroup.scalar, Units.val_pow_eq_pow_val, TauCeti.diagGL_coe,
+        simp only [GeneralLinearGroup.scalar, Units.val_pow_eq_pow_val, Matrix.GeneralLinearGroup.coe_diagonal_apply,
           diagonal_pow] at this
         apply Units.ext
         simpa [Matrix.diagonal_apply, Matrix.scalar] using this.symm
@@ -540,14 +540,14 @@ theorem noCQ425_projImage_three (hH : H ≤ StatedSL 3 F) {a k : ℕ} {ζ : Fˣ}
       rw [hτv, ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
       refine ⟨d 0, ?_⟩
       apply Units.ext
-      rw [TauCeti.diagGL_coe]
+      rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [GeneralLinearGroup.scalar, h01, h12]
   ·
     rw [hj, pow_one] at hx3 hx1 ⊢
     have hconjx : ((τ (.ofAdd v) * w : H) : GL (Fin 3) F) =
-        TauCeti.diagGL ![1, d 1, d 1 * d 2] * permGL3 *
-          (TauCeti.diagGL ![1, d 1, d 1 * d 2])⁻¹ := by
+        Matrix.GeneralLinearGroup.diagonal ![1, d 1, d 1 * d 2] * permGL3 *
+          (Matrix.GeneralLinearGroup.diagonal ![1, d 1, d 1 * d 2])⁻¹ := by
       rw [Subgroup.coe_mul, hτv]
       exact diagGL_mul_permGL3_eq_conj d hdprod
     refine noCQAt_of_pgl fun M hM hMx hxM => false_of_perfect_cyclic hM (hconjx ▸ hMx)
@@ -567,11 +567,11 @@ theorem noCQ425_projImage_three (hH : H ≤ StatedSL 3 F) {a k : ℕ} {ζ : Fˣ}
     rw [← map_inv, hinv]
     set d' : Fin 3 → Fˣ := vec3 (expHom ζ hζ (.ofAdd (rotL (-v)).1),
       expHom ζ hζ (.ofAdd (rotL (-v)).2)) with hd'
-    have hτv' : ((τ (.ofAdd (rotL (-v))) : H) : GL (Fin 3) F) = TauCeti.diagGL d' :=
+    have hτv' : ((τ (.ofAdd (rotL (-v))) : H) : GL (Fin 3) F) = Matrix.GeneralLinearGroup.diagonal d' :=
       τ3_apply hζ _
     have hconjx : ((τ (.ofAdd (rotL (-v))) * w : H) : GL (Fin 3) F) =
-        TauCeti.diagGL ![1, d' 1, d' 1 * d' 2] * permGL3 *
-          (TauCeti.diagGL ![1, d' 1, d' 1 * d' 2])⁻¹ := by
+        Matrix.GeneralLinearGroup.diagonal ![1, d' 1, d' 1 * d' 2] * permGL3 *
+          (Matrix.GeneralLinearGroup.diagonal ![1, d' 1, d' 1 * d' 2])⁻¹ := by
       rw [Subgroup.coe_mul, hτv']
       exact diagGL_mul_permGL3_eq_conj d' (vec3_prod _)
     refine noCQAt_of_pgl fun M hM hMx hxM => false_of_perfect_cyclic hM (hconjx ▸ hMx)

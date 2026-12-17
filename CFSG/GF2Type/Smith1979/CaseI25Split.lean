@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1979.CaseI25Nu
 public import CFSG.GF2Type.Smith1979.CaseI25Transfer
 public import CFSG.LargeExtraspecial.S14Perfect
 public import CFSG.LargeExtraspecial.S7SevenB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -22,29 +24,6 @@ open scoped commutatorElement
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem commutatorElement_mul_left_of_commute {x y z : X} (hzy : Commute z y) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have h : z * y * z⁻¹ = y := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact hzy.eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
-theorem commutatorElement_mul_right_of_commute {x y z : X} (hzx : Commute z x) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have h : z * x⁻¹ * z⁻¹ = x⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact hzx.inv_right.eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹ * z⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
-theorem commutatorElement_mul_mul_of_commute {x y z z' : X} (hzy : Commute z y)
-    (hzz' : Commute z z') (hz'x : Commute z' x) : ⁅x * z, y * z'⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_left_of_commute (hzy.mul_right hzz'),
-    commutatorElement_mul_right_of_commute hz'x]
 
 end Generic
 
@@ -156,7 +135,7 @@ theorem commutator_commutator_Rbar :
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hs
     obtain ⟨k', rfl⟩ := mem_zpowers_iff.mp hs'
     exact Commute.zpow_zpow_self t k k'
-  rw [commutatorElement_mul_mul_of_commute (commute_zpowers_Rbar H hs hbR) hss'
+  rw [commutatorElement_mul_mul (commute_zpowers_Rbar H hs hbR) hss'
     (commute_zpowers_Rbar H hs' haR)]
   exact Subgroup.commutator_mem_commutator ha hb
 
@@ -202,7 +181,7 @@ theorem mul_mem_commutator_Rbar_of_mem_Delta (hΔ : (Delta S g t).ncard = 6) {x 
   obtain ⟨a, ha, s, hs, hxe⟩ :=
     exists_mul_of_mem_Rbar H C ht ht1 hVQ hΩ hN h6 (Lbar_le_Rbar ht hxL)
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hs with rfl | rfl
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hs with rfl | rfl
   · rw [mul_one] at hxe
     exact absurd (hxe ▸ ha) (Delta_not_mem_commutator_Rbar hCE H hNo C ht ht1 hVQ hΩ hN h6 hΔ hx)
   · rw [hxe, mul_assoc, htt, mul_one]
@@ -233,7 +212,7 @@ theorem commutator_Rbar_inf_Lbar (hΔ : (Delta S g t).ncard = 6) :
   by_contra hlK
   have hfl : f ⟨l, hlL⟩ ≠ 1 := fun h => hlK (by rw [← hKmap]; exact ⟨⟨l, hlL⟩, h, rfl⟩)
   have hft : f ⟨t, ht⟩ ≠ 1 := fun h => hnot (MonoidHom.mem_ker.mpr h)
-  have heq : f ⟨l, hlL⟩ = f ⟨t, ht⟩ := SixGen.eq_of_ne_one_of_ne_one _ _ hfl hft
+  have heq : f ⟨l, hlL⟩ = f ⟨t, ht⟩ := eq_of_ne_one _ _ hfl hft
   have hsq : ∀ a : Multiplicative (ZMod 2), a * a = 1 := by decide
   have hlt : l * t ∈ Kbar S g t := by
     rw [← hKmap]
@@ -258,7 +237,7 @@ theorem nonempty_mulEquiv_commutator_Rbar (hΔ : (Delta S g t).ncard = 6) :
     intro x hx
     have h1 : (x : S.O) ∈ Nbar S g t := (resV_eq_one_iff H.conj_mem ⟨x, hle x.2⟩).mp hx
     rw [hN] at h1
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp h1 with h | h
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp h1 with h | h
     · exact Subtype.ext h
     · have hx2 : (x : S.O) ∈ ⁅Rbar S g t, Rbar S g t⁆ := x.2
       rw [h] at hx2
@@ -310,7 +289,7 @@ theorem Rbar_split (hΔ : (Delta S g t).ncard = 6) :
     simple_card_commutator_Rbar hCE H hNo C ht ht1 hVQ hΩ hN h6 hΔ⟩
   rw [Subgroup.disjoint_def]
   intro x hx hxt
-  rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hxt with h | h
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hxt with h | h
   · exact h
   · exact absurd (h ▸ hx) hnt
 

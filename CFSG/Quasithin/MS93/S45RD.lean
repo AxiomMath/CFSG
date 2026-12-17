@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45RA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem coord_comm_conj (Nd : NatSec K Vh Z ψ true) (hDD : ⁅D, D⁆ ≤ Vh) (
     (hx : x ∈ D) (hy : y ∈ D) :
     Nd.coord ⁅(k : 𝔾) * x * (k : 𝔾)⁻¹, (k : 𝔾) * y * (k : 𝔾)⁻¹⁆ =
       dualMat (toSL3 ψ k) *ᵥ Nd.coord ⁅x, y⁆ := by
-  rw [← ML3.conj_commutatorElement,
+  rw [← conj_comm_eq,
     Nd.coord_conj k (hDD (Subgroup.commutator_mem_commutator hx hy)), natAct_true]
 
 theorem exists_commutator_not_mem_of_pairing {W X' Y' C Cr V : Subgroup 𝔾}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec12Fus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -51,15 +52,6 @@ variable {G : Type} [Group G]
 theorem lieModel_of_statedClassicalModel {S : Type} [Group S] {t : StatedLieTag} {n f : ℕ}
     (ht : t ∈ classicalTags) (h : StatedClassicalModel S t n 2 f) : LieModel S t n 2 f :=
   Or.inl ⟨ht, h⟩
-
-theorem false_of_dvd_pow_sub_add {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h1 : p ∣ 2 ^ f - 1)
-    (h2 : p ∣ 2 ^ f + 1) : False := by
-  have h3 : p ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub h2 h1
-  have h4 : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by
-    have := Nat.one_le_two_pow (n := f)
-    omega
-  rw [h4] at h3
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h3)
 
 theorem RowModel.data {p : ℕ} {L : Subgroup G} {r : ℕ} (hr1 : 1 ≤ r) (hr12 : r ≤ 12)
     (hr11 : r ≠ 11) (h : RowModel p L r) :
@@ -136,7 +128,7 @@ theorem psu_clause_cong {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Gro
   obtain ⟨-, -, h3⟩ := hdist S .PSU .PSU n₀ n f₀ f hT hT' (Or.inl (sf_psu hn₀)) hmod
     (lieModel_of_scm_psu hm)
   subst h3
-  exact false_of_dvd_pow_sub_add hp hp2 hcong hd
+  exact not_dvd_both hp hp2 hcong hd
 
 theorem row_clause_absurd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] {r r' f f' : ℕ}
     (hr : r = 9 ∨ r = 10 ∨ r = 12) (hr'1 : 1 ≤ r') (hr'8 : r' ≤ 8)
@@ -154,7 +146,7 @@ theorem row_clause_absurd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [G
   rcases hr with rfl | rfl | rfl <;> interval_cases r' <;>
     first
     | (exfalso; simp [rowFamily] at h1 h2; done)
-    | exact false_of_dvd_pow_sub_add hp hp2 (hcong' (by omega)) hcong
+    | exact not_dvd_both hp hp2 (hcong' (by omega)) hcong
 
 theorem layerModel_of_rowK_low {p : ℕ} {L K : Subgroup G} {r f₀ : ℕ}
     (hlow : r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 7 ∨ r = 8) (hr12 : r ≤ 12)

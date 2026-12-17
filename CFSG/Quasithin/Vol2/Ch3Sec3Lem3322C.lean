@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3322B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3322A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -67,9 +69,9 @@ theorem hypC23_centralizer (h5 : Stmt3_3_5) (h : Hyp331 G T M L D) (hML : mPlus 
   set R := pCoreOf 2 (L ⊔ T) with hRdef
   have hRp : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hRT : R ≤ T := QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
+    (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right)
   have hTz : T ≤ Gz := fun t ht => Subgroup.mem_centralizer_singleton_iff.2
-    (Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) z hz).symm
+    (Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) z hz).symm
   have hTMz : T ≤ Mz := le_inf h.TM hTz
   have hRGz : R ≤ Gz := hRT.trans hTz
   have hLTR : L ⊔ T ≤ Subgroup.normalizer (R : Set G) :=
@@ -77,10 +79,10 @@ theorem hypC23_centralizer (h5 : Stmt3_3_5) (h : Hyp331 G T M L D) (hML : mPlus 
   have hNR : Subgroup.normalizer (R : Set G) ≤ M := normalizer_le_M h5 h hML hR1 hRp hLTR
   have hLθMz : Lθ ≤ Mz := le_inf (hLθL.trans h.LM) hLθz
   have hsub : IsSubnormal Lθ Mz :=
-    A4.subnormal_of_normal hLθMz ((Subgroup.normal_subgroupOf_iff_le_normalizer hLθMz).2 hMz)
+    A3.subnormal_of_normal hLθMz ((Subgroup.normal_subgroupOf_iff_le_normalizer hLθMz).2 hMz)
   have hT' : IsSylowTwoOf T (Mz ⊓ Subgroup.normalizer (Lθ : Set G)) := by
     rw [inf_eq_left.2 hMz]
-    exact isSylowTwoOf_of_quasithinIsSylowTwo h.sylow hTMz
+    exact isSylowTwoOf_of_isSylowTwo h.sylow hTMz
   have hRmax : IsMaxSignalizer Mz Lθ R := hR ▸ a4_2_5 hLθ hsub hT'
   refine ⟨?_, ⟨hRGz, hR1, ?_⟩, inf_le_right, ?_, ?_⟩
   · exact sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian hzH
@@ -109,8 +111,8 @@ theorem hypC23_centralizer (h5 : Stmt3_3_5) (h : Hyp331 G T M L D) (hML : mPlus 
   ·
     refine iSup₂_le fun C hCR => iSup₂_le fun hC1 hCc => ?_
     have hCN : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := R) (C.subgroupOf R)
+      have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := R) (C.subgroupOf R)
       rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h1
     exact le_inf (inf_le_right.trans (normalizer_le_M h5 h hML hC1 (hRp.to_le hCR)
       (hLTR.trans hCN))) inf_le_left
@@ -210,7 +212,7 @@ theorem thetaOf_centralizer_le
     exact Subgroup.mem_centralizer_iff.1 (Subgroup.inv_mem _ hcL) l hl
   have hz2 : orderOf z = 2 := orderOf_eq_prime (sq_eq_one_of_mem_omegaOneCenter T hzZ) hz1
   have hTz : T ≤ Gz := fun t ht => Subgroup.mem_centralizer_singleton_iff.2
-    (Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) z hzZ).symm
+    (Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) z hzZ).symm
   have hLθeq : lTheta L z = Lθ := lTheta_mul_eq hcL _
   have hLθz : Lθ ≤ Gz := hLθeq ▸ lTheta_le_centralizer L z
   have hLθL : Lθ ≤ L := lTheta_le L _
@@ -235,7 +237,7 @@ theorem thetaOf_centralizer_le
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 rfl)) ?_
         (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2, pow_one]))
-      rw [A7.normalizer_zpowers_eq_centralizer' hz2]
+      rw [normalizer_zpowers_eq hz2]
     intro hbot
     apply hz1
     have := hle (Subgroup.mem_zpowers z)
@@ -247,7 +249,7 @@ theorem thetaOf_centralizer_le
     hypC23_centralizer h5 h hML hzZ hH2 hLθO hLθL hLθz hMz hR hR1
   have hLocal : QuasithinUnique.LocalSQTK G :=
     (QuasithinUnique.qtkeCore_of_cat h.nonabelian h.qtke).1
-  have hSylH : QuasithinUnique.IsSylowTwoOf T Gz := isSylowTwoOf_of_quasithinIsSylowTwo h.sylow hTz
+  have hSylH : QuasithinUnique.IsSylowTwoOf T Gz := isSylowTwoOf_of_isSylowTwo h.sylow hTz
   obtain ⟨K, ⟨hK, hLθK⟩, -⟩ := QuasithinUnique.Vol2Native.lemma_1_2_4_existsUnique hLocal
     QuasithinUnique.Vol2Native.a37ForSQTKCat_proved h39 hH2 hSylH hLθz hLθF
   have hKn := QuasithinUnique.Vol2Native.lemma_1_2_4_normal hLocal
@@ -270,7 +272,7 @@ theorem thetaOf_centralizer_le
   have hHchar : QuasithinUnique.CharTwo Gz := by
     obtain ⟨Ts, hTs⟩ : ∃ Ts : Sylow 2 G, (Ts : Subgroup G) = T :=
       ⟨_, IsPGroup.toSylow_coe h.sylow.1 h.sylow.2⟩
-    exact h.qtke.2.1 _ (A7.isTwoLocal_centralizer' hz2) ⟨Ts, hTs ▸ hTz⟩
+    exact h.qtke.2.1 _ (LocalAnalysis.GLTheoremA.Timm.isTwoLocal_centralizer hz2) ⟨Ts, hTs ▸ hTz⟩
   have hKchar : QuasithinUnique.CharTwo K :=
     A4.charTwo_of_subnormal (subnormal_of_mem_cComp hK) hHchar
   have hLθK' : Lθ = K := by
@@ -283,7 +285,7 @@ theorem thetaOf_centralizer_le
       exact hK.2.2.2 _ hlt hLθF.1 (perfect_of_mem_cComp hLθF)
         (IsSubnormal.step hLθK hn (subnormal_of_mem_cComp hK))
     have hRT : R ≤ T := QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
+      (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right)
     have hRK : R ≤ Subgroup.normalizer (K : Set G) := hRT.trans hTK
     have hconcl : C27Concl Gz R Mz K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) :=
       hC27 _ _ _ K _ hC23 hK hKq hKchar hKMz hRK rfl

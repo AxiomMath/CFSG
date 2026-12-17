@@ -36,6 +36,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -84,13 +86,6 @@ theorem arith_linear {Ω q : ℕ} (hq : 1 ≤ q)
   simp only [Nat.add_sub_cancel, pow_one] at h
   apply Nat.eq_of_mul_eq_mul_right (show 0 < r + 1 + 1 by omega)
   rw [h]; ring
-
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  induction a with
-  | zero => norm_num
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring, pow_add]
-    omega
 
 theorem arith_suzuki {Ω a : ℕ}
     (h : Ω * (2 ^ (2 * a + 1) + 1) =
@@ -151,14 +146,6 @@ theorem arith_ne {q Ω : ℕ} (hq : 2 ≤ q) (h1 : Ω = q ^ 3 + 1)
   have h7 : q ^ 3 < q ^ 6 := Nat.pow_lt_pow_right (by omega) (by norm_num)
   omega
 
-theorem factorization_two_pow_mul_odd {k r : ℕ} (hr : Odd r) :
-    (2 ^ k * r).factorization 2 = k := by
-  have hr0 : r ≠ 0 := by rintro rfl; exact absurd hr (by decide)
-  rw [Nat.factorization_mul (by positivity) hr0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by rwa [← even_iff_two_dvd, Nat.not_even_iff_odd]),
-    add_zero]
-
 theorem factorization_card {Ω D k r : ℕ} (hk : 1 ≤ k) (hr : Odd r) (hΩ : Ω = 2 ^ k * r + 1)
     (hD : 0 < D) : (Ω * ((Ω - 1) * D)).factorization 2 = k + D.factorization 2 := by
   have hΩ1 : Ω - 1 = 2 ^ k * r := by omega
@@ -168,9 +155,9 @@ theorem factorization_card {Ω D k r : ℕ} (hk : 1 ≤ k) (hr : Odd r) (hΩ : �
     omega
   have hΩ0 : Ω ≠ 0 := by omega
   have hr0 : r ≠ 0 := by rintro rfl; exact absurd hr (by decide)
-  rw [hΩ1, Nat.factorization_mul hΩ0 (by positivity), Finsupp.add_apply,
+  rw [hΩ1, Nat.factorization_mul hΩ0 (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, zero_add,
-    Nat.factorization_mul (by positivity) hD.ne', Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) hD.ne', add_apply,
     factorization_two_pow_mul_odd hr]
 
 theorem arith_j1 {X0 M D LD L q i : ℕ} (hq : 2 ≤ q) (hD : 0 < D) (hi : i = 1 ∨ i = 2)

@@ -7,6 +7,11 @@ public import CFSG.Walter.ReeOrder.JT.AuxPSL2Borel
 public import CFSG.Walter.Cited.Suzuki
 public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.Walter.ReeOrder.JT.Section7E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -56,27 +61,6 @@ theorem isInvolved_of_quotient {Y X : Type*} [Group Y] [Group X] (N : Subgroup X
     (hY : IsInvolved Y (X ⧸ N)) : IsInvolved Y X :=
   isInvolved_of_glauberman (Glauberman.involved_of_involved_quotient N
     (glauberman_of_isInvolved hY))
-
-theorem card_comap_of_surjective {X Y : Type*} [Group X] [Group Y] [Finite X] {f : X →* Y}
-    (hf : Function.Surjective f) (H : Subgroup Y) :
-    Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  have hkerle : f.ker ≤ H.comap f := fun x hx => by
-    change f x ∈ H
-    rw [MonoidHom.mem_ker.mp hx]
-    exact H.one_mem
-  let ψ : H.comap f →* H := (f.comp (H.comap f).subtype).codRestrict _ fun x => x.2
-  have hψ : Function.Surjective ψ := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hψker : ψ.ker = f.ker.subgroupOf (H.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, ← OneMemClass.coe_eq_one]
-    rfl
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, hψker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerle).toEquiv] at h1
-  exact h1
 
 theorem prime_eq_three_five_seven {s : ℕ} (hs : s.Prime) (h3 : 3 ≤ s) (h7 : s ≤ 7) :
     s = 3 ∨ s = 5 ∨ s = 7 := by
@@ -162,7 +146,7 @@ theorem isSolvable_normalizer_of_elementary_pi
     rw [hT₀def, Subgroup.card_map_of_injective N.subtype_injective, hW]
     norm_num
   have hT₀2 : IsPGroup 2 T₀ := IsPGroup.of_card (n := 2) (by rw [hT₀card]; norm_num)
-  have hT₀ : IsKleinFour T₀ := isKleinFour_of_card_four hT₀card fun x =>
+  have hT₀ : IsKleinFour T₀ := ABGTheoremB.isKleinFour_of_card_four' hT₀card fun x =>
     Subtype.ext (h.mul_self_of_isPGroup_two hp3 hT₀2 x.2)
   have hAcard := h.card_le_cube hp3 hrq hAr hAexp hT₀ hT₀N
   have : IsElementaryAbelian r A :=
@@ -221,7 +205,7 @@ theorem isSolvable_normalizer_of_elementary_pi
     have hScard : Nat.card (P.mapSurjective hφ' : Subgroup X) = 4 := by
       rw [Sylow.card_eq_multiplicity, factorization_two_eq_two h4X h8X]
       norm_num
-    refine isKleinFour_of_card_four hScard fun x => ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hScard fun x => ?_
     obtain ⟨_, ⟨n, hn, rfl⟩⟩ := x
     have hn2 : IsPGroup 2 ((P : Subgroup N).map N.subtype) := P.isPGroup.map _
     have hnn := h.mul_self_of_isPGroup_two hp3 hn2 ⟨n, hn, rfl⟩
@@ -235,13 +219,13 @@ theorem isSolvable_normalizer_of_elementary_pi
     set OG : Subgroup G := Ot.map N.subtype
     have hOtn : Ot.Normal := Subgroup.Normal.comap inferInstance φ'
     have hOcard : Nat.card OG = Nat.card (pPrimeCore 2 X) * Nat.card φ.ker := by
-      rw [Subgroup.card_map_of_injective N.subtype_injective, card_comap_of_surjective hφ',
+      rw [Subgroup.card_map_of_injective N.subtype_injective, FeitThompson.natCard_comap_of_surjective hφ',
         MonoidHom.ker_rangeRestrict]
     have hOodd : ¬ 2 ∣ Nat.card OG := by
       rw [hOcard]
       intro h2
       rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2 with h2 | h2
-      · exact Nat.not_even_iff_odd.mpr Suzuki.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
+      · exact Nat.not_even_iff_odd.mpr ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
       · exact hkerodd h2
     have hT₀OG : T₀ ≤ Subgroup.normalizer (OG : Set G) := by
       rintro _ ⟨t, ht, rfl⟩
@@ -312,16 +296,16 @@ theorem isSolvable_normalizer_of_elementary_pi
     ·
       apply hXns
       have hLs : Group.IsSolvable L := by
-        refine isSolvable_of_card_eq_two_pow_mul_three_pow (a := 2) (b := 1) ?_
+        refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 2) (b := 1) ?_
         rw [hLcard]
         norm_num
       have hQs : Group.IsSolvable (Y ⧸ L) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (by
         rw [← Subgroup.index]
         exact hLi)
-      have hYs : Group.IsSolvable Y := isSolvable_of_normal L hLs hQs
+      have hYs : Group.IsSolvable Y := GorensteinWalter.isSolvable_of_normal_solvable_quotient_solvable L hLs hQs
       have hOs : Group.IsSolvable (pPrimeCore 2 X) :=
-        CFSG.FeitThompson.isSolvable_of_odd_natCard _ Suzuki.odd_card_pPrimeCore
-      exact isSolvable_of_normal (pPrimeCore 2 X) hOs hYs
+        CFSG.FeitThompson.isSolvable_of_odd_natCard _ ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
+      exact GorensteinWalter.isSolvable_of_normal_solvable_quotient_solvable (pPrimeCore 2 X) hOs hYs
     ·
       obtain ⟨e₅⟩ := nonempty_psl2_equiv_psl24 K hKcard
       exact h.lemma_7_6 hp3 (hinv _ e₅.symm.toMonoidHom e₅.symm.injective)
@@ -388,7 +372,7 @@ theorem isSolvable_normalizer_of_isPGroup_pi
   have hA := h.isSolvable_normalizer_of_elementary_pi hp3 hrq (A := omegaZ H r)
     (hH.to_le omegaZ_le) (fun x hx => pow_eq_one_of_mem_omegaZ hx)
     (fun x hx y hy => mul_comm_of_mem_omegaZ hx hy) (omegaZ_ne_bot hH hH1)
-  exact isSolvable_of_le normalizer_le_normalizer_omegaZ hA
+  exact isSolvable_of_le_of_isSolvable normalizer_le_normalizer_omegaZ hA
 
 end JTHyp
 

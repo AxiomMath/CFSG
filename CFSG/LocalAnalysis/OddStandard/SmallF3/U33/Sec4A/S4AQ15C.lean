@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ14G
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ15A
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem q15_Y_le (h : L41GPh10 t L S x₁ x₂ lam rho) :
 theorem q15_Q1_le_Q (h : L41GPh8 t L S x₁ x₂ lam rho) :
     l41Q1 t x₁ x₂ rho ≤ l41Q t x₁ x₂ rho := by
   unfold l41Q1
-  exact q15_commutator_le (q14_mem_normalizer_Q (q14_rho_mem_M h))
+  exact commutator_zpowers_le_self (q14_mem_normalizer_Q (q14_rho_mem_M h))
 
 end Q15C0
 
@@ -73,7 +75,7 @@ theorem q15_orderOf_tbar (h : L41GPh10 t L S x₁ x₂ lam rho) :
   refine orderOf_eq_prime ?_ ?_
   · have ht2 : (⟨t, q14_t_mem_Q h.toL41GPh8⟩ : ↥(l41Q t x₁ x₂ rho)) ^ 2 = 1 := by
       apply Subtype.ext
-      simp [pow_two, t_mul_self h.hyp]
+      simp [pow_two, S4B.p12a_hyp_t_sq h.hyp]
     unfold q15Tbar
     rw [← QuotientGroup.mk_pow, ht2]
     simp

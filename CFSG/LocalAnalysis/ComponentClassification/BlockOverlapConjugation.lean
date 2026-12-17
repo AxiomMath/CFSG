@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,7 +13,7 @@ theorem inf {G : Type*} [Group G] (factor overgroup : Subgroup G)
       factor.map (MulAut.conj actor).toMonoidHom ⊓ overgroup := by
   rw [Subgroup.map_inf _ _ _ (MulAut.conj actor).injective]
   have hnormalizes := (Subgroup.le_normalizer : overgroup ≤ Subgroup.normalizer (overgroup : Set G)) hactor
-  rw [(CommutingComponentFamily.normalizer_iff_conjugate_eq overgroup actor).mp hnormalizes]
+  rw [(mem_normalizer_iff_map_eq overgroup actor).mp hnormalizes]
 
 theorem original {G : Type*} [Group G] (component first : Subgroup G) (actor moving : G)
     (hmoving : moving ∈ (UniversalOrbitBlock.normalizer component).map (MulAut.conj actor).toMonoidHom) :

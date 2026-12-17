@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46dTools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46c
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1NoSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSwap
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -122,7 +125,7 @@ theorem isLemma46d_of_ne
   have hKbφ : KBar L β = (swapDiag K₀ tb hc).range :=
     hKb.trans (centralizerResidual_sup_eq_range K₀ htb2 hc hK₀perf)
   have hO₀ : pPrimeCore 2 ↥K₀ = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hO hK₀.2
-  have hZ₀ : IsPGroup 2 ↥(center ↥K₀) := isPGroup_center_of_pPrimeCore_eq_bot hO₀
+  have hZ₀ : IsPGroup 2 ↥(center ↥K₀) := Sol78.center_isPGroup_two hO₀
   have hOR : pPrimeCore 2 ↥(swapDiag K₀ tb hc).range = ⊥ :=
     pPrimeCore_eq_bot_of_surjective_of_isQuasisimple hK₀.1 hZ₀ _
       (swapDiag K₀ tb hc).rangeRestrict_surjective
@@ -132,8 +135,8 @@ theorem isLemma46d_of_ne
       (QuotientGroup.congr _ _ (MulEquiv.subgroupCongr hKbφ.symm)
         (pPrimeCore_map_iso 2 _))).trans eK
   have hmR : Blueprint.LieModel ↥(swapDiag K₀ tb hc).range .PSL 2 p (f / 2) :=
-    GSThmB.OddQuot.lieModel_of_equiv eR.symm (hσ.lieModel_bar_K hFC hKC i j)
-  have : IsSimpleGroup ↥(swapDiag K₀ tb hc).range := isSimpleGroup_of_lieModel_psl2 hmR
+    Blueprint.LieModel.of_mulEquiv eR.symm (hσ.lieModel_bar_K hFC hKC i j)
+  have : IsSimpleGroup ↥(swapDiag K₀ tb hc).range := Blueprint.LieModel.isSimpleGroup_psl_two hmR
   have hZR : center ↥(swapDiag K₀ tb hc).range = ⊥ :=
     (LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hmR)).2
   have hAcen := inf_le_centralizer_sup K₀ hc
@@ -145,7 +148,7 @@ theorem isLemma46d_of_ne
     rw [conj_conj_of_sq_eq_one htb2]
     exact hb
   have hφE : ∀ k : ↥K₀, swapDiag K₀ tb hc k ∈ K₀ ⊔ K₀.map (MulAut.conj tb).toMonoidHom :=
-    fun k => mul_mem (mem_sup_left k.2) (mem_sup_right ⟨k, k.2, rfl⟩)
+    fun k => mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right ⟨k, k.2, rfl⟩)
   have hAinv : ∀ a ∈ K₀ ⊓ K₀.map (MulAut.conj tb).toMonoidHom, MulAut.conj tb a = a⁻¹ := by
     intro a ha
     have hφa : (⟨swapDiag K₀ tb hc ⟨a, ha.1⟩, ⟨_, rfl⟩⟩ : ↥(swapDiag K₀ tb hc).range) ∈
@@ -192,7 +195,7 @@ theorem isLemma46d_of_ne
   have eZ : ↥K₀ ⧸ center ↥K₀ ≃* ↥(swapDiag K₀ tb hc).range :=
     (QuotientGroup.quotientMulEquivOfEq hkerφ.symm).trans (QuotientGroup.quotientKerEquivRange _)
   have hmK₀ : Blueprint.LieModel (↥K₀ ⧸ center ↥K₀) .PSL 2 p (f / 2) :=
-    GSThmB.OddQuot.lieModel_of_equiv eZ.symm hmR
+    Blueprint.LieModel.of_mulEquiv eZ.symm hmR
   have hA : K₀ ⊓ K₀.map (MulAut.conj tb).toMonoidHom = ⊥ := by
     by_contra hA
     have hA2 : IsPGroup 2 ↥(K₀ ⊓ K₀.map (MulAut.conj tb).toMonoidHom) := by
@@ -200,7 +203,7 @@ theorem isLemma46d_of_ne
       have hxc : (⟨x, x.2.1⟩ : ↥K₀) ∈ center ↥K₀ := by
         rw [mem_center_iff]
         intro y
-        exact Subtype.ext (mem_centralizer_iff.mp (hAcen x.2) _ (mem_sup_left y.2))
+        exact Subtype.ext (mem_centralizer_iff.mp (hAcen x.2) _ (Subgroup.mem_sup_left y.2))
       obtain ⟨k, hk⟩ := hZ₀ ⟨_, hxc⟩
       refine ⟨k, Subtype.ext ?_⟩
       have := congrArg (fun y : ↥(center ↥K₀) => ((y : ↥K₀) : MBar β)) hk
@@ -236,7 +239,7 @@ theorem isLemma46d_of_ne
       mem_centralizer_iff.mp (hAcen a.2) y (by rw [hE]; exact hy)
     have haE : (a : MBar β) ∈ layer (MBar β) := by
       rw [← hE]
-      exact mem_sup_left a.2.1
+      exact Subgroup.mem_sup_left a.2.1
     have haZ : (a : MBar β) ∈ (center ↥(layer (MBar β))).map (layer (MBar β)).subtype := by
       refine ⟨⟨a, haE⟩, ?_, rfl⟩
       rw [SetLike.mem_coe, mem_center_iff]
@@ -314,7 +317,7 @@ theorem isLemma46d_of_ne
   refine .inr ⟨K₀, K₀.map (MulAut.conj tb⁻¹).toMonoidHom, by rw [htbinv]; exact hE,
     by rw [htbinv]; exact hA, by rw [htbinv]; exact hc, rfl, ⟨eK₀⟩,
     ⟨(K₀.equivMapOfInjective _ (MulAut.conj tb⁻¹).injective).symm.trans eK₀⟩,
-    GSThmB.OddQuot.lieModel_of_equiv (MulEquiv.subgroupCongr hKbφ.symm) hmR, ?_, ?_⟩
+    Blueprint.LieModel.of_mulEquiv (MulEquiv.subgroupCongr hKbφ.symm) hmR, ?_, ?_⟩
   · apply le_antisymm
     · refine le_inf (hσ.KBar_le_layer hnonab hK hSch hFC hKC i j) ?_
       rw [hKb]

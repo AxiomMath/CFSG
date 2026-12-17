@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67Wreath
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsWeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,70 +32,6 @@ namespace Cfg1667
 variable {M V W₁ W₂ : Subgroup G}
 
 omit [Finite G] in
-private theorem exists_mul_of_mem_sup {W₁ W₂ : Subgroup G}
-    (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) {v : G}
-    (hv : v ∈ W₁ ⊔ W₂) : ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v := by
-  rw [Subgroup.sup_eq_closure] at hv
-  refine Subgroup.closure_induction (p := fun v _ => ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v)
-    ?_ ?_ ?_ ?_ hv
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, W₂.one_mem, by simp⟩
-    · exact ⟨1, W₁.one_mem, x, hx, by simp⟩
-  · exact ⟨1, W₁.one_mem, 1, W₂.one_mem, by simp⟩
-  · rintro x y hx hy ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨b₁, hb₁, b₂, hb₂, rfl⟩
-    exact ⟨a₁ * b₁, W₁.mul_mem ha₁ hb₁, a₂ * b₂, W₂.mul_mem ha₂ hb₂, by
-      calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-        _ = a₁ * (a₂ * b₁) * b₂ := by rw [hcomm b₁ hb₁ a₂ ha₂]
-        _ = a₁ * a₂ * (b₁ * b₂) := by group⟩
-  · rintro x hx ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-    exact ⟨a₁⁻¹, W₁.inv_mem ha₁, a₂⁻¹, W₂.inv_mem ha₂,
-      by rw [← mul_inv_rev a₂ a₁, hcomm a₁ ha₁ a₂ ha₂]⟩
-
-omit [Finite G] in
-private theorem mul_eq_mul_iff {W₁ W₂ : Subgroup G} (hinf : W₁ ⊓ W₂ = ⊥)
-    {a₁ a₂ b₁ b₂ : G} (ha₁ : a₁ ∈ W₁) (ha₂ : a₂ ∈ W₂) (hb₁ : b₁ ∈ W₁) (hb₂ : b₂ ∈ W₂) :
-    a₁ * a₂ = b₁ * b₂ ↔ a₁ = b₁ ∧ a₂ = b₂ := by
-  constructor
-  · intro h
-    have hmem : b₁⁻¹ * a₁ = b₂ * a₂⁻¹ := by
-      calc b₁⁻¹ * a₁ = b₁⁻¹ * (a₁ * a₂) * a₂⁻¹ := by group
-        _ = b₁⁻¹ * (b₁ * b₂) * a₂⁻¹ := by rw [h]
-        _ = b₂ * a₂⁻¹ := by group
-    have h1 : b₁⁻¹ * a₁ ∈ W₁ := W₁.mul_mem (W₁.inv_mem hb₁) ha₁
-    have h2 : b₂ * a₂⁻¹ ∈ W₂ := W₂.mul_mem hb₂ (W₂.inv_mem ha₂)
-    have hbot : b₁⁻¹ * a₁ = 1 := by
-      have : b₁⁻¹ * a₁ ∈ W₁ ⊓ W₂ := ⟨h1, by rw [hmem]; exact h2⟩
-      rw [hinf] at this
-      exact Subgroup.mem_bot.mp this
-    have ha₁eq : a₁ = b₁ := by
-      have h' : b₁ * (b₁⁻¹ * a₁) = b₁ * 1 := congrArg (fun t => b₁ * t) hbot
-      calc a₁ = b₁ * (b₁⁻¹ * a₁) := by group
-        _ = b₁ * 1 := h'
-        _ = b₁ := by rw [mul_one]
-    have h2' : a₁ * a₂ = a₁ * b₂ := by rw [h, ha₁eq]
-    exact ⟨ha₁eq, mul_left_cancel h2'⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
-omit [Finite G] in
-private theorem card_sup_of_commute_of_inf_eq_bot (L R : Subgroup G)
-    (hcomm : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) (hinf : L ⊓ R = ⊥) :
-    Nat.card (L ⊔ R : Subgroup G) = Nat.card L * Nat.card R := by
-  let f : ↥L × ↥R → ↥(L ⊔ R) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G),
-      mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    refine ⟨?_, ?_⟩
-    · rintro ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ h
-      have hG : (x₁ : G) * (y₁ : G) = (x₂ : G) * (y₂ : G) := congrArg Subtype.val h
-      have huniq := (mul_eq_mul_iff hinf x₁.2 y₁.2 x₂.2 y₂.2).mp hG
-      exact Prod.ext (Subtype.ext huniq.1) (Subtype.ext huniq.2)
-    · intro z
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup hcomm z.2
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), Subtype.ext hxy⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
-omit [Finite G] in
 theorem card_V (h : Cfg1667 M V W₁ W₂) : Nat.card V = 16 := by
   have hW₁V : W₁ ≤ V := by rw [← h.sup_eq]; exact le_sup_left
   have hW₂V : W₂ ≤ V := by rw [← h.sup_eq]; exact le_sup_right
@@ -110,19 +48,13 @@ theorem le_M (h : Cfg1667 M V W₁ W₂) : V ≤ M := by
   exact Subgroup.le_normalizer
 
 omit [Finite G] in
-private theorem conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup A B _
-
-omit [Finite G] in
 theorem conj (h : Cfg1667 M V W₁ W₂) (g : G) :
     Cfg1667 (conjSubgroup M g) (conjSubgroup V g) (conjSubgroup W₁ g) (conjSubgroup W₂ g) := by
   refine ⟨E3.isElemAbelian_conjSubgroup h.elemAbelian g, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [← conjSubgroup_sup, h.sup_eq]
+  · simp only [← WeakClosure81.nineThree_conj_sup, h.sup_eq]
   · simp only [← E3.conjSubgroup_inf, h.inf_eq, E3.conjSubgroup_bot]
-  · simp only [E3.card_conjSubgroup, h.card₁]
-  · simp only [E3.card_conjSubgroup, h.card₂]
+  · simp only [S153E.card_conjSubgroup153, h.card₁]
+  · simp only [S153E.card_conjSubgroup153, h.card₂]
   · simp only [← E3.conjSubgroup_normalizer, h.normalizer_eq]
   · intro m hm
     set m' : G := g * m * g⁻¹ with hm'def
@@ -144,7 +76,7 @@ theorem conj (h : Cfg1667 M V W₁ W₂) (g : G) :
       rw [E3.conjSubgroup_conj_inv] at hmono
       rwa [hF'def]
     have hF'4 : 4 ≤ Nat.card F' := by
-      rw [hF'def, E3.card_conjSubgroup]
+      rw [hF'def, S153E.card_conjSubgroup153]
       exact hF4
     have hle : centralizer (F' : Set G) ≤ M := h.centralizer_le F' hF'V hF'4
     have hcentral : conjSubgroup (centralizer (F' : Set G)) g = centralizer (F : Set G) := by
@@ -162,7 +94,7 @@ theorem conj (h : Cfg1667 M V W₁ W₂) (g : G) :
     have hinf : (conjSubgroup V g ⊓ conjSubgroup (conjSubgroup V g) y : Subgroup G)
         = conjSubgroup (V ⊓ conjSubgroup V y') g := by
       rw [hc, ← E3.conjSubgroup_inf]
-    rw [hinf, E3.card_conjSubgroup]
+    rw [hinf, S153E.card_conjSubgroup153]
     exact h.card_inf_le y' hy'M
   · intro y hyle
     set y' : G := g * y * g⁻¹ with hy'def

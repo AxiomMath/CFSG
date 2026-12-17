@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46NQ1N
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,7 +30,7 @@ theorem mem_normalizer_Q0 {g : X} (hz : g * S.z * g⁻¹ ∈ S.Q0 I.yi I.ki D.w�
     (h1 : g * D.w₁ * g⁻¹ ∈ S.Q0 I.yi I.ki D.w₁ D.w₂)
     (h2 : g * D.w₂ * g⁻¹ ∈ S.Q0 I.yi I.ki D.w₁ D.w₂) :
     g ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X) :=
-  mem_normalizer_of_conj_mem fun q hq => conj_mem_closure (fun x hx => by
+  mem_normalizer_of_forall fun q hq => RankThree.PartTwo.Sec21.Hering233i.conj_mem_of_mem_closure (fun x hx => by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl
     · exact hz
@@ -59,7 +62,7 @@ theorem E_normalizer {e : X} (he : e ∈ I.E) :
     e ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X) := by
   obtain ⟨p, rfl⟩ := I.eq_wV he
   have hM := Mat.of_mem_centralizer (I.E_le_centralizer he)
-  obtain ⟨hz, hy, hk⟩ := D.E0_gens hM (fun a b d => by rw [lin_bas_self])
+  obtain ⟨hz, hy, hk⟩ := D.E0_gens hM (fun a b d => by rw [CFSG.ComponentClassification.HSFLit.A7Base.Inst.lin_bas_self])
   refine D.mem_normalizer_Q0 hz hy hk ?_ ?_
   · obtain ⟨f, hf, hf'⟩ := conj_E Rl.rel.m1 (fun e => (E_conj_E0 D.ε e).1) (M1C_sq D.ε) p
     rw [hf']; exact mul_mem (I.w₁_mem_Q0 _ _) (I.E0_le_Q0 _ _ hf)
@@ -95,7 +98,7 @@ theorem d_normalizer : D.d ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X)
 
 theorem u_conj_w₁ : ∃ φ : V4, φ.2.2.1 = 0 ∧ D.u * D.w₁ * D.u⁻¹ = D.w₁ * I.wV φ := by
   have huM := D.u_mat
-  have huiM : I.Mat D.u⁻¹ xCols := huM.inv xCols_xCols
+  have huiM : I.Mat D.u⁻¹ xCols := huM.inv ComponentClassification.HSFLit.xCols_sq
   have hvu : D.v * D.u = D.u * D.v := D.u_v.symm
   have hM : I.Mat (D.u * D.w₁ * D.u⁻¹) (M1C D.ε) := by
     have := (huM.mul D.w₁_mat).mul huiM
@@ -115,7 +118,7 @@ theorem u_conj_w₁ : ∃ φ : V4, φ.2.2.1 = 0 ∧ D.u * D.w₁ * D.u⁻¹ = D.
 
 theorem u_conj_w₂ : ∃ φ : V4, φ.2.2.1 = 0 ∧ D.u * D.w₂ * D.u⁻¹ = D.w₁ * D.w₂ * I.wV φ := by
   have huM := D.u_mat
-  have huiM : I.Mat D.u⁻¹ xCols := huM.inv xCols_xCols
+  have huiM : I.Mat D.u⁻¹ xCols := huM.inv ComponentClassification.HSFLit.xCols_sq
   have hvu : D.v * D.u = D.u * D.v := D.u_v.symm
   have hM : I.Mat (D.u * D.w₂ * D.u⁻¹) (M3C D.ε) := by
     have := (huM.mul D.w₂_mat).mul huiM
@@ -160,7 +163,7 @@ theorem centralizer_normalizer {c : X} (hc : c ∈ centralizer (I.E : Set X))
     rw [← this]
     exact mul_mem (inv_mem (le_normalizer (D.E_le_Q₁ he))) hcQ
   have hkN : k ∈ normalizer (S.Q0 I.yi I.ki D.w₁ D.w₂ : Set X) := by
-    refine mem_normalizer_of_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     have hqQ₁ : q ∈ D.Q₁ := by
       obtain ⟨a, b, f, hf, rfl⟩ := Rl.rel.mem_Q0_iff.mp hq
       exact mul_mem (mul_mem (pow_mem D.w₂_Q₁ _) (pow_mem D.w₁_Q₁ _))
@@ -173,7 +176,7 @@ include Rl in
 theorem Q0_invariant {n : X}
     (hn : n ∈ normalizer (I.E : Set X) ⊓ normalizer (D.Q₁ : Set X)) :
     (S.Q0 I.yi I.ki D.w₁ D.w₂).map (MulAut.conj n).toMonoidHom = S.Q0 I.yi I.ki D.w₁ D.w₂ := by
-  apply map_conj_eq_of_mem_normalizer
+  apply map_conj_eq_of_mem_normalizer'
   obtain ⟨ε', hε', hcl⟩ := I.classify H
   rw [eps_eq hε' D.hε] at hcl
   obtain ⟨a, b, c, σ₁, h₁, σ₂, h₂, h12, hcols⟩ := hcl ⟨n, hn.1⟩

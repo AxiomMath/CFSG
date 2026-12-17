@@ -30,11 +30,11 @@ theorem false_of_two_tori
     exists_elemAbelian_permutes_of_isL3 ctx.memC.1.le (ctx.hyp54.2 L ctx.memC).1 ctx.shapeL
   have hA₀M : A₀ ≤ D.M := hA₀L.trans hLM
   have hns : s13_NormalSimple (Bar2 D.M) := normalSimple_of_hyp1754 D hThin ctx.hyp54
-  have hLcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent ctx.memC
-  have hKcomp : CFSG.IsComponent (barImage D.M K) := s13_barImage_isComponent hK
+  have hLcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent ctx.memC
+  have hKcomp : CFSG.IsComponent (barImage D.M K) := UC22.uc22p22l_barImage_isComponent hK
   have hneComp : barImage D.M K ≠ barImage D.M L := by
     intro heq
-    exact hKne (barImage_injOn_calC hK ctx.memC heq)
+    exact hKne (UC22.uc22p22u_calC_ext hK ctx.memC heq)
   have hcent : barImage D.M L ≤ Subgroup.centralizer (barImage D.M K : Set (Bar2 D.M)) :=
     s13_components_commute hns hLcomp hKcomp (Ne.symm hneComp)
   have hinf : barImage D.M L ⊓ barImage D.M K = ⊥ := by

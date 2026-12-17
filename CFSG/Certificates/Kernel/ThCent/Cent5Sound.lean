@@ -20,8 +20,8 @@ theorem letterOK_sound {R Ri X Y C i j k i' j' k' : ℕ} (hi : i < 8) (hj : j < 
       pkMat R * pkMat X * pkMat Ri = pkMat X ^ i * pkMat Y ^ j * pkMat C ^ k ∧
       pkMat R * pkMat Y * pkMat Ri = pkMat X ^ i' * pkMat Y ^ j' * pkMat C ^ k' := by
   unfold letterOK at h
-  obtain ⟨h1, h⟩ := andB_tt h
-  obtain ⟨h2, h3⟩ := andB_tt h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
   have e1 := congrArg pkMat (Nat.eq_of_beq_eq_true h1)
   have e2 := congrArg pkMat (Nat.eq_of_beq_eq_true h2)
   have e3 := congrArg pkMat (Nat.eq_of_beq_eq_true h3)
@@ -36,7 +36,7 @@ theorem cent5OK_sound {V : ℕ → ℕ} {X Y C : ℕ} {w : List ℕ}
       pkMat (wordR c rm ONE V w) * pkMat Y ≠ pkMat Y * pkMat (wordR c rm ONE V w) ∨
       ∃ k < 5, pkMat (wordR c rm ONE V w) = pkMat C ^ k := by
   unfold cent5OK at h
-  rw [strictF_eq] at h
+  rw [KD.ThCent.L.strictF_eq7] at h
   rcases Bool.or_eq_true_iff.1 h with h1 | h
   · left
     have := neB_sound hk h1

@@ -4,6 +4,8 @@ public import Certificates.Kernel.PermCent.K22230
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23U52Bridge
 import all CFSG.Fischer.F4
+import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -105,8 +107,8 @@ theorem class_facts {N r : ℕ} {G GI T E D S : ℕ → ℕ} {rx : X₀}
   obtain ⟨c, hc, hreach, hcl', hinj⟩ := conjOrb_reps (g := fun k => psi (genX k)) (t := psi rx)
     (by norm_num) hh (prep_genX h0 h1) hcl htr hr ht baseL_lt hK
   obtain ⟨hcard, hconj⟩ := class_of_reps psi psi_injective genX closure_genX rx c hreach hcl'
-    ⟨r, hr, prep_eq (hc r hr) ht⟩ hinj
-  refine ⟨hcard.trans card_X₀, fun y ⟨i, hi, hy⟩ => hconj y ⟨i, hi, prep_eq (hc i hi) hy⟩⟩
+    ⟨r, hr, Suz27216.suzPrep_eq (hc r hr) ht⟩ hinj
+  refine ⟨hcard.trans card_X₀, fun y ⟨i, hi, hy⟩ => hconj y ⟨i, hi, Suz27216.suzPrep_eq (hc i hi) hy⟩⟩
 
 theorem binds_parts :
     matOK codeA (CA.G 0) = true ∧ matOK codeB (CA.G 1) = true ∧
@@ -192,7 +194,7 @@ theorem invol_of_prep {t : ℕ} {σ : Equiv.Perm (Fin 341)} (ht : PRep 341 9 t �
     · exfalso
       have he := Nat.eq_of_beq_eq_true e
       rw [he] at ht
-      exact h1 (prep_eq ht (prep_pidn (by norm_num) (by norm_num)))
+      exact h1 (Suz27216.suzPrep_eq ht (prep_pidn (by norm_num) (by norm_num)))
 
 theorem inClasses_spec {t : ℕ} (h : inClasses true true t = true) :
     (∃ j < 165, CA.T j = t) ∨ ∃ j < 2970, CB.T j = t := by
@@ -204,7 +206,7 @@ theorem inClasses_spec {t : ℕ} (h : inClasses true true t = true) :
 
 theorem card_factorization : 2 ^ (Nat.card X₀).factorization 2 = 1024 := by
   rw [card_X₀, show (13685760 : ℕ) = 2 ^ 10 * 13365 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
@@ -216,7 +218,7 @@ theorem card_centralizer_of_involution (x : X₀)
   obtain ⟨hS, hSmem⟩ := sylow_facts
   have hpx : IsPGroup 2 (zpowers x) := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx,
     pow_one])
-  obtain ⟨g, hg⟩ := exists_conj_mem_of_card (p := 2) (closure (sylX '' {k | k < 4}))
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem_of_card_eq (r := 2) (closure (sylX '' {k | k < 4}))
     (by rw [hS, card_factorization]) hpx
   obtain ⟨i, hi, hy⟩ := hSmem _ hg
   have hx2 : x * x = 1 := by

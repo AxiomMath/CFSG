@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.HMathieu.BfsSound
 public import CFSG.Certificates.Kernel.TreeKSound
 public import CFSG.Certificates.Kernel.MathieuAut.InAutKSound
 public import CFSG.Quasithin.Background.HMathieuPT24
+import CFSG.Init.Data.Array.Set
 
 public section
 
@@ -46,7 +47,7 @@ theorem invPairOK_of_hasArr {σ : Equiv.Perm (Fin 24)} {a b : Array Nat} (ha : H
 
 theorem size_invArr (a : Array Nat) : (invArr a).size = 24 := by
   unfold invArr
-  rw [size_foldl_set (fun i => a[i]!)]
+  rw [foldl_set_size (fun i => a[i]!)]
   simp
 
 theorem invArr_eq {σ : Equiv.Perm (Fin 24)} {a b : Array Nat} (ha : HasArr σ a)

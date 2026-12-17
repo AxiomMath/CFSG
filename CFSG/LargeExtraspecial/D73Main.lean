@@ -55,7 +55,7 @@ theorem nonempty_mulEquiv_SL_of_setting (hNode : NodeStatement) {G : Type} [Grou
   · have hxB : g * S.z * g⁻¹ ∉ cornerB hN z φ := fun hB => by
       rw [hSz] at hB
       have h := (cornerA_inf_cornerB hN z hz φ) ▸ (mem_inf.mpr ⟨hxA, hB⟩)
-      rcases (Setting.mem_zpowers_iff_of_mul_self hzz).mp h with h | h
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hzz).mp h with h | h
       · exact hx1 h
       · exact hgz h
     exact nonempty_mulEquiv_SL_of_maxEA hNode hnab hN h2 S hw (maxEA_cornerB hN z hz φ)

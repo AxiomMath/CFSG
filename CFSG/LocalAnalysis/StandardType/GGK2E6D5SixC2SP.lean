@@ -13,7 +13,7 @@ theorem exists_d5_six_c2sp_basis_of_cartan
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {u : Fin 5 → V} {α : Fin 5 → Module.Dual (ZMod 3) V} {x : V}
     (hφ : ∀ i, α i (u i) = 2)
-    (hK : ∀ i j, α i (u j) = (CartanMatrix.D 5 i j : ZMod 3))
+    (hK : ∀ i j, α i (u j) = ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (hx0 : x ≠ 0) (hαx : ∀ i, α i x = 0)
     (hfin : Module.finrank (ZMod 3) V = 6) :
     ∃ b : Module.Basis (Fin 6) (ZMod 3) V,
@@ -24,10 +24,13 @@ theorem exists_d5_six_c2sp_basis_of_cartan
   have huH : ∀ i, u i ∈ H := fun i => Submodule.subset_span (Set.mem_range_self i)
   have hdet : (Matrix.of fun i j : Fin 5 => α i (u j)).det ≠ 0 := by
     have hmat : (Matrix.of fun i j : Fin 5 => α i (u j)) =
-        (CartanMatrix.D 5).map (fun z : ℤ => (z : ZMod 3)) := by
+        ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (fun z : ℤ => (z : ZMod 3)) := by
       ext i j
       simp [hK]
-    rw [hmat, ← Int.cast_det, CartanMatrix.D_det (by norm_num : 2 ≤ 5)]
+    rw [hmat, ← Int.cast_det,
+      show (CartanMatrix.D 5).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D 5).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by norm_num : 2 ≤ 5)]
     decide
   have hxH : x ∉ H := by
     intro hxmem
@@ -44,7 +47,8 @@ theorem exists_d5_six_c2sp_basis_of_cartan
   let uH : Fin 5 → H := fun i => ⟨u i, huH i⟩
   let αH : Fin 5 → Module.Dual (ZMod 3) H := fun i => (α i).comp H.subtype
   have hφH : ∀ i, αH i (uH i) = 2 := fun i => hφ i
-  have hKH : ∀ i j, αH i (uH j) = (CartanMatrix.D 5 i j : ZMod 3) := fun i j => hK i j
+  have hKH : ∀ i j, αH i (uH j) = ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j : ZMod 3) :=
+    fun i j => hK i j
   have hspanH : Submodule.span (ZMod 3) (Set.range uH) = ⊤ :=
     (Submodule.span_range_subtype_eq_top_iff H huH).mpr rfl
   obtain ⟨bH, hbH⟩ := ZS.exists_monomial_basis_of_cartan_D (p := 3) (by norm_num)

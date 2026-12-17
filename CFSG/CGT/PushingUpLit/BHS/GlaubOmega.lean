@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.GlaubThmOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +24,7 @@ theorem commV_A_eq : commV A = fixV A := h.lemma_three.1
 
 theorem quad_move {a : MulAut V} (ha : a ∈ A) (v : V) : a v * v⁻¹ ∈ fixV A := by
   rw [← h.commV_A_eq]
-  exact G6.mem_commV_of_mem ha v
+  exact AGLEmbeddingD2.GN.mem_commV_gen' ha v
 
 theorem sup_fixV_eq_top :
     fixV A ⊔ fixV (A.map (MulAut.conj k).toMonoidHom) = ⊤ := h.lemma_three.2.2.1
@@ -64,7 +67,7 @@ theorem exists_apply_eq {v u : V} (hv : v ∉ fixV A) (hu : u * v⁻¹ ∈ fixV 
       rw [MulAut.mul_apply, h2]
       simp
     have hmem : v ∈ fixV (Subgroup.zpowers ((a' : MulAut V)⁻¹ * (a : MulAut V))) :=
-      Glauberman.mem_fixV_zpowers.2 hcy
+      Quasithin.mem_fixV_zpowers_iff_apply.2 hcy
     rw [h.fixV_zpowers_eq hcA hc1] at hmem
     exact hv hmem
   have hcard : Nat.card A = Nat.card (fixV A) := h.card_fixV_A.symm
@@ -80,8 +83,8 @@ theorem mem_M_of_fixes {g : MulAut V} (hg : g ∈ G) {v : V} (hv : v ∈ fixV A)
   by_contra hgM
   have hgen := h.gen g hg hgM
   have hvG : v ∈ fixV G := by
-    rw [← hgen, fixV_sup]
-    exact ⟨hv, Glauberman.mem_fixV_zpowers.2 hgv⟩
+    rw [← hgen, RankThree.S4Free.Stell.fixV_sup_eq_inf]
+    exact ⟨hv, Quasithin.mem_fixV_zpowers_iff_apply.2 hgv⟩
   rw [h.fix] at hvG
   exact hv1 hvG
 
@@ -182,10 +185,10 @@ theorem mem_M_of_apply_eq {g : MulAut V} (hg : g ∈ G) {v w : V} (hv : v ∈ fi
       rwa [hgen] at hle
     have hcard : Nat.card G ≤ Nat.card M := by
       have := Subgroup.card_le_of_le hGle
-      rwa [card_map_conj] at this
+      rwa [LocalAnalysis.GLTheoremA.H1017.card_map_conj] at this
     exact h.lt.ne (Subgroup.eq_of_le_of_card_ge h.lt.le hcard)
   have hMgeq : M.map (MulAut.conj g).toMonoidHom = M :=
-    Subgroup.eq_of_le_of_card_ge hMgM (by rw [card_map_conj])
+    Subgroup.eq_of_le_of_card_ge hMgM (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj])
   have hgN : g ∈ Subgroup.normalizer (M : Set (MulAut V)) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.2 hMgeq
   have hle : M ≤ G ⊓ Subgroup.normalizer (M : Set (MulAut V)) :=
@@ -287,7 +290,7 @@ theorem map_conj_le_of_mem_M {m : MulAut V} (hm : m ∈ M) :
 
 theorem map_conj_eq_of_mem_M {m : MulAut V} (hm : m ∈ M) :
     A.map (MulAut.conj m).toMonoidHom = A :=
-  Subgroup.eq_of_le_of_card_ge (h.map_conj_le_of_mem_M hm) (by rw [card_map_conj])
+  Subgroup.eq_of_le_of_card_ge (h.map_conj_le_of_mem_M hm) (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj])
 
 theorem fixV_B_ne_bot : fixV (A.map (MulAut.conj k).toMonoidHom) ≠ ⊥ := by
   rw [← Subgroup.one_lt_card_iff_ne_bot, h.lemma_three.2.2.2.2.1,
@@ -301,9 +304,9 @@ theorem conj_mem_normalizer_B {m : MulAut V} (hm : m ∈ M) :
   apply Subgroup.mem_normalizer_iff_map_conj_eq.2
   have e1 : (A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj (k * m * k⁻¹)).toMonoidHom =
       A.map (MulAut.conj (k * m)).toMonoidHom := by
-    rw [Glauberman.map_conj_map_conj, show k * m * k⁻¹ * k = k * m by group]
+    rw [ct2_map_map, show k * m * k⁻¹ * k = k * m by group]
   have e2 : (A.map (MulAut.conj m).toMonoidHom).map (MulAut.conj k).toMonoidHom =
-      A.map (MulAut.conj (k * m)).toMonoidHom := Glauberman.map_conj_map_conj k m A
+      A.map (MulAut.conj (k * m)).toMonoidHom := ct2_map_map k m A
   show (A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj (k * m * k⁻¹)).toMonoidHom =
     A.map (MulAut.conj k).toMonoidHom
   rw [e1, ← e2, h.map_conj_eq_of_mem_M hm]
@@ -328,7 +331,7 @@ theorem not_le_map_conj_M : ¬ A ≤ M.map (MulAut.conj k).toMonoidHom := by
     le_pCoreOf_of_le_normalizer 2 h.B_le_G hGN hB2
   rw [h.o2] at hBle
   have hcard : Nat.card A = 1 := by
-    rw [← card_map_conj k A, le_bot_iff.1 hBle, Subgroup.card_bot]
+    rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj k A, le_bot_iff.1 hBle, Subgroup.card_bot]
   exact h.ne (Subgroup.eq_bot_of_card_eq _ hcard)
 
 theorem swap : GlPair G (M.map (MulAut.conj k).toMonoidHom) (S.map (MulAut.conj k).toMonoidHom)
@@ -336,7 +339,7 @@ theorem swap : GlPair G (M.map (MulAut.conj k).toMonoidHom) (S.map (MulAut.conj 
   toGlHyp := h.toGlHyp.conj h.hk
   hk := G.inv_mem h.hk
   hAk := by
-    rw [map_conj_inv_map_conj]
+    rw [map_conj_inv_map_conj_eq]
     exact h.not_le_map_conj_M
 
 theorem exists_moufang {a : MulAut V} (ha : a ∈ A) (ha1 : a ≠ 1) :
@@ -363,7 +366,7 @@ theorem exists_moufang {a : MulAut V} (ha : a ∈ A) (ha1 : a ≠ 1) :
     exact ha1 (h.eq_one_of_trivial_stab (x := a) (fun v hv => (mem_fixV.1 hv) a ha)
       (fun v => h.quad_move ha v) hfix)
   obtain ⟨b', hb'B, hb'⟩ := h.swap.exists_mul_apply_mem (h.A_le_G ha) hakM
-  rw [map_conj_inv_map_conj] at hb'
+  rw [map_conj_inv_map_conj_eq] at hb'
   refine ⟨b'⁻¹, (A.map (MulAut.conj k).toMonoidHom).inv_mem hb'B, ?_, ?_⟩
   · intro hb1
     have hb'1 : b' = 1 := inv_eq_one.1 hb1
@@ -386,14 +389,14 @@ theorem exists_moufang {a : MulAut V} (ha : a ∈ A) (ha1 : a ≠ 1) :
     have e1 : A.map (MulAut.conj (b' * a * k)).toMonoidHom = A := h.map_conj_eq_of_mem_M hy
     have e2 : ((A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj a).toMonoidHom).map
         (MulAut.conj b').toMonoidHom = A.map (MulAut.conj (b' * a * k)).toMonoidHom := by
-      rw [Glauberman.map_conj_map_conj a k A, Glauberman.map_conj_map_conj b' (a * k) A,
+      rw [ct2_map_map a k A, ct2_map_map b' (a * k) A,
         mul_assoc]
     calc A.map (MulAut.conj b'⁻¹).toMonoidHom
         = (((A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj a).toMonoidHom).map
             (MulAut.conj b').toMonoidHom).map (MulAut.conj b'⁻¹).toMonoidHom := by
           rw [e2, e1]
       _ = (A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj a).toMonoidHom :=
-          map_conj_inv_map_conj b' _
+          map_conj_inv_map_conj_eq b' _
 
 theorem exists_moufang' {b : MulAut V} (hb : b ∈ A.map (MulAut.conj k).toMonoidHom)
     (hb1 : b ≠ 1) :
@@ -401,7 +404,7 @@ theorem exists_moufang' {b : MulAut V} (hb : b ∈ A.map (MulAut.conj k).toMonoi
       (A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj a).toMonoidHom =
         A.map (MulAut.conj b).toMonoidHom := by
   obtain ⟨a, haA, ha1, hrel⟩ := h.swap.exists_moufang hb hb1
-  rw [map_conj_inv_map_conj] at haA hrel
+  rw [map_conj_inv_map_conj_eq] at haA hrel
   exact ⟨a, haA, ha1, hrel⟩
 
 end GlPair

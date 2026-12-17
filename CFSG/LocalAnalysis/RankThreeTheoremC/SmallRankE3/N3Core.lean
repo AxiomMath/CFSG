@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3SigmaC
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3Key
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -90,7 +91,7 @@ theorem T_le_sup {Zc : Subgroup Γ} (hZc : ∀ k ∈ Zc, ∀ g : Γ, g * k = k *
   by_contra hnot
   have hSle : S ≤ S ⊔ Zc := le_sup_left
   have hZle : Zc ≤ S ⊔ Zc := le_sup_right
-  have hTX : pCoreOf 2 X ≤ X := pCoreOf_two_le X
+  have hTX : pCoreOf 2 X ≤ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X
   have hST : S ≤ pCoreOf 2 X := hSO
   obtain ⟨σ, hσ⟩ := exists_sigma hF hΨ hZc hz
   have hR0T : (S ⊔ Zc) ⊓ pCoreOf 2 X ≤ pCoreOf 2 X := inf_le_right
@@ -279,7 +280,7 @@ theorem partA {Zc : Subgroup Γ} (hZc : ∀ k ∈ Zc, ∀ g : Γ, g * k = k * g)
         obtain ⟨y, hy, t', ht', hxe⟩ := (mem_sup_primeCore_pCore X).mp hxYT
         have hsT : s ∈ pCoreOf 2 X := hSO hs
         have hwT : t' * s * t'⁻¹ ∈ pCoreOf 2 X :=
-          pCoreOf_two_conj X (pCoreOf_two_le X ht') hsT
+          pCoreOf_two_conj X (UniquenessCase.UC22.uc22p20b_pCoreOf_le X ht') hsT
         have hyw : y * (t' * s * t'⁻¹) = (t' * s * t'⁻¹) * y :=
           primeCore_two_commute_pCore X hy hwT
         have e : x * s * x⁻¹ * s⁻¹ = t' * s * t'⁻¹ * s⁻¹ := by

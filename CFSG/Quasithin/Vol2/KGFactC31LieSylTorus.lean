@@ -161,9 +161,9 @@ theorem omega_one_torusGroup_eq {τ : Tag} {K : Type} [Field K] [Finite K] {ζ :
       (rootVec τ K (Pi.single j 1)) _ (hroot _ hr) 11
     have h2 : ((g : (Module.End K (RootModule τ K))ˣ) ^ 11 :
         (Module.End K (RootModule τ K))ˣ) = 1 := hg11
-    rw [h2, Units.val_one, one_apply_eq_self, rootVec_eq_single_of_isRoot hr] at h1
+    rw [h2, Units.val_one, one_apply_eq_self, Chevalley.rootVec_eq_basisVec_of_isRoot hr] at h1
     have h3 := congrArg (fun w => w (Sum.inr ⟨Pi.single j 1, hr⟩)) h1
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
     exact h3.symm
   have hprim : IsPrimitiveRoot (ζ : K) 11 := by
     rw [IsPrimitiveRoot.coe_units_iff, ← hζ]
@@ -265,9 +265,9 @@ theorem omega_one_torusGroup_eq {τ : Tag} {K : Type} [Field K] [Finite K] {ζ :
     intro j
     have hr := isRoot_single τ j
     have h1 := hyroot _ hr
-    rw [hy_root j, rootVec_eq_single_of_isRoot hr] at h1
+    rw [hy_root j, Chevalley.rootVec_eq_basisVec_of_isRoot hr] at h1
     have h3 := congrArg (fun w => w (Sum.inr ⟨Pi.single j 1, hr⟩)) h1
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
     exact Units.ext (by rw [Units.val_one]; exact h3.symm)
   have hθy : θy = 1 := char_eq_one_of_basis θy hθy_e
   have hy1 : ((g * h⁻¹ : (Module.End K (RootModule τ K))ˣ) :
@@ -279,7 +279,7 @@ theorem omega_one_torusGroup_eq {τ : Tag} {K : Type} [Field K] [Finite K] {ζ :
     · exact hy_hVec i
     · show ((g * h⁻¹ : (Module.End K (RootModule τ K))ˣ) : Module.End K (RootModule τ K))
           (Finsupp.single (Sum.inr ⟨β, hβ⟩) 1) = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1
-      rw [← rootVec_eq_single_of_isRoot hβ, hyroot β hβ, hθy]
+      rw [← Chevalley.rootVec_eq_basisVec_of_isRoot hβ, hyroot β hβ, hθy]
       simp
   refine ⟨k, ?_⟩
   have hy_one : g * h⁻¹ = 1 := Units.ext (by rw [Units.val_one]; exact hy1)

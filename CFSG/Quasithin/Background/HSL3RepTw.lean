@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.HSL3S77Fix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -36,30 +37,27 @@ theorem card_fix_eq (f : Module.End (ZMod 2) E) :
     Nat.card {v : E // f v = v} = Nat.card (fixSpace f) :=
   Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixSpace.symm)
 
-theorem card_sub (X : Submodule (ZMod 2) E) : Nat.card X = 2 ^ finrank (ZMod 2) X :=
-  natCard_eq_two_pow X
-
 theorem card_mul_card_le (F X : Submodule (ZMod 2) E) :
     Nat.card F * Nat.card X ≤ Nat.card ↥(F ⊓ X) * Nat.card E := by
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq F X
   have h2 := Submodule.finrank_le (F ⊔ X)
-  rw [card_sub, card_sub, card_sub, natCard_eq_two_pow E, ← pow_add, ← pow_add]
+  rw [H13.L14323.card_submodule, H13.L14323.card_submodule, H13.L14323.card_submodule, natCard_eq_two_pow E, ← pow_add, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
 theorem card_sup_of_inf_eq_bot {X Y : Submodule (ZMod 2) E} (h : X ⊓ Y = ⊥) :
     Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq X Y
   rw [h, finrank_bot, add_zero] at h1
-  rw [card_sub, card_sub, card_sub, ← pow_add, h1]
+  rw [H13.L14323.card_submodule, H13.L14323.card_submodule, H13.L14323.card_submodule, ← pow_add, h1]
 
 theorem card_sup_le (X Y : Submodule (ZMod 2) E) :
     Nat.card ↥(X ⊔ Y) ≤ Nat.card X * Nat.card Y := by
   have h1 := Submodule.finrank_add_le_finrank_add_finrank X Y
-  rw [card_sub, card_sub, card_sub, ← pow_add]
+  rw [H13.L14323.card_submodule, H13.L14323.card_submodule, H13.L14323.card_submodule, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) h1
 
 theorem card_le_of_le {X Y : Submodule (ZMod 2) E} (h : X ≤ Y) : Nat.card X ≤ Nat.card Y := by
-  rw [card_sub, card_sub]
+  rw [H13.L14323.card_submodule, H13.L14323.card_submodule]
   exact Nat.pow_le_pow_right (by norm_num) (Submodule.finrank_mono h)
 
 theorem card_fix_sup_le {f : Module.End (ZMod 2) E} {U U' : Submodule (ZMod 2) E}
@@ -208,7 +206,7 @@ theorem sixteen_mul_card_fix_le {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
       obtain ⟨g, rfl⟩ := iota.surjective h
       have e1 := hτ (g₁⁻¹ * tauT g * g₁) u
       rw [show g₁ * (g₁⁻¹ * tauT g * g₁) * g₁⁻¹ = tauT g by group, tauT_tauT] at e1
-      rw [LinearEquiv.coe_coe, ← e1]
+      rw [LinearEquiv.coe_toLinearMap, ← e1]
       exact ⟨_, U.apply_mem_toSubmodule _ hu, rfl⟩
     let U' : Subrepresentation ρ := ⟨U'₀, hU'inv⟩
     have hU'8 : Nat.card U'₀ = 8 := by
@@ -222,8 +220,8 @@ theorem sixteen_mul_card_fix_le {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
           inf_eq_left.1 (congrArg Subrepresentation.toSubmodule h)
         have heq : U'₀ = U.toSubmodule := by
           refine (Submodule.eq_of_le_of_finrank_eq hle ?_).symm
-          have h1 := card_sub U.toSubmodule
-          have h2 := card_sub U'₀
+          have h1 := H13.L14323.card_submodule U.toSubmodule
+          have h2 := H13.L14323.card_submodule U'₀
           rw [h8] at h1
           rw [hU'8] at h2
           exact Nat.pow_right_injective le_rfl (h1.symm.trans h2)
@@ -257,7 +255,7 @@ theorem sixteen_mul_card_fix_le {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
         (le_of_eq (card_fix_eq_two h8 (repHom U.toRepresentation g') (by
           rw [← map_pow, h3, map_one]) fun h => h1 (hinj (h.trans (map_one _).symm))))
       · obtain ⟨u, hu, hvu⟩ := v.2.2
-        rw [← hvu, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+        rw [← hvu, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
         exact hu
       · apply Subtype.ext
         apply τ.injective

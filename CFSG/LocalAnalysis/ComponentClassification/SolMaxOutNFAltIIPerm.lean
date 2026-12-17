@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36E
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Factors
 
 public section
 
@@ -13,22 +14,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 theorem oddCentGen_le_centralizer (σ : Perm α) : oddCentGen σ ≤ centralizer ({σ} : Set (Perm α)) :=
   (closure_le _).mpr fun _ hπ => mem_centralizer_singleton_iff.mpr hπ.2.1
 
-theorem card_support_of_mem_cycleFactorsFinset {σ : Perm α} (hσ : σ * σ = 1) {c : Perm α}
-    (hc : c ∈ σ.cycleFactorsFinset) : c.support.card = 2 := by
-  have hσ1 : σ ≠ 1 := by
-    rintro rfl
-    simp at hc
-  have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσ) hσ1
-  obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
-  rw [hord] at hk
-  have h1 : c.support.card ∈ σ.cycleType := by
-    rw [Perm.cycleType_def]
-    exact Multiset.mem_map_of_mem _ hc
-  rw [hk] at h1
-  exact Multiset.eq_of_mem_replicate h1
-
 theorem two_mul_card_cycleFactorsFinset {σ : Perm α} (hσ : σ * σ = 1) :
-    2 * σ.cycleFactorsFinset.card = σ.support.card := by
+    2 * σ.cycleFactorsFinset.card = σ.supportFinset.card := by
   by_cases hσ1 : σ = 1
   · subst hσ1
     simp
@@ -43,25 +30,25 @@ theorem two_mul_card_cycleFactorsFinset {σ : Perm α} (hσ : σ * σ = 1) :
   rw [hk, Multiset.card_replicate] at h2
   omega
 
-theorem swap_mem_cycleFactorsFinset {σ : Perm α} (hσ : σ * σ = 1) {v : α} (hv : v ∈ σ.support) :
+theorem swap_mem_cycleFactorsFinset {σ : Perm α} (hσ : σ * σ = 1) {v : α} (hv : v ∈ σ.supportFinset) :
     swap v (σ v) ∈ σ.cycleFactorsFinset := by
   have hσσ : ∀ w, σ (σ w) = w := fun w => by rw [← Perm.mul_apply, hσ, Perm.one_apply]
-  have hv' : v ≠ σ v := fun h => Perm.mem_support.mp hv h.symm
+  have hv' : v ≠ σ v := fun h => Perm.mem_supportFinset_iff.mp hv h.symm
   rw [Perm.mem_cycleFactorsFinset_iff]
   refine ⟨Perm.isCycle_swap hv', fun a ha => ?_⟩
-  rw [Perm.support_swap hv', Finset.mem_insert, Finset.mem_singleton] at ha
+  rw [Perm.supportFinset_swap hv', Finset.mem_insert, Finset.mem_singleton] at ha
   rcases ha with rfl | rfl
   · rw [swap_apply_left]
   · rw [swap_apply_right, hσσ]
 
 theorem exists_swap_eq_of_mem_cycleFactorsFinset {σ : Perm α} (hσ : σ * σ = 1) {c : Perm α}
-    (hc : c ∈ σ.cycleFactorsFinset) : ∃ q ∈ σ.support, c = swap q (σ q) := by
-  obtain ⟨q, r, hqr, rfl⟩ := Perm.card_support_eq_two.mp
+    (hc : c ∈ σ.cycleFactorsFinset) : ∃ q ∈ σ.supportFinset, c = swap q (σ q) := by
+  obtain ⟨q, r, hqr, rfl⟩ := Perm.card_supportFinset_eq_two.mp
     (card_support_of_mem_cycleFactorsFinset hσ hc)
   have hc' := (Perm.mem_cycleFactorsFinset_iff.mp hc).2 q
-    (by rw [Perm.support_swap hqr]; exact Finset.mem_insert_self _ _)
+    (by rw [Perm.supportFinset_swap hqr]; exact Finset.mem_insert_self _ _)
   rw [swap_apply_left] at hc'
-  refine ⟨q, Perm.mem_support.mpr (by rw [← hc']; exact hqr.symm), by rw [hc']⟩
+  refine ⟨q, Perm.mem_supportFinset_iff.mpr (by rw [← hc']; exact hqr.symm), by rw [hc']⟩
 
 theorem oddCentGen_cycleAction_mem (σ : Perm α) (w : ↥(oddCentGen σ)) :
     (Perm.OnCycleFactors.toPermHom σ) (inclusion (oddCentGen_le_centralizer σ) w) ∈
@@ -71,7 +58,7 @@ theorem oddCentGen_cycleAction_mem (σ : Perm α) (w : ↥(oddCentGen σ)) :
   induction hπ using closure_induction with
   | mem π hπ' =>
     rw [Perm.mem_alternatingGroup]
-    refine sign_eq_one_of_odd_orderOf ?_
+    refine CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf ?_
     have h1 : Odd (orderOf (inclusion (oddCentGen_le_centralizer σ)
         (⟨π, subset_closure hπ'⟩ : ↥(oddCentGen σ)))) := by
       rw [← Subgroup.orderOf_coe]
@@ -123,7 +110,7 @@ theorem exists_oddCentGen_cycleAction_eq {σ : Perm α} (hσ : σ * σ = 1)
     have hw₁S : (w₁ : Perm α) ∈ oddCentGen σ := by
       refine subset_oddCentGen ?_ ?_ hw₁o
       · rw [Perm.mem_alternatingGroup]
-        exact sign_eq_one_of_odd_orderOf hw₁o
+        exact CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf hw₁o
       · exact mem_centralizer_singleton_iff.mp w₁.2
     have hτ3 := h3.orderOf
     refine ⟨⟨w₁, hw₁S⟩ ^ 2 ^ b, ?_⟩
@@ -142,10 +129,10 @@ theorem exists_oddCentGen_cycleAction_eq {σ : Perm α} (hσ : σ * σ = 1)
     exact ⟨u⁻¹, by rw [map_inv, map_inv, hu]⟩
 
 theorem exists_mem_of_normal_oddCentGen {σ : Perm α} (hσ : σ * σ = 1)
-    (h10 : 10 ≤ σ.support.card) {N : Subgroup ↥(oddCentGen σ)} (hNn : N.Normal)
+    (h10 : 10 ≤ σ.supportFinset.card) {N : Subgroup ↥(oddCentGen σ)} (hNn : N.Normal)
     (hN : ∃ w ∈ N, (Perm.OnCycleFactors.toPermHom σ)
       (inclusion (oddCentGen_le_centralizer σ) w) ≠ 1)
-    {i₀ i₁ : α} (hi₀ : i₀ ∈ σ.support) (hi₁ : i₁ ∈ σ.support) (h10' : i₁ ≠ i₀)
+    {i₀ i₁ : α} (hi₀ : i₀ ∈ σ.supportFinset) (hi₁ : i₁ ∈ σ.supportFinset) (h10' : i₁ ≠ i₀)
     (h1σ0 : i₁ ≠ σ i₀) :
     ∃ w ∈ N, (w : Perm α) = swap i₀ (σ i₀) * swap i₁ (σ i₁) := by
   classical
@@ -184,8 +171,8 @@ theorem exists_mem_of_normal_oddCentGen {σ : Perm α} (hσ : σ * σ = 1)
   have hc₁ : swap i₁ (σ i₁) ∈ 𝒞 := swap_mem_cycleFactorsFinset hσ hi₁
   set c₀ : ↥𝒞 := ⟨_, hc₀⟩ with hc₀def
   set c₁ : ↥𝒞 := ⟨_, hc₁⟩ with hc₁def
-  have hi₀' : i₀ ≠ σ i₀ := fun h => Perm.mem_support.mp hi₀ h.symm
-  have hi₁' : i₁ ≠ σ i₁ := fun h => Perm.mem_support.mp hi₁ h.symm
+  have hi₀' : i₀ ≠ σ i₀ := fun h => Perm.mem_supportFinset_iff.mp hi₀ h.symm
+  have hi₁' : i₁ ≠ σ i₁ := fun h => Perm.mem_supportFinset_iff.mp hi₁ h.symm
   have hc₀₁ : c₀ ≠ c₁ := by
     intro h
     have h1 := congrArg (fun c : ↥𝒞 => (c : Perm α) i₀) h
@@ -216,8 +203,8 @@ theorem exists_mem_of_normal_oddCentGen {σ : Perm α} (hσ : σ * σ = 1)
     obtain ⟨w, hwN, hw⟩ := h1
     exact ⟨w, hwN, hw⟩
   obtain ⟨q, hq, hpq⟩ := exists_swap_eq_of_mem_cycleFactorsFinset hσ p.2
-  have hq' : q ≠ σ q := fun h => Perm.mem_support.mp hq h.symm
-  have hqi : ∀ {i : α} (hi : i ∈ σ.support),
+  have hq' : q ≠ σ q := fun h => Perm.mem_supportFinset_iff.mp hq h.symm
+  have hqi : ∀ {i : α} (hi : i ∈ σ.supportFinset),
       (⟨swap i (σ i), swap_mem_cycleFactorsFinset hσ hi⟩ : ↥𝒞) ≠ p → q ≠ i ∧ q ≠ σ i := by
     intro i hi hne
     constructor
@@ -230,8 +217,8 @@ theorem exists_mem_of_normal_oddCentGen {σ : Perm α} (hσ : σ * σ = 1)
   obtain ⟨hq0, hq0'⟩ := hqi hi₀ (Ne.symm hp.1)
   obtain ⟨hq1, hq1'⟩ := hqi hi₁ (Ne.symm hp.2)
   have hb : swap q (σ q) * swap i₀ (σ i₀) ∈ oddCentGen σ :=
-    pair_mem_oddCentGen hσ (Perm.mem_support.mp hi₁) (Perm.mem_support.mp hq)
-      (Perm.mem_support.mp hi₀) hq1 hq1' h10'.symm (fun h => h1σ0 (by rw [h, hσσ]))
+    pair_mem_oddCentGen hσ (Perm.mem_supportFinset_iff.mp hi₁) (Perm.mem_supportFinset_iff.mp hq)
+      (Perm.mem_supportFinset_iff.mp hi₀) hq1 hq1' h10'.symm (fun h => h1σ0 (by rw [h, hσσ]))
       (Ne.symm hq0) (fun h => hq0' (by rw [h, hσσ]))
   set bP : ↥(oddCentGen σ) := ⟨_, hb⟩ with hbPdef
   refine ⟨bP * w * bP⁻¹ * w⁻¹, mul_mem (hNn.conj_mem w hwN bP) (inv_mem hwN), ?_⟩

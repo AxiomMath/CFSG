@@ -4,11 +4,13 @@ public import CFSG.CGT.Foote82.T66.CitedCaseII
 public import CFSG.CGT.Foote82.T66.CertProofsOmegaSixA6Centralizer
 public import Certificates.Certificate919121
 public import Certificates.Certificate919122
-public import Certificates.Certificate919123
 import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.AutSix
 import CFSG.LocalAnalysis.Asc75.Helpers
 import Mathlib.Tactic.Group
 import CFSG.LocalAnalysis.Asc75.Conj
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -23,24 +25,6 @@ namespace CaseIIClassAux
 open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.CGT.Foote82.OmegaSix
   CFSG.RankThree.PartTwo CFSG.PGLModel
 open scoped commutatorElement
-
-theorem omClassCheck_holds : omClassCheck () = true :=
-  Certificates.certificate919121.1
-
-theorem centCountCheck_holds : centCountCheck () = true :=
-  Certificates.certificate919121.2
-
-theorem reflOrbitCheck_holds : reflOrbitCheck () = true :=
-  Certificates.certificate919122.1
-
-theorem a6Check_holds : a6Check () = true :=
-  Certificates.certificate919122.2.1
-
-theorem a6CentCheck_holds : a6CentCheck () = true :=
-  Certificates.certificate919122.2.2
-
-theorem closureCheck_holds : closureCheck () = true :=
-  Certificates.certificate919123
 
 private def sOm (i : ℕ) : GL6 :=
   ((gen6 i : ↥(omegaMinusTwo 2)) : GL6)
@@ -79,7 +63,7 @@ private theorem omClassCheck_spec :
           (omegaEnum ()).elems[k] == idA () ||
           ((omClassA ()).lookup (omegaEnum ()).elems[k]).isSome ||
           ((omClassB ()).lookup (omegaEnum ()).elems[k]).isSome) = true := by
-  have h := omClassCheck_holds
+  have h := CFSG.KD.OmegaSix.omClassCheck_ok
   simp only [omClassCheck, Bool.and_eq_true, Array.all_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -161,7 +145,7 @@ private theorem card_inf_centralizer (x : GL6) :
 
 private theorem centCountCheck_spec :
     centCount (marr rMat) = 720 ∧ centCount (marr rAMat) = 576 ∧ centCount (marr rBMat) = 96 := by
-  have h := centCountCheck_holds
+  have h := CFSG.KD.OmegaSix.centCountCheck_ok
   simp only [centCountCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -236,14 +220,12 @@ private theorem cdim6_ne_one_of_twoNZ {t : GL6} (h : twoNZ (glCode t) = true) :
   rw [← vcode_cvec _ (subOneCode_lt t hj), this, vcode_cvec _ (subOneCode_lt t hi)]
 
 private theorem cdim6_one : CaseII.cdim6 (1 : GL6) = 0 := by
-  show Matrix.rank (((1 : GL6) : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2)
-    (ZMod 2)) - 1) = 0
-  rw [Units.val_one, sub_self, Matrix.rank_zero]
+  simp [CaseII.cdim6]
 
 private theorem exists_refl_conj
     {a : GL6} (ha : a ∈ orthogonalMinus 2 (ZMod 2) 1 1)
     (ha1 : CaseII.cdim6 a = 1) : ∃ h ∈ omegaMinusTwo 2, h * rGL * h⁻¹ = a := by
-  have h := reflOrbitCheck_holds
+  have h := CFSG.KD.OmegaSix.reflOrbitCheck_ok
   simp only [reflOrbitCheck, Bool.and_eq_true, Array.all_eq_true] at h
   obtain ⟨hR, hall⟩ := h
   obtain ⟨k, hk, hke⟩ := exists_oEnum ha
@@ -282,18 +264,6 @@ private theorem glCode_commutator {x y : GL6} (hx : x * x = 1) (hy : y * y = 1) 
   rw [commutatorElement_def, hxi, hyi, commArr, isArrCode_glCode.mul, isArrCode_glCode.mul,
     isArrCode_glCode.mul]
 
-private theorem commutator_le_of_relIndex_two {G : Type*} [Group G] {C D : Subgroup G}
-    (h : D.relIndex C = 2) : ⁅C, C⁆ ≤ D := by
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  have hidx : (D.subgroupOf C).index = 2 := h
-  have key : ∀ a b : ↥C, a * b ∈ D.subgroupOf C ↔ (a ∈ D.subgroupOf C ↔ b ∈ D.subgroupOf C) :=
-    fun a b => Subgroup.mul_mem_iff_of_index_two hidx
-  have hm : ⁅(⟨g₁, h₁⟩ : ↥C), ⟨g₂, h₂⟩⁆ ∈ D.subgroupOf C := by
-    rw [commutatorElement_def, key, key, key, inv_mem_iff, inv_mem_iff]
-    tauto
-  exact Subgroup.mem_subgroupOf.mp hm
-
 private theorem omClassB_tree :
     conjTreeOK (omClassB ()) (genA6 ()) (genA6Inv ()) (marr rBMat) = true :=
   omClassCheck_spec.2.1
@@ -308,7 +278,7 @@ private theorem a6_spec :
           omegaMinusTwo 2 ⊓ Subgroup.centralizer {rGL}⁆,
           ∀ t ∈ orthogonalMinus 2 (ZMod 2) 1 1, t * w₁ = w₁ * t → t * w₂ = w₂ * t →
             t = 1 ∨ t = rGL := by
-  have h := a6Check_holds
+  have h := CFSG.KD.OmegaSix.a6Check_ok
   simp only [a6Check, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨hc, hd1⟩, hd2⟩, henum⟩, hsize⟩, hinvs⟩ := h
   obtain ⟨c, hcC, hc2, hcc⟩ := exists_of_isCentInv (y := rGL) hc
@@ -347,7 +317,7 @@ private theorem a6_spec :
     have := Subgroup.relIndex_mul_card (H := D) (K := C)
     rw [inf_of_le_left (hDle.trans hCC), hcardD, card_C_r] at this
     omega
-  have hle : ⁅C, C⁆ ≤ D := commutator_le_of_relIndex_two hrel
+  have hle : ⁅C, C⁆ ≤ D := Sporadic.HeldB.commutator_le_of_relIndex_two hrel
   refine ⟨fun x hx hx2 hx1 => ?_, s 0, hs_mem 0, s 1, hs_mem 1, fun t ht ht1 ht2 => ?_⟩
   · obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp
       ((CFSG.ClassicalInvolution.Sp62Rec.Z6NA.mem_closure_iff_isSome isArrCode_glCode hgs henum
@@ -365,7 +335,7 @@ private theorem a6_spec :
     · exact absurd hsq hx'
     · exact absurd hx' hne
     · exact exists_conj_of_lookup (x := rBGL) omClassB_tree hx'
-  · have h := a6CentCheck_holds
+  · have h := CFSG.KD.OmegaSix.a6CentCheck_ok
     simp only [a6CentCheck, Array.all_eq_true] at h
     obtain ⟨k, hk, hke⟩ := exists_oEnum ht
     have hx := h k hk
@@ -463,7 +433,7 @@ include hmul hconj in
 private theorem exists_invol
     {z : GL6} (hz : z ∈ omegaMinusTwo 2 ⊓ Subgroup.centralizer {rAGL}) (hSz : S z)
     (hz1 : z ≠ 1) (hzr : z ≠ rAGL) : ∃ u, S u ∧ u * u = 1 ∧ u ≠ 1 ∧ u ≠ rAGL := by
-  have h := closureCheck_holds
+  have h := CFSG.KD.OmegaSix.closureCheck_ok
   simp only [closureCheck, Bool.and_eq_true, List.all_eq_true, Array.all_eq_true] at h
   obtain ⟨hes, hall⟩ := h
   have hes' : ∀ e ∈ [marr e1Mat, marr e2Mat], ∃ c ∈ omegaMinusTwo 2 ⊓
@@ -484,10 +454,6 @@ private theorem exists_invol
   · exact good2_spec S hmul hconj hes' hSz hx
 
 end Closure
-
-private theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 private theorem alt6_eq_top_of_index_le_five (H : Subgroup ↥(alternatingGroup (Fin 6)))
     (hH : H.index ≤ 5) : H = ⊤ := by
@@ -515,28 +481,12 @@ private theorem alt6_eq_top_of_index_le_five (H : Subgroup ↥(alternatingGroup 
   have h1 := Nat.card_le_card_of_injective φ hinj
   have : Fintype (↥(alternatingGroup (Fin 6)) ⧸ H) := Fintype.ofFinite _
   rw [Nat.card_eq_fintype_card (α := Equiv.Perm (↥(alternatingGroup (Fin 6)) ⧸ H)),
-    Fintype.card_perm, ← Nat.card_eq_fintype_card, card_alt6] at h1
+    Fintype.card_perm, ← Nat.card_eq_fintype_card, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   have h2 : Nat.card (↥(alternatingGroup (Fin 6)) ⧸ H) ≤ 5 := hH
   have h3 : (Nat.card (↥(alternatingGroup (Fin 6)) ⧸ H)).factorial ≤ Nat.factorial 5 :=
     Nat.factorial_le h2
   have h5 : Nat.factorial 5 = 120 := rfl
   omega
-
-private theorem conj_injective_alt6 :
-    Function.Injective (MulAut.conj : ↥(alternatingGroup (Fin 6)) →*
-      MulAut ↥(alternatingGroup (Fin 6))) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  have hc : g ∈ Subgroup.center ↥(alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun φ : MulAut ↥(alternatingGroup (Fin 6)) => φ x)
-      (MonoidHom.mem_ker.mp hg)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  rw [alternatingGroup.center_eq_bot (by simp)] at hc
-  exact hc
 
 private theorem not_card_range {X : Type*} [Group X] [Finite X]
     (f : X →* MulAut ↥(alternatingGroup (Fin 6))) (hX : Nat.card X = 576)
@@ -563,8 +513,8 @@ private theorem not_card_range {X : Type*} [Group X] [Finite X]
     have : g ∈ f.range.comap φ := htop ▸ Subgroup.mem_top g
     exact this
   have h360 : Nat.card φ.range = 360 := by
-    rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective conj_injective_alt6,
-      Subgroup.card_top, card_alt6]
+    rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective,
+      Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hdvd1 : 360 ∣ Nat.card f.range := h360 ▸ Subgroup.card_dvd_of_le hle
   have hdvd2 : Nat.card f.range ∣ 576 := hX ▸ Subgroup.card_range_dvd f
   have := Nat.dvd_trans hdvd1 hdvd2

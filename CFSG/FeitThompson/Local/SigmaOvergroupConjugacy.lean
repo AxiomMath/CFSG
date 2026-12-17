@@ -5,6 +5,7 @@ import CFSG.FeitThompson.Local.SigmaCoreNormalHallDerived
 import CFSG.FeitThompson.Local.PrimeFreeFactorizationFixedSubgroupTransport
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_5
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -29,10 +30,6 @@ theorem conjSub_conjSub (g a : G) (M : Subgroup G) :
 
 theorem isCoatom_conjSub {M : Subgroup G} (hM : IsCoatom M) (g : G) : IsCoatom (conjSub g M) :=
   conjSub_eq_conj_smul g M ▸ isCoatom_conj_smul hM g⁻¹
-
-theorem sigmaPrimes_conjSub [Finite G] (g : G) (M : Subgroup G) :
-    sigmaPrimes (conjSub g M) = sigmaPrimes M := by
-  rw [conjSub_eq_conj_smul, sigmaPrimes_conj_smul]
 
 theorem primeFactors_orderOf_subset_sigmaPrimes [Finite G] {M : Subgroup G} {x : G}
     (hx : x ∈ sigmaCore M) : ∀ p ∈ (orderOf x).primeFactors, p ∈ sigmaPrimes M := fun p hp =>

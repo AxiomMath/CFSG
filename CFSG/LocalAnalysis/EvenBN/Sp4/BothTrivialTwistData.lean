@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,12 +16,6 @@ section SL2
 variable {k : Type} [Field k] [CharP k 2]
 
 omit [CharP k 2] in
-theorem inv_apply_one_zero {g : SL(2, k)} (hg : (g : Matrix (Fin 2) (Fin 2) k) 1 0 = 0) :
-    ((g⁻¹ : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) 1 0 = 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  simp [hg]
-
-omit [CharP k 2] in
 theorem conj_upperElt_mem {g : SL(2, k)} (hg : (g : Matrix (Fin 2) (Fin 2) k) 1 0 = 0) (t : k) :
     g * upperElt k t * g⁻¹ ∈ upperUnipotent k := by
   rw [mem_upperUnipotent_iff]
@@ -28,7 +24,7 @@ theorem conj_upperElt_mem {g : SL(2, k)} (hg : (g : Matrix (Fin 2) (Fin 2) k) 1 
   rw [Matrix.det_fin_two, hg, mul_zero, sub_zero] at hdet
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv, coe_upperElt, coe_upperElt, Matrix.adjugate_fin_two]
+    Matrix.SpecialLinearGroup.coe_inv, ARS.CaseH.val_upperElt, ARS.CaseH.val_upperElt, Matrix.adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hg, Matrix.mul_apply, Fin.sum_univ_two]
   · linear_combination hdet
@@ -88,22 +84,6 @@ structure Data (G : Type*) [Group G] [Finite G] (k : Type) [Field k] [Finite k] 
     z = 1
 
 
-theorem card_sup_mul_card_inf' {X : Type*} [Group X] {A N : Subgroup X}
-    (hAN : A ≤ normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) = Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 namespace Data
 
 variable {G : Type*} [Group G] [Finite G] {k : Type} [Field k] [Finite k] [CharP k 2] {m : ℕ}
@@ -143,7 +123,7 @@ theorem w_mem_normalizer_of
     d.w ∈ normalizer (d.S : Set G) := by
   rw [mem_normalizer_iff]
   intro s
-  have hinv : ((d.π ⟨d.w, d.w_mem⟩)⁻¹ : SL(2, k)) 1 0 = 0 := inv_apply_one_zero h
+  have hinv : ((d.π ⟨d.w, d.w_mem⟩)⁻¹ : SL(2, k)) 1 0 = 0 := inv_lower_zero_of_upper h
   constructor
   · intro hs
     have hsN : s ∈ d.N := d.S_le_N hs
@@ -185,19 +165,19 @@ theorem mem_sup_of_mem_N {n : G} (hn : n ∈ d.N) :
     refine sup_le ?_ ?_
     · intro b hb
       obtain ⟨n', rfl⟩ := d.π_surj b
-      exact ⟨n', mem_subgroupOf.mpr (mem_sup_left ((d.π_S n').mpr hb)), rfl⟩
+      exact ⟨n', mem_subgroupOf.mpr (Subgroup.mem_sup_left ((d.π_S n').mpr hb)), rfl⟩
     · rintro _ ⟨b, hb, rfl⟩
       obtain ⟨n', rfl⟩ := d.π_surj b
       have hn'S : (n' : G) ∈ d.S := (d.π_S n').mpr hb
       refine ⟨⟨d.w, d.w_mem⟩ * n' * ⟨d.w, d.w_mem⟩⁻¹, mem_subgroupOf.mpr
-        (mem_sup_right ⟨n', hn'S, ?_⟩), ?_⟩
+        (Subgroup.mem_sup_right ⟨n', hn'S, ?_⟩), ?_⟩
       · simp
       · simp [map_mul, map_inv, hgdef]
   obtain ⟨h, hh, hπ⟩ := hπH (mem_top (d.π ⟨n, hn⟩))
   have hker : d.π (h⁻¹ * ⟨n, hn⟩) = 1 := by rw [map_mul, map_inv, hπ, inv_mul_cancel]
   have hX : ((h⁻¹ * ⟨n, hn⟩ : d.N) : G) ∈ d.X₁ := (d.π_ker _).mp hker
   have hS : ((h⁻¹ * ⟨n, hn⟩ : d.N) : G) ∈ d.S ⊔ d.S.map (MulAut.conj d.w).toMonoidHom :=
-    mem_sup_left (d.X₁_le hX)
+    Subgroup.mem_sup_left (d.X₁_le hX)
   have := mul_mem (mem_subgroupOf.mp hh) hS
   simpa using this
 
@@ -234,7 +214,7 @@ theorem card_Z : Nat.card d.Z = 2 ^ m := by
     exact (mem_normalizer_iff.mp (d.N_le_norm d.w_mem) b).mp (d.F_le₁ hb)
   have hsup : d.F ⊔ Fw = d.X₁ := le_antisymm (sup_le d.F_le₁ hFw_le) (fun x hx => by
     obtain ⟨a, ha, b, hb, rfl⟩ := d.X₁_eq x hx
-    exact mul_mem (mem_sup_left ha) (mem_sup_right ⟨b, hb, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ⟨b, hb, rfl⟩))
   have hnorm : d.F ≤ normalizer (Fw : Set G) := by
     intro f hf
     rw [mem_normalizer_iff]
@@ -249,7 +229,7 @@ theorem card_Z : Nat.card d.Z = 2 ^ m := by
         have := mul_mem (mul_mem (inv_mem hf1) (hFw_le hx)) hf1
         rwa [show f⁻¹ * (f * x * f⁻¹) * f = x by group] at this
       rwa [d.X₁_ab f hf1 x hx1, mul_inv_cancel_right] at hx
-  have h := card_sup_mul_card_inf' hnorm
+  have h := card_sup_mul_card_inf_of_normalizes hnorm
   rw [hsup, d.card_X₁, hFw, Subgroup.card_map_of_injective (MulAut.conj d.w).injective,
     d.card_F] at h
   have h2 : (2 ^ m) ^ 3 * Nat.card d.Z = (2 ^ m) ^ 3 * 2 ^ m := by
@@ -359,19 +339,6 @@ theorem centralizer_X₂ {y : G} (hy : y ∈ d.X₂) (hyF : y ∉ d.F) {s : G} (
   have h1 := d.u_X₁ _ (d.centralizer_X₁ hy' hy'F hs' hc')
   have e : d.u * (d.u⁻¹ * s * d.u) * d.u⁻¹ = s := by group
   rwa [e] at h1
-
-omit [Finite G] in
-theorem mem_normalizer_of_cube {B : Subgroup G} {g : G} (hg3 : g * g * g = 1)
-    (h : ∀ y ∈ B, g * y * g⁻¹ ∈ B) : g ∈ normalizer (B : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have e : y = g * (g * (g * y * g⁻¹) * g⁻¹) * g⁻¹ := by
-    have h0 : g * (g * (g * y * g⁻¹) * g⁻¹) * g⁻¹ = (g * g * g) * y * (g * g * g)⁻¹ := by group
-    rw [h0, hg3]
-    group
-  rw [e]
-  exact h _ (h _ hy)
 
 theorem mem_normalizer_F {g : G} (hg : g ∈ normalizer (d.S : Set G)) :
     g ∈ normalizer (d.F : Set G) := by

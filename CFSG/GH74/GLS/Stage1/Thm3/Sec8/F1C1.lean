@@ -48,7 +48,7 @@ theorem relIndex_barK (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
       have hsL : s ∈ K₁ ⊔ K₂ ⊔ Oz z := by
         have e : s = (y : G) * ((s : G)⁻¹ * (y : G))⁻¹ := by group
         rw [e]
-        exact mul_mem hyL (inv_mem (mem_sup_right hOz))
+        exact mul_mem hyL (inv_mem (Subgroup.mem_sup_right hOz))
       have hsP : s ∈ Pz S z := by
         rw [← hf.S_inf_L hII]
         exact ⟨hs, hsL⟩
@@ -61,7 +61,7 @@ theorem relIndex_barK (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
         rw [hf.std.rigidProduct_eq] at h1
         exact h1 hs
       rw [← hf.map_L hII]
-      exact ⟨⟨s, hPC hs⟩, mem_sup_left hs', rfl⟩
+      exact ⟨⟨s, hPC hs⟩, Subgroup.mem_sup_left hs', rfl⟩
   have hK := Subgroup.relIndex_sup_left (imgBar z S) (imgBar z K₁ ⊔ imgBar z K₂)
   rw [hK]
   have h1 := Subgroup.relIndex_mul_card (imgBar z K₁ ⊔ imgBar z K₂) (imgBar z S)

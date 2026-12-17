@@ -23,13 +23,6 @@ open CFSG CFSG.Open CFSG.ABGLocalTools Subgroup
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
 open scoped commutatorElement
 
-private theorem commutator_mem_of_index_two {X : Type*} [Group X] {N : Subgroup X}
-    (hN : N.index = 2) (a b : X) : ⁅a, b⁆ ∈ N := by
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hN,
-    Subgroup.mul_mem_iff_of_index_two hN, Subgroup.mul_mem_iff_of_index_two hN, inv_mem_iff,
-    inv_mem_iff]
-  tauto
-
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 section Image

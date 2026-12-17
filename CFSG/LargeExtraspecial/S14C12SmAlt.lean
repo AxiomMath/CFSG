@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S14C12TOrd
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

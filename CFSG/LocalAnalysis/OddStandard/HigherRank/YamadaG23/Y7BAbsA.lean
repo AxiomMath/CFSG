@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,17 +12,13 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem mem_normalizer_of_forall_conj_mem {K : Subgroup G} {x : G}
-    (h : ∀ y ∈ K, x * y * x⁻¹ ∈ K) : x ∈ normalizer (K : Set G) :=
-  Subgroup.mem_normalizer_fintype h
-
 theorem exists_mem_normalizer_comm_mem {Q U M : Subgroup G} (hQ : IsPGroup 2 Q) (hUQ : U ≤ Q)
     (hMU : M < U) {t : G} (ht : t * t = 1) (htU : ∀ u ∈ U, t * u * t⁻¹ ∈ U)
     (htM : ∀ m ∈ M, t * m * t⁻¹ ∈ M) :
     ∃ u ∈ U, u ∉ M ∧ (∀ m ∈ M, u * m * u⁻¹ ∈ M) ∧ ⁅t, u⁆ ∈ M := by
   have hU2 : IsPGroup 2 U := hQ.to_le hUQ
-  have htU' : t ∈ normalizer (U : Set G) := mem_normalizer_of_forall_conj_mem htU
-  have htM' : t ∈ normalizer (M : Set G) := mem_normalizer_of_forall_conj_mem htM
+  have htU' : t ∈ normalizer (U : Set G) := mem_normalizer_of_forall htU
+  have htM' : t ∈ normalizer (M : Set G) := mem_normalizer_of_forall htM
   set N : Subgroup G := U ⊓ normalizer (M : Set G) with hNdef
   have hMN : M ≤ N := fun m hm => ⟨hMU.le hm, Subgroup.le_normalizer hm⟩
   have hM'_lt_top : M.subgroupOf U < ⊤ := by
@@ -31,9 +28,9 @@ theorem exists_mem_normalizer_comm_mem {Q U M : Subgroup G} (hQ : IsPGroup 2 Q) 
   have hU_nil : Group.IsNilpotent ↥U := hU2.isNilpotent
   have hNC : NormalizerCondition ↥U := Group.normalizerCondition_of_isNilpotent
   obtain ⟨y, hyN', hyM'⟩ :=
-    (IsConcreteLE.lt_iff_le_and_exists.mp (hNC (M.subgroupOf U) hM'_lt_top)).2
+    (lt_iff_le_and_exists_mem_notMem.mp (hNC (M.subgroupOf U) hM'_lt_top)).2
   have hyNorm : (y : G) ∈ normalizer (M : Set G) :=
-    mem_normalizer_of_forall_conj_mem fun m hm => by
+    mem_normalizer_of_forall fun m hm => by
       have hz : (⟨m, hMU.le hm⟩ : ↥U) ∈ M.subgroupOf U := hm
       have hz2 := (Subgroup.mem_normalizer_iff.mp hyN' (⟨m, hMU.le hm⟩ : ↥U)).mp hz
       simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv,
@@ -45,7 +42,7 @@ theorem exists_mem_normalizer_comm_mem {Q U M : Subgroup G} (hQ : IsPGroup 2 Q) 
     intro hNM
     exact hy_not_M (hNM ▸ hyN)
   have htN : t ∈ normalizer (N : Set G) :=
-    mem_normalizer_of_forall_conj_mem fun n hn => by
+    mem_normalizer_of_forall fun n hn => by
       refine ⟨(Subgroup.mem_normalizer_iff.mp htU' n).mp hn.1, ?_⟩
       exact (normalizer (M : Set G)).mul_mem
         ((normalizer (M : Set G)).mul_mem htM' hn.2)
@@ -80,7 +77,7 @@ theorem exists_mem_normalizer_comm_mem {Q U M : Subgroup G} (hQ : IsPGroup 2 Q) 
       _ = (t * t) * (x : G) * (t * t) := by rw [htinv]
       _ = (x : G) := by rw [ht, one_mul, mul_one]
   have hσ_inv : Function.Involutive σfun := fun q => by
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h x => simp only [σfun, Quotient.map'_mk'', hτ_inv x]
   let σ : Equiv.Perm α := Equiv.ofBijective σfun hσ_inv.bijective
   have hσ2 : σ ^ 2 = 1 := by

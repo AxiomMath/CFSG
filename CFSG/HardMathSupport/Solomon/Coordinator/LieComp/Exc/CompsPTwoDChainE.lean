@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDFra
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDKleinE
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDDatumG
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -128,7 +130,7 @@ theorem exists_cover_of_chain_even {k : Type} [Field k] {G : Type} [Group G] {n 
           (usbSL σ₀.toRingHom (CompsPTwoDPairE.σσ' D) B)) * ρ i A := by
     intro i hi A B
     rw [CompsPTwoDChain.phi_usbSL ι _ Φ hΦ0 hΦ2]
-    exact CompsPTwoDChain.mul_comm_of_mul
+    exact comm_mul_of
       (hcomm i (n - 2) (by omega) (by omega) (by omega)
         (by simp only [CompsPTwoDChain.dEdge]; omega)
         (by simp only [CompsPTwoDChain.dEdge]; omega) _ _)
@@ -241,7 +243,7 @@ theorem exists_cover_of_chain_even {k : Type} [Field k] {G : Type} [Group G] {n 
     have hnV : ¬ (⟨n - 2, by omega⟩ : Fin (n - 1)).val + 2 < n := by
       show ¬ n - 2 + 2 < n
       omega
-    rw [CompsPTwoDChain.map_codRestrict_eq_subgroupOf']
+    rw [map_codRestrict_eq]
     simp only [hU, hnodeG, ite_eq_right hnV]
     congr 1
     rw [← MonoidHom.range_comp]

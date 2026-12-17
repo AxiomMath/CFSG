@@ -70,7 +70,7 @@ theorem autFix_eq_of_frob (hK : PiField π p f F) (hq : ModThree π (p ^ f)) (hf
     have hq0 : IsQuasisimple (slPi π 3 (p ^ f₀) S₀) :=
       Item462AltProof.KSLThree.isQuasisimple_slPi hK₀ h2
     have hqfix : IsQuasisimple (autFix α) := LocalCores.isQuasisimple_of_mulEquiv eF.symm hq0
-    exact Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKfix hqfix hKq.1 hKnt hKsn
+    exact Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKfix hqfix hKq.1 hKnt hKsn
   ·
     exfalso
     have hp := hK.prime

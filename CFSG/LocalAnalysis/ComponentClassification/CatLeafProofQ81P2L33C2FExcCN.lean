@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FExc
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CNExc
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CNRed
+import CFSG.Models.Blueprint
 
 public section
 
@@ -23,10 +24,10 @@ theorem cfTwoNilpSL2_conclusion_of_exc'
   · exact cfTwoNilpSL2_conclusion_of_exc hGA hq hO hz h
   · exfalso
     obtain ⟨z, hzZ, hz2⟩ := hz
-    have hZ : IsPGroup 2 (center M) := TBLit.center_isPGroup_two_of_pPrimeCore_eq_bot hO
+    have hZ : IsPGroup 2 (center M) := Sol78.center_isPGroup_two hO
     obtain ⟨h1, h2, h3, h4⟩ := HarrisLit.L33.odd_orders_psp_two_two hf
     have hN := GH74.Generic.noTwoCover_of_griess hGA
-      (GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm) h1 h2 h3 h4
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm) h1 h2 h3 h4
     have hbot := hN M hq hZ ⟨MulEquiv.refl _⟩
     rw [hbot, mem_bot] at hzZ
     rw [hzZ, orderOf_one] at hz2
@@ -49,7 +50,7 @@ theorem cfTwoNilpSL2_of_rows'
   intro M _ _ hq hO hcat hz α hα hCα
   obtain ⟨z, hzZ, hz2⟩ := hz
   have : Group.IsPerfect M := hq.1
-  have hZ := TBLit.center_isPGroup_two_of_pPrimeCore_eq_bot hO
+  have hZ := Sol78.center_isPGroup_two hO
   have hs : IsSimpleGroup (M ⧸ center M) := hq.2.1
   have hne := X10CN.barAut_ne_one hz2 hCα
   have hord : orderOf (X10CN.barAut α) = 2 :=

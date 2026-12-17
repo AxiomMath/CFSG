@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,7 +15,7 @@ open scoped Matrix
 theorem rank_map_ringHom_le {K L : Type*} [Field K] [Field L] {m n : Type*} [Fintype m]
     [Fintype n] (σ : K →+* L) (B : Matrix m n K) : (B.map σ).rank ≤ B.rank := by
   classical
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
   set W : Submodule K (m → K) := Submodule.span K (Set.range B.col) with hW
   let φ : (m → K) →ₛₗ[σ] (m → L) :=
     { toFun := fun v i => σ (v i)
@@ -91,16 +92,11 @@ private theorem dotProduct_row_of_linear (f : (ι → K) →ₗ[K] K) :
   simp only [dotProduct, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
-omit [DecidableEq ι] in
-private theorem vecMulVec_mulVec_eq_smul (p r x : ι → K) :
-    Matrix.vecMulVec p r *ᵥ x = (r ⬝ᵥ x) • p := by
-  ext i
-  simp [Matrix.mulVec, dotProduct, Matrix.vecMulVec, Finset.mul_sum, mul_comm, mul_left_comm]
-
 private theorem exists_vecMulVec_of_rank_sub_one {M : Matrix ι ι K} (h : (M - 1).rank = 1) :
     ∃ p r : ι → K, p ≠ 0 ∧ r ≠ 0 ∧ M = 1 + Matrix.vecMulVec p r := by
   set N := M - 1 with hNdef
-  have hfin : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := h
+  have hfin : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := by
+    rw [Matrix.finrank_range_mulVecLin]; exact h
   obtain ⟨v, hv⟩ : ∃ v : LinearMap.range N.mulVecLin, v ≠ 0 :=
     Module.finrank_pos_iff_exists_ne_zero.mp (by rw [hfin]; exact Nat.one_pos)
   have hspan := (finrank_eq_one_iff_of_ne_zero' v hv).mp hfin
@@ -131,7 +127,7 @@ private theorem exists_vecMulVec_of_rank_sub_one {M : Matrix ι ι K} (h : (M - 
   obtain ⟨r, hr⟩ := dotProduct_row_of_linear f
   have hNeq : N = Matrix.vecMulVec p r := by
     refine Matrix.ext_iff_mulVec.mpr fun x => ?_
-    rw [vecMulVec_mulVec_eq_smul, ← hc' x]
+    rw [vecMulVec_mulVec_field, ← hc' x]
     have hcx : c x = r ⬝ᵥ x := hr x
     rw [hcx]
   have hr0 : r ≠ 0 := by
@@ -157,7 +153,7 @@ theorem exists_mulVec_eq_of_rank_eq_one {m : ℕ} {K : Type} [Field K] (g : Stat
       ((g : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ x =
         x + (r ⬝ᵥ x) • p := by
     intro x
-    rw [hA, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec_eq_smul]
+    rw [hA, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec_field]
   have hkey : ∀ x y : Fin m ⊕ Fin m → K,
       (r ⬝ᵥ y) * spForm m K x p = (r ⬝ᵥ x) * spForm m K y p := by
     intro x y

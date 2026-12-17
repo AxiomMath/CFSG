@@ -28,7 +28,7 @@ theorem perpLeviFrobDescent_E7 (hq : 4 ≤ Nat.card K) : E6Pilot.PerpLeviFrobDes
   intro d hd hσd
   set ι := algebraMap K (FiniteField.Extension K 2 2) with hι
   obtain ⟨g₀, hg₀, hg₀d⟩ :=
-    E8Pilot.exists_baseChangeGL_eq_of_frob_fixed_E7 (rootSpan_le_adjointGroup' _ hd) hσd
+    E8Pilot.exists_baseChangeGL_eq_of_frob_fixed_E7 (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hd) hσd
   refine ⟨g₀, ?_, hg₀d⟩
   rw [← centralizer_highRootSL2_eq (Or.inr (Or.inl rfl)) hq]
   refine Subgroup.mem_inf.2 ⟨hg₀, Subgroup.mem_centralizer_iff.2 fun j hj => ?_⟩
@@ -103,7 +103,7 @@ theorem inSubgroup_layer_inf_centralizer_nonsplit_E7 {G : Type} [Group G] {L : S
       ((perpLevi .E7 K).map e.symm.toMonoidHom).map L.subtype := by
   obtain ⟨hcen, -, hXD⟩ := centralizer_nonsplit_E7 hq hXJ hX hcyc
   exact F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hcen hXD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) isQuasisimple_perpLevi_E7
+    (le_centralizer_self_of_isCyclic hcyc) isQuasisimple_perpLevi_E7
 
 theorem inf_centralizer_nonsplit_E7 {G : Type} [Group G] {L : Subgroup G}
     (e : L ≃* adjointGroup .E7 K) (hq : 4 ≤ Nat.card K) {X : Subgroup (adjointGroup .E7 K)}

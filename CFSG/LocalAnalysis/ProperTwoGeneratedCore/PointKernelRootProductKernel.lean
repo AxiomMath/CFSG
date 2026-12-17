@@ -145,7 +145,7 @@ theorem oddCore_eq_bot_of_kernel {z w : G} (hw : orderOf w = 2)
       Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
     exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp (hcentral hx)) ⟨l, hl⟩)
   rw [hK] at hxK
-  rcases (mem_zpowers_involution_iff hw).mp hxK with h1 | h1
+  rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hw).mp hxK with h1 | h1
   · exact Subgroup.mem_bot.mpr (Subtype.ext h1)
   · have hwL : w ∈ localInvolutionPointHull z w := by
       have h2 := x.2

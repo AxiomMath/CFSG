@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR10
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -161,7 +162,7 @@ theorem oddQuot_facts (hq : 5 ≤ p ^ f) {J : Subgroup G} {t : G} (hJt : IsClass
   have e := QuotientGroup.quotientMulEquivOfEq (CatalogueBAlternating.primeCore_two_eq_oddCore ↥J)
   refine ⟨?_, ?_⟩
   · refine CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv e ?_)
+      (Open.IsQuasisimple.of_mulEquiv e ?_)
     exact isQuasisimple_oddQuot hq hJt
   · have h1 := pPrimeCore_map_iso 2 e
     rw [CatalogueBAlternating.primeCore_two_eq_oddCore (↥J ⧸ componentClassificationOddCore ↥J),
@@ -206,7 +207,7 @@ theorem exists_trivial_action_lift (hq : 5 ≤ p ^ f) {J : Subgroup G} {t : G}
   obtain ⟨L, hLfix, hLperf, hLmap, hLsub, hL2⟩ :=
     exists_perfect_lift_fixed σ hσσ hTperf hTfix hTnorm
   have hT : CFSG.IsQuasisimple ↥(⊤ : Subgroup (↥J ⧸ pPrimeCore 2 ↥J)) :=
-    isQuasisimple_of_mulEquiv Subgroup.topEquiv hJq
+    IsQuasisimple.of_mulEquiv Subgroup.topEquiv hJq
   have hTcore : pPrimeCore 2 ↥(⊤ : Subgroup (↥J ⧸ pPrimeCore 2 ↥J)) = ⊥ := by
     have h1 := pPrimeCore_map_iso 2
       (Subgroup.topEquiv : ↥(⊤ : Subgroup (↥J ⧸ pPrimeCore 2 ↥J)) ≃* _)
@@ -224,7 +225,7 @@ theorem exists_trivial_action_lift (hq : 5 ≤ p ^ f) {J : Subgroup G} {t : G}
     exact h2
   · rw [hJ₀, ← Subgroup.map_commutator, hLperf]
   · let e : ↥L ≃* ↥J₀ := L.equivMapOfInjective J.subtype J.subtype_injective
-    exact isQuasisimple_of_mulEquiv
+    exact IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (pPrimeCore 2 ↥L) (pPrimeCore 2 ↥J₀) e (pPrimeCore_map_iso 2 e)).symm hLq
   · set F : Subgroup G := J ⊓ Subgroup.centralizer ({z} : Set G) with hF
     have hFJ : ∀ x : ↥(fixSub σ), ((x : ↥J) : G) ∈ F := by
@@ -293,8 +294,8 @@ theorem mem_normalizer_of_trivial_action (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K :
     calc z * v * z⁻¹ = (v * z) * z⁻¹ := by rw [hvz]
       _ = v := by group
   set Y : Subgroup G := Subgroup.centralizer ({z} : Set G) with hY
-  have hKY : K ≤ Y := isSubnormal_le hz.subnormal
-  have hJt' : J ≤ Subgroup.centralizer ({t} : Set G) := isSubnormal_le hJt.subnormal
+  have hKY : K ≤ Y := IsSubnormal.le hz.subnormal
+  have hJt' : J ≤ Subgroup.centralizer ({t} : Set G) := IsSubnormal.le hJt.subnormal
   have htY : t ∈ Y := Subgroup.mem_centralizer_singleton_iff.mpr htz
   set R₂ : Subgroup G := Y ⊓ Subgroup.centralizer ({t} : Set G) with hR₂
   have hR₂Y : R₂ ≤ Y := inf_le_left
@@ -372,8 +373,8 @@ theorem mem_normalizer_of_trivial_action (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K :
   have hLsubY : IsSubnormal LY
       (Subgroup.centralizer ((Subgroup.zpowers a₀ : Subgroup ↥Y) : Set ↥Y)) := by
     rw [hcentA]
-    have h1 : IsSubnormal (J₀.subgroupOf R₂) ⊤ := Components.chain_of_mathlib_subnormal hsnR₂
-    have h2 := Components.chain_map (Subgroup.inclusion hR₂Y) h1
+    have h1 : IsSubnormal (J₀.subgroupOf R₂) ⊤ := IsSubnormal.of_mathlib hsnR₂
+    have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (Subgroup.inclusion hR₂Y) h1
     have e1 : (J₀.subgroupOf R₂).map (Subgroup.inclusion hR₂Y) = LY := by
       ext x
       constructor
@@ -397,12 +398,12 @@ theorem mem_normalizer_of_trivial_action (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K :
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   have hLq0 : CFSG.Open.IsQuasisimple (↥J₀ ⧸ componentClassificationOddCore ↥J₀) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq
         (CatalogueBAlternating.primeCore_two_eq_oddCore ↥J₀).symm)
       (CatalogueBAlternating.quasisimple_iff_native.mp hJ₀qs)
   have hLYq : CFSG.Open.IsQuasisimple (↥LY ⧸ componentClassificationOddCore LY) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore LY) (componentClassificationOddCore J₀)
         e (OddCore.equiv_invariant e)) hLq0
   have hLYlayer : LY ≤ TwoLayer.subgroup ↥Y :=
@@ -470,7 +471,7 @@ theorem exists_inner_order_four (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup
   have hvK'' : conjSub v⁻¹ K ≠ K := fun h =>
     hv (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   obtain ⟨hK'mem, hK'z, hK'N, hKN', hcomm'⟩ :=
     twin_facts_conj hp2 hq hz hKc hKz hvz' hvK''.symm

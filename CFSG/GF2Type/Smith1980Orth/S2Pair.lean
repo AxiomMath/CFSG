@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Seven
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,30 +20,8 @@ namespace S2Data
 
 variable {M1 : Subgroup S.O} (D : S2Data S M1)
 
-private theorem coord_add_coord (p q p' q' : Vt S D.g D.t) :
-    D.coord (p, q) + D.coord (p', q') = D.coord (p + p', q + q') := by
-  rw [← map_add]
-  rfl
-
 private theorem eq_of_add_eq_zero_Vt {a b : Vt S D.g D.t} (h : a + b = 0) : a = b := by
   rw [eq_neg_of_add_eq_zero_left h, ZModModule.neg_eq_self]
-
-private theorem coord_mem_orbitMbar_iff {p q : Vt S D.g D.t} :
-    D.coord (p, q) ∈ D.orbitMbar ↔ (q = 0 ∧ p ≠ 0 ∧ D.QV p = 0) ∨ (p = 0 ∧ q ≠ 0 ∧ D.QV q = 0) ∨
-      (p = q ∧ p ≠ 0 ∧ D.QV p = 0) := by
-  rw [D.mem_orbitMbar_iff_coord]
-  constructor
-  · rintro ⟨s, hs0, hsQ, h | h | h⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
-      exact Or.inl ⟨rfl, hs0, hsQ⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
-      exact Or.inr (Or.inl ⟨rfl, hs0, hsQ⟩)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
-      exact Or.inr (Or.inr ⟨rfl, hs0, hsQ⟩)
-  · rintro (⟨rfl, h1, h2⟩ | ⟨rfl, h1, h2⟩ | ⟨rfl, h1, h2⟩)
-    · exact ⟨p, h1, h2, Or.inl rfl⟩
-    · exact ⟨q, h1, h2, Or.inr (Or.inl rfl)⟩
-    · exact ⟨p, h1, h2, Or.inr (Or.inr rfl)⟩
 
 private theorem QV_add_of_singular {σ τ : Vt S D.g D.t} (hσ : D.QV σ = 0) (hτ : D.QV τ = 0) :
     D.QV (σ + τ) = D.betaV σ τ := by
@@ -128,7 +107,7 @@ theorem not_isConj_mul_of_not_mem_Qa {h b : G} (hcQ : h * S.z * h⁻¹ ∈ S.QG)
         have hne : τ ≠ σ := fun h' => hyP (by
           rw [hy]
           exact D.mem_Psnd_iff.mpr ⟨σ, 1, D.betaV_isAlt σ, by
-            rw [h', one_smul, OrthoF2.vec_add_self]⟩)
+            rw [h', one_smul, f2_add_self]⟩)
         exact (D.not_mem_orbitMbar_diff hσ0 hτ0 hne).2.1 hsum
       ·
         rw [hx, hy] at hsum
@@ -159,7 +138,7 @@ theorem not_isConj_mul_of_not_mem_Qa {h b : G} (hcQ : h * S.z * h⁻¹ ∈ S.QG)
         have hne : τ ≠ σ := fun h' => hyP (by
           rw [hy]
           exact D.mem_Pdiag_iff.mpr ⟨σ, 1, D.betaV_isAlt σ, by
-            rw [h', one_smul, OrthoF2.vec_add_self]⟩)
+            rw [h', one_smul, f2_add_self]⟩)
         exact (D.not_mem_orbitMbar_diff hσ0 hτ0 hne).2.2.2.2.2 hsum
       ·
         rw [hx, hy] at hsum

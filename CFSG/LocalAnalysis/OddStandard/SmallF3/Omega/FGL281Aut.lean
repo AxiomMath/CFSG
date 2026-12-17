@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGL281Grp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +77,7 @@ theorem fg_lift_fixed {M : Matrix.GeneralLinearGroup (Fin 2) K} {σ : K ≃+* K}
     refine ⟨⁅B₁, B₂⁆, ?_, (map_commutatorElement _ B₁ B₂)⟩
     change (fgTwist M σ).comp T ⁅B₁, B₂⁆ = T ⁅B₁, B₂⁆
     rw [MonoidHom.comp_apply, map_commutatorElement, map_commutatorElement, e₁, e₂,
-      fg_comm_mul_central hz₁ hz₂]
+      CFSG.commutatorElement_mul_center hz₁ hz₂]
   intro x hx
   obtain ⟨B, hB, rfl⟩ := hcomm (hP.symm ▸ hx : x ∈ ⁅P, P⁆)
   exact ⟨B, rfl, hB⟩

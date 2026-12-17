@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -41,21 +42,6 @@ theorem vB_ne_one : vB ≠ 1 := by decide
 theorem vC_ne_one : vC ≠ 1 := by decide
 
 theorem exists_comm_vA : ∃ x y : Perm (Fin 4), x * y * x⁻¹ * y⁻¹ = vA := by decide
-
-theorem mul_comm_of_finrank_one {K : Type*} [Field K] {W : Type*} [AddCommGroup W] [Module K W]
-    (hW : Module.finrank K W = 1) (f g : W ≃ₗ[K] W) : f * g = g * f := by
-  obtain ⟨w, hw0, hspan⟩ := finrank_eq_one_iff'.1 hW
-  have hs : ∀ h : W ≃ₗ[K] W, ∃ c : K, h w = c • w := fun h => by
-    obtain ⟨c, hc⟩ := hspan (h w)
-    exact ⟨c, hc.symm⟩
-  obtain ⟨cf, hf⟩ := hs f
-  obtain ⟨cg, hg⟩ := hs g
-  ext v
-  obtain ⟨c, rfl⟩ := hspan v
-  show f (g (c • w)) = g (f (c • w))
-  simp only [map_smul, hf, hg, smul_smul]
-  congr 1
-  ring
 
 theorem mat2_involution {K : Type*} [Field K] {g : Matrix (Fin 2) (Fin 2) K}
     (hg : g * g = 1) : g = 1 ∨ g = -1 ∨ g.det = -1 := by
@@ -158,7 +144,7 @@ theorem false_of_injective_perm_four {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) 
   · let b := Module.finBasisOfFinrankEq K W h2'
     let T : (W ≃ₗ[K] W) →* Matrix (Fin 2) (Fin 2) K :=
       { toFun := fun f => LinearMap.toMatrix b b (f : W →ₗ[K] W)
-        map_one' := by simpa using LinearMap.toMatrix_id b
+        map_one' := by simp
         map_mul' := fun f g => by
           show LinearMap.toMatrix b b ((f * g : W ≃ₗ[K] W) : W →ₗ[K] W) = _
           rw [← LinearMap.toMatrix_mul]

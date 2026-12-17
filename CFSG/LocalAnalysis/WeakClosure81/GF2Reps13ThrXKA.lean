@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,28 +15,10 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open scoped BigOperators
 
-private theorem w16g_two_ne_zero_zmod_three : (2 : ZMod 3) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℤ) : ZMod 3) = 0 := by rw [← h]; norm_num
-  have hdvd : (3 : ℤ) ∣ 2 := (ZMod.intCast_zmod_eq_zero_iff_dvd 2 3).mp h'
-  norm_num at hdvd
-
 private theorem w16g_add_self_eq_zero {x : ZMod 3} (h : x + x = 0) : x = 0 := by
   have h2 : (2 : ZMod 3) * x = 0 := by rw [two_mul]; exact h
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  exact (mul_eq_zero.mp h2).resolve_left w16g_two_ne_zero_zmod_three
-
-private theorem w16g_sum_two {ι : Type*} [Fintype ι] [DecidableEq ι] (g : ι → ZMod 3)
-    {i j : ι} (hij : i ≠ j) (h : ∀ k, k ≠ i → k ≠ j → g k = 0) :
-    ∑ k, g k = g i + g j := by
-  have h1 : (∑ k, g k) = ∑ k ∈ ({i, j} : Finset ι), g k :=
-    (Finset.sum_subset (s₁ := ({i, j} : Finset ι)) (s₂ := Finset.univ)
-      (Finset.subset_univ _) (by
-        intro k _ hk
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-        push Not at hk
-        exact h k hk.1 hk.2)).symm
-  rw [h1, Finset.sum_pair hij]
+  exact (mul_eq_zero.mp h2).resolve_left two_ne_zero_z3
 
 theorem w16g_const_of_preserves {ι : Type*} [Fintype ι] [DecidableEq ι] (π : Equiv.Perm ι)
     (f c : ι → ZMod 3) (hf : ∀ i, f i ≠ 0)

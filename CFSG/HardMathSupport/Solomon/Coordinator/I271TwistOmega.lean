@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271TwistNorm
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -89,10 +93,10 @@ theorem i224T_hyp1 [Finite Ω] (hc : I224CtxT p B L) {c : Ω} (hcB : c ∈ B)
           _ = p * (Nat.card F * Nat.card R') := by ring
       have haN := hnormA a ha
       have hyL : y ∈ L := (mem_i224Tw.1 hy).1
-      have hy'L : a⁻¹ * y * a ∈ L := i224_conj_mem_of_normalizer haN hyL
+      have hy'L : a⁻¹ * y * a ∈ L := inv_conj_mem_L haN hyL
       have hy'T : a⁻¹ * y * a ∈ i224Tw L F := by
         refine ⟨hy'L, fun f hf => ?_⟩
-        have c1 : f * a = a * f := i224_elem_comm hc.elem (hAB (hF.1 hf)) (hAB ha)
+        have c1 : f * a = a * f := Open.IsElemAbelian.comm hc.elem (hAB (hF.1 hf)) (hAB ha)
         obtain ⟨hζL, hζC⟩ := (mem_i224Tw.1 hy).2 f hf
         have e : f * (a⁻¹ * y * a) * f⁻¹ * (a⁻¹ * y * a)⁻¹ = a⁻¹ * (f * y * f⁻¹ * y⁻¹) * a := by
           calc f * (a⁻¹ * y * a) * f⁻¹ * (a⁻¹ * y * a)⁻¹
@@ -109,8 +113,8 @@ theorem i224T_hyp1 [Finite Ω] (hc : I224CtxT p B L) {c : Ω} (hcB : c ∈ B)
                 rw [h1, h2]
             _ = a⁻¹ * (f * y * f⁻¹ * y⁻¹) * a := by group
         rw [e]
-        refine ⟨i224_conj_mem_of_normalizer haN hζL, ?_⟩
-        have := i224_conj_mem_centralizer ((Subgroup.normalizer (L : Set Ω)).inv_mem haN) hζC
+        refine ⟨inv_conj_mem_L haN hζL, ?_⟩
+        have := conj_mem_centralizer_of_mem_normalizer ((Subgroup.normalizer (L : Set Ω)).inv_mem haN) hζC
         simpa using this
       obtain ⟨n, hnW, hn, -⟩ := i224_norm_elt_tw hc hRB hAR hF.1 (hcardR F hF.2)
         (i224T_card_compl hc hRcard) hy
@@ -175,7 +179,7 @@ theorem i224T_hyp1 [Finite Ω] (hc : I224CtxT p B L) {c : Ω} (hcB : c ∈ B)
         exact Subgroup.mul_mem _ (Subgroup.le_normalizer (i224_mem_cj_self hyL))
           (Subgroup.centralizer_le_normalizer ((i224Cj c L : Subgroup Ω) : Set Ω) hz₂C)
       refine mem_i224Adm.2 ⟨L.mul_mem (L.mul_mem hyL hxL) (L.inv_mem hyL), n * q * n⁻¹,
-        ⟨W.mul_mem (W.mul_mem hnW hq.1) (W.inv_mem hnW), i224_conj_mem_centralizer hnN' hq.2⟩, ?_⟩
+        ⟨W.mul_mem (W.mul_mem hnW hq.1) (W.inv_mem hnW), conj_mem_centralizer_of_mem_normalizer hnN' hq.2⟩, ?_⟩
       have hcx : x * z₁ = z₁ * x := hz₁ x (mem_i224Cj.2 (by simpa using hxL))
       have hxn : y * x * y⁻¹ = n * x * n⁻¹ := by
         rw [hn']
@@ -184,7 +188,7 @@ theorem i224T_hyp1 [Finite Ω] (hc : I224CtxT p B L) {c : Ω} (hcB : c ∈ B)
           _ = y * z₁ * x * (y * z₁)⁻¹ := by group
       have : (y * x * y⁻¹)⁻¹ * (n * q * n⁻¹) = n * (x⁻¹ * q) * n⁻¹ := by rw [hxn]; group
       rw [this]
-      exact i224_conj_mem_centralizer hnN hxq
+      exact conj_mem_centralizer_of_mem_normalizer hnN hxq
     have hLN : L ≤ Subgroup.normalizer (M : Set Ω) := by
       refine hc.gen.trans (iSup₂_le fun F hF y hy => ?_)
       refine Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => step2 F hF y hy x hx, fun hx => ?_⟩
@@ -235,7 +239,7 @@ theorem i224T_omega [Finite Ω] (hc : I224CtxT p B L) : i224K B L ≤ i224W p B 
   have hAB : A ≤ B := inf_le_left
   obtain ⟨C, hCB, hAC, hAsup, -⟩ := i224_exists_complement hc.elem hAB
   have : Fintype ↥C := Fintype.ofFinite _
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => i224_elem_comm hc.elem hx hy
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => Open.IsElemAbelian.comm hc.elem hx hy
   have hKconj : ∀ b ∈ B, ∀ x ∈ i224K B L, b * x * b⁻¹ ∈ i224K B L :=
     fun b hb x hx => i224K_conj hb hx
   have hWconj : ∀ b ∈ B, ∀ w ∈ W, b * w * b⁻¹ ∈ W :=
@@ -253,7 +257,7 @@ theorem i224T_omega [Finite Ω] (hc : I224CtxT p B L) : i224K B L ≤ i224W p B 
   have hperf : ∀ i, ⁅Lf i, Lf i⁆ = Lf i := by
     intro i
     have := Subgroup.map_commutator (f := (MulAut.conj (i : Ω)).toMonoidHom) L L
-    rw [i224_perfect hc.quasi] at this
+    rw [AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hc.quasi] at this
     exact this.symm
   have hcjK : ∀ b ∈ B, ∃ i : ↥C, i224Cj b L = Lf i := by
     intro b hb

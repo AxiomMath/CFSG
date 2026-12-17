@@ -177,7 +177,7 @@ theorem exists_singFlag_eq_flagMap_minus [CharP K 2] (hn : 4 ≤ n)
     rw [Submodule.map_span, ← Set.image_comp, hPX i hi]
     congr 1
     ext x
-    simp only [Set.mem_image, Set.mem_ofPred_eq, Function.comp_apply, LinearEquiv.coe_coe, hgu]
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Function.comp_apply, LinearEquiv.coe_toLinearMap, hgu]
   set D : ℕ → ℕ := fun k => finrank K (W k) with hD
   have hDmono : Monotone D := fun _ _ h => Submodule.finrank_mono (hWmono h)
   have hDm : ∀ k, D k ≤ m := fun k => Submodule.finrank_mono (hWle k)

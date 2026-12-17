@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co2Cent.CentBChk
 public import CFSG.Certificates.Kernel.OrbRow.CentBSound
 public import CFSG.Certificates.Kernel.OrbRow.PRepFacts
 public import CFSG.Certificates.Kernel.OrbRow.CentPerm
+import CFSG.Mathlib.Algebra.Group.End
 
 set_option maxRecDepth 400000
 
@@ -34,8 +35,6 @@ theorem orb2_map {g : Equiv.Perm (Fin 2300)} (hg : g ∈ co2P) {p q : Fin 2300} 
   exact ⟨g * h, co2P.mul_mem hg hh, by rw [Equiv.Perm.mul_apply, hp],
     by rw [Equiv.Perm.mul_apply, hq]⟩
 
-theorem ap_inv (g : Equiv.Perm (Fin 2300)) (q : Fin 2300) : g (g⁻¹ q) = q := g.apply_symm_apply q
-
 theorem inv_ap (g : Equiv.Perm (Fin 2300)) (q : Fin 2300) : g⁻¹ (g q) = q := g.symm_apply_apply q
 
 theorem orb2_iff {g : Equiv.Perm (Fin 2300)} (hg : g ∈ co2P) (p q : Fin 2300) :
@@ -52,7 +51,7 @@ theorem rows1 : rowsK 2300 12 4095 SB 17 (getS MB 1) (getS DB 1) (getS BB 1) (ge
 
 theorem card_D1 : (Finset.univ.filter fun y : Fin 2300 => depD (getS DB 1) y ≠ 255).card =
     getS KB 1 := by
-  rw [← (rowsK_dep rows1).1]
+  rw [← (CFSG.KC.OrbRow.rowsK_depth rows1).1]
   refine Finset.card_bij (fun y _ => y.val) (fun y hy => ?_) (fun y _ z _ h => Fin.ext h)
     (fun y hy => ?_)
   · rw [Finset.mem_filter] at hy ⊢
@@ -63,7 +62,7 @@ theorem card_D1 : (Finset.univ.filter fun y : Fin 2300 => depD (getS DB 1) y ≠
 theorem reach_D1 {y : Fin 2300} (hy : depD (getS DB 1) y ≠ 255) :
     ∃ h ∈ GB 1, h (bB 1) = y := by
   obtain ⟨hyn, g, hg, hgy⟩ := reach_perm sB (fun j hj z hz => sB_apply (lvOk_iff.1 hj).1 z hz)
-    (baseB_lt 1) ((rowsK_dep rows1).2 y y.2 hy)
+    (baseB_lt 1) ((CFSG.KC.OrbRow.rowsK_depth rows1).2 y y.2 hy)
   exact ⟨g, hg, by rw [bB_def]; exact hgy⟩
 
 theorem D1_iff (y : Fin 2300) :
@@ -113,12 +112,12 @@ theorem deg_inv
     exact g.injective.eq_iff
   unfold deg
   refine Finset.card_bij' (fun q _ => g⁻¹ q) (fun q _ => g q) (fun q hq => ?_) (fun q hq => ?_)
-    (fun q _ => ap_inv g q) (fun q _ => inv_ap g q)
+    (fun q _ => CFSG.ap_inv g q) (fun q _ => inv_ap g q)
   · rw [Finset.mem_filter] at hq ⊢
     refine ⟨Finset.mem_univ _, ?_, ?_⟩
-    · rw [← hfx, ap_inv]
+    · rw [← hfx, CFSG.ap_inv]
       exact hq.2.1
-    · rw [← orb2_iff hgP, ap_inv]
+    · rw [← orb2_iff hgP, CFSG.ap_inv]
       exact hq.2.2
   · rw [Finset.mem_filter] at hq ⊢
     exact ⟨Finset.mem_univ _, (hfx q).2 hq.2.1, (orb2_iff hgP p q).2 hq.2.2⟩
@@ -129,7 +128,7 @@ theorem bxFacts : fixSetK 2300 12 4095 xB FB = true ∧ FB.length = 41 ∧
   simp only [bAnd_iff] at h
   refine ⟨h.1, ?_, fun t ht => Nat.le_of_ble_eq_true (allN_spec h.2.2.1 t ht),
     incK_sound h.2.2.2⟩
-  rw [← lenS_eq]
+  rw [← CFSG.KC.OrbRow.cent_lenS]
   exact Nat.eq_of_beq_eq_true h.2.1
 
 theorem fixB {x : Equiv.Perm (Fin 2300)} (hx : PRep 2300 12 xB x) (q : Fin 2300) :
@@ -163,7 +162,7 @@ theorem bdFacts {t : ℕ} (ht : t < 41) :
         nIf(Nat.beq (getS FB t) 1, 40, 13) := by
   have h := allN_spec ch17351_bd t ht
   beta_reduce at h
-  rw [strictB_apply] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   exact degK_sound h
 
 theorem deg_eq
@@ -175,7 +174,7 @@ theorem deg_eq
   obtain ⟨hU, -⟩ := word_repB hl
   set U := wvB (getLs UW t)
   set u := posWordK 2300 12 (getS SB) (getLs UW t)
-  have hUi : PRep 2300 12 (CFSG.KS.pinvS 2300 12 4095 u) U⁻¹ := prep_inv hperm hU
+  have hUi : PRep 2300 12 (CFSG.KS.pinvS 2300 12 4095 u) U⁻¹ := Suz27216.suzPrep_inv hperm hU
   have hU0 : U (bB 0) = p := by
     apply Fin.ext
     rw [← htp, ← hb]
@@ -197,7 +196,7 @@ theorem deg_eq
     · rintro ⟨k, hk, hkq⟩
       refine ⟨U * k, co2P.mul_mem hUP hk.1, ?_, ?_⟩
       · rw [Equiv.Perm.mul_apply, hk.2 0 (by norm_num), hU0]
-      · rw [Equiv.Perm.mul_apply, hkq, ap_inv]
+      · rw [Equiv.Perm.mul_apply, hkq, CFSG.ap_inv]
   rw [← htp, ← hcnt, ← List.toFinset_card_of_nodup (bxFacts.2.2.2.filter _)]
   unfold deg
   refine Finset.card_bij (fun q _ => q.val) (fun q hq => ?_) (fun q _ r _ h => Fin.ext h)

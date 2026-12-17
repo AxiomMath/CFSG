@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3GlueB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3GlueA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3Solomon
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -36,7 +39,7 @@ variable {K : Type} [Group K] {z : K} {D : Subgroup K}
   (Dc D z).map (rho z)
 
 theorem Dc_le_Cc : Dc D z ≤ Cc D z := fun _ hx =>
-  mem_subgroupOf.2 (mem_sup_right (mem_subgroupOf.1 hx))
+  mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_subgroupOf.1 hx))
 
 variable (h : M10Config z D)
 
@@ -158,7 +161,7 @@ theorem no_outer_rho (y : ↥(centralizer ({(QuotientGroup.mk z : K ⧸ fusionOd
     have h4 : (c : K) * c = z ^ j * (((zC z) ^ j)⁻¹ * (c * c) : ↥(centralizer ({z} : Set K))) := by
       simp [zC]
     rw [h4]
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers z) j)) (mem_sup_right h2)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers z) j)) (Subgroup.mem_sup_right h2)
   exact mem_subgroupOf.2 (h.no_outer (c : K) c.2 h3)
 
 include h in
@@ -215,7 +218,7 @@ theorem fusionZStar_eq_bot : fusionZStar (K ⧸ fusionOddCore K) = ⊥ := by
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       exact congrArg QuotientGroup.mk (Subtype.ext (hgc ŷ.1))
   have hcen := h.a6Pair.center_le hm
-  rcases mem_zpowers_sq_eq_one h.a6Pair.sq hcen with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.a6Pair.sq hcen with h1 | h1
   · have h2 : ĝ ∈ fusionOddCore ↥(centralizer ({zb} : Set (K ⧸ fusionOddCore K))) :=
       (QuotientGroup.eq_one_iff _).1 h1
     rw [h.fusionOddCore_hat_eq_bot, mem_bot] at h2
@@ -237,7 +240,7 @@ theorem fusionZStar_eq_bot : fusionZStar (K ⧸ fusionOddCore K) = ⊥ := by
         _ = 1 := by rw [hzb]; group
     have h6 : z * s * z⁻¹ * s⁻¹ ∈ fusionOddCore K := (QuotientGroup.eq_one_iff _).1 h5
     have hodd : Odd (orderOf (z * s * z⁻¹ * s⁻¹)) :=
-      Odd.of_dvd_nat (odd_natCard_fusionOddCore K) (Subgroup.orderOf_dvd_natCard _ h6)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore K) (Subgroup.orderOf_dvd_natCard _ h6)
     exact hs1 (eq_one_of_odd_of_pow_two hodd n hsn)
 
 end M10Config
@@ -246,7 +249,7 @@ theorem lemma96_of_solomon {K : Type} [Group K] [Finite K] {z : K} {D : Subgroup
     (h : M10Config z D) (hSol : SolomonM10) (hKG : CFSG.SectionRank.IsKGroupCat K) :
     Lemma96Conclusion K (QuotientGroup.mk z) ∧
       ∃ c ∈ centralizer ({z} : Set K), c ∉ zpowers z ⊔ D ∧ c * c ∈ D := by
-  have hOodd : Odd (Nat.card (fusionOddCore K)) := odd_natCard_fusionOddCore K
+  have hOodd : Odd (Nat.card (fusionOddCore K)) := CGT.Timmesfeld75.odd_card_fusionOddCore K
   have hz2 : z ^ 2 = 1 := by rw [← h.z_order]; exact pow_orderOf_eq_one z
   have hzO : z ∉ fusionOddCore K := by
     intro hz

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTFusionSReg
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -12,7 +17,7 @@ open CFSG.KC.LQT.FS CFSG.KC.LQT.FB CFSG.KC.LQT.BSP
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BS.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.QuasithinUnique.Lin2.RankCert
 open CFSG.QuasithinUnique.Lin2.FusionCert
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem mulG_spec' {N g gi : Nat} {par cl : Array Nat} {fP fC : Nat → Nat}
     (hfP : ∀ i < N, 0 < i → fP i = par[i]!)
@@ -44,7 +49,7 @@ theorem mulG_spec' {N g gi : Nat} {par cl : Array Nat} {fP fC : Nat → Nat}
       have e : mulG fP fC g (g + gi) (f + 1) i k =
           fC (mulG fP fC g (g + gi) f (fP i) k * (g + gi) + genG fP fC g (g + gi) i) := by
         change Bool.rec (motive := fun _ => Nat) _ k (Nat.beq i 0) = _
-        rw [beq_false hi0]
+        rw [nbeqF hi0]
         rfl
       have e2 : mulIdx g gi par cl (f + 1) i k =
           cl[mulIdx g gi par cl f par[i]! k * (g + gi) + genIdx g gi par cl i]! := by
@@ -52,12 +57,9 @@ theorem mulG_spec' {N g gi : Nat} {par cl : Array Nat} {fP fC : Nat → Nat}
       rw [e, e2, hfP i hi (Nat.pos_of_ne_zero hi0), e1, hgen, hfC _ h1 _ hglt]
       exact ⟨rfl, hcl _ h1 _ hglt⟩
 
-theorem img_range {n i : Nat} (hi : i < n) : img (Array.range n) i = i := by
-  simp [img, hi]
-
 theorem rep_one {n w : Nat} (hw : n ≤ 2 ^ w) : Rep n w (oneW n w) (Array.range n) := by
   refine ⟨Array.size_range, fun i hi => ?_⟩
-  rw [img_range hi, oneW, imgW_ofFnW (fun j hj => by omega) hi]
+  rw [CFSG.KC.LQT.FS.Reg.img_range' hi, oneW, imgW_ofFnW (fun j hj => by omega) hi]
   exact ⟨hi, rfl⟩
 
 theorem idx_rep {n w W g M : Nat} (hw : n ≤ 2 ^ w) {PT CT : Nat → Nat} {Gc : List Nat}
@@ -95,8 +97,8 @@ theorem idx_rep {n w W g M : Nat} (hw : n ≤ 2 ^ w) {PT CT : Nat → Nat} {Gc :
           mulW n w (genW n w Gc (genIdxT W g (Nat.add g g) PT CT i))
             (idxW n w W g PT CT Gc f (fieldT W PT i)) := by
         change Bool.rec (motive := fun _ => Nat) _ _ (Nat.beq i 0) = _
-        rw [beq_false hi0]
-        exact letN_eq _ _
+        rw [nbeqF hi0]
+        exact CM.letN_eq' _ _
       have e2 : idxTab n G g g par cl (f + 1) i =
           compArr (G.getD (genIdx g g par cl i) #[]) (idxTab n G g g par cl f par[i]!) := by
         simp [idxTab, hi0]
@@ -126,7 +128,7 @@ theorem wordTab_img {n : Nat} {a b : Array Nat} (ha : a.size = n ∧ ∀ i < n, 
   | nil =>
     refine ⟨Array.size_range, fun p hp => ?_⟩
     rw [ev_nil]
-    exact ⟨img_range hp, hp⟩
+    exact ⟨CFSG.KC.LQT.FS.Reg.img_range' hp, hp⟩
   | cons x l ih =>
     obtain ⟨ih1, ih2⟩ := ih
     have e : wordTab n a b (x :: l) =
@@ -180,7 +182,7 @@ theorem segW_fr {n w a b : Nat} {ta tb : Array Nat} (ha : FR n w a (img ta))
     intro acc f hf
     have e : segW n w a b (x :: l) acc =
         segW n w a b l (mulW n w acc (Bool.rec (motive := fun _ => Nat) b a (Nat.beq x 0))) :=
-      letN_eq _ _
+      CM.letN_eq' _ _
     rw [e]
     by_cases hx : x = 0
     · have hb0 : Nat.beq x 0 = true := by rw [hx]; rfl
@@ -189,7 +191,7 @@ theorem segW_fr {n w a b : Nat} {ta tb : Array Nat} (ha : FR n w a (img ta))
       refine fr_congr this fun p hp => ?_
       rw [ev_cons]
       simp [hx]
-    · have hb0 : Nat.beq x 0 = false := beq_false hx
+    · have hb0 : Nat.beq x 0 = false := nbeqF hx
       rw [hb0]
       have := ih _ _ (fr_mul hf hb)
       refine fr_congr this fun p hp => ?_
@@ -239,10 +241,10 @@ theorem wordCk_spec {n w a b : Nat} {ws : List (List Nat)} {s R : Nat} {CP : Nat
       segW n w a b (sliceK (getLL ws (q / R)) (q % R * s) s) (CP q)) := by
   rw [wordCk] at h
   dsimp only at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  exact ⟨fun hc => P.beq_iff.1 (impB_true h1 (P.beq_iff.2 hc)),
-    fun hc => P.beq_iff.1 (impB_true h2 (P.blt_iff.2 hc))⟩
+  exact ⟨fun hc => beq_eq_true.1 (PH.impB_true h1 (beq_eq_true.2 hc)),
+    fun hc => beq_eq_true.1 (PH.impB_true h2 (blt_eq_true.2 hc))⟩
 
 theorem qdiv_mod {u R c : Nat} (hc : c < R) : (u * R + c) / R = u ∧ (u * R + c) % R = c := by
   have hR : 0 < R := by omega
@@ -286,13 +288,6 @@ theorem ck_fr {n w a b : Nat} {ta tb : Array Nat} (hw : n ≤ 2 ^ w) (ha : FR n 
     refine fr_congr h2 fun p hp => ?_
     rw [show (c + 1) * s = c * s + s by rw [Nat.succ_mul], List.take_add, ← ev_append]
     rfl
-
-theorem recMap (f : Nat → Nat) : ∀ l : List Nat,
-    List.rec (motive := fun _ => List Nat) [] (fun p _ ih => List.cons (f p) ih) l = l.map f
-  | [] => rfl
-  | x :: t => by
-    change f x :: List.rec (motive := fun _ => List Nat) [] (fun p _ ih => List.cons (f p) ih) t = _
-    rw [recMap f t, List.map_cons]
 
 theorem witOK_of {n w : Nat} (hw : n ≤ 2 ^ w) {ta tb zt : Array Nat} {B : List Nat}
     {qp : List (Nat × Nat)} {TF : Nat → Nat} {ZT : Nat} {TS : Nat → Nat}
@@ -340,11 +335,11 @@ theorem witOK_of {n w : Nat} (hw : n ≤ 2 ^ w) {ta tb zt : Array Nat} {B : List
     intro q hq
     have h1 := (fr_mul hy hx q hq).1
     have e : mulW n w (CP ((j + j + 1) * R + (R - 1))) (CP ((j + j) * R + (R - 1))) =
-        oneW n w := P.beq_iff.1 hinv
+        oneW n w := beq_eq_true.1 hinv
     rw [e, (fr_one hw q hq).1] at h1
     exact h1.symm
-  have hcode' := P.beq_iff.1 hcode
-  rw [recMap, hpts] at hcode'
+  have hcode' := beq_eq_true.1 hcode
+  rw [rec_mapT, hpts] at hcode'
   have hdec : decW w Pt.length (TS j) = Pt.map (cjW w ZT (CP ((j + j) * R + (R - 1)))
       (CP ((j + j + 1) * R + (R - 1)))) := by
     rw [← hcode']
@@ -412,7 +407,7 @@ theorem base_qinv {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hqinv, -⟩ := h
   rw [allA_eq, List.all_eq_true] at hqinv
   intro p hp x hx
-  have e : mulW n w (TF p.2) (TF p.1) = oneW n w := P.beq_iff.1 (hqinv p hp)
+  have e : mulW n w (TF p.2) (TF p.1) = oneW n w := beq_eq_true.1 (hqinv p hp)
   have h2 := fr_rep (hRepT p.2 (hq1' p hp).2)
   have h1 := fr_rep (hRepT p.1 (hq1' p hp).1)
   have h3 := (fr_mul h2 h1 x hx).1
@@ -518,15 +513,15 @@ theorem fusS_core {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
       rfl
     rw [genW_eq, e1, e2]
     exact hRepT _ (hq1' _ (List.getElem_mem hj)).1
-  have hzlt : zi < M := P.blt_iff.1 hzM
+  have hzlt : zi < M := blt_eq_true.1 hzM
   have hZrep : Rep n w ZT (idxTab n G qp.length qp.length X.2.1 X.2.2 M zi) := by
-    rw [P.beq_iff.1 hZT]
+    rw [beq_eq_true.1 hZT]
     exact idx_rep hw hGrep hfP hfC hpar M zi hzlt
   have hwb' : ∀ c ∈ witIdx wits, c < M := by
     intro c hc
     have h1 := hwb
     rw [allL_eq, List.all_eq_true] at h1
-    exact P.blt_iff.1 (h1 c hc)
+    exact blt_eq_true.1 (h1 c hc)
   have hcomm : ∀ x < M, allL (rangeK qp.length) (fun j => Nat.beq
       (mulT W qp.length M PT CT (fieldT W CT j) x) (mulT W qp.length M PT CT x (fieldT W CT j))) =
         true ↔ ((List.range qp.length).all fun j =>
@@ -536,7 +531,7 @@ theorem fusS_core {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
     rw [allL_eq, rangeK_eq', List.all_eq_true, List.all_eq_true]
     refine forall_congr' fun j => imp_congr_right fun hj => ?_
     have hj' := List.mem_range.1 hj
-    rw [hcj j hj', ← (hmT _ (hcjlt j hj') _ hx).1, ← (hmT _ hx _ (hcjlt j hj')).1, P.beq_iff,
+    rw [hcj j hj', ← (hmT _ (hcjlt j hj') _ hx).1, ← (hmT _ hx _ (hcjlt j hj')).1, beq_eq_true,
       beq_iff_eq]
   have hzne : zi ≠ 0 := by
     intro h0
@@ -593,22 +588,22 @@ theorem fusS_core {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
     dsimp only at h1
     have h2 := allR_true h1 (x % L4) (Nat.mod_lt _ hL)
     rw [Nat.div_add_mod' x L4] at h2
-    rcases P.orB_iff.1 (P.impB_iff.1 h2 (P.blt_iff.2 hx)) with h | h
+    rcases P.orB_iff.1 (P.impB_iff.1 h2 (blt_eq_true.2 hx)) with h | h
     · left
       left
       exact Bool.eq_false_iff.2 fun hall => P.notB_iff.1 h ((hcomm x hx).2 hall)
     · rcases P.orB_iff.1 h with h | h
       · left
         right
-        exact P.beq_iff.1 h
+        exact beq_eq_true.1 h
       · right
-        exact P.beq_iff.1 h
+        exact beq_eq_true.1 h
   have hgwE : ∀ x < qp.length, evalIdxWord (mulIdx qp.length qp.length X.2.1 X.2.2 M)
       (wits.map fun w => w.2.2) (gws.getD x []) = X.2.2[x]! := by
     intro x hx
     have h1 := hgws
     rw [allL_eq, rangeK_eq', List.all_eq_true] at h1
-    have h2 := P.beq_iff.1 (h1 x (List.mem_range.2 hx))
+    have h2 := beq_eq_true.1 (h1 x (List.mem_range.2 hx))
     rw [hcj x hx, ← h2, getLL_eq, witIdx_eq]
     have hwb'' : ∀ c ∈ wits.map (fun wt => wt.2.2), c < M := by
       rw [← witIdx_eq]
@@ -644,7 +639,7 @@ theorem fusS_core {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
       dsimp only at h1
       simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h1
       obtain ⟨l1, l2, -, hcode⟩ := h1
-      refine ⟨⟨?_, ?_⟩, P.beq_iff.1 hcode⟩
+      refine ⟨⟨?_, ?_⟩, beq_eq_true.1 hcode⟩
       · have := Nat.le_of_ble_eq_true l1
         rw [lenA_eq] at this
         simpa [Nat.mul_eq] using this
@@ -699,11 +694,11 @@ theorem fusS_core {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
     ne_eq, beq_iff_eq, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true']
   refine ⟨⟨⟨⟨⟨⟨hzlt, hzne⟩, ?_⟩, ?_⟩, hcover⟩, ?_⟩, hgwE⟩
   · rw [← (hmT _ hzlt _ hzlt).1]
-    exact P.beq_iff.1 hzz
+    exact beq_eq_true.1 hzz
   · intro x hx
     have h1 := hzc
     rw [allL_eq, rangeK_eq', List.all_eq_true] at h1
-    have h2 := P.beq_iff.1 (h1 x (List.mem_range.2 hx))
+    have h2 := beq_eq_true.1 (h1 x (List.mem_range.2 hx))
     rw [hcj x hx, ← (hmT _ (hcjlt x hx) _ hzlt).1, ← (hmT _ hzlt _ (hcjlt x hx)).1]
     exact h2
   · intro x hx
@@ -722,31 +717,5 @@ namespace CFSG.KC.LQT.FS
 
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.KC.LQT.BT CFSG.KC.LQT.BS
 open CFSG.KC.LQT.FB
-
-theorem fusS_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp : List (Nat × Nat))
-    (TF : Nat → Nat) (K m RS : Nat) (RT : Nat → Nat) (zn gn gin hn hin k fuel M lg : Nat)
-    (E : Nat → Nat) (K2 L2 : Nat) (PG : Nat → Nat) (W : Nat) (BO IB PT CT : Nat → Nat)
-    (K3 L3 K4 L4 zi ZT : Nat) (wits : List (List Nat × List Nat × Nat)) (gws : List (List Nat))
-    (h : baseSK n w B ta tb prog qp TF K m RS RT zn gn gin hn hin k fuel M lg E K2 L2 = true)
-    (hnd : ∀ c < K, nodesT n w prog TF (c * m) m = true)
-    (hs : ∀ c < K2, setS w B qp TF RS RT zn M lg E PG (c * L2) L2 = true)
-    (hb : ∀ c < K3, bfsS w B qp TF RS RT M lg W E BO IB PT CT (c * L3) L3 = true)
-    (hcov : M ≤ K3 * L3 ∧ M ≤ K4 * L4)
-    (hf : fusSH n w W qp TF M zi PT CT ZT wits gws = true)
-    (hc : ∀ c < K4, fusC W qp.length M zi PT CT (c * L4) L4 = true)
-    (s R : Nat) (CP : Nat → Nat)
-    (hcp : ∀ q < (wordsOf wits).length * R, wordCk n w (TF 0) (TF 1) (wordsOf wits) s R CP q = true)
-    (hwit : ∀ j < wits.length, fusBW n w B qp TF ZT (witE E BO wits) wits s R CP j = true) :
-    FusionCert.fusionCheck n B ta.toArray tb.toArray
-      (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-      (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-        (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).1
-      (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-        (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.1
-      (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-        (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2
-      zi wits gws = true := by
-  exact Pf.fusS_core hw B ta tb prog qp TF K m RS RT zn gn gin hn hin k fuel M lg E K2 L2 PG W
-    BO IB PT CT K3 L3 K4 L4 zi ZT wits gws h hnd hs hb hcov hf hc s R CP hcp hwit
 
 end CFSG.KC.LQT.FS

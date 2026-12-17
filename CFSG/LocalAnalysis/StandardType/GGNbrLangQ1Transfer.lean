@@ -12,7 +12,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 
-private theorem l02qj14_ggInducedAut_mem {G : Type} [Group G] {Bs L : Subgroup G}
+public theorem l02qj14_ggInducedAut_mem {G : Type} [Group G] {Bs L : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
     (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
     (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
@@ -34,7 +34,7 @@ private theorem l02qj14_ggInducedAut_mem {G : Type} [Group G] {Bs L : Subgroup G
   rw [hEq]
   exact hφI
 
-private theorem l02qj14_ggInducedInn_range {G : Type} [Group G] {Bs L : Subgroup G}
+public theorem l02qj14_ggInducedInn_range {G : Type} [Group G] {Bs L : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
     (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
     (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
@@ -44,7 +44,7 @@ private theorem l02qj14_ggInducedInn_range {G : Type} [Group G] {Bs L : Subgroup
   obtain ⟨b, rfl⟩ := ha
   exact l02qj14_ggInducedAut_mem hN θ hact b
 
-private theorem l02qj14_isElemAbelian_range {G : Type} [Group G] {Bs : Subgroup G}
+public theorem l02qj14_isElemAbelian_range {G : Type} [Group G] {Bs : Subgroup G}
     {p : ℕ} (hE : IsElemAbelian p Bs) {L : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (L : Set G)) :
     IsElemAbelian p (ggGamma L hN).range := by
@@ -119,5 +119,25 @@ theorem q1SelectedTransfer_of_toral
     refine largeEvenRawDatum_mono (fun R _ I F hh => ?_) hraw
     obtain ⟨hs, hna, θ, hPθ⟩ := hh
     exact ⟨hs, hna, θ, hPθ, fun hh' => absurd hh' hS⟩
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem cuq2c_range_map_mem {G : Type} [Group G] {Bs L : Subgroup G}
+    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
+    (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
+    (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
+      LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = b⁻¹ * l * b) φ) :
+    ∀ a ∈ (ggGamma L hN).range.map (ggInducedAut θ), a ∈ I := by
+  intro a ha
+  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
+  obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp hx
+  rw [← hb]
+  exact l02qj14_ggInducedAut_mem hN θ hact b
 
 end CFSG.StandardType

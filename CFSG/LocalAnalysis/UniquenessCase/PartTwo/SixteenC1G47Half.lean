@@ -17,15 +17,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem s16c1_G47_conj_mem_pCoreOf {K : Subgroup G} {k : G} (hk : k ∈ K) {o : G}
-    (ho : o ∈ pCoreOf 2 K) : k * o * k⁻¹ ∈ pCoreOf 2 K := by
-  have h := s16c1_conjSubgroup_pCoreOf_self K (K.inv_mem hk)
-  rw [← h, mem_conjSubgroup_iff]
-  have e : k⁻¹ * (k * o * k⁻¹) * k⁻¹⁻¹ = o := by group
-  rw [e]
-  exact ho
-
-omit [Finite G] in
 theorem s16c1_G47_le_centralizer {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) (hz : z ∈ V) :
     V ≤ centralizer ({z} : Set G) := by
   intro v hv
@@ -42,7 +33,7 @@ theorem s16c1_G47_comm_mem_uOne {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V
   have hwH : w ∈ centralizer ({z} : Set G) := s16c1_G47_le_centralizer hV hz hw
   have h1 : r * w * r⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hrN w).1 hw
   have h2 : w * r⁻¹ * w⁻¹ ∈ pCoreOf 2 (centralizer ({z} : Set G)) :=
-    s16c1_G47_conj_mem_pCoreOf hwH ((pCoreOf 2 (centralizer ({z} : Set G))).inv_mem hrQ)
+    H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hwH ((pCoreOf 2 (centralizer ({z} : Set G))).inv_mem hrQ)
   refine Subgroup.mem_inf.2 ⟨V.mul_mem h1 (V.inv_mem hw), ?_⟩
   have e : r * w * r⁻¹ * w⁻¹ = r * (w * r⁻¹ * w⁻¹) := by group
   rw [e]
@@ -165,7 +156,7 @@ theorem s16c1_G47_perp_le_imgTil_uOne (D : Data G) (hkit : OmegaKit) (h41 : R16_
     simpa using h
   have hIrr := (hkit (Vtil V₀ V hV) (lBar V₀ V hV L) hc.2.1).2.1 _ hz1 h960
   refine s16c1_perp_le_of_stable hQ.1
-    (fun w => by rw [← pow_two]; exact s15_Infra_vtil_sq_eq_one V₀ V hV w) hW64
+    (fun w => by rw [← pow_two]; exact s15_LP_vtil_sq_eq_one V₀ V hV w) hW64
     (C := ptCent (lBar V₀ V hV L) (mkTil V₀ V hV x)) (fun h hh w => hQi h hh.1 w) hz1 ?_
     hIrr hstab hU
   intro φ hφ
@@ -200,7 +191,7 @@ theorem s16c1_G47_cTilde_of_cent_uOne (D : Data G) (hkit : OmegaKit) (hkitB : Om
     exact hm u.val hu
   have hone : actTil V₀ V hV ⟨m, hms⟩ = 1 :=
     s16c1_no_singular_transvection hQ.1
-      (fun w => by rw [← pow_two]; exact s15_Infra_vtil_sq_eq_one V₀ V hV w) _ hσQ hz1 hQz hfix
+      (fun w => by rw [← pow_two]; exact s15_LP_vtil_sq_eq_one V₀ V hV w) _ hσQ hz1 hQz hfix
   have htriv : ∀ v ∈ V, m * v * m⁻¹ * v⁻¹ ∈ V₀ :=
     (actTil_eq_one_iff V₀ V hV ⟨m, hms⟩).1 hone
   exact (CFSG.LocalAnalysis.WeakClosure81.mem_cTilde_iff_centralizes hV hP.le_normalizer

@@ -111,9 +111,9 @@ theorem fan61_two_d10 (F : FanTree Γ G) (h40 : Fan40 F) (h510 : Fan510 F) (h511
         (lab_one_eq T C.cinv).symm]
       rw [hu_eq] at h'
       exact h'
-  have hwbZZ : lab T z 1 * u ∈ T.line.ZZ := ⟨hwb2, a + 2, (cen_mul hz₁c1 hcen1)⟩
-  have hfw := fix_six F h40 h510 h511 h514 h53b h55a h58a C hwbZZ hwb1 (cen_mul hz₁c1 hcen1)
-    (cen_mul hz₁c2 hcen2)
+  have hwbZZ : lab T z 1 * u ∈ T.line.ZZ := ⟨hwb2, a + 2, (P512.cen_mul hz₁c1 hcen1)⟩
+  have hfw := fix_six F h40 h510 h511 h514 h53b h55a h58a C hwbZZ hwb1 (P512.cen_mul hz₁c1 hcen1)
+    (P512.cen_mul hz₁c2 hcen2)
   have e : u * (lab T z 1 * u) = lab T z 1 := by
     calc u * (lab T z 1 * u) = (u * lab T z 1) * u := by rw [mul_assoc]
       _ = (lab T z 1 * u) * u := by rw [← hcomm]

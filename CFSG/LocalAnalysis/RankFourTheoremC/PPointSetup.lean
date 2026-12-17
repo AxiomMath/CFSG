@@ -8,6 +8,8 @@ import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 import CFSG.LocalAnalysis.RankThreeTheoremC.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -17,39 +19,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2 CFSG.RankThreeCoreUniquenes
   CFSG.LocalAnalysis.RankThreeTheoremC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pRank_eq_of_isSylowOf {p : ℕ} (hp : p.Prime) {Y S : Subgroup G}
-    (hS : CFSG.ABGLocalTools.IsSylowOf p S Y) : Open.pRank p S = Open.pRank p Y := by
-  obtain ⟨T, rfl⟩ := hS
-  rw [CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp Y.subtype
-    Y.subtype_injective, CFSG.PreuniquenessRankFour.Helpers.pRank_sylow_eq_globalRank p hp T,
-    ← CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp Y.subtype
-      Y.subtype_injective (⊤ : Subgroup Y), ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem isSylowOf_map_conj {p : ℕ} [Fact p.Prime] {S Y : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p S Y) (g : G) :
-    CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj g).toMonoidHom)
-      (Y.map (MulAut.conj g).toMonoidHom) := by
-  refine CFSG.ABGLocalTools.isSylowOf_of_card (Subgroup.map_mono h.le) ?_
-  rw [card_map_of_injective (MulAut.conj g).injective,
-    card_map_of_injective (MulAut.conj g).injective, h.card_eq]
-
-omit [Finite G] in
-theorem centralizer_conj_eq (g x : G) :
-    centralizer ({g * x * g⁻¹} : Set G) =
-      (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  rw [CFSG.RankThree.PartTwo.Sec21.mem_map_conj_iff, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹ * y) * g := by rw [h]
-      _ = x * (g⁻¹ * y * g) := by group
-  · intro h
-    calc y * (g * x * g⁻¹) = g * (g⁻¹ * y * g * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * y := by group
 
 structure IsPPoint (p : ℕ) (P : Sylow p G) (M : Subgroup G) (x : G) : Prop where
   elem : IsPElement p M x
@@ -82,7 +51,7 @@ theorem exists_isPPoint (hFC : FullCoreLocality G) {p : ℕ} {P : Sylow p G} {M 
     have hpg : IsPGroup p (Q₀ ⊔ zpowers x : Subgroup G) :=
       IsPGroup.of_card (n := a + 1) (by rw [hcard, ha]; ring)
     have heq := hQ₀.eq_of_le le_sup_left (sup_le hQ₀.le (zpowers_le.2 hMC)) hpg
-    exact hxQ (heq ▸ mem_sup_right (mem_zpowers x))
+    exact hxQ (heq ▸ Subgroup.mem_sup_right (mem_zpowers x))
   obtain ⟨m, hm⟩ := pGroup_conjugate_into_sylow_within_overgroup p hprime P M hPM Q₀
     hQ₀.isPGroup (hQ₀.le.trans inf_le_left)
   refine ⟨m, m.2, ?_⟩
@@ -115,7 +84,7 @@ theorem exists_isPPoint (hFC : FullCoreLocality G) {p : ℕ} {P : Sylow p G} {M 
     have hQ₁S : Q₁ ≤ S := fun g hg => ⟨⟨g, hQ₁Cy hg⟩, hT' (mem_subgroupOf.2 hg), rfl⟩
     by_cases hlt : Q₁ < S
     · exfalso
-      have hgrow := CFSG.RankThree.PartTwo.Sec21.lt_inf_normalizer_of_lt hSsyl.isPGroup hlt
+      have hgrow := fail614_lt_inf_normalizer hSsyl.isPGroup hlt
       have hNM : normalizer (Q₁ : Set G) ≤ M :=
         normalizer_le_of_two_le_pRank hFC hloc hQ₁p hQ₁M (by omega)
       have hle : S ⊓ normalizer (Q₁ : Set G) ≤ M ⊓ centralizer ({y} : Set G) :=

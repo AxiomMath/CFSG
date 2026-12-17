@@ -158,7 +158,7 @@ theorem agl81TenNineOneThreeListCfg_of_wcQ_core
   refine ⟨hKn, ?_⟩
   have := hKn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hlist : NineThreeListGroup 3 K := nineThreeListGroup_of_cfg h9 hS hd
+  have hlist : NineThreeListGroup 3 K := AGL81CfgData.nineThreeList h9 hS hd
   obtain ⟨Q', hQ'Y, hQQ', A, hA3, hAwc, hdist⟩ := hWC hS P M H Q K hd L hL he hYL hKn
   obtain ⟨e⟩ := he
   have hQ'H := hsyl hS hd hQ'Y hQQ'
@@ -187,7 +187,7 @@ theorem agl81TenNineOneThreeListCfg_of_wcQ'
     (hWC : AGL81TenNineOneThreeWCQCfg G) : AGL81TenNineOneThreeListCfg G :=
   agl81TenNineOneThreeListCfg_of_wcQ_core hNX3 h98
     (fun _ {_ _ _ _ _} hd {_} hQ'Y hQQ' => isSylowIn_H_of_cfg hd hQ'Y hQQ') hE
-    (asc81bEightSix_of_bhs bhsLocalCStar_proved) h93
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved) h93
     (fun q hv _ => CFSG.RankThree.PartTwo.Sec11.KSListsProof.card_G2_carrier q hv) h9 h94 hWC
 
 theorem agl81TenNineOneThreeListCfg_of_wcQ_min

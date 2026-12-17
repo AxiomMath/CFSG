@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8RadLift
 public import CFSG.Quasithin.Vol2.Ch11G2Q8RootLine
 public import CFSG.Quasithin.Vol2.Ch10SecABasicAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -94,7 +95,7 @@ theorem factG2RootLineRad_holds : FactG2RootLineRad := by
       have hTe : ∀ (a : K) (x : Ix3 → K), Te (a • x) = (σ : K →+* K) a • Te x := by
         intro a x
         show c • g2Act γ (frobQ σ (a • x)) = (σ : K →+* K) a • (c • g2Act γ (frobQ σ x))
-        rw [frobQ_smul, g2Act_smul, smul_comm]
+        rw [frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
       have h1 := card_fix_sq_le Te (σ : K →+* K) hθ hTe
       have h3 : Nat.card (hf.img CE) ≤ Nat.card {x : Ix3 → K // Te x = x} := by
         refine Nat.card_le_card_of_injective (fun x => ⟨x.1, ?_⟩) ?_
@@ -127,7 +128,7 @@ theorem factG2RootLineRad_holds : FactG2RootLineRad := by
       intro x
       obtain ⟨w, rfl⟩ := hf.surj x
       have h1 := congrArg f (hee w)
-      rw [hcγ', hcγ', g2Act_smul, smul_smul] at h1
+      rw [hcγ', hcγ', JonesParshall.g2Act_smul, smul_smul] at h1
       rw [g2Act_mul_apply]
       conv_rhs => rw [← h1]
       rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc hc), one_smul]
@@ -254,7 +255,7 @@ theorem factG2RootLineRad_holds : FactG2RootLineRad := by
   obtain ⟨l, hlL, hlV, hl⟩ := SecA.mem_autOn_iff.mp (rhoG hc0 hc1 π (g * x₀⁻¹)).2
   have hconj := subgroupOf_conjSubgroup_eq hf hc0 hc1 hV₂ hlV hl
   rw [show (g * x₀⁻¹)⁻¹ * g = x₀ by group] at hconj
-  have hUV : conjSubgroup V₂ l ≤ V := conjSubgroup_le_of_le h₂ hlV
+  have hUV : conjSubgroup V₂ l ≤ V := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₂ hlV
   have hLUV : LOf L (conjSubgroup V₂ l) ≤ Subgroup.normalizer (V : Set G) :=
     ((perfectCore_le _).trans inf_le_left).trans hLV
   have hLU : autOn (LOf L (conjSubgroup V₂ l)) V =

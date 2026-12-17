@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Tor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public noncomputable section
 
@@ -248,7 +251,7 @@ theorem commute_a1_a2_zpow (i j : ℤ) : a1 u ^ i * a2 u ^ j = a2 u ^ j * a1 u ^
 
 theorem card_W2 [Finite K] (h2 : (2 : K) ≠ 0) :
     Nat.card (W2 u) = orderOf (rho u) * orderOf (rho u) := by
-  rw [card_sup_of_commute (fun x hx y hy => by
+  rw [card_sup_of_comm (fun x hx y hy => by
       obtain ⟨i, rfl⟩ := hx
       obtain ⟨j, rfl⟩ := hy
       exact commute_a1_a2_zpow u i j) (zpowers_a1_inf_a2 u h2),
@@ -281,13 +284,13 @@ theorem a2_mem_normalizer : a2 u ∈ normalizer ((zpowers (a1 u) : Subgroup _) :
 
 theorem a3_mem_normalizer [Finite K] :
     a3 v hv ∈ normalizer ((W2 u : Subgroup _) : Set _) :=
-  mem_normalizer_of_conj_mem (conj_mem_sup_zpowers (by
+  mem_normalizer_of_forall (conj_mem_sup_zpowers (by
       rw [a3_conj_a1]
-      exact mul_mem (mul_mem (inv_mem (mem_sup_left (mem_zpowers _)))
-        (mem_sup_right (mem_zpowers _))) (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left (mem_zpowers _)))
+        (Subgroup.mem_sup_right (mem_zpowers _))) (Subgroup.mem_sup_right (mem_zpowers _)))
     (by
       rw [a3_conj_a2]
-      exact mul_mem (inv_mem (mem_sup_left (mem_zpowers _))) (mem_sup_right (mem_zpowers _))))
+      exact mul_mem (inv_mem (Subgroup.mem_sup_left (mem_zpowers _))) (Subgroup.mem_sup_right (mem_zpowers _))))
 
 theorem a3_sq_not_mem [Finite K] (h2 : (2 : K) ≠ 0) (ho : 4 ≤ orderOf (rho u)) :
     a3 v hv ^ 2 ∉ W2 u := by
@@ -320,14 +323,14 @@ theorem a4_sq_mem [Finite K] (hv2 : v ^ 2 ∈ zpowers (rho u)) : a4 v hv * a4 v 
     simp only [SubgroupClass.coe_zpow, coe_tC, Prod.pow_mk, one_zpow]
     rw [← hj]
   rw [e, map_zpow, cT_tC_rho]
-  exact zpow_mem (mul_mem (mul_mem (inv_mem (mem_sup_left (mem_zpowers _)))
-    (mem_sup_right (mem_zpowers _))) (mem_sup_right (mem_zpowers _))) j
+  exact zpow_mem (mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left (mem_zpowers _)))
+    (Subgroup.mem_sup_right (mem_zpowers _))) (Subgroup.mem_sup_right (mem_zpowers _))) j
 
 abbrev W3 : Subgroup (MulAut (StatedProj (StatedSp 2 K))) := W2 u ⊔ zpowers (a3 v hv)
 
 theorem a4_mem_normalizer [Finite K] (hv2 : v ^ 2 ∈ zpowers (rho u)) :
     a4 v hv ∈ normalizer ((W3 u v hv : Subgroup _) : Set _) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have hle : (W3 u v hv).map (MulAut.conj (a4 v hv)).toMonoidHom ≤ W3 u v hv := by
     rw [W3, Subgroup.map_sup, MonoidHom.map_zpowers]
@@ -335,19 +338,19 @@ theorem a4_mem_normalizer [Finite K] (hv2 : v ^ 2 ∈ zpowers (rho u)) :
     · rintro _ ⟨y, hy, rfl⟩
       refine conj_mem_sup_zpowers (H := W3 u v hv) ?_ ?_ y hy
       · rw [a4_conj_a1]
-        exact inv_mem (mem_sup_left (mem_sup_left (mem_zpowers _)))
+        exact inv_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _)))
       · rw [a4_conj_a2]
-        exact mul_mem (inv_mem (mem_sup_left (mem_sup_left (mem_zpowers _))))
-          (mem_sup_left (mem_sup_right (mem_zpowers _)))
+        exact mul_mem (inv_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))))
+          (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
     · change a4 v hv * a3 v hv * (a4 v hv)⁻¹ ∈ W3 u v hv
       rw [a4_conj_a3]
-      exact mul_mem (mem_sup_left (a4_sq_mem u v hv hv2)) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left (a4_sq_mem u v hv hv2)) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
   exact hle ⟨x, hx, rfl⟩
 
 theorem a4_not_mem [Finite K] (h2 : (2 : K) ≠ 0) (ho : 4 ≤ orderOf (rho u))
     (hv2 : v ^ 2 ∈ zpowers (rho u)) : a4 v hv ∉ W3 u v hv := by
   intro h
-  obtain ⟨n, hn, k, hk⟩ := (mem_sup_zpowers_iff (a3_mem_normalizer u v hv)).mp h
+  obtain ⟨n, hn, k, hk⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff (a3_mem_normalizer u v hv)).mp h
   have e1 : a4 v hv * a3 v hv * (a4 v hv)⁻¹ = n * a3 v hv * n⁻¹ := by
     rw [hk]
     have : a3 v hv ^ k * a3 v hv * (a3 v hv ^ k)⁻¹ = a3 v hv := by
@@ -375,7 +378,7 @@ theorem card_W4 [Finite K] (h2 : (2 : K) ≠ 0) (ho : 4 ≤ orderOf (rho u))
     Nat.card ↥(W3 u v hv ⊔ zpowers (a4 v hv)) = 8 * (orderOf (rho u) * orderOf (rho u)) := by
   have h4 : (W3 u v hv).relIndex (W3 u v hv ⊔ zpowers (a4 v hv)) = 2 :=
     relIndex_sup_zpowers_eq_two (a4_mem_normalizer u v hv hv2)
-      (mem_sup_left (a4_sq_mem u v hv hv2)) (a4_not_mem u v hv h2 ho hv2)
+      (Subgroup.mem_sup_left (a4_sq_mem u v hv hv2)) (a4_not_mem u v hv h2 ho hv2)
   have h3 := card_W3 u v hv h2 ho
   have c3 := Subgroup.relIndex_mul_card (H := W2 u) (K := W3 u v hv)
   have c4 := Subgroup.relIndex_mul_card (H := W3 u v hv) (K := W3 u v hv ⊔ zpowers (a4 v hv))

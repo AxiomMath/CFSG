@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.CentralizerInQ
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,7 +66,7 @@ theorem _root_.CFSG.Quasithin.IsTypeH2.card_centralizer_inf_centralizer
     intro h1
     have h2 : yH ∈ CFSG.Open.pCore 2 ↥H := (QuotientGroup.eq_one_iff (N := CFSG.Open.pCore 2 ↥H) yH).mp h1
     have h3 : y ∈ pCoreOf 2 H := (mem_pCoreOf_iff H).mpr ⟨hy, h2⟩
-    exact not_mem_of_isPGroup_two (pCoreOf_isPGroup 2 H) hy3 h3
+    exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two (pCoreOf_isPGroup 2 H) hy3 h3
   have hybar3 : φ yH ^ 3 = 1 := by
     rw [← map_pow]
     have : yH ^ 3 = 1 := Subtype.ext (by simpa [hyH] using hy3')

@@ -43,31 +43,6 @@ section Isometry
 
 variable {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
 
-theorem statedOmega_isometry (f : (ι → K) → K) {A : GL ι K} (hA : A ∈ StatedOmega f)
-    (x : ι → K) : f ((A : Matrix ι ι K) *ᵥ x) = f x := by
-  let H : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {a b} ha hb v => by
-        change f (((a * b : GL ι K) : Matrix ι ι K) *ᵥ v) = f v
-        rw [Units.val_mul, ← Matrix.mulVec_mulVec, ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have h := ha ((a⁻¹ : GL ι K) *ᵥ v)
-        change f (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v) = f v
-        rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Matrix.one_mulVec] at h
-        exact h.symm }
-  have hC : Subgroup.closure {A : GL ι K | ∀ v : ι → K, f ((A : Matrix ι ι K) *ᵥ v) = f v} ≤ H :=
-    (Subgroup.closure_le H).mpr fun A hA => hA
-  have hcomm : ⁅Subgroup.closure {A : GL ι K | ∀ v : ι → K, f ((A : Matrix ι ι K) *ᵥ v) = f v},
-      Subgroup.closure {A : GL ι K | ∀ v : ι → K, f ((A : Matrix ι ι K) *ᵥ v) = f v}⁆ ≤ H := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem (hC ha) (hC hb)) (H.inv_mem (hC ha)))
-      (H.inv_mem (hC hb))
-  exact hcomm hA x
-
 end Isometry
 
 section Plus

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V36
 public import CFSG.ClassicalInvolution.Asc77.AscC25V40
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,23 +19,6 @@ open scoped MatrixGroups commutatorElement
 section Abstract
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers_involution {z y : G} (hz : z * z = 1)
-    (hy : y ∈ Subgroup.zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  have hj : j = j % 2 + 2 * (j / 2) := (Int.emod_add_mul_ediv j 2).symm
-  have hz' : z ^ j = z ^ (j % 2) := by
-    conv_lhs => rw [hj]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rw [hz']
-  rcases Int.emod_two_eq_zero_or_one j with h0 | h0
-  · left
-    rw [h0]
-    exact zpow_zero z
-  · right
-    rw [h0]
-    exact zpow_one z
 
 theorem mul_self_eq_one_of_pow_two_pow {x : G} {i f : ℕ} (hx : x ^ 2 ^ i = 1)
     (hf : orderOf x ∣ f) (hf4 : f % 4 = 2) : x * x = 1 := by
@@ -53,26 +39,11 @@ theorem mul_self_eq_one_of_pow_two_pow {x : G} {i f : ℕ} (hx : x ^ 2 ^ i = 1)
   rw [← pow_two]
   exact orderOf_dvd_iff_pow_eq_one.mp h2
 
-theorem pow_eq_self_of_odd_of_mul_self_eq_one {x : G} (hx : x * x = 1) {m : ℕ} (hm : Odd m) :
-    x ^ m = x := by
-  obtain ⟨k, hk⟩ := hm
-  rw [hk, pow_succ, pow_mul, pow_two, hx, one_pow, one_mul]
-
 end Abstract
 
 section TConj
 
 variable {G : Type} [Group G] {t' : G} (ht2 : t' * t' = 1)
-
-include ht2 in
-theorem tconj_mul (x y : G) : t' * (x * y) * t' = (t' * x * t') * (t' * y * t') := by
-  calc t' * (x * y) * t' = t' * x * (t' * t') * y * t' := by rw [ht2]; group
-    _ = (t' * x * t') * (t' * y * t') := by group
-
-include ht2 in
-theorem tconj_tconj (x : G) : t' * (t' * x * t') * t' = x := by
-  calc t' * (t' * x * t') * t' = (t' * t') * x * (t' * t') := by group
-    _ = x := by rw [ht2]; group
 
 include ht2 in
 theorem tconj_inv (x : G) : t' * x⁻¹ * t' = (t' * x * t')⁻¹ := by
@@ -81,12 +52,6 @@ theorem tconj_inv (x : G) : t' * x⁻¹ * t' = (t' * x * t')⁻¹ := by
     _ = t' * (x * 1 * x⁻¹) * t' := by rw [ht2]
     _ = t' * t' := by group
     _ = 1 := ht2
-
-include ht2 in
-theorem tconj_pow (x : G) (m : ℕ) : t' * x ^ m * t' = (t' * x * t') ^ m := by
-  induction m with
-  | zero => simp [ht2]
-  | succ m ih => rw [pow_succ, pow_succ, tconj_mul ht2, ih]
 
 include ht2 in
 theorem orderOf_tconj (x : G) : orderOf (t' * x * t') = orderOf x := by
@@ -299,7 +264,7 @@ theorem eq_one_or_eq_z_of_nuG_eq_one (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u
   have hx₁z : x₁ ∈ Subgroup.zpowers z := by
     rw [← hC]
     exact hx₁C
-  have h1 := eq_one_or_eq_of_mem_zpowers_involution h.hz.sq hx₁z
+  have h1 := eq_one_or_eq_of_mem_zpowers_of_mul_self h.hz.sq hx₁z
   have hcc : c⁻¹ * z * c = z := by
     calc c⁻¹ * z * c = c⁻¹ * (z * c) := by group
       _ = c⁻¹ * (c * z) := by rw [hcz]
@@ -465,7 +430,7 @@ theorem false_of_pm (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ t')
     rw [hg₂def, tconj_pow ht2]
     exact Subgroup.pow_mem _ hgtN m
   have hνg₂ : nuG hp hq e g₂ = SemidirectProduct.inr (fieldChar hp hq e ⟨n, hn⟩) := by
-    rw [hg₂def, nuG_pow hp hq e hgN, hνg, ← map_pow, pow_eq_self_of_odd_of_mul_self_eq_one hx2 hm]
+    rw [hg₂def, nuG_pow hp hq e hgN, hνg, ← map_pow, pow_odd_of_mul_self hx2 hm]
   have hνg₂t : nuG hp hq e (t' * g₂ * t') = 1 := by
     rw [hg₂def, tconj_pow ht2, nuG_pow hp hq e hgtN, hνgt, one_pow]
   have hχg₂ : fieldChar hp hq e ⟨g₂, hg₂N⟩ = fieldChar hp hq e ⟨n, hn⟩ := by

@@ -142,7 +142,7 @@ theorem dvd_card_of_isComponentOf_twE6_of_phiThree
     obtain ⟨-, hPQ, hDD, -, hPq, -, hPC, -, hPcent⟩ := hA2 h1
     have hPleD : phi3Layer Fr y ≤ D := by
       rw [show phi3Layer Fr y = ⁅D, D⁆ from hPQ.trans hDD.symm]
-      exact CFSG.RankThree.Classical2.commutator_le_self' D
+      exact Subgroup.commutator_le_self D
     have hPn : ((phi3Layer Fr y).subgroupOf D).Normal := by
       rw [show phi3Layer Fr y = ⁅D, D⁆ from hPQ.trans hDD.symm]
       exact CFSG.RankThree.Classical2.commutator_subgroupOf_normal D

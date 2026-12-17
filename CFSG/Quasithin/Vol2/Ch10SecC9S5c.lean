@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4e
 public import CFSG.Quasithin.Vol2.Ch10SecCFacts2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -41,7 +43,7 @@ theorem commutator_VI_J (hV1 : fsuUL T L I ≤ VI T L I J w) :
       _ ≤ ⁅VI T L I J w, J⁆ := Subgroup.commutator_mono hV1 c.le
   have hN : J ⊔ (T ⊓ Subgroup.centralizer ({w} : Set G)) ≤
       Subgroup.normalizer ((⁅VI T L I J w, J⁆ : Subgroup G) : Set G) :=
-    SecA.le_normalizer_commutator (le_normalizer_VI T L I J w)
+    A5.le_normalizer_commutator (le_normalizer_VI T L I J w)
       (sup_le Subgroup.le_normalizer c.Tw_le_normalizer)
   refine conjClosure_le fun h hh z hz => ?_
   exact (Subgroup.mem_normalizer_iff.mp (hN hh) z).mp (hV1c hz.1)
@@ -73,11 +75,11 @@ theorem s5Core (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hyp := c.hyp
   have := hyp.fsu.simple
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
-  have hSQ := InternalSec.sqtkGroup_of_localSQTK hK (pCoreOf_centralizer_ne_bot c.w_ne_one c.w_sq)
+  have hSQ := InternalSec.sqtkGroup_of_localSQTK hK (H13.kzPCoreCentralizerNeBot_kz3 c.w_ne_one c.w_sq)
   have hC := c.centralizer_VI_le h37 h38 h1011 h1026 h1027 hK8a hK8b
   have hJT : thompsonJ T ≤ T ⊓ Subgroup.centralizer ({w} : Set G) :=
     le_inf (B6.thompsonJ_le T) c.claim.2.2.2.2.1
-  have hJeq := B6.thompsonJ_eq_of_le hJT inf_le_left
+  have hJeq := GammaExtra.thompsonJ_eq_of_le hJT inf_le_left
   refine ⟨InternalSec.sqtkGroup_mono hSQ (sup_le c.J_le inf_le_right), hF, c.isSylowTwoOf_sup,
     cComp_mem_of_le c.mem le_sup_left (sup_le c.J_le inf_le_right),
     sup_le Subgroup.le_normalizer c.Tw_le_normalizer, rfl, hq,

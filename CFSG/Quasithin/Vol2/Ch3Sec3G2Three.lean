@@ -20,8 +20,6 @@ public import CFSG.Quasithin.Background.FFC7G
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -378,10 +376,6 @@ theorem coordQ_surjective : Function.Surjective coordQ := fun w => by
   obtain ⟨x, hx⟩ := (zornSecEquiv (quasithinG2 (ZMod 2))).surjective (Multiplicative.ofAdd w)
   exact ⟨x, by simp [coordQ, hx]⟩
 
-theorem subG2_eq :
-    subG2 = ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ := by
-  rw [← g2Two_commutator_eq, CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
-
 variable {G : Type} [Group G]
 
 theorem false_of_cob_case {L Q U : Subgroup G}
@@ -521,7 +515,7 @@ theorem false_of_q
   have hσmem : ∀ ℓ : ↥L,
       ((ρ ⟨ℓ, Subgroup.le_normalizer ℓ.2⟩ : ↥(quasithinG2 (ZMod 2))) : Amb) ∈ subG2 := by
     intro ℓ
-    rw [subG2_eq]
+    rw [B42U33.subG2_eq_commutator]
     exact Subgroup.mem_subgroupOf.mp (hρL ℓ ℓ.2)
   obtain ⟨σ, hσdef⟩ : ∃ σ : ↥L →* ↥subG2, σ = ((quasithinG2 (ZMod 2)).subtype.comp
       (ρ.comp (Subgroup.inclusion Subgroup.le_normalizer))).codRestrict subG2 hσmem := ⟨_, rfl⟩
@@ -533,7 +527,7 @@ theorem false_of_q
   have hσs : Function.Surjective σ := by
     intro γ
     have h1 : (γ : Amb) ∈ ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ := by
-      rw [← subG2_eq]
+      rw [← B42U33.subG2_eq_commutator]
       exact γ.2
     obtain ⟨ℓ, hℓ, e⟩ :=
       hρL' ⟨γ, Subgroup.commutator_le_self _ h1⟩ (Subgroup.mem_subgroupOf.mpr h1)
@@ -696,7 +690,7 @@ theorem exists_q [Finite G] {L Q U A : Subgroup G}
     rw [hYX] at hle64
     have := hAQ.trans hAB
     omega
-  obtain ⟨q, hqX, hqU⟩ := IsConcreteLE.not_le_iff_exists.mp hXV
+  obtain ⟨q, hqX, hqU⟩ := not_le_iff_exists_mem_notMem.mp hXV
   refine ⟨q, hqX.1, hqU, Subgroup.mem_centralizer_iff.mp hqX.2, ?_⟩
   obtain ⟨e, he, hiff⟩ := hcls h64
   obtain ⟨p, hp, hp1, hp2⟩ : ∃ p ∈ [(1, 32), (2, 8), (4, 9)],
@@ -723,7 +717,7 @@ theorem false_of_three [Finite G]
   have hZL : blockZ L = ⊥ := ThreeL32.blockZ_eq_bot h hTL hG2.1 hTC
   have hQe : IsElemAbelian 2 (qL L T) := ThreeL32.isElemAbelian_qL h38 h39 h hG2.1 hTL hTC
   have hQc : ∀ a ∈ qL L T, ∀ b ∈ qL L T, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hQe ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe ha hb
   have hQLU : ⁅qL L T, L⁆ ≤ blockU L := Hyp331.commutator_qL_le_blockU hG2.1 hTL
   have hMp := Hyp331.mPlus_eq_of_le (L := L) (T := T) hTL
   obtain ⟨-, ⟨hJ, -⟩, -, ⟨-, hV4⟩⟩ := stmt3_3_7_of h38 h39 G T M L D h
@@ -755,13 +749,13 @@ theorem false_of_three [Finite G]
   obtain ⟨hAT, hAe, hAm⟩ := hAmax
   have hAN : A ≤ Subgroup.normalizer (L : Set G) := hAT.trans hTL
   have hA1 : ∃ a, ∃ ha : a ∈ A, ρ ⟨a, hAN ha⟩ ≠ 1 := by
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.mp hAV
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.mp hAV
     exact ⟨a, haA, fun h1 => haC (hQV (hK a (Subgroup.mem_sup_right (hAT haA)) _ h1))⟩
   obtain ⟨q, hqQ, hqU, hqA, p, hp, a₁, ha₁A, a₂, ha₂A, ha₁, ha₂⟩ :=
     exists_q ρ β hβs hβi hβe hUQ (fun e => hVQ (hVU.trans e)) hcardU hAN
       (fun a ha u hu => (Subgroup.mem_normalizer_iff.mp (C1.mem_normalizer_blockU (hAN ha)) u).mp
         hu)
-      (fun a ha b hb => ThreeL32.comm_of_isElemAbelian hAe ha hb) hAe.2 (hAm _ hQT hQe)
+      (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hAe ha hb) hAe.2 (hAm _ hQT hQe)
       (fun a ha => hρT a (hAT ha))
       (fun a ha h1 => hK a (Subgroup.mem_sup_right (hAT ha)) _ h1) hA1
   exact false_of_q ρ β hβs hβ1 hβe hρL hρL'

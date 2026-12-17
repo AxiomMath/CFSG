@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorBinary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -66,7 +68,7 @@ theorem odd_card_commutator_of_mulEquiv {f : ℕ} (hg : OrthogonalGates Q f)
       B.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ t} : Set (MulAut (ProjOrthDerived Q))) := by
     have h1 := Subgroup.map_mono (f := φ.toMonoidHom) hAB
     rwa [Subgroup.map_inf _ _ _ φ.injective,
-      CFSG.RankThree.PartOne.map_centralizer_singleton_mulEquiv] at h1
+      map_centralizer_singleton_eq] at h1
   have h2 := odd_card_commutator_of_gates_proj Q hg hnd hT hq hp hp3 hpl _ hB' (φ t) ht' htp' hA'
     hAB'
   rw [← CFSG.RankThree.PartOne.map_inSubgroup_theta_centralizer_mulEquiv hp φ B t,

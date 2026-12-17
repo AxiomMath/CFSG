@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DSGen4.Defs
 public import CFSG.GH74.QTGen4.DSGen4.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -200,11 +201,11 @@ theorem isElemSec_of_transitive {K A Q L : Subgroup G} (hQL : Q ≤ L) (hA : IsE
     change ((h ^ 2 : H) : H ⧸ V) = 1
     rw [QuotientGroup.eq_one_iff]
     exact hsqV h
-  obtain ⟨abar, -, habar⟩ := CFSG.GH74.KGroups.exists_mem_notMem_list
+  obtain ⟨abar, -, habar⟩ := exists_not_mem_of_length_lt
     (⊤ : Subgroup (H ⧸ V)) [1] (by simpa using (show 1 < Nat.card (H ⧸ V) by omega))
-  obtain ⟨bbar, -, hbbar⟩ := CFSG.GH74.KGroups.exists_mem_notMem_list
+  obtain ⟨bbar, -, hbbar⟩ := exists_not_mem_of_length_lt
     (⊤ : Subgroup (H ⧸ V)) [1, abar] (by simpa using (show 2 < Nat.card (H ⧸ V) by omega))
-  obtain ⟨dbar, -, hdbar⟩ := CFSG.GH74.KGroups.exists_mem_notMem_list
+  obtain ⟨dbar, -, hdbar⟩ := exists_not_mem_of_length_lt
     (⊤ : Subgroup (H ⧸ V)) [1, abar, bbar, abar * bbar]
     (by simpa using (show 4 < Nat.card (H ⧸ V) by omega))
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at habar hbbar hdbar

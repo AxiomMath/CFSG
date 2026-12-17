@@ -96,7 +96,7 @@ theorem card_eq_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H) (S : S
     exact Subtype.ext (hinj s s.2 hs)
   have hrange : (f.comp S.subtype).range = S.map f := by
     ext y
-    simp [MonoidHom.mem_range, mem_map]
+    simp [mem_map]
   rw [← hrange]
   exact Nat.card_congr (MonoidHom.ofInjective hinj').toEquiv
 
@@ -234,7 +234,7 @@ theorem chiefAct_trivial [Finite U] [Finite E] (hFT : OddSolv) (hH1 : ElemAbH1) 
   have : Fact p.Prime := ⟨hp⟩
   have hker := ker_le_of_nontrivial hFT hU q hq hodd hE.simple (chiefAct B N) hnt
   have hnt' : Nontrivial (chiefW B N) := by
-    obtain ⟨n, hnN, hnB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBN hne)
+    obtain ⟨n, hnN, hnB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hBN hne)
     refine ⟨⟨⟨QuotientGroup.mk' B n, n, hnN, rfl⟩, 1, ?_⟩⟩
     intro h
     have h' : QuotientGroup.mk' B n = 1 := congrArg Subtype.val h

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,22 +18,14 @@ variable {G : Type*} [Group G] {Q : Type} [AddCommGroup Q] [Module (ZMod 2) Q]
 theorem nilMap_apply (ρ : Representation (ZMod 2) G Q) (g : G) (v : Q) :
     nilMap ρ g v = ρ g v - v := rfl
 
-theorem two_smul_zmod2 (v : Q) : v + v = 0 := by
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [← two_smul (ZMod 2) v, this, zero_smul]
-
-theorem neg_eq_self_zmod2 (v : Q) : -v = v := by
-  have := two_smul_zmod2 v
-  exact neg_eq_of_add_eq_zero_left this
-
 theorem nilMap_sq (ρ : Representation (ZMod 2) G Q) {g : G} (hg : g ^ 2 = 1) (v : Q) :
     nilMap ρ g (nilMap ρ g v) = 0 := by
   have h2 : ρ g (ρ g v) = v := by
     have := congrArg (fun x => ρ x v) hg
     simpa [pow_two, map_mul, mul_apply_eq_comp] using this
   simp only [nilMap_apply, map_sub, h2]
-  have a := two_smul_zmod2 v
-  have b := two_smul_zmod2 (ρ g v)
+  have a := add_self_V v
+  have b := add_self_V (ρ g v)
   calc v - ρ g v - (ρ g v - v) = (v + v) - (ρ g v + ρ g v) := by abel
     _ = 0 := by rw [a, b, sub_zero]
 

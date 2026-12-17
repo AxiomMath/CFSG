@@ -113,7 +113,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Monster.B.CTIB.Native in
-theorem certificate27200 : a5OK () = true := CertificateChecks.Batch27200.a5_0
-
 end Certificates

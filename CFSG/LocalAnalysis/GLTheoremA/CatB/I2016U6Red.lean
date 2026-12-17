@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.CentralExtensionPGroup
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YCase2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU5Cat
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1210
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -325,7 +326,7 @@ theorem i2016FactU6_of_key (hKey : U6Key) : I2016.I2016FactU6 := by
       exact ⟨i, I1431Y.isU4two_of_isPSp43 hi, ⟨e⟩⟩
     have hT4s : IsSimpleGroup (PSimple 3 I) :=
       CFSG.LocalAnalysis.GLTheoremA.S10.isSimple_of_isU4two hIcat
-    have hT4c : Nat.card (PSimple 3 I) = 25920 := card_of_catalogIs_u4two hIcat
+    have hT4c : Nat.card (PSimple 3 I) = 25920 := U48.card_of_isU4two hIcat
     have : Finite (PSimple 3 I) := Nat.finite_of_card_ne_zero (by rw [hT4c]; norm_num)
     have hT4nc := not_comm_of_card_25920 hT4c
     let Ψ : ↥I →* PSimple 3 I :=
@@ -375,7 +376,7 @@ theorem i2016FactU6_of_key (hKey : U6Key) : I2016.I2016FactU6 := by
     ·
       exfalso
       have hσ1 : σ = 1 := by
-        refine mulAut_eq_one_of_central hQ.1 σ fun x => hπk _ ?_
+        refine eq_one_of_perfect_of_central_ratio hQ.1 σ fun x => hπk _ ?_
         rw [map_mul, map_inv, ← hβπ x, hβ1, MulAut.one_apply, inv_mul_cancel]
       have hfix : I2016.fixSub σ = ⊤ := by
         rw [eq_top_iff]

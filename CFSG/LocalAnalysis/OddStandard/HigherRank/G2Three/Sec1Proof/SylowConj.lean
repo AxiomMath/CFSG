@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ConjBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_conj_of_isSylowIn [Finite Γ] {p : ℕ} [Fact p.Prime] {V P P' : 
   have hcomp : V.subtype.comp (MulAut.conj g).toMonoidHom
       = (MulAut.conj (g : Γ)).toMonoidHom.comp V.subtype := by
     ext x
-    rw [MonoidHom.comp_apply, MonoidHom.comp_apply, conj_apply', conj_apply']
+    rw [MonoidHom.comp_apply, MonoidHom.comp_apply, conj_hom_apply, conj_hom_apply]
     rfl
   have hsub : ((g • Q : Sylow p ↥V) : Subgroup ↥V)
       = (Q : Subgroup ↥V).map (MulAut.conj g).toMonoidHom := by
@@ -63,10 +64,10 @@ theorem actsRegularly_conj {T V Z : Subgroup Γ} {g : Γ} (hV : g ∈ normalizer
   have hginvZ : g⁻¹ ∈ normalizer (Z : Set Γ) := inv_mem hZ
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
-    obtain ⟨t, ht, rfl⟩ := mem_conjSub.mp hx
+    obtain ⟨t, ht, rfl⟩ := YamadaG23.mem_conjSub.mp hx
     exact mul_mem (mul_mem hV (hTV ht)) (inv_mem hV)
   · intro x hx
-    obtain ⟨t, ht, rfl⟩ := mem_conjSub.mp hx
+    obtain ⟨t, ht, rfl⟩ := YamadaG23.mem_conjSub.mp hx
     exact mul_mem (mul_mem hZ (hTZ ht)) (inv_mem hZ)
   · intro u huV huZ v hvV hvZ
     set u' : Γ := g⁻¹ * u * g with hu'def
@@ -89,7 +90,7 @@ theorem actsRegularly_conj {T V Z : Subgroup Γ} {g : Γ} (hV : g ∈ normalizer
       exact hvZ (by simpa [mul_assoc] using hconj)
     obtain ⟨k, ⟨hkT, hkZ⟩, hkuniq⟩ := hreg u' hu'V hu'Z v' hv'V hv'Z
     refine ⟨g * k * g⁻¹, ⟨?_, ?_⟩, ?_⟩
-    · exact Subgroup.mem_map.mpr ⟨k, hkT, by rw [conj_apply']⟩
+    · exact Subgroup.mem_map.mpr ⟨k, hkT, by rw [conj_hom_apply]⟩
     · have heq : g * (v'⁻¹ * (k * u' * k⁻¹)) * g⁻¹
           = v⁻¹ * ((g * k * g⁻¹) * u * (g * k * g⁻¹)⁻¹) := by
         rw [hu'def, hv'def]; group
@@ -97,7 +98,7 @@ theorem actsRegularly_conj {T V Z : Subgroup Γ} {g : Γ} (hV : g ∈ normalizer
       exact (mem_set_normalizer_iff.mp hZ _).mp hkZ
     · intro y hy
       obtain ⟨hyT, hyZ⟩ := hy
-      obtain ⟨t, htT, hty⟩ := mem_conjSub.mp hyT
+      obtain ⟨t, htT, hty⟩ := YamadaG23.mem_conjSub.mp hyT
       have hty' : y = g * t * g⁻¹ := by rw [← hty]
       have htZ : v'⁻¹ * (t * u' * t⁻¹) ∈ Z := by
         have h := (mem_set_normalizer_iff.mp hginvZ _).mp hyZ
@@ -118,13 +119,13 @@ private lemma orbitMod_conj {T Z : Subgroup Γ} {g : Γ} (hZ : g ∈ normalizer 
   constructor
   · rintro ⟨k, hkT, hk⟩
     refine ⟨g * k * g⁻¹, ?_, ?_⟩
-    · exact Subgroup.mem_map.mpr ⟨k, hkT, by rw [conj_apply']⟩
+    · exact Subgroup.mem_map.mpr ⟨k, hkT, by rw [conj_hom_apply]⟩
     · have hconj := (mem_set_normalizer_iff.mp hZ _).mp hk
       have heq : g * ((k * u * k⁻¹)⁻¹ * (g⁻¹ * w * g)) * g⁻¹
           = (g * k * g⁻¹ * (g * u * g⁻¹) * (g * k * g⁻¹)⁻¹)⁻¹ * w := by group
       rwa [heq] at hconj
   · rintro ⟨k', hk'mem, hk'⟩
-    obtain ⟨k, hkT, hk'eq⟩ := mem_conjSub.mp hk'mem
+    obtain ⟨k, hkT, hk'eq⟩ := YamadaG23.mem_conjSub.mp hk'mem
     refine ⟨k, hkT, ?_⟩
     have hconj := (mem_set_normalizer_iff.mp (inv_mem hZ) _).mp hk'
     have hk'val : k' = g * k * g⁻¹ := by rw [← hk'eq]

@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 
 omit [Finite G] in
 theorem autI_cjSub_eq {h : G} (hh : h ∈ Subgroup.normalizer (V : Set G)) (A : Subgroup G) :
     autI hV (cjSub h A) = B1.conjAut (convI hV ⟨h, hh⟩) (autI hV A) := by
-  rw [conjAut_eq_map, autI_cjSub]
+  rw [B3.conjAut_eq_map_conj, autI_cjSub]
 
 variable {hV}
 

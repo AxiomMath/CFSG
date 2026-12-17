@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S12InspPSLCaseH4
 public import CFSG.LargeExtraspecial.S12InspP5Main
 public import CFSG.LargeExtraspecial.SL4ModMain
 public import CFSG.LargeExtraspecial.S12InspPSLGL
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -38,19 +39,10 @@ end PSLPair
 theorem psl_actX12_injective (g : G) : Function.Injective (S.actX12 g) :=
   S.O.subtype_injective.comp (S.Xbar12 g).subtype_injective
 
-theorem psl_nonempty_mulEquiv_sl_of_lieModel {X : Type} [Group X] {m : ℕ}
-    (h : LieModel X .PSL m 2 1) :
-    Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin m) (ZMod 2)) := by
-  rcases h with ⟨-, hc⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hc
-    exact ⟨e.trans (CFSG.QuasithinUnique.Setup.Family.statedProjSL_equiv_of_card_two m K
-      (by rw [hK]; norm_num))⟩
-  all_goals exact absurd ht (by decide)
-
 theorem psl_false_of_irred_four {g : G} (hw : S.width = 4)
     (hL : LieModel (S.Xbar12 g) .PSL 4 2 1)
     (hirr : ∀ U : Submodule (ZMod 2) S.Qt, IsInv (S.actX12 g) U → U = ⊥ ∨ U = ⊤) : False := by
-  obtain ⟨φ⟩ := psl_nonempty_mulEquiv_sl_of_lieModel hL
+  obtain ⟨φ⟩ := Quasithin.Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL
   have hdim : finrank (ZMod 2) S.Qt = 8 := by rw [S.finrank_Qt_eq_two_mul_width, hw]
   set H := (S.Xbar12 g).map S.O.subtype
   have ψ : H ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) :=

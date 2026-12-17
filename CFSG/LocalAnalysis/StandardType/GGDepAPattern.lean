@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGDepASmall
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
 public import CFSG.YGroups.Y443.Native.Hom
 public import CFSG.LocalAnalysis.StandardType.GGDepAPerm
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -14,131 +17,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nDP1_A_apply (n : ℕ) (u v : Fin n) :
-    CoxeterMatrix.A n u v =
-      if u = v then 1 else if ((u.val + 1 = v.val) ∨ (v.val + 1 = u.val)) then 3 else 2 := by
-  show (if u = v then 1 else if (v.val + 1 = u.val ∨ u.val + 1 = v.val) then 3 else 2) =
-       (if u = v then 1 else if (u.val + 1 = v.val ∨ v.val + 1 = u.val) then 3 else 2)
-  by_cases huv : u = v
-  · rw [ite_eq_left huv, ite_eq_left huv]
-  · rw [ite_eq_right huv, ite_eq_right huv]
-    by_cases h : (v.val + 1 = u.val ∨ u.val + 1 = v.val)
-    · rw [ite_eq_left h, ite_eq_left (h.elim Or.inr Or.inl)]
-    · rw [ite_eq_right h, ite_eq_right (fun hh => h (hh.elim Or.inr Or.inl))]
-
-private lemma l05nDP1_B_apply (n : ℕ) (u v : Fin n) :
-    CoxeterMatrix.B n u v =
-      if u = v then 1
-      else if ((u = n - 1 ∧ v = n - 2) ∨ (v = n - 1 ∧ u = n - 2)) then 4
-      else if ((u.val + 1 = v.val) ∨ (v.val + 1 = u.val)) then 3 else 2 := by
-  show (if u = v then 1
-      else if (u = n - 1 ∧ v = n - 2 ∨ v = n - 1 ∧ u = n - 2) then 4
-      else if (v.val + 1 = u.val ∨ u.val + 1 = v.val) then 3 else 2) =
-    (if u = v then 1
-      else if ((u = n - 1 ∧ v = n - 2) ∨ (v = n - 1 ∧ u = n - 2)) then 4
-      else if (u.val + 1 = v.val ∨ v.val + 1 = u.val) then 3 else 2)
-  by_cases huv : u = v
-  · rw [ite_eq_left huv, ite_eq_left huv]
-  · rw [ite_eq_right huv, ite_eq_right huv]
-    by_cases h4 : (u = n - 1 ∧ v = n - 2 ∨ v = n - 1 ∧ u = n - 2)
-    · rw [ite_eq_left h4, ite_eq_left h4]
-    · rw [ite_eq_right h4, ite_eq_right h4]
-      by_cases h : (v.val + 1 = u.val ∨ u.val + 1 = v.val)
-      · rw [ite_eq_left h, ite_eq_left (h.elim Or.inr Or.inl)]
-      · rw [ite_eq_right h, ite_eq_right (fun hh => h (hh.elim Or.inr Or.inl))]
-
-private lemma l05nDP1_path_embed {L n : ℕ} (hL : 2 ≤ L) (f : Fin L → Fin n)
-    (hf : Function.Injective f)
-    (hpath : ∀ i j : Fin L, i ≠ j →
-      ((f i).val + 1 = (f j).val ∨ (f j).val + 1 = (f i).val ↔
-        i.val + 1 = j.val ∨ j.val + 1 = i.val)) :
-    (∃ c : ℕ, ∀ i : Fin L, (f i).val = c + i.val) ∨
-      (∃ c' : ℕ, ∀ i : Fin L, (f i).val + i.val = c') := by
-  have h0L : 0 < L := by omega
-  have h1L : 1 < L := by omega
-  have hdir : ∀ (k : ℕ) (hk : k + 1 < L),
-      (f ⟨k, Nat.lt_of_succ_lt hk⟩).val + 1 = (f ⟨k + 1, hk⟩).val ∨
-      (f ⟨k + 1, hk⟩).val + 1 = (f ⟨k, Nat.lt_of_succ_lt hk⟩).val := by
-    intro k hk
-    have hne : (⟨k, Nat.lt_of_succ_lt hk⟩ : Fin L) ≠ ⟨k + 1, hk⟩ := by
-      intro h; have := congrArg Fin.val h; simp at this
-    exact (hpath _ _ hne).mpr (Or.inl rfl)
-  have hconst : ∀ (k : ℕ) (hk : k + 1 + 1 < L),
-      (f ⟨k, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hk)⟩).val + 1 =
-        (f ⟨k + 1, Nat.lt_of_succ_lt hk⟩).val →
-      (f ⟨k + 1, Nat.lt_of_succ_lt hk⟩).val + 1 = (f ⟨k + 1 + 1, hk⟩).val := by
-    intro k hk hup
-    by_contra hnot
-    have hdown := (hdir (k + 1) hk).resolve_left hnot
-    have heq : f ⟨k + 1 + 1, hk⟩ = f ⟨k, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hk)⟩ := by
-      apply Fin.ext
-      omega
-    have hne : (⟨k + 1 + 1, hk⟩ : Fin L) ≠ ⟨k, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hk)⟩ := by
-      intro h; have := congrArg Fin.val h; simp only at this; omega
-    exact hne (hf heq)
-  have hup_all : (f ⟨0, h0L⟩).val + 1 = (f ⟨1, h1L⟩).val →
-      ∀ (k : ℕ) (hk : k + 1 < L),
-      (f ⟨k, Nat.lt_of_succ_lt hk⟩).val + 1 = (f ⟨k + 1, hk⟩).val := by
-    intro h0 k
-    induction k with
-    | zero => intro hk; exact h0
-    | succ k ih => intro hk; exact hconst k hk (ih (Nat.lt_of_succ_lt hk))
-  have hup_P : (f ⟨0, h0L⟩).val + 1 = (f ⟨1, h1L⟩).val →
-      ∀ i : Fin L, (f i).val = (f ⟨0, h0L⟩).val + i.val := by
-    intro h0
-    have hstep := hup_all h0
-    intro i
-    obtain ⟨k, hk⟩ := i
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-        have hprev : (f ⟨k, Nat.lt_of_succ_lt hk⟩).val = (f ⟨0, h0L⟩).val + k :=
-          ih (Nat.lt_of_succ_lt hk)
-        have hs := hstep k hk
-        rw [← hs, hprev]
-        change (f ⟨0, h0L⟩).val + k + 1 = (f ⟨0, h0L⟩).val + (k + 1)
-        omega
-  have hconst_down : ∀ (k : ℕ) (hk : k + 1 + 1 < L),
-      (f ⟨k + 1, Nat.lt_of_succ_lt hk⟩).val + 1 =
-        (f ⟨k, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hk)⟩).val →
-      (f ⟨k + 1 + 1, hk⟩).val + 1 = (f ⟨k + 1, Nat.lt_of_succ_lt hk⟩).val := by
-    intro k hk hdown
-    by_contra hnot
-    have hup := (hdir (k + 1) hk).resolve_right hnot
-    have heq : f ⟨k + 1 + 1, hk⟩ = f ⟨k, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hk)⟩ := by
-      apply Fin.ext
-      omega
-    have hne : (⟨k + 1 + 1, hk⟩ : Fin L) ≠ ⟨k, Nat.lt_of_succ_lt (Nat.lt_of_succ_lt hk)⟩ := by
-      intro h; have := congrArg Fin.val h; simp only at this; omega
-    exact hne (hf heq)
-  have hdown_all : (f ⟨1, h1L⟩).val + 1 = (f ⟨0, h0L⟩).val →
-      ∀ (k : ℕ) (hk : k + 1 < L),
-      (f ⟨k + 1, hk⟩).val + 1 = (f ⟨k, Nat.lt_of_succ_lt hk⟩).val := by
-    intro h0 k
-    induction k with
-    | zero => intro hk; exact h0
-    | succ k ih => intro hk; exact hconst_down k hk (ih (Nat.lt_of_succ_lt hk))
-  have hdown_Q : (f ⟨1, h1L⟩).val + 1 = (f ⟨0, h0L⟩).val →
-      ∀ i : Fin L, (f i).val + i.val = (f ⟨0, h0L⟩).val := by
-    intro h0
-    have hstep := hdown_all h0
-    intro i
-    obtain ⟨k, hk⟩ := i
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-        have hprev : (f ⟨k, Nat.lt_of_succ_lt hk⟩).val + k = (f ⟨0, h0L⟩).val :=
-          ih (Nat.lt_of_succ_lt hk)
-        have hs := hstep k hk
-        change (f ⟨k + 1, hk⟩).val + (k + 1) = (f ⟨0, h0L⟩).val
-        omega
-  by_cases h0 : (f ⟨0, h0L⟩).val + 1 = (f ⟨1, h1L⟩).val
-  · left; exact ⟨(f ⟨0, h0L⟩).val, hup_P h0⟩
-  · right
-    have hd0 : (f ⟨1, h1L⟩).val + 1 = (f ⟨0, h0L⟩).val :=
-      (hdir 0 h1L).resolve_left h0
-    exact ⟨(f ⟨0, h0L⟩).val, hdown_Q hd0⟩
 
 
 private lemma l05nDP1_A_cases {L : ℕ} (hL : 3 ≤ L) (f : Fin L → Fin (L + 1)) (t : Fin (L + 1))
@@ -149,7 +27,7 @@ private lemma l05nDP1_A_cases {L : ℕ} (hL : 3 ≤ L) (f : Fin L → Fin (L + 1
     ∃ k : Fin L, (k.val = 0 ∨ k.val + 1 = L) ∧
       ∀ i : Fin L, ((f i).val + 1 = t.val ∨ t.val + 1 = (f i).val ↔ i = k) := by
   have hL2 : 2 ≤ L := by omega
-  rcases l05nDP1_path_embed hL2 f hf hpath with ⟨c, hc⟩ | ⟨c', hc'⟩
+  rcases ggTWPat2_path_embed hL2 f hf hpath with ⟨c, hc⟩ | ⟨c', hc'⟩
   · let iL : Fin L := ⟨L - 1, by omega⟩
     have hc_le : c ≤ 1 := by
       have h := hc iL
@@ -270,7 +148,7 @@ private lemma l05nDP1_B_t {L : ℕ} (hL : 3 ≤ L) (f : Fin L → Fin (L + 1)) (
     rintro ⟨i, j, hi, hj⟩
     have h4 := l05nDP1_B_double (L := L) (by omega) (f i) (f j) hi hj
     have hA := hB i j
-    rw [h4, l05nDP1_A_apply] at hA
+    rw [h4, ggQ2_A_label] at hA
     by_cases hij : i = j
     · rw [ite_eq_left hij] at hA; omega
     · rw [ite_eq_right hij] at hA
@@ -288,12 +166,12 @@ private lemma l05nDP1_B_t {L : ℕ} (hL : 3 ≤ L) (f : Fin L → Fin (L + 1)) (
       · exact hnotboth ⟨j, i, by omega, by omega⟩
       · exact hnotboth ⟨i, j, by omega, by omega⟩
     have key := hB i j
-    rw [l05nDP1_B_apply, ite_eq_right hfij, ite_eq_right hdbf, l05nDP1_A_apply, ite_eq_right hij] at key
+    rw [l05nDP1_B_apply, ite_eq_right hfij, ite_eq_right hdbf, ggQ2_A_label, ite_eq_right hij] at key
     constructor
     · intro h; by_contra hd; rw [ite_eq_left h, ite_eq_right hd] at key; omega
     · intro h; by_contra hd; rw [ite_eq_right hd, ite_eq_left h] at key; omega
   have hL2 : 2 ≤ L := by omega
-  rcases l05nDP1_path_embed hL2 f hf hpath with ⟨c, hc⟩ | ⟨c', hc'⟩
+  rcases ggTWPat2_path_embed hL2 f hf hpath with ⟨c, hc⟩ | ⟨c', hc'⟩
   · let iL : Fin L := ⟨L - 1, by omega⟩
     have hc_le : c ≤ 1 := by
       have h := hc iL
@@ -381,7 +259,7 @@ theorem ggDepA_ext_A {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     intro i j hij
     have hfij : f i ≠ f j := fun h => hij (hf h)
     have key := hA i j
-    rw [l05nDP1_A_apply, ite_eq_right hfij, l05nDP1_A_apply, ite_eq_right hij] at key
+    rw [ggQ2_A_label, ite_eq_right hfij, ggQ2_A_label, ite_eq_right hij] at key
     constructor
     · intro h; by_contra hd; rw [ite_eq_left h, ite_eq_right hd] at key; omega
     · intro h; by_contra hd; rw [ite_eq_right hd, ite_eq_left h] at key; omega
@@ -391,7 +269,7 @@ theorem ggDepA_ext_A {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     rw [or_comm]; exact hkadj i
   have hMi : M none (some i) = CoxeterMatrix.A (L + 1) t (f i) := by
     rw [hM, CoxeterMatrix.reindex_apply]
-  rw [hMi, l05nDP1_A_apply, ite_eq_right (ht i)]
+  rw [hMi, ggQ2_A_label, ite_eq_right (ht i)]
   by_cases hik : i = k
   · rw [ite_eq_left hik, ite_eq_left (hadj.mpr hik)]
   · rw [ite_eq_right hik]
@@ -444,45 +322,9 @@ theorem ggDepA_ext_B {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
   · rw [ite_eq_right (fun h => hik (hdb.mp h)), ite_eq_right hik]
     rw [ite_eq_right (fun h => hik (hadj.mp h))]
 
-private theorem l05nDP2_D_ne_zero (n : ℕ) {u v : Fin n} (h : u ≠ v) :
-    CartanMatrix.D n u v ≠ 0 ↔ ( (u.val + 1 = v.val ∧ v.val + 2 < n) ∨
-      (v.val + 1 = u.val ∧ u.val + 2 < n) ∨
-      (u.val + 3 = n ∧ (v.val + 2 = n ∨ v.val + 1 = n)) ∨
-      (v.val + 3 = n ∧ (u.val + 2 = n ∨ u.val + 1 = n)) ) := by
-  have hz : CartanMatrix.D n u v = 0 ↔ ¬( (u.val + 1 = v.val ∧ v.val + 2 < n) ∨
-      (v.val + 1 = u.val ∧ u.val + 2 < n) ∨
-      (u.val + 3 = n ∧ (v.val + 2 = n ∨ v.val + 1 = n)) ∨
-      (v.val + 3 = n ∧ (u.val + 2 = n ∨ u.val + 1 = n)) ) := by
-    unfold CartanMatrix.D
-    rw [Matrix.of_apply, ite_eq_right h]
-    by_cases hn : n ≤ 2
-    · rw [ite_eq_left hn]
-      have hAll : ¬( (u.val + 1 = v.val ∧ v.val + 2 < n) ∨
-          (v.val + 1 = u.val ∧ u.val + 2 < n) ∨
-          (u.val + 3 = n ∧ (v.val + 2 = n ∨ v.val + 1 = n)) ∨
-          (v.val + 3 = n ∧ (u.val + 2 = n ∨ u.val + 1 = n)) ) := by
-        rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩) <;> omega
-      simp [hAll]
-    · rw [ite_eq_right hn]
-      by_cases hA : (u.val + 1 = v.val ∧ v.val + 2 < n)
-      · rw [ite_eq_left hA]; simp [hA]
-      · rw [ite_eq_right hA]
-        by_cases hB : (v.val + 1 = u.val ∧ u.val + 2 < n)
-        · rw [ite_eq_left hB]; simp [hB]
-        · rw [ite_eq_right hB]
-          by_cases hC : (u.val + 3 = n ∧ (v.val + 2 = n ∨ v.val + 1 = n))
-          · rw [ite_eq_left hC]; simp [hC]
-          · rw [ite_eq_right hC]
-            by_cases hD : (v.val + 3 = n ∧ (u.val + 2 = n ∨ u.val + 1 = n))
-            · rw [ite_eq_left hD]; simp [hD]
-            · rw [ite_eq_right hD]; simp [hA, hB, hC, hD]
-  constructor
-  · intro hD; by_contra hP; exact hD (hz.mpr hP)
-  · intro hP hD; exact (hz.mp hD) hP
-
 private theorem l05nDP2_D_nb_zero {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)} (hv : v ≠ 0) :
-    CartanMatrix.D (L + 1) 0 v ≠ 0 ↔ v.val = 1 := by
-  have h := l05nDP2_D_ne_zero (L + 1) (Ne.symm hv)
+    (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev 0 v ≠ 0 ↔ v.val = 1 := by
+  have h := cartanD_ne_zero (L + 1) (Ne.symm hv)
   rw [h]; clear h
   simp only [Fin.val_zero] at *
   constructor
@@ -492,10 +334,10 @@ private theorem l05nDP2_D_nb_zero {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)} (hv
 
 private theorem l05nDP2_D_nb_fork {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)}
     (hv : v ≠ (⟨L - 2, by omega⟩ : Fin (L + 1))) :
-    CartanMatrix.D (L + 1) (⟨L - 2, by omega⟩ : Fin (L + 1)) v ≠ 0 ↔
+    (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L - 2, by omega⟩ : Fin (L + 1)) v ≠ 0 ↔
       (v = (⟨L - 3, by omega⟩ : Fin (L + 1)) ∨ v = (⟨L - 1, by omega⟩ : Fin (L + 1)) ∨
         v = (⟨L, by omega⟩ : Fin (L + 1))) := by
-  have h := l05nDP2_D_ne_zero (L + 1) (Ne.symm hv)
+  have h := cartanD_ne_zero (L + 1) (Ne.symm hv)
   rw [h]; clear h
   simp only at *
   constructor
@@ -519,9 +361,9 @@ private theorem l05nDP2_D_nb_fork {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)}
 
 private theorem l05nDP2_D_nb_leaf1 {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)}
     (hv : v ≠ (⟨L - 1, by omega⟩ : Fin (L + 1))) :
-    CartanMatrix.D (L + 1) (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 ↔
+    (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 ↔
       v = (⟨L - 2, by omega⟩ : Fin (L + 1)) := by
-  have h := l05nDP2_D_ne_zero (L + 1) (Ne.symm hv)
+  have h := cartanD_ne_zero (L + 1) (Ne.symm hv)
   rw [h]; clear h
   simp only at *
   constructor
@@ -537,9 +379,9 @@ private theorem l05nDP2_D_nb_leaf1 {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)}
 
 private theorem l05nDP2_D_nb_leaf2 {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)}
     (hv : v ≠ (⟨L, by omega⟩ : Fin (L + 1))) :
-    CartanMatrix.D (L + 1) (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 ↔
+    (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 ↔
       v = (⟨L - 2, by omega⟩ : Fin (L + 1)) := by
-  have h := l05nDP2_D_ne_zero (L + 1) (Ne.symm hv)
+  have h := cartanD_ne_zero (L + 1) (Ne.symm hv)
   rw [h]; clear h
   simp only at *
   constructor
@@ -555,10 +397,12 @@ private theorem l05nDP2_D_nb_leaf2 {L : ℕ} (hL : 3 ≤ L) {v : Fin (L + 1)}
 
 private theorem l05nDP2_has_two {L : ℕ} (_hL : 3 ≤ L) {f : Fin L → Fin (L + 1)}
     (hadj : ∀ i j : Fin L, i ≠ j →
-      (CartanMatrix.D (L + 1) (f i) (f j) ≠ 0 ↔ (j.val + 1 = i.val ∨ i.val + 1 = j.val)))
+      ((CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j) ≠ 0 ↔
+          (j.val + 1 = i.val ∨ i.val + 1 = j.val)))
     {i : Fin L} (h0 : i.val ≠ 0) (hL' : i.val + 1 ≠ L) :
     (∃ j1 j2 : Fin L, j1 ≠ i ∧ j2 ≠ i ∧ j1 ≠ j2 ∧
-      CartanMatrix.D (L + 1) (f i) (f j1) ≠ 0 ∧ CartanMatrix.D (L + 1) (f i) (f j2) ≠ 0) := by
+      (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j1) ≠ 0 ∧
+          (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j2) ≠ 0) := by
   let j1 : Fin L := ⟨i.val - 1, by omega⟩
   let j2 : Fin L := ⟨i.val + 1, by omega⟩
   have hj1 : j1.val = i.val - 1 := rfl
@@ -571,10 +415,12 @@ private theorem l05nDP2_has_two {L : ℕ} (_hL : 3 ≤ L) {f : Fin L → Fin (L 
 
 private theorem l05nDP2_end_of_not_has_two {L : ℕ} (hL : 3 ≤ L) {f : Fin L → Fin (L + 1)}
     (hadj : ∀ i j : Fin L, i ≠ j →
-      (CartanMatrix.D (L + 1) (f i) (f j) ≠ 0 ↔ (j.val + 1 = i.val ∨ i.val + 1 = j.val)))
+      ((CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j) ≠ 0 ↔
+          (j.val + 1 = i.val ∨ i.val + 1 = j.val)))
     {i : Fin L}
     (hno : ¬ (∃ j1 j2 : Fin L, j1 ≠ i ∧ j2 ≠ i ∧ j1 ≠ j2 ∧
-      CartanMatrix.D (L + 1) (f i) (f j1) ≠ 0 ∧ CartanMatrix.D (L + 1) (f i) (f j2) ≠ 0)) :
+      (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j1) ≠ 0 ∧
+          (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j2) ≠ 0)) :
     i.val = 0 ∨ i.val + 1 = L := by
   by_contra hc
   rw [not_or] at hc
@@ -582,12 +428,13 @@ private theorem l05nDP2_end_of_not_has_two {L : ℕ} (hL : 3 ≤ L) {f : Fin L �
 
 private theorem l05nDP2_at_most_two {L : ℕ} {f : Fin L → Fin (L + 1)}
     (hadj : ∀ i j : Fin L, i ≠ j →
-      (CartanMatrix.D (L + 1) (f i) (f j) ≠ 0 ↔ (j.val + 1 = i.val ∨ i.val + 1 = j.val)))
+      ((CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j) ≠ 0 ↔
+          (j.val + 1 = i.val ∨ i.val + 1 = j.val)))
     {i j1 j2 j3 : Fin L} (h1 : j1 ≠ i) (h2 : j2 ≠ i) (h3 : j3 ≠ i)
     (h12 : j1 ≠ j2) (h13 : j1 ≠ j3) (h23 : j2 ≠ j3)
-    (hd1 : CartanMatrix.D (L + 1) (f i) (f j1) ≠ 0)
-    (hd2 : CartanMatrix.D (L + 1) (f i) (f j2) ≠ 0)
-    (hd3 : CartanMatrix.D (L + 1) (f i) (f j3) ≠ 0) : False := by
+    (hd1 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j1) ≠ 0)
+    (hd2 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j2) ≠ 0)
+    (hd3 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j3) ≠ 0) : False := by
   have e1 := (hadj i j1 h1.symm).mp hd1
   have e2 := (hadj i j2 h2.symm).mp hd2
   have e3 := (hadj i j3 h3.symm).mp hd3
@@ -617,11 +464,13 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       ggCoxeterMatrixD (L + 1) (f i) (f j) = CoxeterMatrix.A L i j := by
     rw [← hMsome i j]; exact hJ i j
   have hadj : ∀ i j : Fin L, i ≠ j →
-      (CartanMatrix.D (L + 1) (f i) (f j) ≠ 0 ↔ (j.val + 1 = i.val ∨ i.val + 1 = j.val)) := by
+      ((CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j) ≠ 0 ↔
+          (j.val + 1 = i.val ∨ i.val + 1 = j.val)) := by
     intro i j hij
     have h := hJ' i j
     have hfij : f i ≠ f j := fun hh => hij (hf_inj hh)
-    rw [ggCoxeterMatrixD_apply, ite_eq_right hfij] at h
+    rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev,
+      ite_eq_right hfij] at h
     simp only [CoxeterMatrix.A, Matrix.of_apply, ite_eq_right hij] at h
     constructor
     · intro hD
@@ -629,7 +478,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       · exact hc
       · exfalso; rw [ite_eq_right hD, ite_eq_right hc] at h; omega
     · intro hc
-      by_cases hD : CartanMatrix.D (L + 1) (f i) (f j) = 0
+      by_cases hD : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j) = 0
       · exfalso; rw [ite_eq_left hD, ite_eq_left hc] at h; omega
       · exact hD
   have hrange : Set.range f = {u : Fin (L + 1) | u ≠ t} := by
@@ -648,14 +497,17 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
   have hmem (u : Fin (L + 1)) (hu : u ≠ t) : u ∈ Set.range f := by
     rw [hrange]; exact hu
   have hNotTwo : ∀ (u c : Fin (L + 1)),
-      (∀ v, v ≠ u → CartanMatrix.D (L + 1) u v ≠ 0 → v = c) →
+      (∀ v, v ≠ u → (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev u v ≠ 0 → v = c) →
       ∀ i : Fin L, f i = u →
       ¬ (∃ j1 j2 : Fin L, j1 ≠ i ∧ j2 ≠ i ∧ j1 ≠ j2 ∧
-        CartanMatrix.D (L + 1) (f i) (f j1) ≠ 0 ∧ CartanMatrix.D (L + 1) (f i) (f j2) ≠ 0) := by
+        (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j1) ≠ 0 ∧
+            (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i) (f j2) ≠ 0) := by
     intro u c huniq i hi
     rintro ⟨j1, j2, hj1, hj2, hj12, hd1, hd2⟩
-    have hd1' : CartanMatrix.D (L + 1) u (f j1) ≠ 0 := by rwa [hi] at hd1
-    have hd2' : CartanMatrix.D (L + 1) u (f j2) ≠ 0 := by rwa [hi] at hd2
+    have hd1' : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev u (f j1) ≠ 0 := by
+        rwa [hi] at hd1
+    have hd2' : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev u (f j2) ≠ 0 := by
+        rwa [hi] at hd2
     have hne1 : f j1 ≠ u := fun h => hj1 (hf_inj (h.trans hi.symm))
     have hne2 : f j2 ≠ u := fun h => hj2 (hf_inj (h.trans hi.symm))
     have e1 : f j1 = c := huniq (f j1) hne1 hd1'
@@ -671,14 +523,15 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     obtain ⟨c, hc'⟩ := hmem (⟨L, by omega⟩ : Fin (L + 1))
       (fun h => h2t (congrArg Fin.val h.symm))
     have huniq0 : ∀ v, v ≠ (0 : Fin (L + 1)) →
-        CartanMatrix.D (L + 1) 0 v ≠ 0 → v = (⟨1, by omega⟩ : Fin (L + 1)) :=
+        (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev 0 v ≠ 0 → v =
+            (⟨1, by omega⟩ : Fin (L + 1)) :=
       fun v hv hd => Fin.ext ((l05nDP2_D_nb_zero hL hv).mp hd)
     have huniq1 : ∀ v, v ≠ (⟨L - 1, by omega⟩ : Fin (L + 1)) →
-        CartanMatrix.D (L + 1) (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 →
+        (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 →
         v = (⟨L - 2, by omega⟩ : Fin (L + 1)) :=
       fun v hv hd => (l05nDP2_D_nb_leaf1 hL hv).mp hd
     have huniq2 : ∀ v, v ≠ (⟨L, by omega⟩ : Fin (L + 1)) →
-        CartanMatrix.D (L + 1) (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 →
+        (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 →
         v = (⟨L - 2, by omega⟩ : Fin (L + 1)) :=
       fun v hv hd => (l05nDP2_D_nb_leaf2 hL hv).mp hd
     have hae : a.val = 0 ∨ a.val + 1 = L :=
@@ -721,18 +574,20 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     rcases hav with h | h <;> rcases hbv with h' | h' <;> rcases hcv with h'' | h'' <;>
       omega
   have hconcl : ∀ k : Fin L, (k.val = 1 ∨ k.val + 2 = L) →
-      CartanMatrix.D (L + 1) t (f k) ≠ 0 →
-      (∀ v, v ≠ t → CartanMatrix.D (L + 1) t v ≠ 0 → v = f k) →
+      (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t (f k) ≠ 0 →
+      (∀ v, v ≠ t → (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t v ≠ 0 → v = f k) →
       ∃ k : Fin L, (k.val = 1 ∨ k.val + 2 = L) ∧
         ∀ i, M none (some i) = if i = k then 3 else 2 := by
     intro k hkpos hkadj huniq
     refine ⟨k, hkpos, ?_⟩
     intro i
-    rw [hMnone i, ggCoxeterMatrixD_apply, ite_eq_right (ht_ne i)]
+    rw [hMnone i, ggCoxeterMatrixD_apply,
+      ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev, ite_eq_right (ht_ne i)]
     by_cases hik : i = k
-    · have hD : CartanMatrix.D (L + 1) t (f i) ≠ 0 := by rw [hik]; exact hkadj
+    · have hD : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t (f i) ≠ 0 := by
+        rw [hik]; exact hkadj
       rw [ite_eq_right hD, ite_eq_left hik]
-    · have hD : CartanMatrix.D (L + 1) t (f i) = 0 := by
+    · have hD : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t (f i) = 0 := by
         by_contra hD'
         exact hik (hf_inj (huniq (f i) (ht_ne i).symm hD'))
       rw [ite_eq_left hD, ite_eq_right hik]
@@ -779,13 +634,13 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
           (⟨L, by omega⟩ : Fin (L + 1)) := by
         intro h; have := congrArg Fin.val h
         simp only at this; omega
-      have d1 : CartanMatrix.D (L + 1) (f i0) (f j1) ≠ 0 := by
+      have d1 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i0) (f j1) ≠ 0 := by
         rw [hi0, hj1]
         exact (l05nDP2_D_nb_fork hL hfork_ne_chain).mpr (Or.inl rfl)
-      have d2 : CartanMatrix.D (L + 1) (f i0) (f j2) ≠ 0 := by
+      have d2 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i0) (f j2) ≠ 0 := by
         rw [hi0, hj2]
         exact (l05nDP2_D_nb_fork hL hfork_ne_l1).mpr (Or.inr (Or.inl rfl))
-      have d3 : CartanMatrix.D (L + 1) (f i0) (f j3) ≠ 0 := by
+      have d3 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f i0) (f j3) ≠ 0 := by
         rw [hi0, hj3]
         exact (l05nDP2_D_nb_fork hL hfork_ne_l2).mpr (Or.inr (Or.inr rfl))
       exact l05nDP2_at_most_two hadj
@@ -800,7 +655,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     have hcl : (⟨L - 2, by omega⟩ : Fin (L + 1)) ≠ t := by
       intro h; have := congrArg Fin.val h; simp only at this; omega
     obtain ⟨k, hk⟩ := hmem (⟨L - 2, by omega⟩ : Fin (L + 1)) hcl
-    have hkadj : CartanMatrix.D (L + 1) t (f k) ≠ 0 := by
+    have hkadj : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t (f k) ≠ 0 := by
       rw [ht_eq, hk]
       exact (l05nDP2_D_nb_zero hL (by
         intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr
@@ -832,12 +687,12 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
           rw [← hj1, h, hj2]
         have := congrArg Fin.val hh
         simp only at this; omega
-      have hd1 : CartanMatrix.D (L + 1) (f k) (f j1) ≠ 0 := by
+      have hd1 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f k) (f j1) ≠ 0 := by
         rw [hk, hj1]
         exact (l05nDP2_D_nb_fork hL (by
           intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr
           (Or.inr (Or.inl rfl))
-      have hd2 : CartanMatrix.D (L + 1) (f k) (f j2) ≠ 0 := by
+      have hd2 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f k) (f j2) ≠ 0 := by
         rw [hk, hj2]
         exact (l05nDP2_D_nb_fork hL (by
           intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr
@@ -846,9 +701,10 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       have e2 := (hadj k j2 hk2).mp hd2
       have v12 : j1.val ≠ j2.val := fun h => hj12 (Fin.ext h)
       rcases e1 with e1 | e1 <;> rcases e2 with e2 | e2 <;> omega
-    have huniqt : ∀ v, v ≠ t → CartanMatrix.D (L + 1) t v ≠ 0 → v = f k := by
+    have huniqt : ∀ v, v ≠ t → (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t v ≠ 0 →
+        v = f k := by
       intro v hvt hd
-      have hd0 : CartanMatrix.D (L + 1) 0 v ≠ 0 := by rwa [ht_eq] at hd
+      have hd0 : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev 0 v ≠ 0 := by rwa [ht_eq] at hd
       have hv0 : v ≠ 0 := by rwa [ht_eq] at hvt
       have hv1 : v.val = 1 := (l05nDP2_D_nb_zero hL hv0).mp hd0
       apply Fin.ext
@@ -861,7 +717,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       intro h; have := congrArg Fin.val h; simp only at this; omega
     obtain ⟨j, hj⟩ := hmem (⟨L, by omega⟩ : Fin (L + 1)) hut
     have huniq_u : ∀ v, v ≠ (⟨L, by omega⟩ : Fin (L + 1)) →
-        CartanMatrix.D (L + 1) (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 →
+        (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 →
         v = (⟨L - 2, by omega⟩ : Fin (L + 1)) :=
       fun v hv hd => (l05nDP2_D_nb_leaf2 hL hv).mp hd
     have hjEnd : j.val = 0 ∨ j.val + 1 = L :=
@@ -870,7 +726,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     have hct : (⟨L - 2, by omega⟩ : Fin (L + 1)) ≠ t := by
       intro h; have := congrArg Fin.val h; simp only at this; omega
     obtain ⟨k, hk⟩ := hmem (⟨L - 2, by omega⟩ : Fin (L + 1)) hct
-    have hkadj : CartanMatrix.D (L + 1) t (f k) ≠ 0 := by
+    have hkadj : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t (f k) ≠ 0 := by
       rw [ht_eq, hk]
       exact (l05nDP2_D_nb_leaf1 hL (by
         intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr rfl
@@ -880,7 +736,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
         rw [← hk, h, hj]
       have := congrArg Fin.val hh
       simp only at this; omega
-    have hcu : CartanMatrix.D (L + 1) (f k) (f j) ≠ 0 := by
+    have hcu : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f k) (f j) ≠ 0 := by
       rw [hk, hj]
       exact (l05nDP2_D_nb_fork hL (by
         intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr
@@ -890,9 +746,11 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       rcases hjEnd with h0 | hL'
       · rcases hkj' with h | h <;> omega
       · rcases hkj' with h | h <;> omega
-    have huniqt : ∀ v, v ≠ t → CartanMatrix.D (L + 1) t v ≠ 0 → v = f k := by
+    have huniqt : ∀ v, v ≠ t → (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t v ≠ 0 →
+        v = f k := by
       intro v hvt hd
-      have hd' : CartanMatrix.D (L + 1) (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 := by
+      have hd' : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev
+          (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 := by
         rwa [ht_eq] at hd
       have hv' : v ≠ (⟨L - 1, by omega⟩ : Fin (L + 1)) := by rwa [ht_eq] at hvt
       have hv2 : v = (⟨L - 2, by omega⟩ : Fin (L + 1)) :=
@@ -905,7 +763,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       intro h; have := congrArg Fin.val h; simp only at this; omega
     obtain ⟨j, hj⟩ := hmem (⟨L - 1, by omega⟩ : Fin (L + 1)) hut
     have huniq_u : ∀ v, v ≠ (⟨L - 1, by omega⟩ : Fin (L + 1)) →
-        CartanMatrix.D (L + 1) (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 →
+        (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (⟨L - 1, by omega⟩ : Fin (L + 1)) v ≠ 0 →
         v = (⟨L - 2, by omega⟩ : Fin (L + 1)) :=
       fun v hv hd => (l05nDP2_D_nb_leaf1 hL hv).mp hd
     have hjEnd : j.val = 0 ∨ j.val + 1 = L :=
@@ -914,7 +772,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
     have hct : (⟨L - 2, by omega⟩ : Fin (L + 1)) ≠ t := by
       intro h; have := congrArg Fin.val h; simp only at this; omega
     obtain ⟨k, hk⟩ := hmem (⟨L - 2, by omega⟩ : Fin (L + 1)) hct
-    have hkadj : CartanMatrix.D (L + 1) t (f k) ≠ 0 := by
+    have hkadj : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t (f k) ≠ 0 := by
       rw [ht_eq, hk]
       exact (l05nDP2_D_nb_leaf2 hL (by
         intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr rfl
@@ -924,7 +782,7 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
         rw [← hk, h, hj]
       have := congrArg Fin.val hh
       simp only at this; omega
-    have hcu : CartanMatrix.D (L + 1) (f k) (f j) ≠ 0 := by
+    have hcu : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev (f k) (f j) ≠ 0 := by
       rw [hk, hj]
       exact (l05nDP2_D_nb_fork hL (by
         intro h; have := congrArg Fin.val h; simp only at this; omega)).mpr
@@ -934,9 +792,11 @@ theorem ggDepA_ext_D {L : ℕ} (hL : 3 ≤ L) (e : Fin (L + 1) ≃ Option (Fin L
       rcases hjEnd with h0 | hL'
       · rcases hkj' with h | h <;> omega
       · rcases hkj' with h | h <;> omega
-    have huniqt : ∀ v, v ≠ t → CartanMatrix.D (L + 1) t v ≠ 0 → v = f k := by
+    have huniqt : ∀ v, v ≠ t → (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev t v ≠ 0 →
+        v = f k := by
       intro v hvt hd
-      have hd' : CartanMatrix.D (L + 1) (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 := by
+      have hd' : (CartanMatrix.D (L + 1)).submatrix Fin.rev Fin.rev
+          (⟨L, by omega⟩ : Fin (L + 1)) v ≠ 0 := by
         rwa [ht_eq] at hd
       have hv' : v ≠ (⟨L, by omega⟩ : Fin (L + 1)) := by rwa [ht_eq] at hvt
       have hv2 : v = (⟨L - 2, by omega⟩ : Fin (L + 1)) :=
@@ -1161,40 +1021,6 @@ private theorem ggDepA_ext_dispatch {L : ℕ} (hL : 3 ≤ L) (hr : L = 3 ∨ L =
     have h2 : (2 : ℕ) = L + 1 := by simpa [Fintype.card_fin, Fintype.card_option] using hcard
     omega
 
-lemma l05nDP4_weyl_reindex {ι ι' : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M)
-    (e : ι ≃ ι') : GGIsWeylMatrix (M.reindex e) := by
-  rcases h with ⟨n, e₀, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e₀, h⟩ | ⟨e₀, h⟩ | ⟨e₀, h⟩ | ⟨e₀, h⟩ |
-    ⟨e₀, h⟩
-  · refine Or.inl ⟨n, e₀.trans e, hn, Or.inl ?_⟩
-    subst h; ext i j; rfl
-  · refine Or.inl ⟨n, e₀.trans e, by omega, Or.inr (Or.inl ⟨hn, ?_⟩)⟩
-    subst h; ext i j; rfl
-  · refine Or.inl ⟨n, e₀.trans e, by omega, Or.inr (Or.inr ⟨hn, ?_⟩)⟩
-    subst h; ext i j; rfl
-  · refine Or.inr (Or.inl ⟨e₀.trans e, ?_⟩)
-    subst h; ext i j; rfl
-  · refine Or.inr (Or.inr (Or.inl ⟨e₀.trans e, ?_⟩))
-    subst h; ext i j; rfl
-  · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨e₀.trans e, ?_⟩)))
-    subst h; ext i j; rfl
-  · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e₀.trans e, ?_⟩))))
-    subst h; ext i j; rfl
-  · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e₀.trans e, ?_⟩))))
-    subst h; ext i j; rfl
-
-lemma l05nDP4_cartanA_eq_two {n : ℕ} {i j : Fin n}
-    (h : CartanMatrix.A n i j = 2) : i = j := by
-  by_contra hij
-  simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false] at h
-  split_ifs at h; omega
-
-lemma l05nDP4_cartanA_mem (n : ℕ) (i j : Fin n) :
-    CartanMatrix.A n i j = 2 ∨ CartanMatrix.A n i j = -1 ∨ CartanMatrix.A n i j = 0 := by
-  by_cases hij : i = j
-  · subst hij; exact Or.inl (by simp [CartanMatrix.A])
-  · simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false]
-    split_ifs <;> omega
-
 lemma l05nDP4_coxeterA_of_cartanA_zero {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     (h : CartanMatrix.A n i j = 0) : CoxeterMatrix.A n i j = 2 := by
   by_cases hadj : i.val + 1 = j.val ∨ j.val + 1 = i.val
@@ -1212,13 +1038,6 @@ lemma l05nDP4_coxeterA_of_cartanA_neg {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false] at h
     omega
 
-lemma l05nDP4_neg_pair_of_mul {a b k : ℤ} (hk : k = 2 ∨ k = 3) (ha : a < 0) (hb : b < 0)
-    (h : a * b = k) : (a = -1 ∧ b = -k) ∨ (a = -k ∧ b = -1) := by
-  have hk3 : k ≤ 3 := by omega
-  have ha' : -3 ≤ a := by nlinarith
-  have hb' : -3 ≤ b := by nlinarith
-  rcases hk with rfl | rfl <;> interval_cases a <;> interval_cases b <;> simp_all
-
 lemma l05nDP4_intCartan_mem {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
     (hC : GGIntCartan M C) (i j : Γ) :
     C i j = 2 ∨ C i j = 0 ∨ C i j = -1 ∨ C i j = -2 ∨ C i j = -3 := by
@@ -1227,10 +1046,10 @@ lemma l05nDP4_intCartan_mem {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ �
   · rcases hC.2 i j hij with ⟨-, h1, -⟩ | ⟨-, h1, -⟩ | ⟨-, h1, h2, h3⟩ | ⟨-, h1, h2, h3⟩
     · exact Or.inr (Or.inl h1)
     · exact Or.inr (Or.inr (Or.inl h1))
-    · rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
+    · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
       · exact Or.inr (Or.inr (Or.inl ha))
       · exact Or.inr (Or.inr (Or.inr (Or.inl ha)))
-    · rcases l05nDP4_neg_pair_of_mul (Or.inr rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
+    · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inr rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
       · exact Or.inr (Or.inr (Or.inl ha))
       · exact Or.inr (Or.inr (Or.inr (Or.inr ha)))
 
@@ -1320,7 +1139,7 @@ private theorem ggDepA_pattern_abs {L : ℕ} (hL : 3 ≤ L) (hr : L = 3 ∨ L = 
       · exact h
       · exact absurd h (by norm_num)
       · exact absurd h (by norm_num)
-    rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) hprod.2.1 hprod.2.2 hprod.1 with
+    rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) hprod.2.1 hprod.2.2 hprod.1 with
       ⟨hm1, hn2⟩ | ⟨hm2, hn1⟩
     · refine ⟨k, -1, -2, Or.inl ⟨hend, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩, ?_⟩
       intro i

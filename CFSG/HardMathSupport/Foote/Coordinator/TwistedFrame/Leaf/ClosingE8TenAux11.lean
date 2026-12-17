@@ -141,7 +141,7 @@ theorem hker₁ (hH1 : D.frame TwClass.e8Ten.S₁ ≤ H) :
       Qθ Tag.E8 D.L := hl
   have hU := ((heisCoord_spec Tag.E8 D.L).eq_zero_iff _ hQ).1 h0
   exact xlink D H _ hH1 l hladj
-    (rootSubgroup_le_rootSpan_of_mem (TwBasicAux.highRoot_mem_S₁ TwClass.e8Ten) hU)
+    (rootSubgroup_le_rootSpan_of_mem (CoordsAux.highRoot_mem_S₁ TwClass.e8Ten) hU)
 
 theorem hker₂ (hH2 : D.frame TwClass.e8Ten.S₂ ≤ H) :
     ∀ l ∈ Qrat (K := K) (toSetup2 D H).h, l ∈ adjointGroup Tag.E8 K →

@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Common.Repo
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LieType.Chevalley.C2E6StdMatrixModelBase
 public import Certificates.Data.CFSGNative.Chevalley.C2E6CertLie
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -71,13 +72,6 @@ theorem or_iff_ofBits (x : Bool × Bool) : (x.1 || x.2) = true ↔ ofBits x.1 x.
     cases a <;> cases b
     · exact absurd ofBits_false h
     all_goals rfl
-
-theorem sum_range_list {M : Type*} [AddCommMonoid M] (f : ℕ → M) :
-    ∀ n, ∑ i ∈ Finset.range n, f i = ((List.range n).map f).sum
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, List.range_succ, List.map_append, List.sum_append, sum_range_list f n]
-    simp
 
 theorem sum_filter_list {M : Type*} [AddCommMonoid M] (P : ℕ → Bool) (g : ℕ → M) :
     ∀ L : List ℕ, ((L.filter P).map g).sum = (L.map fun c => if P c = true then g c else 0).sum

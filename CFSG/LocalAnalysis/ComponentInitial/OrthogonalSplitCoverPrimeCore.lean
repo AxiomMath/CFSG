@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCover
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem ker_eq_bot_of_sq_of_model {r : ℕ} (hr : 5 ≤ r) {X : Type*} [Group X]
         apply Multiplicative.toAdd.injective
         apply Subtype.ext
         rw [toAdd_pow, AddSubgroup.coe_nsmul, two_nsmul]
-        exact binary_add_self _
+        exact mat_add_self _
       rw [hb2, map_one]
     rw [show 2 ^ 2 = 2 * 2 from rfl, pow_mul]
     exact hsq _ hx2)⟩
@@ -84,7 +85,7 @@ theorem ker_eq_bot_of_sq_of_model {r : ℕ} (hr : 5 ≤ r) {X : Type*} [Group X]
     hρ.comp fun A B h => Subtype.ext (congrArg Units.val h)
   set R := ρ'.range with hR
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   have : Group.IsPerfect R := Group.IsPerfect.range _
   set F₀ := leviLift θ R with hF₀
   have : Group.IsPerfect F₀ := isPerfect_leviLift θ R hθ hC

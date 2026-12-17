@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Defs
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,14 +15,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem orderOf_conj_eq {z : G} (g : G) : orderOf (g * z * g⁻¹) = orderOf z := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective z
-  simpa [MulAut.conj_apply] using this
-
-theorem mul_self_eq_one_of_orderOf_two {a : G} (h : orderOf a = 2) : a * a = 1 := by
-  have := pow_orderOf_eq_one a
-  rwa [h, sq] at this
 
 theorem isCentralInvolution_conj [Finite G] {z : G} (h : CFSG.GH74.IsCentralInvolution z) (g : G) :
     CFSG.GH74.IsCentralInvolution (g * z * g⁻¹) := by
@@ -66,28 +62,6 @@ theorem central_of_normal_of_center {V P : Subgroup G} (hPn : ∀ v ∈ V, ∀ p
   · have : v * z = (v * z * v⁻¹) * v := by group
     rw [this, h]
 
-theorem eq_of_sq_eq_one_of_cyclic {Q : Type} [Group Q] [Finite Q] [IsCyclic Q] {a b : Q}
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) : a = b := by
-  classical
-  have : Fintype Q := Fintype.ofFinite Q
-  by_contra hne
-  have hle := IsCyclic.card_pow_eq_one_le (α := Q) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset Q) ⊆ Finset.univ.filter (fun c : Q => c ^ 2 = 1) := by
-    intro c hc
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hc with rfl | rfl | rfl
-    · simp
-    · exact ha
-    · exact hb
-  have hcard : ({1, a, b} : Finset Q).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hne
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => ha1 h.symm, fun h => hb1 h.symm⟩
-  have := Finset.card_le_card hsub
-  omega
-
 theorem commutator_eq_top_of_simple [Finite G] (hsimple : IsSimpleGroup G)
     (hnonab : ∃ a b : G, a * b ≠ b * a) : _root_.commutator G = ⊤ := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator G) with h | h
@@ -98,12 +72,6 @@ theorem commutator_eq_top_of_simple [Finite G] (hsimple : IsSimpleGroup G)
     rw [h, Subgroup.mem_bot] at hm
     exact hab (commutatorElement_eq_one_iff_mul_comm.1 hm)
   · exact h
-
-theorem normal_subgroupOf_of_conj {V V₀ : Subgroup G}
-    (hn : ∀ v ∈ V, ∀ w ∈ V₀, v * w * v⁻¹ ∈ V₀) : (V₀.subgroupOf V).Normal :=
-  ⟨fun w hw g => by
-    rw [Subgroup.mem_subgroupOf] at hw ⊢
-    exact hn g g.2 w hw⟩
 
 theorem isCyclic_quot_of_elem {V V₀ : Subgroup G} [(V₀.subgroupOf V).Normal]
     {b : G} (hbV : b ∈ V) (h : ∀ v ∈ V, ∃ k : ℤ, (b ^ k)⁻¹ * v ∈ V₀) :
@@ -154,7 +122,7 @@ theorem inv_mul_mem_of_cyclic [Finite G] {V V₀ : Subgroup G} [(V₀.subgroupOf
     rw [← QuotientGroup.mk_pow]
     have : B ^ 2 = 1 := Subtype.ext (by simpa [sq] using hb)
     rw [this]; rfl
-  have := eq_of_sq_eq_one_of_cyclic hA1 hB1 hA2 hB2
+  have := cyc_sq_unique hA1 hB1 hA2 hB2
   rw [QuotientGroup.eq, Subgroup.mem_subgroupOf] at this
   simpa using this
 
@@ -189,7 +157,7 @@ theorem thm1_false_of_end [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a
     isCentralInvolution_of_mem_center_sylow hVp hVidx hfV (fun v hv => hVf v hv) hf
   have hCI0 : ∀ u ∈ V₀, orderOf u = 2 → CFSG.GH74.IsCentralInvolution u := by
     intro u hu hu2
-    have huP : u ∈ P ⊔ zpowers f := hom u hu (mul_self_eq_one_of_orderOf_two hu2)
+    have huP : u ∈ P ⊔ zpowers f := hom u hu (mul_self_eq_one_of_orderOf_eq_two hu2)
     obtain ⟨g, hg⟩ := hfus z hzP hz2 hzc u huP hu2
     have hCIg : CFSG.GH74.IsCentralInvolution (g * u * g⁻¹) := by
       rcases hg with h | h | h
@@ -211,7 +179,7 @@ theorem thm1_false_of_end [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a
   obtain ⟨b, hbV, hb⟩ := hcyc
   have hcycQ : IsCyclic (↥V ⧸ V₀.subgroupOf V) := isCyclic_quot_of_elem hbV hb
   have habel : ⁅V, V⁆ ≤ V₀ := commutator_le_of_cyclic_quot hcycQ
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_two hx
+  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx
   have hcop : Nat.Coprime 2 V.index := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hVidx
   have hmain := CFSG.Quasithin.generalized_thompson_transfer_two hcop ⟨hV0, hN⟩ habel hxV hxV0 hx
     (fun a ha => by
@@ -224,7 +192,7 @@ theorem thm1_false_of_end [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a
         have e : a * (a⁻¹ * x * a) * a⁻¹ = x := by group
         rw [e] at h1
         exact hnc h1
-      have hu1 : (a⁻¹ * x * a) * (a⁻¹ * x * a) = 1 := mul_self_eq_one_of_orderOf_two hu2
+      have hu1 : (a⁻¹ * x * a) * (a⁻¹ * x * a) = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
       exact inv_mul_mem_of_cyclic hcycQ hxV ha hxx hu1 hxV0 huV0)
   apply hmain
   rw [commutator_eq_top_of_simple hsimple hnonab]

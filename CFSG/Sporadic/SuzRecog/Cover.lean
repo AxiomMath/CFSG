@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.NativeType
-public import CFSG.Sporadic.SuzRecog.TwistCert
 public import CFSG.LieType.Multipliers.U42
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2OmegaPts
 public import CFSG.Sporadic.Co1Patterson.TwistModel
@@ -10,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheck
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
+import Certificates.Kernel.Multipliers.U42Upper
+import Certificates.Kernel.Sporadic.OddCore.SuzAB
+public import Certificates.Certificate15079
 
 public section
 
@@ -107,8 +109,8 @@ theorem abCheck_parts :
       wordTab64 (commWords (CFSG.LieType.Multipliers.U42.coverPairs 1) ++ [(1, false)]) =
         idTab 64 ∧
       genWords.length = 10 ∧ ∀ k < 10, wordTab64 (genWords.getD k []) = matTabs[k]! := by
-  have h := twistAB_check
-  simp only [abCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, allBelow_eq_true] at h
+  have h := CertificateChecks.KernelSpor.SuzAB.abCheck_true
+  simp only [abCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
 
@@ -216,7 +218,7 @@ abbrev PCov : Type :=
 theorem pCov_facts :
     Finite PCov ∧ Nat.card PCov ≤ 51840 ∧
       PresentedGroup.mk _ (FreeGroup.mk CFSG.LieType.Multipliers.U42.relZ) ≠ (1 : PCov) := by
-  obtain ⟨hfin, hle, hord⟩ := CFSG.LieType.Multipliers.U42.cover_bounds
+  obtain ⟨hfin, hle, hord⟩ := CertificateChecks.KernelU42.bounds
   refine ⟨hfin, hle, fun h1 => ?_⟩
   change 2 ∣ orderOf (PresentedGroup.mk _ (FreeGroup.mk CFSG.LieType.Multipliers.U42.relZ) :
     PCov) at hord
@@ -239,7 +241,7 @@ theorem eq_on_commutator {F E L : Type*} [Group F] [Group E] [Group L] (π : E �
     rw [map_commutatorElement, map_commutatorElement]
     have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
     have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc a) (hc b)]
+    rw [ha, hb, comm_mul_central _ _ (hc a) (hc b)]
   exact hle hx
 
 theorem sq_eq_of_perfect
@@ -288,7 +290,7 @@ theorem sq_eq_of_perfect
     obtain ⟨p₂, hp₂⟩ := hdec x₂
     have e₁ : x₁ = f p₁ * ((f p₁)⁻¹ * x₁) := by group
     have e₂ : x₂ = f p₂ * ((f p₂)⁻¹ * x₂) := by group
-    rw [e₁, e₂, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ hp₁ hp₂,
+    rw [e₁, e₂, comm_mul_central _ _ hp₁ hp₂,
       ← map_commutatorElement]
     exact ⟨_, rfl⟩
   obtain ⟨hPfin, hPle, hz⟩ := pCov_facts

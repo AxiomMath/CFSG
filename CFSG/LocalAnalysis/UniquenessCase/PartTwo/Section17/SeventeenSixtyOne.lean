@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22R8100R
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFiftyEightLemmasB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightLayer
 public import CFSG.Mathlib.Arithmetic.TwoPowSubOneSeven
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -192,7 +193,7 @@ theorem prime_dvd_two_pow_sub_one_eq_seven (D : Data G) {V₀ V L : Subgroup G} 
     · exact dvd_card_bar2_of_isSz_sub_one hSz hrdvd
   obtain ⟨X, hXK, hXcard⟩ := s13_exists_subgroup_of_dvd_card_bar hr hrBar
   have hXM : X ≤ D.M := hXK.trans hKM
-  have h7 : 7 ≤ r := s13_seven_le_of_dvd hnodd hr hrdvd
+  have h7 : 7 ≤ r := CFSG.seven_le_of_prime_dvd_two_pow_sub_one hnodd hr hrdvd
   have hr2 : r ≠ 2 := by omega
   have h55' := h55 K hKM hKnorm n hKshape n hnodd dvd_rfl r hr hrdvd X hXK hXcard
   obtain ⟨g, hgM, hYle, hYnot⟩ := exists_conj_of_conjSetOf_ne hXM h55'
@@ -219,7 +220,7 @@ theorem eq_three_of_counter (D : Data G) {V₀ V L : Subgroup G} {p : ℕ}
     n = 3 := by
   have hn2 : 2 ≤ n := by
     rcases hKshape with h | h
-    · exact s13_two_le_of_isL2 h
+    · exact UC22.two_le_of_isL2 h
     · have := (s13_odd_three_le_of_isSz h).2
       omega
   exact CFSG.eq_three_of_forall_prime_dvd_two_pow_sub_one n hnodd hn2
@@ -439,9 +440,9 @@ theorem false_of_two_thin_components_17_61
       conjSetOf D.M A :=
     h55 K₁ hK₁M hK₁n 3 hshape₁ 3 (by norm_num) dvd_rfl 7 (by norm_num)
       (by norm_num : (7 : ℕ) ∣ 2 ^ 3 - 1) A hAK₁ hAcard
-  have hLcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent ctx.memC
-  have hK₁comp : CFSG.IsComponent (barImage D.M K₁) := s13_barImage_isComponent hK₁calM
-  have hK₂comp : CFSG.IsComponent (barImage D.M K₂) := s13_barImage_isComponent hK₂calM
+  have hLcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent ctx.memC
+  have hK₁comp : CFSG.IsComponent (barImage D.M K₁) := UC22.uc22p22l_barImage_isComponent hK₁calM
+  have hK₂comp : CFSG.IsComponent (barImage D.M K₂) := UC22.uc22p22l_barImage_isComponent hK₂calM
   rcases h8100 Lf nf 7 p A X hH with hstr | h2 | h3 | h4
   ·
     exact h55K₁ (conjSetOf_eq_of_isStronglyPEmbedded hstr hAM hAcard)
@@ -463,11 +464,11 @@ theorem false_of_two_thin_components_17_61
       rw [hXopp]
       exact hLleOpp
     have hK₁ne : barImage D.M K₁ ≠ barImage D.M L := fun h =>
-      hK₁neL (barImage_injOn_calC hK₁calM ctx.memC h)
+      hK₁neL (UC22.uc22p22u_calC_ext hK₁calM ctx.memC h)
     have hK₂ne : barImage D.M K₂ ≠ barImage D.M L := fun h =>
-      hK₂neL (barImage_injOn_calC hK₂calM ctx.memC h)
+      hK₂neL (UC22.uc22p22u_calC_ext hK₂calM ctx.memC h)
     have hK₁K₂ne : barImage D.M K₁ ≠ barImage D.M K₂ := fun h =>
-      hne (barImage_injOn_calC hK₁calM hK₂calM h)
+      hne (UC22.uc22p22u_calC_ext hK₁calM hK₂calM h)
     have hinter : barImage D.M L ⊓ (barImage D.M K₁ ⊔ barImage D.M K₂) = ⊥ := by
       have h := s13_inf_iSup_eq_bot hns hLcomp {barImage D.M K₁, barImage D.M K₂}
         (by
@@ -489,7 +490,7 @@ theorem false_of_two_thin_components_17_61
             (le_iSup₂_of_le _ (by simp) le_rfl)
       rwa [hsup] at h
     have hLX : barImage D.M L ≤ barImage D.M K₁ ⊔ barImage D.M K₂ := by
-      rw [← s13_barImage_sup hK₁M hK₂M]
+      rw [← UC22.u4x_barImage_sup hK₁M hK₂M]
       intro y hy
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
       exact Subgroup.mem_map_of_mem _ (hLleX hx)

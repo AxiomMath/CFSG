@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32ARuOne
 public import CFSG.Quasithin.H13.L32ASigma
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,40 +17,9 @@ namespace L32A
 
 variable {G : Type} [Group G]
 
-theorem center_perm_fin_five_eq_bot : Subgroup.center (Equiv.Perm (Fin 5)) = ⊥ := by
-  have key : ∀ g : Equiv.Perm (Fin 5), g * Equiv.swap 0 1 = Equiv.swap 0 1 * g →
-      g * (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) =
-        (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) * g → g = 1 := by
-    decide +kernel
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_center_iff] at hg
-  rw [Subgroup.mem_bot]
-  exact key g (hg _).symm (hg _).symm
-
 theorem card_SL_two_F4 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) RuType.F4) = 60 := by
   rw [Matrix.card_SL_field, RuType.F4.card]
   norm_num [Fin.prod_univ_two]
-
-theorem normalizer_eq_centralizer_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) :
-    Subgroup.normalizer (A : Set G) = Subgroup.centralizer (A : Set G) := by
-  refine le_antisymm ?_ (Subgroup.centralizer_le_normalizer _)
-  intro g hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  by_cases ha1 : a = 1
-  · rw [ha1, one_mul, mul_one]
-  · have hga : g * a * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hg a).mp ha
-    have hga1 : g * a * g⁻¹ ≠ 1 := fun h1 => ha1 (by
-      calc a = g⁻¹ * (g * a * g⁻¹) * g := by group
-        _ = 1 := by rw [h1]; group)
-    obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥A)).mp hA
-    have e1 : (⟨g * a * g⁻¹, hga⟩ : ↥A) = y :=
-      hy _ fun h => hga1 (congrArg Subtype.val h)
-    have e2 : (⟨a, ha⟩ : ↥A) = y := hy _ fun h => ha1 (congrArg Subtype.val h)
-    have e : g * a * g⁻¹ = a := congrArg Subtype.val (e1.trans e2.symm)
-    calc a * g = g * a * g⁻¹ * g := by rw [e]
-      _ = g * a := by group
 
 theorem pCoreOf_le_of_sylow [Finite G] {L T : Subgroup G} (hTp : IsPGroup 2 T) (hTL : T ≤ L)
     (hidx : ¬ 2 ∣ (T.subgroupOf L).index) : pCoreOf 2 L ≤ T := by
@@ -135,7 +106,7 @@ theorem ruTwo_of_inputs (h13322 : Stmt13_3_2_two) (hMod : StmtL32NModule)
     exact Dvd.dvd.mul_right hd _
   have hZT := centerOf_eq_fsuV1 h13322 hMod h72 h74 h
   have hcore : centerOf (pCoreOf 2 L) = V := by rw [← hS, ← hVZ]
-  have hNC := normalizer_eq_centralizer_of_card_two hV1
+  have hNC := CFSG.normalizer_eq_centralizer_of_card_two hV1
   have hUeq : conjClosure V (Subgroup.centralizer (fsuV1 T V : Set G)) = fsuU T V := by
     rw [← hNC]
   have hUab := h.abelian
@@ -235,7 +206,7 @@ theorem ruTwo_of_inputs (h13322 : Stmt13_3_2_two) (hMod : StmtL32NModule)
       calc ρ b * ρ ⟨a, ha⟩ =
           (ρ ⟨a, ha⟩ * ρ b * (ρ ⟨a, ha⟩)⁻¹ * (ρ b)⁻¹)⁻¹ * (ρ ⟨a, ha⟩ * ρ b) := by group
         _ = ρ ⟨a, ha⟩ * ρ b := by rw [hmem, inv_one, one_mul]
-    rw [center_perm_fin_five_eq_bot, Subgroup.mem_bot] at hcent
+    rw [center_perm_five, Subgroup.mem_bot] at hcent
     have hker : (⟨a, ha⟩ : ↥(L32A.hz T V)) ∈ ρ.ker := hcent
     rw [hρker] at hker
     exact ⟨_, hker, rfl⟩

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThOrbit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
 public import CFSG.Sporadic.ThSchreier.NodeCentralCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,7 +35,7 @@ section Facts
 theorem card_centralizer_involution_Th (w : ↥CFSG.Sporadic.Th.J) (hw : orderOf w = 2) :
     Nat.card (Subgroup.centralizer ({w} : Set ↥CFSG.Sporadic.Th.J)) = 92897280 := by
   obtain ⟨c, hc⟩ := isConj_iff.1 (CFSG.Sporadic.Th.Max3.all_involutions_conjugate w hw)
-  rw [← hc, card_centralizer_conj]
+  rw [← hc, natCard_centralizer_conj]
   exact CFSG.Sporadic.ThSchreier.ctuc_Th_full_central_involution_centralizer.2.1
 
 theorem card_isPGroup_three_le_of_involution_Th (w : ↥CFSG.Sporadic.Th.J) (hw : orderOf w = 2)

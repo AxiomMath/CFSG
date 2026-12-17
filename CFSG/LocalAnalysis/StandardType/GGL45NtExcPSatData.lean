@@ -109,7 +109,7 @@ theorem pSat_D4_3 {Y : Set (Fin Tag.D4.rank → ℤ)}
 theorem pSat_E6_5 {Y : Set (Fin Tag.E6.rank → ℤ)}
     (hY : ∀ y ∈ Y, IsRoot Tag.E6 y) : PSat 5 (AddSubgroup.closure Y) :=
   pSat_of_sylow (by norm_num : Nat.Prime 5)
-    (by rw [CFSG.StandardType.NoOffExc.card_weyl_E6]; norm_num)
+    (by rw [Timmesfeld.Tables.T1b.card_weylGroup_E6]; norm_num)
     (orderOf_chain (by norm_num : Nat.Prime 5) chain_E6_5 (by decide +kernel) ⟨⟨0, by decide⟩, by decide +kernel⟩)
     (fun Y hY hw => pSat_case (by norm_num : Nat.Prime 5) chain_E6_5 sigma_E6_5 U_E6_5 (by decide +kernel) S_E6_5
       (roots_proj_of_check sigma_E6_5 S_E6_5 (by decide +kernel))
@@ -404,14 +404,6 @@ theorem pSat_E8_7 {Y : Set (Fin Tag.E8.rank → ℤ)}
       (pSat_sublists (by norm_num : Nat.Prime 7) (certs := certs_E8_7) (idx := idx_E8_7) (by decide +kernel)) Y hY hw)
     hY
 
-theorem card_weylGroup_G2' : Nat.card (WeylGroup Tag.G2) = 12 := by
-  have h := CFSG.GH74.GLS.SP.card_coxeterGroup_fin_two
-    (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.G2))
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, Tag.cartan] at h
-  norm_num at h
-  exact h
-
 theorem pSat_of_not_dvd_W {τ : Tag} {p : ℕ} (hp : p.Prime) (hW : ¬ p ∣ Nat.card (WeylGroup τ))
     {Y : Set (Fin τ.rank → ℤ)} (hY : ∀ y ∈ Y, IsRoot τ y) : PSat p (AddSubgroup.closure Y) :=
   pSat_of_not_dvd hY hp fun hd => hW (hd.trans (Subgroup.card_subgroup_dvd_card _))
@@ -432,7 +424,7 @@ theorem pSat_roots (τ : Tag) {p : ℕ}
     · exact absurd rfl (h3 (Or.inr (Or.inr (Or.inr rfl))))
   · cases τ
     · exact pSat_of_not_dvd_W hp
-        (by rw [card_weylGroup_G2']; norm_num) hY
+        (by rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_G2]; norm_num) hY
     · exact pSat_of_not_dvd_W hp
         (CFSG.RankThree.PartOne.KE.not_dvd_card_weylGroup_F4 (by norm_num) (by norm_num)) hY
     · exact pSat_of_not_dvd_W hp
@@ -442,18 +434,18 @@ theorem pSat_roots (τ : Tag) {p : ℕ}
     · exact absurd rfl (h5 rfl)
   · cases τ
     · exact pSat_of_not_dvd_W hp
-        (by rw [card_weylGroup_G2']; norm_num) hY
+        (by rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_G2]; norm_num) hY
     · exact pSat_of_not_dvd_W hp
         (CFSG.RankThree.PartOne.KE.not_dvd_card_weylGroup_F4 (by norm_num) (by norm_num)) hY
     · exact pSat_of_not_dvd_W hp
         (CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 (by norm_num) (by norm_num)) hY
     · exact pSat_of_not_dvd_W hp
-        (by rw [CFSG.StandardType.NoOffExc.card_weyl_E6]; norm_num) hY
+        (by rw [Timmesfeld.Tables.T1b.card_weylGroup_E6]; norm_num) hY
     · exact pSat_E7_7 hY
     · exact pSat_E8_7 hY
   · refine pSat_of_not_dvd_W hp ?_ hY
     cases τ
-    · rw [card_weylGroup_G2']
+    · rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_G2]
       intro h
       have := Nat.le_of_dvd (by norm_num) h
       interval_cases p <;> first | (norm_num at h; done) | (norm_num at hp)

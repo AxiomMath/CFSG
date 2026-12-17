@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidFactor
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidFix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -72,8 +73,8 @@ theorem mem_fixVec_oY₂_iff {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) (w : ι₂ 
     w ∈ fixVec (oY₂ (K := K) oe₂) ↔ ∀ b, w (oe₂ (.inr b)) = 0 := by
   constructor
   · intro hw
-    obtain ⟨A, hA⟩ := exists_torusSL ht0
-    exact inner_eq_zero_of_torus oe₂ ht1 hA (hw _ (mem_sup_left ⟨A, rfl⟩))
+    obtain ⟨A, hA⟩ := exists_diag_sl2 ht0
+    exact inner_eq_zero_of_torus oe₂ ht1 hA (hw _ (Subgroup.mem_sup_left ⟨A, rfl⟩))
   · intro hw Y hY
     obtain ⟨X, rfl⟩ := oY₂_le_range_oInnerGL oe₂ hY
     exact oInnerGL_mulVec_eq_self oe₂ X hw
@@ -135,7 +136,7 @@ theorem exists_map_oY₂_eq_conj (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
   classical
   have := Fintype.ofFinite K
   obtain ⟨y, hyQ, hy⟩ := exists_map_oL₀_eq_conj hQ hle hSL₂ hO₂ hSL hperf₂ hfix ht0 ht1 β
-  have hyX : y ∈ oXt oe Q₂ := mem_sup_left hyQ
+  have hyX : y ∈ oXt oe Q₂ := Subgroup.mem_sup_left hyQ
   obtain ⟨β', hβ'⟩ : ∃ β' : MulAut ↥(oXt oe Q₂), β' = MulAut.conj ⟨y, hyX⟩ * β := ⟨_, rfl⟩
   have hβ'v : ∀ z, ((β' z : ↥(oXt oe Q₂)) : GL ι K) = y * β z * y⁻¹ := fun z => by
     rw [hβ', MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
@@ -202,8 +203,8 @@ theorem exists_map_oY₂_eq_conj (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
       Subgroup.card_map_of_injective (f := β'.toMonoidHom) β'.injective, hZ,
       ← Subgroup.card_map_of_injective (oXt oe Q₂).subtype_injective,
       Subgroup.subgroupOf_map_subtype, inf_of_le_left hκX, Subgroup.card_map_of_injective hκinj]
-  obtain ⟨A₀, hA₀⟩ := exists_torusSL ht0
-  have hd₀Y : oRhoTwoGL oe₂ A₀ ∈ oY₂ oe₂ := mem_sup_left ⟨A₀, rfl⟩
+  obtain ⟨A₀, hA₀⟩ := exists_diag_sl2 ht0
+  have hd₀Y : oRhoTwoGL oe₂ A₀ ∈ oY₂ oe₂ := Subgroup.mem_sup_left ⟨A₀, rfl⟩
   obtain ⟨h, hhΩ, hh⟩ :=
     exists_beta_oKappaGL hQ hle hsimpSL hsimp hcard β' hβ'L (hY₂Ω hd₀Y)
   have hhH : h ∈ H := by

@@ -20,6 +20,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2SplitInnerActor
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -133,7 +134,7 @@ theorem phi36_false_of_outer_fixing_plane {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine d4Q_exists_ne_one_ker_of_card_sq hr hEcard χ fun q => ?_
+    refine exists_ne_one_ker hr hEcard χ fun q => ?_
     exact congrFun (hβpow q) i
   have hdiff : ∀ i : Fin 4, ¬ ((Pi.single (⟨0, by decide⟩ : Fin Tag.D4.rank) (1 : ℤ) :
       Fin Tag.D4.rank → ℤ) ∈ trialitySigmaList i ∧

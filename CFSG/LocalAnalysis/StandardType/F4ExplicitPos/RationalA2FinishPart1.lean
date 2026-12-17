@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RationalC3Attach
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RationalA2Part2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -24,10 +25,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Fou
 open scoped MatrixGroups
 
 variable {τ : Tag} {L : Type} [Field L] {ν : ℕ}
-
-theorem card_range_of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) : Nat.card f.range = Nat.card G :=
-  (Nat.card_congr (MonoidHom.ofInjective hf).toEquiv).symm
 
 section UnitaryPairAll
 
@@ -142,7 +139,7 @@ theorem mem_conjugatedRootRange_iff
 theorem conjugatedRootRange_card
     (w : ModGL Tag.F4 Ω) (α : Fin Tag.F4.rank → ℤ) (ε : Ωˣ) :
     Nat.card (conjugatedRootRange (k := k) w α ε) = Nat.card k := by
-  rw [conjugatedRootRange, card_range_of_injective]
+  rw [conjugatedRootRange, card_range_of_injective']
   · exact (Nat.card_congr (Multiplicative.ofAdd (α := k))).symm
   · exact (MulAut.conj w).injective.comp
       ((pinnedHom_injective Tag.F4 Ω α).comp (scaleAlgebraHom_injective (k := k) (Ω := Ω) ε))

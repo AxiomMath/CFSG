@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Layer0J4
 public import CFSG.CGT.T75Q.OrdersSL
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -128,12 +129,6 @@ theorem comm_le_pCoreOf {H L B : Subgroup G} (hLH : L ≤ H) (hBH : B ≤ H)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hnormO
     (hpH.to_le inf_le_right) ⟨hc, hcH⟩
 
-theorem card_of_isHat {X S : Type} [Group X] [Group S] (h : IsHat X S) :
-    Nat.card X = 3 * Nat.card S := by
-  obtain ⟨-, h3, ⟨e⟩⟩ := h
-  rw [(Subgroup.center X).card_eq_card_quotient_mul_card_subgroup, h3,
-    Nat.card_congr e.toEquiv, mul_comm]
-
 theorem center_eq_bot_of_secOnto {S : Type} [Group S]
     [IsSimpleGroup S] (hsec : SecOnto S (NativeSporadic.Carrier .M22)) : Subgroup.center S = ⊥ := by
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal S _ _ (Subgroup.center S) inferInstance
@@ -174,8 +169,8 @@ theorem m24_or_j4_of_list
     have hc : Nat.card S = Nat.card (Matrix.SpecialLinearGroup (Fin n) F) := by
       rw [Nat.card_congr e.toEquiv, CFSG.CGT.T75Q.card_statedProj_of_card_two n hF2]
     rcases hn with rfl | rfl
-    · exact hcard _ (hc.trans (CFSG.CGT.T75Q.card_SL_four_two hF2)) (by decide)
-    · exact hcard _ (hc.trans (CFSG.CGT.T75Q.card_SL_five_two hF2)) (by decide)
+    · exact hcard _ (hc.trans (card_sl_four hF2)) (by decide)
+    · exact hcard _ (hc.trans (card_sl_five hF2)) (by decide)
   · have hc := Nat.card_congr e.toEquiv
     rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact (hcard _ (hc.trans CFSG.Sporadic.Mathieu.card_M11) (by decide)).elim
@@ -198,13 +193,13 @@ theorem isHat_m22_of_case2 (hLeaf : NoM22SectionLie) {S : Type} [Group S] [Finit
     obtain ⟨Y, φ, hφ⟩ := hsec
     exact hLeaf S (Or.inr hsl) Y φ hφ
   · exfalso
-    have hc : Nat.card S = 3 * Nat.card (alternatingGroup (Fin 6)) := card_of_isHat hA6
+    have hc : Nat.card S = 3 * Nat.card (alternatingGroup (Fin 6)) := H13.A5.card_eq_three_mul_of_isHat hA6
     rw [Nat.card_eq_fintype_card (α := alternatingGroup (Fin 6)), card_alternatingGroup,
       Fintype.card_fin] at hc
     rw [hc] at hdvd
     exact absurd hdvd (by decide)
   · exfalso
-    have hc : Nat.card S = 3 * Nat.card (alternatingGroup (Fin 7)) := card_of_isHat hA7
+    have hc : Nat.card S = 3 * Nat.card (alternatingGroup (Fin 7)) := H13.A5.card_eq_three_mul_of_isHat hA7
     rw [Nat.card_eq_fintype_card (α := alternatingGroup (Fin 7)), card_alternatingGroup,
       Fintype.card_fin] at hc
     rw [hc] at hdvd
@@ -323,7 +318,7 @@ theorem kg443J4Loc_holds
   ·
     have hM := isHat_m22_of_case2 hLeaf hdvd hsec hc2
     have hcardL : Nat.card ↥Lb = 1330560 := by
-      rw [card_of_isHat hM]
+      rw [H13.A5.card_eq_three_mul_of_isHat hM]
       exact congrArg (3 * ·) CFSG.Sporadic.Mathieu.card_M22
     have htop : fK.range = ⊤ :=
       Subgroup.eq_top_of_card_eq _ (le_antisymm (Subgroup.card_le_card_group _)

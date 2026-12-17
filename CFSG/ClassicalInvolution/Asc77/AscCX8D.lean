@@ -23,7 +23,7 @@ theorem exists_conj_le_of_isSylow2In {P H : Subgroup G} (hP : IsSylow2In P H)
     {T : Subgroup G} (hT2 : IsPGroup 2 T) (hTH : T ≤ H) :
     ∃ c ∈ H, ∀ x ∈ T, c⁻¹ * x * c ∈ P := by
   obtain ⟨V, hV, hTV⟩ := IsSylow2In.exists_ge hT2 hTH
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥H) (sylowOf hV) (sylowOf hP)
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥H) (sylowOf hV) (sylowOf hP)
   rw [coe_sylowOf, coe_sylowOf] at hx
   have hVx : conjSub (x : G) V ≤ H := by
     have := conjSub_mono (n := (x : G)) hV.1

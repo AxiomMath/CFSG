@@ -17,7 +17,7 @@ theorem barImage_sup_pCoreOf {M Q : Subgroup G} (hQM : Q ≤ M) :
     barImage M (pCoreOf 2 M ⊔ Q) = barImage M Q := by
   have h : barImage M (pCoreOf 2 M) = ⊥ := uc22p22u_barImage_pCore M
   unfold barImage at h ⊢
-  rw [Subgroup.subgroupOf_sup (uc22p21c_pCoreOf_le M) hQM, Subgroup.map_sup, h, bot_sup_eq]
+  rw [Subgroup.subgroupOf_sup (uc22p20b_pCoreOf_le M) hQM, Subgroup.map_sup, h, bot_sup_eq]
 
 omit [Finite G] in
 theorem injective_barImage_map {M Q : Subgroup G} {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
@@ -27,7 +27,7 @@ theorem injective_barImage_map {M Q : Subgroup G} {q : ℕ} (hq : q.Prime) (hq2 
   have : Fact q.Prime := ⟨hq⟩
   have hdisj : Q ⊓ pCoreOf 2 M = ⊥ :=
     disjoint_iff.1 (IsPGroup.disjoint_of_ne q 2 hq2 Q (pCoreOf 2 M) hQq
-      (uc22p21c_isPGroup_pCoreOf M))
+      (Quasithin.H13.I1277.pcore_isPGroup M))
   intro x y hxy
   have h1 : ((uc22p21cPi M).comp (Subgroup.inclusion hQM)) (x * y⁻¹) = 1 := by
     rw [map_mul, map_inv, hxy, mul_inv_cancel]

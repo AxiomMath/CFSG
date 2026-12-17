@@ -2,6 +2,13 @@ module
 
 public import CFSG.Monster.GMS.Facts.LeechOddPairs
 public import CFSG.Monster.GMS.S344
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,19 +48,10 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-private theorem mem_centralizer_singleton_comm {x w : G} :
-    x ∈ Subgroup.centralizer ({w} : Set G) ↔ w ∈ Subgroup.centralizer ({x} : Set G) := by
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨Eq.symm, Eq.symm⟩
-
-private theorem conj_eq_self_of_mem_centralizer {g w : G}
+public theorem conj_eq_self_of_mem_centralizer {g w : G}
     (hg : g ∈ Subgroup.centralizer ({w} : Set G)) : g * w * g⁻¹ = w := by
   rw [mul_inv_eq_iff_eq_mul]
   exact Subgroup.mem_centralizer_singleton_iff.mp hg
-
-private theorem mem_centralizer_of_conj_eq {c x : G} (h : c * x * c⁻¹ = x) :
-    c ∈ Subgroup.centralizer ({x} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp h)
 
 theorem exists_mem_centralizer_conj_of_odd {w x y : G}
     (hxC : x ∈ Subgroup.centralizer ({w} : Set G)) (hyC : y ∈ Subgroup.centralizer ({w} : Set G))
@@ -65,7 +63,7 @@ theorem exists_mem_centralizer_conj_of_odd {w x y : G}
   have hodd' : Odd (orderOf ((⟨x, hxC⟩ : H) * ⟨y, hyC⟩)) := by
     rw [← Subgroup.orderOf_coe]
     exact hodd
-  obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_of_involutions_of_odd_orderOf_mul hx' hy' hodd')
+  obtain ⟨c, hc⟩ := isConj_iff.mp (CFSG.isConj_of_odd_orderOf_mul hx' hy' hodd')
   refine ⟨c, c.2, ?_⟩
   have := congrArg Subtype.val hc
   simpa using this
@@ -76,7 +74,7 @@ private theorem card_leechQ_inf_inf_map {X Y : Type*} [Group X] [Group Y] (e : X
         Subgroup.centralizer ({e y} : Set Y)) =
       Nat.card ↥(leechQ z ⊓ Subgroup.centralizer ({t} : Set X) ⊓
         Subgroup.centralizer ({y} : Set X)) := by
-  rw [← leechQ_map e z, ← map_centralizer_singleton e t, ← map_centralizer_singleton e y,
+  rw [← leechQ_map e z, ← Walter.map_centralizer_singleton_mulEquiv e t, ← Walter.map_centralizer_singleton_mulEquiv e y,
     ← Subgroup.map_inf _ _ e.toMonoidHom e.injective,
     ← Subgroup.map_inf _ _ e.toMonoidHom e.injective,
     Subgroup.card_map_of_injective e.injective]
@@ -87,8 +85,8 @@ private theorem card_centralizer_inf_inf_map {X Y : Type*} [Group X] [Group Y] (
         Subgroup.centralizer ({e y} : Set Y)) =
       Nat.card ↥(Subgroup.centralizer ({z} : Set X) ⊓ Subgroup.centralizer ({t} : Set X) ⊓
         Subgroup.centralizer ({y} : Set X)) := by
-  rw [← map_centralizer_singleton e z, ← map_centralizer_singleton e t,
-    ← map_centralizer_singleton e y,
+  rw [← Walter.map_centralizer_singleton_mulEquiv e z, ← Walter.map_centralizer_singleton_mulEquiv e t,
+    ← Walter.map_centralizer_singleton_mulEquiv e y,
     ← Subgroup.map_inf _ _ e.toMonoidHom e.injective,
     ← Subgroup.map_inf _ _ e.toMonoidHom e.injective,
     Subgroup.card_map_of_injective e.injective]
@@ -131,7 +129,7 @@ theorem LeechOddType.conj_iff (c z t y : G) (k : Fin 3) :
       Nat.card ↥(Subgroup.centralizer ({z} : Set G) ⊓ Subgroup.centralizer ({t} : Set G) ⊓
         Subgroup.centralizer ({y} : Set G)) := card_centralizer_inf_inf_map (MulAut.conj c) z t y
   have ho : orderOf (c * t * c⁻¹ * (c * y * c⁻¹)) = orderOf (t * y) := by
-    rw [← conj_mul_conj, orderOf_conj_eq]
+    rw [← aux_conj_mul, orderOf_conj_aux]
   fin_cases k <;> simp only [LeechOddType, ho, hq, hc]
 
 end LeechOddType
@@ -147,20 +145,20 @@ theorem IsOddPair.conj {a w x y : G} (h : IsOddPair a w x y) (c : G) :
     (mem_centralizer_singleton_map_iff (MulAut.conj c) w y).mpr hyC,
     hxA.trans (isConj_iff.mpr ⟨c, rfl⟩), hyA.trans (isConj_iff.mpr ⟨c, rfl⟩),
     fun e => hxy (mul_left_cancel (mul_right_cancel e)), ?_⟩
-  rw [← conj_mul_conj, orderOf_conj_eq]
+  rw [← aux_conj_mul, orderOf_conj_aux]
   exact hodd
 
 theorem IsOddPair.of_mem_inf {a w x y : G} (hx : IsConj a x) (hy : IsConj a y) (hxy : x ≠ y)
     (hodd : Odd (orderOf (x * y)))
     (hw : w ∈ Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y}) :
     IsOddPair a w x y :=
-  ⟨mem_centralizer_singleton_comm.mpr (Subgroup.mem_inf.mp hw).1,
-    mem_centralizer_singleton_comm.mpr (Subgroup.mem_inf.mp hw).2, hx, hy, hxy, hodd⟩
+  ⟨cent_symm.mpr (Subgroup.mem_inf.mp hw).1,
+    cent_symm.mpr (Subgroup.mem_inf.mp hw).2, hx, hy, hxy, hodd⟩
 
 theorem IsOddPair.mem_inf {a w x y : G} (h : IsOddPair a w x y) :
     w ∈ Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y} :=
-  Subgroup.mem_inf.mpr ⟨mem_centralizer_singleton_comm.mp h.1,
-    mem_centralizer_singleton_comm.mp h.2.1⟩
+  Subgroup.mem_inf.mpr ⟨cent_symm.mp h.1,
+    cent_symm.mp h.2.1⟩
 
 theorem IsOddPair.mem_oddNbr {a z₀ w x y : G} (h : IsOddPair a w x y) (hw : IsConj z₀ w) :
     y ∈ oddNbr a z₀ x :=
@@ -178,8 +176,8 @@ theorem oddNbr.conj_mem {a z₀ x y c : G} (hc : c ∈ Subgroup.centralizer ({x}
   refine ⟨hyA.trans (isConj_iff.mpr ⟨c, rfl⟩),
     fun e => hyx (mul_left_cancel (mul_right_cancel (e.trans hcx.symm))), ?_, c * w * c⁻¹, ?_,
     hwB.trans (isConj_iff.mpr ⟨c, rfl⟩)⟩
-  · have : x * (c * y * c⁻¹) = c * (x * y) * c⁻¹ := by rw [conj_mul_conj, hcx]
-    rw [this, orderOf_conj_eq]
+  · have : x * (c * y * c⁻¹) = c * (x * y) * c⁻¹ := by rw [aux_conj_mul, hcx]
+    rw [this, orderOf_conj_aux]
     exact hodd
   · obtain ⟨hwx, hwy⟩ := Subgroup.mem_inf.mp hw
     have h1 := (mem_centralizer_singleton_map_iff (MulAut.conj c) x w).mpr hwx
@@ -212,8 +210,8 @@ theorem not_mem_leechQ_of_odd {a : G} (ha : orderOf a = 2) {w x y : G} (h : IsOd
     x ∉ leechQ w ∧ y ∉ leechQ w ∧
       ∃ g ∈ Subgroup.centralizer ({w} : Set G), g * x * g⁻¹ = y := by
   obtain ⟨hxC, hyC, hxA, hyA, hxy, hodd⟩ := h
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hxA).symm.trans ha)
-  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hyA).symm.trans ha)
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans ha)
+  have hyy : y * y = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hyA).symm.trans ha)
   obtain ⟨c, hc, hcxy⟩ := exists_mem_centralizer_conj_of_odd hxC hyC hxx hyy hodd
   have hnot : x ∈ leechQ w → False := by
     intro hxQ
@@ -252,7 +250,7 @@ theorem isLeechCentralLift_of_not_mem_leechQ
     (hxC : x ∈ Subgroup.centralizer ({w} : Set G)) (hxA : IsConj a x) (hxQ : x ∉ leechQ w) :
     IsLeechCentralLift w x := by
   obtain ⟨b, z, u, h⟩ := exists_twoClasses hSLS hTV hL hG
-  have hx2 : orderOf x = 2 := (orderOf_eq_of_isConj hxA).symm.trans hG.1.1
+  have hx2 : orderOf x = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans hG.1.1
   refine ⟨hxC, hx2, hxQ, ?_, ?_⟩
   · rw [card_centralizer_inf_of_not_mem_leechQ hSLS hTV hL hG hw hxC hxQ hxA]
     rfl
@@ -268,7 +266,7 @@ theorem hasCommonLeechFour_of_isOddPair
     s344_exists hSLS hTV hL hT4 hG hw h.1 h.2.1 h.2.2.1 h.2.2.2.1
   obtain ⟨hw₀', hw₀y⟩ := Subgroup.mem_inf.mp hw₀
   obtain ⟨hw₀Q, hw₀x⟩ := Subgroup.mem_inf.mp hw₀'
-  have hord : orderOf w₀ = 2 := (orderOf_eq_of_isConj hz₀w₀).symm.trans hG.2.1
+  have hord : orderOf w₀ = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hz₀w₀).symm.trans hG.2.1
   have hsq : w₀ * w₀ = 1 := by
     have := pow_orderOf_eq_one w₀
     rwa [hord, pow_two] at this
@@ -351,20 +349,10 @@ section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
 
-private theorem exists_mem_center_ne_one {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ s ∈ P, s ≠ 1 ∧ ∀ s' ∈ P, s * s' = s' * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  have : Nontrivial (Subgroup.center P) := hP.center_nontrivial
-  obtain ⟨s, hs⟩ := exists_ne (1 : Subgroup.center P)
-  refine ⟨(s.1 : G), s.1.2, fun h => hs ?_, fun s' hs' => ?_⟩
-  · exact Subtype.ext (Subtype.ext h)
-  · exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp s.2 ⟨s', hs'⟩)).symm
-
 private theorem mem_of_forall_center {P₀ : Subgroup G} {w : G} (hP₀ : IsPGroup 2 P₀)
     (hne : P₀ ≠ ⊥)
     (hZ : ∀ s ∈ P₀, (∀ s' ∈ P₀, s * s' = s' * s) → s = 1 ∨ s = w) : w ∈ P₀ := by
-  obtain ⟨s, hsP, hs1, hsc⟩ := exists_mem_center_ne_one hP₀ hne
+  obtain ⟨s, hsP, hs1, hsc⟩ := exists_ne_one_central_of_pgroup hP₀ hne
   rcases hZ s hsP hsc with h | h
   · exact absurd h hs1
   · rw [← h]
@@ -377,7 +365,7 @@ private theorem eq_of_isPGroup_of_center {K T P₀ : Subgroup G} {w : G}
     {R : Subgroup G} (hRK : R ≤ K) (hR : IsPGroup 2 R) (hP₀R : P₀ ≤ R) : R = P₀ := by
   have hw : w ∈ P₀ := mem_of_forall_center hP₀ hne hZ
   have hRne : R ≠ ⊥ := fun h => hne (le_bot_iff.mp (h ▸ hP₀R))
-  obtain ⟨s, hsR, hs1, hsc⟩ := exists_mem_center_ne_one hR hRne
+  obtain ⟨s, hsR, hs1, hsc⟩ := exists_ne_one_central_of_pgroup hR hRne
   have hsT : s ∈ T := hT s (hRK hsR) (hsc w (hP₀R hw))
   have hR'R : P₀ ⊔ Subgroup.zpowers s ≤ R := sup_le hP₀R ((Subgroup.zpowers_le).mpr hsR)
   have hR'T : P₀ ⊔ Subgroup.zpowers s ≤ T := sup_le hP₀T ((Subgroup.zpowers_le).mpr hsT)
@@ -399,13 +387,6 @@ private theorem exists_sylow_of_maximal {K P : Subgroup G} (hPK : P ≤ K) (hP :
       ⟨⟨p, hPK hp⟩, hle (show (⟨p, hPK hp⟩ : K) ∈ P.subgroupOf K from hp), rfl⟩)
   intro q hq
   exact hQ' ▸ Subgroup.mem_map_of_mem K.subtype hq
-
-private theorem factorization_two_pow_mul_odd {n m : ℕ} (hm : Odd m) :
-    (2 ^ n * m).factorization 2 = n := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm.pos.ne', Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by rwa [← even_iff_two_dvd, Nat.not_even_iff_odd]),
-    smul_eq_mul, mul_one, add_zero]
 
 end Sylow
 
@@ -666,7 +647,7 @@ theorem s348_exists
   have hxC : x ∈ Subgroup.centralizer ({c * u * c⁻¹} : Set G) := by
     rw [← hc]
     exact (mem_centralizer_singleton_map_iff (MulAut.conj c) u a).mpr
-      (mem_centralizer_singleton_comm.mpr hT.tableV.mem_u)
+      (cent_symm.mpr hT.tableV.mem_u)
   have hxQ : x ∉ leechQ (c * u * c⁻¹) := by
     intro hQ
     rw [mem_leechQ_conj_iff, ← hc] at hQ

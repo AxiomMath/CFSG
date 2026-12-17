@@ -45,7 +45,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -71,20 +70,14 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -287,36 +280,6 @@ section Components
 
 variable [Finite K] [CharP K 2]
 
-private theorem sgnAut_eq_self_iff {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (i : Fin k)
-    (f : Fin k → Multiplicative (ZMod p)) : SpCoord.sgnAut i f = f ↔ f i = 1 := by
-  constructor
-  · intro h
-    have h1 := congrFun h i
-    rw [SpCoord.sgnAut_apply, Function.update_self] at h1
-    have h2 : toAdd (f i) = -toAdd (f i) := by rw [← toAdd_inv, h1]
-    rw [← ofAdd_toAdd (f i), SpCoord.coord_eq_zero_of_eq_neg hp hp2 h2, ofAdd_zero]
-  · intro h
-    rw [SpCoord.sgnAut_apply, h, inv_one, ← h, Function.update_eq_self]
-
-private theorem permAut_swap_eq_self_iff {p k : ℕ} {a b : Fin k}
-    (f : Fin k → Multiplicative (ZMod p)) :
-    SpCoord.permAut (Equiv.swap a b) f = f ↔ f a = f b := by
-  constructor
-  · intro h
-    have h1 := congrFun h a
-    rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.swap_inv, Equiv.swap_apply_left] at h1
-    exact h1.symm
-  · intro h
-    funext j
-    rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.swap_inv]
-    by_cases hja : j = a
-    · subst hja
-      rw [Equiv.swap_apply_left, h]
-    · by_cases hjb : j = b
-      · subst hjb
-        rw [Equiv.swap_apply_right, h]
-      · rw [Equiv.swap_apply_of_ne_of_ne hja hjb]
-
 omit [Finite K] [CharP K 2] in
 private theorem omMinusTorusParam_mulSingle (hζ : ζ ^ p = 1) (j : Fin m)
     (x : Multiplicative (ZMod p)) :
@@ -327,13 +290,6 @@ private theorem omMinusTorusParam_mulSingle (hζ : ζ ^ p = 1) (j : Fin m)
   by_cases h : k = j
   · rw [ite_eq_left h, ite_eq_left h]
   · rw [ite_eq_right h, ite_eq_right h, map_one]
-
-private theorem isComponentOf_of_perfectCore_eq {G : Type*} [Group G] {C S : Subgroup G}
-    (h : perfectCore C = S) (hq : CFSG.Assembly.IsQuasisimple S) :
-    CFSG.Assembly.IsComponentOf S C := by
-  subst h
-  exact ⟨perfectCore_le C, CFSG.Assembly.IsSubnormal.step (perfectCore_le C)
-    (perfectCore_normal C) (CFSG.Assembly.IsSubnormal.refl _), hq⟩
 
 private theorem centralizer_omMinusTorus_image (b c : K) (hζ : ζ ^ p = 1)
     (X : Set (Fin m → Multiplicative (ZMod p))) :
@@ -377,12 +333,12 @@ theorem isComponentOf_omMinusLongBlock (_hK : 4 ≤ Nat.card K)
   have hTs1 : ∀ t ∈ (omMinusTorusParam m hζ '' {f | SpCoord.sgnAut l f = f}), t l = 1 := by
     intro t ht
     obtain ⟨f, hf, rfl⟩ := ht
-    rw [omMinusTorusParam_apply, (sgnAut_eq_self_iff hp hp2 l f).1 hf, map_one]
+    rw [omMinusTorusParam_apply, (SpAvoid.sgnAut_eq_self_iff hp hp2 l f).1 hf, map_one]
   have hTsκ : ∀ l' : Fin m, l' ≠ l → Pi.mulSingle l' ζ ∈
       (omMinusTorusParam m hζ '' {f | SpCoord.sgnAut l f = f}) := by
     intro l' hl'
     refine ⟨Pi.mulSingle l' (ofAdd (1 : ZMod p)), ?_, ?_⟩
-    · exact (sgnAut_eq_self_iff hp hp2 l _).2 (Pi.mulSingle_eq_of_ne (Ne.symm hl') _)
+    · exact (SpAvoid.sgnAut_eq_self_iff hp hp2 l _).2 (Pi.mulSingle_eq_of_ne (Ne.symm hl') _)
     · rw [omMinusTorusParam_mulSingle, hχg]
   have hcore : perfectCore (StatedOmega (StatedQuadMinus (m + 1) K b c) ⊓
       centralizer (kOmMDiag K m ''
@@ -416,7 +372,7 @@ theorem isComponentOf_omMinusLongBlock (_hK : 4 ≤ Nat.card K)
   have hq : CFSG.Assembly.IsQuasisimple ((omMinusLongBlock K b c l).subgroupOf
       (StatedOmega (StatedQuadMinus (m + 1) K b c))) :=
     CFSG.Assembly.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) hqblock
-  exact isComponentOf_of_perfectCore_eq hpc hq
+  exact SpAvoid.isComponentOf_of_perfectCore_eq hpc hq
 
 theorem isComponentOf_omMinusShortBlock (hK : 4 ≤ Nat.card K)
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -442,11 +398,11 @@ theorem isComponentOf_omMinusShortBlock (hK : 4 ≤ Nat.card K)
     intro t ht
     obtain ⟨f, hf, rfl⟩ := ht
     rw [omMinusTorusParam_apply, omMinusTorusParam_apply,
-      (permAut_swap_eq_self_iff f).1 hf]
+      (SpAvoid.permAut_swap_eq_self_iff f).1 hf]
   have hTsκ : (fun _ : Fin m => ζ) ∈
       (omMinusTorusParam m hζ '' {f | SpCoord.permAut (Equiv.swap i j) f = f}) := by
     refine ⟨fun _ => ofAdd (1 : ZMod p), ?_, ?_⟩
-    · exact (permAut_swap_eq_self_iff _).2 rfl
+    · exact (SpAvoid.permAut_swap_eq_self_iff _).2 rfl
     · funext k
       rw [omMinusTorusParam_apply, hχg]
   have hsep : ∀ a b : Fin m ⊕ Fin m, a ≠ b →
@@ -457,14 +413,14 @@ theorem isComponentOf_omMinusShortBlock (hK : 4 ≤ Nat.card K)
     intro a b hab hside
     by_cases hbJ : planeOf b ∉ ({i, j} : Finset (Fin m))
     · refine ⟨omMinusTorusParam m hζ (Pi.mulSingle (planeOf b) (ofAdd (1 : ZMod p))),
-        ⟨_, (permAut_swap_eq_self_iff _).2 ?_, rfl⟩, ?_⟩
+        ⟨_, (SpAvoid.permAut_swap_eq_self_iff _).2 ?_, rfl⟩, ?_⟩
       · rw [Pi.mulSingle_eq_of_ne (fun h => hbJ (by rw [h]; simp)),
           Pi.mulSingle_eq_of_ne (fun h => hbJ (by rw [h]; simp))]
       · rw [omMinusTorusParam_mulSingle, hχg]
         exact diagSpEntry_mulSingle_ne hκ hab (Or.inr (mem_coords_planeOf b))
     · by_cases haJ : planeOf a ∉ ({i, j} : Finset (Fin m))
       · refine ⟨omMinusTorusParam m hζ (Pi.mulSingle (planeOf a) (ofAdd (1 : ZMod p))),
-          ⟨_, (permAut_swap_eq_self_iff _).2 ?_, rfl⟩, ?_⟩
+          ⟨_, (SpAvoid.permAut_swap_eq_self_iff _).2 ?_, rfl⟩, ?_⟩
         · rw [Pi.mulSingle_eq_of_ne (fun h => haJ (by rw [h]; simp)),
             Pi.mulSingle_eq_of_ne (fun h => haJ (by rw [h]; simp))]
         · rw [omMinusTorusParam_mulSingle, hχg]
@@ -475,7 +431,7 @@ theorem isComponentOf_omMinusShortBlock (hK : 4 ≤ Nat.card K)
           funext k
           rw [omMinusTorusParam_apply, hχg]
         refine ⟨omMinusTorusParam m hζ (fun _ => ofAdd (1 : ZMod p)),
-          ⟨_, (permAut_swap_eq_self_iff _).2 rfl, rfl⟩, ?_⟩
+          ⟨_, (SpAvoid.permAut_swap_eq_self_iff _).2 rfl, rfl⟩, ?_⟩
         rw [hζfun]
         rcases a with x | x <;> rcases b with y | y
         · exact absurd (Or.inl ⟨x, ha_mem, y, hb_mem, rfl, rfl⟩) hside
@@ -526,7 +482,7 @@ theorem isComponentOf_omMinusShortBlock (hK : 4 ≤ Nat.card K)
   have hq : CFSG.Assembly.IsQuasisimple ((omMinusShortBlock K i j).subgroupOf
       (StatedOmega (StatedQuadMinus (m + 1) K b c))) :=
     CFSG.Assembly.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) hqblock
-  exact isComponentOf_of_perfectCore_eq hpc hq
+  exact SpAvoid.isComponentOf_of_perfectCore_eq hpc hq
 
 end Components
 

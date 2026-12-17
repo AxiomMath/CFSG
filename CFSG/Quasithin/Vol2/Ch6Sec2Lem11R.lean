@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11Q
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11O
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +64,7 @@ theorem orbit_prod {X : Subgroup G} (hXc : ∀ a ∈ X, ∀ b ∈ X, a * b = b *
 theorem d_z' : d * (d * z * d⁻¹) * d⁻¹ = z * (d * z * d⁻¹) := by
   have hV := D.hyp.toHyp611.isElemAbelian
   have hzV : z ∈ V := ZS_le_V D.zS
-  have h := D.orbit_prod (X := V) (fun a ha b hb => B2F.isElemAbelian_comm hV ha hb)
+  have h := D.orbit_prod (X := V) (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb)
     (D.hyp.data.le_normalizer D.dL) (fun x hx hdx => D.dV x hx hdx) hzV
   have hz'V : d * z * d⁻¹ ∈ V := ZS_le_V D.z'_mem
   have hinv : (z * (d * z * d⁻¹))⁻¹ = z * (d * z * d⁻¹) :=
@@ -98,16 +99,16 @@ theorem ind : ∀ c, D.kv c = 1 → c = 0 := by
     rcases hz (c 3) with h3 | h3
     · exact h3
     exfalso
-    rw [h3, zv1, pow_one] at hc
+    rw [h3, val_one2, pow_one] at hc
     rcases hz (c 2) with h2 | h2
-    · rw [h2, zv0, pow_zero, mul_one] at hc
+    · rw [h2, val_zero2, pow_zero, mul_one] at hc
       have : u₂ = x⁻¹ := eq_inv_of_mul_eq_one_right hc
       rw [D.inv_eq hxU] at this
       apply D.u₁Z
       have h1 : u₂ ∈ ch6ZS T L V := this ▸ hxZS
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ D.dZS) _).mp h1
       simpa [hu₂, mul_assoc] using this
-    · rw [h2, zv1, pow_one] at hc
+    · rw [h2, val_one2, pow_one] at hc
       have h1 : u₂ = (x * u₁)⁻¹ := eq_inv_of_mul_eq_one_right hc
       rw [D.inv_eq ((uCh611 T L V).mul_mem hxU D.u₁U)] at h1
       apply D.u₁Z
@@ -116,26 +117,26 @@ theorem ind : ∀ c, D.kv c = 1 → c = 0 := by
         rw [← hu₂, h1, mul_inv_cancel_right]
       rw [e]
       exact hxZS
-  rw [h3, zv0, pow_zero, mul_one] at hc
+  rw [h3, val_zero2, pow_zero, mul_one] at hc
   have h2 : c 2 = 0 := by
     rcases hz (c 2) with h2 | h2
     · exact h2
     exfalso
-    rw [h2, zv1, pow_one] at hc
+    rw [h2, val_one2, pow_one] at hc
     apply D.u₁Z
     have : u₁ = x⁻¹ := eq_inv_of_mul_eq_one_right hc
     rw [this]
     exact (ch6ZS T L V).inv_mem hxZS
-  rw [h2, zv0, pow_zero, mul_one] at hc
+  rw [h2, val_zero2, pow_zero, mul_one] at hc
   have h1 : c 1 = 0 := by
     rcases hz (c 1) with h1 | h1
     · exact h1
     exfalso
-    rw [hx, h1, zv1, pow_one] at hc
+    rw [hx, h1, val_one2, pow_one] at hc
     rcases hz (c 0) with h0 | h0
-    · rw [h0, zv0, pow_zero, one_mul] at hc
+    · rw [h0, val_zero2, pow_zero, one_mul] at hc
       exact hz'1 hc
-    · rw [h0, zv1, pow_one] at hc
+    · rw [h0, val_one2, pow_one] at hc
       apply hz'z
       have : z' = z⁻¹ := eq_inv_of_mul_eq_one_right hc
       rw [this, D.inv_eq hzU]
@@ -143,7 +144,7 @@ theorem ind : ∀ c, D.kv c = 1 → c = 0 := by
     rcases hz (c 0) with h0 | h0
     · exact h0
     exfalso
-    rw [hx, h1, h0, zv1, zv0, pow_one, pow_zero, mul_one] at hc
+    rw [hx, h1, h0, val_one2, val_zero2, pow_one, pow_zero, mul_one] at hc
     exact D.z1 hc
   funext i
   fin_cases i
@@ -217,17 +218,17 @@ theorem isMat_d : D.IsMat d matDCh611 := by
   fin_cases j
   · show d * z * d⁻¹ = z ^ (0 : ZMod 2).val * (d * z * d⁻¹) ^ (1 : ZMod 2).val *
       u₁ ^ (0 : ZMod 2).val * (d * u₁ * d⁻¹) ^ (0 : ZMod 2).val
-    simp [zv1]
+    simp [CFSG.val_one2]
   · show d * (d * z * d⁻¹) * d⁻¹ = z ^ (1 : ZMod 2).val * (d * z * d⁻¹) ^ (1 : ZMod 2).val *
       u₁ ^ (0 : ZMod 2).val * (d * u₁ * d⁻¹) ^ (0 : ZMod 2).val
-    simp only [zv0, zv1, pow_zero, pow_one, mul_one]
+    simp only [CFSG.val_zero2, CFSG.val_one2, pow_zero, pow_one, mul_one]
     exact D.d_z'
   · show d * u₁ * d⁻¹ = z ^ (0 : ZMod 2).val * (d * z * d⁻¹) ^ (0 : ZMod 2).val *
       u₁ ^ (0 : ZMod 2).val * (d * u₁ * d⁻¹) ^ (1 : ZMod 2).val
-    simp [zv1]
+    simp [CFSG.val_one2]
   · show d * (d * u₁ * d⁻¹) * d⁻¹ = z ^ (0 : ZMod 2).val * (d * z * d⁻¹) ^ (0 : ZMod 2).val *
       u₁ ^ (1 : ZMod 2).val * (d * u₁ * d⁻¹) ^ (1 : ZMod 2).val
-    simp only [zv0, zv1, pow_zero, pow_one, one_mul]
+    simp only [CFSG.val_zero2, CFSG.val_one2, pow_zero, pow_one, one_mul]
     exact D.d_u₂
 
 end Data611

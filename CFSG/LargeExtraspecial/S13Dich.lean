@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S13No3
 public import CFSG.LargeExtraspecial.S10EightJ
 public import CFSG.LargeExtraspecial.S13Pts
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -35,29 +36,6 @@ theorem conj_mem_Lbar_of_commute' (haQ : g * S.z * g⁻¹ ∈ S.QG) (C : Cons311
   have := mem_subgroupOf.mp key
   simpa using this
 
-theorem span_pair_eq_of_finrank_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [FiniteDimensional (ZMod 2) V] {F : Submodule (ZMod 2) V} (hF : finrank (ZMod 2) F = 2)
-    {u v : V} (hu : u ∈ F) (hv : v ∈ F) (hu0 : u ≠ 0) (hv0 : v ≠ 0) (huv : u ≠ v) :
-    Submodule.span (ZMod 2) {u, v} = F := by
-  have hli := linearIndependent_pair_zmod2 hu0 hv0 huv
-  have h2 := finrank_span_eq_card hli
-  simp only [Fintype.card_fin] at h2
-  have hle : Submodule.span (ZMod 2) (Set.range ![u, v]) ≤ F := by
-    rw [Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    fin_cases i
-    · exact hu
-    · exact hv
-  have hrange : Set.range ![u, v] = {u, v} := by
-    rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-      Set.singleton_union]
-  rw [← hrange]
-  exact Submodule.eq_of_le_of_finrank_le hle (by rw [hF, h2])
-
-theorem pt_ne_zero (H : Hyp4 S g) (h : S.M) :
-    S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) ≠ 0 :=
-  cl_conj_z_ne_zero S (H.mul h).conj_mem (H.mul h).conj_ne
-
 namespace Hyp13
 
 variable (Y : Hyp13 S g K)
@@ -80,8 +58,8 @@ theorem eq_one_of_three {ρ : S.O} (hρ : ρ ∈ Ebar S g K) {h₁ h₂ h₃ : S
         S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) ∈ Fbar S g K := fun {h} hρh =>
       cl_mem_Fbar_of_le (Y.H.mul h) (hD _ ⟨h, rfl, hρh⟩)
     apply hns
-    rw [span_pair_eq_of_finrank_two Y.finrank_Fbar (hF hρ₁) (hF hρ₂) (pt_ne_zero Y.H h₁)
-      (pt_ne_zero Y.H h₂) hne]
+    rw [s12_span_pair_eq Y.finrank_Fbar (hF hρ₁) (hF hρ₂) (S4.cl_conj_ne_zero Y.H h₁)
+      (S4.cl_conj_ne_zero Y.H h₂) hne]
     exact hF hρ₃
   · exact hns (Hyp10.mem_span_of_linked X hρ₁ hρ₂ hρ₃ hne h12 h13 h23)
 

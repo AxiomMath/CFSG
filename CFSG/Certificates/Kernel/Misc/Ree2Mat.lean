@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.Ree2Det
 public import CFSG.Certificates.Kernel.Misc.Ree2Bind
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,12 +23,12 @@ theorem varsL_eq (q1 z0 z1 z2 z3 y i : ℕ) : varsL q1 z0 z1 z2 z3 y i =
     if i = 0 then z0 else if i = 1 then z1 else if i = 2 then z2 else if i = 3 then z3 else
       if i = 4 then y else q1 := by
   unfold varsL
-  simp only [nIf_eq, nbeq, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq]
 
 theorem coefAt_eq (q1 : ℕ) (cs : List ℕ) (s : ℕ) :
     coefAt q1 cs s = if s = 0 then q1 else cs.getD (s - 1) q1 := by
   unfold coefAt
-  simp only [nIf_eq, nbeq, decide_eq_true_eq, nthL_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, nthL_eq]
   rfl
 
 theorem getD_of_lt {α : Type*} {l : List α} {n : ℕ} (d : α) (h : n < l.length) :

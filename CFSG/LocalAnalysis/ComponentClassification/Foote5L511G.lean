@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511F
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5InputsD
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -13,45 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_two_ne_one_of_card_four {X : Type*} [Group X] (V : Subgroup X)
-    (hV4 : Nat.card V = 4) : ∃ x ∈ V, ∃ y ∈ V, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  classical
-  have : Finite V := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype V := Fintype.ofFinite V
-  have : Nontrivial V := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨x, hx1⟩ := exists_ne (1 : V)
-  obtain ⟨y, hy1, hyx⟩ : ∃ y : V, y ≠ 1 ∧ y ≠ x := by
-    by_contra hno
-    push Not at hno
-    have hsub : (Finset.univ : Finset V) ⊆ {1, x} := by
-      intro v _
-      by_cases hv : v = 1
-      · simp [hv]
-      · simp [hno v hv]
-    have := Finset.card_le_card hsub
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hV4] at this
-    have h2 : ({1, x} : Finset V).card ≤ 2 := Finset.card_le_two
-    omega
-  exact ⟨x, x.2, y, y.2, fun h => hx1 (Subtype.ext h), fun h => hy1 (Subtype.ext h),
-    fun h => hyx (Subtype.ext h).symm⟩
-
-theorem eq_one_or_eq_of_card_le_two {X : Type*} [Group X] [Finite X] {H : Subgroup X}
-    (hH : Nat.card H ≤ 2) {n x : X} (hn : n ∈ H) (hn1 : n ≠ 1) (hx : x ∈ H) :
-    x = 1 ∨ x = n := by
-  classical
-  by_contra hne
-  push Not at hne
-  have : Fintype H := Fintype.ofFinite H
-  have h3 : ({⟨1, one_mem H⟩, ⟨n, hn⟩, ⟨x, hx⟩} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · exact fun h1 => hne.2 (congrArg Subtype.val h1).symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h1 => hn1 (congrArg Subtype.val h1).symm,
-        fun h1 => hne.1 (congrArg Subtype.val h1).symm⟩
-  have h4 := Finset.card_le_univ ({⟨1, one_mem H⟩, ⟨n, hn⟩, ⟨x, hx⟩} : Finset H)
-  rw [h3, ← Nat.card_eq_fintype_card] at h4
-  omega
 
 namespace Sec5
 
@@ -178,11 +143,11 @@ theorem mem_oddCoreIn_of_mem_coreActionKernel_footeF (hKF : Foote5FieldCentraliz
           mem_inf.mpr ⟨hNbn m (hMC hm) x (mem_inf.mp hx).1,
             mul_mem (mul_mem hm (mem_inf.mp hx).2) (inv_mem hm)⟩) hNM
         exact ⟨V, hV, hVle.trans inf_le_left⟩
-    obtain ⟨a, haV, b, hbV, ha1, hb1, hab⟩ := exists_two_ne_one_of_card_four V hV.card_four
-    have ha2 : a * a = 1 := by rw [← sq]; exact sq_eq_one_of_isKleinFour hV haV
-    have hb2 : b * b = 1 := by rw [← sq]; exact sq_eq_one_of_isKleinFour hV hbV
+    obtain ⟨a, haV, b, hbV, ha1, hb1, hab⟩ := exists_two_ne_of_card_four V hV.card_four
+    have ha2 : a * a = 1 := by rw [← sq]; exact kleinFour_sq hV haV
+    have hb2 : b * b = 1 := by rw [← sq]; exact kleinFour_sq hV hbV
     have habc : a * b = b * a :=
-      commute_of_sq_eq_one (fun x hx => by rw [← sq]; exact sq_eq_one_of_isKleinFour hV hx) haV
+      four_comm (fun x hx => by rw [← sq]; exact kleinFour_sq hV hx) haV
         hbV
     obtain ⟨u, huN, v, hvN, huL, hvL, hψu, hψv, hu2, hv2, huv⟩ :=
       exists_commuting_involution_lifts ε (hVN haV) (hVN hbV) ha2 hb2 ha1 hb1 habc
@@ -213,26 +178,26 @@ theorem mem_oddCoreIn_of_mem_coreActionKernel_footeF (hKF : Foote5FieldCentraliz
     have hw2 : w * w = 1 := by rw [← sq, ← hwF.1, pow_orderOf_eq_one]
     have hwc : ∀ x ∈ U, ∀ y' ∈ zpowers w, x * y' = y' * x := by
       intro x hx y' hy'
-      rcases eq_one_or_eq_of_mem_zpowers_sq hw2 hy' with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hy' with rfl | rfl
       · rw [mul_one, one_mul]
       · exact (mem_centralizer_iff.mp (mem_inf.mp (mem_inf.mp (hUmem x hx)).1).2 y' hwW).symm
     have hdisj : U ⊓ zpowers w = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rcases eq_one_or_eq_of_mem_zpowers_sq hw2 (mem_inf.mp hx).2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 (mem_inf.mp hx).2 with rfl | rfl
       · exact one_mem _
       · exact absurd (hNL (hUmem x (mem_inf.mp hx).1)) hwL
     have hwo : orderOf w = 2 := hwF.1
     have h8 : Nat.card ↥(U ⊔ zpowers w) = 8 := by
       rw [card_sup_eq_mul_of_disjoint_of_le_normalizer U (zpowers w)
-        (le_normalizer_of_commute hwc) (disjoint_iff.mpr hdisj), hU4, Nat.card_zpowers, hwo]
+        (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hwc) (disjoint_iff.mpr hdisj), hU4, Nat.card_zpowers, hwo]
     have hwB : w ∈ coreActionKernel B := mem_coreActionKernel_of_le_centralizer hwF.2.1
     have hEC : U ⊔ zpowers w ≤ coreActionKernel B :=
       sup_le (fun x hx => (mem_inf.mp (hUmem x hx)).2) (zpowers_le.mpr hwB)
     have hEsq : ∀ x ∈ U ⊔ zpowers w, x ^ 2 = 1 := fun x hx => by
       rw [sq]
       exact sq_eq_one_of_mem_sup hUsq (fun y' hy' => by
-        rcases eq_one_or_eq_of_mem_zpowers_sq hw2 hy' with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hy' with rfl | rfl
         · exact one_mul 1
         · exact hw2) hwc hx
     have h3 := Foote47.three_le_pRank_of_card_eight hEC hEsq h8

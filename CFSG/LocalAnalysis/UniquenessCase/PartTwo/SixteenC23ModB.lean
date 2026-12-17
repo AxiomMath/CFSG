@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23ModA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -105,7 +106,7 @@ theorem c23_card_inf_eq_three [Finite U] (h : C23Core Y₁ Y₂ A₁ A₂ Mb) {X
   have hXnorm : X ≤ Subgroup.normalizer (A₂ : Set (MulAut U)) :=
     hX.trans (sup_le hA₁norm Subgroup.le_normalizer)
   have hprod : Nat.card ↥(X ⊔ A₂) * Nat.card ↥(X ⊓ A₂) = 9 * 168 := by
-    rw [s16c7_card_sup_mul_card_inf hXnorm, hcard, h.card_A₂]
+    rw [card_sup_mul_card_inf_of_normalizes hXnorm, hcard, h.card_A₂]
   have hdvd : Nat.card ↥(X ⊔ A₂) ∣ 168 * 168 := by
     have hle : X ⊔ A₂ ≤ A₁ ⊔ A₂ := sup_le hX le_sup_right
     have := Subgroup.card_dvd_of_le hle
@@ -142,7 +143,7 @@ theorem c23_card_inf_eq_three [Finite U] (h : C23Core Y₁ Y₂ A₁ A₂ Mb) {X
       hX.trans (sup_le Subgroup.le_normalizer hA₂norm)
     have hprod₁ : Nat.card ↥(X ⊔ A₁) * k₁ = 9 * 168 := by
       change Nat.card ↥(X ⊔ A₁) * Nat.card ↥(X ⊓ A₁) = 9 * 168
-      rw [s16c7_card_sup_mul_card_inf hXnorm₁, hcard, h.card_A₁]
+      rw [card_sup_mul_card_inf_of_normalizes hXnorm₁, hcard, h.card_A₁]
     have hdvd₁ : Nat.card ↥(X ⊔ A₁) ∣ 168 * 168 := by
       have hle : X ⊔ A₁ ≤ A₁ ⊔ A₂ := sup_le hX le_sup_left
       have := Subgroup.card_dvd_of_le hle

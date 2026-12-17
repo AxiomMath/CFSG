@@ -34,7 +34,7 @@ theorem unitary_partner_chart_three3 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p �
           (blockEmb2 K p f 3 ⟨0, by omega⟩ P)⁻¹) := by
   classical
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨α, g, φ, hlift, hmat, hiso, hφ, hsq⟩ :=
     Q3NT.unitaryAutClassification_ambient_of_odd hK hp2 hf (by omega : 3 ≤ 3 + 1) θ hker σ hσ
       hstab
@@ -367,7 +367,7 @@ theorem unitary_partner_chart_three3_mirror (hK : Nat.card K = (p ^ f) ^ 2) (hp2
         θ (blockEmb2 K p f 3 ⟨2, by omega⟩ P * (H₁ * x * H₁⁻¹) *
           (blockEmb2 K p f 3 ⟨2, by omega⟩ P)⁻¹) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   set g : Su K p f 4 := monoSU K p f (by norm_num) swap02 with hg
   set ρ : Su K p f 4 →* Su K p f 4 := (MulAut.conj g).toMonoidHom with hρ
   have hρapp : ∀ x, ρ x = g * x * g⁻¹ := fun x => rfl
@@ -490,7 +490,7 @@ theorem unitary_two_partner_chart3 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 
     ∃ h : Su K p f (3 + 1), ∀ x ∈ LcU K p f pair13,
       σ₁ (θ (h * x * h⁻¹)) = θ (h * x * h⁻¹) ∧ σ₂ (θ (h * x * h⁻¹)) = θ (h * x * h⁻¹) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨P₁, hP₁⟩ := unitary_partner_chart_three3 hK hp2 hf hP3 hcen θ hker σ₁ hσ₁ hstab₁ hfix₁
     hmove₁
   obtain ⟨P₂, hP₂⟩ := unitary_partner_chart_three3_mirror hK hp2 hf hP3 hcen θ hker σ₂ hσ₂

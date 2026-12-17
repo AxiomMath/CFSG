@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Ord
 public import CFSG.LieType.Simplicity.TrialityD4
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.A5S135
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_10
 
 public section
 
@@ -15,26 +18,19 @@ open CFSG.Blueprint CFSG.LieType.BorelTits
 
 theorem not_fourListOrder_J2 : ¬ L1295B.FourListOrder 604800 :=
   L1295B.not_fourListOrder (a := 7) (r := 4725) (by decide) (by norm_num)
-    (fun _ => by rw [L1295B.ordA_one_two_pow (by norm_num)]; norm_num)
+    (fun _ => by rw [Vol2.Ch11.SecB.ordA_one_two_pow_eq (by norm_num)]; norm_num)
     (fun n _ hn => absurd hn (by omega)) (fun n _ hn => absurd hn (by omega))
     (fun n _ hn => absurd hn (by omega)) (fun n _ hn => absurd hn (by omega)) (by norm_num)
 
 theorem not_fourListOrder_3D4 : ¬ L1295B.FourListOrder 211341312 :=
   L1295B.not_fourListOrder (a := 12) (r := 51597) (by decide) (by norm_num)
-    (fun _ => by rw [L1295B.ordA_one_two_pow (by norm_num)]; norm_num)
+    (fun _ => by rw [Vol2.Ch11.SecB.ordA_one_two_pow_eq (by norm_num)]; norm_num)
     (fun n _ hn => by obtain rfl : n = 6 := (by omega); decide +kernel)
     (fun n _ hn => by
       obtain rfl : n = 4 := (by omega)
       exact ⟨by decide +kernel, by decide +kernel⟩)
     (fun n _ hn => by obtain rfl : n = 3 := (by omega); decide +kernel)
     (fun n _ hn => by obtain rfl : n = 2 := (by omega); decide +kernel) (by norm_num)
-
-theorem card_of_is3D4_two
-    {X : Type} [Group X] (h : Is3D4 2 1 X) :
-    Nat.card X = 211341312 := by
-  have h1 := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two h
-  norm_num [CFSG.Open.ordTrialityD4] at h1
-  exact h1
 
 open scoped commutatorElement in
 theorem isQuasisimple_of_simple_not_prime136 {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
@@ -56,7 +52,7 @@ theorem isQuasisimple_of_simple_not_prime136 {Q : Type} [Group Q] [Finite Q] [Is
       rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1
     · exact h
-  exact L1295B.isQuasisimple_of_simple hperf ‹_›
+  exact isQuasisimple_of_perfect_of_isSimpleGroup hperf ‹_›
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -67,7 +63,7 @@ theorem mem_cComp_of_normal {X Y K : Subgroup G} (hK : K ∈ cComp X)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hKY).2 (hYX.trans hKn)), ?_⟩
   intro J hJK hJ1 hJp hJY
   exact hK.2.2.2 J hJK hJ1 hJp
-    (A3.subnormal_trans (A3.subnormal_of_le_of_le hJY hJK.le hKY) hK.2.2.1)
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hJY hJK.le hKY) hK.2.2.1)
 
 namespace Setting
 
@@ -81,7 +77,7 @@ theorem hypF98_of_mem_Hz (h1323 : Input1323Two)
   toHypF91 := S.hypF91 h1323 hH
   weak_f := fun g hg => by
     by_cases hgN : g ∈ Subgroup.normalizer (V : Set G)
-    · rw [conjSub_self_of_mem (Subgroup.inv_mem _ hgN),
+    · rw [zl_conjSub_eq (Subgroup.inv_mem _ hgN),
         Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
@@ -139,7 +135,7 @@ theorem hypF918_sup (h1323 : Input1323Two) (h1336 : Input1336)
   have hTK := S.T_le_normalizer_of_G1 h1336 hKn
   have hq' : CFSG.IsQuasisimple (↥K ⧸ (pCoreOf 2 K).subgroupOf K) := by
     have e : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
-      rw [pCoreOf, map_subtype_subgroupOf']
+      rw [pCoreOf, map_subtype_subgroupOf_eq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq e.symm) hq
   refine
@@ -164,7 +160,7 @@ theorem fourList_of_cComp_G1 (h1323 : Input1323Two) (h1336 : Input1336)
     have hK' : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK.2.1
     exact Group.IsPerfect.ofSurjective (G := ↥K) (f := QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)
-  have hF := S.hypF918_sup h1323 h1336 h24 hK hKn hKM (L1295B.isQuasisimple_of_simple hperf hS)
+  have hF := S.hypF918_sup h1323 h1336 h24 hK hKn hKM (isQuasisimple_of_perfect_of_isSimpleGroup hperf hS)
   have hHz := S.sup_mem_Hz h1336 hK hKM
   have hTK := S.T_le_normalizer_of_G1 h1336 hKn
   have hSQ : SQTKGroup ↥(K ⊔ (S.L1 ⊔ T)) := by
@@ -209,7 +205,7 @@ theorem false_of_M23
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2 e
   have h4 := S.fourList_of_cComp_G1 h1323 h1336 h24 hD310 hD391 hI4 hK hKn hKM hS
   have hc := L1295B.card_of_fourList (fourList_congr e h4)
-  rw [L1295B.card_M23] at hc
+  rw [Sporadic.Schreier.m23_card] at hc
   exact L1295B.not_fourListOrder_M23 hc
 
 theorem false_of_3D4
@@ -222,7 +218,7 @@ theorem false_of_3D4
   obtain ⟨-, hS⟩ := CFSG.LieType.Simplicity.fam_3d4_simplicity _ 2 1 h3
   have h4 := S.fourList_of_cComp_G1 h1323 h1336 h24 hD310 hD391 hI4 hK hKn hKM hS
   have hc := L1295B.card_of_fourList h4
-  rw [card_of_is3D4_two h3] at hc
+  rw [T1521SCut.card_isThreeD4 h3] at hc
   exact not_fourListOrder_3D4 hc
 
 end Setting

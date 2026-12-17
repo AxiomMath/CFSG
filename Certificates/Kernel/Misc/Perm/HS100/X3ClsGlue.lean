@@ -10,6 +10,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
 
 public section
 
@@ -21,16 +22,10 @@ open CFSG.KC.PCent CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin
 open CFSG.KC.Misc.ArrEnum (pp_of_permB)
 open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem x3band {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
-theorem x3sz : CFSG.KS.Raw.szOK 100 7 = true := by quickRfl
-
 theorem x3_permOfArr_unpack {q : Nat} (hq : PP 100 7 q) :
     permOfArr 100 (unpack 100 7 q) = toPerm 100 7 q := by
   have h : Rep 100 (unpack 100 7 q) (toPerm 100 7 q) :=
-    fun x => by rw [Orb.unpack_get x.2, toPerm_apply hq]
+    fun x => by rw [SporSch.unpack_getT x.2, toPerm_apply hq]
   have hc : (∀ i < 100, (unpack 100 7 q)[i]! < 100) ∧
       ∀ i < 100, ∀ j < 100, (unpack 100 7 q)[i]! = (unpack 100 7 q)[j]! → i = j :=
     ⟨fun i hi => h.lt hi, fun i hi j hj hij => by
@@ -43,7 +38,7 @@ theorem x3_permOfArr_unpack {q : Nat} (hq : PP 100 7 q) :
   exact h x
 
 theorem pp_hsW : ∀ k < 6, PP 100 7 (hsW k) := by
-  have h := fun j (hj : j < 3) => pp_of_permB x3sz (Orb.allN_iff.1 x3Perm j hj)
+  have h := fun j (hj : j < 3) => pp_of_permB CertificateChecks.KernelMisc.HS100.sz (Orb.allN_iff.1 x3Perm j hj)
   intro k hk
   interval_cases k
   · exact h 0 (by norm_num)
@@ -110,13 +105,13 @@ theorem x3_word_in {H : Subgroup (Equiv.Perm (Fin 100))} : ∀ ws : List Nat,
     (∀ c ∈ ws, c < 6 ∧ toPerm 100 7 (hsW c) ∈ H) → toPerm 100 7 (wordK 100 7 hsW ws) ∈ H
   | [], _ => by
     change toPerm 100 7 (pidn 100 7) ∈ H
-    rw [toPerm_pidn x3sz]
+    rw [toPerm_pidn CertificateChecks.KernelMisc.HS100.sz]
     exact H.one_mem
   | c :: ws, hc => by
     obtain ⟨hc6, hcH⟩ := hc c List.mem_cons_self
     have hw : ∀ c' ∈ ws, c' < 6 ∧ toPerm 100 7 (hsW c') ∈ H :=
       fun c' h' => hc c' (List.mem_cons_of_mem _ h')
-    have h1 := (wordK_sound x3sz pp_hsW ws fun c' h' => (hw c' h').1).1
+    have h1 := (wordK_sound CertificateChecks.KernelMisc.HS100.sz pp_hsW ws fun c' h' => (hw c' h').1).1
     change toPerm 100 7 (pcomp 100 7 (mask 7) (hsW c) (wordK 100 7 hsW ws)) ∈ H
     rw [toPerm_mul (pp_hsW c hc6) h1]
     exact H.mul_mem hcH (x3_word_in ws hw)
@@ -129,11 +124,11 @@ theorem closure_hsW_le {m : Nat} (hm : m ≤ 6) : Subgroup.closure (gens 100 7 h
 theorem x3_word_mem {ws : List Nat} (hw : allL (fun c => Nat.blt c 6) ws = true) :
     PP 100 7 (wordK 100 7 hsW ws) ∧ toPerm 100 7 (wordK 100 7 hsW ws) ∈ hs100R := by
   have hc : ∀ c ∈ ws, c < 6 := fun c hc => Nat.blt_eq.mp (allL_iff.1 hw c hc)
-  obtain ⟨h1, h2⟩ := wordK_sound x3sz pp_hsW ws hc
+  obtain ⟨h1, h2⟩ := wordK_sound CertificateChecks.KernelMisc.HS100.sz pp_hsW ws hc
   exact ⟨h1, closure_hsW_le le_rfl h2⟩
 
 theorem x3_pp_v : PP 100 7 v ∧ toPerm 100 7 v = hs100A * hs100U * (hs100A * hs100U) := by
-  have hv := Nat.eq_of_beq_eq_true (x3band x3Cls_bind).2
+  have hv := Nat.eq_of_beq_eq_true (CFSG.and_of x3Cls_bind).2
   have pA := pp_hsW 0 (by norm_num)
   have pU := pp_hsW 2 (by norm_num)
   change PP 100 7 (HX.F 0) at pA
@@ -147,9 +142,9 @@ theorem x3_pp_v : PP 100 7 v ∧ toPerm 100 7 v = hs100A * hs100U * (hs100A * hs
 theorem x3_pG_facts : ∀ k < 3, PP 100 7 (pG k) ∧ toPerm 100 7 (pG k) ∈ hs100R ∧
     pg 7 (mask 7) (pG k) p = p := by
   intro k hk
-  have h := Orb.allN_iff.1 (x3band x3Cls_bind).1 k hk
-  obtain ⟨h12, h3⟩ := x3band h
-  obtain ⟨h1, h2⟩ := x3band h12
+  have h := Orb.allN_iff.1 (CFSG.and_of x3Cls_bind).1 k hk
+  obtain ⟨h12, h3⟩ := CFSG.and_of h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   rw [Nat.eq_of_beq_eq_true h1]
   rw [Nat.eq_of_beq_eq_true h1] at h3
   obtain ⟨hp, hm⟩ := x3_word_mem h2
@@ -159,8 +154,8 @@ theorem x3_pC_facts : ∀ k < 4, PP 100 7 (pC k) ∧ toPerm 100 7 (pC k) ∈ hs1
     toPerm 100 7 (pC k) * toPerm 100 7 v = toPerm 100 7 v * toPerm 100 7 (pC k) := by
   intro k hk
   have h := Orb.allN_iff.1 x3Cent_bind k hk
-  obtain ⟨h12, h3⟩ := x3band h
-  obtain ⟨h1, h2⟩ := x3band h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   obtain ⟨hp, hm⟩ := x3_word_mem h2
   rw [← Nat.eq_of_beq_eq_true h1] at hp hm
   refine ⟨hp, hm, ?_⟩
@@ -179,8 +174,8 @@ theorem card_centralizer_AU2 :
       ({hs100A * hs100U * (hs100A * hs100U)} : Set (Equiv.Perm (Fin 100)))) = 720 := by
   rw [← x3_pp_v.2]
   obtain ⟨hp, hpts, hpo, -⟩ := pointOrbK_sound (fun k hk => pp_hsW k (by omega))
-    (x3band x3Pt_ok).1
-  have hlen : PO.length = 100 := Nat.eq_of_beq_eq_true (x3band x3Pt_ok).2
+    (CFSG.and_of x3Pt_ok).1
+  have hlen : PO.length = 100 := Nat.eq_of_beq_eq_true (CFSG.and_of x3Pt_ok).2
   have hstab := CFSG.KC.PCent.card_mul_card_stab_le (H := hs100R) (ptsOf 100 PO) fun s hs => by
     obtain ⟨g, hg, he⟩ := hpo s hs
     exact ⟨g, closure_hsW_le (by norm_num) hg, he⟩
@@ -188,7 +183,7 @@ theorem card_centralizer_AU2 :
   have hfix : toPerm 100 7 v ⟨p, hp⟩ = ⟨p, hp⟩ := by
     refine Fin.ext ?_
     rw [toPerm_apply x3_pp_v.1]
-    exact Nat.eq_of_beq_eq_true (x3band x3Cls_len).2
+    exact Nat.eq_of_beq_eq_true (CFSG.and_of x3Cls_len).2
   obtain ⟨S, hS, hS'⟩ := classK_sound (fun k hk => (x3_pG_facts k hk).1) x3_pp_v.1 x3Cls_ok
   have hup := CFSG.EvenSporadicStandard.HSStd.FiveY.card_centralizer_mul_le_fix_mul hs100R hfix S
     fun s hs => by
@@ -201,9 +196,9 @@ theorem card_centralizer_AU2 :
       refine Subgroup.mem_inf.2 ⟨hm, MulAction.mem_stabilizer_iff.2 ?_⟩
       rw [Equiv.Perm.smul_def]
       exact Fin.ext ((toPerm_apply (x3_pG_facts k hk).1 _).trans hf)
-  have hRlen : R.length = 12320 := Nat.eq_of_beq_eq_true (x3band x3Cls_len).1
+  have hRlen : R.length = 12320 := Nat.eq_of_beq_eq_true (CFSG.and_of x3Cls_len).1
   rw [hS, hRlen, x3_card_fix_v] at hup
-  have hlow := prod_le_card_of_stabLowK x3sz (fun k hk => (x3_pC_facts k hk).1) x3Cent_ok
+  have hlow := prod_le_card_of_stabLowK CertificateChecks.KernelMisc.HS100.sz (fun k hk => (x3_pC_facts k hk).1) x3Cent_ok
   rw [Nat.eq_of_beq_eq_true x3Cent_len] at hlow
   have hle : Subgroup.closure (gens 100 7 pC 4) ≤
       hs100R ⊓ Subgroup.centralizer ({toPerm 100 7 v} : Set (Equiv.Perm (Fin 100))) := by
@@ -216,9 +211,9 @@ theorem card_centralizer_AU2 :
 
 theorem x3_pG_P : ∀ k < 3, toPerm 100 7 (pG k) ∈ hs100P := by
   intro k hk
-  have h := Orb.allN_iff.1 (x3band x3Cls_bind).1 k hk
-  obtain ⟨h12, -⟩ := x3band h
-  obtain ⟨h1, h2⟩ := x3band h12
+  have h := Orb.allN_iff.1 (CFSG.and_of x3Cls_bind).1 k hk
+  obtain ⟨h12, -⟩ := CFSG.and_of h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   rw [Nat.eq_of_beq_eq_true h1]
   have h6 := allL_iff.1 h2
   have hab := allL_iff.1 (Orb.allN_iff.1 x3Cls_wAB k hk)
@@ -236,8 +231,8 @@ theorem card_centralizer_AU2P :
   have h720 := card_centralizer_AU2
   rw [← x3_pp_v.2] at h720 ⊢
   obtain ⟨hp, hpts, hpo, -⟩ := pointOrbK_sound (fun k hk => pp_hsW k (by omega))
-    (x3band x3Pt_ok).1
-  have hlen : PO.length = 100 := Nat.eq_of_beq_eq_true (x3band x3Pt_ok).2
+    (CFSG.and_of x3Pt_ok).1
+  have hlen : PO.length = 100 := Nat.eq_of_beq_eq_true (CFSG.and_of x3Pt_ok).2
   have hstab := CFSG.KC.PCent.card_mul_card_stab_le (H := hs100P) (ptsOf 100 PO) fun s hs => by
     obtain ⟨g, hg, he⟩ := hpo s hs
     refine ⟨g, (Subgroup.closure_le _).2 ?_ hg, he⟩
@@ -247,7 +242,7 @@ theorem card_centralizer_AU2P :
   have hfix : toPerm 100 7 v ⟨p, hp⟩ = ⟨p, hp⟩ := by
     refine Fin.ext ?_
     rw [toPerm_apply x3_pp_v.1]
-    exact Nat.eq_of_beq_eq_true (x3band x3Cls_len).2
+    exact Nat.eq_of_beq_eq_true (CFSG.and_of x3Cls_len).2
   obtain ⟨S, hS, hS'⟩ := classK_sound (fun k hk => (x3_pG_facts k hk).1) x3_pp_v.1 x3Cls_ok
   have hup := CFSG.EvenSporadicStandard.HSStd.FiveY.card_centralizer_mul_le_fix_mul hs100P hfix S
     fun s hs => by
@@ -260,7 +255,7 @@ theorem card_centralizer_AU2P :
       refine Subgroup.mem_inf.2 ⟨x3_pG_P k hk, MulAction.mem_stabilizer_iff.2 ?_⟩
       rw [Equiv.Perm.smul_def]
       exact Fin.ext ((toPerm_apply hpp _).trans hf)
-  have hRlen : R.length = 12320 := Nat.eq_of_beq_eq_true (x3band x3Cls_len).1
+  have hRlen : R.length = 12320 := Nat.eq_of_beq_eq_true (CFSG.and_of x3Cls_len).1
   rw [hS, hRlen, x3_card_fix_v] at hup
   have hR := Subgroup.relIndex_mul_card (H := hs100P) (K := hs100R)
   rw [inf_of_le_left hs100P_le_R, card_hs100P, card_hs100R] at hR

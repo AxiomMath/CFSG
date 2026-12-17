@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Crit
 public import CFSG.GH74.Generic.Context
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -142,34 +143,6 @@ theorem ivk93m12_two_pow_seven_dvd_u5 (q : ℕ) (hq : Odd q) :
   · exact (ivk93m12_two_pow_seven_dvd_sq_mul_fourth q hq).trans
       ⟨q ^ 10 * ((q ^ 3 + 1) * (q ^ 5 + 1)), by ring⟩
 
-theorem ivk93m12_toNat_two (q : ℕ) (hq : 1 ≤ q) :
-    (((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2).toNat = q ^ 2 - 1 := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have : (((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h1]
-    ring
-  rw [this, Int.toNat_natCast]
-
-theorem ivk93m12_toNat_three (q : ℕ) : (((q : ℕ) : ℤ) ^ 3 - (-1) ^ 3).toNat = q ^ 3 + 1 := by
-  have : (((q : ℕ) : ℤ) ^ 3 - (-1) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [this, Int.toNat_natCast]
-
-theorem ivk93m12_toNat_four (q : ℕ) (hq : 1 ≤ q) :
-    (((q : ℕ) : ℤ) ^ 4 - (-1) ^ 4).toNat = q ^ 4 - 1 := by
-  have h1 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
-  have : (((q : ℕ) : ℤ) ^ 4 - (-1) ^ 4) = ((q ^ 4 - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h1]
-    ring
-  rw [this, Int.toNat_natCast]
-
-theorem ivk93m12_toNat_five (q : ℕ) : (((q : ℕ) : ℤ) ^ 5 - (-1) ^ 5).toNat = q ^ 5 + 1 := by
-  have : (((q : ℕ) : ℤ) ^ 5 - (-1) ^ 5) = ((q ^ 5 + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [this, Int.toNat_natCast]
-
 end Arith
 
 section Orders
@@ -199,7 +172,7 @@ theorem ivk93m12_card_psu4 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hodd : Odd
   rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU hp hf hK (by norm_num)]
   have hI : Finset.Icc 2 4 = {2, 3, 4} := by decide
   rw [hI, Finset.prod_insert (by simp), Finset.prod_pair (by norm_num : (3 : ℕ) ≠ 4),
-    ivk93m12_toNat_two _ hq1, ivk93m12_toNat_three, ivk93m12_toNat_four _ hq1]
+    toNat_sq_sub _ hq1, toNat_cube_sub, toNat_fourth_sub _ hq1]
   have := ivk93m12_two_pow_seven_dvd_u4 (p ^ f) hodd
   simpa using this
 
@@ -209,8 +182,8 @@ theorem ivk93m12_card_psu5 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hodd : Odd
   rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU hp hf hK (by norm_num)]
   have hI : Finset.Icc 2 5 = {2, 3, 4, 5} := by decide
   rw [hI, Finset.prod_insert (by simp), Finset.prod_insert (by simp),
-    Finset.prod_pair (by norm_num : (4 : ℕ) ≠ 5), ivk93m12_toNat_two _ hq1, ivk93m12_toNat_three,
-    ivk93m12_toNat_four _ hq1, ivk93m12_toNat_five]
+    Finset.prod_pair (by norm_num : (4 : ℕ) ≠ 5), toNat_sq_sub _ hq1, toNat_cube_sub,
+    toNat_fourth_sub _ hq1, ivk93w_toNat_five]
   have := ivk93m12_two_pow_seven_dvd_u5 (p ^ f) hodd
   simpa using this
 
@@ -219,7 +192,7 @@ end Orders
 theorem ivk93m12_l4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f % 8 ≠ 1 →
     Ivk93M12Empty (fun X _ => LieModel X .PSL 4 p f) := by
   intro p f hp hp2 hf _ J _ _ hJ y D
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (hp.odd_of_ne_two hp2).pow
@@ -230,7 +203,7 @@ theorem ivk93m12_l4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f %
 theorem ivk93m12_l5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 3 →
     Ivk93M12Empty (fun X _ => LieModel X .PSL 5 p f) := by
   intro p f hp hf hmod J _ _ hJ y D
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact Nat.odd_iff.mpr (by omega)
@@ -241,7 +214,7 @@ theorem ivk93m12_l5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 3 →
 theorem ivk93m12_u4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f % 8 ≠ 7 →
     Ivk93M12Empty (fun X _ => LieModel X .PSU 4 p f) := by
   intro p f hp hp2 hf _ J _ _ hJ y D
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   refine D.false_of_two_pow_seven_dvd ?_
   rw [Nat.card_congr e.toEquiv]
@@ -250,7 +223,7 @@ theorem ivk93m12_u4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f %
 theorem ivk93m12_u5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 1 →
     Ivk93M12Empty (fun X _ => LieModel X .PSU 5 p f) := by
   intro p f hp hf hmod J _ _ hJ y D
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have hodd : Odd (p ^ f) := Nat.odd_iff.mpr (by omega)
   refine D.false_of_two_pow_seven_dvd ?_
   rw [Nat.card_congr e.toEquiv]

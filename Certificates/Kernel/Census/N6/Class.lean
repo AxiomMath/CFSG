@@ -28,7 +28,7 @@ theorem invAll_ok : invAll invL = true := by
   have h := invF
   rw [isInvBF_fun] at h
   unfold invAll
-  exact andT h invSRec
+  exact Bool.and_intro h invSRec
 
 theorem rel0S0 : eqNL ((List.range' 0 32768).filter (relBF 0))
     (((relL.map (· % 65536)).drop 0).take 96) = true := by
@@ -46,7 +46,7 @@ theorem relAll0_ok : relAll 0 relL = true := by
     eqNL_chunk (m := 32768) (k := 32768) (d := 0) (c := 96) rel0S0 rel0S1
   rw [List.drop_zero, relBF_fun] at h
   unfold relAll
-  exact andT h rel0SRec
+  exact Bool.and_intro h rel0SRec
 
 theorem rel1S0 : eqNL ((List.range' 0 32768).filter (relBF 1))
     (((([] : List ℕ).map (· % 65536)).drop 0).take 0) = true := by
@@ -62,7 +62,7 @@ theorem relAll1_ok : relAll 1 [] = true := by
     eqNL_chunk (m := 32768) (k := 32768) (d := 0) (c := 0) rel1S0 rel1S1
   rw [List.drop_zero, relBF_fun] at h
   unfold relAll
-  exact andT h rfl
+  exact Bool.and_intro h rfl
 
 
 end CFSG.KernelN6

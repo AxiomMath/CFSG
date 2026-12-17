@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS18A7M22
 import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 public import CFSG.RankThree.PartTwo.Sec15.HypR
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +45,7 @@ theorem rank3II_19_13_omega_of (hK : KFacts.KS18A7M22) : Step1913Omega := by
       exact ((MulAut.conj h).orderOf_eq c).ge
     have hθeq : thetaComponentsAt 3 (h * c * h⁻¹) = thetaComponentsAt 3 c := by
       rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn,
-        centralizer_singleton_eq_of_zpowers_eq hzp]
+        centralizer_eq_of_zpowers_eq hzp]
     have hmem' : L.map (MulAut.conj h).toMonoidHom ∈ thetaComponentsAt 3 c := by
       rw [← hθeq]
       exact hmem
@@ -72,7 +73,7 @@ theorem rank3II_19_13_omega_of (hK : KFacts.KS18A7M22) : Step1913Omega := by
     fun x hx y => rfl
   have hnm : ∀ (x : G) (hx : x ∈ Subgroup.normalizer (L : Set G)) (y : L),
       ((L.normalizerMonoidHom ⟨x, hx⟩ y : L) : G) = x * y * x⁻¹ :=
-    fun x hx y => Sec4.normalizerMonoidHom_apply_coe hx y
+    fun x hx y => StandardType.GGRootNorm.coe_normalizerMonoidHom hx y
   have hρL : ∀ (l : L) (hl : (l : G) ∈ Subgroup.normalizer (L : Set G)),
       ρ ⟨l, hl⟩ = MulAut.conj (l : L ⧸ θL) := by
     intro l hl
@@ -192,7 +193,7 @@ theorem rank3II_19_13_omega_of (hK : KFacts.KS18A7M22) : Step1913Omega := by
       _ = l * a := by group
   have hPLA : ∀ l : L, (l : G) ∈ P → (l : G) ∈ A := by
     intro l hlP
-    have hab' := Sec15.isElemAbelian_sup_zpowers hA (hPL3 l hlP) (fun e he => hcommA l hlP e he)
+    have hab' := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA (hPL3 l hlP) (fun e he => hcommA l hlP e he)
     have heq := hAmax _ hab' le_sup_left
     exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   have hAF : ∀ a (ha : a ∈ A), ρ ⟨a, hPN (hAP ha)⟩ = 1 → a ∈ Subgroup.zpowers c := by
@@ -229,7 +230,7 @@ theorem rank3II_19_13_omega_of (hK : KFacts.KS18A7M22) : Step1913Omega := by
         have hyc : y * c = c * y := Subgroup.mem_centralizer_singleton_iff.mp (hPC hy)
         exact ((Commute.zpow_left hyc.symm k).eq)
       rw [hca, mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
-    have hab' := Sec15.isElemAbelian_sup_zpowers hA hy3 hyc
+    have hab' := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA hy3 hyc
     have heq := hAmax _ hab' le_sup_left
     exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   apply le_antisymm

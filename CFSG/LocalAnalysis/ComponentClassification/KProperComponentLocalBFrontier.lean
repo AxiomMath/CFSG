@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BMCaseOddCoreB
 public import CFSG.RankThree.PartOne.SPOR.Final
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergMGmatFittingTransfer
 public import CFSG.Monster.SteinbergMBXInvolutionOddCore
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 

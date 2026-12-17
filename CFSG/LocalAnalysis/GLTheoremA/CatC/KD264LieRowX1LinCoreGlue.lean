@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreModel
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -44,12 +45,6 @@ theorem glueA_apply_right (A : GL (Fin 2) F4) (u : Uc) :
   simp only [glueA, LinearEquiv.trans_apply, Submodule.prodEquivOfIsCompl_symm_apply_right,
     LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply, map_zero, Submodule.coe_prodEquivOfIsCompl',
     ZeroMemClass.coe_zero, zero_add]
-
-theorem exists_decomp_glue (hc : IsCompl U Uc) (x : V) :
-    ∃ (u : U) (u' : Uc), x = (u : V) + (u' : V) := by
-  have hx : x ∈ U ⊔ Uc := by rw [hc.sup_eq_top]; trivial
-  obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hx
-  exact ⟨⟨y, hy⟩, ⟨z, hz⟩, hyz.symm⟩
 
 theorem glueA_mul (A B : GL (Fin 2) F4) :
     glueA hc φ (A * B) = glueA hc φ A * glueA hc φ B := by

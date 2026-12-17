@@ -99,7 +99,7 @@ theorem ChainCtx.exists_member_normalized (C : ChainCtx p f Ω z)
   obtain ⟨w, hw⟩ := C.hΩ.classical L hL.1
   have hwE := C.involution_mem_exactCore hL hw
   have hwC := C.involution_mem_centralizer hL hw
-  have hw2 : w * w = 1 := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hw2 : w * w = 1 := (IsClassicalMember.isCentralInvolution hw).sq
   set Cz : Subgroup G := Subgroup.centralizer ({z} : Set G) with hCz
   have hcomm : ∀ x ∈ B, (x * w * x⁻¹) * w ∈ oddCoreIn Cz := by
     intro x hx
@@ -132,7 +132,7 @@ theorem ChainCtx.exists_member_normalized (C : ChainCtx p f Ω z)
   obtain ⟨o, ho, hcommo⟩ := exists_conj_involution_commuting (odd_card_oddCoreIn Cz) hBN hB2 hw2
     hcomm
   have hoC : o ∈ Cz := oddCoreIn_le _ ho
-  have hoz : o * z * o⁻¹ = z := conj_eq_of_mem_centralizer_singleton hoC
+  have hoz : o * z * o⁻¹ = z := t_conj_of_mem_C hoC
   have hL1 : conjSub o L ∈ tqMembers Ω z := by
     refine ⟨C.hΩ.conjInvariant o L hL.1, ?_⟩
     have h := trivialOnQuot_conjSub hL.2 o
@@ -166,7 +166,7 @@ theorem ChainCtx.exists_fund_big (C : ChainCtx p f Ω z)
     have heq := hU1.eq hU2
     have hwC := C.involution_mem_centralizer hN hw
     have hwz : w = z := eq_of_oddQuotMk_eq' hwC ChainLift.hzC
-      (isCentralInvolution_of_isClassicalMember hw).sq C.hz2
+      (IsClassicalMember.isCentralInvolution hw).sq C.hz2
       (Subgroup.mem_centralizer_singleton_iff.mp hwC) heq
     subst hwz
     exact hNK (hT C.K C.hK N ⟨hN.1, w, C.hKz,

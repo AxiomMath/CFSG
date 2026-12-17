@@ -38,7 +38,7 @@ theorem step169End38NeFive :
   set Q := (CFSG.pCore r ↥Θ).map Θ.subtype with hQ
   have hQr : IsPGroup r Q := (CFSG.pCore_isPGroup (p := r) (G := ↥Θ)).map _
   have hΘQ : Θ ≤ Subgroup.normalizer (Q : Set G) := Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hXU : X ≤ Subgroup.normalizer (U : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_left.mpr hUX.symm.le
   exact false_of_commutator_action hG.localRank_lt hp hp3 hp5 hr hr3 hXp hU2 hUX.symm hXU hQr

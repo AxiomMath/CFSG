@@ -208,7 +208,7 @@ theorem innerPlaneBalance_of_lang_rigid_algW_odd {k : LieFamily} {e : ℕ}
   obtain ⟨ε⟩ := hε
   exact InnerPlaneBalance.of_mulEquiv ε
     (innerPlaneBalance_of_langSetup_rigid S hsyl (hrig q hv _ L S ⟨hRp, he⟩ hSq hAlg hW ⟨ε⟩) hcp
-      (conj_injective_of_mulEquiv ε hinj))
+      (ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε hinj))
 
 theorem innerPlaneBalance_trialityD4_one_odd (q : TauCeti.PrimePower)
     (hv : (excIndex .trialityD4 q).Valid) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ≠ q.p)

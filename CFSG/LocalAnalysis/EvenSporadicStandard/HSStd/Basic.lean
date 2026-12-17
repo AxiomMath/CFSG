@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_pow_eq_of_ne_one {G : Type*} [Group G] [Finite G] {T : Subgroup G
       Nat.pow_div (Nat.sub_le e 1) (by norm_num)]
     have : e - (e - 1) = 1 := by omega
     rw [this]
-  exact CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.eq_of_orderOf_eq_two_of_isCyclic
+  exact LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic
     inferInstance (pow_mem hu _) ht hord ht2
 
 end CFSG.EvenSporadicStandard.HSStd

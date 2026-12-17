@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.TitsOver.Cover
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -15,7 +16,7 @@ theorem checkInv_ofM (hGs : D.gT.size = kG) (hGb : ∀ j < kG, D.gT[j]! = unpack
     (hGp : allN kG (fun j => permOK D.n w (mask w) (D.n * w) (Gp j) (GIp j)) = true) :
     checkInv D = true := by
   unfold checkInv
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   have hj' : j < kG := by rw [← hGs]; exact hj
   have hp := (PK.allN_iff.1 hGp) j hj'
@@ -48,7 +49,7 @@ theorem checkN_ofM {cnt : Nat} {T PL : Nat → Nat}
       enumOK D.n (nGens D) (penumRec D.n w cnt T PL) = true) (hc : cnt = D.nOrder) :
     checkN D = true := by
   unfold checkN nEnum
-  rw [hE.1, hE.2, rec_size, hc]
+  rw [hE.1, hE.2, KD.LQT.TL.penumRec_size, hc]
   simp
 
 theorem invsN_ofM {kN : Nat} {NG NGI : Nat → Nat} (hgN : GensOK D.n w kN NG (nGens D))
@@ -57,7 +58,7 @@ theorem invsN_ofM {kN : Nat} {NG NGI : Nat → Nat} (hgN : GensOK D.n w kN NG (n
   have hs : (nGens D).size = kN := hgN.1
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by simp [nGensI], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by simp [nGensI], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [hs] at hk
   have hngi : (nGensI D)[k]! = unpack D.n w (NGI k) := by
     unfold nGensI
@@ -81,7 +82,7 @@ theorem repT_bindM (hn : szOK D.n w = true) (hGs : D.gT.size = kG)
   refine ⟨by simp [repT, hnr], fun i hi => ?_⟩
   rw [e, getElem!_pos _ i (by simp; omega)]
   rcases i with _ | j
-  · simp [hR0, id_u hn]
+  · simp [hR0, PEnum.idTab_unpack hn]
   · have hj : j < D.repW.length := by omega
     simp only [List.getElem_toArray, List.getElem_cons_succ, List.getElem_map]
     rw [← getElem!_pos D.repW j hj]
@@ -110,11 +111,11 @@ theorem dcGenerate_ofM {kN : Nat} {NG NGI : Nat → Nat} (_hn : szOK D.n w = tru
   have hs : (nGens D).size = kN := hgN.1
   unfold dcGenerate
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨hgl, allBelow_iff'.2 fun i hi => ?_⟩
+  refine ⟨hgl, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
   have hi1 : i + 1 < nr := by rw [hnr]; omega
   obtain ⟨hl, hw⟩ := hGen i hi
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [hl, hGs], allBelow_iff'.2 fun j hj => ?_⟩
+  refine ⟨by rw [hl, hGs], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
   rw [hGs] at hj
   have hgi : nGensI D ++ #[(repI D)[i + 1]!] =
       (nGens D ++ #[(repT D)[i + 1]!]).map (invTab D.n) := by

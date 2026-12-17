@@ -52,6 +52,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -83,7 +85,7 @@ theorem twinYConfigL_of_partner' (hcls : Asc77.TwinInvolution p f) (hnab : ∃ x
     ∃ (T : Subgroup G) (e : TwinElt K T z) (J J' : Subgroup G) (w : G) (e' : TwinElt J J' w)
       (s : G), TwinYConfigL p f (𝒞 K) K T z e J J' w e' β s := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : InClass p f (𝒞 K) := S.inClass
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have h2 : (2 : GaloisField p f) ≠ 0 :=
@@ -100,7 +102,7 @@ theorem twinYConfigL_of_partner' (hcls : Asc77.TwinInvolution p f) (hnab : ∃ x
   have hzt : Commute z t := standardPair_involutions_commute h2 hW₀ S.cls.mem ht.mem
     S.cls.orderOf_eq_two ht.orderOf_eq_two
   have hMz : M ∈ centralizingMembers (𝒞 K) {z} :=
-    mem_centralizingMembers_of_commutes hMΩ S.cls.mem (commutes_symm hKM)
+    mem_centralizingMembers_of_commutes hMΩ S.cls.mem (Commutes.symm hKM)
   have hMK : M ≠ K := fun h => not_commutes_self_of_mem hΩ hKΩ (by rw [h] at hKM; exact hKM)
   have hMT : M ≠ T := fun h => hMnon (fun N hN hNM => by
     rw [h]; exact hT.comm_T N hN (by rw [← h]; exact hNM))
@@ -136,10 +138,10 @@ theorem twinYConfigL_of_partner' (hcls : Asc77.TwinInvolution p f) (hnab : ∃ x
   have hJ'Tc : Commutes J' T := hJ'.comm_T T hTw hJ'T.symm
   have hJ'z : J' ∈ centralizingMembers (𝒞 K) {z} :=
     mem_centralizingMembers_of_commutes hJ'Ω S.cls.mem hJ'Kc
-  have hβJ' : β ≠ J' := fun h => hnKβ (by rw [h]; exact commutes_symm hJ'Kc)
+  have hβJ' : β ≠ J' := fun h => hnKβ (by rw [h]; exact Commutes.symm hJ'Kc)
   have hJ'βc : Commutes J' β := hJ'.comm_T β hβw hβJ'
   obtain ⟨e'⟩ := exists_twinElt hw clsJ' (S.exact M hMΩ) (S.exact J' hJ'Ω)
-    (odd_natCard_galoisField S.odd S.five)
+    (odd_card_galoisField S.odd S.five)
   have hβT : β ≠ T := fun h => hnKβ (by rw [h]; exact hKT)
   have hnβT : ¬ Commutes β T := by
     intro h
@@ -158,11 +160,11 @@ theorem twinYConfigL_of_partner' (hcls : Asc77.TwinInvolution p f) (hnab : ∃ x
   obtain ⟨W₁, hW₁⟩ := sign_config' cx hF hKw hβw hTw S.cls ht clsT hKβne hβT hKβ hnβT hKT hzt hzt
     hna hnd
   have hTβ : ∃ W, LinearBlockStandardPair (GaloisField p f) W T β :=
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩
   obtain ⟨e, he⟩ := RouteD.TWD.exists_twinElt_comm h2 S.cls clsT ht hKβ hTβ
   exact ⟨T, e, M, J', w, e', t, ⟨⟨hT, clsT, hMz, hJ'z, hMK, hMT, hJ'K, hJ'T, hJ', hw, clsJ',
-    e'.mem_centralizingMembers_u hβ hβM (commutes_symm hJ'βc), ht, hKβ, he⟩, hβM,
-    commutes_symm hJ'βc⟩⟩
+    e'.mem_centralizingMembers_u hβ hβM (Commutes.symm hJ'βc), ht, hKβ, he⟩, hβM,
+    Commutes.symm hJ'βc⟩⟩
 
 end Config
 

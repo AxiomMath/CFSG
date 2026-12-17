@@ -33,7 +33,7 @@ theorem exists_isEmb (h : StdHyp G L) (hL : IsSporadic L .M12) {t x : G}
   have htC2 : orderOf (tC t) = 2 := by
     rw [tC, Subgroup.orderOf_mk, ht2]
   have hcardN : Nat.card ↥(L.subgroupOf C) = Nat.card ↥L :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_centralizer_singleton (t := t) ht)).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_centralizer_of_mem_centralizer (z := t) ht)).toEquiv
   have hcardC : Nat.card ↥C = 380160 := by
     rw [card_centralizer_singleton h hL ht ht2 hout, card_of_isSporadic_m12 hL]
   obtain ⟨π, g, hπker, hπn, hπg⟩ := exists_pi (L.subgroupOf C) θ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenRkBlocks
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdSmall
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -29,18 +30,6 @@ private theorem qTwoFrontM_fix_isSolvable_sup_of_comm {G : Type*} [Group G]
     exact ⟨x, Subtype.ext hx⟩
   exact Group.isSolvable_of_surjective hsurj
 
-private theorem qTwoFrontM_fix_le_centralizer_sup {G : Type*} [Group G]
-    {A B C : Subgroup G} (hAB : A ≤ Subgroup.centralizer (B : Set G))
-    (hAC : A ≤ Subgroup.centralizer (C : Set G)) :
-    A ≤ Subgroup.centralizer ((B ⊔ C : Subgroup G) : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  rcases hx with hxB | hxC
-  · exact (Subgroup.mem_centralizer_iff.mp (hAB ha)) x hxB
-  · exact (Subgroup.mem_centralizer_iff.mp (hAC ha)) x hxC
-
 private theorem qTwoFrontM_fix_le_centralizer_finset_sup {G ι : Type*} [Group G]
     {A : Subgroup G} {f : ι → Subgroup G} {s : Finset ι}
     (h : ∀ j ∈ s, A ≤ Subgroup.centralizer (f j : Set G)) :
@@ -59,7 +48,7 @@ private theorem qTwoFrontM_fix_le_centralizer_finset_sup {G ι : Type*} [Group G
   | insert i s hi ih =>
     intro h
     rw [Finset.sup_insert]
-    exact qTwoFrontM_fix_le_centralizer_sup (h i (Finset.mem_insert_self i s))
+    exact Subgroup.le_centralizer_sup_of_le_centralizers (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 private theorem qTwoFrontM_fix_isSolvable_finset_sup {G ι : Type*} [Group G]
@@ -99,15 +88,6 @@ private theorem qTwoFrontM_fix_isSolvable_finset_sup {G ι : Type*} [Group G]
       have := hsol_s
       exact qTwoFrontM_fix_isSolvable_sup_of_comm hcent
 
-private theorem qTwoFrontM_fix_blockSU_solvable {K : Type} [Field K] [Finite K] {d : ℕ}
-    (h : UnitaryFieldData 2 1 K) {I : Finset (Fin d)} (h1 : 1 ≤ I.card) (h3 : I.card ≤ 3) :
-    Group.IsSolvable ↥(TableBUE.blockSU (K := K) (n := 1) I) := by
-  have : Group.IsSolvable ↥(unitarySU 2 1 K I.card) :=
-    SmallU.isSolvable_unitarySU_small h h1 h3
-  let e := TableBUE.blockSUEquiv (K := K) (n := 1) I h
-  exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom)
-    (fun x y hxy => e.symm.injective hxy)
-
 theorem qTwoFrontM_ggFix_solvable {K : Type} [Field K] [Finite K] (hKd : UnitaryFieldData 2 1 K)
     {t : Fin 4 → K} (ht : ∀ i, t i ≠ 0) (hnc : ∃ i j, t i ≠ t j)
     (δ : MulAut ↥(unitarySU 2 1 K 4))
@@ -143,7 +123,7 @@ theorem qTwoFrontM_ggFix_solvable {K : Type} [Field K] [Finite K] (hKd : Unitary
             rw [hIuniv]; exact Finset.mem_univ j
           simpa using hmem
         exact hij (hi.trans hj.symm)
-    exact qTwoFrontM_fix_blockSU_solvable hKd hI1 hI3
+    exact isSolvable_blockSU_small hKd hI1 hI3
   have hBcomm : ∀ i j : Fin 4, i ≠ j →
       B i = B j ∨ B i ≤ Subgroup.centralizer (B j : Set ↥(unitarySU 2 1 K 4)) := by
     intro i j _

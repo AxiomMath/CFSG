@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -9,18 +12,6 @@ namespace CFSG.EvenSporadicStandard.RuStd
 open Subgroup CFSG.Sporadic.RuSchreier
 
 namespace FactsA
-
-theorem card_centralizer_subtype {G : Type*} [Group G] (K : Subgroup G) (v : K) :
-    Nat.card (centralizer ({v} : Set K)) =
-      Nat.card (K ⊓ centralizer ({(v : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨((x : K) : G), Subgroup.mem_inf.2 ⟨(x : K).2,
-        mem_centralizer_singleton_iff.2
-          (congrArg Subtype.val (mem_centralizer_singleton_iff.1 x.2))⟩⟩
-      invFun := fun y => ⟨⟨y, (Subgroup.mem_inf.1 y.2).1⟩, mem_centralizer_singleton_iff.2
-        (Subtype.ext (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 y.2).2))⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 theorem mem_centralizer_conj_iff {Y : Type*} [Group Y] (c v x : Y) :
     x ∈ centralizer ({v} : Set Y) ↔ c * x * c⁻¹ ∈ centralizer ({c * v * c⁻¹} : Set Y) := by
@@ -35,25 +26,12 @@ theorem mem_centralizer_conj_iff {Y : Type*} [Group Y] (c v x : Y) :
       _ = c⁻¹ * (c * v * c⁻¹ * (c * x * c⁻¹)) * c := by rw [hx]
       _ = v * x := by group
 
-theorem card_centralizer_eq_of_isConj {Y : Type*} [Group Y] {v w : Y} (h : IsConj v w) :
-    Nat.card (centralizer ({v} : Set Y)) = Nat.card (centralizer ({w} : Set Y)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact Nat.card_congr
-    ((MulAut.conj c).toEquiv.subtypeEquiv fun x => mem_centralizer_conj_iff c v x)
-
 theorem card_centralizer_ruZ' :
     Nat.card (centralizer ({ruZ'} : Set ruP)) = 245760 := by
-  rw [card_centralizer_subtype]
+  rw [card_centralizer_subgroup]
   have h : (ruP ⊓ centralizer ({(ruZ' : Equiv.Perm (Fin 4060))} : Set (Equiv.Perm (Fin 4060))) :
       Subgroup (Equiv.Perm (Fin 4060))) = ruC := ruC_eq_centralizer.symm
   rw [h, card_ruC]
-
-theorem card_centralizer_ruA0' :
-    Nat.card (centralizer ({ruA0'} : Set ruP)) = 116480 := by
-  rw [card_centralizer_subtype]
-  have h : (ruP ⊓ centralizer ({(ruA0' : Equiv.Perm (Fin 4060))} : Set (Equiv.Perm (Fin 4060))) :
-      Subgroup (Equiv.Perm (Fin 4060))) = ruL := ruCentralizer_a
-  rw [h, card_ruL]
 
 theorem isConj_ruZ'_or_ruA0'
     {v : ruP} (hv : orderOf v = 2) :
@@ -70,14 +48,14 @@ theorem isConj_ruZ'_of_card
     (hc : Nat.card (centralizer ({v} : Set ruP)) = 245760) : IsConj ruZ' v := by
   rcases isConj_ruZ'_or_ruA0' hv with h | h
   · exact h
-  · rw [← card_centralizer_eq_of_isConj h, card_centralizer_ruA0'] at hc
+  · rw [← natCard_centralizer_eq_of_isConj h, card_centralizer_ruA0'] at hc
     exact absurd hc (by norm_num)
 
 theorem isConj_ruA0'_of_card
     {v : ruP} (hv : orderOf v = 2)
     (hc : Nat.card (centralizer ({v} : Set ruP)) = 116480) : IsConj ruA0' v := by
   rcases isConj_ruZ'_or_ruA0' hv with h | h
-  · rw [← card_centralizer_eq_of_isConj h, card_centralizer_ruZ'] at hc
+  · rw [← natCard_centralizer_eq_of_isConj h, card_centralizer_ruZ'] at hc
     exact absurd hc (by norm_num)
   · exact h
 
@@ -89,18 +67,14 @@ theorem exists_sq_ruZ' :
 
 end FactsA
 
-theorem ruP_card_eq :
-    Nat.card ruP = 145926144000 :=
-  card_ruP
-
 theorem ruP_card_centralizer :
     ∀ v : ruP, orderOf v = 2 → Nat.card (centralizer ({v} : Set ruP)) = 245760 ∨
       Nat.card (centralizer ({v} : Set ruP)) = 116480 := by
   intro v hv
   rcases FactsA.isConj_ruZ'_or_ruA0' hv with h | h
-  · rw [← FactsA.card_centralizer_eq_of_isConj h]
+  · rw [← natCard_centralizer_eq_of_isConj h]
     exact Or.inl FactsA.card_centralizer_ruZ'
-  · rw [← FactsA.card_centralizer_eq_of_isConj h]
+  · rw [← natCard_centralizer_eq_of_isConj h]
     exact Or.inr FactsA.card_centralizer_ruA0'
 
 theorem ruP_isConj_A :

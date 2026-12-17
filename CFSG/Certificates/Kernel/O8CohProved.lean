@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.O8.CohK
 public import CFSG.Certificates.Kernel.U6LinProved
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainModData
 import CFSG.Certificates.Kernel.F2WordSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -29,10 +30,6 @@ private theorem fget6_lt (X i : ℕ) : fget X i 6 < 2 ^ 6 := by
   rw [F2W.maskN_eq, Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (Nat.two_pow_pos 6)
 
-private theorem nIf_eq_ite (c : Bool) (a b : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) b a c = if c = true then a else b := by
-  cases c <;> rfl
-
 private theorem packM_zero6 : packM 6 zero6 = 0 := by decide
 
 private theorem packM_id6 : packM 6 id6 = idK6 := by decide
@@ -48,7 +45,7 @@ theorem packM_combo6 (row : ℕ) (C : ℕ → Array ℕ) : ∀ k,
     have e : (msumK (k + 1) row fun d => packM 6 (C d)) =
         nIf(bit row k, Nat.xor (packM 6 (C k)) (msumK k row fun d => packM 6 (C d)),
           msumK k row fun d => packM 6 (C d)) := rfl
-    rw [combo6, e, F2W.bit_eq, nIf_eq_ite]
+    rw [combo6, e, F2W.bit_eq, nIf_eq]
     by_cases h : row.testBit k = true
     · rw [ite_eq_left h, ite_eq_left h, packM_bxor_proved, packM_combo6 row C k]
       exact Nat.xor_comm _ _
@@ -94,7 +91,7 @@ theorem packM_ite (c : Prop) [Decidable c] (A B : Array ℕ) :
 
 theorem cobFb6_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) : cobFb6 ε v = cobK G v := by
   rw [cobFb6, packN_eq_proved]
-  refine orN_congr fun s hs => ?_
+  refine CTIBq.Aux.orN_congr fun s hs => ?_
   rw [packM_bxor_proved, packM_bmul_proved, packM_bmul_proved, packM_unpackN_proved, (hG s hs).1]
   rfl
 
@@ -122,7 +119,7 @@ theorem gamBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k :
 
 theorem gamFb_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) : gamFb ε v = gamK G v := by
   rw [gamFb, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CTIBq.Aux.orN_congr fun k hk => ?_
   rw [gamBlock_eq hG v hk]
 
 theorem modBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k : ℕ} (hk : k < 36) :
@@ -134,12 +131,12 @@ theorem modBlock_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) {k :
   have hcol := (hR _ hl).2
   rw [modBlock, modBlockK]
   simp only [packM_bxor_proved, packM_combo6, packM_bmul_proved, packM_unpackN_proved, packM_ite,
-    packM_zero6, getD_unpackN_proved v 6 hi, hP, hcol, F2W.bit_eq, nIf_eq_ite]
+    packM_zero6, getD_unpackN_proved v 6 hi, hP, hcol, F2W.bit_eq, nIf_eq]
   rfl
 
 theorem modFb_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G) (v : ℕ) : modFb ε v = modK G v := by
   rw [modFb, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CTIBq.Aux.orN_congr fun k hk => ?_
   rw [modBlock_eq hG v hk]
   rfl
 
@@ -153,7 +150,7 @@ theorem extFb_eq {ε : Eps} {G : List ℕ} (hG : GenBind ε G)
     (hl : ∀ w ∈ extRels ε, ∀ s ∈ w, s < 6) (v : ℕ) :
     extFb ε v = extK G (nRels ε) (extRels ε) v := by
   rw [extFb, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CTIBq.Aux.orN_congr fun k hk => ?_
   have hw : ∀ s ∈ (extRels ε).getD k [], s < 6 := by
     intro s hs
     by_cases h : k < (extRels ε).length

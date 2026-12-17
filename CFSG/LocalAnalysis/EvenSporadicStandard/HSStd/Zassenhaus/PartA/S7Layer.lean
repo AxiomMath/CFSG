@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Bridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.FS79Lemma15Guarded
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 
 open Subgroup CFSG.LocalCores
 open scoped commutatorElement
-
-theorem nonabelian_of_simple_s7layer {H : Type} [Group H] [Finite H] (hs : IsSimpleGroup H)
-    (hc : ¬ (Nat.card H).Prime) : ∃ a b : H, a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  let _ : CommGroup H := { ‹Group H› with mul_comm := fun a b => hno a b }
-  exact hc IsSimpleGroup.prime_card
-
-theorem qs_alt6_s7layer : CFSG.IsQuasisimple (alternatingGroup (Fin 6)) := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have := hs
-  refine (isQuasisimple_of_isSimpleGroup (nonabelian_of_simple_s7layer hs ?_)).1
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-  norm_num
 
 theorem cover_layer_lift {X T : Type*} [Group X] [Group T] (E : Subgroup X) [E.Normal]
     (f : ↥E →* T) (hf : Function.Surjective f) (hker : f.ker ≤ center ↥E)
@@ -90,10 +76,10 @@ theorem perfect_cover_le_layer {X : Type} [Group X] [Finite X] (E : Subgroup X) 
     exact ⟨g.2 * a * g.2⁻¹, by ext <;> simp⟩⟩
   have hN1 : CFSG.IsQuasisimple ↥N1 :=
     isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (f := MonoidHom.inl (alternatingGroup (Fin 6)) (alternatingGroup (Fin 6)))
-      (fun a b h => (Prod.ext_iff.1 h).1)) qs_alt6_s7layer
+      (fun a b h => (Prod.ext_iff.1 h).1)) LocalAnalysis.RankThreeTheoremC.ParabCensus.isQuasisimple_alternatingGroup_six
   have hN2 : CFSG.IsQuasisimple ↥N2 :=
     isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (f := MonoidHom.inr (alternatingGroup (Fin 6)) (alternatingGroup (Fin 6)))
-      (fun a b h => (Prod.ext_iff.1 h).2)) qs_alt6_s7layer
+      (fun a b h => (Prod.ext_iff.1 h).2)) LocalAnalysis.RankThreeTheoremC.ParabCensus.isQuasisimple_alternatingGroup_six
   have : (CFSG.layer X).Characteristic := layer_characteristic
   have : ((CFSG.layer X).comap E.subtype).Normal :=
     Subgroup.Normal.comap inferInstance E.subtype

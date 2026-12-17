@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
 import CFSG.Dihedral.Glauberman.DicksonMaxUp
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -27,7 +29,7 @@ theorem psl2GF_nonsolvable_shape {p a : ℕ} [Fact p.Prime]
     let _ : CommGroup A := IsCyclic.commGroup
     exact absurd (inferInstance : Group.IsSolvable A) hA
   · have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact absurd (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective) hA
   · have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
     exact absurd (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective) hA
@@ -89,7 +91,7 @@ theorem psl2GF_eq_top_of_dvd_card {p a : ℕ} [Fact p.Prime]
   have hp : p.Prime := Fact.out
   rcases psl2GF_nonsolvable_shape ha Y hY with ⟨-, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩
   ·
-    have h60 : Nat.card Y = 60 := (Nat.card_congr e.toEquiv).trans card_alternatingFive'
+    have h60 : Nat.card Y = 60 := (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
     rw [h60] at hdvd
     have hpd : p ∣ 2 * 2 * 3 * 5 := (dvd_pow_self p ha).trans hdvd
     have hp35 : p = 3 ∨ p = 5 := by

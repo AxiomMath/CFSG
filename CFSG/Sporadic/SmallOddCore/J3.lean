@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Sporadic.SmallOddCore.J3Check
 public import CFSG.Sporadic.SmallOddCore.Normalizing
 public import CFSG.Sporadic.Schreier.PairJ3Order
 public import CFSG.Sporadic.SmallOddCore.J3CheckInputs
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
+public import CFSG.Sporadic.SmallOddCore.J3CentFacts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,21 +15,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCor
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Certificates
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.Blueprint
 
-private theorem rep_map_ofNat {n : ℕ} (hn : n < 2 ^ 32) {a : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (h : CFSG.Monster.B.Co2.Rep n a g) : Th.Rep n (a.map UInt32.ofNat) g := by
-  intro i hi
-  have h1 := h ⟨i, hi⟩
-  rw [idx_of_lt _ hi]
-  unfold ap
-  by_cases hs : i < a.size
-  · rw [getElem!_pos (a.map UInt32.ofNat) i (by simpa using hs), Array.getElem_map,
-      UInt32.toNat_ofNat', ← getElem!_pos a i hs, h1, Nat.mod_eq_of_lt ((g _).isLt.trans hn)]
-    rfl
-  · rw [getElem!_neg (a.map UInt32.ofNat) i (by simpa using hs)]
-    rw [getElem!_neg a i hs] at h1
-    rw [show (g • (⟨i, hi⟩ : Fin n) : Fin n) = g ⟨i, hi⟩ from rfl, ← h1]
-    rfl
-
 theorem j3_groupData :
     GroupData 6156 j3P j3PGTbls j3Gen j3Sift where
   lt := by norm_num
@@ -36,9 +23,9 @@ theorem j3_groupData :
     have hl2 : l < 2 := by simpa [j3PGTbls] using hl
     interval_cases l
     · rw [show j3PGTbls[0]! = j3StrongArrs[0]!.map UInt32.ofNat by simp [j3PGTbls]]
-      exact rep_map_ofNat (by norm_num) (rep_j3StrongPerm (by norm_num))
+      exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_j3StrongPerm (by norm_num))
     · rw [show j3PGTbls[1]! = j3StrongArrs[1]!.map UInt32.ofNat by simp [j3PGTbls]]
-      exact rep_map_ofNat (by norm_num) (rep_j3StrongPerm (by norm_num))
+      exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_j3StrongPerm (by norm_num))
   gen := by
     rw [j3P]
     congr 1
@@ -62,25 +49,19 @@ theorem j3_groupData :
 
 theorem factorization_100465920 : (100465920 : ℕ).factorization 2 = 8 := by
   rw [show (100465920 : ℕ) = 2 ^ 8 * 392445 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-private theorem dvd_of_dvd_two_pow_mul {q a m : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (h : q ∣ 2 ^ a * m) : q ∣ m := by
-  rcases (Nat.Prime.dvd_mul hq).mp h with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h)) hq2
-  · exact h
 
 theorem j3_primes : ∀ r ∈ j3Rows, ∀ q : ℕ, q.Prime → q ∣ r.centOrder → q ≠ 2 →
     q ∈ r.oddPrimes := by
   intro r hr q hq hdvd hq2
   simp only [j3Rows, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
-  · have h := dvd_of_dvd_two_pow_mul (a := 7) (m := 15) hq hq2 (by simpa using hdvd)
+  · have h := AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul (a := 7) (m := 15) hq hq2 (by simpa using hdvd)
     have hle := Nat.le_of_dvd (by norm_num) h
     interval_cases q <;> simp_all (config := { decide := true })
-  · have h := dvd_of_dvd_two_pow_mul (a := 4) (m := 153) hq hq2 (by simpa using hdvd)
+  · have h := AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul (a := 4) (m := 153) hq hq2 (by simpa using hdvd)
     have hle := Nat.le_of_dvd (by norm_num) h
     interval_cases q <;> simp_all (config := { decide := true })
 
@@ -90,7 +71,7 @@ theorem j3_sylowOrder : j3SylowOrder = 2 ^ (2 * 50232960).factorization 2 := by
 
 theorem j3_stab :
     ∀ x : Fin 6156, x ≠ 0 → ∃ s ∈ j3P, s 0 = 0 ∧ s x ≠ x :=
-  j3_stabFact
+  CertificateChecks.KernelSporSch.PJ3C81.stab
 
 theorem j3_centralizer_eq_bot :
     centralizer (j3P : Set (Equiv.Perm (Fin 6156))) = ⊥ := by
@@ -116,7 +97,7 @@ theorem ctuc_j3_normalizing_involution_permutation_model :
         (j3P.subgroupOf j3R).map φ = (MulAut.conj : j3P →* MulAut j3P).range ∧
         Function.Injective (MulAut.conj : j3P →* MulAut j3P) := by
   obtain ⟨hU2, hU1, hUP, hmap', -, -, -, -, -, -, -⟩ :=
-    j3_centData
+    CertificateChecks.KernelSporSch.PJ3C81.concl
   have hUn : ∀ p ∈ j3P, j3u * p * j3u⁻¹ ∈ j3P := fun p hp => by
     rw [← hmap']
     exact ⟨p, hp, rfl⟩
@@ -144,7 +125,7 @@ theorem ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial :
         CFSG.oddCore ↥(j3P ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 6156)))) = ⊥) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, -, -, hRcard, hSR, hScard, hrows, hcover, hodd⟩ :=
-    j3_centData
+    CertificateChecks.KernelSporSch.PJ3C81.concl
   have hRcard' : Nat.card j3R = 100465920 := hRcard
   have hS256 : Nat.card j3S = 256 := hScard
   have hSR' : j3S ≤ j3R := hSR
@@ -193,3 +174,25 @@ theorem ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial :
     exact Fin.ext (hnodup.getElem_inj_iff.mp hij')
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Subgroup
+open CFSG
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.SmallOddCore
+
+public theorem j3P_center_eq_bot :
+    center ↥j3P = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  have : (z : Equiv.Perm (Fin 6156)) ∈
+      Subgroup.centralizer (j3P : Set (Equiv.Perm (Fin 6156))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro g hg
+    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
+  rw [j3_centralizer_eq_bot, Subgroup.mem_bot] at this
+  exact Subgroup.mem_bot.2 (Subtype.ext this)
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

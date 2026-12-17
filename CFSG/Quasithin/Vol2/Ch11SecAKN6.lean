@@ -174,26 +174,4 @@ theorem eq_one_of_ker {K : Type} [Field K] [Finite K] {X : Type*} [Group X]
     rw [h6, Nat.dvd_one, orderOf_eq_one_iff] at h5
     exact h5
 
-theorem card_sup_mul_card_inf {X : Type*} [Group X] {H K : Subgroup X}
-    (hHK : H ≤ Subgroup.normalizer (K : Set X)) :
-    Nat.card (H ⊔ K : Subgroup X) * Nat.card (H ⊓ K : Subgroup X) = Nat.card H * Nat.card K := by
-  set N := Subgroup.normalizer (K : Set X)
-  have hKN : K ≤ N := Subgroup.le_normalizer
-  have : (K.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h1 := Subgroup.relIndex_mul_card (H := K.subgroupOf N) (K := H.subgroupOf N ⊔ K.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := K.subgroupOf N) (K := H.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right :
-    K.subgroupOf N ≤ H.subgroupOf N ⊔ K.subgroupOf N)] at h1
-  rw [inf_comm] at h2
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : H.subgroupOf N ⊔ K.subgroupOf N = (H ⊔ K).subgroupOf N :=
-    (Subgroup.subgroupOf_sup hHK hKN).symm
-  have hinf : H.subgroupOf N ⊓ K.subgroupOf N = (H ⊓ K).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hHK hKN), hc K hKN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hHK), hc H hHK] at h2
-  rw [← h1, ← h2]
-  ring
-
 end CFSG.Quasithin.Vol2.Ch11.SecA.AKN

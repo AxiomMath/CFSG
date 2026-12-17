@@ -11,6 +11,14 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Triality
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 import CFSG.LieType.Simplicity.Classical
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Monster.B.TwoA.Fischer.CliqueModuleIrred
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.HS
+import CFSG.Shared.Sporadic.He.Simple
+import CFSG.Shared.Sporadic.J2
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -163,10 +171,6 @@ theorem card_center_SL3_le (n : ℕ) : Nat.card (Subgroup.center (SL3 n)) ≤ 3 
   rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv]
   simpa using card_rootsOfUnity (R := GaloisField 2 n) (Fintype.card (Fin 3))
 
-theorem card_center_congr {X S : Type*} [Group X] [Group S] (e : X ≃* S) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center S) := by
-  rw [← map_center_eq e, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
-
 variable {X : Type} [Group X] [Finite X]
 
 theorem center_three_of_isBar211
@@ -187,32 +191,32 @@ theorem center_three_of_isBar211
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
     exact four_le_pRank_M22
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.M22) e center_nativeM22_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.M22) e Quasithin.H13.J4.center_M22)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.M23) e center_nativeM23_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.M23) e ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.HS) e center_nativeHS_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.HS) e Hering214.hs_center_eq_bot)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.M24) e center_nativeM24_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.M24) e center_nativeM24_eq_bot)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.He) e center_nativeHe_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.He) e Sec4.Proof430.center_He_eq_bot)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.J2) e center_nativeJ2_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.J2) e Sec13.RonanStep131b.j2_center_eq_bot)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.Ru) e center_nativeRu_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.Ru) e center_nativeRu_eq_bot)
       hbot
   · obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.J4) e center_nativeJ4_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.J4) e center_nativeJ4_eq_bot)
       hbot
   ·
     obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv e (center_projSL_three_eq_bot hn he)) hbot
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projSL_three_eq_bot hn he)) hbot
   ·
     obtain ⟨e⟩ := h
     have hle : Nat.card (Subgroup.center X) ≤ 3 := (card_center_congr e).trans_le
@@ -243,19 +247,19 @@ theorem center_three_of_isBar211
   ·
     obtain ⟨e⟩ := h
     have hn2 : 2 ≤ n := by obtain ⟨k, rfl⟩ := he; omega
-    exact absurd (center_eq_bot_of_mulEquiv e (center_projSp_two_eq_bot hn2)) hbot
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projSp_two_eq_bot hn2)) hbot
   ·
     obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv e (center_projSU_four_eq_bot (by omega))) hbot
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projSU_four_eq_bot (by omega))) hbot
   ·
     obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv e Sec4.Item434SmallTwoOther.U54.center_U54) hbot
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e Sec4.Item434SmallTwoOther.U54.center_U54) hbot
   ·
     obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv e (center_projSU_four_eq_bot (by omega))) hbot
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projSU_four_eq_bot (by omega))) hbot
   ·
     obtain ⟨e⟩ := h
-    exact absurd (center_eq_bot_of_mulEquiv (S := NativeSporadic.J3) e center_nativeJ3_eq_bot)
+    exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.J3) e center_nativeJ3_eq_bot)
       hbot
   ·
     obtain ⟨hc, ⟨e⟩⟩ := h
@@ -264,20 +268,20 @@ theorem center_three_of_isBar211
     exact four_le_pRank_J3
   ·
     have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 4 2 1 h).2
-    refine absurd (center_eq_bot_of_isSimpleGroup_of_not_prime ?_) hbot
+    refine absurd (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_) hbot
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl,
       show CFSG.Open.ordA (4 - 1) (2 ^ 1) = 20160 by decide]
     norm_num
   ·
     have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 5 2 1 h).2
-    refine absurd (center_eq_bot_of_isSimpleGroup_of_not_prime ?_) hbot
+    refine absurd (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_) hbot
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl,
       show CFSG.Open.ordA (5 - 1) (2 ^ 1) = 9999360 by decide]
     norm_num
   ·
     have : IsSimpleGroup X :=
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp X 3 2 1 h
-    refine absurd (center_eq_bot_of_isSimpleGroup_of_not_prime ?_) hbot
+    refine absurd (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_) hbot
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two h).2.2.1 rfl,
       show CFSG.Open.ordBC 3 (2 ^ 1) = 2 ^ 9 * 2835 by decide]
     norm_num

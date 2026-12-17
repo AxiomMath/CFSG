@@ -20,10 +20,10 @@ variable (L : Type) [Field L]
 theorem range_rootSL2_frame (i : Fin 7) :
     (rootSL2 Tag.E7 L (frameE7Root i)).range =
       (rootPairE7 L (frameE7Root i)).map (adjointGroup Tag.E7 L).subtype := by
-  have h1 := map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E7) (e7Frame_isRoot i)
-  have h2 := map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E7)
+  have h1 := StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E7) (e7Frame_isRoot i)
+  have h2 := StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.E7)
     (IsRoot.neg (e7Frame_isRoot i))
-  rw [range_rootSL2_of_isRoot (e7Frame_isRoot i), ← h1, ← h2, ← Subgroup.map_sup]
+  rw [ExcSelector.range_rootSL2_eq (e7Frame_isRoot i), ← h1, ← h2, ← Subgroup.map_sup]
 
 theorem frame_rootSL2_commute (i j : Fin 7) (hij : i ≠ j) (A B : SL2 L) :
     Commute (rootSL2 Tag.E7 L (frameE7Root i) A) (rootSL2 Tag.E7 L (frameE7Root j) B) := by
@@ -78,14 +78,6 @@ theorem frameProd_ker_center {k : Fin 7 → SL2 L} (hk : frameProd L k = 1) (i :
   have h2 : A * k i * A⁻¹ = k i := mul_inv_eq_one.1 h1
   exact mul_inv_eq_iff_eq_mul.1 h2
 
-theorem sq_eq_one_of_mem_center_SL2 {z : SL2 L} (hz : z ∈ Subgroup.center (SL2 L)) :
-    z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrz, ← map_pow, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 theorem frameProd_ker_sq {k : Fin 7 → SL2 L} (hk : frameProd L k = 1) :
     (∀ x : Fin 7 → SL2 L, Commute k x) ∧ k ^ 2 = 1 := by
   refine ⟨fun x => funext fun i => ?_, funext fun i => ?_⟩
@@ -103,19 +95,6 @@ theorem map_frameProd {L' : Type} [Field L'] (f : ModGL Tag.E7 L →* ModGL Tag.
 end Prod
 
 section Descent
-
-theorem exists_SL2_of_entries {K L : Type} [Field K] [Field L] (ι : K →+* L) (A : SL2 L)
-    (h : ∀ a b, A a b ∈ Set.range ι) :
-    ∃ B : SL2 K, Matrix.SpecialLinearGroup.map ι B = A := by
-  choose M hM using h
-  have hdet : (Matrix.of M).det = 1 := by
-    apply ι.injective
-    rw [RingHom.map_det, map_one]
-    have : ι.mapMatrix (Matrix.of M) = (A : Matrix (Fin 2) (Fin 2) L) := by
-      ext a b
-      exact hM a b
-    rw [this, A.2]
-  exact ⟨⟨Matrix.of M, hdet⟩, Subtype.ext (by ext a b; exact hM a b)⟩
 
 theorem mem_e7FrameGroup_of_frameProd {K : Type} [Field K] {y : adjointGroup Tag.E7 K}
     {u : Fin 7 → SL2 K} (hu : frameProd K u = (y : ModGL Tag.E7 K)) : y ∈ e7FrameGroup K := by
@@ -136,7 +115,7 @@ theorem mem_e7FrameGroup_of_frameSpan {K L : Type} [Field K] [Field L] [Algebra 
   have hFY : Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) (y : ModGL Tag.E7 K)) =
       baseChangeGL (algebraMap K L) (y : ModGL Tag.E7 K) := by
     have e : Fr.comp (algebraMap K L) = algebraMap K L := RingHom.ext fun b => hFrK b
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, e]
   rw [← frameProd_range] at hy
   obtain ⟨x, hx⟩ := hy

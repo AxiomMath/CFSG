@@ -78,7 +78,7 @@ theorem exists_mem_tabUc_of_mem (hinv : ∀ l, genG (-l) = (genG l)⁻¹) (c : L
 omit hn hgen hmemT in
 theorem size_of_mem_tabUc {c : List ℤ} {s : Table} (hs : s ∈ tabUc D J c) : s.size = D.n := by
   obtain ⟨u, -, rfl⟩ := List.mem_map.1 hs
-  exact size_compT' _ _
+  exact RankThree.Asc83Table.size_compT _ _
 
 theorem memL_tabUc_iff (hinv : ∀ l, genG (-l) = (genG l)⁻¹) (c : List ℤ) {t : Table} {y : M}
     (ht : Rep D.n t y) (hts : t.size = D.n) :
@@ -115,11 +115,11 @@ theorem normU_iff (c : List ℤ) {x : M} (hxx : x * x = 1) {t : Table} (ht : Rep
     have hr := Rep.compT (Rep.compT ht hrs) ht
     rw [show x * (x * w * x) * x = x * x * w * (x * x) by group, hxx, one_mul,
       mul_one] at hr
-    exact (memL_tabUc_iff hn hgen hmemT hinv c hr (size_compT' _ _)).1 (h s hs)
+    exact (memL_tabUc_iff hn hgen hmemT hinv c hr (RankThree.Asc83Table.size_compT _ _)).1 (h s hs)
   · intro hx s hs
     obtain ⟨y, hy, hrs⟩ := exists_rep_of_mem_tabUc hn hgen hmemT hinv c hs
     have hr := Rep.compT (Rep.compT ht hrs) ht
-    refine (memL_tabUc_iff hn hgen hmemT hinv c hr (size_compT' _ _)).2 ?_
+    refine (memL_tabUc_iff hn hgen hmemT hinv c hr (RankThree.Asc83Table.size_compT _ _)).2 ?_
     have := (Subgroup.mem_normalizer_iff.1 hx y).1 hy
     rwa [hxi] at this
 
@@ -133,14 +133,14 @@ theorem mem_inf_normalizer_iff (hT : IsElemAbelian 2 T) (c : List ℤ) {nIdx : L
   · rintro ⟨hxT, hxN⟩
     rcases (hmemT x).1 hxT with rfl | ⟨i, hi, rfl⟩
     · exact Or.inl rfl
-    · have hn' := (normU_iff hn hgen hinv hmemT c (elemAbelian_mul_self hT hxT)
+    · have hn' := (normU_iff hn hgen hinv hmemT c (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hxT)
         (rep_el hn hgen i)).2 hxN
       rw [← hchk i hi] at hn'
       exact Or.inr ⟨i, List.elem_iff.1 hn', rfl⟩
   · rintro (rfl | ⟨i, hi, rfl⟩)
     · exact ⟨T.one_mem, Subgroup.one_mem _⟩
     · have hxT : eltG (pcG D genG) i ∈ T := (hmemT _).2 (Or.inr ⟨i, hsub i hi, rfl⟩)
-      refine ⟨hxT, (normU_iff hn hgen hinv hmemT c (elemAbelian_mul_self hT hxT)
+      refine ⟨hxT, (normU_iff hn hgen hinv hmemT c (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hxT)
         (rep_el hn hgen i)).1 ?_⟩
       rw [← hchk i (hsub i hi)]
       exact List.elem_iff.2 hi

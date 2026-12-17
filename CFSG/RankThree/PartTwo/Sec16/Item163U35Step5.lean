@@ -12,6 +12,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail14Tools
 import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418IndexTwo
+import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
+import CFSG.Shared.Foundations.Basic_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -85,7 +88,7 @@ theorem mem_scriptY4_of_mulEquiv {A : Subgroup G} {LB : Subgroup G → Subgroup 
     exact Subgroup.mem_subgroupOf.mp (htop' ▸ Subgroup.mem_top (⟨y, hy⟩ : ↥J))
   have hqJ : CFSG.IsQuasisimple ↥J :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-      CFSG.Quasithin.EmptyFaithfulMultiple.Insp15418.isQuasisimple_alternating_seven
+      Quasithin.EmptyFaithfulMultiple.F618Comp.isQuasisimple_alternating_seven
   have hq : CFSG.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) := by
     refine CFSG.LocalCores.isQuasisimple_of_mulEquiv ?_ hqJ
     exact ((QuotientGroup.quotientMulEquivOfEq (pCore_eq_bot_of_mulEquiv_alt7 ⟨e⟩)).trans
@@ -159,7 +162,7 @@ private theorem oRes_sup_data {A : Subgroup G} {LB : Subgroup G → Subgroup G}
       rwa [inv_mul_cancel_left] at this
     exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right ⟨hdX, hd⟩)
   have hXDQ : X ⊓ D ∈ scriptQ A LB :=
-    mem_scriptQ_of_le hDQ inf_le_right (Late.le_normalizer_inf hAX hAD)
+    mem_scriptQ_of_le hDQ inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hAD)
   have hXΔ : X = delta A LB X := by
     refine le_antisymm (hXcov.trans (sup_le ?_ ?_)) (delta_le _)
     · exact hJ4.2.2.1.le.trans (delta_mono hJX)
@@ -232,7 +235,7 @@ theorem mem_scriptY4_oRes_sup_of_mulEquiv {A : Subgroup G} {LB : Subgroup G → 
           (QuotientGroup.quotientBot.trans e))))
   have hq : CFSG.IsQuasisimple (↥X ⧸ CFSG.pCore 2 ↥X) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv hiso.symm
-      CFSG.Quasithin.EmptyFaithfulMultiple.Insp15418.isQuasisimple_alternating_seven
+      Quasithin.EmptyFaithfulMultiple.F618Comp.isQuasisimple_alternating_seven
   have hXtop : X ≠ ⊤ := by
     intro hXt
     refine htop (top_le_iff.mp ?_)
@@ -276,7 +279,7 @@ theorem exists_mem_scriptY0Star_of_mulEquiv {A : Subgroup G} {LB : Subgroup G �
   have homg : omg155 A X₃ := by
     refine Or.inl ⟨?_, ?_⟩
     · rintro ⟨n, -, hiso⟩
-      exact Proof1614.not_isoLThreePi_a7 2 n (Proof169.isoLThreePi_of_mulEquiv χ hiso)
+      exact Sec14.not_isoLThreePi_alternating_seven 2 n (Sec15.isoLThreePi_of_mulEquiv' χ hiso)
     · refine ⟨fun e5 => ?_⟩
       have h1 : Nat.card (↥X₃ ⧸ CFSG.pCore 2 ↥X₃) = 2520 := by
         rw [Nat.card_congr χ.toEquiv, hcard7]
@@ -328,7 +331,7 @@ private theorem klein_scriptQ (h : Conf684 A c L Y) (hK2 : KFacts.KS163U35KleinG
   have hAT₁ : A ≤ Subgroup.normalizer (T₁ : Set G) := (mem_scriptQ_iff.mp hT₁Q).2.1
   have hAT₂ : A ≤ Subgroup.normalizer (T₂ : Set G) := (mem_scriptQ_iff.mp hT₂Q).2.1
   have hAU : A ≤ Subgroup.normalizer (U : Set G) := by
-    rw [hU]; exact Late.le_normalizer_inf hAT₁ hAT₂
+    rw [hU]; exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT₁ hAT₂
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := h.sec15R.toSec13Data.A_le_centralizer
   have hUQ : U ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hT₁Q (hU ▸ inf_le_left) hAU
@@ -446,7 +449,7 @@ theorem false_of_maxCE684_of_not_le (h : Conf684 A c L Y) (hK2 : KFacts.KS163U35
     (mem_scriptQ_iff.mp hmax.1.zeta₁.2.2.prop.1.1).2.1
   have hAT₂ : A ≤ Subgroup.normalizer (T₂ : Set G) :=
     (mem_scriptQ_iff.mp hmax.1.zeta₂.2.2.prop.1.1).2.1
-  have hAU : A ≤ Subgroup.normalizer (U : Set G) := Late.le_normalizer_inf hAT₁ hAT₂
+  have hAU : A ≤ Subgroup.normalizer (U : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT₁ hAT₂
   have hNloc : IsPLocal 2 (Subgroup.normalizer (U : Set G)) :=
     CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hU2 hU1
   obtain ⟨M, hNM, hMmax⟩ := CFSG.CGT.PushingUp.exists_isMaximalTwoLocal_ge hNloc
@@ -470,7 +473,7 @@ theorem false_of_maxCE684_of_not_le (h : Conf684 A c L Y) (hK2 : KFacts.KS163U35
   obtain ⟨x, hx, hxK⟩ := hmax.exists_conj_of_card_lt hmax.1.zeta₁ hT₃₁ hcard₁
   obtain ⟨y, hy, hyK⟩ := hmax.exists_conj_of_card_lt hmax.1.zeta₂ hT₃₂ hcard₂
   have hsym : ∃ z ∈ xA A, K = K₂.map (MulAut.conj z).toMonoidHom :=
-    ⟨y⁻¹, inv_mem hy, by rw [hyK, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]⟩
+    ⟨y⁻¹, inv_mem hy, by rw [hyK, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]⟩
   obtain ⟨z, hz, hzK⟩ := hsym
   exact hmax.1.not_conj ⟨x * z, mul_mem hx hz, by rw [hxK, hzK, Late.map_conj_map_conj]⟩
 

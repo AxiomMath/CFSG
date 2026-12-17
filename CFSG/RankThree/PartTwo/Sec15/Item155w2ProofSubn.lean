@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +27,7 @@ theorem le_normalizer_centralizerSection {H K M : Subgroup G}
     (hK : H ≤ Subgroup.normalizer (K : Set G)) (hM : H ≤ Subgroup.normalizer (M : Set G)) :
     H ≤ Subgroup.normalizer (centralizerSection K M : Set G) := by
   intro h hh
-  refine Sec13.Item138Proof.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨s, ⟨hsK, hsM, hs⟩, rfl⟩
   have hhK : h ∈ Subgroup.normalizer (K : Set G) := hK hh
   have hhM : h ∈ Subgroup.normalizer (M : Set G) := hM hh

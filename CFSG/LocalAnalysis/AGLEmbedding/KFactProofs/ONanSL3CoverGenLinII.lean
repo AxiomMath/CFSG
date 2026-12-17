@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenLinI
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -57,7 +59,7 @@ theorem closure_fixSet_eq_top_of_field (h3 : 3 ∣ Nat.card k - 1) (T : FrobData
     have hfix := hFix _ hτE s hs3 (hs' ▸ he₁E)
     obtain ⟨i, j, hij⟩ : ∃ i j, (y : Matrix (Fin 3) (Fin 3) k) i j ≠ 0 := by
       by_contra hcon
-      exact GL_ne_zero y (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
+      exact gl_ne_zero y (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
     have h1 : T.τ ((s : Matrix (Fin 3) (Fin 3) k) i j) = (s : Matrix (Fin 3) (Fin 3) k) i j :=
       congrFun (congrFun (congrArg Subtype.val hfix) i) j
     rw [hs] at h1
@@ -74,11 +76,6 @@ theorem closure_fixSet_eq_top_of_field (h3 : 3 ∣ Nat.card k - 1) (T : FrobData
   rintro x (hx | hx)
   · exact ⟨_, hτE, hf₂1, hx⟩
   · exact ⟨e₁, he₁E, he₁1, hx⟩
-
-theorem congr_eq_mul_mul_inv {S : Type*} [Group S] (α f : MulAut S) :
-    MulAut.congr α f = α * f * α⁻¹ := by
-  ext x
-  rfl
 
 theorem closure_fixSet_eq_top_linear (h3 : 3 ∣ Nat.card k - 1)
     (E : Subgroup (MulAut (Matrix.SpecialLinearGroup (Fin 3) k))) (hEab : Open.IsElemAbelian 3 E)
@@ -100,7 +97,7 @@ theorem closure_fixSet_eq_top_linear (h3 : 3 ∣ Nat.card k - 1)
           norm_num
       set α : MulAut (Matrix.SpecialLinearGroup (Fin 3) k) := slConjugation 3 k H with hα
       have hmem : slFieldAut (Fin 3) k T.τ ∈ mapAut α.symm E := by
-        rw [mem_mapAut, MulEquiv.symm_symm, congr_eq_mul_mul_inv]
+        rw [mem_mapAut, MulEquiv.symm_symm, mulAut_congr_eq]
         have : α * slFieldAut (Fin 3) k T.τ * α⁻¹ = e₀ ^ i := by
           rw [hβ, conj_pow, ← map_pow, ← hTσ]
         rw [this]

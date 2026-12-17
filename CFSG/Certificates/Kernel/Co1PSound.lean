@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Co1BSound
 public import CFSG.Certificates.Kernel.LocalCompExcTextSound
 public import CFSG.Sporadic.Co1Patterson.GraphInputs
 public import CFSG.Sporadic.Co1.Module.InvSpec
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,16 +16,12 @@ namespace CFSG.KC.Co1P
 open CFSG.KC.Loop CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KLie.CT CFSG.KC.TreeK
   CFSG.Sporadic.Co1Schreier.Native
 
-theorem shiftLeft_one (w : Nat) : Nat.shiftLeft 1 w = 2 ^ w := by
-  change 1 <<< w = 2 ^ w
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 theorem fieldsK_eq (w : Nat) : ∀ (per c : Nat),
     fieldsK w per c = (List.range per).map fun j => (c >>> (w * j)) % 2 ^ w
   | 0, _ => rfl
   | per + 1, c => by
     change List.cons (Nat.mod c (Nat.shiftLeft 1 w)) (fieldsK w per (Nat.shiftRight c w)) = _
-    rw [fieldsK_eq w per, List.range_succ_eq_map, List.map_cons, List.map_map, shiftLeft_one]
+    rw [fieldsK_eq w per, List.range_succ_eq_map, List.map_cons, List.map_map, shl_one]
     congr 1
     apply List.map_congr_left
     intro a _
@@ -39,21 +37,6 @@ theorem masksK_eq (w per : Nat) : ∀ chunks : List Nat,
     simp only [CFSG.Sporadic.Co1Block.masksOf, List.flatMap_cons]
     rfl
 
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-
-theorem bit_eq (m l : Nat) : Nat.beq (Nat.land (Nat.shiftRight m l) 1) 1 = m.testBit l := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((m >>> l) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  cases h : m / 2 ^ l % 2 == 1
-  · have : m / 2 ^ l % 2 ≠ 1 := by simpa using h
-    rw [decide_eq_false this]
-    exact beq_false_of_ne this
-  · have : m / 2 ^ l % 2 = 1 := by simpa using h
-    rw [decide_eq_true this, this]
-    rfl
-
 theorem bitsK_eq (h m : Nat) : ∀ (k l : Nat),
     bitsK h m k l = ((List.range' l k).filter fun j => m.testBit j).map fun j => (h, j)
   | 0, _ => rfl
@@ -61,7 +44,7 @@ theorem bitsK_eq (h m : Nat) : ∀ (k l : Nat),
     change Bool.rec (motive := fun _ => List (Nat × Nat)) (bitsK h m k (Nat.succ l))
       (List.cons (Prod.mk h l) (bitsK h m k (Nat.succ l)))
       (Nat.beq (Nat.land (Nat.shiftRight m l) 1) 1) = _
-    rw [bit_eq, bitsK_eq h m k, List.range'_succ, List.filter_cons]
+    rw [beq_bit, bitsK_eq h m k, List.range'_succ, List.filter_cons]
     cases m.testBit l <;> rfl
 
 theorem recsFrom_eq (w : Nat) : ∀ (ms : List Nat) (h : Nat),
@@ -375,7 +358,7 @@ theorem orbOK_of_chk {G Gi : Array Rows} {GK GiK : List Nat} {R np : Nat} (hGs :
   obtain ⟨hh, hhi⟩ := CFSG.KC.TreeK.andB_true h12
   obtain ⟨h3, hd⟩ := CFSG.KC.TreeK.andB_true h34
   obtain ⟨hlen, hinv⟩ := CFSG.KC.TreeK.andB_true h3
-  have hlenG : GK.length = ng := by rw [← CFSG.KC.Co1B.lenL_eq]; exact Nat.eq_of_beq_eq_true hlen
+  have hlenG : GK.length = ng := by rw [← Co1Sub.lenL_eq_length]; exact Nat.eq_of_beq_eq_true hlen
   obtain ⟨hGG, hgi⟩ := invsOK_sound GK GiK hinv
   have l1 := walk_length hh
   have l2 := walk_length hhi
@@ -501,7 +484,7 @@ theorem memKT_sound : ∀ (t : KT) (x : Nat), (inorder t).Pairwise (· < ·) →
       · subst h2
         rw [Nat.beq_refl]
         simp
-      · rw [beq_false_of_ne h2]
+      · rw [nbeqF h2]
         simp only [List.mem_append, List.mem_cons]
         apply decide_eq_decide.2
         constructor
@@ -558,14 +541,10 @@ theorem any_eqK_memKT {L : List Nat} {d np : Nat} (hs : sincK (sortP np (modL L)
   · rintro ⟨y, hy, e⟩
     exact ⟨y, hy, (eqK_iff X y).2 e.symm⟩
 
-theorem splitOn_semi' (cs : List Char) :
-    (String.ofList cs).splitOn ";" = (cs.splitOn ';').map String.ofList :=
-  CFSG.KC.G13.splitOn_one ";" ';' rfl rfl (by decide) rfl (by decide) cs
-
 theorem parseWords_wordsC {W : List (List Int)} (hW : W ≠ []) :
     CFSG.Sporadic.Co1Patterson.Native.parseWords (String.ofList (wordsC W)) = W := by
   unfold CFSG.Sporadic.Co1Patterson.Native.parseWords wordsC
-  rw [splitOn_semi', List.splitOn_intercalate ';' _ (by simpa using hW)]
+  rw [CFSG.KC.G13.splitOn_semi, List.splitOn_intercalate ';' _ (by simpa using hW)]
   · rw [List.map_map, List.map_map]
     conv_rhs => rw [← List.map_id W]
     congr 1

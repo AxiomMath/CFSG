@@ -70,3 +70,15 @@ theorem sixModels_iff (G : Type) [Group G] :
         Nonempty (G ≃* PSU3 3 1) ∨ Nonempty (G ≃* quasithinM12)) := Iff.rfl
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem not_le_mc_of_isMf {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) :
+    ¬ M ≤ Mc := fun hMMc => hM.2.1 (hM.1.1.1.2 Mc hq.mc_max.1 hMMc).symm
+
+end CFSG.Quasithin

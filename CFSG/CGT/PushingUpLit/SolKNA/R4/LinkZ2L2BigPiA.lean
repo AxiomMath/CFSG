@@ -181,12 +181,6 @@ theorem pi4Concl_of_model {r : ℕ} (hPi4 : Z2BigModelPi4 r) (hr : 4 ≤ r) {X :
     [Group X] [Finite X] {p f : ℕ} (hm : Z2BigLinkModel r X p f) : Pi4Concl r X :=
   fun Q e H h2 hN g hg K hK ho => hPi4 hr X p f hm Q e H h2 hN g hg K hK ho
 
-private theorem mulAut_congr_conj {A B : Type} [Group A] [Group B] (φ : A ≃* B) (m : A) :
-    MulAut.congr φ (MulAut.conj m) = MulAut.conj (φ m) := by
-  ext x
-  change φ (m * φ.symm x * m⁻¹) = φ m * x * (φ m)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 private theorem map_equivMap_normalizes {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     {Q : Subgroup A} {H : Subgroup (MulAut A)}
     (hN : ∀ β ∈ H, ∀ x ∈ Q, β x ∈ Q) :
@@ -198,13 +192,6 @@ private theorem map_equivMap_normalizes {A B : Type} [Group A] [Group B] (φ : A
   refine ⟨β₀ y, hN β₀ hβ₀ y hy, ?_⟩
   show φ (β₀ y) = MulAut.congr φ β₀ (φ y)
   simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-
-private theorem quatInvolution_equivMapOfInjective {r : ℕ} {A B : Type} [Group A] [Group B]
-    (φ : A ≃* B) (Q : Subgroup A) (e : ↥Q ≃* QuaternionGroup (2 ^ (r - 2))) :
-    quatInvolution r ((Q.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans e) =
-      φ (quatInvolution r e) := by
-  simp only [quatInvolution, MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
-  exact Subgroup.coe_equivMapOfInjective_apply Q φ.toMonoidHom φ.injective (e.symm _)
 
 theorem piCycConcl_congr {r E : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     (hB : PiCycConcl r E B) : PiCycConcl r E A := by
@@ -223,7 +210,7 @@ theorem piCycConcl_congr {r E : ℕ} {A B : Type} [Group A] [Group B] (φ : A �
   have hquat : quatInvolution r e' = φ (quatInvolution r e) :=
     quatInvolution_equivMapOfInjective φ Q e
   apply (MulAut.congr φ).injective
-  rw [map_pow, ← hord, hkey, hquat, ← mulAut_congr_conj φ (quatInvolution r e)]
+  rw [map_pow, ← hord, hkey, hquat, ← congr_conj' φ (quatInvolution r e)]
 
 theorem piQuatConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     (hB : PiQuatConcl r B) : PiQuatConcl r A := by
@@ -253,7 +240,7 @@ theorem piQuatConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃
     exact Subgroup.coe_equivMapOfInjective_apply B₀ (MulAut.congr φ).toMonoidHom
       (MulAut.congr φ).injective (eB.symm _)
   apply (MulAut.congr φ).injective
-  rw [← hcoe, hkey, hquat, ← mulAut_congr_conj φ (quatInvolution r e)]
+  rw [← hcoe, hkey, hquat, ← congr_conj' φ (quatInvolution r e)]
 
 theorem pi4Concl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     (hB : Pi4Concl r B) : Pi4Concl r A := by
@@ -273,12 +260,12 @@ theorem pi4Concl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃* B
   rcases hB Q' e' H' h2' hN' (MulAut.congr φ g) hg' K hK ho' with h | h
   · left
     apply (MulAut.congr φ).injective
-    rw [map_pow, h, hquat, ← mulAut_congr_conj φ (quatInvolution r e)]
+    rw [map_pow, h, hquat, ← congr_conj' φ (quatInvolution r e)]
   · right
     intro hmem
     apply h
     obtain ⟨a, ha⟩ := MonoidHom.mem_range.mp hmem
-    exact ⟨φ a, by rw [← mulAut_congr_conj φ a, ha, map_pow]⟩
+    exact ⟨φ a, by rw [← congr_conj' φ a, ha, map_pow]⟩
 
 end Concl
 

@@ -26,7 +26,7 @@ private theorem card_center_pQuot_facts
   have hi' : i = .sporadic s := hi
   subst hi'
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hL
-  exact ⟨IsPGroup.iff_card.1 (I2611.isPGroup_center_pQuot' hp L),
+  exact ⟨IsPGroup.iff_card.1 (l227_isPGroup_center_pQuot hp L),
     i66_card_center_dvd hT (K := PQuot p L) ⟨hq.1⟩ s e⟩
 
 theorem center_pQuot_eq_bot_of_spor (hT : CFSG.RankThree.PartTwo.Sec4.Census.SporadicMultipliers)

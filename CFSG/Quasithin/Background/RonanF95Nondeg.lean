@@ -44,19 +44,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.RonanF95
-
-lemma ndF95_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c; decide
-
-lemma ndF95_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
-lemma ndF95_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b; decide
 
 lemma ndF95_symm {A : Type*} [CommGroup A] (β : A → A → ZMod 2)
     (hβl : ∀ x y z, β (x * y) z = β x z + β y z) (hβr : ∀ x y z, β x (y * z) = β x y + β x z)
@@ -65,19 +57,19 @@ lemma ndF95_symm {A : Type*} [CommGroup A] (β : A → A → ZMod 2)
     rw [hβl, hβr, hβr]
   have hz := hβalt (u * v)
   rw [e1, hβalt u, hβalt v, zero_add, add_zero] at hz
-  exact ndF95_eq_of_add_eq_zero hz
+  exact zmod2_eq_of_add_eq_zero hz
 
 lemma ndF95_zero_left {A : Type*} [CommGroup A] (β : A → A → ZMod 2)
     (hβl : ∀ x y z, β (x * y) z = β x z + β y z) (z : A) : β 1 z = 0 := by
   have h := hβl 1 1 z
   rw [mul_one] at h
-  exact h.trans (ndF95_add_self _)
+  exact h.trans (two_add_self _)
 
 lemma ndF95_zero_right {A : Type*} [CommGroup A] (β : A → A → ZMod 2)
     (hβr : ∀ x y z, β x (y * z) = β x y + β x z) (z : A) : β z 1 = 0 := by
   have h := hβr z 1 1
   rw [mul_one] at h
-  exact h.trans (ndF95_add_self _)
+  exact h.trans (two_add_self _)
 
 lemma ndF95_iso {A : Type*} [CommGroup A] (q : A → ZMod 2) (β : A → A → ZMod 2)
     (hq : ∀ x y, q (x * y) = q x + q y + β x y) (S : Subgroup A) (hS : ∀ x ∈ S, q x = 0)
@@ -201,7 +193,7 @@ lemma ndF95_radX {A : Type*} [CommGroup A] [Finite A] (hexp : ∀ x : A, x * x =
     intro u hu v hv
     have h := hσalt (u * v) (X.mul_mem hu hv)
     rw [hβl, hS2 u u v, hS2 v u v, hσalt u hu, hσalt v hv, zero_add, add_zero] at h
-    exact ndF95_eq_of_add_eq_zero h
+    exact zmod2_eq_of_add_eq_zero h
   have hA : ∃ u ∈ X, ∃ v ∈ X, β u (b v * v) ≠ 0 := by
     obtain ⟨p, r, hpr⟩ := hβ0
     have hp : p ∈ X ⊔ Y := by rw [hXY.sup_eq_top]; exact Subgroup.mem_top p
@@ -350,14 +342,14 @@ theorem nondeg_of_rad_Y {A : Type*} [CommGroup A] [Finite A] (hexp : ∀ x : A, 
       (fun v₁ v₂ w => hβl ((Additive.toMul v₁ : X) : A) ((Additive.toMul v₂ : X) : A)
         ((Additive.toMul w : Y) : A))
       (fun c v w => by
-        rcases ndF95_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul, zero_smul]
           exact hβ1 _
         · rw [one_smul, one_smul])
       (fun v w₁ w₂ => hβr ((Additive.toMul v : X) : A) ((Additive.toMul w₁ : Y) : A)
         ((Additive.toMul w₂ : Y) : A))
       (fun c v w => by
-        rcases ndF95_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul, zero_smul]
           exact hβ1r _
         · rw [one_smul, one_smul])

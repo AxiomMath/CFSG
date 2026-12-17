@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
 public import CFSG.Quasithin.Vol2.Ch11SecDFStar
 public import CFSG.Quasithin.Vol2.Ch11SecDO22
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -16,21 +18,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem commutator_subgroupOf [Group G] {G₁ P X : Subgroup G} (hP : P ≤ G₁) (hX : X ≤ G₁) :
-    ⁅P.subgroupOf G₁, X.subgroupOf G₁⁆ = ⁅P, X⁆.subgroupOf G₁ := by
-  apply Subgroup.map_injective G₁.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hP,
-    Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le
-      ((Subgroup.commutator_mono hP hX).trans (commutator_le_self' G₁))]
-
 theorem isElemAbelian_map_of_frattini [Finite G] {G₁ P : Subgroup G} (hP2 : IsPGroup 2 P)
     (hΦ : (frattini ↥P).map P.subtype ≤ pCoreOf 2 G₁) :
     IsElemAbelian 2 ((P.subgroupOf G₁).map (QuotientGroup.mk' (CFSG.pCore 2 ↥G₁))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hker : ∀ g : ↥G₁, (g : G) ∈ pCoreOf 2 G₁ →
       QuotientGroup.mk' (CFSG.pCore 2 ↥G₁) g = 1 := fun g hg => by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf,
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
     exact hg
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
@@ -41,7 +35,7 @@ theorem isElemAbelian_map_of_frattini [Finite G] {G₁ P : Subgroup G} (hP2 : Is
       QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     have hc := CFSG.SectionRank.Ccomm.commutator_mem_frattini hP2 (⟨a', ha'⟩ : ↥P) ⟨b', hb'⟩
     have hc' : ⁅a', b'⁆ ∈ CFSG.pCore 2 ↥G₁ := by
-      rw [← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+      rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
       exact hΦ ⟨_, hc, rfl⟩
     have hn := (CFSG.pCore_normal (p := 2) (G := ↥G₁)).conj_mem _ (Subgroup.inv_mem _ hc')
       (a' * b')⁻¹
@@ -76,7 +70,7 @@ theorem commutator_le_pCoreOf_of_perfectCore [Finite G] {G₁ Y P X : Subgroup G
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥G₁) with hπdef
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : ∀ g : ↥G₁, π g = 1 ↔ (g : G) ∈ pCoreOf 2 G₁ := fun g => by
-    rw [hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf,
+    rw [hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
   have hO2 := pCore_two_quotient_eq_bot ↥G₁
   have hY'n : (Y.subgroupOf G₁).Normal :=
@@ -87,7 +81,7 @@ theorem commutator_le_pCoreOf_of_perfectCore [Finite G] {G₁ Y P X : Subgroup G
     have hc : (CFSG.pCore 2 ↥Ŷ).Characteristic := pCore_characteristic' 2 ↥Ŷ
     have hle := (CFSG.LieType.BorelTits.le_pCore 2 (normal_map_of_characteristic hŶn hc)
       ((CFSG.pCore_isPGroup (p := 2) (G := ↥Ŷ)).map Ŷ.subtype)).trans_eq
-        (SecA.open_pCore_eq 2 _)
+        (Open.pCore_eq_pCore 2 _)
     rw [hO2, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ Ŷ.subtype_injective] at hle
     exact hle
   set Ph := (P.subgroupOf G₁).map π with hPhdef
@@ -98,7 +92,7 @@ theorem commutator_le_pCoreOf_of_perfectCore [Finite G] {G₁ Y P X : Subgroup G
     exact Odd.of_dvd_nat hXodd h1
   have hPh2 : IsPGroup 2 Ph := (hP2.of_equiv (Subgroup.subgroupOfEquivOfLe hPG).symm).map π
   have hPhX : ⁅Ph, Xh⁆ = Ph := by
-    rw [hPhdef, hXhdef, ← Subgroup.map_commutator, commutator_subgroupOf hPG hXG, hPX]
+    rw [hPhdef, hXhdef, ← Subgroup.map_commutator, c23ne_subgroupOf_commutator hPG hXG, hPX]
   have hΦ' : frattiniIn Ph = ⊥ :=
     C2Nine.frattiniIn_eq_bot_of_isElemAbelian (isElemAbelian_map_of_frattini hP2 hΦ)
   have hA := a126_one (H := ⊤) (X := Xh) (V := Ph) le_top (opResidual_eq_self_of_odd hXhodd)
@@ -150,7 +144,7 @@ theorem commutator_le_pCoreOf_of_perfectCore [Finite G] {G₁ Y P X : Subgroup G
     have hzc' : (z : ↥G₁ ⧸ CFSG.pCore 2 ↥G₁) ∈ (perfectCore (Y.subgroupOf G₁)).map π := by
       rw [map_perfectCore]
       exact hzc
-    rw [← SecA.perfectCore_subgroupOf hYG] at hzc'
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore hYG] at hzc'
     obtain ⟨w, hw, hwz⟩ := hzc'
     refine Subtype.ext ((hφ_apply z).trans ?_)
     rw [← hwz]

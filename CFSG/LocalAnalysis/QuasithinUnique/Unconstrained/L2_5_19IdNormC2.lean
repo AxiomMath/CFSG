@@ -36,7 +36,7 @@ theorem normalC_case2 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
     exact ⟨E, hEK.trans c.K_le, hE, hE4⟩
   have hj2' : j ^ 2 = 1 := by rw [sq]; exact hj2
   have hi2' : i ^ 2 = 1 := by rw [sq]; exact hi2
-  have hpc : pCoreOf 2 (Subgroup.centralizer ({j} : Set G)) ≠ ⊥ := pCoreOf_centralizer_ne_bot hj1 hj2
+  have hpc : pCoreOf 2 (Subgroup.centralizer ({j} : Set G)) ≠ ⊥ := H13.L32A.pCoreOf_centralizer_ne_bot hj1 hj2
   obtain ⟨hKY, hcase⟩ := step2 hI.i32 hI.p121_3 hI.p121_5 hsimple hnonab hq hj1 hj2' hi1 hi2' hji
     hX hXe hX4
   have hE9 := c.hasE9_quotient hI.threeRank
@@ -88,7 +88,7 @@ theorem normalC_case2 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
     have hJq : CFSG.IsQuasisimple ↥J := BenderBranch.isQuasisimple_of_isComponentIn hJ
     have hJc : J ∈ cComp (Subgroup.centralizer ({j} : Set G)) := mem_cComp_of_isComponentIn hJ
     rcases hI.p121_3 G hsimple hnonab hq _ hpc J hJc with hnorm | ⟨-, hlist⟩
-    · exact hJne ((BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hnorm hiCj)).symm)
+    · exact hJne ((OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hnorm hiCj)).symm)
     · obtain ⟨f⟩ := hiso
       exact false_of_isList_of_hasE9 hI.threeRank hJq (HasElemAb.of_mulEquiv f.symm hE9) hlist
 

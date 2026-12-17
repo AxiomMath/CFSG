@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.HeightSeries
 public import CFSG.LieType.Chevalley.BruhatCellFactorization
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
 public import CFSG.LieType.Chevalley.RootCommutatorReduction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,28 +16,6 @@ open scoped IsMulCommutative
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CFSG.SeitzReduction
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
-
-private theorem e6ia_F2_eq_zero_or_one (c : F2) : c = 0 ∨ c = 1 := by
-  have hK : Nat.card F2 = 2 := GaloisField.card 2 1 (by omega)
-  have : Finite F2 := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype F2 := Fintype.ofFinite F2
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  have h' : c * (c - 1) = 0 := by rw [mul_sub, h, mul_one, sub_self]
-  rcases mul_eq_zero.1 h' with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
-private theorem e6ia_xr_mul_self
-    (γ : Fin Tag.E6.rank → ℤ) : xr γ * xr γ = 1 := by
-  apply Subtype.ext
-  show pinnedX .E6 F2 γ 1 * pinnedX .E6 F2 γ 1 = 1
-  rw [← pinnedX_add, show (1 : F2) + 1 = 0 by rw [one_add_one_eq_two, gf2_two], pinnedX_zero]
-
-private theorem e6ia_xr_inv
-    (γ : Fin Tag.E6.rank → ℤ) : (xr γ)⁻¹ = xr γ := by
-  rw [inv_eq_iff_mul_eq_one]
-  exact e6ia_xr_mul_self γ
 
 private theorem e6ia_mul_inv_rev (a b : EC) : (a * b)⁻¹ = b⁻¹ * a⁻¹ :=
   mul_inv_rev a b
@@ -129,7 +108,7 @@ private theorem e6ia_zElt_mem_z0E
 
 private theorem e6ia_zElt_mul_self
     (i : Fin 8) : e6ia_zElt i * e6ia_zElt i = 1 :=
-  by simpa only [e6ia_zElt] using e6ia_xr_mul_self (e6ia_zRt i)
+  by simpa only [e6ia_zElt] using e6iq_xr_mul_self (e6ia_zRt i)
 
 private theorem e6ia_zElt_comm
     (i j : Fin 8) :
@@ -190,7 +169,7 @@ private theorem e6ia_qRoots_ne_neg
     {γ α : Fin Tag.E6.rank → ℤ} (hγ0 : iform γ lamE = 0) (hα : α ∈ qRoots) : γ ≠ -α := by
   intro h
   have h3 : iform γ lamE = iform (-α) lamE := congrArg (fun v => iform v lamE) h
-  rw [hγ0, iform_neg_left] at h3
+  rw [hγ0, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h3
   have hpos : 0 < iform α lamE := hα.2
   omega
 
@@ -204,7 +183,7 @@ private theorem e6ia_zRoots_ne_neg
     {γ α : Fin Tag.E6.rank → ℤ} (hγ0 : iform γ lamE = 0) (hα : α ∈ zRoots) : γ ≠ -α := by
   intro h
   have h3 : iform γ lamE = iform (-α) lamE := congrArg (fun v => iform v lamE) h
-  rw [hγ0, iform_neg_left] at h3
+  rw [hγ0, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h3
   have hpos : iform α lamE = 2 := hα.2
   omega
 
@@ -272,22 +251,17 @@ private theorem e6ia_zPow_single
   · intro h
     exact absurd (Finset.mem_univ i) h
 
-private theorem e6ia_zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c; decide
-
-private theorem e6ia_zmod2_val_zero : (0 : ZMod 2).val = 0 := rfl
-private theorem e6ia_zmod2_val_one : (1 : ZMod 2).val = 1 := rfl
 private theorem e6ia_zmod2_val_two : ((1 : ZMod 2) + 1).val = 0 := rfl
 
 private theorem e6ia_pow_val_add
     (i : Fin 8) (a b : ZMod 2) :
     e6ia_zElt i ^ ((a + b).val) = e6ia_zElt i ^ a.val * e6ia_zElt i ^ b.val := by
-  rcases e6ia_zmod2_eq_zero_or_one a with rfl | rfl <;>
-    rcases e6ia_zmod2_eq_zero_or_one b with rfl | rfl
-  · simp only [add_zero, e6ia_zmod2_val_zero, pow_zero, mul_one]
-  · simp only [zero_add, e6ia_zmod2_val_zero, e6ia_zmod2_val_one, pow_zero, pow_one, one_mul]
-  · simp only [add_zero, e6ia_zmod2_val_zero, e6ia_zmod2_val_one, pow_zero, pow_one, mul_one]
-  · rw [e6ia_zmod2_val_two, e6ia_zmod2_val_one, pow_zero, pow_one, e6ia_zElt_mul_self]
+  rcases zmod2_cases a with rfl | rfl <;>
+    rcases zmod2_cases b with rfl | rfl
+  · simp only [add_zero, CFSG.val_zero2, pow_zero, mul_one]
+  · simp only [zero_add, CFSG.val_zero2, val_one2, pow_zero, pow_one, one_mul]
+  · simp only [add_zero, CFSG.val_zero2, val_one2, pow_zero, pow_one, mul_one]
+  · rw [e6ia_zmod2_val_two, val_one2, pow_zero, pow_one, e6ia_zElt_mul_self]
 
 private theorem e6ia_zPow_add
     (v w : Fin 8 → ZMod 2) :
@@ -313,7 +287,7 @@ private theorem e6ia_conj_zElt
   have hne' : γ ≠ -e6ia_zRt i := by
     intro h
     have h3 : iform γ lamE = iform (-(e6ia_zRt i)) lamE := congrArg (fun v => iform v lamE) h
-    rw [hγ0, iform_neg_left] at h3
+    rw [hγ0, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h3
     omega
   by_cases hr : IsRoot .E6 (γ + e6ia_zRt i)
   · have hlev : iform (γ + e6ia_zRt i) lamE = 2 := by
@@ -364,7 +338,7 @@ private theorem e6ia_sum_single_supp (v : Fin 8 → ZMod 2) :
     simp only [Pi.single_apply]
     rw [ite_eq_right]
     intro h; exact hi.2 (h ▸ hj)
-  · have hvj : v j = 1 := (e6ia_zmod2_eq_zero_or_one (v j)).resolve_left hj
+  · have hvj : v j = 1 := (zmod2_cases (v j)).resolve_left hj
     rw [hvj]
     rw [Finset.sum_eq_single j]
     · rw [Pi.single_eq_same]
@@ -452,13 +426,13 @@ theorem invWord_mem_normalizer_rE
       · intro y hy
         rcases hy with rfl | rfl
         ·
-          rw [e6ia_xr_inv ![1, 2, 2, 3, 2, 1]]
+          rw [e6ae_xr_inv ![1, 2, 2, 3, 2, 1]]
           rw [← e6ia_zPow_vR1, e6ia_conj_zPow ![1, 2, 2, 3, 2, 1] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR1]
           rw [show Matrix.mulVec (e6ia_zMat ![1, 2, 2, 3, 2, 1]) e6ia_vR1 = e6ia_vR1 from by decide]
           rw [e6ia_zPow_vR1]
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
-          rw [e6ia_xr_inv ![1, 2, 2, 3, 2, 1]]
+          rw [e6ae_xr_inv ![1, 2, 2, 3, 2, 1]]
           rw [← e6ia_zPow_vR2, e6ia_conj_zPow ![1, 2, 2, 3, 2, 1] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR2]
           rw [show Matrix.mulVec (e6ia_zMat ![1, 2, 2, 3, 2, 1]) e6ia_vR2 = e6ia_vR2 from by decide]
           rw [e6ia_zPow_vR2]
@@ -486,13 +460,13 @@ theorem invWord_mem_normalizer_rE
       · intro y hy
         rcases hy with rfl | rfl
         ·
-          rw [e6ia_xr_inv ![-1, -2, -2, -3, -2, -1]]
+          rw [e6ae_xr_inv ![-1, -2, -2, -3, -2, -1]]
           rw [← e6ia_zPow_vR1, e6ia_conj_zPow ![-1, -2, -2, -3, -2, -1] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR1]
           rw [show Matrix.mulVec (e6ia_zMat ![-1, -2, -2, -3, -2, -1]) e6ia_vR1 = e6ia_vR1 from by decide]
           rw [e6ia_zPow_vR1]
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
-          rw [e6ia_xr_inv ![-1, -2, -2, -3, -2, -1]]
+          rw [e6ae_xr_inv ![-1, -2, -2, -3, -2, -1]]
           rw [← e6ia_zPow_vR2, e6ia_conj_zPow ![-1, -2, -2, -3, -2, -1] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR2]
           rw [show Matrix.mulVec (e6ia_zMat ![-1, -2, -2, -3, -2, -1]) e6ia_vR2 = e6ia_vR2 from by decide]
           rw [e6ia_zPow_vR2]
@@ -520,13 +494,13 @@ theorem invWord_mem_normalizer_rE
       · intro y hy
         rcases hy with rfl | rfl
         ·
-          rw [e6ia_xr_inv ![0, 0, 0, 1, 0, 0]]
+          rw [e6ae_xr_inv ![0, 0, 0, 1, 0, 0]]
           rw [← e6ia_zPow_vR1, e6ia_conj_zPow ![0, 0, 0, 1, 0, 0] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR1]
           rw [show Matrix.mulVec (e6ia_zMat ![0, 0, 0, 1, 0, 0]) e6ia_vR1 = e6ia_vR1 from by decide]
           rw [e6ia_zPow_vR1]
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
-          rw [e6ia_xr_inv ![0, 0, 0, 1, 0, 0]]
+          rw [e6ae_xr_inv ![0, 0, 0, 1, 0, 0]]
           rw [← e6ia_zPow_vR2, e6ia_conj_zPow ![0, 0, 0, 1, 0, 0] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR2]
           rw [show Matrix.mulVec (e6ia_zMat ![0, 0, 0, 1, 0, 0]) e6ia_vR2 = e6ia_vR2 from by decide]
           rw [e6ia_zPow_vR2]
@@ -554,13 +528,13 @@ theorem invWord_mem_normalizer_rE
       · intro y hy
         rcases hy with rfl | rfl
         ·
-          rw [e6ia_xr_inv ![0, 0, 0, -1, 0, 0]]
+          rw [e6ae_xr_inv ![0, 0, 0, -1, 0, 0]]
           rw [← e6ia_zPow_vR1, e6ia_conj_zPow ![0, 0, 0, -1, 0, 0] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR1]
           rw [show Matrix.mulVec (e6ia_zMat ![0, 0, 0, -1, 0, 0]) e6ia_vR1 = e6ia_vR1 from by decide]
           rw [e6ia_zPow_vR1]
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
-          rw [e6ia_xr_inv ![0, 0, 0, -1, 0, 0]]
+          rw [e6ae_xr_inv ![0, 0, 0, -1, 0, 0]]
           rw [← e6ia_zPow_vR2, e6ia_conj_zPow ![0, 0, 0, -1, 0, 0] (by exact CFSG.LieType.Chevalley.RootOps.isRootB_iff.1 (by decide)) (by decide) e6ia_vR2]
           rw [show Matrix.mulVec (e6ia_zMat ![0, 0, 0, -1, 0, 0]) e6ia_vR2 = e6ia_vR2 from by decide]
           rw [e6ia_zPow_vR2]
@@ -597,7 +571,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![1, 0, 0, 0, 0, 0] * xr ![-1, 0, 0, 0, 0, 0])⁻¹ = xr ![-1, 0, 0, 0, 0, 0] * xr ![1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![-1, 0, 0, 0, 0, 0], e6ia_xr_inv ![1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![-1, 0, 0, 0, 0, 0], e6ae_xr_inv ![1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![-1, 0, 0, 0, 0, 0] * xr ![1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR1 * (xr ![-1, 0, 0, 0, 0, 0] * xr ![1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![-1, 0, 0, 0, 0, 0] * (xr ![1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR1 * (xr ![1, 0, 0, 0, 0, 0])⁻¹) * (xr ![-1, 0, 0, 0, 0, 0])⁻¹ by group]
@@ -608,7 +582,7 @@ theorem invWord_mem_normalizer_rE
           exact mul_mem (Subgroup.subset_closure (Or.inl rfl)) (Subgroup.subset_closure (Or.inr rfl))
         ·
           rw [show (xr ![1, 0, 0, 0, 0, 0] * xr ![-1, 0, 0, 0, 0, 0])⁻¹ = xr ![-1, 0, 0, 0, 0, 0] * xr ![1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![-1, 0, 0, 0, 0, 0], e6ia_xr_inv ![1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![-1, 0, 0, 0, 0, 0], e6ae_xr_inv ![1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![-1, 0, 0, 0, 0, 0] * xr ![1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR2 * (xr ![-1, 0, 0, 0, 0, 0] * xr ![1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![-1, 0, 0, 0, 0, 0] * (xr ![1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR2 * (xr ![1, 0, 0, 0, 0, 0])⁻¹) * (xr ![-1, 0, 0, 0, 0, 0])⁻¹ by group]
@@ -649,7 +623,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, 1])⁻¹ = xr ![0, 0, 0, 0, 0, 1] * xr ![1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, 1], e6ia_xr_inv ![1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, 1], e6ae_xr_inv ![1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 0, 0, 0, 0, 1] * xr ![1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR1 * (xr ![0, 0, 0, 0, 0, 1] * xr ![1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, 1] * (xr ![1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR1 * (xr ![1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, 1])⁻¹ by group]
@@ -660,7 +634,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
           rw [show (xr ![1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, 1])⁻¹ = xr ![0, 0, 0, 0, 0, 1] * xr ![1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, 1], e6ia_xr_inv ![1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, 1], e6ae_xr_inv ![1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 0, 0, 0, 0, 1] * xr ![1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR2 * (xr ![0, 0, 0, 0, 0, 1] * xr ![1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, 1] * (xr ![1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR2 * (xr ![1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, 1])⁻¹ by group]
@@ -701,7 +675,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, -1])⁻¹ = xr ![0, 0, 0, 0, 0, -1] * xr ![1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, -1], e6ia_xr_inv ![1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, -1], e6ae_xr_inv ![1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 0, 0, 0, 0, -1] * xr ![1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR1 * (xr ![0, 0, 0, 0, 0, -1] * xr ![1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, -1] * (xr ![1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR1 * (xr ![1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, -1])⁻¹ by group]
@@ -712,7 +686,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inr rfl)
         ·
           rw [show (xr ![1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, -1])⁻¹ = xr ![0, 0, 0, 0, 0, -1] * xr ![1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, -1], e6ia_xr_inv ![1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, -1], e6ae_xr_inv ![1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 0, 0, 0, 0, -1] * xr ![1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR2 * (xr ![0, 0, 0, 0, 0, -1] * xr ![1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, -1] * (xr ![1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR2 * (xr ![1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, -1])⁻¹ by group]
@@ -753,7 +727,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![-1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, 1])⁻¹ = xr ![0, 0, 0, 0, 0, 1] * xr ![-1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, 1], e6ia_xr_inv ![-1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, 1], e6ae_xr_inv ![-1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 0, 0, 0, 0, 1] * xr ![-1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR1 * (xr ![0, 0, 0, 0, 0, 1] * xr ![-1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, 1] * (xr ![-1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR1 * (xr ![-1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, 1])⁻¹ by group]
@@ -764,7 +738,7 @@ theorem invWord_mem_normalizer_rE
           exact mul_mem (Subgroup.subset_closure (Or.inl rfl)) (Subgroup.subset_closure (Or.inr rfl))
         ·
           rw [show (xr ![-1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, 1])⁻¹ = xr ![0, 0, 0, 0, 0, 1] * xr ![-1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, 1], e6ia_xr_inv ![-1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, 1], e6ae_xr_inv ![-1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 0, 0, 0, 0, 1] * xr ![-1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR2 * (xr ![0, 0, 0, 0, 0, 1] * xr ![-1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, 1] * (xr ![-1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR2 * (xr ![-1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, 1])⁻¹ by group]
@@ -805,7 +779,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![-1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, -1])⁻¹ = xr ![0, 0, 0, 0, 0, -1] * xr ![-1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, -1], e6ia_xr_inv ![-1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, -1], e6ae_xr_inv ![-1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 0, 0, 0, 0, -1] * xr ![-1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR1 * (xr ![0, 0, 0, 0, 0, -1] * xr ![-1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, -1] * (xr ![-1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR1 * (xr ![-1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, -1])⁻¹ by group]
@@ -816,7 +790,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
           rw [show (xr ![-1, 0, 0, 0, 0, 0] * xr ![0, 0, 0, 0, 0, -1])⁻¹ = xr ![0, 0, 0, 0, 0, -1] * xr ![-1, 0, 0, 0, 0, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, -1], e6ia_xr_inv ![-1, 0, 0, 0, 0, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, -1], e6ae_xr_inv ![-1, 0, 0, 0, 0, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 0, 0, 0, 0, -1] * xr ![-1, 0, 0, 0, 0, 0]) * e6ia_zPow e6ia_vR2 * (xr ![0, 0, 0, 0, 0, -1] * xr ![-1, 0, 0, 0, 0, 0])⁻¹ =
               xr ![0, 0, 0, 0, 0, -1] * (xr ![-1, 0, 0, 0, 0, 0] * e6ia_zPow e6ia_vR2 * (xr ![-1, 0, 0, 0, 0, 0])⁻¹) * (xr ![0, 0, 0, 0, 0, -1])⁻¹ by group]
@@ -857,7 +831,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![0, 0, 0, 0, 0, 1] * xr ![0, 0, 0, 0, 0, -1])⁻¹ = xr ![0, 0, 0, 0, 0, -1] * xr ![0, 0, 0, 0, 0, 1] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, -1], e6ia_xr_inv ![0, 0, 0, 0, 0, 1]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, -1], e6ae_xr_inv ![0, 0, 0, 0, 0, 1]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 0, 0, 0, 0, -1] * xr ![0, 0, 0, 0, 0, 1]) * e6ia_zPow e6ia_vR1 * (xr ![0, 0, 0, 0, 0, -1] * xr ![0, 0, 0, 0, 0, 1])⁻¹ =
               xr ![0, 0, 0, 0, 0, -1] * (xr ![0, 0, 0, 0, 0, 1] * e6ia_zPow e6ia_vR1 * (xr ![0, 0, 0, 0, 0, 1])⁻¹) * (xr ![0, 0, 0, 0, 0, -1])⁻¹ by group]
@@ -868,7 +842,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inr rfl)
         ·
           rw [show (xr ![0, 0, 0, 0, 0, 1] * xr ![0, 0, 0, 0, 0, -1])⁻¹ = xr ![0, 0, 0, 0, 0, -1] * xr ![0, 0, 0, 0, 0, 1] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 0, 0, 0, 0, -1], e6ia_xr_inv ![0, 0, 0, 0, 0, 1]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 0, 0, 0, 0, -1], e6ae_xr_inv ![0, 0, 0, 0, 0, 1]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 0, 0, 0, 0, -1] * xr ![0, 0, 0, 0, 0, 1]) * e6ia_zPow e6ia_vR2 * (xr ![0, 0, 0, 0, 0, -1] * xr ![0, 0, 0, 0, 0, 1])⁻¹ =
               xr ![0, 0, 0, 0, 0, -1] * (xr ![0, 0, 0, 0, 0, 1] * e6ia_zPow e6ia_vR2 * (xr ![0, 0, 0, 0, 0, 1])⁻¹) * (xr ![0, 0, 0, 0, 0, -1])⁻¹ by group]
@@ -909,7 +883,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![1, 1, 1, 2, 1, 1] * xr ![0, 1, 1, 2, 1, 0])⁻¹ = xr ![0, 1, 1, 2, 1, 0] * xr ![1, 1, 1, 2, 1, 1] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 1, 1, 2, 1, 0], e6ia_xr_inv ![1, 1, 1, 2, 1, 1]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 1, 1, 2, 1, 0], e6ae_xr_inv ![1, 1, 1, 2, 1, 1]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 1, 1, 2, 1, 0] * xr ![1, 1, 1, 2, 1, 1]) * e6ia_zPow e6ia_vR1 * (xr ![0, 1, 1, 2, 1, 0] * xr ![1, 1, 1, 2, 1, 1])⁻¹ =
               xr ![0, 1, 1, 2, 1, 0] * (xr ![1, 1, 1, 2, 1, 1] * e6ia_zPow e6ia_vR1 * (xr ![1, 1, 1, 2, 1, 1])⁻¹) * (xr ![0, 1, 1, 2, 1, 0])⁻¹ by group]
@@ -920,7 +894,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
           rw [show (xr ![1, 1, 1, 2, 1, 1] * xr ![0, 1, 1, 2, 1, 0])⁻¹ = xr ![0, 1, 1, 2, 1, 0] * xr ![1, 1, 1, 2, 1, 1] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 1, 1, 2, 1, 0], e6ia_xr_inv ![1, 1, 1, 2, 1, 1]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 1, 1, 2, 1, 0], e6ae_xr_inv ![1, 1, 1, 2, 1, 1]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 1, 1, 2, 1, 0] * xr ![1, 1, 1, 2, 1, 1]) * e6ia_zPow e6ia_vR2 * (xr ![0, 1, 1, 2, 1, 0] * xr ![1, 1, 1, 2, 1, 1])⁻¹ =
               xr ![0, 1, 1, 2, 1, 0] * (xr ![1, 1, 1, 2, 1, 1] * e6ia_zPow e6ia_vR2 * (xr ![1, 1, 1, 2, 1, 1])⁻¹) * (xr ![0, 1, 1, 2, 1, 0])⁻¹ by group]
@@ -961,7 +935,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![1, 1, 1, 1, 1, 1] * xr ![0, 1, 1, 1, 1, 0])⁻¹ = xr ![0, 1, 1, 1, 1, 0] * xr ![1, 1, 1, 1, 1, 1] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 1, 1, 1, 1, 0], e6ia_xr_inv ![1, 1, 1, 1, 1, 1]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 1, 1, 1, 1, 0], e6ae_xr_inv ![1, 1, 1, 1, 1, 1]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![0, 1, 1, 1, 1, 0] * xr ![1, 1, 1, 1, 1, 1]) * e6ia_zPow e6ia_vR1 * (xr ![0, 1, 1, 1, 1, 0] * xr ![1, 1, 1, 1, 1, 1])⁻¹ =
               xr ![0, 1, 1, 1, 1, 0] * (xr ![1, 1, 1, 1, 1, 1] * e6ia_zPow e6ia_vR1 * (xr ![1, 1, 1, 1, 1, 1])⁻¹) * (xr ![0, 1, 1, 1, 1, 0])⁻¹ by group]
@@ -972,7 +946,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
           rw [show (xr ![1, 1, 1, 1, 1, 1] * xr ![0, 1, 1, 1, 1, 0])⁻¹ = xr ![0, 1, 1, 1, 1, 0] * xr ![1, 1, 1, 1, 1, 1] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![0, 1, 1, 1, 1, 0], e6ia_xr_inv ![1, 1, 1, 1, 1, 1]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![0, 1, 1, 1, 1, 0], e6ae_xr_inv ![1, 1, 1, 1, 1, 1]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![0, 1, 1, 1, 1, 0] * xr ![1, 1, 1, 1, 1, 1]) * e6ia_zPow e6ia_vR2 * (xr ![0, 1, 1, 1, 1, 0] * xr ![1, 1, 1, 1, 1, 1])⁻¹ =
               xr ![0, 1, 1, 1, 1, 0] * (xr ![1, 1, 1, 1, 1, 1] * e6ia_zPow e6ia_vR2 * (xr ![1, 1, 1, 1, 1, 1])⁻¹) * (xr ![0, 1, 1, 1, 1, 0])⁻¹ by group]
@@ -1013,7 +987,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![0, -1, -1, -1, -1, 0] * xr ![-1, -1, -1, -1, -1, -1])⁻¹ = xr ![-1, -1, -1, -1, -1, -1] * xr ![0, -1, -1, -1, -1, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![-1, -1, -1, -1, -1, -1], e6ia_xr_inv ![0, -1, -1, -1, -1, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![-1, -1, -1, -1, -1, -1], e6ae_xr_inv ![0, -1, -1, -1, -1, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![-1, -1, -1, -1, -1, -1] * xr ![0, -1, -1, -1, -1, 0]) * e6ia_zPow e6ia_vR1 * (xr ![-1, -1, -1, -1, -1, -1] * xr ![0, -1, -1, -1, -1, 0])⁻¹ =
               xr ![-1, -1, -1, -1, -1, -1] * (xr ![0, -1, -1, -1, -1, 0] * e6ia_zPow e6ia_vR1 * (xr ![0, -1, -1, -1, -1, 0])⁻¹) * (xr ![-1, -1, -1, -1, -1, -1])⁻¹ by group]
@@ -1024,7 +998,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
           rw [show (xr ![0, -1, -1, -1, -1, 0] * xr ![-1, -1, -1, -1, -1, -1])⁻¹ = xr ![-1, -1, -1, -1, -1, -1] * xr ![0, -1, -1, -1, -1, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![-1, -1, -1, -1, -1, -1], e6ia_xr_inv ![0, -1, -1, -1, -1, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![-1, -1, -1, -1, -1, -1], e6ae_xr_inv ![0, -1, -1, -1, -1, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![-1, -1, -1, -1, -1, -1] * xr ![0, -1, -1, -1, -1, 0]) * e6ia_zPow e6ia_vR2 * (xr ![-1, -1, -1, -1, -1, -1] * xr ![0, -1, -1, -1, -1, 0])⁻¹ =
               xr ![-1, -1, -1, -1, -1, -1] * (xr ![0, -1, -1, -1, -1, 0] * e6ia_zPow e6ia_vR2 * (xr ![0, -1, -1, -1, -1, 0])⁻¹) * (xr ![-1, -1, -1, -1, -1, -1])⁻¹ by group]
@@ -1065,7 +1039,7 @@ theorem invWord_mem_normalizer_rE
         rcases hy with rfl | rfl
         ·
           rw [show (xr ![0, -1, -1, -2, -1, 0] * xr ![-1, -1, -1, -2, -1, -1])⁻¹ = xr ![-1, -1, -1, -2, -1, -1] * xr ![0, -1, -1, -2, -1, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![-1, -1, -1, -2, -1, -1], e6ia_xr_inv ![0, -1, -1, -2, -1, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![-1, -1, -1, -2, -1, -1], e6ae_xr_inv ![0, -1, -1, -2, -1, 0]]]
           rw [← e6ia_zPow_vR1]
           rw [show (xr ![-1, -1, -1, -2, -1, -1] * xr ![0, -1, -1, -2, -1, 0]) * e6ia_zPow e6ia_vR1 * (xr ![-1, -1, -1, -2, -1, -1] * xr ![0, -1, -1, -2, -1, 0])⁻¹ =
               xr ![-1, -1, -1, -2, -1, -1] * (xr ![0, -1, -1, -2, -1, 0] * e6ia_zPow e6ia_vR1 * (xr ![0, -1, -1, -2, -1, 0])⁻¹) * (xr ![-1, -1, -1, -2, -1, -1])⁻¹ by group]
@@ -1076,7 +1050,7 @@ theorem invWord_mem_normalizer_rE
           exact Subgroup.subset_closure (Or.inl rfl)
         ·
           rw [show (xr ![0, -1, -1, -2, -1, 0] * xr ![-1, -1, -1, -2, -1, -1])⁻¹ = xr ![-1, -1, -1, -2, -1, -1] * xr ![0, -1, -1, -2, -1, 0] by
-            rw [e6ia_mul_inv_rev, e6ia_xr_inv ![-1, -1, -1, -2, -1, -1], e6ia_xr_inv ![0, -1, -1, -2, -1, 0]]]
+            rw [e6ia_mul_inv_rev, e6ae_xr_inv ![-1, -1, -1, -2, -1, -1], e6ae_xr_inv ![0, -1, -1, -2, -1, 0]]]
           rw [← e6ia_zPow_vR2]
           rw [show (xr ![-1, -1, -1, -2, -1, -1] * xr ![0, -1, -1, -2, -1, 0]) * e6ia_zPow e6ia_vR2 * (xr ![-1, -1, -1, -2, -1, -1] * xr ![0, -1, -1, -2, -1, 0])⁻¹ =
               xr ![-1, -1, -1, -2, -1, -1] * (xr ![0, -1, -1, -2, -1, 0] * e6ia_zPow e6ia_vR2 * (xr ![0, -1, -1, -2, -1, 0])⁻¹) * (xr ![-1, -1, -1, -2, -1, -1])⁻¹ by group]
@@ -1094,41 +1068,6 @@ private theorem e6ia_l1Root_isRoot
 private theorem e6ia_l1Root_level 
     (i : Fin 16) : iform (l1Root i) lamE = 1 := by
   fin_cases i <;> decide
-
-private theorem e6ia_qE_closure :
-    qE = Subgroup.closure {g : EC | ∃ β ∈ qRoots, xr β = g} := by
-  ext q
-  constructor
-  · intro hq
-    have hq' : (q : ModGL .E6 F2) ∈ rootSpan .E6 F2 qRoots := by
-      rwa [show qE = (rootSpan .E6 F2 qRoots).subgroupOf (adjointGroup .E6 F2) from rfl,
-        Subgroup.mem_subgroupOf] at hq
-    have hmap : (q : ModGL .E6 F2) ∈
-        (Subgroup.closure {g : EC | ∃ β ∈ qRoots, xr β = g}).map
-          (adjointGroup .E6 F2).subtype := by
-      have hle : rootSpan .E6 F2 qRoots ≤
-          (Subgroup.closure {g : EC | ∃ β ∈ qRoots, xr β = g}).map
-            (adjointGroup .E6 F2).subtype := by
-        refine iSup₂_le fun β hβ => ?_
-        rw [rootSubgroup, Subgroup.closure_le]
-        rintro g ⟨c, rfl⟩
-        rcases e6ia_F2_eq_zero_or_one c with rfl | rfl
-        · exact ⟨1, Subgroup.one_mem _, by rw [pinnedX_zero .E6 F2 β]; rfl⟩
-        · exact ⟨xr β, Subgroup.subset_closure ⟨β, hβ, rfl⟩, rfl⟩
-      exact hle hq'
-    rw [Subgroup.mem_map] at hmap
-    obtain ⟨x, hx, hxq⟩ := hmap
-    have hxq' : x = q := Subtype.ext hxq
-    rwa [← hxq']
-  · intro hq
-    have hle : Subgroup.closure {g : EC | ∃ β ∈ qRoots, xr β = g} ≤ qE := by
-      refine (Subgroup.closure_le _).2 ?_
-      rintro g ⟨β, hβ, rfl⟩
-      change (xr β : ModGL .E6 F2) ∈ rootSpan .E6 F2 qRoots
-      simpa only [xr] using pinnedX_mem_rootSpan hβ (1 : F2)
-    have hqE : q ∈ qE := hle hq
-    rwa [show qE = (rootSpan .E6 F2 qRoots).subgroupOf (adjointGroup .E6 F2) from rfl,
-      Subgroup.mem_subgroupOf] at hqE
 
 private def e6ia_shiftMat (γ : Fin Tag.E6.rank → ℤ) : Matrix (Fin 16) (Fin 16) (ZMod 2) :=
   fun i j => (if i = j then 1 else 0) + (if l1Root i = l1Root j + γ then 1 else 0)
@@ -1151,7 +1090,7 @@ private theorem e6ia_l1Root_ne_neg
     {γ : Fin Tag.E6.rank → ℤ} (hγ0 : iform γ lamE = 0) (j : Fin 16) : l1Root j ≠ -γ := by
   intro h
   have h1 : iform (l1Root j) lamE = 1 := e6ia_l1Root_level j
-  rw [h, iform_neg_left, hγ0, neg_zero] at h1
+  rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hγ0, neg_zero] at h1
   omega
 
 private theorem e6ia_l1Root_ne' 
@@ -1305,8 +1244,8 @@ private theorem e6ia_shiftMat_action_qE
       rw [map_one, map_one]
     | mul y z hy hz ihy ihz =>
       intro hg
-      have hy' : y ∈ qE := e6ia_qE_closure ▸ hy
-      have hz' : z ∈ qE := e6ia_qE_closure ▸ hz
+      have hy' : y ∈ qE := e6iq_qE_eq_closure ▸ hy
+      have hz' : z ∈ qE := e6iq_qE_eq_closure ▸ hz
       have h1 : (⟨y * z, hg⟩ : ↥qE) = ⟨y, hy'⟩ * ⟨z, hz'⟩ := Subtype.ext rfl
       have h2 : (⟨xr γ * (y * z) * (xr γ)⁻¹, e6ia_qE_conj_mem γ hγ hγ0 hg⟩ : ↥qE) =
           ⟨xr γ * y * (xr γ)⁻¹, e6ia_qE_conj_mem γ hγ hγ0 hy'⟩ *
@@ -1315,13 +1254,13 @@ private theorem e6ia_shiftMat_action_qE
       rw [h1, h2, map_mul, map_mul, ihy hy', ihz hz']
     | inv y hy ihy =>
       intro hg
-      have hy' : y ∈ qE := e6ia_qE_closure ▸ hy
+      have hy' : y ∈ qE := e6iq_qE_eq_closure ▸ hy
       have h1 : (⟨y⁻¹, hg⟩ : ↥qE) = (⟨y, hy'⟩)⁻¹ := Subtype.ext rfl
       have h2 : (⟨xr γ * y⁻¹ * (xr γ)⁻¹, e6ia_qE_conj_mem γ hγ hγ0 hg⟩ : ↥qE) =
           (⟨xr γ * y * (xr γ)⁻¹, e6ia_qE_conj_mem γ hγ hγ0 hy'⟩)⁻¹ :=
         Subtype.ext (by simp only [Subgroup.coe_inv]; group)
       rw [h1, h2, map_inv, map_inv, ihy hy']
-  exact key (q : EC) (e6ia_qE_closure ▸ q.2) q.2
+  exact key (q : EC) (e6iq_qE_eq_closure ▸ q.2) q.2
 
 private theorem e6ia_shiftMat_mul_action
     (γ₁ γ₂ : Fin Tag.E6.rank → ℤ) (hγ₁ : IsRoot .E6 γ₁) (hγ₁0 : iform γ₁ lamE = 0)

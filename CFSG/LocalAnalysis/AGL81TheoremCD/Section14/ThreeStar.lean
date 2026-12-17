@@ -45,11 +45,24 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallPosT
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111NineThree
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3AFi22
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralDefs
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Open.StatedCenterThree
 import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.Sporadic.Schreier.M11
 import CFSG.Sporadic.Schreier.M22
+import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -196,7 +209,7 @@ omit [Finite G] in
 theorem center_eq_bot {J : Subgroup G} (h : IsA11Star J) :
     Subgroup.center (threeStar J) = ⊥ := by
   obtain ⟨e⟩ := h
-  exact CFSG.Quasithin.H13.Lem8.center_eq_bot_of_mulEquiv e
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e
     (CFSG.Quasithin.H13.Lem8.center_alternatingGroup_eq_bot (by norm_num))
 
 end IsA11Star
@@ -258,7 +271,7 @@ theorem eq_kSub_of_isKComp_self (hK : IsKComp M H (kSub 3 M H)) (hJ : IsKComp M 
   have hCsub : C.IsSubnormal := hCcomp.2
   have hKstar : CFSG.IsQuasisimple (threeStar K) := by
     simpa [K] using hK.isQuasisimple
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKstar hCsub with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKstar hCsub with
     hCtop | hCcenter
   · exact eq_kSub_of_subnormal_of_map_eq_top hK hJ.1 hJ.isSubnormal (by simpa [K, C, π] using hCtop)
   · exfalso
@@ -293,7 +306,7 @@ theorem eq_kSub_of_le_of_subnormal {M H J : Subgroup G}
   have hCsub : C.IsSubnormal := Subgroup.IsSubnormal.map (QuotientGroup.mk'_surjective _) hsub
   have hKstar : CFSG.IsQuasisimple (threeStar K) := by
     simpa [K] using hK.isQuasisimple
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKstar hCsub with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKstar hCsub with
     hCtop | hCcenter
   · exact eq_kSub_of_subnormal_of_map_eq_top hK hJK hsub (by simpa [K, C, π] using hCtop)
   · exfalso

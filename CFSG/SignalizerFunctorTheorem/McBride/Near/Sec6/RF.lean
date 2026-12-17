@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.RFAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -176,7 +178,7 @@ theorem le_ssol_of_isSolvable
   have hDa : dsub A θ ≤ Subgroup.centralizer {a} :=
     (dsub_le_centralizer hθ).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
   have hAa : A ≤ Subgroup.centralizer {a} := fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg ha)
+    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg ha)
   have hadmZ : Admits (dsub A θ ⊔ A) Z := sup_le hDZ hAZ
   have hadm : Admits (dsub A θ ⊔ A) (Z ⊓ Subgroup.centralizer {a}) :=
     hadmZ.inf (admits_centralizer_singleton (sup_le hDa hAa))

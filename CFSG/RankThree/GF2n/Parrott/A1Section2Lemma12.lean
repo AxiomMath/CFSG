@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.A1Section2CJ
 public import CFSG.RankThree.GF2n.Parrott.A1ModelFacts
 import CFSG.GroupTheory.CentralizerSylowFusion
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -14,14 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-private theorem map_map_conj_eq {A B : Type*} [Group A] [Group B] (f : A →* B) (a : A)
-    (K : Subgroup A) :
-    (K.map (MulAut.conj a).toMonoidHom).map f = (K.map f).map (MulAut.conj (f a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 omit [Finite G] in
 private theorem map_conj_zpowers_eq_of_coe {a b : ↥(H z)} {k : G} (hk : k ∈ H z)
     (hab : (Subgroup.zpowers (a : G)).map (MulAut.conj k).toMonoidHom =
@@ -29,7 +22,7 @@ private theorem map_conj_zpowers_eq_of_coe {a b : ↥(H z)} {k : G} (hk : k ∈ 
     (Subgroup.zpowers a).map (MulAut.conj (⟨k, hk⟩ : ↥(H z))).toMonoidHom =
       Subgroup.zpowers b := by
   apply Subgroup.map_injective (H z).subtype_injective
-  rw [map_map_conj_eq]
+  rw [map_map_conj_comm]
   simp only [MonoidHom.map_zpowers] at hab ⊢
   exact hab
 
@@ -39,7 +32,7 @@ private theorem map_conj_zpowers_coe_eq {a b k : ↥(H z)}
     (Subgroup.zpowers (a : G)).map (MulAut.conj (k : G)).toMonoidHom =
       Subgroup.zpowers (b : G) := by
   have h := congrArg (Subgroup.map (H z).subtype) hab
-  rw [map_map_conj_eq] at h
+  rw [map_map_conj_comm] at h
   simp only [MonoidHom.map_zpowers] at h ⊢
   exact h
 
@@ -64,14 +57,14 @@ private theorem exists_mem_H_map_conj_zpowers_eq
     ∃ k ∈ H z, (Subgroup.zpowers y).map (MulAut.conj k).toMonoidHom = Subgroup.zpowers x := by
   have hUg : U.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer ({x} : Set G) := by
     have h1 : U ≤ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) := by
-      rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+      rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
       exact hU
     have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
     rwa [← CFSG.GroupTheory.centralizer_map_conj, hg,
-      CFSG.GroupTheory.centralizer_zpowers_eq] at h2
+      ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq] at h2
   obtain ⟨c, hc, hcle⟩ := exists_map_conj_le_of_isSylowOf_two hT hUg (hU2.map _)
   have hck : U.map (MulAut.conj (c * g)).toMonoidHom ≤ T := by
-    rw [← CFSG.GroupTheory.map_conj_map_conj]
+    rw [← ct2_map_map]
     exact hcle
   have hzJ : (c * g) * z * (c * g)⁻¹ ∈ J z := by
     apply hTJ
@@ -88,7 +81,7 @@ private theorem exists_mem_H_map_conj_zpowers_eq
   · rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
     calc (c * g) * z = ((c * g) * z * (c * g)⁻¹) * (c * g) := by group
       _ = z * (c * g) := by rw [hfix]
-  · rw [← CFSG.GroupTheory.map_conj_map_conj, hg, CFSG.GroupTheory.map_conj_zpowers]
+  · rw [← ct2_map_map, hg, map_conj_zpowers]
     congr 1
     rw [Subgroup.mem_centralizer_singleton_iff.mp hc]
     group
@@ -168,14 +161,6 @@ private theorem commutator_le_J_of_not_four_dvd
     map_commutatorElement (H z).subtype _ _
   rwa [h4] at h3
 
-omit [Finite G] in
-private theorem not_isConj_of_noFusionJ
-    (hJ : ∀ j : G, j ∈ J z → orderOf j = 2 → j ≠ z → ∀ g : G, g * z * g⁻¹ ≠ j) :
-    ∀ j ∈ J z, orderOf j = 2 → j ∉ Subgroup.zpowers z → ¬ IsConj z j := by
-  intro j hj hj2 hjz hc
-  obtain ⟨c, hc⟩ := isConj_iff.mp hc
-  exact hJ j hj hj2 (fun hjz' => hjz (hjz' ▸ Subgroup.mem_zpowers z)) c hc
-
 private theorem isSylowOf_centralizer_of_mem_derived_J_A1 (h : Tim79a.ParrottHypA1 z)
     {x : G} {T : Subgroup G}
     (hT : IsSylowOf 2 T (H z ⊓ Subgroup.centralizer ({x} : Set G)))
@@ -221,7 +206,7 @@ private theorem map_conj_zpowers_qHP
     (hab : (Subgroup.zpowers a).map (MulAut.conj k).toMonoidHom = Subgroup.zpowers b) :
     (Subgroup.zpowers (qHP D a)).map (MulAut.conj (qHP D k)).toMonoidHom =
       Subgroup.zpowers (qHP D b) := by
-  rw [← MonoidHom.map_zpowers, ← MonoidHom.map_zpowers, ← map_map_conj_eq, hab]
+  rw [← MonoidHom.map_zpowers, ← MonoidHom.map_zpowers, ← map_map_conj_comm, hab]
 
 private theorem exists_map_conj_zpowers_eq_of_qHP
     [hN : ((J z).subgroupOf (H z)).Normal]
@@ -234,7 +219,7 @@ private theorem exists_map_conj_zpowers_eq_of_qHP
   obtain ⟨c', rfl⟩ := qHP_surjective D c
   set a' : ↥(H z) := c' * a * c'⁻¹ with ha'
   have hza' : (Subgroup.zpowers a).map (MulAut.conj c').toMonoidHom = Subgroup.zpowers a' :=
-    CFSG.GroupTheory.map_conj_zpowers c' a
+    map_conj_zpowers c' a
   have ha'3 : orderOf a' = 3 := by
     rw [ha', ← MulAut.conj_apply, MulEquiv.orderOf_eq, ha]
   have hmem : qHP D a' ∈ Subgroup.zpowers (qHP D b) := by
@@ -274,7 +259,7 @@ private theorem exists_map_conj_zpowers_eq_of_qHP
   obtain ⟨m, -, hm⟩ := (hsyl _ hbM hcb).exists_mem_conj
     (hsyl _ ha'M (by rw [Nat.card_zpowers, ha'3]))
   refine ⟨m⁻¹ * c', ?_⟩
-  rw [← CFSG.GroupTheory.map_conj_map_conj, hza']
+  rw [← ct2_map_map, hza']
   apply Subgroup.eq_of_le_of_card_ge
   · rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using (hm x).mp hx
@@ -295,7 +280,7 @@ private theorem exists_isSylowOf_centralizer_sHP_A1 (h : Tim79a.ParrottHypA1 z)
   set D := quotientDataA1 h
   obtain ⟨T, hT⟩ := exists_isSylowOf 2
     (H z ⊓ Subgroup.centralizer ({((sHP D : ↥(H z)) : G)} : Set G))
-  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (card_J_A1 h)
+  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (Tim79a.ParrottHypA1.card_J h)
   have hCJ : CJ z ((sHP D : ↥(H z)) : G) ≤ T := CJ_le_of_isSylowOf hJ2 hT
   have hJ0T : CJ z ((s1HP D : ↥(H z)) : G) ≤ T := (CJ_s1HP_le_CJ_sHP_A1 h heq).trans hCJ
   have hzT : z ∈ ⁅T, T⁆ :=
@@ -311,7 +296,7 @@ private theorem exists_isSylowOf_centralizer_sHP_A1 (h : Tim79a.ParrottHypA1 z)
     rw [hs, h54]
     norm_num
   exact ⟨T, isSylowOf_centralizer_of_mem_derived_J_A1 h hT hzT hTJ
-    (not_isConj_of_noFusionJ hJ), hTJ⟩
+    (hJ_conj_aux hJ), hTJ⟩
 
 omit [Finite G] in
 private theorem orderOf_eq_three_of_qHP [hN : ((J z).subgroupOf (H z)).Normal]
@@ -332,7 +317,7 @@ theorem not_conj_zpowers_s1HP_sHP_A1
   intro g hg
   set D := quotientDataA1 h
   obtain ⟨T, hT, hTJ⟩ := exists_isSylowOf_centralizer_sHP_A1 h heq hJ
-  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (card_J_A1 h)
+  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (Tim79a.ParrottHypA1.card_J h)
   obtain ⟨k, hk, hkg⟩ := exists_mem_H_map_conj_zpowers_eq hJ (orderOf_z_A1 h) hT hTJ
     (U := CJ z ((s1HP D : ↥(H z)) : G)) (fun y hy => (mem_CJ.mp hy).1)
     (hJ2.to_le (fun y hy => (mem_CJ.mp hy).2))
@@ -352,10 +337,10 @@ theorem not_conj_zpowers_sHP_s1s2HP_A1
   intro g hg
   set D := quotientDataA1 h
   obtain ⟨T, hT, hTJ⟩ := exists_isSylowOf_centralizer_sHP_A1 h heq hJ
-  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (card_J_A1 h)
+  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (Tim79a.ParrottHypA1.card_J h)
   have hg' : (Subgroup.zpowers ((s1HP D * s2HP D : ↥(H z)) : G)).map
       (MulAut.conj g⁻¹).toMonoidHom = Subgroup.zpowers ((sHP D : ↥(H z)) : G) := by
-    rw [← hg, CFSG.GroupTheory.map_conj_map_conj_inv]
+    rw [← hg, map_conj_inv_map_conj_eq]
   obtain ⟨k, hk, hkg⟩ := exists_mem_H_map_conj_zpowers_eq hJ (orderOf_z_A1 h) hT hTJ
     (U := CJ z ((s1HP D * s2HP D : ↥(H z)) : G)) (fun y hy => (mem_CJ.mp hy).1)
     (hJ2.to_le (fun y hy => (mem_CJ.mp hy).2))
@@ -376,10 +361,10 @@ theorem conj_zpowers_sHP_star_A1 (h : Tim79a.ParrottHypA1 z)
   intro g hgH
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set D := quotientDataA1 h
-  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (card_J_A1 h)
+  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (Tim79a.ParrottHypA1.card_J h)
   have hY : CFSG.conjugate (Subgroup.zpowers ((sHP D : ↥(H z)) : G)) g =
       Subgroup.zpowers (g⁻¹ * ((sHP D : ↥(H z)) : G) * g) := by
-    rw [CFSG.conjugate, CFSG.GroupTheory.map_conj_zpowers, inv_inv]
+    rw [CFSG.conjugate, map_conj_zpowers, inv_inv]
   have hyH : g⁻¹ * ((sHP D : ↥(H z)) : G) * g ∈ H z := hgH (hY ▸ Subgroup.mem_zpowers _)
   set yH : ↥(H z) := ⟨_, hyH⟩ with hyHdef
   have hy3 : orderOf yH = 3 := by
@@ -417,8 +402,8 @@ theorem conj_zpowers_sHP_star_A1 (h : Tim79a.ParrottHypA1 z)
     rw [hs1] at hc
     obtain ⟨k, hk⟩ := exists_map_conj_zpowers_eq_of_qHP D hJ2 hy3 (orderOf_s1HP D) hc
     apply not_conj_zpowers_s1HP_sHP_A1 h heq hJ (g * ((k : ↥(H z)) : G)⁻¹)
-    rw [← map_conj_zpowers_coe_eq hk, CFSG.GroupTheory.map_conj_map_conj,
-      CFSG.GroupTheory.map_conj_zpowers]
+    rw [← map_conj_zpowers_coe_eq hk, ct2_map_map,
+      map_conj_zpowers]
     congr 1
     simp only [hyHdef]
     group
@@ -439,9 +424,9 @@ theorem conj_zpowers_sHP_star_A1 (h : Tim79a.ParrottHypA1 z)
     obtain ⟨k, hk⟩ := exists_map_conj_zpowers_eq_of_qHP D hJ2 hy3
       (orderOf_eq_three_of_qHP h12c h12q) hc
     apply not_conj_zpowers_sHP_s1s2HP_A1 h heq hJ (((k : ↥(H z)) : G) * g⁻¹)
-    rw [← map_conj_zpowers_coe_eq hk, ← CFSG.GroupTheory.map_conj_map_conj,
-      CFSG.GroupTheory.map_conj_zpowers, CFSG.GroupTheory.map_conj_zpowers,
-      CFSG.GroupTheory.map_conj_zpowers]
+    rw [← map_conj_zpowers_coe_eq hk, ← ct2_map_map,
+      map_conj_zpowers, map_conj_zpowers,
+      map_conj_zpowers]
     congr 1
     simp only [hyHdef]
     group
@@ -449,7 +434,7 @@ theorem conj_zpowers_sHP_star_A1 (h : Tim79a.ParrottHypA1 z)
   · rw [hs] at hc
     obtain ⟨k, hk⟩ := exists_map_conj_zpowers_eq_of_qHP D hJ2 hy3 (orderOf_sHP D) hc
     refine ⟨((k : ↥(H z)) : G), k.2, ?_⟩
-    rw [hY, CFSG.conjugate, ← map_conj_zpowers_coe_eq hk, CFSG.GroupTheory.map_conj_map_conj,
+    rw [hY, CFSG.conjugate, ← map_conj_zpowers_coe_eq hk, ct2_map_map,
       inv_mul_cancel]
     ext x
     constructor

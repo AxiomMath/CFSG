@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3C57A5a
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCFin
 public import CFSG.Quasithin.H13.VolIC113
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -18,7 +21,7 @@ theorem card_conj_inf (U : Subgroup G) (y : G) :
       Nat.card ↥(U ⊓ Subgroup.centralizer (conjSubgroup U y⁻¹ : Set G)) := by
   have h1 : conjSubgroup (U ⊓ Subgroup.centralizer (conjSubgroup U y⁻¹ : Set G)) y =
       conjSubgroup U y ⊓ Subgroup.centralizer (U : Set G) := by
-    rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer, C5.conjSubgroup_inv_conjSubgroup]
+    rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer, E3.conjSubgroup_inv_conj]
   rw [← h1, C5.card_conjSubgroup]
 
 namespace Setup
@@ -178,14 +181,14 @@ theorem comm_conj (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {y : G}
     exact mul_mem this (inv_mem hv)
   have hDn : v ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) :
       Set G) :=
-    C5.mem_normalizer_inf (Subgroup.le_normalizer (hVR hv))
-      (C5.mem_normalizer_centralizer (h.R_le_normalizer_K (hVR hv)))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hVR hv))
+      (mem_normalizer_centralizer_of_mem (h.R_le_normalizer_K (hVR hv)))
   have hcD : c ∈ R ⊓ Subgroup.centralizer (K : Set G) := by
     have := (Subgroup.mem_normalizer_iff.mp hDn d⁻¹).mp (inv_mem hd)
     have e : c = d * (v * d⁻¹ * v⁻¹) := by rw [hc]; group
     rw [e]
     exact mul_mem hd this
-  have hUK : blockU K ≤ K := (C1.blockU_le_blockQ h.short).trans (C1.blockQ_le K)
+  have hUK : blockU K ≤ K := (G2Ru.blockU_le_blockQ h.short).trans (Setup.Campbell.blockQ_le_self K)
   have hcU : c ∈ blockU K := by
     have : c ∈ conjSubgroup (blockU K) y ⊓ Subgroup.centralizer (blockU K : Set G) :=
       ⟨hcV, Subgroup.mem_centralizer_iff.mpr fun u hu =>
@@ -235,7 +238,7 @@ theorem sqSub_eq_bot (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {x :
   have hU2 : ∀ u ∈ U, u ^ 2 = 1 := C1.blockU_sq h.short
   have e3 : conjSubgroup Q x = conjSubgroup U x ⊔ (conjSubgroup Q x ⊓ Q) := by
     conv_lhs => rw [e2]
-    rw [C5.conjSubgroup_sup, C5.conjSubgroup_inf, C5.conjSubgroup_inv_conjSubgroup]
+    rw [C5.conjSubgroup_sup, C5.conjSubgroup_inf, E3.conjSubgroup_inv_conj]
   have s1 : C5.sqSub Q = C5.sqSub (Q ⊓ conjSubgroup Q x) := by
     conv_lhs => rw [e1]
     exact C5.sqSub_sup_eq hU2 fun u hu a ha => (h.pCoreOf_comm ha.1 hu).symm
@@ -268,11 +271,11 @@ theorem card_le_aU (P : A5Pi K) {A : Subgroup G} (hA : IsElemAbelian 2 A) (hAR :
   set C := A ⊓ Subgroup.centralizer (blockU K : Set G) with hC
   have hcomm : ∀ k ∈ C, ∀ u ∈ blockU K, k * u = u * k := fun k hk u hu =>
     (Subgroup.mem_centralizer_iff.1 hk.2 u hu).symm
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h2 := card_sup_mul_card_inf_of_comm hcomm
   have h3 : Nat.card ↥(C ⊓ blockU K) ≤
       Nat.card ↥(blockU K ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    exact B2F.isElemAbelian_comm hA ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA ha hx.1.1
   have h4 := P.card_im_mul hAN
   have h5 := P.card_fix hAN
   have h6 := P.card_blockU
@@ -298,7 +301,7 @@ theorem isMaxElemAbelian (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) 
     IsMaxElemAbelian R (pCoreOf 2 H) := by
   have hsq := h.sqSub_eq_bot h5 P hR hx hx1
   have he : IsElemAbelian 2 (pCoreOf 2 H) := C5.isElemAbelian_two_iff.mpr
-    ⟨C5.comm_of_sq_eq_one (C5.sqSub_eq_bot_iff.mp hsq), C5.sqSub_eq_bot_iff.mp hsq⟩
+    ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two (C5.sqSub_eq_bot_iff.mp hsq), C5.sqSub_eq_bot_iff.mp hsq⟩
   refine ⟨h.pCoreOf_le_R, he, fun A hAR hA => (h.card_le_aU P hA hAR).trans ?_⟩
   refine Subgroup.card_le_of_le (sup_le (fun a ha => ?_) h.blockU_le_pCoreOf)
   rw [← h.R_inf_centralizer_eq]

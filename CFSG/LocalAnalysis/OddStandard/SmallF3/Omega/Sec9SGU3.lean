@@ -16,21 +16,12 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem projOrthToProjSim_projSimAct_aux (δ : ProjSim Q) (y : ProjOrth Q) :
-    projOrthToProjSim Q (projSimAct Q δ y) = δ * projOrthToProjSim Q y * δ⁻¹ := by
-  obtain ⟨γ, rfl⟩ := QuotientGroup.mk_surjective δ
-  obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (piGroup Q) y
-  change QuotientGroup.mk (orthToSim Q (simAct Q γ t)) =
-    QuotientGroup.mk γ * QuotientGroup.mk (orthToSim Q t) * (QuotientGroup.mk γ)⁻¹
-  rw [sec9u_orthToSim_simAct, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-
 theorem sec9u_simInOmegaStar_conj (hQ : Q.Nondegenerate)
     (h2 : 2 ≤ Module.finrank (ZMod 3) V) (δ : ProjSim Q) {f : ProjSim Q}
     (hf : SimInOmegaStar hQ f) : SimInOmegaStar hQ (δ * f * δ⁻¹) := by
   obtain ⟨y, hy, rfl⟩ := hf
   exact ⟨projSimAct Q δ y, ff_projSimAct_mem_omegaProj hQ h2 δ hy,
-    projOrthToProjSim_projSimAct_aux δ y⟩
+    aux_projOrthToProjSim_projSimAct δ y⟩
 
 theorem sec9u_exists_conj_cent (hQ : Q.Nondegenerate) (h6 : Module.finrank (ZMod 3) V = 6)
     (F : Subgroup (ProjSim Q)) (hF16 : Nat.card F = 2 ^ 4)

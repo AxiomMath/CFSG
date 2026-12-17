@@ -156,7 +156,7 @@ theorem sign_permHom_eq_one (hΩ : Fintype.card Ω = 5) {b : G} (hb : b ∈ K1 �
   have hσpt : σ pt = pt := by
     have hnorm : b ∈ Subgroup.normalizer (C.D.Vf (conjClosure Zs L2) pt : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr hbV)
-    exact permOf_eq_of_conjSub C (conjSub_eq_of_mem_normalizer hnorm)
+    exact permOf_eq_of_conjSub C (SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnorm)
   let e0 : Ω ≃ Fin 5 := (Fintype.equivFin Ω).trans (finCongr hΩ)
   let E : Ω ≃ Fin 5 := e0.trans (Equiv.swap (e0 pt) 0)
   have hE : E pt = 0 := by simp [E]

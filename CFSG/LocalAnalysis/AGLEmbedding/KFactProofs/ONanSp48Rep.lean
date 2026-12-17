@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.ONanSp48Code
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -8,35 +10,12 @@ namespace CFSG.AGLEmbedding.KFactProofs.Sp48
 
 open CFSG.Quasithin
 
-theorem ofNat_mulNat {a b : ℕ} (ha : a < 8) (hb : b < 8) :
-    GF8.ofNat' (GF8.mulNat a b) = GF8.ofNat' a * GF8.ofNat' b := by
-  show _ = GF8.ofNat' (GF8.mulNat (GF8.ofNat' a).toNat (GF8.ofNat' b).toNat)
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
-theorem mulNat_lt {a b : ℕ} (ha : a < 8) (hb : b < 8) : GF8.mulNat a b < 8 := by
-  have h : ∀ a : Fin 8, ∀ b : Fin 8, GF8.mulNat a b < 8 := by decide
-  exact h ⟨a, ha⟩ ⟨b, hb⟩
-
-theorem xor_lt8 {a b : ℕ} (ha : a < 8) (hb : b < 8) : a ^^^ b < 8 :=
-  Nat.xor_lt_two_pow (n := 3) ha hb
-
-theorem ofNat_xor {a b : ℕ} (ha : a < 8) (hb : b < 8) :
-    GF8.ofNat' (a ^^^ b) = GF8.ofNat' a + GF8.ofNat' b := by
-  show _ = GF8.ofNat' ((GF8.ofNat' a).toNat ^^^ (GF8.ofNat' b).toNat)
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
 theorem ofNat_xor4 {a b c d : ℕ} (ha : a < 8) (hb : b < 8) (hc : c < 8) (hd : d < 8) :
     GF8.ofNat' (a ^^^ b ^^^ c ^^^ d) =
       GF8.ofNat' a + GF8.ofNat' b + GF8.ofNat' c + GF8.ofNat' d := by
   have hab := xor_lt8 ha hb
   have habc := xor_lt8 hab hc
   rw [ofNat_xor habc hd, ofNat_xor hab hc, ofNat_xor ha hb]
-
-theorem ofNat_inj {x y : ℕ} (hx : x < 8) (hy : y < 8) (h : GF8.ofNat' x = GF8.ofNat' y) :
-    x = y := by
-  simp only [GF8.ofNat', GF8.mk.injEq, Fin.mk.injEq, Nat.mod_eq_of_lt hx,
-    Nat.mod_eq_of_lt hy] at h
-  exact h
 
 @[expose] def ix : Fin 2 ⊕ Fin 2 → ℕ
   | .inl i => i.val
@@ -57,22 +36,18 @@ theorem validB_iff {A : Array ℕ} : validB A = true ↔ Valid A := by
   simp only [validB, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq, Valid]
 
-theorem getElem!_ofFn {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem idx_lt (i j : Fin 2 ⊕ Fin 2) : 4 * ix i + ix j < 16 := by
   have := ix_lt i; have := ix_lt j; omega
 
 theorem valid_idCode : Valid idCode := by
   refine ⟨by simp [idCode], fun i hi => ?_⟩
-  rw [idCode, getElem!_ofFn _ hi]
+  rw [idCode, getElem!_ofFn_lt _ hi]
   split_ifs <;> norm_num
 
 theorem decode_idCode : decode idCode = 1 := by
   ext i j
   simp only [decode, Matrix.of_apply, idCode]
-  rw [getElem!_ofFn _ (idx_lt i j)]
+  rw [getElem!_ofFn_lt _ (idx_lt i j)]
   have h1 : (4 * ix i + ix j) / 4 = ix i := by have := ix_lt j; omega
   have h2 : (4 * ix i + ix j) % 4 = ix j := by have := ix_lt j; omega
   simp only [h1, h2, Matrix.one_apply]
@@ -84,7 +59,7 @@ theorem decode_idCode : decode idCode = 1 := by
 
 theorem valid_mulCode {A B : Array ℕ} (hA : Valid A) (hB : Valid B) : Valid (mulCode A B) := by
   refine ⟨by simp [mulCode], fun t ht => ?_⟩
-  rw [mulCode, getElem!_ofFn _ ht, mulEntry]
+  rw [mulCode, getElem!_ofFn_lt _ ht, mulEntry]
   have a := hA.2; have b := hB.2
   have ht4 : t / 4 < 4 := by omega
   have hr : t % 4 < 4 := by omega
@@ -94,7 +69,7 @@ theorem valid_mulCode {A B : Array ℕ} (hA : Valid A) (hB : Valid B) : Valid (m
 
 theorem valid_frobCode {A : Array ℕ} (hA : Valid A) : Valid (frobCode A) := by
   refine ⟨by simp [frobCode], fun t ht => ?_⟩
-  rw [frobCode, getElem!_ofFn _ ht]
+  rw [frobCode, getElem!_ofFn_lt _ ht]
   exact mulNat_lt (hA.2 t ht) (hA.2 t ht)
 
 theorem valid_frobPow (n : ℕ) {A : Array ℕ} (hA : Valid A) : Valid (frobPow n A) := by
@@ -125,7 +100,7 @@ theorem decode_mulCode {A B : Array ℕ} (hA : Valid A) (hB : Valid B) :
   have hlt := idx_lt i j
   have hi := ix_lt i; have hj := ix_lt j
   simp only [decode, Matrix.of_apply, mulCode]
-  rw [getElem!_ofFn _ hlt]
+  rw [getElem!_ofFn_lt _ hlt]
   have h1 : (4 * ix i + ix j) / 4 = ix i := by omega
   have h2 : (4 * ix i + ix j) % 4 = ix j := by omega
   simp only [h1, h2]
@@ -143,7 +118,7 @@ theorem decode_frobCode {A : Array ℕ} (hA : Valid A) :
   ext i j
   have hlt := idx_lt i j
   simp only [decode, Matrix.of_apply, frobCode, Matrix.map_apply]
-  rw [getElem!_ofFn _ hlt]
+  rw [getElem!_ofFn_lt _ hlt]
   exact ofNat_mulNat (hA.2 _ hlt) (hA.2 _ hlt)
 
 theorem decode_inj {A B : Array ℕ} (hA : Valid A) (hB : Valid B) (h : decode A = decode B) :

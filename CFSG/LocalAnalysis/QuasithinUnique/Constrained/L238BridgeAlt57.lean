@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Background.B4ModelsIso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,10 +17,6 @@ namespace Bridge
 namespace Alt57
 
 variable {S : Type} [CommGroup S] [Finite S] {G L A : Subgroup (MulAut S)} {m : ℕ}
-
-omit [Finite S] in
-theorem ffJ_le (G : Subgroup (MulAut S)) : ffJ G ≤ G :=
-  iSup₂_le fun _ hA => hA.1
 
 theorem sl2_card {q : ℕ} (hq : ∃ n : ℕ, q = 2 ^ n) (h : q * (q ^ 2 - 1) = 60 ∨ q * (q ^ 2 - 1) = 2520) :
     q = 4 ∧ q * (q ^ 2 - 1) = 60 := by
@@ -94,7 +92,7 @@ theorem case1 (h : B42Case1 G L A) : m = 5 ∧ BinaryNaturalSL L ⊤ ⊥ 2 2 := 
   have hc60 : Nat.card ↥L = 60 := by rw [hL]; exact hq60
   rcases C.m_cases with rfl | rfl
   · rfl
-  · rw [C.card_eq, card_alt_seven] at hc60; omega
+  · rw [C.card_eq, card_alt7] at hc60; omega
 
 theorem case2_false (h : B42Case2 G L) : False := by
   obtain ⟨-, ⟨n, hn⟩, -⟩ := h
@@ -114,7 +112,7 @@ theorem case3_false (facts : Alt57ModelFacts) (hA : IsFFStarOffender G A) (h : B
   obtain ⟨⟨n, hn, -⟩, -⟩ := h
   obtain ⟨K, hK, hKfin, hcard, ⟨e⟩⟩ := BinaryNaturalSp4.exists_equiv hn
   have hLJ : L ≤ ffJ G := C.le_ffJ hA
-  have hJG : ffJ G ≤ G := ffJ_le G
+  have hJG : ffJ G ≤ G := TypeList.ffJ_le_self G
   have hnorm : (L.subgroupOf (ffJ G)).Normal := ⟨fun l hl g => by
     rw [Subgroup.mem_subgroupOf] at hl ⊢
     exact C.normal (g : MulAut S) (hJG g.2) _ hl⟩
@@ -129,7 +127,7 @@ theorem case4_false (facts : Alt57ModelFacts) (hA : IsFFStarOffender G A) (h : B
     False := by
   obtain ⟨⟨n, ⟨K, hK, hKfin, hcard, π, hπ⟩, -, -⟩, -⟩ := h
   have hLJ : L ≤ ffJ G := C.le_ffJ hA
-  have hJG : ffJ G ≤ G := ffJ_le G
+  have hJG : ffJ G ≤ G := TypeList.ffJ_le_self G
   have hnorm : (L.subgroupOf (ffJ G)).Normal := ⟨fun l hl g => by
     rw [Subgroup.mem_subgroupOf] at hl ⊢
     exact C.normal (g : MulAut S) (hJG g.2) _ hl⟩
@@ -148,7 +146,7 @@ theorem case6_false (h : B42Case6 G L A) : False := by
   obtain ⟨e⟩ := exists_mulEquiv_of_surjective_of_simple
     (Γ := alternatingGroup (Fin 6)) (H := ↥L) π hπ.1
   have h1 := Nat.card_congr e.toEquiv
-  rw [card_alt_six] at h1
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   rcases C.card_cases with h | h <;> omega
 
 theorem case7 (h : B42Case7 G L A) : m = 7 ∧ A7Four L ⊤ ⊥ ∧ Nat.card S = 2 ^ 4 := by
@@ -160,9 +158,9 @@ theorem case7 (h : B42Case7 G L A) : m = 7 ∧ A7Four L ⊤ ⊥ ∧ Nat.card S =
   obtain ⟨e⟩ := exists_mulEquiv_of_surjective_of_simple
     (Γ := alternatingGroup (Fin 7)) (H := ↥L) π hπ.1
   have h1 := Nat.card_congr e.toEquiv
-  rw [card_alt_seven] at h1
+  rw [card_alt7] at h1
   rcases C.m_cases with rfl | rfl
-  · rw [C.card_eq, card_alt_five] at h1; omega
+  · rw [C.card_eq, card_alternatingGroup_fin_five] at h1; omega
   · exact ⟨rfl, ⟨α, π, hπ⟩, hcard⟩
 
 theorem case8_false (h : B42Case8 G L A) : False := by
@@ -218,7 +216,7 @@ theorem case5 (hA : IsFFStarOffender G A) (h : B42Case5 G A) : AlternatingNatura
   have : Nontrivial ↥L := C.simple.toNontrivial
   have hsA : IsSimpleGroup (alternatingGroup (Fin n)) := alt_isSimple hn5
   have hLJ : L ≤ ffJ G := C.le_ffJ hA
-  have hJG : ffJ G ≤ G := ffJ_le G
+  have hJG : ffJ G ≤ G := TypeList.ffJ_le_self G
   have hsurj : Function.Surjective π := hπ.1
   obtain ⟨-, hZU, hkerle, -, -, hsecinv, hkerinv, β, hβs, hβk, hβe⟩ := hπ
   let H₀ : Subgroup (MulAut S) := ffJ G
@@ -319,8 +317,8 @@ theorem case5 (hA : IsFFStarOffender G A) (h : B42Case5 G A) : AlternatingNatura
   have hnm : n = m := by
     rcases hn with rfl | rfl <;> rcases C.m_cases with rfl | rfl
     · rfl
-    · rw [card_alt_five, C.card_eq, card_alt_seven] at hcard; omega
-    · rw [card_alt_seven, C.card_eq, card_alt_five] at hcard; omega
+    · rw [card_alternatingGroup_fin_five, C.card_eq, card_alt7] at hcard; omega
+    · rw [card_alt7, C.card_eq, card_alternatingGroup_fin_five] at hcard; omega
     · rfl
   subst hnm
   refine ⟨π', hsurj', hZU, hkerle, fun h u hu => trivial, fun h z hz => ?_,

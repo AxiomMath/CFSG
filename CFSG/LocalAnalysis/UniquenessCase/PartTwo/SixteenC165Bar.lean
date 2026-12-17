@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165Model
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165OrdA
 public import CFSG.GroupTheory.MapJoinKernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclCard
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

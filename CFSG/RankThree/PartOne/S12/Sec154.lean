@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec15Lemmas
 public import CFSG.RankThree.PartOne.S12.Sec154Fin
 public import CFSG.RankThree.PartOne.S12.Sec154Linear
 public import CFSG.RankThree.PartOne.S12.Sec1322
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -206,7 +207,7 @@ theorem node154_core {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
       rwa [← Subtype.ext hbe]
   have hE : ∀ a b : ↥E, a * b = b * a := fun a b => h.E_elem.is_comm.comm a b
   obtain ⟨hsplit, hinf, hscal⟩ := weyl_split hp hE (n := 4) (by norm_num) φ hφinj hTφ hTW hTconj
-    hT hirr sym4_conj_surjective sym4_center
+    hT hirr sym4_conj_surjective perm_four_center
   have hrange : φ.range = Subgroup.closure T := range_eq_closure φ hTφ
   refine ⟨φ.range, hrange, ?_, Or.inl ⟨(MonoidHom.ofInjective hφinj).symm⟩, hsplit, hinf, hscal⟩
   rintro _ ⟨τ, rfl⟩

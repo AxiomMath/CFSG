@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitFlagTransitivity
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitUnipotent
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -218,7 +219,7 @@ theorem exists_singFlag_eq_flagMap_plus [Finite K] [CharP K 2] (hn : 3 ≤ n)
   have hstd : ∀ k ≤ d, stdFlag (K := K) ℓ k = OrthogonalSplit.flag n K (D k) := by
     intro k hk
     ext v
-    rw [mem_stdFlag, OrthogonalSplit.mem_flag_iff_coord]
+    rw [mem_stdFlag, OrthogonalSplit.mem_flag]
     constructor
     · intro hv
       exact ⟨fun t => hv _ (not_lt.mp (hinr t k hk)),

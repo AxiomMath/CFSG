@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bRadUU1
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bI2a
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -23,19 +24,6 @@ theorem isMulCommutative_of_le_fsuV (h : Hyp11 G T L I n) {W : Subgroup G}
       ((⟨b, hWV b.2⟩ * ⟨a, hWV a.2⟩ : ↥(fsuV T I)) : G) :=
     congrArg Subtype.val h2
   exact h3
-
-omit [Finite G] in
-theorem mem_centralizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.centralizer (A : Set G)) (hB : x ∈ Subgroup.centralizer (B : Set G)) :
-    x ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hz : Subgroup.zpowers x ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-    rw [Subgroup.le_centralizer_iff]
-    refine sup_le ?_ ?_
-    · rw [← Subgroup.le_centralizer_iff, Subgroup.zpowers_le]
-      exact hA
-    · rw [← Subgroup.le_centralizer_iff, Subgroup.zpowers_le]
-      exact hB
-  exact hz (Subgroup.mem_zpowers x)
 
 theorem modules3n_U (hFc : Facts12c) (hN : NatFacts) (hL3 : FactLineSL3) (hLp : FactLineSp4)
     (hLg : FactLineG2) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n)

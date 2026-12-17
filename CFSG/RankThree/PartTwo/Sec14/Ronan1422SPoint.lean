@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofTools
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,7 +49,7 @@ theorem pt_of
   obtain ⟨φ⟩ := hM
   have hS := Proof1413.sec14Std_at hR.toSec14Std hcΓ.1 hL
   obtain ⟨hcL, h9, hAa, -⟩ := Proof1413Res2.m22_point h131 hS.toSec13Data φ
-  have h3 := Proof1413Res3.three_dvd_card_of_card_inf h9
+  have h3 := three_dvd_card_L h9
   have hθ := Proof1413Res6.theta_eq_bot_of_gammaC h1413 h135 hR hfail hcΓ hL
     (Or.inr (Or.inr ⟨φ⟩))
   refine ⟨hS, hR.toTheoremFourHyp, hθ, ⟨QuotientGroup.quotientBot.symm.trans

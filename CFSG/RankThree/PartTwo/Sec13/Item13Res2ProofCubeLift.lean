@@ -147,7 +147,7 @@ theorem bar_mem_not_mem_centralizer {π : Bool} {p f : ℕ} {K : Type} [Field K]
     rw [hcomm.mul_pow, heH3, mul_one, inv_pow, ← zpow_natCast, ← zpow_mul, mul_comm,
       zpow_mul, zpow_natCast, hcH3, one_zpow, inv_one]
   have h4 : (c ^ j)⁻¹ * e = 1 := by
-    have := Sec13.eq_one_of_mem_inSubgroup_theta_of_pow_three (K := Hc) ⟨_, h2, rfl⟩
+    have := Sec11.eq_one_of_mem_inSubgroup_theta (L := Hc) ⟨_, h2, rfl⟩
       (by simpa using congrArg Subtype.val h3)
     simpa [heH, hcH] using this
   have h6 : e = c ^ j := by

@@ -43,7 +43,7 @@ theorem d310_centralizer_le_center (hD : D31 M Mp T L V) (hMp : Mp = L) :
       show ((g : MulAut W) * (n : MulAut W) * ((g⁻¹ : ↥Mp) : MulAut W)) v = v
       rw [MulAut.mul_apply, MulAut.mul_apply, h2, h3]⟩
   intro g hg hgV x hx
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hD.quasi N with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hD.quasi N with h | h
   · have hgN : (⟨g, hg⟩ : ↥Mp) ∈ N := hgV
     have hz := h hgN
     rw [Subgroup.mem_center_iff] at hz

@@ -73,7 +73,7 @@ theorem y7b_exists_V2_not_comm_t (c : Ctx7 G L) (hb : B5Std c) :
     obtain ⟨v, hv, hvf⟩ := y7b_phi_V2 c hb f hf
     rw [← hvf]
     exact h v hv
-  have hcard := y7b_card_V hb.hH
+  have hcard := y4_card_V hb.hH
   rw [hbot, Subgroup.card_bot] at hcard
   norm_num at hcard
 

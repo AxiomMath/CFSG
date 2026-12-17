@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.Words
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.Quad
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -61,24 +62,24 @@ theorem letters_gpW {w : List ℕ} (hw : Letters w) : Letters (gpW w) :=
 
 theorem gammaP_wordG (hK : Nat.card K = 2) {w : List ℕ} (hw : Letters w) :
     gammaP K (uSL 1 * vSL 1) (wordG K w) = wordG K (gpW w) :=
-  gammaP_uv_wordG (two_eq_zero_of_card_two' hK) (rt_lt_of_mem hw)
+  gammaP_uv_wordG (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (rt_lt_of_mem hw)
 
 theorem mem_fix_of_wordN (hK : Nat.card K = 2) {w : List ℕ} (hw : Letters w) (h : FixB w) :
     wordG K w ∈ fixedSubgroup (gammaP K (uSL 1 * vSL 1)) := by
   rw [mem_fixedSubgroup, gammaP_wordG hK hw]
-  exact wordG_eq (two_eq_zero_of_card_two' hK) (letters_gpW hw) hw h
+  exact wordG_eq (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (letters_gpW hw) hw h
 
 theorem mem_centralizer_of_wordN (hK : Nat.card K = 2) {x w : List ℕ} (hx : Letters x)
     (hw : Letters w) (h : CentB x w) :
     wordG K w ∈ Subgroup.centralizer ({wordG K x} : Set ↥(adjointGroup Tag.D4 K)) := by
-  have h2 := two_eq_zero_of_card_two' hK
-  rw [mem_centralizer_iff_conj, MulAut.conj_apply, conj_wordG h2]
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
+  rw [EvenSporadicStandard.TwoHS.GH312.mem_centralizer_singleton_iff_conj, MulAut.conj_apply, conj_wordG h2]
   exact wordG_eq h2 (letters_append (letters_append hx hw) (letters_reverse hx)) hw h
 
 theorem mem_fix_conj_of_wordN (hK : Nat.card K = 2) {x w : List ℕ} (hx : Letters x)
     (hw : Letters w) (h : ConjB x w) :
     wordG K w ∈ fixedSubgroup (MulAut.conj (wordG K x) * gammaP K (uSL 1 * vSL 1)) := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   rw [mem_fixedSubgroup, MulAut.mul_apply, gammaP_wordG hK hw, MulAut.conj_apply, conj_wordG h2]
   exact wordG_eq h2 (letters_append (letters_append hx (letters_gpW hw)) (letters_reverse hx))
     hw h
@@ -86,7 +87,7 @@ theorem mem_fix_conj_of_wordN (hK : Nat.card K = 2) {x w : List ℕ} (hx : Lette
 theorem mem_fix_conj_inv_of_wordN (hK : Nat.card K = 2) {x w : List ℕ} (hx : Letters x)
     (hw : Letters w) (h : ConjInvB x w) :
     wordG K w ∈ fixedSubgroup ((MulAut.conj (wordG K x))⁻¹ * gammaP K (uSL 1 * vSL 1)) := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   rw [mem_fixedSubgroup, MulAut.mul_apply, gammaP_wordG hK hw, ← map_inv, wordG_inv h2,
     MulAut.conj_apply, conj_wordG h2, List.reverse_reverse]
   exact wordG_eq h2 (letters_append (letters_append (letters_reverse hx) (letters_gpW hw)) hx)
@@ -102,7 +103,7 @@ theorem q_mem (hK : Nat.card K = 2) : wordG K qW ∈ fixedSubgroup (gammaP K (uS
   mem_fix_of_wordN hK (by decide) (by decide +kernel)
 
 theorem r_eq (hK : Nat.card K = 2) : wordG K rW = wordG K qW * wordG K dW * (wordG K qW)⁻¹ := by
-  rw [conj_wordG (two_eq_zero_of_card_two' hK)]
+  rw [conj_wordG (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK)]
   rfl
 
 theorem r_mem (hK : Nat.card K = 2) : wordG K rW ∈ fixedSubgroup (gammaP K (uSL 1 * vSL 1)) := by
@@ -116,11 +117,11 @@ theorem y₀_eq : wordG K y0W = sl2At K ⟨2, by decide⟩ (uSL 1 * vSL 1) :=
 
 theorem d_pow_three (hK : Nat.card K = 2) : wordG K dW ^ 3 = 1 := by
   rw [pow_succ, pow_two, ← wordG_append, ← wordG_append, ← wordG_nil]
-  exact wordG_eq (two_eq_zero_of_card_two' hK) (by decide) (by decide) (by decide +kernel)
+  exact wordG_eq (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (by decide) (by decide) (by decide +kernel)
 
 theorem y₀_pow_three (hK : Nat.card K = 2) : wordG K y0W ^ 3 = 1 := by
   rw [pow_succ, pow_two, ← wordG_append, ← wordG_append, ← wordG_nil]
-  exact wordG_eq (two_eq_zero_of_card_two' hK) (by decide) (by decide) (by decide +kernel)
+  exact wordG_eq (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (by decide) (by decide) (by decide +kernel)
 
 theorem r_pow_three (hK : Nat.card K = 2) : wordG K rW ^ 3 = 1 := by
   rw [r_eq hK, conj_pow, d_pow_three hK]
@@ -128,16 +129,16 @@ theorem r_pow_three (hK : Nat.card K = 2) : wordG K rW ^ 3 = 1 := by
 
 theorem d_comm_r (hK : Nat.card K = 2) : wordG K dW * wordG K rW = wordG K rW * wordG K dW := by
   rw [← wordG_append, ← wordG_append]
-  exact wordG_eq (two_eq_zero_of_card_two' hK) (by decide) (by decide) (by decide +kernel)
+  exact wordG_eq (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (by decide) (by decide) (by decide +kernel)
 
 theorem d_comm_y₀ (hK : Nat.card K = 2) :
     wordG K dW * wordG K y0W = wordG K y0W * wordG K dW := by
   rw [← wordG_append, ← wordG_append]
-  exact wordG_eq (two_eq_zero_of_card_two' hK) (by decide) (by decide) (by decide +kernel)
+  exact wordG_eq (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (by decide) (by decide) (by decide +kernel)
 
 theorem y₀_conj_r (hK : Nat.card K = 2) :
     wordG K y0W * wordG K rW * (wordG K y0W)⁻¹ = wordG K rW * wordG K dW := by
-  rw [conj_wordG (two_eq_zero_of_card_two' hK), ← wordG_append]
-  exact wordG_eq (two_eq_zero_of_card_two' hK) (by decide) (by decide) (by decide +kernel)
+  rw [conj_wordG (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK), ← wordG_append]
+  exact wordG_eq (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK) (by decide) (by decide) (by decide +kernel)
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo

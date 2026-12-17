@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesExtra
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_5
 
 public section
 
@@ -56,16 +58,6 @@ theorem oneZ_mul {z a b : G} (hz : z * z = 1) (ha : a = 1 ∨ a = z) (hb : b = 1
   · right; rw [one_mul]
   · right; rw [mul_one]
   · left; exact hz
-
-theorem oneZ_inv {z a : G} (hz : z * z = 1) (ha : a = 1 ∨ a = z) : a⁻¹ = 1 ∨ a⁻¹ = z := by
-  rcases ha with rfl | rfl
-  · left; rw [inv_one]
-  · right; exact inv_eq_of_mul_eq_one_right hz
-
-theorem oneZ_comm {z a x : G} (ha : a = 1 ∨ a = z) (hx : x * z = z * x) : a * x = x * a := by
-  rcases ha with rfl | rfl
-  · rw [one_mul, mul_one]
-  · exact hx.symm
 
 theorem comm_oneZ_closure {z y : G} {s : Set G} (hz : z * z = 1)
     (hzc : ∀ x ∈ Subgroup.closure s, x * z = z * x) (hyz : y * z = z * y)
@@ -357,12 +349,9 @@ section Z4Cubed
 
 variable {G : Type} [Group G]
 
-theorem pow_mod_four_of_pow_four {x : G} (hx : x ^ 4 = 1) (m : ℕ) : x ^ (m % 4) = x ^ m := by
-  conv_rhs => rw [← Nat.mod_add_div m 4, pow_add, pow_mul, hx, one_pow, mul_one]
-
 theorem pow_val_add_of_pow_four {x : G} (hx : x ^ 4 = 1) (a b : ZMod 4) :
     x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [ZMod.val_add, pow_mod_four_of_pow_four hx, pow_add]
+  rw [ZMod.val_add, pow_mod_four hx, pow_add]
 
 @[expose] def z4Elt (w : Fin 3 → G) (c : Fin 3 → ZMod 4) : G :=
   w 0 ^ (c 0).val * w 1 ^ (c 1).val * w 2 ^ (c 2).val

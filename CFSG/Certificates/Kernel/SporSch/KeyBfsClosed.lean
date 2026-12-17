@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.KeyBfsSound
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -89,14 +91,14 @@ theorem cinv_inner_step (hstep : ∀ l < k, ∀ T, Good T → Good (st l T)) {h 
       rfl
     have hTg : Good (st j s.2.1[h]!) := hstep j hj _ (hg h hh)
     generalize hT : st j s.2.1[h]! = T at hnc hbody hTg
-    have g1 : ∀ i < s.2.1.size, (s.2.1.push T)[i]! = s.2.1[i]! := fun i hi => push_lt hi
-    have g2 : (s.2.1.push T)[s.2.1.size]! = T := push_eq
+    have g1 : ∀ i < s.2.1.size, (s.2.1.push T)[i]! = s.2.1[i]! := fun i hi => ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hi
+    have g2 : (s.2.1.push T)[s.2.1.size]! = T := BfsReplay.push_eq
     have p1 : ∀ i < s.2.1.size, (s.2.2.1.push h)[i]! = s.2.2.1[i]! := fun i hi =>
-      push_lt (by rw [hp]; exact hi)
-    have p2 : (s.2.2.1.push h)[s.2.1.size]! = h := by rw [← hp]; exact push_eq
+      ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hp]; exact hi)
+    have p2 : (s.2.2.1.push h)[s.2.1.size]! = h := by rw [← hp]; exact BfsReplay.push_eq
     have l1 : ∀ i < s.2.1.size, (s.2.2.2.push j)[i]! = s.2.2.2[i]! := fun i hi =>
-      push_lt (by rw [hl]; exact hi)
-    have l2 : (s.2.2.2.push j)[s.2.1.size]! = j := by rw [← hl]; exact push_eq
+      ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hl]; exact hi)
+    have l2 : (s.2.2.2.push j)[s.2.1.size]! = j := by rw [← hl]; exact BfsReplay.push_eq
     have hfresh : ∀ i < s.2.1.size, key n s.2.1[i]! ≠ key n T := fun i hi e => by
       rw [(hK _).2 ⟨i, hi, e⟩] at hnc
       exact Bool.noConfusion hnc

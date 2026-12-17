@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.SL34
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Field
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

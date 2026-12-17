@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -73,8 +74,8 @@ theorem centralizes_of_five [Finite G] {F F₀ : Subgroup G} {y : G} {k : ℕ}
 theorem le_of_isPGroup_two_of_odd_index [Finite G] {C O T : Subgroup G}
     (hT : IsPGroup 2 ↥T) (hTC : T ≤ normalizer (C : Set G)) (hOC : O ≤ normalizer (C : Set G))
     (hTO : T ≤ C ⊔ O) (hO : Odd (Nat.card O)) : T ≤ C := by
-  have h1 := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTC
-  have h2 := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hOC
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTC
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hOC
   set a := C.relIndex (C ⊔ T)
   set b := C.relIndex (C ⊔ O)
   have ha : a * Nat.card C = Nat.card (C ⊔ T : Subgroup G) := by

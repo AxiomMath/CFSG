@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelAlgebra
 public import CFSG.RankThree.GF2n.Tim79Hyper
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -98,13 +99,13 @@ theorem conj_mem_classOf {τ : G} (hV : τ ∈ Subgroup.normalizer (V : Set G))
   refine ⟨⟨τ * g, by rw [hg, conjSubgroup_mul]⟩, ?_, ?_, D.conjData hV hQ, c, σ, hc, ?_⟩
   · intro x hx
     have h1 : τ⁻¹ * x * τ ∈ U := mem_conjSubgroup.mp hx
-    have h2 : τ * (τ⁻¹ * x * τ) * τ⁻¹ ∈ Q := (mem_iff_conj_of_normalizer hQ _).mp (hUQ h1)
+    have h2 : τ * (τ⁻¹ * x * τ) * τ⁻¹ ∈ Q := (conclC_conj_mem hQ _).mp (hUQ h1)
     rwa [show τ * (τ⁻¹ * x * τ) * τ⁻¹ = x by group] at h2
   · intro h
     apply hUV
     have h1 : conjSubgroup τ⁻¹ (conjSubgroup τ U) = U := by
       rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
-    have h2 : conjSubgroup τ⁻¹ V = V := conjSubgroup_eq_self_iff.mpr (inv_mem hV)
+    have h2 : conjSubgroup τ⁻¹ V = V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (inv_mem hV)
     rw [← h1, h, h2]
   · intro v hv
     exact hcσ _ ((mem_iff_conj_inv_of_normalizer hV v).mp hv)

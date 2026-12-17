@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -96,7 +99,7 @@ theorem norm_triple_trivial [Finite Ω] {V : Subgroup Ω} (hV : IsElemAbelian 3 
     rw [← hxPe, hxQe]
     exact Subgroup.mem_zpowers b
   have hPQcard : Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) = 9 := by
-    rw [i224_card_sup hcQ hPQ, hPcard, hQcard]
+    rw [card_sup_of_comm hcQ hPQ, hPcard, hQcard]
   have hPQV : Subgroup.zpowers a ⊔ Subgroup.zpowers b = V :=
     Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.zpowers_le.2 ha) (Subgroup.zpowers_le.2 hb))
       (by rw [hPQcard]; exact hVcard)
@@ -183,7 +186,7 @@ theorem center_comm_conj {K B : Subgroup X} (hH : I271Hyp 3 K B) {b : X} (_hb : 
   have hyb : b * y * b⁻¹ ∈ K := mem_gLBConj.1 hy
   by_cases hbN : b ∈ Subgroup.normalizer (K : Set X)
   · have hyK : y ∈ K := by
-      have := i224_conj_mem_of_normalizer hbN hyb
+      have := inv_conj_mem_L hbN hyb
       have e : b⁻¹ * (b * y * b⁻¹) * b = y := by group
       rw [e] at this
       exact this

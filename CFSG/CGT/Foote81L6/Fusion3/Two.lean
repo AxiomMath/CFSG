@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote81L6.Fusion3.Sylow
 public import CFSG.CGT.Foote81L6.Fusion3.Zab
 public import CFSG.CGT.Foote81L6.Normalizer.GAzero
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -88,7 +91,7 @@ theorem eq_or_eq_of_mem_A {a₁ α : G} (ha₁ : a₁ ∈ D.A) (ha₁1 : a₁ �
     have e : D.t * (a₁⁻¹ * α) * D.t⁻¹ = a₁⁻¹ * α := by
       calc D.t * (a₁⁻¹ * α) * D.t⁻¹ = (D.t * a₁ * D.t⁻¹)⁻¹ * (D.t * α * D.t⁻¹) := by group
         _ = a₁⁻¹ * α := by rw [ht₁, htα]; group
-    exact comm_of_conj_eq e
+    exact eq_of_conj_eq e
   rcases D.eq_one_or_a_of_comm_t hβA hβt with h | h
   · left
     calc α = a₁ * (a₁⁻¹ * α) := by group
@@ -185,7 +188,7 @@ theorem exists_mem_normalizer_T₀ (hcen : D.a ∈ center G) {a₁ : G} (ha₁ :
   obtain ⟨h, hh, hhT₀⟩ := exists_conj_eq_and_conj_le hg
     (D.sylow_centralizer_A hcen ha₁ ha₁1 ha₁a) hT₀2 hT₀C
   have hN : h⁻¹ ∈ normalizer (D.T₀ : Set G) :=
-    TStruct.mem_normalizer_of_forall_conj_mem fun v hv => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => by
       rw [inv_inv]
       exact hhT₀ v hv
   exact ⟨h, by simpa using inv_mem hN, hh⟩
@@ -199,7 +202,7 @@ theorem not_isConj_a₁_mul_b (hcen : D.a ∈ center G) {a₁ : G} (ha₁ : a₁
   obtain ⟨e, r, hr, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k).ne'
   have hkb : k * D.b * k⁻¹ = D.b := conj_b_of_mem_normalizer_T₀ D hkN
   have hkbj : ∀ j : ℕ, k ^ j * D.b * (k ^ j)⁻¹ = D.b := fun j => by
-    have hcomm : Commute k D.b := (comm_of_conj_eq hkb).symm
+    have hcomm : Commute k D.b := (eq_of_conj_eq hkb).symm
     rw [(hcomm.pow_left j).eq, mul_inv_cancel_right]
   have hpow : ∀ j : ℕ, k ^ j * a₁ * (k ^ j)⁻¹ = a₁ * D.b ^ j := by
     intro j

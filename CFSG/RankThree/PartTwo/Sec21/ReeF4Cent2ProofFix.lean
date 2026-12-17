@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Cent2ProofTorus
 public import CFSG.RankThree.PartOne.SEITZQ1.Embed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -26,17 +28,6 @@ theorem q1PsiRho_injective : Function.Injective (q1PsiRho F a) := by
   rw [q1PsiRho_apply, q1PsiRho_apply, twistMap, twistMap, mul_left_inj, mul_right_inj,
     Fext_of_mem F (q1Rho_mem_adjoint g), Fext_of_mem F (q1Rho_mem_adjoint h)] at hgh
   exact congrArg Subtype.val (F.injective (Subtype.ext hgh))
-
-theorem mem_center_of_q1Psi0_eq_one (hF : IsReeFrob a F) {g : SL(3, L)} (hg : q1Psi0 hF g = 1) :
-    g ∈ Subgroup.center SL(3, L) := by
-  rw [Subgroup.mem_center_iff]
-  intro k
-  apply q1Rho_injective
-  have h1 : q1Rho L g = (q1PsiRho F a g)⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by rw [← q1Psi0_apply]; exact hg)
-  have h2 : Commute (q1Rho L k) (q1PsiRho F a g) := q1PsiRho_commute hF k g
-  rw [map_mul, map_mul, h1]
-  exact h2.inv_right.eq
 
 variable [IsAlgClosed L]
 
@@ -64,12 +55,6 @@ section Theta
 
 variable {L : Type} [Field L] [CharP L 2]
 
-theorem three_dvd_two_pow_odd_add_one (a : ℕ) : 3 ∣ 2 ^ (2 * a + 1) + 1 := by
-  have h : (2 ^ (2 * a + 1) + 1) % 3 = 0 := by
-    rw [Nat.add_mod, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  exact Nat.dvd_of_mod_eq_zero h
-
 omit [CharP L 2] in
 theorem q1Tr_of_mem_center {a : ℕ} (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ 2 ^ (2 * a + 1))
     {z : SL(3, L)} (hz : z ∈ Subgroup.center SL(3, L)) : q1Tr Fr z = z := by
@@ -94,15 +79,6 @@ section Fixed
 
 variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
   {a : ℕ} {F : MulAut (adjointGroup ReeTag.F4.tag L)}
-
-omit [CharP L 2] [IsAlgClosed L] in
-theorem pow_three_of_mem_center {z : SL(3, L)} (hz : z ∈ Subgroup.center SL(3, L)) :
-    z ^ 3 = 1 := by
-  obtain ⟨r, hr3, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr3
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hr, ← map_pow, hr3, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
 
 theorem exists_q1Psi0_of_twist_fixed (hF : IsReeFrob a F) (Fr : L →+* L)
     (hFr : ∀ c, Fr c = c ^ 2 ^ (2 * a + 1)) (g h : SL(3, L))
@@ -132,7 +108,7 @@ theorem exists_q1Psi0_of_twist_fixed (hF : IsReeFrob a F) (Fr : L →+* L)
       rw [map_mul, q1Tr_of_mem_center Fr hFr hz]
     rw [hθh, hcomm g] at e
     exact (mul_left_cancel e).symm
-  have hζ3 : ζ ^ 3 = 1 := pow_three_of_mem_center hz
+  have hζ3 : ζ ^ 3 = 1 := QuasithinUnique.Setup.Family.center_cube hz
   have hp : q1PsiRho F a ζ = q1Rho L ζ := (q1Rho_eq_q1PsiRho_of_mem_center hF hz).symm
   have hp3 : q1Rho L ζ ^ 3 = 1 := by rw [← map_pow, hζ3, map_one]
   have hpc : q1Rho L ζ * q1Rho L g = q1Rho L g * q1Rho L ζ := by
@@ -164,7 +140,7 @@ theorem diag2_one : diag2 (1 : Lˣ) 1 = 1 := by
 theorem q1Psi0_injective (hF : IsReeFrob a F) : Function.Injective (q1Psi0 hF) := by
   rw [injective_iff_map_eq_one]
   intro g hg
-  obtain ⟨r, hr, rfl⟩ := eq_diag2_of_mem_center (mem_center_of_q1Psi0_eq_one hF hg)
+  obtain ⟨r, hr, rfl⟩ := eq_diag2_of_mem_center (PartOne.SEITZQ1.q1_mem_center_of_psi0 hF hg)
   rw [q1Psi0_scalar hF hr] at hg
   have h1 : (fun _ : Fin ReeTag.F4.tag.rank => r * r) = 1 :=
     rootDiagUnit_injective (hg.trans rootDiagUnit_one.symm)

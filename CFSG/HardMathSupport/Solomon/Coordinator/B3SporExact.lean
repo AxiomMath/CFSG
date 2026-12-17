@@ -133,7 +133,7 @@ theorem b3SporPair_of_card_exact {name : TauCeti.SporadicName} {p : ℕ} (hp : p
   intro S _ _ hs hnc he β hβ
   have := hs
   have : Fact p.Prime := ⟨hp⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hcen : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnc
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hs hnc name he
   obtain ⟨s, rfl, hsp⟩ := exists_conj_of_pow hp hp2 hcen hout β hβ
   by_cases hs1 : s = 1

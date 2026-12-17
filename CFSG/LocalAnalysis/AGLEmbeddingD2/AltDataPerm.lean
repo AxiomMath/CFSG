@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltSurvivor
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,67 +15,6 @@ namespace AltData
 open AltSurvivor Equiv
 
 section Swap
-
-theorem sign_mulLeft₀_of_orderOf {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {g : ZMod p}
-    (hg : orderOf g = p - 1) (hg0 : g ≠ 0) : Perm.sign (Equiv.mulLeft₀ g hg0) = -1 := by
-  have hp : p.Prime := Fact.out
-  have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hg1 : g ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hg
-    omega
-  set f := Equiv.mulLeft₀ g hg0 with hf
-  have hfapp : ∀ y, f y = g * y := fun y => rfl
-  have hsupp : f.support = Finset.univ.erase 0 := by
-    ext y
-    rw [Perm.mem_support, hfapp]
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true]
-    constructor
-    · intro hy h0
-      apply hy
-      rw [h0, mul_zero]
-    · intro hy h
-      have : (g - 1) * y = 0 := by rw [sub_mul, h, one_mul, sub_self]
-      rcases mul_eq_zero.mp this with h' | h'
-      · exact hg1 (sub_eq_zero.mp h')
-      · exact hy h'
-  have hpow : ∀ n : ℕ, (f ^ n) 1 = g ^ n := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ', Perm.mul_apply, ih, hfapp, pow_succ']
-  have hcyc : f.IsCycle := by
-    refine ⟨1, ?_, fun y hy => ?_⟩
-    · rw [hfapp, mul_one]
-      exact hg1
-    · have hy0 : y ≠ 0 := by
-        intro h0
-        apply hy
-        rw [hfapp, h0, mul_zero]
-      let u : (ZMod p)ˣ := Units.mk0 g hg0
-      have hu : orderOf u = p - 1 := by rw [← hg, ← orderOf_units]; rfl
-      have hcard : Nat.card (Subgroup.zpowers u) = Nat.card (ZMod p)ˣ := by
-        rw [Nat.card_zpowers, hu, Nat.card_eq_fintype_card, ZMod.card_units]
-      have htop : Subgroup.zpowers u = ⊤ := Subgroup.eq_top_of_card_eq _ hcard
-      have hmem : Units.mk0 y hy0 ∈ Subgroup.zpowers u := by rw [htop]; exact Subgroup.mem_top _
-      rw [← mem_powers_iff_mem_zpowers] at hmem
-      obtain ⟨n, hn⟩ := hmem
-      refine ⟨n, ?_⟩
-      rw [zpow_natCast, hpow]
-      have := congrArg Units.val hn
-      simpa [u] using this
-  rw [hcyc.sign, hsupp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-    ZMod.card]
-  have hodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
-  obtain ⟨k, hk⟩ := hodd
-  have : p - 1 = 2 * k := by omega
-  rw [this, pow_mul]
-  simp
-
-theorem pow_val_add_of_pow_eq_one {α : Type*} [Monoid α] {p : ℕ} [NeZero p] {b : α}
-    (hb : b ^ p = 1) (i j : ZMod p) : b ^ (i + j).val = b ^ i.val * b ^ j.val := by
-  rw [ZMod.val_add, ← pow_add]
-  exact (pow_eq_pow_mod _ hb).symm
 
 theorem pow_val_apply_injective {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {p : ℕ} [Fact p.Prime]
     {b : Perm Ω} (hb : b.IsCycle) (hbp : b ^ p = 1) {x : Ω} (hx : b x ≠ x) {i j : ZMod p}
@@ -252,23 +195,18 @@ theorem altOn_eq_map (O : Finset Ω) :
   constructor
   · intro h x hx
     by_contra hxO
-    exact (Perm.mem_support.mp hx) (h x hxO)
+    exact (Perm.mem_supportFinset_iff.mp hx) (h x hxO)
   · intro h x hx
     by_contra hne
-    exact hx (h (Perm.mem_support.mpr hne))
+    exact hx (h (Perm.mem_supportFinset_iff.mpr hne))
 
 theorem commutator_altOn {O : Finset Ω} (hO : 5 ≤ O.card) : ⁅altOn O, altOn O⁆ = altOn O := by
   rw [altOn_eq_map, ← Subgroup.map_commutator, commutator_alternatingGroup_eq_self]
   simpa using hO
 
-theorem commutator_le_self_of {G : Type*} [Group G] (B : Subgroup G) : ⁅B, B⁆ ≤ B :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact B.mul_mem (B.mul_mem (B.mul_mem ha hb) (B.inv_mem ha)) (B.inv_mem hb)
-
 theorem commutator_altOn_sup {O₁ O₂ : Finset Ω} (h₁ : 5 ≤ O₁.card) (h₂ : 5 ≤ O₂.card) :
     ⁅altOn O₁ ⊔ altOn O₂, altOn O₁ ⊔ altOn O₂⁆ = altOn O₁ ⊔ altOn O₂ :=
-  le_antisymm (commutator_le_self_of _) (sup_le
+  le_antisymm (Subgroup.commutator_le_self _) (sup_le
     ((commutator_altOn h₁).symm.le.trans (Subgroup.commutator_mono le_sup_left le_sup_left))
     ((commutator_altOn h₂).symm.le.trans (Subgroup.commutator_mono le_sup_right le_sup_right)))
 
@@ -363,14 +301,6 @@ theorem altPairEquiv_mem_right_iff {O₁ O₂ : Finset (Fin (2 * p))} (hO₁ : O
 
 end AltEquiv
 
-theorem mem_normalizer_of_conj_mem {Y : Type*} [Group Y] [Finite Y] {A : Subgroup Y} {k : Y}
-    (h : ∀ x ∈ A, k * x * k⁻¹ ∈ A) : k ∈ Subgroup.normalizer (A : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj _).injective]
-
 theorem exists_perfect_lift {Y Q : Type*} [Group Y] [Finite Y] [Group Q] (π : Y →* Q)
     {B : Subgroup Q} (hB : ⁅B, B⁆ = B) (hBπ : B ≤ π.range) :
     ∃ W : Subgroup Y, W ≤ B.comap π ∧ ⁅W, W⁆ = W ∧ W.map π = B ∧
@@ -416,7 +346,7 @@ theorem mem_normalizer_of_perfect_lift {Y Q : Type*} [Group Y] [Finite Y] [Group
         exact (Subgroup.mem_normalizer_iff.mp hy _).mp (hW hx)
       · rw [← Subgroup.map_commutator, hWW]
     exact hle ⟨x, hx, rfl⟩
-  exact mem_normalizer_of_conj_mem (key y hy)
+  exact mem_normalizer_of_forall (key y hy)
 
 theorem exists_hom_onto {Y Q S T : Type*} [Group Y] [Group Q] [Group S] [Group T] (π : Y →* Q)
     (ι : Q →* S) (hι : Function.Injective ι) {Bhat : Subgroup S} (Λe : T ≃* Bhat)

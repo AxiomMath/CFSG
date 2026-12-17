@@ -34,7 +34,6 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -71,6 +70,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -129,7 +130,7 @@ theorem ys03_two_M12
     {A : Subgroup (MulAut S)} (hA : IsElemAbelian 11 A) :
     IsTwoPrimaryWeaklyLocallyBalanced 11 1 A := by
   have := hS
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M12
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M12
   let e' : S ≃* CFSG.Blueprint.NativeSporadic.M12 := e.trans b.symm
   have hcardS : Nat.card S = 95040 := by
     rw [Nat.card_congr e'.toEquiv]
@@ -146,12 +147,12 @@ theorem ys03_two_M12
       exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm)
   have hInn : 95040 ∣ Nat.card (MulAut S) := by
     have h1 : Nat.card (innerAut S) = Nat.card S :=
-      (Nat.card_congr (MonoidHom.ofInjective (ys03_conj_injective hZ)).toEquiv).symm
+      (Nat.card_congr (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).toEquiv).symm
     rw [← hcardS, ← h1]
     exact Subgroup.card_subgroup_dvd_card _
   have hp11 : IsPGroup 11 A := by
     have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-    exact isPGroup_of_isElemAbelian hA
+    exact RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   refine ys03_weak_of_card_le (by norm_num) ?_
   obtain ⟨k, hk⟩ := hp11.exists_card_eq
   have hdvd : Nat.card A ∣ Nat.card (MulAut S) := Subgroup.card_subgroup_dvd_card A

@@ -74,9 +74,9 @@ theorem su4_quadratic_structure [Finite F] [CharP F 2] (hσ : IsUnitaryInvolutio
     intro b hb
     rw [mem_qdEnd]
     refine ⟨fun x hx => ?_, fun x => ?_⟩
-    · rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, (hfix x).mp hx b hb,
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, (hfix x).mp hx b hb,
         sub_self]
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact qd_sub_mulVec_mem hb x
   let f : ↥B → {x : ↥(qdEnd C I) // s x = x} := fun b =>
     ⟨⟨Matrix.toLin' ((b.1 : Matrix (Fin 4) (Fin 4) F) - 1), hmem b.1 b.2⟩, by
@@ -155,7 +155,7 @@ theorem su4_quadratic_structure [Finite F] [CharP F 2] (hσ : IsUnitaryInvolutio
     obtain ⟨b, hb⟩ := hbij.2 ⟨⟨rankOne σ u, hR⟩, Subtype.ext (qdAdj_rankOne hσ.invol u)⟩
     refine ⟨b.1, b.2, fun x => ?_⟩
     have h1 := congrArg (fun z : {x : ↥(qdEnd C I) // s x = x} => z.1.1 x) hb
-    simp only [f, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, rankOne_apply] at h1
+    simp only [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, rankOne_apply] at h1
     rw [← h1]
     abel
 

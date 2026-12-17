@@ -2,6 +2,7 @@ module
 
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import Certificates.Kernel.Misc.Sp4Cen.FactsS
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -27,12 +28,12 @@ theorem conj_r {x : GL4} (hx : x * x = 1) (h1 : x ≠ 1) :
     ∃ g : GL4, enc4 (g * x * g⁻¹) = R0 ∨ enc4 (g * x * g⁻¹) = R1 := by
   obtain ⟨k, hk, e⟩ := inv_rec hx
   have h := ri_at hk
-  rw [riAt, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, andB_iff, orB_iff] at h
+  rw [riAt, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', andB_iff, orB_iff] at h
   have e' : f16 (RI k) 0 = enc4 x := e
   rw [e'] at h
   rcases h.1 with h0 | h0
   · exact absurd (enc4_eq_id4.1 (Nat.eq_of_beq_eq_true h0)) h1
-  · rw [andB_iff, CFSG.KC.LQT.P.letB_eq, orB_iff] at h0
+  · rw [andB_iff, CFSG.KC.Misc.E6Std.letB_eq', orB_iff] at h0
     obtain ⟨g, hg, hgi⟩ := invW_sound (f16_lt _ _) (f16_lt _ _) h0.1
     refine ⟨g, ?_⟩
     rw [← conjF_enc, hg, hgi]
@@ -68,7 +69,7 @@ theorem conj_rep {b y : GL4} (hb : enc4 b = R0 ∨ enc4 b = R1) (hy : y * y = 1)
       (enc4 b = R1 ∧ enc4 (u * y * u⁻¹) ∈ REPS1)) := by
   obtain ⟨k, hk, e⟩ := inv_rec hy
   have h := ri_at hk
-  rw [riAt, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, andB_iff, andB_iff] at h
+  rw [riAt, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', andB_iff, andB_iff] at h
   have e' : f16 (RI k) 0 = enc4 y := e
   rw [e'] at h
   rcases hb with hb | hb
@@ -112,8 +113,8 @@ theorem tup5_f16 {a b c d e : ℕ} (ha : a < 65536) (hb : b < 65536) (hc : c < 6
        obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16', f17, f18,
          f19, f20⟩ := f
        simp (disch := omega) [hj, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15,
-         f16', f17, f18, f19, f20, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_ge16])
-    | (simp (disch := omega) [hj, testBit_ge16])
+         f16', f17, f18, f19, f20, Nat.testBit_or, Nat.testBit_shiftLeft, CFSG.KC.D4Q2K.pf_tb_hi16])
+    | (simp (disch := omega) [hj, CFSG.KC.D4Q2K.pf_tb_hi16])
 
 theorem srch_sound {r a2 a3 a4 a5 : GL4}
     (hr : (enc4 r = R0 ∧ enc4 a2 ∈ REPS0) ∨ (enc4 r = R1 ∧ enc4 a2 ∈ REPS1))
@@ -134,13 +135,13 @@ theorem srch_sound {r a2 a3 a4 a5 : GL4}
   obtain ⟨k5, hk5, x5⟩ := inv_rec h5
   rw [srchK] at hs
   have s3 := (CFSG.KC.LQT.P.allN_iff _ _).1 hs k3 hk3
-  rw [CFSG.KC.LQT.P.letB_eq, x3, impB_iff] at s3
+  rw [CFSG.KC.Misc.E6Std.letB_eq', x3, impB_iff] at s3
   have s4 := (CFSG.KC.LQT.P.allN_iff _ _).1
     (s3 (andB_iff.2 ⟨(relB_iff _ _ _).2 r3, (relB_iff _ _ _).2 e23⟩)) k4 hk4
-  rw [CFSG.KC.LQT.P.letB_eq, x4, impB_iff] at s4
+  rw [CFSG.KC.Misc.E6Std.letB_eq', x4, impB_iff] at s4
   have s5 := (CFSG.KC.LQT.P.allN_iff _ _).1 (s4 (andB_iff.2 ⟨(relB_iff _ _ _).2 r4,
     andB_iff.2 ⟨(relB_iff _ _ _).2 e24, (relB_iff _ _ _).2 e34⟩⟩)) k5 hk5
-  rw [CFSG.KC.LQT.P.letB_eq, x5, impB_iff] at s5
+  rw [CFSG.KC.Misc.E6Std.letB_eq', x5, impB_iff] at s5
   have hl := s5 (andB_iff.2 ⟨(relB_iff _ _ _).2 r5, andB_iff.2 ⟨(relB_iff _ _ _).2 e25,
     andB_iff.2 ⟨(relB_iff _ _ _).2 e35, (relB_iff _ _ _).2 e45⟩⟩⟩)
   obtain ⟨m, hm, e⟩ := (CFSG.KC.LQT.P.anyN_iff _ _).1 hl
@@ -151,7 +152,7 @@ theorem leaf_sound {m : ℕ} (hm : m < 12) (t : Fin 5 → GL4)
     ∃ w : GL4, (∀ i, w * t i * w⁻¹ ∈ SB) ∧
       SB ≤ Subgroup.closure (Set.range fun i => w * t i * w⁻¹) := by
   have h := (CFSG.KC.LQT.P.allN_iff _ _).1 sp4_leaf_ok m hm
-  rw [leafAt, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, andB_iff,
+  rw [leafAt, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', andB_iff,
     andB_iff, andB_iff] at h
   obtain ⟨w, hw, hwi⟩ := invW_sound (f16_lt _ _) (f16_lt _ _) h.1
   have hf := tup5_f16 (enc_lt (t 0)) (enc_lt (t 1)) (enc_lt (t 2)) (enc_lt (t 3)) (enc_lt (t 4))

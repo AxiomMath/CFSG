@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectStd
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -63,9 +65,9 @@ theorem e7_mem_fundamentalSubgroups (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       (GaloisField p f) (two_ne_zero_galoisField f hp2) (i := ⟨0, by decide⟩) (j := ⟨1, by decide⟩)
       (by simp)
     by_cases h : y₁ = z
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd hL hzc hy₂
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd hL hzc hy₂
         (fun h' => hne (h.trans h'.symm))
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd hL hzc hy₁ h
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd hL hzc hy₁ h
   have hL' := isClassicalMember_map_central (e7Isogeny (GaloisField p f)) hθ hker hodd hL hz
   obtain ⟨g, b, γ, hγ, hLeq, -⟩ := exists_conj_eq_rootGroup_sup_of_isClassicalMember_e7 hp2 hq hL'
   have hlong := isLongestRoot_single .E7 0 p f Fact.out trivial hadm
@@ -75,7 +77,7 @@ theorem e7_mem_fundamentalSubgroups (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   set R := (e7Datum (GaloisField p f)).rootGroup γ ⊔ (e7Datum (GaloisField p f)).rootGroup (-γ)
     with hR
   have hRmem : R ∈ fundamentalSubgroups .E7 (e7Datum (GaloisField p f)) :=
-    ⟨1, γ, Or.inl hlongγ, (map_conj_one R).symm⟩
+    ⟨1, γ, Or.inl hlongγ, (LieType.Steinberg.map_conj_one R).symm⟩
   have hRperf : ⁅R, R⁆ = R :=
     le_antisymm (Subgroup.commutator_le_of_le le_rfl le_rfl)
       (fundPerfect_E7 p f hq4 hadm R hRmem)

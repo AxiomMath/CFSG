@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClU4Glue
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClBridge
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,8 +38,8 @@ theorem su4_socle_false {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Norm
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := CFSG.ComponentClassification.OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
-  have hcj := conj_injective hZ
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨ρ, hinj, hρW, -, -⟩ :=
     CFSG.ComponentClassification.OutcomeLocal.socle_extension hCW θ hZ
   have key : ∀ c : A, CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {c}) →
@@ -44,13 +47,13 @@ theorem su4_socle_false {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Norm
     intro c hL
     obtain ⟨hWimg, hCWimg, -⟩ :=
       CFSG.ComponentClassification.OutcomeLocal.socle_images hinj θ hρW c
-    have hL₁ := CFSG.ComponentClassification.SymmetricLocal.isComponentOf_map_of_injective ρ hinj hL
+    have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hL
     rw [hCWimg] at hL₁
     exact (isComponentOf_comap_conj hcj hL₁).1
   have hXmap : (((L.map ρ).comap MulAut.conj).map MulAut.conj) = L.map ρ := by
     obtain ⟨hWimg, hCWimg, -⟩ :=
       CFSG.ComponentClassification.OutcomeLocal.socle_images hinj θ hρW a
-    have hL₁ := CFSG.ComponentClassification.SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLa
+    have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLa
     rw [hCWimg] at hL₁
     exact (isComponentOf_comap_conj hcj hL₁).2
   let eLX : L ≃* ((L.map ρ).comap MulAut.conj) :=
@@ -80,7 +83,7 @@ theorem ivk73_u4 (p f : ℕ)
   have hcomp : ∀ c : N, orderOf c = 2 → c ∈ centralizer (K : Set N) →
       CFSG.Assembly.IsComponentOf K (L ⊓ centralizer {c}) := fun c hc2 hcC => by
     have hc := h.isComponentOf_centralizer hc2 hcC
-    exact LocalAnalysis.ComponentInitial.isComponentOf_of_le hc (le_inf h.K_le hc.1) inf_le_right
+    exact Assembly.IsComponentOf.of_le_of_le hc (le_inf h.K_le hc.1) inf_le_right
   have hstated := CFSG.ComponentClassification.OddClassSelector.statedClassicalModel_of_lieModel hm
     (by simp [chevalleyExceptionalTags]) (by simp [reeTitsTags]) (by decide)
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hstated

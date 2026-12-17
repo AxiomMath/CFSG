@@ -39,6 +39,10 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Dich
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -55,13 +59,6 @@ open CFSG.Open (IsElemAbelian)
 section C
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] in
-theorem g2N_v_split
-    (D E F : K) :
-    g2N 0 0 0 D E F = pinnedX .G2 K g2v D * g2N 0 0 0 0 E F := by
-  rw [pinnedX_v_eq_g2N, g2N_zero_mul_g2N_zero]
-  exact g2N_eq_g2N rfl (by ring) (by ring) (by ring) (by ring) (by ring)
 
 omit [Finite K] in
 theorem conj_ru_v_one
@@ -201,8 +198,8 @@ theorem commute_of_mem_of_sq_eq_one
   have hsq : c ^ 2 = 1 := by
     have h2 : (c * b) ^ 2 = 1 := by rw [← h1, conj_pow, hb2, mul_one, mul_inv_cancel]
     rwa [hcb.mul_pow, hb2, mul_one] at h2
-  have h3 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hcA, hc⟩)) (k := 1)
+  have h3 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hcA, hc⟩)) (n := 1)
     (by rw [pow_one]; exact hsq)
   calc d * b = c * (b * d) := by rw [hcdef]; group
     _ = b * d := by rw [h3, one_mul]
@@ -232,7 +229,7 @@ theorem exists_coord_v
     {b : G} (hb : b ∈ twoLift ψ (rootSubgroup .G2 K g2v)) :
     ∃ (s : K) (hbA : b ∈ A), ψ ⟨b, le_normalizer hbA⟩ = MulAut.conj (g2Xc g2v s) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   obtain ⟨hbA, -, x, hx, hxU⟩ := (mem_twoLift hψ hZ (rootSubgroup_comm g2v)).1 hb
   obtain ⟨s, hs⟩ := mem_rootSubgroup.1 hxU
   exact ⟨s, hbA, by rw [hx]; congr 1; exact Subtype.ext hs.symm⟩
@@ -246,9 +243,9 @@ theorem exists_scalar_v
     (haZ : a ∈ normalizer (twoLift ψ (rootSubgroup .G2 K g2v) : Set G)) :
     ∃ μ : K, μ ≠ 0 ∧ ∀ s, ψ ⟨a, le_normalizer ha⟩ (g2Xc g2v s) = g2Xc g2v (μ * s) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   obtain ⟨d, hd⟩ := hψ.map_mem a ha
   obtain ⟨z₁, hz₁, hz₁A, hz₁ψ⟩ := exists_mem_twoLift hψ hZ (rootSubgroup_sq g2v) (g2Xc g2v 1)
     (mem_rootSubgroup.2 ⟨1, rfl⟩)
@@ -283,7 +280,7 @@ theorem mem_centralizer_of_fix_v
     {a : G} (ha : a ∈ A) (hfix : ∀ s, ψ ⟨a, le_normalizer ha⟩ (g2Xc g2v s) = g2Xc g2v s) :
     a ∈ centralizer (twoLift ψ (rootSubgroup .G2 K g2v) : Set G) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   rw [mem_centralizer_iff]
   intro z hz
   obtain ⟨s, hzA, hzψ⟩ := exists_coord_v hZA hψ hz
@@ -305,7 +302,7 @@ theorem torus_mem_normalizer
     (haψ : ψ ⟨a, le_normalizer ha⟩ = MulAut.conj (g2TorusHomR K t)) :
     a ∈ normalizer (twoLift ψ (rootSubgroup .G2 K g2v) : Set G) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   refine mem_normalizer_twoLift hψ hZ (rootSubgroup_comm g2v) (le_normalizer ha) fun x => ?_
   rw [haψ]
   constructor
@@ -335,9 +332,9 @@ theorem commute_conj_of_forall
     (d : ↥(adjointGroup .G2 K)) (hd : Commute (d * y₁ * d⁻¹) y₁) :
     Commute c (d * y₁ * d⁻¹) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   obtain ⟨b, hb, hbψ⟩ := hψ.exists_eq (MulAut.conj d) ⟨d, rfl⟩
   have hbp : b * p * b⁻¹ ∈ A := mul_mem (mul_mem hb hpA) (inv_mem hb)
   have hψbp : ψ ⟨b * p * b⁻¹, le_normalizer hbp⟩ = MulAut.conj (d * y₁ * d⁻¹) := by
@@ -372,9 +369,9 @@ theorem jData_g2v
   classical
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hUc := rootSubgroup_comm (K := K) g2v
   have hU2 := rootSubgroup_sq (K := K) g2v
   set Z := twoLift ψ (rootSubgroup .G2 K g2v) with hZdef
@@ -607,8 +604,8 @@ theorem jData_g2v
           rw [Subgroup.coe_pow, hx₀, sq, pinnedX_mul_self]
           rfl
         rw [hc2, map_one]
-      refine RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hZ hsq)
-        (k := k) ?_
+      refine eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ hsq)
+        (n := k) ?_
       rw [← pow_mul, mul_comm, pow_mul, hk, one_pow]
     refine mem_twoLift_of hxA hx2' hc'.symm ?_
     rw [hx₀]
@@ -863,7 +860,7 @@ theorem jData_of_actsIn
   have hZa : rightConjugate (twoLift ψ (rootSubgroup .G2 K g2v)) a⁻¹ =
       twoLift ψ (rootSubgroup .G2 K g2v) :=
     (rightConjugate_eq_self_iff _ _).2 (inv_mem (torus_mem_normalizer hZA hψ ha haψ))
-  rw [RankTwoClassical.rightConjugate_rightConjugate_inv, hZa, inv_inv] at hJ'
+  rw [Asc76.L26.rightConjugate_inv, hZa, inv_inv] at hJ'
   exact ⟨_, _, hJ'⟩
 
 theorem exists_jData_of_nolong
@@ -878,7 +875,7 @@ theorem exists_jData_of_nolong
     ∃ (p y : G) (J : Subgroup G), JData A R T p J y ∧ Nat.card J = Nat.card K ∧
       IsElemAbelian 2 J := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
@@ -888,7 +885,7 @@ theorem exists_jData_of_nolong
   · exact absurd ⟨_, _, sec3_conj hc ha, hlong.1, hlong.2⟩ hnolong
   obtain ⟨p, y, hJ⟩ := jData_of_actsIn hf hK h4 h32 (sec3_conj hc ha) hZA hψ hshort.2
   have hJ' := hJ.rightConjugate (hc.sylowR.le) (inv_mem ha)
-  rw [RankTwoClassical.rightConjugate_rightConjugate_inv] at hJ'
+  rw [Asc76.L26.rightConjugate_inv] at hJ'
   refine ⟨_, _, _, hJ', ?_, ?_⟩
   · rw [rightConjugate_card, card_twoLift hψ hZ (rootSubgroup_comm g2v) (rootSubgroup_sq g2v) hZC,
       card_rootSubgroup_subgroupOf]

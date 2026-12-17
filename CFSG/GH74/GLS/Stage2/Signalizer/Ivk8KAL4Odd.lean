@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Def
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,29 +12,6 @@ open Subgroup Matrix CFSG CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open scoped MatrixGroups
-
-theorem ka_pl4_sq_fixed {G : Type*} [Group G] (θ : MulAut G) {Z : Subgroup G}
-    (hZ : Z ≤ center G) (hθ2 : ∀ x, θ (θ x) = x) (hZθ : ∀ z ∈ Z, θ z = z) {g : G}
-    (hg : g⁻¹ * θ g ∈ Z) : θ (g * g) = g * g := by
-  obtain ⟨t, htdef⟩ : ∃ t : G, t = g⁻¹ * θ g := ⟨_, rfl⟩
-  have ht : t ∈ Z := htdef ▸ hg
-  have hθg : θ g = g * t := by rw [htdef]; group
-  have hθt : θ t = t := hZθ t ht
-  have htc : ∀ x : G, x * t = t * x := fun x => Subgroup.mem_center_iff.mp (hZ ht) x
-  have h1 : g = g * t * t := by
-    calc g = θ (θ g) := (hθ2 g).symm
-      _ = θ (g * t) := congrArg θ hθg
-      _ = θ g * θ t := map_mul θ g t
-      _ = g * t * t := by rw [hθg, hθt]
-  have htt : t * t = 1 := by
-    refine mul_left_cancel (a := g) ?_
-    rw [mul_one, ← mul_assoc]
-    exact h1.symm
-  rw [map_mul, hθg]
-  calc g * t * (g * t) = g * (t * g) * t := by group
-    _ = g * (g * t) * t := by rw [← htc g]
-    _ = g * g * (t * t) := by group
-    _ = g * g := by rw [htt, mul_one]
 
 theorem ka_pl4_slConj_scalar {F : Type} [Field F] (A : GL (Fin 4) F) {t : SL(4, F)}
     (ht : t ∈ scalars 4 F) : CatalogueBHigherLinearAction.slConjugation 4 F A t = t := by
@@ -62,7 +40,7 @@ theorem ka_odd_mem_map_cent_pl4 {F : Type} [Field F] [Finite F] (A : GL (Fin 4) 
     exact hy
   have hg : g⁻¹ * CatalogueBHigherLinearAction.slConjugation 4 F A g ∈ scalars 4 F :=
     proj_eq_proj_iff.mp hy'.symm
-  have hfix := ka_pl4_sq_fixed (CatalogueBHigherLinearAction.slConjugation 4 F A)
+  have hfix := ka_pl5_sq_fixed (CatalogueBHigherLinearAction.slConjugation 4 F A)
     (scalars_le_center 4 F) hθ2 (fun _ hz => ka_pl4_slConj_scalar A hz) hg
   have hmem : g * g ∈ kaSlCent A := by
     show Matrix.SpecialLinearGroup.toGL (g * g) ∈ Subgroup.centralizer ({A} : Set (GL (Fin 4) F))

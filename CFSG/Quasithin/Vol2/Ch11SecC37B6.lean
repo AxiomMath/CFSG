@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecC37B5
 public import CFSG.Quasithin.Vol2.Ch11SecDSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -25,8 +28,8 @@ theorem d0Of_le_normalizer_V₁ (i : Inp37) (hJ : L = ⁅L, thompsonJ T⁆) {D :
   intro d hd
   have hdL : d ∈ L := d0Of_le i.h1104 i.h1134 i.h1135 i.h1136 i.hB s.hyp hJ s.hV₁ s.h31 s.hnot
     s.hAT s.hAC hD hd
-  exact F7.mem_normalizer_inf (SecA.L_le_normalizer_fsuV s.hyp hdL)
-    (le_normalizer_centralizer (s.d0Of_le_normalizer i.h1102 i.h1104 i.h1134 i.h1135 i.h1136
+  exact ABGLocalTools.mem_normalizer_inf (SecA.L_le_normalizer_fsuV s.hyp hdL)
+    (le_normalizer_centralizer_of_le (s.d0Of_le_normalizer i.h1102 i.h1104 i.h1134 i.h1135 i.h1136
       i.hB i.hBS i.hBP hJ hD) hd)
 
 theorem V₁_eq_commutator (i : Inp37) (hJ : L = ⁅L, thompsonJ T⁆) {D : Subgroup G}
@@ -82,7 +85,7 @@ theorem mem_normalizer_TL (hOT : pCoreOf 2 (L ⊔ T) ≤ T) {d : G} (hdL : d ∈
     have hx2 : x ∈ pCoreOf 2 (L ⊔ T) ⊔ L := by
       rw [sup_comm]
       exact hx.2
-    obtain ⟨o, ho, l, hl, hxol⟩ := mem_sup_of_le_normalizer hLO hx2
+    obtain ⟨o, ho, l, hl, hxol⟩ := SBd8.mem_sup_of_le_normalizer hLO hx2
     have hlT : l ∈ T := by
       have : l = o⁻¹ * x := by rw [hxol]; group
       rw [this]
@@ -111,8 +114,8 @@ theorem exists_isCartanX_d0Of (i : Inp37) (hJ : L = ⁅L, thompsonJ T⁆) {D : S
   have hnorm : L ⊓ Subgroup.normalizer (TL T L : Set G) ≤
       Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
     intro x hx
-    rw [← SecD.TL_inf_L T L]
-    exact F7.mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
+    rw [← SecS.tL_inf T L]
+    exact ABGLocalTools.mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
   have hdN := s.d0Of_le_normalizer i.h1102 i.h1104 i.h1134 i.h1135 i.h1136 i.hB i.hBS i.hBP hJ hD
   have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F7.isSylowTwoOf_pCoreOf_le s.sylow_LT
   have hD₀Y : d0Of D ≤ L ⊓ Subgroup.normalizer (TL T L : Set G) := fun d hd => by

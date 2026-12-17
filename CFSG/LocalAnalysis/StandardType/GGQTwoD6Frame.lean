@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoD6LinDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTransport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoNbrDatumDet
 public import CFSG.LocalAnalysis.StandardType.GGQTwoNbrDatumInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,19 +39,6 @@ theorem ggQ2_d6_coord_apply {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     (N : GGQ2NbrDatum 3 Bs K) (F : N.V ≃ₗ[ZMod 3] V7) (φ : MulAut ↥Bs) (v : V7) :
     ggCoord N F φ v = F (ggLin (p := 3) N.model φ (F.symm v)) := by
   rfl
-
-theorem ggQ2d6_zpowers_subtype_iff {G : Type} [Group G] {Bs : Subgroup G} {y : G}
-    (hy : y ∈ Bs) (b : ↥Bs) :
-    (b : G) ∈ Subgroup.zpowers y ↔ b ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem ggQ2d6_model_span_iff {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -108,9 +96,9 @@ theorem ggQ2d6_fix_weyl {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
       b ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
     constructor
     · intro hb
-      exact (ggQ2d6_zpowers_subtype_iff hy b).mp (hK1 y K hnb (b : G) hb.1 hb.2.2)
+      exact (gg2ldml_zpowers_subtype_iff hy b).mp (hK1 y K hnb (b : G) hb.1 hb.2.2)
     · intro hb
-      have hby : (b : G) ∈ Subgroup.zpowers y := (ggQ2d6_zpowers_subtype_iff hy b).mpr hb
+      have hby : (b : G) ∈ Subgroup.zpowers y := (gg2ldml_zpowers_subtype_iff hy b).mpr hb
       have htr := (hnb.1.2.2.2.2.2 (b : G)).mpr hby
       exact ⟨b.2, htr.2.1, htr.2.2⟩
   exact hmapfix.trans ((N.fixed_ZK b).trans
@@ -151,7 +139,7 @@ private theorem ggQ2d6l_det {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
   have hdet_eq : (Matrix.of (fun a b : N.Λ => cartanD6 (e.symm a) (e.symm b))).det =
       cartanD6.det := Matrix.det_reindex_self e cartanD6
   rw [heq, hdet_eq, cartanD6_eq]
-  have h : (CartanMatrix.D 6).det = 4 := by decide +kernel
+  have h : ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev).det = 4 := by decide +kernel
   rw [h]
   decide
 
@@ -169,7 +157,7 @@ private theorem ggQ2d6l_avec_hvec (i k : Fin 6) :
 
 private theorem ggQ2d6l_cartanD6_symm (i k : Fin 6) : cartanD6 i k = cartanD6 k i := by
   rw [cartanD6_eq]
-  exact (CartanMatrix.D_isSymm 6).apply k i
+  exact (CartanMatrix.D_isSymm 6).apply k.rev i.rev
 
 private theorem ggQ2d6l_coroot_li {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     (N : GGQ2NbrDatum 3 Bs K) (e : Fin 6 ≃ N.Λ)
@@ -179,7 +167,7 @@ private theorem ggQ2d6l_coroot_li {G : Type} [Group G] [Finite G] {Bs K : Subgro
   intro c hc i
   have hCdet : ((Int.castRingHom (ZMod 3)).mapMatrix cartanD6).det ≠ 0 := by
     rw [← RingHom.map_det, cartanD6_eq]
-    have h : (CartanMatrix.D 6).det = 4 := by decide +kernel
+    have h : ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev).det = 4 := by decide +kernel
     rw [h]
     decide
   have h0 : ((Int.castRingHom (ZMod 3)).mapMatrix cartanD6).mulVec c = 0 := by
@@ -205,7 +193,7 @@ private theorem ggQ2d6l_yV_not_mem {G : Type} [Group G] [Finite G] {Bs K : Subgr
   obtain ⟨c, hc⟩ := hmem
   have hCdet : ((Int.castRingHom (ZMod 3)).mapMatrix cartanD6).det ≠ 0 := by
     rw [← RingHom.map_det, cartanD6_eq]
-    have h : (CartanMatrix.D 6).det = 4 := by decide +kernel
+    have h : ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev).det = 4 := by decide +kernel
     rw [h]
     decide
   have h0 : ((Int.castRingHom (ZMod 3)).mapMatrix cartanD6).mulVec c = 0 := by
@@ -390,8 +378,8 @@ theorem ggQ2_d6_finrank {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
     have h0 : ((Int.castRingHom (ZMod 3)).mapMatrix N.cartan).mulVec c = 0 := by
       funext j
       have hj := DFunLike.congr_fun hc j
-      simp only [_root_.Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply,
-        Finsupp.coe_zero, Pi.zero_apply, hΦ, N.pairing, smul_eq_mul] at hj
+      simp only [FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply, Pi.smul_apply,
+        FunLike.coe_zero, Pi.zero_apply, hΦ, N.pairing, smul_eq_mul] at hj
       rw [Matrix.mulVec, dotProduct]
       rw [show (∑ i, ((Int.castRingHom (ZMod 3)).mapMatrix N.cartan) j i * c i) =
           ∑ i, c i * (N.cartan j i : ZMod 3) by
@@ -458,3 +446,16 @@ end QTwoD6
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.QTwoD6
+
+public lemma qd6n_lin_coroot {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {y : G}
+    {N : GGQ2NbrDatum 3 Bs K} {b : N.Λ} {hy : y ∈ Bs} (Fr : GGQ2D6Frame N b hy)
+    (φ : MulAut ↥Bs) (i : Fin 6) :
+    ggLin (p := 3) N.model φ (N.coroot (Fr.e i)) = Fr.F.symm (ggCoord N Fr.F φ (hvec i)) := by
+  rw [ggQ2_d6_coord_apply, Fr.F.symm_apply_apply]
+  congr 1
+  apply Fr.F.injective
+  rw [Fr.F_coroot, LinearEquiv.apply_symm_apply]
+
+end CFSG.StandardType.QTwoD6

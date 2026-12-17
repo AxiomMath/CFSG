@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,7 +17,7 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 theorem card_of_lieModel_psl_two {Y : Type} [Group Y] {p f : ℕ} (hp2 : p ≠ 2)
     (h : Blueprint.LieModel Y .PSL 2 p f) : Nat.card Y = Open.ordA 1 (p ^ f) :=
   (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).1 rfl
+    (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).1 rfl
 
 theorem card_of_lieModel_L34 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSL 3 2 2) :
     Nat.card Y = 20160 :=
@@ -36,7 +41,7 @@ theorem eq_of_ordA_one_eq {m : ℕ} (h : Open.ordA 1 m = 60 ∨ Open.ordA 1 m = 
           omega
         exact Nat.mul_le_mul hge h2
       omega
-    have h3 := lt_div_of_mul_succ_le hg hle hX
+    have h3 := lt_div_aux hg hle hX
     have h4 : m * (m ^ 2 - 1) / Nat.gcd 2 (m - 1) = N := hm
     omega
   have hm18 : m < 18 := by
@@ -63,7 +68,7 @@ theorem ordA_one_ne_20160 (m : ℕ) : Open.ordA 1 m ≠ 20160 := by
           omega
         exact Nat.mul_le_mul hm h2
       omega
-    exact (lt_div_of_mul_succ_le hg hle hX).ne'
+    exact (lt_div_aux hg hle hX).ne'
 
 theorem pow_two_mul_ne_four_five_seven {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     p ^ (2 * f) ≠ 4 ∧ p ^ (2 * f) ≠ 5 ∧ p ^ (2 * f) ≠ 7 := by
@@ -93,9 +98,9 @@ theorem row514_of (hB1 : ConjFixStatement) (hCF : CFProp23Fusion)
     · left; rw [card_of_lieModel_psl_two (by norm_num) hJ]; decide
     · right; rw [card_of_lieModel_psl_two (by norm_num) hJ]; decide
   have hJs : IsSimpleGroup (OddBar h.J) := by
-    rcases hJ with hJ | hJ <;> exact isSimpleGroup_of_lieModel_psl_two hJ
+    rcases hJ with hJ | hJ <;> exact Blueprint.LieModel.isSimpleGroup_psl_two hJ
   have hZJ : center (OddBar h.J) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_J
+    Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_J
   have hcK : Nat.card (ZStarBar h.K) = 20160 := card_of_lieModel_L34 hL
   rcases h.table hB1 hCF with ⟨n, hn, ⟨eJ⟩, (⟨-, hK1 | hK1⟩ | ⟨hKa', -⟩)⟩ |
       h2 | ⟨hJ3, -⟩ | ⟨p, f, hp, hp2, hf, hJ4, -⟩ |
@@ -104,7 +109,7 @@ theorem row514_of (hB1 : ConjFixStatement) (hCF : CFProp23Fusion)
   ·
     exfalso
     obtain ⟨eK⟩ := hK1
-    have hZ : center (OddBar h.K) = ⊥ := center_eq_bot_of_mulEquiv_alternating (by omega) eK
+    have hZ : center (OddBar h.K) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eK
     have hcK' : Nat.card (ZStarBar h.K) = (n + 2).factorial / 2 := by
       rw [card_zStarBar_of_center_eq_bot hZ, Nat.card_congr eK.toEquiv,
         nat_card_alternatingGroup, Nat.card_fin]
@@ -118,7 +123,7 @@ theorem row514_of (hB1 : ConjFixStatement) (hCF : CFProp23Fusion)
   ·
     exfalso
     obtain ⟨eK⟩ := hK1
-    have hZ : center (OddBar h.K) = ⊥ := center_eq_bot_of_mulEquiv_alternating (by omega) eK
+    have hZ : center (OddBar h.K) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eK
     have hcK' : Nat.card (ZStarBar h.K) = (n + 4).factorial / 2 := by
       rw [card_zStarBar_of_center_eq_bot hZ, Nat.card_congr eK.toEquiv,
         nat_card_alternatingGroup, Nat.card_fin]
@@ -146,9 +151,9 @@ theorem row514_of (hB1 : ConjFixStatement) (hCF : CFProp23Fusion)
     · exact h7' h7
   ·
     exfalso
-    have hKs : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_lieModel_psl_two hK5
+    have hKs : IsSimpleGroup (OddBar h.K) := Blueprint.LieModel.isSimpleGroup_psl_two hK5
     have hZ : center (OddBar h.K) = ⊥ :=
-      center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_K
+      Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_K
     rw [card_zStarBar_of_center_eq_bot hZ, card_of_lieModel_psl_two hp2 hK5] at hcK
     exact ordA_one_ne_20160 _ hcK
   · exact absurd hKa hKa'
@@ -172,8 +177,8 @@ theorem not_row514 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
   obtain ⟨H', _, _, h', ⟨eT⟩, ⟨eK⟩, -, -, hJ', hKa', -, -⟩ := hsec
   have hT' : Nat.card (↥h'.T ⧸ h'.B.subgroupOf h'.T) = 2 := (Nat.card_congr eT.toEquiv).trans hT
   have hJs : IsSimpleGroup (OddBar h.J) := by
-    rcases hJ with hJ | hJ <;> exact isSimpleGroup_of_lieModel_psl_two hJ
-  obtain ⟨eJ⟩ := hJ' (center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_J)
+    rcases hJ with hJ | hJ <;> exact Blueprint.LieModel.isSimpleGroup_psl_two hJ
+  obtain ⟨eJ⟩ := hJ' (Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_J)
   have hJ'' : Blueprint.LieModel (OddBar h'.J) .PSL 2 5 1 ∨
       Blueprint.LieModel (OddBar h'.J) .PSL 2 7 1 := by
     rcases hJ with hJ | hJ

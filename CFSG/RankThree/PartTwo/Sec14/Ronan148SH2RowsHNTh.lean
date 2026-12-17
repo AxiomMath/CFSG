@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Inner
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowHNTh
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 

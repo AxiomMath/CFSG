@@ -93,7 +93,7 @@ theorem false_of_isTransitiveMonomial {r p : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
       (f := Matrix.toLin' (t₁ : Matrix (Fin 3) (Fin 3) (ZMod r))) fun x hx => by
         have h := mulVec_mem_translate (g := t₁) hx
         rwa [htL i] at h
-    exact ⟨c, fun x hx => by simpa [Matrix.toLin'_apply] using hc x hx⟩
+    exact ⟨c, fun x hx => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hc x hx⟩
   choose c hc using hc
   obtain ⟨k, hk⟩ : ∃ k, c k ≠ 1 := by
     by_contra hall

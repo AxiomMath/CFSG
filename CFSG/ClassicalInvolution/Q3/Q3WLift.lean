@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,24 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3W
 open scoped commutatorElement
 
 variable {Y X : Type*} [Group Y] [Group X]
-
-theorem commutatorElement_mul_central_left {k : Y} (hk : k ∈ Subgroup.center Y) (a b : Y) :
-    ⁅a * k, b⁆ = ⁅a, b⁆ := by
-  have h : k * b * k⁻¹ = b := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hk b).symm
-  calc ⁅a * k, b⁆ = a * (k * b * k⁻¹) * a⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [h]; rfl
-
-theorem commutatorElement_mul_central_right {k : Y} (hk : k ∈ Subgroup.center Y) (a b : Y) :
-    ⁅a, b * k⁆ = ⁅a, b⁆ := by
-  have h : k * a⁻¹ * k⁻¹ = a⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hk a⁻¹).symm
-  calc ⁅a, b * k⁆ = a * b * (k * a⁻¹ * k⁻¹) * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [h]; rfl
 
 theorem commutator_le_center_of_map_commute (π : Y →* X) (hker : π.ker ≤ Subgroup.center Y)
     {A B : Subgroup Y} (hc : ∀ a ∈ A, ∀ b ∈ B, π a * π b = π b * π a) :
@@ -173,8 +157,8 @@ theorem commutes_of_swap (π : Y →* X) (hker : π.ker ≤ Subgroup.center Y)
     have hx' : g * x * g⁻¹ = y * (y⁻¹ * (g * x * g⁻¹)) := (mul_inv_cancel_left y _).symm
     have hy' : g * y * g⁻¹ = x * (x⁻¹ * (g * y * g⁻¹)) := (mul_inv_cancel_left x _).symm
     have hinv : ⁅g * x * g⁻¹, g * y * g⁻¹⁆ = ⁅x, y⁆⁻¹ := by
-      rw [hx', hy', commutatorElement_mul_central_left (hker hk1),
-        commutatorElement_mul_central_right (hker hk2), commutatorElement_inv]
+      rw [hx', hy', commutatorElement_mul_center_left (hker hk1),
+        commutator_mul_central_right (hker hk2), commutatorElement_inv]
     have hsq : ⁅x, y⁆ * ⁅x, y⁆ = 1 := by
       have : ⁅x, y⁆ = ⁅x, y⁆⁻¹ := hconj.symm.trans hinv
       exact mul_eq_one_iff_eq_inv.mpr this

@@ -49,7 +49,7 @@ theorem exists_conj_mem_of_le
       rw [← map_pow]
       have : x ^ 3 = 1 := Subtype.ext (by simpa using hA.1.2 x hx)
       rw [this, map_one]
-    · rw [card_map_eq_of_injOn' π hinj, hA'27]
+    · rw [Sec13.card_map_eq_of_injOn π hinj, hA'27]
   obtain ⟨hZ, -, -⟩ := Sec13.ON134.center_eq_zpowers (hAK hdA) (hA.1.2 d hdA) hd1 hKd hON
   have hnz : ∀ b (hb : b ∈ A), b ∉ zpowers d → π ⟨b, hAK hb⟩ ∉ center (K ⧸ N) := by
     intro b hb hbd hmem

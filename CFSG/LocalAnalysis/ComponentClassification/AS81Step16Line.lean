@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Parity
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Cover
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Frame
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -243,7 +244,7 @@ theorem exists_point_data {d : L34E16Cert}
       omega
     have hN : normalizer (Q : Set G) ≤ normalizer (A₀ : Set G) := by
       rw [← AS76b.normalizer_centralizer_eq hstd₀]
-      exact normalizer_two_subgroup_le _ _ (AS76b.tightlyEmbedded_centralizer hstd₀)
+      exact normalizer_two_subgroup_le _ _ (standardComponentIsStandard.tightlyEmbedded_centralizer hstd₀)
         hF₀.sylowR.isPGroup hF₀.sylowR.le hQ1
     exact ⟨A₀, j, hjA, hF₀.sylowR.le, hN, hj3, hjN, hjC, hjB⟩
   by_cases hx : rightConjugate R x = R
@@ -260,7 +261,7 @@ theorem card_pointsIn_inf {d : L34E16Cert}
   set V := E ⊓ F with hVdef
   set Pts := pointsIn R V with hPtsdef
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => hcommE a ha.1 b hb.1
@@ -312,7 +313,7 @@ theorem card_pointsIn_inf {d : L34E16Cert}
     have hN : P ≤ normalizer (Q : Set G) := fun p hp =>
       Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun q hq =>
         hVab q (hPtsV Q hQ hq) p (hPtsV P hP hp))
-    have hcard := card_sup_mul_card_inf hN
+    have hcard := card_sup_mul_card_inf_ch62 hN
     rw [hPtsdisj Q hQ P hP (Ne.symm hPQ), Subgroup.card_bot, mul_one,
       hPtscard P hP, hPtscard Q hQ] at hcard
     have hsup : P ⊔ Q = V := by

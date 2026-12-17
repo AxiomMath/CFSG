@@ -29,7 +29,7 @@ theorem qtwoDL1_rankOne_of_odd (ha₀ : GGLNoncyclicInput) {G : Type} [Group G] 
   have h3 : ∀ i j : ι, i ≠ j → M.M i j ≤ 3 := by
     intro i j hij
     have hne : e'.symm i ≠ e'.symm j := fun h => hij (e'.symm.injective h)
-    have h23 := CFSG.ClassicalInvolution.PhanDn.QTwo.ggCoxeterMatrixD_two_or_three _ _ hne
+    have h23 := ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced _ _ hne
     rw [hM, CoxeterMatrix.reindex_apply]
     omega
   have hseed : ggRankOne Bs r₀ = ggRankOneIn L Bs r₀ :=
@@ -37,8 +37,8 @@ theorem qtwoDL1_rankOne_of_odd (ha₀ : GGLNoncyclicInput) {G : Type} [Group G] 
   have h6 : Nat.card ↥(ggRankOne Bs r₀) = 6 := by rw [hseed]; exact hr₀6
   have hXN : Bs ≤ Subgroup.normalizer (X : Set G) := by
     rcases hX with rfl | ⟨y, hy⟩
-    · exact GGDichotomy.le_normalizer_of_innerDiagOn hroute.1.2.2.1.1
-    · exact GGDichotomy.le_normalizer_of_innerDiagOn (hroute.1.2.2.1.2 y X hy)
+    · exact ggInnerDiagOn_le_normalizer hroute.1.2.2.1.1
+    · exact ggInnerDiagOn_le_normalizer (hroute.1.2.2.1.2 y X hy)
   exact qtwoDL1_transfer hp hp2 (ggRouteCfg_isElemAbelian hroute) hpres h3 hr₀C h6 hXN hrA hrC
 
 @[expose] def GGQTwoDL1InvFixInputOn (R : ℕ → Prop) : Prop :=

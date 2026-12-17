@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -55,12 +58,6 @@ theorem range_mulHom (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) :
     · intro b hb
       exact ⟨(1, ⟨b, hb⟩), by simp [mulHom_apply]⟩
 
-theorem exists_mul_eq (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) {x : X} (hx : x ∈ N₁ ⊔ N₂) :
-    ∃ a ∈ N₁, ∃ b ∈ N₂, a * b = x := by
-  rw [← range_mulHom hcomm] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem mem_normalizer_of_comm {a : X} (ha : a ∈ N₁) {U : Subgroup X} (hU : U ≤ N₂)
     (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) : a ∈ Subgroup.normalizer (U : Set X) := by
   apply Subgroup.centralizer_le_normalizer
@@ -76,7 +73,7 @@ theorem mem_normalizer_left {U₁ U₂ : Subgroup X}
   have hinter : ∀ x, x ∈ U₁ ⊔ U₂ → x ∈ N₁ → x ∈ U₁ := by
     intro x hx hxN
     obtain ⟨u, hu, v, hv, rfl⟩ :=
-      exists_mul_eq (fun a ha b hb => hcomm a (hU₁ ha) b (hU₂ hb)) hx
+      mem_sup_of_comm (fun a ha b hb => hcomm a (hU₁ ha) b (hU₂ hb)) hx
     have hvN : v ∈ N₁ := by
       have := N₁.mul_mem (N₁.inv_mem (hU₁ hu)) hxN
       simpa using this
@@ -114,13 +111,6 @@ theorem isSolvable_sup {A B : Subgroup X} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a *
       (mulHom hcomm).rangeRestrict_surjective
   rwa [range_mulHom hcomm] at hs
 
-theorem card_sup {A B : Subgroup X} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hdisj : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 : Nat.card (↥A × ↥B) = Nat.card ↥(mulHom hcomm).range :=
-    Nat.card_congr (MonoidHom.ofInjective (mulHom_injective hcomm hdisj)).toEquiv
-  rw [range_mulHom hcomm, Nat.card_prod] at h1
-  exact h1.symm
-
 theorem normalizer_sup_inf_sup {U₁ U₂ : Subgroup X}
     (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) (hdisj : N₁ ⊓ N₂ = ⊥) (hU₁ : U₁ ≤ N₁)
     (hU₂ : U₂ ≤ N₂) :
@@ -129,7 +119,7 @@ theorem normalizer_sup_inf_sup {U₁ U₂ : Subgroup X}
   have hcomm' : ∀ a ∈ N₂, ∀ b ∈ N₁, a * b = b * a := fun a ha b hb => (hcomm b hb a ha).symm
   apply le_antisymm
   · rintro d ⟨hdn, hdN⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq hcomm hdN
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hdN
     have ha' : a ∈ Subgroup.normalizer (U₁ : Set X) :=
       mem_normalizer_left hcomm hdisj hU₁ hU₂ ha hb hdn
     have hb' : b ∈ Subgroup.normalizer (U₂ : Set X) := by
@@ -223,7 +213,7 @@ theorem q_two_closed_prod_normalizer_card {X : Type*} [Group X] (N₁ N₂ : Sub
       Nat.card ↥(Subgroup.normalizer (U₁ : Set X) ⊓ N₁) *
         Nat.card ↥(Subgroup.normalizer (U₂ : Set X) ⊓ N₂) := by
   rw [CommProd.normalizer_sup_inf_sup hcomm hdisj hU₁ hU₂]
-  refine CommProd.card_sup (fun a ha b hb => hcomm a ha.2 b hb.2) ?_
+  refine card_sup_of_comm (fun a ha b hb => hcomm a ha.2 b hb.2) ?_
   rw [eq_bot_iff, ← hdisj]
   exact inf_le_inf inf_le_right inf_le_right
 

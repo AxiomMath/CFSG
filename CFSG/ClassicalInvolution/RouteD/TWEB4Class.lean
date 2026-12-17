@@ -11,7 +11,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TWE.B4
 
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthogonal QuadraticMap
   CFSG.ClassicalInvolution.RouteD.Gaps CFSG.ClassicalInvolution.RouteD.TWE.B6
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (polarNondegOn_sup)
 open scoped MatrixGroups
 
 section Frame
@@ -22,7 +21,7 @@ variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite
 omit [Finite K] [FiniteDimensional K V] in
 theorem polarNondegOn_span (F : OFrame Q) : PolarNondegOn Q F.span := by
   rw [frame_span_eq]
-  exact polarNondegOn_sup (polarNondegOn_hypPlane F.P) (polarNondegOn_hypPlane F.P')
+  exact Balance.StrongBalance.Orth.polarNondegOn_sup (polarNondegOn_hypPlane F.P) (polarNondegOn_hypPlane F.P')
     (polar_hypPlane_of_orth F.orth)
 
 theorem normalized_span (hodd : Odd (Nat.card K)) {g : V ≃ₗ[K] V}

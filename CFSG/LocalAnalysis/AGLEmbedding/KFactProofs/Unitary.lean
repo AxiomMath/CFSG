@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRankOneSchreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -26,7 +28,7 @@ theorem kFactUnitaryBorelMaximal : KFactUnitaryBorelMaximal := by
   obtain ⟨-, hf, hq, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have h1 : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by
     rw [Subgroup.map_equiv_normalizer_eq, he', hS]
@@ -42,7 +44,7 @@ theorem kFactUnitarySylowStructure : KFactUnitarySylowStructure := by
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   have : CharP K p := UnitaryModel.charP_of_card Fact.out hK
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective, hU]
@@ -50,13 +52,13 @@ theorem kFactUnitarySylowStructure : KFactUnitarySylowStructure := by
   · ext x
     have h1 : x ∈ ⁅(U : Subgroup L), (U : Subgroup L)⁆ ↔
         e' x ∈ ⁅rootGroup J hJ, rootGroup J hJ⁆ := by
-      rw [← hU, ← Subgroup.map_commutator, UnitaryModel.mem_map_iff]
+      rw [← hU, ← Subgroup.map_commutator, mem_map_equiv_iff]
     rw [h1, UnitaryModel.commutator_rootGroup J hJ hK hfix, Subgroup.mem_inf, Subgroup.mem_inf,
-      ← hU, UnitaryModel.mem_map_iff, UnitaryModel.mem_centralizer_map_iff]
+      ← hU, mem_map_equiv_iff, ReeModel.mem_centralizer_map_iff]
   · intro u hu
     have h1 : e' u ∈ rootGroup J hJ := by
       rw [← hU]
-      exact (UnitaryModel.mem_map_iff e' _ u).2 hu
+      exact (mem_map_equiv_iff e' _ u).2 hu
     have h2 := UnitaryModel.pow_prime_of_mem_rootGroup J hJ Fact.out hp2 h1
     rw [← map_pow, ← map_one e'] at h2
     exact e'.injective h2

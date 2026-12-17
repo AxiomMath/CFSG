@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.Omega
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,37 +29,6 @@ theorem pow_mul_eq_of_commute {x y : G} (hy : Commute y ⁅y, x⁆) (n : ℕ) :
       _ = ⁅y, x⁆ ^ n * (y * x) * y ^ n := by rw [(hy.pow_right n).eq]; group
       _ = ⁅y, x⁆ ^ (n + 1) * x * y ^ (n + 1) := by rw [hyx, pow_succ, pow_succ']; group
 
-theorem mul_pow_eq_of_commute {x y : G} (hx : Commute x ⁅y, x⁆) (hy : Commute y ⁅y, x⁆)
-    (n : ℕ) : (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ n.choose 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    set c := ⁅y, x⁆ with hc
-    have e1 : c ^ n.choose 2 * x = x * c ^ n.choose 2 := ((hx.pow_right _).eq).symm
-    have e2 : y ^ n * x = c ^ n * x * y ^ n := pow_mul_eq_of_commute hy n
-    have e3 : x ^ n * c ^ n = c ^ n * x ^ n := ((hx.pow_right n).pow_left n).eq
-    have e4 : c ^ n.choose 2 * y = y * c ^ n.choose 2 := ((hy.pow_right _).eq).symm
-    have e5 : c ^ n * (x ^ (n + 1) * y ^ (n + 1)) = x ^ (n + 1) * y ^ (n + 1) * c ^ n :=
-      (((hx.pow_right n).pow_left (n + 1)).mul_left
-        ((hy.pow_right n).pow_left (n + 1))).eq.symm
-    calc (x * y) ^ (n + 1) = x ^ n * y ^ n * c ^ n.choose 2 * x * y := by
-          rw [pow_succ, ih]; group
-      _ = x ^ n * (y ^ n * x) * c ^ n.choose 2 * y := by
-          rw [mul_assoc _ (c ^ _) x, e1]; group
-      _ = (x ^ n * c ^ n) * x * y ^ n * (c ^ n.choose 2 * y) := by rw [e2]; group
-      _ = c ^ n * (x ^ (n + 1) * y ^ (n + 1)) * c ^ n.choose 2 := by rw [e3, e4]; group
-      _ = x ^ (n + 1) * y ^ (n + 1) * c ^ (n + 1).choose 2 := by
-          rw [e5, Nat.choose_succ_succ, Nat.choose_one_right, pow_add]; group
-
-theorem commutatorElement_pow_left {x y : G} (h : Commute x ⁅x, y⁆) (n : ℕ) :
-    ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : ⁅x ^ (n + 1), y⁆ = x * ⁅x ^ n, y⁆ * x⁻¹ * ⁅x, y⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [e, ih, (h.pow_right n).eq, pow_succ]; group
-
 theorem dvd_choose_two_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p ∣ p.choose 2 :=
   hp.dvd_choose_self (by norm_num) (lt_of_le_of_ne hp.two_le (Ne.symm hp2))
 
@@ -64,15 +36,7 @@ theorem mul_pow_prime_eq_of_commute {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x 
     (hx : Commute x ⁅y, x⁆) (hy : Commute y ⁅y, x⁆) (hc : ⁅y, x⁆ ^ p = 1) :
     (x * y) ^ p = x ^ p * y ^ p := by
   obtain ⟨k, hk⟩ := dvd_choose_two_of_ne_two hp hp2
-  rw [mul_pow_eq_of_commute hx hy, hk, pow_mul, hc, one_pow, mul_one]
-
-theorem mulAut_pow_apply_of_fixed_displacement (α : MulAut G) (x : G)
-    (hfix : α (x⁻¹ * α x) = x⁻¹ * α x) (j : ℕ) : (α ^ j) x = x * (x⁻¹ * α x) ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_pow, hfix, pow_succ', ← mul_assoc,
-      mul_inv_cancel_left]
+  rw [Commute.mul_pow_eq_pow_mul_pow_mul_commutatorElement_pow_choose_two hx hy, hk, pow_mul, hc, one_pow, mul_one]
 
 end ClassTwo
 
@@ -80,7 +44,7 @@ theorem coprime_automorphism_trivial_normal_factors {H : Type*} [Group H] (N : S
     [N.Normal] [Finite N] (φ : MulAut H) {m : ℕ} (_hm : 1 ≤ m) (hφ : φ ^ m = 1)
     (hcop : m.Coprime (Nat.card N)) (hfixN : ∀ n ∈ N, φ n = n)
     (hdisp : ∀ h : H, h⁻¹ * φ h ∈ N) : φ = 1 :=
-  CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement N φ m hφ hcop
+  eq_one_of_fixed_displacement N φ m hφ hcop
     hfixN hdisp
 
 section PowerMap
@@ -98,7 +62,7 @@ theorem central_frattini_odd_power_map (hp2 : p ≠ 2) (hH : IsPGroup p H)
   have hcomm : ∀ x y : H, ⁅x, y⁆ ∈ center H := fun x y => hΦ (commutator_mem_frattini hH x y)
   have hcpow : ∀ x y : H, ⁅x, y⁆ ^ p = 1 := by
     intro x y
-    rw [← commutatorElement_pow_left (mem_center_iff.1 (hcomm x y) x),
+    rw [← commutator_pow_of_commute (mem_center_iff.1 (hcomm x y) x),
       commutatorElement_eq_one_iff_mul_comm]
     exact (mem_center_iff.1 (hZ x) y).symm
   have hmulpow : ∀ x y : H, (x * y) ^ p = x ^ p * y ^ p := fun x y =>
@@ -164,7 +128,7 @@ theorem central_frattini_odd_aut_detection (hp2 : p ≠ 2) (hH : IsPGroup p H)
       have hyfix : α (x⁻¹ * α x) = x⁻¹ * α x :=
         hfix _ (by rw [← SetLike.mem_coe, hset]; exact hyp)
       have hm : (x⁻¹ * α x) ^ orderOf α = 1 := by
-        have := mulAut_pow_apply_of_fixed_displacement α x hyfix (orderOf α)
+        have := pow_apply_eq_mul_pow α x hyfix (orderOf α)
         rw [pow_orderOf_eq_one, MulAut.one_apply] at this
         exact mul_eq_left.1 this.symm
       have hord : orderOf (x⁻¹ * α x) ∣ Nat.gcd (orderOf α) p :=
@@ -178,3 +142,17 @@ theorem central_frattini_odd_aut_detection (hp2 : p ≠ 2) (hH : IsPGroup p H)
 end PowerMap
 
 end CFSG.SectionRank.Ccomm
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.T53
+
+public theorem _root_.CFSG.Quasithin.H13.L1444.s33Three_comm (a b : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) (ha : a ^ 3 = 1)
+    (hb : b ^ 3 = 1) : a * b = b * a := by
+  have ha1 : a.1 ^ 3 = 1 := by rw [← Prod.pow_fst, ha, Prod.fst_one]
+  have ha2 : a.2 ^ 3 = 1 := by rw [← Prod.pow_snd, ha, Prod.snd_one]
+  have hb1 : b.1 ^ 3 = 1 := by rw [← Prod.pow_fst, hb, Prod.fst_one]
+  have hb2 : b.2 ^ 3 = 1 := by rw [← Prod.pow_snd, hb, Prod.snd_one]
+  exact Prod.ext (s3_comm _ _ ha1 hb1) (s3_comm _ _ ha2 hb2)
+
+end CFSG.Quasithin.H13.L32A.T53

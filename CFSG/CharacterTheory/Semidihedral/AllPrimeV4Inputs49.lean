@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Inputs
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -123,21 +127,6 @@ private def qd49_actOnHom (m : OriginalH F a A hfix) : SL F →* SL F where
 private theorem qd49_actOnHom_apply (m : OriginalH F a A hfix) (X : SL F) :
     qd49_actOnHom m X = actOn m X := rfl
 
-private theorem qd49_actOn_mem_Wsl [Finite F] (hodd : Odd (Nat.card F)) (ha : ¬IsSquare a)
-    {m : OriginalH F a A hfix} (hm : ∀ c ∈ cenU F a A hfix, m * c * m⁻¹ ∈ cenU F a A hfix)
-    {X : SL F} (hX : X ∈ Wsl a) : actOn m X ∈ Wsl a := by
-  obtain ⟨hXT, hXo⟩ := (mem_Wsl_iff hodd a ha X).mp hX
-  have hC : originalSlInH F a A hfix (actOn m X) ∈ cenU F a A hfix := by
-    rw [← conj_slIn]
-    exact hm _ ((slIn_mem_cenU_iff X).mpr hXT)
-  refine (mem_Wsl_iff hodd a ha _).mpr ⟨(slIn_mem_cenU_iff _).mp hC, ?_⟩
-  have h1 : orderOf (originalSlInH F a A hfix (actOn m X)) = orderOf X := by
-    rw [← conj_slIn, ← MulAut.conj_apply, MulEquiv.orderOf_eq,
-      orderOf_injective _ slIn_injective]
-  rw [orderOf_injective _ slIn_injective] at h1
-  rw [h1]
-  exact hXo
-
 private theorem qd49_le_cenU [Finite F] (hodd : Odd (Nat.card F)) (ha : ¬IsSquare a)
     (hq : 7 ≤ Nat.card F) (hA : Odd (Nat.card A)) {p : ℕ} [CharP F p] (hp : p.Prime)
     (hpW : ¬ p ∣ Nat.card (Wsl a))
@@ -192,7 +181,7 @@ private theorem qd49_le_cenU [Finite F] (hodd : Odd (Nat.card F)) (ha : ¬IsSqua
     · have hmap : Wsl a ⊔ rootGroup l ≤
           (Wsl a ⊔ rootGroup (-l)).comap (qd49_actOnHom h) := by
         refine sup_le (fun w hw => ?_) (fun k hk => ?_)
-        · exact Subgroup.mem_sup_left (qd49_actOn_mem_Wsl hodd ha hhC hw)
+        · exact Subgroup.mem_sup_left (qd42_actOn_mem_Wsl hodd ha hhC hw)
         · refine Subgroup.mem_sup_right ?_
           have hmem : originalSlInH F a A hfix (actOn h k) ∈ rootM F a A hfix (-l) := by
             rw [← conjSub_rootM hA hl hh, ← conj_slIn]
@@ -318,16 +307,6 @@ section Transport
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem qd49_odd_card_of_forall {H : Subgroup G} (hH : ∀ x ∈ H, Odd (orderOf x)) :
-    Odd (Nat.card H) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card H := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have h1 := hH x x.2
-  rw [Subgroup.orderOf_coe, hx] at h1
-  exact absurd h1 (by decide)
-
 private theorem qd49_Wsl_le_map_W {σ : Setting G} {F : Type} [Field F] [Finite F]
     {A : Subgroup (F ≃+* F)} {a : Fˣ} {hfix : ∀ τ : A, (τ : F ≃+* F) (a : F) = a}
     {φ : σ.N →* OriginalH F a A hfix}
@@ -397,11 +376,11 @@ private theorem qd49_Wsl_le_map_W {σ : Setting G} {F : Type} [Field F] [Finite 
         exact ⟨⟨c, hcN⟩, hcC, rfl⟩
       obtain ⟨Y, hY, hYk⟩ := hk2
       rw [Subgroup.mem_comap, map_mul, map_mul, map_inv, ← hYk, conj_slIn]
-      exact ⟨_, qd49_actOn_mem_Wsl hodd ha (fun c' hc' => (cenU F a A hfix).mul_mem
+      exact ⟨_, qd42_actOn_mem_Wsl hodd ha (fun c' hc' => (cenU F a A hfix).mul_mem
         ((cenU F a A hfix).mul_mem hcU hc') ((cenU F a A hfix).inv_mem hcU)) hY, rfl⟩
     exact ⟨_, ⟨hmem1, hmem2⟩, by simp⟩
   have hK₀odd : Odd (Nat.card K₀) := by
-    apply qd49_odd_card_of_forall
+    apply GH74.Generic.S45.odd_card_of_forall_odd_orderOf
     rintro _ ⟨k, ⟨-, Y, hY, hYk⟩, rfl⟩
     obtain ⟨-, hYo⟩ := (mem_Wsl_iff hodd a ha Y).mp hY
     have hφk : orderOf (φ k) = orderOf Y := by
@@ -435,7 +414,7 @@ private theorem qd49_lemmaII49Input_of_modelMap {σ : Setting G} (hσv : σ.IsVa
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
-  have : CharP F σ.p := qdti_charP hp hcard
+  have : CharP F σ.p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
   have hq7 : 7 ≤ Nat.card F := by
     have h5 := hσv.five_lt_q
     have hq : Nat.card F = σ.q := hcard

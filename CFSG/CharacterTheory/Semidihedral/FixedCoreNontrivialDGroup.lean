@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialQuotient
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialPGL
 public import CFSG.CharacterTheory.Semidihedral.CoreFreeDihedral
 public import CFSG.CharacterTheory.Semidihedral.MatrixFourGroupNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,64 +16,9 @@ open CFSG.GorensteinWalter
 
 variable {E : Type} [Group E]
 
-theorem mem_of_pow_mem_of_coprime {C : Subgroup E} {g : E} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : g ^ a ∈ C) (hb : g ^ b ∈ C) : g ∈ C := by
-  have hg := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at hg
-  have : g = (g ^ a) ^ (Nat.gcdA a b) * (g ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← hg, zpow_one]
-  rw [this]
-  exact C.mul_mem (C.zpow_mem ha _) (C.zpow_mem hb _)
-
-theorem inf_pPrimeCore_eq_bot_of_isPGroup [Finite E] {P : Subgroup E} (hP : IsPGroup 2 P) :
-    P ⊓ CFSG.pPrimeCore 2 E = ⊥ := by
-  have hO := CFSG.pPrimeCore_coprime_card (p := 2) (G := E)
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hP
-  apply disjoint_iff.mp
-  apply Subgroup.disjoint_of_coprime_natCard
-  rw [hn]
-  exact Nat.Coprime.pow_left n hO
-
-theorem injOn_mk_of_isPGroup [Finite E] {P : Subgroup E} (hP : IsPGroup 2 P) :
-    Set.InjOn (QuotientGroup.mk' (CFSG.pPrimeCore 2 E)) P := by
-  intro x hx y hy hxy
-  have h : x⁻¹ * y ∈ CFSG.pPrimeCore 2 E := (QuotientGroup.eq).mp hxy
-  have hP' : x⁻¹ * y ∈ P := P.mul_mem (P.inv_mem hx) hy
-  have h1 : x⁻¹ * y ∈ P ⊓ CFSG.pPrimeCore 2 E := Subgroup.mem_inf.mpr ⟨hP', h⟩
-  rw [inf_pPrimeCore_eq_bot_of_isPGroup hP, Subgroup.mem_bot] at h1
-  exact (inv_mul_eq_one.mp h1)
-
-theorem odd_card_pPrimeCore [Finite E] : Odd (Nat.card (CFSG.pPrimeCore 2 E)) :=
-  Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := E))
-
 theorem conj_mem_pPrimeCore (g : E) {o : E} (ho : o ∈ CFSG.pPrimeCore 2 E) :
     g * o * g⁻¹ ∈ CFSG.pPrimeCore 2 E :=
   (CFSG.pPrimeCore_normal (p := 2) (G := E)).conj_mem o ho g
-
-theorem isKleinFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [IsKleinFour X] (e : X ≃* Y) :
-    IsKleinFour Y :=
-  ⟨by rw [← Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
-    by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
-
-theorem eq_one_of_mem_of_odd [Finite E] {P : Subgroup E} (hP : IsPGroup 2 P) {x : E}
-    (hx : x ∈ P) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hdvd := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
-theorem isPGroup_two_of_odd_eq_one {X : Type*} [Group X] [Finite X]
-    (h : ∀ x : X, Odd (orderOf x) → x = 1) : IsPGroup 2 X := by
-  intro x
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, h _ ?_⟩
-  have : orderOf (x ^ 2 ^ k) = m := by
-    rw [orderOf_pow' x (pow_ne_zero k two_ne_zero), hkm,
-      Nat.gcd_eq_right (Dvd.intro m rfl), Nat.mul_div_cancel_left _ (pow_pos two_pos k)]
-  rw [this]
-  exact hm
 
 theorem not_isPGroup_quotient_of_cycling [Finite E] {t s g : E} {W : Subgroup E}
     (hOW : CFSG.pPrimeCore 2 E ≤ W) (htW : ∀ w ∈ W, w * t = t * w) (hst : s ≠ t)
@@ -96,7 +44,7 @@ theorem not_isPGroup_quotient_of_cycling [Finite E] {t s g : E} {W : Subgroup E}
         _ = t := by rw [hgt, hgs, h1]
     calc g ^ 3 * t = g ^ 3 * t * (g ^ 3)⁻¹ * g ^ 3 := by group
       _ = t * g ^ 3 := by rw [h3]
-  have hgC := mem_of_pow_mem_of_coprime
+  have hgC := mem_of_pow_mem_of_coprime_GB1
     (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)) hC2 hC3
   apply hst
   rw [← hgt]
@@ -252,7 +200,7 @@ theorem pgl_case
     QuotientGroup.mk'_surjective _
   have hπker : (QuotientGroup.mk' (CFSG.pPrimeCore 2 E)).ker = CFSG.pPrimeCore 2 E :=
     QuotientGroup.ker_mk' _
-  have hOodd : Odd (Nat.card (CFSG.pPrimeCore 2 E)) := odd_card_pPrimeCore
+  have hOodd : Odd (Nat.card (CFSG.pPrimeCore 2 E)) := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
   have hPp : IsPGroup 2 (P : Subgroup E) := P.isPGroup
   have hdP : d ∈ (P : Subgroup E) := hP ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers d)
   have hsP : s ∈ (P : Subgroup E) := hP ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers s)
@@ -332,7 +280,7 @@ theorem pgl_case
       have h1 : Nat.card A' = 1 := by rw [hbot, Subgroup.card_bot]
       rw [← Nat.card_congr eA.toEquiv] at h1
       exact Subgroup.eq_bot_of_card_eq _ h1
-    have hVK' : IsKleinFour V' := isKleinFour_of_mulEquiv eV
+    have hVK' : IsKleinFour V' := Local.isKleinFour_of_mulEquiv eV
     have hcent : V' ≤ Subgroup.centralizer (A' : Set (PGL2 K)) := by
       intro a ha
       obtain ⟨y, hy, rfl⟩ := ha
@@ -402,7 +350,7 @@ theorem pgl_case
         mul_assoc (π y)⁻¹, ← hxV v hv]
       group
     obtain ⟨o, ho, hyo⟩ := exists_mem_centralizer_of_commutator_mem
-      (fun g o ho => conj_mem_pPrimeCore g ho) odd_card_pPrimeCore
+      (fun g o ho => conj_mem_pPrimeCore g ho) GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
       (hPp.to_le hVP) hcomm
     rw [hCV] at hyo
     have hx : π y ∈ Vbar ⊔ Wbar := by
@@ -413,10 +361,10 @@ theorem pgl_case
         rw [map_mul, h3, mul_one]
       rwa [h2] at h1
     rw [hWbot, sup_bot_eq] at hx
-    exact eq_one_of_mem_of_odd hVbarp hx hxodd
+    exact eq_one_of_odd_of_mem_pGroup hVbarp hx hxodd
   have hNp : IsPGroup 2 (Subgroup.normalizer
       ((Pbar : Subgroup (E ⧸ CFSG.pPrimeCore 2 E)) : Set (E ⧸ CFSG.pPrimeCore 2 E))) :=
-    isPGroup_two_of_odd_eq_one fun x hx => Subtype.ext (hNodd x x.2 (by
+    isPGroup_two_of_odd fun x hx => Subtype.ext (hNodd x x.2 (by
       rw [Subgroup.orderOf_coe]; exact hx))
   have hNeq := Pbar.maximal_isPGroup.eq_of_ge hNp Subgroup.le_normalizer
   have hNL : Subgroup.normalizer
@@ -475,7 +423,7 @@ theorem quotient_pgl2_of_dihedral_sylow
     (Subgroup.mem_centralizer_iff.mp (hWC hw) (d * d) htV).symm
   have hts : d * d * s = s * (d * d) := Subgroup.mem_centralizer_iff.mp (hVC hsV) _ htV
   have hOM : CFSG.pPrimeCore 2 E ≤ M₀ := fun o ho =>
-    mem_of_index_two_of_odd hM₀ (hWodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard W (hOW ho)))
+    ABGTheoremB.mem_of_index_eq_two_of_odd hM₀ (hWodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard W (hOW ho)))
   rcases gorensteinWalter E hHD with ⟨_, h2⟩ | ⟨_, ⟨e7⟩⟩ | ⟨_, K, hK, L, hLn, hLi, hLm⟩
   · exact absurd h2 (not_isPGroup_quotient_of_cycling hOW htW hst hts hs hgt hgs)
   · exact (not_mulEquiv_alternating_seven hM₀ hOM e7).elim

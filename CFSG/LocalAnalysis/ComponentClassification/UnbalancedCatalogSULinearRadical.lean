@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityPureGraph
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenLinearTwo
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -302,7 +303,7 @@ variable [CharP K 2]
 
 theorem onesVec_dotProduct_mulVec_of_mem (x : Fin n → K) :
     onesVec ⬝ᵥ ((g : Matrix (Fin n) (Fin n) K) *ᵥ x) = onesVec ⬝ᵥ x :=
-  sq_injective_of_charTwo (by
+  eq_of_sq_eq_sq (by
     rw [← dotProduct_self_eq_sq, ← dotProduct_self_eq_sq, dotProduct_mulVec_of_mem hg])
 
 theorem mulVec_onesVec_of_mem : (g : Matrix (Fin n) (Fin n) K) *ᵥ onesVec = onesVec := by
@@ -610,8 +611,8 @@ theorem centralizer_radicalImage_eq :
   apply le_antisymm
   · intro α hα
     obtain ⟨g, hg, ε, -, rfl⟩ := exists_of_mem_centralizer_radicalImage hn hn3 i hα
-    exact mul_mem (mem_sup_left (mem_map_of_mem _ hg))
-      (mem_sup_right (pow_mem (mem_zpowers _) ε))
+    exact mul_mem (Subgroup.mem_sup_left (mem_map_of_mem _ hg))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) ε))
   · refine sup_le (le_inf (radicalImage_le_centralizer hn hn3 i) ?_) ?_
     · rintro _ ⟨g, hg, rfl⟩
       rw [mem_centralizer_iff]

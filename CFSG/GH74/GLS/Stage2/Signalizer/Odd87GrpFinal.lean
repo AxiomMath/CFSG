@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Prop43
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop41
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -26,21 +28,11 @@ theorem comp_not_le_centralizer {J : Subgroup A} (hJ : IsComponent J) : ¬ J ≤
   congr 1
   exact Subtype.ext this
 
-theorem isComponent_map_of_normal {T : Subgroup A} [T.Normal] {K' : Subgroup ↥T} (hK : IsComponent K') :
-    IsComponent (K'.map T.subtype) := by
-  refine ⟨?_, ?_⟩
-  · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (K'.equivMapOfInjective T.subtype T.subtype_injective) hK.1
-  · have hle : K'.map T.subtype ≤ T := by
-      rintro _ ⟨k, -, rfl⟩; exact k.2
-    refine Subgroup.IsSubnormal.trans hle ?_ (Subgroup.Normal.isSubnormal inferInstance)
-    have : (K'.map T.subtype).subgroupOf T = K' := Subgroup.comap_map_eq_self_of_injective T.subtype_injective K'
-    rw [this]; exact hK.2
-
 theorem layer_eq_bot_of_normal {T J : Subgroup A} [T.Normal] (hJ : IsComponent J) (hJC : T ≤ centralizer (J : Set A))
     (hcomp : ∀ J' : Subgroup A, IsComponent J' → J' ≤ T → J' = J) : layer ↥T = ⊥ := by
   apply CFSG.LocalCores.layer_eq_bot_of_forall
   intro K' hK'
-  have hq := isComponent_map_of_normal hK'
+  have hq := Bender.Thm2.L102.isComponent_map_subtype hK'
   have hle : K'.map T.subtype ≤ T := by
     rintro _ ⟨k, -, rfl⟩; exact k.2
   have := hcomp _ hq hle
@@ -73,7 +65,7 @@ theorem ncl_cent_facts {p : ℕ} (hp : p.Prime) {X J : Subgroup A}
   have hKn : K.Normal := Subgroup.normalClosure_normal
   have := hJn
   set C : Subgroup A := centralizer (J : Set A) with hC
-  have hCn : C.Normal := normal_centralizer_of_normal J
+  have hCn : C.Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal J
   set T : Subgroup A := K ⊓ C with hT
   have hTn : T.Normal := inferInstance
   have hlay : layer ↥T = ⊥ :=
@@ -87,7 +79,7 @@ theorem ncl_cent_facts {p : ℕ} (hp : p.Prime) {X J : Subgroup A}
     have hDle : D ≤ pCore q A := pCore_map_le T q
     have hXD : X ≤ centralizer (D : Set A) :=
       (hF q hq).trans (Subgroup.centralizer_le hDle)
-    have hCD : (centralizer (D : Set A)).Normal := normal_centralizer_of_normal D
+    have hCD : (centralizer (D : Set A)).Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal D
     have hKD : K ≤ centralizer (D : Set A) := Subgroup.normalClosure_le_normal hXD
     exact Subgroup.mem_centralizer_iff.mp (hKD hk) (y : A) ⟨y, hy, rfl⟩
   have hFcent : ∀ y : ↥T, y ∈ fittingSubgroup ↥T → ∀ k ∈ K, (y : A) * k = k * (y : A) := by
@@ -112,7 +104,7 @@ theorem ncl_cent_facts {p : ℕ} (hp : p.Prime) {X J : Subgroup A}
       rw [hgf] at hf
       apply Subtype.ext
       exact hFcent f hf t ((show T ≤ K from inf_le_left) ht)
-    have hyF := centralizer_generalizedFitting_le_fitting' ↥T hy
+    have hyF := Bender.Thm1.centralizer_generalizedFitting_le_fitting' ↥T hy
     exact hFcent _ hyF k hk
   have hTK : T ≤ K := inf_le_left
   have hTp : ∀ t ∈ T, ∀ m : ℕ, t ^ (p ^ m) = 1 → t = 1 := by
@@ -160,7 +152,7 @@ theorem ncl_eq_of_single_comp {p : ℕ} (hp : p.Prime) {X J : Subgroup A}
   have hKn : K.Normal := Subgroup.normalClosure_normal
   have := hJn
   set C : Subgroup A := centralizer (J : Set A) with hC
-  have hCn : C.Normal := normal_centralizer_of_normal J
+  have hCn : C.Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal J
   set T : Subgroup A := K ⊓ C with hT
   have hTn : T.Normal := inferInstance
   have hKle : K ≤ J ⊔ C := by

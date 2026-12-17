@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitOneJAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem lit_inv_mod {F U : Subgroup Γ} {t : Γ} (hF : Odd (Nat.card F)) (ht : o
     have : j = c⁻¹ * x := by rw [← hcj]; group
     rw [this, mul_inv_rev, inv_inv]
     exact (normalizer (U : Set Γ)).mul_mem ((normalizer (U : Set Γ)).inv_mem hxU) hcn
-  have hconj : j⁻¹ * c * j⁻¹⁻¹ ∈ U := conj_mem_of_mem_normalizer hjn hcU
+  have hconj : j⁻¹ * c * j⁻¹⁻¹ ∈ U := uq_conj_mem hjn hcU
   have e : (t * x * t⁻¹) * x = c * (j⁻¹ * c * j⁻¹⁻¹) := by
     rw [← hcj]
     calc (t * (c * j) * t⁻¹) * (c * j) = (t * c * t⁻¹) * (t * j * t⁻¹) * (c * j) := by group
@@ -48,7 +50,7 @@ theorem lit_gen_trivial {X U : Subgroup Γ} {t a : Γ} (hXU : X ≤ normalizer (
   have h4 : a * (t * (a⁻¹ * ((t⁻¹ * x * t) * x) * a) * t⁻¹) * a⁻¹ ∈ U := hUa _ (hUt _ h2)
   have h5 : a * ((t * (a⁻¹ * x * a) * t⁻¹) * (a⁻¹ * x * a)) * a⁻¹ ∈ U := hUa _ h3
   have h6 : x⁻¹ * (a * (t * (a⁻¹ * ((t⁻¹ * x * t) * x) * a) * t⁻¹) * a⁻¹) * x⁻¹⁻¹ ∈ U :=
-    conj_mem_of_mem_normalizer (hXU (X.inv_mem hx)) h4
+    uq_conj_mem (hXU (X.inv_mem hx)) h4
   have e : x⁻¹ * (⁅a, t⁆ * x * ⁅a, t⁆⁻¹) =
       (x⁻¹ * (a * (t * (a⁻¹ * ((t⁻¹ * x * t) * x) * a) * t⁻¹) * a⁻¹) * x⁻¹⁻¹) *
         (a * ((t * (a⁻¹ * x * a) * t⁻¹) * (a⁻¹ * x * a)) * a⁻¹)⁻¹ := by
@@ -72,7 +74,7 @@ theorem lit_comm_lift [Finite Γ] {N : Subgroup Γ} (hN : Odd (Nat.card N)) {t :
     exact ⟨hc, mem_centralizer_iff.mpr fun b hb => (hC c (litFit_le N hc) hct b hb).symm⟩
   have hinv : ∀ x ∈ litX N B, (t * x * t⁻¹) * x ∈ litU N B := fun x hx =>
     lit_inv_mod hFodd ht (litFit_normalizer htN) hfix hx.1 hx.2
-  have hti : t⁻¹ = t := CFSG.OddInversion.inv_eq_self_of_orderOf_eq_two ht
+  have hti : t⁻¹ = t := inv_eq_self_of_orderOf_eq_two ht
   have hinv' : ∀ x ∈ litX N B, (t⁻¹ * x * t) * x ∈ litU N B := by
     intro x hx
     rw [hti]
@@ -138,7 +140,7 @@ theorem lit_normalizer_cond {F U : Subgroup Γ} (hF : Group.IsNilpotent ↥F) (h
   have hne : U.subgroupOf F ≠ ⊤ := fun h' => hFU (Subgroup.subgroupOf_eq_top.mp h')
   have hlt : U.subgroupOf F < normalizer (U.subgroupOf F : Set ↥F) :=
     Group.normalizerCondition_of_isNilpotent _ (lt_top_iff_ne_top.mpr hne)
-  obtain ⟨y, hy, hyU⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hy, hyU⟩ := exists_mem_notMem_of_lt hlt
   have hfwd : ∀ (z : ↥F), z ∈ normalizer (U.subgroupOf F : Set ↥F) → ∀ u ∈ U,
       (z : Γ) * u * (z : Γ)⁻¹ ∈ U := by
     intro z hz u hu
@@ -186,7 +188,7 @@ theorem lit_oneJ [Finite Γ] {N : Subgroup Γ} (hN : Odd (Nat.card N)) {t : Γ}
   rintro b hb ⟨k, hk⟩ x hx
   have hbN : b ∈ normalizer (N : Set Γ) := (hlift b (hBA hb)).1
   have hn' : x⁻¹ * (b * x * b⁻¹) ∈ N :=
-    N.mul_mem (N.inv_mem hx) (conj_mem_of_mem_normalizer hbN hx)
+    N.mul_mem (N.inv_mem hx) (uq_conj_mem hbN hx)
   have hcent : ∀ f ∈ CFSG.fittingSubgroupOf N,
       (x⁻¹ * (b * x * b⁻¹)) * f = f * (x⁻¹ * (b * x * b⁻¹)) := by
     intro f hf
@@ -209,40 +211,11 @@ theorem lit_oneJ [Finite Γ] {N : Subgroup Γ} (hN : Odd (Nat.card N)) {t : Γ}
   calc x * b = (b * x * b⁻¹) * b := by rw [h1]
     _ = b * x := by group
 
-theorem lit_le_normalizer_commutator (H K : Subgroup Γ) :
-    H ≤ normalizer ((⁅H, K⁆ : Subgroup Γ) : Set Γ) := by
-  have fwd : ∀ a ∈ H, ∀ g ∈ ⁅H, K⁆, a * g * a⁻¹ ∈ ⁅H, K⁆ := by
-    intro a ha g hg
-    rw [Subgroup.commutator_def] at hg
-    refine Subgroup.closure_induction
-      (p := fun g _ => a * g * a⁻¹ ∈ ⁅H, K⁆) ?_ ?_ ?_ ?_ hg
-    · rintro _ ⟨h, hh, k, hk, rfl⟩
-      have e : a * ⁅h, k⁆ * a⁻¹ = ⁅a * h, k⁆ * ⁅a, k⁆⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact mul_mem (Subgroup.commutator_mem_commutator (mul_mem ha hh) hk)
-        (inv_mem (Subgroup.commutator_mem_commutator ha hk))
-    · simp
-    · intro x y _ _ hx hy
-      have e : a * (x * y) * a⁻¹ = (a * x * a⁻¹) * (a * y * a⁻¹) := by group
-      rw [e]
-      exact mul_mem hx hy
-    · intro x _ hx
-      have e : a * x⁻¹ * a⁻¹ = (a * x * a⁻¹)⁻¹ := by group
-      rw [e]
-      exact inv_mem hx
-  intro a ha g
-  refine ⟨fwd a ha g, fun h => ?_⟩
-  have := fwd a⁻¹ (inv_mem ha) _ h
-  have e : a⁻¹ * (a * g * a⁻¹) * a⁻¹⁻¹ = g := by group
-  rwa [e] at this
-
 theorem lit_normalizer_commutator_zpowers (A : Subgroup Γ) (t : Γ) :
     A ≤ normalizer ((⁅A, zpowers t⁆ : Subgroup Γ) : Set Γ) ∧
       t ∈ normalizer ((⁅A, zpowers t⁆ : Subgroup Γ) : Set Γ) := by
-  refine ⟨lit_le_normalizer_commutator A _, ?_⟩
-  have h := lit_le_normalizer_commutator (zpowers t) A
+  refine ⟨Subgroup.normalizer_commutator_ge_left A _, ?_⟩
+  have h := Subgroup.normalizer_commutator_ge_left (zpowers t) A
   rw [Subgroup.commutator_comm] at h
   exact h (Subgroup.mem_zpowers t)
 

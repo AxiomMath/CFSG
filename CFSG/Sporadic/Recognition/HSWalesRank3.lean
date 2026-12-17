@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -88,15 +89,6 @@ theorem orb_a_iff {y : Ω} : Orb G a b a y ↔ y ∈ orbit (stabilizer G a) b :=
     exact ⟨⟨g, mem_stabilizer_iff.2 hg1⟩, hg2⟩
   · rintro ⟨s, rfl⟩
     exact ⟨s, mem_stabilizer_iff.1 s.2, rfl⟩
-
-theorem orbit_stabilizer_self (a : Ω) : orbit (stabilizer G a) a = {a} := by
-  ext x
-  simp only [mem_orbit_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨s, rfl⟩
-    exact mem_stabilizer_iff.1 s.2
-  · rintro rfl
-    exact ⟨1, one_smul _ _⟩
 
 end Orbital
 

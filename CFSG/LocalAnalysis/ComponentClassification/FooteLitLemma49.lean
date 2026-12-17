@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscDefs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitMcLLy
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma49Setup
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 

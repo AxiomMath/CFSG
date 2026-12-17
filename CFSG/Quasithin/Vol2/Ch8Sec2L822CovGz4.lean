@@ -14,25 +14,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
-theorem map_normal_two_le_pCore_cov {X Y : Type} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Surjective f) (N : Subgroup X) [N.Normal] (hN : IsPGroup 2 N) :
-    N.map f ≤ CFSG.pCore 2 Y :=
-  CFSG.LieType.BorelTits.le_pCore 2 (Subgroup.Normal.map ‹N.Normal› f hf) (hN.map f)
-
-theorem pCore_eq_bot_of_mulEquiv_cov {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.pCore 2 A = ⊥) : CFSG.pCore 2 B = ⊥ := by
-  have hle : (CFSG.pCore 2 B).map e.symm.toMonoidHom ≤ CFSG.pCore 2 A := by
-    have : (CFSG.pCore 2 B).Normal := CFSG.pCore_normal
-    exact map_normal_two_le_pCore_cov e.symm.toMonoidHom e.symm.surjective (CFSG.pCore 2 B)
-      (CFSG.pCore_isPGroup (p := 2) (G := B))
-  rw [h] at hle
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e.symm x ∈ (CFSG.pCore 2 B).map e.symm.toMonoidHom := Subgroup.mem_map_of_mem _ hx
-  have := Subgroup.mem_bot.mp (hle hx')
-  rw [Subgroup.mem_bot]
-  exact e.symm.injective (by simpa using this)
-
 
 theorem cov_Lbar_ne_Kbar {G : Type} [Group G] [Finite G] {Gz T H M Lz Kz : Subgroup G} {y : G}
     (hT : IsSylowTwoOf T Gz) (hTM : T ≤ M) (hHGz : H ≤ Gz) (hLzG : Lz ≤ Gz)
@@ -53,7 +34,7 @@ theorem cov_Lbar_ne_Kbar {G : Type} [Group G] [Finite G] {Gz T H M Lz Kz : Subgr
     exact Subgroup.Normal.map this π (QuotientGroup.mk'_surjective _)
   have hO2 : CFSG.pCore 2 ↥Kb = ⊥ := by
     obtain ⟨e⟩ := modO2_mulEquiv hKz
-    exact pCore_eq_bot_of_mulEquiv_cov e CFSG.Quasithin.B6.pCore_quotient_pCore
+    exact StandardType.SporadicShape.l937z_bo_pCore_eq_bot_of_mulEquiv e CFSG.Quasithin.B6.pCore_quotient_pCore
   have hmemKb : ∀ l (hl : l ∈ Lz), π ⟨l, hLzG hl⟩ ∈ Kb := by
     intro l hl
     rw [← heq]
@@ -75,7 +56,7 @@ theorem cov_Lbar_ne_Kbar {G : Type} [Group G] [Finite G] {Gz T H M Lz Kz : Subgr
         have := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
         simpa [hfπ] using this
       have h2 : (⟨x, hLzG x.2⟩ : ↥Gz) ∈ CFSG.pCore 2 ↥Gz := (QuotientGroup.eq_one_iff _).mp h1
-      exact kzMemPCoreOfMemPCoreOf_kz3 hLzG x ((CFSG.Quasithin.P134.mem_pCoreOf_iff (hLzG x.2)).mpr h2)
+      exact kzMemPCoreOfMemPCoreOf_kz3 hLzG x ((LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff (hLzG x.2)).mpr h2)
     · intro x hx
       have : (CFSG.pCore 2 ↥Lz).Normal := CFSG.pCore_normal
       have h1 := map_normal_two_le_pCore_cov f hf (CFSG.pCore 2 ↥Lz) (CFSG.pCore_isPGroup (p := 2) (G := ↥Lz))
@@ -100,7 +81,7 @@ theorem cov_Lbar_ne_Kbar {G : Type} [Group G] [Finite G] {Gz T H M Lz Kz : Subgr
           ⟨y⁻¹ * (l : G)⁻¹ * y * l, Lz.mul_mem (Lz.mul_mem (Lz.mul_mem (Lz.inv_mem hyL)
             (Lz.inv_mem l.2)) hyL) l.2⟩ := Subtype.ext (by simp)
       rw [e]
-      exact (mem_pCore_iff_kz2 _).mpr h1
+      exact (szN4_mem_pCore_iff _).mpr h1
     have h3 : f ((⟨y, hyL⟩ : ↥Lz)⁻¹ * (l : ↥Lz)⁻¹ * ⟨y, hyL⟩ * l) = 1 := by
       rw [← MonoidHom.mem_ker, hkerf]
       exact hc
@@ -166,7 +147,7 @@ theorem cov_Lbar_ne_Kbar {G : Type} [Group G] [Finite G] {Gz T H M Lz Kz : Subgr
     rfl
   have hmem2 : (⟨y ^ j, hyj⟩ : ↥Gz)⁻¹ * ⟨h * y * h⁻¹, hmemG⟩ ∈ CFSG.pCore 2 ↥Gz := QuotientGroup.eq.mp hπeq.symm
   have hmem3 : (y ^ j)⁻¹ * (h * y * h⁻¹) ∈ pCoreOf 2 Gz :=
-    (CFSG.Quasithin.P134.mem_pCoreOf_iff (Gz.mul_mem (Gz.inv_mem hyj) hmemG)).mpr hmem2
+    (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff (Gz.mul_mem (Gz.inv_mem hyj) hmemG)).mpr hmem2
   have hyjM : y ^ j ∈ M := zpow_mem hyM j
   have : h * y * h⁻¹ = y ^ j * ((y ^ j)⁻¹ * (h * y * h⁻¹)) := by group
   rw [this]

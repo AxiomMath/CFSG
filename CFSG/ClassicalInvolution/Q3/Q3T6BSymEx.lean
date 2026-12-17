@@ -132,7 +132,7 @@ theorem exists_good_member (hs : Swap X x y) (hxex : ExAt x) (hyex : ExAt y) (hY
       intro q hq hq2 hN
       have hcq : q * (y * q * y⁻¹) = (y * q * y⁻¹) * q := hc q hq _ (conj_mem_conjSub hq)
       have hd2 : diag y q * diag y q = 1 := diag_mul_self hx2 hs.comm hq2 hcq
-      have hdx : diag y q * x = x * diag y q := (diag_comm_xy hs hxex hq).1
+      have hdx : diag y q * x = x * diag y q := (diag_comm_both hs hxex hq).1
       constructor
       · rw [← map_mul]
         have : (⟨diag y q, hN⟩ * ⟨diag y q, hN⟩ : Subgroup.normalizer (Y : Set F)) = 1 :=
@@ -179,7 +179,7 @@ theorem exists_good_member (hs : Swap X x y) (hxex : ExAt x) (hyex : ExAt y) (hY
       rw [← hacon]
       exact diag_conj_of_mem hs hxex haX hq₀X
     refine ⟨conjSub c Y, hY.conj_of_commute hcy, ?_, ?_, ?_⟩
-    · apply AscHypOmega.mem_normalizer_of_conjSub_eq
+    · apply Asc77.ih8_mem_normalizer_of_conjSub_eq
       calc conjSub x (conjSub c Y) = conjSub (x * c) Y := (conjSub_mul _ _ _).symm
         _ = conjSub (c * x) Y := by rw [hcx]
         _ = conjSub c (conjSub x Y) := conjSub_mul _ _ _
@@ -224,7 +224,7 @@ theorem symOuter_of_exact (hX : Mem3 X x) (hY : Mem3 Y y) (hxex : ExAt x) (hyex 
   by_contra hy
   have hxy : x * y = y * x := Mem3.comm_of_mem_normalizer hY hxY
   have hs : Swap X x y :=
-    ⟨hX, hY.mul_self, hxy.symm, fun he => hy (AscHypOmega.mem_normalizer_of_conjSub_eq he)⟩
+    ⟨hX, hY.mul_self, hxy.symm, fun he => hy (Asc77.ih8_mem_normalizer_of_conjSub_eq he)⟩
   obtain ⟨R, hR⟩ := hs.exists_swapSylow
   obtain ⟨e, he, f, hf, he2, hf2, hfe⟩ := hR.exists_anticomm hs
   have hxx := hX.mul_self
@@ -256,7 +256,7 @@ theorem symOuter_of_exact (hX : Mem3 X x) (hY : Mem3 Y y) (hxex : ExAt x) (hyex 
   have hdyN : diag y e * y ∈ Subgroup.normalizer (Y' : Set F) :=
     Subgroup.mul_mem _ hdN (Subgroup.le_normalizer hY'.mem)
   have hxI : x ∈ Subgroup.normalizer (conjSub g⁻¹ Y' : Set F) := by
-    apply AscHypOmega.mem_normalizer_of_conjSub_eq
+    apply Asc77.ih8_mem_normalizer_of_conjSub_eq
     have h1 : x * g⁻¹ = g⁻¹ * (diag y e * y) := by rw [← hgx]; group
     calc conjSub x (conjSub g⁻¹ Y') = conjSub (x * g⁻¹) Y' := (conjSub_mul _ _ _).symm
       _ = conjSub (g⁻¹ * (diag y e * y)) Y' := by rw [h1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S5OneC
 public import CFSG.LargeExtraspecial.S5Gen3
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -100,7 +101,7 @@ theorem false_of_not_le (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g
       ((P.A₁.hyp45q hIrr H hNo C Q).2 hVt).1
     have hle : LmodN S g P.t ≤ LmodN S g P.t ⊓ imgR H.conj_mem P.t P.X₂ :=
       le_inf le_rfl (by rw [hKR]; exact LmodN_le_RmodN P.t_mem_Lbar)
-    have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linearEquiv_of_finite
+    have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linEquiv
     have := card_le_of_le hle
     omega
   · have h8 : 8 ≤ Nat.card (LmodN S g P.t) := P.A₁.eight_le_card_LmodN hIrr H hNo C Q hn hVt
@@ -151,7 +152,7 @@ theorem card_Lbar_le (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
     ((P.A₁.hyp45q hIrr H hNo C Q).2 hVt).1
   have hle : LmodN S g P.t ≤ LmodN S g P.t ⊓ imgR H.conj_mem P.t P.X₂ :=
     le_inf le_rfl (by rw [hKR]; exact LmodN_le_RmodN P.t_mem_Lbar)
-  have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linEquiv
   rw [card_Lbar_eq H.conj_mem P.t_mem_Lbar]
   exact Nat.mul_le_mul_left _ ((card_le_of_le hle).trans hK)
 
@@ -163,9 +164,9 @@ theorem exists_mul (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
   have h2 : Nat.card (S.Lbar g) ≤ Nat.card (S.Lbar g ⊓ Nbar S g P.τ : Subgroup S.O) *
       Nat.card (S.Lbar g ⊓ P.X₁ : Subgroup S.O) :=
     P.swap.card_Lbar_le hCE hIrr H hNo C Q hn hVτ
-  have h3 := card_mul_card_le_of_inf_eq_bot inf_le_left inf_le_left
+  have h3 := Quasithin.SimsE2.Dih.card_mul_card_le inf_le_left inf_le_left
     (P.Lbar_inf_Nbar_inf_eq_bot hIrr H hNo C Q)
-  have h4 := card_mul_card_le_of_inf_eq_bot inf_le_left inf_le_left (P.Lbar_inf_inf_eq_bot H)
+  have h4 := Quasithin.SimsE2.Dih.card_mul_card_le inf_le_left inf_le_left (P.Lbar_inf_inf_eq_bot H)
   have hpos : 0 < Nat.card (S.Lbar g) := Nat.card_pos
   set L := Nat.card (S.Lbar g)
   set a := Nat.card (S.Lbar g ⊓ Nbar S g P.t : Subgroup S.O)

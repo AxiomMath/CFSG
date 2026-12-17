@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.KnownMultL2
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Case
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Small
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,30 +14,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 @[expose] def Lie625Elim : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (T M L V : Subgroup G) (n : ℕ) (l : G) (DL K : Subgroup G),
     In625 → Dat625 T M L V n l DL K → ¬ IsLieChar2Big (KBar K)
-
-theorem exists_prime_dvd_two_pow_sub_one_ne_three {n : ℕ} (hn : 3 ≤ n) :
-    ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ n - 1 ∧ r ≠ 3 := by
-  by_contra hcon
-  push Not at hcon
-  have h8 : 8 ∣ 2 ^ n := by
-    have e : 2 ^ n = 2 ^ 3 * 2 ^ (n - 3) := by rw [← pow_add]; congr 1; omega
-    rw [e]
-    exact Dvd.intro _ rfl
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hpos : 2 ^ n - 1 ≠ 0 := by omega
-  have heq := Nat.eq_prime_pow_of_unique_prime_dvd hpos (fun {d} hd hdvd => hcon d hd hdvd)
-  have h3 : ∀ a : ℕ, 3 ^ a % 8 = 1 ∨ 3 ^ a % 8 = 3 := by
-    intro a
-    induction a with
-    | zero => left; rfl
-    | succ k ih => rw [pow_succ, Nat.mul_mod]; rcases ih with h | h <;> rw [h] <;> norm_num
-  have h7 : (2 ^ n - 1) % 8 = 7 := by omega
-  rcases h3 (2 ^ n - 1).primeFactorsList.length with h | h <;> rw [← heq] at h <;> omega
-
-theorem statedClassicalModel_psl_of_mulEquiv_ch625 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n p f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -106,7 +83,7 @@ theorem nonempty_quot_mulEquiv (hZ : Subgroup.center (KQ K) = ⊥)
     [hN : ((centralizerMod (ch6ZS T L V) K (ch6U T L V)).subgroupOf K).Normal] :
     Nonempty ((↥K ⧸ (centralizerMod (ch6ZS T L V) K (ch6U T L V)).subgroupOf K) ≃* KBar K) := by
   have hNeq : (centralizerMod (ch6ZS T L V) K (ch6U T L V)).subgroupOf K = CFSG.pCore 2 ↥K := by
-    rw [d.centralizerMod_K_eq hI, pCoreOf_two_eq_map_ch625]
+    rw [d.centralizerMod_K_eq hI, C2A3Orbits.pCoreOf_eq_map_pCore]
     exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hNeq).trans
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm⟩
@@ -122,7 +99,7 @@ theorem lieModel_quot (kf1 : OutTwoNilpotentFact) (kf2 : OddSylowNormalizerFact)
   refine ⟨p, hp, hp11, hp8, fun hN => ?_⟩
   have hZ := d.center_KQ_of_L2 l2MultiplierFact hp (by omega) hK
   obtain ⟨e⟩ := d.nonempty_quot_mulEquiv hI hZ
-  exact Or.inl ⟨by decide, statedClassicalModel_psl_of_mulEquiv_ch625 e hK⟩
+  exact Or.inl ⟨by decide, Unc25Small.statedClassicalModel_psl_of_mulEquiv e hK⟩
 
 end Dat625
 

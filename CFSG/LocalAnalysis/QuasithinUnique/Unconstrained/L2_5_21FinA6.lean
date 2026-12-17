@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinDS
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsTransport
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -33,26 +34,13 @@ theorem pgl29_eq : A6Models.pgl29 = Subgroup.closure {g | g ∈ pglGens} := by
 
 theorem tMulFrob_eq : A6Models.tMulFrob = A6Models.tMul * A6Models.tFrob := by decide
 
-theorem tMul_mem_autA6 : A6Models.tMul ∈ A6Models.autA6 := by
-  rw [autA6_eq]
-  exact Subgroup.subset_closure (by simp [autGens])
-
 theorem tFrob_mem_autA6 : A6Models.tFrob ∈ A6Models.autA6 := by
   rw [autA6_eq]
   exact Subgroup.subset_closure (by simp [autGens])
 
 theorem tMulFrob_mem_autA6 : A6Models.tMulFrob ∈ A6Models.autA6 := by
   rw [tMulFrob_eq]
-  exact Subgroup.mul_mem _ tMul_mem_autA6 tFrob_mem_autA6
-
-theorem tAdd_mem_psl29 : A6Models.tAdd ∈ A6Models.psl29 := by
-  rw [psl29_eq]; exact Subgroup.subset_closure (by simp [pslGens])
-
-theorem tSq_mem_psl29 : A6Models.tSq ∈ A6Models.psl29 := by
-  rw [psl29_eq]; exact Subgroup.subset_closure (by simp [pslGens])
-
-theorem tInv_mem_psl29 : A6Models.tInv ∈ A6Models.psl29 := by
-  rw [psl29_eq]; exact Subgroup.subset_closure (by simp [pslGens])
+  exact Subgroup.mul_mem _ DoubleA3.tMul_mem tFrob_mem_autA6
 
 theorem tMulFrob_sq_mem : A6Models.tMulFrob * A6Models.tMulFrob ∈ A6Models.psl29 := by
   rw [mem_psl29_iff, code_mul]
@@ -112,7 +100,7 @@ theorem mem_m10_iff (x : P10) :
         rcases hg with rfl | rfl | rfl | rfl
         · exact Or.inl tAdd_mem_psl29
         · exact Or.inl tSq_mem_psl29
-        · exact Or.inl tInv_mem_psl29
+        · exact Or.inl A6Fusion.tInv_mem
         · exact Or.inr rfl)
     (by intro g hg
         simp only [pslGens, List.mem_cons, List.not_mem_nil, or_false] at hg
@@ -126,13 +114,13 @@ theorem mem_m10_iff (x : P10) :
 theorem mem_pgl29_iff (x : P10) :
     x ∈ A6Models.pgl29 ↔ ∃ r ∈ pglReps, x * r⁻¹ ∈ A6Models.psl29 := by
   rw [pgl29_eq]
-  exact mem_closure_psl_cosets tMul_mem_autA6 tMul_sq_mem pglGens
+  exact mem_closure_psl_cosets DoubleA3.tMul_mem tMul_sq_mem pglGens
     (by intro g hg
         simp only [pglGens, List.mem_cons, List.not_mem_nil, or_false] at hg
         rcases hg with rfl | rfl | rfl | rfl
         · exact Or.inl tAdd_mem_psl29
         · exact Or.inl tSq_mem_psl29
-        · exact Or.inl tInv_mem_psl29
+        · exact Or.inl A6Fusion.tInv_mem
         · exact Or.inr rfl)
     (by intro g hg
         simp only [pslGens, List.mem_cons, List.not_mem_nil, or_false] at hg
@@ -257,8 +245,8 @@ theorem pgl29_le_autA6 : A6Models.pgl29 ≤ A6Models.autA6 := by
   rcases hg' with rfl | rfl | rfl | rfl
   · exact psl29_le_autA6 tAdd_mem_psl29
   · exact psl29_le_autA6 tSq_mem_psl29
-  · exact psl29_le_autA6 tInv_mem_psl29
-  · exact tMul_mem_autA6
+  · exact psl29_le_autA6 A6Fusion.tInv_mem
+  · exact DoubleA3.tMul_mem
 
 theorem card_psl29_centralizer_pgl29 {y : P10} (hy : y ∈ A6Models.pgl29) (hy2 : y * y = 1)
     (hypsl : y ∉ A6Models.psl29) :
@@ -362,8 +350,6 @@ theorem card_Qm : Nat.card ↥(P0 ⊓ A6Models.m10) = 16 :=
 
 theorem card_Qp : Nat.card ↥(P0 ⊓ A6Models.pgl29) = 16 :=
   (card_eq_of_code_mem qpL_nodup mem_Qp_iff surj_Qp).trans qpL_length
-
-theorem factorization_720 : (720 : ℕ).factorization 2 = 4 := by norm_num [Nat.factorization]
 
 theorem isSylowTwoOf_Qm : IsSylowTwoOf (P0 ⊓ A6Models.m10) A6Models.m10 := by
   refine isSylowTwoOf_of_card_eq inf_le_right (IsPGroup.of_card (n := 4) (by rw [card_Qm]; norm_num)) ?_
@@ -469,7 +455,7 @@ theorem hasDS_of_sylow_equiv {A : Type} [Group A] [Finite A] {M : Subgroup P10}
     (hDS : ∃ R : Subgroup ↥Q, DS.DSData R) {P : Subgroup A} (hP : IsSylowTwoOf P ⊤) :
     ∃ R : Subgroup ↥P, DS.DSData R := by
   have : Finite ↥M := Finite.of_equiv A φ.toEquiv
-  have hP1 : IsSylowTwoOf (P.map φ.toMonoidHom) ⊤ := Unc25K1.isSylowTwoOf_top_map φ hP
+  have hP1 : IsSylowTwoOf (P.map φ.toMonoidHom) ⊤ := Quasithin.GoldS146R.isSylowTwoOf_map_equiv' φ hP
   set P₁ : Subgroup P10 := (P.map φ.toMonoidHom).map M.subtype with hP₁
   have hP₁M : P₁ ≤ M := Subgroup.map_subtype_le _
   have hP₁S : IsSylowTwoOf P₁ M := by

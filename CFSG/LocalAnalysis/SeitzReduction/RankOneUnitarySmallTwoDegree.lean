@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallOmegaOdd
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryU1Coords
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallTwoLines
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -83,7 +85,7 @@ theorem exists_kappa_of_card_sylow (h : U3Start G L f t T)
       intro a ha
       obtain ⟨w, hw, rfl⟩ := hc.u_surj a
       obtain ⟨w₁, hw₁, r₁, hr₁, he₁⟩ :=
-        hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (mem_sup_left hw))
+        hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (Subgroup.mem_sup_left hw))
       have h1 : u w₁ = 0 := by rw [hφ w hw w₁ hw₁ r₁ hr₁ he₁.symm, ha]
       have hw₁R : w₁ ∈ R₂ := hR.le ((hA₁u w₁ hw₁).mpr h1)
       have hyw : (y : G) * w * (y : G)⁻¹ ∈ R₂ := he₁ ▸ mul_mem hw₁R hr₁
@@ -92,7 +94,7 @@ theorem exists_kappa_of_card_sylow (h : U3Start G L f t T)
         rwa [show (y : G)⁻¹ * ((y : G) * w * (y : G)⁻¹) * (y : G) = w by group] at this
       exact (hA₁u w hw).mp (hR.inf.le (mem_inf.mpr ⟨hw, hwR⟩))
     · obtain ⟨w₁, hw₁, r₁, hr₁, he₁⟩ :=
-        hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (mem_sup_left (hwXT X)))
+        hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (Subgroup.mem_sup_left (hwXT X)))
       have hpoint : ((u3OmegaAction L T R₂ t y X : u3Omega L T R₂ t) : Subgroup G) =
           R₂ ⊔ zpowers ((w₁ * wy) * t) := by
         rw [u3OmegaAction_apply, hwX X, map_conj_sup_zpowers hyR]
@@ -117,16 +119,12 @@ end Certificates
 
 end U3Start
 
-theorem sq_sub_one_eq_sub_one_mul_add_one (n : ℕ) (hn : 1 ≤ n) : n ^ 2 - 1 = (n - 1) * (n + 1) := by
-  obtain ⟨p, rfl⟩ : ∃ p, n = p + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, show (p + 1) ^ 2 = p * (p + 1 + 1) + 1 by ring, Nat.add_sub_cancel]
-
 theorem sub_one_dvd_div_gcd (q : ℕ) (hq : 1 ≤ q) : q - 1 ∣ (q ^ 2 - 1) / Nat.gcd 3 (q + 1) := by
   set g := Nat.gcd 3 (q + 1) with hgdef
   obtain ⟨r, hr⟩ : g ∣ q + 1 := Nat.gcd_dvd_right 3 (q + 1)
   have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have e : q ^ 2 - 1 = g * ((q - 1) * r) := by
-    rw [sq_sub_one_eq_sub_one_mul_add_one q hq, hr]
+    rw [sq_sub_one q hq, hr]
     ring
   rw [e, Nat.mul_div_cancel_left _ hg]
   exact Dvd.intro r rfl
@@ -186,7 +184,7 @@ theorem ncard_u3Omega_two_pow_or_of_card_sylow (h : U3Start G L f t T)
       refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx => ?_)
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
       exact ((Commute.zpow_right hdt k).eq).symm
-    exact mem_normalizer_sup_of_mem_inf hdA₁ hdtN
+    exact mem_normalizer_sup' hdA₁ hdtN
   have hdY := hNA hdA
   have hμS : ∀ s ∈ S, μ * s ∈ S := by
     intro s hs

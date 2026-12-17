@@ -29,25 +29,6 @@ theorem threeCentral_map {G H : Type*} [Group G] [Group H] [Finite G] (f : G ≃
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exists_sylow_mem_le_centralizer_map f.toMonoidHom f.surjective ha
 
-theorem threeCentral_zJ :
-    ∃ S : Sylow 3 Sec4.Sporadic.J2.GJ, Sec4.Sporadic.J2.zJ ∈ (S : Subgroup Sec4.Sporadic.J2.GJ) ∧
-      (S : Subgroup Sec4.Sporadic.J2.GJ) ≤ Subgroup.centralizer {Sec4.Sporadic.J2.zJ} := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card ↥Sec4.Sporadic.J2.P3 =
-      3 ^ (Nat.card Sec4.Sporadic.J2.GJ).factorization 3 := by
-    rw [Sec4.Sporadic.J2.card_P3, Sec4.Sporadic.J2.card_GJ,
-      CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
-        (show 604800 = 3 ^ 3 * 22400 by norm_num) (by norm_num)]
-    norm_num
-  refine ⟨Sylow.ofCard _ hcard, ?_, ?_⟩
-  · rw [Sylow.coe_ofCard, Sec4.Sporadic.J2.z_eq]
-    exact Sec4.Sporadic.J2.z_mem_P3
-  · rw [Sylow.coe_ofCard, Sec4.Sporadic.J2.P3, Subgroup.closure_le]
-    rintro x (rfl | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff,
-      Sec4.Sporadic.J2.z_eq]
-    · exact Sec4.Sporadic.J2.z_comm_x.symm
-    · exact Sec4.Sporadic.J2.z_comm_y.symm
-
 theorem exists_conj_zJ_eq :
     ∃ g : Sec4.Sporadic.J2.GJ, g * Sec4.Sporadic.J2.zJ * g⁻¹ =
       MulEquiv.subgroupCongr CFSG.ComponentClassification.J2Cover.Models.P_eq_autP C4725.x0P := by

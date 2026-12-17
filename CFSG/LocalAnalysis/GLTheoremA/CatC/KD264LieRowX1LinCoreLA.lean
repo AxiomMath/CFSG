@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,13 +15,6 @@ abbrev Inv2 (E : Subgroup (V ≃ₗ[ZMod 2] V)) (X : Submodule (ZMod 2) V) : Pro
 
 abbrev IsIrrE (E : Subgroup (V ≃ₗ[ZMod 2] V)) (X : Submodule (ZMod 2) V) : Prop :=
   X ≠ ⊥ ∧ ∀ Y : Submodule (ZMod 2) V, Y ≤ X → Inv2 E Y → Y = ⊥ ∨ Y = X
-
-theorem natCast_zmod2_of_odd {n : ℕ} (h : Odd n) : (n : ZMod 2) = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  push_cast
-  rw [h2]
-  simp
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_inv_compl (E : Subgroup (V ≃ₗ[ZMod 2] V)) [Fintype E]
@@ -61,7 +55,7 @@ theorem exists_inv_compl (E : Subgroup (V ≃ₗ[ZMod 2] V)) [Fintype E]
       exact (g : V ≃ₗ[ZMod 2] V).apply_symm_apply x
     simp only [hterm]
     rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul (ZMod 2),
-      natCast_zmod2_of_odd hodd, one_smul]
+      odd_cast_zmod_two hodd, one_smul]
   have hPinv : ∀ h ∈ E, ∀ v, P (h v) = h (P v) := by
     intro h hh v
     rw [hPapply, hPapply, map_sum]

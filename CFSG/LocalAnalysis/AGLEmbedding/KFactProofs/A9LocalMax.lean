@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A9LocalPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,19 +17,6 @@ open scoped Pointwise
 
 namespace NrmMax
 
-theorem zmod_three_cases (z w u : ZMod 3) (h : z ≠ w) : u = z ∨ u = w ∨ u = w + (w - z) := by
-  revert z w u
-  decide
-
-theorem zmod_three_cases_sub (i j l : ZMod 3) (h : i ≠ j) :
-    l = i ∨ l = j ∨ l = j + (j - i) := by
-  revert i j l
-  decide
-
-theorem zmod_three_cases_nat (m : ZMod 3) : m = 0 ∨ m = 1 ∨ m = 2 := by
-  revert m
-  decide
-
 theorem zmod_three_cases_one (v u : ZMod 3) : u = v ∨ u = v + 1 ∨ u = v + 1 + 1 := by
   revert u v
   decide
@@ -40,7 +29,7 @@ theorem zmod_three_inj_translate (γ : ZMod 3 → ZMod 3) (hγ : Function.Inject
 
 theorem affPerm_zero_mem {Y' : Subgroup (Perm Pt)} (hτ : blockShift ∈ Y') (m : ZMod 3) :
     affPerm m 0 ∈ Y' := by
-  rcases zmod_three_cases_nat m with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases m with rfl | rfl | rfl
   · rw [affPerm_one]
     exact one_mem _
   · exact hτ
@@ -118,7 +107,7 @@ theorem block_subset_of_ne {Y' : Subgroup (Perm Pt)} (hB : baseGroup ≤ Y') {C 
   have h2 : shiftPerm (fun k => if k = i then w - z else 0) (i, w) ∈ C :=
     apply_mem_of_isBlock hC hg hx (by rw [h1]; exact hy) hy
   simp only [shiftPerm_apply, ite_true] at h2
-  rcases zmod_three_cases z w u hzw with rfl | rfl | rfl
+  rcases zmod_three_cases_sub z w u hzw with rfl | rfl | rfl
   · exact hx
   · exact hy
   · exact h2

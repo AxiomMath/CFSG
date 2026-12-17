@@ -17,11 +17,6 @@ open CFSG.EvenSmallLie.OmegaEight.SpBranch
 variable {H : Type*} [Group H] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso H N mul) {gens : List ℕ}
 include Φ
 
-theorem mul_assoc_code {a b c : ℕ} (ha : a < N) (hb : b < N) (hc : c < N) :
-    mul (mul a b) c = mul a (mul b c) := by
-  rw [← Φ.f_g ha, ← Φ.f_g hb, ← Φ.f_g hc, ← Φ.map_mul, ← Φ.map_mul, ← Φ.map_mul, ← Φ.map_mul,
-    mul_assoc]
-
 theorem mul_lt_code {a b : ℕ} (ha : a < N) (hb : b < N) : mul a b < N := by
   rw [← Φ.f_g ha, ← Φ.f_g hb, ← Φ.map_mul]
   exact Φ.lt _
@@ -37,14 +32,8 @@ theorem mul_of_gens (h0 : mul 0 0 = 0) (hgens : ∀ g ∈ gens, g < N) (hG : Gen
   | @step c g hr hg ih =>
     have hcl := reach_lt Φ hgens hr
     have hgl := hgens g hg
-    rw [← mul_assoc_code Φ ha hcl hgl, hstep _ (mul_lt_code Φ ha hcl) g hg, ih hcl,
-      mul_assoc_code Φ (hlt a ha) (hlt c hcl) (hlt g hgl), ← hstep c hcl g hg]
-
-theorem mul_zero_code (h0 : mul 0 0 = 0) {a : ℕ} (ha : a < N) : mul a 0 = a := by
-  rw [← Φ.f_g ha, ← Φ.f_one h0, ← Φ.map_mul, mul_one]
-
-theorem zero_mul_code (h0 : mul 0 0 = 0) {a : ℕ} (ha : a < N) : mul 0 a = a := by
-  rw [← Φ.f_g ha, ← Φ.f_one h0, ← Φ.map_mul, one_mul]
+    rw [← CFSG.KC.SBRec.mul_assoc_c Φ ha hcl hgl, hstep _ (mul_lt_code Φ ha hcl) g hg, ih hcl,
+      CFSG.KC.SBRec.mul_assoc_c Φ (hlt a ha) (hlt c hcl) (hlt g hgl), ← hstep c hcl g hg]
 
 variable (h0 : mul 0 0 = 0) (hgens : ∀ g ∈ gens, g < N) (hG : Gen mul gens N)
 include h0 hgens hG
@@ -54,14 +43,14 @@ theorem conj_of_gens {F : ℕ → ℕ} (hlt : ∀ a < N, F a < N) (hF0 : F 0 = 0
     (hgen : ∀ g ∈ gens, mul z g = mul (F (F g)) z) {y : ℕ} (hy : y < N) :
     mul z y = mul (F (F y)) z := by
   induction hG y hy with
-  | zero => rw [hF0, hF0, mul_zero_code Φ h0 hz, zero_mul_code Φ h0 hz]
+  | zero => rw [hF0, hF0, CFSG.KC.SBLow.mul_zero_c Φ h0 hz, CFSG.KC.SBLow.zero_mul_c Φ h0 hz]
   | @step y g hr hg ih =>
     have hyl := reach_lt Φ hgens hr
     have hgl := hgens g hg
     have hFy := hlt _ (hlt _ hyl)
     have hFg := hlt _ (hlt _ hgl)
-    rw [← mul_assoc_code Φ hz hyl hgl, ih hyl, mul_assoc_code Φ hFy hz hgl, hgen g hg,
-      ← mul_assoc_code Φ hFy hFg hz, hFmul _ hyl _ hgl, hFmul _ (hlt _ hyl) _ (hlt _ hgl)]
+    rw [← CFSG.KC.SBRec.mul_assoc_c Φ hz hyl hgl, ih hyl, CFSG.KC.SBRec.mul_assoc_c Φ hFy hz hgl, hgen g hg,
+      ← CFSG.KC.SBRec.mul_assoc_c Φ hFy hFg hz, hFmul _ hyl _ hgl, hFmul _ (hlt _ hyl) _ (hlt _ hgl)]
 
 omit h0 hgens hG in
 theorem invOK_ext_of_conj {inv : ℕ → ℕ} (hinv : invOK mul inv N = true) {F : ℕ → ℕ}
@@ -81,7 +70,7 @@ theorem invOK_ext_of_conj {inv : ℕ → ℕ} (hinv : invOK mul inv N = true) {F
     have hnot : ¬ (F (inv (mul (c - N) z)) + N < N) := by omega
     refine ⟨by rw [extInv, ite_eq_right hcN]; have := hlt _ hil; omega, ?_⟩
     rw [extInv, ite_eq_right hcN, extMul, ite_eq_right hcN, ite_eq_right hnot, Nat.add_sub_cancel,
-      mul_assoc_code Φ hk (hlt _ (hlt _ hil)) hz, ← hconj _ hil, ← mul_assoc_code Φ hk hz hil, hi]
+      CFSG.KC.SBRec.mul_assoc_c Φ hk (hlt _ (hlt _ hil)) hz, ← hconj _ hil, ← CFSG.KC.SBRec.mul_assoc_c Φ hk hz hil, hi]
 
 end CertificateChecks.KernelO8.FHom
 

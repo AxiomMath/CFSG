@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinSwap
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Assembly
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +27,7 @@ theorem exists_fixed_involution_or_inf_eq_bot [Finite G] {R0 D : Subgroup G} {s 
   set Q : Subgroup G := R0 ⊓ CFSG.conjugate R0 s with hQ
   have hDQ : D ≤ Subgroup.normalizer (Q : Set G) := by
     intro d hd
-    refine mem_normalizer_inf' (hR0n hd) (mem_normalizer_conjugate_of ?_)
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hR0n hd) (mem_normalizer_conjugate_of ?_)
     have hd' : s * d * s⁻¹ ∈ D := by
       have := Subgroup.mem_normalizer_iff.mp hsD d
       exact this.mp hd
@@ -32,10 +35,10 @@ theorem exists_fixed_involution_or_inf_eq_bot [Finite G] {R0 D : Subgroup G} {s 
   have hss : s * s ∈ Subgroup.normalizer (R0 : Set G) := by
     rw [← pow_two]; exact hR0n hs2
   have hsQ : s ∈ Subgroup.normalizer (Q : Set G) := by
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     have e2 : CFSG.conjugate R0 (s * s) = R0 :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hss
-    rw [hQ, BenderBranch.conjugate_inf, BenderBranch.conjugate_conjugate, e2, inf_comm]
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hss
+    rw [hQ, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, H13.A7.conjugate_conjugate_eq_conjugate_mul, e2, inf_comm]
   have hWQ : D ⊔ Subgroup.zpowers s ≤ Subgroup.normalizer (Q : Set G) :=
     sup_le hDQ ((Subgroup.zpowers_le).mpr hsQ)
   by_cases hQ1 : Q = ⊥
@@ -43,10 +46,10 @@ theorem exists_fixed_involution_or_inf_eq_bot [Finite G] {R0 D : Subgroup G} {s 
   · right
     have hQW : Q ≤ D ⊔ Subgroup.zpowers s :=
       (inf_le_left.trans hR0D).trans le_sup_left
-    have hne := inf_centralizer_ne_bot_of_normalizes hW hQW hWQ hQ1
+    have hne := inf_centralizer_ne_bot_of_normalized hW hQW hWQ hQ1
     have hP2 : IsPGroup 2 ↥(Q ⊓ Subgroup.centralizer ((D ⊔ Subgroup.zpowers s : Subgroup G) :
         Set G)) := hW.to_le (inf_le_left.trans hQW)
-    obtain ⟨r, hr, hr1, hr2⟩ := exists_involution_of_isPGroup_ne_bot hP2 hne
+    obtain ⟨r, hr, hr1, hr2⟩ := exists_involution_of_ne_bot hP2 hne
     have hrQ : r ∈ Q := hr.1
     exact ⟨r, hrQ, hr1, hr2, fun w hw => Subgroup.mem_centralizer_iff.mp hr.2 w hw⟩
 
@@ -113,13 +116,6 @@ section Extremal
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedSetting G T M}
   {N : Notation25 hs} {t zK i : G}
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of' {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) := by
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, BenderBranch.conjugate_centralizer,
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg]
-
 theorem exponent_two_of_extremal
     (M2 : ∀ j : G, Hyp2519 N j → Nat.card (Rgrp2519 N j) = Nat.card (Rgrp2519 N i) →
       Nat.card ↥(N.S ⊓ Subgroup.centralizer ({j} : Set G)) ≤
@@ -160,12 +156,12 @@ theorem exponent_two_of_extremal
     fun c hc => hR0norm c hc (hCiK c hc)
   have hsR : s ∈ Subgroup.normalizer (Rgrp2519 N i : Set G) := by
     rw [hRCs]
-    exact mem_normalizer_inf' (Subgroup.le_normalizer hsS) (mem_normalizer_centralizer_of' hsK)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hsS) (mem_normalizer_centralizer_of_mem_normalizer hsK)
   rcases exists_fixed_involution_or_inf_eq_bot hW hR0D hR0n hsD hs2 with hbot | ⟨r, hrQ, hr1, hr2, hc⟩
   · intro r hr
     have h1 : r * r ∈ R0 := hR0exp r hr
     have h2 : r * r ∈ CFSG.conjugate R0 s := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have hr' : s * r * s⁻¹ ∈ Rgrp2519 N i :=
         (Subgroup.mem_normalizer_iff.mp hsR r).mp hr
       have e : s * (r * r) * s⁻¹ = (s * r * s⁻¹) * (s * r * s⁻¹) := by group
@@ -212,7 +208,7 @@ theorem K0_eq_K (h : Lv2518 N t zK)
       have hKle : N.K ≤ Subgroup.centralizer (CFSG.conjugate N.K g : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcom
       have hy : g⁻¹ * a * g ∈ CFSG.conjugate N.K g := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have e : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
         rw [e]
         exact haK
@@ -291,11 +287,11 @@ theorem hs4_false_of_fin (h : Lv2518 N t zK)
     intro y hy r hr
     rw [hRB] at hr ⊢
     refine ⟨N.S.mul_mem (N.S.mul_mem hy hr.1) (N.S.inv_mem hy), ?_⟩
-    have hyC := mem_normalizer_centralizer_of' (hSN hy)
+    have hyC := mem_normalizer_centralizer_of_mem_normalizer (hSN hy)
     exact (Subgroup.mem_normalizer_iff.mp hyC r).mp hr.2
   have hRxn : ∀ y ∈ N.S, ∀ b ∈ Rx, y * b * y⁻¹ ∈ Rx := by
     intro y hy b hb
-    rw [hRxdef, BenderBranch.mem_conjugate_iff] at hb ⊢
+    rw [hRxdef, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hb ⊢
     have hy' : N.x * y * N.x⁻¹ ∈ N.S := (Subgroup.mem_normalizer_iff.mp hxS y).mp hy
     have e : N.x * (y * b * y⁻¹) * N.x⁻¹ =
         (N.x * y * N.x⁻¹) * (N.x * b * N.x⁻¹) * (N.x * y * N.x⁻¹)⁻¹ := by group
@@ -341,7 +337,7 @@ theorem hs4_false_of_fin (h : Lv2518 N t zK)
   have hsq : ∀ e ∈ E, e * e = 1 := by
     rintro _ ⟨b, rfl⟩
     have hb : ((b : ↥N.S) : G) ∈ Rx := (hAmem _).mp b.2
-    rw [hRxdef, BenderBranch.mem_conjugate_iff] at hb
+    rw [hRxdef, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hb
     have h1 := hexp _ hb
     have h2 : ((b : ↥N.S) : G) * ((b : ↥N.S) : G) = 1 := by
       have e : ((b : ↥N.S) : G) * ((b : ↥N.S) : G) =
@@ -364,7 +360,7 @@ theorem hs4_false_of_fin (h : Lv2518 N t zK)
     have h1 : Nat.card ↥E = Nat.card ↥A := (Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv).symm
     have h2 : Nat.card ↥A = Nat.card ↥Rx :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRxS).toEquiv
-    have h3 : Nat.card ↥Rx = Nat.card ↥R := card_conjugate R N.x
+    have h3 : Nat.card ↥Rx = Nat.card ↥R := LocalAnalysis.GorensteinLyons.card_conjugate_wc R N.x
     rw [h1, h2, h3]
     exact hR8
   have hlow := hfin P E hPg hEn hsq hE8
@@ -405,7 +401,7 @@ theorem hs4_false_of_fin (h : Lv2518 N t zK)
     have hbZ : b ∈ centerOf N.S := hb.2
     have hr : N.x * b * N.x⁻¹ ∈ R := by
       have := hbRx
-      rw [hRxdef, BenderBranch.mem_conjugate_iff] at this
+      rw [hRxdef, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at this
       exact this
     have hrZ : N.x * b * N.x⁻¹ ∈ centerOf N.S := by
       have := inv_conj_mem_centerOf (S := N.S) (y := N.x⁻¹) (w := b)

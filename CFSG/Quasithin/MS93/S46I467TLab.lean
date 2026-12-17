@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S4AFMod
 public import CFSG.Quasithin.Background.SmithB42SL3Base
 public import CFSG.Quasithin.Background.SmithB42SL3Label
 public import CFSG.Quasithin.Background.SmithB42SL3Trace
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -47,8 +48,8 @@ theorem natCoord_or_large (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
       Nat.card F ^ 2 ≤ Nat.card (commV (Subgroup.zpowers (ρ t))) := by
   classical
   have : Fintype F := Fintype.ofFinite F
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
-  have hn : 1 ≤ n := R3c2.one_le_of_natCard_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+  have hn : 1 ≤ n := one_le_of_card_field hF
   have hFc : Fintype.card F = 2 ^ n := by rw [Fintype.card_eq_nat_card, hF]
   obtain ⟨W, iW, mW, fW, ⟨θ₀⟩⟩ :=
     CFSG.QuasithinUnique.Setup.Layer.Actor.exists_binModel_of_binary (V := X)
@@ -161,7 +162,7 @@ theorem le_card_commV_zpowers (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 
   set ρS := secRho ρ hYinv hM₀inv with hρS
   have ht2' : t ^ 2 = 1 := by rw [pow_two]; exact ht2
   have hS : Nat.card F ≤ Nat.card (commV (Subgroup.zpowers (ρS t))) := by
-    rcases natCoord_or_large hF (sec_sq hX2) ρS hirrS hntS ht1 ht2 with ⟨σ, θ, hθ⟩ | hbig
+    rcases natCoord_or_large hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) ρS hirrS hntS ht1 ht2 with ⟨σ, θ, hθ⟩ | hbig
     · refine le_card_commV_of_coord hθ ?_ ?_
       · rw [Subgroup.zpowers_le]
         exact ⟨t, rfl⟩

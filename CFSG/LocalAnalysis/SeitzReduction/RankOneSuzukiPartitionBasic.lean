@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStartBasic
 public import CFSG.LocalAnalysis.SteinbergBNGMSNormalRootData
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,19 +16,14 @@ namespace SzPartition
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_zpowers (x g : G) :
-    (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers (g * x * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem map_conj_inv_zpowers (x g : G) :
     (zpowers x).map (MulAut.conj g⁻¹).toMonoidHom = zpowers (g⁻¹ * x * g) := by
-  rw [map_conj_zpowers, inv_inv]
+  rw [a10yK_map_conj_zpowers, inv_inv]
 
 theorem mem_sup_zpowers_cases {A₁ : Subgroup G} {t : G} (ht : t ∈ centralizer (A₁ : Set G))
     (ht2 : t ^ 2 = 1) {x : G} (hx : x ∈ A₁ ⊔ zpowers t) : x ∈ A₁ ∨ ∃ b ∈ A₁, x = b * t := by
   obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers ht hx
-  rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+  rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
   · left
     rwa [mul_one]
   · exact Or.inr ⟨y, hy, rfl⟩
@@ -68,7 +65,7 @@ theorem exists_mem_normalizer_not_mem_of_sylow [Finite G] {p : ℕ} [Fact p.Prim
     refine lt_of_le_of_ne le_top fun htop => hne ?_
     exact le_antisymm hTS (subgroupOf_eq_top.mp htop)
   obtain ⟨y, hyN, hyT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := S) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := S) _ hlt)
   rw [← subgroupOf_normalizer_eq hTS, mem_subgroupOf] at hyN
   refine ⟨y, hyN, fun hyH => hyT (mem_subgroupOf.mpr ?_)⟩
   set W := T ⊔ zpowers (y : G) with hW
@@ -78,10 +75,10 @@ theorem exists_mem_normalizer_not_mem_of_sylow [Finite G] {p : ℕ} [Fact p.Prim
   have hle : (P : Subgroup H) ≤ W.subgroupOf H := by
     rw [hP]
     intro x hx
-    exact mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+    exact mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
   have heq := (P.maximal_isPGroup.eq_of_le hWp' hle).symm
   rw [hP] at heq
-  have hyW : (y : G) ∈ W := mem_sup_right (mem_zpowers (y : G))
+  have hyW : (y : G) ∈ W := Subgroup.mem_sup_right (mem_zpowers (y : G))
   have hyH' : (⟨y, hyH⟩ : H) ∈ W.subgroupOf H := mem_subgroupOf.mpr hyW
   rw [heq] at hyH'
   exact mem_subgroupOf.mp hyH'
@@ -152,7 +149,7 @@ theorem mem_iff (hD : SzPartitionData A₁ t) {Q : Subgroup G} :
 theorem eq_of_zpowers_eq (hD : SzPartitionData A₁ t) {b b' : G} (hb : b ∈ A₁) (hb' : b' ∈ A₁)
     (h : zpowers (b * t) = zpowers (b' * t)) : b = b' := by
   have hmem : b' * t ∈ zpowers (b * t) := h ▸ mem_zpowers _
-  rcases mem_zpowers_involution_eq_one_or_eq (hD.sq_mul_eq_one hb) hmem with h1 | h1
+  rcases mem_zpowers_of_sq (hD.sq_mul_eq_one hb) hmem with h1 | h1
   · exact absurd h1 (hD.mul_ne_one hb')
   · exact (mul_right_cancel h1).symm
 
@@ -177,7 +174,7 @@ theorem normalizer_le (hD : SzPartitionData A₁ t) :
   have key : ∀ n ∈ normalizer ((A₁ ⊔ zpowers t : Subgroup G) : Set G), ∀ b ∈ A₁,
       n * b * n⁻¹ ∈ A₁ := by
     intro n hn b hb
-    have hV : n * b * n⁻¹ ∈ A₁ ⊔ zpowers t := (mem_normalizer_iff.mp hn b).mp (mem_sup_left hb)
+    have hV : n * b * n⁻¹ ∈ A₁ ⊔ zpowers t := (mem_normalizer_iff.mp hn b).mp (Subgroup.mem_sup_left hb)
     rcases mem_sup_zpowers_cases hD.mem_centralizer hD.sq_eq_one hV with h1 | ⟨b', hb', he⟩
     · exact h1
     · exfalso
@@ -198,20 +195,20 @@ theorem exists_conj_t_eq (hD : SzPartitionData A₁ t) {n : G}
     (hn : n ∈ normalizer ((A₁ ⊔ zpowers t : Subgroup G) : Set G)) :
     ∃ c ∈ A₁, n * t * n⁻¹ = c * t := by
   have hV : n * t * n⁻¹ ∈ A₁ ⊔ zpowers t :=
-    (mem_normalizer_iff.mp hn t).mp (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.mp hn t).mp (Subgroup.mem_sup_right (mem_zpowers t))
   rcases mem_sup_zpowers_cases hD.mem_centralizer hD.sq_eq_one hV with h1 | h1
   · exact absurd (by rwa [inv_inv]) (hD.conj_not_mem n⁻¹)
   · exact h1
 
 theorem map_conj_zpowers_eq_iff (hD : SzPartitionData A₁ t) (l : G) :
     (zpowers t).map (MulAut.conj l).toMonoidHom = zpowers t ↔ l * t = t * l := by
-  rw [map_conj_zpowers]
+  rw [a10yK_map_conj_zpowers]
   constructor
   · intro h
     have hmem : l * t * l⁻¹ ∈ zpowers t := by
       rw [← h]
       exact mem_zpowers _
-    rcases mem_zpowers_involution_eq_one_or_eq hD.sq_eq_one hmem with h1 | h1
+    rcases mem_zpowers_of_sq hD.sq_eq_one hmem with h1 | h1
     · exfalso
       apply hD.not_mem
       rw [conj_eq_one_iff.mp h1]
@@ -222,7 +219,7 @@ theorem map_conj_zpowers_eq_iff (hD : SzPartitionData A₁ t) (l : G) :
 
 theorem map_conj_zpowers_mul {n c : G} (hnc : n * t * n⁻¹ = c * t) (b : G) :
     (zpowers (b * t)).map (MulAut.conj n).toMonoidHom = zpowers (n * b * n⁻¹ * c * t) := by
-  rw [map_conj_zpowers]
+  rw [a10yK_map_conj_zpowers]
   congr 1
   calc n * (b * t) * n⁻¹ = n * b * n⁻¹ * (n * t * n⁻¹) := by group
     _ = n * b * n⁻¹ * c * t := by rw [hnc]; group
@@ -238,7 +235,7 @@ theorem exists_smul_eq_zpowers (hD : SzPartitionData A₁ t)
   obtain ⟨n, hn, hnt⟩ := hD.fusion g hs
   refine ⟨⟨n, hn⟩, ?_⟩
   change (Q : Subgroup G).map (MulAut.conj n).toMonoidHom = zpowers t
-  rw [hQ, ← hnt, map_conj_zpowers]
+  rw [hQ, ← hnt, a10yK_map_conj_zpowers]
   congr 1
   group
 
@@ -270,9 +267,9 @@ theorem two_transitive (hD : SzPartitionData A₁ t) :
     refine ⟨⟨x, mem_normalizer_sup_zpowers hD.mem_centralizer hxN hxt⟩, Subtype.ext ?_,
       fun Q hQ => ?_⟩
     · change (R₀ : Subgroup G).map (MulAut.conj x).toMonoidHom = (R₀ : Subgroup G)
-      rw [hR₀, map_conj_zpowers, hxt']
+      rw [hR₀, a10yK_map_conj_zpowers, hxt']
     · change (Q : Subgroup G).map (MulAut.conj x).toMonoidHom = zpowers (b' * t)
-      rw [hQ, map_conj_zpowers]
+      rw [hQ, a10yK_map_conj_zpowers]
       congr 1
       calc x * (b * t) * x⁻¹ = x * b * x⁻¹ * (x * t * x⁻¹) := by group
         _ = b' * t := by rw [hxb, hxt']
@@ -304,11 +301,11 @@ theorem action_eq_one_iff (hD : SzPartitionData A₁ t)
       have h1 := congrArg (fun σ : Equiv.Perm (gmsRootConjugates (A₁ ⊔ zpowers t) (zpowers t)) =>
         ((σ ⟨_, hQ⟩ : gmsRootConjugates (A₁ ⊔ zpowers t) (zpowers t)) : Subgroup G)) hl
       change (zpowers (b * t)).map (MulAut.conj (l : G)).toMonoidHom = zpowers (b * t) at h1
-      rw [map_conj_zpowers] at h1
+      rw [a10yK_map_conj_zpowers] at h1
       have hmem : (l : G) * (b * t) * (l : G)⁻¹ ∈ zpowers (b * t) := by
         rw [← h1]
         exact mem_zpowers _
-      rcases mem_zpowers_involution_eq_one_or_eq (hD.sq_mul_eq_one hb) hmem with h2 | h2
+      rcases mem_zpowers_of_sq (hD.sq_mul_eq_one hb) hmem with h2 | h2
       · exact absurd (conj_eq_one_iff.mp h2) (hD.mul_ne_one hb)
       · exact h2
     have ht : (l : G) * t * (l : G)⁻¹ = t := by simpa using hfix 1 (one_mem _)

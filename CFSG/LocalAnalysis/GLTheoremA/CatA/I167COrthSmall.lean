@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentType
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnFourU3
 import CFSG.RankThree.PartOne.K159.RowFourType
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -32,17 +34,8 @@ theorem i167COrth_numerics {p a k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hdiv : 
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h3)
   · exact h
 
-private theorem i167COrth_hm4_aux1 {G : Type} [Group G] (hq : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hs
-  have := hs
-  have : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2.1
-  have hcomm := (IsSimpleGroup.comm_iff_isSolvable (G := G ⧸ Subgroup.center G)).2 inferInstance
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  exact hab (hcomm a b)
-
 private theorem i167COrth_hm4_aux2 (hFnot : ¬ 4 ≤ Nat.card F) : Nat.card F = 2 := by
-  obtain ⟨f, hf, hcard⟩ := CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.exists_natCard_eq_two_pow F
+  obtain ⟨f, hf, hcard⟩ := spHomTriv_card F
   have hf1 : f = 1 := by
     by_contra hne
     have h2 : 2 ≤ f := by omega
@@ -70,7 +63,7 @@ theorem i167COrth_hm4 (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1
   have hm23 : primaryMultiplicity (g : V ≃ₗ[F] V).toLinearMap h = 2 ∨
       primaryMultiplicity (g : V ≃ₗ[F] V).toLinearMap h = 3 := by omega
   have hF2 : Nat.card F = 2 := i167COrth_hm4_aux2 (fun h4 => hcon.2 ⟨hm23, h4⟩)
-  have hns := i167COrth_hm4_aux1 hq
+  have hns := GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hq
   rcases hm23 with hm | hm
   · obtain ⟨E, hEfield, hEfin, hEcard, ⟨e⟩⟩ :=
       CFSG.StandardType.SevOmSmall.exists_specialBlock_equiv_SL2 hx hp hp2 hpq hh hne hm
@@ -78,7 +71,7 @@ theorem i167COrth_hm4 (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1
     let instFin : Finite E := hEfin
     have hE2 : Nat.card E = 2 := by rw [hEcard, hF2]
     have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) :=
-      CFSG.StandardType.SevOmSmall.isSolvable_SL_two hE2
+      isSolvable_SL_two hE2
     exact hns (Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective)
   · have hself : h = reciprocalPolynomial h :=
       (hx.reciprocal_eq_of_dvd_card_succ hp hpq hh hne).symm
@@ -93,7 +86,7 @@ private theorem i167COrth_catalogIs_minus_six_aux1 {f p : ℕ} {E : Type} [Field
     (hE : Nat.card E = (2 ^ f) ^ 2) (hpq : p ∣ 2 ^ f + 1) :
     p ∣ Nat.card ↥(StatedSU 4 (2 ^ f) E) := by
   obtain ⟨p0, f0, hU, hq0⟩ := CFSG.GH74.Generic.S1.rcard_exists_unitaryFieldData hE
-  have hcard := CFSG.GH74.Generic.S1.rcard_card_statedSU hU (n := 4) (by norm_num)
+  have hcard := UniquenessCase.PartOne.Section8.int_card_statedSU hU (n := 4) (by norm_num)
   have hpZ : (p : ℤ) ∣ (((p0 ^ f0 : ℕ) : ℤ) + 1) := by
     have := hpq
     rw [hq0] at this
@@ -113,14 +106,6 @@ private theorem i167COrth_catalogIs_minus_six_aux1 {f p : ℕ} {E : Type} [Field
         (((p0 ^ f0 : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i)) hmem)) _
   exact_mod_cast hdvdInt
 
-private theorem i167COrth_catalogIs_minus_six_aux2 {f : ℕ} {E : Type} [Field E] [Finite E]
-    (hE : Nat.card E = (2 ^ f) ^ 2) : CFSG.IsQuasisimple ↥(StatedSU 4 (2 ^ f) E) := by
-  have hnq : (4, 2 ^ f) ≠ (3, 2) := by
-    intro h
-    exact absurd (congrArg Prod.fst h) (by norm_num)
-  exact (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
-    (p := 2) (f := f) (F := E) (n := 4) hE (by norm_num) hnq).1
-
 private theorem i167COrth_catalogIs_minus_six_aux3 {f p : ℕ} {E : Type} [Field E] [Finite E]
     (hE : Nat.card E = (2 ^ f) ^ 2) (hp : p.Prime) (hpq : p ∣ 2 ^ f + 1) :
     catalogIs (PSimple p (⊤ : Subgroup ↥(StatedSU 4 (2 ^ f) E))) (isUnA 4 (2 ^ f)) := by
@@ -129,7 +114,7 @@ private theorem i167COrth_catalogIs_minus_six_aux3 {f p : ℕ} {E : Type} [Field
   have hqTopC : CFSG.IsQuasisimple ↥(⊤ : Subgroup ↥(StatedSU 4 (2 ^ f) E)) :=
     CFSG.IsQuasisimple.of_mulEquiv
       (Subgroup.topEquiv (G := ↥(StatedSU 4 (2 ^ f) E)))
-      (i167COrth_catalogIs_minus_six_aux2 hE)
+      (T173U.catalogIs_pSimple_top_orthDerived_minus_three_aux2 hE)
   have hqTop : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup ↥(StatedSU 4 (2 ^ f) E)) :=
     ⟨@Group.IsPerfect.commutator_eq_top _ _ hqTopC.1, hqTopC.2.1⟩
   have hJ := H81Orth.centerQuotEquivPSimple_of_dvd_card (G := ↥(StatedSU 4 (2 ^ f) E))
@@ -157,7 +142,7 @@ theorem i167COrth_catalogIs_minus_six (hR : (QuadraticMap.polarBilin Q).Nondegen
     (hpq : p ∣ Nat.card F + 1) :
     catalogIs (PSimple p (⊤ : Subgroup ↥(orthDerived Q))) (isUnA 4 (Nat.card F)) := by
   classical
-  obtain ⟨f, -, hf⟩ := CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.exists_natCard_eq_two_pow F
+  obtain ⟨f, -, hf⟩ := spHomTriv_card F
   have hpq' : p ∣ 2 ^ f + 1 := by rwa [hf] at hpq
   have hts : ∀ U : Submodule F V, Module.finrank F U = 3 → ∃ u ∈ U, Q u ≠ 0 := by
     intro U hU

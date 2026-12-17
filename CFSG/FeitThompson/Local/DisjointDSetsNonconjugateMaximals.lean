@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.PacketConjugationDescription
 import CFSG.FeitThompson.Local.SigmaOvergroupConjugacy
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
+import CFSG.Shared.FeitThompson.OddOrder.SigmaCentralizerTransitivity
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -23,12 +25,6 @@ open Subgroup Pointwise CFSG.FeitThompson
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem conjSub_eq_conjSubgroup (g : G) (Y : Subgroup G) :
-    Prep09.conjSub g Y = conjSubgroup Y g := rfl
-
-theorem isCoatom_conjSubgroup {M : Subgroup G} (hM : IsCoatom M) (g : G) :
-    IsCoatom (conjSubgroup M g) := isCoatom_conj_smul hM g⁻¹
 
 theorem exists_isCoatom_sigmaPrimes_eq_of_mem_conjSet_sigmaCore_sdiff [Finite G] {M : Subgroup G}
     (hM : IsCoatom M) {x : G} (hx : x ∈ ⋃ g : G, conjSet ((sigmaCore M : Set G) \ {1}) g) :

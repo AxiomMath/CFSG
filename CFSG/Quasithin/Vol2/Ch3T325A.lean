@@ -42,10 +42,6 @@ theorem Ctx.of [Finite G] (h331 : Stmt3_3_1) (h3222 : Vol2.Ch10.TmpL6_3_2_2_two)
   rw [hL'] at hmax hLT huniq hH h1 h2 hO
   exact ⟨hfsu, hL', hmax, ⟨⟨hmax, hLT⟩, fun M' hM' => huniq M' hM'.1 hM'.2⟩, hH, h1, h2, hO⟩
 
-theorem isSylowTwoOf_of_le {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) :
-    IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
 theorem V₀_le_V (T V₀ : Subgroup G) : V₀ ≤ conjClosure V₀ T := le_conjClosure V₀ T
 
 theorem V_le_VM (T L V₀ : Subgroup G) : conjClosure V₀ T ≤
@@ -96,7 +92,7 @@ theorem VM_eq : conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : Set G
   exact (Subgroup.mem_normalizer_iff.mp hmem v).mp (conjClosure_mono le_rfl c.T_le_M hv)
 
 theorem sylowM : IsSylowTwoOf T (Subgroup.normalizer (L : Set G)) :=
-  isSylowTwoOf_of_le c.fsu.sylow c.T_le_M
+  isSylowTwoOf_of_isSylowTwo c.fsu.sylow c.T_le_M
 
 theorem VM_le_M : conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : Set G)) ≤
     Subgroup.normalizer (L : Set G) :=

@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrPair
 public import CFSG.GH74.GLS.IVK.Lifted.YUnique
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue710b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -250,7 +256,7 @@ theorem exists_fhom_of_psi {G : Type} [Group G] {z : G} {X S P : Subgroup G} {t 
       refine ⟨⟨f z, hfS z hzS⟩, Subgroup.mem_center_iff.2 (fun g => ?_), rfl⟩
       exact Subtype.ext (hcomm g.1 g.2)
     rw [hZ'] at hmem
-    rcases (mem_zpowers_of_sq hz'2).1 hmem with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hz'2).1 hmem with h1 | h1
     · exact absurd h1 (hhom.ne_one hzS hz1)
     · exact h1
   exact ⟨f, hhom, hfS, hfP, hsurj, hfz⟩
@@ -325,14 +331,14 @@ theorem l79_of_ivk412 (hII : II4_4_4_center) (h44 : Thm2.Recip.II4_44) (h412 : I
     have hyS : y ∈ S := by
       have hpg : IsPGroup 2 ↥(zpowers y) := isPGroup_zpowers_of_sq hy2 hy1
       have hnorm : S ≤ normalizer (zpowers y : Set G) := by
-        refine le_normalizer_of_commute (A := zpowers y) (B := S) ?_
+        refine le_normalizer_of_elementwise_commute (A := zpowers y) (A' := S) ?_
         intro a ha b hb
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
         exact ((hycomm b hb).zpow_left k).eq
       have hQ : IsPGroup 2 ↥(S ⊔ zpowers y) := hSsyl.2.1.to_sup_of_normal_right' hpg hnorm
       have hQS : S ⊔ zpowers y = S := hSsyl.eq_of_le hQ le_sup_left le_top
       rw [← hQS]
-      exact mem_sup_right (mem_zpowers y)
+      exact Subgroup.mem_sup_right (mem_zpowers y)
     have hfy : f y ∈ (center ↥(S' : Subgroup Gs)).map (S' : Subgroup Gs).subtype := by
       refine ⟨⟨f y, hfS y hyS⟩, Subgroup.mem_center_iff.2 (fun gg => ?_), rfl⟩
       obtain ⟨s, hs, hsg⟩ := hsurj gg.1 gg.2
@@ -340,7 +346,7 @@ theorem l79_of_ivk412 (hII : II4_4_4_center) (h44 : Thm2.Recip.II4_44) (h412 : I
       show (gg : Gs) * f y = f y * (gg : Gs)
       rw [← hsg, ← hf.mul s hs y hyS, ← hf.mul y hyS s hs, (hycomm s hs).eq.symm]
     rw [hcenS'] at hfy
-    rcases (mem_zpowers_of_sq hz'2).1 hfy with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hz'2).1 hfy with h1 | h1
     · exact hy1 (hf.inj y hyS 1 S.one_mem (h1.trans hf.map_one.symm))
     · have hyz : y = z := hf.inj y hyS z hzS (h1.trans hfz.symm)
       have hconj : IsConj z u := isConj_iff.2 ⟨g⁻¹, by rw [← hyz, hy]; group⟩
@@ -411,13 +417,13 @@ theorem l79_of_ivk412 (hII : II4_4_4_center) (h44 : Thm2.Recip.II4_44) (h412 : I
       refine ⟨hfS g hg.1, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       rw [commute_iff_eq, ← hf.mul g hg.1 u huS, ← hf.mul u huS g hg.1, Commute.eq hgu]
     rw [hsup] at hfg
-    obtain ⟨d₁, hd₁, d₂, hd₂, hfd⟩ := mem_sup_of_commute hcomm hfg
+    obtain ⟨d₁, hd₁, d₂, hd₂, hfd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hfg
     obtain ⟨s₁, hs₁, hfs₁⟩ := hD₁S d₁ hd₁
     obtain ⟨s₂, hs₂, hfs₂⟩ := hD₂S d₂ hd₂
     have hg12 : g = s₁ * s₂ := hf.inj g hg.1 _ (S.mul_mem hs₁ hs₂)
       (by rw [hf.mul s₁ hs₁ s₂ hs₂, hfs₁, hfs₂]; exact hfd)
     rw [hg12]
-    exact mul_mem (mem_sup_left ⟨hs₁, hfs₁ ▸ hd₁⟩) (mem_sup_right ⟨hs₂, hfs₂ ▸ hd₂⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hs₁, hfs₁ ▸ hd₁⟩) (Subgroup.mem_sup_right ⟨hs₂, hfs₂ ▸ hd₂⟩)
   have huV₁ : u ∈ pullback hf D₁ := ⟨huS, hu'D₁⟩
   have hucomm : ∀ a ∈ pullback hf D₁, a * u = u * a := by
     intro a ha
@@ -457,12 +463,12 @@ theorem l79_of_ivk412 (hII : II4_4_4_center) (h44 : Thm2.Recip.II4_44) (h412 : I
     · exact sup_le (by rw [hcV]; exact cj_mono (hle D₁ hD₁A)) (by rw [hcV]; exact cj_mono (hle D₂ hD₂A))
     · intro y hy
       rw [hcV, mem_cj, ← hsupV] at hy
-      obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcommV hy
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommV hy
       have hy' : y = (k⁻¹ * a * k) * (k⁻¹ * b * k) := by
         calc y = k⁻¹ * (k * y * k⁻¹) * k := by group
           _ = (k⁻¹ * a * k) * (k⁻¹ * b * k) := by rw [hab]; group
       rw [hy']
-      refine mul_mem (mem_sup_left ?_) (mem_sup_right ?_)
+      refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)
       · show k * (k⁻¹ * a * k) * k⁻¹ ∈ pullback hf D₁
         simpa [mul_assoc] using ha
       · show k * (k⁻¹ * b * k) * k⁻¹ ∈ pullback hf D₂

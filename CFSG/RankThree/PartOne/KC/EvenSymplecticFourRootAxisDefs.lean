@@ -147,7 +147,7 @@ theorem aElt_mul (v w : Fin 2 → K) (c e : K) :
 
 theorem aElt_zero_zero : aElt (0 : Fin 2 → K) 0 = 1 := by
   rw [aElt]
-  simpa using uElt_zero_eq_one (K := K)
+  simpa using LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one (K := K)
 
 theorem aElt_mul_self (v : Fin 2 → K) (c : K) : aElt v c * aElt v c = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero

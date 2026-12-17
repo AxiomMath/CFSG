@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieSpCent
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem spAct_inv_apply {m : ℕ} (g : ↥(StatedSp m (GaloisField 2 1)))
     (v : Fin m ⊕ Fin m → GaloisField 2 1) :
     spAct g (spAct g⁻¹ v) = v := by
   simp only [spAct_eq_natRep]
-  exact rep_apply_inv_apply (natRep (StatedSp m (GaloisField 2 1))) g v
+  exact rep_apply_rep_inv (natRep (StatedSp m (GaloisField 2 1))) g v
 
 private theorem rckSpS_spAct_conj {m : ℕ} (g s : ↥(StatedSp m (GaloisField 2 1)))
     (v : Fin m ⊕ Fin m → GaloisField 2 1) :

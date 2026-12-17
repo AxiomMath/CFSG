@@ -189,7 +189,7 @@ theorem relIndex_th_or_of_chief
       rw [hD] at haD
       exact haD
     have hWnt : Nontrivial (↥A ⧸ B.subgroupOf A) := by
-      obtain ⟨a₀, ha₀A, ha₀B⟩ := IsConcreteLE.exists_of_lt hBA
+      obtain ⟨a₀, ha₀A, ha₀B⟩ := exists_mem_notMem_of_lt hBA
       exact ⟨⟨QuotientGroup.mk ⟨a₀, ha₀A⟩, 1,
         fun h => ha₀B ((QuotientGroup.eq_one_iff (⟨a₀, ha₀A⟩ : ↥A)).1 h)⟩⟩
     have key := sixteen_mul_card_fix_le_of_mulAut φ hfree g₁ (SecQ.conjW htA htB) hτ

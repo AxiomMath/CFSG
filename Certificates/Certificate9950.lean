@@ -29,21 +29,21 @@ open CFSG.GH74.M12.Hyp hiding FT
 open CFSG.Blueprint CFSG.RankThree.Asc83Table Subgroup
 open scoped commutatorElement
 
-private theorem center_tables : ∀ t ∈ P0T, tmul t xT = tmul xT t → tmul t yT = tmul yT t →
+public theorem center_tables : ∀ t ∈ P0T, tmul t xT = tmul xT t → tmul t yT = tmul yT t →
     t = tid ∨ t = zT ∨ t = tmul zT zT := by
   decide +kernel
 
-private theorem distinct_tables :
+public theorem distinct_tables :
     xT ∉ FT ∧ xT ∉ AT ∧ xT ∉ A'T ∧ yT ∉ AT ∧ yT ∉ A'T ∧ aT ∉ A'T := by
   decide +kernel
 
-private theorem g0_tables :
+public theorem g0_tables :
     predN [xT, yT] P0T (wordT wG0) = true ∧ tconj (wordT wG0) zT = tmul zT zT ∧
     A'T.contains (tconj (wordT wG0) aT) = true ∧ AT.contains (tconj (wordT wG0) a'T) = true ∧
     predN [zT, aT] AT (wordT wG0) = false := by
   decide +kernel
 
-private theorem gl_tables :
+public theorem gl_tables :
     tconj (wordT wER) zT = tmul (tpow zT 2) (tpow xT 0) ∧
       tconj (wordT wER) xT = tmul (tpow zT 2) (tpow xT 2) ∧
     tconj (wordT wES) zT = tmul (tpow zT 2) (tpow xT 0) ∧
@@ -58,12 +58,12 @@ private theorem gl_tables :
       tconj (wordT wFW) yT = tmul (tpow zT 1) (tpow yT 0) := by
   decide +kernel
 
-private theorem us_tables :
+public theorem us_tables :
     predN [zT, aT] AT (wordT wU) = true ∧ predN [zT, aT] AT (wordT wS) = true ∧
     (tmul (tcomm (wordT wU) (wordT wS)) aT == tmul aT (tcomm (wordT wU) (wordT wS))) = false := by
   decide +kernel
 
-private theorem conj_tables :
+public theorem conj_tables :
     tconj (wordT wC1) aT = tmul zT aT ∧ tconj (wordT wC2) aT = tmul (tmul zT zT) aT ∧
     tinv (tmul (tpow zT 0) (tpow aT 2)) = tmul (tpow zT 0) (tpow aT 1) ∧
     tinv (tmul (tpow zT 1) (tpow aT 2)) = tmul (tpow zT 2) (tpow aT 1) ∧

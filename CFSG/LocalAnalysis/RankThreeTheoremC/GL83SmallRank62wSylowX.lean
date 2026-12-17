@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wConjTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wPlaneRank
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem sr630e_exists_rank_three_of_sylow {p : ℕ} [Fact p.Prime] (P R : Sylow 
   have hRs : IsSylowOf p (R : Subgroup G) ⊤ := isSylowOf_iff.mpr
     ⟨le_top, R.isPGroup, by rw [Subgroup.relIndex_top_right]; exact R.not_dvd_index⟩
   obtain ⟨g, -, hg⟩ := hPs.exists_mem_conj hRs
-  refine ⟨A.map (MulAut.conj g).toMonoidHom, ?_, sr630e_isElemAbelian_map hAe _, ?_⟩
+  refine ⟨A.map (MulAut.conj g).toMonoidHom, ?_, UniquenessCase.UC22.uc22p22e_isElemAbelian_map hAe _, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩
     rw [hg]
     simpa [MulAut.conj_apply, mul_assoc] using hAP ha
@@ -42,13 +43,13 @@ theorem sr630e_zpowers_isSylowOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : S
   have hBe : IsElemAbelian p (zpowers x ⊔ zpowers z) := hpl.isElemAbelian
   have hBc : Nat.card ↥(zpowers x ⊔ zpowers z) = p ^ 2 := hpl.card_eq
   have hBp : IsPGroup p ↥(zpowers x ⊔ zpowers z) := IsPGroup.of_card hBc
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
-  have hzB : z ∈ zpowers x ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB : z ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hBC : (zpowers x ⊔ zpowers z) ⊓ C = zpowers x :=
     sr630e_inf_eq_zpowers hp hBc hxB hxC hx1 hxp hzB hzC
   have hHN : C ⊔ zpowers z ≤ normalizer (C : Set G) := sup_le le_normalizer (zpowers_le.mpr hzN)
   have hBH : zpowers x ⊔ zpowers z ≤ C ⊔ zpowers z :=
-    sup_le (zpowers_le.mpr (mem_sup_left hxC)) le_sup_right
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hxC)) le_sup_right
   obtain ⟨W, hW, hBW⟩ := sr630e_exists_isSylowOf_le hBH hBp
   have hWp : IsPGroup p W := hW.isPGroup
   have hQ : IsSylowOf p (W ⊓ C) C := hW.inf_of_le_normalizer le_sup_left hHN
@@ -107,7 +108,7 @@ theorem sr630e_zpowers_isSylowOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : S
   obtain ⟨S', hS', hWS'⟩ := sr630e_exists_isSylowOf_le hWCx hWp
   obtain ⟨k, -, hk⟩ := hPx.exists_mem_conj hS'
   have hconj : ∀ w ∈ W, w ^ p = 1 → k⁻¹ * w * k ∈ zpowers x ⊔ zpowers z := fun w hw hwp =>
-    hPB _ ((hk w).mp (hWS' hw)) (by rw [sr630e_inv_conj_pow, hwp, mul_one, inv_mul_cancel])
+    hPB _ ((hk w).mp (hWS' hw)) (by rw [conj_pow_inv, hwp, mul_one, inv_mul_cancel])
   have hBk : (zpowers x ⊔ zpowers z).map (MulAut.conj k⁻¹).toMonoidHom =
       zpowers x ⊔ zpowers z := by
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_

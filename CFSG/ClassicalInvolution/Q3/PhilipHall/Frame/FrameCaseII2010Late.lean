@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3HexMain
 import CFSG.ClassicalInvolution.Asc77.AscT3CLate9AEng
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3Swap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3HexMain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -22,23 +25,6 @@ section Std
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' J : Subgroup G} {S : Sylow 2 G} {R R' W V : Subgroup G} {z t : G}
-
-private theorem Std20Frame.late_toG (d : Std20Frame K K' J S R R' W V z t) :
-    Std20G K K' J S R R' W V z t :=
-  { toStd20F :=
-      { d with
-        hyp := d.late_hΩ
-        late_ne_inv := d.late_ne_inv
-        late_mnorm := mem_normalizer_of_mem_omegaStarNbr d.late_hΩ d.viol.star d.viol.hzJ
-        late_card2 := fun hU hK hR =>
-          Q3T6.Gen612.natCard_eq_two_mul_of_mem_USet d.late_hΩ hU hK hR }
-    late_hWc := d.late_hWc
-    late_t_mem_W := d.late_t_mem_W
-    late_z_mem_W := d.late_z_mem_W
-    late_hW := d.late_hW
-    late_JW := d.late_JW
-    late_exists_swap := d.late_exists_swap
-    late_swap_data := fun hu huK => d.late_swap_data hu huK }
 
 theorem Std20Frame.late_V_le_N_RR' (d : Std20Frame K K' J S R R' W V z t) :
     V ≤ Subgroup.normalizer ((R ⊔ R' : Subgroup G) : Set G) :=
@@ -73,7 +59,7 @@ theorem Std20Frame.late_exists_sq_W (d : Std20Frame K K' J S R R' W V z t)
     d.hR' d.late_hzK'
   obtain ⟨hK'u, hRu, -, hSu⟩ := d.late_swap_data hu huK
   have hRu' : conjSub u R' = R := by
-    rw [d.late_R'_eq, late_conjSub_inf, hK'u, hSu, ← d.late_R_eq]
+    rw [d.late_R'_eq, T3CII.late_conjSub_infE, hK'u, hSu, ← d.late_R_eq]
   have hzW := d.late_z_mem_W
   have hconjW : ∀ g ∈ (S : Subgroup G), ∀ w ∈ W, g * w * g⁻¹ ∈ W := fun g hg w hw =>
     (Subgroup.mem_normalizer_iff.mp (d.hWN hg) w).mp hw
@@ -159,9 +145,9 @@ theorem Std20Frame.late_exists_sq_W (d : Std20Frame K K' J S R R' W V z t)
     show (u * r₀' * u⁻¹)⁻¹ * r₀ ∈ W
     rw [hyeq]
     simpa [mul_assoc] using hconjW' r₀ hr₀S y⁻¹ (W.inv_mem hy)
-  obtain ⟨m, hm, v, hv, hsmv⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨m, hm, v, hv, hsmv⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
     d.late_V_le_N_RR' hs
-  obtain ⟨ρ, hρ, ρ', hρ', hmρ⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨ρ, hρ, ρ', hρ', hmρ⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
     d.late_R'_le_N_R hm
   have hρS : ρ ∈ (S : Subgroup G) := d.hRS hρ
   have hρ'S : ρ' ∈ (S : Subgroup G) := d.hR'S hρ'

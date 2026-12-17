@@ -30,7 +30,7 @@ theorem exists_surjective_ker_le_center_of_statedProj {ι : Type} [Fintype ι] [
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
     exact hx
   have h2 := Subgroup.mem_center_iff.1
-    (CFSG.LieType.Universal.Spin.statedScalars_subgroupOf_le_center H h1)
+    (Open.StatedAPI.statedScalars_subgroupOf_le_center H h1)
   refine Subgroup.mem_center_iff.2 fun y => ψ.injective ?_
   rw [map_mul, map_mul, h2 (ψ y)]
 

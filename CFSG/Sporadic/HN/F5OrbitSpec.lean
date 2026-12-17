@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.HN.F5Orbit
 public import CFSG.Sporadic.Th.TableSpec
+import CFSG.Init.Data.ByteArray.Basic
 
 public section
 
@@ -21,10 +22,6 @@ structure VecFacts (d : ℕ) (TA TB : Array W17) (v₀ : ByteArray) (O : VOrbit)
   inj : ∀ i < O.keys.size, ∀ j < O.keys.size, O.keys[i]! = O.keys[j]! → i = j
   tree : ∀ k < O.keys.size, 0 < k → ap O.par k < k ∧
     ((ap O.lab k = 1 ∧ ap O.alpha (ap O.par k) = k) ∨ (ap O.lab k = 2 ∧ ap O.beta (ap O.par k) = k))
-
-theorem byteArray_eq_of_beq {a b : ByteArray} (h : (a == b) = true) : a = b := by
-  have h' : (a.data == b.data) = true := h
-  exact ByteArray.ext (by simpa using h')
 
 theorem f5OrbitOK_facts {d : ℕ} {TA TB : Array W17} {v₀ : ByteArray} {O : VOrbit} {c : ℕ}
     (h : f5OrbitOK d TA TB v₀ O c = true) : VecFacts d TA TB v₀ O := by

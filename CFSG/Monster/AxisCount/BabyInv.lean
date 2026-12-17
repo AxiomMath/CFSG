@@ -19,7 +19,7 @@ open CFSG.Monster CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.B CFSG.M
 theorem xStarCoord_apply_of_mem_Jstar {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Jstar) (v : SpaceB) :
     xStarCoord (g v) = xStarCoord v := by
   obtain ⟨p, rfl⟩ := mem_Gvis.1 (Jstar_le_Gvis hg)
-  have h1 := conjQ_rStar_of_mem_Jstar hg
+  have h1 := B.conjQ_rStar_of_mem_Jstar hg
   have h2 : thetaEquiv p ((0, Xlift rStar, 0) : SpaceB) = (0, Xlift rStar, 0) := by
     show theta p _ = _
     rw [theta_Xlift, h1]

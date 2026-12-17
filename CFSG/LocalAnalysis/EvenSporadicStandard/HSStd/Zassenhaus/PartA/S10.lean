@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Lower
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10X
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -101,7 +103,7 @@ theorem s10_false (hHiS : Harris311HiS) (hb : PAB G L t E W z) (a : PA9 L t E z)
       exact h2
     have hsimple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by simp)
-    rw [center_mulAut_eq_bot s10_nonab6, mem_bot] at hz'
+    rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, mem_bot] at hz'
     have : (⟨a.y, hyA⟩ : ↥a.Abar) = 1 := a.eAbar.injective (by rw [hz', map_one])
     exact hy1 (congrArg Subtype.val this)
   obtain ⟨hH, hup⟩ := upper_bound hHiS S hn a.eAbar hKX hOH F hnc h5760

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OneImageCensus
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +28,7 @@ theorem eq_one_of_three_pow_of_normal_one {L : Subgroup W} (hL : IsComponentOf L
     refine Subgroup.mem_subgroupOf.mpr ⟨?_, L.mul_mem (L.mul_mem g.2 x.2) (L.inv_mem g.2)⟩
     exact hNn g g.2 x (Subgroup.mem_subgroupOf.mp hx).1⟩
   have hle : N₁ ≤ Subgroup.center ↥L := by
-    rcases CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.quasisimple_normal_le_center_or_eq_top'
+    rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs
       hq hN₁n with h | h
     · exact h
     · exfalso
@@ -171,7 +173,7 @@ theorem isSylowTwoOf_trX_one {M S L T : Subgroup G} (h₁ : IsWeakSBlock M S L)
   have h4 : (trJ M L L ⊓ T).relIndex (trJ M L L) ∣ U₀.relIndex (trJ M L L) :=
     Subgroup.relIndex_dvd_of_le_left _ (le_inf hU₀J hU₀T)
   show ¬ 2 ∣ T.relIndex (trX M L L T)
-  rw [trX, relIndex_sup_eq hle]
+  rw [trX, burnsideF429_relIndex_sup hle]
   intro hd
   exact hP₁.2.2 (hd.trans (h4.trans (dvd_of_eq h1)))
 
@@ -210,7 +212,7 @@ theorem false_of_le_gnC_one {X₀ T L : Subgroup G} (hTX : T ≤ X₀) (hT2 : Is
   have h3' : 3 ∣ Nat.card (L.subgroupOf X₀) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLX).toEquiv]
     exact h3
-  exact hpf hrk2 _ hsup (perfect_subgroupOf hLX hp) h3'
+  exact hpf hrk2 _ hsup (commutator_subgroupOf_eq_of_commutator_eq hLX hp) h3'
 
 omit [Finite G] in
 theorem IsOneImageList.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')

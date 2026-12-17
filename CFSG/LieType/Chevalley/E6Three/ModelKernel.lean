@@ -438,13 +438,6 @@ section Linear
 
 variable {τ : Tag}
 
-theorem reflect_add (i : Fin τ.rank) (u v : Fin τ.rank → ℤ) :
-    reflect τ i (u + v) = reflect τ i u + reflect τ i v := by
-  funext k
-  simp only [reflect, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_add,
-    Finset.sum_add_distrib]
-  ring
-
 theorem reflect_zsmul (i : Fin τ.rank) (c : ℤ) (v : Fin τ.rank → ℤ) :
     reflect τ i (c • v) = c • reflect τ i v := by
   funext k
@@ -463,7 +456,7 @@ theorem wordAct_add (ω : List (Fin τ.rank)) (u v : Fin τ.rank → ℤ) :
   | cons i ω ih =>
     change reflect τ i (wordAct τ ω (u + v)) =
       reflect τ i (wordAct τ ω u) + reflect τ i (wordAct τ ω v)
-    rw [ih, reflect_add]
+    rw [ih, Steinberg.Adjoint.reflect_add]
 
 theorem wordAct_zsmul (ω : List (Fin τ.rank)) (c : ℤ) (v : Fin τ.rank → ℤ) :
     wordAct τ ω (c • v) = c • wordAct τ ω v := by
@@ -529,12 +522,6 @@ theorem wordAct_eq_matVec {ω : List (Fin Tag.E6.rank)} {M : Fin Tag.E6.rank →
   rw [Fin.sum_univ_six]
   rfl
 
-theorem triPairing_sub (e : Fin Tag.E6.rank → ZMod 3) (u v : Fin Tag.E6.rank → ℤ) :
-    triPairing e (u - v) = triPairing e u - triPairing e v := by
-  have h := triPairing_add e (u - v) v
-  rw [sub_add_cancel] at h
-  rw [h, add_sub_cancel_right]
-
 theorem triPairing_three_smul (e : Fin Tag.E6.rank → ZMod 3) (y : Fin Tag.E6.rank → ℤ) :
     triPairing e (3 • y) = 0 := by
   have h3 : (3 : ZMod 3) = 0 := rfl
@@ -543,19 +530,6 @@ theorem triPairing_three_smul (e : Fin Tag.E6.rank → ZMod 3) (y : Fin Tag.E6.r
   rw [Pi.smul_apply, nsmul_eq_mul]
   push_cast
   rw [h3, zero_mul, mul_zero]
-
-theorem triPairing_single (e : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    triPairing e (Pi.single j 1) = e j := by
-  have h := triPairing_zsmul_single e 1 j
-  rwa [one_smul, Int.cast_one, mul_one] at h
-
-theorem triPairing_add_left (a b : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
-    triPairing (a + b) v = triPairing a v + triPairing b v := by
-  simp only [triPairing, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-theorem triPairing_smul_left (c : ZMod 3) (a : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
-    triPairing (c • a) v = c * triPairing a v := by
-  simp only [triPairing, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
 
 theorem wordProd_reflWord (r : ReflCert) :
     (coxeterSystem .E6).wordProd (reflWord r) = (coxeterSystem .E6).wordProd r.u *
@@ -602,7 +576,7 @@ theorem triPairing_eq_zero_of_check_refl {ω : List (Fin Tag.E6.rank)} {R : List
     triPairing e ((coxeterSystem .E6).wordProd r.u • Pi.single r.i 1) = 0 := by
   simp only [ModelCert.check, Bool.and_eq_true, List.all_eq_true] at h
   rw [CFSG.StandardType.TableBExc.wordProd_smul, veqZ_iff.1 (h.2 r hr), triPairing_add,
-    triPairing_sub, triPairing_three_smul, ← CFSG.StandardType.TableBExc.wordProd_smul, hfix,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_sub, triPairing_three_smul, ← CFSG.StandardType.TableBExc.wordProd_smul, hfix,
     sub_self, add_zero]
 
 theorem pow_three_ne_one_of_check_nine {ω : List (Fin Tag.E6.rank)} {j : Fin Tag.E6.rank}
@@ -658,7 +632,7 @@ theorem isFixed_of_triPairing {ω : List (Fin Tag.E6.rank)}
   rw [isFixed, List.all_eq_true]
   intro j _
   rw [decide_eq_true_eq, dot6_eq, ← hcols j, ← CFSG.StandardType.TableBExc.wordProd_smul, hx,
-    triPairing_single]
+    KC.E6O2.tp_smul_single]
 
 theorem eq_comb3_of_completeCheck {cols : Fin Tag.E6.rank → Fin Tag.E6.rank → ℤ}
     {f P s : Fin 3 → Fin Tag.E6.rank → ZMod 3} {jk : Fin 3 → Fin Tag.E6.rank}
@@ -777,8 +751,8 @@ theorem planes_sound {ω : List (Fin Tag.E6.rank)} {cols : Fin Tag.E6.rank → F
       exact wordProd_eq_of_cols hcols' fun i => (veqZ_iff.1 (hR i (List.mem_finRange i))).symm
     · have hp' := hroots p hp
       simp only [decide_eq_true_eq] at hp'
-      rw [CFSG.StandardType.TableBExc.wordProd_smul, hxe, hye, triPairing_add_left,
-        triPairing_add_left, triPairing_smul_left, triPairing_smul_left, triPairing_smul_left,
+      rw [CFSG.StandardType.TableBExc.wordProd_smul, hxe, hye, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2c_triPairing_add_left,
+        HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2c_triPairing_add_left, triPairing_smul_left, triPairing_smul_left, triPairing_smul_left,
         triPairing_smul_left, ← dot6_eq, ← dot6_eq, hp'.1, hp'.2]
       simp
   | conj k ω' =>

@@ -10,6 +10,8 @@ public import CFSG.Certificates.Kernel.KGC31PPow
 public import CFSG.Certificates.Kernel.Common.ForallChunks
 public import CFSG.Quasithin.Vol2.KGFactC31M23Data
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -40,7 +42,7 @@ theorem inv_facts {j : Nat} (hj : j < D.c) :
   have h := invOne_all j hj
   simp only [invOne, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  exact ⟨PP_of_permOK hsz h1, h2, h3, h4, h5⟩
+  exact ⟨PP_of_permOK CertificateChecks.KernelSporSch.M23OC.szOK' h1, h2, h3, h4, h5⟩
 
 theorem hI : ∀ t ∈ invs, ∃ u, PP 23 5 u ∧ t = tabP 23 5 u := by
   intro t ht
@@ -99,21 +101,21 @@ theorem ord23 : ordTest 23 23 x23T = true := by
   rw [x23T, wordT_eq, ordTest_tabP (ppw' w23)]; exact kOrdP.2.2.2
 
 theorem orb5 : orbCheck 23 5 invs (powTabs 23 x5T 5) cands5 = true := by
-  rw [x5T, wordT_eq, cands5_eq, orbCheck_powTabs hsz (ppw' w5) (by norm_num) kOrdP.1 ppC5 hI,
+  rw [x5T, wordT_eq, cands5_eq, orbCheck_powTabs CertificateChecks.KernelSporSch.M23OC.szOK' (ppw' w5) (by norm_num) kOrdP.1 ppC5 hI,
     orbCheck, List.all_cons, List.all_nil, Bool.and_true, invOK_tabP (ppw' w5), Bool.true_and,
     List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz (ppw' w5) (inv_facts hj).1 ppC5]
+  rw [orbOne_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppw' w5) (inv_facts hj).1 ppC5]
   exact (inv_facts hj).2.1
 
 theorem orb7 : orbCheck 23 7 invs (powTabs 23 x7T 7) cands7 = true := by
-  rw [x7T, wordT_eq, cands7_eq, orbCheck_powTabs hsz (ppw' w7) (by norm_num) kOrdP.2.1 ppC7 hI,
+  rw [x7T, wordT_eq, cands7_eq, orbCheck_powTabs CertificateChecks.KernelSporSch.M23OC.szOK' (ppw' w7) (by norm_num) kOrdP.2.1 ppC7 hI,
     orbCheck, List.all_cons, List.all_nil, Bool.and_true, invOK_tabP (ppw' w7), Bool.true_and,
     List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz (ppw' w7) (inv_facts hj).1 ppC7]
+  rw [orbOne_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppw' w7) (inv_facts hj).1 ppC7]
   exact (inv_facts hj).2.2.1
 
 theorem act11 : actCheck 23 11 invs (powTabs 23 x11T 11) = true := by
@@ -153,7 +155,7 @@ theorem cosOK (ws rs : List (List Int)) :
     cosetOK 23 b0T (ws.map (wordT 23 gensT)) (rs.map (wordT 23 gensT)) =
       pcosetOK 23 5 B0 (ws.map pw) (rs.map pw) := by
   rw [b0T, wordT_eq, mapW, mapW]
-  exact cosetOK_tabP hsz (ppw' _) (ppL ws) (ppL rs)
+  exact cosetOK_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppw' _) (ppL ws) (ppL rs)
 
 theorem cosW : cosetOK 23 b0T wT wCosetT = true := (cosOK wW wCosetW).trans kCosP.1
 theorem cosT : cosetOK 23 b0T tT tCosetT = true := (cosOK tW tCosetW).trans kCosP.2.1
@@ -225,7 +227,7 @@ theorem mzW (ws : List (List Int)) (gs : List (List Int)) (ms : List (List Nat))
   rw [mapW, List.zip_map_left, List.zip_map_left, List.all_map, List.all_map]
   refine all_congr' fun p _ => ?_
   simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id]
-  rw [toTable_tab, masksOK_tabP hsz (ppL ws) (ppw' _)]
+  rw [toTable_tab, masksOK_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppL ws) (ppw' _)]
 
 theorem kMasksP : ((wGenW.map pw).zip wMasks).all (fun p => pmasksOK 23 5 (wW.map pw) p.1 p.2) =
       true ∧
@@ -247,7 +249,7 @@ theorem mE : (eGen.zip eMasks).all (fun p => masksOK 23 eT (toTable p.1) p.2) = 
 theorem fixPts_tabP {X : Nat} (hX : PP 23 5 X) {pts : List Nat} (hp : ∀ i ∈ pts, i < 23) :
     fixesAll (tabP 23 5 X) pts = pfix pts X := by
   rw [fixesAll, pfix]
-  exact all_congr' fun i hi => by rw [ap_tabP' hX (hp i hi), beq_nat]
+  exact all_congr' fun i hi => by rw [ap_tabP' hX (hp i hi), CFSG.KC.NatBuckets.beqN]
 
 theorem fixG : (tGen.all fun g => fixesAll (toTable g) triT) = true := by
   rw [tGen, List.all_map]
@@ -267,7 +269,7 @@ theorem fixSet_tabP {bs : List Nat} (hb : ∀ b ∈ bs, PP 23 5 b) (pts : List N
     rw [List.all_map]
     exact all_congr' fun b hbb => by
       simp only [Function.comp_apply]
-      rw [ap_tabP' (hb b hbb) (List.mem_range.1 hi), beq_nat]
+      rw [ap_tabP' (hb b hbb) (List.mem_range.1 hi), CFSG.KC.NatBuckets.beqN]
   rw [e]
 
 theorem kFixSetP : pfixSet (wW.map pw) hexH = true ∧ pfixSet (tW.map pw) triT = true := by
@@ -285,7 +287,7 @@ theorem fsT : fixSetIs 23 tT triT = true := by
   exact kFixSetP.2
 
 theorem ppTRW : ∀ L ∈ trPL 23 5 CW.LR CW.TR 5, ∀ t ∈ L, PP 23 5 t := fun L hL t ht =>
-  PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 kTRW L hL) t ht)
+  PP_of_permOK CertificateChecks.KernelSporSch.M23OC.szOK' (List.all_eq_true.1 (List.all_eq_true.1 kTRW L hL) t ht)
 
 theorem hexL : levelTables wChain = (trPL 23 5 CW.LR CW.TR 5).map (List.map (tabP 23 5)) :=
   levelTables_eq chainW (by decide) (by decide)
@@ -296,11 +298,11 @@ theorem hexE : countProducts 23 (fun g => fixesAll g hexH)
     ((trPL 23 5 CW.LR CW.TR 5).map (List.map (tabP 23 5))) (tabP 23 5 (pidn 23 5)) =
       pcountProducts 23 5 (pfix hexH) (trPL 23 5 CW.LR CW.TR 5) (pidn 23 5) :=
   countProducts_tabP (f := fun g => fixesAll g hexH) (fk := pfix hexH)
-    (fun _X hX => fixPts_tabP hX hexP) _ ppTRW _ (PP.id hsz)
+    (fun _X hX => fixPts_tabP hX hexP) _ ppTRW _ (PP.id CertificateChecks.KernelSporSch.M23OC.szOK')
 
 theorem hex : countProducts 23 (fun g => fixesAll g hexH) (levelTables wChain) (idT 23) = 16 := by
   have e := hexE
-  rw [← hexL, ← idT_tabP hsz, Nat.eq_of_beq_eq_true kHex] at e
+  rw [← hexL, ← idT_tabP CertificateChecks.KernelSporSch.M23OC.szOK', Nat.eq_of_beq_eq_true kHex] at e
   exact e
 
 theorem sIn : (sT.length == sInW.length &&
@@ -315,7 +317,7 @@ theorem sIn : (sT.length == sInW.length &&
   refine all_congr' fun p hp => ?_
   simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id]
   have hp1 : PP 23 5 p.1 := ppL sW _ (List.of_mem_zip hp).1
-  rw [maskProd_tabP hsz _ (ppL wW), tblEq_tabP hp1 (PP_pmask hsz _ (ppL wW) _)]
+  rw [maskProd_tabP CertificateChecks.KernelSporSch.M23OC.szOK' _ (ppL wW), tblEq_tabP hp1 (PP_pmask CertificateChecks.KernelSporSch.M23OC.szOK' _ (ppL wW) _)]
 
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th.Native
   CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.M23 in

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +50,7 @@ theorem noNormalFour_Eam : NoNormalFour Eam := by
 theorem noNormalFour_centralizer_babyRep_one :
     NoNormalFour (centralizer ({babyRep 1} : Set NativeSporadic.B)) := by
   have hs : orderOf (CFSG.Monster.B.CTIB.rs 1) = 2 :=
-    CFSG.Monster.B.CTIB.orderOf_two_iff.2
+    orderOf_two_iff.2
       ⟨CFSG.Monster.B.CTIB.rs_mul_self (by norm_num), CFSG.Monster.B.CTIB.rs_ne_one (by norm_num)⟩
   obtain ⟨-, r1, -⟩ := CFSG.Monster.B.CTIB.native_four_involution_classes
   obtain ⟨Ψ⟩ := CFSG.Monster.B.CTIB.centralizer_equiv_Eam centralizerInput_B

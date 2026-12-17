@@ -15,10 +15,6 @@ open QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private lemma sec4F_permVec_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (v : Fin n → ZMod 2) :
-    permVec (σ * τ) v = permVec σ (permVec τ v) :=
-  rfl
-
 private lemma sec4F_invDim_eq_six_or_one (hQ : Q.Nondegenerate) {y : ProjOrth Q}
     (hy : HasType y 6 1) {g : OGroup Q} (hg : toProj Q g = y)
     (hfin : Module.finrank (ZMod 3) V = 7) : invDim g = 6 ∨ invDim g = 1 := by

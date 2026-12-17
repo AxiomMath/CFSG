@@ -35,7 +35,7 @@ theorem ch_all : ∀ i < cs.length, ch i = true := fun i hi => ch_all' i (Nat.lt
 
 #kc_each ng 0 4
 
-theorem wB_first : Nat.beq (evalWL lay F [(fusD2Fi24.rB, 1)]) (W.WL.getD 0 lay.ONE) = true := ng0
+theorem wB_first : Nat.beq (evalWL lay F [(fusD2Fi24.rB, 1)]) (W.WL.getD 0 lay.ONE) = true := by quickRfl
 
 theorem fin_in : (fusD2Fi24.facts.all (factIn outs) && memB fusD2Fi24.rA outs &&
     memB fusD2Fi24.rB outs) = true := by quickRfl

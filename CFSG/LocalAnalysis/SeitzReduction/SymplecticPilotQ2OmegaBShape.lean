@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlParamMain
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -213,7 +216,7 @@ theorem omegaBShapeOn_of_model (σ : K ≃+* K') (hQ : Q.polarBilin.Nondegenerat
       have h3 := congrArg Q hc'
       rw [CFSG.ClassicalGroups.Orthogonal.map_smul_eq_sq, hw, mul_one, hv'1, _root_.sq] at h3
       exact
-        CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.eq_one_of_mul_self_eq_one_of_charTwo h3
+        RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h3
     have hvw : c • v = w := by rw [← hc', hc'1, one_smul]
     have hs₀ρ : s₀ = ρI := by
       apply Subtype.ext

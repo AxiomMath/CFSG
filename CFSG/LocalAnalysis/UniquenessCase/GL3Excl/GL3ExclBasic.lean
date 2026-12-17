@@ -29,7 +29,7 @@ theorem diagonal_apply_eq_of_commute_irreducible {F : Type*} [Field F] {n : ℕ}
   let E : Submodule F (Fin n → F) :=
     LinearMap.ker (Matrix.toLin' (diagonal α) - α i • LinearMap.id)
   have hmem : ∀ v, v ∈ E ↔ diagonal α *ᵥ v = α i • v := fun v => by
-    simp only [E, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply,
+    simp only [E, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       LinearMap.smul_apply, LinearMap.id_apply, sub_eq_zero]
   have hsingle : ∀ k, diagonal α *ᵥ Pi.single k (1 : F) = α k • Pi.single k 1 := fun k => by
     rw [diagonal_mulVec_single]

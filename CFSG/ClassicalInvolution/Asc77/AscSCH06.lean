@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH02
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,16 +24,6 @@ theorem comm_conj_lift (π : E →* J) (hC : π.ker ≤ Subgroup.center E) {x y 
     (hxy : ⁅π x, π y⁆ = 1) (g : E) : ⁅g * x * g⁻¹, g * y * g⁻¹⁆ = ⁅x, y⁆ := by
   refine CFSG.RankThree.Classical.commutatorElement_conj_of_mem_center (hC ?_) g
   rw [MonoidHom.mem_ker, map_commutatorElement, hxy]
-
-theorem comm_inv_left_of_central {x y : E} (h : ⁅x, y⁆ ∈ Subgroup.center E) :
-    ⁅x⁻¹, y⁆ = ⁅x, y⁆⁻¹ := by
-  have hcinv : ⁅x, y⁆⁻¹ ∈ Subgroup.center E := Subgroup.inv_mem _ h
-  have e : ⁅x⁻¹, y⁆ = x⁻¹ * ⁅x, y⁆⁻¹ * x := by simp only [commutatorElement_def]; group
-  rw [e, Subgroup.mem_center_iff.1 hcinv x⁻¹, inv_mul_cancel_right]
-
-theorem comm_inv_inv_of_central {x y : E} (h : ⁅x, y⁆ ∈ Subgroup.center E) :
-    ⁅x⁻¹, y⁻¹⁆ = ⁅x, y⁆ :=
-  CFSG.SectionRank.OddCover.commutatorElement_inv_inv_of_mem_center h
 
 theorem comm_eq_one_of_swap {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (π : E →* J)
     (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E) (hCp : IsPGroup p π.ker)
@@ -65,7 +56,7 @@ theorem comm_eq_one_of_inv_left {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (π : E
   have : ⁅x, y⁆ = ⁅x, y⁆⁻¹ := calc
     ⁅x, y⁆ = ⁅w' * x * w'⁻¹, w' * y * w'⁻¹⁆ := h2.symm
     _ = ⁅x⁻¹, y⁆ := h1
-    _ = ⁅x, y⁆⁻¹ := comm_inv_left_of_central (hC hcK)
+    _ = ⁅x, y⁆⁻¹ := commutatorElement_inv_left_of_mem_center (hC hcK)
   exact eq_one_of_central_inv hp2 π hCp hcK this
 
 theorem comm_eq_one_of_swap_inv {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (π : E →* J)

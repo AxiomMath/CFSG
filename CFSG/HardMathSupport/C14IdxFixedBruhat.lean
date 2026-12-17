@@ -28,7 +28,7 @@ private lemma summands_mem_componentRoots
   have hγr := isRoot_of_mem_componentRoots hγk
   have hkey : ∀ {x y : Fin τ.rank → ℤ} {p q : KernelComponent χ},
       x ∈ componentRoots χ p → y ∈ componentRoots χ q → p ≠ q → iform x y = 0 :=
-    fun hx hy hpq => iform_eq_zero_of_mem_componentRoots hpq hx hy
+    fun hx hy hpq => LieType.Chevalley.iform_eq_zero_of_ne_class hpq hx hy
   rcases eq_or_ne j i with hji | hji
   · subst hji
     have hkj : k = j := by
@@ -36,7 +36,7 @@ private lemma summands_mem_componentRoots
       have h1 : iform γ β = 0 := hkey hγk hβj hkj
       have h2 : iform γ α = 0 := hkey hγk hα hkj
       have h3 : iform γ (α - β) = 0 := by
-        rw [sub_eq_add_neg, iform_add_right, iform_neg_right, h2, h1]
+        rw [sub_eq_add_neg, iform_add_right, Timmesfeld.CrossChar.iform_neg_snd, h2, h1]
         simp
       have hsub : α - β = γ := by rw [h]; abel
       rw [hsub] at h3
@@ -58,7 +58,7 @@ private lemma summands_mem_componentRoots
       have h1 : iform β γ = 0 := hkey hβj hγk hji'
       have h2 : iform β α = 0 := hkey hβj hα hji'
       have h3 : iform β (α - γ) = 0 := by
-        rw [sub_eq_add_neg, iform_add_right, iform_neg_right, h2, h1]
+        rw [sub_eq_add_neg, iform_add_right, Timmesfeld.CrossChar.iform_neg_snd, h2, h1]
         simp
       have hsub : α - γ = β := by rw [h]; abel
       rw [hsub] at h3
@@ -123,7 +123,7 @@ private lemma canonicalRep_inv_charTwo
     {τ : Tag} {K : Type} [Field K] [CharP K 2]
     (w : WeylGroup τ) :
     canonicalRep (coxeterSystem τ) K w⁻¹ = (canonicalRep (coxeterSystem τ) K w)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo,
+  rw [eq_inv_iff_mul_eq_one, ← StandardType.KG87B.canonicalRep_mul_two,
     inv_mul_cancel, canonicalRep_one]
 
 theorem exists_fixed_bruhat_factor
@@ -181,7 +181,7 @@ theorem exists_fixed_bruhat_factor
       rw [canonicalRep_one]
       exact one_mem _
     | mul x y _ _ hx hy =>
-      rw [CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+      rw [StandardType.KG87B.canonicalRep_mul_two]
       exact mul_mem hx hy
     | inv x _ hx =>
       rw [canonicalRep_inv_charTwo]
@@ -254,7 +254,7 @@ theorem exists_fixed_bruhat_factor
       (fun α (hα : α ∈ posRoots (unionRoots χ J)) => isRoot_of_mem_unionRoots hα.1), hΨp.image_eq]
   have hFH : ((torusGroup τ L).subgroupOf (adjointGroup τ L)).map F.toMonoidHom =
       (torusGroup τ L).subgroupOf (adjointGroup τ L) :=
-    map_subgroupOf_adjointGroup (fun x => hcoeF x) torusGroup_le_adjointGroup hmapTorus
+    map_subgroupOf_adjointGroup (fun x => hcoeF x) LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hmapTorus
   have hFU : ∀ α ∈ unionRoots χ J, ∀ α' ∈ unionRoots χ J,
       θℝ (toReal α) = toReal α' →
       ((rootSubgroup τ L α).subgroupOf (adjointGroup τ L)).map F.toMonoidHom =

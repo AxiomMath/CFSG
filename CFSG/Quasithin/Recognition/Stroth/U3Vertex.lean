@@ -6,6 +6,9 @@ public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 public import CFSG.GroupTheory.ConjActionModPCore
 public import CFSG.Quasithin.EmptyFaithful.T1521SL3Alt2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -14,12 +17,6 @@ namespace CFSG.Quasithin.Stroth
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.F7 CFSG.Quasithin.F1
   CFSG.LieType.Universal.Unitary
 open scoped commutatorElement
-
-private theorem ne_three_two_of_two_le {k : ℕ} (hk : 2 ≤ k) : ((3 : ℕ), 2 ^ k) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ k = 2 := (Prod.mk.inj h).2
-  have h4 : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  omega
 
 private theorem le_sup_pCoreOf_of_map_eq_top {G : Type} [Group G] {L N : Subgroup G}
     (h : (N.subgroupOf L).map (QuotientGroup.mk' (pCore 2 ↥L)) = ⊤) :
@@ -67,7 +64,7 @@ private theorem isPerfect_statedProj_statedSU_three {k : ℕ} (hk : 2 ≤ k) {F 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsPerfect (StatedSU 3 (2 ^ k) F) :=
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hF (n := 3) (by norm_num)
-      (ne_three_two_of_two_le hk)
+      (three_pair_ne hk)
   exact Group.IsPerfect.ofSurjective
     (f := QuotientGroup.mk' ((StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 (2 ^ k) F)))
     (QuotientGroup.mk'_surjective _)
@@ -78,7 +75,7 @@ private theorem isQuasisimple_statedProj_statedSU_three {k : ℕ} (hk : 2 ≤ k)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsimple : IsSimpleGroup (StatedProj (StatedSU 3 (2 ^ k) F)) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F 2 k hF 3 le_rfl
-      (ne_three_two_of_two_le hk)
+      (three_pair_ne hk)
   have : IsSimpleGroup (StatedProj (StatedSU 3 (2 ^ k) F)) := hsimple
   have : Group.IsPerfect (StatedProj (StatedSU 3 (2 ^ k) F)) :=
     isPerfect_statedProj_statedSU_three hk hF
@@ -128,7 +125,7 @@ theorem isQuasisimple_oTwoQuot_of_u3 {L : Type} [Group L] [Finite L] {k : ℕ} (
   rcases hU3 with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
       (isQuasisimple_statedSU_of_card (p := 2) (f := k) (n := 3) hF (by norm_num)
-        (ne_three_two_of_two_le hk)).1
+        (three_pair_ne hk)).1
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
       (isQuasisimple_statedProj_statedSU_three hk hF)
 
@@ -142,7 +139,7 @@ theorem comm_mem_pCoreOf_of_isQuasisimple {G : Type} [Group G] [Finite G] {L K :
   intro t ht l hl
   have hcenter := map_inf_subgroupOf_le_center hq hKL hLK hprop
   have hα : CFSG.GroupTheory.conjModPCore 2 L K hKL ⟨t, ht⟩ = 1 := by
-    refine CFSG.Quasithin.L3Aut.eq_one_of_central_quotient hq.1.commutator_eq_top _ ?_
+    refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hq.1.commutator_eq_top _ ?_
     intro x
     obtain ⟨l', rfl⟩ := QuotientGroup.mk_surjective x
     have hu : l'⁻¹ * t * l' * t⁻¹ ∈ L ⊓ K :=
@@ -200,7 +197,7 @@ theorem mem_borelOf_of_mk_mem_center {G : Type} [Group G] [Finite G] {L S : Subg
   have hpc : pCore 2 ↥L ≤ (borelOf L S).subgroupOf L := by
     intro x hx
     exact sylow_le_borelOf L S
-      (isSylowTwoOf_pCoreOf_le hsyl ((mem_pCore_iff_coe x).mp hx))
+      (isSylowTwoOf_pCoreOf_le hsyl ((A38c8.mem_pCore_iff_coe' x).mp hx))
   have hsub : b⁻¹ * l ∈ (borelOf L S).subgroupOf L := by
     apply hpc
     have h0 : (QuotientGroup.mk (s := pCore 2 ↥L) (b⁻¹ * l) : oTwoQuot ↥L) = 1 := by
@@ -221,7 +218,7 @@ theorem index_borelOf_of_u3 {G : Type} [Group G] [Finite G] {L S : Subgroup G} {
     ((borelOf L S).subgroupOf L).index = (2 ^ k) ^ 3 + 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnq := ne_three_two_of_two_le hk
+  have hnq := three_pair_ne hk
   have hSCM : StatedClassicalModel (StatedProj (StatedSU 3 (2 ^ k) F)) .PSU 3 2 k :=
     ⟨⟨Nat.prime_two, by omega, by norm_num, hnq⟩, F, inferInstance, inferInstance, hF,
       ⟨MulEquiv.refl _⟩⟩
@@ -231,7 +228,7 @@ theorem index_borelOf_of_u3 {G : Type} [Group G] [Finite G] {L S : Subgroup G} {
   have hker : π.ker ≤ (borelOf L S).subgroupOf L := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact sylow_le_borelOf L S (isSylowTwoOf_pCoreOf_le hsyl h1)
   rw [← Subgroup.index_map_eq _ hsurj hker, hmap]
   set Tb : Subgroup (oTwoQuot ↥L) := Subgroup.map π ((S ⊓ L).subgroupOf L) with hTb
@@ -292,7 +289,7 @@ theorem nonempty_quotient_equiv_psu3 {G : Type} [Group G] [Finite G] {L N : Subg
     Nonempty (↥L ⧸ N.subgroupOf L ≃* StatedProj (StatedSU 3 (2 ^ k) F)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnq := ne_three_two_of_two_le hk
+  have hnq := three_pair_ne hk
   have : (N.subgroupOf L).Normal := hN
   have hq := isQuasisimple_oTwoQuot_of_u3 hk hF hU3
   have hprop : (L ⊓ N) ⊔ pCoreOf 2 L < L := by
@@ -330,7 +327,7 @@ theorem nonempty_quotient_equiv_psu3 {G : Type} [Group G] [Finite G] {L N : Subg
           StatedSU 3 (2 ^ k) F ⧸ Subgroup.center (StatedSU 3 (2 ^ k) F) :=
         QuotientGroup.congr (Subgroup.center (oTwoQuot ↥L))
           (Subgroup.center (StatedSU 3 (2 ^ k) F)) e
-          (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e)
+          (ComponentClassification.OuterAutomorphisms.center_map_equiv e)
       exact ⟨(QuotientGroup.quotientMulEquivOfEq hNbarEq).trans
         (eZ.trans (QuotientGroup.quotientMulEquivOfEq hcenterSU))⟩
     ·
@@ -349,7 +346,7 @@ theorem nonempty_quotient_equiv_psu3 {G : Type} [Group G] [Finite G] {L N : Subg
         rw [eq_bot_iff]
         intro z hz
         have h1 : e z ∈ Subgroup.center (StatedProj (StatedSU 3 (2 ^ k) F)) := by
-          rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv e]
+          rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
           exact Subgroup.mem_map_of_mem _ hz
         rw [hcenterP, Subgroup.mem_bot] at h1
         exact e.injective (by simpa using h1)

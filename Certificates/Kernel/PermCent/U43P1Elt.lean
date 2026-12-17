@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1UAut
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutSimilitude
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1UBridgeBase
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField
 
 public section
 

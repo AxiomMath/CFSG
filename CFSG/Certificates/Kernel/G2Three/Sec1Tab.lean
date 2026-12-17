@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1Pair
 public import CFSG.Certificates.Kernel.G2Three.Tables
 import CFSG.Certificates.Kernel.Co1DceCover
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -11,22 +13,17 @@ namespace CFSG.KC.G2Three.Sec1
 open Subgroup CFSG.KC.Ord CFSG.KC.Loop CFSG.KD.G2Three CFSG.KD.G2Three.Sec1
   CFSG.OddStandard.HigherRank.G2Three.Sec1Proof
 
-theorem notB_true {b : Bool} (h : not b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem eqK_at {A B C D : ℕ → ℕ} {m hi : ℕ} (h : eqK A B C D m hi = true) (hm : m ≤ 64 * hi) :
     ∀ q < m, MULP (A q) (B q) = MULP (C q) (D q) := fun q hq =>
   Nat.eq_of_beq_eq_true (allBelow_g2 h hm q hq)
 
 theorem neK_at {A B C D : ℕ → ℕ} {m hi : ℕ} (h : neK A B C D m hi = true) (hm : m ≤ 64 * hi) :
     ∀ q < m, MULP (A q) (B q) ≠ MULP (C q) (D q) := fun q hq =>
-  Nat.ne_of_beq_eq_false (notB_true (allBelow_g2 h hm q hq))
+  Nat.ne_of_beq_eq_false (Bool.eq_false_of_not_eq_true' (allBelow_g2 h hm q hq))
 
 theorem idxK_at {X Y I : ℕ → ℕ} {n m hi : ℕ} (h : idxK X Y I n m hi = true) (hm : m ≤ 64 * hi) :
     ∀ q < m, I q < n ∧ X (I q) = Y q := fun q hq => by
-  obtain ⟨h1, h2⟩ := bAnd_g2 (allBelow_g2 h hm q hq)
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t (allBelow_g2 h hm q hq)
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem ltK_at {I : ℕ → ℕ} {n m hi : ℕ} (h : ltK I n m hi = true) (hm : m ≤ 64 * hi) :
@@ -34,20 +31,20 @@ theorem ltK_at {I : ℕ → ℕ} {n m hi : ℕ} (h : ltK I n m hi = true) (hm : 
 
 theorem neqK_at {U V : ℕ → ℕ} {m hi : ℕ} (h : neqK U V m hi = true) (hm : m ≤ 64 * hi) :
     ∀ q < m, U q ≠ V q := fun q hq =>
-  Nat.ne_of_beq_eq_false (notB_true (allBelow_g2 h hm q hq))
+  Nat.ne_of_beq_eq_false (Bool.eq_false_of_not_eq_true' (allBelow_g2 h hm q hq))
 
 theorem parK_at {PA PB POS : ℕ → ℕ} {k m hi : ℕ} (h : parK PA PB POS k m hi = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, PA i ≤ i ∧ PB i < k ∧ POS (PA i * k + PB i) = i + 1 :=
   fun i hi' => by
-  obtain ⟨h1, h2⟩ := bAnd_g2 (allBelow_g2 h hm i hi')
-  obtain ⟨h2, h3⟩ := bAnd_g2 h2
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t (allBelow_g2 h hm i hi')
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem closP_at {X G POS : ℕ → ℕ} {n k lo m hi : ℕ} (h : closP X G POS n k lo m hi = true)
     (hm : m ≤ 64 * hi) :
     ∀ j < m, POS (lo + j) < n ∧ X (POS (lo + j)) = MULP (X ((lo + j) / k)) (G ((lo + j) % k)) :=
   fun j hj => by
-  obtain ⟨h1, h2⟩ := bAnd_g2 (allBelow_g2 h hm j hj)
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t (allBelow_g2 h hm j hj)
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem basisK_at {X G : ℕ → ℕ} {r n hi : ℕ} (h : basisK X G r n hi = true) (hm : n ≤ 64 * hi) :
@@ -83,7 +80,7 @@ theorem sqInK_at {X Y IQ : ℕ → ℕ} {nY n hi : ℕ} (h : sqInK X Y IQ nY n h
     exact h4
   rw [strictB_eq] at e
   rw [hb] at e
-  obtain ⟨h1, h2⟩ := bAnd_g2 e
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t e
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
 
 variable {G : Type} [Group G] (ρ : G →* Wm)
@@ -180,14 +177,6 @@ theorem pwG_succ (g : ℕ → G) (r c : ℕ) :
   change (if c.testBit r then pwG g r c * g r else pwG g r c) = _
   split <;> simp
 
-theorem blt_land_bit (c i : ℕ) : Nat.blt 0 (Nat.land c (Nat.shiftLeft 1 i)) = c.testBit i := by
-  change Nat.blt 0 (c &&& 1 <<< i) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow]
-  cases c.testBit i
-  · simp only [Bool.toNat_false, Nat.zero_mul]
-    rfl
-  · simp
-
 variable (ρ) in
 theorem enc_pwP {Gd : ℕ → ℕ} {g : ℕ → G} {r : ℕ} (hg : ∀ s < r, Enc ρ (Gd s) (g s)) (c : ℕ) :
     Enc ρ (pwP Gd r c) (pwG g r c) := by
@@ -197,7 +186,7 @@ theorem enc_pwP {Gd : ℕ → ℕ} {g : ℕ → G} {r : ℕ} (hg : ∀ s < r, En
     have ih' := ih (fun s hs => hg s (by omega))
     change Enc ρ (Bool.rec (motive := fun _ => ℕ) (pwP Gd r c) (MULP (pwP Gd r c) (Gd r))
       (Nat.blt 0 (Nat.land c (Nat.shiftLeft 1 r)))) _
-    rw [blt_land_bit, pwG_succ]
+    rw [CoPair.blt_land_shiftLeft, pwG_succ]
     cases hb : c.testBit r
     · simpa using ih'
     · simpa using enc_mul ρ ih' (hg r (by omega))
@@ -379,7 +368,7 @@ theorem cntK_card [Finite G] (hρ : Function.Injective ρ) {X Gd : ℕ → ℕ} 
   have hf : ∀ i, strictN (X i) (fun x => Bool.rec (motive := fun _ => ℕ) 0 1
       (allR k fun s => Nat.beq (MULP x (Gd s)) (MULP (Gd s) x))) = if P i then 1 else 0 := by
     intro i
-    rw [CFSG.KS.Mat3.strictN_eq3]
+    rw [KS.Ord.strictN_eqO]
     by_cases hp : P i
     · have : allR k (fun s => Nat.beq (MULP (X i) (Gd s)) (MULP (Gd s) (X i))) = true :=
         (allR_iff _ k).2 fun s hs => Nat.beq_eq.mpr (hp s hs)

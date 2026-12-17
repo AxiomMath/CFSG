@@ -9,6 +9,8 @@ import CFSG.Quasithin.EmptyFaithful.S143UA
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma38
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -87,25 +89,6 @@ private theorem mul_self_commute_of_mem_J (hJ : IsExtraspecial2 (J z))
     Subgroup.mem_centralizer_singleton_iff] at hb
   rw [← hk]
   exact ((Commute.zpow_right hb k).eq).symm
-
-omit [Finite G] in
-private theorem sup_commute_of_commute {A A' B B' : Subgroup G}
-    (h1 : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (h2 : ∀ a ∈ A, ∀ b ∈ B', a * b = b * a)
-    (h3 : ∀ a ∈ A', ∀ b ∈ B, a * b = b * a) (h4 : ∀ a ∈ A', ∀ b ∈ B', a * b = b * a) :
-    ∀ x ∈ A ⊔ A', ∀ y ∈ B ⊔ B', x * y = y * x := by
-  have hle : B ⊔ B' ≤ Subgroup.centralizer ((A ⊔ A' : Subgroup G) : Set G) := by
-    rw [← Subgroup.le_centralizer_iff]
-    refine sup_le ?_ ?_
-    · rw [Subgroup.le_centralizer_iff]
-      refine sup_le (fun b hb => ?_) (fun b hb => ?_) <;> rw [Subgroup.mem_centralizer_iff]
-      · exact fun a ha => h1 a ha b hb
-      · exact fun a ha => h2 a ha b hb
-    · rw [Subgroup.le_centralizer_iff]
-      refine sup_le (fun b hb => ?_) (fun b hb => ?_) <;> rw [Subgroup.mem_centralizer_iff]
-      · exact fun a ha => h3 a ha b hb
-      · exact fun a ha => h4 a ha b hb
-  intro x hx y hy
-  exact Subgroup.mem_centralizer_iff.mp (hle hy) x hx
 
 omit [Finite G] in
 private theorem inv_mul_mem_of_index_two {P T : Subgroup G} (hidx : (P.subgroupOf T).index = 2)
@@ -307,7 +290,7 @@ theorem lemma21_dichotomy
   have hB₂S : B₂ ⊓ Subgroup.zpowers S = ⊥ :=
     inf_zpowers_eq_bot_of_card_center (hZB e₂) hS3 (hSB hB₂Y)
   have hBc : ∀ a ∈ B₁, ∀ b ∈ B₂, a * b = b * a := by
-    refine sup_commute_of_commute hQc (fun a ha b hb => ?_) (fun a ha b hb => ?_)
+    refine comm_sup_sup hQc (fun a ha b hb => ?_) (fun a ha b hb => ?_)
       (fun a ha b hb => ?_)
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact ((Commute.zpow_right (show Commute a (y₂ : G) from (hy₂c a ha).symm) k)).eq
@@ -323,13 +306,13 @@ theorem lemma21_dichotomy
     intro h
     have hk : t₀ ∈ φ.ker := by rw [hker, Subgroup.mem_subgroupOf]; exact h
     rw [MonoidHom.mem_ker, ht₀] at hk
-    exact t_ne_one (congrArg Subtype.val hk)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hk)
   have hτP : (t₀ : G) ∉ P := fun h => hτJ (hPJ h)
   have hτ2 : (t₀ : G) * t₀ ∈ P := by
     have hk : t₀ * t₀ ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_mul, ht₀]
       apply Subtype.ext
-      simp [t_sq]
+      simp [CertificateChecks.Parrott946.Alg.t_sq]
     rw [hker, Subgroup.mem_subgroupOf] at hk
     refine mem_CJ.mpr ⟨?_, hk⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -438,14 +421,14 @@ theorem lemma21_dichotomy
       L ⊓ L' = (Subgroup.center L).map L.subtype := by
     intro L L' e hLC hzL hzL' hc
     have hzZ : zb ∈ (Subgroup.center L).map L.subtype := by
-      rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center]
+      rw [← inf_centralizer_self_eq]
       refine Subgroup.mem_inf.mpr ⟨hzL, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mp (hLC hh)
     have hZeq : (Subgroup.center L).map L.subtype = Subgroup.zpowers zb :=
       (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le_of_mem hzZ)
         (by rw [hZL e, Nat.card_zpowers, hzb2])).symm
     apply le_antisymm
-    · rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center]
+    · rw [← inf_centralizer_self_eq]
       refine le_inf inf_le_left fun x hx => Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
       exact (hc x (Subgroup.mem_inf.mp hx).2 h hh).symm
     · rw [hZeq]

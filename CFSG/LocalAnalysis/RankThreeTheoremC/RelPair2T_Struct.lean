@@ -6,22 +6,13 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.Foundations.Basic_4
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open Subgroup Equiv
-
-theorem ths_le_pCore_of_isSubnormal {X : Type} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {S : Subgroup X} (hS : S.IsSubnormal) (hp : IsPGroup p S) :
-    S ≤ CFSG.pCore p X := by
-  have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val = p} hS
-  rw [← CFSG.pCore_eq_piCore ↥S p, ← CFSG.pCore_eq_piCore X p] at h
-  have htop : CFSG.pCore p ↥S = ⊤ :=
-    top_unique (le_sSup ⟨inferInstance, hp.of_equiv Subgroup.topEquiv.symm⟩)
-  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h.le.trans inf_le_right
 
 theorem ths_le_pPrimeCore_of_isSubnormal {X : Type} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] {S : Subgroup X} (hS : S.IsSubnormal) (hp : p.Coprime (Nat.card S)) :
@@ -66,7 +57,7 @@ theorem ths_center_eq_bot {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prim
   have hW1 : W = ⊥ := by
     by_cases hqp : q = p
     · subst hqp
-      refine le_bot_iff.mp (h3 ▸ ths_le_pCore_of_isSubnormal hWsub ?_)
+      refine le_bot_iff.mp (h3 ▸ thc_le_pCore hWsub ?_)
       exact IsPGroup.of_card (n := 1) (by rw [hWcard]; simp)
     · refine le_bot_iff.mp (h3' ▸ ths_le_pPrimeCore_of_isSubnormal hWsub ?_)
       rw [hWcard]

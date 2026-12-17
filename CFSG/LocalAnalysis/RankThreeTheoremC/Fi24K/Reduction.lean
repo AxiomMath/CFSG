@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoInf
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -18,7 +21,7 @@ theorem pRank_zpowers_eq_one {p : ℕ} [Fact p.Prime] {Y : Type*} [Group Y] [Fin
   have hp : p.Prime := Fact.out
   have h1 : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers x) := by
     refine CFSG.SectionRank.le_pRank hp.one_lt le_rfl
-      (CFSG.Open.isElemAbelian_zpowers (by rw [← hx]; exact pow_orderOf_eq_one x)) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x)) ?_
     rw [Nat.card_zpowers, hx, pow_one]
   exact le_antisymm (CFSG.SectionRank.pRank_le_one_of_isCyclic hp inferInstance) h1
 
@@ -72,7 +75,7 @@ theorem sylow_le_inf_sup_inf_centralizer_of_not_dvd {p : ℕ} [Fact p.Prime] {Y 
       have h := R.toSubgroup.mul_mem (R.toSubgroup.mul_mem (R.toSubgroup.inv_mem hr) htR) hr
       rwa [show r⁻¹ * (r * t * r⁻¹) * r = t by group] at h
   have hkT : k ∈ (R : Subgroup Y) ⊓ K := by
-    obtain ⟨T', hT'⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+    obtain ⟨T', hT'⟩ := exists_sylow_inf_normal R K
     have hT'eq : (T' : Subgroup ↥K) = ((R : Subgroup Y) ⊓ K).subgroupOf K :=
       Subgroup.map_injective K.subtype_injective (by
         rw [hT', Subgroup.map_subgroupOf_eq_of_le inf_le_right])
@@ -99,7 +102,7 @@ theorem sylow_le_inf_sup_inf_centralizer_of_not_dvd {p : ℕ} [Fact p.Prime] {Y 
   have hcR : c ∈ (R : Subgroup Y) :=
     R.toSubgroup.mul_mem (R.toSubgroup.inv_mem hkT.1) hr
   rw [hrkc]
-  exact mul_mem (mem_sup_left hkT) (mem_sup_right (mem_inf.mpr ⟨hcR, hc⟩))
+  exact mul_mem (Subgroup.mem_sup_left hkT) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hcR, hc⟩))
 
 theorem exists_plane_normalizer_inf_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type} [Group Y]
     [Finite Y] {K Y₀ E : Subgroup Y} (R : Sylow p Y) [K.Normal]
@@ -226,7 +229,7 @@ theorem exists_plane_normalizer_inf_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     have hE₀cent : E₀ ≤ centralizer
         ((Subgroup.zpowers t ⊔ Subgroup.zpowers d : Subgroup Y) : Set Y) := by
       have hdea : IsElemAbelian p (Subgroup.zpowers d) :=
-        CFSG.Open.isElemAbelian_zpowers (by rw [← hdord]; exact pow_orderOf_eq_one d)
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hdord]; exact pow_orderOf_eq_one d)
       have hea : IsElemAbelian p (E₀ ⊔ Subgroup.zpowers d) :=
         CFSG.Open.IsElemAbelian.sup_of_commute hE₀ea hdea hcomm2
       refine (le_sup_left : E₀ ≤ E₀ ⊔ Subgroup.zpowers d).trans ?_

@@ -30,7 +30,7 @@ theorem invoOK_iff_sq {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n
     rw [idx_of_lt _ i.2] at this
     exact this
   · intro h
-    rw [invoOK, allIn_eq_true]
+    rw [invoOK, CFSG.KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hT i hi, hT _ (idx_lt g hi), ← idx_mul, ← pow_two, h, idx_one]
 
@@ -101,7 +101,7 @@ theorem card_of_eq (H : Subgroup (Equiv.Perm (Fin 20520))) (hH : H = J3Groups.S)
   subst hH
   exact card_sq_S
 
-theorem sqOneCount_eq : sqOneCount () = 36 := by
+public theorem sqOneCount_eq : sqOneCount () = 36 := by
   have hSS : sChain.originalSubgroup = J3Groups.S := by
     rw [sChain, ofArrays_originalSubgroup]
     rfl
@@ -115,10 +115,6 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.CGT.Foote82.Proof511.J3Syl in
-theorem certificate919240 : sqOneCount () = 36 :=
-  CertificateChecks.Batch919240.sqOneCount_eq
 
 end Certificates
 

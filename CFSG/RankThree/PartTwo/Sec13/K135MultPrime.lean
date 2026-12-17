@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.Census3.Interface
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -99,10 +100,6 @@ theorem not_quasisimple_projSp_two_two {J : Type} [Group J] [Finite J] (hq : IsQ
     Group.Abelianization.commutator_le_ker χ (Group.IsPerfect.mem_commutator (g := y))
   rw [MonoidHom.mem_ker, hχ] at hker
   exact absurd hker (by decide)
-
-theorem two_pow_ne_of_two_le {n : ℕ} (hn : 2 ≤ n) : 2 ^ n ≠ 2 ∧ 2 ^ n ≠ 3 := by
-  have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
 
 theorem kFactMultPrime_of_inputs (hGA : GriessMultipliersAllModels) (hSpor : ∀ {s :
     TauCeti.SporadicName}, s ∈ CFSG.RankThree.PartOne.Census3.sporadicsThm3 → ∀ {M : Type} [Group M]

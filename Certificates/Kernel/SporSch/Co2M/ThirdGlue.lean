@@ -6,6 +6,7 @@ public import Certificates.Kernel.SporSch.Co2M.ThirdGlueBase
 public import CFSG.Certificates.Kernel.SporSch.OrbitTrSound
 public import CFSG.Sporadic.Co2Schreier.ThirdOrderBase1
 public import CFSG.Certificates.Kernel.SporSch.ThirdChainHBase
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem t3T_len : t3T.length = 30 := by rw [← t3_rep.1, S3_size]
 
 theorem S3_get {k : ℕ} (hk : k < 30) : S3[k]! = unpack 2300 12 (Co2T3.S k) := by
   have h1 := (MatRep.repT_get t3_rep (by rw [t3T_len]; exact hk)).1
-  have h2 := (bindK_sound good V_size (fun i hi => V_get hi) rfl (bind_t3 hk)).1
+  have h2 := (bindK_sound good CertificateChecks.KernelSpor.Co2Faith.size_ok (fun i hi => V_get hi) rfl (bind_t3 hk)).1
   rw [h1, ← h2]
 
 theorem binds : Binds 2300 12 Co2T3.S 30 13 Co2T3.BP S3 thB :=
@@ -46,12 +47,12 @@ theorem rep_S3 {j : ℕ} (hj : j < 30) : Rep 2300 S3[j]! (permOfArr 2300 S3[j]!)
 theorem S3_mem {j : ℕ}
     (hj : j < 30) : permOfArr 2300 S3[j]! ∈ co2P := by
   have hT : RepTuple 2300 S3 (extendTuple aSeeds witRec.third.strongDerivations) :=
-    repTuple_a.extend (by rw [aSeeds_length]; exact ds_facts.2.2.1) allInv_S3
+    repTupleK_a.extend (by rw [aSeeds_length]; exact ds_facts.2.2.1) allInv_S3
   have hl : j < (extendTuple aSeeds witRec.third.strongDerivations).length := by
     rw [extendTuple_length, aSeeds_length, ds_facts.1]
     omega
   rw [Rep.unique (rep_S3 hj) (hT.rep hl)]
-  exact extendTuple_mem co2P aSeeds _ aSeeds_mem _ (getD_mem hl)
+  exact extendTuple_mem co2P aSeeds _ aSeeds_mem _ (CFSG.getD_mem_listT hl)
 
 theorem step_rep {j : ℕ}
     (hj : j ≤ 13) {s : Array ℕ} (hs : s ∈ thirdSteps S3 thB j) : ∃ g ∈ stabB j, Rep 2300 s g := by

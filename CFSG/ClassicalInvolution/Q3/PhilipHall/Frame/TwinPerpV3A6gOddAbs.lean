@@ -35,7 +35,7 @@ theorem odd_fixes_all {S : Set (Subgroup G)} (hS : S.ncard ≤ 3) {c : G} (hodd 
     exact this)
   have hQQ' : Q ≠ conjSub c Q := fun h => hne h.symm
   have hQ'Q'' : conjSub c Q ≠ conjSub c (conjSub c Q) := fun h => by
-    have h' : Q = conjSub c Q := conjSub_injective c h
+    have h' : Q = conjSub c Q := Asc77.BSC.BSD.conjSub_inj c h
     exact hQQ' h'
   have hAQ'' : A ≠ conjSub c (conjSub c Q) := fun h => hAQ' (by
     have := congrArg (conjSub c⁻¹) h

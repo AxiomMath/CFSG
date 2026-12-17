@@ -13,12 +13,6 @@ open scoped Matrix Polynomial
 
 section Weyl
 
-theorem permLattice_permLattice_symm (y : Fin TwistTag.D4.tag.rank → ℤ) :
-    permLattice TwistTag.D4.perm (permLattice TwistTag.D4.perm.symm y) = y := by
-  funext i
-  change y (TwistTag.D4.perm (TwistTag.D4.perm.symm i)) = y i
-  rw [Equiv.apply_symm_apply]
-
 theorem d4T36_weyl {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :
     ∃ w : WeylGroup TwistTag.D4.tag,
       ∀ x, w • x = d4T36M ε *ᵥ permLattice TwistTag.D4.perm.symm x := by
@@ -26,7 +20,7 @@ theorem d4T36_weyl {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :
   refine ⟨w, fun x => ?_⟩
   rw [d4T36M_eq]
   refine Eq.symm (Eq.trans (hw (permLattice TwistTag.D4.perm.symm x)) ?_)
-  exact congrArg (fun y => w • y) (permLattice_permLattice_symm x)
+  exact congrArg (fun y => w • y) (HardMathSupport.Seitz.TrialityOdd.Inner.permLattice_D4_permLattice_symm x)
 
 end Weyl
 

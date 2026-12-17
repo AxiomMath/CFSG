@@ -67,7 +67,7 @@ theorem not_isPGroup_small_ree
     CFSG.LieType.Ree.G2_exceptional_coset_involution_fixed_p_components b K hK g hα
   set α := MulAut.conj g * ReeTag.G2.finiteReeAut K b
   have hc : MulAut.congr ψ α = ψ * α * ψ⁻¹ := MulEquiv.ext fun _ => rfl
-  have hfix := ExcSelector.fixedSubgroup_congr ψ α
+  have hfix := CatFC.fixedSubgroup_congr_eq ψ α
   rw [hc, hψ] at hfix
   have : Finite (ModGL ReeTag.G2.tag K) := finite_modGL
   have hmap : (fixedSubgroup α).map ((adjointGroup ReeTag.G2.tag K).subtype.comp ψ.toMonoidHom) =

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NLem14328e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14328a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14328d
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -178,7 +180,7 @@ theorem l2_not_le_F4 : ¬ l2 L V₂ ≤ Subgroup.centralizer (V : Set G) := by
       rw [show b = b * z * z by rw [mul_assoc, C.mul_self_V_F4 C.z_V_F4, mul_one]]
       exact V₂.mul_mem hbz C.z_V₂_F4))
   have hxN : x ∈ Subgroup.normalizer (V₂ : Set G) := by
-    refine mem_normalizer_of_maps fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     rcases C.S.mem_V2_F4 haV₂ haV₁ hw with h | h
     · rcases C.S.eq_of_mem_V1_F4 C.z_mem C.z_ne h with rfl | rfl
       · rw [mul_one, mul_inv_cancel]
@@ -214,9 +216,9 @@ theorem mem_centralizer_L_F4 (h1222 : Stmt12_2_2_F4) {y : G}
       have hz' := hpt z C.z_V_F4 C.z_ne
       have ha' := hpt _ C.a_V_F4 (fun h1 => C.a_nmem_F4 (h1 ▸ one_mem _))
       have h1 : y ∈ CFSG.conjugate (zv V z ⊓ zv V (g⁻¹ * z * g)) h⁻¹ := by
-        rw [conjugate_inf, conjugate_zv hhN', conjugate_zv hhN', inv_inv]
+        rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hhN', conjugate_zv hhN', inv_inv]
         exact ⟨hy _ hz'.1 hz'.2, hy _ ha'.1 ha'.2⟩
-      rw [mem_conj_iff, inv_inv] at h1
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at h1
       exact h1
     have hcI := C.l2_le_I_F4 h1222 hc
     have hcomm := Subgroup.mem_centralizer_iff.mp hyI.2 c hcI
@@ -237,7 +239,7 @@ theorem cU_L_eq_bot_F4 (h14325 : Lemma14325One_F4) :
   have hnorm : T ≤ Subgroup.normalizer
       ((fsuU T V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
     fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨C.T_U ht, mem_normalizer_centralizer (C.S.TL_F4 ht)⟩
+      ⟨C.T_U ht, mem_normalizer_centralizer_of_mem_normalizer (C.S.TL_F4 ht)⟩
   have : Group.IsNilpotent T := hT2.isNilpotent
   have hnormal : ((fsuU T V ⊓ Subgroup.centralizer (L : Set G)).subgroupOf T).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hnorm
@@ -270,7 +272,7 @@ theorem cU_L_eq_bot_F4 (h14325 : Lemma14325One_F4) :
 theorem zIl_eq_F4 : CFSG.conjugate (centerOf (i128 T L V (fsuV1 T V))) l =
     CFSG.conjugate (centerOf (fsuU T V)) g ⊓ CFSG.conjugate (centerOf (fsuU T V)) l := by
   have hlN := C.L_le_F4 C.l_mem
-  rw [C.zI_za_F4, conjugate_inf, conjugate_zv hlN, conjugate_zv hlN, C.l_inv_a_F4,
+  rw [C.zI_za_F4, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hlN, conjugate_zv hlN, C.l_inv_a_F4,
     C.conj_zU_F4 (C.P_le_F4 C.gP), C.conj_zU_F4 hlN, inf_comm]
 
 theorem zU_inf_eq_bot_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) :

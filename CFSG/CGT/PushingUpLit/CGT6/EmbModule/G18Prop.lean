@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Quasithin.Background.Module
 
 public section
 
@@ -99,13 +100,6 @@ theorem smul_mem_of_commute {W : Subgroup V} {a h : MulAut V}
   rw [this]
   exact ha (h v)
 
-omit [Finite V] in
-theorem isElementaryAbelian_two_of {E : Subgroup (MulAut V)} (hE : IsElemAbelian2 E) :
-    IsElementaryAbelian 2 E :=
-  { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hE.1 a a.2 b b.2)⟩⟩
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2
-      (fun a => Subtype.ext (by simpa using hE.2 a a.2)) }
-
 theorem mem_centralizer_of_normalizes_W (hV : ∀ v : V, v ^ 2 = 1) {E X : Subgroup (MulAut V)}
     {W : Subgroup V} (hW1 : ∀ e ∈ E, ∀ v : V, e v * v⁻¹ ∈ W) (hW2 : ∀ e ∈ E, ∀ w ∈ W, e w = w)
     (hX : ¬ 2 ∣ Nat.card X) (hEX : E ≤ Subgroup.normalizer (X : Set (MulAut V)))
@@ -145,11 +139,6 @@ theorem le_centralizer_of_commonImage (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup 
   have hmem : (⟨x, hx⟩ : X) ∈ (⊤ : Subgroup X) := Subgroup.mem_top _
   rw [← hgen] at hmem
   exact hle hmem
-
-omit [Finite V] in
-theorem smul_mem_commV_of_commute {B : Subgroup (MulAut V)} {h : MulAut V}
-    (hch : ∀ b ∈ B, b * h = h * b) : ∀ w ∈ commV B, h w ∈ commV B :=
-  fun _ hw => CFSG.Quasithin.apply_mem_commV_of_forall_commute (fun b hb => (hch b hb).symm) hw
 
 omit [Finite V] in
 theorem commV_le_of_forall {B : Subgroup (MulAut V)} {W : Subgroup V}

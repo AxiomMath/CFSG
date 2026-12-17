@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A7Coordinates
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

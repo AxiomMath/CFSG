@@ -2,21 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.H13.NQCore.U3O
 
 open MulAction
-
-theorem card_dvd_of_free {G X : Type*} [Group G] [MulAction G X]
-    (h : ∀ g : G, ∀ x : X, g • x = x → g = 1) : Nat.card G ∣ Nat.card X := by
-  have hst : ∀ b : X, stabilizer G b = ⊥ := fun b => by
-    ext g
-    rw [mem_stabilizer_iff, Subgroup.mem_bot]
-    exact ⟨h g b, fun hg => by rw [hg, one_smul]⟩
-  rw [Nat.card_congr (selfEquivOrbitsQuotientProd hst), Nat.card_prod]
-  exact Dvd.intro_left _ rfl
 
 variable {G Ω : Type*} [Group G] [MulAction G Ω]
 

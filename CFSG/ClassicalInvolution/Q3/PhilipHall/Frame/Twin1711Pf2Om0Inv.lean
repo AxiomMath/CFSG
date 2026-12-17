@@ -11,21 +11,6 @@ open CFSG.EvenSmallLie.OmegaEight
 set_option linter.unusedSectionVars false
 
 
-theorem exists_conj_sylowT_of_involution {x : Equiv.Perm (Fin 360)} (hx : x ∈ autT)
-    (hx2 : orderOf x = 2) : ∃ a ∈ autT, a * x * a⁻¹ ∈ sylowT := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set x' : autT := ⟨x, hx⟩
-  have hX : IsPGroup 2 (Subgroup.zpowers x') := IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk, hx2, pow_one])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq autT sylowA Q
-  have h1 : x' ∈ (Q : Subgroup autT) := hQ (Subgroup.mem_zpowers x')
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, coe_sylowA,
-    Subgroup.mem_subgroupOf] at h1
-  refine ⟨(g⁻¹ : autT), (g⁻¹ : autT).2, ?_⟩
-  simpa using h1
-
 theorem exists_type_eq {i : ℕ} (hi : i < 3) : ∃ j < 38, repTypes.getD j 0 = i := by
   interval_cases i
   · exact ⟨0, by norm_num, by decide⟩
@@ -51,7 +36,7 @@ theorem om0_h1 : ∀ t : omegaT, t * t = 1 → t ≠ 1 →
   have hxx : x * x = 1 := congrArg Subtype.val ht2
   have hx1 : x ≠ 1 := fun h => ht1 (Subtype.ext h)
   have hord : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hxx) hx1
-  obtain ⟨a, ha, haS⟩ := exists_conj_sylowT_of_involution hxA hord
+  obtain ⟨a, ha, haS⟩ := LargeExtraspecial.DW.Insp.exists_conj_mem_sylowT_two hxA hord
   have hord' : orderOf (a * x * a⁻¹) = 2 := by
     rw [show a * x * a⁻¹ = MulAut.conj a x from rfl, MulEquiv.orderOf_eq, hord]
   obtain ⟨j, hj, c, hc, hcj⟩ := exists_rep_of_involution haS hord'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7W1
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -119,12 +121,12 @@ theorem pair_types627 [Finite Q] [Finite (MulAut Q)]
     exact (hexcl (R3c2.exclusion_sp4 hE hKn
       (FFC.equivOfRealizes (FFModel.nat_faithful _) hπ).symm hq)).elim
   ·
-    have := R3c.charP_two_of_natCard_eq_two_pow hKn
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKn
     exact (hexcl (R3c2.exclusion_g2 hE hKn
       (FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ).symm hq)).elim
   ·
     have hK2' : Nat.card K = 2 := by simpa using hK2
-    have := R3c.charP_two_of_natCard_eq_two_pow hK2
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
     have hΓ : ⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ ≤ CFSG.Open.quasithinG2 K := by
       rw [Subgroup.commutator_le]
       intro a ha b hb
@@ -202,17 +204,17 @@ theorem pair_cases627 [Finite Q] [Finite (MulAut Q)]
   rcases pair_types627 hK hE hq hpair hexcl hhat with
     ⟨n, K, _, _, hKn, π, hπ⟩ | ⟨n, K, _, _, hKn, π, hπ⟩ | h5
   ·
-    rcases hpow (one_le_of_card_eq_two_pow627 hKn) (hKn ▸ hfield hπ) with rfl | rfl
+    rcases hpow (one_le_of_card_field hKn) (hKn ▸ hfield hπ) with rfl | rfl
     · exfalso
       have e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
       refine SBc3.false_of_card_dvd_six hq ?_
       rw [← Nat.card_congr e.toEquiv]
       show Nat.card ↥(StatedSL 2 K) ∣ 6
-      rw [R3c.card_statedSL_two_pow hKn]
+      rw [SmithD321.card_statedSL_two hKn]
       norm_num
     · exact Or.inl ⟨K, inferInstance, inferInstance, hKn, π, hπ⟩
   ·
-    rcases hpow (one_le_of_card_eq_two_pow627 hKn) (hKn ▸ hfield hπ) with rfl | rfl
+    rcases hpow (one_le_of_card_field hKn) (hKn ▸ hfield hπ) with rfl | rfl
     · exact Or.inr (Or.inl ⟨K, inferInstance, inferInstance, hKn, π, hπ⟩)
     · exact Or.inr (Or.inr ⟨K, inferInstance, inferInstance, hKn, π, hπ⟩)
   · exact (hD5 h5).elim

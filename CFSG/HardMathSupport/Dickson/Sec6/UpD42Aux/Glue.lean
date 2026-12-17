@@ -18,7 +18,7 @@ theorem upD42Core_of_leaves (hAlt : UpD42AltLeaf) (hSpor : UpD42SporLeaf) (hOdd 
   have hnab : ∃ a b : Q ⧸ Subgroup.center Q, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hq
   have hpS := UpD42Pumpup.descend hq hpump
-  obtain ⟨i, ⟨f⟩⟩ := isCatalogGroup_center_quotient_of_isKGroup hK hq
+  obtain ⟨i, ⟨f⟩⟩ := LocalAnalysis.GLTheoremA.I2611.isCatalogGroup_center_quotient' hK hq
   cases i with
   | cyclic p hp =>
     exfalso
@@ -37,7 +37,7 @@ theorem upD42Core_of_leaves (hAlt : UpD42AltLeaf) (hSpor : UpD42SporLeaf) (hOdd 
     · exact (hOdd _ hq.2 hnab d hd ⟨f⟩ _ hpS).elim
   | sporadic name =>
     have hKq : CFSG.Open.IsKGroup (Q ⧸ Subgroup.center Q) :=
-      isKGroup_quotient' hK (Subgroup.center Q)
+      Open.IsKGroup.quotient hK (Subgroup.center Q)
     exact (hSpor _ hq.2 hnab hKq name ⟨f⟩ _ hpS).elim
 
 end CFSG.HardMathSupport.Dickson.Sec6

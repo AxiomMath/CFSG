@@ -23,7 +23,7 @@ theorem d6DistGo_sound (B0 : Array Nat) : ∀ (Bs Ps : List (Array Nat)) (v : Na
         bAnd(Nat.beq (kcDist (kcMeetA B0 B P)) (pkGet JU.uwK 2 v),
           strictKB (Nat.succ v) (d6DistGo B0 Bs Ps)) := rfl
     rw [e, strictKB_eq] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases k with _ | k
     · rw [List.getD_cons_zero, List.getD_cons_zero, Nat.add_zero]
       exact Nat.eq_of_beq_eq_true h1

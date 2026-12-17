@@ -5,13 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSLieCover
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypCentral
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreGriess
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 public import Certificates.Certificate10015
-public import Certificates.Certificate10016
 public import Certificates.Certificate10017
 public import Certificates.Certificate10018
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
@@ -26,17 +21,13 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Co1.Module.Involutions
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -51,8 +42,8 @@ theorem card_hopf_u62
     ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, K, inferInstance, inferInstance, hK,
       ⟨MulEquiv.refl _⟩⟩
   obtain ⟨-, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_six_two_row
-    (CFSG.LieType.Steinberg.CentralExt.GriessNative.models_lieModel_of_classical hcl)
-  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.Foote5.card_generic_prod_exceptional]
+    (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
   have h1 : CFSG.Blueprint.Multiplier.genericOrders .PSU 6 2 1 = (3, 1) := by decide
   have h2 : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 6 2 1 = (2, 2) := rfl
   simp [h1, h2]
@@ -88,8 +79,8 @@ theorem card_hopf_u42
     ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, K, inferInstance, inferInstance, hK,
       ⟨MulEquiv.refl _⟩⟩
   obtain ⟨-, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_four_two_row
-    (CFSG.LieType.Steinberg.CentralExt.GriessNative.models_lieModel_of_classical hcl)
-  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.Foote5.card_generic_prod_exceptional]
+    (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
   have h1 : CFSG.Blueprint.Multiplier.genericOrders .PSU 4 2 1 = (1, 1) := by decide
   have h2 : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 4 2 1 = (2, 1) := rfl
   simp [h1, h2]

@@ -33,8 +33,8 @@ theorem Z2SetR.invOutsideA_of_inner_sq (hs : Z2SetR r n R S t J u R₀ T₀ P)
     (hin : InnerModOdd (linkLayer R t) (b * b)) : InvOutsideA (P : Subgroup Y) t u := by
   have hbt := hs.swap_of_not_mem hbP hbA
   have hbu := hs.swap_u hbP hbt
-  have hbt' : b⁻¹ * t * b⁻¹⁻¹ = u := inv_conj_of_conj hbu
-  have hbu' : b⁻¹ * u * b⁻¹⁻¹ = t := inv_conj_of_conj hbt
+  have hbt' : b⁻¹ * t * b⁻¹⁻¹ = u := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hbu
+  have hbu' : b⁻¹ * u * b⁻¹⁻¹ = t := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hbt
   have hbb := hs.mul_self_mem_edgeCent hbP
   have hxA : (b * b)⁻¹ ∈ edgeCent (P : Subgroup Y) t u := Subgroup.inv_mem _ hbb
   have hxin : InnerModOdd (linkLayer R t) (b * b)⁻¹ :=
@@ -50,9 +50,9 @@ theorem Z2SetR.invOutsideA_of_inner_sq (hs : Z2SetR r n R S t J u R₀ T₀ P)
     exact Subgroup.mul_mem _ h (Subgroup.inv_mem _ hsA)
   refine hs.eq_one_of_actsTriv (hs.mul_self_mem_edgeCent hcP) ?_ ?_
   ·
-    rw [e, actsTriv_iff]
+    rw [e, Z2W.actsTriv_iff]
     have h1 : ActsLike (linkLayer R t) (b⁻¹ * s * b⁻¹⁻¹) 1 := by
-      have h := actsLike_conj (actsTriv_iff.mp hs2) b⁻¹
+      have h := Z2W.actsLike_conj (Z2W.actsTriv_iff.mp hs2) b⁻¹
       rwa [hs.conjSub_Λu_swap hbu', show b⁻¹ * 1 * b⁻¹⁻¹ = 1 by group] at h
     have h2 := actsLike_mul (actsLike_refl _ (b * b)) h1 (by rw [conjSub_one])
       (hs.conjSub_Λt_of_mem hbb)
@@ -60,14 +60,14 @@ theorem Z2SetR.invOutsideA_of_inner_sq (hs : Z2SetR r n R S t J u R₀ T₀ P)
       (hs.conjSub_Λt_of_mem (Subgroup.mul_mem _ hbb hzA))
     rwa [show b * b * 1 * (b * b)⁻¹ = 1 by group] at h3
   ·
-    rw [e, actsTriv_iff]
+    rw [e, Z2W.actsTriv_iff]
     have h1 : ActsLike (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u)
         (b⁻¹ * s * b⁻¹⁻¹) (b * b)⁻¹ := by
-      have h := actsLike_conj hs1 b⁻¹
+      have h := Z2W.actsLike_conj hs1 b⁻¹
       rwa [hs.conjSub_Λt_swap hbt', show b⁻¹ * (b * b)⁻¹ * b⁻¹⁻¹ = (b * b)⁻¹ by group] at h
     have h2 := actsLike_mul (actsLike_refl _ (b * b)) h1 (hs.conjSub_Λu_of_mem hxA)
       (hs.conjSub_Λu_of_mem hbb)
-    have h3 := actsLike_mul h2 (actsTriv_iff.mp hs2) (by rw [conjSub_one])
+    have h3 := actsLike_mul h2 (Z2W.actsTriv_iff.mp hs2) (by rw [conjSub_one])
       (hs.conjSub_Λu_of_mem (Subgroup.mul_mem _ hbb hzA))
     rwa [show b * b * (b * b)⁻¹ * 1 = 1 by group] at h3
 

@@ -51,7 +51,7 @@ theorem exists_mirror_solomon_suzONanField
   obtain ⟨hsF, hnF, -⟩ := GrS5.fstar_facts hG
   obtain ⟨eS⟩ := nonempty_quotient_center_equiv_fusionZStar M
   have hTr := (GrS5.three_le_pRank_of_l34 htype).trans
-    (pRank_two_le_of_le (hTM.trans inf_le_left))
+    (GH74.GLS.C3.Layer1.Back.pRank_mono' (hTM.trans inf_le_left))
   rcases hM with hMS | hMO | hL
   · obtain ⟨f⟩ : Nonempty ((M ⧸ pPrimeCore 2 M) ⧸ center (M ⧸ pPrimeCore 2 M) ≃*
         Blueprint.NativeSporadic.Carrier .Suz) := hMS
@@ -71,7 +71,7 @@ theorem exists_mirror_solomon_suzONanField
       Or.inr (Or.inl ho), hTr⟩
   · obtain ⟨J, -, hJmm, hJw, hJs, m, hm, hmev, hJL⟩ :=
       exists_field_mirror_solomon_top hS hna hsF hnF hK hC5 hb ⟨hMb, hMp⟩ le_rfl (by decide)
-        (LieType.CurtisTits.lieModel_of_mulEquiv eS hL)
+        (Blueprint.LieModel.of_mulEquiv eS hL)
     exact ⟨J, hJmm, hJw, hJs, Or.inr (Or.inr ⟨m, hm, hmev, hJL⟩),
       three_le_pRank_of_lieModel_fusionZStar (by omega) hJL⟩
 

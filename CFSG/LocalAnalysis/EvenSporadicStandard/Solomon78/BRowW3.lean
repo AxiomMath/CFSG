@@ -12,6 +12,7 @@ public import CFSG.Monster.Existence.BabyW3Classes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 

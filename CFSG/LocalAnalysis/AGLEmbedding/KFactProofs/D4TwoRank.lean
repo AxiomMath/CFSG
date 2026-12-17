@@ -12,25 +12,6 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.Quasithin CFSG.AGLEmbedding.D4Two
 
-theorem rank_le_of_sylow {G : Type*} [Group G] [Finite G] {p k : ℕ} [Fact p.Prime]
-    (S : Subgroup G) (hS : Nat.card S = p ^ (Nat.card G).factorization p)
-    (h : ∀ E : Subgroup G, E ≤ S → IsElemAbelian p E → Nat.card E ≤ p ^ k)
-    (E : Subgroup G) (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ k := by
-  have hEp : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x.1 x.2)⟩
-  obtain ⟨Q, hEQ⟩ := hEp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (Sylow.ofCard S hS)
-  have hQ : ((g • Q : Sylow p G) : Subgroup G) =
-      (Q : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-    rfl
-  have hle : E.map (MulAut.conj g).toMonoidHom ≤ S := by
-    have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hEQ
-    rw [← hQ, hg] at this
-    exact this
-  have hf : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
-  have := h _ hle (isElemAbelian_of_equiv_le hE le_rfl (Subgroup.equivMapOfInjective E _ hf).symm)
-  rwa [Subgroup.card_map_of_injective hf] at this
-
 theorem rank_trialityGroup8
     (hG : Nat.card trialityGroup8 = 211341312) :
     ∀ E : Subgroup ↥trialityGroup8, IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 := by
@@ -40,10 +21,10 @@ theorem rank_trialityGroup8
     rw [hG]
     have h : (211341312 : ℕ) = 3 ^ 4 * 2609152 := by norm_num
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  refine fun E hE => rank_le_of_sylow (sylowGroup.subgroupOf trialityGroup8) ?_ ?_ E hE
+  refine fun E hE => ChevOuterD48.rank_le_of_sylow_card (sylowGroup.subgroupOf trialityGroup8) ?_ ?_ E hE
   · rw [hv, ← hcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
   · intro E' hE' hEA

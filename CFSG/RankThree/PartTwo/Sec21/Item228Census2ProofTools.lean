@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofFamilies
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem le_perfectResidual_centralizer {S : Type} [Group S] [Finite S] {y : S}
     Kb ≤ inSubgroup perfectResidual (Subgroup.centralizer ({y} : Set S)) := by
   have hKp : Group.IsPerfect Kb :=
     isPerfect_of_mulEquiv_projSL (by obtain ⟨r, hr⟩ := he; omega) eK
-  refine CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+  refine PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect
     (fun k hk => ?_) hKp
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact (hcomm k (hKbN hk)).symm
@@ -47,15 +48,6 @@ theorem noL2Normal228_of_simple_perfectResidual {S : Type} [Group S] [Finite S] 
     · exact hb
     · exact (hyZ (ht ▸ Subgroup.mem_top y)).elim
   exact noL2Normal228_of_perfectResidual hZ h y N Kb m hyZ
-
-theorem two_pow_sq_mod_five {f : ℕ} (hf : Odd f) : (2 ^ f) ^ 2 % 5 = 4 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [← pow_mul, show (2 * k + 1) * 2 = 4 * k + 2 by ring, pow_add, pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
-
-theorem not_five_dvd_two_pow (f : ℕ) : ¬ 5 ∣ 2 ^ f := fun h =>
-  absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_five Nat.prime_two).mp
-    (Nat.prime_five.dvd_of_dvd_pow h)) (by norm_num)
 
 theorem not_five_dvd_two_pow_pow (f k : ℕ) : ¬ 5 ∣ (2 ^ f) ^ k := by
   rw [← pow_mul]

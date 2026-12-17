@@ -8,7 +8,7 @@ public section
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95I1920
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
-open CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.Input18 (le_pCoreOf_of_normal coprime_normal_criterion)
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.Input18 (coprime_normal_criterion)
 open CFSG.LocalAnalysis.GLTheoremB.Prop95I1921
 open CFSG.LieType.ChevTwo (Chev2KDOut Chev2CoreCent)
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)

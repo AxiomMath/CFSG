@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section123
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,7 +23,7 @@ theorem A2.exists_conj_commute_t (S : ZDSetup X Z M) (c : Ctx12 Z M) {u : X} (hu
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, hidx, -⟩ := S.prodDisc.prop36d hZ c.ht c.htM c.hz c.hzM
   have hodd : Odd ((centralizer ({c.t} : Set X)).relIndex c.D) := hidx ▸ S.odd_zNum
-  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu2
+  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
   let H : Subgroup ↥c.D := (centralizer ({c.t} : Set X)).subgroupOf c.D
   have : Fintype (↥c.D ⧸ H) := Fintype.ofFinite _
@@ -65,17 +68,6 @@ end Reduction
 
 section Counting
 
-theorem A2.mzero_comm {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) {x y : X}
-    (hx : x ∈ zHull Z M) (hy : y ∈ zHull Z M) : x * y = y * x := by
-  have h1 := h.m_abelian.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val h1
-
-omit [Finite X] in
-theorem A2.odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, hk⟩ : Even (2 ^ n) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  exact ⟨k - 1, by omega⟩
-
 theorem A2.inter_centralizer_eq {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) (u : X) :
     Z ∩ ((centralizer ({u} : Set X) ⊓ M : Subgroup X) : Set X) =
       ((centralizer ({u} : Set X) ⊓ zHull Z M : Subgroup X) : Set X) \ {1} := by
@@ -95,33 +87,27 @@ theorem A2.inter_centralizer_eq {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) (u
       exact ⟨hxM, hx1⟩
     exact ⟨hx.1, mem_inf.mpr ⟨hxC, hx.2⟩⟩
 
-theorem A2.ncard_inter_centralizer {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) (u : X) :
-    (Z ∩ ((centralizer ({u} : Set X) ⊓ M : Subgroup X) : Set X)).ncard = qU Z M u - 1 := by
-  rw [A2.inter_centralizer_eq h u, Set.ncard_sdiff_singleton_of_mem (Subgroup.one_mem _),
-    ← Nat.card_coe_set_eq]
-  rfl
-
 theorem A2.odd_ncard_inter_centralizer (S : ZDSetup X Z M) {u : X} (huM : u ∈ M)
     (hu2 : orderOf u = 2) :
     Odd (Z ∩ ((centralizer ({u} : Set X) ⊓ M : Subgroup X) : Set X)).ncard := by
   classical
   have : Fintype ↥(Z ∩ (M : Set X)) := Fintype.ofFinite _
-  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu2
+  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hσ : (Cor714.permHom S.invariant M ⟨u, huM⟩) ^ 2 = 1 := by
     rw [← map_pow]
     have h1 : (⟨u, huM⟩ : M) ^ 2 = 1 := Subtype.ext (by simp [pow_two, huu])
     rw [h1, map_one]
-  have h2 := Equiv.Perm.two_dvd_card_support hσ
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ
   have hfix : Function.fixedPoints (Cor714.permHom S.invariant M ⟨u, huM⟩) =
-      (((Cor714.permHom S.invariant M ⟨u, huM⟩).supportᶜ : Finset _) : Set _) := by
+      (((Cor714.permHom S.invariant M ⟨u, huM⟩).supportFinsetᶜ : Finset _) : Set _) := by
     ext x
-    simp [Function.mem_fixedPoints, Function.IsFixedPt, Equiv.Perm.mem_support]
+    simp [Function.mem_fixedPoints, Function.IsFixedPt, Equiv.Perm.mem_supportFinset_iff]
   rw [← Cor714.ncard_fixedPoints_permHom S.invariant huM, hfix, Set.ncard_coe_finset,
     Finset.card_compl]
   have hm : Odd (Fintype.card ↥(Z ∩ (M : Set X))) := by
     rw [← Nat.card_eq_fintype_card]
     exact S.odd_zNum
-  have hle : (Cor714.permHom S.invariant M ⟨u, huM⟩).support.card ≤
+  have hle : (Cor714.permHom S.invariant M ⟨u, huM⟩).supportFinset.card ≤
       Fintype.card ↥(Z ∩ (M : Set X)) := Finset.card_le_univ _
   obtain ⟨k, hk⟩ := h2
   obtain ⟨j, hj⟩ := hm
@@ -146,7 +132,7 @@ theorem A2.three_le_ncard_inter_centralizer
       · rintro ⟨hxZ, hxM⟩
         refine ⟨hxZ, mem_inf.mpr ⟨?_, hxM⟩⟩
         rw [mem_centralizer_singleton_iff]
-        exact A2.mzero_comm h (subset_closure ⟨hxZ, hxM⟩) (subset_closure ⟨c.hz, c.hzM⟩)
+        exact LData.sec126_zHull_comm h (subset_closure ⟨hxZ, hxM⟩) (subset_closure ⟨c.hz, c.hzM⟩)
     exact S.cor714_false_of_parity hu2 hz2 huM c.hzM h1 h.hn hf₂
   obtain ⟨k, hk⟩ := hodd
   omega
@@ -155,18 +141,12 @@ theorem A2.four_le_qU
     (S : ZDSetup X Z M) {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) {u : X}
     (huM : u ∈ M) (hu2 : orderOf u = 2) : 4 ≤ qU Z M u := by
   have h1 := A2.three_le_ncard_inter_centralizer S h huM hu2
-  rw [A2.ncard_inter_centralizer h u] at h1
+  rw [Sec128.ncard_inter_centralizer h u] at h1
   omega
 
 end Counting
 
 section Structure
-
-omit [Finite X] in
-theorem A2.ne_one_of_orderOf_eq_two {u : X} (hu2 : orderOf u = 2) : u ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hu2
-  exact absurd hu2 (by norm_num)
 
 omit [Finite X] in
 theorem A2.inter_cenHull_eq (u : X) :
@@ -189,7 +169,7 @@ theorem A2.not_solvable_cenHull
   have h3 := A2.three_le_ncard_inter_centralizer S h huM hu2
   have h1 : 1 < (Z ∩ ((centralizer ({u} : Set X) ⊓ M : Subgroup X) : Set X)).ncard := by omega
   obtain ⟨a, b, ha, hb, hab⟩ := (Set.one_lt_ncard_iff (Set.toFinite _)).mp h1
-  exact S.not_solvable_zHull_of_ne (A2.centralizer_ne_top S (A2.ne_one_of_orderOf_eq_two hu2))
+  exact S.not_solvable_zHull_of_ne (ZDSetup.sec126_centralizer_singleton_ne_top S (OddStandard.Solomon75.sca_ne_one hu2))
     (A2.not_centralizer_le S c hu hu2) ha hb hab
 
 theorem A2.benderSub_cenHull
@@ -201,11 +181,11 @@ theorem A2.benderSub_cenHull
   have hne : (Z ∩ ((centralizer ({u} : Set X) ⊓ M : Subgroup X) : Set X)).Nonempty :=
     Set.nonempty_of_ncard_ne_zero (by omega)
   obtain ⟨m, j, e, hB⟩ := S.benderSub_exists
-    (A2.centralizer_ne_top S (A2.ne_one_of_orderOf_eq_two hu2)) (A2.not_centralizer_le S c hu hu2)
+    (ZDSetup.sec126_centralizer_singleton_ne_top S (OddStandard.Solomon75.sca_ne_one hu2)) (A2.not_centralizer_le S c hu hu2)
     hne (A2.not_solvable_cenHull S h hu hu2)
   have hB : BenderSub Z M (cenHull Z u) m j e := hB
   have h1 := A2.ncard_inter_of_benderSub S hB
-  rw [A2.inter_cenHull_eq u, A2.ncard_inter_centralizer h u] at h1
+  rw [A2.inter_cenHull_eq u, Sec128.ncard_inter_centralizer h u] at h1
   have h2 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have h4 := A2.four_le_qU S h huM hu2
   exact ⟨m, j, e, hB.bender.two_le.2, by omega, hB⟩
@@ -248,7 +228,7 @@ theorem A2.centralizer_eq_mul
   have hne : (Z ∩ ((centralizer ({u} : Set X) ⊓ M : Subgroup X) : Set X)).Nonempty :=
     Set.nonempty_of_ncard_ne_zero (by omega)
   obtain ⟨-, hsol | hbend⟩ := S.corollary713 (centralizer ({u} : Set X))
-    (A2.centralizer_ne_top S (A2.ne_one_of_orderOf_eq_two hu2)) (A2.not_centralizer_le S c hu hu2)
+    (ZDSetup.sec126_centralizer_singleton_ne_top S (OddStandard.Solomon75.sca_ne_one hu2)) (A2.not_centralizer_le S c hu hu2)
     hne
   · exact absurd hsol.1 (A2.not_solvable_cenHull S h hu hu2)
   obtain ⟨-, -, -, hfr⟩ := hbend

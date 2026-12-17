@@ -58,11 +58,6 @@ theorem Q_le_of_normQ {Y : Subgroup J} (hYM : Y ≤ M3)
   rw [hab i]
   exact Y.mul_mem (ha i) (hV0' (hb i))
 
-theorem M3_le_normalizer_Qg : M3 ≤ Subgroup.normalizer (Qg : Set J) := by
-  intro m hm
-  have := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M3 hm
-  rwa [pCoreOf_M3_eq] at this
-
 theorem isSylowTwoOf_P0_M3 (hP0M : P0 ≤ M3) : IsSylowTwoOf P0 M3 := by
   have hM := j4Facts.mat
   have hP0 : Nat.card P0 = 2097152 := by
@@ -125,7 +120,7 @@ theorem m3_structure {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
       exact this
     exact (rho3_eq_one_iff ⟨b, hBle hb⟩).mp h1
   have := E8.isSimpleGroup_statedSL3
-  have hc168 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 := E8.card_statedSL3
+  have hc168 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 := StatedAPI.card_statedSL_three_zmod_two
   have hQ2 : IsPGroup 2 ↥Qg := IsPGroup.of_card (n := 15) card_Q
   have htop : (B.subgroupOf M3).map eM3 = ⊤ := by
     have := hperfB
@@ -170,7 +165,7 @@ theorem m3_structure {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
     rw [← card_Q]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQB).toEquiv
   have hQnormB : (Qg.subgroupOf B).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQB]
-    exact hBle.trans M3_le_normalizer_Qg
+    exact hBle.trans SectionRank.QTK.Insp443.J4.M3_le_normalizer_Q
   have hQpB : IsPGroup 2 ↥(Qg.subgroupOf B) := IsPGroup.of_card hQcardB
   have hle : Qg.subgroupOf B ≤ CFSG.pCore 2 ↥B := by
     unfold CFSG.pCore

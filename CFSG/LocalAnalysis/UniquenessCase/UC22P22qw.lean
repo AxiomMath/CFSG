@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -133,11 +134,6 @@ private theorem uc22p22qw_mem_ucs_iff {H K : Type*} [Group H] [Group K] (e : H �
   rw [← Subgroup.comap_upperCentralSeries e n]
   exact Iff.rfl
 
-private theorem uc22p22qw_mem_center_iff {H K : Type*} [Group H] [Group K] (e : H ≃* K) (x : H) :
-    e x ∈ center K ↔ x ∈ center H := by
-  rw [← Subgroup.upperCentralSeries_one K, ← Subgroup.upperCentralSeries_one H]
-  exact uc22p22qw_mem_ucs_iff e 1 x
-
 private theorem uc22p22qw_symm_pow {H K : Type*} [Group H] [Group K] (e : H ≃* K) {x : K}
     {n : ℕ} (h : x ^ n = 1) : e.symm x ^ n = 1 := by
   rw [← map_pow, h, map_one]
@@ -164,8 +160,8 @@ theorem uc22p22q_wreath_Z2 {G : Type} [Group G] {P : Subgroup G}
     (hPp.to_subgroup _).of_equiv eB, fun hcyc => ?_⟩
   refine uc22p22qw_not_isCyclic (x := e.symm x) (z := e.symm z)
     ((uc22p22qw_mem_ucs_iff e.symm 2 x).2 hxZ) ((uc22p22qw_mem_ucs_iff e.symm 2 z).2 hzZ)
-    ((uc22p22qw_mem_center_iff e.symm z).2 hzc)
-    (fun h => hxc ((uc22p22qw_mem_center_iff e.symm x).1 h))
+    ((mem_center_iff_equiv e.symm z).2 hzc)
+    (fun h => hxc ((mem_center_iff_equiv e.symm x).1 h))
     (uc22p22qw_symm_pow e hx3) (uc22p22qw_symm_pow e hz3)
     (fun h => hz1 (e.symm.injective (h.trans (map_one e.symm).symm))) (eB.isCyclic.2 hcyc)
 

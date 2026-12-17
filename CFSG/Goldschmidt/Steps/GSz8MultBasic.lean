@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzEightExclCover
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.Quasithin.Background.KnownMultOdd
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

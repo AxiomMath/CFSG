@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S11c.HNAlternating
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem kF2110SylowNoncentralBig_of (h43 : Sec4.Item4_3) (h41 : Sec4.Item4_1Larg
     have h1 := orderOf_dvd_natCard (⟨z, hz⟩ : Subgroup.center (lBar J))
     rwa [hord] at h1
   have hCd : Subgroup.centralizer ({d} : Set G) ≠ ⊤ :=
-    Sec6.centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hd1
+    Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hd1
   have hS4C : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hst.toTheoremFourHyp.sectionFourHyp hCd
   obtain ⟨hJC, hJ1⟩ := PartOne.mem_thetaComponentsAt_iff.mp hJ
@@ -56,10 +58,10 @@ theorem kF2110SylowNoncentralBig_of (h43 : Sec4.Item4_3) (h41 : Sec4.Item4_1Larg
   rcases h43 (lBar J) hS4 hq h3Z with hL3 | hA6 | hA7 | hG2 | hU4 | hM22 | hJ3 | hMcL | hON
   · exact hList' (Or.inl hL3)
   · exact (hcardQ hA6 (by
-      rw [PartOne.HNRed.card_alternatingGroup_fin 6 (by norm_num)]
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial])).elim
   · exact (hcardQ hA7 (by
-      rw [PartOne.HNRed.card_alternatingGroup_fin 7 (by norm_num)]
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial])).elim
   · exact hList' (Or.inr (Or.inl hG2))
   · exact hList' (Or.inr (Or.inr (Or.inl hU4)))

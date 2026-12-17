@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneProjectiveEightLayer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageChain
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageZero
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -37,7 +39,7 @@ theorem LinearPushChain.exists_conj_eq_mul {t d : G} {T A : Subgroup G} {f m : �
   have hJI : J ⊆ I := by
     rintro _ ⟨s, hs, rfl⟩
     exact ⟨s * t * s⁻¹ * t⁻¹, h.comm_t m hm le_rfl s hs, by group⟩
-  have hcount := card_le_mul_card_inf_centralizer_of_conj_mem (C (m + 1)) t J
+  have hcount := card_le_card_mul_of_conj (C (m + 1)) t J
     (fun s hs => ⟨s, hs, rfl⟩)
   rw [h.centralizer_t, ← h.base, h.card 1 (by omega), h.card (m + 1) le_rfl, mul_one] at hcount
   have hIc : I.ncard ≤ 2 ^ (f * m) := by
@@ -172,7 +174,7 @@ theorem PushState.exists_normal_index_two_of_projectiveEight {t : G} {T A X : Su
     have hW2 : IsPGroup 2 (C k) := IsPGroup.of_card (hch.card k (by omega))
     have hW := hch.exists_conj_eq_mul hk
     have htW : t ∉ C k := fun h1 => hch.t_not_mem (hch.mono k le_rfl h1)
-    have hconj := hst.exists_conj_eq_mul (by rw [h3]; norm_num) (mem_sup_right (mem_zpowers t))
+    have hconj := hst.exists_conj_eq_mul (by rw [h3]; norm_num) (Subgroup.mem_sup_right (mem_zpowers t))
       htW hW
     have hinv := inv_of_forall_conj_eq_mul htt hconj
     have hN : normalizer (C (k + 1) : Set G) ≤ pushNormalizer C (k + 1) :=
@@ -197,7 +199,7 @@ theorem PushState.false_of_projectiveEight [IsSimpleGroup G] (hnab : ∃ a b : G
         (((C k ⊔ zpowers t).subgroupOf (pushNormalizer C (k + 1))).map
           (QuotientGroup.mk' ((C k).subgroupOf (pushNormalizer C (k + 1))))))
     (hCt : 1 ≤ k → ∀ x : G, x * t = t * x → (∃ j : ℕ, x ^ 2 ^ j = 1) → x * x = 1) : False :=
-  Endings.not_exists_normal_index_two hnab
+  not_exists_normal_index_two hnab
     (h.exists_normal_index_two_of_projectiveEight ht hproj hCt)
 
 end State

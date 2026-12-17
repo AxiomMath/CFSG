@@ -20,12 +20,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79.L41
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D : Subgroup G}
 
-theorem conjBy_eq_of_mem_nor {k : G} (hk : k ∈ Nor A) : conjBy k A = A := by
-  have hle : conjBy k A ≤ A := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_set_normalizer_iff.mp hk y).1 hy
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjBy])
-
 theorem ff79_3_5_of_in
     (hKL : FF79KL35a) (hKLb : FF79KL35b) (hO : FF79KLemmaOP)
     (hG : IsSimpleGroup G) (hna : ∃ x y : G, x * y ≠ y * x) (hKp : KProper InCatalog G)
@@ -49,7 +43,7 @@ theorem ff79_3_5_of_in
   have hU₂A : U₂ ≤ A := inf_le_left
   have hU₁A : U₁ ≤ A := hU.U_le_A
   have hσA : σ ∈ Nor A := by
-    apply mem_nor_of_forall
+    apply StandardType.GGFF.mem_nor_of_conj_mem
     intro y hy
     have hy' : y ∈ U₁ ⊔ U₂ := hsup ▸ hy
     have hle : U₁ ⊔ U₂ ≤ A.comap (MulAut.conj σ).toMonoidHom := by

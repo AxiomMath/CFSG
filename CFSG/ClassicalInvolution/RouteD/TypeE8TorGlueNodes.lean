@@ -10,7 +10,6 @@ namespace CFSG.ClassicalInvolution.RouteD.ETCtx
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assembly.LowTwoRank
   CFSG.LieType CFSG.LieType.RootSystem CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.Timmesfeld
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
@@ -52,7 +51,7 @@ theorem exists_nodeSystem_E7_of_pair (hB1 : TypeE8.E7PairFrame p f)
   have hKx : K ∈ centralizingMembers Ω {x} := mem_centralizingMembers_of_commutes c.hK hx.mem hKM
   have hβx : β ∈ centralizingMembers Ω {x} := mem_centralizingMembers_of_commutes hβ hx.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
-  have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm (fun h => hnKβ (commutes_symm h))
+  have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : Gaps.ModelAdj (Subgroup.center (modelUniv .E7 0 p f Fact.out).K) RK Rβ :=
@@ -71,7 +70,7 @@ theorem exists_nodeSystem_E7_of_pair (hB1 : TypeE8.E7PairFrame p f)
   have hstd : ∀ a b, edgeE 7 a b →
       ∃ W₁, LinearBlockStandardPair (GaloisField p f) W₁ (R a) (R b) := fun a b h => by
     obtain ⟨W₁, hW₁⟩ := stdPair_edge_E7 (F := GaloisField p f) h
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₁ g⟩
   obtain ⟨j, hj, hjc, hjp, hjM⟩ := cx.exists_nodes R hRfund (fun a b => edgeE 7 a b) hcomm hstd
   refine ⟨j, ⟨fun a => (hj a).1, fun a => (hj a).2.1, hjM, hjc, hjp⟩, ?_, ?_⟩
   · exact cx.eq_of_locImg_eq (hj 5).1 hKx (by rw [(hj 5).2.2, hKR, hg5])

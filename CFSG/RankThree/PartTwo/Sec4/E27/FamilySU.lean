@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.FixSU
 public import CFSG.LieType.SeitzGeneration.UnitaryHyperPSU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration CFSG.Open
 
 namespace CFSG.RankThree.PartTwo.Sec4.E27
 
-
-theorem center_eq_bot_of_simple_nonab {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
 
 theorem hinner_su4 {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) (hf : 4 ≤ f) :
     ∀ E : Subgroup (primeFormP h (idGram K 4)), IsElemAbelian 3 E → Nat.card E = 27 →
@@ -63,6 +55,6 @@ theorem seitz27_su4 {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) 
     have hnc := CFSG.RankThree.Classical.not_commute_primeFormP_one h (by norm_num) hne
     push Not at hnc
     exact hnc
-  exact seitz27_su4_of_inner h hf (center_eq_bot_of_simple_nonab hnab) (hinner_su4 h hf)
+  exact seitz27_su4_of_inner h hf (center_eq_bot_of_nonabelian hnab) (hinner_su4 h hf)
 
 end CFSG.RankThree.PartTwo.Sec4.E27

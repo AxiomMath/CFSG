@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE6.Phi6A2A2Case
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -108,7 +109,7 @@ theorem phi6_A2A2_layer {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlgClo
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hxp' : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by
     rw [h, orderOf_one] at hxp

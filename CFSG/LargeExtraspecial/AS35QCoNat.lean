@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35QCoCent
 public import CFSG.LargeExtraspecial.AS35QCoSp6
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKernel
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -27,11 +29,11 @@ theorem isTypeA_conj {t g : V ≃ₗ[ZMod 2] V} {l : ℕ} (ht : IsTypeA q t l)
       _ = 1 := by rw [h]; group
   · calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
       _ = 1 := by rw [ht.2.2.1]; group
-  · rw [commSpace_conj, finrank_map_equiv, ht.2.2.2.1]
+  · rw [DW.Insp.commSpace_conj, finrank_map_equiv, ht.2.2.2.1]
   · intro v hv
-    rw [commSpace_conj] at hv
+    rw [DW.Insp.commSpace_conj] at hv
     obtain ⟨w, hw, rfl⟩ := hv
-    rw [LinearEquiv.coe_coe, hg]
+    rw [LinearEquiv.coe_toLinearMap, hg]
     exact ht.2.2.2.2 w hw
 
 end Conj
@@ -209,7 +211,7 @@ theorem exists_config (hS : S.SixHyp) (hst : S.Asc512Standing) (hsp : S.Asc512Sp
       ∀ c ∈ S.Mbar, c * τ = τ * c → ∀ w ∈ Y, c * w * c⁻¹ ∈ Y := by
   obtain ⟨g, htD, htM, hτD⟩ := exists_dbar S hsp
   have hτL : S.ρ ⟨_, htM⟩ ∈ S.LbarAsc := subset_closure hτD
-  have hτA := isTypeA_of_mem_dbar S hS hτD
+  have hτA := Setting.typeA_of_mem_DbarAsc_ZM S hS hτD
   obtain ⟨Y, hYP, hτY, hYnot, hYcard, hYnorm⟩ := hSym G S hS g htD htM (fixL S)
     (fun m hm w hw => fixL_invariant S hst hm hw)
     (fun w hw => mem_fixSpace.mpr (hw _ hτL))

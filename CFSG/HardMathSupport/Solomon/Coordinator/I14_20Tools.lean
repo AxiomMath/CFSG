@@ -9,19 +9,11 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.I1420
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
-theorem le_of_isSubnormal' {G : Type*} [Group G] {H X : Subgroup G} (h : IsSubnormal H X) :
-    H ≤ X :=
-  h.le
-
-theorem isSubnormal_subgroupOf' {G : Type*} [Group G] {H X : Subgroup G} (h : IsSubnormal H X) :
-    (H.subgroupOf X).IsSubnormal :=
-  CFSG.Open.IsSubnormal.subgroupOf h
-
 theorem isSubnormalQuotient_of_open {P : Type*} [Group P] {X H : Subgroup P}
     (h : IsSubnormal H X) {L : Type*} [Group L] (f : H →* L) (hf : Function.Surjective f) :
     IsSubnormalQuotient ↥X L :=
-  ⟨H.subgroupOf X, isSubnormal_subgroupOf' h,
-    f.comp (Subgroup.subgroupOfEquivOfLe (le_of_isSubnormal' h)).toMonoidHom,
+  ⟨H.subgroupOf X, IsSubnormal.subgroupOf h,
+    f.comp (Subgroup.subgroupOfEquivOfLe (IsSubnormal.le h)).toMonoidHom,
     hf.comp (MulEquiv.surjective _)⟩
 
 theorem fixedSub_congr {S S' : Type} [Group S] [Group S'] (e : S ≃* S') (α : MulAut S) :
@@ -36,7 +28,7 @@ theorem Fi22Cfg.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {
   obtain ⟨H, hH, N, hN, hc, ⟨φ⟩⟩ := h
   refine ⟨H.map e.toMonoidHom, ?_, ?_⟩
   · rw [fixedSub_congr]
-    exact isSubnormal_map' e.toMonoidHom hH
+    exact IsSubnormal.map e.toMonoidHom hH
   · let t : ↥H ≃* ↥(H.map e.toMonoidHom) := H.equivMapOfInjective e.toMonoidHom e.injective
     have hN' : (N.map t.toMonoidHom).Normal := Subgroup.Normal.map hN t.toMonoidHom t.surjective
     refine ⟨N.map t.toMonoidHom, hN', ?_, ?_⟩

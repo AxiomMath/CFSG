@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitFix
 import CFSG.Certificates.Kernel.O8MulProved
 import CFSG.Certificates.Kernel.O8VecProved
 import CFSG.Certificates.Kernel.O8PopcProved
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Nat
 
 public section
 
@@ -16,37 +19,6 @@ namespace CFSG.KC.O8
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.EvenSmallLie.OmegaEight.Stage2
   CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight.N3Split
-
-private theorem strictN_eq'' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem testBit_orN'' (f : ℕ → ℕ) (p : ℕ) : ∀ n,
-    (orN n f).testBit p = (List.range n).any fun i => (f i).testBit p
-  | 0 => by
-    have e : orN 0 f = 0 := rfl
-    rw [e]
-    simp
-  | n + 1 => by
-    have e : orN (n + 1) f = f n ||| orN n f := rfl
-    rw [e, Nat.testBit_or, testBit_orN'' f p n, List.range_succ, List.any_append]
-    simp [Bool.or_comm]
-
-private theorem testBit_xorN'' (f : ℕ → ℕ) (p : ℕ) : ∀ n,
-    (xorN n f).testBit p = xorFold n fun l => (f l).testBit p
-  | 0 => by
-    have e : xorN 0 f = 0 := rfl
-    rw [e]
-    simp [xorFold]
-  | n + 1 => by
-    have e : xorN (n + 1) f = f n ^^^ xorN n f := rfl
-    rw [e, Nat.testBit_xor, xorFold_succ, testBit_xorN'' f p n, Bool.xor_comm]
-
-private theorem xorFold_congr'' {k : ℕ} {f g : ℕ → Bool} (h : ∀ l < k, f l = g l) :
-    xorFold k f = xorFold k g := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [xorFold_succ, xorFold_succ, ih (fun l hl => h l (by omega)), h k (by omega)]
 
 private theorem xorFold_xor (f g : ℕ → Bool) : ∀ k,
     xorFold k (fun j => f j ^^ g j) = (xorFold k f ^^ xorFold k g)
@@ -75,41 +47,6 @@ private theorem pw2_eq' (w : ℕ) : pw2 w = 2 ^ w := by
   change 1 <<< w = 2 ^ w
   rw [Nat.shiftLeft_eq, Nat.one_mul]
 
-private theorem maskN_eq' (w : ℕ) : maskN w = 2 ^ w - 1 := by
-  rw [maskN, ← pw2_eq']
-  rfl
-
-private theorem testBit_nIf (c : Bool) (x t : ℕ) :
-    (Bool.rec (motive := fun _ => ℕ) 0 x c).testBit t = (c && x.testBit t) := by
-  cases c <;> simp
-
-private theorem beq_bitN' (x q : ℕ) : Nat.beq (bitN x q) 1 = x.testBit q := by
-  have e : bitN x q = (x >>> q) % 2 := by
-    change (x >>> q) &&& 1 = _
-    rw [Nat.and_one_is_mod]
-  have h2 : x.testBit q = decide ((x >>> q) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rw [e, h2]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> q) with h | h
-  · rw [h]
-    rfl
-  · rw [h]
-    rfl
-
-private theorem testBit_row12'' (b l r : ℕ) :
-    (row12 b l).testBit r = (decide (r < 12) && b.testBit (12 * l + r)) := by
-  unfold row12 fget
-  have e : maskN 12 = 2 ^ 12 - 1 := by decide
-  change ((b >>> (l * 12)) &&& maskN 12).testBit r = _
-  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, mul_comm l]
-  cases decide (r < 12) <;> simp
-
-private theorem testBit_rowsOf'' (a i r : ℕ) (hi : i < 12) :
-    ((rowsOf a).getD i 0).testBit r = (decide (r < 12) && a.testBit (12 * i + r)) := by
-  have e : (rowsOf a).getD i 0 = (a >>> (12 * i)) % 2 ^ 12 := by
-    simp [rowsOf, Array.getD_eq_getD_getElem?, hi]
-  rw [e, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
-
 private theorem mod_lt_iff (v j : ℕ) : decide (v % 2 ^ (j + 1) < 2 ^ j) = !v.testBit j := by
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.mod_pow_succ]
   have h1 : v % 2 ^ j < 2 ^ j := Nat.mod_lt _ (Nat.two_pow_pos j)
@@ -128,14 +65,14 @@ private theorem testBit_mulVecK (y v i : ℕ) (hi : i < 12) :
     (mulVecK y v).testBit i = xorFold 12 fun j => (row12 y i).testBit j && v.testBit j := by
   rw [mulVecK, bmulVec, testBit_bitsOf]
   simp only [hi, decide_true, Bool.true_and]
-  apply xorFold_congr''
+  apply xorFold_congr'
   intro j hj
-  rw [testBit_rowsOf'' y i j hi, testBit_row12'']
+  rw [testBit_rowsOf y i j hi, testBit_row12']
 
 theorem fixMaskW_lt_proved (y : ℕ) : fixMaskW swarK y < 2 ^ 4096 := by
   apply Nat.lt_pow_two_of_testBit
   intro p hp
-  rw [fixMaskW, strictN_eq'', maskN_eq']
+  rw [fixMaskW, KS.Ord.strictN_eqO, U6.CountPf.maskN_eq]
   change (2 ^ 4096 - 1 ^^^ (2 ^ 4096 - 1 &&& _)).testBit p = false
   rw [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_two_pow_sub_one]
   have : ¬ p < 4096 := by omega
@@ -143,25 +80,25 @@ theorem fixMaskW_lt_proved (y : ℕ) : fixMaskW swarK y < 2 ^ 4096 := by
 
 theorem testBit_fixMaskW_proved (y : ℕ) {v : ℕ} (hv : v < 4096) :
     (fixMaskW swarK y).testBit v = (mulVec12K y v == v) := by
-  rw [fixMaskW, strictN_eq'', maskN_eq']
+  rw [fixMaskW, KS.Ord.strictN_eqO, U6.CountPf.maskN_eq]
   change (2 ^ 4096 - 1 ^^^ (2 ^ 4096 - 1 &&& _)).testBit v = _
-  rw [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_two_pow_sub_one, testBit_orN'']
+  rw [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_two_pow_sub_one, testBit_orN']
   simp only [hv, decide_true, Bool.true_and]
   have key : ∀ i < 12, (xorN 12 fun j =>
       Bool.rec (motive := fun _ => ℕ) 0 (Nat.xor (2 ^ 4096 - 1) (swarK.getD j 0))
         (Nat.beq (bitN (Nat.xor (row12 y i) (pw2 i)) j) 1)).testBit v =
       ((mulVecK y v).testBit i ^^ v.testBit i) := by
     intro i hi
-    rw [testBit_xorN'', testBit_mulVecK y v i hi]
+    rw [testBit_xorN', testBit_mulVecK y v i hi]
     have e : ∀ j < 12, (Bool.rec (motive := fun _ => ℕ) 0 (Nat.xor (2 ^ 4096 - 1) (swarK.getD j 0))
         (Nat.beq (bitN (Nat.xor (row12 y i) (pw2 i)) j) 1)).testBit v =
         (((row12 y i).testBit j && v.testBit j) ^^ (decide (i = j) && v.testBit j)) := by
       intro j hj
-      rw [testBit_nIf, beq_bitN']
+      rw [testBit_nIf, OrthPf.beq_bitN]
       change ((row12 y i ^^^ pw2 i).testBit j && (2 ^ 4096 - 1 ^^^ swarK.getD j 0).testBit v) = _
       rw [testBit_A_xor_sw hj hv, Nat.testBit_xor, pw2_eq', Nat.testBit_two_pow]
       cases (row12 y i).testBit j <;> cases decide (i = j) <;> cases v.testBit j <;> rfl
-    rw [xorFold_congr'' e, xorFold_xor, xorFold_single]
+    rw [xorFold_congr' e, xorFold_xor, xorFold_single]
     simp [hi]
   have hany : ((List.range 12).any fun i => (xorN 12 fun j =>
       Bool.rec (motive := fun _ => ℕ) 0 (Nat.xor (2 ^ 4096 - 1) (swarK.getD j 0))

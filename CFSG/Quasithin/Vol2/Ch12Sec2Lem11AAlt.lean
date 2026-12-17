@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertA5
+import CFSG.Mathlib.Dynamics.PeriodicPts.Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,17 +57,6 @@ open CFSG.QuasithinUnique.L246C127 in
 theorem perm3_alt_six : Perm3 ↥(alternatingGroup (Fin 6)) :=
   perm3_of_model (MulEquiv.refl _) Even6.isSylow_D
     (three_dvd_of_latCert Even6.cert Even6.closure_mGens Even6.D_le Even6.cert_check (by decide))
-
-theorem exists_mem_dvd_of_prime_dvd_lcm {s : Multiset ℕ} {p : ℕ} (hp : p.Prime)
-    (h : p ∣ s.lcm) : ∃ n ∈ s, p ∣ n := by
-  induction s using Multiset.induction_on with
-  | empty => exact absurd (by simpa using h) hp.not_dvd_one
-  | cons a s ih =>
-    rw [Multiset.lcm_cons, lcm_eq_nat_lcm, Nat.Prime.dvd_lcm hp] at h
-    rcases h with ha | hs
-    · exact ⟨a, Multiset.mem_cons_self a s, ha⟩
-    · obtain ⟨n, hn, hpn⟩ := ih hs
-      exact ⟨n, Multiset.mem_cons_of_mem hn, hpn⟩
 
 theorem no_order_two_mul {n : ℕ} (hn : n ≤ 7) (σ : Perm (Fin n)) (hσ : Perm.sign σ = 1)
     {p : ℕ} (hp : p = 5 ∨ p = 7) : orderOf σ ≠ 2 * p := by
@@ -175,24 +166,6 @@ theorem false_of_le_normalizer {S X : Subgroup K} {p : ℕ} (hp : p.Prime) (hp2 
       rw [hto, hord]
       exact (Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)), hto, hord]
   exact hno _ hmul
-
-omit [Finite K] in
-theorem le_normalizer_map {Y : Subgroup K} (Q : Subgroup ↥Y) [hn : Q.Normal] :
-    Y ≤ Subgroup.normalizer ((Q.map Y.subtype : Subgroup K) : Set K) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨⟨y, hy⟩ * q * ⟨y, hy⟩⁻¹, hn.conj_mem q hq _, rfl⟩
-  · rintro ⟨q, hq, hqh⟩
-    refine ⟨⟨y, hy⟩⁻¹ * q * ⟨y, hy⟩, ?_, ?_⟩
-    · have := hn.conj_mem q hq ⟨y, hy⟩⁻¹
-      rwa [inv_inv] at this
-    · have hqh' : (q : K) = y * h * y⁻¹ := hqh
-      show y⁻¹ * (q : K) * y = h
-      rw [hqh']
-      group
 
 open CFSG.QuasithinUnique.L246.C123 in
 theorem perm3_alt_seven : Perm3 ↥(alternatingGroup (Fin 7)) := by
@@ -307,7 +280,7 @@ theorem perm3_alt_seven : Perm3 ↥(alternatingGroup (Fin 7)) := by
       have h1 := hcomp.card_mul_card
       rw [hPcard, hYc] at h1
       omega
-    have hYN := le_normalizer_map (Y := Y) (MonoidHom.transferSylow P hP').ker
+    have hYN := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (N := Y) (MonoidHom.transferSylow P hP').ker
     have hQm : Nat.card ((MonoidHom.transferSylow P hP').ker.map Y.subtype) = 8 := by
       rw [Subgroup.card_map_of_injective Y.subtype_injective, hQc]
     rw [normalizer_eq_of_card_eight hQm] at hYN

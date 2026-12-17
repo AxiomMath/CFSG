@@ -30,3 +30,22 @@ open CFSG.KC.LQT CFSG.KC.Ord
 end CFSG.KC.LocalComp.ElemParts
 
 end
+
+namespace CFSG.KC.LocalComp.CubParts
+open CFSG.KC.Ord
+open CFSG.KC.LocalComp.ElemParts
+
+public theorem ksCP_stepIs_spec {P : Nat → Nat} {N t a b : Nat}
+    (h : stepIs P N t a b = true) :
+    3 ≤ t ∧ t < N ∧ P t = a + 1048576 * b := by
+  unfold stepIs at h
+  obtain ⟨h1, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := KS.Mat3.andB_true3 h
+  refine ⟨Nat.ble_eq.mp h1, Nat.blt_eq.mp h2, ?_⟩
+  have := Nat.eq_of_beq_eq_true h3
+  rw [this]
+  change a + (b <<< 20) = a + 1048576 * b
+  rw [Nat.shiftLeft_eq]
+  omega
+
+end CFSG.KC.LocalComp.CubParts

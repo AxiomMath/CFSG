@@ -8,6 +8,10 @@ public import CFSG.Certificates.Kernel.Spor.ColHSound
 public import CFSG.Certificates.Kernel.Spor.MulHInvSound
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.CentGlue
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -25,27 +29,6 @@ open CertificateChecks.KernelSporSch
 
 local notation "⟪" x "⟫" => tabT (unpack 6156 13 x)
 
-theorem treeImg_eq (pg : Array Table) (par lab : Array ℕ) (m : ℕ) :
-    treeImg pg par lab m = (List.range' 1 (m - 1)).foldl
-      (fun r j => r.push (compT 6 r[par[j]!]! pg[lab[j]!]!)) #[idT 6] := by
-  unfold treeImg
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.div_one,
-    Nat.add_sub_cancel, List.forIn_pure_yield_eq_foldl, bind_pure]
-  rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem pows (P : Nat) : Pows 6156 13 P (ppw 6156 13 P) :=
-  ⟨rfl, fun e => strictN_eq' (ppw 6156 13 P e) (fun q => pcomp 6156 13 (mask 13) P q)⟩
-
-theorem not_of_bIf {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem divParts3 : CFSG.Sporadic.Schreier.Native.divParts 3 = [1] := by decide
-
 theorem base : szOK 6156 13 = true ∧ J3BetaA5.cK idK = true ∧
     CFSG.KS.Prim.idK 6156 13 (mask 13) = true ∧ J3BetaA5.cK (J3BetaP 7) = true ∧
     J3BetaA5.cK (B24603I 2) = true ∧
@@ -60,10 +43,6 @@ theorem base : szOK 6156 13 = true ∧ J3BetaA5.cK idK = true ∧
     j3W tWord (J3BetaP 8) = true ∧ j3W dWord (J3BetaP 9) = true ∧ j3W bWord (J3BetaP 7) = true ∧
     Nat.beq (J3BetaP 8) (J3CentP 9) = true := by
   simpa only [bAnd_iff] using base_ok
-
-theorem hidc : canonK 6156 13 (mask 13) (6156 * 13) (pidn 6156 13) = true := base.2.1
-
-theorem hidA : CFSG.Monster.B.Co2.Native.idA 6156 = unpack 6156 13 (pidn 6156 13) := idA_eq base.1
 
 theorem hbc : canonK 6156 13 (mask 13) (6156 * 13) (J3BetaP 7) = true := base.2.2.2.1
 
@@ -95,8 +74,8 @@ theorem gensK_get {l : ℕ} (hl : l < 2) : gensK[l]! = ⟪J3BetaP (l + 8)⟫ := 
 
 theorem tab_toNat {X i : ℕ} (hX : canonK 6156 13 (mask 13) (6156 * 13) X = true) (hi : i < 6156) :
     ((⟪X⟫)[i]!).toNat = pg 13 (mask 13) X i := by
-  rw [tabT_get, UInt32.toNat_ofNat', CFSG.KC.Misc.PairCount.unpack_get hi,
-    Nat.mod_eq_of_lt (by have := pg_lt' hX hi; omega)]
+  rw [tabT_get, UInt32.toNat_ofNat', SporSch.unpack_getT hi,
+    Nat.mod_eq_of_lt (by have := CFSG.KC.L34KSnd.canon_lt hX hi; omega)]
 
 @[expose] noncomputable def genPt(l i : ℕ) : ℕ := pg 13 (mask 13) (J3BetaP (l + 8)) i
 
@@ -129,7 +108,7 @@ theorem hcol : ∀ l < 2, ∀ i < 6156,
 theorem hg : ∀ l < 2, ∀ i < 6156, ((gensK[l]!)[i]!).toNat = genPt l i ∧ genPt l i < 6156 := by
   intro l hl i hi
   rw [gensK_get hl]
-  exact ⟨tab_toNat (gen hl).1 hi, pg_lt' (gen hl).1 hi⟩
+  exact ⟨tab_toNat (gen hl).1 hi, CFSG.KC.L34KSnd.canon_lt (gen hl).1 hi⟩
 
 theorem hsort : allN 1080 (hsortK 135 (hashColK 135 6156 B24603Col) 1080 (B24603Hs 0) (B24603Hs 1)) =
     true := by
@@ -152,11 +131,11 @@ theorem hRep : CFSG.KS.HBfs.HReplay (hkey 6156) (fun j y => compT 6156 y gensK[j
 
 theorem LK_size : LK.size = 1080 := by simp [LK]
 
-theorem LK_get {i : ℕ} (hi : i < 1080) : LK[i]! = TK i := ofFnH_get _ hi
+theorem LK_get {i : ℕ} (hi : i < 1080) : LK[i]! = TK i := CFSG.ofFnH_get _ hi
 
-theorem PA_get {i : ℕ} (hi : i < 1080) : PA[i]! = lane16 (B24603Tr 0) i := ofFnH_get _ hi
+theorem PA_get {i : ℕ} (hi : i < 1080) : PA[i]! = lane16 (B24603Tr 0) i := CFSG.ofFnH_get _ hi
 
-theorem LA_get {i : ℕ} (hi : i < 1080) : LA[i]! = lane16 (B24603Tr 1) i := ofFnH_get _ hi
+theorem LA_get {i : ℕ} (hi : i < 1080) : LA[i]! = lane16 (B24603Tr 1) i := CFSG.ofFnH_get _ hi
 
 theorem mul_eq : mulClosureH 6156 gensK 1100 = (LK, PA, LA) := by
   have e1 : mulClosureH 6156 gensK 1100 =
@@ -181,10 +160,10 @@ theorem inv_pt {l : ℕ} (hl : l < 2) {i : ℕ} (hi : i < 6156) :
     pg 13 (mask 13) (B24603I l) i < 6156 ∧ genPt l (pg 13 (mask 13) (B24603I l) i) = i := by
   obtain ⟨g1, g2, g3, -⟩ := gen hl
   obtain ⟨-, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts g3
-  have hsurj := surj_of_inj (n := 6156) (f := genPt l) (fun a ha => (h3 a ha).1)
+  have hsurj := CFSG.surj_of_inj (n := 6156) (f := genPt l) (fun a ha => (h3 a ha).1)
     (fun a ha b hb e => by rw [← (h3 a ha).2, ← (h3 b hb).2]; exact congrArg _ e)
   obtain ⟨a, ha, e⟩ := hsurj i hi
-  refine ⟨pg_lt' g2 hi, ?_⟩
+  refine ⟨CFSG.KC.L34KSnd.canon_lt g2 hi, ?_⟩
   rw [← e]
   unfold genPt
   rw [(h3 a ha).2]
@@ -230,12 +209,12 @@ theorem cayP_spec {k : ℕ} (hk : k < 1080) : canonK 6 3 (mask 3) (6 * 3) (B2460
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨h1, h2, ?_, fun l hl => Nat.eq_of_beq_eq_true (allN_spec h4 l hl), ?_⟩
-  · rw [bIf_eq] at h3
+  · rw [Orb.bIf_eq] at h3
     by_cases h0 : Nat.beq k 0 = true
     · exact Or.inl (Nat.eq_of_beq_eq_true h0)
     · rw [ite_eq_right h0] at h3
       exact Or.inr (Nat.eq_of_beq_eq_true h3)
-  · rw [bIf_eq, bIf_eq] at h5
+  · rw [Orb.bIf_eq, Orb.bIf_eq] at h5
     cases e : Nat.beq (B24603L k) 181896 <;> cases f : kerI k <;> simp_all
 
 theorem piP_tab {l : ℕ} (hl : l < 2) : tabT (unpack 6 3 (piP l)) = piGens[l]! := by
@@ -286,14 +265,14 @@ theorem fold_ofFn {pg : Array Table} {par lab : Array ℕ} {L : ℕ → Table} {
 
 @[expose] noncomputable def IK : Array Table := Array.ofFn (n := 1080) fun i => labT i.val
 
-theorem IK_get {k : ℕ} (hk : k < 1080) : IK[k]! = labT k := ofFnH_get _ hk
+theorem IK_get {k : ℕ} (hk : k < 1080) : IK[k]! = labT k := CFSG.ofFnH_get _ hk
 
 theorem lab0 : labT 0 = idT 6 := by
   unfold labT
   rw [cayG_spec.1, id6]
 
 theorem himg : treeImg piGens PA LA LK.size = IK := by
-  rw [treeImg_eq, LK_size]
+  rw [B24601.treeImg_eq, LK_size]
   have hs : ∀ k, 1 ≤ k → k < 1080 →
       PA[k]! < k ∧ labT k = compT 6 (labT PA[k]!) piGens[LA[k]!]! := by
     intro k hk1 hk
@@ -338,7 +317,7 @@ theorem TK_lane {j X : ℕ} (_hX : canonK 6156 13 (mask 13) (6156 * 13) X = true
   intro i h1 _
   have hi : i < 6156 := by rwa [TK, colT_size] at h1
   rw [← getElem!_pos (TK j) i h1, ← getElem!_pos (⟪X⟫) i (by simp [tabT, unpack]; exact hi), TK,
-    colT_get hi, tabT_get, CFSG.KC.Misc.PairCount.unpack_get hi]
+    colT_get hi, tabT_get, SporSch.unpack_getT hi]
   rw [Nat.eq_of_beq_eq_true (allN_spec h i hi)]
   rfl
 
@@ -356,7 +335,7 @@ theorem ker_eq {k : ℕ} (hk : k < 1080) :
   change (tblEq 6156 (TK k) (TK 0) || _ || _) = _
   rw [TK_eq_iff hk (by norm_num), TK_eq_iff hk hk1, TK_eq_iff hk hk2]
   unfold kerI
-  simp only [bIf_eq, Nat.beq_eq]
+  simp only [Orb.bIf_eq, Nat.beq_eq]
   by_cases e0 : k = 0 <;> by_cases e1 : k = lane16 (B24603Bk 0) 0 <;>
     by_cases e2 : k = lane16 (B24603Bk 0) 1 <;> simp [e0, e1, e2];
     exact Bool.eq_false_iff.2 fun h => e2 (Nat.eq_of_beq_eq_true h)
@@ -396,7 +375,7 @@ theorem facts24603a : j3BetaOK = true := by
       exact permOK_unpack (cayG_spec.2.2.2 0 (by norm_num)).1 (cayG_spec.2.2.2 0 (by norm_num)).2
     · rw [← piP_tab (by norm_num)]
       exact permOK_unpack (cayG_spec.2.2.2 1 (by norm_num)).1 (cayG_spec.2.2.2 1 (by norm_num)).2
-  · rw [beta_tab (by norm_num), ordTest_unpack (pows _) hidA hidc hbc, divParts3]
+  · rw [beta_tab (by norm_num), ordTest_unpack (pows _) CertificateChecks.KernelSporSch.PJ3Check.hidA CertificateChecks.KernelSpor.J3BetaA5.hidc hbc, divParts3]
     have ho3' : Nat.beq (ppw 6156 13 (J3BetaP 7) 3) (pidn 6156 13) = true := ho3
     have ho1'' : Nat.beq (ppw 6156 13 (J3BetaP 7) 1) (pidn 6156 13) = false := ho1'
     simp only [List.all_cons, List.all_nil, ho3', ho1'', Bool.not_false, Bool.and_true]
@@ -463,16 +442,13 @@ theorem facts24603a : j3BetaOK = true := by
     rw [id6, tblEq_unpack (cayP_spec hk').1 id6c]
     exact beq_self_eq_true _
 
-theorem cent_eq {k : Nat} (hk : k < 31) : j3CentTbl k = ⟪J3CentP k⟫ := by
-  rw [← OddCore.j3CentTbl_eq hk, tabT_natArr]
-
 theorem facts24603b : j3MemOK = true := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, ht, hd, hb, hc⟩ := base
   have c8 : canonK 6156 13 (mask 13) (6156 * 13) (J3BetaP 8) := (gen (j := 0) (by norm_num)).1
   have c9 : canonK 6156 13 (mask 13) (6156 * 13) (J3BetaP 9) := (gen (j := 1) (by norm_num)).1
   unfold j3MemOK
   rw [beta_tab (k := 8) (by norm_num), beta_tab (k := 9) (by norm_num),
-    beta_tab (k := 7) (by norm_num), cent_eq (by norm_num), ← Nat.eq_of_beq_eq_true hc]
+    beta_tab (k := 7) (by norm_num), Batch12625.tbl_eq (by norm_num), ← Nat.eq_of_beq_eq_true hc]
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, tblEq_self c8⟩
   · unfold CFSG.Sporadic.SmallOddCore.j3Sift

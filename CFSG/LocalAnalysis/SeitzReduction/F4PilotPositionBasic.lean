@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionFacts
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotToralCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -79,28 +81,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem map_centralizer_singleton {A : Type*} [Group A] {φ : A →* G} (hφ : Function.Injective φ)
-    (a : A) : (centralizer ({a} : Set A)).map φ = φ.range ⊓ centralizer ({φ a} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_inf]
-    refine ⟨⟨x, rfl⟩, ?_⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff]
-    exact hx.map φ
-  · intro hg
-    obtain ⟨⟨x, rfl⟩, hx⟩ := mem_inf.1 hg
-    refine ⟨x, ?_, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hx
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact hx.of_map hφ
-
-theorem mem_normalizer_sup {Q₁ Q₂ : Subgroup G} {m : G} (h₁ : m ∈ normalizer (Q₁ : Set G))
-    (h₂ : m ∈ normalizer (Q₂ : Set G)) : m ∈ normalizer ((Q₁ ⊔ Q₂ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_sup, h₁, h₂]
-
 theorem le_of_sup_eq_of_isSimpleGroup [Finite G] {p : ℕ} [Fact p.Prime] {Q₁ M₁ Q₂ : Subgroup G}
     (hQ₁ : IsPGroup p Q₁) (hQ₂ : IsPGroup p Q₂) (hM₁ : IsSimpleGroup M₁)
     (hperf : ⁅Q₁ ⊔ M₁, Q₁ ⊔ M₁⁆ = Q₁ ⊔ M₁) (hM₁N : M₁ ≤ normalizer (Q₁ : Set G))
@@ -109,7 +89,7 @@ theorem le_of_sup_eq_of_isSimpleGroup [Finite G] {p : ℕ} [Fact p.Prime] {Q₁ 
   have hNp : IsPGroup p (Q₁ ⊔ Q₂ : Subgroup G) :=
     hQ₁.to_sup_of_normal_left' hQ₂ (hQ₂le.trans hΛN)
   have hMN : ∀ m ∈ M₁, m ∈ normalizer ((Q₁ ⊔ Q₂ : Subgroup G) : Set G) := fun m hm =>
-    mem_normalizer_sup (hM₁N hm) (hQ₂N (mem_sup_right hm))
+    mem_normalizer_sup' (hM₁N hm) (hQ₂N (Subgroup.mem_sup_right hm))
   have hnorm : ((Q₁ ⊔ Q₂).subgroupOf M₁).Normal := by
     refine ⟨fun n hn m => ?_⟩
     rw [mem_subgroupOf] at hn ⊢
@@ -123,7 +103,7 @@ theorem le_of_sup_eq_of_isSimpleGroup [Finite G] {p : ℕ} [Fact p.Prime] {Q₁ 
     obtain ⟨q, hq, m, hm, rfl⟩ := hx'
     have hmN : m ∈ Q₁ ⊔ Q₂ := by
       have : q⁻¹ * (q * m) ∈ Q₁ ⊔ Q₂ :=
-        mul_mem (mem_sup_left (inv_mem hq)) (mem_sup_right hx)
+        mul_mem (Subgroup.mem_sup_left (inv_mem hq)) (Subgroup.mem_sup_right hx)
       simpa using this
     have hdisj : Disjoint (Q₁ ⊔ Q₂) M₁ := subgroupOf_eq_bot.1 h
     have hm1 : m = 1 := (disjoint_iff_inf_le.1 hdisj) ⟨hmN, hm⟩

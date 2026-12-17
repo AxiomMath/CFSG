@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate397101
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25SG3A
 public import CFSG.ClassicalInvolution.Q3.TL3T51B
+import Certificates.Kernel.AE5Sq.Glue
+public import Certificates.Data.AE5Sq
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin (pSpan)
 open Certificates.AE117 Certificates.AE5Sq
 
 namespace AE5Sq
-
-theorem finAll_iff {α : Type} {s : Finset α} {f : α → Bool} :
-    finAll s f = true ↔ ∀ x ∈ s, f x = true := by
-  simp [finAll]
 
 @[expose] def Q8Rel {H : Type*} [Group H] (x y : H) : Prop :=
   x * x ≠ 1 ∧ x * x * (x * x) = 1 ∧ y * y = x * x ∧ x * y * (x * y) = x * x ∧ y ≠ x ∧ y ≠ x * x * x
@@ -95,7 +92,7 @@ theorem genOK_spec {α : Finset (Fin 5)} (hα : α ∈ alphas) (b : Bool) :
       q8Pair ((memAtL α b).getD 2 1) ((memAtL α b).getD 4 1) = true ∧
       ∀ m ∈ memAtL α b, ∃ w ∈ words8,
         eqPi (evalG [(memAtL α b).getD 2 1, (memAtL α b).getD 4 1] w) m = true := by
-  have hcheck := Certificates.certificate397101
+  have hcheck := KD.AE5Sq.check_k
   simp only [Certificates.AE5Sq.check, Bool.and_eq_true] at hcheck
   have hg := hcheck.1.1.2
   simp only [genOK, List.all_eq_true] at hg
@@ -106,11 +103,11 @@ theorem genOK_spec {α : Finset (Fin 5)} (hα : α ∈ alphas) (b : Bool) :
 theorem pairsOK_spec {x y : Wr 5} (hxv : x.vec ∈ evenFin5 ())
     (hxp : x.perm ∈ a5Fin ()) (hyv : y.vec ∈ evenFin5 ()) (hyp : y.perm ∈ a5Fin ())
     (hq : q8Pair x y = true) : ∃ α ∈ alphas, ∃ b : Bool, inMem α b x = true ∧ inMem α b y = true := by
-  have hcheck := Certificates.certificate397101
+  have hcheck := KD.AE5Sq.check_k
   simp only [Certificates.AE5Sq.check, Bool.and_eq_true] at hcheck
   have hp := hcheck.1.2
   unfold pairsOK at hp
-  have h1 := (finAll_iff.1 ((finAll_iff.1 hp) x.perm hxp)) x.vec hxv
+  have h1 := (KD.AE5Sq.finAll_iff'.1 ((KD.AE5Sq.finAll_iff'.1 hp) x.perm hxp)) x.vec hxv
   have hx4 : ord4Pi ⟨x.vec, x.perm⟩ = true := by
     have := ((q8Pair_iff x y).1 hq).1
     have h2 := ((q8Pair_iff x y).1 hq).2.1
@@ -119,7 +116,7 @@ theorem pairsOK_spec {x y : Wr 5} (hxv : x.vec ∈ evenFin5 ())
   rcases h1 with h1 | h1
   · rw [hx4] at h1
     exact absurd h1 (by decide)
-  have h2 := (finAll_iff.1 ((finAll_iff.1 h1) y.perm hyp)) y.vec hyv
+  have h2 := (KD.AE5Sq.finAll_iff'.1 ((KD.AE5Sq.finAll_iff'.1 h1) y.perm hyp)) y.vec hyv
   rw [Bool.or_eq_true, Bool.not_eq_true'] at h2
   rcases h2 with h2 | h2
   · rw [hq] at h2
@@ -133,11 +130,11 @@ theorem sqOK_spec (c : Wr 5)
     (ha : eqPi (c * c * (c * c) * a0 ()) (a0 () * (c * c * (c * c))) = true)
     (hb : eqPi (c * c * (c * c) * b0 ()) (b0 () * (c * c * (c * c))) = true) :
     ∃ α ∈ alphas, ∃ b : Bool, ∃ y ∈ memAtL α b, ord4Pi y = true ∧ eqPi (c * c * y) (y * (c * c)) = true := by
-  have hcheck := Certificates.certificate397101
+  have hcheck := KD.AE5Sq.check_k
   simp only [Certificates.AE5Sq.check, Bool.and_eq_true] at hcheck
   have hs := hcheck.2
   unfold sqOK at hs
-  have h1 := (finAll_iff.1 ((finAll_iff.1 hs) c.perm (Finset.mem_univ _))) c.vec (Finset.mem_univ _)
+  have h1 := (KD.AE5Sq.finAll_iff'.1 ((KD.AE5Sq.finAll_iff'.1 hs) c.perm (Finset.mem_univ _))) c.vec (Finset.mem_univ _)
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h1
   rcases h1 with h1 | h1
   · exfalso
@@ -155,7 +152,7 @@ theorem sqOK_spec (c : Wr 5)
 theorem gens_spec :
     (a0 ()).vec ∈ evenFin5 () ∧ (a0 ()).perm ∈ a5Fin () ∧ (b0 ()).vec ∈ evenFin5 () ∧
       (b0 ()).perm ∈ a5Fin () := by
-  have hcheck := Certificates.certificate397101
+  have hcheck := KD.AE5Sq.check_k
   simp only [Certificates.AE5Sq.check, Bool.and_eq_true, decide_eq_true_eq] at hcheck
   exact ⟨hcheck.1.1.1.1.1.1, hcheck.1.1.1.1.1.2, hcheck.1.1.1.1.2, hcheck.1.1.1.2⟩
 

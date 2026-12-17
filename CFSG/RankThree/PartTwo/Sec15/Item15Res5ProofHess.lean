@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartOne.S11d.Common
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -135,7 +136,7 @@ theorem eq_one_of_commute_of_cube (hK : PiField π 2 f K) (hq : ModThree π (2 ^
       rw [zero_smul] at hc
       rw [hc, det_zero] at hdet
       exact zero_ne_one hdet
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
   have hxh3m : (xh : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hxh3, Units.val_one]
   have hzo : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hz
@@ -238,7 +239,7 @@ theorem hessian_pair (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f)) {τ : K}
   have hb3 : b ^ 3 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, hbv, ← map_pow, _root_.conj_pow,
-      Sec11.KS11LieProof.cycThree_pow_three, mul_one, mul_inv_cancel, map_one, Subgroup.coe_one]
+      Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel, map_one, Subgroup.coe_one]
   have ha1 : a ≠ 1 := by
     intro h1
     have h2 : ProjGenLinGroup.mk (h * D * h⁻¹) = 1 := by rw [← hav, h1, Subgroup.coe_one]
@@ -274,7 +275,7 @@ theorem hessian_pair (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f)) {τ : K}
               ProjGenLinGroup.mk h := by rw [h2]
         _ = ProjGenLinGroup.mk (D ^ n) := by group
     exact Sec11.KS11LieProof.mk_cycThree_ne_mk_pow hτ n h3
-  refine ⟨a, b, rfl, rfl, Sec13.isElemAbelian_zpowers_sup ha3 hb3 hab,
+  refine ⟨a, b, rfl, rfl, Sec12.Hering129C.isElemAbelian_zpowers_sup_three ha3 hb3 hab,
     card_zpowers_sup_zpowers hb3 hao hba hab.symm, ?_⟩
   intro e he he1 z hze k hz
   obtain ⟨s, t, rfl⟩ := (CFSG.RankThree.PartOne.S11d.mem_zpowers_sup_zpowers_iff hab).mp he
@@ -304,7 +305,7 @@ theorem hessian_pair (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f)) {τ : K}
     rw [← map_pow, ← pow_mul, show 2 * 3 = 3 * 2 by norm_num, pow_mul, hu3, one_pow, map_one]
   have hM3 : M ^ 3 = 1 := by
     rw [hM, _root_.conj_pow, pow_three_of_heis hsc (cycThree_mul_diagTau hτ hτ0)
-      (diagTau_pow_three hτ) Sec11.KS11LieProof.cycThree_pow_three hs3 i j, mul_one,
+      (diagTau_pow_three hτ) Sec13.RonanItem137PGL.cycThree_cube hs3 i j, mul_one,
       mul_inv_cancel]
   have hM1 : ProjGenLinGroup.mk M ≠ 1 := fun h1 => he1 (Subtype.ext (by
     rw [hMv, h1, Subgroup.coe_one]))

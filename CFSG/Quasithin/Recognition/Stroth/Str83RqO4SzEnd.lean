@@ -13,6 +13,10 @@ import CFSG.Quasithin.Recognition.St84.EdgeStabB
 import CFSG.Quasithin.Recognition.St84.TransferVertex
 import CFSG.Walter.W67.W2Cor32A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -60,7 +64,7 @@ private theorem not_two_dvd_relIndex_oTwoPrime {X : Subgroup G} :
           exact pow_orderOf_eq_one _
         simpa using congrArg Subtype.val h1
       have hzp : IsPGroup 2 (Subgroup.zpowers ((x : G) ^ m)) :=
-        CFSG.Quasithin.St84.isPGroup_zpowers_of_pow_two hxm
+        GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxm
       have hxO : (x : G) ^ m ∈ oTwoPrime X := by
         refine Subgroup.zpowers_le.mp (le_oTwoPrime_of_isPGroup hzp ?_)
         exact Subgroup.zpowers_le.mpr (X.pow_mem x.2 m)
@@ -185,7 +189,7 @@ private theorem ArcSz.S_sylow_bigB {a f : ℕ}
   have hSinfK : S ⊓ t.K = ⊥ := by rw [inf_comm]; exact K_inf_eq_bot t hfr
   have hKodd : Odd (Nat.card ↥(t.K)) := t.hHall.2.1
   have hcard : Nat.card ↥(bigB L1 L2 S) = Nat.card S * Nat.card t.K := by
-    have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes
       (A := S) (B := t.K) (hKbig.trans hfr.hN)
     rw [hSK] at h
     simpa [hSinfK, Subgroup.card_bot] using h
@@ -311,7 +315,7 @@ private theorem ArcSz.relIndex_pX_A {a f : ℕ}
     calc t.Qv 1 ⊓ t.MX X 0 ⊓ t.K ≤ S ⊓ t.K := inf_le_inf_right _ h
       _ = ⊥ := hSinfK
   have hrel : (t.Qv 1 ⊓ t.MX X 0).relIndex (t.MX X 0 ⊓ t.Gv 1) = Nat.card t.K := by
-    have h1 := CFSG.Walter.W67.relIndex_eq_of_supplement (D := t.K)
+    have h1 := relIndex_eq_of_supplement (D := t.K)
       (H := t.Qv 1 ⊓ t.MX X 0) (M := t.MX X 0 ⊓ t.Gv 1) hKA hsupp
     rw [← h1]
     have h2 := Subgroup.relIndex_mul_card (H := t.Qv 1 ⊓ t.MX X 0) (K := t.K)
@@ -348,7 +352,7 @@ private theorem ArcSz.relIndex_A_MX_odd {a f : ℕ}
     rw [← hbigE]
     exact ⟨(t.Gv 0).mul_mem ((t.Gv 0).inv_mem hn.2) hx, hnc⟩
   have hrel1 : (bigB L1 L2 S).relIndex (t.MX X 0) = (bigB L1 L2 S).relIndex (t.Gv 0) :=
-    CFSG.Walter.W67.relIndex_eq_of_supplement inf_le_right hsupp
+    relIndex_eq_of_supplement inf_le_right hsupp
   have hbigrel : (bigB L1 L2 S).relIndex (t.Gv 0) = 2 ^ (2 * (2 * a + 1)) + 1 := by
     rw [Gv_zero t]
     exact CFSG.Quasithin.Stroth.f112_relIndex_left_sz hfr.hF hfr.ha hfr.hSz
@@ -401,8 +405,8 @@ private theorem pCoreOf_L1_eq {a f : ℕ}
   · have hP1 : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (pCoreOf 2 L1 : Set G) := by
       refine sup_le (le_normalizer_pCoreOf 2 L1) ?_
       exact ((bigB_le_normalizer_of_hyp111 hfr.hF.1).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-          (H := L1) (K := CFSG.pCore 2 ↥L1)))
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map
+          (M := L1) (K := CFSG.pCore 2 ↥L1)))
     have hle : pCoreOf 2 L1 ≤ L1 ⊔ bigB L1 L2 S := by
       have h := pCoreOf_le 2 L1
       exact h.trans le_sup_left
@@ -916,8 +920,8 @@ private theorem ArcSz.noCharNormal_pX_LX_zero {a f : ℕ}
     have : (C.subgroupOf (t.Qv 1 ⊓ t.MX X 0)).Characteristic := hCchar
     have hmap : (C.subgroupOf (t.Qv 1 ⊓ t.MX X 0)).map
         (t.Qv 1 ⊓ t.MX X 0).subtype = C := Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := t.Qv 1 ⊓ t.MX X 0) (K := C.subgroupOf (t.Qv 1 ⊓ t.MX X 0))
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := t.Qv 1 ⊓ t.MX X 0) (K := C.subgroupOf (t.Qv 1 ⊓ t.MX X 0))
     rwa [hmap] at h
   rw [← hfratt]
   exact sup_le hLXnorm (inf_le_right.trans hcharN)
@@ -1015,8 +1019,8 @@ private theorem ArcSzMax.swap_mem_normalizer
     have : (C.subgroupOf (t.Qv 1 ⊓ t.MX X 0)).Characteristic := hCchar
     have hmap : (C.subgroupOf (t.Qv 1 ⊓ t.MX X 0)).map
         (t.Qv 1 ⊓ t.MX X 0).subtype = C := Subgroup.map_subgroupOf_eq_of_le hCP
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := t.Qv 1 ⊓ t.MX X 0) (K := C.subgroupOf (t.Qv 1 ⊓ t.MX X 0))
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := t.Qv 1 ⊓ t.MX X 0) (K := C.subgroupOf (t.Qv 1 ⊓ t.MX X 0))
     rwa [hmap] at h
   obtain ⟨s, hs1X, hsX⟩ := hX.1.swap
   have hmapQ : (t.Qv 1).map (MulAut.conj s).toMonoidHom = t.Qv 1 := by

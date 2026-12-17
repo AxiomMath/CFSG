@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.Vol2.KGFactC31Orb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,38 +14,6 @@ namespace CFSG.Quasithin.KGC31
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {A : Type} [Group A]
-
-theorem exists_mem_normalizer_of_lt [Finite A] {R Q : Subgroup A} (hQ : IsPGroup 2 Q)
-    (hRQ : R < Q) : ∃ q ∈ Q, q ∈ Subgroup.normalizer (R : Set A) ∧ q ∉ R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥Q := hQ.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥Q)
-  have hRQle : R ≤ Q := le_of_lt hRQ
-  have hlt : R.subgroupOf Q < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply (lt_iff_le_not_ge.mp hRQ).2
-    intro q hq
-    have : (⟨q, hq⟩ : ↥Q) ∈ R.subgroupOf Q := by rw [h]; trivial
-    exact this
-  obtain ⟨⟨q, hqQ⟩, hqN, hqR⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  refine ⟨q, hqQ, ?_, fun h => hqR (Subgroup.mem_subgroupOf.mpr h)⟩
-  rw [Subgroup.mem_normalizer_iff] at hqN ⊢
-  intro r
-  constructor
-  · intro hr
-    have h1 := (hqN ⟨r, hRQle hr⟩).mp (Subgroup.mem_subgroupOf.mpr hr)
-    rw [Subgroup.mem_subgroupOf] at h1
-    simpa using h1
-  · intro hr
-    have hrQ : r ∈ Q := by
-      have h1 : q * r * q⁻¹ ∈ Q := hRQle hr
-      have : r = q⁻¹ * (q * r * q⁻¹) * q := by group
-      rw [this]
-      exact Q.mul_mem (Q.mul_mem (Q.inv_mem hqQ) h1) hqQ
-    have h1 := (hqN ⟨r, hrQ⟩).mpr (by rw [Subgroup.mem_subgroupOf]; simpa using hr)
-    rw [Subgroup.mem_subgroupOf] at h1
-    exact h1
 
 variable {M₀ R M V : Subgroup A}
 
@@ -56,12 +27,12 @@ theorem eq_centralizer_of_isPGroup [Finite A] (hMN : M ≤ Subgroup.normalizer (
   set Q := Subgroup.centralizer (V : Set A) with hQ
   by_contra hne
   have hlt : R < Q := lt_of_le_of_ne hRC hne
-  obtain ⟨q, hqQ, hqN, hqR⟩ := exists_mem_normalizer_of_lt hC2 hlt
+  obtain ⟨q, hqQ, hqN, hqR⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hC2 hlt
   have hM₀Q : M₀ ≤ Subgroup.normalizer (Q : Set A) :=
-    hM₀V.trans (normalizer_le_normalizer_centralizer V)
+    hM₀V.trans (normalizer_le_normalizer_CE V)
   have hle : M₀ ⊓ Q ≤ pCoreOf 2 M₀ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀Q hm))
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀Q hm))
       (hC2.to_le inf_le_right)
   have hP : Q ⊓ Subgroup.normalizer (R : Set A) ≤
       CFSG.Quasithin.centralizerSection M M₀ (pCoreOf 2 M₀) := by
@@ -123,7 +94,7 @@ theorem false_of_sylow_witness [Finite A] (hR : IsPGroup 2 ↥R)
     IsPGroup.to_sup_of_normal_left' hR hzq ((Subgroup.zpowers_le).mpr hqN)
   have hle : M₀ ⊓ R ≤ pCoreOf 2 M₀ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀R hm))
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀R hm))
       (hR.to_le inf_le_right)
   have hqM₀ : q ∈ Subgroup.normalizer (M₀ : Set A) := hMN (hNR hqN)
   have hqS : q ∈ CFSG.Quasithin.centralizerSection M M₀ (pCoreOf 2 M₀) := by
@@ -203,19 +174,6 @@ theorem orbSub_eq_of_zpowers [Finite A] {x y t : A} (hy : y ∈ Subgroup.zpowers
     rw [← hk']
     exact conj_mem_orbSub b t k
   exact le_antisymm (key hy) (key hx)
-
-theorem mem_zpowers_of_prime [Finite A] {x y : A} {p : ℕ} (hp : p.Prime) (hx : orderOf x = p)
-    (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) : x ∈ Subgroup.zpowers y := by
-  have hle : Subgroup.zpowers y ≤ Subgroup.zpowers x := (Subgroup.zpowers_le).mpr hy
-  have hdvd : orderOf y ∣ p := hx ▸ orderOf_dvd_of_mem_zpowers hy
-  have hoy : orderOf y = p := by
-    rcases (Nat.dvd_prime hp).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hy1
-    · exact h
-  have heq : Subgroup.zpowers y = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, Nat.card_zpowers, hoy, hx])
-  rw [heq]
-  exact Subgroup.mem_zpowers x
 
 theorem bad_of_zpowers [Finite A] {x y t : A} (hy : y ∈ Subgroup.zpowers x)
     (hx : x ∈ Subgroup.zpowers y) (hmove : y * t * y⁻¹ ≠ t)

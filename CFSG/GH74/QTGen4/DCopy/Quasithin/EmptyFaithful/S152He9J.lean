@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He9J
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Mathlib.GroupTheory.RegularWreathProduct
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,7 +53,7 @@ theorem thompsonJ_le_S_F4 (h15112 : StageLemma15112) (h15206 : StageLemma15206_F
     rw [hC] at h1
     obtain ⟨ψ, hψ, hker, ⟨e⟩⟩ := h1
     have hker' : ψ.ker = π.ker := by
-      rw [hker, S152Fin.pCoreOf_subgroupOf, c.wr.ker_eq]
+      rw [hker, subgroupOf_pCoreOf_eq, c.wr.ker_eq]
     obtain ⟨α, hα⟩ := exists_mulEquiv_of_ker_eq c.wr.data.surj hψ hker'
     let J' : Subgroup ↥H := (thompsonJ H).subgroupOf H
     have hQP : J'.map ψ = (J'.map π).map α.toMonoidHom := by

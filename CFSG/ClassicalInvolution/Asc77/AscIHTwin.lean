@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscIHHelp
 public import CFSG.ClassicalInvolution.Asc77.AscIHSL2
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsG2
 public import CFSG.ClassicalInvolution.Asc77.AscIHWitness
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -64,13 +66,6 @@ theorem g2_model_involutions_conj {t : StatedLieTag} {n e : ℕ} (ht : t = .G2) 
     exact ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   exact Balance.Bootstrap.g2_involutions_conj hK hz hz' hz1 hz1'
 
-private theorem eq_of_map_eq_of_injOn {M X : Type*} [Group M] [Group X] (ψ : M →* X)
-    {T : Subgroup M}
-    (hinj : ∀ x ∈ T, ψ x = 1 → x = 1) {x y : M} (hx : x ∈ T) (hy : y ∈ T) (h : ψ x = ψ y) :
-    x = y := by
-  have : x⁻¹ * y = 1 := hinj _ (T.mul_mem (T.inv_mem hx) hy) (by simp [map_mul, map_inv, h])
-  exact inv_mul_eq_one.mp this
-
 theorem false_of_g2_pair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f Ω)
     (hA : ∀ K ∈ Ω, AEmpty Ω K) (D : OmegaLie p f Ω) (i : Fin D.card) (hG2 : D.tag i = .G2)
     {R S : Subgroup (D.model i).K} (hR : R ∈ fundamentalSubgroups (D.tag i) (D.model i).D)
@@ -83,7 +78,7 @@ theorem false_of_g2_pair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f 
   have hker := D.ker_le_center i
   have hinjR := D.injOn_fund i hne hR
   have hinjS := D.injOn_fund i hne hS
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   set K := R.map (D.hom i) with hKdef
   set J := S.map (D.hom i) with hJdef
   obtain ⟨zK, hzK0⟩ := hΩ.classical K hK

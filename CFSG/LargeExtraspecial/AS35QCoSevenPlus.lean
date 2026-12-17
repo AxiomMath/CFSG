@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35QCoSeven
 
 import CFSG.GF2Type.Smith1979.W4AsE11Surv
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

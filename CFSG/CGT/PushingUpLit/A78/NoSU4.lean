@@ -9,11 +9,6 @@ namespace CFSG.CGT.PushingUpLit.A78
 open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.LieType.Steinberg
   CFSG.Open
 
-theorem antidiag_four {F : Type} [Field F] : (antidiag 4 : Matrix (Fin 4) (Fin 4) F) =
-    !![0, 0, 0, 1; 0, 0, 1, 0; 0, 1, 0, 0; 1, 0, 0, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [antidiag, Fin.rev]
-
 section Matrices
 
 variable {F : Type} [Field F]

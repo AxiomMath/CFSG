@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CyclicSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.Quasithin.Vol2.F134LieL3Plane
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,28 +17,17 @@ open CFSG.Quasithin.P134 CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open scoped MatrixGroups
 
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem noElemNine_of_odd {X : Type} [Group X] {n : ℕ} (hn : Odd n)
     (h : StatedClassicalModel X .PSL 3 2 n) : NoElemNine X := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK3 : Nat.card K % 3 = 2 := by
     rw [hK]
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   refine NoElemNine.of_mulEquiv e (noElemNine_of_isCyclic fun Q hQ => ?_)
   exact isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
     (fun S => CFSG.SectionRank.OddCover.isCyclic_of_isPGroup_of_le_GL_three (by omega)
       (by omega) S.isPGroup) Q hQ
-
-theorem charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem false_of_e9Config {A : Type} [Group A] [Finite A] {L P T : Subgroup A}
     {K : Type} [Field K] [Finite K] [CharP K 2] (hK2 : Nat.card K ≠ 2) (hK8 : Nat.card K ≠ 8)
@@ -187,7 +179,7 @@ theorem facts134E9_psl3Even : ∀ n : ℕ,
   rcases Nat.even_or_odd n with hn | hn
   · intro A _ _ L P T hL hcfg
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hL
-    have := LieL3.charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     refine LieL3.false_of_e9Config (K := K) ?_ ?_
       (e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))) hcfg

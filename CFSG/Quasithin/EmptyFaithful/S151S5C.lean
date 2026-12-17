@@ -14,7 +14,7 @@ theorem charTwo_sup_s1516_of_listA {G : Type} [Group G] [Finite G]
     (hA : ListA15120 L) : CharTwo (L ⊔ s1516 T Z₁) := by
   obtain ⟨n, hn, hLn⟩ := hA
   have hLloc : L ∈ cComp (L ⊔ s1516 T Z₁) := cComp_of_isLocal hc.hL.mem.2
-  have hcenter : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := S151S4.center_eq_bot_of_isPSL2 hLn
+  have hcenter : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := GoldMLA.center_eq_bot_of_isPSL hLn
   refine S151S5.charTwo_sup_of_simple_comp hc.h18.four.2.1 (subnormal_of_mem_cComp hLloc)
     (perfect_of_mem_cComp hLloc) hchar hc.hL.quasi ?_
   intro x hx

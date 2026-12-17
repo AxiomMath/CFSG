@@ -1,17 +1,14 @@
 module
 
-public import Certificates.Certificate38603
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+public import Certificates.Kernel.SmithL6K.GlueU
 
 public section
 
 namespace CFSG.GF2Type.SmithTypeE.LMod
 
 open CFSG.SmithL6
-
-theorem uaCheck_holds : chkUa = true :=
-  Certificates.certificate38603
 
 structure UaFacts : Prop where
   ugens_size : ugens.size = 9
@@ -26,7 +23,7 @@ structure UaFacts : Prop where
   onlyW : ∀ j < 1395, j ≠ 0 → ∃ p ∈ planePtsArr[0]!, planeImg p j ≠ j
 
 theorem uaFacts : UaFacts := by
-  have h := uaCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.chkUa_holds
   simp only [chkUa, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', List.all_eq_true,
     List.mem_range, decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.or_eq_true, Bool.not_eq_true',
     Array.any_eq_true', Array.all_eq_false', List.any_eq_true] at h

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Decomp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.CubeEnum
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -67,19 +69,19 @@ private lemma y4aCube_false_of_mem_2B (hI : TwoHSInterface) {G : Type} [Group G]
       have h1 := (hPicx.fig8a y hy_orb φ (φ.symm ⟨s, hsD⟩) hct).1
       rw [hσcoe] at h1
       exact h1
-    exact not_isConj_of_isF5Type hI h ((hx.trans hxs).trans hsB.symm)
+    exact not_isConj_of_isF5Type' hI h ((hx.trans hxs).trans hsB.symm)
   · have hfig := hPicx.fig8b y hy_orb φ (φ.symm ⟨s, hsD⟩) hct
     rcases hmul with hxsB | hysB
     · have hxs : IsConj x (x * s) := by
         have h1 := hfig.2.1
         rw [hσcoe] at h1
         exact h1
-      exact not_isConj_of_isF5Type hI h ((hx.trans hxs).trans hxsB.symm)
+      exact not_isConj_of_isF5Type' hI h ((hx.trans hxs).trans hxsB.symm)
     · have hys : IsConj x (y * s) := by
         have h1 := hfig.2.2.1
         rw [hσcoe] at h1
         exact h1
-      exact not_isConj_of_isF5Type hI h ((hx.trans hys).trans hysB.symm)
+      exact not_isConj_of_isF5Type' hI h ((hx.trans hys).trans hysB.symm)
 
 private lemma y4aCube_cycleType_two_two (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) (hPic : Vert A8Pictures a z) {x y t : G} (hx : IsConj a x)
@@ -103,7 +105,7 @@ private lemma y4aCube_cycleType_two_two (hI : TwoHSInterface) {G : Type} [Group 
       have h1 := hfig.1
       rw [MulEquiv.apply_symm_apply] at h1
       exact h1
-    exact not_isConj_of_isF5Type hI h (htA.trans hzt.symm)
+    exact not_isConj_of_isF5Type' hI h (htA.trans hzt.symm)
 
 theorem y4a_mem_derived_of_cube (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) (hF3 : Vert Fusion3Facts a z) (hPic : Vert A8Pictures a z) {x y t : G}

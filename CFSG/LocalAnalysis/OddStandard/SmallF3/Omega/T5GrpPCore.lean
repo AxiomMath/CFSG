@@ -13,21 +13,6 @@ open Subgroup
 
 variable {A B : Type} [Group A] [Group B]
 
-private lemma twoPrimeRes_subgroupOf_normal (D : Subgroup A) :
-    ((twoPrimeRes D).subgroupOf D).Normal := by
-  let S : Set A := {g | g ∈ D ∧ ∃ k : ℕ, orderOf g = 2 ^ k}
-  have hSdef : twoPrimeRes D = Subgroup.closure S := rfl
-  have hS : ∀ k ∈ D, ∀ g ∈ S, k * g * k⁻¹ ∈ S := by
-    rintro k hk g ⟨hgD, m, hm⟩
-    refine ⟨D.mul_mem (D.mul_mem hk hgD) (D.inv_mem hk), m, ?_⟩
-    rw [← hm]
-    simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj k) g)
-  have hle : D ≤ Subgroup.normalizer (twoPrimeRes D) := by
-    rw [hSdef]
-    exact (Subgroup.le_normalizer_closure_iff (H := D) (s := S)).mpr
-      fun k hk g hg => Subgroup.subset_closure (hS k hk g hg)
-  exact Subgroup.normal_subgroupOf_of_le_normalizer hle
-
 theorem t5_map_inSubgroup_pCore [Finite A] (f : A →* B) (h2 : ∀ k ∈ f.ker, k * k = 1)
     (D : Subgroup A) :
     CFSG.inSubgroup (CFSG.pCore 2) (D.map f) = (CFSG.inSubgroup (CFSG.pCore 2) D).map f := by

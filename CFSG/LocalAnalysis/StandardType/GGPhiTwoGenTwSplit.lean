@@ -23,7 +23,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 import CFSG.RankThree.Chevalley.SteinbergBTTwistedCosetDescent
 import CFSG.RankThree.PartOne.BRANCH.RankRee
 import CFSG.RankThree.PartOne.CTP.SeitzFineU5
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.StabGeneral
 import CFSG.RankThree.PartOne.KF.SU5Model
 import CFSG.RankThree.PartOne.N143.Weyl613Defs

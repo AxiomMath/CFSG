@@ -56,9 +56,9 @@ theorem Facts.of_data {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)} {K₁ 
   have hK₂H : K₂ ≤ H0 z g := fun a ha =>
     mem_H0_of_comm (fun f hf => F0_comm_layer hK (hK₂le ha) hf)
   have hK₁gH : conjugate K₁ g ≤ H0 z g := fun a ha =>
-    mem_H0_of_comm (fun f hf => F0_comm_conj_layer hK (hK₁le (mem_conjugate_iff'.mp ha)) hf)
+    mem_H0_of_comm (fun f hf => F0_comm_conj_layer hK (hK₁le (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha)) hf)
   have hK₂gH : conjugate K₂ g ≤ H0 z g := fun a ha =>
-    mem_H0_of_comm (fun f hf => F0_comm_conj_layer hK (hK₂le (mem_conjugate_iff'.mp ha)) hf)
+    mem_H0_of_comm (fun f hf => F0_comm_conj_layer hK (hK₂le (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha)) hf)
   exact ⟨hpair, hpair', hzH, htH, hK₁H, hK₂H, hK₁gH, hK₂gH,
     hpair.le_pLayerOf₁ hzH hK₁H, hpair.le_pLayerOf₂ hzH hK₂H,
     hpair'.le_pLayerOf₁ htH hK₁gH, hpair'.le_pLayerOf₂ htH hK₂gH⟩
@@ -102,14 +102,14 @@ theorem exists_odd_of_centralizes {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBa
       exact H.mul_mem (H.inv_mem hzH) hcH
   have haodd : Odd (orderOf a) := by
     obtain ⟨a', ha', rfl⟩ := ha
-    have := P34.odd_orderOf_of_mem_pPrimeCore (X := ↥(Cen z)) ha'
+    have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' (X := ↥(Cen z)) ha'
     show Odd (orderOf (a' : G))
     rwa [Subgroup.orderOf_coe]
   refine ⟨mkH H ⟨a, haH⟩, ?_, ?_, ?_⟩
   · have h1 : orderOf (mkH H ⟨a, haH⟩) ∣ orderOf (⟨a, haH⟩ : ↥H) := orderOf_map_dvd _ _
     rw [Subgroup.orderOf_mk] at h1
     exact Odd.of_dvd_nat haodd h1
-  · have haz : a * z = z * a := Subgroup.mem_centralizer_singleton_iff.mp (oddCore_le_Cen z ha)
+  · have haz : a * z = z * a := Subgroup.mem_centralizer_singleton_iff.mp (L20.OddCore_le_Cen z ha)
     rw [← map_mul, ← map_mul]
     exact congrArg (mkH H) (Subtype.ext haz)
   · rcases hca with h | h
@@ -142,11 +142,11 @@ theorem jSetup20'_of_ctx (hC : Ctx2011 G z k S) {g : G} (hg : Case20A z S g) : J
   have hE : ∀ K : Subgroup G, K ≤ J0 z g → barIn (H0 z g) K ≤ layer (HBar (H0 z g)) := by
     intro K hKJ
     rw [← barIn_pLayerOf]
-    exact barIn_mono' hKJ
+    exact barIn_mono hKJ
   obtain ⟨Q, hQ, hQsup, hone⟩ := layer_unique_component hX₁ hX₂ hneq (hE _ hF.K₁J)
     (hE _ hF.K₂J) (hE _ hF.K₁gJ) (hE _ hF.K₂gJ)
   have hO : pPrimeCore 2 (HBar (H0 z g)) = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 2
-  have hlayerQ : layer (HBar (H0 z g)) = Q := layer_eq_of_unique hQ hone
+  have hlayerQ : layer (HBar (H0 z g)) = Q := Signalizer.Ivk8.P2S2.layer_eq_of_forall_eq hQ hone
   have hZ : ∀ u ∈ Q, (∀ q ∈ Q, u * q = q * u) → u = 1 :=
     center_layer_trivial hO hX₁ hQ hone (le_sup_left.trans hQsup) (le_sup_right.trans hQsup)
       (exists_odd_of_centralizes hz2 hP hK hzH hF.K₁H hF.K₂H)

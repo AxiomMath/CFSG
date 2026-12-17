@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CyclicSylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

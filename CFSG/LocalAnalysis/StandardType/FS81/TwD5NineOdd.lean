@@ -10,7 +10,6 @@ public import CFSG.GroupTheory.SupCommute
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 

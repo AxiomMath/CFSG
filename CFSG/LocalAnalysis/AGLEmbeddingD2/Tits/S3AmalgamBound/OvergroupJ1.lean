@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupCon
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.OvergroupDefs
 public import CFSG.Sporadic.Bridge.J1
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -26,7 +27,7 @@ theorem N_isSolvable : Group.IsSolvable N := by
     rw [card_N.1, hH'card] at this
     omega
   have hQ : Group.IsSolvable (N ⧸ H') :=
-    OvergroupA5.isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 5) (a := 2) (b := 1)
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 2) (b := 1)
       Nat.prime_two Nat.prime_five (by norm_num) (by rw [hq]; norm_num)
   have hcyc : IsCyclic H' := isCyclic_of_prime_card hH'card
   have hH'solv : Group.IsSolvable H' :=
@@ -40,7 +41,7 @@ theorem eqTop_normalizer (W : Subgroup J) (hNW : N ≤ W) (hW : ¬ CFSG.HallHigm
   · exfalso
     apply hW
     rw [h]
-    exact OvergroupA5.isPSolvable_of_isSolvable Nat.prime_three N_isSolvable
+    exact HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three N_isSolvable
   · exact h
 
 theorem overgroupEqTop_J : OvergroupEqTop J := by

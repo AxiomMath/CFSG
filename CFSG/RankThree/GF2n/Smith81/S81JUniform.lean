@@ -51,14 +51,6 @@ theorem twist_mem_UnipGL_S0 (σ : K ≃+* K) {n : GL (Fin 6) K} (hn : n ∈ Unip
     rw [tw_mulVec_map, hfix _ hs']
     simp
 
-theorem finrank_map_mulVecLin (g : GL (Fin 6) K) (W : Submodule K (Fin 6 → K)) :
-    finrank K (W.map (Matrix.mulVecLin (g : Matrix (Fin 6) (Fin 6) K))) = finrank K W := by
-  have hinj : Function.Injective (Matrix.mulVecLin (g : Matrix (Fin 6) (Fin 6) K)) := by
-    intro x y h
-    have h' := congrArg (Matrix.mulVec ((g⁻¹ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) h
-    simpa [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec] using h'
-  exact (Submodule.equivMapOfInjective _ hinj W).finrank_eq.symm
-
 theorem finrank_Fix_of_three [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
     (A : SLAct K V) {W₀ W : Submodule K (Fin 6 → K)}
     (hW₀ : finrank K W₀ = 3) (hW : finrank K W = 3) (h : finrank K (A.Fix W₀) = 1) :

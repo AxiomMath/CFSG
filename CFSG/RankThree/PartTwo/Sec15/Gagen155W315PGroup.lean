@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofCases
 import CFSG.GroupTheory.PerfectLeSupCenter
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
 
 public section
 
@@ -14,33 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Proof155P
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
   CFSG.RankThree.LocalRank
-
-private theorem isQuasisimple_alternating_five :
-    CFSG.IsQuasisimple (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    Y4Core.isSimpleGroup_alternatingGroup 5 (by norm_num)
-  exact (Y4Core.good3_of_isSimpleGroup Y4Core.alternatingGroup_five_nonabelian
-    (Y4Core.three_dvd_card_alternatingGroup 5 (by norm_num))).1
-
-private theorem center_map_le_center_of_commutator_eq_bot {T : Type*} [Group T]
-    {U₀ V₀ : Subgroup T} [V₀.Normal] (hsup : U₀ ⊔ V₀ = ⊤) (hcomm : ⁅U₀, V₀⁆ = ⊥) :
-    (Subgroup.center ↥U₀).map U₀.subtype ≤ Subgroup.center T := by
-  have hUV : U₀ ≤ Subgroup.centralizer (V₀ : Set T) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-  rintro _ ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ U₀ ⊔ V₀ := hsup ▸ Subgroup.mem_top g
-  obtain ⟨u, hu, v, hv, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
-  have hzu : (z : T) * u = u * (z : T) := (congrArg Subtype.val
-    (Subgroup.mem_center_iff.mp hz ⟨u, hu⟩)).symm
-  have hzv : (z : T) * v = v * (z : T) :=
-    (Subgroup.mem_centralizer_iff.mp (hUV z.2) v hv).symm
-  calc (u * v) * (z : T) = u * (v * (z : T)) := by group
-    _ = u * ((z : T) * v) := by rw [hzv]
-    _ = (u * (z : T)) * v := by group
-    _ = ((z : T) * u) * v := by rw [hzu]
-    _ = (z : T) * (u * v) := by group
 
 private theorem eq_of_le_of_sup_center_eq {T : Type*} [Group T] {J P Z : Subgroup T}
     (hJ : ⁅J, J⁆ = J) (hP : ⁅P, P⁆ = P) (hJP : J ≤ P) (hZ : Z ≤ Subgroup.center T)
@@ -279,20 +254,20 @@ private theorem normal_eq_bot_five_five
   have hφ₂s : Function.Surjective φ₂ := fun x => ⟨ψ₂ x, hright₂ x⟩
   have e₂ : ↥W₂ ≃* alternatingGroup (Fin 5) := (MulEquiv.ofBijective φ₂ ⟨hφ₂i, hφ₂s⟩).symm
   have hW₁q : CFSG.IsQuasisimple ↥W₁ :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e₁.symm isQuasisimple_alternating_five
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e₁.symm Quasithin.GoldS146P.alt5_quasisimple
   have hW₂q : CFSG.IsQuasisimple ↥W₂ :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e₂.symm isQuasisimple_alternating_five
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e₂.symm Quasithin.GoldS146P.alt5_quasisimple
   have hW₁3 : 3 ∣ Nat.card W₁ := by
-    rw [Proof15Res8Diag.card_five e₁]
+    rw [Semidihedral.Principal.FiveKernel.card_eq_sixty e₁]
     norm_num
   have hW₂3 : 3 ∣ Nat.card W₂ := by
-    rw [Proof15Res8Diag.card_five e₂]
+    rw [Semidihedral.Principal.FiveKernel.card_eq_sixty e₂]
     norm_num
   have hW₁Z : Nat.card (Subgroup.center ↥W₁) ∣ 3 := by
-    rw [Proof15Res8Diag.center_eq_bot_five e₁, Subgroup.card_bot]
+    rw [center_eq_bot_five e₁, Subgroup.card_bot]
     exact one_dvd 3
   have hW₂Z : Nat.card (Subgroup.center ↥W₂) ∣ 3 := by
-    rw [Proof15Res8Diag.center_eq_bot_five e₂, Subgroup.card_bot]
+    rw [center_eq_bot_five e₂, Subgroup.card_bot]
     exact one_dvd 3
   exact normal_eq_bot_of_not_three_dvd hsup hcomm hW₁q hW₂q hW₁3 hW₂3 hW₁Z hW₂Z hN hN3
 
@@ -319,7 +294,7 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
     (CFSG.LocalCores.isQuasisimple_nontrivial hVq)
   have hVJ : ⁅V, V⁆ = V := Subgroup.isPerfect_iff.mp hVq.1
   have hZ5 : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ :=
-    Proof15Res8Diag.center_eq_bot_five (MulEquiv.refl _)
+    center_eq_bot_five (MulEquiv.refl _)
   rcases hT with hcp | hc5 | hne55
   ·
     obtain ⟨U₀, V₀, hU₀n, hV₀n, hsup, hcomm, h3, hU₀tc, hV₀tc⟩ := hcp
@@ -337,8 +312,8 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
     have hV₀q : CFSG.IsQuasisimple ↥V₀ := Proof15Res8Diag.isQuasisimple_tripleCover hV₀p hV₀tc
     have hNbot : ∀ N : Subgroup T, N.Normal → ¬ 3 ∣ Nat.card N → N = ⊥ := fun N hNn hN3 =>
       normal_eq_bot_of_not_three_dvd hsup hcomm hUq hV₀q
-        (by rw [Proof15Res8Diag.card_tripleCover hU₀tc]; norm_num)
-        (by rw [Proof15Res8Diag.card_tripleCover hV₀tc]; norm_num)
+        (by rw [Res7DescFix.card_eq_of_isTripleCover_a6 hU₀tc]; norm_num)
+        (by rw [Res7DescFix.card_eq_of_isTripleCover_a6 hV₀tc]; norm_num)
         (by rw [hU₀tc.1])
         (by rw [hV₀tc.1]) hNn hN3
     have hZ₀U : (Subgroup.center ↥U₀).map U₀.subtype ≤ Subgroup.center T :=
@@ -370,11 +345,11 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
         have hEeq : E = V₀ := eq_of_le_of_sup_center_eq (Subgroup.isPerfect_iff.mp hEp)
           (Subgroup.isPerfect_iff.mp hV₀p) hEV hZ₀V hsupE
         have hEtc : Sec4.IsTripleCover ↥E (alternatingGroup (Fin 6)) :=
-          Proof15Res8Diag.isTripleCover_congr (MulEquiv.subgroupCongr hEeq).symm hV₀tc
+          KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hEeq).symm hV₀tc
         have h5 : 5 ∣ Nat.card V := by
           have hcard : Nat.card ↥V = Nat.card ↥U₀ :=
             Nat.card_congr (MulEquiv.subgroupCongr hVeq).toEquiv
-          rw [hcard, Proof15Res8Diag.card_tripleCover hU₀tc]
+          rw [hcard, Res7DescFix.card_eq_of_isTripleCover_a6 hU₀tc]
           norm_num
         exact ⟨h5, Or.inr ⟨hEtc, Proof15Res8Diag.isQuasisimple_tripleCover hEp hEtc⟩⟩
       · have hsupV : V ⊔ (Subgroup.center ↥V₀).map V₀.subtype = V₀ := by
@@ -388,11 +363,11 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
         have hEeq : E = U₀ := eq_of_le_of_sup_center_eq (Subgroup.isPerfect_iff.mp hEp)
           (Subgroup.isPerfect_iff.mp hU₀p) hEV hZ₀U hsupE
         have hEtc : Sec4.IsTripleCover ↥E (alternatingGroup (Fin 6)) :=
-          Proof15Res8Diag.isTripleCover_congr (MulEquiv.subgroupCongr hEeq).symm hU₀tc
+          KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hEeq).symm hU₀tc
         have h5 : 5 ∣ Nat.card V := by
           have hcard : Nat.card ↥V = Nat.card ↥V₀ :=
             Nat.card_congr (MulEquiv.subgroupCongr hVeq).toEquiv
-          rw [hcard, Proof15Res8Diag.card_tripleCover hV₀tc]
+          rw [hcard, Res7DescFix.card_eq_of_isTripleCover_a6 hV₀tc]
           norm_num
         exact ⟨h5, Or.inr ⟨hEtc, Proof15Res8Diag.isQuasisimple_tripleCover hEp hEtc⟩⟩
     exact ⟨hmain.1, hmain.2, hNbot⟩
@@ -415,13 +390,13 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
     have hU₀p : Group.IsPerfect ↥U₀ := Proof15Res8Diag.isPerfect_of_six_five hc hinf hD
     have hUq : CFSG.IsQuasisimple ↥U₀ := Proof15Res8Diag.isQuasisimple_tripleCover hU₀p hU₀tc
     have hV₀q : CFSG.IsQuasisimple ↥V₀ :=
-      CFSG.LocalCores.isQuasisimple_of_mulEquiv eV.symm isQuasisimple_alternating_five
+      CFSG.LocalCores.isQuasisimple_of_mulEquiv eV.symm Quasithin.GoldS146P.alt5_quasisimple
     have hNbot : ∀ N : Subgroup T, N.Normal → ¬ 3 ∣ Nat.card N → N = ⊥ := fun N hNn hN3 =>
       normal_eq_bot_of_not_three_dvd hsup hcomm hUq hV₀q
-        (by rw [Proof15Res8Diag.card_tripleCover hU₀tc]; norm_num)
-        (by rw [Proof15Res8Diag.card_five eV]; norm_num)
+        (by rw [Res7DescFix.card_eq_of_isTripleCover_a6 hU₀tc]; norm_num)
+        (by rw [Semidihedral.Principal.FiveKernel.card_eq_sixty eV]; norm_num)
         (by rw [hU₀tc.1])
-        (by rw [Proof15Res8Diag.center_eq_bot_five eV, Subgroup.card_bot]; exact one_dvd 3)
+        (by rw [center_eq_bot_five eV, Subgroup.card_bot]; exact one_dvd 3)
         hNn hN3
     have hZ₀U : (Subgroup.center ↥U₀).map U₀.subtype ≤ Subgroup.center T :=
       center_map_le_center_of_commutator_eq_bot hsup hcomm
@@ -452,7 +427,7 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
         have h5 : 5 ∣ Nat.card V := by
           have hcard : Nat.card ↥V = Nat.card ↥U₀ :=
             Nat.card_congr (MulEquiv.subgroupCongr hVeq).toEquiv
-          rw [hcard, Proof15Res8Diag.card_tripleCover hU₀tc]
+          rw [hcard, Res7DescFix.card_eq_of_isTripleCover_a6 hU₀tc]
           norm_num
         exact ⟨h5, Or.inl ⟨(MulEquiv.subgroupCongr hEeq).trans eV⟩⟩
       · have hVeq : V = V₀ := Proof153Twin2.eq_of_le_simple_factor hZ5 eV hV hVq.1 hV1 hVU
@@ -462,11 +437,11 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
         have hEeq : E = U₀ := eq_of_le_of_sup_center_eq (Subgroup.isPerfect_iff.mp hEp)
           (Subgroup.isPerfect_iff.mp hU₀p) hEV hZ₀U hsupE
         have hEtc : Sec4.IsTripleCover ↥E (alternatingGroup (Fin 6)) :=
-          Proof15Res8Diag.isTripleCover_congr (MulEquiv.subgroupCongr hEeq).symm hU₀tc
+          KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hEeq).symm hU₀tc
         have h5 : 5 ∣ Nat.card V := by
           have hcard : Nat.card ↥V = Nat.card ↥V₀ :=
             Nat.card_congr (MulEquiv.subgroupCongr hVeq).toEquiv
-          rw [hcard, Proof15Res8Diag.card_five eV]
+          rw [hcard, Semidihedral.Principal.FiveKernel.card_eq_sixty eV]
           norm_num
         exact ⟨h5, Or.inr ⟨hEtc, Proof15Res8Diag.isQuasisimple_tripleCover hEp hEtc⟩⟩
     exact ⟨hmain.1, hmain.2, hNbot⟩
@@ -511,7 +486,7 @@ theorem prod148_facts {T : Type} [Group T] [Finite T] [Group.IsPerfect T]
         exact ⟨(Subgroup.equivMapOfInjective E e55.toMonoidHom e55.injective).trans eV'⟩
     refine ⟨?_, Or.inl hE5, hNbot⟩
     obtain ⟨e5⟩ := hV5
-    rw [Proof15Res8Diag.card_five e5]
+    rw [Semidihedral.Principal.FiveKernel.card_eq_sixty e5]
     norm_num
 
 theorem type155_facts {Q : Type*} [Group Q] [Finite Q]
@@ -523,13 +498,13 @@ theorem type155_facts {Q : Type*} [Group Q] [Finite Q]
   have hq : CFSG.IsQuasisimple Q := by
     rcases h with hne | ⟨-, hq⟩
     · obtain ⟨e⟩ := hne
-      exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm isQuasisimple_alternating_five
+      exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm Quasithin.GoldS146P.alt5_quasisimple
     · exact hq
   have hcard : Nat.card Q = 60 ∨ Nat.card Q = 1080 := by
     rcases h with hne | ⟨htc, -⟩
     · obtain ⟨e⟩ := hne
-      exact Or.inl (Proof15Res8Diag.card_five e)
-    · exact Or.inr (Proof15Res8Diag.card_tripleCover htc)
+      exact Or.inl (Semidihedral.Principal.FiveKernel.card_eq_sixty e)
+    · exact Or.inr (Res7DescFix.card_eq_of_isTripleCover_a6 htc)
   refine ⟨hq, ?_, ?_, ?_⟩
   · rcases hcard with h | h <;> rw [h] <;> norm_num
   · rcases hcard with h | h <;> rw [h] <;> norm_num
@@ -553,5 +528,42 @@ theorem type155_facts {Q : Type*} [Group Q] [Finite Q]
         have h2 : p ^ 2 = p * p := pow_two p
         omega
       interval_cases p <;> (norm_num at hp) <;> norm_num at hp2
+
+end CFSG.RankThree.PartTwo.Sec15.Proof155P
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof155P
+
+public theorem eq_bot_of_cover_quasisimple {T X : Type*} [Group T] [Group X]
+    (hX : CFSG.IsQuasisimple X) (e : T ≃* X) {V E : Subgroup T} (hV : V.IsSubnormal)
+    (hVq : CFSG.IsQuasisimple ↥V) (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ := by
+  obtain ⟨-, hsimple, -⟩ := hX
+  let : IsSimpleGroup (X ⧸ Subgroup.center X) := hsimple
+  exact eq_bot_of_cover (ψ := QuotientGroup.mk' (Subgroup.center X))
+    (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk'])
+    (φ := e.symm.toMonoidHom) e.symm.surjective hV hVq hEp hVE
+
+end CFSG.RankThree.PartTwo.Sec15.Proof155P
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof155P
+
+public theorem eq_bot_of_cover_simple {T X : Type*} [Group T] [Group X] [IsSimpleGroup X]
+    (e : T ≃* X) {V E : Subgroup T} (hV : V.IsSubnormal) (hVq : CFSG.IsQuasisimple ↥V)
+    (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ :=
+  eq_bot_of_cover (ψ := MonoidHom.id X) Function.surjective_id
+    (by rw [MonoidHom.ker_id]; exact bot_le) (φ := e.symm.toMonoidHom) e.symm.surjective
+    hV hVq hEp hVE
+
+end CFSG.RankThree.PartTwo.Sec15.Proof155P
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof155P
+
+public theorem eq_bot_of_cover_triple {T S : Type*} [Group T] [Group S] [IsSimpleGroup S]
+    (h : Sec4.IsTripleCover T S) {V E : Subgroup T} (hV : V.IsSubnormal)
+    (hVq : CFSG.IsQuasisimple ↥V) (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ := by
+  obtain ⟨-, ⟨ε⟩⟩ := h
+  obtain ⟨hψ, hk⟩ := Proof153Twin2.tripleCover_cover ε
+  exact eq_bot_of_cover hψ hk (φ := MonoidHom.id T) Function.surjective_id hV hVq hEp hVE
 
 end CFSG.RankThree.PartTwo.Sec15.Proof155P

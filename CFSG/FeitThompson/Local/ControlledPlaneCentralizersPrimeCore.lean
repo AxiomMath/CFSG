@@ -19,6 +19,13 @@ import CFSG.FeitThompson.Representations.ChiefActionKernelNormalQuotientLayers
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 import CFSG.FeitThompson.Foundations.HallImageQuotient
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -42,15 +49,6 @@ theorem subgroupOf_normalizer_le_normalizer_subgroupOf {K H : Subgroup G} :
   simp only [Subgroup.mem_subgroupOf]
   exact mem_normalizer_iff.1 (Subgroup.mem_subgroupOf.1 hg) (h : G)
 
-theorem normalizer_inf_le_normalizer_inf (H K : Subgroup G) :
-    normalizer (H : Set G) ⊓ normalizer (K : Set G)
-      ≤ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [mem_normalizer_iff.1 hg.1 h, mem_normalizer_iff.1 hg.2 h]
-
 theorem isMulCommutative_subgroupOf_of_isMulCommutative {H K : Subgroup G}
     (hH : IsMulCommutative ↥H) : IsMulCommutative ↥(H.subgroupOf K) := by
   refine Subgroup.le_centralizer_iff_isMulCommutative.1 fun x hx => mem_centralizer_iff.2 ?_
@@ -69,20 +67,10 @@ theorem le_pComplCoreIn_iff_subgroupOf_le_pComplCore [Finite G] {X Y : Subgroup 
     rw [← Subgroup.map_subgroupOf_eq_of_le hYX]
     exact Subgroup.map_mono h
 
-theorem inf_centralizer_self_eq_map_center (H : Subgroup G) :
-    H ⊓ centralizer (H : Set G) = (Subgroup.center ↥H).map H.subtype := by
-  rw [← inf_centralizer_self_subgroupOf H, Subgroup.map_subgroupOf_eq_of_le inf_le_left]
-
 theorem isMulCommutative_inf_centralizer_self (H : Subgroup G) :
     IsMulCommutative ↥(H ⊓ centralizer (H : Set G)) := by
-  rw [inf_centralizer_self_eq_map_center]
+  rw [inf_centralizer_self_eq]
   exact Subgroup.map_isMulCommutative _ _
-
-theorem le_normalizer_inf_centralizer_self_of_le_normalizer {H L : Subgroup G}
-    (h : L ≤ normalizer (H : Set G)) :
-    L ≤ normalizer ((H ⊓ centralizer (H : Set G) : Subgroup G) : Set G) := by
-  rw [inf_centralizer_self_eq_map_center]
-  exact le_normalizer_map_subtype_of_characteristic _ h
 
 theorem le_pComplCoreIn_of_le_centralizer_of_le_normalizer [Finite G] (hp : p.Prime)
     {X R D : Subgroup G} (hXsolv : Group.IsSolvable ↥X) (hRX : R ≤ X) (hDX : D ≤ X)
@@ -102,7 +90,7 @@ theorem le_pComplCoreIn_of_le_centralizer_of_le_normalizer [Finite G] (hp : p.Pr
       (Subgroup.mem_subgroupOf.2 (hCD ⟨x.2, ?_⟩))
     refine mem_centralizer_iff.2 fun r hr => ?_
     exact congrArg Subtype.val (mem_centralizer_iff.1 hx ⟨r, hRX hr⟩ (Subgroup.mem_subgroupOf.2 hr))
-  · rwa [natCard_subgroupOf_of_le hDX]
+  · rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hDX]
 
 theorem pComplCoreIn_inf_centralizer_le_pComplCoreIn [Finite G] (hp : p.Prime) {X R : Subgroup G}
     (hXsolv : Group.IsSolvable ↥X) (hRX : R ≤ X) (hR : IsPGroup p ↥R) :
@@ -139,12 +127,12 @@ theorem le_of_commutator_le_of_inf_centralizer_le_of_coprime [Finite G] {Y Z N :
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hYL, hL, sup_le_iff]
     exact ⟨Subgroup.le_normalizer, hZY⟩
   have hcop' : (Nat.card ↥(Z.subgroupOf L)).Coprime (Nat.card ↥(Y.subgroupOf L)) := by
-    rwa [natCard_subgroupOf_of_le hZL, natCard_subgroupOf_of_le hYL]
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hZL, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYL]
   intro y hy
   obtain ⟨w, hw, c, hc, hyc⟩ := exists_mem_commutator_mul_mem_inf_centralizer
     (Y.subgroupOf L) (Z.subgroupOf L) hcop' (x := ⟨y, hYL hy⟩) (Subgroup.mem_subgroupOf.2 hy)
   have hwG : (w : G) ∈ (⁅Y, Z⁆ : Subgroup G) := by
-    rw [commutator_subgroupOf hYL hZL] at hw
+    rw [rcs_commutator_subgroupOf hYL hZL] at hw
     exact Subgroup.mem_subgroupOf.1 hw
   have hcG : (c : G) ∈ Y ⊓ centralizer (Z : Set G) := by
     obtain ⟨hc1, hc2⟩ := Subgroup.mem_inf.1 hc
@@ -166,7 +154,7 @@ theorem subgroupOf_le_tCore_of_le_normalizer [Finite G] (hp : p.Prime) {X A P₂
     (normal_subgroupOf_of_le_normalizer_set (Subgroup.comap_mono hA)
       ((Subgroup.comap_mono hnorm).trans subgroupOf_normalizer_le_normalizer_subgroupOf))
     (isMulCommutative_subgroupOf_of_isMulCommutative hAcomm)
-  rwa [natCard_subgroupOf_of_le hP₂X]
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hP₂X]
 
 theorem commutator_le_pComplCoreIn_of_subgroupOf_le_tCore [Finite G] (hp : p.Prime)
     {X Y Z : Subgroup G} (hYX : Y ≤ X) (hZX : Z ≤ X) (hZT : Z.subgroupOf X ≤ tCore p ↥X)
@@ -184,7 +172,7 @@ theorem commutator_le_pComplCoreIn_of_subgroupOf_le_tCore [Finite G] (hp : p.Pri
   set Z' := Z.subgroupOf X with hZ'
   have hQ : Z'.map f ≤ pCore p (↥X ⧸ N) := le_tCore_iff.1 hZT
   have hYbp : ¬ p ∣ Nat.card ↥(Y'.map f) := fun h =>
-    hYp ((h.trans (natCard_map_mk'_dvd Y' N)).trans (dvd_of_eq (natCard_subgroupOf_of_le hYX)))
+    hYp ((h.trans (natCard_map_mk'_dvd Y' N)).trans (dvd_of_eq (LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYX)))
   have hinf : Y'.map f ⊓ pCore p (↥X ⧸ N) = ⊥ :=
     inf_eq_bot_of_not_dvd_natCard_of_isPGroup hp hYbp (isPGroup_pCore hp _)
   have hZbY : Z'.map f ≤ normalizer ((Y'.map f : Subgroup (↥X ⧸ N)) : Set (↥X ⧸ N)) :=
@@ -195,7 +183,7 @@ theorem commutator_le_pComplCoreIn_of_subgroupOf_le_tCore [Finite G] (hp : p.Pri
     rw [eq_bot_iff, ← hinf]
     exact le_inf (Subgroup.le_normalizer_iff_commutator_le_left.1 hZbY)
       ((Subgroup.commutator_mono le_rfl hQ).trans (Subgroup.commutator_le_right _ _))
-  rw [← commutator_subgroupOf hYX hZX]
+  rw [← rcs_commutator_subgroupOf hYX hZX]
   have h2 : (⁅Y', Z'⁆ : Subgroup ↥X).map f = ⊥ := by rw [Subgroup.map_commutator, hbot]
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h2
   exact h2
@@ -247,10 +235,10 @@ theorem le_pComplCoreIn_centralizer_of_mem_center [Finite G] [IsSimpleGroup G]
       = A.subgroupOf X := by
     have key : (X ⊓ centralizer (A : Set G)) ⊓ (P : Subgroup G) = A := by
       rw [inf_comm X, inf_assoc, inf_comm X, ← inf_assoc, hAself, inf_eq_left.2 hAX]
-    rw [centralizer_subgroupOf hAX, hScoe]
+    rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hAX, hScoe]
     simp only [Subgroup.subgroupOf, ← Subgroup.comap_inf, key]
   have hYX : Y ≤ X := hYz
-  have hYp' : ¬ p ∣ Nat.card ↥(Y.subgroupOf X) := by rwa [natCard_subgroupOf_of_le hYX]
+  have hYp' : ¬ p ∣ Nat.card ↥(Y.subgroupOf X) := by rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYX]
   have hYA' : A.subgroupOf X ≤ normalizer ((Y.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
     (Subgroup.comap_mono hYA).trans subgroupOf_normalizer_le_normalizer_subgroupOf
   exact (le_pComplCoreIn_iff_subgroupOf_le_pComplCore hYX).2
@@ -321,7 +309,7 @@ theorem le_pComplCoreIn_of_mem_controlledPlane [Finite G] [IsSimpleGroup G]
     have hZT : Z.subgroupOf X ≤ tCore p ↥X :=
       (Subgroup.comap_mono hZZP₁).trans (subgroupOf_le_tCore_of_le_normalizer hp hXsolv hXodd
         hP₂X hP₂card (le_trans inf_le_left hP₁P₂) (isMulCommutative_inf_centralizer_self P₁)
-        (le_normalizer_inf_centralizer_self_of_le_normalizer hP₂normP₁))
+        (RankThree.PartTwo.Sec15.Sylow155T.le_normalizer_inf_centralizer hP₂normP₁))
     have hYX : Y ≤ X := hYb
     have hZA : Z ≤ A := hZB.trans hBA
     have hZY : Z ≤ normalizer (Y : Set G) := hZA.trans hYA

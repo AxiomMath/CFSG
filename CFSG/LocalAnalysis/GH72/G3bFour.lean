@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GH72.L2Local
 public import CFSG.LocalAnalysis.GH72.DDLocal
 public import CFSG.Timmesfeld.Bridge.SchurNarrowCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -73,9 +76,9 @@ theorem center_S_sq_eq_one (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
   have hcomm : ∀ u ∈ 𝔖.S₁, ∀ v ∈ Subgroup.zpowers z, u * v = v * u :=
     commute_left_zpowers 𝔖 hzS₂
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).mp hx
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).mp hx
   have ha2 : a * a = 1 := by
-    have := sq_eq_one_of_mem_kleinFour h₁ ha
+    have := kleinFour_sq h₁ ha
     rwa [sq] at this
   have hb2 : b * b = 1 := by
     have hdvd : orderOf b ∣ 2 := by
@@ -106,7 +109,7 @@ theorem center_S_card (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) {z :
     rw [disjoint_iff_inf_le, le_bot_iff, eq_bot_iff]
     intro x hx
     obtain ⟨hxS₁, hxz⟩ := mem_inf.mp hx
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hxz with h | h
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hxz with h | h
     · exact h
     · exfalso
       have hzS₁ : z ∈ 𝔖.S₁ := h ▸ hxS₁
@@ -157,7 +160,7 @@ theorem eq_one_or_eq_z_of_mem_commutator (𝔖 : Sec3Setting G) (h₁ : IsKleinF
   have hwz : w ∈ Subgroup.zpowers z := by
     rw [← hZ₂]
     exact mem_inf.mpr ⟨hwD, hwC⟩
-  exact (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hwz
+  exact (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hwz
 
 theorem normalizer_fixes_z (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) {z u : G}
     (hzS₂ : z ∈ 𝔖.S₂) (hzord : orderOf z = 2) (hz1 : z ≠ 1)

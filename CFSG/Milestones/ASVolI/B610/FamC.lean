@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.B610.FamB
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem sum_rkIdx_le [Finite G] [Finite F] [DecidableEq ι]
     have hCWV : CW ≤ V := inf_le_left.trans hWV
     have hN₁V : N₁ ≤ V := sup_le hW'V hCWV
     have hcomm : ∀ {P Q : Subgroup G}, P ≤ V → Q ≤ V → ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a :=
-      fun hP hQ a ha b hb => B2F.isElemAbelian_comm hV (hP ha) (hQ hb)
+      fun hP hQ a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hP ha) (hQ hb)
     have e1 : rk ↥N₁ + rk ↥(W' ⊓ CW) = rk ↥W' + rk ↥CW :=
       B2F.rk_sup_add_rk_inf_of_commute (hcomm hW'V hCWV)
     have e2 : W' ⊓ CW = W' ⊓ Subgroup.centralizer (A : Set G) := by
@@ -144,8 +145,8 @@ theorem chain [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : ℕ} (hn 
       rk ↥(burnsideB610_famW S X V ⊓ Subgroup.centralizer (A : Set G)) +
           rkIdx (fixV (autI hV A)) = rk ↥(burnsideB610_famW S X V) := by
   have hHV : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hHV
   have hAN : A ≤ Subgroup.normalizer (V : Set G) := hA.1.trans hTV
   have hAJ : A ≤ thompsonJ T := le_iSup₂_of_le A hA le_rfl
@@ -153,7 +154,7 @@ theorem chain [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : ℕ} (hn 
     fun i hi => hAJ.trans (hFam.thomp i hi)
   have hAnLV : ∀ i ∈ S, A ≤ nLV (X i) V := fun i hi x hx => ⟨hAX i hi hx, hAN hx⟩
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hA.2.1 ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hb
   have hoff := offenderImages_isFFStarOffender hV hVT hTV ⟨A, ⟨hA, hAV⟩, rfl⟩
   have hoff1 := hoff.2.2.2 ⊥ bot_le
   rw [B1.card_bot_mul_card_fixV] at hoff1
@@ -186,7 +187,7 @@ theorem chain [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : ℕ} (hn 
   have hcount := hFam.sum_rkIdx_le hHV hAN hAX S subset_rfl
   have hWV := hFam.famW_le hHV
   have hcV : ∀ a ∈ burnsideB610_famW S X V, ∀ b ∈ V ⊓ Subgroup.centralizer (A : Set G),
-      a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV (hWV ha) hb.1
+      a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV ha) hb.1
   have hw1 := B2F.rk_sup_add_rk_inf_of_commute hcV
   have hw2 : burnsideB610_famW S X V ⊓ (V ⊓ Subgroup.centralizer (A : Set G)) =
       burnsideB610_famW S X V ⊓ Subgroup.centralizer (A : Set G) := by

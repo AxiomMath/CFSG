@@ -13,31 +13,12 @@ open CFSG.KD.Co1Odd CFSG.KC.Co1F2 CFSG.KC.M1F2
 
 attribute [local instance] vecAct vecSMul
 
-theorem mat_unpack_mul (A B : ℕ) : rowsMatrix 24 (unpackR 24 A) * rowsMatrix 24 (unpackR 24 B) =
-    rowsMatrix 24 (unpackR 24 (mulF 24 A B)) := by
-  rw [← rowsMatrix_mulRows, CFSG.KC.F2W.mulRows_unpackR]
-
-theorem mat_unpack_one : rowsMatrix 24 (unpackR 24 (idF 24)) = 1 := by
-  rw [CFSG.KC.VecK.unpackR_idF, rowsMatrix_idRows]
-
-theorem treeOK71_facts {G P par lab : List ℕ} {n : ℕ} (hT : treeOK71 G P par lab n = true) :
-    P.length = n ∧ P.getD 0 0 = idF 24 ∧ ∀ i < n, i = 0 ∨ ((par.getD i 0 < i ∧
-      lab.getD i 0 < G.length) ∧ P.getD i 0 = mulF 24 (P.getD (par.getD i 0) 0)
-        (G.getD (lab.getD i 0) 0)) := by
-  unfold treeOK71 ptsOK71 at hT
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at hT
-  obtain ⟨⟨⟨⟨h1, -⟩, -⟩, h0⟩, hall⟩ := hT
-  refine ⟨h1, h0, fun i hi => ?_⟩
-  have h := hall i (List.mem_range'_1.2 ⟨Nat.zero_le _, by omega⟩)
-  unfold ptOK71 at h
-  simpa only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] using h
-
 theorem tree71_elems {G P par lab : List ℕ} {n : ℕ} (hT : treeOK71 G P par lab n = true)
     (gens : ℕ → NativeSporadic.Co1)
     (hg : ∀ l < G.length, mat (gens l) = rowsMatrix 24 (unpackR 24 (G.getD l 0)))
     (K : Subgroup NativeSporadic.Co1) (hK : ∀ l < G.length, gens l ∈ K) :
     ∀ i < n, ∃ x ∈ K, mat x = rowsMatrix 24 (unpackR 24 (P.getD i 0)) := by
-  obtain ⟨-, h0, hall⟩ := treeOK71_facts hT
+  obtain ⟨-, h0, hall⟩ := CFSG.Sporadic.Co1.Module.Odd.treeOK71_facts73 hT
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
@@ -47,13 +28,7 @@ theorem tree71_elems {G P par lab : List ℕ} {n : ℕ} (hT : treeOK71 G P par l
       exact ⟨1, K.one_mem, by rw [map_one, h0, mat_unpack_one]⟩
     · obtain ⟨x, hxK, hx⟩ := ih _ hp (lt_trans hp hi)
       refine ⟨x * gens (lab.getD i 0), K.mul_mem hxK (hK _ hl), ?_⟩
-      rw [map_mul, hx, hg _ hl, mat_unpack_mul, ← he]
-
-theorem distinctL_nodup : ∀ L : List ℕ, distinctL L = true → L.Nodup
-  | [], _ => List.nodup_nil
-  | a :: t, h => by
-    have h' : a ∉ t ∧ distinctL t = true := by simpa [distinctL] using h
-    exact List.nodup_cons.2 ⟨h'.1, distinctL_nodup t h'.2⟩
+      rw [map_mul, hx, hg _ hl, CFSG.Sporadic.Co1.Module.Odd.rM73_mul, ← he]
 
 theorem canonL_get {L : List ℕ} (h : canonL L = true) {i : ℕ} (hi : i < L.length) :
     TwoBK.Canon (L.getD i 0) := by
@@ -61,19 +36,14 @@ theorem canonL_get {L : List ℕ} (h : canonL L = true) {i : ℕ} (hi : i < L.le
   rw [List.all_eq_true] at h
   exact beq_iff_eq.1 (h i (List.mem_range'_1.2 ⟨Nat.zero_le _, by omega⟩))
 
-theorem eq_of_mat_unpack {A B : ℕ} (hA : TwoBK.Canon A) (hB : TwoBK.Canon B)
-    (h : rowsMatrix 24 (unpackR 24 A) = rowsMatrix 24 (unpackR 24 B)) : A = B :=
-  TwoBK.eq_of_unpackR hA hB (CFSG.Sporadic.Co1.Module.rowsMatrix_injective_of_valid
-    (validRows_unpackR A) (validRows_unpackR B) h)
-
 theorem tree71_inj {P : List ℕ} (hd : distinctL P = true) (hc : canonL P = true)
     {x : ℕ → NativeSporadic.Co1} (hx : ∀ i < P.length, mat (x i) = rowsMatrix 24 (unpackR 24 (P.getD i 0)))
     {i j : ℕ} (hi : i < P.length) (hj : j < P.length) (e : x i = x j) : i = j := by
   have h := hx i hi
   rw [e, hx j hj] at h
-  have hP := eq_of_mat_unpack (canonL_get hc hi) (canonL_get hc hj) h.symm
+  have hP := U6Odd.enc_inj (canonL_get hc hi) (canonL_get hc hj) h.symm
   rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at hP
-  exact (List.Nodup.getElem_inj_iff (distinctL_nodup P hd)).1 hP
+  exact (List.Nodup.getElem_inj_iff (CFSG.Sporadic.Co1.Module.Odd.distinctL73 P hd)).1 hP
 
 theorem tree71_complete {K : Subgroup NativeSporadic.Co1} {n : ℕ}
     {x : ℕ → NativeSporadic.Co1} (hxK : ∀ i < n, x i ∈ K)
@@ -122,7 +92,7 @@ theorem tree71_point {G P par lab : List ℕ} {n : ℕ}
     (hg : ∀ l < G.length, mat (gens l) = rowsMatrix 24 (unpackR 24 (G.getD l 0)))
     (K : Subgroup NativeSporadic.Co1) (hK : ∀ l < G.length, gens l ∈ K) (hcard : Nat.card K = n) :
     ∀ y ∈ K, ∃ i < P.length, mat y = rowsMatrix 24 (unpackR 24 (P.getD i 0)) := by
-  obtain ⟨hPn, -, -⟩ := treeOK71_facts hT
+  obtain ⟨hPn, -, -⟩ := CFSG.Sporadic.Co1.Module.Odd.treeOK71_facts73 hT
   have hel := tree71_elems hT gens hg K hK
   choose x hxK hxm using hel
   let x' : ℕ → NativeSporadic.Co1 := fun i => if h : i < n then x i h else 1
@@ -160,8 +130,8 @@ theorem conj_point_facts {ρ y : NativeSporadic.Co1} {M : ℕ} (W : List ℕ) (h
       calc c * ρ * c⁻¹ * (c * ρ * c⁻¹) = c * (ρ * ρ) * c⁻¹ := by group
         _ = 1 := by rw [hρ2]; group
     have hmm : rowsMatrix 24 (unpackR 24 (mulF 24 M M)) = rowsMatrix 24 (unpackR 24 (idF 24)) := by
-      rw [← mat_unpack_mul, ← hm, ← map_mul, hsq, map_one, mat_unpack_one]
-    have e := eq_of_mat_unpack (TwoBK.canon_mulF _ _) TwoBK.canon_idF hmm
+      rw [← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, ← hm, ← map_mul, hsq, map_one, mat_unpack_one]
+    have e := U6Odd.enc_inj (TwoBK.canon_mulF _ _) TwoBK.canon_idF hmm
     unfold CFSG.KD.Co1Odd.invK
     rw [e]
     simp

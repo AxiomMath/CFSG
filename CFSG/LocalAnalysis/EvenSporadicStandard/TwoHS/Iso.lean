@@ -37,6 +37,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -48,40 +51,11 @@ section Index
 
 variable {H : Type*} [Group H] {E : Subgroup H}
 
-theorem mul_inv_mem_of_index_eq_two (hi : E.index = 2) {x a : H} (hx : x ∉ E) (ha : a ∉ E) :
-    x * a⁻¹ ∈ E := by
-  obtain ⟨b, hb⟩ := Subgroup.index_eq_two_iff.1 hi
-  have hxb : x * b ∈ E := by
-    rcases hb x with h | h
-    · exact h.1
-    · exact absurd h.1 hx
-  have hab : a * b ∈ E := by
-    rcases hb a with h | h
-    · exact h.1
-    · exact absurd h.1 ha
-  have := E.mul_mem hxb (E.inv_mem hab)
-  simpa [mul_assoc] using this
-
 end Index
 
 section Action
 
 variable {H : Type*} [Group H] {E : Subgroup H} [E.Normal]
-
-theorem ker_conjNormal : (MulAut.conjNormal : H →* MulAut E).ker = centralizer (E : Set H) := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    have := congrArg (fun α : MulAut E => (α ⟨x, hx⟩ : H)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-    calc x * g = (g * x * g⁻¹) * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    calc g * x * g⁻¹ = (x * g) * g⁻¹ := by rw [h x x.2]
-      _ = x := by group
 
 theorem conjNormal_surjective_of_card_le [Finite H]
     (h : Nat.card (MulAut E) * Nat.card (centralizer (E : Set H)) ≤ Nat.card H) :
@@ -89,7 +63,7 @@ theorem conjNormal_surjective_of_card_le [Finite H]
   have hfin : Finite E := inferInstance
   have hfa : Finite (MulAut E) := inferInstance
   have hcard := Subgroup.card_ker_mul_card_range (MulAut.conjNormal : H →* MulAut E)
-  rw [ker_conjNormal] at hcard
+  rw [BenderSuzuki.External.conjNormal_ker_eq_centralizer] at hcard
   have hpos : 0 < Nat.card (centralizer (E : Set H)) := Nat.card_pos
   have hle : Nat.card (MulAut E) ≤ Nat.card (MulAut.conjNormal : H →* MulAut E).range := by
     refine Nat.le_of_mul_le_mul_left ?_ hpos
@@ -179,7 +153,7 @@ theorem exists_mulEquiv_of_outer_involution (hi₁ : E₁.index = 2) (hi₂ : E�
     intro y hy
     have h2 : v * y * v⁻¹ = ((c ⟨y, hy⟩ : E₁) : H₁) := (hcv ⟨y, hy⟩).symm
     rw [h2, hΦ (c ⟨y, hy⟩), ← hgα ⟨y, hy⟩, ← hΦ ⟨y, hy⟩]
-  have hxv : ∀ {x : H₁}, x ∉ E₁ → x * v⁻¹ ∈ E₁ := fun hx => mul_inv_mem_of_index_eq_two hi₁ hx hv
+  have hxv : ∀ {x : H₁}, x ∉ E₁ → x * v⁻¹ ∈ E₁ := fun hx => mul_inv_mem_of_index_two hi₁ hx hv
   let ψ : H₁ → H₂ := fun x => if x ∈ E₁ then Φ x else Φ (x * v⁻¹) * g
   have hψin : ∀ {x : H₁}, x ∈ E₁ → ψ x = Φ x := fun hx => by simp [ψ, hx]
   have hψout : ∀ {x : H₁}, x ∉ E₁ → ψ x = Φ (x * v⁻¹) * g := fun hx => by simp [ψ, hx]
@@ -196,7 +170,7 @@ theorem exists_mulEquiv_of_outer_involution (hi₁ : E₁.index = 2) (hi₂ : E�
         (Subgroup.Normal.conj_mem (H := E₁) y hy v), hΦconj y hy]
       exact (by group : Φ (x * v⁻¹) * (g * Φ y * g⁻¹) * g = Φ (x * v⁻¹) * g * Φ y)
     · have hxy : x * y ∈ E₁ := by
-        have := mul_inv_mem_of_index_eq_two hi₁ hx (a := y⁻¹) (fun h => hy (by simpa using h))
+        have := mul_inv_mem_of_index_two hi₁ hx (b := y⁻¹) (fun h => hy (by simpa using h))
         simpa using this
       have hdec : x * y = (x * v⁻¹) * (v * (y * v⁻¹) * v⁻¹) := by
         have hvv : v⁻¹ * v⁻¹ = 1 := by
@@ -236,7 +210,7 @@ theorem exists_mulEquiv_of_outer_involution (hi₁ : E₁.index = 2) (hi₂ : E�
       refine ⟨w, ?_⟩
       change ψ w = z
       rw [hψin w.2, hΦ w, hw]
-    · have hzg : z * g⁻¹ ∈ E₂ := mul_inv_mem_of_index_eq_two hi₂ hz hgE
+    · have hzg : z * g⁻¹ ∈ E₂ := mul_inv_mem_of_index_two hi₂ hz hgE
       obtain ⟨w, hw⟩ := φ.surjective ⟨z * g⁻¹, hzg⟩
       have hwv : (w : H₁) * v ∉ E₁ := fun h => hv (by simpa using E₁.mul_mem (E₁.inv_mem w.2) h)
       refine ⟨(w : H₁) * v, ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7D
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,10 +34,10 @@ theorem E_eq_B_sup (yi : X) : S.E yi = S.B ⊔ zpowers yi := by
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
   · refine sup_le ?_ ?_
     · rw [B, closure_le]
       intro g hg
@@ -360,14 +361,14 @@ theorem exists_normalizer_conj_eq_t {yi : X} (hyi : yi = S.y ∨ yi = S.x * S.y)
       _ = S.t := hmt
   rcases S.eq_E_of_elem hE'T hE'el hE'card with h1 | h1 <;> rcases hyi with rfl | rfl
   · refine ⟨m * h⁻¹, ?_, hconjt⟩
-    refine mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     have : (m * h⁻¹) * a * (m * h⁻¹)⁻¹ ∈ E' := ⟨a, ha, rfl⟩
     rwa [h1] at this
   · exact absurd ⟨(m * h⁻¹)⁻¹, by rw [← h1, hE', Subgroup.map_map]; ext a; simp [MulAut.conj_apply,
       mul_assoc]⟩ hnot
   · exact absurd ⟨m * h⁻¹, h1⟩ hnot
   · refine ⟨m * h⁻¹, ?_, hconjt⟩
-    refine mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     have : (m * h⁻¹) * a * (m * h⁻¹)⁻¹ ∈ E' := ⟨a, ha, rfl⟩
     rwa [h1] at this
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FinPackCount
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 
 public section
 
@@ -70,14 +71,14 @@ theorem bitS_eq (hn : n ≤ 16) (σ : Perm (Fin n)) (i : Fin n) :
   · rw [ite_eq_left h, Bool.eq_false_iff.2 fun e => h ((beq_rd_iff hn σ i).1 e)]
 
 theorem card_support_eq_supK (hn : n ≤ 16) (σ : Perm (Fin n)) :
-    σ.support.card = supK n (enc σ) := by
+    σ.supportFinset.card = supK n (enc σ) := by
   rw [supK, sumLtK_eq, ← Fin.sum_univ_eq_sum_range
       (fun i => (Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq (rd (enc σ) i) i) : ℕ)) n,
-    Finset.card_eq_sum_ones, Perm.support, Finset.sum_filter]
+    Finset.card_eq_sum_ones, Perm.supportFinset, Finset.sum_filter]
   exact Finset.sum_congr rfl fun i _ => (bitS_eq hn σ i).symm
 
 theorem disjoint_support_iff (hn : n ≤ 16) (σ τ : Perm (Fin n)) :
-    Disjoint σ.support τ.support ↔ disjK n (enc σ) (enc τ) = true := by
+    Disjoint σ.supportFinset τ.supportFinset ↔ disjK n (enc σ) (enc τ) = true := by
   rw [Finset.disjoint_left, disjK, allLtK_iff]
   constructor
   · intro H j hj
@@ -86,12 +87,12 @@ theorem disjoint_support_iff (hn : n ≤ 16) (σ τ : Perm (Fin n)) :
     by_cases h : σ ⟨j, hj⟩ = ⟨j, hj⟩
     · rw [e1.2 h]
     · have h2 : τ ⟨j, hj⟩ = ⟨j, hj⟩ := by
-        have := H (Perm.mem_support.2 h)
-        rwa [Perm.mem_support, not_not] at this
+        have := H (Perm.mem_supportFinset_iff.2 h)
+        rwa [Perm.mem_supportFinset_iff, not_not] at this
       rw [Bool.eq_false_iff.2 fun e => h (e1.1 e)]
       exact e2.2 h2
   · intro H i hi h2
-    rw [Perm.mem_support] at hi h2
+    rw [Perm.mem_supportFinset_iff] at hi h2
     have : Bool.rec (motive := fun _ => Bool) (Nat.beq (rd (enc τ) i) i) true
         (Nat.beq (rd (enc σ) i) i) = true := H i i.isLt
     rw [Bool.eq_false_iff.2 fun e => hi ((beq_rd_iff hn σ i).1 e)] at this

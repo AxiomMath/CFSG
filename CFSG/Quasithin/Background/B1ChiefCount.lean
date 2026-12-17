@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.B1MoreChief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,40 +14,6 @@ namespace CFSG.Quasithin.ChiefCount
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_of_le_normalizer {A X : Subgroup G}
-    (h : X ≤ Subgroup.normalizer (A : Set G)) : ⁅A, X⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha x hx
-  have h1 : x * a⁻¹ * x⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (h hx) a⁻¹).mp (A.inv_mem ha)
-  have e : ⁅a, x⁆ = a * (x * a⁻¹ * x⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact A.mul_mem ha h1
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hA, hB⟩
-
-theorem inf_sup_le {H K J : Subgroup G} (hHK : H ≤ K)
-    (hHJ : H ≤ Subgroup.normalizer (J : Set G)) : K ⊓ (H ⊔ J) ≤ H ⊔ (K ⊓ J) := by
-  rintro g ⟨hgK, hgHJ⟩
-  have hg : g ∈ (H : Set G) * (J : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right H J hHJ]
-    exact hgHJ
-  obtain ⟨h, hh, j, hj, rfl⟩ := Set.mem_mul.mp hg
-  have hjK : j ∈ K := by
-    have := K.mul_mem (K.inv_mem (hHK hh)) hgK
-    simpa using this
-  exact Subgroup.mul_mem_sup hh ⟨hjK, hj⟩
 
 theorem commutator_sup_le {H B X : Subgroup G} (hH : ⁅H, X⁆ ≤ B)
     (hXB : X ≤ Subgroup.normalizer (B : Set G)) (hHB : H ≤ Subgroup.normalizer (B : Set G)) :
@@ -98,15 +69,15 @@ theorem inf_factor {X A B N : Subgroup G} (hc : IsTwoChiefFactor X A B) (hn : ¬
     IsTwoChiefFactor X (A ⊓ N) (B ⊓ N) ∧ ¬ ⁅A ⊓ N, X⁆ ≤ B ⊓ N := by
   obtain ⟨hBA, hAX, hXA, hXB, hmin, h2⟩ := hc
   have hXAN : X ≤ Subgroup.normalizer ((A ⊓ N : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hXA hx) (hXN hx)
+    mem_normalizer_inf_of_mem (hXA hx) (hXN hx)
   have hXBN : X ≤ Subgroup.normalizer ((B ⊓ N : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hXB hx) (hXN hx)
+    mem_normalizer_inf_of_mem (hXB hx) (hXN hx)
   have hANB : A ⊓ N ≤ Subgroup.normalizer (B : Set G) := (inf_le_left.trans hAX).trans hXB
   have hAB : (A ⊓ N) ⊔ B = A := by
     by_contra hne
     refine hmin ((A ⊓ N) ⊔ B) (lt_of_le_of_ne le_sup_right fun h => hin ?_)
       (lt_of_le_of_ne (sup_le inf_le_left hBA.le) hne) fun x hx =>
-        mem_normalizer_sup (hXAN hx) (hXB hx)
+        mem_normalizer_sup' (hXAN hx) (hXB hx)
     rw [h]
     exact le_sup_left
   refine ⟨⟨lt_of_le_of_ne (inf_le_inf_right N hBA.le) fun h => hin (h ▸ inf_le_left),
@@ -124,7 +95,7 @@ theorem inf_factor {X A B N : Subgroup G} (hc : IsTwoChiefFactor X A B) (hn : ¬
       exact h4.trans (sup_le le_rfl hC1.le)
     exact hmin (C ⊔ B) (lt_of_le_of_ne le_sup_right (Ne.symm h1))
       (lt_of_le_of_ne (sup_le (hC2.le.trans inf_le_left) hBA.le) h3) fun x hx =>
-        mem_normalizer_sup (hXC hx) (hXB hx)
+        mem_normalizer_sup' (hXC hx) (hXB hx)
   ·
     obtain ⟨k, hk⟩ := h2 a ha.1
     exact ⟨k, hk, N.pow_mem ha.2 _⟩
@@ -132,17 +103,6 @@ theorem inf_factor {X A B N : Subgroup G} (hc : IsTwoChiefFactor X A B) (hn : ¬
     apply hn
     rw [← hAB]
     exact commutator_sup_le (hle.trans inf_le_left) hXB hANB
-
-theorem pow_mul_mem {N : Subgroup G} {a n : G} (ha : a ∈ Subgroup.normalizer (N : Set G))
-    (hn : n ∈ N) : ∀ m : ℕ, ∃ n' ∈ N, (a * n) ^ m = a ^ m * n'
-  | 0 => ⟨1, N.one_mem, by simp⟩
-  | m + 1 => by
-    obtain ⟨n', hn', e⟩ := pow_mul_mem ha hn m
-    refine ⟨a⁻¹ * n' * a * n, N.mul_mem ?_ hn, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) n').mp hn'
-      simpa using this
-    · rw [pow_succ, e, pow_succ]
-      group
 
 theorem sup_factor {X A B N : Subgroup G} (hc : IsTwoChiefFactor X A B) (hn : ¬ ⁅A, X⁆ ≤ B)
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hNX : N ≤ X) (hab : A ⊓ N ≤ B) :
@@ -153,8 +113,8 @@ theorem sup_factor {X A B N : Subgroup G} (hc : IsTwoChiefFactor X A B) (hn : ¬
   have hNA : N ≤ Subgroup.normalizer (A : Set G) := hNX.trans hXA
   have hded : A ⊓ (B ⊔ N) ≤ B := (inf_sup_le hBA.le hBN).trans (sup_le le_rfl hab)
   refine ⟨⟨lt_of_le_of_ne (sup_le_sup_right hBA.le N) fun h => ?_, sup_le hAX hNX,
-    fun x hx => mem_normalizer_sup (hXA hx) (hXN hx),
-    fun x hx => mem_normalizer_sup (hXB hx) (hXN hx), fun C hC1 hC2 hXC => ?_,
+    fun x hx => mem_normalizer_sup' (hXA hx) (hXN hx),
+    fun x hx => mem_normalizer_sup' (hXB hx) (hXN hx), fun C hC1 hC2 hXC => ?_,
     fun x hx => ?_⟩, fun hle => ?_⟩
   ·
     apply (not_le_of_gt hBA)
@@ -173,21 +133,21 @@ theorem sup_factor {X A B N : Subgroup G} (hc : IsTwoChiefFactor X A B) (hn : ¬
     · apply (not_le_of_gt hC2)
       exact sup_le (h4 ▸ inf_le_left) hNC
     exact hmin (C ⊓ A) (lt_of_le_of_ne (le_inf hBC hBA.le) (Ne.symm h1))
-      (lt_of_le_of_ne inf_le_right h4) fun x hx => mem_normalizer_inf (hXC hx) (hXA hx)
+      (lt_of_le_of_ne inf_le_right h4) fun x hx => mem_normalizer_inf_of_mem (hXC hx) (hXA hx)
   ·
     have hx' : x ∈ (A : Set G) * (N : Set G) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right A N hAN]
       exact hx
     obtain ⟨a, ha, n, hn', rfl⟩ := Set.mem_mul.mp hx'
     obtain ⟨k, hk⟩ := h2 a ha
-    obtain ⟨n', hn'', e⟩ := pow_mul_mem (hAN ha) hn' (2 ^ k)
+    obtain ⟨n', hn'', e⟩ := pow_mul_mem_of_mem_normalizer (hAN ha) hn' (2 ^ k)
     refine ⟨k, ?_⟩
     rw [e]
     exact Subgroup.mul_mem_sup hk hn''
   ·
     apply hn
     refine le_trans (le_inf ?_ ?_) hded
-    · exact commutator_le_of_le_normalizer hXA
+    · exact comm_le_of_le_normalizer hXA
     · exact (Subgroup.commutator_mono le_sup_left le_rfl).trans hle
 
 theorem split {X N₁ N N₂ : Subgroup G} (hN₁ : N₁ ≤ N) (hN₂ : N ≤ N₂) (hN₂X : N₂ ≤ X)

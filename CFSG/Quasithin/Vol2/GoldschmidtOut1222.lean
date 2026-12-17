@@ -27,21 +27,25 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -101,15 +105,6 @@ theorem autFourthPowerInner_of_card_le {X : Type*} [Group X] [Finite X]
   · rw [h]
     norm_num
 
-theorem center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hp : ¬ (Nat.card X).Prime) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative X :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm⟩⟩
-    exact hp (Group.is_simple_iff_prime_card.mp ‹_›)
-
 theorem pow_four_mem_sup_centralizer {Γ : Type*} [Group Γ] {A : Subgroup Γ}
     (h : AutFourthPowerInner ↥A) {x : Γ} (hx : x ∈ Subgroup.normalizer (A : Set Γ)) :
     x ^ 4 ∈ A ⊔ Subgroup.centralizer (A : Set Γ) := by
@@ -130,15 +125,6 @@ theorem pow_four_mem_sup_centralizer {Γ : Type*} [Group Γ] {A : Subgroup Γ}
   have := Subgroup.mul_mem_sup a.2 hc
   rwa [mul_inv_cancel_left] at this
 
-theorem center_sl_zmod_two_eq_bot (n : ℕ) [NeZero n] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  refine center_sl_eq_bot fun r hr => ?_
-  have h01 : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by decide
-  rcases h01 r with rfl | rfl
-  · rw [zero_pow (NeZero.ne n)] at hr
-    exact absurd hr (by decide)
-  · rfl
-
 theorem card_mulAut_sl_zmod_two_le {n : ℕ} (hn : 3 ≤ n) :
     Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin n) (ZMod 2))) ≤
       2 * Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
@@ -150,7 +136,7 @@ theorem card_mulAut_sl_zmod_two_le {n : ℕ} (hn : 3 ≤ n) :
 theorem autFourthPowerInner_sl_zmod_two {n : ℕ} (hn : 3 ≤ n) :
     AutFourthPowerInner (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
   have : NeZero n := ⟨by omega⟩
-  exact autFourthPowerInner_of_card_le (center_sl_zmod_two_eq_bot n)
+  exact autFourthPowerInner_of_card_le (center_sl_zmodTwo_eq_bot n)
     (card_mulAut_sl_zmod_two_le hn)
 
 theorem autFourthPowerInner_alternatingGroup {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
@@ -163,10 +149,10 @@ theorem autFourthPowerInner_alternatingGroup {n : ℕ} (h5 : 5 ≤ n) (h8 : n �
 
 theorem autFourthPowerInner_u33Pres :
     AutFourthPowerInner U33G := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have : IsSimpleGroup U33G := isSimpleGroup_u33Pres
   have hcard : Nat.card U33G = 6048 := card_u33Pres
-  refine autFourthPowerInner_of_card_le (center_eq_bot_of_isSimpleGroup ?_) ?_
+  refine autFourthPowerInner_of_card_le (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_) ?_
   · rw [hcard]
     norm_num
   · rw [hcard]

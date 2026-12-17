@@ -25,16 +25,6 @@ theorem selCls_map (D : Data) (f : List (ℕ × List ℤ) → Bool) :
     selCls D (D.cls.map f) = D.cls.filter f :=
   filter_zip_map f D.cls
 
-theorem card_eq_length_of_mem_iff {G : Type*} [Group G] {T : Subgroup G} {l : List G}
-    (hl : l.Nodup) (h : ∀ x, x ∈ T ↔ x ∈ l) : Nat.card T = l.length := by
-  rw [← Nat.card_fin l.length]
-  symm
-  refine Nat.card_eq_of_bijective (fun i : Fin l.length => (⟨l.get i, (h _).2 (List.get_mem ..)⟩ :
-    T)) ⟨fun i j hij => (hl.get_inj_iff).1 (congrArg Subtype.val hij), ?_⟩
-  rintro ⟨x, hx⟩
-  obtain ⟨i, hi⟩ := List.get_of_mem ((h x).1 hx)
-  exact ⟨i, Subtype.ext hi⟩
-
 variable {D : Data} {M : Subgroup (Equiv.Perm (Fin D.n))} {genG : ℤ → M}
 
 section

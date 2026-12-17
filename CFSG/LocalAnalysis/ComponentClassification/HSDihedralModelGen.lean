@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralModelStd
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem exists_conj_rStd (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq (PSL2 F) (stdSylow F hodd hsq hq4) T
   have hD : ∀ d : PSL2 F, d ∈ (T : Subgroup (PSL2 F)) ↔ h⁻¹ * d * h ∈ stdT F := by
     intro d
-    rw [← hh, mem_smul_sylow_iff, coe_stdSylow]
+    rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow]
   refine ⟨incl F h, ⟨h, rfl⟩, fun g => ⟨?_, ?_⟩⟩
   · rintro ⟨d, hd, rfl⟩
     exact ⟨h⁻¹ * d * h, (hD d).mp hd, by simp only [map_mul, map_inv]⟩
@@ -79,7 +80,7 @@ theorem right_sq_of_commute {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat
     (hk : x ^ 2 ^ k = 1) (hx : ∀ d ∈ (T : Subgroup (PSL2 F)).map (incl F), x * d = d * x) :
     x.right ^ 2 = 1 := by
   have hk' : x.right ^ 2 ^ k = 1 := by
-    rw [← right_pow, hk]; rfl
+    rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hk]; rfl
   rcases Nat.even_or_odd f with hfe | hfo
   · obtain ⟨hsq, hq4, hn⟩ := facts_of_even hp hp2 hF hfe
     obtain ⟨c, -, hc⟩ := exists_conj_rStd hodd hsq hq4 T

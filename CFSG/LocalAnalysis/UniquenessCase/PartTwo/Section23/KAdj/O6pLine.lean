@@ -25,7 +25,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -33,7 +32,6 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.BNPair.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
@@ -66,14 +64,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsFive
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 public import CFSG.Models.Transport
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -108,6 +104,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.IIIaResidualDefs
 import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -137,7 +135,7 @@ theorem map_symm_plusFlagStab_one (K : Type) [Field K] :
     Subgroup.comap_map_eq_self_of_injective (splitE K).subtype_injective]
   rw [Subgroup.map_map, show (plusDerivedEquiv 3 K le_rfl).symm.toMonoidHom.comp
     (plusDerivedEquiv 3 K le_rfl).toMonoidHom = MonoidHom.id _ from
-    MulEquiv.toMonoidHom_symm_comp_toMonoidHom _, Subgroup.map_id]
+    MonoidHom.ext fun x => (plusDerivedEquiv 3 K le_rfl).symm_apply_apply x, Subgroup.map_id]
 
 theorem map_symm_posUnip_subgroupOf (K : Type) [Field K] :
     ((posUnip 3 K).subgroupOf (splitE K)).map (plusDerivedEquiv 3 K le_rfl).symm.toMonoidHom =
@@ -145,7 +143,7 @@ theorem map_symm_posUnip_subgroupOf (K : Type) [Field K] :
   rw [← plusDerivedUnipotent_map 3 K le_rfl, Subgroup.map_map,
     show (plusDerivedEquiv 3 K le_rfl).symm.toMonoidHom.comp
       (plusDerivedEquiv 3 K le_rfl).toMonoidHom = MonoidHom.id _ from
-      MulEquiv.toMonoidHom_symm_comp_toMonoidHom _, Subgroup.map_id]
+      MonoidHom.ext fun x => (plusDerivedEquiv 3 K le_rfl).symm_apply_apply x, Subgroup.map_id]
 
 theorem exists_sylow_plusDerivedUnipotent (K : Type) [Field K] [Finite K] [CharP K 2] :
     ∃ U : Sylow 2 ↥(StatedOmega (StatedQuadPlus 3 K)),
@@ -200,7 +198,7 @@ theorem kAdjAt_omegaPlusSix (W : Type) [CommGroup W] [Finite W] (H : Subgroup (M
   obtain ⟨-, -, K, hKf, hKfin, hKcard, hreal⟩ := h
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hKcard
   exact kAdjAt_of_realizes_omegaPlusSix H hKcard (by omega) hreal
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE

@@ -111,7 +111,7 @@ private theorem g5_f4_short_pinnedX_commute
     norm_num at hip
   have hne' : α ≠ -γ := by
     rintro rfl
-    rw [CFSG.LieType.Chevalley.iform_neg_left, hlenγ] at hip
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hlenγ] at hip
     norm_num at hip
   obtain ⟨row, hrow, w, hw1, hw2⟩ := g5_exists_pairTable_row_gen hα hγ hne hne'
   have c1 : iform (orbitCertRoot (langTag .F4) row.1) (orbitCertRoot (langTag .F4) row.1) = 2 := by
@@ -262,16 +262,6 @@ private theorem g5_f4_commute_all
   · exact g5_f4_commute_of_lt i j h A B
   · exact (g5_f4_commute_of_lt j i h B A).symm
 
-private theorem g5_list_map_rootReflection_prod_smul
-    {τ : Tag} (l : List (Fin τ.rank → ℤ))
-    (hl : ∀ β ∈ l, IsRoot τ β) (v : Fin τ.rank → ℤ) :
-    (l.map rootReflection).prod • v = l.foldr (fun β u => u - corootPair β u • β) v := by
-  induction l with
-  | nil => simp
-  | cons β l ih =>
-    rw [List.map_cons, List.prod_cons, mul_smul, ih fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ),
-      rootReflection_smul (hl β List.mem_cons_self), List.foldr_cons]
-
 private theorem g5_f4_foldr_single : ∀ j : Fin (langTag .F4).rank,
     (List.ofFn g5_betaF4).foldr (fun β u => u - corootPair β u • β)
       (Pi.single j 1 : Fin (langTag .F4).rank → ℤ) = -Pi.single j 1 := by
@@ -284,42 +274,19 @@ private theorem g5_f4_frame_single
   have hmap : (List.ofFn fun i : Fin 4 => rootReflection (g5_betaF4 i)) =
       (List.ofFn g5_betaF4).map rootReflection := by
     rw [List.map_ofFn]; rfl
-  rw [hmap, g5_list_map_rootReflection_prod_smul _ _ _]
+  rw [hmap, LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul _ _ _]
   · exact g5_f4_foldr_single j
   · intro β hβ
     obtain ⟨i, hi⟩ := (List.mem_ofFn' g5_betaF4 β).1 hβ
     rw [← hi]
     exact g5_betaF4_isRoot i
 
-private theorem g5_smul_eq_neg_of_single {τ : Tag} {w : WeylGroup τ}
-    (h : ∀ i, w • (Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single i 1) (v : Fin τ.rank → ℤ) :
-    w • v = -v := by
-  have hlin : weylAction (isFiniteType_cartan τ) w = -LinearMap.id := by
-    refine LinearMap.pi_ext fun i x => ?_
-    rw [← mul_one x, ← smul_eq_mul, Pi.single_smul, map_smul, ← smul_def, h i]
-    simp
-  rw [smul_def, hlin]
-  simp
-
-private theorem g5_ggLangReidx_roundtrip {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
-    ggLangReidx h (ggLangReidx h.symm v) = v := by
-  subst h
-  funext j
-  simp [ggLangReidx]
-
-private theorem g5_permLattice_permCongr_one {τ : Tag} {R : ℕ} (h : R = τ.rank)
-    (v : Fin τ.rank → ℤ) :
-    permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) v = v := by
-  change permLattice (Equiv.permCongr (finCongr h) (Equiv.refl _)) v = v
-  rw [Equiv.permCongr_refl]
-  rfl
-
 private theorem g5_GGCommPi_F4
     {p f : ℕ} (ht : GGExcFive .F4)
     (u : WeylGroup (langTag .F4)) : GGCommPi .F4 p f ht u := by
   intro v
-  rw [piB_F4, g5_permLattice_permCongr_one (rank_eq_langTag f ht) v,
-    g5_permLattice_permCongr_one (rank_eq_langTag f ht) (u • v)]
+  rw [piB_F4, permLattice_permCongr_one_aux (rank_eq_langTag f ht) v,
+    permLattice_permCongr_one_aux (rank_eq_langTag f ht) (u • v)]
 
 theorem ggG5_frame_neg_F4
     {p f : ℕ} (ht : GGExcFive .F4) (hf : 1 ≤ f) (hε : eps p f = -1) :
@@ -328,7 +295,7 @@ theorem ggG5_frame_neg_F4
   let β : Fin 4 → (Fin (ggU (absTag .F4) 6 f).D.rank → ℤ) :=
     fun i => ggLangReidx hR.symm (g5_betaF4 i)
   have hβreidx : ∀ i, ggLangReidx hR (β i) = g5_betaF4 i := fun i =>
-    g5_ggLangReidx_roundtrip hR (g5_betaF4 i)
+    dictOrb_reidx_symm hR (g5_betaF4 i)
   have hroot : ∀ i, β i ∈ (ggU (absTag .F4) 6 f).D.roots := by
     intro i
     rw [mem_roots_iff_isRoot f ht, hβreidx i]
@@ -356,8 +323,8 @@ theorem ggG5_frame_neg_F4
       funext i
       exact congrArg rootReflection (hβreidx i)
     rw [hprod, show ggGraphLat .F4 u = u from rfl]
-    rw [g5_smul_eq_neg_of_single (fun j => g5_f4_frame_single j) u, hε]
-    rw [piB_F4, g5_permLattice_permCongr_one hR u]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux.smul_eq_neg_of_single (fun j => g5_f4_frame_single j) u, hε]
+    rw [piB_F4, permLattice_permCongr_one_aux hR u]
     simp
   have hrf : ∀ α ∈ (ggU (absTag .F4) 6 f).D.roots, latPerm (piB .F4 p f) α = α →
       ∃ i, ∃ u : WeylGroup (langTag .F4), GGCommPi .F4 p f ht u ∧

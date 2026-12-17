@@ -39,7 +39,7 @@ theorem s16sp_exists_invariant_quad [Finite G] [Finite M] [Finite E]
   obtain ⟨ψ, hψz⟩ : ∃ ψ : M →ₗ[ZMod 2] ZMod 2, ψ z = 1 :=
     Module.Projective.exists_dual_eq_one (ZMod 2) hz0
   have hcWZ : extCocycle ρM ρE s ψ ∈ Z1 (Representation.dual ρE) :=
-    s16sp_extCocycle_mem ρM ρE q s hqρ hsq hZ ψ
+    Quasithin.extCocycle_mem ρM ρE q s hqρ hsq hZ ψ
   have hcWB : extCocycle ρM ρE s ψ ∉ B1 (Representation.dual ρE) :=
     s16sp_extCocycle_not_mem_B1 ρM ρE q s hqρ hsq hZ hperf ψ hz hψz
   obtain ⟨c₀, hc₀, hc₀Z, hc₀B⟩ := s16sp_c0 ρE q₀ b₀ hq₀ hb₀ hnoinv

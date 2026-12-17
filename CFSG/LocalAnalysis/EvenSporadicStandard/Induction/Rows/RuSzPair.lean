@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsRu
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public noncomputable section
 
@@ -34,12 +37,12 @@ theorem exists_std_equiv {Y : Type} [Group Y] (hY : IsSporadic Y .Ru) {u : Y}
   obtain ⟨e₀⟩ := CFSG.EvenSporadicStandard.TwoRu.nonempty_mulEquiv_ruP_of_isSporadic hY
   have hv : orderOf (e₀ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
   have hcv : Nat.card (centralizer ({e₀ u} : Set ruP)) = 116480 := by
-    rw [card_centralizer_equiv]
+    rw [OddTranspositions.PartThree.card_centralizer_mulEquiv]
     exact hcu
   have ha : orderOf ruA0' = 2 := by
     rw [← Subgroup.orderOf_coe]
     exact orderOf_ruA0
-  obtain ⟨c, hc⟩ := isConj_iff.1 (ruP_isConj_B (e₀ u) ruA0' hv ha hcv card_centralizer_ruA0')
+  obtain ⟨c, hc⟩ := isConj_iff.1 (ruP_isConj_B (e₀ u) ruA0' hv ha hcv FactsA.card_centralizer_ruA0')
   refine ⟨e₀.trans (MulAut.conj c), ?_⟩
   simpa [MulAut.conj_apply] using hc
 

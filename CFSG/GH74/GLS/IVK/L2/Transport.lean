@@ -260,3 +260,23 @@ theorem innAut_relIndex_two (h : L2Field F) : (innAut K).relIndex (innDiagSub e)
 end Finite
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.GH74.GLS.IVK
+open Subgroup
+open CFSG
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K] (e : K ≃* L2 F)
+
+omit [Finite K] in
+public theorem innDiagHom_toPGL (k : K) :
+    innDiagHom e (Matrix.ProjectiveSpecialLinearGroup.toPGL (toPSL e k)) = MulAut.conj k := by
+  ext x
+  apply (toPSL e).injective
+  apply Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
+  rw [toPGL_toPSL_innDiagHom]
+  simp [MulAut.conj_apply]
+
+end CFSG.GH74.GLS.IVK

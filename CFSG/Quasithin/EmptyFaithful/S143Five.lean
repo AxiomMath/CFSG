@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S143FiveAux
 public import CFSG.Quasithin.EmptyFaithful.S142Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_isPGroup_index_quot_of_relIndex {G : Type*} [Group G] [Finite G] 
   have hNn : N.Normal := CFSG.LieType.BorelTits.pCore_normal 2
   have hOT : pCoreOf 2 H ≤ T :=
     A4.le_of_normal_of_isSylowTwoOf hSyl (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
-      (by rw [pCoreOf, A4.subgroupOf_map_subtype']; exact hNn)
+      (by rw [pCoreOf, subgroupOf_subtype_map]; exact hNn)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
   have hNle : N ≤ T.subgroupOf H := fun n hn => hOT ⟨n, hn, rfl⟩
   let π : H →* OTwoQuot H := QuotientGroup.mk' N

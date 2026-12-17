@@ -5,16 +5,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndPermModel
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma42C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.HarrisEnd
 
 open CFSG Subgroup CFSG.ComponentClassification.PSL3Four
-
-theorem le_card_of_lieModel_psl2 {Z : Type} [Group Z] {p m : ℕ} (hp2 : p ≠ 2)
-    (h16 : 16 ∣ p ^ (2 * m) - 1) (h : Blueprint.LieModel Z .PSL 2 p m) : 168 ≤ Nat.card Z :=
-  CFSG.ComponentClassification.HarrisLit.Hin.le_card_of_lieModel_psl2_sixteen hp2 h16 h
 
 theorem layerIn_eq_self_of_isSimpleGroup {G : Type*} [Group G] [Finite G] {F : Subgroup G}
     [IsSimpleGroup ↥F] (hne : GSThmB.layerIn F ≠ ⊥) : GSThmB.layerIn F = F := by
@@ -28,7 +26,7 @@ variable {Y : Type} [Group Y]
 
 theorem nonempty_l34Model (hY : Blueprint.LieModel Y .PSL 3 2 2) :
     Nonempty (PermAutModel Y S R) := by
-  obtain ⟨θ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hY
+  obtain ⟨θ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hY
   obtain ⟨e, he, -⟩ := full_automorphism_action
   exact nonempty_permAutModel θ S_le_R e he
 
@@ -39,7 +37,7 @@ theorem nonempty_centralizer_conj_equiv {x r c : Equiv.Perm (Fin 42)} (hc : c �
 
 theorem card_centralizer_conj_r₂R (c : R) :
     Nat.card (centralizer ({c * r₂R * c⁻¹} : Set R)) = 672 := by
-  rw [← card_centralizer_r₂R, ← map_conj_centralizer (G := R) c r₂R]
+  rw [← card_centralizer_r₂R, ← map_conj_cen (G := R) c r₂R]
   exact Subgroup.card_map_of_injective (MulAut.conj c).injective
 
 theorem card_le_32_of_dvd {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
@@ -79,7 +77,7 @@ theorem l34_outer_facts [Finite Y] (hY : Blueprint.LieModel Y .PSL 3 2 2) {τ : 
   have hr2 : orderOf r = 2 := by rw [hr, MulEquiv.orderOf_eq]; exact hτ2
   have hrS : (r : Equiv.Perm (Fin 42)) ∉ S := fun h => hout ((M.mem_innAut_iff τ).mpr h)
   have hK168 : 168 ≤ Nat.card ↥(fixedPoints τ) :=
-    (le_card_of_lieModel_psl2 hp2 h16 hK).trans (Subgroup.card_le_of_le (map_subtype_le _))
+    (Hin.le_card_of_lieModel_psl2_sixteen hp2 h16 hK).trans (Subgroup.card_le_of_le (map_subtype_le _))
   obtain ⟨φ⟩ := M.nonempty_fixedPoints_equiv τ
   obtain ⟨c, hc, hrc⟩ : ∃ c ∈ R, (r : Equiv.Perm (Fin 42)) = c * r₂ * c⁻¹ := by
     rcases (orderOf_eq_two_iff r).mp hr2 with h | h | h | h
@@ -113,7 +111,7 @@ theorem l34_outer_facts [Finite Y] (hY : Blueprint.LieModel Y .PSL 3 2 2) {τ : 
     have : IsSimpleGroup ↥(fixedPoints τ) := (φ.trans ψ₂).isSimpleGroup
     have hne : GSThmB.layerIn (fixedPoints τ) ≠ ⊥ := by
       intro h
-      have := le_card_of_lieModel_psl2 hp2 h16 hK
+      have := Hin.le_card_of_lieModel_psl2_sixteen hp2 h16 hK
       rw [h, card_bot] at this
       omega
     refine ⟨layerIn_eq_self_of_isSimpleGroup hne, ?_⟩

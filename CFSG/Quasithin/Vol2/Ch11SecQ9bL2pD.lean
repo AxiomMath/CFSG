@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bL2pC
 public import CFSG.Quasithin.Vol2.Ch11SecA12B
 public import CFSG.Quasithin.Vol2.Ch11SecA12Out
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,7 +32,7 @@ theorem not_isSL3_of_centralizes (hFb : Facts12b) (hC : CartanFacts) (hF : Facts
   have hX1L : xOne X (LOf L V₁) ≤ L := fun x hx => (hX.1 hx.1).1
   obtain ⟨hX1N, hNle⟩ := zL_le_of_isSL3 hFb hC hF hN h1102 h hV₁ hV₂ hX hSL
   have hOLT : pCoreOf 2 L ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_inf_L h)).trans inf_le_left
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_inf_L h)).trans inf_le_left
   have hTN : T ≤
       Subgroup.normalizer ((L ⊓ sectionCentralizer L (pCoreOf 2 L) : Subgroup G) : Set G) :=
     h.normal.trans (normalizer_le_normalizer_zL L)
@@ -40,7 +43,7 @@ theorem not_isSL3_of_centralizes (hFb : Facts12b) (hC : CartanFacts) (hF : Facts
       oTwoUpper (L ⊓ sectionCentralizer L (pCoreOf 2 L)) := by
     rw [hXT]
     refine le_antisymm ((Subgroup.closure_le _).mpr fun x hx => ?_) (oTwoUpper_mono le_sup_left)
-    exact mem_oTwoUpper_of_odd (SecS.mem_of_mem_sup_of_odd hT2 hTN hx.1 hx.2) hx.2
+    exact mem_oTwoUpper_of_odd (odd_mem_of_sup hT2 hTN hx.1 hx.2) hx.2
   set Y := oTwoUpper (xOne X (LOf L V₁) ⊔ T) with hYdef
   have hLTY : L ⊔ T ≤ Subgroup.normalizer (Y : Set G) := by
     rw [hYN]
@@ -57,19 +60,19 @@ theorem not_isSL3_of_centralizes (hFb : Facts12b) (hC : CartanFacts) (hF : Facts
       fun k hk => hcomm x hx k hk⟩
   have hYC : Y ≤ sectionCentralizer K (pCoreOf 2 K) :=
     (oTwoUpper_mono (sup_le_sup_right hX1C T)).trans ((Subgroup.closure_le _).mpr
-      fun x hx => SecS.mem_of_mem_sup_of_odd hT2 hTC hx.1 hx.2)
+      fun x hx => odd_mem_of_sup hT2 hTC hx.1 hx.2)
   have hOKT : pCoreOf 2 K ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_inf_K h hV₁ hK hNK)).trans inf_le_left
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_inf_K h hV₁ hK hNK)).trans inf_le_left
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := le_sup_right.trans hLTY
   have hYY : oTwoUpper (Y ⊔ pCoreOf 2 K) = Y := by
     refine le_antisymm ((Subgroup.closure_le _).mpr fun x hx =>
-      SecS.mem_of_mem_sup_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
+      odd_mem_of_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
         (hOKT.trans hTY) hx.1 hx.2) ?_
     exact (Subgroup.closure_le _).mpr fun x hx =>
       mem_oTwoUpper_of_odd (Subgroup.mem_sup_left (Subgroup.subset_closure hx)) hx.2
   have hKW : K ≤ Subgroup.normalizer ((Y ⊔ pCoreOf 2 K : Subgroup G) : Set G) := by
     intro k hk
-    refine mem_normalizer_of_map_le (N := Y ⊔ pCoreOf 2 K) ?_
+    refine mem_normalizer_of_map_le (H := Y ⊔ pCoreOf 2 K) ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RSet
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -110,11 +111,6 @@ section PlaneLines
 
 variable {τ : Tag} {p : ℕ}
 
-theorem tc_getD_map (f : ℕ → ℕ) (hf : f 0 = 0) (v : List ℕ) (k : ℕ) :
-    (v.map f).getD k 0 = f (v.getD k 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  rcases v[k]? with _ | x <;> simp [hf]
-
 theorem tc_getD_mem (v : List ℕ) (k : ℕ) : v.getD k 0 ∈ v ∨ v.getD k 0 = 0 := by
   rw [List.getD_eq_getElem?_getD]
   rcases hk : v[k]? with _ | x
@@ -127,7 +123,7 @@ theorem tcrVecOf_map_mod (_hp : 0 < p) (c : ℕ) (v : List ℕ) :
     tcrVecOf τ p (v.map fun x => c * x % p) = (c : ZMod p) • tcrVecOf τ p v := by
   funext k
   simp only [tcrVecOf, Pi.smul_apply, smul_eq_mul]
-  rw [tc_getD_map (fun x => c * x % p) (by simp)]
+  rw [getD_map_zero (fun x => c * x % p) (by simp)]
   have : NeZero p := ⟨by omega⟩
   rw [ZMod.natCast_mod]
   push_cast

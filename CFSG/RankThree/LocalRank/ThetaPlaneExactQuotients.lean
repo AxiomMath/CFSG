@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneExactQuotient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaRankThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -58,7 +60,7 @@ theorem theta_plane_alpha_exact_prime_kernel_quotients {G : Type*} [Group G] [Fi
   obtain ⟨hinj, hT, hcore⟩ := key
   have hJ := thetaPlaneCommutators_map_eq_of_element_theta_images p π B hinj hcore
   refine ⟨?_, ?_, ?_, ?_, fun hNc hNpg hNB => ?_⟩
-  · rw [card_map_eq_of_injOn π B hinj, hBcard]
+  · rw [card_subgroup_map_eq_of_injOn π B hinj, hBcard]
   · rw [thetaT_eq_thetaPlaneIntersection hp, thetaT_eq_thetaPlaneIntersection hp]
     exact hT
   · rw [thetaJ_eq_thetaPlaneCommutators hp, thetaJ_eq_thetaPlaneCommutators hp]

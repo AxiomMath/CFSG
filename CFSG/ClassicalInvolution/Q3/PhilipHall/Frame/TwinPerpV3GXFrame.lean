@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22BPf99
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -179,7 +181,7 @@ theorem v3_secFrameU {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow
   have he1' : QuotientGroup.mk' N eH ≠ 1 := by
     intro h1
     have hmem : eH ∈ N := (QuotientGroup.eq_one_iff _).mp h1
-    have := CFSG.ClassicalInvolution.Asc77.T7H.eq_one_of_mem_odd_of_sq
+    have := eq_one_of_mul_self_of_odd
       (CFSG.ComponentClassification.OddCore.odd_card _) hmem he2'
     apply hd.mul_ne_one
     have := congrArg (fun x : ↥(coreHull (CoreAssembly.conjClass (tightCore R)) (u₁ * u₂)) =>
@@ -257,8 +259,8 @@ theorem v3_secFrameU {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow
     TwinPerp23.secImg_ne_of_twins hΩ hc2 hK₃ytq hK₄ytq (fun h => h43 (by
       have := congrArg (conjSub y⁻¹) h
       rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at this)) hz₃y hz₄y
-  have sq₃ : a₃ * a₃ = t := T7A.sq_eq_of_orderOf_four hd.hzK₃ fr.h3 fr.o3
-  have sq₄ : a₄ * a₄ = t := T7A.sq_eq_of_orderOf_four hz₄ fr.h4 fr.o4
+  have sq₃ : a₃ * a₃ = t := U4.mul_self_eq_of_orderOf_four hd.hzK₃ fr.h3 fr.o3
+  have sq₄ : a₄ * a₄ = t := U4.mul_self_eq_of_orderOf_four hz₄ fr.h4 fr.o4
   refine ⟨wH, τH, QuotientGroup.mk' N a₃H, QuotientGroup.mk' N a₄H, QuotientGroup.mk' N eH, hwHv, hτHv,
     ⟨secImg_mem_secFam hK₃tq, secImg_mem_secFam hK₄tq, secImg_mem_secFam hK₃ytq, hne_img, hzA₁, hzA₂,
       ha₃Hm, ha₄Hm, ?_, ?_, hτA₃, hecen, ?_, he1', ?_⟩, hτne, secImg_mem_secFam hK₄ytq, hτA₄,

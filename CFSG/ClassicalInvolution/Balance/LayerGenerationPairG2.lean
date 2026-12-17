@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortTwistedAssemb
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortTwistedD4
 public import CFSG.LieType.Chevalley.OddG2ToralInvolutionComponents
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,16 +19,6 @@ open scoped MatrixGroups
 section Involution
 
 variable {K : Type} [Field K]
-
-theorem unit_eq_one_or_neg_one_of_sq_eq_one {u : Kˣ} (hu : u ^ 2 = 1) : u = 1 ∨ u = -1 := by
-  have h : (u : K) * u = 1 := by rw [← Units.val_mul, ← sq, hu, Units.val_one]
-  rcases mul_self_eq_one_iff.1 h with h1 | h1
-  · exact Or.inl (Units.ext (by simp [h1]))
-  · exact Or.inr (Units.ext (by simp [h1]))
-
-theorem neg_one_eq_HSL : (-1 : SL2 K) = HSL (-1) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
 
 end Involution
 
@@ -85,20 +77,13 @@ theorem g2_eq_of_mem_rootCharKernel (hK : Odd (Nat.card K)) {a c : Fin Tag.G2.ra
          | exact absurd (congrFun h (0 : Fin 2)) (by decide)
          | exact absurd (congrFun h (1 : Fin 2)) (by decide))
 
-theorem ringChar_ne_two_of_odd_nat_card (hK : Odd (Nat.card K)) : ringChar K ≠ 2 := fun h => by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 := FiniteField.even_card_iff_char_two.1 h
-  rw [← Nat.card_eq_fintype_card] at h2
-  exact (Nat.not_even_iff_odd.2 hK) (Nat.even_iff.2 h2)
-
 theorem torusElt_neg_one_conj_eq_rootDiagUnit (hK : Odd (Nat.card K))
     {a : Fin Tag.G2.rank → Kˣ} (ha : ∀ i, a i = 1 ∨ a i = -1) (hne : a ≠ 1)
     {γ : Fin Tag.G2.rank → ℤ} (hγ : γ ∈ rootCharKernel a) {w : WeylGroup .G2}
     {i : Fin Tag.G2.rank} (hw : w • (Pi.single i 1 : Fin Tag.G2.rank → ℤ) = γ) :
     canonicalRep (coxeterSystem .G2) K w * torusElt .G2 K i (-1) *
       (canonicalRep (coxeterSystem .G2) K w)⁻¹ = rootDiagUnit .G2 a := by
-  have hK2 := ringChar_ne_two_of_odd_nat_card hK
+  have hK2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   set b : Fin Tag.G2.rank → Kˣ := fun j => (-1 : Kˣ) ^ Tag.G2.cartan i j with hb
   have hbsq : ∀ j, b j ^ 2 = 1 := fun j => by
     simp only [hb]
@@ -109,7 +94,7 @@ theorem torusElt_neg_one_conj_eq_rootDiagUnit (hK : Odd (Nat.card K))
   rw [h1, canonicalRep_conj_rootDiagUnit]
   set c := weylTuple w b with hc
   have hcsign : ∀ j, c j = 1 ∨ c j = -1 := fun j =>
-    unit_eq_one_or_neg_one_of_sq_eq_one (weylTuple_sq_eq_one hbsq w j)
+    pgl_units_eq_one_or_neg_one (weylTuple_sq_eq_one hbsq w j)
   have hcχ : rootChar c γ = 1 := by
     rw [hc, rootChar_weylTuple, ← hw, inv_smul_smul]
     have h2 := rootChar_nsmul_single b i 1
@@ -199,7 +184,7 @@ theorem eq_one_or_eq_rootDiagUnit_of_central (hK : Odd (Nat.card K))
     {c : ModGL .G2 K} (hc : c ∈ P) (hcP : ∀ y ∈ P, c * y = y * c) :
     c = 1 ∨ c = rootDiagUnit .G2 a := by
   obtain ⟨α, β, -, hker, hS, hcomm, hSX, hnorm, hD⟩ := g2_toral_data hK ha hne
-  have hK2 := ringChar_ne_two_of_odd_nat_card hK
+  have hK2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   have hPS : P ≤ rootSpan .G2 K (rootCharKernel a) :=
     le_of_isPerfect_of_derivedSeries_eq_bot hnorm hD hP hperf
   have hα : α ∈ rootCharKernel a := by

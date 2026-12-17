@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalPrincipalSeriesRows
 public import CFSG.CharacterTheory.Wreathed.ConditionalLinearAugmentationTwistsRows
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 
@@ -40,7 +42,7 @@ theorem principalSeriesLabels_card (basisE : FiniteIrreducibleCharacterBasis E) 
   have hsurj : Function.Surjective fun l : principalSeriesLabels basisE fE PH =>
       (⟨g l, hg l⟩ : PH) := by
     rintro ⟨θ, hθ⟩
-    obtain ⟨l, hl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisE
+    obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basisE
       (Semidihedral.Principal.comp_mem_blocksIrr fE hfE (hPH θ hθ))
     have hlmem : l ∈ principalSeriesLabels basisE fE PH := (hmem l).mpr ⟨θ, hθ, hl⟩
     refine ⟨⟨l, hlmem⟩, Subtype.ext ?_⟩
@@ -218,7 +220,7 @@ theorem conditionalPrincipalSeriesCuspidalData_of_inflation
     rw [principalSeriesLabels_card basisE fE hfE fun θ hθ => by
       obtain ⟨l, -, hl⟩ := hPHprin θ hθ
       rw [← hl]
-      exact CFSG.BlockBasics.basis_character_mem_irr basisH l, hPHcard]
+      exact Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basisH l, hPHcard]
   obtain ⟨m', hm'⟩ := hmeven
   have hm'1 : 1 ≤ m' := by omega
   have hm2 : m / 2 = m' := by omega

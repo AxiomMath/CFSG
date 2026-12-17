@@ -11,8 +11,6 @@ namespace CFSG.QuasithinUnique.SQTK
 
 open TauCeti
 
-private theorem presentation_eq : SporadicName.Suz.presentation = Sporadic.suzPresentation := rfl
-
 private theorem seedEquiv_aux
     (P : GroupPresentation) (hP : P = Sporadic.suzPresentation)
     [IsSimpleGroup P.Group] : Nonempty (P.Group ≃* Blueprint.NativeSporadic.Carrier .Suz) := by
@@ -34,6 +32,6 @@ theorem nonempty_mulEquiv_carrier_Suz
         CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv.some.symm) :
     Nonempty (SporadicName.Suz.Group ≃* Blueprint.NativeSporadic.Carrier .Suz) := by
   have : IsSimpleGroup SporadicName.Suz.presentation.Group := _h
-  exact seedEquiv_aux SporadicName.Suz.presentation presentation_eq
+  exact seedEquiv_aux SporadicName.Suz.presentation SporadicName.presentation_Suz
 
 end CFSG.QuasithinUnique.SQTK

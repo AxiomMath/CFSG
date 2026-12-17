@@ -8,6 +8,7 @@ public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGL2TorusCentralizer
 public import CFSG.GH74.GLS.Stage4.T2SL2B
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2NonsplitTorus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2SplitTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,14 +20,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_sup {X X' : Subgroup G} {f : G} (hfX : ∀ x ∈ X, f * x * f⁻¹ ∈ X)
-    (hfX' : ∀ x ∈ X', f * x * f⁻¹ ∈ X') : ∀ x ∈ X ⊔ X', f * x * f⁻¹ ∈ X ⊔ X' := by
-  have : X ⊔ X' ≤ (X ⊔ X').comap (MulAut.conj f).toMonoidHom :=
-    sup_le (fun x hx => Subgroup.mem_sup_left (hfX x hx))
-      (fun x hx => Subgroup.mem_sup_right (hfX' x hx))
-  intro x hx
-  exact this hx
-
 theorem exists_fieldAut_of_coord {F : Type} [Field F] [Finite F]
     (h2 : (2 : F) ≠ 0) (φ : SL2 F →* G) (hφ : Function.Injective φ)
     {X X' H : Subgroup G} {f : G}
@@ -36,7 +29,7 @@ theorem exists_fieldAut_of_coord {F : Type} [Field F] [Finite F]
     (hfH : ∀ x ∈ H, f * x * f⁻¹ ∈ H) (hfw : f * φ (sl2W F) = φ (sl2W F) * f) :
     ∃ σ : F ≃+* F, ∀ M : SL2 F,
       f * φ M * f⁻¹ = φ (Matrix.SpecialLinearGroup.map (σ : F →+* F) M) := by
-  have hfK : ∀ x ∈ X ⊔ X', f * x * f⁻¹ ∈ X ⊔ X' := conj_mem_sup hfX hfX'
+  have hfK : ∀ x ∈ X ⊔ X', f * x * f⁻¹ ∈ X ⊔ X' := keyRR_fwd hfX hfX'
   refine exists_fieldAut h2 φ hφ f ?_ ?_ hfw
   · intro c
     have hmem : φ (sl2U c) ∈ X := by

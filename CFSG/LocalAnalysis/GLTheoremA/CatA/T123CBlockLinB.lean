@@ -44,7 +44,8 @@ theorem mem_centralizer_of_commute_toLin' {g a₀ : GL (Fin n) K}
     g ∈ Subgroup.centralizer ({a₀} : Set (GL (Fin n) K)) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   refine Units.ext (Matrix.toLin'.injective ?_)
-  rw [Units.val_mul, Units.val_mul, Matrix.toLin'_mul, Matrix.toLin'_mul]
+  rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+    Matrix.mulVecLin_mul]
   exact h.eq
 
 end GeneralLinear
@@ -331,8 +332,8 @@ theorem exists_goodBlock_of_perfect [Finite K] {R : Subgroup (GL (Fin n) K)} [Gr
   refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
   have hv : ∑ L ∈ lines p E0, projLine ρ₀ L v + projTop ρ₀ v = v := by
     simpa using LinearMap.congr_fun (sum_projLine_add_projTop ρ₀ hP hpK) v
-  rw [Units.val_one, Matrix.toLin'_one, LinearMap.id_apply, ← hv, map_add, map_sum,
-    hfix0 _ (LinearMap.mem_range_self _ v)]
+  rw [Units.val_one, Matrix.toLin'_apply' (1 : Matrix (Fin n) (Fin n) K), Matrix.mulVecLin_one,
+    LinearMap.id_apply, ← hv, map_add, map_sum, hfix0 _ (LinearMap.mem_range_self _ v)]
   congr 1
   exact Finset.sum_congr rfl fun L hL => hfixL L hL _ (LinearMap.mem_range_self _ v)
 

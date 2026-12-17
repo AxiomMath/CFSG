@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -63,7 +64,7 @@ theorem central_elementary_odd_quotient_rank_three_bound {p : ℕ} (hp : p.Prime
   have hcent : ∀ x y : F, ⁅x, y⁆ ∈ center F := fun x y => hZ (hcommZ x y)
   have hcpow : ∀ x y : F, ⁅x, y⁆ ^ p = 1 := by
     intro x y
-    rw [← CFSG.SectionRank.Ccomm.commutatorElement_pow_left
+    rw [← commutator_pow_of_commute
       (mem_center_iff.mp (hcent x y) x), commutatorElement_eq_one_iff_mul_comm]
     exact (mem_center_iff.mp (hZ (hpowZ x)) y).symm
   have hmulpow : ∀ x y : F, (x * y) ^ p = x ^ p * y ^ p := fun x y =>

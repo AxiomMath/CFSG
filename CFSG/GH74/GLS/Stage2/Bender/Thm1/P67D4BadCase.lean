@@ -127,7 +127,7 @@ theorem d4_long_a2_Y {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     rw [hfixiff]
     simp only [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
     exact mem_longSub_cent hzXl hx
-  · exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  · exact LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective) (d4_longSub_quasisimple hσ3)
   · intro c hc x hx
     obtain ⟨x₀, hx₀, rfl⟩ := hx

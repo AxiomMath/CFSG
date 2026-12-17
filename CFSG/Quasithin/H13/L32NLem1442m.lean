@@ -48,9 +48,6 @@ structure O3Data (K : Subgroup (V ≃ₗ[ZMod 2] V)) (Θ : V ≃+ Matrix (Fin 2)
 theorem coe_slT (B : SpecialLinearGroup (Fin 2) F4) :
     (slT B : Matrix (Fin 2) (Fin 2) F4) = (B : Matrix (Fin 2) (Fin 2) F4)ᵀ := rfl
 
-theorem card_F4 : Nat.card F4 = 4 := by
-  rw [Nat.card_eq_fintype_card, F4.card]
-
 theorem id_or_frob (τ : F4 ≃+* F4) : (∀ x, τ x = x) ∨ ∀ x, τ x = x * x := by
   have hω : τ F4.ω * τ F4.ω + τ F4.ω + 1 = 0 := by
     have h : F4.ω * F4.ω + F4.ω + 1 = 0 := by decide
@@ -60,14 +57,14 @@ theorem id_or_frob (τ : F4 ≃+* F4) : (∀ x, τ x = x) ∨ ∀ x, τ x = x * 
   rcases hcase _ hω with h | h
   · left
     intro x
-    rcases F4_cases x with rfl | rfl | rfl | rfl
+    rcases CertificateChecks.Batch16005.ringEquiv_F4_cases_2 x with rfl | rfl | rfl | rfl
     · exact map_zero τ
     · exact map_one τ
     · exact h
     · rw [h1ω, h]
   · right
     intro x
-    rcases F4_cases x with rfl | rfl | rfl | rfl
+    rcases CertificateChecks.Batch16005.ringEquiv_F4_cases_2 x with rfl | rfl | rfl | rfl
     · rw [map_zero, zero_mul]
     · rw [map_one, one_mul]
     · exact h
@@ -182,7 +179,7 @@ theorem matOf_mem_omega3N {γ : V ≃ₗ[ZMod 2] V}
     rw [Subgroup.mem_normalizer_iff]
     intro h
     rw [hrange, hrange, hconj, ← hγ]
-  have h4 : 4 ≤ Nat.card F4 := card_F4.ge
+  have h4 : 4 ≤ Nat.card F4 := LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four.ge
   obtain ⟨A, B, τ, hy⟩ := H.Om4.exists_eq_of_mem_normalizer h4 hnorm
   have hγy : ∀ X, Θ (γ (Θ.symm X)) = Multiplicative.toAdd (toM γ (Multiplicative.ofAdd X)) :=
     fun X => (htoM γ X).symm

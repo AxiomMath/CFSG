@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5f
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3M23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

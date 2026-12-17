@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNBridgeB
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.Walter.Cited.HuppertBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -141,7 +143,7 @@ theorem card_dvd_card_GL_two_of_coprime {X : Type} [Group X] [Finite X] {p : ℕ
   have hWcomm : ∀ a b : ↥D ⧸ frattini ↥D, a * b = b * a := fun a b => mul_comm' a b
   have hWpow : ∀ a : ↥D ⧸ frattini ↥D, a ^ p = 1 :=
     CFSG.RankThree.PartTwo.quotient_pow_eq_one (p := p) hDexp' (frattini ↥D)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p) hWcomm hWpow hk
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := p) hWcomm hWpow hk
   have hcard : Nat.card (MulAut (↥D ⧸ frattini ↥D)) = Nat.card (GL (Fin k) (ZMod p)) :=
     CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e
   have hSdvd : Nat.card S ∣ Nat.card (MulAut (↥D ⧸ frattini ↥D)) :=

@@ -67,7 +67,7 @@ theorem aeval_conj_of_mul_eq_one {R A : Type*} [CommSemiring R] [Semiring A] [Al
 variable {k : Type*} [Field k] [Fintype k]
 
 theorem two_eq_zero_of_card_four (hk : Fintype.card k = 4) : (2 : k) = 0 := by
-  have h := FiniteField.cast_card_eq_zero k
+  have h := Nat.cast_card_eq_zero k
   rw [hk] at h
   have h2 : (2 : k) * 2 = 0 := by
     rw [← h]

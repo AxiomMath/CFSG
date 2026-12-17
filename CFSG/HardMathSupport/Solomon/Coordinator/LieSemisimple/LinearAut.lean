@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearInner
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 public import CFSG.RankThree.SteinbergR3ECAFieldFixedLayerQuotient
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,22 +17,16 @@ open CFSG.RankThree.LinearDescent (higher_linear_prime_semilinear_field_descent)
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
 
-private theorem exists_card_eq_pow :
-    ∃ f : ℕ, 1 ≤ f ∧ (ringChar K).Prime ∧ Nat.card K = ringChar K ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨f, hℓ, hK⟩ := FiniteField.card K (ringChar K)
-  exact ⟨f, f.pos, hℓ, by rw [Nat.card_eq_fintype_card, hK]⟩
-
 theorem perfectInLayer_fieldAut (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (σ : K ≃+* K) (hσ : orderOf σ = p) : PerfectInLayer (fieldAut n K σ) := by
-  obtain ⟨f, hf, hℓ, hK⟩ := exists_card_eq_pow (K := K)
+  obtain ⟨f, hf, hℓ, hK⟩ := exists_card_eq_pow_ringChar (K := K)
   exact perfectInLayer_of_isSolvable_layer_quotient _
     ((linear_unitary_odd_prime_field_fixed_group_solvable_layer_quotient
       hp hp2 hn).1 (ringChar K) f K hℓ hf hK σ hσ)
 
 theorem perfectInLayer_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpK : (p : K) ≠ 0) (β : MulAut (projectiveSL n K)) (hβ : β ^ p = 1) : PerfectInLayer β := by
-  obtain ⟨f, hf, hℓ, hK⟩ := exists_card_eq_pow (K := K)
+  obtain ⟨f, hf, hℓ, hK⟩ := exists_card_eq_pow_ringChar (K := K)
   have hpℓ : p ≠ ringChar K := fun h => hpK (by rw [h, ringChar.Nat.cast_ringChar])
   have hdesc := higher_linear_prime_semilinear_field_descent hℓ hf hn hK
   by_cases hlin : β ∈ linearAutGroup n K

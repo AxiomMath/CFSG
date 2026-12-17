@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C7Set
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,7 +57,7 @@ theorem Z₁_eq_inf_centralizer [Finite G] :
     exact (Subgroup.mem_centralizer_iff.mp hm''.2 v hv).symm
   · intro v hv
     obtain ⟨hvV, hvc⟩ := Subgroup.mem_inf.mp hv
-    obtain ⟨m, hmN, hmM, hmy⟩ := mem_autOn_iff_exists.mp hyA
+    obtain ⟨m, hmN, hmM, hmy⟩ := FLc.mem_autOn_iff.mp hyA
     have hm : m ∈ preOn M V (Subgroup.zpowers d.y) :=
       mem_preOn.mpr ⟨hmM, hmN, by rw [hmy]; exact Subgroup.mem_zpowers _⟩
     have hcomm : m * v = v * m := Subgroup.mem_centralizer_iff.mp hvc m hm
@@ -64,7 +65,7 @@ theorem Z₁_eq_inf_centralizer [Finite G] :
     show d.y ⟨v, hvV⟩ = ⟨v, hvV⟩
     rw [← hmy]
     refine Subtype.ext ?_
-    rw [conj_coe_apply]
+    rw [H13.M22F.conjAct_apply_m22f]
     calc m * v * m⁻¹ = v * m * m⁻¹ := by rw [hcomm]
       _ = v := by group
 
@@ -89,7 +90,7 @@ theorem Z₂_eq_inf_centralizer [Finite G] :
     exact (Subgroup.mem_centralizer_iff.mp hm''.2 v hv).symm
   · intro v hv
     obtain ⟨hvV, hvc⟩ := Subgroup.mem_inf.mp hv
-    obtain ⟨m, hmN, hmM, hmx⟩ := mem_autOn_iff_exists.mp hxA
+    obtain ⟨m, hmN, hmM, hmx⟩ := FLc.mem_autOn_iff.mp hxA
     have hm : m ∈ preOn M V (Subgroup.zpowers d.x) :=
       mem_preOn.mpr ⟨hmM, hmN, by rw [hmx]; exact Subgroup.mem_zpowers _⟩
     have hcomm : m * v = v * m := Subgroup.mem_centralizer_iff.mp hvc m hm
@@ -97,7 +98,7 @@ theorem Z₂_eq_inf_centralizer [Finite G] :
     show d.x ⟨v, hvV⟩ = ⟨v, hvV⟩
     rw [← hmx]
     refine Subtype.ext ?_
-    rw [conj_coe_apply]
+    rw [H13.M22F.conjAct_apply_m22f]
     calc m * v * m⁻¹ = v * m * m⁻¹ := by rw [hcomm]
       _ = v := by group
 
@@ -108,7 +109,7 @@ theorem mul_inv_zpow_apply_mem_ker [Finite G] (w : V) (k : ℤ) :
   have hy3 := SevenGen.y3 d.ctx d.gen
   have hord := d.hyord
   have hsq := d.ctx.sq
-  have hcube : ∀ u : V, d.y (d.y (d.y u)) = u := fun u => apply_cube_c4 hy3 u
+  have hcube : ∀ u : V, d.y (d.y (d.y u)) = u := fun u => apply_three hy3 u
   have hu1 : ∀ w : V, w * (d.y w)⁻¹ ∈ d.V₂' := by
     intro w
     show normOf d.y (w * (d.y w)⁻¹) = 1
@@ -163,7 +164,7 @@ theorem V₂_eq_commutator [Finite G] :
     obtain ⟨hxM, hxN, hxy⟩ := mem_preOn.mp hx
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxy
     have hmem := d.mul_inv_zpow_apply_mem_ker ⟨v, hv⟩ k
-    have hconj : ((conjAct V ⟨x, hxN⟩ ⟨v, hv⟩ : V) : G) = x * v * x⁻¹ := conj_coe_apply V ⟨x, hxN⟩ ⟨v, hv⟩
+    have hconj : ((conjAct V ⟨x, hxN⟩ ⟨v, hv⟩ : V) : G) = x * v * x⁻¹ := H13.M22F.conjAct_apply_m22f V ⟨x, hxN⟩ ⟨v, hv⟩
     rw [← hk] at hconj
     have : ⁅v, x⁆ = (⟨v, hv⟩ * ((d.y ^ k) ⟨v, hv⟩)⁻¹ : V) := by
       have h2 : (((d.y ^ k) ⟨v, hv⟩ : V) : G) = x * v * x⁻¹ := hconj

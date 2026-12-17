@@ -7,6 +7,8 @@ public import CFSG.Sporadic.Th.Recog.Placement
 public import CFSG.Sporadic.Th.Recog.Core
 public import CFSG.Sporadic.Th.RecognitionHSW
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42NIndAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -212,7 +214,7 @@ theorem ThCore.exists_placement (C : ThCore G) (hMF : GlueMFacts) {k : Twist}
     rw [← CFSG.RankThree.PartTwo.Sec21.FF79.LemmaN.commutator_self_of_iso eL]
     exact Subgroup.commutator_mono hLT hLT
   have hLY : L ≤ Subgroup.normalizer (Subgroup.zpowers (C.ψ tLetter : G) : Set G) :=
-    hLT.trans (centralizer_le_normalizer_zpowers _)
+    hLT.trans (ggSix_centralizer_le_normalizer_zpowers _)
   let g : ↥(Subgroup.normalizer (Subgroup.zpowers (C.ψ tLetter : G) : Set G)) →* ↥J :=
     (Subgroup.normalizer (Subgroup.zpowers (hswJ 6) : Set ↥J)).subtype.comp
       (ψ'.symm : ↥(Subgroup.normalizer (Subgroup.zpowers (C.ψ tLetter : G) : Set G)) →*

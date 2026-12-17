@@ -184,7 +184,7 @@ theorem MinusAnisoFieldCover.exists_theta_of_images (A : MinusAnisoFieldCover e 
       (B.subgroupOf M).map ρ =
         ((B.subgroupOf E).map A.π).map (StatedOmega (StatedQuadPlus (r + 1) F)).subtype := by
     intro B hBM
-    rw [← map_inclusion_subgroupOf hBM hME, Subgroup.map_map, Subgroup.map_map]
+    rw [← AGLEmbedding.map_inclusion_subgroupOf hBM hME, Subgroup.map_map, Subgroup.map_map]
   have hP : (∅ : Finset (Fin (r + 1))) = ∅ := rfl
   refine exists_theta_of_central hF le_sup_left le_sup_right hUp hVp
     (modelTheta_injective a ha ∅) ρ ?_ ?_ ?_ ?_

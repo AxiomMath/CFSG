@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,85 +14,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y7c_order7_fpf_aux {F : Subgroup G} (hF : Nat.card F = 8) {x : G}
-    (hx : x ^ 7 = 1) (hn : ∀ f ∈ F, x * f * x⁻¹ ∈ F) (hnc : ∃ f ∈ F, x * f * x⁻¹ ≠ f)
-    {f : G} (hf : f ∈ F) (hfx : x * f * x⁻¹ = f) : f = 1 := by
-  classical
-  have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
-  have : Fintype ↥F := Fintype.ofFinite ↥F
-  let g : Function.End ↥F := fun y => ⟨x * (y : G) * x⁻¹, hn (y : G) y.2⟩
-  have hg_apply : ∀ y : ↥F, (g y : G) = x * (y : G) * x⁻¹ := fun _ => rfl
-  have hiter : ∀ n : ℕ, ∀ y : ↥F, ((g^[n]) y : G) = x ^ n * (y : G) * (x ^ n)⁻¹ := by
-    intro n
-    induction n with
-    | zero => intro y; rw [Function.iterate_zero_apply, pow_zero]; simp
-    | succ n ih =>
-        intro y
-        rw [Function.iterate_succ_apply', hg_apply (g^[n] y), ih y]
-        group
-  have hg7 : g ^ 7 = 1 := by
-    funext y
-    apply Subtype.ext
-    show ((g^[7]) y : G) = (y : G)
-    rw [hiter 7 y, hx]
-    simp
-  have hcardF : Fintype.card ↥F = 8 :=
-    (Nat.card_eq_fintype_card (α := ↥F)).symm.trans hF
-  have hmod : 8 ≡ Fintype.card g.fixedPoints [MOD 7] := by
-    have h := Equiv.Perm.card_fixedPoints_modEq (f := g) (p := 7) (n := 1) hg7
-    rwa [hcardF] at h
-  obtain ⟨w, hwF, hwne⟩ := hnc
-  have hw_notfix : ¬ (⟨w, hwF⟩ : ↥F) ∈ g.fixedPoints := by
-    rw [Function.mem_fixedPoints_iff]
-    intro h
-    exact hwne (by
-      have h' := congrArg (Subtype.val) h
-      rwa [hg_apply ⟨w, hwF⟩] at h')
-  have hk_lt : Fintype.card g.fixedPoints < 8 := by
-    have h := Fintype.card_subtype_lt (p := fun y : ↥F => y ∈ g.fixedPoints)
-      (x := (⟨w, hwF⟩ : ↥F)) hw_notfix
-    rwa [hcardF] at h
-  have hk_le : Fintype.card g.fixedPoints ≤ 7 := by omega
-  have hk_mod : Fintype.card g.fixedPoints % 7 = 1 := by
-    have h := hmod
-    rw [Nat.ModEq] at h
-    have h8 : 8 % 7 = 1 := by norm_num
-    rw [h8] at h
-    exact h.symm
-  have hk_eq : Fintype.card g.fixedPoints = 1 := by
-    have hlt7 : Fintype.card g.fixedPoints < 7 := by
-      rcases lt_or_ge (Fintype.card g.fixedPoints) 7 with h | h
-      · exact h
-      · have h7 : Fintype.card g.fixedPoints = 7 := le_antisymm hk_le h
-        rw [h7] at hk_mod
-        norm_num at hk_mod
-    rw [Nat.mod_eq_of_lt hlt7] at hk_mod
-    exact hk_mod
-  by_contra hfne
-  have htwo : 2 ≤ Fintype.card g.fixedPoints := by
-    let a : g.fixedPoints := ⟨1, by
-      rw [Function.mem_fixedPoints_iff]; apply Subtype.ext; rw [hg_apply]; simp⟩
-    let b : g.fixedPoints := ⟨⟨f, hf⟩, by
-      rw [Function.mem_fixedPoints_iff]; apply Subtype.ext; rw [hg_apply]; exact hfx⟩
-    have hab : a ≠ b := by
-      intro hab
-      apply hfne
-      have h := congrArg (fun z : g.fixedPoints => ((z : ↥F) : G)) hab
-      simpa [a, b] using h.symm
-    have h1lt : 1 < Fintype.card g.fixedPoints := Fintype.one_lt_card_iff.mpr ⟨a, b, hab⟩
-    omega
-  omega
-
-omit [Finite G] in
-private theorem y7c_commutator_self_le (A : Subgroup G) : ⁅A, A⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact A.mul_mem (A.mul_mem (A.mul_mem h₁ h₂) (A.inv_mem h₁)) (A.inv_mem h₂)
-
 theorem y7c_JF_le_L (s : Setting3 G L) : JF s ≤ L := by
   rw [JF]
-  exact (y7c_commutator_self_le (normIn L s.fr.F)).trans inf_le_left
+  exact (sd_commutator_self_le (normIn L s.fr.F)).trans inf_le_left
 
 theorem y7c_JF_comm_t (s : Setting3 G L) : ∀ _j ∈ JF s, _j * s.t = s.t * _j :=
   fun _j hj => s3_comm_t_of_mem_L s (y7c_JF_le_L s hj)
@@ -105,7 +30,7 @@ theorem y7c_JF_le_K7 (s : Setting3 G L) : JF s ≤ K7 s := by
 
 theorem y7c_JF_norm_F (s : Setting3 G L) : ∀ x ∈ JF s, ∀ f ∈ s.fr.F, x * f * x⁻¹ ∈ s.fr.F := by
   intro x hx f hf
-  have hxN : x ∈ normIn L s.fr.F := y7c_commutator_self_le (normIn L s.fr.F) hx
+  have hxN : x ∈ normIn L s.fr.F := sd_commutator_self_le (normIn L s.fr.F) hx
   exact (Subgroup.mem_normalizer_iff.mp (Subgroup.mem_inf.mp hxN).2 f).mp hf
 
 theorem y7c_card_JF {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
@@ -171,7 +96,7 @@ theorem y7c_centIn_M3_JF (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
       exact (s3_comm_t_of_mem_L c.s hxL).symm)
   have hxN : x ∈ normIn c.s.H c.s.fr.F :=
     Subgroup.mem_inf.mpr ⟨hxH,
-      (Subgroup.mem_inf.mp (y7c_commutator_self_le (normIn L c.s.fr.F) hxJ)).2⟩
+      (Subgroup.mem_inf.mp (sd_commutator_self_le (normIn L c.s.fr.F) hxJ)).2⟩
   have hxm : x * m * x⁻¹ = m := by
     have h2 : x * m = m * x := Subgroup.mem_centralizer_iff.mp hmCent x hxJ
     rw [h2, mul_assoc, mul_inv_cancel, mul_one]
@@ -182,7 +107,7 @@ theorem y7c_centIn_M3_JF (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
   have heq := hφ x hxN m₀ m₀ hxm.symm
   have hfix :
       ((φ (QuotientGroup.mk' (c.s.fr.F.subgroupOf (M3 c.s)) m₀) : ↥c.s.fr.F) : G) = 1 :=
-    y7c_order7_fpf_aux hF8 hx7 hxnormF hnc
+    y7c_order7_fpf hF8 hx7 hxnormF hnc
       (φ (QuotientGroup.mk' (c.s.fr.F.subgroupOf (M3 c.s)) m₀)).2 heq.symm
   have hpi := (MulEquiv.map_eq_one_iff φ).mp (Subtype.ext hfix)
   have hmF : m ∈ c.s.fr.F := by
@@ -190,6 +115,6 @@ theorem y7c_centIn_M3_JF (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
       MonoidHom.mem_ker.mpr hpi
     rw [QuotientGroup.ker_mk', Subgroup.mem_subgroupOf] at h
     exact h
-  exact y7c_order7_fpf_aux hF8 hx7 hxnormF hnc hmF hxm
+  exact y7c_order7_fpf hF8 hx7 hxnormF hnc hmF hxm
 
 end CFSG.OddStandard.HigherRank.YamadaG23

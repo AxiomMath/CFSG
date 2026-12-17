@@ -60,3 +60,24 @@ public theorem CFSG.exists_minimal_normal_isInvariant [Nontrivial G] :
   exact this hPK
 
 end MinimalNormalInvariant
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Lin43Out
+open Subgroup
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G]
+
+public theorem mem_normalizer_of_characteristic [Finite G] {S D : Subgroup G} (hDS : D ≤ S)
+    (hD : (D.subgroupOf S).Characteristic) {g : G} (hg : g ∈ normalizer (S : Set G)) :
+    g ∈ normalizer (D : Set G) := by
+  refine mem_normalizer_fintype fun x hx => ?_
+  set α : MulAut S := S.normalizerMonoidHom ⟨g, hg⟩ with hα
+  have hchar : (D.subgroupOf S).comap α.toMonoidHom = D.subgroupOf S := hD.fixed α
+  have hx' : (⟨x, hDS hx⟩ : S) ∈ D.subgroupOf S := hx
+  have h1 : (⟨x, hDS hx⟩ : S) ∈ (D.subgroupOf S).comap α.toMonoidHom := by rw [hchar]; exact hx'
+  have h2 : α ⟨x, hDS hx⟩ ∈ D.subgroupOf S := h1
+  have : ((α ⟨x, hDS hx⟩ : S) : G) = g * x * g⁻¹ := by simp [hα]
+  rw [← this]
+  exact h2
+
+end CFSG.LocalAnalysis.EvenBN.U5.Lin43Out

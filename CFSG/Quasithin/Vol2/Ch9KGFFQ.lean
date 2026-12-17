@@ -49,7 +49,7 @@ theorem isQuasisimple_modO2Image
   have hR'n : R'.Normal := Subgroup.Normal.map inferInstance ψ (psi_surjective hKYY hred)
   have hKYX : KYs ≤ Ys := InternalSec.autOn_le_autOn_of_le hKYY
   have hXKY : Ys ≤ Subgroup.normalizer (KYs : Set (MulAut ↥U)) := by
-    refine le_normalizer_of_conj fun x hx k hk => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx k hk => ?_
     exact InternalSec.autOn_normal_of (U := U) hYKY x hx k hk
   have hXR : Ys ≤ Subgroup.normalizer (Rs : Set (MulAut ↥U)) := le_normalizer_rStar hKYY hred hYKY
   have hperfA : ⁅KYs, KYs⁆ = KYs := FFD.perfect_autOn hKYN hperf
@@ -110,7 +110,7 @@ theorem isQuasisimple_modO2Image
     set Ob := oddCoreSub Lb with hOb
     have hKbL : modO2Image Y K ≤ Lb := Subgroup.map_mono fun x hx => hlt.le hx
     have hKbO : modO2Image Y K ≤ Subgroup.normalizer (Ob : Set (↥Y ⧸ CFSG.pCore 2 ↥Y)) := by
-      refine le_normalizer_of_conj fun b hb o ho => ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun b hb o ho => ?_
       obtain ⟨o', ho', rfl⟩ := ho
       have hbL := hKbL hb
       refine ⟨⟨b, hbL⟩ * o' * ⟨b, hbL⟩⁻¹, ?_, rfl⟩
@@ -121,7 +121,7 @@ theorem isQuasisimple_modO2Image
       have hkL : (barMap hKYY k : ↥Y ⧸ CFSG.pCore 2 ↥Y) ∈ Ob ⊔ modO2Image Y K := by
         rw [sup_comm, ← h13]
         exact (barMap hKYY k).2
-      obtain ⟨o, ho, b, hb, hob⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hKbO).1 hkL
+      obtain ⟨o, ho, b, hb, hob⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKbO).1 hkL
       obtain ⟨b', hb', rfl⟩ := hb
       have hbK : ((b' : ↥Y) : G) ∈ K := hb'
       set kb : ↥KY := ⟨(b' : G), hlt.le hbK⟩ with hkb
@@ -142,13 +142,13 @@ theorem isQuasisimple_modO2Image
       rw [hx', sup_comm]
       refine Subgroup.mul_mem_sup ?_ ?_
       · exact ⟨InternalSec.autOnHom hKYN k₁, ⟨_, hk₁O, psi_barMap hKYY hred k₁⟩, rfl⟩
-      · exact Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hKYN kb, hbK, rfl⟩
+      · exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨Subgroup.inclusion hKYN kb, hbK, rfl⟩
     have hJR : ∀ j ∈ autOn K U, ∀ r ∈ Rs, j * r = r * j := fun j hj r hr =>
       (hcen r hr j (InternalSec.autOn_le_autOn_of_le hlt.le hj)).symm
     have hKYK := le_of_le_sup_of_perfect hperfA hJR Group.IsNilpotent.to_isSolvable hsup
     intro k hk
-    have hx : conjAct U ⟨k, hKYN hk⟩ ∈ KYs := Setup.mem_autOn_iff.2 ⟨_, hk, rfl⟩
-    obtain ⟨g, hgK, hg⟩ := Setup.mem_autOn_iff.1 (hKYK hx)
+    have hx : conjAct U ⟨k, hKYN hk⟩ ∈ KYs := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hk, rfl⟩
+    obtain ⟨g, hgK, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hKYK hx)
     have h1 : conjAct U (g⁻¹ * ⟨k, hKYN hk⟩) = 1 := by
       rw [map_mul, map_inv, hg, inv_mul_cancel]
     have h2 : (g : G)⁻¹ * k ∈ Subgroup.centralizer (U : Set G) := A4.conjAct_eq_one_iff.mp h1

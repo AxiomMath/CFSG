@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.GLRSplitDemp
 public import CFSG.LargeExtraspecial.GLRCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.LargeExtraspecial.GLR
 
 open Subgroup Module CFSG.GroupTheory.GLnTwoSplitting
 open scoped IsMulCommutative
-
-theorem card_comap_of_surjective {H K : Type*} [Group H] [Group K] [Finite H] {f : H →* K}
-    (hf : Function.Surjective f) (L : Subgroup K) :
-    Nat.card (L.comap f) = Nat.card f.ker * Nat.card L := by
-  have : Finite K := Finite.of_surjective f hf
-  have h1 := card_mul_index (L.comap f)
-  rw [index_comap_of_surjective L hf] at h1
-  have h2 := card_mul_index L
-  have h3 : Nat.card H = Nat.card f.ker * Nat.card K := by
-    rw [card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv, mul_comm]
-  have hidx : L.index ≠ 0 := index_ne_zero_of_finite
-  rw [h3, ← h2] at h1
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hidx) (by rw [h1]; ring)
 
 theorem centExp_lt_choose {N : ℕ} (hN : 6 ≤ N) :
     2 + 2 * ((N - 1) / 2) + ((N - 1) / 2) ^ 2 < N * (N - 1) / 2 := by
@@ -81,7 +68,7 @@ theorem lt_factorization_card_centralizer (h5 : 5 ≤ S.width) {y : G} (hyN : y 
     rw [MonoidHom.mem_ker, C.conjLinear_eq_one_iff_mem]
     rfl
   have hcardP : Nat.card P = 2 ^ (S.width + 1) * Nat.card (centralizer {g}) := by
-    rw [hP, card_comap_of_surjective hπ, hker, C.card_AN]
+    rw [hP, natCard_comap_of_surjective hπ, hker, C.card_AN]
   let ι : Additive C.AN → G := fun e => (((Additive.toMul e : C.AN) : C.N) : G)
   let K := LinearMap.ker ((g : Additive C.AN →ₗ[ZMod 2] Additive C.AN) - LinearMap.id)
   let Ω : Set G := (fun e : K => y * ι e) '' Set.univ
@@ -133,7 +120,7 @@ theorem lt_factorization_card_centralizer (h5 : 5 ≤ S.width) {y : G} (hyN : y 
   have key := factorization_card_le_add_centralizer Nat.prime_two (K := P.map C.N.subtype)
     (Set.toFinite Ω) hΩ hΩcard
   rw [card_map_of_injective C.N.subtype_injective, hcardP,
-    Nat.factorization_mul (pow_ne_zero _ two_ne_zero) Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero _ two_ne_zero) Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at key
   have hle : (Nat.card ↥(P.map C.N.subtype ⊓ centralizer {y})).factorization 2 ≤
       (Nat.card (centralizer {y})).factorization 2 :=

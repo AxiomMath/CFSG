@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Invariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -69,7 +72,7 @@ theorem admits_sectionCentralizer {Q X Y : Subgroup Γ} (hX : Admits Q X) (hY : 
     rw [e]
     exact h2
   intro q hq
-  exact Thm211.mem_normalizer_of_forall (fun g hg => key q hq g hg)
+  exact mem_normalizer_of_both (fun g hg => key q hq g hg)
     (fun g hg => by simpa using key q⁻¹ (inv_mem hq) g hg)
 
 theorem admits_secCenIn {Q D X₁ X₂ : Subgroup Γ} (hD : Admits Q D) (hX₁ : Admits Q X₁)
@@ -98,7 +101,7 @@ theorem isChiefFactorOf_subpair {D A X₁ X₂ X₁' : Subgroup Γ}
   have hX₁'H : X₁' ≤ X₁' ⊔ D ⊔ A := le_sup_left.trans le_sup_left
   have hinf : X₁' ⊓ X₂ ≤ X₁' ⊔ D ⊔ A := inf_le_left.trans hX₁'H
   have hnor : X₁' ⊔ D ⊔ A ≤ Subgroup.normalizer ((X₁' ⊓ X₂ : Subgroup Γ) : Set Γ) :=
-    Thm32.le_normalizer_inf hn₁ hn₂
+    le_normalizer_inf_of_le hn₁ hn₂
   have hlt : X₁' ⊓ X₂ < X₁' := by
     refine lt_of_le_of_ne inf_le_left fun heq => hc.2.2.1.not_ge ?_
     rw [← hsup]
@@ -115,10 +118,10 @@ theorem isChiefFactorOf_subpair {D A X₁ X₂ X₁' : Subgroup Γ}
   have hDAn₂ : D ⊔ A ≤ Subgroup.normalizer (X₂ : Set Γ) := hDA.trans hc.1.2
   have hX₁M : X₁ ≤ Subgroup.normalizer ((L ⊔ X₂ : Subgroup Γ) : Set Γ) := by
     rw [← hsup]
-    exact sup_le (Thm32.le_normalizer_sup hX₁'nL hX₁'n₂)
+    exact sup_le (le_normalizer_sup' hX₁'nL hX₁'n₂)
       (le_sup_right.trans Subgroup.le_normalizer)
   have hDAM : D ⊔ A ≤ Subgroup.normalizer ((L ⊔ X₂ : Subgroup Γ) : Set Γ) :=
-    Thm32.le_normalizer_sup hDAnL hDAn₂
+    le_normalizer_sup' hDAnL hDAn₂
   have hX₂X₁ : X₂ ≤ X₁ := hc.2.2.1.le
   have hMle : L ⊔ X₂ ≤ X₁ ⊔ D ⊔ A :=
     sup_le ((hup.trans h1).trans hX₁X₁H) (hX₂X₁.trans hX₁X₁H)
@@ -143,7 +146,7 @@ theorem secCenIn_subpair {D X₁ X₂ X₁' : Subgroup Γ} (hD₁ : Admits D X�
   · rintro ⟨hdD, -, -, hcomm⟩
     refine ⟨hdD, hD₂ hdD, hD₁ hdD, fun y hy => ?_⟩
     rw [← hsup] at hy
-    obtain ⟨y', hy', x, hx, rfl⟩ := (Thm32.mem_sup_iff_mul' (h1.trans hX₁₂)).mp hy
+    obtain ⟨y', hy', x, hx, rfl⟩ := (mem_sup_iff_mul' (h1.trans hX₁₂)).mp hy
     exact commutator_mem_mul_right (hD₂ hdD) (hX₁₂ (h1 hy')) hx (hcomm y' hy').2
   · rintro ⟨hdD, -, -, hcomm⟩
     refine ⟨hdD, Admits.inf hD₁' hD₂ hdD, hD₁' hdD, fun y hy => ⟨?_, hcomm y (h1 hy)⟩⟩
@@ -171,7 +174,7 @@ theorem mem_of_forall_commutator_mem {D A X₁ X₂ : Subgroup Γ}
   have hX₁H : X₁ ≤ X₁ ⊔ D ⊔ A := le_sup_left.trans le_sup_left
   have hX₂X₁ : X₂ ≤ X₁ := hc.2.2.1.le
   have hSnor : X₁ ⊔ D ⊔ A ≤ Subgroup.normalizer (S : Set Γ) :=
-    Thm32.le_normalizer_inf hn₁ (admits_sectionCentralizer hn₂ hn₁)
+    le_normalizer_inf_of_le hn₁ (admits_sectionCentralizer hn₂ hn₁)
   have hX₂S : X₂ ≤ S := by
     intro z hz
     refine Subgroup.mem_inf.mpr ⟨hX₂X₁ hz, mem_sectionCentralizer_iff.mpr

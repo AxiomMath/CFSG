@@ -68,6 +68,6 @@ theorem mem_withKernel_of_fixedLayer {X Y F : Subgroup G} (hFX : F ≤ X) (hFY :
       o * c * y * (o * c)⁻¹ * y⁻¹ by group] at h2
   show f * o * c ∈ withKernel Y
   rw [show f * o * c = f * (o * c) by group]
-  exact mul_mem (mem_sup_left (hFY hf)) (mem_sup_right hc'K)
+  exact mul_mem (Subgroup.mem_sup_left (hFY hf)) (Subgroup.mem_sup_right hc'K)
 
 end CFSG.ComponentClassification.GrSLit.KSw

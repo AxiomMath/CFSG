@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section123
 public import CFSG.GH74.Uniqueness.Section1214
 public import CFSG.GH74.Uniqueness.Section12BenderDict
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,7 +81,7 @@ theorem ZDSetup.zHull_eq_L_or_unitary
     have hcard : Nat.card (↥(zHull Z F) ⧸ center ↥(zHull Z F)) ≤ Nat.card ↥c.L := by
       rw [h.bender.card_eq, hB.bender.card_eq]
     have hsurj : Function.Surjective ι := (hιinj.bijective_of_nat_card_le hcard).2
-    have hodd := A2.odd_card_center_of_benderSub hB
+    have hodd := Cor166.benderSub_odd_card_center hB
     refine le_antisymm ((closure_le _).mpr ?_) hLv
     rintro s ⟨hsZ, hsC⟩
     have hsF : s ∈ zHull Z F := subset_closure ⟨hsZ, hsC⟩
@@ -122,7 +124,7 @@ theorem ZDSetup.zHull_eq_L_or_unitary
     have haa1 : Subgroup.inclusion hLv l * Subgroup.inclusion hLv l = 1 := by
       rw [← map_mul, hll, map_one]
     rw [haa1, one_mul] at h1
-    have ho1 := eq_one_of_mem_of_sq_eq_one hodd hc h1
+    have ho1 := eq_one_of_mul_self_of_odd hodd hc h1
     have hsl : (⟨s, hsF⟩ : ↥(zHull Z F)) = Subgroup.inclusion hLv l := by
       rw [hbo, ho1, mul_one]
     have hsl' : s = (l : X) := congrArg Subtype.val hsl
@@ -136,9 +138,9 @@ theorem conjugate_fixed_of_normalizes {Y F : Subgroup X} (hYM : Y ≤ M)
     (hM : ∀ g ∈ M, conjugate M g = M) :
     conjugate (conjugate M f) y = conjugate M f := by
   have hfy : f * y * f⁻¹ ∈ Y := (mem_normalizer_iff.mp (hFY hf) y).mp hy
-  rw [conjugate_conjugate]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   have e : f * y = (f * y * f⁻¹) * f := by group
-  rw [e, ← conjugate_conjugate, hM _ (hYM hfy)]
+  rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hM _ (hYM hfy)]
 
 theorem ZDSetup.normalizer_le_normalizer_L
     (S : ZDSetup X Z M) {c : Ctx12 Z M} {n : ℕ}

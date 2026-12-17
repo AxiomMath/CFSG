@@ -64,9 +64,6 @@ theorem kXinA : bAnd(Nat.blt (XW.getD 0 0) 125, eqOnL bs (av (XW.getD 0 0)) x0) 
 
 theorem kZ0 : allN 1000 zAt0 = true := by quickRfl
 
-theorem strictB_eqK (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem ptK_succ_zR (n w kS NR NL : Nat) (LT PT QT LR FR : Nat → Nat)
     (rels : List (Nat × Nat × Nat)) (xm : Nat → Nat) (cb ps : List Nat) (KE SK : Nat → Nat)
     (NE m i : Nat) (acc accI img : Nat → Nat) (h : FR i = 0) :
@@ -90,7 +87,7 @@ theorem ptK_succ_zR (n w kS NR NL : Nat) (LT PT QT LR FR : Nat → Nat)
             (fun y => acc (trPtT w NR NL LT PT i k y))
             (fun y => trInvPtT w kS NR NL LT PT i k (accI y)) (imgExt img i p), true),
         true))) = _
-  rw [strictB_eqK, strictB_eqK, h]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, h]
   rfl
 
 theorem fr0_zero : fr0 0 = 0 := Nat.eq_of_beq_eq_true (by quickRfl)

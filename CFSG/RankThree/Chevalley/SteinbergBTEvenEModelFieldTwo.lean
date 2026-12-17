@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6ModelCover
 public import CFSG.RankThree.Chevalley.OddRankOneExceptionalModel
 public import CFSG.RankThree.CentralCover.SteinbergBNEvenCommutingSL2SplitPrime
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem actual_central_cover_even_E_model_field_two {X : Type} [Group X] [Finite
       intro t ht hm
       obtain ⟨K, _, _, hK, φ, hφ, hker⟩ := exists_surj_adjointGroup_of_model hm
       have : CharP K 2 := by
-        have := ringChar_eq_of_card Nat.prime_two hf hK
+        have := ComponentClassification.CatLeafProof.ringChar_eq_of_card Nat.prime_two hf hK
         exact ringChar.of_eq this
       obtain ⟨ι, hι, hcomm⟩ := even_higher_ordinary_exceptional_four_commuting_faithful_SL2 K t
         (by rcases ht with rfl | rfl | rfl <;> simp)
@@ -58,7 +59,7 @@ theorem actual_central_cover_even_E_model_field_two {X : Type} [Group X] [Finite
     · obtain ⟨K, _, _, hK, σ, hσ, φ, hφ, hker⟩ :=
         exists_surj_graphFixedRootGroup_of_model Nat.prime_two hf hmod.2
       have : CharP K 2 := by
-        have := ringChar_eq_of_card Nat.prime_two (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])
+        have := ComponentClassification.CatLeafProof.ringChar_eq_of_card Nat.prime_two (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])
         exact ringChar.of_eq this
       obtain ⟨ι, hι, hcomm⟩ := even_twisted_E6_four_commuting_faithful_fixed_SL2 K σ
       have : Fintype (RingHom.eqLocusField σ (RingHom.id K)) := Fintype.ofFinite _

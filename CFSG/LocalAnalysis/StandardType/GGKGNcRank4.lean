@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGNotCDefs
 import CFSG.LocalAnalysis.StandardType.GGKGNcInner
 import CFSG.LocalAnalysis.StandardType.GGKGNcD4Layer
 import CFSG.LocalAnalysis.StandardType.GGKGNcTwist
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -179,8 +180,8 @@ theorem kgNotC_rationalComponent_outerD
     have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
       rw [hshape.2, hr4]
     have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     exact kgNotC_of_rank_four S hp hpL hT hTp h1 i hr4 hc hout
 
 theorem kgNotC_rationalComponent_E6
@@ -203,8 +204,8 @@ theorem kgNotC_rationalComponent_E6
       ↥(CFSG.HardMathSupport.Timmesfeld.LangTorus.rationalComponent S.ρ S.Γ (CFSG.LieType.AlgebraicGroups.rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -242,8 +243,8 @@ theorem kgNotC_rationalComponent_E7
       ↥(CFSG.HardMathSupport.Timmesfeld.LangTorus.rationalComponent S.ρ S.Γ (CFSG.LieType.AlgebraicGroups.rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -283,8 +284,8 @@ theorem kgNotC_rationalComponent_E8
       ↥(CFSG.HardMathSupport.Timmesfeld.LangTorus.rationalComponent S.ρ S.Γ (CFSG.LieType.AlgebraicGroups.rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

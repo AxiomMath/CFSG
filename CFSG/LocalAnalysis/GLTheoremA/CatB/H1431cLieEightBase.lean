@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieEightDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10RSeitzEvenCentreD4F4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieInn
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -14,20 +15,16 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup LieOrderBridge)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (RkY)
 
-theorem lieSEight_card_pSimple_dvd {S : Type} [Group S] [Finite S] (J : Subgroup S) :
-    Nat.card (PSimple 3 J) ∣ Nat.card S :=
-  (I1431C2.cl_card_psimple_dvd J).trans (Subgroup.card_subgroup_dvd_card J)
-
 theorem lieSEight_not_comp_of_not_dvd (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
     {α : MulAut S} (h : ¬ 1056706560 ∣ Nat.card S) : ¬ CompOfType S α S8.L84.isSp48 := by
   rintro ⟨J, -, hT⟩
-  exact h ((lieSInn_card_sp48 hLO hT).symm ▸ lieSEight_card_pSimple_dvd J)
+  exact h ((S8.L84.ClsRed.card_sp48 hLO hT).symm ▸ lieSTwo_card_pSimple_dvd J)
 
 theorem lieSEight_false_of_card_le (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
     {α : MulAut S} (hα : α ≠ 1) (hS : Nat.card S ≤ 1056706560) :
     ¬ CompOfType S α S8.L84.isSp48 := by
   rintro ⟨J, hJ, hT⟩
-  have hcard : Nat.card (PSimple 3 J) = 1056706560 := lieSInn_card_sp48 hLO hT
+  have hcard : Nat.card (PSimple 3 J) = 1056706560 := S8.L84.ClsRed.card_sp48 hLO hT
   have hJ1 : 1056706560 ≤ Nat.card J := by
     rw [← hcard]
     exact Nat.le_of_dvd Nat.card_pos (I1431C2.cl_card_psimple_dvd J)

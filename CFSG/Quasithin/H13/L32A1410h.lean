@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem144Ba
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -18,27 +23,6 @@ theorem T_le_normalizer_I2 : T ≤ Subgroup.normalizer (i128 T L V (fsuV1 T V) :
 
 omit [Finite G] in
 theorem U_le_I2 : fsuU T V ≤ i128 T L V (fsuV1 T V) := le_conjClosure _ _
-
-omit [Finite G] in
-theorem comm_of_conj_eq {y v : G} (h : y * v * y⁻¹ = v) : v * y = y * v := by
-  calc v * y = y * v * y⁻¹ * y := by rw [h]
-    _ = y * v := by group
-
-omit [Finite G] in
-theorem omegaOneCenter_le_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => (Subgroup.mem_inf.mp hz.1).2
-
-omit [Finite G] in
-theorem isKleinFour_of_card_four' {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
 
 variable (h12213 : Stmt12_2_13) (B : Base G T L V V₂ g)
 include h12213 B
@@ -132,7 +116,7 @@ theorem autOn_I2 : autOn (i128 T L V (fsuV1 T V)) V₂ = ⊤ := by
   have hpN : p ∈ Subgroup.normalizer (V₂ : Set G) := I2_le_normalizer_V2 h12213 B hp
   refine ⟨⟨p, hpN⟩, hp, ?_⟩
   refine MulEquiv.ext fun v => Subtype.ext ?_
-  rw [conjAct_coe_apply]
+  rw [AutOn.coe_conjAct_apply]
   rcases eq_of_mem_four hs.le hV₁2 hV₂4 ha ha1 hbV₁ hb v.2 with e | e | e | e
   · have hv : v = 1 := Subtype.ext e
     rw [hv, map_one]
@@ -153,13 +137,13 @@ theorem card_oTwoQuot_I2 : Nat.card (OTwoQuot (i128 T L V (fsuV1 T V))) = 6 := b
   have hs := B.s1282
   obtain ⟨-, hsq, -⟩ := hs.hyp.card_sq
   have hV₂4 : Nat.card V₂ = 4 := by simpa using hs.v2.2.1
-  have : IsKleinFour ↥V₂ := isKleinFour_of_card_four' hV₂4 fun x => Subtype.ext (by
+  have : IsKleinFour ↥V₂ := isKleinFour_of_card_four_sq hV₂4 fun x => Subtype.ext (by
     simpa using hsq x (hs.v2.1 x.2))
-  have h1 := card_autOn_eq_relIndex (I2_le_normalizer_V2 h12213 B)
-  rw [autOn_I2 h12213 B, Subgroup.card_top, kleinFour_automorphism_card,
+  have h1 := AutOn.card_autOn_eq_relIndex (I2_le_normalizer_V2 h12213 B)
+  rw [autOn_I2 h12213 B, Subgroup.card_top, kleinFourAut_card,
     i128_inf_centralizer B.h1222 h12213 hs] at h1
   have hsub : (pCoreOf 2 (i128 T L V (fsuV1 T V))).subgroupOf (i128 T L V (fsuV1 T V)) =
-      CFSG.Open.pCore 2 ↥(i128 T L V (fsuV1 T V)) := map_subtype_subgroupOf' _
+      CFSG.Open.pCore 2 ↥(i128 T L V (fsuV1 T V)) := map_subtype_subgroupOf_eq _
   show (CFSG.Open.pCore 2 ↥(i128 T L V (fsuV1 T V))).index = 6
   rw [← hsub]
   exact h1.symm
@@ -205,7 +189,7 @@ theorem nonempty_oTwoQuot_I2 :
 omit h12213 in
 theorem isSylowTwoOf_I2 :
     IsSylowTwoOf (T ⊓ i128 T L V (fsuV1 T V)) (i128 T L V (fsuV1 T V)) :=
-  A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo B.hyp.fsu.sylow le_sup_right)
+  A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo B.hyp.fsu.sylow le_sup_right)
     le_sup_left (sup_le Subgroup.le_normalizer T_le_normalizer_I2)
 
 theorem borelOf_I2_le : borelOf (i128 T L V (fsuV1 T V)) T ≤ T := by
@@ -226,12 +210,12 @@ theorem borelOf_I2_le : borelOf (i128 T L V (fsuV1 T V)) T ≤ T := by
     refine Subgroup.mem_inf.mpr ⟨hy, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
     rcases eq_of_mem_four hs.le hV₁2 hV₂4 ha ha1 hcV₁ hc hv with rfl | rfl | rfl | rfl
     · simp
-    · exact comm_of_conj_eq hya
-    · exact comm_of_conj_eq hyc
+    · exact mul_comm_of_conj_eq hya
+    · exact mul_comm_of_conj_eq hyc
     · calc a * c * y = a * (c * y) := by group
-        _ = a * (y * c) := by rw [comm_of_conj_eq hyc]
+        _ = a * (y * c) := by rw [mul_comm_of_conj_eq hyc]
         _ = (a * y) * c := by group
-        _ = (y * a) * c := by rw [comm_of_conj_eq hya]
+        _ = (y * a) * c := by rw [mul_comm_of_conj_eq hya]
         _ = y * (a * c) := by group
   intro x hx
   obtain ⟨hxI, hxN⟩ := Subgroup.mem_inf.mp hx
@@ -244,7 +228,7 @@ theorem borelOf_I2_le : borelOf (i128 T L V (fsuV1 T V)) T ≤ T := by
     exact (Subgroup.mem_inf.mp this).1
   have hTa : (x⁻¹ * l * x) * a = a * (x⁻¹ * l * x) :=
     Subgroup.mem_centralizer_iff.mp
-      (omegaOneCenter_le_centralizer T (Subgroup.mem_inf.mp ha).2) _ hw
+      (N1246.Z_le_CT T (Subgroup.mem_inf.mp ha).2) _ hw
   have hla' : l * (x * a * x⁻¹) * l⁻¹ = x * a * x⁻¹ := by
     calc l * (x * a * x⁻¹) * l⁻¹ = x * ((x⁻¹ * l * x) * a) * x⁻¹ * l⁻¹ := by group
       _ = x * (a * (x⁻¹ * l * x)) * x⁻¹ * l⁻¹ := by rw [hTa]

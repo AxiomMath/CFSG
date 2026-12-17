@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Group
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -187,30 +191,6 @@ theorem ofCode_conjC {n ni k : ℕ} (hn : Symp n) (hni : Symp ni) (hk : Symp k)
   unfold conjC
   rw [ofCode_mulF (symp_mulF hn hk) hni, ofCode_mulF hn hk, ofCode_inv_of_mulF hn hni h]
 
-theorem mem_normalizer_of_conj {X : Type*} [Group X] [Finite X] {s : Set X} {n : X}
-    (h : ∀ k ∈ s, n * k * n⁻¹ ∈ Subgroup.closure s) :
-    n ∈ normalizer (Subgroup.closure s : Set X) := by
-  set H := Subgroup.closure s
-  have hle : H.map (MulAut.conj n).toMonoidHom ≤ H := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have hcard : Nat.card ↥(H.map (MulAut.conj n).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj n).injective
-  have heq : H.map (MulAut.conj n).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [← heq]
-    exact ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨g', hg', e⟩ := hg
-    have : g' = g := by simpa using e
-    rwa [← this]
-
 theorem Facts.normGens_le (F : Facts) {i : ℕ} (hi : i < 5) :
     sub2 normGens[i]!.1 normGens[i]!.2 ≤ normalizer (member i : Set G) := by
   have h := (memberOK_parts (F.mem i hi)).2.1
@@ -232,7 +212,7 @@ theorem Facts.normGens_le (F : Facts) {i : ℕ} (hi : i < 5) :
       (∀ k < 2, memS (memSearch i).1 (conjC n ni #[memGens[i]!.1, memGens[i]!.2][k]!) = true) →
       ofCode n ∈ normalizer (member i : Set G) := by
     intro n ni hn hni hnn hmem
-    apply mem_normalizer_of_conj
+    apply mem_normalizer_closure
     rintro k (rfl | rfl)
     · have := F.mem_member_of_memS hi (hmem 0 (by norm_num))
       rw [ofCode_conjC hn hni (by simpa using hg1) hnn] at this
@@ -469,12 +449,6 @@ private theorem mulF_lt' (a b : ℕ) : mulF a b < 3 ^ 16 := by
 private theorem pow9_mem_spCodes {c : ℕ} (hc : Symp c) : pow9 c ∈ spCodes () :=
   (mem_spCodes_iff _).2 ⟨by unfold pow9 cubeC; exact mulF_lt' _ _, symp_pow9 hc⟩
 
-private theorem oneC_mem_spCodes : oneC ∈ spCodes () :=
-  (mem_spCodes_iff _).2 ⟨by decide, symp_oneC⟩
-
-private theorem getElem!_eq {xs : Array ℕ} {t : ℕ} (ht : t < xs.size) : xs[t]! = xs[t] :=
-  getElem!_pos xs t ht
-
 private theorem threeArr_get_mem {E : Array ℕ} {t : ℕ} (ht : t < (threeArr E).size) :
     (threeArr E)[t] ∈ E := by
   have hmem := Array.getElem_mem ht
@@ -513,7 +487,7 @@ theorem Facts.exists_rep (F : Facts) {i : ℕ} (hi : i < 5) {y : G} {k : ℕ}
   have hc9 : pow9 c = oneC := by
     have h1 : ofCode (pow9 c) = ofCode oneC := by
       rw [ofCode_pow9 hcs, hyc, F.pow_nine hy, ofCode_oneC]
-    exact ofCode_injOn (pow9_mem_spCodes hcs) oneC_mem_spCodes h1
+    exact ofCode_injOn (pow9_mem_spCodes hcs) KC.Sp43K.oneC_mem_spCodes h1
   have hcT : c ∈ threeArr (spArr ()) := mem_threeArr (List.mem_toArray.2 hcE) hc1 hc9
   obtain ⟨t, ht, htc⟩ := Array.getElem_of_mem hcT
   have htc' : (threeArr (spArr ()))[t]! = c := by rw [getElem!_eq ht, htc]
@@ -538,32 +512,6 @@ section Conj
 
 variable {X : Type*} [Group X]
 
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup X} {n : X}
-    (hn : n ∈ normalizer (H : Set X)) : H.map (MulAut.conj n).toMonoidHom = H := by
-  ext h
-  rw [Subgroup.mem_normalizer_iff] at hn
-  constructor
-  · rintro ⟨h', hh', rfl⟩
-    exact (hn h').1 hh'
-  · intro hh
-    refine ⟨n⁻¹ * h * n, ?_, by simp [mul_assoc]⟩
-    apply (hn (n⁻¹ * h * n)).2
-    simpa [mul_assoc] using hh
-
-theorem map_conj_map_conj (H : Subgroup X) (g g' : X) :
-    (H.map (MulAut.conj g').toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      H.map (MulAut.conj (g * g')).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (H : Subgroup X) : H.map (MulAut.conj (1 : X)).toMonoidHom = H :=
-  map_conj_eq_of_mem_normalizer (one_mem _)
-
-theorem conj_conj_inv_apply (g σ : X) : MulAut.conj g ((MulAut.conj g)⁻¹ σ) = σ := by
-  simp [mul_assoc]
-
 end Conj
 
 @[expose] def family : Set (Subgroup G) :=
@@ -572,10 +520,10 @@ end Conj
 theorem mem_family_conj {K : Subgroup G} (hK : K ∈ family) (g : G) :
     K.map (MulAut.conj g).toMonoidHom ∈ family := by
   obtain ⟨j, hj, g', rfl⟩ := hK
-  exact ⟨j, hj, g * g', map_conj_map_conj _ g g'⟩
+  exact ⟨j, hj, g * g', szz_map_conj_mul _ g g'⟩
 
 theorem member_mem_family {j : ℕ} (hj : j < 6) : member j ∈ family :=
-  ⟨j, hj, 1, (map_conj_one _).symm⟩
+  ⟨j, hj, 1, (map_conj_one' _).symm⟩
 
 theorem Facts.join_closed (F : Facts) :
     ∀ K ∈ family, ∀ σ : G, (∃ k, orderOf σ = 3 ^ k) → K ⊔ zpowers σ ∈ family := by
@@ -601,7 +549,7 @@ theorem Facts.join_closed (F : Facts) :
   · obtain ⟨hjr, hcase⟩ := F.case_spec hj5' hr
     have : member j ⊔ zpowers y =
         (member j ⊔ zpowers (ofCode (cases[j]!)[r]!.x)).map (MulAut.conj n).toMonoidHom := by
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hn, MonoidHom.map_zpowers,
+      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hn, MonoidHom.map_zpowers,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← e]
     rw [this, hcase]
     exact mem_family_conj (mem_family_conj (member_mem_family hjr) _) n

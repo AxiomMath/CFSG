@@ -9,6 +9,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -59,7 +61,7 @@ theorem stdSub_of_model {G : Type} [Group G] [Finite G] {K : Subgroup G}
     rw [show Nat.gcd 2 3 = 1 by norm_num, Nat.dvd_one, orderOf_eq_one_iff] at this
     exact this
   obtain ⟨WE, hWEp, hWEmap, hWEinj⟩ := exists_pSubgroup_lift Nat.prime_three π hk3
-    (isPGroup_of_isElemAbelian hEel) (by rw [MonoidHom.range_eq_top.2 hπs]; exact le_top)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) (by rw [MonoidHom.range_eq_top.2 hπs]; exact le_top)
   obtain ⟨hWEel, hWEcard⟩ := map_subtype_isElemAbelian_card π hWEmap hWEinj hEel
   have hWEcomm : ∀ x y : WE, x * y = y * x := by
     intro x y
@@ -95,7 +97,7 @@ theorem stdSub_of_model {G : Type} [Group G] [Finite G] {K : Subgroup G}
   have hFcard : Nat.card ((WE ⊓ FM.comap π).map K.subtype) = 3 ^ 2 := by
     rw [Subgroup.card_map_of_injective K.subtype_injective, hF'card]
   have hFel : IsElemAbelian 3 ((WE ⊓ FM.comap π).map K.subtype) :=
-    isElemAbelian_mono hWEel (Subgroup.map_mono hF'WE)
+    MovingAround.l1110_isElemAbelian_of_le hWEel (Subgroup.map_mono hF'WE)
   have hFK : (WE ⊓ FM.comap π).map K.subtype ≤ K := Subgroup.map_subtype_le _
   have hEK : WE.map K.subtype ≤ K := Subgroup.map_subtype_le _
   have hZπ : ∀ z ∈ Z, π z = 1 := fun z hz => by
@@ -147,7 +149,7 @@ theorem stdSub_of_model {G : Type} [Group G] [Finite G] {K : Subgroup G}
     simpa using h1
   have hempty : IsEmpty ((TM.comap π).map K.subtype ≃* QuaternionGroup 2) := by
     refine ⟨fun φ => hTcard ?_⟩
-    have h8 := CFSG.LocalAnalysis.GLTheoremA.P55.I336.card_eq_eight_of_q8 φ
+    have h8 := card_of_equiv φ
     rw [hTcard'] at h8
     exact h8
   have hconj : ∀ f ∈ (WE ⊓ FM.comap π).map K.subtype, ∀ t ∈ (TM.comap π).map K.subtype,
@@ -361,11 +363,11 @@ theorem stdSub_of_tau {G : Type} [Group G] [Finite G] {K : Subgroup G}
   have hpow : ∀ a : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3), a ^ 3 = 1 := by
     intro a; revert a; decide
   have hEc : Nat.card τ.range = 3 ^ 3 := by
-    rw [card_range_eq_of_injective τ hτ, Nat.card_congr Multiplicative.toAdd, Nat.card_prod,
+    rw [card_range_of_injective' τ hτ, Nat.card_congr Multiplicative.toAdd, Nat.card_prod,
       Nat.card_prod, Nat.card_zmod]
     norm_num
   have hFc : Nat.card (τ.comp emb13).range = 3 ^ 2 := by
-    rw [card_range_eq_of_injective (τ.comp emb13) (hτ.comp emb13_injective),
+    rw [card_range_of_injective' (τ.comp emb13) (hτ.comp emb13_injective),
       Nat.card_congr Multiplicative.toAdd,
       Nat.card_prod, Nat.card_zmod]
     norm_num

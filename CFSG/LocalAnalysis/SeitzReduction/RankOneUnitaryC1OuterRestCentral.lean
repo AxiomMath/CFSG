@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestUOne
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterMuOneCoords
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1NextCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -61,7 +63,7 @@ theorem outerRest_conj_V₁ (hcf : U3C1OuterConf G L f t T R₂ D V k)
     rw [hA₁card]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  obtain ⟨b₀, hb₀, -, -, hb₀1, -, -⟩ := exists_two_ne_one h3
+  obtain ⟨b₀, hb₀, -, -, hb₀1, -, -⟩ := exists_two_ne_one_of_two_lt h3
   obtain ⟨K, _, _, _, v, μ, hK, hcv, hμ⟩ :=
     U3C1.exists_u3A₁Coords_of_trans hA₁comm hsqA₁ hdA' hC.trans ⟨b₀, hb₀, hb₀1⟩
   rw [hA₁card] at hK
@@ -121,7 +123,7 @@ theorem outerRest_conj_V₁ (hcf : U3C1OuterConf G L f t T R₂ D V k)
     obtain ⟨u, hu, hua⟩ := htrU a ha
     have htN : t ∈ normalizer (U₁ : Set G) := hUU₁ htU
     have hu' : u ∈ U₁ ⊔ zpowers t := by rw [hsup]; exact hu
-    rcases outerStep_mem_or_mul_mem ht2 htN hu' with h1 | h1
+    rcases mem_or_mul_mem_of_mem_sup ht2 htN hu' with h1 | h1
     · exact ⟨u, h1, by simp only [hSdef]; rw [hua, has]⟩
     · refine ⟨u * t, h1, ?_⟩
       simp only [hSdef]

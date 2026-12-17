@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepHStmts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Pair
 public import CFSG.GH74.Generic.S3.Rank5
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Glue
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -39,7 +42,7 @@ theorem statedSL2_center_sq {F : Type} [Field F] (c : ↥(StatedSL 2 F))
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact hc (ε g)
   have h2 : (ε.symm c) ^ 2 = 1 := by
-    rcases CFSG.GH74.Generic.S3.sl2_center_eq hcen with h | h <;> rw [h] <;> simp [sq]
+    rcases IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcen with h | h <;> rw [h] <;> simp [sq]
   have := congrArg ε h2
   simpa using this
 
@@ -50,25 +53,6 @@ section Pair
 variable {p : ℕ} {Γ : Type} [Group Γ] [Finite Γ] {V : Type} [AddCommGroup V]
   [Module (ZMod p) V] [Module.Finite (ZMod p) V] {ρ : Γ →* (V →ₗ[ZMod p] V)ˣ}
   {K : Subgroup Γ} {a : Γ}
-
-omit [Finite Γ] [Module.Finite (ZMod p) V] in
-theorem pair_le_sup_zpowers {yh c k : Γ} (hyh : yh ∈ K) (hc : c ∈ centralizer (K : Set Γ))
-    (hk : k ∈ K) : Subgroup.closure ({yh * c, k * (yh * c) * k⁻¹} : Set Γ) ≤ K ⊔ zpowers c := by
-  have hcK : ∀ x ∈ K, x * c = c * x := fun x hx => Subgroup.mem_centralizer_iff.mp hc x hx
-  rw [Subgroup.closure_le]
-  have h1 : yh * c ∈ K ⊔ zpowers c :=
-    Subgroup.mul_mem _ (Subgroup.mem_sup_left hyh) (Subgroup.mem_sup_right (mem_zpowers c))
-  have h2 : k * (yh * c) * k⁻¹ = (k * yh * k⁻¹) * c := by
-    have : k * c * k⁻¹ = c := by rw [hcK k hk]; group
-    calc k * (yh * c) * k⁻¹ = k * yh * (k⁻¹ * k) * c * k⁻¹ := by group
-      _ = k * yh * k⁻¹ * (k * c * k⁻¹) := by group
-      _ = (k * yh * k⁻¹) * c := by rw [this]
-  rintro _ (rfl | rfl)
-  · exact h1
-  · rw [h2]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mul_mem _
-      (Subgroup.mul_mem _ hk hyh) (Subgroup.inv_mem _ hk)))
-      (Subgroup.mem_sup_right (mem_zpowers c))
 
 omit [Finite Γ] [Module.Finite (ZMod p) V] in
 theorem Hyp89.pow_eq_one_of_odd_center (hf : Hyp89 p ρ K a) {yh c k : Γ} (hyh : yh ∈ K)
@@ -98,7 +82,7 @@ theorem Hyp89.pow_eq_one_of_odd_center (hf : Hyp89 p ρ K a) {yh c k : Γ} (hyh 
     · rw [hcp]; exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hyh p)
     · exact Subgroup.pow_mem _ hcC p
   subst hac
-  obtain ⟨i, κ, hκK, hd⟩ := mem_sup_zpowers_decomp hcN (pair_le_sup_zpowers hyh hcC hk hdJ)
+  obtain ⟨i, κ, hκK, hd⟩ := mem_sup_zpowers_decomp hcN (pair_le_sup hyh hcC hk hdJ)
   have hκC : κ ∈ centralizer (K : Set Γ) := by
     have : κ = (c ^ i)⁻¹ * d := by rw [hd]; group
     rw [this]

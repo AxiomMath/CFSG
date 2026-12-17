@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.SpEightLineSpaces
 public import CFSG.LocalAnalysis.StandardType.ElementaryAbelianNineLines
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.StandardType.SpEight
 open Matrix CFSG.Open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.KCSpFull
   CFSG.RankThree.Classical CFSG.Assembly.LowTwoRank CFSG.LieType.SeitzGeneration
   CFSG.LieType.SeitzGeneration.SpPlaneThree CFSG.StandardType.ElementaryAbelianNine
-
-theorem ZMod_two_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
 
 theorem exists_plane_vector {E : Subgroup ↥(StatedSp 4 (ZMod 2))}
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ 3 = 1)
@@ -38,7 +35,7 @@ theorem exists_plane_vector {E : Subgroup ↥(StatedSp 4 (ZMod 2))}
   refine ⟨u, hu, ?_, hzu, ?_⟩
   · have h := hω
     rw [spEnd_eq_spMat_mulVec, ← omega_eq_spForm] at h
-    exact ZMod_two_eq_one_of_ne_zero h
+    exact zmod_two_eq_one h
   · refine (eq_neg_of_add_eq_zero_right hnorm).trans ?_
     funext i
     exact CharTwo.neg_eq _

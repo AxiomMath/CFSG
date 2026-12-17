@@ -83,9 +83,9 @@ theorem twoTightClass_of_odd_relIndex {K : Subgroup F} {z : F} (hK : IsClassical
     have h1 := (hc (g⁻¹ * r * g) ⟨r, hr, by simp⟩).2
     have h2 : c⁻¹ * (g⁻¹ * r * g) * c = (g * c)⁻¹ * r * (g * c) := by group
     rwa [h2] at h1
-  rw [← map_conj_eq_iff_mem_normalizer, map_map_conj]
+  rw [← map_conj_eq_iff_mem_normalizer, Subgroup.map_conj_map_conj]
   have h3 : r * (g * c) = (g * c) * ((g * c)⁻¹ * r * (g * c)) := by group
-  rw [h3, ← map_map_conj, map_conj_eq_iff_mem_normalizer.mpr hm]
+  rw [h3, ← Subgroup.map_conj_map_conj, map_conj_eq_iff_mem_normalizer.mpr hm]
 
 theorem commOrEq_of_odd_relIndex (hZ : CenterTrivial F) (IH : ClassicalCommuteBelow F)
     (P1 : ClassicalQuasisimple F) {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z)
@@ -102,7 +102,7 @@ theorem false_of_odd_twins_of_cliqueInv_subsingleton [IsSimpleGroup F]
       (Subgroup.centralizer ({z} : Set F))))
     (hcl : ∀ u ∈ cliqueInv K, u = z) : False :=
   false_of_noBadPair_of_cliqueInv_subsingleton hnab hK
-    (fun _ hg => commOrEq_of_odd_relIndex (fun x hx => Hat2A7.center_trivial_of_simple hnab x hx)
+    (fun _ hg => commOrEq_of_odd_relIndex (fun x hx => LargeExtraspecial.AS35W.eq_one_of_central hnab x hx)
       IH P1 hK hodd hg) hcl
 
 end Odd

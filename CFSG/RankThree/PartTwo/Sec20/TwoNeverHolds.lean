@@ -27,11 +27,9 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalsOpposite
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Defs
 public import CFSG.LieType.Steinberg.CentralExt.G2ThreeMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.GriessTriality
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeCensus
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeIdent
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeAssembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Assembly
@@ -53,9 +51,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1SlimEquiv
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLFourUnitaryScalarQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsTitsPair
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.C126HoldsFinal
 public import CFSG.Quasithin.Background.C129NativeMain
 public import CFSG.Quasithin.EmptyFaithful.E22NE111
@@ -71,10 +66,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.EmptyFaithful.SzMSWAsm
@@ -99,8 +91,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item176ProofTwo
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LL34Facts
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfgForward
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
-public import Certificates.Certificate14950
-public import Certificates.Certificate19800
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
 
 public section
 

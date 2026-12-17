@@ -27,16 +27,16 @@ theorem conjugate_eq_iff {u : P45} (huu : u * u = 1) {K K' : Subgroup P45} :
   constructor
   · intro h
     refine ⟨fun k hk => ?_, fun k hk => ?_⟩
-    · rw [← h, mem_conjugate_iff']
+    · rw [← h, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : u * (u * k * u⁻¹) * u⁻¹ = k := by rw [hinv, ← mul_assoc, ← mul_assoc, huu, one_mul,
         mul_assoc, huu, mul_one]
       rw [e]
       exact hk
-    · rw [← h, mem_conjugate_iff'] at hk
+    · rw [← h, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hk
       exact hk
   · rintro ⟨h1, h2⟩
     ext y
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     constructor
     · intro hy
       have := h1 _ hy
@@ -156,8 +156,8 @@ theorem asc82Fact218d_of_cert :
     rfl
   have hcj1 := F.img_conjugate_psi (X := K1) ⟨u, huL⟩
   have hcj2 := F.img_conjugate_psi (X := K2) ⟨u, huL⟩
-  have hc1 := Pk.conjugate_le_of_le hK1L huL
-  have hc2 := Pk.conjugate_le_of_le hK2L huL
+  have hc1 := ComponentClassification.GrSLit.L34Tw.conjugate_le_uu hK1L huL
+  have hc2 := ComponentClassification.GrSLit.L34Tw.conjugate_le_uu hK2L huL
   rcases Ty.model218d (F.ψ_mem ⟨u, huL⟩) hinv hc hXY with
     ⟨hs1, hs2, κ, hκ, hκu⟩ | ⟨hsw, hI⟩
   · left

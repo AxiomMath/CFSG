@@ -110,14 +110,6 @@ namespace ReeTag
 
 variable {t : ReeTag}
 
-theorem height_smul_single_perm_neg {w : WeylGroup t.tag} (hw : t.weylPerm w = w)
-    {i : Fin t.tag.rank} (hi : height (w • (Pi.single i 1 : Fin t.tag.rank → ℤ)) < 0) :
-    height (w • (Pi.single (t.perm i) 1 : Fin t.tag.rank → ℤ)) < 0 := by
-  have h := dualRoot_smul w (isRoot_single t.tag i)
-  rw [dualRoot_single, hw] at h
-  rw [← h]
-  exact (height_dualRoot_neg_iff (IsRoot.smul (isRoot_single t.tag i) w)).2 hi
-
 @[expose] def reeRootWord : (t : ReeTag) → Fin t.tag.rank → List (Fin t.tag.rank)
   | .G2 => (![[0, 1], [0, 1]] : Fin 2 → List (Fin 2))
   | .F4 => (![[], [1], [1], []] : Fin 4 → List (Fin 4))
@@ -187,7 +179,7 @@ theorem exists_reeAut_fixed_conj_not_mem_U_of_index {w : WeylGroup t.tag}
   set j := reeRootIndex t i
   set θ : Root t.tag := v • simpleRoot t.tag j
   set θ' : Root t.tag := t.dualRootOf θ with hθ'
-  have hθ1 : θ.1 = reeTheta t i := wordProd_smul _ _
+  have hθ1 : θ.1 = reeTheta t i := HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' _ _
   have hθ'1 : θ'.1 = t.dualRoot (reeTheta t i) := by
     change t.dualRoot θ.1 = _
     rw [hθ1]
@@ -197,7 +189,7 @@ theorem exists_reeAut_fixed_conj_not_mem_U_of_index {w : WeylGroup t.tag}
   have hθpos : 0 < height θ.1 := by rw [hθ1]; exact hpos
   have hθ'pos : 0 < height θ'.1 := (height_dualRoot_pos_iff θ.2).2 hθpos
   have hwθ : height (w • θ).1 < 0 := by
-    have hi' := height_smul_single_perm_neg hw hi
+    have hi' := height_smul_perm_neg hw hi
     rw [coe_smul_root, hθ1, hdec, height_smul_zsmul_add_zsmul]
     nlinarith
   have hwθ' : height (w • θ').1 < 0 := by
@@ -226,10 +218,10 @@ theorem exists_reeAut_fixed_conj_not_mem_U_of_index {w : WeylGroup t.tag}
     have hu := eq_one_of_mem_Uminus_of_nrep_conj_mem_U hUm hU
     set w' := (coxeterSystem t.tag).wordProd (reeSepWord t i) with hw'
     have hw'θ : height (w' • θ).1 < 0 := by
-      rw [coe_smul_root, hw', wordProd_smul, hθ1]
+      rw [coe_smul_root, hw', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hθ1]
       exact hs1
     have hw'θ' : 0 < height (w' • θ').1 := by
-      rw [coe_smul_root, hw', wordProd_smul, hθ'1]
+      rw [coe_smul_root, hw', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hθ'1]
       exact hs2
     have hym : y ∈ Uminus t.tag K w' := mem_Uminus_of_mem_X hθpos hw'θ hyX
     have hyp : y ∈ Uplus t.tag K w' := by

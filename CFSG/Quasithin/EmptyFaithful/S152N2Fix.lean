@@ -84,7 +84,7 @@ theorem fixV_zpowers_eq_bot_of_commute [Finite V] (hcard : Nat.card V = 16) {w y
   have hW : ∀ g ∈ Subgroup.zpowers w, ∀ v ∈ fixV (Subgroup.zpowers y),
       g v ∈ fixV (Subgroup.zpowers y) := by
     intro g hg v hv
-    rw [mem_fixV_zpowers_iff] at hv ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hv ⊢
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     have hck : (w ^ k) * y = y * (w ^ k) := (Commute.zpow_left hcomm k)
     have := congrArg (fun φ : MulAut V => φ v) hck

@@ -38,7 +38,7 @@ theorem inCatalog_quotient_center_of_kgroup {L : Type*} [Group L] (hq : CFSG.Ope
     e.isSimpleGroup_congr.mpr hq.2
   have hn : ∃ a b : (⊤ : Subgroup L) ⧸ (Subgroup.center L).subgroupOf (⊤ : Subgroup L),
       a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_quotient_center_of_quasisimple hq
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   obtain ⟨i, ⟨φ⟩⟩ := hK ⊤ (Subgroup.center L) le_top hs hn
   exact ⟨i, ⟨e.symm.trans φ⟩⟩
@@ -47,14 +47,14 @@ theorem catalog_quotient_center_of_kgroup (hbridge : CFSG.RankThree.PartOne.TauC
     {L : Type} [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L) (hK : CFSG.Open.IsKGroup L) :
     CFSG.Blueprint.Catalog (L ⧸ Subgroup.center L) := by
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  exact hbridge _ (exists_noncomm_quotient_center_of_quasisimple hq)
+  exact hbridge _ (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq)
     (inCatalog_quotient_center_of_kgroup hq hK)
 
 theorem quasisimple_kgroup_type_of_bridge (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridge)
     {L : Type} [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L) (hK : CFSG.Open.IsKGroup L) :
     TypePartition (L ⧸ Subgroup.center L) :=
   (CFSG.Milestones.ct_catalog_nonabelian_type_partition _
-    (exists_noncomm_quotient_center_of_quasisimple hq)).1
+    (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq)).1
     (catalog_quotient_center_of_kgroup hbridge hq hK)
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance

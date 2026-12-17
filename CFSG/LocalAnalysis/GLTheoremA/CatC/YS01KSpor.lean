@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteB
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteM
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -25,8 +26,8 @@ theorem isKGroup_carrier_of_iso
     {S : Type} [Group S] (hK : CFSG.Open.IsKGroup S)
     (s : TauCeti.SporadicName) (e : S ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
     CFSG.Open.IsKGroup (CFSG.Blueprint.NativeSporadic.Carrier s) :=
-  hK.of_surjective (e.trans (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s).some.symm).toMonoidHom
-    (e.trans (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s).some.symm).surjective
+  hK.of_surjective (e.trans (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s).some.symm).toMonoidHom
+    (e.trans (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s).some.symm).surjective
 
 theorem kdl227SporK_of_rows
     (hCo1 : KDL227Rows.KDL227SporRow .Co1)
@@ -36,7 +37,7 @@ theorem kdl227SporK_of_rows
   have hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hrow : ∀ s : TauCeti.SporadicName, s ≠ .B → s ≠ .M → KDL227Rows.KDL227SporRow s := by
     intro s hB hM
     cases s

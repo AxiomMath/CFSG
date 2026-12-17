@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TwoComp
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Module.Basic
 
 public section
 
@@ -31,19 +33,6 @@ private lemma a1413SpEndB_trace_eq_zero {K : Type} [Field K]
     rw [hX] at h'
     exact (neg_ne_zero.mpr one_ne_zero) h'
   exact (smul_eq_zero.mp h3).resolve_right hX0
-
-private lemma a1413SpEndB_smul_eq_of_ne_zero {K : Type} [Field K] {v : Fin 2 → K}
-    (hv : v ≠ 0) {a b : K} (h : a • v = b • v) : a = b := by
-  have h' : (a - b) • v = 0 := by rw [sub_smul, h, sub_self]
-  have h2 : ∀ i, (a - b) * v i = 0 := by
-    intro i
-    have := congrFun h' i
-    simpa [Pi.smul_apply, smul_eq_mul] using this
-  obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by
-    by_contra hc
-    simp only [not_exists, not_not] at hc
-    exact hv (funext hc)
-  exact sub_eq_zero.mp ((mul_eq_zero.mp (h2 i)).resolve_right hi)
 
 private lemma a1413SpEndB_eq_zero_of_mulVec_eq_zero {K : Type} [Field K]
     {P : Matrix (Fin 2) (Fin 2) K} {v w : Fin 2 → K}
@@ -108,7 +97,7 @@ private lemma a1413SpEndB_det_ne_zero {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
         _ = (-1 : Matrix (Fin 2) (Fin 2) K) *ᵥ v := by rw [hG]
         _ = -v := by rw [Matrix.neg_mulVec, Matrix.one_mulVec]
         _ = (-1 : K) • v := by rw [neg_smul, one_smul]
-    exact a1413SpEndB_smul_eq_of_ne_zero hv h1
+    exact lines_smul_cancel hv h1
   have hmu2 : mu * mu = -1 := by
     have h1 : (mu * mu) • v = (-1 : K) • v := by
       calc (mu * mu) • v = mu • (mu • v) := by rw [smul_smul]
@@ -119,7 +108,7 @@ private lemma a1413SpEndB_det_ne_zero {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
         _ = (-1 : Matrix (Fin 2) (Fin 2) K) *ᵥ v := by rw [hH]
         _ = -v := by rw [Matrix.neg_mulVec, Matrix.one_mulVec]
         _ = (-1 : K) • v := by rw [neg_smul, one_smul]
-    exact a1413SpEndB_smul_eq_of_ne_zero hv h1
+    exact lines_smul_cancel hv h1
   have hcross : mu * lam = -(lam * mu) := by
     have h1 : (mu * lam) • v = (-(lam * mu)) • v := by
       calc (mu * lam) • v = mu • (lam • v) := by rw [smul_smul]
@@ -133,7 +122,7 @@ private lemma a1413SpEndB_det_ne_zero {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
         _ = -(lam • (H *ᵥ v)) := by rw [Matrix.mulVec_smul]
         _ = -(lam • (mu • v)) := by rw [hHv]
         _ = (-(lam * mu)) • v := by rw [smul_smul, neg_smul]
-    exact a1413SpEndB_smul_eq_of_ne_zero hv h1
+    exact lines_smul_cancel hv h1
   have hlam0 : lam ≠ 0 := by
     intro h
     rw [h, mul_zero] at hlam2
@@ -156,13 +145,6 @@ private lemma a1413SpEndB_mul_single_apply {K : Type} [Field K]
   rw [Matrix.mul_assoc, Matrix.mul_apply, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply]
-
-private lemma a1413SpEndB_sum_single_mul {K : Type} [Field K]
-    (A B : Matrix (Fin 2) (Fin 2) K) :
-    ∑ i : Fin 2, ∑ j : Fin 2, (A * Matrix.single i j (1 : K) * B) i j =
-      A.trace * B.trace := by
-  simp only [a1413SpEndB_mul_single_apply, Matrix.trace_fin_two, Fin.sum_univ_two]
-  ring
 
 open Matrix
 
@@ -247,7 +229,7 @@ theorem sp4_commutant_B {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)
         ((B : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = d • formJ 2 K ∧
       conjSp 2 K B (blkSL K (g₁, g₂)) = blkSL K (g₁, g₂) ∧
       conjSp 2 K B (blkSL K (h₁, h₂)) = blkSL K (h₁, h₂) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have : Fintype K := Fintype.ofFinite K
   set G1 : Matrix (Fin 2) (Fin 2) K := (g₁ : Matrix (Fin 2) (Fin 2) K) with hG1def
   set G2 : Matrix (Fin 2) (Fin 2) K := (g₂ : Matrix (Fin 2) (Fin 2) K) with hG2def
@@ -347,8 +329,8 @@ theorem sp4_commutant_B {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)
       Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => h1 i j
     rw [hcongr]
     simp only [Finset.sum_sub_distrib]
-    rw [hsingle, a1413SpEndB_sum_single_mul G2 G1, a1413SpEndB_sum_single_mul H2 H1,
-      a1413SpEndB_sum_single_mul (G2 * H2) (G1 * H1)]
+    rw [hsingle, GH74.GLS.Stage1.Thm3.Sec8.Fin81.sum_sandwich G2 G1, GH74.GLS.Stage1.Thm3.Sec8.Fin81.sum_sandwich H2 H1,
+      GH74.GLS.Stage1.Thm3.Sec8.Fin81.sum_sandwich (G2 * H2) (G1 * H1)]
     rw [htrG2, htrG1, htrH2, htrH1, htrGH2]
     ring
   have hex : ∃ M : Matrix (Fin 2) (Fin 2) K, Φ M ≠ 0 := by
@@ -391,7 +373,7 @@ theorem sp4_commutant_B {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)
   have hP'trans : (P' : Matrix (Fin 2) (Fin 2) K)ᵀ * J₁ * (P' : Matrix (Fin 2) (Fin 2) K) =
       δ • J₁ := by
     rw [hP'coe, hδdef]
-    exact transpose_mul_J₁_mul P
+    exact transpose_mul_gram_two_mul P
   have hchar : ringChar K ≠ 2 := by
     intro hc
     have hcard : Fintype.card K % 2 = 0 := FiniteField.even_card_iff_char_two.mp hc

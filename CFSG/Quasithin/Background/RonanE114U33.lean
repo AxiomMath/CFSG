@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsU33Main
 public import CFSG.Quasithin.Background.RonanE114Pair
 public import CFSG.Quasithin.Background.RonanE114A7
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -108,8 +109,8 @@ theorem nParam_eq_one_of_isPSU33 {T : Subgroup G} (hL : IsPSU 3 3 1 (ASInputs.FS
       (by rw [hc₂]; norm_num)
   refine le_antisymm ?_ ?_
   · refine Vol2.Ch11.SecU1.nParam_le_one_of_solvable_pair (D₁ := K₁ ⊔ T) (D₂ := K₂ ⊔ T)
-      ⟨le_top, hTs.2.1, hTs.2.2⟩ le_sup_right le_sup_right (isSolvable_sup_of_normalizes hT.1 hn₁ hs₁)
-      (isSolvable_sup_of_normalizes hT.1 hn₂ hs₂) ?_
+      ⟨le_top, hTs.2.1, hTs.2.2⟩ le_sup_right le_sup_right (isSolvable_sup_pGroup hT.1 hn₁ hs₁)
+      (isSolvable_sup_pGroup hT.1 hn₂ hs₂) ?_
     have hKle : CFSG.generalizedFitting G ≤ K₁ ⊔ T ⊔ (K₂ ⊔ T) :=
       hgen.symm.le.trans (sup_le (le_sup_of_le_left le_sup_left) (le_sup_of_le_right le_sup_left))
     rw [eq_top_iff, ← hFT]

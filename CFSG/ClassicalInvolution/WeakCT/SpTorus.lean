@@ -22,7 +22,7 @@ theorem torusHom_eq_w (t : Fˣ) :
       (tv 0 1 (-1) * tv 1 0 1 * tv 0 1 (-1)) := by
   refine Subtype.ext ?_
   simp only [Matrix.SpecialLinearGroup.coe_mul, tv01_eq_sl2Upper, tv10_eq_sl2Lower, coe_torusHom,
-    coe_sl2Upper, coe_sl2Lower, Matrix.mul_fin_two]
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower', Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [t.ne_zero]
 
@@ -33,15 +33,6 @@ theorem spBlock_torus_eq (i : Fin 2) (t : Fˣ) :
   rw [torusHom_eq_w]
   simp only [map_mul, spBlock_upper, spBlock_lower]
   simp [Steinberg.weylElement]
-
-theorem diagConj2_torusHom (a b t : Fˣ) :
-    diagConj2 a b (torusHom F t) = torusHom F t := by
-  refine Subtype.ext ?_
-  rw [coe_diagConj2, coe_torusHom]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Matrix.diagonal_apply]
-  · rw [mul_comm (a : F) (t : F), mul_assoc, mul_inv_cancel₀ a.ne_zero, mul_one]
-  · rw [mul_comm (b : F) ((t : F)⁻¹), mul_assoc, mul_inv_cancel₀ b.ne_zero, mul_one]
 
 end Torus
 
@@ -158,7 +149,7 @@ theorem mem_diagTorus2_of_diagConj2_eq {a : Fˣ} (ha : a ≠ 1) {A : SL(2, F)}
 theorem spTorus_comm (s t : Fˣ) :
     Commute (spBlock F 0 (torusHom F s)) (spBlock F 1 (torusHom F t)) := by
   have h := sp_torus0_conj s (torusHom F t)
-  rw [diagConj2_torusHom] at h
+  rw [Generic.diagConj2_torusHom] at h
   exact (commute_iff_eq _ _).2 (by
     calc spBlock F 0 (torusHom F s) * spBlock F 1 (torusHom F t) =
         spBlock F 0 (torusHom F s) * spBlock F 1 (torusHom F t) *

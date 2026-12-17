@@ -48,7 +48,7 @@ theorem sec7_op_data [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {K :
       simpa [pow_two] using hx2
     show (ρ (QuotientGroup.mk (⟨x, hxM⟩ : ↥M))).toAdd
       ((ρ (QuotientGroup.mk (⟨x, hxM⟩ : ↥M))).toAdd e) = e
-    rw [← act_mul_apply ρ, h1, map_one]
+    rw [← toAdd_mul_apply ρ, h1, map_one]
     rfl
   · exact fun e => mem_img_comm_zpowers_sup_iff M₀ hS.model.reg T ha ha' hT e |>.symm
   · exact sec7_ker_sub_one_eq_perp_range M₀.B hf hr T hiso

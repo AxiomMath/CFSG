@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P73Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,8 +14,6 @@ namespace P73
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 variable {F : FanTree Γ G} {L : ZLab Γ G} {α : V} (D : D10Set L α)
-
-theorem add_self_vec : ∀ a : Fin 5 → ZMod 2, a + a = 0 := by decide
 
 theorem add_eq_zero_vec : ∀ a b : Fin 5 → ZMod 2, a + b = 0 → b = a := by decide
 
@@ -28,7 +27,7 @@ theorem sig_inv (F : FanTree Γ G) {g : G} (hg : g ∈ nbrStab Γ G α) : sig D 
 include D in
 theorem sq_mem (F : FanTree Γ G) (h71c : Fan71c F L) {g : G} (hg : g ∈ nbrStab Γ G α) :
     g * g ∈ ballStab Γ G 2 α :=
-  (sig_eq_zero_iff D F h71c (mul_mem hg hg)).1 (by rw [sig_mul D F hg hg]; exact add_self_vec _)
+  (sig_eq_zero_iff D F h71c (mul_mem hg hg)).1 (by rw [sig_mul D F hg hg]; exact pact_add_self _)
 
 include D in
 theorem comm_mem (F : FanTree Γ G) (h71c : Fan71c F L) {g h : G} (hg : g ∈ nbrStab Γ G α)
@@ -68,7 +67,7 @@ theorem minimal_of (hW : ∀ w, SigSet D w ↔ Wev w) (F : FanTree Γ G) (h71c :
     have hgn : g * n⁻¹ ∈ ballStab Γ G 2 α := by
       refine (sig_eq_zero_iff D F h71c (mul_mem hg (inv_mem (hNA hn)))).1 ?_
       rw [sig_mul D F hg (inv_mem (hNA hn)), sig_inv D F (hNA hn), hng]
-      exact add_self_vec _
+      exact pact_add_self _
     have : g = (g * n⁻¹) * n := by group
     rw [this]
     exact N.mul_mem (hBN hgn) hn

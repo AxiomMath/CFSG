@@ -18,6 +18,7 @@ theorem mf3 : pMap 2 ≠ 2 := by decide +kernel
 
 theorem mf4 : pMap u0Mask = u0Mask := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem mf5 : ∀ c < 2 ^ 11, pMap c = c → c = 0 ∨ c = u0Mask := by decide +kernel
 
 theorem mask6_ok : chkMask6 = true := by decide +kernel

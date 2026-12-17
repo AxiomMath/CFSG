@@ -55,7 +55,7 @@ theorem s1347_solv_f618 (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
     have h4 : Nat.card ↥(Open.pCore 2 ↥(H₁ ⊔ H₂)) = Nat.card ↥(pCoreOf 2 (H₁ ⊔ H₂)) :=
       (card_map_of_injective (H₁ ⊔ H₂).subtype_injective).symm
     rw [← h3, ← h1, h4]
-  have hO₀T : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₀T : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have hQ₀i : ∀ {Hi : Subgroup G}, Hi ≤ H₁ ⊔ H₂ → T ≤ Hi →
       pCoreOf 2 (H₁ ⊔ H₂) ≤ pCoreOf 2 Hi := fun hHi hTHi =>
     le_pCoreOf_of_le_normalizer 2 (hO₀T.trans hTHi)
@@ -63,7 +63,7 @@ theorem s1347_solv_f618 (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
   have hcardQ : ∀ {Hi : Subgroup G}, quasithinO2QuotientIso Hi (Perm (Fin 3)) → T ≤ Hi →
       Nat.card ↥T = 2 * Nat.card ↥(pCoreOf 2 Hi) := fun {Hi} hq hTHi => by
     have hsyl := A5.isSylowTwoOf_of_le S.h13.sylow hTHi
-    have hOT := pCoreOf_two_le_of_isSylowTwoOf hsyl
+    have hOT := F53Push.pCoreOf_le_of_sylow hsyl
     have h2 := relIndex_pCoreOf_T hq hTHi (s1347_relIndex_three S hTHi hq) hOT
     have h1 := relIndex_mul_card (pCoreOf 2 Hi) T
     rw [inf_eq_left.2 hOT, h2] at h1
@@ -74,8 +74,8 @@ theorem s1347_solv_f618 (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
   swap
   · exfalso
     apply hne
-    rw [← map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂),
-      ← map_pCoreOf_subgroupOf (le_sup_right : H₂ ≤ H₁ ⊔ H₂), hQ1, hQ2]
+    rw [← F6.map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂),
+      ← F6.map_pCoreOf_subgroupOf (le_sup_right : H₂ ≤ H₁ ⊔ H₂), hQ1, hQ2]
   have hTplus : (H₁.subgroupOf (H₁ ⊔ H₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂))) ⊓
       (H₂.subgroupOf (H₁ ⊔ H₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂))) =
       (T.subgroupOf (H₁ ⊔ H₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂))) := by
@@ -102,7 +102,7 @@ theorem s1347_solv_f618 (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
     exact hne (e₁.symm.trans e₂)
   have hquasi : ∀ {K : Subgroup (↥(H₁ ⊔ H₂) ⧸ CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂))},
       CFSG.IsQuasisimple ↥K → False := fun hK =>
-    CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hK inferInstance
+    RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hK inferInstance
   have key : ∀ {A B : Subgroup (↥(H₁ ⊔ H₂) ⧸ CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂))},
       IsGoldschmidtAmalgam A B →
       A ⊓ B = (H₁.subgroupOf (H₁ ⊔ H₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂))) ⊓
@@ -171,9 +171,9 @@ theorem s1347_pPrimeCore_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hQ' : pCoreOf 2 (H₁.subgroupOf (H₁ ⊔ H₂)) ≠ pCoreOf 2 (H₂.subgroupOf (H₁ ⊔ H₂)) := by
     intro he
     apply hne
-    rw [← map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂),
-      ← map_pCoreOf_subgroupOf (le_sup_right : H₂ ≤ H₁ ⊔ H₂), he]
-  refine le_antisymm ?_ F6.pCore_le_pPrimeCore
+    rw [← F6.map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂),
+      ← F6.map_pCoreOf_subgroupOf (le_sup_right : H₂ ≤ H₁ ⊔ H₂), he]
+  refine le_antisymm ?_ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
   have hN2 : IsPGroup 2 ↥(CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂)) := by
     refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne'
       fun {q} hq hqd => ?_)

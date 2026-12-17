@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Cfg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -10,28 +12,6 @@ open CFSG CFSG.Assembly CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.SolK
   CFSG.RankThree.PartOne.SolD3 CFSG.CGT.PushingUpLit.A4
 
 variable {G : Type} [Group G]
-
-theorem klein_sq {U : Subgroup G} (hU : IsKleinFour ↥U) {u : G} (hu : u ∈ U) : u * u = 1 := by
-  have := IsKleinFour.mul_self (G := ↥U) ⟨u, hu⟩
-  exact congrArg Subtype.val this
-
-theorem isKleinFour_of_card_four {U : Subgroup G} (h4 : Nat.card U = 4)
-    (hsq : ∀ x ∈ U, x * x = 1) : IsKleinFour ↥U := by
-  refine ⟨h4, ?_⟩
-  have hex : Monoid.exponent ↥U ∣ 2 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-      apply Subtype.ext
-      have := hsq x.1 x.2
-      simpa [pow_two] using this
-  rcases (Nat.dvd_prime Nat.prime_two).mp hex with h | h
-  · exfalso
-    have : Subsingleton ↥U := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : ↥U)
-    omega
-  · exact h
-
-theorem klein_pGroup {U : Subgroup G} (hU : IsKleinFour ↥U) : IsPGroup 2 ↥U :=
-  IsPGroup.of_card (n := 2) (by rw [IsKleinFour.card_four]; norm_num)
 
 theorem exists_ne_of_card_four [Finite G] {U : Subgroup G} (h4 : Nat.card U = 4)
     (hsq : ∀ x ∈ U, x * x = 1) {u : G} (hu : u ∈ U) : ∃ x ∈ U, x ≠ 1 ∧ x ≠ u := by
@@ -55,7 +35,7 @@ theorem klein_exists_ne [Finite G] {U : Subgroup G} (hU : IsKleinFour ↥U) {u :
 theorem exists_centralizing [Finite G] {X : Subgroup G} {a : G} (hb : Blk3 X a) {U : Subgroup G}
     (hU : IsKleinFour ↥U) (hn : ∀ s ∈ U, conjSub s X = X) :
     ∃ u ∈ U, u ≠ 1 ∧ ∀ w ∈ pCoreOf 2 X, w * u = u * w := by
-  have hcard := card_le_two_mul_card_centralizer hb (klein_pGroup hU)
+  have hcard := card_le_two_mul_card_centralizer hb (isPGroup_of_isKleinFour hU)
     (fun s hs w hw => conj_mem_pCoreOf (hn s hs) hw)
   rw [IsKleinFour.card_four] at hcard
   have hne : (Subgroup.centralizer (pCoreOf 2 X : Set G) ⊓ U) ≠ ⊥ := by
@@ -113,7 +93,7 @@ theorem lemma1b [Finite G] {X Y : Subgroup G} {a : G} (hb : Blk3 X a)
   obtain ⟨v, hvU, hv1, hvn⟩ := hv
   let S : Subgroup G := U ⊓ Subgroup.normalizer (X : Set G)
   have hSv : v ∈ S := Subgroup.mem_inf.2 ⟨hvU, mem_normalizer_iff_conjSub.2 hvn⟩
-  have hS2 : IsPGroup 2 ↥S := (klein_pGroup hU).to_le inf_le_left
+  have hS2 : IsPGroup 2 ↥S := (isPGroup_of_isKleinFour hU).to_le inf_le_left
   have hSn : ∀ s ∈ S, ∀ w ∈ pCoreOf 2 X, s * w * s⁻¹ ∈ pCoreOf 2 X := fun s hs w hw =>
     conj_mem_pCoreOf (mem_normalizer_iff_conjSub.1 (Subgroup.mem_inf.1 hs).2) hw
   obtain ⟨c, hcV, hc1, hcv⟩ := Blk3.exists_fixed hb hS2 hSn hSv

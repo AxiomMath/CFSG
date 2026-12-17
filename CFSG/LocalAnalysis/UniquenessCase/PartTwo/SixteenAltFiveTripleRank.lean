@@ -37,7 +37,7 @@ theorem s168e3_mBarGT_two_of_alt_five_sum_three
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   let U : Subgroup W := commSub (⊤ : Subgroup W) H
   let Z : Subgroup W := U ⊓ fixV H
-  have hW : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hrow' : s16h_H5A5Sum H U Z 3 := by
     simpa only [H, U, Z, wTil, lBar] using hrow
   obtain ⟨hA5, hsum⟩ := s16h_a5Sum_alt hrow'
@@ -151,8 +151,8 @@ theorem s168e3_s15_ne_three_of_alt_five_sum_three
     s15 D.M V₀ V hV L ≠ 3 := by
   intro hs
   obtain ⟨hA5, hsum⟩ := s16h_a5Sum_alt hrow
-  have hHcard : Nat.card ↥(lBar V₀ V hV L) = 60 := s16h_e3_card_isAlt_five hA5
-  have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) := s16h_e3_isSimpleGroup_of_isAlt hA5
+  have hHcard : Nat.card ↥(lBar V₀ V hV L) = 60 := s15_Three_card_alt_five hA5
+  have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) := S19.nineteen_seven_case_one_isSimpleGroup_of_isAlt hA5
   have hthin : ∀ q : ℕ, q.Prime → q ≠ 2 →
       CFSG.Open.pRank q (lBar V₀ V hV L) ≤ 1 :=
     fun q hq hq2 => pRank_le_one_of_card_eq_sixty hHcard hq hq2

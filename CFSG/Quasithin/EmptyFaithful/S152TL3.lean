@@ -40,7 +40,7 @@ theorem sq_eq_one_of_commute_projectiveSL_three :
         proj 3 K (SpecialLinearGroup.transvection hlt.ne (1 : K)) := by
       rw [map_mul, map_mul, map_inv, h1]
       group
-    have h3 := proj_injOn_unitriangular 3 (conj_mem_unitriangular hM hT) hT h2
+    have h3 := proj_injOn_unitriangular 3 (H13.conj_mem_unitriangular_ch615 hM hT) hT h2
     have h4 : M * SpecialLinearGroup.transvection hlt.ne (1 : K) =
         SpecialLinearGroup.transvection hlt.ne (1 : K) * M := by
       calc M * SpecialLinearGroup.transvection hlt.ne (1 : K)

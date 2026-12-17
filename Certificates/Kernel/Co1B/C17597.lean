@@ -6,6 +6,7 @@ public import Certificates.Kernel.Co1B.Chk17597
 public import Certificates.Kernel.Co1B.C17590
 public import Certificates.Kernel.Co1ThreeK.LettersEq
 public import CFSG.Certificates.Kernel.Co1FixCount
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -13,10 +14,6 @@ namespace CertificateChecks.KernelCo1B.Fix17597
 
 open CFSG.KC.Co1F2 CFSG.KC.Co1B CertificateChecks.KernelCo1M
   CFSG.HardMathSupport.Dickson.I271.TabMThreeALeech
-
-theorem mul_unpackWK (A B : Nat) :
-    CFSG.Sporadic.Co1Schreier.Native.mul (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulWK A B) :=
-  CFSG.KC.F2W.mul_unpackW A B
 
 theorem m_eq {X Y : Nat} (h : Nat.beq X Y = true) : unpackR 24 X = unpackR 24 Y := by
   rw [Nat.eq_of_beq_eq_true h]

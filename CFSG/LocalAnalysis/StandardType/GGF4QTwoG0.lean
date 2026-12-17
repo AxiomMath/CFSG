@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 public import CFSG.Adapters.StatedClassicalOrders
 import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreDeltaTransfer
 import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreAbsorption
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -144,21 +146,6 @@ theorem normalizer_le_sup_centralizer_of_automizer_le {L K Bs : Subgroup G}
   have hn' : n = g * (g⁻¹ * n) := by group
   rw [hn']
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hgLK) (Subgroup.mem_sup_right hc)
-
-theorem mem_normalizer_sup {A C : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  have key : ∀ c : G, c ∈ Subgroup.normalizer (A : Set G) → c ∈ Subgroup.normalizer (C : Set G) →
-      A ⊔ C ≤ (A ⊔ C).comap (MulAut.conj c).toMonoidHom := fun c hcA hcC =>
-    sup_le (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hcA a).mp ha))
-      (fun a ha => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hcC a).mp ha))
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact key g hA hC hh
-  · intro hh
-    have h2 := key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hC) hh
-    simpa [MulAut.conj_apply, mul_assoc] using h2
 
 theorem sup_eq_top_of_end [IsSimpleGroup G] {L K Bs M : Subgroup G} {b : G} (hM : M ≠ ⊥)
     (hMLK : M ≤ L ⊔ K) (hbN : b ∈ Subgroup.normalizer ((L ⊔ K : Subgroup G) : Set G))
@@ -383,8 +370,8 @@ theorem ff81bG0Input_of_pieces
     hBBs ▸ (isComponentOf_of_isNeighborOf hst (isNeighborOf_of_ggNbr hDJ hNb)).2
   have h1152 : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) = 1152 := by
     obtain ⟨f, -⟩ := hWK
-    rw [← Nat.card_congr f.toEquiv, FrameRoute.coxeterF4_eq]
-    exact CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
+    rw [← Nat.card_congr f.toEquiv, pnx_hmat_F4]
+    exact Monster.B.Geometry.card_f4WeylGroup
   have hjoin : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs :=
     sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top)
   have hAut : Nat.card (ggAutomizer ⊤ Bs) = 1152 ∨ Nat.card (ggAutomizer ⊤ Bs) ≤ 384 →
@@ -425,7 +412,7 @@ theorem ff81bG0Input_of_pieces
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun l hl =>
         (Subgroup.mem_centralizer_iff.mp (hLC hl) x (Set.mem_singleton x)).symm)
     exact hfin (FF81.sup_eq_top_of_end hL1 le_sup_left
-      (FF81.mem_normalizer_sup hxL (hNK hxBs)) hxBs htop hCb (hAut hcard))
+      (mem_normalizer_sup_of_mem hxL (hNK hxBs)) hxBs htop hCb (hAut hcard))
   ·
     obtain ⟨-, hyB, hy1, hKy, hPC, -⟩ := hNb.1
     have hy3 : y ^ 3 = 1 := hS.1.1.2 y hyB
@@ -445,7 +432,7 @@ theorem ff81bG0Input_of_pieces
     have hN := le_normalizer_of_isComponentOf_cyclic hcomp
       (fun S _ hSK hS3 => hcycK S hSK hS3)
       ⟨E, hEK, (haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩; IsPGroup.of_card hEcard),
-        not_isCyclic_of_isElemAbelian_three_pow hE hEcard (by norm_num)⟩
+        FrameRoute.fsEnds_not_isCyclic_of_card hE hEcard (by norm_num)⟩
     have hM := statedClassicalModel_of_markingA hmK hZ
     have hA2 : ∀ P : Sylow 3 ↥(Subgroup.centralizer (K : Set G)), IsCyclic P := fun P =>
       isCyclic_sylow_of_le_centralizer_of_forall hcycK le_rfl P
@@ -480,7 +467,7 @@ theorem ff81bG0Input_of_pieces
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun k hk =>
         (Subgroup.mem_centralizer_iff.mp (hKy hk) y (Set.mem_singleton y)).symm)
     exact hfin (FF81.sup_eq_top_of_end hK1 le_sup_right
-      (FF81.mem_normalizer_sup (hNL hyBs) hyK') hyBs htop hCb (hAut hcard))
+      (mem_normalizer_sup_of_mem (hNL hyBs) hyK') hyBs htop hCb (hAut hcard))
 
 end CFSG.StandardType
 

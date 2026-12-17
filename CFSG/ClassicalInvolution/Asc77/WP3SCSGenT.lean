@@ -70,7 +70,7 @@ theorem twinFrameGenT_of_plus
       exact twinMFGeneration_minus hp hq (by norm_num)
   have hgen := X.generation_of_vertex a₁ hD4 hothers hzA1 V hMF hu1 huz hua hauz
   have hconj := centralizerGenerationStar_conj hΩ.conjInvariant g₀ hgen
-  rw [conjSub_closure_three, hag, hug, hgz] at hconj
+  rw [T7B.conjSub_closure_three, hag, hug, hgz] at hconj
   exact hconj
 
 theorem twinFrameGenT_proved : TwinFrameGenT p f :=

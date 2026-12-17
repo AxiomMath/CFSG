@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmESteps
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf182
+import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8Eng182
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +62,7 @@ theorem e18_3 : E18_3 r := by
   obtain ⟨RJ, hRJmem, hRJ, -⟩ :=
     exists_mem_RSet_ge hJ (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G)) bot_le
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hRJ.2.1
-  obtain ⟨y, hy⟩ := exists_conjSub_eq_of_sylow S Q
+  obtain ⟨y, hy⟩ := AscP1Nine3.exists_conjSub_eq_sylow S Q
   set J' : Subgroup G := conjSub y⁻¹ J with hJ'def
   set R' : Subgroup G := conjSub y⁻¹ RJ with hR'def
   have hJ'Ω : J' ∈ Ω := hΩc y⁻¹ J hJ
@@ -100,10 +102,6 @@ theorem e18_3 : E18_3 r := by
   rw [conjSub_mul, hh]
   exact conjSub_conjSub_inv y J
 
-private theorem orderOf_conj_mul_inv' (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) u
-  simpa [MulAut.conj_apply] using this
-
 theorem MinCex.exists_eta (c : MinCex r Ω K S R W H) (hA : EtaAbelian Ω) :
     ∃ η : Set (Subgroup G), η ∈ etaG Ω ∧ W = ⨆ V ∈ η, V ∧
       (∀ V ∈ η, V ∈ USet Ω ∧ V ≤ (S : Subgroup G)) ∧
@@ -133,7 +131,7 @@ theorem MinCex.mem_of_conjSub_eq_W (c : MinCex r Ω K S R W H) (hA : EtaAbelian 
   have hV₀U : V₀ ∈ USet Ω := (hηU V₀ hV₀η).1
   have hV₀W : V₀ ≤ W := hWη ▸ le_iSup₂_of_le V₀ hV₀η le_rfl
   have hmem : conjSub n K ∈ dstarComp Ω K :=
-    mem_dstarComp_of_mem_USet_le_W hΩ c.stand.mem (hΩ.conjInvariant n K c.stand.mem)
+    TwinThmE.MinCexQ8Frame.mem_dstarComp_of_mem_USet_le_W hΩ c.stand.mem (hΩ.conjInvariant n K c.stand.mem)
       hV₀U hV₀K hV₀W (USet.conj hΩ.conjInvariant hV₀U n) (conjSub_mono hV₀K)
       (hn ▸ conjSub_mono hV₀W) habel
   exact (e18_1 G Ω K S R W H c).1 n hmem
@@ -168,7 +166,7 @@ theorem MinCex.mem_of_conj_mem (c : MinCex r Ω K S R W H) (hA : EtaAbelian Ω)
   rw [← hWη] at hmem
   have hV₀W : V₀ ≤ W := hWη ▸ le_iSup₂_of_le V₀ hV₀η le_rfl
   have hSigma : conjSub (h⁻¹ * g) K ∈ dstarComp Ω K :=
-    mem_dstarComp_of_mem_USet_le_W hΩ hK hK₁ (hηU V₀ hV₀η).1 hV₀K hV₀W
+    TwinThmE.MinCexQ8Frame.mem_dstarComp_of_mem_USet_le_W hΩ hK hK₁ (hηU V₀ hV₀η).1 hV₀K hV₀W
       (hηU _ hmem).1 inf_le_left inf_le_right habel
   have hxH : h⁻¹ * g ∈ H := (e18_1 G Ω K S R W H c).1 _ hSigma
   have hg' : g = h * (h⁻¹ * g) := by group
@@ -182,7 +180,7 @@ theorem MinCex.mem_of_conj_mem (c : MinCex r Ω K S R W H) (hA : EtaAbelian Ω)
 
 theorem e18_2 : E18_2 r := by
   intro G _ _ Ω K S R W H c u hu hu4 g hg
-  exact c.mem_of_conj_mem (etaAbelian_of_gen c.stand.hyp) (etaMeet_of_gen c.stand.hyp) hu hu4 hg
+  exact c.mem_of_conj_mem (TwinThmE.etaAbelian_of_gen c.stand.hyp) (etaMeet_of_gen c.stand.hyp) hu hu4 hg
 
 theorem e18_8z_of_e18_7 (h : E18_7 r) : E18_8z r := by
   intro G _ _ Ω K S R W H c a hz

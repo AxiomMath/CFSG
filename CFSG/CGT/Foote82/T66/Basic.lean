@@ -100,3 +100,15 @@ structure StdForm (G L : Subgroup (GLV V)) (s : GLV V) : Prop where
     G ⊓ Subgroup.normalizer (L : Set (GLV V))
 
 end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82.BranchAAux
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {G : Subgroup (GLV V)} {L : Subgroup (GLV V)} {z : GLV V}
+
+omit [Finite V] in
+public theorem _root_.CFSG.CGT.Foote82.MC2.stdForm_L_le (h : StdForm G L z) : L ≤ G :=
+  h.extremal.L_le
+
+end CFSG.CGT.Foote82.BranchAAux

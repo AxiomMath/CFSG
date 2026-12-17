@@ -13,6 +13,11 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Proved
 import CFSG.LocalAnalysis.RankThreeTheoremC.PGroupRankTwoCharSubgroupOf
 import CFSG.LocalAnalysis.StandardType.L34OvergroupInput
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -38,7 +43,7 @@ private theorem isRankThreeL34_of (hq2 : q.p = 2) (hq4 : q.exponent = 2) (hd : d
 
 private theorem card_lThreeFour (hq2 : q.p = 2) (hq4 : q.exponent = 2) (hd : d.1 = .A 2 q)
     {L : Type} [Group L] (e : L ≃* (TauCeti.CFSGIndex.lie d).Group) : Nat.card L = 20160 :=
-  CFSG.HardMathSupport.Meierfrankenfeld.L34Offender.card_eq_of_isLinThreeFour
+  AGLEmbedding.card_of_isLinThreeFour
     (isLinThreeFour_of hq2 hq4 hd e)
 
 theorem lThreeFour_catalog_facts (hq2 : q.p = 2) (hq4 : q.exponent = 2) (hd : d.1 = .A 2 q) :
@@ -108,7 +113,7 @@ private theorem lThreeFour_normalizer_le
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hL : IsLinThreeFour K := isLinThreeFour_of hq2 hq4 hd e
   have hR3 : IsRankThreeL34 K := isRankThreeL34_of hq2 hq4 hd e
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   set T₀ : Subgroup Y := (R : Subgroup Y) ⊓ K with hT₀
   have hT₀c : Nat.card T₀ = 3 ^ 2 := by
     rw [← hT, card_map_of_injective K.subtype_injective, l34SylowCard hR3 T]
@@ -287,7 +292,7 @@ theorem threeFourTwoNoneAt_lThreeFour
       (f := (equivMapOfInjective (Y₀.subgroupOf K) e.toMonoidHom e.injective).toMonoidHom)
       (equivMapOfInjective (Y₀.subgroupOf K) e.toMonoidHom e.injective).surjective)
   have hN := lThreeFour_normalizer_le hq2 hq4 hd R e hER hE hEc hcore hRY₀ hKY₀ hsol'
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have he : Function.Surjective e.toMonoidHom := e.surjective
   have hT₂ : ((T.mapSurjective he : Sylow 3 (TauCeti.CFSGIndex.lie d).Group) :
       Subgroup (TauCeti.CFSGIndex.lie d).Group) = (T : Subgroup K).map e.toMonoidHom :=

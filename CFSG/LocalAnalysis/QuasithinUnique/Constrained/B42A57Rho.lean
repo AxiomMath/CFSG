@@ -11,15 +11,6 @@ open CFSG.Quasithin Equiv
 
 variable {S : Type} [CommGroup S]
 
-theorem fixV_map_conj (X : Subgroup (MulAut S)) (g : MulAut S) :
-    fixV (X.map (MulAut.conj g).toMonoidHom) = (fixV X).map (g : S ≃* S).toMonoidHom :=
-  fixV_map_conj_eq X g
-
-theorem card_fixV_map_conj (X : Subgroup (MulAut S)) (g : MulAut S) :
-    Nat.card (fixV (X.map (MulAut.conj g).toMonoidHom)) = Nat.card (fixV X) := by
-  rw [fixV_map_conj]
-  exact Subgroup.card_map_of_injective (g : S ≃* S).injective
-
 theorem card_map_conj (X : Subgroup (MulAut S)) (g : MulAut S) :
     Nat.card (X.map (MulAut.conj g).toMonoidHom) = Nat.card X :=
   Subgroup.card_map_of_injective (MulAut.conj g).injective

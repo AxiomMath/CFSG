@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8Cent
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8Abs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Reduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -165,7 +167,7 @@ theorem eq_one_of_fixes_range (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
         g * MulAut.conj (s : primeFormP h (idGram K 3)) =
           MulAut.conj (s : primeFormP h (idGram K 3)) * g := by
     intro s hs
-    have h1 := mul_conj_mul_inv_apply g (s : primeFormP h (idGram K 3))
+    have h1 := Fischer.mul_conj_mul_inv g (s : primeFormP h (idGram K 3))
     rw [hfix _ hs] at h1
     exact mul_inv_eq_iff_eq_mul.1 h1
   exact eq_one_of_commute_heisenberg h hc3 hc1 hAB hA3 hB3 hρ
@@ -227,7 +229,7 @@ theorem eq_one_of_q8_of_mem (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K} (hσ :
     intro z hz
     obtain ⟨g, rfl⟩ := hz
     refine Subgroup.mem_map.2 ⟨c * MulAut.conj g * c⁻¹, hH ⟨c g, ?_⟩, ?_⟩
-    · exact (mul_conj_mul_inv_apply c g).symm
+    · exact (Fischer.mul_conj_mul_inv c g).symm
     · rw [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, hφ]
       group
   have hρ : primeFormConjHom h (idGram K 3) (M⁻¹ * Y * M) = φ (primeFormConjHom h (idGram K 3) Y) := by

@@ -22,7 +22,7 @@ theorem burnsideC137_prod {X L T : Subgroup G} (h : (X : Set G) = (L : Set G) * 
 
 theorem burnsideC137_charTwo_L [Finite G] {X L : Subgroup G} (hL : L ∈ cComp X)
     (hX : CharTwo X) : CharTwo L :=
-  L246C127.Setting.charTwo_of_isSubnormal (subnormal_of_mem_cComp hL) hX
+  H13.U3.NLine.charTwo_of_isSubnormal_line (subnormal_of_mem_cComp hL) hX
 
 theorem burnsideC137_max {X M : Subgroup G} (h : IsMaxSubgroupIn X M) :
     M < X ∧ ∀ H : Subgroup G, M ≤ H → H ≤ X → H = M ∨ H = X := by

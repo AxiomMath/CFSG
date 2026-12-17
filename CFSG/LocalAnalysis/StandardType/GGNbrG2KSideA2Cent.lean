@@ -16,6 +16,8 @@ public import CFSG.RankThree.PartOne.SEITZ7.D4Final
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofKFacts
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofBlockMain
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofG2Data
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -156,7 +158,7 @@ theorem card_centralizer_threeB_le
     _ = Nat.card (CFSG.LieType.Chevalley.SL2 F × Fˣ) := hrange
     _ = Nat.card (CFSG.LieType.Chevalley.SL2 F) * Nat.card Fˣ := Nat.card_prod _ _
     _ = Nat.card F * (Nat.card F ^ 2 - 1) * (Nat.card F - 1) := by
-        rw [CFSG.Wreathed.CentralSL2.card_SL_two, Nat.card_units]
+        rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, Nat.card_units]
 
 end G2KAuxA2Cent
 

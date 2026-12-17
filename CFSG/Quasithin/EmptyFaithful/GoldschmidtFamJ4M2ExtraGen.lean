@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -57,43 +62,6 @@ section Central
 
 variable {Q : Type*} [Group Q] {z : Q}
 
-theorem zpow_val_add (hz2 : z * z = 1) (d d' : ZMod 2) :
-    z ^ (d + d').val = z ^ d.val * z ^ d'.val := by
-  have h2 : z ^ 2 = 1 := by rw [pow_two]; exact hz2
-  rw [← pow_add, ZMod.val_add, pow_eq_pow_mod _ h2, pow_eq_pow_mod (d.val + d'.val) h2,
-    Nat.mod_mod]
-
-theorem zpow_val_inj (hz1 : z ≠ 1) {d d' : ZMod 2} (h : z ^ d.val = z ^ d'.val) : d = d' := by
-  have key : ∀ d : ZMod 2, d = 0 ∨ d = 1 := by decide
-  have h1 : (1 : ZMod 2).val = 1 := rfl
-  rcases key d with rfl | rfl <;> rcases key d' with rfl | rfl
-  · rfl
-  · exfalso
-    rw [ZMod.val_zero, h1, pow_zero, pow_one] at h
-    exact hz1 h.symm
-  · exfalso
-    rw [ZMod.val_zero, h1, pow_zero, pow_one] at h
-    exact hz1 h
-  · rfl
-
-theorem eq_one_or_eq_of_mem_zpowers (hz2 : z * z = 1) {u : Q} (hu : u ∈ Subgroup.zpowers z) :
-    u = 1 ∨ u = z := by
-  obtain ⟨k, rfl⟩ := hu
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz2
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    beta_reduce
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    beta_reduce
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
-theorem normal_zpowers_of_central (hcen : ∀ x : Q, z * x = x * z) :
-    (Subgroup.zpowers z).Normal := by
-  refine Subgroup.normal_of_le_center ?_
-  rw [Subgroup.zpowers_le, Subgroup.mem_center_iff]
-  exact fun g => (hcen g).symm
-
 theorem central_of_gens {n : ℕ} (q : Fin n → Q) (hgen : Subgroup.closure (Set.range q) = ⊤)
     (hzc : ∀ i, z * q i = q i * z) (x : Q) : z * x = x * z := by
   have h : Subgroup.closure (Set.range q) ≤ Subgroup.centralizer ({z} : Set Q) := by
@@ -115,7 +83,7 @@ theorem comm_sq_mem_zpowers {n : ℕ} (q : Fin n → Q) (hgen : Subgroup.closure
     (hcomm : ∀ i j, ∃ k : ℕ, q i * q j = q j * q i * z ^ k) :
     (∀ x y : Q, ⁅x, y⁆ ∈ Subgroup.zpowers z) ∧ (∀ x : Q, x * x ∈ Subgroup.zpowers z) := by
   have hcen := central_of_gens q hgen hzc
-  have : (Subgroup.zpowers z).Normal := normal_zpowers_of_central hcen
+  have : (Subgroup.zpowers z).Normal := CertificateChecks.KernelSchur.zpowers_normal hcen
   let π : Q →* Q ⧸ Subgroup.zpowers z := QuotientGroup.mk' _
   have hπz : π z = 1 := (QuotientGroup.eq_one_iff z).2 (Subgroup.mem_zpowers z)
   have ha_comm : ∀ i j, π (q i) * π (q j) = π (q j) * π (q i) := by
@@ -178,7 +146,7 @@ theorem commutator_eq_zpow_commExp (hz2 : z * z = 1) {x y : Q}
   unfold commExp
   split_ifs with h1
   · rw [h1, ZMod.val_zero, pow_zero]
-  · rcases eq_one_or_eq_of_mem_zpowers hz2 h with h2 | h2
+  · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 h with h2 | h2
     · exact absurd h2 h1
     · rw [h2, show (1 : ZMod 2).val = 1 from rfl, pow_one]
 
@@ -231,7 +199,7 @@ theorem card_and_centralizer_of_closure_eq_top {n : ℕ} (q : Fin n → Q) (z : 
     Nat.card Q = 2 ^ (n + 1) ∧ ∀ x : Q, (∀ y, x * y = y * x) → x ∈ Subgroup.zpowers z := by
   obtain ⟨hcom, hsqZ⟩ := comm_sq_mem_zpowers q hgen hzc hsq (fun i j => ⟨_, hcomm i j⟩)
   have hcen := central_of_gens q hgen hzc
-  have : (Subgroup.zpowers z).Normal := normal_zpowers_of_central hcen
+  have : (Subgroup.zpowers z).Normal := CertificateChecks.KernelSchur.zpowers_normal hcen
   let π : Q →* Q ⧸ Subgroup.zpowers z := QuotientGroup.mk' _
   have hAcomm : ∀ x y : Q ⧸ Subgroup.zpowers z, x * y = y * x := by
     intro x y
@@ -370,7 +338,7 @@ theorem card_and_extraspecial_of_gens {G : Type*} [Group G] [Finite G] {n : ℕ}
     rw [← hgen, Set.range_eq_empty, Subgroup.closure_empty, Subgroup.mem_bot] at h4
     exact hz1' h4
   have hext : CFSG.IsExtraspecialPGroup 2 S :=
-    CFSG.RankThree.PartOne.PlaneCommuting.isExtraspecialPGroup_of_pairing (IsPGroup.of_card hcard)
+    RonanF95.isExtraspecial_of_pairing (IsPGroup.of_card hcard)
       hZcard (Subgroup.zpowers_le.2 (Subgroup.mem_center_iff.2 fun g => (hcen g).symm)) hcom
       (fun x => by rw [pow_two]; exact hsqZ x) hcent hnab
   refine ⟨hcard, hext, fun x hx hxc => ?_⟩

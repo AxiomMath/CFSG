@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Background.SmithC27RLieCentral
 public import CFSG.Quasithin.Background.SmithC27Perm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -18,7 +25,7 @@ theorem card_eq_eight_of_isSylowTwoOf_alt6 {S : Subgroup ↥(alternatingGroup (F
     have h := hS.2.2
     rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right _] at h
   have hmul := Subgroup.card_mul_index S
-  rw [CFSG.QuasithinUnique.Setup.X3.card_alt6, hk] at hmul
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hk] at hmul
   have hk9 : k < 9 := by
     by_contra hk9
     have h1 : 2 ^ 9 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -31,10 +38,10 @@ theorem card_eq_of_sylow_le_alt6 {S M : Subgroup ↥(alternatingGroup (Fin 6))}
     (hS : IsSylowTwoOf S ⊤) (hSM : S ≤ M) :
     Nat.card M = 8 ∨ Nat.card M = 24 ∨ Nat.card M = 360 := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-    CFSG.QuasithinUnique.Setup.X3.isSimpleGroup_alt6
+    isSimpleGroup_alt6
   have h8 : 8 ∣ Nat.card M := card_eq_eight_of_isSylowTwoOf_alt6 hS ▸ Subgroup.card_dvd_of_le hSM
   have hmul := Subgroup.card_mul_index M
-  rw [CFSG.QuasithinUnique.Setup.X3.card_alt6] at hmul
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hmul
   have hpos : 0 < M.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   have hle : M.index ≤ 45 := by
     obtain ⟨c, hc⟩ := h8
@@ -47,11 +54,11 @@ theorem card_eq_of_sylow_le_alt6 {S M : Subgroup ↥(alternatingGroup (Fin 6))}
   have hsmall : M.index ≠ 3 ∧ M.index ≠ 5 := by
     refine ⟨fun h3 => ?_, fun h5 => ?_⟩
     · have htop := eq_top_of_not_dvd_factorial_index M (by
-        rw [h3, CFSG.QuasithinUnique.Setup.X3.card_alt6]; decide)
+        rw [h3, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; decide)
       rw [htop, Subgroup.index_top] at h3
       omega
     · have htop := eq_top_of_not_dvd_factorial_index M (by
-        rw [h5, CFSG.QuasithinUnique.Setup.X3.card_alt6]; decide)
+        rw [h5, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; decide)
       rw [htop, Subgroup.index_top] at h5
       omega
   have h9 : M.index ≠ 9 := by
@@ -75,9 +82,9 @@ theorem maxParabolicMaximal_alt6 :
     have hY := card_eq_of_sylow_le_alt6 hU (hUM.trans hMY.le)
     have hlt := Subgroup.card_lt_of_lt hMY
     refine Subgroup.eq_top_of_card_eq Y ?_
-    rw [CFSG.QuasithinUnique.Setup.X3.card_alt6]
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     omega
-  · exact absurd (Subgroup.eq_top_of_card_eq M (by rw [h, CFSG.QuasithinUnique.Setup.X3.card_alt6]))
+  · exact absurd (Subgroup.eq_top_of_card_eq M (by rw [h, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]))
       hMt
 
 @[expose] def alt6Inv : ↥(alternatingGroup (Fin 6)) :=
@@ -133,7 +140,7 @@ theorem isSylowTwoOf_alt6Syl : IsSylowTwoOf alt6Syl ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 3) (by rw [card_alt6Syl]; norm_num), ?_⟩
   rw [show (alt6Syl.subgroupOf ⊤).index = alt6Syl.index from Subgroup.relIndex_top_right _]
   have h := Subgroup.card_mul_index alt6Syl
-  rw [card_alt6Syl, CFSG.QuasithinUnique.Setup.X3.card_alt6] at h
+  rw [card_alt6Syl, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   omega
 
 theorem normalizer_alt6Syl : Subgroup.normalizer (alt6Syl : Set ↥(alternatingGroup (Fin 6))) =
@@ -161,26 +168,10 @@ theorem normalizer_alt6Syl : Subgroup.normalizer (alt6Syl : Set ↥(alternatingG
     calc x * alt6Inv = (x * alt6Inv * x⁻¹) * x := by group
       _ = alt6Inv * x := by rw [h]
 
-theorem centralizer_conj_eq_map {G : Type*} [Group G] (h z : G) :
-    Subgroup.centralizer {h * z * h⁻¹} =
-      (Subgroup.centralizer {z}).map (MulAut.conj h).toMonoidHom := by
-  ext g
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro hg
-    calc h⁻¹ * g * h * z = h⁻¹ * (g * (h * z * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * z * h⁻¹) * g) * h := by rw [hg]
-      _ = z * (h⁻¹ * g * h) := by group
-  · intro hg
-    calc g * (h * z * h⁻¹) = h * ((h⁻¹ * g * h) * z) * h⁻¹ := by group
-      _ = h * (z * (h⁻¹ * g * h)) * h⁻¹ := by rw [hg]
-      _ = h * z * h⁻¹ * g := by group
-
 theorem normalizer_eq_of_isSylowTwoOf_alt6 {S : Subgroup ↥(alternatingGroup (Fin 6))}
     (hS : IsSylowTwoOf S ⊤) :
     Subgroup.normalizer (S : Set ↥(alternatingGroup (Fin 6))) = S := by
-  obtain ⟨g, rfl⟩ := exists_map_conj_eq_of_sylow isSylowTwoOf_alt6Syl hS
+  obtain ⟨g, rfl⟩ := H13.L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_alt6Syl hS
   rw [← Subgroup.map_equiv_normalizer_eq, normalizer_alt6Syl]
 
 theorem exists_conj_eq_of_involution_alt6 {t : ↥(alternatingGroup (Fin 6))} (ht : t * t = 1)
@@ -189,7 +180,7 @@ theorem exists_conj_eq_of_involution_alt6 {t : ↥(alternatingGroup (Fin 6))} (h
   have h2 : IsPGroup 2 (Subgroup.zpowers t) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact ht) ht1, pow_one])
   obtain ⟨P, hP⟩ := h2.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_sylow isSylowTwoOf_alt6Syl (sylow_two_isSylowTwoOf_top P)
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_alt6Syl (H13.L32A.C.SkPf.isSylowTwoOf_sylow P)
   have htP : t ∈ (P : Subgroup ↥(alternatingGroup (Fin 6))) := hP (Subgroup.mem_zpowers t)
   rw [← hg, Subgroup.mem_map_equiv, MulAut.conj_symm_apply, mem_alt6Syl] at htP
   have hs2 : g⁻¹ * t * g * (g⁻¹ * t * g) = 1 := by
@@ -214,32 +205,10 @@ theorem centralizer_involution_alt6 {t : ↥(alternatingGroup (Fin 6))} (ht : t 
       Subgroup.normalizer (Subgroup.centralizer {t} : Set ↥(alternatingGroup (Fin 6))) =
         Subgroup.centralizer {t} := by
   obtain ⟨k, rfl⟩ := exists_conj_eq_of_involution_alt6 ht ht1
-  rw [centralizer_conj_eq_map]
+  rw [Assembly.Dichotomy.centralizer_conj_eq]
   have hS : IsSylowTwoOf ((Subgroup.centralizer {alt6Inv}).map (MulAut.conj k).toMonoidHom) ⊤ :=
-    isSylowTwoOf_map_top_of_surjective (MulAut.conj k).surjective isSylowTwoOf_alt6Syl
+    H13.A6.A6S20.isSylowTwoOf_map_top (MulAut.conj k).surjective isSylowTwoOf_alt6Syl
   exact ⟨hS, normalizer_eq_of_isSylowTwoOf_alt6 hS⟩
-
-theorem centralizer_le_normalizer_zpowers {G : Type*} [Group G] (t : G) :
-    Subgroup.centralizer {t} ≤ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_singleton_iff] at hg
-  have hconj : ∀ n : ℤ, g * t ^ n * g⁻¹ = t ^ n := by
-    intro n
-    rw [← conj_zpow]
-    congr 1
-    calc g * t * g⁻¹ = t * g * g⁻¹ := by rw [← hg]
-      _ = t := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨n, rfl⟩
-    exact ⟨n, by simp only [hconj]⟩
-  · rintro ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    have h1 : g * x * g⁻¹ = t ^ n := hn.symm
-    calc t ^ n = g⁻¹ * (g * t ^ n * g⁻¹) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [hconj, h1]
-      _ = x := by group
 
 theorem exists_sylow_normalizer_le_alt6 {U : Subgroup ↥(alternatingGroup (Fin 6))}
     (hU1 : U ≠ ⊥) (hU2 : IsPGroup 2 U) :
@@ -248,7 +217,7 @@ theorem exists_sylow_normalizer_le_alt6 {U : Subgroup ↥(alternatingGroup (Fin 
         Subgroup.normalizer (U : Set ↥(alternatingGroup (Fin 6))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := hU2.exists_le_sylow
-  have hS := sylow_two_isSylowTwoOf_top P
+  have hS := H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hS8 := card_eq_eight_of_isSylowTwoOf_alt6 hS
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hU2
   have hdvd : 2 ^ k ∣ 2 ^ 3 := by
@@ -275,14 +244,14 @@ theorem exists_sylow_normalizer_le_alt6 {U : Subgroup ↥(alternatingGroup (Fin 
     obtain ⟨hC, hNC⟩ := centralizer_involution_alt6 ht2 ht1'
     refine ⟨Subgroup.centralizer {t}, hC, ?_⟩
     rw [hNC, ← hUz]
-    exact centralizer_le_normalizer_zpowers t
+    exact ggSix_centralizer_le_normalizer_zpowers t
   ·
     refine ⟨P, hS, ?_⟩
     rw [normalizer_eq_of_isSylowTwoOf_alt6 hS]
     have hrel := Subgroup.relIndex_mul_index hP
     have hU := Subgroup.card_mul_index U
     have hSi := Subgroup.card_mul_index (P : Subgroup ↥(alternatingGroup (Fin 6)))
-    rw [CFSG.QuasithinUnique.Setup.X3.card_alt6] at hU hSi
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hU hSi
     rw [hS8] at hSi
     rw [hk] at hU
     have hPi : (P : Subgroup ↥(alternatingGroup (Fin 6))).index = 45 := by omega

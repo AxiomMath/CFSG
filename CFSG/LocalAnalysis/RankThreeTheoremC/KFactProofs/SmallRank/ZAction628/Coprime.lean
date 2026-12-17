@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpCoreA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -62,14 +66,6 @@ open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC CFSG.Open
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
-
-theorem trace_zpow_invariant {G A : Type*} [Group G] [Group A] (N : G →* A) (φ : MulAut G)
-    (h : ∀ g, N (φ g) = N g) (j : ℤ) (g : G) : N ((φ ^ j) g) = N g := by
-  induction j using Int.induction_on generalizing g with
-  | zero => simp
-  | succ i ih => rw [zpow_add_one, MulAut.mul_apply, ih, h]
-  | pred i ih =>
-    rw [zpow_sub_one, MulAut.mul_apply, ih, ← h (φ⁻¹ g), MulAut.apply_inv_self]
 
 theorem trace_exists_norm {G A : Type*} [Group G] [CommGroup A] (ψ : G →* A) (φ : MulAut G)
     (p : ℕ) (hφ : φ ^ p = 1) :
@@ -158,44 +154,6 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 omit [Finite K] in
-theorem rrBasic_conj_centralizer {X : Subgroup K} {z : K} (hz : z ∈ normalizer (X : Set K))
-    {g : K} (hg : g ∈ centralizer (X : Set K)) : z * g * z⁻¹ ∈ centralizer (X : Set K) := by
-  rw [Subgroup.mem_centralizer_iff] at hg ⊢
-  intro x hx
-  have hzx : z⁻¹ * x * z ∈ (X : Set K) := by
-    refine (Subgroup.mem_normalizer_iff.1 hz (z⁻¹ * x * z)).2 ?_
-    rw [show z * (z⁻¹ * x * z) * z⁻¹ = x by group]
-    exact hx
-  have hc := hg (z⁻¹ * x * z) hzx
-  calc x * (z * g * z⁻¹) = z * ((z⁻¹ * x * z) * g) * z⁻¹ := by group
-    _ = z * (g * (z⁻¹ * x * z)) * z⁻¹ := by rw [hc]
-    _ = z * g * z⁻¹ * x := by group
-
-omit [Finite K] in
-theorem rrBasic_normalizes_centralizer {X : Subgroup K} {z : K}
-    (hz : z ∈ normalizer (X : Set K)) :
-    z ∈ normalizer ((centralizer (X : Set K) : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact rrBasic_conj_centralizer hz hg
-  · intro hg
-    have hg' : z * g * z⁻¹ ∈ centralizer (X : Set K) := hg
-    have h' := rrBasic_conj_centralizer ((normalizer (X : Set K)).inv_mem hz) hg'
-    have e : z⁻¹ * (z * g * z⁻¹) * z⁻¹⁻¹ = g := by group
-    rw [e] at h'
-    exact h'
-
-omit [Finite K] in
-theorem rrBasic_normalizer_inf {S C : Subgroup K} {z : K} (h1 : z ∈ normalizer (S : Set K))
-    (h2 : z ∈ normalizer (C : Set K)) : z ∈ normalizer ((S ⊓ C : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
-  intro g
-  simp only [Subgroup.mem_inf]
-  exact and_congr (h1 g) (h2 g)
-
-omit [Finite K] in
 theorem RR_le_S {S : Subgroup K} {z : K} (hzS : zpowers z ≤ normalizer (S : Set K)) :
     RR S z ≤ S := by
   refine Subgroup.commutator_le.2 ?_
@@ -228,11 +186,11 @@ theorem centralizer_S_X {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Setup628 p
     ∀ s ∈ S, (∀ x ∈ X, s * x = x * s) → s = 1 := by
   intro s hsS hsX
   have hzS : z ∈ normalizer (S : Set K) := h.hzS (mem_zpowers z)
-  have hzX : z ∈ normalizer (X : Set K) := h.hSX (mem_sup_right (mem_zpowers z))
+  have hzX : z ∈ normalizer (X : Set K) := h.hSX (Subgroup.mem_sup_right (mem_zpowers z))
   have hzC : z ∈ normalizer ((centralizer (X : Set K) : Subgroup K) : Set K) :=
-    rrBasic_normalizes_centralizer hzX
+    mem_normalizer_centralizer_of_mem_normalizer hzX
   have hzS₀ : z ∈ normalizer ((S ⊓ centralizer (X : Set K) : Subgroup K) : Set K) :=
-    rrBasic_normalizer_inf hzS hzC
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf hzS hzC
   have hsS₀ : s ∈ S ⊓ centralizer (X : Set K) :=
     ⟨hsS, Subgroup.mem_centralizer_iff.2 (fun x hx => (hsX x hx).symm)⟩
   have hbot : S ⊓ centralizer (X : Set K) = ⊥ := by

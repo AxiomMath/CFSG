@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,17 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section General
 
 variable {X : Type*} [Group X]
-
-theorem eq_one_of_pow_three_pow_of_not_dvd {N : Subgroup X} [Finite N]
-    (hN : ¬ 3 ∣ Nat.card N) {x : X} (hx : x ∈ N) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hN)
-  have h3 : orderOf x ∣ 1 := by
-    rw [← Nat.Coprime.gcd_eq_one hcop]
-    exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 theorem pow_three_pow_mul_eq_one {x y : X} (hxy : Commute x y) {i j : ℕ} (hx : x ^ 3 ^ i = 1)
     (hy : y ^ 3 ^ j = 1) : (x * y) ^ 3 ^ (i + j) = 1 := by
@@ -47,7 +39,7 @@ theorem aschbacherSolvableCore_eq_bot_of_isQuasisimple {Q : Type*} [Group Q] [Fi
   have hqo : CFSG.Open.IsQuasisimple Q :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQ
   have hle : aschbacherSolvableCore 3 Q ≤ Subgroup.center Q := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqo
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqo
       (aschbacherSolvableCore 3 Q) with h | h
     · exact h
     · exfalso
@@ -62,7 +54,7 @@ theorem aschbacherSolvableCore_eq_bot_of_isQuasisimple {Q : Type*} [Group Q] [Fi
   refine eq_bot_iff.mpr fun x hx => ?_
   obtain ⟨k, hk⟩ := hZ ⟨x, hle hx⟩
   exact (Subgroup.mem_bot).mpr
-    (eq_one_of_pow_three_pow_of_not_dvd hθp hx (by simpa using congrArg Subtype.val hk))
+    (eq_one_of_mem_of_pow_three_pow hθp hx (by simpa using congrArg Subtype.val hk))
 
 theorem aschbacherSolvableCore_eq_ker {Y Q : Type*} [Group Y] [Group Q] [Finite Y] [Finite Q]
     (f : Y →* Q) (hf : Function.Surjective f) (hks : Group.IsSolvable f.ker)
@@ -94,16 +86,6 @@ end Theta
 
 section Kernel
 
-theorem ker_facts_of_injective {Y Q Z : Type*} [Group Y] [Group Q] [Group Z]
-    (f : Y →* Q) (g : Y →* Z) (hg : Function.Injective g) (N : Subgroup Z)
-    (hfg : ∀ y, f y = 1 → g y ∈ N) (hNs : Group.IsSolvable N) (hN3 : ¬ 3 ∣ Nat.card N) :
-    Group.IsSolvable f.ker ∧ ¬ 3 ∣ Nat.card f.ker := by
-  let φ : f.ker →* N := (g.comp f.ker.subtype).codRestrict N fun y => hfg y y.2
-  have hφ : Function.Injective φ := fun a b hab => Subtype.ext (hg (congrArg Subtype.val hab))
-  refine ⟨?_, fun h3 => hN3 (h3.trans (Subgroup.card_dvd_of_injective φ hφ))⟩
-  have := hNs
-  exact Group.isSolvable_of_isSolvable_injective hφ
-
 end Kernel
 
 section Lambda
@@ -127,7 +109,7 @@ theorem bar_facts_of_central {z : Λ} (hz1 : z ≠ 1)
   refine ⟨fun h => hz1 ?_, S.mapSurjective hπs, ?_, ?_⟩
   · rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
     obtain ⟨k, hk⟩ := S.isPGroup ⟨z, hzS⟩
-    exact eq_one_of_pow_three_pow_of_not_dvd hθp h (by simpa using congrArg Subtype.val hk)
+    exact eq_one_of_mem_of_pow_three_pow hθp h (by simpa using congrArg Subtype.val hk)
   · rw [Sylow.coe_mapSurjective]
     exact Subgroup.mem_map_of_mem π hzS
   · rw [Sylow.coe_mapSurjective]
@@ -220,7 +202,7 @@ theorem residual_quotTheta_facts (h415 : Sec4.Item4_15)
       rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2) hθs hθp
   obtain ⟨e⟩ := nonempty_quotTheta_equiv_of_surjective ρ hρ hks hk3 hCθ
   exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hCq,
-    isTripleCover_of_mulEquiv e.symm hCtc⟩
+    KFacts.KS14.isTripleCover_congr e.symm hCtc⟩
 
 theorem mem_residual_centralizer (h415 : Sec4.Item4_15)
     (hJ2 : Nonempty (Λ ⧸ aschbacherSolvableCore 3 Λ ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -255,7 +237,7 @@ theorem mem_residual_centralizer (h415 : Sec4.Item4_15)
     exact QuotientGroup.eq.mp hrz
   have h1 : (r⁻¹ * z) ^ 3 ^ (i + j) = 1 :=
     pow_three_pow_mul_eq_one (Commute.inv_left hrc) (by rw [inv_pow, hri, inv_one]) hzj
-  have h2 := eq_one_of_pow_three_pow_of_not_dvd hθp hθ h1
+  have h2 := eq_one_of_mem_of_pow_three_pow hθp hθ h1
   rw [inv_mul_eq_one] at h2
   rw [← h2]
   exact hRJ hr
@@ -302,7 +284,7 @@ theorem mem_zpowers_of_mem_residual_centralizer (h415 : Sec4.Item4_15)
     refine pow_three_pow_mul_eq_one ((Commute.zpow_right hxz m).inv_left)
       (by rw [inv_pow, hk, inv_one]) ?_
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hzj, one_zpow]
-  have h2 := eq_one_of_pow_three_pow_of_not_dvd hθp hθ h1
+  have h2 := eq_one_of_mem_of_pow_three_pow hθp hθ h1
   rw [inv_mul_eq_one] at h2
   rw [h2]
   exact Subgroup.zpow_mem_zpowers z m
@@ -320,7 +302,7 @@ theorem residual_inf_centralizer_eq_map {d : G} (hdL : d ∈ L) :
         L.subtype := by
   rw [CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective
       L.subtype L.subtype_injective,
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+    map_subtype_centralizer]
 
 theorem residual_facts (h415 : Sec4.Item4_15)
     (hJ2 : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -346,7 +328,7 @@ theorem residual_facts (h415 : Sec4.Item4_15)
   obtain ⟨hq, htc⟩ := residual_quotTheta_facts h415 hJ2 hd'1 hc
   let e := J'.equivMapOfInjective L.subtype L.subtype_injective
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Sec14.quotThetaEquiv e) hq,
-    isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv e) htc,
+    KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv e) htc,
     ⟨_, mem_residual_centralizer h415 hJ2 hd'1 hc, rfl⟩, ?_⟩
   rintro _ ⟨x, hx, rfl⟩ hxC k hk
   have hx' : x ∈ Subgroup.centralizer (J' : Set ↥L) := by

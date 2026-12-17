@@ -19,21 +19,6 @@ open CFSG.LocalAnalysis.GLTheoremA.AltDown
 open Equiv Equiv.Perm
 open scoped commutatorElement
 
-theorem up7a8_char_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;> first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
-
-theorem up7a8_zpowers_elemAb {G : Type} [Group G] {y : G} (hyp : y ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers y) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    apply Subtype.ext
-    show (a : G) * b = b * a
-    rw [← hm, ← hn]
-    exact (Commute.refl y).zpow_zpow m n |>.eq
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyp, one_zpow]
-
 theorem up7a8_psimple_iso_of_pQuot {G : Type} [Group G] [Finite G] {J : Subgroup G} {n : ℕ} (hn : 5 ≤ n)
     (e : PQuot 3 J ≃* alternatingGroup (Fin n)) : Nonempty (PSimple 3 J ≃* alternatingGroup (Fin n)) := by
   have hZ : Subgroup.center (PQuot 3 J) = ⊥ := by
@@ -56,7 +41,7 @@ theorem up7a8_psimple_root {G : Type} [Group G] [Finite G] {X K J : Subgroup G} 
     (e : PSimple 3 K ≃* alternatingGroup (Fin n)) :
     ∃ m k : ℕ, 5 ≤ m ∧ 0 < k ∧ n = m + 3 * k ∧ Nonempty (PSimple 3 J ≃* alternatingGroup (Fin m)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hα3 : chevAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hyN hyp
   have hα1 : chevAut 3 K ⟨y, hyN⟩ ≠ 1 := fun h =>
     hncent ((chevAut_eq_one_iff Nat.prime_three hK hyN).1 h)
@@ -86,7 +71,7 @@ theorem up7a8_imageMod_alt {G : Type} [Group G] [Finite G] {X K J : Subgroup G} 
     (eK : PQuot 3 K ≃* alternatingGroup (Fin n)) :
     ∃ m : ℕ, 5 ≤ m ∧ Nonempty (↥(imageMod 3 K J) ≃* alternatingGroup (Fin m)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hJt := glaPComponent_map_pQuotHom Nat.prime_three hyN hyp' hJ
   obtain ⟨hJte, -⟩ := chevQ_transport Nat.prime_three eK hJt
   have hb3 : barAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := by

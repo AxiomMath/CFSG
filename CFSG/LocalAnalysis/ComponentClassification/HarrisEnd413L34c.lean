@@ -42,10 +42,10 @@ theorem l34_R0 (hs : Setting46e t L p f S w z V i j) {x : X} (hxD : x ∈ S ⊓ 
   have hzt : Commute z t := mem_centralizer_singleton_iff.mp
     (hs.standing.config.le_centralizer hs.setup.z_mem.2)
   refine ⟨hT.isPGroup.to_le inf_le_left, fun g hg => mem_inf.mpr ⟨(mem_inf.mp hg).2,
-    hTM (mem_inf.mp hg).1⟩, mem_inf.mpr ⟨mem_sup_left (mem_sup_right hxD), ?_⟩,
-    mem_inf.mpr ⟨mem_sup_left (mem_sup_left (mem_zpowers t)), ?_⟩,
+    hTM (mem_inf.mp hg).1⟩, mem_inf.mpr ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hxD), ?_⟩,
+    mem_inf.mpr ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)), ?_⟩,
     mem_inf.mpr ⟨hs.setup.X_le_T (beta_mem_X i j), hβC⟩,
-    mem_inf.mpr ⟨mem_sup_left (mem_sup_right hs.setup.z_mem), ?_⟩⟩
+    mem_inf.mpr ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hs.setup.z_mem), ?_⟩⟩
   · exact mem_centralizer_singleton_iff.mpr ((Commute.refl x).mul_right hxt').eq
   · exact mem_centralizer_singleton_iff.mpr (hxt'.symm.mul_right (Commute.refl t)).eq
   · exact mem_centralizer_singleton_iff.mpr (hzx.symm.mul_right hzt).eq
@@ -82,7 +82,7 @@ theorem l34_sylow_R (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centraliz
   have hxt2 : (x * t) ^ 2 = 1 := by
     rw [(show Commute x t from hxt).mul_pow, hx2, ht2, one_mul]
   obtain ⟨hR₀p, hR₀le, hxR₀, htR₀, hβR₀, hzR₀⟩ := hs.l34_R0 hxD
-  obtain ⟨R, hR, hR₀R⟩ := exists_isSylowOf_ge hR₀p hR₀le
+  obtain ⟨R, hR, hR₀R⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hR₀p hR₀le
   have hRle := hR.le
   have hRM : R ≤ M := hRle.trans inf_le_right
   have hRp := hR.isPGroup
@@ -95,7 +95,7 @@ theorem l34_sylow_R (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centraliz
   have hR'p : IsPGroup 2 (R.subgroupOf M) := hR'.isPGroup
   have hRb : IsSylowOf 2 ((R.subgroupOf M).map (QuotientGroup.mk' (pPrimeCore 2 ↥M)))
       (centralizer {(QuotientGroup.mk ⟨x * t, hxtM⟩ : MBar β)}) := by
-    have h1 := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) hR'
+    have h1 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) hR'
     rwa [← GSThmB.OddQuot.centralizer_singleton_map_eq hyy] at h1
   set Rb := (R.subgroupOf M).map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) with hRbdef
   set Cb := centralizer {(QuotientGroup.mk ⟨x * t, hxtM⟩ : MBar β)} with hCb

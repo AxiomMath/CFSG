@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCenterModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Inputs47C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -91,7 +94,7 @@ theorem l34CyclicCenterSylowFact :
   have hAT := hAZ.trans (comap_mono (inf_le_right : Z0 ≤ T0))
   refine ⟨pullP J P hP.1 _, pullP_le _,
     ⟨isElemTwo_pullP hP2 hA8.1, by rw [card_pullP hP2 hT hAT, hA8.2]⟩,
-    mem_pullP.2 ⟨haP, mem_sup_right (mem_sup_right (mem_zpowers _))⟩, ?_, ?_⟩
+    mem_pullP.2 ⟨haP, Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))⟩, ?_, ?_⟩
   · intro c hc p hp
     obtain ⟨hcP, hcA⟩ := mem_pullP.1 hc
     have hcZ := hAZ hcA
@@ -145,7 +148,7 @@ theorem l34CyclicCenterSylowFact :
         card_comap_eq q U (fun t ht => hqsurj t (T0_le_S (hUT ht))), hcardU, hk4]
     · obtain ⟨huP, huU⟩ := mem_pullP.1 hu
       obtain ⟨hvP, hvU⟩ := mem_pullP.1 hv
-      exact hcomm huP hvP (comm_of_mul_self (hUsq _ huU) (hUsq _ hvU)
+      exact hcomm huP hvP (comm_of_sq_eq_one (hUsq _ huU) (hUsq _ hvU)
         (hUsq _ (U.mul_mem huU hvU))) (hUsq _ huU)
     · obtain ⟨huP, huU⟩ := mem_pullP.1 hu
       obtain ⟨w, hw, hww⟩ := hQ.exists_sq_eq (hTP huP) (hUsq _ huU)

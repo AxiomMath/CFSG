@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L4316Cfg
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Holds
 public import CFSG.Quasithin.Vol2.KGFactKGU35
 public import CFSG.Quasithin.Vol2.Ch4Sec3WL4316
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

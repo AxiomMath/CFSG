@@ -25,6 +25,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixIData
 import CFSG.ClassicalInvolution.Q3.Q3MFOU4F9
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -505,12 +506,6 @@ private theorem false_of_pair_of_p_ne_three
     (D.centralizer_le₁ hc) hWL)
 
 omit [Finite G] in
-private theorem starImg_sup' {p : ℕ} {H A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    starImg p H (A ⊔ B) = starImg p H A ⊔ starImg p H B := by
-  unfold starImg
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
-omit [Finite G] in
 private theorem not_dvd_card_starImg_of_not_dvd {p : ℕ} {X : Subgroup G} (hXH : X ≤ H)
     (hX3 : ¬ 3 ∣ Nat.card X) : ¬ 3 ∣ Nat.card (starImg p H X) := by
   intro hdvd
@@ -577,34 +572,6 @@ private theorem center_starImg_eq_bot_of_pair
       hZlayer hRbot,
     center_eq_bot_of_isComponent_of_center_layer_map_le (isComponent_starImg hI) hZlayer hRbot⟩
 
-private theorem inf_eq_bot_of_distinct_components {X : Type} [Group X] [Finite X]
-    {K L : Subgroup X} (hK : CFSG.IsComponent K) (hL : CFSG.IsComponent L)
-    (hne : K ≠ L) (hZK : center K = ⊥) : K ⊓ L = ⊥ := by
-  have hcomm := (CFSG.LocalCores.distinct_components_commute hK hL).resolve_left hne
-  refine le_bot_iff.mp ?_
-  intro x hx
-  have hcommI : ⁅L, K⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm]
-    exact hcomm
-  have hleI : L ≤ Subgroup.centralizer (K : Set X) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommI
-  have hleK : K ≤ Subgroup.centralizer (L : Set X) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-  have hxZK : (⟨x, hx.1⟩ : ↥K) ∈ center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp (hleI hx.2) y y.2
-  have hxZL : (⟨x, hx.2⟩ : ↥L) ∈ center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp (hleK hx.1) y y.2
-  rw [hZK] at hxZK
-  have hx1 : x = 1 := congrArg Subtype.val (Subgroup.mem_bot.mp hxZK)
-  rw [hx1]
-  exact Subgroup.mem_bot.mpr rfl
-
 private theorem pRank_add_le_three_of_pair
     (hc : TwelveSixKCtx G M p Q H d L₁ L₂ L₃ n₁ n₂ n₃)
     {E : Subgroup G} (h : NineSettingGen G M p E H E 2) (hH2 : H ∈ H2Fam M E)
@@ -623,7 +590,7 @@ private theorem pRank_add_le_three_of_pair
       (Subgroup.mem_centralizer_iff.mp
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm hx) y hy).symm
   have hinf : starImg p H L ⊓ starImg p H I = ⊥ :=
-    inf_eq_bot_of_distinct_components hLc hIc hne hZL
+    GH74.GLS.Th2.Obs.inf_components_eq_bot_of_ne hLc hIc hne hZL
   have hcop : Nat.Coprime p (Nat.card ↥(starImg p H L ⊓ starImg p H I)) := by
     rw [hinf, Subgroup.card_bot]
     exact Nat.coprime_one_right p
@@ -660,49 +627,7 @@ private theorem one_le_pRank_of_starImg_of_pComponent
       (CFSG.LocalAnalysis.AGL81TheoremCD.Section15.pPrimeCore_starGroup
         (H := H) Nat.prime_three) hJc
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-  exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three hdvd
-
-omit [Finite G] in
-private theorem eq_one_or_eq_or_eq_inv_of_mem_of_card_three {W : Subgroup G}
-    (hW : Nat.card W = 3) {w : G} (hwW : w ∈ W) (hw1 : w ≠ 1) {x : G} (hxW : x ∈ W) :
-    x = 1 ∨ x = w ∨ x = w⁻¹ := by
-  have : Finite W := Nat.finite_of_card_ne_zero (by rw [hW]; norm_num)
-  have hordw : orderOf w = 3 := by
-    have hdvd := Subgroup.orderOf_dvd_natCard W hwW
-    rw [hW] at hdvd
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hw1
-    · exact h
-  have hwinv : w⁻¹ ≠ w := by
-    intro h
-    have h2 : w ^ 2 = 1 := by
-      rw [pow_two]
-      calc w * w = w⁻¹ * w := by rw [h]
-        _ = 1 := inv_mul_cancel w
-    have hdvd : orderOf w ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2
-    rw [hordw] at hdvd
-    norm_num at hdvd
-  have hset : ({1, w, w⁻¹} : Set G) = (W : Set G) := by
-    refine Set.eq_of_subset_of_ncard_le ?_ ?_ (Set.toFinite (W : Set G))
-    · intro y hy
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl | rfl
-      · exact W.one_mem
-      · exact hwW
-      · exact W.inv_mem hwW
-    · have h1 : (W : Set G).ncard = 3 := by
-        rw [← Nat.card_coe_set_eq]
-        exact hW
-      have h2 : ({1, w, w⁻¹} : Set G).ncard = 3 := by
-        rw [Set.ncard_eq_three]
-        refine ⟨1, w, w⁻¹, hw1.symm, ?_, hwinv.symm, rfl⟩
-        intro h
-        exact hw1 (by simpa using (congrArg Inv.inv h).symm)
-      omega
-  have hx : x ∈ ({1, w, w⁻¹} : Set G) := by
-    rw [hset]
-    exact hxW
-  simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hx
+  exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_three hdvd
 
 omit [Finite G] in
 private theorem conj_mul_eq_mul_inv_of_fixes_of_inverts {F J : Subgroup G} {t f j : G}
@@ -1117,25 +1042,6 @@ private theorem le_W3_or_le_sup_W1W2_of_invariant_t1t2
     exact t1_mul_t2_fix_W3 D hx
   · intro x hx
     exact t1_mul_t2_inv_sup_W1W2 D hx
-
-omit [Finite G] in
-private theorem mem_xSub_iff {p : ℕ} {M H : Subgroup G} {z : G} (hz : z ∈ H) :
-    z ∈ xSub p M H ↔
-      QuotientGroup.mk' (primeComplementCore (G := ↥H) p) ⟨z, hz⟩ ∈
-        Subgroup.centralizer (kStar p M H : Set (StarGroup p H)) := by
-  have hsub : ((xSub p M H).subgroupOf H) =
-      (Subgroup.centralizer (kStar p M H)).comap
-        (QuotientGroup.mk' (primeComplementCore (G := ↥H) p)) := by
-    rw [xSub]
-    exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  have h1 : (⟨z, hz⟩ : ↥H) ∈ (xSub p M H).subgroupOf H ↔ z ∈ xSub p M H :=
-    Subgroup.mem_subgroupOf
-  have h2 : (⟨z, hz⟩ : ↥H) ∈ (Subgroup.centralizer (kStar p M H)).comap
-        (QuotientGroup.mk' (primeComplementCore (G := ↥H) p)) ↔ z ∈ xSub p M H := by
-    rw [← hsub]
-    exact h1
-  rw [Subgroup.mem_comap] at h2
-  exact h2.symm
 
 omit [Finite G] in
 private theorem mem_centralizer_kStar_of_mem_centralizers {p : ℕ} {v : G}
@@ -2142,21 +2048,6 @@ private theorem false_of_one_swap_case
       hswapI hcommPlane hle
   exact false_of_one_swap hnotWi hnotPlane hfixj hfixk hinter
 
-private theorem pair_three_cards
-    (hc : TwelveSixKCtx G M 3 Q H d L₁ L₂ L₃ n₁ n₂ n₃)
-    (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃)
-    {E : Subgroup G} (h : NineSettingGen G M 3 E H E 2) (hH2 : H ∈ H2Fam M E)
-    (hpσ : 3 ∉ CFSG.LocalAnalysis.RankThreeUC.S15.sigmaM G M)
-    {L I : Subgroup G} (hLI : L ≠ I) (hL : IsPComponentIn 3 L H) (hLM : ¬ L ≤ M)
-    (hI : IsPComponentIn 3 I H) (hIM : ¬ I ≤ M)
-    (hVI : D.V ≤ Subgroup.normalizer (I : Set G))
-    (hIL2 : IsPSLType 2 (GaloisField 2 3) ↥(starImg 3 H I))
-    {t : G} (htH : t ∈ H) (htV : t ∈ Subgroup.normalizer (D.V : Set G))
-    (hswap : L.map (MulAut.conj t).toMonoidHom = I) :
-    Nat.card (centralizingInV 3 H D.V L) = 3 ∧
-      Nat.card (centralizingInV 3 H D.V I) = 3 :=
-  card_centralizingInV_eq_three_of_swap hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2 htH htV hswap
-
 omit [Finite G] in
 private theorem fix_I_of_fix_L {L I : Subgroup G}
     (hS : {J : Subgroup G | IsPComponentIn 3 J H ∧ ¬ J ≤ M} = {L, I})
@@ -2199,7 +2090,7 @@ private theorem false_of_three_swaps_case
     pair_three_setup₂ hc D h hH2 hpσ hLI hL hLM hI hIM hCLker hCIker hVI hIL2
   have hCLle : CL ≤ D.V := by rw [hCLker]; exact inf_le_right
   have hcardCL : Nat.card (centralizingInV 3 H D.V L) = 3 :=
-    (pair_three_cards hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
+    (card_centralizingInV_eq_three_of_swap hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
       (D.t₁_mem hc.data).1 hCV1 s1).1
   have hmapI1 : I.map (MulAut.conj D.t₁).toMonoidHom = L :=
     map_conj_eq_left_of_swap hS hLI hI hIM hIH1 (D.t₁_mem hc.data).2 s1
@@ -2247,7 +2138,7 @@ private theorem two_swap_branch_facts
       ¬ CL ≤ Wk ∧ ¬ CI ≤ Wk ∧
       Nat.card (centralizingInV 3 H D.V L) = 3 ∧
       Nat.card (centralizingInV 3 H D.V I) = 3 := by
-  obtain ⟨hcardCL, hcardCI⟩ := pair_three_cards hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
+  obtain ⟨hcardCL, hcardCI⟩ := card_centralizingInV_eq_three_of_swap hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
     hIHi hCVi si
   have hfixK : L.map (MulAut.conj tk).toMonoidHom = L := by
     rcases map_conj_eq_left_or_right_of_pair hS hL hLM hIHk hMk with h | h
@@ -2425,7 +2316,7 @@ private theorem false_of_one_swap_t1
     pair_three_setup₂ hc D h hH2 hpσ hLI hL hLM hI hIM hCLker hCIker hVI hIL2
   have hCLle : CL ≤ D.V := by rw [hCLker]; exact inf_le_right
   have hcardCL : Nat.card (centralizingInV 3 H D.V L) = 3 :=
-    (pair_three_cards hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
+    (card_centralizingInV_eq_three_of_swap hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
       (D.t₁_mem hc.data).1 hCV1 s1).1
   obtain ⟨hnotW1, hnotW2, hnotW3⟩ := not_le_W_triple_CL hc D hL hLM hCLker hcardCL hW1V hW2V hW3V
   have hfix2 : L.map (MulAut.conj D.t₂).toMonoidHom = L := by
@@ -2473,7 +2364,7 @@ private theorem false_of_one_swap_t2
     pair_three_setup₂ hc D h hH2 hpσ hLI hL hLM hI hIM hCLker hCIker hVI hIL2
   have hCLle : CL ≤ D.V := by rw [hCLker]; exact inf_le_right
   have hcardCL : Nat.card (centralizingInV 3 H D.V L) = 3 :=
-    (pair_three_cards hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
+    (card_centralizingInV_eq_three_of_swap hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
       (D.t₂_mem hc.data).1 hCV2 s2).1
   obtain ⟨hnotW1, hnotW2, hnotW3⟩ := not_le_W_triple_CL hc D hL hLM hCLker hcardCL hW1V hW2V hW3V
   have hfix1 : L.map (MulAut.conj D.t₁).toMonoidHom = L := by
@@ -2522,7 +2413,7 @@ private theorem false_of_one_swap_t3
     pair_three_setup₂ hc D h hH2 hpσ hLI hL hLM hI hIM hCLker hCIker hVI hIL2
   have hCLle : CL ≤ D.V := by rw [hCLker]; exact inf_le_right
   have hcardCL : Nat.card (centralizingInV 3 H D.V L) = 3 :=
-    (pair_three_cards hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
+    (card_centralizingInV_eq_three_of_swap hc D h hH2 hpσ hLI hL hLM hI hIM hVI hIL2
       (D.t₃_mem hc.data).1 hCV3 s3).1
   obtain ⟨hnotW1, hnotW2, hnotW3⟩ := not_le_W_triple_CL hc D hL hLM hCLker hcardCL hW1V hW2V hW3V
   have hfix1 : L.map (MulAut.conj D.t₁).toMonoidHom = L := by

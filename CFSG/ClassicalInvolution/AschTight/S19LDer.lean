@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.AschTight.S19LField
 public import CFSG.ClassicalInvolution.AschTight.S19LSL2
 public import CFSG.ClassicalInvolution.AschTight.S1911F0c
 public import CFSG.ClassicalInvolution.AschTight.S1911FusD
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -144,7 +145,7 @@ theorem exists_mem_derived (hd : Sec19DataT p f K z S W L t V) {a : G}
     S1916.inf_oddCoreOf_eq_bot (S.isPGroup.to_le (inf_le_left.trans hd.hWS)) _
   have hπz : (((π zYa : ↥(S1911.slFix eY ⟨a, haN⟩)) : SL(2, GaloisField p' (2 * e₂))) :
       Matrix (Fin 2) (Fin 2) (GaloisField p' (2 * e₂))) = -1 := by
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2' _ ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2' _ ?_ ?_
     · rw [← Subgroup.coe_pow, ← map_pow, sq, show zYa * zYa = 1 from Subtype.ext hzZ.sq, map_one,
         Subgroup.coe_one]
     · intro h
@@ -157,7 +158,7 @@ theorem exists_mem_derived (hd : Sec19DataT p f K z S W L t V) {a : G}
       exact hzZ.ne_one hmem
   have hnn : (((n : ↥(S1911.slFix eY ⟨a, haN⟩)) : SL(2, GaloisField p' (2 * e₂))) :
       Matrix (Fin 2) (Fin 2) (GaloisField p' (2 * e₂))) = -1 := by
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2' _ ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2' _ ?_ ?_
     · rw [← Subgroup.coe_pow, hn, ← map_pow, neg_one_sq, map_one, Subgroup.coe_one]
     · intro h
       have h1 : n = 1 := Subtype.ext h

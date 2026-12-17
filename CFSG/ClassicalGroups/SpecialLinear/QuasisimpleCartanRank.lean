@@ -8,16 +8,6 @@ namespace CFSG.ClassicalGroups.SpecialLinear
 
 open CFSG.Open Matrix
 
-theorem odd_card_sub_one_of_char_two {F : Type} [Field F] [Finite F] [CharP F 2] :
-    Odd (Nat.card F - 1) := by
-  have hring : ringChar F = 2 := CharP.ringChar_of_prime_eq_zero Nat.prime_two (by
-    simpa using (CharP.cast_eq_zero F 2))
-  let := Fintype.ofFinite F
-  have heven : Even (Nat.card F) := by
-    rw [Nat.card_eq_fintype_card]
-    exact Nat.even_iff.mpr (FiniteField.even_card_of_char_two hring)
-  exact Nat.Even.sub_odd (by exact Nat.card_pos) heven odd_one
-
 instance finite_lie_A (m : ℕ) (Q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A m Q).Valid) :
     Finite (TauCeti.CFSGIndex.lie

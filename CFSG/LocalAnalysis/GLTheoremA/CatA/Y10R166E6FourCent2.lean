@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2EUp
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldChevalleyOdd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166E6FourCent
 public import CFSG.LieType.Chevalley.ParabolicSylowSubsystem
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -22,8 +23,8 @@ theorem lieModel_adjointGroup_E6 {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) :
     CFSG.Blueprint.LieModel (adjointGroup .E6 F) .E6 0 2 n := by
   refine Or.inr (Or.inl ⟨rfl, by decide, ?_⟩)
-  refine ⟨?_, CFSG.SignalizerFunctorTheorem.CatalogBridge.untwistedChevalleyModel_adjointGroup
-    (τ := .E6) (K := F) hF⟩
+  refine ⟨?_, HardMathSupport.Dickson.Sec6.I923.untwisted_adjointGroup
+    (τ := .E6) (k := F) hF⟩
   exact ⟨Nat.prime_two, hn, rfl⟩
 
 theorem hasLabel_adjointGroup_E6 {F : Type} [Field F] [Finite F] {n : ℕ}
@@ -164,7 +165,7 @@ theorem center_e6FourJ : Subgroup.center e6FourJ = ⊥ := by
   have hc : Subgroup.center (StatedOmega (StatedQuadPlus 4 K)) = ⊥ := by
     rw [CFSG.LieType.Universal.Spin.center_statedOmega_quadPlus (n := 4) (by norm_num),
       subsingleton_scalars_statedOmega_quadPlus]
-  exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e6FourJ_equiv_statedOmega hc
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e6FourJ_equiv_statedOmega hc
 
 theorem statedClassicalModel_e6FourJ :
     CFSG.Open.StatedClassicalModel

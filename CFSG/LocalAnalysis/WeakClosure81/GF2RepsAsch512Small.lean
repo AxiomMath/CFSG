@@ -45,20 +45,6 @@ theorem two_le_pRank_three_of_lieModel_psl_two_three {X : Type} [Group X] [Finit
   exact CFSG.AGLEmbeddingD2.le_pRank_of_isElemAbelian_of_pow_le_card Nat.prime_three hE le_top
     (by rw [hcard]; exact Nat.pow_le_pow_right (by norm_num) hf2)
 
-theorem even_of_two_pow_mod_three_eq_one {f : ℕ} (h : 2 ^ f % 3 = 1) : Even f := by
-  rcases Nat.even_or_odd f with he | ⟨k, rfl⟩
-  · exact he
-  · exfalso
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod] at h
-    norm_num at h
-
-theorem odd_of_two_pow_mod_three_eq_two {f : ℕ} (h : 2 ^ f % 3 = 2) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | ho
-  · exfalso
-    rw [← two_mul, pow_mul, Nat.pow_mod] at h
-    norm_num at h
-  · exact ho
-
 theorem pow_mod_four_eq_one_or_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     p ^ f % 4 = 1 ∨ p ^ f % 4 = 3 := by
   obtain ⟨k, hk⟩ : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow

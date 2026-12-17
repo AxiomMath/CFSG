@@ -17,7 +17,7 @@ theorem plane_of_levi (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : IsR
       d * (y * z * y) ∈ D ∧ d * z * (y * z * y) ∈ D := by
   have hxy : ¬ Commute x y := by
     intro hc
-    have h2 := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx)
+    have h2 := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hx)
       (hD.mul_self_eq_one hy)).1 hc)
     rw [h3] at h2
     exact absurd h2 (by decide)

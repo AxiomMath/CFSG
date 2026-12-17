@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.LangNormalizerInvolutionTorus
 public import CFSG.LieType.Chevalley.E6GraphInvolutionFiniteReduction
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -63,7 +64,7 @@ theorem exceptional_Lang_algebraic_prime_field_involution_torus
       calc v * n * v⁻¹ * (v * n * v⁻¹) = v * n ^ 2 * v⁻¹ := by rw [sq]; group
         _ = 1 := by rw [hn2]; group
     have := congrFun (rootDiagUnit_injective hsq) i
-    exact units_eq_one_or_neg_one_of_mul_self this
+    exact GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one this
   · rw [← ha, hndef]
     group
 

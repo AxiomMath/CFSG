@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE187EndB
 public import CFSG.ClassicalInvolution.Q3.Q3T8Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

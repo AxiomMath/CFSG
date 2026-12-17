@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2a
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +72,7 @@ theorem oddData_of_equiv {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q} {S : T
       obtain ⟨k, hk⟩ := CFSG.pCore_isPGroup (p := 2) (G := ↥B) ⟨x, hxP⟩
       have hk' : (⟨x, hx⟩ : ↥N) ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
       have hodd' : Odd (orderOf (⟨x, hx⟩ : ↥N)) := hodd.of_dvd_nat (orderOf_dvd_natCard _)
-      have := eq_one_of_odd_of_two_pow hodd' hk'
+      have := eq_one_of_odd_orderOf hodd' hk'
       rw [Subgroup.mem_bot]
       simpa using congrArg Subtype.val this
     · exfalso

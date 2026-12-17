@@ -3,25 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFixSub
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.StandardType
 
 open scoped commutatorElement
-
-theorem ggComm_mul_central_left {G : Type*} [Group G] (a y z : G) (hz : z ∈ Subgroup.center G) :
-    ⁅a * z, y⁆ = ⁅a, y⁆ := by
-  have c : y * z = z * y := Subgroup.mem_center_iff.mp hz y
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * z * y * (z⁻¹ * a⁻¹) * y⁻¹ = a * (z * y) * z⁻¹ * a⁻¹ * y⁻¹ := by group
-    _ = a * (y * z) * z⁻¹ * a⁻¹ * y⁻¹ := by rw [c]
-    _ = a * y * a⁻¹ * y⁻¹ := by group
-
-theorem ggComm_mul_central {G : Type*} [Group G] (g₁ g₂ z₁ z₂ : G) (h₁ : z₁ ∈ Subgroup.center G)
-    (h₂ : z₂ ∈ Subgroup.center G) : ⁅g₁ * z₁, g₂ * z₂⁆ = ⁅g₁, g₂⁆ := by
-  rw [ggComm_mul_central_left _ _ _ h₁, ← commutatorElement_inv,
-    ggComm_mul_central_left _ _ _ h₂, commutatorElement_inv]
 
 @[expose] def ggCore {L' R : Type*} [Group L'] [Group R] (ψ : L' →* R) (K : Subgroup R) :
     Subgroup L' :=
@@ -123,15 +111,6 @@ theorem ggCore_stab {L' R : Type*} [Group L'] [Group R] (ψ : L' →* R) (K : Su
     rw [ggCore_def, Subgroup.map_commutator]
     exact Subgroup.commutator_mono hMmap hMmap
   exact hle (Subgroup.mem_map_of_mem (a : L' →* L') hl)
-
-theorem ggInduced_pow {L' R : Type*} [Group L'] [Group R] (ψ : L' →* R) {a : MulAut L'}
-    {φ : MulAut R} (h : ∀ l, φ (ψ l) = ψ (a l)) (n : ℕ) :
-    ∀ l, (φ ^ n) (ψ l) = ψ ((a ^ n) l) := by
-  induction n with
-  | zero => intro l; rfl
-  | succ n ih =>
-    intro l
-    rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, h, ih]
 
 theorem ggFixes_core {L' R : Type*} [Group L'] [Group R] (ψ : L' →* R)
     (hker : ψ.ker ≤ Subgroup.center L') (b : MulAut L') (x : MulAut R)

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18Common
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row17Model
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4bGlue
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.Row17M3b
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A3Structure312Defs
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -127,12 +131,12 @@ theorem row17_false_of_m3
     rw [← hψ]
     exact (Subgroup.map_mono hSk).trans (Subgroup.le_normalizer_map (ψ : ↥K →* ↥J))
   have hPSLB : IsPSL 3 2 1 (ModO2 B) := by
-    obtain ⟨e1⟩ := nonempty_modO2_equiv_of_eq hmapLk
+    obtain ⟨e1⟩ := H13.KG1297.modO2_congr hmapLk
     have h1 : IsPSL 3 2 1 (ModO2 (Lk.map K.subtype)) := IsPSL.of_mulEquiv e1.symm h3
     exact isPSL_modO2_map (ψ : ↥K →* ↥J) ψ.injective Lk
       (isPSL_modO2_of_map K.subtype K.subtype_injective Lk h1)
   have hLG : L ≤ L ⊔ Sgp153 T V₁ := le_sup_left
-  have hGL : L ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G) := CD.L3YC.sup_le_normalizer hSL
+  have hGL : L ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G) := sup_le_normalizer_L hSL
   rcases row17_J (CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert) hM3 hBperf hNB hPSLB with ⟨ω, hω⟩ | ⟨hBle, hext⟩
   ·
     let ι₁ : J →* (↥H ⧸ CFSG.pCore 2 ↥H) := K.subtype.comp ψ.symm.toMonoidHom
@@ -154,7 +158,7 @@ theorem row17_false_of_m3
     exact Stellmacher.PU.L3YC.classII_false hLG hGL hq hperf h4
       (φ.comp (Stellmacher.PU.L3YC.toModO2Image hLH))
       (hφs.comp (Stellmacher.PU.L3YC.toModO2Image_surjective hLH))
-      (CFSG.Quasithin.J4Fam.isPGroup_ker_comp _ _
+      (cSide_isPGroup_ker_comp _ _
         (Stellmacher.PU.L3YC.isPGroup_ker_toModO2Image hLH) hφk) hVe hV7
 
 theorem row17_false

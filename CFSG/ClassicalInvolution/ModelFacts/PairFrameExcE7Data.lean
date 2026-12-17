@@ -27,14 +27,10 @@ theorem iform_thetaE7_eq_zero_iff : ∀ σ ∈ rootFinset .E7,
     (iform thetaE7 σ = 0 ↔ σ ⟨0, by decide⟩ = 0) := by
   decide +kernel
 
-theorem iform_self_isRoot_E7 {σ : Fin (Tag.rank .E7) → ℤ} (hσ : IsRoot .E7 σ) : iform σ σ = 2 := by
-  have h : ∀ σ ∈ rootFinset .E7, iform σ σ = 2 := by decide +kernel
-  exact h σ (mem_rootFinset.2 hσ)
-
 theorem abs_iform_le_two_E7 {ρ σ : Fin (Tag.rank .E7) → ℤ} (hρ : IsRoot .E7 ρ)
     (hσ : IsRoot .E7 σ) : |iform ρ σ| ≤ 2 := by
   have h := iform_sq_le ρ σ
-  rw [iform_self_isRoot_E7 hρ, iform_self_isRoot_E7 hσ] at h
+  rw [HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hρ, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hσ] at h
   rw [abs_le]
   constructor <;> nlinarith
 
@@ -92,8 +88,8 @@ theorem twinFree_E7 {ρ δ : Fin (Tag.rank .E7) → ℤ} (hρ : IsRoot .E7 ρ) (
     ρ = δ ∨ ρ = -δ := by
   set x := ρ - δ with hxdef
   set g : Fin (Tag.rank .E7) → ℤ := glueE7 with hg
-  have hρρ := iform_self_isRoot_E7 hρ
-  have hδδ := iform_self_isRoot_E7 hδ
+  have hρρ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hρ
+  have hδδ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hδ
   have ht := abs_iform_le_two_E7 hρ hδ
   rw [abs_le] at ht
   have hnorm : iform x x = 4 - 2 * iform ρ δ := by
@@ -107,7 +103,7 @@ theorem twinFree_E7 {ρ δ : Fin (Tag.rank .E7) → ℤ} (hρ : IsRoot .E7 ρ) (
     rw [hg]; unfold glueE7; decide +kernel
   have hgg : iform g g = 6 := by rw [hg]; unfold glueE7; decide +kernel
   have hgy : ∀ y : Fin (Tag.rank .E7) → ℤ, Even (iform g y) := fun y => by
-    rw [iform_eq_sum_single]
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
     refine Finset.even_sum _ fun j _ => ?_
     exact (Int.even_iff.2 (hg0 j)).mul_left _
   have hmod : (iform x x) % 8 = 0 ∨ (iform x x) % 8 = 6 := by
@@ -126,7 +122,7 @@ theorem twinFree_E7 {ρ δ : Fin (Tag.rank .E7) → ℤ} (hρ : IsRoot .E7 ρ) (
       obtain ⟨m₂, hm₂⟩ := even_iform_self_E7 y
       omega
   have hxρ : Even (iform x ρ) := by
-    rw [iform_eq_sum_single]
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
     exact Finset.even_sum _ fun j _ => (h j).mul_left _
   have hxρ' : iform x ρ = 2 - iform δ ρ := by
     rw [hxdef, iform_sub_left, hρρ]

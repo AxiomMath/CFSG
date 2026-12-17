@@ -18,7 +18,7 @@ open CFSG.Sporadic.Mathieu.Native
 
 private theorem m11_check_0K : CFSG.KS.Mathieu.mcheck 11 4 m11Data = true := by quickRfl
 
-private theorem m11_check_0 : check 11 m11Data = true :=
+public theorem m11_check_0 : check 11 m11Data = true :=
   CFSG.KS.Mathieu.mcheck_sound (by decide) m11_check_0K
 
 end CertificateChecks.Batch3120
@@ -26,9 +26,5 @@ end CertificateChecks.Batch3120
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Sporadic.Mathieu.Native in
-theorem certificate3120 : check 11 m11Data = true := by
-  exact CertificateChecks.Batch3120.m11_check_0
 
 end Certificates

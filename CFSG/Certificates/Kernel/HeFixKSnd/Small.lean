@@ -4,6 +4,7 @@ module
 public import CFSG.Certificates.Kernel.HeFixKSnd.Basic
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -26,7 +27,7 @@ theorem cen_cntR (f : Nat → Bool) (N : Nat) :
 theorem cen_comm_eq (a b : Nat) :
     CFSG.KC.HexaK.comm 32 6 a b =
       Nat.beq (pcomp 32 6 (mask 6) a b) (pcomp 32 6 (mask 6) b a) := by
-  simp only [CFSG.KC.HexaK.comm, CFSG.KC.HexaK.mul, CFSG.KC.BfsPin.strictB_app]
+  simp only [CFSG.KC.HexaK.comm, CFSG.KC.HexaK.mul, CFSG.KS.Raw.strictB_eq]
 
 theorem cen_commAll_eq (gT : Array CFSG.PSL3Four.Native.Tab) (t : CFSG.PSL3Four.Native.Tab) :
     commAll 32 gT t = (List.range gT.size).all
@@ -62,7 +63,7 @@ theorem cen_count {gT : Array Tab} {cT NT : Nat} {GT TT : Nat → Nat} (hs : gT.
     show commAll 32 gT (unpack 32 6 (TT i)) =
       CFSG.KC.Enum.strictB (TT i) fun x =>
         CFSG.KC.Enum.allN cT fun k => CFSG.KC.HexaK.comm 32 6 x (GT k)
-    rw [cen_pt hs hb hG (hT i hi'), CFSG.KC.BfsPin.strictB_app]
+    rw [cen_pt hs hb hG (hT i hi'), CFSG.KS.Raw.strictB_eq]
   rw [pts_toList (fun i => unpack 32 6 (TT i)), List.filter_map, List.length_map, hkey]
   exact h
 
@@ -72,13 +73,13 @@ theorem eK_tabs {gE : Array Tab} {cE : Nat} {GE : Nat → Nat} (_hs : gE.size = 
     (∀ i < cE, ∀ j < cE, comp 32 gE[i]! gE[j]! = comp 32 gE[j]! gE[i]!) ∧
       ∀ i < cE, comp 32 gE[i]! gE[i]! = idTab 32 := by
   unfold CFSG.KC.HeFixK.eK at h
-  simp only [CFSG.KC.HexaK.andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨hA, hB⟩ := h
   refine ⟨fun i hi j hj => ?_, fun i hi => ?_⟩
   · have hc2 : Nat.beq (CFSG.KC.HexaK.mul 32 6 (GE i) (GE j))
         (CFSG.KC.HexaK.mul 32 6 (GE j) (GE i)) = true := by
       have hc := CFSG.KS.allN_spec (CFSG.KS.allN_spec hA i hi) j hj
-      simp only [CFSG.KC.HexaK.comm, CFSG.KC.HexaK.strictB_eq'] at hc
+      simp only [CFSG.KC.HexaK.comm, CFSG.KS.PF.strictB_eqP] at hc
       exact hc
     have e : CFSG.KC.HexaK.mul 32 6 (GE i) (GE j) = CFSG.KC.HexaK.mul 32 6 (GE j) (GE i) :=
       Nat.eq_of_beq_eq_true hc2
@@ -91,14 +92,14 @@ theorem eK_tabs {gE : Array Tab} {cE : Nat} {GE : Nat → Nat} (_hs : gE.size = 
     rw [hb i hi, hb j hj, k1, k2, e]
   · have hs2 : Nat.beq (CFSG.KC.HexaK.mul 32 6 (GE i) (GE i)) (pidn 32 6) = true := by
       have h1 := CFSG.KS.allN_spec hB i hi
-      simp only [CFSG.KC.HexaK.strictB_eq'] at h1
+      simp only [CFSG.KS.PF.strictB_eqP] at h1
       exact h1
     have e2 : CFSG.KC.HexaK.mul 32 6 (GE i) (GE i) = pidn 32 6 := Nat.eq_of_beq_eq_true hs2
     have k3 : comp 32 (unpack 32 6 (GE i)) (unpack 32 6 (GE i)) =
         unpack 32 6 (CFSG.KC.HexaK.mul 32 6 (GE i) (GE i)) :=
       comp_unpack_PP (hG i hi) (hG i hi)
     rw [hb i hi, k3, e2]
-    exact (idTab_unpack_PP (hG i hi).sz).symm
+    exact (PEnum.idTab_unpack (hG i hi).sz).symm
 
 theorem norm_getElem_map (f : Tab → Tab) (g : Array Tab) {k : Nat} (hk : k < g.size) :
     (g.map f)[k]! = f g[k]! := by
@@ -119,7 +120,7 @@ theorem norm_inv_getElem {gT : Array Tab} {cT : Nat} {GT : Nat → Nat}
 theorem norm_inL_exists {NE : Nat} {TE : Nat → Nat} {x : Nat}
     (hx : CFSG.KC.HexaK.inL NE TE x = true) : ∃ j < NE, TE j = x := by
   unfold CFSG.KC.HexaK.inL at hx
-  rw [CFSG.KC.HexaK.strictB_eq', CFSG.KC.BfsPin.anyN_eq, List.any_eq_true] at hx
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.BfsPin.anyN_eq, List.any_eq_true] at hx
   obtain ⟨j, hj, hb⟩ := hx
   exact ⟨j, List.mem_range.1 hj, (Nat.eq_of_beq_eq_true hb).symm⟩
 
@@ -141,7 +142,7 @@ theorem norm_normK_spec {cT cE NE : Nat} {GT GE TE : Nat → Nat}
   unfold normK at h
   have h1 := CFSG.KS.allN_spec h j hj
   have h2 := CFSG.KS.allN_spec h1 i hi
-  rw [CFSG.KC.HexaK.andB_eq, Bool.and_eq_true] at h2
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h2
   exact h2
 
 theorem norm_invsOK {gT : Array Tab} {cT : Nat} {GT : Nat → Nat}
@@ -154,7 +155,7 @@ theorem norm_invsOK {gT : Array Tab} {cT : Nat} {GT : Nat → Nat}
   simp only [CFSG.PSL3Four.Native.allBelow, List.all_eq_true, List.mem_range, Bool.and_eq_true]
   intro k hk
   have hk' : k < cT := by omega
-  rw [norm_inv_getElem hsT hbT hGT hk', hbT k hk', CFSG.KC.HeFixKSnd.size_unpack,
+  rw [norm_inv_getElem hsT hbT hGT hk', hbT k hk', MaxD2.size_u,
     CFSG.KC.HeFixKSnd.comp_inv_left_PP (hGT k hk')]
   simp
 

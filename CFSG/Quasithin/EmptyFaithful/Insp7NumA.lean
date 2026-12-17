@@ -100,22 +100,6 @@ theorem inspAt_of_numFactAt {F : ∀ (L : Type) [Group L], Prop} (h : NumFactAt 
     rw [hCS, hs9, mul_comm]
 
 
-theorem ker_conj_eq_center (L : Type) [Group L] :
-    (MulAut.conj : L →* MulAut L).ker = Subgroup.center L := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have := congrArg (fun m : MulAut L => m y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc y * x = (x * y * x⁻¹) * x := by rw [this]
-      _ = x * y := by group
-  · intro h
-    ext y
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc x * y * x⁻¹ = (y * x) * x⁻¹ := by rw [h y]
-      _ = y := by group
-
 theorem numFactAt_of_big {F : ∀ (L : Type) [Group L], Prop}
     (hF : ∀ (L : Type) [Group L] [Finite L], CFSG.IsQuasisimple L → F L →
       2 ^ 9 ∣ Nat.card (L ⧸ Subgroup.center L)) : NumFactAt F := by
@@ -128,7 +112,7 @@ theorem numFactAt_of_big {F : ∀ (L : Type) [Group L], Prop}
   have h1 : Nat.card (MulAut.conj : L →* MulAut L).range ∣ Nat.card ρ.range :=
     Subgroup.card_dvd_of_le hInn
   have h2 : Nat.card (MulAut.conj : L →* MulAut L).range = Nat.card (L ⧸ Subgroup.center L) := by
-    rw [← ker_conj_eq_center]
+    rw [← qtwoDB40_ker_conj]
     exact (Nat.card_congr (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
   have h3 : Nat.card ρ.range = Nat.card Gc := Nat.card_range_of_injective hρ
   rw [h2, h3] at h1

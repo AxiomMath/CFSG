@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeDefs
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -72,9 +73,6 @@ theorem card : Nat.card Pauli2 = 64 := by
 @[expose] def vec (x : Pauli2) : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2 := (x.b, x.c, x.d, x.e)
 
 theorem vec_mul (x y : Pauli2) : (x * y).vec = x.vec + y.vec := rfl
-
-private theorem vec_add_self : ∀ u : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2, u + u = 0 := by
-  decide
 
 end Pauli2
 
@@ -510,40 +508,6 @@ theorem sq_eq_of_isZ4Q8Q8 {P : Type*} [Group P] (h : IsZ4Q8Q8 P) {z : P}
   · right
     apply f.injective
     rw [map_mul, hc, hfz]
-
-theorem card_SL_zmod_two_eq_card_GL (n : ℕ) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = Nat.card (GL (Fin n) (ZMod 2)) := by
-  refine Nat.card_eq_of_bijective (Matrix.SpecialLinearGroup.toGL :
-      Matrix.SpecialLinearGroup (Fin n) (ZMod 2) →* GL (Fin n) (ZMod 2))
-    ⟨Matrix.SpecialLinearGroup.toGL_injective, fun A => ?_⟩
-  have hdet : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-    have h1 : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-    have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-    simpa using h2
-  refine ⟨⟨(A : Matrix (Fin n) (Fin n) (ZMod 2)), hdet⟩, ?_⟩
-  apply Units.ext
-  rfl
-
-theorem card_SL_three_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [card_SL_zmod_two_eq_card_GL, Matrix.card_GL_field, ZMod.card]
-  decide
-
-theorem isSimpleGroup_SL_three_two :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-  have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [eq_bot_iff]
-    intro A hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    have key : ∀ r : ZMod 2, r ^ 3 = 1 → r = 1 := by decide
-    have hr1 : r = 1 := key r (by rwa [Fintype.card_fin] at hr)
-    rw [Subgroup.mem_bot]
-    exact Subtype.ext (by rw [← hrA, hr1]; simp)
-  have hs := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  have e : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
-  exact (MulEquiv.isSimpleGroup_congr e).mpr hs
 
 theorem card_le_sixteen_of_isZ4Q8Q8 {P : Type*} [Group P] (h : IsZ4Q8Q8 P) (E : Subgroup P)
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) : Nat.card E ≤ 16 := by

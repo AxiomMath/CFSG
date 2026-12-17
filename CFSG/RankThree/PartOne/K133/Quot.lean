@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K133.MaxItems
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,27 +10,6 @@ namespace CFSG.RankThree.PartOne.K133
 
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.S13K
-
-theorem mulAut_eq_one_of_central {Q : Type*} [Group Q] (hQ : Group.IsPerfect Q) (α : MulAut Q)
-    (h : ∀ q, q⁻¹ * α q ∈ Subgroup.center Q) : α = 1 := by
-  let δ : Q →* Subgroup.center Q :=
-    { toFun := fun q => ⟨q⁻¹ * α q, h q⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        show (x * y)⁻¹ * α (x * y) = x⁻¹ * α x * (y⁻¹ * α y)
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by simp [mul_assoc]
-          _ = x⁻¹ * α x * y⁻¹ * α y := by rw [hc]
-          _ = x⁻¹ * α x * (y⁻¹ * α y) := by simp [mul_assoc] }
-  have hker : commutator Q ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hQ.commutator_eq_top] at hker
-  ext q
-  have hq : δ q = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top q))
-  have := congrArg Subtype.val hq
-  simp only [OneMemClass.coe_one] at this
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.1 this).symm
 
 theorem isElementaryAbelian_range {G H : Type*} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
     (hE : IsElementaryAbelian p E) (φ : ↥E →* H) : IsElementaryAbelian p φ.range := by

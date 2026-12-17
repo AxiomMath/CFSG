@@ -10,6 +10,8 @@ import CFSG.GroupTheory.CommutingConjugatePair
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardRowCoordinates
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -280,7 +282,7 @@ theorem exists_sylow_bounds_of_standard_row
   have hPM : P ≤ Subgroup.normalizer (W : Set G) := hPN.trans hNW
   have htP : t ∈ P := hQleP (hJQ (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
   have hPinfO : P ⊓ O = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hP2 hOodd
+    RankThree.OddKernel.inf_eq_bot_of_odd hP2 hOodd
   have hPX : P ⊓ X = Q := by
     apply le_antisymm
     · intro x hx

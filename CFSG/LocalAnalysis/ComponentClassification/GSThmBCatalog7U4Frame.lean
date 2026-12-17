@@ -84,7 +84,7 @@ theorem unitaryOp_toSesqUnitary (g : unitarySU p f K 4) :
     unitaryOp (EscapingNotOddUnitary.toSesqUnitary h 4 g) =
       Matrix.toLin' ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) :=
   LinearMap.ext fun x => (EscapingNotOddUnitary.toSesqUnitary_apply h 4 g x).trans
-    (Matrix.toLin'_apply _ _).symm
+    (Matrix.mulVecLin_apply _ _).symm
 
 theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f K 4}
     {K₁ K₂ : Subgroup (StatedProj (StatedSU 4 (p ^ f) K))}
@@ -95,7 +95,7 @@ theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f
         (Q : Matrix (Fin 4) (Fin 4) K) * X1 l := by
   classical
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set ι := EscapingNotOddUnitary.projEmbed h 4 (by norm_num) with hιdef
   have hι : Function.Injective ι := EscapingNotOddUnitary.projEmbed_injective h 4 (by norm_num)
   have : ι.range.Normal := by
@@ -138,7 +138,7 @@ theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f
     rw [hXop, hv', neg_one_smul]
   have hdetX : X.det = 1 := by
     have := CatFactsL4U4.det_eq_of_isCompl_smul hcompl hTp hTm
-    rw [hP, hM, LinearMap.det_toLin'] at this
+    rw [hP, hM, Matrix.toLin'_apply', Matrix.det_mulVecLin] at this
     rw [this]
     norm_num
   have hdetg : M.det = 1 := det_SU h g
@@ -147,8 +147,9 @@ theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f
     rw [hX, det_smul, hdetg, Fintype.card_fin, mul_one, inv_pow] at e
     exact inv_eq_one.mp e
   have hMM : M * M = (l ^ 2) • 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, ← hop, ← Module.End.mul_eq_comp, hAA, map_smul, Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, ← Matrix.toLin'_apply', ← hop, ← Module.End.mul_eq_comp, hAA]
+    simp
     rfl
   have hXX : X * X = 1 := by
     rw [hX, smul_mul_smul_comm, hMM, smul_smul, ← pow_two, inv_pow,
@@ -168,7 +169,7 @@ theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
       (Submodule.one_le_finrank_iff.mp (by omega : 1 ≤ finrank K (eigenMinus l (unitaryOp A))))
     have e := hTm v hv
-    rw [h1, Matrix.toLin'_one, LinearMap.id_apply, neg_one_smul] at e
+    rw [h1, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.id_apply, neg_one_smul] at e
     apply hv0
     have h2v : (2 : K) • v = 0 := by rw [two_smul]; nth_rewrite 1 [e]; exact neg_add_cancel v
     exact (smul_eq_zero.mp h2v).resolve_left h2K
@@ -177,7 +178,7 @@ theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
       (Submodule.one_le_finrank_iff.mp (by omega : 1 ≤ finrank K (eigenPlus l (unitaryOp A))))
     have e := hTp v hv
-    rw [h1, map_neg, Matrix.toLin'_one, LinearMap.neg_apply, LinearMap.id_apply,
+    rw [h1, map_neg, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.neg_apply, LinearMap.id_apply,
       one_smul] at e
     apply hv0
     have h2v : (2 : K) • v = 0 := by rw [two_smul]; nth_rewrite 2 [← e]; exact add_neg_cancel v

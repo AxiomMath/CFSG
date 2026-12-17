@@ -61,8 +61,6 @@ theorem lev3_surjective : Function.Surjective lev3 := by
     · exact hB
   exact hle' hy
 
-theorem zmod2_eq_one_of_mul_eq_one : ∀ a b : ZMod 2, a * b = 1 → a = 1 := by decide
-
 theorem eq_r1_of_lev1_eq_one {x : SLt 4} (hx : x ∈ QI 4 {1}) (h : lev1 ⟨x, hx⟩ = 1) :
     ∃ v, x = r1 v := by
   have h1 := (mem_QI_one_iff (m := 3)).1 hx

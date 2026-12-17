@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LargeExtraspecial.S12Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -18,18 +20,13 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open
 
 universe u
 
-theorem s12_timmesfeldIsometries_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    (q : QuadraticForm (ZMod 2) V) :
-    timmesfeldIsometries q = TauCeti.QuadraticMap.orthogonalGroup q :=
-  Subgroup.ext fun _ => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.symm
-
 theorem s12_timmesfeldOmega_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] (q : QuadraticForm (ZMod 2) V)
     (hq : (polarBilin q).Nondegenerate) : timmesfeldOmega q = omegaGroup q hq := by
   rw [timmesfeldOmega, ← Subgroup.closure_eq (omegaGroup q hq)]
   congr 1
   ext g
-  simp only [Set.mem_ofPred_eq, SetLike.mem_coe, mem_omegaGroup, s12_timmesfeldIsometries_eq,
+  simp only [Set.mem_ofPred_eq, SetLike.mem_coe, mem_omegaGroup, S7.timmesfeldIsometries_eq,
     commSpace, Module.End.one_eq_id]
 
 theorem s12_polarBilin_nondegenerate {d : ℕ} {q : QuadraticForm (ZMod 2) (Fin d → ZMod 2)}
@@ -72,7 +69,7 @@ theorem mbar_equiv_omega_or_isometries {g : G} (hn : 2 ≤ S.width)
   have hcardVQ : Nat.card (Fin (2 * S.width) → ZMod 2) = Nat.card S.Qt := by
     rw [S12DW.natCard_eq_four_pow hfinV, S12DW.natCard_eq_four_pow hfinQ]
   obtain ⟨L, hL⟩ := CFSG.Fischer.Classification.exists_linearEquiv_of_ncard_eq q S.q
-    (S12DW.polar_eq_zero_imp hq') (S12DW.polar_eq_zero_imp S.q_nondegenerate) hcardVQ hN.symm
+    (polar_eq_zero_imp hq') (polar_eq_zero_imp S.q_nondegenerate) hcardVQ hN.symm
   let e : q.IsometryEquiv S.q := ⟨L, hL⟩
   have hOO : Nat.card (TauCeti.QuadraticMap.orthogonalGroup q) =
       Nat.card (TauCeti.QuadraticMap.orthogonalGroup S.q) :=
@@ -111,7 +108,7 @@ theorem mbar_equiv_omega_or_isometries {g : G} (hn : 2 ≤ S.width)
       rwa [show y = x from Subtype.ext hyx] at hy
     exact ⟨((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).trans
       (((_root_.QuadraticMap.IsometryEquiv.orthogonalGroupCongr e).symm).trans
-        (MulEquiv.subgroupCongr (s12_timmesfeldIsometries_eq q).symm))⟩
+        (MulEquiv.subgroupCongr (S7.timmesfeldIsometries_eq q).symm))⟩
 
 end Setting
 

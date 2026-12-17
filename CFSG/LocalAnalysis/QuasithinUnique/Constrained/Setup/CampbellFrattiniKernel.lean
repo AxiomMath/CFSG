@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderNilpotent
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -39,7 +42,7 @@ theorem frattini_image_in_odd_residual_quotient (L : Subgroup H) [L.Normal]
       exact hk
     rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact ⟨h ^ 2 ^ k, hmem, rfl⟩
-  have hO : CFSG.pCore 2 (H ⧸ Q) = ⊥ := pCore_quotient_pCore_eq_bot' 2
+  have hO : CFSG.pCore 2 (H ⧸ Q) = ⊥ := SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hfr := frattini_eq_of_pCore_eq_bot (p := 2) hO Nb hNbq
   let f : L →* Nb := φ.subgroupMap L
   have hf : Function.Surjective f := φ.subgroupMap_surjective L
@@ -50,7 +53,7 @@ theorem frattini_image_in_odd_residual_quotient (L : Subgroup H) [L.Normal]
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf)
   have he : ∀ x : L, e (QuotientGroup.mk x) = f x := fun x => rfl
-  have hfe := frattini_map_equiv e
+  have hfe := map_frattini_mulEquiv e
   rintro _ ⟨x, hx, rfl⟩
   have hxD : (x : H) ∈ D := hx
   have h1 : φ (x : H) ∈ frattini (H ⧸ Q) := hD ⟨x, hxD, rfl⟩
@@ -94,7 +97,7 @@ theorem le_sup_pCore_of_le_sup (L : Subgroup H) [L.Normal]
       exact hk
     rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact ⟨h ^ 2 ^ k, hmem, rfl⟩
-  have hO : CFSG.pCore 2 (H ⧸ Q) = ⊥ := pCore_quotient_pCore_eq_bot' 2
+  have hO : CFSG.pCore 2 (H ⧸ Q) = ⊥ := SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hfr := frattini_eq_of_pCore_eq_bot (p := 2) hO Nb hNbq
   set T : Subgroup Nb := (I.map φ).subgroupOf Nb with hT
   have hTtop : T ⊔ frattini Nb = ⊤ := by
@@ -137,7 +140,7 @@ theorem mem_frattini_quotient_of_equiv {X Y : Type*} [Group X] [Group Y]
     QuotientGroup.mk' N x ∈ frattini (X ⧸ N) := by
   let ec : X ⧸ N ≃* Y ⧸ M := QuotientGroup.congr N M e hNM
   have hec : ec (QuotientGroup.mk' N x) = QuotientGroup.mk' M (e x) := rfl
-  have h1 := frattini_map_equiv ec
+  have h1 := map_frattini_mulEquiv ec
   rw [← h1] at hx
   rw [← hec] at hx
   obtain ⟨z, hz, hzx⟩ := hx
@@ -174,7 +177,7 @@ theorem isSubnormal_of_pGroup_quotient {G : Type*} [Group G] [Finite G] {p : ℕ
     (L : Subgroup G) [L.Normal] (hL : IsPGroup p (G ⧸ L)) {X : Subgroup G} (hLX : L ≤ X) :
     X.IsSubnormal := by
   have : Group.IsNilpotent (G ⧸ L) := hL.isNilpotent
-  have h := (CFSG.QuasithinUnique.Setup.Offender.isSubnormal_of_isNilpotent
+  have h := (isSubnormal_of_isNilpotent
     (X.map (QuotientGroup.mk' L))).comap (QuotientGroup.mk' L)
   rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hLX] at h
 
@@ -208,7 +211,7 @@ theorem minimal_parabolic_reduced_module_Frattini_kernel_production
     hRn (Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h))
   obtain ⟨hHLR, -, hCX, hCR, -⟩ := reduced_detects_commutator hT hTn hRM hMH hmax hV hVH
   have hQ : CFSG.pCore 2 H = CFSG.Open.pCore 2 H :=
-    CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 H
+    GH74.QTGen4.Recog.G23.open_pCore_eq 2 H
   have hQeq : R ⊓ Subgroup.centralizer (V : Set H) = CFSG.pCore 2 H := by
     rw [hCR, pCoreOf_top]
   have hVn : V.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hV.2.1)
@@ -258,7 +261,7 @@ theorem minimal_parabolic_reduced_module_Frattini_kernel_production
     rw [pCoreOf_top] at h1
     have h2 : oddOrderSubgroup (⊤ : Subgroup H) ⊓ CFSG.pCore 2 H ≤
         pCoreOf 2 (oddOrderSubgroup (⊤ : Subgroup H)) := by
-      refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+      refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
         inf_le_left ?_ ?_
       · rw [inf_comm, inf_subgroupOf_right]
         infer_instance
@@ -269,7 +272,7 @@ theorem minimal_parabolic_reduced_module_Frattini_kernel_production
       unfold pCoreOf
       with_reducible rfl
     rw [h3]
-    exact le_antisymm (le_inf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _) h1) h2
+    exact le_antisymm (le_inf (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _) h1) h2
   have hL2 : ∀ x : H ⧸ oddOrderSubgroup (⊤ : Subgroup H), ∃ k : ℕ, x ^ 2 ^ k = 1 := by
     intro x
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x

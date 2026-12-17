@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -20,9 +23,6 @@ theorem J6_mulVec_inl (x : Fin 3 ⊕ Fin 3 → ZMod 2) (i : Fin 3) :
     (J6 *ᵥ x) (Sum.inl i) = x (Sum.inr i) := by
   simp [J6, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
 
-theorem neg_eq_self_zmod2 (a : ZMod 2) : -a = a := by
-  fin_cases a <;> rfl
-
 theorem J6_mulVec_inr (x : Fin 3 ⊕ Fin 3 → ZMod 2) (i : Fin 3) :
     (J6 *ᵥ x) (Sum.inr i) = -x (Sum.inl i) := by
   rw [Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
@@ -36,7 +36,7 @@ theorem J6_mulVec_inr (x : Fin 3 ⊕ Fin 3 → ZMod 2) (i : Fin 3) :
     intro a
     simp [J6]
   rw [Finset.sum_congr rfl (fun a _ => h1 a), Finset.sum_congr rfl (fun a _ => h2 a),
-    Finset.sum_const_zero, add_zero, neg_eq_self_zmod2]
+    Finset.sum_const_zero, add_zero, neg_zmod2]
   simp [Finset.sum_ite_eq]
 
 theorem J6_transpose : J6ᵀ = J6 := by
@@ -53,7 +53,7 @@ theorem pairedSympForm_comm (x y : Fin 3 ⊕ Fin 3 → ZMod 2) :
 theorem pairedSympForm_self (x : Fin 3 ⊕ Fin 3 → ZMod 2) :
     pairedSympForm (ZMod 2) 3 x x = 0 := by
   rw [pairedSympForm_eq_dot, dotProduct, Fintype.sum_sum_type]
-  simp only [J6_mulVec_inl, J6_mulVec_inr, neg_eq_self_zmod2]
+  simp only [J6_mulVec_inl, J6_mulVec_inr, neg_zmod2]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_eq_zero
   intro k _

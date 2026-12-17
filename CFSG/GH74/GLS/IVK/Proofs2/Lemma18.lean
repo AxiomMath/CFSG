@@ -5,6 +5,7 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxCases
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -59,7 +60,7 @@ theorem nonsolvable_cases
     exact hH inferInstance
   · exfalso
     have : NeZero z := ⟨by omega⟩
-    have : Group.IsSolvable (DihedralGroup z) := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have : Group.IsSolvable (DihedralGroup z) := isSolvable_dihedralGroup z
     exact hH (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
   · exfalso
     have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -37,7 +39,7 @@ theorem tP_mul_tP [CharP k 2] : (tP : projectiveSL 3 k) * tP = 1 := by
 theorem s23_mul_hSL_mul_s23 (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) [CharP k 2] :
     LinearFieldFour.s₂₃Mat * hSL u * LinearFieldFour.s₂₃Mat = zSL (u * u) * (hSL u)⁻¹ := by
   have h3 : (u : k) * u * u = 1 := by
-    have := congrArg Units.val (LinearThreeFourOuter.units_pow_three hk u)
+    have := congrArg Units.val (units_pow_three_of_card_four hk u)
     simpa [pow_three, mul_assoc] using this
   apply Subtype.ext
   change (LinearFieldFour.s₂₃M : Matrix (Fin 3) (Fin 3) k) * (hSL u : Matrix (Fin 3) (Fin 3) k) *
@@ -65,7 +67,7 @@ theorem tP_mul_aP_mul_inv (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) [CharP 
 
 theorem xD_pow_three (hk : Nat.card k = 4) (u : kˣ) : xD u ^ 3 = 1 := by
   rw [xD_def, ← map_pow, pow_three, LinearThreeFourOuter.diagGL_mul,
-    LinearThreeFourOuter.diagGL_mul, ← pow_three, LinearThreeFourOuter.units_pow_three hk,
+    LinearThreeFourOuter.diagGL_mul, ← pow_three, units_pow_three_of_card_four hk,
     LinearThreeFourOuter.diagGL_one, map_one]
 
 theorem xD_ne_one (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) : xD u ≠ 1 := by
@@ -120,12 +122,12 @@ theorem exists_eq_conj_of_commute (hk : Nat.card k = 4) {w : MulAut (projectiveS
   have hσ : ∀ a, frobeniusEquiv k 2 a = a ^ 2 := fun a => frobeniusEquiv_apply k 2 a
   have hfix : ∀ p ∈ eZero k, w p = p := fun p hp => by
     apply conj_injective hk
-    rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hwE p hp, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hwE p hp, mul_inv_cancel_right]
   obtain ⟨e, he, rfl | rfl⟩ := (forall_fixes_eZero_iff hk hσ w).mp hfix
   · exact ⟨e, he, rfl⟩
   · exfalso
     set β := betaAut (frobeniusEquiv k 2)
-    have hb := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv β e
+    have hb := Fischer.mul_conj_mul_inv β e
     rw [betaAut_fixed hk hσ he] at hb
     have hcomm : Commute (MulAut.conj e) β := (mul_inv_eq_iff_eq_mul.mp hb).symm
     rw [hcomm.mul_pow, ← map_pow, pow_three_of_mem_eZero hk he, map_one, one_mul] at hw3
@@ -141,8 +143,8 @@ theorem conj_tP_mul_mul_inv (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) [Char
   obtain ⟨e, he, rfl⟩ := exists_eq_conj_of_commute hk hw3 hwE
   have hxe : xD u e = e := by
     apply conj_injective hk
-    rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, ← hwx, mul_inv_cancel_right]
-  rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, MulAut.conj_apply,
+    rw [← Fischer.mul_conj_mul_inv, ← hwx, mul_inv_cancel_right]
+  rw [Fischer.mul_conj_mul_inv, MulAut.conj_apply,
     tP_mul_mul_inv_of_fixed hk hu he hxe, map_inv]
 
 theorem xD_not_mem_zpowers (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) {e : projectiveSL 3 k}

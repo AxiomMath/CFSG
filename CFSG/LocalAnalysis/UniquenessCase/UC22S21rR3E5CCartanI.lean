@@ -46,7 +46,7 @@ private theorem uc22r3e5c_card_barImage_cartan {D : Data G} {L : Subgroup G} {C 
     · intro hz
       obtain ⟨hzQ, hzC⟩ := Subgroup.mem_inf.mp hz
       have hzG : (z : G) ∈ C ⊓ pCoreOf 2 (conjClosure D.M L) :=
-        ⟨hzC, (CFSG.mem_openPCoreOf_iff (p := 2) (H := conjClosure D.M L) z).mpr hzQ⟩
+        ⟨hzC, (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := conjClosure D.M L) z).mpr hzQ⟩
       rw [hcap] at hzG
       exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp hzG))
     · intro hz
@@ -226,7 +226,7 @@ private theorem uc22r3e5c_bar2_inclusion_injective {D : Data G} {L C : Subgroup 
   intro x hx
   rw [MonoidHom.mem_ker] at hx
   have hxQ : ((x : C) : G) ∈ pCoreOf 2 (conjClosure D.M L) :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := conjClosure D.M L)
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := conjClosure D.M L)
       (Subgroup.inclusion hCX x)).mpr
       ((QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥(conjClosure D.M L)) _).mp hx)
   have hxbot : ((x : C) : G) ∈ C ⊓ pCoreOf 2 (conjClosure D.M L) := ⟨x.2, hxQ⟩

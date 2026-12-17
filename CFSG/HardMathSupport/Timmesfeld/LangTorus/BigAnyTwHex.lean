@@ -49,7 +49,7 @@ theorem twist_hel (x : Fin t.tag.rank → ℤ) (u : Lˣ) :
   have hFu : Units.map Fr.toMonoidHom u = u ^ S.D.q := Units.ext (by simp [hFr])
   have h1 : Units.map (entrywiseHom Fr) (Hel x u) = Hel x (u ^ S.D.q) := by
     unfold Hel
-    rw [CrossChar.units_map_entrywiseHom_rootDiagUnit]
+    rw [KE.qplus_map_rootDiagUnit]
     congr 1
     funext i
     simp only [Hchar, map_zpow]

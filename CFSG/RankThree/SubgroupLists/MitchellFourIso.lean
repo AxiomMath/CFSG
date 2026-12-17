@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.SubgroupLists.MitchellFourBlocks
 public import CFSG.RankThree.SubgroupLists.MitchellIsoDickson
 import CFSG.RankThree.SubgroupLists.MitchellIcosaIso
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -19,7 +20,7 @@ theorem orderOf_isoLeviBar_of_pow_four (h2 : (2 : K) ≠ 0) {G : Subgroup (GL V�
     orderOf (isoLeviBar hxG hxC) = 4 := by
   have hL4 : leviBlock (x : Matrix V₄ V₄ K) ^ 4 = -1 := by
     rw [← leviBlock_val_pow hxC, hx4, leviBlock_neg_one]
-  have hne := one_ne_neg_one_matTwo h2
+  have hne := one_ne_neg_one_mat h2
   refine orderOf_eq_prime_pow (p := 2) (n := 1) ?_ ?_
   · rw [pow_one, isoLeviBar_pow, isoLeviBar_eq_one_iff, leviBlock_val_pow hxC]
     rintro (h | h)
@@ -35,7 +36,7 @@ theorem sq_mul_sq_of_mem_isoCent {p : ℕ} [Fact p.Prime]
     (hxC : x ∈ isoCent (ZMod p)) (hyG : y ∈ G) (hyC : y ∈ isoCent (ZMod p)) (hx4 : x ^ 4 = -1)
     (hy4 : y ^ 4 = -1) :
     x ^ 2 * y ^ 2 = y ^ 2 * x ^ 2 ∨ x ^ 2 * y ^ 2 = -(y ^ 2 * x ^ 2) := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_charP (by omega)
+  have h2 : (2 : ZMod p) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP (by omega)
   have hk : x ^ 8 = 1 := by
     rw [show (8 : ℕ) = 4 * 2 from rfl, pow_mul, hx4, neg_one_sq]
   have hpk : ¬ p ∣ 8 := fun h => by
@@ -46,7 +47,7 @@ theorem sq_mul_sq_of_mem_isoCent {p : ℕ} [Fact p.Prime]
     intro h
     have h' := congrArg (fun g : GL V₄ (ZMod p) => leviBlock (g : Matrix V₄ V₄ (ZMod p))) h
     simp only [leviBlock_neg_one, Units.val_one, leviBlock_one] at h'
-    exact one_ne_neg_one_matTwo h2 h'.symm
+    exact one_ne_neg_one_mat h2 h'.symm
   have hcomm := sq_mul_sq_comm_of_orderOf_four (f := 1) (by rw [Nat.card_zmod, pow_one]) _
     (not_dvd_card_isoLeviImage hp7 hU0 hneg hxG hxC hk hpk hx1)
     (orderOf_isoLeviBar_of_pow_four h2 hxG hxC hx4) (orderOf_isoLeviBar_of_pow_four h2 hyG hyC hy4)
@@ -62,7 +63,7 @@ theorem sq_mul_sq_of_isotropic {p : ℕ} [Fact p.Prime] (hp7 : 7 ≤ p)
     (hyv : (y : Matrix V₄ V₄ (ZMod p)) * v = v * (y : Matrix V₄ V₄ (ZMod p)))
     (hx4 : x ^ 4 = -1) (hy4 : y ^ 4 = -1) :
     x ^ 2 * y ^ 2 = y ^ 2 * x ^ 2 ∨ x ^ 2 * y ^ 2 = -(y ^ 2 * x ^ 2) := by
-  obtain ⟨k, -, hk⟩ := exists_isoFrame (two_ne_zero_of_charP (K := ZMod p) (p := p) (by omega))
+  obtain ⟨k, -, hk⟩ := exists_isoFrame (PartOne.Census3.two_ne_zero_of_charP (K := ZMod p) (p := p) (by omega))
     hvM hvv hv0
   have hf4 : ∀ {g : GL V₄ (ZMod p)}, g ^ 4 = -1 → frameHom (RingHom.id (ZMod p)) k g ^ 4 = -1 :=
     fun hg => by rw [← map_pow, hg, frameHom_neg_one]

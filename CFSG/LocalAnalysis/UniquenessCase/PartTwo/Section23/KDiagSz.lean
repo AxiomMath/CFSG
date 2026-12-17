@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KDiagCoatom
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsSzPointActionTorus
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -41,7 +42,7 @@ theorem isCoatom_normalizer_sylow_suzukiMatrixGroup (m : ℕ) (hm : 0 < m) :
       (2 ^ (2 * m + 1)) ^ 2 + 1 := by
     rw [(suzukiTorusData_suzukiMatrixGroup m hm).card_points]
   have : Finite (Sylow 2 (SuzukiMatrixGroup m)) :=
-    CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+    sylow_finite
   have : Nontrivial (Sylow 2 (SuzukiMatrixGroup m)) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hcard]
     have : 0 < (2 ^ (2 * m + 1)) ^ 2 := by positivity

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LeviInvPreSub
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LeviInvFamilies
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.Dynkin
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.LeviUniq
 open CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 variable {G : Type} [Group G] [Finite G] {P : Subgroup G}
-
-omit [Finite G] in
-theorem commutator_le_of_le {X Y : Subgroup G} (hX : X ≤ P) (hY : Y ≤ P) : ⁅X, Y⁆ ≤ P :=
-  (Subgroup.commutator_mono hX hY).trans (Subgroup.commutator_le_self P)
 
 theorem tits_barSub {d : ℕ} {L : Fin d → Subgroup G} (hL : IsLeviFamily P d L) (i : Fin d)
     (N : Subgroup (Bar2 P)) (hN : N.Normal) (hNL : N ≤ barSub P (L i))
@@ -30,7 +27,7 @@ theorem tits_barSub {d : ℕ} {L : Fin d → Subgroup G} (hL : IsLeviFamily P d 
     intro h
     apply hc
     rw [← barSub_preSub N, ← barSub_commutator hN'P (hL.le i)]
-    exact (barSub_eq_bot_iff (commutator_le_of_le hN'P (hL.le i))).mpr h
+    exact (barSub_eq_bot_iff (commutator_le_M hN'P (hL.le i))).mpr h
   have := hL.tits i (preSub P N) (pCoreOf_le_preSub N) hN'L hN'n hnot
   rw [← barSub_oUpperTwo (hL.le i), ← barSub_preSub N]
   exact barSub_mono this
@@ -55,7 +52,7 @@ theorem ind_barSub {K : Subgroup G} (hOK : pCoreOf 2 P ≤ K) (hKP : K ≤ P)
       (sup_le (preSub_le A) (preSub_le B)) hOK hKP ?_
     rw [barSub_sup (preSub_le A) (preSub_le B), barSub_preSub, barSub_preSub, hAB]
   have hcomm : ⁅preSub P A, preSub P B⁆ ≤ pCoreOf 2 P := by
-    rw [← barSub_eq_bot_iff (commutator_le_of_le (preSub_le A) (preSub_le B)),
+    rw [← barSub_eq_bot_iff (commutator_le_M (preSub_le A) (preSub_le B)),
       barSub_commutator (preSub_le A) (preSub_le B), barSub_preSub, barSub_preSub, hc]
   rcases hind _ _ (pCoreOf_le_preSub A) (pCoreOf_le_preSub B) (preSub_eq_opp_sup hA)
       (preSub_eq_opp_sup hB) hsup hcomm with h | h
@@ -96,11 +93,11 @@ theorem exists_equiv_of_isDynkinFamilyIn_gen {M Dsub : Subgroup G} {d : ℕ}
         exact (S17.oUpperTwo_le _).trans ((barSub_eq_bot_iff (hKP k)).mp h))
       Lc := fun i i' h => by
         rw [← barSub_commutator (hL.le i) (hL.le i')]
-        exact (barSub_eq_bot_iff (commutator_le_of_le (hL.le i) (hL.le i'))).mpr
+        exact (barSub_eq_bot_iff (commutator_le_M (hL.le i) (hL.le i'))).mpr
           (hL.commutator_le i i' h)
       Kc := fun k k' h => by
         rw [← barSub_commutator (hKP k) (hKP k')]
-        exact (barSub_eq_bot_iff (commutator_le_of_le (hKP k) (hKP k'))).mpr (hcomm k k' h)
+        exact (barSub_eq_bot_iff (commutator_le_M (hKP k) (hKP k'))).mpr (hcomm k k' h)
       LK := by rw [← barSub_iSup hL.le, ← barSub_iSup hKP, hL.iSup_eq, hiSup]
       tits := tits_barSub hL
       ind := fun k A B hA hB hAB hc => ind_barSub (hOK k) (hKP k) (hindec k) A B hA hB hAB hc }

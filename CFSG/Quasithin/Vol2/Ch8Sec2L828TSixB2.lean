@@ -74,11 +74,11 @@ theorem s828_exists_induces_LU {T L I H : Subgroup G} {h : G} {k : ℕ}
   refine exists_induces _ (fun a _ b _ => map_mul _ a b) ?_ ?_
   · intro b hb
     have hb' : ((b : ↥(fsuV T I)) : G) ∈ ch82B (fsuV T I) h := Subgroup.mem_subgroupOf.mp hb
-    rw [Subgroup.mem_subgroupOf, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [Subgroup.mem_subgroupOf, F95gens_conjAct_apply]
     exact s828_LU_conj_B c hy hb'
   · intro u hu
     have hu' : ((u : ↥(fsuV T I)) : G) ∈ ch82U (fsuV T I) h := Subgroup.mem_subgroupOf.mp hu
-    rw [Subgroup.mem_subgroupOf, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [Subgroup.mem_subgroupOf, F95gens_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (s828_LU_norm_U T L I h hy) u).mp hu'
 
 theorem s828_mb4_G (hMB3 : MB3_828) (hMB4 : MB4_828) (hcard : Mathieu.StmtH13Card)
@@ -109,7 +109,7 @@ theorem s828_mb4_G (hMB3 : MB3_828) (hMB4 : MB4_828) (hcard : Mathieu.StmtH13Car
   classical
   obtain ⟨hX, hXe, -⟩ := s828_mb_data hcard hrow c
   obtain ⟨e1, e2, e3⟩ := s828_mb_eqs c
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian c.hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem c.hAe
   have hrows := rows_hlu82_828 hcard c.hL0 c.hV c.hC5 c.hAN hAp
   have hr3 := hrows.2.2.1 hr
   have hM3 := hMB3 _ (autOn L (fsuV T I)) (autOn (ch82A (fsuV T I) h) (fsuV T I)) hX hXe

@@ -49,7 +49,7 @@ theorem NoLevi.commutatorElement_mem (hD : IsRootInvolutionSet D)
     rw [commutatorElement_def, pow_two, hD.inv_eq he, hD.inv_eq hf]
     simp only [mul_assoc]
   have hone : Commute e f → ⁅e, f⁆ = 1 := fun h => by
-    rw [hcomm]; exact (commute_iff_mul_sq_eq_one he2 hf2).1 h
+    rw [hcomm]; exact (commute_iff_sq_eq_one he2 hf2).1 h
   by_cases hea : e = a
   · subst hea; exact .inl (hone haf)
   by_cases hfa : f = a

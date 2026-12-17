@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.AGLEmbedding
@@ -24,9 +26,9 @@ theorem exists_fixed_inner_of_coprime {p : ℕ} [Fact p.Prime] {L B E : Subgroup
   set C := Subgroup.centralizer (L : Set Y) with hC
   set Λ : Subgroup Y := L ⊓ B with hΛ
   have hLC : L ≤ Subgroup.normalizer (C : Set Y) := fun l hl =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hl)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hl)
   have hEC : E ≤ Subgroup.normalizer (C : Set Y) := fun a ha =>
-    mem_normalizer_centralizer (hEL ha)
+    mem_normalizer_centralizer_of_mem (hEL ha)
   have hEΛ : E ≤ Subgroup.normalizer (Λ : Set Y) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hEL ha, Subgroup.le_normalizer (hEB ha)⟩
   let α : E →* MulAut Λ := Λ.normalizerMonoidHom.comp (Subgroup.inclusion hEΛ)
@@ -142,7 +144,7 @@ theorem exists_pElem_inf_component {p : ℕ} [Fact p.Prime] {L B E : Subgroup Y}
   have hyE : (y : Y) ∈ E := by
     by_contra hyE
     have h1 := CFSG.AGLEmbeddingD2.pRank_succ_le_sup_zpowers E hyp' hy1 hyC
-      (zpowers_inf_eq_bot_of_not_mem' hp hyp hyE)
+      (zpowers_inf_eq_bot_of_notMem hp hyp hyE)
     have h2 := CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp
       (sup_le hEB (Subgroup.zpowers_le.mpr hyLB.2))
     omega
@@ -194,7 +196,7 @@ theorem false_of_three_components_scalar {p l : ℕ} [Fact p.Prime] {L : Fin 3 �
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hEc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have huC : ∀ i, u ∈ Subgroup.normalizer (Subgroup.centralizer (L i : Set Y) : Set Y) :=
-    fun i => mem_normalizer_centralizer (huL i)
+    fun i => mem_normalizer_centralizer_of_mem (huL i)
   have hKX : ∀ i, ∀ k ∈ E, k ∈ Subgroup.centralizer (L i : Set Y) → k ∈ X := by
     intro i k hkE hkC
     obtain ⟨x, hx, m, rfl⟩ := hEz k hkE

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenUniI
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenLinII
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -78,7 +80,7 @@ theorem closure_fixSet_eq_top_unitary_of_field [Finite F] (h : UnitaryFieldData 
   set s : unitarySU p f F 3 := ⟨_, hsmem⟩ with hs
   have hsiso : (s : GL (Fin 3) F) ∈ unitaryIsom3 h := unitarySU_le_unitaryIsom3 s.2
   have hsy : suConj h y = suConj h ⟨(s : GL (Fin 3) F), hsiso⟩ := by
-    have hcs : y = (⟨GeneralLinearGroup.scalar (Fin 3) c, scalar_mem_unitaryIsom3 h hNc⟩ :
+    have hcs : y = (⟨GeneralLinearGroup.scalar (Fin 3) c, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hNc⟩ :
         unitaryIsom3 h) * ⟨(s : GL (Fin 3) F), hsiso⟩ := by
       apply Subtype.ext
       change (y : GL (Fin 3) F) = GeneralLinearGroup.scalar (Fin 3) c *
@@ -108,7 +110,7 @@ theorem closure_fixSet_eq_top_unitary_of_field [Finite F] (h : UnitaryFieldData 
     have hfix := hFix (suField h T.τ) hτE s hs3 (he₁conj ▸ he₁E)
     obtain ⟨i, j, hij⟩ : ∃ i j, ((y : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j ≠ 0 := by
       by_contra hcon
-      exact GL_ne_zero (y : GL (Fin 3) F) (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
+      exact gl_ne_zero (y : GL (Fin 3) F) (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
     have h1 : T.τ (((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j) =
         ((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j :=
       congrFun (congrFun (congrArg (fun g : unitarySU p f F 3 =>
@@ -156,7 +158,7 @@ theorem closure_fixSet_eq_top_unitary (h : UnitaryFieldData p f F) (h3 : 3 ∣ p
         Nat.prime_three (by norm_num) hτ
       set α : MulAut (unitarySU p f F 3) := suConj h H with hα
       have hmem : suField h T.τ ∈ mapAut α.symm E := by
-        rw [mem_mapAut, MulEquiv.symm_symm, congr_eq_mul_mul_inv]
+        rw [mem_mapAut, MulEquiv.symm_symm, mulAut_congr_eq]
         have : α * suField h T.τ * α⁻¹ = e₀ ^ i := by
           rw [hβ, conj_pow, ← map_pow, ← hTσ]
         rw [this]

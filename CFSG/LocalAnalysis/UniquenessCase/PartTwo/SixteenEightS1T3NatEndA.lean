@@ -45,23 +45,6 @@ theorem s16t3_sumOfNat_one {N : Subgroup (MulAut W) → Subgroup W → Subgroup 
   rw [← hU]
   exact hN 0
 
-theorem s16t3_sumOfNat_singleton {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
-    {H : Subgroup (MulAut W)} {I Z : Subgroup W} (hZI : Z ≤ I) (hN : N H I Z) :
-    SumOfNat N H I Z 1 := by
-  refine ⟨fun _ => I, fun _ => hZI, ?_, ?_, fun _ => hN⟩
-  · intro j
-    have hempty : (⨆ (j' : Fin 1) (_ : j' ≠ j), I) = ⊥ := by
-      apply iSup_eq_bot.2
-      intro j'
-      apply iSup_eq_bot.2
-      intro hj
-      exact (hj (Subsingleton.elim j' j)).elim
-    rw [hempty, sup_bot_eq]
-    exact inf_le_right
-  · have hone : (⨆ _ : Fin 1, I) = I :=
-      le_antisymm (iSup_le fun _ => le_rfl) (le_iSup (fun _ : Fin 1 => I) 0)
-    rw [hone, sup_eq_right.2 hZI]
-
 theorem s16t3_realizes_restrict {D : FFModel} {H : Subgroup (MulAut W)} {U Z I : Subgroup W}
     (h : D.Realizes H U Z) (_hIU : I ≤ U) (hI : StableUnder H I) (hIZ : I ⊔ Z = U) :
     D.Realizes H I (I ⊓ Z) := by

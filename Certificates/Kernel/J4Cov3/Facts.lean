@@ -8,6 +8,9 @@ public import CFSG.Sporadic.J4.QT2AMod
 public import CFSG.Sporadic.J4.QT2AGen
 public import CFSG.Sporadic.J4.QTOutNorm
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,43 +19,19 @@ namespace CertificateChecks.KernelJ4Cov3
 open CFSG CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2A
 open CFSG.KS.J4CovTab CFSG.KC.J4Q CFSG.StandardType.SporadicShape
 
-private theorem g5_getL {m : ℕ} (hm : m < 3) : (g5Mats ())[m]? = (locMats ())[m]? := by
-  unfold g5Mats
-  have hl : (locMats ()).size = 3 := CertificateChecks.KernelJ4Q.matFacts.locSize
-  exact Array.getElem?_append_left (by rw [hl]; exact hm)
-
-private theorem g5i_getL {m : ℕ} (hm : m < 3) : (g5Invs ())[m]? = (locInvs ())[m]? := by
-  unfold g5Invs
-  have hl : (locInvs ()).size = 3 := by
-    have := CertificateChecks.KernelJ4Q.matFacts.locSize
-    simpa [locInvs] using this
-  exact Array.getElem?_append_left (by rw [hl]; exact hm)
-
-private theorem g5_getB (m : ℕ) : (g5Mats ())[m + 3]? = baseMats[m]? := by
-  unfold g5Mats
-  have hl : (locMats ()).size = 3 := CertificateChecks.KernelJ4Q.matFacts.locSize
-  rw [Array.getElem?_append_right (by omega), hl, Nat.add_sub_cancel]
-
-private theorem g5i_getB (m : ℕ) : (g5Invs ())[m + 3]? = baseInvs[m]? := by
-  unfold g5Invs
-  have hl : (locInvs ()).size = 3 := by
-    have := CertificateChecks.KernelJ4Q.matFacts.locSize
-    simpa [locInvs] using this
-  rw [Array.getElem?_append_right (by omega), hl, Nat.add_sub_cancel]
-
 theorem gens_rep {k : ℕ} (hk : k < 5) :
     jRep (getN CFSG.KD.J4Q.one CFSG.KD.J4Cov3.mats k) (gen5 k) := by
   have hX : rowsMatrix ((g5Mats ())[k]?.getD idRows) = Mx (gen5 k) :=
     g5Mats_spec CertificateChecks.KernelJ4Q.matFacts k
   refine ⟨_, ?_, ?_, hX⟩
   · by_cases h3 : k < 3
-    · rw [g5_getL h3]
+    · rw [KC.J4TreeCol.g5_getL h3]
       exact (CertificateChecks.KernelJ4Q.loc_gens k).1
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
       rw [g5_getB]
       exact (CertificateChecks.KernelJ4Q.base_gens m).1
   · by_cases h3 : k < 3
-    · rw [g5_getL h3, (CertificateChecks.KernelJ4Q.loc_gens k).2]
+    · rw [KC.J4TreeCol.g5_getL h3, (CertificateChecks.KernelJ4Q.loc_gens k).2]
       interval_cases k <;> rfl
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
       rw [g5_getB, (CertificateChecks.KernelJ4Q.base_gens m).2]
@@ -65,13 +44,13 @@ theorem invs_rep {k : ℕ} (hk : k < 5) :
     g5Invs_spec CertificateChecks.KernelJ4Q.matFacts k
   refine ⟨_, ?_, ?_, hX⟩
   · by_cases h3 : k < 3
-    · rw [g5i_getL h3]
+    · rw [KC.J4TreeCol.g5i_getL h3]
       exact (CertificateChecks.KernelJ4Q.loc_invs k).1
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
       rw [g5i_getB]
       exact (CertificateChecks.KernelJ4Q.base_invs m).1
   · by_cases h3 : k < 3
-    · rw [g5i_getL h3, (CertificateChecks.KernelJ4Q.loc_invs k).2]
+    · rw [KC.J4TreeCol.g5i_getL h3, (CertificateChecks.KernelJ4Q.loc_invs k).2]
       interval_cases k <;> rfl
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
       rw [g5i_getB, (CertificateChecks.KernelJ4Q.base_invs m).2]
@@ -104,7 +83,7 @@ theorem tab_mem (k : ℕ) : tab p1 p2 k ∈ Psub p1 p2 := by
 include F
 
 theorem Psub_subset : (Psub p1 p2 : Set J) ⊆ tab p1 p2 '' Set.Iio 27 := by
-  refine closure_subset_of_closed {p1, p2} _ ⟨0, by norm_num, tab_zero⟩ ?_
+  refine CFSG.closure_subset_of_closed {p1, p2} _ ⟨0, by norm_num, tab_zero⟩ ?_
   rintro _ ⟨n, hn, rfl⟩ g hg
   rcases hg with rfl | rfl
   · obtain ⟨l, hl, e⟩ := F.clos1 n hn
@@ -135,26 +114,17 @@ theorem card_Psub : Nat.card (Psub p1 p2) = 27 := by
   · exact F.dist n hn' m hgt h.symm
 
 omit F in
-theorem isConj_of_mul {G : Type*} [Group G] {a b c : G} (h : c * a = b * c) : IsConj a b :=
-  isConj_iff.2 ⟨c, by rw [h, mul_inv_cancel_right]⟩
-
-omit F in
 theorem isConj_of_mul_inv {G : Type*} [Group G] {a b c : G} (h : b * c * a = c) :
     IsConj a b⁻¹ := by
   have e : c * a = b⁻¹ * c := by
     rw [eq_inv_mul_iff_mul_eq, ← mul_assoc]
     exact h
-  exact isConj_of_mul e
-
-omit F in
-theorem isConj_inv {G : Type*} [Group G] {a b : G} (h : IsConj a b) : IsConj a⁻¹ b⁻¹ := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact isConj_iff.2 ⟨c, by rw [← hc]; group⟩
+  exact CFSG.isConj_of_eq e
 
 theorem cj_conj {j : ℕ} (hj : j < CFSG.KD.J4Cov3.cj.length) :
     IsConj (tab p1 p2 (cjM CFSG.KD.J4Cov3.cj j)) p1 := by
   obtain ⟨-, c, hc⟩ := F.conj j hj
-  exact isConj_of_mul hc
+  exact CFSG.isConj_of_eq hc
 
 theorem inv_conj : IsConj p1⁻¹ p1 := by
   have h := cj_conj F F.cj0.1
@@ -166,15 +136,15 @@ theorem inv_conj : IsConj p1⁻¹ p1 := by
 
 theorem tab_conj {k : ℕ} (hk0 : 0 < k) (hk : k < 27) : IsConj (tab p1 p2 k) p1 := by
   obtain ⟨u, -, j, hj, h | h⟩ := F.wit k hk0 hk
-  · exact (isConj_of_mul h).trans (cj_conj F hj)
+  · exact (CFSG.isConj_of_eq h).trans (cj_conj F hj)
   · exact IsConj.trans (isConj_of_mul_inv h)
-      (IsConj.trans (isConj_inv (cj_conj F hj)) (inv_conj F))
+      (IsConj.trans (CFSG.isConj_inv (cj_conj F hj)) (inv_conj F))
 
 omit F in
 theorem factorization_three_J4 : (86775571046077562880 : ℕ).factorization 3 = 3 := by
   have h : (86775571046077562880 : ℕ) = 3 ^ 3 * 3213910038743613440 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_three.factorization_self,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.prime_three.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 
@@ -192,12 +162,6 @@ theorem controlsAt_of_isConj {K : Type} [Group K] {x y : K} {Y : Subgroup K}
   simpa using Y.mul_mem (Y.inv_mem hcY) h2
 
 omit F in
-theorem inv_conj_mem {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (k : G) {x : G}
-    (hx : x ∈ ((k • P : Sylow p G) : Subgroup G)) : k⁻¹ * x * k ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hx
-  simpa [MulAut.smul_def, MulAut.conj_inv_apply] using hx
-
-omit F in
 theorem conj_mem_smul {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (k : G) {g : G}
     (hg : g ∈ (P : Subgroup G)) : k * g * k⁻¹ ∈ ((k • P : Sylow p G) : Subgroup G) := by
   have h := Subgroup.smul_mem_pointwise_smul g (MulAut.conj k) (P : Subgroup G) hg
@@ -213,7 +177,7 @@ theorem one_class (PS : Sylow 3 J) (hPS : (PS : Subgroup J) = Psub p1 p2) {x : J
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq J PS Q
   have hxQ : x ∈ (Q : Subgroup J) := hQ (Subgroup.mem_zpowers x)
   rw [← hk] at hxQ
-  have h1 : k⁻¹ * x * k ∈ Psub p1 p2 := hPS ▸ inv_conj_mem PS k hxQ
+  have h1 : k⁻¹ * x * k ∈ Psub p1 p2 := hPS ▸ CFSG.inv_conj_mem PS k hxQ
   obtain ⟨m, hm, hmx⟩ := Psub_subset F h1
   have hm0 : 0 < m := by
     rcases Nat.eq_zero_or_pos m with h0 | h0
@@ -321,9 +285,9 @@ theorem sporKRest_cover_J : SporKRestCover 3 J := by
   have : Finite J := inferInstance
   obtain ⟨PS, hPS⟩ : ∃ PS : Sylow 3 J, (PS : Subgroup J) = Psub p1 p2 :=
     ⟨Sylow.ofCard (Psub p1 p2) (by
-      rw [card_Psub F, card_J hF, factorization_three_J4]
+      rw [card_Psub F, J4Facts.cardJ hF, factorization_three_J4]
       norm_num), rfl⟩
-  exact cover_of_facts F PS hPS (isCoatom_Hj hF)
+  exact cover_of_facts F PS hPS (J4Facts.coatom hF)
 
 theorem sporKRest_cover_J4_3_native :
     SporKRestCover 3 CFSG.Blueprint.NativeSporadic.J4 :=

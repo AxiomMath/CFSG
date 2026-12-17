@@ -3,7 +3,10 @@ module
 public import CFSG.RankThree.PartOne.KS.HeFiveCentralizers
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.LinesGood
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ThreeKill
-public import Certificates.Certificate17301
+import Certificates.Kernel.HeLoc.FiveFacts
+import Certificates.Kernel.HeLoc.FiveLFacts
+import Certificates.Kernel.HeLoc.QCentFacts
+public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.HeFiveQCentInputs
 
 public section
 
@@ -22,10 +25,10 @@ theorem heFive_pow_five
     U ^ 5 = 1 := by
   have hcent : enumOK 8330 heFiveC0Gens heFiveKeys heFiveC0Cert = true :=
     centOKP_enum heFive_case0_check.2.1
-  obtain ⟨i, hi, hrep⟩ := enumOK_exists_rep heFiveKeys_lt hcent hU
-  have hcheck := allLt_spec Certificates.certificate17301 hi
+  obtain ⟨i, hi, hrep⟩ := enumOK_exists_rep CertificateChecks.KernelHeLoc.Five.keys_lt hcent hU
+  have hcheck := allLt_spec CertificateChecks.KernelHeLoc.Five.qcent hi
   have hQv : ∀ l < heFiveQGens.size, validA 8330 heFiveQGens[l]! = true := fun l hl =>
-    enumOK_gens_valid (linesOKG_parts heFive_lines_ok).1 hl
+    enumOK_gens_valid (linesOKG_parts CertificateChecks.KernelHeLoc.FiveL.lines).1 hl
   have hq0 := rep_of_validA (hQv 0 (by simp [heFiveQGens]))
   have hq1 := rep_of_validA (hQv 1 (by simp [heFiveQGens]))
   by_cases hc : (commA 8330 heFiveC0Cert.pts[i]! heFiveQGens[0]! &&

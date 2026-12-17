@@ -31,12 +31,6 @@ theorem index_ne_two_of_isPerfect {G : Type*} [Group G] [Finite G] [Group.IsPerf
     exact Nat.card_unique
   omega
 
-theorem character_eq_of_isConj {G : Type*} [Group G] (θ : FiniteComplexRepresentation G)
-    {x y : G} (h : IsConj x y) : θ.character x = θ.character y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  exact (Representation.char_conj _ x c).symm
-
 theorem sum_character_subgroup_eq {G : Type u} [Group G] [Fintype G] (H : Subgroup G)
     (θ : FiniteComplexRepresentation.{u, w} G) :
     ∃ m : ℕ, ∑ x : H, θ.character x = (Nat.card H : ℂ) * m := by
@@ -44,7 +38,7 @@ theorem sum_character_subgroup_eq {G : Type u} [Group G] [Fintype G] (H : Subgro
   obtain ⟨p0, hp0⟩ := finiteIrreducibleCharacterBasis_contains_irreducible b
     (principalFiniteComplexRepresentation ↥H) (principalFiniteComplexRepresentation_isIrreducible _)
   rw [principalFiniteComplexRepresentation_character] at hp0
-  obtain ⟨m, hm⟩ := characterPairing_basis_natural b
+  obtain ⟨m, hm⟩ := CyclicInversion.character_pairing_nat b
     (inflatedFiniteComplexRepresentation H.subtype θ) p0
   refine ⟨m, ?_⟩
   unfold characterPairing at hm

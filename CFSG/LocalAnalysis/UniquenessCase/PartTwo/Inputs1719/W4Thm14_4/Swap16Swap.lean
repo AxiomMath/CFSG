@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.Orb
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.GroupTheory.AlternatingFive.CommutingPair
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT7A5
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -591,7 +593,7 @@ theorem swap_false_of_mem_aSet_two {Y A : Subgroup (MulAut W)}
       obtain ⟨u₀', hεu₀', hwu₀'⟩ := step a₀
       have hsq : ∀ z : F, z * z = z := by
         intro z
-        rcases CFSG.Quasithin.G64.eq_zero_or_eq_one_of_card_two hF z with hz | hz <;>
+        rcases eq_zero_or_eq_one_of_natCard_two hF z with hz | hz <;>
           rw [hz] <;> norm_num
       have hm : Matrix.vecMulVec (fun i => Multiplicative.toAdd (β' (u₀' : W)) i 0)
           (fun i => Multiplicative.toAdd (β' (u₀' : W)) i 0) = Matrix.vecMulVec c c := by
@@ -725,7 +727,7 @@ theorem swap_false_of_mem_aSet_two {Y A : Subgroup (MulAut W)}
         intro hc0
         apply hBunit.ne_zero
         rw [hBc, hc0, zero_smul]
-      have hc1 : c = 1 := (CFSG.Quasithin.G64.eq_zero_or_eq_one_of_card_two hF c).resolve_left hc0
+      have hc1 : c = 1 := (eq_zero_or_eq_one_of_natCard_two hF c).resolve_left hc0
       have hB1 : B = 1 := by rw [hBc, hc1, one_smul]
       apply MulEquiv.ext
       intro v

@@ -96,16 +96,6 @@ theorem glue_card (h : Setup28 W K S) (hR : Red28 W K S) {A : Subgroup X} (hA : 
     Nat.card ↥(ehOf hR A) = Nat.card ↥(indAut W K A) := by
   rw [Hyp3Aux.card_ehOf hR hA.isMax.1, Hyp3Aux.card_indAut_eq h hA.isMax.1]
 
-theorem glue_a7 (h : Setup28 W K S) (hR : Red28 W K S) (hs : A7Struct (khOf hR)) : A7X W K S :=
-  Hyp3Aux.a7x_of_struct h hR hs
-
-omit [Finite X] in
-theorem rootFour_of_card (h : Setup28 W K S) {n : ℕ}
-    {e : (↥(bar W K) ⧸ Subgroup.center ↥(bar W K)) ≃* ↥(alternatingGroup (Fin n))}
-    (hact : ActsLikeSubRootFourCQ (bar W S) (bar W K) n e)
-    (hge : 4 ≤ Nat.card ↥(indAut W K S)) : ActsLikeRootFourCQ (bar W S) (bar W K) n e :=
-  Hyp3Aux.rootFour_of_card_aux h hact hge
-
 end CaseThree
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810

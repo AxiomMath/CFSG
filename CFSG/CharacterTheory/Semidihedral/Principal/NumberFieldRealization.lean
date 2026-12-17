@@ -25,7 +25,7 @@ theorem glRepresentation_character {G R : Type*} [Group G] [Field R] {d : ℕ}
     (glRepresentation ρ).character g = (ρ g : Matrix (Fin d) (Fin d) R).trace := by
   change LinearMap.trace R (Fin d → R) (Matrix.toLin' (ρ g : Matrix (Fin d) (Fin d) R)) = _
   rw [LinearMap.trace_eq_matrix_trace R (Pi.basisFun R (Fin d)), LinearMap.toMatrix_eq_toMatrix',
-    LinearMap.toMatrix'_toLin']
+    Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 abbrev AlgNum : Type := algebraicClosure ℚ ℂ
 
@@ -258,13 +258,13 @@ theorem exists_dual_equiv_of_invariant_form {E : Type*} [Field E]
     (hdet : Y.det ≠ 0) :
     ∃ φ : (Fin d → E) ≃ₗ[E] Module.Dual E (Fin d → E),
       ∀ g v, φ (glRepresentation ρ g v) = (glRepresentation ρ).dual g (φ v) := by
-  have hnd := (Matrix.nondegenerate_of_det_ne_zero hdet).toBilin'
+  have hnd := (Matrix.Nondegenerate.of_det_ne_zero hdet).toBilin'
   refine ⟨(Matrix.toBilin' Y).toDual hnd, fun g v => ?_⟩
   refine LinearMap.ext fun w => ?_
   rw [Representation.dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply,
     LinearMap.BilinForm.toDual_def, LinearMap.BilinForm.toDual_def, Matrix.toBilin'_apply',
-    Matrix.toBilin'_apply', glRepresentation_apply, glRepresentation_apply, Matrix.toLin'_apply,
-    Matrix.toLin'_apply]
+    Matrix.toBilin'_apply', glRepresentation_apply, glRepresentation_apply, Matrix.toLin'_apply',
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   set A := (ρ g : Matrix (Fin d) (Fin d) E)
   set A' := (ρ g⁻¹ : Matrix (Fin d) (Fin d) E)
   have hAA' : A * A' = 1 := by

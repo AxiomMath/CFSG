@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77V1ActRadical
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionDefs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Act
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_radical_image (hR : Radicals V V₁ V₂) (hVA : V ≤ A)
   let W : Subgroup G := (X.comap ιV).map V.subtype
   have hWV : W ≤ V := Subgroup.map_subtype_le _
   have hWel : IsElemAbelian 2 W :=
-    L34.isElemAbelian_map _ (L34.isElemAbelian_comap hιinj hXel)
+    KC.FixBoundK.isElemAbelian_map _ (ASVolI.burnsideF429_isElemAbelian_comap hιinj hXel)
   have hWcard : Nat.card W = 16 := by
     have h1 : Nat.card W = Nat.card ↥(X.comap ιV) :=
       Subgroup.card_map_of_injective V.subtype_injective
@@ -87,7 +89,7 @@ theorem exists_radicalIdent {G : Type*} [Group G] [Finite G]
     exact OneMemClass.coe_eq_one
   have hodd : Odd (Nat.card ↥(A ⊓ centralizer (A : Set G))) := by
     have hcard : Nat.card ↥(A ⊓ centralizer (A : Set G)) = Nat.card ↥(center ↥A) := by
-      rw [← map_center_subtype_eq_inf_centralizer A]
+      rw [← center_map_subtype_eq_inf_centralizer A]
       exact Subgroup.card_map_of_injective A.subtype_injective
     rw [hcard]
     exact hZ
@@ -119,7 +121,7 @@ theorem exists_radicalIdent {G : Type*} [Group G] [Finite G]
     refine (isSylowOf_map_subtype_iff (normalizer (A : Set G))).1 ?_
     rwa [Subgroup.map_subgroupOf_eq_of_le (hVA.trans le_normalizer),
       Subgroup.map_subgroupOf_eq_of_le le_normalizer]
-  have himg := L34.isSylowOf_map hVN g
+  have himg := ChengHeld.isSylowOf_map hVN g
   have hAimg : (A.subgroupOf (normalizer (A : Set G))).map g = S := by
     ext s
     constructor
@@ -145,7 +147,7 @@ theorem exists_radicalIdent {G : Type*} [Group G] [Finite G]
   have hr3r3 : r₃ * r₃ = 1 := Equiv.ext g6Fun_g6Fun
   have hr3i : r₃⁻¹ = r₃ := inv_eq_of_mul_eq_one_right hr3r3
   have hFel : IsElemAbelian 2 F :=
-    L34.isElemAbelian_of_forall hFcomm fun x hx => by simpa [sq] using hFsq x hx
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hFcomm fun x hx => by simpa [sq] using hFsq x hx
   have hX₁ : F.map (MulAut.conj s).toMonoidHom ≤ (V.subgroupOf (normalizer (A : Set G))).map g := by
     intro y hy
     exact (hs y).2 (hFP (mem_conjSub.1 hy))
@@ -157,7 +159,7 @@ theorem exists_radicalIdent {G : Type*} [Group G] [Finite G]
     have e : r₃ * ((s * r₃)⁻¹ * y * (s * r₃)) * r₃⁻¹ = s⁻¹ * y * s := by group
     rwa [e] at h1
   have hel : ∀ t : Equiv.Perm (Fin 42), IsElemAbelian 2 (F.map (MulAut.conj t).toMonoidHom) :=
-    fun t => L34.isElemAbelian_map _ hFel
+    fun t => KC.FixBoundK.isElemAbelian_map _ hFel
   have hcard : ∀ t : Equiv.Perm (Fin 42), Nat.card ↥(F.map (MulAut.conj t).toMonoidHom) = 16 :=
     fun t => (Subgroup.card_map_of_injective (MulAut.conj t).injective).trans hcardF
   obtain ⟨W₁, hW₁, himg₁⟩ := exists_radical_image g hR hVA hginj hX₁ (hel s) (hcard s)
@@ -183,7 +185,7 @@ theorem exists_radicalIdent {G : Type*} [Group G] [Finite G]
     intro r₀ hr₀ himg'
     exact ⟨{ F := F, hF := hF, g := g, r₀ := r₀, r₀_mem := hr₀, g_mem := hgR, g_ker := hker
              W_le := hWV.1.trans hVA
-             W_comm := fun w hw w' hw' => L34.comm_of_isElemAbelian hWV.2.1 hw hw'
+             W_comm := fun w hw w' hw' => LocalAnalysis.RankThreeTheoremC.parity_comm hWV.2.1 hw hw'
              g_inj := fun n n' hn hn' h => hginj n n' (hWV.1 hn) (hWV.1 hn') h
              img := himg', F_cent := hFcent, F_comm := hFcomm }⟩
   rcases hcases with rfl | rfl

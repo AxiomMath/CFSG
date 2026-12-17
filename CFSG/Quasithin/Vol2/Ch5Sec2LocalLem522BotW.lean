@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem519
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522Bot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem sixteen_le_card_commutator_of (h : Hyp5_0_1 G T M L n)
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hWV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hLW : L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hWc : ∀ a ∈ ⁅V, L⁆, ∀ b ∈ ⁅V, L⁆, a * b = b * a := fun a ha b hb => hVc a (hWV ha) b (hWV hb)
   have hWL : ⁅⁅V, L⁆, L⁆ ≠ ⊥ := by
     intro h0
@@ -216,7 +217,7 @@ theorem commutator_facts (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : S
     · exact ⟨4, by omega⟩
   refine ⟨hWS, fun x hx => hred.2.2.1.2 x (hWV hx), fun a ha b hb =>
     congrArg Subtype.val (hred.2.2.1.1.is_comm.comm ⟨a, hWV ha⟩ ⟨b, hWV hb⟩),
-    le_normalizer_commutator_of hred.2.1 (sup_le Subgroup.le_normalizer hTL),
+    A5.le_normalizer_commutator hred.2.1 (sup_le Subgroup.le_normalizer hTL),
     h.sixteen_le_card_commutator hV hn⟩
 
 theorem commutator_le_pCoreOf (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : Stmt5_1_10)

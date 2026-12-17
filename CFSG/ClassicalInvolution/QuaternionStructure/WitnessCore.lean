@@ -26,14 +26,6 @@ theorem classicalInvolutionOddCore_eq_oddCore (H : Type*) [Group H] :
   · ext x i j
     simp [f, g]
 
-theorem odd_natCard_of_ringChar_ne_two (F : Type*) [Field F] [Finite F] (hF : ringChar F ≠ 2) :
-    Odd (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hp : (ringChar F).Prime := CharP.char_is_prime F (ringChar F)
-  obtain ⟨n, -, hn⟩ := FiniteField.card F (ringChar F)
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (hp.odd_of_ne_two hF).pow
-
 theorem exists_witness_of_normal_specialLinear {G : Type u} [Group G] [Finite G] (J : Subgroup G)
     (M : Subgroup (J ⧸ oddCore J)) [M.Normal] {F : Type v} [Field F] [Finite F]
     (hF : ringChar F ≠ 2) (e : M ≃* SL(2, F)) :
@@ -80,7 +72,7 @@ theorem exists_witness_of_normal_specialLinear {G : Type u} [Group G] [Finite G]
   let eK : (K ⧸ oddCore K) ≃* SL(2, F) :=
     (QuotientGroup.quotientMulEquivOfEq (hOcoreK.trans hΘker.symm)).trans
       (QuotientGroup.quotientKerEquivOfSurjective Θ hΘ)
-  have hFodd : Odd (Nat.card F) := odd_natCard_of_ringChar_ne_two F hF
+  have hFodd : Odd (Nat.card F) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
   refine ⟨J', Subgroup.map_subtype_le K, by rw [hJ'K]; exact hKn, Or.inl ?_, ?_⟩
   ·
     have : Fintype F := Fintype.ofFinite F
@@ -94,7 +86,7 @@ theorem exists_witness_of_normal_specialLinear {G : Type u} [Group G] [Finite G]
           GaloisField.card _ _ hn0])
     refine ⟨ringChar F, n, hp, hF, n.pos, ⟨?_⟩⟩
     let eQ : (J' ⧸ CFSG.Open.classicalInvolutionOddCore J') ≃* (K ⧸ oddCore K) :=
-      QuotientGroup.congr _ _ eJ (oddCore_map_mulEquiv eJ)
+      QuotientGroup.congr _ _ eJ (ABGTheoremB.Setting.oddCore_map_mulEquiv_aux eJ)
     exact (eQ.trans eK).trans (slRingEquiv eF)
   ·
     obtain ⟨S'⟩ : Nonempty (Sylow 2 J') := inferInstance

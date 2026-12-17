@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,14 +33,14 @@ theorem ggK1_cover_comp {p nf : ℕ} {D : GGKacDatum} {R L' : Type} [Group R] [G
       (fun X _ => ∃ o ∈ D.orbits, o.qs = true ∧ nf ∣ o.lab.n ∧ LargeEvenInLambda2 o.lab ∧
         GGHasLabel o.lab X) ?_ ?_
     · intro X Y _ _ f ⟨o, ho, hq, hn, hΛ, hl⟩
-      exact ⟨o, ho, hq, hn, hΛ, ggHasLabel_of_mulEquiv f hl⟩
+      exact ⟨o, ho, hq, hn, hΛ, ggTP_hasLabel_of_mulEquiv f hl⟩
     · intro _ K hK
       obtain ⟨o, ho, hq, hn, hΛ, hl⟩ := hcore.1 K hK
       exact ⟨o, ho, hq, hn, hΛ, hl⟩
   · intro o ho hq
     obtain ⟨K, hK, hl⟩ := hcore.2 o ho hq
     obtain ⟨J, hJ, ⟨f⟩⟩ := ggK1_lift_component ψ hψ hker e φ hφ hK
-    exact ⟨J, hJ, ggHasLabel_of_mulEquiv f.symm hl⟩
+    exact ⟨J, hJ, ggTP_hasLabel_of_mulEquiv f.symm hl⟩
 
 theorem ggK1_cover_dvd {p : ℕ} {R L' : Type} [Group R] [Group L'] [Finite L'] (ψ : L' →* R)
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L') (e : MulAut L')
@@ -55,16 +56,6 @@ private theorem ggK1Cov_ker_coprime {p : ℕ} {R L' : Type} [Group R] [Group L']
     (Nat.card ψ.ker).Coprime p :=
   hkerp.coprime_dvd_left (Subgroup.card_dvd_of_le hker)
 
-private theorem ggK1Cov_ker_pow_eq_one {p : ℕ} {R L' : Type} [Group R] [Group L']
-    (ψ : L' →* R) (hcop : (Nat.card ψ.ker).Coprime p)
-    {x : L'} (hx : x ∈ ψ.ker) (hp : x ^ p = 1) : x = 1 := by
-  have h1 : orderOf x ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hp
-  have h2 : orderOf x ∣ Nat.card ψ.ker := Subgroup.orderOf_dvd_natCard ψ.ker hx
-  have h3 : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h2 h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
 private theorem ggK1Cov_comm_of_pow_eq_one {p : ℕ} {R L' : Type} [Group R] [Group L']
     (ψ : L' →* R) (hker : ψ.ker ≤ Subgroup.center L')
     (hcop : (Nat.card ψ.ker).Coprime p) {E₀ : Subgroup R} (hE₀ab : IsElemAbelian p E₀)
@@ -77,7 +68,7 @@ private theorem ggK1Cov_comm_of_pow_eq_one {p : ℕ} {R L' : Type} [Group R] [Gr
   have hcpow : ⁅x, y⁆ ^ p = 1 := by
     rw [hcc.commutatorElement_pow_left p, hxp]
     simp
-  exact commutatorElement_eq_one_iff_commute.mp (ggK1Cov_ker_pow_eq_one ψ hcop hcN hcpow)
+  exact commutatorElement_eq_one_iff_commute.mp (ggK1Cs_ker_pow_eq_one ψ hcop hcN hcpow)
 
 theorem ggK1_cover_center {p : ℕ} {D : GGKacDatum} {R L' : Type} [Group R] [Group L'] [Finite L']
     (I : Set (MulAut R)) (ψ : L' →* R) (hψ : Function.Surjective ψ)
@@ -111,7 +102,7 @@ theorem ggK1_cover_center {p : ℕ} {D : GGKacDatum} {R L' : Type} [Group R] [Gr
     apply le_antisymm _ bot_le
     intro x hx
     rw [Subgroup.mem_bot]
-    exact ggK1Cov_ker_pow_eq_one ψ hcop hx.2 hx.1.2
+    exact ggK1Cs_ker_pow_eq_one ψ hcop hx.2 hx.1.2
   have hsurj : ∀ a ∈ E₀, ∃ x ∈ E, ψ x = a := by
     intro a ha
     obtain ⟨x₀, hx₀⟩ := hψ a

@@ -103,7 +103,7 @@ theorem hypTransvRank_of (h41 : FF84_4_1) (h47 : S47TransportItem) (hP : A_PiSta
     rw [hx'x] at this
     exact this
   have hbound := hR _ hY' _ hyY hy1 hyc hyc2
-  have hAbt : A ≤ Cen b ⊓ Cen t := (S3.Op_le 2 _).trans' hA
+  have hAbt : A ≤ Cen b ⊓ Cen t := (FF79.m42_Op_le 2 _).trans' hA
   have hAL : A ≤ L := EA2_cen_le_L hpost c.ord_b (fun a ha => (Subgroup.mem_inf.1 (hAbt ha)).1) hAE
   set N : Subgroup G := Op 2 (Cen b ⊓ Cen t) ⊓ L with hN
   have hAN : A ≤ N := le_inf hA hAL
@@ -112,7 +112,7 @@ theorem hypTransvRank_of (h41 : FF84_4_1) (h47 : S47TransportItem) (hP : A_PiSta
     · intro z hz'
       refine Subgroup.mem_inf.2 ⟨?_, trX_le e N hz'⟩
       have hNt : N ⊓ Cen t = N := inf_eq_left.2 fun n hn =>
-        (Subgroup.mem_inf.1 (S3.Op_le 2 _ (Subgroup.mem_inf.1 hn).1)).2
+        (Subgroup.mem_inf.1 (FF79.m42_Op_le 2 _ (Subgroup.mem_inf.1 hn).1)).2
       have := trX_inf_cen e N htL
       rw [hNt] at this
       have hz2 : z ∈ trX e N ⊓ Cen ((e ⟨t, htL⟩ : A8s) : P8) := by

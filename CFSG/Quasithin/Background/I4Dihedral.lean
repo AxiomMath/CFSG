@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 public import CFSG.Adapters.QiuzhenLegacy.Compat.G7.ASeven
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,20 +35,12 @@ theorem hasDihedralSylowTwo_of_sylow {G : Type*} [Group G] [Finite G] (T : Sylow
   obtain ⟨m, hm, rfl⟩ := exists_eq_two_pow_of_dihedral T hn e
   exact fun S => ⟨m, hm, ⟨(S.equiv T).trans e⟩⟩
 
-theorem isInvolution_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx : orderOf x = 2) :
-    BenderSuzuki.PFAppendixIII.IsInvolution x := by
-  refine ⟨fun h => ?_, ?_⟩
-  · rw [h, orderOf_one] at hx
-    norm_num at hx
-  · rw [← hx]
-    exact pow_orderOf_eq_one x
-
 theorem isConj_of_orderOf_eq_two_of_dihedral {G : Type*} [Group G] [Finite G]
     (hG : ∀ M : Subgroup G, M.index ≠ 2) (hdih : HasDihedralSylowTwo G) {x y : G}
     (hx : orderOf x = 2) (hy : orderOf y = 2) : IsConj x y := by
   rcases gw_lemma_2_1 hdih with ⟨-, hconj, -⟩ | ⟨⟨N, -, hN⟩, -⟩ | ⟨⟨N, hNn, hN⟩, -⟩
-  · obtain ⟨g, hg⟩ := hconj x y (isInvolution_of_orderOf_eq_two hx)
-      (isInvolution_of_orderOf_eq_two hy)
+  · obtain ⟨g, hg⟩ := hconj x y (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hx)
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hy)
     exact isConj_iff.mpr ⟨g, hg⟩
   · exact absurd hN (hG N)
   · exfalso
@@ -142,11 +135,11 @@ theorem dihedral_core
     let f : G ≃* alternatingGroup (Fin 7) := eQ.symm.trans h7
     have hfz : orderOf (f z) = 2 := by rw [MulEquiv.orderOf_eq, hz]
     obtain ⟨g, hg⟩ := aSeven_involutions_conjugate (f z) a7t
-      (isInvolution_of_orderOf_eq_two hfz) a7t_involution
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hfz) a7t_involution
     have h24 : 24 = 2 * n := by
       rw [← a7t_centralizer_card, ← hg]
       change Nat.card (Subgroup.centralizer {(MulAut.conj g) (f z)}) = 2 * n
-      rw [card_centralizer_map, card_centralizer_map, hCcard]
+      rw [card_centralizer_map_equiv, card_centralizer_map_equiv, hCcard]
     obtain ⟨k, hk⟩ := hC.exists_card_eq
     rw [hCcard, ← h24] at hk
     have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 24)
@@ -183,7 +176,7 @@ theorem dihedral_core
         Subgroup.topEquiv.symm.trans ((MulEquiv.subgroupCongr htop.symm).trans eL')
       have ht : orderOf (eG z) = 2 := by rw [MulEquiv.orderOf_eq, hz]
       have hCt : Nat.card (Subgroup.centralizer ({eG z} : Set (PSL2 K))) = 2 * n := by
-        rw [card_centralizer_map, hCcard]
+        rw [card_centralizer_map_equiv, hCcard]
       obtain ⟨h1, h3⟩ := CFSG.Walter.psl2_centralizer_involution K hKcard hpodd hf ht
       let : Fintype K := Fintype.ofFinite K
       refine ⟨K, inferInstance, inferInstance, ?_, ?_, ⟨eG⟩⟩

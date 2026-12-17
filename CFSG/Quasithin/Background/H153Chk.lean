@@ -16,6 +16,7 @@ theorem ks_trans_check : ∀ c < 64, ∀ m ∈ combos w0Basis,
     act11 (ksC c) m ^^^ m = 0 ∨ act11 (ksC c) m ^^^ m = 31 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem w0_of_gens_check : ∀ m < 2048,
     (∀ i < 6, act11 (ksArr i) m ^^^ m = 0 ∨ act11 (ksArr i) m ^^^ m = 31) →
       m ∈ combos w0Basis := by
@@ -44,6 +45,7 @@ theorem w0Basis_getD_mem : ∀ i : Fin 7, w0Basis.getD i 0 ∈ combos w0Basis :=
 theorem xi_fix : ∀ e ∈ xiData, 0 < e.1 ∧ e.1 < 64 ∧ act11 (ksC e.1) e.2 = e.2 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem xi_span : ∀ m < 2 ^ 11, m ∈ combos (xiData.map Prod.snd) := by decide +kernel
 
 end CFSG.Quasithin.H153

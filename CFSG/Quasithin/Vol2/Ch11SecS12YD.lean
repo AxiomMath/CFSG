@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12R
 public import CFSG.Quasithin.Vol2.Ch11SecS12YA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -13,12 +16,6 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [CharP F 2] in
-theorem cube_eq_one_of_card_four (hF : Nat.card F = 4) {x : F} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hF] at h
-
 theorem exists_diag_conj (hF : Nat.card F = 4) {j : Fin 2} {g : GL (Fin 3) F}
     (hgN : ProjGenLinGroup.mk g ∈
       Subgroup.normalizer ((pCoreOf 2 (Ptheta F j) : Subgroup (PGL3 F)) : Set (PGL3 F)))
@@ -26,7 +23,7 @@ theorem exists_diag_conj (hF : Nat.card F = 4) {j : Fin 2} {g : GL (Fin 3) F}
     (hg3 : ProjGenLinGroup.mk g ^ 3 = 1) (hg1 : ProjGenLinGroup.mk g ≠ 1) :
     ∃ m : GL (Fin 3) F, ∃ a d : F, a ≠ d ∧
       ((m * g * m⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = diagonal ![a, d, d] := by
-  have hne : ProjGenLinGroup.mk g ^ 2 ≠ 1 := fun h2 => hg1 (eq_one_of_sq_of_cube h2 hg3)
+  have hne : ProjGenLinGroup.mk g ^ 2 ≠ 1 := fun h2 => hg1 (stepA_eq_one_of_sq_cube h2 hg3)
   fin_cases j
   · obtain ⟨h10, h20⟩ := entries_of_normalizer_zero hF hgN
     obtain ⟨h12, h21, h11⟩ := block_of_mem_sc_zero hF hgsc h10 h20
@@ -77,7 +74,7 @@ theorem lower_cube_eq_one (hF : Nat.card F = 4) {h : GL (Fin 3) F}
     h01, h02, h10, h20] at e00 e11 e12 e21 e22
   simp at e00 e11 e12 e21 e22
   have hμ1 : μ = 1 := by
-    rw [← cube_eq_one_of_card_four hF h00, ← e00]
+    rw [← StandardType.QTwoFrameTorus.frame_pow_three_eq_one hF h00, ← e00]
     ring
   rw [hμ1] at e11 e22
   ext i j

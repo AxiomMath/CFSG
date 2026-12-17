@@ -1,5 +1,8 @@
 module
 public import CFSG.Quasithin.Background.RonanE42SetS4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 public section
 namespace CFSG.Quasithin.RonanE42.Gen
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.Quasithin.RonanE42
@@ -479,35 +482,16 @@ abbrev bkZ (T K Z : Subgroup G) : Subgroup G :=
   K ⊓ Subgroup.normalizer ((T ⊓ Z : Subgroup G) : Set G)
 
 omit [Finite G] in
-theorem le_normalizer_of_conj {N Y : Subgroup G} (h : ∀ g ∈ N, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) :
-    N ≤ Subgroup.normalizer (Y : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h g hg y, fun hy => ?_⟩
-  have := h g⁻¹ (N.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem conj_mem_sup {Z P : Subgroup G} {g : G} (hZ : ∀ z ∈ Z, g * z * g⁻¹ ∈ Z)
-    (hP : ∀ p ∈ P, g * p * g⁻¹ ∈ P) : ∀ x ∈ Z ⊔ P, g * x * g⁻¹ ∈ Z ⊔ P := by
-  have : Z ⊔ P ≤ (Z ⊔ P).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun z hz => Subgroup.mem_comap.2 (by simpa using le_sup_left (a := Z) (hZ z hz)))
-      (fun p hp => Subgroup.mem_comap.2 (by simpa using le_sup_right (b := P) (hP p hp)))
-  intro x hx
-  simpa using Subgroup.mem_comap.1 (this hx)
-
-omit [Finite G] in
 theorem le_bkZ {T K Z : Subgroup G} (hTK : T ≤ K) (hZn : ∀ h ∈ K, ∀ z ∈ Z, h * z * h⁻¹ ∈ Z) :
     T ≤ bkZ T K Z := by
   intro t ht
-  refine ⟨hTK ht, le_normalizer_of_conj (N := T) (fun g hg y hy => ?_) ht⟩
+  refine ⟨hTK ht, CFSG.le_normalizer_of_conj (T := T) (fun g hg y hy => ?_) ht⟩
   exact ⟨T.mul_mem (T.mul_mem hg hy.1) (T.inv_mem hg), hZn g (hTK hg) y hy.2⟩
 
 theorem le_sup_bkZ {T K Z : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTK : T ≤ K) (_hZK : Z ≤ K)
     (hZn : ∀ h ∈ K, ∀ z ∈ Z, h * z * h⁻¹ ∈ Z) : K ≤ Z ⊔ bkZ T K Z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTK2 : IsSylowIn 2 T K := sylow_of_le hT hTK
+  have hTK2 : IsSylowIn 2 T K := ASInputs.isSylowIn_of_le_top hT hTK
   have : Finite (Sylow 2 K) :=
     Finite.of_injective (fun P : Sylow 2 K => (P : Set K)) SetLike.coe_injective
   obtain ⟨PK, hPK⟩ : ∃ P : Sylow 2 K, (P : Subgroup K) = T.subgroupOf K :=
@@ -560,7 +544,7 @@ omit [Finite G] in
 theorem sup_mem_zSet {T K Z₁ Z₂ : Subgroup G} (h₁ : Z₁ ∈ zSet T K) (h₂ : Z₂ ∈ zSet T K) :
     Z₁ ⊔ Z₂ ∈ zSet T K :=
   ⟨h₁.1.trans le_sup_left, sup_le h₁.2.1 h₂.2.1,
-    fun h hh => conj_mem_sup (h₁.2.2 h hh) (h₂.2.2 h hh)⟩
+    fun h hh => keyRR_fwd (h₁.2.2 h hh) (h₂.2.2 h hh)⟩
 
 theorem exists_isZCan (T K : Subgroup G) : ∃ Z, IsZCan T K Z := by
   have : Finite (Subgroup G) :=
@@ -584,14 +568,14 @@ theorem isZCan_cover {T K Z : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTK : T ≤ 
   have hPT : P ≤ T := pCoreOf_le_of_sylow hT hTB
   have hZPK : Z ⊔ P ≤ K := sup_le hZK (hPT.trans hTK)
   have hZN : Z ≤ Subgroup.normalizer ((Z ⊔ P : Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj fun z hz y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun z hz y hy => ?_
     have hyK : y ∈ K := hZPK hy
     have e : z * y * z⁻¹ = (z * (y * z⁻¹ * y⁻¹)) * y := by group
     rw [e]
     exact (Z ⊔ P).mul_mem
       (le_sup_left (a := Z) (Z.mul_mem hz (hZn y hyK _ (Z.inv_mem hz)))) hy
   have hBN : B ≤ Subgroup.normalizer ((Z ⊔ P : Subgroup G) : Set G) :=
-    le_normalizer_of_conj fun b hb => conj_mem_sup (hZn b hb.1) (pCoreOf_conj_mem B b hb)
+    CFSG.le_normalizer_of_conj fun b hb => keyRR_fwd (hZn b hb.1) (H13.I1277.pcore_normal B b hb)
   have hmem : Z ⊔ P ∈ zSet T K := by
     refine ⟨(hmax _ ⟨le_rfl, le_sup_left, fStarPre_conj_mem K⟩).trans le_sup_left,
       sup_le hZx (hPT.trans le_sup_right), fun h hh y hy => ?_⟩

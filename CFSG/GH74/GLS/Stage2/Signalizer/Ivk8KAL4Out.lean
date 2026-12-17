@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAGen
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -22,22 +23,6 @@ theorem ka_pl4_exists_pow_four_of_pow_odd {G : Type*} [CommGroup G] (d c : G) (k
         rw [mul_pow, ← zpow_natCast c 4, ← zpow_natCast d 4, ← zpow_natCast (c ^ a) 4,
           ← zpow_natCast (d ^ b) 4, ← zpow_mul, ← zpow_mul, ← zpow_mul, ← zpow_mul, mul_comm a,
           mul_comm b]
-
-theorem ka_pl4_isCyclic_of_comparable {G : Type*} [Group G] [Finite G]
-    (h : ∀ x y : G, x ∈ Subgroup.zpowers y ∨ y ∈ Subgroup.zpowers x) : IsCyclic G := by
-  classical
-  have := Fintype.ofFinite G
-  obtain ⟨g, -, hg⟩ := Finset.exists_max_image (Finset.univ : Finset G) (fun x => orderOf x)
-    ⟨1, Finset.mem_univ _⟩
-  refine isCyclic_iff_exists_zpowers_eq_top.2 ⟨g, eq_top_iff.2 fun y _ => ?_⟩
-  rcases h y g with hy | hy
-  · exact hy
-  · have hle : Subgroup.zpowers g ≤ Subgroup.zpowers y := (Subgroup.zpowers_le).2 hy
-    have hcard : Nat.card (Subgroup.zpowers y) ≤ Nat.card (Subgroup.zpowers g) := by
-      rw [Nat.card_zpowers, Nat.card_zpowers]
-      exact hg y (Finset.mem_univ _)
-    rw [Subgroup.eq_of_le_of_card_ge hle hcard]
-    exact Subgroup.mem_zpowers y
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
@@ -120,7 +105,7 @@ theorem ka_outCyc_pl4 {F : Type} [Field F] [Finite F] (_hodd : ringChar F ≠ 2)
     refine ⟨-m, Subtype.ext ?_⟩
     rw [Subgroup.coe_zpow, _root_.zpow_neg]
     exact (eq_inv_of_mul_eq_one_left h1).symm
-  refine ka_pl4_isCyclic_of_comparable fun x y => ?_
+  refine isCyclic_of_comparable_finite fun x y => ?_
   rcases hcomp x (hpE x (hpow x)) y (hpE y (hpow y)) (hpow x) (hpow y) with ⟨m, hm⟩ | ⟨m, hm⟩
   · exact Or.inl (key x y ⟨m, hm⟩)
   · exact Or.inr (key y x ⟨m, hm⟩)

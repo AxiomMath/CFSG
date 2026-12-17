@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKD2Connected1619Contracts
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
 public import CFSG.LieType.SemisimpleCentralizers.HeldLinearComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 
 public section
@@ -11,37 +13,6 @@ namespace S2MathAs3_1619Final
 
 open CFSG CFSG.Assembly CFSG.StandardType
 
-private theorem ltrspb1_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x : G | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        refine ⟨a * c, A.mul_mem ha hc, b * d, B.mul_mem hb hd, ?_⟩
-        calc (a * b) * (c * d) = a * (b * c) * d := by group
-          _ = a * (c * b) * d := by rw [← hcomm c hc b hb]
-          _ = (a * c) * (b * d) := by group
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [hcomm a ha b hb]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
-private theorem ltrspb1_component_subgroupOf_top {G : Type*} [Group G] {C Y : Subgroup G}
-    (hC : CFSG.Assembly.IsComponentOf C Y) :
-    CFSG.Open.IsComponentOf (C.subgroupOf Y) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
-      (CFSG.Assembly.IsSubnormal.subgroupOf hC.2.1)
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (Subgroup.subgroupOfEquivOfLe hC.1) (show CFSG.Open.IsQuasisimple C from hC.2.2)
-
 theorem component_le_factor {H : Type} [Group H] [Finite H] {A₁ A₂ Y : Subgroup H}
     (hcomm : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) (hY : A₁ ⊔ A₂ = Y) {C : Subgroup H}
     (hC : CFSG.Assembly.IsComponentOf C Y) : C ≤ A₁ ∨ C ≤ A₂ := by
@@ -49,12 +20,12 @@ theorem component_le_factor {H : Type} [Group H] [Finite H] {A₁ A₂ Y : Subgr
   have hA₂Y : A₂ ≤ Y := by rw [← hY]; exact le_sup_right
   have hCY : C ≤ Y := hC.1
   have hcomp : CFSG.Open.IsComponentOf (C.subgroupOf Y) ⊤ :=
-    ltrspb1_component_subgroupOf_top hC
+    QTwo.plh_isComponentOf_subgroupOf_top hC
   have hn₁ : (A₁.subgroupOf Y).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hA₁Y]
     intro h k hh hk
     obtain ⟨a, ha, b, hb, hkab⟩ :=
-      ltrspb1_mem_sup_of_commute hcomm (by rw [hY]; exact hk)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (by rw [hY]; exact hk)
     rw [hkab]
     have hbh : b * h * b⁻¹ = h := by rw [← hcomm h hh b hb]; group
     have hconj : (a * b) * h * (a * b)⁻¹ = a * h * a⁻¹ := by
@@ -66,7 +37,7 @@ theorem component_le_factor {H : Type} [Group H] [Finite H] {A₁ A₂ Y : Subgr
     rw [Subgroup.normal_subgroupOf_iff hA₂Y]
     intro h k hh hk
     obtain ⟨a, ha, b, hb, hkab⟩ :=
-      ltrspb1_mem_sup_of_commute hcomm (by rw [hY]; exact hk)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (by rw [hY]; exact hk)
     rw [hkab]
     have hmem : b * h * b⁻¹ ∈ A₂ := A₂.mul_mem (A₂.mul_mem hb hh) (A₂.inv_mem hb)
     have hay : a * (b * h * b⁻¹) * a⁻¹ = b * h * b⁻¹ := by
@@ -104,7 +75,7 @@ theorem component_le_factor {H : Type} [Group H] [Finite H] {A₁ A₂ Y : Subgr
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       obtain ⟨a, ha, b, hb, rfl⟩ :=
-        ltrspb1_mem_sup_of_commute hcomm (by rw [hY]; exact hy)
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (by rw [hY]; exact hy)
       have hca : a * c = c * a := Subgroup.mem_centralizer_iff.mp (hcommA₁ hc) a ha
       have hcb : b * c = c * b := Subgroup.mem_centralizer_iff.mp (hcommA₂ hc) b hb
       calc (a * b) * c = a * (b * c) := by group
@@ -115,7 +86,7 @@ theorem component_le_factor {H : Type} [Group H] [Finite H] {A₁ A₂ Y : Subgr
     have hcommC : ∀ p q : ↥C, p * q = q * p := fun p q => Subtype.ext (by
       have hqY : (q : H) ∈ Y := hCY q.2
       exact (Subgroup.mem_centralizer_iff.mp (hcentY p.2) (q : H) hqY).symm)
-    exact CFSG.LieType.SemisimpleCentralizers.Held.not_isQuasisimple_of_comm hcommC
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcommC
       (show CFSG.Open.IsQuasisimple C from hC.2.2)
 
 end S2MathAs3_1619Final

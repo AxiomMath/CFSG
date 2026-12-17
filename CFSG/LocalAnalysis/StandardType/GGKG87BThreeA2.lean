@@ -47,12 +47,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -105,11 +102,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import Certificates.Certificate13657
 public import Certificates.Certificate16005
@@ -134,6 +127,12 @@ import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLiftConv
 import CFSG.RankThree.PartOne.KE6.Phi6Excl
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -145,39 +144,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Generic
 
 variable {A B : Type*} [Group A] [Group B]
-
-private theorem ggFix_conj_eq (b : B) : ggFix (MulAut.conj b) = Subgroup.centralizer {b} := by
-  ext y
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
-private theorem map_centralizer_eq (κ : A ≃* B) (a : A) :
-    (Subgroup.centralizer {a}).map κ.toMonoidHom = Subgroup.centralizer {κ a} := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa using h.map κ
-  · intro h
-    simpa using h.map κ.symm
-
-private theorem fixedPoints_zpowers_conj (a : A) :
-    CFSG.LieType.Seitz.fixedPoints (Subgroup.zpowers (MulAut.conj a)) =
-      Subgroup.centralizer {a} := by
-  ext c
-  constructor
-  · intro h
-    have h1 : MulAut.conj a c = c := h _ (Subgroup.mem_zpowers _)
-    rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at h1
-    exact Subgroup.mem_centralizer_singleton_iff.mpr h1.symm
-  · intro h φ hφ
-    have h1 : MulAut.conj a c = c := by
-      rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
-      exact (Subgroup.mem_centralizer_singleton_iff.mp h).symm
-    have hle : Subgroup.zpowers (MulAut.conj a) ≤ MulAction.stabilizer (MulAut A) c :=
-      Subgroup.zpowers_le.2 (MulAction.mem_stabilizer_iff.2 h1)
-    exact MulAction.mem_stabilizer_iff.1 (hle hφ)
 
 private theorem pgroup_noncyclic_map {P : Subgroup A} (hP3 : IsPGroup 3 P) (hPc : ¬ IsCyclic P)
     (f : A →* B) (hf : Function.Injective f) : IsPGroup 3 (P.map f) ∧ ¬ IsCyclic (P.map f) :=
@@ -289,13 +255,13 @@ private theorem comp_hyp_of_line
         3 ∣ Nat.card B), B := by
   have hD := twLayer_shiftData hL hs₀
   have hfix : (Subgroup.centralizer {s₀}).map κ.toMonoidHom = ggFix (MulAut.conj g) := by
-    rw [map_centralizer_eq, hκ, ggFix_conj_eq]
+    rw [map_centralizer_singleton_eq, hκ, ggFix_conj_eq_centralizer_aux]
   have hJ : CFSG.Open.IsComponentOf (Jb.map κ.symm.toMonoidHom)
       (CFSG.LieType.Seitz.fixedPoints (Subgroup.zpowers (MulAut.conj s₀))) := by
-    have h := CFSG.StandardType.isComponentOf_map_of_injective κ.symm.toMonoidHom
+    have h := E6ThreeModel.isComponentOf_map_of_injective κ.symm.toMonoidHom
       κ.symm.injective hJb
-    rw [ggFix_conj_eq, map_centralizer_eq, ← hκ, MulEquiv.symm_apply_apply] at h
-    rw [fixedPoints_zpowers_conj]
+    rw [ggFix_conj_eq_centralizer_aux, map_centralizer_singleton_eq, ← hκ, MulEquiv.symm_apply_apply] at h
+    rw [SCFourCover.fixedPoints_zpowers_conj_k1]
     exact isComponentOf_iff_open.mp h
   obtain ⟨i, hi⟩ := CFSG.StandardType.SCFourCover.twE6ThreeA2Line_component_eq hL
     (τ := 1) hs₀ hJ
@@ -313,7 +279,7 @@ private theorem comp_hyp_of_line
   have hB : IsComponentOf (((L (i + 1)).subgroupOf (twistedE6RootGroup K σ)).map κ.toMonoidHom)
       (ggFix (MulAut.conj g)) := by
     rw [← hfix]
-    exact CFSG.StandardType.isComponentOf_map_of_injective κ.toMonoidHom κ.injective
+    exact E6ThreeModel.isComponentOf_map_of_injective κ.toMonoidHom κ.injective
       (isComponentOf_shift hD (i + 1))
   have hBne : ((L (i + 1)).subgroupOf (twistedE6RootGroup K σ)).map κ.toMonoidHom ≠ Jb := by
     rw [hJi]

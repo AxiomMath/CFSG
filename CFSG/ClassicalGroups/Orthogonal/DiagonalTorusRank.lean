@@ -51,18 +51,18 @@ theorem pairedDiagHom_injective (m : ℕ) (F : Type) [Field F] :
 
 @[expose] noncomputable def diagGLPlusHom (m : ℕ) (F : Type) [Field F] :
     (Fin m → Fˣ) →* GL (Fin m ⊕ Fin m) F :=
-  (TauCeti.diagGL (k := F) (ι := Fin m ⊕ Fin m)).comp (pairedDiagHom m F)
+  (Matrix.GeneralLinearGroup.diagonal (R := F) (n := Fin m ⊕ Fin m)).comp (pairedDiagHom m F)
 
 theorem diagGLPlusHom_injective (m : ℕ) (F : Type) [Field F] :
     Function.Injective (diagGLPlusHom m F) :=
-  TauCeti.diagGL_injective.comp (pairedDiagHom_injective m F)
+  Matrix.GeneralLinearGroup.diagonal_injective.comp (pairedDiagHom_injective m F)
 
 @[simp]
 theorem coe_diagGLPlusHom (d : Fin m → Fˣ) :
     ((diagGLPlusHom m F d : GL (Fin m ⊕ Fin m) F) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) F) =
       Matrix.diagonal (fun k => (pairedDiagHom m F d k : F)) :=
-  TauCeti.diagGL_coe _
+  Matrix.GeneralLinearGroup.coe_diagonal_apply _
 
 @[expose] noncomputable def diagTorusPlus (m : ℕ) (F : Type) [Field F] :
     Subgroup (GL (Fin m ⊕ Fin m) F) :=

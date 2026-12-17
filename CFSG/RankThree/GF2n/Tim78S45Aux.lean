@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim78S44Aux
 import CFSG.RankThree.GF2n.Tim77Prop24Core
 import CFSG.RankThree.GF2n.Tim77TI
 import CFSG.RankThree.GF2n.Tim78Involution
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.RankThree.GF2n
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_conjSubgroup {A : Subgroup G} (hA : Assembly.IsElemAbelian 2 A) (g : G) :
-    Assembly.IsElemAbelian 2 (conjSubgroup g A) := by
-  obtain ⟨hc, h2⟩ := hA
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.mp b.2
-    have h := congrArg Subtype.val (hc.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← ha, ← hb, ← map_mul, ← map_mul]
-    exact congrArg _ h
-  · obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, h2 x' hx', map_one]
 
 namespace Hyp4
 
@@ -47,9 +36,9 @@ theorem commute_conj_pair {g e p : G} (hBBg : B ⊓ conjSubgroup g B = ⊥)
   have hBgti : IsTI Bg := isTI_conjSubgroup H.ti g
   have hAbti : IsTI Ab := isTI_conjSubgroup hBgti p
   by_cases hpN : p ∈ Subgroup.normalizer (Bg : Set G)
-  · have : Ab = Bg := conjSubgroup_eq_self_iff.mpr hpN
+  · have : Ab = Bg := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpN
     rw [this] at hy'
-    exact comm_of_isElemAbelian hBgel hy hy'
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hBgel hy hy'
   have hb : ⁅p, e⁆ ∈ B := H.commutator_mem hp heQ
   set b := ⁅p, e⁆ with hbdef
   have hb1 : b ≠ 1 := by
@@ -86,7 +75,7 @@ theorem commute_conj_pair {g e p : G} (hBBg : B ⊓ conjSubgroup g B = ⊥)
       rw [hAbdef, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
     have h23 := Tim77.tim77_2_3 hAbel hAbti (g := p⁻¹) (by rw [hconj]; exact hAN)
     rw [hconj] at h23
-    exact comm_of_isElemAbelian h23 (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left hy')
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian h23 (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left hy')
   · exfalso
     set L := Bg ⊓ Subgroup.normalizer (Ab : Set G) with hLdef
     set Lb := Ab ⊓ Subgroup.normalizer (Bg : Set G) with hLbdef
@@ -104,7 +93,7 @@ theorem commute_conj_pair {g e p : G} (hBBg : B ⊓ conjSubgroup g B = ⊥)
       rw [this]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right he'L)
         (Subgroup.inv_mem _ (Subgroup.mem_sup_left heL))
-    obtain ⟨t, htA, htL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+    obtain ⟨t, htA, htL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
     have hbL : b ∈ L := S.mem_L_of_commute_M htA htL hbM (hBBgc b hb t htA).symm
     have : b ∈ B ⊓ Bg := ⟨hb, S.L_le hbL⟩
     rw [hBBg, Subgroup.mem_bot] at this
@@ -188,7 +177,7 @@ theorem commutator_conj_mem_B {g e : G} (hBBg : B ⊓ conjSubgroup g B = ⊥)
           _ = e * ((u : G)⁻¹ * u') := by group
       have h4 : (u : G)⁻¹ * u' = 1 := hBhe _ (Bh.mul_mem (Bh.inv_mem u.2) u'.2) h3
       exact Subtype.ext (inv_mul_eq_one.mp h4)
-    have hcard : Nat.card B ≤ Nat.card Bh := (card_conjSubgroup h B).symm.le
+    have hcard : Nat.card B ≤ Nat.card Bh := (Stroth80.natCard_conjSubgroup h B).symm.le
     have hbij := hf.bijective_of_nat_card_le hcard
     intro p hp
     obtain ⟨u, hu⟩ := hbij.2 ⟨⁅p, e⁆, H.commutator_mem (H.P_le_Q hp) heQ⟩

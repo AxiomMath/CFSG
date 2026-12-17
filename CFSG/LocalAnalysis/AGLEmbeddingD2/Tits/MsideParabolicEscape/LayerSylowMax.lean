@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NormalizerGrowth
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 

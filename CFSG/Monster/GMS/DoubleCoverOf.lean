@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.GMS.BabyCover
 public import CFSG.Monster.GMS.Facts.DoubleCover
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

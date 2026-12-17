@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentral
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -48,7 +50,7 @@ theorem right_eq_one_of_commute_outer {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hsT : ∀ g ∈ (stdT F).map (incl F), s * g * s⁻¹ ∈ (stdT F).map (incl F))
     (hxT : ∀ g ∈ (stdT F).map (incl F), x * g = g * x) (hxs : x * s = s * x)
     {k : ℕ} (hk : x.right ^ 2 ^ k = 1) : x.right = 1 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   set c₀ := stdGen F ^ 2
   have hc₀ : orderOf c₀ = 2 ^ (twoVal F - 1) := orderOf_stdGen_sq hodd
   have hc₀T : nm F c₀ false 1 ∈ (stdT F).map (incl F) :=
@@ -174,17 +176,6 @@ theorem right_eq_one_of_commute_outer {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact inv_eq_iff_eq_inv.mp htw
   have hdvd := two_pow_add_dvd_of_fix_or_inv hp hp2 hF x.right le_rfl hord b hbord hfix
   exact not_two_pow_twoVal_succ_dvd F Finite.one_lt_card hdvd
-
-omit [Finite F] in
-theorem mem_smul_sylow_iff {G : Type*} [Group G] (P : Sylow 2 G) (g d : G) :
-    d ∈ ((g • P : Sylow 2 G) : Subgroup G) ↔ g⁻¹ * d * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [MulAut.smul_def, MulAut.conj_apply, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-    exact hy
-  · intro h
-    exact ⟨_, h, by rw [MulAut.smul_def, MulAut.conj_apply]; group⟩
 
 theorem sylow_noncomm_center (hodd : IsOddPrimePower (Nat.card F)) (D : Sylow 2 (PSL2 F))
     (hD : 8 ≤ Nat.card D) :
@@ -405,7 +396,7 @@ theorem right_eq_one_of_commute_outer_sylow {p f : ℕ} (hp : p.Prime) (hp2 : p 
     set c := incl F h
     have hD : ∀ d : PSL2 F, d ∈ (D : Subgroup (PSL2 F)) ↔ h⁻¹ * d * h ∈ stdT F := by
       intro d
-      rw [← hh, mem_smul_sylow_iff, coe_stdSylow]
+      rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow]
     have hconjT : ∀ g ∈ (stdT F).map (incl F), c * g * c⁻¹ ∈ (D : Subgroup (PSL2 F)).map
         (incl F) := by
       rintro _ ⟨t, ht, rfl⟩

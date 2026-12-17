@@ -239,12 +239,8 @@ theorem A₁_comm_sq : (∀ x ∈ d.A₁, ∀ y ∈ d.A₁, x * y = y * x) ∧ �
   · rintro _ ⟨v, hv, rfl⟩
     rw [← map_mul, Vsub_sq hv, map_one]
 
-theorem _root_.CFSG.LocalAnalysis.EvenBN.U5.isElementaryAbelian_of_forall {X : Subgroup G}
-    (hcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (hsq : ∀ x ∈ X, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 X := CFSG.IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
-
 theorem isElementaryAbelian_A₁ : CFSG.IsElementaryAbelian 2 d.A₁ :=
-  isElementaryAbelian_of_forall d.A₁_comm_sq.1 d.A₁_comm_sq.2
+  GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall d.A₁_comm_sq.1 d.A₁_comm_sq.2
 
 end Data
 
@@ -326,7 +322,7 @@ theorem Hyp.t_mem_T (hd : d.Hyp) : d.t ∈ d.T := by
     exact mem_centralizer_singleton_iff.2 rfl
   have heq := hd.T_syl.eq_of_le le_sup_left hle h2
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem Hyp.isCyclic_sylow (hd : d.Hyp) (Q : Sylow 2 (centralizer (d.L : Set G))) :
     IsCyclic (Q : Subgroup (centralizer (d.L : Set G))) := by

@@ -36,12 +36,6 @@ theorem fget {m o : ℕ} (hm : o + m ≤ 91) {j : ℕ} (hj : j < m) :
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
   exact arr_eq _ (by omega)
 
-theorem eqA_self' (n : ℕ) (t : Array ℕ) : eqA n t t = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem keys_eq : d4ChainABaseArr.toList = d4Keys := by
   simp [d4ChainABaseArr, d4Keys]
 
@@ -72,7 +66,7 @@ theorem rawA : rawChainOK 2457 (d4ChainAArrs.extract 0 2) d4ChainAArrs d4ChainAB
 theorem chainA_ok :
     caseChainOK2P 2457 d4ChainAArrs d4ChainABaseArr d4ChainAWords d4GenA d4GenB = true := by
   unfold caseChainOK2P d4GenA d4GenB
-  rw [rawA, eqA_self', eqA_self']
+  rw [rawA, CFSG.KC.B0SuzK.eqA_self, CFSG.KC.B0SuzK.eqA_self]
   rfl
 
 theorem orbitsA : rawOrbitSizes 2457 d4ChainAArrs d4ChainABaseArr = [2457, 2048, 7, 1, 1, 3, 2] := by
@@ -115,7 +109,7 @@ theorem lines_ok : linesOK3 3 81 31 2457 d4QGens d4Keys d4QCert d4Lines = true :
     exact permB_pts okQ pQG
   have hl : linesK 2457 12 3 81 31 EQ.T LX = true :=
     linesK_of (fun k hk => lineAt_of_lineCubeK szOK' (hTp k hk) pLX
-      (forall_of_slices (L := 9) (K := 9) (by norm_num) LS.all k hk)) (pw3_all szOK' pL)
+      (forall_of_slices (k := 9) (S := 9) (by norm_num) LS.all k hk)) (pw3_all szOK' pL)
   exact linesOK3_of szOK' h1 h2 h3 hTp bindL hl
 
 theorem siftQ_ok :
@@ -218,7 +212,7 @@ theorem orbitsB : rawOrbitSizes 2457 d4ChainBArrs d4ChainBBaseArr = [2457, 2048,
 theorem card_ab : Nat.card (Subgroup.closure {g | ∃ k < (#[d4GenA, d4GenB] : Array (Array ℕ)).size,
     permOfArr 2457 (#[d4GenA, d4GenB] : Array (Array ℕ))[k]! = g} :
       Subgroup (Equiv.Perm (Fin 2457))) = 211341312 := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 2457) (by norm_num)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 2457) (by norm_num)
     (O := #[d4GenA, d4GenB]) (S := d4ChainAArrs) (W := d4ChainAWords) (base := d4ChainABase)
     (by decide) (chunks := 1) (by norm_num) (by simp [d4ChainAArrs]) (fun i hi => by
       have hi2 : i < 2 := by simpa using hi
@@ -257,7 +251,7 @@ theorem rawB : rawChainOK 2457 (d4ChainBArrs.extract 0 2) d4ChainBArrs d4ChainBB
 theorem chainB_ok :
     caseChainOK2P 2457 d4ChainBArrs d4ChainBBaseArr d4ChainBWords d4GenA d4GenB = true := by
   unfold caseChainOK2P
-  rw [rawB, b0, b1, eqA_self', eqA_self']
+  rw [rawB, b0, b1, CFSG.KC.B0SuzK.eqA_self, CFSG.KC.B0SuzK.eqA_self]
   rfl
 
 theorem siftB_ofOK {G : ℕ} (h : siftOK 2457 12 CB.LR CB.TRI CB.BP 5 G = true) :

@@ -41,7 +41,7 @@ theorem exists_r (g : ↥(normalizer (K : Set G))) :
     ∃ r ∈ R, ∀ e, q (betaHat K g.2 e) = r * q e * r⁻¹ :=
   exists_realization q hqS hqsurj (betaHat K g.2) fun e => by
     rw [hqker]
-    exact mulEquiv_mem_center_iff _ e
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff _ e
 
 @[expose] noncomputable def realOf : Real K where
   φ :=

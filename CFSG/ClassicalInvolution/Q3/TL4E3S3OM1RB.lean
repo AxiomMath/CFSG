@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1RA
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2Q
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

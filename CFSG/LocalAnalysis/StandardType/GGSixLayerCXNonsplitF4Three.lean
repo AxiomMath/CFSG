@@ -19,6 +19,7 @@ public import CFSG.RankThree.Lattice.SteinbergBIGenQuasisimple
 public import CFSG.RankThree.PartOne.D4RC.RxIso
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
 public import CFSG.RankThree.PartOne.KGD.D4T36Frame
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,15 +30,9 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThre
 
 namespace F4Nonsplit
 
-theorem exists_card_eq_two_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem exists_frobenius_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
     ∃ F : AlgebraicClosure K →+* AlgebraicClosure K, ∀ c, F c = c ^ Nat.card K := by
-  obtain ⟨f, -, hf⟩ := exists_card_eq_two_pow K
+  obtain ⟨f, -, hf⟩ := spHomTriv_card K
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have : ExpChar (AlgebraicClosure K) 2 := ExpChar.prime Nat.prime_two
@@ -58,7 +53,7 @@ theorem dvd_card_of_isComponentOf_phiThree {K : Type} [Field K] [Finite K] [Char
     {x₁ : adjointGroup .F4 K} (hx₁p : orderOf x₁ = p) {X : Subgroup (adjointGroup .F4 K)}
     (hX : IsComponentOf X (Subgroup.centralizer {x₁})) : p ∣ Nat.card X := by
   classical
-  obtain ⟨f, -, hK⟩ := exists_card_eq_two_pow K
+  obtain ⟨f, -, hK⟩ := spHomTriv_card K
   obtain ⟨F, hF⟩ := exists_frobenius_pow K
   have hεw : ((1 : ℤ) = 1 ∧ f4Coxeter ^ 4 = f4Coxeter ^ 4 ∧
       p ∣ Nat.card K ^ 2 + Nat.card K + 1) ∨

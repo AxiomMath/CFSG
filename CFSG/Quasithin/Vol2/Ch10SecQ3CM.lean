@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEPerm
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LH
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S8
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_sl2_of_component {K₀ : Subgroup (MulAut W)}
     have hcard : Nat.card (GaloisField 2 2) = 4 := by
       rw [GaloisField.card 2 2 (by norm_num)]
       norm_num
-    obtain ⟨f⟩ := CFSG.QuasithinUnique.Setup.Family.SL_two_four_equiv_alternating_five hcard
+    obtain ⟨f⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hcard
     exact ⟨GaloisField 2 2, inferInstance, inferInstance, hcard, ⟨e.trans f.symm⟩⟩
 
 end Components
@@ -82,7 +83,7 @@ theorem nonempty_quot_equiv_of_autI [Finite G] (hAS : Ch11.SecH.AS_I_1_3_L2) {V 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   suffices h : Nonempty (↥K ⧸ CFSG.Open.pCore 2 ↥K ≃* Matrix.SpecialLinearGroup (Fin 2) F) by
     obtain ⟨e₀⟩ := h
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq (SecB.C10P34.open_pCore_eq 2 ↥K)).symm.trans e₀⟩
+    exact ⟨(QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).symm.trans e₀⟩
   set P := CFSG.Open.pCore 2 ↥K with hP
   set f := convK hel hKN with hf
   have hf1 : P ≤ f.ker := fun x hx =>
@@ -111,7 +112,7 @@ theorem nonempty_quot_equiv_of_autI [Finite G] (hAS : Ch11.SecH.AS_I_1_3_L2) {V 
       (A : Matrix (Fin 2) (Fin 2) F) 0 1) (Subsingleton.elim u 1)
     simp [u] at h1
   have hZc : Z ≤ Subgroup.center (↥K ⧸ P) :=
-    (normal_eq_top_or_le_center hKq (MonoidHom.normal_ker g)).resolve_left hZtop
+    (LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hKq (MonoidHom.normal_ker g)).resolve_left hZtop
   have hperf : Group.IsPerfect (↥K ⧸ P) := ⟨hKq.1⟩
   rcases hAS k hk F hF (↥K ⧸ P) hperf Z hZc ⟨e₁⟩ with hbot | ⟨-, h2, -⟩
   · exact ⟨(QuotientGroup.quotientBot.symm.trans

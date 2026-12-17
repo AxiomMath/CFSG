@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallMcL
 public import CFSG.Sporadic.Recognition.McLASCert
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
@@ -83,7 +85,7 @@ theorem not_orderOf_twenty_one_of_isMcL
   obtain ⟨e⟩ := nonempty_equiv_mclP hs hK
   obtain ⟨x₁, x₂, -, -, c₁, c₂, -, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mcl_two_classes_order_three
-      CFSG.Sporadic.Recognition.McLAS.threeFacts_cert
+      CertificateChecks.KernelMcLAS.threeFacts
   have e' : K ≃* NativeSporadic.McL := e.trans mclPermEquiv.symm
   intro hx
   have h1 : orderOf (e' x) = 21 := by rw [MulEquiv.orderOf_eq]; exact hx

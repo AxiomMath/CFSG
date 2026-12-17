@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeCover
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeVert
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeDiag
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeSwap
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +58,7 @@ theorem diagonal_step
       ((CFSG.isComponent_iff_open L).mp hL))
   have hu'M : u' ∈ M := by
     refine le_of_isPGroup_of_map_le (barMk ↥(centralizer ({s} : Set X))) barMk_surjective
-      odd_card_ker_barMk (zpowers u') M (isPGroup_zpowers_of_pow_eq_one (n := 1)
+      odd_card_ker_barMk (zpowers u') M (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
         (by rw [pow_one, pow_two]; exact hu'u')) hM2.1 ?_ (mem_zpowers u')
     rw [hML, Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, mem_comap, hu'π]
     exact hPL hubP

@@ -98,7 +98,7 @@ theorem case162_9_of_sp6_quotient_rank_eight
     intro q hq hq2 hq3
     have hrank := pRank_le_one_of_normalizes_sp6_quotient_rank_eight
       (W := Vtil V₀ V hV) (H := lBar V₀ V hV L) (A := Mbar D.M V₀ V hV)
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) hSp hcomm hirr hdimtop hAnorm hq hq2 hq3
+      (s15_LP_vtil_sq_eq_one V₀ V hV) hSp hcomm hirr hdimtop hAnorm hq hq2 hq3
     omega
   refine ⟨hSp, hgamma, hs, hsig, ?_⟩
   exact c.std.pRank_eq_three (p := 3) (by rw [hsig]; exact Set.mem_singleton 3)

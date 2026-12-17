@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldFixed
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldBridge
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaConjLabels
 import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorComponents
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,31 +16,12 @@ open CFSG CFSG.Assembly
 
 section Helpers
 
-theorem gdt_fixed_conj {R : Type*} [Group R] (c f : MulAut R) :
-    ggAutFixedSubgroup (c * f * c⁻¹) = (ggAutFixedSubgroup f).map c.toMonoidHom := by
-  ext x
-  rw [mem_ggAutFixedSubgroup, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨c⁻¹ x, ?_, by simp⟩
-    rw [mem_ggAutFixedSubgroup]
-    apply c.injective
-    simpa [MulAut.mul_apply, MulAut.inv_apply] using h
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_ggAutFixedSubgroup] at hy
-    simp [MulAut.mul_apply, MulAut.inv_apply, hy]
-
-theorem gdt_conj_mul_conj_mul_inv {R : Type*} [Group R] (φ : MulAut R) (x : R) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.inv_apply]
-
 theorem gdt_conj_mul_eq {R : Type*} [Group R] (j r : R) (g : MulAut R) :
     MulAut.conj (j * r * (g r⁻¹)) =
       MulAut.conj j * MulAut.conj r * g * (MulAut.conj r)⁻¹ * g⁻¹ := by
   rw [show MulAut.conj (j * r * (g r⁻¹)) =
       MulAut.conj j * MulAut.conj r * MulAut.conj (g r⁻¹) by simp only [map_mul]]
-  rw [← gdt_conj_mul_conj_mul_inv g r⁻¹, map_inv]
+  rw [← Fischer.mul_conj_mul_inv g r⁻¹, map_inv]
   group
 
 theorem gdt_innField_of_stab {R : Type} [Group R] {F : Set (MulAut R)} {f' : MulAut R}
@@ -127,7 +110,7 @@ theorem ggD4FieldCentralizerInput_holds : GGD4FieldCentralizerInput := by
     simp
   have hmap : IsComponentOf (J.map (MulAut.conj r).symm.toMonoidHom)
       (ggAutFixedSubgroup f') := by
-    have h1 := isComponentOf_map_mulEquiv (MulAut.conj r).symm hJ
+    have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj r).symm hJ
     rw [hfix, Subgroup.map_map, hcomp₁, Subgroup.map_id] at h1
     exact h1
   have hcomp_eq : J.map (MulAut.conj r).symm.toMonoidHom = ggAutFixedSubgroup f' :=

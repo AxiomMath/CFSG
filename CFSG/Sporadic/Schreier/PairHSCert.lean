@@ -13,7 +13,7 @@ public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.J1.Vec
 public import CFSG.Sporadic.Schreier.PairHSCertInputs
-public import Certificates.Certificate2218
+import Certificates.Kernel.SporSch.Pair.HSCert
 
 public noncomputable section
 
@@ -81,9 +81,6 @@ theorem hsMerges_def : hsMerges = hsStabData.2 := hsMergesSeal.2
 
 attribute [irreducible] hsMerges
 
-theorem hsCertOK_eq : hsCertOK = true :=
-  Certificates.certificate2218
-
 theorem hsCertOK_parts :
     hsVectors.size = 3850 ∧ (∀ i < 3850, CFSG.Sporadic.J1.Native.wfV 2 20 hsVectors[i]! = true) ∧
     (∀ j < 8, hsStrongArrs[j]!.size = 3850 ∧
@@ -95,7 +92,7 @@ theorem hsCertOK_parts :
     hsMerges.map (fun m => m.2.length) =
       [3848, 3848, 3848, 3848, 3848, 3848, 3848, 3848, 3848, 3848, 3848] ∧
     ∀ m ∈ hsMerges, ∀ t ∈ m.2, t.1 < 2 ∧ t.2.1 < 3850 ∧ t.2.2 < 3850 := by
-  have h := hsCertOK_eq
+  have h := CertificateChecks.KernelSporSch.PHSCert.facts
   simp only [hsCertOK, hsCertOKWith, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h

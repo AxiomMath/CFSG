@@ -12,22 +12,6 @@ open CFSG.Open
 
 variable {K : Type*} [Group K] [Finite K] {p : ℕ}
 
-theorem one_le_pRank_of_dvd (hp : p.Prime) {T : Subgroup K} (h : p ∣ Nat.card T) :
-    1 ≤ pRank p T := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p h
-  have hxo : orderOf (x : K) = p := by
-    rw [Subgroup.orderOf_coe, hx]
-  have hxp : (x : K) ^ p = 1 := by
-    rw [← hxo]
-    exact pow_orderOf_eq_one _
-  have hel : IsElemAbelian p (Subgroup.zpowers (x : K)) := by
-    refine ⟨inferInstance, fun z hz => ?_⟩
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
-  exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.2 x.2) hel
-    (by rw [Nat.card_zpowers, hxo, pow_one])
-
 theorem glbCore_le_normalizer (hp : p.Prime) {T : Subgroup K}
     (hcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x)
     (hC : ∀ t ∈ T, t ≠ 1 → ∀ g : K, g * t = t * g → g ∈ T) :

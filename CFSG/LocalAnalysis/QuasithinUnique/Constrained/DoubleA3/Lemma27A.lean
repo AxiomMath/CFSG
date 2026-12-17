@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Commutation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,7 +19,7 @@ theorem isMaxElemAbelian_iff_of_thompsonJ_le {R S' B : Subgroup G} (hRS : R ≤ 
   have hbot : IsElemAbelian 2 (⊥ : Subgroup G) :=
     C5.isElemAbelian_two_iff.mpr ⟨fun a ha b _ => by
       rw [Subgroup.mem_bot.mp ha]; simp, fun a ha => by rw [Subgroup.mem_bot.mp ha]; simp⟩
-  obtain ⟨B₀, ⟨hB₀S, hB₀e⟩, hB₀max⟩ := C5.exists_max_card
+  obtain ⟨B₀, ⟨hB₀S, hB₀e⟩, hB₀max⟩ := exists_max_card
     (fun X : Subgroup G => X ≤ S' ∧ IsElemAbelian 2 X) ⟨bot_le, hbot⟩
   have hB₀A : IsMaxElemAbelian S' B₀ :=
     ⟨hB₀S, hB₀e, fun B' hB' hB'e => hB₀max B' ⟨hB', hB'e⟩⟩
@@ -30,10 +33,6 @@ theorem isMaxElemAbelian_iff_of_thompsonJ_le {R S' B : Subgroup G} (hRS : R ≤ 
     have hBJ : B ≤ thompsonJ S' :=
       le_iSup₂ (f := fun (A : Subgroup G) (_ : IsMaxElemAbelian S' A) => A) B ⟨hBS, hBe, hBmax⟩
     exact ⟨hBJ.trans hJ, hBe, fun B' hB' hB'e => hBmax B' (hB'.trans hRS) hB'e⟩
-
-omit [Finite G] in
-theorem thompsonJ_le_self (S' : Subgroup G) : thompsonJ S' ≤ S' :=
-  iSup₂_le fun _ hA => hA.1
 
 theorem blockTC_eq_blockD (hcs : ConstrainedSetting G T M H S L)
     (hU0 : blockU0 S L = pCoreOf 2 (conjJoin S L)) (hQ : pCoreOf 2 H = baumD S L ⊔ blockU0 S L)
@@ -91,7 +90,7 @@ theorem rank1_blocks (hD : AppC.C56DoubleA3)
   obtain ⟨M₀, hSM, hMT, hidx⟩ := C56.exists_index_two hcs
   obtain ⟨x, hxM, hxS, hc1, -, hc2, -, -⟩ := exists_good_elt hD hcfg hSM hMT hidx
   have hxN : x ∈ normalizer (baum S : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM hidx hxM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM hidx hxM)
   have hUB : blockU L ≤ baum S := blockU_le_baum hcs h3
   have hUxB : conjSubgroup (blockU L) x ≤ baum S :=
     (C5.conjSubgroup_mono hUB x).trans (le_of_eq (C5.conjSubgroup_eq_self hxN))
@@ -117,7 +116,7 @@ theorem inf_conj_blockU0 (hD : AppC.C56DoubleA3)
     rw [conjR_eq_of_mem_diff hSM hidx hSU0 hxM hxS hyM hyS]; exact hw
   clear hw hxM hxS
   have hxN : y ∈ normalizer (baum S : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM hidx hyM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM hidx hyM)
   have hU0eq : blockU0 S L = blockU L ⊔ blockU2 L s := hcfg.blockU0_eq hU0
   have hUB : blockU L ≤ baum S := blockU_le_baum hcs hcfg.a3
   have hsB : s ∈ normalizer (baum S : Set G) := mem_normalizer_baum hcfg.s_mem
@@ -131,7 +130,7 @@ theorem inf_conj_blockU0 (hD : AppC.C56DoubleA3)
     (Subgroup.mem_centralizer_iff.mp ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc0) ha)
       b hb).symm
   have hUxN : conjSubgroup (blockU L) y ≤ normalizer (conjSubgroup (blockU2 L s) y : Set G) :=
-    C5.le_normalizer_of_commute fun a ha b hb => hcc a (mem_sup_right ha) b (mem_sup_right hb)
+    shift_le_normalizer_of_comm fun a ha b hb => hcc a (Subgroup.mem_sup_right ha) b (Subgroup.mem_sup_right hb)
   have hw' : w ∈ ((conjSubgroup (blockU L) y ⊔ conjSubgroup (blockU2 L s) y : Subgroup G) :
       Set G) := by
     rw [← C5.conjSubgroup_sup]
@@ -141,9 +140,9 @@ theorem inf_conj_blockU0 (hD : AppC.C56DoubleA3)
   obtain ⟨w₁, hw₁, w₂, hw₂, hw0⟩ := hw'
   have hww : w₁ * w₂ = w := hw0
   have hw₂C₁ : w₂ ∈ centralizer (blockU L : Set G) :=
-    Subgroup.mem_centralizer_iff.mpr fun u hu => hcc u (mem_sup_left hu) w₂ (mem_sup_right hw₂)
+    Subgroup.mem_centralizer_iff.mpr fun u hu => hcc u (Subgroup.mem_sup_left hu) w₂ (Subgroup.mem_sup_right hw₂)
   have hw₁C₂ : w₁ ∈ centralizer (blockU2 L s : Set G) :=
-    Subgroup.mem_centralizer_iff.mpr fun u hu => (hcc w₁ (mem_sup_right hw₁) u (mem_sup_left hu)).symm
+    Subgroup.mem_centralizer_iff.mpr fun u hu => (hcc w₁ (Subgroup.mem_sup_right hw₁) u (Subgroup.mem_sup_left hu)).symm
   have hw₁C₁ : w₁ ∈ centralizer (blockU L : Set G) := by
     have : w₁ = w * w₂⁻¹ := by rw [← hww]; group
     rw [this]; exact mul_mem hwC₁ (inv_mem hw₂C₁)
@@ -169,6 +168,6 @@ theorem inf_conj_blockU0 (hD : AppC.C56DoubleA3)
     rw [R2.inf_Q_conj hxN hx2', R2.conj_W hxN hx1' hx2'] at h1
     exact R2.W_le_U h1
   rw [hU0eq, ← hww]
-  exact mul_mem (mem_sup_left hw₁U) (mem_sup_right hw₂U)
+  exact mul_mem (Subgroup.mem_sup_left hw₁U) (Subgroup.mem_sup_right hw₂U)
 
 end CFSG.QuasithinUnique.DoubleA3

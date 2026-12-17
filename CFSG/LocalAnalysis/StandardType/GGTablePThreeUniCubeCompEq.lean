@@ -48,7 +48,7 @@ theorem uni_cube_component_eq_eigBlock {K : Type} [Field K] [Finite K] [CharP K 
         (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
           (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormConjHom h
             (CFSG.RankThree.PartOne.KCUnitaryModel.idGram K n) ⟨d, hdm⟩)) := by
-    have h' := isComponentOf_map_mulEquiv'
+    have h' := SporadicShape.gk1_isComponentOf_map_mulEquiv
       (CFSG.StandardType.InndiagSU.projEquiv h hn1) hQ
     rwa [hHmap] at h'
   have hcompOpen : CFSG.Open.IsComponentOf
@@ -60,7 +60,7 @@ theorem uni_cube_component_eq_eigBlock {K : Type} [Field K] [Finite K] [CharP K 
   obtain ⟨μ, hμ, hT⟩ :=
     uni_cube_primeForm_component_eq_specialBlock h ⟨d, hdm⟩ hd3 H
       (Q.map (CFSG.StandardType.InndiagSU.projEquiv h hn1).toMonoidHom) hcompOpen
-  have hspec := uni_cube_specialBlock_eq_eigBlock h hn1 hdm hd3 hq3 H hμ
+  have hspec := uni_cube_specialBlock_eq_eigBlock_aux h hn1 hdm hd3 hq3 H hμ
   refine ⟨μ, hμ, ?_⟩
   rw [← hT] at hspec
   exact Subgroup.map_injective

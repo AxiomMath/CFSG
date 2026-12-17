@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29B7Abs
 public import CFSG.GH74.GLS.TwoThin.KGroupCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -36,19 +42,6 @@ theorem comm_of_comm_swapDiag {x : H} {L : Subgroup H} (hAB : ⁅L, conjSub x⁻
       _ = (b * a) * (x⁻¹ * b * x) := by group
   exact mul_right_cancel this
 
-theorem conjSub_one (K : Subgroup H) : conjSub 1 K = K := by
-  ext z
-  rw [mem_conjSub']
-  simp
-
-theorem conj_conj_comm {d x : H} (h : d * x = x * d) (m : H) :
-    d * (x * m * x⁻¹) * d⁻¹ = x * (d * m * d⁻¹) * x⁻¹ := by
-  have e4 : x⁻¹ * d⁻¹ = d⁻¹ * x⁻¹ := by
-    rw [← mul_inv_rev, ← mul_inv_rev, h]
-  calc d * (x * m * x⁻¹) * d⁻¹ = (d * x) * m * (x⁻¹ * d⁻¹) := by group
-    _ = (x * d) * m * (d⁻¹ * x⁻¹) := by rw [h, e4]
-    _ = x * (d * m * d⁻¹) * x⁻¹ := by group
-
 theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup H}
     (hL : IsComponent L) (hMLL : M = L ∨ M = conjSub x⁻¹ L)
     (hAB : ⁅L, conjSub x⁻¹ L⁆ = ⊥)
@@ -67,9 +60,9 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
   have hDcomm : ∀ d ∈ D, ∀ e ∈ D, d * e = e * d := by
     intro d hd e he
     have h1 : (d * e) * (d * e) = 1 := hD2 _ (mul_mem hd he)
-    have hdi := inv_eq_of_mul_self (hD2 d hd)
-    have hei := inv_eq_of_mul_self (hD2 e he)
-    have h2 : d * e = (d * e)⁻¹ := (inv_eq_of_mul_self h1).symm
+    have hdi := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self (hD2 d hd)
+    have hei := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self (hD2 e he)
+    have h2 : d * e = (d * e)⁻¹ := (CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self h1).symm
     rwa [mul_inv_rev, hdi, hei] at h2
   set Δ := (swapDiag hAB).range with hΔdef
   have hΔC : Δ ≤ centralizer ({x} : Set H) := by
@@ -83,7 +76,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
   obtain ⟨i₁, i₂, hne⟩ := exists_noncomm ρ O hker hQ
   have hIbΔ : Δ ≤ Ib := by
     have hsub : (Ib.subgroupOf Δ).IsSubnormal := isSubnormal_inf_subgroupOf hIsub hΔC
-    rcases eq_top_or_le_center_of_subnormal hΔq hsub with htop | hcen
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hΔq hsub with htop | hcen
     · intro d hd
       have : (⟨d, hd⟩ : ↥Δ) ∈ Ib.subgroupOf Δ := by
         rw [htop]
@@ -135,7 +128,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
     exact hρΔ j
   have hDL : ∀ d ∈ D, conjSub d L = L ∨ conjSub d L = conjSub x⁻¹ L := by
     intro d hd
-    have hdinv : d⁻¹ = d := inv_eq_of_mul_self (hD2 d hd)
+    have hdinv : d⁻¹ = d := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self (hD2 d hd)
     have hN₂ : IsComponent (conjSub d L) := isComponent_conjSub hL d
     by_contra hcon
     push Not at hcon
@@ -143,7 +136,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
     have hLc : ⁅conjSub d L, L⁆ = ⊥ := (distinct_components_commute hN₂ hL).resolve_left h1
     have hL'c : ⁅conjSub d L, conjSub x⁻¹ L⁆ = ⊥ :=
       (distinct_components_commute hN₂ (isComponent_conjSub hL _)).resolve_left h2
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hL.1
+    obtain ⟨a, b, hab⟩ := C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hL.1
     apply hab
     apply Subtype.ext
     refine comm_of_comm_swapDiag hAB a b ?_
@@ -172,7 +165,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
       _ = δ₁ * a := by group
   obtain ⟨d, hdD, hd1, hdx, hdL⟩ : ∃ d ∈ D, d ≠ 1 ∧ d ≠ x ∧ conjSub d L = L := by
     obtain ⟨x', hx'D, y', hy'D, hx'1, hy'1, hx'y'⟩ :=
-      CFSG.ComponentClassification.AutL2Facts.exists_two_ne_of_card_four D hD4
+      exists_two_ne_of_card_four D hD4
     obtain ⟨d₁, hd₁D, hd₁1, hd₁x⟩ : ∃ d₁ ∈ D, d₁ ≠ 1 ∧ d₁ ≠ x := by
       by_cases hxx : x' = x
       · exact ⟨y', hy'D, hy'1, fun h => hx'y' (hxx.trans h.symm)⟩
@@ -185,9 +178,9 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
         rw [eq_inv_of_mul_eq_one_right h, hxinv]
       · intro h
         exact hd₁1 (mul_eq_left.1 h)
-      · rw [← conjSub_conjSub, h, conjSub_conjSub, mul_inv_cancel, conjSub_one]
+      · rw [← conjSub_conjSub, h, conjSub_conjSub, mul_inv_cancel, S45.conjSub_one_comp]
   have hdd : d * d = 1 := hD2 d hdD
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_self hdd
+  have hdinv : d⁻¹ = d := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hdd
   have hdx' : d * x = x * d := hDcomm d hdD x hxD
   have hdNΔ : d ∈ normalizer (Δ : Set H) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -224,7 +217,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
   have hdΔ : ∀ δ ∈ Δ, d * δ * d⁻¹ = δ := by
     have hα : normalizerConjHom Δ ⟨d, hdNΔ⟩ = 1 := by
       have : Group.IsPerfect ↥Δ := hΔq.1
-      refine CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center _
+      refine RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central _
         (fun g => ?_)
       obtain ⟨n, hn, hneq⟩ := hcent g g.2
       rw [Subgroup.mem_center_iff]
@@ -243,7 +236,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
   have hdL' : ∀ m ∈ L, d * m * d⁻¹ = m := by
     have hα : normalizerConjHom L ⟨d, hdNL⟩ = 1 := by
       have : Group.IsPerfect ↥L := hL.1.1
-      refine CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center _
+      refine RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central _
         (fun g => ?_)
       apply ker_swapDiag_le_center hAB
       rw [MonoidHom.mem_ker]
@@ -257,7 +250,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
         have hcx : d * x⁻¹ = x⁻¹ * d := by
           rw [hxinv]
           exact hdx'
-        have hc := conj_conj_comm hcx (g : H)
+        have hc := fzl_conj_comm hcx (g : H)
         rw [inv_inv] at hc
         calc d * (g : H) * d⁻¹ * (x⁻¹ * (d * (g : H) * d⁻¹) * x)
             = d * (g : H) * d⁻¹ * (d * (x⁻¹ * (g : H) * x) * d⁻¹) := by rw [← hc]
@@ -275,7 +268,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
         have := mem_conjSub'.1 hm
         rwa [inv_inv] at this
       have h1 := hdL' _ hm'
-      rw [conj_conj_comm hdx' m] at h1
+      rw [fzl_conj_comm hdx' m] at h1
       have h3 : x * (d * m * d⁻¹) = x * m := mul_right_cancel h1
       have h2 : d * m * d⁻¹ = m := mul_left_cancel h3
       rwa [mul_inv_eq_iff_eq_mul] at h2

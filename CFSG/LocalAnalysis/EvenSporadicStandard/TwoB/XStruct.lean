@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.LocalOfData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -46,7 +51,7 @@ theorem isExtraspecialPGroup_of_sq_mem_zpowers {U : Subgroup G} {z : G} (hz : or
         rfl
       rw [h4]
       exact hww _ (hsq u u.2)
-    refine CFSG.RankThree.PartOne.PlaneCommuting.isExtraspecialPGroup_of_pairing hP2
+    refine Quasithin.RonanF95.isExtraspecial_of_pairing hP2
       (Z := (zpowers z).subgroupOf U) ?_ ?_ ?_ ?_ ?_ ?_
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, Nat.card_zpowers, hz]
     · intro u hu
@@ -93,7 +98,7 @@ theorem exists_eq_or_eq_mul_of_mem_sup_zpowers_of_orderOf_eq_two {R : Subgroup G
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hR a ha) k).eq
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    CFSG.RankThree.PartOne.PlaneCommuting.exists_mul_of_mem_sup hcomm hg
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
   rcases eq_one_or_eq_of_mem_zpowers_two ht hb with rfl | rfl
   · exact ⟨a, ha, Or.inl (mul_one a)⟩
   · exact ⟨a, ha, Or.inr rfl⟩
@@ -104,7 +109,7 @@ theorem card_sup_zpowers_of_orderOf_eq_two {R : Subgroup G} {t : G} (ht : orderO
   have hcomm : ∀ a ∈ R, ∀ b ∈ zpowers t, a * b = b * a := fun a ha b hb => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hR a ha) k).eq
-  have h := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm
+  have h := card_sup_mul_card_inf_of_forall_commute hcomm
   have hdisj : R ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨hgR, hgt⟩
@@ -195,8 +200,8 @@ theorem isExtraspecialPGroup_sup_zpowers_of_acts {R0 : Subgroup G} {z t x : G}
       exact hzz
   have hR1dec : ∀ g ∈ R0 ⊔ zpowers t, ∃ a ∈ R0, g = a ∨ g = a * t := fun g hg =>
     exists_eq_or_eq_mul_of_mem_sup_zpowers_of_orderOf_eq_two ht htR0 hg
-  have hzR1 : z ∈ R0 ⊔ zpowers t := mem_sup_left hzR
-  have htR1 : t ∈ R0 ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have hzR1 : z ∈ R0 ⊔ zpowers t := Subgroup.mem_sup_left hzR
+  have htR1 : t ∈ R0 ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hwR1 : zpowers z ≤ R0 ⊔ zpowers t := zpowers_le.2 hzR1
   have hzcR1 : R0 ⊔ zpowers t ≤ centralizer {z} :=
     sup_le (fun a ha => mem_centralizer_singleton_iff.2 (hzcA a ha))
@@ -269,7 +274,7 @@ theorem isExtraspecialPGroup_sup_zpowers_of_acts {R0 : Subgroup G} {z t x : G}
     exact mul_inv_eq_iff_eq_mul.1 key
   have hx2z : x ^ 2 ∈ zpowers z := by
     obtain ⟨a, ha, h⟩ := hR1dec _ hx2
-    have haz' := haz a ha (x ^ 2) h fun b hb => hx2c b (mem_sup_left hb)
+    have haz' := haz a ha (x ^ 2) h fun b hb => hx2c b (Subgroup.mem_sup_left hb)
     have hxx : x * x ^ 2 = x ^ 2 * x := by group
     rw [hs a haz' (x ^ 2) h hxx]
     exact haz'
@@ -295,9 +300,9 @@ theorem isExtraspecialPGroup_sup_zpowers_of_acts {R0 : Subgroup G} {z t x : G}
   have hcent : ∀ c ∈ R0 ⊔ zpowers t ⊔ zpowers x,
       (∀ u ∈ R0 ⊔ zpowers t ⊔ zpowers x, c * u = u * c) → c ∈ zpowers z := by
     intro c hc hcc
-    have hcx : c * x = x * c := hcc x (mem_sup_right (mem_zpowers x))
-    have hct : c * t = t * c := hcc t (mem_sup_left htR1)
-    have hcb : ∀ b ∈ R0, c * b = b * c := fun b hb => hcc b (mem_sup_left (mem_sup_left hb))
+    have hcx : c * x = x * c := hcc x (Subgroup.mem_sup_right (mem_zpowers x))
+    have hct : c * t = t * c := hcc t (Subgroup.mem_sup_left htR1)
+    have hcb : ∀ b ∈ R0, c * b = b * c := fun b hb => hcc b (Subgroup.mem_sup_left (Subgroup.mem_sup_left hb))
     obtain ⟨r, hr, hcr | hcr⟩ := hUdec c hc
     · obtain ⟨a, ha, har⟩ := hR1dec r hr
       have hc' : c = a ∨ c = a * t := by
@@ -321,7 +326,7 @@ theorem isExtraspecialPGroup_sup_zpowers_of_acts {R0 : Subgroup G} {z t x : G}
   have hcardR1 : Nat.card ↥(R0 ⊔ zpowers t) = 2 ^ 24 := by
     rw [card_sup_zpowers_of_orderOf_eq_two ht htn htR0, hcard]
     norm_num
-  have hxU : x ∈ R0 ⊔ zpowers t ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxU : x ∈ R0 ⊔ zpowers t ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hcardU : Nat.card ↥(R0 ⊔ zpowers t ⊔ zpowers x) = 2 ^ 25 := by
     have hR1U : R0 ⊔ zpowers t ≤ R0 ⊔ zpowers t ⊔ zpowers x := le_sup_left
     have hN : ((R0 ⊔ zpowers t).subgroupOf (R0 ⊔ zpowers t ⊔ zpowers x)).index = 2 := by
@@ -343,12 +348,12 @@ theorem isExtraspecialPGroup_sup_zpowers_of_acts {R0 : Subgroup G} {z t x : G}
       ((R0 ⊔ zpowers t).subgroupOf (R0 ⊔ zpowers t ⊔ zpowers x))
     rw [hN, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hR1U).toEquiv, hcardR1] at h
     omega
-  have hzU : z ∈ R0 ⊔ zpowers t ⊔ zpowers x := mem_sup_left hzR1
+  have hzU : z ∈ R0 ⊔ zpowers t ⊔ zpowers x := Subgroup.mem_sup_left hzR1
   have hzcU : ∀ u ∈ R0 ⊔ zpowers t ⊔ zpowers x, u * z = z * u := fun u hu =>
     mem_centralizer_singleton_iff.1
       (sup_le hzcR1 (zpowers_le.2 (mem_centralizer_singleton_iff.2 hxz)) hu)
   have hnab : ∃ u ∈ R0 ⊔ zpowers t ⊔ zpowers x, u ∉ zpowers z := by
-    refine ⟨t, mem_sup_left htR1, fun h => ?_⟩
+    refine ⟨t, Subgroup.mem_sup_left htR1, fun h => ?_⟩
     rcases eq_one_or_eq_of_mem_zpowers_two hz h with h | h
     · exact ht1 h
     · exact htzne h

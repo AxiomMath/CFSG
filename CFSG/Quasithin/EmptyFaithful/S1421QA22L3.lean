@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA22Defs
 public import CFSG.LargeExtraspecial.S8CBFL3
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -33,7 +34,7 @@ theorem l3InvCentSolvable_holds : L3InvCentSolvable := by
   · have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hn hK
     let e' : Y ≃* SpecialLinearGroup (Fin 3) K :=
       e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm
-    refine LargeExtraspecial.S8.isSolvable_centralizer_of_mulEquiv e' ?_
+    refine isSolvable_centralizer_of_mulEquiv e' ?_
     exact isSolvable_centralizer_sl_three hK (by rw [← map_mul, ht2, map_one])
       (fun h => ht1 (e'.injective (by rw [h, map_one])))
 

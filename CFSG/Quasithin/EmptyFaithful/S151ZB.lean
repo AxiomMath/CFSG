@@ -4,6 +4,12 @@ public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
 import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.Section2.CoprimeTools
 public import CFSG.Quasithin.EmptyFaithful.S151YC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,34 +19,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem zb_mem_sup {P S : Subgroup G} (hSP : S ≤ Subgroup.normalizer (P : Set G)) {x : G}
-    (hx : x ∈ P ⊔ S) : ∃ p ∈ P, ∃ s ∈ S, x = p * s := by
-  have h : ((P ⊔ S : Subgroup G) : Set G) = (P : Set G) * (S : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left P S hSP
-  have hx' : x ∈ ((P ⊔ S : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨p, hp, s, hs, rfl⟩ := hx'
-  exact ⟨p, hp, s, hs, rfl⟩
-
-theorem zb_relIndex_sup {P S : Subgroup G} (hSP : S ≤ Subgroup.normalizer (P : Set G)) :
-    P.relIndex (P ⊔ S) = P.relIndex S := by
-  set A : Subgroup G := P ⊔ S with hA
-  have hPA : P ≤ A := le_sup_left
-  have hSA : S ≤ A := le_sup_right
-  have hAN : A ≤ Subgroup.normalizer (P : Set G) := sup_le Subgroup.le_normalizer hSP
-  have hKn : (P.subgroupOf A).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hPA).mpr hAN
-  have h1 := Subgroup.relIndex_sup_right (S.subgroupOf A) (P.subgroupOf A)
-  have htop : S.subgroupOf A ⊔ P.subgroupOf A = ⊤ := by
-    rw [eq_top_iff]
-    intro g _
-    obtain ⟨p, hp, s, hs, hg⟩ := zb_mem_sup hSP g.2
-    have : g = ⟨p, hPA hp⟩ * ⟨s, hSA hs⟩ := Subtype.ext hg
-    rw [this]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mpr hp))
-      (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mpr hs))
-  rw [htop, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hSA] at h1
-  exact h1
 
 theorem zb_mul_pow_mem {N : Subgroup G} {p s : G} (hs : s ∈ Subgroup.normalizer (N : Set G))
     (hp : p ∈ N) (n : ℕ) : ∃ q ∈ N, (p * s) ^ n = q * s ^ n := by
@@ -53,11 +31,6 @@ theorem zb_mul_pow_mem {N : Subgroup G} {p s : G} (hs : s ∈ Subgroup.normalize
     refine ⟨q * (s ^ n * p * (s ^ n)⁻¹), N.mul_mem hq h1, ?_⟩
     rw [pow_succ, hqe, pow_succ]
     group
-
-theorem zb_normalizes_pCoreOf {L : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (L : Set G)) :
-    s ∈ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L hs
 
 structure Par2 (L S P : Subgroup G) : Prop where
   s2 : IsPGroup 2 ↥S
@@ -154,7 +127,7 @@ theorem Par2.isMinParabolic [Finite G] (h : Par2 L S P) : IsMinParabolicOf (P �
 
 theorem Par2.two_pow (h : Par2 L S P) : ∀ x ∈ P ⊔ S, ∃ k : ℕ, x ^ 2 ^ k ∈ P := by
   intro x hx
-  obtain ⟨p, hp, s, hs, rfl⟩ := zb_mem_sup h.sP hx
+  obtain ⟨p, hp, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer h.sP hx
   obtain ⟨k, hk⟩ := h.s2 ⟨s, hs⟩
   refine ⟨k, ?_⟩
   obtain ⟨q, hq, hqe⟩ := zb_mul_pow_mem (h.sP hs) hp (2 ^ k)
@@ -218,53 +191,11 @@ theorem Par2.charTwo [Finite G] (h : Par2 L S P) (hL : CharTwo L) : CharTwo (P �
   intro x hx
   exact hCO ⟨hx.1, Subgroup.centralizer_le hRO hx.2⟩
 
-theorem zb_isSolvable_of_card {Y : Type*} [Group Y] [Finite Y] {n : ℕ}
-    (h : Nat.card Y = 2 ^ n * 3) : Group.IsSolvable Y := by
-  let _ : Fintype Y := Fintype.ofFinite Y
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := n) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h, pow_one])
-
 theorem Par2.isSolvable [Finite G] (h : Par2 L S P) : Group.IsSolvable ↥(P ⊔ S) := by
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp h.s2
   refine zb_isSolvable_of_card (n := n) ?_
   rw [h.card_H, hn]
   ring
-
-theorem zb_not_mem_of_orderOf_three {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) {y : G} (hy : y ∈ Q)
-    (h3 : orderOf y = 3) : False := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨y, hy⟩
-  rw [Subgroup.orderOf_mk, h3] at hk
-  have h1 : 3 ∣ 2 ^ k := hk ▸ dvd_refl 3
-  have h2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h1)
-  omega
-
-theorem zb_exists_orderOf_three [Finite G] {K : Subgroup G} (h : IsAltType K 3) :
-    ∃ b ∈ K, orderOf b = 3 := by
-  obtain ⟨α₃, hs, -⟩ := h
-  have hdvd := Subgroup.card_dvd_of_surjective hs
-  have hcard : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨b₀, hb₀⟩ := exists_prime_orderOf_dvd_card' 3 (hcard ▸ hdvd)
-  exact ⟨(b₀ : G), b₀.2, by rw [Subgroup.orderOf_coe, hb₀]⟩
-
-theorem zb_card_evenWeight_three : Nat.card ↥(evenWeight 3) = 4 := by
-  have h : ∀ x : Fin 3 → ZMod 2, x ∈ evenWeight 3 ↔ x 0 + x 1 + x 2 = 0 := by
-    intro x
-    simp [evenWeight, Fin.sum_univ_three]
-  have e : ↥(evenWeight 3) ≃ {x : Fin 3 → ZMod 2 // x 0 + x 1 + x 2 = 0} :=
-    Equiv.subtypeEquivRight h
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card]
-  decide
-
-open CFSG in
-theorem zb_commutator_double_eq_self [Finite G] (P K : Subgroup G)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G))
-    (hcop : Nat.Coprime (Nat.card P) (Nat.card (↥K))) (hsolv : Group.IsSolvable K) :
-    ⁅⁅K, P⁆, P⁆ = ⁅K, P⁆ :=
-  GL83.commutator_double_eq_self P K hPK hcop hsolv
 
 theorem zb_card_ge_four [Finite G] {x : G} {W : Subgroup G} (hWp : IsPGroup 2 ↥W)
     (hWx : x ∈ Subgroup.normalizer (W : Set G)) (hW0 : W ≠ ⊥)
@@ -323,13 +254,13 @@ theorem zb_commutator_card_le [Finite G] {U Kt : Subgroup G} {x : G} (hUp : IsPG
   set W₁ : Subgroup G := ⁅U, P⁆ with hW₁def
   set W₂ : Subgroup G := ⁅W₁, P⁆ with hW₂def
   set W₃ : Subgroup G := ⁅W₂, P⁆ with hW₃def
-  have hW₁U : W₁ ≤ U := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPN
+  have hW₁U : W₁ ≤ U := comm_le_of_le_normalizer hPN
   have hPW₁ : P ≤ Subgroup.normalizer (W₁ : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPN
-  have hW₂W₁ : W₂ ≤ W₁ := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPW₁
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPN
+  have hW₂W₁ : W₂ ≤ W₁ := comm_le_of_le_normalizer hPW₁
   have hPW₂ : P ≤ Subgroup.normalizer (W₂ : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPW₁
-  have hW₃W₂ : W₃ ≤ W₂ := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPW₂
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPW₁
+  have hW₃W₂ : W₃ ≤ W₂ := comm_le_of_le_normalizer hPW₂
   have hW₂U : W₂ ≤ U := hW₂W₁.trans hW₁U
   have hN_le_Kt : ⁅U, Kt⁆ ≤ Kt := by
     refine Subgroup.commutator_le.2 fun u hu k hk => ?_
@@ -337,9 +268,9 @@ theorem zb_commutator_card_le [Finite G] {U Kt : Subgroup G} {x : G} (hUp : IsPG
     have e : ⁅u, k⁆ = (u * k * u⁻¹) * k⁻¹ := by rw [commutatorElement_def]
     rw [e]
     exact Kt.mul_mem h1 (Kt.inv_mem hk)
-  have hN_le_U : ⁅U, Kt⁆ ≤ U := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hKU
+  have hN_le_U : ⁅U, Kt⁆ ≤ U := comm_le_of_le_normalizer hKU
   have hN_norm : Kt ≤ Subgroup.normalizer ((⁅U, Kt⁆ : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hKU
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hKU
   have hN_p : IsPGroup 2 ↥(⁅U, Kt⁆ : Subgroup G) := hUp.to_le hN_le_U
   have hN_O2 : ⁅U, Kt⁆ ≤ pCoreOf 2 Kt :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hN_le_Kt hN_norm hN_p
@@ -484,7 +415,7 @@ theorem Par2.not_C126Third [Finite G] (h : Par2 L S P) (hL : CharTwo L) (hbig : 
       have := commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp h1)
       exact this.symm
     have hx₁O : x₁ ∈ pCoreOf 2 (K j0) := (hshort j0).2.1 ⟨hx₁K, hx₁C⟩
-    exact zb_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (K j0)) hx₁O hx₁3
+    exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (K j0)) hx₁O hx₁3
   subst hr1
   have hK0 : twoResidual (P ⊔ S) = K 0 := by
     rw [hres]
@@ -514,7 +445,7 @@ theorem Par2.not_C126Third [Finite G] (h : Par2 L S P) (hL : CharTwo L) (hbig : 
   have hXsolv : Group.IsSolvable ↥X := by
     have hnil : Group.IsNilpotent ↥X := hXp.isNilpotent
     infer_instance
-  have e1 : ⁅⁅X, Px⁆, Px⁆ = ⁅X, Px⁆ := zb_commutator_double_eq_self Px X hPxN hcop hXsolv
+  have e1 : ⁅⁅X, Px⁆, Px⁆ = ⁅X, Px⁆ := F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime Px X hPxN hcop hXsolv
   have hW : ⁅⁅⁅X, Px⁆, Px⁆, Px⁆ = ⁅X, Px⁆ := by rw [e1, e1]
   rw [hW] at hcard hdisj
   set QL : Subgroup G := pCoreOf 2 L with hQLdef
@@ -526,7 +457,7 @@ theorem Par2.not_C126Third [Finite G] (h : Par2 L S P) (hL : CharTwo L) (hbig : 
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQLP hPQL hQLp
   have hPxQL : Px ≤ Subgroup.normalizer (QL : Set G) := (hPxK.trans (hKP 0)).trans hPQL
   set Y : Subgroup G := ⁅QL, Px⁆ with hYdef
-  have hYQL : Y ≤ QL := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPxQL
+  have hYQL : Y ≤ QL := comm_le_of_le_normalizer hPxQL
   have hYX : Y ≤ ⁅X, Px⁆ := Subgroup.commutator_mono hQLX le_rfl
   have hYp : IsPGroup 2 ↥Y := hQLp.to_le hYQL
   have hxL : x ∈ L := h.le hxP
@@ -538,9 +469,9 @@ theorem Par2.not_C126Third [Finite G] (h : Par2 L S P) (hL : CharTwo L) (hbig : 
       have h1 : ⁅q, x⁆ ∈ Y := Subgroup.commutator_mem_commutator hq (Subgroup.mem_zpowers x)
       rw [hY] at h1
       exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp h1)
-    exact zb_not_mem_of_orderOf_three hQLp (hL ⟨hxL, hxC⟩) hx3'
+    exact false_of_orderOf_three_mem hQLp (hL ⟨hxL, hxC⟩) hx3'
   have hYx : x ∈ Subgroup.normalizer (Y : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPxQL (Subgroup.mem_zpowers x)
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPxQL (Subgroup.mem_zpowers x)
   have hYC : Y ⊓ Subgroup.centralizer (Px : Set G) = ⊥ :=
     le_bot_iff.mp ((inf_le_inf_right _ hYX).trans hdisj.le)
   have hY4 : 4 ≤ Nat.card ↥Y := zb_card_ge_four hYp hYx hY0 hYC
@@ -548,18 +479,6 @@ theorem Par2.not_C126Third [Finite G] (h : Par2 L S P) (hL : CharTwo L) (hbig : 
   apply hbig x hxP hx3'
   rw [← hXdef, ← hPx, ← hYeq]
   exact hYQL
-
-theorem zb_mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) : x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  constructor
-  · intro hy
-    rw [Subgroup.mem_inf] at hy ⊢
-    exact ⟨(hA y).mp hy.1, (hB y).mp hy.2⟩
-  · intro hy
-    rw [Subgroup.mem_inf] at hy ⊢
-    exact ⟨(hA y).mpr hy.1, (hB y).mpr hy.2⟩
 
 theorem zb_isMax_conj {L P : Subgroup G} {s : G} (hs : s ∈ Subgroup.normalizer (L : Set G))
     (h : IsMaxSubgroupIn L P) : IsMaxSubgroupIn L (B6.conjSub s P) := by
@@ -631,14 +550,10 @@ theorem zb_oPrime_sup_eq [Finite G] {B P : Subgroup G} (hBP : B ≤ P) (hcard : 
   rcases (Nat.dvd_prime Nat.prime_three).mp hd with h2 | h2
   · exfalso
     have hle : oPrimeResidualOf 3 P ⊔ B ≤ B := Subgroup.relIndex_eq_one.mp h2
-    exact zb_not_mem_of_orderOf_three hB2 (hle (Subgroup.mem_sup_left hyX)) hy3
+    exact false_of_orderOf_three_mem hB2 (hle (Subgroup.mem_sup_left hyX)) hy3
   · rw [h2] at h1
     have h4 : (oPrimeResidualOf 3 P ⊔ B).relIndex P = 1 := by omega
     exact le_antisymm hXP (Subgroup.relIndex_eq_one.mp h4)
-
-theorem zb_omega_le_center (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hy => hy.1
 
 theorem zb_omega_sq (T : Subgroup G) : ∀ z ∈ quasithinOmegaOneCenter T, z ^ 2 = 1 := by
   intro z hz
@@ -646,8 +561,8 @@ theorem zb_omega_sq (T : Subgroup G) : ∀ z ∈ quasithinOmegaOneCenter T, z ^ 
   | mem x hx => exact hx.2
   | one => simp
   | mul x y hx hy ihx ihy =>
-    have hxT : x ∈ T := (zb_omega_le_center T hx).1
-    have hyC : y ∈ Subgroup.centralizer (T : Set G) := (zb_omega_le_center T hy).2
+    have hxT : x ∈ T := (SzF53B2.B2Base.zb_le_S T hx).1
+    have hyC : y ∈ Subgroup.centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hy).2
     have hxy : y * x = x * y := (Subgroup.mem_centralizer_iff.mp hyC x hxT).symm
     calc (x * y) ^ 2 = (x * y) * (x * y) := pow_two _
       _ = x * (y * x) * y := by simp only [mul_assoc]

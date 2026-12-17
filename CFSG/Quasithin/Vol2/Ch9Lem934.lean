@@ -82,11 +82,11 @@ theorem lem934 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     by_cases hc' : L ≠ conjClosure L T ∧ Case326VM T L I
     · exact Or.inl ⟨hc'.1, hc'.2, S.hVM⟩
     · exact Or.inr ⟨hc', rfl⟩
-  obtain ⟨T₀, hT₀, hT₁T₀⟩ := A4.exists_isSylowTwoOf_ge hT₁X hT₁2
+  obtain ⟨T₀, hT₀, hT₁T₀⟩ := Loc442Q.exists_sylowTwo_ge hT₁X hT₁2
   have hT₀M : T₀ ≤ M := Subgroup.le_normalizer.trans
     (h3108 G T L I (fsuV T I) hfsu hVp S.hJ T₀ hT₀.2.1 (hJT₁.trans hT₁T₀)).2
   have hsylL := S.isSylowTwoOf_inf_normalizer_L h37 h38
-  have hT₀L : T₀ ⊓ N ≤ T₁ := KStar.le_of_isSylowTwoOf_of_le hsylL (hT₀.2.1.to_le inf_le_left)
+  have hT₀L : T₀ ⊓ N ≤ T₁ := HardMathSupport.Meierfrankenfeld.AGL81.I56.eq_of_isSylowTwoOf_le hsylL (hT₀.2.1.to_le inf_le_left)
     (le_inf hT₁T₀ inf_le_right) (inf_le_inf_right _ hT₀M)
   by_cases hT₀N : T₀ ≤ N
   · have hT₀T₁ : T₀ = T₁ := le_antisymm ((le_inf le_rfl hT₀N).trans hT₀L) hT₁T₀
@@ -98,9 +98,9 @@ theorem lem934 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hyM : y ∈ M := hT₀M hyT₀
   have hTsyl : IsSylowTwoOf T M :=
     CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hfsu.sylow hTM
-  obtain ⟨S', hS', hT₀S'⟩ := A4.exists_isSylowTwoOf_ge hT₀M hT₀.2.1
+  obtain ⟨S', hS', hT₀S'⟩ := Loc442Q.exists_sylowTwo_ge hT₀M hT₀.2.1
   obtain ⟨h, hhM, hhS'⟩ := A4.exists_conj_of_isSylowTwoOf hTsyl hS'
-  have hS'L : S' ⊓ N ≤ T₁ := KStar.le_of_isSylowTwoOf_of_le hsylL (hS'.2.1.to_le inf_le_left)
+  have hS'L : S' ⊓ N ≤ T₁ := HardMathSupport.Meierfrankenfeld.AGL81.I56.eq_of_isSylowTwoOf_le hsylL (hS'.2.1.to_le inf_le_left)
     (le_inf (hT₁T₀.trans hT₀S') inf_le_right) (inf_le_inf_right _ hS'.1)
   have hS'X : S' ≤ X := by
     intro z hz
@@ -121,7 +121,7 @@ theorem lem934 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       refine sup_le (fun l hl => ?_) (fun s hs => ?_)
       · show h * l * h⁻¹ ∈ X
         have hmem : h * l * h⁻¹ ∈ CFSG.conjugate L h⁻¹ := by
-          rw [Vol2.Ch10.SecA.mem_conjugate_iff]
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           have e' : h⁻¹ * (h * l * h⁻¹) * h⁻¹⁻¹ = l := by group
           rw [e']
           exact hl
@@ -129,7 +129,7 @@ theorem lem934 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         · rw [Vol2.Ch10.SecA.conjugate_eq_self_iff.mpr hhN] at hmem
           exact hLX hmem
         · rw [S.conjugate_L_eq h37 h38 ht htn (M.inv_mem hhM) hhN,
-            ← S.conjugate_L_eq h37 h38 ht htn hyM hyn, Vol2.Ch10.SecA.mem_conjugate_iff] at hmem
+            ← S.conjugate_L_eq h37 h38 ht htn hyM hyn, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hmem
           have h1 := X.mul_mem (X.mul_mem (X.inv_mem hyX) (hLX hmem)) hyX
           have e' : y⁻¹ * (y * (h * l * h⁻¹) * y⁻¹) * y = h * l * h⁻¹ := by group
           rwa [e'] at h1
@@ -147,7 +147,7 @@ theorem lem934 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro a
-    rw [Vol2.Ch10.SecA.mem_conjugate_iff, Vol2.Ch10.SecA.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e' : h * (g * a * g⁻¹) * h⁻¹ = (h * g * h⁻¹) * (h * a * h⁻¹) * (h * g * h⁻¹)⁻¹ := by
       group
     rw [e']

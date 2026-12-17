@@ -6,16 +6,13 @@ public import Certificates.Data.ONanF2Pres
 public import Certificates.Data.ONanF2Model
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.OddStandard.ONanRec
 
 open CFSG.Sporadic.Recognition.PresentedWords CFSG.CosetTable F2
-
-theorem one_of_eq_mul_inv {G : Type*} [Group G] {a b c : G} (h : b = c) (e : a = b * c⁻¹) :
-    a = 1 := by
-  rw [e, h, mul_inv_cancel]
 
 theorem eq_of_one_of_eq_mul_inv {G : Type*} [Group G] {a b c : G} (hA : a = 1)
     (e : a = b * c⁻¹) : b = c := by
@@ -117,15 +114,6 @@ end F2.AlpE
 
 abbrev AlpGrp : Type := PG 5 alpRels
 
-theorem range_pgHom' {n : ℕ} {ws : List (List (Fin n × Bool))} {G : Type*} [Group G]
-    (x : Fin n → G) (hx : ∀ w ∈ ws, wprod x w = 1) :
-    (pgHom x hx).range = Subgroup.closure (Set.range x) := by
-  rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure,
-    ← Set.range_comp]
-  congr 1
-  ext i
-  simp [pgHom_of]
-
 theorem wprod_gen : ∀ w ∈ alpRels, wprod AlpE.gen w = 1 := wprod_alpRels frame_gen
 
 @[expose] noncomputable def homE : AlpGrp →* AlpE := pgHom AlpE.gen wprod_gen
@@ -135,7 +123,7 @@ theorem homE_of (i : Fin 5) : homE (PresentedGroup.of i) = AlpE.gen i := pgHom_o
 theorem surjective_homE : Function.Surjective homE := by
   rw [← MonoidHom.range_eq_top]
   unfold homE
-  rw [range_pgHom', AlpE.closure_range_gen]
+  rw [ChengHeld.Model.range_pgHom', AlpE.closure_range_gen]
 
 theorem bijective_homE (h : Finite AlpGrp ∧ Nat.card AlpGrp ≤ 512) :
     Function.Bijective homE := by
@@ -194,7 +182,7 @@ theorem range_toG (hfr : AlpFrame v1 v2 v3 s t)
     (hfr.toG h).range = alpP v1 v2 v3 s t := by
   rw [toG, MonoidHom.range_comp, MulEquiv.toMonoidHom_eq_coe,
     MonoidHom.range_eq_top.mpr (equivAlpE h).symm.surjective, ← MonoidHom.range_eq_map,
-    range_pgHom']
+    ChengHeld.Model.range_pgHom']
   unfold alpP
   congr 1
   ext g

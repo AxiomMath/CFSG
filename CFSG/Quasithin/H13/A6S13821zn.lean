@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.A318PG2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -14,38 +18,6 @@ namespace CFSG.Quasithin.H13.A6
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 
 namespace A6E9
-
-theorem mul_pow_three_of_central {G : Type*} [Group G] {s t : G}
-    (hk : s * t * s⁻¹ * t⁻¹ ∈ Subgroup.center G) (ht : t ^ 3 ∈ Subgroup.center G) :
-    (s * t) ^ 3 = s ^ 3 * t ^ 3 := by
-  set c := (s * t * s⁻¹ * t⁻¹)⁻¹ with hcdef
-  have hc : ∀ x : G, x * c = c * x := fun x =>
-    Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hk) x
-  have htc : ∀ x : G, x * t ^ 3 = t ^ 3 * x := fun x => Subgroup.mem_center_iff.mp ht x
-  have hcomm : ∀ x y : G, x * (c * y) = c * (x * y) := fun x y => by
-    rw [← mul_assoc, hc x, mul_assoc]
-  have hts : t * s = c * (s * t) := by rw [hcdef]; group
-  have hst : s * t * s⁻¹ = c⁻¹ * t := by rw [hcdef]; group
-  have hc3 : c ^ 3 = 1 := by
-    have h1 : s * t ^ 3 * s⁻¹ = (c⁻¹ * t) ^ 3 := by rw [← hst, conj_pow]
-    have h2 : (c⁻¹ * t) ^ 3 = c⁻¹ ^ 3 * t ^ 3 :=
-      Commute.mul_pow (Commute.inv_left (hc t).symm) 3
-    have h3 : s * t ^ 3 * s⁻¹ = t ^ 3 := by rw [htc s]; group
-    have h4 : c⁻¹ ^ 3 * t ^ 3 = t ^ 3 := by rw [← h2, ← h1, h3]
-    have h5 : c⁻¹ ^ 3 = 1 := by
-      calc c⁻¹ ^ 3 = c⁻¹ ^ 3 * t ^ 3 * (t ^ 3)⁻¹ := by group
-        _ = 1 := by rw [h4]; group
-    rw [inv_pow] at h5
-    exact inv_eq_one.mp h5
-  calc (s * t) ^ 3 = s * (t * s) * (t * s) * t := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = s * (c * (s * t)) * (c * (s * t)) * t := by rw [hts]
-    _ = c * c * (s * s * (t * s) * t * t) := by
-        simp only [mul_assoc, hcomm]
-    _ = c * c * (s * s * (c * (s * t)) * t * t) := by rw [hts]
-    _ = c ^ 3 * (s ^ 3 * t ^ 3) := by
-        simp only [mul_assoc, hcomm, pow_succ, pow_zero, one_mul]
-    _ = s ^ 3 * t ^ 3 := by rw [hc3, one_mul]
 
 theorem exists_nine_of_quotient {Q : Type} [Group Q] [Finite Q] {Z : Subgroup Q} [Z.Normal]
     (hZ : Z ≤ Subgroup.center Q) {E : Subgroup (Q ⧸ Z)} (hE : IsElemAbelian 3 E)
@@ -138,47 +110,6 @@ theorem isElemAbelian_three_of_forall {G : Type*} [Group G] {E : Subgroup G}
     (hc : ∀ a b : E, a * b = b * a) (h3 : ∀ x ∈ E, x ^ 3 = 1) : IsElemAbelian 3 E :=
   ⟨⟨⟨hc⟩⟩, h3⟩
 
-theorem exists_nine_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ E : Subgroup Y, IsElemAbelian 3 E ∧ Nat.card E = 9) :
-    ∃ F : Subgroup X, IsElemAbelian 3 F ∧ Nat.card F = 9 := by
-  obtain ⟨E, hE, hcard⟩ := h
-  refine ⟨E.map e.symm.toMonoidHom, ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩, ?_⟩
-  · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.1 b.2
-    have := hE.1
-    have h1 : a' * b' = b' * a' := setLike_mul_comm ha' hb'
-    show (a : X) * b = b * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul, h1]
-  · intro x hx
-    obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
-    rw [← map_pow, hE.2 x' hx', map_one]
-  · rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
-
-theorem three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h := Nat.sub_dvd_pow_sub_pow (x := 4) (y := 1) (n := m)
-  rw [one_pow] at h
-  rw [← two_mul, pow_mul]
-  simpa using h
-
-theorem exists_cube_root {K : Type} [Field K] [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := Fintype.ofFinite K
-  have hu : 3 ∣ Nat.card Kˣ := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card]
-    exact h
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 hu
-  refine ⟨g, ?_, ?_⟩
-  · have := pow_orderOf_eq_one g
-    rw [hg] at this
-    simpa using congrArg Units.val this
-  · intro h1
-    have : g = 1 := Units.ext h1
-    rw [this, orderOf_one] at hg
-    exact absurd hg (by norm_num)
-
 theorem exists_nine_sp4 {X : Type} [Group X] {n : ℕ} (h : IsPSp4 2 n X) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e⟩⟩ := h
@@ -207,7 +138,7 @@ theorem exists_nine_g2
 theorem exists_nine_psl3 {X : Type} [Group X] {n : ℕ} (hn : Even n) (h : IsPSL 3 2 n X) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e⟩⟩ := h
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root (K := K) (by rw [hK]; exact three_dvd_two_pow_sub_one hn)
+  obtain ⟨ω, hω, hω1⟩ := rcfa_cube_root (K' := K) (by rw [hK]; exact three_dvd_two_pow_sub_one_of_even hn)
   let e' : X ≃* CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 K :=
     e.trans
       ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
@@ -229,7 +160,7 @@ theorem exists_nine_psu3 {X : Type} [Group X] {n : ℕ} (hn : Odd n) (h : IsPSU 
     have h := Nat.sub_dvd_pow_sub_pow (x := 4) (y := 1) (n := n)
     rw [one_pow] at h
     simpa using h
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root h3K
+  obtain ⟨ω, hω, hω1⟩ := rcfa_cube_root h3K
   let e' : X ≃* CFSG.ClassicalGroups.UnitaryFlag.unitaryPSU hKU 3 :=
     e.trans (CFSG.ClassicalGroups.UnitaryFlag.unitaryPSUEquiv hKU (by norm_num)).symm
   obtain ⟨E, hE9, hEc, hE3, -⟩ := A318P.exists_nine_psu hKU h3 hω hω1 (RingEquiv.refl K) rfl

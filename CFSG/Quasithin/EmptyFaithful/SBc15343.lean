@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153IRed
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,52 +38,17 @@ theorem mem_zpowers_of_commute_of_pRank {H : Subgroup G} (hH : CFSG.Open.pRank 3
   have hcard : Nat.card (Subgroup.zpowers a) = 3 := by rw [Nat.card_zpowers, hao]
   have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ H :=
     sup_le (Subgroup.zpowers_le.mpr haH) (Subgroup.zpowers_le.mpr hbH)
-  have h2 := CFSG.Quasithin.le_pRank Nat.prime_three hle hE2 (k := 2)
+  have h2 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hle hE2 (k := 2)
     (by rw [hc2, hcard]; norm_num)
   omega
-
-theorem le_of_le_normalizer_isSylowTwoOf {S I Q : Subgroup G} (hS : IsSylowTwoOf S I) (hQI : Q ≤ I)
-    (hQ : IsPGroup 2 Q) (hSQ : S ≤ Subgroup.normalizer (Q : Set G)) : Q ≤ S := by
-  have hS' : IsSylowTwoOf S (S ⊔ Q) := A4.isSylowTwoOf_mono hS le_sup_left (sup_le hS.1 hQI)
-  have hnorm : (Q.subgroupOf (S ⊔ Q)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
-      (sup_le hSQ Subgroup.le_normalizer)
-  exact A4.le_of_normal_of_isSylowTwoOf hS' le_sup_right hnorm hQ
-
-omit [Finite G] in
-private theorem le_normalizer_of_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ≤ Subgroup.normalizer (B : Set G) := fun a ha => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  have key : ∀ b' ∈ B, a * b' * a⁻¹ = b' := fun b' hb' => by rw [hAB a ha b' hb']; group
-  constructor
-  · intro hb
-    rw [key b hb]
-    exact hb
-  · intro hb
-    have h1 : a⁻¹ * (a * b * a⁻¹) = (a * b * a⁻¹) * a⁻¹ := hAB a⁻¹ (A.inv_mem ha) _ hb
-    have e : b = a * b * a⁻¹ := by
-      calc b = a⁻¹ * (a * b * a⁻¹) * a := by group
-        _ = (a * b * a⁻¹) * a⁻¹ * a := by rw [h1]
-        _ = a * b * a⁻¹ := by group
-    rw [e]
-    exact hb
-
-omit [Finite G] in
-theorem exists_mul_eq_of_mem_sup_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B
-    (le_normalizer_of_commute hAB)] at hx
-  exact hx
 
 theorem exists_mul_of_mem_sylow_inf {S L C : Subgroup G} (hSL : IsSylowTwoOf (S ⊓ L) L)
     (hS : IsPGroup 2 S) (hLC : ∀ l ∈ L, ∀ c ∈ C, l * c = c * l) {q : G} (hqS : q ∈ S)
     (hqLC : q ∈ L ⊔ C) : ∃ p ∈ S ⊓ L, ∃ d ∈ S ⊓ C, p * d = q := by
   have hq : q ∈ (S ⊓ L) ⊔ C :=
-    A312.inf_sup_le_of_sylow hSL hS (le_normalizer_of_commute hLC) ⟨hqS, hqLC⟩
+    A312.inf_sup_le_of_sylow hSL hS (q_normalizes_of_comm hLC) ⟨hqS, hqLC⟩
   obtain ⟨p, hp, d, hd, rfl⟩ :=
-    exists_mul_eq_of_mem_sup_commute (A := S ⊓ L) (B := C) (fun a ha b hb => hLC a ha.2 b hb) hq
+    exists_mul_of_mem_sup' (H := S ⊓ L) (K := C) (fun a ha b hb => hLC a ha.2 b hb) hq
   refine ⟨p, hp, d, ⟨?_, hd⟩, rfl⟩
   have e : d = p⁻¹ * (p * d) := by group
   rw [e]
@@ -202,7 +170,7 @@ theorem input15343Project_holds : Input15343Project := by
   have hLleI : L ≤ I := le_of_mem_cComp hLI
   have hS : IsSylowTwoOf (Sgp153 T V₁) I := c.facts.sylow
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hLI) hS
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hS
   have hYpI : Yp ≤ I := le_sup_left.trans c.inH.1.1
   have hSI : Sgp153 T V₁ ≤ I := le_sup_right.trans c.inH.1.1
   have hnorm : I ⊓ Subgroup.normalizer (Yp : Set G) = M ⊓ I := c.facts.norm_eq
@@ -229,7 +197,7 @@ theorem input15343Project_holds : Input15343Project := by
       intro h
       rw [h, orderOf_one] at hyo
       omega
-    obtain ⟨l, hl, x, hx, hlx⟩ := exists_mul_eq_of_mem_sup_commute hLC (hin hy)
+    obtain ⟨l, hl, x, hx, hlx⟩ := exists_mul_of_mem_sup' hLC (hin hy)
     have hxN := mem_normalizer_of_projection hS hYpI hSN hin hSL hcard hy hy3 hy1 hl hx hlx
     have hlI : l ∈ I := hLleI hl
     have hxI : x ∈ I := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import Mathlib.RingTheory.Trace.Defs
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LocalAnalysis.SectionRank.SignLines
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -350,7 +351,7 @@ theorem exists_hypPair_of_normFrame {F : Type} [Field F] [Finite F] (hF : Nat.ca
       dsimp only [BU]
       rw [QuadraticMap.polarBilin_apply_apply]
       rw [hsplit, QuadraticMap.polar_add_right, polar_smul_right_eq]
-      rw [polar_self_eq_two_mul, hQe', mul_zero, mul_zero, add_zero]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQe', mul_zero, mul_zero, add_zero]
       simpa [BU, QuadraticMap.polarBilin_apply_apply] using hw1
     refine ⟨e, f, ?_, hQU_f, ?_⟩
     · exact hQe'

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139FormsB
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139FormsC
 
 import CFSG.Quasithin.Vol2.Ch12Sec4L5B42
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem Std139.alpha_row_SL (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n
       _ = Nat.card (Fin k → E) := rfl
       _ = Nat.card E ^ k := by rw [Nat.card_fun, Nat.card_fin]
   have hak : a * k = 2 * n := by
-    apply CFSG.Quasithin.H13.eq_of_two_pow_eq
+    apply two_pow_inj
     calc 2 ^ (a * k) = (2 ^ a) ^ k := by rw [pow_mul]
       _ = Nat.card E ^ k := by rw [hEcard]
       _ = Nat.card W := hcardW.symm
@@ -385,7 +386,7 @@ theorem Std139.alpha_shape (h135 : W4Lem13_5) (hgen : U43TripleGen) (gU33 : GapE
   have hcost : E3.mQuot ⊤ (fixV (Subgroup.zpowers d)) ≤ 3 := by omega
   have hfour : ∀ {k : ℕ}, 4 ^ n = 2 ^ k → 2 * n = k := by
     intro k hk
-    apply CFSG.Quasithin.H13.eq_of_two_pow_eq
+    apply two_pow_inj
     calc 2 ^ (2 * n) = (2 ^ 2) ^ n := by rw [pow_mul]
       _ = 4 ^ n := by norm_num
       _ = 2 ^ k := hk

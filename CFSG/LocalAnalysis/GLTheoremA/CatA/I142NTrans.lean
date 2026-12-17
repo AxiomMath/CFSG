@@ -15,22 +15,6 @@ section Iso
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem isQuasisimple_of_mulEquiv' (e : G ≃* G') (h : CFSG.Open.IsQuasisimple G') : CFSG.Open.IsQuasisimple G := by
-  refine isQuasisimple_of_surjective (e.symm : G' →* G) e.symm.surjective ?_ h
-  intro g hg
-  have : g = 1 := (MulEquiv.map_eq_one_iff e.symm).1 hg
-  rw [this]
-  exact Subgroup.one_mem _
-
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  obtain ⟨_, hs⟩ := hQ
-  have := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-
 theorem layer_map_ge_of_injOn (f : G →* G') {X : Subgroup G}
     (hinj : ∀ x ∈ X, f x = 1 → x = 1) : GLALayer (X.map f) ≤ (GLALayer X).map f := by
   refine GLALayer_le_of fun K hK => ?_
@@ -61,7 +45,7 @@ theorem layer_map_ge_of_injOn (f : G →* G') {X : Subgroup G}
     intro x hx
     exact Subtype.ext (hinj _ (Subgroup.mem_inf.1 x.2).1 (congrArg Subtype.val hx))
   have hq : CFSG.Open.IsQuasisimple ↥(X ⊓ K.comap f) :=
-    isQuasisimple_of_mulEquiv' (MulEquiv.ofBijective g ⟨hginj, hg⟩) hK.2.2
+    Open.IsQuasisimple.of_mulEquiv (MulEquiv.ofBijective g ⟨hginj, hg⟩) hK.2.2
   have hcomp : CFSG.Open.IsComponentOf (X ⊓ K.comap f) X := ⟨inf_le_left, hsub, hq⟩
   calc K = (X ⊓ K.comap f).map f := hmap.symm
     _ ≤ (GLALayer X).map f := Subgroup.map_mono (le_GLALayer hcomp)
@@ -187,7 +171,7 @@ theorem gw_isComponentOf_of_open {X L : Subgroup S} (hL : CFSG.Open.IsComponentO
   refine ⟨hL.1, CFSG.Assembly.IsSubnormal.subgroupOf
     ((CFSG.Assembly.isSubnormal_iff_open).2 hL.2.1), ?_⟩
   obtain ⟨hc, hs⟩ := hL.2.2
-  have := nontrivial_of_isQuasisimple hL.2.2
+  have := CGT.Foote82.nontrivial_of_isQuasisimple_inh hL.2.2
   exact ⟨inferInstance, hc, hs⟩
 
 theorem isComponent_commute_or_eq {X K K' : Subgroup S}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 
 public section
 
@@ -19,20 +20,6 @@ private lemma move_le_GGU
     (A : Subgroup (V ≃ₗ[ZMod p] V)) (a : ↥A) :
     ggLinMove (a : V ≃ₗ[ZMod p] V) ≤ GGU A :=
   le_biSup (fun b : V ≃ₗ[ZMod p] V => ggLinMove b) a.2
-
-private lemma apply_eq_neg_of_mem_move
-    {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (a : V ≃ₗ[ZMod p] V) (ha : a * a = 1) {w : V} (hw : w ∈ ggLinMove a) :
-    (a : V →ₗ[ZMod p] V) w = -w := by
-  rcases hw with ⟨v, hv⟩
-  rw [← hv]
-  have hφφ : (a : V →ₗ[ZMod p] V) ((a : V →ₗ[ZMod p] V) v) = v := by
-    have h : (a * a) v = (1 : V ≃ₗ[ZMod p] V) v := congrArg (fun e => e v) ha
-    rw [mul_apply_eq_comp] at h
-    simpa using h
-  change (a : V →ₗ[ZMod p] V) ((((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) v) =
-    -((((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) v)
-  rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hφφ, neg_sub]
 
 private lemma finrank_move_restrict_eq
     {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]

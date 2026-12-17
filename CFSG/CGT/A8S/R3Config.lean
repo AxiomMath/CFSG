@@ -20,9 +20,6 @@ theorem cphi_injective (c : T1ConfigA8 T T₁) : Function.Injective (cphi c) :=
 theorem cphi_apply (c : T1ConfigA8 T T₁) (x : PG 5 relsN0A8) : cphi c x = ((c.ψ x : _) : G) :=
   rfl
 
-theorem gens_five (c : T1ConfigA8 T T₁) : c.gens 5 = c.g := by
-  simp [T1ConfigA8.gens, genTupleA8]
-
 theorem gens_castSucc (c : T1ConfigA8 T T₁) (i : Fin 5) :
     c.gens (Fin.castSucc i) = cphi c (PresentedGroup.of i) := by
   simp [T1ConfigA8.gens, genTupleA8, cphi]

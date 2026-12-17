@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KGD.G2ThreeQPlus
 public import CFSG.RankThree.Chevalley.SteinbergCAG2ThreeOddPowers
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -157,8 +160,8 @@ theorem qplus_three_frobenius_form {f : ℕ} (hf : 1 ≤ f) {K K₂ : Type} [Fie
     (by omega : 1 ≤ 2 * f) hK₂card
   set σ' : K ≃+* K := fr ^ j with hσ'def
   set σ₂ : K₂ ≃+* K₂ := fr₂ ^ j with hσ₂def
-  have hσ' : ∀ c, σ' c = c ^ 3 ^ j := ringAut_pow_apply_of_frobenius hfr j
-  have hσ₂ : ∀ c, σ₂ c = c ^ 3 ^ j := ringAut_pow_apply_of_frobenius hfr₂ j
+  have hσ' : ∀ c, σ' c = c ^ 3 ^ j := pow_apply_eq_pow_of_frobenius hfr j
+  have hσ₂ : ∀ c, σ₂ c = c ^ 3 ^ j := pow_apply_eq_pow_of_frobenius hfr₂ j
   have hFr : ReeTag.G2.finiteFrobeniusAut K ^ j = entrywiseAdjointAut ReeTag.G2.tag σ' := by
     rw [← exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2 (σ := σ') (j := j) hσ',
       FieldGraphFieldPointwise.exactNormalAut_one_zero_eq]
@@ -241,7 +244,7 @@ theorem qplus_three_tail {K K₂ : Type} [Field K] [Finite K] [Field K₂]
     rw [← rootChar_pi_single c i]
     rcases hαe with rfl | rfl
     · exact hcα
-    · rw [rootChar_neg'] at hcα
+    · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv] at hcα
       exact inv_eq_one.mp hcα
   have hc1 : c = 1 := funext fun i => by
     rcases fin_G2_cases i with rfl | rfl
@@ -370,7 +373,7 @@ theorem autThetaT_eq_bot_of_qplus_three {f : ℕ} (hf : 1 ≤ f) (K : Type)
     obtain ⟨_, -, hQq⟩ := hroot α hα
     have hmapF : (centralizer ({ui} : Set (adjointGroup .G2 K))).map F =
         conjEntrywiseImage K g ⊓ centralizer {rootDiagUnit .G2 c} := by
-      rw [map_centralizer_singleton_of_injective F hF ui, hFrange, hdu]
+      rw [map_centralizer_single F hF ui, hFrange, hdu]
     obtain ⟨hRmap, hRq, -⟩ := derived_centralizer_data_of_map F hF hmapF hcomm hQq hZ hZH
     refine ⟨ui, hui, hui1, α, hα, ?_, hRmap, hRq, fun y hy hyR => ?_⟩
     · rw [hkerα] at hiker
@@ -396,9 +399,9 @@ theorem autThetaT_eq_bot_of_qplus_three {f : ℕ} (hf : 1 ≤ f) (K : Type)
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
   have hfix₁ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₁ (hRY u₁)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₁
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₁
   have hfix₂ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₂ (hRY u₂)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₂
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₂
   rw [eq_bot_iff]
   intro s hs
   obtain ⟨s₁, hs₁, hs₁eq⟩ := exists_mem_theta_of_mem_autThetaT hp B hs (hbA u₁ hu₁)
@@ -423,7 +426,7 @@ theorem autThetaT_eq_bot_of_qplus_three {f : ℕ} (hf : 1 ≤ f) (K : Type)
         (hb1 u' h1) (hB ⟨u', rfl⟩)
       have hsC := Subgroup.map_subtype_le _ hs'
       rw [← hs'eq]
-      exact apply_eq_of_commute_conj hinj
+      exact apply_eq_of_commute hinj
         (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hsC))
   have huC : (u : ModGL .G2 K₂) ∈ adjointGroup .G2 K₂ := (hΓfix.le u.2).1
   obtain ⟨y', σ', σ₂, v, hcomm₂, hyσ, hFs, hMex⟩ := qplus_three_frobenius_form hf hK hK₂card hp hp3

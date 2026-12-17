@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
 public import CFSG.LieType.Ree.SmallReeOuterThreeKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem outerCoreAt_twistedE6
     twisted_E6_odd_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
   rcases hinv α hα2 with ⟨g, rfl⟩ | ⟨-, g, u, rfl⟩
   ·
-    have hg2 : g ^ 2 = 1 := conj_injective hZ (by rw [map_pow, hα2, map_one])
+    have hg2 : g ^ 2 = 1 := conj_inj_of_center_bot hZ (by rw [map_pow, hα2, map_one])
     have hg1 : g ≠ 1 := by
       rintro rfl
       rw [map_one, orderOf_one] at hα
@@ -88,7 +89,7 @@ theorem exists_conj_eq_of_smallRee
     rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact h1
   obtain ⟨t, rfl⟩ := hin
-  refine ⟨t, conj_injective hZ ?_, ?_, rfl⟩
+  refine ⟨t, conj_inj_of_center_bot hZ ?_, ?_, rfl⟩
   · rw [map_pow, map_one, ← hi, pow_orderOf_eq_one]
   · rintro rfl
     rw [map_one, orderOf_one] at hi

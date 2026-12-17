@@ -40,17 +40,6 @@ theorem le_pRank_of_card {H E : Subgroup K} (hEH : E ≤ H) (hE : IsElemAbelian 
     omega
   · exact ⟨E, hEH, hE, hk⟩
 
-theorem card_eq_three_pow' {E : Subgroup K} (hE : IsElemAbelian 3 E) :
-    ∃ k : ℕ, Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP : IsPGroup 3 E := by
-    intro g
-    refine ⟨1, ?_⟩
-    apply Subtype.ext
-    rw [pow_one]
-    exact hE.2 g.1 g.2
-  exact hP.exists_card_eq
-
 theorem two_le_pRank_of_pair {H : Subgroup K} {a b : K} (ha : a ∈ H) (hb : b ∈ H)
     (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hab : a * b = b * a)
     (hinj : ∀ s t s' t' : Fin 3, a ^ (s : ℕ) * b ^ (t : ℕ) = a ^ (s' : ℕ) * b ^ (t' : ℕ) →
@@ -103,19 +92,13 @@ theorem two_le_pRank_of_pair {H : Subgroup K} {a b : K} (ha : a ∈ H) (hb : b �
       exact Prod.ext h1 h2
     have := Nat.card_le_card_of_injective _ hinjF
     simpa using this
-  obtain ⟨k, hk⟩ := card_eq_three_pow' hTel
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hTel
   have hk2 : 2 ≤ k := by
     rw [hk] at hcardT
     by_contra hlt
     push Not at hlt
     interval_cases k <;> norm_num at hcardT
   exact le_trans hk2 (le_pRank_of_card hTle hTel hk)
-
-theorem isSubnormal_le {Γ : Type*} [Group Γ] {A B : Subgroup Γ} (h : CFSG.Open.IsSubnormal A B) :
-    A ≤ B := by
-  induction h with
-  | refl H => exact le_rfl
-  | step hHM _ _ ih => exact le_trans hHM ih
 
 theorem isSubnormal_subgroupOf {Γ : Type*} [Group Γ] (G : Subgroup Γ) {A B : Subgroup Γ}
     (h : CFSG.Open.IsSubnormal A B) : B ≤ G →
@@ -124,7 +107,7 @@ theorem isSubnormal_subgroupOf {Γ : Type*} [Group Γ] (G : Subgroup Γ) {A B : 
   | refl H => intro _; exact CFSG.Open.IsSubnormal.refl _
   | @step H M K hHM hn hMK ih =>
     intro hKG
-    have hMG : M ≤ G := le_trans (isSubnormal_le hMK) hKG
+    have hMG : M ≤ G := le_trans (I142N.isSubnormal_le hMK) hKG
     have hHG : H ≤ G := le_trans hHM hMG
     have hsub : H.subgroupOf G ≤ M.subgroupOf G := fun x hx => by
       rw [Subgroup.mem_subgroupOf] at hx ⊢

@@ -29,9 +29,9 @@ theorem mem_ker_actHom82 {V : Subgroup G} (hLN : L ≤ Subgroup.normalizer (V : 
   rw [MonoidHom.mem_ker]
   constructor
   · intro h
-    exact (conjAct_eq_one_iff_82 (Subgroup.inclusion hLN l)).mp (congrArg Subtype.val h)
+    exact (a6br_conjAct_eq_one_iff (Subgroup.inclusion hLN l)).mp (congrArg Subtype.val h)
   · intro h
-    exact Subtype.ext ((conjAct_eq_one_iff_82 (Subgroup.inclusion hLN l)).mpr h)
+    exact Subtype.ext ((a6br_conjAct_eq_one_iff (Subgroup.inclusion hLN l)).mpr h)
 
 variable [Finite G]
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockData
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem delBlockCommuteProp
   have hBLS : ∀ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) ≤ LS := fun j =>
     (oddOrderSubgroup_le _).trans inf_le_left
   have hBL : ∀ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) ≤ L := fun j =>
-    oddOrderSubgroup_mono le_top
+    Top.oddOrderSubgroup_mono le_top
   have hLSnB : ∀ j, LS ≤ Subgroup.normalizer
       ((blockOf (⊤ : Subgroup G) R V hX (Lc j) : Subgroup G) : Set G) := fun j =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hBLS j)).1 (hImage.normal_B j)
@@ -64,7 +65,7 @@ theorem delBlockCommuteProp
       have h1 : MulAut.conjNormal (H := V) x = 1 :=
         (Subgroup.map_eq_bot_iff _).1 hAφ hx
       rw [← hker]
-      exact ⟨hxLS, conjNormal_eq_one_iff.1 h1⟩
+      exact ⟨hxLS, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff.1 h1⟩
     have hAB : ⁅⁅Bi, Bj⁆, Bi⁆ ≤ modComm V (Lc i) :=
       ((Subgroup.commutator_mono hAQ le_rfl).trans (hCore.coreComm i).2.le)
     have hAI : ⁅Bi, Bj⁆ ≤ modComm V (Lc i) :=
@@ -93,7 +94,7 @@ theorem delBlockCommuteProp
   have hDBle : (⨆ i, blockOf (⊤ : Subgroup G) R V hX (Lc i)) ≤ L := iSup_le hBL
   have hLSnD : LS ≤ Subgroup.normalizer
       ((⨆ i, blockOf (⊤ : Subgroup G) R V hX (Lc i) : Subgroup G) : Set G) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun i => ?_
     have h1 : (blockOf (⊤ : Subgroup G) R V hX (Lc i)).map (MulAut.conj g).toMonoidHom =

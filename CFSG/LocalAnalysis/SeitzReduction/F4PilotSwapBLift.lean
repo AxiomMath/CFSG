@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainHR8Y
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotBLiftF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,16 +22,6 @@ section Subtype
 
 variable {G : Type*} [Group G] {H : Subgroup G}
 
-theorem map_subtype_map_conj (A : Subgroup H) (h : H) :
-    (A.map (MulAut.conj h).toMonoidHom).map H.subtype =
-      (A.map H.subtype).map (MulAut.conj (h : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem subgroupOf_map_subtype_self {C : Subgroup G} (A : Subgroup C) :
-    (A.map C.subtype).subgroupOf C = A :=
-  Subgroup.comap_map_eq_self_of_injective C.subtype_injective A
-
 end Subtype
 
 section Levi
@@ -36,7 +31,7 @@ variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
 theorem modelToG_map_subtype_levi (e : L ≃* adjointGroup .F4 K) (N : AmalgamNeighbour) :
     modelToG e ((N.levi K).map (adjointGroup .F4 K).subtype) = neighbourLeviG e N := by
   unfold modelToG neighbourLeviG
-  rw [subgroupOf_map_subtype_self]
+  rw [map_subtype_subgroupOf_eq]
 
 end Levi
 
@@ -51,8 +46,8 @@ theorem exists_swapDecomposition_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf :
       Kc ⊔ Kc.map (MulAut.conj t).toMonoidHom = neighbourCore e .X ∧
       neighbourCore e .X ⊓ centralizer ({t} : Set G) =
         modelToG e ((AmalgamNeighbour.X.levi K).map (adjointGroup .F4 K).subtype) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -104,7 +99,7 @@ theorem exists_swapDecomposition_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf :
       (((C3Levi K).map e.symm.toMonoidHom).equivMapOfInjective L.subtype L.subtype_injective)
   let eD' : C3Levi K ≃* D.subgroupOf H := eD.trans (subgroupOfEquivOfLe hDH).symm
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    isQuasisimple_open_of_mulEquiv eD' isQuasisimple_open_C3Levi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD' isQuasisimple_open_C3Levi
   have hD'Z : center (D.subgroupOf H) = ⊥ := center_eq_bot_congr eD' center_C3Levi_eq_bot
   let eDb : D.subgroupOf H ≃* Db :=
     mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H) (inf_oddCore_eq_bot hD'q hD'Z)
@@ -117,7 +112,7 @@ theorem exists_swapDecomposition_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf :
   set Kh := oddCoreLift Kb with hKhdef
   have hKct : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom =
       (Kh.map (MulAut.conj t').toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj Kh t').symm
+    (map_subtype_conj Kh t').symm
   have hc1 : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((Kh.map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]
@@ -204,8 +199,8 @@ theorem exists_swapDecomposition_Y {t : G} {f : ℕ} (hw : F4Work L K t f) (hf :
       Kc ⊔ Kc.map (MulAut.conj t).toMonoidHom = neighbourCore e .Y ∧
       neighbourCore e .Y ⊓ centralizer ({t} : Set G) =
         modelToG e ((AmalgamNeighbour.Y.levi K).map (adjointGroup .F4 K).subtype) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
   rw [neighbourCore_Y_eq_X, modelToG_levi_Y_eq_X]
   exact exists_swapDecomposition_X hw hf _ ((hr8Kind_Y_iff_X e).1 hY)
 

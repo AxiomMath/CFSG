@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFiveBase
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFiveDih
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma b5_FiveFiveAb_conj_mem {H X : Subgroup G} (hXH : X ≤ H)
-    (hXn : (X.subgroupOf H).Normal) {g x : G} (hg : g ∈ H) (hx : x ∈ X) :
-    g * x * g⁻¹ ∈ X := by
-  have h := hXn.conj_mem ⟨x, hXH hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩
-  rw [Subgroup.mem_subgroupOf] at h
-  simpa using h
 
 omit [Finite G] in
 private lemma b5_FiveFiveAb_normal_of_conj_mem {H X A F : Subgroup G} (hXH : X ≤ H)
@@ -56,7 +49,7 @@ theorem five_five_abelian {H M A X : Subgroup G} (h : Sec5Hyp H M A) (hM : maxOv
     congrArg Subtype.val (h.isElemAbelian.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hA1 : ∃ a ∈ A, a ≠ 1 := by
     rw [hO2] at hA
-    obtain ⟨a, haA, ha⟩ := IsConcreteLE.not_le_iff_exists.mp hA
+    obtain ⟨a, haA, ha⟩ := not_le_iff_exists_mem_notMem.mp hA
     exact ⟨a, haA, fun h1 => ha (Subgroup.mem_bot.mpr h1)⟩
   have hcardX_ne_one : Nat.card X ≠ 1 := fun hc => hXbot (Subgroup.card_eq_one.mp hc)
   obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hcardX_ne_one

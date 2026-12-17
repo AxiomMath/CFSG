@@ -13,6 +13,10 @@ import CFSG.Sporadic.Th.CertificateChunks
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -49,12 +53,12 @@ theorem rowF_at (h : LHChecks D) {f : Nat} (hf : f < 3510) :
     rowF D.R D.P D.QA D.lb0 (bs D.lb0) f = true := by
   have hs := h.row (f / 440) (by omega)
   unfold rowSlW rowSl at hs
-  rw [strictB_eq] at hs
+  rw [KC.C690.gcSB] at hs
   have := allN_iff.1 hs (f % 440) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.mul (nat_lit 440) (f / 440)) (f % 440) = f := by
     change 440 * (f / 440) + f % 440 = f
     omega
-  rw [strictB_eq, e, bIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
+  rw [KC.C690.gcSB, e, ON.bIfE, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
   exact this
 
 theorem rowF_spec (h : LHChecks D) {f : Nat} (hf : f < 3510) :
@@ -65,20 +69,20 @@ theorem rowF_spec (h : LHChecks D) {f : Nat} (hf : f < 3510) :
         ∑ j ∈ Finset.range 351, (if ent (D.R f) (ent D.lb0 j) = ent D.lb0 j then 1 else 0) = 63) := by
   have hr := rowF_at h hf
   unfold rowF at hr
-  rw [strictB_eq, bIf_eq, memB_eq] at hr
+  rw [KC.C690.gcSB, ON.bIfE, memB_eq] at hr
   refine ⟨fun hb => ?_, fun hb => ?_⟩
   · rw [ite_eq_left hb] at hr
     exact Nat.eq_of_beq_eq_true hr
-  · rw [ite_eq_right (by rw [hb]; simp), strictB_eq] at hr
-    simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', Nat.beq_eq,
-      strictB_eq] at hr
+  · rw [ite_eq_right (by rw [hb]; simp), KC.C690.gcSB] at hr
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', Nat.beq_eq,
+      KC.C690.gcSB] at hr
     obtain ⟨h1, h2, h3, h4⟩ := hr
     have h2' : fd (D.P f) 0 16383 ≠ 0 := by
       intro e
-      rw [beq_true e] at h2
+      rw [beq_t e] at h2
       exact Bool.false_ne_true h2.symm
     rw [sum351_eq] at h4
-    simp only [strictN_eq, nIf_eq, memB_eq, Nat.beq_eq] at h4
+    simp only [QMdlK.strictN_q, KC.SlpM.chk_nIf, memB_eq, Nat.beq_eq] at h4
     have hmem : ∀ j < 351, (sb (D.QA (fd (D.P f) 0 16383))).testBit
         (ent (D.R f) (ent D.lb0 j)) = true := by
       intro j hj
@@ -163,12 +167,12 @@ theorem c_row (hO : OrbOK) (h : LHChecks D) :
     intro m hm
     rw [rowInv_get hm]
     have hk := allN_iff.1 h.rowInv m hm
-    rw [strictB_eq, bIf_eq] at hk
+    rw [KC.C690.gcSB, ON.bIfE] at hk
     by_cases e : fd (D.QA m) 7780 4095 = 3510
     · rw [e]
       rfl
-    · rw [ite_eq_right (by rw [beq_false e]; simp)] at hk
-      simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', memB_eq,
+    · rw [ite_eq_right (by rw [nbeqF e]; simp)] at hk
+      simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', memB_eq,
         Nat.beq_eq] at hk
       obtain ⟨h1, h2, h3⟩ := hk
       simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq,
@@ -284,10 +288,10 @@ theorem rowInv_eq (_hO : OrbOK) (h : LHChecks D) :
   · push Not at hex
     rw [h2 m hm fun f hf hcf => hex f hf hcf]
     have hk := allN_iff.1 h.rowInv m hm
-    rw [strictB_eq, bIf_eq] at hk
+    rw [KC.C690.gcSB, ON.bIfE] at hk
     by_contra hne
-    rw [ite_eq_right (by rw [beq_false (Ne.symm hne)]; simp)] at hk
-    simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', memB_eq,
+    rw [ite_eq_right (by rw [nbeqF (Ne.symm hne)]; simp)] at hk
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', memB_eq,
       Nat.beq_eq] at hk
     obtain ⟨k1, k2, k3⟩ := hk
     exact hex _ k1 ((hc _ k1).2 k2) (by rw [rowR_get k1]; exact k3)
@@ -303,8 +307,8 @@ theorem farK_spec (h : LHChecks D) :
       ∀ m < 14080, farB D.QA m = true → fd (D.QA m) 7792 16383 < fd D.mt 80 16383 := by
   have hf := h.far
   unfold farW farK at hf
-  rw [strictB_eq] at hf
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hf
+  rw [KC.C690.gcSB] at hf
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hf
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hf
   refine ⟨h1, h2, fun m hm => ?_, fun l hl => ?_, h5, h6, h7, fun m hm hfm => ?_⟩
   · have := allN_iff.1 h3 m hm
@@ -312,12 +316,12 @@ theorem farK_spec (h : LHChecks D) :
   · have := allN_iff.1 h4 l hl
     rwa [memB_eq] at this
   · have := allN_iff.1 h8 m hm
-    rw [bIf_eq, ite_eq_left hfm, Nat.blt_eq] at this
+    rw [ON.bIfE, ite_eq_left hfm, Nat.blt_eq] at this
     exact this
 
 theorem isFar_eq {m : Nat} (hm : m < 14080) : isFar (rowInvD D) m = farB D.QA m := by
   unfold isFar farB
-  rw [rowInv_get hm, bAnd_eq, notB_eq]
+  rw [rowInv_get hm, KC.C690.gcBA, notB_eq]
   rfl
 
 theorem v0_eq (_hO : OrbOK) (h : LHChecks D) :
@@ -407,7 +411,7 @@ theorem recon_im (hO : OrbOK) (h : LHChecks D) :
       rw [get!_set! _ (by rw [hs]; omega) (by rw [hs]; omega)]
       by_cases e : 1 + j = k
       · subst e
-        rw [ite_eq_left rfl, cpar, clab, hv _ (by omega), getElem!_map' _ _ (by change _ < 6; exact hl),
+        rw [ite_eq_left rfl, cpar, clab, hv _ (by omega), getElem!_map_lt _ _ (by change _ < 6; exact hl),
           uImg_get _ hl]
         have hb : uiK (fd (D.C (1 + j)) 24 7) < 3510 := by
           rw [← uImg_get _ hl]
@@ -429,7 +433,7 @@ theorem lhUTab_TR (hO : OrbOK) (h : LHChecks D) : TR 3510 (lhUTab orbL) (ent D.u
     intro k hk k' hk' e
     obtain ⟨-, hpos, -⟩ := swapK_spec h.swap
     unfold posK at hpos
-    rw [bAnd_eq, Bool.and_eq_true] at hpos
+    rw [KC.C690.gcBA, Bool.and_eq_true] at hpos
     have e1 : fd (D.C (fd (D.C k) 0 4095)) 27 4095 = k := Nat.eq_of_beq_eq_true (allN_iff.1 hpos.1 k hk)
     have e2 : fd (D.C (fd (D.C k') 0 4095)) 27 4095 = k' :=
       Nat.eq_of_beq_eq_true (allN_iff.1 hpos.1 k' hk')
@@ -526,14 +530,14 @@ theorem phiW_succ (op ol qa qb qbi f g m : Nat) : phiW op ol qa qb qbi (f + 1) g
       (e14 qb (phiW op ol qa qb qbi f (ent op g) (e14 qbi m)))
       (e14 qa (phiW op ol qa qb qbi f (ent op g) (e14 qa m)))
       (Nat.beq (ent ol g) 1)) (e14 qa m) (Nat.beq g 0) = _
-  simp only [nIf_eq, Nat.beq_eq]
+  simp only [KC.SlpM.chk_nIf, Nat.beq_eq]
 
 theorem flat_spec (h : LHChecks D) {m : Nat} (hm : m < 14080) :
     e14 D.qa m = fd (D.QA m) 7722 16383 ∧ e14 D.qb m = fd (D.QA m) 7736 16383 ∧
       e14 D.qbi m < 14080 ∧ e14 D.qb (e14 D.qbi m) = m := by
   have := allN_iff.1 h.flat m hm
-  rw [strictB_eq] at this
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at this
+  rw [KC.C690.gcSB] at this
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at this
   exact this
 
 theorem sbA_lt {m y : Nat} (hy : (sb (D.QA m)).testBit y = true) : y < 3510 := by
@@ -633,7 +637,7 @@ theorem phi_facts (hO : OrbOK) (h : LHChecks D) {l m : Nat} (hl : l < 7) (hm : m
       bitsOfNat (sb (D.QA (e14 (D.ph l) m))) := by
   have hk := h.phi l hl
   unfold phiK at hk
-  rw [strictB_eq, strictB_eq] at hk
+  rw [KC.C690.gcSB, KC.C690.gcSB] at hk
   have he := Nat.eq_of_beq_eq_true (allN_iff.1 hk m hm)
   have hxl : xiK l < 3510 := xiK_lt l hl
   have hd : dep D.op 12 (xiK l) = true := by rw [h.op]; exact xi_dep l hl
@@ -671,11 +675,11 @@ theorem phi_eq (hO : OrbOK) (h : LHChecks D) : mkPhi (tauAll orbL) (orbDec D.QA)
   refine ext_get! (N := 7) (by simp [mkPhi, xiGens]) (by simp [phiDec]) fun l hl => ?_
   refine ext_get! (N := 14080) ?_ (phiDec_get hl (by decide : 0 < 14080)).1 fun m hm => ?_
   · unfold mkPhi
-    rw [getElem!_map' _ _ (by change l < 7; exact hl)]
+    rw [getElem!_map_lt _ _ (by change l < 7; exact hl)]
     simp
   · rw [(phiDec_get hl hm).2.1]
     unfold mkPhi
-    rw [getElem!_map' _ _ (by change l < 7; exact hl), xiGens_get l hl,
+    rw [getElem!_map_lt _ _ (by change l < 7; exact hl), xiGens_get l hl,
       getElem!_pos _ m (by simpa using hm), Array.getElem_ofFn]
     change UInt32.ofNat ((orbDec D.QA).find (imgBits (tauAll orbL)[xiK l]! (orbDec D.QA).sets[m]!)) = _
     rw [orbDec_sets _ hm, (phi_facts hO h hl hm).2,
@@ -693,7 +697,7 @@ theorem c_phi (hO : OrbOK) (h : LHChecks D) :
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   obtain ⟨-, -, -, hxi, -⟩ := farK_spec h
   refine ⟨⟨⟨hxl, by rw [B0_at h hxl]; exact hxi l hl⟩, (phiDec_get hl (by decide : 0 < 14080)).1⟩, ?_⟩
-  refine CFSG.Sporadic.Th.parAll_eq_true_of fun m hm => ?_
+  refine KC.VecK.parAll_of fun m hm => ?_
   rw [Bool.and_eq_true, decide_eq_true_eq, (phiDec_get hl hm).2.2]
   obtain ⟨p1, p2⟩ := phi_facts hO h hl hm
   refine ⟨p1, ?_⟩

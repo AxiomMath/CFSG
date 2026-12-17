@@ -18,7 +18,7 @@ variable {H : Type} [Group H]
 theorem NotExc.of_cqEquiv {H' : Type} [Group H'] {X : Subgroup H} {K : Subgroup H'}
     (e : (↥X ⧸ center ↥X) ≃* (↥K ⧸ center ↥K)) (hK : NotExc K) : NotExc X := by
   refine ⟨fun ⟨f⟩ => hK.1 ⟨e.symm.trans f⟩, fun ⟨p, f, hp, hp2, hmodel⟩ => hK.2 ⟨p, f, hp, hp2, ?_⟩⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel
+  exact Blueprint.LieModel.of_mulEquiv e hmodel
 
 theorem Sol78Links.single {L₀ L₁ T₀ T₁ : Subgroup H} {s : H}
     (hT₀ : IsPGroup 2 T₀) (hT₁ : IsPGroup 2 T₁)

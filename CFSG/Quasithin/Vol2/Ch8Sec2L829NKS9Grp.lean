@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKSweep
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Grp
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKFork
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -109,7 +110,7 @@ theorem nk_s9_group_data (hL32 : NKLeafL32)
         calc A * X = (A * X * A⁻¹ * X⁻¹) * (X * A) := by group
           _ = X * A := by rw [h1, one_mul]
       exact h2.symm
-    rw [center_eq_bot_of_simple_nonab hs hna, Subgroup.mem_bot] at hcenAk
+    rw [center_eq_bot_of_simple' hs hna, Subgroup.mem_bot] at hcenAk
     have h1 : (QuotientGroup.mk bk : E2.StarQuot (H ⊓ M) H) = 1 := congrArg Subtype.val hcenAk
     rw [hbkav, QuotientGroup.eq_one_iff] at h1
     exact Subgroup.mem_subgroupOf.mp h1

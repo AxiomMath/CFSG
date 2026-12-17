@@ -59,7 +59,7 @@ theorem s16t_barSub_eq_bot_of_gammaSet_of_case168_1 (D : Data G) (hx : DataExt D
     have hlt : E3.mQuot (conjSubgroup V g) B < E3.sParam hVel := by
       rw [E3.mQuot_add hBA hAg, hB1, hAq, hk, hs]
       omega
-    exact (E3.e3_6 hVel hBA hAg hlt (B2F.isPGroup_of_isElemAbelian hV)).1.symm
+    exact (E3.e3_6 hVel hBA hAg hlt (G92.isPGroup_two_of_elem hV)).1.symm
   have hmem : barSub ⊥ V hV A ∈ calABar 2 D.M ⊥ V hV :=
     s16c167_barSub_mem_calABar_of_hyperplanes hV rfl hAM hAst hAel hne hhyp
   have h2 : 2 ≤ aBar D.M ⊥ V hV := E3.le_aParam_of_mem_aSet (by norm_num) hmem
@@ -75,7 +75,7 @@ theorem s16t_insp_of_case168_1 (D : Data G) (hx : DataExt D)
   have h3σ : 3 ∈ D.sig := by
     rw [h1.2.2.2]
     exact Set.mem_singleton 3
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 h3σ
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 h3σ
   obtain ⟨B, hBM, hBp, hBc, hBV₁⟩ :=
     s16t_exists_noncyclic_cent_of_case168_1 D hc.setting.hyp151 h1
   have hv : v1Sub D.M ⊥ V hV L = ⊥ :=

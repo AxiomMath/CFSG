@@ -51,3 +51,79 @@ variable {G : Type*} [Group G] [Finite G]
           y * (e z : GL (Fin 3) K) * y⁻¹
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck159
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
+variable {K : Type} [Field K]
+
+public theorem hessGlAutC (σ : K ≃+* K) : glAut σ (cycThree : GL (Fin 3) K) = cycThree := by
+  apply Units.ext
+  rw [coe_glAut, coe_cycThree]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck159
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck159
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
+variable {K : Type} [Field K] {τ : K}
+
+public theorem hessGlAutD (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hσ : σ τ = τ) :
+    glAut σ (diagTau hτ) = diagTau hτ := by
+  apply Units.ext
+  rw [coe_glAut, coe_diagTau]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [hσ]
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck159
+
+namespace CFSG.RankThree.PartTwo.Sec19.Step1914MoreSProof
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.Assembly.LowTwoRank
+open CFSG.Assembly.RankThreeEven (projImage)
+variable {K : Type} [Field K]
+
+public theorem isTypeC_map_conj {π : Bool} {q : ℕ} {D : Subgroup (GL (Fin 3) K)}
+    (hD : IsTypeC π q K D) {g : GL (Fin 3) K} (hg : g ∈ glPi π 3 q K) :
+    IsTypeC π q K (D.map (MulAut.conj g).toMonoidHom) := by
+  obtain ⟨hDH, hD3, hD9, b, hb, hbD⟩ := hD
+  have hconj : ∀ d : GL (Fin 3) K, (MulAut.conj g).toMonoidHom d = g * d * g⁻¹ := fun d => rfl
+  refine ⟨?_, ?_, ?_, fun i => (g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i, ?_, ?_⟩
+  · rintro _ ⟨d, hd, rfl⟩
+    rw [hconj]
+    exact mul_mem (mul_mem hg (hDH hd)) (inv_mem hg)
+  · rintro _ ⟨d, hd, rfl⟩
+    rw [hconj, conj_pow]
+    have h3 := hD3 d hd
+    rw [commute_of_mem_statedScalars h3 g, mul_inv_cancel_right]
+    exact h3
+  · have hmap : (D.map (MulAut.conj g).toMonoidHom).map
+        (QuotientGroup.mk' (StatedScalars (Fin 3) K)) =
+        (D.map (QuotientGroup.mk' (StatedScalars (Fin 3) K))).map
+          (MulAut.conj (QuotientGroup.mk' (StatedScalars (Fin 3) K) g)).toMonoidHom := by
+      rw [Subgroup.map_map, Subgroup.map_map]
+      congr 1
+    rw [hmap, Subgroup.card_map_of_injective (MulAut.conj _).injective, hD9]
+  · have hinj : LinearMap.ker (Matrix.mulVecLin (g : Matrix (Fin 3) (Fin 3) K)) = ⊥ := by
+      rw [LinearMap.ker_eq_bot]
+      intro v w hvw
+      have h1 := congrArg (fun u => ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ u) hvw
+      simpa [Matrix.mulVec_mulVec] using h1
+    have h : LinearIndependent K ((Matrix.mulVecLin (g : Matrix (Fin 3) (Fin 3) K)) ∘ b) :=
+      hb.map' _ hinj
+    exact h
+  · rintro _ ⟨d, hd, rfl⟩ i
+    obtain ⟨c, hc⟩ := hbD d hd i
+    refine ⟨c, ?_⟩
+    rw [hconj, Units.val_mul, Units.val_mul, Matrix.mulVec_mulVec, Matrix.mul_assoc,
+      Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one,
+      ← Matrix.mulVec_mulVec, hc, Matrix.mulVec_smul]
+
+end CFSG.RankThree.PartTwo.Sec19.Step1914MoreSProof

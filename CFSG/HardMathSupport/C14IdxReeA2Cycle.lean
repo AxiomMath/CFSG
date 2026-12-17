@@ -330,10 +330,10 @@ theorem rootDiagUnit_coordTuple_mem_closure_of_reeA2Cycle
   let bα : Fin ReeTag.F4.tag.rank → Lˣ := fun i => c α ^ corootPair α (Pi.single i 1)
   let bβ : Fin ReeTag.F4.tag.rank → Lˣ := fun i => c β ^ corootPair β (Pi.single i 1)
   have hbαadj : rootDiagUnit ReeTag.F4.tag bα ∈ adjointGroup ReeTag.F4.tag L :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mem_torusGroup bα)
   have hbβadj : rootDiagUnit ReeTag.F4.tag bβ ∈ adjointGroup ReeTag.F4.tag L :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mem_torusGroup bβ)
   have hσd₂ : twistMap F n (rootDiagUnit ReeTag.F4.tag (coordTuple O₂ c)) =
       rootDiagUnit ReeTag.F4.tag (coordTuple (O₂.image θ) c) := by

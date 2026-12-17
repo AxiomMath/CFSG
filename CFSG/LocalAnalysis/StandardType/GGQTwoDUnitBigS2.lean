@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoFrame
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitBigS1
 import CFSG.ClassicalInvolution.RouteD.TWYType
 import CFSG.GroupTheory.WeirSylow.OrthogonalTori
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Prod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -69,12 +70,6 @@ private theorem qtwoDB44_s2_polar_qL {L : Type} [Field L] [Algebra (ZMod 2) L] {
   rw [h]
   simpa only [LinearMap.compl₂_apply, LinearMap.mulLeft_apply] using
     qtwoDB44_s2_beta_key hζ hζβ hβalt u v
-
-private theorem qtwoDB44_s2_polar_pi {K : Type} [Field K] {ι : Type} [Fintype ι]
-    {V : ι → Type} [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)]
-    (Q : ∀ i, QuadraticForm K (V i)) (x y : ∀ i, V i) :
-    QuadraticMap.polar (QuadraticMap.pi Q) x y = ∑ i, QuadraticMap.polar (Q i) (x i) (y i) := by
-  simp [QuadraticMap.polar, QuadraticMap.pi_apply, Finset.sum_sub_distrib]
 
 private theorem qtwoDB44_s2_beta_alt {L : Type} [Field L] [Algebra (ZMod 2) L]
     {n : ℕ} {Φ : (Fin n → L) ≃ₗ[ZMod 2] (Fin n ⊕ Fin n → ZMod 2)}

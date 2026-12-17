@@ -71,14 +71,10 @@ public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -90,7 +86,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -115,11 +110,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSyl
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -148,8 +138,15 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -224,14 +221,6 @@ theorem list_pair_of_card
     rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr rfl
-
-theorem list_ne_top_of_ne (hcard : ∀ j < L.size, Nat.card (Y j) = L[j]! * 2 ^ k)
-    (hΓ : Nat.card Γ = N * 2 ^ k) {a : ℕ} (hN : latSz L N a ≠ N) :
-    memberOrTop L.size Y a ≠ ⊤ := by
-  intro h
-  have h1 := congrArg (fun Z : Subgroup Γ => Nat.card Z) h
-  rw [list_card hcard hΓ, Subgroup.card_top, hΓ] at h1
-  exact hN (Nat.eq_of_mul_eq_mul_right (by positivity) h1)
 
 variable {s : TauCeti.SporadicName} [Finite Γ]
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieTorus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieNumerics
 import CFSG.GroupTheory.WeirSylow.GL
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,14 +16,6 @@ section Generic
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
 
-theorem mem_normalizer_of_conj_mem (H : Subgroup K) {g : K} (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set K) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hinj : Function.Injective (MulAut.conj g : K →* K) := (MulAut.conj g).injective
-  refine Subgroup.eq_of_le_of_card_ge ?_ (Subgroup.card_map_of_injective hinj).ge
-  rintro _ ⟨h, hh, rfl⟩
-  simpa [MulAut.conj_apply] using hg h hh
-
 theorem normalizerMovesLines_range_twisted [Fact p.Prime] {a r : ℕ} (hr : 2 ≤ r)
     (Ψ : (Fin r → Multiplicative (ZMod (p ^ a))) →* K) (hΨ : Function.Injective Ψ)
     (hswap : ∀ i j : Fin r, ∃ g : K, ∀ c, g * Ψ c * g⁻¹ = Ψ (c ∘ Equiv.swap i j))
@@ -33,7 +26,7 @@ theorem normalizerMovesLines_range_twisted [Fact p.Prime] {a r : ℕ} (hr : 2 �
   have hnorm : ∀ g : K, (∀ c, ∃ d, g * Ψ c * g⁻¹ = Ψ d) →
       g ∈ Subgroup.normalizer (Ψ.range : Set K) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply ksm_mem_normalizer_of_map_le
     rintro _ ⟨c, rfl⟩
     obtain ⟨d, hd⟩ := hg c
     rw [hd]
@@ -58,7 +51,7 @@ theorem normalizerMovesLines_range_sumZero [Fact p.Prime] {a r : ℕ} (hr : 3 �
   refine normalizerMovesLines_of_sumZeroFrame hr hpr Ψ.range (MonoidHom.ofInjective hΨ) ?_
   intro i j
   obtain ⟨g, hg⟩ := hswap i j
-  refine ⟨g, mem_normalizer_of_conj_mem _ ?_, fun c => ?_⟩
+  refine ⟨g, ksm_mem_normalizer_of_map_le _ ?_, fun c => ?_⟩
   · rintro _ ⟨c, rfl⟩
     obtain ⟨c', -, hc'⟩ := hg c
     rw [hc']
@@ -229,7 +222,7 @@ theorem factorization_card_projSL [Fact p.Prime] (hp2 : p ≠ 2) [Finite F] [NeZ
   have hGL := CFSG.GroupTheory.WeirSylow.factorization_card_GL hodd F hpq' n
   rw [← card_projSL_mul (F := F) (n := n),
     Nat.factorization_mul (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne') (by omega),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hN] at hGL
   have hcard : Fintype.card F = Nat.card F := Nat.card_eq_fintype_card.symm
   rw [hcard] at hGL

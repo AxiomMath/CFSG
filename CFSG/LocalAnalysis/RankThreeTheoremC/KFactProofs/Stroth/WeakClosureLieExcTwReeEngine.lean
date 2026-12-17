@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTwReeLift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTwMove
 public import CFSG.RankThree.PartOne.K128.ReeSector
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -34,7 +36,7 @@ theorem tw_mem_normalizer_sylow_of_comm [Finite G] {p : ℕ} [Fact p.Prime] (P :
     have hzk : (c * s * c⁻¹) ^ p ^ k = 1 := by
       rw [conj_pow, hsk]
       simp
-    exact tw_mem_sylow_of_commute P hzk fun t ht => hT t (hPT ht) _ hzT
+    exact mem_sylow_of_commute P hzk fun t ht => hT t (hPT ht) _ hzT
   rw [Subgroup.mem_normalizer_iff]
   intro x
   refine ⟨fun hx => key hc x hx, fun hx => ?_⟩
@@ -49,7 +51,7 @@ theorem tw_normalizerMovesLines_of_comm [Finite G] {p : ℕ} [Fact p.Prime] (P :
     NormalizerMovesLines p (P : Subgroup G) := by
   intro A hAP hA
   rcases exists_not_normalizes_of_commutator_fpf (E := A) (A := A) le_rfl hA (c₁ := c₁)
-    (c₂ := c₂) (fun x hx hxu => hfpf x (hAP hx) (tw_pow_eq_one_of_card_eq_prime hA hx) hxu) with
+    (c₂ := c₂) (fun x hx hxu => hfpf x (hAP hx) (pow_eq_one_of_card_eq_prime hA hx) hxu) with
     h | h
   · exact ⟨c₁, tw_mem_normalizer_sylow_of_comm P hT hPT h₁, h⟩
   · exact ⟨c₂, tw_mem_normalizer_sylow_of_comm P hT hPT h₂, h⟩
@@ -64,7 +66,7 @@ theorem weylTuple_eq_inv_of_neg {u : WeylGroup τ} (hu : ∀ x : Fin τ.rank →
     (b : Fin τ.rank → Lˣ) : weylTuple u b = b⁻¹ := by
   funext i
   have h1 : weylTuple u b i = rootChar b (u⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ)) := rfl
-  rw [h1, hu, ← neg_one_zsmul, rootChar_zsmul, CTTorus.rootChar_single, zpow_neg_one]
+  rw [h1, hu, ← neg_one_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, CTTorus.rootChar_single, zpow_neg_one]
   rfl
 
 theorem tuple_eq_one_of_inv {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {b : Fin τ.rank → Lˣ}

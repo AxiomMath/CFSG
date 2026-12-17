@@ -135,7 +135,7 @@ theorem uniqIsolated_E8 (χ : Multiplicative (Fin Tag.E8.rank → ℤ) →* ℤ�
     UniqIsolated .E8 χ := by
   have hc : ∀ ρ < e8SignReps.length,
       uniqIsolatedCheck .E8 (listMask (e8SignReps.getD ρ [])) = true := by decide +kernel
-  exact uniqIsolated_of_orbitCheck e8SignOrbit_check
+  exact uniqIsolated_of_orbitCheck CertificateChecks.Batch3952.e8SignOrbit_check_0
     (fun ρ hρ => uniqIsolated_of_check (hc ρ hρ)) χ
 
 

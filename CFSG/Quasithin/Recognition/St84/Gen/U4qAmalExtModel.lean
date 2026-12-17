@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalExtend
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherMaximalParabolics
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -47,7 +50,7 @@ theorem u4FieldInvol_mem_hypUnitriangular_iff (g : hypSU h 2 0) :
 
 theorem u4FieldInvol_mem_hypBorel_iff (g : hypSU h 2 0) :
     u4FieldInvol h g ∈ hypBorel h 2 0 ↔ g ∈ hypBorel h 2 0 := by
-  rw [← parP_inf_parP2_eq_u4 h, Subgroup.mem_inf, Subgroup.mem_inf, u4FieldInvol_mem_parP_iff,
+  rw [← H13.Sec53F.Unit.parP_inf_parP2 h, Subgroup.mem_inf, Subgroup.mem_inf, u4FieldInvol_mem_parP_iff,
     u4FieldInvol_mem_parP2_iff]
 
 theorem sMat_map_bar (x y c : K) :
@@ -139,15 +142,9 @@ theorem not_forall_u4FieldInvol_mul_eq (w : hypSU h 2 0) :
   rw [hdet] at hdet1
   exact zero_ne_one hdet1
 
-theorem z2_cases_u4Ext : ∀ s : Multiplicative (ZMod 2), s = 1 ∨ s = Multiplicative.ofAdd 1 := by
-  decide
-
-theorem card_z2_u4Ext : Nat.card (Multiplicative (ZMod 2)) = 2 :=
-  (Nat.card_congr Multiplicative.toAdd).trans (Nat.card_zmod 2)
-
 theorem mem_zpowers_ofAdd_one_u4Ext (s : Multiplicative (ZMod 2)) :
     s ∈ Subgroup.zpowers (Multiplicative.ofAdd (1 : ZMod 2)) := by
-  rcases z2_cases_u4Ext s with rfl | rfl
+  rcases zmodTwo_cases s with rfl | rfl
   · exact Subgroup.one_mem _
   · exact Subgroup.mem_zpowers _
 
@@ -166,7 +163,7 @@ theorem u4FieldInvolHom_ofAdd_one :
 theorem u4FieldInvolHom_apply_mem {X : Subgroup (hypSU h 2 0)}
     (hX : ∀ g, u4FieldInvol h g ∈ X ↔ g ∈ X) (s : Multiplicative (ZMod 2)) {x : hypSU h 2 0}
     (hx : x ∈ X) : u4FieldInvolHom h s x ∈ X := by
-  rcases z2_cases_u4Ext s with rfl | rfl
+  rcases zmodTwo_cases s with rfl | rfl
   · rw [map_one, MulAut.one_apply]
     exact hx
   · rw [u4FieldInvolHom_ofAdd_one]
@@ -174,7 +171,7 @@ theorem u4FieldInvolHom_apply_mem {X : Subgroup (hypSU h 2 0)}
 
 theorem u4FieldInvolHom_apply_apply (s : Multiplicative (ZMod 2)) (x : hypSU h 2 0) :
     u4FieldInvolHom h s (u4FieldInvolHom h s x) = x := by
-  rcases z2_cases_u4Ext s with rfl | rfl
+  rcases zmodTwo_cases s with rfl | rfl
   · rw [map_one, MulAut.one_apply, MulAut.one_apply]
   · rw [u4FieldInvolHom_ofAdd_one, u4FieldInvol_apply_apply]
 
@@ -188,7 +185,7 @@ theorem index_range_inl_u4Ext :
     (SemidirectProduct.inl : hypSU h 2 0 →* u4ExtGroup h).range.index = 2 := by
   rw [SemidirectProduct.range_inl_eq_ker_rightHom, Subgroup.index_ker,
     MonoidHom.range_eq_top.mpr SemidirectProduct.rightHom_surjective, Subgroup.card_top,
-    card_z2_u4Ext]
+    card_multiplicative_zmod_two]
 
 theorem conj_inl_u4Ext (a : u4ExtGroup h) (x : hypSU h 2 0) :
     a * SemidirectProduct.inl x * a⁻¹ =
@@ -249,14 +246,14 @@ theorem card_u4ExtLift (X : Subgroup (hypSU h 2 0)) (hX : ∀ g, u4FieldInvol h 
       invFun := fun p => ⟨⟨p.1.1, p.2⟩, p.1.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, card_z2_u4Ext]
+  rw [Nat.card_congr e, Nat.card_prod, card_multiplicative_zmod_two]
 
 theorem index_u4ExtLift (X : Subgroup (hypSU h 2 0)) (hX : ∀ g, u4FieldInvol h g ∈ X ↔ g ∈ X) :
     (u4ExtLift h X hX).index = X.index := by
   have := CFSG.Quasithin.H13.U4Par.finite_hypSU h
   have h1 := (u4ExtLift h X hX).card_mul_index
   have h2 := X.card_mul_index
-  rw [card_u4ExtLift, SemidirectProduct.card, card_z2_u4Ext, ← h2] at h1
+  rw [card_u4ExtLift, SemidirectProduct.card, card_multiplicative_zmod_two, ← h2] at h1
   have hpos : 0 < Nat.card X * 2 := Nat.mul_pos Nat.card_pos (by norm_num)
   apply Nat.eq_of_mul_eq_mul_left hpos
   rw [h1]

@@ -5,12 +5,8 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4F61Sp
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61Mod
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22OuterData
 public import Certificates.Certificate2195
-public import Certificates.Certificate2202
-public import Certificates.Certificate2203
-public import Certificates.Certificate3029
 public import Certificates.Certificate3157
 public import Certificates.Certificate5139
-public import CFSG.Foundations
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.GH74.Uniqueness.SU.KI1r3FamBender
 public import CFSG.LieType.Ree.SuzukiSimple
@@ -38,10 +34,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.Th.F2Spec
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
 
 public section
 
@@ -68,7 +65,7 @@ theorem m22_e4_1 :
     ∃ u v : Equiv.Perm (Fin 22), u ∈ m22OutCentQ1.originalSubgroup ∧
     v ∈ m22OutCentQ1.originalSubgroup ∧ u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ u * u = 1 ∧ v * v = 1 ∧
       u * v = v * u :=
-  e4_search m22OutCentQ1 m22_outer_cent1.1 m22_e4_1_check
+  e4_search m22OutCentQ1 CertificateChecks.KernelSporSch.M22OC.ocent1.1 m22_e4_1_check
 
 theorem m22_e4_2_check : ((enumeration m22OutCentQ2).any fun u => (enumeration m22OutCentQ2).any fun v =>
       decide (u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ u * u = 1 ∧ v * v = 1 ∧ u * v = v * u)) = true :=
@@ -78,7 +75,7 @@ theorem m22_e4_2 :
     ∃ u v : Equiv.Perm (Fin 22), u ∈ m22OutCentQ2.originalSubgroup ∧
     v ∈ m22OutCentQ2.originalSubgroup ∧ u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v ∧ u * u = 1 ∧ v * v = 1 ∧
       u * v = v * u :=
-  e4_search m22OutCentQ2 m22_outer_cent2.1 m22_e4_2_check
+  e4_search m22OutCentQ2 CertificateChecks.KernelSporSch.M22OC.ocent2.1 m22_e4_2_check
 
 theorem exists_four_of_commuting {M : Type*} [Group M] [Finite M] (C : Subgroup M) {u v : M}
     (hu : u ∈ C) (hv : v ∈ C) (hu1 : u ≠ 1) (hv1 : v ≠ 1) (huv : u ≠ v) (hu2 : u * u = 1)
@@ -88,7 +85,7 @@ theorem exists_four_of_commuting {M : Type*} [Group M] [Finite M] (C : Subgroup 
   have hv2' : v ^ 2 = 1 := by rw [pow_two]; exact hv2
   have hvu : v ∉ Subgroup.zpowers u := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers_sq hu2' hmem with h | h
+    rcases mem_zpowers_of_sq hu2' hmem with h | h
     · exact hv1 h
     · exact huv h.symm
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two (a := u) (y := v)
@@ -116,7 +113,7 @@ theorem m22_outer_four :
       Open.IsElemAbelian 2 V ∧ Nat.card V = 4 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_outer_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -139,7 +136,7 @@ theorem m22_outer_four :
   refine ⟨V.map (MulAut.conj c).toMonoidHom, ?_, ?_, ?_⟩
   · rw [centralizerIn_conj _ hc]
     exact Subgroup.map_mono hV
-  · exact isElemAbelian_map_conj hVel c
+  · exact ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hVel c
   · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
     exact hVc
 
@@ -158,7 +155,7 @@ theorem fixed_four_of_cent {M : Type*} [Group M] {N : Subgroup M} {u : M} {α : 
     rw [hαg]
     calc u * (w : M) * u⁻¹ = (w : M) * u * u⁻¹ := by rw [← hc]
       _ = w := by group
-  · rw [SU1.isElemAbelian_iff] at hel ⊢
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hel ⊢
     obtain ⟨hc, hp⟩ := hel
     refine ⟨fun a ha b hb => Subtype.ext (hc a ha b hb), fun a ha => Subtype.ext ?_⟩
     simpa using hp a ha
@@ -168,14 +165,14 @@ theorem fixed_four_of_cent {M : Type*} [Group M] {N : Subgroup M} {u : M} {α : 
 theorem strictFix_M22 :
     StrictFix ↥NativeSporadic.M22 := by
   have : IsSimpleGroup NativeSporadic.M22 := fam_m22_simplicity.2.2
-  have hnab : ∃ a b : NativeSporadic.M22, a * b ≠ b * a := ⟨_, _, m22_gens_not_comm⟩
+  have hnab : ∃ a b : NativeSporadic.M22, a * b ≠ b * a := ⟨_, _, Monster.B.TwoA.Fischer.m22a_mul_m22b_ne⟩
   intro α hα
   by_cases hin : α ∈ inner NativeSporadic.M22
   · obtain ⟨g, rfl⟩ := hin
     exact four_group_fixed_of_inner hnab g hα
   · have hα2 : α * α = 1 := by rw [← pow_two]; exact hα
     obtain ⟨g, hg, hαg⟩ := exists_eq_conj_of_outer NativeSporadic.M22 m22Delta
-      m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hin
+      m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hin
     set u := g * m22Delta with hu
     have hδ' := inv_conj_mem NativeSporadic.M22 m22_delta_normalizes m22_delta_sq
     have huN : m22Delta⁻¹ * u ∈ NativeSporadic.M22 := by
@@ -199,7 +196,7 @@ theorem strictFix_M22 :
         calc (z : Equiv.Perm (Fin 22)) * (u * u) =
               u * (u * z * u⁻¹) * u⁻¹ * (u * u) := by rw [hz]
           _ = u * u * z := by group
-      rw [m22_center_eq_bot', Subgroup.mem_bot] at hc
+      rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot] at hc
       exact congrArg Subtype.val hc
     have hu1 : u ≠ 1 := by
       intro h1

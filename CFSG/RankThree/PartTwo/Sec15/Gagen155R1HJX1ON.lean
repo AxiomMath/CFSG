@@ -26,7 +26,7 @@ theorem le_normalizer_sSup_thetaComponentsAt (h45 : Sec4.Item4_5) (hTF : Theorem
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy d hdA)
   have hM : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hTF.sectionFourHyp
-      (Sec14.centralizer_singleton_ne_top hTF.isSimpleGroup hTF.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top hTF.isSimpleGroup hTF.nonabelian hd1)
   refine Sec14.le_normalizer_sSup (A := A) (S := 𝒳) fun Q hQ => ?_
   exact Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45 hM hAC hA.1
     ⟨3, le_rfl, by rw [hA.2]; norm_num⟩ Q (h𝒳 hQ)
@@ -106,7 +106,7 @@ theorem exists_kd (h48 : Sec4.Item4_8) (h134 : Item134) (h415 : Sec4.Item4_15)
   have hTF : TheoremFourHyp G := hR.toSec14Std.toSec13Data.toPartTwoStanding.toTheoremFourHyp
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hTF.sectionFourHyp
-      (Sec14.centralizer_singleton_ne_top hTF.isSimpleGroup hTF.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top hTF.isSimpleGroup hTF.nonabelian hd1)
   have hchar := solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hJq : IsQuasisimple
       (↥(inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G))) ⧸

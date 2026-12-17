@@ -171,3 +171,20 @@ theorem explicitRankOneModel_iff_fusionIsBenderGroup (G : Type*) [Group G] :
   rw [explicitLinearModel_iff, explicitUnitaryModel_iff, explicitSuzukiModel_iff]
 
 end CFSG.ShultStronglyClosedTI
+
+end
+
+namespace CFSG.ComponentClassification.GMS78
+open Subgroup
+open CFSG.Open
+open scoped MatrixGroups
+variable {Q : Type} [Group Q]
+
+public theorem nonempty_mulEquiv_psu3_of_stated {m : ℕ} (hm : 2 ≤ m)
+    (h : StatedClassicalModel Q .PSU 3 2 m) : Nonempty (Q ≃* PSU3 2 m) := by
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
+  have hcard : Nat.card K = 2 ^ (2 * m) := by rw [hK, ← pow_mul, mul_comm]
+  let e' : Q ≃* GLAProj (GLASUGroup (Fin 3) K (2 ^ m)) := e
+  exact ⟨e'.trans (CFSG.ShultStronglyClosedTI.glaSU3EquivNative m hm hcard)⟩
+
+end CFSG.ComponentClassification.GMS78

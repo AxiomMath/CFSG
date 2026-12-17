@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwistedF4Diag
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpRestInner
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -115,7 +116,7 @@ theorem rk2_inndiag_subset_inn_of_notDerived {lab : GLALabel} (hlab : GLAInLambd
   · dsimp only [GLARawDatum, CFSG.Assembly.LargeEvenRawDatum] at hQ ⊢
     by_cases hl : l = 3
     · rw [ite_eq_left hl] at hQ ⊢
-      have hodd : Odd (2 ^ n - 1) := ggOdd_two_pow_sub_one hn
+      have hodd : Odd (2 ^ n - 1) := odd_two_pow_sub_one' hn
       exact recipeLinear_inndiag (by
         simpa using Nat.Coprime.pow_right 2 (Nat.coprime_two_right.mpr hodd)) hQ
     · rw [ite_eq_right hl] at hQ ⊢
@@ -126,11 +127,11 @@ theorem rk2_inndiag_subset_inn_of_notDerived {lab : GLALabel} (hlab : GLAInLambd
       have hn2 : 1 ≤ n * 2 := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by norm_num))
       exact recipeLinear_inndiag (Nat.coprime_two_right.mpr (by
         rw [← pow_mul]
-        exact ggOdd_two_pow_sub_one hn2)) hQ
+        exact odd_two_pow_sub_one' hn2)) hQ
     · rw [ite_eq_right hl2] at hQ ⊢
       by_cases hl3 : l = 3
       · rw [ite_eq_left hl3] at hQ ⊢
-        have hodd : Odd (2 ^ n + 1) := CFSG.RankThree.PartTwo.Census.odd_two_pow_add_one hn
+        have hodd : Odd (2 ^ n + 1) := odd_two_pow_add_one_of_pos hn
         exact recipeUnitary_inndiag (by
           simpa using Nat.Coprime.pow_right 2 (Nat.coprime_two_right.mpr hodd)) hQ
       · rw [ite_eq_right hl3] at hQ ⊢
@@ -236,7 +237,7 @@ theorem rk2_card_le_of_le_inndiag (hinput : Rk2DiagIndexInput) {lab : GLALabel}
   have hInn : E ≤ (MulAut.conj : R →* MulAut R).range := hEinn E hE hEel.isPGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with hZ | hZ
   · have hconj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-      mulAut_conj_injective hZ
+      conj_injective_of_center_bot hZ
     let E' : Subgroup R := E.comap (MulAut.conj : R →* MulAut R)
     have hE'el : IsElemAbelian p E' := by
       constructor

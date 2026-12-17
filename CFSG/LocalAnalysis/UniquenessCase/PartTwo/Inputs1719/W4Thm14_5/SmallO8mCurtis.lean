@@ -15,8 +15,6 @@ import CFSG.LieType.TitsSimplicity.Descent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.Foundations
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -95,20 +93,13 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
 import CFSG.CGT.Timmesfeld75.Forms
 import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
 import CFSG.HardMathSupport.GuralnickMalle.CyclicTwo
@@ -124,6 +115,8 @@ import CFSG.RankThree.GF2n.SupIndepDecomp
 import CFSG.RankThree.GF2n.Tim79CentC
 import CFSG.RankThree.GF2n.Tim79CentL
 import CFSG.RankThree.GF2n.Tim79Mod
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -232,14 +225,14 @@ theorem curtisDatum_splitOver {K k : Type} [Field K] [Finite K] [CharP K 2] [Fie
   toFun g := Matrix.toLin' ((matHom m g).map φ)
   map_one' := by simp; rfl
   map_mul' g h := by
-    rw [map_mul, Matrix.map_mul, Matrix.toLin'_mul]
+    rw [map_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem naturalRep_apply {K k : Type} [Field K] [Field k] (m : ℕ) (b c : K)
     (φ : K →+* k) (g : spinGroup (quadMinus m K b c))
     (v : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → k) :
     naturalRep m b c φ g v = (mat m g).map φ *ᵥ v := by
-  simp [naturalRep, Matrix.toLin'_apply, matHom]
+  simp [naturalRep, Matrix.toLin'_apply', matHom]
 
 theorem naturalRep_isIrreducible {K : Type} [Field K] [Finite K] [CharP K 2]
     {m : ℕ} (hm : 4 ≤ m) {b c : K} (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -860,7 +853,7 @@ private theorem conj_shortWeyl_long {i j : Fin 3} (hij : i ≠ j) :
           ((minusFrame 4 b c).longWeyl hij true false)⁻¹ =
       twShortRoot 4 hirrQ i t (.ofAdd planeOne) := by
     intro t
-    rw [longWeyl_conj_twShortRoot, longWeylBool_true_false, Equiv.swap_apply_right, hsign,
+    rw [longWeyl_conj_twShortRoot, OddCT.longWeylBool_true_false, Equiv.swap_apply_right, hsign,
       one_smul]
   rw [shortWeyl_eq, shortWeyl_eq]
   calc

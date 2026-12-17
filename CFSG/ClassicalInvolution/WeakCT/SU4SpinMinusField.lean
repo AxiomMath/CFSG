@@ -70,7 +70,7 @@ theorem exists_kleinData {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf : f ≠ 
     refine h.trans ?_
     rw [hτ, hτ]
     ring
-  have h2K : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2K : (2 : GaloisField p (2 * f)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have h2F : (2 : GaloisField p f) ≠ 0 := fun h =>
     h2K (by rw [← map_ofNat (algebraMap (GaloisField p f) (GaloisField p (2 * f))) 2, h, map_zero])
   have hσω : unitaryInvolution (GaloisField p (2 * f)) p f (-φ ⟨0, 1⟩) =

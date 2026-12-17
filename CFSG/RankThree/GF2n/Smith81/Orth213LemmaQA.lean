@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Orth213LemmaQE
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

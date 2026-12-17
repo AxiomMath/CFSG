@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SL2Aut
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkModelDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

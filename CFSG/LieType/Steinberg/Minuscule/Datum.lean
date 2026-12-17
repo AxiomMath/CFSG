@@ -7,6 +7,8 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public noncomputable section
 
@@ -40,23 +42,6 @@ theorem roots_eq (hA : TauCeti.IsFiniteType τ.cartan) :
         rw [weylAction_mul_apply, ← hw, weylAction_simple, reflection_apply]
         rfl
       · exact absurd hj (Set.notMem_empty j)
-
-theorem weylAction_simple_apply (hA : TauCeti.IsFiniteType τ.cartan) (i : Fin τ.rank)
-    (γ : Fin τ.rank → ℤ) :
-    weylAction hA ((coxeterMatrix hA).toCoxeterSystem.simple i) γ = reflect τ i γ := by
-  rw [weylAction_simple, reflection_apply]
-  rfl
-
-theorem eq_single_of_support {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) {i : Fin τ.rank}
-    (h : ∀ k, k ≠ i → γ k = 0) : γ = Pi.single i 1 ∨ γ = -Pi.single i 1 := by
-  have e : γ = γ i • Pi.single i 1 := by
-    ext k
-    by_cases hk : k = i
-    · subst hk; simp
-    · simp [h k hk, Pi.single_eq_of_ne hk]
-  rcases hγ.eq_one_or_neg_one_of_eq_smul e with h1 | h1
-  · left; rw [e, h1, one_smul]
-  · right; rw [e, h1, neg_one_smul]
 
 theorem not_isRoot_two_smul (γ : Fin τ.rank → ℤ) : ¬ IsRoot τ (2 • γ) := by
   intro h
@@ -111,7 +96,7 @@ theorem nm_braidWord (i j : Fin τ.rank) :
   · rfl
   simp only [CoxeterSystem.braidWord, coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   by_cases h0 : τ.cartan i j = 0
-  · have h0' : τ.cartan j i = 0 := (hA.apply_eq_zero_iff).1 h0
+  · have h0' : τ.cartan j i = 0 := (hA.isGeneralizedCartan.zero_comm _ _).1 h0
     rw [h0, h0', zero_mul, TauCeti.coxeterOrder_zero]
     simp [CoxeterSystem.alternatingWord, hV.nm_comm k hij h0]
   · have h1 := hV.cartan_mul_cartan hij h0
@@ -254,11 +239,6 @@ theorem commutator_xm_commSign {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α
     · exact ⟨-1, Or.inr rfl, fun c d => by rw [hc, Int.cast_neg, Int.cast_one]⟩
   rw [commSign, dite_eq_left h]
   exact h.choose_spec.2 c d
-
-theorem eq_singleton_of_nodup {α : Type*} {l : List α} {q : α} (hl : l.Nodup)
-    (h : ∀ p, p ∈ l ↔ p = q) : l = [q] :=
-  List.perm_singleton.1 ((List.perm_ext_iff_of_nodup hl (List.nodup_singleton q)).2
-    fun p => by rw [h, List.mem_singleton])
 
 theorem minDatum_commutatorFormula (hpd : (τ.cartan.map (Int.cast : ℤ → ℚ)).PosDef)
     (Φ : Steinberg.RootSystem (Fin τ.rank)) (hΦ : Φ.roots = {γ | IsRoot τ γ})

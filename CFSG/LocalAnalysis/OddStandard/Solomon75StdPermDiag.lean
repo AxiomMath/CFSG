@@ -38,7 +38,7 @@ theorem commutator_comap_perfect (C : AhatData.CoverSetup n K) {Q : Subgroup (Pe
     have e₂ : b = l₂ * (l₂⁻¹ * b) := by group
     have : ⁅a, b⁆ = ⁅l₁, l₂⁆ := by
       rw [e₁, e₂]
-      exact (CFSG.SectionRank.commutatorElement_mul_mem_center l₁ l₂ hc₁ hc₂).trans (by simp)
+      exact (comm_mul_central l₁ l₂ hc₁ hc₂).trans (by simp)
     rw [this]
     exact Subgroup.commutator_mem_commutator hl₁ hl₂
 
@@ -135,7 +135,7 @@ theorem exists_diag_std (C : AhatData.CoverSetup n K) {α : MulAut K} {k : ℕ} 
     simp [this]
 
 theorem exists_diag (C : AhatData.CoverSetup n K) {α : MulAut K} {σ : Perm (Fin n)}
-    (h : C.Induces α σ) (hσ : σ * σ = 1) {m : ℕ} (hm : σ.support.card = 2 * m) (hm7 : 7 ≤ m) :
+    (h : C.Induces α σ) (hσ : σ * σ = 1) {m : ℕ} (hm : σ.supportFinset.card = 2 * m) (hm7 : 7 ≤ m) :
     ∃ r : K, IsPairLift C σ r ∧ ∃ Y : Subgroup K, Y ≤ fixSub α ∧
       (∀ y ∈ Y, y * r = r * y) ∧ ⁅Y, Y⁆ = Y ∧
       ∃ (β : Type) (_ : Fintype β) (_ : DecidableEq β), Nat.card β = m - 2 ∧

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits
 open Subgroup
 
 variable {P : Type*} [Group P]
-
-theorem commute_of_commute_sq_of_odd {x q : P} (hx : Odd (orderOf x))
-    (h : x ^ 2 * q = q * x ^ 2) : x * q = q * x := by
-  obtain ⟨m, hm⟩ := hx
-  have hx1 : x = (x ^ 2) ^ (m + 1) := by
-    rw [← pow_mul, show 2 * (m + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hx1]
-  exact Commute.pow_left h (m + 1)
 
 theorem exists_conj_eq_mul_pow {t x : P} (ht : t * t = 1) (htx : t * x * t⁻¹ = x⁻¹)
     (hx : Odd (orderOf x)) (k : ℕ) : ∃ j : ℕ, x⁻¹ ^ j * t * x ^ j = t * x ^ k := by
@@ -157,7 +150,7 @@ theorem card_le_four_of_dihedral [Finite P] {Q : Subgroup P} {t x : P} (ht : t *
   have hx2 : ∀ q ∈ Q, x ^ 2 * q * (x ^ 2)⁻¹ = q → q = 1 := by
     intro q hq h
     apply hfix q hq
-    apply commute_of_commute_sq_of_odd hx
+    apply GroupTheory.commute_of_sq_commute hx
     calc x ^ 2 * q = x ^ 2 * q * (x ^ 2)⁻¹ * x ^ 2 := by group
       _ = q * x ^ 2 := by rw [h]
   have hx1 : ∀ q ∈ Q, x * q * x⁻¹ = q → q = 1 := by

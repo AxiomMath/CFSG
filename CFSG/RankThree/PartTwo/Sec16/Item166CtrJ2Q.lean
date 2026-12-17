@@ -400,7 +400,7 @@ theorem inf_le_pCoreOf_or_nonempty
   let SstarG : Subgroup (↥(Y₀ ⊔ S) ⧸ Qg) := (S.subgroupOf (Y₀ ⊔ S)).map (QuotientGroup.mk' Qg)
   have hEnorm : E ≤ Subgroup.normalizer (Sstar : Set (↥Y₀ ⧸ Qy)) :=
     map_inf_le_normalizer_star (J := S ⊓ Y₀) inf_le_right
-      (CFSG.GroupTheory.FT63ChII.le_normalizer_inf_of_le hAS h.mem_y0Star.prop.1.1.2)
+      (Quasithin.H13.QRC.le_normalizer_inf hAS h.mem_y0Star.prop.1.1.2)
   have hKstar := ks166J2A5_at_star h hJ h1523 hK hJY hJperf hJA5 hAJ
   have h4 := hKstar.2.2.2.1 Sstar (map_inf_le_centralizer_star hSJ) (isPGroup_map_inf_star hS2)
     hEnorm

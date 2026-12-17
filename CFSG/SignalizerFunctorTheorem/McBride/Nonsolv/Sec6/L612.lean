@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Dichotomy
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
@@ -15,10 +14,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.StronglyEmbedded.ParityCriterion
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L511
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L513
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515g
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T517
 
 public section
 

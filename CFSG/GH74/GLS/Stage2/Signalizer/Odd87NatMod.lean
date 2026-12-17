@@ -208,7 +208,7 @@ theorem coprime_card_ker_proj : Nat.Coprime r (Nat.card (proj n F).ker) :=
     SpecialLinearGroup.toLin'_injective fun z hz => by
       obtain ⟨c, -, hmat⟩ := mem_scalars.mp (ker_proj n F ▸ hz : z ∈ scalars n F)
       refine ⟨(c : F), fun v => ?_⟩
-      rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, hmat, Matrix.scalar_apply]
+      rw [SpecialLinearGroup.toLin'_apply, hmat, Matrix.scalar_apply]
       ext i
       rw [Matrix.mulVec_diagonal]
       rfl

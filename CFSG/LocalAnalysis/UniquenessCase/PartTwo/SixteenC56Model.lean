@@ -496,3 +496,34 @@ theorem omega0_le_omega : S.omega0 ≤ S.omega := by
 end OmegaModel
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem r36_mul_self_eq_one {W : Type} [CommGroup W] (S : OmegaModel W) (w : W) :
+    w * w = 1 := by
+  apply S.vec_injective
+  rw [S.vec_mul, S.vec_one]
+  exact CharTwo.add_self_eq_zero (S.vec w)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaModel
+variable {W : Type} [CommGroup W] (S : OmegaModel W)
+
+public theorem finite_mulAut_theta (S : OmegaModel W) : Finite (MulAut W) := by
+  have : Finite W := Finite.of_injective (S.e : W → Multiplicative (OmI → S.K)) S.e.injective
+  exact Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaModel
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaModel
+
+public theorem toMat_injective {K : Type} :
+    Function.Injective (toMat : (OmI → K) → Matrix (Fin 2) (Fin 2) K) := by
+  intro v v' h
+  have h' := congrArg ofMat h
+  rwa [ofMat_toMat, ofMat_toMat] at h'
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaModel

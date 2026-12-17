@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C116Three.ModuleDefs
 public import CFSG.Quasithin.EmptyFaithful.R3c23Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.Quasithin.C116Three
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.R3c23 CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [CommGroup V]
-
-theorem l3_card_eq {L : Subgroup (MulAut V)} (hL : IsL32 L) : Nat.card ↥L = 168 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hL
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two hK
-
-theorem commV_le_of_piece {G : Subgroup (MulAut V)} {W C : Subgroup V} (h : B56Piece G W C) :
-    commV G ≤ W := by
-  rcases h with ⟨hW, -⟩ | ⟨hW, -⟩ | ⟨-, hc, -⟩
-  · rw [hW]; exact le_sup_left
-  · rw [hW]; exact le_sup_left
-  · exact hc
 
 private theorem fix_of_isPerfect {L : Subgroup (MulAut V)} (hperf : Group.IsPerfect ↥L)
     {C : Subgroup V} (hC : ∀ b ∈ L, ∀ c ∈ C, b c = c) {u : V} (hmem : ∀ b ∈ L, b u * u⁻¹ ∈ C) :
@@ -58,14 +47,14 @@ theorem pairData_l3 {G₁ G₂ : Subgroup (MulAut V)} {W₁ W₂ : Subgroup V}
     rw [← hinf]
     have h1 : b w * w⁻¹ ∈ W₁ :=
       W₁.mul_mem (hI₁ ⟨b, Subgroup.mem_sup_right hb⟩ w hw) (W₁.inv_mem hw)
-    have h2 : b w * w⁻¹ ∈ W₂ := commV_le_of_piece hp₂ (Subgroup.subset_closure ⟨b, hb, w, rfl⟩)
+    have h2 : b w * w⁻¹ ∈ W₂ := InternalSec.commV_le_of_b56Piece hp₂ (Subgroup.subset_closure ⟨b, hb, w, rfl⟩)
     exact Subgroup.mem_inf.2 ⟨h1, h2⟩
   have hmem₂ : ∀ w ∈ W₂, ∀ a ∈ G₁, a w * w⁻¹ ∈ fixV (G₁ ⊔ G₂) := by
     intro w hw a ha
     rw [← hinf]
     have h1 : a w * w⁻¹ ∈ W₂ :=
       W₂.mul_mem (hI₂ ⟨a, Subgroup.mem_sup_left ha⟩ w hw) (W₂.inv_mem hw)
-    have h2 : a w * w⁻¹ ∈ W₁ := commV_le_of_piece hp₁ (Subgroup.subset_closure ⟨a, ha, w, rfl⟩)
+    have h2 : a w * w⁻¹ ∈ W₁ := InternalSec.commV_le_of_b56Piece hp₁ (Subgroup.subset_closure ⟨a, ha, w, rfl⟩)
     exact Subgroup.mem_inf.2 ⟨h2, h1⟩
   exact
     { comm := hcomm
@@ -100,32 +89,6 @@ theorem projSub_isPGroup {G₁ G₂ Q : Subgroup (MulAut V)} (hcomm : ∀ a ∈ 
     exact G₂.inv_mem (G₂.pow_mem hy _)
   rw [hbot] at hmem1
   exact ⟨k, Subtype.ext (by simpa using Subgroup.mem_bot.1 hmem1)⟩
-
-private theorem l3Pair_conj_apply (τ a : MulAut V) (v : V) :
-    ((MulAut.conj τ).toMonoidHom a) v = τ (a (τ⁻¹ v)) := by
-  simp [MulAut.conj_apply]
-
-theorem commV_map_conj {G₁ G₂ : Subgroup (MulAut V)} {τ : MulAut V}
-    (h : G₂ = G₁.map (MulAut.conj τ).toMonoidHom) :
-    (commV G₁).map τ.toMonoidHom = commV G₂ := by
-  subst h
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro w ⟨a, ha, v, rfl⟩
-    show τ (a v * v⁻¹) ∈ commV _
-    have : τ (a v * v⁻¹) = ((MulAut.conj τ).toMonoidHom a) (τ v) * (τ v)⁻¹ := by
-      rw [l3Pair_conj_apply, map_mul, map_inv]
-      simp
-    rw [this]
-    exact Subgroup.subset_closure ⟨_, Subgroup.mem_map_of_mem _ ha, τ v, rfl⟩
-  · refine (Subgroup.closure_le _).2 ?_
-    rintro w ⟨x, hx, v, rfl⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
-    refine ⟨a (τ⁻¹ v) * (τ⁻¹ v)⁻¹, Subgroup.subset_closure ⟨a, ha, τ⁻¹ v, rfl⟩, ?_⟩
-    show τ (a (τ⁻¹ v) * (τ⁻¹ v)⁻¹) = _
-    rw [l3Pair_conj_apply, map_mul, map_inv]
-    simp
 
 theorem map_fixV_of_norm {J : Subgroup (MulAut V)} {τ : MulAut V} (h : ∀ l ∈ J, τ * l * τ⁻¹ ∈ J)
     (h' : ∀ l ∈ J, τ⁻¹ * l * τ ∈ J) : (fixV J).map τ.toMonoidHom = fixV J := by

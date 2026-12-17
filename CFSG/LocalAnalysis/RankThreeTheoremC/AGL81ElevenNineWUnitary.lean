@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenNineWIndex
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveUnitary
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Unitary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveBlockOK
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -13,7 +14,7 @@ open Matrix CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.LeviBlock
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
-open CFSG.RankThree.PartOne.OutStructure (exists_pow_eq_of_pow_eq ringAut_comm)
+open CFSG.RankThree.PartOne.OutStructure (exists_pow_eq_of_pow_eq)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndexP
 open CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus (IsWBlock)
@@ -93,7 +94,7 @@ theorem uniBlockOKPW {p : ℕ} [OddPrime p] (h : UnitaryFieldData 2 f K) (hε : 
     · exact absurd h1 hne
     · exact absurd h2.1 (by omega)
     · exact blockOK_gl_slP _ (two_le_of_isQuasisimple_specialLinear
-        (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq))
+        (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq))
 
 theorem uniBlockSub_eq_bot_or_isWBlock (h : UnitaryFieldData 2 f K) (hε : ε ≤ 1)
     {I : Finset ℕ} (hI : IsTopCut I t) (j : Option ↥I) :
@@ -217,7 +218,7 @@ theorem uniActsInnerlyW_of_compatP {p : ℕ} [OddPrime p]
     have h2 : ρ (uniConjSU A hA x) = ((MulAut.conjNormal a : MulAut ↥L) (ρ x) *
         (ρ (uniConjSU A hA x))⁻¹)⁻¹ * (MulAut.conjNormal a : MulAut ↥L) (ρ x) := by group
     rw [h2]
-    exact P.mul_mem (uniCenter_le_of_compParab hCP (Subgroup.inv_mem _ h1))
+    exact P.mul_mem (KFactProofs.FieldIndex.center_le_of_compParab hCP (Subgroup.inv_mem _ h1))
       ((Subgroup.mem_normalizer_iff.1 haN _).1 hx)
   set δ : Kˣ := GeneralLinearGroup.det A with hδ
   have hδn : h.norm (δ : K) = 1 := by
@@ -258,7 +259,7 @@ theorem uniActsInnerlyW_of_compatP {p : ℕ} [OddPrime p]
       Subtype.ext (by simp [s₁, uniConjSU_coe, mul_assoc])
     rw [e]
     exact hQA _ (hdQ' x hx)
-  have hs₁Q : s₁ ∈ Q := uniMem_of_normalizes_coverSub hCP ρ hρs hcomap.symm hs₁N
+  have hs₁Q : s₁ ∈ Q := KFactProofs.FieldIndex.mem_of_normalizes_coverSub hCP ρ hρs hcomap.symm hs₁N
   let φ₀ : ↥Q →* ↥Q := ((uniConjSU A hA).toMonoidHom.comp Q.subtype).codRestrict Q
     fun x => hQA x x.2
   have hφinj : Function.Injective φ₀ := fun x y hxy =>

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -33,33 +35,6 @@ theorem card_centralizer_perm_ten_of_pow_three {σ : Perm (Fin 10)} (h3 : σ ^ 3
   rw [Equiv.Perm.nat_card_centralizer, Fintype.card_fin, hsum, hrep, Multiset.prod_replicate,
     Multiset.toFinset_replicate, ite_eq_right_iff.mpr (by omega), Finset.prod_singleton,
     Multiset.count_replicate_self]
-
-theorem card_sup_dvd_of_le_normalizer {G : Type*} [Group G] [Finite G] (N I : Subgroup G)
-    (hI : I ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(N ⊔ I) ∣ Nat.card ↥N * Nat.card ↥I := by
-  set M := N ⊔ I with hM
-  have hNM : N ≤ M := le_sup_left
-  have hIM : I ≤ M := le_sup_right
-  have hMn : M ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hI
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMn
-  have htop : N.subgroupOf M ⊔ I.subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNM hIM, hM, Subgroup.subgroupOf_self]
-  have h1 : (N.subgroupOf M).index = (N.subgroupOf M).relIndex (I.subgroupOf M) := by
-    have := Subgroup.relIndex_sup_right (H := I.subgroupOf M) (K := N.subgroupOf M)
-    rw [sup_comm, htop, Subgroup.relIndex_top_right] at this
-    exact this
-  have h2 : (N.subgroupOf M).relIndex (I.subgroupOf M) ∣ Nat.card ↥(I.subgroupOf M) :=
-    Subgroup.index_dvd_card _
-  have h3 : Nat.card ↥(N.subgroupOf M) * (N.subgroupOf M).index = Nat.card ↥M :=
-    Subgroup.card_mul_index _
-  have hcN : Nat.card ↥(N.subgroupOf M) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv
-  have hcI : Nat.card ↥(I.subgroupOf M) = Nat.card ↥I :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIM).toEquiv
-  rw [← h3, hcN, h1]
-  rw [hcI] at h2
-  exact Nat.mul_dvd_mul_left _ h2
 
 theorem centralizer_le_zpowers_sup_of_a10 {X : Type*} [Group X] [Finite X]
     (φ : X ≃* alternatingGroup (Fin 10)) {x : X} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
@@ -118,7 +93,7 @@ theorem centralizer_le_zpowers_sup_of_a10 {X : Type*} [Group X] [Finite X]
     exact Subgroup.mem_centralizer_singleton_iff.mp (hKx hy)
   have hox : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hMdvd : Nat.card M ∣ 2520 * 3 := by
-    have := card_sup_dvd_of_le_normalizer K (Subgroup.zpowers x) hxN
+    have := GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct.card_dvd_product K (Subgroup.zpowers x) hxN
     rwa [hK7, Nat.card_zpowers, hox] at this
   have hKM : K ≤ M := le_sup_left
   have h2520 : 2520 ∣ Nat.card M := hK7 ▸ Subgroup.card_dvd_of_le hKM

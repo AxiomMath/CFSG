@@ -535,7 +535,7 @@ theorem exists_nbar
     exact c.co_ker g
   hι1 := by
     show gTw * (((c.co (xC x) : Fgrp 5) : Amb 5)) * gTw⁻¹ = x0 5
-    rw [c.hι1, gTw_x0]
+    rw [c.hι1, CertificateChecks.Batch5053.gTw_x0_4]
   hιQ := fun g => by
     show (gTw * ((c.co g : Fgrp 5) : Amb 5) * gTw⁻¹).1 = 1 ↔ (g : G) ∈ CxK x K
     rw [gTw_fst]
@@ -618,7 +618,7 @@ theorem exists_nbar0
         refine ⟨W, ?_, planeOf_twist c W⟩
         rwa [hTR]
     have hF'eq : F' = fam0G := by
-      rw [hFF', hf, fam1G_image_tw]
+      rw [hFF', hf, CertificateChecks.Batch5053.fam1G_image_tw_11]
     exact ⟨c.twist, hTR, F', hF'card, hF'eq, hF'mem, hF'P, hF'0 hF'eq⟩
 
 noncomputable abbrev N (c : Coord h) : Subgroup G :=

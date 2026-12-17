@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -49,8 +50,6 @@ theorem psl23_eq_one_iff {y : SL(2, ZMod 3)} : psl23 y = 1 ↔ y = 1 ∨ y = -1 
     · exact one_mem _
     · exact neg_one_mem_center_sl23
 
-private theorem sl23_pow_twelve : ∀ y : SL(2, ZMod 3), y ^ 12 = 1 := by decide
-
 private theorem sl23_conj_escape : ∀ y : SL(2, ZMod 3), y ≠ 1 → y ≠ -1 →
     ∃ h : SL(2, ZMod 3), ∀ k : Fin 12,
       h * y * h⁻¹ ≠ y ^ (k : ℕ) ∧ h * y * h⁻¹ ≠ -(y ^ (k : ℕ)) := by
@@ -69,7 +68,7 @@ theorem eq_one_of_forall_conj_mem_zpowers {x : PSL(2, ZMod 3)}
   have hy2 : y ≠ -1 := fun h => hne (psl23_eq_one_iff.mpr (.inr h))
   obtain ⟨h, hh⟩ := sl23_conj_escape y hy1 hy2
   obtain ⟨m, hm⟩ := mem_zpowers_iff.mp (hx (psl23 h))
-  have h12 : y ^ (12 : ℕ) = 1 := sl23_pow_twelve y
+  have h12 : y ^ (12 : ℕ) = 1 := sl2_three_pow_twelve y
   have hm' : y ^ m = y ^ ((m % 12).toNat : ℕ) := by
     rw [zpow_eq_zpow_emod' m h12, ← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg m
       (by norm_num))]
@@ -110,8 +109,6 @@ theorem exists_psl23_mul_ne : ∃ a b : PSL(2, ZMod 3), a * b ≠ b * a := by
   · exact h1 h.symm
   · exact h2 (by rw [h, neg_neg])
 
-private theorem one_ne_neg_one_sl23 : (1 : SL(2, ZMod 3)) ≠ -1 := by decide
-
 private theorem exists_sl23_four : ∃ c : SL(2, ZMod 3), c * c = -1 :=
   ⟨⟨!![0, 2; 1, 0], by rw [Matrix.det_fin_two_of]; decide⟩, by decide⟩
 
@@ -120,11 +117,11 @@ theorem exists_psl23_involution : ∃ a : PSL(2, ZMod 3), a ≠ 1 ∧ a ^ 2 = 1 
   have hc1 : c ≠ 1 := by
     rintro rfl
     rw [one_mul] at hc
-    exact one_ne_neg_one_sl23 hc
+    exact sl23_one_ne_neg hc
   have hc2 : c ≠ -1 := by
     rintro rfl
     rw [neg_mul_neg, one_mul] at hc
-    exact one_ne_neg_one_sl23 hc
+    exact sl23_one_ne_neg hc
   refine ⟨psl23 c, fun h1 => ?_, ?_⟩
   · rcases psl23_eq_one_iff.mp h1 with h | h
     · exact hc1 h
@@ -252,7 +249,7 @@ theorem OutNoA4.of_centerQuotient {X : Type*} [Group X] [Group.IsPerfect X]
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center X) q
   refine ⟨e.symm r', ⟨x, ?_⟩, hne⟩
   apply hinj
-  rw [OuterAutomorphisms.centerQuotient_conj, hq]
+  rw [PerfectAutomorphisms.centerQuotientHom_conj, hq]
   have h1 : ((e (e.symm r') : ↥(R.map ι)) : MulAut (X ⧸ center X)) = r' := by
     rw [e.apply_symm_apply]
   rw [← h1]

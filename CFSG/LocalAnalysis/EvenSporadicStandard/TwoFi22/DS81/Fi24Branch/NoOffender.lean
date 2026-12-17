@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeXE
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.NoOffenderTight
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -17,7 +19,7 @@ theorem center_XE_eq_bot
   obtain ⟨e⟩ := xe_equiv_m24 hm
   have h1 : (Subgroup.center ↥(S44.XE E)).map e.toMonoidHom = Subgroup.center (Carrier .M24) :=
     Subgroup.map_center_eq e
-  have h2 : Subgroup.center (Carrier .M24) = ⊥ := Sporadic.Schreier.m24_center_eq_bot'
+  have h2 : Subgroup.center (Carrier .M24) = ⊥ := RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
   rw [h2] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 h1
 
@@ -111,10 +113,6 @@ theorem card_inf_centralizer_eq (hm : M24Out G E t) (hA : A ≤ Nrm E) :
   rw [← h1, Subgroup.card_map_of_injective E.subtype_injective]
 
 end Image
-
-theorem exists_card_eq_two_pow_of_sq {H : Type*} [Group H] [Finite H] (h : ∀ x : H, x ^ 2 = 1) :
-    ∃ n : ℕ, Nat.card H = 2 ^ n :=
-  (IsPGroup.iff_card (p := 2)).1 fun x => ⟨1, by simpa using h x⟩
 
 theorem noOffender_of_m24Out
     [Finite G] (hm : M24Out G E t) {A : Subgroup G} (hA : A ≤ Nrm E)

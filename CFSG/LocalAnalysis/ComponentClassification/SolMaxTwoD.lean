@@ -7,7 +7,6 @@ public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -28,8 +27,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxTwoA
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -42,6 +39,7 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -59,7 +57,7 @@ variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X}
 theorem exists_fixed_layer_seven_of_two (S : Sig36 X t J 9 e E D)
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 9)} (hρJ : IsPermAction e ρJ) {f : X}
     (hfJ : f ∈ normalizer (J : Set X)) (hf2 : f * f = 1)
-    (h2 : (ρJ ⟨f, hfJ⟩).support.card = 2) :
+    (h2 : (ρJ ⟨f, hfJ⟩).supportFinset.card = 2) :
     ∃ (L₀ F : Subgroup X) (χ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 7))
       (DY : Finset (Fin 7)), L₀ ≤ J ∧
       L₀ ≤ centralizer ({t} : Set X) ⊓ centralizer ({f} : Set X) ∧
@@ -77,7 +75,7 @@ theorem exists_fixed_layer_seven_of_two (S : Sig36 X t J 9 e E D)
   have hL₀J' : L₀ ≤ J := hL₀J.trans inf_le_left
   have hL₀C : L₀ ≤ centralizer ({t} : Set X) ⊓ centralizer ({f} : Set X) :=
     le_inf (hL₀J'.trans S.pair.1.2.1) (hL₀J.trans inf_le_right)
-  have hβ : Fintype.card ↥((ρJ ⟨f, hfJ⟩).supportᶜ : Finset (Fin 9)) = 7 := by
+  have hβ : Fintype.card ↥((ρJ ⟨f, hfJ⟩).supportFinsetᶜ : Finset (Fin 9)) = 7 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h2]
   set π := Fintype.equivFinOfCardEq hβ with hπdef
   set χ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 7) := χ₀.trans π.altCongrHom
@@ -102,7 +100,7 @@ theorem exists_fixed_layer_seven_of_two (S : Sig36 X t J 9 e E D)
   have hFsq : ∀ x ∈ F, x * x = 1 := fun x hx => by rw [← sq]; exact hFsq' x hx
   have hFJ : F ≤ J := hFL₀.trans hL₀J'
   set κ : Fin 7 → Fin 9 := fun i =>
-    ((π.symm i : ↥((ρJ ⟨f, hfJ⟩).supportᶜ : Finset (Fin 9))) : Fin 9) with hκdef
+    ((π.symm i : ↥((ρJ ⟨f, hfJ⟩).supportFinsetᶜ : Finset (Fin 9))) : Fin 9) with hκdef
   have hκ : Function.Injective κ := fun i j hij => π.symm.injective (Subtype.ext hij)
   set DF : Finset (Fin 9) := DY.map ⟨κ, hκ⟩ with hDFdef
   have hDF : DF.card = 4 := by rw [hDFdef, Finset.card_map, hDY4]
@@ -113,7 +111,7 @@ theorem exists_fixed_layer_seven_of_two (S : Sig36 X t J 9 e E D)
   have hcore : ((e (x : J ⧸ pPrimeCore 2 J) : alternatingGroup (Fin 9)) : Perm (Fin 9)) =
       coreImage e (show (x₀ : X) ∈ J from x.2) := rfl
   rw [hcore, ← hx₀]
-  by_cases hωF : ω ∈ (ρJ ⟨f, hfJ⟩).supportᶜ
+  by_cases hωF : ω ∈ (ρJ ⟨f, hfJ⟩).supportFinsetᶜ
   ·
     set i := π ⟨ω, hωF⟩ with hidef
     have hiω : κ i = ω := by

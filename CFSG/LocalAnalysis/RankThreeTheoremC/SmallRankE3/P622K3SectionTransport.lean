@@ -23,51 +23,6 @@ private theorem normal_map_subgroupOf_map {X Y : Type} [Group X] [Group Y] (φ :
   refine Subgroup.mem_map.mpr ⟨y * x * y⁻¹, hc, ?_⟩
   simp only [map_mul, map_inv, hyg, hxn, Subgroup.coe_mul, Subgroup.coe_inv]
 
-theorem isSimpleSection_map_injective {X Y : Type} [Group X] [Group Y] (φ : X →* Y)
-    (hφ : Function.Injective φ) {H N : Subgroup X} (h : S622IsSimpleSection H N) :
-    S622IsSimpleSection (H.map φ) (N.map φ) := by
-  obtain ⟨hNH, hnorm, hne, hmax, hnc⟩ := h
-  unfold S622IsSimpleSection
-  refine ⟨Subgroup.map_mono hNH, normal_map_subgroupOf_map φ H N hNH, ?_, ?_, ?_⟩
-  · intro heq
-    exact hne (Subgroup.map_injective hφ heq)
-  · intro M hNM hMH hMn
-    have hrange : M ≤ φ.range := by
-      intro y hy
-      obtain ⟨x, _, rfl⟩ := Subgroup.mem_map.mp (hMH hy)
-      exact MonoidHom.mem_range.mpr ⟨x, rfl⟩
-    have hN0 : N ≤ M.comap φ := by
-      intro x hx
-      exact Subgroup.mem_comap.mpr (hNM (Subgroup.mem_map_of_mem φ hx))
-    have hH0 : M.comap φ ≤ H := by
-      intro x hx
-      obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp (hMH (Subgroup.mem_comap.mp hx))
-      have hyx' : y = x := hφ hyx
-      rw [← hyx']
-      exact hy
-    have hn0 : ((M.comap φ).subgroupOf H).Normal := by
-      refine ⟨fun n hn g => ?_⟩
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap] at hn ⊢
-      have hmem := hMn.conj_mem ⟨φ (n : X), Subgroup.mem_map_of_mem φ n.2⟩
-        (Subgroup.mem_subgroupOf.mpr hn) ⟨φ (g : X), Subgroup.mem_map_of_mem φ g.2⟩
-      rw [Subgroup.mem_subgroupOf] at hmem
-      simpa only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv] using hmem
-    rcases hmax (M.comap φ) hN0 hH0 hn0 with h0 | h0
-    · left
-      rw [← h0]
-      exact (Subgroup.map_comap_eq_self hrange).symm
-    · right
-      rw [← h0]
-      exact (Subgroup.map_comap_eq_self hrange).symm
-  · intro hall
-    apply hnc
-    intro a ha b hb
-    have hc := hall (φ a) (Subgroup.mem_map_of_mem φ ha) (φ b) (Subgroup.mem_map_of_mem φ hb)
-    obtain ⟨z, hz, hzeq⟩ := Subgroup.mem_map.mp hc
-    have hza : z = a * b * a⁻¹ * b⁻¹ := hφ (by rw [hzeq]; simp only [map_mul, map_inv])
-    rw [← hza]
-    exact hz
-
 theorem isSimpleSection_of_quotient_equiv {A : Type} [Group A] {H N : Subgroup A} (hNH : N ≤ H)
     [(N.subgroupOf H).Normal] {Q : Type} [Group Q] (e : ↥H ⧸ N.subgroupOf H ≃* Q)
     (hQ : IsSimpleGroup Q) (hnc : ∃ a b : Q, a * b ≠ b * a) : S622IsSimpleSection H N := by

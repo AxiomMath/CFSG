@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32A726b
 public import CFSG.Quasithin.H13.L32A715a
 public import CFSG.Quasithin.H13.L32A714a
 public import CFSG.Quasithin.H13.NQCoreP134
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,48 +15,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_or_eq_of_index_two_726 {S M T : Subgroup G} (hSM : S ≤ M) (hMT : M ≤ T)
-    (h2 : (S.subgroupOf T).index = 2) : M = S ∨ M = T := by
-  have hmul := Subgroup.relIndex_mul_relIndex S M T hSM hMT
-  rw [show S.relIndex T = 2 from h2] at hmul
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Dvd.intro _ hmul) with h | h
-  · left
-    exact le_antisymm (Subgroup.relIndex_eq_one.mp h) hSM
-  · right
-    rw [h] at hmul
-    have h1 : M.relIndex T = 1 := by omega
-    exact le_antisymm hMT (Subgroup.relIndex_eq_one.mp h1)
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_726 {S X Y : Subgroup G} (hS : IsSylowTwoOf S X) (hSY : S ≤ Y)
-    (hYX : Y ≤ X) : IsSylowTwoOf S Y := by
-  refine ⟨hSY, hS.2.1, fun h2 => hS.2.2 ?_⟩
-  have hmul := Subgroup.relIndex_mul_relIndex S Y X hSY hYX
-  exact h2.trans (Dvd.intro _ hmul)
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers_726 (d : G) :
-    Subgroup.centralizer ({d} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_singleton_iff] at hg
-  have hc : Commute g d := hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    rw [← hk, (hc.zpow_right k).eq, mul_inv_cancel_right]
-  · intro hx
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    have hc' : Commute g (d ^ k) := hc.zpow_right k
-    calc d ^ k = g⁻¹ * (d ^ k) * g := by
-          rw [mul_assoc, ← hc'.eq, ← mul_assoc, inv_mul_cancel, one_mul]
-      _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [hk]
-      _ = x := by group
 
 omit [Finite G] in
 theorem pCoreOf_ne_bot_of_le_centralizer_726 {d : G} (hd1 : d ≠ 1) (hd2 : d * d = 1)
@@ -66,27 +27,10 @@ theorem pCoreOf_ne_bot_of_le_centralizer_726 {d : G} (hd1 : d ≠ 1) (hd2 : d * 
     exact orderOf_eq_prime (by rw [pow_two]; exact hd2) hd1
   have hle : Subgroup.zpowers d ≤ pCoreOf 2 G0 :=
     le_pCoreOf_of_le_normalizer 2 (Subgroup.zpowers_le.mpr hdG0)
-      (hG0.trans (centralizer_le_normalizer_zpowers_726 d)) hp
+      (hG0.trans (ggCentralizer_le_normalizer_zpowers d)) hp
   intro h
   rw [h] at hle
   exact hd1 (Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers d)))
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_char_726 {S C : Subgroup G} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := normalizer_le_normalizer_map_of_characteristic (C.subgroupOf S)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCS] at h
-
-omit [Finite G] in
-theorem conjClosure_eq_of_le_normalizer_726 {Z M : Subgroup G}
-    (hM : M ≤ Subgroup.normalizer (Z : Set G)) : conjClosure Z M = Z := by
-  apply le_antisymm
-  · rw [conjClosure, Subgroup.closure_le]
-    rintro _ ⟨h, hh, z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp (hM hh) z).mp hz
-  · intro z hz
-    exact Subgroup.subset_closure ⟨1, M.one_mem, z, hz, by group⟩
 
 omit [Finite G] in
 theorem commutator_sup_pCoreOf_eq_o2z_726 {K : Subgroup G}
@@ -113,7 +57,7 @@ variable {T L V H D : Subgroup G}
 theorem pCoreOf_k_ne_bot_726 (hc : Ctx726 G T L V H D) : pCoreOf 2 (oTwoUpper H) ≠ ⊥ := by
   intro h
   have hK : CharTwo (oTwoUpper H) :=
-    CT.CharTwo.of_normal (charTwo_h_726 hc) (oTwoUpper_le H)
+    CharTwo.of_normal (charTwo_h_726 hc) (oTwoUpper_le H)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le H)).mpr
         (le_normalizer_oTwoUpper H))
   have hle : oTwoUpper H ≤ pCoreOf 2 (oTwoUpper H) := fun k hk => hK ⟨hk, by
@@ -159,7 +103,7 @@ theorem not_le_normalizer_l1_726 (hc : Ctx726 G T L V H D) {G0 : Subgroup G}
 
 theorem l1_le_k_726 (hc : Ctx726 G T L V H D) : L32A.l1 T L V ≤ oTwoUpper H := by
   rw [hc.l1_eq]
-  exact (oTwoUpper_le _).trans (o2z_le _)
+  exact (oTwoUpper_le _).trans (R727.o2z_le _)
 
 theorem isSQTKCat_of_pCoreOf_ne_bot_726 (hc : Ctx726 G T L V H D) {X : Subgroup G}
     (hX : pCoreOf 2 X ≠ ⊥) : CFSG.SectionRank.IsSQTKCat ↥X := by
@@ -192,8 +136,8 @@ theorem card_sylow_three_k_726 (hc : Ctx726 G T L V H D) (S : Sylow 3 ↥(oTwoUp
   obtain ⟨a, hcardK⟩ := exists_card_k_726 hc
   rw [Sylow.card_eq_multiplicity, hcardK]
   have h1 : (2 ^ a * 27).factorization 3 = 3 := by
-    rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply,
+    rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num),
       show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow]
     simp [Nat.Prime.factorization_self Nat.prime_three]
@@ -217,7 +161,7 @@ theorem commutator_sup_eq_l1_sup_726 (hc : Ctx726 G T L V H D) :
     rw [← commutator_sup_pCoreOf_eq_o2z_726 hP]
     exact le_sup_right
   have hZ3 : ∀ z ∈ o2z (oTwoUpper H), z ^ 3 ∈ pCoreOf 2 (oTwoUpper H) := fun z hz =>
-    pow_three_mem_K hc.three z (o2z_le _ hz)
+    pow_three_mem_K hc.three z (R727.o2z_le _ hz)
   rw [commutator_sup_pCoreOf_eq_o2z_726 hP, hc.l1_eq]
   exact (oTwoUpper_sup_pCoreOf_eq hQZ hZ3).symm
 
@@ -231,7 +175,7 @@ theorem isXi_td_726 (hc : Ctx726 G T L V H D) {Td : Subgroup G} (hTd : Td ≤ T)
   have hTK : Td ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     hTd.trans (t_le_normalizer_k_726 hc)
   have hfrat := commutator_sup_eq_l1_sup_726 hc
-  refine ⟨(A4.oTwoUpper_oTwoUpper H).symm, hTK, ?_, 3, Nat.prime_three, by norm_num,
+  refine ⟨(Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' H).symm, hTK, ?_, 3, Nat.prime_three, by norm_num,
     pow_three_mem_K hc.three, Or.inr ⟨?_, ?_⟩, ?_⟩
   ·
     have hle : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 (oTwoUpper H ⊔ Td) :=
@@ -289,7 +233,7 @@ theorem pCoreOf_h_le_td_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   have hTH := t_le_h_726 hc
   have hQT : pCoreOf 2 H ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_h_726 hc)
   have hQK : pCoreOf 2 H ⊓ oTwoUpper H ≤ pCoreOf 2 (oTwoUpper H) := by
-    rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le H) (le_normalizer_oTwoUpper H)]
+    rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H)]
     exact fun x hx => ⟨hx.2, hx.1⟩
   have key : ∀ q ∈ pCoreOf 2 H, ∀ w ∈ W, q * w * q⁻¹ ∈ W := by
     intro q hq w hw
@@ -316,10 +260,10 @@ theorem pCoreOf_h_le_td_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   have hR1T : pCoreOf 2 (L32A.l1 T L V ⊔ T) ≤ T := by
     have hL1H : L32A.l1 T L V ≤ H := (l1_le_k_726 hc).trans (oTwoUpper_le H)
     exact EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_le_726 (isSylowTwoOf_h_726 hc) le_sup_right (sup_le hL1H hTH))
+      (isSylowTwoOf_of_le_of_le' (isSylowTwoOf_h_726 hc) le_sup_right (sup_le hL1H hTH))
   have hsup : T ⊓ Subgroup.centralizer ({d} : Set G) ⊔ pCoreOf 2 H ≤ T :=
     sup_le inf_le_left hQT
-  rcases eq_or_eq_of_index_two_726 le_sup_left hsup (relIndex_td_726 hc hdD hdV htT htd) with
+  rcases eq_or_eq_of_index_two le_sup_left hsup (relIndex_td_726 hc hdD hdV htT htd) with
     h | h
   · rw [← h]
     exact le_sup_right
@@ -359,7 +303,7 @@ theorem isSylowTwoOf_td_g0_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
     (hHdG0 : H ⊓ Subgroup.centralizer ({d} : Set G) ≤ G0)
     (hG0 : G0 ≤ Subgroup.centralizer ({d} : Set G)) :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer ({d} : Set G)) G0 :=
-  isSylowTwoOf_of_le_726 (isSylowTwoOf_td_726 hc hdD hdV htT htd)
+  isSylowTwoOf_of_le_of_le' (isSylowTwoOf_td_726 hc hdD hdV htT htd)
     ((td_le_hd_726 hc d).trans hHdG0) hG0
 
 theorem pCoreOf_h_le_td_of_g0_726 (h3x : NQCore.Prop134ThreeExtraspecial)
@@ -394,7 +338,7 @@ theorem normalizer_char_le_726 (hc : Ctx726 G T L V H D) {C : Subgroup G}
     Subgroup.normalizer (C : Set G) ≤ H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact normalizer_le_of_le_normalizer_726 hc hC ((pCoreOf_isPGroup 2 H).to_le hCQ)
-    ((le_normalizer_pCoreOf 2 H).trans (normalizer_le_normalizer_char_726 hCQ hchar))
+    ((le_normalizer_pCoreOf 2 H).trans (normalizer_le_normalizer_of_characteristic hCQ hchar))
 
 theorem cgsIn_le_726 (hc : Ctx726 G T L V H D) {d : G} {G0 : Subgroup G}
     (hG0 : G0 ≤ Subgroup.centralizer ({d} : Set G)) :
@@ -432,7 +376,7 @@ theorem hypC23_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) (hdV : d �
   cgs := cgsIn_le_726 hc hG0
   sylow := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [conjClosure_eq_of_le_normalizer_726 (inf_le_left.trans (le_normalizer_pCoreOf 2 H))]
+    rw [conjClosure_eq_self_of_normalizes (inf_le_left.trans (le_normalizer_pCoreOf 2 H))]
     refine ⟨le_rfl, pCoreOf_isPGroup 2 H, ?_⟩
     rw [Subgroup.subgroupOf_self, Subgroup.index_top]
     norm_num

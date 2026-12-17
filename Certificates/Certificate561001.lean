@@ -4,6 +4,7 @@ public import Certificates.Data.KappaDN
 public import Certificates.Kernel.EvenBN.K561001
 public import Certificates.Kernel.EvenBN.Bind
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -65,25 +66,10 @@ theorem acts_eq (j : Fin 4) (i : Fin 5) : actsOK j i =
     eqU (cmpC cr cn) (cmpC cn (cV (bIdx_lt i)))]
   rfl
 
-theorem all_of_chunks {α : Type} (p : α → Bool) (n : ℕ) : ∀ (K : ℕ) (L : List α), L.length ≤ n * K →
-    (∀ k < K, ((L.drop (n * k)).take n).all p = true) → L.all p = true
-  | 0, L, hl, _ => by
-    have e : L = [] := List.eq_nil_of_length_eq_zero (by simpa using hl)
-    subst e
-    rfl
-  | K + 1, L, hl, h => by
-    rw [← List.take_append_drop n L, List.all_append, Bool.and_eq_true]
-    refine ⟨by simpa using h 0 (by omega), all_of_chunks p n K (L.drop n) ?_ fun k hk => ?_⟩
-    · rw [List.length_drop]
-      rw [Nat.mul_succ] at hl
-      omega
-    · rw [List.drop_drop, Nat.add_comm n (n * k), ← Nat.mul_succ]
-      exact h (k + 1) (by omega)
-
 theorem closureK : closureOK (slList ()) (slRows ()) = true := by
   unfold closureOK
   rw [oneK, Bool.true_and]
-  refine all_of_chunks _ 24 8 _ (by decide) fun k hk => ?_
+  refine CFSG.all_of_slices _ 24 8 _ (by decide) fun k hk => ?_
   match k, hk with
   | 0, _ => exact clK0
   | 1, _ => exact clK1
@@ -117,8 +103,5 @@ end CertificateChecks.Batch561001
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate561001 : Certificates.KappaD.kappaDCheck () = true := by
-  exact CertificateChecks.Batch561001.kappa_d_check_0
 
 end Certificates

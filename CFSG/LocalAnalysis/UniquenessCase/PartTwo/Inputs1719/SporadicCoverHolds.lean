@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicLocal
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicRankData
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2HoldsSpor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversLift
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
 
 public section
 
@@ -63,10 +67,10 @@ theorem k_SporadicCoverThreeRank_holds :
         Finite.of_equiv _ e.toEquiv
       have hle2 : CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) ≤ 2 := by
         rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e]
-        exact CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd
+        exact RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card
           (p := 3) (k := 2) Nat.prime_three (by
             have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 :=
-              CFSG.HardMathSupport.Timmesfeld.Coordinator.card_nativeM22
+              RankThree.PartTwo.KFacts.KS14.card_nativeM22
             rw [hc]; norm_num)
       omega
     ·
@@ -77,7 +81,7 @@ theorem k_SporadicCoverThreeRank_holds :
       omega
     ·
       have hge : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) := by
-        obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.McL_elementary_three_rank_four
+        obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.mcl_elem
         exact CFSG.HardMathSupport.Timmesfeld.Coordinator.le_pRank_of_mulEquiv
           (p := 3) (k := 4) (by norm_num) e.symm hE hcard
       have h2le : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) / 2 := by
@@ -87,7 +91,7 @@ theorem k_SporadicCoverThreeRank_holds :
       omega
     ·
       have hge : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) := by
-        obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Suz_elementary_three_rank_four
+        obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.suz_elem
         exact CFSG.HardMathSupport.Timmesfeld.Coordinator.le_pRank_of_mulEquiv
           (p := 3) (k := 4) (by norm_num) e.symm hE hcard
       have h2le : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) / 2 := by
@@ -97,7 +101,7 @@ theorem k_SporadicCoverThreeRank_holds :
       omega
     ·
       have hge : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) := by
-        obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+        obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.on_elem
         exact CFSG.HardMathSupport.Timmesfeld.Coordinator.le_pRank_of_mulEquiv
           (p := 3) (k := 4) (by norm_num) e.symm hE hcard
       have h2le : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) / 2 := by
@@ -107,7 +111,7 @@ theorem k_SporadicCoverThreeRank_holds :
       omega
     ·
       have hge : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) := by
-        obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Fi22_elementary_three_rank_four
+        obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.fi22_elem
         exact CFSG.HardMathSupport.Timmesfeld.Coordinator.le_pRank_of_mulEquiv
           (p := 3) (k := 4) (by norm_num) e.symm hE hcard
       have h2le : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) / 2 := by

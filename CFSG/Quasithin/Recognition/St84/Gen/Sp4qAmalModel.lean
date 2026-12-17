@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizer
 
 import CFSG.Quasithin.Vol2.GoldschmidtF431SpModel
 import CFSG.CGT.PushingUpLit.BHS.ParabolicChoice
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -125,8 +126,8 @@ private theorem radA2CoordFun_injective : Function.Injective (radA2CoordFun (F :
 
 private theorem radA2CoordFun_surjective : Function.Surjective (radA2CoordFun (F := F)) := by
   intro z
-  obtain ⟨v0, hv0⟩ := exists_sq_eq (z 1)
-  obtain ⟨v1, hv1⟩ := exists_sq_eq (z 2)
+  obtain ⟨v0, hv0⟩ := exists_sq_K (z 1)
+  obtain ⟨v1, hv1⟩ := exists_sq_K (z 2)
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   refine ⟨⟨aElt ![v0, v1] (z 0 + v0 * v1), aElt_mem_radA2 _ _⟩, ?_⟩
   rw [radA2CoordFun_eq (F := F) ⟨aElt ![v0, v1] (z 0 + v0 * v1),
@@ -210,7 +211,7 @@ theorem linAction_radA2 :
     exact actsByMatrix_radA2Coord w e l M
   · intro A hA
     obtain ⟨M, c, hAmat⟩ := mem_sp4Gamma_iff.mp hA
-    obtain ⟨x, hx⟩ := exists_sq_eq (c : F)
+    obtain ⟨x, hx⟩ := exists_sq_K (c : F)
     have hx0 : x ≠ 0 := by
       intro hx0
       apply c.ne_zero
@@ -329,7 +330,7 @@ theorem isSylowTwoOf_antiUnipotent_normalizer_radA1 (hn : 2 ≤ n)
   have hB := borel_antiSp (F := F) hn hF
   have hUN : antiUnipotent F ≤ Subgroup.normalizer (radA1 F : Set (antiSp F)) :=
     (Subgroup.le_normalizer (H := antiUnipotent F)).trans hB.lt₁.le
-  exact CFSG.CGT.PushingUpLit.BHS.isSylowTwoOf_of_le hB.sylow hUN le_top
+  exact ya7_isSylowTwoOf_restrict hB.sylow hUN le_top
 
 theorem isSylowTwoOf_antiUnipotent_normalizer_radA2 (hn : 2 ≤ n)
     (hF : Nat.card F = 2 ^ n) :
@@ -337,6 +338,6 @@ theorem isSylowTwoOf_antiUnipotent_normalizer_radA2 (hn : 2 ≤ n)
   have hB := borel_antiSp (F := F) hn hF
   have hUN : antiUnipotent F ≤ Subgroup.normalizer (radA2 F : Set (antiSp F)) :=
     (Subgroup.le_normalizer (H := antiUnipotent F)).trans hB.lt₂.le
-  exact CFSG.CGT.PushingUpLit.BHS.isSylowTwoOf_of_le hB.sylow hUN le_top
+  exact ya7_isSylowTwoOf_restrict hB.sylow hUN le_top
 
 end CFSG.Quasithin.F112R.St84

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9CoverAux
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLinesPlanes
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -46,7 +47,7 @@ theorem gen49q_others_p (hp5 : 5 ≤ p) (hK : P5KFacts) (hG : P5Global G) (hloc 
         zpowers (QuotientGroup.mk' (primeComplementCore (G := H) p) ⟨x, hxH⟩) := by
       rw [hrk, map_zpow]
       exact zpow_mem (mem_zpowers _) k
-    exact hrx (CFSG.LocalAnalysis.RankThreeTheoremC.eq_zpowers_of_card_eq_prime
+    exact hrx (zpowers_eq_of_mem_ne_one
       (by rw [Nat.card_zpowers, hxo']) hmem' hr1).symm
   have hCM : centralizer ({(r : G)} : Set G) ≤ M :=
     centralizer_le_of_not_mem_zpowers_p hp5 hK hG hloc hType h hrP hrp hrx'
@@ -111,7 +112,7 @@ theorem gen49q_hyp_p (hp5 : 5 ≤ p) (hK : P5KFacts) (hG : P5Global G) (hloc : D
         rw [← hQS]
         exact hab Q
       le_sylow := Subgroup.map_mono (Subgroup.subgroupOf_mono H hRR')
-      elemAbelian := gen49q_isElemAbelian_map _ (isElemAbelian_subgroupOf hRe H)
+      elemAbelian := StandardType.ggIE_isElemAbelian_map _ (crossRank_isElemAbelian_subgroupOf hRe H)
       card_eq := by
         rw [card_map_mk_of_isPGroup hpr O (primeComplementCore_coprime p)
           (show IsPGroup p (R.subgroupOf H) from hRp.comap_subtype),
@@ -123,7 +124,7 @@ theorem gen49q_hyp_p (hp5 : 5 ≤ p) (hK : P5KFacts) (hG : P5Global G) (hloc : D
         rw [hh, orderOf_one] at hxo'
         exact hpr.one_lt.ne hxo'
       weakClosed := fun g hg => weaklyClosed_map_mk hxo hab
-        (fun Q' hxQ' g' hg' => PPointP.weakClosed_sylow_p hS.weak Q' hxQ' g' hg') Q
+        (fun Q' hxQ' g' hg' => weakClosed_sylow_p hS.weak Q' hxQ' g' hg') Q
         (hQS ▸ hxS) g (by rw [hQS]; exact hg)
       normalizer_S := gen49q_normalizer_map_mk_le hpr hOM
         (show IsPGroup p (R'.subgroupOf H) from hR'H.isPGroup.comap_subtype)

@@ -114,7 +114,7 @@ theorem cotangentDualLieEquiv_coeff_conjugationAlgHom_of_mem_adjointWeightSpace
     rw [← hpt, hf] at h1
     have h2 := congrArg (fun D : Derivation k H (Bialgebra.CounitAlgebra k H k) => D h) h1
     simp only [derivationComp_apply, smul_apply] at h2
-    rw [← h2, ← HopfAlgebra.pointConjugationBialgEquiv_toAlgHom, BialgEquiv.toBialgHom_eq_coe]
+    rw [← h2, ← HopfAlgebra.pointConjugationBialgEquiv_toAlgHom, BialgEquiv.toBialgHom_eq_ofClass]
   have hpoly : AddMonoidAlgebra.map Φ.toAddMonoidHom p =
       LaurentPolynomial.C (Φ h) * LaurentPolynomial.T m := by
     rw [← sub_eq_zero]
@@ -133,10 +133,7 @@ theorem cotangentDualLieEquiv_coeff_conjugationAlgHom_of_mem_adjointWeightSpace
   rw [apply_ite e, map_zero]
   simp only [Φ, LinearMap.comp_apply, Derivation.coeFn_coe, AlgEquiv.toLinearMap_apply,
     LinearMap.toAddMonoidHom_coe] at hcoeff
-  rw [hcoeff]
-  by_cases hn : n = m
-  · rw [ite_eq_left hn.symm, ite_eq_left hn]
-  · rw [ite_eq_right hn, ite_eq_right (Ne.symm hn)]
+  exact hcoeff
 
 theorem cotangentDualLieEquiv_mem_lieSubalgebra_unipotent_of_pos
     (l : H →ₐc[k] LaurentPolynomial k) {m : ℤ} (hm : 0 < m)

@@ -87,10 +87,10 @@ theorem centCheck_ok : centCheck := by
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   exact ⟨e6 ▸ h6, fun h => h2 (by rwa [← sq])⟩
 
-def WordOK (σ : Perm (Fin 7)) : Prop := σ.support.card = 3 → ∃ w ∈ words, wordProd w = σ
+def WordOK (σ : Perm (Fin 7)) : Prop := σ.supportFinset.card = 3 → ∃ w ∈ words, wordProd w = σ
 
 instance (σ : Perm (Fin 7)) : Decidable (WordOK σ) :=
-  inferInstanceAs (Decidable (σ.support.card = 3 → ∃ w ∈ words, wordProd w = σ))
+  inferInstanceAs (Decidable (σ.supportFinset.card = 3 → ∃ w ∈ words, wordProd w = σ))
 
 theorem word_pass : ∀ σ : Perm (Fin 7), WordOK σ := by
   decide +kernel

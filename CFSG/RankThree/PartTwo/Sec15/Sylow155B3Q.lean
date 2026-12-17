@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Six
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem rhoQ_eq_one_iff (hperf : commutator Q = ⊤)
   have h2 : quotAutOfCentre σ = 1 := by
     refine (MulAut.congr ψ6).injective ?_
     rw [← conjEquiv6_rhoQ, h, map_one, map_one]
-  refine eq_one_of_forall_mk_eq_aut hperf σ fun x => ?_
+  refine eq_one_of_forall_mk_eq hperf σ fun x => ?_
   have h3 := congrArg (fun τ : MulAut (Q ⧸ Subgroup.center Q) => τ (QuotientGroup.mk x)) h2
   simpa [quotAutOfCentre_mk] using h3
 

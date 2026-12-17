@@ -133,3 +133,25 @@ end FK
   fun a => (p - a % p) % p⟩
 
 end CFSG.KC.HeisN
+
+end
+
+namespace CFSG.KC.F4T
+open CFSG.LieType.SeitzGeneration.HeisSmall
+open CFSG.KC.HeisN
+
+public theorem mEq_self (A : M3 Nat) : mEq A A = true := by
+  simp [mEq]
+
+end CFSG.KC.F4T
+
+namespace CFSG.KC.F4T
+open CFSG.LieType.SeitzGeneration.HeisSmall
+open CFSG.KC.HeisN
+
+public theorem mEq_eq {A B : M3 Nat} (h : mEq A B = true) : A = B := by
+  simp only [mEq, Bool.and_eq_true, Nat.beq_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
+  exact M3.ext h0 h1 h2 h3 h4 h5 h6 h7 h8
+
+end CFSG.KC.F4T

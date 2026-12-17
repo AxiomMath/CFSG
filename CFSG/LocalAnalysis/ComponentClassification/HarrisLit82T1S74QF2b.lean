@@ -25,7 +25,7 @@ theorem JThree_mem_centralizer_odd (hodd : Odd (Nat.card K)) (B : SL(2, K)) :
   have h2 : (2 : K) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
   have hswap : (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false =
       ((oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true true).swap :=
-    toFrame_not _ fin3_zero_ne_one true true
+    LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true
   refine mem_centralizer_singleton_iff.mpr (mul_comm_of_spinAction h2 (odd_orderOf_qOne hodd) ?_)
   rw [qOne, spinAction_longSL2, spinAction_longSL2, hswap]
   exact (Frame.La_comm_La_swap _ _ _).symm

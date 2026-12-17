@@ -35,7 +35,7 @@ theorem cent_fourGrp_of_ctx0 (h : Ctx0 t L S x₁ x₂ lam rho) :
   have hcardL : Nat.card L = 6048 := card_K_of_psu33 h.hyp.lieModel
   have hfacL : (Nat.card L).factorization 2 = 5 := by
     rw [hcardL, show (6048 : ℕ) = 2 ^ 5 * 189 from by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hcardT' : Nat.card T' = 2 ^ (Nat.card L).factorization 2 := by

@@ -19,6 +19,10 @@ import CFSG.LieType.Chevalley.PosUnipotentSylow
 import CFSG.GroupTheory.PermSylowTwo.Alt
 import CFSG.ClassicalGroups.Orthogonal.DiagTorusFlagStabilizer
 import CFSG.LieType.Chevalley.TorusNormalizesPosUnipotent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -182,10 +186,10 @@ theorem torusCoordHom_injective_on_pow_eq_one {τ : Tag} {K : Type} [Field K]
       fun h => hdet (Int.natCast_dvd.2 h))) hpow fun j => Units.ext ?_
   have h := torusCoordHom_apply_rootVec_single (R := K) t j
   rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-    rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j)] at h
   have h' := congrArg (fun v : RootModule τ K =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
   rw [Units.val_one, ← h']
 
 end ChevalleyTorus
@@ -259,7 +263,7 @@ theorem exists_borelWit_adjointGroup_chevalley {τ : Tag} {K : Type} [Field K] [
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨F, hN, hE, hcard⟩ :=
     exists_torus_elemAbelian_adjointChevalley (τ := τ) (K := K) hr hdet hdvd
-  obtain ⟨-, hP2, hPi⟩ := CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top
+  obtain ⟨-, hP2, hPi⟩ := Quasithin.isSylowTwoOf_subgroupOf_top''
     (isSylowTwoOf_posUnipotent (K := K) τ)
   have hidx : ¬ 2 ∣ (posUnipotentSub τ K).index := by
     rw [← Subgroup.relIndex_top_right (H := posUnipotentSub τ K)]
@@ -559,7 +563,7 @@ theorem uc22p20oBorelWit_one_of_central_quotient {K : Type} [Group K] [Finite K]
       hZodd.not_two_dvd_nat hP]
     exact Subgroup.comap_mono hF'N
   have hFcard : Nat.card F = Nat.card Z * r := by
-    have h := CFSG.Quasithin.SteinbergBI.card_comap_of_surjective hπ F'
+    have h := RankThree.PartTwo.Sec4.Census.Res5L34.card_comap_of_surjective hπ F'
     rw [QuotientGroup.ker_mk'] at h
     change Nat.card (F'.comap (QuotientGroup.mk' Z)) = Nat.card Z * r
     have hF'r : Nat.card F' = r := by simpa using hF'c
@@ -573,7 +577,7 @@ theorem uc22p20oBorelWit_one_of_central_quotient {K : Type} [Group K] [Finite K]
   have hyr : orderOf y = r := by
     rw [show y = ((x : F) : K) from rfl, Subgroup.orderOf_coe, hxord]
   refine ⟨Subgroup.zpowers y, Subgroup.zpowers_le.mpr hyN, ?_, ?_⟩
-  · exact CFSG.Open.isElemAbelian_zpowers (by simpa [hyr] using pow_orderOf_eq_one y)
+  · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hyr] using pow_orderOf_eq_one y)
   · rw [Nat.card_zpowers, hyr]
     simp
 
@@ -615,7 +619,7 @@ theorem exists_borelWit_suzuki {a : ℕ} {K : Type} [Field K]
       congrArg (fun H : Subgroup (suzukiGroup a K) => (H : Set (suzukiGroup a K))) hP0
     rw [hP0set]
     exact Subgroup.zpowers_le.mpr hxN
-  · exact CFSG.Open.isElemAbelian_zpowers
+  · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one
       (by simpa [hxord] using pow_orderOf_eq_one (suzukiDElt a K lam))
   · rw [Nat.card_zpowers, hxord]
     simp
@@ -645,7 +649,7 @@ theorem exists_borelWit_statedSp (m f : ℕ) (F : Type) [Field F] [Finite F] [Ch
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdvd : r ∣ Nat.card F - 1 := by rw [hF]; exact hrdvd
   obtain ⟨ζ, hζ⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_exists_zeta hr hdvd
+    RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hr hdvd
   let μ : Subgroup Fˣ := Subgroup.zpowers ζ
   have hcardμ : Nat.card μ = r := by rw [Nat.card_zpowers, hζ]
   have hexp : ∀ a : μ, a ^ r = 1 := by
@@ -714,7 +718,7 @@ theorem k_CartanRank_PSp_of_griess
     show (Nat.gcd 2 (2 ^ f - 1), 1) = (1, 1)
     rw [hgcd]
   obtain ⟨e⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hZ
+    nonempty_mulEquiv_quot_center hZ
   have hmodelK : LieModel K .PSp m 2 f := LieModel.of_mulEquiv e.symm hmodel
   obtain ⟨F, hFld, hFin, hChar, hFcard, ⟨eSp⟩⟩ :=
     CFSG.SeitzReduction.SymplecticPilot.exists_mulEquiv_statedSp_of_lieModel
@@ -925,7 +929,7 @@ theorem uc22pwliu_exists_splitMu {n : ℕ} (h : UnitaryFieldData 2 n K) {ℓ : �
       rw [mul_comm, ← Nat.sq_sub_sq, one_pow]
     rw [hsq]
     exact dvd_mul_of_dvd_left hℓq _
-  obtain ⟨ζ, hζ⟩ := uc22pwlie_exists_zeta hℓ hdvdK
+  obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hℓ hdvdK
   let μ : Subgroup Kˣ := Subgroup.zpowers ζ
   have hcardμ : Nat.card μ = ℓ := by rw [Nat.card_zpowers, hζ]
   have hexp : ∀ a : μ, a ^ ℓ = 1 := by
@@ -998,7 +1002,7 @@ theorem uc22pwlie_borelWit_of_cover_split {m : ℕ} (hm : 2 ≤ m) {k : Type} [F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨ζ, hζ⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_exists_zeta hr hrdvd
+    RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hr hrdvd
   let μ : Subgroup kˣ := Subgroup.zpowers ζ
   have hcardμ : Nat.card μ = r := by rw [Nat.card_zpowers, hζ]
   have hexp : ∀ a : μ, a ^ r = 1 := by
@@ -1164,7 +1168,7 @@ theorem k_CartanRank_POmegaMinus_of_griess
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20v_center_eq_bot
       hN hq hodd hmodel hgen
   obtain ⟨eK⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hZ
+    nonempty_mulEquiv_quot_center hZ
   have hWK : CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20oBorelWit K r (m - 1) :=
     uc22p20oBorelWit_map_equiv eK hWY
   exact cartanRank_le_of_borelWit (t := .POmegaMinus) (m := m) (l := m - 1) (by rfl)
@@ -1203,7 +1207,7 @@ theorem k_CartanRank_POmegaPlus_of_griess
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20v_center_eq_bot
       hN hq hodd hmodel hgen
   obtain ⟨eK⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hZ
+    nonempty_mulEquiv_quot_center hZ
   have hWK : CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20oBorelWit K r m :=
     uc22p20oBorelWit_map_equiv eK hWY
   exact cartanRank_le_of_borelWit (t := .POmegaPlus) (m := m) (l := m) (by rfl)
@@ -1248,7 +1252,7 @@ theorem k_CartanRank_G2_of_griess
   have hZ : Subgroup.center K = ⊥ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20v_center_eq_bot hN hq hodd hmodel (by rfl)
   obtain ⟨e⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hZ
+    nonempty_mulEquiv_quot_center hZ
   have hmodelK : LieModel K .G2 0 2 f := LieModel.of_mulEquiv e.symm hmodel
   have hq2 : 2 < 2 ^ f := by omega
   have h := (k_G2CartanRank_holds K f hmodelK hq2 S hS r hr hr2 hrdvd).1

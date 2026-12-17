@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L121Fin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6All
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Cj
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -97,7 +98,7 @@ theorem u42AutF56_norm (c : AutCtx G M₁ M₂ z) (h2 : U42AutSylow) (h5 : U42Au
       (∃ m ∈ K, m * i * m⁻¹ = z) ∨ (∃ m ∈ K, m * i * m⁻¹ = F) := by
     intro i hi hi2 hi1
     have hp : IsPGroup 2 (Subgroup.zpowers i) :=
-      isPGroup_zpowers_of_sq (by rw [← pow_two]; exact hi2)
+      isPGroup_two_zpowers_of_mul_self (by rw [← pow_two]; exact hi2)
     obtain ⟨x, hx, hxS⟩ := F7.isSylowTwoOf_exists_conj_le hSylK (Subgroup.zpowers_le.2 hi) hp
     have hiT : x⁻¹ * i * x ∈ T₀ := mem_conjSub.1 (hxS (Subgroup.mem_zpowers i))
     obtain ⟨û, hûT, hû⟩ := c.iso.mem_imgG.1 hiT

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.LocalCores.FittingNormal
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -16,33 +19,6 @@ theorem isSolvable_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     [Group.IsSolvable A] : Group.IsSolvable B :=
   Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
-theorem le_solvableRadical {N : Subgroup G} (hN : N.Normal) (hs : Group.IsSolvable N) :
-    N ≤ CFSG.solvableRadical G :=
-  le_sSup ⟨hN, hs⟩
-
-private theorem isSolvable_sup_of_normal_solvable (N₁ N₂ : Subgroup G) [hN₁ : N₁.Normal]
-    [N₂.Normal] [Group.IsSolvable N₁] [Group.IsSolvable N₂] :
-    Group.IsSolvable (N₁ ⊔ N₂ : Subgroup G) := by
-  let L : Subgroup G := N₁ ⊔ N₂
-  let M : Subgroup L := N₁.subgroupOf L
-  have hM : M.Normal := Subgroup.normal_subgroupOf
-  have hMsolv : Group.IsSolvable M :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe
-      (le_sup_left : N₁ ≤ L)).toMonoidHom) (Subgroup.subgroupOfEquivOfLe le_sup_left).injective
-  let f : N₂ →* L ⧸ M :=
-    (QuotientGroup.mk' M).comp (Subgroup.inclusion (le_sup_right : N₂ ≤ L))
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective M y
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Subgroup.mem_sup_of_normal_left (s := N₁) (t := N₂)).mp hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [f, MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using hN₁.conj_mem' a ha b
-  have : Group.IsSolvable (L ⧸ M) := Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient M
-
 theorem isSolvable_solvableRadical [Finite G] : Group.IsSolvable (CFSG.solvableRadical G) := by
   classical
   obtain ⟨M, -, hM⟩ := Finite.exists_le_maximal
@@ -52,7 +28,7 @@ theorem isSolvable_solvableRadical [Finite G] : Group.IsSolvable (CFSG.solvableR
     rintro N ⟨hN, hNs⟩
     have : M.Normal := hM.1.1
     have : Group.IsSolvable M := hM.1.2
-    have h := hM.eq_of_le ⟨inferInstance, isSolvable_sup_of_normal_solvable M N⟩ le_sup_left
+    have h := hM.eq_of_le ⟨inferInstance, isSolvable_sup_of_normal M N⟩ le_sup_left
     rw [h]
     exact le_sup_right
   have heq : CFSG.solvableRadical G = M := le_antisymm (sSup_le hge) (le_sSup hM.1)
@@ -80,7 +56,7 @@ theorem solvableRadical_quotient [Finite G] :
     isSolvable_solvableRadical
   have hcs := isSolvable_comap_mk' (R := CFSG.solvableRadical G)
     (N := CFSG.solvableRadical (G ⧸ CFSG.solvableRadical G))
-  have hle := le_solvableRadical
+  have hle := Timmesfeld.Bridge.le_solvableRadical'
     (Subgroup.Normal.comap (inferInstance : (CFSG.solvableRadical
       (G ⧸ CFSG.solvableRadical G)).Normal) (QuotientGroup.mk' (CFSG.solvableRadical G))) hcs
   rw [eq_bot_iff]
@@ -104,14 +80,14 @@ theorem centralizer_layer_eq_bot [Finite G] (h : CFSG.solvableRadical G = ⊥) :
   have hFit : CFSG.fittingSubgroup G = ⊥ := by
     have := (CFSG.LocalCores.fitting_nilpotent (G := G)).1
     rw [eq_bot_iff, ← h]
-    exact le_solvableRadical inferInstance inferInstance
+    exact Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
   have hNF : N ≤ CFSG.layer G := by
     have := CFSG.LocalCores.le_generalizedFitting_of_minimal hNn hNne hmin
     rwa [CFSG.generalizedFitting, hFit, bot_sup_eq] at this
   have hcomm : IsMulCommutative N := ⟨⟨fun x y => Subtype.ext
     (Subgroup.mem_centralizer_iff.mp (hNC y.2) (x : G) (hNF x.2))⟩⟩
   have hNs : Group.IsSolvable N := inferInstance
-  exact hNne (by rw [eq_bot_iff, ← h]; exact le_solvableRadical hNn hNs)
+  exact hNne (by rw [eq_bot_iff, ← h]; exact Timmesfeld.Bridge.le_solvableRadical' hNn hNs)
 
 theorem le_solvableRadical_of_isSubnormal [Finite G] {S : Subgroup G} (hS : S.IsSubnormal)
     (hs : Group.IsSolvable S) : S ≤ CFSG.solvableRadical G := by
@@ -146,7 +122,7 @@ theorem map_subtype_solvableRadical_eq_inf [Finite G] {K : Subgroup G} (hK : K.I
         (f := K.subtype.subgroupComap (CFSG.solvableRadical G))
         (MonoidHom.subgroupComap_injective _ _ K.subtype_injective)
     have hle : (CFSG.solvableRadical G).subgroupOf K ≤ CFSG.solvableRadical K :=
-      le_solvableRadical Subgroup.normal_subgroupOf hRKs
+      Timmesfeld.Bridge.le_solvableRadical' Subgroup.normal_subgroupOf hRKs
     exact Subgroup.mem_map.mpr ⟨⟨x, hxK⟩, hle (Subgroup.mem_subgroupOf.mpr hxR), rfl⟩
 
 instance solvableRadical_characteristic : (CFSG.solvableRadical G).Characteristic := by
@@ -158,7 +134,7 @@ instance solvableRadical_characteristic : (CFSG.solvableRadical G).Characteristi
     refine sSup_le fun N hN => ?_
     rw [← Subgroup.map_le_iff_le_comap]
     have := hN.2
-    exact le_solvableRadical (hN.1.map _ ψ.surjective)
+    exact Timmesfeld.Bridge.le_solvableRadical' (hN.1.map _ ψ.surjective)
       (Group.isSolvable_of_surjective (ψ.toMonoidHom.subgroupMap_surjective N))
   intro φ
   refine le_antisymm (key φ) ?_
@@ -166,17 +142,9 @@ instance solvableRadical_characteristic : (CFSG.solvableRadical G).Characteristi
   rwa [Subgroup.map_map, show φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id G from
     MonoidHom.ext fun x => φ.apply_symm_apply x, Subgroup.map_id] at h
 
-theorem isPerfect_perfectResidual_map [Finite G] (Y : Subgroup G) :
-    Group.IsPerfect ((CFSG.perfectResidual Y).map Y.subtype) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidualOf_isPerfect Y
-
-theorem le_perfectResidual_map_of_isPerfect {P Y : Subgroup G} (hP : Group.IsPerfect P)
-    (hPY : P ≤ Y) : P ≤ (CFSG.perfectResidual Y).map Y.subtype :=
-  CFSG.RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidualOf P Y hP hPY
-
 theorem perfectResidual_map_eq_of_isPerfect {P : Subgroup G} (hP : Group.IsPerfect P) :
     (CFSG.perfectResidual P).map P.subtype = P :=
-  le_antisymm (Subgroup.map_subtype_le _) (le_perfectResidual_map_of_isPerfect hP le_rfl)
+  le_antisymm (Subgroup.map_subtype_le _) (RankThree.Classical2.le_map_perfectResidual hP le_rfl)
 
 theorem map_perfectResidual_map [Finite G] {G' : Type*} [Group G'] (f : G →* G')
     (Y : Subgroup G) :
@@ -201,44 +169,6 @@ theorem normalizer_le_normalizer_perfectResidual_map (Y : Subgroup G) :
     Subgroup.normalizer (Y : Set G) ≤
       Subgroup.normalizer (((CFSG.perfectResidual Y).map Y.subtype : Subgroup G) : Set G) :=
   CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf_normalizer_contains Y
-
-theorem eq_top_of_isSubnormal_of_sup_eq_top {P : Type*} [Group P] [Group.IsPerfect P]
-    {K M : Subgroup P} (hK : K.IsSubnormal) (hM : M.Normal) (hMs : Group.IsSolvable M)
-    (hKM : K ⊔ M = ⊤) : K = ⊤ := by
-  revert hKM
-  induction hK with
-  | top => intro _; rfl
-  | step K T hKT hT hN ih =>
-    intro hKM
-    have hTM : T ⊔ M = ⊤ := by
-      rw [eq_top_iff, ← hKM]
-      exact sup_le_sup_right hKT M
-    have hT' : T = ⊤ := ih hTM
-    subst hT'
-    have hKn : K.Normal := by
-      rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKT, top_le_iff,
-        Subgroup.normalizer_eq_top_iff] at hN
-      exact hN
-    have hf : Function.Surjective ((QuotientGroup.mk' K).comp M.subtype) := by
-      intro q
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-      have hg : g ∈ K ⊔ M := by
-        rw [hKM]
-        exact Subgroup.mem_top g
-      obtain ⟨k, hk, m, hm, rfl⟩ := (Subgroup.mem_sup_of_normal_right (s := K) (t := M)).mp hg
-      refine ⟨⟨m, hm⟩, ?_⟩
-      simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply]
-      rw [QuotientGroup.eq]
-      simpa [mul_assoc] using hKn.conj_mem' k hk m
-    have hsolv : Group.IsSolvable (P ⧸ K) := Group.isSolvable_of_surjective hf
-    have hsub : Subsingleton (P ⧸ K) := by
-      by_contra hns
-      rw [not_subsingleton_iff_nontrivial] at hns
-      exact Group.IsPerfect.not_isSolvable (P ⧸ K) hsolv
-    refine top_le_iff.mp fun g _ => ?_
-    have h1 : (g : P ⧸ K) = ((1 : P) : P ⧸ K) := Subsingleton.elim _ _
-    rw [QuotientGroup.eq] at h1
-    simpa using h1
 
 theorem le_of_isSubnormal_subgroupOf_of_le_sup {K D R : Subgroup G} (hD : Group.IsPerfect D)
     (hKD : K ≤ D) (hKs : (K.subgroupOf D).IsSubnormal) (hR : R.Normal)
@@ -265,14 +195,14 @@ theorem perfectResidual_sup_eq [Finite G] {K R : Subgroup G} (hKp : Group.IsPerf
     (CFSG.perfectResidual (K ⊔ R : Subgroup G)).map (K ⊔ R).subtype = K :=
   le_antisymm
     (le_of_isSubnormal_subgroupOf_of_le_sup (isPerfect_perfectResidual_map (K ⊔ R))
-      (le_perfectResidual_map_of_isPerfect hKp le_sup_left) hKs.subgroupOf hR hRs
+      (RankThree.Classical2.le_map_perfectResidual hKp le_sup_left) hKs.subgroupOf hR hRs
       (Subgroup.map_subtype_le _))
-    (le_perfectResidual_map_of_isPerfect hKp le_sup_left)
+    (RankThree.Classical2.le_map_perfectResidual hKp le_sup_left)
 
 theorem le_of_le_sup_of_isPerfect [Finite G] {K L R : Subgroup G} (hKp : Group.IsPerfect K)
     (hLp : Group.IsPerfect L) (hLs : L.IsSubnormal) (hR : R.Normal) (hRs : Group.IsSolvable R)
     (h : K ≤ L ⊔ R) : K ≤ L := by
-  have := le_perfectResidual_map_of_isPerfect hKp h
+  have := RankThree.Classical2.le_map_perfectResidual hKp h
   rwa [perfectResidual_sup_eq hLp hLs hR hRs] at this
 
 theorem normalizer_sup_le_normalizer [Finite G] {K R : Subgroup G} (hKp : Group.IsPerfect K)
@@ -287,3 +217,17 @@ theorem sup_le_normalizer [Finite G] {K R : Subgroup G} (hKp : Group.IsPerfect K
   Subgroup.le_normalizer.trans (normalizer_sup_le_normalizer hKp hKs hR hRs)
 
 end CFSG.SignalizerFunctorTheorem.Nonsolvable
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.MinCex183
+
+public theorem w183_generalizedFitting_eq_layer {Q : Type*} [Group Q] [Finite Q]
+    (h : CFSG.solvableRadical Q = ⊥) : CFSG.generalizedFitting Q = CFSG.layer Q := by
+  have hfit : CFSG.fittingSubgroup Q = ⊥ := by
+    rw [eq_bot_iff, ← h]
+    exact Timmesfeld.Bridge.le_solvableRadical'
+      (CFSG.LocalCores.fitting_nilpotent (G := Q)).2.1 inferInstance
+  rw [CFSG.generalizedFitting.eq_sup, hfit, bot_sup_eq]
+
+end CFSG.LocalAnalysis.WeakClosure81.MinCex183

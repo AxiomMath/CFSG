@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.FLc6Grp
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Shared.LieType.BorelTits.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,13 +15,6 @@ namespace CFSG.Quasithin.FLc
 open Matrix CFSG.Quasithin CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.LieType.BorelTits CFSG.Open
 open scoped Pointwise commutatorElement
-
-theorem transvection_mulVec' {F : Type} [Field F] (i j : Fin 3) (c : F) (x : Fin 3 → F) :
-    (Matrix.transvection i j c).mulVec x = x + Pi.single i (c * x j) := by
-  rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
-  congr 1
-  ext r
-  simp [Pi.single_apply]
 
 theorem eq_univ_of_transvection_invariant {F : Type} [Field F] (X : Set (Fin 3 → F))
     (hadd : ∀ x ∈ X, ∀ y ∈ X, x + y ∈ X) (hneg : ∀ x ∈ X, -x ∈ X)
@@ -214,7 +210,7 @@ theorem exists_witnesses [Finite G] (hn : n = 4 ∨ n = 5) :
   have haC : (a : G) ∈ Subgroup.centralizer (W 3 : Set G) :=
     D.centralizes_of_blk3_eq_one h4 hst hXa.2
   have haO : (a : G) ∈ pCoreOf 2 (gNode L S n W) :=
-    inf_centralizer_le_pCoreOf_of_kernel D.qNode_le_normalizer_kNode
+    centralizer_le_pCore_of_kernel D.qNode_le_normalizer_kNode
       (D.gNode_le_normalizer_W 3 le_rfl h4) (D.inf_centralizer_isPGroup hn) qNode_isPGroup
       ⟨kNode_le_gNode haK, haC⟩
   set q₀ : ↥L := a * l₁ * a⁻¹ * l₁⁻¹ with hq₀
@@ -301,7 +297,7 @@ theorem not_isNaturalSection [Finite G] (hn : n = 4 ∨ n = 5) (hUL : UL ≤ L �
     have hkU : k ∈ Subgroup.normalizer (UL : Set G) := D.L_le (D.kNode_le_L hk)
     have hkK : k ∈ Subgroup.normalizer ((kNode L S n W : Subgroup G) : Set G) :=
       Subgroup.le_normalizer hk
-    exact (Subgroup.mem_normalizer_iff.1 (A4.mem_normalizer_commutator hkU hkK) x).1 hx
+    exact (Subgroup.mem_normalizer_iff.1 (mem_normalizer_commutator' hkU hkK) x).1 hx
   have hN₁UL : ∀ x ∈ ⁅UL, kNode L S n W⁆, x ∈ UL := by
     intro x hx
     have : ⁅UL, kNode L S n W⁆ ≤ UL := by

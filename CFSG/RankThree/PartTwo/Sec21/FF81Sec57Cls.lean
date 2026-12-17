@@ -4,9 +4,15 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81Sec57KDefs
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6RefS
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
 public import CFSG.Quasithin.H13.GoldschmidtSp62Base
-public import Certificates.Certificate899111
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Sp6Cls.Final
+public import Certificates.Data.FF81Sp6Cls
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -34,29 +40,11 @@ theorem ne_one6 {x : H6} {c : List ℕ} (hc : dec6 c = mat6 x) (h1 : x ≠ 1) : 
   rintro rfl
   exact h1 (mat6_injective (by rw [← hc, dec6_one6, map_one]))
 
-theorem sq_eq_one_of_orderOf {G : Type*} [Monoid G] {x : G} (h : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
 theorem ne_one_of_orderOf {G : Type*} [Monoid G] {x : G} {n : ℕ} (h : orderOf x = n)
     (hn : n ≠ 1) : x ≠ 1 := by
   rintro rfl
   rw [orderOf_one] at h
   exact hn h.symm
-
-theorem orderOf_conj {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
-
-theorem conj_comm_iff {G : Type*} [Group G] (g x y : G) :
-    g * x * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * x * g⁻¹) ↔ x * y = y * x := by
-  constructor
-  · intro h
-    have h' := congrArg (fun z => g⁻¹ * z * g) h
-    simpa [mul_assoc] using h'
-  · intro h
-    calc g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-      _ = g * (y * x) * g⁻¹ := by rw [h]
-      _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
 
 section Three
 
@@ -68,23 +56,15 @@ noncomputable def rep3 : Fin 3 → H6 := ![zH 1, zH 0 * zH 1, vecElt zH ![1, 1, 
 
 def cOrd3 : Fin 3 → ℕ := ![2160, 108, 648]
 
-theorem aElt1 : aElt 1 = zH 1 := by
-  show zH 0 ^ 0 * zH 1 ^ 1 * zH 2 ^ 0 = zH 1
-  rw [pow_zero, pow_zero, pow_one, one_mul, mul_one]
-
-theorem aElt3 : aElt 3 = zH 0 * zH 1 := by
-  show zH 0 ^ 1 * zH 1 ^ 1 * zH 2 ^ 0 = zH 0 * zH 1
-  rw [pow_zero, pow_one, pow_one, mul_one]
-
 theorem card_c7 : Nat.card c7Sub = 648 :=
   card_closure_genSet _ _ _ c7_ok107
 
 theorem card_cen_rep3 (j : Fin 3) : Nat.card (Cen (rep3 j)) = cOrd3 j := by
   fin_cases j
   · show Nat.card (Subgroup.centralizer {zH 1}) = 2160
-    rw [← aElt1, ← centSub_eq, card_centSub]; rfl
+    rw [← Sp6Transv.aElt_one, ← centSub_eq, card_centSub]; rfl
   · show Nat.card (Subgroup.centralizer {zH 0 * zH 1}) = 108
-    rw [← aElt3, ← centSub_eq, card_centSub]; rfl
+    rw [← Sp6Transv.aElt_three, ← centSub_eq, card_centSub]; rfl
   · show Nat.card (Subgroup.centralizer {vecElt zH ![1, 1, 1]}) = 648
     rw [← c7Sub_eq, card_c7]
 
@@ -99,7 +79,7 @@ theorem exists_conj_rep3 {x : H6} (hx : orderOf x = 3) :
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hgw
   obtain ⟨v, j, rfl⟩ := mem_wreathW wreathFacts_zH hw
   have hw3 : orderOf (vecElt zH v * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ (j : ℕ)) = 3 := by
-    have e := orderOf_conj g (vecElt zH v * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ (j : ℕ))
+    have e := Monster.GMS.orderOf_conj_aux g (vecElt zH v * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ (j : ℕ))
     rw [hgw, hx] at e
     exact e.symm
   have hw3' : (vecElt zH v * CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH ^ (j : ℕ)) ^ 3 = 1 := by
@@ -118,7 +98,7 @@ theorem exists_conj_rep3 {x : H6} (hx : orderOf x = 3) :
 theorem exists_card_rep3 {x : H6} (hx : orderOf x = 3) :
     ∃ j : Fin 3, Nat.card (Cen x) = cOrd3 j ∧ ∃ m : H6, x = m * rep3 j * m⁻¹ := by
   obtain ⟨j, m, rfl⟩ := exists_conj_rep3 hx
-  exact ⟨j, by rw [Cen, card_cen_conj, ← card_cen_rep3, Cen], m, rfl⟩
+  exact ⟨j, by rw [Cen, Sp6Levi.card_cen_conj, ← card_cen_rep3, Cen], m, rfl⟩
 
 theorem cOrd3_injective : Function.Injective cOrd3 := by
   intro a b h
@@ -146,8 +126,7 @@ end Three
 
 section Inv
 
-open CFSG.Quasithin.H13.U3 (centralizer_tH_eq exists_orbElt_of_isConj mem_closure_of_mem_table
-  card_centralizer_conj)
+open CFSG.Quasithin.H13.U3 (centralizer_tH_eq exists_orbElt_of_isConj mem_closure_of_mem_table)
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII (zH mat6_zH)
 
 
@@ -160,7 +139,7 @@ theorem exists_conj_tH {s : H6} (hs : orderOf s = 2) : ∃ i : Fin 4, ∃ g, s =
 theorem exists_conj_t0 {s : H6} (hs : orderOf s = 2) (h5 : 5 ∣ Nat.card (Cen s)) :
     ∃ g, s = g * CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.tH 0 * g⁻¹ := by
   obtain ⟨i, g, rfl⟩ := exists_conj_tH hs
-  rw [Cen, card_centralizer_conj, ← Cen, card_cen_tH] at h5
+  rw [Cen, card_centralizer_conj24650, ← Cen, card_cen_tH] at h5
   have hi : i = 0 := by
     fin_cases i
     · rfl
@@ -187,12 +166,8 @@ theorem contains_orbit0_of_five {y : H6} {c : List ℕ} (hc : dec6 c = mat6 y)
   exact contains_orbit0 hc hcan (isConj_iff.mpr ⟨g, rfl⟩)
 
 
-theorem cert_parts111 : pairsChk899111 = true ∧ c7Chk899111 = true ∧ witChk899111 = true ∧
-    sylChk899111 = true :=
-  Certificates.certificate899111
-
 theorem clsPairs_ok {cc : List ℕ × List ℕ} (h : cc ∈ clsPairs) : pairCheck cc = true :=
-  List.all_eq_true.mp cert_parts111.1 cc h
+  List.all_eq_true.mp KD.Sp6Cls.facts.1 cc h
 
 section C7
 
@@ -204,8 +179,8 @@ theorem not_five_of_mem_c7 {s : H6} (hs : s ∈ Cen (vecElt zH ![1, 1, 1])) (h2 
   intro h5
   rw [Cen, ← c7Sub_eq] at hs
   obtain ⟨t, ht, hc, hcan⟩ := exists_code_closure _ pairs107.2 648 c7_ok107 hs
-  have h := all_getD cert_parts111.2.1 ht
-  rw [mul6_self_eq hc (sq_eq_one_of_orderOf h2), beq_self_eq_true,
+  have h := all_getD KD.Sp6Cls.facts.2.1 ht
+  rw [mul6_self_eq hc (sq_of_order_two h2), beq_self_eq_true,
     beq_eq_false_iff_ne.mpr (ne_one6 hc (ne_one_of_orderOf h2 (by norm_num))),
     contains_orbit0_of_five hc hcan h2 h5] at h
   exact absurd h (by decide)
@@ -218,13 +193,13 @@ theorem h6_not648 {s g : H6} (hs : orderOf s = 2) (h5 : 5 ∣ Nat.card (Cen s))
   subst hj2
   refine not_five_of_mem_c7 (s := m⁻¹ * s * m) ?_ ?_ ?_
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    have e := (conj_comm_iff m (m⁻¹ * s * m) (rep3 2)).mp
+    have e := (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff m (m⁻¹ * s * m) (rep3 2)).mp
     have hh : m * (m⁻¹ * s * m) * m⁻¹ = s := by group
     rw [hh] at e
     exact e hgs.symm
-  · have e := orderOf_conj m⁻¹ s
+  · have e := Monster.GMS.orderOf_conj_aux m⁻¹ s
     rwa [inv_inv, hs] at e
-  · have e := card_centralizer_conj s m⁻¹
+  · have e := card_centralizer_conj24650 s m⁻¹
     rw [inv_inv] at e
     rwa [Cen, e]
 
@@ -267,7 +242,7 @@ theorem wit_spec (i : Fin 4) :
     commutes6 (gamC i) (invC i) = true ∧ commutes6 (kC i) (invC i) = true ∧
       mul6 (kC i) (kC i) = one6 ∧ kC i ≠ one6 ∧
       mul6 (mul6 (kC i) (gamC i)) (kC i) = mul6 (gamC i) (gamC i) := by
-  have h := cert_parts111.2.2.1
+  have h := KD.Sp6Cls.facts.2.2.1
   simp only [witChk899111, List.all_eq_true] at h
   have hi := h i (List.mem_finRange i)
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne] at hi
@@ -290,13 +265,13 @@ theorem repE_ne_one (i : Fin 4) : repE i ≠ 1 := by
   have h : ∀ j, aVec j ≠ 0 → aElt j ≠ 1 := fun j hj e => hj (wreathFacts_zH.inj _ e)
   fin_cases i
   · show zH 1 ≠ 1
-    rw [← aElt1]; exact h 1 (by decide)
+    rw [← Sp6Transv.aElt_one]; exact h 1 (by decide)
   · show zH 1 ≠ 1
-    rw [← aElt1]; exact h 1 (by decide)
+    rw [← Sp6Transv.aElt_one]; exact h 1 (by decide)
   · show zH 1 ≠ 1
-    rw [← aElt1]; exact h 1 (by decide)
+    rw [← Sp6Transv.aElt_one]; exact h 1 (by decide)
   · show zH 0 * zH 1 ≠ 1
-    rw [← aElt3]; exact h 3 (by decide)
+    rw [← Sp6Transv.aElt_three]; exact h 3 (by decide)
 
 theorem orderOf_repE (i : Fin 4) : orderOf (repE i) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -322,10 +297,10 @@ theorem wit_tH (i : Fin 4) :
     rw [map_mul, mat6_kE, ← dec6_mul6, h3, dec6_one6, map_one])
   have hk1 : kE i ≠ 1 := fun e => h4 (dec6_injective (pairCheck_spec (kPair_ok i)).1
     canon6_one6 (by rw [← mat6_kE, e, map_one, dec6_one6]))
-  have hγ3 : orderOf (gamW i) = 3 := by rw [gamW, orderOf_conj, orderOf_repE]
+  have hγ3 : orderOf (gamW i) = 3 := by rw [gamW, Monster.GMS.orderOf_conj_aux, orderOf_repE]
   refine ⟨commute_of_commutes6 (mat6_gamW i) (mat6_tH_inv i) h1, hγ3, ?_,
     commute_of_commutes6 (mat6_kE i) (mat6_tH_inv i) h2, ?_, ?_⟩
-  · rw [gamW, Cen, card_centralizer_conj, ← Cen]
+  · rw [gamW, Cen, card_centralizer_conj24650, ← Cen]
     exact card_cen_repE i
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [pow_two]; exact hk2) hk1
@@ -345,9 +320,9 @@ theorem h6_wit {τ : H6} (hτ : orderOf τ = 2) :
       ∃ k : H6, k * τ = τ * k ∧ orderOf k = 2 ∧ k * γ * k⁻¹ = γ⁻¹ := by
   obtain ⟨i, g, rfl⟩ := exists_conj_tH hτ
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := wit_tH i
-  refine ⟨g * gamW i * g⁻¹, (conj_comm_iff _ _ _).mpr c1, by rw [orderOf_conj, c2], ?_,
-    g * kE i * g⁻¹, (conj_comm_iff _ _ _).mpr c4, by rw [orderOf_conj, c5], ?_⟩
-  · rw [Cen, card_centralizer_conj, ← Cen]; exact c3
+  refine ⟨g * gamW i * g⁻¹, (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff _ _ _).mpr c1, by rw [Monster.GMS.orderOf_conj_aux, c2], ?_,
+    g * kE i * g⁻¹, (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff _ _ _).mpr c4, by rw [Monster.GMS.orderOf_conj_aux, c5], ?_⟩
+  · rw [Cen, card_centralizer_conj24650, ← Cen]; exact c3
   · calc g * kE i * g⁻¹ * (g * gamW i * g⁻¹) * (g * kE i * g⁻¹)⁻¹
         = g * (kE i * gamW i * (kE i)⁻¹) * g⁻¹ := by group
       _ = (g * gamW i * g⁻¹)⁻¹ := by rw [c6]; group
@@ -365,7 +340,7 @@ theorem syl_spec111 : sylowP.all (fun p => commutes6 p.1 t0pC) = true ∧
     sylowT.contains t0pC = true ∧
     sylowT.all (fun y => !(sylowP.all fun p => commutes6 y p.1) || !(mul6 y y == one6) ||
       y == one6 || !(orbit0.contains y) || y == t0pC) = true := by
-  have h := cert_parts111.2.2.2
+  have h := KD.Sp6Cls.facts.2.2.2
   simp only [sylChk899111, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -387,7 +362,7 @@ theorem eq_t0p {y : H6} (hy : y ∈ SH) (hc : ∀ z ∈ SH, y * z = z * y) (h2 :
   have hcomm : (sylowP.all fun p => commutes6 ((closureT (sylowP.map Prod.fst)).getD t []) p.1) =
       true := List.all_eq_true.mpr fun cc hm =>
     commutes6_of_commute hcode.symm (mat6_ofCode _ _) (hc _ (ofCode_mem_closure _ hm))
-  rw [hcomm, mul6_self_eq hcode (sq_eq_one_of_orderOf h2), beq_self_eq_true,
+  rw [hcomm, mul6_self_eq hcode (sq_of_order_two h2), beq_self_eq_true,
     beq_eq_false_iff_ne.mpr (ne_one6 hcode (ne_one_of_orderOf h2 (by norm_num))),
     contains_orbit0_of_five hcode hcan h2 h5] at h
   simp only [Bool.not_true, Bool.false_or, beq_iff_eq] at h
@@ -399,19 +374,19 @@ theorem h6_syl {s : H6} (hs : orderOf s = 2) (h5 : 5 ∣ Nat.card (Cen s)) :
   obtain ⟨g, rfl⟩ := exists_conj_t0 hs h5
   set c := g * hE with hc
   have hs' : c * t0p * c⁻¹ = g * CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.tH 0 * g⁻¹ := by rw [hc, t0p]; group
-  refine ⟨by rw [Cen, card_centralizer_conj, ← Cen, card_cen_tH]; rfl,
+  refine ⟨by rw [Cen, card_centralizer_conj24650, ← Cen, card_cen_tH]; rfl,
     SH.map (MulAut.conj c).toMonoidHom, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← hs', Subgroup.mem_centralizer_singleton_iff,
-      commute_iff_eq, conj_comm_iff]
+      commute_iff_eq, HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff]
     exact Subgroup.mem_centralizer_singleton_iff.mp (SH_le_cen_t0p hx)
   · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, card_SH]
   · exact ⟨t0p, t0p_mem_SH, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hs']⟩
   · rintro _ ⟨y, hy, rfl⟩ hcent hy2 hy5
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hcent hy2 hy5 ⊢
-    rw [orderOf_conj] at hy2
-    rw [Cen, card_centralizer_conj, ← Cen] at hy5
-    rw [← hs', eq_t0p hy (fun z hz => (conj_comm_iff c y z).mp
+    rw [Monster.GMS.orderOf_conj_aux] at hy2
+    rw [Cen, card_centralizer_conj24650, ← Cen] at hy5
+    rw [← hs', eq_t0p hy (fun z hz => (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff c y z).mp
       (hcent _ ⟨z, hz, rfl⟩)) hy2 hy5]
 
 theorem kf_sp6Cls : KF_Sp6Cls := by

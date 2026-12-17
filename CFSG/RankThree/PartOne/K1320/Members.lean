@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K1320.Struct
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -190,8 +192,8 @@ theorem commuting_conj_d8 (hF13 : Sec13Facts G p A c L E) (h' : Sec12Hyp G p B c
     (e : ↥(torusImage E J) ≃* DihedralGroup 4) {s t : MulAut E} (hs : s ∈ reflectionSet p E)
     (hsJ : s ∈ torusImage E J) (ht : t ∈ reflectionSet p E) (htJ : t ∈ torusImage E J)
     (hst : s ≠ t) (hcomm : s * t = t * s) : ∃ x ∈ torusImage E J, x * s * x⁻¹ = t := by
-  have hs2 : s * s = 1 := RefFacts.mul_self_eq_one hs.1
-  have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+  have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hs.1
+  have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
   have hs' : (⟨s, hsJ⟩ : ↥(torusImage E J)) * ⟨s, hsJ⟩ = 1 := Subtype.ext hs2
   have ht' : (⟨t, htJ⟩ : ↥(torusImage E J)) * ⟨t, htJ⟩ = 1 := Subtype.ext ht2
   have ha : e ⟨s, hsJ⟩ * e ⟨s, hsJ⟩ = 1 := by rw [← map_mul, hs', map_one]
@@ -228,8 +230,8 @@ theorem commuting_conj (hF13 : Sec13Facts G p A c L E) (h' : Sec12Hyp G p B c' J
     {s t : MulAut E} (hs : s ∈ reflectionSet p E) (hsJ : s ∈ torusImage E J)
     (ht : t ∈ reflectionSet p E) (htJ : t ∈ torusImage E J) (hst : s ≠ t) (hcomm : s * t = t * s) :
     ∃ x ∈ torusImage E J, x * s * x⁻¹ = t := by
-  have hs2 : s * s = 1 := RefFacts.mul_self_eq_one hs.1
-  have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+  have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hs.1
+  have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
   rcases hr with rfl | rfl | rfl | rfl | rfl
   · exfalso
     obtain ⟨e⟩ : Nonempty (↥(torusImage E J) ≃* Equiv.Perm (Fin 3)) := hW
@@ -273,7 +275,7 @@ theorem row_one_of_order_three {r : ℕ} (hr : r = 1 ∨ r = 5 ∨ r = 6 ∨ r =
       rw [← map_pow]
       have : (⟨g, hg⟩ : ↥(torusImage E J)) ^ 3 = 1 := Subtype.ext (by simpa using h3)
       rw [this, map_one]
-    have h5 := d8_no_three _ h4
+    have h5 := d8_cube _ h4
     exact h1 (congrArg Subtype.val (e.injective (h5.trans (map_one e).symm)))
 
 end Members

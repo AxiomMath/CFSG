@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.CapE7
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthMono
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameNativeCentralizer
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FramePsiTau
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem e7FrameAt_of_native (hC : E7NatCent) (hP : E7NatPsi) (hT : E7NatTau) (hA
   have hNK : Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) ≤
       Subgroup.normalizer (K : Set G) := by
     have hA3 : IsPGroup 3 ↥(E ⊓ K) :=
-      CFSG.StandardType.TableB.isPGroup_of_isElemAbelian hmax.2.1
+      LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hmax.2.1
     have hAnc : ¬ IsCyclic ↥(E ⊓ K) := by
       refine CFSG.StandardType.TableB.not_isCyclic_of_card (p := 3) (by norm_num) hmax.2.1.2 ?_
       rw [hAcard]
@@ -55,7 +56,7 @@ theorem e7FrameAt_of_native (hC : E7NatCent) (hP : E7NatPsi) (hT : E7NatTau) (hA
     rw [← h0']
     exact ⟨b₀, hb₀K₀, rfl⟩
   obtain ⟨-, hRσ⟩ := e7RootCoreAt_holds G b₀ K E hstd B hB hrec σ hσb
-    (root_of_mem_tr_jn0 hW ψ (conj_inv_mem_of_map h0 hb₀K₀)) R hRC hRn hR3
+    (root_of_mem_tr_jn0 hW ψ (mem_of_map_inv h0 hb₀K₀)) R hRC hRn hR3
   obtain ⟨U, hU⟩ := e7Frame_inv_of_sigma ψ σ hK₀ hb₀K₀ h0 h0' hσM h1 h3 h4 h5 h6
     (h77_of_sigma hF hC hT hA5 hW ψ σ hK₀ hb₀K₀ hb₀3 hRC hR3 hRK (fun x hx _ => hCdec.le hx) hRσ
       hσM hout h0 h0' h1 h3 h5 h6 hlam)

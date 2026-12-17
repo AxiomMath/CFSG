@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5ESigma
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5EKeyA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -72,13 +73,13 @@ theorem w₂_comm_E₃ : ∀ a ∈ C.E₃, C.D.w₂ * a = a * C.D.w₂ := by
 theorem w₂_sq : C.D.w₂ ^ 2 = 1 := by rw [pow_two, C.w₂_mul_w₂]
 
 theorem elemAbelianTwo_A : ElemAbelianTwo C.A :=
-  elemAbelianTwo_sup C.elemAbelianTwo_E₃ C.w₂_sq C.w₂_comm_E₃
+  HSDihedral.elem_sup_zpowers C.elemAbelianTwo_E₃ C.w₂_sq C.w₂_comm_E₃
 
 theorem card_A : Nat.card C.A = 32 := by
   rw [A, card_sup_of_not_mem C.elemAbelianTwo_E₃ C.w₂_sq
     (fun h => C.w₂_not_mem_T₂ (C.E₃_le_T₂ h)) C.w₂_comm_E₃, C.card_E₃]
 
-theorem w₂_mem_A : C.D.w₂ ∈ C.A := mem_sup_right (mem_zpowers _)
+theorem w₂_mem_A : C.D.w₂ ∈ C.A := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem E₃_le_A : C.E₃ ≤ C.A := le_sup_left
 
@@ -90,17 +91,8 @@ theorem not_conjTo_of_mem_elem {B : Subgroup X} (hB : ElemAbelianTwo B) (hcard :
 theorem not_conjTo_of_mem_A {a : X} (ha : a ∈ C.A) : ¬ ConjTo S.t a :=
   not_conjTo_of_mem_elem C.elemAbelianTwo_A C.card_A ha
 
-omit [Finite X] in
-theorem elemAbelianTwo_map {B : Subgroup X} (hB : ElemAbelianTwo B) (n : X) :
-    ElemAbelianTwo (B.map (MulAut.conj n).toMonoidHom) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hB.comm a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hB.sq_eq_one a ha, map_one]
-
 theorem not_conjTo_of_conj_mem_A {n a : X} (ha : n⁻¹ * a * n ∈ C.A) : ¬ ConjTo S.t a := by
-  refine not_conjTo_of_mem_elem (elemAbelianTwo_map C.elemAbelianTwo_A n)
+  refine not_conjTo_of_mem_elem (ElemAbelianTwo.map_conj C.elemAbelianTwo_A n)
     (by rw [card_map_of_injective (MulAut.conj n).injective, C.card_A]) ⟨_, ha, ?_⟩
   simp [MulAut.conj_apply, mul_assoc]
 
@@ -127,11 +119,11 @@ noncomputable def conjM (n : X) (hn : n ∈ normalizer (C.D.T₂ : Set X)) : T2M
   toFun a := C.ιinv (n * C.ι a * n⁻¹)
   map_one' := by
     apply C.ι_injective
-    rw [C.ι_ιinv (conj_mem_of_mem_normalizer hn (C.ι_mem_T₂ 1)), map_one]; group
+    rw [C.ι_ιinv (conj_mem_of_normalizer hn (C.ι_mem_T₂ 1)), map_one]; group
   map_mul' a b := by
     apply C.ι_injective
     have h : ∀ c : T2M, C.ι (C.ιinv (n * C.ι c * n⁻¹)) = n * C.ι c * n⁻¹ := fun c =>
-      C.ι_ιinv (conj_mem_of_mem_normalizer hn (C.ι_mem_T₂ c))
+      C.ι_ιinv (conj_mem_of_normalizer hn (C.ι_mem_T₂ c))
     rw [show C.ι (C.ιinv (n * C.ι a * n⁻¹) * C.ιinv (n * C.ι b * n⁻¹)) =
       C.ι (C.ιinv (n * C.ι a * n⁻¹)) * C.ι (C.ιinv (n * C.ι b * n⁻¹)) from map_mul _ _ _,
       h, h, h, map_mul]
@@ -139,7 +131,7 @@ noncomputable def conjM (n : X) (hn : n ∈ normalizer (C.D.T₂ : Set X)) : T2M
 
 theorem ι_conjM {n : X} (hn : n ∈ normalizer (C.D.T₂ : Set X)) (a : T2M) :
     C.ι (C.conjM n hn a) = n * C.ι a * n⁻¹ :=
-  C.ι_ιinv (conj_mem_of_mem_normalizer hn (C.ι_mem_T₂ a))
+  C.ι_ιinv (conj_mem_of_normalizer hn (C.ι_mem_T₂ a))
 
 end Ctx
 

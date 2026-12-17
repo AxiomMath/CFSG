@@ -11,16 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.B6 Equiv
 
 variable {G : Type} [Group G] [Finite G] {N : ℕ}
 
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff' (H : Subgroup G) (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 namespace SymLift
 
 variable {H T M V Y : Subgroup G} {hV : IsElemAbelian 2 V} {s : GenSetting H T M V Y hV}
@@ -120,7 +110,7 @@ theorem alpha_ker_C :
 theorem alpha_ker (hRad : twoResidual H ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 H) :
     hx.alpha.ker = CFSG.pCore 2 ↥(Khat s d x) := by
   ext k
-  rw [← coe_mem_pCoreOf_iff', hx.pCoreOf_Khat, hx.alpha_ker_C, Subgroup.mem_subgroupOf]
+  rw [← H13.U3.GC137.mem_pCoreOf_iff_gc, hx.pCoreOf_Khat, hx.alpha_ker_C, Subgroup.mem_subgroupOf]
   constructor
   · intro hc
     exact ⟨k.2, hx.Khat_inf_C hRad ⟨k.2, hc⟩⟩

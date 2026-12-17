@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Generic.TypeCSmallSetupInputs
 import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsTriality
 import CFSG.ClassicalInvolution.Balance.BootstrapUntouched
 import CFSG.ClassicalInvolution.Balance.Theorem5Untouched
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,18 +19,13 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
 section Component
 
-omit [Finite G] in
-private theorem mathlib_isSubnormal_subgroupOf {A B : Subgroup G} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 theorem commutes_of_component_of_normalized {H L M : Subgroup G} (hL : IsComponentOf L H)
     (hMH : M ≤ H) (hMn : ∀ h ∈ H, ∀ m ∈ M, h * m * h⁻¹ ∈ M) (hodd : Odd (Nat.card M)) :
     ∀ l ∈ L, ∀ m ∈ M, l * m = m * l := by
   have hL' : IsComponentOf (L.subgroupOf H) ⊤ := by
-    refine ⟨le_top, ?_, Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hL.1)
+    refine ⟨le_top, ?_, Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hL.1)
       hL.2.2⟩
-    exact Components.chain_of_mathlib_subnormal (mathlib_isSubnormal_subgroupOf hL.2.1)
+    exact IsSubnormal.of_mathlib (Q3.exc3_isSubnormal_subgroupOf hL.2.1)
   have hMn' : (M.subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hMH]
     exact fun x c hx hc => hMn c hc x hx
@@ -39,7 +35,7 @@ theorem commutes_of_component_of_normalized {H L M : Subgroup G} (hL : IsCompone
       (f := (Subgroup.subgroupOfEquivOfLe hMH).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hMH).injective
   have hcomm := LocalComponents.commutes_with_solvable_subnormal (L.subgroupOf H)
-    (M.subgroupOf H) hL' (isSubnormal_of_normal_subgroupOf le_top inferInstance)
+    (M.subgroupOf H) hL' (Quasithin.A3.subnormal_of_normal le_top inferInstance)
   intro l hl m hm
   have h1 : (⟨l, hL.1 hl⟩ : ↥H) ∈ L.subgroupOf H := hl
   have h2 : (⟨m, hMH hm⟩ : ↥H) ∈ M.subgroupOf H := hm
@@ -73,8 +69,8 @@ theorem isQuasisimple_member_of_deltaCore_eq_bot (hnab : ∃ a b : G, a * b ≠ 
     (Subgroup.mem_centralizer_iff.mp (hLF hw.mem) x hx).symm
   have hFC : F ≤ C := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hzF x hx).symm
   have hsub : IsSubnormal L (C ⊓ Subgroup.centralizer (F : Set G)) := by
-    have h := isSubnormal_inf hw.subnormal (C ⊓ Subgroup.centralizer (F : Set G))
-    rwa [inf_eq_left.mpr (le_inf (isSubnormal_le hw.subnormal) hLF),
+    have h := IsSubnormal.inf hw.subnormal (C ⊓ Subgroup.centralizer (F : Set G))
+    rwa [inf_eq_left.mpr (le_inf (IsSubnormal.le hw.subnormal) hLF),
       inf_eq_right.mpr inf_le_left] at h
   refine isQuasisimple_of_deltaCore_eq_bot_layer hw.subnormal hmem.perfect hmem.quasisimple hF
     hFC hLF hΔ hsub ?_
@@ -98,7 +94,7 @@ theorem member_commutes_oddCoreIn_of_deltaCore_eq_bot (hnab : ∃ a b : G, a * b
   have hHx : H ≤ Subgroup.centralizer ({x} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxF)
   have hsub : IsSubnormal L H := by
-    have h := isSubnormal_inf hw.subnormal H
+    have h := IsSubnormal.inf hw.subnormal H
     rwa [inf_eq_left.mpr hLF, inf_eq_right.mpr hHw] at h
   intro n hn l hl
   exact (commutes_of_component_of_normalized ⟨hLF, hsub, hqs⟩ hN
@@ -107,13 +103,6 @@ theorem member_commutes_oddCoreIn_of_deltaCore_eq_bot (hnab : ∃ a b : G, a * b
 end Member
 
 section Alpha
-
-omit [Finite G] in
-private theorem closure_pair_conj (g a b : G) :
-    Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹} : Set G) =
-      conjSub g (Subgroup.closure ({a, b} : Set G)) := by
-  rw [conjSub, MonoidHom.map_closure, Set.image_pair]
-  rfl
 
 omit [Finite G] in
 private theorem closure_pair_mul_left (a b : G) :
@@ -143,19 +132,6 @@ theorem alphaCore_conjSub_eq_bot {F : Subgroup G} (h : alphaCore F = ⊥) (g : G
   have := Theorem5.alphaCore_map g F
   rw [h, Subgroup.map_bot] at this
   exact this.symm
-
-omit [Finite G] in
-theorem oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot {F : Subgroup G} {x : G}
-    (hxF : x ∈ F) (hx1 : x ≠ 1) (h : alphaCore F = ⊥) :
-    oddCoreIn (Subgroup.centralizer ({x} : Set G)) ≤ Subgroup.centralizer (F : Set G) := by
-  intro u hu
-  have huF : u ∈ uCore F := involutionOddCore_le_uCore hxF hx1 hu
-  rw [Subgroup.mem_centralizer_iff]
-  intro f hf
-  have h1 : ⁅u, f⁆ ∈ alphaCore F := commutator_le_alphaCore (Subgroup.commutator_mem_commutator
-    huF hf)
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1.symm
 
 end Alpha
 
@@ -205,7 +181,7 @@ theorem exists_involution_conj_commuting {x : G} {L M : Subgroup G} (hL : L ∈ 
   have hy2 : y * y = 1 := hy.isCentralInvolution.sq
   have hE : Subgroup.zpowers y ≤ C := (Subgroup.zpowers_le).mpr hyC
   have hE2 : ∀ e ∈ Subgroup.zpowers y, e * e = 1 := fun e he => by
-    rcases mem_zpowers_involution hy2 he with h | h
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hy2 he with h | h
     · rw [h, one_mul]
     · rw [h]
       exact hy2
@@ -216,7 +192,7 @@ theorem exists_involution_conj_commuting {x : G} {L M : Subgroup G} (hL : L ∈ 
   have hcomm' : ∀ (e : G) (he : e ∈ Subgroup.zpowers y), oddQuotMk x ⟨e, hE he⟩ *
       oddQuotMk x ⟨w, hwC⟩ = oddQuotMk x ⟨w, hwC⟩ * oddQuotMk x ⟨e, hE he⟩ := by
     intro e he
-    rcases mem_zpowers_involution hy2 he with h | h
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hy2 he with h | h
     · subst h
       have : (⟨1, hE he⟩ : ↥C) = 1 := rfl
       rw [this, map_one, one_mul, mul_one]
@@ -272,7 +248,7 @@ theorem alphaCore_pair_eq_bot {K : Subgroup G} {z : G} (hbr : TypeCBranch p f G 
       group
     have e : Subgroup.closure ({z₁, w} : Set G) =
         conjSub g (Subgroup.closure ({z₁, z₂} : Set G)) := by
-      rw [← closure_pair_conj, hgx, ← hgw]
+      rw [← Bootstrap.closure_pair_conj, hgx, ← hgw]
     rw [e]
     exact alphaCore_conjSub_eq_bot hα g
   · obtain ⟨o, ho, hoc⟩ := exists_involution_conj_commuting hL hK₂ hcomm hw hed.cls₂
@@ -313,7 +289,7 @@ theorem alphaCore_pair_eq_bot {K : Subgroup G} {z : G} (hbr : TypeCBranch p f G 
     have e : Subgroup.closure ({z₁, w} : Set G) =
         conjSub o (Subgroup.closure ({z₁, g'} : Set G)) := by
       have hw' : o * g' * o⁻¹ = w := by rw [hg']; group
-      rw [← closure_pair_conj, hoz, hw']
+      rw [← Bootstrap.closure_pair_conj, hoz, hw']
     rw [e, hB]
     exact alphaCore_conjSub_eq_bot hα o
 

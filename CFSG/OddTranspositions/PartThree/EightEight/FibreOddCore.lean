@@ -30,14 +30,14 @@ theorem Qalpha_le_solvableRadical (D ρ : Set G) :
 omit [Finite G] in
 instance Qalpha_normal (D ρ : Set G) : (Qalpha D ρ).Normal := by
   have hchar : (CFSG.oddCore (CFSG.solvableRadical (Halpha D ρ))).Characteristic :=
-    CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.oddCore_characteristic _
+    OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic _
   have hMn : (CFSG.solvableRadical (Halpha D ρ)).Normal :=
     Subgroup.sSup_normal _ fun _ hN => hN.1
   exact ConjAct.normal_of_characteristic_of_normal (hH := hMn) (h := hchar)
 
 theorem odd_card_Qalpha (D ρ : Set G) : Odd (Nat.card (Qalpha D ρ)) := by
   rw [Qalpha, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact EightOne.odd_card_oddCore
+  exact oddCore_odd_cfsg
 
 omit [Finite G] in
 theorem le_Qalpha {ρ : Set G} {K : Subgroup (Halpha D ρ)}

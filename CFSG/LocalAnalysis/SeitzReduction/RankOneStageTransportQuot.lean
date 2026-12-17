@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageTransport
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageNextQuot
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -25,9 +26,6 @@ variable {G : Type*} [Group G]
   (H.comap (QuotientGroup.mk' (W.subgroupOf N))).map N.subtype
 
 variable {N W K L : Subgroup G} [(W.subgroupOf N).Normal]
-
-theorem relMk_eq_one_iff (x : N) : QuotientGroup.mk' (W.subgroupOf N) x = 1 ↔ (x : G) ∈ W := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf]
 
 theorem relMk_mem_relImg (x : N) (hx : (x : G) ∈ K) :
     QuotientGroup.mk' (W.subgroupOf N) x ∈ relImg N W K :=
@@ -100,7 +98,7 @@ theorem mem_relPre_iff (H : Subgroup (↥N ⧸ W.subgroupOf N)) (x : N) :
 
 theorem le_relPre (hWN : W ≤ N) (H : Subgroup (↥N ⧸ W.subgroupOf N)) : W ≤ relPre N W H :=
   fun x hx => (mem_relPre_iff H ⟨x, hWN hx⟩).mpr
-    (by rw [(relMk_eq_one_iff ⟨x, hWN hx⟩).mpr hx]; exact one_mem H)
+    (by rw [(mk'_eq_one_iff ⟨x, hWN hx⟩).mpr hx]; exact one_mem H)
 
 theorem relMk_mem_normalizer_iff (hWK : W ≤ K) (hKN : K ≤ N) (x : N) :
     QuotientGroup.mk' (W.subgroupOf N) x ∈

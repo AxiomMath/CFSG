@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81QGraphCl
 public import CFSG.LieType.Steinberg.Classical.SpinPlus.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -75,19 +76,14 @@ theorem graphSpin_longRoot (i₀ : Fin n) {i j : Fin n} (hij : i ≠ j) (s t : B
     CliffordAlgebra.map_apply_ι, CliffordAlgebra.map_apply_ι]
   simp only [plusFrame_vec, swapIso_plusVec]
 
-theorem intCast_eq_one_of_sq [CharP K 2] {z : ℤ} (hz : z = 1 ∨ z = -1) : (z : K) = 1 := by
-  rcases hz with rfl | rfl
-  · simp
-  · simp [CharTwo.neg_eq]
-
 theorem graphSpin_rootElt [CharP K 2] (i₀ : Fin n) {e : Fin n → ℤ} (he : IsLong e) (c : K) :
     graphSpin n K i₀ (rootElt (plusFrame n K hn) e c) =
       rootElt (plusFrame n K hn) (negAt i₀ e) c := by
   obtain ⟨i, j, hij, s, t, rfl⟩ := he
   have he' := negAt_single_add_single i₀ hij s t
   rw [rootElt_eq _ hij rfl, rootElt_eq _ hij he', graphSpin_longRoot hn i₀ hij,
-    intCast_eq_one_of_sq (repSign_eq_one_or_eq_neg_one i j s t),
-    intCast_eq_one_of_sq (repSign_eq_one_or_eq_neg_one i j (flipAt n i₀ i s) (flipAt n i₀ j t))]
+    intCast_eq_one_of_charTwo (repSign_eq_one_or_eq_neg_one i j s t),
+    intCast_eq_one_of_charTwo (repSign_eq_one_or_eq_neg_one i j (flipAt n i₀ i s) (flipAt n i₀ j t))]
 
 end Roots
 

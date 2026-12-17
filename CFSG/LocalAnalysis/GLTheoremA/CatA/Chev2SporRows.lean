@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporNoComp
 public import CFSG.Milestones.CAT_native_realization
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -21,7 +22,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 theorem CTypeOK.of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
     (h : CTypeOK p T) : CTypeOK p T' := fun hc => by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h (CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv e.symm hc)
+  obtain ⟨i, hi, ⟨f⟩⟩ := h (I141F.isChevSimple_congr' e.symm hc)
   exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
 
 abbrev CTypeThree (T : Type) [Group T] : Prop := CTypeOK 3 T
@@ -37,7 +38,7 @@ theorem CCompOK.of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [Gr
     (σ : Q ≃* Q') {k : Q} (h : CCompOK p k) : CCompOK p (σ k) := by
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   exact (h _ hI').of_mulEquiv (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)).symm
@@ -114,7 +115,7 @@ theorem crow_of_model {s : TauCeti.SporadicName} {p : ℕ} {Q : Type} [Group Q] 
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hK
+  rw [u42_fix_conj] at hK
   have hk : orderOf (φ x) = p := by rw [MulEquiv.orderOf_eq, hxo]
   have := CCompOK.of_mulEquiv hp φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
@@ -254,7 +255,7 @@ theorem crow_of_not_sq_dvd
       CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy,
       CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]
   exact @crow_of_model_not_sq_dvd s p _ _ hfin hsimp hOut b
-    (@CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple _ _ hfin hsimp
+    (@RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card _ _ hfin hsimp
       (by rw [hc]; exact hnp)) hp (by rw [hc]; exact hd)
 
 end NotSq

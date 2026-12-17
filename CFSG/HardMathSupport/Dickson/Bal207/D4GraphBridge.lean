@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.D4Semilin
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourIn
 import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreDFour
 public import CFSG.HardMathSupport.Dickson.Bal207.Restate
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -16,16 +17,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieTy
   CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 
-theorem mulAut_congr_conj {G H : Type} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext t
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem mulAut_congr_symm_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) (φ : MulAut G) :
-    MulAut.congr e.symm (MulAut.congr e φ) = φ := by
-  ext t
-  simp [MulAut.congr_apply]
-
 section Glue
 
 variable {F : Type} [Field F] [Finite F]
@@ -34,7 +25,7 @@ variable {F : Type} [Field F] [Finite F]
 theorem semilinD4EightAut_conj (hF : Nat.card F = 8) (g : ↥(adjointGroup Tag.D4 F)) :
     SemilinD4EightAut ↥(adjointGroup Tag.D4 F) (MulAut.conj g) := by
   refine ⟨F, inferInstance, inferInstance, (isoAdj F).symm, hF, ?_⟩
-  have h := mulAut_congr_conj (coordinatePlusWitnessEquiv F (isoAdj F).symm) g
+  have h := congr_conj' (coordinatePlusWitnessEquiv F (isoAdj F).symm) g
   rw [h]
   exact CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _
 

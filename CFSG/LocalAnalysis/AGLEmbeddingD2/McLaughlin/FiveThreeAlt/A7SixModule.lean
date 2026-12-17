@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7SixNat
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7SixSplit
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7SixPerfect
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7SixAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -168,7 +172,7 @@ theorem natural_of_relIndex_six
           (v : X) = g * u * g⁻¹ →
           Multiplicative.toAdd (φ v) = altAct (θ g) (Multiplicative.toAdd (φ u)) := by
   classical
-  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hVab : IsElemAbelian 2 (gnV T) := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.isElemAbelian_gnV T hX
   have hperf : commutator ↥L = ⊤ := commutator_eq_top_of_equiv_alt7 eL
   obtain ⟨hHI, -⟩ := a7_clause_dim T hX.charTwo hQT L hL hJ eL
@@ -256,7 +260,7 @@ theorem natural_of_relIndex_six
     have hNK : ⁅N, K⁆ ≤ ⁅W, K⁆ := by
       rw [← hsup, Subgroup.commutator_le]
       intro x hx k hk
-      obtain ⟨m, hm, z, hz, rfl⟩ := mem_sup_of_commute hcomm' hx
+      obtain ⟨m, hm, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' hx
       have hzk := hZc z hz k hk
       have e : ⁅m * z, k⁆ = ⁅m, k⁆ := by
         have h5 : z * k * z⁻¹ = k := by rw [← hzk]; group

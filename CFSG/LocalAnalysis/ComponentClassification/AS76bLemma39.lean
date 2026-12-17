@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma39Core
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma36
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -27,21 +32,6 @@ theorem isMulCommutative_map {Q' : Type*} [Group Q'] {H : Subgroup G} (hH : IsMu
   rw [← map_mul, ← map_mul]
   exact congrArg f (congrArg Subtype.val (hH.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
 
-theorem commutator_le_self (C : Subgroup G) : ⁅C, C⁆ ≤ C := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem normal_inf_subgroupOf {X B : Subgroup G} (hXB : X ≤ normalizer (B : Set G)) :
-    ((X ⊓ B).subgroupOf X).Normal := by
-  refine ⟨fun n hn x => ?_⟩
-  rw [mem_subgroupOf] at hn ⊢
-  obtain ⟨hnX, hnB⟩ := mem_inf.mp hn
-  simp only [coe_mul, coe_inv]
-  exact mem_inf.mpr ⟨mul_mem (mul_mem x.2 hnX) (inv_mem x.2),
-    (mem_normalizer_iff.mp (hXB x.2) n).mp hnB⟩
-
 end Elementary
 
 variable {G : Type} [Group G] [Finite G]
@@ -49,7 +39,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem centralizer_le_normalizer_rightConjugate {A : Subgroup G} (hA : Hyp31 A) (g : G) {t : G}
     (ht : t ∈ rightConjugate (centralizer (A : Set G)) g) (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1) :
     centralizer ({t} : Set G) ≤ normalizer (rightConjugate A g : Set G) := by
-  have hKte := tightlyEmbedded_rightConjugate (tightlyEmbedded_centralizer hA.standard) g
+  have hKte := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) g
   have hord : orderOf t = 2 := orderOf_eq_prime ht2 ht1
   have hp : IsPGroup 2 ↥(zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
@@ -89,7 +79,7 @@ theorem oUpperTwo_le_oddOuter {A C : Subgroup G} {g : G}
     (hC : C ≤ normalizer (rightConjugate A g : Set G)) : oUpperTwo C ≤ oddOuter A g := by
   refine (closure_le _).mpr fun z hz => ?_
   refine ⟨⟨z, hC hz.1⟩, ?_, rfl⟩
-  refine mem_comap.mpr (mem_sup_left (subset_closure ⟨mem_top _, ?_⟩))
+  refine mem_comap.mpr (Subgroup.mem_sup_left (subset_closure ⟨mem_top _, ?_⟩))
   refine Odd.of_dvd_nat hz.2 ((orderOf_map_dvd _ _).trans ?_)
   rw [Subgroup.orderOf_mk]
 
@@ -99,7 +89,7 @@ theorem commutator_le_oddOuter {A C : Subgroup G} {g : G}
   rw [commutator_le]
   intro a ha b hb
   refine ⟨⁅(⟨a, hC ha⟩ : ↥(normalizer (rightConjugate A g : Set G))), ⟨b, hC hb⟩⁆, ?_, rfl⟩
-  refine mem_comap.mpr (mem_sup_right ?_)
+  refine mem_comap.mpr (Subgroup.mem_sup_right ?_)
   rw [map_commutatorElement]
   exact commutator_mem_commutator (mem_top _) (mem_top _)
 
@@ -109,7 +99,7 @@ theorem odd_card_oUpperTwo_sup_commutator {A : Subgroup G}
       commutator (outerAutomorphismGroup ↥A))) := by
   have : Finite (outerAutomorphismGroup ↥A) :=
     inferInstanceAs (Finite (MulAut ↥A ⧸ innerAutomorphismSubgroup ↥A))
-  apply Lemma22.odd_card_of_forall_orderOf_ne_two
+  apply odd_card_of_no_involution
   intro x hx h2
   have := orderOf_odd_of_mem_oUpperTwo_sup_commutator hOut hx
   rw [h2] at this
@@ -134,7 +124,7 @@ theorem solvAbSylow_of_le_oddOuter (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : A
   have hS : Group.IsSolvable
       ↥(centralizer (rightConjugate A g : Set G) ⊓ centralizer ({t} : Set G)) := by
     rw [centralizer_rightConjugate]
-    have htight := tightlyEmbedded_rightConjugate (tightlyEmbedded_centralizer hA.standard) g
+    have htight := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) g
     exact (lemma21 h4 htight hT hTe (h34 G A hA).2
       (not_normal_rightConjugate_centralizer hA g)).2 t ht ht1
   refine solvAbSylow_quotient htB hXN (hXC.trans inf_le_right) hS
@@ -166,7 +156,7 @@ theorem lemma39_one (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
   have hXC : oUpperTwo (A ⊓ centralizer ({t} : Set G)) ⊔
       ⁅A ⊓ centralizer ({t} : Set G), A ⊓ centralizer ({t} : Set G)⁆ ≤
       A ⊓ centralizer ({t} : Set G) :=
-    sup_le (Lemma36.oUpperTwo_le _) (commutator_le_self _)
+    sup_le (AGLEmbedding.oUpperTwo_le_self _) (Subgroup.commutator_le_self _)
   have hXW := sup_le (oUpperTwo_le_oddOuter hCN) (commutator_le_oddOuter hCN)
   have := normal_inf_subgroupOf (B := rightConjugate A g) (hXC.trans hCN)
   refine ⟨(admResidual_le inf_le_left
@@ -180,7 +170,7 @@ theorem admResidual_oUpperTwo_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc
     (hOut : Odd (Nat.card (commutator (outerAutomorphismGroup ↥A)))) :
     admResidual (oUpperTwo (A ⊓ centralizer ({t} : Set G))) ≤ centralizer (T : Set G) := by
   have hCN := le_oddOuter h32 hA hT ht ht1
-  have hXC := Lemma36.oUpperTwo_le (A ⊓ centralizer ({t} : Set G))
+  have hXC := AGLEmbedding.oUpperTwo_le_self (A ⊓ centralizer ({t} : Set G))
   have := normal_inf_subgroupOf (B := rightConjugate A g) (hXC.trans hCN)
   refine ((admResidual_le inf_le_left (solvAbSylow_of_le_oddOuter h4 h32 h34 hA hT ht ht1 hOut
     hXC (oUpperTwo_le_oddOuter hCN))).trans inf_le_right).trans ?_
@@ -196,7 +186,7 @@ theorem admissible_two_four (h2 : Asc76Theorem2) (h32 : Lemma32) {A T : Subgroup
   by_cases hT4 : Nat.card T = 4
   · exact Or.inl hT4
   refine Or.inr fun a _ => ?_
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hTae : IsElemAbelian 2 (rightConjugate T a) := isElemAbelian_rightConjugate hTe a
   by_cases haN : a ∈ normalizer (rightConjugate A g : Set G)
   ·
@@ -204,7 +194,7 @@ theorem admissible_two_four (h2 : Asc76Theorem2) (h32 : Lemma32) {A T : Subgroup
       rw [← centralizer_rightConjugate]
       exact Lemma22.normalizer_le_normalizer_centralizer _ haN
     have hTa : IsSylowOf 2 (rightConjugate T a) (rightConjugate (centralizer (A : Set G)) g) := by
-      have := AschbacherTheorem3.isSylowOf_rightConjugate hT a
+      have := RankTwoSporadic.J2End.isSylowOf_conj hT a
       rwa [(rightConjugate_eq_self_iff _ _).mpr haK] at this
     have hle : T ⊓ normalizer (rightConjugate T a : Set G) ⊔ rightConjugate T a ≤
         rightConjugate (centralizer (A : Set G)) g := sup_le (inf_le_left.trans hT.le) hTa.le
@@ -220,7 +210,7 @@ theorem admissible_two_four (h2 : Asc76Theorem2) (h32 : Lemma32) {A T : Subgroup
     · rw [h0]
       exact bot_le
     have hT1 : T ≠ ⊥ := Lemma22.ne_bot_of_isSylowOf_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate hKte g) hT
+      (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hKte g) hT
     have hcard1 : ∀ {Q : Subgroup G} (x : G), Q ≠ ⊥ → rightConjugate Q x ≠ ⊥ := by
       intro Q x hQ h
       apply hQ
@@ -228,7 +218,7 @@ theorem admissible_two_four (h2 : Asc76Theorem2) (h32 : Lemma32) {A T : Subgroup
       rw [h, card_bot] at hc
       exact card_eq_one.mp hc.symm
     have hR' : IsSylowOf 2 (rightConjugate T g⁻¹) (centralizer (A : Set G)) := by
-      have := AschbacherTheorem3.isSylowOf_rightConjugate hT g⁻¹
+      have := RankTwoSporadic.J2End.isSylowOf_conj hT g⁻¹
       rwa [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] at this
     have hg' : g * a⁻¹ * g⁻¹ ∉ normalizer (A : Set G) := by
       intro h
@@ -250,7 +240,7 @@ theorem admissible_two_four (h2 : Asc76Theorem2) (h32 : Lemma32) {A T : Subgroup
       have hTaK : rightConjugate T a ≤ rightConjugate (centralizer (A : Set G)) (g * a) := by
         rw [← rightConjugate_mul]
         exact map_mono hT.le
-      have h1 := normalizer_two_subgroup_le _ _ (tightlyEmbedded_rightConjugate hKte (g * a))
+      have h1 := normalizer_two_subgroup_le _ _ (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hKte (g * a))
         (hT.isPGroup.map _) hTaK (hcard1 a hT1) hz'
       rw [mem_normalizer_rightConjugate_iff, normalizer_centralizer_eq hA.standard] at h1
       have h2' : g * a * ((g * a)⁻¹ * z * (g * a)⁻¹⁻¹) * (g * a)⁻¹ = z := by group
@@ -258,7 +248,7 @@ theorem admissible_two_four (h2 : Asc76Theorem2) (h32 : Lemma32) {A T : Subgroup
     have hS₀p : IsPGroup 2
         ↥(rightConjugate (T ⊓ normalizer (rightConjugate T a : Set G)) (g * a)⁻¹) :=
       (hT.isPGroup.to_le inf_le_left).map _
-    obtain ⟨T', hT', hS₀T'⟩ := exists_isSylowOf_le (le_inf hS₀K hS₀N) hS₀p
+    obtain ⟨T', hT', hS₀T'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_inf hS₀K hS₀N) hS₀p
     have hT'1 : T' ≠ ⊥ := by
       intro h
       apply hcard1 (g * a)⁻¹ h0
@@ -305,7 +295,7 @@ theorem lemma39_three (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     rw [hTx, rightConjugate_card]
     exact Lemma36.four_le_card hA hR
   have hTK : T ⊓ centralizer (A : Set G) = ⊥ := by
-    have hKte := tightlyEmbedded_centralizer hA.standard
+    have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
     have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
       rwa [normalizer_centralizer_eq hA.standard]
     exact two_subgroup_inf_conjugate_eq_bot _ T hKte hT.isPGroup g hgK hT.le

@@ -120,13 +120,6 @@ theorem ggMUG1_card_map (K : Type) [Field K] [Finite K] (p f m : ℕ)
   rw [Subgroup.card_map_of_injective (K := ⊤) hinj]
   simp
 
-theorem ggMUG1_card_su_two (K : Type) [Field K] [Finite K] (p f : ℕ)
-    [Fact p.Prime] [CharP K p] (hK : Nat.card K = (p ^ f) ^ 2) :
-    Nat.card (Su K p f 2) = p ^ f * ((p ^ f) ^ 2 - 1) := by
-  obtain ⟨P, hP⟩ := exists_wittMatrix (F := K) (p := p) (f := f) hK 2
-  rw [← Nat.card_congr (conjEquiv P hP).toEquiv]
-  exact CFSG.LieType.Steinberg.card_SU_two hK
-
 end CFSG.StandardType
 
 end

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSLDescen
 public import CFSG.Quasithin.EmptyFaithful.S146zMListCl
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnFieldAut
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_fixed_perfect_three_of_semilinear {n : ℕ} (hn : 3 ≤ n) {K : T
   have hDnc : ¬ ∀ x y : φ.range, x * y = y * x := fun h => hnc fun x y =>
     eD.injective (by rw [map_mul, map_mul]; exact h _ _)
   refine ⟨φ.range, ?_,
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.commutator_eq_self_of_simple _ hDsimple hDnc, ?_⟩
+    un_commutator_eq_self_of_simple _ hDsimple hDnc, ?_⟩
   · rintro _ ⟨x, rfl⟩
     exact hmem x
   · rw [← Nat.card_congr eD.toEquiv]

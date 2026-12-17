@@ -40,7 +40,7 @@ theorem false_of_typeII_sixteen_of_I2a (hU : Nat.card (conjClosure V B) = 16)
   have hb := c.crit_eq
   have hbt : vtype (p (m + 1)) = true := c.vtype_odd le_rfl c.even.add_one
   have hat : vtype (p m) = false := c.vtype_even (by omega) c.even
-  obtain ⟨y, hyV, hyQ⟩ := IsConcreteLE.not_le_iff_exists.1 hII
+  obtain ⟨y, hyV, hyQ⟩ := not_le_iff_exists_mem_notMem.1 hII
   have hy2 : y ∈ ballStab 1 (p 2) := by
     refine h.VvB_le_ballStab_one_of_dist hb hbt ?_ hyV
     rw [CosetGeom.dist_comm, c.dist_eq (i := 2) (j := m + 1) (by omega) le_rfl]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,10 +32,10 @@ theorem centralizer_le_of_mem {t : G} (ht : t ∈ J) (h2 : ∃ n : ℕ, t ^ 2 ^ 
   have hJm : rightConjugate J m ≤ Subgroup.centralizer (J : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
   have hN : rightConjugate J m ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_zpowers (Subgroup.mem_centralizer_iff.1 (hJm hy) t ht).symm
+    fun y hy => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.1 (hJm hy) t ht).symm
   intro k hk
   rw [Subgroup.mem_centralizer_singleton_iff] at hk
-  exact c.normalizer_le hA hA1 hm hN (mem_normalizer_zpowers hk)
+  exact c.normalizer_le hA hA1 hm hN (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hk)
 
 theorem centralizer_le_conj {h t : G} (ht : t ∈ rightConjugate J h) (h2 : ∃ n : ℕ, t ^ 2 ^ n = 1)
     (h1 : t ≠ 1) : Subgroup.centralizer ({t} : Set G) ≤ rightConjugate M h := by

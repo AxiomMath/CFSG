@@ -64,7 +64,7 @@ end Basic
 
 theorem benderTransitiveInput_of_repo : BenderTransitiveInput := by
   intro K _ _ T hT _ hK x hx hx1 y hy hy1
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   have hcomm : ∀ t ∈ T, ∀ q ∈ Q, Commute t q := fun t ht q hq =>
     CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_mul_self_eq_one hK Q (hTQ ht)
       (by rw [← pow_two]; exact hT.1.2 t ht) q hq

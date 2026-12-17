@@ -21,7 +21,7 @@ theorem triple_facts {a x : G} {J : Subgroup G} (htri : GSUnbalancingTriple a x 
         centralizer ({a} : Set G) : Subgroup G),
         d ∈ (pPrimeCore 2 (centralizer ({x} : Set G))).map (centralizer ({x} : Set G)).subtype := by
   obtain ⟨-, hxo, -, hJa, hJc, hxJ, -⟩ := htri
-  refine ⟨by rw [← pow_two, ← hxo, pow_orderOf_eq_one], commutator_eq_of_isPComponent hJa hJc,
+  refine ⟨by rw [← pow_two, ← hxo, pow_orderOf_eq_one], GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc,
     ?_, fun d hd => (mem_inf.mp hd).1⟩
   have hset : {y | ∃ j ∈ J, ∃ d ∈ ({x} : Set G), y = j⁻¹ * d⁻¹ * j * d} =
       {y | ∃ j ∈ J, y = j⁻¹ * x⁻¹ * j * x} := by

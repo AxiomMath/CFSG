@@ -57,6 +57,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -106,7 +107,7 @@ theorem twin_locImg_le (c : TCtx p f .POmegaOdd 3 Ω K z) {T : Subgroup G}
   have hne : N' ≠ T := fun h => by
     subst h
     exact ne_of_linearBlockStandardPair hW
-      (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect c.d.ψ c.d.ker_le
+      (StandardType.TableCRes.tcPerfect_eq_of_map_eq c.d.ψ c.d.ker_le
         (le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb =>
           R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb))
           (c.hY.perfR R hR))
@@ -125,7 +126,7 @@ theorem twinYPatternAtL_b3_of_three (hq3 : p ^ f % 4 = 3) :
     rintro rfl
     simp at hq3
   have hnsq := nsq_of_mod_four (p := p) hf hq3
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : InClass p f (𝒞 K) := S.inClass
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have h2 : (2 : GaloisField p f) ≠ 0 :=
@@ -197,14 +198,14 @@ theorem twinYPatternAtL_b3_of_three (hq3 : p ^ f % 4 = 3) :
     · exact ⟨N₂, hN₂, hKN₂, hβN₂, fun h' => hne₁₂ (h.trans h'.symm)⟩
     · exact ⟨N₁, hN₁, hKN₁, hβN₁, h⟩
   have hN₀z : N₀ ∈ centralizingMembers (𝒞 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₀u.1 c.hz.mem (commutes_symm hKN₀)
+    mem_centralizingMembers_of_commutes hN₀u.1 c.hz.mem (Commutes.symm hKN₀)
   have hN₀K : N₀ ≠ K := fun h => not_commutes_self_of_mem hΩ hKΩ (by rw [h] at hKN₀; exact hKN₀)
   have hN₀L : IsLayerMember c N₀ := ⟨hN₀z, hN₀K, fun hle =>
     hN₀T (c.eq_of_locImg_le_Q₁ hN₀z hTz hle hTQ)⟩
   obtain ⟨RN, hRN, hN₀R⟩ := hN₀L.exists_fund
   obtain ⟨W₁, hW₁⟩ := hβN₀
   have hβN₀' : ∃ W, LinearBlockStandardPair (GaloisField p f) W N₀ β :=
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩
   obtain ⟨W₂, hW₂⟩ := hβN₀'
   have hN₀t : conjSub s N₀ = N₀ :=
     conjSub_eq_of_standardPair h2 hW₂ ht.mem ht.orderOf_eq_two

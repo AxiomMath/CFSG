@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_8
+import CFSG.Mathlib.Basic.Complex.Basic
 
 namespace CFSG
 end CFSG
@@ -70,7 +71,7 @@ public theorem section14_theorem_14_9_source_typeII_contradiction
   rcases hChoice Tmax Q hTmax hTMF (Or.inr (Or.inl hTypeII)) with
     ⟨Ms, hMs⟩
   exact hnotTypeII
-    (Section8.theorem_8_12_bg_typeII_of_source_public hTmax hTMF hMs hTypeII)
+    (Section8.theorem_8_12_bg_typeII_of_source hTmax hTMF hMs hTypeII)
 
 @[expose] public def section14_theorem_14_9_bridgeGapData
     {G : Type u} [Group G] [Finite G]
@@ -115,87 +116,6 @@ public theorem section14_scalarProduct_finset_sum_left
   · intro a s ha ih
     simp [Finset.sum_insert, ha, Section1.scalarProduct_add_left, ih]
 
-public theorem section14_cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq
-    {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
-    (w : ι → ℂ) (χ : ι → Section1.ClassFunction G)
-    (horth : ∀ i j : ι,
-      Section1.scalarProduct G (χ i) (χ j) = if i = j then 1 else 0) :
-    Section5.cfNormSq (Section1.weightedFamilySum w χ) =
-      ∑ i : ι, Complex.normSq (w i) := by
-  classical
-  have hself :
-      Section1.scalarProduct G (Section1.weightedFamilySum w χ)
-          (Section1.weightedFamilySum w χ) =
-        ∑ i : ι, star (w i) * w i := by
-    calc
-      Section1.scalarProduct G (Section1.weightedFamilySum w χ)
-          (Section1.weightedFamilySum w χ)
-          = ∑ i : ι, star (w i) *
-              Section1.scalarProduct G (Section1.weightedFamilySum w χ) (χ i) := by
-            simpa using
-              Section1.scalarProduct_weightedFamilySum_right
-                (Section1.weightedFamilySum w χ) w χ
-      _ = ∑ i : ι, star (w i) * w i := by
-            refine Finset.sum_congr rfl ?_
-            intro i _hi
-            rw [Section1.scalarProduct_weightedFamilySum_left_orthonormal w χ horth i]
-  unfold Section5.cfNormSq
-  rw [hself, Complex.re_sum]
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  have hnorm : star (w i) * w i = ((Complex.normSq (w i) : ℝ) : ℂ) := by
-    simp [Complex.normSq_eq_conj_mul_self]
-  rw [hnorm]
-  simp
-
-public theorem section14_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
-    {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
-    (χ : ι → Section1.ClassFunction G)
-    (horth : ∀ i j : ι,
-      Section1.scalarProduct G (χ i) (χ j) = if i = j then 1 else 0)
-    (Y : Section1.ClassFunction G) :
-    ∑ i : ι, Complex.normSq (Section1.scalarProduct G Y (χ i)) ≤
-      Section5.cfNormSq Y := by
-  classical
-  let w : ι → ℂ := fun i => Section1.scalarProduct G Y (χ i)
-  let P : Section1.ClassFunction G := Section1.weightedFamilySum w χ
-  let R : Section1.ClassFunction G := Y - P
-  have hPχ : ∀ i : ι, Section1.scalarProduct G P (χ i) = w i := by
-    intro i
-    dsimp [P]
-    exact Section1.scalarProduct_weightedFamilySum_left_orthonormal w χ horth i
-  have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
-    intro i
-    dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i]
-    dsimp [w]
-    simp
-  have hRP : Section1.scalarProduct G R P = 0 := by
-    dsimp [P]
-    rw [Section1.scalarProduct_weightedFamilySum_right]
-    refine Finset.sum_eq_zero ?_
-    intro i _hi
-    rw [hRχ i]
-    simp
-  have hPR : Section1.scalarProduct G P R = 0 := by
-    simpa [Section1.scalarProduct_star_swap] using congrArg star hRP
-  have hdecomp : Y = R + P := by
-    dsimp [R, P]
-    ext g
-    simp [Pi.sub_apply, Pi.add_apply]
-  have hnorm_decomp :
-      Section5.cfNormSq Y = Section5.cfNormSq R + Section5.cfNormSq P := by
-    rw [hdecomp]
-    exact Section5.cfNormSq_add_eq_add_of_orthogonal hRP hPR
-  have hPnorm_le : Section5.cfNormSq P ≤ Section5.cfNormSq Y := by
-    have hRnonneg : 0 ≤ Section5.cfNormSq R := Section5.cfNormSq_nonneg R
-    nlinarith
-  have hPnorm :
-      Section5.cfNormSq P = ∑ i : ι, Complex.normSq (w i) := by
-    dsimp [P]
-    exact section14_cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq w χ horth
-  simpa [w, hPnorm] using hPnorm_le
-
 public theorem section14_finite_orthonormal_coeff_lower_card_le_cfNormSq
     {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
     (χ : ι → Section1.ClassFunction G)
@@ -209,7 +129,7 @@ public theorem section14_finite_orthonormal_coeff_lower_card_le_cfNormSq
   have hsum_le :
       (∑ i : ι, Complex.normSq (Section1.scalarProduct G Y (χ i))) ≤
         Section5.cfNormSq Y :=
-    section14_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ horth Y
+    Section6.theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ horth Y
   have hcard_le_sum :
       (Fintype.card ι : ℝ) ≤
         ∑ i : ι, Complex.normSq (Section1.scalarProduct G Y (χ i)) := by
@@ -271,22 +191,6 @@ public theorem section14_eta_span_scalarProduct_left_eq_zero
   intro k hk
   rw [Section1.scalarProduct_smul_left, hηχ i k (Finset.mem_range.mp hi)
     (Finset.mem_range.mp hk), mul_zero]
-
-public theorem section14_normSq_ge_one_of_intCast_ne_zero_for_oddScalarProduct
-    (n : ℤ) (hn : n ≠ 0) :
-    (1 : ℝ) ≤ Complex.normSq (n : ℂ) := by
-  rw [Complex.normSq_intCast]
-  have hnatpos : 0 < n.natAbs := Int.natAbs_pos.mpr hn
-  have hnat : 1 ≤ n.natAbs := Nat.succ_le_of_lt hnatpos
-  have hsq_nat : (1 : ℕ) ≤ n.natAbs * n.natAbs := by
-    nlinarith [hnat]
-  have hsq_int_abs : (1 : ℤ) ≤ (n.natAbs * n.natAbs : ℕ) := by
-    exact_mod_cast hsq_nat
-  have hcast : ((n.natAbs * n.natAbs : ℕ) : ℤ) = n * n := by
-    simp
-  have hsq_int : (1 : ℤ) ≤ n * n := by
-    simpa [hcast] using hsq_int_abs
-  exact_mod_cast hsq_int
 
 public theorem section14_normSq_ge_one_of_oddScalarProduct {z : ℂ}
     (hz : Section13.oddScalarProduct z) :
@@ -389,26 +293,6 @@ public theorem section14_ofConjClassFunction_injective
   rcases ConjClasses.exists_rep c with ⟨g, rfl⟩
   exact congrFun h g
 
-public theorem section14_virtualCharacter_isClassFunction
-    {G : Type u} [Group G] [Finite G]
-    {φ : Section1.ClassFunction G}
-    (hφ : Theory.Character.IsVirtualCharacter φ) :
-    Section1.IsClassFunction φ := by
-  classical
-  rcases hφ with ⟨r, m, n, ρ, rfl⟩
-  intro x g
-  unfold Theory.Character.virtualCharacterOfRepresentations
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  have hchar :
-      Section1.IsCharacter ((ρ i).character : Section1.ClassFunction G) :=
-    ⟨ULift.{u} (Fin (n i) → ℂ), inferInstance, inferInstance, inferInstance,
-      Section1.uliftRepresentation (G := G) (V := Fin (n i) → ℂ) (ρ i), by
-        ext g
-        exact (Section1.uliftRepresentation_character
-          (G := G) (V := Fin (n i) → ℂ) (rho := ρ i) g).symm⟩
-  rw [Section1.isCharacter_isClassFunction ((ρ i).character) hchar x g]
-
 public theorem section14_scalarProduct_virtual_character_int
     {G : Type u} [Group G] [Finite G]
     {φ ψ : Section1.ClassFunction G}
@@ -470,13 +354,6 @@ public theorem section14_complete_family_member_character
   (Section1.isBookIrreducibleCharacter_of_representation_irreducible
     (χ i) (hχ.1 i)).1
 
-public theorem section14_scalarProduct_conjugate_left
-    {G : Type u} [Finite G]
-    (φ ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (Section1.conjugateCharacter φ) ψ =
-      star (Section1.scalarProduct G φ (Section1.conjugateCharacter ψ)) := by
-  simp [Section1.scalarProduct, Section1.conjugateCharacter]
-
 public theorem section14_scalarProduct_real_conjugate_right_eq
     {G : Type u} [Finite G]
     {φ ψ : Section1.ClassFunction G}
@@ -489,7 +366,7 @@ public theorem section14_scalarProduct_real_conjugate_right_eq
     Section1.scalarProduct G φ (Section1.conjugateCharacter ψ) =
         star (Section1.scalarProduct G (Section1.conjugateCharacter φ) ψ) := by
           simpa using
-            (congrArg star (section14_scalarProduct_conjugate_left φ ψ)).symm
+            (congrArg star (Section5.scalarProduct_conjugate_left_pf53 φ ψ)).symm
     _ = star (Section1.scalarProduct G φ ψ) := by rw [← hφreal]
     _ = Section1.scalarProduct G φ ψ := by rw [hz]; simp
 
@@ -615,7 +492,7 @@ public theorem section14_even_sum_of_fixedPointFree_pairing
     by_cases hsempty : s = ∅
     · subst hsempty
       refine ⟨0, by simp⟩
-    · rcases Finset.nonempty_iff_ne_empty.mpr hsempty with ⟨x, hx⟩
+    · rcases Finset.ne_empty_iff_nonempty.mp hsempty with ⟨x, hx⟩
       let y := pair x
       have hy : y ∈ s := hmem x hx
       have hyx : y ≠ x := hne x hx
@@ -705,9 +582,9 @@ public theorem section14_real_virtual_principal_orthogonal_scalarProduct_even_so
   let μ : ι → Section1.ClassFunction G :=
     fun i => Section1.ofConjClassFunction (χ i)
   have hΓclass : Section1.IsClassFunction Γ :=
-    section14_virtualCharacter_isClassFunction hΓvirt
+    Section1.isVirtualCharacter_isClassFunction hΓvirt
   have hΔclass : Section1.IsClassFunction Δ :=
-    section14_virtualCharacter_isClassFunction hΔvirt
+    Section1.isVirtualCharacter_isClassFunction hΔvirt
   have hΓint : ∀ i : ι,
       ∃ z : ℤ, Section1.scalarProduct G Γ (μ i) = (z : ℂ) := by
     intro i

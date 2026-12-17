@@ -13,21 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C1
 variable {G : Type} [Group G] [Finite G] {K J X : Subgroup G}
 
 omit [Finite G] in
-theorem perfect_of_isAltType_five (hK : IsShort2 K) (h5 : IsAltType K 5) : ⁅K, K⁆ = K := by
-  obtain ⟨α, hα, hαk, -⟩ := h5
-  have hQ : commutator ↥(alternatingGroup (Fin 5)) = ⊤ :=
-    commutator_alternatingGroup_eq_top (by simp)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-  apply C1GN.isShort2_eq_top_of_sup_pCore hK (commutator ↥K)
-  have hmap : (commutator ↥K).map α = ⊤ := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hα]
-    exact hQ
-  have h := Subgroup.comap_map_eq α (commutator ↥K)
-  rw [hmap, Subgroup.comap_top, hαk] at h
-  exact h.symm
-
-omit [Finite G] in
 theorem ne_bot_of_isAltType_five (h5 : IsAltType K 5) : K ≠ ⊥ := by
   rintro rfl
   obtain ⟨α, hα, -⟩ := h5

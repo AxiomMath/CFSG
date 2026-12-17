@@ -17,7 +17,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -58,7 +57,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -84,7 +82,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec6.Statements
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -133,7 +133,7 @@ private lemma r891_card_factorizations (h : R891D4Setup n S B) {e : ℕ}
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ q ^ 2 := Nat.pow_le_pow_left hq2' 2
       omega
-    rw [Nat.factorization_mul hq0 hq2sub, Finsupp.add_apply,
+    rw [Nat.factorization_mul hq0 hq2sub, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hq3', zero_add]
   have he : 1 ≤ e := by
     rw [he_def]
@@ -143,7 +143,7 @@ private lemma r891_card_factorizations (h : R891D4Setup n S B) {e : ℕ}
           _ ≤ (2 ^ n) ^ 2 := Nat.pow_le_pow_left hq2 2
       omega
     exact (Nat.prime_three.dvd_iff_one_le_factorization hpos).mp
-      (three_dvd_sq_sub_one_of_not_dvd hq3)
+      (rest_three_dvd_sq_sub_one hq3)
   have hBfac : (Nat.card B).factorization 3 = e := by
     rw [h.card_B, hqfac (2 ^ n) hq2 hq3]
     exact he_def.symm
@@ -300,26 +300,6 @@ private lemma r891_inf_eq_zpowers_b {e : ℕ} {P₀ : Subgroup X} {b : X}
       exact hQcard_le)).symm
   exact hQeq
 
-omit [Finite X] in
-private lemma r891_normalizer_inf_B {P₀ : Subgroup X}
-    (hP₀normB : P₀ ≤ Subgroup.normalizer (B : Set X)) :
-    P₀ ≤ Subgroup.normalizer ((P₀ ⊓ B : Subgroup X) : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    rw [Subgroup.mem_inf] at hz ⊢
-    exact ⟨P₀.mul_mem (P₀.mul_mem hx hz.1) (P₀.inv_mem hx),
-      (Subgroup.mem_normalizer_iff.mp (hP₀normB hx) z).mp hz.2⟩
-  · intro hz
-    rw [Subgroup.mem_inf] at hz ⊢
-    refine ⟨?_, ?_⟩
-    · have hmem := P₀.mul_mem (P₀.mul_mem (P₀.inv_mem hx) hz.1) hx
-      have heq : x⁻¹ * (x * z * x⁻¹) * x = z := by group
-      rwa [heq] at hmem
-    · exact (Subgroup.mem_normalizer_iff.mp (hP₀normB hx) z).mpr hz.2
-
 private lemma r891_exists_central_three {P₀ : Subgroup X} {b : X}
     (hP₀IsPGroup : IsPGroup 3 P₀) (hbB : b ∈ B) (hbP₀ : b ∈ P₀) (hbne1 : b ≠ 1)
     (hQeq : P₀ ⊓ B = zpowers b)
@@ -425,7 +405,7 @@ private lemma r891_not_normalize (h : R891D4Setup n S B) {e : ℕ} {P₀ : Subgr
     exact h.norm y₁ hy₁S ⟨2, hy₁pow9⟩ hy₁3ne1 x (hall x hx)
   have hQeq : P₀ ⊓ B = zpowers b :=
     r891_inf_eq_zpowers_b hP₀IsPGroup hbB hbP₀ hborder hBfac
-  have hP₀normQ := r891_normalizer_inf_B hnormB
+  have hP₀normQ := le_normalizer_inf_left hnormB
   have hQnormal : ((P₀ ⊓ B).subgroupOf P₀).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hP₀normQ
   obtain ⟨t, htB, ht3, ht1, htcent⟩ :=

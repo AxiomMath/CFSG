@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenTI
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -168,10 +170,10 @@ theorem conj_eq_of_inf_ne_bot_sym (hR : Nat.card ↥(Rc X) ≤ 2)
   have hQab := C.Q_comm hR
   have hCa : CGOf a ≤ M := by
     have := hH a haQ ha1'
-    rwa [centralizer_singleton_eq_zpowers] at this
+    rwa [y10xA_centralizer_singleton_eq] at this
   have hCb : CGOf b ≤ M := by
     have := hH b hbQ hb1
-    rwa [centralizer_singleton_eq_zpowers] at this
+    rwa [y10xA_centralizer_singleton_eq] at this
   have hcardC : Nat.card ↥(CGOf a) = Nat.card ↥(CGOf b) := by
     rw [hab, H4b.CGOf_conj]
     exact Subgroup.card_map_of_injective (MulAut.conj g).injective
@@ -225,7 +227,7 @@ theorem conj_eq_of_inf_ne_bot_sym (hR : Nat.card ↥(Rc X) ≤ 2)
         group
       have hCaρ : CGOf (a * ρ) ≤ M := by
         have := hH _ haρQ haρ1
-        rwa [centralizer_singleton_eq_zpowers] at this
+        rwa [y10xA_centralizer_singleton_eq] at this
       have hCeq : CGOf (a * ρ) = CGOf a :=
         H4b.CGOf_eq_of_mem_R (C := C) hR hCa hCaρ hρR rfl
       have hnorm : conjSubgroup h (CGOf a) = CGOf a := by
@@ -288,7 +290,7 @@ theorem conj_eq_of_inf_ne_bot_sym (hR : Nat.card ↥(Rc X) ≤ 2)
         refine Subgroup.eq_of_le_of_card_ge hle ?_
         have e : Subgroup.centralizer ({ρ'} : Set G) =
             conjSubgroup h (Subgroup.centralizer ({ρ} : Set G)) := by
-          rw [centralizer_singleton_eq_zpowers, centralizer_singleton_eq_zpowers, hρ']
+          rw [y10xA_centralizer_singleton_eq, y10xA_centralizer_singleton_eq, hρ']
           exact H4b.CGOf_conj h ρ
         rw [e, hCρ]
         exact (Subgroup.card_map_of_injective (MulAut.conj h).injective).ge
@@ -302,7 +304,7 @@ theorem conj_eq_of_inf_ne_bot_sym (hR : Nat.card ↥(Rc X) ≤ 2)
       have heq : ρ' = ρ := by
         have hne1 : (⟨ρ', hρ'R⟩ : ↥(Rc X)) ≠ 1 := fun h0 => hρ'1 (congrArg Subtype.val h0)
         have hne2 : (⟨ρ, hρR⟩ : ↥(Rc X)) ≠ 1 := fun h0 => hρ1 (congrArg Subtype.val h0)
-        exact congrArg Subtype.val (eq_of_card_le_two hR hne1 hne2)
+        exact congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR hne1 hne2)
       have hhρ : h ∈ Subgroup.centralizer ({ρ} : Set G) := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         have : h * ρ * h⁻¹ = ρ := heq
@@ -346,14 +348,6 @@ theorem four_le_card_qB_six (hR : Nat.card ↥(Rc X) ≤ 2) : 4 ≤ Nat.card ↥
   omega
 
 include D in
-omit D in
-theorem qB_ne_bot_sym (hR : Nat.card ↥(Rc X) ≤ 2) : C.qB ≠ ⊥ := by
-  intro h
-  have h4 := four_le_card_qB_six (C := C) hR
-  rw [h, Subgroup.card_bot] at h4
-  omega
-
-include D in
 theorem qB_isTI_sym (hR : Nat.card ↥(Rc X) ≤ 2)
     (hH : ∀ x ∈ CFSG.Open.pCoreOf 2 M, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ M) :
     IsTI C.qB := by
@@ -382,7 +376,7 @@ theorem qB_weaklyClosed_sym (hR : Nat.card ↥(Rc X) ≤ 2)
     (hH : ∀ x ∈ CFSG.Open.pCoreOf 2 M, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ M) :
     WeaklyClosedIn C.qB (Subgroup.normalizer ((C.qB : Subgroup G) : Set G)) := by
   have hQ := C.Q_comm hR
-  refine TI.weaklyClosed_of_cent C.qB_le_Q (PiData.qB_ne_bot_sym hR) (isPGroup_pCoreOf' M) ?_
+  refine TI.weaklyClosed_of_cent C.qB_le_Q (qB_ne_bot_six hR) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) ?_
     ((C.normalizer_qB_eq hR).trans C.S.normalizer_Q_eq.symm)
     (fun _ hg => D.conj_eq_of_inf_ne_bot_sym hR hH hg)
   intro c hc
@@ -407,7 +401,7 @@ theorem inCatalog_of_centInM_sym
     (hH : ∀ x ∈ CFSG.Open.pCoreOf 2 M, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ M) :
     CFSG.Assembly.InCatalog G :=
   CFSG.CGT.Hall82.inCatalog_of_isTI_of_weaklyClosedIn hNode C.S.simple C.S.nonab
-    (C.isElemAbelian_qB (C.Q_comm hR)) (PiData.qB_ne_bot_sym hR) (D.qB_isTI_sym hR hH)
+    (C.isElemAbelian_qB (C.Q_comm hR)) (qB_ne_bot_six hR) (D.qB_isTI_sym hR hH)
     (D.qB_weaklyClosed_sym hR hH)
 
 end Cfg.PiData

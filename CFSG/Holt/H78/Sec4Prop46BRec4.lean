@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Sec4Prop46BRec3
 public import CFSG.Holt.H78.Sec4LineDiag2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,7 +76,7 @@ theorem false_of_smul_eq_inv (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v s)
   obtain ⟨τ, hτ2, hτv, -, -, hτα, hτβ, hτγ, h5, hG, h3Δ, h5F, htop, -⟩ :=
     hC.rec_of_smul_eq_inv hS hs hsv hsΦ hsα hp₀ hp₀β hH
   have hV : IsPGroup 2 (Subgroup.zpowers τ) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hτ2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])
   have hmemV : ∀ {ω : Ω}, ω ∈ fixSet Ω (Subgroup.zpowers τ) ↔ τ • ω = ω := fun {ω} => by
     rw [fixSet_zpowers]; exact Iff.rfl
   have h3 : 3 ≤ Nat.card (fixSet Ω (Subgroup.zpowers τ)) := by omega
@@ -136,7 +138,7 @@ theorem false_of_smul_eq_inv (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v s)
       (fixSet Ω (Subgroup.zpowers τ)) := by
     have hπ2 : π ^ 2 = 1 := by
       rw [sq, hπ]
-      exact swap_mul_swap_mul_self hbg hbd₃ hbd₄ hgd₃ hgd₄ hd₃₄
+      exact sec9ci_dbl_sq hbg hbd₃ hbd₄ hgd₃ hgd₄ hd₃₄
     have hπ1 : π ≠ 1 := fun h => hbg (by rw [← hπb, h, Perm.one_apply])
     refine ⟨orderOf_eq_prime hπ2 hπ1, a, hπa, fun x hx => ?_⟩
     change π x = x at hx

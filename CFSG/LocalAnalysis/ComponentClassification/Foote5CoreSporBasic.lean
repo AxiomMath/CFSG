@@ -70,7 +70,7 @@ theorem odd_card_fusionZStar_of_oddMultiplier {Y : Subgroup K} (hY : IsPComponen
   have hq := CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 Y hY
   set O := Open.fusionOddCore ↥Y with hO
   have hq₁ : IsQuasisimple (↥Y ⧸ O) := LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (UnbalancingLocal.fusionOddCore_eq_pPrimeCore ↥Y)).symm hq
+    (QuotientGroup.quotientMulEquivOfEq (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥Y)).symm hq
   have hmap : (Open.fusionZStar ↥Y).map (QuotientGroup.mk' O) = center (↥Y ⧸ O) :=
     map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O) _
   let e : (↥Y ⧸ O) ⧸ center (↥Y ⧸ O) ≃* ↥Y ⧸ Open.fusionZStar ↥Y :=
@@ -80,7 +80,7 @@ theorem odd_card_fusionZStar_of_oddMultiplier {Y : Subgroup K} (hY : IsPComponen
   have hperf : commutator (↥Y ⧸ O) = ⊤ := Group.isPerfect_def.mp hq₁.1
   have hZ := hM (↥Y ⧸ O) hperf ⟨e.trans θ⟩
   have hOodd : Odd (Nat.card O) := by
-    rw [hO, UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+    rw [hO, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   rw [card_fusionZStar_eq]
   exact Nat.odd_mul.mpr ⟨hOodd, hZ⟩

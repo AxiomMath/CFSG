@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8SpDesc
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem sp_rank_bound {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (
     (hnot : ¬ A ≤ innAutDerived (StatedProj (StatedSp n K))) : n ≤ 3 := by
   classical
   have hchar : CharP K 2 := charP_two_of_card_eight hK
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨ι, hιinj, hιfix, -⟩ := exists_descent_sp hn hK b (hA.2 b hbA)
     (fun h => hbout (inner_le_innAutDerived _ h))
   obtain ⟨stdIso⟩ := exists_stdIso n
@@ -29,9 +30,9 @@ theorem sp_rank_bound {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (
     (H := (⊤ : Subgroup (StatedSp n (ZMod 2)))) (k := n) Nat.prime_three
     (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.le_pRank_statedSp (K := ZMod 2) (n := n)
       (r := 3) Nat.prime_three (by rw [Nat.card_zmod]; norm_num))
-  let E0 : Subgroup ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) := E0S.map stdIso.toMonoidHom
+  let E0 : Subgroup ↥(LinearMap.isometryGroup (stdForm n)) := E0S.map stdIso.toMonoidHom
   have hE0ab : IsElemAbelian 3 (E0.map ι) :=
-    isElemAbelian_map_gen ι (isElemAbelian_map_gen _ hE0S)
+    StandardType.ExcFrames.isElemAbelian_map_frame ι (StandardType.ExcFrames.isElemAbelian_map_frame _ hE0S)
   have hc : Nat.card (E0.map ι) = 3 ^ n := by
     rw [Subgroup.card_map_of_injective hιinj, Subgroup.card_map_of_injective stdIso.injective,
       hE0Scard]
@@ -40,7 +41,7 @@ theorem sp_rank_bound {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (
   have h1 := hout b hbA hbnotinn (E0.map ι) (by
     rintro _ ⟨v, -, rfl⟩
     exact mem_fixSubgroup.2 (hιfix v)) hE0ab
-  rw [pRank_eq_of_card' Nat.prime_three hE0ab hc] at h1
+  rw [HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE0ab hc] at h1
   omega
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.F8Sp

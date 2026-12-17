@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrU63Setup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 import CFSG.LocalAnalysis.StandardType.GGResCentBoundNbr
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -23,20 +24,21 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem two_isUnit {m : ℕ} (hm : Odd m) : IsUnit (2 : ZMod m) := by
-  have h := (ZMod.isUnit_iff_coprime 2 m).mpr (Nat.coprime_two_left.mpr hm)
-  exact_mod_cast h
-
 theorem cartanD4_ker {m : ℕ} (hm : Odd m) (a : Fin 4 → ZMod m)
-    (h : ∀ j, ∑ k, (CartanMatrix.D 4 j k : ZMod m) * a k = 0) : a = 0 := by
+    (h : ∀ j, ∑ k, ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev j k : ZMod m) * a k = 0) :
+    a = 0 := by
+  have hD : (CartanMatrix.D 4).submatrix Fin.rev Fin.rev =
+      !![2, -1, 0, 0; -1, 2, -1, -1; 0, -1, 2, 0; 0, -1, 0, 2] := by
+    decide
+  rw [hD] at h
   have e0 : (2 : ZMod m) * a 0 + -1 * a 1 + 0 * a 2 + 0 * a 3 = 0 := by
-    simpa [Fin.sum_univ_four, CartanMatrix.D_four] using h 0
+    simpa [Fin.sum_univ_four] using h 0
   have e1 : (-1 : ZMod m) * a 0 + 2 * a 1 + -1 * a 2 + -1 * a 3 = 0 := by
-    simpa [Fin.sum_univ_four, CartanMatrix.D_four] using h 1
+    simpa [Fin.sum_univ_four] using h 1
   have e2 : (0 : ZMod m) * a 0 + -1 * a 1 + 2 * a 2 + 0 * a 3 = 0 := by
-    simpa [Fin.sum_univ_four, CartanMatrix.D_four] using h 2
+    simpa [Fin.sum_univ_four] using h 2
   have e3 : (0 : ZMod m) * a 0 + -1 * a 1 + 0 * a 2 + 2 * a 3 = 0 := by
-    simpa [Fin.sum_univ_four, CartanMatrix.D_four] using h 3
+    simpa [Fin.sum_univ_four] using h 3
   have hu := two_isUnit hm
   have a0 : a 0 = 0 := hu.mul_right_eq_zero.mp (by linear_combination 2 * e0 + 2 * e1 + e2 + e3)
   have a1 : a 1 = 0 :=
@@ -124,8 +126,8 @@ theorem torData_J (hRig : GGLabelRigidInput) (hD : GGTBTorD) (hLift : GGTBTorLif
     (hJl : GGHasLabel ⟨.D, 4, n⟩ (↥J ⧸ Subgroup.center ↥J))
     (h3 : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1) :
     ∃ hN : Bs ≤ Subgroup.normalizer (J : Set G),
-      GGTorusTorData (ggTorMpm 3 ⟨.D, 4, n⟩) 4 (CartanMatrix.D 4) (ggCoxeterMatrixD 4) ↥J
-        (ggGamma J hN).range := by
+      GGTorusTorData (ggTorMpm 3 ⟨.D, 4, n⟩) 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev)
+        (ggCoxeterMatrixD 4) ↥J (ggGamma J hN).range := by
   have hp3 : Nat.Prime 3 := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hrc : ((LargeEvenLabel.mk .D 4 n).tag = .D ∧ (3 ∣ 2 ^ (LargeEvenLabel.mk .D 4 n).n - 1 ∨
@@ -158,8 +160,8 @@ theorem torData_J (hRig : GGLabelRigidInput) (hD : GGTBTorD) (hLift : GGTBTorLif
 theorem inf_centralizer_eq_one_of_torData {G : Type} [Group G] [Finite G] {Bs J : Subgroup G}
     {m : ℕ} (hm : Odd m) (h3m : 3 ∣ m) (hBs : IsElemAbelian 3 Bs)
     (hN : Bs ≤ Subgroup.normalizer (J : Set G))
-    (hTor : GGTorusTorData m 4 (CartanMatrix.D 4) (ggCoxeterMatrixD 4) ↥J
-      (ggGamma J hN).range) :
+    (hTor : GGTorusTorData m 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD 4)
+      ↥J (ggGamma J hN).range) :
     ∀ b ∈ Bs ⊓ J, b ∈ Subgroup.centralizer (J : Set G) → b = 1 := by
   obtain ⟨w, hw⟩ := hTor
   intro b hb hbc
@@ -182,8 +184,8 @@ theorem clauses_of_torData {G : Type} [Group G] [Finite G] {B Bs J : Subgroup G}
     (hBBs : B ≤ Bs) (hidx : Nat.card Bs ≤ 3 * Nat.card B)
     (hD : Nat.card (B ⊓ Subgroup.centralizer (J : Set G) : Subgroup G) = 3 ^ 2)
     (hN : Bs ≤ Subgroup.normalizer (J : Set G))
-    (hTor : GGTorusTorData m 4 (CartanMatrix.D 4) (ggCoxeterMatrixD 4) ↥J
-      (ggGamma J hN).range) :
+    (hTor : GGTorusTorData m 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD 4)
+      ↥J (ggGamma J hN).range) :
     (Nat.card Bs = 3 ^ 6 ∨ Nat.card Bs = 3 ^ 7) ∧ Nat.card (Bs ⊓ J : Subgroup G) = 3 ^ 4 ∧
       GGReflGenerated 3 (ggAutomizer J Bs) ∧ Nat.card ↥(ggAutomizer J Bs) = 192 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUFourLabel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUFourOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,19 +19,6 @@ open CFSG.SeitzReduction.LinearPilot (blockSpecialLinear mem_blockSpecialLinear)
 open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore ordSL)
 open CFSG.SeitzReduction.UnitaryPilot (modelToG OddCentralSplit)
 open scoped MatrixGroups
-
-theorem ctuf_ordSL_two_sq_lt {q : ℕ} (hq : 2 ≤ q) : ordSL 2 q ^ 2 < ordSL 2 (q ^ 2) := by
-  rw [F4Pilot.ordSL_two, F4Pilot.ordSL_two]
-  have hq4 : 4 ≤ q ^ 2 := by nlinarith
-  obtain ⟨a, ha⟩ : ∃ a, q ^ 2 = a + 1 := ⟨q ^ 2 - 1, by omega⟩
-  have h1 : q ^ 2 - 1 = a := by omega
-  have h2 : (q ^ 2) ^ 2 - 1 = a * (a + 2) := by
-    rw [ha, show (a + 1) ^ 2 = a * (a + 2) + 1 by ring, Nat.add_sub_cancel]
-  rw [h1, h2, mul_pow]
-  have ha3 : 3 ≤ a := by omega
-  have hpos : 0 < q ^ 2 := by positivity
-  have : a ^ 2 < a * (a + 2) := by nlinarith
-  exact Nat.mul_lt_mul_of_pos_left this hpos
 
 section Embed
 
@@ -82,7 +72,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [
 theorem false_of_siegelSwapParam_of_ctuParam (S : SiegelSwapParam e t)
     (hKc : Nat.card K = 2 ^ f) (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 2 ≤ f)
     (P : CtuParam ε hε (unitaryInvolution F 2 f) ι hι e 3) : False := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have hK : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have h01 : (0 : Fin 4).val + 1 < 4 := by decide
   have hne : (0 : Fin 4) ≠ ⟨(0 : Fin 4).val + 1, h01⟩ := fun h =>
@@ -97,7 +87,7 @@ theorem false_of_siegelSwapParam_of_ctuParam (S : SiegelSwapParam e t)
   rw [← pieceCore_singleton_eq_stringCore e h01, S.natCard_pieceCore_singleton hK (by norm_num)
     h01, F4Pilot.natCard_blockSpecialLinear (by omega), hB, hF, hKc] at hcard
   have h2 : 2 ≤ 2 ^ f := le_trans (by norm_num) (four_le_two_pow hf)
-  exact absurd hcard (not_le.2 (ctuf_ordSL_two_sq_lt h2))
+  exact absurd hcard (not_le.2 (CFSG.SeitzReduction.SymplecticPilot.ordSL_two_sq_lt_ordSL_two_sq h2))
 
 end Swap
 
@@ -196,7 +186,7 @@ theorem spUnitaryEvenFourAlignInput_of_clauses
     (hcat : LinearPilot.SLmCatalogueClausesAt 4) (hdet : LinearPilot.SLmEvenTypeDetAt 4) :
     SpUnitaryEvenFourAlignInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hP F _ _ _ hF ι hι hPk
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hσ := unitaryInvolution_involutive hF
   have hσσ : unitaryInvolution F 2 f * unitaryInvolution F 2 f = 1 := RingEquiv.ext hσ
   have hσ1 : unitaryInvolution F 2 f ≠ 1 := by

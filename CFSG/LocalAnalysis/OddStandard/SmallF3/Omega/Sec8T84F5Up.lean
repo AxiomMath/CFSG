@@ -10,17 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private lemma isElemAbelian_of_le_up4 {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {H : Subgroup G} (hH : H ≤ E) :
-    CFSG.Open.IsElemAbelian 2 H := by
-  refine ⟨?_, ?_⟩
-  · rw [isMulCommutative_iff]
-    intro a b
-    apply Subtype.ext
-    simpa using isMulCommutative_iff.mp hE.1 ⟨a, hH a.2⟩ ⟨b, hH b.2⟩
-  · intro x hx
-    exact hE.2 x (hH hx)
-
 theorem sec8t84_rank_up4 {G : Type} [Group G] [Finite G] {t : G} {S P B1 B2 : Subgroup G}
     (hS : IsSylow2Of S (centralizer ({t} : Set G))) (hPS : P ≤ S)
     (hSP : Nat.card S ≤ 4 * Nat.card P)

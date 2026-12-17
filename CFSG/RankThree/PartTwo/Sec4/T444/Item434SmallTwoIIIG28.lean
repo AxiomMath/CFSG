@@ -139,7 +139,7 @@ theorem exists_E9_adjointG2_two {k : Type} [Field k] [Finite k] (hk : Nat.card k
   obtain ⟨E₀, hE₀ab, hE₀card⟩ : ∃ E₀ : Subgroup rootGroup, CFSG.Assembly.IsElemAbelian 3 E₀ ∧
       Nat.card E₀ = 9 := by
     refine ⟨(Subgroup.zpowers g2a ⊔ Subgroup.zpowers g2b).subgroupOf rootGroup, ?_, ?_⟩
-    · refine Item434Kit.isElemAbelian_of_map_injective rootGroup.subtype_injective ?_
+    · refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' rootGroup.subtype_injective ?_
       rw [Subgroup.map_subgroupOf_eq_of_le hle]
       exact hab
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hcard]
@@ -156,7 +156,7 @@ theorem exists_fixed_E9_g2 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     (hout : α ∉ (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range) :
     ∃ E : Subgroup (adjointGroup .G2 K), CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9 ∧
       ∀ x ∈ E, α x = x := by
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card (f := 3) (by rw [hK]; norm_num)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3) (by rw [hK]; norm_num)
   have hK2 : ringChar K = 2 := ringChar.eq K 2
   have hK3 : ringChar K ≠ 3 := by rw [hK2]; decide
   obtain ⟨σ, hσ3, k₀, rfl⟩ := g2_order_three_field_descent hK3 (by rw [hK]; norm_num) hα hout

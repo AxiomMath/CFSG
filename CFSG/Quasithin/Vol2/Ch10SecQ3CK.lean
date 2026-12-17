@@ -12,30 +12,6 @@ namespace C11AmS
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 variable {G : Type} [Group G]
 
 @[expose] noncomputable def convK {V K : Subgroup G} (hel : IsElemAbelian 2 V)
@@ -78,7 +54,7 @@ theorem eq_autI_of_normal {V K : Subgroup G} (hel : IsElemAbelian 2 V)
     intro a ha
     obtain ⟨n, hn⟩ := hrange ▸ hC ha
     exact ⟨n, by rw [hN, Subgroup.mem_comap, hn]; exact ha, hn⟩
-  rcases normal_eq_top_or_le_center hq hNm with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hNm with h | h
   · refine le_antisymm hC ?_
     rw [← hrange]
     rintro _ ⟨k, rfl⟩

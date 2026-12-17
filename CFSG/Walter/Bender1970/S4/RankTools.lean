@@ -5,6 +5,8 @@ import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Walter.Bender1970.S3.CoreExchangeRank
 public import CFSG.Walter.Bender1970.S38.ActionMain
 public import CFSG.Walter.Bender1970.S38.Component
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,8 +43,8 @@ theorem exists_noncyclic_exponent_le_upperCentral {Q : Subgroup G} {p : ℕ} (hp
     simpa using h2
   · rw [Subgroup.mem_normalizer_iff]
     intro y
-    refine ⟨fun hy => conj_mem_map_of_characteristic hg hy, fun hy => ?_⟩
-    have := conj_mem_map_of_characteristic (Subgroup.inv_mem _ hg) hy
+    refine ⟨fun hy => conj_mem_map_of_characteristic' hg hy, fun hy => ?_⟩
+    have := conj_mem_map_of_characteristic' (Subgroup.inv_mem _ hg) hy
     simpa [mul_assoc] using this
   · rintro _ ⟨d, ⟨ω, -, rfl⟩, rfl⟩ q hq
     have hω2 : ((ω : Z2) : Q) ∈ Subgroup.upperCentralSeries Q 2 := ω.2
@@ -96,10 +98,10 @@ theorem exists_isElemAbelian_rank_three_mem {Q : Subgroup G} {p : ℕ} (hp : p.P
   have hZel : CFSG.Open.IsElemAbelian p Z := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun z hz => pow_eq_one_of_mem_omegaOneCenter hz⟩
     exact (Subgroup.mem_centralizer_iff.mp (hZC b.2)) a (hZQ a.2)
-  have hvel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers v) := isElemAbelian_zpowers hvp
+  have hvel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers v) := Quasithin.He15.isElemAbelian_zpowers hvp
   have hvcomm : ∀ F : Subgroup G, F ≤ Subgroup.centralizer ({v} : Set G) →
       F ≤ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) := fun F hF => by
-    rwa [centralizer_zpowers_eq']
+    rwa [centralizer_zpowers_om]
   have hZv : Z ≤ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) := by
     refine hvcomm Z fun z hz => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -161,7 +163,7 @@ theorem exists_isElemAbelian_rank_three_mem {Q : Subgroup G} {p : ℕ} (hp : p.P
     obtain ⟨hcQ, hcC⟩ := hvZ q hq
     refine ⟨hcQ, hcC, ?_⟩
     have hc : Commute ⁅v, q⁆ v := ((Subgroup.mem_centralizer_iff.mp hcC) v hvQ).symm
-    rw [← commutatorElement_pow_left hc p, hvp, commutatorElement_one_left]
+    rw [← commutator_pow_left_of_commute hc p, hvp, commutatorElement_one_left]
   have hzC : z ∈ Subgroup.centralizer (Q : Set G) := hZC hzZ
   obtain ⟨hcard, -⟩ := card_le_and_commutator_le_of_commutator_mem hzC hcomm hEQ
   rw [Nat.card_zpowers, hzo] at hcard
@@ -184,33 +186,6 @@ theorem exists_isElemAbelian_rank_three_mem {Q : Subgroup G} {p : ℕ} (hp : p.P
   refine ⟨_, hFQ, hF, hrank3 _ hFQ hF ?_, (le_sup_right : _ ≤ E₀ ⊔ _) hvmem⟩
   exact hEcard.trans (hcard.trans h1)
 
-theorem rank_eq_sub_one_of_card_mul_two_eq {T E R : Subgroup G} (hTp : IsPGroup 2 T)
-    (hRE : R ≤ E) (hET : E ≤ T) (hE : CFSG.Open.IsElemAbelian 2 E)
-    (hcardE : Nat.card E = 2 ^ CFSG.Open.pRank 2 T) (hcardR : Nat.card R * 2 = Nat.card E) :
-    rank R = rank T - 1 := by
-  have hp2 : Nat.Prime 2 := Nat.prime_two
-  have hRp : IsPGroup 2 R := hTp.to_le (hRE.trans hET)
-  rw [rank_eq_pRank_of_isPGroup hp2 hTp, rank_eq_pRank_of_isPGroup hp2 hRp]
-  set r := CFSG.Open.pRank 2 T
-  have hr : 1 ≤ r := by
-    by_contra h0
-    push Not at h0
-    rw [Nat.lt_one_iff.mp h0, pow_zero] at hcardE
-    have := Nat.card_pos (α := R)
-    omega
-  have hcardR' : Nat.card R = 2 ^ (r - 1) := by
-    have h : 2 ^ r = 2 ^ (r - 1) * 2 := by rw [← pow_succ, Nat.sub_add_cancel hr]
-    rw [hcardE, h] at hcardR
-    exact Nat.eq_of_mul_eq_mul_right two_pos hcardR
-  have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hRel : CFSG.Open.IsElemAbelian 2 R :=
-    ⟨⟨⟨fun a b => Subtype.ext (hEc _ (hRE a.2) _ (hRE b.2))⟩⟩, fun x hx => hE.2 x (hRE hx)⟩
-  refine le_antisymm ?_ (CFSG.SectionRank.le_pRank one_lt_two le_rfl hRel hcardR')
-  refine CFSG.SectionRank.pRank_le one_lt_two fun F hFR _ => ?_
-  rw [← hcardR']
-  exact Subgroup.card_le_of_le hFR
-
 theorem rank_hyperplane {T : Subgroup G} (hTp : IsPGroup 2 T)
     (hcommT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x) (B : Subgroup (omegaOneOfComm 2 T hcommT))
     (hB : B.index = 2) : rank (B.map (omegaOneOfComm 2 T hcommT).subtype) = rank T - 1 := by
@@ -225,7 +200,7 @@ theorem rank_hyperplane {T : Subgroup G} (hTp : IsPGroup 2 T)
     rw [hB] at h
     rw [Subgroup.card_map_of_injective (omegaOneOfComm 2 T hcommT).subtype_injective]
     exact h
-  exact rank_eq_sub_one_of_card_mul_two_eq hTp (Subgroup.map_subtype_le B) hET hEel hcardE hcardR
+  exact rank_eq_of_card_eq hTp (Subgroup.map_subtype_le B) hET hEel hcardE hcardR
 
 theorem le_of_forall_hyperplane {T : Subgroup G} (hcommT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x)
     {t : G} (htT : t ∈ T) (ht : orderOf t = 2) {D Y : Subgroup G}
@@ -502,7 +477,7 @@ theorem mem_center_of_forall_eq
   have ht'2 : t' ^ 2 ^ 1 = 1 := Subtype.ext (by
     rw [pow_one, Subgroup.coe_pow, ← ht2', pow_orderOf_eq_one]
     rfl)
-  have ht'O : t' ∈ CFSG.pCore 2 H := mem_pCore_of_mem_normal_nilpotent Nat.prime_two
+  have ht'O : t' ∈ CFSG.pCore 2 H := Quasithin.He16.mem_pCore_of_mem_normal_nilpotent Nat.prime_two
     CFSG.fittingSubgroup_normal CFSG.fittingSubgroup_nilpotent ht'F ht'2
   intro h hh
   have hconj : (⟨h, hh⟩ : H) * t' * (⟨h, hh⟩ : H)⁻¹ ∈ CFSG.pCore 2 H :=

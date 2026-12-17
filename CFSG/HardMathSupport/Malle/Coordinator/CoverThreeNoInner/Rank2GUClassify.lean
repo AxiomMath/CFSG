@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GUSetup
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GLAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,21 +36,6 @@ theorem mem_sup_sc {A : Subgroup (GL (Fin 3) K)} {x : GL (Fin 3) K} :
   · rintro ⟨a, ha, c, rfl⟩
     exact ⟨a, ha, scal c, scal_mem_sc c, rfl⟩
 
-theorem comm_central {G : Type*} [Group G] (a b u v : G) (hu : u ∈ Subgroup.center G)
-    (hv : v ∈ Subgroup.center G) :
-    (a * u) * (b * v) * (a * u)⁻¹ * (b * v)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hu' : ∀ g, u * g = g * u := fun g => (Subgroup.mem_center_iff.mp hu g).symm
-  have hv' : ∀ g, v * g = g * v := fun g => (Subgroup.mem_center_iff.mp hv g).symm
-  have c1 : ∀ g, (a * u) * g * (a * u)⁻¹ = a * g * a⁻¹ := by
-    intro g
-    calc (a * u) * g * (a * u)⁻¹ = a * (u * g) * u⁻¹ * a⁻¹ := by simp only [_root_.mul_inv_rev, mul_assoc]
-      _ = a * (g * u) * u⁻¹ * a⁻¹ := by rw [hu' g]
-      _ = a * g * a⁻¹ := by simp only [mul_assoc, mul_inv_cancel, mul_one]
-  rw [c1 (b * v), _root_.mul_inv_rev]
-  calc a * (b * v) * a⁻¹ * (v⁻¹ * b⁻¹) = a * b * (v * a⁻¹) * (v⁻¹ * b⁻¹) := by simp only [mul_assoc]
-    _ = a * b * (a⁻¹ * v) * (v⁻¹ * b⁻¹) := by rw [hv' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by simp only [mul_assoc, mul_inv_cancel_left]
-
 end Scalars
 
 section SupSc
@@ -68,7 +54,7 @@ theorem sup_comm (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y * x⁻¹ * y⁻¹ ∈ 
   intro x hx y hy
   obtain ⟨a, ha, c, rfl⟩ := mem_sup_sc.mp hx
   obtain ⟨a', ha', c', rfl⟩ := mem_sup_sc.mp hy
-  rw [comm_central a a' _ _ (sc_mem_center (scal_mem_sc c)) (sc_mem_center (scal_mem_sc c'))]
+  rw [A2_commutator_mul_central a a' _ _ (sc_mem_center (scal_mem_sc c)) (sc_mem_center (scal_mem_sc c'))]
   exact hcomm a ha a' ha'
 
 theorem sup_abelian (hab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
@@ -238,14 +224,6 @@ theorem coe_diagHeis (ω : Kˣ) :
 theorem coe_monomGL (lam : Kˣ) :
     ((monomGL K lam : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       !![0, 0, (lam : K); 1, 0, 0; 0, 1, 0] := rfl
-
-theorem diagGL_one_one_one : (diagGL K 1 1 1 : GL (Fin 3) K) = 1 := by
-  apply Units.ext
-  simp only [diagGL, Units.val_one]
-  rw [← Matrix.diagonal_one]
-  congr 1
-  ext k
-  fin_cases k <;> simp
 
 theorem diagHeis_cube {ω : Kˣ} (hω : ω ^ 3 = 1) : (diagGL K 1 ω (ω ^ 2)) ^ 3 = 1 := by
   rw [pow_succ, pow_two, diagGL_mul, diagGL_mul]

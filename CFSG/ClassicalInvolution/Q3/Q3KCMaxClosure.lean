@@ -29,7 +29,7 @@ theorem le_of_mem_omegaStarH (hΩ : InClass3 Ω)
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember3_conj_inv hLa
   have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} :=
-    ⟨hconj _ _ hLΩ, isSubnormal_le hLa'.subnormal⟩
+    ⟨hconj _ _ hLΩ, IsSubnormal.le hLa'.subnormal⟩
   have hYH : conjSub h⁻¹ L ≤ H :=
     (le_centralizingLayer hmem).trans (hY a haA ⟨K, hK, hKa⟩)
   intro x hx

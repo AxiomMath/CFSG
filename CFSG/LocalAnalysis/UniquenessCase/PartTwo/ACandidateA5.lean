@@ -11,6 +11,8 @@ public import CFSG.Holt.StarCase.Lemma26Basic
 public import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -222,7 +224,7 @@ private theorem eq_bot_of_le_center_fstar_of_isPGroup [Finite W]
   let F : Subgroup ↥Y := fstarSubOf Y
   have hFnormal : F.Normal := by
     rw [show F = CFSG.Open.genFittingFStar ↥Y from ?_]
-    exact CFSG.ClassicalInvolution.genFittingFStar_normal _
+    exact G11.SzG11S.B5b.fstar_normal _
     unfold F fstarSubOf CFSG.LocalAnalysis.UniquenessCase.UC22.Fstar
     rw [CFSG.Adapters.genFittingFStar_eq_foundations,
       CFSG.subgroupOf_map_subtype_eq]
@@ -275,7 +277,7 @@ private theorem eq_bot_of_mem_aSet_two_of_centralizes_components [Finite W]
     (hAc : ∀ K, IsComponentOf K Y → ⁅A, K⁆ = ⊥) : A = ⊥ := by
   classical
   have hAab : IsElemAbelian2 A := hA2.2.2.1
-  have hA2g : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hAab
+  have hA2g : IsPGroup 2 A := IsElemAbelian2.isPGroup hAab
   have hOdd : A ≤ Subgroup.centralizer
       (CFSG.ClassicalInvolution.Balance.oddCoreIn Y : Set (MulAut W)) :=
     CFSG.Quasithin.E3.e3_40 hW hA2
@@ -296,7 +298,7 @@ private theorem eq_bot_of_mem_aSet_two_of_centralizes_components [Finite W]
         (CFSG.ClassicalInvolution.Balance.oddCoreIn Y).subgroupOf Y := by
       rw [CFSG.ClassicalInvolution.Balance.oddCoreIn,
         CFSG.Quasithin.SBd19F.componentClassificationOddCore_eq_pPrimeCore,
-        ← CFSG.Holt.StarLemma26.oddCore_eq_pPrimeCore_two]
+        ← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact (CFSG.subgroupOf_map_subtype_eq (K := Y) (CFSG.oddCore ↥Y)).symm
     calc (CFSG.fittingSubgroup ↥Y).map Y.subtype
         ≤ (CFSG.oddCore ↥Y).map Y.subtype := Subgroup.map_mono h1

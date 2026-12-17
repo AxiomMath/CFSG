@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRLinPair
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_span_singleton_iff {x v : S.Qt} :
   rw [Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, rfl⟩
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · left; exact zero_smul _ _
     · right; exact one_smul _ _
   · rintro (rfl | rfl)

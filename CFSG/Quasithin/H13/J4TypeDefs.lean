@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.J4PlusType
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,23 +52,6 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem center_map_mulEquiv' (e : X ≃* Y) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-theorem frattini_map_mulEquiv' (e : X ≃* Y) : (frattini X).map e.toMonoidHom = frattini Y :=
-  OrderIso.map_radical (MulEquiv.mapSubgroup e)
-
 theorem isExtraspecialPGroup_of_mulEquiv' {p : ℕ} (e : X ≃* Y) (h : IsExtraspecialPGroup p X) :
     IsExtraspecialPGroup p Y := by
   obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
@@ -72,29 +59,9 @@ theorem isExtraspecialPGroup_of_mulEquiv' {p : ℕ} (e : X ≃* Y) (h : IsExtras
     rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
       Subgroup.map_top_of_surjective _ e.surjective]
   refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, center_map_mulEquiv']
-  · rw [← frattini_map_mulEquiv' e, hfrat, center_map_mulEquiv']
-  · rw [← center_map_mulEquiv' e, Subgroup.card_map_of_injective e.injective, hcard]
-
-theorem map_centralizer_mulEquiv (e : X ≃* Y) (S : Set X) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hx
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    show e s * e x = e x * e s
-    rw [← map_mul, ← map_mul, hx s hs]
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro s hs
-    have := hy (e s) ⟨s, hs, rfl⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact this
+  · rw [← hc, hcomm, center_map_mulEquiv]
+  · rw [← CFSG.map_frattini_mulEquiv e, hfrat, center_map_mulEquiv]
+  · rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
 
 @[expose] def subgroupEquivOfMap (e : X ≃* Y) {H : Subgroup X} {H' : Subgroup Y}
     (h : H.map e.toMonoidHom = H') : H ≃* H' :=
@@ -103,37 +70,11 @@ theorem map_centralizer_mulEquiv (e : X ≃* Y) (S : Set X) :
 theorem subgroupEquivOfMap_coe (e : X ≃* Y) {H : Subgroup X} {H' : Subgroup Y}
     (h : H.map e.toMonoidHom = H') (x : H) : (subgroupEquivOfMap e h x : Y) = e x := rfl
 
-theorem map_center_subtype (e : X ≃* Y) {H : Subgroup X} {H' : Subgroup Y}
-    (h : H.map e.toMonoidHom = H') :
-    ((Subgroup.center H).map H.subtype).map e.toMonoidHom =
-      (Subgroup.center H').map H'.subtype := by
-  ext y
-  constructor
-  · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-    refine ⟨subgroupEquivOfMap e h x, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hx
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro g
-    have := hx ((subgroupEquivOfMap e h).symm g)
-    apply (subgroupEquivOfMap e h).symm.injective
-    rw [map_mul, map_mul, MulEquiv.symm_apply_apply]
-    exact this
-  · rintro ⟨y', hy', rfl⟩
-    refine ⟨(subgroupEquivOfMap e h).symm y', ⟨(subgroupEquivOfMap e h).symm y', ?_, rfl⟩, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hy'
-      rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-      intro g
-      apply (subgroupEquivOfMap e h).injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy' _
-    · show e ((subgroupEquivOfMap e h).symm y' : X) = y'
-      rw [← subgroupEquivOfMap_coe e h, MulEquiv.apply_symm_apply]
-
 theorem IsAutTripleM22.of_mulEquiv (hX : IsAutTripleM22 X) (e : X ≃* Y) : IsAutTripleM22 Y := by
   obtain ⟨Z, hZn, hZc, hidx, hperf, hcen, hinv, ψ, θ, hψs, hψk, hcomp, hθs, hθk, hθD⟩ := hX
   have hD' : (Subgroup.centralizer (Z : Set X)).map e.toMonoidHom =
       Subgroup.centralizer ((Z.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-    rw [map_centralizer_mulEquiv]
+    rw [map_centralizer_set]
     rfl
   let eD := subgroupEquivOfMap e hD'
   refine ⟨Z.map e.toMonoidHom, hZn.map _ e.surjective, ?_, ?_, ?_, ?_, ?_,
@@ -147,7 +88,7 @@ theorem IsAutTripleM22.of_mulEquiv (hX : IsAutTripleM22 X) (e : X ≃* Y) : IsAu
       rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
         ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 eD.surjective]
     rw [← h1, hperf, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 eD.surjective]
-  · rw [← map_center_subtype e hD', hcen]
+  · rw [← map_center_subtype_mulEquiv e hD', hcen]
   · intro g hg x hx
     obtain ⟨x0, hx0, rfl⟩ := hx
     have hg' : e.symm g ∉ Subgroup.centralizer (Z : Set X) := by
@@ -230,11 +171,11 @@ theorem IsTypeJ4Core.of_mulEquiv [Finite X] {z : X} {z' : Y} (h : IsTypeJ4Core X
       (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore X 2).2 h1.symm
     have hY : CFSG.IsCharacteristicP 2 Y := by
       unfold CFSG.IsCharacteristicP at hX ⊢
-      have hc := map_centralizer_mulEquiv e ((CFSG.pCore 2 X : Subgroup X) : Set X)
+      have hc := map_centralizer_set e ((CFSG.pCore 2 X : Subgroup X) : Set X)
       rw [← hQ, Subgroup.coe_map, MulEquiv.coe_toMonoidHom, ← hc]
       exact Subgroup.map_mono hX
     exact ((CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore Y 2).1 hY).symm
-  · rw [← map_center_subtype e hQ, h4, MonoidHom.map_zpowers]
+  · rw [← map_center_subtype_mulEquiv e hQ, h4, MonoidHom.map_zpowers]
     rfl
 
 @[expose] noncomputable def pCoreQuotEquiv (e : X ≃* Y) :
@@ -246,18 +187,13 @@ theorem mem_pCore_of_mulEquiv {x : X} (hx : x ∈ CFSG.pCore 2 X) (e : X ≃* Y)
   rw [← CFSG.pCore_map_iso 2 e]
   exact ⟨x, hx, hy⟩
 
-theorem map_centralizer_singleton (e : X ≃* Y) (z : X) :
-    (Subgroup.centralizer ({z} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set Y) := by
-  rw [map_centralizer_mulEquiv, Set.image_singleton]
-
 theorem IsTypeJ4Centralizer.of_mulEquiv [Finite X] {z : X} {z' : Y}
     (h : IsTypeJ4Centralizer X z) (e : X ≃* Y) (hz : e z = z') : IsTypeJ4Centralizer Y z' := by
   subst hz
   obtain ⟨hcard, ⟨S, hS⟩, hcore, hquot, g, hg1, hg2⟩ := h
   have : Finite Y := Finite.of_equiv _ e.toEquiv
   have hF : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hC := map_centralizer_singleton e z
+  have hC := map_centralizer_singleton_eq e z
   let eC := subgroupEquivOfMap e hC
   have heC : eC (selfC z) = selfC (e z) := rfl
   have hQ : (CFSG.pCore 2 (Subgroup.centralizer ({z} : Set X))).map eC.toMonoidHom =

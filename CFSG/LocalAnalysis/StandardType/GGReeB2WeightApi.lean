@@ -3,20 +3,12 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGReeB2WeightDefs
 public import Mathlib.Combinatorics.Colex
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
 namespace CFSG.StandardType.ReeB2Fixed
-
-private theorem sum_range_two_pow (e : ℕ) :
-    (∑ i ∈ Finset.range e, 2 ^ i : ℕ) = 2 ^ e - 1 := by
-  have h := geom_sum_mul_of_one_le (x := (2 : ℕ)) (n := e) (by norm_num)
-  simpa using h
-
-private theorem sum_univ_two_pow (e : ℕ) :
-    (∑ i : Fin e, 2 ^ (i : ℕ) : ℕ) = 2 ^ e - 1 := by
-  rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => 2 ^ i) e]
-  exact sum_range_two_pow e
 
 private theorem sum_filter_testBit (e n : ℕ) (hn : n < 2 ^ e) :
     (∑ j ∈ Finset.univ.filter (fun j : Fin e => n.testBit (j : ℕ)), 2 ^ (j : ℕ)) = n := by
@@ -34,14 +26,6 @@ private theorem sum_filter_testBit (e n : ℕ) (hn : n < 2 ^ e) :
       have h3 : 2 ^ i < 2 ^ e := lt_of_le_of_lt h2 hn
       exact (pow_lt_pow_iff_right₀ (by norm_num : 1 < (2 : ℕ))).mp h3
   rw [hbits, Finset.sum_toFinset_bitIndices_two_pow]
-
-private theorem two_pow_e_eq_one (m : ℕ) :
-    (2 : ZMod (2 ^ (2 * m + 1) - 1)) ^ (2 * m + 1) = 1 := by
-  have h1 : 1 ≤ 2 ^ (2 * m + 1) := Nat.one_le_two_pow
-  have h2 : 2 ^ (2 * m + 1) = (2 ^ (2 * m + 1) - 1) + 1 := (Nat.sub_add_cancel h1).symm
-  have h : ((2 ^ (2 * m + 1) : ℕ) : ZMod (2 ^ (2 * m + 1) - 1)) = 1 := by
-    rw [h2, Nat.cast_add, Nat.cast_one, ZMod.natCast_self, zero_add]
-  rwa [Nat.cast_pow] at h
 
 private theorem theta_mul_r (m : ℕ) :
     (2 ^ m : ZMod (2 ^ (2 * m + 1) - 1)) * 2 ^ (m + 1) = 1 := by
@@ -240,7 +224,7 @@ theorem digits_S (m : ℕ) {A : Finset (Fin (2 * m + 1))} (hA : A ≠ Finset.uni
     have hle : (∑ i ∈ A ∪ {j0}, 2 ^ (i : ℕ)) ≤ ∑ i : Fin (2 * m + 1), 2 ^ (i : ℕ) :=
       Finset.sum_le_sum_of_subset (Finset.subset_univ _)
     rw [Finset.sum_union hdisj, Finset.sum_singleton] at hle
-    rw [sum_univ_two_pow] at hle
+    rw [sum_two_pow_fin] at hle
     rw [← hs] at hle
     have : 1 ≤ 2 ^ (j0 : ℕ) := Nat.one_le_two_pow
     omega

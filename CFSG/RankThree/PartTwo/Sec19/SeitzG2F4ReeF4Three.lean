@@ -23,7 +23,7 @@ theorem reeF4_cenGen_eq_top_three {m : ℕ}
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
   have : Finite (ReeTag.F4.reeGamma K m) := Subtype.finite
   obtain ⟨E, hEΓ, hEp, hEc, hD⟩ := q1_phi2_plane_three hm hK Nat.prime_three rfl
-  have hE₀ := reeF4c_closure_cenGen_subgroupOf (ReeTag.F4.reeGamma K m) E hEΓ hD
+  have hE₀ := SEITZ12.phi4c_closure_cenGen_subgroupOf (ReeTag.F4.reeGamma K m) E hEΓ hD
   set E₀ := E.subgroupOf (ReeTag.F4.reeGamma K m) with hE₀def
   have hE₀c : Nat.card E₀ = 3 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEΓ).toEquiv]

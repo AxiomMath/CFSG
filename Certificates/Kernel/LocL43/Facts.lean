@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.LocLn.Glue
 public import Certificates.Kernel.LocL43.Checks
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
 
 public section
 
@@ -16,7 +17,7 @@ theorem ptAll : ∀ i < 512, ptN k4 4 512 G T E PA LA SO SOI i = true := by
     interval_cases q
     exacts [l43Pt0, l43Pt1, l43Pt2, l43Pt3, l43Pt4, l43Pt5, l43Pt6, l43Pt7]
   intro i hi
-  exact blk_all (L := 64) (Q := 8) (by norm_num) hb i (by omega)
+  exact KernelU43Twin.blk_of (w := 64) (n := 8) (by norm_num) hb i (by omega)
 
 theorem flAll : ∀ i < 512, flagN k4 (T i) = F i := by
   have hb : ∀ q < 8, l43Fl q = true := by
@@ -24,7 +25,7 @@ theorem flAll : ∀ i < 512, flagN k4 (T i) = F i := by
     interval_cases q
     exacts [l43Fl0, l43Fl1, l43Fl2, l43Fl3, l43Fl4, l43Fl5, l43Fl6, l43Fl7]
   intro i hi
-  exact Nat.eq_of_beq_eq_true (blk_all (L := 64) (Q := 8) (by norm_num) hb i (by omega))
+  exact Nat.eq_of_beq_eq_true (KernelU43Twin.blk_of (w := 64) (n := 8) (by norm_num) hb i (by omega))
 
 theorem prAll : ∀ a < 160, pairN k4 512 38 T O8 O2 CV RX RT 119 a = true := by
   have hb : ∀ q < 40, l43Pr q = true := by
@@ -35,7 +36,7 @@ theorem prAll : ∀ a < 160, pairN k4 512 38 T O8 O2 CV RX RT 119 a = true := by
       l43Pr20, l43Pr21, l43Pr22, l43Pr23, l43Pr24, l43Pr25, l43Pr26, l43Pr27, l43Pr28, l43Pr29,
       l43Pr30, l43Pr31, l43Pr32, l43Pr33, l43Pr34, l43Pr35, l43Pr36, l43Pr37, l43Pr38, l43Pr39]
   intro a ha
-  exact blk_all (L := 4) (Q := 40) (by norm_num) hb a (by omega)
+  exact KernelU43Twin.blk_of (w := 4) (n := 40) (by norm_num) hb a (by omega)
 
 theorem rpAll : ∀ i < 38, repAt i l43Data.reps[i]! = true := by
   have hb : ∀ q < 5, l43Rp q = true := by
@@ -43,7 +44,7 @@ theorem rpAll : ∀ i < 38, repAt i l43Data.reps[i]! = true := by
     interval_cases q
     exacts [l43Rp0, l43Rp1, l43Rp2, l43Rp3, l43Rp4]
   intro i hi
-  have h := blk_all (L := 8) (Q := 5) (by norm_num) hb i (by omega)
+  have h := KernelU43Twin.blk_of (w := 8) (n := 5) (by norm_num) hb i (by omega)
   have hb' : Nat.blt i 38 = true := Nat.blt_eq.mpr hi
   rw [hb'] at h
   exact h
@@ -69,14 +70,14 @@ theorem check_true : locCheck 4 inF4 l43Data = true := by
     prAll repsSize (fun i hi => ?_) inFAll
   · have e := CFSG.KC.Pack.allBlk_spec hg2 k hk
     rw [Nat.add_eq, Nat.zero_add] at e
-    exact CFSG.KC.Pack.band_iff.1 e
+    exact CFSG.band_true.1 e
   · have h := rpAll i hi
     unfold repAt at h
     simp only [CFSG.KC.Pack.strictB_eq] at h
-    obtain ⟨r1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-    obtain ⟨r2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-    obtain ⟨r3, h⟩ := CFSG.KC.Pack.band_iff.1 h
-    obtain ⟨r4, r5⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨r1, h⟩ := CFSG.band_true.1 h
+    obtain ⟨r2, h⟩ := CFSG.band_true.1 h
+    obtain ⟨r3, h⟩ := CFSG.band_true.1 h
+    obtain ⟨r4, r5⟩ := CFSG.band_true.1 h
     exact ⟨r1, r2, r3, r4, r5⟩
 
 end CertificateChecks.KernelLocL43

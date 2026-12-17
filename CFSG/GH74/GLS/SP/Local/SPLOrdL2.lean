@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.Lemma13
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.GH74.GLS.SP.Local
 open Subgroup CFSG CFSG.GorensteinWalter
 
 namespace OrdL2
-
-theorem isInvolution_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx : orderOf x = 2) :
-    BenderSuzuki.PFAppendixIII.IsInvolution x := by
-  obtain ⟨h1, h2⟩ := orderOf_eq_prime_iff.mp hx
-  exact ⟨h2, h1⟩
-
-theorem commutator_le_of_index_eq_two {G : Type*} [Group G] {H : Subgroup G} (hH : H.index = 2) :
-    commutator G ≤ H := by
-  have hHn : H.Normal := Subgroup.normal_of_index_eq_two hH
-  have hcard : Nat.card (G ⧸ H) = 2 := by rw [← Subgroup.index_eq_card]; exact hH
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcyc : IsCyclic (G ⧸ H) := isCyclic_of_prime_card hcard
-  have hker := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' H)
-  rwa [QuotientGroup.ker_mk'] at hker
 
 end OrdL2
 
@@ -48,7 +36,7 @@ theorem L2_involution_facts {I : Type} [Group I] [Finite I] {q : ℕ}
     have hu' : orderOf (IVK.toPSL e u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
     have hv' : orderOf (IVK.toPSL e v) = 2 := by rw [MulEquiv.orderOf_eq]; exact hv
     obtain ⟨g, hg⟩ := psl2_involutions_conjugate_of_odd_prime_power F₀ hpp _ _
-      (OrdL2.isInvolution_of_orderOf_eq_two hu') (OrdL2.isInvolution_of_orderOf_eq_two hv')
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hu') (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hv')
     refine ⟨(IVK.toPSL e).symm g, (IVK.toPSL e).injective ?_⟩
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
     exact hg
@@ -110,8 +98,8 @@ theorem pgl2_outer_involution_count {F : Type} [Field F] [Finite F] (hodd : Odd 
       constructor
       · rintro ⟨hy2, hyJ⟩
         have hconj := pgl2_outer_involutions_conjugate F hpp hq3
-          (OrdL2.isInvolution_of_orderOf_eq_two hy0ord)
-          (OrdL2.isInvolution_of_orderOf_eq_two hy2) hy0J hyJ
+          (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hy0ord)
+          (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hy2) hy0J hyJ
         obtain ⟨c, hc⟩ := isConj_iff.mp hconj
         refine MulAction.mem_orbit_iff.mpr ⟨ConjAct.toConjAct c, ?_⟩
         rw [ConjAct.smul_def, ConjAct.ofConjAct_toConjAct]
@@ -135,7 +123,7 @@ theorem pgl2_outer_involution_count {F : Type} [Field F] [Finite F] (hodd : Odd 
     exact horb
   ·
     intro H hH
-    have hle := OrdL2.commutator_le_of_index_eq_two hH
+    have hle := Wreathed.BrauerWong.commutator_le_of_index_two hH
     have h1 := Subgroup.card_mul_index H
     have h2 := Subgroup.card_mul_index (commutator (PGL2 F))
     rw [hH] at h1

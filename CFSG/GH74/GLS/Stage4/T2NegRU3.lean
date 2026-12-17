@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2NegDefs
 public import CFSG.GH74.GLS.Stage4.T2NegRU3Std
 public import CFSG.GH74.GLS.Stage4.T2NegRU3Conj
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk41RQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +36,7 @@ theorem rgood_hypSU {p n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p n K
     exact hg1
   have hεX : X.map ε.toMonoidHom = X0U h := hg2
   exact RGood.congr ε.symm ((MulEquiv.symm_apply_eq _).2 hεz.symm)
-    (by rw [← hεX]; exact map_map_symm_mulEquiv ε X) (rstdU3 h hp2)
+    (by rw [← hεX]; exact map_symm_map_equiv ε X) (rstdU3 h hp2)
 
 theorem hypScalars_pow_three {p n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p n K)
     {w : hypSU h 1 1} (hw : w ∈ hypScalars h 1 1) : w ^ 3 = 1 := by

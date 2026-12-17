@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -34,12 +33,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -49,6 +45,19 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public noncomputable section
 
@@ -77,11 +86,6 @@ abbrev picR {X : Type} [Group X] {F : Type} [Field F]
     (hS₁ : ∀ v, Q₁ (S₁.val *ᵥ v) = ν₁ * reindexQuadraticForm (plusIndexEquiv 4) (quadPlus 4 F) v) :
     GeneralizedFitting.subgroup X ≃* StatedProj (matrixDerived Q₁) :=
   (θ.trans (p8Stated F)).trans (oTransport S₁ ν₁ hS₁)
-
-theorem congr_conj {A B : Type*} [Group A] [Group B] (Φ : A ≃* B) (z : A) :
-    MulAut.congr Φ (MulAut.conj z) = MulAut.conj (Φ z) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 variable {J : Type} [Group J] [Finite J] (K : Subgroup J) [K.Normal]
   (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K))
@@ -121,8 +125,8 @@ theorem mem_twin_sup8 {F : Type} [Field F] [Finite F] (hK : ringChar F ≠ 2)
     have h1 : liftHom K (α g) = ((θ.symm (pi8 F g) : GeneralizedFitting.subgroup _) :
         (rhoZ K).range) := by
       rw [← coe_socleHom K hq hsimple hnab, hα]
-    rw [h1, socleAction_trans', socleAction_trans', socleAction_trans', socleAction_symm,
-      congr_conj, congr_conj, congr_conj]
+    rw [h1, O.socleAction_trans, O.socleAction_trans, O.socleAction_trans, socleAction_symm,
+      congr_conj_eq, congr_conj_eq, congr_conj_eq]
     rfl
   have hperf : Group.IsPerfect SL(2, F) := CatalogueBGeneralLinear.specialLinear_perfect 2 F
     le_rfl (Or.inr (by omega)) (Or.inr (by omega))
@@ -146,9 +150,9 @@ theorem mem_twin_sup8 {F : Type} [Field F] [Finite F] (hK : ringChar F ≠ 2)
     have : negOne8 F = R₁ (-1) * R₂ (-1) :=
       Subtype.ext (by rw [hneg, spinGroup.coe_negOne])
     rw [this]
-    exact mul_mem (mem_sup_left ⟨-1, rfl⟩) (mem_sup_right ⟨-1, rfl⟩)
-  exact map_mem_sup_of_cover (liftHom K) α (fun g => rfl) (commutator_range_of_perfect hperf R₁)
-    (commutator_range_of_perfect hperf R₂) hβ₁ hβ₂ hnegmem
+    exact mul_mem (Subgroup.mem_sup_left ⟨-1, rfl⟩) (Subgroup.mem_sup_right ⟨-1, rfl⟩)
+  exact map_mem_sup_of_cover (liftHom K) α (fun g => rfl) (commutator_range_eq_of_perfect hperf R₁)
+    (commutator_range_eq_of_perfect hperf R₂) hβ₁ hβ₂ hnegmem
 
 include hq hsimple hnab in
 theorem propB_of_twin_sub {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}
@@ -259,8 +263,8 @@ theorem propB_of_twin8 {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}
         (oTransport S ν hS)) x' = socleAction ((picR θ S₁ ν₁ hS₁).trans (oTransport S ν hS))
           (x' : (rhoZ K).range) := by
     intro x'
-    rw [socleAction_trans', socleAction_trans', socleAction_trans', socleAction_subSocleEquiv,
-      ← socleAction_trans', ← socleAction_trans', ← socleAction_trans']
+    rw [O.socleAction_trans, O.socleAction_trans, O.socleAction_trans, socleAction_subSocleEquiv,
+      ← O.socleAction_trans, ← O.socleAction_trans, ← O.socleAction_trans]
   have hSF : ∀ {L : Subgroup (matrixDerived (oQ (diagGL hw)))},
       (slice L).comap (socleAction ((picR θ S₁ ν₁ hS₁).trans (oTransport S ν hS))) ≤
         GeneralizedFitting.subgroup (rhoZ K).range := by

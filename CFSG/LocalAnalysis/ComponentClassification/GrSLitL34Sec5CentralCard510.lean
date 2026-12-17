@@ -50,10 +50,10 @@ theorem l34Lemma510CentralStep_of_card
   have hyo : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two, hy2]) hy1
   have hyK : y ∉ coreActionKernel L := fun hK =>
     hyZ (inf_coreActionKernel_le_zStarIn L (mem_inf.mpr ⟨hyL, hK⟩))
-  obtain ⟨-, u₁, hu₁, hu₁n⟩ := h53 G L t S T hset y hyS hyo hyK (mem_sup_left hyL)
+  obtain ⟨-, u₁, hu₁, hu₁n⟩ := h53 G L t S T hset y hyS hyo hyK (Subgroup.mem_sup_left hyL)
   have hyt : y * t = t * y := hZS y hyS
   rcases hu₁ with rfl | rfl
-  · exact ⟨u₁, ⟨mem_sup_left hySL, hyo, hu₁n⟩, hyc, hbound⟩
+  · exact ⟨u₁, ⟨Subgroup.mem_sup_left hySL, hyo, hu₁n⟩, hyc, hbound⟩
   · have htK : t ∈ coreActionKernel L := mem_coreActionKernel_of_commute fun l hl =>
       (mem_centralizer_singleton_iff.mp (hLt hl) : l * t = t * l).symm
     have hyne : y ≠ t := fun h => hyK (h ▸ htK)
@@ -69,7 +69,7 @@ theorem l34Lemma510CentralStep_of_card
         Nat.card ↥(oddIn L ⊓ centralizer ({y} : Set G)) := by
       rw [hyt, show t = t ^ (1 : ℤ) from (zpow_one t).symm,
         inf_centralizer_mul_eq_of_le_centralizer (hXt 1) y]
-    refine ⟨y * t, ⟨mul_mem (mem_sup_left hySL) (mem_sup_right (mem_zpowers t)), hyto, hu₁n⟩,
+    refine ⟨y * t, ⟨mul_mem (Subgroup.mem_sup_left hySL) (Subgroup.mem_sup_right (mem_zpowers t)), hyto, hu₁n⟩,
       fun s hs => ?_, fun v hv => hcard ▸ hbound v hv⟩
     calc s * (y * t) = (s * y) * t := by group
       _ = y * (s * t) := by rw [hyc s hs]; group
@@ -138,8 +138,8 @@ theorem l34Lemma510CentralCardStep_of_centralStep
   have hwo : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two, hw2]) hw1
   have hwK : w ∉ coreActionKernel L := fun hK =>
     hwZ (inf_coreActionKernel_le_zStarIn L (mem_inf.mpr ⟨hwL, hK⟩))
-  have hwU : w ∈ S ⊓ L ⊔ zpowers t := mem_sup_left (mem_inf.mpr ⟨hwS, hwL⟩)
-  obtain ⟨-, u₁, hu₁, hu₁n⟩ := h53 G L t S T hset w hwS hwo hwK (mem_sup_left hwL)
+  have hwU : w ∈ S ⊓ L ⊔ zpowers t := Subgroup.mem_sup_left (mem_inf.mpr ⟨hwS, hwL⟩)
+  obtain ⟨-, u₁, hu₁, hu₁n⟩ := h53 G L t S T hset w hwS hwo hwK (Subgroup.mem_sup_left hwL)
   rcases hu₁ with rfl | rfl
   · exact (hu'max w ⟨hwU, hwo, hu₁n⟩).trans hu'card.le
   · have hwt : w * t = t * w := hZS w hwS
@@ -157,7 +157,7 @@ theorem l34Lemma510CentralCardStep_of_centralStep
       rw [hwt, show t = t ^ (1 : ℤ) from (zpow_one t).symm,
         inf_centralizer_mul_eq_of_le_centralizer (hXt 1) w]
     have hle := hu'max (w * t)
-      ⟨mul_mem hwU (mem_sup_right (mem_zpowers t)), hwto, hu₁n⟩
+      ⟨mul_mem hwU (Subgroup.mem_sup_right (mem_zpowers t)), hwto, hu₁n⟩
     rw [hcard] at hle
     exact hle.trans hu'card.le
 

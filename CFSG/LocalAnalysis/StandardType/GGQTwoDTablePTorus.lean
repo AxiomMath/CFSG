@@ -123,7 +123,7 @@ theorem ggDelU_torus_le_card
   let : Field K := hKfield
   let : Finite K := hKfin
   have hcard4 : Nat.card K = (2 ^ 1) ^ 2 := by simpa using hcard
-  have hA3 : IsPGroup 3 A := isPGroup_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 A := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   obtain ⟨k, hk⟩ := hA3.exists_card_eq
   have hkbig : N / 3 + 2 ≤ k := by
     have h : 3 ^ (N / 3 + 1) < 3 ^ k := by rw [← hk]; exact hbig

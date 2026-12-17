@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldCentral
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.LieType.Universal.SpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem commutator_fix_le_l3bT : ⁅l3bFix (fieldAut 3 F σ), l3bFix (fieldAut 3
   rw [← map_commutatorElement]
   apply mem_l3bT_of_fixed
   rw [map_commutatorElement, e₁, e₂]
-  exact l3bf_commutator_central_mul hs₁ hs₂
+  exact commutatorElement_mul_center hs₁ hs₂
 
 theorem cube_fix_mem_l3bT {d : projectiveSL 3 F} (hd : d ∈ l3bFix (fieldAut 3 F σ)) :
     d ^ 3 ∈ l3bT σ := by
@@ -79,7 +80,7 @@ theorem l3bT_eq_map : l3bT σ = (⊤ : Subgroup (SpecialLinearGroup (Fin 3) (fix
 theorem l3bT_perfect : ⁅l3bT σ, l3bT σ⁆ = l3bT σ := by
   have hperf : commutator (SpecialLinearGroup (Fin 3) (fixedField σ)) = ⊤ :=
     (Group.isPerfect_def (G := SpecialLinearGroup (Fin 3) (fixedField σ))).1
-      (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl)
+      (ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl)
   rw [l3bT_eq_map, ← Subgroup.map_commutator, ← commutator_def, hperf]
 
 theorem commutator_fix_eq : ⁅l3bFix (fieldAut 3 F σ), l3bFix (fieldAut 3 F σ)⁆ = l3bT σ := by

@@ -8,7 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Lemmas
 import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 import TauCeti.Algebra.Group.Subgroup.Pointwise
 import TauCeti.GroupTheory.SemidirectProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
@@ -247,27 +247,6 @@ private theorem map_conj_mem_thetaComponentsAt {L : Subgroup G} {b t : G}
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-omit [Finite G] in
-private theorem commutator_mem_theta_of_ne {H : Type} [Group H] [Finite H]
-    {L₁ L₂ : Subgroup H} (h₁ : L₁ ∈ thetaComponents 3 H)
-    (h₂ : L₂ ∈ thetaComponents 3 H) (hne : L₁ ≠ L₂) :
-    ⁅L₁, L₂⁆ ≤ aschbacherSolvableCore 3 H := by
-  set N := aschbacherSolvableCore 3 H
-  set π := QuotientGroup.mk' N
-  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence (H := H) Nat.prime_three
-  have hK₁ := isComponent_map_of_mem_thetaComponents Nat.prime_three h₁
-  have hK₂ := isComponent_map_of_mem_thetaComponents Nat.prime_three h₂
-  have hKne : L₁.map π ≠ L₂.map π := fun h => hne (hbij.injOn h₁ h₂ h)
-  have hcomm := (LocalCores.distinct_components_commute hK₁ hK₂).resolve_left hKne
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have h1 : ⁅π x, π y⁆ ∈ ⁅L₁.map π, L₂.map π⁆ :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_map_of_mem π hx)
-      (Subgroup.mem_map_of_mem π hy)
-  rw [hcomm, Subgroup.mem_bot, ← map_commutatorElement, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff] at h1
-  exact h1
-
 private theorem commutator_le_theta_of_ne {L₁ L₂ : Subgroup G} {b : G}
     (h₁ : L₁ ∈ thetaComponentsAt 3 b) (h₂ : L₂ ∈ thetaComponentsAt 3 b) (hne : L₁ ≠ L₂) :
     ⁅L₁, L₂⁆ ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G)) := by
@@ -276,7 +255,7 @@ private theorem commutator_le_theta_of_ne {L₁ L₂ : Subgroup G} {b : G}
   rcases h₂ with ⟨L₂₀, hL₂₀, hL₂_eq⟩
   have hne' : L₁₀ ≠ L₂₀ := fun h => hne (by rw [← hL₁_eq, ← hL₂_eq, h])
   have hcomm : ⁅L₁₀, L₂₀⁆ ≤ aschbacherSolvableCore 3 H :=
-    commutator_mem_theta_of_ne hL₁₀ hL₂₀ hne'
+    Sec6.commutator_le_theta_of_ne hL₁₀ hL₂₀ hne'
   rw [← hL₁_eq, ← hL₂_eq, ← Subgroup.map_commutator]
   exact Subgroup.map_mono hcomm
 
@@ -461,7 +440,7 @@ theorem exists_commutator_not_mem_of_alpha {L LB Θ : Subgroup G} {b d e : G}
   have hcop : Nat.Coprime (Nat.card B) (Nat.card (F₂.subgroupOf F₁)) := by
     have hcop' : Nat.Coprime (Nat.card B) (Nat.card F₂) :=
       IsPGroup.coprime_card_of_ne 3 r (by omega) B F₂ hB3 hF₂r
-    rw [CFSG.natCard_subgroupOf_eq F₂ F₁ hch.1.le]
+    rw [rankThree_card_subgroupOf_eq F₂ F₁ hch.1.le]
     exact hcop'
   have hlift := exists_fixed_of_coprime_action hBF₁ hBF₂ hF₁N hch.1 hcop hF₂solv htriv
   have hT_le_Cd : T ≤ Subgroup.centralizer ({d} : Set G) := by

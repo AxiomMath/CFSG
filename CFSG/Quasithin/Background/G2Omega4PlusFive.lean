@@ -131,7 +131,7 @@ theorem VL_decomp {g : G} (hg : g ∈ L) (hgV : ¬ rconj V₁ g ≤ V) :
             (omSmul (S.D.α ⟨g, hgLU⟩) (omSmul (S.D.α ⟨g⁻¹, hginvLU⟩) X₁)) := by rw [hX₁eq]
       _ = polarDet b (omSmul (S.D.α ⟨g⁻¹, hginvLU⟩) X₁) := polarDet_omSmul _ _ _
       _ = 0 := hb
-  rw [conjAct_coe_apply] at hv₁V
+  rw [AutOn.coe_conjAct_apply] at hv₁V
   have hyv : (⟨y, hy⟩ : ↥(conjClosure V₁ L)) = v₀ * v₁ := by
     apply S.D.ψ.injective
     rw [map_mul, hv₀, hv₁]

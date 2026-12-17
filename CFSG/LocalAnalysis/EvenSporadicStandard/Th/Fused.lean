@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Reduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +30,7 @@ theorem ThCyc.exists_fusing_element (H : ThCyc G L R t) (hS : IsThSylow L SL) :
   have hxinv : ∀ s ∈ S, x⁻¹ * s * x ∈ S := fun s hs => (hx1 _).2 (by simpa [mul_assoc] using hs)
   have hcommSL : ∀ r ∈ R, ∀ a ∈ SL, r * a = a * r := fun r hr a ha =>
     (mem_centralizer_iff.1 (hRSL hr) a ha).symm
-  have htS : t ∈ S := mem_sup_right H.mem
+  have htS : t ∈ S := Subgroup.mem_sup_right H.mem
   have htZ : ∀ s ∈ S, t * s = s * t := by
     intro s hs
     obtain ⟨a, ha, r, hr, rfl⟩ := H.exists_mul_of_mem_sylow_sup hS hs
@@ -93,7 +94,7 @@ theorem ThCyc.exists_fusing_element (H : ThCyc G L R t) (hS : IsThSylow L SL) :
         rw [Subgroup.orderOf_mk]
         exact orderOf_eq_prime (by simpa [sq] using hr2) hr1
       have hto : orderOf (⟨t, H.mem⟩ : R) = 2 := by rw [Subgroup.orderOf_mk]; exact H.order_two
-      exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic hro hto)
+      exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic hro hto)
   rcases hrt with rfl | hrt
   · exfalso
     rw [mul_one] at huar

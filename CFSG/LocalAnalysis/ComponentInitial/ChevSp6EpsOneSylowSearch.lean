@@ -7,6 +7,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -23,31 +25,6 @@ theorem xorBits_congr_bits {n : ℕ} {f g : ℕ → ℕ} {v : ℕ}
     split
     · rename_i hv; rw [h n (by omega) hv]
     · rfl
-
-theorem testBit_eq_false_of_lt {v k j : ℕ} (hv : v < 2 ^ k) (hj : k ≤ j) : v.testBit j = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hv (Nat.pow_le_pow_right Nat.two_pos hj))
-
-theorem outer_lt (a b : ℕ) : outer a b < 512 := by
-  unfold outer
-  have h7 : b &&& 7 < 8 := lt_of_le_of_lt Nat.and_le_right (by norm_num)
-  have h1 : (if a.testBit 0 then b &&& 7 else 0) < 2 ^ 9 := by
-    split <;> omega
-  have h2 : (if a.testBit 1 then (b &&& 7) <<< 3 else 0) < 2 ^ 9 := by
-    split
-    · rw [Nat.shiftLeft_eq]; omega
-    · omega
-  have h3 : (if a.testBit 2 then (b &&& 7) <<< 6 else 0) < 2 ^ 9 := by
-    split
-    · rw [Nat.shiftLeft_eq]; omega
-    · omega
-  exact Nat.xor_lt_two_pow (Nat.xor_lt_two_pow h1 h2) h3
-
-theorem qOf_lt (u : Bool) (v : ℕ) : qOf u v < 512 := by
-  unfold qOf
-  refine Nat.xor_lt_two_pow (n := 9) (Nat.xor_lt_two_pow (outer_lt _ _) (outer_lt _ _)) ?_
-  split
-  · exact outer_lt _ _
-  · norm_num
 
 @[expose] def Valid (B : ℕ → ℕ) (rows : List (ℕ × ℕ)) : Prop :=
   ∀ r ∈ rows, r.1 < 512 ∧ B r.1 = r.2
@@ -128,7 +105,7 @@ theorem evalV_pre (hA : ∀ v w, v < 64 → w < 64 → A (v ^^^ w) = A v ^^^ A w
   refine xorBits_congr_bits fun j _ hbit => ?_
   have hjk : j < k := by
     by_contra hjk
-    rw [testBit_eq_false_of_lt hv (by omega)] at hbit
+    rw [bit_hi hv (by omega)] at hbit
     exact Bool.false_ne_true hbit
   exact getD_pre hjk
 
@@ -164,7 +141,7 @@ theorem addNew_valid (hA : ∀ v w, v < 64 → w < 64 → A (v ^^^ w) = A v ^^^ 
         have := hA0 _ h64 h0
         have : 0 < 2 ^ k := Nat.two_pow_pos k
         omega]
-      exact lmAdd_valid hB hrs (qOf_lt u _) (hq _ h64).symm
+      exact lmAdd_valid hB hrs (KC.Misc.Oq.qOf_lt u _) (hq _ h64).symm
   exact key _ _ (fun w hw => List.mem_range.1 hw) ⟨rows, rfl, hv⟩
 
 theorem mem_fibOf {u : Bool} {y v : ℕ} (hy : y < 512) :
@@ -187,12 +164,12 @@ theorem mem_cands (hB : ∀ x y, x < 512 → y < 512 → B (x ^^^ y) = B x ^^^ B
   unfold cands
   split
   · rename_i h0
-    obtain ⟨-, h2⟩ := lmRed_inv hB rows (qOf u (2 ^ k), 0) hv (qOf_lt u _)
+    obtain ⟨-, h2⟩ := lmRed_inv hB rows (qOf u (2 ^ k), 0) hv (KC.Misc.Oq.qOf_lt u _)
     rw [h0, B_zero hB, Nat.xor_zero, Nat.zero_xor] at h2
     simp only at h2
     have hy : (lmRed rows (qOf u (2 ^ k), 0)).2 < 512 := by
       rw [h2, ← hq _ hk64]
-      exact qOf_lt u _
+      exact KC.Misc.Oq.qOf_lt u _
     rw [mem_fibOf hy, h2]
     exact ⟨hAlt _ hk64, hq _ hk64⟩
   · exact List.mem_range.2 (hAlt _ hk64)
@@ -239,5 +216,12 @@ theorem mem_oqSearch (hA : ∀ v w, v < 64 → w < 64 → A (v ^^^ w) = A v ^^^ 
     (List.range 6).map (fun j => A (2 ^ j)) ∈ oqSearch u :=
   List.mem_flatMap.2 ⟨A 1, List.mem_range.2 (hAlt 1 (by norm_num)),
     mem_oqFrom hA hAlt hA0 hB hq⟩
+
+end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
+open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_zero eq_xorBits xorBits_lt xorBits_two_pow_of_lt)
 
 end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne

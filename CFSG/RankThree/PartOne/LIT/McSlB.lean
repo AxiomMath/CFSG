@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.LIT.McFrame
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -16,15 +17,6 @@ section Aux
 
 variable {H : Subgroup (V ≃ₗ[ZMod p] V)} {U L : Submodule (ZMod p) V}
   {ψ : Module.Dual (ZMod p) V} {l₀ m : V}
-
-private theorem exists_dual_one_of_notMem {W : Submodule (ZMod p) V} {x : V} (hx : x ∉ W) :
-    ∃ f : Module.Dual (ZMod p) V, f x = 1 ∧ ∀ y ∈ W, f y = 0 := by
-  obtain ⟨φ, hφx, hφ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨(φ x)⁻¹ • φ, ?_, fun y hy => ?_⟩
-  · rw [LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hφx]
-  · have h : φ y ∈ W.map φ := Submodule.mem_map_of_mem hy
-    rw [hφ, Submodule.mem_bot] at h
-    rw [LinearMap.smul_apply, h, smul_zero]
 
 private structure Pack (H : Subgroup (V ≃ₗ[ZMod p] V)) (U L : Submodule (ZMod p) V)
     (ψ : Module.Dual (ZMod p) V) (l₀ m : V) : Prop where
@@ -139,8 +131,8 @@ private theorem Pack.good_add (P : Pack H U L ψ l₀ m) {x y : V}
   have hty : t y = x + y := by rw [htx y, hf₁y, one_smul, add_comm]
   intro f hfm hfxy
   have hf' : TrIn H y (f ∘ₗ t.toLinearMap) :=
-    hgy _ (by rw [LinearMap.comp_apply, LinearEquiv.coe_coe, htm, hfm])
-      (by rw [LinearMap.comp_apply, LinearEquiv.coe_coe, hty, hfxy])
+    hgy _ (by rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, htm, hfm])
+      (by rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hty, hfxy])
   have hconj := hf'.conj ht
   have hcomp : (f ∘ₗ t.toLinearMap) ∘ₗ t.symm.toLinearMap = f := by
     ext z

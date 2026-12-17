@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOne
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 import CFSG.RankThree.PartTwo.KFacts.K72List
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

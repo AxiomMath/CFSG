@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FFC12A
 public import CFSG.Quasithin.Background.B15P4LayerQuad
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -22,7 +23,7 @@ theorem commV_eq_of_sup (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)
     commV L = W ∧ A ≤ centQuot W ∧ L ≤ centQuot W := by
   have hAW := a_stab_irr hV hA hL hLA hW
   obtain ⟨hinv, hcomm, hlt, -⟩ := mem_irrPlus_top_iff.1 hW
-  have hLst : L ≤ stabSub W := B1.le_stabSub_of_invariant hinv
+  have hLst : L ≤ stabSub W := le_stabSub_of_forall hinv
   have hAcQ : A ≤ centQuot W := by
     intro a ha v
     have hv : v ∈ W ⊔ fixV A := by rw [hsup]; trivial
@@ -78,12 +79,12 @@ theorem commutator_eq_bot_of_natural (hV : ∀ v : V, v ^ 2 = 1) {X A L L' : Sub
   have hKW : ∀ k ∈ L', ∀ w ∈ W, k w ∈ W := by
     intro k hk w hw
     rw [← hcV] at hw ⊢
-    exact commV_invariant_of_commute (fun l hl => hcomm k hk l hl) w hw
+    exact SmithB57.commV_inv_of_comm (fun l hl => hcomm k hk l hl) w hw
   have hLtriv : ∀ k ∈ L', ∀ w ∈ W, k w = w := by
     have := comm_trivial_on_commV hV hL'.2.2 (L := L) hcomm hWc
     rw [hcV] at this
     exact this
-  have hL'st : L' ≤ stabSub W := B1.le_stabSub_of_invariant hKW
+  have hL'st : L' ≤ stabSub W := le_stabSub_of_forall hKW
   have hL'cQ : L' ≤ centQuot W := by
     rw [← hLA']
     refine Subgroup.commutator_le.2 fun l hl a ha => ?_
@@ -129,9 +130,9 @@ theorem le_of_act (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)} (hO2
       calc (l⁻¹ * a) (x w) = l⁻¹ (a (x w)) := rfl
         _ = l⁻¹ (l (x w)) := by rw [hlw _ hxW]
         _ = x w := by simp
-    · have hL₂ : CFSG.Open.IsComponentOf (B6.conjSub x L) X := B113.isComponentOf_conj hL hx
+    · have hL₂ : CFSG.Open.IsComponentOf (B6.conjSub x L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hx
       have hxinv : x⁻¹ ∈ X := X.inv_mem hx
-      have hL₃ : CFSG.Open.IsComponentOf (B6.conjSub x⁻¹ L) X := B113.isComponentOf_conj hL hxinv
+      have hL₃ : CFSG.Open.IsComponentOf (B6.conjSub x⁻¹ L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hxinv
       have hne₃ : L ≠ B6.conjSub x⁻¹ L := by
         intro h
         apply hxL
@@ -165,7 +166,7 @@ theorem le_of_act (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)} (hO2
       have hg2W : ∀ w ∈ W, (x⁻¹ * a * x) w ∈ W := by
         intro w hw
         rw [← hcV] at hw ⊢
-        exact commV_invariant_of_commute hg2L w hw
+        exact SmithB57.commV_inv_of_comm hg2L w hw
       have hg2sq : ∀ w ∈ W, (x⁻¹ * a * x) ((x⁻¹ * a * x) w) = w := by
         intro w _
         have h2 : a * a = 1 := by rw [← pow_two]; exact hA2 a ha

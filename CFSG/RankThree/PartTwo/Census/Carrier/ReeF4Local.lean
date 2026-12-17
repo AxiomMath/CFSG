@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.G2EvenRank
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 import CFSG.LieType.Ree.LargeReeInvolutionFusion
 public import CFSG.LieType.Ree.ReeGenericPerfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.RankThree.PartTwo.Census.Carrier.ReeF4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.LieType.Ree.LargeReeInvolution CFSG.Assembly.RankThreeEven ReeTag
 
-theorem two_pow_odd_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem not_three_dvd_card_centralZ (m : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * m + 1)) ^ 12 * (2 ^ (2 * m + 1) - 1) * ((2 ^ (2 * m + 1)) ^ 2 + 1) := by
-  have hq := two_pow_odd_mod_three m
-  have hq1 : 1 ≤ 2 ^ (2 * m + 1) := Nat.one_le_two_pow
-  set q := 2 ^ (2 * m + 1)
-  have h12 : q ^ 12 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  have h2 : (q ^ 2 + 1) % 3 = 2 := by rw [Nat.add_mod, Nat.pow_mod, hq]
-  have h1 : (q - 1) % 3 = 1 := by omega
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.mul_mod, Nat.mul_mod (q ^ 12), h12, h1, h2]
-  norm_num
-
 variable {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
 
 theorem threeRankLeOne_centralZ (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
@@ -34,7 +20,7 @@ theorem threeRankLeOne_centralZ (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1
       Subgroup (ModGL F4.tag K)) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hcard, -⟩ :=
     large_Ree_two_involution_centralizers m hm K hK
-  exact threeRankLeOne_of_not_dvd (by rw [hcard]; exact not_three_dvd_card_centralZ m)
+  exact threeRankLeOne_of_not_dvd (by rw [hcard]; exact not_three_dvd_card_centralizer m)
 
 theorem threeRankLeOne_sylowL (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     ThreeRankLeOne (F4.reeGamma K m ⊓ Subgroup.centralizer {sylowL m K 1} :

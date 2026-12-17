@@ -138,7 +138,7 @@ private theorem oddSylow_le {Q : Type} [Group Q] [Finite Q] {L T A : Subgroup Q}
       have haU : a ∉ U := by
         intro haU
         have hEq : (⟨a, haU⟩ : ↥U) = ⟨z, hzU⟩ :=
-          CFSG.ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic
+          Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic
             (by rw [Subgroup.orderOf_mk]; exact ha2)
             (by rw [Subgroup.orderOf_mk]; exact hz2)
         exact hane (by simpa using congrArg Subtype.val hEq)
@@ -203,7 +203,7 @@ theorem fourTenLarge_holds :
     ⟨p, e, hset.prime, hset.prime.odd_of_ne_two hset.ne_two, by omega, hKcard⟩
   have hKL2 : L2Field K := ⟨odd_of_isOddPrimePower hKodd, by rw [hKcard]; exact hset.three_lt⟩
   let eP : ↥L ≃* PSL2 K := e₀.trans (L2.equivPSL K)
-  obtain ⟨ε, hε1, hε⟩ := L2Seitz.exists_eps hKL2
+  obtain ⟨ε, hε1, hε⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hKL2
   obtain ⟨N⟩ := exists_notation hKL2 e₀
   have hKne9 : Nat.card K ≠ 9 := by
     rw [hKcard]

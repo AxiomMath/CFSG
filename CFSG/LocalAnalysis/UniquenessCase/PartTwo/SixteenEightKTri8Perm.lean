@@ -24,7 +24,7 @@ theorem s16k_tri8_perm (h : S16gRowCtx D V₀ V L hV)
   let Z : Subgroup (Vtil V₀ V hV) := fixV (lBar V₀ V hV L)
   have hgN : g ∈ Subgroup.normalizer (H : Set (MulAut (Vtil V₀ V hV))) :=
     h.mBar_le_normalizer hg
-  have hZg : Z.map g.toMonoidHom = Z := s16k_tri8_map_fixV_eq hgN
+  have hZg : Z.map g.toMonoidHom = Z := Quasithin.d321d_map_fixV hgN
   have hirr₁ : IsIrrOn H I₁ Z := s16k_tri8_isIrrOn_of_realizes hc.card₁ hc.real₁
   have hirr₂ : IsIrrOn H I₂ Z := s16k_tri8_isIrrOn_of_realizes hc.card₂ hc.real₂
   have hX₁ : IsIrrOn H (I₁.map g.toMonoidHom) Z := s16k_tri8_isIrrOn_map hgN hZg hirr₁
@@ -73,7 +73,7 @@ theorem s16k_tri8_fix_of_rk (h : S16gRowCtx D V₀ V L hV)
           simp only [Subgroup.coe_mul, map_mul]
           ac_rfl }
     have hx2 : ∀ x : Vtil V₀ V hV, x * x = 1 := fun x => by
-      simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV x
+      simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV x
     have hker_le : φ.ker ≤ Z.subgroupOf I₁ := by
       intro x hx
       rw [Subgroup.mem_subgroupOf]

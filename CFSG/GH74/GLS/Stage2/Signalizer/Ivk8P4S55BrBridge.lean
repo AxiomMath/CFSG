@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrData
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BridgeParts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55FTA
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4QuadOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

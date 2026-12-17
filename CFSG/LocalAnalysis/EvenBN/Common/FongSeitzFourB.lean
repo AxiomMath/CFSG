@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Module
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -8,15 +12,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Common
 
 open Subgroup Matrix
 open scoped commutatorElement
-
-theorem card_dvd_card_of_stabilizer_eq_bot {H S : Type*} [Group H] [MulAction H S] [Finite H]
-    [Finite S] (h : ∀ s : S, MulAction.stabilizer H s = ⊥) : Nat.card H ∣ Nat.card S := by
-  classical
-  have : Fintype (MulAction.orbitRel.Quotient H S) := Fintype.ofFinite _
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbitsQuotientStabilizer H S), Nat.card_sigma]
-  refine Finset.dvd_sum fun ω _ => ?_
-  rw [h]
-  exact dvd_of_eq (Subgroup.index_bot (G := H)).symm
 
 section OrderNine
 
@@ -90,7 +85,7 @@ theorem six_le_of_pow_nine [Finite V] {d : ℕ} (ρ : J →* MulAut V) {h : J} (
     have hv : v ∈ W := htop ▸ mem_top v
     exact hv
   have h9S : 9 ∣ Nat.card S := by
-    have := card_dvd_card_of_stabilizer_eq_bot hstab
+    have := card_dvd_of_stabilizer_eq_bot hstab
     rwa [Nat.card_zpowers, hord] at this
   obtain ⟨c, hc⟩ := h9S
   rw [hV, hWe, hc] at hsum
@@ -223,9 +218,6 @@ theorem sl2_card_sq_le_of_ne_one [CharP k 2] {X V : Type*} [Group X] [Group V] [
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_two_of_mul_self {V : Subgroup G} (hV : ∀ v ∈ V, v * v = 1) : IsPGroup 2 V :=
-  fun v => ⟨1, Subtype.ext (by rw [pow_one, SubgroupClass.coe_pow, sq]; exact hV v v.2)⟩
-
 theorem conjAction_eq_one_iff {X V : Subgroup G} (hXV : X ≤ normalizer (V : Set G)) :
     CFSG.SL2MinimalFaithful.conjAction hXV = 1 ↔ X ≤ centralizer (V : Set G) := by
   constructor
@@ -280,7 +272,7 @@ theorem sl2_card_sq_le_of_not_le_centralizer [CharP k 2] {X V : Subgroup G} {m :
     (ψ : X ≃* SpecialLinearGroup (Fin 2) k) (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m)
     (hV : ∀ v ∈ V, v * v = 1) (hXV : X ≤ normalizer (V : Set G))
     (hnc : ¬ X ≤ centralizer (V : Set G)) : Nat.card k ^ 2 ≤ Nat.card V :=
-  sl2_card_sq_le_of_ne_one ψ hk hm _ (isPGroup_two_of_mul_self hV)
+  sl2_card_sq_le_of_ne_one ψ hk hm _ (isPGroup_of_mul_self hV)
     fun h1 => hnc ((conjAction_eq_one_iff hXV).1 h1)
 
 theorem sl2_commutator_mem_of_card_lt [CharP k 2] {X Y Z : Subgroup G} {m d : ℕ}
@@ -327,7 +319,7 @@ theorem sl2_card_sq_mul_le_of_not_mem [CharP k 2] {X V W : Subgroup G} {m : ℕ}
     (hXW : X ≤ normalizer (W : Set G)) {x v : G} (hx : x ∈ X) (hv : v ∈ V)
     (hxv : x * v * x⁻¹ * v⁻¹ ∉ W) : Nat.card k ^ 2 * Nat.card W ≤ Nat.card V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (isPGroup_two_of_mul_self hV)
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (isPGroup_of_mul_self hV)
   obtain ⟨b, hb, hWb⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (ha ▸ Subgroup.card_dvd_of_le hWV)
   have hcard : Nat.card V = 2 ^ (a - b) * Nat.card W := by
@@ -408,7 +400,7 @@ theorem sl2_eq_bot_or_eq_of_card_le [CharP k 2] {X A V₀ : Subgroup G} {m a : �
     exact hXA'
   have hcomm := commutator_commutator_eq_bot_of_rotate hXA'' hXA'
   have hperf : ⁅X, X⁆ = X := by
-    have := LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four h4)
+    have := LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_of_le h4)
     have : Group.IsPerfect X := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
       e.symm.surjective
     exact Subgroup.isPerfect_iff.1 this

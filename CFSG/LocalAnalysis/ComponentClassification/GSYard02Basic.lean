@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigFourConn
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -17,14 +19,6 @@ open CFSG Subgroup
 
 variable {Q : Type} [Group Q]
 
-private theorem gsy02_isKleinFour_map {Q' : Type} [Group Q'] {f : Q →* Q'}
-    (hf : Function.Injective f) {E : Subgroup Q} (hE : IsKleinFour E) :
-    IsKleinFour (E.map f) := by
-  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective hf, hE.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hE hv, map_one]
-
 private theorem gsy02_map_comap_of_le {Q' : Type} [Group Q'] {f : Q →* Q'} {E : Subgroup Q'}
     (hEf : E ≤ f.range) : (E.comap f).map f = E := by
   rw [Subgroup.map_comap_eq]
@@ -37,22 +31,7 @@ private theorem gsy02_isKleinFour_comap {Q' : Type} [Group Q'] {f : Q →* Q'}
   · rw [← Subgroup.card_map_of_injective hf, gsy02_map_comap_of_le hEf, hE.card_four]
   · apply hf
     rw [map_pow, map_one]
-    exact FooteLit.sq_eq_one_of_isKleinFour hE (Subgroup.mem_comap.mp hx)
-
-private theorem gsy02_map_conj_map_conj (E : Subgroup Q) (g h : Q) :
-    (E.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      E.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-private theorem gsy02_map_conj_one (E : Subgroup Q) :
-    E.map (MulAut.conj (1 : Q)).toMonoidHom = E := by
-  ext x
-  simp
+    exact kleinFour_sq hE (Subgroup.mem_comap.mp hx)
 
 theorem sylowFourJoined_of_sylow [Finite Q] (S₀ : Sylow 2 Q)
     (h : ∀ E F : Subgroup Q, IsKleinFour E → E ≤ S₀ → IsKleinFour F → F ≤ S₀ →
@@ -68,8 +47,8 @@ theorem sylowFourJoined_of_sylow [Finite Q] (S₀ : Sylow 2 Q)
   have h1 := h _ _ (gsy02_isKleinFour_map (MulAut.conj g).injective hE) (hle E hES)
     (gsy02_isKleinFour_map (MulAut.conj g).injective hF) (hle F hFS)
   have h2 := reflTransGen_commFourAdj_map_conj h1 g⁻¹
-  rwa [gsy02_map_conj_map_conj, gsy02_map_conj_map_conj, inv_mul_cancel, gsy02_map_conj_one,
-    gsy02_map_conj_one] at h2
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one,
+    conj_map_one] at h2
 
 theorem reflTransGen_commFourAdj_map_injective {Q' : Type} [Group Q'] {f : Q →* Q'}
     (hf : Function.Injective f) {E F : Subgroup Q}
@@ -132,15 +111,15 @@ theorem reflTransGen_conj_of_closure_eq_top [Finite Q] {V₀ : Subgroup Q}
         (V₀.map (MulAut.conj g).toMonoidHom)}
       one_mem' := by
         show Relation.ReflTransGen _ V₀ (V₀.map (MulAut.conj (1 : Q)).toMonoidHom)
-        rw [gsy02_map_conj_one]
+        rw [conj_map_one]
       mul_mem' := fun {g h} hg hh => by
         show Relation.ReflTransGen _ V₀ (V₀.map (MulAut.conj (g * h)).toMonoidHom)
-        rw [← gsy02_map_conj_map_conj V₀ g h]
+        rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul V₀ g h]
         exact hg.trans (reflTransGen_commFourAdj_map_conj hh g)
       inv_mem' := fun {g} hg => by
         show Relation.ReflTransGen _ V₀ (V₀.map (MulAut.conj g⁻¹).toMonoidHom)
         have h := reflTransGen_commFourAdj_map_conj hg g⁻¹
-        rw [gsy02_map_conj_map_conj V₀ g⁻¹ g, inv_mul_cancel, gsy02_map_conj_one] at h
+        rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul V₀ g⁻¹ g, inv_mul_cancel, conj_map_one] at h
         exact reflTransGen_commFourAdj_symm h }
   have hXH : X ⊆ H := fun x hx => by
     obtain ⟨F, hVF, hxF⟩ := hgen x hx

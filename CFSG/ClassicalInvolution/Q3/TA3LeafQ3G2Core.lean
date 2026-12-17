@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Cent
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2SL3
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,9 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG CFSG.ClassicalInvolution
 open scoped commutatorElement MatrixGroups
-
-theorem two_ne_zero_of_three {F : Type} [Field F] (h3 : (3 : F) = 0) : (2 : F) ≠ 0 :=
-  fun h => one_ne_zero (by linear_combination h3 - h)
 
 namespace CentShape
 
@@ -59,7 +58,7 @@ theorem pow_four_symm {Z : SL(2, F₂)} (hZ : Z ^ 2 = -1) : (P.eB.symm Z : Y) ^ 
 
 theorem pow_two_symm_ne {Z : SL(2, F₂)} (hZ : Z ^ 2 = -1) : (P.eB.symm Z : Y) ^ 2 ≠ 1 := by
   intro h
-  apply SL3.neg_one_ne_one (two_ne_zero_of_three h3)
+  apply neg_one_ne_one_sl2 (two_ne_zero_of_three h3)
   have h' : P.eB.symm (Z ^ 2) = 1 := Subtype.ext (by simpa [map_pow] using h)
   rw [← hZ, ← P.eB.apply_symm_apply (Z ^ 2), h', map_one]
 

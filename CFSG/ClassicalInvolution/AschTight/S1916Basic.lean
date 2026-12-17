@@ -48,10 +48,6 @@ theorem conjSub_gammaGen {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) (c z :
   have h2 := (conjSub_le_iff c⁻¹).mp h
   rwa [inv_inv] at h2
 
-theorem gammaGen_le_centralizer (Ω : Set (Subgroup G)) (z : G) :
-    gammaGen Ω z ≤ Subgroup.centralizer ({z} : Set G) :=
-  iSup₂_le fun _ hA => hA.2
-
 theorem conjSub_sec19X (K : Subgroup G) {z c : G}
     (hc : c ∈ Subgroup.centralizer ({z} : Set G)) : conjSub c (sec19X K z) = sec19X K z := by
   rw [sec19X, conjSub_gammaGen (conjInvariant_conjClass K) c z]
@@ -63,17 +59,14 @@ theorem conjSub_sec19X (K : Subgroup G) {z c : G}
 
 theorem sec19X_le_centralizer (K : Subgroup G) (z : G) :
     sec19X K z ≤ Subgroup.centralizer ({z} : Set G) :=
-  gammaGen_le_centralizer _ z
-
-theorem sec19Y_le_sec19X (K : Subgroup G) (z : G) : sec19Y K z ≤ sec19X K z :=
-  fun _ hx => hx.1
+  Hall196.gammaGen_le_centralizer _ z
 
 theorem le_sec19X [Finite G] {p f : ℕ} [Fact p.Prime] {K : Subgroup G} {z : G}
     (hz : IsClassicalMember p f K z) : K ≤ sec19X K z := by
   refine le_of_forall_isSylow2In_of_isPerfect hz.perfect fun V hV => ?_
   have hVR : V ∈ RSet (CoreAssembly.conjClass K) :=
     mem_RSet_of_isSylow2In (CoreAssembly.mem_conjClass_self K) hV
-  have hVz : V ≤ Subgroup.centralizer ({z} : Set G) := hV.1.trans (isSubnormal_le hz.subnormal)
+  have hVz : V ≤ Subgroup.centralizer ({z} : Set G) := hV.1.trans (IsSubnormal.le hz.subnormal)
   have hmem : V ∈ {A : Subgroup G | (A ∈ USet (CoreAssembly.conjClass K) ∨
       A ∈ RSet (CoreAssembly.conjClass K)) ∧ A ≤ Subgroup.centralizer ({z} : Set G)} :=
     ⟨Or.inr hVR, hVz⟩
@@ -134,7 +127,7 @@ theorem isSylow2In_inf_of_le_normalizer [Finite G] {V C H : Subgroup G} (hV : Is
   refine ⟨inf_le_right, hV.2.1.to_le inf_le_left, ?_⟩
   intro T hTH hT2 hle
   obtain ⟨V', hV', hTV'⟩ := IsSylow2In.exists_ge hT2 (hTH.trans hHC)
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥C) (sylowOf hV) (sylowOf hV')
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥C) (sylowOf hV) (sylowOf hV')
   rw [coe_sylowOf, coe_sylowOf] at hx
   have hVx : conjSub (x : G) V ≤ C := by
     have := conjSub_mono (n := (x : G)) hV.1
@@ -206,7 +199,7 @@ theorem mem_sec19Y_of_centralizes [Finite G] [IsSimpleGroup G] {K : Subgroup G} 
     (hxX : x ∈ sec19X K z) (hx2 : IsPGroup 2 (Subgroup.zpowers x))
     (hxR : ∀ r ∈ R, r * x = x * r) : x ∈ sec19Y K z := by
   have hxN : x ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht.toTightBranch]
+    rw [S19R.TightStdDelta.normEq ht.toTightBranch]
     exact sec19X_le_centralizer K z hxX
   exact ⟨hxX, hxN, mem_normalizer_oddCoreOf_of_mem_normalizer hxN,
     fun k hk => commutator_mem_oddCoreOf_of_centralizes ht hR hx2 hxN hxR hk⟩

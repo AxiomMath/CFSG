@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -86,15 +87,6 @@ theorem actionOnSubspace_apply {R : Type} [Group R] {K E : Type} [Field K] [AddC
     (r : R) (w : W) : ((actionOnSubspace φ W hW r w : W) : E) = φ r (w : E) := by
   simp [actionOnSubspace, LinearEquiv.ofSubmodules_apply]
 
-
-theorem matrix_eq_of_forall_mulVec {m : ℕ} {K : Type} [Field K] {A B : Matrix (Fin m) (Fin m) K}
-    (h : ∀ x, A *ᵥ x = B *ᵥ x) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by simpa [Matrix.toLin'_apply] using h x)
-
-theorem mulVec_one_add_vecMulVec {m : ℕ} {K : Type} [Field K] (u f x : Fin m → K) :
-    (1 + Matrix.vecMulVec u f) *ᵥ x = x + (f ⬝ᵥ x) • u := by
-  rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec]
-  simp
 
 theorem exists_vecMulVec_of_sub_smul {m : ℕ} {K : Type} [Field K] {u : Fin m → K}
     {A : Matrix (Fin m) (Fin m) K} (hA : ∀ x, ∃ s : K, A *ᵥ x - x = s • u) :

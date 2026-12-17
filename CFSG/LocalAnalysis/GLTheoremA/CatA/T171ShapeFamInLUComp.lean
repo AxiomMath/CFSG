@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 public import CFSG.Assembly.LargeEvenGLABridge
 public import CFSG.Assembly.OpenBridges
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -71,7 +72,7 @@ theorem specialFactor_of_component
     have h2p : p = 2 := ((Nat.prime_dvd_prime_iff_eq (by norm_num) hS.prime).1 hdvd).symm
     exact hS.odd h2p
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hJc : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer ({d} : Set G)) :=
     (CFSG.Assembly.isComponentOf_iff_open).2 hS.comp.1
   have hcomp := componentDescent_holds G L hS.qs
@@ -107,7 +108,7 @@ theorem specialFactor_of_component
       ((J.subgroupOf L).map (e.symm.toMonoidHom.comp (piCenterQuot θ)))
       (fixedSubgroup (conjAut N K D)) := by
     rw [← hmap, ← hfix]
-    exact CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e.symm
+    exact S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e.symm
       ((CFSG.Assembly.isComponentOf_iff_open).1 hcomp.1)
   have hDp' : D ^ p = Matrix.GeneralLinearGroup.scalar (Fin N) (1 : Kˣ) := by
     simpa using hDp

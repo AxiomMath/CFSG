@@ -129,9 +129,9 @@ private theorem cycle_type
     (hp : p.Prime) (g : Equiv.Perm X) (hg : orderOf g = p)
     (hn : Fintype.card X = 3 * p + 4)
     (hf : Nat.card (Function.fixedPoints g) = 4) : g.cycleType = {p,p,p} := by
-  have hs : g.support.card = 3 * p := by
+  have hs : g.supportFinset.card = 3 * p := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.sum_cycleType,hn] at hf
-    have hle := Finset.card_le_univ g.support
+    have hle := Finset.card_le_univ g.supportFinset
     rw [hn] at hle
     omega
   obtain ⟨k,hk⟩ := Equiv.Perm.cycleType_prime_order (σ := g) (by rwa [hg])

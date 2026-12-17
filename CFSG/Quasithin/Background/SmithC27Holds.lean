@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.SmithC27RCaseII
 public import CFSG.Quasithin.Background.SmithC27RCaseIIG2
 public import CFSG.Quasithin.Background.C124HoldsE22
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE22NoNProved
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -25,7 +26,7 @@ theorem residueCaseII_holds {G : Type} [Group G] [Finite G]
 theorem asc27Residue_of_c132
     (hC132 : ASInputs.AS_C_1_32) (G : Type) [Group G] [Finite G] : ASC27Residue G :=
   asc27Residue_of_caseII hC132 asA21SQTKSection B5.asB51_holds
-    (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+    (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
     (C124.c124StatementSQTK_of_e22 e22StatementNoN_proved G)
     (residueCaseII_holds (H13.VolI.asc129Statement_holds G) hC132)
 

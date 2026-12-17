@@ -3,47 +3,11 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.JInK
 public import CFSG.Mathlib.GroupTheory.InvolutionInvertingSylowThree
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Conj
+import CFSG.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
 namespace CFSG.StandardType.FF81.PropOne
-
-private theorem eq_one_of_sq_eq_one_of_cube_eq_one {G : Type*} [Group G] {x : G}
-    (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h : x ^ 3 = x := by rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, h2, one_mul]
-  rw [h] at h3
-  exact h3
-
-private theorem comm_eq_one_iff {G : Type} [Group G] {b x : G} :
-    b * x * b⁻¹ * x⁻¹ = 1 ↔ x * b = b * x := by
-  constructor
-  · intro h
-    have h2 : b * x * b⁻¹ = x := by rwa [mul_inv_eq_one] at h
-    have h3 : b * x = x * b := by
-      calc b * x = (b * x * b⁻¹) * b := by group
-        _ = x * b := by rw [h2]
-    exact h3.symm
-  · intro h
-    rw [← h]
-    group
-
-private theorem comm_mul {G : Type} [Group G] {B : Subgroup G}
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
-    {b : G} (hbB : ∀ x ∈ B, b * x * b⁻¹ ∈ B) {x y : G}
-    (hx : x ∈ B) (hy : y ∈ B) :
-    b * (x * y) * b⁻¹ * (x * y)⁻¹ =
-      (b * x * b⁻¹ * x⁻¹) * (b * y * b⁻¹ * y⁻¹) := by
-  have hφy : b * y * b⁻¹ * y⁻¹ ∈ B := B.mul_mem (hbB y hy) (B.inv_mem hy)
-  have hcxφy : Commute x (b * y * b⁻¹ * y⁻¹) := hB x hx (b * y * b⁻¹ * y⁻¹) hφy
-  calc b * (x * y) * b⁻¹ * (x * y)⁻¹
-      = b * x * (y * b⁻¹ * y⁻¹) * x⁻¹ := by group
-    _ = b * x * (b⁻¹ * (b * y * b⁻¹ * y⁻¹)) * x⁻¹ := by
-          rw [show y * b⁻¹ * y⁻¹ = b⁻¹ * (b * y * b⁻¹ * y⁻¹) by group]
-    _ = b * x * b⁻¹ * (b * y * b⁻¹ * y⁻¹) * x⁻¹ := by group
-    _ = b * x * b⁻¹ * ((b * y * b⁻¹ * y⁻¹) * x⁻¹) := by group
-    _ = b * x * b⁻¹ * (x⁻¹ * (b * y * b⁻¹ * y⁻¹)) := by
-          rw [hcxφy.inv_left.eq.symm]
-    _ = (b * x * b⁻¹ * x⁻¹) * (b * y * b⁻¹ * y⁻¹) := by group
 
 theorem exists_rank_four {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {J B₂ A R : Subgroup G}
@@ -138,7 +102,7 @@ theorem exists_rank_four {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : 
     obtain ⟨hxCG, hxEG⟩ := Subgroup.mem_inf.mp hx
     have hx1 : x = x⁻¹ := hxCG.2.symm.trans hxEG.2
     have hx2 : x ^ 2 = 1 := by rw [pow_two]; nth_rewrite 1 [hx1]; exact inv_mul_cancel x
-    exact eq_one_of_sq_eq_one_of_cube_eq_one hx2 (hR.b2.abel.2 x hxCG.1)
+    exact eq_one_of_sq_of_cube hx2 (hR.b2.abel.2 x hxCG.1)
   let f : ↥CG × ↥EG → ↥B₂ := fun p => ⟨(p.1 : G) * (p.2 : G), B₂.mul_mem p.1.2.1 p.2.2.1⟩
   have hf : Function.Bijective f := by
     constructor
@@ -267,7 +231,7 @@ theorem exists_rank_four {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : 
       have hbb : b = b⁻¹ := mul_left_cancel (hab.symm.trans hx')
       have hb2 : b ^ 2 = 1 := by rw [pow_two]; nth_rewrite 1 [hbb]; exact inv_mul_cancel b
       have hb1 : b = 1 :=
-        eq_one_of_sq_eq_one_of_cube_eq_one hb2 (hB₁abel.2 b (hYle hb))
+        eq_one_of_sq_of_cube hb2 (hB₁abel.2 b (hYle hb))
       rw [hab, hb1, mul_one]
       exact ha
     · intro x hx
@@ -291,7 +255,7 @@ theorem exists_rank_four {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : 
         mul_right_cancel (hx'.symm.trans h1)
       have ha2 : a ^ 2 = 1 := by rw [pow_two]; nth_rewrite 1 [haa]; exact inv_mul_cancel a
       have ha1 : a = 1 :=
-        eq_one_of_sq_eq_one_of_cube_eq_one ha2 (hB₁abel.2 a (hZle ha))
+        eq_one_of_sq_of_cube ha2 (hB₁abel.2 a (hZle ha))
       rw [hab, ha1, one_mul]
       exact hb
     · intro x hx

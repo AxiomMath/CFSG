@@ -17,7 +17,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
   {Q : QuadraticForm (ZMod 3) V}
 
 theorem quadSign_hermForm_three : quadSign (hermForm 3) = -1 := by
-  have h := (exists_mul_self_eq_piOrth_iff (hermForm_nondegenerate 3)).mp
+  have h := (aux_exists_mul_self_eq_piOrth_iff (hermForm_nondegenerate 3)).mp
     ⟨omegaOrth 3, omegaOrth_mul_self 3⟩
   rw [finrank_hermSpace] at h
   rw [h.2]
@@ -32,7 +32,7 @@ theorem ff6m_exists_iso3 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
   set E0 := QuadraticMap.IsometryEquiv.orthogonalGroupCongr e0 with hE0
   have hp : E0 (omegaOrth 3) * E0 (omegaOrth 3) = piOrth Q := by
     rw [← map_mul, omegaOrth_mul_self, hE0, orthogonalGroupCongr_piOrth]
-  obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_of_mul_self_eq_piOrth hQ hp hy)
+  obtain ⟨c, hc⟩ := isConj_iff.mp (aux_isConj hQ hp hy)
   let ec : Q.IsometryEquiv Q :=
     { toLinearEquiv := (c : V ≃ₗ[ZMod 3] V)
       map_app' := fun x => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp c.2 x }

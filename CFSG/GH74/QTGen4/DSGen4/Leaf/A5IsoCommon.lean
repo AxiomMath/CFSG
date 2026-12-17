@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifySylow
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5Classify
 public import Certificates.Data.A5GL42Norm
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -17,17 +18,11 @@ section Pre
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_pCore_iff_pCoreOf {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := by
-  unfold pCoreOf
-  exact (Subgroup.mem_map_iff_mem L.subtype_injective).symm
-
-omit [Finite G] in
 theorem a5Pre_self {L : Subgroup G} (hq : IsL2Quot 2 (oTwoQuot ↥L)) (hc : CharTwo L)
     (he : IsElemAbelian 2 (pCoreOf 2 L)) (h16 : Nat.card (pCoreOf 2 L) = 16) :
     A5Pre L L (pCoreOf 2 L) ⊥ := by
   have hQnorm : L ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-    (Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf L)
+    (Subgroup.le_normalizer).trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   have hcomm : ∀ a ∈ pCoreOf 2 L, ∀ b ∈ pCoreOf 2 L, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (he.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hcomm1 : ∀ a ∈ pCoreOf 2 L, ∀ b ∈ pCoreOf 2 L, ⁅a, b⁆ = 1 := fun a ha b hb =>
@@ -62,7 +57,7 @@ theorem a5Pre_self {L : Subgroup G} (hq : IsL2Quot 2 (oTwoQuot ↥L)) (hc : Char
     have htop : CFSG.Open.pCore 2 ↥L = ⊤ := by
       rw [eq_top_iff]
       intro x _
-      exact (mem_pCore_iff_pCoreOf x).mpr (hLQ x.2)
+      exact (Quasithin.szN4_mem_pCore_iff x).mpr (hLQ x.2)
     have h1 : Nat.card (oTwoQuot ↥L) = 1 := by
       show Nat.card (↥L ⧸ CFSG.Open.pCore 2 ↥L) = 1
       rw [htop]
@@ -83,31 +78,6 @@ end Pre
 section Model
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {H : Finset Mat4}
-
-omit [Finite G] in
-theorem blockU_eq_pCoreOf (hF : Certificates.A5GL42.Facts) (hH : GroupFacts H)
-    (h : A5Pre L L (pCoreOf 2 L) ⊥) (M : A5Model L L (pCoreOf 2 L) ⊥ H) :
-    blockU L = pCoreOf 2 L := by
-  have hle : blockU L ≤ pCoreOf 2 L :=
-    Subgroup.commutator_le.mpr fun q hq l hl => ElemFrame.comm_right_mem h.norm_E hl hq
-  have hLX : L ≤ Subgroup.normalizer (blockU L : Set G) := by
-    intro g hg
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    have hQ : (pCoreOf 2 L).map (MulAut.conj g).toMonoidHom = pCoreOf 2 L :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.norm_E hg)
-    have hL : L.map (MulAut.conj g).toMonoidHom = L :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.norm_L hg)
-    show ⁅pCoreOf 2 L, L⁆.map (MulAut.conj g).toMonoidHom = ⁅pCoreOf 2 L, L⁆
-    rw [Subgroup.map_commutator, hQ, hL]
-  rcases M.eq_or_eq_of_normalizes hF hH h (X := blockU L) bot_le hle hLX with hb | hq
-  · exfalso
-    obtain ⟨l, hl, e, he, hne⟩ := h.nontriv
-    apply hne
-    rw [Subgroup.mem_bot]
-    have h1 : ⁅e, l⁆ ∈ blockU L := Subgroup.commutator_mem_commutator he hl
-    rw [hb, Subgroup.mem_bot] at h1
-    rw [← commutatorElement_inv, h1, inv_one]
-  · exact hq
 
 omit [Finite G] in
 theorem blockZ_eq_bot (hfix : FixZero H) (M : A5Model L L (pCoreOf 2 L) ⊥ H)
@@ -152,7 +122,7 @@ theorem recog_exists (hF : Certificates.A5GL42.Facts) (hH : GroupFacts H) (hfix 
       (∀ X : Mod, (∃ u, Multiplicative.toAdd (β u) = X) ↔ ∃ v : Vec4, ψ v = X) ∧
       ∀ ℓ : ↥L, ∀ u v : ↥(blockU L), (v : G) = ℓ * u * ℓ⁻¹ →
         Multiplicative.toAdd (β v) = act (α ℓ) (Multiplicative.toAdd (β u)) := by
-  have hU := blockU_eq_pCoreOf hF hH h M
+  have hU := omega_blockU_eq_pCoreOf hF hH h M
   have hZ := blockZ_eq_bot hfix M hU
   have hrange : ∀ l : ↥L, M.F.M l ∈ R.rho.range := by
     intro l
@@ -192,7 +162,7 @@ theorem recog_exists (hF : Certificates.A5GL42.Facts) (hH : GroupFacts H) (hfix 
     exact Units.ext hl
   ·
     ext l
-    rw [MonoidHom.mem_ker, mem_pCore_iff_pCoreOf, ← M.kerL l l.2, ← hα l]
+    rw [MonoidHom.mem_ker, Quasithin.szN4_mem_pCore_iff, ← M.kerL l l.2, ← hα l]
     constructor
     · intro h1; rw [h1, map_one]
     · intro h1; exact R.inj (by rw [h1, map_one])

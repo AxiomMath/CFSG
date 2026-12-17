@@ -339,3 +339,40 @@ theorem three_vectors (hσ : IsUnitaryInvolution σ) {V : Type*} [AddCommGroup V
   exact ⟨hx, hy, hz⟩
 
 end CFSG.RankThree.GF2n.Smith81.U6Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.U6Cube
+open CFSG.RankThree.GF2n.Smith81
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open scoped commutatorElement
+variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
+
+public theorem h80_tv_unitary (hσ : ∀ c, σ (σ c) = c) {a b : Fin 6} (hb : b = partner a)
+    {c : F} (hc : σ c = c) :
+    conjTr σ (Matrix.transvection a b c) * hypGram F * Matrix.transvection a b c = hypGram F := by
+  subst hb
+  exact transvection_long_unitary hσ a hc
+
+end CFSG.RankThree.GF2n.Smith81.U6Cube
+
+namespace CFSG.RankThree.GF2n.Smith81.U6Cube
+open CFSG.RankThree.GF2n.Smith81
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+open scoped commutatorElement
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem h81_Nop_ub {a b : Fin 6} (hab : a ≠ b) (i j k i' j' k' : Fin 6)
+    (hij : i < j) (hjk : j < k) (hij' : i' < j') (hjk' : j' < k')
+    (hc : b ∈ ({i, j, k} : Finset (Fin 6))) (ha : a ∉ ({i, j, k} : Finset (Fin 6)))
+    (he : insert a (({i, j, k} : Finset (Fin 6)).erase b) = {i', j', k'}) :
+    Nop F a b hab (ub F i j k hij hjk) = ub F i' j' k' hij' hjk' := by
+  unfold ub
+  rw [Nop_cubeBasis]
+  split_ifs with h
+  · congr 1
+    exact Subtype.ext he
+  · exact (h ⟨hc, ha⟩).elim
+
+end CFSG.RankThree.GF2n.Smith81.U6Cube

@@ -6,8 +6,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.EachUnfold
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.Short.AxisAction
-public import CFSG.Monster.B.Short.OrbitCertBase
 public import CFSG.Monster.B.Short.OrbitSpec
+public meta import Certificates.Data.CFSGNative.MonsterB.Short
 
 public section
 
@@ -23,9 +23,6 @@ open CFSG.KLie.CT CFSG.KC.Leech CFSG.Monster.Tri.Leech CertificateChecks.Short30
 @[expose] noncomputable def I4 : Nat → Nat := getK leechIdx4.toList
 @[expose] noncomputable def P4 : Nat → Nat := getK leechPar4.toList
 @[expose] noncomputable def L4 : Nat → Nat := getK leechLev4.toList
-
-theorem sz3 : leechIdx3.size = 275 := by decide
-theorem sz4 : leechIdx4.size = 88 := by decide
 
 theorem s3 : allN 275 (sortedAt 275 I3) = true := by quickRfl
 theorem v3 : allN 275 (muVsAt memS 1 I3) = true := by quickRfl
@@ -105,7 +102,7 @@ theorem leech_ok : leechCheck = true := by
     unfold leechCheck
     rw [e1, e2, e3, e4, e5, e6, e7]
   refine E.trans ?_
-  simp only [andB_eq, Bool.and_eq_true]
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true]
   exact ⟨⟨⟨⟨⟨⟨⟨sN, nb_all⟩, tr_all⟩, s3, v3, m3_all⟩, t3⟩, s4, v4, m4_all⟩, t4⟩, last⟩
 
 end CertificateChecks.KernelLeech

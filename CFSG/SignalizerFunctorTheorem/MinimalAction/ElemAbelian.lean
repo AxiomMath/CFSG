@@ -11,13 +11,6 @@ namespace CFSG.SignalizerFunctorTheorem.MinimalAction
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_sup {q : ℕ} {A B : Subgroup G} (hA : IsElemAbelian q A)
-    (hB : IsElemAbelian q B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian q (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
-theorem isElemAbelian_zpowers {q : ℕ} {g : G} (hg : g ^ q = 1) :
-    IsElemAbelian q (Subgroup.zpowers g) := CFSG.Open.isElemAbelian_zpowers hg
-
 theorem card_le_four_of_forall_ne_eight [Finite G]
     (hno : ∀ E : Subgroup G, IsElemAbelian 2 E → Nat.card E ≠ 8) :
     ∀ E : Subgroup G, IsElemAbelian 2 E → Nat.card E ≤ 4 := by

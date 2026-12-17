@@ -128,7 +128,7 @@ theorem exists_levi_g2 {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
     Nat.prime_two (by omega) hF
   have := finite_cayleyGroup (F := F)
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ
   obtain ⟨hs, -, β, hβs, hβk, hβe⟩ := zornRealizes_clean hπ
   let e : ↥(quasithinG2 F) ≃* ↥(cayleyGroup F) := toCay (F := F)
   let π' : ↥(cayleyGroup F) →* ↥Y := π.comp e.symm.toMonoidHom

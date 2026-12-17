@@ -39,14 +39,12 @@ theorem mat7_cj {j : ℕ} (hj : j < 5) (X : Array ℕ) :
   rw [cj, mat7_mul7, mat7_mul7]
   rfl
 
-theorem hp_size : (hGenPairs asArr).size = 5 := hGenPairs_size
-
 theorem mat7_reach {r : Array ℕ} (hr : Red r) :
     ∀ {X : Array ℕ}, Reach r X → Red X ∧ ∃ g ∈ G7, mat7 X = (g : M) * mat7 r * ((g⁻¹ : (M)ˣ) : M)
   | _, .base => ⟨hr, 1, G7.one_mem, by simp⟩
   | _, .step (X := X) (j := j) hj hX => by
     obtain ⟨-, g, hg, e⟩ := mat7_reach hr hX
-    rw [hp_size] at hj
+    rw [CFSG.Sporadic.LySchreier.hGenPairs_size] at hj
     refine ⟨red_mul7 _ _, uG j hj * g, G7.mul_mem (uG_mem j hj) hg, ?_⟩
     rw [mat7_cj hj, e, _root_.mul_inv_rev, Units.val_mul, Units.val_mul]
     simp only [Matrix.mul_assoc]
@@ -71,7 +69,7 @@ theorem reach_of_mem {r : Array ℕ} {g : (M)ˣ} (hg : g ∈ G7) :
     have hu : x = uG j hj := Units.ext e
     subst hu
     intro X hX
-    exact ⟨_, Reach.step (by rw [hp_size]; exact hj) hX, mat7_cj hj X⟩
+    exact ⟨_, Reach.step (by rw [CFSG.Sporadic.LySchreier.hGenPairs_size]; exact hj) hX, mat7_cj hj X⟩
   | one => exact fun X hX => ⟨X, hX, by simp⟩
   | mul x y _ _ hx hy =>
     intro X hX

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationField
 import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.Balance.PassTwoModelFacts
 public import CFSG.ClassicalInvolution.Balance.PassTwoP1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -63,7 +65,7 @@ theorem IsFaithfulFourGroupAt.oddCentralizerFree_of_model (hE2 : ∀ x ∈ E, x 
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro f hf
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hE2 ha (hF₀E hf)).symm
+    exact (comm_of_sq hE2 ha (hF₀E hf)).symm
   have hF2 : ∀ f ∈ F₀, f * f = 1 := fun f hf => hE2 f (hF₀E hf)
   exact OddCentralizerFree.of_le_layers
     (hmodel (OddQuot a) L hL hbig (modOdd a F₀)

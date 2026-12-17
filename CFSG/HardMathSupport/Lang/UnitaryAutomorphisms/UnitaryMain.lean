@@ -38,7 +38,7 @@ theorem hasFixedThreePair_or_irred (h : UnitaryFieldData p f K) (h3 : 3 ∣ p ^ 
             l • (1 : Matrix (Fin n) (Fin n) K) ∧ ∀ x : K, x ^ 3 ≠ l) := by
   classical
   have hfin := h.finite
-  have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_idGL
+  have hC : IsPrimeFormGram (1 : GL (Fin n) K) := QuasithinUnique.Setup.X5.isPrimeFormGram_one'
   obtain ⟨⟨A, φ⟩, hAφ⟩ := primeFormPsi_surjective h hC hn hq β
   rw [primeFormPsi_apply] at hAφ
   have hφ : primeFormFieldFactor h hC hn hq β = φ := by

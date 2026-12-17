@@ -3,25 +3,13 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 open Module
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WtP
-
-theorem two_ne_zero' {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h1 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).1 h1)
-
-theorem one_ne_neg_one' {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (1 : ZMod p) ≠ -1 := by
-  intro h
-  apply two_ne_zero' hp2
-  calc (2 : ZMod p) = 1 + 1 := by norm_num
-    _ = 1 + -1 := by rw [← h]
-    _ = 0 := by simp
 
 
 
@@ -68,7 +56,7 @@ theorem exists_isWeightVector (hp2 : p ≠ 2) [Fintype ι] [DecidableEq ι] (f :
         rw [hcon.1, hcon.2, zero_add] at hsum
         have : (2 : ZMod p) • v = 0 := hsum.symm
         rcases smul_eq_zero.1 this with h | h
-        · exact absurd h (two_ne_zero' hp2)
+        · exact absurd h (two_ne_zero_of_ne_two hp2)
         · exact hv0 h
       have hinvar : ∀ (σ : ZMod p) (i : ι), ∀ n ∈ eigIn (f j) σ N, f i n ∈ eigIn (f j) σ N := by
         intro σ i n hn

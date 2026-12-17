@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.OddSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.OddMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.OddFix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Final
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -43,8 +44,8 @@ theorem core_odd_overgroup {m : ℕ} (hm : 9 ≤ m) (hmodd : Odd m)
         (Subgroup.equivMapOfInjective K (alternatingGroup (Fin m)).subtype
           (alternatingGroup (Fin m)).subtype_injective).symm
       have hq' : CFSG.Open.IsQuasisimple ↥(K.map (alternatingGroup (Fin m)).subtype) :=
-        open_isQuasisimple_of_mulEquiv hKe.symm
-          (CFSG.Quasithin.B1Red.isQuasisimple_to_open hq)
+        RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv hKe.symm
+          (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
       have hcomp : IsComponentOf (K.map (alternatingGroup (Fin m)).subtype)
           (X.map (alternatingGroup (Fin m)).subtype) := ⟨hKY, hsub', hq'⟩
       have hmove : ∃ e ∈ K.map (alternatingGroup (Fin m)).subtype, e p.ω ≠ p.ω :=
@@ -54,7 +55,7 @@ theorem core_odd_overgroup {m : ℕ} (hm : 9 ≤ m) (hmodd : Odd m)
       exact ⟨k, by simpa using hkm, ⟨hKe.symm.trans ek⟩⟩
   · refine ⟨3, by omega, ?_⟩
     have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    exact ⟨mulEquivOfPrimeCardEq h3 nat_card_alt_three⟩
+    exact ⟨mulEquivOfPrimeCardEq h3 CFSG.Quasithin.C1GN.alt3_card⟩
 
 end CFSG.QuasithinUnique.L246C127.AltBig
 

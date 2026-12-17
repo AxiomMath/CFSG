@@ -2,36 +2,13 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.ASVolI
 
 variable {G : Type*} [Group G]
-
-theorem burnsideJ4NP_map_conj_eq_iff {A : Subgroup G} {n : G} :
-    A.map (MulAut.conj n).toMonoidHom = A ↔ n ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff'', SetLike.ext_iff]
-  refine forall_congr' fun x => ?_
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  exact Iff.comm
-
-theorem burnsideJ4NP_map_conj_map_conj (A : Subgroup G) (g k : G) :
-    (A.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj (g * k)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem burnsideJ4NP_map_conj_eq_map_conj_iff {A : Subgroup G} {k k' : G} :
-    A.map (MulAut.conj k).toMonoidHom = A.map (MulAut.conj k').toMonoidHom ↔
-      k⁻¹ * k' ∈ Subgroup.normalizer (A : Set G) := by
-  have e : A.map (MulAut.conj k').toMonoidHom =
-      (A.map (MulAut.conj (k⁻¹ * k')).toMonoidHom).map (MulAut.conj k).toMonoidHom := by
-    rw [burnsideJ4NP_map_conj_map_conj, mul_inv_cancel_left]
-  rw [← burnsideJ4NP_map_conj_eq_iff, e, (Subgroup.map_injective (MulAut.conj k).injective).eq_iff,
-    eq_comm]
 
 theorem burnsideJ4NP_forall_mem_of_closed {X : Type*} {K : Subgroup G} [Finite K] {gens : Set G}
     (hK : Subgroup.closure gens = K) (f : G → X) (O : Set X) (h1 : f 1 ∈ O)

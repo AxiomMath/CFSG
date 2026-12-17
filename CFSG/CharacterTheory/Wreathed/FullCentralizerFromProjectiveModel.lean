@@ -24,12 +24,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -160,7 +157,7 @@ theorem actual_original_fixed_nonsquare_root
       (CFSG.layer (centralizerOddCoreQuotient n S e)) hin.sylow_intersection eta
       (original_phi_layer_action hnonab n hn S e hfour p f theta rho eta hin) b hb
   refine ⟨hbF, t, ht, ?_, ?_, horder, hproj⟩
-  · exact hsq.trans (actual_quotient_wreath_value n hn S e (Original.a (2 ^ n)))
+  · exact hsq.trans (centralizerOddCoreModelHom_apply n hn S e (Original.a (2 ^ n)))
   · exact hpow.trans (actual_quotient_involution_value n hn S e)
 
 section OriginalFixedCentralizer
@@ -570,9 +567,9 @@ theorem actual_full_centralizer_data
     hspecial, hgen, hgensq, hfield, hprojPhi, hmatrix⟩ := hmodels b hb
   refine ⟨hbF, tau, hctau, ?_, ?_, horder, hproj, Phi,
     hformula, hspecial, hgen, ?_, hfield, ?_, hprojPhi, hmatrix⟩
-  · exact hsq.trans (actual_quotient_wreath_value n hn S e (Original.a (2 ^ n)))
+  · exact hsq.trans (centralizerOddCoreModelHom_apply n hn S e (Original.a (2 ^ n)))
   · exact hpow.trans (actual_quotient_involution_value n hn S e)
-  · exact hgensq.trans (actual_quotient_wreath_value n hn S e (Original.a (2 ^ n)))
+  · exact hgensq.trans (centralizerOddCoreModelHom_apply n hn S e (Original.a (2 ^ n)))
   · intro sigma
     obtain ⟨v, hv, huniq⟩ := hEunique sigma
     refine ⟨v, ⟨hv, ?_⟩, ?_⟩

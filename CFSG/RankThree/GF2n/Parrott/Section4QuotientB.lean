@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Parrott.Section4QuotientHypA
 import CFSG.GroupTheory.IndexTwoSimpleQuotient
 public import CFSG.RankThree.GF2n.Parrott.Section4G0TheoremA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,13 +18,9 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z z₁ : G}
 
 omit [Finite G] in
-theorem z₁_mem_centralizer (z₁ : G) : z₁ ∈ Subgroup.centralizer ({z₁} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr rfl
-
-omit [Finite G] in
 theorem zpowers_le_centralizer (z₁ : G) :
     Subgroup.zpowers z₁ ≤ Subgroup.centralizer ({z₁} : Set G) :=
-  Subgroup.zpowers_le.mpr (z₁_mem_centralizer z₁)
+  Subgroup.zpowers_le.mpr (mem_centralizer_self z₁)
 
 omit [Finite G] in
 theorem quotMk_surjective (z₁ : G) : Function.Surjective (quotMk z₁) :=
@@ -65,8 +65,8 @@ theorem preC_mono {S T : Subgroup (QuotC z₁)} (h : S ≤ T) : preC z₁ S ≤ 
 omit [Finite G] in
 theorem zpowers_le_preC (S : Subgroup (QuotC z₁)) : Subgroup.zpowers z₁ ≤ preC z₁ S := by
   rw [Subgroup.zpowers_le]
-  refine mem_preC.mpr ⟨z₁_mem_centralizer z₁, ?_⟩
-  rw [(mem_ker_quotMk_iff (z₁ := z₁) ⟨z₁, z₁_mem_centralizer z₁⟩).mpr (Subgroup.mem_zpowers z₁)]
+  refine mem_preC.mpr ⟨mem_centralizer_self z₁, ?_⟩
+  rw [(mem_ker_quotMk_iff (z₁ := z₁) ⟨z₁, mem_centralizer_self z₁⟩).mpr (Subgroup.mem_zpowers z₁)]
   exact S.one_mem
 
 omit [Finite G] in
@@ -258,7 +258,7 @@ theorem not_centralizer_sup_pPrimeCore_quotW (hs : QuotSetup z z₁)
       ⟨z, hs.hzC⟩ * ⟨g', hg'⟩⁻¹) : QuotC z₁) = QuotientGroup.mk ⟨z, hs.hzC⟩ := h3
   have h4 := QuotientGroup.eq.mp h3'
   have h6 : (g' * z * g'⁻¹)⁻¹ * z ∈ Subgroup.zpowers z₁ := Subgroup.mem_subgroupOf.mp h4
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hs.hz₁2 h6 with h7 | h7
+  rcases eq_one_or_eq_of_mem_zpowers_two hs.hz₁2 h6 with h7 | h7
   · exact hgne (inv_mul_eq_one.mp h7)
   · have h8 : z = (g' * z * g'⁻¹) * z₁ := inv_mul_eq_iff_eq_mul.mp h7
     have h9 : g' * z * g'⁻¹ = z * z₁ := by
@@ -268,20 +268,6 @@ theorem not_centralizer_sup_pPrimeCore_quotW (hs : QuotSetup z z₁)
         _ = z * z₁ := h10
     exact not_isConj_z_mul_z₁ hs (isConj_iff.mpr ⟨g', h9⟩)
 
-theorem comm_mem_of_index_two {K : Type*} [Group K] {K₁ : Subgroup K} (hK₁ : K₁.index = 2)
-    (a b : K) : ⁅a, b⁆ ∈ K₁ := by
-  rw [commutatorElement_def]
-  simp only [Subgroup.mul_mem_iff_of_index_two hK₁, inv_mem_iff]
-  tauto
-
-omit [Finite G] in
-theorem commutator_mem_centralizer {a b : G} (ha : a ∈ Subgroup.centralizer ({z₁} : Set G))
-    (hb : b ∈ Subgroup.centralizer ({z₁} : Set G)) :
-    ⁅a, b⁆ ∈ Subgroup.centralizer ({z₁} : Set G) := by
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb) (Subgroup.inv_mem _ ha))
-    (Subgroup.inv_mem _ hb)
-
 omit [Finite G] in
 theorem commutator_H_le_preC {K₁ : Subgroup (QuotC z₁)} (hs : QuotSetup z z₁)
     (hK₁ : K₁.index = 2) : ⁅H z, H z⁆ ≤ preC z₁ K₁ := by
@@ -289,13 +275,13 @@ theorem commutator_H_le_preC {K₁ : Subgroup (QuotC z₁)} (hs : QuotSetup z z�
   intro a ha b hb
   have haC := H_le_centralizer_of_mem_centerIn hs.hZ hs.hz₁ ha
   have hbC := H_le_centralizer_of_mem_centerIn hs.hZ hs.hz₁ hb
-  have hab := commutator_mem_centralizer haC hbC
+  have hab := commutatorElement_mem_centralizer haC hbC
   refine mem_preC.mpr ⟨hab, ?_⟩
   have : quotMk z₁ ⟨⁅a, b⁆, hab⟩ = ⁅quotMk z₁ ⟨a, haC⟩, quotMk z₁ ⟨b, hbC⟩⁆ := by
     rw [← map_commutatorElement]
     rfl
   rw [this]
-  exact comm_mem_of_index_two hK₁ _ _
+  exact commutator_mem_of_index_two hK₁ _ _
 
 omit [Finite G] in
 theorem z_mem_preC_of_index_two {K₁ : Subgroup (QuotC z₁)} (hs : QuotSetup z z₁)
@@ -317,58 +303,6 @@ theorem J_le_preC_of_index_two (hs : QuotSetup z z₁)
     · exact z₁_mem_preC K₁
     · exact Subgroup.mul_mem _ (z_mem_preC_of_index_two hs hK₁) (z₁_mem_preC K₁)
   exact hJ'.trans (sup_le (commutator_H_le_preC hs hK₁) hZJ)
-
-omit [Finite G] in
-theorem closure_mul_comm_and_sq {S : Set G} (hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
-    (hsq : ∀ a ∈ S, a * a = 1) :
-    (∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x) ∧
-      ∀ x ∈ Subgroup.closure S, x * x = 1 := by
-  have h1 : ∀ a ∈ S, ∀ y ∈ Subgroup.closure S, y * a = a * y := by
-    intro a ha y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx => exact hcomm x hx a ha
-    | one => simp
-    | mul x y _ _ hx hy =>
-      calc x * y * a = x * (y * a) := mul_assoc _ _ _
-        _ = x * (a * y) := by rw [hy]
-        _ = (x * a) * y := (mul_assoc _ _ _).symm
-        _ = (a * x) * y := by rw [hx]
-        _ = a * (x * y) := mul_assoc _ _ _
-    | inv x _ hx =>
-      calc x⁻¹ * a = x⁻¹ * (a * x) * x⁻¹ := by group
-        _ = x⁻¹ * (x * a) * x⁻¹ := by rw [← hx]
-        _ = a * x⁻¹ := by group
-  have h2 : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    intro x hx y hy
-    induction hx using Subgroup.closure_induction generalizing y with
-    | mem a ha => exact (h1 a ha y hy).symm
-    | one => simp
-    | mul a b _ _ ha hb =>
-      calc a * b * y = a * (b * y) := mul_assoc _ _ _
-        _ = a * (y * b) := by rw [hb y hy]
-        _ = (a * y) * b := (mul_assoc _ _ _).symm
-        _ = (y * a) * b := by rw [ha y hy]
-        _ = y * (a * b) := mul_assoc _ _ _
-    | inv a _ ha =>
-      calc a⁻¹ * y = a⁻¹ * (y * a) * a⁻¹ := by
-            have : a⁻¹ * y = a⁻¹ * y * (a * a⁻¹) := by group
-            calc a⁻¹ * y = a⁻¹ * y * (a * a⁻¹) := this
-              _ = a⁻¹ * (y * a) * a⁻¹ := by group
-        _ = a⁻¹ * (a * y) * a⁻¹ := by rw [← ha y hy]
-        _ = y * a⁻¹ := by group
-  refine ⟨h2, ?_⟩
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem a ha => exact hsq a ha
-  | one => simp
-  | mul a b ha hb ha2 hb2 =>
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [h2 b hb a ha]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [ha2, hb2, mul_one]
-  | inv a ha ha2 =>
-    calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by group
-      _ = 1 := by rw [ha2, inv_one]
 
 theorem isElemAbelian_preC (hs : QuotSetup z z₁) {Ek : Subgroup (QuotC z₁)}
     (hwE : quotW hs.hzC ∈ Ek) (hEH : Ek ≤ H (quotW hs.hzC))
@@ -423,7 +357,7 @@ theorem isElemAbelian_preC (hs : QuotSetup z z₁) {Ek : Subgroup (QuotC z₁)}
     · rw [Set.mem_singleton_iff.mp ha]
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hGC b hb)).symm
     · rw [Set.mem_singleton_iff.mp ha, Set.mem_singleton_iff.mp hb]
-  obtain ⟨hYcomm, hYsq⟩ := closure_mul_comm_and_sq hScomm hSsq
+  obtain ⟨hYcomm, hYsq⟩ := closure_comm_sq hScomm hSsq
   have hz₁Y : z₁ ∈ Subgroup.closure S := Subgroup.subset_closure (Or.inr rfl)
   have hGY : ∀ y ∈ Gens, y ∈ Subgroup.closure S := fun y hy => Subgroup.subset_closure (Or.inl hy)
   let Q : Subgroup (QuotC z₁) :=
@@ -470,7 +404,7 @@ theorem preC_le_commutator_sup_J (hs : QuotSetup z z₁) {Ek : Subgroup (QuotC z
     have hyH : y ∈ H z := by rw [← preC_H_quotW hs]; exact hy
     have hxC := preC_le_centralizer _ hx
     have hyC := preC_le_centralizer _ hy
-    have hxy := commutator_mem_centralizer hxC hyC
+    have hxy := commutatorElement_mem_centralizer hxC hyC
     have hxyT : ⁅x, y⁆ ∈ T :=
       Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hxH hyH)
     refine Subgroup.mem_map.mpr ⟨⟨⁅x, y⁆, hxy⟩, hxyT, ?_⟩
@@ -707,7 +641,7 @@ theorem relIndex_preC_centralizer (S : Subgroup (QuotC z₁)) :
 theorem quotMk_mem_zpowers_of_mem_centerIn (hs : QuotSetup z z₁) {y : G}
     (hy : y ∈ centerIn (J z)) (hyC : y ∈ Subgroup.centralizer ({z₁} : Set G)) :
     quotMk z₁ ⟨y, hyC⟩ ∈ Subgroup.zpowers (quotW hs.hzC) := by
-  have hz₁1 : quotMk z₁ ⟨z₁, z₁_mem_centralizer z₁⟩ = 1 :=
+  have hz₁1 : quotMk z₁ ⟨z₁, mem_centralizer_self z₁⟩ = 1 :=
     (mem_ker_quotMk_iff _).mpr (Subgroup.mem_zpowers z₁)
   rcases (mem_centerIn_J_iff hs.h hs.hz₁ hs.hz₁z hs.hz₁2).mp hy with rfl | rfl | rfl | rfl
   · have : (⟨(1 : G), hyC⟩ : ↥(Subgroup.centralizer ({z₁} : Set G))) = 1 := rfl
@@ -717,7 +651,7 @@ theorem quotMk_mem_zpowers_of_mem_centerIn (hs : QuotSetup z z₁) {y : G}
   · rw [hz₁1]
     exact Subgroup.one_mem _
   · have : (⟨z * z₁, hyC⟩ : ↥(Subgroup.centralizer ({z₁} : Set G))) =
-        ⟨z, hs.hzC⟩ * ⟨z₁, z₁_mem_centralizer z₁⟩ := rfl
+        ⟨z, hs.hzC⟩ * ⟨z₁, mem_centralizer_self z₁⟩ := rfl
     rw [this, map_mul, hz₁1, mul_one]
     exact Subgroup.mem_zpowers _
 
@@ -759,7 +693,7 @@ theorem hB3_of_lemma32 (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = centerIn
     rwa [hord, pow_two] at h1
   have hezp : e ∉ Subgroup.zpowers z := by
     intro hm
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz2 hm with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hm with h1 | h1
     exacts [he1 h1, hez h1]
   have hs : QuotSetup z e := ⟨h, hZ, he, hezp, hord⟩
   have hzC := hs.hzC
@@ -781,7 +715,7 @@ theorem hB3_of_lemma32 (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = centerIn
     have h4 : j ∈ Subgroup.zpowers e := by
       have h5 := Subgroup.inv_mem _ h3
       simpa using h5
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hord h4 with h5 | h5
+    rcases eq_one_or_eq_of_mem_zpowers_two hord h4 with h5 | h5
     · rw [h5, orderOf_one] at hj2
       exact absurd hj2 (by norm_num)
     · exact hnce (isConj_iff.mpr ⟨g, hgj.trans h5⟩)
@@ -789,7 +723,7 @@ theorem hB3_of_lemma32 (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = centerIn
     intro h1
     have h2 : quotH hZ he ⟨j, hjH⟩ = quotH hZ he ⟨z, z_mem_H⟩ := h1
     have h3 := (quotH_eq_iff hZ he ⟨j, hjH⟩ ⟨z, z_mem_H⟩).mp h2
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hord h3 with h5 | h5
+    rcases eq_one_or_eq_of_mem_zpowers_two hord h3 with h5 | h5
     · have h6 : j = z := inv_mul_eq_one.mp h5
       rw [h6] at hjz
       exact hjz (Subgroup.mem_zpowers z)
@@ -807,7 +741,7 @@ theorem hB3_of_lemma32 (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = centerIn
     rw [this, map_one]
   have hjnot : quotH hZ he ⟨j, hjH⟩ ∉ Subgroup.zpowers (quotW hzC) := by
     intro hm
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two (orderOf_quotW h hezp hord hzC) hm
+    rcases eq_one_or_eq_of_mem_zpowers_two (orderOf_quotW h hezp hord hzC) hm
       with h1 | h1
     exacts [hj1 h1, hjw h1]
   have hconj : IsConj (quotW hzC) (quotH hZ he ⟨j, hjH⟩) := by

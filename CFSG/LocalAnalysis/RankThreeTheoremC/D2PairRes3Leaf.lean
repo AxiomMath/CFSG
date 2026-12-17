@@ -54,7 +54,7 @@ theorem d2PairStrongThree3Comp_of_residue (h84 : Asc81bEightFour) (h85 : Asc81bE
   have hthree : ∀ L : Subgroup G, IsWeakSBlock M S L → BlockHasThree M S L := fun L hL =>
     hpr.blockHasThree h85 h86 h93 hNX hK2 hC3 hK5 hL
   have hsolvL : ∀ L : Subgroup G, IsWeakSBlock M S L → BlockPLThreeSolv M S L := fun L hL =>
-    blockPLThreeSolv_of_perfectThreePrime hpr hperf hL
+    AGLPair.blockPLThreeSolv_of_perfectThreePrime hpr hperf hL
   have hnotX : ∀ L : Subgroup G, IsWeakSBlock M S L → ¬ InClassXBlock L := fun L hL hX' =>
     hNX M L hpr.maxTwoLocal_M hL.le hL.subnormal hX'
   have hnsyl : ∀ L : Subgroup G, IsWeakSBlock M S L → ¬ IsSylowTwoOf (S ⊓ L) L := fun L hL =>
@@ -100,7 +100,7 @@ theorem d2PairStrongThree3Comp_of_residue (h84 : Asc81bEightFour) (h85 : Asc81bE
     rw [hpr.card_barM_of_isPGroup hpr.le_M hpr.isPGroup_R, hR9]
   refine hE9 G M S L hpr.isKGroup.1 hpr.asc81bHyp hpr.twoCore_M_le hL (hnotX L hL) (hnsyl L hL)
     (hsolvL L hL) hM3'
-    hr3 hBH hCB (barM M R) (CFSG.AGLEmbeddingD2.isElemAbelian_barM hRel) hRbarcard hRB hRL hker ?_
+    hr3 hBH hCB (barM M R) (AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hRel) hRbarcard hRB hRL hker ?_
   intro x hx y hy hx1 hy1
   obtain ⟨r₁, hr₁R, rfl⟩ := mem_barM_iff.mp hx
   obtain ⟨r₂, hr₂R, rfl⟩ := mem_barM_iff.mp hy
@@ -269,8 +269,8 @@ theorem d2IndexCaseAt3_l34_three_comp (hO : KFactL34Outer) (hI : KFactL34Inner)
           hesc.maxTwoLocal_H.2 _
             ⟨C, hC1, (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (H ⊓ M)).to_le hCU,
               rfl⟩ hHC
-        have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-          (H := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
+        have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+          (M := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
         rw [Subgroup.map_subgroupOf_eq_of_le hCU] at h1
         have hNH : Subgroup.normalizer (pCoreOf 2 (H ⊓ M) : Set G) ≤ H := h1.trans hNC.le
         have hmaxX := hK.eq_or_eq_top_of_l34 hI hd he hAK

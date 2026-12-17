@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviInner
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviSym
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpAut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -107,7 +109,7 @@ theorem eq_one_of_fixes_sp_five (hK : Nat.card K = 4)
     simpa [Matrix.smul_mul] using this
   have ha1 : a = 1 := by
     apply Subtype.ext
-    rw [ha, eq_one_of_mul_self_eq_one h00, one_smul, Matrix.SpecialLinearGroup.coe_one]
+    rw [ha, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h00, one_smul, Matrix.SpecialLinearGroup.coe_one]
   rw [ha1, map_one, map_one]
 
 omit [CharP K 2] [Finite K] in
@@ -183,7 +185,7 @@ theorem exists_spPair_of_mem_centralizer {ω : K} (hω0 : ω ≠ 0)
     ∃ a b : SL(2, K), θ ⟨m, hmA⟩ = proj (1 + 1) K (spPair (a, b)) ∧
       a * fiveSL ω = fiveSL ω * a := by
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective _ (θ ⟨m, hmA⟩)
-  have h1 := mem_centralizer_iff.mp hm x (mem_sup_right (mem_zpowers x))
+  have h1 := mem_centralizer_iff.mp hm x (Subgroup.mem_sup_right (mem_zpowers x))
   have h2 : θ ⟨m, hmA⟩ * θ ⟨x, hxA⟩ = θ ⟨x, hxA⟩ * θ ⟨m, hmA⟩ := by
     rw [← map_mul, ← map_mul]
     exact congrArg θ (Subtype.ext h1.symm)
@@ -290,7 +292,7 @@ theorem sym_sp_four [Finite G] (hA : commutator ↥A = ⊤) (hker : θ.ker = cen
     have hW := inducedAut_fix_of_levLift hθ (commutator_spBarW h4) le_sup_right hfix hα
     have hx : α (proj (1 + 1) K (longBlock K (1 + 1) 0 (fiveSL ω))) =
         proj (1 + 1) K (longBlock K (1 + 1) 0 (fiveSL ω)) := by
-      rw [← hxθ, hα, hfix ⟨x, hxA⟩ (mem_sup_left (mem_sup_right (mem_zpowers x)))]
+      rw [← hxθ, hα, hfix ⟨x, hxA⟩ (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x)))]
     have h1 := eq_one_of_fixes_sp_five hK (inducedAut_sq hθ hσ hα) hW hω0 hx
     exact eq_one_of_theta_eq hker hA σ fun a => by rw [← hα, h1, MulAut.one_apply]
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRoots
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -222,19 +224,11 @@ theorem mem_twistedSubfield {ω : F} {g : SL(2, F)} :
   · rintro ⟨s, rfl⟩
     exact ⟨_, ⟨s, rfl⟩, rfl⟩
 
-theorem specialLinearGroup_map_injective :
-    Function.Injective (SpecialLinearGroup.map (n := Fin 2) ι) := by
-  intro s s' h
-  ext i j
-  have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) i j) h
-  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
-  exact ι.injective this
-
 theorem nonempty_mulEquiv_subfieldSL : Nonempty (SL(2, K) ≃* subfieldSL ι) :=
-  ⟨MonoidHom.ofInjective (specialLinearGroup_map_injective ι)⟩
+  ⟨MonoidHom.ofInjective (SL2_map_injective ι)⟩
 
 theorem nonempty_mulEquiv_twistedSubfield (ω : F) : Nonempty (SL(2, K) ≃* twistedSubfield ι ω) :=
-  ⟨(MonoidHom.ofInjective (specialLinearGroup_map_injective ι)).trans
+  ⟨(MonoidHom.ofInjective (SL2_map_injective ι)).trans
     ((subfieldSL ι).equivMapOfInjective _ (MulEquiv.injective _))⟩
 
 theorem upperUnit_mem_subfieldSL (k : K) : upperUnit (ι k) ∈ subfieldSL ι :=
@@ -296,18 +290,12 @@ end Twisted
 
 section Generation
 
-private theorem eq_one_of_mul_self_eq_one_of_charTwo {R : Type*} [Field R] [CharP R 2] {x : R}
-    (h : x * x = 1) : x = 1 := by
-  have h2 : (2 : R) = 0 := CharTwo.two_eq_zero
-  have h3 : (x - 1) * (x - 1) = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 h3)
-
 theorem exists_unit_mul_self_ne_one {K : Type*} [Field K] [Finite K] [CharP K 2]
     (hq : 4 ≤ Nat.card K) : ∃ α : Kˣ, (α : K) * α ≠ 1 := by
   by_contra h
   push Not at h
   have hone : ∀ α : Kˣ, α = 1 := fun α =>
-    Units.ext (by rw [Units.val_one]; exact eq_one_of_mul_self_eq_one_of_charTwo (h α))
+    Units.ext (by rw [Units.val_one]; exact eq_one_of_mul_self_charTwo (h α))
   have hsub : Subsingleton Kˣ := ⟨fun α β => by rw [hone α, hone β]⟩
   have h1 : Nat.card Kˣ ≤ 1 := Finite.card_le_one_iff_subsingleton.2 hsub
   rw [Nat.card_units] at h1
@@ -614,3 +602,19 @@ theorem transvection_pair_mem_map_twistedDiagSL2 {a b : Fin n} (hab : a ≠ b) :
 end Block
 
 end CFSG.SeitzReduction.LinearPilot
+
+end
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Matrix
+open CFSG.SeitzReduction.LinearPilot (upperUnit diagUnit coe_diagUnit)
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem diagUnit_inv (κ : Kˣ) : (diagUnit κ)⁻¹ = diagUnit κ⁻¹ := by
+  rw [inv_eq_iff_mul_eq_one]
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [Matrix.SpecialLinearGroup.coe_mul, coe_diagUnit, Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.SeitzReduction.SymplecticPilot

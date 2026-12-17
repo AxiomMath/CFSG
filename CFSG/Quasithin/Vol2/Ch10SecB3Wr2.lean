@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB3Wr
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -104,7 +105,7 @@ theorem pCoreOf_le_T1 (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) :
   obtain ⟨A, hA, hY, -⟩ := c.classify' hB1
   have hTS : QuasithinUnique.IsSylowTwoOf T (H ⊓ fsuM T L) :=
     isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.fsu.sylow c.T_le
-  have hOT : pCoreOf 2 (H ⊓ fsuM T L) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hOT : pCoreOf 2 (H ⊓ fsuM T L) ≤ T := pCoreOf_le_of_isSylowTwoOf hTS
   intro o ho
   refine ⟨hOT ho, ?_⟩
   by_contra hon
@@ -128,7 +129,7 @@ theorem pCoreOf_le_T1 (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) :
     have hon' : o⁻¹ ∉ Subgroup.normalizer (L : Set G) := fun h =>
       hon (by simpa using (Subgroup.normalizer _).inv_mem h)
     rw [← SecA.conjugate_eq_of_not_mem c.h37 c.h38 c.hyp c.ht c.htn (T.inv_mem hoT) hon',
-      SecA.mem_conjugate_iff]
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   set z := o * l * o⁻¹ * l⁻¹ with hz
   have hzO : z ∈ pCoreOf 2 (H ⊓ fsuM T L) := by

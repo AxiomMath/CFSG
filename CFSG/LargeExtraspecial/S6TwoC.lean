@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S6TwoB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem add_add_add_add_eq {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (x y z : W) :
     x + y + z + y + x = z := by
-  rw [show x + y + z + y + x = z + (x + x) + (y + y) by abel, vec_add_self, vec_add_self,
+  rw [show x + y + z + y + x = z + (x + x) + (y + y) by abel, f2_add_self, f2_add_self,
     add_zero, add_zero]
 
 section A6
@@ -39,9 +41,9 @@ theorem exists_conj_R0bar :
   have hpol : ∀ x y, polar Q x y = β x y := fun x y => by
     rw [← polarBilin_apply_apply, hpolβ]
   have hab : β (aV ht) (bV hth) = 1 := beta_aV_bV H C ht ht1 hVQ hh hb
-  have hba : β (bV hth) (aV ht) = 1 := by rw [isAlt_symm hβa, hab]
-  have hua : β u (aV ht) = 0 := by rw [isAlt_symm hβa, hau]
-  have hub : β u (bV hth) = 0 := by rw [isAlt_symm hβa, hbu]
+  have hba : β (bV hth) (aV ht) = 1 := by rw [alt_comm hβa, hab]
+  have hua : β u (aV ht) = 0 := by rw [alt_comm hβa, hau]
+  have hub : β u (bV hth) = 0 := by rw [alt_comm hβa, hbu]
   have hEaN : eichler Q (aV ht) u ∈ LmodN S g t :=
     hEa ▸ eichler_mem_pointRadical hQa (by rw [hpol]; exact hau)
   have hEbN : eichler Q (bV hth) u ∈ LhmodN S g t h :=
@@ -58,7 +60,7 @@ theorem exists_conj_R0bar :
   obtain ⟨⟨l', hl'R⟩, hl', hle'⟩ := hEbN
   have hl0 : l ∈ S.Lbar g := mem_subgroupOf.mp hl
   have hl0' : l' ∈ S.Lbar ((h : G) * g) := mem_subgroupOf.mp hl'
-  refine ⟨l * l', mul_mem (mem_sup_left hl0) (mem_sup_right hl0'), ?_⟩
+  refine ⟨l * l', mul_mem (Subgroup.mem_sup_left hl0) (Subgroup.mem_sup_right hl0'), ?_⟩
   obtain ⟨j, hj⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar (mul_mem hlR hl'R))
   rw [← hj, ← Lbar_mul S j g]
   have hcl : S.cl ((j : G) * g * S.z * ((j : G) * g)⁻¹) =
@@ -88,7 +90,7 @@ theorem R0bar_inf_Nbar_le_N0bar : R0bar S g h ⊓ Nbar S g t ≤ N0bar S g t := 
     · rintro ⟨x, hx, rfl⟩
       exact ⟨Subgroup.inclusion hR0R x, hx, rfl⟩
     · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, mem_sup_left (mem_subgroupOf.mp hx)⟩, hx, rfl⟩
+      exact ⟨⟨x, Subgroup.mem_sup_left (mem_subgroupOf.mp hx)⟩, hx, rfl⟩
   have hpair : NaturalPair (omegaGroup Q hQ) (pointRadical Q (aV ht)) (aV ht) :=
     Or.inr (Or.inr (Or.inr ⟨by rw [hA.finrank_eq], Q, hQ, hQa, rfl, rfl⟩))
   have hN0 : ∀ r ∈ R0bar S g h, ∀ x ∈ R0bar S g h ⊓ N0bar S g t,

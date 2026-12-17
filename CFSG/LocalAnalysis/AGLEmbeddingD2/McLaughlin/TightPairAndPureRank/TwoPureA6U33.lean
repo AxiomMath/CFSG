@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairTRFrontier
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.RowFixed
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -44,15 +45,6 @@ theorem shearHomK_injective (k m : ℕ) : Function.Injective (shearHomK k m) := 
     exact h
   have : Multiplicative.toAdd v = 0 := funext hv'
   exact this
-
-theorem sign_eq_one_of_pow_three_k {α : Type*} [DecidableEq α] [Fintype α] {σ : Equiv.Perm α}
-    (hσ : σ ^ 3 = 1) : Equiv.Perm.sign σ = 1 := by
-  have h := congrArg Equiv.Perm.sign hσ
-  rw [map_pow, map_one] at h
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
 
 theorem le_pRank_alternatingGroup_three {N k : ℕ} (hN : 3 * k ≤ N) :
     k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(alternatingGroup (Fin N))) := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowCore
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionL44
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -31,7 +34,7 @@ theorem sylowModel_M : SylowModel M (Multiplicative (ZMod 3) ≀ᵣ Multiplicati
   refine ⟨embSL.comp (wreathHom (tau3 hω3) permGL3 permGL3_pow_three (permGL3_mul_tau3 hω3)),
     embSL_injective.comp (wreathHom_injective (tau3_injective hω3 hω) permGL3_pow_three
       (permGL3_mul_tau3 hω3) rot3_ne), ?_⟩
-  rw [factorization_three_eq card_M_eq (by norm_num), RegularWreathProduct.card]
+  rw [HardMathSupport.Foote.E27.factorization_three_of_eq card_M_eq (by norm_num), RegularWreathProduct.card]
   simp
 
 theorem sylowModel_projSL :

@@ -32,7 +32,7 @@ theorem lineGeom_of_QB (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) (hFB : conjSubg
         unfold LB
         exact sup_le (Smith81.Ctx.Q_le_normalizer_ZB hc)
           (inf_le_left.trans (Smith81.Ctx.QB_le_normalizer_ZB hc))
-      exact conjSubgroup_eq_self_iff.mpr (hLB hx)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hLB hx)
     · obtain ⟨m, hmM, rfl⟩ := hP
       rw [hV] at hPle
       left
@@ -49,18 +49,18 @@ theorem lineGeom_of_QB (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) (hFB : conjSubg
         Subgroup.normalizer ((Z ⊔ B ⊔ conjSubgroup h B : Subgroup G) : Set G) := by
       unfold LB
       refine sup_le (fun q hq => ?_) (fun x hx => ?_)
-      · exact conjSubgroup_eq_self_iff.mp (Q_conj_V hc hcF hq)
-      · exact conjSubgroup_eq_self_iff.mp (QB_inf_M_conj_V hc hFB hx.1 hx.2)
+      · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (Q_conj_V hc hcF hq)
+      · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (QB_inf_M_conj_V hc hFB hx.1 hx.2)
     have hLB2 : LB M Q (conjSubgroup h B) ≤
         Subgroup.normalizer ((Z ⊔ B ⊔ conjSubgroup h B : Subgroup G) : Set G) := by
       unfold LB
       refine sup_le (fun q hq => ?_) (fun x hx => ?_)
-      · exact conjSubgroup_eq_self_iff.mp (Q_conj_V hc hcF hq)
-      · exact conjSubgroup_eq_self_iff.mp (QF_inf_M_conj_V hc hcF hBF hx.1 hx.2)
-    refine ⟨fun x hx => conjSubgroup_eq_self_iff.mpr (sup_le hLB1 hLB2 hx), ?_⟩
+      · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (Q_conj_V hc hcF hq)
+      · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (QF_inf_M_conj_V hc hcF hBF hx.1 hx.2)
+    refine ⟨fun x hx => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (sup_le hLB1 hLB2 hx), ?_⟩
     rintro P ⟨m, hmM, rfl⟩ hPle
     have hcP : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hmM
-    obtain ⟨b₁, hb₁, hb₁1⟩ := exists_ne_one_mem hc
+    obtain ⟨b₁, hb₁, hb₁1⟩ := Ctx.exists_ne_one hc
     obtain ⟨p, hpP, hp1⟩ : ∃ p ∈ conjSubgroup m B, p ≠ 1 := by
       refine ⟨m * b₁ * m⁻¹, mem_conjSubgroup.mpr ?_, ?_⟩
       · rw [show m⁻¹ * (m * b₁ * m⁻¹) * m = b₁ by group]
@@ -77,7 +77,7 @@ theorem lineGeom_of_QB (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) (hFB : conjSubg
       rw [hcP.inf_eq_bot, Subgroup.mem_bot] at this
       exact hp1 this
     have hLQ : ∀ {X : Subgroup G} {q : G}, q ∈ Q → conjSubgroup q (LB M Q X) = LB M Q X :=
-      fun hq => conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.mem_sup_left hq))
+      fun hq => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.mem_sup_left hq))
     by_cases hf1 : f = 1
     ·
       subst hf1

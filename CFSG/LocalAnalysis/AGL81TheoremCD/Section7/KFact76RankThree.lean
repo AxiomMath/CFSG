@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section7.KFact76
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.KFact76RankThree
 import CFSG.RankThree.PartTwo.Sec17.Item176StepsProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +40,7 @@ theorem kFact76MaxRankThree_of_kFact76RankThree (h76 : KFact76RankThree)
   right
   set K := Subgroup.normalClosure (A : Set Y)
   have hAK : A ≤ K := Subgroup.le_normalClosure
-  have hA' : Nat.card (A.subgroupOf K) = 3 := by rw [card_subgroupOf_eq hAK, hA]
+  have hA' : Nat.card (A.subgroupOf K) = 3 := by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hAK, hA]
   have hwc' := weaklyClosed_subgroupOf hAK hwc
   have hco : IsCoatom (Subgroup.normalizer ((A.subgroupOf K : Subgroup ↥K) : Set ↥K)) := by
     rcases hrest with hG | hU | hJ

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParPIdx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +30,7 @@ theorem std_coords_linear (hL44 : L44Input) (ψ : SL(4, CFSG.Fischer.F4) →* Γ
     obtain ⟨a, rfl⟩ := hψ.2 g
     have ha : a ∈ center SL(4, CFSG.Fischer.F4) := Subgroup.mem_center_iff.mpr fun b => hψ.1 (by
       rw [map_mul, map_mul, hg])
-    rw [center_SL4_eq_bot, Subgroup.mem_bot] at ha
+    rw [RankThree.PartOne.K159.Klein.center_sl4_eq_bot, Subgroup.mem_bot] at ha
     rw [ha, map_one]
   set c := (MulAut.conj : Γ →* MulAut Γ)
   have hc : Function.Injective c := by
@@ -95,7 +97,7 @@ theorem std_coords_linear (hL44 : L44Input) (ψ : SL(4, CFSG.Fischer.F4) →* Γ
       (χ' A : MulAut Γ) ∈ P₁ := fun A hA =>
     ⟨χb A, hPσ A (Subgroup.mem_subgroupOf.mpr hA), rfl⟩
   obtain ⟨φ, hφ, hφr, hφχ, hφt, hφP⟩ :=
-    hL44 CFSG.Fischer.F4 natCard_F4 (MulAut Γ) L₁ ψ' hψ' hker tb htb htN χ' P₁ hP₁ hS
+    hL44 CFSG.Fischer.F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four (MulAut Γ) L₁ ψ' hψ' hker tb htb htN χ' P₁ hP₁ hS
   have hmem : ∀ A, φ A ∈ c.range := fun A => by
     have : φ A ∈ φ.range := ⟨A, rfl⟩
     rw [hφr] at this
@@ -147,7 +149,7 @@ theorem std_coords_unitary (ψ : SU42b × SU42b ≃* Γ) (τ : Γ →* Γ)
     apply hψi
     rw [hdiag, hdiag, hAB]
   set U := (pSig CFSG.Fischer.F4).map β
-  have hU : Nat.card U = 2 ^ 6 := by rw [card_map_inj _ hβ, card_pSig natCard_F4]
+  have hU : Nat.card U = 2 ^ 6 := by rw [card_map_inj _ hβ, card_pSig LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four]
   set Q := Pb.map ψi
   have hQ : Nat.card Q = 2 ^ 12 := by rw [card_map_inj _ hψi, hPc]
   have hQ2 : IsPGroup 2 Q := hP2.map ψi
@@ -171,7 +173,7 @@ theorem std_coords_unitary (ψ : SU42b × SU42b ≃* Γ) (τ : Γ →* Γ)
     rw [hfst] at h1
     rw [hsnd] at h2
     exact ⟨h1, h2⟩
-  · rw [card_prod', hU, hQ]; norm_num
+  · rw [card_subgroup_prod, hU, hQ]; norm_num
 
 end Unitary
 

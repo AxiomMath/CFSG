@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Cell
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -10,25 +14,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
 open scoped commutatorElement
 
 section Helpers
-
-theorem mem_normalizer_of_forall {G : Type*} [Group G] {T : Subgroup G} {g : G}
-    (h1 : ∀ t ∈ T, g * t * g⁻¹ ∈ T) (h2 : ∀ t ∈ T, g⁻¹ * t * g ∈ T) :
-    g ∈ normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h1 t, fun ht => ?_⟩
-  have := h2 _ ht
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_inf_of_normal {G : Type*} [Group G] {X C : Subgroup G} [hC : C.Normal] {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : g ∈ normalizer ((X ⊓ C : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall (fun t ht => ?_) (fun t ht => ?_)
-  · exact ⟨(Subgroup.mem_normalizer_iff.mp hg t).mp ht.1, hC.conj_mem t ht.2 g⟩
-  · have hg' : g⁻¹ ∈ normalizer (X : Set G) := (normalizer (X : Set G)).inv_mem hg
-    have h1 := (Subgroup.mem_normalizer_iff.mp hg' t).mp ht.1
-    have h2 := hC.conj_mem t ht.2 g⁻¹
-    rw [inv_inv] at h1 h2
-    exact ⟨h1, h2⟩
 
 theorem commutator_zpowers_eq {G : Type*} [Group G] (X : Subgroup G) {u v : G} (hu : u * u = 1)
     (hv : v * v = 1) (h : ∀ x ∈ X, ⁅x, u⁆ = ⁅x, v⁆) : ⁅X, zpowers u⁆ = ⁅X, zpowers v⁆ := by
@@ -53,8 +38,8 @@ variable {A : Type} [Group A] [Finite A] {zb : A} {p : ℕ} {X : Subgroup A}
 omit [Finite A] in
 theorem CellData.inf_centralizer_layer (hd : CellData zb p X) :
     X ⊓ centralizer ((layer A : Subgroup A) : Set A) = ⊥ := by
-  have hK : (layer A).Normal := layer_normal
-  have hCn : (centralizer ((layer A : Subgroup A) : Set A)).Normal := normal_centralizer_of_normal (layer A)
+  have hK : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
+  have hCn : (centralizer ((layer A : Subgroup A) : Set A)).Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal (layer A)
   set T : Subgroup A := X ⊓ centralizer ((layer A : Subgroup A) : Set A) with hT
   have hTp : IsPGroup p ↥T := hd.A4.pgroup.to_le inf_le_left
   have hzX : zb ∈ normalizer (X : Set A) := z_mem_normalizer_of_sig4A hd.A4
@@ -62,7 +47,7 @@ theorem CellData.inf_centralizer_layer (hd : CellData zb p X) :
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hd.gen]
     refine sup_le (sup_le ?_ ?_) ?_
     · intro k hk
-      refine mem_normalizer_of_forall (fun t ht => ?_) (fun t ht => ?_)
+      refine mem_normalizer_of_both (fun t ht => ?_) (fun t ht => ?_)
       · have h := Subgroup.mem_centralizer_iff.mp ht.2 k hk
         have e : k * t * k⁻¹ = t := by rw [h]; simp
         rw [e]; exact ht
@@ -80,8 +65,8 @@ theorem CellData.inner_decomp (hd : CellData zb p X) (hZ : center ↥(layer A) =
     s * s = 1 ∧ zb * s = s * zb ∧ s⁻¹ * zb ∈ centralizer ((layer A : Subgroup A) : Set A) ∧
       s⁻¹ * zb ∈ centralizer (X : Set A) ∧ (∀ x ∈ X, zb * x * zb⁻¹ = s * x * s⁻¹) ∧
       ⁅X, zpowers s⁆ = X ∧ (∀ j ∈ layer A, j * zb = zb * j ↔ j * s = s * j) := by
-  have hK : (layer A).Normal := layer_normal
-  have hCn : (centralizer ((layer A : Subgroup A) : Set A)).Normal := normal_centralizer_of_normal (layer A)
+  have hK : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
+  have hCn : (centralizer ((layer A : Subgroup A) : Set A)).Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal (layer A)
   have hzX : zb ∈ normalizer (X : Set A) := z_mem_normalizer_of_sig4A hd.A4
   have hS1 := hd.inf_centralizer_layer
   have hsz : zb * s = s * zb := by
@@ -177,7 +162,7 @@ theorem CellData.inner_decomp (hd : CellData zb p X) (hZ : center ↥(layer A) =
 
 theorem CellData.le_layer_of_inner (hd : CellData zb p X) (hZ : center ↥(layer A) = ⊥) {s : A}
     (hs : s ∈ layer A) (hact : ∀ k ∈ layer A, zb * k * zb⁻¹ = s * k * s⁻¹) : X ≤ layer A := by
-  have hK : (layer A).Normal := layer_normal
+  have hK : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   obtain ⟨-, -, -, -, hX, -, -⟩ := hd.inner_decomp hZ hs hact
   refine x_le_layer_of_comm hd.z2 hd.A4 hd.op hd.gen fun x hx => ?_
   refine Subgroup.mem_sup_left ?_

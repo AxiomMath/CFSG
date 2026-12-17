@@ -4,6 +4,8 @@ public import Certificates.Kernel.R148Dc.M22CBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatJ3Dc
 public import CFSG.RankThree.PartTwo.KFacts.KP4Gen
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 100000
 

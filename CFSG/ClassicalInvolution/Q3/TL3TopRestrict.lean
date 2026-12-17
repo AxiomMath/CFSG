@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TMFSParts
 public import CFSG.ClassicalInvolution.Q3.TL3DichMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -151,7 +152,7 @@ theorem iSup_conjSub_eq_top_of_subnormalClosure {X : Type} [Group X] [Finite X] 
       show g * (x * y) * g⁻¹ ∈ N
       rw [this]
       exact N.mul_mem hx hy
-  have hsub : IsSubnormal N ⊤ := isSubnormal_of_normal_subgroupOf le_top (hnormal.subgroupOf ⊤)
+  have hsub : IsSubnormal N ⊤ := Quasithin.A3.subnormal_of_normal le_top (hnormal.subgroupOf ⊤)
   have := subnormalClosure_le hKN hsub
   rw [h] at this
   exact eq_top_iff.mpr this
@@ -177,7 +178,7 @@ theorem not_inO2_of_fstar_le {G : Type} [Group G] [Finite G]
     ¬ TightInO2 t := by
   rintro ⟨P, hPn, hP2, htP⟩
   obtain ⟨hC, -⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hnab
-  have hFn : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have hFn : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   set F := genFittingFStar G with hF
   set PG : Subgroup G := P.map H.subtype with hPG
   have hconj : ∀ (f : G) (hf : f ∈ H) (p : G), p ∈ PG → f * p * f⁻¹ ∈ PG := by
@@ -241,7 +242,7 @@ theorem nonempty_equiv_genFittingFStar_subgroup {G : Type} [Group G] [Finite G]
     {H : Subgroup G} (hFH : genFittingFStar G ≤ H) :
     Nonempty (↥(genFittingFStar ↥H) ≃* ↥(genFittingFStar G)) := by
   obtain ⟨hC, -⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hnab
-  have hFn : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have hFn : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   set F := genFittingFStar G with hF
   let e : ↥(F.subgroupOf H) ≃* ↥F := Subgroup.subgroupOfEquivOfLe hFH
   have : (F.subgroupOf H).Normal := hFn.subgroupOf H
@@ -277,8 +278,8 @@ theorem isQuasisimple_genFittingFStar_subgroup {G : Type} [Group G] [Finite G]
     [IsSimpleGroup (genFittingFStar G)] (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a)
     {H : Subgroup G} (hFH : genFittingFStar G ≤ H) : TightFStarQuasisimple ↥H := by
   obtain ⟨e⟩ := nonempty_equiv_genFittingFStar_subgroup hnab hFH
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
+  exact Open.IsQuasisimple.of_mulEquiv e
     (isComponentOf_top_of_normal_simple (genFittingFStar G) hnab).2.2
 
 omit [Finite Y] in
@@ -290,7 +291,7 @@ theorem isClassicalMember3_map_subnormal {G : Type} [Group G] [Finite G] {H : Su
   subnormal := by
     have h1 : IsSubnormal (L.map H.subtype)
         ((Subgroup.centralizer ({z} : Set H)).map H.subtype) :=
-      CFSG.ComponentClassification.Components.chain_map H.subtype hL.subnormal
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_map H.subtype hL.subnormal
     have h2 : (Subgroup.centralizer ({z} : Set H)).map H.subtype =
         Subgroup.centralizer ({(z : G)} : Set G) ⊓ H := by
       have := subgroupOf_centralizer_inf (z := (z : G)) z.2
@@ -298,10 +299,10 @@ theorem isClassicalMember3_map_subnormal {G : Type} [Group G] [Finite G] {H : Su
       rw [← this, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
     have h3 : IsSubnormal (Subgroup.centralizer ({(z : G)} : Set G) ⊓ H)
         (Subgroup.centralizer ({(z : G)} : Set G)) := by
-      have := isSubnormal_inf hH (Subgroup.centralizer ({(z : G)} : Set G))
+      have := IsSubnormal.inf hH (Subgroup.centralizer ({(z : G)} : Set G))
       rwa [inf_comm, top_inf_eq] at this
     rw [h2] at h1
-    exact isSubnormal_trans h1 h3
+    exact IsSubnormal.trans h1 h3
   nonempty_equiv := by
     obtain ⟨e'⟩ := hL.nonempty_equiv
     let e : L ≃* L.map H.subtype := L.equivMapOfInjective H.subtype H.subtype_injective
@@ -325,7 +326,7 @@ theorem tightTopRestrict :
             ∃ (z : G) (J : Subgroup G), IsClassicalMember3 J z) := by
   intro G _ _ _ hnab hlarge R S t hd hq8
   obtain ⟨hC, hO⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hnab
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have ht2 : IsPGroup 2 (Subgroup.zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hd.order]; norm_num)
   have htK : t ∈ tightCore R := Subgroup.subset_closure ⟨hd.mem_right, ht2⟩

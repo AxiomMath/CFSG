@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.PartIII.R3.Chart
 public import CFSG.Fischer.Classification.PartIII.R3.Forms
 public import CFSG.Fischer.Classification.Orthogonal3.Mu
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -98,8 +99,8 @@ theorem exists_smul_eq_of_commute (hf : IsF3Form f) (hm : 6 ≤ m) {S : Set (R3 
 theorem exists_normalize {u w : Fin m → ZMod 3} (hu : f u u = 1)
     (huw : f u w ≠ 0) : ∃ u₁, f u₁ u₁ = 1 ∧ f u₁ w = 1 ∧ reflBar f u₁ = reflBar f u ∧
       ∀ x, f u₁ x = 0 ↔ f u x = 0 := by
-  refine ⟨f u w • u, by rw [norm_smul, mul_self_of_ne_zero huw, hu, one_mul],
-    by rw [LinearMap.BilinForm.smul_left, mul_self_of_ne_zero huw], reflBar_smul huw u,
+  refine ⟨f u w • u, by rw [norm_smul, sign_sq huw, hu, one_mul],
+    by rw [LinearMap.BilinForm.smul_left, sign_sq huw], reflBar_smul huw u,
     fun x => ?_⟩
   rw [LinearMap.BilinForm.smul_left]
   exact ⟨fun h => (mul_eq_zero.1 h).resolve_left huw, fun h => by rw [h, mul_zero]⟩

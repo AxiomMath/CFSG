@@ -23,8 +23,8 @@ theorem Tstar_B_inv (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
     ∀ z ∈ Op 2 (Nor V), ∀ β ∈ B, β * z * β⁻¹ ∈ Op 2 (Nor V) := by
   intro z hz β hβ
   have hβN : β ∈ Nor V :=
-    FF79.L41.mem_nor_of_forall (fun y hy => by rw [V_cen_B hA h hV β hβ y hy]; exact hy)
-  exact FF79.L41.Op_conj_mem hβN hz
+    StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by rw [V_cen_B hA h hV β hβ y hy]; exact hy)
+  exact FF79.Op_conj_mem hβN hz
 
 theorem tstar_cen_bb₁ (h23 : FF84_2_3) (hA : A8Model L)
     (h : FF84Sec4 b L B K b₁ b₂) (hC : CommTheta b b₁ b₂) {V : Subgroup G}
@@ -48,7 +48,7 @@ theorem tstar_cen_bb₁sq (h23 : FF84_2_3) (hA : A8Model L)
     rw [Subgroup.mem_centralizer_iff.1 (hXL (hV.1 hy)) l hl]
     group
   have hLN : ∀ l ∈ L, l ∈ Nor V := fun l hl =>
-    FF79.L41.mem_nor_of_forall (fun y hy => by rw [hVL l hl y hy]; exact hy)
+    StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by rw [hVL l hl y hy]; exact hy)
   rintro z ⟨hzT, hzc⟩
   have hxb : x * b = b * x := Subgroup.mem_centralizer_singleton_iff.1 (h.hyp.hLC hxL)
   have hxb' : x * b * x⁻¹ = b := by
@@ -63,7 +63,7 @@ theorem tstar_cen_bb₁sq (h23 : FF84_2_3) (hA : A8Model L)
       _ = (x * b * x⁻¹) * (x * b₁ * x⁻¹) ^ 2 := by rw [conj_pow]
       _ = b * b₁ := by rw [hxb', hx, hb₁inv]
   have hz : z * (b * b₁ ^ 2) = (b * b₁ ^ 2) * z := Subgroup.mem_centralizer_singleton_iff.1 hzc
-  have hz'T : x * z * x⁻¹ ∈ Op 2 (Nor V) := FF79.L41.Op_conj_mem (hLN x hxL) hzT
+  have hz'T : x * z * x⁻¹ ∈ Op 2 (Nor V) := FF79.Op_conj_mem (hLN x hxL) hzT
   have hz'D : x * z * x⁻¹ ∈ Cen (b * b₁) := by
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
     calc x * z * x⁻¹ * (b * b₁) = x * z * x⁻¹ * (x * (b * b₁ ^ 2) * x⁻¹) := by rw [hxc]

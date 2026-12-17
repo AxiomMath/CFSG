@@ -2,6 +2,14 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410V
 public import CFSG.Quasithin.H13.NQS13410W
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -18,12 +26,6 @@ theorem stab45_e9 : ∀ a ∈ stab45List, ∀ b ∈ stab45List, a ^ 3 = 1 → b 
 theorem stab45_cube_or : ∀ a ∈ stab45List, a ^ 3 = 1 ∨ a ^ 4 = 1 := by decide +kernel
 
 theorem l3_pow_four : ∀ a : L3.Γ, a ^ 8 = 1 → a ^ 4 = 1 := by decide +kernel
-
-theorem l3_conj_pow {G : Type*} [Group G] (x y : G) (n : ℕ) :
-    (x⁻¹ * y * x) ^ n = x⁻¹ * y ^ n * x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ih, pow_succ]; group
 
 @[expose] def pBase : L3.Vec := ![1, 0, 0]
 
@@ -46,7 +48,7 @@ theorem l3_fix_conj {x y : L3.Γ} (hy : L3.act y (L3.act x pBase) = L3.act x pBa
   rw [L3.act_mul, L3.act_mul, hy, L3.act_inv_act]
 
 theorem l3_pow_conj {x y : L3.Γ} {n : ℕ} (h : y ^ n = 1) : (x⁻¹ * y * x) ^ n = 1 := by
-  rw [l3_conj_pow, h, mul_one, inv_mul_cancel]
+  rw [Wreathed.BrauerWong.inv_conj_pow, h, mul_one, inv_mul_cancel]
 
 theorem l3Stab_e9 : ∀ p : L3.Vec, p ≠ 0 → ∀ a : L3.Γ, L3.act a p = p → a ^ 3 = 1 →
     ∀ b : L3.Γ, L3.act b p = p → b ^ 3 = 1 →
@@ -56,8 +58,8 @@ theorem l3Stab_e9 : ∀ p : L3.Vec, p ≠ 0 → ∀ a : L3.Γ, L3.act a p = p �
   obtain ⟨i, j, hij, h⟩ := l3Stab_e9_base _ (l3_fix_conj ha) (l3_pow_conj ha3) _ (l3_fix_conj hb)
     (l3_pow_conj hb3)
   refine ⟨i, j, hij, l3_eq_one_of_conj (x := x) ?_⟩
-  rw [l3_conj_pow, l3_conj_pow, show x⁻¹ * a ^ (i : ℕ) * x * (x⁻¹ * b ^ (j : ℕ) * x) =
-    x⁻¹ * (a ^ (i : ℕ) * b ^ (j : ℕ)) * x by group, l3_conj_pow] at h
+  rw [Wreathed.BrauerWong.inv_conj_pow, Wreathed.BrauerWong.inv_conj_pow, show x⁻¹ * a ^ (i : ℕ) * x * (x⁻¹ * b ^ (j : ℕ) * x) =
+    x⁻¹ * (a ^ (i : ℕ) * b ^ (j : ℕ)) * x by group, Wreathed.BrauerWong.inv_conj_pow] at h
   exact h
 
 theorem l3Stab_cube_or : ∀ p : L3.Vec, p ≠ 0 → ∀ a : L3.Γ, L3.act a p = p →
@@ -65,9 +67,9 @@ theorem l3Stab_cube_or : ∀ p : L3.Vec, p ≠ 0 → ∀ a : L3.Γ, L3.act a p =
   intro p hp a ha
   obtain ⟨x, rfl⟩ := L3.act_trans pBase p pBase_ne hp
   rcases l3Stab_cube_or_base _ (l3_fix_conj ha) with h | h
-  · rw [l3_conj_pow] at h
+  · rw [Wreathed.BrauerWong.inv_conj_pow] at h
     exact Or.inl (l3_eq_one_of_conj h)
-  · rw [l3_conj_pow] at h
+  · rw [Wreathed.BrauerWong.inv_conj_pow] at h
     exact Or.inr (l3_eq_one_of_conj h)
 
 theorem l3Stab_comm_base : ∀ γ : L3.Γ, L3.act γ pBase = pBase → γ ^ 3 = 1 → γ ≠ 1 →
@@ -86,7 +88,7 @@ theorem l3Stab_comm : ∀ p : L3.Vec, p ≠ 0 → ∀ γ : L3.Γ, L3.act γ p = 
       L3.act (x⁻¹ * y * x) pBase = pBase :=
     fun y hy => by rw [L3.act_mul, L3.act_mul, hy, L3.act_inv_act]
   have hpow : ∀ (y : L3.Γ) (n : ℕ), y ^ n = 1 → (x⁻¹ * y * x) ^ n = 1 := fun y n h => by
-    rw [l3_conj_pow, h, mul_one, inv_mul_cancel]
+    rw [Wreathed.BrauerWong.inv_conj_pow, h, mul_one, inv_mul_cancel]
   have hne : ∀ y : L3.Γ, y ≠ 1 → x⁻¹ * y * x ≠ 1 := fun y hy h => hy (by
     calc y = x * (x⁻¹ * y * x) * x⁻¹ := by group
       _ = 1 := by rw [h]; group)
@@ -168,9 +170,9 @@ theorem mem_K_of_pow_three_of_a6 (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       have := Nat.card_congr e5.toEquiv
       rw [h60] at this
       omega
-    · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+    · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
       have := Nat.card_congr e3.toEquiv
-      rw [HSType.card_SL_three_two] at this
+      rw [E9P2.FinL3.card_sl3] at this
       omega
   · exfalso
     rw [hcen, Subgroup.card_bot] at hz
@@ -270,17 +272,17 @@ theorem not_a6_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
   have hTsyl : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, hKf.1.1, hKf.1.2.2.1⟩
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTK)
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hW2 : IsPGroup 2 ↥W := fun w => ⟨1, Subtype.ext (by
     simpa using (hred.2.2.1.2 w (hW.1 w.2)))⟩
   have hNL : normalizer (W : Set G) ≤ normalizer (K : Set G) := by
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨W, hW.2.1, hW2, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
     have := huniqK M' hM' ((sup_le hKW hTW).trans hle)
     exact this ▸ hle
   have hZT : ∀ w ∈ W, w ∈ centralizer (T : Set G) → w ∈ quasithinOmegaOneCenter T := by
     intro w hw hwT
-    have hwT' : w ∈ T := ((hW.1.trans (R2_le_pCoreOf (K ⊔ T))).trans
+    have hwT' : w ∈ T := ((hW.1.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)) hw
     exact subset_closure ⟨⟨hwT', hwT⟩, hred.2.2.1.2 w (hW.1 hw)⟩
   have hcw : ∀ {w₀ : G}, w₀ ∈ quasithinOmegaOneCenter T → ∀ g ∈ L₁, g * w₀ * g⁻¹ = w₀ := by
@@ -295,7 +297,7 @@ theorem not_a6_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       have h1 := F.equiv g w
       constructor
       · intro h
-        have h2 : conjAct W g w = w := Subtype.ext (by rw [A5.conjAct_val]; exact h)
+        have h2 : conjAct W g w = w := Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact h)
         rw [h2] at h1
         exact (congrArg Subtype.val h1).symm
       · intro h
@@ -303,13 +305,13 @@ theorem not_a6_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
           rw [h1]
           exact Subtype.ext h
         have h3 := congrArg Subtype.val (F.ψ.injective h2)
-        rw [A5.conjAct_val] at h3
+        rw [M22F.conjAct_apply_m22f] at h3
         exact h3
     set w₀ : ↥W := F.ψ.symm ⟨e0123, inW4_e0123⟩ with hw₀
     have hψw₀ : (F.ψ w₀ : P6) = e0123 := by rw [hw₀, MulEquiv.apply_symm_apply]
     have hw₀T : (w₀ : G) ∈ centralizer (T : Set G) := mem_centralizer_iff.2 fun t ht => by
       have hD := F.T_D ⟨t, F.T_le ht⟩ ht
-      have h1 := (hfixiff ⟨t, F.T_le ht⟩ w₀).2 (by rw [hψw₀]; exact act4f_e0123_of_inD6 _ hD)
+      have h1 := (hfixiff ⟨t, F.T_le ht⟩ w₀).2 (by rw [hψw₀]; exact CFSG.Quasithin.H13.A6.act4f_e0123 _ hD)
       calc t * (w₀ : G) = t * w₀ * t⁻¹ * t := by group
         _ = w₀ * t := by rw [h1]
     have hw₀Z := hZT w₀ w₀.2 hw₀T
@@ -324,7 +326,7 @@ theorem not_a6_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
         U3.Pres45 (F.ρ g) := fun g hg => by
       have h1 := (hfixiff g w₀).1 hg
       rw [hψw₀] at h1
-      exact pres45_of_act4f_fix _ h1
+      exact CFSG.Quasithin.H13.U3.pres45_of_act4f _ h1
     exact false_of_e9_perm S hCK F.ρ hker hsign hfix hcK hyK (hL1W hcL1) (hL1W hyL1)
       (hL1L hcL1) (hL1L hyL1) (hcw hw₀Z c hcL1) (hcw hw₀Z y hyL1) hcV hc3 hy9
       (by rw [show (⟨y, S.frame.L_le (hL1L hyL1)⟩ : ↥(normalizer (V : Set G))) = ⟨y, hyNV⟩ from
@@ -339,7 +341,7 @@ theorem not_a6_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       have h1 := F.equiv g w
       constructor
       · intro h
-        have h2 : conjAct W g w = w := Subtype.ext (by rw [A5.conjAct_val]; exact h)
+        have h2 : conjAct W g w = w := Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact h)
         rw [h2] at h1
         exact (congrArg Subtype.val h1).symm
       · intro h
@@ -347,9 +349,9 @@ theorem not_a6_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
           rw [h1]
           exact Subtype.ext h
         have h3 := congrArg Subtype.val (F.ψ.injective h2)
-        rw [A5.conjAct_val] at h3
+        rw [M22F.conjAct_apply_m22f] at h3
         exact h3
-    set w₀ : ↥W := F.ψ.symm ⟨e45, mem_coreMod_e45⟩ with hw₀
+    set w₀ : ↥W := F.ψ.symm ⟨e45, CFSG.Quasithin.H13.A6.e45_mem⟩ with hw₀
     have hψw₀ : ((F.ψ w₀ : ↥(G6.coreMod 6)) : G6.PermMod 6) = e45 := by
       rw [hw₀, MulEquiv.apply_symm_apply]
     have hw₀T : (w₀ : G) ∈ centralizer (T : Set G) := mem_centralizer_iff.2 fun t ht => by
@@ -495,7 +497,7 @@ theorem exists_odd_part_l3 (S : A6.Setting134 G T L V) {K W : Subgroup G}
       have := congrArg Subtype.val hs
       simpa using this
     have hm' : (x₀ ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hx₀m, one_pow]
-    exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+    exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
   have hx₀1 : x₀ ≠ 1 := fun h => hρKx₀ (by
     rw [show (⟨x₀, hx₀W⟩ : ↥(normalizer (W : Set G))) = 1 from Subtype.ext h, map_one])
   exact ⟨x₀, hx₀K, pow_mem hxL1 _, hx₀W, hx₀p, (U3.s134_rho_eq_one_iff S _).1 hρLx₀, hx₀3,
@@ -558,12 +560,12 @@ theorem not_l32_of_hat_of_not_mem (h1332 : Stmt13_3_2)
   by_cases hcW : c ∈ centralizer (W : Set G)
   · exact false_of_l0_le_centralizer S hhat hKM hTK hTsyl ((U3.s134_l0_le_L1 S).trans hL1K) hKW
       hTW hCK hcL0 hc3 hcW
-  have hred := twoReduced_R2 (K ⊔ T)
-  have hWT : W ≤ T := (hWR.trans (R2_le_pCoreOf (K ⊔ T))).trans
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
+  have hWT : W ≤ T := (hWR.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
   have hW1 : W ≠ ⊥ := by
     intro h
-    have h8 := card_eq_eight_of_l32 hnat
+    have h8 := L32NSym.card_of_natural hnat
     rw [h, Subgroup.card_bot] at h8
     omega
   obtain ⟨u, huW, huT, hu1⟩ := exists_mem_centralizer_ne_one hKf.1.1 hWT hTW hW1

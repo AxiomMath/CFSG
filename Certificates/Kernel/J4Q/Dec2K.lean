@@ -5,6 +5,8 @@ public import Certificates.Kernel.J4Q.C4014
 public import Certificates.Kernel.J4Q.LocVec
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Native
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -73,14 +75,6 @@ theorem anyR_eq (f : Nat → Bool) : ∀ n, anyR n f = (List.range n).any f
     rw [anyR_eq f n, orB_eq'', List.range_succ, List.any_append, List.any_cons, List.any_nil,
       Bool.or_false]
 
-theorem any_range_congr {f g : Nat → Bool} : ∀ {n : Nat}, (∀ i < n, f i = g i) →
-    (List.range n).any f = (List.range n).any g
-  | 0, _ => rfl
-  | n + 1, h => by
-    rw [List.range_succ, List.any_append, List.any_append,
-      any_range_congr fun i hi => h i (Nat.lt_succ_of_lt hi), List.any_cons, List.any_cons,
-      h n (Nat.lt_succ_self n), List.any_nil, List.any_nil]
-
 theorem getN_eq_getD (d : Nat) : ∀ (l : List Nat) (k : Nat), getN d l k = l.getD k d
   | [], _ => rfl
   | _ :: _, 0 => rfl
@@ -147,9 +141,6 @@ theorem anyR_spec {n : Nat} {f : Nat → Bool} (h : anyR n f = true) : ∃ i < n
   obtain ⟨i, hi, h⟩ := h
   exact ⟨i, List.mem_range.1 hi, h⟩
 
-theorem xor_lt16 {m m' : Nat} (hm : m < 16) (hm' : m' < 16) : m ^^^ m' < 16 :=
-  Nat.xor_lt_two_pow (n := 4) hm hm'
-
 theorem pow2_lt16 {k : Nat} (hk : k < 4) : 2 ^ k < 16 := by
   rcases k with _ | _ | _ | _ | k
   all_goals first | decide | omega
@@ -182,7 +173,7 @@ theorem grp_of (hlen : ws.length = 4) (hk : d2GrpK Gs = true) : chkGrp ws = true
   · refine List.all_eq_true.2 fun m hm => List.all_eq_true.2 fun m' hm' => ?_
     have h1 := List.mem_range.1 hm
     have h2 := List.mem_range.1 hm'
-    rw [eqRows_of (mul_enc hK (hE h1) (hE h2)) (hE (xor_lt16 h1 h2))]
+    rw [eqRows_of (mul_enc hK (hE h1) (hE h2)) (hE (CFSG.xor_lt_sixteen h1 h2))]
     exact allR_spec (allR_spec k3 m h1) m' h2
   · refine List.all_eq_true.2 fun k hkm => ?_
     have h1 := List.mem_range.1 hkm
@@ -252,8 +243,8 @@ theorem n_of {q i j : Nat} (hk : d2NK Gs q i j = true) : chkN ws = true := by
   unfold d2NK at hk
   simp only [andB_eq, orB_eq'', Bool.and_eq_true, Bool.or_eq_true] at hk
   obtain ⟨k1, k2, k3, k4, k5⟩ := hk
-  have hq := lt_of_blt k3
-  have hi := lt_of_blt k4
+  have hq := CFSG.lt_of_blt k3
+  have hi := CFSG.lt_of_blt k4
   have hM := mats_get hmap hwf hq
   have hn := mul_enc hK hM (pow_enc hK (nRows_enc) (i + 1))
   unfold chkN chkNcore

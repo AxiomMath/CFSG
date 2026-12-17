@@ -46,7 +46,7 @@ omit C in
 theorem Ut_mul_eq {X : Subgroup S.O} (hLX : S.Lbar g ≤ X)
     (hLbX : S.Lbar ((k : G) * g) ≤ X) : Ut S ((k : G) * g) X = Ut S g X := by
   have hU0 : ∀ (g' : G) (H' : Hyp4 S g'), Ut S g' X ≠ ⊥ := fun g' H' h0 =>
-    cl_conj_z_ne_zero S H'.conj_mem H'.conj_ne ((Submodule.mem_bot _).mp (h0 ▸ cl_mem_Ut X))
+    Setting.cl_conj_z_ne_zero S H'.conj_mem H'.conj_ne ((Submodule.mem_bot _).mp (h0 ▸ cl_mem_Ut X))
   refine le_antisymm (Ut_le_of_invariant (H.mul k) hLbX (fun x hx w hw => apply_mem_Ut hx hw)
     (hU0 g H)) (Ut_le_of_invariant H hLX (fun x hx w hw => apply_mem_Ut hx hw)
     (hU0 _ (H.mul k)))
@@ -185,7 +185,7 @@ theorem card_mul_card_mul_two_pow_finrank_Ut_le {P : Subgroup S.O}
       rw [hfix y hy _ (cl_mem_Ut X)]
       exact Submodule.mem_span_singleton_self _
     have h1 := Submodule.finrank_mono hle
-    have h2 := finrank_span_singleton (K := ZMod 2) (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
+    have h2 := finrank_span_singleton (K := ZMod 2) (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
     have h3 : 2 ^ finrank (ZMod 2) ↥(Ut S g X) ≤ 2 := by
       calc 2 ^ finrank (ZMod 2) ↥(Ut S g X) ≤ 2 ^ 1 :=
             Nat.pow_le_pow_right (by norm_num) (by omega)

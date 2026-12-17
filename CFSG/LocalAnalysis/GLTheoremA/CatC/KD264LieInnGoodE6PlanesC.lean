@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodInner
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6SixAux.Layer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public section
 
@@ -40,7 +41,7 @@ theorem perfectCentralizerPlanes_adjointGroup_E6_six (K : Type) [Field K] [Finit
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpd
     exact hpd
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   obtain ⟨g0, hg0C, hg0, hperf, hconj⟩ := e6_six_frame K hf hK hp hp3 hpd L
   intro A hA hAcard
   have hAexp : ∀ q ∈ A, q ^ p = 1 := hA.2

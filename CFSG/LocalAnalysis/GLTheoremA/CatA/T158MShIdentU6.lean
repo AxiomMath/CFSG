@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShCompDefs
 import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,10 +23,10 @@ theorem t158IdentU6_of (hU : T158CompUni) : T158IdentU6 := by
     have hsh : I171.I171LieShape 3 (.twistedA 5 q) := by
       refine ⟨hq2, Nat.dvd_gcd (by norm_num) ?_⟩
       rw [hcard]
-      exact FullCover.three_dvd_two_pow_add_one_of_odd hodd
+      exact CFSG.three_dvd_two_pow_add_one hodd
     obtain ⟨-, -, hJ⟩ :=
       hU G 3 L J A d b 6 n hpre ⟨.lie ⟨.twistedA 5 q, hv⟩, ⟨q, rfl, hqe, hsh⟩, ⟨e⟩⟩
-    refine S9.catalogIs_mono (fun c hc => ?_) hJ
+    refine S10.catalogIs_imp (fun c hc => ?_) hJ
     cases c with
     | lie j =>
       obtain ⟨jd, hjv⟩ := j

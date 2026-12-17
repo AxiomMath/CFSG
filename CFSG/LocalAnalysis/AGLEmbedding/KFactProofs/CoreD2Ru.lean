@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporadicCarrierFinite
 public import CFSG.Sporadic.Schreier.RuIso
 public import Certificates.Certificate19754
 public import Certificates.Certificate19755
+import Certificates.Kernel.CoreD2K.RuPair.Glue
+import Certificates.Kernel.CoreD2K.RuThree.Glue
 
 public section
 
@@ -13,13 +15,9 @@ namespace CFSG.AGLEmbedding
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Certificates.CoreD2Perm
   CFSG.Blueprint CFSG.Open CFSG.Sporadic.RuSchreier
 
-theorem ru_five_core_generation :
-    CoreD2.CoreGenerationOf ↥ruP 5 :=
-  Certificates.certificate19754
-
 theorem coreGenerationOf_Ru_five :
     CoreD2.CoreGenerationOf (NativeSporadic.Carrier .Ru) 5 :=
-  CoreD2.coreGenerationOf_of_mulEquiv Nat.prime_five ruEquivP.symm ru_five_core_generation
+  CoreD2.coreGenerationOf_of_mulEquiv Nat.prime_five ruEquivP.symm CertificateChecks.KernelCoreD2K.RuPair.coreGenerationOf_ruP_five
 
 theorem glbCore_Ru_five :
     ∀ S : Sylow 5 (NativeSporadic.Carrier .Ru),
@@ -27,13 +25,9 @@ theorem glbCore_Ru_five :
   haveI : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   fun S => CoreD2.glbCore_two_eq_top_of_coreGenerationOf coreGenerationOf_Ru_five S
 
-theorem ru_three_core_generation :
-    CoreD2.CoreGenerationVOf ↥ruP 3 :=
-  Certificates.certificate19755
-
 theorem coreGenerationVOf_Ru_three :
     CoreD2.CoreGenerationVOf (NativeSporadic.Carrier .Ru) 3 :=
-  CoreD2.coreGenerationVOf_of_mulEquiv Nat.prime_three ruEquivP.symm ru_three_core_generation
+  CoreD2.coreGenerationVOf_of_mulEquiv Nat.prime_three ruEquivP.symm CertificateChecks.KernelCoreD2K.RuThree.coreGenerationVOf_ruP_three
 
 theorem card_sylow_Ru_three :
     ∀ T : Sylow 3 (NativeSporadic.Carrier .Ru), Nat.card T = 3 ^ 3 := by

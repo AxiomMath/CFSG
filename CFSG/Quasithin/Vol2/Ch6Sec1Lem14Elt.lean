@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Cmp
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_unipotent_pair (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T
       linear_combination (ω * u₁ k) * h2K)
   have hB₁₂ : B₁ * B₂ = B₂ * B₁ := by
     apply Subtype.ext
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro w
     rw [eq_add_of_det2_ne_zero hdet w]
     simp only [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, Matrix.mulVec_add,
@@ -187,7 +188,7 @@ theorem commutator_mem_centralizer_of_le (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
   have hRsyl : IsSylowTwoOf R (Subgroup.centralizer (U : Set G) ⊓
       Subgroup.normalizer (LU : Set G)) := E6.isSylowIn_of_le h1.1 hRX inf_le_left
   have hA2 : IsPGroup 2 A :=
-    isPGroup_conjSubgroup (F7.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian) g
+    isPGroup_conjSubgroup (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian) g
   obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_isSylowTwoOf hRsyl (le_inf hA hAN) hA2
   have heq : cjSub y A = conjSubgroup V (g * y⁻¹) := by
     ext x

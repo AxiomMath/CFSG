@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapOmMinusData
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapOmPlus
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapOmChain
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -259,7 +262,6 @@ theorem q2OmMIota_eltS :
     rw [kOmMVec_omCast, omMat_mulVec, omNUS_mulVec_vec]
   · change (omNUS.submatrix (kOmMEmb 3) (kOmMEmb 3)).map (omCast K) = _
     rw [omNUS_submatrix, mat_elt, one_smul]
-    change (1 + (single _ _ (1 : ZMod 2) + single _ _ 1)).map (omCast K) = _
     rw [Matrix.map_add _ (map_add (omCast K)), Matrix.map_add _ (map_add (omCast K)),
       Matrix.map_one _ (map_zero _) (map_one _), Matrix.map_single, Matrix.map_single, map_one]
     rfl
@@ -270,19 +272,6 @@ end Lifts
   ∀ (K : Type) [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2),
     Nat.card (centralizer ({omNHLK hK} : Set (StatedOmega (StatedQuadPlus 3 K)))) = 96 ∧
       Nat.card (centralizer ({omNHSK hK} : Set (StatedOmega (StatedQuadPlus 3 K)))) = 192
-
-theorem eq_one_of_irreducible_two {K : Type} [Field K] [CharP K 2] (hK : Nat.card K = 2)
-    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
-  have hc : c = 1 := by
-    rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK c with h | h
-    · exact absurd (by rw [h]; ring) (hirr 0)
-    · exact h
-  refine ⟨?_, hc⟩
-  rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK b with h | h
-  · exfalso
-    apply hirr 1
-    rw [h, hc, one_pow, zero_mul, add_zero, CharTwo.add_self_eq_zero]
-  · exact h
 
 theorem twoOmegaMinusModelValues_of_six (h6 : OmSixPlusCentValues) :
     TwoOmegaMinusModelValues := by
@@ -297,7 +286,7 @@ theorem twoOmegaMinusModelValues_of_six (h6 : OmSixPlusCentValues) :
   have hinj := omEps0_injective (Q₈ := StatedQuadMinus (3 + 1) K 1 1) (QP := omQP)
     (Q₆ := StatedQuadPlus 3 K) omNT_mul_TiK omNTi_mul_TK (omNT_quadK hK)
   refine ⟨?_, fun _ => ⟨?_, ?_⟩⟩
-  · rw [hcore, natCard_range_of_injective hinj, natCard_statedOmega_quadPlus_three_any, hK]
+  · rw [hcore, card_range_eq_of_injective hinj, natCard_statedOmega_quadPlus_three_any, hK]
     decide
   · rw [centralizer_map_rootGroup_eq hK _ stdVec_positiveLong_one, hcore, q2OmMIota_eltL hK hirr,
       ← omEps0_omNHLK hK, card_centralizer_singleton_inf_range hinj, (h6 K hK).1]

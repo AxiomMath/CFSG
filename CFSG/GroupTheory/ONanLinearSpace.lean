@@ -68,7 +68,7 @@ private theorem onanL_ncard_biUnion_diffs {Ω : Type*} [Finite Ω] (Γ : Ω → 
       finsum_mem_congr rfl fun q hq => hdiff q hq
     rw [h1, finsum_mem_eq_finite_toFinset_sum _ (Set.toFinite (Γ u v)), Finset.sum_const,
       ← Set.ncard_eq_toFinset_card (Γ u v) (Set.toFinite (Γ u v))]
-    simp [smul_eq_mul, mul_comm]
+    simp [mul_comm]
   rw [hcount, hsum, hcard u v huv]
   ring
 

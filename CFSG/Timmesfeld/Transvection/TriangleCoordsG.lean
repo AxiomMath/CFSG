@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.TriangleCrux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -350,8 +351,8 @@ theorem sup_corrN_inf_centralizer_eq [Finite G] (hq : 4 ≤ Nat.card A)
       corrL A E t := by
   refine Subgroup.eq_of_le_of_card_ge (sup_le (sup_le le_corrL S.le_corrL_right)
     (S.corrN_inf_centralizer_le_corrL htY hq)) ?_
-  have h1 := card_mul_card_le_card_sup (H := A ⊔ B)
-    (K := corrN A E t ⊓ Subgroup.centralizer ((A ⊔ E : Subgroup G) : Set G))
+  have h1 := card_mul_card_le_card_sup (A := A ⊔ B)
+    (B := corrN A E t ⊓ Subgroup.centralizer ((A ⊔ E : Subgroup G) : Set G))
     (by rw [inf_comm]; exact S.corrN_inf_centralizer_inf_sup_eq_bot)
   have h2 : Nat.card A * Nat.card A ≤ Nat.card ↥(A ⊔ B) := by
     have := card_mul_card_le_card_sup (S.cls.inf_eq_bot S.iso S.tri.memA S.tri.memB S.tri.ne)
@@ -702,7 +703,7 @@ theorem vecOf_spec [Finite G] (hq : 4 ≤ Nat.card A) {k : ℕ} (φ : SL2Coords 
       rw [h0, pow_zero] at this
       omega
     have hcardT : T.ncard = Nat.card A := by
-      rw [hT, hinj.ncard_image, ← S.card_graph, ← card_subgroupOf_of_le S.graph_le_sup]
+      rw [hT, hinj.ncard_image, ← S.card_graph, ← natCard_subgroupOf_eq_natCard_of_le S.graph_le_sup]
       rfl
     have hcardR : (Set.range fun c : GaloisField 2 k => θ ![0, c]).ncard = Nat.card A := by
       rw [Set.ncard_range_of_injective, GaloisField.card 2 k hk0, φ.card_eq]

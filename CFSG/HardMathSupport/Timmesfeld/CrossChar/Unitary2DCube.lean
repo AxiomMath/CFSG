@@ -33,7 +33,7 @@ theorem pow_three_eq_one_of_eigen_scalar (hq : ℓ ^ f = 2) {Z M : primeFormUnit
   have hZs : (Z : GL (Fin n) K) ^ 3 = GeneralLinearGroup.scalar (Fin n) (1 : Kˣ) := by
     rw [hZgl, map_one]
   have H0 := primaryData_of_pow_eq_scalar Nat.prime_three hpℓ hZs
-  obtain ⟨ω, hω⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h Nat.prime_three
+  obtain ⟨ω, hω⟩ := KFU.exists_isPrimitiveRoot h Nat.prime_three
     (show 3 ∣ ℓ ^ f + 1 by rw [hq])
   set A : Matrix (Fin n) (Fin n) K := ((M : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hA
   have hAinj : ∀ v : Fin n → K, A *ᵥ v = 0 → v = 0 := by
@@ -49,7 +49,7 @@ theorem pow_three_eq_one_of_eigen_scalar (hq : ℓ ^ f = 2) {Z M : primeFormUnit
       mem_primaryComponent_X_sub_C.1 hv
     obtain ⟨c, hc⟩ := hM ν
     have hMv := hc v hZv
-    rw [Matrix.toLin'_apply, LinearMap.id_apply, pow_three, ← Matrix.mulVec_mulVec,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, pow_three, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec]
     simp only [hMv, Matrix.mulVec_smul, smul_smul]
     by_cases hv0 : v = 0
@@ -58,10 +58,10 @@ theorem pow_three_eq_one_of_eigen_scalar (hq : ℓ ^ f = 2) {Z M : primeFormUnit
         rintro rfl
         rw [zero_smul] at hMv
         exact hv0 (hAinj v hMv)
-      rw [show c * c * c = c ^ 3 by ring, pow_three_eq_one h hq hc0, one_smul]
+      rw [show c * c * c = c ^ 3 by ring, LieType.SeitzGeneration.cube_eq_one_of_two h hq hc0, one_smul]
   have hA3 : A ^ 3 = 1 := by
     apply Matrix.toLin'.injective
-    rw [hext, Matrix.toLin'_one]
+    rw [hext, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   apply Subtype.ext
   apply Units.ext
   rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]

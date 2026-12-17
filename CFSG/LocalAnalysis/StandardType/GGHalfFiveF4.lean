@@ -139,7 +139,7 @@ theorem f4Omega_ne_one : f4Omega ≠ 1 := by
 theorem f4Omega_pow_three : f4Omega ^ 3 = 1 := by
   linear_combination (f4Omega - 1) * f4Omega_sq
 
-private theorem f4Omega_sq_eq : f4Omega ^ 2 = f4Omega + 1 := sq_eq_add_one f4Omega_sq
+public theorem f4Omega_sq_eq : f4Omega ^ 2 = f4Omega + 1 := sq_eq_add_one f4Omega_sq
 
 private theorem f4_factor (a : F4) :
     a ^ 4 + a = a * (a + 1) * (a + f4Omega) * (a + f4Omega ^ 2) := by
@@ -169,16 +169,16 @@ theorem f4_cases (a : F4) : a = 0 ∨ a = 1 ∨ a = f4Omega ∨ a = f4Omega ^ 2 
     · exact Or.inr (Or.inr (Or.inl (eq_of_add_eq_zero h)))
   · exact Or.inr (Or.inr (Or.inr (eq_of_add_eq_zero h)))
 
-private theorem f4Eps_omega_sq : f4Eps (f4Omega ^ 2) = !![1, 1; 1, 0] := by
+public theorem f4Eps_omega_sq : f4Eps (f4Omega ^ 2) = !![1, 1; 1, 0] := by
   rw [map_pow, f4Eps_omega]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, pow_two, CharTwo.add_self_eq_zero]
 
-private theorem f4Omega_four : f4Omega ^ 4 = f4Omega := by
+public theorem f4Omega_four : f4Omega ^ 4 = f4Omega := by
   rw [pow_succ, f4Omega_pow_three, one_mul]
 
-private theorem f4Omega_sq_sq : (f4Omega ^ 2) ^ 2 = f4Omega := by
+public theorem f4Omega_sq_sq : (f4Omega ^ 2) ^ 2 = f4Omega := by
   rw [← pow_mul, show 2 * 2 = 4 from rfl, f4Omega_four]
 
 theorem f4Eps_transpose (a : F4) : (f4Eps a).transpose = f4Eps a := by

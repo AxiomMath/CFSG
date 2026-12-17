@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Module
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -84,24 +87,12 @@ end General
 
 variable {k : Type*} [Field k] [CharP k 2]
 
-theorem center_sl2_eq_bot_of_charTwo : center (SL(2, k)) = ⊥ := by
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h5 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h5)
-  subst hr1
-  rw [mem_bot]
-  ext i j
-  simpa [scalar_apply, one_apply] using (congrFun (congrFun hrA i) j).symm
-
 theorem normal_sl2_prod_eq (h4 : 4 ≤ Nat.card k) {N : Subgroup (SL(2, k) × SL(2, k))}
     (hN : N.Normal) :
     N = ⊥ ∨ N = (⊤ : Subgroup SL(2, k)).prod ⊥ ∨ N = (⊥ : Subgroup SL(2, k)).prod ⊤ ∨ N = ⊤ := by
   have := sl2_isSimpleGroup_of_charTwo h4
-  exact normal_prod_eq_of_isSimpleGroup center_sl2_eq_bot_of_charTwo
-    center_sl2_eq_bot_of_charTwo hN
+  exact normal_prod_eq_of_isSimpleGroup ShultStronglyClosedTI.linearCover_sl_center_eq_bot
+    ShultStronglyClosedTI.linearCover_sl_center_eq_bot hN
 
 theorem normal_eq_of_mulEquiv_sl2_prod (h4 : 4 ≤ Nat.card k) {X : Type*} [Group X]
     (ψ : X ≃* SL(2, k) × SL(2, k)) {N : Subgroup X} (hN : N.Normal) :

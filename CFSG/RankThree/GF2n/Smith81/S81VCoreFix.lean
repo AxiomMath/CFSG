@@ -92,7 +92,7 @@ theorem exists_frame_T0 (hσ : IsUnitaryInvolution σ) : ∃ b : Fin 3 → Fin 6
   exact ⟨b, fun i j => hiso i j, fun i j => hbb i j, fun i j => hab i j⟩
 
 omit [Finite F] [CharP F 2] in
-private theorem conj_mem_PtStab_aux {g u : SUid σ 6} (hg : g ∈ Pstab σ (W₀ F))
+public theorem conj_mem_PtStab_aux {g u : SUid σ 6} (hg : g ∈ Pstab σ (W₀ F))
     (hu : u ∈ PtStab σ (W₀ F)) : g⁻¹ * u * g ∈ PtStab σ (W₀ F) := by
   have hg' : (W₀ F).map (gLin g) = W₀ F := hg
   rw [mem_ptStab]

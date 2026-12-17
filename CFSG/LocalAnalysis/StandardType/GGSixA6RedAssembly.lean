@@ -24,17 +24,11 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 section Genuine
 
-theorem ggA6_isElemAbelian_of_le {G : Type} [Group G] {p : ℕ} {A B : Subgroup G}
-    (hA : IsElemAbelian p A) (h : B ≤ A) : IsElemAbelian p B :=
-  ⟨⟨⟨fun a b => Subtype.ext (by
-      have := hA.1.is_comm.comm (⟨a.1, h a.2⟩ : ↥A) ⟨b.1, h b.2⟩
-      exact congrArg (Subtype.val : ↥A → G) this)⟩⟩, fun x hx => hA.2 x (h hx)⟩
-
 theorem ggSixA6KnownRedAt_of_noJ
     (t : StatedLieTag) (h : GGA6NoJAt t) : GGSixA6KnownRedAt t := by
   intro X _ _ n f ψ p G₀ B₁ D J L x hr hk hLie hp hp2 _ hBN hdiag hab _ hDB hDc hJ _ _ _ _ _ _ _ hA6
   exact absurd hA6 (h X n f ψ p G₀ D J hr hk hLie hp hp2 (hDB.trans hBN)
-    (fun d hd => hdiag d (hDB hd)) (ggA6_isElemAbelian_of_le hab hDB) hDc hJ)
+    (fun d hd => hdiag d (hDB hd)) (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hab hDB) hDc hJ)
 
 theorem ggA6NoJ_classical
     (t : StatedLieTag)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +28,7 @@ theorem sec8_Q_sylow (hJn : (h.J.subgroupOf (centralizer ({h.a} : Set X))).Norma
   set Y := centralizer ({h.a} : Set X) ⊓ normalizer (h.B : Set X) with hY
   have hSC : h.S ≤ centralizer ({h.a} : Set X) := h.S_le.trans inf_le_left
   have hCN : centralizer ({h.a} : Set X) ≤ normalizer (h.J : Set X) :=
-    Six.centralizer_le_normalizer_of_normal h.J_le hJn
+    centralizer_b_le_normalizer h.J_le hJn
   have hS2 : IsPGroup 2 h.S := by
     obtain ⟨R, hR⟩ := h.S_sylow
     have h1 : IsPGroup 2 (h.S.subgroupOf (centralizer ({h.a} : Set X) ⊓
@@ -55,7 +57,7 @@ theorem sec8_Q_sylow (hJn : (h.J.subgroupOf (centralizer ({h.a} : Set X))).Norma
     have hE'C : E' ≤ coreActionKernel h.J := by
       rw [hE', ← Six.conjugate_coreActionKernel hcJ]
       exact map_mono (h.B_le.trans inf_le_right)
-    have hE'card : Nat.card E' = Nat.card h.B := GSLit.card_conjugate h.B c
+    have hE'card : Nat.card E' = Nat.card h.B := LocalAnalysis.GorensteinLyons.card_conjugate_wc h.B c
     have hle : conjugate R₀ c ≤ h.S ⊓ normalizer (E' : Set X) := by
       refine le_inf hcS ?_
       have hN : conjugate (normalizer (h.B : Set X)) c = normalizer (conjugate h.B c : Set X) :=
@@ -65,11 +67,11 @@ theorem sec8_Q_sylow (hJn : (h.J.subgroupOf (centralizer ({h.a} : Set X))).Norma
     have hlt' : Nat.card ↥(h.S ⊓ normalizer (h.B : Set X)) <
         Nat.card ↥(h.S ⊓ normalizer (E' : Set X)) :=
       calc Nat.card ↥(h.S ⊓ normalizer (h.B : Set X)) < Nat.card R₀ := hlt
-        _ = Nat.card (conjugate R₀ c) := (GSLit.card_conjugate R₀ c).symm
+        _ = Nat.card (conjugate R₀ c) := (LocalAnalysis.GorensteinLyons.card_conjugate_wc R₀ c).symm
         _ ≤ _ := card_le_of_le hle
     obtain ⟨L, hL⟩ := h.isoCorr_of_lt E' (le_inf hE'S hE'C) (Or.inr ⟨hE'card, hlt'⟩)
     have hL' := Six.isoCorrSub_conjugate (inv_mem hca) (inv_mem hcJ) hL
-    rw [hE', conjugate_conjugate, mul_inv_cancel, conjugate_one] at hL'
+    rw [hE', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'] at hL'
     exact h.not_isoCorrSub_B _ hL'
   have heq : h.Q = R₀ := eq_of_le_of_card_ge hQR₀ hcard
   refine ⟨R, ?_⟩
@@ -86,7 +88,7 @@ theorem sec8_card_T (hT : h.T = h.B ⊔ zpowers h.a)
     exact le_sup_left
   have haT : h.a ∈ h.T := by
     rw [hT]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hcomm : ∀ β ∈ h.B, β * h.a = h.a * β := fun β hβ =>
     Six.comm_a hC ((h.B_le.trans inf_le_left) hβ)
   have hcases : ∀ t ∈ h.T, ∃ β ∈ h.B, t = β ∨ t = β * h.a := by
@@ -134,7 +136,7 @@ theorem sec8_card_T (hT : h.T = h.B ⊔ zpowers h.a)
     · rw [ht, mul_assoc, haa, mul_one]
       simp [hβ, hβa]
   have h1 := card_mul_index (h.B.subgroupOf h.T)
-  rw [hidx, Six.card_subgroupOf_eq, inf_eq_left.mpr hBT] at h1
+  rw [hidx, natCard_subgroupOf_eq_inf, inf_eq_left.mpr hBT] at h1
   omega
 
 theorem sec8_P4_setup (hT : h.T = h.B ⊔ zpowers h.a)
@@ -223,7 +225,7 @@ theorem sec8_P4_setup (hT : h.T = h.B ⊔ zpowers h.a)
   have hbP : b' ∈ h.P := h.B_le hbB'
   have hxb : h.x * b' * h.x⁻¹ = h.a * b' := by
     have hmem : h.x * b' * h.x⁻¹ ∈ h.P := by
-      exact Six.conj_mem_P h hxS hbP
+      exact conj_mem_P_aux h hxS hbP
     rcases hPmem _ hmem with h1 | h1 | h1 | h1
     · exfalso
       apply hb1'
@@ -236,7 +238,7 @@ theorem sec8_P4_setup (hT : h.T = h.B ⊔ zpowers h.a)
         _ = h.a := by rw [← hxa, inv_mul_cancel_left]
     · exfalso
       have hmem2 : b' ∈ h.B ⊓ conjugate h.B h.x :=
-        mem_inf.mpr ⟨hbB', mem_conjugate_iff.mpr (by rw [h1]; exact hbB')⟩
+        mem_inf.mpr ⟨hbB', SolAltLit.mem_conjugate_iff_conj.mpr (by rw [h1]; exact hbB')⟩
       rw [h.inf_conjugate_x, mem_bot] at hmem2
       exact hb1' hmem2
     · exact h1
@@ -287,7 +289,7 @@ theorem sec8_P4_setup (hT : h.T = h.B ⊔ zpowers h.a)
   have hindex : ((centralizer ({b'} : Set X)).subgroupOf h.S).index = 2 := by
     have hsb : ∀ s ∈ h.S, s * b' * s⁻¹ = b' ∨ s * b' * s⁻¹ = h.a * b' := by
       intro s hs
-      have hmem : s * b' * s⁻¹ ∈ h.P := Six.conj_mem_P h hs hbP
+      have hmem : s * b' * s⁻¹ ∈ h.P := conj_mem_P_aux h hs hbP
       rcases hPmem _ hmem with h1 | h1 | h1 | h1
       · exfalso
         apply hb1'

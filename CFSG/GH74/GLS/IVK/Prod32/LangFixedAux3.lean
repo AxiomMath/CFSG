@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Prod32.LangFixedAux
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +24,7 @@ noncomputable def phi (K₁ : Subgroup H) (e₂ : ↥K₂ ≃* SL2 F₂) :
 
 def mulHom' (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) : ↥K₁ × ↥K₂ →* ↥(K₁ ⊔ K₂) :=
   (mulHom hc).codRestrict (K₁ ⊔ K₂)
-    (fun p => mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2))
+    (fun p => mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2))
 
 theorem mulHom'_surjective (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
     Function.Surjective (mulHom' hc) := by
@@ -48,7 +50,7 @@ noncomputable def psi₀ (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) : ↥
 
 theorem psi₀_apply (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) {k₁ k₂ : H} (hk₁ : k₁ ∈ K₁)
     (hk₂ : k₂ ∈ K₂) :
-    psi₀ h ⟨k₁ * k₂, mul_mem (mem_sup_left hk₁) (mem_sup_right hk₂)⟩ =
+    psi₀ h ⟨k₁ * k₂, mul_mem (Subgroup.mem_sup_left hk₁) (Subgroup.mem_sup_right hk₂)⟩ =
       Matrix.ProjGenLinGroup.mk ((e₂ ⟨k₂, hk₂⟩ : SL2 F₂) : GL (Fin 2) F₂) :=
   MonoidHom.liftOfRightInverse_comp_apply (mulHom' h.comm) _ _ _ (⟨k₁, hk₁⟩, ⟨k₂, hk₂⟩)
 
@@ -153,7 +155,7 @@ theorem exists_sl_mk_eq (G : GL (Fin 2) F)
     rw [Units.val_mul, Matrix.det_mul, Matrix.GeneralLinearGroup.coe_scalar, hs]
     simp [Matrix.scalar_apply, Matrix.det_diagonal, u]
     field_simp
-  refine ⟨⟨G * Matrix.GeneralLinearGroup.scalar (Fin 2) u, (mem_statedSL_iff_det _).2 hdet⟩, ?_⟩
+  refine ⟨⟨G * Matrix.GeneralLinearGroup.scalar (Fin 2) u, (ComponentClassification.AutL2Facts.mem_statedSL_iff _).2 hdet⟩, ?_⟩
   show Matrix.ProjGenLinGroup.mk (G * Matrix.GeneralLinearGroup.scalar (Fin 2) u) = _
   rw [map_mul, Matrix.ProjGenLinGroup.mk_scalar, mul_one]
 
@@ -177,10 +179,10 @@ theorem sigma_twist (σ : F ≃+* F) (g : SL2 F)
   have hdetσ : ((glAut σ (g : GL (Fin 2) F) : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
     have h1 : ((glAut σ (g : GL (Fin 2) F) : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
         (σ : F →+* F).mapMatrix ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := rfl
-    rw [h1, ← RingHom.map_det, det_eq_one, map_one]
+    rw [h1, ← RingHom.map_det, LangC.det_sl, map_one]
   have hu2 : (u : F) * u = 1 := by
     have := congrArg Matrix.det hmat
-    rw [Matrix.det_mul, hdetσ, Matrix.det_smul, Matrix.det_one, det_eq_one] at this
+    rw [Matrix.det_mul, hdetσ, Matrix.det_smul, Matrix.det_one, LangC.det_sl] at this
     simpa [sq] using this
   rcases mul_self_eq_one_iff.1 hu2 with h1 | h1
   · left
@@ -198,13 +200,6 @@ theorem exists_moved (σ : F ≃+* F) (hσ : orderOf σ = 2) : ∃ x : F, σ x �
   have : σ = 1 := RingEquiv.ext hcon
   rw [this, orderOf_one] at hσ
   omega
-
-theorem sigma_sigma (σ : F ≃+* F) (hσ : orderOf σ = 2) (x : F) : σ (σ x) = x := by
-  have h2 : σ * σ = 1 := by
-    have := pow_orderOf_eq_one σ
-    rwa [hσ, pow_two] at this
-  have := congrArg (fun τ : F ≃+* F => τ x) h2
-  simpa [RingAut.mul_apply] using this
 
 theorem exists_neg_eigen (σ : F ≃+* F) (hσ : orderOf σ = 2) : ∃ ι : F, ι ≠ 0 ∧ σ ι = -ι := by
   obtain ⟨x, hx⟩ := exists_moved σ hσ
@@ -289,7 +284,7 @@ theorem exists_psi_eq (g₀ : GL (Fin 2) (fixedField σ₂)) :
     have h3 : (x₂ : H) * a = a * x₂ := (mul_inv_eq_iff_eq_mul.1 h2).symm
     have hc : (1 : H) * x₂ ∈ cen (K₁ ⊔ K₂) a := by
       rw [one_mul, mem_cen]
-      exact ⟨mem_sup_right x₂.2, h3⟩
+      exact ⟨Subgroup.mem_sup_right x₂.2, h3⟩
     refine ⟨⟨1 * x₂, hc⟩, ?_⟩
     rw [psi_apply h (one_mem K₁) x₂.2 hc, hA, ← hgS]
     simp [hex]
@@ -306,14 +301,14 @@ theorem exists_psi_eq (g₀ : GL (Fin 2) (fixedField σ₂)) :
     have h2 : a * (x₂ : H) * a⁻¹ = x₂ * z := congrArg Subtype.val (e₂.injective h1)
     have hc : x₁ * x₂ ∈ cen (K₁ ⊔ K₂) a := by
       rw [mem_cen]
-      refine ⟨mul_mem (mem_sup_left hx₁) (mem_sup_right x₂.2), ?_⟩
+      refine ⟨mul_mem (Subgroup.mem_sup_left hx₁) (Subgroup.mem_sup_right x₂.2), ?_⟩
       have h3 : a * (x₁ * x₂) * a⁻¹ = x₁ * x₂ := by
         calc a * (x₁ * x₂) * a⁻¹ = (a * x₁ * a⁻¹) * (a * x₂ * a⁻¹) := by group
           _ = (x₁ * z) * (x₂ * z) := by rw [hx₁', h2]
           _ = x₁ * (z * x₂) * z := by group
           _ = x₁ * (x₂ * z) * z := by rw [h.comm z (z_mem₁ h) x₂ x₂.2]
           _ = x₁ * x₂ * (z * z) := by group
-          _ = x₁ * x₂ := by rw [z_sq h, mul_one]
+          _ = x₁ * x₂ := by rw [LangC.z_mul_self h, mul_one]
       exact (mul_inv_eq_iff_eq_mul.1 h3).symm
     refine ⟨⟨x₁ * x₂, hc⟩, ?_⟩
     rw [psi_apply h hx₁ x₂.2 hc, hA, ← hgS]

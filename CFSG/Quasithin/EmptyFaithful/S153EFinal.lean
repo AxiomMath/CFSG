@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,25 +15,6 @@ open scoped commutatorElement Pointwise
 namespace S153E
 
 section Final
-
-theorem commutator_mem_of_index_two {K : Type*} [Group K] {N : Subgroup K} (h : N.index = 2)
-    (a b : K) : a * b * a⁻¹ * b⁻¹ ∈ N := by
-  simp only [Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff]
-  tauto
-
-theorem commutator_top_eq_top_of_simple {G : Type*} [Group G] (hG : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  have hn : (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆).Normal := inferInstance
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal G _ hG _ hn with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact h
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
@@ -77,7 +60,7 @@ theorem TK_le_UCT (cx : Ctx15350 T Mc M V₁ V₂ t)
     T ⊓ oTwoUpper Mc ≤ UCT153 T M V₁ Mc := by
   intro x hx
   have hUT : UH153 T M V₁ Mc ≤ T :=
-    (cx.hF.conjClosure_Vp_le_pCoreOf).trans (pCoreOf_two_le_of_isSylowTwoOf cx.hF.sylow_H)
+    (cx.hF.conjClosure_Vp_le_pCoreOf).trans (F53Push.pCoreOf_le_of_sylow cx.hF.sylow_H)
   have hUY : UH153 T M V₁ Mc ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
     hUT.trans (cx.c.hyp.T_le.trans (le_normalizer_Y153 Mc M))
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right (UH153 T M V₁ Mc) (Y153 Mc M) hUY

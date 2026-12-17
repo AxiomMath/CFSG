@@ -39,45 +39,6 @@ theorem not_comp_top_of_solvable {G : Type} [Group G] (hs : Group.IsSolvable G) 
       (Subgroup.topEquiv : ↥(⊤ : Subgroup G) ≃* G).symm.surjective
   exact not_isComponentOf_of_solvable hX hL
 
-theorem card_of_catalogIs_alt6 {S : Type} [Group S]
-    (h : catalogIs S CFSG.LocalAnalysis.GLTheoremA.S10.isA6) : Nat.card S = 360 := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  cases i with
-  | alternating n hn =>
-    have hn6 : n = 6 := by simpa [CFSG.LocalAnalysis.GLTheoremA.S10.isA6] using hi
-    subst hn6
-    have e6 : (TauCeti.CFSGIndex.alternating 6 hn).Group ≃* alternatingGroup (Fin 6) :=
-      MulEquiv.refl _
-    rw [Nat.card_congr (f.toEquiv.trans e6.toEquiv)]
-    rw [nat_card_alternatingGroup]
-    have h4 : Nat.card (Fin 6) = 6 := by simp
-    rw [h4]
-    norm_num [Nat.factorial]
-  | _ => exact absurd hi (by simp [CFSG.LocalAnalysis.GLTheoremA.S10.isA6])
-
-theorem not_isMulCommutative_of_quasisimple {Q : Type} [Group Q] (hq : CFSG.Open.IsQuasisimple Q) :
-    ¬ IsMulCommutative Q := by
-  intro hc
-  have hle : commutator Q ≤ ⊥ := by
-    show ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ ≤ ⊥
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact (IsMulCommutative.is_comm.comm a b)
-  have htop : commutator Q = ⊤ := hq.1
-  have hsub : Subsingleton (Q ⧸ Subgroup.center Q) := by
-    refine ⟨fun a b => ?_⟩
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    have hx : x ∈ commutator Q := by rw [htop]; exact Subgroup.mem_top x
-    have hy : y ∈ commutator Q := by rw [htop]; exact Subgroup.mem_top y
-    have hx' := hle hx
-    have hy' := hle hy
-    rw [Subgroup.mem_bot] at hx' hy'
-    rw [hx', hy']
-  have := hq.2
-  exact (not_subsingleton (Q ⧸ Subgroup.center Q)) hsub
-
 theorem sp8_comp (GU : GUBlockFacts) {s : ↥(StatedSp 4 (ZMod 2))} (hs3 : s ^ 3 = 1) (hs1 : s ≠ 1)
     {L : Subgroup ↥(StatedSp 4 (ZMod 2))}
     (hL : CFSG.Open.IsComponentOf L (Subgroup.centralizer ({s} : Set ↥(StatedSp 4 (ZMod 2))))) :
@@ -94,12 +55,12 @@ theorem sp8_comp (GU : GUBlockFacts) {s : ↥(StatedSp 4 (ZMod 2))} (hs3 : s ^ 3
     rw [sup_comm]
     exact hLC
   have := hL.2.2.2
-  have hnc : ¬ IsMulCommutative ↥L := not_isMulCommutative_of_quasisimple hL.2.2
+  have hnc : ¬ IsMulCommutative ↥L := S265F3.not_comm_of_quasisimple hL.2.2
   have hnt : Nontrivial ↥L := (QuotientGroup.mk'_surjective (Subgroup.center ↥L)).nontrivial
   rcases comp_le_or_le hC.commute hLC with hLA₀ | hLA₁
   ·
     have hcomp0 := isComponentOf_of_le_factor hLC hLA₀
-    have hK0 : CFSG.Open.IsComponentOf (L.subgroupOf A₀) ⊤ := isComponentOf_top_subgroupOf hcomp0
+    have hK0 : CFSG.Open.IsComponentOf (L.subgroupOf A₀) ⊤ := RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hcomp0
     rcases hC.fixed with ⟨hs0, hA0⟩ | ⟨hs0pos, ⟨e0⟩⟩
     ·
       exfalso
@@ -128,12 +89,12 @@ theorem sp8_comp (GU : GUBlockFacts) {s : ↥(StatedSp 4 (ZMod 2))} (hs3 : s ^ 3
         have hcenter : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_not_comm L hnc
         let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* alternatingGroup (Fin 6) :=
           (QuotientGroup.quotientMulEquivOfEq hcenter).trans (QuotientGroup.quotientBot.trans eL)
-        exact ⟨KSubT.catalogIs_mono (fun i hi => Or.inr (Or.inr hi)) (catalogIs_alt6_of_equiv eQ),
+        exact ⟨S10.catalogIs_imp (fun i hi => Or.inr (Or.inr hi)) (catalogIs_alt6_of_equiv eQ),
           fun _ => ⟨eL⟩⟩
       ·
         subst h3
         have : IsSimpleGroup (StatedSp 3 (ZMod 2)) :=
-          CFSG.Sporadic.Co2Schreier.isSimpleGroup_statedSp_three_two
+          CatB.U4Sp8.isSimpleGroup_sp_three
         have : IsSimpleGroup ↥A₀ := e0.isSimpleGroup
         have hK0top : L.subgroupOf A₀ = ⊤ := by
           rcases CFSG.Open.IsSubnormal.eq_bot_or_top hK0.2.1 with hb | ht
@@ -147,22 +108,22 @@ theorem sp8_comp (GU : GUBlockFacts) {s : ↥(StatedSp 4 (ZMod 2))} (hs3 : s ^ 3
         have hLeq : L = A₀ := le_antisymm hLA₀ hA0le
         let eLS : ↥L ≃* StatedSp 3 (ZMod 2) := (MulEquiv.subgroupCongr hLeq).trans e0
         have : IsSimpleGroup (StatedSp 3 (ZMod 2)) :=
-          CFSG.Sporadic.Co2Schreier.isSimpleGroup_statedSp_three_two
+          CatB.U4Sp8.isSimpleGroup_sp_three
         have : IsSimpleGroup ↥L := eLS.isSimpleGroup
         have hcenter : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_not_comm L hnc
         let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* StatedSp 3 (ZMod 2) :=
           (QuotientGroup.quotientMulEquivOfEq hcenter).trans (QuotientGroup.quotientBot.trans eLS)
-        refine ⟨KSubT.catalogIs_mono (fun i hi => Or.inr (Or.inl hi)) (catalogIs_sp6_of_equiv eQ),
+        refine ⟨S10.catalogIs_imp (fun i hi => Or.inr (Or.inl hi)) (catalogIs_sp6_of_equiv eQ),
           fun hA6 => ?_⟩
         exfalso
         have h360 := card_of_catalogIs_alt6 hA6
         have hcard := Nat.card_congr eQ.toEquiv
-        rw [CFSG.Sporadic.Schreier.Co3.card_statedSp_three_two] at hcard
+        rw [CatB.U4Sp8.card_sp_three] at hcard
         omega
   ·
     have hcompA1 := isComponentOf_of_le_factor hLC' hLA₁
     obtain ⟨E, _, hE, W, _, _, _, Hf, hsymm, hsep, hfr, ⟨eA1⟩⟩ := hC.unitary
-    have hK1 : CFSG.Open.IsComponentOf (L.subgroupOf A₁) ⊤ := isComponentOf_top_subgroupOf hcompA1
+    have hK1 : CFSG.Open.IsComponentOf (L.subgroupOf A₁) ⊤ := RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hcompA1
     have hK2 := isComponentOf_map_mulEquiv hK1 eA1
     rw [Subgroup.map_top_of_surjective _ eA1.surjective] at hK2
     have hGU := GU E hE W Hf hsymm hsep
@@ -178,7 +139,7 @@ theorem sp8_comp (GU : GUBlockFacts) {s : ↥(StatedSp 4 (ZMod 2))} (hs3 : s ^ 3
       let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* (↥K2 ⧸ Subgroup.center ↥K2) :=
         QuotientGroup.congr (Subgroup.center ↥L) (Subgroup.center ↥K2) eLK2
           (Subgroup.map_center_eq eLK2)
-      refine ⟨KSubT.catalogIs_mono (fun i hi => Or.inl hi) (catalogIs_of_mulEquiv eQ.symm hcat),
+      refine ⟨S10.catalogIs_imp (fun i hi => Or.inl hi) (I2018.catalogIs_congr' eQ.symm hcat),
         fun hA6 => ?_⟩
       exfalso
       have h360 := card_of_catalogIs_alt6 hA6

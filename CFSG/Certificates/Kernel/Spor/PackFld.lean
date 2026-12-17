@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Spor.Chain
+import CFSG.Init.Core
 
 public section
 
@@ -8,22 +9,8 @@ namespace CFSG.KS.PackFld
 
 open CFSG.KC.Enum CFSG.KS
 
-theorem shl_eq (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-theorem shr_eq (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
-
-theorem mask_eq (w : Nat) : mask w = 2 ^ w - 1 := by
-  unfold mask
-  rw [shl_eq, Nat.one_mul]
-  rfl
-
-theorem testBit_pgM (w p j k : Nat) :
-    (pg w (mask w) p j).testBit k = (decide (k < w) && p.testBit (w * j + k)) := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← mask_eq]; rfl
-  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
-
 theorem pg_lt (w p j : Nat) : pg w (mask w) p j < 2 ^ w := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← mask_eq]; rfl
+  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← Raw.Orb.mask_eq']; rfl
   rw [e]
   exact Nat.and_lt_two_pow _ (by have := Nat.one_le_two_pow (n := w); omega)
 
@@ -71,7 +58,7 @@ theorem pg_of_fld {w X i : Nat} {g : Nat → Nat} (hX : Fld w X g) (hg : g i < 2
     pg w (mask w) X i = g i := by
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [testBit_pgM]
+  rw [PF.testBit_pgM]
   by_cases hk : k < w
   · simp [hk, hX i k hk]
   · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hg (Nat.pow_le_pow_right (by omega) (by omega)))]
@@ -125,25 +112,8 @@ theorem shr_zero_of_fld {n w X : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w
     omega
   rw [← hd, hX _ _ hk, hg _ hi, Nat.zero_testBit]
 
-theorem strictN_eqP (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem strictB_eqP (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
-
-theorem iteT {α : Type} {c : Prop} [Decidable c] {a b : α} (h : c) :
-    (if c then a else b) = a := by
-  simp [h]
-
-theorem iteF {α : Type} {c : Prop} [Decidable c] {a b : α} (h : ¬ c) :
-    (if c then a else b) = b := by
-  simp [h]
-
-theorem false_of_beq {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.noConfusion h
 
 theorem allBlk_of {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
     (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
@@ -168,9 +138,9 @@ theorem rec_blocks_of {f : Nat → Bool} : ∀ {q : Nat},
 
 theorem allN_of_forall {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) : allN n f = true := by
   have e6 : ∀ x : Nat, Nat.shiftLeft x (nat_lit 6) = x * 64 := fun x => by
-    rw [shl_eq]
+    rw [PF.shl_eq]
   have e64 : Nat.shiftRight n (nat_lit 6) = n / 64 := by
-    rw [shr_eq]
+    rw [PF.shr_eq]
   have er : Nat.land n (nat_lit 63) = n % 64 := Nat.and_two_pow_sub_one_eq_mod n 6
   change Bool.rec (motive := fun _ => Bool) false
       (Nat.rec (motive := fun _ => Bool) true
@@ -191,7 +161,7 @@ theorem fld_pmkH (w p q : Nat) : ∀ d lo, Fld w (pmkH w (mask w) p q d lo)
     have e : pmkH w (mask w) p q (d + 1) lo = Nat.lor (pmkH w (mask w) p q d lo)
         (Nat.shiftLeft (pmkH w (mask w) p q d (Nat.add lo (Nat.shiftLeft (nat_lit 1) d)))
           (Nat.mul w (Nat.shiftLeft (nat_lit 1) d))) := rfl
-    rw [e, shl_eq 1 d, Nat.one_mul]
+    rw [e, PF.shl_eq 1 d, Nat.one_mul]
     refine fld_congr (fld_double (F := fun x => pg w (mask w) p (pg w (mask w) q x))
       (x := lo) (y := Nat.add lo (2 ^ d)) (c := 2 ^ d)
       (fld_pmkH w p q d lo) (fld_pmkH w p q d _) rfl) ?_
@@ -227,7 +197,7 @@ theorem fld_pmkH8 (w p q : Nat) : ∀ d lo, Fld w (pmkH8 w (mask w) p q d lo)
     have e : pmkH8 w (mask w) p q (d + 1) lo = Nat.lor (pmkH8 w (mask w) p q d lo)
         (Nat.shiftLeft (pmkH8 w (mask w) p q d (Nat.add lo (Nat.shiftLeft (nat_lit 8) d)))
           (Nat.mul w (Nat.shiftLeft (nat_lit 8) d))) := rfl
-    rw [e, shl_eq 8 d]
+    rw [e, PF.shl_eq 8 d]
     refine fld_congr (fld_double (F := fun x => pg w (mask w) p (pg w (mask w) q x))
       (x := lo) (y := Nat.add lo (8 * 2 ^ d)) (c := 8 * 2 ^ d)
       (fld_pmkH8 w p q d lo) (fld_pmkH8 w p q d _) rfl) ?_
@@ -274,11 +244,6 @@ theorem fld_blk (w p q b lo : Nat) :
     exact h8
   · exact fld_pmkH w p q b lo
 
-theorem mod_two_pow_mono (n a k : Nat) : n % 2 ^ a ≤ n % 2 ^ (a + k) := by
-  have h := Nat.mod_mod_of_dvd n (Nat.pow_dvd_pow 2 (Nat.le_add_right a k))
-  rw [← h]
-  exact Nat.mod_le _ _
-
 theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
     Fld w (pcR n w (mask w) p q k b rem) (fun i => if n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + k) then
       pg w (mask w) p (pg w (mask w) q i) else 0)
@@ -292,23 +257,23 @@ theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
   | k + 1, b, rem, hr => by
     rw [pcR_succ]
     have hs : Nat.shiftRight rem (nat_lit 1) = n / 2 ^ (b + 1) := by
-      rw [shr_eq, hr, Nat.div_div_eq_div_mul, Nat.pow_one, ← Nat.pow_succ]
+      rw [PF.shr_eq, hr, Nat.div_div_eq_div_mul, Nat.pow_one, ← Nat.pow_succ]
     have ih := fld_pcR n w p q k (b + 1) _ hs
     have ek : b + 1 + k = b + (k + 1) := by omega
     rw [ek] at ih
     have hms := Nat.mod_pow_succ (x := n) (b := 2) (k := b)
-    have hmono := mod_two_pow_mono n (b + 1) k
+    have hmono := PF.mod_two_pow_mono n (b + 1) k
     rw [ek] at hmono
     cases h0 : Nat.beq rem (nat_lit 0)
     · cases h1 : Nat.beq (Nat.land rem (nat_lit 1)) (nat_lit 0)
-      · rw [strictN_eqP]
+      · rw [QMdlK.strictN_q]
         have hodd : n / 2 ^ b % 2 = 1 := by
-          have h1' : rem &&& 1 ≠ 0 := false_of_beq h1
+          have h1' : rem &&& 1 ≠ 0 := nbeq_ne h1
           rw [Nat.and_one_is_mod] at h1'
           rw [← hr]
           omega
         have hlo : Nat.sub n (Nat.shiftLeft rem b) = n % 2 ^ b := by
-          rw [shl_eq, hr, Nat.mod_eq_sub_mul_div, Nat.mul_comm]
+          rw [PF.shl_eq, hr, Nat.mod_eq_sub_mul_div, Nat.mul_comm]
           rfl
         rw [hlo]
         have hb := fld_or (fld_shl (n % 2 ^ b) (fld_blk w p q b (n % 2 ^ b))) ih
@@ -322,15 +287,15 @@ theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
           by_cases c2 : i - n % 2 ^ b < 2 ^ b
           · have c3 : ¬ (n % 2 ^ b + 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
             have c4 : n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1)) := by omega
-            rw [iteT c1, iteT c2, iteF c3, iteT c4, e, Nat.or_zero]
+            rw [PF.iteT c1, PF.iteT c2, PF.iteF c3, PF.iteT c4, e, Nat.or_zero]
           · by_cases c3 : n % 2 ^ b + 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))
             · have c4 : n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1)) := by omega
-              rw [iteT c1, iteF c2, iteT c3, iteT c4, Nat.zero_or]
+              rw [PF.iteT c1, PF.iteF c2, PF.iteT c3, PF.iteT c4, Nat.zero_or]
             · have c4 : ¬ (n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
-              rw [iteT c1, iteF c2, iteF c3, iteF c4, Nat.zero_or]
+              rw [PF.iteT c1, PF.iteF c2, PF.iteF c3, PF.iteF c4, Nat.zero_or]
         · have c3 : ¬ (n % 2 ^ b + 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
           have c4 : ¬ (n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
-          rw [iteF c1, iteF c3, iteF c4, Nat.zero_or]
+          rw [PF.iteF c1, PF.iteF c3, PF.iteF c4, Nat.zero_or]
       · have heven : n / 2 ^ b % 2 = 0 := by
           have h1' : rem &&& 1 = 0 := Nat.eq_of_beq_eq_true h1
           rw [Nat.and_one_is_mod] at h1'
@@ -370,9 +335,9 @@ theorem fld_pcomp {n : Nat} (w p q : Nat) (hn : n < 2 ^ 32) :
   rw [e, e0]
   by_cases hi : i < n
   · have c : 0 ≤ i ∧ i < n := ⟨Nat.zero_le i, hi⟩
-    rw [iteT c, iteT hi]
+    rw [PF.iteT c, PF.iteT hi]
   · have c : ¬ (0 ≤ i ∧ i < n) := fun hc => hi hc.2
-    rw [iteF c, iteF hi]
+    rw [PF.iteF c, PF.iteF hi]
 
 theorem pg_pcomp {n w p q i : Nat} (hn : n < 2 ^ 32) (hi : i < n) :
     pg w (mask w) (pcomp n w (mask w) p q) i = pg w (mask w) p (pg w (mask w) q i) := by
@@ -388,3 +353,35 @@ theorem pcomp_shr {n w p q : Nat} (hn : n < 2 ^ 32) (hw : 0 < w) :
 end CFSG.KS.PackFld
 
 end
+
+namespace CFSG.KS.OrdCanon
+open CFSG.KS.PackFld
+
+public theorem _root_.CertificateChecks.KernelJ4NP7850.fld_and7850 {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
+    Fld w (A &&& B) (fun i => g i &&& h i) := by
+  intro i k hk
+  rw [Nat.testBit_and, hA i k hk, hB i k hk, Nat.testBit_and]
+
+end CFSG.KS.OrdCanon
+
+namespace CFSG.KS.HNLocal.RowPf
+
+open CFSG.KS.PackFld in
+public theorem _root_.CertificateChecks.KernelJ4NP7850.fld_xor7850 {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
+    Fld w (A ^^^ B) (fun i => g i ^^^ h i) := by
+  intro i k hk
+  rw [Nat.testBit_xor, hA i k hk, hB i k hk, Nat.testBit_xor]
+
+end CFSG.KS.HNLocal.RowPf
+
+namespace CFSG.KC.J4Q
+open CFSG.KS.PackFld
+
+public theorem _root_.CertificateChecks.KernelJ4NP7850.fld_eq7850 {w X Y : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w X g)
+    (hY : Fld w Y g) : X = Y := by
+  apply Nat.eq_of_testBit_eq
+  intro p
+  have hd := Nat.div_add_mod p w
+  rw [← hd, hX _ _ (Nat.mod_lt _ hw), hY _ _ (Nat.mod_lt _ hw)]
+
+end CFSG.KC.J4Q

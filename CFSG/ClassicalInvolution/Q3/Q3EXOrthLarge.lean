@@ -205,8 +205,8 @@ theorem oddGlueFacts3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1) (h
     GlueFactsOn (modelFund 3 1 .POmegaOdd n) := by
   have hn3 : 3 ≤ n := hadm.2.2.1
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hM : modelUniv .POmegaOdd n 3 1 Fact.out =
       ⟨spinGroup (quadOdd n (GaloisField 3 1)), oddDatum n (GaloisField 3 1)⟩ := rfl
   have hsingle : FundamentalSingleClass .POmegaOdd (modelUniv .POmegaOdd n 3 1 Fact.out).D :=
@@ -260,7 +260,7 @@ theorem plusGlueFacts3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 1) 
   have hn4 : 4 ≤ n := by omega
   have hn3 : 3 ≤ n := by omega
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hM : modelUniv .POmegaPlus n 3 1 Fact.out =
       ⟨spinGroup (quadPlus n (GaloisField 3 1)), plusDatum n (GaloisField 3 1) hn3⟩ :=
     (rfl : modelUniv .POmegaPlus n 3 1 Fact.out =
@@ -311,8 +311,8 @@ theorem minusGlueFacts3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3 1
     GlueFactsOn (modelFund 3 1 .POmegaMinus n) := by
   have hn4 : 4 ≤ n := by omega
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hM : modelUniv .POmegaMinus n 3 1 Fact.out =
       ⟨spinGroup (quadMinus n (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2),
         minusDatum n (minusCoeffs_irr 3 1)⟩ := rfl
@@ -363,7 +363,7 @@ theorem minusGlueFacts3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3 1
     by_cases h6 : n = 6
     · subst h6
       exact EX.minus_twinWithinCentralizer_six3 h2 (minusCoeffs_irr 3 1)
-        (by rw [natCard_galoisField_three]; norm_num) hodd ctx.hQ
+        (by rw [Q3Z.natCard_galoisField_three]; norm_num) hodd ctx.hQ
     · exact fundSet_twinWithinCentralizer hodd ctx.hQ (by omega)
   exact ⟨hne, EX.FundTwinsExist.of_central3 hC (fun L hL => exists_isFundTwin_fundSet hodd hL),
     EX.FundHubUnique.of_central3 hC (fundSet_hubUnique hodd ctx.hQ (Or.inl (by omega))),
@@ -377,7 +377,7 @@ theorem plusFourCliqueFacts3 : CliqueFactsOn (modelFund 3 1 .POmegaPlus 4) := by
   have hadm : StatedLieAdmissible .POmegaPlus 4 3 1 := ⟨Nat.prime_three, le_rfl, le_rfl⟩
   have hn3 : 3 ≤ 4 := by norm_num
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hM : modelUniv .POmegaPlus 4 3 1 Fact.out =
       ⟨spinGroup (quadPlus 4 (GaloisField 3 1)), plusDatum 4 (GaloisField 3 1) hn3⟩ :=
     (rfl : modelUniv .POmegaPlus 4 3 1 Fact.out =
@@ -416,7 +416,7 @@ theorem plusFourCliqueFacts3 : CliqueFactsOn (modelFund 3 1 .POmegaPlus 4) := by
     have h := coe_ker_spinMatrix_quadPlus (n := 4) (K := GaloisField 3 1)
     rw [ker_spinMatrix] at h
     exact exists_kernel_elem h
-  have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero two_ne_zero_three
+  have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero two_ne_zero_gf3
   have hfam := isHypFam_of_pairs (fun i : Fin 4 => plusPair (GaloisField 3 1) i)
     (fun i j hij => plusPair_orth hij)
   exact ⟨hne, EX.FundHasClique.of_central3 hC (fundSet_hasClique_of_family hodd (le_refl 4) _ hfam),

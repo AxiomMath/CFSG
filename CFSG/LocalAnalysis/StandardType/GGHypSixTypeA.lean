@@ -76,7 +76,7 @@ theorem exists_projAut [Finite F] (hn : 3 ≤ n)
     ∃ α : MulAut (projectiveSL n F), ∀ y y' : SpecialLinearGroup (Fin n) F,
       ψ y' = c⁻¹ * ψ y * c → α (proj n F y) = proj n F y' := by
   have hperf : ⁅(⊤ : Subgroup (SpecialLinearGroup (Fin n) F)), ⊤⁆ = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn).commutator_eq_top
+    (ClassicalModels.specialLinear_isPerfect_of_three_le hn).commutator_eq_top
   choose ρ hρ using exists_conj_preimage hc
   have hmul : ∀ a b, proj n F (ρ (a * b)) = proj n F (ρ a) * proj n F (ρ b) := by
     intro a b
@@ -181,11 +181,6 @@ theorem graph_exp_eq_zero [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : Odd p) {A : 
       _ = 1 := h
   rw [eq_inv_of_mul_eq_one_right h1]
   exact inv_mem (mul_mem (pow_mem hsq k) (hE A σ))
-
-theorem transvection_mul_self [CharP F 2] {i j : Fin n} (hij : i ≠ j) (t : F) :
-    SpecialLinearGroup.transvection hij t * SpecialLinearGroup.transvection hij t = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, CharTwo.add_self_eq_zero,
-    SpecialLinearGroup.transvection_coeff_zero]
 
 theorem eq_one_of_mul_self_eq_one [CharP F 2] {c : F} (h : c * c = 1) : c = 1 := by
   have h2 : (c + 1) * (c + 1) = 0 := by
@@ -398,7 +393,7 @@ theorem conj_eq_of_conjAut (hm : 2 ≤ m) {c : G}
       ψ (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (m + 1) F D y) := by
   have hn : 3 ≤ m + 1 := by omega
   have hperf : ⁅(⊤ : Subgroup (SpecialLinearGroup (Fin (m + 1)) F)), ⊤⁆ = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn).commutator_eq_top
+    (ClassicalModels.specialLinear_isPerfect_of_three_le hn).commutator_eq_top
   set cD := CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (m + 1) F D
   set cA := CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (m + 1) F A
   have hkey : ∀ w, A₀⁻¹ * cA w * A₀ = cD w := by

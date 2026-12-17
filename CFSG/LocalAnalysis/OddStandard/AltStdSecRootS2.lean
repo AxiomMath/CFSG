@@ -31,9 +31,9 @@ theorem normalAltIdent_of_five_le {f : ℕ} (hf : 5 ≤ f) : NormalAltIdent n f 
   obtain ⟨hK, h5⟩ := eq_altSub_of_normal_quasisimple ht htA hKA hKt hKn hf eK
   refine ⟨hK, ?_⟩
   have h5' : 5 ≤ (fixFin t).card := h5
-  have h1 : Nat.card K = f.factorial / 2 := card_eq_of_equiv_alt (by omega) eK
+  have h1 : Nat.card K = f.factorial / 2 := card_of_alt (by omega) eK
   have h2 : Nat.card K = (fixFin t).card.factorial / 2 :=
-    card_eq_of_equiv_alt (by omega) ((MulEquiv.subgroupCongr hK).trans (altSubEquiv (fixFin t)))
+    card_of_alt (by omega) ((MulEquiv.subgroupCongr hK).trans (altSubEquiv (fixFin t)))
   have h3 : 2 ∣ f.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h4 : 2 ∣ (fixFin t).card.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h6 : (fixFin t).card.factorial = f.factorial := by omega

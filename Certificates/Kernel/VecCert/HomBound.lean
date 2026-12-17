@@ -5,6 +5,8 @@ public import CFSG.Sporadic.HS.Group
 public import CFSG.Sporadic.Bridge.Common
 import CFSG.Certificates.Kernel.Spor.OrdCanon
 public import CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,47 +20,6 @@ open CFSG.KC.Ord CFSG.KS.Ord CFSG.Sporadic.SmallF2 CFSG.Sporadic.Bridge
 @[expose] def RegsIn (d w S nb L H Lg : Nat) (RB : Nat → Nat) (s : Nat) : Prop :=
   ∀ r, 0 < r → r < s → validM 2 nb L H (RB r) = true ∧
     ordMat 2 d w S (RB r) ∈ Submonoid.closure (rootSet d w S Lg RB)
-
-private theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true :=
-  (andB_iff a b).1 h
-
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem brec_pres {Q : Nat → Prop} {x y : Nat} (c : Bool) (hx : Q x) (hy : Q y) :
-    Q (Bool.rec (motive := fun _ => Nat) x y c) := by
-  cases c
-  · exact hx
-  · exact hy
-
-private theorem nrec_pres {Q : Nat → Prop} {x : Nat} {s : Nat → Nat → Nat} (hx : Q x)
-    (hs : ∀ i a, Q a → Q (s i a)) : ∀ m, Q (Nat.rec (motive := fun _ => Nat) x s m)
-  | 0 => hx
-  | m + 1 => hs m _ (nrec_pres hx hs m)
-
-private theorem powR_pres {Q : Nat → Prop} {mul : Nat → Nat → Nat} {ONE M : Nat} (e : Nat)
-    (hmul : ∀ A B, Q A → Q B → Q (mul A B)) (hone : Q ONE) (hM : Q M) :
-    Q (powR mul ONE M e) := by
-  unfold powR
-  generalize (nat_lit 16) = m
-  apply nrec_pres hone
-  intro i a ha
-  rw [strictN_eq']
-  have hsq := brec_pres (Q := Q) (Nat.beq a ONE) (hmul a a ha ha) ha
-  exact brec_pres _ hsq (brec_pres _ (hmul _ _ hsq hM) hM)
-
-private theorem inv_mem_of_finite {M : Type*} [Monoid M] [Finite M] {C : Submonoid M} {x y : M}
-    (hx : x ∈ C) (hxy : x * y = 1) (hyx : y * x = 1) : y ∈ C := by
-  let u : Mˣ := ⟨x, y, hxy, hyx⟩
-  have : Finite Mˣ := Finite.of_injective (fun v : Mˣ => (v : M)) Units.val_injective
-  have hpos := (isOfFinOrder_of_finite u).orderOf_pos
-  have e : u⁻¹ = u ^ (orderOf u - 1) := by
-    calc u⁻¹ = u⁻¹ * u ^ orderOf u := by rw [pow_orderOf_eq_one, mul_one]
-      _ = u⁻¹ * (u * u ^ (orderOf u - 1)) := by rw [← pow_succ', Nat.sub_add_cancel hpos]
-      _ = u ^ (orderOf u - 1) := by rw [← mul_assoc, inv_mul_cancel, one_mul]
-  have hy : y = ((u ^ (orderOf u - 1) : Mˣ) : M) := by rw [← e]; rfl
-  rw [hy, Units.val_pow_eq_pow_val]
-  exact pow_mem hx _
 
 private noncomputable def chunkRun (RB : Nat → Nat) (mul : Nat → Nat → Nat) (vld : Nat → Bool)
     (ONE : Nat) : Nat → Nat → Nat → Nat :=
@@ -80,7 +41,7 @@ private theorem runSlp_cons (RB : Nat → Nat) (mul : Nat → Nat → Nat) (vld 
     runSlp RB mul vld ONE (C :: Cs) s =
       runSlp RB mul vld ONE Cs (chunkRun RB mul vld ONE (Nat.land C (nat_lit 255))
         (Nat.shiftRight C (nat_lit 8)) s) :=
-  strictN_eq' _ _
+  CFSG.KS.Ord.strictN_eqO _ _
 
 theorem slpSeg_sound {d w S T L H CM RM ONE LV HV nb Lg S0 S1 : Nat} {RB : Nat → Nat} {Cs : List Nat}
     (hc : constsOK 2 w S d T L H CM RM ONE LV HV = true) (hnb : nb = d * S)
@@ -118,28 +79,28 @@ theorem slpSeg_sound {d w S T L H CM RM ONE LV HV nb Lg S0 S1 : Nat} {RB : Nat �
           · intro h
             exact absurd h Bool.false_ne_true
           · intro h
-            obtain ⟨ha, h⟩ := andB_true' h
-            obtain ⟨hv, h⟩ := andB_true' h
-            obtain ⟨ha0, has⟩ := andB_true' ha
+            obtain ⟨ha, h⟩ := CFSG.KS.OrdCanon.andB_true h
+            obtain ⟨hv, h⟩ := CFSG.KS.OrdCanon.andB_true h
+            obtain ⟨ha0, has⟩ := CFSG.KS.OrdCanon.andB_true ha
             have hQa := hQ a (Nat.blt_eq.mp ha0) s hs (Nat.blt_eq.mp has)
             have hcs := validM_canon hc hv
             have hm := (mulR_sound hc hQa.1 hcs).2
             rw [Nat.eq_of_beq_eq_true h, hONE] at hm
             have hxy : ordMat 2 d w S (RB a) * ordMat 2 d w S (RB s) = 1 := hm.symm
-            exact ⟨hv, inv_mem_of_finite hQa.2 hxy (mul_eq_one_comm.1 hxy)⟩
+            exact ⟨hv, CFSG.inv_mem_of_finiteG hQa.2 hxy (mul_eq_one_comm.1 hxy)⟩
         · intro h
-          obtain ⟨ha, h⟩ := andB_true' h
-          obtain ⟨-, h⟩ := andB_true' h
-          obtain ⟨ha0, has⟩ := andB_true' ha
+          obtain ⟨ha, h⟩ := CFSG.KS.OrdCanon.andB_true h
+          obtain ⟨-, h⟩ := CFSG.KS.OrdCanon.andB_true h
+          obtain ⟨ha0, has⟩ := CFSG.KS.OrdCanon.andB_true ha
           have hQa := hQ a (Nat.blt_eq.mp ha0) s hs (Nat.blt_eq.mp has)
           have hp := powR_pres (Q := Q) e hmulQ ⟨hONEc, by rw [hONE]; exact C.one_mem⟩ hQa
           rw [← Nat.eq_of_beq_eq_true h] at hp
           exact ⟨CFSG.KS.OrdCanon.validM_of_canon hc hp.1, hp.2⟩
       · intro h
-        obtain ⟨ha, h⟩ := andB_true' h
-        obtain ⟨hb, h⟩ := andB_true' h
-        obtain ⟨ha0, has⟩ := andB_true' ha
-        obtain ⟨hb0, hbs⟩ := andB_true' hb
+        obtain ⟨ha, h⟩ := CFSG.KS.OrdCanon.andB_true h
+        obtain ⟨hb, h⟩ := CFSG.KS.OrdCanon.andB_true h
+        obtain ⟨ha0, has⟩ := CFSG.KS.OrdCanon.andB_true ha
+        obtain ⟨hb0, hbs⟩ := CFSG.KS.OrdCanon.andB_true hb
         have hQa := hQ a (Nat.blt_eq.mp ha0) s hs (Nat.blt_eq.mp has)
         have hQb := hQ b (Nat.blt_eq.mp hb0) s hs (Nat.blt_eq.mp hbs)
         have hp := hmulQ _ _ hQa hQb
@@ -158,13 +119,13 @@ theorem slpSeg_sound {d w S T L H CM RM ONE LV HV nb Lg S0 S1 : Nat} {RB : Nat �
     | zero => intro J s hs; exact hs
     | succ m ih =>
       intro J s hs
-      rw [chunkRun_succ, strictN_eq']
+      rw [chunkRun_succ, CFSG.KS.Ord.strictN_eqO]
       refine ih (Nat.shiftRight J (nat_lit 50)) _ ?_
       cases hb : andB (Nat.blt (nat_lit 0) s)
           (insOK RB (mulR 2 w S d T L H CM RM) (validM 2 (d * S) L H) ONE s
             (bitsN J (nat_lit 0) (nat_lit 50)))
       · exact hzero
-      · obtain ⟨h1, h2⟩ := andB_true' hb
+      · obtain ⟨h1, h2⟩ := CFSG.KS.OrdCanon.andB_true hb
         exact hins s _ hs (Nat.blt_eq.mp h1) h2
   have hrun : ∀ (Cs : List Nat) s, RegsIn d w S (d * S) L H Lg RB s →
       RegsIn d w S (d * S) L H Lg RB
@@ -193,7 +154,7 @@ theorem regsIn_roots {d w S L H nb Lg : Nat} {RB : Nat → Nat}
       intro hm h i hi1 him
       have h' : andB (rootsOK RB (validM 2 nb L H) 1 m)
           (Bool.rec (motive := fun _ => Bool) true (validM 2 nb L H (RB m)) (Nat.ble 1 m)) = true := h
-      obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h'
+      obtain ⟨h1, h2⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
       rcases Nat.lt_or_ge i m with h3 | h3
       · exact ih (by omega) h1 i hi1 h3
       · have : i = m := by omega
@@ -202,9 +163,6 @@ theorem regsIn_roots {d w S L H nb Lg : Nat} {RB : Nat → Nat}
         rw [hb] at h2
         exact h2
   exact key (Lg + 1) le_rfl hroot r hr0 hr
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  simpa [Nat.blt_eq] using h
 
 theorem le_range_of_hom (D : CFSG.Sporadic.SmallF2.Native.VecData) (P : TauCeti.GroupPresentation)
     {w S T L H CM RM ONE LV HV nb Lg Sfin hA hB : Nat} {RB RW : Nat → Nat}

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.McL
 public import CFSG.GH74.KGroups.Generic2
 public import Certificates.Certificate919241
+import Certificates.Kernel.Sporadic.McLC.Bool
+import Certificates.Kernel.Sporadic.McLC.Syl
 
 public section
 
@@ -19,12 +21,12 @@ private theorem invoOK_iff_sq {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (hT
   constructor
   · exact sq_eq_one_of_invoOK hT
   · intro h
-    rw [invoOK, allIn_eq_true]
+    rw [invoOK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hT i hi, hT _ (idx_lt g hi), ← idx_mul, ← pow_two, h, idx_one]
 
 theorem card_sq_S : Nat.card {x : S // (x : Equiv.Perm (Fin 275)) ^ 2 = 1} = 36 := by
-  obtain ⟨-, hrep, hcov, hdist⟩ := enumOK_spec hn sgens_perm sylow_check.1
+  obtain ⟨-, hrep, hcov, hdist⟩ := enumOK_spec CertificateChecks.KernelSpor.McLC.lt32 sgens_perm CertificateChecks.KernelSpor.McLC.sylow_ok.1
   set E := (mulClosureH 275 sgens.toArray capK).1 with hE
   have hnodup := nodup_of_hkeysDistinct (forall₂_tablePerm fun k hk => (hrep k hk).1) hdist
   have hmemL : ∀ g, g ∈ E.toList.map (tablePerm 275) ↔ g ∈ S := by
@@ -40,7 +42,7 @@ theorem card_sq_S : Nat.card {x : S // (x : Equiv.Perm (Fin 275)) ^ 2 = 1} = 36 
       exact Array.mem_toList_iff.mpr (Array.getElem_mem hk)
   rw [card_subtype_eq_countP S (E.toList.map (tablePerm 275)) hnodup hmemL
     fun g : Equiv.Perm (Fin 275) => g ^ 2 = 1, List.countP_map,
-    ← Certificates.certificate919241, sqOneCount]
+    ← CertificateChecks.Batch919241.sqOneCount_eq, sqOneCount]
   apply List.countP_congr
   intro T hT
   obtain ⟨k, hk, rfl⟩ := Array.getElem_of_mem (Array.mem_toList_iff.mp hT)

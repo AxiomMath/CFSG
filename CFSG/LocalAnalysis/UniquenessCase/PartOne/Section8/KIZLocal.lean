@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.BorelLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.TransLocal
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CommutatorCentralDecomposition
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -112,7 +113,7 @@ theorem eq_one_of_d2HeisLocalAt {i : TauCeti.CFSGIndex} {Pp : ℕ → Prop}
     rw [hφb]
     exact P.mul_mem hz₂Z.1 (P.pow_mem hbP lam)
   have hcomp : ⁅φ a, φ b⁆ = ⁅a ^ lam, b ^ lam⁆ :=
-    CFSG.GorensteinWalter.commutator_eq_of_central_decomposition hφa hφb
+    commutator_eq_of_central_decomposition hφa hφb
       (hz₁c (a ^ lam) (P.pow_mem haP lam)).symm
       (hz₁c (b ^ lam) (P.pow_mem hbP lam)).symm
       (hz₂c (a ^ lam) (P.pow_mem haP lam)).symm

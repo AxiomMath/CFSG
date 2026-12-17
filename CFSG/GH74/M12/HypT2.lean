@@ -8,12 +8,6 @@ namespace CFSG.GH74.M12
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.M12.Hyp CFSG.Blueprint
 
-theorem factorization_192_two : Nat.factorization 192 2 = 6 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
-  have h : (192 : ℕ) = 2 ^ 6 * 3 := by norm_num
-  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 theorem s_M12_asc03Hyp :
     ∀ z : M12Group, IsCentralInvolution z →
       Asc03Hyp M12Group z ∧
@@ -159,7 +153,7 @@ theorem t2_local_aux
     LocalHyp.of_mulEquiv ψ.symm (ψ.symm_apply_eq.2 hψz.symm) localHyp_centralizer_Jelt
   have hcardP'' : Nat.card ↥P'' = 64 := by
     have h := Sylow.card_eq_multiplicity P''
-    rw [card_G12, factorization_95040] at h
+    rw [card_G12, EvenSporadicStandard.Co3Std.CentT.factorization_95040_two] at h
     exact h.trans (by norm_num)
   have hcardP : Nat.card ↥(P : Subgroup G) = 64 := by
     rw [← hcardP'']
@@ -173,7 +167,7 @@ theorem t2_local_aux
       (by rw [hcardPC, hloc.card_eq, factorization_192_two]; norm_num)
   have hQP : ∀ q ∈ pCore 2 ↥(centralizer ({(w : G)} : Set G)), (q : G) ∈ (P : Subgroup G) := by
     intro q hq
-    have h1 := pCore_le_sylow SylC hq
+    have h1 := section9_pCore_le_sylow SylC hq
     rw [Sylow.coe_ofCard] at h1
     exact h1
   let ι0 : ↥(pCore 2 ↥(centralizer ({(w : G)} : Set G))) →* ↥(P : Subgroup G) :=

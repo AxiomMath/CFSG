@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13K0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13T
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQab
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -67,7 +68,7 @@ theorem c13K_card_base (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
   have hcomm : ∀ h ∈ baseGrp x₁ x₂, ∀ k ∈ V', h * k = k * h := by
     intro h hh k hk
     exact hc.Q_comm h (hbaseLeQ hh) k (hVleQ hk)
-  have hformula := card_sup_mul_card_inf (H := baseGrp x₁ x₂) (K := V') hcomm
+  have hformula := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' (A := baseGrp x₁ x₂) (B := V') hcomm
   rw [← hQeq, hVbot, Subgroup.card_bot, hVcard, IsZ4Z4E4.card hc.q_iso] at hformula
   omega
 
@@ -150,7 +151,7 @@ theorem c13K_ncard_tM (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
 
 theorem c13K_card_CM_t (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
     Nat.card ↥(ctxM t tau x₁ x₂ ⊓ centralizer ({t} : Set G)) = 384 := by
-  have h := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
+  have h := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
   rw [c13K_ncard_tM hc, hc.card_M] at h
   omega
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

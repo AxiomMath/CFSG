@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.LocalVocabulary
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.AltSixK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -305,10 +307,6 @@ theorem alt6_index_factorial_or {G : Type} [Group G] [Finite G] [IsSimpleGroup G
 instance alt6_isSimpleGroup : IsSimpleGroup (alternatingGroup (Fin 6)) :=
   alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
 
-theorem alt6_A6_card : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
 theorem alt6_stab0_maximal : ∀ H : Subgroup (Perm (Fin 6)), alt6_Stab0 < H →
     H ≤ alternatingGroup (Fin 6) → H = alternatingGroup (Fin 6) := by
   intro H hlt hHA
@@ -316,7 +314,7 @@ theorem alt6_stab0_maximal : ∀ H : Subgroup (Perm (Fin 6)), alt6_Stab0 < H →
   have hne : alt6_Stab0 ≠ H := hlt.ne
   have hdvd36 : Nat.card alt6_Stab0 ∣ Nat.card H := Subgroup.card_dvd_of_le hle
   have hdvd360 : Nat.card H ∣ 360 := by
-    rw [← alt6_A6_card]
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Subgroup.card_dvd_of_le hHA
   rw [alt6_stab0_card] at hdvd36
   obtain ⟨k, hk⟩ := hdvd36
@@ -328,7 +326,7 @@ theorem alt6_stab0_maximal : ∀ H : Subgroup (Perm (Fin 6)), alt6_Stab0 < H →
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHA).toEquiv
   have hLmul : Nat.card (H.subgroupOf (alternatingGroup (Fin 6))) *
       (H.subgroupOf (alternatingGroup (Fin 6))).index = 360 := by
-    rw [Subgroup.card_mul_index, alt6_A6_card]
+    rw [Subgroup.card_mul_index, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hidx := alt6_index_factorial_or (H.subgroupOf (alternatingGroup (Fin 6)))
   interval_cases k
   · norm_num at hdvd360
@@ -339,7 +337,7 @@ theorem alt6_stab0_maximal : ∀ H : Subgroup (Perm (Fin 6)), alt6_Stab0 < H →
       omega
     rcases hidx with h1 | h1
     · omega
-    · rw [h5, alt6_A6_card] at h1
+    · rw [h5, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
       norm_num [Nat.factorial] at h1
   · norm_num at hdvd360
   · norm_num at hdvd360
@@ -349,13 +347,13 @@ theorem alt6_stab0_maximal : ∀ H : Subgroup (Perm (Fin 6)), alt6_Stab0 < H →
       omega
     rcases hidx with h1 | h1
     · omega
-    · rw [h2, alt6_A6_card] at h1
+    · rw [h2, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
       norm_num [Nat.factorial] at h1
   · norm_num at hdvd360
   · norm_num at hdvd360
   · norm_num at hdvd360
   · norm_num at hdvd360
-  · exact Subgroup.eq_of_le_of_card_ge hHA (le_of_eq (by rw [alt6_A6_card, hk]))
+  · exact Subgroup.eq_of_le_of_card_ge hHA (le_of_eq (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hk]))
 
 end CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree
 

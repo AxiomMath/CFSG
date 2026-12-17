@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecERho
 public import CFSG.Quasithin.Vol2.Ch10SecFS1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -44,7 +46,7 @@ theorem false_of_orderOf_eq_three
   have hV := SecA.isElemAbelian_fsuVM hyp
   have h3 : 3 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
     obtain ⟨e⟩ := h2.1
-    rw [Nat.card_congr e.toEquiv, SecE.card_alt_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     norm_num
   have hxL0 : x ∈ fsuL0 T L := by
     rw [← h1013 G T L I hyp 3 Nat.prime_three (by norm_num) h3]
@@ -140,7 +142,7 @@ theorem false_of_orderOf_eq_three
       _ = (v * x) * c := by group
       _ = (x * v) * c := by rw [hvx]
       _ = x * (v * c) := by group
-  have hxT : x ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf
+  have hxT : x ∈ T := pCoreOf_le_of_isSylowTwoOf
     (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow le_sup_right) hxO
   obtain ⟨k, hk⟩ := hyp.fsu.sylow.1 ⟨x, hxT⟩
   have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by

@@ -145,11 +145,6 @@ end Pair
 
 section Lift
 
-omit [Finite G] in
-theorem card_map_subtype {K : Subgroup G} (P : Subgroup ↥K) :
-    Nat.card ↥(P.map K.subtype) = Nat.card ↥P :=
-  Nat.card_congr (Subgroup.equivMapOfInjective P K.subtype K.subtype_injective).toEquiv.symm
-
 theorem exists_elemAbelian_lift {K : Subgroup G} {X : Type*} [Group X] [Finite X]
     (α : ↥K →* X) (hα : Function.Surjective α) (hker : IsPGroup 2 ↥α.ker) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {E : Subgroup X} (hE : IsElemAbelian p E) (hEc : Nat.card ↥E = p ^ 2) :
@@ -193,7 +188,7 @@ theorem exists_elemAbelian_lift {K : Subgroup G} {X : Type*} [Group X] [Finite X
     rw [P.card_eq_multiplicity, hDcard, ha]
     congr 1
     rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.ne_zero),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.Prime.factorization_pow hp]
     simp [hp2]
   set F : Subgroup G := ((P : Subgroup ↥D).map D.subtype).map K.subtype with hF
@@ -216,7 +211,7 @@ theorem exists_elemAbelian_lift {K : Subgroup G} {X : Type*} [Group X] [Finite X
     have h1 : (⟨x, hx⟩ : ↥(P : Subgroup ↥D)) ^ p = 1 := hPinj (by rw [hc, map_one])
     have := congrArg (fun w : ↥(P : Subgroup ↥D) => (((w : ↥D) : ↥K) : G)) h1
     simpa using this
-  · rw [hF, card_map_subtype, Nat.card_congr (Subgroup.equivMapOfInjective _ D.subtype
+  · rw [hF, LocalAnalysis.GLTheoremA.Y10F.card_map_subtype, Nat.card_congr (Subgroup.equivMapOfInjective _ D.subtype
       D.subtype_injective).toEquiv.symm, hPcard]
 
 end Lift
@@ -250,12 +245,12 @@ theorem isSimpleGroup_of_not_le_normalizer
     set g : Q := ⟨h, hh⟩ with hg
     have hgL : L.map (MulAut.conj g).toMonoidHom = L := by
       have h1 : (L.map π).map (MulAut.conj (π g)).toMonoidHom = L.map π :=
-        A38.map_conj_eq_iff.mpr (by
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (by
           rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
           exact Subgroup.mem_top _)
       rw [C2A3Orbits.map_conj_map] at h1
-      exact hbij.injOn (C2A3Orbits.conj_mem_cComp_top hLc g) hLc h1
-    have h2 : g ∈ Subgroup.normalizer (L : Set Q) := A38.map_conj_eq_iff.mp hgL
+      exact hbij.injOn (C22Pf.map_conj_mem_cComp hLc g) hLc h1
+    have h2 : g ∈ Subgroup.normalizer (L : Set Q) := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hgL
     have h3 := (C2A3Orbits.mem_normalizer_map_subtype H L g).mpr h2
     rwa [hL, Subgroup.map_subgroupOf_eq_of_le hKH] at h3
   · have hS : IsSimpleGroup ↥(L.map π) := Vol2Native.L122A.isSimpleGroup_of_a38Types htypes

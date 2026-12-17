@@ -190,7 +190,7 @@ theorem as_D_1_3 : D_1_3 := by
   have := h.finite₁
   have := h.finite₂
   obtain ⟨e1, e2, -, e4, -⟩ := CFSG.Quasithin.SimsD1.ThreeGen.d13_general
-    CFSG.Quasithin.MS09.d125NonsolvableSQTK_holds
+    CFSG.Quasithin.d125NonsolvableSQTK_proved
     ⟨h.sylow₁, h.sylow₂, h.reduced, h.nontrivial, h.unique_max, h.centralizer, h.no_normal⟩
     hq hVR₂ c hc hser
   obtain ⟨g1, g3⟩ := as_D_1_3_one_three_general G G₁ G₂ T V M₂ h hq hVR₂ c hc hser

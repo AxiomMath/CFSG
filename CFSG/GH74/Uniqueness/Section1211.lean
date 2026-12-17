@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Section124
 public import CFSG.GH74.Uniqueness.Section128Index
 public import CFSG.GH74.Uniqueness.Section1212
 public import CFSG.GH74.Uniqueness.Section1213Meta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +24,7 @@ omit [Finite X] in
 theorem A5.isCentralInvolution_conj {s : X} (hs : IsCentralInvolution s) (g : X) :
     IsCentralInvolution (g * s * g⁻¹) := by
   obtain ⟨hs2, T, hsT, hcomm⟩ := hs
-  refine ⟨by rw [A5.orderOf_conj, hs2], g • T, (mem_smul_sylow_iff T g _).mpr ⟨s, hsT, rfl⟩,
+  refine ⟨by rw [Monster.GMS.orderOf_conj_aux, hs2], g • T, (mem_smul_sylow_iff T g _).mpr ⟨s, hsT, rfl⟩,
     fun y hy => ?_⟩
   obtain ⟨y₀, hy₀, rfl⟩ := (mem_smul_sylow_iff T g y).mp hy
   have h := hcomm y₀ hy₀
@@ -31,7 +35,7 @@ theorem A5.isCentralInvolution_conj {s : X} (hs : IsCentralInvolution s) (g : X)
 omit [Finite X] in
 theorem A5.eq_conjugate_inv {γ : Subgroup X} {g : X} {B : Subgroup X} (h : conjugate γ g = B) :
     γ = conjugate B g⁻¹ := by
-  rw [← h, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+  rw [← h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
 
 theorem A5.factorization_card_of_benderType
     {K : Type*} [Group K] [Finite K] {n i e : ℕ}
@@ -46,10 +50,10 @@ theorem A5.factorization_card_of_benderType
 theorem A5.factorization_card_of_benderSub
     {F : Subgroup X} {n i e : ℕ}
     (hB : BenderSub Z M F n i e) : (Nat.card F).factorization 2 = n * i := by
-  have hodd := A2.odd_card_center_of_benderSub hB
+  have hodd := Cor166.benderSub_odd_card_center hB
   have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥F)
   have hq : Nat.card (↥F ⧸ center ↥F) ≠ 0 := Nat.card_pos.ne'
-  rw [hc, Nat.factorization_mul hq hodd.pos.ne', Finsupp.add_apply,
+  rw [hc, Nat.factorization_mul hq hodd.pos.ne', add_apply,
     A5.factorization_card_of_benderType hB.bender,
     Nat.factorization_eq_zero_of_not_dvd
       (fun hd => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hd)), add_zero]
@@ -81,7 +85,7 @@ theorem A5.not_isCentralInvolution
       exact hx
     obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
     exact mul_mem_sup ha hb
-  have hcard := Sec128.card_sup_mul_card_inf_of_le_normalizer hBN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hBN
   rw [hsup] at hcard
   have hd1 : Nat.card C ∣ Nat.card (cenHull Z u) * Nat.card B := ⟨_, hcard.symm⟩
   have hdvd : Nat.card C ∣ Nat.card (cenHull Z u) * Nat.card c.D :=
@@ -91,7 +95,7 @@ theorem A5.not_isCentralInvolution
   have hne : Nat.card (cenHull Z u) * Nat.card c.D ≠ 0 :=
     mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'
   have h2 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hne).mp (hT.trans hdvd)
-  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h2
+  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h2
   have hn := hL.hn
   rcases h1210 c n i hL with ⟨hi, -, hall, hX⟩ | ⟨hi, -, hall, hX⟩ | ⟨-, -, hall, hX⟩
   · rw [(hall u hu hu2).1, A5.factorization_card_of_benderType hL.bender, hi] at h2
@@ -119,7 +123,7 @@ theorem A5.exists_fixed_of_involution (S : ZDSetup X Z M) {s : X} (hs : orderOf 
     (mem_smul_sylow_iff T' g _).mpr ⟨s, hs', rfl⟩
   rw [hg] at hgs
   refine ⟨conjugate M g, ⟨g, rfl⟩, ?_⟩
-  rw [S.prodDisc.conjugate_eq_iff_mem ⟨g, rfl⟩, mem_conjugate_iff]
+  rw [S.prodDisc.conjugate_eq_iff_mem ⟨g, rfl⟩, Bender.mem_conjugate_iff_mul_inv]
   exact hTM hgs
 
 theorem A5.exists_conj_mem_D
@@ -134,12 +138,12 @@ theorem A5.exists_conj_mem_D
   have hfix : ∀ {ε B : Subgroup X}, conjugate ε g = B → conjugate ε s = ε →
       conjugate B (g⁻¹ * s * g) = B := by
     intro ε B hεB hεs
-    rw [← hεB, conjugate_conjugate, show g * (g⁻¹ * s * g) = s * g by group,
-      ← conjugate_conjugate, hεs]
+    rw [← hεB, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g * (g⁻¹ * s * g) = s * g by group,
+      ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hεs]
   refine ⟨g⁻¹ * s * g, mem_inf.mpr ⟨?_, ?_⟩, ?_, isConj_iff.mpr ⟨g⁻¹, by group⟩⟩
   · exact (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp (hfix hg1 hsγ)
   · exact (S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩).mp (hfix hg2 hsδ)
-  · have := A5.orderOf_conj g⁻¹ s
+  · have := Monster.GMS.orderOf_conj_aux g⁻¹ s
     rwa [inv_inv, hs] at this
 
 end Fixed
@@ -153,10 +157,10 @@ theorem A5.mem_normalizer_of_swap (S : ZDSetup X Z M) (hL : LData c n i) {s : X}
     s * c.t ∈ c.D ∧ s ∈ normalizer (c.L : Set X) := by
   have ht2 : c.t * c.t = 1 := S.invariant.mul_self_eq_one c.ht
   have hd1 : s * c.t ∈ M := by
-    rw [← S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M), ← conjugate_conjugate, hs1,
-      conjugate_conjugate, ht2, conjugate_one]
+    rw [← S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M), ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hs1,
+      Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ht2, ComponentClassification.LiteratureLocal.conjugate_one']
   have hd2 : s * c.t ∈ conjugate M c.t := by
-    rw [← S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩, ← conjugate_conjugate, hs2]
+    rw [← S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hs2]
   have hdD : s * c.t ∈ c.D := mem_inf.mpr ⟨hd1, hd2⟩
   refine ⟨hdD, ?_⟩
   have hDN : s * c.t ∈ normalizer (c.L : Set X) := by
@@ -239,14 +243,14 @@ theorem A5.mem_of_swap
         have hfix : ∀ B : Subgroup X, conjugate B j = B →
             conjugate (conjugate B k⁻¹) s = conjugate B k⁻¹ := by
           intro B hB
-          rw [← hk, conjugate_conjugate, show k⁻¹ * (k * j * k⁻¹) = j * k⁻¹ by group,
-            ← conjugate_conjugate, hB]
+          rw [← hk, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show k⁻¹ * (k * j * k⁻¹) = j * k⁻¹ by group,
+            ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hB]
         have h1 := hfix M ((S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr hjM)
         have h2 := hfix (conjugate M c.t)
           ((S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩).mpr hjMt)
         have h3 := hone _ _ (conjugate_mem_omega (self_mem_omega M) k⁻¹)
           (conjugate_mem_omega ⟨c.t, rfl⟩ k⁻¹) h1 h2
-        exact hMt (conjugate_injective k⁻¹ h3).symm
+        exact hMt (OddStandard.SmallF3.Omega.s888_conjugate_injective k⁻¹ h3).symm
   · exfalso
     rcases hL.hi with hi1 | hi2
     · have hB : Bender.BenderType ↥c.L n 1 1 := hi1 ▸ hL.bender
@@ -264,7 +268,7 @@ theorem A5.mem_of_swap
             _ = (y : X) * s := by rw [h1]
         refine ⟨hL.invol y y.2 hyo, ?_⟩
         have hfixy : conjugate (conjugate γ₀ (y : X)) s = conjugate γ₀ (y : X) := by
-          rw [conjugate_conjugate, ← hsy, ← conjugate_conjugate, hsγ₀]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hsy, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hsγ₀]
         have := hone _ _ (conjugate_mem_omega hγ₀ _) hγ₀ hfixy hsγ₀
         exact (S.prodDisc.conjugate_eq_iff_mem hγ₀).mp this
       have hy₁1 : y₁ ≠ 1 := by
@@ -308,23 +312,23 @@ theorem A5.mem_of_unique_fixed
   have hconj : ∀ ε : Subgroup X,
       conjugate ε (g⁻¹ * s * g) = conjugate (conjugate (conjugate ε g⁻¹) s) g := by
     intro ε
-    simp only [conjugate_conjugate, mul_assoc]
+    simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
   have hδδ : conjugate (conjugate δ s) s = δ := by
-    rw [conjugate_conjugate, hss, conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hss, ComponentClassification.LiteratureLocal.conjugate_one']
   have hs'1 : conjugate M (g⁻¹ * s * g) = conjugate M c.t := by
     rw [hconj, ← A5.eq_conjugate_inv hg1, hg2]
   have hs'2 : conjugate (conjugate M c.t) (g⁻¹ * s * g) = M := by
     rw [hconj, ← A5.eq_conjugate_inv hg2, hδδ, hg1]
   have hs'o : orderOf (g⁻¹ * s * g) = 2 := by
-    have := A5.orderOf_conj g⁻¹ s
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ s
     rwa [inv_inv, hs] at this
   have hs'u : ∃! γ : Subgroup X, γ ∈ omega M ∧ conjugate γ (g⁻¹ * s * g) = γ := by
     refine ⟨conjugate γ₀ g, ⟨conjugate_mem_omega hγ₀ g, ?_⟩, ?_⟩
-    · rw [hconj, conjugate_conjugate_inv, hsγ₀]
+    · rw [hconj, Quasithin.H13.conjugate_conjugate_inv', hsγ₀]
     · rintro γ ⟨hγ, hγs⟩
       have h1 : conjugate (conjugate γ g⁻¹) s = conjugate γ g⁻¹ := by
         have h2 := congrArg (fun B => conjugate B g⁻¹) hγs
-        rwa [hconj, conjugate_conjugate_inv] at h2
+        rwa [hconj, Quasithin.H13.conjugate_conjugate_inv'] at h2
       have h2 := hγ₀u _ ⟨conjugate_mem_omega hγ g⁻¹, h1⟩
       rw [← h2, conjugate_inv_conjugate]
   have hmem := A5.mem_of_swap S h127 hL hs'o hs'u hs'1 hs'2

@@ -10,40 +10,16 @@ public meta import CFSG.GH74.KGroups.M11Tables
 public import CFSG.GH74.KGroups.CoverM11Inputs
 public meta import CFSG.GH74.KGroups.CoverM11Inputs
 public import Certificates.Certificate5113
-public import Certificates.Certificate5125
 public import Certificates.Certificate5126
+import Certificates.Kernel.KGroupsE.K5126
+import Certificates.Kernel.Misc.KGroups.C5113
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
 namespace CFSG.GH74.KGroups.M11
 
 open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Blueprint CFSG.GH74 CFSG.GH74.Generic Subgroup
-
-theorem fw_rels :
-    fw ^ 3 = 1 ∧ fw * sR ^ 4 * fw⁻¹ = sR ^ 4 ∧ fw * sR ^ 2 * fw⁻¹ = sT * sR :=
-  Certificates.certificate5113.1
-
-theorem fg_rels :
-    fg1 * sT * fg1⁻¹ = sR ^ 4 ∧ fg2 * sT * fg2⁻¹ = sT * sR ^ 2 :=
-  Certificates.certificate5113.2.1
-
-theorem fw_mem_check : Q.sift fw 0 = true :=
-  Certificates.certificate5113.2.2.1
-
-theorem fw_mem :
-    fw ∈ Q.originalSubgroup := (mem_iff_sift Q Q_ok fw).2 fw_mem_check
-
-theorem fg1_mem_check : Q.sift fg1 0 = true :=
-  Certificates.certificate5113.2.2.2.1
-
-theorem fg1_mem :
-    fg1 ∈ Q.originalSubgroup := (mem_iff_sift Q Q_ok fg1).2 fg1_mem_check
-
-theorem fg2_mem_check : Q.sift fg2 0 = true :=
-  Certificates.certificate5113.2.2.2.2
-
-theorem fg2_mem :
-    fg2 ∈ Q.originalSubgroup := (mem_iff_sift Q Q_ok fg2).2 fg2_mem_check
 
 theorem sR_mem :
     sR ∈ Q.originalSubgroup := by
@@ -68,9 +44,9 @@ theorem noTwoCover_M11
   obtain ⟨C, _, _, -, -, -, hperfC, hcard, ⟨eC⟩⟩ := exists_double_cover hperf hZ2 hZ hJ
   obtain ⟨eP⟩ := equiv_of_sporadic h
   let ε : C ⧸ Subgroup.center C ≃* Q.originalSubgroup := (eC.trans e).trans eP
-  have hrels := sd16_rels
-  have hfw := fw_rels
-  have hfg := fg_rels
+  have hrels := CertificateChecks.KernelKGroupsE.rel_5126K
+  have hfw := CertificateChecks.KernelMisc.C5113.fw_rels
+  have hfg := CertificateChecks.KernelMisc.C5113.fg_rels
   let π : C →* C ⧸ Subgroup.center C := QuotientGroup.mk' (Subgroup.center C)
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hπker : π.ker = Subgroup.center C := QuotientGroup.ker_mk' _
@@ -80,9 +56,9 @@ theorem noTwoCover_M11
     sq_eq_one_of_card_two (Subgroup.center C) hcard z (hπker ▸ hz)
   let X : C ⧸ Subgroup.center C := ε.symm ⟨sR, sR_mem⟩
   let Y : C ⧸ Subgroup.center C := ε.symm ⟨sT, sT_mem⟩
-  let W : C ⧸ Subgroup.center C := ε.symm ⟨fw, fw_mem⟩
-  let G1 : C ⧸ Subgroup.center C := ε.symm ⟨fg1, fg1_mem⟩
-  let G2 : C ⧸ Subgroup.center C := ε.symm ⟨fg2, fg2_mem⟩
+  let W : C ⧸ Subgroup.center C := ε.symm ⟨fw, CertificateChecks.KernelMisc.C5113.fw_mem⟩
+  let G1 : C ⧸ Subgroup.center C := ε.symm ⟨fg1, CertificateChecks.KernelMisc.C5113.fg1_mem⟩
+  let G2 : C ⧸ Subgroup.center C := ε.symm ⟨fg2, CertificateChecks.KernelMisc.C5113.fg2_mem⟩
   have hεX : (ε X : Equiv.Perm (Fin 11)) = sR := by simp [X]
   have hεY : (ε Y : Equiv.Perm (Fin 11)) = sT := by simp [Y]
   have hεW : (ε W : Equiv.Perm (Fin 11)) = fw := by simp [W]
@@ -102,7 +78,7 @@ theorem noTwoCover_M11
     rw [hεX, hεY, ← QS_closure, card_S] at h1
     omega
   have hJcard : Nat.card (C ⧸ Subgroup.center C) = 16 * 495 := by
-    rw [Nat.card_congr ε.toEquiv, card_group Q Q_ok, Q_valid.2]
+    rw [Nat.card_congr ε.toEquiv, card_group Q CertificateChecks.KernelMisc.M11C.valid, Q_valid.2]
   have hbot := ker_eq_bot_of_sd16 π hπ hperfC hZc hZ2' X Y W G1 G2 hy2 hyx hw3 hwx4 hwx2 hg1 hg2
     hS 495 hJcard (by decide)
   rw [hπker] at hbot

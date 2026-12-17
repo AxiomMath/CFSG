@@ -37,6 +37,10 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -60,23 +64,6 @@ theorem mem_conjSub {G : Type*} [Group G] {c : G} {N : Subgroup G} {x : G} :
   rw [Subgroup.mem_map_equiv]
   simp [MulAut.conj_symm_apply]
 
-theorem conjSub_centralizer {G : Type*} [Group G] (c g : G) :
-    Subgroup.centralizer ({c * g * c⁻¹} : Set G) =
-      (Subgroup.centralizer ({g} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc c⁻¹ * x * c * g = c⁻¹ * (x * (c * g * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * g * c⁻¹) * x) * c := by rw [h]
-      _ = g * (c⁻¹ * x * c) := by group
-  · intro h
-    calc x * (c * g * c⁻¹) = c * ((c⁻¹ * x * c) * g) * c⁻¹ := by group
-      _ = c * (g * (c⁻¹ * x * c)) * c⁻¹ := by rw [h]
-      _ = (c * g * c⁻¹) * x := by group
-
 theorem relIndex_conj {G : Type*} [Group G] (c : G) (H K : Subgroup G) :
     (H.map (MulAut.conj c).toMonoidHom).relIndex (K.map (MulAut.conj c).toMonoidHom) =
       H.relIndex K :=
@@ -88,7 +75,7 @@ theorem Radical.conj {G : Type*} [Group G] {y : G} {N : Subgroup G} (h : Radical
   have hcen : ∀ q, q ∈ Subgroup.centralizer ({c * y * c⁻¹} : Set G) ↔
       c⁻¹ * q * c ∈ Subgroup.centralizer ({y} : Set G) := by
     intro q
-    rw [conjSub_centralizer, Subgroup.mem_map_equiv]
+    rw [Assembly.Dichotomy.centralizer_conj_eq, Subgroup.mem_map_equiv]
     simp [MulAut.conj_symm_apply]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine hp.of_injective
@@ -131,7 +118,7 @@ theorem Radical.conj {G : Type*} [Group G] {y : G} {N : Subgroup G} (h : Radical
     have hf : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
     have e1 : (Subgroup.centralizer ({c⁻¹ * g * c} : Set G)).map (MulAut.conj c).toMonoidHom =
         Subgroup.centralizer ({g} : Set G) := by
-      have := conjSub_centralizer c (c⁻¹ * g * c)
+      have := Assembly.Dichotomy.centralizer_conj_eq c (c⁻¹ * g * c)
       rw [show c * (c⁻¹ * g * c) * c⁻¹ = g by group] at this
       exact this.symm
     have e2 : conjSub c N ⊓ Subgroup.centralizer ({g} : Set G) =
@@ -143,31 +130,6 @@ theorem Radical.conj {G : Type*} [Group G] {y : G} {N : Subgroup G} (h : Radical
       (MulAut.conj c).toMonoidHom).relIndex (N.map (MulAut.conj c).toMonoidHom)
     rw [relIndex_conj]
     exact key
-
-theorem exists_conj_pow_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hcard : (Nat.card G).factorization p = 1) {x y : G} (hx : orderOf x = p)
-    (hy : orderOf y = p) : ∃ g : G, ∃ k : ℕ, y = g * x ^ k * g⁻¹ := by
-  have hpx : Nat.card (Subgroup.zpowers x) = p ^ (Nat.card G).factorization p := by
-    rw [Nat.card_zpowers, hx, hcard, pow_one]
-  have hpy : Nat.card (Subgroup.zpowers y) = p ^ (Nat.card G).factorization p := by
-    rw [Nat.card_zpowers, hy, hcard, pow_one]
-  let P : Sylow p G := Sylow.ofCard (Subgroup.zpowers x) hpx
-  let Q : Sylow p G := Sylow.ofCard (Subgroup.zpowers y) hpy
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  have hQ : (Q : Subgroup G) = MulAut.conj g • Subgroup.zpowers x := by
-    rw [← hg, Sylow.coe_subgroup_smul, Sylow.coe_ofCard]
-  have hyQ : y ∈ (Q : Subgroup G) := by
-    rw [Sylow.coe_ofCard]
-    exact Subgroup.mem_zpowers y
-  rw [hQ] at hyQ
-  obtain ⟨t, ht, hty⟩ := (Subgroup.mem_smul_pointwise_iff_exists y (MulAut.conj g) _).1 hyQ
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
-  have hp0 : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  refine ⟨g, (n % (p : ℤ)).toNat, ?_⟩
-  have hn : x ^ n = x ^ ((n % (p : ℤ)).toNat) := by
-    rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ hp0.ne'), ← hx, zpow_mod_orderOf]
-  rw [← hn, ← hty]
-  simp [MulAut.smul_def, MulAut.conj_apply]
 
 theorem centralizer_pow_eq {G : Type*} [Group G] {y : G} {p : ℕ} (hp : p.Prime)
     (hy : orderOf y = p) {k : ℕ} (hk : ¬ p ∣ k) :
@@ -220,7 +182,7 @@ theorem lt_relIndex_of_sylow {G : Type*} [Group G] [Finite G] (K N : Subgroup G)
       simpa [mul_assoc] using this
   have hcen : Subgroup.centralizer ({g} : Set G) =
       (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj (c : G)).toMonoidHom := by
-    rw [hk', conjSub_centralizer, centralizer_pow_eq (by norm_num) hy5 hk5]
+    rw [hk', Assembly.Dichotomy.centralizer_conj_eq, centralizer_pow_eq (by norm_num) hy5 hk5]
   have hf : Function.Injective (MulAut.conj (c : G)).toMonoidHom := (MulAut.conj (c : G)).injective
   have e2 : N ⊓ Subgroup.centralizer ({g} : Set G) =
       (N ⊓ Subgroup.centralizer ({y} : Set G)).map (MulAut.conj (c : G)).toMonoidHom := by
@@ -246,13 +208,9 @@ theorem radical_of_centralizer_le {G : Type*} [Group G] (H E : Subgroup G) (y : 
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact hab e he y hy
 
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem lt_relIndex_inf_of_le {G : Type*} [Group G] [Finite G] {Q N : Subgroup G} (hQN : Q ≤ N)
     (C : Subgroup G) (h : 16 < C.relIndex Q) : 16 < (N ⊓ C).relIndex N := by
   rw [inf_comm, Subgroup.inf_relIndex_right]
-  exact lt_of_lt_of_le h (Subgroup.relIndex_le_of_le_right hQN (relIndex_ne_zero_of_finite C N))
+  exact lt_of_lt_of_le h (Subgroup.relIndex_le_of_le_right hQN (relIndex_ne_zero_of_finite' C N))
 
 end CFSG.Sporadic.J4.QT2

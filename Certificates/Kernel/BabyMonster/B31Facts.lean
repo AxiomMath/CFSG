@@ -19,11 +19,6 @@ local notation "sm" => stripMat
 
 set_option maxRecDepth 100000
 
-theorem b31_mul {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A C) : sm A * sm B = sm C := by
-  have e := stripMat_mul_of_allStrips (Ws := [B]) (by simp [hB]) hA h
-  simpa using e
-
 theorem b31_eq {A B C D : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
     (hC : wfMat C = true) (hD : wfMat D = true) (h : AllStrips [B] A (C.map (mulW [D]))) :
     sm A * sm B = sm C * sm D := by
@@ -67,15 +62,15 @@ theorem b31_mat : sm B31.a ^ 32 = sm B31.a ∧ sm B31.a ≠ 1 ∧
   have w16 : wfMat B31F.a16 = true := wfMat_of_allStrips (Ws := [B31F.a8]) w8
     (by bm_strips4 CFSG.KC.BM.B31F.c_a16 69)
   have p2 : sm B31F.a2 = sm B31.a ^ 2 := by
-    rw [← b31_mul wa wa (by bm_strips4 CFSG.KC.BM.B31F.c_a2 69), sq]
+    rw [← E35.mulA wa wa (by bm_strips4 CFSG.KC.BM.B31F.c_a2 69), sq]
   have p4 : sm B31F.a4 = sm B31.a ^ 4 := by
-    rw [← b31_mul w2 w2 (by bm_strips4 CFSG.KC.BM.B31F.c_a4 69), p2, ← pow_add]
+    rw [← E35.mulA w2 w2 (by bm_strips4 CFSG.KC.BM.B31F.c_a4 69), p2, ← pow_add]
   have p8 : sm B31F.a8 = sm B31.a ^ 8 := by
-    rw [← b31_mul w4 w4 (by bm_strips4 CFSG.KC.BM.B31F.c_a8 69), p4, ← pow_add]
+    rw [← E35.mulA w4 w4 (by bm_strips4 CFSG.KC.BM.B31F.c_a8 69), p4, ← pow_add]
   have p16 : sm B31F.a16 = sm B31.a ^ 16 := by
-    rw [← b31_mul w8 w8 (by bm_strips4 CFSG.KC.BM.B31F.c_a16 69), p8, ← pow_add]
+    rw [← E35.mulA w8 w8 (by bm_strips4 CFSG.KC.BM.B31F.c_a16 69), p8, ← pow_add]
   have h32 : sm B31F.a16 * sm B31F.a16 = sm B31.a :=
-    b31_mul w16 w16 (by bm_strips4 CFSG.KC.BM.B31F.ord_a 69)
+    E35.mulA w16 w16 (by bm_strips4 CFSG.KC.BM.B31F.ord_a 69)
   refine ⟨?_, notId_sound wa B31F.ne_a, ?_⟩
   · calc sm B31.a ^ 32 = sm B31.a ^ 16 * sm B31.a ^ 16 := by rw [← pow_add]
       _ = sm B31.a := by rw [← p16, h32]

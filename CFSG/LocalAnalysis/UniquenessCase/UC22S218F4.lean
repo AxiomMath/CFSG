@@ -30,6 +30,7 @@ import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
 import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -58,7 +59,7 @@ theorem uc22s218_f4_fieldAut_pow (hK : Nat.card K = 2 ^ (2 * a + 1))
     {σ : MulAut ↥(F4.reeGamma K a)} (hσ : σ ∈ (F4.reeGammaFieldAutHom K a).range) :
     ∃ j : ℕ, ∀ h ∈ (F4.reeFixedTorus K a).subgroupOf (F4.reeGamma K a), σ h = h ^ 2 ^ j := by
   obtain ⟨β, rfl⟩ := hσ
-  obtain ⟨j, hj⟩ := CFSG.RankThree.PartOne.AUTSL.exists_ringEquiv_eq_pow_two β
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius β
   refine ⟨j, fun h hh => ?_⟩
   obtain ⟨u, v, huv⟩ := rankOne_exists_torusPair_eq hK (Subgroup.mem_subgroupOf.1 hh)
   have e1 : ∀ w : Kˣ, Units.map β.toRingHom.toMonoidHom w = w ^ 2 ^ j := fun w => by
@@ -174,21 +175,6 @@ theorem uc22s218_f4_not_dvd_index {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hq
   have h2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h16)
   omega
 
-theorem uc22s218_f4_not_three_dvd {s : ℕ} (hs : Odd s) : ¬ 3 ∣ 2 ^ s - 1 := by
-  obtain ⟨k, rfl⟩ := hs
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  have h3 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [h2]
-    omega
-  generalize 2 ^ (2 * k + 1) = X at h3 ⊢
-  omega
-
 section Rank
 
 theorem uc22s218_f4_exists_model {Y : Type} [Group Y] {n : ℕ}
@@ -240,7 +226,7 @@ theorem uc22s218_f4_pRank_eq_two {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (hY : LieModel Y .twistedF4 0 2 n) {s r : ℕ} (hs : Odd s) (hsn : s ∣ n) (hr : r.Prime)
     (hrs : r ∣ 2 ^ s - 1) : CFSG.Open.pRank r (⊤ : Subgroup Y) = 2 := by
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
-  have hr3 : r ≠ 3 := fun h => uc22s218_f4_not_three_dvd hs (h ▸ hrs)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)
   refine le_antisymm (uc22s218_f4_pRank_le_two_of_five_le hY hr
     (hr.five_le_of_ne_two_of_ne_three hr2 hr3)) ?_
   obtain ⟨T, -, hT⟩ := uc22s218_f4_torus hY

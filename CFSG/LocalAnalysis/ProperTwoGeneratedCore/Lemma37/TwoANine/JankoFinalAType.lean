@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalAUK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,7 +20,7 @@ theorem card_E_sup_of_mem_K {k : G} (hk : k ∈ fr.K) (hk3 : orderOf k = 3) :
   have hbot : zpowers k ⊓ fr.E = ⊥ := by
     rw [eq_bot_iff, ← fr.E_inf_K, inf_comm]
     exact inf_le_inf_left _ (zpowers_le.mpr hk)
-  rw [sup_comm, card_sup_of_inf_eq_bot hle hbot, Nat.card_zpowers, hk3, fr.card_E]
+  rw [sup_comm, card_sup_mul hle hbot, Nat.card_zpowers, hk3, fr.card_E]
 
 include h p12 in
 theorem isConj_of_le_UK {e : G} (he : e ∈ fr.E) (he1 : e ≠ 1) {B : Subgroup G}
@@ -26,13 +28,13 @@ theorem isConj_of_le_UK {e : G} (he : e ∈ fr.E) (he1 : e ≠ 1) {B : Subgroup 
     IsConj e fr.s₃ := by
   have hle : fr.K ⊓ centralizer ({e} : Set G) ≤
       normalizer ((fr.U ⊓ centralizer ({e} : Set G) : Subgroup G) : Set G) := fun k hk =>
-    inf_mem_normalizer (p12.K_le_normalizer_U hk.1)
-      (mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp hk.2))
+    mem_normalizer_inf_of_mem (p12.K_le_normalizer_U hk.1)
+      (CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp hk.2))
   have hbot : fr.K ⊓ centralizer ({e} : Set G) ⊓ (fr.U ⊓ centralizer ({e} : Set G)) = ⊥ := by
     rw [eq_bot_iff, ← p12.U_inf_K]
     exact le_inf (inf_le_right.trans inf_le_left) (inf_le_left.trans inf_le_left)
   have hdvd := card_dvd_of_le ((hB.trans (UK_inf_le_of_mem h p12 he)))
-  rw [hcard, card_sup_of_inf_eq_bot hle hbot, card_U_inf_centralizer_E h p12 he he1,
+  rw [hcard, card_sup_mul hle hbot, card_U_inf_centralizer_E h p12 he he1,
     pow_succ', mul_comm] at hdvd
   have h3 : 3 ∣ Nat.card (fr.K ⊓ centralizer ({e} : Set G) : Subgroup G) :=
     Nat.dvd_of_mul_dvd_mul_right (by norm_num) hdvd
@@ -51,7 +53,7 @@ theorem isConj_of_le_UK {e : G} (he : e ∈ fr.E) (he1 : e ≠ 1) {B : Subgroup 
 include h in
 theorem S_inf_centralizer_W {m s : G} (hm : JankoChoiceM fr m) :
     fr.S ⊓ centralizer (Wof fr m s : Set G) = fr.P3bar := by
-  have hmW : m ∈ Wof fr m s := mem_sup_right (mem_zpowers m)
+  have hmW : m ∈ Wof fr m s := Subgroup.mem_sup_right (mem_zpowers m)
   refine le_antisymm ?_ (le_inf le_sup_left ?_)
   · rw [← h.S_inf_centralizer_m hm.mem_K hm.orderOf_m hm.mem_centralizer]
     exact inf_le_inf_left _ (centralizer_le (Set.singleton_subset_iff.mpr hmW))

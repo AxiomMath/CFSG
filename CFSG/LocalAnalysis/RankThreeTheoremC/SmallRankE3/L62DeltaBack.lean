@@ -11,7 +11,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (Bar barMk)
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (qs_injOn qs_ker qs_card_map)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (qs_injOn qs_card_map)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -41,7 +41,7 @@ theorem delta3_sup_prime {S : Subgroup H} {Q : Subgroup (Bar H)}
   · refine sup_le inf_le_right ?_
     intro x hx
     have hker : x ∈ (barMk H).ker := by
-      rw [qs_ker]
+      rw [KFactProofs.K2.pa_ker]
       exact hx
     rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hker]
     exact Q.one_mem
@@ -51,7 +51,7 @@ theorem delta3_sup_prime {S : Subgroup H} {Q : Subgroup (Bar H)}
     have hs : s ∈ S ⊓ Q.comap (barMk H) :=
       Subgroup.mem_inf.mpr ⟨hsS, Subgroup.mem_comap.mpr (by rw [hsr]; exact hpr)⟩
     have hd : s⁻¹ * r ∈ primeComplementCore (G := H) 3 := by
-      rw [← qs_ker, MonoidHom.mem_ker, map_mul, map_inv, hsr, inv_mul_cancel]
+      rw [← KFactProofs.K2.pa_ker, MonoidHom.mem_ker, map_mul, map_inv, hsr, inv_mul_cancel]
     have h := Subgroup.mul_mem_sup hs hd
     rwa [mul_inv_cancel_left] at h
 
@@ -93,7 +93,7 @@ theorem smallRankCaseDelta3_of_sylow {G : Type} [Group G] [Finite G] {P : Sylow 
     delta3_isCyclic hS3 hQS hcyc
   have hsup : ((S : Subgroup ↥M) ⊓ Q.comap (barMk ↥M)).map M.subtype ⊔
       rankThreePrimeCore 3 M = (Q.comap (barMk ↥M)).map M.subtype := by
-    rw [rankThreePrimeCore_eq_map_primeComplementCore 3 M, ← Subgroup.map_sup,
+    rw [stepA_primeCore_eq_map 3 M, ← Subgroup.map_sup,
       delta3_sup_prime hQS]
   have hsub : ((Q.comap (barMk ↥M)).map M.subtype).subgroupOf M = Q.comap (barMk ↥M) := by
     rw [← Subgroup.comap_subtype, Subgroup.comap_map_eq_self_of_injective hMinj]
@@ -138,6 +138,6 @@ theorem smallRankCaseDelta3_of_pCore {G : Type} [Group G] [Finite G] {P : Sylow 
     exact Subgroup.mem_subgroupOf.mp hs'
   exact smallRankCaseDelta3_of_sylow (P.subtype hPM) hSP (Q := CFSG.pCore 3 (Bar ↥M))
     CFSG.pCore_normal hcyc h9dvd
-    (CFSG.fitting_pCore_le_sylow ((P.subtype hPM).mapSurjective hsurj))
+    (BenderSuzuki.External.hkt_pCore_le_sylow ((P.subtype hPM).mapSurjective hsurj))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3

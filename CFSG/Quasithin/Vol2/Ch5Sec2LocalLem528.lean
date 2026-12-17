@@ -119,7 +119,7 @@ theorem stmt5_2_8_of (h526 : Stmt5_2_6) (h1284 : Lemma128Four) (hSz : Stmt5_2_8_
     have hSU : IsSU3 (2 ^ 2) (ModO2 (oTwoUpper H)) := by
       refine ⟨F, hFf, hFfin, by rw [hF]; norm_num, ⟨?_⟩⟩
       exact ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥(oTwoUpper H))).trans e).trans
+        (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥(oTwoUpper H))).trans e).trans
         (MulEquiv.subgroupCongr hEq)
     have hlist : A128FourList (ModO2 (oTwoUpper H)) :=
       Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr

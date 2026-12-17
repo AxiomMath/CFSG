@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TT119FSL
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9SU
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9UH
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

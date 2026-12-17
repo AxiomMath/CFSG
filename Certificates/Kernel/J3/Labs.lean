@@ -32,32 +32,6 @@ theorem labRangeK_sound {LB : Nat → Nat} {lo : Nat} : ∀ {k : Nat}, labRangeK
       subst this
       exact h1
 
-theorem allBelow_of {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) (hi : Nat) :
-    allBelow m hi f = true := by
-  have hg : ∀ i : Nat, (Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m)) = true := by
-    intro i
-    cases hb : Nat.blt i m
-    · rfl
-    · exact h i (Nat.le_of_ble_eq_true hb)
-  have inner : ∀ c k : Nat, Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-      Bool.rec (motive := fun _ => Bool) false ih2
-        (Bool.rec (motive := fun _ => Bool) true (f (Nat.add c l)) (Nat.blt (Nat.add c l) m))) k
-      = true := by
-    intro c k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      change Bool.rec (motive := fun _ => Bool) false _
-        (Bool.rec (motive := fun _ => Bool) true (f (Nat.add c k)) (Nat.blt (Nat.add c k) m)) = true
-      rw [hg]
-      exact ih
-  induction hi with
-  | zero => rfl
-  | succ hi ih =>
-    change Bool.rec (motive := fun _ => Bool) false _ _ = true
-    rw [inner]
-    exact ih
-
 theorem labsWF_of_ranges {LB : Nat → Nat} {nf CH S : Nat} (hS : nf ≤ S * CH)
     (h : ∀ s < S, labRangeK LB (s * CH) CH = true) : labsWF LB nf = true := by
   apply allBelow_of

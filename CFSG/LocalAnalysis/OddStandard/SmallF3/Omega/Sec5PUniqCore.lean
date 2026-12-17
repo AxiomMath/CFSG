@@ -36,7 +36,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -50,7 +49,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -66,6 +64,7 @@ public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -91,20 +90,20 @@ theorem sec5pu_oddCore_eq_bot {P : Type} [Group P] [Finite P] (hP : IsSL23Mod P)
 omit [Finite A] [Finite B] in
 theorem sec5pu_map_twoCoreIn_le (K : Subgroup A) (ρ : A →* B) :
     (twoCoreIn K).map ρ ≤ twoCoreIn (K.map ρ) := by
-  have hle : (twoCoreIn K).map ρ ≤ K.map ρ := Subgroup.map_mono (twoCoreIn_le_self K)
+  have hle : (twoCoreIn K).map ρ ≤ K.map ρ := Subgroup.map_mono (twoCoreIn_le K)
   refine le_twoCoreIn_of_normal hle ((isPGroup_twoCoreIn K).map ρ) ?_
   rw [Subgroup.normal_subgroupOf_iff hle]
   intro h p hh hp
   obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hh
   obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hp
   refine Subgroup.mem_map.mpr ⟨k * t * k⁻¹, ?_, by simp⟩
-  exact (Subgroup.normal_subgroupOf_iff (twoCoreIn_le_self K)).mp
-    (normal_subgroupOf_twoCoreIn K) t k ht hk
+  exact (Subgroup.normal_subgroupOf_iff (twoCoreIn_le K)).mp
+    (twoCoreIn_normal_in K) t k ht hk
 
 theorem sec5pu_oddCore_le_center (h : OddCentralCover ρ) {K : Subgroup A}
     (hbot : CFSG.oddCore ↥(K.map ρ) = ⊥) : CFSG.oddCore ↥K ≤ Subgroup.center ↥K := by
   have hc := sec63PT_oddCentralCover_subgroupMap h K
-  have hcomap := sec63PT_comap_oddCore_eq (ρ.subgroupMap K) hc.surjective hc.odd_card_ker
+  have hcomap := comap_oddCore_eq (ρ.subgroupMap K) hc.surjective hc.odd_card_ker
   intro x hx
   rw [← hcomap, hbot] at hx
   have hx1 : ρ (x : A) = 1 := by
@@ -115,11 +114,6 @@ theorem sec5pu_oddCore_le_center (h : OddCentralCover ρ) {K : Subgroup A}
   rw [Subgroup.mem_center_iff]
   intro g
   exact Subtype.ext (Subgroup.mem_center_iff.mp hxc g)
-
-theorem sec5pu_pow_two_pow {M : Type*} [Group M] {x : M} {k m : ℕ} (hk : x ^ 2 ^ k = 1)
-    (hm : k ≤ m) : x ^ 2 ^ m = 1 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
-  rw [pow_add, pow_mul, hk, one_pow]
 
 theorem sec5pu_map_twoCoreIn (h : OddCentralCover ρ) {K : Subgroup A} {y : A}
     (hy : orderOf y = 2) (hyK : y ∈ K) (hK : IsSL23Mod ↥K) (hcard : Nat.card ↥(K.map ρ) = 24) :
@@ -152,7 +146,7 @@ theorem sec5pu_map_twoCoreIn (h : OddCentralCover ρ) {K : Subgroup A} {y : A}
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := (isPGroup_twoCoreIn (K.map ρ)).exists_card_eq
     have hdvd : Nat.card ↥(twoCoreIn (K.map ρ)) ∣ 24 :=
-      hcard ▸ Subgroup.card_dvd_of_le (twoCoreIn_le_self (K.map ρ))
+      hcard ▸ Subgroup.card_dvd_of_le (twoCoreIn_le (K.map ρ))
     rw [hn] at hdvd ⊢
     have hn5 : n < 5 := by
       by_contra hcon

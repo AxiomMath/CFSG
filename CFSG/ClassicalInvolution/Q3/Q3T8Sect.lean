@@ -58,7 +58,7 @@ theorem genSection_layerHull (hΩ : HypOmegaModU (.sl2 3 1) Ω)
       hyp := hΛ'
       cls := Q3CL.classicalClause_of_modU hΛ'U
       oddCore := CFSG.ComponentClassification.OddCore.quotient_corefree ↥Y₀
-      gen := omegaGen_quotFamily_of_gen _ N₀ (omegaGen_restrictFamily_layerHull Y)
+      gen := Asc77.omegaGen_quotFamily_eq_top _ N₀ (omegaGen_restrictFamily_layerHull Y)
       aEmpty := C25J.aEmpty_quotFamily_gen hΛ hΛ' hN₀odd hΛA }
 
 theorem s26_genSection_omegaNbrGen {K : Subgroup G} (hΩ : HypOmegaModU (.sl2 3 1) Ω)
@@ -77,7 +77,7 @@ variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {z : Y}
 theorem natCard_quot_member (hz : IsClassicalMemberU (.sl2 3 1) L z) :
     Nat.card (↥L ⧸ classicalInvolutionOddCore ↥L) = Nat.card SL(2, GaloisField 3 1) := by
   obtain ⟨e⟩ := hz.nonempty_equiv_sl2Three (by norm_num : (3 : ℕ) ^ 1 = 3)
-  rw [Nat.card_congr e.toEquiv, natCard_sl2Three, natCard_sl2_galoisField_three]
+  rw [Nat.card_congr e.toEquiv, natCard_sl2Three, Q3Z.card_sl2_three]
 
 theorem natCard_isSylow2In_of_member {Ω : Set (Subgroup Y)} (hΩ : HypOmegaModU (.sl2 3 1) Ω)
     {K P : Subgroup Y} (hK : K ∈ Ω) (hP : IsSylow2In P K) :

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.MS93.S512NFF
 public import CFSG.Quasithin.MS93.S38EAFin
 public import CFSG.Quasithin.MS93.S38EAPU
 public import CFSG.Quasithin.MS93.S38EAZ
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -45,14 +46,14 @@ theorem four_le_card_comm_base (hb2 : 2 < critDist (puAmalgam h.le))
       Subgroup.zpowers ((puAmalgam h.le).ofA t) := by
     rw [imM, ← MonoidHom.map_zpowers,
       show Subgroup.zpowers (t : G) = (Subgroup.zpowers t).map M.subtype from
-        (MonoidHom.map_zpowers M.subtype t).symm, PU.map_subtype_subgroupOf]
+        (MonoidHom.map_zpowers M.subtype t).symm, map_subtype_subgroupOf_eq]
   have hrel := relIndex_centralizer_imM_eq h.le hUM htM
   rw [hzp] at hrel
   have hUZ : imM h.le (Uq M T L) ≤ ZM (puAmalgam h.le) (baseA _) := by
     rw [puAmalgam.zm_baseA]
     exact imM_mono h.le (Uq_le_Z0q h.L_le)
-  have hZab := commutator_zm_eq_bot (puAmalgam h.le) h.hyp20 hb2 (isMVtx_baseA _)
-    (isMVtx_baseA _) (by simp)
+  have hZab := commutator_zm_eq_bot (puAmalgam h.le) h.hyp20 hb2 (PU.isMVtx_baseA _)
+    (PU.isMVtx_baseA _) (by simp)
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hZab
   have hab : ∀ a ∈ imM h.le (Uq M T L), ∀ b ∈ imM h.le (Uq M T L), a * b = b * a :=
     fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hZab (hUZ ha)) b (hUZ hb)).symm
@@ -69,7 +70,7 @@ theorem four_le_card_comm_base (hb2 : 2 < critDist (puAmalgam h.le))
     refine ⟨key t x, fun hx => ?_⟩
     have := key t⁻¹ _ hx
     simpa [mul_assoc] using this
-  have : Finite ↥(imM h.le (Uq M T L)) := finite_imM' h.le _
+  have : Finite ↥(imM h.le (Uq M T L)) := S33.finite_imM_of_finite h.le _
   have hc := relIndex_le_card_commutator hab hN
   rw [hrel] at hc
   have hle : ⁅imM h.le (Uq M T L), Subgroup.zpowers ((puAmalgam h.le).ofA t)⁆ ≤
@@ -83,7 +84,7 @@ theorem four_le_card_comm_base (hb2 : 2 < critDist (puAmalgam h.le))
     exact ⟨t, Subgroup.mem_subgroupOf.mpr t.2, rfl⟩
   have : Finite ↥(ZM (puAmalgam h.le) (baseA _)) := by
     rw [puAmalgam.zm_baseA]
-    exact finite_imM' h.le _
+    exact S33.finite_imM_of_finite h.le _
   have : Finite ↥⁅ZM (puAmalgam h.le) (baseA _), Subgroup.zpowers ((puAmalgam h.le).ofA t)⁆ :=
     Finite.of_injective _ (Subgroup.inclusion_injective
       (Subgroup.le_normalizer_iff_commutator_le_left.mp hZn))
@@ -108,7 +109,7 @@ theorem four_le_card_comm_baseA (hb2 : 2 < critDist (puAmalgam h.le))
       (stab_le_normalizer_zm _ (baseA _))
   have : Finite ↥(ZM (puAmalgam h.le) (baseA _)) := by
     rw [puAmalgam.zm_baseA]
-    exact finite_imM' h.le _
+    exact S33.finite_imM_of_finite h.le _
   have : Finite ↥⁅ZM (puAmalgam h.le) γ, ZM (puAmalgam h.le) (baseA _)⁆ := by
     rw [Subgroup.commutator_comm]
     exact Finite.of_injective _ (Subgroup.inclusion_injective
@@ -125,7 +126,7 @@ theorem four_le_card_comm_zm (hb : critDist (puAmalgam h.le) = 4)
   have hadj : (puAmalgam h.le).treeGraph.Adj δ (geo _ δ γ 1) := adj_geo_one _ (by omega)
   have hνγ : (puAmalgam h.le).treeGraph.dist (geo _ δ γ 1) γ = 3 := by
     rw [dist_geo_right _ (by omega), hδγ]
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hδ (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hδ (PU.isMVtx_baseA _)
   have hadj' : (puAmalgam h.le).treeGraph.Adj (baseA _) (g • geo _ δ γ 1) := by
     rw [← hg]
     exact (adj_smul _ g _ _).mpr hadj
@@ -137,7 +138,7 @@ theorem four_le_card_comm_zm (hb : critDist (puAmalgam h.le) = 4)
     exact hc
   have hdB : (puAmalgam h.le).treeGraph.dist ((g' * g) • γ) (baseB _) <
       critDist (puAmalgam h.le) := by
-    rw [← hkν, MS93.dist_smul, tdist_comm, hνγ, hb]
+    rw [← hkν, PU.dist_smul, tdist_comm, hνγ, hb]
     norm_num
   have h4γ := four_le_card_comm_baseA h h4 (by omega) hc'.1 hc'.2.2 hdB
   rw [← hkδ, zm_smul, zm_smul, ← Subgroup.map_commutator,
@@ -279,7 +280,7 @@ theorem false_of_d6 (h : PUHyp M T L) (hD : XOffData M T)
   have : Finite ↥⁅Vv (puAmalgam h.le) (baseA _), ZM _ (geo _ (baseA _) α' 2)⁆ :=
     Finite.of_injective _ (Subgroup.inclusion_injective
       ((Subgroup.commutator_mono le_rfl (zm_le_vv _ hμ hαμ.le)).trans
-        ((EndSetup.comm_le_self _).trans hS.v_le)))
+        ((Subgroup.commutator_le_self _).trans hS.v_le)))
   have := Subgroup.card_le_of_le hsub
   omega
 

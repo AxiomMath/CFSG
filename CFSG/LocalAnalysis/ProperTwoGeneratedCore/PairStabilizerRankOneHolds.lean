@@ -18,15 +18,15 @@ theorem highRankPairWitnessTheorem
     (hgen : PairGenerationTheorem G) :
     HighRankPairWitnessTheorem G :=
   fun _ _ h _ hbeta _ ht hrank => high_rank_pair_witness hgen (noncentral_pair_action
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) suzukiOuterOdd
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) suzukiOuterOdd
       unitaryAutomorphismRealization) h
-    (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) hbeta ht hrank
+    (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) hbeta ht hrank
 
 theorem pairStabilizerRankOneTheorem_of_generation
     (hgen : PairGenerationTheorem G) :
     PairStabilizerRankOneTheorem G :=
   pairStabilizerRankOneTheorem (highRankPairWitnessTheorem hgen) (noncentral_pair_action
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) suzukiOuterOdd
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) suzukiOuterOdd
       unitaryAutomorphismRealization)
 
 end CFSG.ProperTwoGeneratedCore.HighRankPair

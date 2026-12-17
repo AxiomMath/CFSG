@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L3Facts
 import CFSG.GroupTheory.CentralizerMap
 import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,15 +14,10 @@ open Subgroup
 
 variable {X X' : Type*} [Group X] [Group X']
 
-private theorem mulAut_congr_conj (e : X ≃* X') (g : X) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem derivedCent_map (e : X ≃* X') (t : X) :
     (derivedCent t).map e.toMonoidHom = derivedCent (e t) := by
   unfold derivedCent
-  rw [Subgroup.map_commutator, CFSG.centralizer_singleton_map]
+  rw [Subgroup.map_commutator, map_centralizer_singleton_eq]
 
 theorem L3OddPointed.of_mulEquiv {t₀ : X} (h : L3OddPointed X t₀) (e : X ≃* X') :
     L3OddPointed X' (e t₀) where
@@ -55,7 +52,7 @@ theorem L3OddPointed.of_mulEquiv {t₀ : X} (h : L3OddPointed X t₀) (e : X ≃
     · obtain ⟨g, hg⟩ := hβinner
       refine ⟨e g, ?_⟩
       rw [hb', ← hg]
-      exact (mulAut_congr_conj e g).symm
+      exact (congr_conj_eq e g).symm
   quasi := by
     let hiso : ↥(derivedCent t₀) ≃* ↥(derivedCent (e t₀)) :=
       (Subgroup.equivMapOfInjective (derivedCent t₀) e.toMonoidHom e.injective).trans
@@ -83,7 +80,7 @@ theorem L3OddPointed.of_mulEquiv {t₀ : X} (h : L3OddPointed X t₀) (e : X ≃
     have hβ'eq : β' = ψ β := (ψ.apply_symm_apply β').symm
     have hψconj : ψ (MulAut.conj t₀) = MulAut.conj (e t₀) := by
       dsimp only [ψ]
-      exact mulAut_congr_conj e t₀
+      exact congr_conj_eq e t₀
     rcases h.cent β hβ2 hβt hβK with h1 | h1
     · left
       rw [hβ'eq, h1, map_one]

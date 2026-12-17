@@ -61,7 +61,7 @@ theorem FTS_tau_one_hall_fixed_centralizer
         (Nat.mem_primeFactors.2 ⟨hq, hd, Subgroup.index_ne_zero_of_finite⟩)
         (hπ q (Nat.mem_primeFactors.2 ⟨hq, hqd, Nat.card_pos.ne'⟩))
     rw [← hmul, hcardE₁,
-      Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hqidx, add_zero]
   obtain ⟨F₁, F₂, F₃, hsplit, -⟩ :=
     FNI_sigma_complement_three_factors h₁ G hamb04 M E ⟨hM, hsd⟩
@@ -69,7 +69,7 @@ theorem FTS_tau_one_hall_fixed_centralizer
     obtain ⟨g, hg⟩ := exists_map_conj_eq_of_isHallSubgroup
       (isHallSubgroup_iff_isHallPiSubgroup.2 hsplit.isHall_E₁)
       (isHallSubgroup_iff_isHallPiSubgroup.2 hE₁Hall)
-    have hF₁ : IsCyclic ↥(F₁.subgroupOf E) := isCyclic_subgroupOf hsplit.le_E₁ hsplit.isCyclic_E₁
+    have hF₁ : IsCyclic ↥(F₁.subgroupOf E) := isCyclic_subgroupOf_of_isCyclic hsplit.le_E₁ hsplit.isCyclic_E₁
     have h := (isCyclic_map_conj_iff (F₁.subgroupOf E) g).2 hF₁
     rw [hg] at h
     exact isCyclic_of_isCyclic_subgroupOf hE₁E h

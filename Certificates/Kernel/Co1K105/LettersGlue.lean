@@ -6,6 +6,9 @@ public import Certificates.Kernel.Co1K105.LettersChecks
 public import Certificates.Kernel.Co1Cover.Bridge
 public import Certificates.Kernel.Co1B.C2044
 import CFSG.Certificates.Kernel.Co1BInvSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -17,35 +20,11 @@ open CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KLie.CT CFSG.KC.Loop CertificateChecks.Kern
   CFSG.KD.Co1B CertificateChecks.KernelCo1B.C2044
 open CFSG.Sporadic.Co1Schreier.Native (mul inv one pow Rows)
 
-theorem lkg_strictB (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem lkg_andB (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem lkg_mulWK (A B : Nat) : mulWK A B = mulK A B := CFSG.KC.F2W.mulW_eq 24 A B
-
-theorem lkg_mul (A B : Nat) : mul (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulWK A B) := by
-  rw [lkg_mulWK]
-  exact mul_unpack A B
 
 theorem lkg_inv {G GI : Nat} (h : Nat.beq (mulWK G GI) oneK = true) :
     inv (unpackR 24 G) = unpackR 24 GI :=
   CFSG.KC.F2W.inv_unpackR (by rw [← CFSG.KC.F2W.mulW_eq]; exact Nat.eq_of_beq_eq_true h)
-
-theorem lkg_eqK_self (A : Nat) : eqK A A = true := Nat.beq_refl _
-
-theorem lkg_unpack_eq {A B : Nat} (h : eqK A B = true) : unpackR 24 A = unpackR 24 B := by
-  have h' := beq_unpack A B
-  rw [h] at h'
-  exact eq_of_beq h'
-
-theorem lkg_sh : Nat.shiftLeft 1 576 = 2 ^ 576 := by
-  change 1 <<< 576 = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-theorem lkg_rec (z : Nat) (s : Nat → Nat → Nat) (n : Nat) :
-    Nat.rec (motive := fun _ => Nat) z s (n + 1) = s n (Nat.rec (motive := fun _ => Nat) z s n) :=
-  rfl
 
 theorem lkg_eqK_can {A B : Nat} (hA : A < 2 ^ 576) (hB : B < 2 ^ 576) : eqK A B = Nat.beq A B := by
   change Nat.beq (A % Nat.shiftLeft 1 576) (B % Nat.shiftLeft 1 576) = _
@@ -69,7 +48,7 @@ theorem lkg_allN {f : Nat → Bool} : ∀ {n : Nat}, allN n f = true → ∀ i <
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
     have h' : andB (f n) (allN n f) = true := h
-    rw [lkg_andB, Bool.and_eq_true] at h'
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact lkg_allN h'.2 i hi
     · exact h'.1
@@ -107,7 +86,7 @@ theorem lkg_chunks (P : Nat → Nat → Bool) : ∀ (ch : List Nat) (c : Nat), l
   | x :: t, c, h, i, hi, k, hk, hp => by
     have h' : ((allN 40 fun k => Bool.rec (motive := fun _ => Bool) true (P (40 * c + k) (fget x k 9))
         (Nat.blt (40 * c + k) 512)) && lkChunks P t (c + 1)) = true := by
-      rw [← lkg_andB]
+      rw [← CertificateChecks.KernelCo1B.andB_eq_and]
       exact h
     rw [Bool.and_eq_true] at h'
     cases i with
@@ -141,13 +120,13 @@ theorem lkg_qElt (a : Nat) (QG : List Nat) (qs : List Rows)
       simp only [CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.bit_eq]
       cases hb : i.testBit n
       · rw [ite_eq_right (by simp)]
-      · rw [ite_eq_left rfl, hqs n (by omega), lkg_mul]
+      · rw [ite_eq_left rfl, hqs n (by omega), CertificateChecks.KernelCo1B.mul_unpackWK]
   unfold qElt lkQ
   simp only [key 8 le_rfl, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.bit_eq]
   cases hb : i.testBit 8
   · rw [ite_eq_right (by simp)]
     rfl
-  · rw [ite_eq_left rfl, lkg_mul]
+  · rw [ite_eq_left rfl, CertificateChecks.KernelCo1B.mul_unpackWK]
     rfl
 
 theorem lkg_word (x y len code : Nat) :
@@ -161,8 +140,8 @@ theorem lkg_word (x y len code : Nat) :
     simp only [CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.bit_eq, List.map_cons, List.map_nil,
       List.foldl_cons, List.foldl_nil]
     cases hb : code.testBit n
-    · rw [ite_eq_right (by simp), lkg_mul]
-    · rw [ite_eq_left rfl, lkg_mul]
+    · rw [ite_eq_right (by simp), CertificateChecks.KernelCo1B.mul_unpackWK]
+    · rw [ite_eq_left rfl, CertificateChecks.KernelCo1B.mul_unpackWK]
 
 theorem lkg_rows (a : Nat) (QG : List Nat) : ∀ (QL : List Nat) (i0 : Nat), lkRows a QG QL i0 = true →
     ∀ k (hk : k < QL.length), QL[k] < 2 ^ 576 ∧ eqK QL[k] (lkQ a QG (i0 + k)) = true
@@ -170,7 +149,7 @@ theorem lkg_rows (a : Nat) (QG : List Nat) : ∀ (QL : List Nat) (i0 : Nat), lkR
   | x :: t, i0, h, k, hk => by
     have h' : CFSG.KC.M1F2.strictB i0 (fun i => andB (andB (canK x) (eqK x (lkQ a QG i)))
         (lkRows a QG t (Nat.succ i))) = true := h
-    rw [lkg_strictB, lkg_andB, lkg_andB, Bool.and_eq_true, Bool.and_eq_true] at h'
+    rw [KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h'
     cases k with
     | zero =>
       refine ⟨?_, h'.1.2⟩
@@ -185,7 +164,7 @@ theorem lkg_ne (x : Nat) : ∀ t : List Nat, lkNe x t = true → x ∉ t
   | [], _ => List.not_mem_nil
   | y :: t, h => by
     have h' : andB (notB (Nat.beq x y)) (lkNe x t) = true := h
-    rw [lkg_andB, Bool.and_eq_true] at h'
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h'
     have hxy : x ≠ y := by
       intro e
       have h1 := h'.1
@@ -197,7 +176,7 @@ theorem lkg_dist : ∀ QL : List Nat, lkDist QL = true → QL.Nodup
   | [], _ => List.nodup_nil
   | x :: t, h => by
     have h' : andB (lkNe x t) (lkDist t) = true := h
-    rw [lkg_andB, Bool.and_eq_true] at h'
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h'
     exact List.nodup_cons.2 ⟨lkg_ne x t h'.1, lkg_dist t h'.2⟩
 
 theorem lkg_qTable {QL QG : List Nat} {qs : List Rows} {Q : Array Rows} (hlen : QL.length = 512)
@@ -232,20 +211,20 @@ theorem lkg_letter {QL : List Nat} (hcan : ∀ x ∈ QL, x < 2 ^ 576) {Q : Array
     (h : lkLetter (lkPack QL) (lkGetLL letters l) G GI = true) :
     letterOK one Q L l (unpackR 24 G) = true := by
   unfold lkLetter at h
-  rw [lkg_strictB, lkg_strictB, lkg_strictB, lkg_andB, lkg_andB, Bool.and_eq_true,
+  rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hlen : (lkGetLL letters l).length = 13 := by
-    rw [← lenL_eq]
+    rw [← KC.Co1Sub.lenL_eq_length]
     exact Nat.eq_of_beq_eq_true h2
   have hc := lkg_chunks _ _ 0 h3
   unfold letterOK
   simp only [lkg_inv h1, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq]
   have hL : ∀ i, L l i < 512 := fun i => Nat.mod_lt _ (by decide)
   refine ⟨?_, fun i hi => ⟨hL i, ?_⟩⟩
-  · rw [lkg_mul, one_eq, beq_unpack, Nat.eq_of_beq_eq_true h1]
-    exact lkg_eqK_self _
-  · rw [hQ i hi, hQ _ (hL i), lkg_mul, lkg_mul, beq_unpack]
+  · rw [CertificateChecks.KernelCo1B.mul_unpackWK, one_eq, beq_unpack, Nat.eq_of_beq_eq_true h1]
+    exact CertificateChecks.KernelCo1P.eqK_refl _
+  · rw [hQ i hi, hQ _ (hL i), CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK, beq_unpack]
     have hi40 : i / 40 < (lkGetLL letters l).length := by
       rw [hlen]
       omega
@@ -297,7 +276,7 @@ theorem lkg_hz : CFSG.Sporadic.Co1.CoverNative.eprodRows CFSG.Sporadic.Co1.Cover
     unpackR 24 (mulWK (mulWK oneK (getL oneK E 0)) (getL oneK E 1)) := by
   have h : ∀ eps : Array (Array Nat), CFSG.Sporadic.Co1.CoverNative.eprodRows eps 3 =
       mul (mul one eps[0]!) eps[1]! := fun _ => rfl
-  rw [h, lkg_eps (by decide), lkg_eps (by decide), one_eq, lkg_mul, lkg_mul]
+  rw [h, lkg_eps (by decide), lkg_eps (by decide), one_eq, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK]
 
 attribute [local irreducible] lkQL lkQG lkAI lkCI lkWI lkCodes IRS R0 R4 R5 E letters mulWK lkC
   lkPack D2.M D2.MI
@@ -313,7 +292,7 @@ theorem letters_k :
   rw [bray_eq, rr0, rr4, rr5, CertificateChecks.KernelCo1B.iotaA_eq, CertificateChecks.KernelCo1B.twoAQ_eq]
   have hh := lk_head
   unfold lkHead at hh
-  rw [lkg_strictB, lkg_andB, lkg_andB, Bool.and_eq_true, Bool.and_eq_true] at hh
+  rw [KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at hh
   obtain ⟨hA, hC, hZ⟩ := hh
   have hAi : inv (unpackR 24 R0) = unpackR 24 lkAI := lkg_inv hA
   have hC' : Nat.beq (mulWK lkCc lkCI) oneK = true := hC
@@ -322,15 +301,15 @@ theorem letters_k :
       (CFSG.Sporadic.Co1.CoverNative.eprodRows CFSG.Sporadic.Co1.Cover.epsRows 3))
       (unpackR 24 lkAI)) (unpackR 24 (getL oneK IRS 23))) 2) (unpackR 24 R0) = unpackR 24 lkCc := by
     have hp : ∀ X, pow X 2 = mul (mul one X) X := fun _ => rfl
-    rw [lkg_hz, lkg_mul, lkg_mul, lkg_mul, hp, one_eq, lkg_mul, lkg_mul, lkg_mul]
+    rw [lkg_hz, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK, hp, one_eq, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK]
     unfold lkCc lkC
     simp only [CFSG.KC.F2W.strictN_eq]
   have hg := lk_gens
   unfold lkGens at hg
-  rw [lkg_andB, Bool.and_eq_true] at hg
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hg
   have hlen : lkQL.length = 512 := by
     have h1 := Nat.eq_of_beq_eq_true hg.1
-    rw [← lenL_eq, h1]
+    rw [← KC.Co1Sub.lenL_eq_length, h1]
   have hrows := lkg_rows _ _ _ 0 lk_rows
   have hget : ∀ k (hk : k < 512), getL 0 lkQL k = lkQL[k]'(by rw [hlen]; exact hk) := fun k hk => by
     rw [getL_eq, List.getElem?_eq_getElem (by omega), Option.getD_some]
@@ -350,15 +329,15 @@ theorem letters_k :
     have hr := (hrows i (by omega)).2
     rw [Nat.zero_add] at hr
     rw [hm, lkg_qElt _ lkQG _ (fun j hj => lkg_qs hj), hget i hi]
-    exact (lkg_unpack_eq hr).symm
+    exact (KC.Co1BSpin.beq_of_eqK hr).symm
   unfold co1KLettersCheck
   simp only [hAi, hc, hci, Bool.and_eq_true, List.all_eq_true, List.mem_range]
   refine ⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [lkg_mul, one_eq, beq_unpack, Nat.eq_of_beq_eq_true hA]
-    exact lkg_eqK_self _
-  · rw [lkg_mul, one_eq, beq_unpack, Nat.eq_of_beq_eq_true hC']
-    exact lkg_eqK_self _
-  · rw [lkg_hz, lkg_mul, lkg_mul, beq_unpack]
+  · rw [CertificateChecks.KernelCo1B.mul_unpackWK, one_eq, beq_unpack, Nat.eq_of_beq_eq_true hA]
+    exact CertificateChecks.KernelCo1P.eqK_refl _
+  · rw [CertificateChecks.KernelCo1B.mul_unpackWK, one_eq, beq_unpack, Nat.eq_of_beq_eq_true hC']
+    exact CertificateChecks.KernelCo1P.eqK_refl _
+  · rw [lkg_hz, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK, beq_unpack]
     exact hZ
   · refine lkg_qTable hlen hcan' (lkg_dist _ lk_dist) hQ (fun j hj => ?_) (fun j hj => lkg_qs hj)
     have h := lkg_allN hg.2 j hj
@@ -368,7 +347,7 @@ theorem letters_k :
     rw [hp] at h
     exact h
   · intro i hi
-    rw [lkg_eps hi, lkg_mul, lkg_mul]
+    rw [lkg_eps hi, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK]
     interval_cases i
     · exact lkg_letter hcan hQ _ lk_e0
     · exact lkg_letter hcan hQ _ lk_e1
@@ -382,13 +361,13 @@ theorem letters_k :
     · exact lkg_letter hcan hQ _ lk_e9
     · exact lkg_letter hcan hQ _ lk_e10
   · intro j hj
-    rw [lkg_ws hj, lkg_word, lkg_mul, lkg_mul]
+    rw [lkg_ws hj, lkg_word, CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK]
     interval_cases j
     · exact lkg_letter hcan hQ _ lk_w0
     · exact lkg_letter hcan hQ _ lk_w1
     · exact lkg_letter hcan hQ _ lk_w2
     · exact lkg_letter hcan hQ _ lk_w3
-  · rw [lkg_bray (by decide), lkg_bray (by decide), lkg_bray (by decide), lkg_mul, lkg_mul]
+  · rw [lkg_bray (by decide), lkg_bray (by decide), lkg_bray (by decide), CertificateChecks.KernelCo1B.mul_unpackWK, CertificateChecks.KernelCo1B.mul_unpackWK]
     exact lkg_letter hcan hQ _ lk_h
   · rw [lkg_bray (by decide)]
     exact lkg_letter hcan hQ _ lk_b0

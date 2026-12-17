@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22vg
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,11 +57,6 @@ theorem s16c7_normal_subgroupOf {Γ : Type*} [Group Γ] {H A : Subgroup Γ} (_hH
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     simpa using hn (b : Γ) b.2 (x : Γ) hx⟩
 
-theorem s16c7_eq_of_subgroupOf_eq {Γ : Type*} [Group Γ] {B H H' : Subgroup Γ} (hH : H ≤ B)
-    (hH' : H' ≤ B) (h : H.subgroupOf B = H'.subgroupOf B) : H = H' := by
-  have h1 := Subgroup.subgroupOf_inj.1 h
-  rwa [inf_eq_left.2 hH, inf_eq_left.2 hH'] at h1
-
 theorem s16c7_isComponentOf_map {Γ : Type*} [Group Γ] {B : Subgroup Γ} {Q : Type*} [Group Q]
     (e : Q ≃* ↥B) {H : Subgroup Γ} (hHB : H ≤ B) (hsub : CFSG.Open.IsSubnormal H B)
     (hq : CFSG.Open.IsQuasisimple ↥H) :
@@ -74,13 +70,6 @@ theorem s16c7_isComponentOf_map {Γ : Type*} [Group Γ] {B : Subgroup Γ} {Q : T
       ((H.subgroupOf B).equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm.trans
         (Subgroup.subgroupOfEquivOfLe hHB)
     exact CFSG.Open.IsQuasisimple.of_mulEquiv ι hq
-
-omit [Finite G] in
-theorem s16c7_barSub_sup (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) {X₁ X₂ : Subgroup G}
-    (h₁ : X₁ ≤ stabTil V₀ V) (h₂ : X₂ ≤ stabTil V₀ V) :
-    barSub V₀ V hV (X₁ ⊔ X₂) = barSub V₀ V hV X₁ ⊔ barSub V₀ V hV X₂ := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
 
 omit [Finite G] in
 theorem s16c7_barSub_map_conj (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) {m : G}
@@ -143,12 +132,12 @@ theorem s16c7_lift_factors (D : Data G) (h119 : R119W D) {V : Subgroup G}
     have h1 : (barSub ⊥ V hV K₁).subgroupOf (Mbar D.M ⊥ V hV) =
         H₁.subgroupOf (Mbar D.M ⊥ V hV) := by
       rw [← he K₁ hK₁M, hK₁bar, hmapmap]
-    exact s16c7_eq_of_subgroupOf_eq (barSub_mono ⊥ V hV hK₁M) hH₁M h1
+    exact eq_of_subgroupOf_eq (barSub_mono ⊥ V hV hK₁M) hH₁M h1
   have hbar₂ : barSub ⊥ V hV K₂ = H₂ := by
     have h1 : (barSub ⊥ V hV K₂).subgroupOf (Mbar D.M ⊥ V hV) =
         H₂.subgroupOf (Mbar D.M ⊥ V hV) := by
       rw [← he K₂ hK₂M, hK₂bar, hmapmap]
-    exact s16c7_eq_of_subgroupOf_eq (barSub_mono ⊥ V hV hK₂M) hH₂M h1
+    exact eq_of_subgroupOf_eq (barSub_mono ⊥ V hV hK₂M) hH₂M h1
   have hH₁ne : H₁ ≠ ⊥ := by
     intro h
     have := card_eq_of_isL3 hL₁
@@ -192,7 +181,7 @@ theorem s16c7_lift_factors (D : Data G) (h119 : R119W D) {V : Subgroup G}
         have h1 := he _ hK'M
         rw [hb, Subgroup.map_bot, heq] at h1
         apply hne
-        refine s16c7_eq_of_subgroupOf_eq (barSub_mono ⊥ V hV hKjM) (bot_le) ?_
+        refine eq_of_subgroupOf_eq (barSub_mono ⊥ V hV hKjM) (bot_le) ?_
         rw [← h1, Subgroup.bot_subgroupOf]
       refine uc22p22d_mbarImage_ne D.M V hK' (uc22p20e_cComp_of_calC hKj) hne' hbot ?_
       apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
@@ -228,7 +217,7 @@ theorem s16c7_lift_factors (D : Data G) (h119 : R119W D) {V : Subgroup G}
         rw [h, hmapself K₂ k hk]
       exact Subgroup.map_injective (MulAut.conj k).injective h2
   refine ⟨K₁, K₂, hK₁, hK₂, hK₁₂, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [s16c7_barSub_sup ⊥ V hV (hK₁M.trans hMs) (hK₂M.trans hMs), hbar₁, hbar₂, hsup]
+  · rw [s16h_uelem_barSub_sup ⊥ V hV (hK₁M.trans hMs) (hK₂M.trans hMs), hbar₁, hbar₂, hsup]
   · intro m hm
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show (K₁ ⊔ K₂).map (MulAut.conj m).toMonoidHom = K₁ ⊔ K₂

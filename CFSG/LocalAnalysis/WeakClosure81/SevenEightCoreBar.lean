@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreSym
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreQ
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -174,12 +175,6 @@ theorem Hyp78.odd_card_barSub {V H E J L N : Subgroup G} (h : Hyp78 V H E J L) {
   exact hNodd
 
 omit [Finite G] in
-private theorem seven_eight_core_bar_relIndex_conjSubgroup (A B : Subgroup G) (k : G) :
-    (conjSubgroup A k).relIndex (conjSubgroup B k) = A.relIndex B := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.relIndex_map_map_of_injective A B (MulAut.conj k⁻¹).injective
-
-omit [Finite G] in
 private theorem seven_eight_core_bar_relIndex_sup_right {H J K : Subgroup G}
     (hKH : K ≤ H) (hJH : J ≤ H) [hJn : (J.subgroupOf H).Normal] :
     J.relIndex (K ⊔ J) = J.relIndex K := by
@@ -237,8 +232,8 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
     intro d hd
     obtain ⟨k, hkS, rfl⟩ := mem_barSet.mp hd
     obtain ⟨U, hU, hkU, -⟩ := hkS
-    have hUe : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet h.elemAbelian hU.1
-    have h2 : (k : G) * (k : G) = 1 := elemAbelian_mul_self hUe hkU
+    have hUe : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU.1
+    have h2 : (k : G) * (k : G) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUe hkU
     rw [← map_mul, show k * k = 1 from Subtype.ext h2, map_one]
   ·
     refine le_antisymm ?_ ?_
@@ -258,7 +253,7 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
             have hJk : conjSubgroup J k = J :=
               conjSubgroup_eq_iff_mem_normalizer.mpr (hJnormH hkH)
             have hstep : (conjSubgroup J k).relIndex (conjSubgroup V k) = J.relIndex V :=
-              seven_eight_core_bar_relIndex_conjSubgroup J V k
+              relIndex_conjSubgroup_eq J V k
             rw [hJk, hV2] at hstep
             exact hstep
           have hUnotJ : ¬ U ≤ J := by
@@ -352,8 +347,8 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
         rw [mem_conjSubgroup_iff]
         rwa [show g * (g⁻¹ * v * g) * g⁻¹ = v by group]
       have hVg_e : IsElemAbelian 2 (conjSubgroup V g) :=
-        isElemAbelian_of_mem_omegaSet h.elemAbelian hcgmem
-      have hgv2 : (g⁻¹ * v * g) * (g⁻¹ * v * g) = 1 := elemAbelian_mul_self hVg_e hgvmem
+        nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hcgmem
+      have hgv2 : (g⁻¹ * v * g) * (g⁻¹ * v * g) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hVg_e hgvmem
       have hgvJ : g⁻¹ * v * g ∉ J := by
         intro hmem
         apply hvJ
@@ -372,7 +367,7 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
             map_mul, map_mul, map_inv, inv_inv]
       refine ⟨a, haΔ, ?_⟩
       have : Fact (Nat.Prime 2) := Nat.fact_prime_two
-      have hVe : IsElemAbelian 2 V := isElemAbelian_of_mem_omegaSet h.elemAbelian h.mem
+      have hVe : IsElemAbelian 2 V := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian h.mem
       have hVleH : V ≤ H := h.omega_le V h.mem
       have hbarV : barSub H φ V = Subgroup.zpowers (φ ⟨v, hVH⟩) := by
         have hcardV : Nat.card (barSub H φ V) = 2 := by
@@ -382,7 +377,7 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
           mem_barSub.mpr ⟨⟨v, hVH⟩, hv, rfl⟩
         have hle : Subgroup.zpowers (φ ⟨v, hVH⟩) ≤ barSub H φ V :=
           Subgroup.zpowers_le.mpr hvb_mem
-        have hvv : v * v = 1 := elemAbelian_mul_self hVe hv
+        have hvv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hVe hv
         have hvb2 : (φ ⟨v, hVH⟩) ^ 2 = 1 := by
           rw [pow_two, ← map_mul,
             show (⟨v, hVH⟩ : ↥H) * ⟨v, hVH⟩ = 1 from Subtype.ext hvv, map_one]
@@ -395,7 +390,7 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
       have hbarCg : barSub H φ (conjSubgroup V g) = Subgroup.zpowers a := by
         rw [show barSub H φ (conjSubgroup V g) =
             conjSubgroup (barSub H φ V) (φ ⟨g, hgH⟩) from
-          barSub_conjSubgroup φ V ⟨g, hgH⟩, hbarV]
+          DichCfg.w16q_barSub_conjSubgroup φ V ⟨g, hgH⟩, hbarV]
         show conjSubgroup (Subgroup.zpowers (φ ⟨v, hVH⟩)) (φ ⟨g, hgH⟩) = Subgroup.zpowers a
         rw [CFSG.Quasithin.conjSubgroup, MonoidHom.map_zpowers]
         congr 1
@@ -537,5 +532,58 @@ theorem Hyp78.sevenEightFrame {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
       _ = φ ((w * uH) ^ 3) := (map_pow φ _ 3).symm
       _ = φ 1 := by rw [hEq]
       _ = 1 := map_one φ
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.WeakClosure81.SevenK
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {C : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
+
+omit [Finite G] in
+public theorem wc813pbar_barPre_barSub (hφ : IsBarMap H C φ) {Y : Subgroup G}
+    (hCY : C ≤ Y) (hYH : Y ≤ H) : barPre H φ (barSub H φ Y) = Y := by
+  ext g
+  simp only [mem_barPre, mem_barSub]
+  constructor
+  · rintro ⟨hg, y, hyY, hyφ⟩
+    have hker : ((⟨g, hg⟩ : ↥H) * y⁻¹) ∈ φ.ker := by
+      rw [MonoidHom.mem_ker, map_mul, map_inv, hyφ]
+      group
+    have hC : g * (y : G)⁻¹ ∈ C := by
+      have h' := (hφ.ker_iff ((⟨g, hg⟩ : ↥H) * y⁻¹)).mp hker
+      simpa using h'
+    have hg' : g = (g * (y : G)⁻¹) * (y : G) := by group
+    rw [hg']
+    exact Y.mul_mem (hCY hC) hyY
+  · intro hgY
+    exact ⟨hYH hgY, ⟨⟨g, hYH hgY⟩, hgY, rfl⟩⟩
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
+
+omit [Finite G] in
+public theorem barPre_top : barPre H φ (⊤ : Subgroup Q) = H := by
+  ext g
+  rw [mem_barPre]
+  exact ⟨fun h => h.1, fun h => ⟨h, trivial⟩⟩
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
+
+omit [Finite G] in
+public theorem wc813pbd_barPre_mono {A B : Subgroup Q} (hAB : A ≤ B) :
+    barPre H φ A ≤ barPre H φ B := by
+  intro g hg
+  obtain ⟨hgH, hgA⟩ := mem_barPre.mp hg
+  exact mem_barPre.mpr ⟨hgH, hAB hgA⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

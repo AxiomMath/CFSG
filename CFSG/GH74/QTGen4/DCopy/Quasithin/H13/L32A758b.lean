@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A758b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A758a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A769c
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -149,8 +150,8 @@ theorem false_of_cent_F4 (h : Hyp147 G T L V) (hMod : StmtL32NModule_F4)
       hLTV (sup_le_sup_right (L32NSet14.Setting.L1_le.trans inf_le_left) T hg)
     have hgQ : g ∈ Subgroup.normalizer (pCoreOf 2 (hz T V) : Set G) :=
       le_normalizer_pCoreOf 2 _ (hF.L₁T_le_H hg)
-    rw [← conjSub_eq_self_iff, hH₀, conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_self_iff.mpr hgV, conjSub_eq_self_iff.mpr hgQ]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hH₀, conjSub_inf, ← conjSub_centralizer,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr hgV, ASVolI.burnsideF437_conjSub_eq_iff.mpr hgQ]
   exact false_of_hyperplane_F4 h h1222 h1332 h1334 hF inf_le_left hne hidx hN
 
 namespace Ctx753
@@ -277,7 +278,7 @@ theorem zα_p0_false_F4 (C : Ctx753 T L V K)
       rw [show u * b * u⁻¹ * b⁻¹ = u * (b * u⁻¹ * b⁻¹) by group, C.θG_mul e huU hbu,
         C.θG_conj E hbH (inv_mem huU), C.θG_inv e huU, map_inv, hu, hbe,
         M755.g2QAct_sEltG_code (by norm_num) hc',
-        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r),
+        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r),
         ← M755.ptQ_xor hc' (M755.actC_mem _ (by decide) c' hc'), Nat.xor_comm, hc'e]
     have hcU : u * b * u⁻¹ * b⁻¹ ∈ conjClosure V (hz T V) := le_conjClosure V _ hcV
     have hmem : (u * b * u⁻¹ * b⁻¹)⁻¹ * v ∈ V := mul_mem (inv_mem hcV) hv
@@ -353,7 +354,7 @@ theorem not_zα_le_F4 (C : Ctx753 T L V K)
       ↥((L ⊔ T) ⊔ hz T V)) : G) * g = l⁻¹ * ((k : G) * g) := by
     rw [Subgroup.coe_mul, mul_assoc]
   have hHU : conjSub l⁻¹ (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ (inv_mem hlH))
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ (inv_mem hlH))
   refine C.zα_p0_false_F4 E hG h1332 h1334 hVL hV₂ h13314 h1222 N' hz1 hzne ?_ ?_
   · rw [hx', conjSub_mul, ← hHU]
     exact conjSub_mono _ hZU

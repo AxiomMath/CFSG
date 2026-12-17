@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltFin
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8L1Swap
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem sb_le_normalizer_alt7 (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J)
     Sb ≤ normalizer (J : Set A) := by
   by_contra hns
   have h := L1.swap_card_sq hfr hJ hZ hns
-  rw [Nat.card_congr e.toEquiv, card_alt_fin (by norm_num)] at h
+  rw [Nat.card_congr e.toEquiv, card_altGroup (by norm_num)] at h
   revert h
   decide
 

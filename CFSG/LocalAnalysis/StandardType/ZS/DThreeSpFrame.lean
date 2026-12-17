@@ -34,6 +34,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -64,7 +65,7 @@ private lemma frameComb_repr {m : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMo
     e.repr (frameComb c i) (Sum.inl (ii k)) = frameCoeff i k := by
   have hik : ∀ p : Fin 4, (ii p = ii k) ↔ p = k := fun p =>
     ⟨fun h => hii h, fun h => by rw [h]⟩
-  simp only [frameComb, map_add, map_smul, hc, Finsupp.add_apply, Finsupp.smul_apply,
+  simp only [frameComb, map_add, map_smul, hc, add_apply, _root_.smul_apply,
     Module.Basis.repr_self_apply, Sum.inl.injEq, hik, smul_eq_mul]
   fin_cases k <;> simp [frameCoeff]
 
@@ -109,7 +110,7 @@ private lemma bilin_list_sum_left_eq_zero {V : Type*} [AddCommGroup V] [Module (
 private lemma list_prod_spT_apply {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {b : LinearMap.BilinForm (ZMod 2) V} (hb : b.IsAlt) :
     ∀ {L : List V} {x : V}, (∀ v ∈ L, ∀ w ∈ L, b v w = 0) → (∀ v ∈ L, b x v = 1) →
-      (((L.map (spT (f := b) hb)).prod : LinearMap.BilinForm.isometryGroup b) :
+      (((L.map (spT (f := b) hb)).prod : LinearMap.isometryGroup b) :
         V ≃ₗ[ZMod 2] V) x = x + L.sum := by
   intro L
   induction L with
@@ -125,8 +126,8 @@ private lemma list_prod_spT_apply {V : Type} [AddCommGroup V] [Module (ZMod 2) V
     have hb1 : b (x + L.sum) v = 1 := by
       rw [map_add, LinearMap.add_apply, hx v hv, hLv, add_zero]
     rw [List.map_cons, List.prod_cons, List.sum_cons]
-    change ((spT (f := b) hb v : LinearMap.BilinForm.isometryGroup b) : V ≃ₗ[ZMod 2] V)
-      ((((L.map (spT (f := b) hb)).prod : LinearMap.BilinForm.isometryGroup b) :
+    change ((spT (f := b) hb v : LinearMap.isometryGroup b) : V ≃ₗ[ZMod 2] V)
+      ((((L.map (spT (f := b) hb)).prod : LinearMap.isometryGroup b) :
         V ≃ₗ[ZMod 2] V) x) = x + (v + L.sum)
     rw [ih (x := x) horth' hx', spT_apply (f := b) hb, hb1, one_smul]
     abel
@@ -187,11 +188,11 @@ private lemma apply_f0_basis {m : ℕ}
   constructor
   · have h := hpairs (ii 0) (ii 0)
     rw [ite_eq_left rfl] at h
-    rwa [CFSG.LargeExtraspecial.OrthoF2.isAlt_symm (f := b) halt] at h
+    rwa [alt_comm (β := b) halt] at h
   · intro k hk
     have h := hpairs (ii k) (ii 0)
     rw [ite_eq_right (fun hik => hk (hii hik)),
-      CFSG.LargeExtraspecial.OrthoF2.isAlt_symm (f := b) halt] at h
+      alt_comm (β := b) halt] at h
     exact h
 
 private lemma commute_list_prod_spT {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
@@ -210,10 +211,10 @@ private lemma commute_list_prod_spT {V : Type} [AddCommGroup V] [Module (ZMod 2)
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv
     exact hpair i
   have hfix_w : ((((List.ofFn w).map (spT (f := b) hb)).prod :
-      LinearMap.BilinForm.isometryGroup b) : V ≃ₗ[ZMod 2] V) x = x := by
+      LinearMap.isometryGroup b) : V ≃ₗ[ZMod 2] V) x = x := by
     rw [list_prod_spT_apply (b := b) hb hLorth hLpair, hsum, add_zero]
   have hfix : (((List.ofFn (fun i : Fin 8 => spT (f := b) hb (w i))).prod :
-      LinearMap.BilinForm.isometryGroup b) : V ≃ₗ[ZMod 2] V) x = x := by
+      LinearMap.isometryGroup b) : V ≃ₗ[ZMod 2] V) x = x := by
     rw [List.ofFn_comp' w (fun v => spT (f := b) hb v)]
     exact hfix_w
   rw [commute_iff_eq]
@@ -240,7 +241,7 @@ private lemma scalarFrame_frameComb {m : ℕ} (hm : 4 ≤ m)
     (e : Basis (Fin m ⊕ Fin m) (ZMod 2) (Fin (2 * m) → ZMod 2))
     (hinl : ∀ i j, b (e (Sum.inl i)) (e (Sum.inl j)) = 0)
     (hpairs : ∀ i j, b (e (Sum.inl i)) (e (Sum.inr j)) = if i = j then 1 else 0) :
-    ∃ (d : Fin 8 → LinearMap.BilinForm.isometryGroup b) (g : LinearMap.BilinForm.isometryGroup b),
+    ∃ (d : Fin 8 → LinearMap.isometryGroup b) (g : LinearMap.isometryGroup b),
       ScalarFrame {h | ∃ v, v ≠ 0 ∧ h = spT (f := b) halt v} d g ∧ ∀ i, ¬ Commute g (d i) := by
   let ii : Fin 4 → Fin m := fun k => ⟨k.val, by omega⟩
   have hii : Function.Injective ii := fun p q h => Fin.ext (by simpa using congrArg Fin.val h)
@@ -281,7 +282,7 @@ private lemma scalarFrame_frameComb {m : ℕ} (hm : 4 ≤ m)
 theorem exists_scalarFrame_spT {m : ℕ} (hm : 4 ≤ m)
     {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2)} (halt : ∀ x, b x x = 0)
     (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :
-    ∃ (d : Fin 8 → LinearMap.BilinForm.isometryGroup b) (e : LinearMap.BilinForm.isometryGroup b),
+    ∃ (d : Fin 8 → LinearMap.isometryGroup b) (e : LinearMap.isometryGroup b),
       ScalarFrame {g | ∃ v, v ≠ 0 ∧ g = spT (f := b) halt v} d e ∧ ∀ i, ¬ Commute e (d i) := by
   have hbn : b.Nondegenerate := nondegenerate_of_isAlt halt hnd
   have hdim : Module.finrank (ZMod 2) (Fin (2 * m) → ZMod 2) = 2 * m :=

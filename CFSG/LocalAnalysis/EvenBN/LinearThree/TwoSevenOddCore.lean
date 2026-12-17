@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.TwoSeven
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -13,31 +17,9 @@ section Generic
 
 variable {X : Type*} [Group X]
 
-theorem exists_conj_of_odd_orderOf {x y : X} (hx : x * x = 1) (hy : y * y = 1)
-    (hodd : Odd (orderOf (x⁻¹ * y))) : ∃ m : X, m * x * m⁻¹ = y := by
-  set u := x⁻¹ * y with hu
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hxu : x * u * x⁻¹ = u⁻¹ := by
-    calc x * u * x⁻¹ = y * x⁻¹ := by rw [hu]; group
-      _ = y⁻¹ * x := by rw [hxinv, hyinv]
-      _ = u⁻¹ := by rw [hu, _root_.mul_inv_rev, inv_inv]
-  obtain ⟨j, hj⟩ := hodd
-  have h1 : x * u ^ j * x⁻¹ = (u ^ j)⁻¹ := by
-    rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, hxu, inv_pow]
-  have h2 : u ^ (2 * j) = u⁻¹ := by
-    have h3 : u ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one u
-    rw [pow_succ] at h3
-    exact eq_inv_of_mul_eq_one_left h3
-  refine ⟨u ^ j, ?_⟩
-  calc u ^ j * x * (u ^ j)⁻¹ = u ^ j * (x * u ^ j * x⁻¹)⁻¹ * x := by group
-    _ = u ^ j * u ^ j * x := by rw [h1, inv_inv]
-    _ = u ^ (2 * j) * x := by rw [← pow_add, two_mul]
-    _ = y := by rw [h2, hu, _root_.mul_inv_rev, inv_inv, mul_assoc, hx, mul_one, hyinv]
-
 theorem exists_conj_of_inv_mul_mem [Finite X] {R : Subgroup X} (hR : Odd (Nat.card R)) {x y : X}
     (hx : x * x = 1) (hy : y * y = 1) (hxy : x⁻¹ * y ∈ R) : ∃ m : X, m * x * m⁻¹ = y :=
-  exists_conj_of_odd_orderOf hx hy (hR.of_dvd_nat (Subgroup.orderOf_dvd_natCard R hxy))
+  exists_conj_of_odd_order hx hy (hR.of_dvd_nat (Subgroup.orderOf_dvd_natCard R hxy))
 
 theorem le_centralizer_of_conj_mul [Finite X] {R : Subgroup X} [hRn : R.Normal]
     (hR : Odd (Nat.card R)) {a z m : X} (ha : a * a = 1) (hz : z * z = 1)
@@ -55,9 +37,9 @@ theorem le_centralizer_of_conj_mul [Finite X] {R : Subgroup X} [hRn : R.Normal]
     exact ((Commute.zpow_zpow (show Commute a z from haz) i k)).eq
   have hmemB : ∀ b ∈ B, b = 1 ∨ b = a ∨ b = z ∨ b = a * z := by
     intro b hb
-    obtain ⟨v, hv, r, hr, rfl⟩ := OddStandard.Seitz77.mem_sup_of_commute hcomm hb
-    obtain h1 | h1 := SteinbergBV.OneOrTwoLayer.eq_one_or_eq_of_mem_zpowers ha2 hv <;>
-      obtain h2 | h2 := SteinbergBV.OneOrTwoLayer.eq_one_or_eq_of_mem_zpowers hz2 hr <;>
+    obtain ⟨v, hv, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
+    obtain h1 | h1 := ProperTwoGeneratedCore.involution_zpowers_elements ha2 hv <;>
+      obtain h2 | h2 := ProperTwoGeneratedCore.involution_zpowers_elements hz2 hr <;>
       rw [h1, h2]
     · exact Or.inl (one_mul 1)
     · exact Or.inr (Or.inr (Or.inl (one_mul z)))
@@ -74,8 +56,8 @@ theorem le_centralizer_of_conj_mul [Finite X] {R : Subgroup X} [hRn : R.Normal]
         _ = 1 := by rw [← mul_assoc, ha, one_mul, hz]
   have hBcomm : ∀ b ∈ B, ∀ c ∈ B, b * c = c * b := by
     intro b hb c hc
-    obtain ⟨v, hv, r, hr, rfl⟩ := OddStandard.Seitz77.mem_sup_of_commute hcomm hb
-    obtain ⟨v', hv', r', hr', rfl⟩ := OddStandard.Seitz77.mem_sup_of_commute hcomm hc
+    obtain ⟨v, hv, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
+    obtain ⟨v', hv', r', hr', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc
     have h1 : v * v' = v' * v := by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hv
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hv'
@@ -99,13 +81,13 @@ theorem le_centralizer_of_conj_mul [Finite X] {R : Subgroup X} [hRn : R.Normal]
     · exfalso
       rw [pow_zero, Subgroup.card_eq_one] at hk
       exact ha1 (by
-        have : a ∈ B := mem_sup_left (mem_zpowers a)
+        have : a ∈ B := Subgroup.mem_sup_left (mem_zpowers a)
         rwa [hk, mem_bot] at this)
     · exfalso
       have heq : zpowers a = B := eq_of_le_of_card_ge le_sup_left (by
         rw [hk, Nat.card_zpowers, ha2, pow_one])
-      have hzB : z ∈ zpowers a := heq ▸ mem_sup_right (mem_zpowers z)
-      rcases SteinbergBV.OneOrTwoLayer.eq_one_or_eq_of_mem_zpowers ha2 hzB with h | h
+      have hzB : z ∈ zpowers a := heq ▸ Subgroup.mem_sup_right (mem_zpowers z)
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 hzB with h | h
       · exact hz1 h
       · exact hne h.symm
     · rw [hk]

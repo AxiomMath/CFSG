@@ -56,7 +56,7 @@ private theorem sylow_normalClosure_of_sylow_of_le
       (Q : Subgroup K).map K.subtype = PD := by
   let ED : Subgroup D := E.subgroupOf D
   have hEDcard : Nat.card ED = Nat.card E := by
-    simpa [ED] using natCard_subgroupOf_eq E D hED
+    simpa [ED] using rankThree_card_subgroupOf_eq E D hED
   let PD : Subgroup D := ((P : Subgroup E).map E.subtype).subgroupOf D
   have hmapD : (P : Subgroup E).map E.subtype ≤ D :=
     (Subgroup.map_subtype_le (P : Subgroup E)).trans hED
@@ -68,7 +68,7 @@ private theorem sylow_normalClosure_of_sylow_of_le
       p ^ (Nat.card ED).factorization p := by
     calc
       Nat.card PD = Nat.card ((P : Subgroup E).map E.subtype) := by
-        simpa [PD] using natCard_subgroupOf_eq
+        simpa [PD] using rankThree_card_subgroupOf_eq
           ((P : Subgroup E).map E.subtype) D hmapD
       _ = Nat.card (P : Subgroup E) := by
         simpa using Subgroup.card_map_of_injective E.subtype_injective
@@ -99,7 +99,7 @@ private theorem sylow_normalClosure_of_sylow_of_le
       p ^ (Nat.card K).factorization p := by
     calc
       Nat.card PK = Nat.card PD := by
-        simpa [PK] using natCard_subgroupOf_eq PD K hPDK
+        simpa [PK] using rankThree_card_subgroupOf_eq PD K hPDK
       _ = p ^ (Nat.card ED).factorization p := hPDcard
       _ = p ^ (Nat.card K).factorization p := by rw [hfacK]
   let Q : Sylow p K := Sylow.ofCard PK hPKcard
@@ -1048,7 +1048,7 @@ public theorem corollary_9_6
       exact hforward
   have hEtEq : rightConjugate E t = E := by
     simpa [rightConjugate, ht.inv_eq_self] using
-      (section11_conjBy_eq_of_mem_normalizer hEt)
+      (conjBy_eq_of_mem_normalizer_local hEt)
   have hdecomp :
       (E : Set X) =
           (Subgroup.closure (peterfalviKSet D t) : Set X) *

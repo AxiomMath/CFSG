@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -8,22 +9,9 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private lemma dihedralInv_conj_pow {G : Type*} [Group G] {x r : G}
-    (h : x * r * x⁻¹ = r⁻¹) (j : ℕ) : x * r ^ j * x⁻¹ = (r⁻¹) ^ j := by
-  have hxr : (MulAut.conj x) r = r⁻¹ := by rw [MulAut.conj_apply]; exact h
-  have h' := map_pow (MulAut.conj x) r j
-  rw [hxr] at h'
-  rwa [MulAut.conj_apply] at h'
-
-private lemma dihedralInv_conj_inv {G : Type*} [Group G] {x r : G}
-    (h : x * r * x⁻¹ = r⁻¹) : x * r⁻¹ * x⁻¹ = r := by
-  have h' := congrArg Inv.inv h
-  rw [mul_inv_rev, mul_inv_rev, inv_inv, inv_inv] at h'
-  simpa only [mul_assoc] using h'
-
 private lemma dihedralInv_conj_pow_mul {G : Type*} [Group G] {x r : G}
     (h : x * r * x⁻¹ = r⁻¹) (j : ℕ) : r ^ j * x * (r ^ j)⁻¹ = r ^ (2 * j) * x := by
-  have hconj' := dihedralInv_conj_inv h
+  have hconj' := conj_inv_of_conj_inv h
   have hpow' : x * (r⁻¹) ^ j * x⁻¹ = r ^ j := by
     have := dihedralInv_conj_pow (x := x) (r := r⁻¹) (by simpa using hconj') j
     simpa using this

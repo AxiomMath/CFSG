@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12I
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem faithful_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
     have hfixx : fixV (Subgroup.zpowers c) =
         (Subgroup.centralizer ({x} : Set G)).subgroupOf (fsuUL T L I) := by
       ext v
-      rw [mem_fixV_zpowers_iff, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+      rw [mem_fixV_zpowers_iff_apply, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
       constructor
       · intro hv
         have h1 : x * (v : G) * x⁻¹ = v := congrArg Subtype.val hv
@@ -54,7 +55,7 @@ theorem faithful_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
       rintro _ ⟨v, -, rfl⟩
       rw [Subgroup.mem_subgroupOf]
       show ((c v : ↥(fsuUL T L I)) : G) * (v : G)⁻¹ ∈ _
-      rw [hc, A1b.conjAct_coe]
+      rw [hc, AutOn.coe_conjAct_apply]
       exact hcomm v v.2
     have h1 := card_commV_mul_card_fixV (SecC.sq_eq_one_fsuUL h) c
     have h2 := Subgroup.card_le_of_le hcomV
@@ -82,7 +83,7 @@ theorem gen_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKC
   have hcV := card_cV1_le_two h37 h38 hI16 h h3
   have hcV' : Nat.card ↥(cV1 T L I) =
       Nat.card ↥(fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) := by
-    rw [cV1, card_subgroupOf_eq, inf_comm]
+    rw [cV1, natCard_subgroupOf_eq_inf, inf_comm]
   obtain ⟨-, hcomm, hnat⟩ := h3
   have hfix := fixV_autOn_V1 h37 h38 h
   have hb : Nat.card ↥(cV1 T L I) * Nat.card ↥(cV1 T L I) < Nat.card ↥(fsuUL T L I) := by
@@ -104,7 +105,7 @@ theorem gen_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKC
     have hlw : l ∈ Subgroup.centralizer ({(w : G)} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : l * (w : G) * l⁻¹ = w := by
-        rw [← A1b.conjAct_coe (fsuUL T L I) ⟨l, hlN⟩ w]
+        rw [← AutOn.coe_conjAct_apply (fsuUL T L I) ⟨l, hlN⟩ w]
         have := hw
         rw [← hlρ] at this
         exact congrArg Subtype.val this

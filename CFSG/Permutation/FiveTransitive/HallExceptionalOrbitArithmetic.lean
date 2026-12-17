@@ -30,7 +30,7 @@ private theorem orbit_ncard_dvd_set_ncard
           simpa only [Set.ncard_empty] using hcard.symm
         subst n
         simpa only [Set.ncard_empty] using dvd_zero t
-      · obtain ⟨x, hx⟩ : S.Nonempty := Set.nonempty_iff_ne_empty.mpr hS
+      · obtain ⟨x, hx⟩ : S.Nonempty := Set.ne_empty_iff_nonempty.mp hS
         let O : Set X := MulAction.orbit P x
         let R : Set X := S \ O
         have hOS : O ⊆ S := horbitSub x hx

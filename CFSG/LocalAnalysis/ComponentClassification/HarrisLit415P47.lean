@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -84,7 +86,7 @@ theorem not_lieModel_L4U4
   rw [← hD.t_mul_beta] at h47
   have hCC : (centralizer ({t * (w ^ (orderOf w / 2) * t ^ i * z ^ j)} : Set X)).map
       (MulAut.conj g).toMonoidHom = centralizer ({z₁} : Set X) := by
-    rw [L415.map_conj_centralizer, hg]
+    rw [conjugation_centralizer_singleton_eq, hg]
   obtain ⟨φ⟩ : Nonempty (↥(centralizer ({t * (w ^ (orderOf w / 2) * t ^ i * z ^ j)} : Set X)) ≃*
       ↥(centralizer ({z₁} : Set X))) :=
     ⟨((centralizer ({t * (w ^ (orderOf w / 2) * t ^ i * z ^ j)} : Set X)).equivMapOfInjective _

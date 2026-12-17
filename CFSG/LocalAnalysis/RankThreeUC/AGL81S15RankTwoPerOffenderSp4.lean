@@ -48,7 +48,7 @@ theorem le_sup_centralizer_of_bestOffender_sp4 (hM1 : K54NatQuotSp4) (hP : K54Pe
   have hO : NatOut N.Mat := NatOut.of_range_eq hrange' natOut_antiSp
   have hcen : Subgroup.center ↥L = ⊥ := by
     have h := Subgroup.map_center_eq e
-    rw [CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by norm_num)] at h
+    rw [Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
   have hZ : ∀ z ∈ L, (∀ k ∈ L, k * z = z * k) → z ^ 3 = 1 := by
     intro z hz hc

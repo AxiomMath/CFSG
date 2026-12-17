@@ -28,7 +28,7 @@ private theorem oddCoreFact_three_projectiveSL {K : Type} [Field K] [Finite K]
       ⟨Nat.prime_two, Nat.one_le_iff_ne_zero.mpr hn0, by norm_num, by simp, by simp⟩
     have hm := CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient
       (m := 2) (F := K) hadm hK
-    exact CFSG.Quasithin.H13.OutTwoNilp.statedClassicalModel_psl_of_equiv
+    exact QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K).symm
       hm
   constructor

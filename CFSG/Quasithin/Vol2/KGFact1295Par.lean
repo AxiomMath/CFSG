@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact1297SL
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,7 +94,7 @@ theorem mem_Wq_iff {x : SL₅} : x ∈ Wq ↔ ∃ hx : x ∈ Q3, betaL ⟨x, hx�
 
 theorem le_normalizer_map_ker {M : Type*} [Group M] (f : ↥Q3 →* M) :
     Q3 ≤ Subgroup.normalizer ((f.ker.map Q3.subtype : Subgroup SL₅) : Set SL₅) := by
-  refine KG1296.le_normalizer_of_forall fun g hg y hy => ?_
+  refine le_normalizer_of_forall_conj fun g hg y hy => ?_
   obtain ⟨y', hy', rfl⟩ := hy
   refine Subgroup.mem_map.2 ⟨⟨g, hg⟩ * y' * (⟨g, hg⟩ : ↥Q3)⁻¹, ?_, by simp⟩
   rw [MonoidHom.mem_ker, map_mul, map_mul, MonoidHom.mem_ker.1 hy', mul_one, map_inv,
@@ -118,7 +120,7 @@ theorem exists_pow_mem_ker_of_upper {m : ℕ} (hm : 1 ≤ m) {H : Subgroup SL₅
 
 theorem exists_pow_mem_Wq {x : SL₅} (hx : x ∈ flagStabilizer 5 (ZMod 2) {3, 4}) :
     ∃ k : ℕ, x ^ 2 ^ k ∈ Wq := by
-  have hx3 : x ∈ Q3 := flagStabilizer_anti (by simp) hx
+  have hx3 : x ∈ Q3 := BinaryParabolic.flagStabilizer_anti (by simp) hx
   refine exists_pow_mem_ker_of_upper (by norm_num) betaL hx3 fun i j hij => ?_
   rw [betaL, blkSLTwo_coe, blkAt_apply]
   have hi := i.isLt
@@ -128,7 +130,7 @@ theorem exists_pow_mem_Wq {x : SL₅} (hx : x ∈ flagStabilizer 5 (ZMod 2) {3, 
 
 theorem exists_pow_mem_Kq {x : SL₅} (hx : x ∈ flagStabilizer 5 (ZMod 2) {1, 2, 3}) :
     ∃ k : ℕ, x ^ 2 ^ k ∈ Kq := by
-  have hx3 : x ∈ Q3 := flagStabilizer_anti (by simp) hx
+  have hx3 : x ∈ Q3 := BinaryParabolic.flagStabilizer_anti (by simp) hx
   refine exists_pow_mem_ker_of_upper (by norm_num) betaU hx3 fun i j hij => ?_
   rw [betaU, blkSLTwo_coe, blkAt_apply]
   have hi := i.isLt
@@ -183,19 +185,14 @@ theorem Wq_inf_Kq_le : Wq ⊓ Kq ≤ unitriangular 5 (ZMod 2) := by
   T ≤ P ∧ (∀ Y : Subgroup M, T ≤ Y → Y ≤ P → Y = T ∨ Y = P) ∧ (∃ y ∈ P, orderOf y = 3) ∧
     P ≤ Subgroup.normalizer (B : Set M) ∧ ⁅B, oTwoUpper P⁆ ≤ pCoreOf 2 B
 
-theorem map_symm_map {M M' : Type*} [Group M] [Group M'] (ι : M ≃* M') (Y : Subgroup M') :
-    (Y.map ι.symm.toMonoidHom).map ι.toMonoidHom = Y := by
-  ext x
-  simp
-
 theorem ParOut.map {M M' : Type*} [Group M] [Group M'] [Finite M] (ι : M ≃* M')
     {T B P : Subgroup M} (h : ParOut T B P) :
     ParOut (T.map ι.toMonoidHom) (B.map ι.toMonoidHom) (P.map ι.toMonoidHom) := by
   obtain ⟨hTP, hmax, ⟨y, hyP, hy⟩, hN, hc⟩ := h
   have hinj : Function.Injective (ι.toMonoidHom : M → M') := ι.injective
   refine ⟨Subgroup.map_mono hTP, fun Y hTY hYP => ?_, ⟨ι y, ⟨y, hyP, rfl⟩, ?_⟩,
-    KG1296.map_le_normalizer_map ι hN, ?_⟩
-  · have hY := map_symm_map ι Y
+    map_le_normalizer_map_of_le ι hN, ?_⟩
+  · have hY := CFSG.map_symm_map' ι Y
     have h1 : T ≤ Y.map ι.symm.toMonoidHom := by
       rw [← Subgroup.map_le_map_iff_of_injective hinj, hY]
       exact hTY
@@ -211,11 +208,6 @@ theorem ParOut.map {M M' : Type*} [Group M] [Group M'] [Finite M] (ι : M ≃* M
     exact hy
   · rw [oTwoUpper_map, ← Subgroup.map_commutator, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv]
     exact Subgroup.map_mono hc
-
-theorem oTwoUpper_idem {M : Type*} [Group M] (X : Subgroup M) :
-    oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).2 fun _ hx =>
-    mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2)
 
 theorem flag_eq_unitriangular {J : Set ℕ} (hJ : ∀ i, 1 ≤ i → i < 5 → i ∈ J) :
     flagStabilizer 5 (ZMod 2) J = unitriangular 5 (ZMod 2) := by
@@ -234,11 +226,11 @@ theorem parOut_34 : ParOut (unitriangular 5 (ZMod 2))
   set P := flagStabilizer 5 (ZMod 2) {1, 2, 3} with hPdef
   have hBW : B ≤ Wq := oTwoUpper_le_of_pow_mem fun x hx => exists_pow_mem_Wq hx
   have hBeq : B = oTwoUpper Wq :=
-    le_antisymm ((oTwoUpper_idem _).symm.le.trans (oTwoUpper_mono hBW)) (oTwoUpper_mono Wq_le)
+    le_antisymm ((Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm.le.trans (oTwoUpper_mono hBW)) (oTwoUpper_mono Wq_le)
   have hQ3B : Q3 ≤ Subgroup.normalizer (B : Set SL₅) := by
     rw [hBeq]
     exact le_normalizer_Wq.trans (normalizer_le_normalizer_oTwoUpper Wq)
-  have hPQ3 : P ≤ Q3 := flagStabilizer_anti (by simp)
+  have hPQ3 : P ≤ Q3 := BinaryParabolic.flagStabilizer_anti (by simp)
   have hBQ3 : B ≤ Q3 := hBW.trans (Subgroup.map_subtype_le _)
   have hPK : oTwoUpper P ≤ Kq := oTwoUpper_le_of_pow_mem fun x hx => exists_pow_mem_Kq hx
   refine ⟨unitriangular_le_flag _, fun Y hUY hYP => ?_, ⟨omg (4 : Fin 5) 3 (by decide),
@@ -275,7 +267,7 @@ theorem parOut_34 : ParOut (unitriangular 5 (ZMod 2))
       (isPGroup_unitriangular_charTwo (K := ZMod 2) (n := 5) (by norm_num)).to_le
         (inf_le_right.trans Wq_inf_Kq_le)
     have hNn : B ≤ Subgroup.normalizer (N : Set SL₅) := by
-      refine KG1296.le_normalizer_of_forall fun a ha z hz => ?_
+      refine le_normalizer_of_forall_conj fun a ha z hz => ?_
       have haQ := hBQ3 ha
       exact ⟨(Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer ha) z).1 hz.1,
         (Subgroup.mem_normalizer_iff.1 (le_normalizer_Wq haQ) z).1 hz.2.1,

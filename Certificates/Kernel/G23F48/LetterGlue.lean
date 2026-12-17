@@ -29,7 +29,7 @@ theorem rels_hold : ∀ r ∈ burnsideF48t_g23R1 ++ burnsideF48t_g23R2 ++
     (σ := fun i : Fin 4 => sig i) (by norm_num) (by norm_num)
     (fun i => ⟨(prep_letter i.2).2.1, (prep_letter i.2).2.2⟩) r
   rw [Nat.eq_of_beq_eq_true (List.all_eq_true.1 rel_ok r hr)] at hp
-  exact oprep_unique hp (Orb.prep_pidn (by norm_num) (by norm_num))
+  exact Suz27216.suzPrep_eq hp (Orb.prep_pidn (by norm_num) (by norm_num))
 
 theorem kap_eq_kappa {j : ℕ} (hj : j < 2) : kap j = burnsideF48t_g23κ j := by
   have hl : burnsideF48t_g23KW.length = 2 := by simp [burnsideF48t_g23KW]

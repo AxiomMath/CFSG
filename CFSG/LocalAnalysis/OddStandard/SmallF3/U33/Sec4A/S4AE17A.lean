@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -181,24 +182,6 @@ private lemma e17_comm_mem_zpowers {K Y : Subgroup G} {a b : G}
       (Subgroup.zpowers ⁅a, b⁆).pow_mem hba i'
     exact (Subgroup.zpowers ⁅a, b⁆).pow_mem hbai j
 
-private lemma e17_mem_zpowers_sq_eq_one {c d : G} (hc : c * c = 1)
-    (hd : d ∈ Subgroup.zpowers c) : d = 1 ∨ d = c := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hd
-  have horder : orderOf c ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr (by rwa [pow_two])
-  rcases (Nat.dvd_prime Nat.prime_two).mp horder with h1 | h2
-  · left
-    rw [← hk, orderOf_eq_one_iff.mp h1]
-    simp
-  · rcases Int.emod_two_eq_zero_or_one k with hk0 | hk1
-    · left
-      have h2z : (orderOf c : ℤ) = 2 := by rw [h2]; simp
-      rw [← hk, ← zpow_mod_orderOf c k, h2z, hk0]
-      simp
-    · right
-      have h2z : (orderOf c : ℤ) = 2 := by rw [h2]; simp
-      rw [← hk, ← zpow_mod_orderOf c k, h2z, hk1]
-      simp
-
 theorem e17_abelian {K Y : Subgroup G} {a b ρ : G} (ha : a ∈ K) (hb : b ∈ K)
     (hgen : ∀ q ∈ K, ∃ i j : ℕ, ∃ y ∈ Y, q = a ^ i * b ^ j * y)
     (hYK : Y ≤ K) (hYc : ∀ y ∈ Y, ∀ k ∈ K, y * k = k * y) (hY2 : ∀ y ∈ Y, y * y = 1)
@@ -219,7 +202,7 @@ theorem e17_abelian {K Y : Subgroup G} {a b ρ : G} (ha : a ∈ K) (hb : b ∈ K
     have hmem : ρ * c * ρ⁻¹ ∈ Subgroup.zpowers c := by
       rw [hconj]
       exact e17_comm_mem_zpowers ha hb hYK hYc hKY hgen hρa hρb
-    rcases e17_mem_zpowers_sq_eq_one hcc hmem with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hmem with h1 | h1
     · refine hne ?_
       calc c = ρ⁻¹ * (ρ * c * ρ⁻¹) * ρ := by group
         _ = ρ⁻¹ * 1 * ρ := by rw [h1]
@@ -231,7 +214,7 @@ theorem e17_abelian {K Y : Subgroup G} {a b ρ : G} (ha : a ∈ K) (hb : b ∈ K
   intro x hx x' hx'
   have h : ⁅x, x'⁆ ∈ Subgroup.zpowers c :=
     e17_comm_mem_zpowers ha hb hYK hYc hKY hgen hx hx'
-  rcases e17_mem_zpowers_sq_eq_one hcc h with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hcc h with h1 | h1
   · exact commutatorElement_eq_one_iff_mul_comm.mp h1
   · rw [hc_eq_one] at h1
     exact commutatorElement_eq_one_iff_mul_comm.mp h1

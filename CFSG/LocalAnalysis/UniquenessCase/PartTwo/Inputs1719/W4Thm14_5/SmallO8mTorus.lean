@@ -13,11 +13,6 @@ section QuadraticField
 
 variable {K : Type} [Field K] {b c : K}
 
-private theorem starCoord_eq_fieldCoord (x : ShortField b c) :
-    starCoord x = fieldCoord (-star x) := by
-  ext i
-  fin_cases i <;> simp [starCoord, fieldCoord, QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]
-
 variable [Fact (∀ r : K, r ^ 2 ≠ -c + b * r)]
 
 theorem planeRefl_fieldCoord (t : (ShortField b c)ˣ) (x : ShortField b c) :
@@ -101,7 +96,7 @@ theorem star_shortField_eq_pow {e : ℕ} (_he : 2 ≤ e) (hK : Nat.card K = 2 ^ 
       right_inv := star_star
       map_mul' := fun x y => by rw [star_mul, mul_comm]
       map_add' := star_add
-      commutes' := fun r => by ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star] }
+      map_smul' := fun r x => by ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]; ring }
   have hb : b ≠ 0 := by
     intro hb
     obtain ⟨r, hr⟩ := isSquare_of_charTwo' (-c)
@@ -140,9 +135,9 @@ theorem shortTorusHom_conj_shortY {i j : Fin 3} (hij : j ≠ i)
     shortTorusHom 4 hirrQ i t * shortY 4 hirrQ j x * (shortTorusHom 4 hirrQ i t)⁻¹ =
       shortY 4 hirrQ j (star (t : ShortField b c) / (t : ShortField b c) * x) := by
   have := fact_shortField hirrQ
-  rw [shortTorusHom_apply, shortY, starCoord_eq_fieldCoord,
+  rw [shortTorusHom_apply, shortY, Timmesfeld.ARS.CaseB.starCoord_eq_fieldCoord,
     shortTorusElt_conj_shortNegHom_of_ne 4 hirrQ hij (fieldCoord_ne_zero t.ne_zero),
-    planeRefl_comp_fieldCoord, shortY, starCoord_eq_fieldCoord]
+    planeRefl_comp_fieldCoord, shortY, Timmesfeld.ARS.CaseB.starCoord_eq_fieldCoord]
   congr 2
   simp [div_eq_mul_inv, star_mul, mul_comm, mul_left_comm]
 
@@ -191,7 +186,7 @@ theorem shortTorusHom_mul_inv {i j : Fin 3} (hij : i ≠ j)
   rw [show (Pi.single x a : Vm 4 K) = a • Pi.single x 1 by
     funext y
     by_cases h : y = x <;> simp [h]]
-  simp only [LinearEquiv.coe_coe, map_smul]
+  simp only [LinearEquiv.coe_toLinearMap, map_smul]
   congr 1
   rcases x with m | m | s
   · exact hf m true

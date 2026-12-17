@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FieldSq
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -24,13 +25,6 @@ variable {E : Type*} [Field E]
 @[simp] theorem coe_unipL (x : E) :
     ((unipL x : SpecialLinearGroup (Fin 2) E) : Matrix (Fin 2) (Fin 2) E) = !![1, 0; x, 1] := rfl
 
-theorem trace_conj (a b : SpecialLinearGroup (Fin 2) E) :
-    ((a * b * a⁻¹ : SpecialLinearGroup (Fin 2) E) : Matrix (Fin 2) (Fin 2) E).trace =
-      (b : Matrix (Fin 2) (Fin 2) E).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.trace_mul_cycle,
-    ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.one_mul]
-
 theorem comm_of_conj_unip (h2 : (2 : E) ≠ 0) {a u : SpecialLinearGroup (Fin 2) E}
     (hu : (u : Matrix (Fin 2) (Fin 2) E).trace = 2)
     (h : ∃ s : E, (s = 1 ∨ s = -1) ∧
@@ -39,7 +33,7 @@ theorem comm_of_conj_unip (h2 : (2 : E) ≠ 0) {a u : SpecialLinearGroup (Fin 2)
     (a : Matrix (Fin 2) (Fin 2) E) * u = u * a := by
   obtain ⟨s, hs, hsu⟩ := h
   have hs1 : s = 1 := by
-    have h1 := trace_conj a u
+    have h1 := trace_conj_sl2 a u
     rw [hsu, Matrix.trace_smul, hu, smul_eq_mul] at h1
     rcases hs with rfl | rfl
     · rfl
@@ -189,7 +183,7 @@ theorem center_sup_eq_bot (h2 : (2 : E) ≠ 0) (hker : ∀ g, π g = 1 ↔ g = 1
   obtain ⟨hσU, hσL⟩ := map_unip_one (σ := σ)
   have hg : ∀ u, SpecialLinearGroup.map σ u = u → π g * π u = π u * π g := by
     intro u hu
-    have h1 := hβc' (π u) (mem_sup_left ⟨u, rfl⟩)
+    have h1 := hβc' (π u) (Subgroup.mem_sup_left ⟨u, rfl⟩)
     rw [← hβeq] at h1
     rcases hci' with rfl | rfl
     · simp only [one_mul] at h1
@@ -208,7 +202,7 @@ theorem center_sup_eq_bot (h2 : (2 : E) ≠ 0) (hker : ∀ g, π g = 1 ↔ g = 1
   rcases hci' with rfl | rfl
   · rfl
   · exfalso
-    have h1 := hβc' (π (unipU t₀)) (mem_sup_left ⟨_, rfl⟩)
+    have h1 := hβc' (π (unipU t₀)) (Subgroup.mem_sup_left ⟨_, rfl⟩)
     rw [← hβeq, hg1, mul_one] at h1
     have h3 : π (SpecialLinearGroup.map σ (unipU t₀)) = π (unipU t₀) := by
       rw [← hcσ, ← h1, mul_assoc, hcc, mul_one]

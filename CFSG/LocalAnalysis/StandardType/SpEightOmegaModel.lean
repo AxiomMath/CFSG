@@ -7,7 +7,6 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.Fischer.Classification.Defs
 public import CFSG.GF2Type.Smith1980Orthogonal
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S12Cent
 public import CFSG.LargeExtraspecial.S12Six
 public import CFSG.LargeExtraspecial.S14C10Apply

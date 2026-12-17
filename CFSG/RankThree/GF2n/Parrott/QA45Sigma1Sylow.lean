@@ -10,12 +10,6 @@ namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
 
-theorem sigma2_mul_alpha2_mul_sigma2_inv : sigma2 * alpha2 * sigma2⁻¹ = beta2 := by
-  decide +kernel
-
-theorem sigma2_mul_beta2_mul_sigma2_inv : sigma2 * beta2 * sigma2⁻¹ = beta2 * alpha2 := by
-  decide +kernel
-
 theorem beta2_ne_alpha2 : beta2 ≠ alpha2 := by
   decide +kernel
 
@@ -123,7 +117,7 @@ theorem exists_pow_three_eq_one_normalizes_of_le_centralizer_sigma1
   let r : QA45.originalSubgroup := c * s2 * c⁻¹
   have hs2cube : s2 ^ 3 = 1 := by
     refine Subtype.ext ?_
-    simpa [s2] using sigma2_cube
+    simpa [s2] using CertificateChecks.Parrott946.Alg.sigma2_cube
   have hr3 : r ^ 3 = 1 := by
     have hconj : r = (MulAut.conj c) s2 := by
       show c * s2 * c⁻¹ = (MulAut.conj c) s2
@@ -132,16 +126,16 @@ theorem exists_pow_three_eq_one_normalizes_of_le_centralizer_sigma1
   have hs2K : s2 ∈ Subgroup.centralizer ({⟨sigma1, sigma1_mem_A⟩} :
       Set QA45.originalSubgroup) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext sigma1_commute_sigma2.symm
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2.symm
   have hrK : r ∈ Subgroup.centralizer ({⟨sigma1, sigma1_mem_A⟩} :
       Set QA45.originalSubgroup) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hcK hs2K) (Subgroup.inv_mem _ hcK)
   have hs2a : s2 * a * s2⁻¹ = b := by
     refine Subtype.ext ?_
-    simpa [s2, a, b] using sigma2_mul_alpha2_mul_sigma2_inv
+    simpa [s2, a, b] using s2_alpha2
   have hs2b : s2 * b * s2⁻¹ = b * a := by
     refine Subtype.ext ?_
-    simpa [s2, a, b] using sigma2_mul_beta2_mul_sigma2_inv
+    simpa [s2, a, b] using s2_beta2'
   have hcomap : A ≤ Subgroup.comap (MulAut.conj s2).toMonoidHom A := by
     conv_lhs => rw [hA]
     rw [Subgroup.closure_le]

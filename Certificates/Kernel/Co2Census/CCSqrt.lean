@@ -33,9 +33,6 @@ theorem sqrtCnt_eq_ccPred (c r : Cz) : sqrtCnt c r = Nat.card {y : Cz // ccPred 
   unfold sqrtCnt ccPred
   exact Nat.card_congr (Equiv.subtypeEquivRight fun y => by simp)
 
-theorem zCz_comm' (g : Cz) : g * zCz = zCz * g :=
-  Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2)
-
 theorem cc_sqrtZ {G GR GI Pt IX RT Zc : ℕ → ℕ} {er nr N hi nroots : ℕ} (her : er < 512)
     (hgen : (List.range 6).all (genOKC QKt G GR GI er nr) = true)
     (htree : ∀ i < N, treeK (conjStep GR GI) 6 N Pt IX i = true)
@@ -47,7 +44,7 @@ theorem cc_sqrtZ {G GR GI Pt IX RT Zc : ℕ → ℕ} {er nr N hi nroots : ℕ} (
       totalC QKt IX RT N hi nroots nr 0 (mulV (SK nr) (QKt er)) (mulV (SK 0) (QKt 256)) true := by
   rw [sqrtCnt_eq_ccPred]
   exact card_cc_query QK_eq her repK_zCz (by rw [piC_zCz, sElt_zero]) true
-    (fun w _ => zCz_comm' w) (all_lt hgen) htree (all_lt hroot) hcov (suppZC hpos piC_zCz) hN
+    (fun w _ => CFSG.Sporadic.Co2Smith.zCz_comm w) (all_lt hgen) htree (all_lt hroot) hcov (suppZC hpos piC_zCz) hN
 
 theorem cc_sqrtR0 {G GR GI Pt IX RT Zc : ℕ → ℕ} {er N hi nroots : ℕ} (her : er < 512)
     (hgen : (List.range 6).all (genOKC QKt G GR GI er 0) = true)

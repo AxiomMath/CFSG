@@ -18,10 +18,10 @@ theorem mem_normalizer_sylow_of_mem_normalizer (hK : IsBenderGroup K) {T : Subgr
     g ∈ Subgroup.normalizer (Q : Set K) := by
   obtain ⟨⟨t, ht⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hT1
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
-  have htt : t * t = 1 := elemAbelian_mul_self hT.1 ht
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht
   have hcomm : ∀ q ∈ (Q : Subgroup K), ∀ s ∈ T, q * s = s * q := fun q hq s hs =>
     (CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_mul_self_eq_one hK Q (hTQ hs)
-      (elemAbelian_mul_self hT.1 hs) q hq).eq.symm
+      (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hs) q hq).eq.symm
   have hle : conjSubgroup g (Q : Subgroup K) ≤ Subgroup.normalizer (Q : Set K) := by
     intro x hx
     rw [mem_conjSubgroup] at hx

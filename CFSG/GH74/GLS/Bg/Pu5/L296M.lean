@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.L296Core
 public import CFSG.GH74.GLS.Bg.Pu5.L293Step0
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +21,7 @@ theorem claimM_finish (h293 : L293) (h44 : II4_44) {z t : G} {S K U : Subgroup G
     (ht'2 : orderOf t' = 2) (ht'L : t' ∈ L) (ht'z : z * t' = t' * z) (ht'K : t' ∈ cSec K) :
     False :=
   h293 G z t S h.cfg t' ht'2 (Subgroup.mem_centralizer_singleton_iff.2 ht'z.symm)
-    ((rr_pcomp hL).1 ht'L) K h.hK ht'K L hL (rr_inv_mem_cSec h44 h.cfg.simple hL ht'L ht'2)
+    ((IVK.Lifted.rigid_isPCompIn hL).1 ht'L) K h.hK ht'K L hL (rr_inv_mem_cSec h44 h.cfg.simple hL ht'L ht'2)
 
 theorem claimM (h295 : L295) (h293 : L293) (hrec : Bg.B_reciprocity) (h2A7 : II4_2A7)
     (h44 : II4_44) (hquat : II4_4_quat) {z t : G} {S K U : Subgroup G}
@@ -60,7 +61,7 @@ theorem claimM (h295 : L295) (h293 : L293) (hrec : Bg.B_reciprocity) (h2A7 : II4
       rw [hn]
       exact pow_mem hcZ n
     have ht'K : t' ∈ cSec K :=
-      mem_cSec_of_mem_zStar h44 hquat hG hgen ht'Z (exists_two_pow_eq_one_of_orderOf ht'2) h.hK
+      mem_cSec_of_mem_zStar h44 hquat hG hgen ht'Z (two_power_of_orderOf ht'2) h.hK
     exact claimM_finish h293 h44 h hL ht'2 ht'L ht'z ht'K
   ·
     push Not at hcase
@@ -81,7 +82,7 @@ theorem claimM (h295 : L295) (h293 : L293) (hrec : Bg.B_reciprocity) (h2A7 : II4
     have hzN : z ∈ normalizer ((cmap c₀ K : Subgroup G) : Set G) := ha _ hL h.hzU
     have hzt : Commute z t := (Subgroup.mem_centralizer_singleton_iff.1 h.cfg.tC).symm
     obtain ⟨-, hrec2⟩ := hrec G hG z t hz2 ht2 hzt K (cmap c₀ K)
-      ⟨rr_pcomp h.hK, h.hK.2, hzK⟩ ⟨rr_pcomp hL, hL.2, htL⟩
+      ⟨IVK.Lifted.rigid_isPCompIn h.hK, h.hK.2, hzK⟩ ⟨IVK.Lifted.rigid_isPCompIn hL, hL.2, htL⟩
     have hvnot : v ∉ zpowers t := by
       intro hv
       have h1 : orderOf v ∣ orderOf t := orderOf_dvd_of_mem_zpowers hv

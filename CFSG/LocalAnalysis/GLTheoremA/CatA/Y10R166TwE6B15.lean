@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B14
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B11
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B9
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -229,7 +230,7 @@ theorem exists_caseB_witness_of_cover {F : Type} [Field F] [Finite F] [CharP F 2
     (isElemAbelian_twE6BZero Nat.prime_three ω hω3).subgroupOf C
   have hBbarJ : Bbar ≤ Jbar.subgroupOf C := Subgroup.subgroupOf_mono C hB0J
   have hBbarCard : Nat.card ↥Bbar = 3 ^ 4 := by
-    rw [card_subgroupOf hB0C]
+    rw [toAConfig_aux_card hB0C]
     exact natCard_twE6BZero Nat.prime_three (by norm_num) ω hω3 hωo
   let Y : Subgroup ↥C := Jbar.subgroupOf C
   have eY : ↥Y ≃* ↥Jbar := Subgroup.subgroupOfEquivOfLe hJC

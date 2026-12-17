@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -49,26 +51,10 @@ section FieldTwo
 
 variable {K : Type*} [Field K]
 
-private theorem eq_zero_or_eq_one_of_card_eq_two' (hK : Nat.card K = 2) (c : K) :
-    c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  have h' : c * (c - 1) = 0 := by rw [mul_sub, h, mul_one, sub_self]
-  rcases mul_eq_zero.1 h' with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
-theorem units_eq_one_of_natCard_eq_two (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  rcases eq_zero_or_eq_one_of_card_eq_two' hK (u : K) with h | h
-  · exact absurd h u.ne_zero
-  · exact Units.ext h
-
 theorem ringEquiv_eq_refl_of_card_eq_two (hK : Nat.card K = 2) (σ : K ≃+* K) :
     σ = RingEquiv.refl K := by
   ext c
-  rcases eq_zero_or_eq_one_of_card_eq_two' hK c with rfl | rfl
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
   · simp
   · simp
 
@@ -91,7 +77,7 @@ theorem conj_proj_eq_conjAut_toGL (g : Matrix.SpecialLinearGroup (Fin n) K) :
 theorem conjAut_mem_inner_of_card_eq_two (hK : Nat.card K = 2)
     (A : Matrix.GeneralLinearGroup (Fin n) K) : conjAut n K A ∈ inner (projectiveSL n K) := by
   have hdet : (A : Matrix (Fin n) (Fin n) K).det = 1 := by
-    have h := units_eq_one_of_natCard_eq_two hK (Matrix.GeneralLinearGroup.det A)
+    have h := EvenSmallLie.Child3.SelOmega.units_eq_one_of_card_eq_two hK (Matrix.GeneralLinearGroup.det A)
     have h' := congrArg Units.val h
     rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at h'
   set g : Matrix.SpecialLinearGroup (Fin n) K := ⟨A, hdet⟩ with hg

@@ -99,7 +99,7 @@ theorem e7_torus_setup
     intro a ha
     have hconja : MulAut.conj a ∈ A'.map (MulAut.conj : _ →* MulAut _) := ⟨a, ha, rfl⟩
     obtain ⟨t, ht, hat⟩ := hinner _ hconja ⟨a, rfl⟩
-    exact (mulAut_conj_injective center_adjointGroup_eq_bot hat).symm ▸ ht
+    exact (conj_injective_of_center_bot center_adjointGroup_eq_bot hat).symm ▸ ht
   have hdom : Nat.card (Multiplicative (Fin 7 → ZMod 3)) = 3 ^ 7 := by
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
   have hrange_card : Nat.card ↥(w.coordHom hcomm).range ≤ 3 ^ 7 := by
@@ -155,7 +155,7 @@ theorem l1LocalAt_E7
   have hOut : ∀ φ : MulAut ↥(adjointGroup Tag.E7 (GaloisField 2 1)),
       φ ∈ (MulAut.conj : ↥(adjointGroup Tag.E7 (GaloisField 2 1)) →*
         MulAut ↥(adjointGroup Tag.E7 (GaloisField 2 1))).range :=
-    fun φ => TableBExcTwo.mem_range_conj_adjoint (Or.inl rfl) hK2 φ
+    fun φ => ExcRootAs.mem_range_conj_adjoint_E7_E8 (Or.inl rfl) hK2 φ
   have hZ : Subgroup.center ↥(adjointGroup Tag.E7 (GaloisField 2 1)) = ⊥ :=
     center_adjointGroup_eq_bot
   have hrange : (w.e7Tau hcomm).range = A' :=

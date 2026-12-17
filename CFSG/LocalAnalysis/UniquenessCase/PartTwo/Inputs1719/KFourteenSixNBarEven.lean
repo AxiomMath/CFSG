@@ -9,6 +9,7 @@ import CFSG.StronglyEmbedded.PSL2Facts
 import CFSG.Quasithin.Vol2.Ch11SecOE7E
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.GroupTheory.SylowPairGeneration
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -45,7 +46,7 @@ theorem le_normalizer_of_solvable_sup_of_lieModel [IsSimpleGroup X]
   have hcard := UC22.uc22p2214_card_sup_of_permutes hAU hdisj
   obtain ⟨k, hk⟩ := hU.isPGroup.exists_card_eq
   have hsol : Group.IsSolvable ↥(A ⊔ U) :=
-    CFSG.Quasithin.C35Pf.isSolvable_of_card_pow_mul_pow hr Nat.prime_two hr2 (by
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard hr Nat.prime_two hr2 (by
       rw [hcard, hA, hk, pow_one])
   have h := (CFSG.LocalAnalysis.UniquenessCase.UC22.F10.k108BT_of_lieModel hF) X
     (inferInstance : IsSimpleGroup X) hnab hFX U hU (A ⊔ U) le_sup_right hsol

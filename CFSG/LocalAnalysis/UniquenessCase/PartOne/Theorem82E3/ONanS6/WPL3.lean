@@ -35,7 +35,7 @@ theorem normalizer_le_M_of_weaklyClosed {Z P U : Subgroup G} {M : Subgroup G}
       simpa [CFSG.conjugate] using Subgroup.map_mono (f := ((MulAut.conj g)⁻¹).toMonoidHom) hZU
     have h2 : CFSG.conjugate U g = U := by
       ext x
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       exact (Subgroup.mem_normalizer_iff.mp hg x).symm
     rw [h2] at h1
     exact h1.trans hUP
@@ -44,9 +44,9 @@ theorem normalizer_le_M_of_weaklyClosed {Z P U : Subgroup G} {M : Subgroup G}
   constructor
   · intro hz
     have hmem : z ∈ CFSG.conjugate Z g := by rw [hZeq]; exact hz
-    exact (CFSG.mem_conjugate_iff Z g z).mp hmem
+    exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' Z g z).mp hmem
   · intro hz
-    have hmem : z ∈ CFSG.conjugate Z g := (CFSG.mem_conjugate_iff Z g z).mpr hz
+    have hmem : z ∈ CFSG.conjugate Z g := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' Z g z).mpr hz
     rwa [hZeq] at hmem
 
 omit [Finite G] in

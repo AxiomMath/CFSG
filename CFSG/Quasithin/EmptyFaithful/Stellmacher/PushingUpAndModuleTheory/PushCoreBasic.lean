@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A4Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,59 +12,10 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_of_le_normalizer {N K : Subgroup G} (hK : K ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ N ⊔ K) : ∃ n ∈ N, ∃ k ∈ K, x = n * k := by
-  have hconj : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N := fun k hk n hn =>
-    (Subgroup.mem_normalizer_iff.mp (hK hk) n).mp hn
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, by simp⟩
-    · exact ⟨1, N.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, N.one_mem, 1, K.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, k, hk, rfl⟩ := hx
-    obtain ⟨n', hn', k', hk', rfl⟩ := hy
-    refine ⟨n * (k * n' * k⁻¹), N.mul_mem hn (hconj k hk n' hn'), k * k', K.mul_mem hk hk', ?_⟩
-    group
-  | inv x _ hx =>
-    obtain ⟨n, hn, k, hk, rfl⟩ := hx
-    refine ⟨k⁻¹ * n⁻¹ * k, ?_, k⁻¹, K.inv_mem hk, by group⟩
-    have := hconj k⁻¹ (K.inv_mem hk) n⁻¹ (N.inv_mem hn)
-    simpa using this
-
-theorem card_sup_mul_card_inf_of_normal (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
 theorem relIndex_sup_eq_relIndex_inf [Finite G] {A B : Subgroup G}
     (hB : B ≤ Subgroup.normalizer (A : Set G)) :
     B.relIndex (A ⊔ B) = (A ⊓ B).relIndex A := by
-  have h := card_sup_mul_card_inf_of_le_normalizer hB
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
   have h2 := Subgroup.relIndex_mul_card (H := A ⊓ B) (K := A)
   rw [inf_of_le_left (le_sup_right : B ≤ A ⊔ B)] at h1
@@ -75,24 +28,6 @@ theorem relIndex_sup_eq_relIndex_inf [Finite G] {A B : Subgroup G}
     _ = Nat.card (A ⊓ B : Subgroup G) * Nat.card (A ⊔ B : Subgroup G) := by rw [h1]
     _ = Nat.card A * Nat.card B := by rw [mul_comm, h]
     _ = Nat.card B * Nat.card (A ⊓ B : Subgroup G) * (A ⊓ B).relIndex A := by
-        rw [← h2]; ring
-
-theorem relIndex_sup_eq_relIndex_inf_right [Finite G] {N H : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) :
-    N.relIndex (N ⊔ H) = (N ⊓ H).relIndex H := by
-  have h := card_sup_mul_card_inf_of_le_normalizer hH
-  have h1 := Subgroup.relIndex_mul_card (H := N) (K := N ⊔ H)
-  have h2 := Subgroup.relIndex_mul_card (H := N ⊓ H) (K := H)
-  rw [inf_of_le_left (le_sup_left : N ≤ N ⊔ H)] at h1
-  rw [inf_of_le_left (inf_le_right : N ⊓ H ≤ H)] at h2
-  have hpos : 0 < Nat.card N * Nat.card (N ⊓ H : Subgroup G) :=
-    Nat.mul_pos Nat.card_pos Nat.card_pos
-  refine Nat.eq_of_mul_eq_mul_left hpos ?_
-  calc Nat.card N * Nat.card (N ⊓ H : Subgroup G) * N.relIndex (N ⊔ H)
-      = Nat.card (N ⊓ H : Subgroup G) * (N.relIndex (N ⊔ H) * Nat.card N) := by ring
-    _ = Nat.card (N ⊓ H : Subgroup G) * Nat.card (N ⊔ H : Subgroup G) := by rw [h1]
-    _ = Nat.card N * Nat.card H := by rw [mul_comm, h]
-    _ = Nat.card N * Nat.card (N ⊓ H : Subgroup G) * (N ⊓ H).relIndex H := by
         rw [← h2]; ring
 
 structure PushHyp (X S Z : Subgroup G) : Prop where
@@ -160,22 +95,6 @@ theorem relIndex_residual_inf_sylow [Finite G] {S X : Subgroup G} (hS : IsSylowT
   rw [← h]
   exact hS.2.2
 
-theorem pCoreOf_le_of_sylow [Finite G] {S X : Subgroup G} (hS : IsSylowTwoOf S X) :
-    pCoreOf 2 X ≤ S := by
-  have hS' : IsPGroup 2 (S.subgroupOf X) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  let P : Sylow 2 X := hS'.toSylow hS.2.2
-  have : (CFSG.Open.pCore 2 X).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  have h1 : CFSG.Open.pCore 2 X ≤ (P : Subgroup X) :=
-    IsPGroup.le_sylow_of_normal (CFSG.LieType.BorelTits.pCore_isPGroup 2) P
-  have h2 := Subgroup.map_mono (f := X.subtype) h1
-  have h3 : (P : Subgroup X).map X.subtype = S := by
-    change (S.subgroupOf X).map X.subtype = S
-    rw [Subgroup.map_subgroupOf_eq_of_le hS.1]
-  change Subgroup.map X.subtype (CFSG.Open.pCore 2 X) ≤ S
-  rw [← h3]
-  exact h2
-
 namespace PushHyp
 
 variable {X S Z : Subgroup G} (h : PushHyp X S Z)
@@ -221,7 +140,7 @@ theorem sylow_conjClosure_of_residual_inf_le [Finite G] {X S B : Subgroup G}
   have hK : conjClosure B X ≤ L ⊔ B := by
     refine conjClosure_le fun x hx b hb => ?_
     rw [← hXLS] at hx
-    obtain ⟨l, hl, s, hs, rfl⟩ := mem_sup_of_le_normalizer (hS.1.trans hXL) hx
+    obtain ⟨l, hl, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup (hS.1.trans hXL) hx
     have hsb : s * b * s⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp (hBn hs) b).mp hb
     have hb' : (s * b * s⁻¹) ∈ L ⊔ B := Subgroup.mem_sup_right hsb
     set b' := s * b * s⁻¹ with hb'def

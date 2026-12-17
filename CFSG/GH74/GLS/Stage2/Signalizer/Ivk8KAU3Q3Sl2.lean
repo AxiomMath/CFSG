@@ -15,14 +15,14 @@ variable {k : Type} [Field k]
 
 theorem u3q3_sl2Upper_pow_three (h3 : (3 : k) = 0) (c : k) : (sl2Upper c) ^ 3 = 1 := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, pow_succ, pow_succ, pow_one, coe_sl2Upper]
+  rw [Matrix.SpecialLinearGroup.coe_pow, pow_succ, pow_succ, pow_one, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   linear_combination c * h3
 
 theorem u3q3_sl2Lower_pow_three (h3 : (3 : k) = 0) (c : k) : (sl2Lower c) ^ 3 = 1 := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, pow_succ, pow_succ, pow_one, coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coe_pow, pow_succ, pow_succ, pow_one, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   linear_combination c * h3
@@ -47,7 +47,7 @@ theorem sl2_comm_sq (h3 : (3 : k) = 0) :
       c * ((sl2Lower (1 : k)) * (sl2Upper (1 : k))) := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_mul, hc, coe_sl2Upper, coe_sl2Lower]
+      Matrix.SpecialLinearGroup.coe_mul, hc, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
       linear_combination h3
@@ -60,13 +60,6 @@ theorem sl2_comm_sq (h3 : (3 : k) = 0) :
     Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem u3q3_sl2_neg_one_ne_one (h2 : (2 : k) ≠ 0) : (-1 : SL(2, k)) ≠ 1 := by
-  intro h
-  have := congrArg (fun x : SL(2, k) => (x : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp at this
-  apply h2
-  linear_combination -this
 
 end Sl2Three
 

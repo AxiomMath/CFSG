@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G44Main
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G44Mod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Trans
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -30,14 +32,6 @@ theorem s16c1G44_kappa_surjective {W : Type} [CommGroup W] (β : W ≃* Multipli
   rw [s16c1G_kappa_apply]
   simp [g, A]
 
-theorem s16c1G44_quadF2_one_of {W : Type*} [CommGroup W] {Q : W → ZMod 2} (hQ : IsQuadF2 Q) :
-    Q 1 = 0 := by
-  have h := hQ.1 1 1 1
-  simp only [polarQ, mul_one] at h
-  generalize Q 1 = a at h ⊢
-  revert a
-  decide
-
 theorem s16c1G44_modelForm {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     {β : W ≃* Multiplicative V₀} (hβ : IsOmegaModel H β) :
     IsMinusQuadF2 (fun x => qModel true (Multiplicative.toAdd (β x))) ∧
@@ -55,7 +49,7 @@ theorem s16c1G44_form_eq {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
   obtain ⟨hQ₀, hQ₀H⟩ := s16c1G44_modelForm hβ
   by_cases hx : x = 1
   · subst hx
-    rw [s16c1G44_quadF2_one_of hQ.1.1]
+    rw [quadF2_one hQ.1.1]
     simp
   · have h1 := hsing Q hQ hQH x hx
     have h2 := hsing _ hQ₀ hQ₀H x hx
@@ -64,7 +58,7 @@ theorem s16c1G44_form_eq {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     · rw [h]
       exact h3.2 h
     · rw [h]
-      rcases zmod2_eq_zero_or_eq_one (Q x) with h' | h'
+      rcases zmod2_cases (Q x) with h' | h'
       · exact absurd (h3.1 h') (by rw [h]; exact one_ne_zero)
       · exact h'
 
@@ -118,7 +112,7 @@ theorem omegaKitD_of_kitC (hkitC : OmegaKitC) : OmegaKitD := by
     rw [hQeq, map_mul, map_inv, s16c1G_kappa_apply] at h1
     have h2 : Multiplicative.toAdd (Multiplicative.ofAdd (g (Multiplicative.toAdd (β x))) *
         (β x)⁻¹) = g (Multiplicative.toAdd (β x)) + Multiplicative.toAdd (β x) := by
-      rw [toAdd_mul, toAdd_inv, toAdd_ofAdd, CFSG.LargeExtraspecial.OrthoF2.vec_neg]
+      rw [toAdd_mul, toAdd_inv, toAdd_ofAdd, neg_eq_self']
     rw [h2] at h1
     exact h1
   rw [← hcard]

@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E1
 import CFSG.ClassicalInvolution.Asc77.AscC5O7Eng
 public import CFSG.ClassicalInvolution.Asc77.AscC5O8B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,29 +29,6 @@ open CFSG.ClassicalInvolution.Asc77.ExactLayer (isPGroup_zpowers_of_sq_eq_one)
 open scoped commutatorElement
 
 section Gen
-
-theorem hom_eq_one_of_perfect_of_solvable {A M : Type*} [Group A] [Group M]
-    [Group.IsPerfect A] [Group.IsSolvable M] (φ : A →* M) : φ = 1 := by
-  have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-  have : Group.IsSolvable φ.range :=
-    Group.isSolvable_of_isSolvable_injective (f := φ.range.subtype) φ.range.subtype_injective
-  have hsub : Subsingleton φ.range := by
-    by_contra hnt
-    rw [not_subsingleton_iff_nontrivial] at hnt
-    exact Group.IsPerfect.not_isSolvable φ.range ‹_›
-  ext h
-  have : (⟨φ h, h, rfl⟩ : φ.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val this
-
-theorem map_symm_map {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (M : Subgroup Y') :
-    (M.map e.symm.toMonoidHom).map e.toMonoidHom = M := by
-  rw [Subgroup.map_map]
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa using hy
-  · intro hx
-    exact ⟨x, hx, by simp⟩
 
 end Gen
 
@@ -72,7 +53,7 @@ theorem quot_equiv_q8 (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {J : Subgroup
     have h1 : (QuotientGroup.mk (⟨(x : G), hP.1 x.2⟩ : ↥J) :
         ↥J ⧸ classicalInvolutionOddCore ↥J) = 1 := hx
     have h2 : ((x : G)) ∈ oddCoreIn J := (mk_eq_one_iff J ⟨(x : G), hP.1 x.2⟩).mp h1
-    exact Subtype.ext (eq_one_of_isPGroup_of_odd hP.2.1 (odd_card_oddCoreIn J) x.2 h2)
+    exact Subtype.ext (eq_one_of_pgroup_of_odd hP.2.1 (odd_card_oddCoreIn J) x.2 h2)
   have hsurj : Function.Surjective ψ := by
     let PJ : Sylow 2 ↥J :=
       { toSubgroup := P.subgroupOf J
@@ -189,12 +170,12 @@ theorem om5'' (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) :
       rw [← e1]
       calc (imgK Ω a J).map C.lbe.toMonoidHom
           ≤ (M₀.map C.lbe.symm.toMonoidHom).map C.lbe.toMonoidHom := Subgroup.map_mono hJM
-        _ = M₀ := map_symm_map C.lbe M₀
+        _ = M₀ := LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm C.lbe M₀
     have h2 : secImg Ω a J ≤ A₀ := by
       rw [← e1]
       calc (imgK Ω a J).map C.lbe.toMonoidHom
           ≤ (A₀.map C.lbe.symm.toMonoidHom).map C.lbe.toMonoidHom := Subgroup.map_mono hJA₁
-        _ = A₀ := map_symm_map C.lbe A₀
+        _ = A₀ := LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm C.lbe A₀
     rw [liftFam_eq_of_le hS.hyp hM₀ hA₀ hJ0 h1 h2]
   exact ⟨hzX, hu₁X, hu₂X, hKtq, hK'tq, A, A', hD, hA, hA',
     fun M hM hKM => uniq hKtq hD.twin.hA hA M hM hKM,
@@ -686,14 +667,14 @@ theorem perfect_le_oddCore (C : Ctx Ω K K' W S R R' z t u₁ u₂ a)
   have : Group.IsPerfect ↥L₀ := Subgroup.isPerfect_iff.mpr hLp
   have hK1 : ∀ g ∈ L₀, g ∈ trivialOnQuot K := by
     intro g hg
-    have h1 := hom_eq_one_of_perfect_of_solvable (quotAutHom K L₀ (fun g hg => (hnorm g hg).1) e)
+    have h1 := hom_eq_one (quotAutHom K L₀ (fun g hg => (hnorm g hg).1) e)
     have h2 : quotAutHom K L₀ (fun g hg => (hnorm g hg).1) e ⟨g, hg⟩ = 1 := by
       have := DFunLike.congr_fun h1 ⟨g, hg⟩
       rwa [MonoidHom.one_apply] at this
     exact (quotAutHom_eq_one_iff (hL := fun g hg => (hnorm g hg).1) (e := e) ⟨g, hg⟩).mp h2
   have hK2 : ∀ g ∈ L₀, g ∈ trivialOnQuot K' := by
     intro g hg
-    have h1 := hom_eq_one_of_perfect_of_solvable (quotAutHom K' L₀ (fun g hg => (hnorm g hg).2) e')
+    have h1 := hom_eq_one (quotAutHom K' L₀ (fun g hg => (hnorm g hg).2) e')
     have h2 : quotAutHom K' L₀ (fun g hg => (hnorm g hg).2) e' ⟨g, hg⟩ = 1 := by
       have := DFunLike.congr_fun h1 ⟨g, hg⟩
       rwa [MonoidHom.one_apply] at this

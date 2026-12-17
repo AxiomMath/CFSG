@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.TwoThetaNormalizer
 public import CFSG.RankThree.PartTwo.Late.Defs
 import CFSG.RankThree.PartTwo.Sec18.Transport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 
@@ -30,7 +31,7 @@ theorem TwoTheta.theta_hyps (hG : TheoremFourHyp G) (h3G : 3 ∣ Nat.card G) {F 
     exact (hG.sectionFourHyp hΘtop).kGroup
   · intro p hp hp5
     have hM : CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (F : Set G)) := ⟨F, hF1, hF2, rfl⟩
-    have h1 := CFSG.RankThree.PartTwo.Sec18.pRank_le_localRank_of_isTwoLocal hp hM
+    have h1 := PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal hp hM
     have h2 : CFSG.Open.pRank p Θ ≤ CFSG.Open.pRank p (Subgroup.normalizer (F : Set G)) :=
       CFSG.SectionRank.pRank_mono hp.one_lt hΘF
     have h3 := hG.localRank_lt p hp (by omega)
@@ -46,7 +47,7 @@ theorem TwoTheta.y_le_normalizer (hKF : KF207ThetaTwo) (hG : TheoremFourHyp G)
   set Θ := inSubgroup (CFSG.pPrimeCore 3) Y with hΘ
   have hΘY : Θ ≤ Y := Subgroup.map_subtype_le _
   have hnorm : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (Θ : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore 3 ↥Y)
   have hLΘ : L ≤ Subgroup.normalizer (Θ : Set G) := hLY.trans hnorm
   have h3Θ : Nat.Coprime 3 (Nat.card Θ) := by

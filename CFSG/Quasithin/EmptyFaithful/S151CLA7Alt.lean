@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115AltSeven
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParDef
 public import CFSG.Quasithin.EmptyFaithful.R3c9Alt7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -34,9 +35,9 @@ theorem fixCount_eq_three_of_even_involution {σ : Perm (Fin 7)} (h2 : σ * σ =
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
   have hsign := Equiv.Perm.sign_of_cycleType σ
   rw [hs, hn, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsign
-  have hsupp : σ.support.card + fixCount σ = 7 := by
-    have : σ.support = Finset.univ.filter (fun i : Fin 7 => ¬ σ i = i) := by
-      ext i; simp [Equiv.Perm.mem_support]
+  have hsupp : σ.supportFinset.card + fixCount σ = 7 := by
+    have : σ.supportFinset = Finset.univ.filter (fun i : Fin 7 => ¬ σ i = i) := by
+      ext i; simp [Equiv.Perm.mem_supportFinset_iff]
     rw [this]
     have h3 := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 7)))
       (fun i : Fin 7 => σ i = i)
@@ -65,23 +66,10 @@ theorem pCore_eq_bot_of_mulEquiv_alt_seven {X : Type} [Group X]
       rw [h] at this
       exact IsPGroup.of_equiv this Subgroup.topEquiv
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 h2
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.R3c9.card_a7] at hk
+    rw [Nat.card_congr e.toEquiv, card_alt7] at hk
     have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 2520)
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
-
-theorem center_eq_bot_of_mulEquiv_alt_seven {X : Type} [Group X]
-    (e : X ≃* alternatingGroup (Fin 7)) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hc : e x ∈ Subgroup.center (alternatingGroup (Fin 7)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨y, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-  rw [alternatingGroup.center_eq_bot (by norm_num : 4 ≤ Nat.card (Fin 7)),
-    Subgroup.mem_bot] at hc
-  exact Subgroup.mem_bot.mpr (e.injective (hc.trans (map_one e).symm))
 
 noncomputable def centralizerEquivCent {G : Type} [Group G] {L : Subgroup G}
     (e : ↥L ≃* alternatingGroup (Fin 7)) {l : G} (hl : l ∈ L) :

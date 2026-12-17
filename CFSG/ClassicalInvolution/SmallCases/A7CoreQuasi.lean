@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.A7CoreAction
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS11
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS5
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreFix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +59,7 @@ theorem noQuasidihedral {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) {
   have hz2 : z * z = 1 := hK.mul_self
   have ht2 : t * t = 1 := hJ.mul_self
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_four hv4
-  have hvv : v * v = t := mul_self_eq_of_orderOf_four hJt hvJ hv4
+  have hvv : v * v = t := Uniform.U4.mul_self_eq_of_orderOf_four hJt hvJ hv4
   have htK : t ∈ Subgroup.normalizer (K : Set F) := hvv ▸ hvK
   have hzt : z * t = t * z := by
     rw [← hvv]
@@ -163,7 +164,7 @@ theorem typeI {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) {J : Subgro
     (hv : v ∉ Subgroup.normalizer (K : Set F)) :
     ∃ k ∈ K, k * k = z ∧ ∀ x ∈ K, t * x * t⁻¹ * (k * x * k⁻¹)⁻¹ ∈ oddCoreOf K := by
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_four hv4
-  have hvv : v * v = t := mul_self_eq_of_orderOf_four (isUniqueInvolution hJ) hvJ hv4
+  have hvv : v * v = t := Uniform.U4.mul_self_eq_of_orderOf_four (isUniqueInvolution hJ) hvJ hv4
   obtain ⟨R, hR2, hvR, -, hRK, -, hRcomm, hRinv⟩ :=
     exists_twin_sylow hK hv2 hvz (conjSub_inv_ne hv) hvK
   have htR : t ∈ R := hvv ▸ R.mul_mem hvR hvR

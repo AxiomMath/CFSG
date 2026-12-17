@@ -24,7 +24,7 @@ theorem Eg_le_cen : Eg c ≤ cenOf (c.iso.toG fhB) := inf_le_right
 theorem isSylowTwoOf_Tf_Eg (hE : Nat.card ↥(Eg c) = 1440) : IsSylowTwoOf (TfG c) (Eg c) := by
   refine isSylowTwoOf_of_card_eq (TfG_le_Eg c)
     (IsPGroup.of_card (n := 5) (by rw [card_TfG]; norm_num)) ?_
-  rw [twoPart_eq_of_card_eq (k := 5) (m := 45) (by norm_num) (by rw [hE]; norm_num), card_TfG]
+  rw [Un.OL.tfc_twoPart_eq_of_card (n := 5) (m := 45) (by norm_num) (by rw [hE]; norm_num), card_TfG]
   norm_num
 
 theorem E_counts (h : F55Ctx c R) (hE : Nat.card ↥(Eg c) = 1440) :

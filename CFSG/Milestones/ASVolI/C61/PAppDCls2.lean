@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDCls2
 public import CFSG.Milestones.ASVolI.C61.PAppDCls1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -37,7 +41,7 @@ include C m
 omit m in
 theorem V_comm {a b : G} (ha : a ∈ conjR (C.U) x) (hb : b ∈ conjR (C.U) x) :
     a * b = b * a :=
-  B2F.isElemAbelian_comm (V_elem (x := x) C) ha hb
+  LocalAnalysis.RankThreeTheoremC.parity_comm (V_elem (x := x) C) ha hb
 
 omit m in
 theorem V_sq {a : G} (ha : a ∈ conjR (C.U) x) : a ^ 2 = 1 := (V_elem (x := x) C).2 a ha
@@ -57,9 +61,9 @@ theorem X'_spec {v : G} (hv : v ∈ conjR (C.U) x) (hπ : C.P.pf v = swap 0 1) :
   have hvN : v ∈ S := (GMate.V_le_S (m := m) C hv)
   have hcomm : ∀ a ∈ C.U ⊓ Subgroup.centralizer ({v} : Set G), ∀ d ∈ blockD S L,
       a * d = d * a := fun a ha d hd => C.U_comm_D ha.1 hd
-  refine ⟨B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left C.hU)
+  refine ⟨B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left C.hU)
     (GMate.D_elem (m := m) C) hcomm, ?_⟩
-  have h := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h := card_sup_mul_card_inf_of_comm hcomm
   have hinf : (C.U ⊓ Subgroup.centralizer ({v} : Set G)) ⊓ blockD S L = ⊥ := by
     refine eq_bot_iff.2 fun y hy => ?_
     have : y ∈ C.U ⊓ blockD S L := ⟨hy.1.1, hy.2⟩
@@ -95,12 +99,12 @@ theorem Yv_isMax {v : G} (hv : v ∈ conjR (C.U) x) (hπ : C.P.pf v = swap 0 1) 
   have hcomm2 : ∀ a ∈ X', ∀ b ∈ Subgroup.zpowers v, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (hzp hb) a ha
   have hzpe : IsElemAbelian 2 (Subgroup.zpowers v) :=
-    B2F.isElemAbelian_mono (Subgroup.zpowers_le.2 hv) (V_elem (x := x) C)
+    Fan86.Sigma3.elem_mono (Subgroup.zpowers_le.2 hv) (V_elem (x := x) C)
   have hYe : IsElemAbelian 2 (GYv C.U (blockD S L) v) :=
     B2F.isElemAbelian_sup_of_commute hXe hzpe hcomm2
   have hinf : X' ⊓ Subgroup.zpowers v = ⊥ := by
     refine eq_bot_iff.2 fun y hy => ?_
-    rcases eq_one_or_of_mem_zpowers hv2 hy.2 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hv2 hy.2 with h | h
     · rw [h]; exact one_mem _
     · exfalso
       have hvQ : v ∈ pCoreOf 2 H := hXQ (h ▸ hy.1)
@@ -110,7 +114,7 @@ theorem Yv_isMax {v : G} (hv : v ∈ conjR (C.U) x) (hπ : C.P.pf v = swap 0 1) 
   have hcardz : Nat.card ↥(Subgroup.zpowers v) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime hv2 (pf_ne_one C hπ)
-  have hY := B2F.card_sup_mul_card_inf_of_commute hcomm2
+  have hY := card_sup_mul_card_inf_of_comm hcomm2
   rw [hinf, Subgroup.card_bot, mul_one, hcardz, hXc] at hY
   have hYcard : Nat.card ↥(GYv C.U (blockD S L) v) = 16 * Nat.card ↥(blockD S L) := by
     show Nat.card ↥(X' ⊔ Subgroup.zpowers v) = _
@@ -185,7 +189,7 @@ theorem Yv_le {A : Subgroup G} (hA : IsMaxElemAbelian S A)
     have ht1 : swap (0 : Fin 5) 1 ∈ C.P.im A := (hty _).2 (Or.inr rfl)
     obtain ⟨a, haA, hpa⟩ := (C.P.mem_im_pf hAN).1 ht1
     obtain ⟨v', hv', u', hu', d', hd', rfl, hpv'⟩ :=
-      GMate.exists_vud (m := m) C (hA.1 haA) (by rw [hpa]; exact t1_mem_Eset)
+      GMate.exists_vud (m := m) C (hA.1 haA) (by rw [hpa]; exact A5.StdCfg.cert14951_swap_zero_one_mem_Eset)
     have hvu : v' * u' ∈ A := by
       have := mul_mem haA (inv_mem (hD hd'))
       simpa [mul_assoc] using this

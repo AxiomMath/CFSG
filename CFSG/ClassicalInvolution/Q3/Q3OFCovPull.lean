@@ -4,6 +4,8 @@ public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -33,7 +35,7 @@ theorem isPerfect_commutator_of_central {E H : Type} [Group E] [Group H] [Group.
     obtain ⟨n, hn, hnx⟩ := hdec x
     obtain ⟨m, hm, hmy⟩ := hdec y
     have e : ⁅x, y⁆ = ⁅n, m⁆ := by
-      have h := commutatorElement_mul_mul_of_mem_center hnx hmy n m
+      have h := commutatorElement_mul_central' hnx hmy n m
       rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
     rw [e]
     exact Subgroup.commutator_mem_commutator hn hm

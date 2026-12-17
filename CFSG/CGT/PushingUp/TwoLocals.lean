@@ -4,6 +4,8 @@ public import CFSG.Foundations.Basic
 public import CFSG.Assembly.Defs
 import CFSG.GH74.EvenRank
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -22,18 +24,10 @@ theorem exists_isMaximalTwoLocal_ge {L : Subgroup G} (hL : IsPLocal 2 L) :
   exact hMH.ne (Subgroup.eq_of_le_of_card_ge hMH.le (hmax H ⟨hH, hLM.trans hMH.le⟩))
 
 omit [Finite G] in
-private theorem isPLocal_map_conj {K : Subgroup G} (hK : IsPLocal 2 K) (g : G) :
-    IsPLocal 2 (K.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨P, hP1, hP2, rfl⟩ := hK
-  refine ⟨P.map (MulAut.conj g).toMonoidHom, fun h => hP1 ?_, hP2.map _,
-    Subgroup.map_equiv_normalizer_eq P (MulAut.conj g)⟩
-  exact (Subgroup.map_eq_bot_iff_of_injective P (MulAut.conj g).injective).mp h
-
-omit [Finite G] in
 theorem isMaximalTwoLocal_map_conj {H : Subgroup G} (hH : IsMaximalTwoLocal H) (g : G) :
     IsMaximalTwoLocal (H.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨isPLocal_map_conj hH.1 g, fun K hK hKloc => ?_⟩
-  refine hH.2 (K.map (MulAut.conj g⁻¹).toMonoidHom) ?_ (isPLocal_map_conj hKloc g⁻¹)
+  refine ⟨PushingUpLit.SolK.isPLocal_two_conj hH.1 g, fun K hK hKloc => ?_⟩
+  refine hH.2 (K.map (MulAut.conj g⁻¹).toMonoidHom) ?_ (PushingUpLit.SolK.isPLocal_two_conj hKloc g⁻¹)
   have e : (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
     ext x
     simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -52,17 +46,12 @@ theorem isPLocal_normalizer_of_isPGroup {R : Subgroup G} (hR : IsPGroup 2 R) (hR
   ⟨R, hR1, hR, rfl⟩
 
 omit [Finite G] in
-private theorem le_pCore_two {N : Subgroup G} (hN : N.Normal) (hp : IsPGroup 2 N) :
-    N ≤ pCore 2 G :=
-  le_sSup ⟨hN, hp⟩
-
-omit [Finite G] in
 theorem pCore_ne_bot_of_isPLocal {H : Subgroup G} (hH : IsPLocal 2 H) : pCore 2 ↥H ≠ ⊥ := by
   obtain ⟨P, hP1, hP2, rfl⟩ := hH
   have hPN : P ≤ Subgroup.normalizer (P : Set G) := Subgroup.le_normalizer
   have hle : P.subgroupOf (Subgroup.normalizer (P : Set G)) ≤
       pCore 2 ↥(Subgroup.normalizer (P : Set G)) :=
-    le_pCore_two Subgroup.normal_in_normalizer hP2.comap_subtype
+    Quasithin.Stellmacher.PU.L3YC.le_pCore_two' Subgroup.normal_in_normalizer hP2.comap_subtype
   intro hbot
   apply hP1
   rw [hbot, le_bot_iff] at hle
@@ -71,27 +60,14 @@ theorem pCore_ne_bot_of_isPLocal {H : Subgroup G} (hH : IsPLocal 2 H) : pCore 2 
 omit [Finite G] in
 theorem isCharacteristicP_of_isPLocal (hG : CFSG.Assembly.IsCharTwoType G) {H : Subgroup G}
     (hH : IsPLocal 2 H) : IsCharacteristicP 2 ↥H :=
-  CFSG.GH74.isCharTwoType_iff.mp hG H hH
-
-theorem pCore_eq_bot_of_isSimpleGroup [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
-    pCore 2 G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pCore 2 G) with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 (⊤ : Subgroup G) := by
-      have := pCore_isPGroup (p := 2) (G := G)
-      rwa [h] at this
-    have hp' : IsPGroup 2 G := hp.of_equiv Subgroup.topEquiv
-    have : Group.IsNilpotent G := hp'.isNilpotent
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance a b)
+  Assembly.isCharTwoType_iff_isCharacteristicPType.mp hG H hH
 
 theorem ne_top_of_isPLocal [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {H : Subgroup G}
     (hH : IsPLocal 2 H) : H ≠ ⊤ := by
   obtain ⟨P, hP1, hP2, rfl⟩ := hH
   intro htop
-  have hle := le_pCore_two (Subgroup.normalizer_eq_top_iff.mp htop) hP2
-  rw [pCore_eq_bot_of_isSimpleGroup hnab, le_bot_iff] at hle
+  have hle := Quasithin.Stellmacher.PU.L3YC.le_pCore_two' (Subgroup.normalizer_eq_top_iff.mp htop) hP2
+  rw [PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnab, le_bot_iff] at hle
   exact hP1 hle
 
 theorem exists_conj_le_of_isPGroup {M : Subgroup G} (T : Sylow 2 G) (hTM : (T : Subgroup G) ≤ M)
@@ -109,24 +85,6 @@ theorem exists_conj_le_of_isPGroup {M : Subgroup G} (T : Sylow 2 G) (hTM : (T : 
   convert hxS using 1
   simp [MulAut.inv_def, MulAut.conj_symm_apply]
 
-private theorem mem_normalizer_of_conj_le {R : Subgroup G} {c : G}
-    (h : ∀ r ∈ R, c * r * c⁻¹ ∈ R) : c ∈ Subgroup.normalizer (R : Set G) := by
-  have hle : R.map (MulAut.conj c).toMonoidHom ≤ R := by
-    rintro _ ⟨r, hr, rfl⟩
-    exact h r hr
-  have heq : R.map (MulAut.conj c).toMonoidHom = R :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj c).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hmem : c * x * c⁻¹ ∈ R.map (MulAut.conj c).toMonoidHom := by
-    rw [heq]
-    exact hx
-  obtain ⟨y, hy, hyx⟩ := hmem
-  have hyx' : c * y * c⁻¹ = c * x * c⁻¹ := hyx
-  exact mul_left_cancel (mul_right_cancel hyx') ▸ hy
-
 private theorem exists_sylow_eq_of_normalizer_le {R D : Subgroup G} (hR : IsPGroup 2 R)
     (hND : Subgroup.normalizer (R : Set G) ≤ D)
     (hmax : ∀ Q : Subgroup G, IsPGroup 2 Q → Q ≤ D → R ≤ Q → Q ≤ R) :
@@ -142,7 +100,7 @@ private theorem exists_sylow_eq_of_normalizer_le {R D : Subgroup G} (hR : IsPGro
       rw [h]
       trivial
     exact this
-  obtain ⟨x, hx_norm, hx_not⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hx_norm, hx_not⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := ↥(T : Subgroup G)) _ hproper)
   have hxN : (x : G) ∈ Subgroup.normalizer (R : Set G) := by
     have : x ∈ (Subgroup.normalizer (R : Set G)).subgroupOf (T : Subgroup G) := by
@@ -218,7 +176,7 @@ theorem isStronglyEmbeddedOrder_of_forall_normalizer_le {M : Subgroup G} (hM : M
   have hTM : (T : Subgroup G) ≤ M := hTR ▸ hRD.trans inf_le_left
   obtain ⟨m, hmM, hm⟩ := exists_conj_le_of_isPGroup T hTM hR'2 hR'M
   have hc : m * g⁻¹ ∈ Subgroup.normalizer (R : Set G) := by
-    refine mem_normalizer_of_conj_le fun r hr => ?_
+    refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
     have h1 : m * (g⁻¹ * r * g) * m⁻¹ ∈ (T : Subgroup G) :=
       hm ⟨g⁻¹ * r * g, ⟨r, hr, hconj r⟩, rfl⟩
     rw [hTR] at h1

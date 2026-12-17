@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,10 +56,10 @@ theorem perfect₁ (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) : Group.IsPerfect ↥L�
 
 theorem card₁ (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) :
     Nat.card ↥L₁ = q₁ * (q₁ ^ 2 - 1) * Nat.card ↥(pPrimeCore 2 ↥L₁) := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥L₁), card_of_hasSL2Model h.sl₁]
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥L₁), Ivk93Adapt.card_eq_of_hasSL2Model h.sl₁]
 
 theorem sl2_card_ge (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) : 120 ≤ q₁ * (q₁ ^ 2 - 1) := by
-  have := sl2_card_mono h.five₁
+  have := mul_sq_sub_one_mono h.five₁
   norm_num at this
   omega
 
@@ -150,7 +152,7 @@ theorem commute_bar (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) :
       ∀ b ∈ (L₂.subgroupOf (centralizer ({x} : Set J))).map
         (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({x} : Set J)))), a * b = b * a := by
   rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
-  refine commute_map_of_ne_pComponent h.comp₁.2 h.comp₂.2 ?_ hk hl
+  refine Sp4Rec.commute_map_of_ne h.comp₁.2 h.comp₂.2 ?_ hk hl
   intro heq
   apply h.ne
   have := Subgroup.subgroupOf_inj.mp heq
@@ -161,7 +163,7 @@ theorem card_bar₁ (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) :
       (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({x} : Set J))))) = q₁ * (q₁ ^ 2 - 1) := by
   obtain ⟨e, -⟩ := UnbalancedCorr.exists_restriction_quotient_equiv_of_subnormal h.le₁
     h.comp₁.2.choose_spec.2.1
-  rw [← Nat.card_congr e.toEquiv, card_of_hasSL2Model h.sl₁]
+  rw [← Nat.card_congr e.toEquiv, Ivk93Adapt.card_eq_of_hasSL2Model h.sl₁]
 
 theorem pair_card (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) :
     (q₁ * (q₁ ^ 2 - 1)) * (q₂ * (q₂ ^ 2 - 1)) ≤ 2 * Nat.card ↥(centralizer ({x} : Set J)) := by
@@ -207,7 +209,7 @@ theorem false_of_pair_card (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂)
 
 theorem of_equiv {J' : Type} [Group J'] [Finite J'] (Φ : J ≃* J') (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) :
     Ivk93Cfg2 (Φ x) q₁ q₂ (L₁.map Φ.toMonoidHom) (L₂.map Φ.toMonoidHom) := by
-  have hc := map_centralizer_singleton_equiv' Φ x
+  have hc := map_centralizer_singleton_eq Φ x
   have hsl : ∀ {L : Subgroup J} {q : ℕ}, HasSL2Model (↥L ⧸ pPrimeCore 2 ↥L) (fun r => r = q) →
       HasSL2Model (↥(L.map Φ.toMonoidHom) ⧸ pPrimeCore 2 ↥(L.map Φ.toMonoidHom))
         (fun r => r = q) := by

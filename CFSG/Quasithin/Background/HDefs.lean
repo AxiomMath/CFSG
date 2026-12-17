@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.RankThree.Classical.SemilinearFixedBasis
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -52,32 +54,6 @@ theorem isElemAbelian2_iff {A : Subgroup (MulAut V)} : IsElemAbelian2 A ↔ IsEl
     have := @mul_comm' (↥A) _ hc ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val this
 
-theorem pRank_set_bddAbove [Finite G] {p : ℕ} (hp : 1 < p) (H : Subgroup G) :
-    BddAbove {k : ℕ | ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} := by
-  refine ⟨Nat.card G, ?_⟩
-  rintro k ⟨E, -, -, hk⟩
-  calc k ≤ p ^ k := (Nat.lt_pow_self hp).le
-    _ = Nat.card E := hk.symm
-    _ ≤ Nat.card G := E.card_le_card_group
-
-theorem exists_isElemAbelian_card_pRank [Finite G] (H : Subgroup G) :
-    ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ CFSG.Open.pRank 2 H :=
-  CFSG.SectionRank.exists_pRank one_lt_two H
-
-theorem exists_card_eq_two_pow_of_isElemAbelian [Finite G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : ∃ k : ℕ, Nat.card E = 2 ^ k := by
-  have : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x.1 x.2)⟩
-  exact (IsPGroup.iff_card (p := 2)).mp this
-
-theorem card_le_two_pow_pRank [Finite G] {E H : Subgroup G} (hEH : E ≤ H)
-    (hE : IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ CFSG.Open.pRank 2 H := by
-  obtain ⟨k, hk⟩ := exists_card_eq_two_pow_of_isElemAbelian hE
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) (le_pRank Nat.prime_two hEH hE hk)
-
-theorem pRank_two_mono [Finite G] {R S : Subgroup G} (h : R ≤ S) :
-    CFSG.Open.pRank 2 R ≤ CFSG.Open.pRank 2 S := CFSG.SectionRank.pRank_mono one_lt_two h
-
 theorem rk_le_pRank [Finite V] {A H : Subgroup (MulAut V)} (hAH : A ≤ H)
     (hA : IsElemAbelian2 A) : rk ↥A ≤ CFSG.Open.pRank 2 H := by
   have : Finite (MulAut V) := MulEquiv.finite_left
@@ -87,13 +63,13 @@ theorem rk_le_pRank [Finite V] {A H : Subgroup (MulAut V)} (hAH : A ≤ H)
     unfold rk
     rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [this]
-  exact le_pRank Nat.prime_two hAH hA' hk
+  exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two hAH hA' hk
 
 theorem pRank_two_map_of_injective [Finite G] {G' : Type*} [Group G'] [Finite G']
     (f : G →* G') (hf : Function.Injective f) (H : Subgroup G) :
     CFSG.Open.pRank 2 (H.map f) = CFSG.Open.pRank 2 H := by
   apply le_antisymm
-  · obtain ⟨E, hEH, hE, hEc⟩ := exists_isElemAbelian_card_pRank (H.map f)
+  · obtain ⟨E, hEH, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness (H.map f)
     have hEr : E ≤ f.range := hEH.trans (Subgroup.map_le_range f H)
     have hmc : (E.comap f).map f = E := Subgroup.map_comap_eq_self hEr
     have hcH : E.comap f ≤ H := by
@@ -103,13 +79,13 @@ theorem pRank_two_map_of_injective [Finite G] {G' : Type*} [Group G'] [Finite G'
       have := Nat.card_congr ((E.comap f).equivMapOfInjective f hf).toEquiv
       rw [hmc] at this
       exact this.trans hEc
-    refine le_pRank Nat.prime_two hcH ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩ hcard
+    refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two hcH ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩ hcard
     · have := @mul_comm' (↥E) _ hE.1 ⟨f a, a.2⟩ ⟨f b, b.2⟩
       simpa using congrArg Subtype.val this
     · rw [map_pow, map_one]
       exact hE.2 _ hx
-  · obtain ⟨E, hEH, hE, hEc⟩ := exists_isElemAbelian_card_pRank H
-    refine le_pRank Nat.prime_two (Subgroup.map_mono hEH) ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩ ?_
+  · obtain ⟨E, hEH, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness H
+    refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two (Subgroup.map_mono hEH) ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩ ?_
     · obtain ⟨a, ha⟩ := a
       obtain ⟨b, hb⟩ := b
       obtain ⟨a', ha', rfl⟩ := ha
@@ -125,9 +101,6 @@ theorem pRank_two_map_of_injective [Finite G] {G' : Type*} [Group G'] [Finite G'
       exact (Nat.card_congr (E.equivMapOfInjective f hf).toEquiv).symm
 
 end Rank
-
-theorem rkIdx_anti [Finite V] {U U' : Subgroup V} (h : U ≤ U') : rkIdx U' ≤ rkIdx U :=
-  padicValNat_two_le_of_dvd Subgroup.index_ne_zero_of_finite (Subgroup.index_dvd_of_le h)
 
 section Basic
 
@@ -182,7 +155,7 @@ theorem alphaH_eq_one_of_not_isFOneModule [Finite V] {M : Subgroup (MulAut V)}
   rw [Set.eq_empty_iff_forall_notMem]
   rintro k ⟨hk2, U, -, hUk, hkr⟩
   have : Finite (MulAut V) := MulEquiv.finite_left
-  obtain ⟨A, hAle, hAel, hAcard⟩ := exists_isElemAbelian_card_pRank (M ⊓ centSub U)
+  obtain ⟨A, hAle, hAel, hAcard⟩ := ComponentClassification.TwoRankTransport.witness (M ⊓ centSub U)
   apply hM
   have hrkA : rk ↥A = CFSG.Open.pRank 2 (M ⊓ centSub U) := by
     unfold rk
@@ -198,10 +171,6 @@ theorem alphaH_eq_one_of_not_isFOneModule [Finite V] {M : Subgroup (MulAut V)}
     exact padicValNat_two_le_of_dvd (Subgroup.index_ne_zero_of_finite)
       (Subgroup.index_dvd_of_le hfix)
   omega
-
-theorem mem_fixV_zpowers_iff {x : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers x) ↔ x v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 theorem lemma_H_0_1 [Finite V] {F : Type*} [Field F] {n : ℕ} (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) [Module F (Additive V)] {d : ℕ}
@@ -259,12 +228,12 @@ theorem lemma_H_0_1 [Finite V] {F : Type*} [Field F] {n : ℕ} (hn : 1 ≤ n)
         right_inv := fun w => rfl }
     · change Additive.ofMul v.1 ∈ (C : Set (Additive V))
       rw [hC]
-      have hv : x v.1 = v.1 := (mem_fixV_zpowers_iff (V := V)).mp v.2
+      have hv : x v.1 = v.1 := (mem_fixV_zpowers_iff_apply (V := V)).mp v.2
       exact congrArg Additive.ofMul hv
     · have hw : w.1 ∈ (C : Set (Additive V)) := w.2
       rw [hC] at hw
       have hw' : x (Additive.toMul w.1) = Additive.toMul w.1 := congrArg Additive.toMul hw
-      exact (mem_fixV_zpowers_iff (V := V)).mpr hw'
+      exact (mem_fixV_zpowers_iff_apply (V := V)).mpr hw'
   have hV : Nat.card V = 2 ^ (n * d) := by
     have h1 : Nat.card (Additive V) = Nat.card F ^ Module.finrank F (Additive V) :=
       Module.natCard_eq_pow_finrank

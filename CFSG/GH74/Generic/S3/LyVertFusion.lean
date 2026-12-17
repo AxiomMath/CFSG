@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S3.LyTrans
 public import CFSG.GH74.Generic.S3.LyRank3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_normalizer_conj [Finite G] {x u : G} {P : Subgroup G}
   have hC : (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
       centralizer ({u} : Set G) := by
     rw [← hg]
-    exact CFSG.GH74.Generic.S1.map_centralizer_conj x g
+    exact map_centralizer_singleton_conj x g
   set P' : Subgroup G := P.map (MulAut.conj g).toMonoidHom with hP'def
   have hP'le : P' ≤ centralizer ({u} : Set G) := hC ▸ Subgroup.map_mono hP.le
   have hCcard : Nat.card ↥(centralizer ({u} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
@@ -110,7 +111,7 @@ theorem NbrData.isComponent_Iv (hnd : NbrData G t p f x y Iw Iv) :
   have hB := hnd.isPCompIn_Iv
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hB.1).symm
     hnd.Iv_quasisimple, ?_⟩
-  exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+  exact Open.IsSubnormal.mathlib
     (CFSG.GH74.GLS.TwoThin.isPCompIn_two_iff.mp hB).2.1 Subgroup.IsSubnormal.top
 
 theorem NbrData.x_notin_Iv (hnd : NbrData G t p f x y Iw Iv) : x ∉ Iv := by
@@ -237,9 +238,9 @@ theorem NbrData.not_isConj_y_x {K : Subgroup (CentralizerBar x)} (hgen : Gen4 G)
       Subgroup.map_inf _ _ _ (MulAut.conj n).injective
     rw [h1]
     have h2 : conjSub n (centralizer ({x} : Set G)) = centralizer ({n * x * n⁻¹} : Set G) :=
-      CFSG.GH74.Generic.S1.map_centralizer_conj x n
+      map_centralizer_singleton_conj x n
     have h3 : conjSub n (centralizer ({y} : Set G)) = centralizer ({n * y * n⁻¹} : Set G) :=
-      CFSG.GH74.Generic.S1.map_centralizer_conj y n
+      map_centralizer_singleton_conj y n
     rw [h2, h3]
     exact hinter _ _ ha hb hne
   obtain ⟨m, hm, hmx⟩ := exists_normalizer_conj hP (u := y)

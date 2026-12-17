@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34R1L33
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34R1K0
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34g
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem l34_prop34 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hEQ : E ≤ Q := sup_le hAQ (zpowers_le.mpr hxQ)
   have hxA : x ∉ A := fun h => hxJ h.2
   have hAE : A ≤ E := le_sup_left
-  have hxE : x ∈ E := mem_sup_right (mem_zpowers x)
+  have hxE : x ∈ E := Subgroup.mem_sup_right (mem_zpowers x)
   have hK₀el : IsElemAbelian 3 A :=
     ⟨⟨⟨fun a b => Subtype.ext (by
       have h := congrArg Subtype.val (hEel.1.is_comm.comm (⟨a, hAE a.2⟩ : E) ⟨b, hAE b.2⟩)
@@ -56,9 +57,9 @@ theorem l34_prop34 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hPC : (P : Subgroup G) ≤ C := by
     by_contra hnot
     have hlt : Q < (P : Subgroup G) := inf_lt_left.mpr hnot
-    have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 3 Nat.prime_three
+    have hgrow := pgroup_normalizer_strict_growth 3 Nat.prime_three
       (P : Subgroup G) Q P.isPGroup hlt
-    obtain ⟨y, hy, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
+    obtain ⟨y, hy, hyQ⟩ := exists_mem_notMem_of_lt hgrow
     have hyP : y ∈ (P : Subgroup G) := hy.1
     have hyN : y ∈ normalizer (Q : Set G) := hy.2
     have hx'Q : y * x * y⁻¹ ∈ Q := (mem_normalizer_iff.mp hyN x).mp hxQ

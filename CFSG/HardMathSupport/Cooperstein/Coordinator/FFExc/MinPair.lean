@@ -11,11 +11,11 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
-public import Certificates.Certificate129090
 import Certificates.Data.Kernel.PairBnb
 import CFSG.Certificates.Kernel.PairBnbSound
 import CFSG.Certificates.Kernel.Common.ForallTree
 import CFSG.Certificates.Kernel.Common.EachTrue
+import Certificates.Kernel.E7Pair.Glue
 
 public noncomputable section
 
@@ -100,7 +100,7 @@ theorem e7_56_numbers (X : Finset (Fin Tag.E7.rank → ℤ)) (Y : Finset (Fin e7
     (hXX : ∀ γ ∈ X, ∀ δ ∈ X, ¬ IsRoot .E7 (γ + δ))
     (hXY : ∀ γ ∈ X, ∀ a ∈ Y, ¬ (e7Data.wt a ⬝ᵥ γ = -1)) :
     X.card + Y.card ≤ 45 ∧ 2 * X.card + Y.card ≤ 55 := by
-  obtain ⟨hnb, hc1, hc2⟩ : e7Check := Certificates.certificate129090
+  obtain ⟨hnb, hc1, hc2⟩ : e7Check := Certificates.Kernel.E7Pair.e7Check_holds
   have h1 := pair_transfer (d := e7Data.d) e7R e7W e7Nb e7O1 1 1 44 e7Data.wt
     (fun γ => IsRoot .E7 γ ∧ 0 < ht γ) hnb hc1 posData_E7.mem e7W_eq X Y hX hXP
     (fun γ hγ δ hδ h => hXX γ hγ δ hδ h.1) hXY

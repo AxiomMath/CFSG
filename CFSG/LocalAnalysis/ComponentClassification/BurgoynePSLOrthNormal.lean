@@ -35,7 +35,7 @@ theorem exists_frame [Finite K] (hK : ringChar K ≠ 2) (hn : 2 ≤ n) (R : GL (
     ∃ (P : GL (Fin n) K) (w : Fin n → K), (∀ i, w i ≠ 0) ∧
       (∀ i : Fin n, (i : ℕ) + 1 < n → w i = a) ∧
       (P : Matrix (Fin n) (Fin n) K)ᵀ * R * P = diagonal w := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R with hQ
   obtain ⟨v, hv, hva, hvl⟩ := CFSG.RankThree.Classical.exists_orthogonal_basis_quad_eq hodd

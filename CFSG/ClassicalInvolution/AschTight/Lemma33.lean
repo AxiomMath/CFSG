@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.ClassicalInvolution.TwoGroupCase.SylowOf
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,12 +51,6 @@ theorem mul_comm_of_mem_zpowers {K : Subgroup G} {z : G} (hz : ∀ k ∈ K, k * 
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   exact (Commute.zpow_right (hz k hk : Commute k z) n).eq
 
-theorem mul_comm_of_mem_zpowers_zpowers {z a b : G} (ha : a ∈ Subgroup.zpowers z)
-    (hb : b ∈ Subgroup.zpowers z) : a * b = b * a := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow_self z m n).eq
-
 theorem commutator_mul {t k k' : G}
     (hk' : k * (k' * t * k'⁻¹ * t⁻¹) = (k' * t * k'⁻¹ * t⁻¹) * k) :
     k * k' * t * (k * k')⁻¹ * t⁻¹ = (k' * t * k'⁻¹ * t⁻¹) * (k * t * k⁻¹ * t⁻¹) := by
@@ -97,7 +92,7 @@ def delta (K : Subgroup G) (t z : G) (hz : ∀ k ∈ K, k * z = z * k) :
     change (k : G) * k' * t * ((k : G) * k')⁻¹ * t⁻¹ =
       ((k : G) * t * (k : G)⁻¹ * t⁻¹) * ((k' : G) * t * (k' : G)⁻¹ * t⁻¹)
     rw [commutator_mul (mul_comm_of_mem_zpowers hz k.2.1 k'.2.2)]
-    exact mul_comm_of_mem_zpowers_zpowers k'.2.2 k.2.2
+    exact OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers k'.2.2 k.2.2
 
 theorem commutator_eq_one_of_mem_zpowers [Finite G] {K R : Subgroup G} {t z : G}
     (hz : ∀ k ∈ K, k * z = z * k) (hz2 : orderOf z = 2) (hR : IsSylow2Of R K)

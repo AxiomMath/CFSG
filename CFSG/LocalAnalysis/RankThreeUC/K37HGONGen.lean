@@ -79,7 +79,7 @@ theorem k37G_E_le {K E S : Subgroup X} (hs : K37Setting X K E S) (hSyl : InputON
       exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hkz ⟨g, hg⟩)
     have heC : e ∈ E ⊓ Subgroup.centralizer (K : Set X) :=
       ⟨he, hec ▸ Subgroup.mul_mem _ hkC hkc⟩
-    rw [k37G_inf_centralizer_eq_bot hs, Subgroup.mem_bot] at heC
+    rw [K37Setting.inf_centralizer_eq_bot hs, Subgroup.mem_bot] at heC
     exact he1 heC
   obtain ⟨F, hFel, hF27, hFk⟩ := k37G_exists_E27 hSyl hHat hkP hkz
   set FX : Subgroup X := F.map K.subtype with hFXdef
@@ -120,10 +120,6 @@ theorem k37G_E_le {K E S : Subgroup X} (hs : K37Setting X K E S) (hSyl : InputON
   omega
 
 
-private theorem k37G_layer_le_self {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    CFSG.Open.GLAPLayer 3 H ≤ H :=
-  sSup_le fun _ hK => hK.1
-
 theorem k37G_le_centGenI_of_E_le {K E S : Subgroup X} (hs : K37Setting X K E S) (hEK : E ≤ K)
     (hZ3 : Nat.card (Subgroup.center ↥K) = 3)
     (hgen : ∀ B₀ : Subgroup ↥K, IsElemAbelian 3 B₀ → Nat.card B₀ = 27 →
@@ -154,7 +150,7 @@ theorem k37G_le_centGenI_of_E_le {K E S : Subgroup X} (hs : K37Setting X K E S) 
       intro g hg
       exact (hZXc y hyZ g hg).symm
     have : y ∈ E ⊓ Subgroup.centralizer (K : Set X) := ⟨hyE, hyC⟩
-    rw [k37G_inf_centralizer_eq_bot hs] at this
+    rw [K37Setting.inf_centralizer_eq_bot hs] at this
     exact this
   have hEZc : ∀ x ∈ E, ∀ y ∈ ZX, x * y = y * x := fun x hx y hy => (hZXc y hy x (hEK hx)).symm
   obtain ⟨hHcard, hHcoe⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E ZX hEZc
@@ -180,7 +176,7 @@ theorem k37G_le_centGenI_of_E_le {K E S : Subgroup X} (hs : K37Setting X K E S) 
     unfold gammaLBelow
     refine iSup₂_le fun E'' hE'' => ?_
     obtain ⟨hE''B, hrk⟩ := hE''
-    refine (k37G_layer_le_self _).trans ?_
+    refine (Lemma514CoverNs.p7a_layer_le _).trans ?_
     intro y hy
     have hyc : y ∈ Subgroup.centralizer (E'' : Set ↥K) := hy.2
     obtain ⟨w, hwE'', hwZ⟩ : ∃ w ∈ E'', w ∉ Subgroup.center ↥K := by

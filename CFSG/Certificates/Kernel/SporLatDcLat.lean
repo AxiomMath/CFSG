@@ -174,7 +174,7 @@ private theorem mem_of_lab_eq {g h : Γ} (hl : lab n ptLab P.C.Δ g = lab n ptLa
     ∃ t ∈ P.S, g = h * t := by
   have h1 : g⁻¹ * h ∈ P.S := by
     rw [← lab_eq_iff_S P]
-    exact (lab_eq_iff hlaw P.hΔ g h).mp hl
+    exact (lab_eq_iff QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ g h).mp hl
   refine ⟨(g⁻¹ * h)⁻¹, P.S.inv_mem h1, ?_⟩
   group
 

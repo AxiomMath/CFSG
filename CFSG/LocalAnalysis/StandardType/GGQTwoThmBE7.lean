@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTransport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS1Transport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -61,7 +63,7 @@ private lemma ggQ2xE7_tau_coroot (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃
 private lemma ggQ2xE7_cartan_eq (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₇.reindex e) (i j : Fin 7) :
     (D.cartan (e i) (e j) : ZMod 3) = ggECartan 7 i j := by
-  rw [ggQ2xQ_cartan_E7 D e hE i j]
+  rw [ggQ2xCT_cartan_E7 D e hE i j]
   rfl
 
 private lemma ggQ2xE7_root (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
@@ -82,36 +84,8 @@ private lemma ggQ2xE7_root (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
 private lemma ggQ2xE7_cartan_symm (i j : Fin 7) : ggECartan 7 i j = ggECartan 7 j i := by
   fin_cases i <;> fin_cases j <;> decide
 
-private lemma ggQ2xE7_cartan_diag (j : Fin 7) : ggECartan 7 j j = 2 := by
-  fin_cases j <;> decide
-
-private lemma ggQ2xE7a_mulVec_sum (M : Matrix (Fin 7) (Fin 7) (ZMod 3))
-    (v : Fin 7 → ZMod 3) (i : Fin 7) :
-    M.mulVec v i = ∑ j : Fin 7, M i j * v j := by
-  rw [Matrix.mulVec_apply, dotProduct]
-  simp [Matrix.row]
-
-private lemma ggQ2xE7a_bil_sum (u v : Fin 7 → ZMod 3) :
-    ggEBil 7 u v = ∑ i : Fin 7, u i * ∑ j : Fin 7, ggECartan 7 i j * v j := by
-  rw [ggEBil, dotProduct]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [ggQ2xE7a_mulVec_sum]
-
-private lemma ggQ2xE7a_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private lemma ggQ2xE7a_two_mul_div_two (A : ZMod 3) : (2 * A) / 2 = A :=
-  mul_div_cancel_left₀ A ggQ2xE7a_two_ne_zero
-
-private lemma ggQ2xE7a_mulVec_single (k : Fin 7) :
-    (ggECartan 7).mulVec (Pi.single k 1) k = 2 := by
-  rw [ggQ2xE7a_mulVec_sum, Finset.sum_eq_single k]
-  · rw [ggQ2xE7_cartan_diag]; simp
-  · intro i _ hi; rw [Pi.single_eq_of_ne hi, mul_zero]
-  · intro hk; exact absurd (Finset.mem_univ k) hk
-
 private lemma ggQ2xE7_bil_symm (u v : Fin 7 → ZMod 3) : ggEBil 7 u v = ggEBil 7 v u := by
-  rw [ggQ2xE7a_bil_sum, ggQ2xE7a_bil_sum]
+  rw [ggQ2xE7c_bil_eq_sum, ggQ2xE7c_bil_eq_sum]
   simp only [Finset.mul_sum]
   conv_lhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
@@ -141,28 +115,20 @@ private lemma ggQ2xE7_bil_smul_right (c : ZMod 3) (u v : Fin 7 → ZMod 3) :
   unfold ggEBil
   rw [Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
 
-private lemma ggQ2xE7_bil_single (k : Fin 7) (v : Fin 7 → ZMod 3) :
-    ggEBil 7 (Pi.single k 1) v = (ggECartan 7).mulVec v k := by
-  rw [ggQ2xE7a_bil_sum, ggQ2xE7a_mulVec_sum (ggECartan 7) v k]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro i _ hi; rw [Pi.single_eq_of_ne hi, zero_mul]
-  · intro hk; exact absurd (Finset.mem_univ k) hk
-
 private lemma ggQ2xE7a_bil_single' (k : Fin 7) (v : Fin 7 → ZMod 3) :
     ggEBil 7 v (Pi.single k 1) = (ggECartan 7).mulVec v k :=
-  (ggQ2xE7_bil_symm v (Pi.single k 1)).trans (ggQ2xE7_bil_single k v)
+  (ggQ2xE7_bil_symm v (Pi.single k 1)).trans (ggQ2xE7c_bil_single k v)
 
 private lemma ggQ2xE7_bil_single_self (k : Fin 7) :
     ggEBil 7 (Pi.single k 1) (Pi.single k 1) = 2 := by
-  rw [ggQ2xE7_bil_single k (Pi.single k 1), ggQ2xE7a_mulVec_single]
+  rw [ggQ2xE7c_bil_single k (Pi.single k 1), ggQ2xE7c_mulVec_single_self]
 
 private lemma ggQ2xE7_simple_iso (j : Fin 7) (u v : Fin 7 → ZMod 3) :
     ggEBil 7 (ggESimple 7 j u) (ggESimple 7 j v) = ggEBil 7 u v := by
   unfold ggESimple
   simp only [ggQ2xE7_bil_sub_left, ggQ2xE7_bil_sub_right,
       ggQ2xE7_bil_smul_left, ggQ2xE7_bil_smul_right]
-  rw [ggQ2xE7_bil_single_self, ggQ2xE7_bil_single, ggQ2xE7a_bil_single']
+  rw [ggQ2xE7_bil_single_self, ggQ2xE7c_bil_single, ggQ2xE7a_bil_single']
   ring
 
 private lemma ggQ2xE7_refl_iso (z : Fin 7 → ZMod 3) (hz : ggEBil 7 z z ≠ 0)
@@ -196,11 +162,6 @@ private lemma ggQ2xE7_refl_invol (z : Fin 7 → ZMod 3) (hz : ggEBil 7 z z ≠ 0
   rw [show ggEBil 7 z v - 2 * ggEBil 7 z v = -ggEBil 7 z v by ring]
   rw [show 2 * - ggEBil 7 z v / ggEBil 7 z z = -(a * ggEBil 7 z v) by rw [ha]; ring]
   rw [neg_smul, sub_neg_eq_add, sub_add_cancel]
-
-private lemma ggQ2xE7_refl_single (k : Fin 7) (v : Fin 7 → ZMod 3) :
-    ggERefl 7 (Pi.single k 1) v = ggESimple 7 k v := by
-  unfold ggERefl ggESimple
-  rw [ggQ2xE7_bil_single_self k, ggQ2xE7_bil_single k v, ggQ2xE7a_two_mul_div_two]
 
 private lemma ggQ2xE7a_refl_sub (z x y : Fin 7 → ZMod 3) :
     ggERefl 7 z (x - y) = ggERefl 7 z x - ggERefl 7 z y := by
@@ -269,7 +230,7 @@ private lemma ggQ2xE7_closure_bil (S : Set (Fin 7)) {ρ : Fin 7 → ZMod 3}
 private lemma ggQ2xE7_simple_coord (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₇.reindex e) (j : Fin 7) (v : Fin 7 → ZMod 3) :
     ggLinConj (ggQ2xE7_tauC D hbas e) (D.simpleRefl (e j)) v = ggESimple 7 j v := by
-  rw [ggLinConj_apply]
+  rw [ggQ2xT_apply]
   unfold GGQ2Lin.simpleRefl ggESimple
   rw [Module.reflection_apply, map_sub, map_smul]
   rw [ggQ2xE7_root D hbas e hE j ((ggQ2xE7_tauC D hbas e).symm v),
@@ -316,7 +277,7 @@ private lemma ggQ2xE7_parab_action (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 �
       exact hpx.1 v hv
   exact hmain.1 v hv
 
-private lemma ggQ2xE7b_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 7 → ZMod 3))
+public lemma ggQ2xE7b_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 7 → ZMod 3))
     {g h : D.V ≃ₗ[ZMod 3] D.V} {z w : Fin 7 → ZMod 3} (hz : ggEBil 7 z z ≠ 0)
     (hg : ∀ v, ggLinConj τ g v = ggERefl 7 z v) (hh : ∀ v, ggLinConj τ h v = ggERefl 7 w v)
     (v : Fin 7 → ZMod 3) :
@@ -344,7 +305,7 @@ private lemma ggQ2xE7_refl_mem (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D
     refine ⟨k, hk, 1, Subgroup.one_mem _, ?_⟩
     intro v
     rw [one_mul, inv_one, mul_one, ggQ2xE7_simple_coord D hbas e hE k v,
-      ggQ2xE7_refl_single k v]
+      ggQ2xE7c_refl_single k v]
   · intro j hj σ hσ
     obtain ⟨k, hk, u, hu, hu_eq⟩ := hσ
     refine ⟨k, hk, D.simpleRefl (e j) * u, ?_, ?_⟩
@@ -358,20 +319,13 @@ private lemma ggQ2xE7_refl_mem (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D
       have hg : ∀ v, ggLinConj τ (D.simpleRefl (e j)) v =
           ggERefl 7 (Pi.single j 1) v := by
         intro v
-        rw [ggQ2xE7_simple_coord D hbas e hE j v, ggQ2xE7_refl_single j v]
+        rw [ggQ2xE7_simple_coord D hbas e hE j v, ggQ2xE7c_refl_single j v]
       have hw : (D.simpleRefl (e j) * u) * D.simpleRefl (e k) *
             (D.simpleRefl (e j) * u)⁻¹ =
           D.simpleRefl (e j) * (u * D.simpleRefl (e k) * u⁻¹) *
             (D.simpleRefl (e j))⁻¹ := by
         group
-      rw [hw, ggQ2xE7b_conj_act D τ hz hg hu_eq v, ggQ2xE7_refl_single j σ]
-
-private lemma ggQ2xE7_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 7 → ZMod 3))
-    {g h : D.V ≃ₗ[ZMod 3] D.V} {z w : Fin 7 → ZMod 3} (hz : ggEBil 7 z z ≠ 0)
-    (hg : ∀ v, ggLinConj τ g v = ggERefl 7 z v) (hh : ∀ v, ggLinConj τ h v = ggERefl 7 w v)
-    (v : Fin 7 → ZMod 3) :
-    ggLinConj τ (g * h * g⁻¹) v = ggERefl 7 (ggERefl 7 z w) v :=
-  ggQ2xE7b_conj_act D τ hz hg hh v
+      rw [hw, ggQ2xE7b_conj_act D τ hz hg hu_eq v, ggQ2xE7c_refl_single j σ]
 
 private lemma ggQ2xE7_x_cartan (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₇.reindex e) (x : D.V)
@@ -398,7 +352,7 @@ private lemma ggQ2xE7_refl_fix (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D
     {z : Fin 7 → ZMod 3} (hza : z (e.symm D.a) = 0) :
     ggERefl 7 z (ggQ2xE7_tauC D hbas e x) = ggQ2xE7_tauC D hbas e x := by
   apply ggQ2xE7_refl_fix_of_orth
-  rw [ggQ2xE7a_bil_sum]
+  rw [ggQ2xE7c_bil_eq_sum]
   apply Finset.sum_eq_zero
   intro k _
   rw [← ggQ2xE7a_mulVec_sum (ggECartan 7) (ggQ2xE7_tauC D hbas e x) k]
@@ -440,7 +394,7 @@ private lemma ggQ2xE7_Z_roots (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.
     have hparab : D.parab (e '' (Set.univ : Set (Fin 7))) = D.weyl := by
       rw [Set.image_univ_of_surjective e.surjective]; rfl
     have hwA : w ∈ A := hW (by rwa [hparab] at hw)
-    have hskA : D.simpleRefl (e k) ∈ A := hW (ggQ2xQ_simpleRefl_mem_weyl D (e k))
+    have hskA : D.simpleRefl (e k) ∈ A := hW (ggQ2x_simpleRefl_mem_weyl D (e k))
     exact ⟨w * D.simpleRefl (e k) * w⁻¹,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hwA hskA) (Subgroup.inv_mem _ hwA), hwz⟩
 
@@ -454,7 +408,7 @@ private lemma ggQ2xE7_Z_closed (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D
   refine ⟨?_, gz * gw * gz⁻¹,
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hgzA hgwA) (Subgroup.inv_mem _ hgzA), ?_⟩
   · rw [ggQ2xE7_refl_iso z hz0 w w]; exact hw0
-  · exact ggQ2xE7_conj_act D (ggQ2xE7_tauC D hbas e) hz0 hgz hgw
+  · exact ggQ2xE7b_conj_act D (ggQ2xE7_tauC D hbas e) hz0 hgz hgw
 
 private lemma ggQ2xE7_Z_HL (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₇.reindex e) (x : D.V)
@@ -471,7 +425,7 @@ private lemma ggQ2xE7_Z_HL (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
     ggQ2xE7_refl_fix D hbas e hE x hx hza
   have h1 : ggLinConj (ggQ2xE7_tauC D hbas e) gz (ggQ2xE7_tauC D hbas e x)
       = ggQ2xE7_tauC D hbas e x := by rw [hgz, hfix]
-  rw [ggLinConj_apply] at h1
+  rw [ggQ2xT_apply] at h1
   simp only [LinearEquiv.symm_apply_apply] at h1
   have hgzx : gz x = x := (ggQ2xE7_tauC D hbas e).injective h1
   have hspan : gz x ∈ Submodule.span (ZMod 3) {x} := by
@@ -496,7 +450,7 @@ private lemma ggQ2xE7_Z_HL (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
   have hconj_eq : ∀ v, ggLinConj (ggQ2xE7_tauC D hbas e)
       (gz * (w * D.simpleRefl (e k) * w⁻¹) * gz⁻¹) v
       = ggERefl 7 (ggERefl 7 z ρ) v :=
-    ggQ2xE7_conj_act D (ggQ2xE7_tauC D hbas e) hz0 hgz hwz
+    ggQ2xE7b_conj_act D (ggQ2xE7_tauC D hbas e) hz0 hgz hwz
   rw [← hconj_eq ρ']
   exact ggQ2xE7_parab_action D hbas e hE {k : Fin 7 | k ≠ e.symm D.a} hconj' hρ'
 
@@ -532,13 +486,13 @@ private lemma ggQ2xE7_refl_centre (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 �
   have hφ' : (φ.comp ((ggQ2xE7_tauC D hbas e).symm :
       (Fin 7 → ZMod 3) ≃ₗ[ZMod 3] D.V).toLinearMap)
       (ggQ2xE7_tauC D hbas e c) = 2 := by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hφ
   have heq : Module.reflection hφ' = ggLinConj (ggQ2xE7_tauC D hbas e) t := by
     rw [ht_eq]
     apply LinearEquiv.ext; intro v
-    rw [ggLinConj_apply, Module.reflection_apply, Module.reflection_apply]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, map_sub, map_smul]
+    rw [ggQ2xT_apply, Module.reflection_apply, Module.reflection_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, map_sub, map_smul]
   have ht' : Module.reflection hφ'
       ∈ A.map (ggLinConj (ggQ2xE7_tauC D hbas e)).toMonoidHom := by
     rw [heq]
@@ -561,7 +515,7 @@ private lemma ggQ2xE7_refl_centre (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 �
     intro w
     have h1 := horth (ggQ2xE7_tauC D hbas e w)
     rw [hB'_apply] at h1
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
       using h1
   have hcc : ggEBil 7 (ggQ2xE7_tauC D hbas e c) (ggQ2xE7_tauC D hbas e c) ≠ 0 := by
     intro h0
@@ -614,18 +568,10 @@ private lemma ggQ2xE7_reflSet (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.
     have hCsym : ∀ i j, D.cartan i j = D.cartan j i :=
       ggQ2xQ_cartan_symm_of_reindex CoxeterMatrix.E₇
         (by intro a b; fin_cases a <;> fin_cases b <;> decide) D e hE
-    refine ⟨hW (Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2xQ_simpleRefl_mem_weyl D k))
+    refine ⟨hW (Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2x_simpleRefl_mem_weyl D k))
       (Subgroup.inv_mem _ hw)), ?_⟩
     obtain ⟨h, heq⟩ := ggQ2xQ_conj_simpleRefl D hbas hCsym k hw
     exact ⟨w (D.coroot k), ggQ2xQ_form D hbas (w (D.coroot k)), h, heq⟩
-
-private lemma ggQ2xE7_weyl_le_reflGp (D : GGQ2Lin 3) (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V))
-    (hW : D.weyl ≤ A) : D.weyl ≤ reflGp A := by
-  unfold GGQ2Lin.weyl GGQ2Lin.parab
-  rw [Subgroup.closure_le]
-  rintro _ ⟨k, -, rfl⟩
-  exact Subgroup.subset_closure ⟨hW (Subgroup.subset_closure ⟨k, Set.mem_univ k, rfl⟩),
-    D.coroot k, D.root k, D.root_coroot_self k, rfl⟩
 
 private theorem ggQ2xE7_inner (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 7 ≃ D.ι)
     (hE : D.coxeter = CoxeterMatrix.E₇.reindex e) (ha : D.a = e 0 ∨ D.a = e 1 ∨ D.a = e 6)

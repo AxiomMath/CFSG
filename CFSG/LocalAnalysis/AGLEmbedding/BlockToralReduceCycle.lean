@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceOddMain
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitCycle
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem false_of_fix_of_cube_root [Finite Y] [Finite K] [CharP K 2] {J : Subgrou
   have hWL : perfectJoin J ≤ L := (perfectJoin_le J).trans hJL
   have hu' := hjoin
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (hWL.trans (ToralCensus.le_normalizer_centralizer L))] at hu'
+    (hWL.trans (le_normalizer_cent L))] at hu'
   obtain ⟨w, hw, c, hc, hwc⟩ := hu'
   have hcL : c ∈ L := by
     have := L.mul_mem (L.inv_mem (hWL hw)) huL
@@ -58,7 +59,7 @@ theorem false_of_fix_of_cube_root [Finite Y] [Finite K] [CharP K 2] {J : Subgrou
     exact (Subgroup.center ↥L).inv_mem hcZ
   set W := ((perfectJoin J).subgroupOf L).map (censusHom φ) with hWdef
   have hWp : ⁅W, W⁆ = W := by
-    rw [hWdef, ← Subgroup.map_commutator, commutator_subgroupOf_eq hWL (perfectJoin_perfect J)]
+    rw [hWdef, ← Subgroup.map_commutator, commutator_subgroupOf_eq_of_commutator_eq hWL (perfectJoin_perfect J)]
   have hWJ : W ≤ (J.subgroupOf L).map (censusHom φ) :=
     Subgroup.map_mono fun a (ha : (a : Y) ∈ perfectJoin J) => (perfectJoin_le J ha : (a : Y) ∈ J)
   set c' := MulAut.conj g⁻¹

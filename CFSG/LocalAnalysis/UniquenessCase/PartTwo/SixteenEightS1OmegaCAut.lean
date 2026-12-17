@@ -25,12 +25,6 @@ private theorem s16e_omc_simpleCentreless_five :
     exact hc
   · exact exists_ne 1
 
-private theorem s16e_omc_card_aut_five : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl (by norm_num))]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 open CFSG.ComponentClassification.AutL2Facts in
 theorem s16e_omc_card_dvd_nine
     {P : Subgroup (MulAut (alternatingGroup (Fin 5) × alternatingGroup (Fin 5)))}
@@ -58,7 +52,7 @@ theorem s16e_omc_card_dvd_nine
       (hψ.comp Subtype.val_injective)
   have h2 : Nat.card (P.subgroupOf (presSub (alternatingGroup (Fin 5)))) = Nat.card P :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPle).toEquiv
-  rw [h2, Nat.card_prod, s16e_omc_card_aut_five] at h1
+  rw [h2, Nat.card_prod, RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five] at h1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   rw [hk] at h1 ⊢

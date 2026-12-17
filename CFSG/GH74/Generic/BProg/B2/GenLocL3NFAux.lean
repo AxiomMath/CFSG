@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocDiag
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NFLin
 public import CFSG.GH74.KGroups.L3EpsLin
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphTools
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 
 public section
 
@@ -131,38 +132,6 @@ theorem scalar_of_conjAut_eq (X Y : GL (Fin 3) K) (h : LinearFlag.conjAut 3 K X 
     rfl
   rw [hY, Units.val_mul, hscal, Matrix.mul_smul, Matrix.mul_one]
 
-theorem transpose_eq_of_sq (h2 : (2 : K) ≠ 0) (A : GL (Fin 3) K)
-    (hα : (LinearFlag.conjAut 3 K A * LinearFlag.dualAut 3 K) ^ 2 = 1) : (A : Matrix (Fin 3) (Fin 3) K)ᵀ = A := by
-  rcases transpose_eq_or_eq_neg_of_sq_conjAut_dualAut (by norm_num) A hα with h | h
-  · exact h
-  · exfalso
-    have h3 := congrArg Matrix.det h
-    rw [det_transpose, det_neg, Fintype.card_fin] at h3
-    have hd : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := (Matrix.isUnits_det_units A).ne_zero
-    apply hd
-    have : (2 : K) * (A : Matrix (Fin 3) (Fin 3) K).det = 0 := by linear_combination h3
-    exact (mul_eq_zero.mp this).resolve_left h2
-
-theorem conj_injective : Function.Injective
-    (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)) := by
-  rw [injective_iff_map_eq_one]
-  intro s hs
-  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective 3 K s
-  rw [← conjAut_toGL] at hs
-  have h1 : LinearFlag.conjAut 3 K (SpecialLinearGroup.toGL g) * LinearFlag.fieldAut 3 K 1 = 1 := by
-    rw [map_one, mul_one]; exact hs
-  obtain ⟨-, u, hu⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (by norm_num) _ _ h1
-  have hgu : (g : Matrix (Fin 3) (Fin 3) K) = scalar (Fin 3) (u : K) := by
-    have h2 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K)) hu
-    simpa [GeneralLinearGroup.coe_scalar] using h2.symm
-  have hun : u ^ 3 = 1 := by
-    apply Units.ext
-    have h3 := g.2
-    rw [hgu, scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h3
-    rw [Units.val_pow_eq_pow_val, h3, Units.val_one]
-  exact (QuotientGroup.eq_one_iff g).2 ⟨u, hun, hgu⟩
-
 theorem exists_lift_inner (hK2 : ringChar K ≠ 2) {D : Subgroup (MulAut (projectiveSL 3 K))}
     (hD : CFSG.IsElementaryAbelian 2 ↥D) :
     ∃ (E : Subgroup (projectiveSL 3 K)) (ρ : ↥E →* GL (Fin 3) K),
@@ -170,14 +139,14 @@ theorem exists_lift_inner (hK2 : ringChar K ≠ 2) {D : Subgroup (MulAut (projec
       (∀ e : E, MulAut.conj (e : projectiveSL 3 K) ∈ D) ∧
       (∀ x ∈ D, (∃ A, x = LinearFlag.conjAut 3 K A) → ∃ e : E, x = MulAut.conj (e : projectiveSL 3 K)) ∧
       (∀ e e' : E, ρ e * ρ e' = ρ e' * ρ e) := by
-  obtain ⟨hcomm, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hcomm, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   let E : Subgroup (projectiveSL 3 K) := D.comap (MulAut.conj : projectiveSL 3 K →* MulAut _)
-  have hinj := conj_injective (K := K)
+  have hinj := Quasithin.H13.NQTerm.conj_injective_projectiveSL_three (K := K)
   have hEc : ∀ e ∈ E, ∀ e' ∈ E, e * e' = e' * e := fun e he e' he' =>
     hinj (by rw [map_mul, map_mul]; exact hcomm _ he _ he')
   have hEs : ∀ e ∈ E, e * e = 1 := fun e he =>
     hinj (by rw [map_mul, map_one]; exact hsq _ he)
-  have hE : CFSG.IsElementaryAbelian 2 ↥E := WeakSigGen.isElementaryAbelian_of_forall hEc hEs
+  have hE : CFSG.IsElementaryAbelian 2 ↥E := GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hEc hEs
   obtain ⟨B, ρ, hρ, hρc⟩ := exists_diag_lift_of_odd (n := 3) ⟨1, rfl⟩ hK2 E hE
   refine ⟨E, ρ, fun e => (hρ e).2, hρc, fun e => e.2, ?_, fun e e' => ?_⟩
   · rintro x hx ⟨A, rfl⟩
@@ -191,7 +160,7 @@ theorem rep_of_mem {D : Subgroup (MulAut (projectiveSL 3 K))} (hD : CFSG.IsEleme
     {x : MulAut (projectiveSL 3 K)} (hx : x ∈ D) :
     ∃ (A : GL (Fin 3) K) (σ : K ≃+* K) (ε : ℕ), ε ≤ 1 ∧ σ * σ = 1 ∧
       x = LinearFlag.conjAut 3 K A * LinearFlag.fieldAut 3 K σ * LinearFlag.dualAut 3 K ^ ε := by
-  obtain ⟨-, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨-, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   have hx2 := hsq x hx
   obtain ⟨A, σ, ε, hε, rfl⟩ := ((LinearFlag.automorphism_generation (K := K) (n := 3) (by norm_num)).2 x)
   refine ⟨A, σ, ε, hε, ?_, rfl⟩
@@ -487,7 +456,7 @@ theorem good_of_field_data {φ : K ≃+* K} (hφφ : φ * φ = 1) (hK2 : ringCha
   have hφ : ∀ x, φ (φ x) = x := fun x => by
     have := congrArg (fun τ : K ≃+* K => τ x) hφφ
     simpa using this
-  obtain ⟨hcomm, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hcomm, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   obtain ⟨E, ρ, hρsq, hρc, hρD, hρin, hρcomm⟩ := exists_lift_inner hK2 hD
   let L : Subfield K := (φ : K →+* K).eqLocusField (RingHom.id K)
   have hL : ∀ c : K, c ∈ L ↔ φ c = c := fun c => Iff.rfl

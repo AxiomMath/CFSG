@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModFA5Cfg
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Block
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -47,7 +51,7 @@ theorem mem_normalizer_sup_of_conjSub_perm {X Y : Subgroup G} {t : G}
 
 theorem conjSub_blockU_eq (t : G) (L : Subgroup G) :
     B6.conjSub t (blockU L) = blockU (B6.conjSub t L) :=
-  (CFSG.QuasithinUnique.Lin2.blockU_map_equiv (MulAut.conj t) L).symm
+  (A5.blockU_map_equiv (MulAut.conj t) L).symm
 
 theorem mem_blockU_conj_of_conjSub_eq {a : G} {L L' : Subgroup G} (h : B6.conjSub a L = L') {u : G}
     (hu : u ∈ blockU L) : a * u * a⁻¹ ∈ blockU L' := by
@@ -100,12 +104,12 @@ theorem comm_blockU : ∀ x ∈ blockU K₀, ∀ y ∈ blockU K₁, x * y = y * 
 
 theorem exists_mul_of_mem_blockU_sup {u : G} (hu : u ∈ blockU K₀ ⊔ blockU K₁) :
     ∃ u₀ ∈ blockU K₀, ∃ u₁ ∈ blockU K₁, u = u₀ * u₁ :=
-  (Lin2.mem_sup_iff_of_le_normalizer
-    (Lin2.le_normalizer_of_commute (A := blockU K₀) (B := blockU K₁) c.comm_blockU)).1 hu
+  (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+    (le_normalizer_of_elementwise_commute (A := blockU K₀) (A' := blockU K₁) c.comm_blockU)).1 hu
 
 omit [Finite G] in
 theorem K₀_le_normalizer₁ : K₀ ≤ Subgroup.normalizer (K₁ : Set G) :=
-  Lin2.le_normalizer_of_commute (A := K₁) (B := K₀) fun a ha b hb => (c.comm b hb a ha).symm
+  le_normalizer_of_elementwise_commute (A := K₁) (A' := K₀) fun a ha b hb => (c.comm b hb a ha).symm
 
 omit [Finite G] in
 theorem isElemAbelian_blockU₀ : IsElemAbelian 2 (blockU K₀) := AppC.isElemAbelian_blockU c.blk₀.1
@@ -117,7 +121,7 @@ theorem isElemAbelian_blockU_sup : IsElemAbelian 2 (blockU K₀ ⊔ blockU K₁)
   B2F.isElemAbelian_sup_of_commute c.isElemAbelian_blockU₀ c.isElemAbelian_blockU₁ c.comm_blockU
 
 theorem card_blockU_sup : Nat.card ↥(blockU K₀ ⊔ blockU K₁) = 16 := by
-  have h := B2F.card_sup_mul_card_inf_of_commute c.comm_blockU
+  have h := card_sup_mul_card_inf_of_comm c.comm_blockU
   rw [c.blockU_inf, Subgroup.card_bot, mul_one, c.card_blockU₀, c.card_blockU₁] at h
   omega
 
@@ -145,16 +149,16 @@ theorem S_le_normalizer_blockU_sup :
 
 theorem blockU_sup_le_pCoreOf : blockU K₀ ⊔ blockU K₁ ≤ pCoreOf 2 I := by
   refine le_pCoreOf_of_le_normalizer 2 (sup_le (c.U₀_le.trans c.le₀) (c.U₁_le.trans c.le₁)) ?_
-    (B2F.isPGroup_of_isElemAbelian c.isElemAbelian_blockU_sup)
+    (G92.isPGroup_two_of_elem c.isElemAbelian_blockU_sup)
   rw [c.gen]
   refine sup_le c.S_le_normalizer_blockU_sup (sup_le ?_ ?_)
   · intro k hk
-    refine C1.mem_normalizer_sup (C1.le_normalizer_blockU K₀ hk) ?_
-    exact Lin2.le_normalizer_of_commute (A := blockU K₁) (B := K₀)
+    refine mem_normalizer_sup' (C1.le_normalizer_blockU K₀ hk) ?_
+    exact le_normalizer_of_elementwise_commute (A := blockU K₁) (A' := K₀)
       (fun a ha b hb => (c.comm b hb a (c.U₁_le ha)).symm) hk
   · intro k hk
-    refine C1.mem_normalizer_sup ?_ (C1.le_normalizer_blockU K₁ hk)
-    exact Lin2.le_normalizer_of_commute (A := blockU K₀) (B := K₁)
+    refine mem_normalizer_sup' ?_ (C1.le_normalizer_blockU K₁ hk)
+    exact le_normalizer_of_elementwise_commute (A := blockU K₀) (A' := K₁)
       (fun a ha b hb => c.comm a (c.U₀_le ha) b hb) hk
 
 theorem blockU_sup_le_S : blockU K₀ ⊔ blockU K₁ ≤ S :=
@@ -166,14 +170,14 @@ omit [Finite G] in
 theorem conjSub_eq₁_of_not_mem {a : G} (ha : a ∈ S) (hn : a ∉ Subgroup.normalizer (K₀ : Set G)) :
     B6.conjSub a K₀ = K₁ := by
   rcases c.perm₀ a ha with h | h
-  · exact absurd (ModF.mem_normalizer_of_conjSub_eq h) hn
+  · exact absurd (s151t_mem_normalizer_of_conjSub h) hn
   · exact h
 
 theorem mem_normalizer₁_of_mem {b : G} (hb : b ∈ S) (hbN : b ∈ Subgroup.normalizer (K₀ : Set G)) :
     b ∈ Subgroup.normalizer (K₁ : Set G) := by
   rcases c.perm₁ b hb with h | h
   · exact absurd ((B6.conjSub b).injective ((B6.conjSub_eq_self hbN).trans h.symm)) c.ne
-  · exact ModF.mem_normalizer_of_conjSub_eq h
+  · exact s151t_mem_normalizer_of_conjSub h
 
 theorem mem_pCoreOf_of_comm_blockU {x : G} (hxS : x ∈ S)
     (h₀ : ∀ k ∈ K₀, k * x * k⁻¹ * x⁻¹ ∈ blockU K₀) (h₁ : ∀ k ∈ K₁, k * x * k⁻¹ * x⁻¹ ∈ blockU K₁) :

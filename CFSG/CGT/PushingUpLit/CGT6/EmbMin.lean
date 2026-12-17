@@ -135,12 +135,6 @@ section Gen
 variable {V : Type} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem isKGroup_of_le {G K : Subgroup (MulAut V)} (hG : CFSG.IsKGroup ↥G) (hKG : K ≤ G) :
-    CFSG.IsKGroup ↥K :=
-  isKGroup_of_surjective (isKGroup_subgroup hG (K.subgroupOf G))
-    (Subgroup.subgroupOfEquivOfLe hKG).toMonoidHom (Subgroup.subgroupOfEquivOfLe hKG).surjective
-
-omit [Finite V] in
 theorem conjClosure_mono {Y Xt Xt' : Subgroup (MulAut V)} (h : Xt ≤ Xt') :
     conjClosure Y Xt ≤ conjClosure Y Xt' := by
   rw [conjClosure, Subgroup.closure_le]
@@ -162,7 +156,7 @@ theorem isSubnormal_of_conjClosure {G K Y X : Subgroup (MulAut V)} (hYG : Y ≤ 
   have hXN : X ≤ conjClosure Y G := hX ▸ conjClosure_mono hXG
   have hNG : ((conjClosure Y G).subgroupOf G).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (conjClosure_le hYG)).2 le_normalizer_conjClosure
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXN (conjClosure_le hYG)
+  exact fj_isSubnormal_subgroupOf_trans hXN (conjClosure_le hYG)
     (CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hNK hsub) hNG.isSubnormal
 
 theorem Emb4Pre.gen (hV : ∀ v : V, v ^ 2 = 1) {G T Y : Subgroup (MulAut V)} (h : Emb4Pre G T Y) :
@@ -173,7 +167,7 @@ theorem Emb4Pre.gen (hV : ∀ v : V, v ^ 2 = 1) {G T Y : Subgroup (MulAut V)} (h
   have hYK : Y ≤ conjClosure Y G ⊔ T := le_conjClosure.trans le_sup_left
   have hsm : Smaller (conjClosure Y G ⊔ T) G :=
     Or.inl (lt_of_not_ge fun hge => hne (Subgroup.eq_of_le_of_card_ge hle hge))
-  obtain ⟨X, hX⟩ := h.ih V hV _ hsm (isKGroup_of_le h.kgroup hle) T Y
+  obtain ⟨X, hX⟩ := h.ih V hV _ hsm (cbvIsKGroup h.kgroup hle) T Y
     (h.adm.restrict le_sup_right hle hYK)
   apply h.nolift
   refine ⟨X, ?_⟩
@@ -198,7 +192,7 @@ theorem Emb5Pre.gen {G T Y : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 2 = 1)
   have hYK : Y ≤ conjClosure Y G ⊔ T := le_conjClosure.trans le_sup_left
   have hsm : Smaller (conjClosure Y G ⊔ T) G :=
     Or.inl (lt_of_not_ge fun hge => hne (Subgroup.eq_of_le_of_card_ge hle hge))
-  obtain ⟨X, hX⟩ := h.ih V hV _ hsm (isKGroup_of_le h.kgroup hle) T Y
+  obtain ⟨X, hX⟩ := h.ih V hV _ hsm (cbvIsKGroup h.kgroup hle) T Y
     (h.adm.restrict le_sup_right hle hYK)
   apply h.nolift
   refine ⟨X, ?_⟩

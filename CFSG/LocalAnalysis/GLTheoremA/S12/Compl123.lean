@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Lemma124A
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs123
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -101,7 +105,7 @@ theorem B_inf_cs_eq {y : G} {L₁ D₁ K₁ : Subgroup G} (hnb : NbrCfg G m p B 
   ext b
   constructor
   · rintro ⟨hbB, hb⟩
-    exact (hnb.J_cent b hbB).1 (centMod_of_mem_centralizer hb)
+    exact (hnb.J_cent b hbB).1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hb)
   · intro hb
     refine ⟨(Subgroup.zpowers_le.2 hnb.yB) hb, ?_⟩
     show b ∈ Subgroup.centralizer (L₁ : Set G)
@@ -148,11 +152,11 @@ theorem M_layer (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y x' : G} 
   have hcomm : ∀ d ∈ Subgroup.zpowers x', ∀ e ∈ Subgroup.zpowers y, d * e = e * d := fun d hd e he => by
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    exact (Commute.zpow_zpow (isElemAbelian_commute h.tri.bmax.1 hx'B hyB) i j).eq
+    exact (Commute.zpow_zpow (RankThreeUC.S15.tiPair_comm h.tri.bmax.1 hx'B hyB) i j).eq
   have hbal := hin.bal hp h.ctx.ctx.ctx.kProper (Subgroup.zpowers x') (Subgroup.zpowers y) hxp hyp hcomm
   rw [S3.centralizer_zpowers x', S3.centralizer_zpowers y] at hbal
   rw [inf_comm (cx y), ← hbal] at hle
-  exact hle.trans ((layer_le_self p _).trans inf_le_left)
+  exact hle.trans ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans inf_le_left)
 
 theorem M_quasi (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y x' : G} (hyB : y ∈ B) (hy1 : y ≠ 1)
     (hx'D : x' ∈ D) {L₁ M : Subgroup G} (hL₁ : GLAPComponent p (cx y) L₁) (hL₁q : CFSG.Open.IsQuasisimple ↥L₁)
@@ -162,7 +166,7 @@ theorem M_quasi (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y x' : G} 
   have hx'B : x' ∈ B := h.DB hx'D
   have hKy : CFSG.Open.IsKGroup ↥(cx y) := kGroup_centralizer h.ctx.toS6 hy1
   have hD : Subgroup.zpowers x' ≤ cx y :=
-    Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.tri.bmax.1 hx'B hyB))
+    Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.tri.bmax.1 hx'B hyB))
   have hI := hin.i145 hp h.odd (cx y) (Subgroup.zpowers x') hKy hD (isPGroup_zpowers_of_mem h.tri.bmax.1 hx'B)
   rw [S3.centralizer_zpowers x'] at hI
   have hMlay' : M ≤ GLAPLayer p (cx y ⊓ cx x') := le_sSup hM'
@@ -182,7 +186,7 @@ theorem M_quasi (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y x' : G} 
   rw [Subgroup.commutator_comm] at hOL
   have hc : (⁅(⁅M, GLAPPrimeCoreOf p M⁆ : Subgroup G), M⁆ : Subgroup G) = ⊥ :=
     le_bot_iff.1 ((Subgroup.commutator_mono hY hM_L₁).trans hOL.le)
-  exact isQuasisimple_of_core_comm hp hM (core_comm_eq_bot hM hc)
+  exact S9.isQuasisimple_of_commutator_eq_bot hp hM (core_comm_eq_bot hM hc)
 
 theorem anchor_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y : G} (hyB : y ∈ B) {L₁ P : Subgroup G}
     (hL₁ : GLAPComponent p (cx y) L₁) (hP : GLAPComponent p (L₁ ⊓ cs D) P) : P ≤ K := by
@@ -196,20 +200,20 @@ theorem anchor_le_K (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {y : G}
   have hyp : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_mem h.tri.bmax.1 hyB
   have hcomm : ∀ d ∈ D, ∀ e ∈ Subgroup.zpowers y, d * e = e * d := fun d hd e he => by
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    exact (Commute.zpow_right (isElemAbelian_commute h.tri.bmax.1 (h.DB hd) hyB) j).eq
-  have hbal := hin.bal hp h.ctx.ctx.ctx.kProper D (Subgroup.zpowers y) (isPGroup_of_isElemAbelian h.elem) hyp hcomm
+    exact (Commute.zpow_right (RankThreeUC.S15.tiPair_comm h.tri.bmax.1 (h.DB hd) hyB) j).eq
+  have hbal := hin.bal hp h.ctx.ctx.ctx.kProper D (Subgroup.zpowers y) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.elem) hyp hcomm
   rw [S3.centralizer_zpowers y, std_layer h hin] at hbal
   rw [inf_comm (cx y), ← hbal] at hle
-  exact hle.trans ((layer_le_self p _).trans inf_le_left)
+  exact hle.trans ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans inf_le_left)
 
 theorem x_norm_M (h : Cfg12 G m p B x L D K) {x' : G} (hx'D : x' ∈ D) {L₁ M P X₀ : Subgroup G}
     (hBL₁ : B ≤ Subgroup.normalizer (L₁ : Set G)) (hM : GLAPComponent p (L₁ ⊓ cx x') M)
     (hP : GLAPComponent p X₀ P) (hPK : P ≤ K) (hPM : P ≤ M) : x ∈ Subgroup.normalizer (M : Set G) := by
   have hp := h.prime
   set X := L₁ ⊓ cx x' with hX
-  have hxcx : x ∈ cx x' := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.elem h.xD hx'D)
+  have hxcx : x ∈ cx x' := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.elem h.xD hx'D)
   have hxX : x ∈ Subgroup.normalizer (X : Set G) :=
-    mem_normalizer_inf' (hBL₁ h.tri.mem) (Subgroup.le_normalizer hxcx)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBL₁ h.tri.mem) (Subgroup.le_normalizer hxcx)
   have hMx : GLAPComponent p X (GLBConj x M) := by
     have := glaPComponent_gLBConj hM x
     rwa [gLBConj_eq_of_mem_normalizer hxX] at this
@@ -232,8 +236,8 @@ theorem x_norm_M (h : Cfg12 G m p B x L D K) {x' : G} (hx'D : x' ∈ D) {L₁ M 
       rw [← hperf]
       exact (Subgroup.commutator_mono hPM hPx).trans hcomm
     have hPX : P ≤ X := hPM.trans hM.1
-    have hPO : P ≤ GLAPPrimeCoreOf p P := fun z hz => inf_primeCore_le hp hPX ⟨hz, hPle hz⟩
-    apply glaPPrimeCore_ne_top_of_glaPComponent hP
+    have hPO : P ≤ GLAPPrimeCoreOf p P := fun z hz => HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hPX ⟨hz, hPle hz⟩
+    apply S10.bridge_O_ne_top hP
     rw [eq_top_iff]
     intro u _
     obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.1 (hPO u.2)
@@ -253,13 +257,13 @@ theorem not_centMod_of_layer (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p
   obtain ⟨hM', hMlay⟩ := M_layer h hin hyB hx'D hL₁ hM
   have hMq := M_quasi h hin hyB hy1 hx'D hL₁ hL₁q hM
   have hKyeq : Ky p K x' = L' := ky_single_of_centMod h hin hx'D hx'x hL' hL'Ky hcent.1
-  have hPKy : P ≤ Ky p K x' := hPK.trans (le_closureIn_self K _)
+  have hPKy : P ≤ Ky p K x' := hPK.trans (T173S.le_closureIn_self K _)
   set O := GLAPPrimeCoreOf p (cx x') with hO
   have hMcx : M ≤ cx x' := hM.1.trans (inf_le_right)
-  have hMN_Ky : M ≤ Subgroup.normalizer (Ky p K x' : Set G) := hMlay.trans (le_normalizer_closureIn_self K _)
+  have hMN_Ky : M ≤ Subgroup.normalizer (Ky p K x' : Set G) := hMlay.trans (le_normalizer_closureIn_S4S K _)
   have hMN_O : M ≤ Subgroup.normalizer (O : Set G) := hMcx.trans (le_normalizer_glaPPrimeCoreOf p (cx x'))
   have hWn : M ≤ Subgroup.normalizer ((M ⊓ (Ky p K x' ⊔ O) : Subgroup G) : Set G) := fun m' hm' =>
-    mem_normalizer_inf' (Subgroup.le_normalizer hm') (mem_normalizer_sup' (hMN_Ky hm') (hMN_O hm'))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm') (mem_normalizer_sup_of_mem (hMN_Ky hm') (hMN_O hm'))
   have hWnormal : ((M ⊓ (Ky p K x' ⊔ O)).subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hWn
   have hMKyO : M ≤ Ky p K x' ⊔ O := by
@@ -293,7 +297,7 @@ theorem not_centMod_of_layer (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p
     have e : ⁅m', g⁆ = m' * (g * m'⁻¹ * g⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
     exact M.mul_mem hm' ((Subgroup.mem_normalizer_iff.1 hgM m'⁻¹).1 (M.inv_mem hm'))
-  have hxcx : x ∈ cx x' := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.elem h.xD hx'D)
+  have hxcx : x ∈ cx x' := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.elem h.xD hx'D)
   have hgcx : g ∈ cx x' := (Subgroup.zpowers_le.2 hxcx) hg
   have hL'cx : L' ≤ cx x' := hL'.1
   have hOL' : GLAPPrimeCoreOf p L' ≤ O := glaPPrimeCoreOf_le_of_isSubnormal hp hL'.2.1
@@ -312,8 +316,25 @@ theorem not_centMod_of_layer (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p
     have hlog : l * ⁅o, g⁆ * l⁻¹ ∈ O := (Subgroup.mem_normalizer_iff.1 (hL'O hl) _).1 hog
     have hlg : ⁅l, g⁆ ∈ O := hOL' (hcent.2 (Subgroup.commutator_mem_commutator hl hg))
     exact O.mul_mem hlog hlg
-  exact inf_primeCore_le hp hMcx ⟨hmem1, hmem2⟩
+  exact HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hMcx ⟨hmem1, hmem2⟩
 
 end S12
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I167
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem type167J_of_equiv {G G' : Type} [Group G] [Group G'] {p : ℕ} {J : Subgroup G} {J' : Subgroup G'}
+    (e : PSimple p J ≃* PSimple p J') (h : Type167J p J) : Type167J p J' := by
+  rcases h with ⟨hp, n, h1, h2, h3⟩ | ⟨hp, n, h1, h2, h3⟩ | ⟨n, k, h1, h2, h3, h4, h5, h6⟩
+  · subst hp
+    exact Or.inl ⟨rfl, n, h1, h2, (catalogIs_congr e).1 h3⟩
+  · subst hp
+    exact Or.inr (Or.inl ⟨rfl, n, h1, h2, (catalogIs_congr e).1 h3⟩)
+  · exact Or.inr (Or.inr ⟨n, k, h1, h2, h3, h4, h5, (catalogIs_congr e).1 h6⟩)
+
+end CFSG.LocalAnalysis.GLTheoremA.I167

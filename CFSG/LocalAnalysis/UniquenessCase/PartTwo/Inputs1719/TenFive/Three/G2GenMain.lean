@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.Defs
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.G2GenCheck
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.G2GenInner
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.G2GenOuter
 public import Certificates.Certificate45
@@ -40,9 +39,9 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
-public import Certificates.Certificate1208102
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.Map
 import CFSG.CGT.PushingUpLit.CGT6.EmbG23.Model
+import Certificates.Kernel.G2Three.GenFinal
 
 public section
 
@@ -92,7 +91,7 @@ theorem involGenG2_of_native
     exact IsGenGood.conj hσeq' hout
 
 theorem involGenG2_holds : InvolGenG2 :=
-  involGenG2_of_native (g23_inner_genGood_of_check g2GenCheck_eq_true)
-    (g23_phi_genGood_of_check g2GenCheck_eq_true)
+  involGenG2_of_native (g23_inner_genGood_of_check KD.G2Three.g2GenCheck_ok)
+    (g23_phi_genGood_of_check KD.G2Three.g2GenCheck_ok)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three

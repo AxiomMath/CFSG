@@ -3,6 +3,7 @@ module
 public import CFSG.Open.LocalVocabulary
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,13 +139,6 @@ theorem card_D₀_stdDiagHom_eq_one_iff (ζ : CubeRoot K)
       diagUnit (fun i => ζ.pow (Multiplicative.toAdd v i - ∑ j, Multiplicative.toAdd v j))
       from rfl, card_D₀_diagUnit_eq_one_iff]
   simp only [funext_iff, Pi.one_apply, CubeRoot.card_D₀_pow_eq_one_iff, sub_eq_zero]
-
-theorem det_stdDiagHom_sum (v : Fin 4 → ZMod 3) : (∑ i, (v i - ∑ j, v j)) = 0 := by
-  have h : (∑ i, (v i - ∑ j, v j)) = (∑ i, v i) - (∑ i, (∑ j, v j)) :=
-    Finset.sum_sub_distrib v (fun _ => ∑ j, v j)
-  rw [h, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have h4 : ∀ t : ZMod 3, t - 4 * t = 0 := by decide
-  exact h4 _
 
 namespace CubeRoot
 
@@ -613,3 +607,17 @@ theorem weights_of_invariant (ξ : Fin 4 → Fin 4 → ZMod 3)
   exact ⟨ε j₀, τ, hε j₀, fun j i => by rw [hk j, hεeq j]; rfl⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4.Aux
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem tsω_ne_one (ζ : CubeRoot K) : (ζ.ω : K) ≠ 1 := by
+  intro h
+  apply ζ.ne_one
+  apply Units.ext
+  exact h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4.Aux

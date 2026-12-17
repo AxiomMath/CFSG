@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PSCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PNoZ4Aux1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -190,7 +191,7 @@ theorem ff6p_z4_flip (hQ : Q.Nondegenerate) (_hdim : Module.finrank (ZMod 3) V =
         by_contra hN
         exact hEb ((ffOutFF6PNoZ4_flip_iff_not hz2
           (hdich b (ffB1p_le_ffP1p hQ fr hbmem))).mpr hN)
-      exact ffOutFF6PNoZ4_comm_of_conj hNb
+      exact mul_comm_of_conj_apply_eq hNb
     · intro h4in
       have hEb : MulAut.conj (ffOmegaToSim hQ b) z = z * z ^ 2 := hEJ.mpr h4in
       rw [MulAut.conj_apply] at hEb
@@ -207,6 +208,6 @@ theorem ff6p_z4_flip (hQ : Q.Nondegenerate) (_hdim : Module.finrank (ZMod 3) V =
       by_contra hN
       exact hEb ((ffOutFF6PNoZ4_flip_iff_not hz2
         (hdich b (ffB1p_le_ffP1p hQ fr hb))).mpr hN)
-    exact ffOutFF6PNoZ4_comm_of_conj hNb
+    exact mul_comm_of_conj_apply_eq hNb
 
 end CFSG.OddStandard.SmallF3.Omega

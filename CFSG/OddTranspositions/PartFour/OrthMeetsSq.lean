@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenCls
 public import CFSG.OddTranspositions.PartFour.OrthLine
 import CFSG.OddTranspositions.PartFour.Fourteen.OrthE5
 import CFSG.OddTranspositions.PartFour.SeventeenFourSp
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -23,7 +24,7 @@ theorem false_of_isOrthReflection_imageClass (h89 : PartThree.Lemma8_9)
     {m f : ℕ} (hf : 2 ≤ f)
     (hor : CFSG.LocalAnalysis.WeakClosure81.IsOrthReflection
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) m f s) : False := by
-  have hZ := center_eq_bot_quotient_H hC
+  have hZ := PartThree.center_Hbar_eq_bot hC
   have hcls := imageClass_eq_setOf_isConj hC hs
   obtain ⟨v, hv, w, hw, hvw, hne, hcount⟩ := exists_lineMem_ncard_le_of_isOrthReflection hZ hor
   obtain ⟨S₀, hS₀, hinv, hconj, hgen, hord⟩ := exists_class_of_isOrthReflection hZ hf hor

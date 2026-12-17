@@ -166,7 +166,7 @@ theorem Hyp.conj_N₂_mem_A₂_sup_N₂ (hd : d.Hyp) {c : G} (hcZ : c ∈ normal
   rw [d.conj_η_eq hcL hy]
   obtain ⟨a, ha, n', hn', he⟩ := exists_A₂sub_mul_N₂sub (act_col_e₁_of_mem_N₂sub hcol hm)
   rw [he, map_mul]
-  exact mul_mem (mem_sup_left ⟨a, ha, rfl⟩) (mem_sup_right ⟨n', hn', rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨a, ha, rfl⟩) (Subgroup.mem_sup_right ⟨n', hn', rfl⟩)
 
 end Data
 

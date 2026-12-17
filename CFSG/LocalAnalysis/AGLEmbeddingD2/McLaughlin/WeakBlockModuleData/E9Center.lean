@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CentreNineLie
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.AlternatingNineFree
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCover
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -28,8 +30,8 @@ theorem not_nine_dvd_card_griess_of_census
     · obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
-      have hc := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have hc := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at hc
       rw [Nat.card_congr (hopfMultiplierEquivGriess X).toEquiv,
         card_hopfMultiplier_of_statedClassicalModel hG hc]
@@ -37,7 +39,7 @@ theorem not_nine_dvd_card_griess_of_census
     · obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at hc
       rw [Nat.card_congr (hopfMultiplierEquivGriess X).toEquiv,

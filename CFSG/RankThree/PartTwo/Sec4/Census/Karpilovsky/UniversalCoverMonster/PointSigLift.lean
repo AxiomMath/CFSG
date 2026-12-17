@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonst
 import CFSG.RankThree.PartTwo.Sec14.Item148ONLocProofSig
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -200,7 +202,7 @@ theorem exists_lift_component {W : Subgroup Γ} (hW : W ≤ L ⊔ R)
   refine ⟨K'.map W.subtype, ⟨K', hK'mem, rfl⟩, ?_, ?_, ?_⟩
   · rintro _ ⟨k, hk, rfl⟩
     exact (hK'Jh hk).1
-  · refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+  · refine W_le_normalizer_of fun a ha x hx => ?_
     obtain ⟨k, hk, rfl⟩ := hx
     have : φa a ha k ∈ K' := by
       rw [← hK'map a ha]
@@ -248,7 +250,7 @@ theorem conj_mem_signalizers {A K V : Subgroup Γ} {c : Γ} (hcK : c ∈ K)
   · intro q hq
     refine hV.2.1.2.1 q ?_
     rwa [Subgroup.card_map_of_injective (MulAut.conj c).injective] at hq
-  · refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+  · refine W_le_normalizer_of fun a ha x hx => ?_
     obtain ⟨v, hv, rfl⟩ := hx
     have hV' : a * v * a⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hV.2.1.2.2 ha) v).mp hv
     refine ⟨a * v * a⁻¹, hV', ?_⟩
@@ -334,10 +336,10 @@ theorem exists_component_of_image {W : Subgroup Γ} (hW : W ≤ L ⊔ R)
     exact (mk_eq_one_iff L _).mp this
   have hVN : ⁅N, A⁆ ≤ J := by
     refine hJS _ ⟨?_, ⟨le_top, ?_, ?_⟩, ?_⟩
-    · exact (CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized N A hAN).trans hNK
+    · exact (commutator_le_of_normalized N A hAN).trans hNK
     · intro q hq
       have hle : (⁅N, A⁆ : Subgroup Γ) ≤ N :=
-        CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized N A hAN
+        commutator_le_of_normalized N A hAN
       have hq3 : ¬ 3 ∣ Nat.card (⁅N, A⁆ : Subgroup Γ) := fun h =>
         hN3 (h.trans (Subgroup.card_dvd_of_le hle))
       show (q : ℕ) ≠ 3
@@ -359,7 +361,7 @@ theorem exists_component_of_image {W : Subgroup Γ} (hW : W ≤ L ⊔ R)
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hNK f.2, hf⟩)
       (Subgroup.mem_sup_right (J.mul_mem (hVN ht) hjJ))
   have hCJ : C ≤ Subgroup.normalizer (J : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun c hc x hx => ?_
+    refine W_le_normalizer_of fun c hc x hx => ?_
     have hle : J ≤ J.comap (MulAut.conj c).toMonoidHom := by
       refine sSup_le fun V hV => ?_
       obtain ⟨h1, h2, h3'⟩ := conj_mem_signalizers hc.1 hc.2 hV

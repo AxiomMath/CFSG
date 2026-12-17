@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Glue
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KNGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -54,18 +57,18 @@ variable {Y : Type} [Group Y]
 theorem kaNoP_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : Y, a * b ≠ b * a)
     (hY : OddCoreAut Y) {α : MulAut Y} (hα2 : α * α = 1) (hα1 : α ≠ 1) : KANoP α := by
   classical
-  have hc : Subgroup.center Y = ⊥ := center_eq_bot_of_simple hs hna
+  have hc : Subgroup.center Y = ⊥ := center_eq_bot_of_simple' hs hna
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot hc
+    conj_inj_of_center_bot hc
   have hfin : Finite (MulAut Y) :=
     Finite.of_injective (fun f : MulAut Y => (f : Y → Y)) DFunLike.coe_injective
-  have hSn : ((MulAut.conj : Y →* MulAut Y).range).Normal := conj_range_normal
+  have hSn : ((MulAut.conj : Y →* MulAut Y).range).Normal := CFSG.GH74.GLS.Stage2.Bender.Thm2.P911.conj_range_normal
   have hC : centralizer (((MulAut.conj : Y →* MulAut Y).range : Subgroup (MulAut Y)) :
       Set (MulAut Y)) = ⊥ := by
     rw [eq_bot_iff]
     intro φ hφ
     rw [Subgroup.mem_centralizer_iff] at hφ
-    refine Subgroup.mem_bot.mpr (eq_one_of_commute_conj hc fun g => ?_)
+    refine Subgroup.mem_bot.mpr (eq_one_of_forall_commute_conj hc fun g => ?_)
     exact (hφ (MulAut.conj g) ⟨g, rfl⟩).symm
   have hαo : orderOf α = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -82,7 +85,7 @@ theorem kaNoP_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : 
     simpa [mul_assoc] using this
   have hNO : N ≤ Op p (fixSub α) := le_Op_of_normal hN hNnorm hNp
   set O : Subgroup Y := Op p (fixSub α) with hO
-  have hOle : O ≤ fixSub α := Op_le p (fixSub α)
+  have hOle : O ≤ fixSub α := Bender.Thm2.Op_le' p (fixSub α)
   have hOp : IsPGroup p ↥O := isPGroup_Op p hp (fixSub α)
   have hOodd : Odd (Nat.card ↥O) := odd_card_of_isPGroup_odd_prime hp2 hOp
   let C : Subgroup (MulAut Y) := centralizer ({α} : Set (MulAut Y))
@@ -90,7 +93,7 @@ theorem kaNoP_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : 
   have hOXC : OX ≤ C := by
     rintro _ ⟨o, ho, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : α * MulAut.conj o * α⁻¹ = MulAut.conj (α o) := conj_apply_aut α o
+    have h1 : α * MulAut.conj o * α⁻¹ = MulAut.conj (α o) := mul_conj_mul_inv α o
     rw [mem_fixSub.1 (hOle ho)] at h1
     exact (mul_inv_eq_iff_eq_mul.1 h1).symm
   have hnorm : (OX.subgroupOf C).Normal := by
@@ -100,7 +103,7 @@ theorem kaNoP_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : 
     have hg : (g : MulAut Y) * α = α * (g : MulAut Y) :=
       Subgroup.mem_centralizer_singleton_iff.1 g.2
     have hgo : (g : MulAut Y) * MulAut.conj o * (g : MulAut Y)⁻¹ = MulAut.conj ((g : MulAut Y) o) :=
-      conj_apply_aut (g : MulAut Y) o
+      mul_conj_mul_inv (g : MulAut Y) o
     have hmem : (g : MulAut Y) o ∈ O := by
       have h1 := Op_map p (g : MulAut Y) (fixSub α)
       rw [map_fixSub_of_comm hg] at h1
@@ -114,7 +117,7 @@ theorem kaNoP_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : 
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOXC).toEquiv,
       Subgroup.card_map_of_injective hinj]
   have hle : OX.subgroupOf C ≤ CFSG.oddCore ↥C :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal hnorm (hcard ▸ hOodd)
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm (hcard ▸ hOodd)
   have hbot : OX.subgroupOf C = ⊥ := by
     rw [hodd] at hle
     exact le_bot_iff.mp hle
@@ -128,13 +131,6 @@ theorem kaNoP_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : 
     exact Subgroup.mem_bot.2 (hinj (h2.trans (map_one _).symm))
   exact eq_bot_iff.2 (hNO.trans hOb.le)
 
-theorem exists_noncomm_of_simple_of_not_prime [Finite Y] (hs : IsSimpleGroup Y)
-    (h : ¬ (Nat.card Y).Prime) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  let _ : CommGroup Y := { ‹Group Y› with mul_comm := fun a b => hcon a b }
-  exact h IsSimpleGroup.prime_card
-
 theorem kaNoP_of_oddCore_inner [Finite Y] {t : Y}
     (h : CFSG.oddCore ↥(centralizer ({t} : Set Y)) = ⊥) : KANoP (MulAut.conj t) := by
   intro p hp hp2 N hN hNn hNp
@@ -146,7 +142,7 @@ theorem kaNoP_of_oddCore_inner [Finite Y] {t : Y}
   have hodd : Odd (Nat.card ↥(N.subgroupOf (centralizer ({t} : Set Y)))) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN).toEquiv]
     exact odd_card_of_isPGroup_odd_prime hp2 hNp
-  have hle := CFSG.ABGLocalTools.le_oddCore_of_normal hnorm hodd
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm hodd
   rw [h] at hle
   have hbot := le_bot_iff.mp hle
   rw [eq_bot_iff]
@@ -185,7 +181,7 @@ theorem hOut_of_outAbelian (h : OutAbelian Y) (α : MulAut Y) :
 theorem kaAll_of_oddCore_aut [Finite Y] (hs : IsSimpleGroup Y)
     (hna : ∃ a b : Y, a * b ≠ b * a) (hY : OddCoreAut Y) (hOutCyc : KAOutCyc Y)
     (hOut : OutAbelian Y) {α : MulAut Y} (hα2 : α * α = 1) (hα1 : α ≠ 1) : KAAll α :=
-  ka_all_of_noP (conj_injective_of_center_eq_bot (center_eq_bot_of_simple hs hna))
+  ka_all_of_noP (conj_inj_of_center_bot (center_eq_bot_of_simple' hs hna))
     (kaNoP_of_oddCore_aut hs hna hY hα2 hα1) hOutCyc (hOut_of_outAbelian hOut α)
 
 end Bridge
@@ -233,7 +229,7 @@ theorem kaOutCyc_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     intro x hx hxi
     obtain ⟨y, rfl⟩ := hxi
     have hfx : f (MulAut.conj y) ∈ P' := hx
-    have hfi : f (MulAut.conj y) ∈ innSub Y' := ⟨e y, (ka_congr_conj e y).symm⟩
+    have hfi : f (MulAut.conj y) ∈ innSub Y' := ⟨e y, (congr_conj' e y).symm⟩
     exact hfinj ((hinn _ hfx hfi).trans (map_one f).symm)
   have hc := h p hp hp2 P hPp hPinn
   let g : ↥P →* ↥P' := (f.comp P.subtype).codRestrict P' (fun x => x.2)

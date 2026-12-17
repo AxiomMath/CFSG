@@ -20,7 +20,6 @@ public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
@@ -53,6 +52,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
+import CFSG.Shared.LieType.AlgebraicGroups.FrobeniusDiagramRealized
+import CFSG.Shared.LieType.Chevalley.OddTrialityAutomorphismNormalForm
 
 public noncomputable section
 
@@ -117,29 +120,8 @@ theorem graphType_exists_ext {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : 
     refine ⟨RingEquiv.ofBijective _ ⟨hinj, Finite.surjective_of_injective hinj⟩, fun c => ?_⟩
     exact iterateFrobenius_def ℓ f c
 
-theorem graphType_baseChangeGL_d4P {K L : Type} [Field K] [Field L] (ι : K →+* L) :
-    baseChangeGL ι (d4P K) = d4P L := baseChangeGL_diagramMap ι TwistTag.D4
-
 
 section Cube
-
-theorem graphType_cube_expand {G : Type*} [Group G] (x Q : G) :
-    (x * Q) ^ 3 = x * (Q * x * Q⁻¹) * (Q * (Q * x * Q⁻¹) * Q⁻¹) * Q ^ 3 := by
-  rw [pow_three']
-  group
-
-theorem graphType_cube_mem {F : Type} [Field F] (ε : ℕ) {x : ModGL Tag.D4 F}
-    (hx : x ∈ adjointGroup Tag.D4 F) :
-    (x * d4P F ^ ε) ^ 3 ∈ adjointGroup Tag.D4 F := by
-  have hconj : ∀ y ∈ adjointGroup Tag.D4 F, d4P F ^ ε * y *
-      (d4P F ^ ε)⁻¹ ∈ adjointGroup Tag.D4 F := fun y hy =>
-    conj_mem_adjointGroup_of_map_eq (map_conj_pow_of_map_conj (d4P F)
-      (map_conj_diagramMap TwistTag.D4 F (Or.inl rfl)) ε) y hy
-  have hP3 : (d4P F ^ ε) ^ 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, show d4P F ^ 3 = 1 from
-      diagramMap_pow_order TwistTag.D4 F, one_pow]
-  rw [graphType_cube_expand, hP3, mul_one]
-  exact mul_mem (mul_mem hx (hconj _ hx)) (hconj _ (hconj _ hx))
 
 theorem graphType_cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : K →+* L)
     (α : MulAut (adjointGroup Tag.D4 K)) (hα3 : α ^ 3 = 1) (g : adjointGroup Tag.D4 K)
@@ -171,7 +153,7 @@ theorem graphType_cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : 
         _ = baseChangeGL ι w' := e'
     rw [pow_three']
     exact mul_inv_eq_iff_eq_mul.mp e''
-  have hNad : M ^ 3 ∈ adjointGroup Tag.D4 L := graphType_cube_mem ε hx
+  have hNad : M ^ 3 ∈ adjointGroup Tag.D4 L := Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.cube_mem ε hx
   rcases lt_or_ge 2 (Nat.card K) with h2 | h2
   · obtain ⟨-, -, hfaith, -⟩ := Chevalley_large_finite_root_centralizer_faithfulness Tag.D4 K
       (by simpa using h2) L ι
@@ -190,8 +172,8 @@ theorem graphType_cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : 
     rw [ha, rootDiagUnit_one, mul_one] at hMdef hx
     set n : ModGL Tag.D4 K := ((g : ModGL Tag.D4 K) * d4P K ^ ε) ^ 3 with hn
     have hMn : M ^ 3 = baseChangeGL ι n := by
-      rw [hMdef, hn, map_pow, map_mul, map_pow, graphType_baseChangeGL_d4P]
-    have hnad : n ∈ adjointGroup Tag.D4 K := graphType_cube_mem ε g.2
+      rw [hMdef, hn, map_pow, map_mul, map_pow, Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
+    have hnad : n ∈ adjointGroup Tag.D4 K := Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.cube_mem ε g.2
     have hcen : (⟨n, hnad⟩ : adjointGroup Tag.D4 K) ∈ Subgroup.center (adjointGroup Tag.D4 K) := by
       rw [Subgroup.mem_center_iff]
       intro u
@@ -230,7 +212,7 @@ theorem graphType_baseChange_normalForm_one {L : Type} [Field L] (ι : K →+* L
         baseChangeGL ι (u : ModGL Tag.D4 K) *
           (baseChangeGL ι ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) * d4P L ^ ε)⁻¹ := by
   rw [graphType_coe_normalForm]
-  simp only [map_mul, map_inv, map_pow, graphType_baseChangeGL_d4P]
+  simp only [map_mul, map_inv, map_pow, Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
 
 theorem graphType_inv_normalForm (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) :
     ∃ (g' : adjointGroup Tag.D4 K) (a' : Fin Tag.D4.rank → Kˣ),
@@ -306,20 +288,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem graphType_commute_of_conj_eq (A B W : G) (h : A * W * A⁻¹ = B * W * B⁻¹) :
-    A⁻¹ * B * W = W * (A⁻¹ * B) := by
-  calc A⁻¹ * B * W = A⁻¹ * (B * W * B⁻¹) * B := by group
-    _ = A⁻¹ * (A * W * A⁻¹) * B := by rw [h]
-    _ = W * (A⁻¹ * B) := by group
-
-theorem graphType_twisted_fixed (P a b c x : G) (hx : x = a⁻¹ * (P * b * P⁻¹))
-    (hF : b⁻¹ * (P * c * P⁻¹) = x) : P * (b * c⁻¹) * P⁻¹ = a * b⁻¹ := by
-  have h1 : P * c * P⁻¹ = b * (a⁻¹ * (P * b * P⁻¹)) := by
-    rw [← hx, ← hF]; group
-  calc P * (b * c⁻¹) * P⁻¹ = (P * b * P⁻¹) * (P * c * P⁻¹)⁻¹ := by group
-    _ = (P * b * P⁻¹) * (b * (a⁻¹ * (P * b * P⁻¹)))⁻¹ := by rw [h1]
-    _ = a * b⁻¹ := by group
-
 end Group
 
 
@@ -342,38 +310,10 @@ theorem sigma_ne_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K 
   rw [hK] at hc'
   nlinarith [hp1, pow_pos (lt_trans Nat.zero_lt_one hp1) 2]
 
-theorem sigma_cube {p f : ℕ} (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
-    (hσ : ∀ c, σ c = c ^ (p ^ f)) : σ ^ 3 = 1 := by
-  ext c
-  exact ringEquiv_cube_apply_eq hK hσ c
-
-theorem fieldActor_cube {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) :
-    fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
-  have h1 : fieldActor (t := TwistTag.D4) σ (σ ^ 3) = fieldActor σ σ ^ 3 :=
-    map_pow (fieldActorHom (t := TwistTag.D4) σ) σ 3
-  rw [← h1, hσ3, fieldActor_one]
-
-theorem exists_theta {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f) ^ 3)
-    (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
-    (∃ Θ : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →* (K ≃+* K),
-      (∀ α g δ, α = MulAut.conj g * fieldActor σ δ → Θ α = δ) ∧
-      Θ.ker = (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
-        MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) ∧
-    Nonempty (DerivedCentralQuotient (twistedFixedGroup TwistTag.D4 K σ.toRingHom) ≃*
-      graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  by_cases hp2 : p = 2
-  · subst hp2
-    obtain ⟨-, -, ⟨Θ, hΘ, -, hker, -⟩, -, -, -, -, he⟩ :=
-      even_triality_exact_automorphism_normal_form hf K hK σ hσ
-    exact ⟨⟨Θ, hΘ, hker⟩, he⟩
-  · obtain ⟨-, -, ⟨Θ, hΘ, -, hker, -⟩, -, -, -, -, he⟩ :=
-      odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
-    exact ⟨⟨Θ, hΘ, hker⟩, he⟩
-
 theorem fieldActor_not_inner {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
     fieldActor (t := TwistTag.D4) σ σ ∉ inner (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨⟨Θ, hΘ, hker⟩, -⟩ := exists_theta hp hf hK σ hσ
+  obtain ⟨⟨Θ, hΘ, hker⟩, -⟩ := Lang.D4Three.exists_theta hp hf hK σ hσ
   intro hin
   have h1 : Θ (fieldActor (t := TwistTag.D4) σ σ) = σ :=
     hΘ _ 1 σ (by rw [map_one, one_mul])
@@ -425,7 +365,7 @@ theorem dual_fixEquiv_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f)
   have hFι : ∀ w : ModGL TwistTag.D4.tag K₃,
       Units.map (entrywiseHom FrL) (baseChangeGL (algebraMap K₃ L) w) =
         baseChangeGL (algebraMap K₃ L) (Units.map (entrywiseHom Fr.toRingHom) w) := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hFP : Units.map (entrywiseHom FrL) (diagramMap TwistTag.D4 L) = diagramMap TwistTag.D4 L :=
     units_map_entrywiseHom_diagramMap (t := TwistTag.D4) FrL
@@ -564,7 +504,7 @@ theorem dual_fixEquiv_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f)
       ((δ₀ g : ↥(graphFixedRootGroup TwistTag.D4 K₃ Fr.toRingHom)) : ModGL TwistTag.D4.tag K₃) =
         Units.map (entrywiseHom Fr.toRingHom) (g : ModGL TwistTag.D4.tag K₃) :=
     fun g => coe_fieldActor (t := TwistTag.D4) Fr Fr g
-  have hδ3 : δ₀ ^ 3 = 1 := fieldActor_cube (sigma_cube hK₃ Fr hFr)
+  have hδ3 : δ₀ ^ 3 = 1 := Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.fieldActor_cube (Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.sigma_cube hK₃ Fr hFr)
   have hδ3' : ∀ y, δ₀ (δ₀ (δ₀ y)) = y := fun y => by
     have h3 : (δ₀ ^ 3) y = δ₀ (δ₀ (δ₀ y)) := by
       rw [pow_three, MulAut.mul_apply, MulAut.mul_apply]
@@ -627,7 +567,7 @@ theorem dual_fixEquiv_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f)
     Subtype.ext (baseChangeGL_injective (algebraMap K K₃) (by rw [← hι₃G, ← hι₃G, hab]))
   have hFK : ∀ w : ModGL TwistTag.D4.tag K, Units.map (entrywiseHom Fr.toRingHom)
       (baseChangeGL (algebraMap K K₃) w) = baseChangeGL (algebraMap K K₃) w := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL]
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL]
     have : Fr.toRingHom.comp (algebraMap K K₃) = algebraMap K K₃ :=
       RingHom.ext (graphType_frobenius_algebraMap hK Fr hFr)
     rw [this]
@@ -834,7 +774,7 @@ theorem exists_dual_fixEquiv_one {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f)
   set x : ModGL Tag.D4 L := baseChangeGL ιLK ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a)
     with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hFrc : (iterateFrobenius L ℓ f).comp ιLK = ιLK := by
@@ -842,7 +782,7 @@ theorem exists_dual_fixEquiv_one {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f)
     simp only [RingHom.comp_apply, iterateFrobenius_def, hιLK, ← map_pow]
     rw [← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hxF : Units.map (entrywiseHom (iterateFrobenius L ℓ f)) x = x := by
-    rw [hxdef, units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
+    rw [hxdef, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hM : ∀ u : adjointGroup Tag.D4 K, baseChangeGL ιLK (α u : ModGL Tag.D4 K) =
       (x * d4P L ^ 1) * baseChangeGL ιLK (u : ModGL Tag.D4 K) * (x * d4P L ^ 1)⁻¹ := by
     intro u
@@ -862,7 +802,7 @@ theorem exists_dual_fixEquiv_one {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f)
   set a₃ : Fin Tag.D4.rank → K₃ˣ := fun i => Units.map ιK.toMonoidHom (a i) with ha₃
   have hx3' : (g₃ : ModGL Tag.D4 K₃) * rootDiagUnit Tag.D4 a₃ =
       baseChangeGL ιK ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) := by
-    rw [map_mul, baseChangeGL_rootDiagUnit]
+    rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have hx3 : baseChangeGL ιL ((g₃ : ModGL Tag.D4 K₃) * rootDiagUnit Tag.D4 a₃) = x := by
     rw [hx3', hxdef, baseChangeGL_baseChangeGL]
   exact ⟨K₃, inferInstance, inferInstance, Fr, hK₃, hFr,

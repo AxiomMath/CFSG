@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SuzRecog.SuzL34.NormalizerL
 public import CFSG.Sporadic.SuzRecog.SuzL34.Transfer
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -110,12 +112,6 @@ private theorem l1_card (hF1 : F1Prop) :
   obtain ⟨-, -, -, -, -, h, -⟩ := hF1
   exact h
 
-private theorem l1_elemAbelian (hF1 : F1Prop) :
-    CFSG.Open.IsElemAbelian 2 (decSubgroup l1Decs) := by
-  simp only [F1Prop] at hF1
-  obtain ⟨-, -, -, -, h, -⟩ := hF1
-  exact h
-
 private theorem map_conj_tau_le_M21 (hF5 : F5Prop) :
     (decSubgroup l1Decs).map (MulAut.conj (decPerm tauDec)).toMonoidHom ≤
       decSubgroup m21Decs := by
@@ -150,7 +146,7 @@ private theorem card_M21_le (hF1 : F1Prop) (hF5 : F5Prop)
   have h5 := hF5
   simp only [F5Prop] at h5
   obtain ⟨hZT, -, -, -, hLM, -, -, -, -, -, -, -, -, -, -, -⟩ := h5
-  have hprod := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf
+  have hprod := card_setMul_mul_card_inf
     (decSubgroup l1Decs) (decSubgroup m21Decs)
   have hinf : Nat.card ↥(decSubgroup l1Decs ⊓ decSubgroup m21Decs) = 4 := by
     rw [hLM, hZT]
@@ -195,7 +191,7 @@ private theorem T0_eq_sup_model (hF1 : F1Prop) (hF5 : F5Prop)
   obtain ⟨hZT, hL1, hM21, -, hLM, -, -, -, -, -, -, -, -, -, -, -⟩ := h5
   have hsup : decSubgroup l1Decs ⊔ decSubgroup m21Decs ≤ tabSubgroup t0Tabs :=
     sup_le hL1 hM21
-  have hprod := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf
+  have hprod := card_setMul_mul_card_inf
     (decSubgroup l1Decs) (decSubgroup m21Decs)
   have hinf : Nat.card ↥(decSubgroup l1Decs ⊓ decSubgroup m21Decs) = 4 := by
     rw [hLM, hZT]
@@ -1075,28 +1071,6 @@ theorem L_le_centralizer_t0 (hF1M : F1MProp) (hF3 : F3Prop) :
   rw [D.pull_centralizer_singleton D.w0_mem] at h
   exact h.trans inf_le_left
 
-private theorem map_conj_centralizer_singleton (a s : G) :
-    (Subgroup.centralizer ({s} : Set G)).map (MulAut.conj a).toMonoidHom =
-      Subgroup.centralizer ({a * s * a⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * s = s * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    calc a * y * a⁻¹ * (a * s * a⁻¹) = a * (y * s) * a⁻¹ := by group
-      _ = a * (s * y) * a⁻¹ := by rw [hy']
-      _ = a * s * a⁻¹ * (a * y * a⁻¹) := by group
-  · intro hx
-    have hx' : x * (a * s * a⁻¹) = a * s * a⁻¹ * x :=
-      Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨a⁻¹ * x * a, ?_, ?_⟩
-    · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      calc (a⁻¹ * x * a) * s = a⁻¹ * (x * (a * s * a⁻¹)) * a := by group
-        _ = a⁻¹ * (a * s * a⁻¹ * x) * a := by rw [hx']
-        _ = s * (a⁻¹ * x * a) := by group
-    · change a * (a⁻¹ * x * a) * a⁻¹ = x
-      group
-
 theorem card_centralizer_inf_of_isConj [Finite G] (hF3 : F3Prop) {e : G}
     (he : e ∈ centralizer ({D.elt (permC 1782 w0T) D.w0_mem} : Set G))
     (_he2 : e * e = 1) (_he1 : e ≠ 1) (hez : IsConj e z) :
@@ -1149,7 +1123,7 @@ theorem card_centralizer_inf_of_isConj [Finite G] (hF3 : F3Prop) {e : G}
       Subgroup.centralizer ({e} : Set G) ⊓
         Subgroup.centralizer ({D.elt (permC 1782 w0T) D.w0_mem} : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj a).injective,
-      map_conj_centralizer_singleton, map_conj_centralizer_singleton, ha]
+      map_centralizer_conj, map_centralizer_conj, ha]
     rw [show a * (a⁻¹ * D.elt (permC 1782 w0T) D.w0_mem * a) * a⁻¹ =
       D.elt (permC 1782 w0T) D.w0_mem from by group]
     rw [inf_comm]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item414
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS17J2CentralizerNine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem not_le_centralizer_pCore_of_equiv {X : Type} [Group X] [Finite X] {V : S
   have hVc : IsMulCommutative V :=
     IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hV]; norm_num)
   have hCN : C ≤ N := fun g hg =>
-    mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hg)
+    Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hg)
   have hVC : V ≤ C := fun v hv => mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hVc.is_comm.comm ⟨v, hv⟩ ⟨a, haV⟩))
   have hVN : V ≤ N := hVC.trans hCN
@@ -200,7 +202,7 @@ theorem kf1418MJModel_of_j2
   obtain ⟨⟨hHeis, -⟩, -, -, h4, -⟩ := Sec4.Sporadic.rank3II_4_15 X hX P _ rfl _ rfl
   have hZ3 : Nat.card ((P : Subgroup X) ⊓ centralizer ((P : Subgroup X) : Set X) :
       Subgroup X) = 3 := by
-    rw [Sec4.Sporadic.inf_centralizer_eq_map_center,
+    rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective (P : Subgroup X).subtype_injective]
     exact hHeis.1.2.2.2
   obtain ⟨a, haV, haZ⟩ := exists_mem_not_mem_of_card_nine hV9 hZ3

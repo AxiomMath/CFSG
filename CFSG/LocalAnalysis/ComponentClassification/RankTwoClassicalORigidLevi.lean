@@ -66,41 +66,49 @@ section Oblk
 variable {K : Type} [Field K] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂] [Fintype ι]
   [DecidableEq ι] {oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι}
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_ou_ou (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (a b : ι₂) : oblk oe Y X (ou oe a) (ou oe b) = Y a b := by
   rw [oblk_apply]
   rfl
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_ou_inr (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (a : ι₂) (c : Fin 2 ⊕ Fin 2) : oblk oe Y X (ou oe a) (oe (.inr c)) = 0 := by
   rw [oblk_apply]
   rfl
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_inr_ou (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (c : Fin 2 ⊕ Fin 2) (a : ι₂) : oblk oe Y X (oe (.inr c)) (ou oe a) = 0 := by
   rw [oblk_apply]
   rfl
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_inr_inr (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (c d : Fin 2 ⊕ Fin 2) : oblk oe Y X (oe (.inr c)) (oe (.inr d)) = X c d := by
   rw [oblk_apply]
   rfl
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem eBlk_oblk (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     eBlk oe (oblk oe Y X) = fun s t => X (.inl s) (.inl t) := by
   funext s t
   exact oblk_inr_inr Y X _ _
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem uBlk_oblk (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     uBlk oe (oblk oe Y X) = Y := by
   funext a b
   exact oblk_ou_ou Y X a b
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem avec₂_oblk (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     avec₂ oe (oblk oe Y X) = 0 := by
   funext t a
   exact oblk_ou_inr Y X a _
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem avec₂_oblk_mul_mul (Y Y' : Matrix ι₂ ι₂ K)
     (X X' : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) {q : Matrix ι ι K}
     (hq : ∀ a r, q (ou oe a) (ox oe r) = 0) (t : Fin 2) :

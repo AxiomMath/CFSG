@@ -6,6 +6,7 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Thm3FourBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTransfer
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -151,10 +152,10 @@ theorem small_of_psl2
     apply hNK
     refine hle.trans (iSup_le fun u => iSup_le fun hu => iSup_le fun hu1 => ?_)
     have hu2 : u ^ 2 = 1 := h.elem.2 u hu
-    exact inf_le_right.trans (CFSG.ComponentClassification.Asc75T4.centralizer_le_of_involution
+    exact inf_le_right.trans (StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two
       h.tight (h.R_le hu) (orderOf_eq_prime hu2 hu1))
   have hq : CFSG.Open.IsQuasisimple N :=
-    CFSG.ComponentClassification.RankTwoOddLie.isQuasisimple_of_mulEquiv eN.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eN.symm
       (CFSG.ComponentClassification.RankTwoOddLie.isQuasisimple_psl2 h4)
   have hZ : center N = ⊥ := CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_psl2 h4 eN
   have hdP : CFSG.ComponentClassification.AschbacherKnownGroup.HasDihedralSylowTwo
@@ -165,7 +166,7 @@ theorem small_of_psl2
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot with heZ
   have hd : CFSG.ComponentClassification.AschbacherKnownGroup.HasDihedralSylowTwo
       (N ⧸ center N) :=
-    CFSG.ComponentClassification.RankTwoOddLie.hasDihedralSylowTwo_of_mulEquiv' (eZ.trans eN).symm
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer (eZ.trans eN).symm
       hdP
   have hz : (Nat.card (center N)).factorization 2 ≤ 1 := by
     rw [hZ, card_bot, Nat.factorization_one]

@@ -209,7 +209,7 @@ theorem g2_order_three {Z : Type} [Group Z] [Finite Z]
     (hJT : IsType424 (J ⧸ aschbacherSolvableCore 3 J)) : z ^ 3 = 1 ∧ z ≠ 1 := by
   have hZ' := g2_of_ss hZ
   refine ⟨?_, KS11Lie3Proof.ne_one_of_isType424_g2 hZ' hJ hJT⟩
-  have h1 := KS11Lie3Proof.mem_center_of_conj_eq_one (x := z ^ 3) (by rw [map_pow, hz3])
+  have h1 := ii4_mem_center_of_conj_eq_one (c := z ^ 3) (by rw [map_pow, hz3])
   rwa [KS11Lie3Proof.center_eq_bot_g2 Z hZ', Subgroup.mem_bot] at h1
 
 end Carrier

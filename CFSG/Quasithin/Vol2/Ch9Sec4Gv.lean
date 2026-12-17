@@ -49,9 +49,6 @@ theorem normalizer_zpowers_eq_centralizer {G : Type*} [Group G] {v : G} (hv : v 
       calc v ^ k = x⁻¹ * (x * v ^ k * x⁻¹) * x := by group
         _ = x⁻¹ * v ^ k * x := by rw [this]
 
-theorem isElemAbelian_of_le {G : Type*} [Group G] {A B : Subgroup G} (hAB : A ≤ B)
-    (h : IsElemAbelian 2 B) : IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono h hAB
-
 theorem mem_pCoreOf_of_le_centralizer {G : Type*} [Group G] [Finite G] {v : G} (hv2 : v ^ 2 = 1)
     (hv1 : v ≠ 1) {X : Subgroup G} (hvX : v ∈ X)
     (hXC : X ≤ Subgroup.centralizer ({v} : Set G)) : v ∈ pCoreOf 2 X := by
@@ -252,7 +249,7 @@ theorem prop941_setup (h36 : A36ForSQTK) (h312 : A312ForSQTK)
   have hLvM : ¬ Lv ≤ fsuM T L := by
     intro hle
     have hLvN : Lv ≤ Subgroup.normalizer (LW : Set G) := (le_inf hle hLvG).trans hnormLW
-    have hsub : IsSubnormal LW Gv := A4.subnormal_trans (A4.subnormal_of_normal hlt.le
+    have hsub : IsSubnormal LW Gv := IsSubnormal.trans (A3.subnormal_of_normal hlt.le
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hlt.le).mpr hLvN))
       (subnormal_of_mem_cComp hLv)
     exact not_subnormal_of_mem_cComp hLv hlt (ne_bot_of_mem_cComp (hLWl))
@@ -301,7 +298,7 @@ theorem prop941_setup (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     (Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' hfsu.sylow.1 S.hV S.fsuV_le_T S.T_le_normalizer_V
       S.fsuV_ne_bot)
   have hz1 : z ≠ 1 := fun h => hz1' (Subtype.ext h)
-  have hzTC := E3.omegaOneCenter_le_inf_centralizer T hzZ
+  have hzTC := B2F.omegaOneCenter_le_inf_centralizer T hzZ
   obtain ⟨u, huL0, huTv, huLW, hψu1, hψu2⟩ := hc.exists_mem_inf_lPt h37c h38c hK4 hX hv hv1 hsyl
   have hψu : ψ ⟨u, huL0⟩ ∈ Om4Pt.dgM X₀ := by
     rw [← hc.map_lPt hK4 hX]
@@ -328,7 +325,7 @@ theorem prop941_setup (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     refine (lemma_1_2_11 hfsu.qtke hfsu.sylow hOH (hTH ▸ hTvH) hLvH hzZ hz1 (hlt.le hzLW)
       (hTH ▸ ⟨hzTC.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩)
       ⟨Wp, (hc.inV_perp_le_lPt hK4 hX).trans (hlt.le.trans le_sup_left),
-        isElemAbelian_of_le (inV_le e _) S.hV,
+        MS93.S512G.isElemAbelian_two_of_le (inV_le e _) S.hV,
         Subgroup.commutator_mono le_rfl hLWopr (hc.mem_commutator_perp hK4 hX hzWp hzd hz1)⟩
       ?_).resolve_left hq
     · have := S.hV.1.is_comm.comm ⟨z, hzV⟩ ⟨v, hvV⟩
@@ -379,7 +376,7 @@ theorem prop941_aut (h37c : Vol2Native.A37ForSQTKCat)
       have := Subgroup.mem_centralizer_singleton_iff.mp hx.2
       rw [this, mul_inv_cancel_right])
   have hTvN : Tv ≤ Subgroup.normalizer (LW : Set G) := hsyl.1.trans hnormLW
-  have hZT := E3.omegaOneCenter_le_inf_centralizer T
+  have hZT := B2F.omegaOneCenter_le_inf_centralizer T
   have hZTv : Z ≤ quasithinOmegaOneCenter Tv := by
     rw [hZ, quasithinOmegaOneCenter, Subgroup.closure_le]
     rintro z ⟨⟨hzT, hzC⟩, hz2⟩
@@ -428,7 +425,7 @@ theorem prop941_aut (h37c : Vol2Native.A37ForSQTKCat)
     have hLWH : LW ≤ H := hlt.le.trans le_sup_left
     have hLWC : H ≤ Subgroup.normalizer ((LW ⊔ C : Subgroup G) : Set G) := by
       intro h hh
-      obtain ⟨c, hcC, m, hm, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer
+      obtain ⟨c, hcC, m, hm, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
         (fun x (hx : x ∈ H ⊓ Subgroup.normalizer ((Tv ⊓ C : Subgroup G) : Set G)) =>
           hCn hx.1)).mp (hfr hh)
       refine Subgroup.mul_mem _ ?_ ?_
@@ -460,7 +457,7 @@ theorem prop941_aut (h37c : Vol2Native.A37ForSQTKCat)
     have hRL : R = Lv := by
       by_contra hRne
       have hRlt : R < Lv := lt_of_le_of_ne inf_le_right hRne
-      have h0 := perfectCore_eq_bot_of_subnormal_lt hLv (A4.subnormal_of_normal inf_le_right hRn)
+      have h0 := perfectCore_eq_bot_of_subnormal_lt hLv (A3.subnormal_of_normal inf_le_right hRn)
         hRlt
       have hLWp := le_perfectCore_of_perfect hLWR (hc.perfect_lPt h37c h38c hK4 hX)
       rw [h0, le_bot_iff] at hLWp
@@ -470,7 +467,7 @@ theorem prop941_aut (h37c : Vol2Native.A37ForSQTKCat)
     have hx' : x ∈ C ⊔ LW := by
       rw [sup_comm]
       exact (hRL.symm ▸ hx : x ∈ R).1
-    obtain ⟨c, hcC, l, hl, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer
+    obtain ⟨c, hcC, l, hl, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
       (fun y hy => hCn (hLWH hy))).mp hx'
     have hcLv : c ∈ Lv := by
       have := Lv.mul_mem hx (Lv.inv_mem (hlt.le hl))
@@ -498,7 +495,7 @@ theorem prop941_aut (h37c : Vol2Native.A37ForSQTKCat)
       have hUle : U ≤ Subgroup.centralizer (thompsonJ T : Set G) := by
         rw [hU, conjClosure, Subgroup.closure_le]
         rintro _ ⟨h, hh, z, hzZ, rfl⟩
-        obtain ⟨l, hl, t, ht, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hTvLv).mp hh
+        obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTvLv).mp hh
         have hzT := hZT hzZ
         have htz : t * z * t⁻¹ = z := by
           rw [Subgroup.mem_centralizer_iff.mp hzT.2 t ht.1, mul_inv_cancel_right]

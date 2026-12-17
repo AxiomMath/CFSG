@@ -4,6 +4,10 @@ public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
 public import CFSG.ClassicalGroups.UnitaryFlag.WittBasis
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.HeisPair
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.Matrix
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -16,11 +20,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg
 section Field
 
 variable {p : ℕ} {K : Type*} [Field K]
-
-theorem two_pow_mod_three_of_odd (hp : Odd p) : 2 ^ p % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem exists_cube_root (h : UnitaryFieldData 2 p K) : ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
   have := h.finite
@@ -43,7 +42,7 @@ theorem exists_cube_root (h : UnitaryFieldData 2 p K) : ∃ ω : K, ω ^ 3 = 1 �
 theorem bar_mul_self_eq_one (h : UnitaryFieldData 2 p K) (hp : Odd p) {ω : K} (hω : ω ^ 3 = 1) :
     h.bar ω * ω = 1 := by
   rw [UnitaryFieldData.bar_apply, ← pow_succ, pow_eq_pow_mod _ hω, Nat.add_mod,
-    two_pow_mod_three_of_odd hp]
+    two_pow_mod_three_odd hp]
   simp
 
 theorem conj_inv_mul_self (σ : K →+* K) (J O Oi : Matrix (Fin 3) (Fin 3) K)
@@ -153,12 +152,6 @@ theorem isHeisPair_GL {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
     simp only [Units.val_mul, coe_aGL, coe_bGL, coe_ζGL]
     rw [aMat_mul_bMat hω, smul_mul_assoc, one_mul])
 
-theorem one_add_add_sq_eq_zero {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : 1 + ω + ω ^ 2 = 0 := by
-  have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) hω1
-  · exact h
-
 theorem mem_zpowers_ζGL_of_scalar {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {g : GL (Fin 3) K}
     {c : K} (hg : (g : Matrix (Fin 3) (Fin 3) K) = c • 1)
     (hdet : (g : Matrix (Fin 3) (Fin 3) K).det = 1) : g ∈ Subgroup.zpowers (ζGL hω) := by
@@ -185,11 +178,6 @@ theorem mem_zpowers_ζGL_of_scalar {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1)
 end GLPair
 
 section Helpers
-
-theorem mem_zpowers_of_coe {G : Type*} [Group G] {H : Subgroup G} {z g : H}
-    (h : (g : G) ∈ Subgroup.zpowers (z : G)) : g ∈ Subgroup.zpowers z := by
-  obtain ⟨n, hn⟩ := h
-  exact ⟨n, Subtype.ext (by simpa using hn)⟩
 
 end Helpers
 
@@ -246,7 +234,7 @@ theorem exists_pair_SU3_pow (h : UnitaryFieldData 2 p K) (hp : Odd p) :
   have hscal : ∀ g : gramSU h J, ∀ c : K, ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = c • 1 →
       g ∈ Subgroup.zpowers (⟨ζGL hω3, hζMem⟩ : gramSU h J) := by
     intro g c hg
-    exact mem_zpowers_of_coe (mem_zpowers_ζGL_of_scalar hω3 hω1 hg (mem_gramSU.mp g.2).2)
+    exact AGLEmbeddingD2.mem_zpowers_of_coe_mem_zpowers (mem_zpowers_ζGL_of_scalar hω3 hω1 hg (mem_gramSU.mp g.2).2)
   have hconjscal : ∀ g : GL (Fin 3) K,
       (∃ c : K, ((O⁻¹ * g * O : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = c • 1) →
       ∃ c : K, (g : Matrix (Fin 3) (Fin 3) K) = c • 1 := by
@@ -297,7 +285,7 @@ theorem exists_pair_SU3_pow (h : UnitaryFieldData 2 p K) (hp : Odd p) :
         ((O⁻¹ * (y : GL (Fin 3) K) * O : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
         ((O⁻¹ * (y : GL (Fin 3) K) * O : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         ((O⁻¹ * (x : GL (Fin 3) K) * O : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
-      have := (commute_conj_conj (hxy.map (gramSU h J).subtype) O).eq
+      have := (KC.BM.E35Group.commute_conj (hxy.map (gramSU h J).subtype) O).eq
       simpa [Units.val_mul] using congrArg Units.val this
     by_cases hX : ∃ c : K,
         ((O⁻¹ * (x : GL (Fin 3) K) * O : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = c • 1

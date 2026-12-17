@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanThreeCoverLie
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactsFamilies
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem false_of_center_pGroup_of_not_dvd_hopfMultiplier {K X : Type} [Group K] 
     (h : ¬ p ∣ Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier X)) : False := by
   have : Fact p.Prime := ⟨hp⟩
   have hdvd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier
-    (KFactProofs.ThreeCover.isQuasisimple_of_open hq) e
+    (Quasithin.E2.isQuasisimple_of_open hq) e
   obtain ⟨k, hk⟩ := hZ.exists_card_eq
   rcases k with _ | k
   · rw [pow_zero] at hk

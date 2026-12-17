@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.CFSGNative.AS91.M24Geom
+import CFSG.Init.GetElem
 
 public section
 
@@ -107,9 +108,6 @@ theorem push_get! {β : Type} [Inhabited β] {a : Array β} {i : Nat} (y : β) (
     (a.push y)[i]! = a[i]! := by
   rw [getElem!_pos (a.push y) i (by simp; omega), getElem!_pos a i hi, Array.getElem_push_lt hi]
 
-theorem push_get!_size {β : Type} [Inhabited β] (a : Array β) (y : β) : (a.push y)[a.size]! = y := by
-  rw [getElem!_pos (a.push y) a.size (by simp), Array.getElem_push_eq]
-
 def TreeInv (steps : List (α → α)) (base : α) (L : Array α) (P G : Array Nat) : Prop :=
   P.size = L.size ∧ G.size = L.size ∧ 0 < L.size ∧ L[0]! = base ∧
     ∀ j, 0 < j → j < L.size → P[j]! < j ∧ G[j]! < steps.length ∧
@@ -147,11 +145,11 @@ theorem fold_tree (key : α → Nat) (steps : List (α → α)) (base x : α) (h
             exact ⟨u1, u2, u3⟩
           · have f1 : (P.push h)[L.size]! = h := by
               rw [← t1]
-              exact push_get!_size P h
+              exact get!_push_eq P h
             have f2 : (G.push j)[L.size]! = j := by
               rw [← t2]
-              exact push_get!_size G j
-            have f3 : (L.push (s x))[L.size]! = s x := push_get!_size L (s x)
+              exact get!_push_eq G j
+            have f3 : (L.push (s x))[L.size]! = s x := get!_push_eq L (s x)
             have f4 : (L.push (s x))[h]! = x := by rw [push_get! _ hh, hx]
             rw [f1, f2, f3, f4, hstep]
             exact ⟨hh, hj, rfl⟩

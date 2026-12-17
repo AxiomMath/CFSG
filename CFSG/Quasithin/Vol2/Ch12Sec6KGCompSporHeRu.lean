@@ -7,6 +7,10 @@ public import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentRu
 public import CFSG.RankThree.Asc83Table.He
 public import CFSG.RankThree.Asc83Table.Ru
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.Asc83Table.Ru
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -15,11 +19,6 @@ namespace CFSG.Quasithin.H13.S126C
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open CFSG.Sporadic.Schreier CFSG.Sporadic.HeldB CFSG.Sporadic.RuSchreier
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem exists_elemAbelian_nine_of_e9Basis {G : Type*} [Group G]
-    (E : CFSG.RankThree.Asc83Table.E9Basis G) :
-    ∃ A : Subgroup G, IsElemAbelian 3 A ∧ Nat.card A = 9 :=
-  ⟨E.sub, isElemAbelian_closure_pair E.ha E.hb E.hab, E.card⟩
 
 theorem noTwoCentralNine_he :
     NoTwoCentralNine ↥heP := by
@@ -41,7 +40,7 @@ theorem noTwoCentralNine_he :
 theorem exists_elemAbelian_nine_heP :
     ∃ E : Subgroup ↥heP, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have e : ↥heP ≃* NativeSporadic.He := heEquivP.symm
-  exact exists_elemAbelian_nine_of_mulEquiv (M := ↥heP) (M' := NativeSporadic.He) e
+  exact A6.A6E9.exists_nine_of_mulEquiv (X := ↥heP) (Y := NativeSporadic.He) e
     (exists_elemAbelian_nine_of_e9Basis (CFSG.RankThree.Asc83Table.He.E 0))
 
 theorem card_outer_heP :
@@ -59,19 +58,13 @@ theorem Conf12626.not_he
 
 theorem noTwoCentralNine_ru :
     NoTwoCentralNine ↥ruP := by
-  refine NoTwoCentralNine.of_cards card_ruP' [245760, 116480] (fun t ht => ?_) (by
+  refine NoTwoCentralNine.of_cards Sporadic.RuSchreier.card_ruP [245760, 116480] (fun t ht => ?_) (by
     intro c hc i _ _
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl <;> omega)
-  rw [card_centralizer_subtype_inf]
-  rcases Id2519.MathNoLayer.ru_centralizer_card t.2 (by rwa [Subgroup.orderOf_coe]) with h | h <;>
+  rw [card_centralizer_subgroup]
+  rcases GH74.Generic.S45.ru_card_centralizer_involution t.2 (by rwa [Subgroup.orderOf_coe]) with h | h <;>
     rw [h] <;> simp
-
-theorem exists_elemAbelian_nine_ruP :
-    ∃ E : Subgroup ↥ruP, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  have e : ↥ruP ≃* NativeSporadic.Ru := ruEquivP.symm
-  exact exists_elemAbelian_nine_of_mulEquiv (M := ↥ruP) (M' := NativeSporadic.Ru) e
-    (exists_elemAbelian_nine_of_e9Basis (CFSG.RankThree.Asc83Table.Ru.E 0))
 
 theorem Conf12626.not_ru
     {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q} (hQ : Vol2Native.SQTKHypCat Q)

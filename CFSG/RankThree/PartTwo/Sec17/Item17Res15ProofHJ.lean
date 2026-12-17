@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofFour
 public import CFSG.Sporadic.ON.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,10 +26,10 @@ theorem eq_bot_of_types {Γ : Type} [Group Γ] [Finite Γ]
     (W : Subgroup Γ) (hW : W.Normal) (hW3 : ¬ 3 ∣ Nat.card W) : W = ⊥ := by
   rcases htypes with hT | hT | hT
   · have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.ON := CFSG.Sporadic.ON.isSimpleGroup_ON
-    exact Proof17Res8.eq_bot_of_isTripleCover (by rw [CFSG.Sporadic.ON.card_ON]; norm_num) hT W
+    exact Proof17Res8.eq_bot_of_isTripleCover (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num) hT W
       hW3
   · have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-    exact Proof17Res8.eq_bot_of_isTripleCover Proof17Res8.three_dvd_card_alternatingGroup_six
+    exact Proof17Res8.eq_bot_of_isTripleCover three_dvd_card_alternatingGroup_six
       hT W hW3
   · exact Proof17Res8.eq_bot_of_isCentralProductA6Covers hT W hW3
 

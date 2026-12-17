@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.RouteD.LocalMembers
 public import CFSG.ClassicalInvolution.RouteD.TypeCRecognition
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Sp4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -126,10 +128,6 @@ theorem natCard_galoisField_of_five_le (h5 : 5 ≤ p ^ f) :
     simp at h5
   exact GaloisField.card p f hf
 
-theorem four_le_natCard_galoisField (h5 : 5 ≤ p ^ f) : 4 ≤ Nat.card (GaloisField p f) := by
-  rw [natCard_galoisField_of_five_le h5]
-  omega
-
 theorem exists_unit_ne_inv (h5 : 5 ≤ p ^ f) :
     ∃ a : (GaloisField p f)ˣ, ((a : GaloisField p f)) ≠ ((a⁻¹ : (GaloisField p f)ˣ) : _) := by
   have hf : f ≠ 0 := by
@@ -158,7 +156,7 @@ theorem eq_one_of_mem_planeGroup_of_mem_center {F : Type} [Field F] (hm : 2 ≤ 
   rw [hg] at hr
   obtain ⟨y, ⟨B, rfl⟩, rfl⟩ := hr
   have hc' : g * longBlock F m ⟨0, by omega⟩ B * g⁻¹ ∈ Subgroup.center (StatedSp m F) := hc
-  have h1 := Models.SymplecticPairs.mem_center_of_conj_mem_center hc'
+  have h1 := mem_center_of_conj hc'
   have h2 : longBlock F m ⟨0, by omega⟩ B = 1 :=
     Models.SymplecticPairs.eq_one_of_mem_center_of_mem_suppGroup h1
       (Models.SymplecticPairs.isSupp_longBlock _ B) (t := Sum.inl (⟨1, by omega⟩ : Fin m)) (by
@@ -191,7 +189,7 @@ theorem typeC_locImg_self_le_Q₀ (hm : 2 ≤ m) (h5 : 5 ≤ p ^ f) {K : Subgrou
       exact Subgroup.mem_centralizer_singleton_iff.mp
         (centralizingLayer_le_centralizer Ω {z} w'.2)
     have hrc : r ∈ Subgroup.center (StatedSp m (GaloisField p f)) := by
-      refine Models.SymplecticPairs.mem_center_of_forall_commutator_mem_center
+      refine comm_central_mem_center
         (Models.SymplecticPairs.isPerfect_statedSp_of_four_le (four_le_natCard_galoisField h5))
         fun s => d.ker_le ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]

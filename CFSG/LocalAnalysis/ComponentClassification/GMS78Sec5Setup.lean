@@ -50,11 +50,6 @@ theorem szRes_of_szMinCounter
     exact h G L m ⟨hL, hm, hs, hc, fun H _ _ hH L' hL' m' hm' hs' =>
       ih _ (hn ▸ hH) H rfl L' hL' m' hm' hs'⟩
 
-theorem suzukiModel_of_mulEquiv' {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') {f : ℕ}
-    (h : SuzukiModel Q' 2 f) : SuzukiModel Q 2 f := by
-  obtain ⟨hp, a, ha, K, hK1, hK2, hf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK1, hK2, hf, hcard, ⟨e.trans e'⟩⟩
-
 namespace SzMinCounter
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {m : ℕ}

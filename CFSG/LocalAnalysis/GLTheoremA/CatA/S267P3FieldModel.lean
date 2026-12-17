@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S10.CaseGamma
 import CFSG.GroupTheory.PLayer.CentralQuotient
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,15 +132,15 @@ theorem A1dom_le_Adom : D.A1dom ≤ D.Adom := by
   exact ⟨Subgroup.mem_zpowers _, Subgroup.one_mem _⟩
 
 theorem isElemAbelian_Adom : IsElemAbelian 3 D.Adom :=
-  Lin.isElemAbelian_prod (Lin.isElemAbelian_zpowers D.cG_pow_three)
-    (Lin.isElemAbelian_zpowers D.cG_pow_three)
+  Lin.isElemAbelian_prod (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube D.cG_pow_three)
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube D.cG_pow_three)
 
 theorem orderOf_cG (h3 : (3 : F) ≠ 0) : orderOf D.cG = 3 :=
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   orderOf_eq_prime D.cG_pow_three fun h => ne_one_of_rel h3 D.c_rel (congrArg Subtype.val h)
 
 theorem card_Adom (h3 : (3 : F) ≠ 0) : Nat.card D.Adom = 3 ^ 2 := by
-  rw [Adom, Lin.card_prod_subgroup, Nat.card_zpowers, D.orderOf_cG h3]
+  rw [Adom, card_subgroup_prod, Nat.card_zpowers, D.orderOf_cG h3]
   norm_num
 
 theorem card_A1dom (h3 : (3 : F) ≠ 0) : Nat.card D.A1dom = 3 := by
@@ -194,10 +196,10 @@ theorem ker_Adom : ∀ x ∈ D.Adom, (D.πD.comp D.ΦG) x = 1 → x = 1 := by
   exact D.ΦG_injective (by rw [hZ3 _ hc h3, map_one])
 
 theorem card_Asub (h3 : (3 : F) ≠ 0) : Nat.card D.Asub = 3 ^ 2 := by
-  rw [Asub, card_map_eq_of_ker _ _ (D.ker_Adom hZ3), D.card_Adom h3]
+  rw [Asub, card_map_of_forall_eq_one _ _ (D.ker_Adom hZ3), D.card_Adom h3]
 
 theorem card_A1sub (h3 : (3 : F) ≠ 0) : Nat.card D.A1sub = 3 := by
-  rw [A1sub, card_map_eq_of_ker _ _ fun x hx => D.ker_Adom hZ3 x (D.A1dom_le_Adom hx),
+  rw [A1sub, card_map_of_forall_eq_one _ _ fun x hx => D.ker_Adom hZ3 x (D.A1dom_le_Adom hx),
     D.card_A1dom h3]
 
 end NoThree
@@ -215,12 +217,12 @@ theorem ker_Jt : ∀ y ∈ D.Jt, D.πD y = 1 → y = 1 := by
 
 theorem isQuasisimple_Jt (hl : CFSG.Open.IsQuasisimple ↥D.Gl) :
     CFSG.Open.IsQuasisimple ↥D.Jt :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     ((MulEquiv.subgroupCongr D.range_βk).symm.trans (MonoidHom.ofInjective D.βk_injective).symm) hl
 
 theorem isQuasisimple_Jsub (hl : CFSG.Open.IsQuasisimple ↥D.Gl) :
     CFSG.Open.IsQuasisimple ↥D.Jsub :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (mapEquivOfKer D.πD _ D.ker_Jt) (D.isQuasisimple_Jt hl)
 
 theorem three_dvd_Jt [Finite F] : 3 ∣ Nat.card (↥D.Jt ⧸ Subgroup.center ↥D.Jt) := by
@@ -242,7 +244,7 @@ theorem three_dvd_Jt [Finite F] : 3 ∣ Nat.card (↥D.Jt ⧸ Subgroup.center �
     exact D.c_mul_w (congrArg Prod.fst (blk_injective h'))
 
 theorem three_dvd_Jsub [Finite F] : 3 ∣ Nat.card ↥D.Jsub := by
-  rw [Jsub, card_map_eq_of_ker _ _ D.ker_Jt]
+  rw [Jsub, card_map_of_forall_eq_one _ _ D.ker_Jt]
   exact D.three_dvd_Jt.trans (Subgroup.card_quotient_dvd_card _)
 
 theorem Jt_le_centralizer : D.Jt ≤ Subgroup.centralizer ({D.a₁G} : Set ↥D.Gt) := by
@@ -270,7 +272,7 @@ include hZ3
 
 theorem glaPComponent_J [Finite F] (h3 : (3 : F) ≠ 0) (hl : CFSG.Open.IsQuasisimple ↥D.Gl) :
     GLAPComponent 3 (Subgroup.centralizer ((D.A1sub : Subgroup D.XD) : Set D.XD)) D.Jsub := by
-  rw [D.A1sub_eq, centralizer_zpowers_eq, Jsub,
+  rw [D.A1sub_eq, centralizer_zpowers', Jsub,
     centralizer_mk_eq _ D.Zt_le_center hZ3 D.a₁G_pow_three]
   refine (CFSG.glaPComponent_map_bijective_of_ker_le_center Nat.prime_three D.πD ?_).1 _ ?_
   · rintro y ⟨-, hy⟩ x -

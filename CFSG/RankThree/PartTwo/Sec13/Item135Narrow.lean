@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 public import CFSG.RankThree.PartTwo.Sec13.Item135Simple
 public import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCover
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -19,7 +23,6 @@ namespace CFSG.RankThree.PartTwo.Sec13
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projImage projSL projSU)
-open CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree (isoLThreePi_of_mulEquiv)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 open scoped MatrixGroups
 
@@ -51,7 +54,7 @@ theorem item135SimpleReduce_narrow (h44 : Item4_4Types135)
   have hcardA : ∀ n : ℕ, 5 ≤ n → n ≤ 6 →
       1 < Nat.card (alternatingGroup (Fin n)) ∧ Nat.card (alternatingGroup (Fin n)) < 20160 := by
     intro n hn5 hn6
-    rw [KFacts.KS14.card_alternatingGroup_fin (by omega)]
+    rw [card_altGroup (by omega)]
     interval_cases n <;> decide
   rcases h44 L hL4 hperf (aschbacherSolvableCore 3 L) hθs hsimp htype with
     h1 | he2 | ⟨p, hp, hp3, he3⟩ | (he4 | h4b) | ⟨hO2, h5⟩
@@ -72,7 +75,7 @@ theorem item135SimpleReduce_narrow (h44 : Item4_4Types135)
     exfalso
     obtain ⟨e4⟩ := he4
     have hc : Nat.card (projSL 3 (GaloisField 3 1)) = 5616 := by
-      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, Sec4.Census.card_SL3_three]
+      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
     refine false_of_surjective_of_card_lt hθs (e4.toMonoidHom.comp (QuotientGroup.mk' _))
       (e4.surjective.comp (QuotientGroup.mk'_surjective _)) (by omega) (by omega)
   ·
@@ -90,12 +93,12 @@ theorem item135SimpleReduce_narrow (h44 : Item4_4Types135)
         (QuotientGroup.quotientMulEquivOfEq hZ).trans
           (QuotientGroup.quotientQuotientEquivQuotient _ _ hOK)
       have hZ2 : IsPGroup 2 (Subgroup.center (L ⧸ CFSG.oddCore L)) :=
-        Sec4.Census.isPGroup_two_center_of_oddCore_eq_bot
-          (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot L)
+        QuasithinUnique.isPGroup_two_center_of_oddCore_eq_bot
+          (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot L)
       have hrank : CFSG.Open.pRank 2 (⊤ : Subgroup (L ⧸ CFSG.oddCore L)) =
           CFSG.Open.pRank 2 (⊤ : Subgroup L) :=
         CFSG.SectionRank.pRank_quotient_eq (CFSG.oddCore L) (fun h2 =>
-          (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore L))
+          (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L))
             (even_iff_two_dvd.mpr h2))
       have hKJ : (Nonempty ((L ⧸ CFSG.oddCore L) ⧸ Subgroup.center (L ⧸ CFSG.oddCore L) ≃*
             CFSG.Blueprint.NativeSporadic.M12) ∨
@@ -111,7 +114,7 @@ theorem item135SimpleReduce_narrow (h44 : Item4_4Types135)
       rcases htype with ⟨p, f, hp, hf, hL⟩ | hM | hJ
       · by_cases hp2 : p = 2
         · subst hp2
-          exact (hKJ (Or.inr (Or.inr (Or.inr ⟨f, hf, isoLThreePi_of_mulEquiv e hL⟩)))).elim
+          exact (hKJ (Or.inr (Or.inr (Or.inr ⟨f, hf, Sec14.isoLThreePi_of_mulEquiv148 e hL⟩)))).elim
         · exact ⟨p, f, hp, hp2, hf, hL⟩
       · obtain ⟨φ⟩ := hM
         exact (hKJ (Or.inl ⟨e.trans φ⟩)).elim

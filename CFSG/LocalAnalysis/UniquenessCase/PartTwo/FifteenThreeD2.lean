@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRankIndex
 public import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteenCyclic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -21,19 +22,7 @@ section Core
 
 variable {D : Data G} {V₀ V L K₀ : Subgroup G}
 
-private theorem s15_Three_pRank_le_add {M N : Subgroup G} (hNM : N ≤ M)
-    [(N.subgroupOf M).Normal] {p : ℕ} (hp : p.Prime) :
-    CFSG.Open.pRank p M ≤ CFSG.Open.pRank p N +
-      CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ N.subgroupOf M)) := by
-  have h1 := GL83.I713.pRank_top_le_add_pRank_quotient (G := ↥M) hp (N.subgroupOf M)
-  rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup M] at h1
-  have h2 : CFSG.Open.pRank p (N.subgroupOf M) = CFSG.Open.pRank p N := by
-    rw [← CFSG.SectionRank.pRank_coe_eq_openPRank p (N.subgroupOf M),
-      CFSG.pRank_congr_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNM) p,
-      CFSG.SectionRank.pRank_coe_eq_openPRank p N]
-  rwa [h2] at h1
-
-private theorem s15_Three_pRank_le_of_relIndex {H K : Subgroup G} (hKH : K ≤ H) {n : ℕ}
+public theorem s15_Three_pRank_le_of_relIndex {H K : Subgroup G} (hKH : K ≤ H) {n : ℕ}
     (h : K.relIndex H = 2 ^ n) : CFSG.Open.pRank 3 H ≤ CFSG.Open.pRank 3 K := by
   have hnot : ¬ 3 ∣ (K.subgroupOf H).index := by
     rw [show (K.subgroupOf H).index = K.relIndex H from rfl, h]
@@ -48,7 +37,7 @@ private theorem s15_Three_pRank_le_of_relIndex {H K : Subgroup G} (hKH : K ≤ H
       CFSG.SectionRank.pRank_coe_eq_openPRank 3 K]
   rwa [h2] at h1
 
-private theorem s15_Three_R113_apply (h : Hyp151 D V₀ V L) (h127 : R127 D) (hV0 : mSub V₀ ≤ 2)
+public theorem s15_Three_R113_apply (h : Hyp151 D V₀ V L) (h127 : R127 D) (hV0 : mSub V₀ ≤ 2)
     {v : G} (hv : v ∈ V) (hv0 : v ∉ V₀) : ∃ n ≤ 2,
       (D.M ⊓ centralizer ({v} : Set G)).relIndex (F11.CElt D.M V₀ v) = 2 ^ n := by
   have hcard : Nat.card V₀ ≤ 4 := by
@@ -57,7 +46,7 @@ private theorem s15_Three_R113_apply (h : Hyp151 D V₀ V L) (h127 : R127 D) (hV
       _ = 4 := by norm_num
   exact r113_holds D V₀ V (Hyp125.hyp11 h127 h.hyp125) hcard v hv hv0
 
-private theorem s15_Three_pRank_centralizer_eq (h : Hyp151 D V₀ V L) (h127 : R127 D)
+public theorem s15_Three_pRank_centralizer_eq (h : Hyp151 D V₀ V L) (h127 : R127 D)
     (hV0 : mSub V₀ ≤ 2) {v : G} (hv : v ∈ V) (hv0 : v ∉ V₀) :
     CFSG.Open.pRank 3 (D.M ⊓ centralizer ({v} : Set G)) =
       CFSG.Open.pRank 3 (F11.CElt D.M V₀ v) := by
@@ -73,7 +62,7 @@ private theorem s15_Three_pRank_centralizer_eq (h : Hyp151 D V₀ V L) (h127 : R
   exact le_antisymm (CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hKH)
     (s15_Three_pRank_le_of_relIndex hKH hrel)
 
-private theorem s15_Three_O1a_of_V0 (h : Hyp151 D V₀ V L) (_h127 : R127 D) (hV0 : mSub V₀ ≤ 2)
+public theorem s15_Three_O1a_of_V0 (h : Hyp151 D V₀ V L) (_h127 : R127 D) (hV0 : mSub V₀ ≤ 2)
     (h3M : 3 ≤ CFSG.Open.pRank 3 D.M) {v : G} (hv : v ∈ V₀) (_hv1 : v ≠ 1) :
     1 < CFSG.Open.pRank 3 (D.M ⊓ centralizer ({v} : Set G)) := by
   have hcard : Nat.card V₀ ≤ 4 := by

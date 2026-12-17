@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32AM51b
 public import CFSG.Quasithin.H13.L32AM51c
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,27 +20,6 @@ open scoped IsMulCommutative
 namespace Split
 
 variable {M : Type} [CommGroup M] [Finite M]
-
-omit [Finite M] in
-theorem card_sup {A B : Subgroup M} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_right, Subgroup.relIndex_sup_right] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [inf_comm, h, Subgroup.card_bot, mul_one] at h2
-  rw [← h1, h2]
-
-omit [Finite M] in
-theorem eq_of_mul_eq {J J' : Subgroup M} (h : J ⊓ J' = ⊥) {a a' b b' : M} (ha : a ∈ J)
-    (hb : b ∈ J) (ha' : a' ∈ J') (hb' : b' ∈ J') (he : a * a' = b * b') : a = b ∧ a' = b' := by
-  have h1 : a * b⁻¹ = b' * a'⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul, mul_right_comm, eq_mul_inv_iff_mul_eq, mul_comm b' b]
-    exact he
-  have hm : a * b⁻¹ ∈ J ⊓ J' :=
-    ⟨J.mul_mem ha (J.inv_mem hb), h1 ▸ J'.mul_mem hb' (J'.inv_mem ha')⟩
-  rw [h, Subgroup.mem_bot, mul_inv_eq_one] at hm
-  subst hm
-  exact ⟨rfl, mul_left_cancel he⟩
 
 theorem card_mul_relIndex_le {J J' : Subgroup M} (hinf : J ⊓ J' = ⊥) (hsup : J ⊔ J' = ⊤)
     {E E₀ : Subgroup (MulAut M)} (hE₀E : E₀ ≤ E) (hE₀J : ∀ e ∈ E₀, ∀ v ∈ J, e v ∈ J)
@@ -55,7 +37,7 @@ theorem card_mul_relIndex_le {J J' : Subgroup M} (hinf : J ⊓ J' = ⊥) (hsup :
       have h1 : e j * e j' = j * j' := by
         rw [← map_mul, ← hcj]
         exact hc e he
-      exact eq_of_mul_eq hinf (hE₀J e he j hj) hj (hE₀J' e he j' hj') hj' h1
+      exact InternalSec.eq_of_mul_eq_mul hinf (hE₀J e he j hj) hj (hE₀J' e he j' hj') hj' h1
     exact ⟨⟨hj, fun e he => (key e he).1⟩, ⟨hj', fun e he => (key e he).2⟩⟩
   have hC₀F : C₀ ≤ F := fun c hc e he => hc e (hE₀E he)
   have hC₀le : C₀ ⊔ FJ' ≤ FJ ⊔ FJ' := by
@@ -77,7 +59,7 @@ theorem card_mul_relIndex_le {J J' : Subgroup M} (hinf : J ⊓ J' = ⊥) (hsup :
     have h1 : c ∈ J ⊓ J' := ⟨hcJ, hcJ'⟩
     rwa [hinf] at h1
   have hcard1 : Nat.card C₀ * Nat.card FJ' ≤ Nat.card FJ * Nat.card FJ' := by
-    rw [← card_sup hC₀J', ← card_sup hFF]
+    rw [← cbs_card_sup_of_inf_eq_bot hC₀J', ← cbs_card_sup_of_inf_eq_bot hFF]
     exact Subgroup.card_le_of_le hC₀le
   have hC₀le' : Nat.card C₀ ≤ Nat.card FJ := Nat.le_of_mul_le_mul_right hcard1 Nat.card_pos
   have hJJ' : Nat.card J' = Nat.card J := by
@@ -89,7 +71,7 @@ theorem card_mul_relIndex_le {J J' : Subgroup M} (hinf : J ⊓ J' = ⊥) (hsup :
       intro x y hxy
       exact Subtype.ext (b.injective (congrArg Subtype.val hxy))
   have hM : Nat.card M = Nat.card J * Nat.card J := by
-    rw [← Subgroup.card_top, ← hsup, card_sup hinf, hJJ']
+    rw [← Subgroup.card_top, ← hsup, cbs_card_sup_of_inf_eq_bot hinf, hJJ']
   have hidx := Subgroup.card_mul_index C₀
   have hrel := Subgroup.relIndex_mul_card (H := FJ) (K := J)
   rw [inf_eq_left.mpr inf_le_left] at hrel
@@ -131,10 +113,10 @@ structure SplitData (J J' : Subgroup (Hat V H W)) : Prop where
 include C
 
 theorem card_range : Nat.card C.act.range = 40320 := by
-  rw [Nat.card_congr C.embEquiv.toEquiv, Alt8.card_perm8]
+  rw [Nat.card_congr C.embEquiv.toEquiv, CFSG.card_perm8]
 
 theorem card_autK : Nat.card C.autK = 20160 := by
-  rw [Nat.card_congr C.iota.toEquiv, Alt8.card_alt8]
+  rw [Nat.card_congr C.iota.toEquiv, card_alt8]
 
 theorem relIndex_autK : C.autK.relIndex C.act.range = 2 := by
   have h := Subgroup.relIndex_mul_card (H := C.autK) (K := C.act.range)

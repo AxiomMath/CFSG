@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem c23ne_layer_eq_rankThreeLayer_top (X : Type) [Group X] :
-    CFSG.layer X = rankThreeLayer (⊤ : Subgroup X) := by
-  rw [CFSG.layer.eq_sSup]
-  unfold rankThreeLayer
-  congr 1
-  ext L
-  exact CFSG.isComponent_iff_open L
-
-private theorem c23ne_rankThreeLayer_eq_self {A : Type} [Group A] {L : Subgroup A}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : rankThreeLayer L = L :=
-  le_antisymm (sSup_le fun _ hK => hK.1) (le_sSup ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, hq⟩)
 
 theorem c23ne_exists_calC_image (D : Data G) {V₀ V : Subgroup G}
     [((F11.CTilde D.M V₀ V).subgroupOf D.M).Normal] (hH : F11.Hyp11 D V₀ V)
@@ -34,7 +23,7 @@ theorem c23ne_exists_calC_image (D : Data G) {V₀ V : Subgroup G}
   have hXpM : Xp ≤ D.M := Subgroup.map_subtype_le _
   have hCX : F11.CTilde D.M V₀ V ≤ Xp := by
     intro x hx
-    have hxM : x ∈ D.M := WeakClosure81.cTilde_le_M D.M V₀ V hx
+    have hxM : x ∈ D.M := c8_cTilde_le D.M V₀ V hx
     refine ⟨⟨x, hxM⟩, ?_, rfl⟩
     show QuotientGroup.mk' _ ⟨x, hxM⟩ ∈ Lb
     rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_subgroupOf.2 hx)]
@@ -55,7 +44,7 @@ theorem c23ne_exists_calC_image (D : Data G) {V₀ V : Subgroup G}
         hLbsub)
     rwa [Subgroup.comap_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
   obtain ⟨Y, hY, -⟩ := h119 V₀ V hH Xp hCX hXpM
-    (by rw [hbarXp]; exact c23ne_rankThreeLayer_eq_self hLbq)
+    (by rw [hbarXp]; exact P22w.rankThreeLayer_eq_self hLbq)
   obtain ⟨hYX, -, hO2E, hXY, -, hYbar⟩ := hY
   have hYM : Y ≤ D.M := hYX.trans hXpM
   have hYsub : CFSG.Open.IsSubnormal Y Xp :=
@@ -68,7 +57,7 @@ theorem c23ne_exists_calC_image (D : Data G) {V₀ V : Subgroup G}
     rw [← hbarXp, ← hYbar, hf, MonoidHom.range_comp, Subgroup.inclusion_range]
     rfl
   have hlayer : CFSG.layer (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊤ := by
-    rw [c23ne_layer_eq_rankThreeLayer_top]
+    rw [P22y.layer_eq_rankThreeLayer_top]
     set L := rankThreeLayer (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y))
     have h1 : (L.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))).map Y.subtype =
         (⊤ : Subgroup ↥Y).map Y.subtype := by
@@ -165,7 +154,7 @@ private theorem c23ne_barSub_ne_of_ne {D : Data G} {V₀ V : Subgroup G} (hV : I
     have h1 : (barSub V₀ V hV K).subgroupOf (Mbar D.M V₀ V hV) =
         (⊥ : Subgroup (MulAut (Vtil V₀ V hV))).subgroupOf (Mbar D.M V₀ V hV) := by
       rw [← he K hKM, hb, Subgroup.map_bot, Subgroup.bot_subgroupOf]
-    exact s16c7_eq_of_subgroupOf_eq (barSub_mono V₀ V hV hKM) bot_le h1
+    exact eq_of_subgroupOf_eq (barSub_mono V₀ V hV hKM) bot_le h1
   have hne' := c23ne_barImage11_ne D.M V₀ V hK hK' hne hnt'
   intro hb
   exact hne' (Subgroup.map_injective e.injective (by rw [he K hKM, he K' hK'M, hb]))
@@ -263,12 +252,12 @@ theorem c23ne_lift_factors (D : Data G) (h119 : F11.R119 D) {V₀ V : Subgroup G
     have h1 : (barSub V₀ V hV K₁).subgroupOf (Mbar D.M V₀ V hV) =
         A₁.subgroupOf (Mbar D.M V₀ V hV) := by
       rw [← he K₁ hK₁M, hK₁bar, hmapmap]
-    exact s16c7_eq_of_subgroupOf_eq (barSub_mono V₀ V hV hK₁M) hA₁ h1
+    exact eq_of_subgroupOf_eq (barSub_mono V₀ V hV hK₁M) hA₁ h1
   have hbar₂ : barSub V₀ V hV K₂ = A₂ := by
     have h1 : (barSub V₀ V hV K₂).subgroupOf (Mbar D.M V₀ V hV) =
         A₂.subgroupOf (Mbar D.M V₀ V hV) := by
       rw [← he K₂ hK₂M, hK₂bar, hmapmap]
-    exact s16c7_eq_of_subgroupOf_eq (barSub_mono V₀ V hV hK₂M) hA₂ h1
+    exact eq_of_subgroupOf_eq (barSub_mono V₀ V hV hK₂M) hA₂ h1
   have hA₁ne : A₁ ≠ ⊥ := by
     intro h
     have := card_eq_of_isL3 hL₁

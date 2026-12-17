@@ -12,15 +12,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 
-private theorem k891hnorm_opp_le {G : Type} [Group G] (p : ℕ) (Y : Subgroup G) :
-    Opp p Y ≤ Y := by
-  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-  exact (Subgroup.closure_le Y).mpr fun x hx => hx.1
-
-private theorem k891hnorm_derInf8_le {G : Type} [Group G] (Y : Subgroup G) : DerInf8 Y ≤ Y := by
-  unfold DerInf8
-  exact Subgroup.map_subtype_le _
-
 private theorem k891hnorm_opp_map_conj {G : Type} [Group G] (p : ℕ) (C : Subgroup G) (k : G)
     (hC : C.map (MulAut.conj k).toMonoidHom = C) :
     (Opp p C).map (MulAut.conj k).toMonoidHom = Opp p C := by
@@ -87,7 +78,7 @@ theorem s891_h_norm {G : Type} [Group G] [Finite G] (D : Data G) (L S : Subgroup
   have hXleC : R891X L (R891Z L S) n ≤ L ⊓ Subgroup.centralizer (R891Z L S : Set G) := by
     unfold R891X
     split_ifs with hn
-    · exact k891hnorm_opp_le 2 _
+    · exact F09.opp_le_self 2 _
     · exact k891hnorm_derInf8_le _
   have hXleM : R891X L (R891Z L S) n ≤ D.M := (hXleC.trans inf_le_left).trans hLM
   have hImgLe : R891Img (R891H L S) (R891Z L S) (R891X L (R891Z L S) n) ≤

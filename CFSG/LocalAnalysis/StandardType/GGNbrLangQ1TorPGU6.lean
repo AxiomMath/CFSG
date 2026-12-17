@@ -10,48 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 
-private theorem l02qu8_ggInducedAut_mem {G : Type} [Group G] {Bs L : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
-    (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
-    (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
-      LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = b⁻¹ * l * b) φ)
-    (b : ↥Bs) : ggInducedAut θ (ggGamma L hN b) ∈ I := by
-  obtain ⟨φ, hφI, hφ⟩ := hact ((b : G)⁻¹) (Bs.inv_mem b.2)
-  have hφ' : LargeEvenInduces θ (fun l l' : ↥L => l' = ggGamma L hN b l) φ := by
-    intro l l' hl
-    have h2 : (l' : G) = (((b : G)⁻¹))⁻¹ * (l : G) * ((b : G)⁻¹) := by
-      rw [hl, ggGamma_coe]
-      group
-    exact hφ l l' h2
-  have hEq : ggInducedAut θ (ggGamma L hN b) = φ := by
-    ext r
-    obtain ⟨z, rfl⟩ := θ.surjective r
-    obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective z
-    rw [ggInducedAut_apply]
-    exact (hφ' l (ggGamma L hN b l) rfl).symm
-  rw [hEq]
-  exact hφI
-
-private theorem l02qu8_ggInducedInn_range {G : Type} [Group G] {Bs L : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
-    (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
-    (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
-      LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = b⁻¹ * l * b) φ) :
-    GGInducedInn (ggGamma L hN).range θ I := by
-  intro a ha
-  obtain ⟨b, rfl⟩ := ha
-  exact l02qu8_ggInducedAut_mem hN θ hact b
-
-private theorem l02qu8_isElemAbelian_range {G : Type} [Group G] {Bs : Subgroup G}
-    {p : ℕ} (hE : IsElemAbelian p Bs) {L : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) :
-    IsElemAbelian p (ggGamma L hN).range := by
-  have : IsMulCommutative ↥Bs := hE.1
-  exact isElemAbelian_range
-    (fun a b : ↥Bs => mul_comm' a b)
-    (fun a : ↥Bs => Subtype.ext (by simpa using hE.2 a a.2))
-    (ggGamma L hN)
-
 
 theorem q1TorPGU6_config :
     ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G),
@@ -93,9 +51,9 @@ theorem q1TorPGU6_config :
       exact ⟨hGU, hsplit, hN, hact⟩
     have hcard4 : 3 ^ 4 ≤ Nat.card (ggGamma L hN).range :=
       (card_range_ggGamma_unitDvd63 hcfg hM hN).1
-    have hInn := l02qu8_ggInducedInn_range hN θ hact
+    have hInn := l02qj14_ggInducedInn_range hN θ hact
     have hE : IsElemAbelian 3 ((ggGamma L hN).range.map (ggInducedAut θ)) :=
-      (l02qu8_isElemAbelian_range hcfg.2.1.2.1 hN).map (ggInducedAut θ)
+      (l02qj14_isElemAbelian_range hcfg.2.1.2.1 hN).map (ggInducedAut θ)
     have hcardE : 3 ^ 4 ≤ Nat.card ((ggGamma L hN).range.map (ggInducedAut θ)) := by
       rw [Subgroup.card_map_of_injective (ggInducedAut_injective_of_perfect hperf θ)]
       exact hcard4

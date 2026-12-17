@@ -16,19 +16,6 @@ open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 
 namespace CFSG.RankThree.PartOne.SPOR
 
-theorem card_outer_eq_one_of_allInner {K : Type*} [Group K]
-    (h : ∀ α : MulAut K, ∃ g : K, α = MulAut.conj g) : Nat.card (Outer K) = 1 := by
-  have hsub : Subsingleton (Outer K) := by
-    refine ⟨fun p q => ?_⟩
-    induction p using QuotientGroup.induction_on with
-    | H α =>
-      induction q using QuotientGroup.induction_on with
-      | H β =>
-        rw [QuotientGroup.eq]
-        obtain ⟨g, hg⟩ := h (α⁻¹ * β)
-        exact ⟨g, hg.symm⟩
-  exact Nat.card_eq_one_iff_unique.2 ⟨hsub, inferInstance⟩
-
 theorem isSolvable_of_card_eq_one_or_two {K : Type*} [Group K]
     (h : Nat.card K = 1 ∨ Nat.card K = 2) : Group.IsSolvable K := by
   have hpos : Nat.card K ≠ 0 := by omega
@@ -53,7 +40,7 @@ theorem allInner_Co1 :
 
 theorem card_outer_Co1 :
     Nat.card (Outer (NativeSporadic.Carrier .Co1)) = 1 :=
-  card_outer_eq_one_of_allInner allInner_Co1
+  LargeExtraspecial.S12Insp4.card_outer_eq_one allInner_Co1
 
 theorem allInner_Co2 :
     ∀ α : MulAut (NativeSporadic.Carrier .Co2), ∃ g : NativeSporadic.Carrier .Co2,
@@ -64,17 +51,13 @@ theorem allInner_Co2 :
 
 theorem card_outer_Co2 :
     Nat.card (Outer (NativeSporadic.Carrier .Co2)) = 1 :=
-  card_outer_eq_one_of_allInner allInner_Co2
-
-theorem card_outer_HN :
-    Nat.card (Outer (NativeSporadic.Carrier .HN)) = 2 :=
-  CFSG.Sporadic.HNSchreier.card_outer_HN
+  LargeExtraspecial.S12Insp4.card_outer_eq_one allInner_Co2
 
 theorem card_outer_Ly :
     Nat.card (Outer (NativeSporadic.Carrier .Ly)) = 1 ∨
       Nat.card (Outer (NativeSporadic.Carrier .Ly)) = 2 := by
   have e : NativeSporadic.Carrier .Ly ≃* NativeSporadic.Ly := MulEquiv.refl _
-  exact (outer_order_divides_two' (T := NativeSporadic.Carrier .Ly) ⟨e⟩).2
+  exact (Sporadic.LySchreier.outer_order_divides_two (T := NativeSporadic.Carrier .Ly) ⟨e⟩).2
 
 theorem card_outer_Th_native :
     Nat.card (Outer NativeSporadic.Th) = 1 := by

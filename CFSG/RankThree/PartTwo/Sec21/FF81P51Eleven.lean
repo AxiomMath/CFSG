@@ -30,8 +30,6 @@ private theorem mulVec_bad2 :
     (1 + vecMulVec (rep 6) ![1, 1, 1, 1] : Mat) *ᵥ (e 2 + e 3) = ![2, 2, 0, 0] := by
   decide +kernel
 
-private theorem okL_six : okL 6 = [![1, 0, 0, 0], ![1, 1, 1, 1], ![1, 2, 2, 2]] := rfl
-
 private theorem hbar_word :
     mm (mm (mm (mm (mm (mm (mm (mm Tau S1) rQ8) Tau) S1) rQ8) Tau) S1) Tau = hbarM := by
   decide +kernel

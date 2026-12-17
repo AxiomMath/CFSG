@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.GL33.Code
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -82,10 +83,6 @@ theorem toM_powC (a e : ℕ) : toM (powC a e) = toM a ^ e := by
   | succ e ih => rw [powC, toM_mulC, ih, pow_succ]
 
 private theorem dig_lt (c k : ℕ) : dig c k < 3 := Nat.mod_lt _ (by norm_num)
-
-private theorem natCast_inj3 {m n : ℕ} (hm : m < 3) (hn : n < 3) :
-    (m : ZMod 3) = n ↔ m = n := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hm, Nat.mod_eq_of_lt hn]
 
 theorem toV_vecC (c v : ℕ) : toV (vecC c v) = toM c *ᵥ toV v := by
   funext x

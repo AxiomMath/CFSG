@@ -12,6 +12,8 @@ public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixed
 public import CFSG.Quasithin.Vol2.GoldschmidtTDOutAbs
 public import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
 
 public section
 
@@ -98,7 +100,7 @@ theorem odd_card_gLAPPrimeCoreOf_fixSubgroup_conj_of_orderOf_five
     CFSG.HardMathSupport.Malle.LocalAction.exists_centralizer_decomp hK P (Subgroup.zpowers y)
       hEP hEel y (Subgroup.mem_zpowers y) hy1
   have hfix : fixSubgroup (MulAut.conj y) =
-      Subgroup.centralizer ({y} : Set ↥(ReeTag.F4.reeGamma K 2)) := fixSubgroup_conj y
+      Subgroup.centralizer ({y} : Set ↥(ReeTag.F4.reeGamma K 2)) := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj y
   have hCeq : fixSubgroup (MulAut.conj y) = A ⊔ S := by rw [hfix, ← hAsup]
   have hSC : S ≤ fixSubgroup (MulAut.conj y) := by rw [hCeq]; exact le_sup_right
   have hAnorm : A ≤ Subgroup.normalizer (S : Set ↥(ReeTag.F4.reeGamma K 2)) := by
@@ -111,7 +113,7 @@ theorem odd_card_gLAPPrimeCoreOf_fixSubgroup_conj_of_orderOf_five
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hSC, hCeq]
     exact sup_le hAnorm (Subgroup.le_normalizer (H := S))
   have hcardC : Nat.card (fixSubgroup (MulAut.conj y)) = 25 * Nat.card S := by
-    rw [hCeq, CFSG.HardMathSupport.Malle.LocalAction.card_sup_of_commute_of_inf_eq_bot hcomm
+    rw [hCeq, card_sup_of_comm hcomm
       hAinf, hAcard]
   have hrel : S.relIndex (fixSubgroup (MulAut.conj y)) = 25 := by
     have hmul : Nat.card S * S.relIndex (fixSubgroup (MulAut.conj y)) =
@@ -150,7 +152,7 @@ theorem odd_card_gLAPPrimeCoreOf_fixSubgroup_fieldAut_of_orderOf_five
   subst hb0
   have hk2 : Nat.card (CFSG.LieType.Chevalley.fixSubfield σ) = 2 := by simpa using hkcard
   obtain ⟨b', hkcard', hchar', ⟨eC⟩⟩ :=
-    exists_fixSubgroup_fieldAut_equiv' (a := 2) hK Nat.prime_five (by norm_num) σ hσ
+    HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv (a := 2) hK Nat.prime_five (by norm_num) σ hσ
   have := hchar'
   have hb0' : b' = 0 := by
     have h1 : 2 ^ (2 * b' + 1) = 2 ^ 1 := by rw [← hkcard', hk2, pow_one]

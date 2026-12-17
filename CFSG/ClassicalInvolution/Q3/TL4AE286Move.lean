@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4AE286Link
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +16,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.ClassicalInvolution.Q3.TC.Thin (pSpan le_pSpan AEIdent)
 
 section Gen
-
-theorem isPGroup_zpowers_of_pow_three_pow {G : Type*} [Group G] {g : G} {a : ℕ}
-    (h : g ^ 3 ^ a = 1) : IsPGroup 3 (Subgroup.zpowers g) := by
-  rintro ⟨z, hz⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine ⟨a, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, h, one_zpow]
 
 theorem exists_pow_map_eq_of_pow_three {G H : Type*} [Group G] [Group H] [Finite G]
     (f : G →* H) (w : G) {x : H} (hw : f w = x) (hx : x ^ 3 = 1) :
@@ -32,15 +28,6 @@ theorem exists_pow_map_eq_of_pow_three {G H : Type*} [Group G] [Group H] [Finite
     rw [map_pow, hw, pow_eq_pow_mod _ hx, hs2, pow_one]
   · rw [← pow_mul, show s * s * 3 ^ a = (3 ^ a * s) * s by ring, ← hN, pow_mul,
       pow_orderOf_eq_one, one_pow]
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type} [Group G] [Finite G] {T : Subgroup G}
-    {g : G} (h : ∀ x ∈ T, g * x * g⁻¹ ∈ T) : g ∈ Subgroup.normalizer (T : Set G) := by
-  have hle : conjSub g T ≤ T := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine mem_normalizer_iff_conjSub_eq.mpr (Subgroup.eq_of_le_of_card_ge hle ?_)
-  exact (Subgroup.card_map_of_injective (K := T) (f := (MulAut.conj g).toMonoidHom)
-    (MulAut.conj g).injective).ge
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {x : G}
 
@@ -89,7 +76,7 @@ theorem exists_lift_mem_normalizer {D : Subgroup G} (hD2 : IsPGroup 2 D) (hDY : 
   have hcard : Nat.card ↥(conjSub (y₀ : G) D) = Nat.card ↥D :=
     (Nat.card_congr (Subgroup.equivMapOfInjective D (MulAut.conj (y₀ : G)).toMonoidHom
       (MulAut.conj (y₀ : G)).injective).toEquiv).symm
-  obtain ⟨ν, hν, hνD⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd hDN hNodd
+  obtain ⟨ν, hν, hνD⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd hDN hNodd
     (S1916.inf_oddCoreOf_eq_bot hD2 _) hD2 (isPGroup_conjSub _ hD2) hcard hle
   obtain ⟨hνY, hνO⟩ := mem_oddCoreOf_iff.mp hν
   have h1 : QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) ⟨ν, hνY⟩ = 1 :=
@@ -162,7 +149,7 @@ theorem exists_moveY_of_linkAEAt (hL : TightLargeHypR r n Y R S t) (hAE : LinkAE
       ∃ d' : ↥(layerY (CoreAssembly.conjClass (tightCore R)) t), (d' : Y) ∈ R₀ ⊔ T ∧
         q d' = yb * q d * yb⁻¹ := by
     intro d hd'
-    obtain ⟨a, ha, b, hb, hab⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hTR₀ hd'
+    obtain ⟨a, ha, b, hb, hab⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hTR₀ hd'
     have ha' : yb * q ⟨a, hR₀Y ha⟩ * yb⁻¹ = q ⟨a, hR₀Y ha⟩ := by
       rw [hybK _ (hR₀K' a ha), mul_inv_cancel_right]
     have hb' := (Subgroup.mem_normalizer_iff.mp hybN _).mp (hTM' b hb)
@@ -191,7 +178,7 @@ theorem exists_moveY_of_linkAEAt (hL : TightLargeHypR r n Y R S t) (hAE : LinkAE
     simpa using this
   refine ⟨((w ^ e : ↥(layerY (CoreAssembly.conjClass (tightCore R)) t)) : Y), ?_,
     layerY_le_centralizer (w ^ e).2, ⟨T, hTs, ?_, ?_⟩, R₀, hR₀, ?_⟩
-  · apply isPGroup_zpowers_of_pow_three_pow (a := b)
+  · apply RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (k := b)
     rw [← Subgroup.coe_pow, hwb, Subgroup.coe_one]
   · refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨hmem, hmk⟩ := hact ⟨z, hTY hz⟩ (Subgroup.mem_sup_right hz)

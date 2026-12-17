@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10Reselect.ModelAlgUniq
 public import CFSG.Quasithin.Vol2.Ch10Reselect.ModelAlgNorm
 public import CFSG.Quasithin.Vol2.Ch10Reselect.InvariantLine
 public import CFSG.Quasithin.Vol2.Ch10Reselect.GaloisDescent
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -97,11 +98,6 @@ private theorem ml_wMap_one_pow {K : Type*} [Field K] (B : GL (Fin 2) K) (n : �
     rw [pow_succ (wMap K 1 B) n, Equiv.Perm.mul_apply, wMap_one_apply, ih, Matrix.mulVec_mulVec,
       pow_succ B n, Units.val_mul]
 
-private theorem ml_scalar_mulVec {K : Type*} [Field K] (c : K) (v : Fin 2 → K) :
-    Matrix.scalar (Fin 2) c *ᵥ v = c • v := by
-  funext i
-  simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
-
 theorem exists_fixed_line (hAut : AutSL2Exists) {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : 4 ≤ Nat.card K) {Γ : Type*} [Group Γ] (φ : Γ →* Equiv.Perm (UTilde K))
     (hadd : ∀ γ v w, φ γ (v + w) = φ γ v + φ γ w)
@@ -132,7 +128,7 @@ theorem exists_fixed_line (hAut : AutSL2Exists) {K : Type} [Field K] [Finite K] 
     have hφ : φ γ = phi K (G γ) 1 (Bm γ) := by rw [hG γ, hS1]
     obtain ⟨k, c, hk⟩ := hH2 γ (G γ) (Bm γ) hφ
     refine ⟨k, c, fun v => ?_⟩
-    rw [hWapp γ, hS1, ml_wMap_one_pow, Units.val_pow_eq_pow_val, hk, ml_scalar_mulVec]
+    rw [hWapp γ, hS1, ml_wMap_one_pow, Units.val_pow_eq_pow_val, hk, scalar_two_mulVec]
   have hsemi : ∀ h ∈ W.range, ∃ σ : RingAut K, IsSemilinear σ h := by
     intro h hh
     obtain ⟨γ, rfl⟩ := MonoidHom.mem_range.mp hh

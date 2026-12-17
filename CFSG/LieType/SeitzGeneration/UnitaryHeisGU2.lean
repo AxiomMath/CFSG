@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SUTwo
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,10 +52,6 @@ private theorem isPerfect_su2 (hK : Nat.card K = (r ^ f) ^ 2) (hq : 4 ≤ r ^ f)
   exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
 
 end SUTwo
-
-theorem bar_mul_self_eq_pow (h : UnitaryFieldData ℓ f K) (x : K) :
-    h.bar x * x = x ^ (ℓ ^ f + 1) := by
-  rw [h.bar_apply, ← pow_succ]
 
 abbrev gu2 (h : UnitaryFieldData ℓ f K) : Subgroup (GL (Fin 2) K) :=
   primeFormUnitary h (1 : Matrix (Fin 2) (Fin 2) K)
@@ -282,26 +279,6 @@ theorem commutator_mem_of_index_le_two {G : Type*} [Group G] {T : Subgroup G}
       commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
     exact h1.trans h2
 
-theorem commutatorElement_mul_central_right {G : Type*} [Group G] {a b w : G}
-    (hw : w ∈ Subgroup.center G) : ⁅a, b * w⁆ = ⁅a, b⁆ := by
-  rw [Subgroup.mem_center_iff] at hw
-  simp only [commutatorElement_def]
-  calc a * (b * w) * a⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [← hw a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_left {G : Type*} [Group G] {a b z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [Subgroup.mem_center_iff] at hz
-  simp only [commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [← hz b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {x y z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_central_right hw, commutatorElement_mul_central_left hz]
-
 theorem su2_le_of_card_ge (h : UnitaryFieldData ℓ f K) (hq4 : 4 ≤ ℓ ^ f)
     (Y : Subgroup (gu2 h))
     (hcard : ℓ ^ f * ((ℓ ^ f) ^ 2 - 1) ≤ 2 * Nat.card (Y.map (gu2Proj h))) :
@@ -353,7 +330,7 @@ theorem su2_le_of_card_ge (h : UnitaryFieldData ℓ f K) (hq4 : 4 ≤ ℓ ^ f)
       have hx2 : x = x' * (x'⁻¹ * x) := by group
       have hy2 : y = y' * (y'⁻¹ * y) := by group
       rw [hx2, hy2]
-      exact commutatorElement_mul_central (ker_gu2Proj_le_center h hz) (ker_gu2Proj_le_center h hw)
+      exact commutatorElement_mul_center (ker_gu2Proj_le_center h hz) (ker_gu2Proj_le_center h hw)
     rw [e, commutatorElement_def]
     exact Y.mul_mem (Y.mul_mem (Y.mul_mem hx' hy') (Y.inv_mem hx')) (Y.inv_mem hy')
   intro g hg

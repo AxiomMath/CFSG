@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -66,7 +68,7 @@ theorem mem_centralizer_mul_of_coprime {p : ℕ} [Fact p.Prime] {D H M : Subgrou
   have hDM0 : D ⊓ M = ⊥ := inf_eq_bot_of_isPGroup_of_coprime hD hM
   have hMD0 : M ⊓ D = ⊥ := by rw [inf_comm]; exact hDM0
   have hXcard : Nat.card X = Nat.card M * Nat.card D := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer (A := M) (B := D) hDM
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := M) (B := D) hDM
     rw [hMD0, Subgroup.card_bot, mul_one, sup_comm] at h1
     exact h1
   have hXmul : ∀ x ∈ X, ∃ d ∈ D, ∃ m ∈ M, x = d * m := by
@@ -175,7 +177,7 @@ theorem coprime_relIndex_of_normal {p : ℕ} [Fact p.Prime] {I Θ M : Subgroup G
   have hMN : M ≤ Subgroup.normalizer (I : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hIM).1 hIn
   have hB : M ⊓ Θ ≤ Subgroup.normalizer (I : Set G) := inf_le_left.trans hMN
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hB
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have hsup : I ⊔ (M ⊓ Θ) = M := by
     apply le_antisymm
     · exact sup_le hIM inf_le_left
@@ -405,7 +407,7 @@ theorem pPrimePerfect_of_glaPComponent {p : ℕ} [hp : Fact p.Prime] {X K : Subg
   obtain ⟨hKX, hsub, hcomp, hmin⟩ := hK
   have hpX : GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p X :=
     glaPPrimeCoreOf_le_of_isSubnormal hp.out hsub
-  have hcompNt := isQuasisimple_nontrivial hcomp.2.2
+  have hcompNt := ComponentClassification.Quasisimple.nontrivial hcomp.2.2
   have hpK : p ∣ Nat.card K := by
     by_contra hndvd
     have hcopK : Nat.Coprime p (Nat.card K) := (Nat.Prime.coprime_iff_not_dvd hp.out).2 hndvd
@@ -510,14 +512,6 @@ theorem pPrimePerfect_glaPLayer (p : ℕ) [Fact p.Prime] (Y : Subgroup G) :
   exact le_antisymm hMY (sSup_le fun K hK => hcomp K hK)
 
 omit [Finite G] in
-theorem conj_mem_sup_of {g : G} {A B : Subgroup G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A ⊔ B)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ A ⊔ B) : ∀ t ∈ A ⊔ B, g * t * g⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-  intro t ht
-  exact hle ht
-
-omit [Finite G] in
 theorem mem_normalizer_of_conj' {g : G} {Y : Subgroup G} (h1 : ∀ t ∈ Y, g * t * g⁻¹ ∈ Y)
     (h2 : ∀ t ∈ Y, g⁻¹ * t * g⁻¹⁻¹ ∈ Y) : g ∈ Subgroup.normalizer (Y : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -526,14 +520,6 @@ theorem mem_normalizer_of_conj' {g : G} {Y : Subgroup G} (h1 : ∀ t ∈ Y, g * 
   have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
   have := h2 _ hh
   rwa [e] at this
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of {g : G} {A C : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hC ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hC h]
 
 omit [Finite G] in
 theorem inf_le_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] {I Θ : Subgroup G}
@@ -654,7 +640,7 @@ theorem covers_of_weak {p : ℕ} [Fact p.Prime] {D I W N : Subgroup G}
       exact Subgroup.mem_sup_left ha
     have hB' : ∀ b ∈ W, d * b * d⁻¹ ∈ I ⊔ W := fun b hb =>
       Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 (hDW hd) b).1 hb)
-    exact conj_mem_sup_of hA' hB'
+    exact HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.sup_conj_mem hA' hB'
   have hDNY : D ≤ Subgroup.normalizer (Y : Set G) := fun d hd =>
     mem_normalizer_of_conj' (hDY d hd) (fun y hy => hDY d⁻¹ (D.inv_mem hd) y hy)
   have hDNN : D ≤ Subgroup.normalizer (N : Set G) := fun d hd => Subgroup.le_normalizer (hDN hd)
@@ -771,14 +757,14 @@ theorem covers_of_weak {p : ℕ} [Fact p.Prime] {D I W N : Subgroup G}
         (Subgroup.normal_subgroupOf_iff_le_normalizer hON₁).1 hOn
       intro o ho
       exact (Subgroup.mem_normalizer_iff.1 (hN1 hn) o).1 ho
-    apply conj_mem_sup_of (A := O) (B := Θ)
+    apply HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.sup_conj_mem (H := O) (J := Θ)
     · intro o ho
       exact Subgroup.mem_sup_left (hnO o ho)
     · intro t ht
       exact Subgroup.mem_sup_right (hΘXn n (hN₁X hn) t ht)
   have hconjΘ' : ∀ θ ∈ Θ, ∀ q ∈ O ⊔ Θ, θ * q * θ⁻¹ ∈ O ⊔ Θ := by
     intro θ hθ
-    apply conj_mem_sup_of (A := O) (B := Θ)
+    apply HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.sup_conj_mem (H := O) (J := Θ)
     · intro o ho
       have h1 : o⁻¹ * θ * o⁻¹⁻¹ ∈ Θ := hΘXn o⁻¹ (X.inv_mem (hOX ho)) θ hθ
       have e : θ * o * θ⁻¹ = o * ((o⁻¹ * θ * o⁻¹⁻¹) * θ⁻¹) := by group
@@ -806,11 +792,11 @@ theorem covers_of_weak {p : ℕ} [Fact p.Prime] {D I W N : Subgroup G}
       have := Subgroup.relIndex_mul_card O N₁
       rwa [inf_eq_left.2 hON₁] at this
     have h3 : Nat.card ↥X * Nat.card ↥(Θ ⊓ N₁) = Nat.card ↥Θ * Nat.card ↥N₁ := by
-      have := card_sup_mul_card_inf_of_le_normalizer (A := Θ) (B := N₁) hN₁Θ
+      have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Θ) (B := N₁) hN₁Θ
       have hsup : Θ ⊔ N₁ = X := by rw [hXeq, sup_comm]
       rwa [hsup] at this
     have h4 : Nat.card ↥(O ⊔ Θ) * Nat.card ↥(Θ ⊓ O) = Nat.card ↥Θ * Nat.card ↥O := by
-      have := card_sup_mul_card_inf_of_le_normalizer (A := Θ) (B := O) hOΘ
+      have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Θ) (B := O) hOΘ
       rwa [sup_comm] at this
     have hcop_b : Nat.Coprime (Nat.card ↥(Θ ⊓ O)) p :=
       Nat.Coprime.coprime_dvd_left (Subgroup.card_dvd_of_le inf_le_left) hΘcop

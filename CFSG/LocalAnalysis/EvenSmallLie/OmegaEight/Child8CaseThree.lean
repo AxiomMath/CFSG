@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8CaseOne
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -271,7 +273,7 @@ theorem wc_E2 [Finite G] (hcR : c ∉ ψ.range) : IsWeaklyClosedIn (D.E2 hc hcc)
     · exact h
     · exact absurd (hB2 b hb) (D.mul_self_ne hψ hc hcc (map_le_range ψ D.T h))
   have hBc : Nat.card B = 2 ^ 7 := by
-    rw [card_conjSubgroup_eq, card_range_evenSub (ι := ψ.comp D.ιF) (hψ.comp D.ιF_injective)]
+    rw [S153E.card_conjSubgroup153, card_range_evenSub (ι := ψ.comp D.ιF) (hψ.comp D.ιF_injective)]
   have hUc : ∀ u ∈ U, ∀ b ∈ B, u * b = b * u := fun u hu b hb => by
     rw [mem_conjSubgroup_iff] at hu
     have h1 := D.E2_comm hc hcc hu (mem_conjSubgroup_iff.1 (hBU hb))
@@ -292,12 +294,12 @@ theorem wc_E2 [Finite G] (hcR : c ∉ ψ.range) : IsWeaklyClosedIn (D.E2 hc hcc)
     have hUE : U ≤ (ψ.comp D.ιE).range := fun u hu => D.mem_E_of_comm hc hcc hψ (hg hu)
       fun v => hUc u hu _ (h ▸ ⟨v, rfl⟩)
     have h1 := card_le_of_le hUE
-    rw [card_conjSubgroup_eq, card_range_evenSub (ι := ψ.comp D.ιE) (hψ.comp D.ιE_injective),
+    rw [S153E.card_conjSubgroup153, card_range_evenSub (ι := ψ.comp D.ιE) (hψ.comp D.ιE_injective),
       ← card_range_evenSub (ι := ψ.comp D.ιF) (hψ.comp D.ιF_injective)] at h1
     omega
   · refine eq_of_le_of_card_ge (fun u hu => D.mem_E2_of_comm hc hcc hψ (hg hu)
       fun v => hUc u hu _ (h ▸ ⟨v, rfl⟩)) ?_
-    rw [card_conjSubgroup_eq]
+    rw [S153E.card_conjSubgroup153]
 
 include hψ in
 theorem normalizer_E2_fixes {n : G} (hn : n ∈ normalizer (D.E2 hc hcc : Set G)) :

@@ -87,20 +87,13 @@ section FixedPoints
 
 variable {F : Type} [Field F] [Finite F] {ℓ : ℕ} [Fact ℓ.Prime] [CharP F ℓ]
 
-omit [Fact ℓ.Prime] in
-theorem dvd_card_field : ℓ ∣ Nat.card F := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hn, hcard⟩ := FiniteField.card F ℓ
-  rw [Nat.card_eq_fintype_card, hcard]
-  exact dvd_pow_self ℓ n.pos.ne'
-
 theorem exists_fixed_vector (X : Subgroup (GL (Fin 3) F)) (hX : IsPGroup ℓ ↥X) :
     ∃ v : Fin 3 → F, v ≠ 0 ∧ ∀ x ∈ X, (x : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v := by
   classical
   have hdvd : ℓ ∣ Nat.card (Fin 3 → F) := by
     rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3)]
     simp
-    exact dvd_pow (dvd_card_field (F := F) (ℓ := ℓ)) (by norm_num)
+    exact dvd_pow (dvd_card_field (F := F) (p := ℓ)) (by norm_num)
   have h0 : (0 : Fin 3 → F) ∈ MulAction.fixedPoints X (Fin 3 → F) := by
     intro x
     show (x : GL (Fin 3) F) • (0 : Fin 3 → F) = 0
@@ -140,7 +133,7 @@ theorem exists_fixed_in_plane (Xt : Subgroup (GL (Fin 3) F)) (hXp : IsPGroup ℓ
     simp
   have hdvd : ℓ ∣ Nat.card α := by
     rw [hα]
-    exact dvd_pow (dvd_card_field (F := F) (ℓ := ℓ)) (by norm_num)
+    exact dvd_pow (dvd_card_field (F := F) (p := ℓ)) (by norm_num)
   have h0 : (⟨0, rfl⟩ : α) ∈ MulAction.fixedPoints ↥Xt α := by
     intro x
     apply Subtype.ext

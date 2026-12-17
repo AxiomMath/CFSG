@@ -95,7 +95,7 @@ theorem eq_bot_of_normal_of_odd (hperf : commutator G = ⊤)
 theorem oddCore_eq_bot_of_isPerfect (hperf : commutator G = ⊤)
     (hcyc : ∀ (q : ℕ) [Fact q.Prime], q ≠ 2 → ∀ P : Sylow q G, IsCyclic P) :
     CFSG.oddCore G = ⊥ := by
-  rw [CFSG.ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two,
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two,
     CFSG.pPrimeCore_eq_bot_iff]
   intro K hK hcop
   exact eq_bot_of_normal_of_odd hperf hcyc _ K hK rfl (Nat.coprime_two_left.mp hcop)

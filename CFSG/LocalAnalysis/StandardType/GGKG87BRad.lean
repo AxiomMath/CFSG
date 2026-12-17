@@ -214,7 +214,7 @@ theorem ggNbrKGFieldTwE6ThreeAddHeis_of_rad
       have hφ3 : φ ^ 3 = 1 := by
         ext r
         obtain ⟨l, rfl⟩ := hψ r
-        rw [ggInduced_pow ψ hφl 3 l, hA.2 a ha]
+        rw [induced_pow ψ hφl 3 l, hA.2 a ha]
         rfl
       exact hnot ⟨φ, TwE6Per.mem_recipeI_of_pow_eq_one hn hK Nat.prime_three (by norm_num) h3n hφ3,
         hφl⟩

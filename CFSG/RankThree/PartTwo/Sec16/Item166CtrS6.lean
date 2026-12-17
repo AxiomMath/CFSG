@@ -82,7 +82,7 @@ theorem le_M_of_omegaOneZ_le_centralizer
     Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((Subgroup.zpowers_le.mpr hcA).trans hAP)
   have hAK : A ≤ Subgroup.normalizer ((⁅P, Subgroup.zpowers c⁆ : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_commutator hAP hAcN
+    le_normalizer_commutator_of hAP hAcN
   have hPQ : P ∈ scriptQ A (lB A) := mem_scriptQ_of_le hTQ hPT hAP
   have hKQ : ⁅P, Subgroup.zpowers c⁆ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hPQ hKP hAK
   have hKCd : ⁅P, Subgroup.zpowers c⁆ ≤ Subgroup.centralizer ({d} : Set G) :=

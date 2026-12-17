@@ -196,7 +196,7 @@ theorem pair_A1_embedding {ℓ f : ℕ} [Fact ℓ.Prime] [CharP L ℓ] [IsAlgClo
     set D₁ := rootTorusSL2 .E8 L r₁ (-1) with hD₁
     set D₂ := rootTorusSL2 .E8 L r₂ (-1) with hD₂
     set X := pinnedX .E8 L σ (1 : L) with hX
-    have c2 := rootTorusSL2_conj_pinnedX_of_isRoot (K := L) h₂ hσ (-1 : Lˣ) (1 : L)
+    have c2 := HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := L) h₂ hσ (-1 : Lˣ) (1 : L)
     have e₂ : 2 * iform r₂ σ / iform r₂ r₂ = iform r₂ σ := by
       rw [hr₂]
       exact Int.mul_ediv_cancel_left _ (by norm_num)
@@ -204,13 +204,13 @@ theorem pair_A1_embedding {ℓ f : ℕ} [Fact ℓ.Prime] [CharP L ℓ] [IsAlgClo
       rw [hr₁]
       exact Int.mul_ediv_cancel_left _ (by norm_num)
     rw [e₂, Even.neg_one_zpow (even_iff_two_dvd.2 hσ₂)] at c2
-    have c1 := rootTorusSL2_conj_pinnedX_of_isRoot (K := L) h₁ hσ (-1 : Lˣ) (1 : L)
+    have c1 := HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := L) h₁ hσ (-1 : Lˣ) (1 : L)
     rw [e₁, Odd.neg_one_zpow (Int.not_even_iff_odd.1 (fun h => hσ₁ (even_iff_two_dvd.1 h)))] at c1
     have key : D₁ * (D₂ * X * D₂⁻¹) * D₁⁻¹ = X := by
       calc D₁ * (D₂ * X * D₂⁻¹) * D₁⁻¹ = (D₁ * D₂) * X * (D₁ * D₂)⁻¹ := by group
         _ = X := by rw [h1]; simp
     rw [hX, c2] at key
-    have c1' := rootTorusSL2_conj_pinnedX_of_isRoot (K := L) h₁ hσ (-1 : Lˣ)
+    have c1' := HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := L) h₁ hσ (-1 : Lˣ)
       (((1 : Lˣ) : L) * (1 : L))
     rw [e₁, Odd.neg_one_zpow (Int.not_even_iff_odd.1 (fun h => hσ₁ (even_iff_two_dvd.1 h)))] at c1'
     rw [c1'] at key

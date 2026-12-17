@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -206,29 +208,14 @@ theorem binaryTransvection_mulVec_single_of_ne {k i j : Fin r} (h : k ≠ i) (hj
     (binaryTransvection h : Matrix (Fin r) (Fin r) (ZMod 2)) *ᵥ Pi.single j 1 = Pi.single j 1 := by
   rw [binaryTransvection_mulVec, Pi.single_eq_of_ne hj.symm, Pi.single_zero, add_zero]
 
-theorem exists_ne_ne_of_three_le (hr : 3 ≤ r) (j k : Fin r) : ∃ i : Fin r, i ≠ j ∧ i ≠ k := by
-  by_contra! h
-  have hsub : (Finset.univ : Finset (Fin r)) ⊆ {j, k} := fun z _ => by
-    rcases eq_or_ne z j with hz | hz
-    · simp [hz]
-    · simp [h z hz]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have := Finset.card_le_two (a := j) (b := k)
-  omega
-
 theorem vecMulVec_single_single (i j : Fin r) :
     vecMulVec (Pi.single i (1 : ZMod 2)) (Pi.single j 1) = single i j 1 := by
   ext a b
   simp only [vecMulVec_apply, Pi.single_apply, single_apply]
   split_ifs <;> simp_all
 
-theorem binary_add_self (X : Matrix (Fin r) (Fin r) (ZMod 2)) : X + X = 0 := by
-  ext a b
-  exact CharTwo.add_self_eq_zero _
-
 theorem binary_add_add_add_self (X Y : Matrix (Fin r) (Fin r) (ZMod 2)) : X + Y + X + Y = 0 := by
-  rw [add_right_comm X Y X, binary_add_self, zero_add, binary_add_self]
+  rw [add_right_comm X Y X, mat_add_self, zero_add, mat_add_self]
 
 theorem binary_prod_add_self (v : (Fin r → ZMod 2) × (Fin r → ZMod 2)) : v + v = 0 :=
   Prod.ext (funext fun _ => CharTwo.add_self_eq_zero _) (funext fun _ => CharTwo.add_self_eq_zero _)
@@ -351,7 +338,7 @@ theorem binaryPolar_commutator_complement (hr : 3 ≤ r) {C T : Subgroup M} (hCT
     intro k j
     rcases eq_or_ne k j with rfl | hkj
     · exact binaryPolarComm_self _
-    obtain ⟨i, hij, hik⟩ := exists_ne_ne_of_three_le hr j k
+    obtain ⟨i, hij, hik⟩ := exists_ne_ne hr j k
     have hC : binaryPolarComm (p i) (p j) ∈ C := hCof _ _ (by
       rw [hτc, hp1, hp2, hp1, hp2]
       simp)
@@ -367,7 +354,7 @@ theorem binaryPolar_commutator_complement (hr : 3 ≤ r) {C T : Subgroup M} (hCT
     intro k j
     rcases eq_or_ne k j with rfl | hkj
     · exact binaryPolarComm_self _
-    obtain ⟨i, hij, hik⟩ := exists_ne_ne_of_three_le hr j k
+    obtain ⟨i, hij, hik⟩ := exists_ne_ne hr j k
     have hC : binaryPolarComm (q i) (q j) ∈ C := hCof _ _ (by
       rw [hτc, hq1, hq2, hq1, hq2]
       simp)
@@ -383,7 +370,7 @@ theorem binaryPolar_commutator_complement (hr : 3 ≤ r) {C T : Subgroup M} (hCT
     intro k j
     rcases eq_or_ne k j with rfl | hkj
     · rfl
-    obtain ⟨i, hij, hik⟩ := exists_ne_ne_of_three_le hr j k
+    obtain ⟨i, hij, hik⟩ := exists_ne_ne hr j k
     have hd1 : ∀ l, (π (p l * q l)).toAdd.1 = Pi.single l 1 := fun l => by
       rw [map_mul, toAdd_mul, Prod.fst_add, hp1, hq1, add_zero]
     have hd2 : ∀ l, (π (p l * q l)).toAdd.2 = Pi.single l 1 := fun l => by
@@ -412,10 +399,10 @@ theorem binaryPolar_commutator_complement (hr : 3 ≤ r) {C T : Subgroup M} (hCT
     exact mul_inv_eq_one.mp h'
   have hdiag : ∀ j, binaryPolarComm (p j) (q j) = 1 := by
     intro j
-    obtain ⟨i, hij, -⟩ := exists_ne_ne_of_three_le hr j j
+    obtain ⟨i, hij, -⟩ := exists_ne_ne hr j j
     have hC : binaryPolarComm (p i) (q i) ∈ C := hCof _ _ (by
       rw [hτc, hp1, hp2, hq1, hq2]
-      simp [binary_add_self])
+      simp [mat_add_self])
     have h1 : π (act (binaryTransvection (Ne.symm hij)) (p i)) = π (p i * p j) := by
       rw [hgp, binaryTransvection_mulVec_single_self, map_mul, hp, hp, ← ofAdd_add,
         Prod.mk_add_mk, add_zero]

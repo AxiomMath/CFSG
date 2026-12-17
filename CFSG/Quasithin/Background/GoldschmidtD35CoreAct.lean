@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtD35CoreStab
 public import CFSG.Quasithin.Background.GoldschmidtD35CoreSetup
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,12 +15,6 @@ variable {K : Type} [Field K] {Γ : Subgroup (Matrix.GeneralLinearGroup (Fin 3) 
 variable {pt : Fin 6 → ℙ K (Fin 3 → K)}
 
 theorem mem_valL (γ : Γ) : glLin γ.1 ∈ valL Γ := Subgroup.mem_map_of_mem _ γ.2
-
-theorem matrix_eq_smul_one {M : Matrix (Fin 3) (Fin 3) K} {c : K} (h : ∀ v, M *ᵥ v = c • v) :
-    M = c • 1 := by
-  refine Matrix.ext fun i j => ?_
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 @[expose] noncomputable def actPerm (hO : IsSixOrbit (valL Γ) pt) (γ : Γ) : Perm (Fin 6) :=
   Classical.choose (hO.exists_perm (g := glLin γ.1) (hO.mem _ (mem_valL γ)))
@@ -79,7 +74,7 @@ theorem actPerm_eq_one_iff [Finite K] (hval : IsValentiner K Γ) (hO : IsSixOrbi
       (g := glLin γ.1) (a := 0) (b := 1) (c := 2) (d := 3) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (hfix 0) (hfix 1) (hfix 2) (hfix 3)
     have hM : ((γ : Matrix.GeneralLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = c • 1 :=
-      matrix_eq_smul_one fun v => by rw [← glLin_apply, hc]
+      eq_smul_of_forall fun v => by rw [← glLin_apply, hc]
     rw [Subgroup.mem_center_iff]
     intro δ
     refine Subtype.ext (Units.ext ?_)

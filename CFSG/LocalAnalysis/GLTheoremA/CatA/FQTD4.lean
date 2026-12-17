@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQOrd
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTriality
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExcOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -53,7 +55,7 @@ theorem trialityD4_outer_fixed_eq {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -67,7 +69,7 @@ theorem trialityD4_outer_fixed_eq {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤
     exact IsCyclic.subgroup_eq_iff_card_eq.mpr (h1.trans h2.symm)
   have hcard1 : Nat.card (fixedSubgroup α) =
       Nat.card (fixedSubgroup (fieldActor (t := TwistTag.D4) σ (Θ α))) :=
-    card_fixedSubgroup_eq_of_intertwine (MulAut.conj h₀) α _ fun x => by
+    UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj h₀) α _ fun x => by
       have h1 : MulAut.conj h₀ * α * (MulAut.conj h₀)⁻¹ = fieldActor σ (Θ α) := hh₀
       rw [← h1]
       simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.symm_apply_apply]
@@ -149,7 +151,7 @@ theorem stOrderBody_td4 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   have hβp : MulAut.congr e f ^ p = 1 := by rw [← map_pow, hfp, map_one]
   have hβout : MulAut.congr e f ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hF f hf hord ((congr_mem_range_conj e f).1 hin)
+    fun hin => hF f hf hord ((congr_mem_range_conj_iff e f).1 hin)
   obtain ⟨f₀, hf0, hfix⟩ := trialityD4_outer_fixed_eq Nat.prime_two hn hp hp5 K' hcard' σ hσ
     (MulAut.congr e f) hβp hβout
   have hf1 : 1 ≤ f₀ := by

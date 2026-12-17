@@ -3,9 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylOpenLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Dvd
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylClauseFive
+public import Certificates.Certificate14946
 
 public section
 
@@ -26,7 +26,7 @@ theorem exists_mulEquiv_recipeR_twistedE6RootGroup {K : Type} [Field K] [Finite 
     rw [iterateFrobeniusEquiv_apply, iterateFrobenius_def]
   · set σ := iterateFrobeniusEquiv K 2 n with hσdef
     have hσ : ∀ c, σ.toRingHom c = c ^ 2 ^ n := fun c => by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσdef,
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσdef,
         iterateFrobeniusEquiv_apply, iterateFrobenius_def]
     obtain ⟨-, T, -, -⟩ := InnerDiagTwE6.exists_twistedTransport (K := K) n σ.toRingHom hσ
     have hZH := TwE6Delta.center_recipeH_eq_bot hn hK

@@ -123,25 +123,6 @@ In the cyclic branch `U = F(U)·B`; for `s ∈ S` the fixed-point subgroup
 decomposes as the product of the centralizer in `F(U)` and `B`.
 -/
 
-private theorem mem_centralizerIn_iff_local {G : Type u} [Group G]
-    (X : Subgroup G) (s x : G) :
-    x ∈ centralizerIn X s ↔ x ∈ X ∧ s * x * s⁻¹ = x := by
-  constructor
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    have hcomm : s * x = x * s :=
-      (Subgroup.mem_centralizer_iff.mp hx.2) s (by simp)
-    rw [hcomm]
-    group
-  · rintro ⟨hxX, hxfix⟩
-    refine ⟨hxX, ?_⟩
-    change x ∈ Subgroup.centralizer ({s} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have hzs : z = s := by simpa using hz
-    rw [hzs]
-    exact mul_inv_eq_iff_eq_mul.mp (by simpa [mul_assoc] using hxfix)
-
 /-- Conjugation by `s ∈ S` preserves `F(U)`. -/
 private theorem s_normalizes_fittingSubgroupOf
     {G : Type u} [Group G] [Finite G]
@@ -192,9 +173,9 @@ private theorem B_le_centralizerIn_U_of_mem_S
     intro b hbB
     have hbB12 : b ∈ bg.B1 ⊓ bg.B2 := by
       simpa [BenderGlauberman.Hyp11.B] using hbB
-    exact (mem_centralizerIn_iff_local bg.U bg.t1 b).mp hbB12.1 |>.1
+    exact (mem_centralizerIn_iff bg.U bg.t1 b).mp hbB12.1 |>.1
   intro b hbB
-  refine (mem_centralizerIn_iff_local bg.U s b).2 ⟨hBleU hbB, ?_⟩
+  refine (mem_centralizerIn_iff bg.U s b).2 ⟨hBleU hbB, ?_⟩
   have hfix : (⟨b, hBleU hbB⟩ : ↥bg.U) ∈
       BenderGlauberman.fixedSubgroup (bg.S : Subgroup G) bg.U := by
     simpa using BenderGlauberman.b_mem_fixedSubgroup_s4 bg hbB
@@ -217,7 +198,7 @@ public theorem B_normalizes_centralizerIn_fittingSubgroupOf
     intro b hbB
     have hbB12 : b ∈ bg.B1 ⊓ bg.B2 := by
       simpa [BenderGlauberman.Hyp11.B] using hbB
-    exact (mem_centralizerIn_iff_local bg.U bg.t1 b).mp hbB12.1 |>.1
+    exact (mem_centralizerIn_iff bg.U bg.t1 b).mp hbB12.1 |>.1
   have hFnorm : IsNormalIn (fittingSubgroupOf bg.U) bg.U :=
     fittingSubgroupOf_isNormalIn bg.U
   have hconj : ∀ b : G, b ∈ bg.B → ∀ x : G,
@@ -225,14 +206,14 @@ public theorem B_normalizes_centralizerIn_fittingSubgroupOf
         b * x * b⁻¹ ∈ centralizerIn (fittingSubgroupOf bg.U) s := by
     intro b hbB x hxC
     have hxF : x ∈ fittingSubgroupOf bg.U :=
-      (mem_centralizerIn_iff_local (fittingSubgroupOf bg.U) s x).mp hxC |>.1
+      (mem_centralizerIn_iff (fittingSubgroupOf bg.U) s x).mp hxC |>.1
     have hxfix : s * x * s⁻¹ = x :=
-      (mem_centralizerIn_iff_local (fittingSubgroupOf bg.U) s x).mp hxC |>.2
+      (mem_centralizerIn_iff (fittingSubgroupOf bg.U) s x).mp hxC |>.2
     have hbCent : b ∈ centralizerIn bg.U s :=
       B_le_centralizerIn_U_of_mem_S bg hs hbB
     have hbcomm : s * b = b * s := by
       have hb' : s * b * s⁻¹ = b :=
-        (mem_centralizerIn_iff_local bg.U s b).mp hbCent |>.2
+        (mem_centralizerIn_iff bg.U s b).mp hbCent |>.2
       exact mul_inv_eq_iff_eq_mul.mp (by simpa [mul_assoc] using hb')
     have hbcomm' : b⁻¹ * s = s * b⁻¹ := by
       calc
@@ -253,7 +234,7 @@ public theorem B_normalizes_centralizerIn_fittingSubgroupOf
           rw [hbcomm, hbcomm_inv, mul_inv_rev]
         _ = b * (s * x * s⁻¹) * b⁻¹ := by group
         _ = b * x * b⁻¹ := by rw [hxfix]
-    exact (mem_centralizerIn_iff_local (fittingSubgroupOf bg.U) s
+    exact (mem_centralizerIn_iff (fittingSubgroupOf bg.U) s
       (b * x * b⁻¹)).2 ⟨hbF, hbFix⟩
   intro b hbB
   rw [Subgroup.mem_normalizer_iff]
@@ -285,7 +266,7 @@ private theorem B_normalizes_pPrimeCoreMap
     intro b hbB
     have hbB12 : b ∈ bg.B1 ⊓ bg.B2 := by
       simpa [BenderGlauberman.Hyp11.B] using hbB
-    exact (mem_centralizerIn_iff_local bg.U bg.t1 b).mp hbB12.1 |>.1
+    exact (mem_centralizerIn_iff bg.U bg.t1 b).mp hbB12.1 |>.1
   intro b hb
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -366,10 +347,10 @@ public theorem centralizerIn_U_eq_centralizerIn_FU_sup_B
     intro b hbB
     have hbB12 : b ∈ bg.B1 ⊓ bg.B2 := by
       simpa [BenderGlauberman.Hyp11.B] using hbB
-    exact (mem_centralizerIn_iff_local bg.U bg.t1 b).mp hbB12.1 |>.1
+    exact (mem_centralizerIn_iff bg.U bg.t1 b).mp hbB12.1 |>.1
   have hBleC : bg.B ≤ centralizerIn bg.U s := by
     intro b hbB
-    refine (mem_centralizerIn_iff_local bg.U s b).2 ⟨hBleU hbB, ?_⟩
+    refine (mem_centralizerIn_iff bg.U s b).2 ⟨hBleU hbB, ?_⟩
     have hfix : (⟨b, hBleU hbB⟩ : ↥bg.U) ∈
         BenderGlauberman.fixedSubgroup (bg.S : Subgroup G) bg.U := by
       simpa using BenderGlauberman.b_mem_fixedSubgroup_s4 bg hbB
@@ -384,13 +365,13 @@ public theorem centralizerIn_U_eq_centralizerIn_FU_sup_B
       (⟨s, hs⟩ : ↥(bg.S : Subgroup G)) (⟨b, hBleU hbB⟩ : ↥bg.U)).symm.trans h'
   have hFleC : centralizerIn F s ≤ centralizerIn bg.U s := by
     intro x hx
-    exact (mem_centralizerIn_iff_local bg.U s x).2
-      ⟨hFleU ((mem_centralizerIn_iff_local F s x).mp hx).1,
-        ((mem_centralizerIn_iff_local F s x).mp hx).2⟩
+    exact (mem_centralizerIn_iff bg.U s x).2
+      ⟨hFleU ((mem_centralizerIn_iff F s x).mp hx).1,
+        ((mem_centralizerIn_iff F s x).mp hx).2⟩
   ext x
   constructor
   · intro hxC
-    let xU : ↥bg.U := ⟨x, ((mem_centralizerIn_iff_local bg.U s x).mp hxC).1⟩
+    let xU : ↥bg.U := ⟨x, ((mem_centralizerIn_iff bg.U s x).mp hxC).1⟩
     have hxsupU : xU ∈ (F.subgroupOf bg.U) ⊔ (bg.B.subgroupOf bg.U) := by
       have hsub : (F ⊔ bg.B).subgroupOf bg.U =
           F.subgroupOf bg.U ⊔ bg.B.subgroupOf bg.U :=
@@ -414,9 +395,9 @@ public theorem centralizerIn_U_eq_centralizerIn_FU_sup_B
       ⟨fU, hfU, bU, hbU, hxeq⟩
     have hxeq' : (fU : G) * (bU : G) = x := congrArg Subtype.val hxeq
     have hxfix : s * ((fU : G) * (bU : G)) * s⁻¹ = (fU : G) * (bU : G) := by
-      simpa [hxeq'] using ((mem_centralizerIn_iff_local bg.U s x).mp hxC).2
+      simpa [hxeq'] using ((mem_centralizerIn_iff bg.U s x).mp hxC).2
     have hbfix : s * (bU : G) * s⁻¹ = (bU : G) :=
-      ((mem_centralizerIn_iff_local bg.U s (bU : G)).mp
+      ((mem_centralizerIn_iff bg.U s (bU : G)).mp
         (hBleC (Subgroup.mem_subgroupOf.mp hbU))).2
     have hffix : s * (fU : G) * s⁻¹ = (fU : G) := by
       calc
@@ -432,7 +413,7 @@ public theorem centralizerIn_U_eq_centralizerIn_FU_sup_B
           group
     have hconcl : (fU : G) * (bU : G) ∈ centralizerIn F s ⊔ bg.B :=
       (centralizerIn F s ⊔ bg.B).mul_mem
-        (Subgroup.mem_sup_left ((mem_centralizerIn_iff_local F s (fU : G)).2
+        (Subgroup.mem_sup_left ((mem_centralizerIn_iff F s (fU : G)).2
           ⟨Subgroup.mem_subgroupOf.mp hfU, hffix⟩))
         (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mp hbU))
     simpa [hxeq'] using hconcl
@@ -642,9 +623,9 @@ public noncomputable def centralizerIn_sylow_of_pCore
     sylowOf_join_of_pFree p A0 bg.B D rfl hBnormA0 hA0cop Q
   have hAleC : A ≤ C := by
     intro x hx
-    exact (mem_centralizerIn_iff_local bg.U s x).2
-      ⟨(fittingSubgroupOf_le bg.U) ((mem_centralizerIn_iff_local F s x).mp hx |>.1),
-        ((mem_centralizerIn_iff_local F s x).mp hx |>.2)⟩
+    exact (mem_centralizerIn_iff bg.U s x).2
+      ⟨(fittingSubgroupOf_le bg.U) ((mem_centralizerIn_iff F s x).mp hx |>.1),
+        ((mem_centralizerIn_iff F s x).mp hx |>.2)⟩
   have hA0leC : A0 ≤ C := (inf_le_left : A0 ≤ A).trans hAleC
   have hDleC : D ≤ C := sup_le hA0leC (B_le_centralizerIn_U_of_mem_S bg hs)
   have hPleC' : P ≤ C := hPleC.trans hAleC
@@ -652,10 +633,10 @@ public noncomputable def centralizerIn_sylow_of_pCore
   let Dc : Subgroup C := D.subgroupOf C
   have hCleU : C ≤ bg.U := by
     intro x hx
-    exact (mem_centralizerIn_iff_local bg.U s x).mp hx |>.1
+    exact (mem_centralizerIn_iff bg.U s x).mp hx |>.1
   have hPc_norm : Pc.Normal := by
     have hnormU : bg.U ≤ Subgroup.normalizer (P : Set G) :=
-      le_normalizer_of_isNormalIn (qCoreOf_normal_in bg.U p)
+      le_normalizer_of_isNormalIn_local (qCoreOf_normal_in bg.U p)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hPleC').mpr
       (le_trans hCleU hnormU)
   have hPc_p : IsPGroup p Pc :=
@@ -771,9 +752,9 @@ public theorem centralizerIn_sylow_of_pCore_carrier
     sylowOf_join_of_pFree p A0 bg.B D rfl hBnormA0 hA0cop Q
   have hAleC : A ≤ C := by
     intro x hx
-    exact (mem_centralizerIn_iff_local bg.U s x).2
-      ⟨(fittingSubgroupOf_le bg.U) ((mem_centralizerIn_iff_local F s x).mp hx |>.1),
-        ((mem_centralizerIn_iff_local F s x).mp hx |>.2)⟩
+    exact (mem_centralizerIn_iff bg.U s x).2
+      ⟨(fittingSubgroupOf_le bg.U) ((mem_centralizerIn_iff F s x).mp hx |>.1),
+        ((mem_centralizerIn_iff F s x).mp hx |>.2)⟩
   have hA0leC : A0 ≤ C := (inf_le_left : A0 ≤ A).trans hAleC
   have hDleC : D ≤ C := sup_le hA0leC (B_le_centralizerIn_U_of_mem_S bg hs)
   have hPleC' : P ≤ C := hPleC.trans hAleC
@@ -781,10 +762,10 @@ public theorem centralizerIn_sylow_of_pCore_carrier
   let Dc : Subgroup C := D.subgroupOf C
   have hCleU : C ≤ bg.U := by
     intro x hx
-    exact (mem_centralizerIn_iff_local bg.U s x).mp hx |>.1
+    exact (mem_centralizerIn_iff bg.U s x).mp hx |>.1
   have hPc_norm : Pc.Normal := by
     have hnormU : bg.U ≤ Subgroup.normalizer (P : Set G) :=
-      le_normalizer_of_isNormalIn (qCoreOf_normal_in bg.U p)
+      le_normalizer_of_isNormalIn_local (qCoreOf_normal_in bg.U p)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hPleC').mpr
       (le_trans hCleU hnormU)
   have hPc_p : IsPGroup p Pc :=

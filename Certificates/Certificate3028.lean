@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate3028Base
 
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import Certificates.Kernel.MonsterB.Co2Perms
@@ -11,6 +10,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.EachUnfold
 import CFSG.Certificates.Kernel.Common.ForallChunks
 public import Certificates.Certificate3131
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -212,12 +212,12 @@ theorem perm_get {r j : Nat} (hr : r < 24) (hj : j < 2300) :
     ((Native.permutations ())[r]!)[j]! = CFSG.KC.Enum.pg 12 (CFSG.KS.mask 12) (Co2P.F r) j ∧
       CFSG.KC.Enum.pg 12 (CFSG.KS.mask 12) (Co2P.F r) j < 2300 := by
   have := (permutations_perm hr).1 j hj
-  rw [permutations_getElem! hr, unpack_getElem! hj] at this ⊢
+  rw [permutations_getElem! hr, CFSG.KS.SporSch.unpack_getT hj] at this ⊢
   exact ⟨rfl, this⟩
 
 theorem act_get {r : Nat} (hr : r < 24) (v : Nat) :
     Native.actD 22 (Native.genRecords ())[r]!.quotientMatrix v = actK (Co2QM r) v := by
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 ((allN_iff _ _).1 kQM r hr)
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 ((allN_iff _ _).1 kQM r hr)
   obtain ⟨hs, hb⟩ := (shapeL_iff 22 (pw2 22) _).1 h1 _ (List.mem_singleton_self _)
   rw [actD_eq_actK hs (fun x hx => (hb x hx).trans_eq (pw2_eq 22)), Nat.eq_of_beq_eq_true h2]
 
@@ -232,7 +232,7 @@ theorem letter_get {l : Int} (hl : 0 < l.natAbs ∧ l.natAbs ≤ 24) {y : Nat} (
     rw [Nat.sub_eq, e]
     exact ⟨rfl, hlt⟩
   · simp only [h0, decide_false, ite_false]
-    obtain ⟨b1, b2⟩ := andB_eq_true.1 ((allN_iff _ _).1 ((allN_iff _ _).1 kPI _ hk) y hy)
+    obtain ⟨b1, b2⟩ := CFSG.KC.SortTree.andB_true_iff.1 ((allN_iff _ _).1 ((allN_iff _ _).1 kPI _ hk) y hy)
     rw [Nat.blt_eq] at b1
     rw [Nat.beq_eq] at b2
     have hperm := permutations_perm hk
@@ -258,7 +258,7 @@ theorem pair_get {i : Nat} (hi : i < 2) {x : Nat} (hx : x < 2300) :
     ((Native.pairPerms ())[i]!)[x]! = CFSG.KC.Enum.pg 12 (CFSG.KS.mask 12) (Co2Q.F i) x ∧
       CFSG.KC.Enum.pg 12 (CFSG.KS.mask 12) (Co2Q.F i) x < 2300 := by
   have := (pairPerms_perm hi).1 x hx
-  rw [pairPerms_getElem! hi, unpack_getElem! hx] at this ⊢
+  rw [pairPerms_getElem! hi, CFSG.KS.SporSch.unpack_getT hx] at this ⊢
   exact ⟨rfl, this⟩
 
 theorem word_ok {i : Nat} (hi : i < 2) :
@@ -288,7 +288,7 @@ theorem pow_ok {t : Array Nat} {f : Nat → Nat} (ht : ∀ y < 2300, t[y]! = f y
   rw [CFSG.KC.Co2Mem.eqA_iff]
   intro x hx
   have hb : ∀ y < 2300, t[y]! < 2300 := fun y hy => (ht y hy).1 ▸ (ht y hy).2
-  rw [(CFSG.KC.Co2Mem.powA_get hb e x hx).1, CFSG.KC.Co2Mem.idA_get hx,
+  rw [(CFSG.KC.Co2Mem.powA_get hb e x hx).1, CFSG.Monster.B.Co2.idA_get hx,
     (iterK_congr (fun y hy => ⟨(ht y hy).1, hb y hy⟩) e x hx).1]
   exact Nat.eq_of_beq_eq_true ((allN_iff _ _).1 hk x hx)
 
@@ -299,21 +299,21 @@ theorem ne_ok {t : Array Nat} {f : Nat → Nat} (ht : t[0]! = f 0)
   by_contra h
   rw [Bool.not_eq_false, CFSG.KC.Co2Mem.eqA_iff] at h
   have := h 0 (by decide)
-  rw [ht, CFSG.KC.Co2Mem.idA_get (by decide)] at this
-  rw [notB_eq, this] at hk
+  rw [ht, CFSG.Monster.B.Co2.idA_get (by decide)] at this
+  rw [CFSG.KC.O8.PA.ctNotB_eq, this] at hk
   exact absurd hk (by decide)
 
 theorem ab_get {y : Nat} (hy : y < 2300) :
     (Native.compA (Native.deg ()) (Native.pairPerms ())[0]! (Native.pairPerms ())[1]!)[y]! =
       pa (pb y) ∧ pa (pb y) < 2300 := by
-  rw [CFSG.KC.Co2Mem.compA_get (n := Native.deg ()) hy, (pb_get hy).1]
+  rw [KernelSpor.OddCore.compA_get (n := Native.deg ()) hy, (pb_get hy).1]
   exact pa_get (pb_get hy).2
 
 theorem matCheck_eq_true : Native.matCheck = true := by
-  obtain ⟨p1, hp⟩ := andB_eq_true.1 kPow
-  obtain ⟨p2, p3⟩ := andB_eq_true.1 hp
-  obtain ⟨n1, hn⟩ := andB_eq_true.1 kNe
-  obtain ⟨n2, n3⟩ := andB_eq_true.1 hn
+  obtain ⟨p1, hp⟩ := CFSG.KC.SortTree.andB_true_iff.1 kPow
+  obtain ⟨p2, p3⟩ := CFSG.KC.SortTree.andB_true_iff.1 hp
+  obtain ⟨n1, hn⟩ := CFSG.KC.SortTree.andB_true_iff.1 kNe
+  obtain ⟨n2, n3⟩ := CFSG.KC.SortTree.andB_true_iff.1 hn
   obtain ⟨s1, s2⟩ := kSpanIdx
   have hspan : Native.spanIdx.map (fun j => (Native.vectors ())[j]!) =
       (Native.spanIdx.toList.map vecF).toArray := by
@@ -368,8 +368,5 @@ end CertificateChecks.Batch3028
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Monster.B.Co2 in
-theorem certificate3028 : Native.matCheck = true := CertificateChecks.Batch3028.matCheck_eq_true
 
 end Certificates

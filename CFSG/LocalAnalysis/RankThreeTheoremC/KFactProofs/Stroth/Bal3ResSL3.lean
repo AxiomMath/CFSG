@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3ResSL3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3ResSL3Rep
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3ResSL3Aux
 import CFSG.RankThree.PartTwo.KFacts.KS12ClassSL
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

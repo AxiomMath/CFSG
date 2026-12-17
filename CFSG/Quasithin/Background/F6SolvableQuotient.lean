@@ -6,6 +6,7 @@ public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 public import CFSG.Open.SQTKSimpleListTauCeti
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -328,7 +329,7 @@ theorem prime_eq_two_or_three_of_pow_mem_centralizer (h : IsGoldschmidtTriple G�
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     simpa [Subgroup.orderOf_coe] using hH23 a ha
   have hLK : twoResidual G₁ ≤ K := by
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     have hxL : x ∈ twoResidual G₁ := mem_twoResidual_of_odd hx.1 hx.2
     refine hKmem' x (hL hxL) fun r hr hrd => ?_

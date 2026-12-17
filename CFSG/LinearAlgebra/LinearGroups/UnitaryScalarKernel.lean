@@ -110,3 +110,26 @@ theorem unitary_scalar_kernel {K : Type} [Field K] {p f : ℕ} (hp : p.Prime)
     exact ⟨⟨c, (hroot c).mpr ((hmem c).mp hgSU)⟩, rfl⟩
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.StandardType.RCKRP
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open scoped MatrixGroups
+
+end CFSG.StandardType.RCKRP
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.I294LargeUni
+open CFSG.Open
+open scoped Matrix
+variable {L : Type} [Field L] [Finite L] {ℓ : ℕ} {f : ℕ} {n : ℕ}
+
+omit [Finite L] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UCK.qsPSU_mem_statedSU_iff (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n)
+    (A : GL (Fin n) L) :
+    A ∈ StatedSU n (ℓ ^ f) L ↔ (A : Matrix (Fin n) (Fin n) L).det = 1 ∧
+      ((A : Matrix (Fin n) (Fin n) L).map (· ^ ℓ ^ f))ᵀ * (A : Matrix (Fin n) (Fin n) L) = 1 :=
+  Set.ext_iff.1 (CFSG.LinearGroups.unitary_scalar_kernel hℓ hL hn).1 A
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.I294LargeUni

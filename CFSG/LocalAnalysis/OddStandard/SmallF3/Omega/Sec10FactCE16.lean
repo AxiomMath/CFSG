@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ElemAbList
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPInputs
-public import Certificates.Certificate442020
+import Certificates.Kernel.A45Cls.CheckE16
 
 public section
 
@@ -35,7 +35,7 @@ theorem model
     (hcard : Nat.card S = 16) (hsq : ∀ x ∈ S, x * x = 1) :
     ((∀ x ∈ S, x ∈ QP45.originalSubgroup) ∨ ∃ x ∈ S, fixCnt x = 15) ∧
       ∀ F : Finset P45, (∀ x ∈ F, x ∈ S ∧ fixCnt x = 15) → F.card ≤ 4 := by
-  obtain ⟨hcases, hle⟩ := Certificates.certificate442020 S hS hcard hsq
+  obtain ⟨hcases, hle⟩ := CertificateChecks.KernelA45.omegaCE16_model S hS hcard hsq
   refine ⟨?_, hle⟩
   rcases hcases with h | h
   · left

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWCore
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceQuotient
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -79,16 +85,6 @@ theorem odd_orderOf_of_map_odd {x : X} (h : Odd (orderOf (QuotientGroup.mk' (pPr
   have h3 : x ^ (m * orderOf (x ^ m)) = 1 := by rw [pow_mul, pow_orderOf_eq_one]
   exact (h.mul h2).of_dvd_nat (orderOf_dvd_of_pow_eq_one h3)
 
-theorem odd_card_of_forall_odd_orderOf {U : Subgroup X} (h : ∀ u ∈ U, Odd (orderOf u)) :
-    Odd (Nat.card U) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hne
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := U) 2 hne
-  have := h g g.2
-  rw [Subgroup.orderOf_coe, hg] at this
-  exact (Nat.not_odd_iff_even.mpr even_two) this
-
 theorem mem_oddCore_centralizer_of_odd (T : Sylow 2 (lTwoPrimeTwo X)) {c : X}
     (hc : c ∈ centralizer (((T : Subgroup _).map (lTwoPrimeTwo X).subtype : Subgroup X) : Set X))
     (hodd : Odd (orderOf c)) :
@@ -112,7 +108,7 @@ theorem mem_oddCore_centralizer_of_odd (T : Sylow 2 (lTwoPrimeTwo X)) {c : X}
   set Ob : Subgroup (X ⧸ pPrimeCore 2 X) := (pPrimeCore 2 Cb).map Cb.subtype with hOb
   set U : Subgroup X := C ⊓ Ob.comap π with hU
   have hUodd : Odd (Nat.card U) := by
-    refine odd_card_of_forall_odd_orderOf fun u hu => odd_orderOf_of_map_odd ?_
+    refine GH74.Generic.S45.odd_card_of_forall_odd_orderOf fun u hu => odd_orderOf_of_map_odd ?_
     exact odd_orderOf_of_mem_map_pPrimeCore (Subgroup.mem_comap.mp (Subgroup.mem_inf.mp hu).2)
   have hUnorm : ∀ h ∈ C, ∀ u ∈ U, h * u * h⁻¹ ∈ U := by
     intro h hh u hu
@@ -200,20 +196,6 @@ theorem lTwoPrimeTwo_le_sup (T : Sylow 2 (lTwoPrimeTwo X)) :
   have h' := mul_mem (mul_mem h1 h2) h3
   rwa [show l * t * (t⁻¹ * o) = l * o by group] at h'
 
-omit [Finite X] in
-theorem conj_mem_centralizer_of_mem_normalizer' {B : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (B : Set X)) {c : X} (hc : c ∈ centralizer (B : Set X)) :
-    g * c * g⁻¹ ∈ centralizer (B : Set X) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have hh1 : g⁻¹ * h * g ∈ B := by
-    have := (mem_normalizer_iff.mp (inv_mem hg) h).mp hh
-    simpa using this
-  have hcomm : (g⁻¹ * h * g) * c = c * (g⁻¹ * h * g) := mem_centralizer_iff.mp hc _ hh1
-  calc h * (g * c * g⁻¹) = g * ((g⁻¹ * h * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [hcomm]
-    _ = (g * c * g⁻¹) * h := by group
-
 theorem conj_mem_oddCore_centralizer {B : Subgroup X} {g : X}
     (hg : g ∈ normalizer (B : Set X)) {d : X}
     (hd : d ∈ (pPrimeCore 2 (centralizer (B : Set X))).map (centralizer (B : Set X)).subtype) :
@@ -222,9 +204,9 @@ theorem conj_mem_oddCore_centralizer {B : Subgroup X} {g : X}
   set C := centralizer (B : Set X) with hC
   set D := (pPrimeCore 2 C).map C.subtype with hD
   have hgC : ∀ c ∈ C, g * c * g⁻¹ ∈ C := fun c hc =>
-    conj_mem_centralizer_of_mem_normalizer' hg hc
+    HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hg hc
   have hgC' : ∀ c ∈ C, g⁻¹ * c * g ∈ C := fun c hc => by
-    have := conj_mem_centralizer_of_mem_normalizer' (inv_mem hg) hc
+    have := HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (inv_mem hg) hc
     simpa using this
   have key : D.map (MulAut.conj g).toMonoidHom ≤ D := by
     apply le_map_pPrimeCore
@@ -241,80 +223,8 @@ theorem conj_mem_oddCore_centralizer {B : Subgroup X} {g : X}
         Subgroup.coe_mul, Subgroup.coe_inv]
       group
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-      exact odd_card_map_pPrimeCore C
+      exact UnbalancedGS.odd_card_map_pPrimeCore_two C
   exact key ⟨d, hd, rfl⟩
-
-omit [Finite X] in
-theorem mem_normalizer_sup_of_mem {H K : Subgroup X} {g : X} (hH : g ∈ normalizer (H : Set X))
-    (hK : g ∈ normalizer (K : Set X)) : g ∈ normalizer ((H ⊔ K : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-omit [Finite X] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {H K : Subgroup X}
-    (hK : K ≤ normalizer (H : Set X)) {y : X} (hy : y ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = y := by
-  set N := normalizer (H : Set X) with hN
-  have hHN : H ≤ N := le_normalizer
-  have hn : (H.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hyN : y ∈ N := sup_le hHN hK hy
-  have hmem : (⟨y, hyN⟩ : N) ∈ H.subgroupOf N ⊔ K.subgroupOf N := by
-    have h1 : (H.subgroupOf N ⊔ K.subgroupOf N).map N.subtype = H ⊔ K := by
-      rw [Subgroup.map_sup, map_subgroupOf_eq_of_le hHN, map_subgroupOf_eq_of_le hK]
-    rw [← h1] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = ⟨y, hyN⟩ := Subtype.ext hzy
-    rwa [← this]
-  obtain ⟨h, hh, k, hk, hhk⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
-  exact ⟨h, hh, k, hk, congrArg Subtype.val hhk⟩
-
-omit [Finite X] in
-theorem mem_normalizer_of_conj_mem {B : Subgroup X} {t : X} (h1 : ∀ y ∈ B, t * y * t⁻¹ ∈ B)
-    (h2 : ∀ y ∈ B, t⁻¹ * y * t ∈ B) : t ∈ normalizer (B : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  have := h2 _ hy
-  rwa [show t⁻¹ * (t * y * t⁻¹) * t = y by group] at this
-
-theorem le_of_inf_normalizer_le {T B : Subgroup X} (hT : IsPGroup 2 T) (hB : IsPGroup 2 B)
-    (hBT : B ≤ normalizer (T : Set X)) (hQB : T ⊓ normalizer (B : Set X) ≤ B) : T ≤ B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have hP2 : IsPGroup 2 (T ⊔ B : Subgroup X) := hT.to_sup_of_normal_left' hB hBT
-  set P : Subgroup X := T ⊔ B with hP
-  have hBP : B.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun heq => hne ?_
-    have : P ≤ B := by
-      intro y hy
-      have : (⟨y, hy⟩ : P) ∈ B.subgroupOf P := heq ▸ mem_top _
-      exact this
-    exact le_sup_left.trans this
-  have : Group.IsNilpotent P := hP2.isNilpotent
-  obtain ⟨-, g, hgN, hgB⟩ := IsConcreteLE.lt_iff_le_and_exists.mp
-    (Group.normalizerCondition_of_isNilpotent (B.subgroupOf P) hBP)
-  have hBP' : B ≤ P := le_sup_right
-  have hg1 : ∀ y ∈ B, (g : X) * y * (g : X)⁻¹ ∈ B := fun y hy =>
-    (mem_normalizer_iff.mp hgN ⟨y, hBP' hy⟩).mp hy
-  have hg2 : ∀ y ∈ B, (g : X)⁻¹ * y * (g : X) ∈ B := fun y hy => by
-    have h := (mem_normalizer_iff.mp (inv_mem hgN) ⟨y, hBP' hy⟩).mp hy
-    rw [Subgroup.mem_subgroupOf] at h
-    simpa using h
-  obtain ⟨t, ht, b, hb, htb⟩ := exists_mul_of_mem_sup_of_le_normalizer hBT g.2
-  have htn : t ∈ normalizer (B : Set X) := by
-    have ht' : t = (g : X) * b⁻¹ := by rw [← htb, mul_inv_cancel_right]
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
-    · rw [ht', show (g : X) * b⁻¹ * y * ((g : X) * b⁻¹)⁻¹ = (g : X) * (b⁻¹ * y * b) * (g : X)⁻¹
-        by group]
-      exact hg1 _ (mul_mem (mul_mem (inv_mem hb) hy) hb)
-    · rw [ht', show ((g : X) * b⁻¹)⁻¹ * y * ((g : X) * b⁻¹) = b * ((g : X)⁻¹ * y * (g : X)) * b⁻¹
-        by group]
-      exact mul_mem (mul_mem hb (hg2 y hy)) (inv_mem hb)
-  have htB : t ∈ B := hQB ⟨ht, htn⟩
-  apply hgB
-  change (g : X) ∈ B
-  rw [← htb]
-  exact mul_mem htB hb
 
 theorem oddCore_centralizer_le_lStar_of_le_normalizer (T : Sylow 2 (lTwoPrimeTwo X)) :
     ∀ B : Subgroup X, IsPGroup 2 B →
@@ -335,11 +245,11 @@ theorem oddCore_centralizer_le_lStar_of_le_normalizer (T : Sylow 2 (lTwoPrimeTwo
   have hQ2 : IsPGroup 2 Q := hT'2.to_le inf_le_left
   have hQD : Q ≤ normalizer (D : Set X) := fun q hq => by
     have hqB := (Subgroup.mem_inf.mp hq).2
-    refine mem_normalizer_of_conj_mem (fun d hd => conj_mem_oddCore_centralizer hqB hd)
+    refine mem_normalizer_of_conj' (fun d hd => conj_mem_oddCore_centralizer hqB hd)
       (fun d hd => ?_)
     have := conj_mem_oddCore_centralizer (inv_mem hqB) hd
     rwa [inv_inv] at this
-  have hDodd : Odd (Nat.card D) := odd_card_map_pPrimeCore _
+  have hDodd : Odd (Nat.card D) := UnbalancedGS.odd_card_map_pPrimeCore_two _
   have hdec := le_commutator_sup_inf_centralizer_of_odd hQ2 hQD hDodd
   have hcomm : ⁅D, Q⁆ ≤ pLayer X 2 ⊔ pPrimeCore 2 X := by
     intro x hx
@@ -420,7 +330,7 @@ theorem oddCore_centralizer_le_lStar {B : Subgroup X} (hB : IsPGroup 2 B)
       Subgroup X) : Set X) := by
     intro b hb
     rw [hT₀]
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_of_conj' (fun y hy => ?_) (fun y hy => ?_)
     · obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.mp hy
       exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem (hBS hb) hy1) (inv_mem (hBS hb)),
         (inferInstance : (lTwoPrimeTwo X).Normal).conj_mem y hy2 b⟩
@@ -446,12 +356,12 @@ theorem oddCore_centralizer_le_lStar {B : Subgroup X} (hB : IsPGroup 2 B)
     · intro t ht
       have htN : t ∈ normalizer (T' : Set X) := le_normalizer ht
       refine mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem ?_ ?_) ?_
-      · exact mem_normalizer_of_conj_mem (fun z hz => pLayer_two_normal'.conj_mem z hz t)
+      · exact mem_normalizer_of_conj' (fun z hz => pLayer_two_normal'.conj_mem z hz t)
           (fun z hz => by simpa using pLayer_two_normal'.conj_mem z hz t⁻¹)
-      · exact mem_normalizer_of_conj_mem
+      · exact mem_normalizer_of_conj'
           (fun z hz => (inferInstance : (pPrimeCore 2 X).Normal).conj_mem z hz t)
           (fun z hz => by simpa using (inferInstance : (pPrimeCore 2 X).Normal).conj_mem z hz t⁻¹)
-      · refine mem_normalizer_of_conj_mem (fun d hd => conj_mem_oddCore_centralizer htN hd)
+      · refine mem_normalizer_of_conj' (fun d hd => conj_mem_oddCore_centralizer htN hd)
           (fun d hd => ?_)
         have := conj_mem_oddCore_centralizer (inv_mem htN) hd
         rwa [inv_inv] at this

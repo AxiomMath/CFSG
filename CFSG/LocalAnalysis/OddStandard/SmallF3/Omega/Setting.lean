@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Standard
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BProperty
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Transport
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 
 public section
 
@@ -13,12 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_piCore (G := X), ← pPrimeCore_eq_piCore (p := 2) (G := X)]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem inC_of_smallF3Cyclic (hL : SmallF3Cyclic G L) : InC L :=
   inC_of_standard hL.standard
 
@@ -27,7 +22,7 @@ theorem aschA1_of_smallF3Cyclic (hL : SmallF3Cyclic G L) : AschA1 G :=
 
 theorem oddCore_eq_bot_of_smallF3Cyclic (hL : SmallF3Cyclic G L) : oddCore L = ⊥ := by
   have hq : IsQuasisimple L := isQuasisimple_of_standard hL.standard
-  have hodd : Odd (Nat.card (oddCore L)) := odd_card_oddCore L
+  have hodd : Odd (Nat.card (oddCore L)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
       (inferInstance : (oddCore L).Normal) with htop | hle
   · exfalso

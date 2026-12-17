@@ -86,11 +86,11 @@ theorem tA_eq : tA = evalSpinWord spinGenA (toW lT) :=
 
 theorem tA_ne_one : tA ≠ 1 := by
   intro h
-  apply t_ne_one
+  apply CertificateChecks.Parrott946.Alg.t_ne_one
   have h' := congrArg Subtype.val h
   rwa [Subgroup.coe_one] at h'
 
-theorem tA_mul_self : tA * tA = 1 := Subtype.ext t_sq
+theorem tA_mul_self : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
 
 theorem r0_comm_t : spinR0 * tA = tA * spinR0 := by
   apply Subtype.ext
@@ -342,13 +342,13 @@ theorem spinIsotropicFact : ∀ v v' : V, (∀ s ∈ sQA45, SpinFixes s v) →
     (∀ s ∈ sQA45, SpinFixes s v') → b v v' = 0 := by
   intro v v' hv hv'
   rw [b_eq_zero_iff]
-  exact iso_check _ (bitmask_lt v) _ (bitmask_lt v') ((fixesS_iff v).1 hv) ((fixesS_iff v').1 hv')
+  exact iso_check _ (SpinFaithful.bitmask_lt v) _ (SpinFaithful.bitmask_lt v') ((fixesS_iff v).1 hv) ((fixesS_iff v').1 hv')
 
 theorem spinRestFact : ∀ w : V, SpinFixes tA w → q w = 0 →
     ∃ g : A45, g * tA = tA * g ∧ g * spinR0 = spinR0 * g ∧
       ∀ s ∈ sQA45, SpinFixes s ((rhoA g : Mat8) *ᵥ w) := by
   intro w hwT hwq
-  have h := rest_check (bitmask w) (bitmask_lt w) ((fixesT_iff w).1 hwT)
+  have h := rest_check (bitmask w) (SpinFaithful.bitmask_lt w) ((fixesT_iff w).1 hwT)
     ((q_eq_zero_iff w).1 hwq)
   rcases h with h | h | h
   · refine ⟨1, by simp, by simp, ?_⟩
@@ -381,7 +381,7 @@ theorem spinZsFact : ∀ w : V, SpinFixes tA w →
     rw [Set.mem_singleton_iff] at hh
     subst hh
     exact hx.symm
-  obtain ⟨p, hp, hpw⟩ := zPairs_cover (bitmask w) (bitmask_lt w) ((fixesT_iff w).1 hwT)
+  obtain ⟨p, hp, hpw⟩ := zPairs_cover (bitmask w) (SpinFaithful.bitmask_lt w) ((fixesT_iff w).1 hwT)
   obtain ⟨-, hp1, hp2, -, hfT1, hfT2, hb1, hb2⟩ := zPairs_ok p hp
   have hnd := nodup_of_distinctPairs (zKeys_distinct p hp)
   obtain ⟨v₁, hv₁⟩ : ∃ v : V, bitmask v = p.2.1 := ⟨vecOfNat p.2.1, bitmask_vecOfNat _ hp1⟩

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34QKq
 public import CFSG.Quasithin.Vol2.Ch5Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem sup_inf_centralizer_le_pCoreOf (h : Hyp5_0_1 G T M L n) {W : Subgroup G}
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := h.sylow.1 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (W : Set G) :=
       Subgroup.pow_mem _ hxC _
@@ -187,7 +188,7 @@ theorem lieModel_autOn_of_le (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module T L V)
     {W : Subgroup G} (hWV : W ≤ V) (hYW : L ⊔ T ≤ Subgroup.normalizer (W : Set G))
     (hWL : ⁅W, L⁆ ≠ ⊥) : LieModel ↥(autOn L W) .PSL 2 2 n := by
   obtain ⟨e⟩ := h.nonempty_autOn_equiv_of_le hV hWV hYW hWL
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h.lie
+  exact LieModel.of_mulEquiv e.symm h.lie
 
 theorem isQuasisimple_autOn_of_le (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module T L V)
     {W : Subgroup G} (hWV : W ≤ V) (hYW : L ⊔ T ≤ Subgroup.normalizer (W : Set G))
@@ -199,7 +200,7 @@ theorem sqtkGroup_sup (h : Hyp5_0_1 G T M L n) : SQTKGroup ↥(L ⊔ T) :=
   sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian h.maximal.1.2.2.2
 
 theorem sqtkGroup_L (h : Hyp5_0_1 G T M L n) : SQTKGroup ↥L := by
-  have h1 := InternalSec.sqtkGroup_subgroup h.sqtkGroup_sup (L.subgroupOf (L ⊔ T))
+  have h1 := SBd19F.sqtkGroup_subgroup h.sqtkGroup_sup (L.subgroupOf (L ⊔ T))
   refine InternalSec.sqtkGroup_of_surjective
     (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ L ⊔ T)).toMonoidHom
     (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ L ⊔ T)).surjective ?_ h1
@@ -223,7 +224,7 @@ theorem qhatInt_le_qhatInt_of_le {Y U W : Subgroup G} (hU : IsElemAbelian 2 U) (
     (hYW : Y ≤ Subgroup.normalizer (W : Set G))
     (hfaith : Y ⊓ Subgroup.centralizer (W : Set G) ≤ Subgroup.centralizer (U : Set G))
     (hq : qhatInt Y U hU ≤ 2) :
-    qhatInt Y W (isElemAbelian_mono hU hWU) ≤ qhatInt Y U hU := by
+    qhatInt Y W (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hWU) ≤ qhatInt Y U hU := by
   let := commGroupOfElemAbelian hU
   have hV : ∀ v : ↥U, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hU.2 v v.2)
   have hle' : qhatOf (autOn Y U) ≤ (2 : WithTop ℚ) := hq
@@ -240,7 +241,7 @@ theorem qhatInt_le_qhatInt_of_le {Y U W : Subgroup G} (hU : IsElemAbelian 2 U) (
     intro x hx u
     obtain ⟨g, hgY, rfl⟩ := Subgroup.mem_map.mp hx
     rw [Subgroup.mem_subgroupOf] at hgY
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_coe_apply]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
     have h1 := Subgroup.mem_normalizer_iff.mp (hYW hgY) (u : G)
     exact ⟨fun h => h1.mpr h, fun h => h1.mp h⟩
   have hfaith' : autOn Y U ⊓ centSub (W.subgroupOf U) = ⊥ := by
@@ -252,13 +253,13 @@ theorem qhatInt_le_qhatInt_of_le {Y U W : Subgroup G} (hU : IsElemAbelian 2 U) (
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
       have h1 := congrArg Subtype.val (hφC ⟨w, hWU hw⟩ hw)
-      rw [conjAct_coe_apply] at h1
+      rw [AutOn.coe_conjAct_apply] at h1
       have h2 := congrArg (· * y) h1
       simpa [mul_assoc] using h2.symm
     have hcU := hfaith ⟨hyY, hc⟩
     rw [Subgroup.mem_bot]
     ext u
-    rw [conjAct_coe_apply, MulAut.one_apply]
+    rw [AutOn.coe_conjAct_apply, MulAut.one_apply]
     have hcu := Subgroup.mem_centralizer_iff.mp hcU (u : G) u.2
     rw [← hcu, mul_inv_cancel_right]
   have hcommA : commSub (W.subgroupOf U) A ≠ ⊥ := by
@@ -273,7 +274,7 @@ theorem qhatInt_le_qhatInt_of_le {Y U W : Subgroup G} (hU : IsElemAbelian 2 U) (
     exact this
   have h27 := qhatOf_autSub_le_of_mem_QhatStar hV hr hA (hA2.1.trans hX) hcommA
   have htrans := qhatInt_le_qhatOf_autSub hU hWU hYW
-  calc qhatInt Y W (isElemAbelian_mono hU hWU) ≤ _ := htrans
+  calc qhatInt Y W (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hWU) ≤ _ := htrans
     _ ≤ (r : WithTop ℚ) := h27
     _ = qhatInt Y U hU := hr.symm
 

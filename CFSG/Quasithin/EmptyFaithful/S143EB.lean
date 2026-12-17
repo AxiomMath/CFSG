@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143EA
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -257,7 +258,7 @@ theorem good_of_order_three {x : G} (hx : x ∈ yOfL22 T M ⊔ uOfL22 T M) (hx3 
       have h2 : phiI h (⟨x, hx⟩ * ⟨g, hgI⟩⁻¹) = 1 := by rw [map_mul, map_inv, h1]; simp
       have h3 : (⟨x, hx⟩ * ⟨g, hgI⟩⁻¹ : ↥(yOfL22 T M ⊔ uOfL22 T M)) ∈
           CFSG.Open.pCore 2 ↥(yOfL22 T M ⊔ uOfL22 T M) := hker ▸ h2
-      exact (mem_pCore_iff _).mp h3
+      exact (szN4_mem_pCore_iff _).mp h3
     refine ⟨?_, fun hxN => hg.not_mem ?_⟩
     · have := Subgroup.mul_mem _ (hSL hc) hg.mem
       simpa using this
@@ -268,7 +269,7 @@ theorem good_of_order_three {x : G} (hx : x ∈ yOfL22 T M ⊔ uOfL22 T M) (hx3 
       have h2 : phiI h (⟨x, hx⟩ * ⟨g, hgI⟩) = 1 := by rw [map_mul, h1]; simp
       have h3 : (⟨x, hx⟩ * ⟨g, hgI⟩ : ↥(yOfL22 T M ⊔ uOfL22 T M)) ∈
           CFSG.Open.pCore 2 ↥(yOfL22 T M ⊔ uOfL22 T M) := hker ▸ h2
-      exact (mem_pCore_iff _).mp h3
+      exact (szN4_mem_pCore_iff _).mp h3
     refine ⟨?_, fun hxN => hg.not_mem ?_⟩
     · have := Subgroup.mul_mem _ (hSL hc) (Subgroup.inv_mem _ hg.mem)
       simpa using this

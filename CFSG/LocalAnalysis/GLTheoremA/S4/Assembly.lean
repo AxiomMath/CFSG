@@ -33,31 +33,14 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem dvd_card_pQuot_of_glaPComponent {p : ℕ} (hp : p.Prime) {X H : Subgroup G}
-    (hH : GLAPComponent p X H) : p ∣ Nat.card (PQuot p H) := by
-  by_contra hdvd
-  have : Fact p.Prime := ⟨hp⟩
-  have : Nontrivial (PQuot p H) := isQuasisimple_nontrivial
-    (isQuasisimple_pQuot_of_glaPComponent hp hH)
-  have hKc : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥H)) := CFSG.pPrimeCore_coprime_card
-  have hcard : Nat.card ↥H = Nat.card (PQuot p H) * Nat.card (GLAPPrimeCore p ↥H) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  have hcop : Nat.Coprime p (Nat.card (⊤ : Subgroup ↥H)) := by
-    rw [Nat.card_congr Subgroup.topEquiv.toEquiv, hcard]
-    exact Nat.Coprime.mul_right ((Nat.Prime.coprime_iff_not_dvd hp).2 hdvd) hKc
-  have htop : (⊤ : Subgroup ↥H) ≤ GLAPPrimeCore p ↥H := le_sSup ⟨inferInstance, hcop⟩
-  obtain ⟨x, hx⟩ := exists_ne (1 : PQuot p H)
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff h).2 (htop (Subgroup.mem_top h)))
-
-private theorem exists_pow_eq_one_noncomm {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X K : Subgroup G}
+public theorem exists_pow_eq_one_noncomm {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X K : Subgroup G}
     (hK : GLAPComponent p X K) : ∃ w ∈ K, w ^ p = 1 ∧ ∃ k ∈ K, k * w ≠ w * k := by
   have : Fact p.Prime := ⟨hp⟩
   let π : ↥K →* PQuot p K := QuotientGroup.mk' (GLAPPrimeCore p ↥K)
   have hKc : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥K)) := CFSG.pPrimeCore_coprime_card
   obtain ⟨yb, hyord, hycen⟩ :=
     CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_orderOf_eq_prime_not_mem_center
-      (isQuasisimple_pQuot_of_glaPComponent hp hK) hp hp2 (dvd_card_pQuot_of_glaPComponent hp hK)
+      (isQuasisimple_pQuot_of_glaPComponent hp hK) hp hp2 (P51.dvd_card_pQuot hp hK)
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective yb
   have hpy : π y ^ p = 1 := by
     have h := pow_orderOf_eq_one (π y)
@@ -126,7 +109,7 @@ theorem le_normalizer_of_cycModSylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B
   have hKL : GLBConj b L ≠ L := fun h => hbN (mem_normalizer_iff_gLBConj_eq.2 h)
   have hKCm : GLBConj b L ≤ centModSubgroup p L := le_centModSubgroup_of_ne hp hKc hLc hKL
   have hxL : x ∈ centModSubgroup p L :=
-    centMod_iff.1 (centMod_of_mem_centralizer (IsSTriple.mem_centralizer hS))
+    centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (IsSTriple.mem_centralizer hS))
   obtain ⟨w, hwK, hwp, k, hkK, hkw⟩ := exists_pow_eq_one_noncomm hp hp2 hKc
   have hkx : Commute k x := Subgroup.mem_centralizer_singleton_iff.1 (hKc.1 hkK)
   have hwx : w * x = x * w := Subgroup.mem_centralizer_singleton_iff.1 (hKc.1 hwK)
@@ -139,30 +122,18 @@ theorem le_normalizer_of_cycModSylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B
     sup_le (Subgroup.zpowers_le.2 (hKCm hwK)) (Subgroup.zpowers_le.2 hxL)
   have hcycS : IsCyclic (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) :=
     hcyc (Subgroup.zpowers w ⊔ Subgroup.zpowers x) (fun g hg => centMod_iff.2 (hle hg))
-      (isPGroup_of_isElemAbelian hE)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have hdiv : Nat.card (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) ≤ p :=
     card_le_of_isCyclic_of_pow hp hcycS (fun d hd => hE.2 d hd)
   rw [hcard] at hdiv
   have h2 := hp.two_le
   nlinarith
 
-theorem tripleLevel_le_five' (p : ℕ) (B L : Subgroup G) : tripleLevel p B L ≤ 5 := by
-  classical
-  unfold tripleLevel
-  by_cases h : IsGStar p B L
-  · rw [ite_eq_left h]
-  · rw [ite_eq_right h]
-    exact (Nat.min_le_left 4 _).trans (by norm_num)
-
 theorem tripleLevel_le_dLevel {p : ℕ} {B L : Subgroup G} {x : G} (hS : IsSTriple p B x L) :
     tripleLevel p B L ≤ dLevel G p :=
   le_csSup ⟨5, by
     rintro j ⟨B', x', L', -, rfl⟩
-    exact tripleLevel_le_five' p B' L'⟩ ⟨B, x, L, hS, rfl⟩
-
-theorem kLevel_le_four (p : ℕ) (S : Type) [Group S] : kLevel p S ≤ 4 := by
-  unfold kLevel
-  split_ifs <;> omega
+    exact tripleLevel_le_five p B' L'⟩ ⟨B, x, L, hS, rfl⟩
 
 theorem tripleLevel_le_of_pumpRel {p : ℕ} (h49 : Lemma49At G p) {t t' : Triple G}
     (hrel : PumpRel p t t') : tripleLevel p t.1 t.2.2 ≤ tripleLevel p t'.1 t'.2.2 := by

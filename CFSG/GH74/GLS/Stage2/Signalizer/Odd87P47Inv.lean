@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47InvA
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47InvB
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47FldStmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -76,7 +77,7 @@ theorem c_inv_mem_K (hfld : P47FieldCase) {G : Type} [Group G] {z : G} {k : Kind
     MulAut.conjNormal_apply e x
   have hθker : φ.ker.map θ.toMonoidHom = φ.ker := by
     rw [hker]
-    exact CFSG.GH74.GLS.Stage2.Signalizer.L46E.AutC.map_center_eq_of_mulAut θ
+    exact map_center_mulAut θ
   let α : MulAut (projectiveSL 3 F) :=
     CFSG.GH74.GLS.Stage2.Signalizer.L46E.AutC.inducedAut φ hs θ hθker
   have hαφ : ∀ x : ↥(ncl X), α (φ x) = φ (θ x) := fun x =>

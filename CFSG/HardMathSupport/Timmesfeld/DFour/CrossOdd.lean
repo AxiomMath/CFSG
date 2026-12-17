@@ -8,9 +8,10 @@ public import CFSG.HardMathSupport.Timmesfeld.DFour.FixParity
 public import CFSG.HardMathSupport.Timmesfeld.DFour.OddRank4
 import Mathlib.Tactic.Group
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S11d.OutEsix
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -188,7 +189,7 @@ theorem card_le_27_of_triality (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
     simpa [pow_succ, mul_apply_eq_comp] using this
   have heven : ∀ x : E, Even (finrank K (LinearMap.ker (ρ x - 1))) := fun x =>
     even_finrank_ker_sub_one h2 h3 (hO x) (hcube x)
-  obtain ⟨x, hx1, hx6⟩ := exists_fixDim_six h3 finrank_V8 ρ hρinj
+  obtain ⟨x, hx1, hx6⟩ := exists_fixDim_six h3 ClassicalInvolution.Q3.TL4.finrank_d4 ρ hρinj
     (fun x => Subtype.ext (by rw [Subgroup.coe_pow, hE3 x.1 x.2, OneMemClass.coe_one]))
     (by rw [hEcard]) heven
   have heq := card_maximal_eq_two_mul_card_lines hEA ht3 htE x.1 (hfix _ (hA'A (hEA' _ x.2)))
@@ -205,7 +206,7 @@ theorem pRank_mulAut_le_of_trialityBound27 {d : ℕ} {Q : QuadraticForm K (Fin d
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (matrixProjectiveDerived Q))) ≤
       CFSG.Open.pRank 3 (⊤ : Subgroup (matrixProjectiveDerived Q)) + 1 := by
   have hQv :=
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value Q hQ
+    exists_nonzero_value Q hQ
   obtain ⟨g, hgE, hg⟩ := exists_gen_image Q
   have hbound : ∀ X : Subgroup (MulAut (matrixProjectiveDerived Q)),
       CFSG.Open.IsElemAbelian 3 X →
@@ -242,10 +243,10 @@ theorem dFourCrossThreeDvd_holds : DFourCrossThreeDvd := by
     have : r ∣ 3 := (CharP.cast_eq_zero_iff K r 3).1 (by exact_mod_cast h)
     exact hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 this)
   set φ := coordinatePlusWitnessEquiv K e with hφ
-  have hcen' := center_eq_bot_of_mulEquiv φ hcen
+  have hcen' := kdSporC_center_eq_bot_of_equiv φ hcen
   have hEA := coordinate_plus_family_eq_matrixImage hm K hK e
   have hQv :=
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value
+    exists_nonzero_value
       _ hQ
   have h4 : 4 ≤ CFSG.Open.pRank 3
       (⊤ : Subgroup (matrixProjectiveDerived (coordinateQuadPlus 4 K))) := by

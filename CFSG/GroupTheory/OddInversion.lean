@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,15 +20,6 @@ variable {G : Type*} [Group G]
 theorem mem_invertedSet {D : Subgroup G} {t d : G} :
     d ∈ invertedSet D t ↔ d ∈ D ∧ t * d * t⁻¹ = d⁻¹ :=
   Iff.rfl
-
-theorem inv_eq_self_of_orderOf_eq_two {t : G} (ht : orderOf t = 2) : t⁻¹ = t := by
-  rw [inv_eq_iff_mul_eq_one, ← sq, ← ht, pow_orderOf_eq_one]
-
-theorem conj_conj_of_orderOf_eq_two {t : G} (ht : orderOf t = 2) (x : G) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
-    _ = x := by rw [htt, inv_one, one_mul, mul_one]
 
 theorem mem_invertedSet_iff_of_orderOf_eq_two {D : Subgroup G} {t d : G} (ht : orderOf t = 2) :
     d ∈ invertedSet D t ↔ d ∈ D ∧ t⁻¹ * d * t = d⁻¹ := by
@@ -71,10 +65,6 @@ theorem exists_sq_eq_of_mem_invertedSet {D : Subgroup G} (hD : Odd (Nat.card D))
     (hj : j ∈ invertedSet D t) : ∃ d ∈ invertedSet D t, d ^ 2 = j :=
   ⟨_, invertedSet_pow hj _, pow_two_mul_eq_self hD hj.1⟩
 
-theorem conj_mem_of_mem_normalizer {D : Subgroup G} {t d : G}
-    (htN : t ∈ Subgroup.normalizer (D : Set G)) (hd : d ∈ D) : t * d * t⁻¹ ∈ D :=
-  (Subgroup.mem_normalizer_iff.mp htN d).mp hd
-
 section Coset
 
 variable {D : Subgroup G} {t : G}
@@ -103,8 +93,8 @@ theorem orderOf_mul_eq_two_iff (ht : orderOf t = 2) (htD : t ∉ D) {d : G} (hd 
 theorem mul_conj_inv_mem_invertedSet (ht : orderOf t = 2)
     (htN : t ∈ Subgroup.normalizer (D : Set G)) {d : G} (hd : d ∈ D) :
     d * (t * d * t⁻¹)⁻¹ ∈ invertedSet D t := by
-  refine ⟨D.mul_mem hd (D.inv_mem (conj_mem_of_mem_normalizer htN hd)), ?_⟩
-  have h := conj_conj_of_orderOf_eq_two ht d
+  refine ⟨D.mul_mem hd (D.inv_mem (uq_conj_mem htN hd)), ?_⟩
+  have h := qcConjConj ht d
   calc t * (d * (t * d * t⁻¹)⁻¹) * t⁻¹ = (t * d * t⁻¹) * (t * (t * d * t⁻¹) * t⁻¹)⁻¹ := by
         group
     _ = (d * (t * d * t⁻¹)⁻¹)⁻¹ := by rw [h, mul_inv_rev, inv_inv]
@@ -152,7 +142,7 @@ theorem odd_inversion_coset_count (hD : Odd (Nat.card D))
       have hmem : d⁻¹ * t * d * t⁻¹ ∈ D := by
         have : d⁻¹ * t * d * t⁻¹ = d⁻¹ * (t * d * t⁻¹) := by group
         rw [this]
-        exact D.mul_mem (D.inv_mem hd) (conj_mem_of_mem_normalizer htN hd)
+        exact D.mul_mem (D.inv_mem hd) (uq_conj_mem htN hd)
       refine ⟨hmem, ?_⟩
       have hc : SemiconjBy d⁻¹ t (d⁻¹ * t * d) := by
         change d⁻¹ * t = d⁻¹ * t * d * d⁻¹

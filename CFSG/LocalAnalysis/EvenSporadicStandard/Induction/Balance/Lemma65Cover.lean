@@ -9,20 +9,6 @@ namespace CFSG.EvenSporadicStandard.Induction.Balance
 open Subgroup CFSG.RankThree.PerfectCover
 open scoped commutatorElement
 
-theorem isPerfect_of_isSimpleGroup_of_card_not_prime {G : Type*} [Group G] [Finite G]
-    (hs : IsSimpleGroup G) (hc : ¬ (Nat.card G).Prime) : Group.IsPerfect G := by
-  refine Group.isPerfect_def.2 ?_
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    have hcomm : ∀ a b : G, a * b = b * a := fun a b => by
-      have h1 : ⁅a, b⁆ ∈ commutator G :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at h1
-      exact commutatorElement_eq_one_iff_mul_comm.1 h1
-    let _ : CommGroup G := { (inferInstance : Group G) with mul_comm := hcomm }
-    exact hc (IsSimpleGroup.prime_card (α := G))
-  · exact h
-
 theorem isPerfect_commutator_of_sup_center_eq_top {X : Type*} [Group X]
     (hsup : commutator X ⊔ center X = ⊤) : Group.IsPerfect ↥(commutator X) := by
   rw [Subgroup.isPerfect_iff]

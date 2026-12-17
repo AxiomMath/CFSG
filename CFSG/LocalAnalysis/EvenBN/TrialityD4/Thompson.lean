@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.InvariantsAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Goldschmidt.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -30,7 +38,7 @@ theorem card_inf_le_card_mul_of_coord {X A : Type*} [Group X] [Finite X] [AddCom
         change Multiplicative.ofAdd (c ((g : X) * g')) = _
         rw [hadd _ (mem_inf.1 g.2).1 _ (mem_inf.1 g'.2).1]
         rfl }
-  have hcard := TrialityD4Data.card_eq_card_range_mul_card_ker ψ
+  have hcard := GLTheoremA.CatB.card_eq_range_mul_ker ψ
   have hker : Nat.card ψ.ker ≤ Nat.card ↥(N ⊓ P) := by
     refine Nat.card_le_card_of_injective
       (fun g => ⟨((g : ↥(H ⊓ P)) : X), ?_, (mem_inf.1 (g : ↥(H ⊓ P)).2).2⟩) ?_
@@ -63,40 +71,21 @@ theorem coord_conj_eq {X A : Type*} [Group X] [AddCommGroup A]
   have hcN : c ⁅s, y⁆ = 0 := by
     have := hc 0 _ hsy
     rwa [hx0, one_mul] at this
-  rw [conj_eq_commutatorElement_mul, TrialityD4Data.coord_mul_eq_add hc
+  rw [conj_eq_commutator_mul, TrialityD4Data.coord_mul_eq_add hc
     (fun a a' => by rw [hx, inv_mul_cancel]; exact one_mem _) hxN (hH _ (hNH hsy)) (hH _ hy),
     hcN, zero_add]
 
 theorem inv_mul_mul_mem_range_conj {X : Type*} [Group X] {a x : MulAut X}
     (hx : x ∈ (MulAut.conj : X →* MulAut X).range) :
     a⁻¹ * x * a ∈ (MulAut.conj : X →* MulAut X).range := by
-  have h := (mulAutConj_range_normal (G := X)).conj_mem _ hx a⁻¹
+  have h := (mulAut_conj_range_normal (K := X)).conj_mem _ hx a⁻¹
   rwa [inv_inv] at h
 
 theorem inv_mul_mul_not_mem_range_conj {X : Type*} [Group X] {a x : MulAut X}
     (hx : x ∉ (MulAut.conj : X →* MulAut X).range) :
     a⁻¹ * x * a ∉ (MulAut.conj : X →* MulAut X).range := fun h => hx (by
-  have h2 := (mulAutConj_range_normal (G := X)).conj_mem _ h a
+  have h2 := (mulAut_conj_range_normal (K := X)).conj_mem _ h a
   rwa [show a * (a⁻¹ * x * a) * a⁻¹ = x by group] at h2)
-
-theorem card_le_two_pow_pRank {G : Type*} [Group G] [Finite G] {E H : Subgroup G} (hEH : E ≤ H)
-    (hE : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ CFSG.Open.pRank 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by
-    rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-    exact hE.2 _ x.2)⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hE2
-  rw [hn]
-  exact Nat.pow_le_pow_right two_pos (CFSG.SectionRank.le_pRank one_lt_two hEH hE hn)
-
-theorem isMulCommutative_map {G H : Type*} [Group G] [Group H] {A : Subgroup G}
-    (hA : IsMulCommutative A) (φ : G →* H) : IsMulCommutative (A.map φ) := by
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-  obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-  change (a : H) * b = b * a
-  rw [← hxa, ← hyb, ← map_mul, ← map_mul]
-  exact congrArg (fun z : A => φ z) (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)
 
 open SymplecticFourRankThompson in
 theorem omegaOneOf_map_props {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
@@ -163,7 +152,7 @@ theorem iSup_eq_and_rankThompson_eq_of_forall {G : Type*} [Group G] [Finite G]
     refine sSup_le fun A ⟨hA, hrA⟩ => ?_
     rw [← map_le_iff_le_comap]
     obtain ⟨hΩe, hΩA, hΩc⟩ := omegaOneOf_map_props hQ A
-    refine hkey _ (map_subtype_le _) (isMulCommutative_map hA _) ?_
+    refine hkey _ (map_subtype_le _) (isMulCommutative_map_conjSub hA _) ?_
     have hΩ2 : IsPGroup 2 ((omegaOneOf A).map Q.subtype) := fun x => ⟨1, Subtype.ext (by
       rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
       exact hΩe.2 _ x.2)⟩
@@ -386,7 +375,7 @@ theorem exists_conj_mul_φ_pow_pow (g : X) (k n : ℕ) :
   | succ n ih =>
     obtain ⟨g', hg'⟩ := ih
     refine ⟨g' * (d.φ ^ (k * n)) g, ?_⟩
-    rw [pow_succ, hg', map_mul, ← mulAut_mul_conj_mul_inv (d.φ ^ (k * n)) g,
+    rw [pow_succ, hg', map_mul, ← Fischer.mul_conj_mul_inv (d.φ ^ (k * n)) g,
       show k * (n + 1) = k * n + k by ring, pow_add]
     group
 
@@ -397,11 +386,11 @@ theorem commutatorElement_mem_range_conj (α β : MulAut X) :
   obtain ⟨h, b, rfl⟩ := d.aut_eq β
   have e1 : MulAut.conj g * d.φ ^ a * (MulAut.conj h * d.φ ^ b) =
       MulAut.conj (g * (d.φ ^ a) h) * d.φ ^ (a + b) := by
-    rw [map_mul, ← mulAut_mul_conj_mul_inv (d.φ ^ a) h, pow_add]
+    rw [map_mul, ← Fischer.mul_conj_mul_inv (d.φ ^ a) h, pow_add]
     group
   have e2 : MulAut.conj h * d.φ ^ b * (MulAut.conj g * d.φ ^ a) =
       MulAut.conj (h * (d.φ ^ b) g) * d.φ ^ (a + b) := by
-    rw [map_mul, ← mulAut_mul_conj_mul_inv (d.φ ^ b) g, add_comm a b, pow_add]
+    rw [map_mul, ← Fischer.mul_conj_mul_inv (d.φ ^ b) g, add_comm a b, pow_add]
     group
   refine ⟨g * (d.φ ^ a) h * (h * (d.φ ^ b) g)⁻¹, ?_⟩
   rw [commutatorElement_def, show MulAut.conj g * d.φ ^ a * (MulAut.conj h * d.φ ^ b) *
@@ -478,7 +467,7 @@ theorem isCyclic_quotient_range_conj [(MulAut.conj : X →* MulAut X).range.Norm
   rw [MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq]
   refine ⟨((d.φ ^ k)⁻¹) g, ?_⟩
-  rw [← mulAut_mul_conj_mul_inv, inv_inv]
+  rw [← Fischer.mul_conj_mul_inv, inv_inv]
   group
 
 section Sylow
@@ -500,7 +489,7 @@ theorem zpowers_φ_pow_le_normalizer (k : ℕ) :
   rw [zpowers_le]
   refine mem_normalizer_fintype fun n hn => ?_
   obtain ⟨g, hg, rfl⟩ := hn
-  exact ⟨(d.φ ^ k) g, d.φ_pow_mem_rootChain k 6 hg, (mulAut_mul_conj_mul_inv _ g).symm⟩
+  exact ⟨(d.φ ^ k) g, d.φ_pow_mem_rootChain k 6 hg, (Fischer.mul_conj_mul_inv _ g).symm⟩
 
 theorem mem_sup_zpowers_φ_pow {x : MulAut X}
     (hx : x ∈ d.S.map MulAut.conj ⊔ zpowers (d.φ ^ (3 * e))) :
@@ -549,7 +538,7 @@ theorem isSylowOf_sup_zpowers_φ_pow :
       ((MulAut.conj : X →* MulAut X).range ⊔ zpowers (d.φ ^ (3 * e))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := d.finite
-  have := mulAutConj_range_normal (G := X)
+  have := mulAut_conj_range_normal (K := X)
   have hsup : (MulAut.conj : X →* MulAut X).range ⊔
       (d.S.map MulAut.conj ⊔ zpowers (d.φ ^ (3 * e))) =
       (MulAut.conj : X →* MulAut X).range ⊔ zpowers (d.φ ^ (3 * e)) := by
@@ -599,7 +588,7 @@ theorem comap_conj_props {k : ℕ} {s : X} {E : Subgroup (MulAut X)}
     rw [← d.mulAutConj_injective hgg']
     exact hg'
   · have h2 : MulAut.conj ((MulAut.conj s * d.φ ^ k) g) = MulAut.conj g := by
-      rw [← mulAut_mul_conj_mul_inv, ← hc _ hg, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← hc _ hg, mul_inv_cancel_right]
     exact d.mulAutConj_injective h2
   · refine d.mulAutConj_injective ?_
     rw [map_mul, map_mul]
@@ -639,7 +628,7 @@ theorem card_le_of_isElemAbelian_aut {f : ℕ} (hq : q = 2 ^ f) {E : Subgroup (M
     (hE : CFSG.Open.IsElemAbelian 2 E) :
     Nat.card E ≤ q ^ 5 ∧ (q ^ 5 ≤ Nat.card E → E ≤ (MulAut.conj : X →* MulAut X).range) := by
   have := d.finite
-  have := mulAutConj_range_normal (G := X)
+  have := mulAut_conj_range_normal (K := X)
   by_cases hEi : E ≤ (MulAut.conj : X →* MulAut X).range
   · refine ⟨?_, fun _ => hEi⟩
     have hcard : Nat.card ↥(E.comap (MulAut.conj : X →* MulAut X)) = Nat.card E := by
@@ -662,7 +651,7 @@ theorem card_le_of_isElemAbelian_aut {f : ℕ} (hq : q = 2 ^ f) {E : Subgroup (M
   have hEA : E ≤ (MulAut.conj : X →* MulAut X).range ⊔ zpowers (d.φ ^ (3 * e)) := by
     intro x hx
     by_cases hxi : x ∈ (MulAut.conj : X →* MulAut X).range
-    · exact mem_sup_left hxi
+    · exact Subgroup.mem_sup_left hxi
     · obtain ⟨-, g', hg'⟩ := d.even_and_exists_eq_conj_mul hq hxi (hsqi x hx)
       rw [hg', h3]
       exact mul_mem_sup ⟨g', rfl⟩ (mem_zpowers _)
@@ -679,7 +668,7 @@ theorem card_le_of_isElemAbelian_aut {f : ℕ} (hq : q = 2 ^ f) {E : Subgroup (M
   have hmem : a⁻¹ * y * a ∈ {β : MulAut X |
       (∃ s ∈ d.S, β = d.φ ^ (3 * e) * MulAut.conj s) ∧ orderOf β = 2} := by
     refine ⟨⟨(d.φ ^ (3 * e)) s, d.φ_pow_mem_rootChain _ 6 hs, ?_⟩, ?_⟩
-    · rw [hy', ← mulAut_mul_conj_mul_inv, hφ₀inv]
+    · rw [hy', ← Fischer.mul_conj_mul_inv, hφ₀inv]
       calc MulAut.conj s * d.φ ^ (3 * e) =
             d.φ ^ (3 * e) * d.φ ^ (3 * e) * MulAut.conj s * d.φ ^ (3 * e) := by rw [hφ₀, one_mul]
         _ = _ := by group
@@ -689,7 +678,7 @@ theorem card_le_of_isElemAbelian_aut {f : ℕ} (hq : q = 2 ^ f) {E : Subgroup (M
   rw [hset] at hmem
   obtain ⟨t, ht, hyt⟩ := hmem
   have hconjP : MulAut.conj t ∈ d.S.map MulAut.conj ⊔ zpowers (d.φ ^ (3 * e)) :=
-    mem_sup_left ⟨t, ht, rfl⟩
+    Subgroup.mem_sup_left ⟨t, ht, rfl⟩
   have hb : ∀ x ∈ E, (a * (MulAut.conj t)⁻¹)⁻¹ * x * (a * (MulAut.conj t)⁻¹) ∈
       d.S.map MulAut.conj ⊔ zpowers (d.φ ^ (3 * e)) := fun x hx => by
     rw [show (a * (MulAut.conj t)⁻¹)⁻¹ * x * (a * (MulAut.conj t)⁻¹) =
@@ -772,13 +761,13 @@ theorem le_range_conj_of_isMulCommutative {f : ℕ} (hq : q = 2 ^ f) {V E : Subg
       exact mul_mem_sup ⟨g, rfl⟩ (mem_zpowers _)))
   obtain ⟨a, -, ha⟩ := d.exists_conj_le_sup_zpowers hq' (hV2.to_le hRV) hRA
   have hca : ∀ x, (MulAut.conj a⁻¹).toMonoidHom x = a⁻¹ * x * a := fun x => by simp
-  obtain ⟨s, hs, hβ' | hβ'⟩ := d.mem_sup_zpowers_φ_pow hq' (ha _ (mem_sup_right (mem_zpowers _)))
+  obtain ⟨s, hs, hβ' | hβ'⟩ := d.mem_sup_zpowers_φ_pow hq' (ha _ (Subgroup.mem_sup_right (mem_zpowers _)))
   · exact absurd ⟨s, hβ'.symm⟩ (inv_mul_mul_not_mem_range_conj hβi)
   have hE'S : E.map (MulAut.conj a⁻¹).toMonoidHom ≤ d.S.map MulAut.conj := by
     rw [← d.sup_zpowers_φ_pow_inf_range hq']
     rintro _ ⟨x, hx, rfl⟩
     rw [hca]
-    exact ⟨ha x (mem_sup_left hx), inv_mul_mul_mem_range_conj (hEi hx)⟩
+    exact ⟨ha x (Subgroup.mem_sup_left hx), inv_mul_mul_mem_range_conj (hEi hx)⟩
   have hc : ∀ x ∈ E.map (MulAut.conj a⁻¹).toMonoidHom,
       x * (MulAut.conj s * d.φ ^ (3 * e)) = MulAut.conj s * d.φ ^ (3 * e) * x := by
     rintro _ ⟨x, hx, rfl⟩
@@ -817,27 +806,27 @@ theorem S_le_sup_eU : d.S ≤ d.eU₁Y ⊔ d.eU₂U₃V ⊔ d.eW := by
   · have h := mem_range_tripleHom d.x₁_add d.x₅_add d.x₆_add d.commute₁₅ d.commute₁₆
       d.commute₅₆ a 0 0
     rw [d.x₅_zero, d.x₆_zero, mul_one, mul_one] at h
-    exact mem_sup_left (mem_sup_left h)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left h)
   · have h := mem_range_tripleHom d.x₂_add d.x₃_add d.x₆_add d.commute₂₃ d.commute₂₆
       d.commute₃₆ a 0 0
     rw [d.x₃_zero, d.x₆_zero, mul_one, mul_one] at h
-    exact mem_sup_left (mem_sup_right h)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right h)
   · have h := mem_range_tripleHom d.x₂_add d.x₃_add d.x₆_add d.commute₂₃ d.commute₂₆
       d.commute₃₆ 0 a 0
     rw [d.x₂_zero, d.x₆_zero, one_mul, mul_one] at h
-    exact mem_sup_left (mem_sup_right h)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right h)
   · have h := mem_range_tripleHom d.x₄_add d.x₅_add d.x₆_add d.commute₄₅ d.commute₄₆
       d.commute₅₆ a 0 0
     rw [d.x₅_zero, d.x₆_zero, mul_one, mul_one] at h
-    exact mem_sup_right h
+    exact Subgroup.mem_sup_right h
   · have h := mem_range_tripleHom d.x₄_add d.x₅_add d.x₆_add d.commute₄₅ d.commute₄₆
       d.commute₅₆ 0 a 0
     rw [d.x₄_zero, d.x₆_zero, one_mul, mul_one] at h
-    exact mem_sup_right h
+    exact Subgroup.mem_sup_right h
   · have h := mem_range_tripleHom d.x₄_add d.x₅_add d.x₆_add d.commute₄₅ d.commute₄₆
       d.commute₅₆ 0 0 a
     rw [d.x₄_zero, d.x₅_zero, one_mul, one_mul] at h
-    exact mem_sup_right h
+    exact Subgroup.mem_sup_right h
 
 theorem yamada_3_14 [Finite X] {f : ℕ} (hq : q = 2 ^ f) {Q : Subgroup (MulAut X)}
     (hQ : IsPGroup 2 Q) (hSQ : d.S.map MulAut.conj ≤ Q) :

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2130Res5ProofLin
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiCField
 public import CFSG.RankThree.PartTwo.Sec6.Item65UsedTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -31,11 +33,6 @@ theorem exists_two_pow_of_sq_ne {H Q : Type*} [Group H] [Finite H] [Group Q] (π
     rw [map_pow, ← pow_mul, show (2 * t + 1) * 2 = 4 * t + 2 by ring, pow_add, pow_mul, hx4,
       one_pow, one_mul]
     exact hx2
-
-theorem card_eq_card_range_mul_card_ker {H Q : Type*} [Group H] [Group Q] (f : H →* Q) :
-    Nat.card H = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
 
 variable {K : Type} [Field K] [CharP K 2]
 
@@ -139,13 +136,13 @@ theorem card_le_of_mem_thetaQuotCentralizer {Y I : Subgroup G} {c : G}
     have : t = i := Subtype.ext hti
     rwa [← this]
   have hcardI : Nat.card I = Nat.card f.range * Nat.card f.ker :=
-    card_eq_card_range_mul_card_ker f
+    card_eq_range_mul_ker f
   have hcardIbar : Nat.card I = Nat.card (lBar I) * Nat.card (aschbacherSolvableCore 3 I) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   have hkerle : Nat.card f.ker ≤ Nat.card (aschbacherSolvableCore 3 I) :=
     Subgroup.card_le_of_le hker
   have hTpos : 0 < Nat.card (aschbacherSolvableCore 3 I) := Nat.card_pos
-  rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hYq hsn with hc | htop
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hYq hsn with hc | htop
   ·
     right
     have h3 : Nat.card f.range ≤ 3 := (Subgroup.card_le_of_le hc).trans hZ.le
@@ -161,7 +158,7 @@ theorem card_le_of_mem_thetaQuotCentralizer {Y I : Subgroup G} {c : G}
     set X := T.map f with hX
     have hXn : X.Normal := Subgroup.Normal.map inferInstance f hfs
     have hXc : X ≤ Subgroup.center (lBar Y) := by
-      rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hYq X with h | h
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hYq X with h | h
       · exact h
       · exfalso
         have hTs : Group.IsSolvable T :=
@@ -177,7 +174,7 @@ theorem card_le_of_mem_thetaQuotCentralizer {Y I : Subgroup G} {c : G}
         exact Group.IsPerfect.not_isSolvable (lBar Y) hsol
     have hX3 : Nat.card X ≤ 3 := (Subgroup.card_le_of_le hXc).trans hZ.le
     have hcardT : Nat.card T = Nat.card X * Nat.card f.ker := by
-      have h1 := card_eq_card_range_mul_card_ker (f.comp T.subtype)
+      have h1 := card_eq_range_mul_ker (f.comp T.subtype)
       have hr : (f.comp T.subtype).range = X := by
         rw [MonoidHom.range_comp, Subgroup.range_subtype]
       have hk : Nat.card (f.comp T.subtype).ker = Nat.card f.ker := by

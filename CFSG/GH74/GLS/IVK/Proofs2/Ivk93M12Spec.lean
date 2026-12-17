@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -28,14 +31,8 @@ theorem BarShape.exists_spec {zc : P} (hP : BarShape P zc) :
   obtain ⟨W, A, B, A₃, hWn, hzcW, hcp, ⟨eA⟩, ⟨eB⟩, hAn, ⟨eA₃⟩, hF, hWA, hfix, ⟨eq⟩⟩ := hP.data
   exact ⟨W, A, B, A₃, ⟨hWn, hzcW, hcp, ⟨eA⟩, ⟨eB⟩, hAn, ⟨eA₃⟩, hF, hWA, hfix, ⟨eq⟩⟩⟩
 
-theorem q8_cases : ∀ q : QuaternionGroup 2,
-    q = 1 ∨ q = QuaternionGroup.a 2 ∨ q * q = QuaternionGroup.a 2 := by decide
-
 theorem q8_involution : ∀ q : QuaternionGroup 2, q ≠ 1 → q * q = 1 → q = QuaternionGroup.a 2 := by
   decide
-
-theorem q8_comm : ∀ q r : QuaternionGroup 2,
-    q * r * q⁻¹ * r⁻¹ = 1 ∨ q * r * q⁻¹ * r⁻¹ = QuaternionGroup.a 2 := by decide
 
 namespace BarShape.Spec
 

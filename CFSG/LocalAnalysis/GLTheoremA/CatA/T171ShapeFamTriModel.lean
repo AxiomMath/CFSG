@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.Assembly.LargeEvenGLABridge
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -27,9 +28,9 @@ private theorem triModel_of_equiv {G : Type} [Group G] [Finite G] {p : ℕ}
       hS.prime hS.pcomp
   have hpL : p ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hLself : GLAPComponent p L L := glaPComponent_self_of_dvd_card hS.prime hS.qs hpL
   have hperfL : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hS.qs.1
   have hdin : InducesInnerMod p L d := inducesInnerMod_of_mem_not_shape hS hshape hS.d_mem
@@ -78,7 +79,7 @@ private theorem triModel_of_equiv {G : Type} [Group G] [Finite G] {p : ℕ}
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot
       (t := CFSG.Blueprint.Chevalley.TwistTag.D4) (K := K) (σ := σ.toRingHom) σ.surjective
   have hxp : x ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one' hZtri
+    pow_eq_one_of_conj_pow hZtri
       (largeEvenInduces_pow_eq_one hdN hxind (hS.elem.2 d hS.d_mem))
   have hxw : x * w = w * x :=
     mul_comm_of_largeEvenInduces hS θ hdN hbN hZtri hxind hwind

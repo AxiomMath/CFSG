@@ -11,23 +11,13 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Mathlib.GroupTheory.Rank
 
 @[expose] public section
 
 namespace CFSG.GH74.E2
 
 open Subgroup
-
-theorem isCyclic_of_rank_le_one_aux {A : Type*} [Group A] [Finite A] (h : Group.rank A ≤ 1) :
-    IsCyclic A := by
-  obtain ⟨s, hs, hcl⟩ := Group.rank_spec A
-  obtain ⟨x, hx⟩ := Finset.card_le_one_iff_subset_singleton.mp (hs ▸ h : s.card ≤ 1)
-  rw [isCyclic_iff_exists_zpowers_eq_top]
-  refine ⟨x, top_unique ?_⟩
-  rw [← hcl, Subgroup.zpowers_eq_closure]
-  refine Subgroup.closure_mono fun y hy => ?_
-  have := hx hy
-  simpa using this
 
 theorem not_isCyclic_of_three_sq {A : Type*} [Group A] [Finite A] {a b : A}
     (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) :
@@ -102,7 +92,7 @@ theorem dich_case_A {S : Type*} [Group S] [Finite S] (hS : Gen4 S) (hS2 : IsPGro
   have h7 : 2 ≤ Group.rank (S ⧸ R) := by
     by_contra h
     push Not at h
-    have hcyc := isCyclic_of_rank_le_one_aux (by omega : Group.rank (S ⧸ R) ≤ 1)
+    have hcyc := isCyclic_of_rank_le_one (by omega : Group.rank (S ⧸ R) ≤ 1)
     have hq₁R : q₁ ∉ R := fun h => hnc (by
       have := (Subgroup.mem_centralizer_iff.1 h) q₂ hq₂
       exact this.symm)

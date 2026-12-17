@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,18 +19,6 @@ variable {G : Type} [Group G]
 @[expose] def PumpUpOdd (K : Subgroup G) (t u : G) : Prop :=
   ∀ M : Subgroup G, IsCompIn M (centralizer ({u} : Set G)) →
     K ≤ M ⊔ CFSG.conjugate M t → M ≠ K → Odd (Nat.card (Subgroup.center ↥M))
-
-theorem conjugate_one (K : Subgroup G) : CFSG.conjugate K 1 = K := by
-  unfold CFSG.conjugate
-  ext x
-  simp
-
-theorem conjugate_eq_of_mem_centralizer {K : Subgroup G} {t : G}
-    (ht : t ∈ centralizer (K : Set G)) : CFSG.conjugate K t = K := by
-  unfold CFSG.conjugate
-  refine mem_normalizer_iff_map_conj_eq.1 ?_
-  exact Subgroup.centralizer_le_normalizer (K : Set G)
-    ((Subgroup.centralizer (K : Set G)).inv_mem ht)
 
 theorem not_odd_card_center_of_mem {M : Subgroup G} [Finite G] {u : G} (hu : u ∈ M)
     (hu2 : orderOf u = 2) (hcent : ∀ x ∈ M, x * u = u * x) :

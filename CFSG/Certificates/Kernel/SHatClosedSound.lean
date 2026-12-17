@@ -13,7 +13,10 @@ import CFSG.Certificates.Kernel.StdOdd.RootOrbitSound
 import all CFSG.Certificates.Kernel.Spor.PEnumSound
 import Mathlib.Tactic.Ring
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
-import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 set_option exponentiation.threshold 400
 
@@ -301,7 +304,7 @@ theorem pop_gen {m1 m2 m4 m8 H : Nat}
 theorem popK_eq {x : Nat} (hx : x < 2 ^ 320) :
     popK x = ((List.range 320).filter x.testBit).length := by
   unfold popK
-  simp only [CFSG.KC.BfsPin.strictN_app]
+  simp only [KS.QMdlK.strictN_q]
   refine pop_gen (fun q => mask_spec (L := 2) (n := 160) (c := 1) (by decide) (by decide) 1 rfl
     (by norm_num) q)
     (fun q => mask_spec (L := 4) (n := 80) (c := 3) (by decide) (by decide) 2 rfl (by norm_num) q)
@@ -391,15 +394,9 @@ theorem pw2_eq (k : Nat) : pw2 k = 2 ^ k := by
   change 1 <<< k = 2 ^ k
   rw [Nat.shiftLeft_eq, Nat.one_mul]
 
-theorem testBit_lor (a b q : Nat) : (Nat.lor a b).testBit q = (a.testBit q || b.testBit q) :=
-  Nat.testBit_or a b q
-
-theorem testBit_land (a b q : Nat) : (Nat.land a b).testBit q = (a.testBit q && b.testBit q) :=
-  Nat.testBit_and a b q
-
 theorem land_pw2_eq_zero {x k : Nat} (h : x.testBit k = false) : Nat.land x (pw2 k) = 0 :=
   Nat.eq_of_testBit_eq fun q => by
-    rw [testBit_land, pw2_eq, Nat.testBit_two_pow, Nat.zero_testBit]
+    rw [tb_land, pw2_eq, Nat.testBit_two_pow, Nat.zero_testBit]
     by_cases e : k = q
     · subst e
       rw [h]
@@ -412,7 +409,7 @@ theorem hasB_eq (x k : Nat) : hasB x k = x.testBit k := by
   · rw [land_pw2_eq_zero h]
     rfl
   · refine Nat.blt_eq.mpr (Nat.pos_of_ne_zero fun e => ?_)
-    have := testBit_land x (pw2 k) k
+    have := tb_land x (pw2 k) k
     rw [e, Nat.zero_testBit, h, pw2_eq, Nat.testBit_two_pow] at this
     simp at this
 
@@ -434,11 +431,6 @@ theorem testBit_sub_land (B s l : Nat) :
   rw [CFSG.KS.StdOdd.Orbit.sub_land_eq, Nat.testBit_xor, Nat.testBit_and]
   cases B.testBit l <;> cases s.testBit l <;> rfl
 
-theorem lt_of_shr {x M : Nat} (h : Nat.shiftRight x M = 0) : x < 2 ^ M := by
-  change x >>> M = 0 at h
-  rw [Nat.shiftRight_eq_div_pow] at h
-  exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos M)).1 h
-
 theorem l320_lt (x t : Nat) : l320 x t < 2 ^ 320 := by
   unfold l320
   change (x >>> (320 * t)) &&& (2 ^ 320 - 1) < 2 ^ 320
@@ -454,7 +446,7 @@ theorem scanF_eq (p : Nat → Bool) (mt : Nat → Nat → Bool) (i s : Nat) :
     scanF p mt i s = if s = 0 then 0 else if p i = true then
       (if 1 < s then (if mt (s - 2) i = true then s - 1 else 0) else 0) else s := by
   unfold scanF
-  simp only [nIf_ite, Nat.beq_eq, Nat.blt_eq]
+  simp only [nIf_eq, Nat.beq_eq, Nat.blt_eq]
   rfl
 
 theorem foldr_scanF_zero (p : Nat → Bool) (mt : Nat → Nat → Bool) :
@@ -513,7 +505,7 @@ theorem scan_spec {p : Nat → Bool} {mt : Nat → Nat → Bool} {g : Nat → Na
 theorem invIdx_spec {N M : Nat} {T I : Nat → Nat} (h : invIdxK N M T I = true) :
     (List.range N).filter (fun i => invK (pidn 64 7) (T i)) = (List.range M).map I := by
   unfold invIdxK at h
-  rw [strictN_app, CFSG.KS.Raw.Orb.foldN_eq] at h
+  rw [QMdlK.strictN_q, CFSG.KS.Raw.Orb.foldN_eq] at h
   exact (scan_spec (g := I) (fun t k e => Nat.eq_of_beq_eq_true e) N M
     (Nat.eq_of_beq_eq_true h)).1
 
@@ -522,14 +514,14 @@ theorem ciStep_eq (CM FX : Nat → Nat) (r cx cc fc : Nat) :
       bAnd(Nat.beq (f9 cx t) k, bAnd(Nat.beq (l320 cc t) (CM k), Nat.beq (l64 fc t) (FX k)))) := by
   funext k s
   unfold ciStep scanF
-  rw [strictN_app]
+  rw [QMdlK.strictN_q]
 
 theorem ci_spec {M i : Nat} {CM FX CN CIX CMC FXC : Nat → Nat}
     (h : ciK M CM FX CN CIX CMC FXC i = true) :
     (List.range M).filter (hasB (CM i)) = (List.range (CN i)).map (f9 (CIX i)) ∧
       ∀ t < CN i, l320 (CMC i) t = CM (f9 (CIX i) t) ∧ l64 (FXC i) t = FX (f9 (CIX i) t) := by
   unfold ciK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [ciStep_eq, CFSG.KS.Raw.Orb.foldN_eq] at h
   obtain ⟨h1, h2⟩ := scan_spec (g := f9 (CIX i)) (fun t k e => by
     rw [bAnd_iff] at e
@@ -545,7 +537,7 @@ theorem row_spec {M j : Nat} {V CM FX PTR : Nat → Nat} (h : rowK M V CM FX PTR
       (pc (V j) (V k) = pc (V k) (V j) → k ≠ j →
         f9 (PTR j) k < M ∧ V (f9 (PTR j) k) = pc (V j) (V k)) := by
   unfold rowK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [bAnd_iff, bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, fun k hk => ?_⟩
@@ -584,9 +576,9 @@ theorem foldr_bits (c : Nat → Bool) (q : Nat) : ∀ L : List Nat,
       = (decide (q ∈ L) && c q)
   | [] => by simp
   | p :: L => by
-    rw [List.foldr_cons, nIf_ite]
+    rw [List.foldr_cons, nIf_eq]
     split_ifs with hc
-    · rw [testBit_lor, foldr_bits c q L, pw2_eq, Nat.testBit_two_pow]
+    · rw [tb_lor, foldr_bits c q L, pw2_eq, Nat.testBit_two_pow]
       by_cases e : p = q
       · subst e
         simp [hc]
@@ -611,13 +603,13 @@ theorem fixK_lt (a : Nat) : fixK a < 2 ^ 64 :=
     omega
 
 theorem unpack_get64 {v p : Nat} (hp : p < 64) : (unpack 64 7 v)[p]! = pg 7 127 v p :=
-  unpack_get' hp
+  SporSch.unpack_getT hp
 
 abbrev Cn (v : Nat) : Prop := canonK 64 7 (mask 7) (64 * 7) v = true
 
 theorem comp_U {p q : Nat} (hp : Cn p) (hq : Cn q) :
     comp 64 (unpack 64 7 p) (unpack 64 7 q) = unpack 64 7 (pc p q) :=
-  CFSG.KS.PEnum.comp_unpack hp hq
+  KD.LQT.HO.comp_unp hp hq
 
 theorem can_pc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) :=
   canonK_pcomp hp hq
@@ -625,7 +617,7 @@ theorem can_pc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) :=
 theorem ubeq {x y : Nat} (hx : Cn x) (hy : Cn y) :
     (unpack 64 7 x == unpack 64 7 y) = Nat.beq x y := by
   rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-  exact ⟨CFSG.KS.PEnum.unpack_inj hx hy, fun e => e ▸ rfl⟩
+  exact ⟨L34KSnd.unpack_inj' hx hy, fun e => e ▸ rfl⟩
 
 theorem isInvol_U {t : Nat} (hsz : szOK 64 7 = true) (hid : Cn (pidn 64 7)) (ht : Cn t) :
     isInvol (unpack 64 7 t) = invK (pidn 64 7) t := by
@@ -723,7 +715,7 @@ theorem SF.fx_lt {j : Nat} (hj : j < M) : FX j < 2 ^ 64 := by
   exact fixK_lt _
 
 theorem SF.cmM_lt {j : Nat} (hj : j < M) : CM j < 2 ^ M :=
-  lt_of_shr (row_spec (F.row j hj)).2.1
+  CertificateChecks.KernelSporSch.RuB1K.lt_pow_of_shift (row_spec (F.row j hj)).2.1
 
 theorem SF.fixC {j : Nat} (hj : j < M) : fixCount (invA M V)[j]! = popK (FX j) := by
   unfold fixCount countBelow
@@ -740,8 +732,8 @@ theorem SF.fix4 {i j k l : Nat} (hi : i < M) (hj : j < M) (hk : k < M) (hl : l <
     (Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by decide))) hlt]
   refine congrArg List.length (List.filter_congr fun p hp => ?_)
   have hp' := List.mem_range.1 hp
-  rw [F.fixU hi hp', F.fixU hj hp', F.fixU hk hp', F.fixU hl hp', testBit_land, testBit_land,
-    testBit_land]
+  rw [F.fixU hi hp', F.fixU hj hp', F.fixU hk hp', F.fixU hl hp', tb_land, tb_land,
+    tb_land]
   cases (FX i).testBit p <;> cases (FX j).testBit p <;> cases (FX k).testBit p <;>
     cases (FX l).testBit p <;> rfl
 
@@ -760,7 +752,7 @@ theorem SF.cent4 {i j k l : Nat} (hi : i < M) (hj : j < M) (hk : k < M) (hl : l 
   refine congrArg List.length (List.filter_congr fun m hm => ?_)
   have hm' := List.mem_range.1 hm
   rw [F.cm hi hm', F.cm hj hm', F.cm hk hm', F.cm hl hm', hasB_eq, hasB_eq, hasB_eq, hasB_eq,
-    testBit_land, testBit_land, testBit_land]
+    tb_land, tb_land, tb_land]
   cases (CM i).testBit m <;> cases (CM j).testBit m <;> cases (CM k).testBit m <;>
     cases (CM l).testBit m <;> rfl
 
@@ -807,7 +799,7 @@ theorem SF.skel (h23 : ∀ i < M, f23K CM FX PTR CN CIX CMC FXC i = true)
   dsimp only
   have hK := h23 i hi
   unfold f23K at hK
-  simp only [strictB_app] at hK
+  simp only [CFSG.KS.Raw.strictB_eq] at hK
   rw [F.ci_all hi]
   intro tj htj
   obtain ⟨hjM, hij⟩ := F.ci_mem hi htj
@@ -829,7 +821,7 @@ theorem SF.skel (h23 : ∀ i < M, f23K CM FX PTR CN CIX CMC FXC i = true)
   obtain ⟨hpM, hcij⟩ := F.ptr hi hjM hij hji
   generalize f9 (PTR i) j = p at hpM hcij hKj
   unfold kLoopK at hKj
-  simp only [strictB_app] at hKj
+  simp only [CFSG.KS.Raw.strictB_eq] at hKj
   rw [F.ci_all hi]
   intro tk htk
   obtain ⟨hkM, hik⟩ := F.ci_mem hi htk
@@ -847,7 +839,7 @@ theorem SF.skel (h23 : ∀ i < M, f23K CM FX PTR CN CIX CMC FXC i = true)
   · exact Or.inl (Or.inr (SF.mem2 hi hjM hkM hcij hin))
   right
   have hs2 : hasB (Nat.lor (pw2 i) (Nat.lor (pw2 j) (pw2 p))) k = false := by
-    rw [hasB_eq, testBit_lor, testBit_lor, testBit_pw2s, testBit_pw2s, testBit_pw2s]
+    rw [hasB_eq, tb_lor, tb_lor, testBit_pw2s, testBit_pw2s, testBit_pw2s]
     simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]
     omega
   rw [hjk, hs2] at hKk
@@ -884,12 +876,12 @@ theorem SF.skel (h23 : ∀ i < M, f23K CM FX PTR CN CIX CMC FXC i = true)
   right
   have hs3 : (Nat.lor (Nat.lor (pw2 i) (Nat.lor (pw2 j) (pw2 p))) (Nat.lor (pw2 k)
       (Nat.lor (pw2 a) (Nat.lor (pw2 b) (pw2 c))))).testBit l = false := by
-    simp only [testBit_lor, testBit_pw2s, Bool.or_eq_false_iff, decide_eq_false_iff_not]
+    simp only [tb_lor, testBit_pw2s, Bool.or_eq_false_iff, decide_eq_false_iff_not]
     omega
   have hG : Nat.beq (Nat.land (Nat.sub (Nat.land (CM j) (CM k)) (Nat.land (Nat.land (CM j) (CM k))
       (Nat.lor (Nat.lor (pw2 i) (Nat.lor (pw2 j) (pw2 p))) (Nat.lor (pw2 k) (Nat.lor (pw2 a)
         (Nat.lor (pw2 b) (pw2 c))))))) (pw2 l)) 0 = false := by
-    rw [beq_land_pw2, testBit_sub_land, testBit_land, ← hasB_eq (CM j) l, ← hasB_eq (CM k) l,
+    rw [beq_land_pw2, testBit_sub_land, tb_land, ← hasB_eq (CM j) l, ← hasB_eq (CM k) l,
       hjl.1, hjl.2, hs3]
     rfl
   rw [hG] at hKl

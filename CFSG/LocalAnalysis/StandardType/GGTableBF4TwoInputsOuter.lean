@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsRee
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoEndNode
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4Facts
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,18 +19,6 @@ namespace TableBF4TwoInputs
 section Aut
 
 variable {C : Type*} [Group C]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center C = ⊥) :
-    Function.Injective (MulAut.conj : C →* MulAut C) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro x
-  have h1 := congrArg (fun φ : MulAut C => φ x) hg
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc x * g = g * x * g⁻¹ * g := by rw [h1]
-    _ = g * x := by group
 
 theorem centralizer_range_conj_eq_bot (hZ : Subgroup.center C = ⊥) :
     Subgroup.centralizer ((MulAut.conj : C →* MulAut C).range : Set (MulAut C)) = ⊥ := by
@@ -44,13 +35,7 @@ theorem centralizer_range_conj_eq_bot (hZ : Subgroup.center C = ⊥) :
       MulEquiv.apply_symm_apply] at h3
     simp only [MulAut.conj_apply]
     exact h3.symm
-  exact conj_injective_of_center_eq_bot hZ h2
-
-theorem mul_conj_mul_inv (α : MulAut C) (g : C) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
+  exact CFSG.conj_injective_of_center_bot hZ h2
 
 theorem mem_normalizer_range_conj (α : MulAut C) :
     α ∈ Subgroup.normalizer ((MulAut.conj : C →* MulAut C).range : Set (MulAut C)) := by
@@ -58,14 +43,11 @@ theorem mem_normalizer_range_conj (α : MulAut C) :
   intro φ
   constructor
   · rintro ⟨g, rfl⟩
-    exact ⟨α g, (mul_conj_mul_inv α g).symm⟩
+    exact ⟨α g, (Fischer.mul_conj_mul_inv α g).symm⟩
   · rintro ⟨g, hg⟩
     refine ⟨α⁻¹ g, ?_⟩
-    rw [← mul_conj_mul_inv, hg]
+    rw [← Fischer.mul_conj_mul_inv, hg]
     group
-
-theorem isPGroup_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {A : Subgroup G}
-    (hA : IsElemAbelian p A) : IsPGroup p A := CFSG.Open.IsElemAbelian.isPGroup hA
 
 end Aut
 
@@ -82,7 +64,7 @@ theorem card_lt_of_outer_adjoint {K : Type} [Field K] [Finite K] [CharP K ReeTag
   have hZ : Subgroup.center (adjointGroup ReeTag.F4.tag K) = ⊥ := center_adjointGroup_eq_bot
   have hψ : Function.Injective
       (MulAut.conj : adjointGroup ReeTag.F4.tag K →* MulAut (adjointGroup ReeTag.F4.tag K)) :=
-    conj_injective_of_center_eq_bot hZ
+    CFSG.conj_injective_of_center_bot hZ
   have hs2 : orderOf τ = 2 := by
     refine orderOf_eq_prime hτ2 ?_
     intro h1
@@ -106,7 +88,7 @@ theorem card_lt_of_outer_adjoint {K : Type} [Field K] [Finite K] [CharP K ReeTag
   have hcard : Nat.card (A.map (MulAut.conj h⁻¹).toMonoidHom) = Nat.card A :=
     Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective
   have hEp : IsPGroup 3 (A.map (MulAut.conj h⁻¹).toMonoidHom) :=
-    (isPGroup_of_isElemAbelian hA).map _
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).map _
   have hEc : ∀ x ∈ A.map (MulAut.conj h⁻¹).toMonoidHom,
       ∀ y ∈ A.map (MulAut.conj h⁻¹).toMonoidHom, x * y = y * x := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩

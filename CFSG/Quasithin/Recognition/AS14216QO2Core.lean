@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,73 +15,6 @@ variable {G : Type*} [Group G]
 theorem mem_centralizer_singleton_iff' {g k : G} :
     g ∈ Subgroup.centralizer {k} ↔ k * g = g * k :=
   Subgroup.mem_centralizer_singleton_iff.trans eq_comm
-
-theorem card_modEq_card_inf_centralizer [Finite G] {W : Subgroup G} {k : G} (hk : k ^ 5 = 1)
-    (hkW : k ∈ Subgroup.normalizer (W : Set G)) :
-    Nat.card W ≡ Nat.card ↥(W ⊓ Subgroup.centralizer {k}) [MOD 5] := by
-  classical
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  let : Fintype ↥W := Fintype.ofFinite _
-  have hmem : ∀ w ∈ W, k * w * k⁻¹ ∈ W := fun w hw =>
-    (Subgroup.mem_normalizer_iff.mp hkW w).mp hw
-  let f : Function.End ↥W := fun w => ⟨k * w * k⁻¹, hmem w w.2⟩
-  have hpow : ∀ (n : ℕ) (w : ↥W), ((f ^ n) w : G) = k ^ n * w * (k ^ n)⁻¹ := by
-    intro n
-    induction n with
-    | zero => intro w; simp; rfl
-    | succ n ih =>
-      intro w
-      rw [pow_succ]
-      show (((f ^ n) (f w)) : G) = _
-      rw [ih]
-      simp only [f]
-      group
-  have hf : f ^ 5 ^ 1 = 1 := by
-    funext w
-    apply Subtype.ext
-    rw [pow_one, hpow, hk]
-    simp
-    rfl
-  have h := Equiv.Perm.card_fixedPoints_modEq (p := 5) (n := 1) hf
-  rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
-  have he : Nat.card (Function.fixedPoints f) =
-      Nat.card ↥(W ⊓ Subgroup.centralizer {k}) := by
-    refine Nat.card_congr
-      { toFun := fun w => ⟨w.1.1, Subgroup.mem_inf.mpr ⟨w.1.2, ?_⟩⟩
-        invFun := fun c => ⟨⟨c.1, (Subgroup.mem_inf.mp c.2).1⟩, ?_⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    · have hw : f w.1 = w.1 := w.2
-      have hw' : k * (w.1 : G) * k⁻¹ = w.1 := congrArg Subtype.val hw
-      rw [mem_centralizer_singleton_iff']
-      calc k * (w.1 : G) = k * w.1 * k⁻¹ * k := by group
-        _ = w.1 * k := by rw [hw']
-    · have hc : k * (c.1 : G) = c.1 * k :=
-        mem_centralizer_singleton_iff'.mp (Subgroup.mem_inf.mp c.2).2
-      show f ⟨c.1, _⟩ = ⟨c.1, _⟩
-      apply Subtype.ext
-      show k * (c.1 : G) * k⁻¹ = c.1
-      rw [hc]
-      group
-  rw [← he]
-  exact h
-
-theorem eq_one_or_eq_of_card_le_two [Finite G] {W : Subgroup G} (hW : Nat.card W ≤ 2) {z c : G}
-    (hz : z ∈ W) (hz1 : z ≠ 1) (hc : c ∈ W) : c = 1 ∨ c = z := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨hc1, hcz⟩ := hne
-  let f : Fin 3 → ↥W := ![1, ⟨z, hz⟩, ⟨c, hc⟩]
-  have hf : Function.Injective f := by
-    intro a b hab
-    have hab' := congrArg Subtype.val hab
-    fin_cases a <;> fin_cases b <;> simp [f] at hab' ⊢
-    all_goals first
-      | exact absurd hab'.symm hz1 | exact absurd hab' hz1 | exact absurd hab'.symm hc1
-      | exact absurd hab' hc1 | exact absurd hab'.symm hcz | exact absurd hab' hcz
-  have := Nat.card_le_card_of_injective f hf
-  simp at this
-  omega
 
 theorem exists_card_eq_two_pow [Finite G] {Q W : Subgroup G} (hQ : Nat.card Q = 32) (hWQ : W ≤ Q) :
     ∃ a ≤ 5, Nat.card W = 2 ^ a := by
@@ -128,7 +63,7 @@ theorem eq_of_orderOf_five [Finite G] {Q W : Subgroup G} {k z : G} (hQ : Nat.car
       rw [← h] at hq
       exact mem_centralizer_singleton_iff'.mp (Subgroup.mem_inf.mp hq).2
   have hCQ : Nat.card ↥(Q ⊓ Subgroup.centralizer {k}) = 2 := by
-    have hmod := card_modEq_card_inf_centralizer hk5 hkQ
+    have hmod := F112B3.card_modEq_card_inf_centralizer hk5 hkQ
     obtain ⟨b, hb, hcb⟩ := exists_card_eq_two_pow hQ (inf_le_left : Q ⊓ _ ≤ Q)
     rw [hQ, hcb] at hmod
     interval_cases b
@@ -149,7 +84,7 @@ theorem eq_of_orderOf_five [Finite G] {Q W : Subgroup G} {k z : G} (hQ : Nat.car
     rw [hb, Subgroup.mem_bot] at this
     calc k * q = k * q * k⁻¹ * q⁻¹ * (q * k) := by group
       _ = q * k := by rw [this, one_mul]
-  have hmodW := card_modEq_card_inf_centralizer hk5 hkW
+  have hmodW := F112B3.card_modEq_card_inf_centralizer hk5 hkW
   obtain ⟨a, ha, hca⟩ := exists_card_eq_two_pow hQ hWQ
   by_cases hzW : z ∈ W
   · have hWC : Nat.card ↥(W ⊓ Subgroup.centralizer {k}) = 2 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5AutMain
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,15 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.F7
   CFSG.Quasithin.F6.GoldAmL CFSG.Quasithin.F6.GoldAmL4 CFSG.Quasithin.F6.GoldAmN
 
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ G₁' G₂' : Subgroup D}
-
-omit [Finite D] in
-theorem aut_conj_mem_sup {N N' : Subgroup D} (g : D)
-    (hN : ∀ n ∈ N, g * n * g⁻¹ ∈ N ⊔ N') (hN' : ∀ n ∈ N', g * n * g⁻¹ ∈ N ⊔ N') :
-    ∀ m ∈ N ⊔ N', g * m * g⁻¹ ∈ N ⊔ N' := by
-  intro m hm
-  have : N ⊔ N' ≤ (N ⊔ N').comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun n hn => hN n hn) (fun n hn => hN' n hn)
-  exact this hm
 
 omit [Finite D] in
 theorem normalizer_sup_conj {K K' N : Subgroup D} (hle : K' ≤ K) (hi : K'.relIndex K = 2)
@@ -45,7 +38,7 @@ theorem normalizer_sup_conj {K K' N : Subgroup D} (hle : K' ≤ K) (hi : K'.relI
       g * m * g⁻¹ ∈ N ⊔ N.map (MulAut.conj τ).toMonoidHom := fun g hg =>
     aut_conj_mem_sup g (fun n hn => Subgroup.mem_sup_left (hK'N g hg n hn))
       (fun n hn => Subgroup.mem_sup_right (hK'N' g hg n hn))
-  have hτ2 : τ * τ ∈ K' := mul_self_mem_of_relIndex_two hi hτK
+  have hτ2 : τ * τ ∈ K' := mul_self_mem_of_relIndex_eq_two hi hτK
   have hτM : ∀ m ∈ N ⊔ N.map (MulAut.conj τ).toMonoidHom,
       τ * m * τ⁻¹ ∈ N ⊔ N.map (MulAut.conj τ).toMonoidHom := aut_conj_mem_sup τ
     (fun n hn => Subgroup.mem_sup_right (hN'mem n hn))
@@ -136,10 +129,10 @@ theorem exists_A_tuple5' (hvA : Vertex G₁ (G₁ ⊓ G₂)) {G₁' : Subgroup D
     omega
   have hT'card : Nat.card ↥(G₁' ⊓ G₂) = 32 := card_of_shape hv₁ ε'
   have hTcard : Nat.card ↥(G₁ ⊓ G₂) = 64 := by
-    have := card_eq_of_relIndex_two hT'T hidxT
+    have := card_of_relIndex_two hT'T hidxT
     omega
   have hQ₁card : Nat.card ↥(pCoreOf 2 G₁) = 32 := by
-    have := card_eq_of_relIndex_two hvA.pCoreOf_le hvA.relIndex_pCoreOf_T
+    have := card_of_relIndex_two hvA.pCoreOf_le hvA.relIndex_pCoreOf_T
     omega
   have hEcard : Nat.card ↥(pCoreOf 2 G₁') = 16 := by
     rw [Nat.card_congr ε'.toEquiv, Nat.card_congr (Multiplicative.toAdd (α := V4)),
@@ -206,7 +199,7 @@ theorem exists_A_tuple5' (hvA : Vertex G₁ (G₁ ⊓ G₂)) {G₁' : Subgroup D
   have c2 : ρ₀ * ρ₀ ∈ Subgroup.closure ({a, b} : Set D) := by
     rw [hEeq]
     apply hQ₁E
-    exact ⟨(pCoreOf 2 G₁).mul_mem hρ₀Q hρ₀Q, mul_self_mem_of_relIndex_two hi₁ hρ₀G₁⟩
+    exact ⟨(pCoreOf 2 G₁).mul_mem hρ₀Q hρ₀Q, mul_self_mem_of_relIndex_eq_two hi₁ hρ₀G₁⟩
   obtain ⟨r, hrE, hρ2, hρx, hρs, hcase⟩ := exists_rho_A hA hcard' n1 n2 n3 c1 c2
   have hrE' : r ∈ pCoreOf 2 G₁' := hEeq ▸ hrE
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = ρ₀ * r := ⟨_, rfl⟩
@@ -367,7 +360,7 @@ theorem exists_B_tuple (H : SubAmalgam G₁ G₂ G₁' G₂') {a b s x ρ : D} (
   have hv₂ := H.vertex₂
   have hcardT : Nat.card ↥(G₁' ⊓ G₂') = 64 := by rw [← hTeq]; exact hcard
   have hQ₂card : Nat.card ↥(pCoreOf 2 G₂') = 32 := by
-    have := card_eq_of_relIndex_two hv₂.pCoreOf_le hv₂.relIndex_pCoreOf_T
+    have := card_of_relIndex_two hv₂.pCoreOf_le hv₂.relIndex_pCoreOf_T
     omega
   have hQ₂T : pCoreOf 2 G₂' ≤ φ.range := by rw [hrange]; exact hv₂.pCoreOf_le
   have hmapN : ((pCoreOf 2 G₂').comap φ).map φ = pCoreOf 2 G₂' :=

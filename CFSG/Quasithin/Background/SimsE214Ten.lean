@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.SimsE2Dih
 public import CFSG.Quasithin.Background.SimsE214Eleven
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalBender
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,24 +24,9 @@ theorem r_pow {n : ℕ} (k : ZMod n) (m : ℕ) :
   | zero => rw [pow_zero, Nat.cast_zero, zero_mul, DihedralGroup.r_zero]
   | succ m ih => rw [pow_succ, ih, DihedralGroup.r_mul_r, Nat.cast_succ, add_mul, one_mul]
 
-theorem exists_eq_sr {n : ℕ} (hn : Odd n) {x : DihedralGroup n} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    ∃ i, x = DihedralGroup.sr i := by
-  rcases x with i | i
-  · exfalso
-    apply hx1
-    rw [DihedralGroup.r_mul_r, DihedralGroup.one_def, DihedralGroup.r.injEq] at hx
-    rw [E2.eq_zero_of_add_self_eq_zero hn hx, DihedralGroup.r_zero]
-  · exact ⟨i, rfl⟩
-
 theorem sr_mul_sr_pow {n : ℕ} (i j : ZMod n) :
     (DihedralGroup.sr i * DihedralGroup.sr j) ^ n = 1 := by
   rw [DihedralGroup.sr_mul_sr, r_pow, ZMod.natCast_self, zero_mul, DihedralGroup.r_zero]
-
-theorem two_ne_zero_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by rw [Nat.cast_ofNat]; exact h
-  rw [CharP.cast_eq_zero_iff (ZMod p) p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
 
 theorem r_one_mem_of_normal {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {K : Subgroup (DihedralGroup p)} (hK : K.Normal) {z : DihedralGroup p} (hz : z ∈ K)
@@ -604,7 +593,7 @@ theorem e214_ten {Γ : Type} [Group Γ] [Finite Γ] (H T M V : Subgroup Γ)
         intro a ha
         have hγa : γ a = a := by
           rw [hρc]
-          exact pow_apply_eq (hyK a ha) _
+          exact F112Crit.autPow_apply_eq (hyK a ha) _
         have : a ∈ fixSub γ := hγa
         rw [hfree] at this
         exact this

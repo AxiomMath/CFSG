@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixC
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltPair
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -106,7 +107,7 @@ theorem altPair_of_sec3_six [Finite G] (hc : Sec3 A R T g)
     (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) (h2 : Asc76Theorem2)
     (e : ↥A ≃* alternatingGroup (Fin 6)) : AltPair 6 A (rightConjugate A g) := by
   obtain ⟨np⟩ := exists_sixPair hc h32 h4 h34 h2 e
-  have hKt := tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
   have hgK : g ∉ normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
     rw [normalizer_centralizer_eq hc.hyp.standard]
     exact hc.not_mem

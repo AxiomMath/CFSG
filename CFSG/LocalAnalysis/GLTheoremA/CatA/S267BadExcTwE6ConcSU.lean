@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -110,15 +112,6 @@ theorem sq_sub_trace_smul_add_one {X : Matrix (Fin 2) (Fin 2) K} (hX : X.det = 1
     simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two] <;>
     first | linear_combination hX | linear_combination (-1 : K) * hX | linear_combination (0 : K) * hX
 
-theorem one_add_pow_of_sq_eq_zero {m : ℕ} {N : Matrix (Fin m) (Fin m) K} (hN : N * N = 0)
-    (k : ℕ) : (1 + N) ^ k = 1 + (k : K) • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, add_mul, one_mul, mul_add, mul_one, smul_mul_assoc, hN, smul_zero,
-      add_zero, Nat.cast_succ, add_smul, one_smul]
-    abel
-
 theorem eq_one_of_trace_eq_two {X : Matrix (Fin 2) (Fin 2) K} (hX : X.det = 1) {p : ℕ}
     (hp : (p : K) ≠ 0) (hXp : X ^ p = 1) (ht : X.trace = 2) : X = 1 := by
   have hCH := sq_sub_trace_smul_add_one hX
@@ -130,7 +123,7 @@ theorem eq_one_of_trace_eq_two {X : Matrix (Fin 2) (Fin 2) K} (hX : X.det = 1) {
       module
     rw [e, hCH]
   have hXN : X = 1 + N := by rw [hNdef]; abel
-  rw [hXN, one_add_pow_of_sq_eq_zero hN, add_eq_left] at hXp
+  rw [hXN, one_add_pow_of_sq_zero hN, add_eq_left] at hXp
   have hN0 : N = 0 := by
     have h := congrArg (fun Y => (p : K)⁻¹ • Y) hXp
     simpa [smul_smul, inv_mul_cancel₀ hp] using h
@@ -456,15 +449,6 @@ theorem card_blk23 : blk23.card = 2 := rfl
 
 theorem card_blk45 : blk45.card = 2 := rfl
 
-theorem mul_three_eq {G : Type*} [Group G] {a₀ a₁ a₂ b₀ b₁ b₂ : G} (h01 : b₀ * a₁ = a₁ * b₀)
-    (h02 : b₀ * a₂ = a₂ * b₀) (h12 : b₁ * a₂ = a₂ * b₁) :
-    a₀ * b₀ * (a₁ * b₁) * (a₂ * b₂) = a₀ * a₁ * a₂ * (b₀ * b₁ * b₂) := by
-  calc a₀ * b₀ * (a₁ * b₁) * (a₂ * b₂) = a₀ * (b₀ * a₁) * (b₁ * a₂) * b₂ := by group
-    _ = a₀ * (a₁ * b₀) * (a₂ * b₁) * b₂ := by rw [h01, h12]
-    _ = a₀ * a₁ * (b₀ * a₂) * b₁ * b₂ := by group
-    _ = a₀ * a₁ * (a₂ * b₀) * b₁ * b₂ := by rw [h02]
-    _ = a₀ * a₁ * a₂ * (b₀ * b₁ * b₂) := by group
-
 @[expose] noncomputable def blockTripleHom (M : Su K ℓ f 2) (hM : orderOf M = p) :
     (Fin 3 → Multiplicative (ZMod p)) →* Su K ℓ f 6 where
   toFun x := pairBlock blk01 card_blk01 (powHom M hM (x 0)) * pairBlock blk23 card_blk23 (powHom M hM (x 1)) *
@@ -472,7 +456,7 @@ theorem mul_three_eq {G : Type*} [Group G] {a₀ a₁ a₂ b₀ b₁ b₂ : G} (
   map_one' := by simp
   map_mul' x y := by
     simp only [Pi.mul_apply, map_mul]
-    refine mul_three_eq ?_ ?_ ?_
+    refine comm_rearr ?_ ?_ ?_
     · exact commute_of_mem_coordBlockSU (pairBlock_mem _ _ _)
         (coordBlockSU_mono (J := blk23) (by decide) (pairBlock_mem _ _ _))
     · exact commute_of_mem_coordBlockSU (pairBlock_mem _ _ _)

@@ -241,7 +241,7 @@ theorem false_of_B_p810_J2 (hB : B_p810_J2) (hG : C3Hyp G) (hnot : ¬ centralize
   have hcomp : ∀ J : Subgroup (Mb (centralizer ({v} : Set G))), CFSG.IsComponent J →
       InC2 ↥J ∨ InU2 ↥J := fun J hJ => hG.lt2o.2 v h.v_two J hJ
   exact hB (Mb (centralizer ({v} : Set G))) hgen hcomp (zCof v) h.zC_two (zCof_mem_center v)
-    (h.pCore_eq hnot) (CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥(centralizer ({v} : Set G)))
+    (h.pCore_eq hnot) (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥(centralizer ({v} : Set G)))
     (imgM (centralizer ({v} : Set G)) W) h.Sb_syl h.card_Sb h.Sb_center
     (imgM (centralizer ({v} : Set G)) (W0 M W Ebar)) (imgM_mono W0_le_W) h.zC_mem_Vb h.card_Vb h.Vb_sq_comm
     h.Pperf h.Pperf_perfect h.three_dvd_card_Pperf

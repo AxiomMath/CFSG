@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourSc
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourNonInner
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralityTw
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoModel
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 
 public section
 
@@ -23,50 +24,6 @@ set_option linter.unusedSectionVars false
 section Sc
 
 
-private theorem e6W0FourWord_foldl_reflectWeight (l : Fin Tag.E6.rank) :
-    e6W0FourWord.foldl (fun ν j => reflectWeight j ν) (Pi.single l 1) =
-      -(Pi.single (e6RhoFour l) 1 : Fin Tag.E6.rank → ℤ) := by
-  fin_cases l <;> decide +kernel
-
-private theorem foldr_e6StarS_w0 {k : Type} [Field k] (v : Fin Tag.E6.rank → kˣ) :
-    e6W0FourWord.foldr e6StarS v = fun l => (v (e6RhoFour l))⁻¹ := by
-  funext l
-  have h1 : e6WtEval (e6W0FourWord.foldr e6StarS v) (Pi.single l 1) =
-      e6W0FourWord.foldr e6StarS v l := by
-    simp [e6WtEval, Pi.single_apply]
-  rw [← h1, e6WtEval_foldr, e6W0FourWord_foldl_reflectWeight]
-  simp [e6WtEval, Pi.single_apply, zpow_neg]
-
-private theorem twE6Two_sigma_minTorus {k : Type} [Field k] (θ : k →+* k)
-    (u : Fin Tag.E6.rank → kˣ) :
-    TwistedE6.sigma k θ (minTorus e6Data_valid k u) =
-      minTorus e6Data_valid k (fun l => Units.map θ.toMonoidHom (u (e6RhoFour l))) := by
-  induction u using CFSG.LieType.Chevalley.ExceptionalCover.torusVec_induction with
-  | h1 =>
-    have e : (fun l => Units.map θ.toMonoidHom ((1 : Fin Tag.E6.rank → kˣ) (e6RhoFour l))) = 1 := by
-      funext l
-      simp
-    rw [map_one, map_one, e, map_one]
-  | hmul t t' ht ht' =>
-    have e : (fun l => Units.map θ.toMonoidHom ((t * t') (e6RhoFour l))) =
-        (fun l => Units.map θ.toMonoidHom (t (e6RhoFour l))) *
-          fun l => Units.map θ.toMonoidHom (t' (e6RhoFour l)) := by
-      funext l
-      simp
-    rw [map_mul, map_mul, ht, ht', e, map_mul]
-  | hsingle a s =>
-    have e : (fun l => Units.map θ.toMonoidHom
-        ((Pi.mulSingle a s : Fin Tag.E6.rank → kˣ) (e6RhoFour l))) =
-        Pi.mulSingle (e6RhoFour a) (Units.map θ.toMonoidHom s) := by
-      funext l
-      by_cases hl : l = e6RhoFour a
-      · subst hl
-        simp [e6RhoFour_apply_apply]
-      · have : e6RhoFour l ≠ a := fun h => hl (by rw [← h, e6RhoFour_apply_apply])
-        simp [Pi.mulSingle_eq_of_ne hl, Pi.mulSingle_eq_of_ne this]
-    rw [e, minTorus_mulSingle, minTorus_mulSingle, TwistedE6.sigma_hm]
-    rfl
-
 @[expose] noncomputable def twE6NSc (k : Type) [Field k] : e6Data_valid.minGroup k :=
   e6NWord k e6W0FourWord
 
@@ -80,7 +37,7 @@ private theorem twistSc_apply {k : Type} [Field k] (θ : k →+* k) (g : e6Data_
 theorem twistSc_minTorus {k : Type} [Field k] (θ : k →+* k) (u : Fin Tag.E6.rank → kˣ) :
     twistSc θ (minTorus e6Data_valid k u) =
       minTorus e6Data_valid k (fun l => (Units.map θ.toMonoidHom (u l))⁻¹) := by
-  rw [twistSc_apply, twE6Two_sigma_minTorus, twE6NSc, nWord_conj_minTorus, foldr_e6StarS_w0]
+  rw [twistSc_apply, LieType.SeitzGeneration.ExcHighThree.twl_sigma_minTorus, twE6NSc, nWord_conj_minTorus, foldr_e6StarS_w0]
   congr 1
   funext l
   simp [e6RhoFour_apply_apply]
@@ -106,23 +63,6 @@ private theorem twistSc_center {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ 
   obtain ⟨v, rfl, hv3⟩ := exists_minTorus_of_mem_center_E6 hz
   exact twistSc_minTorus_of_pow_three θ hθ v hv3
 
-private theorem sigma_minBC {k k' : Type} [Field k] [Field k'] (ι : k →+* k') (θ : k →+* k)
-    (θ' : k' →+* k') (h : θ'.comp ι = ι.comp θ) (g : e6Data_valid.minGroup k) :
-    TwistedE6.sigma k' θ' (minBC e6Data_valid ι g) =
-      minBC e6Data_valid ι (TwistedE6.sigma k θ g) := by
-  have hh : (TwistedE6.sigma k' θ').comp (minBC e6Data_valid ι) =
-      (minBC e6Data_valid ι).comp (TwistedE6.sigma k θ) := by
-    refine MonoidHom.eq_of_eqOn_dense (closure_xm_simple_eq_top e6Data_valid k) ?_
-    rintro _ ⟨i, c, rfl | rfl⟩
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_single, TwistedE6.sigma_xm_single, TwistedE6.sigma_xm_single, minBC_xm_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_neg_single, TwistedE6.sigma_xm_neg_single, TwistedE6.sigma_xm_neg_single,
-        minBC_xm_neg_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-  exact DFunLike.congr_fun hh g
-
 section Finite
 
 variable {k : Type} [Field k] [Finite k] [CharP k 2]
@@ -131,7 +71,7 @@ private theorem e6Isogeny_twE6NSc :
     ((e6Isogeny k (twE6NSc k) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
       canonicalRep (coxeterSystem Tag.E6) k e6W0Four := by
   rw [twE6NSc, e6Isogeny_nWord, e6W0Four,
-    CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo]
+    RankThree.PartOne.KE.qplus_canonicalRep_wordProd]
 
 theorem e6Isogeny_twistSc (θ : k →+* k) (g : e6Data_valid.minGroup k) :
     ((e6Isogeny k (twistSc θ g) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
@@ -167,7 +107,7 @@ theorem exists_twistSc_fixed_lift (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ : 
     have : Fintype K := Fintype.ofFinite K
     have h := FiniteField.pow_card c
     rw [← Nat.card_eq_fintype_card, hK] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, ← pow_mul]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, ← pow_mul]
     exact h
   have hk4 : 4 ≤ Nat.card K := hK.ge
   obtain ⟨⟨sK, hsKfix⟩, hsK⟩ : t ∈ (e6IsogenyFixed σ.toRingHom).range := by
@@ -181,7 +121,7 @@ theorem exists_twistSc_fixed_lift (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ : 
   rw [← hθkdef] at hLang ⊢
   have hθkc : ∀ c, θk c = c ^ 2 := fun c => by rw [hθkdef, iterateFrobenius_two_one]
   have hcomp : θk.comp ι = ι.comp σ.toRingHom := RingHom.ext fun c => by
-    simp only [RingHom.comp_apply, hθkc, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ,
+    simp only [RingHom.comp_apply, hθkc, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ,
       map_pow]
   have hn : ((e6Isogeny k (twE6NSc k) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
       canonicalRep (coxeterSystem Tag.E6) k e6W0Four := e6Isogeny_twE6NSc
@@ -410,11 +350,11 @@ theorem toralRootGroup_lang_tw (a : Fin Tag.E6.rank → Lˣ) :
         exact IsRoot.neg hα
       · dsimp only
         rw [twE6W0_smul_permLattice]
-        exact (rootChar_neg_vec_E6Four (τ := Tag.E6) a α).trans
+        exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (τ := Tag.E6) a α).trans
           (by have h : rootChar a α = 1 := hαa i; rw [h, inv_one])
     · rintro ⟨hβ, hβa⟩
       refine ⟨-β, ⟨IsRoot.neg hβ, fun i => ?_⟩, ?_⟩
-      · exact (rootChar_neg_vec_E6Four (τ := Tag.E6) a β).trans
+      · exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (τ := Tag.E6) a β).trans
           (by have h : rootChar a β = 1 := hβa i; rw [h, inv_one])
       · simp only
         rw [twE6W0_smul_permLattice, neg_neg]

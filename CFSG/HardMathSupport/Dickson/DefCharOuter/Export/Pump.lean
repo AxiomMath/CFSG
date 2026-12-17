@@ -1,37 +1,15 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterCoreFree
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export
 
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.HardMathSupport.Dickson.I271 (mulAut_mul_conj_mul_inv conj_injective_of_center_bot)
-
-theorem exists_zpow_mul_of_mem_closure_pair {G : Type*} [Group G] {β β' : G}
-    (h : Commute β β') {y : G} (hy : y ∈ Subgroup.closure ({β, β'} : Set G)) :
-    ∃ a b : ℤ, y = β ^ a * β' ^ b := by
-  induction hy using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨a, b, rfl⟩ := ihx
-    obtain ⟨c, d, rfl⟩ := ihy
-    refine ⟨a + c, b + d, ?_⟩
-    have hc : Commute (β' ^ b) (β ^ c) := (h.zpow_zpow c b).symm
-    calc β ^ a * β' ^ b * (β ^ c * β' ^ d) = β ^ a * (β' ^ b * β ^ c) * β' ^ d := by group
-      _ = β ^ a * (β ^ c * β' ^ b) * β' ^ d := by rw [hc.eq]
-      _ = β ^ (a + c) * β' ^ (b + d) := by rw [zpow_add, zpow_add]; group
-  | inv x _ ih =>
-    obtain ⟨a, b, rfl⟩ := ih
-    refine ⟨-a, -b, ?_⟩
-    have hc : Commute (β ^ a) (β' ^ b) := h.zpow_zpow a b
-    rw [mul_inv_rev, zpow_neg, zpow_neg]
-    exact hc.inv_inv.eq.symm
 
 theorem exists_int_mul_eq_one_add {p : ℕ} (hp : p.Prime) {b : ℤ} (hb : ¬ (p : ℤ) ∣ b) :
     ∃ u v : ℤ, u * b + v * p = 1 := by
@@ -57,7 +35,7 @@ theorem exists_inner_on_fixSubgroup_of_pump {p : ℕ} (hp : p.Prime) {S : Type} 
     ∃ s ∈ fixSubgroup β, ∀ x ∈ fixSubgroup β, β' x = s * x * s⁻¹ := by
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (MulAut S) := MulEquiv.finite_left
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hβp : β ^ p = 1 := hβ ▸ pow_orderOf_eq_one β
   have hzfix : ∀ (k : ℤ) (x : S), β x = x → (β ^ k) x = x := by
     intro k x hx
@@ -76,7 +54,7 @@ theorem exists_inner_on_fixSubgroup_of_pump {p : ℕ} (hp : p.Prime) {S : Type} 
     have hβ'E : β' ∈ E := Subgroup.subset_closure (by simp)
     have hexp : ∀ a ∈ E, a ^ p = 1 := by
       intro a ha
-      obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_mem_closure_pair hcm ha
+      obtain ⟨i, j, rfl⟩ := StandardType.mem_closure_pair_zpow_mul hcm ha
       rw [(hcm.zpow_zpow i j).mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
         mul_comm i, mul_comm j, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, hβp, hβ', one_zpow,
         one_zpow, one_mul]
@@ -88,7 +66,7 @@ theorem exists_inner_on_fixSubgroup_of_pump {p : ℕ} (hp : p.Prime) {S : Type} 
       have := Subgroup.card_lt_of_lt hlt
       rwa [Nat.card_zpowers, hβ] at this
     obtain ⟨e, ⟨heE, heI⟩, he1⟩ := hE E hexp hcard
-    obtain ⟨a, b, rfl⟩ := exists_zpow_mul_of_mem_closure_pair hcm heE
+    obtain ⟨a, b, rfl⟩ := StandardType.mem_closure_pair_zpow_mul hcm heE
     obtain ⟨t, ht⟩ := heI
     by_cases hb : (p : ℤ) ∣ b
     · exfalso
@@ -119,7 +97,7 @@ theorem exists_inner_on_fixSubgroup_of_pump {p : ℕ} (hp : p.Prime) {S : Type} 
         (Commute.self_zpow β a).mul_right (hcm.zpow_right b)
       have hsfix : β s = s := by
         apply hinj
-        rw [← mulAut_mul_conj_mul_inv β s, hconj]
+        rw [← mul_conj_mul_inv β s, hconj]
         rw [(hcβ.zpow_right u).eq, mul_inv_cancel_right]
       have hsC : s ∈ fixSubgroup β := mem_fixSubgroup.2 hsfix
       refine ⟨s, hsC, fun x hx => ?_⟩

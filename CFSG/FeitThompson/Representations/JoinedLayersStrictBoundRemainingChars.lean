@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 import CFSG.FeitThompson.Representations.CentralActionCasesComplementOrderBound
 import CFSG.FeitThompson.Representations.FreeCentralSectionInducedLayerIrreducible
 import CFSG.FeitThompson.Foundations.FittingContainsCentralizerSolvable
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 

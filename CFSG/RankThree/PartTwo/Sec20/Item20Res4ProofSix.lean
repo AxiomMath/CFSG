@@ -12,6 +12,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec3.Item321
 
 public section
 
@@ -24,14 +30,6 @@ open scoped commutatorElement Pointwise
 namespace Res4
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_omegaZOf_of_le_normalizer {X Y : Subgroup G}
-    (h : Y ≤ Subgroup.normalizer (X : Set G)) :
-    Y ≤ Subgroup.normalizer (Sec3.omegaZOf (CFSG.Open.pCoreOf 2 X) : Set G) := by
-  have : (CFSG.omegaOneCenter (⊤ : Subgroup ↥(CFSG.Open.pCoreOf 2 X))).Characteristic :=
-    omegaOneCenter_top_characteristic
-  exact (h.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
 
 theorem exists_mul_of_mem_sup {T B Q : Subgroup G} (hQT : Q ≤ T)
     (hBQ : B ≤ Subgroup.normalizer (Q : Set G))
@@ -57,7 +55,7 @@ theorem commutator_sup_le {Ω B Q : Subgroup G} (hBQ : B ≤ Subgroup.normalizer
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right B Q hBQ]
     exact hx
   obtain ⟨b, hb, q, hq, rfl⟩ := h2
-  rw [Res3.commutatorElement_mul_right]
+  rw [commutatorElement_mul_right']
   have : ⁅ω, q⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact (hQΩ q hq ω hω).symm
@@ -67,7 +65,7 @@ theorem commutator_sup_le {Ω B Q : Subgroup G} (hBQ : B ≤ Subgroup.normalizer
 theorem mem_normalizer_sup_of [Finite G] {P Q : Subgroup G} {g : G}
     (hP : ∀ x ∈ P, g * x * g⁻¹ ∈ P ⊔ Q) (hQ : g ∈ Subgroup.normalizer (Q : Set G)) :
     g ∈ Subgroup.normalizer ((P ⊔ Q : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩
@@ -102,7 +100,7 @@ theorem item206One_core {G : Type} [Group G] [Finite G] (h321 : Sec3.Sims321.Ite
   have hAM : A ≤ M := le_of_hyp201 hT.toHyp201
   have hBM : B ≤ M := inf_le_left.trans hAM
   have hHM : H ≤ M := sup_le hTM hBM
-  have hQT : Q ≤ T := pCoreOf_le_of_isSylowOf hT.sylow
+  have hQT : Q ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hMQ : M ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M
@@ -113,7 +111,7 @@ theorem item206One_core {G : Type} [Group G] [Finite G] (h321 : Sec3.Sims321.Ite
   have hQS : Q ≤ S := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hQT.trans le_sup_left) (hHM.trans hMQ) hQ2
   have hTH : CFSG.ABGLocalTools.IsSylowOf 2 T H := hT.sylow.of_le le_sup_left hHM
-  have hST : S ≤ T := pCoreOf_le_of_isSylowOf hTH
+  have hST : S ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hTH
   have hSM : S ≤ M := hSH.trans hHM
   have hMR : M ≤ Subgroup.normalizer ((B ⊔ Q : Subgroup G) : Set G) := hBn
   have hBQ : B ≤ Subgroup.normalizer (Q : Set G) := hBM.trans hMQ
@@ -143,9 +141,9 @@ theorem item206One_core {G : Type} [Group G] [Finite G] (h321 : Sec3.Sims321.Ite
     le_antisymm (Res4.commutator_sup_le hBQ hQc) (Subgroup.commutator_mono le_rfl le_sup_left)
   have hMW : M ≤ Subgroup.normalizer (W : Set G) := by
     rw [← hWeq]
-    exact Res3.le_normalizer_commutator hMΩM hMR
+    exact LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hMΩM hMR
   obtain ⟨⟨v, hv⟩, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Res4.inf_centralizer_ne_bot hS2 ((hWΩM.trans hΩMQ).trans hQS) (hSM.trans hMW) hW1)
+    (inf_centralizer_ne_bot_of_normalized hS2 ((hWΩM.trans hΩMQ).trans hQS) (hSM.trans hMW) hW1)
   have hcop : Nat.Coprime (Nat.card B) (Nat.card ΩM) := by
     obtain ⟨k, hk⟩ := (hQ2.to_le hΩMQ).exists_card_eq
     rw [h9, hk]
@@ -258,9 +256,9 @@ theorem item206One_core {G : Type} [Group G] [Finite G] (h321 : Sec3.Sims321.Ite
     have hZS : zTwenty T ≤ Sec3.omegaZOf S := by
       rintro _ ⟨z, hz, rfl⟩
       have hzQ : (z : G) ∈ Q := hΩMQ (hZΩM ⟨z, hz, rfl⟩)
-      rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hz
+      rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hz
       refine ⟨⟨z, hQS hzQ⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff]
+      rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff]
       refine ⟨Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, Subtype.ext ?_⟩
       · have h1 := congrArg Subtype.val (Subgroup.mem_center_iff.mp hz.1 ⟨y, hST y.2⟩)
         exact h1
@@ -271,7 +269,7 @@ theorem item206One_core {G : Type} [Group G] [Finite G] (h321 : Sec3.Sims321.Ite
     rintro _ ⟨m, -, rfl⟩
     rw [conj_pow, hc3, mul_one, mul_inv_cancel]
   have hBV : B ≤ Subgroup.normalizer ((⁅Ω, K⁆ : Subgroup G) : Set G) :=
-    Res3.le_normalizer_commutator hBΩ (hBM.trans hMK)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hBΩ (hBM.trans hMK)
   have hKBΩ : ∀ k ∈ K, ∀ b ∈ B, ∀ ω ∈ Ω, ⁅k, b⁆ * ω = ω * ⁅k, b⁆ :=
     fun k hk b hb ω hω => hRΩ ω hω _ (hOKX (hKB k hk b hb))
   have htr' : ∀ d ∈ B, ∀ d' ∈ B, d ≠ 1 → d' ≠ 1 → ∃ t : G,
@@ -298,13 +296,13 @@ theorem item206One_core {G : Type} [Group G] [Finite G] (h321 : Sec3.Sims321.Ite
       exact Res4.jG_zero_eq_of_le hST hJT
     have hT1 : T ≠ ⊥ := by
       intro hbot
-      have := pCoreOf_le_of_isSylowOf hT.sylow
+      have := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow
       rw [hbot, le_bot_iff] at this
       exact pCoreOf_ne_bot_of_isMaximalTwoLocal hM this
     have : (CFSG.higherElemThompson T 0).Characteristic := higherElemThompson_zero_characteristic
     have hTJ : T ≤ Subgroup.normalizer (Sec3.thompsonOf T : Set G) :=
       Subgroup.le_normalizer.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
     have hKJ : K ≤ Subgroup.normalizer (Sec3.thompsonOf T : Set G) := by
       rw [← hJeq]
       exact le_sup_left.trans hJ

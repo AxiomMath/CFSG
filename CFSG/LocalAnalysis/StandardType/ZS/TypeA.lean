@@ -62,7 +62,7 @@ theorem rank_map_cartanMatrix_A (ℓ : ℕ) :
       have h := LinearMap.finrank_range_add_finrank_ker f
       rw [hfker, finrank_span_singleton hv] at h
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
-      rw [Matrix.rank, ← hf]
+      rw [← Matrix.finrank_range_mulVecLin, ← hf]
       omega
     exact hrank
   · rw [ite_eq_right hp]

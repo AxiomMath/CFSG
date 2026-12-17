@@ -57,7 +57,7 @@ theorem exists_conj_into_frame_torus_pm {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 �
     (fun x => by rw [F.hnw]; exact F.hw x) (d4T36M_sub_det_ne_zero hε hq1) htT
   set Fh := twistHom TwistTag.D4 L F.Fr with hFh
   set c' := F.g0 * s * g₁⁻¹ with hc'
-  have hsA : s ∈ adjointGroup TwistTag.D4.tag L := torusGroup_le_adjointGroup' hsT
+  have hsA : s ∈ adjointGroup TwistTag.D4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hsT
   have hc'A : c' ∈ adjointGroup TwistTag.D4.tag L :=
     mul_mem (mul_mem F.hg0C hsA) (inv_mem hg₁C)
   have hg₁' : Fh g₁ = g₁ * n₁ := by rw [hFh, hFr]; exact hg₁

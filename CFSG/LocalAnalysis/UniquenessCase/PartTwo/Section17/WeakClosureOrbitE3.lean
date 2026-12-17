@@ -69,9 +69,9 @@ theorem four_le_pRank_three_of_four_conj_of_center_eq_bot {M L L₁ L₂ L₃ L�
   have c34 := uc22p22l_barImage_commute hC₃ hC₄ h₃₄
   have c123 := join _ _ _ c13 c23
   have c1234 := join _ _ _ (join _ _ _ c14 c24) c34
-  have s2 := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three c12 (key _ _ c12 hZ₂)
-  have s3 := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three c123 (key _ _ c123 hZ₃)
-  have s4 := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three c1234 (key _ _ c1234 hZ₄)
+  have s2 := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three c12 (key _ _ c12 hZ₂)
+  have s3 := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three c123 (key _ _ c123 hZ₃)
+  have s4 := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three c1234 (key _ _ c1234 hZ₄)
   have hmono := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num)
     (le_top : barImage M L₁ ⊔ barImage M L₂ ⊔ barImage M L₃ ⊔ barImage M L₄ ≤ ⊤)
   rw [pRank_bar2_eq_of_odd (Y := M) Nat.prime_three (by norm_num)] at hmono

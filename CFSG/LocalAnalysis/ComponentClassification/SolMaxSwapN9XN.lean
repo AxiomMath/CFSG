@@ -16,7 +16,7 @@ namespace ExactRho
   (fixAlt σ).map (alternatingGroup (Fin n)).subtype
 
 theorem mem_altFixPerm {n : ℕ} {σ g : Perm (Fin n)} :
-    g ∈ altFixPerm σ ↔ g ∈ alternatingGroup (Fin n) ∧ g.support ⊆ σ.supportᶜ := by
+    g ∈ altFixPerm σ ↔ g ∈ alternatingGroup (Fin n) ∧ g.supportFinset ⊆ σ.supportFinsetᶜ := by
   constructor
   · rintro ⟨k, hk, rfl⟩
     exact ⟨k.2, mem_fixAlt.mp hk⟩
@@ -24,29 +24,29 @@ theorem mem_altFixPerm {n : ℕ} {σ g : Perm (Fin n)} :
     exact ⟨⟨g, h1⟩, mem_fixAlt.mpr h2, rfl⟩
 
 noncomputable def altFixPermEquiv {n : ℕ} (σ : Perm (Fin n)) :
-    alternatingGroup ↥(σ.supportᶜ : Finset (Fin n)) ≃* altFixPerm σ :=
+    alternatingGroup ↥(σ.supportFinsetᶜ : Finset (Fin n)) ≃* altFixPerm σ :=
   (fixAltEquiv σ).trans (Subgroup.equivMapOfInjective (fixAlt σ) (alternatingGroup (Fin n)).subtype
     (alternatingGroup (Fin n)).subtype_injective)
 
-theorem card_altFixPerm {n : ℕ} {σ : Perm (Fin n)} (h2 : 2 ≤ n - σ.support.card) :
-    Nat.card (altFixPerm σ) = (n - σ.support.card).factorial / 2 := by
+theorem card_altFixPerm {n : ℕ} {σ : Perm (Fin n)} (h2 : 2 ≤ n - σ.supportFinset.card) :
+    Nat.card (altFixPerm σ) = (n - σ.supportFinset.card).factorial / 2 := by
   rw [altFixPerm, Subgroup.card_map_of_injective (alternatingGroup (Fin n)).subtype_injective]
   exact card_fixAlt h2
 
-private theorem five_le_card_fixed {n : ℕ} {σ : Perm (Fin n)} (h5 : 5 ≤ n - σ.support.card) :
-    5 ≤ Nat.card ↥(σ.supportᶜ : Finset (Fin n)) := by
+private theorem five_le_card_fixed {n : ℕ} {σ : Perm (Fin n)} (h5 : 5 ≤ n - σ.supportFinset.card) :
+    5 ≤ Nat.card ↥(σ.supportFinsetᶜ : Finset (Fin n)) := by
   rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
   exact h5
 
-theorem isSimpleGroup_altFixPerm {n : ℕ} {σ : Perm (Fin n)} (h5 : 5 ≤ n - σ.support.card) :
+theorem isSimpleGroup_altFixPerm {n : ℕ} {σ : Perm (Fin n)} (h5 : 5 ≤ n - σ.supportFinset.card) :
     IsSimpleGroup (altFixPerm σ) := by
-  have : IsSimpleGroup (alternatingGroup ↥(σ.supportᶜ : Finset (Fin n))) :=
+  have : IsSimpleGroup (alternatingGroup ↥(σ.supportFinsetᶜ : Finset (Fin n))) :=
     alternatingGroup.isSimpleGroup (five_le_card_fixed h5)
   exact (altFixPermEquiv σ).symm.isSimpleGroup
 
-theorem exists_not_comm_altFixPerm {n : ℕ} {σ : Perm (Fin n)} (h5 : 5 ≤ n - σ.support.card) :
+theorem exists_not_comm_altFixPerm {n : ℕ} {σ : Perm (Fin n)} (h5 : 5 ≤ n - σ.supportFinset.card) :
     ∃ a b : altFixPerm σ, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := alt_nonabelian_of_card (Ω := ↥(σ.supportᶜ : Finset (Fin n)))
+  obtain ⟨a, b, hab⟩ := alt_nonabelian_of_card (Ω := ↥(σ.supportFinsetᶜ : Finset (Fin n)))
     ((by norm_num : 4 ≤ 5).trans (five_le_card_fixed h5))
   refine ⟨altFixPermEquiv σ a, altFixPermEquiv σ b, fun h => hab ?_⟩
   apply (altFixPermEquiv σ).injective
@@ -80,7 +80,7 @@ variable {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
   {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)}
 
 theorem card_support_rho (hs : Setting t J n e E D M) (hx : ExactData t J n e F DF f L N)
-    (hρ : IsPermAction θ ρ) : (ρ ⟨f, f_mem_normalizer hs hx⟩).support.card = 4 := by
+    (hρ : IsPermAction θ ρ) : (ρ ⟨f, f_mem_normalizer hs hx⟩).supportFinset.card = 4 := by
   rw [hs.sig.card_support_rho_of_swap hs.cent hs.le hs.pc hs.swap hs.diag θ hρ (hx.FJ hx.fF)
     (f_mem_normalizer hs hx)]
   exact (hs.sig.ofFour hx.FJ hx.Fk hx.DFc hx.Fs).card_support_coreImage_E hx.fF hx.f1
@@ -99,7 +99,7 @@ theorem rho_eq_one_of_mem_core (hs : Setting t J n e E D M) (hn : n = 9)
 theorem rho_mem_altFixPerm (hs : Setting t J n e E D M) (hx : ExactData t J n e F DF f L N)
     (hρ : IsPermAction θ ρ) {z : X} (hz : z ∈ L) :
     ρ ⟨z, L_le_normalizer hs hx hz⟩ ∈ altFixPerm (ρ ⟨f, f_mem_normalizer hs hx⟩) := by
-  have hperfL : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hx.LC hx.Lpc
+  have hperfL : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hx.LC hx.Lpc
   have hLf : L ≤ centralizer ({f} : Set X) := hx.LC.trans inf_le_right
   refine mem_altFixPerm.mpr ⟨IsPermAction.mem_alternatingGroup_of_perfect
     (L_le_normalizer hs hx) hperfL hz, fun ω hω => ?_⟩
@@ -107,7 +107,7 @@ theorem rho_mem_altFixPerm (hs : Setting t J n e E D M) (hx : ExactData t J n e 
   intro hωf
   have h1 := fix_support_rho_of_perfect (f_mem_normalizer hs hx) (f_mul_self hx)
     (card_support_rho hs hx hρ).le (L_le_normalizer hs hx) hLf hperfL hz ω hωf
-  exact (Perm.mem_support.mp hω) h1
+  exact (Perm.mem_supportFinset_iff.mp hω) h1
 
 theorem exists_rho_eq (hs : Setting t J n e E D M) (hn : n = 9)
     (hx : ExactData t J n e F DF f L N) (hρ : IsPermAction θ ρ) {g : Perm (Fin n)}
@@ -117,12 +117,12 @@ theorem exists_rho_eq (hs : Setting t J n e E D M) (hn : n = 9)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLN := L_le_normalizer hs hx
   have hJN := J_le_normalizer hs
-  have hperfL : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hx.LC hx.Lpc
+  have hperfL : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hx.LC hx.Lpc
   obtain ⟨eL⟩ := hx.Ltype
   have hLK : ¬ L ≤ UnbalancedLayer.coreActionKernel M := by
     intro hLK
     have hperfJ : ⁅J, J⁆ = J :=
-      UnbalancedCorr.commutator_eq_of_isPComponent hs.sig.pair.1.2.1 hs.sig.pair.1.2.2.1
+      GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hs.sig.pair.1.2.1 hs.sig.pair.1.2.2.1
     have hJK : ¬ J ≤ UnbalancedLayer.coreActionKernel M :=
       hs.sig.not_le_coreActionKernel_of_swap hs.cent hs.le hs.pc hs.swap hs.diag θ
     have hkJ := mem_coreNOf_of_rho_eq_one_of_not_le hρ hJN (by omega : 5 ≤ n) e hperfJ hJK
@@ -137,7 +137,7 @@ theorem exists_rho_eq (hs : Setting t J n e E D M) (hn : n = 9)
       exact Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr h2))
   have h4 := card_support_rho hs hx hρ
   have hQc : Nat.card (altFixPerm (ρ ⟨f, f_mem_normalizer hs hx⟩)) ≤ (5 : ℕ).factorial / 2 := by
-    have h5 : 2 ≤ n - (ρ ⟨f, f_mem_normalizer hs hx⟩).support.card := by omega
+    have h5 : 2 ≤ n - (ρ ⟨f, f_mem_normalizer hs hx⟩).supportFinset.card := by omega
     have h6 := card_altFixPerm h5
     rw [h4, show n - 4 = 5 by omega] at h6
     exact h6.le

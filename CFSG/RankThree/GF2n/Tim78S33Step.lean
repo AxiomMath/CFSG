@@ -73,7 +73,7 @@ theorem mem_omega_of_swap' {y x : G} (hy2 : y * y = 1) (hyV : conjSubgroup y U =
     exact ⟨⟨u, hu⟩, Subtype.ext hk.symm⟩
   have hKeq : PartTwo.omegaOneSub (conjSubgroup x U) = K := by
     refine Subgroup.eq_of_le_of_card_ge hCK ?_
-    rw [omegaOneSub_conj P.setup.comm, card_conjSubgroup]
+    rw [omegaOneSub_conj P.setup.comm, Stroth80.natCard_conjSubgroup]
     exact hcard
   rw [hKeq]
   exact Subgroup.mem_inf.mpr ⟨hn, Subgroup.mem_centralizer_singleton_iff.mpr hc.symm⟩
@@ -185,7 +185,7 @@ theorem comm_mem_of_invol (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationI
   have hA₀ne : conjSubgroup h (PartTwo.omegaOneSub U) ≠ ⊥ := by
     intro hbot
     apply H.omega_ne_bot
-    have := card_conjSubgroup h (PartTwo.omegaOneSub U)
+    have := Stroth80.natCard_conjSubgroup h (PartTwo.omegaOneSub U)
     rw [hbot, Subgroup.card_bot] at this
     exact Subgroup.eq_bot_of_card_eq _ this.symm
   have hsetup : Setup210 A (conjSubgroup t A) :=
@@ -206,7 +206,7 @@ theorem comm_mem_of_invol (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationI
           rw [omegaOneSub_conj hAc, hA₀]
           intro hb
           apply hA₀ne
-          have := card_conjSubgroup t (conjSubgroup h (PartTwo.omegaOneSub U))
+          have := Stroth80.natCard_conjSubgroup t (conjSubgroup h (PartTwo.omegaOneSub U))
           rw [hb, Subgroup.card_bot] at this
           exact Subgroup.eq_bot_of_card_eq _ this.symm
         rw [← mem_normalizer_omega_iff (Tim78.comm_conj hAc t) (isTI_conjSubgroup hATI t) hL1]

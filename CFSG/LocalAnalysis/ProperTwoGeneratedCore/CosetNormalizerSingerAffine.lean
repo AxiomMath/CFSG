@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerSingerAll
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAbelianNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerOrder168
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -294,39 +298,9 @@ theorem card_eq_card_mul_card_zeroStabilizer (Γ : Subgroup (V ≃ᵃ[ZMod 2] V)
   rw [MulAction.index_stabilizer, horbit, Set.ncard_univ, hstab] at h
   rw [← h, mul_comm]
 
-theorem card_linearEquiv_zmod_two [FiniteDimensional (ZMod 2) V] {e : ℕ}
-    (hV : finrank (ZMod 2) V = e) :
-    Nat.card (V ≃ₗ[ZMod 2] V) = ∏ i : Fin e, (2 ^ e - 2 ^ (i : ℕ)) := by
-  let b : Basis (Fin e) (ZMod 2) V := Module.finBasisOfFinrankEq (ZMod 2) V hV
-  rw [← Nat.card_congr ((Matrix.GeneralLinearGroup.toLin' b).trans
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V)).toEquiv,
-    Matrix.card_GL_field, ZMod.card]
-
 theorem false_of_card_le_prod {e d : ℕ} (he : 1 ≤ e) (he3 : e < 3) (hd : 0 < d)
     (h : 2 ^ e * (2 ^ e - 1) * d ≤ ∏ i : Fin e, (2 ^ e - 2 ^ (i : ℕ))) : False := by
   interval_cases e <;> simp [Fin.prod_univ_succ] at h <;> omega
-
-theorem card_GL_three_zmod_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, Fin.prod_univ_three, ZMod.card]
-  norm_num
-
-theorem isSimpleGroup_GL_three_zmod_two : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
 
 theorem sq_eq_one_or_pow_three_eq_one_of_cubic {R : Type*} [CommRing R] [Algebra (ZMod 2) R]
     {y : R} (h6 : y ^ 6 = 1) (c : ℕ → ZMod 2)
@@ -365,29 +339,6 @@ theorem orderOf_ne_six_GL_three_zmod_two (A : GL (Fin 3) (ZMod 2)) : orderOf A �
   · have := orderOf_dvd_of_pow_eq_one (hpow 3 h)
     rw [hA] at this
     norm_num at this
-
-theorem exists_mul_ne_mul_GL_three_zmod_two : ∃ a b : GL (Fin 3) (ZMod 2), a * b ≠ b * a := by
-  have := isSimpleGroup_GL_three_zmod_two
-  by_contra h
-  push Not at h
-  let _ : CommGroup (GL (Fin 3) (ZMod 2)) := { mul_comm := h }
-  have hp := IsSimpleGroup.prime_card (α := GL (Fin 3) (ZMod 2))
-  rw [card_GL_three_zmod_two] at hp
-  norm_num at hp
-
-theorem le_normalizer_of_subgroupOf_normal {G : Type*} [Group G] {H K : Subgroup G}
-    (hHK : H ≤ K) (hn : (H.subgroupOf K).Normal) : K ≤ Subgroup.normalizer (H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact Subgroup.mem_subgroupOf.mp
-      (hn.conj_mem ⟨h, hHK hh⟩ (Subgroup.mem_subgroupOf.mpr hh) ⟨g, hg⟩)
-  · intro hh
-    have := Subgroup.mem_subgroupOf.mp
-      (hn.conj_mem ⟨g * h * g⁻¹, hHK hh⟩ (Subgroup.mem_subgroupOf.mpr hh) ⟨g⁻¹, K.inv_mem hg⟩)
-    simpa [mul_assoc] using this
 
 local instance factPrimeSeven : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
 
@@ -514,7 +465,7 @@ theorem binary_affine_normal_singer_solvable_or_projective_seven {e : ℕ} (he :
     by_contra hne
     rcases Nat.lt_or_ge e 3 with hlt | hge
     · have hle : Nat.card Γ ≤ Nat.card (V ≃ₗ[ZMod 2] V) := Nat.card_le_card_of_injective L hLinj
-      rw [card_linearEquiv_zmod_two hV, hcardΓ] at hle
+      rw [GF2Type.Smith1980Orth.W4Sigma.card_linearEquiv_eq_prod hV, hcardΓ] at hle
       exact false_of_card_le_prod he hlt hd hle
     let cψ : (V ≃ₗ[ZMod 2] V) ≃* (GaloisField 2 e ≃ₗ[ZMod 2] GaloisField 2 e) :=
       { toFun := fun g => ψ.symm.trans (g.trans ψ)
@@ -540,7 +491,7 @@ theorem binary_affine_normal_singer_solvable_or_projective_seven {e : ℕ} (he :
     (Matrix.GeneralLinearGroup.toLin' b).trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V)
   have hcardGL : Nat.card (V ≃ₗ[ZMod 2] V) = 168 := by
-    rw [← Nat.card_congr φ.toEquiv, card_GL_three_zmod_two]
+    rw [← Nat.card_congr φ.toEquiv, card_GL_three_two]
   have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup (V ≃ₗ[ZMod 2] V) := φ.symm.isSimpleGroup
   have hd3 : d = 3 := by
@@ -565,11 +516,11 @@ theorem binary_affine_normal_singer_solvable_or_projective_seven {e : ℕ} (he :
   set F : Γ ≃* GL (Fin 3) (ZMod 2) := (MulEquiv.ofBijective L hbij).trans φ.symm with hF
   obtain ⟨h8, -, ℓ, -, hrange, -⟩ :=
     CosetNormalizer.simple_order_168_without_six_projective_seven_recognition
-      (GL (Fin 3) (ZMod 2)) exists_mul_ne_mul_GL_three_zmod_two card_GL_three_zmod_two
+      (GL (Fin 3) (ZMod 2)) exists_mul_ne_mul_GL_three_two card_GL_three_two
       orderOf_ne_six_GL_three_zmod_two
   have hfac : (Nat.card (GL (Fin 3) (ZMod 2))).factorization 7 = 1 := by
-    rw [card_GL_three_zmod_two, show (168 : ℕ) = 7 * 24 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [card_GL_three_two, show (168 : ℕ) = 7 * 24 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_seven,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcardP : Nat.card (T.map φ.symm.toMonoidHom) = 7 ^ (Nat.card (GL (Fin 3) (ZMod 2))).factorization 7 := by
@@ -584,7 +535,7 @@ theorem binary_affine_normal_singer_solvable_or_projective_seven {e : ℕ} (he :
     · have h1 := Sylow.card_eq_index_normalizer P₀
       rw [h8] at h1
       have h2 := (Subgroup.normalizer (P₀ : Set (GL (Fin 3) (ZMod 2)))).card_mul_index
-      rw [← h1, card_GL_three_zmod_two] at h2
+      rw [← h1, card_GL_three_two] at h2
       rw [Subgroup.card_map_of_injective φ.symm.injective, hcardΓ₀, hT7]
       omega
   have hmemN : ∀ g : Γ, F g ∈ Subgroup.normalizer (P₀ : Set (GL (Fin 3) (ZMod 2))) ↔

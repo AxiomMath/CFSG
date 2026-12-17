@@ -8,10 +8,6 @@ public import CFSG.LieType.ChevTwo.InversionCheck
 
 namespace CFSG.LieType.ChevTwo
 
-theorem chev2RankTwoInverts
-    : Chev2RankTwoInverts :=
-  chev2RankTwoInverts_of_certs
-
 namespace GL4Native
 
 def toL (A : Matrix (Fin 4) (Fin 4) (ZMod 2)) : List (ZMod 2) :=
@@ -124,13 +120,6 @@ theorem prodHom_injective (U W : Type) [AddCommGroup U] [Module (ZMod 2) U] [Add
   ext u
   have := congrArg (fun T : (U × W) ≃ₗ[ZMod 2] (U × W) => (T (u, 0)).1) hg
   simpa [prodHom] using this
-
-theorem neg_eq_self_of_zmod2 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (y : V) : -y = y := by
-  have h2 : y + y = 0 := by
-    rw [← two_smul (ZMod 2) y]
-    have h0 : (2 : ZMod 2) = 0 := rfl
-    rw [h0, zero_smul]
-  exact (eq_neg_of_add_eq_zero_left h2).symm
 
 end OffNative
 

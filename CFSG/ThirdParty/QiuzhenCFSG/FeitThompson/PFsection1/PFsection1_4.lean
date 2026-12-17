@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_3
 public import Mathlib.Analysis.Complex.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.RepEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Unbundled
+import CFSG.Mathlib.Data.Int.Init
 
 namespace CFSG
 end CFSG
@@ -440,10 +441,6 @@ lemma coeffSupport_card_eq_two_of_coeffSqNorm_eq_two
     coeffSupport_card_ne_one_of_coeffSqNorm_eq_two v hnorm
   omega
 
-lemma coeff_eq_sign_of_natAbs_eq_one {z : Int} (hz : Int.natAbs z = 1) :
-    z = 1 ∨ z = -1 := by
-  simpa using (Int.natAbs_eq_iff.mp hz)
-
 lemma exists_support_pair_of_coeffSqNorm_eq_two
     {J : Type*} [Fintype J] [DecidableEq J] (v : CoeffVector J)
     (hnorm : coeffSqNorm v = 2) :
@@ -476,7 +473,7 @@ lemma coeff_eq_zero_of_not_mem_support_pair
   rw [hs]
   simp [hj, hj']
 
-lemma coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zero
+public lemma coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zero
     {J : Type*} [Fintype J] [DecidableEq J]
     (d : J → Nat) (v : CoeffVector J)
     (hpos : ∀ j, 0 < d j)
@@ -490,8 +487,8 @@ lemma coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zer
     natAbs_eq_one_of_mem_support_of_coeffSqNorm_eq_two v ha_mem hnorm
   have hb_abs : Int.natAbs (v b) = 1 :=
     natAbs_eq_one_of_mem_support_of_coeffSqNorm_eq_two v hb_mem hnorm
-  have hva : v a = 1 ∨ v a = -1 := coeff_eq_sign_of_natAbs_eq_one ha_abs
-  have hvb : v b = 1 ∨ v b = -1 := coeff_eq_sign_of_natAbs_eq_one hb_abs
+  have hva : v a = 1 ∨ v a = -1 := int_natAbs_eq_one_iff ha_abs
+  have hvb : v b = 1 ∨ v b = -1 := int_natAbs_eq_one_iff hb_abs
   have hba : b ≠ a := by
     intro h
     exact hab h.symm
@@ -528,15 +525,6 @@ lemma coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zer
     have hpa : (0 : Int) < d a := by exact_mod_cast hpos a
     have hpb : (0 : Int) < d b := by exact_mod_cast hpos b
     linarith
-
-lemma coeff_normTwo_degreeZero_classification
-    {J : Type*} [Fintype J] [DecidableEq J]
-    (d : J → Nat) (v : CoeffVector J)
-    (hpos : ∀ j, 0 < d j)
-    (hnorm : coeffSqNorm v = 2)
-    (hdeg : coeffDegree d v = 0) :
-    ∃ eps : Int, IsSignInt eps ∧ ∃ a b : J, a ≠ b ∧ v = signedBasisDifference eps a b :=
-  coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zero d v hpos hnorm hdeg
 
 lemma signedBasisDifference_neg_eq_swap
     {J : Type*} [DecidableEq J] (a b : J) :
@@ -915,7 +903,7 @@ lemma coeff_normTwo_degreeZero_classification_eps_one_stable
     (hnorm : coeffSqNorm v = 2)
     (hdeg : coeffDegree d v = 0) :
     ∃ a b : J, a ≠ b ∧ v = signedBasisDifference 1 a b := by
-  rcases coeff_normTwo_degreeZero_classification d v hpos hnorm hdeg with
+  rcases coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zero d v hpos hnorm hdeg with
     ⟨eps, heps, a, b, hab, hv⟩
   rcases heps with rfl | rfl
   · exact ⟨a, b, hab, hv⟩
@@ -926,7 +914,7 @@ lemma coeff_normTwo_degreeZero_classification_eps_one_stable
         v = signedBasisDifference (-1) a b := hv
         _ = signedBasisDifference 1 b a := signedBasisDifference_neg_eq_swap a b
 
-lemma coeffDot_eq_one_of_basisDifferences_cases_stable
+public lemma coeffDot_eq_one_of_basisDifferences_cases_stable
     {J : Type*} [Fintype J] [DecidableEq J]
     {a1 b1 a2 b2 : J}
     (ha1b1 : a1 ≠ b1) (ha2b2 : a2 ≠ b2)
@@ -971,7 +959,7 @@ lemma coeffDot_eq_one_of_basisDifferences_cases_stable
           simp [hbb, hba, hab] at h'
           exact haa h'
 
-lemma coeff_shared_base_of_coeffDot_eq_one_stable
+public lemma coeff_shared_base_of_coeffDot_eq_one_stable
     {J : Type*} [Fintype J] [DecidableEq J]
     (d : J → Nat) (v1 v2 : CoeffVector J)
     (hpos : ∀ j, 0 < d j)
@@ -1003,28 +991,6 @@ lemma coeff_shared_base_of_coeffDot_eq_one_stable
     · rw [hv1, signedBasisDifference_neg_eq_swap]
     · rw [hv2, hbb, signedBasisDifference_neg_eq_swap]
 
-
-lemma coeffDot_eq_one_of_basisDifferences_cases
-    {J : Type*} [Fintype J] [DecidableEq J]
-    {a1 b1 a2 b2 : J}
-    (ha1b1 : a1 ≠ b1) (ha2b2 : a2 ≠ b2)
-    (hdot :
-      coeffDot (signedBasisDifference 1 a1 b1) (signedBasisDifference 1 a2 b2) = 1) :
-    (a1 = a2 ∧ b1 ≠ b2) ∨ (b1 = b2 ∧ a1 ≠ a2) := by
-  simpa using coeffDot_eq_one_of_basisDifferences_cases_stable ha1b1 ha2b2 hdot
-
-lemma coeff_shared_base_of_coeffDot_eq_one
-    {J : Type*} [Fintype J] [DecidableEq J]
-    (d : J → Nat) (v1 v2 : CoeffVector J)
-    (hpos : ∀ j, 0 < d j)
-    (hNorm1 : coeffSqNorm v1 = 2) (hNorm2 : coeffSqNorm v2 = 2)
-    (hDeg1 : coeffDegree d v1 = 0) (hDeg2 : coeffDegree d v2 = 0)
-    (hDot : coeffDot v1 v2 = 1) :
-    ∃ eps : Int, IsSignInt eps ∧ ∃ a b c : J,
-      a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
-      v1 = signedBasisDifference eps a b ∧
-      v2 = signedBasisDifference eps a c := by
-  simpa using coeff_shared_base_of_coeffDot_eq_one_stable d v1 v2 hpos hNorm1 hNorm2 hDeg1 hDeg2 hDot
 
 /-! ### Coefficient-model packages matching the book-level node shapes
 
@@ -1110,7 +1076,7 @@ lemma coeff_extend_from_two_reference_differences
       v = signedBasisDifference eps a q := by
   have hNorm1 : coeffSqNorm (signedBasisDifference eps a b) = 2 :=
     coeffSqNorm_signedBasisDifference eps heps hab
-  rcases coeff_shared_base_of_coeffDot_eq_one d
+  rcases coeff_shared_base_of_coeffDot_eq_one_stable d
       (signedBasisDifference eps a b) v hpos hNorm1 hNorm hDeg1 hDeg hCross1 with
     ⟨eps1, heps1, a1, b1, q, ha1b1, ha1q, hb1q, hv1, hv⟩
   have hcmp :
@@ -1154,7 +1120,7 @@ lemma coeff_extend_from_two_reference_differences
         coeffDot (signedBasisDifference eps a c) (signedBasisDifference eps q b) = 1 := by
       simpa [hvAlt] using hCross2
     rcases heps with rfl | rfl
-    · have hcases := coeffDot_eq_one_of_basisDifferences_cases hac hqneb hdot
+    · have hcases := coeffDot_eq_one_of_basisDifferences_cases_stable hac hqneb hdot
       rcases hcases with ⟨haq, hcb⟩ | ⟨hbc', haq⟩
       · exact (hqnea haq.symm).elim
       · exact (hbc hbc'.symm).elim
@@ -1164,7 +1130,7 @@ lemma coeff_extend_from_two_reference_differences
       have hbq : b ≠ q := by
         intro h
         exact hqneb h.symm
-      have hcases := coeffDot_eq_one_of_basisDifferences_cases hac.symm hbq hdot'
+      have hcases := coeffDot_eq_one_of_basisDifferences_cases_stable hac.symm hbq hdot'
       rcases hcases with ⟨hca, hbq'⟩ | ⟨hbq', hca⟩
       · exact (hbc hca.symm).elim
       · exact (hqnea hbq'.symm).elim
@@ -1181,7 +1147,7 @@ lemma proposition_1_4_coeff_lattice_base_two
         Pairwise (fun i j => nu i ≠ nu j) ∧
         ∀ i : Fin 2, v i = signedBasisDifference eps (nu 0) (nu i) := by
   have h10 : (1 : Fin 2) ≠ 0 := by decide
-  rcases coeff_normTwo_degreeZero_classification d (v 1) hpos
+  rcases coeff_eq_signedBasisDifference_of_coeffSqNorm_eq_two_of_coeffDegree_eq_zero d (v 1) hpos
       (hNorm 1 h10) (hDeg 1) with
     ⟨eps, heps, a, b, hab, hv1⟩
   let nu : Fin 2 → J := fun i => if i = 0 then a else b
@@ -1228,7 +1194,7 @@ theorem proposition_1_4_coeff_lattice_three_plus
   have h21 : (2 : Fin (n + 3)) ≠ 1 := by
     intro h
     exact h12 h.symm
-  rcases coeff_shared_base_of_coeffDot_eq_one d (v 1) (v 2) hpos
+  rcases coeff_shared_base_of_coeffDot_eq_one_stable d (v 1) (v 2) hpos
       (hNorm 1 h10) (hNorm 2 h20) (hDeg 1) (hDeg 2)
       (hCross 1 2 h10 h20 h12) with
     ⟨eps, heps, a, b, c, hab, hac, hbc, hv1, hv2⟩
@@ -1390,12 +1356,6 @@ private lemma scalarProduct_smul_left
     _ = z * scalarProduct H phi psi := by
           simp [scalarProduct, mul_left_comm]
 
-private lemma scalarProduct_add_right
-    {H : Type*} [Finite H] (phi psi1 psi2 : ClassFunction H) :
-    scalarProduct H phi (psi1 + psi2) =
-      scalarProduct H phi psi1 + scalarProduct H phi psi2 := by
-  simp [scalarProduct, mul_add, Finset.sum_add_distrib]
-
 private lemma scalarProduct_smul_right
     {H : Type*} [Finite H] (z : ℂ) (phi psi : ClassFunction H) :
     scalarProduct H phi (z • psi) = scalarProduct H phi psi * star z := by
@@ -1423,7 +1383,7 @@ private lemma scalarProduct_sub_right
             ext g
             simp [sub_eq_add_neg]
     _ = scalarProduct H phi psi1 + scalarProduct H phi ((-1 : ℂ) • psi2) := by
-          rw [scalarProduct_add_right]
+          rw [Section3.sp_add_right]
     _ = scalarProduct H phi psi1 - scalarProduct H phi psi2 := by
           rw [scalarProduct_smul_right]
           simp [sub_eq_add_neg]

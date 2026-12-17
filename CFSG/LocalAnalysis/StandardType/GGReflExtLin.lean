@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRefl
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,18 +12,11 @@ open CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hpge : 2 ≤ p := (Fact.out : p.Prime).two_le
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle hpge)
-
 theorem refl_asym_transv {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] (s ρ : V ≃ₗ[ZMod p] V) (a b : Module.Dual (ZMod p) V) (h k : V)
     (hs : ∀ w, s w = w - a w • h) (hρ : ∀ w, ρ w = w - b w • k) (ha : a h = 2) (hb : b k = 2)
     (hak : a k = 0) (hbh : b h ≠ 0) : IsTransv (s * ρ * s * ρ) := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hk : k ≠ 0 := by
     intro hk0
     rw [hk0, map_zero] at hb

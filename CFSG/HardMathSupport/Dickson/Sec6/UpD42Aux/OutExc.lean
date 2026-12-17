@@ -103,7 +103,7 @@ theorem upD42Chev2Out_g2 : UpD42Chev2Out FamG2 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.G2 F) := fun hin =>
@@ -130,7 +130,7 @@ theorem upD42Chev2Out_g2 : UpD42Chev2Out FamG2 := by
         rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hTc, hq2]
         exact ordG2_two_pow_ne_174182400 hd2
       exact hcard (card_of_isD42Type (UpD42Pumpup.isD42_fixSubfield_of_entrywise T hsimp
-        (I923.exists_noncomm_of_center_bot hZ) hPump))
+        (exists_ne_comm_of_center_eq_bot hZ) hPump))
     · have h2 : q.p ^ d = 2 := by
         have : 2 ≤ q.p ^ d := le_trans q.prime_p.two_le (Nat.le_self_pow (by omega) q.p)
         omega
@@ -157,7 +157,7 @@ theorem upD42Chev2Out_f4 : UpD42Chev2Out FamF4 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.F4 F) := fun hin =>
@@ -177,7 +177,7 @@ theorem upD42Chev2Out_f4 : UpD42Chev2Out FamF4 := by
       rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hTc, hq2]
       exact ordF4_two_pow_ne_174182400 hd
     exact hcard (card_of_isD42Type (UpD42Pumpup.isD42_fixSubfield_of_entrywise T hsimp
-        (I923.exists_noncomm_of_center_bot hZ) hPump))
+        (exists_ne_comm_of_center_eq_bot hZ) hPump))
   | _ => exact hF.elim
 
 theorem upD42Chev2Out_e7 : UpD42Chev2Out FamE7 := by
@@ -194,7 +194,7 @@ theorem upD42Chev2Out_e7 : UpD42Chev2Out FamE7 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.E7 F) := fun hin =>
@@ -219,7 +219,7 @@ theorem upD42Chev2Out_e7 : UpD42Chev2Out FamE7 := by
       rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E7, hTc, hq2]
       exact ordE7_two_pow_ne_174182400 hd
     exact hcard (card_of_isD42Type (UpD42Pumpup.isD42_fixSubfield_of_entrywise T hsimp
-        (I923.exists_noncomm_of_center_bot hZ) hPump))
+        (exists_ne_comm_of_center_eq_bot hZ) hPump))
   | _ => exact hF.elim
 
 theorem upD42Chev2Out_e8 : UpD42Chev2Out FamE8 := by
@@ -236,7 +236,7 @@ theorem upD42Chev2Out_e8 : UpD42Chev2Out FamE8 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.E8 F) := fun hin =>
@@ -261,7 +261,7 @@ theorem upD42Chev2Out_e8 : UpD42Chev2Out FamE8 := by
       rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E8, hTc, hq2]
       exact ordE8_two_pow_ne_174182400 hd
     exact hcard (card_of_isD42Type (UpD42Pumpup.isD42_fixSubfield_of_entrywise T hsimp
-        (I923.exists_noncomm_of_center_bot hZ) hPump))
+        (exists_ne_comm_of_center_eq_bot hZ) hPump))
   | _ => exact hF.elim
 
 theorem upD42Chev2Out_reeF4 : UpD42Chev2Out FamReeF4 := by
@@ -278,7 +278,7 @@ theorem upD42Chev2Out_tits :
   cases d with
   | tits =>
     have hadm : StatedLieAdmissible .Tits 0 2 1 := ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
-    have hm := blueprintLieModel_tits hv e
+    have hm := LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv e
     obtain ⟨-, hord, -⟩ := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput S
       .Tits 0 2 1 hadm hm
     have h7 : 7 ∣ Nat.card S := (by norm_num : 7 ∣ 174182400).trans hp.card_dvd

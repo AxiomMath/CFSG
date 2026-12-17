@@ -29,7 +29,7 @@ theorem not_Zv_le_Qv (hA : F53Amalgam H M S) (h : ConfR δ μ U) {i j : Geo H M}
   apply hZn
   have h2 : conjSub (g : G) (Zv n) ≤ conjSub (g : G) (Qv δ) := by
     rw [← Zv_smul, ← Qv_smul, hgn, hgδ]; exact hle
-  exact (conjSub_le_conjSub_iff _).mp h2
+  exact (conjSub_le_conjSub_iff' _).mp h2
 
 theorem dist_nbrs {i j : Geo H M} (hi : i ∈ nbrs μ) (hj : j ∈ nbrs μ) :
     dist i j ≤ 2 := by

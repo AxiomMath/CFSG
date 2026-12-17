@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.BarAut
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,25 +19,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem i76_mem_glaPPrimeCoreOf_iff {p : ℕ} {L : Subgroup G} {x : G} (hx : x ∈ L) :
-    x ∈ GLAPPrimeCoreOf p L ↔ (⟨x, hx⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    exact this ▸ hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
-private theorem i76_conj_mem {p : ℕ} {L : Subgroup G} {l y : G} (hl : l ∈ L)
-    (hy : y ∈ GLAPPrimeCoreOf p L) : l * y * l⁻¹ ∈ GLAPPrimeCoreOf p L := by
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
-  exact Subgroup.mem_map.2 ⟨⟨l, hl⟩ * z * (⟨l, hl⟩ : ↥L)⁻¹,
-    (GLAPPrimeCore.normal p ↥L).conj_mem z hz ⟨l, hl⟩, rfl⟩
-
-private theorem i76_coe_normalizerMonoidHom {L : Subgroup G}
-    (γ : ↥(Subgroup.normalizer (L : Set G))) (x : ↥L) :
-    ((L.normalizerMonoidHom γ x : ↥L) : G) = (γ : G) * (x : G) * (γ : G)⁻¹ := rfl
-
 private theorem i76_barAut_eq_one_iff {p : ℕ} {L : Subgroup G} {a : G}
     (ha : a ∈ Subgroup.normalizer (L : Set G)) :
     barAut p L ⟨a, ha⟩ = 1 ↔ ∀ l ∈ L, ⁅l, a⁆ ∈ GLAPPrimeCoreOf p L := by
@@ -49,26 +31,26 @@ private theorem i76_barAut_eq_one_iff {p : ℕ} {L : Subgroup G} {a : G}
     have h2 := Subgroup.mem_map_of_mem L.subtype h1
     have e : ⁅l, a⁆ =
         l * (((L.normalizerMonoidHom ⟨a, ha⟩ ⟨l, hl⟩)⁻¹ * ⟨l, hl⟩ : ↥L) : G) * l⁻¹ := by
-      simp only [commutatorElement_def, i76_coe_normalizerMonoidHom, Subgroup.coe_mul,
+      simp only [commutatorElement_def, CFSG.normalizerMonoidHom_val, Subgroup.coe_mul,
         Subgroup.coe_inv]
       group
     rw [e]
-    exact i76_conj_mem hl h2
+    exact chev_conj_mem_glaPPrimeCoreOf hl h2
   · intro h
     ext z
     induction z using QuotientGroup.induction_on with
     | H x =>
       rw [barAut_mk, MulAut.one_apply, QuotientGroup.eq]
-      have hc := i76_conj_mem (L.inv_mem x.2) (h (x : G) x.2)
+      have hc := chev_conj_mem_glaPPrimeCoreOf (L.inv_mem x.2) (h (x : G) x.2)
       have key : (((L.normalizerMonoidHom ⟨a, ha⟩ x)⁻¹ * x : ↥L) : G) ∈ GLAPPrimeCoreOf p L := by
         have e : (((L.normalizerMonoidHom ⟨a, ha⟩ x)⁻¹ * x : ↥L) : G) =
             (x : G)⁻¹ * ⁅(x : G), a⁆ * ((x : G)⁻¹)⁻¹ := by
-          simp only [commutatorElement_def, i76_coe_normalizerMonoidHom, Subgroup.coe_mul,
+          simp only [commutatorElement_def, CFSG.normalizerMonoidHom_val, Subgroup.coe_mul,
             Subgroup.coe_inv]
           group
         rw [e]
         exact hc
-      exact (i76_mem_glaPPrimeCoreOf_iff _).1 key
+      exact (chev_mem_glaPPrimeCoreOf_iff _).1 key
 
 private theorem i76_inducesInnerMod_of_barAut {p : ℕ} {L : Subgroup G} {a : G}
     (ha : a ∈ Subgroup.normalizer (L : Set G)) {k : ↥L ⧸ GLAPPrimeCore p ↥L}
@@ -85,19 +67,8 @@ private theorem i76_inducesInnerMod_of_barAut {p : ℕ} {L : Subgroup G} {a : G}
   simp only [barAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv] at h1
   rw [QuotientGroup.eq] at h1
   refine Subgroup.mem_map.2 ⟨_, Subgroup.inv_mem _ h1, ?_⟩
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, i76_coe_normalizerMonoidHom, Subgroup.coe_subtype]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.normalizerMonoidHom_val, Subgroup.coe_subtype]
   group
-
-private theorem i76_isElemAbelian_range {p : ℕ} {H M : Type*} [Group H] [Group M]
-    (hcomm : ∀ a b : H, a * b = b * a) (hpow : ∀ a : H, a ^ p = 1) (f : H →* M) :
-    IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 a.2
-    obtain ⟨z, hz⟩ := MonoidHom.mem_range.1 b.2
-    change (a : M) * (b : M) = (b : M) * (a : M)
-    rw [← hx, ← hz, ← map_mul, ← map_mul, hcomm x z]
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 hy
-    rw [← hx, ← map_pow, hpow x, map_one]
 
 private theorem i76_exists_quot_elemAbelian {Q : Type*} [Group Q] [Finite Q] [Group.IsPerfect Q]
     {p : ℕ} {D : Subgroup (MulAut Q)} (hD : IsElemAbelian p D) (hDI : D ⊓ inner Q = ⊥) :
@@ -115,7 +86,7 @@ private theorem i76_exists_quot_elemAbelian {Q : Type*} [Group Q] [Finite Q] [Gr
   rw [h1, map_one]
   exact Subgroup.one_mem _
 
-private theorem i76_D4_of_isD4 (d : TauCeti.LieTypeIndex) (hd : d.Valid)
+public theorem i76_D4_of_isD4 (d : TauCeti.LieTypeIndex) (hd : d.Valid)
     (h : isD4ThreePowThree d) :
     ∃ (q : TauCeti.PrimePower) (_hv : (TauCeti.LieTypeIndex.D 4 q).Valid),
       d = TauCeti.LieTypeIndex.D 4 q ∧ q.p = 3 ∧ 3 ∣ q.exponent := by
@@ -153,7 +124,7 @@ theorem i76At_of {G : Type} [Group G] [Finite G] {p : ℕ} (h26 : KD26a) (h76 : 
     rfl
   have hA_comm : ∀ a b : ↥A, a * b = b * a := fun a b => hAel.1.1.comm a b
   have hA_pow : ∀ a : ↥A, a ^ p = 1 := fun a => Subtype.ext (by simpa using hAel.2 a a.2)
-  have hDel : IsElemAbelian p ψ.range := i76_isElemAbelian_range hA_comm hA_pow ψ
+  have hDel : IsElemAbelian p ψ.range := HardMathSupport.Timmesfeld.FieldBonus.isElemAbelian_range_of_comm_pow hA_comm hA_pow ψ
   have hker : ∀ x : ↥A, ψ x = 1 ↔ (x : G) ∈ centModSubgroup p K := by
     intro x
     rw [hψapp, i76_barAut_eq_one_iff (hAN x.2), mem_centModSubgroup]

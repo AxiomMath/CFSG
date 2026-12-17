@@ -52,7 +52,6 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 
 public section
 

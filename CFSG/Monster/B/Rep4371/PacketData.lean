@@ -2,9 +2,11 @@ module
 
 public import CFSG.Monster.B.Rep4371.Records
 public import CFSG.Monster.B.Rep4371.RawOrder
-public import CFSG.Monster.B.Rep4371.PacketShape
 public import CFSG.Monster.B.Co2.Data
 public import CFSG.Monster.B.Rep4371.KeyActXi
+import Certificates.Kernel.BabyMonster.PktShape
+public import Certificates.Certificate3051
+public meta import Certificates.Data.CFSGNative.MonsterB.PacketData
 
 public section
 
@@ -115,7 +117,7 @@ theorem rational_4371_generator_packet_data :
     hPair 23 = xiPair * signPair 1 ∧
     (∀ i : Fin 24, hElt i = thetaEquiv (hPair i) ∧ hElt i ∈ Gvis) := by
   refine ⟨Rraw_description, ⟨mem_oddCodes_iff, oddCodes_sorted, oddCodes_size, fun _ => rfl,
-    mem_octCoeffs_iff, octCoeffs_sorted, fun _ => rfl⟩, ⟨packetShapeOK_eq_true,
+    mem_octCoeffs_iff, octCoeffs_sorted, fun _ => rfl⟩, ⟨CertificateChecks.KernelBM.PktShape.packetShapeOK_true,
     fun _ _ _ => rfl⟩, rfl, ⟨rStar_eq, ?_, fun i h1 h11 => ?_, fun i h12 => ?_⟩, genRecord_kind,
     fun i hi => ⟨repPerm_recPerm i hi, hPair_of_lt_twelve hi⟩,
     fun i h1 h2 => ⟨rfl, hPair_of_codeSign h1 h2⟩, hPair_xi, fun i => ⟨rfl, hElt_mem_Gvis i⟩⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecDK
 public import CFSG.Quasithin.Vol2.Ch11StatementsD
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -64,7 +66,7 @@ theorem stmt11_5_4_of (hTI : PointsTIFact) (h1003 : Stmt11_0_3) (h1102 : Stmt11_
     have hP : InH T (KOf L V₁ V₁ ⊔ T) :=
       inH_of_le le_sup_right (hV₁T.trans le_sup_right) hV₁2 hV₁1 (sup_le hKG₁ hTG₁)
     obtain ⟨H, hH, hHP⟩ := exists_isHStar_le _ _ rfl hP fun h' => hKM (le_sup_left.trans h')
-    have hO2 : oTwoUpper H ≤ KOf L V₁ V₁ := oTwoUpper_le_of_le_sup' hHP hT2 hTK
+    have hO2 : oTwoUpper H ≤ KOf L V₁ V₁ := SBd2.oTwoUpper_le_of_le_sup_two hHP hT2 hTK
     exact ⟨H, hH, hHP.trans (sup_le hKG₁ hTG₁),
       hO2.trans (kOf_le_centralizer hTI h1102 h1141 h1143 h hV₁), Or.inr hO2⟩
   ·
@@ -74,13 +76,13 @@ theorem stmt11_5_4_of (hTI : PointsTIFact) (h1003 : Stmt11_0_3) (h1102 : Stmt11_
       (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
         inferInstance
     have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
-      mem_normalizer_inf (mem_normalizer_inf (Subgroup.le_normalizer (hTG₁ ht)) (hCn (hTG₁ ht)))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTG₁ ht)) (hCn (hTG₁ ht)))
         (mem_normalizer_sectionCentralizer (hTK ht)
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (hTK ht)))
     have hP : InH T (Y ⊔ T) :=
       inH_of_le le_sup_right (hV₁T.trans le_sup_right) hV₁2 hV₁1 (sup_le hYG₁ hTG₁)
     obtain ⟨H, hH, hHP⟩ := exists_isHStar_le _ _ rfl hP fun h' => hYM (le_sup_left.trans h')
-    have hO2 : oTwoUpper H ≤ Y := oTwoUpper_le_of_le_sup' hHP hT2 hTY
+    have hO2 : oTwoUpper H ≤ Y := SBd2.oTwoUpper_le_of_le_sup_two hHP hT2 hTY
     refine ⟨H, hH, hHP.trans (sup_le hYG₁ hTG₁), hO2.trans (inf_le_left.trans inf_le_right),
       Or.inl ?_⟩
     rw [Subgroup.commutator_le]

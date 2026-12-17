@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76Thm3FourCases
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75Theorem3
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D14
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Goldschmidt.Final
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +57,7 @@ theorem false_of_simple
     intro hle
     have hLN : L ≤ normalizer (K : Set G) := hle.trans (iSup_le fun e => iSup_le fun he =>
       iSup_le fun he1 => inf_le_right.trans
-        (CFSG.ComponentClassification.Asc75T4.centralizer_le_of_involution h.tight
+        (StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two h.tight
           (h.sylowR.le (hER he)) (orderOf_eq_prime (hE.2 e he) he1)))
     have hn : ((K ⊓ L).subgroupOf L).Normal := by
       refine (normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun x hx => ?_
@@ -170,12 +173,12 @@ theorem false_of_simple
     rwa [e] at h2
   have hlQ : l ∈ S ⊓ L := by
     have hl2 : IsPGroup 2 (zpowers l) :=
-      isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hll)
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hll)
     have hP : IsPGroup 2 (zpowers l ⊔ (S ⊓ L) : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' hl2 hQ.isPGroup ((zpowers_le).mpr hlN)
     have e := hQ.eq_of_le le_sup_right (sup_le ((zpowers_le).mpr hl) inf_le_right) hP
     rw [← e]
-    exact mem_sup_left (mem_zpowers l)
+    exact Subgroup.mem_sup_left (mem_zpowers l)
   have hlR' : l ∈ h.rPrime := by
     rw [← h.inf_normalClosure hB]
     exact mem_inf.mpr ⟨hlQ.1, hLG hl⟩
@@ -236,11 +239,11 @@ theorem normal
     have hZ : center (normalClosure (h.rPrime : Set G)) = ⊥ :=
       Thm3Four.center_eq_bot_of_simple (p := 2) (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
     have hq : CFSG.Open.IsQuasisimple (normalClosure (h.rPrime : Set G)) :=
-      CFSG.ComponentClassification.RankTwoOddLie.isQuasisimple_of_mulEquiv e7.symm
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e7.symm
         (CFSG.ComponentClassification.CatalogueBAlternating.alternating_quasisimple (by simp))
     set eZ := (QuotientGroup.quotientMulEquivOfEq hZ).trans
       (QuotientGroup.quotientBot (G := normalClosure (h.rPrime : Set G))) with heZ
-    have hd := CFSG.ComponentClassification.RankTwoOddLie.hasDihedralSylowTwo_of_mulEquiv' eZ.symm
+    have hd := CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer eZ.symm
       (CFSG.ComponentClassification.RankTwoOddLie.hasDihedralSylowTwo_of_gw hDih)
     refine h.false_of_simple hB hKn le_rfl hs hZ hq hd fun c hc hcx => ?_
     have h1 : (⟨c, hc⟩ : normalClosure (h.rPrime : Set G)) ∈
@@ -313,7 +316,7 @@ theorem normal
       have hNs : IsSimpleGroup N' := eN'.isSimpleGroup
       have hNnG : N'.Normal := Thm3Four.normal_of_simple hN'M hN'n hNs hCN'
       have hq : CFSG.Open.IsQuasisimple N' :=
-        CFSG.ComponentClassification.RankTwoOddLie.isQuasisimple_of_mulEquiv eN'.symm
+        RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eN'.symm
           (CFSG.ComponentClassification.RankTwoOddLie.isQuasisimple_psl2 h4)
       have hZ : center N' = ⊥ :=
         CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_psl2 h4 eN'
@@ -323,7 +326,7 @@ theorem normal
           (CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model F hF)
       set eZ : N' ⧸ center N' ≃* N' :=
         (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot with heZ
-      have hd := CFSG.ComponentClassification.RankTwoOddLie.hasDihedralSylowTwo_of_mulEquiv'
+      have hd := CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer
         (eZ.trans eN').symm hdP
       exact h.false_of_simple hB hKn hN'M hNs hZ hq hd hCN'
 

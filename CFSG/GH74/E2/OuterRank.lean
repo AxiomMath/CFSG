@@ -25,9 +25,6 @@ theorem chiL_map_mul_check : ∀ x y : SD,
       Multiplicative.ofAdd (ZMod.castHom (by decide : 2 ∣ modulus 4) (ZMod 2) (Multiplicative.toAdd x.left)) * Multiplicative.ofAdd (ZMod.castHom (by decide : 2 ∣ modulus 4) (ZMod 2) (Multiplicative.toAdd y.left)) :=
   Certificates.certificate5016.2.2.2.2.2.2.1
 
-theorem chiR_map_mul_check : ∀ x y : SD, (x * y).right = x.right * y.right :=
-  Certificates.certificate5016.2.2.2.2.2.2.2
-
 @[expose] def chiL : SD →* Multiplicative (ZMod 2) where
   toFun g := Multiplicative.ofAdd
     (ZMod.castHom (by decide : 2 ∣ modulus 4) (ZMod 2) (Multiplicative.toAdd g.left))
@@ -37,15 +34,11 @@ theorem chiR_map_mul_check : ∀ x y : SD, (x * y).right = x.right * y.right :=
 @[expose] def chiR : SD →* Multiplicative (ZMod 2) where
   toFun g := g.right
   map_one' := rfl
-  map_mul' := chiR_map_mul_check
+  map_mul' := CertificateChecks.Batch5016.chiR_map_mul_check_7
 
 theorem chi_surj :
     ∀ v w : Multiplicative (ZMod 2), ∃ m : SD, chiL m = v ∧ chiR m = w :=
   Certificates.certificate5016.1
-
-theorem nf_spec :
-    ∀ a : SD, R0 ^ (nf a).1 * S0 ^ (nf a).2 = a :=
-  Certificates.certificate5016.2.1
 
 theorem rel :
     R0 ^ 8 = 1 ∧ R0 ^ 4 ≠ 1 ∧ S0 * S0 = 1 ∧ S0 ≠ 1 ∧ S0 * R0 * S0⁻¹ = R0 ^ 3 :=
@@ -53,7 +46,7 @@ theorem rel :
 
 theorem aut_apply
     (α : MulAut SD) (x : SD) : α x = ap (α R0) (α S0) x := by
-  conv_lhs => rw [← nf_spec x]
+  conv_lhs => rw [← CertificateChecks.Batch5016.nf_spec_1 x]
   simp [ap, map_mul, map_pow]
 
 theorem imgs_chi : ∀ a b : SD, Rel5 a b →
@@ -86,8 +79,8 @@ theorem rel5_aut (α : MulAut SD) : Rel5 (α R0) (α S0) := by
 theorem chi_aut
     (α : MulAut SD) (g : SD) : chiL (α g) = chiL g ∧ chiR (α g) = chiR g := by
   obtain ⟨hL1, hR1, hL2, hR2⟩ := imgs_chi _ _ (rel5_aut α)
-  conv_lhs => rw [← nf_spec g]
-  conv_rhs => rw [← nf_spec g]
+  conv_lhs => rw [← CertificateChecks.Batch5016.nf_spec_1 g]
+  conv_rhs => rw [← CertificateChecks.Batch5016.nf_spec_1 g]
   simp [map_mul, map_pow, hL1, hR1, hL2, hR2]
 
 theorem chi_w (α : MulAut SD) (w : SD) (hfix : α w = w)
@@ -194,7 +187,7 @@ theorem rank_quot_ge_three
     rw [← Subgroup.index_comap_of_surjective (f := π) _ hπ, h1, hidx]
   have hr : (π.comp TK.subtype).range = TK.map π := by
     ext y
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   let eA : ↥(TK.map π) ≃* OuterRank.SD :=
     ((MulEquiv.subgroupCongr hr).symm.trans (MonoidHom.ofInjective hinj).symm).trans eK
   exact rank_ge_three_of_sd16_index_two (TK.map π) hA eA

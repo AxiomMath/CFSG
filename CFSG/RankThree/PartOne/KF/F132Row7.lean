@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF.R7Layer
 public import CFSG.RankThree.PartOne.KF.F132AtEx
 public import CFSG.RankThree.PartOne.KF.F132Center
 public import CFSG.RankThree.PartOne.KFOUT3.KtyCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

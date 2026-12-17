@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AInsNoInv
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.pStability
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Tactic.ENatToNat
+import Mathlib.GroupTheory.IndexNormal
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -571,18 +573,6 @@ private theorem seven_cover_square {Q C : Subgroup G} {D : Fin 7 → Subgroup G}
       simpa [hrel] using hpow
     simpa using (Subgroup.mem_subgroupOf.mp hpow')
 
-private theorem exp_two_comm {V : Type*} [Group V] (h : ∀ v : V, v ^ 2 = 1) :
-    ∀ a b : V, a * b = b * a := by
-  intro a b
-  have ha : a * a = 1 := by simpa [pow_two] using h a
-  have hb : b * b = 1 := by simpa [pow_two] using h b
-  have hab : (a * b) * (a * b) = 1 := by simpa [pow_two] using h (a * b)
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hainv, hbinv]
-
 omit [Finite G] in
 private theorem quotient_exp_two {Q C : Subgroup G} [(C.subgroupOf Q).Normal]
     (hexp : ∀ q : ↥Q, (q : ↥Q) ^ 2 ∈ C.subgroupOf Q) :
@@ -793,7 +783,7 @@ private theorem exceptional_case {p : ℕ} [Fact p.Prime] {Q : Subgroup G} {y w 
     exact hr8
   have hVexp : ∀ v : V, v ^ 2 = 1 :=
     quotient_exp_two (Q := Q) (C := C) (fun q => Subgroup.mem_subgroupOf.mpr (hsq q q.2))
-  have hcommV : ∀ a b : V, a * b = b * a := exp_two_comm hVexp
+  have hcommV : ∀ a b : V, a * b = b * a := gold_comm_of_sq_eq_one hVexp
   let : CommGroup V := { (inferInstance : Group V) with mul_comm := hcommV }
   have hyC : y ∈ Subgroup.normalizer (C : Set G) := by
     simpa [C] using y_mem_normalizer_inf_centralizer (Q := Q) (y := y)

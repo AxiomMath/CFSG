@@ -18,14 +18,14 @@ theorem section_ten_trivial_actor_component_supplement_of
   have := hA
   obtain ⟨c, hcA, hc1, hLc⟩ := mem_thetaComponentFamily_iff.mp hL
   have hac : c * a = a * c := congrArg Subtype.val (hA.is_comm.comm ⟨c, hcA⟩ ⟨a, haA⟩)
-  have hordA : orderOf a = p := EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp haA ha1
-  have hordc : orderOf c = p := EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+  have hordA : orderOf a = p := SteinbergBY.orderOf_eq_of_isElementaryAbelian hp haA ha1
+  have hordc : orderOf c = p := SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hAL : A ≤ Subgroup.normalizer (L : Set G) := hnorm.2 G hE p hp hp3 A hA L hL
   obtain ⟨hsup, P', hP', hP'eq⟩ := EmbeddingFixedResidual.fixed_residual_ambient hp hac
     ⟨1, by rw [pow_one]; exact hordA⟩ hLc (hAL haA)
     (EmbeddingFixedResidual.trivial_action_of_commutator_le hLa)
   have hHK : CFSG.IsKGroup (Subgroup.centralizer ({a} : Set G)) :=
-    hKP _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab ha1)
+    hKP _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab ha1)
   have hHE : evenRank (Subgroup.centralizer ({a} : Set G)) ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans hE
   have hc'ord : orderOf (⟨c, EmbeddingFixedResidual.commute_mem_centralizer hac⟩ :

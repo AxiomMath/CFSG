@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec1322Reflect
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartOne.S12.Sec1322Fin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -27,8 +28,6 @@ theorem d8_noncomm_order :
   obtain ⟨h4, h1, h2, h3⟩ := key a b ha hb hab
   refine (orderOf_eq_iff (by norm_num)).2 ⟨h4, fun m hm hm0 => ?_⟩
   interval_cases m <;> assumption
-
-theorem d8_not_comm : ∃ a b : DihedralGroup 4, a * b ≠ b * a := by decide
 
 theorem z0_props : z0 * z0 = 1 ∧ z0 ≠ 1 ∧ ∀ γ : Gp, γ * z0 = z0 * γ := by decide
 
@@ -134,7 +133,7 @@ theorem exists_chain_of_iso {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G
   obtain ⟨s, hs, t, ht, hst⟩ : ∃ s ∈ S, ∃ t ∈ S, s * t ≠ t * s := by
     by_contra hcon
     push Not at hcon
-    obtain ⟨a, b, hab⟩ := d8_not_comm
+    obtain ⟨a, b, hab⟩ := dihedral_not_commutative
     have hcomm : ∀ x ∈ torusImage E L, ∀ y ∈ torusImage E L, x * y = y * x := by
       intro x hx y hy
       rw [hL] at hx hy

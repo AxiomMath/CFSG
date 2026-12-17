@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B3Vec
 public import CFSG.Quasithin.Background.B3Cert
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -59,24 +60,6 @@ theorem pair_inv (i j : Fin n) : (pair i j)⁻¹ = pair i j := by
   simp only [U.val_inv, pair]
   split_ifs <;> decide
 
-theorem exists_fresh (hn : 5 ≤ n) (a b c d : Fin n) :
-    ∃ x : Fin n, x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ x ≠ d := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c, d} := by
-    intro x _
-    by_cases h1 : x = a
-    · simp [h1]
-    by_cases h2 : x = b
-    · simp [h2]
-    by_cases h3 : x = c
-    · simp [h3]
-    simp [hcon x h1 h2 h3]
-  have h4 := Finset.card_le_card hsub
-  have h5 : ({a, b, c, d} : Finset (Fin n)).card ≤ 4 := Finset.card_le_four
-  simp only [Finset.card_univ, Fintype.card_fin] at h4
-  omega
-
 theorem act_moves (hn : 5 ≤ n) (k : Mod) (g : Gp n) (hg : Mod.act n k g = 1) (i j : Fin n)
     (hij : i ≠ j) : g i = i ∨ g i = j := by
   have h := act_trivial_imp k g hg (pair i j) (pair_mem_W k hij)
@@ -88,13 +71,13 @@ theorem act_moves (hn : 5 ≤ n) (k : Mod) (g : Gp n) (hg : Mod.act n k g = 1) (
     · rcases (mem_Esub_iff _).1 h with h | h
       · exact h
       · exfalso
-        obtain ⟨x, hx1, hx2, hx3, hx4⟩ := exists_fresh hn (g i) (g j) i j
+        obtain ⟨x, hx1, hx2, hx3, hx4⟩ := exists_ne_four hn (g i) (g j) i j
         have := congrArg (fun w : U n => w.val x) h
         simp [pair, eVec, hx1, hx2, hx3, hx4] at this
     · rcases (mem_Esub_iff _).1 h with h | h
       · exact h
       · exfalso
-        obtain ⟨x, hx1, hx2, hx3, hx4⟩ := exists_fresh hn (g i) (g j) i j
+        obtain ⟨x, hx1, hx2, hx3, hx4⟩ := exists_ne_four hn (g i) (g j) i j
         have := congrArg (fun w : U n => w.val x) h
         simp [pair, eVec, hx1, hx2, hx3, hx4] at this
   have h2 := congrArg (fun w : U n => w.val (g i)) h1
@@ -106,9 +89,9 @@ theorem act_injective (hn : 5 ≤ n) (k : Mod) : Function.Injective (Mod.act n k
   rw [injective_iff_map_eq_one]
   intro g hg
   ext i
-  obtain ⟨j, hj, -, -, -⟩ := exists_fresh hn i i i i
+  obtain ⟨j, hj, -, -, -⟩ := exists_ne_four hn i i i i
   obtain ⟨j', hj', hjj'⟩ : ∃ j' : Fin n, j' ≠ i ∧ j' ≠ j := by
-    obtain ⟨x, hx1, hx2, -, -⟩ := exists_fresh hn i j i j
+    obtain ⟨x, hx1, hx2, -, -⟩ := exists_ne_four hn i j i j
     exact ⟨x, hx1, hx2⟩
   have h1 := act_moves hn k g hg i j hj.symm
   have h2 := act_moves hn k g hg i j' hj'.symm

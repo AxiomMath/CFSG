@@ -3,21 +3,13 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LieRank.G2Spec
 public import CFSG.HardMathSupport.Timmesfeld.LieRank.SylowTwoGen
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.LieRank
 
 open CFSG.Blueprint.Chevalley CFSG.Quasithin.G2U
-
-theorem factorization_card_three :
-    (4245696 : ℕ).factorization 3 = 6 := by
-  have h1 := (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num : (4245696 : ℕ) ≠ 0)).1
-    (show 3 ^ 6 ∣ 4245696 by norm_num)
-  have h2 : ¬ 7 ≤ (4245696 : ℕ).factorization 3 := fun h =>
-    absurd ((Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num : (4245696 : ℕ) ≠ 0)).2 h)
-      (by norm_num)
-  omega
 
 section Certificates
 

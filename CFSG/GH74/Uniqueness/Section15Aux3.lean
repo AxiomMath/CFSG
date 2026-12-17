@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section15Aux
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem trans_of_free_of_card {A P N : Subgroup X} (_hNP : N ≤ P)
       exact hne (Subtype.ext (inv_mul_eq_one.mp h))
     exact hxN (hfree _ (A.mul_mem (A.inv_mem a.2) b.2) hc x hxP h3)
   have hcardT : Nat.card {q : ↥P ⧸ N.subgroupOf P // q ≠ QuotientGroup.mk 1} ≤ Nat.card ↥A := by
-    rw [card_subtype_ne_eq_sub_one, hcard, Subgroup.index_eq_card]
+    rw [natCard_ne, hcard, Subgroup.index_eq_card]
   have hbij := hinj.bijective_of_nat_card_le hcardT
   obtain ⟨a, ha⟩ := hbij.2 ⟨QuotientGroup.mk ⟨y, hyP⟩, by
     intro h

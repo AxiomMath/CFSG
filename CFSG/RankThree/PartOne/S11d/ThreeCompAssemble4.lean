@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S11d.Facts3
 public import CFSG.RankThree.PartOne.S11d.LieGoodTransfer
 public import CFSG.RankThree.PartOne.S11d.ThreeCompAssemble
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +132,7 @@ theorem threeSideLR (hOdd : OddCenterLie) (hF : ∀ t, TagFixedFacts t)
     refine ⟨⟨u * (j : G) * u⁻¹, (Subgroup.mem_normalizer_iff.mp hu (j : G)).mp j.2⟩, hujS, ?_⟩
     exact (centerQuotientConj_mk_apply hu j).symm
   have hSbn : π dJ ∈ Subgroup.normalizer (Sb : Set (↥J ⧸ Subgroup.center ↥J)) := by
-    refine mem_normalizer_of_conj_mem Sb ?_
+    refine res1L2B_mem_normalizer Sb ?_
     rintro _ ⟨j, hj, rfl⟩
     have hjS : (j : G) ∈ S := hj
     have hdjS : d * (j : G) * d⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hSd (j : G)).mp hjS
@@ -145,7 +147,7 @@ theorem threeSideLR (hOdd : OddCenterLie) (hF : ∀ t, TagFixedFacts t)
   have hKcomp : IsComponentOf (J ⊓ Subgroup.centralizer ({d} : Set G)) K :=
     isComponentOf_map_subtype hdJ hq' hcent' hsub'
   have hYn : u ∈ Subgroup.normalizer ((J ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) :
-      Set G) := mem_normalizer_inf_centralizer hu hud
+      Set G) := fiveCard_normalizer_inf hu hud
   have hcord : ∃ k : ℕ, orderOf u = p ^ k := by
     rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one hup) with h | h
     · exact ⟨0, by rw [h, pow_zero]⟩

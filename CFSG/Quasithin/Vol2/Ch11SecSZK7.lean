@@ -17,7 +17,7 @@ theorem card_small :
       Nat.card ↥(alternatingGroup (Fin 7)) = 2 ^ 3 * 315 ∧
       Nat.card ↥(alternatingGroup (Fin 5)) = 2 ^ 2 * 15 ∧
       Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 2 ^ 3 * 21 := by
-  refine ⟨card_alt6 ⟨MulEquiv.refl _⟩, card_alt7 ⟨MulEquiv.refl _⟩, card_alt5 ⟨MulEquiv.refl _⟩, ?_⟩
+  refine ⟨Ch4.L4314Row.card_alt6 ⟨MulEquiv.refl _⟩, Ch4.L4314Row.card_alt7 ⟨MulEquiv.refl _⟩, Ch4.L4314Row.card_alt5 ⟨MulEquiv.refl _⟩, ?_⟩
   rw [card_SL_three' (K := ZMod 2) (n := 1) (by rw [Nat.card_zmod]; norm_num)]
   decide
 

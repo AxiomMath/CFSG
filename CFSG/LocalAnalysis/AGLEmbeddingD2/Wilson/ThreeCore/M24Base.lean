@@ -65,12 +65,12 @@ theorem m24_groupData : GroupDataSound 24 NativeSporadic.M24 m24Pg gg m24Sift wh
     unfold m24Sift at h
     rw [List.any_eq_true] at h
     obtain ⟨w, -, hw⟩ := h
-    rw [rep_unique hT (rep_of_tblEq (rep_wT w) hw)]
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hT (rep_of_tblEq (rep_wT w) hw)]
     exact wordG_mem w
 
 theorem tp_wT (w : List ℤ) : tp 24 (wT w) = wordG letG w := by
   have h := co2Rep_natArr_iff.2 (rep_wT w)
-  exact rep_unique (rep_tp (CFSG.KS.Raw.isInvA_of_rep h (CFSG.KS.Raw.rep_invCand h))) (rep_wT w)
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (CFSG.KS.Raw.isInvA_of_rep h (CFSG.KS.Raw.rep_invCand h))) (rep_wT w)
 
 theorem tp_image_pair (u v : List ℤ) :
     tp 24 '' {x | x ∈ ([wT u, wT v] : List Table).toArray} = {wordG letG u, wordG letG v} := by

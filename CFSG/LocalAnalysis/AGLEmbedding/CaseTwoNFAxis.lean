@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPTransvect
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEVAx
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEVPCentral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -187,7 +188,7 @@ theorem D1CaseTwoDataAt.exists_fus_p (hd : D1CaseTwoDataAt p P M H R Rbar) {z w 
   have hkc : ((k : ℕ) : ℤ) = (c * i) % (p : ℤ) :=
     Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast hp.ne_zero))
   refine ⟨x ^ k, M.pow_mem hxM k, ?_⟩
-  rw [conj_pow_eq_mul_pow hxz' hxu k, ← zpow_natCast (w ^ a) k, hkc, ← hwap, zpow_mod_orderOf,
+  rw [pow_conj_eq_mul_pow hxz' hxu k, ← zpow_natCast (w ^ a) k, hkc, ← hwap, zpow_mod_orderOf,
     zpow_mul, hc, zpow_natCast]
 
 end CFSG.AGLEmbedding

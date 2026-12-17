@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.J4.QTRankInvProof
 public import CFSG.Sporadic.J4.QTRankWitCheck
+import CFSG.Sporadic.Schreier.J4SNative
 
 public section
 
@@ -53,15 +54,6 @@ theorem pow_eq_one_of_rows {g : J} {R : Array V2} (hg : Mx g = rowsMatrix R) {n 
   have := congrArg rowsMatrix (eqRows_iff.1 h)
   rw [rowsMatrix_powRows, rowsMatrix_idRows] at this
   rw [map_pow, hg, map_one]
-  exact this
-
-theorem comm_of_rows {g h : J} {R S : Array V2} (hg : Mx g = rowsMatrix R)
-    (hh : Mx h = rowsMatrix S) (hc : eqRows (mulRows R S) (mulRows S R) = true) :
-    g * h = h * g := by
-  apply Mx_injective
-  have := congrArg rowsMatrix (eqRows_iff.1 hc)
-  rw [rowsMatrix_mulRows, rowsMatrix_mulRows] at this
-  rw [map_mul, map_mul, hg, hh]
   exact this
 
 theorem wfRows_spec {X : Array V2} (h : wfRows X = true) :
@@ -180,7 +172,7 @@ theorem isConj_eta_three_a : IsConj (eta uJ 11 3) a := by
     rw [rowsMatrix_mulRows]
     rfl
   have h1 : (a * eta uJ 11 5) ^ 11 = 1 := pow_eq_one_of_rows hAE AE5_pow
-  obtain ⟨k, hk⟩ := @dihedral_conj_odd J inferInstance a (eta uJ 11 5) (a_mul_a hM)
+  obtain ⟨k, hk⟩ := @dihedral_conj_odd J inferInstance a (eta uJ 11 5) (J4Schreier.a_mul_self' hM)
     (eta_sq (elem_uJ hM) 5) 11 (by decide) h1
   exact (eta_three_conj_five hF).trans (isConj_iff.2 ⟨k, hk⟩).symm
 

@@ -6,7 +6,6 @@ public import CFSG.CharacterTheory.SteinbergBYFieldFour
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM11
 public import CFSG.Quasithin.Background.SmithB45MatSpin
 public import CFSG.Quasithin.Vol2.Ch10SecQ1M12Data
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Bridge.M23Surj
 
 public section

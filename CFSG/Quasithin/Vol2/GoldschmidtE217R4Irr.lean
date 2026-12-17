@@ -1,7 +1,14 @@
 module
 
-public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Prod
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Sym.Sym2.Init
+public import Mathlib.Data.ZMod.QuotientGroup
+public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -26,7 +33,7 @@ theorem irreducible_of_swap {a₁ a₂ z₁ t' : Γ} {T₀ : Subgroup Γ} (ha₁
   set P₂ := Subgroup.zpowers a₂ with hP₂
   set Ā := P₁ ⊔ P₂ with hĀ
   have hdec : ∀ c ∈ Ā, ∃ x ∈ P₁, ∃ y ∈ P₂, x * y = c := fun c hc' =>
-    exists_mul_of_mem_sup hcomm hc'
+    mem_sup_of_comm hcomm hc'
   have hP₁c : Nat.card P₁ = 3 := by
     rw [hP₁, Nat.card_zpowers]
     exact orderOf_eq_prime ha₁3 ha₁1
@@ -86,10 +93,10 @@ theorem irreducible_of_swap {a₁ a₂ z₁ t' : Γ} {T₀ : Subgroup Γ} (ha₁
   · subst hx1
     have hy1 : y ≠ 1 := by simpa using hc1'
     refine hP₂C ?_
-    have := zpowers_eq_of_mem ha₂3 ha₂1 (hP₂3 y hy) hy1 hy
+    have := zpowers_eq_of_mem_zpowers_of_cube_eq_one ha₂3 ha₂1 (hP₂3 y hy) hy1 hy
     rw [hP₂, ← this]
     exact (Subgroup.zpowers_le).2 hyC
-  · have := zpowers_eq_of_mem ha₁3 ha₁1 (hP₁3 x hx) hx1 hx
+  · have := zpowers_eq_of_mem_zpowers_of_cube_eq_one ha₁3 ha₁1 (hP₁3 x hx) hx1 hx
     refine hP₁C ?_
     rw [hP₁, ← this]
     exact (Subgroup.zpowers_le).2 hxC

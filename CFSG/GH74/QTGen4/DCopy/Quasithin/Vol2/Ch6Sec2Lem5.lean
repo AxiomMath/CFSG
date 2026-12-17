@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Vol2.Ch6Sec1Lem10
 
 public section
 
@@ -57,7 +59,7 @@ theorem lemma_6_2_5_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
   have hU₁V : U₁ ≤ V := by
     have := conjSubgroup_mono_left g⁻¹ hg
     rwa [conjSubgroup_conj_inv] at this
-  have hU₁4 : Nat.card U₁ = 4 := by rw [card_conjSubgroup, h.card_ZS_four]
+  have hU₁4 : Nat.card U₁ = 4 := by rw [S153E.card_conjSubgroup153, h.card_ZS_four]
   have hU₁1 : U₁ ≠ ⊥ := by
     intro h0
     have : Nat.card U₁ = 1 := by rw [h0, Subgroup.card_bot]
@@ -73,7 +75,7 @@ theorem lemma_6_2_5_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
   have hU₂V : U₂ ≤ V := by
     have := conjSubgroup_mono_left m hU₁V
     rwa [conjSubgroup_eq_iff_mem_normalizer.mpr hmV] at this
-  have hU₂4 : Nat.card U₂ = 4 := by rw [card_conjSubgroup, hU₁4]
+  have hU₂4 : Nat.card U₂ = 4 := by rw [S153E.card_conjSubgroup153, hU₁4]
   have hU₂Z : U₂ = conjSubgroup Z (g⁻¹ * m) := by rw [hU₂, hU₁, conjSubgroup_conjSubgroup]
 
   have hNM : M ⊓ Subgroup.normalizer (U₂ : Set G) =
@@ -107,7 +109,7 @@ theorem lemma_6_2_5_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
   have hT'N : T' ≤ Subgroup.normalizer (U₂ : Set G) := by
     rw [hU₂Z, hT', ← conjSubgroup_normalizer]
     exact conjSubgroup_mono_left _ (h.toHyp611Nat.T_le_normalizer_ZS)
-  have hT'card : Nat.card T' = Nat.card T := card_conjSubgroup T _
+  have hT'card : Nat.card T' = Nat.card T := S153E.card_conjSubgroup153 T _
   have hT'2 : IsPGroup 2 T' := h.sylow.1.map _
 
   have hU₂eq : U₂ = Z := by
@@ -119,7 +121,7 @@ theorem lemma_6_2_5_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
           (M ⊓ Subgroup.centralizer (U₂ : Set G))) (M ⊓ Subgroup.centralizer (U₂ : Set G)) :=
         A4.isSylowTwoOf_inf_normal hSyl₂ (inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _))
           (fun x hx => A4.mem_normalizer_inf (Subgroup.le_normalizer hx.1)
-            (mem_normalizer_centralizer_ch62 hx.2))
+            (mem_normalizer_centralizer_of_mem_normalizer hx.2))
       have hTC : (T ⊓ Subgroup.normalizer (U₂ : Set G)) ⊓ (M ⊓ Subgroup.centralizer (U₂ : Set G)) =
           T ⊓ Subgroup.centralizer (U₂ : Set G) := by
         ext x
@@ -139,7 +141,7 @@ theorem lemma_6_2_5_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
       nlinarith
     ·
       have hm2 : mQuot V U₂ = 2 := by
-        have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+        have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
         have h1 := card_eq_two_pow_mul hV2 hU₂V
         rw [h.natural.card_eq, hU₂4] at h1
         have : 2 ^ mQuot V U₂ = 4 := by omega

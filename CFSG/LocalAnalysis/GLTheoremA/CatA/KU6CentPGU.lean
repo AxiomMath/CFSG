@@ -31,14 +31,6 @@ theorem mem_Z6 {u : M6} :
     u ∈ Z6 ↔ ∃ c : F4ˣ, Matrix.GeneralLinearGroup.scalar (Fin 6) c = (u : GL (Fin 6) F4) := by
   rw [Z6, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range]
 
-theorem pow_three_of_units (c : F4ˣ) : (c : F4) ^ 3 = 1 := by
-  have h := FiniteField.pow_card_sub_one_eq_one (c : F4) c.ne_zero
-  rw [CFSG.Fischer.F4.card] at h
-  exact h
-
-theorem units_cube (c : F4ˣ) : c ^ 3 = 1 :=
-  Units.ext (by simpa using pow_three_of_units c)
-
 theorem norm_units (c : F4ˣ) : hF4.norm (c : F4) = 1 := by
   rw [UnitaryFieldData.norm, UnitaryFieldData.bar_apply]
   calc (c : F4) * (c : F4) ^ 2 ^ 1 = (c : F4) ^ 3 := by ring
@@ -108,7 +100,7 @@ theorem Psi0_eq_one_iff (g : Gu) :
     rw [show Psi0 g = autTr e6.symm (primeFormConjHom hF4 (idGram F4 6) g) from rfl,
       ← map_one (autTr e6.symm)]
     exact (autTr_injective _).eq_iff
-  rw [h1, CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff hF4
+  rw [h1, RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff hF4
     (by norm_num) (by norm_num) g]
   constructor
   · rintro ⟨c, -, hc⟩

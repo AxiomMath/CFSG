@@ -26,6 +26,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualLeviAssembly
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualLeviCard
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueGen
 public import CFSG.Quasithin.Background.F918D5
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -84,7 +85,7 @@ theorem JOmega_le_centralizer_xOmega (hF : 4 ≤ Nat.card F) (s : Fˣ) :
   have hcomm : Matrix.SpecialLinearGroup.toGL a * OmegaSiegel.xGL (F := F) s =
       OmegaSiegel.xGL (F := F) s * Matrix.SpecialLinearGroup.toGL a := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, OmegaSiegel.xGL, TauCeti.diagGL_coe]
+    rw [Units.val_mul, Units.val_mul, OmegaSiegel.xGL, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     ext i j
     rw [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_comm]
   exact congrArg (fun z => OmegaSiegel.leviOmega (F := F) hF z) hcomm
@@ -95,7 +96,7 @@ private theorem SOmega_ne_bot (hF : 4 ≤ Nat.card F) : OmegaSiegel.SOmega (F :=
   have hlt : (0 : Fin 4) < 1 := by decide
   have hT : Matrix.SpecialLinearGroup.toGL
       (Matrix.SpecialLinearGroup.transvection hij (1 : F)) ∈ OmegaSiegel.SGL (F := F) :=
-    Subgroup.mem_map.2 ⟨_, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular
+    Subgroup.mem_map.2 ⟨_, QuasithinUnique.K1.transvection_mem_unitriangular
       hlt 1, rfl⟩
   have hTΩ : OmegaSiegel.leviOmega (F := F) hF (Matrix.SpecialLinearGroup.toGL
       (Matrix.SpecialLinearGroup.transvection hij (1 : F))) ∈ OmegaSiegel.SOmega (F := F) hF :=
@@ -316,7 +317,7 @@ private theorem map_std_rootsOfUnity_eq (hF : 4 ≤ Nat.card F) {q : ℕ} [NeZer
         ((OmegaSiegel.diagTorusGL (F := F) q).comp (eParamD4 (F := F) q)))
         ![1, 1, sμ] = eTripleOmega (F := F) hF s 0 := by
   have hbridge : ∀ t : Fin 4 → Fˣ,
-      OmegaSiegel.leviOmega (F := F) hF (TauCeti.diagGL t) =
+      OmegaSiegel.leviOmega (F := F) hF (Matrix.GeneralLinearGroup.diagonal t) =
         OmegaSiegel.leviOmega (F := F) hF (InnerDiagA.diagGL t) :=
     fun t => congrArg (OmegaSiegel.leviOmega (F := F) hF)
       (WitSp.innerDiagA_diagGL_eq (m := 3) t).symm
@@ -476,7 +477,7 @@ private theorem center_blockD4 (hF : 4 ≤ Nat.card F) {s : Fˣ} (hs1 : s ≠ 1)
       (eigClass (eGenTriple s) 2)).map
       ((OmegaSiegel.leviOmega (F := F) hF).comp Matrix.SpecialLinearGroup.toGL)) = ⊥ := by
   rw [← Subgroup.map_center_eq (eBlockD4 hF hs1),
-    CFSG.SeitzReduction.LinearPilot.center_specialLinearGroup_two_eq_bot, Subgroup.map_bot]
+    ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
 
 private theorem q_dvd_blockD4 (hF : 4 ≤ Nat.card F) {q : ℕ} (hdvd : q ∣ Nat.card F - 1)
     {s : Fˣ} (hs1 : s ≠ 1) :

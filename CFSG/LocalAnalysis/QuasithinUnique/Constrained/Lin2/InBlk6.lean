@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412h
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -449,7 +451,7 @@ theorem Lin2Cfg.exists_x_fD (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
     have hle : T ⊓ Subgroup.normalizer (B : Set G) ≤ S := fun y hy => by
       by_contra hyS
       exact hcon ⟨y, hy, hyS⟩
-    exact sup_le (thompsonJ_le_self S) hle (hRT.ge hx₀T)
+    exact sup_le (Setup.Campbell.thompsonJ_le_self' S) hle (hRT.ge hx₀T)
   have hxT : x ∈ T := hxTB.1
   have hxB : x ∈ Subgroup.normalizer (B : Set G) := hxTB.2
   obtain ⟨-, hreg⟩ := h4 x hxT hxS
@@ -503,7 +505,7 @@ theorem Lin2Cfg.exists_x_fD (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
       intro d hd
       exact hBab d (hDB hd) y (hD'B hy)
     rw [hBeq] at hb
-    obtain ⟨d, hd, d', hd', hdd⟩ := (mem_sup_iff_of_le_normalizer hD'norm).1 hb
+    obtain ⟨d, hd, d', hd', hdd⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hD'norm).1 hb
     exact ⟨d, hd, d', hd', hdd.symm⟩
   have hfD : ∀ d ∈ D, f * d * f⁻¹ ∈ D := by
     intro d hd
@@ -576,7 +578,7 @@ theorem Lin2Cfg.nonsplit (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
   have hx2 : ∀ u ∈ blockU L, x⁻¹ * (x⁻¹ * u * x) * x ∈ blockU L := by
     intro u hu
     have hN : x * x ∈ Subgroup.normalizer (blockU L : Set G) :=
-      mem_normalizer_blockU_of (hcfg.S_le_normalizer hx2S)
+      C1.mem_normalizer_blockU (hcfg.S_le_normalizer hx2S)
     have h1 := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hN) u).1 hu
     have e : (x * x)⁻¹ * u * ((x * x)⁻¹)⁻¹ = x⁻¹ * (x⁻¹ * u * x) * x := by
       simp only [mul_inv_rev, inv_inv, mul_assoc]
@@ -586,8 +588,8 @@ theorem Lin2Cfg.nonsplit (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
   have hBN : B ≤ Subgroup.normalizer (blockU L : Set G) := by
     rw [hBeq]
     refine sup_le (fun d hd => ?_) (fun y hy => ?_)
-    · exact mem_normalizer_blockU_of (Subgroup.le_normalizer (hcfg.D_le_L hd))
-    · exact mem_normalizer_blockU_of (hDxL hy)
+    · exact C1.mem_normalizer_blockU (Subgroup.le_normalizer (hcfg.D_le_L hd))
+    · exact C1.mem_normalizer_blockU (hDxL hy)
   have hBU : ∀ b ∈ B, ∀ u ∈ blockU L, b * u * b⁻¹ ∈ blockU L :=
     fun b hb u hu => (Subgroup.mem_normalizer_iff.1 (hBN hb) u).1 hu
   have hxinvT : x⁻¹ ∈ T := T.inv_mem hxT

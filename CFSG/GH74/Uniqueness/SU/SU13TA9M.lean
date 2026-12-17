@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.SU.SU13TA9P3
 public import CFSG.GH74.Uniqueness.SU.SU13TA9F
 public import CFSG.GH74.Uniqueness.SU.SU13TB0Syl
 public import CFSG.GH74.Uniqueness.SU.SU13TB1Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem card (hπ : TwoCover π) (hE : IsE π E) : Nat.card E = 27 := by
   rw [← hπ.card_map_of_isPGroup_three hE.1, hE.2, card_Ebar]
 
 theorem odd_orderOf (hE : IsE π E) {y : H} (hy : y ∈ E) : Odd (orderOf y) :=
-  TwoCover.odd_orderOf_of_mem_isPGroup_three hE.1 hy
+  odd_orderOf_of_mem_isPGroup_three hE.1 hy
 
 theorem map_mem (hE : IsE π E) {y : H} (hy : y ∈ E) : π y ∈ Ebar :=
   hE.2 ▸ Subgroup.mem_map_of_mem π hy

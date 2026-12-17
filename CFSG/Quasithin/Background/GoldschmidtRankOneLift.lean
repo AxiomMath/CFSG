@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.NQCatLieOverRank1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,45 +47,6 @@ theorem isRankOneSylowCyclic_of_benderType {K : Type*} [Group K]
 section Cover
 
 variable {K K' : Type*} [Group K] [Group K']
-
-theorem eq_one_of_odd_orderOf_of_pow {w : K} (ho : Odd (orderOf w)) {k : ℕ}
-    (hw : w ^ 2 ^ k = 1) : w = 1 := by
-  have h1 : orderOf w ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hw
-  have h2 : Nat.Coprime (orderOf w) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.2 ho)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
-theorem exists_mul_of_sup_eq_normalizer {P D : Subgroup K'} (hsup : P ⊔ D = Subgroup.normalizer
-    (P : Set K')) {x : K'} (hx : x ∈ Subgroup.normalizer (P : Set K')) :
-    ∃ p ∈ P, ∃ d ∈ D, x = p * d := by
-  set N := Subgroup.normalizer (P : Set K') with hNdef
-  have hPN : P ≤ N := Subgroup.le_normalizer
-  have hDN : D ≤ N := hsup ▸ le_sup_right
-  have htop : P.subgroupOf N ⊔ D.subgroupOf N = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hPN hDN, hsup, Subgroup.subgroupOf_self]
-  obtain ⟨p, hp, d, hd, hpd⟩ := Subgroup.mem_sup_of_normal_left.mp
-    (htop ▸ Subgroup.mem_top (⟨x, hx⟩ : ↥N))
-  exact ⟨p, hp, d, hd, (congrArg Subtype.val hpd).symm⟩
-
-theorem commutator_mul_center_left {a b z : K} (hz : z ∈ Subgroup.center K) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h : z * b * z⁻¹ = b := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hz b).symm
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by simp [commutatorElement_def, mul_assoc]
-    _ = ⁅a, b⁆ := by rw [h]; simp [commutatorElement_def, mul_assoc]
-
-theorem commutator_mul_center_right {a b z : K} (hz : z ∈ Subgroup.center K) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h : z * a⁻¹ * z⁻¹ = a⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hz a⁻¹).symm
-  calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by simp [commutatorElement_def, mul_assoc]
-    _ = ⁅a, b⁆ := by rw [h]; simp [commutatorElement_def, mul_assoc]
-
-theorem commutator_mul_central {m₁ m₂ z₁ z₂ : K} (h₁ : z₁ ∈ Subgroup.center K)
-    (h₂ : z₂ ∈ Subgroup.center K) : ⁅m₁ * z₁, m₂ * z₂⁆ = ⁅m₁, m₂⁆ := by
-  rw [commutator_mul_center_left h₁, commutator_mul_center_right h₂]
 
 theorem commutator_mem_of_mul_normalizer {T : Subgroup K} {p q w v : K} (hp : p ∈ T) (hq : q ∈ T)
     (hw : w ∈ Subgroup.normalizer (T : Set K)) (hv : v ∈ Subgroup.normalizer (T : Set K))
@@ -133,7 +98,7 @@ theorem isRankOneSylow_of_central_cover (π : K →* K') (hπ : Function.Surject
     have hzp : z ^ 2 ^ (k1 + k2) = 1 := by
       rw [hu_eq, hcomm.mul_pow, hpt0, one_mul] at hpt
       exact hpt
-    have hz1 : z = 1 := eq_one_of_odd_orderOf_of_pow (hodd z hz) hzp
+    have hz1 : z = 1 := eq_one_of_odd_orderOf (hodd z hz) hzp
     rw [hu_eq, hz1, mul_one]
     exact ht0
   have hE : ∀ x : K, π x ∈ Subgroup.normalizer ((T.map π : Subgroup K') : Set K') →
@@ -169,7 +134,7 @@ theorem isRankOneSylow_of_central_cover (π : K →* K') (hπ : Function.Surject
         intro g1 _ g2 _
         obtain ⟨m1, hm1, z1, hz1, rfl⟩ := hsplit g1
         obtain ⟨m2, hm2, z2, hz2, rfl⟩ := hsplit g2
-        rw [commutator_mul_central (hZ hz1) (hZ hz2)]
+        rw [commutatorElement_mul_center (hZ hz1) (hZ hz2)]
         exact M.mul_mem (M.mul_mem (M.mul_mem hm1 hm2) (M.inv_mem hm1)) (M.inv_mem hm2)
       rw [eq_top_iff]
       intro k _
@@ -199,7 +164,7 @@ theorem isRankOneSylow_of_central_cover (π : K →* K') (hπ : Function.Surject
     obtain ⟨p0, hp0, a, z1, hz1, rfl⟩ := hdec x hx
     obtain ⟨q0, hq0, b, z2, hz2, rfl⟩ := hdec y hy
     have key : ⁅p0 * d0 ^ a * z1, q0 * d0 ^ b * z2⁆ ∈ T := by
-      rw [commutator_mul_central hz1 hz2]
+      rw [commutatorElement_mul_center hz1 hz2]
       exact commutator_mem_of_mul_normalizer hp0 hq0 (Subgroup.zpow_mem _ hd0N a)
         (Subgroup.zpow_mem _ hd0N b) (Commute.zpow_zpow_self d0 a b).eq
     exact key

@@ -56,7 +56,7 @@ private lemma exists_injective_eval_combination
         (LinearMap.toMatrix b b) (l.comp (∑ i, d i • F i)) := by
     ext r s
     simp only [A, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sum_apply,
-      Matrix.smul_apply, Finset.sum_apply', Finsupp.smul_apply, map_mul,
+      Matrix.smul_apply, _root_.sum_apply, smul_apply, map_mul,
       MvPolynomial.eval_X, MvPolynomial.eval_C,
       LinearMap.toMatrix_apply, LinearMap.comp_apply, map_sum, LinearMap.sum_apply,
       LinearMap.smul_apply, map_smul, smul_eq_mul]

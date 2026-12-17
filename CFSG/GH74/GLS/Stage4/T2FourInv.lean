@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2FourQ
 public import CFSG.GH74.GLS.Stage4.T2FourW
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,7 +95,7 @@ theorem t2Q_w₁_fix (h : T2Four z u K₁ K₂ H w₁ w₂) (hQ₁H : Q₁ ≤ H
   · intro q hq
     constructor
     · intro h1
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcommQ q).1 hq
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcommQ q).1 hq
       rw [hone a ha b hb] at h1
       have h2 : a⁻¹ = a := mul_right_cancel h1
       have h3 : a * a = 1 := by
@@ -110,7 +111,7 @@ theorem t2Q_w₁_fix (h : T2Four z u K₁ K₂ H w₁ w₂) (hQ₁H : Q₁ ≤ H
   · intro q hq
     constructor
     · intro h1
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcommQ q).1 hq
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcommQ q).1 hq
       rw [hone a ha b hb] at h1
       have hab : Commute a b := hcommQ a ha b hb
       have h2 : (a * b)⁻¹ = a⁻¹ * b⁻¹ := by

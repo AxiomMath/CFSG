@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofDefs
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,15 +38,6 @@ theorem mem_normalizer_map_iff_of_injective (hf : Function.Injective f) {P : Sub
       rw [hy]
       refine ⟨g⁻¹ * z * g, (h _).mpr ?_, rfl⟩
       simpa [mul_assoc] using hz
-
-theorem exists_mul_of_mem_sup_of_le_normalizer' {N T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ T) :
-    ∃ n ∈ N, ∃ t ∈ T, n * t = x := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left N T hT
-  have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨n, hn, t, ht, rfl⟩ := hx'
-  exact ⟨n, hn, t, ht, rfl⟩
 
 theorem isSylowTwoOf_map_top_equiv {Γ : Type} [Group Γ] {K S : Subgroup Γ} (e : ↥K ≃* G)
     (hS : IsSylowTwoOf S K) : IsSylowTwoOf ((S.subgroupOf K).map e.toMonoidHom) ⊤ := by
@@ -180,7 +172,7 @@ theorem le_M_of_normalized {Y : Subgroup X} (hYK : Y ≤ K) (hSY : T ⊓ K ≤ Y
     (hT : T ≤ Subgroup.normalizer (Y : Set X)) : Y ≤ M := by
   have hZK : (Y ⊔ T) ⊓ K ≤ Y := by
     rintro x ⟨hxZ, hxK⟩
-    obtain ⟨y, hy, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hT hxZ
+    obtain ⟨y, hy, t, ht, rfl⟩ := sixK_mem_sup_factor hT hxZ
     have htK : t ∈ K := by
       have := K.mul_mem (K.inv_mem (hYK hy)) hxK
       simpa using this

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -169,11 +170,6 @@ end Basic
 section GLsec
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-theorem gl_ext {A A' : Matrix ι ι K} (h : ∀ x, A *ᵥ x = A' *ᵥ x) : A = A' := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 @[expose] def isomGroup (B : LinearMap.BilinForm K (ι → K)) : Subgroup (GL ι K) where
   carrier := {A | ∀ x y, B ((A : Matrix ι ι K) *ᵥ x) ((A : Matrix ι ι K) *ᵥ y) = B x y}

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTRkG2Kind
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2Out
 public import CFSG.RankThree.PartOne.S11c.G2Plane
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,7 +82,7 @@ theorem g2_three_outer_fixed (hK : Nat.card F = 3) {α : MulAut (adjointGroup Re
 theorem admRank3_g2g {k : Kind} (hk : IsClassicalKind k) (hodd : Odd (Nat.card F))
     (h3 : 3 ≤ Nat.card F) : AdmRank3 k ↥(adjointGroup ReeTag.G2.tag F) := by
   have : Finite (ModGL ReeTag.G2.tag F) := finite_modGL
-  refine admRank3_of_inner (conj_injective_of_center center_adjointGroup_eq_bot) ?_ ?_
+  refine admRank3_of_inner (conj_inj_of_center_bot center_adjointGroup_eq_bot) ?_ ?_
   · intro W hW
     have := hW
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -98,13 +100,13 @@ theorem admRank3_g2g {k : Kind} (hk : IsClassicalKind k) (hodd : Odd (Nat.card F
     have hx2 : x ^ 2 = 1 := by rw [sq]; exact hxx
     by_cases h5 : 5 ≤ Nat.card F
     · obtain ⟨K, hK, hs, hnab, hbad⟩ := g2_outer_involution_bad hodd h5 hx2 hnot
-      exact not_admAut_of_le (fun y hy => hK hy) (not_isSolvable_of_exists_ne hnab)
+      exact not_admAut_of_le (fun y hy => hK hy) (mcl_not_solvable_of_simple hnab)
         (not_kindFactorAll_of_not_kindFactor hk hbad)
     · have hF3 : Nat.card F = 3 := by
         obtain ⟨m, hm⟩ := hodd
         omega
       obtain ⟨K, hK, hs, hnab, h504⟩ := g2_three_outer_fixed hF3 hx2 hnot
-      exact not_admAut_of_le hK (not_isSolvable_of_exists_ne hnab)
+      exact not_admAut_of_le hK (mcl_not_solvable_of_simple hnab)
         (not_kindFactorAll_of_card_eq_504 hk h504)
 
 end RkG2

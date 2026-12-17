@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S9SevenD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -27,13 +30,13 @@ theorem Ut_eq_span (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lbar
       {S.cl (g * S.z * g⁻¹), S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹)} := by
   obtain ⟨hbU, hdim⟩ := X.finrank_Ut_eq_two hLO hℓL hℓ
   have H := X.hyp4
-  have ha0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have hli : LinearIndependent (ZMod 2) ![S.cl (g * S.z * g⁻¹),
       S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹)] := by
     refine (LinearIndependent.pair_iff' ha0).mpr fun c hc => ?_
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul] at hc
-      exact cl_conj_z_ne_zero S (H.mul k).conj_mem (H.mul k).conj_ne hc.symm
+      exact Setting.cl_conj_z_ne_zero S (H.mul k).conj_mem (H.mul k).conj_ne hc.symm
     · rw [one_smul] at hc
       exact X.cl_ne hLO hc
   have hle : Submodule.span (ZMod 2) {S.cl (g * S.z * g⁻¹),
@@ -74,7 +77,7 @@ theorem apply_cl_b_eq (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.L
   obtain ⟨hbU, hdim⟩ := X.finrank_Ut_eq_two hLO hℓL hℓ
   have hspan := X.Ut_eq_span hLO hℓL hℓ
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (X.apply_sub_mem_span hℓL hℓ hbU)
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exfalso
     rw [zero_smul, eq_comm, sub_eq_zero] at hc
     have hle : Ut S g (S.Lbar g ⊔ S.Lbar ((k : G) * g)) ≤ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
@@ -83,7 +86,7 @@ theorem apply_cl_b_eq (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.L
       rw [hspan] at hu
       exact fix_of_fix_pair (X.apply_cl_a_of_mem_Lbar hℓL) hc hu
     have h1 := Submodule.finrank_mono hle
-    rw [finrank_span_singleton (cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne)] at h1
+    rw [finrank_span_singleton (Setting.cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne)] at h1
     omega
   · rw [one_smul] at hc
     rw [hc]
@@ -102,7 +105,7 @@ theorem apply_cl_a_eq (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.L
   set d := (l : S.Qt ≃ₗ[ZMod 2] S.Qt) a - a with hd
   have hll : l * l = 1 := mul_self_of_mem_Lbar S (H.mul k).conj_mem hl
   have hdU : d ∈ Ut S g (S.Lbar g ⊔ S.Lbar ((k : G) * g)) :=
-    sub_mem (apply_mem_Ut (mem_sup_right hl) (cl_mem_Ut _)) (cl_mem_Ut _)
+    sub_mem (apply_mem_Ut (Subgroup.mem_sup_right hl) (cl_mem_Ut _)) (cl_mem_Ut _)
   have hd0 : d ≠ 0 := fun h => hla (sub_eq_zero.mp h)
   have hld : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) d = d := by
     have h2 : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) a) = a := by
@@ -113,10 +116,10 @@ theorem apply_cl_a_eq (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.L
     rw [h3, ZModModule.neg_eq_self]
   have hdb : d = b := by
     by_contra hne
-    have hb0 : b ≠ 0 := cl_conj_z_ne_zero S (H.mul k).conj_mem (H.mul k).conj_ne
+    have hb0 : b ≠ 0 := Setting.cl_conj_z_ne_zero S (H.mul k).conj_mem (H.mul k).conj_ne
     have hli : LinearIndependent (ZMod 2) ![b, d] := by
       refine (LinearIndependent.pair_iff' hb0).mpr fun c hc => ?_
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul] at hc
         exact hd0 hc.symm
       · rw [one_smul] at hc
@@ -149,9 +152,9 @@ theorem exists_ell' (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lba
     (mem_fixSub S).mpr fun l hl => hfa l hl
   rw [(X.hyp4.mul k).fixSub_eq] at hmem
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul] at hc
-    exact cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne hc.symm
+    exact Setting.cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne hc.symm
   · rw [one_smul] at hc
     exact X.cl_ne hLO hc.symm
 
@@ -164,7 +167,7 @@ theorem exists_conj (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lba
   have hx : ((ℓ * ℓ' : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
       S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) := by
     rw [Subgroup.coe_mul, mul_apply_eq_comp, hℓ'a, map_add, X.apply_cl_a_of_mem_Lbar hℓL,
-      X.apply_cl_b_eq hLO hℓL hℓ, ← add_assoc, vec_add_self, zero_add]
+      X.apply_cl_b_eq hLO hℓL hℓ, ← add_assoc, f2_add_self, zero_add]
   have hxM : ℓ * ℓ' ∈ S.Mbar := mul_mem (S.Lbar_le_Mbar g hℓL) (S.Lbar_le_Mbar _ hℓ'L)
   obtain ⟨j, hj⟩ := MonoidHom.mem_range.mp hxM
   rw [← hj] at hx ⊢

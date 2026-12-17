@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdSp4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Order.Basic
 
 public noncomputable section
 
@@ -11,21 +13,6 @@ namespace Catalog7Std
 open CFSG Subgroup CatFactsSp4
 open Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag
-
-theorem mul_sq_sub_lt {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) : a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : a ^ 2 - 1 ≤ b ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hab.le 2) 1
-  have h2 : 0 < b ^ 2 - 1 := by
-    have : 2 ^ 2 ≤ b ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    omega
-  calc a * (a ^ 2 - 1) ≤ a * (b ^ 2 - 1) := Nat.mul_le_mul_left _ h1
-    _ < b * (b ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hab h2
-
-theorem eq_of_mul_sq_sub_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (ne_of_lt (mul_sq_sub_lt ha hab))
-  · exact hab
-  · exact absurd h (ne_of_gt (mul_sq_sub_lt hb hab))
 
 theorem mul_sq_sub_lt_psp {k : ℕ} (hk : 2 ≤ k) :
     k * (k ^ 2 - 1) < k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1)) := by
@@ -84,15 +71,15 @@ theorem eq_of_psp4_orders {q r : ℕ} (hq : 5 ≤ q) (hr : 5 ≤ r)
   have hr2 : r < r ^ 2 := by nlinarith
   have hr4 : r ^ 2 < (r ^ 2) ^ 2 := by nlinarith
   rcases hJ with hJ | hJ | ⟨k, hk, hk3, hJ⟩
-  · exact eq_of_mul_sq_sub_eq (by omega) (by omega) hJ
+  · exact eq_of_mul_sq_sub_one_eq (by omega) (by omega) hJ
   ·
-    have hqr : q = r ^ 2 := eq_of_mul_sq_sub_eq (by omega) (by nlinarith) hJ
+    have hqr : q = r ^ 2 := eq_of_mul_sq_sub_one_eq (by omega) (by nlinarith) hJ
     exfalso
     subst hqr
     rcases hK with hK | hK | ⟨k, hk, hk3, hK⟩
-    · have := eq_of_mul_sq_sub_eq (by nlinarith) (by omega) hK
+    · have := eq_of_mul_sq_sub_one_eq (by nlinarith) (by omega) hK
       omega
-    · have := eq_of_mul_sq_sub_eq (by nlinarith) (by nlinarith) hK
+    · have := eq_of_mul_sq_sub_one_eq (by nlinarith) (by nlinarith) hK
       omega
     ·
       subst hk
@@ -102,25 +89,25 @@ theorem eq_of_psp4_orders {q r : ℕ} (hq : 5 ≤ q) (hr : 5 ≤ r)
       have h2 : k ^ 4 < (k ^ 4) ^ 2 := by
         have : 1 < k ^ 4 := by nlinarith
         nlinarith
-      have h3 := mul_sq_sub_lt (a := k ^ 4) (by nlinarith) h2
+      have h3 := Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt (x := k ^ 4) (by nlinarith) h2
       omega
   ·
     exfalso
     subst hk
     rcases hK with hK | hK | ⟨k', hk', hk3', hK⟩
-    · have hqk : q ^ 2 = k ^ 2 := eq_of_mul_sq_sub_eq (by nlinarith) (by nlinarith) hK
+    · have hqk : q ^ 2 = k ^ 2 := eq_of_mul_sq_sub_one_eq (by nlinarith) (by nlinarith) hK
       have hqk' : q = k := Nat.pow_left_injective two_ne_zero hqk
       subst hqk'
       have := mul_sq_sub_lt_psp (k := q) (by omega)
       omega
-    · have hqk : q ^ 2 = (k ^ 2) ^ 2 := eq_of_mul_sq_sub_eq (by nlinarith) (by nlinarith) hK
+    · have hqk : q ^ 2 = (k ^ 2) ^ 2 := eq_of_mul_sq_sub_one_eq (by nlinarith) (by nlinarith) hK
       have hqk' : q = k ^ 2 := Nat.pow_left_injective two_ne_zero hqk
       subst hqk'
       have := mul_sq_sub_sq_lt_psp (k := k) hk3
       omega
     · have hkk : k' = k := Nat.pow_left_injective two_ne_zero hk'
       subst hkk
-      have := eq_of_mul_sq_sub_eq (by nlinarith) (by omega) (hK.trans hJ.symm)
+      have := eq_of_mul_sq_sub_one_eq (by nlinarith) (by omega) (hK.trans hJ.symm)
       omega
 
 theorem ordL2sq_dvd_PSp43 {Q : ℕ} (h5 : 5 ≤ Q) (h : ordL2sq Q ∣ 25920) : False := by
@@ -160,7 +147,7 @@ theorem rowPSp4 : RowPSp4 := by
   intro H _ _ c p f hp hp2 hf hm
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data hm
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have hr3 : 3 ≤ p ^ f :=
     hp3.trans ((pow_one p).symm.le.trans (Nat.pow_le_pow_right hp.pos hf))
@@ -191,7 +178,7 @@ theorem rowPSp4 : RowPSp4 := by
   have hf1 := c.one_le
   have hq5 := c.five_le
   have hhalf : ∀ x : ℕ, x * (x ^ 2 - 1) / 2 * 2 = x * (x ^ 2 - 1) := fun x =>
-    Nat.div_mul_cancel (two_dvd_mul_sq_sub x)
+    Nat.div_mul_cancel (two_dvd_cubeSub x)
   have hQK : Nat.card FK = (c.p ^ c.f) ^ 2 := by rw [hFK, ← pow_mul, mul_comm]
   have hKb : Nat.card (c.K ⧸ pPrimeCore 2 c.K) * 2 =
       (c.p ^ c.f) ^ 2 * (((c.p ^ c.f) ^ 2) ^ 2 - 1) := by
@@ -201,10 +188,10 @@ theorem rowPSp4 : RowPSp4 := by
     rw [Nat.card_congr eJ.toEquiv, GorensteinWalter.psl2_card_formula FJ
       (AutL2Facts.isOddPrimePower_of c.prime c.ne_two c.one_le hFJ), hFJ, hhalf]
   have hq2 : 2 * 1 < (c.p ^ c.f) * ((c.p ^ c.f) ^ 2 - 1) := by
-    have := mul_sq_sub_lt (a := 2) (by norm_num) (show 2 < c.p ^ c.f by omega)
+    have := Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt (x := 2) (by norm_num) (show 2 < c.p ^ c.f by omega)
     omega
   have hq2' : 2 * 1 < (c.p ^ c.f) ^ 2 * (((c.p ^ c.f) ^ 2) ^ 2 - 1) := by
-    have := mul_sq_sub_lt (a := c.p ^ c.f) (by omega) (show c.p ^ c.f < (c.p ^ c.f) ^ 2 by
+    have := Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt (x := c.p ^ c.f) (by omega) (show c.p ^ c.f < (c.p ^ c.f) ^ 2 by
       nlinarith)
     omega
   have hK1 := card_quot_eq_of_simple hKs (fun h => by rw [h] at hKb; omega)

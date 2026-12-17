@@ -16,7 +16,6 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -40,7 +39,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -51,7 +49,6 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F9FiveStruct
@@ -107,14 +104,15 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -128,25 +126,6 @@ namespace KG12614
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem eq_bot_of_perfect_of_two [Finite G] {P : Subgroup G} (hP : ⁅P, P⁆ = P)
-    (h2 : IsPGroup 2 ↥P) : P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have : Nontrivial ↥P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  have : Group.IsNilpotent ↥P := h2.isNilpotent
-  have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hP
-  exact Group.IsPerfect.not_isNilpotent ↥P inferInstance
-
-theorem eq_top_of_perfect_of_two {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
-    (N : Subgroup X) [N.Normal] (hN : IsPGroup 2 (X ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have : Nontrivial (X ⧸ N) := by
-    rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-    exact hne
-  have : Group.IsNilpotent (X ⧸ N) := hN.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent (X ⧸ N) inferInstance
 
 theorem mem_cComp_of_simple [Finite G] {B X : Subgroup G} (hBX : B ≤ X)
     (hXB : X ≤ Subgroup.normalizer (B : Set G)) (hB : ⁅B, B⁆ = B)
@@ -171,7 +150,7 @@ theorem mem_cComp_of_simple [Finite G] {B X : Subgroup G} (hBX : B ≤ X)
     with hbot | htop
   ·
     apply hPne
-    refine eq_bot_of_perfect_of_two hPp ?_
+    refine eq_bot_of_perfect_of_isPGroup hPp ?_
     rintro ⟨x, hx⟩
     have hxN : (⟨x, hPB.le hx⟩ : ↥B) ∈ N.subgroupOf B := hPN hx
     have hxO : (⟨x, hPB.le hx⟩ : ↥B) ∈ O := by
@@ -205,7 +184,7 @@ theorem mem_cComp_of_simple [Finite G] {B X : Subgroup G} (hBX : B ≤ X)
           have := hNn.conj_mem _ ((N.subgroupOf B).inv_mem hn) b⁻¹
           simpa [mul_assoc] using this
         rw [he, ← QuotientGroup.mk_pow, hk', QuotientGroup.mk_one]
-    have htop' := eq_top_of_perfect_of_two (N.subgroupOf B) hQ
+    have htop' := eq_top_of_isPGroup_quot (N.subgroupOf B) hQ
     exact le_antisymm hNB.le fun b hb => by
       have : (⟨b, hb⟩ : ↥B) ∈ N.subgroupOf B := htop' ▸ Subgroup.mem_top _
       exact this
@@ -217,7 +196,7 @@ theorem eq_one_of_mem_centralizer [Finite G] {Y K T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hYC : Y ≤ Subgroup.normalizer
       ((Y ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) := fun y hy =>
-    A4.mem_normalizer_inf (Subgroup.le_normalizer hy) (A4.mem_normalizer_centralizer (hYK hy))
+    A4.mem_normalizer_inf (Subgroup.le_normalizer hy) (RankThree.GF2n.mem_normalizer_centralizer (hYK hy))
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := hTY.trans hYK
   have hC2 : IsPGroup 2 ↥(Y ⊓ Subgroup.centralizer (K : Set G)) := by
     rintro ⟨c, hcY, hcC⟩
@@ -226,7 +205,7 @@ theorem eq_one_of_mem_centralizer [Finite G] {Y K T : Subgroup G}
     obtain ⟨y, hy, s, hs, hys⟩ := hc'
     obtain ⟨j, hj⟩ := hT2 ⟨s, hs⟩
     have hj' : s ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hp⟩ := A4.exists_pow_mul_eq hy (hTK hs) (2 ^ j)
+    obtain ⟨y', hy', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hTK hs) (2 ^ j)
     have hcK : c ^ 2 ^ j ∈ K := by
       rw [← hys, hp, hj', mul_one]
       exact hy'
@@ -237,27 +216,11 @@ theorem eq_one_of_mem_centralizer [Finite G] {Y K T : Subgroup G}
   rw [hO2] at hle
   exact Subgroup.mem_bot.1 (hle ⟨htY, ht⟩)
 
-theorem mem_normalizer_subgroupOf {K B : Subgroup G} {k : ↥K}
-    (hk : (k : G) ∈ Subgroup.normalizer (B : Set G)) :
-    k ∈ Subgroup.normalizer ((B.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
-  rw [Subgroup.mem_normalizer_iff] at hk ⊢
-  intro x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact hk x
-
 end Group
 
 section Simple
 
 variable {K : Type*} [Group K]
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup K) {a b : K} (hab : a * b ≠ b * a) :
-    Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have ha : a ∈ Subgroup.center K := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem isPerfect_of_simple (hs : IsSimpleGroup K) {a b : K} (hab : a * b ≠ b * a) :
     Group.IsPerfect K := by
@@ -271,16 +234,6 @@ theorem isPerfect_of_simple (hs : IsSimpleGroup K) {a b : K} (hab : a * b ≠ b 
     rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
     exact this
   · exact h
-
-theorem isQuasisimple_of_simple (hs : IsSimpleGroup K) {a b : K} (hab : a * b ≠ b * a) :
-    CFSG.IsQuasisimple K := by
-  have hZ := center_eq_bot_of_simple hs hab
-  let e : K ⧸ Subgroup.center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨isPerfect_of_simple hs hab, (MulEquiv.isSimpleGroup_congr e).2 hs, e.symm a, e.symm b,
-    ?_⟩
-  rw [← map_mul, ← map_mul]
-  exact fun h => hab (e.symm.injective h)
 
 theorem pCore_eq_bot_of_simple [Finite K] (hs : IsSimpleGroup K) {a b : K}
     (hab : a * b ≠ b * a) : CFSG.pCore 2 K = ⊥ := by
@@ -333,7 +286,7 @@ theorem factKv12614_of
       rw [h, Subgroup.mem_bot] at this
       exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
     · exact hBK.not_ge (Subgroup.subgroupOf_eq_top.1 h)
-  have hq := isQuasisimple_of_simple hKs hab
+  have hq := LocalAnalysis.UniquenessCase.UC6.isQuasisimple_of_simple_uc6b hKs hab
   have hO2K := pCore_eq_bot_of_simple hKs hab
   have hZ : K ⊓ Subgroup.centralizer (K : Set Γ) = ⊥ := by
     rw [eq_bot_iff]
@@ -342,7 +295,7 @@ theorem factKv12614_of
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hkc g g.2)
-    rw [center_eq_bot_of_simple hKs hab, Subgroup.mem_bot] at hk1
+    rw [Sporadic.Schreier.center_eq_bot_of_simple hKs hab, Subgroup.mem_bot] at hk1
     exact Subgroup.mem_bot.2 (congrArg Subtype.val hk1)
   have hsub : (K.subgroupOf Y).IsSubnormal :=
     (Subgroup.normal_subgroupOf_of_le_normalizer hYK).isSubnormal
@@ -367,7 +320,7 @@ theorem factKv12614_of
       eB.symm.surjective
     exact Subgroup.isPerfect_iff.mp this
   have hTkB : T.subgroupOf K ≤ Subgroup.normalizer (Bk : Set ↥K) := fun x hx =>
-    mem_normalizer_subgroupOf (hTB hx)
+    aor_mem_normalizer_subgroupOf_of_mem (hTB hx)
   have hBkL : Bk ∈ lFamily (T.subgroupOf K) :=
     mem_cComp_of_simple le_sup_left (sup_le Subgroup.le_normalizer hTkB) hBkp hBks
   have hBktop : Bk ≠ ⊤ := fun h => hBK.not_ge (Subgroup.subgroupOf_eq_top.1 h)
@@ -409,7 +362,7 @@ theorem factKv12614_of
         _ = t * x := by group
     set α := conjAct K ⟨t, htN⟩ with hαdef
     have hα : ∀ x : ↥K, ((α x : ↥K) : Γ) = t * x * t⁻¹ := fun x =>
-      Setup.coe_conjAct_apply ⟨t, htN⟩ x
+      F95gens_conjAct_apply ⟨t, htN⟩ x
     have hfix : ∀ x ∈ Bk, α x = x := fun x hx => Subtype.ext (by rw [hα]; exact htB _ hx)
     have hα1 : α = 1 → ∀ x ∈ K, t * x * t⁻¹ = x := by
       intro h x hx

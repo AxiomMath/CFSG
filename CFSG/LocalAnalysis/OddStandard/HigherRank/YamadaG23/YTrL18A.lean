@@ -43,7 +43,7 @@ theorem lf18_2a_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   have hzα : ActsAs L s.fr.z s.fr'.z := (s3_actsAs_gens s).2.2.2.2.2
   show normIn L s.fr.A = centEl L s.fr.z
   refine jSub_inj (show normIn L s.fr.A ≤ L from inf_le_left)
-    (show centEl L s.fr.z ≤ L from inf_le_left) (zL_le_normIn hAL) (zL_le_centEl hzL) ?_
+    (show centEl L s.fr.z ≤ L from inf_le_left) (y7c_zL_le_normIn hAL) (zL_le_centEl hzL) ?_
   rw [jSub_normIn hZ hAL (s3_isPGroup_of_le s (s3_A_le_S s)),
     jSub_centEl hZ hzL hz2 hzα, jSub_self L, s3_jSub_A s]
   exact h18.2.1.1
@@ -55,7 +55,7 @@ theorem lf18_2b_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   have hAL : s.fr.A ≤ L := (s3_A_le_S s).trans (s3_S_le_L s)
   have hAN : s.fr.A ≤ normIn L s.fr.A := le_inf hAL Subgroup.le_normalizer
   have hV : normIn L s.fr.A ≤ normalizer (L : Set G) := inf_le_left.trans Subgroup.le_normalizer
-  have hNV : zL L ⊔ s.fr.A ≤ normIn L s.fr.A := sup_le (zL_le_normIn hAL) hAN
+  have hNV : zL L ⊔ s.fr.A ≤ normIn L s.fr.A := sup_le (y7c_zL_le_normIn hAL) hAN
   have hK : ∀ x ∈ normIn L s.fr.A, x ∈ centralizer (L : Set G) → x ∈ zL L ⊔ s.fr.A := by
     intro x hx hxC
     exact Subgroup.mem_sup_left (mem_zL_iff.mpr ⟨(Subgroup.mem_inf.mp hx).1, hxC⟩)

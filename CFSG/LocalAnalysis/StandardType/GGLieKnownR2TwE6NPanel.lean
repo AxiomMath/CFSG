@@ -186,7 +186,7 @@ private theorem teNP_Cj_mul_borel
       Set (fixedGroup k θ)) :=
     borel_le_normalizer_posUnipotent (twE6_hct θ hθ) hb
   have hbU' : Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj b)) (twE6PosUnip θ) = twE6PosUnip θ :=
-    mem_normalizer_iff_map_conj.1 hbU
+    sz32b_mem_normalizer_iff_map.1 hbU
   change Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj (g * b))) (twE6PosUnip θ) =
     Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj g)) (twE6PosUnip θ)
   rw [map_conj_mul, hbU']
@@ -212,7 +212,7 @@ private theorem teNP_Uc_torus_conj
     (ht : t ∈ (⨆ i, hHat k θ i : Subgroup (fixedGroup k θ))) {l : fixedGroup k θ} :
     twE6Cj (t * l * t⁻¹) (twE6PosUnip θ) = twE6Cj t (twE6Cj l (twE6PosUnip θ)) := by
   have htUinv : twE6Cj t⁻¹ (twE6PosUnip θ) = twE6PosUnip θ :=
-    mem_normalizer_iff_map_conj.1 (borel_le_normalizer_posUnipotent (twE6_hct θ hθ)
+    sz32b_mem_normalizer_iff_map.1 (borel_le_normalizer_posUnipotent (twE6_hct θ hθ)
       (inv_mem (iSup_le_borel ht)))
   change Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj (t * l * t⁻¹))) (twE6PosUnip θ) =
     Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t))
@@ -238,7 +238,7 @@ private theorem teNP_finish
     exact mul_mem ((twE6_hct θ hθ).n_mem (nf 2)) (teNP_Nv_mem_rankOne θ hθ hl₂)
   have hSfix : twE6Cj (twE6N θ hθ (twE6W0L k θ)) (pCoreOf 2 (twE6NA θ)) =
       pCoreOf 2 (twE6NA θ) :=
-    mem_normalizer_iff_map_conj.1
+    sz32b_mem_normalizer_iff_map.1
       (GGRootNorm.le_normalizer_pCoreOf (twE6NA θ) (twE6N0_mem_normalizer_alpha θ hθ))
   have hcomp : twE6Cj (twE6N θ hθ (twE6W0L k θ)) (twE6Cj l₂ (twE6PosUnip θ)) =
       twE6Cj (m * twE6N θ hθ (twE6V3 k θ)) (twE6PosUnip θ) := by
@@ -450,7 +450,7 @@ private theorem teNP_Fix_T
   have htN : t ∈ twE6NA θ :=
     iSup_le_normalizer_rootGroup (twE6_hct θ hθ) (twE6_alpha_mem_roots θ) ht
   have htS : twE6Cj t (pCoreOf 2 (twE6NA θ)) = pCoreOf 2 (twE6NA θ) :=
-    mem_normalizer_iff_map_conj.1 (GGRootNorm.le_normalizer_pCoreOf (twE6NA θ) htN)
+    sz32b_mem_normalizer_iff_map.1 (GGRootNorm.le_normalizer_pCoreOf (twE6NA θ) htN)
   rw [teNP_Uc_torus_conj θ hθ ht]
   calc pCoreOf 2 (twE6NA θ) = twE6Cj t (pCoreOf 2 (twE6NA θ)) := htS.symm
     _ ≤ twE6Cj t (twE6Cj l (twE6PosUnip θ)) := Subgroup.map_mono hfl
@@ -516,7 +516,7 @@ theorem twE6_pCoreOf_normalizer_alpha_eq
     rcases hgB with hgB | ⟨y, hy, b, hb, rfl⟩
     · refine ⟨1, one_mem _, ?_⟩
       have hU : twE6Cj g (twE6PosUnip θ) = twE6PosUnip θ :=
-        mem_normalizer_iff_map_conj.1 (borel_le_normalizer_posUnipotent hct hgB)
+        sz32b_mem_normalizer_iff_map.1 (borel_le_normalizer_posUnipotent hct hgB)
       rw [hU] at hgS
       have hU1 : twE6Cj (1 : fixedGroup k θ) (twE6PosUnip θ) = twE6PosUnip θ := by
         change Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj (1 : fixedGroup k θ)))

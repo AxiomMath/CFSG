@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79SZ
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79D6
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Quo
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -182,8 +184,8 @@ theorem isPGroup_E :
   have hb3 : b ^ 3 = 1 := by
     rw [← S.hyp.ord_b]
     exact pow_orderOf_eq_one b
-  refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_three hb3)
-    (isPGroup_zpowers_of_pow_three S.beta_pow_three) ?_
+  refine IsPGroup.to_sup_of_normal_left' (CFSG.isPGroup_three_zpowers hb3)
+    (CFSG.isPGroup_three_zpowers S.beta_pow_three) ?_
   rw [Subgroup.zpowers_le]
   exact mem_Nor_zpowers_of_comm S.beta_comm_b
 
@@ -218,7 +220,7 @@ theorem weak_E {h' : H}
         exact pow_orderOf_eq_one b
       rw [conj_pow, hb3]
       group
-    exact IsPGroup.to_sup_of_normal_left' S.isPGroup_E (isPGroup_zpowers_of_pow_three hb3') hle
+    exact IsPGroup.to_sup_of_normal_left' S.isPGroup_E (CFSG.isPGroup_three_zpowers hb3') hle
   have hbS : b ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers (b₁ * b₂) ⊔
       Subgroup.zpowers (h' * b * h'⁻¹) :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers b))
@@ -226,22 +228,6 @@ theorem weak_E {h' : H}
       Subgroup.zpowers (h' * b * h'⁻¹) := Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   have := S.hyp.conj_mem_zpowers_of_pgroup hS hbS hgS
   exact Subgroup.mem_sup_left this
-
-omit S in
-omit [Finite H] in
-theorem conj_commute_of_commute {g j x : H} (hg : g * x = x * g) (hj : j * x = x * j) :
-    (g * j * g⁻¹) * x = x * (g * j * g⁻¹) := by
-  have h1 : g⁻¹ * x = x * g⁻¹ := by
-    calc g⁻¹ * x = g⁻¹ * (x * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * x) * g⁻¹ := by rw [hg]
-      _ = x * g⁻¹ := by group
-  calc (g * j * g⁻¹) * x = g * j * (g⁻¹ * x) := by group
-    _ = g * j * (x * g⁻¹) := by rw [h1]
-    _ = g * (j * x) * g⁻¹ := by group
-    _ = g * (x * j) * g⁻¹ := by rw [hj]
-    _ = (g * x) * j * g⁻¹ := by group
-    _ = (x * g) * j * g⁻¹ := by rw [hg]
-    _ = x * (g * j * g⁻¹) := by group
 
 theorem N_J_aux {g : H} (hgΓ : g ∈ Cen (b₁ * b₂))
     (hg : g ∈ Nor (Subgroup.zpowers b ⊔ Subgroup.zpowers (b₁ * b₂))) {j : H}
@@ -252,7 +238,7 @@ theorem N_J_aux {g : H} (hgΓ : g ∈ Cen (b₁ * b₂))
   have hjJ : j ∈ J := S.Dsub_le_J hj
   have hgjJ : g * j * g⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hgJ j).mp hjJ
   have hβg : g * (b₁ * b₂) = (b₁ * b₂) * g := Subgroup.mem_centralizer_singleton_iff.mp hgΓ
-  exact S.cen_J_decomp hgjJ (conj_commute_of_commute hβg (S.Dsub_comm_beta hj))
+  exact S.cen_J_decomp hgjJ (conj_mul_comm hβg (S.Dsub_comm_beta hj))
 
 theorem struct_b_aux : ∃ W : Subgroup H,
     W ≤ Cen (b₁ * b₂) ⊓ Nor (Subgroup.zpowers b ⊔ Subgroup.zpowers (b₁ * b₂)) ∧
@@ -270,7 +256,7 @@ theorem struct_b_aux : ∃ W : Subgroup H,
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr hκβ,
       Std.mem_Nor_E_of_cen (L14.Opp_le 3 _ hκ) hκβ⟩
   · intro g hg w hw
-    exact ⟨g * w * g⁻¹, L14.Opp_conj_mem (S.Nor_E_le_Nor hg.2) hw, 1, Subgroup.one_mem _,
+    exact ⟨g * w * g⁻¹, FF79.m42_Opp_conj_mem (S.Nor_E_le_Nor hg.2) hw, 1, Subgroup.one_mem _,
       (mul_one _).symm⟩
   · intro g hg
     have hgb := S.Nor_E_le_Nor hg.2
@@ -428,12 +414,6 @@ theorem b₂_pow_three : b₂ ^ 3 = 1 := by
     _ = S.ι (J6.c₂ ^ 3) := (map_pow S.ι _ 3).symm
     _ = 1 := by rw [J6.c₂_pow_three, map_one]
 
-omit S in
-omit [Finite H] in
-theorem comm_of_conj_eq {g x : H} (h : g * x * g⁻¹ = x) : g * x = x * g := by
-  calc g * x = (g * x * g⁻¹) * g := by group
-    _ = x * g := by rw [h]
-
 theorem b₂_comm_b₁ : b₂ * b₁ = b₁ * b₂ :=
   S.hyp.B_comm (FS79Hyp.B₁_le_B b b₁ b₂ CFSG.RankThree.PartTwo.Sec21.FF81.Std.b₂_mem_B₁) (FS79Hyp.B₁_le_B b b₁ b₂ CFSG.RankThree.PartTwo.Sec21.FF81.Std.b₁_mem_B₁)
 
@@ -456,7 +436,7 @@ theorem D0_decomp {u : H} (hu : u ∈ CenS (Subgroup.closure ({b₁, b₂} : Set
   have hqb₁ : q * b₁ * q⁻¹ = b₁ := by
     refine conj_eq_of_coprime_normal hQ.norm hQ.cop hb₁N S.b₁_pow_three S.b₁_ne_one hq ?_
     exact (Subgroup.mem_normalizer_iff.mp (hQ.le_nor hq) b₁).mp (Subgroup.mem_zpowers b₁)
-  have hqb₁c : q * b₁ = b₁ * q := comm_of_conj_eq hqb₁
+  have hqb₁c : q * b₁ = b₁ * q := comm_of_conj' hqb₁
   have hnb₁ : n * b₁ = b₁ * n := by
     have e1 : u * b₁ = b₁ * u := hu1
     rw [hun] at e1
@@ -476,7 +456,7 @@ theorem D0_decomp {u : H} (hu : u ∈ CenS (Subgroup.closure ({b₁, b₂} : Set
         _ = (b₁ * n) * n⁻¹ := by rw [hnb₁]
         _ = b₁ := by group
     rw [e'] at e
-    exact comm_of_conj_eq e.symm
+    exact comm_of_conj' e.symm
   obtain ⟨σ, rfl⟩ := S.exists_ι hj
   have hσ : σ * J6.c₁ = J6.c₁ * σ := by
     apply S.ι_injective
@@ -514,7 +494,7 @@ theorem D0_decomp {u : H} (hu : u ∈ CenS (Subgroup.closure ({b₁, b₂} : Set
   have hqb₂ : q * b₂ * q⁻¹ = b₂ :=
     conj_eq_of_coprime_normal hQ.norm hQ.cop hb₂N S.b₂_pow_three S.b₂_ne_one hq hqb₂mem
   have hqD0 : q ∈ CenS (Subgroup.closure ({b₁, b₂} : Set H)) :=
-    S.mem_CenS_B₁_iff.mpr ⟨hqb₁c, comm_of_conj_eq hqb₂⟩
+    S.mem_CenS_B₁_iff.mpr ⟨hqb₁c, comm_of_conj' hqb₂⟩
   have hnD0 : n ∈ CenS (Subgroup.closure ({b₁, b₂} : Set H)) := by
     have : n = q⁻¹ * u := by rw [hun]; group
     rw [this]
@@ -527,7 +507,7 @@ theorem D0_decomp {u : H} (hu : u ∈ CenS (Subgroup.closure ({b₁, b₂} : Set
       have hgN : g ∈ Nor (Subgroup.zpowers b₁) :=
         fs79_cen_le_nor_zpowers b₁ (Subgroup.mem_centralizer_singleton_iff.mpr
           (S.mem_CenS_B₁_iff.mp hg).1)
-      exact ⟨L14.Opp_conj_mem hgN hx.1, (CenS _).mul_mem ((CenS _).mul_mem hg hx.2)
+      exact ⟨FF79.m42_Opp_conj_mem hgN hx.1, (CenS _).mul_mem ((CenS _).mul_mem hg hx.2)
         ((CenS _).inv_mem hg)⟩
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hQ.cop
   exact hle ⟨hq, hqD0⟩
@@ -569,11 +549,11 @@ theorem tau_mul_mem_CenS {g : H} (h1 : g * b₁ * g⁻¹ = b₂) (h2 : g * b₂ 
     S.ι J6.sg3 * g ∈ CenS (Subgroup.closure ({b₁, b₂} : Set H)) := by
   rw [S.mem_CenS_B₁_iff]
   constructor
-  · refine comm_of_conj_eq ?_
+  · refine comm_of_conj' ?_
     calc (S.ι J6.sg3 * g) * b₁ * (S.ι J6.sg3 * g)⁻¹
         = S.ι J6.sg3 * (g * b₁ * g⁻¹) * (S.ι J6.sg3)⁻¹ := by group
       _ = b₁ := by rw [h1, S.tau_b₂]
-  · refine comm_of_conj_eq ?_
+  · refine comm_of_conj' ?_
     calc (S.ι J6.sg3 * g) * b₂ * (S.ι J6.sg3 * g)⁻¹
         = S.ι J6.sg3 * (g * b₂ * g⁻¹) * (S.ι J6.sg3)⁻¹ := by group
       _ = b₂ := by rw [h2, S.tau_b₁]
@@ -606,7 +586,7 @@ theorem struct_c_aux : ∃ Wc : Subgroup H,
   have hOpp : Opp 3 (CenS B₁) ≤ Opp 3 D := L14.Opp_le_Opp_of_normalized hD0D hD0n
   refine ⟨Opp 3 D, L14.Opp_le 3 D, L14.Opp_coprime 3 D, ?_, ?_⟩
   · intro g hg w hw
-    exact ⟨g * w * g⁻¹, L14.Opp_conj_mem hg hw, 1, Subgroup.one_mem _, (mul_one _).symm⟩
+    exact ⟨g * w * g⁻¹, FF79.m42_Opp_conj_mem hg hw, 1, Subgroup.one_mem _, (mul_one _).symm⟩
   · intro g hg
     have hm_mem : ∀ m ∈ CenS B₁ ⊓ Nor (Subgroup.zpowers b),
         m ∈ D ⊓ Nor (Subgroup.zpowers b ⊔ Subgroup.zpowers (b₁ * b₂)) := by
@@ -617,7 +597,7 @@ theorem struct_c_aux : ∃ Wc : Subgroup H,
       exact ⟨hD0D hm.1, Std.mem_Nor_E_of_cen hm.2 hmβ⟩
     rcases S.fusion_cases hg.1 hg.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
     ·
-      have hgD0 : g ∈ CenS B₁ := S.mem_CenS_B₁_iff.mpr ⟨comm_of_conj_eq h1, comm_of_conj_eq h2⟩
+      have hgD0 : g ∈ CenS B₁ := S.mem_CenS_B₁_iff.mpr ⟨comm_of_conj' h1, comm_of_conj' h2⟩
       obtain ⟨q, hq, m, hm, hgqm⟩ := S.D0_decomp hgD0
       exact ⟨q, hOpp hq, m, hm_mem m hm, 1, Subgroup.one_mem _, by rw [hgqm, mul_one]⟩
     ·
@@ -632,7 +612,7 @@ theorem struct_c_aux : ∃ Wc : Subgroup H,
       have hmE := hm_mem m hm
       refine ⟨(S.ι J6.sg3)⁻¹ * q * (S.ι J6.sg3)⁻¹⁻¹, ?_, (S.ι J6.sg3)⁻¹ * m, ⟨?_, ?_⟩, 1,
         Subgroup.one_mem _, ?_⟩
-      · exact L14.Opp_conj_mem hτinv (hOpp hq)
+      · exact FF79.m42_Opp_conj_mem hτinv (hOpp hq)
       · exact D.mul_mem hτinv hmE.1
       · exact (Nor _).mul_mem (Std.mem_Nor_E_of_cen hτJ hτβ) hmE.2
       · have : g = (S.ι J6.sg3)⁻¹ * (S.ι J6.sg3 * g) := by group

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.Lattice.SteinbergBIQuotient
 public import CFSG.RankThree.PartOne.KE.CTRational
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,13 +58,13 @@ theorem le_fixSub_of_inner_component (hp : p.Prime)
     ·
       have hyd : (y : MulAut K) d = d := by
         apply hinj
-        rw [← mul_conj_mul_inv, ← hedef, hye, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← hedef, hye, mul_inv_cancel_right]
       have h1 : x * d = d * x := Subgroup.mem_centralizer_singleton_iff.1 hx
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
       have h2 := congrArg (y : MulAut K) h1
       rwa [map_mul, map_mul, hyd] at h2
     · change MulAut.conj ((y : MulAut K) x) = (y : MulAut K) * (n : MulAut K) * (y : MulAut K)⁻¹
-      rw [← mul_conj_mul_inv, ← hxn]
+      rw [← Fischer.mul_conj_mul_inv, ← hxn]
   have hTC : L.map (MulAut.conj : K →* MulAut K) ≤ C :=
     (Subgroup.map_mono hLC).trans hXC
   have hcompL : CFSG.IsComponent ((L.map (MulAut.conj : K →* MulAut K)).subgroupOf C) := by

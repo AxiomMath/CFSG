@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Co3Tw.CentGlue
 public import Certificates.Kernel.Co3Tw.Facts
+import Certificates.Kernel.Co3Five.Checks
+import CFSG.Shared.Certificates.Kernel.Sporadic.Co3.C
 
 public section
 
@@ -43,7 +45,7 @@ theorem cenOK_spec {x y p : Nat} (h : cenOK x y p = true) :
     CFSG.KC.Misc.ArrEnum.permB 276 9 p = true ∧ siftR 276 9 Co3C.LR Co3C.TRI Co3C.BP 7 p = true ∧
       commP p x = true ∧ commP p y = true := by
   unfold cenOK at h
-  rw [bA_eq, bA_eq, bA_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2.1, h.2.2⟩
 
 
@@ -56,7 +58,7 @@ theorem mem_Cent {k p : Nat} (hk : k < 7) (h : cenOK (xpK k) (ypK k) p = true) :
 
 theorem fac972 : (972 : ℕ).factorization 3 = 5 := by
   rw [show (972 : ℕ) = 3 ^ 5 * 4 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem closed_of_V {H V : Subgroup (Equiv.Perm (Fin 276))} (hcard : Nat.card H = 972)
@@ -108,7 +110,7 @@ theorem ppK_ne_one {c : Nat} (hc : CFSG.KC.Misc.ArrEnum.permB 276 9 c = true)
   have hpid : CFSG.KC.Misc.ArrEnum.permB 276 9 (pidn 276 9) = true := by decide +kernel
   have e := (eqA_iff (rep_of_validA (validA_of hc)) (rep_of_validA (validA_of hpid))).2
     (h1.trans ppK_pidn.symm)
-  rw [CFSG.KC.Misc.ArrEnum.eqA_unpack' szW hc hpid] at e
+  rw [CFSG.KC.Misc.ArrEnum.eqA_unpack' KernelCo3Five.kW hc hpid] at e
   rw [e] at h
   exact absurd h (by decide)
 
@@ -119,7 +121,7 @@ theorem closed_of_vOK {k : Nat} (hk : k < 7) (hcard : Nat.card (Cent k) = 972) {
     (hb : b ∈ Cent k) (ha3 : ∃ m, a ^ 3 ^ m = 1) (hb3 : ∃ m, b ^ 3 ^ m = 1) :
     ∃ m, (a * b) ^ 3 ^ m = 1 := by
   unfold vOK at hv
-  rw [bA_eq, bA_eq, bA_eq, bA_eq, bA_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true, Bool.and_eq_true] at hv
   obtain ⟨⟨hN, hG⟩, hc, ⟨hcc, hc1⟩, hin⟩ := hv
   have hN' : N = 243 := Nat.eq_of_beq_eq_true hN
@@ -185,11 +187,11 @@ theorem closed_of_vOK {k : Nat} (hk : k < 7) (hcard : Nat.card (Cent k) = 972) {
   exact closed_of_V hcard hVc hVC (mem_Cent hk hc) hc2 (ppK_ne_one hcp hc1) hcN ha hb ha3 hb3
 
 theorem ok3 : bfsK 276 9 EV3.ng EV3.G EV3.N EV3.T EV3.E EV3.S = true :=
-  bfsK_of_slices (L := 81) (K := 3) (C := EV3.C) (by decide) (by norm_num) szW EV3.g EV3.csAll EV3.t0
+  bfsK_of_slices (L := 81) (K := 3) (C := EV3.C) (by decide) (by norm_num) KernelCo3Five.kW EV3.g EV3.csAll EV3.t0
     EV3.dist (Nat.eq_of_beq_eq_true EV3.c0) (Nat.eq_of_beq_eq_true EV3.cK) EV3.rsAll
 
 theorem ok4 : bfsK 276 9 EV4.ng EV4.G EV4.N EV4.T EV4.E EV4.S = true :=
-  bfsK_of_slices (L := 81) (K := 3) (C := EV4.C) (by decide) (by norm_num) szW EV4.g EV4.csAll EV4.t0
+  bfsK_of_slices (L := 81) (K := 3) (C := EV4.C) (by decide) (by norm_num) KernelCo3Five.kW EV4.g EV4.csAll EV4.t0
     EV4.dist (Nat.eq_of_beq_eq_true EV4.c0) (Nat.eq_of_beq_eq_true EV4.cK) EV4.rsAll
 
 theorem closed_cent_big {k : Nat} (hk : k = 3 ∨ k = 4) {a b : Equiv.Perm (Fin 276)}

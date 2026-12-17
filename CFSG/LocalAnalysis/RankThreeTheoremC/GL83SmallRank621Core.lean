@@ -70,7 +70,7 @@ theorem Data620.false_of_campbellFails (hS : Setting G) (hU0 : FullCoreLocal G)
     intro k hk
     rw [mem_centralizer_iff]
     intro t ht
-    exact hVX t (hTV ht) (hcom t ht).symm k (mem_sup_left hk)
+    exact hVX t (hTV ht) (hcom t ht).symm k (Subgroup.mem_sup_left hk)
   have hT1 : omegaCenter T ≠ ⊥ :=
     omegaCenter_ne_bot hT2 (fun h0 => h.S_ne_bot (le_bot_iff.mp (h0 ▸ hST)))
   have hN : IsTwoLocal (normalizer ((omegaCenter T : Subgroup G) : Set G)) :=

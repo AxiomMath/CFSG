@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5Defs
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 
 section CWGamma
 
-private instance g5_f4RankNeZero : NeZero (Tag.rank .F4) := ⟨by decide⟩
-
-private lemma g5_e6_orbitWord_zero :
-    TwistTag.E6.orbitWord (0 : Fin TwistTag.E6.foldedTag.rank) = [0, 5] := by decide
-
-private lemma g5_e6_orbitWord_one :
-    TwistTag.E6.orbitWord (1 : Fin TwistTag.E6.foldedTag.rank) = [2, 4] := by decide
-
-private lemma g5_e6_orbitWord_two :
-    TwistTag.E6.orbitWord (2 : Fin TwistTag.E6.foldedTag.rank) = [3] := by decide
-
 private lemma g5_e6_orbitWord_three :
     TwistTag.E6.orbitWord (3 : Fin TwistTag.E6.foldedTag.rank) = [1] := by decide
 
@@ -31,7 +21,7 @@ private lemma g5_e6_orbitReflection_zero :
       (coxeterSystem TwistTag.E6.tag).simple (0 : Fin 6) *
         (coxeterSystem TwistTag.E6.tag).simple (5 : Fin 6) := by
   unfold TwistTag.orbitReflection
-  rw [g5_e6_orbitWord_zero, CoxeterSystem.wordProd_cons, CoxeterSystem.wordProd_cons,
+  rw [twE6Odd_orbitWord_zero, CoxeterSystem.wordProd_cons, CoxeterSystem.wordProd_cons,
     CoxeterSystem.wordProd_nil, mul_one]
   rfl
 

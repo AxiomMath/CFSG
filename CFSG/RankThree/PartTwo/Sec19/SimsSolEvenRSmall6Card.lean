@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmall6Lift
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmall6CaseII
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixDefs
 public import CFSG.RankThree.PartOne.S12.SolTightHolds
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
 
 public section
 

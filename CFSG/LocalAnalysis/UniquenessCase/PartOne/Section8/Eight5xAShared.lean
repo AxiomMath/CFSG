@@ -21,7 +21,7 @@ theorem normalizer_le_of_card_three_of_gamma {G : Type} [Group G] [Finite G] {M 
   have hXel : IsElemAbelian 3 X := CFSG.GroupTheory.isElemAbelian_of_card_prime hX
   have hrank : 1 ≤ CFSG.Open.pRank 3 X :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl hXel (by rw [hX]; norm_num)
-  exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1) hXQ
+  exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1) hXQ
     hrank).trans hΓ
 
 theorem Cex856.pRank_sylowQ_eq_two {G : Type} [Group G] [Finite G] {D : Data G}

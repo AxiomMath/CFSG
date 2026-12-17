@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.Config
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem zpowers_normal (hc : BaseConfig Y e) : (Subgroup.zpowers e).Normal :=
 theorem mem_sylow (hc : BaseConfig Y e) (P : Sylow 2 X) : e ∈ (P : Subgroup X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hc.zpowers_normal
-  exact (isPGroup_zpowers_of_orderOf_eq_two hc.order).le_sylow_of_normal P
+  exact (isPGroup_zpowers_of_two hc.order).le_sylow_of_normal P
     (Subgroup.mem_zpowers e)
 
 theorem center_mem (hc : BaseConfig Y e) : e ∈ Y := by
@@ -101,18 +102,13 @@ theorem mem_of_conj_mem (hc : BaseConfig Y e) {m t : X} (ht : t ∈ Y) (ht2 : or
 theorem exists_conj_mem (hc : BaseConfig Y e) {t : X} (ht : orderOf t = 2) :
     ∃ g : X, g⁻¹ * t * g ∈ Y := by
   obtain ⟨P, hPY, -⟩ := hc.sylow
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow P (isPGroup_zpowers_of_orderOf_eq_two ht)
+  obtain ⟨g, hg⟩ := exists_conj_mem_sylow P (isPGroup_zpowers_of_two ht)
   exact ⟨g, hPY (hg t (Subgroup.mem_zpowers t))⟩
 
 theorem mem_twoCore (hc : BaseConfig Y e) : e ∈ CFSG.Open.pCore 2 X := by
   have := hc.zpowers_normal
-  exact TheoremC.le_twoCore hc.zpowers_normal (isPGroup_zpowers_of_orderOf_eq_two hc.order)
+  exact Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hc.zpowers_normal (isPGroup_zpowers_of_two hc.order)
     (Subgroup.mem_zpowers e)
-
-omit [Finite X] in
-theorem twoCore_le_sylow (P : Sylow 2 X) : CFSG.Open.pCore 2 X ≤ (P : Subgroup X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (TheoremC.twoCore_isPGroup X).le_sylow_of_normal P
 
 theorem twoCore_le (hc : BaseConfig Y e) : CFSG.Open.pCore 2 X ≤ Y := by
   obtain ⟨P, hPY, -⟩ := hc.sylow

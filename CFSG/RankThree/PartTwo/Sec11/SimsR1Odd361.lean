@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.SimsR1OddLemmaP
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1Defs
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Defs
 public import CFSG.RankThree.PartTwo.Sec11.TwoStarProof
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -16,14 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec11.SimsR1
 section Tools
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hQ
-  have := hsimple
-  have : Group.IsSolvable (Q ⧸ Subgroup.center Q) := inferInstance
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr this a b)
 
 omit [Finite G] in
 private theorem exists_surjective_hom_of_cover {F : Type} [Group F] {L H : Subgroup G}
@@ -42,14 +36,6 @@ private theorem exists_surjective_hom_of_cover {F : Type} [Group F] {L H : Subgr
   rw [h1, map_mul, h2, one_mul]
   change e (QuotientGroup.mk' _ l) = f
   rw [QuotientGroup.mk'_apply, hl, MulEquiv.apply_symm_apply]
-
-private theorem commutator_mem_theta_of_mem_thetaQuotCentralizer {L : Subgroup G} {q : G}
-    (hq : q ∈ Sec4.thetaQuotCentralizer L) {l : G} (hl : l ∈ L) :
-    q * l * q⁻¹ * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
-  have h1 := (Sec6.mem_thetaQuotCentralizer_iff.mp hq).2 l hl
-  have h2 := (Subgroup.mem_normalizer_iff.mp (Sec6.le_normalizer_theta L hl) _).mp h1
-  have e1 : l * (l⁻¹ * (q * l * q⁻¹)) * l⁻¹ = q * l * q⁻¹ * l⁻¹ := by group
-  rwa [e1] at h2
 
 private theorem exists_mul_mem_centralizer_of_trivial_action {p : ℕ} [Fact p.Prime]
     {L X : Subgroup G} (hX : IsPGroup p X) (hXN : X ≤ Subgroup.normalizer (L : Set G))
@@ -114,12 +100,6 @@ theorem eq_bot_of_normalized_by_cover (hB : KFacts.BlackburnRankTwo)
   · rintro _ ⟨y, -, rfl⟩
     exact hHZ y.2
 
-private theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  by_contra hlt
-  have : p = 4 := by omega
-  subst this
-  exact absurd hp (by norm_num)
-
 theorem pCore_two_centralizer_c_eq_bot_odd (hB : KFacts.BlackburnRankTwo) (_h45 : Sec4.Item4_5)
     (h : ResidueConfig G A c L a R Y d) (_hT : A ∉ partTwoT G) (hodd : IsL2OddCharOne L) :
     inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({c} : Set G)) = ⊥ := by
@@ -127,9 +107,9 @@ theorem pCore_two_centralizer_c_eq_bot_odd (hB : KFacts.BlackburnRankTwo) (_h45 
   have := hp
   refine eq_bot_of_normalized_by_cover hB h (five_le_of_prime hp.out hp3) e (H := L) le_rfl
     (fun l hl => ⟨1, Subgroup.one_mem _, by simpa using hl⟩)
-    (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) ?_
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) ?_
   intro l hl
-  exact SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+  exact LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
     (TwoStarProof.le_centralizer_of_config h hl)
 
 theorem odd_card_theta_L_odd (hB : KFacts.BlackburnRankTwo) (_hDk : SimsR1L2CubeTwoLocal)
@@ -209,7 +189,7 @@ theorem le_thetaQuotCentralizer_of_twoSubgroup_normalized_odd (hDk : SimsR1L2Cub
       exact hq1 hmem
     have hsolv := hDk p hp5 (L ⧸ aschbacherSolvableCore 3 L) ⟨e⟩ Qh hQh2 hne _ hnorm
     rw [hKb] at hsolv
-    exact not_isSolvable_of_isQuasisimple hQ hsolv
+    exact fieldCent_not_isSolvable hQ hsolv
   intro q hq
   refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hXN hq, fun l hl => ?_⟩
   have h1 := TwoStarProof.commutator_mem_theta_of_autHom_eq_one (hXN hq) (hψ q hq) hl

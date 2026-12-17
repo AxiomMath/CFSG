@@ -15,6 +15,7 @@ public import CFSG.Mathlib.Arithmetic.CubeModSix
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQDickson
 public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Struct
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -166,7 +167,7 @@ theorem glaPComponent_fixSubgroup_of_not_mem_linearAutGroup {F : Type} [Field F]
   obtain ⟨σ, hσ3, H, hαeq⟩ :=
     linear_order_three_field_descent (n := 3) (by norm_num) α hα hD
   have hZ : Subgroup.center (projectiveSL 3 F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := F) (by norm_num)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := F) (by norm_num)
   have hsimple : IsSimpleGroup (projectiveSL 3 F) :=
     CFSG.RankThree.PartOne.KCLinearSubfield.isSimpleGroup_projectiveSL (n := 3) (K := F)
       (by norm_num)
@@ -255,7 +256,7 @@ private theorem transport_of_model {S T : Type} [Group S] [Finite S] [Group T] [
     rw [← hαeq, hα1, map_one]
   have hfs : fixSubgroup α' = (fixSubgroup α).map e'.toMonoidHom := by
     rw [← hαeq]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e' α
+    exact GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e' α
   have hker : Nat.Coprime 3
       (Nat.card ↥(fixSubgroup α ⊓ e'.toMonoidHom.ker)) := by
     rw [(MonoidHom.ker_eq_bot_iff _).2 e'.injective, inf_bot_eq, Subgroup.card_bot]

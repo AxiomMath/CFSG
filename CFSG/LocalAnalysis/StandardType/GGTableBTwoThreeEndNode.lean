@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeAut
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +20,7 @@ variable [Finite K]
 
 theorem det_eq_one_of_card (hK : Nat.card K = 2) (A : GL (Fin d) K) :
     (A : Matrix (Fin d) (Fin d) K).det = 1 := by
-  have h := congrArg Units.val (units_eq_one hK (Matrix.GeneralLinearGroup.det A))
+  have h := congrArg Units.val (unit_eq_one_of_card_two hK (Matrix.GeneralLinearGroup.det A))
   rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at h
 
 @[expose] def toSLHom (hK : Nat.card K = 2) : GL (Fin d) K →* SpecialLinearGroup (Fin d) K where
@@ -38,7 +40,7 @@ theorem eq_one_of_mem_scalars (hK : Nat.card K = 2) {g : SpecialLinearGroup (Fin
     (hg : g ∈ scalars d K) : g = 1 := by
   obtain ⟨c, -, hc⟩ := mem_scalars.mp hg
   ext i j
-  rw [hc, units_eq_one hK c, Units.val_one, map_one]
+  rw [hc, unit_eq_one_of_card_two hK c, Units.val_one, map_one]
   rfl
 
 end Two
@@ -90,16 +92,6 @@ end Act
 theorem mem_fixSub {L' : Type} [Group L'] {S : Set L'} {a : MulAut L'} :
     a ∈ fixSub S ↔ ∀ j ∈ S, a j = j :=
   Iff.rfl
-
-theorem induced_zpow {L' R : Type*} [Group L'] [Group R] {ψ : L' →* R} {a : MulAut L'}
-    {φ : MulAut R} (h : ∀ l, φ (ψ l) = ψ (a l)) (k : ℤ) :
-    ∀ l, (φ ^ k) (ψ l) = ψ ((a ^ k) l) := by
-  rcases k with n | n
-  · simpa using induced_pow ψ h n
-  · intro l
-    have h1 := induced_pow ψ h (n + 1) (((a ^ (n + 1))⁻¹ : MulAut L') l)
-    rw [MulAut.apply_inv_self] at h1
-    rw [zpow_negSucc, zpow_negSucc, ← h1, MulAut.inv_apply_self]
 
 variable [Finite K] [CharP K 2]
 
@@ -253,7 +245,7 @@ theorem ggEndNode_two (hK : Nat.card K = 2) (hd : 6 ≤ d) :
       have ha'k : a' = a₀ ^ k := by
         apply mulAut_eq_of_forall ψ hker hperf
         intro l
-        rw [← hB'ind, ← induced_zpow ha₀ k, ← hBk, map_zpow]
+        rw [← hB'ind, ← TableBUD.induced_zpow ha₀ k, ← hBk, map_zpow]
       rw [ha'k]
       exact Subgroup.zpow_mem_zpowers a₀ k
     · intro hmem j hj

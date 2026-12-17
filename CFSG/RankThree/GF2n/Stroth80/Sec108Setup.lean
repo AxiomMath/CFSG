@@ -106,7 +106,7 @@ theorem Sec108Data.card_inf_QB (D : Sec108Data hc t Y) : Nat.card ↥(Q ⊓ QB B
 
 theorem Sec108Data.card_bar_LB [(Q.subgroupOf M).Normal] (D : Sec108Data hc t Y) :
     Nat.card (bar M Q (LB M Q B)) = Nat.card Z ^ 5 := by
-  have hbar := bar_card_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
+  have hbar := Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
   have hLB := (card_LB_of_ctx D.h34 hc D.hyp.width D.hyp.n_gt D.hyp.noA2 D.hyp.gen).1
   have hQcard : Nat.card Q = Nat.card Z ^ 13 := by
     have hw := D.hyp.width

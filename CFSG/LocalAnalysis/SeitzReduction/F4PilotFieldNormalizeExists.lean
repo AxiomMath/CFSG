@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,27 +95,6 @@ theorem apply_eq_iff_mem_range_fixSubfield_subtype {K : Type} [Field K] (σ : K 
     σ x = x ↔ x ∈ Set.range (fixSubfield σ).subtype :=
   ⟨fun h => ⟨⟨x, h⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
 
-theorem map_eqLocus_normalizerMonoidHom {G : Type*} [Group G] {E : Subgroup G} {t : G}
-    (hN : t ∈ normalizer (E : Set G)) :
-    (MonoidHom.eqLocus (E.normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id E)).map
-      E.subtype = E ⊓ centralizer ({t} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine mem_inf.2 ⟨y.2, ?_⟩
-    have h1 : t * (y : G) * t⁻¹ = y := by
-      rw [← Subgroup.normalizerMonoidHom_apply_apply_coe E ⟨t, hN⟩ y]
-      exact congrArg Subtype.val hy
-    rw [mem_centralizer_singleton_iff]
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  · intro hg
-    obtain ⟨hgE, hgt⟩ := mem_inf.1 hg
-    refine ⟨⟨g, hgE⟩, Subtype.ext ?_, rfl⟩
-    change ((E.normalizerMonoidHom ⟨t, hN⟩ ⟨g, hgE⟩ : E) : G) = g
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-    rw [mem_centralizer_singleton_iff] at hgt
-    rw [← hgt, mul_inv_cancel_right]
-
 end Aux
 
 section Main
@@ -171,7 +151,7 @@ theorem nonempty_fieldNeighbourIso (N : AmalgamNeighbour)
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       ((neighbourCore e N).normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id _)) := by
     apply map_injective (neighbourCore e N).subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom hN, hfix, hεrange]
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq hN, hfix, hεrange]
   obtain ⟨ψ', hψ'⟩ := exists_mulEquiv_statedSpMap_eq_of_involution (fixSubfield σ).subtype hσ
     (apply_eq_iff_mem_range_fixSubfield_subtype σ) ((neighbourLeviEquiv K N).trans ψ₀) hθθ ε
     hεinj hεr

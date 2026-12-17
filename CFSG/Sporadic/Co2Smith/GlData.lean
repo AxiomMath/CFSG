@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Co2Smith.Generators
 public import CFSG.Sporadic.Co2Smith.GlDataInputs
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co2Smith.Letters
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -17,9 +20,6 @@ theorem glLetterWords_size : Native.glLetterWords.size = 22 := rfl
 theorem glLetterWords_lt : ∀ k < 22, ∀ l ∈ Native.glLetterWords[k]!, l < 4 := by
   decide +kernel
 
-theorem glRows_size : Native.glRows.size = 22 := by
-  rw [Native.glRows, Array.size_map, glLetterWords_size]
-
 theorem glRows_get {k : ℕ} (hk : k < 22) :
     Native.glRows[k]! = Native.mRows seedRowsArr Native.glLetterWords[k]! :=
   getElem!_map_of_lt _ _ (by rw [glLetterWords_size]; exact hk)
@@ -31,14 +31,14 @@ theorem glRows_get {k : ℕ} (hk : k < 22) :
   elt := glElt
   rows := Native.glRows
   val_eq k hk := by
-    have hk' : k < 22 := glRows_size ▸ hk
+    have hk' : k < 22 := CertificateChecks.KernelCo2Smith.glRows_size ▸ hk
     rw [glRows_get hk', glElt, mWord_val _ (glLetterWords_lt k hk')]
 
 @[expose] noncomputable def glE (w : List ℕ) : K := lWord glL w
 
 theorem glE_val {w : List ℕ} (hw : ∀ k ∈ w, k < 22) :
     (glE w).val.val = rowsMatrix 22 (Native.glR w) :=
-  lWord_val glL w fun k hk => (show glL.rows.size = 22 from glRows_size) ▸ hw k hk
+  lWord_val glL w fun k hk => (show glL.rows.size = 22 from CertificateChecks.KernelCo2Smith.glRows_size) ▸ hw k hk
 
 theorem glE_append (w w' : List ℕ) :
     glE (w ++ w') = glE w * glE w' :=

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedHe
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixA
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixB
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup Equiv CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem eq_of_factorial_div_two_eq {m k : ℕ} (hm : 2 ≤ m) (hk : 2 ≤ k)
-    (h : m.factorial / 2 = k.factorial / 2) : m = k := by
-  obtain ⟨a, ha⟩ : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) hm
-  obtain ⟨b, hb⟩ : 2 ∣ k.factorial := Nat.dvd_factorial (by norm_num) hk
-  have hab : m.factorial = k.factorial := by
-    rw [ha, hb] at h ⊢
-    omega
-  exact (Nat.factorial_inj (by omega)).mp hab
 
 theorem le_factorial_div_two {m : ℕ} (hm : 7 ≤ m) : 2520 ≤ m.factorial / 2 := by
   have h := Nat.factorial_le hm
@@ -52,13 +44,13 @@ theorem alt_outcome_of_alternating {S : Type} [Group S] [Finite S] {n : ℕ} (hn
       rw [← Fintype.one_lt_card_iff_nontrivial, Fintype.card_coe]
       omega
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_coe] at h1
-    exact (eq_of_factorial_div_two_eq (by omega) (by omega) h1).symm
-  have hsupp : τ.support = Finset.univ.filter fun x => ¬ τ x = x := rfl
-  have hsum : Ω.card + τ.support.card = n := by
+    exact (factorial_div_two_inj (by omega) (by omega) h1).symm
+  have hsupp : τ.supportFinset = Finset.univ.filter fun x => ¬ τ x = x := rfl
+  have hsum : Ω.card + τ.supportFinset.card = n := by
     rw [hsupp, hΩ, Finset.card_filter_add_card_filter_not, Finset.card_univ,
       Fintype.card_fin]
   obtain ⟨k, hk⟩ := Equiv.Perm.cycleType_prime_order (σ := τ) (by rw [hτ2]; exact Nat.prime_two)
-  have heven : τ.support.card = 2 * (k + 1) := by
+  have heven : τ.supportFinset.card = 2 * (k + 1) := by
     rw [← Equiv.Perm.sum_cycleType, hk, hτ2, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   omega
 
@@ -78,7 +70,7 @@ theorem false_of_oddLie_alt
   rcases hGLS S τ n p f hp hp2 hadm hm' σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm''⟩ |
       ⟨-, -, -, h8⟩
   · exact not_lieModel_of_mulEquiv_alt hGLS hO hm hm7 (eZ.symm.trans eP) hadm' hm''
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
@@ -112,7 +104,7 @@ theorem uList_of_evenLie_alt
     · exact .inr (.inl hA)
     · exfalso
       obtain ⟨-, h64, -⟩ :=
-        PSL3Four.excludes_alternating_models_stated.{0} S (statedClassicalModel_of_lieModel_psl hL)
+        PSL3Four.excludes_alternating_models_stated.{0} S (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL)
       have h1 : Nat.card (P ⧸ Open.fusionZStar P) ∣ Nat.card (centralizer ({t} : Set S)) :=
         (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le hPt)
       rw [h64 t ht2, hPcard] at h1
@@ -145,12 +137,12 @@ theorem eq_seven_of_held
   · exfalso
     have h1 := card_of_isL34Type hL
     rw [hPcard] at h1
-    have h8 : m = 8 := eq_of_factorial_div_two_eq (by omega) (by norm_num)
+    have h8 : m = 8 := factorial_div_two_inj (by omega) (by norm_num)
       (h1.trans (by decide))
     obtain ⟨r, rfl⟩ := hm
     omega
   · have h1 := card_of_mulEquiv_alt (by norm_num) eA
     rw [hPcard] at h1
-    exact eq_of_factorial_div_two_eq (by omega) (by norm_num) h1
+    exact factorial_div_two_inj (by omega) (by norm_num) h1
 
 end CFSG.ComponentClassification.SolMax

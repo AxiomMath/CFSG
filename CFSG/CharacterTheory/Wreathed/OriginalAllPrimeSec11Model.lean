@@ -5,6 +5,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.SemilinearInvolutions
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizers
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Shared.CharacterTheory.Wreathed.CentralSL2.SemilinearInvolutions
 
 public section
 
@@ -12,23 +14,8 @@ namespace CFSG.Wreathed.OriginalAllPrime.Sec11W
 
 open Matrix CFSG.Wreathed.CyclicCentralSL2Extension CFSG.Wreathed.CentralSL2
 
-theorem semidirect_conj_inl_eq {N K : Type*} [Group N] [Group K] {φ : K →* MulAut N}
-    (h : N ⋊[φ] K) (x : N) :
-    h * SemidirectProduct.inl x * h⁻¹ =
-      SemidirectProduct.inl (h.left * φ h.right x * h.left⁻¹) := by
-  apply SemidirectProduct.ext <;> simp [mul_assoc]
-
 variable {F : Type} [Field F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
   {Sigma : Subgroup (F ≃+* F)} {hSigma : ∀ σ ∈ Sigma, σ (b : F) = b}
-
-theorem conj_inl_specialInclusion_eq {h : SemilinearExtension F b m hm heven Sigma hSigma}
-    {G : GL (Fin 2) F} (hG : projectiveMap F b m hm heven h.left = ProjGenLinGroup.mk G)
-    (A : SpecialLinearGroup (Fin 2) F) :
-    h * SemidirectProduct.inl (specialInclusion F b m hm heven A) * h⁻¹ =
-      SemidirectProduct.inl (specialInclusion F b m hm heven
-        (matrixConjugation F G (fieldSL F h.right A))) := by
-  rw [semidirect_conj_inl_eq, fieldAction_specialInclusion,
-    conj_specialInclusion hG (matrixConjugation_toGL F G _)]
 
 theorem exists_eq_of_commute [Finite F] {p f : ℕ} (hp : p.Prime) (hcard : Nat.card F = p ^ f)
     (hb : ¬ IsSquare b) {U : Subgroup (SpecialLinearGroup (Fin 2) F)}

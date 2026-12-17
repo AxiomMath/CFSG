@@ -4,16 +4,14 @@ import CFSG.Quasithin.Background.HZCode22B
 import CFSG.Quasithin.Background.HZCoc24C
 public import CFSG.Quasithin.Background.HMathieuStd
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsC
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Quasithin.H CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.ZTrans
-
-theorem card_fin_zmod_two (n : ℕ) : Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_fun, ZMod.card,
-    Fintype.card_fin]
 
 theorem vzModCode22_holds :
     ∀ (V : Type) [CommGroup V] [Finite V] (H : Subgroup (MulAut V)) (z : V),
@@ -29,7 +27,7 @@ theorem vzModCode22_holds :
     rw [← card_map_congrHom e (parz82 H z), h1, Code22.parZ_std]
     exact Code22.card_imgC_L22
   · rw [Nat.card_congr e.toEquiv]
-    exact card_fin_zmod_two 10
+    exact card_vec 10
 
 theorem vzModCocode24_holds :
     ∀ (V : Type) [CommGroup V] [Finite V] (H : Subgroup (MulAut V)) (z : V),
@@ -46,6 +44,6 @@ theorem vzModCocode24_holds :
     rw [← card_map_congrHom e (parz82 H z), h1, Coc24.parZ_std]
     exact Coc24.card_img11_Lz
   · rw [Nat.card_congr e.toEquiv]
-    exact card_fin_zmod_two 11
+    exact card_vec 11
 
 end CFSG.Quasithin.H13

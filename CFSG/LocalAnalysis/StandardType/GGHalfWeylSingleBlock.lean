@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfWeylTorusCoord
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylInduced
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinOrbitBound
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermOrbit
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -34,9 +35,6 @@ private noncomputable def flip3 (T : Finset (Fin 3)) :
 @[simp] private theorem flip3_apply (T : Finset (Fin 3))
     (v : Fin 3 → Multiplicative (ZMod 3)) (t : Fin 3) :
     flip3 T v t = if t ∈ T then (v t)⁻¹ else v t := rfl
-
-private theorem inv_ne_self_three : ∀ x : Multiplicative (ZMod 3), x ≠ 1 → x⁻¹ ≠ x := by
-  decide
 
 private theorem inv_one_three : (1 : Multiplicative (ZMod 3))⁻¹ = 1 := inv_one
 
@@ -157,7 +155,7 @@ private theorem eight_le_ncard_spSignedGroup_three {n : ℕ} (hn : n = 3)
   rcases (show (supp3 a).card = 2 ∨ (supp3 a).card = 3 by omega) with hc2 | hc3
   ·
     have hne : (supp3 a).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro hempty
       rw [hempty] at hc2
       simp at hc2

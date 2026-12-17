@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcEndNode
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -58,7 +60,7 @@ theorem endNodeAt_torusPow_of_fullp [Finite K] (hτ : τ = .E6 ∨ τ = .E7 ∨ 
         have hconj := rootDiagUnit_conj_pinnedX (fun j => ζ ^ (x j).val) (isRoot_single τ i)
           (1 : K)
         rw [← coe_torusPowEltP hfullp hζp x, hx, hc', mul_inv_cancel_right, mul_one,
-          rootChar_single] at hconj
+          RankThree.PartOne.KE.CTTorus.rootChar_single] at hconj
         have h4 := pinnedX_injective τ K (Pi.single i 1) hconj
         have h5 : ζ ^ (x i).val = 1 := Units.ext (by rw [Units.val_one]; exact h4.symm)
         have h6 := orderOf_dvd_of_pow_eq_one h5

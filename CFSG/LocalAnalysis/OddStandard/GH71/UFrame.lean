@@ -17,7 +17,7 @@ theorem covers_frattini' {p : ℕ} (hp : p.Prime) {X N P : Subgroup G} (hNX : N 
     (hXN : X ≤ normalizer (N : Set G)) (hP : Open.fusionIsSylowIn p P N) :
     Covers (normalizer (P : Set G)) X N := by
   intro h hh
-  obtain ⟨c, hcN, hc⟩ := exists_conj_sylow hp hP (fusionIsSylowIn_map_conj hP (hXN hh))
+  obtain ⟨c, hcN, hc⟩ := exists_conj_sylow hp hP (LocalAnalysis.RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj hP (hXN hh))
   have ha : c⁻¹ * h ∈ normalizer (P : Set G) := by
     rw [mem_normalizer_iff]
     intro x
@@ -47,7 +47,7 @@ theorem covers_frattini' {p : ℕ} (hp : p.Prime) {X N P : Subgroup G} (hNX : N 
     simpa [mul_assoc] using this
   have e : h = (c⁻¹ * h) * ((c⁻¹ * h)⁻¹ * c * (c⁻¹ * h)) := by group
   rw [e]
-  exact mul_mem (mem_sup_left ⟨ha, hcH⟩) (mem_sup_right hn)
+  exact mul_mem (Subgroup.mem_sup_left ⟨ha, hcH⟩) (Subgroup.mem_sup_right hn)
 
 variable {z : G} {S U : Subgroup G} {u : G}
 

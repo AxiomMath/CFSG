@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiFact36Inputs
 public import CFSG.Quasithin.Background.FFC4Real
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -59,22 +61,13 @@ section Witnesses
 
 variable {D : FFModel} {L : Subgroup (MulAut W)} {I Z : Subgroup W} {π : D.Gam →* ↥L}
 
-private theorem smul_eq_of_forall_mem [Finite W] {s : MulAut W} {X : Subgroup W}
-    (h : ∀ x ∈ X, s x ∈ X) : s • X = X := by
-  refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) ?_
-  · obtain ⟨x, hx, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hy
-    exact h x hx
-  · exact Nat.card_le_card_of_injective
-      (fun x : X => (⟨s x, Subgroup.smul_mem_pointwise_smul _ s X x.2⟩ : ↥(s • X)))
-      fun a b hab => Subtype.ext (s.injective (congrArg Subtype.val hab))
-
 private theorem smul_commModSub_eq_of_isGomiModelFix [Finite W] (hR : D.RealizesVia L I Z π)
     (T₀ : Subgroup D.Gam) {g : D.Gam}
     (hg : ∀ m ∈ D.sec, IsGomiModelFix D T₀ m → IsGomiModelFix D T₀ (D.act g m)) :
     ((π g : ↥L) : MulAut W) • commModSub I ((T₀.map π).map L.subtype) Z =
       commModSub I ((T₀.map π).map L.subtype) Z := by
   obtain ⟨-, -, -, hIinv, -, hsec, -, β, -, hβk, hβe⟩ := hR
-  refine smul_eq_of_forall_mem fun x hx => ?_
+  refine smul_eq_of_le fun x hx => ?_
   have hxI : x ∈ I := (mem_commModSub.mp hx).1
   obtain ⟨m, hm⟩ := QuotientGroup.mk_surjective (β ⟨x, hxI⟩)
   have hfix := (mem_commModSub_iff_isGomiModelFix hIinv hsec hβk hβe T₀ ⟨x, hxI⟩ m hm.symm).mp hx
@@ -145,34 +138,6 @@ private theorem smul_commModSub_eq_map_conj {l : MulAut W} {I Z : Subgroup W} (h
     · rw [← hZm, ← hc]
       exact hx _ ⟨t, ht, rfl⟩
 
-private theorem map_conj_eq_self_of_mem {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ H) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-private theorem exists_mem_map_conj_eq_of_isSylowIn {G : Type*} [Group G] [Finite G]
-    {L T₁ T : Subgroup G} (h₁ : IsSylowIn 2 T₁ L) (h : IsSylowIn 2 T L) :
-    ∃ l ∈ L, T = T₁.map (MulAut.conj l).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥L) h₁.toSylow h.toSylow
-  refine ⟨g, g.2, ?_⟩
-  have e : ∀ {P : Subgroup G}, P ≤ L → (P.subgroupOf L).map L.subtype = P := fun hP => by
-    rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hP]
-  have hsm : ((g • h₁.toSylow : Sylow 2 ↥L) : Subgroup ↥L) =
-      (h₁.toSylow : Subgroup ↥L).map (MulAut.conj g).toMonoidHom := by
-    ext x
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-    rfl
-  rw [← e h.le, ← IsSylowIn.coe_toSylow h, ← hg, hsm, IsSylowIn.coe_toSylow, Subgroup.map_map,
-    ← e h₁.le, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 variable {L : Subgroup (MulAut W)} {I Z : Subgroup W}
 
 private theorem natStab_map_conj (hIl : ∀ l ∈ L, l • I = I) (hZl : ∀ l ∈ L, l • Z = Z)
@@ -187,7 +152,7 @@ private theorem natStab_map_conj (hIl : ∀ l ∈ L, l • I = I) (hZl : ∀ l �
       L ⊓ MulAction.stabilizer (MulAut W)
           (commModSub I (T₁.map (MulAut.conj l).toMonoidHom) Z) < L := by
   have hc : Function.Injective (MulAut.conj l).toMonoidHom := (MulAut.conj l).injective
-  have hL : L.map (MulAut.conj l).toMonoidHom = L := map_conj_eq_self_of_mem hl
+  have hL : L.map (MulAut.conj l).toMonoidHom = L := map_conj_self_of_mem hl
   have hN : (L ⊓ Subgroup.normalizer (T₁ : Set (MulAut W))).map (MulAut.conj l).toMonoidHom =
       L ⊓ Subgroup.normalizer ((T₁.map (MulAut.conj l).toMonoidHom : Subgroup (MulAut W)) :
         Set (MulAut W)) := by
@@ -258,12 +223,12 @@ theorem natStab_of_realizesVia (hD : D.Faithful) {π : D.Gam →* ↥L}
     L ⊓ Subgroup.normalizer (T : Set (MulAut W)) <
         L ⊓ MulAction.stabilizer (MulAut W) (commModSub I T Z) ∧
       L ⊓ MulAction.stabilizer (MulAut W) (commModSub I T Z) < L := by
-  have hinj := FFC.injective_of_faithful_sec hD hR
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on hD hR
   have : Finite D.Gam := Finite.of_injective π hinj
   have hR0 := hR
   obtain ⟨hπs, -, -, hIinv, hZinv, -⟩ := hR
-  have hIl : ∀ l ∈ L, l • I = I := fun l hl => smul_eq_of_forall_mem fun x hx => hIinv ⟨l, hl⟩ x hx
-  have hZl : ∀ l ∈ L, l • Z = Z := fun l hl => smul_eq_of_forall_mem fun x hx => hZinv ⟨l, hl⟩ x hx
+  have hIl : ∀ l ∈ L, l • I = I := fun l hl => smul_eq_of_le fun x hx => hIinv ⟨l, hl⟩ x hx
+  have hZl : ∀ l ∈ L, l • Z = Z := fun l hl => smul_eq_of_le fun x hx => hZinv ⟨l, hl⟩ x hx
   obtain ⟨l, hl, rfl⟩ := exists_mem_map_conj_eq_of_isSylowIn (isSylowIn_map_map hπs hinj T₀) hT
   exact natStab_map_conj hIl hZl hl (natStab_image hR0 hinj hIl hZl T₀ hg hgfix hm hmfix hmove)
 

@@ -66,31 +66,10 @@ theorem main_rep {i : ℕ} (hi : i < 3) :
     Rep 360 (mainArrs.getD i #[]) (mainPerm i) :=
   (mainPerm_spec (by omega)).1
 
-theorem getElem!_toArray_map {α β : Type*} [Inhabited β] (L : List α) (f : α → β) (d : α) {l : ℕ}
-    (hl : l < L.length) : ((L.map f).toArray)[l]! = f (L.getD l d) := by
-  rw [getElem!_pos _ l (by simpa using hl), List.getElem_toArray, List.getElem_map,
-    List.getD_eq_getElem _ _ hl]
-
-theorem exists_conj_mem_sylowT_of_involution
-    {x : Equiv.Perm (Fin 360)} (hx : x ∈ autT) (hx2 : orderOf x = 2) :
-    ∃ a ∈ autT, a * x * a⁻¹ ∈ sylowT := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set x' : autT := ⟨x, hx⟩
-  have hX : IsPGroup 2 (Subgroup.zpowers x') :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_mk, hx2, pow_one])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq autT sylowA Q
-  have h1 : x' ∈ (Q : Subgroup autT) := hQ (Subgroup.mem_zpowers x')
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, coe_sylowA,
-    Subgroup.mem_subgroupOf] at h1
-  refine ⟨(g⁻¹ : autT), (g⁻¹ : autT).2, ?_⟩
-  simpa using h1
-
 theorem exists_conj_main {u : Equiv.Perm (Fin 360)}
     (hu : u ∈ omegaT) (hu2 : orderOf u = 2) :
     ∃ i < 3, ∃ g ∈ autT, u = g * mainPerm i * g⁻¹ := by
-  obtain ⟨a, ha, hau⟩ := exists_conj_mem_sylowT_of_involution (omegaT_le_autT hu) hu2
+  obtain ⟨a, ha, hau⟩ := LargeExtraspecial.DW.Insp.exists_conj_mem_sylowT_two (omegaT_le_autT hu) hu2
   have hau2 : orderOf (a * u * a⁻¹) = 2 := by
     rw [show a * u * a⁻¹ = MulAut.conj a u from rfl, MulEquiv.orderOf_eq, hu2]
   obtain ⟨j, hj, c, hc, hcj⟩ := exists_rep_of_involution hau hau2

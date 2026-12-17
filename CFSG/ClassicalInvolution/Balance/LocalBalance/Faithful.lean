@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.Delta
 public import CFSG.ClassicalInvolution.Balance.Prop311
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Moved
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem subgroupOf_involutionOddCore_le {M : Subgroup X} (m : M) :
   have hcen : ∀ u : M, u ∈ Subgroup.centralizer ((Subgroup.zpowers m : Subgroup M) : Set M) ↔
       (u : X) ∈ Subgroup.centralizer ((Subgroup.zpowers (m : X) : Subgroup X) : Set X) := by
     intro u
-    rw [centralizer_zpowers_eq, centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff,
+    rw [centralizer_zpowers_om, centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   apply le_oddCoreCentralizer
@@ -130,7 +131,7 @@ theorem commute_of_faithful {L : Subgroup X} (hL : IsComponent L)
       subgroupOf_involutionOddCore_le m
         ((Subgroup.mem_subgroupOf).mpr (hDF (m : X) hmF hm1 ((Subgroup.mem_subgroupOf).mp hu)))
     exact (Subgroup.map_mono hDm).trans
-      (map_involutionOddCore_le φ hφ (isPGroup_zpowers_of_mul_self_eq_one
+      (map_involutionOddCore_le φ hφ (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq
         (Subtype.ext (hF2 (m : X) hmF) : m * m = 1)))
   rw [hdelta] at hDle
   intro d hd x hx

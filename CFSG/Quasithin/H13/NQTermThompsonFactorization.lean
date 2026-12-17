@@ -55,7 +55,7 @@ theorem solvable_characteristic_two_three_free_thompson_factorization [Group.IsS
       (quasithinOmegaOneCenter_le_centerTorsion (T : Subgroup G))).2.1
   have hcharTop : CharTwo (⊤ : Subgroup G) := by
     unfold CharTwo
-    rw [pCoreOf_top]
+    rw [F6.GoldAmL.pCoreOf_top_eq]
     exact inf_le_right.trans hchar
   have hT : IsSylowTwoOf (T : Subgroup G) ⊤ := by
     refine ⟨le_top, T.isPGroup, ?_⟩
@@ -86,7 +86,7 @@ theorem solvable_characteristic_two_three_free_thompson_factorization [Group.IsS
           simp
         rw [autI_eq_bot_iff hUel (le_top.trans hNV)] at hbot
         exact hJ' ((thompsonJ_le_thompsonJ_of_isSylowTwoOf hT).trans hbot)
-      · obtain ⟨L, hL⟩ := Finset.nonempty_iff_ne_empty.mpr hI
+      · obtain ⟨L, hL⟩ := Finset.ne_empty_iff_nonempty.mp hI
         obtain ⟨e, -, -⟩ := hnat L hL
         have hL6 : Nat.card L = 6 := by
           rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]

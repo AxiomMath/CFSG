@@ -27,7 +27,7 @@ theorem coverActsTriviallyOnSmall_of_stronglyEmbeddedFive (k : Sec7Core4 G) (h5 
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   have hKQ : CFSG.Open.IsKGroup (↥H ⧸ CFSG.pPrimeCore k.p ↥H) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore k.p ↥H)
+    Open.IsKGroup.quotient hKH (CFSG.pPrimeCore k.p ↥H)
   have hO : CFSG.pPrimeCore k.p (↥H ⧸ CFSG.pPrimeCore k.p ↥H) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot hp
   have hrank : 2 ≤ CFSG.Open.pRank k.p (⊤ : Subgroup (↥H ⧸ CFSG.pPrimeCore k.p ↥H)) :=
@@ -175,7 +175,7 @@ theorem good_of_stronglyEmbeddedFive_of_kIDExcluded (k : Sec7Core4 G) (h5 : 5 �
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   have hKQ : CFSG.Open.IsKGroup (↥H ⧸ K₀) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH K₀
+    Open.IsKGroup.quotient hKH K₀
   have hO : CFSG.pPrimeCore k.p (↥H ⧸ K₀) = ⊥ := CFSG.pPrimeCore_quotient_eq_bot hp
   have hrank : 2 ≤ CFSG.Open.pRank k.p (⊤ : Subgroup (↥H ⧸ K₀)) :=
     k.two_le_pRank_quotient_pPrimeCore hH

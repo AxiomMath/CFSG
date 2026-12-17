@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQBlockOriginalSupplements
 public import CFSG.Quasithin.SteinbergCCOddNilpotentDerived
 public import CFSG.Quasithin.SteinbergCDPrimePlaneSylowNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -170,20 +171,6 @@ section Normalize
 variable {G : Type} [Group G] [Finite G] {T L M : Subgroup G}
 
 omit [Finite G] in
-theorem coe_mem_normalizer_map {S : Subgroup ↥L} {x : ↥L} (hx : x ∈ normalizer (S : Set ↥L)) :
-    (x : G) ∈ normalizer ((S.map L.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hx ⊢
-  intro g
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨x * s * x⁻¹, (hx s).mp hs, by simp⟩
-  · rintro ⟨s, hs, hsg⟩
-    refine ⟨x⁻¹ * s * x, (hx _).mpr (by simpa [mul_assoc] using hs), ?_⟩
-    have hsg' : (s : G) = x * g * (x : G)⁻¹ := hsg
-    simp only [coe_subtype, coe_mul, coe_inv, hsg']
-    group
-
-omit [Finite G] in
 theorem conj_mem_zpowers_iff {X : Type*} [Group X] {a t w : X} (h : a * t = t * a) :
     a * w * a⁻¹ ∈ zpowers t ↔ w ∈ zpowers t := by
   have hc : Commute a t := h
@@ -228,7 +215,7 @@ theorem radical_inf_le_normalizer_sylow (h : QTNQ T L M)
     rw [hT0, subgroupOf_map_subtype]
   have hMN : M ≤ normalizer ((N₀.map L.subtype : Subgroup G) : Set G) := by
     rw [h.eq_normalizer]
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hTN : IsSylowOf 2 (T ⊓ N₀.map L.subtype) (N₀.map L.subtype) :=
     hTM.inf_of_le_normalizer (hNL.trans h.l_le) hMN
   set S₀ := T.subgroupOf L ⊓ N₀ with hS₀
@@ -335,7 +322,7 @@ theorem radical_inf_le_normalizer_sylow (h : QTNQ T L M)
     exact (conj_mem_zpowers_iff (hcomm x hx)).symm
   rintro g ⟨hgH, n, hn, rfl⟩
   have hnJ : n ∈ J₀ := mem_inf.mpr ⟨mem_subgroupOf.mpr hgH, hn⟩
-  have h1 := coe_mem_normalizer_map (hJN n hnJ)
+  have h1 := Ch4.E443.coe_mem_normalizer_map (hJN n hnJ)
   rwa [hS₀map] at h1
 
 end Normalize

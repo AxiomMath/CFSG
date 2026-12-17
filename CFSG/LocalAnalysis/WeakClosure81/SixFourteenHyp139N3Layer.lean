@@ -40,7 +40,7 @@ theorem sixfourteen_n3_exists_component_not_centralized {W : Type} [CommGroup W]
     rw [hbot, Subgroup.card_bot] at hDcard
     have h1 : 1 < 2 ^ (n - 1) := Nat.one_lt_pow (by omega) (by norm_num : 1 < 2)
     omega
-  have hDpg : IsPGroup 2 ↥D := E3.isPGroup_of_isElemAbelian2 hElem
+  have hDpg : IsPGroup 2 ↥D := IsElemAbelian2.isPGroup hElem
   have hFle : fittingSubgroupOf (G := MulAut W) G ≤ oddCoreIn G := by
     have h := CFSG.WholeGroup.fittingSubgroup_le_pCore_two_sup_oddCore (G := ↥G)
     have hmap := Subgroup.map_mono (f := G.subtype) h

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt.Steps.G36TypeI
 import CFSG.Walter.Bender1970.S38.Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -50,7 +52,7 @@ theorem g36Local_sz8 (h : G36Hyp L A₀ T₀) (hB : G36Borel L A₀ T₀ Tb D y)
   have hZbT : Zb ≤ Tb := inf_le_left
   have hTb : ∀ t ∈ (T₀ : Subgroup L), π t ∈ Tb := fun t ht => hB.tb_eq ▸ ⟨t, ht, rfl⟩
   have hyT : y ∈ Subgroup.normalizer ((T₀ : Subgroup L) : Set L) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro t ht
     obtain ⟨k, hk⟩ := h.exists_pow_eq_one ht
     refine h.mem_sylow_of_mk_mem (k := k) (by rw [conj_pow, hk, mul_one, mul_inv_cancel]) ?_
@@ -60,7 +62,7 @@ theorem g36Local_sz8 (h : G36Hyp L A₀ T₀) (hB : G36Borel L A₀ T₀ Tb D y)
     exact (Subgroup.mem_normalizer_iff.mp hyN (π t)).mp (hTb t ht)
   have hyA := hB.mem_normalizer
   have hyC : y ∈ Subgroup.normalizer ((Subgroup.centralizer (A₀ : Set L)) : Set L) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro c hc
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro a ha
@@ -110,7 +112,7 @@ theorem g36Local_sz8 (h : G36Hyp L A₀ T₀) (hB : G36Borel L A₀ T₀ Tb D y)
       rw [← hB.zpowers_eq, Subgroup.zpowers_le]
       apply Subgroup.le_normalizer_map π
       refine ⟨y, ?_, rfl⟩
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       obtain ⟨hxT, hxC⟩ := Subgroup.mem_inf.mp hx
       exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hyT x).mp hxT,
@@ -197,7 +199,7 @@ theorem g36Local_sz8 (h : G36Hyp L A₀ T₀) (hB : G36Borel L A₀ T₀ Tb D y)
     exact hB.normalizer_iff n
   have hNcard : Nat.card (Subgroup.normalizer (Tb : Set (L ⧸ Z))) = 448 := by
     have hle1 : Nat.card Tb * Nat.card D ≤ Nat.card (Subgroup.normalizer (Tb : Set (L ⧸ Z))) :=
-      CFSG.Walter.card_mul_card_le_of_inf_eq_bot Subgroup.le_normalizer hB.le_normalizer
+      card_mul_le_of_inf_eq_bot Subgroup.le_normalizer hB.le_normalizer
         hB.inf_eq
     have hle2 : Nat.card (Subgroup.normalizer (Tb : Set (L ⧸ Z))) ≤ Nat.card Tb * Nat.card D := by
       rw [← Nat.card_prod]
@@ -267,7 +269,7 @@ theorem g36Local_sz8 (h : G36Hyp L A₀ T₀) (hB : G36Borel L A₀ T₀ Tb D y)
     have hDX' : D ≤ Subgroup.normalizer (X' : Set (L ⧸ Z)) := by
       rw [← hB.zpowers_eq, Subgroup.zpowers_le]
       change yb ∈ Subgroup.normalizer (X' : Set (L ⧸ Z))
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro s hs
       obtain ⟨hsT, hsZ⟩ := (hmemX' s).mp hs
       refine (hmemX' _).mpr ⟨(Subgroup.mem_normalizer_iff.mp hyN s).mp hsT, ?_⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H16.ConjNat
 public import CFSG.Quasithin.AppendixH.H16.Concl161Mod
 public import CFSG.Quasithin.AppendixH.H16.SextetO23
+import CFSG.GroupTheory.PCore.OpenTransport
 
 public section
 
@@ -77,13 +78,13 @@ theorem h161_of_coords
   have hK : (rImg ρ (KY M24g (τ • stdSextet))).map (CFSG.Quasithin.H.congrHom e') =
       imgCd sxKS := by
     have h := map_congrHom_rImg ρ (rhoC11 AutPerm le_rfl) e' τ' hcongr
-      (A := KY M24g (τ • stdSextet)) ((pCoreOf_le_subgroup 2 _).trans inf_le_left)
+      (A := KY M24g (τ • stdSextet)) ((openPCoreOf_le 2 _).trans inf_le_left)
     rw [h, hτinv, hKY, conjSubg_inv_conjSubg]
     rfl
   have hP : (rImg ρ (perfectCore (MY M24g (τ • stdSextet)))).map (CFSG.Quasithin.H.congrHom e') =
       imgCd sxP0 := by
     have h := map_congrHom_rImg ρ (rhoC11 AutPerm le_rfl) e' τ' hcongr
-      (A := perfectCore (MY M24g (τ • stdSextet))) ((perfectCore_le_subgroup _).trans inf_le_left)
+      (A := perfectCore (MY M24g (τ • stdSextet))) ((Quasithin.perfectCore_le _).trans inf_le_left)
     rw [h, hτinv, hPC, conjSubg_inv_conjSubg]
     rfl
   obtain ⟨V₁₀, h1, hind, h3⟩ := h161_transport e' _ _ _ hG hK hP

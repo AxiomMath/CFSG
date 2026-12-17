@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.SporSch.J1.Cent2163A
 public import Certificates.Kernel.SporSch.J1.DClo
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -205,29 +208,17 @@ theorem d_checks : (List.range 3).all (fun j => invOK 3080 (j1DTbl j) (invT 3080
     rw [Nat.beq_eq, prep_pcomp n32 (prep_D (by norm_num)) (prep_D (by norm_num)) ⟨x, hx⟩,
       prep_pcomp n32 (prep_D (by norm_num)) (prep_D (by norm_num)) ⟨x, hx⟩, h]
 
-theorem triple0 {α : Type} [Inhabited α] (a b c : α) : (#[a, b, c] : Array α)[0]! = a := by
-  rw [getElem!_pos _ 0 (by simp)]
-  rfl
-
-theorem triple1 {α : Type} [Inhabited α] (a b c : α) : (#[a, b, c] : Array α)[1]! = b := by
-  rw [getElem!_pos _ 1 (by simp)]
-  rfl
-
-theorem triple2 {α : Type} [Inhabited α] (a b c : α) : (#[a, b, c] : Array α)[2]! = c := by
-  rw [getElem!_pos _ 2 (by simp)]
-  rfl
-
 theorem size_triple {α : Type} (a b c : α) : (#[a, b, c] : Array α).size = 3 := rfl
 
 theorem dgens_rep {l : Nat} (hl : l < 3) : CFSG.Sporadic.Th.Rep 3080 j1DGens[l]! (dG l) ∧
     CFSG.Sporadic.Th.Rep 3080 j1DGensInv[l]! (dG l)⁻¹ := by
   unfold j1DGens j1DGensInv
   rcases (by omega : l = 0 ∨ l = 1 ∨ l = 2) with rfl | rfl | rfl
-  · rw [triple0, triple0]
+  · rw [CFSG.get3_0, CFSG.get3_0]
     exact ⟨rep_dT 0, invT_rep n32 (rep_dT 0)⟩
-  · rw [triple1, triple1]
+  · rw [CFSG.get3_1, CFSG.get3_1]
     exact ⟨rep_dT 1, invT_rep n32 (rep_dT 1)⟩
-  · rw [triple2, triple2]
+  · rw [CFSG.get3_2, CFSG.get3_2]
     exact ⟨rep_dT 2, invT_rep n32 (rep_dT 2)⟩
 
 theorem bfsD : BfsFacts 3080 j1Chain.strongArrs j1Chain.baseArr 3 (ordK J1L.LR 3)
@@ -285,7 +276,7 @@ theorem dElts_eq : j1DElts = Array.ofFn (n := J1PD.c) fun i => toTable (eJ (J1PD
   rw [j1DElts_def, dClo_eq]
 
 theorem dElts_get {k : Nat} (hk : k < J1PD.c) : j1DElts[k]! = toTable (eJ (J1PD.J k)) := by
-  rw [dElts_eq, getElem!_ofFn' _ hk]
+  rw [dElts_eq, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
 
 theorem dElts_size : j1DElts.size = 60 := by rw [dElts_eq, Array.size_ofFn, c_D]
 
@@ -301,19 +292,19 @@ theorem d_closure : mulTreeOK 3080 j1DGens j1DElts j1DClo.2.1 j1DClo.2.2 = true 
   · unfold mulTreeOK
     rewrite [dElts_eq, dClo_eq]
     simp only [Bool.and_eq_true, decide_eq_true_eq, Array.size_ofFn,
-      CFSG.Sporadic.Th.allIn_eq_true]
+      PK.mth_allIn_iff]
     refine ⟨⟨R.pos_cnt, ?_⟩, fun k hk1 hk => ?_⟩
-    · rw [getElem!_ofFn' _ R.pos_cnt]
+    · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ R.pos_cnt]
       change tblEq 3080 (toTable (eJ (J1PD.J 0))) (idT 3080) = true
       rw [← R.root_eq]
-      exact tblEq_refl _ _
+      exact MulH.tblEqH_self _ _
     · obtain ⟨t1, t2, t3⟩ := R.tree k (by omega) hk
-      rw [getElem!_ofFn' _ hk, getElem!_ofFn' _ hk, getElem!_ofFn' _ hk,
-        getElem!_ofFn' _ (t1.trans hk)]
+      rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk,
+        CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (t1.trans hk)]
       refine ⟨⟨t1, t2⟩, ?_⟩
       change tblEq 3080 (toTable (eJ (J1PD.J k))) _ = true
       rw [t3]
-      exact tblEq_refl _ _
+      exact MulH.tblEqH_self _ _
   · unfold mulClosedOK
     rw [Array.all_eq_true]
     intro h hh
@@ -390,10 +381,6 @@ theorem cj_spec {a i : Nat} (ha : a < J1PD.c) (hi : i < J1PD.c) :
   change eJ (J1PD.J (J1PD.PT (J1PD.PT (a * J1PD.c + i) * J1PD.c + J1PD.INV a))) = _
   rw [v2, u2, hinv]
 
-theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {i : Nat} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
-
 theorem classes_eq : j1DClasses =
     (J1PD.REPS.toArray, J1PD.LAB.toArray, J1PD.CJ.toArray) := by
   have hl := eq_of_labOK J1PD.hl
@@ -406,7 +393,7 @@ theorem classes_eq : j1DClasses =
   have rc := dElts_get hc
   have ri := dElts_get hi
   have hc' : c < j1DElts.size := by rw [dElts_size, ← c_D]; exact hc
-  rw [getElem!_map' _ _ hc', rk, rc, ri,
+  rw [CFSG.arr_map_get! _ _ hc', rk, rc, ri,
     conjT_eq_toTable n32 (rep_toTable' _) (invT_rep n32 (rep_toTable' _)) (rep_toTable' _),
     Bool.eq_iff_iff, tblEq_iff_eq (rep_toTable' _) (rep_toTable' _), Nat.beq_eq]
   obtain ⟨s1, s2⟩ := cj_spec hc hi
@@ -444,7 +431,7 @@ theorem d_labels : j1DClasses.1.size = 5 ∧
     have := reps_lt ht
     rw [getElem!_pos _ t (by rw [reps_size]; exact ht)] at this
     exact decide_eq_true this
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro k _ hk
   have h := allN_iff.1 labsK k hk
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h

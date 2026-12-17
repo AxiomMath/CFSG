@@ -90,10 +90,6 @@ theorem rootChar_zetaVec {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 1)
   refine Finset.prod_congr rfl fun k _ => ?_
   rw [zetaVec, zmodPowHom_zpow]
 
-theorem zeta_pow_val_intCast {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 1) (n : ℤ) :
-    ζ ^ ((n : ZMod 3).val) = ζ ^ n := by
-  rw [← zpow_natCast, ZMod.val_intCast, ← zpow_eq_zpow_emod' n hζ]
-
 theorem nonempty_excCoordDatum_of_zetaTorus
     {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
     (S : LangSetup Tag.E6 L p) {ζ : Lˣ} (hζ : ζ ^ 3 = 1) (hζo : orderOf ζ = 3)

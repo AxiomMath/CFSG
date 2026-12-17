@@ -24,37 +24,10 @@ theorem card_eq_two_pow_of_le {G : Type*} [Group G] [Finite G] (S H : Subgroup G
     exact h1
   rw [hS, le_antisymm h4 h3]
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] (H : Subgroup G) (g : G)
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hinv := conj_inv_mem H g h
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := hinv _ hx
-  simpa [mul_assoc] using this
-
-theorem conj_mem_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : ∀ x ∈ H, g * x * g⁻¹ ∈ H := fun x hx =>
-  (mem_normalizer_iff.1 hg x).1 hx
-
 theorem conj_inv_mem_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {g : G}
     (hg : g ∈ normalizer (H : Set G)) : ∀ x ∈ H, g⁻¹ * x * g ∈ H := fun x hx => by
   have := (mem_normalizer_iff.1 (inv_mem hg) x).1 hx
   simpa using this
-
-theorem mul_self_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (h : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
-theorem eq_one_of_odd_orderOf_of_mul_self {G : Type*} [Group G] {x : G} (hx : x * x = 1)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  have h2 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.1 h2
 
 theorem exists_conj_of_fusion {G : Type*} [Group G] (L : Subgroup G) (e c d x : G) (hdL : d ∈ L)
     (hde : d * e * d⁻¹ = e * c) (h : ∃ ℓ ∈ L, ℓ * x * ℓ⁻¹ = e ∨ ℓ * x * ℓ⁻¹ = e * c) :

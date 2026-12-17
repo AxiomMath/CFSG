@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.Quasithin.EmptyFaithful.SBc8Transfer
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -309,7 +310,7 @@ omit [Finite G] in
 theorem mem_and_commute_of_mem_zTwenty {T : Subgroup G} {z : G} (hz : z ∈ zTwenty T) :
     z ∈ T ∧ ∀ t ∈ T, t * z = z * t := by
   obtain ⟨z, hz, rfl⟩ := hz
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hz
+  rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hz
   exact ⟨z.2, fun t ht => congrArg Subtype.val (Subgroup.mem_center_iff.mp hz.1 ⟨t, ht⟩)⟩
 
 theorem step209V_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
@@ -329,7 +330,7 @@ theorem step209V_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     hVO ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (kTwenty M c)
   have hVT : vTwenty M c T ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hVK.trans hKM) hMV hV2).trans
-      (pCoreOf_le_of_isSylowOf hT.sylow)
+      (CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow)
   have hcA : c ∈ A := mem_of_hyp201 hT.toHyp201
   have hc3 : c ^ 3 = 1 := hT.mem_partTwoE.1.2 c hcA
   have hcK : c ∈ kTwenty M c := self_mem_normalClosureIn M c
@@ -372,7 +373,7 @@ theorem step209V_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     rw [hk1] at hk
     have h2 := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 3) F =>
       (B : Matrix (Fin 3) (Fin 3) F) 0 1) hk
-    simp [Matrix.SpecialLinearGroup.transvection_coe] at h2
+    simp at h2
 
 theorem step209V_proof : Step209V := fun _ _ _ _ _ _ _ _ _ hT hTN h7 h8 =>
   step209V_core hT.toCtx20 hTN h7 h8

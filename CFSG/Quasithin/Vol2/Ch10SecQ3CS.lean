@@ -7,6 +7,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5B0
 public import CFSG.Quasithin.Vol2.Ch10SecAT1Torus
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CQ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,12 +21,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_fsuUL (T L I : Subgroup G) :
-    L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-  SecA.le_normalizer_commutator
-    ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)) Subgroup.le_normalizer
 
 theorem exists_preimage_normalizer_T0
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I)
@@ -39,7 +36,7 @@ theorem exists_preimage_normalizer_T0
     push Not at h
     exact hyp.not_normal h
   have hloc := hyp.fsu.maximal.1
-  have hLU := le_normalizer_fsuUL T L I
+  have hLU := Ch10Reselect.L_le_normalizer_fsuUL T L I
   set γ := c.g⁻¹ * δ * c.g with hγ
   have hφN := c.mem_normalizer hδ
   obtain ⟨g', hg'L, hg'⟩ := SecA.mem_autOn_iff'.mp (c.eρ γ).2
@@ -53,7 +50,7 @@ theorem exists_preimage_normalizer_T0
     have hy : ∀ u ∈ fsuUL T L I, s * (s' : G)⁻¹ * u * (s * (s' : G)⁻¹)⁻¹ = u := by
       intro u hu
       have e := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨u, hu⟩ : ↥(fsuUL T L I)) : G)) h2
-      simp only [SecA.coe_conjAct_apply', MulAut.one_apply, Subgroup.coe_mul,
+      simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply, Subgroup.coe_mul,
         Subgroup.coe_inv] at e
       exact e
     have hyT := SecA.mem_T_of_forall_conj_eq h37 h38 hyp ht htn
@@ -92,7 +89,7 @@ theorem exists_preimage_normalizer_T0
       (SecA.pCoreOf_fsuL0_le_T0 hyp.fsu.sylow))
   have hlT0 : (g' : G) ∈ Subgroup.normalizer (T0 T L : Set G) := by
     rw [hT0eq]
-    exact SecA.le_normalizer_sup (SecA.le_normalizer_sup ((Subgroup.zpowers_le).mpr hlN)
+    exact le_normalizer_sup_of (le_normalizer_sup_of ((Subgroup.zpowers_le).mpr hlN)
       ((Subgroup.zpowers_le).mpr hlLt)) ((Subgroup.zpowers_le).mpr hlO)
       (Subgroup.mem_zpowers _)
   exact ⟨g', hg'L, g'.2, hlT0, hg'⟩
@@ -171,7 +168,7 @@ theorem exists_conj_le_of_odd {B₀ P D Y : Subgroup G} (hPB₀ : P ≤ B₀)
       rwa [inv_mul_cancel_left] at h1
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right ⟨he, heQ⟩)
   obtain ⟨m, hm, hmD⟩ := exists_conj_of_complement hP hY (hYB.trans hPn)
-    (inf_le_left.trans hDP) (inf_eq_bot_of_odd hP hY) (inf_eq_bot_of_odd hP hDQodd) hsup
+    (inf_le_left.trans hDP) (inf_eq_bot_of_two hP hY) (inf_eq_bot_of_two hP hDQodd) hsup
   exact ⟨m, hm, hmD ▸ inf_le_left⟩
 
 theorem exists_mem_hall_torus
@@ -207,7 +204,7 @@ theorem exists_mem_hall_torus
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right ⟨he, heQ⟩)
   obtain ⟨m, hm, hmD⟩ := exists_conj_of_complement hP2 hlodd
     (Subgroup.zpowers_le.mpr (hB0P hlB)) ((inf_le_left.trans hD.1).trans hB0P)
-    (inf_eq_bot_of_odd hP2 hlodd) (inf_eq_bot_of_odd hP2 hDQodd) hsup
+    (inf_eq_bot_of_two hP2 hlodd) (inf_eq_bot_of_two hP2 hDQodd) hsup
   have hdD : m⁻¹ * l * m ∈ D := by
     have h1 : (MulAut.conj m⁻¹).toMonoidHom l ∈ D ⊓ Q := by
       rw [hmD]
@@ -215,14 +212,14 @@ theorem exists_mem_hall_torus
     simpa [MulAut.conj_apply] using h1.1
   have hmL0 : m ∈ fsuL0 T L := (oTwoUpper_le _ (hPB hm)).1
   have hL0U : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+    A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer hyp.fsu.maximal.1)
   have hmN := hL0U hmL0
   obtain ⟨l', hl'L, hl'⟩ := SecA.exists_mem_autOn_of_mem_fsuL0 h37 h38 hyp hmL0
   have hAm : conjAct (fsuUL T L I) ⟨m, hmN⟩ ∈ autOn L (fsuUL T L I) := by
-    refine SecA.mem_autOn_iff'.mpr ⟨⟨l', le_normalizer_fsuUL T L I hl'L⟩, hl'L, ?_⟩
+    refine SecA.mem_autOn_iff'.mpr ⟨⟨l', Ch10Reselect.L_le_normalizer_fsuUL T L I hl'L⟩, hl'L, ?_⟩
     refine MulEquiv.ext fun w => Subtype.ext ?_
-    simp only [SecA.coe_conjAct_apply']
+    simp only [Ch4.G2Ru.conjAct_apply_coe]
     exact (hl' w w.2).symm
   set ξ := c.eρ.symm ⟨_, hAm⟩ with hξ
   have hξ' : ((c.eρ ξ : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I)) =

@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.F48.Rest.U52Facts
 public import CFSG.Milestones.ASVolI.F48.Rest.G23Stab
 public import Certificates.Certificate7770
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.U52.NormGlue
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -120,14 +124,6 @@ theorem burnsideF48t_u52_card_orbit_mul (K : Subgroup (Equiv.Perm (Fin 462))) (b
       left_inv := fun g => rfl
       right_inv := fun g => rfl }
 
-theorem burnsideF48t_u52_card_pts : Nat.card {p : Fin 462 | (p : ℕ) < 165} = 165 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_ofFinset]
-  decide +kernel
-
-theorem burnsideF48t_u52_card_lines : Nat.card {p : Fin 462 | 165 ≤ (p : ℕ)} = 297 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_ofFinset]
-  decide +kernel
-
 theorem burnsideF48t_u52_eq_of_orbit {O : Array (Array ℕ)} {t : Array ℕ}
     {h : Equiv.Perm (Fin 462)} (ht : PRep 462 t h) {root : Fin 462} {S : Set (Fin 462)}
     (hS : ∀ p, p ∈ MulAction.orbit (arrGen 462 (O.push t)) root ↔ p ∈ S)
@@ -173,7 +169,7 @@ theorem burnsideF48t_u52_P2'_eq : burnsideF48t_u52P2' =
   have h := burnsideF48t_u52_card_orbit_mul burnsideF48t_u52X burnsideF48t_u52pB
   have e : MulAction.orbit burnsideF48t_u52X burnsideF48t_u52pB = {p : Fin 462 | 165 ≤ (p : ℕ)} :=
     Set.ext burnsideF48t_u52_orbX.2
-  rw [e, burnsideF48t_u52_card_lines, burnsideF48t_u52_card_X] at h
+  rw [e, burnsideF48t_u52e_card_lns, burnsideF48t_u52_card_X] at h
   rw [burnsideF48t_u52_card_P2']
   omega
 
@@ -286,7 +282,7 @@ theorem burnsideF48t_u52_P2'_max {R : Subgroup (Equiv.Perm (Fin 462))}
       burnsideF48t_u52hB j ∈ Q → Q ≤ burnsideF48t_u52X → Q = burnsideF48t_u52X :=
     fun j hj Q h1 h2 h3 => burnsideF48t_u52_eq_of_orbit (burnsideF48t_u52_prep_hB hj) (horb j hj)
       (P := burnsideF48t_u52P2') rfl burnsideF48t_u52_P2'_le_stab
-      (by rw [burnsideF48t_u52_card_lines, burnsideF48t_u52_card_X, burnsideF48t_u52_card_P2'])
+      (by rw [burnsideF48t_u52e_card_lns, burnsideF48t_u52_card_X, burnsideF48t_u52_card_P2'])
       h1 h2 h3
   have hfin : ∀ j < 2, ∀ r : Fin 462, ((burnsideF48t_u52HArr burnsideF48t_u52HB)[j]!)[165]! = (r : ℕ) →
       g burnsideF48t_u52pB ∈ MulAction.orbit burnsideF48t_u52P2' r →
@@ -377,10 +373,10 @@ theorem burnsideF48t_u52_B'_le_normalizer :
   rw [burnsideF48t_u52_B'_eq_closure, Subgroup.closure_le]
   rintro _ ⟨⟨k, hk⟩, rfl⟩
   have hk2 : k < 2 := burnsideF48t_u52_BArr.1 ▸ hk
-  have h := burnsideF48t_u52_s0Norm
+  have h := CertificateChecks.Batch7769.s0Norm
   simp only [burnsideF48t_u52S0NormOK] at h
   have hk' := allBelowN_spec h hk2
-  refine burnsideF48t_mem_normalizer_of_conj fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   have hle : burnsideF48t_u52S0' ≤ burnsideF48t_u52S0'.comap
       (MulAut.conj (burnsideF48t_u52σ (burnsideF48t_u52P1Idx k))).toMonoidHom := by
     refine burnsideF48t_arrGen_le fun t ht => ?_
@@ -415,24 +411,19 @@ theorem burnsideF48t_u52_cosets :
         (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) w)⁻¹ * y ∈ burnsideF48t_u52K') :=
   Certificates.certificate7770
 
-theorem burnsideF48t_u52_KW_length : burnsideF48t_u52KW.length = 9 := rfl
-
-theorem burnsideF48t_u52_KArr_size : (burnsideF48t_u52KArr ()).size = 2 := by
-  simp [burnsideF48t_u52KArr, burnsideF48t_u52KGenIdx]
-
 @[expose] def burnsideF48t_u52KGen (s : ℕ) : ℕ := burnsideF48t_u52KGenIdx.getD s 0
 
 theorem burnsideF48t_u52_KRep : ∀ s < (burnsideF48t_u52KArr ()).size,
     PRep 462 (burnsideF48t_u52KArr ())[s]! (burnsideF48t_u52κ (burnsideF48t_u52KGen s)) := by
   intro s hs
-  have hs2 : s < 2 := burnsideF48t_u52_KArr_size ▸ hs
+  have hs2 : s < 2 := CertificateChecks.KernelU52.u52n_KArr_size ▸ hs
   unfold burnsideF48t_u52KArr
   rw [burnsideF48t_getElem!_toArray_map _ _ (by simpa [burnsideF48t_u52KGenIdx] using hs2) 0]
   exact burnsideF48t_prep_evA burnsideF48t_u52_recL _
 
 theorem burnsideF48t_u52_prep_κ {m : ℕ} (hm : m < 9) :
     PRep 462 ((burnsideF48t_u52KL ()).getD m (pid 462)) (burnsideF48t_u52κ m) := by
-  have hm' : m < burnsideF48t_u52KW.length := by rw [burnsideF48t_u52_KW_length]; exact hm
+  have hm' : m < burnsideF48t_u52KW.length := by rw [CertificateChecks.KernelU52.u52n_KW_length]; exact hm
   have := burnsideF48t_prep_evA burnsideF48t_u52_recL (burnsideF48t_u52KW.getD m [])
   simp only [burnsideF48t_u52KL]
   rw [List.getD_eq_getElem _ _ (by simpa using hm'), List.getElem_map]
@@ -452,20 +443,6 @@ theorem burnsideF48t_u52_K'_cases {c : Equiv.Perm (Fin 462)} (hc : c ∈ burnsid
 theorem burnsideF48t_u52_κ_mem {m : ℕ} (hm : m < 9) : burnsideF48t_u52κ m ∈ burnsideF48t_u52K' :=
   burnsideF48t_u52_cosets.2.1 m hm
 
-theorem burnsideF48t_u52_xred {x : Equiv.Perm (Fin 462)} (hx : x ∈ burnsideF48t_u52P1')
-    (hx2 : x ∉ burnsideF48t_u52P2') (hxK : ∀ k ∈ burnsideF48t_u52K', x * k * x⁻¹ ∈ burnsideF48t_u52K')
-    (hxx : x * x ∈ burnsideF48t_u52K') :
-    ∃ w ∈ burnsideF48t_u52XW,
-      (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) w)⁻¹ * x ∈ burnsideF48t_u52K' :=
-  burnsideF48t_u52_cosets.2.2.1 x hx hx2 hxK hxx
-
-theorem burnsideF48t_u52_yred {y : Equiv.Perm (Fin 462)} (hy : y ∈ burnsideF48t_u52P2')
-    (hy1 : y ∉ burnsideF48t_u52P1') (hyK : ∀ k ∈ burnsideF48t_u52K', y * k * y⁻¹ ∈ burnsideF48t_u52K')
-    (hyy : y * y ∈ burnsideF48t_u52K') :
-    ∃ w ∈ burnsideF48t_u52YW,
-      (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) w)⁻¹ * y ∈ burnsideF48t_u52K' :=
-  burnsideF48t_u52_cosets.2.2.2 y hy hy1 hyK hyy
-
 theorem burnsideF48t_u52_K'_le_B' : burnsideF48t_u52K' ≤ burnsideF48t_u52B' := by
   intro c hc
   obtain ⟨m, hm, rfl⟩ := burnsideF48t_u52_K'_cases hc
@@ -476,7 +453,7 @@ theorem burnsideF48t_u52_K'_le_B' : burnsideF48t_u52K' ≤ burnsideF48t_u52B' :=
   have hlet : ∀ w ∈ burnsideF48t_u52KW, ∀ l ∈ w, (l.1 : ℕ) < 2 := by decide
   refine burnsideF48s_ev_mem _ _ fun l hl => ?_
   have hw : burnsideF48t_u52KW.getD m [] ∈ burnsideF48t_u52KW := by
-    rw [List.getD_eq_getElem _ _ (by rw [burnsideF48t_u52_KW_length]; exact hm)]
+    rw [List.getD_eq_getElem _ _ (by rw [CertificateChecks.KernelU52.u52n_KW_length]; exact hm)]
     exact List.getElem_mem _
   have := hlet _ hw l hl
   rcases (show (l.1 : ℕ) = 0 ∨ (l.1 : ℕ) = 1 by omega) with h | h

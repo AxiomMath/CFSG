@@ -13,20 +13,12 @@ section Rank
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem le_pRank_of_le {p : ℕ} (hp : 1 < p) {M E : Subgroup X} (hEM : E ≤ M)
-    (hE : CFSG.Open.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.Open.pRank p M := CFSG.SectionRank.le_pRank hp hEM hE hk
-
-theorem exists_eq_pRank {p : ℕ} (hp : 1 < p) (M : Subgroup X) :
-    ∃ E : Subgroup X, E ≤ M ∧ CFSG.Open.IsElemAbelian p E ∧
-      Nat.card E = p ^ CFSG.Open.pRank p M := CFSG.SectionRank.exists_pRank hp M
-
 theorem pRank_le_pRank_map {Y : Type*} [Group Y] [Finite Y] {p : ℕ} (hp : 1 < p) (f : X →* Y)
     (hf : Function.Injective f) (M : Subgroup X) :
     CFSG.Open.pRank p M ≤ CFSG.Open.pRank p (M.map f) := by
   refine csSup_le' fun k hk => ?_
   obtain ⟨E, hEM, hE, hEk⟩ := hk
-  refine le_pRank_of_le hp (Subgroup.map_mono hEM) (isElemAbelian_map f hE) ?_
+  refine le_pRank hp (Subgroup.map_mono hEM) (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map f hE) ?_
   rw [Subgroup.card_map_of_injective hf, hEk]
 
 theorem pRank_normalizer_le_of_mulEquiv {Y : Type*} [Group Y] [Finite Y] (e : X ≃* Y) {p : ℕ}
@@ -41,7 +33,7 @@ theorem pRank_normalizer_le_of_mulEquiv {Y : Type*} [Group Y] [Finite Y] (e : X 
     _ ≤ CFSG.Open.pRank p (normalizer ((R.map e.toMonoidHom : Subgroup Y) : Set Y)) := by
         refine csSup_le' fun k hk => ?_
         obtain ⟨E, hEM, hE, hEk⟩ := hk
-        exact le_pRank_of_le hp (hEM.trans (Subgroup.le_normalizer_map _)) hE hEk
+        exact le_pRank hp (hEM.trans (Subgroup.le_normalizer_map _)) hE hEk
     _ ≤ 2 := h _ hR' (hR2.map _)
 
 end Rank
@@ -49,15 +41,6 @@ end Rank
 section Prod
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem isElemAbelian_prod {p : ℕ} {E₁ : Subgroup A} {E₂ : Subgroup B}
-    (h₁ : CFSG.Open.IsElemAbelian p E₁) (h₂ : CFSG.Open.IsElemAbelian p E₂) :
-    CFSG.Open.IsElemAbelian p (E₁.prod E₂) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have ha := congrArg Subtype.val (h₁.1.is_comm.comm ⟨a.1.1, a.2.1⟩ ⟨b.1.1, b.2.1⟩)
-    have hb := congrArg Subtype.val (h₂.1.is_comm.comm ⟨a.1.2, a.2.2⟩ ⟨b.1.2, b.2.2⟩)
-    exact Prod.ext ha hb
-  · exact Prod.ext (h₁.2 _ hx.1) (h₂.2 _ hx.2)
 
 theorem isPGroup_prod_bot {R : Subgroup A} (hR : IsPGroup 2 R) :
     IsPGroup 2 (R.prod (⊥ : Subgroup B)) := by

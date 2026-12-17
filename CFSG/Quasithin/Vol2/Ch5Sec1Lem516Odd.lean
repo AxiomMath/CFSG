@@ -77,14 +77,6 @@ theorem conjQuotPCore_mk (L : Subgroup G) (g : ↥(Subgroup.normalizer (L : Set 
   apply Subtype.ext
   exact Subgroup.normalizerMonoidHom_apply_apply_coe L g l
 
-theorem mem_pCore_iff_mem_pCoreOf (L : Subgroup G) (y : ↥L) :
-    y ∈ CFSG.pCore 2 ↥L ↔ (y : G) ∈ pCoreOf 2 L := by
-  constructor
-  · intro hy
-    exact ⟨y, hy, rfl⟩
-  · rintro ⟨z, hz, hzy⟩
-    rwa [← Subtype.ext hzy]
-
 end Conj
 
 namespace Hyp5_0_1
@@ -113,7 +105,7 @@ theorem exists_mem_inf_conj_eq (h : Hyp5_0_1 G T M L n) (hodd : ¬ Even n) {t : 
       with h1 | h1
     · exact h1
     · exfalso
-      obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple h.isQuasisimple
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h.isQuasisimple
       have ha : a ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := h1 ▸ Subgroup.mem_top a
       exact hab (Subgroup.mem_center_iff.mp ha b).symm
   set γ := conjQuotPCore L ⟨t, hTN ht⟩ with hγ
@@ -210,7 +202,7 @@ theorem exists_mem_inf_conj_eq (h : Hyp5_0_1 G T M L n) (hodd : ¬ Even n) {t : 
   have h1 := hγx (QuotientGroup.mk ⟨l, hl⟩)
   rw [hγ, conjQuotPCore_mk, ← hs₀x, QuotientGroup.mk'_apply, ← QuotientGroup.mk_inv,
     ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h1
-  exact (mem_pCore_iff_mem_pCoreOf L _).1 h1
+  exact (ASVolI.burnsideJ7_mem_pCore_iff L _).1 h1
 
 end Hyp5_0_1
 

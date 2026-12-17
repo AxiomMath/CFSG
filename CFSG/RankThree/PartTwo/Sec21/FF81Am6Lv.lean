@@ -5,6 +5,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBNF4NativeA2
 public import CFSG.Open.StatedZModTwo
 public import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotAmalgam
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 @[expose] public section
 
@@ -107,8 +108,8 @@ theorem commute_levi_zero_two :
   unfold Lv
   rw [CFSG.LieType.CurtisTits.levi_singleton, CFSG.LieType.CurtisTits.levi_singleton,
     CFSG.LieType.CurtisTits.rankOne, CFSG.LieType.CurtisTits.rankOne]
-  refine forall_commute_sup_left (forall_commute_sup_right ?_ ?_)
-    (forall_commute_sup_right ?_ ?_)
+  refine forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_rootGroup_zero_two (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_rootGroup_zero_two (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_rootGroup_zero_two (Or.inr rfl) (Or.inl rfl) hx hy

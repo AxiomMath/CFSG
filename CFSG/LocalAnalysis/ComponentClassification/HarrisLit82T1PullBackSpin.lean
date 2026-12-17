@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PullBack
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410b
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SpinCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -26,7 +28,7 @@ theorem isTwoComponentIn_inf_of_subnormal {L A J : Subgroup G} (hLA : L ≤ A)
     ext x
     simp only [mem_subgroupOf, mem_inf, mem_comap, coe_inclusion]
     exact ⟨fun h => h.1, fun h => ⟨h, x.2.2⟩⟩
-  exact ⟨hJ.1.trans hle, CFSG.GroupTheory.isSubnormal_subgroupOf_trans hJ.1 hle hJ.2.1 h1,
+  exact ⟨hJ.1.trans hle, fj_isSubnormal_subgroupOf_trans hJ.1 hle hJ.2.1 h1,
     hJ.2.2⟩
 
 theorem normal_subgroupOf_map {G' : Type*} [Group G'] (f : G →* G') {J C : Subgroup G}
@@ -34,17 +36,6 @@ theorem normal_subgroupOf_map {G' : Type*} [Group G'] (f : G →* G') {J C : Sub
   rw [normal_subgroupOf_iff (map_mono hJC)]
   rintro _ _ ⟨a, ha, rfl⟩ ⟨c, hc, rfl⟩
   exact ⟨c * a * c⁻¹, (normal_subgroupOf_iff hJC).mp h a c ha hc, by simp⟩
-
-theorem map_subtype_centralizer_mem {A : Subgroup G} (x : ↥A) :
-    (centralizer ({x} : Set ↥A)).map A.subtype = A ⊓ centralizer {(x : G)} := by
-  ext y
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, mem_centralizer_singleton_iff.mpr ?_⟩
-    exact congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy)
-  · rintro ⟨hyA, hy⟩
-    refine ⟨⟨y, hyA⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    exact mem_centralizer_singleton_iff.mp hy
 
 theorem exists_mbarEquiv_of_mem_center {X : Type} [Group X] {β : X} (hβ : β ∈ center X) :
     ∃ e : MBar β ≃* X ⧸ pPrimeCore 2 X, ∀ (w : X) (hw : w ∈ centralizer ({β} : Set X)),
@@ -76,7 +67,7 @@ theorem exists_lift_of_mbarEquiv {β u : X} (huβ : u ∈ centralizer ({β} : Se
   set ū : MBar β := QuotientGroup.mk ⟨u, huβ⟩ with hū
   set Y := J.map Φ.symm.toMonoidHom with hY
   have hcen : (centralizer ({Φ ū} : Set S)).map Φ.symm.toMonoidHom = centralizer {ū} := by
-    rw [map_centralizer_singleton_mulEquiv, MulEquiv.symm_apply_apply]
+    rw [lmap_centralizer, MulEquiv.symm_apply_apply]
   have hYle : Y ≤ centralizer {ū} := hcen ▸ map_mono hJ.1
   have hYc : IsTwoComponentIn Y (centralizer {ū}) :=
     hcen ▸ L35.isTwoComponentIn_map_of_injective _ Φ.symm.injective hJ
@@ -178,7 +169,7 @@ theorem exists_lift_to_ambient {z u : G} {L : Subgroup G}
     exact mem_center_iff.mp (mem_center_of_le_centralizer hL.1 hzL) g
   have hCL : (centralizer ({⟨z, hzL⟩} : Set ↥L) ⊓ centralizer {(⟨u, huL⟩ : ↥L)}).map L.subtype =
       L ⊓ centralizer {u} := by
-    rw [htop, top_inf_eq, map_subtype_centralizer_mem]
+    rw [htop, top_inf_eq, LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer]
   have hJL : IsTwoComponentIn (J''.map L.subtype) (L ⊓ centralizer {u}) :=
     hCL ▸ L35.isTwoComponentIn_map_of_injective L.subtype L.subtype_injective hJ''c
   refine ⟨J''.map L.subtype, isTwoComponentIn_inf_of_subnormal hL.1 hL.2.1 _ hJL,
@@ -231,7 +222,7 @@ theorem spinSeven_three_at {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.P
     group
   have hcen : (centralizer ({t} : Set (spinGroup (quadOdd 3 K)))).map
       (MulAut.conj c).toMonoidHom = centralizer {x} := by
-    rw [map_centralizer_singleton_mulEquiv, hct]
+    rw [lmap_centralizer, hct]
   have hcν : MulAut.conj c ν = ν := by
     rw [MulAut.conj_apply, mem_center_iff.mp hνc c, mul_inv_cancel_right]
   have key : ∀ {J : Subgroup (spinGroup (quadOdd 3 K))}, IsTwoComponentIn J (centralizer {t}) →
@@ -251,12 +242,6 @@ theorem spinSeven_three_at {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.P
   · refine ⟨t * z, mem_of_map_center_eq_zpowers hc₃, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, map_mul, hct, hzν, hcν]
     exact mem_center_iff.mp hνc x
-
-theorem odd_card_pPrimeCore_two (L : Type) [Group L] [Finite L] :
-    Odd (Nat.card (pPrimeCore 2 L)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card))
 
 theorem spinSeven_lift_three {z u : G} {L : Subgroup G} {p f : ℕ} (h5 : 5 ≤ p ^ f)
     (hL : IsTwoComponentIn L (centralizer {z})) (hzL : z ∈ L) (hz : orderOf z = 2)
@@ -290,7 +275,7 @@ theorem spinSeven_lift_three {z u : G} {L : Subgroup G} {p f : ℕ} (h5 : 5 ≤ 
   have hΦw : ∀ (w : ↥L) (hw : w ∈ centralizer ({⟨z, hzL⟩} : Set ↥L)),
       Φ (QuotientGroup.mk ⟨w, hw⟩) = e₁ (QuotientGroup.mk w) := fun w hw => by
     rw [hΦ, MulEquiv.trans_apply, he₀]
-  have hOodd := odd_card_pPrimeCore_two ↥L
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥L
   have hx2 : orderOf (Φ (QuotientGroup.mk ⟨⟨u, huL⟩, hu'z⟩)) = 2 := by
     rw [hΦw, MulEquiv.orderOf_eq]
     exact orderOf_mk_eq_two hOodd (by rw [Subgroup.orderOf_mk]; exact hu)
@@ -358,7 +343,7 @@ theorem spinSeven_conj_of_involution {L : Subgroup G} {p f : ℕ} (h5 : 5 ≤ p 
     ∃ x ∈ L, x * u * x⁻¹ = v := by
   obtain ⟨K, _, _, hK, -, hp, hp2, ⟨e₁⟩⟩ := nonempty_mulEquiv_spinOdd h5 hcov
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
-  have hOodd := odd_card_pPrimeCore_two ↥L
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥L
   have h2u : orderOf (e₁ (QuotientGroup.mk (⟨u, huL⟩ : ↥L))) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact orderOf_mk_eq_two hOodd (by rw [Subgroup.orderOf_mk]; exact hu)

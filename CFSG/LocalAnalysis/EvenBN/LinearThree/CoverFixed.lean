@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,7 +36,7 @@ theorem exists_simple_of_isSimpleGroup {X L : Subgroup W} {t : W} (htX : t ∉ X
   have hnc : ¬ ∀ a b : L, a * b = b * a := fun hcomm => by
     have hxL : x ∈ centralizer (L : Set W) := mem_centralizer_iff.2 fun l hl =>
       congrArg Subtype.val (hcomm ⟨l, hl⟩ ⟨x, hx⟩)
-    rcases eq_one_or_eq_of_mem_zpowers ht2 (hC ⟨hLt hx, hxL⟩) with h | h
+    rcases mem_zpowers_of_sq ht2 (hC ⟨hLt hx, hxL⟩) with h | h
     · exact hx1 h
     · exact htX (h ▸ hLX hx)
   refine ⟨L, hLX, hLt, hL, ?_, commutator_eq_self_of_isSimpleGroup hL hnc, x, hx,
@@ -115,7 +119,7 @@ theorem exists_simple_dualAut {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have := isSimpleGroup_SL2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have hsimple : IsSimpleGroup (O.map (conjAut 3 K)) :=
     ((MulEquiv.subgroupCongr hNO).symm.trans
       ((MonoidHom.ofInjective hinj).symm.trans eSL)).isSimpleGroup
@@ -175,7 +179,7 @@ theorem exists_simple_inner_of_not_mem {m : ℕ} (hm : 3 ≤ m) (hK : Nat.card K
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK
   set X := (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range
   have hXn : X.Normal := ⟨fun _ ⟨x, hx⟩ w =>
-    ⟨w x, by rw [← hx, SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj]⟩⟩
+    ⟨w x, by rw [← hx, Fischer.mul_conj_mul_inv]⟩⟩
   have hconj : ∀ {t' w t₀ : MulAut (projectiveSL 3 K)}, t' ∉ X → t' ^ 2 = 1 →
       t' = w * t₀ * w⁻¹ → t₀ ∉ X ∧ t₀ ^ 2 = 1 := by
     intro t' w t₀ h1 h2 h
@@ -244,7 +248,7 @@ theorem exists_simple_of_not_mem_range {f : ℕ} (hf : 3 ≤ f) (hK : Nat.card K
     ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩,
     map_injective hinj ?_, ?_⟩
   · have h := mem_centralizer_singleton_iff.mp (hLy ha)
-    rw [← SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj, ← h, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h, mul_inv_cancel_right]
   · rw [map_commutator, hDL, hLp]
   · obtain ⟨c', rfl⟩ := hLX hcL
     exact ⟨c', hcL, by rw [← orderOf_injective _ hinj, hc2]⟩
@@ -310,8 +314,8 @@ theorem exists_four_le_of_map_eq_of_isSimpleGroup {P : Type*} [Group P] [Finite 
     ∃ V : Subgroup Y, V ≤ X ∧ (∀ a ∈ V, ∀ b ∈ V, a * b = b * a) ∧ (∀ a ∈ V, a * a = 1) ∧
       Nat.card V = 4 := by
   obtain ⟨VD, hVD, hVD4⟩ := exists_four_group_of_two_le_pRank
-    (two_le_pRank_of_isQuasisimple_of_odd_center (isQuasisimple_of_isSimpleGroup hnc) (by
-      rw [center_eq_bot_of_isSimpleGroup hnc, Subgroup.card_bot]
+    (two_le_pRank_of_isQuasisimple_of_odd_center (RankThreeTheoremC.zja_isQuasisimple_of_simple hnc) (by
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc, Subgroup.card_bot]
       exact odd_one))
   set VP := VD.map D.subtype with hVP
   have hVPc : ∀ a ∈ VP, ∀ b ∈ VP, a * b = b * a := by

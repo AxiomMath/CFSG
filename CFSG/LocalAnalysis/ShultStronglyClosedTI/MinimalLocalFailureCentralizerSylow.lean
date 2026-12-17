@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCentralizerSylowLocal
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCentralizerSylowTransport
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalNormalizerAction
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 
@@ -88,7 +90,7 @@ theorem minimalLocalFailure_centralizer_sylow_involution_normalizer
   have hFcard : Nat.card F < Nat.card G := by
     rw [Subgroup.card_map_of_injective Y.subtype_injective]
     exact hF0card
-  have hR1 : R1Full F := hFR F hFcard (two_le_twoRank_of_native hFrank)
+  have hR1 : R1Full F := hFR F hFcard (ComponentClassification.AschbacherTheorem5.FusionTwo.two_le_twoRank_of_four hFrank)
     ⟨H.subgroupOf F, hFstrong⟩
   have hFstable : ∀ f ∈ F, ∀ omega ∈ Delta,
       pointRightCosetMul H omega f ∈ Delta := by

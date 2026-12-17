@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79aSpPair
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -47,26 +50,6 @@ theorem spTrans_eq_one_imp {a : Fin n ⊕ Fin n → F} (ha : a ≠ 0) {e : F}
   · exact h3
   · exact absurd h3 ha
 
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {S T : Subgroup G}
-    (hc : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : G} (hx : x ∈ S ⊔ T) :
-    ∃ s ∈ S, ∃ t ∈ T, x = s * t := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ s ∈ S, ∃ t ∈ T, x = s * t)
-    ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, T.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, S.one_mem, y, hy, (one_mul y).symm⟩
-  · exact ⟨1, S.one_mem, 1, T.one_mem, (mul_one 1).symm⟩
-  · rintro x y _ _ ⟨s₁, hs₁, t₁, ht₁, rfl⟩ ⟨s₂, hs₂, t₂, ht₂, rfl⟩
-    refine ⟨s₁ * s₂, S.mul_mem hs₁ hs₂, t₁ * t₂, T.mul_mem ht₁ ht₂, ?_⟩
-    have h := hc s₂ hs₂ t₁ ht₁
-    calc s₁ * t₁ * (s₂ * t₂) = s₁ * (t₁ * s₂) * t₂ := by group
-      _ = s₁ * (s₂ * t₁) * t₂ := by rw [h]
-      _ = s₁ * s₂ * (t₁ * t₂) := by group
-  · rintro x _ ⟨s, hs, t, ht, rfl⟩
-    refine ⟨s⁻¹, S.inv_mem hs, t⁻¹, T.inv_mem ht, ?_⟩
-    rw [hc s hs t ht, mul_inv_rev]
-
 theorem exists_mem_param [CharP F 2] {a : Fin n ⊕ Fin n → F} (ha : a ≠ 0)
     {T S : Subgroup (StatedSp n F)} (hT : IsTransGroup a T) (hS : S ≤ spRad a)
     (hsup : S ⊔ T = spRad a) {w : Fin n ⊕ Fin n → F} (hw : spForm a w = 0) :
@@ -76,7 +59,7 @@ theorem exists_mem_param [CharP F 2] {a : Fin n ⊕ Fin n → F} (ha : a ≠ 0)
   have hc : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s := fun s hs t ht =>
     spRadCommStmt_holds ha s (hS hs) t (le_spRad_of_isTransGroup hT ht)
   have hx₀S : x₀ ∈ S ⊔ T := hsup ▸ hx₀
-  obtain ⟨s, hs, t, ht, hst⟩ := exists_mul_of_mem_sup hc hx₀S
+  obtain ⟨s, hs, t, ht, hst⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx₀S
   obtain ⟨e, he⟩ := (hT.1 t).1 ht
   have h1 : SpExtras.mat n F t⁻¹ * SpExtras.mat n F t = 1 := by
     rw [← map_mul, inv_mul_cancel, map_one]
@@ -105,7 +88,7 @@ theorem param_eq_of_mem_inf [CharP F 2] {a : Fin n ⊕ Fin n → F} (ha : a ≠ 
     (hpS : p ∈ S) (hqS : q ∈ S) : l = l' := by
   have hmat : SpExtras.mat n F (p * q) = spTrans a (l + l') := by
     refine Matrix.ext_iff_mulVec.2 fun v => ?_
-    rw [mat_mul_mulVec_of_param hw hw hp hq v, vec_add_self, spForm_zero_left, spForm_self,
+    rw [mat_mul_mulVec_of_param hw hw hp hq v, add_self_vec, spForm_zero_left, spForm_self,
       spTrans_mulVec]
     simp
   have hpqT : p * q ∈ T := (hT.1 (p * q)).2 ⟨l + l', hmat⟩
@@ -245,7 +228,7 @@ theorem spRad_sq [CharP F 2] (_hF : Nat.card F = 2) {a : Fin n ⊕ Fin n → F} 
     {g : StatedSp n F} (hg : g ∈ spRad a) : g * g = 1 := by
   obtain ⟨w, l, haw, hx⟩ := exists_param_of_mem_spRad ha hg
   refine eq_of_mat_mulVec_eq fun v => ?_
-  rw [map_one, Matrix.one_mulVec, mat_mul_mulVec_of_param haw haw hx hx v, vec_add_self,
+  rw [map_one, Matrix.one_mulVec, mat_mul_mulVec_of_param haw haw hx hx v, add_self_vec,
     spForm_zero_left, spForm_self, CharTwo.add_self_eq_zero]
   simp
 
@@ -397,3 +380,30 @@ end Tau
 end CFSG.RankThree.GF2n.Tim79a
 
 end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open scoped Matrix
+open CFSG
+open CFSG.Timmesfeld.ARS
+open CFSG.Timmesfeld.ARS.CaseM
+open CFSG.Timmesfeld.Transvection
+open CFSG.Timmesfeld.Transvection.ModelRank
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem schur_exists_common {a c c' : Fin n ⊕ Fin n → F} (ha : a ≠ 0)
+    (hc : spForm a c = 0) (hca : ∀ l : F, c ≠ l • a)
+    (hc' : spForm a c' = 0) (hca' : ∀ l : F, c' ≠ l • a) :
+    ∃ d : Fin n ⊕ Fin n → F, spForm a d = 0 ∧ spForm c d ≠ 0 ∧ spForm c' d ≠ 0 := by
+  obtain ⟨d₁, hd₁, hcd₁⟩ := exists_dual ha hc hca
+  obtain ⟨d₂, hd₂, hcd₂⟩ := exists_dual ha hc' hca'
+  by_cases h₁ : spForm c' d₁ = 0
+  · by_cases h₂ : spForm c d₂ = 0
+    · refine ⟨d₁ + d₂, by rw [spForm_add_right, hd₁, hd₂, add_zero], ?_, ?_⟩
+      · rw [spForm_add_right, hcd₁, h₂, add_zero]
+        exact one_ne_zero
+      · rw [spForm_add_right, h₁, hcd₂, zero_add]
+        exact one_ne_zero
+    · exact ⟨d₂, hd₂, h₂, by rw [hcd₂]; exact one_ne_zero⟩
+  · exact ⟨d₁, hd₁, by rw [hcd₁]; exact one_ne_zero, h₁⟩
+
+end CFSG.RankThree.GF2n.Tim79a

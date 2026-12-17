@@ -93,11 +93,6 @@ theorem right_one_of_odd {X : Type} [Group X] {F : Type} [Field F] [Finite F] {p
     rwa [map_pow, map_one] at h
   exact eq_one_of_two_power_ringAut hp hF hn _ 1 hk
 
-theorem sq_mod_sixteen_of_mod_eight {m : ℕ} (hm : m % 8 = 1 ∨ m % 8 = 7) : m ^ 2 % 16 = 1 := by
-  have h : m % 16 = 1 ∨ m % 16 = 7 ∨ m % 16 = 9 ∨ m % 16 = 15 := by omega
-  rw [Nat.pow_mod]
-  rcases h with h | h | h | h <;> simp [h]
-
 theorem sq_mod_eight_of_odd {p : ℕ} (hp : p % 2 = 1) : p ^ 2 % 8 = 1 := by
   have h : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by omega
   rw [Nat.pow_mod]

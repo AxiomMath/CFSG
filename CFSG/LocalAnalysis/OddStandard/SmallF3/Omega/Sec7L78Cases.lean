@@ -41,9 +41,9 @@ theorem sec7l78_BD_eq_of_le [Finite G] (hP : Asc82Tab6P) {L L' K P P' B D A : Su
   have hHN₂ : K ⊓ normalizer (B : Set G) ≤ L' ⊓ normalizer (B : Set G) :=
     le_inf (inf_le_left.trans hKL') inf_le_right
   have hW₁H : twoRes (L ⊓ normalizer (B : Set G)) ≤ K ⊓ normalizer (B : Set G) :=
-    le_inf hW₁ ((sec7l78_twoRes_le _).trans inf_le_right)
+    le_inf hW₁ ((s888_twoRes_le _).trans inf_le_right)
   have hW₂H : twoRes (L' ⊓ normalizer (B : Set G)) ≤ K ⊓ normalizer (B : Set G) :=
-    le_inf hW₂ ((sec7l78_twoRes_le _).trans inf_le_right)
+    le_inf hW₂ ((s888_twoRes_le _).trans inf_le_right)
   exact (sec7l78_twoRes_eq_of_le hW₁H hHN₁).symm.trans (sec7l78_twoRes_eq_of_le hW₂H hHN₂)
 
 theorem sec7l78_BD_eq_om6 [Finite G] (hP : Asc82Tab6P) (hE : Asc82E16Good)
@@ -59,9 +59,9 @@ theorem sec7l78_BD_eq_om6 [Finite G] (hP : Asc82Tab6P) (hE : Asc82E16Good)
   have hBK : B ≤ K := h₁.B_le_twoRes.trans hW₁
   have hDK : D ≤ K := h₂.B_le_twoRes.trans hW₂
   have hW₁N : twoRes (L ⊓ normalizer (B : Set G)) ≤ K ⊓ normalizer (B : Set G) :=
-    le_inf hW₁ ((sec7l78_twoRes_le _).trans inf_le_right)
+    le_inf hW₁ ((s888_twoRes_le _).trans inf_le_right)
   have hW₂N : twoRes (L' ⊓ normalizer (D : Set G)) ≤ K ⊓ normalizer (D : Set G) :=
-    le_inf hW₂ ((sec7l78_twoRes_le _).trans inf_le_right)
+    le_inf hW₂ ((s888_twoRes_le _).trans inf_le_right)
   have hdvdB : 5 ∣ Nat.card ↥(K ⊓ normalizer (B : Set G)) := by
     have h9 : 960 ∣ Nat.card ↥(K ⊓ normalizer (B : Set G)) := by
       have h := Subgroup.card_dvd_of_le hW₁N
@@ -107,9 +107,9 @@ theorem sec7l78_finish [Finite G] (hP : Asc82Tab6P) {L L' P P' B D A : Subgroup 
   have hb_eq : b = u⁻¹ * t := by rw [ht]; group
   have hb_comm : ∀ x ∈ twoRes (L ⊓ normalizer (B : Set G)), x * b = b * x := by
     intro x hx
-    have hxN₁ : x ∈ L ⊓ normalizer (B : Set G) := sec7l78_twoRes_le _ hx
+    have hxN₁ : x ∈ L ⊓ normalizer (B : Set G) := s888_twoRes_le _ hx
     have hxW₂ : x ∈ twoRes (L' ⊓ normalizer (B : Set G)) := hW ▸ hx
-    have hxN₂ : x ∈ L' ⊓ normalizer (B : Set G) := sec7l78_twoRes_le _ hxW₂
+    have hxN₂ : x ∈ L' ⊓ normalizer (B : Set G) := s888_twoRes_le _ hxW₂
     have hxt : x * t = t * x := Subgroup.mem_centralizer_iff.mp hsL.c_cent x hxN₁.1
     have hxu : u * x = x * u := huc x hxN₂
     have hxu' : x * u⁻¹ = u⁻¹ * x := (Commute.inv_right (show Commute x u from hxu.symm)).eq

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseOneL4
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsSolvable
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Theorem76
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,13 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Case811L4
 
 variable {c : Counterexample4 G} (t : Case811L4 c)
-
-private theorem toAdd_vA1_not_const :
-    ¬ ∃ s : ZMod 3, Multiplicative.toAdd vA1 = fun _ => s := by
-  rintro ⟨s, hs⟩
-  have h0 : (1 : ZMod 3) = s := by simpa [vA1] using congrFun hs 0
-  have h2 : (-1 : ZMod 3) = s := by simpa [vA1] using congrFun hs 2
-  exact absurd (h0.trans h2.symm) (by decide)
 
 private theorem toAdd_vA3_not_const :
     ¬ ∃ s : ZMod 3, Multiplicative.toAdd vA3 = fun _ => s := by
@@ -63,7 +57,7 @@ private theorem config_normalizer {v : Multiplicative (Fin 4 → ZMod 3)}
         Subgroup.normalizer (Subgroup.zpowers (t.e v) : Set G) ⊓ c.S.M := by
       exact le_inf ((inf_le_right : c.L ⊓ Subgroup.centralizer ({t.e v} : Set G) ≤
           Subgroup.centralizer ({t.e v} : Set G)).trans
-          (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers (t.e v)))
+          (ggSix_centralizer_le_normalizer_zpowers (t.e v)))
         (inf_le_left.trans c.hyp81.1)
     have h5 := t.five_le
     exact hrank.trans (CFSG.SectionRank.pRank_mono (by omega) hle)
@@ -135,7 +129,7 @@ private theorem card_eq_card_map_mul_card (H : Subgroup G) (O : Subgroup ↥H) [
     Nat.card ↥P = Nat.card ↥(P.map (QuotientGroup.mk' O)) * Nat.card ↥O := by
   have h1 : Nat.card ↥P = Nat.card (↥P ⧸ O.subgroupOf P) * Nat.card ↥(O.subgroupOf P) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (O.subgroupOf P)
-  rw [← CFSG.natCard_map_mk'_eq P O, CFSG.natCard_subgroupOf_eq O P hOP] at h1
+  rw [← CFSG.natCard_map_mk'_eq P O, rankThree_card_subgroupOf_eq O P hOP] at h1
   exact h1
 
 private theorem subgroup_data (H : Subgroup G) (O : Subgroup ↥H) [O.Normal]
@@ -152,7 +146,7 @@ private theorem subgroup_data (H : Subgroup G) (O : Subgroup ↥H) [O.Normal]
   have hKH : K ≤ H := by
     rw [hH]
     exact (hKle.trans inf_le_right).trans
-      (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers (t.e v))
+      (ggSix_centralizer_le_normalizer_zpowers (t.e v))
   have hKM : K ≤ c.S.M := (hKle.trans inf_le_left).trans c.hyp81.1
   have hdata := odd_normal_inf_map H O hoddO hKH
   have hker := ker_comp_mk'_subgroupOf H O (K.subgroupOf H)
@@ -313,7 +307,7 @@ theorem normalizer_a1_le
   let O : Subgroup ↥H := CFSG.pPrimeCore t.r ↥H
   let Nbar : Subgroup (↥H ⧸ O) := ((H ⊓ c.S.M).subgroupOf H).map (QuotientGroup.mk' O)
   obtain ⟨hoddO, -, hmain⟩ :=
-    t.point_data H (v := vA1) toAdd_vA1_not_const rfl hHM t.two_le_pRank_a1 hSE hS
+    t.point_data H (v := vA1) vA1_nonconstant rfl hHM t.two_le_pRank_a1 hSE hS
   obtain ⟨K, hKle, hKcomm, hKcard, hKodd⟩ := t.perfect_a1
   obtain ⟨hKH, -, -, -, -, hKhat_le⟩ :=
     t.subgroup_data H O hoddO (v := vA1) rfl hKle
@@ -370,9 +364,9 @@ theorem normalizer_a3_le
       Subgroup.normalizer (Subgroup.zpowers t.a3 : Set G)
     exact (inf_le_right : c.S.M ⊓ Subgroup.centralizer ({t.a3} : Set G) ≤
       Subgroup.centralizer ({t.a3} : Set G)).trans
-      (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers (t.a3))
+      (ggSix_centralizer_le_normalizer_zpowers (t.a3))
   have hcard_HM : Nat.card ↥(H ⊓ c.S.M) = Nat.card ↥Nbar * Nat.card ↥O := by
-    rw [← CFSG.natCard_subgroupOf_eq (H ⊓ c.S.M) H inf_le_left]
+    rw [← rankThree_card_subgroupOf_eq (H ⊓ c.S.M) H inf_le_left]
     exact card_eq_card_map_mul_card H O hOle
   have hcop5 : Nat.Coprime 5 (Nat.card ↥O) := by
     have : Fact t.r.Prime := ⟨t.mem_sigma.1.1⟩

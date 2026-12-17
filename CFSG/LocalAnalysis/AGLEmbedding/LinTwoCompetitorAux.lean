@@ -29,7 +29,7 @@ theorem glbPrimeCore_eq_inf_of_le_normalizer (p : ℕ) {J H : Subgroup G} (hJH :
     (inf_glbPrimeCore_le_glbPrimeCore p hJH)
   have : (primeComplementCore (G := J) p).Characteristic := primeComplementCore_characteristic p
   rw [glbPrimeCore_eq_primeComplementCoreOf]
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem glbPrimeCore_nclIn (p : ℕ) (H X : Subgroup G) :
     GLBPrimeCore p (nclIn H X) = nclIn H X ⊓ GLBPrimeCore p H :=
@@ -189,7 +189,7 @@ theorem card_le_of_le_socle (h : D1L2Config p n P M H R X)
     (hS : IsPGroup p S) (hSK : S ≤ K) : Nat.card S ≤ p ^ n := by
   obtain ⟨Rbar, hRbar, -⟩ := h.ext.reducedNongeneration
   have := hKn
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rbar
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rbar
   calc Nat.card S ≤ Nat.card ((T : Subgroup K).map K.subtype) := card_le_card_map_sylow T hS hSK
     _ = p ^ n := by rw [hT, hRbar]; exact h.card_map_inf hKn hKe
 

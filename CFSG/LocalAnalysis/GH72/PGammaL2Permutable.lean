@@ -5,6 +5,13 @@ public import CFSG.GroupTheory.CentralSylowComplement
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,23 +28,10 @@ section General
 
 variable {X : Type*} [Group X]
 
-theorem le_normalizer_sup_of_le_normalizer {H K M : Subgroup X}
-    (hH : M ≤ normalizer (H : Set X)) (hK : M ≤ normalizer (K : Set X)) :
-    M ≤ normalizer ((H ⊔ K : Subgroup X) : Set X) := fun g hg => by
-  have hA := hH hg
-  have hB := hK hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem le_normalizer_inf_of_le_normalizer {H K M : Subgroup X}
-    (hH : M ≤ normalizer (H : Set X)) (hK : M ≤ normalizer (K : Set X)) :
-    M ≤ normalizer ((H ⊓ K : Subgroup X) : Set X) := fun _ hg =>
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hH hg, hK hg⟩
-
 theorem normalizer_inf_centralizer_le_normalizer_inf {L : Subgroup X} {v : X} :
     normalizer (L : Set X) ⊓ centralizer ({v} : Set X) ≤
       normalizer ((L ⊓ centralizer ({v} : Set X) : Subgroup X) : Set X) :=
-  le_normalizer_inf_of_le_normalizer inf_le_left (inf_le_right.trans le_normalizer)
+  Quasithin.H13.QRC.le_normalizer_inf inf_le_left (inf_le_right.trans le_normalizer)
 
 theorem normalizer_le_normalizer_of_forall_le [Finite X] {p : ℕ} {S C : Subgroup X}
     (hSC : S ≤ C) (hS : IsPGroup p S)
@@ -81,8 +75,8 @@ theorem commutator_sup_le_sup_inf {L L₁ Z V W : Subgroup X} (hL : L.Normal) (h
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right Z V hZV]
     exact ha
   obtain ⟨z, hz, u, hu, rfl⟩ := ha'
-  have hzW : z ∈ normalizer (W : Set X) := hW (mem_sup_left hz)
-  have huW : u ∈ normalizer (W : Set X) := hW (mem_sup_right hu)
+  have hzW : z ∈ normalizer (W : Set X) := hW (Subgroup.mem_sup_left hz)
+  have huW : u ∈ normalizer (W : Set X) := hW (Subgroup.mem_sup_right hu)
   have h1 : ⁅w, z⁆ ∈ W ⊓ L₁ := commutatorElement_mem_inf_of_mem_normalizer hL₁ hw (hZL₁ hz) hzW
   have h2 : ⁅w, u⁆ ∈ W ⊓ L := commutatorElement_mem_inf_of_mem_normalizer hL hw (hVL hu) huW
   have h3 : z * ⁅w, u⁆ * z⁻¹ ∈ W ⊓ L :=
@@ -106,22 +100,6 @@ theorem le_commutator_sup_inf_centralizer_of_isPGroup [Finite X] {p : ℕ} (hp :
   have : Group.IsNilpotent W := hW.isNilpotent
   exact CFSG.GroupTheory.le_commutator_sup_inf_centralizer_of_coprime_of_finite hAW hcop
     inferInstance
-
-theorem exists_isMaxInvIn_le [Finite X] {p : ℕ} {A H Q : Subgroup X} (hQH : Q ≤ H)
-    (hQ : IsPGroup p Q) (hAQ : A ≤ normalizer (Q : Set X)) :
-    ∃ P : Subgroup X, IsMaxInvIn p A H P ∧ Q ≤ P := by
-  classical
-  have : Finite (Subgroup X) :=
-    Finite.of_injective (fun K : Subgroup X => (K : Set X)) SetLike.coe_injective
-  let S : Set (Subgroup X) := {R | R ≤ H ∧ IsPGroup p R ∧ A ≤ normalizer (R : Set X) ∧ Q ≤ R}
-  have hne : (Set.toFinite S).toFinset.Nonempty :=
-    ⟨Q, (Set.toFinite S).mem_toFinset.mpr ⟨hQH, hQ, hAQ, le_rfl⟩⟩
-  obtain ⟨P, hPS, hPmax⟩ := (Set.toFinite S).toFinset.exists_max_image (fun R => Nat.card R) hne
-  rw [Set.Finite.mem_toFinset] at hPS
-  obtain ⟨hPH, hPp, hAP, hQP⟩ := hPS
-  refine ⟨P, ⟨hPH, hPp, hAP, fun R hRH hRp hAR hPR => ?_⟩, hQP⟩
-  have hcard := hPmax R ((Set.toFinite S).mem_toFinset.mpr ⟨hRH, hRp, hAR, hQP.trans hPR⟩)
-  exact (Subgroup.eq_of_le_of_card_ge hPR hcard).symm
 
 theorem odd_card_sup_of_mul_comm [Finite X] {F P : Subgroup X}
     (hFP : (F : Set X) * P = P * F) (hcop : Nat.Coprime (Nat.card F) (Nat.card P))
@@ -207,16 +185,6 @@ theorem le_centralizer_of_thompson_AxB [Finite X] {p : ℕ} [Fact p.Prime] {P R 
   calc r * x = r * x * r⁻¹ * r := by group
     _ = x * r := by rw [h]
 
-theorem mem_centralizer_sup_of_mem {Z V : Subgroup X} {x : X}
-    (hZ : x ∈ centralizer (Z : Set X)) (hV : x ∈ centralizer (V : Set X)) :
-    x ∈ centralizer ((Z ⊔ V : Subgroup X) : Set X) := by
-  rw [mem_centralizer_iff]
-  intro a ha
-  have hle : Z ⊔ V ≤ centralizer ({x} : Set X) := sup_le
-    (fun z hz => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hZ z hz))
-    (fun v hv => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hV v hv))
-  exact mem_centralizer_singleton_iff.mp (hle ha)
-
 end General
 
 section Commutation
@@ -231,7 +199,7 @@ theorem commutatorElement_mem_centralizer_of_aSeven [Finite X] {L Z : Subgroup X
   have hLC : L ⊓ centralizer (L : Set X) = ⊥ :=
     inf_centralizer_eq_bot_of_isL2OrA7 L (qmin := 5) (Or.inl ⟨e⟩)
   obtain ⟨z, hz, hz1, -⟩ := exists_mem_kleinFour_ne hZ (one_mem Z)
-  have hz2 : orderOf z = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hZ hz) hz1
+  have hz2 : orderOf z = 2 := orderOf_eq_prime (kleinFour_sq hZ hz) hz1
   obtain ⟨U, -, hUc, hodd⟩ := exists_card_eq_three_forall_odd_mem_of_aSeven e (hZL hz) hz2
   have hUcyc : IsCyclic U := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -266,7 +234,7 @@ theorem commutatorElement_mem_centralizer_of_aSeven [Finite X] {L Z : Subgroup X
   obtain ⟨jx, hjx, hx⟩ := hact x hxZ hxo
   obtain ⟨jy, hjy, hy⟩ := hact y hyZ hyo
   have hjxy : ⁅jx, jy⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm_of_isCyclic hUcyc hjx hjy)
+    commutatorElement_eq_one_iff_mul_comm.mpr (cyc_comm hUcyc hjx hjy)
   have h1 : φ ⁅x, y⁆ = 1 := by
     rw [map_commutatorElement, hx, hy, ← map_commutatorElement, hjxy, map_one]
   rw [mem_centralizer_iff]
@@ -376,7 +344,7 @@ theorem pgl2_commutator_eq_range_toPGL {F : Type} [Field F] [Finite F]
       omega
     exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcA, hcJ])
   · exact CFSG.GorensteinWalter.pgl2_commutator_eq_psl2_range_of_card_gt_three F hF
-      (lt_of_le_of_ne (three_le_of_isOddPrimePower hF) (Ne.symm h3))
+      (lt_of_le_of_ne (ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF) (Ne.symm h3))
 
 theorem commutatorElement_mem_centralizer_of_pgl2
     [Finite X] {L Z : Subgroup X} (hL : L.Normal) {p k : ℕ}
@@ -441,14 +409,14 @@ theorem isMaxInvIn_of_forall_le
     (hall : ∀ R' : Subgroup X, R' ≤ L ⊓ centralizer ({v} : Set X) → IsPGroup p R' → R' ≤ R) :
     IsMaxInvIn p V L R := by
   have hVv : V ≤ centralizer ({v} : Set X) := fun u hu =>
-    mem_centralizer_singleton_iff.mpr (mul_comm_of_mem_kleinFour hV hu hv)
+    mem_centralizer_singleton_iff.mpr (kleinFour_mul_comm hV hu hv)
   have hVN : V ≤ normalizer ((L ⊓ centralizer ({v} : Set X) : Subgroup X) : Set X) :=
     fun u hu => normalizer_inf_centralizer_le_normalizer_inf ⟨le_normalizer (hVL hu), hVv hu⟩
   refine ⟨hRC.trans inf_le_left, hR, hVN.trans (normalizer_le_normalizer_of_forall_le hRC hR hall),
     fun W hWL hW hVW hRW => ?_⟩
   obtain ⟨v', hv', hv'1, hWv'⟩ := exists_le_centralizer_of_odd_of_kleinFour_le_normalizer
-    (Or.inl hL) hV hVL hWL (odd_card_of_isPGroup hp hp2 hW) hVW
-  have hv'2 : orderOf v' = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV hv') hv'1
+    (Or.inl hL) hV hVL hWL (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hW) hVW
+  have hv'2 : orderOf v' = 2 := orderOf_eq_prime (kleinFour_sq hV hv') hv'1
   obtain ⟨R', hR', hR'all⟩ :=
     exists_isSylowOf_inf_centralizer_forall_le (Or.inl hL) hp hp2 (hVL hv') hv'2
   have hWR' : W ≤ R' := hR'all W (le_inf hWL hWv') hW
@@ -521,7 +489,7 @@ theorem exists_isSylowOf_centralizer_forall_le
   have hZH : H₀ ≤ centralizer (Z : Set Γ) := Subgroup.centralizer_le (le_sup_left : Z ≤ A)
   have hVH : H₀ ≤ centralizer (V : Set Γ) := Subgroup.centralizer_le (le_sup_right : V ≤ A)
   have hCLL₁ : centralizer (L : Set Γ) ⊓ centralizer (L₁ : Set Γ) ≤ H₀ := fun x hx =>
-    mem_centralizer_sup_of_mem (Subgroup.centralizer_le hZL₁ hx.2)
+    FeitThompson.mem_centralizer_sup (Subgroup.centralizer_le hZL₁ hx.2)
       (Subgroup.centralizer_le hVL hx.1)
   have hN : centralizer (L : Set Γ) ⊓ centralizer (L₁ : Set Γ) ⊓ K = ⊥ := by
     have hn : (centralizer (L : Set Γ) ⊓ centralizer (L₁ : Set Γ) ⊓ K).Normal := by
@@ -534,7 +502,7 @@ theorem exists_isSylowOf_centralizer_forall_le
         orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective n
       rw [h2]
       exact hKodd n hn.2
-    have h := le_oddCore_of_normal_of_odd hn (hodd_card _ inf_le_right)
+    have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hn (hodd_card _ inf_le_right)
     rw [hO] at h
     exact le_bot_iff.mp h
   have hcommK : ∀ x ∈ K, ∀ y ∈ K, ⁅x, y⁆ ∈ K := fun x hx y hy => by
@@ -551,7 +519,7 @@ theorem exists_isSylowOf_centralizer_forall_le
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hKH₀.trans hZH)) ?_
     rintro x ⟨hxL₁, hxZ⟩
     have hxH : x ∈ H₀ :=
-      mem_centralizer_sup_of_mem hxZ (Subgroup.centralizer_le hVL (hL₁L hxL₁))
+      FeitThompson.mem_centralizer_sup hxZ (Subgroup.centralizer_le hVL (hL₁L hxL₁))
     obtain ⟨n, hn⟩ := h2 ⟨x, hxL₁⟩
     have hn' : x ^ 2 ^ n = 1 := by
       have := congrArg Subtype.val hn
@@ -633,13 +601,13 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
     obtain ⟨b, hb⟩ := hPp.exists_card_eq
     rw [ha, hb]
     exact Nat.Coprime.pow a b ((Nat.coprime_primes ht hp).mpr (Ne.symm hpt))
-  have hFPodd := odd_card_sup_of_mul_comm hFP hcop (odd_card_of_isPGroup ht ht2 hF)
-    (odd_card_of_isPGroup hp hp2 hPp)
+  have hFPodd := odd_card_sup_of_mul_comm hFP hcop (ABGTheoremB.odd_card_of_isPGroup_of_ne_two ht ht2 hF)
+    (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPp)
   obtain ⟨v, hv, hv1, hFPv⟩ := exists_le_centralizer_of_odd_of_le_normalizer hLs hV hVL
     le_normalizer_of_normal hFPodd
-    (le_normalizer_sup_of_le_normalizer ((le_sup_right : V ≤ A).trans hAF)
+    (chapter2_claim9_le_normalizer_sup_of_normalizes ((le_sup_right : V ≤ A).trans hAF)
       ((le_sup_right : V ≤ A).trans hP.2.2.1))
-  have hv2 : orderOf v = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV hv) hv1
+  have hv2 : orderOf v = 2 := orderOf_eq_prime (kleinFour_sq hV hv) hv1
   have hFv : F ≤ centralizer ({v} : Set Γ) := le_sup_left.trans hFPv
   have hPv : P ≤ centralizer ({v} : Set Γ) := le_sup_right.trans hFPv
   obtain ⟨Rt, hRt, hRtall⟩ :=
@@ -658,14 +626,14 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
       W ≤ normalizer (L : Set Γ) ⊓ centralizer ({v} : Set Γ) := fun hW =>
     le_inf le_normalizer_of_normal hW
   have hH₀v : H₀ ≤ centralizer ({v} : Set Γ) := fun x hx =>
-    mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hx v (mem_sup_right hv)).symm
+    mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hx v (Subgroup.mem_sup_right hv)).symm
   have hAv : A ≤ centralizer ({v} : Set Γ) := sup_le
     (fun z hz =>
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hZC hz) v (hVL hv)).symm)
-    (fun u hu => mem_centralizer_singleton_iff.mpr (mul_comm_of_mem_kleinFour hV hu hv))
+    (fun u hu => mem_centralizer_singleton_iff.mpr (kleinFour_mul_comm hV hu hv))
   obtain ⟨Q₁, hQ₁max, hFQ₁⟩ := exists_isMaxInvIn_le (A := Z) (H := L₁) (Q := F ⊓ L₁)
     inf_le_right (hF.to_le inf_le_left)
-    (le_normalizer_inf_of_le_normalizer ((le_sup_left : Z ≤ A).trans hAF) le_normalizer_of_normal)
+    (Quasithin.H13.QRC.le_normalizer_inf ((le_sup_left : Z ≤ A).trans hAF) le_normalizer_of_normal)
   have hQ₁N : normalizer (L₁ : Set Γ) ⊓ centralizer (Z : Set Γ) ≤ normalizer (Q₁ : Set Γ) := by
     rcases hL₁s with h | h2
     · exact normalizer_inf_centralizer_le_normalizer_of_isMaxInvIn h hZ hZL₁ ht ht2 hQ₁max
@@ -683,7 +651,7 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
       exact le_normalizer_of_normal (K := ⊤) (mem_top x)
   have hPZ : P ≤ centralizer (Z : Set Γ) := le_centralizer_iff.mp hZP
   have hACZ : A ≤ centralizer (Z : Set Γ) := sup_le
-    (fun z hz => mem_centralizer_iff.mpr fun h hh => mul_comm_of_mem_kleinFour hZ hh hz)
+    (fun z hz => mem_centralizer_iff.mpr fun h hh => kleinFour_mul_comm hZ hh hz)
     (le_centralizer_iff.mp hZCV)
   have hPQ₁ : P ≤ normalizer (Q₁ : Set Γ) := fun x hx =>
     hQ₁N ⟨le_normalizer_of_normal hx, hPZ hx⟩
@@ -704,10 +672,10 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
     centralizer_le_normalizer _
       (Subgroup.centralizer_le (hRt.le.trans inf_le_left) (hL₁L (hQ₁max.1 hx)))
   have hNtt : IsPGroup t Nt := IsPGroup.to_sup_of_normal_right' hQ₁max.2.1 hRt.isPGroup hQ₁Rt
-  have hQ₀Nt : Q₀ ≤ normalizer (Nt : Set Γ) := le_normalizer_sup_of_le_normalizer hQ₀Q₁ hQ₀Rt
+  have hQ₀Nt : Q₀ ≤ normalizer (Nt : Set Γ) := chapter2_claim9_le_normalizer_sup_of_normalizes hQ₀Q₁ hQ₀Rt
   have hF't : IsPGroup t F' := IsPGroup.to_sup_of_normal_left' hNtt hQ₀.isPGroup hQ₀Nt
   have hAF' : A ≤ normalizer (F' : Set Γ) :=
-    le_normalizer_sup_of_le_normalizer (le_normalizer_sup_of_le_normalizer hAQ₁ hARt) hAQ₀
+    chapter2_claim9_le_normalizer_sup_of_normalizes (chapter2_claim9_le_normalizer_sup_of_normalizes hAQ₁ hARt) hAQ₀
   have hFF' : F ≤ F' := by
     refine (hdecomp F ht ht2 hF hAF).trans (sup_le (sup_le ?_ ?_) ?_)
     · exact hFQ₁.trans (le_sup_left.trans le_sup_left)
@@ -719,13 +687,13 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
     intro Q _ hQt hAQ hF'Q
     refine le_antisymm ((hdecomp Q ht ht2 hQt hAQ).trans (sup_le (sup_le ?_ ?_) ?_)) hF'Q
     · have h := hQ₁max.2.2.2 (Q ⊓ L₁) inf_le_right (hQt.to_le inf_le_left)
-        (le_normalizer_inf_of_le_normalizer ((le_sup_left : Z ≤ A).trans hAQ)
+        (Quasithin.H13.QRC.le_normalizer_inf ((le_sup_left : Z ≤ A).trans hAQ)
           le_normalizer_of_normal)
         (le_inf ((le_sup_left.trans le_sup_left).trans hF'Q) hQ₁max.1)
       rw [h]
       exact le_sup_left.trans le_sup_left
     · have h := hRtmax.2.2.2 (Q ⊓ L) inf_le_right (hQt.to_le inf_le_left)
-        (le_normalizer_inf_of_le_normalizer ((le_sup_right : V ≤ A).trans hAQ)
+        (Quasithin.H13.QRC.le_normalizer_inf ((le_sup_right : V ≤ A).trans hAQ)
           le_normalizer_of_normal)
         (le_inf ((le_sup_right.trans le_sup_left).trans hF'Q) (hRt.le.trans inf_le_left))
       rw [h]
@@ -733,12 +701,12 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
     · exact (hQ₀all (Q ⊓ H₀) inf_le_right (hQt.to_le inf_le_left)).trans le_sup_right
   have hPdec := hdecomp P hp hp2 hPp hP.2.2.1
   have hPL₁ : P ⊓ L₁ ≤ P ⊓ H₀ := fun x hx =>
-    ⟨hx.1, mem_centralizer_sup_of_mem (hPZ hx.1) (Subgroup.centralizer_le hVL (hL₁L hx.2))⟩
+    ⟨hx.1, FeitThompson.mem_centralizer_sup (hPZ hx.1) (Subgroup.centralizer_le hVL (hL₁L hx.2))⟩
   have hPL : P ⊓ L ≤ Rp :=
     hRpall (P ⊓ L) (le_inf inf_le_right (inf_le_left.trans hPv)) (hPp.to_le inf_le_left)
   have hRpP : Rp ≤ P := by
     have h := hP.2.2.2 (P ⊔ Rp) le_top (IsPGroup.to_sup_of_normal_right' hPp hRp.isPGroup hPRp)
-      (le_normalizer_sup_of_le_normalizer hP.2.2.1 hARp) le_sup_left
+      (chapter2_claim9_le_normalizer_sup_of_normalizes hP.2.2.1 hARp) le_sup_left
     exact le_sup_right.trans h.le
   set Cp := P ⊓ H₀ with hCpdef
   have hPeq : P = Rp ⊔ Cp := le_antisymm
@@ -746,7 +714,7 @@ theorem exists_isMaxInvIn_mul_comm_of_permutable
     (sup_le hRpP inf_le_left)
   have hCpRp : Cp ≤ normalizer (Rp : Set Γ) := inf_le_left.trans hPRp
   have hCpQ₀ : Cp ≤ normalizer (Q₀ : Set Γ) := inf_le_right.trans hH₀Q₀
-  have hPNt : P ≤ normalizer (Nt : Set Γ) := le_normalizer_sup_of_le_normalizer hPQ₁ hPRt
+  have hPNt : P ≤ normalizer (Nt : Set Γ) := chapter2_claim9_le_normalizer_sup_of_normalizes hPQ₁ hPRt
   have hCpNt : Cp ≤ normalizer (Nt : Set Γ) := inf_le_left.trans hPNt
   have hRpNt : Rp ≤ normalizer (Nt : Set Γ) := hRpP.trans hPNt
   have swap : ∀ {H K : Subgroup Γ}, H ≤ normalizer (K : Set Γ) → (H : Set Γ) * K = K * H := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGNatComm
 public import CFSG.Quasithin.Vol2.KGNatSemiLin
 public import CFSG.Quasithin.MS93.S34Ext
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -120,10 +121,6 @@ end Semilinear
 section Index
 
 variable {F : Type} [Field F] [Fintype F]
-
-omit [Field F] in
-theorem card_fin3 : Nat.card (Fin 3 → F) = Fintype.card F ^ 3 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
 
 theorem card_mul_le_of_linear {f : (Fin 3 → F) →+ (Fin 3 → F)}
     (hlin : ∀ (c : F) (x : Fin 3 → F), f (c • x) = c • f x) (hne : ∃ x, f x ≠ x) :

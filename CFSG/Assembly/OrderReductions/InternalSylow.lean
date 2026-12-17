@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.OrderReductions.InvolutionGraph
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,23 +30,6 @@ theorem sylow_subgroupOf {group : Type*} [Group group] [Finite group]
     ext element
     rfl
   rw [composite]
-
-theorem normalizer_map_subtype_le {group : Type*} [Group group]
-    (subgroup : Subgroup group) (internal : Subgroup subgroup) :
-    (Subgroup.normalizer (internal : Set subgroup)).map subgroup.subtype ≤
-      Subgroup.normalizer (internal.map subgroup.subtype : Set group) := by
-  intro element element_mem
-  obtain ⟨original, normalizes, equal_image⟩ := Subgroup.mem_map.mp element_mem
-  rw [← equal_image]
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  have invariant : internal.map (MulAut.conj original).toMonoidHom = internal :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp normalizes
-  have intertwines : (MulAut.conj original.val).toMonoidHom.comp subgroup.subtype =
-      subgroup.subtype.comp (MulAut.conj original).toMonoidHom := by
-    ext acting
-    rfl
-  change (internal.map subgroup.subtype).map (MulAut.conj original.val).toMonoidHom = _
-  rw [Subgroup.map_map, intertwines, ← Subgroup.map_map, invariant]
 
 theorem odd_internal_point_normalizer {group : Type*} [Group group] [Finite group]
     (subgroup : Subgroup group) (ambient : Subgroup group) (point : Component subgroup)

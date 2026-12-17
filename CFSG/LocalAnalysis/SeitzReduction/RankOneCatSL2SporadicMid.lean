@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.SporRestrictedLocal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSuz
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +25,7 @@ open CFSG Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.SeitzReduction.LinearPilot (FixedCentralizerTwoSmall)
-open CFSG.SeitzReduction.OmegaPilot (orderOf_eq_two_of_conj exists_component_centralizer_of_conj)
+open CFSG.SeitzReduction.OmegaPilot (exists_component_centralizer_of_conj)
 open CFSG.Sporadic.HeldB
 
 section HS
@@ -55,7 +59,7 @@ theorem he_outer_fixedSubgroup_equiv {S : Type} [Group S] (e : S ≃* NativeSpor
       ↥(heP ⊓ centralizer ({heAutU} : Set (Equiv.Perm (Fin 8330))))) := by
   set θ : S ≃* heP := e.trans heEquivP
   obtain ⟨x, hx, hxP, hx2⟩ := exists_heConjR_eq ctbh_full_automorphism_permutation_model.1
-    (MulAut.congr θ σ) (by rw [orderOf_congr, hσ]) (by rwa [congr_mem_range_conj_iff])
+    (MulAut.congr θ σ) (by rw [gdf_orderOf_congr, hσ]) (by rwa [congr_mem_range_conj_iff])
   obtain ⟨g, hg, hxg⟩ := exists_conj_heAutU x.2 hxP hx2
   exact ⟨((fixedSubgroupCongr θ σ).trans (MulEquiv.subgroupCongr (by rw [hx]))).trans
     (fixedSubgroupEquivOfConj x hg heAutU hxg)⟩
@@ -92,12 +96,12 @@ theorem card_quotient_center_of_isComponent_heOuter
     rw [hD']
     exact h2
   have hLs' : (L.subgroupOf D').IsSubnormal := hLs.comap D'.subtype
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hD'q hLs' with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hD'q hLs' with
     htop | hcen
   · have hLeq : L = D' := le_antisymm hLD fun x hx => by
       have : (⟨x, hx⟩ : D') ∈ L.subgroupOf D' := htop ▸ mem_top _
       exact this
-    rw [TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv
+    rw [card_quotient_center_congr
       ((MulEquiv.subgroupCongr hLeq).trans eD), card_heOuterD_quot]
   · exfalso
     have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hLq
@@ -126,15 +130,15 @@ theorem catSL2Hyp_false_He {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.He) {τ : MulAut J} {n : ℕ}
     (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, h2⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   by_cases hin : τ ∈ (MulAut.conj : J →* MulAut J).range
   · obtain ⟨s, rfl⟩ := hin
-    exact SporadicRefine.he_inner_not_twoSmall e (orderOf_eq_two_of_conj hJ hna hτ)
+    exact SporadicRefine.he_inner_not_twoSmall e (SporadicRefine.orderOf_eq_two_of_conj_of_simple hJ hna hτ)
       hD h2
   · obtain ⟨φ⟩ := he_outer_fixedSubgroup_equiv e hτ hin
     have h1 := card_quotient_center_of_isComponent_heOuter
       (LocalCores.isComponent_map_mulEquiv φ hD)
-    rw [← TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv
+    rw [← card_quotient_center_congr
       (D.equivMapOfInjective φ.toMonoidHom φ.injective), card_of_lieModel_PSL_two_two hDm] at h1
     exact ordA_one_ne_of_check (B := 12) hn (by norm_num) (by decide) h1
 
@@ -152,7 +156,7 @@ theorem catSL2Hyp_false_Suz {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup 
     obtain ⟨u, rfl⟩ := hin
     obtain ⟨B, hB, hcard⟩ := exists_component_centralizer_of_conj u hD
     have h1 := Sporadic.SuzOddCore.CTI_Suz_involution_local_components_simple_quotient_order e u
-      (orderOf_eq_two_of_conj hJ hna hτ) B hB
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hJ hna hτ) B hB
     rw [hcard, card_of_lieModel_PSL_two_two hDm] at h1
     exact ordA_one_ne_of_check (B := 15) hn (by norm_num) (by decide) h1
   · rcases SporadicRefine.suz_outer_card_fixedSubgroup e h.1 hin with hc | hc
@@ -175,7 +179,7 @@ theorem catSL2Hyp_false_HN {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J
     obtain ⟨u, rfl⟩ := hin
     obtain ⟨B, hB, hcard⟩ := exists_component_centralizer_of_conj u hD
     have h1 := ComponentClassification.RestrictedStd.Spor.hnLocalComponentsInput_holds J e u
-      (orderOf_eq_two_of_conj hJ hna hτ) B hB
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hJ hna hτ) B hB
     rw [hcard, card_of_lieModel_PSL_two_two hDm] at h1
     exact ordA_one_ne_of_check (B := 26) hn (by norm_num) (by decide) h1
   · obtain ⟨φ⟩ := ComponentClassification.RestrictedStd.Spor.hnOuterFixInput J e τ h.1 hin
@@ -204,11 +208,11 @@ theorem autTwoBound_ON {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J)
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.ON) {n : ℕ} (hn : 3 ≤ n) :
     AutTwoBound J n := by
   have h1 : Nat.card NativeSporadic.ON = 2 ^ 9 * 900030285 :=
-    Sporadic.ON.card_ON.trans (by norm_num)
+    CFSG.Sporadic.ON.card_ON_eq.trans (by norm_num)
   have h2 : Nat.card (Outer NativeSporadic.ON) ≤ 4 :=
     Nat.le_of_dvd (by norm_num) Sporadic.ONOddCore.r3e_on_outer_order_divides_four.1
   have h5 : Nat.card J ∣ 2 ^ 9 * 900030285 := by rw [Nat.card_congr e.toEquiv, h1]
-  exact autTwoBound_of_card (center_eq_bot_of_simple_nonabelian hJ hna)
+  exact autTwoBound_of_card (sd_center_eq_bot_of_simple hJ hna)
     (Nat.odd_iff.mpr (by norm_num)) h5 (Sporadic.Schreier.outer_card_le_of_equiv h2 e)
     (lt_two_mul_pow_four_of_le hn (by norm_num))
 
@@ -222,7 +226,7 @@ theorem catSL2Bound_ON (hON : ONOuterSL2Input) {J : Type} [Group J] [Finite J]
     obtain ⟨hτ, D, hD, hDm, h2⟩ := h
     by_cases hin : τ ∈ (MulAut.conj : J →* MulAut J).range
     · obtain ⟨s, rfl⟩ := hin
-      exact SporadicRefine.on_inner_not_twoSmall e (orderOf_eq_two_of_conj hJ hna hτ) hD h2
+      exact SporadicRefine.on_inner_not_twoSmall e (SporadicRefine.orderOf_eq_two_of_conj_of_simple hJ hna hτ) hD h2
     · exact hON J ⟨e⟩ τ hτ hin D hD h2 hDm
   · exact autTwoBound_ON hJ hna e hn3
 

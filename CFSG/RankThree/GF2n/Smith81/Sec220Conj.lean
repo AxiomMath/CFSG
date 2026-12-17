@@ -5,6 +5,10 @@ public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.RankThree.GF2n.ConjTransport
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.GF2n.Smith81.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -55,53 +59,9 @@ variable {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
 private def eqv (S : Subgroup G) : ↥S ≃* ↥(S.map e.toMonoidHom) :=
   MulEquiv.subgroupMap e S
 
-private theorem mem_map_apply {S : Subgroup G} {x : G} :
-    e x ∈ S.map e.toMonoidHom ↔ x ∈ S :=
-  Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective
-
-private theorem map_symm_map (S : Subgroup G) :
-    (S.map e.toMonoidHom).map e.symm.toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G :=
-    MonoidHom.ext e.symm_apply_apply
-  rw [this, Subgroup.map_id]
-
-private theorem map_map_symm (S : Subgroup G') :
-    (S.map e.symm.toMonoidHom).map e.toMonoidHom = S := by
-  simpa using map_symm_map e.symm S
-
-private theorem card_map (S : Subgroup G) : Nat.card ↥(S.map e.toMonoidHom) = Nat.card ↥S :=
-  Subgroup.card_map_of_injective e.injective
-
-private theorem map_inf (S T : Subgroup G) :
-    (S ⊓ T).map e.toMonoidHom = S.map e.toMonoidHom ⊓ T.map e.toMonoidHom :=
-  Subgroup.map_inf_eq _ _ _ e.injective
-
 private theorem conjSubgroup_map (g : G) (S : Subgroup G) :
     conjSubgroup (e g) (S.map e.toMonoidHom) = (conjSubgroup g S).map e.toMonoidHom :=
   (map_conjSubgroup e.toMonoidHom g S).symm
-
-private theorem centralizer_map (s : Set G) :
-    Subgroup.centralizer (e '' s) = (Subgroup.centralizer s).map e.toMonoidHom := by
-  ext x'
-  obtain ⟨x, rfl⟩ := e.surjective x'
-  rw [mem_map_apply, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    apply e.injective
-    simpa only [map_mul] using h (e s) ⟨s, hs, rfl⟩
-  · rintro h _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, h s hs]
-
-private theorem centralizer_map_subgroup (S : Subgroup G) :
-    Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.centralizer (S : Set G)).map e.toMonoidHom := by
-  rw [Subgroup.coe_map, MulEquiv.coe_toMonoidHom, centralizer_map]
-
-private theorem normalizer_map (S : Subgroup G) :
-    Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.normalizer (S : Set G)).map e.toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq S e).symm
 
 private theorem inSubgroup_map (F : ∀ (K : Type) [Group K], Subgroup K)
     (hF : ∀ (A B : Type) [Group A] [Group B] (f : A ≃* B), (F A).map f.toMonoidHom = F B)
@@ -122,22 +82,22 @@ private theorem inSubgroup_generalizedFitting_map (H : Subgroup G) :
     (fun _ _ _ _ f => WholeGroup.generalizedFitting_map_mulEquiv f) H
 
 theorem cen_map (Q : Subgroup G) : cen (Q.map e.toMonoidHom) = (cen Q).map e.toMonoidHom := by
-  rw [cen_eq, cen_eq, map_inf, centralizer_map_subgroup]
+  rw [cen_eq, cen_eq, map_inf_equiv, fiCentralizer_map_mulEquiv]
 
 theorem QB_map (B : Subgroup G) : QB (B.map e.toMonoidHom) = (QB B).map e.toMonoidHom := by
   unfold QB
-  rw [normalizer_map, inSubgroup_generalizedFitting_map]
+  rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map, inSubgroup_generalizedFitting_map]
 
 theorem LB_map (M Q B : Subgroup G) :
     LB (M.map e.toMonoidHom) (Q.map e.toMonoidHom) (B.map e.toMonoidHom) =
       (LB M Q B).map e.toMonoidHom := by
   unfold LB
-  rw [Subgroup.map_sup, map_inf, QB_map]
+  rw [Subgroup.map_sup, map_inf_equiv, QB_map]
 
 theorem H0_map (M Z : Subgroup G) :
     H0 (M.map e.toMonoidHom) (Z.map e.toMonoidHom) = (H0 M Z).map e.toMonoidHom := by
   unfold H0
-  rw [map_inf, centralizer_map_subgroup]
+  rw [map_inf_equiv, fiCentralizer_map_mulEquiv]
 
 theorem Lgen_map (M L : Subgroup G) :
     Lgen (M.map e.toMonoidHom) (L.map e.toMonoidHom) = (Lgen M L).map e.toMonoidHom := by
@@ -160,13 +120,13 @@ theorem Rt_map (M L : Subgroup G) (t : G) :
     obtain ⟨m, hm, rfl⟩ := hm'
     rw [MulEquiv.coe_toMonoidHom, conjSubgroup_map] at ht ⊢
     exact Subgroup.map_mono
-      (le_iSup₂_of_le m hm (le_iSup_of_le ((mem_map_apply e).mp ht) le_rfl))
+      (le_iSup₂_of_le m hm (le_iSup_of_le ((lmap_mem_iff e).mp ht) le_rfl))
   · rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun m hm => iSup_le fun ht => ?_
     rw [← Subgroup.map_le_iff_le_comap, ← conjSubgroup_map]
     refine le_iSup₂_of_le (e m) (Subgroup.mem_map_of_mem _ hm) (le_iSup_of_le ?_ le_rfl)
     rw [conjSubgroup_map]
-    exact (mem_map_apply e).mpr ht
+    exact (lmap_mem_iff e).mpr ht
 
 theorem Nt_map (M L : Subgroup G) (t : G) :
     Nt (M.map e.toMonoidHom) (L.map e.toMonoidHom) (e t) = (Nt M L t).map e.toMonoidHom := by
@@ -185,14 +145,14 @@ private theorem isMaximalTwoLocal_map {M : Subgroup G} (hM : IsMaximalTwoLocal M
   refine ⟨isPLocal_two_map e hM.1, fun H hlt hH => ?_⟩
   have hH' := isPLocal_two_map e.symm hH
   have hlt' : M < H.map e.symm.toMonoidHom := by
-    rw [← map_map_symm e H] at hlt
+    rw [← LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e H] at hlt
     exact (MulEquiv.mapSubgroup e).lt_iff_lt.mp hlt
   exact hM.2 _ hlt' hH'
 
 private theorem isTI_map {Z : Subgroup G} (h : IsTI Z) : IsTI (Z.map e.toMonoidHom) := by
   intro g'
   obtain ⟨g, rfl⟩ := e.surjective g'
-  rw [conjSubgroup_map, ← map_inf]
+  rw [conjSubgroup_map, ← map_inf_equiv]
   rcases h g with h1 | h1
   · left
     rw [h1, Subgroup.map_bot]
@@ -222,13 +182,6 @@ private theorem map_eqv_map_subtype (D : Subgroup G) (K : Subgroup D) :
   rw [Subgroup.map_map, Subgroup.map_map]
   rfl
 
-private theorem center_map_subtype (D : Subgroup G) :
-    (Subgroup.center ↥(D.map e.toMonoidHom)).map (D.map e.toMonoidHom).subtype =
-      ((Subgroup.center ↥D).map D.subtype).map e.toMonoidHom := by
-  rw [← map_eqv_map_subtype]
-  congr 1
-  exact (Subgroup.map_center_eq (eqv e D)).symm
-
 theorem _root_.CFSG.RankThree.GF2n.Tim79.IsL3Type.map {n : ℕ} {D : Subgroup G}
     (h : Tim79.IsL3Type n D) : Tim79.IsL3Type n (D.map e.toMonoidHom) := by
   obtain ⟨φ⟩ := h
@@ -239,7 +192,7 @@ theorem _root_.CFSG.RankThree.GF2n.Tim79.IsCentralProductOfL3.map {Q Z : Subgrou
     Tim79.IsCentralProductOfL3 (Q.map e.toMonoidHom) (Z.map e.toMonoidHom) n k := by
   obtain ⟨hk, D, hDQ, hDL, hDZ, hDc, hDsup⟩ := h
   refine ⟨hk, fun i => (D i).map e.toMonoidHom, fun i => Subgroup.map_mono (hDQ i),
-    fun i => (hDL i).map e, fun i => by rw [center_map_subtype, hDZ i], ?_, ?_⟩
+    fun i => (hDL i).map e, fun i => by rw [map_center_map_mulEquiv, hDZ i], ?_, ?_⟩
   · intro i j hij x hx y hy
     obtain ⟨x, hx, rfl⟩ := hx
     obtain ⟨y, hy, rfl⟩ := hy
@@ -259,15 +212,15 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.StrothHyp.map {M Q Z : Subgroup G}
   hZ := by rw [cen_map, ← h.hZ]
   cp := by
     obtain ⟨n, k, hn, hcp⟩ := h.cp
-    exact ⟨n, k, by rw [card_map]; exact hn, hcp.map e⟩
-  q4 := by rw [card_map]; exact h.q4
+    exact ⟨n, k, by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]; exact hn, hcp.map e⟩
+  q4 := by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]; exact h.q4
   maxAb := maximal_abelianNormal_map_mulEquiv e h.maxAb
   ti := isTI_map e h.ti
   notWC := by
     intro hwc
     apply h.notWC
     have := weaklyClosedIn_map_mulEquiv e.symm hwc
-    rwa [map_symm_map, map_symm_map] at this
+    rwa [map_symm_map_equiv, map_symm_map_equiv] at this
   gen := by rw [iSup_conjSubgroup_le_map, ← h.gen]
 
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.map {M Q Z B : Subgroup G} (h : Ctx M Q Z B) :
@@ -337,9 +290,9 @@ private theorem comm_mem_map_iff {Q S : Subgroup G} {h : G} :
   constructor
   · intro H x hx
     have := H (e x) (Subgroup.mem_map_of_mem e.toMonoidHom hx)
-    rwa [← map_commutatorElement, mem_map_apply] at this
+    rwa [← map_commutatorElement, lmap_mem_iff] at this
   · rintro H _ ⟨x, hx, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, ← map_commutatorElement, mem_map_apply]
+    rw [MulEquiv.coe_toMonoidHom, ← map_commutatorElement, lmap_mem_iff]
     exact H x hx
 
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.SectionAct.map {ι : Type} [Fintype ι]
@@ -352,7 +305,7 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.SectionAct.map {ι : Type} [Fintype 
   have := hN
   have hN' := normal_map e hN
   refine ⟨?_, hN', (quotEqv e V Z).symm.trans ψ, ?_⟩
-  · rw [normalizer_map]
+  · rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map]
     exact Subgroup.map_mono hSV
   · intro s' v' w' hw
     obtain ⟨s, rfl⟩ := (eqv e S).surjective s'
@@ -375,9 +328,9 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.CentDvd.map {M Q Z S : Subgroup G}
   · rw [H0_map]
     exact Subgroup.map_mono hCH
   · obtain ⟨h, rfl⟩ := e.surjective h'
-    rw [mem_map_apply, H0_map, mem_map_apply, comm_mem_map_iff]
+    rw [lmap_mem_iff, H0_map, lmap_mem_iff, comm_mem_map_iff]
     exact hC h
-  · rw [card_map, card_map, card_map]
+  · rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
     exact hdvd
 
 theorem CentDvdN.map {c : ℕ} {M Q Z S : Subgroup G} (h : CentDvdN c M Q Z S) :
@@ -388,15 +341,15 @@ theorem CentDvdN.map {c : ℕ} {M Q Z S : Subgroup G} (h : CentDvdN c M Q Z S) :
   · rw [H0_map]
     exact Subgroup.map_mono hCH
   · obtain ⟨h, rfl⟩ := e.surjective h'
-    rw [mem_map_apply, H0_map, mem_map_apply, comm_mem_map_iff]
+    rw [lmap_mem_iff, H0_map, lmap_mem_iff, comm_mem_map_iff]
     exact hC h
-  · rw [card_map, card_map, card_map]
+  · rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
     exact hdvd
 
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.FrobClause.map {M Z : Subgroup G}
     (h : FrobClause M Z) : FrobClause (M.map e.toMonoidHom) (Z.map e.toMonoidHom) := by
   obtain ⟨⟨K, hK, hKf, hc, eZ, hm⟩, hdvd⟩ := h
-  refine ⟨⟨K, hK, hKf, by rw [card_map]; exact hc, (eqv e Z).symm.trans eZ, ?_⟩, ?_⟩
+  refine ⟨⟨K, hK, hKf, by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]; exact hc, (eqv e Z).symm.trans eZ, ?_⟩, ?_⟩
   · rintro _ ⟨m, hmM, rfl⟩
     obtain ⟨a, σ, haσ⟩ := hm m hmM
     refine ⟨a, σ, fun z' w' hw => ?_⟩
@@ -407,14 +360,14 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.FrobClause.map {M Z : Subgroup G}
       rw [map_mul, map_mul, map_inv]
       exact hw
     simpa only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply] using haσ z w hw'
-  · rw [H0_map, Subgroup.relIndex_map_map_of_injective _ _ e.injective, card_map]
+  · rw [H0_map, Subgroup.relIndex_map_map_of_injective _ _ e.injective, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
     exact hdvd
 
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.IsTIMod.map {M Q L : Subgroup G}
     (h : IsTIMod M Q L) :
     IsTIMod (M.map e.toMonoidHom) (Q.map e.toMonoidHom) (L.map e.toMonoidHom) := by
   rintro _ ⟨m, hm, rfl⟩
-  rw [MulEquiv.coe_toMonoidHom, conjSubgroup_map, ← map_inf]
+  rw [MulEquiv.coe_toMonoidHom, conjSubgroup_map, ← map_inf_equiv]
   rcases h m hm with h1 | h1
   · left
     rw [h1]
@@ -426,7 +379,7 @@ theorem isTIMod_map_iff {M Q L : Subgroup G} :
       IsTIMod M Q L := by
   refine ⟨fun h => ?_, fun h => h.map e⟩
   have := h.map e.symm
-  rwa [map_symm_map, map_symm_map, map_symm_map] at this
+  rwa [map_symm_map_equiv, map_symm_map_equiv, map_symm_map_equiv] at this
 
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.CentTrivial.map {M Q Z S : Subgroup G}
     (h : CentTrivial M Q Z S) :
@@ -434,9 +387,9 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.CentTrivial.map {M Q Z S : Subgroup 
       (S.map e.toMonoidHom) := by
   intro h' hh' hcomm
   obtain ⟨k, rfl⟩ := e.surjective h'
-  rw [H0_map, mem_map_apply] at hh'
+  rw [H0_map, lmap_mem_iff] at hh'
   rw [comm_mem_map_iff] at hcomm
-  exact (mem_map_apply e).mpr (h k hh' hcomm)
+  exact (lmap_mem_iff e).mpr (h k hh' hcomm)
 
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.IsA2.map {Q Z : Subgroup G} {a : G}
     (h : IsA2 Q Z a) : IsA2 (Q.map e.toMonoidHom) (Z.map e.toMonoidHom) (e a) := by
@@ -445,12 +398,12 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.IsA2.map {Q Z : Subgroup G} {a : G}
       ⁅Q, Subgroup.zpowers a⁆.map e.toMonoidHom := by
     rw [Subgroup.map_commutator, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [normalizer_map, mem_map_apply]
+  · rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map, lmap_mem_iff]
     exact h1
-  · rwa [mem_map_apply]
-  · rw [← map_pow, mem_map_apply]
+  · rwa [lmap_mem_iff]
+  · rw [← map_pow, lmap_mem_iff]
     exact h3
-  · rw [hc, ← Subgroup.map_sup, card_map, card_map]
+  · rw [hc, ← Subgroup.map_sup, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
     exact h4
   · rw [hc]
     exact h5.map _
@@ -459,7 +412,7 @@ theorem isA2_map_iff {Q Z : Subgroup G} {a : G} :
     IsA2 (Q.map e.toMonoidHom) (Z.map e.toMonoidHom) (e a) ↔ IsA2 Q Z a := by
   refine ⟨fun h => ?_, fun h => h.map e⟩
   have := h.map e.symm
-  rwa [map_symm_map, map_symm_map, MulEquiv.symm_apply_apply] at this
+  rwa [map_symm_map_equiv, map_symm_map_equiv, MulEquiv.symm_apply_apply] at this
 
 theorem noA2_map_iff {Q Z L : Subgroup G} :
     NoA2 (Q.map e.toMonoidHom) (Z.map e.toMonoidHom) (L.map e.toMonoidHom) ↔ NoA2 Q Z L := by
@@ -477,7 +430,7 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.NoA2All.map {M Q Z : Subgroup G}
     rw [hg, ← conjSubgroup_map, MulEquiv.apply_symm_apply]
   have hle : conjSubgroup (e.symm g) Z ≤ Q := by
     have := Subgroup.map_mono (f := e.symm.toMonoidHom) (h1 ▸ hB'Q)
-    rwa [map_symm_map, map_symm_map] at this
+    rwa [map_symm_map_equiv, map_symm_map_equiv] at this
   have hne : conjSubgroup (e.symm g) Z ≠ Z := fun h' => hB'Z (by rw [h1, h'])
   rw [h1, LB_map]
   exact (noA2_map_iff e).mpr (h _ ⟨_, rfl⟩ hle hne)
@@ -493,7 +446,7 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.SubConfig.map {M Q Z N : Subgroup G}
   have hN' := normal_map e hN
   refine ⟨hN', ?_⟩
   have h1 := hS.map (quotEqv e (H0 M Z) Q)
-  rw [← cen_map, ← normalizer_map, ← cen_map, ← bar_map] at h1
+  rw [← cen_map, ← LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map, ← cen_map, ← bar_map] at h1
   exact h1
 
 private theorem layer_quot_map {M Q S : Subgroup G}
@@ -509,7 +462,7 @@ private theorem layer_quot_map {M Q S : Subgroup G}
   refine ⟨hN', ?_⟩
   have h1 := bar_map e M Q S
   unfold bar at h1
-  rw [h1, ← hL, WholeGroup.layer_map_mulEquiv]
+  rw [h1, ← hL, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer]
 
 section Cases
 
@@ -517,14 +470,14 @@ variable {M Q Z B : Subgroup G}
 
 theorem CaseD1.map {n : ℕ} (h : CaseD1 Q Z n) :
     CaseD1 (Q.map e.toMonoidHom) (Z.map e.toMonoidHom) n :=
-  ⟨by rw [card_map]; exact h.1, h.2.map e⟩
+  ⟨by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]; exact h.1, h.2.map e⟩
 
 theorem CaseD2.map (h : CaseD2 M Q Z B) :
     CaseD2 (M.map e.toMonoidHom) (Q.map e.toMonoidHom) (Z.map e.toMonoidHom)
       (B.map e.toMonoidHom) := by
   obtain ⟨h1, h2⟩ := h
   unfold CaseD2
-  rw [LB_map, Lgen_map, card_map, card_map]
+  rw [LB_map, Lgen_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   exact ⟨h1, h2.map e isSLModel_of_mulEquiv⟩
 
 theorem CaseD3.map (h : CaseD3 M Q Z B) :
@@ -532,7 +485,7 @@ theorem CaseD3.map (h : CaseD3 M Q Z B) :
       (B.map e.toMonoidHom) := by
   obtain ⟨h1, h2, h3⟩ := h
   unfold CaseD3
-  rw [LB_map, Lgen_map, card_map, card_map]
+  rw [LB_map, Lgen_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   exact ⟨h1, h2.map e isSLModel_of_mulEquiv, h3.map e⟩
 
 theorem CtxD4.map {t : G} (h : CtxD4 M Q Z B t) :
@@ -540,7 +493,7 @@ theorem CtxD4.map {t : G} (h : CtxD4 M Q Z B t) :
       (B.map e.toMonoidHom) (e t) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   unfold CtxD4
-  rw [LB_map, Lgen_map, isTIMod_map_iff, mem_map_apply, mem_map_apply]
+  rw [LB_map, Lgen_map, isTIMod_map_iff, lmap_mem_iff, lmap_mem_iff]
   exact ⟨h1, h2, h3, h4.map e⟩
 
 theorem CaseE1.map {t : G} (h : CaseE1 M Q Z B t) :
@@ -548,7 +501,7 @@ theorem CaseE1.map {t : G} (h : CaseE1 M Q Z B t) :
       (B.map e.toMonoidHom) (e t) := by
   obtain ⟨h1, h2, h3⟩ := h
   unfold CaseE1
-  rw [LB_map, Nt_map, Rt_map, card_map, card_map, card_map]
+  rw [LB_map, Nt_map, Rt_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   refine ⟨h1, h2, ?_⟩
   rcases h3 with h3 | h3
   · exact Or.inl (h3.map e isOmegaPlus_of_mulEquiv)
@@ -559,7 +512,7 @@ theorem CaseE2.map {t : G} {m : ℕ} (h : CaseE2 M Q Z B t m) :
       (B.map e.toMonoidHom) (e t) m := by
   obtain ⟨h0, h1, h2, h3⟩ := h
   unfold CaseE2
-  rw [LB_map, Nt_map, Rt_map, Lgen_map, card_map, card_map, card_map]
+  rw [LB_map, Nt_map, Rt_map, Lgen_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   refine ⟨h0, h1, h2, ?_⟩
   rcases h3 with ⟨h3, h4⟩ | ⟨h3, h4⟩
   · exact Or.inl ⟨h3.map e isOmegaPlus_of_mulEquiv, h4.map e isProdOf_of_mulEquiv⟩
@@ -570,7 +523,7 @@ theorem CaseE3.map (h : CaseE3 M Q Z B) :
       (B.map e.toMonoidHom) := by
   obtain ⟨h1, h2, h3⟩ := h
   unfold CaseE3
-  rw [LB_map, Lgen_map, card_map, card_map]
+  rw [LB_map, Lgen_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   refine ⟨h1, layer_quot_map e h2, ?_⟩
   rcases h3 with h3 | h3
   · exact Or.inl (h3.map e isPSUModel_of_mulEquiv)
@@ -581,7 +534,7 @@ theorem CaseE4.map {t : G} (h : CaseE4 M Q Z B t) :
       (B.map e.toMonoidHom) (e t) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   unfold CaseE4
-  rw [LB_map, Nt_map, Rt_map, card_map, card_map, card_map]
+  rw [LB_map, Nt_map, Rt_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   exact ⟨h1, h2, h3.map e isOmegaPlus_of_mulEquiv, h4.map e⟩
 
 theorem CaseE5.map {t : G} (h : CaseE5 M Q Z B t) :
@@ -589,7 +542,7 @@ theorem CaseE5.map {t : G} (h : CaseE5 M Q Z B t) :
       (B.map e.toMonoidHom) (e t) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   unfold CaseE5
-  rw [LB_map, Nt_map, Rt_map, card_map, card_map, card_map]
+  rw [LB_map, Nt_map, Rt_map, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
   exact ⟨h1, h2, h3.map e isOmegaPlus_of_mulEquiv, h4.map e⟩
 
 private theorem range_ker_comp {n : ℕ} {K : Type} [Field K] {S Q : Subgroup G}
@@ -612,9 +565,9 @@ theorem CaseE6.map {n : ℕ} (h : CaseE6 M Q Z B n) :
   unfold CaseE6
   rw [LB_map, Lgen_map]
   obtain ⟨hr', hk'⟩ := range_ker_comp e hr hk
-  refine ⟨K, hK, hKf, by rw [card_map]; exact hc, φ.comp (eqv e _).symm.toMonoidHom, hr', hk',
+  refine ⟨K, hK, hKf, by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]; exact hc, φ.comp (eqv e _).symm.toMonoidHom, hr', hk',
     V₁.map e.toMonoidHom, V₂.map e.toMonoidHom, Subgroup.map_mono h1, Subgroup.map_mono h2,
-    Subgroup.map_mono h3, Subgroup.map_mono h4, by rw [← map_inf, h5],
+    Subgroup.map_mono h3, Subgroup.map_mono h4, by rw [← map_inf_equiv, h5],
     by rw [← Subgroup.map_sup, h6], hs1.map e (fun s => ?_), hs2.map e (fun s => ?_),
     ⟨e x, Subgroup.mem_map_of_mem _ hx, by rw [conjSubgroup_map, hxV]⟩, hC.map e⟩
   · exact congrArg φ ((eqv e _).symm_apply_apply s)
@@ -675,9 +628,9 @@ theorem LinSetup.map {n : ℕ} {V₁ V₂ : Subgroup G} (h : LinSetup M Q Z B n 
   unfold LinSetup
   rw [LB_map, Lgen_map]
   obtain ⟨hr', hk'⟩ := range_ker_comp e hr hk
-  refine ⟨K, hK, hKf, by rw [card_map]; exact hc, φ.comp (eqv e _).symm.toMonoidHom, hr', hk',
+  refine ⟨K, hK, hKf, by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]; exact hc, φ.comp (eqv e _).symm.toMonoidHom, hr', hk',
     Subgroup.map_mono h1, Subgroup.map_mono h2, Subgroup.map_mono h3, Subgroup.map_mono h4,
-    by rw [← map_inf, h5], by rw [← Subgroup.map_sup, h6], hs1.map e (fun s => ?_),
+    by rw [← map_inf_equiv, h5], by rw [← Subgroup.map_sup, h6], hs1.map e (fun s => ?_),
     hs2.map e (fun s => ?_), ⟨e x, Subgroup.mem_map_of_mem _ hx, by rw [conjSubgroup_map, hxV]⟩,
     hC.map e⟩
   · exact congrArg φ ((eqv e _).symm_apply_apply s)

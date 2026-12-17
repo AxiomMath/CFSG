@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergBYSymplecticCritical
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSmallKernelFiltrations
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,12 +53,6 @@ theorem exists_critData [Finite P] [Nontrivial P] (hP : IsPGroup 2 P)
   · exact Or.inl ⟨hE, hR'⟩
   · exact Or.inr ⟨w, hw, hExtra, hEcard, hERz, hEZz, hEc, hcard⟩
 
-theorem sq_eq_one_of_mem_zpowers {z x : P} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz2, one_zpow]
-
 namespace CritData
 
 variable {D E R : Subgroup P} {z : P}
@@ -66,7 +61,7 @@ theorem Z_le_D (D : Subgroup P) : Zof D ≤ D :=
   RankThree.GroupTheory.SteinbergBY.map_center_le D
 
 theorem Z_comm (D : Subgroup P) {y d : P} (hy : y ∈ Zof D) (hd : d ∈ D) : d * y = y * d :=
-  mem_centralizer_iff.mp (RankThree.GroupTheory.SteinbergBY.map_center_le_centralizer D hy) d hd
+  mem_centralizer_iff.mp (center_map_le_centralizer D hy) d hd
 
 theorem Z_normal (c : CritData D E R z) : (Zof D).Normal := by
   have := c.char
@@ -109,7 +104,7 @@ theorem E_sq [Finite P] (c : CritData D E R z) : ∀ e ∈ E, e ^ 2 ∈ zpowers 
 theorem E_four [Finite P] (c : CritData D E R z) : ∀ e ∈ E, e ^ 4 = 1 := by
   intro e he
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul]
-  exact sq_eq_one_of_mem_zpowers c.z_ord (c.E_sq e he)
+  exact ComponentClassification.EvenPump.sq_eq_one_of_mem_zpowers c.z_ord (c.E_sq e he)
 
 theorem E_R_comm (c : CritData D E R z) {e r : P} (he : e ∈ E) (hr : r ∈ R) : e * r = r * e := by
   rw [c.R_eq] at hr
@@ -153,7 +148,7 @@ theorem isCyclic_lift {S : Subgroup K} (h : IsCyclic S) : IsCyclic (lift S) :=
 
 theorem isExtraspecialPGroup_lift {p : ℕ} {S : Subgroup K} (h : IsExtraspecialPGroup p S) :
     IsExtraspecialPGroup p (lift S) :=
-  LocalAnalysis.GorensteinLyons.isExtraspecialPGroup_congr_mulEquiv (liftEquiv S) h
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (liftEquiv S) h
 
 theorem lift_sup (S T : Subgroup K) : lift (S ⊔ T) = lift S ⊔ lift T := Subgroup.map_sup _ _ _
 

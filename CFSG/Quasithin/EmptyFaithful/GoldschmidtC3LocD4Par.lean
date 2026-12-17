@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocD4Grp
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocAsm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -108,7 +109,7 @@ theorem card_oPrime_two (hU : IsSylowTwoOf U ⊤) (hcov : Subgroup.normalizer (U
     isSylowTwoOf_subgroupOf_top (isSylowTwoOf_of_le hU hUP)
   have hnorm : Subgroup.normalizer ((U.subgroupOf P : Subgroup ↥P) : Set ↥P) = N.subgroupOf P := by
     ext y
-    rw [mem_normalizer_subgroupOf_iff hUP y]
+    rw [kg7One_mem_normalizer_iff hUP y]
     rfl
   have hid3 : (Subgroup.normalizer ((U.subgroupOf P : Subgroup ↥P) : Set ↥P)).index = 3 := by
     rw [hnorm]

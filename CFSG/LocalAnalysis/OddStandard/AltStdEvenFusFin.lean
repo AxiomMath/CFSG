@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdEvenFusDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdEvenFusFinData
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq
 
 public section
 
@@ -12,20 +14,13 @@ open Equiv Subgroup FinCode FinData
 
 namespace FinData
 
-private theorem swap_mul_swap_mem {m : ℕ} {a b c d : Fin m} (h1 : a ≠ b) (h2 : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin m) := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap h1, Perm.sign_swap h2]
-  rfl
-
-private theorem le8 : (8 : ℕ) ≤ 16 := by norm_num
-
 private theorem le10 : (10 : ℕ) ≤ 16 := by norm_num
 
-private theorem e8_eq : enc (1 : Perm (Fin 8)) = e8 := by decide +kernel
+public theorem e8_eq : enc (1 : Perm (Fin 8)) = e8 := by decide +kernel
 
 private theorem w8_eq : enc (tr le88 1) = w8 := by decide +kernel
 
-private theorem e10_eq : enc (1 : Perm (Fin 10)) = e10 := by decide +kernel
+public theorem e10_eq : enc (1 : Perm (Fin 10)) = e10 := by decide +kernel
 
 private theorem w10_eq : enc (tr le810 1) = w10 := by decide +kernel
 
@@ -38,7 +33,7 @@ private theorem bBar8_eq : bBar8 = closure {x | x ∈ gensB8} := by
 private theorem gcB8_eq : gensB8.map enc = gcB8 := by decide +kernel
 
 private theorem sq_gensB8 : ∀ g ∈ gensB8, g * g = 1 :=
-  sq_eq_one_of_codes le8 gcB8_eq e8_eq (by decide +kernel)
+  sq_eq_one_of_codes RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gcB8_eq e8_eq (by decide +kernel)
 
 private theorem closed_B8 : closedB 8 codesB8 gcB8 = true := by decide +kernel
 
@@ -48,7 +43,7 @@ private theorem one_B8 : e8 ∈ codesB8 := by decide +kernel
 
 theorem mem_bBar8_iff (σ : Perm (Fin 8)) : σ ∈ bBar8 ↔ enc σ ∈ codesB8 := by
   rw [bBar8_eq]
-  exact mem_closure_iff le8 gcB8_eq e8_eq sq_gensB8 closed_B8 wordsB8_eq one_B8 σ
+  exact mem_closure_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gcB8_eq e8_eq sq_gensB8 closed_B8 wordsB8_eq one_B8 σ
 
 private theorem abel_B8 : (codesB8.all fun a => codesB8.all fun b => cmul 8 a b == cmul 8 b a) =
     true := by
@@ -58,7 +53,7 @@ private theorem comm_of_mem_bBar8 {x y : Perm (Fin 8)} (hx : x ∈ bBar8) (hy : 
     x * y = y * x := by
   have h := abel_B8
   simp only [List.all_eq_true, beq_iff_eq] at h
-  rw [commute_iff le8]
+  rw [commute_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8]
   exact h _ ((mem_bBar8_iff x).1 hx) _ ((mem_bBar8_iff y).1 hy)
 
 private theorem rBar8_eq : rBar8 = closure {x | x ∈ gens8} := by
@@ -70,7 +65,7 @@ private theorem rBar8_eq : rBar8 = closure {x | x ∈ gens8} := by
 private theorem gc8_eq : gens8.map enc = gc8 := by decide +kernel
 
 private theorem sq_gens8 : ∀ g ∈ gens8, g * g = 1 :=
-  sq_eq_one_of_codes le8 gc8_eq e8_eq (by decide +kernel)
+  sq_eq_one_of_codes RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gc8_eq e8_eq (by decide +kernel)
 
 private theorem closed8 : closedB 8 codes8 gc8 = true := by decide +kernel
 
@@ -82,10 +77,10 @@ private theorem nodup8 : nodupB codes8 = true := by decide +kernel
 
 theorem mem_rBar8_iff (σ : Perm (Fin 8)) : σ ∈ rBar8 ↔ enc σ ∈ codes8 := by
   rw [rBar8_eq]
-  exact mem_closure_iff le8 gc8_eq e8_eq sq_gens8 closed8 words8_eq one8 σ
+  exact mem_closure_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gc8_eq e8_eq sq_gens8 closed8 words8_eq one8 σ
 
 private theorem card_rBar8 : Nat.card rBar8 = 2 ^ 6 := by
-  rw [rBar8_eq, card_closure le8 gc8_eq e8_eq sq_gens8 closed8 words8_eq one8
+  rw [rBar8_eq, card_closure RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gc8_eq e8_eq sq_gens8 closed8 words8_eq one8
     (nodup_of_nodupB nodup8)]
   decide +kernel
 
@@ -121,14 +116,14 @@ private theorem waC8_eq : wa8.map enc = waC8 := by decide +kernel
 private theorem wbC8_eq : wb8.map enc = wbC8 := by decide +kernel
 
 private theorem wa8_mem : ∀ t ∈ wa8, t ∈ alternatingGroup (Fin 8) ∧ t * t = 1 := by
-  have hsq := sq_eq_one_of_codes le8 waC8_eq e8_eq (by decide +kernel)
+  have hsq := sq_eq_one_of_codes RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 waC8_eq e8_eq (by decide +kernel)
   intro t ht
   refine ⟨?_, hsq t ht⟩
   simp only [wa8, List.mem_cons, List.not_mem_nil, or_false] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl <;> exact swap_mul_swap_mem (by decide) (by decide)
 
 private theorem wb8_sq : ∀ g ∈ wb8, g * g = 1 :=
-  sq_eq_one_of_codes le8 wbC8_eq e8_eq (by decide +kernel)
+  sq_eq_one_of_codes RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 wbC8_eq e8_eq (by decide +kernel)
 
 private theorem wb8_mem : ∀ g ∈ wb8, g ∈ alternatingGroup (Fin 8) ∧ g * g = 1 := by
   intro g hg
@@ -146,12 +141,12 @@ private theorem cc8_of_check : ∀ X : Subgroup (Perm (Fin 8)), ∀ O : List ℕ
     exact (mem_bBar8_iff y).1 hyB
   have h2 : (enc y == e8) = false := by
     rw [beq_eq_false_iff_ne, ← e8_eq]
-    exact fun h => hy1 (enc_injective le8 h)
+    exact fun h => hy1 (enc_injective RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 h)
   have h3 : (enc y == w8) = false := by
     rw [beq_eq_false_iff_ne, ← w8_eq]
-    exact fun h => hyw (enc_injective le8 h)
+    exact fun h => hyw (enc_injective RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 h)
   rw [h1, h2, h3] at h
-  rw [card_support_eq le8]
+  rw [card_support_eq RankThree.PartTwo.Sec21.FF84.S3A2K.hn8]
   simpa using h
 
 private theorem fx8 : fxB 8 e8 w8 inv8 waC8 wbC8 cc8B = true := by decide +kernel
@@ -165,7 +160,7 @@ private theorem rBarS8_eq : rBarS8 = closure {x | x ∈ gensS8} := by
 private theorem gcS8_eq : gensS8.map enc = gcS8 := by decide +kernel
 
 private theorem sq_gensS8 : ∀ g ∈ gensS8, g * g = 1 :=
-  sq_eq_one_of_codes le8 gcS8_eq e8_eq (by decide +kernel)
+  sq_eq_one_of_codes RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gcS8_eq e8_eq (by decide +kernel)
 
 private theorem closedS8 : closedB 8 codesS8 gcS8 = true := by decide +kernel
 
@@ -177,10 +172,10 @@ private theorem nodupS8 : nodupB codesS8 = true := by decide +kernel
 
 theorem mem_rBarS8_iff (σ : Perm (Fin 8)) : σ ∈ rBarS8 ↔ enc σ ∈ codesS8 := by
   rw [rBarS8_eq]
-  exact mem_closure_iff le8 gcS8_eq e8_eq sq_gensS8 closedS8 wordsS8_eq oneS8 σ
+  exact mem_closure_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gcS8_eq e8_eq sq_gensS8 closedS8 wordsS8_eq oneS8 σ
 
 private theorem card_rBarS8 : Nat.card rBarS8 = 2 ^ 7 := by
-  rw [rBarS8_eq, card_closure le8 gcS8_eq e8_eq sq_gensS8 closedS8 wordsS8_eq oneS8
+  rw [rBarS8_eq, card_closure RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gcS8_eq e8_eq sq_gensS8 closedS8 wordsS8_eq oneS8
     (nodup_of_nodupB nodupS8)]
   decide +kernel
 
@@ -199,7 +194,7 @@ private theorem invS8_ok : invB 8 e8 w8 codesS8 invS8 = true := by decide +kerne
 private theorem waCS8_eq : waS8.map enc = waCS8 := by decide +kernel
 
 private theorem waS8_mem : ∀ t ∈ waS8, t ∈ (⊤ : Subgroup (Perm (Fin 8))) ∧ t * t = 1 :=
-  fun t ht => ⟨mem_top t, sq_eq_one_of_codes le8 waCS8_eq e8_eq (by decide +kernel) t ht⟩
+  fun t ht => ⟨mem_top t, sq_eq_one_of_codes RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 waCS8_eq e8_eq (by decide +kernel) t ht⟩
 
 private theorem wbS8_mem : ∀ g ∈ wb8, g ∈ (⊤ : Subgroup (Perm (Fin 8))) ∧ g * g = 1 :=
   fun g hg => ⟨mem_top g, wb8_sq g hg⟩
@@ -289,9 +284,9 @@ private theorem inv_eq_of_mem_rBar8 {σ : Perm (Fin 8)} (hσ : σ ∈ rBar8) : �
   have h := exp4_8
   simp only [List.all_eq_true, beq_iff_eq] at h
   have h4 := h _ ((mem_rBar8_iff σ).1 hσ)
-  rw [← enc_mul le8, ← enc_mul le8, ← e8_eq] at h4
+  rw [← enc_mul RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, ← enc_mul RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, ← e8_eq] at h4
   apply inv_eq_of_mul_eq_one_right
-  rw [← enc_injective le8 h4]
+  rw [← enc_injective RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 h4]
   group
 
 private theorem commB8 : (codes8.all fun a => codes8.all fun b => codesB8.contains
@@ -303,7 +298,7 @@ private theorem comm_mem_bBar8 {a b : Perm (Fin 8)} (ha : a ∈ rBar8) (hb : b �
   have h := commB8
   simp only [List.all_eq_true, List.contains_eq_mem, decide_eq_true_eq] at h
   rw [inv_eq_of_mem_rBar8 ha, inv_eq_of_mem_rBar8 hb, mem_bBar8_iff]
-  simp only [enc_mul le8]
+  simp only [enc_mul RankThree.PartTwo.Sec21.FF84.S3A2K.hn8]
   exact h _ ((mem_rBar8_iff a).1 ha) _ ((mem_rBar8_iff b).1 hb)
 
 private theorem centJ8 : (codes8.all fun r =>
@@ -319,9 +314,9 @@ private theorem mem_bBar8_of_comm {r : Perm (Fin 8)} (hr : r ∈ rBar8)
   have e1 : enc (tr le88 1) = 0x67452301 := by decide +kernel
   have e2 : enc (swap 4 5 * swap 6 7 : Perm (Fin 8)) = 0x67453210 := by decide +kernel
   have e3 : enc (tr le88 2) = 0x54761032 := by decide +kernel
-  rw [commute_iff le8, e1] at h1
-  rw [commute_iff le8, e2] at h2
-  rw [commute_iff le8, e3] at h3
+  rw [commute_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, e1] at h1
+  rw [commute_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, e2] at h2
+  rw [commute_iff RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, e3] at h3
   have h := centJ8
   simp only [List.all_eq_true] at h
   have hr' := h _ ((mem_rBar8_iff r).1 hr)
@@ -363,7 +358,7 @@ private theorem mBar8_norm_bBar8 (b : Perm (Fin 8)) (hb : b ∈ bBar8) :
       true := by
     decide +kernel
   simp only [List.all_eq_true, List.contains_eq_mem, decide_eq_true_eq] at h
-  rw [hm, mem_bBar8_iff, enc_mul le8, enc_mul le8, hme]
+  rw [hm, mem_bBar8_iff, enc_mul RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, enc_mul RankThree.PartTwo.Sec21.FF84.S3A2K.hn8, hme]
   exact h _ ((mem_bBar8_iff b).1 hb)
 
 end FinData
@@ -372,20 +367,20 @@ theorem fusR8 : FusR 8 le88 (alternatingGroup (Fin 8)) rBar8 6 cc8 where
   le := rBar8_le
   card := card_rBar8
   tr_mem := tr_mem8
-  center := center_of_check le8 gc8_eq e8_eq w8_eq mem_rBar8_iff
+  center := center_of_check RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gc8_eq e8_eq w8_eq mem_rBar8_iff
     (fun g hg => by rw [rBar8_eq]; exact subset_closure hg) center8
   comm := ⟨_, a4567_mem8, _, tr_mem8 4, comm_w8⟩
-  fx := fx_of_check (ccB := cc8B) le8 e8_eq w8_eq mem_rBar8_iff (mem_of_invB inv8_ok) waC8_eq
+  fx := fx_of_check (ccB := cc8B) RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 e8_eq w8_eq mem_rBar8_iff (mem_of_invB inv8_ok) waC8_eq
     wa8_mem wbC8_eq wb8_mem cc8_of_check fx8
 
 theorem fusRS8 : FusR 8 le88 ⊤ rBarS8 7 fun _ => False where
   le := le_top
   card := card_rBarS8
   tr_mem := tr_memS8
-  center := center_of_check le8 gcS8_eq e8_eq w8_eq mem_rBarS8_iff
+  center := center_of_check RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 gcS8_eq e8_eq w8_eq mem_rBarS8_iff
     (fun g hg => by rw [rBarS8_eq]; exact subset_closure hg) centerS8
   comm := ⟨_, a4567_memS8, _, tr_memS8 4, comm_w8⟩
-  fx := fx_of_check (ccB := fun _ => false) le8 e8_eq w8_eq mem_rBarS8_iff (mem_of_invB invS8_ok)
+  fx := fx_of_check (ccB := fun _ => false) RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 e8_eq w8_eq mem_rBarS8_iff (mem_of_invB invS8_ok)
     waCS8_eq waS8_mem wbC8_eq wbS8_mem (fun _ _ _ h => by simp at h) fxS8
 
 theorem fusR10 : FusR 10 le810 (alternatingGroup (Fin 10)) rBar10 7 fun _ => False where

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34FixTwo
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs520
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs522
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs2
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -102,7 +105,7 @@ theorem IsOrthCh5.exists_lineCoord {L W S : Subgroup G} {m : ℕ}
   rw [map_one]
   apply Multiplicative.toAdd.injective
   rw [toAdd_one]
-  exact mat2_ext (by rw [h00]; rfl) (by rw [h01]; rfl) (by rw [h10]; rfl) (by rw [h11]; rfl)
+  exact mat_two_eq (by rw [h00]; rfl) (by rw [h01]; rfl) (by rw [h10]; rfl) (by rw [h11]; rfl)
 
 end Line
 
@@ -118,7 +121,7 @@ theorem orthKernelFact : OrthKernelFact := by
   set xd := autHom hLV ⟨d, hdL⟩ with hxd
   have hxdN : (xd : MulAut ↥V) ∈
       Subgroup.normalizer ((autOn S V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLV hdL⟩ (hDm hd).2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLV hdL⟩ (hDm hd).2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   have hpow : (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 *
       (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 ^ m = 1 := by
@@ -131,14 +134,14 @@ theorem orthKernelFact : OrthKernelFact := by
       simpa using this
     have h3 : ψ xd ^ (2 ^ m + 1) = 1 := by
       rw [hxd, ← map_pow, ← map_pow, h1, map_one, map_one]
-    have h4 := (upper_pow hxd10 (2 ^ m + 1)).2
+    have h4 := (pow_entries_of_lower_eq_zero hxd10 (2 ^ m + 1)).2
     rw [h3, pow_succ'] at h4
     simpa using h4.symm
   have hY : Y ((xd : MulAut ↥V) ⟨v, hvV⟩) = Y ⟨v, hvV⟩ := by
     apply Multiplicative.toAdd.injective
     obtain ⟨e00, e01, e10, e11⟩ := twist_upper m hxd10 h01 h10 h11
     rw [hYint]
-    refine mat2_ext ?_ (by rw [e01, h01]) (by rw [e10, h10]) (by rw [e11, h11])
+    refine mat_two_eq ?_ (by rw [e01, h01]) (by rw [e10, h10]) (by rw [e11, h11])
     rw [e00]
     linear_combination (Multiplicative.toAdd (Y ⟨v, hvV⟩)) 0 0 * hpow
   have h1 := congrArg Subtype.val (hYinj hY)
@@ -158,12 +161,12 @@ theorem orthTorusFixFact : OrthTorusFixFact := by
   set xd := autHom hLW ⟨d, hd.1⟩ with hxd
   have hxdN : (xd : MulAut ↥W) ∈
       Subgroup.normalizer ((autOn S W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   have h3 : ψ xd ^ 3 = 1 := by rw [hxd, ← map_pow, pow_three_autHom hLW hd.1 hd3, map_one]
   have hc3 : c ^ 3 = 1 := by
-    have h2 := (upper_pow hxd10 3).2
+    have h2 := (pow_entries_of_lower_eq_zero hxd10 3).2
     rw [h3] at h2
     simpa using h2.symm
   have hc1 : c ≠ 1 := by
@@ -229,7 +232,7 @@ theorem IsOrthCh5.eq_top_of_invariant [Finite G] {L W S : Subgroup G} {m : ℕ}
     rw [neg_eq_iff_add_eq_zero]
     exact CharTwo.add_self_eq_zero 1
   have hPL : autOn S W ≤ autOn L W := A4.autOn_mono hS.1
-  have hPS : IsSylowTwoOf (autOn S W) (autOn L W) := Vol2.Ch10.SecD.isSylowTwoOf_autOn hS hLW
+  have hPS : IsSylowTwoOf (autOn S W) (autOn L W) := EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLW
   obtain ⟨v, hvM, hv1, hvP⟩ := exists_fixed_of_two hPS.2.1
     (fun v _ => sq_eq_one_of_coord hYinj v) hM (fun q hq v hv => hLM q (hPL hq) v hv)
   have hvS : (v : G) ∈ Subgroup.centralizer (S : Set G) :=
@@ -260,7 +263,7 @@ theorem IsOrthCh5.eq_top_of_invariant [Finite G] {L W S : Subgroup G} {m : ℕ}
         hLM _ (ψ.symm (diagSL hc)).2 v hvM, ?_⟩
       obtain ⟨e00, e01, e10, e11⟩ := twist_upper m hb10 h01 h10 h11
       rw [hYint]
-      refine mat2_ext ?_ (by rw [e01]; rfl) (by rw [e10]; rfl) (by rw [e11]; rfl)
+      refine mat_two_eq ?_ (by rw [e01]; rfl) (by rw [e10]; rfl) (by rw [e11]; rfl)
       rw [e00, hb00]
       have hN : c * c ^ 2 ^ m = k / (Multiplicative.toAdd (Y v)) 0 0 := by
         rw [← pow_succ', hcr]
@@ -309,7 +312,7 @@ theorem IsOrthCh5.eq_top_of_invariant [Finite G] {L W S : Subgroup G} {m : ℕ}
     apply Multiplicative.toAdd.injective
     rw [map_mul Y, map_mul Y, map_mul Y, map_mul Y, map_inv Y, map_inv Y, toAdd_mul, toAdd_mul,
       toAdd_mul, toAdd_mul, toAdd_inv, toAdd_inv, hw₁, hw₂, hw₃, hw₄, hw₅]
-    refine mat2_ext ?_ ?_ ?_ ?_ <;> simp [hγq]
+    refine mat_two_eq ?_ ?_ ?_ ?_ <;> simp [hγq]
   rw [hw']
   exact M.mul_mem (M.mul_mem (M.mul_mem (M.mul_mem hw₁M hw₂M) hw₃M) (M.inv_mem hw₄M))
     (M.inv_mem hw₅M)
@@ -325,12 +328,12 @@ theorem orthOddGalFact : OrthOddGalFact := by
   set xd := autHom hLV ⟨d, hd.1⟩ with hxd
   have hxdN : (xd : MulAut ↥V) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLV hd.1⟩ hd.2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLV hd.1⟩ hd.2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   have h3 : ψ xd ^ 3 = 1 := by rw [hxd, ← map_pow, pow_three_autHom hLV hd.1 hd3, map_one]
   have hc3 : c ^ 3 = 1 := by
-    have h2 := (upper_pow hxd10 3).2
+    have h2 := (pow_entries_of_lower_eq_zero hxd10 3).2
     rw [h3] at h2
     simpa using h2.symm
   have hc1 : c ≠ 1 := by
@@ -354,10 +357,10 @@ theorem orthOddGalFact : OrthOddGalFact := by
   intro r hr
   have hrT := hRT hr
   set τ : Subgroup.normalizer ((autOn L V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    ⟨conjAct V ⟨r, hTV hrT⟩, conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩ (hTL hrT)⟩ with hτ
+    ⟨conjAct V ⟨r, hTV hrT⟩, S15223P4.B.conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩ (hTL hrT)⟩ with hτ
   have hτP : (τ : MulAut ↥V) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩ (mem_normalizer_inf hrT (hTL hrT))
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩ (H23P4.mem_normalizer_inf_of_mem hrT (hTL hrT))
   obtain ⟨h, σ, hh, hασ, hσN⟩ :=
     exists_upper_of_normalizes (n := 2 * m) (by omega) hF ψ hP τ hτP
   have hrdL : r * d * r⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hTL hrT) d).mp hd.1
@@ -387,7 +390,7 @@ theorem orthOddGalFact : OrthOddGalFact := by
     rfl
   have hmem : ((xrd * xd⁻¹ : ↥(autOn L V)) : MulAut ↥V) ∈ autOn (T ⊓ L) V := by
     rw [hxeq]
-    exact mem_autOn_iff.mpr ⟨⟨r * d * r⁻¹ * d⁻¹, hLV hrd.2⟩, hrd, rfl⟩
+    exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨r * d * r⁻¹ * d⁻¹, hLV hrd.2⟩, hrd, rfl⟩
   obtain ⟨b, hb⟩ := (hP _).mp hmem
   rw [map_mul, map_inv] at hb
   obtain ⟨f1, f2⟩ := upper_inv hxd10
@@ -482,7 +485,7 @@ theorem orthOddGalFact : OrthOddGalFact := by
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_pow, eq_inv_of_mul_eq_one_left heN]
       exact ((Commute.pow_left (hzc y) (2 ^ k)).inv_left).eq.symm
-    exact ψ.injective ((eq_one_of_mem_center hcent).trans (map_one ψ).symm)
+    exact ψ.injective ((eq_one_of_mem_center_sl2 hcent).trans (map_one ψ).symm)
   have hzN : z ^ 2 ^ k = 1 := by
     have h1 : ((e : ↥(autOn L V)) : MulAut ↥V) ^ 2 ^ k = 1 := by
       rw [← Subgroup.coe_pow, heN1, Subgroup.coe_one]
@@ -548,8 +551,8 @@ theorem orthOddGalFact : OrthOddGalFact := by
     rw [map_pow, map_one, he, MulEquiv.apply_symm_apply] at this
     exact this
   have hh00 : (h : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    apply eq_one_of_pow_two_pow_eq_one (f := k)
-    have := (upper_pow hh (2 ^ k)).2
+    apply eq_one_of_pow_two_pow (n := k)
+    have := (pow_entries_of_lower_eq_zero hh (2 ^ k)).2
     rw [hhN] at this
     simpa using this.symm
   have hU := eq_unipSL_of_upper hh hh00
@@ -558,7 +561,7 @@ theorem orthOddGalFact : OrthOddGalFact := by
       rw [he, MulEquiv.apply_symm_apply]
       exact hU⟩
   rw [← hτe] at heP
-  obtain ⟨p, hp, hpτ⟩ := mem_autOn_iff.mp heP
+  obtain ⟨p, hp, hpτ⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp heP
   have hcent := inv_mul_mem_centralizer (p := p) (c := ⟨r, hTV hrT⟩) hpτ
   have hcent' : (p : G)⁻¹ * r ∈ Subgroup.centralizer (V : Set G) := by
     simpa using hcent

@@ -90,30 +90,8 @@ theorem lenN_misc_eq (l : List Nat) : CFSG.KC.Misc.lenN l = l.length := by
   | cons x xs ih =>
     rw [lenN_cons_eq, ih, List.length_cons]
 
-theorem nodupN_eq (l : List Nat) : nodupN l = decide l.Nodup := by
-  induction l with
-  | nil => rfl
-  | cons z t ih =>
-    show andB (notB (memN z t)) (nodupN t) = decide (z :: t).Nodup
-    rw [andB_eq, notB_eq, memN_eq, ih, Bool.eq_iff_iff]
-    simp [List.nodup_cons]
-
 private theorem allLL_cons_eq (f : List Nat → Bool) (x : List Nat) (xs : List (List Nat)) :
     allLL (x :: xs) f = andB (f x) (allLL xs f) := rfl
-
-theorem allLL_iff {L : List (List Nat)} {f : List Nat → Bool} :
-    allLL L f = true ↔ ∀ x ∈ L, f x = true := by
-  induction L with
-  | nil => exact ⟨fun _ x hx => by simp at hx, fun _ => rfl⟩
-  | cons x xs ih =>
-    rw [allLL_cons_eq, andB_eq, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ y hy
-      rcases List.mem_cons.mp hy with rfl | hy'
-      · exact h1
-      · exact h2 y hy'
-    · intro h
-      exact ⟨h x (by simp), fun y hy => h y (List.mem_cons_of_mem _ hy)⟩
 
 private theorem anyLL_cons_eq (f : List Nat → Bool) (x : List Nat) (xs : List (List Nat)) :
     anyLL (x :: xs) f = orB (f x) (anyLL xs f) := rfl
@@ -147,16 +125,6 @@ theorem eqLN_eq (a b : List Nat) : eqLN a b = decide (a = b) := by
       rw [andB_eq, ih t, Bool.eq_iff_iff]
       simp [Nat.beq_eq]
 
-theorem nthN_eq (l : List Nat) (i : Nat) : wordM7.nthN l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => cases i <;> rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ j =>
-      show wordM7.nthN xs j = (x :: xs).getD (j + 1) 0
-      rw [List.getD_cons_succ, ih j]
-
 theorem nthL_eq (L : List (List Nat)) (i : Nat) : nthL L i = L.getD i [] := by
   induction L generalizing i with
   | nil => cases i <;> rfl
@@ -177,3 +145,19 @@ theorem lenLLN_eq (L : List (List Nat)) : relPK.lenLLN L = L.length := by
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KC.Misc.Lines
+open CFSG.KC.Ord
+open CFSG.KC.LQT.P
+open CFSG.KS.PK
+set_option exponentiation.threshold 1000
+
+public theorem anyL_iff' (l : List Nat) (f : Nat → Bool) : anyL l f = true ↔ ∃ x ∈ l, f x = true := by
+  induction l with
+  | nil => simp [anyL]
+  | cons x t ih =>
+    show orB (f x) (anyL t f) = true ↔ _
+    rw [orB_eq, Bool.or_eq_true, ih]
+    simp
+
+end CFSG.KC.Misc.Lines

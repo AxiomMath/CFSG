@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326ZWrN
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Act
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326S
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 

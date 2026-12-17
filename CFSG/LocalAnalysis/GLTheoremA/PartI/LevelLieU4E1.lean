@@ -42,50 +42,6 @@ theorem eq_of_perfect_of_subnormal {X : Type} [Group X] {Q K : Subgroup X}
     have := congrArg Subtype.val (hz ⟨b, hKQ.le hb⟩)
     simpa using this
 
-theorem pSimple_equiv_of_simple {G : Type} [Group G] [Finite G] (K : Subgroup G) [IsSimpleGroup K]
-    (hnc : ¬ IsMulCommutative K) (h3 : 3 ∣ Nat.card K) : Nonempty (PSimple 3 K ≃* K) := by
-  have hO : GLAPPrimeCore 3 K = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup
-      Nat.prime_three h3
-  let pq0 : PQuot 3 K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-  have hZK : Subgroup.center K = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-    · exact h
-    · exfalso
-      apply hnc
-      refine ⟨⟨fun a b => ?_⟩⟩
-      have ha : a ∈ Subgroup.center K := by
-        rw [h]
-        exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.1 ha b).symm
-  have hZP : Subgroup.center (PQuot 3 K) = ⊥ := by
-    have h1 := Subgroup.map_center_eq pq0
-    rw [hZK] at h1
-    exact (Subgroup.map_eq_bot_iff_of_injective _ pq0.injective).1 h1
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZP).trans (QuotientGroup.quotientBot.trans pq0)⟩
-
-theorem centralizer_conj_eq {G : Type} [Group G] (h s : G) :
-    Subgroup.centralizer {h * s * h⁻¹} =
-      (Subgroup.centralizer {s}).map (MulAut.conj h).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨h⁻¹ * x * h, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      calc h⁻¹ * x * h * s = h⁻¹ * (x * (h * s * h⁻¹)) * h := by group
-        _ = h⁻¹ * ((h * s * h⁻¹) * x) * h := by rw [hx]
-        _ = s * (h⁻¹ * x * h) := by group
-    · change h * (h⁻¹ * x * h) * h⁻¹ = x
-      group
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    change h * y * h⁻¹ * (h * s * h⁻¹) = (h * s * h⁻¹) * (h * y * h⁻¹)
-    calc h * y * h⁻¹ * (h * s * h⁻¹) = h * (y * s) * h⁻¹ := by group
-      _ = h * (s * y) * h⁻¹ := by rw [hy]
-      _ = h * s * h⁻¹ * (h * y * h⁻¹) := by group
-
 theorem glaPComponent_conj {G : Type} [Group G] [Finite G] {p : ℕ} {X L : Subgroup G}
     (hL : GLAPComponent p X L) (h : G) :
     GLAPComponent p (X.map (MulAut.conj h).toMonoidHom) (L.map (MulAut.conj h).toMonoidHom) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.M7Group
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyDict
 public import Certificates.Certificate320040
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -103,7 +105,7 @@ theorem normalizer_pre (F : ElemFrame P E K) (hPE : P ≤ Subgroup.normalizer (E
     {S : Finset Vec4} (h0 : 0 ∈ S) (hS : ∀ u ∈ S, ∀ w ∈ S, u + w ∈ S)
     (hinv : ∀ p : ↥P, ∀ v ∈ S, glMat (F.M p) *ᵥ v ∈ S) :
     P ≤ Subgroup.normalizer ((pre F S h0 hS : Subgroup G) : Set G) := by
-  apply DSBS3.mem_normalizer_of_conj
+  apply W_le_normalizer_of
   intro g hg x hx
   obtain ⟨e, rfl, hv⟩ := mem_pre.mp hx
   refine mem_pre.mpr ⟨conjE hPE ⟨g, hg⟩ e, coe_conjE hPE ⟨g, hg⟩ e, ?_⟩

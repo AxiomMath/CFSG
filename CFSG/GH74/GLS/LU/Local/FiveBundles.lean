@@ -169,3 +169,49 @@ structure Five88 (z t u : G) (K₁ K₂ : Subgroup G) (w₁ : G) (X₁ : Subgrou
     X5 v w₁ X₁ ≤ cjL g A → cjL g A ≤ normalizer ((EE v t w₁ X₁ : Subgroup G) : Set G)
 
 end CFSG.GH74.GLS.LU.Local.Five
+
+end
+
+namespace CFSG.GH74.GLS.LU.Local.Five
+open Subgroup
+open CFSG.GH74.GLS.LU.Local
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.LU
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G]
+
+public theorem card_cjL (g : G) (A : Subgroup G) : Nat.card ↥(cjL g A) = Nat.card ↥A :=
+  (Nat.card_congr ((MulAut.conj g).subgroupMap A).toEquiv).symm
+
+end CFSG.GH74.GLS.LU.Local.Five
+
+namespace CFSG.GH74.GLS.LU.Local.Five
+open Subgroup
+open CFSG.GH74.GLS.LU.Local
+variable {F : Type} [Field F] [CharP F 5]
+
+omit [CharP F 5] in
+public theorem cjL_eq_of_conj_mem {G : Type} [Group G] [Finite G] {g : G} {K : Subgroup G}
+    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : cjL g K = K := by
+  have hle : cjL g K ≤ K := by
+    rintro _ ⟨k, hk, rfl⟩
+    exact h k hk
+  refine Subgroup.eq_of_le_of_card_ge hle ?_
+  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
+
+end CFSG.GH74.GLS.LU.Local.Five
+
+namespace CFSG.GH74.GLS.LU.Local.Five.FiveStdX1
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.LU.Local
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem cjL_zpowers (c x : G) : cjL c (zpowers x) = zpowers (c * x * c⁻¹) := by
+  unfold cjL
+  rw [MonoidHom.map_zpowers]
+  rfl
+
+end CFSG.GH74.GLS.LU.Local.Five.FiveStdX1

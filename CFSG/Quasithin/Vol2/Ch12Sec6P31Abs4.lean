@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31b
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs1
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -166,7 +168,7 @@ theorem case3_abs {Y : Type*} [Group Y] [Finite Y]
     exact hp.one_lt.ne hc
   have hC9 : ¬ 9 ∣ Nat.card ↥C := by
     intro h9C
-    have hsc := L1233.card_sup_of_commute hCcom hKC
+    have hsc := OddStandard.card_sup_of_commute hCcom hKC
     have hdvd : Nat.card ↥(Ks ⊔ C) ∣ Nat.card Y := Subgroup.card_subgroup_dvd_card _
     rw [hsc, hKcard, hYM5] at hdvd
     obtain ⟨c, hc⟩ := h9C

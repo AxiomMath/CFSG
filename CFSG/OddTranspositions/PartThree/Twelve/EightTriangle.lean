@@ -9,7 +9,6 @@ import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Timmesfeld.Bridge.Asc72Triangle
 import CFSG.Timmesfeld.Bridge.OddLocalDefs
 

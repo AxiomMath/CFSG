@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestLabels
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -113,7 +114,7 @@ open IOneRest
 theorem ggStdSubIOneProperInputOn_orthSplit (ha₀ : GGLNoncyclicInput) :
     GGStdSubIOneProperInputOn GGCorFourTwoOrthSplitLabel :=
   ggStdSubIOneProperInputOn_of_bstarEq ha₀ fun _ _ hp hlab h _ =>
-    largeEvenLabelAll_and_iOne (largeEvenLabelAll_innerDiag_orthSplit hp hlab h)
+    largeEvenLabelAll_and (largeEvenLabelAll_innerDiag_orthSplit hp hlab h)
       (largeEvenLabelAll_iRank_orthSplit hp hlab h)
 
 end CFSG.StandardType

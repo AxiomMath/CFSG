@@ -11,6 +11,8 @@ public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -50,13 +52,6 @@ theorem sl2_coe_t10 {K : Type} [Field K] (x : K) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.SpecialLinearGroup.transvection_coe]
 
-theorem sl2_det {K : Type} [Field K] (h : SLtwo K) :
-    (h : Matrix (Fin 2) (Fin 2) K) 0 0 * (h : Matrix (Fin 2) (Fin 2) K) 1 1 -
-      (h : Matrix (Fin 2) (Fin 2) K) 0 1 * (h : Matrix (Fin 2) (Fin 2) K) 1 0 = 1 := by
-  have h2 := h.2
-  rw [Matrix.det_fin_two] at h2
-  exact h2
-
 def sl2ConjU {K : Type} [Field K] (h : SLtwo K) (s : K) : SLtwo K :=
   h * Matrix.SpecialLinearGroup.transvection sl2Idx01 s * h⁻¹
 
@@ -66,7 +61,7 @@ theorem sl2_coe_conjU {K : Type} [Field K] (h : SLtwo K) (s : K) :
         (h : Matrix (Fin 2) (Fin 2) K) 0 0 ^ 2 * s;
         -((h : Matrix (Fin 2) (Fin 2) K) 1 0 ^ 2 * s),
         1 + (h : Matrix (Fin 2) (Fin 2) K) 0 0 * (h : Matrix (Fin 2) (Fin 2) K) 1 0 * s] := by
-  have hdet := sl2_det h
+  have hdet := det_two h
   unfold sl2ConjU
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, sl2_coe_t01]
@@ -79,7 +74,7 @@ theorem sl2_map_conj_upper {K : Type} [Field K] (h : SLtwo K)
     Subgroup.map (MulAut.conj h).toMonoidHom (sl2Upper K) = sl2Upper K := by
   have ha : (h : Matrix (Fin 2) (Fin 2) K) 0 0 ≠ 0 := by
     intro h0
-    have hd := sl2_det h
+    have hd := det_two h
     rw [h0, hc] at hd
     simp at hd
   ext x
@@ -157,18 +152,9 @@ theorem sl2_card_upper (K : Type) [Field K] : Nat.card (sl2Upper K) = Nat.card K
   have e := MonoidHom.ofInjective (rootHom_injective (K := K) sl2Idx01)
   exact (Nat.card_congr e.toEquiv).symm
 
-theorem sl2_card (K : Type) [Field K] [Finite K] :
-    Nat.card (SLtwo K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero,
-    pow_one, Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem sl2_finite (K : Type) [Field K] [Finite K] : Finite (SLtwo K) := by
   refine Nat.finite_of_card_ne_zero ?_
-  rw [sl2_card K]
+  rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K]
   have h1 : 2 ≤ Nat.card K := Finite.one_lt_card
   have h2 : 4 ≤ Nat.card K ^ 2 := by nlinarith
   exact Nat.mul_ne_zero (by omega) (by omega)
@@ -189,7 +175,7 @@ theorem sl2_card_factorization (K : Type) [Field K] [Finite K] [CharP K 2] :
   have hsq4 : 4 ≤ Nat.card K ^ 2 := by nlinarith
   have hodd : ¬ 2 ∣ Nat.card K ^ 2 - 1 := by omega
   have hne : Nat.card K ^ 2 - 1 ≠ 0 := by omega
-  rw [sl2_card K, Nat.factorization_mul hq0 hne, Finsupp.add_apply,
+  rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K, Nat.factorization_mul hq0 hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hq,
     Nat.factorization_pow_self Nat.prime_two]
 

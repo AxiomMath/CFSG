@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -25,17 +26,6 @@ private theorem exists_cyclic_relIndex_two_of_mulEquiv {D : Subgroup G} {P₀ : 
   · rw [Subgroup.relIndex, Subgroup.subgroupOf,
       Subgroup.comap_map_eq_self_of_injective D.subtype_injective]
     exact hidx₁
-
-private theorem dihedral_rotation_cyclic_index_two (m : ℕ) (_hm : 1 ≤ m) :
-    IsCyclic (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m))) ∧
-      (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m))).index = 2 := by
-  refine ⟨Subgroup.isCyclic_zpowers _, ?_⟩
-  have hcard :=
-    (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m))).card_mul_index
-  rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one, DihedralGroup.nat_card] at hcard
-  have hpos : 0 < 2 ^ m := Nat.pow_pos (by norm_num)
-  rw [show 2 * 2 ^ m = 2 ^ m * 2 from Nat.mul_comm 2 (2 ^ m)] at hcard
-  exact Nat.mul_left_cancel hpos hcard
 
 theorem sec11_isDihSd_isPGroup [Finite G] {D : Subgroup G} (hD : IsDihSd D) : IsPGroup 2 D := by
   rcases hD with ⟨m, _, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩

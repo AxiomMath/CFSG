@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight72End
 import CFSG.LocalAnalysis.UniquenessCase.UC6R869NS
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 import CFSG.GroupTheory.PGroup.PrimePartTransport
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem r872_of_inputs {G : Type} [Group G] [Finite G]
     CFSG.GroupTheory.not_dvd_card_of_pRank_eq_zero Nat.prime_three h3L
   have hLM : L ≤ D.M :=
     hcase.elim (fun hL => UC22.uc22p22a_le_of_isSubnormal hL.1) (fun h => h.1)
-  have hMtop : D.M ≠ ⊤ := UC22.uc22p20a_M_ne_top D
+  have hMtop : D.M ≠ ⊤ := UC22.uc22br4_M_ne_top D
   have key : ∀ K : Subgroup G, K ∈ UC22.calC D.M → K ≤ L →
       center (Bar2 K) = ⊥ ∧ ∃ f : ℕ, CFSG.Blueprint.SuzukiModel (Bar2 K) 2 f := by
     intro K hK hKL

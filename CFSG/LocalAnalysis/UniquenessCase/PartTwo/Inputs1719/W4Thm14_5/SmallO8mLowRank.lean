@@ -36,8 +36,9 @@ public import CFSG.Quasithin.Background.RonanH154Vocab
 public import CFSG.Quasithin.Background.RonanH155Vocab
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -85,7 +86,7 @@ theorem finrank_conjugateActor_sub_one (u : G) (a : W ≃ₗ[ZMod 2] W) :
     intro w
     simp [conjugateActor, LinearMap.sub_apply, LinearMap.comp_apply]
   rw [hlin]
-  exact CFSG.QuasithinUnique.Setup.Family.finrank_range_conj _ _
+  exact finrank_range_conj _ _
 
 theorem conjugateActor_intertwines (u : G) (a : W ≃ₗ[ZMod 2] W) (α : MulAut G)
     (heq : ∀ g w, a (ρ g w) = ρ (α g) (a w)) :
@@ -362,7 +363,7 @@ theorem card_le_one_of_long_lowered_exponents {e : ℕ} {J : Finset ℕ}
   by_contra hcard
   have h2 : 2 ≤ J.card := by omega
   obtain ⟨j, hj⟩ := Finset.card_pos.mp (by omega : 0 < J.card)
-  have hstrict := CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.pair_le_sum h2 hj
+  have hstrict := pair_le_sum h2 hj
   have hbound := CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.sum_two_pow_le J
     (fun i hi => Finset.mem_range.mp (hJ hi))
   have hbit : 0 < 2 ^ j := by positivity
@@ -400,7 +401,7 @@ theorem short_label_eq_empty_of_lowered_weights {e : ℕ} (he : 2 ≤ e)
     eq_of_short_lowered_weights he hF φ (Finset.mem_range.mp (hJ hi))
       (Finset.mem_range.mp (hJ hj)) (hw i hi j hj)
   by_contra hne
-  have hpos : 0 < J.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+  have hpos : 0 < J.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
   obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp (by omega : J.card = 1)
   simp only [Finset.sum_singleton] at hdiv
   have hq : 4 ≤ 2 ^ e := by
@@ -427,13 +428,6 @@ theorem map_pow_two_pow_ne_one (φ : F →+* k) {a : Fˣ} (ha : a ≠ 1) (j : �
     (by simpa only [iterateFrobenius_def, one_pow] using h)
   have hv : (a : F) = 1 := φ.injective (hf.trans (map_one φ).symm)
   exact ha (Units.ext hv)
-
-omit [CharP F 2] in
-theorem exists_unit_ne_one_of_four_le (hF : 4 ≤ Nat.card F) : ∃ a : Fˣ, a ≠ 1 := by
-  have : Nontrivial Fˣ := (Finite.one_lt_card_iff_nontrivial).mp (by
-    rw [Nat.card_units]
-    omega)
-  exact exists_ne (1 : Fˣ)
 
 end NontrivialFrobenius
 
@@ -971,13 +965,13 @@ theorem finrank_fixSub_Us_one_eq_one :
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
   have hJe : J = ∅ := by
     by_contra hne
-    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hne
     obtain ⟨v, hvS, hv, hvH⟩ := hweights j hj
     change ∀ h ∈ (SmallO8mCurtis.curtisDatum 4 (by norm_num) hirrQ).H,
       σ h v = (χ h * (algebraMap K k
         (mat 4 h (.inl 1) (.inl 1) / mat 4 h (.inl 2) (.inl 2)) ^
           (-(2 ^ j : ℤ)))) • v at hvH
-    obtain ⟨a, ha⟩ := exists_unit_ne_one_of_four_le (F := K) hK4
+    obtain ⟨a, ha⟩ := exists_units_ne_one_of_four_le (F := K) hK4
     let T := (minusFrame 4 b c).shortTorus 2 true a
     let P := (minusFrame 4 b c).shortTorus 1 true a
     have heigT : σ T v = (algebraMap K k (a : K) ^ (2 ^ (j + 1))) • v := by
@@ -1041,7 +1035,7 @@ theorem finrank_fixSub_Us_zero_le_two :
       σ h v = (χ h * (algebraMap K k
         (mat 4 h (.inl 0) (.inl 0) / mat 4 h (.inl 1) (.inl 1)) ^
           (-(2 ^ j : ℤ)))) • v at hvH
-    obtain ⟨u, hu⟩ := exists_unit_ne_one_of_four_le (F := K) hK4
+    obtain ⟨u, hu⟩ := exists_units_ne_one_of_four_le (F := K) hK4
     have hnv : algebraMap K k (u : K) ^ (2 ^ (j + 1)) ≠ 1 :=
       map_pow_two_pow_ne_one (algebraMap K k) hu (j + 1)
     have heig1 : σ ((minusFrame 4 b c).shortTorus 1 true u) v =
@@ -1314,7 +1308,7 @@ theorem short_character_and_section :
   have hdiv : 2 ^ e - 1 ∣ ∑ i ∈ J, 2 ^ i :=
     dvd_short_exponent_of_scalar_trivial hirrQ hK φ hchar (fun a => (hscalar a).2)
   have hF : Nat.card (ShortField b c) = 2 ^ (2 * e) := by
-    rw [CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.card_shortField, hK,
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hK,
       ← pow_mul, Nat.mul_comm]
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
@@ -1324,7 +1318,7 @@ theorem short_character_and_section :
       χ (shortTorusHom 4 hirrQ 0 t) * φ (t : ShortField b c) ^ ((2 ^ e - 1) * 2 ^ j) = 1 := by
     intro j hj
     obtain ⟨v, hvS, hv, hvH⟩ := hweights j hj
-    obtain ⟨a, ha⟩ := exists_unit_ne_one_of_four_le (F := K) hK4
+    obtain ⟨a, ha⟩ := exists_units_ne_one_of_four_le (F := K) hK4
     let ψ := φ.comp (algebraMap K (ShortField b c))
     have heig : σ ((minusFrame 4 b c).longTorus (show (1 : Fin 3) ≠ 2 by decide)
         true true a) v = (ψ (a : K) ^ (2 ^ j))⁻¹ • v := by
@@ -1446,9 +1440,9 @@ theorem natural_type_of_perpendicularity :
       omega
     have hJe : J = ∅ := by
       by_contra hne
-      have hpos : 0 < J.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hpos : 0 < J.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
       obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp (by omega : J.card = 1)
-      obtain ⟨a, ha⟩ := exists_unit_ne_one_of_four_le (F := K) hK4
+      obtain ⟨a, ha⟩ := exists_units_ne_one_of_four_le (F := K) hK4
       have hpow : algebraMap K k (a : K) ^ (2 ^ j) = 1 := by
         simpa only [Finset.sum_singleton] using (hchar a).symm.trans (hzero a)
       exact map_pow_two_pow_ne_one (algebraMap K k) ha j hpow

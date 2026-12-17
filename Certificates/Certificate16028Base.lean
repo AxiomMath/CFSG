@@ -41,7 +41,7 @@ private theorem pairW26_eq_decW_2 :
     rowCheck (pairN (2 : Fin 24) (6 : Fin 24)) 278528 = true := by
   decide +kernel
 
-private theorem lamX_form_eq_3 :
+public theorem lamX_form_eq_3 :
     (fun k : Fin 24 => if P ((dC : C) : Fin 24 → ZMod 2) = 0 then
       2 * bitLift (((dC : C) : Fin 24 → ZMod 2) k) else
       2 * (1 - bitLift (((dC : C) : Fin 24 → ZMod 2) k))) = fun k : Fin 24 => twoD k := by

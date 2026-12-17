@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S310MI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,22 +43,22 @@ theorem le_normalizer_inf_bSub_sup (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
   have hT : Qv _ (geo _ δ ρ 1) ≤ Subgroup.normalizer (Y : Set (puAmalgam h.le).Universal) := by
     have hTρ : Qv _ (geo _ δ ρ 1) ≤ stab _ ρ := qv_le_stab_of_adj _ hadj'
     have hTδ : Qv _ (geo _ δ ρ 1) ≤ stab _ δ := qv_le_stab_of_adj _ hadj.symm
-    exact le_normalizer_sup (le_normalizer_inf (hTρ.trans (stab_le_normalizer_zm _ _))
+    exact A1a.le_normalizer_sup (le_normalizer_inf' (hTρ.trans (stab_le_normalizer_zm _ _))
       (hTδ.trans (S310.stab_le_normalizer_bSub h δ))) (hTδ.trans (stab_le_normalizer_zm _ _))
   intro g hg
   obtain ⟨l, hl, t, ht, rfl⟩ := S310.exists_puTrans_mul_of_isMVtx h hδ hadj hg
   refine mul_mem ?_ (hT ht)
-  exact mem_normalizer_of_map_conj_le (hL l hl) (hL l⁻¹ (inv_mem hl))
+  exact Ch1Sec3.mem_normalizer_of_map_conj_le (hL l hl) (hL l⁻¹ (inv_mem hl))
 
 theorem inf_bSub_sup_smul (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     {δ ρ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
     (hd : (puAmalgam h.le).treeGraph.dist δ ρ = 2) {g : (puAmalgam h.le).Universal}
     (hg : g ∈ stab _ δ) :
     ZM _ (g • ρ) ⊓ S5.bSub h.le L δ ⊔ ZM _ δ = ZM _ ρ ⊓ S5.bSub h.le L δ ⊔ ZM _ δ := by
-  have hY := map_conj_eq_of_mem_normalizer (le_normalizer_inf_bSub_sup h hb hδ hd hg)
+  have hY := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer_inf_bSub_sup h hb hδ hd hg)
   rw [← hY, Subgroup.map_sup, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← zm_smul,
-    map_conj_eq_of_mem_normalizer (S310.stab_le_normalizer_bSub h δ hg),
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ _ hg)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (S310.stab_le_normalizer_bSub h δ hg),
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ _ hg)]
 
 theorem zm_le_qv_two (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     {δ ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ)
@@ -72,9 +73,9 @@ theorem inf_bSub_sup_le_centralizer_smul (h : PUHyp M T L) (hb : 2 < critDist (p
       Subgroup.centralizer (ZM _ (g • ρ) : Set (puAmalgam h.le).Universal) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hgρ : IsMVtx _ (g • ρ) := (isMVtx_smul _ _ _).2 hρ
+  have hgρ : IsMVtx _ (g • ρ) := (PU.isMVtx_smul _ _ _).2 hρ
   have hgd : (puAmalgam h.le).treeGraph.dist δ (g • ρ) = 2 := by
-    have := dist_smul _ g δ ρ
+    have := PU.dist_smul _ g δ ρ
     rw [(mem_stab _).1 hg] at this
     rw [this, hd]
   rw [← inf_bSub_sup_smul h hb hδ hd hg]

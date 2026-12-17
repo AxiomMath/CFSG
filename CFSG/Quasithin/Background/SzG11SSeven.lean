@@ -12,6 +12,9 @@ public import CFSG.Quasithin.Background.G117Lt4
 public import CFSG.Quasithin.Background.G117Setup
 public import CFSG.Quasithin.Background.G117StepsA
 public import CFSG.Quasithin.Background.G93ApplyStmt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -51,7 +54,7 @@ theorem h108 : G108Hyp B Γ v₁ W X X₀ L := c.setup.h108
 
 theorem invariantH : Invariant (normalClosure Γ L) I := c.props.1.1
 
-theorem invariantX : Invariant X I := props_invariantX c.props
+theorem invariantX : Invariant X I := G116Props.invariant_X c.props
 
 theorem invariantK : Invariant (normalClosure Γ L ⊔ X) I :=
   c.invariantH.sup_subgroup c.invariantX
@@ -84,7 +87,7 @@ theorem two_mul_finrank_le (hne : I ≠ ⊤) :
     simpa using hcompl.sup_eq_top
   obtain ⟨J, hJU, hJirr⟩ := exists_isIrr_le hU'inv hU'ne
   have hJplus : IrrPlus (normalClosure Γ L) J := hJirr.irrPlus h108.fixedSpace_H
-  obtain ⟨φ, -⟩ := props_homogeneous c.props I J (props_irrPlus c.props) hJplus
+  obtain ⟨φ, -⟩ := G116Props.homogeneous c.props I J (props_irrPlus c.props) hJplus
   have h1 : Module.finrank (ZMod 2) ↥I = Module.finrank (ZMod 2) ↥J := LinearEquiv.finrank_eq φ
   have h2 : Module.finrank (ZMod 2) ↥J ≤ Module.finrank (ZMod 2) ↥U' := Submodule.finrank_mono hJU
   have h3 := Submodule.finrank_add_eq_of_isCompl hcompl
@@ -99,7 +102,7 @@ theorem g93 (hApply : G93ApplyStmt) :
     c.setup.cx.sqtk (sup_le hHΓ h108.X_le) le_sup_left (fun k hk h hh => ?_) c.isIrr
     (props_faithful c.props) le_sup_right h108.toG101Hyp.X_isElemAbelian c.card c.faithful
     c.finrank_I_le h108.component (le_normalClosure Γ L) h108.noncomm
-    (g118_hEq h108.component c.setup.numConj h108.fixedSpace_H (props_homogeneous c.props)
+    (g118_hEq h108.component c.setup.numConj h108.fixedSpace_H (G116Props.homogeneous c.props)
       (props_irrPlus c.props) (props_faithful c.props))
   exact normalClosure_normal Γ L k ((sup_le hHΓ h108.X_le : normalClosure Γ L ⊔ X ≤ Γ) hk) h hh
 
@@ -366,7 +369,7 @@ theorem step4 : G117Step4 := by
   let e : ↥(permCore 7) ≃ₗ[ZMod 2] V := LinearEquiv.ofBijective β ⟨hinj, hsurj⟩
   refine c.setup.cx.notConcl (fix_concl4 ⟨hd6, (fstarEquiv hF).trans φ₀, e.symm, fun γ v => ?_⟩)
   set u : ↥(permCore 7) := e.symm v with hu
-  have hmem := permAct_mem_permCore
+  have hmem := G112A2.permAct_mem_permCore_nine
     ((φ₀ (fstarEquiv hF γ) : ↥(alternatingGroup (Fin 7))) : Equiv.Perm (Fin 7)) u.2
   have h1 : β ⟨_, hmem⟩ = ((γ : ↥Γ) : GLV V) (β u) := hequ (fstarEquiv hF γ) u ⟨_, hmem⟩ rfl
   have h2 : β u = v := e.apply_symm_apply v
@@ -431,7 +434,7 @@ theorem step9 (hSp : NoConfigSp4) : G117Step9 := by
     obtain ⟨φ, -⟩ := hperm rfl
     have hcardH : Nat.card ↥(normalClosure Γ L) = 360 := by
       have h1 : Nat.card ↥(topH Γ L) = Nat.card ↥(normalClosure Γ L) := natCard_restrictRangeTop _
-      rw [← h1, Nat.card_congr φ.toEquiv, natCard_alternatingGroup_six]
+      rw [← h1, Nat.card_congr φ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have hdvd : Nat.card ↥(normalClosure Γ L) ∣ Nat.card ↥Γ :=
       Subgroup.card_dvd_of_le c.h108.H_le
     rw [hcardH] at hdvd
@@ -661,7 +664,7 @@ theorem step_lt (hE11 : E11Stmt) (hN6 : A6NormalizerBound) (hA6 : A6Facts) : G11
   obtain ⟨hAut, hD8, hE9⟩ := hA6
   have h108 := c.h108
   have hIplus : IrrPlus (normalClosure Γ L) I := props_irrPlus c.props
-  have hhom := props_homogeneous c.props
+  have hhom := G116Props.homogeneous c.props
   have hfaithH : FaithfulOn (normalClosure Γ L) I := props_faithful c.props
   have hHΓ : normalClosure Γ L ≤ Γ := h108.H_le
   have hNorm := normalClosure_normal Γ L
@@ -670,7 +673,7 @@ theorem step_lt (hE11 : E11Stmt) (hN6 : A6NormalizerBound) (hA6 : A6Facts) : G11
   let e : ↥(normalClosure Γ L) ≃* ↥(alternatingGroup (Fin 6)) :=
     (restrictRangeEquiv hH hfaithH).trans φ'
   have hH360 : Nat.card ↥(normalClosure Γ L) = 360 := by
-    rw [Nat.card_congr e.toEquiv, natCard_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hX8 : Nat.card ↥X = 8 := by
     rw [c.card, hm3]
     norm_num
@@ -954,7 +957,7 @@ theorem step_lt (hE11 : E11Stmt) (hN6 : A6NormalizerBound) (hA6 : A6Facts) : G11
         have := pow_card_eq_one' (G := ↥Cg) (x := yc)
         rwa [hC3] at this
       rw [this, map_one]
-    have hconj := perm3_conj_inv _ _ hτ2 hτ1 hσ3 hσ1
+    have hconj := perm3_inv _ _ hτ2 hτ1 hσ3 hσ1
     have heq : ρ ⟨((xΓ * (y : ↥Γ) * xΓ⁻¹ : ↥Γ) : GLV V), hzC⟩ =
         ρ ⟨(((y : ↥Γ)⁻¹ : ↥Γ) : GLV V), hwC⟩ := by
       rw [hρ, hρ]

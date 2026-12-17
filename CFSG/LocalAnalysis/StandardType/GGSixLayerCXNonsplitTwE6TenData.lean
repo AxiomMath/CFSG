@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitE6FiveAd
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitComponentEmbed
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedCosetDescent
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThreeTools
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1Fixed
 public import CFSG.RankThree.PartOne.KE.E6FourData
 public import CFSG.RankThree.PartOne.KE.E6TwFourKernel
@@ -17,6 +16,7 @@ public import CFSG.RankThree.PartOne.KGD.D4QA1
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
 public import CFSG.RankThree.PartOne.KLCE.E8Seven
 public import CFSG.RankThree.PartOne.KLCE.EngineG
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public noncomputable section
 
@@ -318,7 +318,7 @@ theorem twE6_ten_structure
     exact ⟨hK4, ⟨e0.trans e1⟩⟩
   · exfalso
     have hklt : Nat.card k < 4 := by rw [hkcard]; omega
-    have hsolSL : Group.IsSolvable SL(2, k) := isSolvable_SL_two_of_card_lt_four hklt
+    have hsolSL : Group.IsSolvable SL(2, k) := ClassicalInvolution.Upgrade.isSolvable_sl_two_of_card_lt hklt
     have : Group.IsSolvable ↥S :=
       Group.isSolvable_of_isSolvable_injective (f := e0.symm.toMonoidHom) e0.symm.injective
     have := (hStr x hx).2 inferInstance

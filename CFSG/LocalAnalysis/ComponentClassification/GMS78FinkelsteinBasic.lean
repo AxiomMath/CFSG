@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -89,12 +90,6 @@ structure FinkHyp (U : Type) [Group U] (n : ℕ) (t y : MulAut U) : Prop where
   order : orderOf y = 2 ^ n - 1
   reg : ∀ a b : U, t a = a → t b = b → a ≠ 1 → b ≠ 1 →
     ∃! k : ℕ, k < 2 ^ n - 1 ∧ (y ^ k) a = b
-
-theorem map_mem_center (s : MulAut U)
-    {z : U} (hz : z ∈ Subgroup.center U) : s z ∈ Subgroup.center U := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  rw [← s.apply_symm_apply g, ← map_mul, ← map_mul, hz]
 
 theorem two_dvd_natCard_center
     [Finite U] (hU : IsPGroup 2 U) [Nontrivial U] : 2 ∣ Nat.card (Subgroup.center U) := by
@@ -153,7 +148,7 @@ theorem exists_center_fix : ∃ z ∈ Subgroup.center U, z ≠ 1 ∧ t z = z := 
   have hnt : Nontrivial U := by
     rw [← Finite.one_lt_card_iff_nontrivial, h.card]
     exact Nat.one_lt_two_pow (by have := h.one_le; omega)
-  set f : Subgroup.center U → Subgroup.center U := fun z => ⟨t z, map_mem_center t z.2⟩ with hf
+  set f : Subgroup.center U → Subgroup.center U := fun z => ⟨t z, aut_mem_center t z.2⟩ with hf
   have hinv : Function.Involutive f := fun z => Subtype.ext (h.t_t z)
   obtain ⟨⟨z, hz⟩, hz1, hfz⟩ := exists_ne_fixed_of_involutive hinv
     (two_dvd_natCard_center h.isPGroup) (x₀ := 1) (Subtype.ext (map_one t))
@@ -166,7 +161,7 @@ theorem fix_le_center : fixSubgroup t ≤ Subgroup.center U := by
   · rw [ha1]
     exact one_mem _
   obtain ⟨k, rfl⟩ := h.exists_pow_eq hzt ha hz1 ha1
-  exact map_mem_center _ hz
+  exact aut_mem_center _ hz
 
 theorem exists_fix_ne_one : ∃ a ∈ fixSubgroup t, a ≠ 1 := by
   obtain ⟨z, -, hz1, hzt⟩ := h.exists_center_fix

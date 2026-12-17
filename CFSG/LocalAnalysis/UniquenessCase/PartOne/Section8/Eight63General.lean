@@ -3,6 +3,7 @@ module
 public import CFSG.Yardstones.Mf4cdcdf2e013.Definitions
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralizerBar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,12 +44,6 @@ private theorem mem_O2sub_iff {L : Subgroup G} {x : ↥L} :
   exact (Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective).symm
 
 omit [Finite G] in
-private theorem normalizerMonoidHom_apply_coe (L : Subgroup G)
-    (n : Subgroup.normalizer (L : Set G)) (y : ↥L) :
-    (((Subgroup.normalizerMonoidHom L) n) y : G) = (n : G) * (y : G) * (n : G)⁻¹ :=
-  rfl
-
-omit [Finite G] in
 private theorem barAction_eq_one_iff' (L : Subgroup G)
     (n : Subgroup.normalizer (L : Set G)) :
     barAction L n = 1 ↔ ∀ y ∈ L, ⁅(n : G), y⁆ ∈ CFSG.Open.pCoreOf 2 L := by
@@ -61,14 +56,14 @@ private theorem barAction_eq_one_iff' (L : Subgroup G)
     have h2 : ((Subgroup.normalizerMonoidHom L) n y') / y' ∈ O2sub L :=
       QuotientGroup.eq_iff_div_mem.mp h1
     rw [mem_O2sub_iff] at h2
-    simpa [commutatorElement_def, Subgroup.coe_div, normalizerMonoidHom_apply_coe,
+    simpa [commutatorElement_def, Subgroup.coe_div, CFSG.actN_mk_coe,
       div_eq_mul_inv] using h2
   · intro h
     apply MulEquiv.ext
     intro a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective a
     rw [barAction_mk, MulAut.one_apply, QuotientGroup.eq_iff_div_mem, mem_O2sub_iff]
-    simpa [commutatorElement_def, Subgroup.coe_div, normalizerMonoidHom_apply_coe,
+    simpa [commutatorElement_def, Subgroup.coe_div, CFSG.actN_mk_coe,
       div_eq_mul_inv] using h (y : G) y.2
 
 omit [Finite G] in
@@ -80,7 +75,7 @@ private theorem barAction_eq_of_inner' {L : Subgroup G} {x l : G}
   intro a
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective a
   rw [barAction_mk, barAction_mk, QuotientGroup.eq_iff_div_mem, mem_O2sub_iff]
-  simpa [Subgroup.coe_div, normalizerMonoidHom_apply_coe, div_eq_mul_inv] using h (y : G) y.2
+  simpa [Subgroup.coe_div, CFSG.actN_mk_coe, div_eq_mul_inv] using h (y : G) y.2
 
 theorem exists_conj_of_not_dvd_outer
     {G : Type} [Group G] [Finite G] {L : Subgroup G} {r : ℕ} [Fact r.Prime] (x : G)

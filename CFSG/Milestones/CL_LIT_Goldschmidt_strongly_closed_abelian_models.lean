@@ -20,5 +20,4 @@ theorem _root_.CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian_models
       CFSG.Goldschmidt.SimpleModels (K ⧸ Subgroup.center K) :=
   CFSG.Goldschmidt.milestone_models X S A hAS hAab hclosed
 
-
 end CFSG.Open

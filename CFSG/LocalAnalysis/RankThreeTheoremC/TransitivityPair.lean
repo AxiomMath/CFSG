@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairTwoCore
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ConstrainedGlobalization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +70,7 @@ theorem ExtremalObstruction.exists_invariantTwoMaximalWithin_inf_centralizer_ne_
   have hN₀M := hN z hzD hz1 hzc hzp
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   set X : Subgroup G := CFSG.ABGTheoremB.pPrimeCoreIn p M ⊔
     CFSG.ABGTheoremB.pPrimeCoreIn p (normalizer ((zpowers z : Subgroup G) : Set G)) with hX
   have hXM : X ≤ M := sup_le (CFSG.ABGTheoremB.pPrimeCoreIn_le p M)
@@ -175,7 +178,7 @@ theorem ExtremalObstruction.transitivity_data (hS : Setting G) (hD1 : TheoremD1 
   have hN₀M := hN z hzD hz1 hzc hzp
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   have hXM : CFSG.ABGTheoremB.pPrimeCoreIn p M ⊔ CFSG.ABGTheoremB.pPrimeCoreIn p
       (normalizer ((zpowers z : Subgroup G) : Set G)) ≤ M :=
     sup_le (CFSG.ABGTheoremB.pPrimeCoreIn_le p M)
@@ -212,7 +215,7 @@ theorem ExtremalObstruction.exists_relative_pair (hS : Setting G) (hD1 : Theorem
     hext.exists_invariantTwoMaximalWithin_inf_centralizer_ne_bot hS hD1 hp hPD hR h13 hzD hz1
       hzc hzp
   obtain ⟨hT₀max, hNT₀⟩ := hglob T₀ hT₀
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.mp hDNM
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.mp hDNM
   set R₀ := T₀.map (MulAut.conj g).toMonoidHom with hR₀def
   have hR₀ : rankTwoMaximalInvariantTwoSubgroup D R₀ := by
     have := rankTwoMaximalInvariantTwoSubgroup_map D T₀ (MulAut.conj g) hT₀max
@@ -272,10 +275,10 @@ theorem ExtremalObstruction.exists_relative_pair (hS : Setting G) (hD1 : Theorem
       _ = g * ((g⁻¹ * z * g) * t) * g⁻¹ := by rw [htd']
       _ = z * (g * t * g⁻¹) := by group
   have hsM : g * t * g⁻¹ ∈ M :=
-    hN₀M ((centralizer_singleton_le_normalizer_zpowers z) hsz)
+    hN₀M ((ggCentralizer_le_normalizer_zpowers z) hsz)
   obtain ⟨T', hR₀MT', hT'⟩ := exists_invariantTwoMaximalWithin_containing D M (R₀ ⊓ M)
     inf_le_right hR₀.1.to_inf_left
-    (common_normalizer_le_normalizer_inf D R₀ M hR₀.2.1 (hDM.trans le_normalizer))
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le D R₀ M hR₀.2.1 (hDM.trans le_normalizer))
   refine ⟨R₀, T', hR₀, (hglob T' hT').1, hR₀M, hT'.1, fun hbot => hs1 ?_⟩
   have hs : g * t * g⁻¹ ∈ R₀ ⊓ T' := ⟨hsR₀, hR₀MT' ⟨hsR₀, hsM⟩⟩
   rwa [hbot, mem_bot] at hs
@@ -301,7 +304,7 @@ theorem le_of_normalizer_inf_le_of_relativePair {D M R T A : Subgroup G}
   obtain ⟨T₁, hAT₁, hT₁⟩ := exists_maximal_invariant_two_subgroup_containing D A hA hDA
   by_contra hAM
   have hT₁M : ¬ T₁ ≤ M := fun h => hAM (hAT₁.trans h)
-  have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two T (R ⊓ T)
+  have hgrow := pgroup_normalizer_strict_growth 2 Nat.prime_two T (R ⊓ T)
     hTmax.1 (inf_lt_of_rankTwoMaximal hRmax hTmax hRM hTM)
   have hle : T ⊓ normalizer ((R ⊓ T : Subgroup G) : Set G) ≤ T₁ ⊓ T :=
     le_inf (hTA.trans hAT₁) inf_le_left
@@ -323,7 +326,7 @@ theorem pCoreOf_normalizer_inf_eq_of_relativePair {D M R T : Subgroup G} (hDM : 
   obtain ⟨-, hDH⟩ := maximal_pair_intersection_normalizer_twoLocal D R T hRmax hTmax hRT
   obtain ⟨T₁, hTHT₁, hT₁⟩ := exists_invariantTwoMaximalWithin_containing D H (T ⊓ H)
     inf_le_right hTmax.1.to_inf_left
-    (common_normalizer_le_normalizer_inf D T H hTmax.2.1 (hDH.trans le_normalizer))
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le D T H hTmax.2.1 (hDH.trans le_normalizer))
   have hO2 : pCoreOf 2 H ≤ T₁ := invariantTwoMaximalWithin_contains_normal_two_subgroup D H T₁
     (pCoreOf 2 H) hDH hT₁ (pCoreOf_le 2 H) (pCoreOf_normal 2 H) (pCoreOf_isPGroup 2 H)
   have hT₁M : T₁ ≤ M := le_of_normalizer_inf_le_of_relativePair hRmax hTmax hRM hTM hmaximal

@@ -44,7 +44,7 @@ theorem exists_inv_good_inner_diagonal {τ : Tag} (hτ : τ = .G2 ∨ τ = .F4 �
   set x : ModGL τ K := (g : ModGL τ K) * rootDiagUnit τ a with hxdef
   set x' := baseChangeGL ι x with hx'def
   have hx'G : x' ∈ adjointGroup τ Lk := by
-    rw [hx'def, hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hx'def, hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (hHG ⟨_, g.2, rfl⟩) (exceptional_Lang_adjoint_diagonal_lift τ Lk _).1
   have hx'F : Units.map (entrywiseHom Fr) x' = x' :=
     units_map_entrywiseHom_baseChangeGL_algebraMap Fr hFr x
@@ -108,7 +108,7 @@ theorem exists_inv_good_inner_diagonal {τ : Tag} (hτ : τ = .G2 ∨ τ = .F4 �
     exact congrArg Subtype.val hw₀inv
   have hinv : h * x' * h⁻¹ * baseChangeGL ι (w₀ : ModGL τ K) *
       (h * x' * h⁻¹)⁻¹ = (baseChangeGL ι (w₀ : ModGL τ K))⁻¹ := by
-    rw [hhx, ← hb₀, ← baseChangeGL_rootDiagUnit ι b₀]
+    rw [hhx, ← hb₀, ← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι b₀]
     rw [← map_mul, ← map_inv, ← map_mul, hstep3]
     exact map_inv (baseChangeGL (τ := τ) ι) (w₀ : ModGL τ K)
   exact exists_inv_good_of_injective_conj (baseChangeGL (τ := τ) ι) hinj β x' hβx'

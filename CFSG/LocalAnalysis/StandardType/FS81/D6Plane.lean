@@ -41,9 +41,6 @@ private theorem d6mem_flip2 {z : V12 ≃ₗ[ZMod 2] V12} :
   · rintro ⟨A, rfl⟩
     exact ⟨_, ⟨A, rfl⟩, rfl⟩
 
-private theorem d6lin_injective : Function.Injective lin :=
-  fun _ _ h => (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 6 ⊕ Fin 6) (ZMod 2)).injective h
-
 private theorem d6ne_one_of_flip_ne_one {A : d6PlaneSL}
     (h : lin (siegelParam (ZMod 2) {2,3} {3} A) ≠ 1) : A ≠ 1 := by
   intro hA
@@ -63,12 +60,6 @@ private theorem d6pres_of_preserves {u v : Fin 4 → ZMod 2} {A B : d6PlaneSL}
   · have hv := h (d6PlaneEmb v) (Submodule.subset_span (by simp))
     rw [d6PlaneMap_apply_emb] at hv
     exact d6InPair_emb_iff.mp (d6mem_span_pair.mp hv)
-
-private theorem d6planeSpan_mono {P Q : Finset (Fin 6)} (h : P ⊆ Q) : planeSpan P ≤ planeSpan Q := by
-  intro x hx
-  rw [mem_planeSpan] at hx ⊢
-  intro i hi
-  exact hx i (fun hp => hi (h hp))
 
 private theorem d6planeSpan_two_eq :
     planeSpan ({2} : Finset (Fin 6)) = Submodule.span (ZMod 2)
@@ -118,7 +109,7 @@ theorem isHypPlane_planeSpan_two : IsHypPlane (planeSpan {2}) := by
   refine ⟨?_, d6PlaneEmb (d6PlaneV 14), d6PlaneEmb (d6PlaneU 14), d6planeSpan_two_eq,
     ?_, ?_, ?_⟩
   · show planeSpan ({2} : Finset (Fin 6)) ≤ planeSpan ({2,3} : Finset (Fin 6))
-    exact d6planeSpan_mono (by decide)
+    exact planeSpan_mono (by decide)
   · rw [d6PlaneQ_emb]; decide +kernel
   · rw [d6PlaneQ_emb]; decide +kernel
   · rw [d6PlaneB_emb]; decide +kernel
@@ -178,7 +169,7 @@ theorem exists_node2_map_eq_perpY2 {P P' : Submodule (ZMod 2) V12}
   obtain ⟨A', hA'eq⟩ := d6mem_flip2.mp hcF'
   have hAA : A = A' := by
     apply siegelParam_injective (B := ({2,3} : Finset (Fin 6))) (P := ({3} : Finset (Fin 6)))
-    apply d6lin_injective
+    apply lin_injective
     rw [← hAeq, ← hA'eq]
   subst hAA
   rw [hAeq] at hpres hcne

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenSolvDefs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,24 +15,6 @@ section Counting
 
 variable {X : Type*} [Group X]
 
-private theorem relIndex_sup_eq_of_le_normalizer {H N : Subgroup X}
-    (h : H ≤ normalizer (N : Set X)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have : (N.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (N.subgroupOf (H ⊔ N)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  unfold Subgroup.relIndex
-  rw [Subgroup.index_eq_card, Subgroup.index_eq_card]
-  exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv).symm
-
-private theorem le_normalizer_sup {H P O : Subgroup X}
-    (hP : ∀ k ∈ H, ∀ x ∈ P, k * x * k⁻¹ ∈ P ⊔ O)
-    (hO : ∀ k ∈ H, ∀ x ∈ O, k * x * k⁻¹ ∈ P ⊔ O) :
-    H ≤ normalizer ((P ⊔ O : Subgroup X) : Set X) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro k hk x hx
-  have h : P ⊔ O ≤ (P ⊔ O).comap (MulAut.conj k).toMonoidHom :=
-    sup_le (fun y hy => by simpa using hP k hk y hy) (fun y hy => by simpa using hO k hk y hy)
-  simpa using h hx
-
 private theorem relIndex_sup_eq_mul {E M O : Subgroup X} (hOM : O ≤ M)
     (hEM : E ≤ normalizer (M : Set X)) (hinf : E ⊓ M = O) :
     O.relIndex (E ⊔ M) = O.relIndex M * O.relIndex E := by
@@ -38,7 +22,7 @@ private theorem relIndex_sup_eq_mul {E M O : Subgroup X} (hOM : O ≤ M)
     rw [← hinf]
     exact (Subgroup.inf_relIndex_left E M).symm
   rw [← Subgroup.relIndex_mul_relIndex O M (E ⊔ M) hOM le_sup_right,
-    relIndex_sup_eq_of_le_normalizer hEM, h1]
+    QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hEM, h1]
 
 private theorem relIndex_iSup_sup_eq_prod {ι : Type*} [DecidableEq ι] (K : ι → Subgroup X)
     (O : Subgroup X) (hKO : ∀ i, K i ≤ normalizer (O : Set X))
@@ -82,7 +66,7 @@ private theorem relIndex_iSup_sup_eq_prod {ι : Type*} [DecidableEq ι] (K : ι 
           (sup_le (le_sup_of_le_left le_sup_left) le_sup_right)
     rw [hsup, Finset.prod_insert ha,
       relIndex_sup_eq_mul le_sup_right hEM hEinfM,
-      relIndex_sup_eq_of_le_normalizer (hKO a), ih]
+      QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hKO a), ih]
 
 private theorem relIndex_iSup_sup_eq_prod_univ {ι : Type*} [Fintype ι] [DecidableEq ι]
     (K : ι → Subgroup X) (O : Subgroup X) (hKO : ∀ i, K i ≤ normalizer (O : Set X))
@@ -99,17 +83,6 @@ variable {X : Type*} [Group X]
 private theorem map_pCore_subgroupOf (D : Subgroup X) :
     ((CFSG.pCore 2 ↥D).map D.subtype).subgroupOf D = CFSG.pCore 2 ↥D :=
   Subgroup.comap_map_eq_self_of_injective D.subtype_injective _
-
-private theorem le_normalizer_map_pCore (D : Subgroup X) :
-    D ≤ normalizer (((CFSG.pCore 2 ↥D).map D.subtype : Subgroup X) : Set X) := by
-  have h : (CFSG.pCore 2 ↥D).map D.subtype ≤ D := Subgroup.map_subtype_le _
-  refine (Subgroup.normal_subgroupOf_iff_le_normalizer h).mp ?_
-  rw [map_pCore_subgroupOf]
-  infer_instance
-
-private theorem isPGroup_map_pCore (D : Subgroup X) :
-    IsPGroup 2 ((CFSG.pCore 2 ↥D).map D.subtype) :=
-  CFSG.pCore_isPGroup.map D.subtype
 
 private theorem le_map_pCore_of_normalizes {D R : Subgroup X} (hRD : R ≤ D)
     (hDR : D ≤ normalizer (R : Set X)) (hR : IsPGroup 2 R) :
@@ -140,11 +113,11 @@ private theorem map_pCore_le_of_comm {ι : Type*} (K : ι → Subgroup X) (i₀ 
     ⟨_, rfl⟩
   rw [← hP]
   have hKD : ∀ j, K j ≤ D := fun j => by rw [hD]; exact le_iSup K j
-  have hDO : D ≤ normalizer (O : Set X) := by rw [hO]; exact le_normalizer_map_pCore D
+  have hDO : D ≤ normalizer (O : Set X) := by rw [hO]; exact Quasithin.H.Tri.le_normalizer_pCore_map D
   have hOD : O ≤ D := by rw [hO]; exact Subgroup.map_subtype_le _
   have hO2 : IsPGroup 2 O := by rw [hO]; exact isPGroup_map_pCore D
   have hPA : P ≤ K i₀ := by rw [hP]; exact Subgroup.map_subtype_le _
-  have hAP : K i₀ ≤ normalizer (P : Set X) := by rw [hP]; exact le_normalizer_map_pCore (K i₀)
+  have hAP : K i₀ ≤ normalizer (P : Set X) := by rw [hP]; exact Quasithin.H.Tri.le_normalizer_pCore_map (K i₀)
   have hP2 : IsPGroup 2 P := by rw [hP]; exact isPGroup_map_pCore (K i₀)
   have hDPO : D ≤ normalizer ((P ⊔ O : Subgroup X) : Set X) := by
     rw [hD]
@@ -180,7 +153,7 @@ theorem card_quotient_pCore_eq_prod_of_indep {ι : Type*} [Fintype ι] (K : ι �
     Nat.card (↥D ⧸ CFSG.pCore 2 ↥D) = ∏ i, Nat.card (↥(K i) ⧸ CFSG.pCore 2 ↥(K i)) := by
   classical
   have hKD : ∀ i, K i ≤ D := fun i => by rw [hD]; exact le_iSup K i
-  have hDO : D ≤ normalizer (O : Set X) := by rw [hO]; exact le_normalizer_map_pCore D
+  have hDO : D ≤ normalizer (O : Set X) := by rw [hO]; exact Quasithin.H.Tri.le_normalizer_pCore_map D
   have hOD : O ≤ D := by rw [hO]; exact Subgroup.map_subtype_le _
   have hO2 : IsPGroup 2 O := by rw [hO]; exact isPGroup_map_pCore D
   have h1 := relIndex_iSup_sup_eq_prod_univ K O (fun i => (hKD i).trans hDO) hcomm hind
@@ -204,12 +177,6 @@ section Conjugates
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-private theorem mem_map_conj_iff (J : Subgroup X) (y z : X) :
-    z ∈ J.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * z * y ∈ J := by
-  rw [Subgroup.mem_map_equiv]
-  rfl
-
-omit [Finite X] in
 private theorem map_conj_eq_iff (J : Subgroup X) (y y' : X) :
     J.map (MulAut.conj y).toMonoidHom = J.map (MulAut.conj y').toMonoidHom ↔
       y⁻¹ * y' ∈ normalizer (J : Set X) := by
@@ -218,7 +185,7 @@ private theorem map_conj_eq_iff (J : Subgroup X) (y y' : X) :
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have h1 := SetLike.ext_iff.mp h (y' * x * y'⁻¹)
-    rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj] at h1
     have e1 : y'⁻¹ * (y' * x * y'⁻¹) * y' = x := by group
     have e2 : y⁻¹ * y' * x * (y⁻¹ * y')⁻¹ = y⁻¹ * (y' * x * y'⁻¹) * y := by group
     rw [e1] at h1
@@ -226,7 +193,7 @@ private theorem map_conj_eq_iff (J : Subgroup X) (y y' : X) :
     exact h1.symm
   · intro h
     ext z
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj]
     have h1 := Subgroup.mem_normalizer_iff.mp h (y'⁻¹ * z * y')
     have e : y⁻¹ * y' * (y'⁻¹ * z * y') * (y⁻¹ * y')⁻¹ = y⁻¹ * z * y := by group
     rw [e] at h1

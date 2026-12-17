@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutA
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.ClassicalGroups.Orthogonal
 namespace OutLin
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-
-theorem b_ne_zero (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) c
-  apply hirr s
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [hb, hs]
-  linear_combination s * s * h2
 
 omit [Finite F] in
 theorem involution_scalars (_hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {α β γ δ : F}
@@ -92,7 +85,7 @@ theorem commuting_involutions_eq (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
   · exact Or.inr (Or.inl h1')
   right; right
   have h2c : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hb := b_ne_zero hirr
+  have hb := ne_zero_of_irr hirr
   obtain ⟨hd, hβ, hN⟩ := involution_shape hirr hρ h2 h1
   obtain ⟨hd', hβ', hN'⟩ := involution_shape hirr hρ' h2' h1'
   have hc00 := congrFun (congrFun hc 0) 0

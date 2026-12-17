@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.Phan5Cent
 public import CFSG.RankThree.PartOne.CTP.Phan5Group
 public import CFSG.RankThree.PartOne.S12.AmbientTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 

@@ -120,12 +120,6 @@ theorem exists_realThreeTriple_of_injective {G S : Type*} [Group G] [Group S] (�
   calc φ b * φ x * (φ b)⁻¹ = φ (b * x * b⁻¹) := by rw [map_mul, map_mul, map_inv]
     _ = (φ x)⁻¹ := by rw [hb, map_inv]
 
-theorem charP_two_of_natCard {K : Type} [Field K] [Finite K] {n : ℕ} (h : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem exists_mulEquiv_adjointGroup_of_untwisted {S : Type} [Group S] {τ : Tag} {q : ℕ}
     (h : UntwistedChevalleyModel S τ q) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = q ∧
@@ -155,7 +149,7 @@ theorem exists_realThreeTriple_of_untwisted {S : Type} [Group S] {τ : Tag}
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f : ℕ}
     (h : UntwistedChevalleyModel S τ (2 ^ f)) : ∃ x z b : S, RealThreeTriple x z b := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted h
-  have : CharP K 2 := charP_two_of_natCard hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ι, hinj, hcomm⟩ := even_higher_ordinary_exceptional_four_commuting_faithful_SL2 K τ hτ
   refine exists_realThreeTriple_of_injective e.toMonoidHom e.injective
     (exists_realThreeTriple_of_SL2 (ι 0) (hinj 0) (z := ι 1 (uSL 1)) ?_ fun A =>
@@ -165,7 +159,7 @@ theorem exists_realThreeTriple_of_untwisted {S : Type} [Group S] {τ : Tag}
 theorem exists_realThreeTriple_of_G2 {S : Type} [Group S] {f : ℕ}
     (h : UntwistedChevalleyModel S .G2 (2 ^ f)) : ∃ x z b : S, RealThreeTriple x z b := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted h
-  have : CharP K 2 := charP_two_of_natCard hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, -, -, -, -, ⟨ρ, -, -, hrange, hinj⟩, -, -, -, hcommL⟩ :=
     ComponentClassification.UnbalancedCatalog.even_G2_highest_long_root_centralizer K
@@ -193,7 +187,7 @@ theorem exists_realThreeTriple_of_G2 {S : Type} [Group S] {f : ℕ}
 theorem exists_realThreeTriple_of_twistedE6 {S : Type} [Group S] {f : ℕ} (hf : 1 ≤ f)
     (h : TwistedChevalleyModel S .E6 (2 ^ f)) : ∃ x z b : S, RealThreeTriple x z b := by
   obtain ⟨K, _, _, σ, hK, -, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_of_twisted hf h
-  have : CharP K 2 := charP_two_of_natCard (by rw [hK, ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, ← pow_mul])
   obtain ⟨ι, hinj, hcomm⟩ := even_twisted_E6_four_commuting_faithful_fixed_SL2 K σ
   refine exists_realThreeTriple_of_injective e.toMonoidHom e.injective
     (exists_realThreeTriple_of_SL2 (ι 0) (hinj 0) (z := ι 1 (uSL 1)) ?_ fun A =>
@@ -203,7 +197,7 @@ theorem exists_realThreeTriple_of_twistedE6 {S : Type} [Group S] {f : ℕ} (hf :
 theorem exists_realThreeTriple_of_trialityD4 {S : Type} [Group S] {f : ℕ} (hf : 1 ≤ f)
     (h : TwistedChevalleyModel S .D4 (2 ^ f)) : ∃ x z b : S, RealThreeTriple x z b := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_of_twisted hf h
-  have : CharP K 2 := charP_two_of_natCard (by rw [hK, ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, ← pow_mul])
   have h3 : ∀ c, σ (σ (σ c)) = c := fun c => by
     have := Fintype.ofFinite K
     have hord : TwistTag.D4.order = 3 := rfl

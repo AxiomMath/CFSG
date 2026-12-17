@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6R
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3G
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6N
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -47,7 +50,7 @@ theorem Data.Q₀_le_K₀ (h : d.Hyp) (hf : d.IsUnitaryFactor K₀) : Data.Q₀ 
 theorem Data.U₁_le_Q₀ (h : d.Hyp) (hf : d.IsUnitaryFactor K₀) : Data.U₁ h hf ≤ Data.Q₀ h hf := by
   intro x hx
   obtain ⟨hx0, hθ⟩ := (Data.mem_U₁ h hf).1 hx
-  exact (Data.mem_Q₀ h hf).2 ⟨hx0, mem_sup_left hθ⟩
+  exact (Data.mem_Q₀ h hf).2 ⟨hx0, Subgroup.mem_sup_left hθ⟩
 
 section
 variable (hKU : d.KUnitary)
@@ -55,7 +58,7 @@ include hKU
 
 theorem Data.I_le_Q₀ (h : d.Hyp) (hf : d.IsUnitaryFactor K₀) : d.Y ⊓ K₀ ≤ Data.Q₀ h hf := by
   intro x hx
-  refine (Data.mem_Q₀ h hf).2 ⟨hx.2, mem_sup_right ?_⟩
+  refine (Data.mem_Q₀ h hf).2 ⟨hx.2, Subgroup.mem_sup_right ?_⟩
   exact (h.theta_mem_F_iff hKU hf ⟨x, hx.2⟩).1 hx.1
 
 theorem Data.card_Q₀ (h : d.Hyp) (hf : d.IsUnitaryFactor K₀) :
@@ -106,7 +109,7 @@ theorem Data.Hyp.M_le_Q₀_sup :
   intro m hm
   have hmK : m ∈ d.K := h.M_le_K (h.Y_le_K' hKU) (Data.Hyp.K₃_le_K hKU) hm
   have hmK' : m ∈ K₀ ⊔ d.tc K₀ := by rw [← hf.K_eq_tc]; exact hmK
-  obtain ⟨a, ha, b, hb, hmab⟩ := KProd.exists_mul_of_mem_sup_of_comm hf.comm_elem hmK'
+  obtain ⟨a, ha, b, hb, hmab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hf.comm_elem hmK'
   have hθa : a * (d.t * a * d.t) ∈ d.X₂ ⊔ d.F := h.theta_component_mem hKU hf hm ha hb hmab
   have hba : b * a = a * b := (hf.comm_elem a ha b hb).symm
   have hθb : b * (d.t * b * d.t) ∈ d.X₂ ⊔ d.F := by
@@ -124,7 +127,7 @@ theorem Data.Hyp.M_le_Q₀_sup :
     rw [h.t_conj_conj b, hf.comm_elem _ htb b hb]
     exact hθb
   rw [hmab]
-  exact mul_mem (mem_sup_left haQ) (mem_sup_right hbQ)
+  exact mul_mem (Subgroup.mem_sup_left haQ) (Subgroup.mem_sup_right hbQ)
 
 include h hKU in
 theorem Data.Hyp.Y_le_Q₀_sup : d.Y ≤ Data.Q₀ h hf ⊔ d.tc (Data.Q₀ h hf) := by
@@ -138,7 +141,7 @@ theorem Data.Hyp.M_sup_Y_eq :
   have hle : d.M ⊔ d.Y ≤ Data.Q₀ h hf ⊔ d.tc (Data.Q₀ h hf) :=
     sup_le (h.M_le_Q₀_sup hKU hf) (h.Y_le_Q₀_sup hKU hf)
   have hN : d.M ≤ normalizer (d.Y : Set G) := h.M_le_normalizer_Y hKU
-  have e := card_sup_mul_card_inf_of_le_normalizer d.Y d.M hN
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.Y d.M hN
   rw [sup_comm, inf_comm, h.M_inf_Y, h.card_V₂, h.card_Y, h.card_M] at e
   have hcard : Nat.card ↥(d.M ⊔ d.Y) = 2 ^ 12 := by
     have : Nat.card ↥(d.M ⊔ d.Y) * 2 ^ 6 = 2 ^ 12 * 2 ^ 6 := by rw [e]; norm_num

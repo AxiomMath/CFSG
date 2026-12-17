@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item413Cases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -15,45 +17,11 @@ section Orders
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem card_unitarySU_three' (h : UnitaryFieldData p f K) :
-    Nat.card (unitarySU p f K 3) = (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
-  have := h.finite
-  have hsymm : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).IsSymm :=
-    gramForm_isSymm h (by simp [Matrix.map_one])
-  have hsep : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).SeparatingLeft :=
-    gramForm_separatingLeft h (by simp)
-  have hSU := (CFSG.LinearGroups.unitary_full_group_order h hsymm hsep
-    (Module.finrank_fin_fun K) (by norm_num)).2.1
-  rw [unitarySU_eq_gramSU h, card_gramSU]
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) =
-      (((p ^ f : ℕ) : ℤ) ^ 2 - 1) * (((p ^ f : ℕ) : ℤ) ^ 3 + 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
-    ring
-  rw [hprod] at hSU
-  have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ h.prime.pos
-  have hq2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ hq
-  zify [hq2]
-  rw [hSU]
-  norm_num
-  ring
-
 theorem card_unitaryPSU_three_mul (h : UnitaryFieldData p f K) :
     Nat.card (unitaryPSU h 3) * Nat.gcd 3 (p ^ f + 1) = Nat.card (unitarySU p f K 3) := by
   have := h.finite
   rw [← card_unitaryScalars h (by norm_num)]
   exact (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
-
-theorem su3Poly_lt {q q' : ℕ} (hq : 2 ≤ q) (hqq : q < q') :
-    q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) < q' ^ 3 * (q' ^ 2 - 1) * (q' ^ 3 + 1) := by
-  have h1 : q ^ 3 < q' ^ 3 := Nat.pow_lt_pow_left hqq (by norm_num)
-  have h2 : q ^ 2 - 1 ≤ q' ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hqq.le 2) 1
-  have h4 : 0 < q ^ 2 - 1 := by
-    have : 2 ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-    omega
-  calc q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) < q' ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
-        apply Nat.mul_lt_mul_of_pos_right _ (by omega)
-        exact Nat.mul_lt_mul_of_pos_right h1 h4
-    _ ≤ q' ^ 3 * (q' ^ 2 - 1) * (q' ^ 3 + 1) := by gcongr
 
 theorem su3Poly_inj {q q' : ℕ} (hq : 2 ≤ q) (hq' : 2 ≤ q')
     (h : q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) = q' ^ 3 * (q' ^ 2 - 1) * (q' ^ 3 + 1)) : q = q' := by
@@ -62,16 +30,13 @@ theorem su3Poly_inj {q q' : ℕ} (hq : 2 ≤ q) (hq' : 2 ≤ q')
   · exact heq
   · exact absurd h (su3Poly_lt hq' hgt).ne'
 
-theorem two_le_pow_of_unitaryFieldData (h : UnitaryFieldData p f K) : 2 ≤ p ^ f :=
-  (h.prime.two_le).trans (Nat.le_self_pow (by have := h.one_le; omega) p)
-
 variable {p' f' : ℕ} {K' : Type} [Field K']
 
 theorem eq_of_unitarySU_three (h : UnitaryFieldData p f K) (h' : UnitaryFieldData p' f' K')
     (e : unitarySU p' f' K' 3 ≃* unitarySU p f K 3) : p' ^ f' = p ^ f := by
   have hc := Nat.card_congr e.toEquiv
-  rw [card_unitarySU_three' h, card_unitarySU_three' h'] at hc
-  exact su3Poly_inj (two_le_pow_of_unitaryFieldData h') (two_le_pow_of_unitaryFieldData h) hc
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h'] at hc
+  exact su3Poly_inj (UnitaryHigher.two_le_q h') (UnitaryHigher.two_le_q h) hc
 
 theorem eq_of_unitaryPSU_three (h : UnitaryFieldData p f K) (h' : UnitaryFieldData p' f' K')
     (h3 : 3 ∣ p ^ f + 1) (h3' : 3 ∣ p' ^ f' + 1) (e : unitaryPSU h' 3 ≃* unitaryPSU h 3) :
@@ -79,9 +44,9 @@ theorem eq_of_unitaryPSU_three (h : UnitaryFieldData p f K) (h' : UnitaryFieldDa
   have hc := Nat.card_congr e.toEquiv
   have h1 := card_unitaryPSU_three_mul h
   have h2 := card_unitaryPSU_three_mul h'
-  rw [Nat.gcd_eq_left h3, card_unitarySU_three' h] at h1
-  rw [Nat.gcd_eq_left h3', card_unitarySU_three' h'] at h2
-  exact su3Poly_inj (two_le_pow_of_unitaryFieldData h') (two_le_pow_of_unitaryFieldData h)
+  rw [Nat.gcd_eq_left h3, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h] at h1
+  rw [Nat.gcd_eq_left h3', GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h'] at h2
+  exact su3Poly_inj (UnitaryHigher.two_le_q h') (UnitaryHigher.two_le_q h)
     (by rw [← h1, ← h2, hc])
 
 theorem eq_and_eq_of_pow_eq (h : UnitaryFieldData p f K) (h' : UnitaryFieldData p' f' K')

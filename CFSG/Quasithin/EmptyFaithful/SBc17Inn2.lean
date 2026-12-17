@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17Inn1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,9 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped Pointwise commutatorElement
 
 namespace SBc17
-
-theorem center_alt_bot {n : ℕ} (hn : 4 ≤ n) : Subgroup.center ↥(alternatingGroup (Fin n)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn)
 
 theorem false_of_a5_borel_alt {S : Subgroup (alternatingGroup (Fin 5))} (hS2 : IsPGroup 2 S)
     (hSodd : ¬ 2 ∣ S.index) {g : alternatingGroup (Fin 5)} (hg5 : g ^ 5 = 1) (hg1 : g ≠ 1)
@@ -106,7 +105,7 @@ theorem ker_actOn_eq_pCore {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (
     (hCO : J ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 J) :
     (actOn hJV).ker = CFSG.pCore 2 ↥J := by
   ext x
-  rw [MonoidHom.mem_ker, actOn_eq_one_iff, ← SBc13.pCoreOf_subgroupOf_eq_pCore_J1,
+  rw [MonoidHom.mem_ker, actOn_eq_one_iff, ← KGC31.Hex.pCoreOf_subgroupOf',
     Subgroup.mem_subgroupOf]
   exact ⟨fun h => hCO ⟨x.2, h⟩, fun h => hOC h⟩
 
@@ -170,10 +169,6 @@ theorem false_of_a5 {J M V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : S
     simp only [hS₀, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_subgroupOf,
       Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mem_normalizer_iff.mp hnorm (z : MulAut ↥V)
-
-theorem nat_card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem card_stabilizer_alt_six (z : Fin 6) :
     Nat.card ↥(MulAction.stabilizer (Equiv.Perm (Fin 6)) z ⊓ alternatingGroup (Fin 6)) = 60 := by
@@ -256,7 +251,7 @@ theorem false_of_index_three_alt_six {P : Subgroup (alternatingGroup (Fin 6))} (
   · have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hk
     have hfin : Finite (↥(alternatingGroup (Fin 6)) ⧸ P) := inferInstance
     have h1 := Nat.card_le_card_of_injective _ hinj
-    rw [Nat.card_perm, nat_card_alt_six] at h1
+    rw [Nat.card_perm, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     have hc : Nat.card (↥(alternatingGroup (Fin 6)) ⧸ P) = 3 := h
     rw [hc] at h1
     norm_num at h1
@@ -282,7 +277,7 @@ theorem eq_top_of_sylow_five_alt_six {P S : Subgroup (alternatingGroup (Fin 6))}
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨k, hk⟩ := hS2.exists_card_eq
   have hidx := S.index_mul_card
-  rw [nat_card_alt_six, hk] at hidx
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hk] at hidx
   have hk3 : k = 3 := by
     have hk4 : k ≤ 3 := by
       by_contra hh
@@ -314,7 +309,7 @@ theorem eq_top_of_sylow_five_alt_six {P S : Subgroup (alternatingGroup (Fin 6))}
     exact six_dvd_card_perm hPpA (by rw [hPpcard]; exact h8) hgPp hg5' hg1'
   have h120 : 120 ∣ Nat.card P := by omega
   have hP360 := P.index_mul_card
-  rw [nat_card_alt_six] at hP360
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hP360
   have hidx3 : P.index = 1 := by
     have hpos : 0 < Nat.card P := Nat.card_pos
     have : P.index ∣ 3 := by

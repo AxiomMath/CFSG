@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelG5Orbit
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5YBasic
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5YFrame
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5YOdd
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public section
 
@@ -24,24 +25,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 open scoped commutatorElement
 
 section Theta
-
-private theorem g5_reidx_injective {R N : ℕ} (h : R = N) :
-    Function.Injective (ggLangReidx (R := R) (N := N) h) := by
-  intro a b hab
-  funext i
-  have := congrFun hab (Fin.cast h i)
-  simpa [ggLangReidx] using this
-
-private theorem g5_reidx_symm_reidx {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
-    ggLangReidx (R := R) (N := N) h (ggLangReidx (N := R) (R := N) h.symm v) = v := by
-  funext k
-  simp [ggLangReidx]
-
-private theorem g5_permLattice_permCongr_one {τ : Tag} {R : ℕ} (h : R = τ.rank)
-    (v : Fin τ.rank → ℤ) :
-    permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) v = v := by
-  subst h
-  rfl
 
 private theorem g5_permLattice_permCongr_single {τ : Tag} {R : ℕ} (h : R = τ.rank)
     (π : Equiv.Perm (Fin R)) (i : Fin R) :
@@ -119,7 +102,7 @@ private theorem g5_Y_simple_mem_of_fixed
     ggLangReidx (R := (langTag t).rank) (N := (ggU (absTag t) 6 f).D.rank) hR.symm
       (Pi.single j 1)
   have hre : ggLangReidx hR α = (Pi.single j 1 : Fin (langTag t).rank → ℤ) :=
-    g5_reidx_symm_reidx hR (Pi.single j 1)
+    dictOrb_reidx_symm hR (Pi.single j 1)
   have hα : α ∈ (ggU (absTag t) 6 f).D.roots := by
     rw [mem_roots_iff_isRoot f ht, hre]
     exact isRoot_single (langTag t) j
@@ -135,12 +118,6 @@ private theorem g5_Y_simple_mem_of_fixed
     simpa using h
   rwa [h2] at h1
 
-private lemma g5_e6_orbitWord_one :
-    TwistTag.E6.orbitWord (1 : Fin TwistTag.E6.foldedTag.rank) = [2, 4] := by decide
-
-private lemma g5_e6_orbitWord_zero :
-    TwistTag.E6.orbitWord (0 : Fin TwistTag.E6.foldedTag.rank) = [0, 5] := by decide
-
 private lemma g5_e6_orbitReflection_one :
     TwistTag.E6.orbitReflection (1 : Fin TwistTag.E6.foldedTag.rank) =
       simple (langTag .E6) (2 : Fin 6) * simple (langTag .E6) (4 : Fin 6) := by
@@ -153,7 +130,7 @@ private lemma g5_e6_orbitReflection_zero :
     TwistTag.E6.orbitReflection (0 : Fin TwistTag.E6.foldedTag.rank) =
       simple (langTag .E6) (0 : Fin 6) * simple (langTag .E6) (5 : Fin 6) := by
   unfold TwistTag.orbitReflection
-  rw [g5_e6_orbitWord_zero, CoxeterSystem.wordProd_cons, CoxeterSystem.wordProd_cons,
+  rw [twE6Odd_orbitWord_zero, CoxeterSystem.wordProd_cons, CoxeterSystem.wordProd_cons,
     CoxeterSystem.wordProd_nil, mul_one]
   rfl
 
@@ -224,7 +201,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F ((coxeterSystem (langTag .F4)).simple j) ∈
           (ggIota .F4 n f hf).range
         exact g5_Y_simple_mem_of_fixed n hf hp hp2 hreg F (j := j)
-          (by rw [piB_F4]; exact g5_permLattice_permCongr_one _ _)
+          (by rw [piB_F4]; exact permLattice_permCongr_one_aux _ _)
       ·
         have hu' : weylTwist TwistTag.E6 u = u :=
           (ggG5_commPi_iff_weylTwist_E6 (Or.inr (Or.inl rfl)) hnd u).1 hu
@@ -340,7 +317,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F ((coxeterSystem (langTag .E7)).simple j) ∈
           (ggIota .E7 n f hf).range
         exact g5_Y_simple_mem_of_fixed n hf hp hp2 hreg F (j := j)
-          (by rw [piB_E7]; exact g5_permLattice_permCongr_one _ _)
+          (by rw [piB_E7]; exact permLattice_permCongr_one_aux _ _)
       ·
         show ggG5_Y F u ∈ (ggIota .E8 n f hf).range
         have hgen : u ∈ Subgroup.closure
@@ -352,7 +329,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F ((coxeterSystem (langTag .E8)).simple j) ∈
           (ggIota .E8 n f hf).range
         exact g5_Y_simple_mem_of_fixed n hf hp hp2 hreg F (j := j)
-          (by rw [piB_E8]; exact g5_permLattice_permCongr_one _ _)
+          (by rw [piB_E8]; exact permLattice_permCongr_one_aux _ _)
       ·
         have hdvd2 : p ∣ 2 ^ f + 1 := hreg.resolve_left hnd
         show ggG5_Y F u ∈ (ggIota .twistedE6 n f hf).range
@@ -365,7 +342,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F ((coxeterSystem (langTag .twistedE6)).simple j) ∈
           (ggIota .twistedE6 n f hf).range
         exact g5_Y_simple_mem_of_fixed n hf hp hp2 hreg F (j := j)
-          (by rw [piB_twistedE6_of_dvd f hdvd2]; exact g5_permLattice_permCongr_one _ _)
+          (by rw [piB_twistedE6_of_dvd f hdvd2]; exact permLattice_permCongr_one_aux _ _)
   exact huT
 
 end Theta

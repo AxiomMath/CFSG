@@ -51,18 +51,12 @@ theorem nw_mem_adjointGroup (ω : List (Fin TwistTag.D4.tag.rank)) :
 theorem nw_eq_canonicalRep [CharP Ω 2] (ω : List (Fin TwistTag.D4.tag.rank)) :
     nw Ω ω = canonicalRep (coxeterSystem TwistTag.D4.tag) Ω
       ((coxeterSystem TwistTag.D4.tag).wordProd ω) :=
-  (canonicalRep_wordProd_of_charTwo (τ := TwistTag.D4.tag) (M := Ω) ω).symm
+  (PartOne.KE.qplus_canonicalRep_wordProd (τ := TwistTag.D4.tag) (K := Ω) ω).symm
 
 theorem nw_inv [CharP Ω 2] (ω : List (Fin TwistTag.D4.tag.rank)) :
     (nw Ω ω)⁻¹ = nw Ω ω.reverse := by
   rw [nw_eq_canonicalRep, nw_eq_canonicalRep, canonicalRep_inv_of_charTwo,
     CoxeterSystem.wordProd_reverse]
-
-theorem weylElt_one_inv [CharP Ω 2] (i : Fin TwistTag.D4.tag.rank) :
-    (weylElt TwistTag.D4.tag Ω i 1)⁻¹ = weylElt TwistTag.D4.tag Ω i 1 := by
-  rw [weylElt_inv]
-  congr 1
-  exact Units.ext (CharTwo.neg_eq (1 : Ω))
 
 theorem diagramMap_conj_weylElt (i : Fin TwistTag.D4.tag.rank) :
     diagramMap TwistTag.D4 Ω * weylElt TwistTag.D4.tag Ω i 1 * (diagramMap TwistTag.D4 Ω)⁻¹ =
@@ -79,19 +73,11 @@ theorem diagramMap_conj_nw (ω : List (Fin TwistTag.D4.tag.rank)) :
     rw [List.map_cons, nw_cons, nw_cons, ← ih, ← diagramMap_conj_weylElt]
     group
 
-theorem entrywise_weylElt_one (Fr : Ω →+* Ω) (i : Fin TwistTag.D4.tag.rank) :
-    Units.map (entrywiseHom Fr) (weylElt TwistTag.D4.tag Ω i 1) =
-      weylElt TwistTag.D4.tag Ω i 1 := by
-  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, map_mul, map_mul,
-    units_map_entrywiseHom_xUnit,
-    units_map_entrywiseHom_yUnit]
-  simp
-
 theorem entrywise_nw (Fr : Ω →+* Ω) (ω : List (Fin TwistTag.D4.tag.rank)) :
     Units.map (entrywiseHom Fr) (nw Ω ω) = nw Ω ω := by
   induction ω with
   | nil => simp [nw_nil]
-  | cons i ω ih => rw [nw_cons, map_mul, entrywise_weylElt_one, ih]
+  | cons i ω ih => rw [nw_cons, map_mul, Quasithin.B42D4.units_map_entrywiseHom_weylElt_one', ih]
 
 theorem trialityFrob_nw (Fr : Ω →+* Ω) (ω : List (Fin TwistTag.D4.tag.rank)) :
     trialityFrob Ω Fr (nw Ω ω) = nw Ω (ω.map rhoL) := by
@@ -105,7 +91,7 @@ theorem trialityM_conj_nw [CharP Ω 2] (ω : List (Fin TwistTag.D4.tag.rank)) :
     simp [nw]
   unfold deltaW
   rw [nw_append, nw_append, h20, h02, ← diagramMap_conj_nw]
-  rw [trialityM, trialityTwistN, mul_inv_rev, mul_inv_rev, weylElt_one_inv, weylElt_one_inv]
+  rw [trialityM, trialityTwistN, mul_inv_rev, mul_inv_rev, Quasithin.B45Tor.weylElt_inv_of_charTwo, Quasithin.B45Tor.weylElt_inv_of_charTwo]
   group
 
 theorem trialityM_pow_conj_nw [CharP Ω 2] (k : ℕ) (ω : List (Fin TwistTag.D4.tag.rank)) :

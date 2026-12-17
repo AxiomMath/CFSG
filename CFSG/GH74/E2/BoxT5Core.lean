@@ -5,20 +5,15 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.E2.ComponentsUnique
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.GH74.E2.Box
 
 open CFSG.Open Subgroup
-
-theorem comm_of_commutator_eq_one {G : Type*} [Group G] {y a : G} (h : y⁻¹ * a⁻¹ * y * a = 1) :
-    y * a = a * y := by
-  have h1 : a⁻¹ * y * a = y := by
-    have : y⁻¹ * (a⁻¹ * y * a) = 1 := by rw [← h]; group
-    exact (inv_mul_eq_one.1 this).symm
-  calc y * a = a * (a⁻¹ * y * a) := by group
-    _ = a * y := by rw [h1]
 
 theorem quasisimple_map_mk {G : Type*} [Group G] (D H : Subgroup G) (hHD : H ≤ D)
     {N : Subgroup ↥D} [N.Normal] (hN : Function.Injective (QuotientGroup.mk' N))
@@ -119,7 +114,7 @@ theorem thm5_two_factors (hT5 : AschbacherTheorem5Statement)
     rintro x -
     obtain ⟨d, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherThm5OddCore ↥D) x
     have hd : (d : G) ∈ A ⊔ B := d.2
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm hd
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hd
     have hdab : d = ⟨a, hAD ha⟩ * ⟨b, hBD hb⟩ := Subtype.ext hab
     rw [hdab, map_mul]
     refine Subgroup.mul_mem _ (Subgroup.mem_iSup_of_mem 0 ⟨⟨a, hAD ha⟩, ?_, rfl⟩)

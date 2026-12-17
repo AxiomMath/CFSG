@@ -1,15 +1,14 @@
 module
 
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc
 
 open scoped MatrixGroups
-
-private theorem sl2lc_pow8 : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g ^ 4 = 1 := by
-  decide +kernel
 
 private theorem sl2lc_decomp :
     ∃ a : SL(2, ZMod 3), a ^ 3 = 1 ∧
@@ -40,7 +39,7 @@ private theorem sl2lc_mem_iff {G : Type*} [Group G] {Λ K : Subgroup G}
       simpa using congrArg (fun z : ↥K => (z : G)) h1
     rw [mem_sl2ThreeQ_iff]
     show (e y) ^ 4 = 1
-    apply sl2lc_pow8
+    apply Q3T6.exponent_aux
     rw [← map_pow, h2, map_one]
   have hQeq : Q = sl2ThreeQ :=
     Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_sl2ThreeQ, hcardQ])

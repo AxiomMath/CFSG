@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3TwinBase
 public import CFSG.ClassicalInvolution.Q3.TA3Twin3Alt
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -19,7 +20,7 @@ theorem false_of_alt_q8 (hd : TightDatum R S t) (hq : Q8Emb R t)
     (hH : TwinFr.TwinHyp (genFittingFStar Y) R S t) (h8 : 8 ≤ n) (h11 : n ≤ 11)
     (hX : GH74.GLS.IsDoubleCoverOfAlt ↥(genFittingFStar Y) n) : False := by
   set L := genFittingFStar Y
-  have : L.Normal := genFittingFStar_normal Y
+  have : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨s, hsR, hsL, hst⟩ := exists_sq_eq_of_index_le_two_q8 hq
     (index_le_two hH.cent hX.2.1 (card_mulAut_le_of_cover hX (by omega) (by omega)))
   let C := CoverSetup.ofCover hX

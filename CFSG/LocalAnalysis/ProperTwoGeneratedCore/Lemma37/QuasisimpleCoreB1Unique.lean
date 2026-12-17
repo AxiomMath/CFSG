@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1Bender
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBasics
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +77,7 @@ theorem isMixedInv_or_isXType_or_exists_isConj (hb : CaseB1 Q B T L M)
   by_cases hm : IsMixedInv v
   · exact Or.inl hm
   obtain ⟨b, -, hbS⟩ := involution_conjugate_into_sylow hb.sylow (b1Bar B) hb.S_le v hvB hv
-  have h2 : orderOf (b⁻¹ * v * b) = 2 := (orderOf_inv_mul_mul b v).trans hv
+  have h2 : orderOf (b⁻¹ * v * b) = 2 := (orderOf_conj_inv b v).trans hv
   have hm' : ¬ IsMixedInv (b⁻¹ * v * b) := by rwa [isMixedInv_inv_mul_mul_iff]
   have hconj : IsConj v (b⁻¹ * v * b) := isConj_iff.mpr ⟨b⁻¹, by rw [inv_inv]⟩
   rcases hb.mem_X_or_mem_D_of_not_isMixedInv hbS h2 hm' with hX | hD

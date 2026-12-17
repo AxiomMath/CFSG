@@ -9,6 +9,8 @@ import CFSG.OddTranspositions.WidthSylow
 import CFSG.GH74.Generic.BProg.B3.S1IdentSl2
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LieType.BorelTits.UnitaryForm_2
 
 public section
 
@@ -118,26 +120,6 @@ theorem kFactsSuProj_suTv_eq_iff (hF : Nat.card F = (2 ^ f) ^ 2) {m : ℕ} (hm :
   · rintro ⟨l, hl, rfl⟩
     rw [suTv_smul_eq hσ hv l h1, mul_one, hl]
 
-theorem natCard_trace_eq (hF : Nat.card F = (2 ^ f) ^ 2) {t : F}
-    (ht : unitaryInvolution F 2 f t = t) :
-    Nat.card {x : F // x + unitaryInvolution F 2 f x = t} = 2 ^ f := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set σ := unitaryInvolution F 2 f with hσdef
-  have hσ : IsUnitaryInvolution σ := isUnitaryInvolution_unitaryInvolution hF
-  obtain ⟨x₀, hx₀⟩ := hσ.trace_surj t ht
-  rw [← CFSG.LieType.Steinberg.card_traceZero hF]
-  refine Nat.card_congr
-    { toFun := fun x => ⟨x.1 - x₀, ?_⟩
-      invFun := fun y => ⟨y.1 + x₀, ?_⟩
-      left_inv := fun x => Subtype.ext (sub_add_cancel _ _)
-      right_inv := fun y => Subtype.ext (add_sub_cancel_right _ _) }
-  · change x.1 - x₀ + σ (x.1 - x₀) = 0
-    rw [map_sub]
-    linear_combination x.2 - hx₀
-  · have hy : y.1 + σ y.1 = 0 := y.2
-    rw [map_add]
-    linear_combination hy + hx₀
-
 theorem natCard_isotropic_herm_eq (hF : Nat.card F = (2 ^ f) ^ 2) {m : ℕ} (hm : 2 ≤ m)
     {u : Fin m → F} (hu0 : u ≠ 0) (hu : herm (unitaryInvolution F 2 f) u u = 0) {c : F}
     (hc : c ≠ 0) :
@@ -219,7 +201,7 @@ theorem natCard_isotropic_herm_eq (hF : Nat.card F = (2 ^ f) ^ 2) {m : ℕ} (hm 
   have hfib : ∀ w : LinearMap.ker g,
       Nat.card {a : F // σ a * c + σ c * a = herm σ w.1 w.1} = 2 ^ f := by
     intro w
-    rw [← natCard_trace_eq hF (herm_self_fixed σ hinv w.1)]
+    rw [← Timmesfeld.Transvection.ModelRank.natCard_add_unitaryInvolution_eq hF (herm_self_fixed σ hinv w.1)]
     refine Nat.card_congr
       { toFun := fun a => ⟨σ a.1 * c, ?_⟩
         invFun := fun x => ⟨σ (x.1 * c⁻¹), ?_⟩
@@ -919,11 +901,6 @@ theorem IsFixedQuadForm.suTv_injOn [CharP F 2] (hσ : IsUnitaryInvolution σ)
   have hμ1 : μ = 1 := eq_one_of_fix_of_norm hfix.symm hμ
   rw [hμ1, one_smul]
 
-private theorem eq_one_of_pow_four_eq_one [CharP F 2] {l : F} (h : l ^ 4 = 1) : l = 1 := by
-  have h2 : l ^ 2 = 1 := frobenius_inj F 2 (by
-    rw [frobenius_def, frobenius_def, ← pow_mul, one_pow]; exact h)
-  exact frobenius_inj F 2 (by rw [frobenius_def, frobenius_def, h2, one_pow])
-
 theorem normalizer_fixedQuadSubgroup_four [Finite F] [CharP F 2] (hσ : IsUnitaryInvolution σ)
     {lam : F} (hlam : σ lam = lam) (hlam0 : lam ≠ 0) (hlam1 : lam ≠ 1)
     {U : AddSubgroup (Fin 4 → F)} {Q : (Fin 4 → F) → F} (hU : IsFixedQuadForm σ U Q) :
@@ -1279,7 +1256,7 @@ theorem IsFixedQuadForm.natCard_stabilizer_le [Finite F] (hσ : IsUnitaryInvolut
   have hcard := Finset.card_le_mul_card_image_of_maps_to (s := Finset.univ)
     (t := Finset.univ) (f := M) (fun _ _ => Finset.mem_univ _) 2 hfib
   rw [Finset.card_univ, Finset.card_univ] at hcard
-  rw [Nat.card_eq_fintype_card, ← hK₀, ← CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2,
+  rw [Nat.card_eq_fintype_card, ← hK₀, ← card_specialLinearGroup_two,
     Nat.card_eq_fintype_card]
   exact hcard
 

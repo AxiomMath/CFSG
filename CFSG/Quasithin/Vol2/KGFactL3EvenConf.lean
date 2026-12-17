@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactL3EvenMat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,14 +22,6 @@ structure LConf (R K : Subgroup G) : Prop where
 @[expose] def Comm2 (K : Subgroup G) : Prop :=
   ∀ a ∈ ⁅⁅K, K⁆, ⁅K, K⁆⁆, ∀ b ∈ ⁅⁅K, K⁆, ⁅K, K⁆⁆, a * b = b * a
 
-theorem map_map_symm (φ : G ≃* G') (H : Subgroup G) :
-    (H.map φ.toMonoidHom).map φ.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem LConf.map {R K : Subgroup G} (h : LConf R K) (φ : G ≃* G') :
     LConf (R.map φ.toMonoidHom) (K.map φ.toMonoidHom) where
   le_normalizer := by
@@ -40,13 +34,13 @@ theorem LConf.map {R K : Subgroup G} (h : LConf R K) (φ : G ≃* G') :
     intro N hNK hKN hN2
     have h1 : N.map φ.symm.toMonoidHom ≤ K := by
       have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hNK
-      rwa [map_map_symm] at this
+      rwa [map_symm_map_mulEquiv] at this
     have h2 : K ≤ Subgroup.normalizer ((N.map φ.symm.toMonoidHom : Subgroup G) : Set G) := by
       have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hKN
-      rwa [map_map_symm, Subgroup.map_equiv_normalizer_eq] at this
+      rwa [map_symm_map_mulEquiv, Subgroup.map_equiv_normalizer_eq] at this
     have h3 := h.core _ h1 h2 (hN2.map _)
     have := Subgroup.map_mono (f := φ.toMonoidHom) h3
-    have e := map_map_symm φ.symm N
+    have e := map_symm_map_mulEquiv φ.symm N
     rw [MulEquiv.symm_symm] at e
     rwa [e] at this
 
@@ -167,18 +161,11 @@ theorem unitri_case [CharP F 2] {R₀ K : Subgroup (SpecialLinearGroup (Fin 3) F
     have hR1' : R₀.map theta.toMonoidHom ≠ ⊥ := by
       intro hb
       apply hR1
-      rw [← map_map_symm theta R₀, hb, Subgroup.map_bot]
+      rw [← map_symm_map_mulEquiv theta R₀, hb, Subgroup.map_bot]
     have hc' := hc.map theta
     rcases plane_case hRU hR1' hc'.le_normalizer hc'.normalizer_le hc'.core with h' | h'
     · exact Or.inr (Or.inl h')
     · exact Or.inr (Or.inr (Comm2.of_map theta h'))
-
-theorem pow_three_of_mem_scalars {z : SpecialLinearGroup (Fin 3) F} (hz : z ∈ scalars 3 F) :
-    z ^ 3 = 1 := by
-  obtain ⟨c, hc, hz⟩ := hz
-  apply Subtype.ext
-  change (z : Matrix (Fin 3) (Fin 3) F) ^ 3 = 1
-  rw [hz, ← map_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
 
 theorem mem_unitriangular_of_pow {x : SpecialLinearGroup (Fin 3) F}
     (hx : proj 3 F x ∈ projUnitriangular 3 F) {m : ℕ} (hm : x ^ (2 ^ m) = 1) :
@@ -199,7 +186,7 @@ theorem mem_unitriangular_of_pow {x : SpecialLinearGroup (Fin 3) F}
     ⟨hpow ▸ (unitriangular 3 F).inv_mem ((unitriangular 3 F).pow_mem ht _),
       (scalars 3 F).pow_mem hz _⟩
   rw [unitriangular_inf_scalars, Subgroup.mem_bot] at hmem
-  have h3 := pow_three_of_mem_scalars hz
+  have h3 := GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hz
   have hz1 : z = 1 := by
     have hd : orderOf z ∣ Nat.gcd (2 ^ m) 3 :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hmem) (orderOf_dvd_of_pow_eq_one h3)

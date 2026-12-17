@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKITa
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,7 +23,7 @@ theorem eq_rng5 (hq : CFSG.IsQuasisimple ↥A7s) {B : Subgroup ↥A7s} (hB : B �
     (h5 : IsAlt 5 ↥B) : B = rng5 := by
   have hB' : B ∈ cComp (B ⊔ T7) := hB
   have hc60 : Nat.card ↥B = 60 := by
-    rw [Ch11.SecA.card_alt5 h5]; norm_num
+    rw [H13.Ch4.L4314Row.card_alt5 h5]; norm_num
   have hBtop : B ≠ ⊤ := by
     intro h
     rw [h, Subgroup.card_top, card_A7s] at hc60
@@ -34,7 +41,7 @@ theorem eq_rng5 (hq : CFSG.IsQuasisimple ↥A7s) {B : Subgroup ↥A7s} (hB : B �
   have hcardM : Nat.card ↥(B ⊔ T7) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
     rw [← card_map_subtype, hMi]
-    exact card_Z hi
+    exact H23P4.card_lat_a7 hi
   have hperfM : ∀ {S : Type} [Group S] [IsSimpleGroup S], (∃ a b : S, a * b ≠ b * a) →
       ↥(B ⊔ T7) ≃* S → Nat.card ↥B = Nat.card S := by
     intro S _ _ hS eM
@@ -52,32 +59,32 @@ theorem eq_rng5 (hq : CFSG.IsQuasisimple ↥A7s) {B : Subgroup ↥A7s} (hB : B �
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hcardM]; decide)) hMns
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 2) (by rw [hcardM]; decide)) hMns
   ·
-    have := alt5_simple
+    have := isSimpleGroup_alt5
     have hle : rng5 ≤ B ⊔ T7 := by
       intro k hk
       obtain ⟨h4, h5⟩ := (mem_rng5 k).mp hk
       exact (mem_of_map_eq hMi k).mpr
         ((mem_Z7 (Equiv.Perm.mem_alternatingGroup.mp k.2)).mpr ⟨Or.inl h4, Or.inr h5⟩)
-    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple alt5_nonabelian rng5Equiv
+    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian rng5Equiv
     have hpc : perfectCore (B ⊔ T7) = rng5 :=
       le_antisymm ((perfectCore_le_commutator (B ⊔ T7)).trans (commutator_le_rng5 hMi))
         (le_perfectCore_of_perfect hle hperf5)
     have e : ↥(perfectCore (B ⊔ T7)) ≃* alternatingGroup (Fin 5) :=
       (MulEquiv.subgroupCongr hpc).trans rng5Equiv
     rw [← hpc]
-    exact lFamily_eq_perfectCore hB alt5_nonabelian e.toMonoidHom e.surjective (by
+    exact lFamily_eq_perfectCore hB RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian e.toMonoidHom e.surjective (by
       have hk : e.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff _).mpr e.injective
       rw [hk]
       infer_instance)
   ·
-    have := slThree_isSimple
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     have h1 := hperfM slThree_nonabelian
       (((B ⊔ T7).equivMapOfInjective A7s.subtype A7s.subtype_injective).trans
         ((MulEquiv.subgroupCongr hMi).trans z8Equiv.symm))
     rw [Matrix.card_SL_field] at h1
     simp [Fin.prod_univ_three, ZMod.card] at h1
     omega
-  · have := slThree_isSimple
+  · have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     have h1 := hperfM slThree_nonabelian
       (((B ⊔ T7).equivMapOfInjective A7s.subtype A7s.subtype_injective).trans
         ((MulEquiv.subgroupCongr hMi).trans z9Equiv.symm))
@@ -85,27 +92,15 @@ theorem eq_rng5 (hq : CFSG.IsQuasisimple ↥A7s) {B : Subgroup ↥A7s} (hB : B �
     simp [Fin.prod_univ_three, ZMod.card] at h1
     omega
   ·
-    have := alt6_simple
-    have h1 := hperfM alt6_nonabelian ((MulEquiv.subgroupCongr (eq_rng6 hMi)).trans rng6Equiv)
-    rw [Ch11.SecA.card_alt6 (Y := alternatingGroup (Fin 6)) ⟨MulEquiv.refl _⟩, hc60] at h1
+    have := isSimpleGroup_alt6
+    have h1 := hperfM LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian ((MulEquiv.subgroupCongr (eq_rng6 hMi)).trans rng6Equiv)
+    rw [H13.Ch4.L4314Row.card_alt6 (X := alternatingGroup (Fin 6)) ⟨MulEquiv.refl _⟩, hc60] at h1
     exact absurd h1 (by decide)
   · exfalso
     apply hMne
     apply Subgroup.eq_top_of_card_eq
     rw [hcardM, card_A7s]
     decide
-
-theorem a7s_quasisimple : CFSG.IsQuasisimple ↥A7s := by
-  have : IsSimpleGroup ↥A7s := alternatingGroup.isSimpleGroup (by simp)
-  have ha : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) ∈ A7s :=
-    Equiv.Perm.mem_alternatingGroup.mpr (by decide)
-  have hb : (Equiv.swap (1 : Fin 7) 2 * Equiv.swap 2 3) ∈ A7s :=
-    Equiv.Perm.mem_alternatingGroup.mpr (by decide)
-  have hne : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) * (Equiv.swap 1 2 * Equiv.swap 2 3) ≠
-      (Equiv.swap 1 2 * Equiv.swap 2 3) * (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) := by
-    decide
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    ⟨⟨_, ha⟩, ⟨_, hb⟩, fun h => hne (congrArg Subtype.val h)⟩).1
 
 theorem kgA7OneA5_alt {Y : Type} [Group Y] [Finite Y] (hY : IsAlt 7 Y) {T : Subgroup Y}
     (hT : IsSylowTwoOf T ⊤) {B₁ B₂ : Subgroup Y} (hB₁ : B₁ ∈ lFamily T)
@@ -114,14 +109,14 @@ theorem kgA7OneA5_alt {Y : Type} [Group Y] [Finite Y] (hY : IsAlt 7 Y) {T : Subg
   let e : Y ≃* ↥A7s := e₀
   have hT' : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ :=
     A312.isSylowTwoOf_top_map e.toMonoidHom e.surjective hT
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf isSylowTwoOf_T7 hT'
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_T7 hT'
   let φ : Y ≃* ↥A7s := e.trans (MulAut.conj g).symm
   have hTφ : T.map φ.toMonoidHom = T7 := by
     have : T.map φ.toMonoidHom = (T.map e.toMonoidHom).map (MulAut.conj g).symm.toMonoidHom := by
       rw [Subgroup.map_map]
       rfl
     rw [this, ← hg]
-    exact map_map_symm (MulAut.conj g) T7
+    exact map_symm_map_equiv (MulAut.conj g) T7
   have key : ∀ {B : Subgroup Y}, B ∈ lFamily T → IsAlt 5 ↥B → B.map φ.toMonoidHom = rng5 := by
     intro B hB h5
     have h1 := cComp_map_mulEquiv φ (show B ∈ cComp (B ⊔ T) from hB)
@@ -168,19 +163,10 @@ theorem cComp_sup_center {Y : Type} [Group Y] [Finite Y] {B H Z : Subgroup Y}
   have hBZ : IsSubnormal B (B ⊔ Z) := A3.subnormal_of_normal le_sup_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer (fun z hz => hZn z hz B)))
-  refine ⟨hB.1, hB.2.1, A3.subnormal_trans hBZ (key (subnormal_of_mem_cComp hB)), ?_⟩
+  refine ⟨hB.1, hB.2.1, LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hBZ (key (subnormal_of_mem_cComp hB)), ?_⟩
   intro K hKB hK1 hKp hKs
   exact hB.2.2.2 K hKB hK1 hKp
     (A3.subnormal_of_le_of_le hKs (hKB.le.trans (le_of_mem_cComp hB)) le_sup_left)
-
-theorem center_alt5 : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-  have := alt5_simple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 5)))
-    with hb | ht
-  · exact hb
-  · exfalso
-    obtain ⟨a, b, hab⟩ := alt5_nonabelian
-    exact hab (Subgroup.mem_center_iff.mp (ht ▸ Subgroup.mem_top b) a)
 
 theorem kgA7OneA5_hat {Y : Type} [Group Y] [Finite Y]
     (hY : IsHat Y ↥(alternatingGroup (Fin 7))) {T : Subgroup Y} (hT : IsSylowTwoOf T ⊤)
@@ -221,7 +207,7 @@ theorem kgA7OneA5_hat {Y : Type} [Group Y] [Finite Y]
         congr 1
         apply Subtype.ext
         exact Subgroup.mem_center_iff.mp hbZ x
-      rw [center_alt5, Subgroup.mem_bot, map_eq_one_iff _ e5.injective] at hc
+      rw [center_alt_five, Subgroup.mem_bot, map_eq_one_iff _ e5.injective] at hc
       rw [hc]
       exact Subgroup.one_mem _
     have hrange : (π.comp B.subtype).range = B.map π := by

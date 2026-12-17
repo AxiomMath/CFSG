@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S6Six
 public import CFSG.LargeExtraspecial.S6ThreeE
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -113,7 +114,7 @@ theorem exists_add_mem_commSpace (hNo : NoA2 S g) {τ : S.O} (hτN : τ ∈ Nbar
   have hbQ := conj_mem_QG' S h.2 haQ
   have hyq' : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) q - q = S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
     have := Lbar_apply_sub_mem_span' hbQ hq.1 hyB.1
-    rcases mem_span_cl_iff.mp this with h0 | h0
+    rcases mem_span_singleton_iff.mp this with h0 | h0
     · exact absurd (sub_eq_zero.mp h0) hyq
     · exact h0
   have hyp1 : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p ∈ S.clSub (S.QG ⊓ S.Qa g) :=
@@ -133,7 +134,7 @@ theorem exists_add_mem_commSpace (hNo : NoA2 S g) {τ : S.O} (hτN : τ ∈ Nbar
       rw [map_add]
       abel
     rw [e]
-    exact sub_mem (S6.apply_mem_commSpace_of_commute (hcN y hyB.2) hu) hu
+    exact sub_mem (S7.apply_mem_commSpace_of_comm (hcN y hyB.2) hu) hu
 
 end Fus
 

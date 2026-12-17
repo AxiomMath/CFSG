@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Census.Interface
 import CFSG.Milestones.LC_GL_local_rank_bounds
 import CFSG.LieType.BorelTits.Basic
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -21,15 +23,11 @@ theorem isTwoLocal_map_mulEquiv {K : Subgroup G} (hK : IsTwoLocal K) (e : G ≃*
   refine ⟨P.map e.toMonoidHom, ?_, hP2.map _, (Subgroup.map_equiv_normalizer_eq P e)⟩
   rwa [Ne, Subgroup.map_eq_bot_iff_of_injective P e.injective]
 
-theorem pCoreOf_map_mulEquiv (e : G ≃* H) (K : Subgroup G) :
-    pCoreOf 2 (K.map e.toMonoidHom) = (pCoreOf 2 K).map e.toMonoidHom :=
-  CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e K
-
 theorem isCharTwoType_of_mulEquiv (e : G ≃* H) (hG : IsCharTwoType G) : IsCharTwoType H := by
   intro K hK x hx
   set K' : Subgroup G := K.map e.symm.toMonoidHom
   have hK' : IsTwoLocal K' := isTwoLocal_map_mulEquiv hK e.symm
-  have hcore : pCoreOf 2 K' = (pCoreOf 2 K).map e.symm.toMonoidHom := pCoreOf_map_mulEquiv e.symm K
+  have hcore : pCoreOf 2 K' = (pCoreOf 2 K).map e.symm.toMonoidHom := Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv e.symm K
   have hmem : e.symm x ∈ K' ⊓ Subgroup.centralizer (pCoreOf 2 K' : Set G) := by
     refine Subgroup.mem_inf.mpr ⟨⟨x, (Subgroup.mem_inf.mp hx).1, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_iff, hcore]
@@ -114,7 +112,7 @@ theorem le_localRank_of_le_normalizer {p k : ℕ} (hp : p.Prime) {P E : Subgroup
     (hP2 : IsPGroup 2 P) (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ k)
     (hEP : E ≤ Subgroup.normalizer (P : Set H)) : k ≤ localRank p H := by
   have h1 : k ≤ Assembly.pRank p (Subgroup.normalizer (P : Set H)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove p hp _) ⟨E, hEP, hE, hc⟩
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove p hp _) ⟨E, hEP, hE, hc⟩
   exact h1.trans (CFSG.RankThreeEvenClassification.Helpers.pRank_le_twoLocalRank p hp _
     ⟨P, hP, hP2, rfl⟩)
 
@@ -159,7 +157,7 @@ theorem pRank_le_two_of_nonabelian {p : ℕ} (hp : p.Prime) (h4 : ¬ p ^ 4 ∣ N
   by_contra hlt
   obtain ⟨E, -, hE, hEc⟩ : ∃ E : Subgroup H, E ≤ ⊤ ∧ IsElemAbelian p E ∧
       Nat.card E = p ^ Assembly.pRank p (⊤ : Subgroup H) :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained p hp ⊤
+    PreuniquenessRankFour.Helpers.pRank_attained p hp ⊤
   have hdvd : p ^ Assembly.pRank p (⊤ : Subgroup H) ∣ Nat.card H := by
     rw [← hEc]
     exact Subgroup.card_subgroup_dvd_card E
@@ -198,7 +196,7 @@ theorem localRank_three_le_one_of_forall_ne
   change Assembly.pRank 3 L = localRank 3 H at hLr
   obtain ⟨E, hEL, hE, hEc⟩ : ∃ E : Subgroup H, E ≤ L ∧ IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ Assembly.pRank 3 L :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three L
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three L
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨A', hA'⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) 3 (n := 2)
     (by rw [hEc]; exact pow_dvd_pow 3 (by omega))
@@ -249,15 +247,6 @@ section NotCharTwo
 
 variable {H : Type} [Group H]
 
-theorem conj_mem_pCoreOf {L : Subgroup H} {g x : H} (hg : g ∈ L) (hx : x ∈ pCoreOf 2 L) :
-    g * x * g⁻¹ ∈ pCoreOf 2 L :=
-  (Subgroup.mem_normalizer_iff.mp
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hg) x).mp hx
-
-theorem isPGroup_pCoreOf [Finite H] (L : Subgroup H) : IsPGroup 2 (pCoreOf 2 L) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L
-
 theorem commutatorElement_mem_inf_pCoreOf {L K : Subgroup H} (hKL : K ≤ L)
     (hKn : ∀ g ∈ L, ∀ k ∈ K, g * k * g⁻¹ ∈ K) {k x : H} (hk : k ∈ K)
     (hx : x ∈ pCoreOf 2 L) : k * x * k⁻¹ * x⁻¹ ∈ K ⊓ pCoreOf 2 L := by
@@ -266,13 +255,13 @@ theorem commutatorElement_mem_inf_pCoreOf {L K : Subgroup H} (hKL : K ≤ L)
   · have h1 : x * k⁻¹ * x⁻¹ ∈ K := hKn x hxL k⁻¹ (K.inv_mem hk)
     have h2 : k * (x * k⁻¹ * x⁻¹) ∈ K := K.mul_mem hk h1
     simpa only [mul_assoc] using h2
-  · exact (pCoreOf 2 L).mul_mem (conj_mem_pCoreOf (hKL hk) hx) ((pCoreOf 2 L).inv_mem hx)
+  · exact (pCoreOf 2 L).mul_mem (Quasithin.H13.kzPCoreOfConj_kz3 (hKL hk) hx) ((pCoreOf 2 L).inv_mem hx)
 
 theorem conj_mem_inf_pCoreOf {L K : Subgroup H} (hKL : K ≤ L) {g n : H} (hg : g ∈ K)
     (hn : n ∈ K ⊓ pCoreOf 2 L) : g * n * g⁻¹ ∈ K ⊓ pCoreOf 2 L := by
   obtain ⟨hnK, hnQ⟩ := Subgroup.mem_inf.mp hn
   exact Subgroup.mem_inf.mpr ⟨K.mul_mem (K.mul_mem hg hnK) (K.inv_mem hg),
-    conj_mem_pCoreOf (hKL hg) hnQ⟩
+    Quasithin.H13.kzPCoreOfConj_kz3 (hKL hg) hnQ⟩
 
 theorem not_isCharTwoType_of_normal_subgroup [Finite H] {L K : Subgroup H}
     (hL : IsTwoLocal L) (hKL : K ≤ L) (hKn : ∀ g ∈ L, ∀ k ∈ K, g * k * g⁻¹ ∈ K)
@@ -282,7 +271,7 @@ theorem not_isCharTwoType_of_normal_subgroup [Finite H] {L K : Subgroup H}
   intro hchar
   have hN : K ⊓ pCoreOf 2 L = ⊥ :=
     hK2 _ inf_le_left (fun g hg n hn => conj_mem_inf_pCoreOf hKL hg hn)
-      ((isPGroup_pCoreOf L).to_le inf_le_right)
+      ((LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup L).to_le inf_le_right)
   have hKC : K ≤ L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set H) := by
     intro k hk
     refine Subgroup.mem_inf.mpr ⟨hKL hk, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
@@ -304,7 +293,7 @@ theorem not_isCharTwoType_of_perfect_normal_subgroup [Finite H] {L K : Subgroup 
   set Q := pCoreOf 2 L
   have hNc : K ⊓ Q ≤ Subgroup.centralizer (K : Set H) :=
     hK2 _ inf_le_left (fun g hg n hn => conj_mem_inf_pCoreOf hKL hg hn)
-      ((isPGroup_pCoreOf L).to_le inf_le_right)
+      ((LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup L).to_le inf_le_right)
   have hKQ : ⁅K, Q⁆ ≤ K ⊓ Q :=
     Subgroup.commutator_le.mpr fun k hk x hx => commutatorElement_mem_inf_pCoreOf hKL hKn hk hx
   have h1 : ⁅⁅K, Q⁆, K⁆ = ⊥ :=
@@ -314,7 +303,7 @@ theorem not_isCharTwoType_of_perfect_normal_subgroup [Finite H] {L K : Subgroup 
   rw [hperf] at h3
   have hKC : K ≤ L ⊓ Subgroup.centralizer (Q : Set H) :=
     le_inf hKL (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)
-  exact hK ((isPGroup_pCoreOf L).to_le (hKC.trans (hchar L hL)))
+  exact hK ((LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup L).to_le (hKC.trans (hchar L hL)))
 
 theorem not_isCharTwoType_of_perfect_subnormal_subgroup [Finite H] {L K J : Subgroup H}
     (hL : IsTwoLocal L) (hKL : K ≤ L) (hKn : ∀ g ∈ L, ∀ k ∈ K, g * k * g⁻¹ ∈ K) (hJK : J ≤ K)
@@ -335,7 +324,7 @@ theorem not_isCharTwoType_of_perfect_subnormal_subgroup [Finite H] {L K J : Subg
     · have h1 : j * n * j⁻¹ ∈ N := conj_mem_inf_pCoreOf hKL (hJK hj) hn
       exact N.mul_mem h1 (N.inv_mem hn)
   have hJNc : J ⊓ N ≤ Subgroup.centralizer (J : Set H) := by
-    refine hJ2 _ inf_le_left (fun g hg x hx => ?_) ((isPGroup_pCoreOf L).to_le
+    refine hJ2 _ inf_le_left (fun g hg x hx => ?_) ((LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup L).to_le
       (inf_le_right.trans inf_le_right))
     obtain ⟨hxJ, hxN⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr ⟨J.mul_mem (J.mul_mem hg hxJ) (J.inv_mem hg),
@@ -359,7 +348,7 @@ theorem not_isCharTwoType_of_perfect_subnormal_subgroup [Finite H] {L K J : Subg
   rw [hperf] at h6
   have hJC : J ≤ L ⊓ Subgroup.centralizer (Q : Set H) :=
     le_inf (hJK.trans hKL) (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h6)
-  exact hJ ((isPGroup_pCoreOf L).to_le (hJC.trans (hchar L hL)))
+  exact hJ ((LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup L).to_le (hJC.trans (hchar L hL)))
 
 theorem pCoreOf_le_of_card [Finite H] {L S : Subgroup H} (hSL : S ≤ L)
     (hc : Nat.card S = 2 ^ (Nat.card L).factorization 2) : pCoreOf 2 L ≤ S := by
@@ -386,7 +375,7 @@ theorem not_isCharTwoType_of_sylow_inf [Finite H] {L S₁ S₂ : Subgroup H} {x 
   have hxQ : x ∈ pCoreOf 2 L :=
     hchar L hL (Subgroup.mem_inf.mpr
       ⟨hxL, Subgroup.mem_centralizer_iff.mpr fun s hs => (hxc s (hQ hs)).symm⟩)
-  obtain ⟨k, hk⟩ := (isPGroup_pCoreOf L) ⟨x, hxQ⟩
+  obtain ⟨k, hk⟩ := (LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup L) ⟨x, hxQ⟩
   have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
   have hcop : (orderOf x).Coprime (2 ^ k) := Nat.Coprime.pow_right k hxo.coprime_two_right

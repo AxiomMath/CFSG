@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129HKFacts
 import CFSG.RankThree.PartTwo.Sec12.Hering129LFix
 import CFSG.RankThree.PartTwo.Sec12.Hering129KRes
 import CFSG.RankThree.PartTwo.Sec12.Hering129CRed1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -34,12 +36,12 @@ theorem census_concl_of_isG2D4 (hD : Census129 c a I X f) (r : TauCeti.PrimePowe
     have hEq : CFSG.IsQuasisimple ↥(resCent (⊤ : Subgroup Q) c) :=
       Hering129KRes.isQuasisimple_of_isSLThreePiAt hsl (by omega)
     have hZ3 : Nat.card (Subgroup.center ↥(resCent (⊤ : Subgroup Q) c)) = 3 :=
-      card_center_eq_three_of_isSLThreePi ⟨_, hsl⟩
+      Sec13.card_center_of_isSLThreePi ⟨_, hsl⟩
     have hsub : (I.subgroupOf (resCent (⊤ : Subgroup Q) c)).IsSubnormal :=
-      isSubnormal_subgroupOf_of_le hEC hD.isSubnormal
+      subgroupOf_isSubnormal_of_le hEC hD.isSubnormal
     have hnt : Nontrivial ↥I := ⟨⟨⟨c, hD.c_mem⟩, 1, fun h => c_ne_one hD (congrArg Subtype.val h)⟩⟩
     have hIeq : I = resCent (⊤ : Subgroup Q) c :=
-      Sec4.Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hIE hEq hD.isPerfect hnt hsub
+      Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hIE hEq hD.isPerfect hnt hsub
     subst hIeq
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hEq f.normal_ker with hk | hk
     ·

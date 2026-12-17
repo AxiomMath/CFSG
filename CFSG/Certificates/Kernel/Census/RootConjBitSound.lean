@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Census.SoundProof
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Pair
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Roots
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjW
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -107,7 +109,7 @@ private theorem toP_pc {p q : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
   have hpv' : validA n (unpackP n w p) = true := by rwa [SP.validA_unpack hw hcp]
   have hqv' : validA n (unpackP n w q) = true := by rwa [SP.validA_unpack hw hcq]
   have hpq : validA n (unpackP n w (pc n w p q)) = true := by
-    rw [SP.validA_unpack hw (SP.canon_pc hn hw)]
+    rw [SP.validA_unpack hw (CFSG.KC.Census.canon1_pc hn hw)]
     exact pvalid_pc hn hw hcp hpv hcq hqv
   refine Rep.unique (t := unpackP n w (pc n w p q)) ?_ ?_
   · exact (rep_permOfArr (n := n) (by simpa [CFSG.RankThree.Native.validA] using hpq)).1
@@ -144,7 +146,7 @@ private theorem pcOK_of_ppcOK {xs : List Nat} {rs : List Nat} {cjs : List (List 
             rw [SP.validA_unpack hw hcx]; exact hpvx
           have h2 : eqA n (compA n (unpackP n w x) (unpackP n w x))
               (pcA n (l.map (unpackP n w)) r) = true := by
-            have hcp : canon1 n w (pc n w x x) = true := SP.canon_pc hn hw
+            have hcp : canon1 n w (pc n w x x) = true := CFSG.KC.Census.canon1_pc hn hw
             have hcpp : canon1 n w (ppcA n w l r) = true := by
               rw [← hpc_eq]; exact hcp
             have heq : eqA n (unpackP n w (pc n w x x))
@@ -171,7 +173,7 @@ private theorem pcOK_of_ppcOK {xs : List Nat} {rs : List Nat} {cjs : List (List 
             have hcy : canon1 n w (l.get ⟨i, hi1⟩) = true := List.all_eq_true.1 hcl _ hli
             have heq : eqA n (unpackP n w (pc n w (l.get ⟨i, hi1⟩) x))
                 (unpackP n w (pc n w x (ppcA n w l (c.get ⟨i, hi2⟩)))) = true := by
-              rw [SP.eqA_unpack (SP.canon_pc hn hw) (SP.canon_pc hn hw), hq]
+              rw [SP.eqA_unpack (CFSG.KC.Census.canon1_pc hn hw) (CFSG.KC.Census.canon1_pc hn hw), hq]
             rw [unpackP_pc hn hw hcy, unpackP_pc hn hw hcx,
               unpackP_ppcA hn hw hcl hpid (c.get ⟨i, hi2⟩)] at heq
             exact heq
@@ -292,8 +294,8 @@ private theorem at'_eq_toP_inv {q x p : Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w
   have hxi : toP n w x i = ⟨p, hp⟩ := by simp [i]
   have hi : (i : Nat) < n := i.2
   have h1 : at' w (pc n w q x) (i : Nat) = at' w q p := by
-    rw [← SP.unpackP_get_canon (SP.canon_pc (n := n) (w := w) hn hw) (i : Nat),
-      unpackP_pc (n := n) (w := w) hn hw hcq, compA_get (n := n) hi,
+    rw [← SP.unpackP_get_canon (CFSG.KC.Census.canon1_pc (n := n) (w := w) hn hw) (i : Nat),
+      unpackP_pc (n := n) (w := w) hn hw hcq, CertificateChecks.KernelSpor.OddCore.compA_get (n := n) hi,
       SP.unpackP_get_canon hcx (i : Nat)]
     have hxi' : at' w x (i : Nat) = p := by
       rw [at'_eq_toP hw hcx hvx hi]
@@ -357,7 +359,7 @@ private theorem canon1_ppcA {l : List Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
   | cons x l ih =>
     rw [ppcA_cons]
     by_cases hm : m % 2 = 1 <;> simp only [hm, ite_true, ite_false]
-    · exact SP.canon_pc hn hw
+    · exact CFSG.KC.Census.canon1_pc hn hw
     · exact ih (m / 2)
 
 private theorem pvalid_ppcA {l : List Nat} (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
@@ -996,7 +998,7 @@ private theorem orderOf_of_pord4 {y : Nat} {g : Equiv.Perm (Fin n)} (G : SP.Good
     have heqA : eqA n (unpackP n w (pc n w y y)) (unpackP n w (pid n w)) = true :=
       (eqA_iff hrep_pc hid).mpr hgg
     have hbeq : Nat.beq (pc n w y y) (pid n w) = true := by
-      rw [← SP.eqA_unpack (SP.canon_pc G.hn G.hw) G.pid_canon]
+      rw [← SP.eqA_unpack (CFSG.KC.Census.canon1_pc G.hn G.hw) G.pid_canon]
       exact heqA
     exact hne' (Nat.eq_of_beq_eq_true hbeq)
   have hg4 : g ^ 4 = 1 := by
@@ -1130,14 +1132,14 @@ private theorem cand_ord4_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw : 
   have hwrep : Rep n (unpackP n w (pc n w (pc n w b r.ga[l]!) (pc n w b r.gi[l]!)))
       ⁅toP n w b, Γ⁆ := by
     rw [commutatorElement_def, hbinv, mul_assoc]
-    exact rep_pc hn hw (SP.canon_pc hn hw) hrep1 hrep2
+    exact rep_pc hn hw (CFSG.KC.Census.canon1_pc hn hw) hrep1 hrep2
   have hwN : ⁅toP n w b, Γ⁆ ∈ nE X V := commutator_mem_commutator hbV (hΓV hΓ)
   have hcand' := hcand
   simp only [pcandOK] at hcand'
   have hpord : pord4 n w (ppow n w (pc n w (pc n w b r.ga[l]!) (pc n w b r.gi[l]!)) m) = true := by
     simpa using hcand'
   have hcany : canon1 n w (pc n w (pc n w b r.ga[l]!) (pc n w b r.gi[l]!)) = true :=
-    SP.canon_pc hn hw
+    CFSG.KC.Census.canon1_pc hn hw
   have hy := rep_ppow G hcany hwrep m
   have hord := orderOf_of_pord4 G (SP.ppow_eq G hcany m).2 hy hpord
   refine Or.inl ⟨⁅toP n w b, Γ⁆ ^ m, pow_mem hwN m, ?_⟩
@@ -1175,7 +1177,7 @@ private theorem cand_ord4p_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw :
     intro x hx
     rw [hlpacked, List.mem_map] at hx
     obtain ⟨l, -, rfl⟩ := hx
-    exact SP.canon_pc hn hw
+    exact CFSG.KC.Census.canon1_pc hn hw
   have hcand' : pord4 n w (ppow n w (pprod n w lpacked) m) = true := by
     simpa only [hlpacked, pcandOK] using hcand
   have hprod : ∃ g ∈ nE X V, Rep n (unpackP n w (pprod n w lpacked)) g := by
@@ -1194,7 +1196,7 @@ private theorem cand_ord4p_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw :
         rep_pc hn hw hcb hyb hΓi
       refine ⟨⁅toP n w b, Γ⁆, commutator_mem_commutator hbV (hΓV hΓ), ?_⟩
       rw [commutatorElement_def, hbinv, mul_assoc]
-      exact rep_pc hn hw (SP.canon_pc hn hw) hrep1 hrep2
+      exact rep_pc hn hw (CFSG.KC.Census.canon1_pc hn hw) hrep1 hrep2
     obtain ⟨g, hg, hgrep⟩ := hrep
     refine ⟨g, hg, ?_⟩
     rw [(SP.pprod_eq G hcan_lpacked).1]
@@ -1246,7 +1248,7 @@ private theorem cand_ord4c_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw :
       exact hcb
     · have hbq : Nat.beq e 0 = false := beq_eq_false_iff_ne.mpr he
       rw [hbq, Bool.cond_false]
-      exact SP.canon_pc hn hw
+      exact CFSG.KC.Census.canon1_pc hn hw
   have hpv_e' : pvalid n w e' = true := by
     rw [he'_def]
     by_cases he : e = 0
@@ -1324,11 +1326,11 @@ private theorem cand_ord4c_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw :
   have hwrep : Rep n (unpackP n w (pc n w (pc n w r.x (pcomm n w c₁ c₂))
         (pc n w r.x (pcomm n w c₂ c₁)))) ⁅toP n w r.x, ⁅toP n w c₁, toP n w c₂⁆⁆ := by
     rw [commutatorElement_def, hxinv, mul_assoc]
-    exact rep_pc hn hw (SP.canon_pc hn hw) hrep1 hrep2
+    exact rep_pc hn hw (CFSG.KC.Census.canon1_pc hn hw) hrep1 hrep2
   have hwN : ⁅toP n w r.x, ⁅toP n w c₁, toP n w c₂⁆⁆ ∈ nE X V :=
     commutator_mem_commutator hxV hγV
   have hcany : canon1 n w (pc n w (pc n w r.x (pcomm n w c₁ c₂))
-      (pc n w r.x (pcomm n w c₂ c₁))) = true := SP.canon_pc hn hw
+      (pc n w r.x (pcomm n w c₂ c₁))) = true := CFSG.KC.Census.canon1_pc hn hw
   have hy := rep_ppow G hcany hwrep m
   have hord := orderOf_of_pord4 G (SP.ppow_eq G hcany m).2 hy hpord
   refine Or.inl ⟨⁅toP n w r.x, ⁅toP n w c₁, toP n w c₂⁆⁆ ^ m, pow_mem hwN m, ?_⟩
@@ -1355,14 +1357,14 @@ private theorem perfSubP_eq {ga : Array Nat} {P : PerfCertP} :
     obtain ⟨k, hk, rfl⟩ := perf_mem_toList_get hq
     refine ⟨k, by simpa using hk, ?_⟩
     show permOfArr n ((pperfGens n w ga P).map (unpackP n w))[k]! = g
-    rw [SP.map_get (unpackP n w) (pperfGens n w ga P) hk]
+    rw [arr_map_get! (unpackP n w) (pperfGens n w ga P) hk]
     exact hqg
   · rintro ⟨k, hk, hkg⟩
     refine ⟨(pperfGens n w ga P)[k]!, ?_, ?_⟩
     · rw [getElem!_pos (pperfGens n w ga P) k (by simpa using hk)]
       exact Array.getElem_mem_toList (by simpa using hk)
     · have hkg' : permOfArr n ((pperfGens n w ga P).map (unpackP n w))[k]! = g := hkg
-      rw [SP.map_get (unpackP n w) (pperfGens n w ga P) (by simpa using hk)] at hkg'
+      rw [arr_map_get! (unpackP n w) (pperfGens n w ga P) (by simpa using hk)] at hkg'
       exact hkg'
 
 private theorem perf_gens_canon {ga : Array Nat} {P : PerfCertP} (G : SP.Good n w)
@@ -1383,12 +1385,12 @@ private theorem perf_gens_canon {ga : Array Nat} {P : PerfCertP} (G : SP.Good n 
 private theorem perf_canon_pcomm (G : SP.Good n w) (p q : Nat) :
     canon1 n w (pcomm n w p q) = true := by
   unfold pcomm
-  exact SP.canon_pc G.hn G.hw
+  exact CFSG.KC.Census.canon1_pc G.hn G.hw
 
 private theorem perf_canon_pconj (G : SP.Good n w) (p q : Nat) :
     canon1 n w (pconj n w p q) = true := by
   unfold pconj
-  exact SP.canon_pc G.hn G.hw
+  exact CFSG.KC.Census.canon1_pc G.hn G.hw
 
 private theorem perf_gs_map {ga : Array Nat} {P : PerfCertP} :
     (pperfGens n w ga P).map (unpackP n w) =
@@ -1563,7 +1565,7 @@ private theorem pperfOK_spec {ps : List Nat} {ga : Array Nat} {P : PerfCertP}
       have hf : unpackP n w (pconj n w P.cP.pts[p]! (pc n w xa xa)) =
           conjA n (unpackP n w P.cP.pts[p]!)
             (compA n (unpackP n w xa) (unpackP n w xa)) := by
-        rw [SP.pconj_eq G hcp (SP.canon_pc G.hn G.hw), SP.pc_eq G hxa_canon]
+        rw [SP.pconj_eq G hcp (CFSG.KC.Census.canon1_pc G.hn G.hw), SP.pc_eq G hxa_canon]
       rw [hf]
       refine ⟨toP n w P.cP.pts[p]! * toP n w xa ^ 2 * (toP n w P.cP.pts[p]!)⁻¹,
         subset_closure ⟨toP n w P.cP.pts[p]!, (hPmem _).2
@@ -1591,7 +1593,7 @@ private theorem pperfOK_spec {ps : List Nat} {ga : Array Nat} {P : PerfCertP}
       have hf : unpackP n w (pconj n w P.cP.pts[p]! (pc n w xa xa)) =
           conjA n (unpackP n w P.cP.pts[p]!)
             (compA n (unpackP n w xa) (unpackP n w xa)) := by
-        rw [SP.pconj_eq G hcp (SP.canon_pc G.hn G.hw), SP.pc_eq G hxa_canon]
+        rw [SP.pconj_eq G hcp (CFSG.KC.Census.canon1_pc G.hn G.hw), SP.pc_eq G hxa_canon]
       rw [hf]
       exact ⟨toP n w P.cP.pts[p]! * (toP n w xa * toP n w xa) * (toP n w P.cP.pts[p]!)⁻¹,
         Subgroup.mul_mem _ (Subgroup.mul_mem _ hpmem (Subgroup.mul_mem _ hxa_mem hxa_mem))
@@ -1678,7 +1680,7 @@ private theorem cand_perf_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw : 
     pperfOK_spec G hps hga hcP hcQ hcR hPl
   have hcand' := hcand
   simp only [pcandOK] at hcand'
-  rw [SP.map_get (pperfGens n w r.ga) r.perfs hin'] at hcand'
+  rw [arr_map_get! (pperfGens n w r.ga) r.perfs hin'] at hcand'
   rw [List.any_eq_true] at hcand'
   obtain ⟨g, hg, hgc⟩ := hcand'
   have hgcf : pcommA n w b g = false := by simpa only [Bool.not_eq_true'] using hgc
@@ -1696,8 +1698,8 @@ private theorem cand_perf_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw : 
       toP_pc hn hw hcb hgcan hvb hgpv
     have hpcqb : toP n w (pc n w g b) = toP n w g * toP n w b :=
       toP_pc hn hw hgcan hcb hgpv hvb
-    have hcpcbq : canon1 n w (pc n w b g) = true := SP.canon_pc hn hw
-    have hcpcqb : canon1 n w (pc n w g b) = true := SP.canon_pc hn hw
+    have hcpcbq : canon1 n w (pc n w b g) = true := CFSG.KC.Census.canon1_pc hn hw
+    have hcpcqb : canon1 n w (pc n w g b) = true := CFSG.KC.Census.canon1_pc hn hw
     have hpv_pcbq : pvalid n w (pc n w b g) = true := pvalid_pc hn hw hcb hvb hgcan hgpv
     have hpv_pcqb : pvalid n w (pc n w g b) = true := pvalid_pc hn hw hgcan hgpv hcb hvb
     have heq : toP n w (pc n w b g) = toP n w (pc n w g b) := by
@@ -1838,7 +1840,7 @@ private theorem leaf_spec {ps : List Nat} {inXP inWP : Nat → Bool} {pw : Bool}
       exact absurd hpinvol (by decide)
     · exact absurd (congrArg (toP n w) hbeq) hbx
     · exact Or.inr (Or.inl (by rwa [toP_fixP hw hcb hvb]))
-    · have hcan_pc : canon1 n w (pc n w r.x b) = true := SP.canon_pc hn hw
+    · have hcan_pc : canon1 n w (pc n w r.x b) = true := CFSG.KC.Census.canon1_pc hn hw
       have hpv_pc : pvalid n w (pc n w r.x b) = true := pvalid_pc hn hw hcx hpvx hcb hvb
       have htoP_pc : toP n w (pc n w r.x b) = toP n w r.x * toP n w b :=
         toP_pc hn hw hcx hcb hpvx hvb

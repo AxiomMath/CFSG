@@ -22,7 +22,7 @@ theorem f4PartnerFact3 : F4PartnerFact3 := by
     (by decide)).pow3
   have hnc := RouteD.Gaps.fundNoncentral 3 .POmegaOdd 4 1 trivial hadm (by decide)
   intro R hR R' hR' hne hcomm hant
-  exact twin_partner_spin_odd3 (by norm_num) Q3W.odd_gf3 hsc hpow
-    (ModelFacts.OrthAut.odd_hker2 Q3W.two_ne_zero_gf3 4) hnc hR hR' hne hcomm hant
+  exact twin_partner_spin_odd3 (by norm_num) Quasithin.Ch3E213M.OLB.odd_card_gf3 hsc hpow
+    (ModelFacts.OrthAut.odd_hker2 two_ne_zero_gf3 4) hnc hR hR' hne hcomm hant
 
 end CFSG.ClassicalInvolution.Q3.Q3V.F4S

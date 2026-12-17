@@ -49,7 +49,7 @@ theorem mem_nBar_of_comm {g : AEQ 8} (hg : g ∈ e29Sub)
   have key : ∀ δ ∈ affinePlanes,
       ModPi (fun i => ind δ (binIdx (A.1 *ᵥ bin i + b))) (ind δ) := by
     intro δ hδ
-    have h1 := hc δ hδ (affinePlanes_card δ hδ)
+    have h1 := hc δ hδ (Sec13.dewh_card_affinePlane δ hδ)
     rw [zBar_eq_vbar] at h1
     have h2 : mkQ 8 w * vbar 8 (ind δ) * (mkQ 8 w)⁻¹ = vbar 8 (ind δ) := by
       rw [h1]
@@ -76,7 +76,7 @@ theorem exists_E8_of_mem_nBar {x : AEQ 8} (hx : x ∈ nBar) : ∃ f b, EvF f ∧
   refine ⟨w.vec, b, hw.1.1, ?_⟩
   unfold E8 vbar tl
   rw [← map_mul, ← hb]
-  exact congrArg (mkQ 8) (eq_ofVec_mul_ofPerm w)
+  exact congrArg (mkQ 8) (A6S.CertB.eq_ofVec_mul_ofPerm w)
 
 theorem cover3_excl {G : Type*} [Group G] {A H₁ H₂ H₃ : Subgroup G}
     (hcov : ∀ a ∈ A, a ∈ H₁ ∨ a ∈ H₂ ∨ a ∈ H₃) (hn₂ : ¬ A ≤ H₂) (hn₃ : ¬ A ≤ H₃) :
@@ -91,8 +91,8 @@ theorem cover3_excl {G : Type*} [Group G] {A H₁ H₂ H₃ : Subgroup G}
       · exact Or.inr (hno a ha h h2)
     · exact Or.inl h
     · exact Or.inr h
-  obtain ⟨x, hxA, hx2⟩ := IsConcreteLE.not_le_iff_exists.mp hn₂
-  obtain ⟨y, hyA, hy3⟩ := IsConcreteLE.not_le_iff_exists.mp hn₃
+  obtain ⟨x, hxA, hx2⟩ := not_le_iff_exists_mem_notMem.mp hn₂
+  obtain ⟨y, hyA, hy3⟩ := not_le_iff_exists_mem_notMem.mp hn₃
   have hx3 : x ∈ H₃ := (h23 x hxA).resolve_left hx2
   have hy2 : y ∈ H₂ := (h23 y hyA).resolve_right hy3
   rcases h23 (x * y) (A.mul_mem hxA hyA) with h | h

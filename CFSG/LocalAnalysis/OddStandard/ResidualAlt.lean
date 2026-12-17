@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 public import CFSG.LocalAnalysis.OddStandard.Glue
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.OddStandard
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
 namespace Residual
-
-theorem center_eq_bot_of_mulEquiv_alternating {Q : Type*} [Group Q] {n : ℕ} (hn : 4 ≤ n)
-    (e : Q ≃* alternatingGroup (Fin n)) : center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hcen : e y ∈ center (alternatingGroup (Fin n)) := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy w]
-  rw [alternatingGroup.center_eq_bot (by simpa using hn)] at hcen
-  have : e y = e 1 := by rw [map_one]; exact Subgroup.mem_bot.mp hcen
-  exact Subgroup.mem_bot.mpr (e.injective this)
 
 theorem seven_dvd_card_alternatingGroup {n : ℕ} (hn : 7 ≤ n) :
     7 ∣ Nat.card (alternatingGroup (Fin n)) := by
@@ -47,7 +36,7 @@ theorem altStd_rankTwo
     Nonempty (G ≃* alternatingGroup (Fin (n + 4))) := by
   have hH : ComponentClassification.RankTwoStandard.RankTwoHyp G L :=
     ⟨hS.kProper, hS.standard, hS.not_normal, hrank⟩
-  have hZ : center L = ⊥ := Residual.center_eq_bot_of_mulEquiv_alternating (by omega) e
+  have hZ : center L = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) e
   let θ : L ⧸ center L ≃* alternatingGroup (Fin n) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
   have hXG : ComponentClassification.RankTwoStandard.rankTwoX L ≃* G :=

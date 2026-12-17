@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.Quasithin.Background.D2Coprime
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Small
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -119,7 +121,7 @@ theorem pow_three_mem_of_isIrrOn {W : Type} [CommGroup W] [Finite W]
     rw [QuotientGroup.congr_mk]
   have hntQ : Nontrivial Q := by
     obtain ⟨hVU, hU⟩ := hUV
-    obtain ⟨u, hu, huv⟩ := _root_.IsConcreteLE.exists_of_lt hVU
+    obtain ⟨u, hu, huv⟩ := _root_.exists_mem_notMem_of_lt hVU
     refine ⟨QuotientGroup.mk (⟨u, hu⟩ : ↥U), 1, ?_⟩
     intro h
     have hv : (⟨u, hu⟩ : ↥U) ∈ V.subgroupOf U := (QuotientGroup.eq_one_iff _).mp h
@@ -262,7 +264,7 @@ theorem pow_three_mem_of_isIrrOn {W : Type} [CommGroup W] [Finite W]
     exact ⟨Nat.card (V.subgroupOf U), h⟩
   have hrkQ : padicValNat 2 (Nat.card Q) ≤ 12 := by
     have h1 : padicValNat 2 (Nat.card Q) ≤ padicValNat 2 (Nat.card ↥U) :=
-      CFSG.Quasithin.padicValNat_two_le_of_dvd (CFSG.Quasithin.card_subgroup_pos U).ne' hdiv
+      padicValNat_two_le_of_dvd (CFSG.Quasithin.card_subgroup_pos U).ne' hdiv
     have h2 : padicValNat 2 (Nat.card ↥U) ≤ padicValNat 2 (Nat.card ↥(⊤ : Subgroup W)) :=
       CFSG.Quasithin.rk_mono le_top
     exact h1.trans (h2.trans hrk)

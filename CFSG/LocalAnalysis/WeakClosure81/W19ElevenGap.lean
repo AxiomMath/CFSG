@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W19ElevenEnd
 import CFSG.GroupTheory.SwappedFactorsOffenders
 import CFSG.Quasithin.MS93.S38OffV
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,7 +29,7 @@ theorem inf_centralizer_eq_singleton_of_relIndex_two {B Y : Subgroup G} {b : G}
   intro c hcB
   have hyb' : y * b = b * y := Subgroup.mem_centralizer_singleton_iff.1 hyb
   have hbH : b ∉ B ⊓ Subgroup.centralizer (Y : Set G) := fun h => hbC h.2
-  rcases CFSG.Quasithin.MS93.OffV.mem_or_mul_inv_mem hrel hbB hbH hcB with hcH | hcb
+  rcases mem_or_mul_inv_mem hrel hbB hbH hcB with hcH | hcb
   · exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hcH).2 y hyY).symm
   · have h1 : y * (c * b⁻¹) = (c * b⁻¹) * y :=
       Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hcb).2 y hyY
@@ -49,7 +50,7 @@ theorem card_le_two_mul_card_inf_centralizer_of_commutator_le {B Y U : Subgroup 
   · have hYB : Y ≤ Subgroup.centralizer (B : Set G) := (Subgroup.le_centralizer_iff).1 hBC
     rw [inf_eq_left.2 hYB]
     omega
-  · obtain ⟨b, hbB, hbC⟩ := IsConcreteLE.not_le_iff_exists.1 hBC
+  · obtain ⟨b, hbB, hbC⟩ := not_le_iff_exists_mem_notMem.1 hBC
     have hHle : B ⊓ Subgroup.centralizer (Y : Set G) ≤ B := inf_le_left
     have hcard : Nat.card ↥B =
         (B ⊓ Subgroup.centralizer (Y : Set G)).relIndex B *
@@ -102,7 +103,7 @@ theorem conjSubgroup_le_wClos (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g
 theorem Z193_le_centralizer_conjSubgroup (c : MinCex193 D V₀ V p X)
     (hc : Conf196 D V X g K) :
     Z193 D V ≤ Subgroup.centralizer (conjSubgroup V g : Set G) :=
-  (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf _).trans
+  (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans
     ((CFSG.Quasithin.A4.centerOf_le_centralizer _).trans
       (Subgroup.centralizer_le (conjSubgroup_le_wClos c hc)))
 
@@ -169,7 +170,7 @@ theorem card_commutator_conj_cClos_le_two (c : MinCex193 D V₀ V p X)
     rw [hcommBC, hconjEq]
     exact E3.conjSubgroup_mono_left k hle
   have hcard : Nat.card ↥(conjSubgroup (conjSubgroup V₀ g) k) = 2 := by
-    rw [E3.card_conjSubgroup, E3.card_conjSubgroup, h2]
+    rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153, h2]
   exact (Subgroup.card_le_of_le hUC).trans (le_of_eq hcard)
 
 theorem card_conj_le_two_mul_card_inf_centralizer (c : MinCex193 D V₀ V p X)

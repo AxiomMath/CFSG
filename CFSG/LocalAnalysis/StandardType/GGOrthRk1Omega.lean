@@ -19,10 +19,10 @@ noncomputable def rk1Omega (hD : finrank K D = 2) : LinearMap.BilinForm K D :=
     (fun x y => (Module.finBasisOfFinrankEq K D hD).repr x 0 *
         (Module.finBasisOfFinrankEq K D hD).repr y 1 -
       (Module.finBasisOfFinrankEq K D hD).repr x 1 * (Module.finBasisOfFinrankEq K D hD).repr y 0)
-    (fun x x' y => by simp only [map_add, Finsupp.add_apply]; ring)
-    (fun a x y => by simp only [map_smul, Finsupp.smul_apply, smul_eq_mul]; ring)
-    (fun x y y' => by simp only [map_add, Finsupp.add_apply]; ring)
-    (fun a x y => by simp only [map_smul, Finsupp.smul_apply, smul_eq_mul]; ring)
+    (fun x x' y => by simp only [map_add, add_apply]; ring)
+    (fun a x y => by simp only [map_smul, _root_.smul_apply, smul_eq_mul]; ring)
+    (fun x y y' => by simp only [map_add, add_apply]; ring)
+    (fun a x y => by simp only [map_smul, _root_.smul_apply, smul_eq_mul]; ring)
 
 @[simp] theorem rk1Omega_apply (hD : finrank K D = 2) (x y : D) :
     rk1Omega hD x y =

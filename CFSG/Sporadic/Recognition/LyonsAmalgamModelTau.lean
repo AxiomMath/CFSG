@@ -80,11 +80,11 @@ theorem mulTree_facts {n : ℕ} (hn : n < 2 ^ 32) {gens elts : Array Table} {par
     rw [tablePerm_eq hc]
     exact hc
   simp only [CFSG.Sporadic.SmallOddCore.Native.mulTreeOK, Bool.and_eq_true, decide_eq_true_eq,
-    allIn_eq_true] at h
+    KS.PK.mth_allIn_iff] at h
   obtain ⟨⟨hpos, h0⟩, hk⟩ := h
-  refine ⟨hpos, (tblEq_iff_eq (hrep 0 hpos) (Rep.idT hn)).1 h0, fun k hk0 hksz => ?_⟩
+  refine ⟨hpos, (KS.Tbl.tblEq_iff_eq (hrep 0 hpos) (Rep.idT hn)).1 h0, fun k hk0 hksz => ?_⟩
   obtain ⟨⟨hpar, hlab⟩, heq⟩ := hk k hk0 hksz
-  exact ⟨hpar, hlab, (tblEq_iff_eq (hrep k hksz)
+  exact ⟨hpar, hlab, (KS.Tbl.tblEq_iff_eq (hrep k hksz)
     (Rep.compT (hrep _ (hpar.trans hksz)) (hg _ hlab))).1 heq⟩
 
 theorem inj_of_nodup {n : ℕ} {E : Array Table} (h : (E.toList.map (tablePerm n)).Nodup)
@@ -146,8 +146,8 @@ theorem tau_exists (hY : Ly1080.YOK) (hT : Ly243.trCheck = true) (h : tauOK = tr
     (fun k hk l hl => by
       obtain ⟨⟨hk', e1⟩, e2⟩ := hsucc k hk l hl
       refine ⟨(succTab[k]!)[l]!, hk', ?_, ?_⟩
-      · exact (tblEq_iff_eq (hE₁.rep _ hk') (Rep.compT (hE₁.rep k hk) (hg₁ l (by omega)))).1 e1
-      · exact (tblEq_iff_eq (hrep₂ _ (by omega))
+      · exact (KS.Tbl.tblEq_iff_eq (hE₁.rep _ hk') (Rep.compT (hE₁.rep k hk) (hg₁ l (by omega)))).1 e1
+      · exact (KS.Tbl.tblEq_iff_eq (hrep₂ _ (by omega))
           (Rep.compT (hrep₂ k (by omega)) (hg₂ l (by omega)))).1 e2)
     (fun i hi j hj e => inj_of_nodup hE₁.nodup hi hj e)
     (fun i hi j hj e => inj_of_nodup hnodup₂ (by omega) (by omega) e)

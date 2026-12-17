@@ -8,6 +8,7 @@ public import CFSG.Open.StatedAPI
 public import TauCeti.GroupTheory.FixedSubgroup
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -24,13 +25,13 @@ private lemma pow_eq_pow_iff_zmod3 {k : Type} [Group k] {ζ : k} (hζ : orderOf 
 
 private lemma diagGL_conj_det (e : Fin d → Kˣ) {A : GL (Fin d) K}
     (hA : (A : Matrix (Fin d) (Fin d) K).det = 1) :
-    (((TauCeti.diagGL e * A * (TauCeti.diagGL e)⁻¹ : GL (Fin d) K) :
+    (((Matrix.GeneralLinearGroup.diagonal e * A * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K)).det = 1 := by
   have hAd : Matrix.GeneralLinearGroup.det A = 1 := by
     apply Units.ext
     rw [Matrix.GeneralLinearGroup.val_det_apply, hA, Units.val_one]
   have hB : Matrix.GeneralLinearGroup.det
-      (TauCeti.diagGL e * A * (TauCeti.diagGL e)⁻¹) = 1 := by
+      (Matrix.GeneralLinearGroup.diagonal e * A * (Matrix.GeneralLinearGroup.diagonal e)⁻¹) = 1 := by
     rw [map_mul, map_mul, map_inv, hAd]
     simp
   rw [← Matrix.GeneralLinearGroup.val_det_apply, hB, Units.val_one]
@@ -55,9 +56,9 @@ private lemma diagGL_conj_unitary {q : ℕ} {e : Fin d → Kˣ}
     (he : ∀ i, e i ^ (q + 1) = 1) {A : GL (Fin d) K}
     (hA : Matrix.transpose ((A : Matrix (Fin d) (Fin d) K).map (· ^ q)) *
       (A : Matrix (Fin d) (Fin d) K) = 1) :
-    Matrix.transpose (((TauCeti.diagGL e * A * (TauCeti.diagGL e)⁻¹ : GL (Fin d) K) :
+    Matrix.transpose (((Matrix.GeneralLinearGroup.diagonal e * A * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K).map (· ^ q)) *
-      ((TauCeti.diagGL e * A * (TauCeti.diagGL e)⁻¹ : GL (Fin d) K) :
+      ((Matrix.GeneralLinearGroup.diagonal e * A * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ : GL (Fin d) K) :
         Matrix (Fin d) (Fin d) K) = 1 := by
   have hpow : ∀ i, (e i : K) ^ q * (e i : K) = 1 := by
     intro i
@@ -70,7 +71,7 @@ private lemma diagGL_conj_unitary {q : ℕ} {e : Fin d → Kˣ}
     exact hpow i
   ext i j
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply]
-  have hM : ∀ k l, (((TauCeti.diagGL e * A * (TauCeti.diagGL e)⁻¹ : GL (Fin d) K) :
+  have hM : ∀ k l, (((Matrix.GeneralLinearGroup.diagonal e * A * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K)) k l =
       (e k : K) * (A : Matrix (Fin d) (Fin d) K) k l * ((e l : K))⁻¹ :=
     fun k l => diagGL_mul_mul_inv_apply e A k l
@@ -97,14 +98,14 @@ private lemma diagGL_conj_unitary {q : ℕ} {e : Fin d → Kˣ}
 
 theorem diagGL_mul_mul_inv_mem_largeEvenSUGroup {q : ℕ} {e : Fin d → Kˣ}
     (he : ∀ i, e i ^ (q + 1) = 1) {g : GL (Fin d) K} (hg : g ∈ LargeEvenSUGroup (Fin d) K q) :
-    TauCeti.diagGL e * g * (TauCeti.diagGL e)⁻¹ ∈ LargeEvenSUGroup (Fin d) K q := by
+    Matrix.GeneralLinearGroup.diagonal e * g * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ ∈ LargeEvenSUGroup (Fin d) K q := by
   have hSU : LargeEvenSUGroup (Fin d) K q = Subgroup.closure {A : GL (Fin d) K |
       (A : Matrix (Fin d) (Fin d) K).det = 1 ∧
         Matrix.transpose ((A : Matrix (Fin d) (Fin d) K).map (· ^ q)) *
           (A : Matrix (Fin d) (Fin d) K) = 1} := rfl
   rw [hSU] at hg ⊢
   refine Subgroup.closure_induction (p := fun x _ =>
-    TauCeti.diagGL e * x * (TauCeti.diagGL e)⁻¹ ∈ Subgroup.closure {A : GL (Fin d) K |
+    Matrix.GeneralLinearGroup.diagonal e * x * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ ∈ Subgroup.closure {A : GL (Fin d) K |
       (A : Matrix (Fin d) (Fin d) K).det = 1 ∧
         Matrix.transpose ((A : Matrix (Fin d) (Fin d) K).map (· ^ q)) *
           (A : Matrix (Fin d) (Fin d) K) = 1}) ?_ ?_ ?_ ?_ hg
@@ -113,13 +114,13 @@ theorem diagGL_mul_mul_inv_mem_largeEvenSUGroup {q : ℕ} {e : Fin d → Kˣ}
   · rw [mul_one, mul_inv_cancel]
     exact Subgroup.one_mem _
   · intro x y hx hy hpx hpy
-    rw [show TauCeti.diagGL e * (x * y) * (TauCeti.diagGL e)⁻¹ =
-      (TauCeti.diagGL e * x * (TauCeti.diagGL e)⁻¹) *
-        (TauCeti.diagGL e * y * (TauCeti.diagGL e)⁻¹) by group]
+    rw [show Matrix.GeneralLinearGroup.diagonal e * (x * y) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ =
+      (Matrix.GeneralLinearGroup.diagonal e * x * (Matrix.GeneralLinearGroup.diagonal e)⁻¹) *
+        (Matrix.GeneralLinearGroup.diagonal e * y * (Matrix.GeneralLinearGroup.diagonal e)⁻¹) by group]
     exact Subgroup.mul_mem _ hpx hpy
   · intro x hx hpx
-    rw [show TauCeti.diagGL e * x⁻¹ * (TauCeti.diagGL e)⁻¹ =
-      (TauCeti.diagGL e * x * (TauCeti.diagGL e)⁻¹)⁻¹ by group]
+    rw [show Matrix.GeneralLinearGroup.diagonal e * x⁻¹ * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ =
+      (Matrix.GeneralLinearGroup.diagonal e * x * (Matrix.GeneralLinearGroup.diagonal e)⁻¹)⁻¹ by group]
     exact Subgroup.inv_mem _ hpx
 
 private lemma exists_smul_eq_conj_of_fixed {ζ : Kˣ} (hζ : orderOf ζ = 3)
@@ -127,12 +128,12 @@ private lemma exists_smul_eq_conj_of_fixed {ζ : Kˣ} (hζ : orderOf ζ = 3)
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ)
     {g : ↥(LargeEvenSUGroup (Fin d) K 2)}
     (hfix : LargeEvenProjMk _ g ∈ TauCeti.fixedSubgroup φ.toMonoidHom) :
-    ∃ u : Kˣ, (((TauCeti.diagGL (fun i => ζ ^ (a i).val) * (g : GL (Fin d) K) *
-        (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹ : GL (Fin d) K)) :
+    ∃ u : Kˣ, (((Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (g : GL (Fin d) K) *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹ : GL (Fin d) K)) :
       Matrix (Fin d) (Fin d) K) = ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *
         ((u : K) • (1 : Matrix (Fin d) (Fin d) K)) := by
   have he : ∀ i, (fun i => ζ ^ (a i).val) i ^ (2 + 1) = 1 := by
@@ -157,13 +158,13 @@ private lemma scalar_eq_of_conj_eq {ζ : Kˣ}
     {a : Fin d → ZMod 3} {g : ↥(LargeEvenSUGroup (Fin d) K 2)} {u : Kˣ}
     {σ : Equiv.Perm (Fin d)}
     (hσ : ∀ i, ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) (σ i) i ≠ 0)
-    (hconj : (((TauCeti.diagGL (fun i => ζ ^ (a i).val) * (g : GL (Fin d) K) *
-        (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹ : GL (Fin d) K)) :
+    (hconj : (((Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (g : GL (Fin d) K) *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹ : GL (Fin d) K)) :
       Matrix (Fin d) (Fin d) K) = ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *
         ((u : K) • (1 : Matrix (Fin d) (Fin d) K))) :
     ∀ i, u = (fun i => ζ ^ (a i).val) (σ i) * ((fun i => ζ ^ (a i).val) i)⁻¹ := by
   let e : Fin d → Kˣ := fun i => ζ ^ (a i).val
-  change (((TauCeti.diagGL e * (g : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹ :
+  change (((Matrix.GeneralLinearGroup.diagonal e * (g : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ :
       GL (Fin d) K)) : Matrix (Fin d) (Fin d) K) = ((g : GL (Fin d) K) :
         Matrix (Fin d) (Fin d) K) * ((u : K) • (1 : Matrix (Fin d) (Fin d) K)) at hconj
   have hc : ∀ i, u = e (σ i) * (e i)⁻¹ := by
@@ -246,14 +247,14 @@ private lemma offdiag_zero_of_conj_eq_one {ζ : Kˣ} (hζ : orderOf ζ = 3)
     {σ : Equiv.Perm (Fin d)} (i0 : Fin d)
     (hsa : ∀ i, a (σ i) = a i)
     (hc : ∀ i, u = (fun i => ζ ^ (a i).val) (σ i) * ((fun i => ζ ^ (a i).val) i)⁻¹)
-    (hconj : (((TauCeti.diagGL (fun i => ζ ^ (a i).val) * (g : GL (Fin d) K) *
-        (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹ : GL (Fin d) K)) :
+    (hconj : (((Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (g : GL (Fin d) K) *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹ : GL (Fin d) K)) :
       Matrix (Fin d) (Fin d) K) = ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *
         ((u : K) • (1 : Matrix (Fin d) (Fin d) K))) :
     ∀ i j, a i ≠ a j → ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) i j = 0 := by
   let e : Fin d → Kˣ := fun i => ζ ^ (a i).val
   change ∀ i, u = e (σ i) * (e i)⁻¹ at hc
-  change (((TauCeti.diagGL e * (g : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹ : GL (Fin d) K)) :
+  change (((Matrix.GeneralLinearGroup.diagonal e * (g : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ : GL (Fin d) K)) :
       Matrix (Fin d) (Fin d) K) = ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *
         ((u : K) • (1 : Matrix (Fin d) (Fin d) K)) at hconj
   have hu1 : u = 1 := by
@@ -261,7 +262,7 @@ private lemma offdiag_zero_of_conj_eq_one {ζ : Kˣ} (hζ : orderOf ζ = 3)
     simp only [e] at h
     rw [hsa i0, mul_inv_cancel] at h
     exact h
-  have hconj1 : (((TauCeti.diagGL e * (g : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹ :
+  have hconj1 : (((Matrix.GeneralLinearGroup.diagonal e * (g : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ :
       GL (Fin d) K)) : Matrix (Fin d) (Fin d) K) =
       ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) := by
     have h := hconj
@@ -296,8 +297,8 @@ private lemma fixed_of_offdiag_zero {ζ : Kˣ} (hζ : orderOf ζ = 3)
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ)
     {g : ↥(LargeEvenSUGroup (Fin d) K 2)}
     (hg : ∀ i j, a i ≠ a j → ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) i j = 0) :
     LargeEvenProjMk _ g ∈ TauCeti.fixedSubgroup φ.toMonoidHom := by
@@ -306,14 +307,14 @@ private lemma fixed_of_offdiag_zero {ζ : Kˣ} (hζ : orderOf ζ = 3)
     intro i
     show (ζ ^ (a i).val) ^ 3 = 1
     rw [← pow_mul, mul_comm (a i).val 3, pow_mul, (hζ ▸ pow_orderOf_eq_one ζ : ζ ^ 3 = 1), one_pow]
-  have hmem : TauCeti.diagGL e * (g : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹ ∈
+  have hmem : Matrix.GeneralLinearGroup.diagonal e * (g : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ ∈
       LargeEvenSUGroup (Fin d) K 2 := diagGL_mul_mul_inv_mem_largeEvenSUGroup he g.2
   let h' : ↥(LargeEvenSUGroup (Fin d) K 2) := ⟨_, hmem⟩
   have hsub : h' = g := by
     apply Subtype.ext
     apply Units.ext
     ext i j
-    change (((TauCeti.diagGL e * (g : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹ : GL (Fin d) K) :
+    change (((Matrix.GeneralLinearGroup.diagonal e * (g : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K)) i j = ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) i j
     by_cases hij : a i = a j
     · have heij : e i = e j := by simp only [e, hij]
@@ -330,8 +331,8 @@ theorem mkProj_mem_fixedSubgroup_iff {ζ : Kˣ} (hζ : orderOf ζ = 3)
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ)
     (g : ↥(LargeEvenSUGroup (Fin d) K 2)) :
     LargeEvenProjMk _ g ∈ TauCeti.fixedSubgroup φ.toMonoidHom ↔
       ∀ i j, a i ≠ a j → ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) i j = 0 := by
@@ -341,7 +342,7 @@ theorem mkProj_mem_fixedSubgroup_iff {ζ : Kˣ} (hζ : orderOf ζ = 3)
     obtain ⟨u, hconj⟩ := exists_smul_eq_conj_of_fixed hζ hφ hfix
     have hdetne : ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).det ≠ 0 :=
       Matrix.GeneralLinearGroup.det_ne_zero (g : GL (Fin d) K)
-    obtain ⟨σ, hσ⟩ := exists_perm_ne_zero_of_det_ne_zero hdetne
+    obtain ⟨σ, hσ⟩ := exists_perm_ne_zero hdetne
     have hc := scalar_eq_of_conj_eq hσ hconj
     have hsa := a_comp_perm_eq_of_pair hI hd (pair_of_scalar hζ hc)
     have hIpos : 0 < I.card := by
@@ -357,8 +358,8 @@ theorem suBlock_le_fixedSubgroup (hK : Nat.card K = 4) {ζ : Kˣ} (hζ : orderOf
     {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hφ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (a i).val))⁻¹) φ) :
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (a i).val))⁻¹) φ) :
     suBlock hK I ≤ TauCeti.fixedSubgroup φ.toMonoidHom := by
   intro x hx
   obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hx

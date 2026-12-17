@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7HS1
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Ord
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -130,7 +131,7 @@ theorem spin_twin_sq_false (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondeg
     (hx2 : x * x = 1) (hx1 : x ≠ 1) (hx' : x' ∈ R') (hx'2 : x' * x' = 1) (hx'1 : x' ≠ 1)
     {c : spinGroup Q} (hc : c ∈ Subgroup.center (spinGroup Q)) (hcc : c * c = x * x') : False := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hnt : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
   set θ := spinAction Q with hθ
   obtain ⟨μ, hμ⟩ := exists_smul_of_central hrange hZ hc

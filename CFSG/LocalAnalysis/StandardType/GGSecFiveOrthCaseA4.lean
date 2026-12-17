@@ -182,12 +182,12 @@ theorem ggOrth_caseA4
           (ggLin (p := 3) ι ((ψ : ↥St) : MulAut ↥Bs)).toLinearMap := by
         refine LinearMap.ext_on hspan ?_
         rintro y (⟨i, rfl⟩ | hy)
-        · simp only [LinearEquiv.coe_coe]
+        · simp only [LinearEquiv.coe_toLinearMap]
           rw [hscalar _ φ.2 i, hscalar _ ψ.2 i]
           exact congrArg (· • v i) h
         · rw [Set.mem_singleton_iff] at hy
           subst hy
-          simp only [LinearEquiv.coe_coe]
+          simp only [LinearEquiv.coe_toLinearMap]
           rw [hfix0, hfix0]
       exact Subtype.ext (Subtype.ext
         (ggLin_injective (p := 3) ι (LinearEquiv.toLinearMap_injective hlin)))

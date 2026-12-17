@@ -4,6 +4,7 @@ public import Certificates.Kernel.Misc.GL4.S3K
 public import Certificates.Kernel.Misc.GL4.S3Small
 public import Certificates.Kernel.Misc.GL4.A5Facts
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
 
 public section
 
@@ -12,29 +13,28 @@ namespace CertificateChecks.KernelMisc.GL4S3
 open Matrix CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GL4 Certificates.A5GL42 Certificates.S3x3GL42
 open Certificates.GL4Sub (GL4)
 open CertificateChecks.KernelMisc.GL4EA (EA ea_exact)
-open CertificateChecks.KernelMisc.GL4A5 (subspaces_complete subspace_eq stab_of vecOfCode_zero
-  det_eq_one subC)
+open CertificateChecks.KernelMisc.GL4A5 (subspaces_complete subspace_eq stab_of det_eq_one subC)
 
 theorem commB_iff (x y : ℕ) : commB x y = true ↔ ofCode x * ofCode y = ofCode y * ofCode x := by
   unfold commB
   constructor
   · intro h
-    have := congrArg ofCode (beq_iff.1 h)
+    have := congrArg ofCode (CFSG.beq_eq_true.1 h)
     rwa [mul4F_ofCode, mul4F_ofCode] at this
   · intro h
-    exact beq_iff.2 (ofCode_inj (mul4F_lt _ _) (mul4F_lt _ _) (by rw [mul4F_ofCode, mul4F_ofCode, h]))
+    exact CFSG.beq_eq_true.2 (ofCode_inj (mul4F_lt _ _) (mul4F_lt _ _) (by rw [mul4F_ofCode, mul4F_ofCode, h]))
 
 theorem mulEq_iff (x y z w : ℕ) :
     Nat.beq (mul4F x y) (mul4F z w) = true ↔ ofCode x * ofCode y = ofCode z * ofCode w := by
   constructor
   · intro h
-    have := congrArg ofCode (beq_iff.1 h)
+    have := congrArg ofCode (CFSG.beq_eq_true.1 h)
     rwa [mul4F_ofCode, mul4F_ofCode] at this
   · intro h
-    exact beq_iff.2 (ofCode_inj (mul4F_lt _ _) (mul4F_lt _ _) (by rw [mul4F_ofCode, mul4F_ofCode, h]))
+    exact CFSG.beq_eq_true.2 (ofCode_inj (mul4F_lt _ _) (mul4F_lt _ _) (by rw [mul4F_ofCode, mul4F_ofCode, h]))
 
 theorem one_iff {x : ℕ} (hx : x < 65536) : Nat.beq x id4 = true ↔ ofCode x = 1 :=
-  beq_iff.trans (ofCode_eq_one hx).symm
+  CFSG.beq_eq_true.trans (ofCode_eq_one hx).symm
 
 theorem sq_iff (x : ℕ) : Nat.beq (mul4F x x) id4 = true ↔ ofCode x * ofCode x = 1 := by
   rw [one_iff (mul4F_lt _ _), mul4F_ofCode]
@@ -55,7 +55,7 @@ theorem idx (g : GL4) : ∃ k < 20160, enc4 g = EA k := ea_exact.2.1 g (Subgroup
 theorem wW_spec {x w : ℕ} (h : wW x w = true) : ∃ j t, j < 20160 ∧ t < 2 ∧
     ofCode (EA j) * ofCode x = ofCode (sA0 t) * ofCode (EA j) := by
   unfold wW at h
-  rw [letB_eq, letB_eq] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
   obtain ⟨hj, h⟩ := andB_iff.1 h
   obtain ⟨ht, h⟩ := andB_iff.1 h
   exact ⟨_, _, Nat.blt_eq.mp hj, Nat.blt_eq.mp ht, (mulEq_iff _ _ _ _).1 h⟩
@@ -82,12 +82,12 @@ theorem facts_at (g : GL4) :
   obtain ⟨k, hk, hkc⟩ := idx g
   have h := s3_ok k hk
   unfold s3At at h
-  rw [letB_eq, letB_eq, ← hkc] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', ← hkc] at h
   obtain ⟨hA, hT⟩ := andB_iff.1 h
   refine ⟨fun ho => ⟨_, impB_iff.1 hA ho⟩, fun t ht => ?_⟩
   have h2 := (allN_iff _ _).1 hT t ht
   unfold tAt at h2
-  rw [letB_eq] at h2
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h2
   obtain ⟨hB, h2⟩ := andB_iff.1 h2
   obtain ⟨hC, hD⟩ := andB_iff.1 h2
   refine ⟨fun ho hc => ?_, fun h1 h2 => ?_, fun hc i hi hci => ?_⟩
@@ -202,14 +202,14 @@ theorem centS_at {t : ℕ} (ht : t < 2) {i l : ℕ} (hi : i < 3) (hl : l < 6)
     · exact centS_ok.2
   unfold centS at hc
   have h := (allN_iff _ _).1 ((allN_iff _ _).1 hc i hi) l hl
-  rw [letB_eq] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
   have h' := impB_iff.1 h ((one_iff (mul4F_lt _ _)).2 (by rw [mul4F_ofCode, mul4F_ofCode]; exact h3))
   rcases orB_iff.1 h' with h1 | h1
   · left
-    rw [beq_iff.1 h1, ofCode_id4]
+    rw [CFSG.beq_eq_true.1 h1, ofCode_id4]
   rcases orB_iff.1 h1 with h2 | h2
-  · exact Or.inr (Or.inl (by rw [beq_iff.1 h2]))
-  · exact Or.inr (Or.inr (by rw [beq_iff.1 h2, mul4F_ofCode]))
+  · exact Or.inr (Or.inl (by rw [CFSG.beq_eq_true.1 h2]))
+  · exact Or.inr (Or.inr (by rw [CFSG.beq_eq_true.1 h2, mul4F_ofCode]))
 
 theorem std_of {t : ℕ} (ht : t < 2) {c : Mat4} (hc : RelC (ofCode (sA0 t)) (ofCode (sB0 t)) c) :
     (∃ i < 3, ofCode (cL t i) = c) ∧ CentFacts (ofCode (sA0 t)) (ofCode (sB0 t)) c := by
@@ -255,11 +255,11 @@ theorem irr_of {a b c : ℕ} (h : Irr3C a b c) : Irr (ofCode a) (ofCode b) (ofCo
   · exfalso
     rw [← hsW] at hvS
     simp only [List.map_cons, List.map_nil, List.toFinset_cons, List.toFinset_nil,
-      insert_empty_eq, Finset.mem_singleton, vecOfCode_zero] at hvS
+      insert_empty_eq, Finset.mem_singleton, CFSG.KC.Misc.T84Q.vecOfCode_zero] at hvS
     exact hv0 hvS
   · rw [← hsW, Finset.eq_univ_iff_forall]
     intro w
-    obtain ⟨u, hu, rfl⟩ := vec_surj w
+    obtain ⟨u, hu, rfl⟩ := CFSG.OddStandard.SmallF3.Omega.t84_exists_vecOfCode w
     rw [List.mem_toFinset]
     exact List.mem_map_of_mem (List.mem_range.2 hu)
 

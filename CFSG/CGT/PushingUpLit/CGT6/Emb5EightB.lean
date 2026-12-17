@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Eight
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Lay
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem conjClosure_conjClosure_of_gen (hgen : conjClosure Y G ⊔ T = G) (hTG :
       exact Subgroup.inv_mem _ hx
   have hle : N ⊔ T ≤ Subgroup.normalizer (conjClosure Y N : Set (MulAut V)) := by
     refine sup_le le_normalizer_conjClosure fun t ht => ?_
-    exact mem_normalizer_of_conj_mem (key t ht) (fun x hx => by
+    exact mem_normalizer_of_conj' (key t ht) (fun x hx => by
       simpa using key t⁻¹ (T.inv_mem ht) x hx)
   rw [hgen] at hle
   apply le_antisymm (conjClosure_le le_conjClosure)
@@ -55,7 +58,7 @@ theorem conjClosure_conjClosure_of_gen (hgen : conjClosure Y G ⊔ T = G) (hTG :
 theorem pCore_two_eq_bot_of_normal {N : Subgroup (MulAut V)} (hNG : N ≤ G)
     (hNn : (N.subgroupOf G).Normal) (h : pCore 2 ↥G = ⊥) : pCore 2 ↥N = ⊥ := by
   have h1 : (pCore 2 ↥(N.subgroupOf G)).map (N.subgroupOf G).subtype ≤ pCore 2 ↥G :=
-    map_pCore_le_pCore_of_isSubnormal' hNn.isSubnormal
+    RouteC.routeC_pCore_map_le_of_isSubnormal hNn.isSubnormal
   rw [h, le_bot_iff] at h1
   have h2 : pCore 2 ↥(N.subgroupOf G) = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp h1
@@ -77,7 +80,7 @@ theorem centralizes_of_forall_component (hYG : Y ≤ G)
     intro l hl
     have hL' := isComponent_map_conj hL (⟨g, hg⟩ : ↥G)⁻¹
     have hl₁ : (⟨g, hg⟩ : ↥G)⁻¹ * l * ⟨g, hg⟩ ∈ L.map (MulAut.conj (⟨g, hg⟩ : ↥G)⁻¹).toMonoidHom :=
-      mem_map_conj_iff.mpr (by
+      mem_map_conj_iff'.mpr (by
         have e : ((⟨g, hg⟩ : ↥G)⁻¹)⁻¹ * ((⟨g, hg⟩ : ↥G)⁻¹ * l * ⟨g, hg⟩) *
             (⟨g, hg⟩ : ↥G)⁻¹ = l := by
           group
@@ -134,13 +137,13 @@ theorem Emb5Cfg.exists_component (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 
     (conjClosure_conjClosure_of_gen cfg.gen cfg.adm.hTG hTY)
     (cfg.adm.hTG.trans hGN) (Subgroup.map_subtype_le _)
     (fun h hh n hn => hMn h (Subgroup.le_normalizer hh) n hn)
-    (fun t ht => mem_normalizer_of_conj_mem (hMn t (hGN (cfg.adm.hTG ht)))
+    (fun t ht => mem_normalizer_of_conj' (hMn t (hGN (cfg.adm.hTG ht)))
       (fun x hx => by simpa using hMn t⁻¹ (hGN (G.inv_mem (cfg.adm.hTG ht))) x hx)) hcop hF
   set Q : Subgroup (MulAut V) := (pCore 3 ↥N).map N.subtype with hQdef
   have hQG : Q ≤ G := (Subgroup.map_subtype_le _).trans hNG
   have hQn : (Q.subgroupOf G).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQG).2 fun g hg =>
-      mem_normalizer_of_conj_mem (fun x hx => conj_mem_map_of_characteristic' (hGN hg) hx)
+      mem_normalizer_of_conj' (fun x hx => conj_mem_map_of_characteristic' (hGN hg) hx)
         (fun x hx => by
           have h := conj_mem_map_of_characteristic' (X := N) (D := pCore 3 ↥N)
             (hGN (G.inv_mem hg)) hx
@@ -149,7 +152,7 @@ theorem Emb5Cfg.exists_component (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hYQ : (Y.subgroupOf Q).IsSubnormal :=
     CFSG.GorensteinWalter.isSubnormal_of_nilpotent hQ3.isNilpotent Y hQ
-  exact cfg.nolift ⟨Y, hself (CFSG.GroupTheory.isSubnormal_subgroupOf_trans hQ hQG hYQ
+  exact cfg.nolift ⟨Y, hself (fj_isSubnormal_subgroupOf_trans hQ hQG hYQ
     hQn.isSubnormal)⟩
 
 end CFSG.CGT.PushingUpLit.CGT6

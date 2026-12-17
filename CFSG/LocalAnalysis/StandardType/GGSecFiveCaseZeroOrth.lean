@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroIsom
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,16 +74,6 @@ private lemma ggCZForm_sub_smul (φ : Fin m → Module.Dual (ZMod p) V) (a v : V
     _ = (∑ k, φ k a * φ k v) - c * ∑ k, φ k a * φ k a := by rw [Finset.mul_sum]
     _ = ggCZForm φ a v - c * ggCZForm φ a a := rfl
 
-private lemma ggCZProj_coord {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V}
-    (hd : GGCZDual e φ) (v : V) (k : Fin m) :
-    φ k (∑ j, φ j v • e j) = φ k v := by
-  rw [map_sum, Finset.sum_eq_single k]
-  · rw [map_smul, hd k k, ite_eq_left rfl, smul_eq_mul, mul_one]
-  · intro j _ hjk
-    rw [map_smul, hd k j, ite_eq_right (Ne.symm hjk), smul_zero]
-  · intro hk
-    exact absurd (Finset.mem_univ k) hk
-
 private theorem ggCZ_linRefl_mem (hp2 : p ≠ 2) {e : Fin m → V}
     {φ : Fin m → Module.Dual (ZMod p) V} (hd : GGCZDual e φ) {t : V ≃ₗ[ZMod p] V} {a : V}
     {f : Module.Dual (ZMod p) V} (hfa : f a = 2) (hta : ∀ v, t v = v - f v • a)
@@ -103,7 +94,7 @@ private theorem ggCZ_linRefl_mem (hp2 : p ≠ 2) {e : Fin m → V}
     intro v k
     have h1 : φ k (v - ∑ j, φ j v • e j) = φ k v - φ k (∑ j, φ j v • e j) :=
       LinearMap.map_sub (φ k) v (∑ j, φ j v • e j)
-    have h2 : φ k (∑ j, φ j v • e j) = φ k v := ggCZProj_coord hd v k
+    have h2 : φ k (∑ j, φ j v • e j) = φ k v := ggCZ_coord_sum hd v k
     exact h1.trans ((congrArg (fun x => φ k v - x) h2).trans (sub_self (φ k v)))
   have hf_decomp : ∀ v, f v = f (∑ j, φ j v • e j) := by
     intro v
@@ -187,11 +178,11 @@ private theorem ggCZ_linRefl_orth (hp2 : p ≠ 2) {e : Fin m → V}
     have h5 : (2 : ZMod p) * ggCZForm φ a w = 0 := by
       rw [two_mul]
       exact h4
-    exact (mul_eq_zero.mp h5).resolve_left (zmod_two_ne_zero hp2)
+    exact (mul_eq_zero.mp h5).resolve_left (two_ne_zero_of_ne_two hp2)
   have hfw : ∀ v, f (v - (f v / 2) • a) = 0 := by
     intro v
     rw [map_sub, map_smul, hfa, smul_eq_mul,
-      div_mul_cancel₀ (f v) (zmod_two_ne_zero hp2)]
+      div_mul_cancel₀ (f v) (two_ne_zero_of_ne_two hp2)]
     exact sub_self _
   have hB_all : ∀ v, ggCZForm φ a v = (f v / 2) * ggCZForm φ a a := by
     intro v
@@ -218,7 +209,7 @@ private theorem ggCZ_linRefl_orth (hp2 : p ≠ 2) {e : Fin m → V}
     intro v
     have h2 : (2 : ZMod p) * ggCZForm φ a v = f v * ggCZForm φ a a := by
       rw [hB_all v, ← mul_assoc, mul_comm (2 : ZMod p) (f v / 2),
-        div_mul_cancel₀ (f v) (zmod_two_ne_zero hp2)]
+        div_mul_cancel₀ (f v) (two_ne_zero_of_ne_two hp2)]
     rw [eq_div_iff hBaa]
     exact h2.symm
   exact ⟨hBaa, fun v => by rw [hta v, hfv v, ggCZForm_comm a v]⟩

@@ -79,7 +79,7 @@ private theorem conjSubgroup_Z_invariant (c : Ctx23L D Ch) (h4 : S23_4 D Ch) (h1
   have hVelem : IsElemAbelian 2 c.V := c.isElemAbelian_V h4 h1930
   have hYV : conjSubgroup D.Z k ≤ c.V := c.conjSubgroup_Z_le_V k hk
   have hYcard : 2 < Nat.card (conjSubgroup D.Z k) := by
-    rw [CFSG.Quasithin.E3.card_conjSubgroup]
+    rw [Quasithin.S153E.card_conjSubgroup153]
     exact lt_of_lt_of_le (by norm_num) (c.card_Z_ge_four h4 h1930 hn)
   have hne' : U ⊓ conjSubgroup D.Z k ≠ ⊥ :=
     inf_ne_bot_of_mQuot_le_one hVelem.isPGroup hUV hYV hU hYcard
@@ -188,7 +188,7 @@ private theorem V_le_wClos (c : Ctx2311 D Ch) (h4 : S23_4 D Ch) (h1930 : H1930 D
     c.V ≤ wClos c.V i D.T := by
   have hVelem := c.isElemAbelian_V h4 h1930
   have hVrk : 2 ≤ rk ↥c.V := by
-    have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+    have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
     exact hn.trans ((CFSG.SectionRank.pRank_mono (by norm_num) hZV).trans (pRank_le_rk hVelem))
   exact le_wClos_of_mQuot_le_self hVelem (c.V_le_T h4 h1930) le_rfl
     (by rw [CFSG.Quasithin.E3.mQuot_self]; exact Nat.zero_le _) (by omega)
@@ -201,7 +201,7 @@ private theorem wClos_ne_bot (c : Ctx2311 D Ch) (h4 : S23_4 D Ch) (h1930 : H1930
 
 private theorem isPGroup_wClos (c : Ctx2311 D Ch) (i : ℕ) :
     IsPGroup 2 (wClos c.V i D.T) :=
-  D.sylowM.isPGroup.to_le (uc22p22ta_wClos_le c.V i D.T)
+  D.sylowM.isPGroup.to_le (PartTwo.s15_Eleven_wClos_le c.V i D.T)
 
 private theorem center_wClos_one_ne_bot (c : Ctx2311 D Ch) (h4 : S23_4 D Ch)
     (h1930 : H1930 D) (hn : 2 ≤ CFSG.Open.pRank 2 (D.Z : Subgroup G)) :
@@ -227,9 +227,9 @@ private theorem mem_hSet_normalizer_center_wClos_one (c : Ctx2311 D Ch) (h4 : S2
   let ZW₁ : Subgroup G := wClos c.V 1 D.T ⊓ Subgroup.centralizer (wClos c.V 1 D.T : Set G)
   change Subgroup.normalizer ZW₁ ∈ hSet D.T D.M
   refine ⟨fun t ht => ?_, fun h => c.hXM ?_, ?_⟩
-  · exact uc22p22ta_mem_normalizer_center
+  · exact mem_normalizer_center
       (normalizer_le_normalizer_wClos (V := c.V) (i := 1) D.T (Subgroup.le_normalizer ht))
-  · exact (hXN.trans fun x hx => uc22p22ta_mem_normalizer_center hx).trans h
+  · exact (hXN.trans fun x hx => mem_normalizer_center hx).trans h
   · exact D.standing.charTwo _ ⟨ZW₁, c.center_wClos_one_ne_bot h4 h1930 hn,
       (c.isPGroup_wClos 1).to_le inf_le_left, rfl⟩
 
@@ -239,7 +239,7 @@ private theorem mem_hSet_normalizer_wClos_zero (c : Ctx2311 D Ch) (h4 : S23_4 D 
     Subgroup.normalizer (wClos c.V 0 D.T : Set G) ∈ hSet D.T D.M := by
   have hVelem := c.isElemAbelian_V h4 h1930
   have hVrk : 1 < rk ↥c.V := by
-    have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+    have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
     have h2 : 2 ≤ rk ↥c.V :=
       hn.trans ((CFSG.SectionRank.pRank_mono (by norm_num) hZV).trans (pRank_le_rk hVelem))
     omega
@@ -259,12 +259,12 @@ private theorem eq_mul_normalizers_wClos (c : Ctx2311 D Ch) (h4 : S23_4 D Ch)
   have hVelem := c.isElemAbelian_V h4 h1930
   have hlt : 0 + 1 < sParam hVelem := by
     simpa using c.one_lt_sParam_V h4 h1930 hn
-  have h := uc22s21rhp_eq_mul_of_or hVelem (uc22p22ta_isSylowIn D hTX) (i := 0) (j := 1) le_rfl
+  have h := uc22s21rhp_eq_mul_of_or hVelem (PartTwo.TwelveShort.isSylowIn_of_le D hTX) (i := 0) (j := 1) le_rfl
     hF hlt
   have hZW : wClos c.V 1 D.T ⊓ Subgroup.centralizer (wClos c.V 1 D.T : Set G) ≤
       cClos c.V (0 + 1) D.T := by
     rw [CFSG.Quasithin.E3.cClos]
-    exact le_inf (inf_le_left.trans (uc22p22ta_wClos_le c.V 1 D.T)) inf_le_right
+    exact le_inf (inf_le_left.trans (PartTwo.s15_Eleven_wClos_le c.V 1 D.T)) inf_le_right
   apply Set.Subset.antisymm
   · intro x hx
     rw [h] at hx
@@ -285,13 +285,13 @@ theorem not_le_normalizer_wClos_one (c : Ctx2311 D Ch) (h4 : S23_4 D Ch) (h1930 
   have hXN : c.X ≤ Subgroup.normalizer (wClos c.V 1 D.T : Set G) := le_sup_left.trans hXT
   have hVelem := c.isElemAbelian_V h4 h1930
   have hVrk : 1 < rk ↥c.V := by
-    have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+    have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
     have h2 : 2 ≤ rk ↥c.V :=
       hn.trans ((CFSG.SectionRank.pRank_mono (by norm_num) hZV).trans (pRank_le_rk hVelem))
     omega
   have hX₁ : c.X ≤ Subgroup.normalizer (wClos c.V 1 D.T ⊓
       Subgroup.centralizer (wClos c.V 1 D.T : Set G) : Subgroup G) :=
-    hXN.trans fun x hx => uc22p22ta_mem_normalizer_center hx
+    hXN.trans fun x hx => mem_normalizer_center hx
   have hX₂ : c.X ≤ Subgroup.normalizer (wClos c.V 0 D.T : Set G) :=
     hXN.trans (normalizer_wClos_one_le_zero hVelem hVrk D.T)
   have hH₁ := c.mem_hSet_normalizer_center_wClos_one h4 h1930 hn hXN
@@ -300,7 +300,7 @@ theorem not_le_normalizer_wClos_one (c : Ctx2311 D Ch) (h4 : S23_4 D Ch) (h1930 
       Subgroup.centralizer (wClos c.V 1 D.T : Set G) : Subgroup G) ⊓
         Subgroup.normalizer (wClos c.V 0 D.T : Set G) := by
     refine le_inf ?_ ?_
-    · exact (hL0X.trans hXN).trans fun x hx => uc22p22ta_mem_normalizer_center hx
+    · exact (hL0X.trans hXN).trans fun x hx => mem_normalizer_center hx
     · exact (hL0X.trans hXN).trans (normalizer_wClos_one_le_zero hVelem hVrk D.T)
   have hle : Subgroup.normalizer (wClos c.V 1 D.T ⊓
       Subgroup.centralizer (wClos c.V 1 D.T : Set G) : Subgroup G) ⊓

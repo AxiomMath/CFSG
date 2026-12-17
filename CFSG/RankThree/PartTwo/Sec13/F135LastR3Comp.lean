@@ -6,27 +6,15 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.Parity
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofTools
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
-
-theorem r3c_conj_mem_map_iff {N : Type} [Group N] (H : Subgroup N) (a y : N) :
-    y ∈ H.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * y * a ∈ H := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have e : a⁻¹ * (MulAut.conj a).toMonoidHom x * a = x := by
-      show a⁻¹ * (a * x * a⁻¹) * a = x
-      group
-    rw [e]
-    exact hx
-  · intro hy
-    refine ⟨a⁻¹ * y * a, hy, ?_⟩
-    show a * (a⁻¹ * y * a) * a⁻¹ = y
-    group
 
 theorem r3c_mem_sup_mul {N : Type} [Group N] (a b : Subgroup N)
     (hab : ∀ x ∈ a, ∀ y ∈ b, x * y = y * x) {g : N} (hg : g ∈ a ⊔ b) :
@@ -51,18 +39,13 @@ theorem r3c_mem_sup_mul {N : Type} [Group N] (a b : Subgroup N)
   obtain ⟨x, hx, y, hy, hxy⟩ := hT hg
   exact ⟨x, hx, y, hy, hxy⟩
 
-theorem r3c_pow_eq_one_of_isPGroup {N : Type} [Group N] {q : ℕ} {a : Subgroup N}
-    (ha : IsPGroup q a) {x : N} (hx : x ∈ a) : ∃ k : ℕ, x ^ q ^ k = 1 := by
-  obtain ⟨k, hk⟩ := ha ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem r3c_isPGroup_sup {N : Type} [Group N] {q : ℕ} {a b : Subgroup N}
     (ha : IsPGroup q a) (hb : IsPGroup q b) (hab : ∀ x ∈ a, ∀ y ∈ b, x * y = y * x) :
     IsPGroup q (a ⊔ b : Subgroup N) := by
   intro g
   obtain ⟨x, hx, y, hy, hxy⟩ := r3c_mem_sup_mul a b hab g.2
-  obtain ⟨k1, hk1⟩ := r3c_pow_eq_one_of_isPGroup ha hx
-  obtain ⟨k2, hk2⟩ := r3c_pow_eq_one_of_isPGroup hb hy
+  obtain ⟨k1, hk1⟩ := pgroup_elt ha hx
+  obtain ⟨k2, hk2⟩ := pgroup_elt hb hy
   have hxn : x ^ q ^ (k1 + k2) = 1 := by rw [pow_add, pow_mul, hk1, one_pow]
   have hyn : y ^ q ^ (k1 + k2) = 1 := by rw [add_comm, pow_add, pow_mul, hk2, one_pow]
   have key : (g : N) ^ q ^ (k1 + k2) = 1 := by
@@ -112,12 +95,12 @@ theorem r3c_inv_mul_mem_normalizer {N : Type} [Group N] (J : Subgroup N) {a b : 
   rw [Subgroup.mem_normalizer_iff]
   intro h
   have hB : h ∈ J ↔ b * h * b⁻¹ ∈ J.map (MulAut.conj b).toMonoidHom := by
-    rw [r3c_conj_mem_map_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     have e' : b⁻¹ * (b * h * b⁻¹) * b = h := by group
     rw [e']
   have e : a⁻¹ * b * h * (a⁻¹ * b)⁻¹ = a⁻¹ * (b * h * b⁻¹) * a := by group
   show h ∈ J ↔ a⁻¹ * b * h * (a⁻¹ * b)⁻¹ ∈ J
-  rw [e, hB, ← hab, r3c_conj_mem_map_iff]
+  rw [e, hB, ← hab, gamma_le_of_le_lift_aux_mem_map_conj]
 
 theorem r3c_conj_mem_orbit {N : Type} [Group N] {S F : Subgroup N} {g : N} (hg : g ∈ F)
     {x : N} (hx : x ∈ ⨆ f : F, S.map (MulAut.conj (f : N)).toMonoidHom) :
@@ -125,9 +108,9 @@ theorem r3c_conj_mem_orbit {N : Type} [Group N] {S F : Subgroup N} {g : N} (hg :
   refine Subgroup.iSup_induction (fun f : F => S.map (MulAut.conj (f : N)).toMonoidHom)
     (C := fun y => g * y * g⁻¹ ∈ ⨆ f : F, S.map (MulAut.conj (f : N)).toMonoidHom) hx ?_ ?_ ?_
   · intro f y hy
-    rw [r3c_conj_mem_map_iff] at hy
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hy
     refine Subgroup.mem_iSup_of_mem (⟨g * (f : N), F.mul_mem hg f.2⟩ : F) ?_
-    rw [r3c_conj_mem_map_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     show (g * (f : N))⁻¹ * (g * y * g⁻¹) * (g * (f : N)) ∈ S
     have e : (g * (f : N))⁻¹ * (g * y * g⁻¹) * (g * (f : N)) = (f : N)⁻¹ * y * (f : N) := by
       group
@@ -149,7 +132,7 @@ theorem r3_orbit_two {N : Type} [Group N] [Finite N] {J S F : Subgroup N}
   refine ⟨⨆ f : F, S.map (MulAut.conj (f : N)).toMonoidHom, ?_, ?_, ?_⟩
   · intro s hs
     refine Subgroup.mem_iSup_of_mem (1 : F) ?_
-    rw [r3c_conj_mem_map_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     simpa using hs
   · refine r3_isPGroup_iSup (fun f : F => S.map (MulAut.conj (f : N)).toMonoidHom)
       (fun f => IsPGroup.map hS2 (MulAut.conj (f : N)).toMonoidHom) ?_
@@ -162,7 +145,7 @@ theorem r3_orbit_two {N : Type} [Group N] [Finite N] {J S F : Subgroup N}
       have hgS := hSF (Subgroup.mem_inf.mpr ⟨F.mul_mem (F.inv_mem f.2) f'.2, hN⟩)
       rw [Subgroup.mem_normalizer_iff''] at hgS
       ext y
-      rw [r3c_conj_mem_map_iff, r3c_conj_mem_map_iff]
+      rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj]
       have h1 := hgS ((f : N)⁻¹ * y * (f : N))
       have e : ((f : N)⁻¹ * (f' : N))⁻¹ * ((f : N)⁻¹ * y * (f : N)) * ((f : N)⁻¹ * (f' : N))
           = (f' : N)⁻¹ * y * (f' : N) := by group
@@ -190,20 +173,6 @@ theorem r3_orbit_two {N : Type} [Group N] [Finite N] {J S F : Subgroup N}
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
-theorem r3e_mem_map_conj {N : Type} [Group N] (K : Subgroup N) (a x : N) :
-    x ∈ K.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * x * a ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem r3e_mem_normalizer_of_map_eq {N : Type} [Group N] {K : Subgroup N} {g : N}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set N) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key := r3e_mem_map_conj K g (g * x * g⁻¹)
-  rw [h] at key
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rw [e] at key
-  exact key.symm
-
 theorem r3_fix_of_odd {N : Type} [Group N] [Finite N]
     (h3 : ∀ J₀ J₁ J₂ : Subgroup N, CFSG.IsComponent J₀ → CFSG.IsComponent J₁ →
       CFSG.IsComponent J₂ → J₀ ≠ J₁ → J₀ ≠ J₂ → J₁ ≠ J₂ → False)
@@ -212,7 +181,7 @@ theorem r3_fix_of_odd {N : Type} [Group N] [Finite N]
   have hcomp : ∀ a : N, CFSG.IsComponent (J.map (MulAut.conj a).toMonoidHom) :=
     fun a => CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj a) hJ
   by_cases h1 : J.map (MulAut.conj g).toMonoidHom = J
-  · exact r3e_mem_normalizer_of_map_eq h1
+  · exact mem_normalizer_of_map_conj_eq_self h1
   have h2 : J.map (MulAut.conj (g ^ 2)).toMonoidHom = J := by
     by_contra h2
     have h12 : J.map (MulAut.conj (g ^ 2)).toMonoidHom ≠ J.map (MulAut.conj g).toMonoidHom := by
@@ -221,15 +190,15 @@ theorem r3_fix_of_odd {N : Type} [Group N] [Finite N]
       ext x
       have hx : g * x * g⁻¹ ∈ J.map (MulAut.conj (g ^ 2)).toMonoidHom ↔
           g * x * g⁻¹ ∈ J.map (MulAut.conj g).toMonoidHom := by rw [heq]
-      rw [r3e_mem_map_conj, r3e_mem_map_conj] at hx
+      rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj] at hx
       have e1 : (g ^ 2)⁻¹ * (g * x * g⁻¹) * g ^ 2 = g⁻¹ * x * g := by group
       have e2 : g⁻¹ * (g * x * g⁻¹) * g = x := by group
       rw [e1, e2] at hx
-      rw [r3e_mem_map_conj]
+      rw [gamma_le_of_le_lift_aux_mem_map_conj]
       exact hx
     exact h3 J (J.map (MulAut.conj g).toMonoidHom) (J.map (MulAut.conj (g ^ 2)).toMonoidHom)
       hJ (hcomp g) (hcomp (g ^ 2)) (Ne.symm h1) (Ne.symm h2) (Ne.symm h12)
-  have hg2 : g ^ 2 ∈ Subgroup.normalizer (J : Set N) := r3e_mem_normalizer_of_map_eq h2
+  have hg2 : g ^ 2 ∈ Subgroup.normalizer (J : Set N) := mem_normalizer_of_map_conj_eq_self h2
   obtain ⟨m, rfl⟩ := hn
   have hgm : g ^ (2 * m) * g = 1 := by
     rw [← pow_succ]
@@ -311,21 +280,11 @@ theorem r3_exists_comp_of_not_le_centralizer_layer {N : Type} [Group N] [Finite 
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 
-theorem r3g0_two_dvd_card_of_component {N : Type} [Group N] [Finite N] {J : Subgroup N}
-    (hJ : CFSG.IsComponent J) : 2 ∣ Nat.card J := by
-  have hsimp := hJ.1.2.1
-  have hnonab := hJ.1.2.2
-  have h1 : 2 ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.two_dvd_card_of_simple_nonabelian hsimp hnonab
-  have h2 : Nat.card (↥J ⧸ Subgroup.center ↥J) ∣ Nat.card ↥J :=
-    Subgroup.index_dvd_card (H := Subgroup.center ↥J)
-  exact h1.trans h2
-
 theorem r3_sylow_two_ne_bot {N : Type} [Group N] [Finite N] {J T : Subgroup N}
     (hJ : CFSG.IsComponent J) (hT : CFSG.ABGLocalTools.IsSylowOf 2 T J) : T ≠ ⊥ := by
   intro hTbot
   have hnd : ¬ 2 ∣ T.relIndex J := (CFSG.ABGLocalTools.isSylowOf_iff.mp hT).2.2
   rw [hTbot, Subgroup.relIndex_bot_left] at hnd
-  exact hnd (r3g0_two_dvd_card_of_component hJ)
+  exact hnd (ProperTwoGeneratedCore.Lemma37.two_dvd_card_of_isComponent hJ)
 
 end CFSG.RankThree.PartTwo.Sec13.F135Last

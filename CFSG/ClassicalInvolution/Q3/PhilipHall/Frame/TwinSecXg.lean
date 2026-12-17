@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL3C8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Transport217
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarNormal
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMaxOrb
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -265,11 +268,11 @@ theorem twoIn_of_tightInO2 {X : Subgroup G} {w : G} (hXw : X ≤ Subgroup.centra
     have := hPn x⁻¹ (X.inv_mem hx) _ hy
     simpa [mul_assoc] using this
   have hPQ : P ≤ pCoreOf 2 X :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 P X hPX hPnorm hP2
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 P X hPX hPnorm hP2
   have hN := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 X
     (Subgroup.centralizer ({w} : Set G)) hXw hXn
   have hQC : pCoreOf 2 X ≤ Subgroup.centralizer ({w} : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 X).trans hXw
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 X).trans hXw
   refine ⟨pCoreOf 2 X, ⟨hQC, CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 X, ?_⟩,
     hPQ htP⟩
   intro c hc p hp
@@ -382,44 +385,6 @@ section Transport
 
 variable {Y Y' : Type} [Group Y] [Group Y']
 
-theorem isSubnormal_map_hom (φ : Y →* Y') {A B : Subgroup Y} (h : IsSubnormal A B) :
-    IsSubnormal (A.map φ) (B.map φ) :=
-  h.map φ
-
-theorem map_centralizer_singleton_equiv (φ : Y ≃* Y') (t : Y) :
-    (Subgroup.centralizer ({t} : Set Y)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ t} : Set Y') := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp (show x ∈ Subgroup.centralizer ({t} : Set Y) from hx)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show φ x * φ t = φ t * φ x
-    rw [← map_mul, ← map_mul, hx']
-  · intro hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    show φ.symm y ∈ Subgroup.centralizer ({t} : Set Y)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
-theorem isClassicalMember3_map_equiv (φ : Y ≃* Y') {L : Subgroup Y} {t : Y}
-    (h : IsClassicalMember3 L t) : IsClassicalMember3 (L.map φ.toMonoidHom) (φ t) where
-  orderOf_eq_two := by rw [MulEquiv.orderOf_eq]; exact h.orderOf_eq_two
-  mem := Subgroup.mem_map_of_mem _ h.mem
-  subnormal := by
-    have := isSubnormal_map_hom φ.toMonoidHom h.subnormal
-    rwa [map_centralizer_singleton_equiv] at this
-  nonempty_equiv := by
-    obtain ⟨e'⟩ := h.nonempty_equiv
-    let e : L ≃* L.map φ.toMonoidHom := L.equivMapOfInjective φ.toMonoidHom φ.injective
-    have hO : (classicalInvolutionOddCore L).map e.toMonoidHom =
-        classicalInvolutionOddCore (L.map φ.toMonoidHom) :=
-      CFSG.ComponentClassification.OddCore.equiv_invariant e
-    exact ⟨(QuotientGroup.congr _ _ e hO).symm.trans e'⟩
-
 end Transport
 
 section TwinLift
@@ -460,17 +425,6 @@ theorem twin_map_secImage {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     (subgroupOf_ne_of_ne hKX hLX hne)
   exact ⟨by rw [← hqf]; exact hm, hne'⟩
 
-theorem subgroupOf_map_subtype_self {X : Subgroup G} (M : Subgroup X) :
-    (M.map X.subtype).subgroupOf X = M := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [this] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 theorem map_centralizer_subtype_singleton {X : Subgroup G} {a : G} (ha : a ∈ X) :
     (Subgroup.centralizer ({(⟨a, ha⟩ : ↥X)} : Set ↥X)).map X.subtype =
       X ⊓ Subgroup.centralizer ({a} : Set G) := by
@@ -484,13 +438,6 @@ theorem map_centralizer_subtype_singleton {X : Subgroup G} {a : G} (ha : a ∈ X
     exact ⟨⟨x, hxY⟩, Subgroup.mem_centralizer_singleton_iff.mpr
       (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxa)), rfl⟩
 
-theorem sl2_pow_eight_imp_pow_four : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g ^ 4 = 1 := by
-  decide +kernel
-
-theorem sl2_card_pow_four :
-    (Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1)).card = 8 := by
-  decide +kernel
-
 theorem normal_of_card_eight_sl2 (S : Subgroup SL(2, ZMod 3)) (hS : Nat.card S = 8) :
     S.Normal := by
   classical
@@ -498,7 +445,7 @@ theorem normal_of_card_eight_sl2 (S : Subgroup SL(2, ZMod 3)) (hS : Nat.card S =
     intro g hg
     have h1 : (⟨g, hg⟩ : S) ^ Nat.card S = 1 := pow_card_eq_one'
     rw [hS] at h1
-    apply sl2_pow_eight_imp_pow_four
+    apply Q3T6.exponent_aux
     simpa using congrArg Subtype.val h1
   have heq : ∀ g : SL(2, ZMod 3), g ^ 4 = 1 → g ∈ S := by
     intro g hg
@@ -509,7 +456,7 @@ theorem normal_of_card_eight_sl2 (S : Subgroup SL(2, ZMod 3)) (hS : Nat.card S =
       simp [hsub x hx]
     have hcard : (Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1)).card ≤
         (Set.toFinset (S : Set SL(2, ZMod 3))).card := by
-      rw [sl2_card_pow_four, Set.toFinset_card, ← Nat.card_eq_fintype_card]
+      rw [Q3T6.q8_card_aux, Set.toFinset_card, ← Nat.card_eq_fintype_card]
       exact hS.ge
     have := Finset.eq_of_subset_of_card_le hle hcard
     have hg' : g ∈ Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1) := by simp [hg]

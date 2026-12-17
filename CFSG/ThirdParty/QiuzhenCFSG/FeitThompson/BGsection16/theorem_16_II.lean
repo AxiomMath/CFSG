@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection16.theorem_16_I
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.Order.Preorder.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -24,7 +25,7 @@ public theorem CFSG.section16_msigma_nonidentity_mem_ASet_public
     (hxne : x ≠ 1) :
     x ∈ section16ASet M U := by
   classical
-  have hxM : x ∈ M := section16_msigma_le (G := G) M hxσ
+  have hxM : x ∈ M := CFSG.section11_msigma_le (G := G) M hxσ
   have hxCent : x ∈ elementCentralizerIn (section10Msigma M) x := by
     refine ⟨hxσ, ?_⟩
     change x ∈ Subgroup.centralizer ({x} : Set G)
@@ -150,35 +151,6 @@ private theorem CFSG.section16_AZeroSet_subset_ASet_of_K_eq_bot
     simpa [N, sup_comm] using haJoin
   simpa [← hNset] using haN
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section16_mem_normalizer_singleton_of_mem_centralizer_singleton
-    {a c : G}
-    (hc : c ∈ Subgroup.centralizer ({a} : Set G)) :
-    c ∈ Subgroup.normalizer ({a} : Set G) := by
-  have hcomm : c * a = a * c :=
-    Subgroup.mem_centralizer_singleton_iff.mp hc
-  have hfix : c * a * c⁻¹ = a := by
-    calc
-      c * a * c⁻¹ = a * c * c⁻¹ := by rw [hcomm]
-      _ = a := by simp [mul_assoc]
-  change ∀ y : G, y ∈ ({a} : Set G) ↔ c * y * c⁻¹ ∈ ({a} : Set G)
-  intro y
-  constructor
-  · intro hy
-    have hy_eq : y = a := by simpa using hy
-    simp [hy_eq, hfix]
-  · intro hy
-    have hy_eq : c * y * c⁻¹ = a := by simpa using hy
-    have hfix_inv : c⁻¹ * a * c = a := by
-      have h := congrArg (fun z : G => c⁻¹ * z * c) hfix
-      simpa [mul_assoc] using h.symm
-    have hy_a : y = a := by
-      calc
-        y = c⁻¹ * (c * y * c⁻¹) * c := by group
-        _ = c⁻¹ * a * c := by rw [hy_eq]
-        _ = a := hfix_inv
-    simp [hy_a]
-
 private theorem CFSG.section16_A0_diff_A_centralizer_le
     {M K U : Subgroup G} {a : G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -192,7 +164,7 @@ private theorem CFSG.section16_A0_diff_A_centralizer_le
         (G := G) (M := M) (K := K) (U := U) hKU hKbot ha.1
     exact False.elim (ha.2 haA)
   · have hMP : M ∈ section14MFamilyP G :=
-      section16_MFamilyP_of_nontrivial_hall_kappa
+      CFSG.section15_MFamilyP_of_nontrivial_hall_kappa
         (G := G) hM hKU.1 hKbot
     have hConj :
         a ∈ section16ConjugatesOfSetBySet
@@ -216,7 +188,7 @@ private theorem CFSG.section16_A0_diff_A_centralizer_le
         _ = m⁻¹ * ((m * t * m⁻¹) * c) * m := by rw [hcComm]
         _ = t * (m⁻¹ * c * m) := by group
     have hdNorm : d ∈ Subgroup.normalizer ({t} : Set G) :=
-      section16_mem_normalizer_singleton_of_mem_centralizer_singleton
+      CFSG.typeP_mem_normalizer_singleton_of_mem_centralizer_singleton
         (G := G) (a := t) (c := d) hdCent
     have hnormSingleton :
         Subgroup.normalizer ({t} : Set G) =
@@ -234,7 +206,7 @@ private theorem CFSG.section16_A0_diff_A_centralizer_le
     have hZleM : section16ZSubgroup K (section16Kstar M K) ≤ M := by
       refine sup_le hKU.1.1 ?_
       intro z hz
-      exact section16_msigma_le (G := G) M hz.1
+      exact CFSG.section11_msigma_le (G := G) M hz.1
     have hdM : d ∈ M := hZleM hdZ
     have hc_eq : c = m * d * m⁻¹ := by
       dsimp [d]
@@ -257,7 +229,7 @@ private theorem CFSG.section16_mem_M_of_mem_AChoice
     exact hxA0.1.1
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section16_conjugateInSubgroup_top_symm
+public theorem CFSG.section16_conjugateInSubgroup_top_symm
     {x y : G}
     (hxy : section16ConjugateInSubgroup (⊤ : Subgroup G) x y) :
     section16ConjugateInSubgroup (⊤ : Subgroup G) y x := by
@@ -276,7 +248,7 @@ private theorem CFSG.section16_mem_msigma_of_conj_mem_AChoice
     y ∈ section10Msigma M := by
   classical
   have hyM : y ∈ M := section16_mem_M_of_mem_AChoice (G := G) hX hyX
-  refine section16_mem_msigma_of_primeSupport_subset (G := G) hM hyM ?_
+  refine CFSG.section14_mem_msigma_of_primeSupport_subset (G := G) hM hyM ?_
   rcases hxy with ⟨g, _hg, hgy⟩
   intro p hp
   have hp_x : p ∈ section14ElementPrimeSupport x := by
@@ -286,7 +258,7 @@ private theorem CFSG.section16_mem_msigma_of_conj_mem_AChoice
     exact ⟨hM, by
       simpa [section14MsigmaElement, section14MsigmaFamily, Set.singleton_subset_iff]
         using hxσ⟩
-  exact section16_primeSupport_subset_sigma_of_msigmaMember
+  exact CFSG.section14_primeSupport_subset_sigma_of_msigmaMember
     (G := G) (x := x) (M := M) hMx hp_x
 
 private theorem CFSG.section16_ASet_diff_msigma_conjugator_mem_M
@@ -355,7 +327,7 @@ private theorem CFSG.section16_ASet_diff_msigma_conjugator_mem_M
       simpa [huniq_w] using hMg_cont
     simpa using hsingle
   have hgNormM : g ∈ Subgroup.normalizer (M : Set G) :=
-    section16_mem_normalizer_of_conjBy_eq (G := G) hMg_eq_M
+    CFSG.mem_normalizer_of_conjBy_eq_local (G := G) hMg_eq_M
   exact hgM (by
     simpa [section16_maximal_normalizer_eq_self (G := G) hM] using hgNormM)
 
@@ -387,7 +359,7 @@ private theorem CFSG.section16_A0_diff_A_primeSupport_subset
         (G := G) (M := M) (K := K) (U := U) hKU hKbot ha.1
     exact False.elim (ha.2 haA)
   · have hMP : M ∈ section14MFamilyP G :=
-      section16_MFamilyP_of_nontrivial_hall_kappa
+      CFSG.section15_MFamilyP_of_nontrivial_hall_kappa
         (G := G) hM hKU.1 hKbot
     have hConj :
         a ∈ section16ConjugatesOfSetBySet
@@ -416,13 +388,13 @@ private theorem CFSG.section16_A0_diff_A_primeSupport_subset
     · right
       have hpSuppS : p ∈ section14ElementPrimeSupport s := by
         simpa [section14ElementPrimeSupport, subgroupPrimeSet, Nat.card_zpowers] using hp_s
-      exact section16_primeSupport_subset_sigma_of_msigmaMember
+      exact CFSG.section14_primeSupport_subset_sigma_of_msigmaMember
         (G := G) (x := s) (M := M)
         ⟨hM, by simpa [section16Kstar] using hsKstar.1⟩ hpSuppS
     · left
       have hpSuppK : p ∈ section14ElementPrimeSupport k := by
         simpa [section14ElementPrimeSupport, subgroupPrimeSet, Nat.card_zpowers] using hp_k
-      exact section16_isPiElement_of_mem_hall (G := G) hKU.1 hkK hpSuppK
+      exact CFSG.section14_isPiElement_of_mem_hall (G := G) hKU.1 hkK hpSuppK
 
 private theorem CFSG.section16_not_conjugate_ASet_diff_msigma_A0_diff_A
     {M K U : Subgroup G} {x y : G}
@@ -468,7 +440,7 @@ private theorem CFSG.section16_A0_diff_A_conjugator_mem_M
         (G := G) (M := M) (K := K) (U := U) hKU hKbot hx.1
     exact False.elim (hx.2 hxA)
   · have hMP : M ∈ section14MFamilyP G :=
-      section16_MFamilyP_of_nontrivial_hall_kappa
+      CFSG.section15_MFamilyP_of_nontrivial_hall_kappa
         (G := G) hM hKU.1 hKbot
     have hEq :=
       section16_conjugates_hatZ_eq_A0_diff_A
@@ -512,7 +484,7 @@ private theorem CFSG.section16_A0_diff_A_conjugator_mem_M
     have hZleM : Z ≤ M := by
       refine sup_le hKU.1.1 ?_
       intro z hz
-      exact section16_msigma_le (G := G) M hz.1
+      exact CFSG.section11_msigma_le (G := G) M hz.1
     have hcM : c ∈ M := hZleM hcZ
     have hg_eq : g = n * c * m⁻¹ := by
       dsimp [c]
@@ -557,7 +529,7 @@ private def CFSG.section16SubgroupConjSetoid (G : Type*) [Group G] :
       calc
         A = B.conjBy g := hAB
         _ = (C.conjBy h).conjBy g := by rw [hBC]
-        _ = C.conjBy (g * h) := section11_conjBy_conjBy (G := G) C h g
+        _ = C.conjBy (g * h) := Subgroup.conjBy_conjBy (G := G) C h g
 
 omit [IsMinCE G] in
 public theorem CFSG.section16_exists_maximalConjugacyRepresentatives :
@@ -653,7 +625,7 @@ private theorem CFSG.section16_section14N_mem_and_data
   have hRleN0 : section14R x ≤ N0 := by
     rw [hReq]
     intro y hy
-    exact section16_msigma_le (G := G) N0 hy.1
+    exact CFSG.section11_msigma_le (G := G) N0 hy.1
   have hCentInfLeN0 : elementCentralizerIn (M ⊓ N0) x ≤ N0 := by
     intro y hy
     exact hy.1.2
@@ -673,14 +645,6 @@ private theorem CFSG.section16_section14N_mem_and_data
   refine ⟨by simpa [N0] using hN0cont, ?_⟩
   intro L hL
   simpa [N0, hN0_eq] using hNdata L hL
-
-public theorem CFSG.section16_section14R_eq_bot_of_centralizer_le_public
-    {M : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    {x : G} (hx : x ∈ section10Msigma M) (hxne : x ≠ 1)
-    (hCGM : Subgroup.centralizer ({x} : Set G) ≤ M) :
-    section14R x = (⊥ : Subgroup G) :=
-  section16_section14R_eq_bot_of_centralizer_le (G := G) hM hx hxne hCGM
 
 public theorem CFSG.section16_section14N_data_of_not_centralizer_le
     {M : Subgroup G}
@@ -715,7 +679,7 @@ public theorem CFSG.section16_section14N_data_of_not_centralizer_le
     simpa [hNσ_eq] using hNF
   exact ⟨hNpack.1, hReq, hNFσ⟩
 
-private theorem CFSG.section16_theoremII_mem_msigma_of_mem_D
+public theorem CFSG.section16_theoremII_mem_msigma_of_mem_D
     {M MF K U : Subgroup G} {X : Set G}
     (hM : M ∈ section9MaximalSubgroups G)
     (_hMF : section16MFSubgroup M MF)
@@ -744,7 +708,7 @@ private theorem CFSG.section16_theoremII_mem_msigma_of_mem_D
         (section16_A0_diff_A_centralizer_le
           (G := G) (M := M) (K := K) (U := U) hM hKU15 ⟨hxA0, hxA⟩)
 
-private theorem CFSG.section16_theoremII_canonical_D_data
+public theorem CFSG.section16_theoremII_canonical_D_data
     {M MF K U : Subgroup G} {X : Set G}
     (hM : M ∈ section9MaximalSubgroups G)
     (hMF : section16MFSubgroup M MF)
@@ -980,7 +944,7 @@ private theorem CFSG.section16_mf_le_derived_of_maximal
       _hProperBranch⟩
   exact hMFleSigma.trans hSigmaLeDerived
 
-private theorem CFSG.section16_mf_isPiSubgroup_sigma_of_maximal
+public theorem CFSG.section16_mf_isPiSubgroup_sigma_of_maximal
     {M MF : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
     (hMF : section16MFSubgroup M MF) :
@@ -1145,7 +1109,7 @@ private theorem CFSG.section16_theoremII_supportDataForRep_isPiSubgroup_sigma_re
         (G := G) (hPspec.1.1) (hPspec.2.1)
   have hPM_eq : P.M = R.conjBy g := by
     simpa [P, section16_theoremII_supportDataOf] using hNg
-  rw [hPM_eq, section16_sigmaPrimes_conjBy (G := G) R g] at hPpi
+  rw [hPM_eq, CFSG.section14_sigmaPrimes_conjBy (G := G) R g] at hPpi
   change IsPiSubgroup (G := G) (section10SigmaPrimes R) P.H
   exact hPpi
 
@@ -1222,7 +1186,7 @@ public theorem CFSG.section16_AZeroSet_conj_mem_of_mem_M
   rcases hx with ⟨hxHat, hxNotConj, hxne⟩
   have hMconj :
       M.conjBy m = M :=
-    section11_conjBy_eq_of_mem_normalizer (H := M) (Subgroup.le_normalizer hm)
+    CFSG.conjBy_eq_of_mem_normalizer_local (H := M) (Subgroup.le_normalizer hm)
   have hxM : x ∈ M := hxHat.1
   have hyM : m * x * m⁻¹ ∈ M := by
     exact M.mul_mem (M.mul_mem hm hxM) (M.inv_mem hm)
@@ -1285,7 +1249,7 @@ private theorem CFSG.section16_theoremII_D_conj_mem_of_mem_M
     section16_theoremII_mem_msigma_of_mem_D (G := G) hM hMF hKU hX x hxD
   have hMconj :
       M.conjBy m = M :=
-    section11_conjBy_eq_of_mem_normalizer (H := M) (Subgroup.le_normalizer hm)
+    CFSG.conjBy_eq_of_mem_normalizer_local (H := M) (Subgroup.le_normalizer hm)
   have hyσ0 :
       m * x * m⁻¹ ∈ section10Msigma (M.conjBy m) :=
     section16_mem_msigma_conjBy (G := G) hM (a := m) hxσ
@@ -1318,14 +1282,6 @@ private theorem CFSG.section16_theoremII_D_conj_mem_of_mem_M
       M.mul_mem (M.mul_mem (M.inv_mem hm) hmcM) hm
     simpa [mul_assoc] using hback
 
-private theorem CFSG.section16_section14N_mem_of_nonsingleton
-    {x : G} (hx : x ≠ 1)
-    (hσ : (section14MsigmaElement x).Nonempty)
-    (hcard : 1 < Nat.card {M : Subgroup G // M ∈ section14MsigmaElement x}) :
-    section14N x ∈
-      section9MaximalSubgroupsContaining (Subgroup.centralizer ({x} : Set G)) := by
-  exact section14N_mem_of_nonsingleton (G := G) hx hσ hcard
-
 private theorem CFSG.section16_section14N_conjBy_of_theoremII_D
     {M MF K U : Subgroup G} {X : Set G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -1350,7 +1306,7 @@ private theorem CFSG.section16_section14N_conjBy_of_theoremII_D
   have hNxcont :
       section14N x ∈
         section9MaximalSubgroupsContaining (Subgroup.centralizer ({x} : Set G)) :=
-    section16_section14N_mem_of_nonsingleton (G := G) hxne hσx hcardx
+    CFSG.section14N_mem_of_nonsingleton (G := G) hxne hσx hcardx
   have hyD : y ∈ section16TheoremIIDSet M X := by
     simpa [y] using
       section16_theoremII_D_conj_mem_of_mem_M
@@ -1369,7 +1325,7 @@ private theorem CFSG.section16_section14N_conjBy_of_theoremII_D
   have hNycont :
       section14N y ∈
         section9MaximalSubgroupsContaining (Subgroup.centralizer ({y} : Set G)) :=
-    section16_section14N_mem_of_nonsingleton (G := G) hyne hσy hcardy
+    CFSG.section14N_mem_of_nonsingleton (G := G) hyne hσy hcardy
   have hNxconjcont :
       (section14N x).conjBy m ∈
         section9MaximalSubgroupsContaining (Subgroup.centralizer ({y} : Set G)) := by
@@ -1488,7 +1444,7 @@ private theorem CFSG.section16_AZeroSet_subset_msigma_of_kappa_tau2_empty
       rcases hsupp hp with hpκ | hpσ
       · simp [hκ] at hpκ
       · exact hpσ
-    exact section16_mem_msigma_of_primeSupport_subset (G := G) hM ha.1.1 hsuppσ
+    exact CFSG.section14_mem_msigma_of_primeSupport_subset (G := G) hM ha.1.1 hsuppσ
 
 private theorem CFSG.section16_mem_msigma_of_mem_AChoice_of_kappa_tau2_empty
     {M K U : Subgroup G} {X : Set G}
@@ -1550,35 +1506,6 @@ private noncomputable def CFSG.section16_conjByMulEquiv
     (H : Subgroup G) (g : G) :
     H ≃* H.conjBy g := by
   exact (MulAut.conj g).subgroupMap H
-
-omit [IsMinCE G] in
-private theorem CFSG.section16_primeRank_conjBy_eq
-    (H : Subgroup G) (q : ℕ) (g : G) :
-    primeRank q (H.conjBy g) = primeRank q H := by
-  classical
-  let e : H ≃* H.conjBy g := section16_conjByMulEquiv (G := G) H g
-  exact le_antisymm
-    (section10_primeRank_le_of_equiv_pre (R := H) (S := H.conjBy g) q e)
-    (section10_primeRank_le_of_equiv_pre (R := H.conjBy g) (S := H) q e.symm)
-
-omit [IsMinCE G] in
-private theorem CFSG.section16_tau2Primes_conjBy
-    (H : Subgroup G) (g : G) :
-    section12Tau2Primes (H.conjBy g) = section12Tau2Primes H := by
-  ext p
-  constructor <;> intro hp
-  · rw [section12Tau2Primes] at hp ⊢
-    refine ⟨?_, ?_⟩
-    · intro hpσ
-      exact hp.1 (by
-        simpa [section16_sigmaPrimes_conjBy (G := G) H g] using hpσ)
-    · simpa [section16_primeRank_conjBy_eq (G := G) H p.val g] using hp.2
-  · rw [section12Tau2Primes] at hp ⊢
-    refine ⟨?_, ?_⟩
-    · intro hpσ
-      exact hp.1 (by
-        simpa [section16_sigmaPrimes_conjBy (G := G) H g] using hpσ)
-    · simpa [section16_primeRank_conjBy_eq (G := G) H p.val g] using hp.2
 
 private theorem CFSG.section16_theoremII_supportList_centralizer_coprime
     {M MF K U : Subgroup G} {X : Set G}
@@ -1689,7 +1616,7 @@ private theorem CFSG.section16_theoremII_supportList_centralizer_coprime
           _hbeta, _hcomp, _hNF_or_P2⟩
       have hrTauP : r ∈ section12Tau2Primes P.M := hSuppTauP hrSupp
       have hrTauPg : r ∈ section12Tau2Primes (P.M.conjBy g) := by
-        simpa [section16_tau2Primes_conjBy (G := G) P.M g] using hrTauP
+        simpa [CFSG.section14_tau2Primes_conjBy (G := G) P.M g] using hrTauP
       have hrTauM : r ∈ section12Tau2Primes M := by
         simpa [hPgM] using hrTauPg
       simp [hτ2empty] at hrTauM
@@ -1999,7 +1926,7 @@ private theorem CFSG.section16_theoremII_supportList_coverage
       (section14N x).conjBy (g0 * gx⁻¹)
           = (R.conjBy gx).conjBy (g0 * gx⁻¹) := by rw [hNxR]
       _ = R.conjBy ((g0 * gx⁻¹) * gx) := by
-            rw [section11_conjBy_conjBy]
+            rw [Subgroup.conjBy_conjBy]
       _ = R.conjBy g0 := by simp [mul_assoc]
       _ = section14N x0 := hNx0R.symm
       _ = P.M := hPM_eq.symm
@@ -2236,39 +2163,6 @@ private theorem CFSG.section16_theoremII_supporting_system
   · exact section16_theoremII_supportList_typeII_consequence
       (G := G) hM hMF hKU hX
 
-/-- In the notation of Theorem II, every element of `D` lies in `M_sigma`. -/
-public theorem CFSG.theorem_16_II_mem_msigma_of_mem_D
-    {M MF K U : Subgroup G} {X : Set G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hKU : section16KUData M K U)
-    (hX : section16AChoice M K U X) :
-    ∀ x : G, x ∈ section16TheoremIIDSet M X → x ∈ section10Msigma M :=
-  section16_theoremII_mem_msigma_of_mem_D (G := G) hM hMF hKU hX
-
-/-- Canonical exact supporting data for an element of the Theorem II `D`-set. -/
-public theorem CFSG.theorem_16_II_canonical_D_data
-    {M MF K U : Subgroup G} {X : Set G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hKU : section16KUData M K U)
-    (hX : section16AChoice M K U X)
-    {x : G} (hxD : x ∈ section16TheoremIIDSet M X) :
-    let N : Subgroup G := section14N x
-    ∃ NK NU : Subgroup G,
-      N ∈ section9MaximalSubgroupsContaining (Subgroup.centralizer ({x} : Set G)) ∧
-        section16MFSubgroup N (section10Msigma N) ∧
-          section16KUData N NK NU ∧
-            x ∈ section16ASet N NU \ (section10Msigma N : Set G) ∧
-              (section16TypeI N (section10Msigma N) ∨
-                section16TypeII N (section10Msigma N)) ∧
-                section12ComplementIn N (section10Msigma N) (M ⊓ N) ∧
-                  (section16TypeII N (section10Msigma N) →
-                    section16FrobeniusWithCyclicComplement M MF ∧
-                      section16TypeI M MF ∧
-                        ¬ section16TISubset (MF : Set G)) :=
-  section16_theoremII_canonical_D_data (G := G) hM hMF hKU hX hxD
-
 /-- The Theorem D complement in the exact supporting subgroup attached to
 an element of the Theorem II `D`-set. -/
 public theorem CFSG.theorem_16_II_canonical_theoremDComplement
@@ -2282,10 +2176,10 @@ public theorem CFSG.theorem_16_II_canonical_theoremDComplement
     section16TheoremDComplement M x (elementCentralizerIn (section10Msigma N) x) := by
   classical
   dsimp
-  rcases theorem_16_II_canonical_D_data (G := G) hM hMF hKU hX hxD with
+  rcases CFSG.section16_theoremII_canonical_D_data (G := G) hM hMF hKU hX hxD with
     ⟨_NK, _NU, hNcont, _hNF, _hNKU, _hxA, _hType, _hComp, _hTypeII⟩
   have hxσ : x ∈ section10Msigma M :=
-    theorem_16_II_mem_msigma_of_mem_D (G := G) hM hMF hKU hX x hxD
+    CFSG.section16_theoremII_mem_msigma_of_mem_D (G := G) hM hMF hKU hX x hxD
   rcases (theorem_16_D (G := G) hM hMF hKU).2.2 x hxσ hxD.2.1 with
     ⟨R, hRcomp, hR⟩
   rcases hR hxD.2.2 with
@@ -2317,10 +2211,10 @@ public theorem CFSG.theorem_16_II_canonical_support_coprime
   classical
   dsimp
   intro y hyX
-  rcases theorem_16_II_canonical_D_data (G := G) hM hMF hKU hX hxD with
+  rcases CFSG.section16_theoremII_canonical_D_data (G := G) hM hMF hKU hX hxD with
     ⟨_NK, _NU, hNcont, hNMF, _hNKU, _hxA, _hType, _hComp, _hTypeII⟩
   have hxσM : x ∈ section10Msigma M :=
-    theorem_16_II_mem_msigma_of_mem_D (G := G) hM hMF hKU hX x hxD
+    CFSG.section16_theoremII_mem_msigma_of_mem_D (G := G) hM hMF hKU hX x hxD
   have hMx : M ∈ section14MsigmaElement x := by
     exact ⟨hM, by simpa [section14MsigmaElement, section14MsigmaFamily,
       Set.singleton_subset_iff] using hxσM⟩
@@ -2396,7 +2290,7 @@ public theorem CFSG.theorem_16_II_canonical_support_coprime
       have hrTauN : r ∈ section12Tau2Primes (section14N x) :=
         hSuppTauN hrSupp
       have hrTauNg : r ∈ section12Tau2Primes ((section14N x).conjBy g) := by
-        simpa [section16_tau2Primes_conjBy (G := G) (section14N x) g] using
+        simpa [CFSG.section14_tau2Primes_conjBy (G := G) (section14N x) g] using
           hrTauN
       have hrTauM : r ∈ section12Tau2Primes M := by
         simpa [hNgM] using hrTauNg

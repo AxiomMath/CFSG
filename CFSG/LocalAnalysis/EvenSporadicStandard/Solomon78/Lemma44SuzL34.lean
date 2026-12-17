@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 public import CFSG.LieType.Steinberg.CentralExt.PSLSmall
 public import Certificates.Certificate10741
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz10741F
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
 private theorem suzL34PtsOK_spec :
     suzL34Pts.size = 42 ∧ (∀ i : Fin 42, suzL34Pts[i.val]! < 1782) ∧
       suzL34Pts.toList.Nodup := by
-  have h := Certificates.certificate10741
+  have h := CertificateChecks.KernelSpor.S26990.check10741
   simp only [suzL34Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨hpts, _⟩, _⟩, _⟩ := h
   simp only [suzL34PtsOK, Bool.and_eq_true, decide_eq_true_eq] at hpts
@@ -36,7 +37,7 @@ private theorem suzL34RestrOK_spec {t g : Array Nat}
 private theorem suzL34RestrA :
     ∀ i : Fin 42, suzL34TA[i.val]! < 42 ∧
       suzL34Pts[suzL34TA[i.val]!]! = suzArrA[suzL34Pts[i.val]!]! := by
-  have h := Certificates.certificate10741
+  have h := CertificateChecks.KernelSpor.S26990.check10741
   simp only [suzL34Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨_, hA⟩, _⟩, _⟩ := h
   exact suzL34RestrOK_spec hA
@@ -44,7 +45,7 @@ private theorem suzL34RestrA :
 private theorem suzL34RestrB :
     ∀ i : Fin 42, suzL34TB[i.val]! < 42 ∧
       suzL34Pts[suzL34TB[i.val]!]! = suzArrB[suzL34Pts[i.val]!]! := by
-  have h := Certificates.certificate10741
+  have h := CertificateChecks.KernelSpor.S26990.check10741
   simp only [suzL34Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨_, _⟩, hB⟩, _⟩ := h
   exact suzL34RestrOK_spec hB
@@ -52,7 +53,7 @@ private theorem suzL34RestrB :
 private theorem suzL34Words_spec :
     suzL34WordTab suzL34G1 = g₁T ∧ suzL34WordTab suzL34G2 = g₂T ∧
       suzL34WordTab suzL34G3 = g₃T := by
-  have h := Certificates.certificate10741
+  have h := CertificateChecks.KernelSpor.S26990.check10741
   simp only [suzL34Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨_, _⟩, _⟩, hwords⟩ := h
   simp only [suzL34WordsOK, Bool.and_eq_true, beq_iff_eq] at hwords

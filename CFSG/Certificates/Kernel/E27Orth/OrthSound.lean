@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.E27Orth.Orth
 public import CFSG.Certificates.Kernel.E27Orth.Sound
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.OrthModel
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Misc.Spec.F2Mat
 
 public section
 
@@ -17,13 +21,6 @@ theorem allBlk_of {b : ℕ} {f : ℕ → Bool} : ∀ {len : ℕ},
     change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
     rw [h len (by omega)]
     exact allBlk_of fun l hl => h l (by omega)
-
-theorem rec_sum (f : ℕ → ℕ) : ∀ m, (Nat.rec (motive := fun _ => ℕ) 0
-    (fun i acc => Nat.add acc (f i)) m : ℕ) = ∑ t ∈ Finset.range m, f t
-  | 0 => rfl
-  | m + 1 => by
-    rw [Finset.sum_range_succ, ← rec_sum f m]
-    rfl
 
 theorem bit_lt (x k : ℕ) : bit x k < 2 := by
   change (x >>> k) &&& 1 < 2
@@ -136,15 +133,15 @@ theorem qf_add {n : ℕ} (A B : Matrix (Fin n) (Fin n) (ZMod 2)) (v : Fin n → 
 theorem qOK_spec {n U X : ℕ} (h : qOK n U X = true) (v : Fin n → ZMod 2) :
     qf (pkMat n U) (pkMat n X *ᵥ v) = qf (pkMat n U) v := by
   unfold qOK at h
-  rw [sB_eq] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   have hM : pkMat n (Nat.xor (mulF2 n (mulF2 n (trF2 n X) U) X) U) =
       (pkMat n X).transpose * pkMat n U * pkMat n X + pkMat n U := by
     rw [pkMat_xor, pkMat_mulF2, pkMat_mulF2, pkMat_trF2]
-  have hd := diag_of_land ((beq_iff _ _).1 h1)
+  have hd := diag_of_land ((nat_beq_iff _ _).1 h1)
   have hs : (pkMat n (Nat.xor (mulF2 n (mulF2 n (trF2 n X) U) X) U)).transpose =
       pkMat n (Nat.xor (mulF2 n (mulF2 n (trF2 n X) U) X) U) := by
-    rw [← pkMat_trF2, (beq_iff _ _).1 h2]
+    rw [← pkMat_trF2, (nat_beq_iff _ _).1 h2]
   have h0 := qf_alt hd hs v
   rw [hM, qf_add] at h0
   rw [qf_mulVec]
@@ -161,12 +158,12 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → ZMod 2) → ZMod
 theorem orth_sound {U X Xi : ℕ} (hQ : ∀ v, Q v = qf (pkMat n U) (v ∘ e.symm))
     (h : orthI n U X Xi = true) : ∃ x : OrthN Q, matO Q e x = pkMat n X := by
   unfold orthI at h
-  rw [sB_eq] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
   refine exists_of_orth Q e (Xi := pkMat n Xi) ?_ ?_ ?_
-  · rw [← pkMat_mulF2, (beq_iff _ _).1 h1, pkMat_oneF2]
-  · rw [← pkMat_mulF2, (beq_iff _ _).1 h2, pkMat_oneF2]
+  · rw [← pkMat_mulF2, (nat_beq_iff _ _).1 h1, pkMat_oneF2]
+  · rw [← pkMat_mulF2, (nat_beq_iff _ _).1 h2, pkMat_oneF2]
   · intro v
     rw [hQ, hQ, Matrix.submatrix_mulVec_equiv, Function.comp_assoc, Equiv.self_comp_symm,
       Function.comp_id]
@@ -181,7 +178,7 @@ theorem om_sound {U x y yi : ℕ} (hQ : ∀ v, Q v = qf (pkMat n U) (v ∘ e.sym
     (h : omI n U x y yi = true) :
     ∃ x' : OrthN Q, matO Q e x' = pkMat n x ∧ (x' : GL ι (ZMod 2)) ∈ StatedOmega Q := by
   unfold omI at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨hx, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hy, hrel⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
   obtain ⟨x', hx'⟩ := orth_sound Q e hQ hx
@@ -192,8 +189,8 @@ theorem om_sound {U x y yi : ℕ} (hQ : ∀ v, Q v = qf (pkMat n U) (v ∘ e.sym
     rw [pow8_eq]
   have hinv : pkMat n x * pkMat n x ^ 8 = 1 := by
     unfold orthI at hx
-    rw [sB_eq] at hx
-    rw [← h8, ← pkMat_mulF2, (beq_iff _ _).1 ((CFSG.KS.bAnd_iff _ _).1 hx).1, pkMat_oneF2]
+    rw [KC.C690.gcSB] at hx
+    rw [← h8, ← pkMat_mulF2, (nat_beq_iff _ _).1 ((CFSG.KS.bAnd_iff _ _).1 hx).1, pkMat_oneF2]
   have hx9 : x' ^ 9 = 1 := by
     apply matO_injective Q e
     rw [map_pow, map_one, hx', pow_succ']
@@ -201,7 +198,7 @@ theorem om_sound {U x y yi : ℕ} (hQ : ∀ v, Q v = qf (pkMat n U) (v ∘ e.sym
   have hyx : y' * x' = x' ^ 8 * y' := by
     apply matO_injective Q e
     rw [map_mul, map_mul, map_pow, hy', hx', ← h8, ← pkMat_mulF2, ← pkMat_mulF2,
-      (beq_iff _ _).1 hrel]
+      (nat_beq_iff _ _).1 hrel]
   refine ⟨x', hx', ?_⟩
   have hxN : (x' : GL ι (ZMod 2)) ∈ OrthN Q := x'.2
   have hyN : (y' : GL ι (ZMod 2)) ∈ OrthN Q := y'.2
@@ -250,7 +247,7 @@ theorem mulVec_entry {n : ℕ} (hn : 0 < n) (X k : ℕ) (i : Fin n) :
 theorem test_iff {n X k : ℕ} (hn : 0 < n) (hk : k < 2 ^ n) :
     Nat.beq (colF2 n (mulF2 n X (spreadF2 n k)) 0) k = true ↔
       pkMat n X *ᵥ vecB k = vecB k := by
-  rw [beq_iff, eq_iff_bits (colF2_lt _ _ _) hk]
+  rw [nat_beq_iff, eq_iff_bits (colF2_lt _ _ _) hk]
   constructor
   · intro h
     funext i
@@ -337,7 +334,7 @@ theorem beq_one_false (hρ : Function.Injective ρ) (hone : pkMat n one = 1) {x 
   intro e
   apply h1
   apply hρ
-  rw [hx, (beq_iff _ _).1 e, hone, map_one]
+  rw [hx, (nat_beq_iff _ _).1 e, hone, map_one]
 
 theorem cen_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one = 1)
     {g : ℕ → H} {m c0 : ℕ} {G : ℕ → ℕ}
@@ -349,7 +346,7 @@ theorem cen_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one
   obtain ⟨i, hi, rfl⟩ := hsurj c hc
   have h := hcen i hi
   unfold cenI at h
-  rw [sB_eq] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨hcn, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   have hcn' := CFSG.KS.allN_spec hcn
   have hcomm : allBlk (nat_lit 0) (fun j => Nat.beq (mulF2 n (G j) (E i))
@@ -359,7 +356,7 @@ theorem cen_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one
     obtain ⟨c1, c2⟩ := (CFSG.KS.bAnd_iff _ _).1 (hcn' j hj)
     have e0 : Nat.add 0 j = j := Nat.zero_add j
     rw [e0]
-    apply (beq_iff _ _).2
+    apply (nat_beq_iff _ _).2
     apply eqN c1 c2
     rw [pkMat_mulF2, pkMat_mulF2, ← (hg j hj).2, ← (hX i hi).2, ← map_mul, ← map_mul,
       hcom _ (hg j hj).1]
@@ -369,7 +366,7 @@ theorem cen_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one
   dsimp only at h2
   unfold fixG
   rw [(hX i hi).2, ← fixK_eq hn]
-  exact (beq_iff _ _).1 h2
+  exact (nat_beq_iff _ _).1 h2
 
 variable {c0 nF : ℕ} {F Fm : ℕ → ℕ}
 
@@ -382,12 +379,12 @@ theorem fs_mem (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one = 
   obtain ⟨i, hi, rfl⟩ := hsurj x hx
   have h := hfs i hi
   unfold fsI at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   cases hf0 : Nat.beq (Fm i) (nat_lit 0)
   · rw [hf0] at h
     dsimp only at h
     obtain ⟨hs, hF⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    exact ⟨_, (blt_iff _ _).1 hs, i, hi, (beq_iff _ _).1 hF, rfl⟩
+    exact ⟨_, (cent_blt _ _).1 hs, i, hi, (nat_beq_iff _ _).1 hF, rfl⟩
   · rw [hf0] at h
     dsimp only at h
     exfalso
@@ -398,7 +395,7 @@ theorem fs_mem (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one = 
       dsimp only at h
       obtain ⟨c2, c3⟩ := (CFSG.KS.bAnd_iff _ _).1 h
       have : Nat.beq (mulF2 n (E i) (mulF2 n (E i) (E i))) one = true := by
-        apply (beq_iff _ _).2
+        apply (nat_beq_iff _ _).2
         apply eqN c3 hcone
         rw [pkMat_mulF2, pkMat_mulF2, hone, ← (hX i hi).2, ← map_mul, ← map_mul, ← pow_three,
           h3, map_one]
@@ -407,7 +404,7 @@ theorem fs_mem (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n one = 
     · rw [hy] at h
       dsimp only at h
       have : Nat.beq (fixK n (E i)) c0 = true := by
-        apply (beq_iff _ _).2
+        apply (nat_beq_iff _ _).2
         rw [fixK_eq hn, ← (hX i hi).2]
         exact hf
       rw [this] at h
@@ -453,7 +450,7 @@ theorem pair_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n on
   have h := hpair _ hq
   unfold pairI at h
   rw [e1, e2, hFs, hFt] at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   have hρa := (hX ia hia).2
   have hρb := (hX ib hib).2
   cases hc : Nat.beq (mulF2 n (E ia) (E ib)) (mulF2 n (E ib) (E ia))
@@ -461,7 +458,7 @@ theorem pair_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n on
     dsimp only at h
     obtain ⟨c1, c2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     have : Nat.beq (mulF2 n (E ia) (E ib)) (mulF2 n (E ib) (E ia)) = true := by
-      apply (beq_iff _ _).2
+      apply (nat_beq_iff _ _).2
       apply eqN c1 c2
       rw [pkMat_mulF2, pkMat_mulF2, ← hρa, ← hρb, ← map_mul, ← map_mul, hab]
     rw [hc] at this
@@ -474,7 +471,7 @@ theorem pair_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n on
     rw [Bool.eq_false_iff]
     intro e
     apply hbz
-    have : X ib = X ia := hρ (by rw [hρa, hρb, (beq_iff _ _).1 e])
+    have : X ib = X ia := hρ (by rw [hρa, hρb, (nat_beq_iff _ _).1 e])
     rw [this]
     exact mem_zpowers _
   rw [hba] at h
@@ -483,7 +480,7 @@ theorem pair_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n on
     rw [Bool.eq_false_iff]
     intro e
     apply hbz
-    have : X ib = X ia ^ 2 := hρ (by rw [hρb, (beq_iff _ _).1 e, pkMat_mulF2, map_pow, hρa, sq])
+    have : X ib = X ia ^ 2 := hρ (by rw [hρb, (nat_beq_iff _ _).1 e, pkMat_mulF2, map_pow, hρa, sq])
     rw [this]
     exact npow_mem_zpowers _ 2
   rw [hba2] at h
@@ -499,14 +496,14 @@ theorem pair_sound (hn : 0 < n) (hρ : Function.Injective ρ) (hone : pkMat n on
   refine ⟨k1, k2, fun e => ?_, fun e => ?_⟩
   · have : Nat.beq (mulF2 n (pw3 n one (E ia) (Nat.div (Pw (nF * s + t)) (nat_lit 3)))
         (pw3 n one (E ib) (Nat.mod (Pw (nF * s + t)) (nat_lit 3)))) one = true := by
-      apply (beq_iff _ _).2
+      apply (nat_beq_iff _ _).2
       apply eqN hcp hcone
       rw [← hρp, e, map_one, hone]
     rw [this] at hp1
     exact absurd hp1 Bool.false_ne_true
   · have : Nat.beq (fixK n (mulF2 n (pw3 n one (E ia) (Nat.div (Pw (nF * s + t)) (nat_lit 3)))
         (pw3 n one (E ib) (Nat.mod (Pw (nF * s + t)) (nat_lit 3))))) c0 = true := by
-      apply (beq_iff _ _).2
+      apply (nat_beq_iff _ _).2
       rw [fixK_eq hn, ← hρp]
       exact e
     rw [this] at hpf
@@ -523,7 +520,7 @@ theorem cover_sound (hρ : Function.Injective ρ) (hone : pkMat n one = 1)
   obtain ⟨i, hi, rfl⟩ := hsurj s hs
   have h := hcov i hi
   unfold coverI at h
-  simp only [sB_eq] at h
+  simp only [KC.C690.gcSB] at h
   rw [beq_one_false hρ hone (hX i hi).2 h1] at h
   dsimp only at h
   cases hy : Nat.beq (mulF2 n (E i) (mulF2 n (E i) (E i))) one
@@ -531,7 +528,7 @@ theorem cover_sound (hρ : Function.Injective ρ) (hone : pkMat n one = 1)
     dsimp only at h
     obtain ⟨c2, c3⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     have : Nat.beq (mulF2 n (E i) (mulF2 n (E i) (E i))) one = true := by
-      apply (beq_iff _ _).2
+      apply (nat_beq_iff _ _).2
       apply eqN c3 hcone
       rw [pkMat_mulF2, pkMat_mulF2, hone, ← (hX i hi).2, ← map_mul, ← map_mul, ← pow_three,
         h3, map_one]
@@ -541,12 +538,12 @@ theorem cover_sound (hρ : Function.Injective ρ) (hone : pkMat n one = 1)
   dsimp only at h
   obtain ⟨hw, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hb, he⟩ := (CFSG.KS.bAnd_iff _ _).1 h4
-  obtain ⟨x, hx⟩ := hW _ ((blt_iff _ _).1 hw)
-  have hb' := hXB _ ((blt_iff _ _).1 hb)
+  obtain ⟨x, hx⟩ := hW _ ((cent_blt _ _).1 hw)
+  have hb' := hXB _ ((cent_blt _ _).1 hb)
   refine ⟨x, ?_⟩
   have hc : x * X i = XB (Nat.land (Cv i) (nat_lit 65535)) * x := by
     apply hρ
-    rw [map_mul, map_mul, hx, (hX i hi).2, hb'.2, ← pkMat_mulF2, ← pkMat_mulF2, (beq_iff _ _).1 he]
+    rw [map_mul, map_mul, hx, (hX i hi).2, hb'.2, ← pkMat_mulF2, ← pkMat_mulF2, (nat_beq_iff _ _).1 he]
   rw [hc, mul_inv_cancel_right]
   exact hb'.1
 
@@ -569,9 +566,9 @@ theorem comm_sound (hρ : Function.Injective ρ) {m : ℕ} {g : ℕ → H} {G : 
       change (m * j + k) % m = k
       rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hk]
     rw [e1, e2] at hc
-    simp only [sB_eq] at hc
+    simp only [KC.C690.gcSB] at hc
     apply hρ
-    rw [map_mul, map_mul, hg j hj, hg k hk, ← pkMat_mulF2, ← pkMat_mulF2, (beq_iff _ _).1 hc]
+    rw [map_mul, map_mul, hg j hj, hg k hk, ← pkMat_mulF2, ← pkMat_mulF2, (nat_beq_iff _ _).1 hc]
   have h1 : gS m g ≤ centralizer {x | ∃ j < m, g j = x} := by
     rw [Subgroup.closure_le]
     intro a ha

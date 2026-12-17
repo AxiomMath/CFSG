@@ -887,7 +887,7 @@ public theorem hkt_same_prime_fixedPoint_quotient_contradiction
   have hβ_card : Nat.card (Subgroup.zpowers β) = p :=
     natCard_zpowers_eq_prime_of_orderOf_eq β hβ_order
   have hβ_cyclic : IsCyclic (Subgroup.zpowers β) :=
-    isCyclic_zpowers β
+    Subgroup.isCyclic_zpowers β
   have hβ_pgroup : IsPGroup p (Subgroup.zpowers β) :=
     isPGroup_zpowers_of_orderOf_eq_prime β hβ_order
   have hβ_regular : ActsRegularly (Subgroup.zpowers β) N :=

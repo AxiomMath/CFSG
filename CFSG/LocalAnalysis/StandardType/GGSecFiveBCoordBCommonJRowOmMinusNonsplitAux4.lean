@@ -48,6 +48,9 @@ import CFSG.RankThree.PartOne.KF.ClsPSL
 import CFSG.RankThree.PartOne.KF.SymCtxMatrix
 import CFSG.RankThree.PartOne.KF.ToralQuot
 import CFSG.RankThree.PartOne.S11c.Sec66PSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -496,7 +499,7 @@ private theorem exists_coherentFrame_sparse {K : Type} [Field K] [Finite K] [Cha
         exact e.apply_symm_apply _
       _ = τf (Pi.mulSingle i (Multiplicative.ofAdd z)) := by rw [hf_eq]
       _ = (τf (Pi.mulSingle i (Multiplicative.ofAdd 1))) ^ z.val := by
-        rw [SpCoord.mulSingle_ofAdd_eq_pow, map_pow]
+        rw [mulSingle_ofAdd_eq_pow, map_pow]
       _ = (ef' i) ^ z.val := by rw [hτfgen i]
   exact ⟨U, ef', u, cc, t, hC, i, z, hz, by simpa [x] using hx_eq⟩
 
@@ -617,8 +620,8 @@ theorem ggCommonJRowOmMinusNonsplit_sparse {K : Type} [Field K] [Finite K] {p m 
     change IsElemAbelian p (T.map e.toMonoidHom)
     exact hT_ea.map e.toMonoidHom
   have hE_card : Nat.card E = p ^ m :=
-    (CFSG.StandardType.natCard_map_mulEquiv e T).trans hT_card
-  have hscE := CFSG.StandardType.selfCent_map_mulEquiv e hscT
+    (LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv e T).trans hT_card
+  have hscE := selfCent_map_mulEquiv e hscT
   have hdim : Module.finrank K (LargeEvenMinusIdx m → K) = 2 * (m + 1) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum,
       Fintype.card_fin, Fintype.card_fin]
@@ -635,7 +638,7 @@ theorem ggCommonJRowOmMinusNonsplit_sparse {K : Type} [Field K] [Finite K] {p m 
   have hJ' : IsComponentOf J' (Subgroup.centralizer ({x} : Set ↥(orthDerived Q))) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ
       e.toMonoidHom e.injective
-    rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e (τ g)] at h
+    rw [Walter.map_centralizer_singleton_mulEquiv e (τ g)] at h
     change IsComponentOf J' (Subgroup.centralizer ({x} : Set ↥(orthDerived Q)))
     exact h
   have hJq : CFSG.IsQuasisimple ↥J :=

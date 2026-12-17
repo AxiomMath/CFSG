@@ -11,7 +11,7 @@ open CFSG.KC CFSG.KC.KDense CFSG.KC.KStep
 
 theorem kok_cons {a : ℕ} {t : List ℕ} : kok (a :: t) = true ↔ a < 31 ∧ kok t = true := by
   change andB (Nat.blt a 31) (kok t) = true ↔ _
-  rw [andB_eq', Bool.and_eq_true, Nat.blt_eq]
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq]
 
 theorem kcode_cons (a : ℕ) (t : List ℕ) : kcode (a :: t) = a + 1 + 32 * kcode t := rfl
 
@@ -36,7 +36,7 @@ theorem listEq_self : ∀ l : List ℕ, listEq l l = true
   | [] => rfl
   | x :: l => by
     change andB (Nat.beq x x) (listEq l l) = true
-    simp only [andB_eq', Nat.beq_refl, listEq_self l, Bool.and_self]
+    simp only [Fi24G2eS.andB_eqE, Nat.beq_refl, listEq_self l, Bool.and_self]
 
 theorem findIdx_of {l : List ℕ} : ∀ {ls : List (List ℕ)} {i : ℕ} (hi : i < ls.length),
     ls[i] = l → (∀ j (hj : j < i), ls[j]'(by omega) ≠ l) → findIdx l ls = (true, i)
@@ -63,7 +63,7 @@ theorem tabChk_spec {CT SC PI N : ℕ} : ∀ {ks : List (List ℕ)} {j : ℕ}, t
   | x :: ks, j, h, i, hi => by
     change andB (andB (kok x) (andB (Nat.beq (fldW CT 128 j) (kcode x))
         (Nat.beq (fldW PI 11 (bsr SC N (kcode x) 11 0)) j))) (tabChk CT SC PI N ks (j + 1)) = true at h
-    rw [andB_eq', andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+    rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
       Nat.beq_eq, Nat.beq_eq] at h
     rcases i with _ | i
     · exact ⟨h.1.1, h.1.2.1, h.1.2.2⟩
@@ -81,7 +81,7 @@ theorem lookT_eq {CT SC PI N : ℕ} {ks : List (List ℕ)} (hT : tabChk CT SC PI
   generalize hI : fldW PI 11 (bsr SC N (kcode l) 11 0) = i
   rcases hc : andB (Nat.blt i N) (andB (kok l) (Nat.beq (fldW CT 128 i) (kcode l)))
   · rfl
-  · rw [andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
+  · rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
     obtain ⟨hiN, hkl, hcl⟩ := hc
     have hi : i < ks.length := by omega
     obtain ⟨hk, hct, -⟩ := tabChk_spec hT i hi

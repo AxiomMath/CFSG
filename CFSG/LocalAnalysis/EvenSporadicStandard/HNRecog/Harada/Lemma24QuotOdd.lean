@@ -6,18 +6,11 @@ public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 
-private theorem oddCore_eq_pPrimeCore_two (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp
-
 theorem oddCore_normal_eq_bot {Q : Type} [Group Q] [Finite Q]
     (hO : ∀ N : Subgroup Q, N.Normal → Odd (Nat.card N) → N = ⊥) (X : Subgroup Q) [X.Normal] :
     CFSG.oddCore ↥X = ⊥ := by
   let O : Subgroup ↥X := CFSG.oddCore ↥X
-  have hOeq : O = CFSG.pPrimeCore 2 ↥X := oddCore_eq_pPrimeCore_two ↥X
+  have hOeq : O = CFSG.pPrimeCore 2 ↥X := ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two ↥X
   have hOodd : Odd (Nat.card O) := by
     rw [hOeq]
     exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥X))

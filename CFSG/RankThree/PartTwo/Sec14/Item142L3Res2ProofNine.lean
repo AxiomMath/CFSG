@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofU
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -170,7 +171,7 @@ theorem genStdU_of_nine_two (h9 : p ^ f % 9 = 8)
       Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ Q := fun c hc =>
     scalar_mem_normGU hπ ((scalar_mem_glPi_false_iff h c).mpr
       (by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]))
-  obtain ⟨a, ha⟩ := CFSG.LieType.SeitzGeneration.exists_orderOf_eq h
+  obtain ⟨a, ha⟩ := LieType.SeitzGeneration.ug83_exists_orderOf h
   have ha0 : a ≠ 0 := by
     rintro rfl
     rw [orderOf_zero] at ha

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Prelim
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BenderLift
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -73,7 +75,7 @@ theorem centralizer_gmsV_le_normalizer
   intro c hc
   apply h.centralizer_le_normalizer_of_mem (mem_inf.mp t.2).2 ht1' htt
   rw [mem_centralizer_singleton_iff]
-  exact (mem_centralizer_iff.mp hc (t : G) (mem_sup_right t.2)).symm
+  exact (mem_centralizer_iff.mp hc (t : G) (Subgroup.mem_sup_right t.2)).symm
 
 theorem centralizer_gmsV_le_normalizer_conj
     (h : Sec3 G L T) (hF : Foundation) {n : G}
@@ -123,7 +125,7 @@ theorem centralizer_gmsV_le_normalizer_T₁
   have haP : (a : G) ∈ T ⊓ L := (mem_inf.mp a.2).1
   have haP' : (a : G) ∈ (T ⊓ L).map (MulAut.conj c).toMonoidHom := by
     refine ⟨a, haP, ?_⟩
-    have hca := (mem_centralizer_iff.mp hc) (a : G) (mem_sup_left a.2)
+    have hca := (mem_centralizer_iff.mp hc) (a : G) (Subgroup.mem_sup_left a.2)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [← hca, mul_inv_cancel_right]
   have heq := eq_of_mem_of_mem hZ hP hP' hB haP haP' ha1'
@@ -136,7 +138,7 @@ theorem rightConjugate_gmsA_eq {q : ℕ} (h313 : Lemma313 L T q) {n : G}
   refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (rightConjugate_card _ n).ge
   rw [mem_rightConjugate_iff] at hx
   have hxV : n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ ∈ gmsV L T :=
-    (mem_normalizer_iff.mp (inv_mem hn) _).mp (mem_sup_left hx)
+    (mem_normalizer_iff.mp (inv_mem hn) _).mp (Subgroup.mem_sup_left hx)
   have h1 := h313.stronglyClosed _ hx n⁻¹ hxV
   simpa [mul_assoc] using h1
 
@@ -213,7 +215,7 @@ theorem rightConjugate_T₁_eq
     rwa [rightConjugate_gmsA_eq h313 hn] at hx3
   have hdec := le_commutator_sup_inf_centralizer_of_odd hK'S hS2 hK'o
   have hIN : ∀ x ∈ normalizer (L : Set G), x ∈ normalizer (I : Set G) := fun x hx =>
-    mem_normalizer_sup hx (h.normalizer_le_normalizer_centralizer hx)
+    mem_normalizer_sup_of_mem hx (h.normalizer_le_normalizer_centralizer hx)
   have hEN : S ⊔ T₁ ≤ normalizer (L : Set G) :=
     sup_le (hSV.trans hCN) (hP.le.trans le_normalizer)
   have hET : S ⊔ T₁ ≤ normalizer (T₁ : Set G) := sup_le (hSV.trans hCT₁) le_normalizer
@@ -222,7 +224,7 @@ theorem rightConjugate_T₁_eq
   have hEA : ∀ x ∈ S ⊔ T₁, ∀ a ∈ T₁ ⊓ centralizer (T₁ : Set G), x * a = a * x := by
     intro x hx a ha
     have hxV : x ∈ centralizer (V : Set G) := sup_le hSV hT₁V hx
-    exact ((mem_centralizer_iff.mp hxV) a (mem_sup_left ha)).symm
+    exact ((mem_centralizer_iff.mp hxV) a (Subgroup.mem_sup_left ha)).symm
   have houter : ∀ {x₁ x₂ : G}, x₁ ∈ S ⊔ T₁ → x₂ ∈ S ⊔ T₁ → x₁ ∉ I → x₂ ∉ I → x₁ * x₂ ∈ I :=
     fun h₁ h₂ h₁I h₂I => mul_mem_sup_of_psu3 h.hyp.standard.1.1 hZ hf e hP hE2 hEN
       (fun x hx p hp => (mem_normalizer_iff.mp (hET hx) p).mp hp) hEA le_sup_right h₁ h₂ h₁I h₂I
@@ -243,7 +245,7 @@ theorem rightConjugate_T₁_eq
         apply hsI
         have h2 := (mem_normalizer_iff.mp (hIN k hkN) s).mpr (by simpa using inv_mem h1)
         exact h2
-      exact houter (mem_sup_left hs) (mem_sup_left (inv_mem hs')) hsI h1
+      exact houter (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_left (inv_mem hs')) hsI h1
   have hA₁L : A₁ ≤ L := inf_le_left.trans inf_le_right
   have hSI : S ≤ I := hdec.trans (sup_le hcommI (hSK.trans (hA₁L.trans le_sup_left)))
   have hLKN : I ≤ normalizer (L : Set G) := sup_le le_normalizer h.centralizer_le_normalizer
@@ -256,7 +258,7 @@ theorem rightConjugate_T₁_eq
     intro x hx
     have hxT₀ : x ∈ centralizer (T₀ : Set G) :=
       Subgroup.centralizer_le (le_sup_right : T₀ ≤ V) (hSV hx)
-    exact mem_normalizer_sup (hCT₁ (hSV hx)) (Subgroup.centralizer_le_normalizer _ hxT₀)
+    exact mem_normalizer_sup_of_mem (hCT₁ (hSV hx)) (Subgroup.centralizer_le_normalizer _ hxT₀)
   have hSW2 : IsPGroup 2 (S ⊔ (T₁ ⊔ T₀) : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hS2 hWsyl.isPGroup hSnW
   have heqW := hWsyl.eq_of_le le_sup_right (sup_le hSI hWsyl.le) hSW2
@@ -268,7 +270,7 @@ theorem rightConjugate_T₁_eq
     have hsW : s ∈ ((T₁ ⊔ T₀ : Subgroup G) : Set G) := hSW hs
     rw [coe_mul_of_right_le_normalizer_left T₁ T₀ hT₀N] at hsW
     obtain ⟨t₁, ht₁, t₀, ht₀, rfl⟩ := Set.mem_mul.mp hsW
-    have hkt₀ : t₀ * k = k * t₀ := (mem_centralizer_iff.mp (hK'V hk)) t₀ (mem_sup_right ht₀)
+    have hkt₀ : t₀ * k = k * t₀ := (mem_centralizer_iff.mp (hK'V hk)) t₀ (Subgroup.mem_sup_right ht₀)
     have hkN : k ∈ normalizer (T₁ : Set G) := hCT₁ (hK'V hk)
     have e₂ : ⁅t₁ * t₀, k⁆ = t₁ * (k * t₁⁻¹ * k⁻¹) := by
       rw [commutatorElement_def]

@@ -125,9 +125,6 @@ theorem memR_any {t0 t1 t2 t3 t4 : Nat} (h0 : C t0) (h1 : C t1) (h2 : C t2) (h3 
       rw [this, Bool.or_true]
     · rw [← eqPts_sound h0 h1 h2 h3 h4 (hc y List.mem_cons_self), ← eqR_eq, he, Bool.true_or]
 
-private theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem p2_core (f m s e : Bool) (hf : f = false → s = false)
     (h : bIf(f, bIf(m, true, bIf(s, bIf(e, true, false), true)), true) = true) :
     bIf(s, bIf(e, true, m), true) = true := by
@@ -149,7 +146,7 @@ theorem p2_sound {t0 t1 t2 t3 t4 : Nat} (h : P2 t0 t1 t2 t3 t4 = true) :
 theorem p3_sound {t0 t1 t2 t3 t4 : Nat} (h : P3 t0 t1 t2 t3 t4 = true) (y : Nat)
     (hy : y ∈ TitsEX) : bIf(conjR TitsT y t0 t1 t2 t3 t4, false, true) = true := by
   unfold P3 at h
-  simp only [strictB_app] at h
+  simp only [Raw.strictB_eq] at h
   have hq := allL_spec h y hy
   beta_reduce at hq
   rw [conjR_eq]
@@ -242,7 +239,7 @@ theorem part3a : (∀ p < 1755, titsTArr[p]! = p → p ∈ titsFixWords.map Prod
       titsExcl.all fun y => !eqA 1755 (conjArr a titsTArr) y) = true := by
   refine ⟨fun p hp hfix => ?_, ?_, ?_⟩
   · rw [fix_eq]
-    rw [t_eq, unpack_get hp] at hfix
+    rw [t_eq, SporSch.unpack_getT hp] at hfix
     have h := allN_spec kFix p hp
     rw [hfix, Nat.beq_refl] at h
     exact memN_spec h
@@ -295,25 +292,22 @@ theorem sTN : siftA 1755 (rawLevels 1755 titsNArrs (baseArr 1755 titsNBase)) (ba
     0 (unpack 1755 11 TitsT) = true :=
   siftK_soundR bindsN permN TitsN.hl rfl (hi_of cT) (range_of_canonK cT) kTN
 
-theorem ndH : (baseArr 1755 titsHBase).toList.Nodup := by decide
-theorem ndN : (baseArr 1755 titsNBase).toList.Nodup := by decide
-
 theorem agrTH : Agrees TitsH.LR TitsH.TR PTH (fun a => commA a titsTArr) :=
   fun t0 t1 t2 t3 t4 h => by
     rw [t_eq]
-    exact baseCommG_eq bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8) (by norm_num) TitsH.hs ndH
+    exact baseCommG_eq bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8) (by norm_num) TitsH.hs TitsCentral.ndHc
       h cT sTH
 
 theorem agrTN : Agrees TitsN.LR TitsN.TR PTN (fun a => commA a titsTArr) :=
   fun t0 t1 t2 t3 t4 h => by
     rw [t_eq]
-    exact baseCommG_eq bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8) (by norm_num) TitsN.hs ndN
+    exact baseCommG_eq bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8) (by norm_num) TitsN.hs TitsCentral.ndNc
       h cT sTN
 
 theorem hKN (j : Nat) (hj : j < 7) : siftA 1755 (rawLevels 1755 titsNArrs (baseArr 1755 titsNBase))
     (baseArr 1755 titsNBase) 0 titsKArrs[j]! = true :=
-  siftK_soundR bindsN permN TitsN.hl (bindsK.2.2.2.2.1 j hj) (hi_of (allN_spec canK j hj))
-    (range_of_canonK (allN_spec canK j hj)) (allN_spec kKN j hj)
+  siftK_soundR bindsN permN TitsN.hl (bindsK.2.2.2.2.1 j hj) (hi_of (allN_spec CertificateChecks.KernelSporSch.TitsCentral.canK j hj))
+    (range_of_canonK (allN_spec CertificateChecks.KernelSporSch.TitsCentral.canK j hj)) (allN_spec kKN j hj)
 
 theorem bRec_and5 (f g : Nat → Nat → Nat → Nat → Nat → Bool) :
     (fun t0 t1 t2 t3 t4 => Bool.rec (motive := fun _ => Bool) false (g t0 t1 t2 t3 t4)
@@ -334,7 +328,7 @@ theorem agrK : Agrees TitsN.LR TitsN.TR PK (fun a => commA a titsTArr && inK a) 
     rw [PK_and_eq]
     show (PTN t0 t1 t2 t3 t4 && ktKB TitsK.LR TitsK.TRI TitsK.BP TitsN.BP t0 t1 t2 t3 t4) = _
     rw [agrTN t0 t1 t2 t3 t4 h, ktKB_eq bindsK permK TitsK.hl bindsN TitsN.head TitsN.hl
-      (NS := 220) (CH := 8) (by norm_num) TitsN.hs ndN hKN h]
+      (NS := 220) (CH := 8) (by norm_num) TitsN.hs TitsCentral.ndNc hKN h]
     rfl
 
 theorem propsH : (∀ x ∈ titsCHt, isInvA 1755 x (invCand 1755 x) = true ∧ inH x = true) ∧
@@ -388,11 +382,11 @@ theorem agrC : Agrees TitsN.LR TitsN.TR PC (fun a => commA a titsTArr &&
   have hall : ctKG TitsN.BP TitsN.LR TitsN.TR TitsMN.GC t0 t1 t2 t3 t4 =
       titsQt.all fun q => commA (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4)) q := by
     rw [qt_eq, qtree_sound bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8) (by norm_num)
-      TitsN.hs ndN aK kTree _ cx]
+      TitsN.hs TitsCentral.ndNc aK kTree _ cx]
     rw [List.all_map, ctKG, allL_eq_all, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
     refine forall_congr' fun k => imp_congr_right fun hk => ?_
     rw [Function.comp_apply, baseComm_eq bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8)
-      (by norm_num) TitsN.hs ndN h (ascK_lt aK k (gc_mem hk))]
+      (by norm_num) TitsN.hs TitsCentral.ndNc h (ascK_lt aK k (gc_mem hk))]
   rw [agrTN t0 t1 t2 t3 t4 h, hall]
 
 theorem ccq_def : titsCCQ = survivors5 1755 (rawLevels 1755 titsNArrs (baseArr 1755 titsNBase))

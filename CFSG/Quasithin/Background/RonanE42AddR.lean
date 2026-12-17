@@ -33,18 +33,12 @@ theorem fStarPre_conj_mem (H : Subgroup G) :
       y hy _, ?_⟩
   simp
 
-omit [Finite G] in
-theorem sylow_of_le {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) : IsSylowIn 2 T H := by
-  have hdiv : T.relIndex H ∣ T.relIndex ⊤ :=
-    ⟨_, (Subgroup.relIndex_mul_relIndex T H ⊤ hTH le_top).symm⟩
-  exact ⟨hTH, hT.isPGroup, fun h => hT.not_dvd_relIndex (h.trans hdiv)⟩
-
 theorem le_sup_bk {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) :
     H ≤ fStarPre H ⊔ bk T H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X := fStarPre H with hX
   have hXH : X ≤ H := fStarPre_le' H
-  have hTH2 : IsSylowIn 2 T H := sylow_of_le hT hTH
+  have hTH2 : IsSylowIn 2 T H := ASInputs.isSylowIn_of_le_top hT hTH
   have : Finite (Sylow 2 H) :=
     Finite.of_injective (fun P : Sylow 2 H => (P : Set H)) SetLike.coe_injective
   obtain ⟨PH, hPH⟩ : ∃ P : Sylow 2 H, (P : Subgroup H) = T.subgroupOf H :=
@@ -87,14 +81,6 @@ theorem le_sup_bk {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) :
   have hm' : (m : G) ∈ X := hm
   rw [hxe, sup_comm]
   exact Subgroup.mul_mem_sup hb hm'
-
-omit [Finite G] in
-theorem pCoreOf_conj_mem (H : Subgroup G) :
-    ∀ h ∈ H, ∀ x ∈ pCoreOf 2 H, h * x * h⁻¹ ∈ pCoreOf 2 H := by
-  intro h hh x hx
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  exact Subgroup.mem_map.mpr ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥H)).conj_mem y hy _, by simp⟩
 
 omit [Finite G] in
 theorem le_bk {T H : Subgroup G} (hTH : T ≤ H) : T ≤ bk T H := by
@@ -154,10 +140,10 @@ theorem bk_good {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H)
     intro y
     constructor
     · intro hy
-      have := pCoreOf_conj_mem B b hb y (hRe ▸ hy)
+      have := H13.I1277.pcore_normal B b hb y (hRe ▸ hy)
       rwa [hRe] at this
     · intro hy
-      have := pCoreOf_conj_mem B b⁻¹ (B.inv_mem hb) _ (hRe ▸ hy)
+      have := H13.I1277.pcore_normal B b⁻¹ (B.inv_mem hb) _ (hRe ▸ hy)
       rw [hRe, inv_inv] at this
       have e : b⁻¹ * (b * y * b⁻¹) * b = y := by group
       rwa [e] at this
@@ -173,7 +159,7 @@ theorem bk_rank {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H)
   have hdvd : (pCoreOf 2 B).relIndex T ∣ 2 := by
     have := Subgroup.relIndex_dvd_of_le_left T hSR
     rwa [hidx] at this
-  have hTB2 : IsSylowIn 2 T B := sylow_of_le hT hTB
+  have hTB2 : IsSylowIn 2 T B := ASInputs.isSylowIn_of_le_top hT hTB
   have hodd : ¬ 2 ∣ T.relIndex B := hTB2.not_dvd_relIndex
   have hidxB : (CFSG.pCore 2 ↥B).index = (pCoreOf 2 B).relIndex T * T.relIndex B := by
     rw [Subgroup.relIndex_mul_relIndex _ _ _ hRT hTB, Subgroup.relIndex]

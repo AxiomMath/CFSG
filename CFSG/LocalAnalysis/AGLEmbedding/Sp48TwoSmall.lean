@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -19,7 +24,7 @@ theorem blkOf_mul (M L : Subgroup G) {a : G} (ha : a ∈ M) (b : G) :
     blkOf M L (a * b) =
       (blkOf M L b).map
         (MulAut.conj (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨a, ha⟩)).toMonoidHom := by
-  rw [blkOf, blkOf, map_conj_mul, barM_map_conj ha]
+  rw [blkOf, blkOf, conj_map_mul, barM_map_conj ha]
 
 theorem Sp48Ctx.fix_two (c : Sp48Ctx P M H R X U A L) {k₁ : G} (hk₁ : k₁ ∈ H ⊓ M)
     (h01 : barM M L ≠ blkOf M L k₁)
@@ -55,13 +60,13 @@ theorem Sp48Ctx.fix_two (c : Sp48Ctx P M H R X U A L) {k₁ : G} (hk₁ : k₁ �
       have hg2 : g ^ 2 ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
         rw [Subgroup.mem_normalizer_iff_map_conj_eq]
         show (barM M L).map (MulAut.conj (g ^ 2)).toMonoidHom = barM M L
-        rw [pow_two, map_conj_mul, e0, h1, hsw]
+        rw [pow_two, conj_map_mul, e0, h1, hsw]
       obtain ⟨a, ha⟩ := h3.isPGroup_R ⟨r, hr⟩
       have hra : (⟨r, hrM⟩ : M) ^ 3 ^ a = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val ha)
       have hga : g ^ 3 ^ a = 1 := by rw [hg, ← map_pow, hra, map_one]
       have hgN : (barM M L).map (MulAut.conj g).toMonoidHom = barM M L :=
-        Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_of_sq_mem hga hg2)
+        Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_of_sq_mem_of_pow_three hga hg2)
       rw [e0, h1] at hgN
       exact h01 hgN.symm
   have hfix₁ : (blkOf M L k₁).map (MulAut.conj g).toMonoidHom = blkOf M L k₁ := by
@@ -157,7 +162,7 @@ theorem Sp48Ctx.false_of_two_small (c : Sp48Ctx P M H R X U A L)
       obtain ⟨a, ha⟩ := hR3 ⟨w, hwC.1.1⟩
       have hwa : (⟨w, hwM⟩ : M) ^ 3 ^ a = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val ha)
-      exact isPGroup_zpowers_of_pow_prime_pow_eq_one (by rw [← map_pow, hwa, map_one])
+      exact isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hwa, map_one])
     have h1 := c.eq_one hwQ hw3 fun k hk => by
       rcases h2 k hk with h | h
       · rw [h]; exact hw0

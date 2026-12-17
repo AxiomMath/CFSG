@@ -124,10 +124,6 @@ theorem transpose_eq_smul' {A : Matrix (Fin n) (Fin n) K} {ε : K}
     _ = ε • (ε • Aᵀ) := by rw [smul_smul]
     _ = ε • A := by rw [← h3]
 
-theorem map_bar_bar (M : Matrix (Fin n) (Fin n) K) : (M.map h.bar).map h.bar = M := by
-  ext i j
-  simp [h.bar_bar]
-
 theorem gram_transpose {A P : Matrix (Fin n) (Fin n) K} {ε b : K} (hAt : Aᵀ = ε • A)
     (hP : b • (A * P.map h.bar) = P) :
     ((P.map h.bar)ᵀ * P)ᵀ = ε • ((P.map h.bar)ᵀ * P) := by
@@ -150,7 +146,7 @@ theorem gram_transpose {A P : Matrix (Fin n) (Fin n) K} {ε b : K} (hAt : Aᵀ =
 theorem gram_map_bar (P : Matrix (Fin n) (Fin n) K) :
     ((P.map h.bar)ᵀ * P).map h.bar = ((P.map h.bar)ᵀ * P)ᵀ := by
   rw [Matrix.map_mul, transpose_mul, transpose_transpose, ← Matrix.transpose_map,
-    map_bar_bar]
+    ClassicalInvolution.ModelFacts.L6C.map_bar_bar]
 
 theorem mat_cancel_conj {P Q X Y : Matrix (Fin n) (Fin n) K} (hP : IsUnit P.det) (hQ : IsUnit Q.det)
     (hXY : Q * X * P = Q * Y * P) : X = Y := by

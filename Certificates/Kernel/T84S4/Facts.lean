@@ -216,7 +216,7 @@ theorem facts_odd : ∀ z ∈ Certificates.T84P.M0l,
     z ∈ Certificates.T84S4.Ml () := by
   intro z hz h1 h2
   rw [CFSG.KC.Misc.T84.mem_M0l CertificateChecks.KernelMisc.T84.ch442349_s0] at hz
-  obtain ⟨u, hu, hv⟩ := vec_surj z.1
+  obtain ⟨u, hu, hv⟩ := CFSG.OddStandard.SmallF3.Omega.t84_exists_vecOfCode z.1
   have hm : code4 z.2 < 65536 := CFSG.KC.Misc.T84.S0L_lt _ hz
   have hze : CFSG.KC.Misc.T84.enc z = CFSG.KC.Misc.T84.mkT u (code4 z.2) := by
     rw [CFSG.KC.Misc.T84.mkT_eq hu hm, hv, ofCode_code4]

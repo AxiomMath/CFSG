@@ -37,20 +37,6 @@ theorem exists_fin_four_eq_mul {A : Type*} [CommGroup A] {x₁ x₂ : A} (h₁ :
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem reflect_smul_of_ne_zero {c : K} (hc : c ≠ 0) (v : V) :
-    reflect Q (c • v) = reflect Q v := by
-  by_cases hv : Q v = 0
-  · rw [reflect_of_map_eq_zero hv, reflect_of_map_eq_zero (by
-      rw [QuadraticMap.map_smul, hv, smul_zero])]
-  · have hcv : Q (c • v) ≠ 0 := by
-      rw [QuadraticMap.map_smul, smul_eq_mul]
-      exact mul_ne_zero (mul_ne_zero hc hc) hv
-    refine LinearEquiv.ext fun x => ?_
-    rw [reflect_apply hcv, reflect_apply hv, polar_smul_left, QuadraticMap.map_smul, smul_smul,
-      smul_eq_mul, smul_eq_mul]
-    congr 2
-    field_simp
-
 theorem exists_mem_orthogonalGroup_apply_eq (h2 : (2 : K) ≠ 0) {v w : V} (hvw : Q v = Q w)
     (hw : Q w ≠ 0) : ∃ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q, g v = w := by
   have : NeZero (2 : K) := ⟨h2⟩
@@ -83,7 +69,7 @@ theorem reflectClass_eq_of_isSquare (h2 : (2 : K) ≠ 0) {v w : V} (hv : Q v ≠
         ⟨reflect Q w, reflect_mem_orthogonalGroup Q w⟩ := by
     refine Subtype.ext ?_
     change g * reflect Q v * g⁻¹ = reflect Q w
-    rw [reflect_conj hg, hgv, reflect_smul_of_ne_zero (div_ne_zero hc0 hw)]
+    rw [reflect_conj hg, hgv, LieType.Universal.Spin.reflect_smul_of_ne_zero (div_ne_zero hc0 hw)]
   rw [reflectClass, reflectClass, ← hconj, map_mul, map_mul, map_inv,
     mul_comm (Group.Abelianization.of _), mul_inv_cancel_right]
 

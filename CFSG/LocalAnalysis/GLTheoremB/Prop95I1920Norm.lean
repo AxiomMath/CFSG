@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Norm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,22 +15,6 @@ open CFSG.LocalAnalysis.GLTheoremB.Prop95I1921
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem conj_central_left' {A : Type*} [Group A] {z : A} (hz : z ∈ Subgroup.center A) (g : A) :
-    z * g * z⁻¹ = g := by
-  rw [← Subgroup.mem_center_iff.1 hz g]
-  group
-
-theorem commutatorElement_mul_central' {A : Type*} [Group A] {c d : A}
-    (hc : c ∈ Subgroup.center A) (hd : d ∈ Subgroup.center A) (x y : A) :
-    ⁅c * x, d * y⁆ = ⁅x, y⁆ := by
-  have hdx : x * d = d * x := Subgroup.mem_center_iff.1 hd x
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * x * (d * y) * (c * x)⁻¹ * (d * y)⁻¹
-      = c * (x * d * y * x⁻¹) * c⁻¹ * (d * y)⁻¹ := by group
-    _ = (x * d * y * x⁻¹) * (d * y)⁻¹ := by rw [conj_central_left' hc]
-    _ = d * (x * y * x⁻¹ * y⁻¹) * d⁻¹ := by rw [hdx]; group
-    _ = x * y * x⁻¹ * y⁻¹ := conj_central_left' hd _
 
 theorem not_central_sylow_of_dvd {p : ℕ} [hpF : Fact p.Prime] {K : Subgroup X}
     (hK : IsComponentOf K ⊤) (hdvd : p ∣ Nat.card ↥K) (P : Sylow p ↥K)
@@ -135,7 +122,7 @@ theorem claim_card_dvd {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {K : Subgr
       intro g hg k hk
       have hgC : g ∈ Subgroup.centralizer (B : Set X) := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hg
       by_contra hgk
-      have hK' := isComponentOf_conj hK g
+      have hK' := RankThreeUC.S15.isComponentOf_conj_aux hK g
       have hne : K.map (MulAut.conj g).toMonoidHom ≠ K := by
         intro heq
         apply hgk
@@ -152,12 +139,12 @@ theorem claim_card_dvd {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {K : Subgr
           show g * s * g⁻¹ = s
           rw [hgs]
           group
-        exact comp_comm hK' hK hne hsK' hy
+        exact RankFourTheoremC.PEmpty.P64Asm.component_commute hK' hK hne hsK' hy
       have hKE : K ≤ compE X := le_compE hK
       have hKn : (K.subgroupOf (compE X)).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hKE).2 (compE_normalizes hK)
       have hTK := fusion_inf_normal hTEf hKE hKn
-      obtain ⟨P, hP⟩ := CFSG.Goldschmidt.SStarTransport.exists_sylow_of_isSylowIn hTK
+      obtain ⟨P, hP⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hTK
       refine not_central_sylow_of_dvd hK hdvd P ?_
       intro x hx y
       have hx' : (x : X) ∈ TE ⊓ K := by
@@ -236,7 +223,7 @@ theorem claim_card_dvd {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {K : Subgr
             ((Subgroup.centralizer ((Q : Subgroup X) : Set X)).inv_mem hcQ)
       have hM'2 : IsPGroup 2 M' := hD2.to_le inf_le_left
       have hM'le : M' ≤ pCoreOf 2 (Subgroup.centralizer ((Q ⊔ B : Subgroup X) : Set X)) :=
-        le_pCoreOf_of_normal hM'R hM'norm hM'2
+        OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hM'R hM'norm hM'2
       have hxM' : x ∈ M' :=
         Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_iff.2 hxQ⟩
       exact IH (hM'le hxM')

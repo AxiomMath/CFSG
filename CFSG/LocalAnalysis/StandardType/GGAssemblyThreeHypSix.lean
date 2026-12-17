@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGAssemblyTwoHypSix
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridge
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOther
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiagLabels
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -84,13 +85,6 @@ theorem matConjImage_gl_subset_inn [Finite K] {d : ℕ} (hd : (Nat.card Kˣ).Cop
     exact (hφ h (a * h * a⁻¹) hrel).symm
 
 end Linear
-
-theorem ggOdd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = 2 * k + 2 := ⟨2 ^ (n - 1) - 1, by
-    have h1 : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
-    have h2 : 1 ≤ 2 ^ (n - 1) := Nat.one_le_two_pow
-    omega⟩
-  exact ⟨k, by omega⟩
 
 section Labels
 
@@ -204,7 +198,7 @@ theorem largeEvenLabelAll_subset_inn
     subst h
     exact recipeChevalley_subsetInn (fun K _ _ hK => by
       have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-      exact chevIDImage_subset_inn_of_subsingleton _) hQ
+      exact GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two _) hQ
   · dsimp only at h
     subst h
     obtain ⟨-, hn1⟩ := hl
@@ -213,19 +207,19 @@ theorem largeEvenLabelAll_subset_inn
       (fun K _ _ hK _ _ φ hφ => by
         have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two
           (K := K) (by simpa using hK)
-        exact chevIDImage_subset_inn_of_subsingleton _ hφ) hQ
+        exact GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two _ hφ) hQ
   · dsimp only at h hc
     subst h
     exact recipeLinear_subsetInn hc hQ
   · dsimp only at h hl3
     subst h hl3
     exact recipeLinear_subsetInn (by
-      simpa using Nat.Coprime.pow_right 2 (Nat.coprime_two_right.mpr (ggOdd_two_pow_sub_one hn)))
+      simpa using Nat.Coprime.pow_right 2 (Nat.coprime_two_right.mpr (odd_two_pow_sub_one' hn)))
       hQ
   · dsimp only at h hl2
     subst h hl2
     exact recipeLinear_subsetInn (Nat.coprime_two_right.mpr (by
-      rw [← pow_mul]; exact ggOdd_two_pow_sub_one (by omega))) hQ
+      rw [← pow_mul]; exact odd_two_pow_sub_one' (by omega))) hQ
 
 end Labels
 

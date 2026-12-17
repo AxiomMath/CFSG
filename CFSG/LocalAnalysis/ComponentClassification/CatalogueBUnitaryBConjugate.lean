@@ -15,11 +15,11 @@ variable {p f : ℕ} {E : Type} [Field E] {V : Type} [AddCommGroup V] [Module E 
 
 theorem isometryGroup_eq_orthogonalGroup {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
     (B : BilinForm K W) (hsym : B.IsSymm) (h2 : (2 : K) ≠ 0) :
-    LinearMap.BilinForm.isometryGroup B =
+    LinearMap.isometryGroup B =
       TauCeti.QuadraticMap.orthogonalGroup (CatalogueBOrthogonalDescent.originalQuadratic B) := by
   ext g
   rw [CatalogueBOrthogonalDescent.originalQuadratic_isometry_iff B hsym h2 g,
-    LinearMap.BilinForm.mem_isometryGroup_iff]
+    LinearMap.mem_isometryGroup_iff]
 
 section Fixed
 
@@ -55,7 +55,7 @@ theorem commutingUnitary_pComponent_quasisimple (hp : p ≠ 2) [FiniteDimensiona
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd

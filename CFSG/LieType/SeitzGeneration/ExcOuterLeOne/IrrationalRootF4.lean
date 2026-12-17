@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Ree.Duality
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.RootTransport
 public import CFSG.LieType.Steinberg.Adjoint.ExtraPairs
+import CFSG.Shared.LieType.SeitzGeneration.ExcOuterLeOne.RootTransport
 
 open CFSG.Blueprint.Chevalley
 open CFSG.LieType.Chevalley
@@ -20,13 +21,6 @@ section F4
 abbrev f4i (n : Fin 4) : Fin Tag.F4.rank := n
 
 variable {K : Type} [Field K]
-
-theorem rootNorm_F4_eq {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) :
-    rootNorm Tag.F4 γ = 2 ∨ rootNorm Tag.F4 γ = 4 := by
-  have h := CFSG.LieType.Ree.ReeTag.quadForm_eq (t := CFSG.LieType.Ree.ReeTag.F4) (α := γ) hγ
-  rcases h with h | h
-  · exact Or.inl h
-  · exact Or.inr (h.trans (by decide))
 
 theorem isRoot_and_rootNorm_of_mem_longRoots {γ : Fin Tag.F4.rank → ℤ}
     (hγ : γ ∈ CFSG.LieType.Ree.ReeTag.longRoots CFSG.LieType.Ree.ReeTag.F4) :

@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Facts
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFE
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFB7a
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -46,7 +47,7 @@ theorem grpFacts_of_groupOK {minus : Bool} {D : GrpData} (h : groupOK minus D = 
     intro i hi
     have hi' : i < D.invI.size := by rw [hsize]; exact hi
     have hlt := hall i hi'
-    rw [← array_getElem!_eq_getElem hi'] at hlt
+    rw [← Sp43.getElem!_eq hi'] at hlt
     exact of_decide_eq_true hlt
   · unfold invArrOK at hinv
     simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, List.all_eq_true] at hinv
@@ -60,7 +61,7 @@ variable {minus : Bool} {D : GrpData}
 
 private theorem memO (_hD : GrpFacts minus D) {i : ℕ} (hi : i < D.O.size) :
     D.O[i]! ∈ D.O.toList := by
-  rw [array_getElem!_eq_getElem hi]
+  rw [Sp43.getElem!_eq hi]
   exact array_getElem_mem_toList hi
 
 theorem size_O (hD : GrpFacts minus D) : D.O.size = if minus then 51840 else 40320 := by
@@ -104,7 +105,7 @@ theorem exists_elt_eq (hD : GrpFacts minus D) {x : V₀ ≃ₗ[ZMod 2] V₀} (hx
   refine ⟨i, hi, ?_⟩
   show hD.enumO.elem D.O[i]! = x
   have hOi : D.O[i]! = c := by
-    rw [array_getElem!_eq_getElem hi]
+    rw [Sp43.getElem!_eq hi]
     exact hci
   rw [hOi, hceq]
   exact hD.enumO.elem_code hx'
@@ -158,7 +159,7 @@ theorem elt_vec_eq_iff (hD : GrpFacts minus D) {i : ℕ} (hi : i < D.O.size) {n 
   rw [hD.elt_vec hi n]
   constructor
   · intro h
-    exact vec_injective_of_lt (Code.act_lt _ _) hn h
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) hn h
   · intro h
     rw [h]
 

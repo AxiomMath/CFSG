@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec10.Item101
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofXPtTools
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -68,7 +69,7 @@ theorem exists_sylow_thetaPre_centralizer {A L : Subgroup G}
   set Θr := thetaPre L eb ⊓ Subgroup.centralizer ({r} : Set G) with hΘr
   have h2r : 2 ∣ Nat.card Θr := two_dvd_card_inf_centralizer hr2 hrΘ h2
   have hAΘr : A ≤ Subgroup.normalizer (Θr : Set G) :=
-    le_normalizer_inf hAΘ (hAr.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAΘ (hAr.trans Subgroup.le_normalizer)
   have hΘr3 : ¬ 3 ∣ Nat.card Θr := fun h3 =>
     not_three_dvd_card_thetaPre L eb (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   obtain ⟨P, hAP⟩ := Res8Hess.exists_invariant_sylow hA3 hΘr3 hAΘr 2
@@ -173,7 +174,7 @@ theorem le_theta_sup_xA (h142 : Item142AllS14) (hbot : Item145BotS14) {A L : Sub
   have hA27 : IsE27 A := h'.isE27
   have hA3 : IsPGroup 3 A := hA27.isPGroup
   set θG := inSubgroup (aschbacherSolvableCore 3) L with hθG
-  have hθ3 : ¬ 3 ∣ Nat.card θG := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θG := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have h3L : 3 ∣ Nat.card L :=
     three_dvd_card_of_types148 (h'.chosen136.2 a hD.zpowers_mem_omegaA L hD.mem_lA).1
   have hCN : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
@@ -184,7 +185,7 @@ theorem le_theta_sup_xA (h142 : Item142AllS14) (hbot : Item145BotS14) {A L : Sub
   have hSθ : S ≤ Subgroup.normalizer (θG : Set G) :=
     hSN.trans (Sec6.normalizer_le_normalizer_theta L)
   have hVθ : S ⊓ L ≤ θG :=
-    hL2 _ (hS2.to_le inf_le_left) inf_le_right (le_normalizer_inf hAS hD.le_normalizer)
+    hL2 _ (hS2.to_le inf_le_left) inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS hD.le_normalizer)
   set U := S ⊔ θG with hU
   have hU3 : ¬ 3 ∣ Nat.card U :=
     (isPiSubgroup_piCompl_iff Nat.prime_three U).mp
@@ -198,15 +199,15 @@ theorem le_theta_sup_xA (h142 : Item142AllS14) (hbot : Item145BotS14) {A L : Sub
   set UA := U ⊓ Subgroup.centralizer (A : Set G) with hUA
   have hUAq : UA ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_point h142 h'
-      (inf_le_left.trans (hUa.trans (centralizer_singleton_le_normalizer_zpowers a)))
+      (inf_le_left.trans (hUa.trans (ggCentralizer_le_normalizer_zpowers a)))
       (fun h => hU3 (h.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      (le_normalizer_inf (le_normalizer_sup hAS hAθ) (hAC.trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAS hAθ) (hAC.trans Subgroup.le_normalizer))
   have hUAX : UA ≤ xA A := le_pPrimeCoreOf_centralizer (hbot G A a L h') hUAq inf_le_right
   have hcomA : ∀ z ∈ A ⊓ L, z * a = a * z := fun z hz => hD.commute hz.1 hD.mem_A
   have hsb : ∀ s ∈ S, ∀ b ∈ A, s⁻¹ * (b * s * b⁻¹) ∈ θG := by
     intro s hs b hb
     rw [hAa] at hb
-    obtain ⟨i, d, hd, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers hcomA hb
+    obtain ⟨i, d, hd, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers hcomA hb
     have hdsd : d * s * d⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp (hAS hd.1) s).mp hs
     have hca : Commute (a ^ i) (d * s * d⁻¹) :=
       Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp (hSa hdsd)).symm i

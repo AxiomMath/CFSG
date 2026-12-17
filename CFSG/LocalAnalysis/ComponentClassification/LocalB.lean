@@ -124,10 +124,10 @@ theorem hasInvolutionComponent_of_componentType {G : Type*} [Group G] [Finite G]
     simpa only [hinvolution] using pow_orderOf_eq_one involution
   refine ⟨involution, lift.map (Subgroup.centralizer ({involution} : Set G)).subtype,
     hne, hsquare, ?_⟩
-  refine ⟨Subgroup.map_subtype_le lift, ?_, Components.quasisimple_of_equiv
+  refine ⟨Subgroup.map_subtype_le lift, ?_, Open.IsQuasisimple.of_mulEquiv
     (lift.equivMapOfInjective (Subgroup.centralizer ({involution} : Set G)).subtype
       (Subgroup.centralizer ({involution} : Set G)).subtype_injective).symm hordinary.2.2⟩
-  have hrelative := Components.chain_map
+  have hrelative := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
     (Subgroup.centralizer ({involution} : Set G)).subtype hordinary.2.1
   have htopMap : (⊤ : Subgroup (Subgroup.centralizer ({involution} : Set G))).map
       (Subgroup.centralizer ({involution} : Set G)).subtype =

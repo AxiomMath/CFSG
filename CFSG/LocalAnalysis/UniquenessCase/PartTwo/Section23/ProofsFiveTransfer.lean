@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.Bar2Transfer
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214h
 public import CFSG.GroupTheory.PermutingProducts
 public import CFSG.GroupTheory.PCore.InfPCoreOf
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,34 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem permutes_subgroupOf {A B N : Subgroup G} (hA : A ≤ N) (hB : B ≤ N)
-    (h : Permutes A B) : Permutes (A.subgroupOf N) (B.subgroupOf N) := by
-  unfold Permutes at h ⊢
-  ext x
-  rw [Set.mem_mul, Set.mem_mul]
-  constructor
-  · rintro ⟨a, ha, b, hb, hab⟩
-    have ha' : (a : G) ∈ A := ha
-    have hb' : (b : G) ∈ B := hb
-    have hx : (x : G) ∈ (B : Set G) * (A : Set G) := by
-      rw [← h]
-      exact ⟨(a : G), ha', (b : G), hb', by simpa using congrArg Subtype.val hab⟩
-    obtain ⟨b', hb', a', ha', hbax⟩ := Set.mem_mul.mp hx
-    exact Set.mem_mul.mpr
-      ⟨⟨b', hB hb'⟩, Subgroup.mem_subgroupOf.mpr hb', ⟨a', hA ha'⟩,
-        Subgroup.mem_subgroupOf.mpr ha', Subtype.ext hbax⟩
-  · rintro ⟨b, hb, a, ha, hba⟩
-    have ha' : (a : G) ∈ A := ha
-    have hb' : (b : G) ∈ B := hb
-    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [h]
-      exact ⟨(b : G), hb', (a : G), ha', by simpa using congrArg Subtype.val hba⟩
-    obtain ⟨a', ha', b', hb', habx⟩ := Set.mem_mul.mp hx
-    exact Set.mem_mul.mpr
-      ⟨⟨a', hA ha'⟩, Subgroup.mem_subgroupOf.mpr ha', ⟨b', hB hb'⟩,
-        Subgroup.mem_subgroupOf.mpr hb', Subtype.ext habx⟩
 
 theorem piSet_congr {H H' : Type} [Group H] [Finite H] [Group H'] [Finite H']
     {X : Subgroup H} {Y : Subgroup H'} (h : Nat.card ↥X = Nat.card ↥Y) :

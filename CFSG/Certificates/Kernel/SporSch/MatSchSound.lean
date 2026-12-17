@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporSch.MatSchDefs
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.RankThree.Native.F2Bind
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 set_option linter.unusedSectionVars false
 
@@ -71,7 +73,7 @@ theorem perm_inv {n : Nat} (hVs : V.size = n) {M M' : Nat} (hM : Inv d V M M')
 
 theorem perm_mmul_get {A B : Nat} (hA : ∀ v ∈ V, vmul d v A ∈ V) {x : Nat} (hx : x < V.size) :
     (permOfMat d V (mmul d A B))[x]! = (permOfMat d V B)[(permOfMat d V A)[x]!]! := by
-  rw [permOfMat_mmul hA, compA_get hx]
+  rw [permOfMat_mmul hA, CertificateChecks.KernelSpor.OddCore.compA_get hx]
 
 theorem perm_lt {A : Nat} (hA : ∀ v ∈ V, vmul d v A ∈ V) {x : Nat} (hx : x < V.size) :
     (permOfMat d V A)[x]! < V.size := by
@@ -95,9 +97,6 @@ variable {n w kS nb BP d md L I PV : Nat} {PS PSI SM SMI LK : Nat → Nat}
   (hv : vecK n d md PV LK = true)
   (hg : ∀ j < kS, bindK n w d md L I PV (PS j) (SM j) (SMI j) = true)
 
-theorem mulK_eq' (hd : 0 < d) (hmd : md = 2 ^ d - 1) (hL : L = lanes d) (A B : Nat) :
-    mulK d md L A B = mmul d A B := mulK_eq hd hmd hL A B
-
 include hb hd hmd hL hI hv hg in
 theorem rep_S {j : Nat} (hj : j < kS) : Rep d (vecs n d md PV) S[j]! (SM j) (SMI j) := by
   have G := good_vecs hd hmd hv
@@ -116,7 +115,7 @@ theorem rep_S {j : Nat} (hj : j < kS) : Rep d (vecs n d md PV) S[j]! (SM j) (SMI
     rw [Orb.strictB_eq] at h4
     obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h4
     have h5' := Nat.blt_eq.mp h5
-    rw [hS, unpack_get hi, vecs_get h5', vecs_get hi, ← vmulK_eq hmd]
+    rw [hS, SporSch.unpack_getT hi, vecs_get h5', vecs_get hi, ← vmulK_eq hmd]
     exact ⟨h5', Nat.eq_of_beq_eq_true h6⟩
   obtain ⟨hinv, hpm⟩ := inv_of_images G.hd G.nodup G.lt hs himg
     (by rw [← mulK_eq hd hmd hL, Nat.eq_of_beq_eq_true h2, hI])
@@ -125,23 +124,23 @@ theorem rep_S {j : Nat} (hj : j < kS) : Rep d (vecs n d md PV) S[j]! (SM j) (SMI
 
 theorem letM_lt {SM SMI : Nat → Nat} {kS l : Nat} (hl : l < kS) : letM SM SMI kS l = SM l := by
   unfold letM
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   simp [hl]
 
 theorem letM_ge {SM SMI : Nat → Nat} {kS l : Nat} (hl : ¬ l < kS) :
     letM SM SMI kS l = SMI (l - kS) := by
   unfold letM
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   simp [hl]
 
 theorem letterK_lt {kS l : Nat} (hl : l < kS) : letterK PS PSI kS l = PS l := by
   unfold letterK
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   simp [hl]
 
 theorem letterK_ge {kS l : Nat} (hl : ¬ l < kS) : letterK PS PSI kS l = PSI (l - kS) := by
   unfold letterK
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   simp [hl]
 
 include hb hp hd hmd hL hI hv hg in
@@ -155,7 +154,7 @@ theorem letter_rep {l : Nat} (hl : l < kS + kS) :
   · rw [letM_lt hlk, letM_lt hlk, letterK_lt hlk]
     have hr := rep_S hb hd hmd hL hI hv hg hlk
     refine ⟨hr.2, fun x hx => ?_⟩
-    rw [← unpack_get hx, ← hb.2.2.2.2.1 l hlk, hr.1]
+    rw [← SporSch.unpack_getT hx, ← hb.2.2.2.2.1 l hlk, hr.1]
   · have hj : l - kS < kS := by omega
     rw [letM_ge hlk, letM_ge hlk, letterK_ge hlk]
     have hr := rep_S hb hd hmd hL hI hv hg hj
@@ -241,7 +240,7 @@ theorem levM_of {l : Nat} (hl : l < nb) :
     rw [Orb.strictB_eq, Orb.strictB_eq] at e
     obtain ⟨e1, e⟩ := (bAnd_iff _ _).1 e
     obtain ⟨e2, e3⟩ := (bAnd_iff _ _).1 e
-    rw [mulK_eq' hd hmd hL] at e2 e3
+    rw [RankThree.Native.F2.mulK_eq hd hmd hL] at e2 e3
     exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3⟩
   have key : ∀ k, k < rcnt R → Inv d (vecs n d md PV) (TM (o + k)) (TIM (o + k)) ∧
       ∀ x : Fin n, (permOfMat d (vecs n d md PV) (TM (o + k)))[x.val]! = TK k x := by
@@ -347,12 +346,12 @@ theorem siftA_of_siftMK : ∀ f l, l + f = nb → ∀ (G : Nat) (g : Array Nat),
       rw [siftA, dite_eq_left hls, chainLevels_getElem hls, hgb]
       simp only [hK, decide_true, Bool.true_and]
       have hKi := Lv.inv _ hK
-      rw [hKe, mulK_eq' hd hmd hL, Nat.add_eq] at h
+      rw [hKe, RankThree.Native.F2.mulK_eq hd hmd hL, Nat.add_eq] at h
       refine ih (l + 1) (by omega) _ _ (maps_mmul hG hKi.2.1) (fun x hx => ?_) h
       have hgx : g[x]! < n := by
         rw [hg x hx]
         exact perm_lt' G0 hVs hG hx
-      rw [compA_get hx, Lv.trInv _ hK _ hgx, hg x hx,
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, Lv.trInv _ hK _ hgx, hg x hx,
         perm_mmul_get G0 hG (by rw [hVs]; exact hx)]
     · exact absurd h Bool.false_ne_true
 
@@ -386,7 +385,7 @@ theorem schreierOK_of_schMK {i : Nat} (hi : i < nb)
   change CFSG.Monster.B.Co2.Native.schreierOK n (rawLevels n S base) base i
     (rawSteps n S base i) (lev n S base i) chunks = true
   unfold CFSG.Monster.B.Co2.Native.schreierOK
-  apply parLt_of_forall
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro h hh
   rw [allLt_iff]
   intro j hj
@@ -397,7 +396,7 @@ theorem schreierOK_of_schMK {i : Nat} (hi : i < nb)
   simp only [Orb.strictB_eq] at hsh
   have hsh0 := allN_spec hsh 0 (by decide)
   simp only [Nat.add_eq, Nat.add_zero] at hsh0
-  have hsh1 := bIf_of_true (blt_true hhc) hsh0
+  have hsh1 := bIf_of_true (blt_t hhc) hsh0
   rw [hT] at hsh1
   have hjT : j < stCnt (stepsAt n w PS kS BP i) := by rw [hcnt]; exact hj
   have hsj := allN_spec hsh1 j hjT
@@ -420,7 +419,7 @@ theorem schreierOK_of_schMK {i : Nat} (hi : i < nb)
   simp only [hK, decide_true, Bool.true_and]
   have hIh := Lv.inv h hh
   have hIk := Lv.inv _ hK
-  rw [mulK_eq' hd hmd hL, mulK_eq' hd hmd hL] at hsj
+  rw [RankThree.Native.F2.mulK_eq hd hmd hL, RankThree.Native.F2.mulK_eq hd hmd hL] at hsj
   refine siftA_of_siftMK hb hbl hd hmd hL hI hv hlev (nb - (i + 1)) (i + 1) (by omega) _ _
     (maps_mmul (maps_mmul hIh.1 sI.1) hIk.2.1) (fun x hx => ?_) hsj
   have hx' : x < (vecs n d md PV).size := by rw [hVs]; exact hx
@@ -429,7 +428,7 @@ theorem schreierOK_of_schMK {i : Nat} (hi : i < nb)
   have h2 : (permOfMat d (vecs n d md PV) (letM SM SMI kS (stAt (stepsAt n w PS kS BP i) j)))[
       (permOfMat d (vecs n d md PV) (TM (OF i + h)))[x]!]! < n :=
     perm_lt' G0 hVs sI.1 h1
-  rw [compA_get hx, compA_get hx, Lv.tr h hh x hx, sR _ h1, Lv.trInv _ hK _ h2,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx, Lv.tr h hh x hx, sR _ h1, Lv.trInv _ hK _ h2,
     perm_mmul_get G0 (maps_mmul hIh.1 sI.1) hx', perm_mmul_get G0 hIh.1 hx']
 
 end Sch

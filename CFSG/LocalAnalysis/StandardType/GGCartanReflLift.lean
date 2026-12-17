@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -497,7 +498,7 @@ theorem ggReflConj_of_reflClosed {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Ty
     exact ggReflConj_of_reflClosed_sq_aux α h hα v
   have hr1 : r ≠ 1 := by
     intro h1
-    have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
     have hh : (2 : ZMod p) • h = 0 := by
       have h3 : r h = h - (2 : ZMod p) • h := by rw [hr h, hα]
       rw [h1] at h3

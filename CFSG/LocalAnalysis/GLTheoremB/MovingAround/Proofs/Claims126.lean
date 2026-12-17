@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFacts
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,7 +54,7 @@ theorem not_isAltType_of_card {Y : Type} [Group Y] (hY : Nat.card Y = 9828) {n :
     ¬ IsAltType n Y := by
   rintro ⟨f⟩
   have h1 := (Nat.card_congr f.toEquiv).symm.trans hY
-  rw [Prop126b.card_alt' n (by omega)] at h1
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)] at h1
   have h5 : 5 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
   have h2 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h5' : 5 ∣ n.factorial / 2 := by
@@ -157,17 +159,12 @@ end NotL227
 
 section Generic
 
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (hq : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
-  exact (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-
 theorem not_isPGroup_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
     (hq : CFSG.Open.IsQuasisimple Q) : ¬ IsPGroup p Q := by
   intro hP
   have : Fact p.Prime := ⟨hp⟩
   have := hP.isNilpotent
-  have := nontrivial_of_isQuasisimple hq
+  have := ComponentClassification.Quasisimple.nontrivial hq
   have := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
   rw [hq.1] at this
   exact lt_irrefl _ this
@@ -182,28 +179,6 @@ theorem eq_bot_of_perfect_of_le_solvable {G : Type*} [Group G] {Q H : Subgroup G
   rw [h2] at h1
   exact lt_irrefl _ h1
 
-theorem isQuasisimple_of_simple {J : Type*} [Group J] (hs : IsSimpleGroup J)
-    (hnc : ∃ x y : J, x * y ≠ y * x) : CFSG.Open.IsQuasisimple J := by
-  have hZ : Subgroup.center J = ⊥ := by
-    rcases (inferInstance : (Subgroup.center J).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      have hx : x ∈ Subgroup.center J := h ▸ Subgroup.mem_top x
-      exact hxy ((Subgroup.mem_center_iff.1 hx y).symm)
-  refine ⟨?_, ?_⟩
-  · rcases (inferInstance : (commutator J).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have hm : ⁅x, y⁆ ∈ commutator J := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot] at hm
-      exact commutatorElement_eq_one_iff_mul_comm.1 hm
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-      (QuotientGroup.quotientBot : J ⧸ (⊥ : Subgroup J) ≃* J)).isSimpleGroup_congr.2 hs
-
 theorem glaPComponent_of_simple_normal {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {X J : Subgroup G} (hJX : J ≤ X) (hn : (J.subgroupOf X).Normal) (hs : IsSimpleGroup ↥J)
     (hnc : ∃ x y : ↥J, x * y ≠ y * x) (hpJ : p ∣ Nat.card ↥J) : GLAPComponent p X J := by
@@ -216,21 +191,21 @@ theorem glaPComponent_of_simple_normal {G : Type*} [Group G] [Finite G] {p : ℕ
       have hcop : Nat.Coprime p (Nat.card ↥(GLAPPrimeCore p ↥J)) := CFSG.pPrimeCore_coprime_card
       rw [h, Subgroup.card_top] at hcop
       exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpJ
-  have hqJ : CFSG.Open.IsQuasisimple ↥J := isQuasisimple_of_simple hs hnc
+  have hqJ : CFSG.Open.IsQuasisimple ↥J := HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hnc
   have e : (↥J ⧸ GLAPPrimeCore p ↥J) ≃* ↥J :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   have hqbar : CFSG.Open.IsQuasisimple ↥(barX p X J) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (e.symm.trans (quotEquivBarX hp hJX hsn)) hqJ
   refine ⟨hJX, hsn, ⟨le_top, ?_, hqbar⟩, ?_⟩
   · have := isSubnormal_barX (C := X) p hsn
     rwa [barX_self] at this
   · intro J' hlt hsn' heq
-    have hJ'J : IsSubnormal J' J := isSubnormal_of_le_of_le hsn' hlt.le hJX
+    have hJ'J : IsSubnormal J' J := Quasithin.A3.subnormal_of_le_of_le hsn' hlt.le hJX
     rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hJ'J hs with h | h
     · subst h
       have hne : barX p X J ≠ ⊥ :=
-        (Subgroup.nontrivial_iff_ne_bot _).1 (nontrivial_of_isQuasisimple hqbar)
+        (Subgroup.nontrivial_iff_ne_bot _).1 (ComponentClassification.Quasisimple.nontrivial hqbar)
       apply hne
       unfold barX
       rw [← heq, Subgroup.bot_subgroupOf, Subgroup.map_bot]
@@ -248,7 +223,7 @@ variable {α : Type} [Fintype α] [DecidableEq α]
   (alternatingGroup.ofSubtype s).range.map (alternatingGroup α).subtype
 
 theorem mem_altOn {s : Finset α} {g : Perm α} :
-    g ∈ altOn s ↔ g ∈ alternatingGroup α ∧ g.support ⊆ s := by
+    g ∈ altOn s ↔ g ∈ alternatingGroup α ∧ g.supportFinset ⊆ s := by
   constructor
   · rintro ⟨k, hk, rfl⟩
     exact ⟨k.2, (alternatingGroup.mem_range_ofSubtype_iff s k).1 hk⟩
@@ -272,7 +247,7 @@ theorem isSolvable_altOn {s : Finset α} (h4 : s.card ≤ 4) : Group.IsSolvable 
 
 theorem card_altOn {s : Finset α} (h2 : 2 ≤ s.card) :
     Nat.card ↥(altOn s) = s.card.factorial / 2 := by
-  rw [Nat.card_congr (altOnEquiv s).toEquiv, Prop126b.card_alt' _ h2]
+  rw [Nat.card_congr (altOnEquiv s).toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt _ h2]
 
 theorem altOn_noncomm {s : Finset α} (h5 : 5 ≤ s.card) : ∃ x y : ↥(altOn s), x * y ≠ y * x := by
   by_contra hcon
@@ -292,7 +267,7 @@ theorem altOn_noncomm {s : Finset α} (h5 : 5 ≤ s.card) : ∃ x y : ↥(altOn 
   rw [hc] at hbot
   have h1 : Nat.card ↥(alternatingGroup (Fin s.card)) = 1 := by
     rw [← Subgroup.card_top (G := ↥(alternatingGroup (Fin s.card))), hbot, Subgroup.card_bot]
-  rw [Prop126b.card_alt' s.card (by omega)] at h1
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt s.card (by omega)] at h1
   have h120 : Nat.factorial 5 ≤ s.card.factorial := Nat.factorial_le h5
   have h5f : Nat.factorial 5 = 120 := rfl
   omega
@@ -508,7 +483,7 @@ theorem comm_uSub_of_glaPComponent {σ : Perm α} (hσ : σ ^ 3 = 1) {Q : Subgro
       exact (uSub σ).mul_mem (conj_mem_uSub (mem_cA.1 hqC).2 hu) ((uSub σ).inv_mem hu)
     exact commutatorElement_eq_one_iff_mul_comm.1 (eq_one_of_mem_uSub_of_mem_core hσ h3 h2)
 
-theorem altOn_le_cA (σ : Perm α) : altOn σ.supportᶜ ≤ cA σ := by
+theorem altOn_le_cA (σ : Perm α) : altOn σ.supportFinsetᶜ ≤ cA σ := by
   intro g hg
   obtain ⟨hA, hs⟩ := mem_altOn.1 hg
   refine mem_cA.2 ⟨hA, ?_⟩
@@ -518,13 +493,13 @@ theorem altOn_le_cA (σ : Perm α) : altOn σ.supportᶜ ≤ cA σ := by
     · exact Or.inr hx
     · left
       by_contra hgx
-      have h1 : x ∈ g.support := Perm.mem_support.2 hgx
+      have h1 : x ∈ g.supportFinset := Perm.mem_supportFinset_iff.2 hgx
       have h2 := hs h1
-      rw [Finset.mem_compl, Perm.mem_support] at h2
+      rw [Finset.mem_compl, Perm.mem_supportFinset_iff] at h2
       exact h2 hx
   exact hd.commute.eq
 
-theorem altOn_normal_cA (σ : Perm α) : ((altOn σ.supportᶜ).subgroupOf (cA σ)).Normal := by
+theorem altOn_normal_cA (σ : Perm α) : ((altOn σ.supportFinsetᶜ).subgroupOf (cA σ)).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   obtain ⟨hnA, hns⟩ := mem_altOn.1 hn
@@ -534,8 +509,8 @@ theorem altOn_normal_cA (σ : Perm α) : ((altOn σ.supportᶜ).subgroupOf (cA �
     exact (alternatingGroup α).mul_mem ((alternatingGroup α).mul_mem hg.1 hnA)
       ((alternatingGroup α).inv_mem hg.1)
   · intro y hy
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
-    rw [Perm.mem_support] at hy
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
+    rw [Perm.mem_supportFinset_iff] at hy
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply] at hy
     have hgi : (g : Perm α)⁻¹ * σ = σ * (g : Perm α)⁻¹ := (Commute.inv_left (hg.2 : Commute _ σ)).eq
     have h1 : (n : Perm α) ((g : Perm α)⁻¹ y) ≠ (g : Perm α)⁻¹ y := by
@@ -543,20 +518,20 @@ theorem altOn_normal_cA (σ : Perm α) : ((altOn σ.supportᶜ).subgroupOf (cA �
       apply hy
       rw [h]
       simp
-    have h2 := hns (Perm.mem_support.2 h1)
-    rw [Finset.mem_compl, Perm.mem_support, not_not] at h2
+    have h2 := hns (Perm.mem_supportFinset_iff.2 h1)
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at h2
     have h3 : (g : Perm α)⁻¹ (σ y) = (g : Perm α)⁻¹ y := by
       rw [← Perm.mul_apply, hgi, Perm.mul_apply, h2]
     exact (g : Perm α)⁻¹.injective h3
 
 theorem glaPComponent_cA {σ : Perm α} (hσ : σ ^ 3 = 1) {Q : Subgroup (Perm α)}
-    (hQ : GLAPComponent 3 (cA σ) Q) : Q = altOn σ.supportᶜ ∧ 5 ≤ σ.supportᶜ.card := by
+    (hQ : GLAPComponent 3 (cA σ) Q) : Q = altOn σ.supportFinsetᶜ ∧ 5 ≤ σ.supportFinsetᶜ.card := by
   have hcomm := comm_uSub_of_glaPComponent hσ hQ
   have hQC : Q ≤ cA σ := hQ.1
   have he : ∀ g ∈ Q, ∀ y, σ y ≠ y → ∃ k : ℕ, g y = (σ ^ k) y := fun g hg y hy =>
     exists_pow_of_comm_uSub (mem_cA.1 (hQC hg)).2 (fun u hu => hcomm g hg u hu) hy
   have hperf : ⁅Q, Q⁆ = Q := glaPComponent_perfect hQ
-  have hQalt : Q ≤ altOn σ.supportᶜ := by
+  have hQalt : Q ≤ altOn σ.supportFinsetᶜ := by
     rw [← hperf, Subgroup.commutator_le]
     intro g₁ h₁ g₂ h₂
     refine mem_altOn.2 ⟨?_, ?_⟩
@@ -567,27 +542,27 @@ theorem glaPComponent_cA {σ : Perm α} (hσ : σ ^ 3 = 1) {Q : Subgroup (Perm �
         ((alternatingGroup α).mul_mem a1 a2) ((alternatingGroup α).inv_mem a1))
         ((alternatingGroup α).inv_mem a2)
     · intro y hy
-      rw [Finset.mem_compl, Perm.mem_support, not_not]
+      rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
       by_contra hσy
-      rw [Perm.mem_support] at hy
+      rw [Perm.mem_supportFinset_iff] at hy
       exact hy (commutator_apply_eq_of_pow (mem_cA.1 (hQC h₁)).2 (mem_cA.1 (hQC h₂)).2
         (he g₁ h₁) (he g₂ h₂) hσy)
-  have hsn : IsSubnormal Q (altOn σ.supportᶜ) :=
-    isSubnormal_of_le_of_le hQ.2.1 hQalt (altOn_le_cA σ)
+  have hsn : IsSubnormal Q (altOn σ.supportFinsetᶜ) :=
+    Quasithin.A3.subnormal_of_le_of_le hQ.2.1 hQalt (altOn_le_cA σ)
   have hne : Q ≠ ⊥ := by
     rintro rfl
-    have h := (Subgroup.nontrivial_iff_ne_bot _).1 (nontrivial_of_isQuasisimple hQ.2.2.1.2.2)
+    have h := (Subgroup.nontrivial_iff_ne_bot _).1 (ComponentClassification.Quasisimple.nontrivial hQ.2.2.1.2.2)
     apply h
     rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  by_cases h5 : 5 ≤ σ.supportᶜ.card
+  by_cases h5 : 5 ≤ σ.supportFinsetᶜ.card
   · rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn (isSimpleGroup_altOn h5) with
       h | h
     · exact absurd h hne
     · exact ⟨h, h5⟩
   · exact absurd (eq_bot_of_perfect_of_le_solvable hperf hQalt (isSolvable_altOn (by omega))) hne
 
-theorem glaPComponent_altOn (σ : Perm α) (h5 : 5 ≤ σ.supportᶜ.card) :
-    GLAPComponent 3 (cA σ) (altOn σ.supportᶜ) :=
+theorem glaPComponent_altOn (σ : Perm α) (h5 : 5 ≤ σ.supportFinsetᶜ.card) :
+    GLAPComponent 3 (cA σ) (altOn σ.supportFinsetᶜ) :=
   glaPComponent_of_simple_normal Nat.prime_three (altOn_le_cA σ) (altOn_normal_cA σ)
     (isSimpleGroup_altOn h5) (altOn_noncomm h5) (three_dvd_card_altOn h5)
 
@@ -634,8 +609,8 @@ theorem card_kleinOn {s : Finset α} (h4 : s.card = 4) : Nat.card ↥(kleinOn s)
     Subgroup.card_map_of_injective alternatingGroup.ofSubtype_injective,
     alternatingGroup.kleinFour_card_of_card_eq_four hc]
 
-theorem kleinOn_normal_cA (σ : Perm α) (h4 : σ.supportᶜ.card = 4) :
-    ((kleinOn σ.supportᶜ).subgroupOf (cA σ)).Normal := by
+theorem kleinOn_normal_cA (σ : Perm α) (h4 : σ.supportFinsetᶜ.card = 4) :
+    ((kleinOn σ.supportFinsetᶜ).subgroupOf (cA σ)).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf, mem_kleinOn h4] at hn ⊢
   obtain ⟨hna, hn1⟩ := hn
@@ -650,10 +625,10 @@ theorem kleinOn_normal_cA (σ : Perm α) (h4 : σ.supportᶜ.card = 4) :
       rw [Perm.cycleType_conj]
       exact h
 
-theorem kleinOn_le_core (σ : Perm α) (h4 : σ.supportᶜ.card = 4) :
-    kleinOn σ.supportᶜ ≤ GLAPPrimeCoreOf 3 (cA σ) := by
-  have hle : kleinOn σ.supportᶜ ≤ cA σ := fun g hg => altOn_le_cA σ ((mem_kleinOn h4).1 hg).1
-  have hsn : IsSubnormal (kleinOn σ.supportᶜ) (cA σ) :=
+theorem kleinOn_le_core (σ : Perm α) (h4 : σ.supportFinsetᶜ.card = 4) :
+    kleinOn σ.supportFinsetᶜ ≤ GLAPPrimeCoreOf 3 (cA σ) := by
+  have hle : kleinOn σ.supportFinsetᶜ ≤ cA σ := fun g hg => altOn_le_cA σ ((mem_kleinOn h4).1 hg).1
+  have hsn : IsSubnormal (kleinOn σ.supportFinsetᶜ) (cA σ) :=
     IsSubnormal.step hle (kleinOn_normal_cA σ h4) (IsSubnormal.refl _)
   refine Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime Nat.prime_three hsn ?_
   rw [card_kleinOn h4]
@@ -669,14 +644,14 @@ theorem swap_mul_swap_mem_kleinOn {s : Finset α} (h4 : s.card = 4) {a b c d : �
   · rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
     rfl
   · intro z hz
-    have h1 := Perm.support_mul_le (Equiv.swap a b) (Equiv.swap c d) hz
-    rw [Perm.support_swap hab, Perm.support_swap hcd] at h1
+    have h1 := Perm.supportFinset_mul_subset (Equiv.swap a b) (Equiv.swap c d) hz
+    rw [Perm.supportFinset_swap hab, Perm.supportFinset_swap hcd] at h1
     simp only [Finset.mem_union, Finset.mem_insert,
       Finset.mem_singleton] at h1
     rcases h1 with (h | h) | (h | h) <;> (subst h; assumption)
 
 theorem mem_altOn_of_threeCycle {T : Finset α} {c : Perm α} (hc : c.IsThreeCycle)
-    (hs : c.support ⊆ T) : c ∈ altOn T :=
+    (hs : c.supportFinset ⊆ T) : c ∈ altOn T :=
   mem_altOn.2 ⟨hc.mem_alternatingGroup, hs⟩
 
 theorem altOn_le_sup_erase {T : Finset α} (h5 : 5 ≤ T.card) {y f : α} (hyf : y ≠ f) :
@@ -698,18 +673,18 @@ theorem altOn_le_sup_erase {T : Finset α} (h5 : 5 ≤ T.card) {y f : α} (hyf :
       rw [Perm.cycleType_ofSubtype]
       exact h1
     set c : Perm α := Perm.ofSubtype c' with hcdef
-    have hcT : c.support ⊆ T := by
+    have hcT : c.supportFinset ⊆ T := by
       intro z hz
       by_contra hzT
-      rw [Perm.mem_support, hcdef, Perm.ofSubtype_apply_of_not_mem c' hzT] at hz
+      rw [Perm.mem_supportFinset_iff, hcdef, Perm.ofSubtype_apply_of_not_mem c' hzT] at hz
       exact hz rfl
-    by_cases hy : y ∈ c.support
-    · by_cases hf : f ∈ c.support
+    by_cases hy : y ∈ c.supportFinset
+    · by_cases hf : f ∈ c.supportFinset
       ·
-        have hcard : 2 ≤ (T \ c.support).card := by
-          rw [Finset.card_sdiff_of_subset hcT, hc.card_support]
+        have hcard : 2 ≤ (T \ c.supportFinset).card := by
+          rw [Finset.card_sdiff_of_subset hcT, hc.card_supportFinset]
           omega
-        obtain ⟨v, hv, w, hw, hvw⟩ := Finset.one_lt_card.1 (by omega : 1 < (T \ c.support).card)
+        obtain ⟨v, hv, w, hw, hvw⟩ := Finset.one_lt_card.1 (by omega : 1 < (T \ c.supportFinset).card)
         rw [Finset.mem_sdiff] at hv hw
         have hvy : v ≠ y := fun h => hv.2 (h ▸ hy)
         have hwy : w ≠ y := fun h => hw.2 (h ▸ hy)
@@ -717,10 +692,10 @@ theorem altOn_le_sup_erase {T : Finset α} (h5 : 5 ≤ T.card) {y f : α} (hyf :
         have hwf : w ≠ f := fun h => hw.2 (h ▸ hf)
         set h : Perm α := Equiv.swap y v * Equiv.swap y w with hhdef
         have hh3 : h.IsThreeCycle := Perm.isThreeCycle_swap_mul_swap_same hvy.symm hwy.symm hvw
-        have hhs : h.support ⊆ T.erase f := by
+        have hhs : h.supportFinset ⊆ T.erase f := by
           intro z hz
-          have h1 := Perm.support_mul_le (Equiv.swap y v) (Equiv.swap y w) hz
-          rw [Perm.support_swap hvy.symm, Perm.support_swap hwy.symm] at h1
+          have h1 := Perm.supportFinset_mul_subset (Equiv.swap y v) (Equiv.swap y w) hz
+          rw [Perm.supportFinset_swap hvy.symm, Perm.supportFinset_swap hwy.symm] at h1
           simp only [Finset.mem_union, Finset.mem_insert,
             Finset.mem_singleton] at h1
           rw [Finset.mem_erase]
@@ -739,9 +714,9 @@ theorem altOn_le_sup_erase {T : Finset α} (h5 : 5 ≤ T.card) {y f : α} (hyf :
           · have hhA := (mem_altOn.1 hhmem).1
             exact (alternatingGroup α).mul_mem ((alternatingGroup α).mul_mem
               ((alternatingGroup α).inv_mem hhA) hc.mem_alternatingGroup) hhA
-          · have hsupp : c₀.support = c.support.map (h⁻¹).toEmbedding := by
+          · have hsupp : c₀.supportFinset = c.supportFinset.map (h⁻¹).toEmbedding := by
               rw [hc₀, show h = h⁻¹⁻¹ by rw [inv_inv], inv_inv]
-              exact Perm.support_conj
+              exact Perm.supportFinset_conj
             rw [hsupp]
             intro z hz
             rw [Finset.mem_map] at hz
@@ -759,7 +734,7 @@ theorem altOn_le_sup_erase {T : Finset α} (h5 : 5 ≤ T.card) {y f : α} (hyf :
               by_contra hT
               have hfix : h (h⁻¹ t) = h⁻¹ t := by
                 by_contra hne
-                exact hT ((Finset.mem_erase.1 (hhs (Perm.mem_support.2 hne))).2)
+                exact hT ((Finset.mem_erase.1 (hhs (Perm.mem_supportFinset_iff.2 hne))).2)
               rw [show h (h⁻¹ t) = t by simp] at hfix
               exact hT (hfix ▸ hcT ht)
         have hcc : c = h * c₀ * h⁻¹ := by rw [hc₀]; group
@@ -785,7 +760,7 @@ theorem altOn_erase_le_gLBConj {F : Finset α} {f y : α} {c : Perm α} (hcy : c
   refine mem_altOn.2 ⟨?_, ?_⟩
   · rw [Perm.mem_alternatingGroup] at hA ⊢
     rw [Perm.sign_mul, Perm.sign_mul, hA, mul_one, ← Perm.sign_mul, mul_inv_cancel, map_one]
-  · rw [Perm.support_conj]
+  · rw [Perm.supportFinset_conj]
     intro z hz
     rw [Finset.mem_map] at hz
     obtain ⟨t, ht, rfl⟩ := hz
@@ -824,7 +799,7 @@ theorem card_dvd_of_free (P : Subgroup (Perm α)) :
     by_cases hS : S = ∅
     · subst hS
       simp
-    · obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 hS
+    · obtain ⟨x, hx⟩ := Finset.ne_empty_iff_nonempty.1 hS
       set O : Finset α := Finset.univ.image (fun g : ↥P => (g : Perm α) x) with hO
       have hinj : Function.Injective (fun g : ↥P => (g : Perm α) x) := by
         intro g h hgh
@@ -877,14 +852,14 @@ theorem altOn_insert_le {F : Finset α} (h4 : 4 ≤ F.card) {f y : α} (hfF : f 
   · exact (altOn_erase_le_gLBConj hcy hcF hfF).trans le_sup_right
 
 theorem perm_key {σa σb : Perm α} (hb : σb ^ 3 = 1) (ha : σa ^ 3 = 1) (hab : σa * σb = σb * σa)
-    (hF : σa.supportᶜ.card = 7) {x : α} (hx : σa x ≠ x) (hbx : σb x = x) :
-    ∃ (c : Perm α) (y : α), y ∉ σa.supportᶜ ∧
-      ((5 ≤ σb.supportᶜ.card ∧ c ∈ altOn σb.supportᶜ) ∨
-        (σb.supportᶜ.card = 4 ∧ c ∈ kleinOn σb.supportᶜ)) ∧
-      altOn (insert y σa.supportᶜ) ≤ altOn σa.supportᶜ ⊔ GLBConj c (altOn σa.supportᶜ) := by
-  have memF : ∀ (τ : Perm α) (z : α), z ∈ τ.supportᶜ ↔ τ z = z := fun τ z => by
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
-  have hbF : ∀ z, σb z ∈ σa.supportᶜ ↔ z ∈ σa.supportᶜ := by
+    (hF : σa.supportFinsetᶜ.card = 7) {x : α} (hx : σa x ≠ x) (hbx : σb x = x) :
+    ∃ (c : Perm α) (y : α), y ∉ σa.supportFinsetᶜ ∧
+      ((5 ≤ σb.supportFinsetᶜ.card ∧ c ∈ altOn σb.supportFinsetᶜ) ∨
+        (σb.supportFinsetᶜ.card = 4 ∧ c ∈ kleinOn σb.supportFinsetᶜ)) ∧
+      altOn (insert y σa.supportFinsetᶜ) ≤ altOn σa.supportFinsetᶜ ⊔ GLBConj c (altOn σa.supportFinsetᶜ) := by
+  have memF : ∀ (τ : Perm α) (z : α), z ∈ τ.supportFinsetᶜ ↔ τ z = z := fun τ z => by
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
+  have hbF : ∀ z, σb z ∈ σa.supportFinsetᶜ ↔ z ∈ σa.supportFinsetᶜ := by
     intro z
     rw [memF, memF]
     constructor
@@ -906,21 +881,21 @@ theorem perm_key {σa σb : Perm α} (hb : σb ^ 3 = 1) (ha : σa ^ 3 = 1) (hab 
   have hbx1 : σb (σa x) = σa x := by rw [← Perm.mul_apply, ← hab, Perm.mul_apply, hbx]
   have hbx2 : σb (σa (σa x)) = σa (σa x) := by
     rw [← Perm.mul_apply, ← hab, Perm.mul_apply, hbx1]
-  have hxF : x ∉ σa.supportᶜ := by rw [memF]; exact hx
-  have hx1F : σa x ∉ σa.supportᶜ := by rw [memF]; exact hx1
-  have hx2F : σa (σa x) ∉ σa.supportᶜ := by
+  have hxF : x ∉ σa.supportFinsetᶜ := by rw [memF]; exact hx
+  have hx1F : σa x ∉ σa.supportFinsetᶜ := by rw [memF]; exact hx1
+  have hx2F : σa (σa x) ∉ σa.supportFinsetᶜ := by
     rw [memF]
     intro h
     exact hx1 (σa.injective h)
   have hfx : f ≠ x := fun h => hxF (h ▸ hfF)
   have hfx1 : f ≠ σa x := fun h => hx1F (h ▸ hfF)
   have hfx2 : f ≠ σa (σa x) := fun h => hx2F (h ▸ hfF)
-  have hfb : f ∈ σb.supportᶜ := (memF σb f).2 hbf
-  have hxb : x ∈ σb.supportᶜ := (memF σb x).2 hbx
-  have hx1b : σa x ∈ σb.supportᶜ := (memF σb _).2 hbx1
-  have hx2b : σa (σa x) ∈ σb.supportᶜ := (memF σb _).2 hbx2
-  have h4 : 4 ≤ σb.supportᶜ.card := by
-    have hsub : ({f, x, σa x, σa (σa x)} : Finset α) ⊆ σb.supportᶜ := by
+  have hfb : f ∈ σb.supportFinsetᶜ := (memF σb f).2 hbf
+  have hxb : x ∈ σb.supportFinsetᶜ := (memF σb x).2 hbx
+  have hx1b : σa x ∈ σb.supportFinsetᶜ := (memF σb _).2 hbx1
+  have hx2b : σa (σa x) ∈ σb.supportFinsetᶜ := (memF σb _).2 hbx2
+  have h4 : 4 ≤ σb.supportFinsetᶜ.card := by
+    have hsub : ({f, x, σa x, σa (σa x)} : Finset α) ⊆ σb.supportFinsetᶜ := by
       intro z hz
       simp only [Finset.mem_insert, Finset.mem_singleton] at hz
       rcases hz with rfl | rfl | rfl | rfl <;> assumption
@@ -929,15 +904,15 @@ theorem perm_key {σa σb : Perm α} (hb : σb ^ 3 = 1) (ha : σa ^ 3 = 1) (hab 
         Finset.card_insert_of_notMem (by simp [Ne.symm hx, Ne.symm hx2]),
         Finset.card_pair (Ne.symm hx1)]
     exact hcard ▸ Finset.card_le_card hsub
-  have hF4 : 4 ≤ σa.supportᶜ.card := by omega
-  rcases Nat.lt_or_ge 4 σb.supportᶜ.card with h5 | h5
+  have hF4 : 4 ≤ σa.supportFinsetᶜ.card := by omega
+  rcases Nat.lt_or_ge 4 σb.supportFinsetᶜ.card with h5 | h5
   ·
     refine ⟨Equiv.swap f (σa x) * Equiv.swap f x, σa x, hx1F, Or.inl ⟨h5, ?_⟩, ?_⟩
     · refine mem_altOn.2 ⟨(Perm.isThreeCycle_swap_mul_swap_same hfx1 hfx
         hx).mem_alternatingGroup, ?_⟩
       intro z hz
-      have h1 := Perm.support_mul_le (Equiv.swap f (σa x)) (Equiv.swap f x) hz
-      rw [Perm.support_swap hfx1, Perm.support_swap hfx] at h1
+      have h1 := Perm.supportFinset_mul_subset (Equiv.swap f (σa x)) (Equiv.swap f x) hz
+      rw [Perm.supportFinset_swap hfx1, Perm.supportFinset_swap hfx] at h1
       simp only [Finset.mem_union, Finset.mem_insert,
         Finset.mem_singleton] at h1
       rcases h1 with (h | h) | (h | h) <;> (subst h; assumption)
@@ -950,7 +925,7 @@ theorem perm_key {σa σb : Perm α} (hb : σb ^ 3 = 1) (ha : σa ^ 3 = 1) (hab 
         rw [Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hzf hzx,
           Equiv.swap_apply_of_ne_of_ne hzf hzx1]
   ·
-    have h4' : σb.supportᶜ.card = 4 := by omega
+    have h4' : σb.supportFinsetᶜ.card = 4 := by omega
     have hnd : [f, x, σa x, σa (σa x)].Nodup := by
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
         List.nodup_nil, not_or, or_false]
@@ -1087,7 +1062,7 @@ variable [Finite Y]
 theorem glaPComponent_push (e : ↥K ≃* ↥(alternatingGroup (Fin n))) {X Q : Subgroup Y}
     (hXK : X ≤ K) (hQ : GLAPComponent 3 X Q) :
     GLAPComponent 3 ((X.subgroupOf K).map (theta e)) ((Q.subgroupOf K).map (theta e)) := by
-  have h1 := Prop126b.glaPComponent_subgroupOf Nat.prime_three hXK hQ
+  have h1 := Lemma1315b.glaPComponent_subgroupOf Nat.prime_three hXK hQ
   refine glaPComponent_map Nat.prime_three (theta e) ?_ h1
   rw [(MonoidHom.ker_eq_bot_iff _).2 (theta_injective e), inf_bot_eq, Subgroup.card_bot]
   exact Nat.coprime_one_right 3
@@ -1098,7 +1073,7 @@ theorem glaPComponent_pull (e : ↥K ≃* ↥(alternatingGroup (Fin n)))
     (hQ : GLAPComponent 3 X Q) :
     GLAPComponent 3 ((X.subgroupOf (alternatingGroup (Fin n))).map (thetaInv e))
       ((Q.subgroupOf (alternatingGroup (Fin n))).map (thetaInv e)) := by
-  have h1 := Prop126b.glaPComponent_subgroupOf Nat.prime_three hX hQ
+  have h1 := Lemma1315b.glaPComponent_subgroupOf Nat.prime_three hX hQ
   refine glaPComponent_map Nat.prime_three (thetaInv e) ?_ h1
   rw [(MonoidHom.ker_eq_bot_iff _).2 (thetaInv_injective e), inf_bot_eq, Subgroup.card_bot]
   exact Nat.coprime_one_right 3
@@ -1137,62 +1112,12 @@ theorem barZ3_simple {Y₁ : Type} [Group Y₁] [Finite Y₁] {S : Subgroup Y₁
 theorem factorial_eq_of_alt_equiv {m k : ℕ} (hm : 2 ≤ m) (hk : 2 ≤ k)
     (f : ↥(alternatingGroup (Fin m)) ≃* ↥(alternatingGroup (Fin k))) :
     m.factorial / 2 = k.factorial / 2 := by
-  rw [← Prop126b.card_alt' m hm, ← Prop126b.card_alt' k hk]
+  rw [← Quasithin.Vol2.Ch10.SecA.card_alt m hm, ← Quasithin.Vol2.Ch10.SecA.card_alt k hk]
   exact Nat.card_congr f.toEquiv
 
 end BarZ3
 
 section AnCent
-
-theorem nonempty_quot_center_quot {K : Type*} [Group K] (hperf : commutator K = ⊤)
-    (N : Subgroup K) [N.Normal] (hN : N ≤ Subgroup.center K) :
-    Nonempty (((K ⧸ N) ⧸ Subgroup.center (K ⧸ N)) ≃* (K ⧸ Subgroup.center K)) := by
-  set f : K →* (K ⧸ N) ⧸ Subgroup.center (K ⧸ N) :=
-    (QuotientGroup.mk' (Subgroup.center (K ⧸ N))).comp (QuotientGroup.mk' N) with hfdef
-  have hf : Function.Surjective f :=
-    (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
-  set X : Subgroup K := (Subgroup.center (K ⧸ N)).comap (QuotientGroup.mk' N) with hX
-  have hXc : X ≤ Subgroup.center K := by
-    have h1 : ⁅(⊤ : Subgroup K), X⁆ ≤ N := by
-      rw [Subgroup.commutator_le]
-      intro k _ y hy
-      rw [← QuotientGroup.eq_one_iff]
-      show QuotientGroup.mk' N ⁅k, y⁆ = 1
-      rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.1 hy (QuotientGroup.mk' N k))
-    have h2 : ⁅⁅(⊤ : Subgroup K), X⁆, (⊤ : Subgroup K)⁆ = ⊥ := by
-      rw [eq_bot_iff, Subgroup.commutator_le]
-      intro c hc k _
-      have hcz : c ∈ Subgroup.center K := hN (h1 hc)
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.1 hcz k).symm
-    have hP : Group.IsPerfect ↥(⊤ : Subgroup K) := by
-      refine Subgroup.isPerfect_iff.2 ?_
-      rw [← commutator_def, hperf]
-    have h3 := CFSG.LocalCores.perfect_double_commutator hP h2
-    intro y hy
-    rw [Subgroup.mem_center_iff]
-    intro k
-    have hm : ⁅k, y⁆ ∈ ⁅(⊤ : Subgroup K), X⁆ := Subgroup.commutator_mem_commutator (Subgroup.mem_top k) hy
-    rw [h3, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-    exact hm
-  have hker : f.ker = Subgroup.center K := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    constructor
-    · intro hx
-      have hx' : QuotientGroup.mk' (Subgroup.center (K ⧸ N)) (QuotientGroup.mk' N x) = 1 := hx
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
-      exact hXc hx'
-    · intro hx
-      show QuotientGroup.mk' _ (QuotientGroup.mk' N x) = 1
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-      intro g
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective g
-      show QuotientGroup.mk' N g * QuotientGroup.mk' N x = QuotientGroup.mk' N x * QuotientGroup.mk' N g
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx g]
-  exact ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hker)⟩
 
 variable {Y : Type} [Group Y] [Finite Y]
 
@@ -1215,15 +1140,15 @@ theorem barZ3_of_glaPComponent_alt {K : Subgroup Y} {n : ℕ} (h5 : 5 ≤ n) (h6
     map_theta_centralizer e h5 h6 bN
   rw [hmap] at hpush
   obtain ⟨hQeq, hm5⟩ := glaPComponent_cA hσ3 hpush
-  refine ⟨σ.supportᶜ.card, hm5, ?_, ?_⟩
-  · have := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) (σ := σ)
+  refine ⟨σ.supportFinsetᶜ.card, hm5, ?_, ?_⟩
+  · have := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) (σ := σ)
       (by rw [pow_one]; exact hσ3)
     rw [Fintype.card_fin] at this
     exact this
   · have e1 : ↥Q ≃* ↥((Q.subgroupOf K).map (theta e)) :=
       (Subgroup.subgroupOfEquivOfLe hQK).symm.trans
         ((Q.subgroupOf K).equivMapOfInjective _ (theta_injective e))
-    have e2 : ↥((Q.subgroupOf K).map (theta e)) ≃* ↥(altOn σ.supportᶜ) :=
+    have e2 : ↥((Q.subgroupOf K).map (theta e)) ≃* ↥(altOn σ.supportFinsetᶜ) :=
       MulEquiv.subgroupCongr hQeq
     obtain ⟨e3⟩ := barZ3_simple (isSimpleGroup_altOn hm5) (altOn_noncomm hm5)
       (three_dvd_card_altOn hm5)
@@ -1243,7 +1168,7 @@ theorem inputAnCent_of_inputs (hAC : Prop126b.InputAltCentre) : Prop126b.InputAn
   have h3K : 3 ∣ Nat.card ↥K := by
     obtain ⟨f⟩ := hAn
     have h1 : 3 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) := by
-      rw [Nat.card_congr f.toEquiv, Prop126b.card_alt' n (by omega)]
+      rw [Nat.card_congr f.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)]
       exact dvd_factorial_div_two (by norm_num) (by norm_num) (by omega) (by omega)
     exact h1.trans (Subgroup.card_quotient_dvd_card _)
   have hcoreK : GLAPPrimeCore 3 ↥K ≠ ⊤ := by
@@ -1261,10 +1186,10 @@ theorem inputAnCent_of_inputs (hAC : Prop126b.InputAltCentre) : Prop126b.InputAn
     have : (QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) x) = 1 := Subsingleton.elim _ _
     exact (QuotientGroup.eq_one_iff x).1 this
   have hq0 : CFSG.Open.IsQuasisimple (↥K ⧸ GLAPPrimeCore 3 ↥K) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isQuasisimple_of_surjective_of_nontrivial
+    UniquenessCase.UC22.uc22br4_isQuasisimple_of_surjective
       hq (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   have hq1 : CFSG.Open.IsQuasisimple ↥K₁ :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK hq0
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK hq0
   have hK₁sn : IsSubnormal K₁ ⊤ := by
     have := isSubnormal_barX (C := M) 3 hKsn
     rwa [barX_self] at this
@@ -1285,7 +1210,7 @@ theorem inputAnCent_of_inputs (hAC : Prop126b.InputAltCentre) : Prop126b.InputAn
     rw [hβ, ← map_pow]
     have : (⟨b, hbM⟩ : ↥M) ^ 3 = 1 := Subtype.ext (by simpa using hb3')
     rw [this, map_one]
-  have hd : IsPGroup 3 (Subgroup.zpowers b) := l119_isPGroup_zpowers hb3'
+  have hd : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hb3'
   have hQ1 := Prop126b.glaPComponent_barX_inf_centralizer Nat.prime_three hbM hKM hbN hd hQ
   obtain ⟨m, hm5, hm3, ⟨f⟩⟩ := barZ3_of_glaPComponent_alt (by omega) (by omega) e₁ hβN hβ3 hQ1
   refine ⟨m, hm5, by omega, ?_⟩
@@ -1298,39 +1223,6 @@ theorem inputAnCent_holds : Prop126b.InputAnCent :=
 end AnCent
 
 section Input23_7
-
-theorem card_eq_three_pow_pRank {Y : Type} [Group Y] [Finite Y] {B : Subgroup Y}
-    (hB : IsElemAbelian 3 B) : Nat.card ↥B = 3 ^ CFSG.Open.pRank 3 B := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 ↥B := by
-    intro x
-    exact ⟨1, Subtype.ext (by simpa using hB.2 x x.2)⟩
-  obtain ⟨k, hk⟩ := hp.exists_card_eq
-  have hmem : k ∈ {j | ∃ E : Subgroup Y, E ≤ B ∧ IsElemAbelian 3 E ∧ Nat.card ↥E = 3 ^ j} :=
-    ⟨B, le_rfl, hB, hk⟩
-  have hbd : ∀ j ∈ {j | ∃ E : Subgroup Y, E ≤ B ∧ IsElemAbelian 3 E ∧ Nat.card ↥E = 3 ^ j},
-      j ≤ k := by
-    rintro j ⟨E, hEB, -, hE⟩
-    have h1 : Nat.card ↥E ≤ Nat.card ↥B := Subgroup.card_le_of_le hEB
-    rw [hE, hk] at h1
-    exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
-  have hr : CFSG.Open.pRank 3 B = k := by
-    unfold CFSG.Open.pRank
-    exact le_antisymm (csSup_le ⟨k, hmem⟩ hbd) (le_csSup ⟨k, hbd⟩ hmem)
-  rw [hr, hk]
-
-theorem primeCoreOf_map_of_injective {G G' : Type*} [Group G] [Group G'] (p : ℕ) (f : G →* G')
-    (hf : Function.Injective f) (X : Subgroup G) :
-    GLAPPrimeCoreOf p (X.map f) = (GLAPPrimeCoreOf p X).map f := by
-  have h1 : GLAPPrimeCore p ↥(X.map f) =
-      (GLAPPrimeCore p ↥X).map (Subgroup.equivMapOfInjective X f hf).toMonoidHom :=
-    (CFSG.pPrimeCore_map_iso p (Subgroup.equivMapOfInjective X f hf)).symm
-  have h2 : (X.map f).subtype.comp (Subgroup.equivMapOfInjective X f hf).toMonoidHom =
-      f.comp X.subtype := by
-    ext x
-    rfl
-  unfold GLAPPrimeCoreOf
-  rw [h1, Subgroup.map_map, h2, Subgroup.map_map]
 
 theorem false_of_central_product {I : Type} [Group I] [Finite I] {ι : Type}
     (Q : ι → Subgroup (I ⧸ CFSG.pCore 2 I)) (hQ : ∀ i, IsAltType 7 ↥(Q i) ∨ IsHatSeven ↥(Q i))
@@ -1349,7 +1241,7 @@ theorem false_of_central_product {I : Type} [Group I] [Finite I] {ι : Type}
     · exfalso
       have hle : S ≤ O := Subgroup.subgroupOf_eq_top.1 h
       have hp : IsPGroup 2 ↥S := (CFSG.pCore_isPGroup (p := 2) (G := I)).to_le hle
-      exact not_isPGroup_of_isQuasisimple Nat.prime_two (isQuasisimple_of_simple hs hnc) hp
+      exact not_isPGroup_of_isQuasisimple Nat.prime_two (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hnc) hp
   have hπS : ∀ s ∈ S, π s = 1 → s = 1 := by
     intro s hs' h1
     have hsO : s ∈ O := (QuotientGroup.eq_one_iff s).1 h1
@@ -1435,7 +1327,7 @@ theorem false_of_central_product {I : Type} [Group I] [Finite I] {ι : Type}
   have hcardQ : Nat.card ↥((Q i).map (QuotientGroup.mk' N)) ≤ 2520 := by
     have h2520 : Nat.card (↥(Q i) ⧸ Subgroup.center ↥(Q i)) = 2520 := by
       obtain ⟨f⟩ := Prop126b.isAltType_seven_quot_center (hQ i)
-      rw [Nat.card_congr f.toEquiv, Prop126b.card_alt' 7 (by norm_num)]
+      rw [Nat.card_congr f.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       rfl
     set ψ : ↥(Q i) →* ↥((Q i).map (QuotientGroup.mk' N)) := (QuotientGroup.mk' N).subgroupMap (Q i)
     have hψ : Function.Surjective ψ := (QuotientGroup.mk' N).subgroupMap_surjective (Q i)
@@ -1477,11 +1369,11 @@ theorem primeCoreOf_pull (e : ↥K ≃* ↥(alternatingGroup (Fin n))) {X : Subg
     (hX : X ≤ alternatingGroup (Fin n)) {u : ↥(alternatingGroup (Fin n))}
     (hu : (u : Perm (Fin n)) ∈ GLAPPrimeCoreOf 3 X) :
     thetaInv e u ∈ GLAPPrimeCoreOf 3 ((X.subgroupOf (alternatingGroup (Fin n))).map (thetaInv e)) := by
-  rw [primeCoreOf_map_of_injective 3 _ (thetaInv_injective e)]
+  rw [HardMathSupport.Timmesfeld.CrossChar.SmallQ3.gLAPPrimeCoreOf_map_of_injective 3 _ (thetaInv_injective e)]
   refine Subgroup.mem_map_of_mem _ ?_
   have hXeq : (X.subgroupOf (alternatingGroup (Fin n))).map (alternatingGroup (Fin n)).subtype = X :=
     Subgroup.map_subgroupOf_eq_of_le hX
-  rw [← hXeq, primeCoreOf_map_of_injective 3 _ (alternatingGroup (Fin n)).subtype_injective] at hu
+  rw [← hXeq, HardMathSupport.Timmesfeld.CrossChar.SmallQ3.gLAPPrimeCoreOf_map_of_injective 3 _ (alternatingGroup (Fin n)).subtype_injective] at hu
   obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.1 hu
   have : v = u := Subtype.ext hvu
   rw [← this]
@@ -1555,26 +1447,26 @@ theorem input23_7_amb_holds : Prop126b.Input23_7_amb := by
     map_theta_centralizer e h5 h6 ⟨a, hBN haB⟩
   rw [hmapA] at hJpush
   obtain ⟨hJeq, hJ5⟩ := glaPComponent_cA (hσ3 aB) hJpush
-  change (J.subgroupOf K).map (theta e) = altOn σa.supportᶜ at hJeq
-  change 5 ≤ σa.supportᶜ.card at hJ5
-  have hF7 : σa.supportᶜ.card = 7 := by
+  change (J.subgroupOf K).map (theta e) = altOn σa.supportFinsetᶜ at hJeq
+  change 5 ≤ σa.supportFinsetᶜ.card at hJ5
+  have hF7 : σa.supportFinsetᶜ.card = 7 := by
     obtain ⟨f7⟩ := hJty
-    have e1 : ↥J ≃* ↥(altOn σa.supportᶜ) := ((Subgroup.subgroupOfEquivOfLe hJK).symm.trans
+    have e1 : ↥J ≃* ↥(altOn σa.supportFinsetᶜ) := ((Subgroup.subgroupOfEquivOfLe hJK).symm.trans
         ((J.subgroupOf K).equivMapOfInjective _ (theta_injective e))).trans
       (MulEquiv.subgroupCongr hJeq)
     obtain ⟨e3⟩ := barZ3_simple (isSimpleGroup_altOn hJ5) (altOn_noncomm hJ5)
       (three_dvd_card_altOn hJ5)
-    have fm : ↥(alternatingGroup (Fin σa.supportᶜ.card)) ≃* ↥(alternatingGroup (Fin 7)) :=
+    have fm : ↥(alternatingGroup (Fin σa.supportFinsetᶜ.card)) ≃* ↥(alternatingGroup (Fin 7)) :=
       (altOnEquiv _).symm.trans (e3.symm.trans ((barZ3Congr e1).symm.trans f7))
     have hfac := factorial_eq_of_alt_equiv (by omega) (by norm_num) fm
     have h7 : Nat.factorial 7 / 2 = 2520 := rfl
     rw [h7] at hfac
     by_contra hne
-    rcases Nat.lt_or_ge σa.supportᶜ.card 7 with hlt | hge
-    · have h1 : (σa.supportᶜ.card).factorial ≤ Nat.factorial 6 := Nat.factorial_le (by omega)
+    rcases Nat.lt_or_ge σa.supportFinsetᶜ.card 7 with hlt | hge
+    · have h1 : (σa.supportFinsetᶜ.card).factorial ≤ Nat.factorial 6 := Nat.factorial_le (by omega)
       have h2 : Nat.factorial 6 = 720 := rfl
       omega
-    · have h1 : Nat.factorial 8 ≤ (σa.supportᶜ.card).factorial := Nat.factorial_le (by omega)
+    · have h1 : Nat.factorial 8 ≤ (σa.supportFinsetᶜ.card).factorial := Nat.factorial_le (by omega)
       have h2 : Nat.factorial 8 = 40320 := rfl
       omega
   have hfree : ∀ b : ↥B, b ≠ 1 → ∀ x, σa x ≠ x → ρ b x ≠ x := by
@@ -1603,9 +1495,9 @@ theorem input23_7_amb_holds : Prop126b.Input23_7_amb := by
       rcases hcases with ⟨h5b, hc⟩ | ⟨h4, hc⟩
       · have hL := glaPComponent_pull e (cA_le_alt σb) (glaPComponent_altOn σb h5b)
         rw [hpullB] at hL
-        have hgL : g ∈ ((altOn σb.supportᶜ).subgroupOf (alternatingGroup (Fin n))).map
+        have hgL : g ∈ ((altOn σb.supportFinsetᶜ).subgroupOf (alternatingGroup (Fin n))).map
             (thetaInv e) := Subgroup.mem_map.2 ⟨⟨c, hcA⟩, Subgroup.mem_subgroupOf.2 hc, rfl⟩
-        have hLle : ((altOn σb.supportᶜ).subgroupOf (alternatingGroup (Fin n))).map (thetaInv e) ≤
+        have hLle : ((altOn σb.supportFinsetᶜ).subgroupOf (alternatingGroup (Fin n))).map (thetaInv e) ≤
             GLAPLayer 3 (K ⊓ Subgroup.centralizer ({(b : Y)} : Set Y)) := le_sSup hL
         exact hWb (Subgroup.mem_sup_right (hLle hgL))
       · have hcO : c ∈ GLAPPrimeCoreOf 3 (cA σb) := kleinOn_le_core σb h4 hc
@@ -1622,7 +1514,7 @@ theorem input23_7_amb_holds : Prop126b.Input23_7_amb := by
     have hJgK : GLBConj g J ≤ K :=
       calc GLBConj g J ≤ GLBConj g K := gLBConj_mono g hJK
         _ = K := gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hgK)
-    set T : Finset (Fin n) := insert y σa.supportᶜ with hT
+    set T : Finset (Fin n) := insert y σa.supportFinsetᶜ with hT
     have hT8 : T.card = 8 := by rw [hT, Finset.card_insert_of_notMem hyF, hF7]
     set S : Subgroup Y := ((altOn T).subgroupOf (alternatingGroup (Fin n))).map (thetaInv e) with hS
     have hS_le : S ≤ J ⊔ GLBConj g J := by
@@ -1656,29 +1548,29 @@ theorem input23_7_amb_holds : Prop126b.Input23_7_amb := by
     refine ⟨eS'.symm u, eS'.symm v, fun h => huv ?_⟩
     have := congrArg eS' h
     simpa using this
-  have hinv : ∀ g ∈ ρ.range, ∀ x ∈ σa.support, g x ∈ σa.support := by
+  have hinv : ∀ g ∈ ρ.range, ∀ x ∈ σa.supportFinset, g x ∈ σa.supportFinset := by
     rintro g ⟨b, rfl⟩ x hx
-    rw [Equiv.Perm.mem_support] at hx ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
     intro h
     apply hx
     have h1 : (ρ b) (σa x) = (ρ b) x := by
       rw [← Equiv.Perm.mul_apply, hσc b aB, Equiv.Perm.mul_apply, h]
     exact (ρ b).injective h1
-  have hfree' : ∀ g ∈ ρ.range, g ≠ 1 → ∀ x ∈ σa.support, g x ≠ x := by
+  have hfree' : ∀ g ∈ ρ.range, g ≠ 1 → ∀ x ∈ σa.supportFinset, g x ≠ x := by
     rintro g ⟨b, rfl⟩ hg1 x hx
     have hb1 : b ≠ 1 := by
       rintro rfl
       exact hg1 (map_one ρ)
-    exact hfree b hb1 x (Equiv.Perm.mem_support.1 hx)
-  have hdvd := card_dvd_of_free ρ.range σa.support hinv hfree'
+    exact hfree b hb1 x (Equiv.Perm.mem_supportFinset_iff.1 hx)
+  have hdvd := card_dvd_of_free ρ.range σa.supportFinset hinv hfree'
   have hcardB : Nat.card ↥ρ.range = 3 ^ CFSG.Open.pRank 3 B := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv]
     exact card_eq_three_pow_pRank hBel
-  have hsupp : σa.support.card = n - 7 := by
-    have h1 := Finset.card_compl σa.support
+  have hsupp : σa.supportFinset.card = n - 7 := by
+    have h1 := Finset.card_compl σa.supportFinset
     rw [hF7, Fintype.card_fin] at h1
-    have h2 : σa.support.card ≤ n := by
-      have := Finset.card_le_univ σa.support
+    have h2 : σa.supportFinset.card ≤ n := by
+      have := Finset.card_le_univ σa.supportFinset
       rwa [Fintype.card_fin] at this
     omega
   rw [← hcardB, ← hsupp]

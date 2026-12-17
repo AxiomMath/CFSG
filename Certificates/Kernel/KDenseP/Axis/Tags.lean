@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDenseP.Axis.Pairs
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -53,14 +54,14 @@ theorem rec_body {l : List (Fin 12 × ℕ × ℕ)} (h : ∀ x ∈ recTag l, TagE
          HS.babyW (HS.bbL s.1 r ε) ++ HS.hppL s.1 r ε ++ Cert.gammaW (Cert.tFin s.1 r ε)), 1),
        ((HS.hppL s.1 r ε, []), 0)] → y ∈ recTag l := fun y hy =>
     List.mem_flatMap.2 ⟨s, hs, List.mem_flatMap.2 ⟨r, hr,
-      List.mem_flatMap.2 ⟨ε, HS.mem_bool ε, hy⟩⟩⟩
+      List.mem_flatMap.2 ⟨ε, CFSG.mem_tf ε, hy⟩⟩⟩
   have e1 : TagEq _ := h _ (hm _ List.mem_cons_self)
   have e2 : TagEq _ := h _ (hm _ (List.mem_cons_of_mem _ List.mem_cons_self))
   have e3 : TagEq _ := h _ (hm _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
     List.mem_cons_self)))
   have hb' : HS.bbL s.1 r ε < 10 := by
     have := List.all_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1 hb s hs) r hr) ε
-      (HS.mem_bool ε)
+      (CFSG.mem_tf ε)
     exact Nat.le_of_ble_eq_true this
   unfold TagEq at e1 e2 e3
   rw [wv_zero, wordLin_append_apply] at e1
@@ -170,10 +171,10 @@ theorem baby_body {j : ℕ} (h : ∀ x ∈ babyTag j, TagEq x) (hb : babyOK j = 
     rw [wv_one, wordLin_append_apply] at e
     exact e
   · exact Nat.le_of_ble_eq_true (List.all_eq_true.1 (List.all_eq_true.1 hb1 r
-      (List.mem_range.2 hr)) ε (HS.mem_bool ε))
+      (List.mem_range.2 hr)) ε (CFSG.mem_tf ε))
   · have e := h ((Baby.gW j ++ Baby.xW j r ε, Baby.gW (Baby.tgt j r ε)), 1)
       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
-        (List.mem_flatMap.2 ⟨r, List.mem_range.2 hr, List.mem_map.2 ⟨ε, HS.mem_bool ε, rfl⟩⟩))))
+        (List.mem_flatMap.2 ⟨r, List.mem_range.2 hr, List.mem_map.2 ⟨ε, CFSG.mem_tf ε, rfl⟩⟩))))
     unfold TagEq at e
     rw [wv_one, wordLin_append_apply] at e
     exact e

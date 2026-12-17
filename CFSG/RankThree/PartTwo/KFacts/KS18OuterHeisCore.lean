@@ -83,13 +83,6 @@ theorem mem_of_commute_of_card {G : Type*} [Group G] [Finite G] {U W : Subgroup 
   rw [hWeq]
   exact ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr hxw⟩
 
-theorem eq_one_of_pow_two_of_pow_three {G : Type*} [Group G] {x : G} {m n : ℕ}
-    (h2 : x ^ 2 ^ m = 1) (h3 : x ^ 3 ^ n = 1) : x = 1 := by
-  have hd : orderOf x ∣ Nat.gcd (2 ^ m) (3 ^ n) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow m n (by norm_num))] at hd
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd)
-
 theorem card_le_nine_of_pRank {H : Type*} [Group H] [Finite H] (h : CFSG.pRank 3 H = 2)
     (A : Subgroup H) [CFSG.IsElementaryAbelian 3 A] : Nat.card A ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -130,7 +123,7 @@ theorem nine_le_card_inf_sup [Finite Y] {L U E : Subgroup Y} [L.Normal]
     (hEL : Nat.card ↥(E ⊓ L) ≤ 9) (hE27 : Nat.card E = 27) (hUL : Nat.card ↥(U ⊓ L) = 3)
     (hdec : ∀ e ∈ E, ∃ l ∈ L, ∃ u ∈ U, e = l * u) : 9 ≤ Nat.card ↥(U ⊓ (E ⊔ L)) := by
   have hker : (QuotientGroup.mk' L).ker = L := QuotientGroup.ker_mk' L
-  have h1 := card_eq_card_map_mul_card_inf_ker (QuotientGroup.mk' L) E
+  have h1 := ComponentClassification.GrSLit.GrS4.card_eq_card_map_mul_card_inf_ker' (QuotientGroup.mk' L) E
   rw [hker, hE27] at h1
   have hE3 : 3 ≤ Nat.card (E.map (QuotientGroup.mk' L)) := by nlinarith
   have hmap : E.map (QuotientGroup.mk' L) ≤ (U ⊓ (E ⊔ L)).map (QuotientGroup.mk' L) := by
@@ -142,7 +135,7 @@ theorem nine_le_card_inf_sup [Finite Y] {L U E : Subgroup Y} [L.Normal]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (L.inv_mem hl)) (Subgroup.mem_sup_left he)
     · have hl1 : QuotientGroup.mk' L l = 1 := (QuotientGroup.eq_one_iff l).mpr hl
       rw [map_mul, hl1, one_mul]
-  have h2 := card_eq_card_map_mul_card_inf_ker (QuotientGroup.mk' L) (U ⊓ (E ⊔ L))
+  have h2 := ComponentClassification.GrSLit.GrS4.card_eq_card_map_mul_card_inf_ker' (QuotientGroup.mk' L) (U ⊓ (E ⊔ L))
   rw [hker, inf_assoc, inf_eq_right.mpr (le_sup_right : L ≤ E ⊔ L), hUL] at h2
   have h3 := Subgroup.card_le_of_le hmap
   rw [h2]

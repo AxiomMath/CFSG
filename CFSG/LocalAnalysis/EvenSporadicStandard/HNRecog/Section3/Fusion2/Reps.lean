@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Decomp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.MemQz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.NoA8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.Cover
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -30,7 +31,7 @@ theorem reps_bu_classes (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h 
     have h2 : orderOf z = 2 := h.orderOf_z
     rw [h1, orderOf_one] at h2
     exact (by decide : (1 : ℕ) ≠ 2) h2
-  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have hbA8 : IsShapeTwoTwoTimesA8 ↥(Gxy a (b : G)) := by
     obtain ⟨e⟩ := nonempty_mulEquiv_Gxy (G := G) (a := a) (x := (b : G)) b.2
     exact IsShapeTwoTwoTimesA8.of_mulEquiv e.symm hF.cent_b

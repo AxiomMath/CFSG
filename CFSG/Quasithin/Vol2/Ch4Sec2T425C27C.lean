@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27B
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27P
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_no_large_prime {X : Subgroup (MulAut ↥(omegaOneCenterOf (pCor
 theorem false_of_borel
     (hB : IsBorelIn (autOn K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))))
       (autOn (M ⊓ K) (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))))) : False :=
-  c.not_le_of_isSolvable hC27 (isSolvable_of_isBorelIn hB) (autOn_mono' c.J_le)
+  c.not_le_of_isSolvable hC27 (Sec1211Nq.isSolvable_of_isBorelIn hB) (autOn_mono' c.J_le)
 
 theorem false_of_partition {sizes : Multiset ℕ} (hs : ∀ k ∈ sizes, k < 5)
     (hcard : Multiset.card sizes < 5) {P : Finset (Finset (Fin 7))}

@@ -10,11 +10,6 @@ namespace CFSG.RankThree.PartOne.S12K
 
 open CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
-theorem statedClassicalModel_of_lieModel_of_tag {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (ht : t = .PSU ∨ t = .PSp ∨ t = .PSL) (h : LieModel X t n p f) :
-    StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by rcases ht with rfl | rfl | rfl <;> decide)
-
 
 theorem kf1213Type_of_rigidity (hRig : LieRigidity3) : KF1213Type := by
   intro G _ _ p A c L E ctx b K I X P Q hL hC hI

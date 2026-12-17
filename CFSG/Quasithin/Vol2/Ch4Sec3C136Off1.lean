@@ -116,7 +116,7 @@ theorem eq_of_mul_self_eq_one [Finite F] [CharP F 2] {σ τ : F ≃+* F} (hσ : 
       have h : ρ.toRingHom.comp (algebraMap (ZMod 2) F) = algebraMap (ZMod 2) F :=
         Subsingleton.elim _ _
       exact congrArg (fun φ : ZMod 2 →+* F => φ x) h
-  let toGal : (F ≃+* F) → (F ≃ₐ[ZMod 2] F) := fun ρ => AlgEquiv.ofRingEquiv (hfix ρ)
+  let toGal : (F ≃+* F) → (F ≃ₐ[ZMod 2] F) := fun ρ => AlgEquiv.ofCommutes _ (hfix ρ)
   have htoGal : ∀ ρ x, toGal ρ x = ρ x := fun _ _ => rfl
   have hinj : Function.Injective toGal := fun ρ ρ' h => by
     ext x

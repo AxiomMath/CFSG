@@ -10,32 +10,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_iff_of_commute {J L : Subgroup G} (h : ∀ x ∈ J, ∀ y ∈ L, Commute x y) {z : G} :
-    z ∈ J ⊔ L ↔ ∃ j ∈ J, ∃ l ∈ L, j * l = z := by
-  constructor
-  · intro hz
-    let P : Subgroup G :=
-      { carrier := {z | ∃ j ∈ J, ∃ l ∈ L, j * l = z}
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, one_mul 1⟩
-        mul_mem' := by
-          rintro _ _ ⟨j₁, hj₁, l₁, hl₁, rfl⟩ ⟨j₂, hj₂, l₂, hl₂, rfl⟩
-          refine ⟨j₁ * j₂, mul_mem hj₁ hj₂, l₁ * l₂, mul_mem hl₁ hl₂, ?_⟩
-          have := (h j₂ hj₂ l₁ hl₁).eq
-          calc j₁ * j₂ * (l₁ * l₂) = j₁ * (j₂ * l₁) * l₂ := by group
-            _ = j₁ * (l₁ * j₂) * l₂ := by rw [this]
-            _ = j₁ * l₁ * (j₂ * l₂) := by group
-        inv_mem' := by
-          rintro _ ⟨j, hj, l, hl, rfl⟩
-          refine ⟨j⁻¹, inv_mem hj, l⁻¹, inv_mem hl, ?_⟩
-          have := (h j hj l hl).eq
-          calc j⁻¹ * l⁻¹ = (l * j)⁻¹ := by group
-            _ = (j * l)⁻¹ := by rw [this] }
-    have hle : J ⊔ L ≤ P := sup_le (fun j hj => ⟨j, hj, 1, one_mem _, mul_one j⟩)
-      (fun l hl => ⟨1, one_mem _, l, hl, one_mul l⟩)
-    exact hle hz
-  · rintro ⟨j, hj, l, hl, rfl⟩
-    exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hl)
-
 namespace IsDirectProduct
 
 variable {S : Set (Subgroup G)} {K : Subgroup G}
@@ -121,7 +95,7 @@ theorem coord_eq_one_iff [Finite G] (hK : IsDirectProduct S K) {J : Subgroup G} 
   constructor
   · intro h
     have hy : (y : G) ∈ J ⊔ sSup (S \ {J}) := (hK.isDirectPair hJ).sup_eq ▸ y.2
-    obtain ⟨j, hj, l, hl, hjl⟩ := (mem_sup_iff_of_commute (hK.commute_sSup_diff hJ)).mp hy
+    obtain ⟨j, hj, l, hl, hjl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hK.commute_sSup_diff hJ)).mp hy
     have h1 := hK.coord_mul hJ hj hl
     have hy' : (⟨j * l, mul_mem (hK.le hJ hj) (hK.sSup_diff_le _ Set.sdiff_subset hl)⟩ : K) = y :=
       Subtype.ext hjl

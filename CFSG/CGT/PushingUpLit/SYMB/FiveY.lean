@@ -2,6 +2,12 @@ module
 
 public import CFSG.CGT.PushingUpLit.SYMB.ProdCard
 public import CFSG.CGT.PushingUpLit.SYMB.SymMaxSwap
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +32,7 @@ theorem exists_points (S : SymSetting G T V 5 φ ψ T') :
   obtain ⟨a, b, hab, rfl⟩ := S.swaps x hx
   obtain ⟨c, d, hcd, rfl⟩ := S.swaps y hy
   have hd := disjoint_support_of_commute (S.swaps _ hx) (S.swaps _ hy) (S.comm _ hx _ hy) hxy
-  rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hcd] at hd
+  rw [Equiv.Perm.supportFinset_swap hab, Equiv.Perm.supportFinset_swap hcd] at hd
   have hac : a ≠ c := fun h =>
     (Finset.disjoint_left.1 hd (show a ∈ ({a, b} : Finset (Fin 5)) by simp)) (by simp [h])
   have had : a ≠ d := fun h =>
@@ -41,47 +47,11 @@ section Pair
 
 variable {M : Type*} [Group M] {u v : M}
 
-theorem zpow_of_mul_self {w : M} (hw : w * w = 1) (i : ℤ) : w ^ i = 1 ∨ w ^ i = w := by
-  have h2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  rcases Int.even_or_odd' i with ⟨k, hk | hk⟩
-  · left
-    rw [hk, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, zpow_one, h2, one_zpow, one_mul]
-
-theorem mem_zpowers_sup_pair (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u) {x : M} :
-    x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v ↔ x = 1 ∨ x = u ∨ x = v ∨ x = u * v := by
-  constructor
-  · intro hx
-    have hn : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers v : Set M) := by
-      refine le_normalizer_of_commute fun c hc d hd => ?_
-      obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-      obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
-      exact ((Commute.zpow_zpow (show Commute u v from huv) i j).eq)
-    have hx' : x ∈ ((Subgroup.zpowers u ⊔ Subgroup.zpowers v : Subgroup M) : Set M) := hx
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hx'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    rcases zpow_of_mul_self hu i with h1 | h1 <;> rcases zpow_of_mul_self hv j with h2 | h2 <;>
-      simp [h1, h2]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-    · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
-
-theorem closure_pair_eq_sup (u v : M) :
-    Subgroup.closure ({u, v} : Set M) = Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
-  rfl
-
 theorem subgroup_of_pair (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u) {P : Subgroup M}
     (hP : P ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v) :
     P = ⊥ ∨ P = Subgroup.zpowers u ∨ P = Subgroup.zpowers v ∨ P = Subgroup.zpowers (u * v) ∨
       P = Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
-  have hmem := fun {x : M} (hx : x ∈ P) => (mem_zpowers_sup_pair hu hv huv).1 (hP hx)
+  have hmem := fun {x : M} (hx : x ∈ P) => (mem_V_iff hu hv huv).1 (hP hx)
   by_cases h1 : u ∈ P <;> by_cases h2 : v ∈ P
   · exact Or.inr (Or.inr (Or.inr (Or.inr (le_antisymm hP
       (sup_le (Subgroup.zpowers_le.2 h1) (Subgroup.zpowers_le.2 h2))))))
@@ -118,23 +88,17 @@ theorem subgroup_of_pair (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u)
       · exact absurd (h ▸ hx) h2
       · exact absurd (h ▸ hx) h3
 
-theorem card_zpowers_invol (hu : u * u = 1) (hu1 : u ≠ 1) :
-    Nat.card ↥(Subgroup.zpowers u) = 2 := by
-  rw [Nat.card_zpowers]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact hu) hu1
-
 theorem zpowers_inf_zpowers (hu : u * u = 1) (hv : v * v = 1) (hne : u ≠ v) (hu1 : u ≠ 1) :
     Subgroup.zpowers u ⊓ Subgroup.zpowers v = ⊥ := by
   refine eq_bot_iff.2 fun x hx => ?_
   obtain ⟨⟨i, hi⟩, ⟨j, hj⟩⟩ := Subgroup.mem_inf.1 hx
   simp only at hi hj
   rw [Subgroup.mem_bot]
-  rcases zpow_of_mul_self hu i with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hu i with h | h
   · rw [← hi, h]
   · exfalso
     rw [h] at hi
-    rcases zpow_of_mul_self hv j with h' | h'
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hv j with h' | h'
     · rw [h'] at hj
       exact hu1 (hi.trans hj.symm)
     · rw [h'] at hj
@@ -148,7 +112,7 @@ theorem card_pair (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u) (hne :
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
       exact (Commute.zpow_zpow (show Commute u v from huv) i j).eq)
-  rw [zpowers_inf_zpowers hu hv hne hu1, card_zpowers_invol hu hu1, card_zpowers_invol hv hv1] at h
+  rw [zpowers_inf_zpowers hu hv hne hu1, card_zpowers_of_sq hu hu1, card_zpowers_of_sq hv hv1] at h
   have h1 : Nat.card ↥(⊥ : Subgroup M) = 1 := Subgroup.card_bot
   rw [h1] at h
   omega
@@ -156,9 +120,9 @@ theorem card_pair (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u) (hne :
 theorem sup_zpowers_cases {P : Subgroup M} {τ σ : M} (hτ : τ * τ = 1)
     (hc : ∀ p ∈ P, p * τ = τ * p) (hσ : σ ∈ P ⊔ Subgroup.zpowers τ) : σ ∈ P ∨ σ * τ ∈ P := by
   have hn : Subgroup.zpowers τ ≤ Subgroup.normalizer (P : Set M) :=
-    le_normalizer_of_commute (C := Subgroup.zpowers τ) (D := P) fun c hc' d hd => by
+    shift_le_normalizer_of_comm (A := Subgroup.zpowers τ) (B := P) fun c hc' d hd => by
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc'
-      rcases zpow_of_mul_self hτ j with h | h
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hτ j with h | h
       · rw [h, one_mul, mul_one]
       · rw [h]; exact (hc d hd).symm
   have hx' : σ ∈ ((Subgroup.zpowers τ ⊔ P : Subgroup M) : Set M) := by
@@ -166,7 +130,7 @@ theorem sup_zpowers_cases {P : Subgroup M} {τ σ : M} (hτ : τ * τ = 1)
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hx'
   obtain ⟨a, ha, p, hp, rfl⟩ := hx'
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  rcases zpow_of_mul_self hτ j with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hτ j with h | h
   · left
     simp only [h, one_mul]
     exact hp

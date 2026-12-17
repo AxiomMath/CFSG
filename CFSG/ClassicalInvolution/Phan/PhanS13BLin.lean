@@ -20,7 +20,7 @@ theorem frame_comb_unique (h2 : (2 : K) ≠ 0) {α β γ α' β' γ' : K}
   have e2 := congrFun h (.inl 2)
   simp [vXi, vE2, vE3, mk7] at e0 e1 e2
   have e3 : D.θ * ((γ - β) - (γ' - β')) = 0 := by linear_combination e2
-  have e4 : (γ - β) - (γ' - β') = 0 := (mul_eq_zero.mp e3).resolve_left (theta_ne_zero D)
+  have e4 : (γ - β) - (γ' - β') = 0 := (mul_eq_zero.mp e3).resolve_left (A0.theta_ne D)
   have e5 : 2 * (γ - γ') = 0 := by linear_combination e1 + e4
   have e6 : γ - γ' = 0 := (mul_eq_zero.mp e5).resolve_left h2
   exact ⟨e0, by linear_combination e1 - e6, by linear_combination e6⟩

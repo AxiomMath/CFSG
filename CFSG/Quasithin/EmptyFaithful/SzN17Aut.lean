@@ -22,7 +22,7 @@ theorem map_mem_cComp_of_ne_bot {G Q : Type*} [Group G] [Finite G] [Group Q] [Fi
       A3.subnormal_inf_right (A3.subnormal_comap f hK'sub) (Subgroup.le_comap_map f X)
     set C : Subgroup G := K'.comap f ⊓ X with hC
     have hZsub : IsSubnormal (Y ⊓ C) X :=
-      A3.subnormal_trans (A3.subnormal_inf_right (subnormal_of_mem_cComp hY) (inf_le_right : C ≤ X))
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_inf_right (subnormal_of_mem_cComp hY) (inf_le_right : C ≤ X))
         hCsub
     have hmapZ : (Y ⊓ C).map f = K' := by
       refine le_antisymm ?_ ?_
@@ -86,7 +86,7 @@ theorem b53Hyp_of_normal (hIW : I ≤ Subgroup.normalizer (W : Set G)) (hS : SQT
       show ((ρ y : ↥X) : MulAut ↥W) = j
       rw [hy]
   refine ⟨hQ, hffJ, ↥H, inferInstance, inferInstance, f.ker, inferInstance,
-    InternalSec.sqtkGroup_subgroup hS H, ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
+    SBd19F.sqtkGroup_subgroup hS H, ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 theorem autOn_thompsonJ_le_ffJ_self (hWe : IsElemAbelian 2 W) (hWI : W ≤ I)
     (hIN : I ≤ Subgroup.normalizer (W : Set G)) :
@@ -102,16 +102,16 @@ theorem autOn_thompsonJ_le_ffJ_self (hWe : IsElemAbelian 2 W) (hWI : W ≤ I)
       have hoffI := offenderImages_isFFStarOffender hWe hWI hIN ⟨A, hoff, rfl⟩
       have hAJle : autOn A W ≤ autOn J W :=
         InternalSec.autOn_le_autOn_of_le (le_iSup₂_of_le A hA le_rfl)
-      exact B6.le_ffJ ⟨hAJle, hoffI.2.1, hoffI.2.2.1, hoffI.2.2.2⟩
+      exact B19.le_ffJ ⟨hAJle, hoffI.2.1, hoffI.2.2.1, hoffI.2.2.2⟩
   set D : Subgroup G := ((ffJ (autOn J W)).comap (conjAct W)).map
     (Subgroup.normalizer (W : Set G)).subtype with hD
   have hJD : J ≤ D := by
     refine iSup₂_le fun A hA => ?_
     intro a ha
     have haN : a ∈ Subgroup.normalizer (W : Set G) := hIN (hA.1 ha)
-    exact ⟨⟨a, haN⟩, hAJ A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+    exact ⟨⟨a, haN⟩, hAJ A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
   intro φ hφ
-  obtain ⟨⟨g, hgN⟩, hgJ, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+  obtain ⟨⟨g, hgN⟩, hgJ, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   obtain ⟨n, hn, hng⟩ := hJD hgJ
   have hnn : n = ⟨g, hgN⟩ := Subtype.ext hng
   rw [hnn] at hn
@@ -128,7 +128,7 @@ theorem autOn_closure_orderThree {W Yp S : Subgroup G}
     (hYN : Yp ≤ Subgroup.normalizer (W : Set G)) :
     autOn Yp W = Subgroup.closure {y | y ∈ autOn Yp W ∧ orderOf y = 3} := by
   refine le_antisymm (fun y hy => ?_) ((Subgroup.closure_le _).2 fun y hy => hy.1)
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hy
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy
   have key : ∀ (x : G) (hx : x ∈ Subgroup.closure {x | x ∈ S ∧ orderOf x = 3}),
       conjAct W ⟨x, hYN (hY ▸ hx)⟩ ∈
         Subgroup.closure {y | y ∈ autOn Yp W ∧ orderOf y = 3} := by
@@ -146,7 +146,7 @@ theorem autOn_closure_orderThree {W Yp S : Subgroup G}
           rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
           · exact absurd (orderOf_eq_one_iff.1 h) h1
           · exact h
-        exact Subgroup.subset_closure ⟨Setup.mem_autOn_iff.2 ⟨_, hxYp, rfl⟩, h3⟩
+        exact Subgroup.subset_closure ⟨CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hxYp, rfl⟩, h3⟩
     | one =>
       have : (⟨1, hYN (hY ▸ one_mem _)⟩ : ↥(Subgroup.normalizer (W : Set G))) = 1 := rfl
       rw [this, map_one]

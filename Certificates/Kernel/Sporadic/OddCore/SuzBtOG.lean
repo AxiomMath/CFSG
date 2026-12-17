@@ -11,6 +11,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.HeFixKFix
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,22 +28,12 @@ open CertificateChecks.KernelSpor.SuzBtG CertificateChecks.KernelSpor.SuzBtZG
 theorem kBN : allN 2 (fun j => Nat.beq (SuzBtM1O.C j) (decK (nl1Decs.getD j ([], 0)))) = true := by
   quickRfl
 
-theorem exists_of_not_allN_not {n : Nat} {f : Nat → Bool}
-    (h : Bool.not (allN n (fun q => Bool.not (f q))) = true) : ∃ q < n, f q = true := by
-  by_contra hc
-  have hall : allN n (fun q => Bool.not (f q)) = true := CFSG.KS.Raw.Orb.allN_iff.2 fun q hq => by
-    cases e : f q
-    · rfl
-    · exact absurd ⟨q, hq, e⟩ hc
-  rw [hall] at h
-  exact Bool.false_ne_true h
-
 theorem le_norm_of_gens {n k m : Nat} {cg mg : Nat → Equiv.Perm (Fin n)}
     (h : ∀ j < k, ∀ l < m, (cg j)⁻¹ * mg l * cg j ∈ genSub n m mg) :
     genSub n k cg ≤ Subgroup.normalizer (genSub n m mg : Set (Equiv.Perm (Fin n))) := by
   refine Subgroup.closure_le _ |>.2 ?_
   rintro _ ⟨j, hj, rfl⟩
-  refine (Subgroup.inv_mem_iff _).1 (mem_set_normalizer_of_finite (Set.toFinite _) fun x hx => ?_)
+  refine (Subgroup.inv_mem_iff _).1 (CFSG.mem_normalizer_of_finite (Set.toFinite _) fun x hx => ?_)
   rw [SetLike.mem_coe] at hx ⊢
   rw [inv_inv]
   induction hx using Subgroup.closure_induction with
@@ -103,7 +94,7 @@ theorem nl1_le_norm_m1 :
   le_norm_of_gens fun _ hj _ hl => nl1_conj_m1 hj hl
 
 theorem w_mem_m1 : wP ∈ genSub 1782 8 mgp := by
-  obtain ⟨q, hq, hm⟩ := exists_of_not_allN_not SuzBtOF.kWM
+  obtain ⟨q, hq, hm⟩ := SporSch.CF67K.sylK_exists SuzBtOF.kWM
   exact mem_of_btKey m1_le hgM hbM hpM hq w_mem (mov_base hbM hW hm)
 
 theorem w_not_l1 : wP ∉ genSub 1782 4 lgp := by
@@ -131,7 +122,7 @@ theorem fixed_w : fixedCard wP = 42 := by
       refine ⟨⟨i, hi⟩, Fin.ext ?_, rfl⟩
       rw [← hW ⟨i, hi⟩]
       exact Nat.beq_eq.mp hb
-  rw [fixedCard_eq_filter, ← Finset.card_map Fin.valEmbedding, hm, ← btCntN_eq, hc]
+  rw [CFSG.Sporadic.SuzRecog.SuzL34Cert.fixedCard_eq_card_filter, ← Finset.card_map Fin.valEmbedding, hm, ← btCntN_eq, hc]
 
 theorem conj_facts {g : Equiv.Perm (Fin 1782)} (hg : g ∈ genSub 1782 2 ngp) :
     g * wP * g⁻¹ ∈ genSub 1782 8 mgp ∧ g * wP * g⁻¹ * (g * wP * g⁻¹) = 1 ∧

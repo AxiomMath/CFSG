@@ -19,3 +19,10 @@ open CFSG CFSG.Assembly CFSG.Open
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ggResII_isWeyl_A {m : ℕ} (hm : 1 ≤ m) : GGIsWeylMatrix (CoxeterMatrix.A m) :=
+  Or.inl ⟨m, Equiv.refl _, hm, Or.inl (CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl))⟩
+
+end CFSG.StandardType

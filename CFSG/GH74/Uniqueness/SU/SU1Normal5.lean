@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Normal3
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,17 +43,12 @@ theorem mul_residue {N x y : ℕ} (hN : 2 ≤ N) (hx : x % (2 * N) = 2 * N - 1)
 variable {P : Type} [Group P] [Finite P]
 
 omit [Finite P] in
-theorem commute_of_mem_zpowers {a g : P} (hg : g ∈ zpowers a) : g * a = a * g := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  exact ((Commute.refl a).zpow_left m).eq
-
-omit [Finite P] in
 theorem NSetting.mem_zpowers_iff_exp {Q : Subgroup P} {a : P} (h : NSetting Q a)
     (h1 : 1 < orderOf a) {g : P} (hg : g ∈ Q) {u : ℕ} (hu : g * a * g⁻¹ = a ^ u) :
     g ∈ zpowers a ↔ u % orderOf a = 1 := by
   constructor
   · intro hmem
-    have hc : g * a = a * g := commute_of_mem_zpowers hmem
+    have hc : g * a = a * g := zpowers_comm_t hmem
     have h2 : a ^ u = a ^ 1 := by
       rw [← hu, pow_one, hc]
       group
@@ -110,7 +107,7 @@ theorem sq_mem_of_pow_four_mem {k : ℕ} (hP : IsPGroup 2 P) {Q : Subgroup P} {a
   have hv4 : v ^ 4 % 2 ^ k = 1 := by
     have e := conj_npow hv 4
     have e2 : a ^ (v ^ 4) = a ^ 1 := by
-      rw [← e, pow_one, commute_of_mem_zpowers hz4]
+      rw [← e, pow_one, zpowers_comm_t hz4]
       group
     have h3 := pow_inj_mod.mp e2
     rw [hord, h1'] at h3
@@ -195,7 +192,7 @@ theorem exp_cases {k : ℕ} (hP : IsPGroup 2 P) {Q : Subgroup P} {a : P} (h : NS
   have hu2 : u ^ 2 % 2 ^ k = 1 := by
     have e := conj_npow hu 2
     have e2 : a ^ (u ^ 2) = a ^ 1 := by
-      rw [← e, pow_one, commute_of_mem_zpowers hg2]
+      rw [← e, pow_one, zpowers_comm_t hg2]
       group
     have h3 := pow_inj_mod.mp e2
     rw [hord, h1'] at h3
@@ -243,7 +240,7 @@ theorem two_shape {k : ℕ} (hP : IsPGroup 2 P) {Q : Subgroup P} {a : P} (h : NS
   have ha1 : a ^ (2 ^ k) = 1 := by rw [← hord]; exact pow_orderOf_eq_one a
   obtain ⟨y, hyQ, hyA⟩ : ∃ y ∈ Q, y ∉ zpowers a := by
     have : ¬ Q ≤ zpowers a := fun hle => hne (le_antisymm h.le hle)
-    exact IsConcreteLE.not_le_iff_exists.mp this
+    exact not_le_iff_exists_mem_notMem.mp this
   obtain ⟨u, hu⟩ := h.exists_conj_pow y
   have hne1 : u % 2 ^ k ≠ 1 := by
     intro hmod

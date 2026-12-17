@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -18,12 +22,6 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
   | 3 => x ∉ zPi π 3 q K ∧ x ^ 3 ∈ zPi π 3 q K ∧ ∀ W : Submodule K (Fin 3 → K),
       (∀ v ∈ W, (x : Matrix (Fin 3) (Fin 3) K) *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤
   | _ => False
-
-theorem trace_inv_conj (g y : GL (Fin 3) K) :
-    ((g⁻¹ * y * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      (y : Matrix (Fin 3) (Fin 3) K).trace := by
-  rw [Units.val_mul, Units.val_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul,
-    mul_inv_cancel, Units.val_one, Matrix.one_mul]
 
 theorem trace_mul_scalar (x : GL (Fin 3) K) (ζ : Kˣ) :
     ((x * GeneralLinearGroup.scalar (Fin 3) ζ : GL (Fin 3) K) :
@@ -227,11 +225,6 @@ theorem diagHom_mem_statedScalars_iff (abc : Kˣ × Kˣ × Kˣ) :
 
 @[expose] noncomputable def stdTypeC (K : Type) [Field K] : Subgroup (GL (Fin 3) K) :=
   ((rootsOfUnity 3 K).prod ((rootsOfUnity 3 K).prod (rootsOfUnity 3 K))).map diagHom
-
-theorem card_range_eq_of_ker_eq {E M N : Type*} [Group E] [Group M] [Group N] (ψ : E →* M)
-    (χ : E →* N) (h : ψ.ker = χ.ker) : Nat.card ψ.range = Nat.card χ.range :=
-  Nat.card_congr ((QuotientGroup.quotientKerEquivRange ψ).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq h).trans (QuotientGroup.quotientKerEquivRange χ))).toEquiv
 
 theorem card_rootsOfUnity_three (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
     Nat.card (rootsOfUnity 3 K) = 3 := by
@@ -904,3 +897,21 @@ theorem isTypeC_diagonal (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   exact ⟨l, l * s, l * t, by rw [hl, scalar_mul_diagUnits_eq]; rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec12
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {K : Type} [Field K]
+
+public theorem km4_diagUnits_comm {τ : K} (hτ : τ ^ 3 = 1) (a b c : Kˣ) :
+    Sec4.diagUnits a b c * Sec4.diagTau hτ = Sec4.diagTau hτ * Sec4.diagUnits a b c := by
+  have hτ0 : τ ≠ 0 := by
+    rintro rfl
+    simp at hτ
+  rw [Sec4.diagTau_eq_diagUnits hτ hτ0, Sec4.diagUnits_mul, Sec4.diagUnits_mul]
+  congr 1 <;> exact mul_comm _ _
+
+end CFSG.RankThree.PartTwo.Sec12

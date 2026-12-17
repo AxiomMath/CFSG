@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.CTP.SpAut
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofG2
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -129,22 +132,6 @@ theorem burnsideA26_isEvenLieThmC_of_sqt {S : Type} [Group S] [Finite S]
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (Or.inr (Or.inr hU)))))))))))
 
-theorem burnsideA26_congr_congr_symm {S M : Type*} [Group S] [Group M] (e : S ≃* M)
-    (φ : MulAut M) : MulAut.congr e (MulAut.congr e.symm φ) = φ := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem burnsideA26_congr_symm_congr {S M : Type*} [Group S] [Group M] (e : S ≃* M)
-    (φ : MulAut S) : MulAut.congr e.symm (MulAut.congr e φ) = φ := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem burnsideA26_charP_two {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem burnsideA26_mem_of_index_le_two {A : Type*} [Group A] [Finite A] (H : Subgroup A)
     (hH : H.index ≤ 2) {a : A} (ha : Odd (orderOf a)) : a ∈ H := by
   by_contra hne
@@ -190,9 +177,9 @@ theorem burnsideA26_sp4 {S : Type} [Group S] {K : Type} [Field K] [Finite K] [Ch
     refine Or.inr (Or.inr (Or.inr (Or.inl ⟨n, K, inferInstance, inferInstance, e, σ, hK, ?_⟩)))
     intro g
     refine ⟨fieldSp 2 K σ g, rfl, ?_⟩
-    rw [burnsideA26_congr_congr_symm]
+    rw [congr_congr_symm]
     rfl
-  · rw [← map_mul, ← hAσ, hα, burnsideA26_congr_symm_congr]
+  · rw [← map_mul, ← hAσ, hα, congr_symm_congr]
 
 end Sp4Fam
 
@@ -204,7 +191,7 @@ theorem burnsideA26_g2
     {S : Type} [Group S] {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hK4 : 4 ≤ Nat.card K) (e : S ≃* AdjointQuotient Tag.G2 K) (θ : MulAut S) :
     ChA.IsInnDiagFieldAut S θ := by
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK3 : ringChar K ≠ 3 := by
     rw [ringChar.eq K 2]
     norm_num
@@ -220,7 +207,7 @@ theorem burnsideA26_g2
     (MulAut.congr ε θ)
   have hθ : θ = MulAut.congr ε.symm (MulAut.conj g) * MulAut.congr ε.symm
       (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K σ) := by
-    rw [← map_mul, ← hgσ, burnsideA26_congr_symm_congr]
+    rw [← map_mul, ← hgσ, congr_symm_congr]
   refine ⟨MulAut.congr ε.symm (MulAut.conj g),
     MulAut.congr ε.symm (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K σ), Or.inl ?_, ?_, hθ⟩
   · exact (CFSG.RankThree.PartTwo.KFacts.isInnerAut_congr ε.symm _).2
@@ -247,7 +234,7 @@ theorem burnsideA26_sz
     (MulAut.congr e θ)
   have hθ : θ = MulAut.congr e.symm (MulAut.conj g) * MulAut.congr e.symm
       (CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K σ) := by
-    rw [← map_mul, ← hgσ, burnsideA26_congr_symm_congr]
+    rw [← map_mul, ← hgσ, congr_symm_congr]
   refine ⟨MulAut.congr e.symm (MulAut.conj g),
     MulAut.congr e.symm (CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K σ),
     Or.inl ?_, ?_, hθ⟩
@@ -256,7 +243,7 @@ theorem burnsideA26_sz
   · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       ⟨a, K, inferInstance, inferInstance, e, σ, hK, fun x => ?_⟩))))
     refine ⟨CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K σ x, rfl, ?_⟩
-    rw [burnsideA26_congr_congr_symm]
+    rw [congr_congr_symm]
 
 end SzFam
 
@@ -290,7 +277,7 @@ theorem burnsideA26_dcq' {M : Type} [Group M] (H C : Subgroup M) (hHC : ⁅H, H�
     MulAut.congr (e.trans κ).symm (F β), ?_, ?_, fun g => ?_⟩
   · exact (CFSG.RankThree.PartTwo.KFacts.isInnerAut_congr (e.trans κ).symm _).2
       (CFSG.RankThree.PartTwo.KFacts.isInnerAut_conj x)
-  · rw [← map_mul, ← hxβ', burnsideA26_congr_symm_congr]
+  · rw [← map_mul, ← hxβ', congr_symm_congr]
   · refine ⟨F β g, hact β g, ?_⟩
     show (MulAut.congr e (MulAut.congr (e.trans κ).symm (F β))) (QuotientGroup.mk g) = _
     rw [burnsideA26_congr_trans_apply]
@@ -339,7 +326,7 @@ theorem burnsideA26_f4
     (e : S ≃* DerivedCentralQuotient
       (reeFixedGroup Tag.F4 K reeF4Perm fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1)))
     (θ : MulAut S) : ChA.IsInnDiagFieldAut S θ := by
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : CharP K F4.prime := (inferInstance : CharP K 2)
   obtain ⟨ψ₁, ψ₂, hin, hθ, σ, hσ⟩ :=
     burnsideA26_f4_aux ha hK _ (reeGamma_eq_reeFixedGroup (t := F4)) e θ
@@ -631,25 +618,6 @@ section CenterFam
 
 open CFSG.SectionRank
 
-theorem burnsideA26_pCore_quotient {L : Type} [Group L] [Finite L] :
-    pCore 2 (L ⧸ pCore 2 L) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N : Subgroup L := pCore 2 L
-  set M : Subgroup (L ⧸ N) := pCore 2 (L ⧸ N)
-  have hMp : IsPGroup 2 (M.comap (QuotientGroup.mk' N)) := by
-    refine IsPGroup.comap_of_ker_isPGroup (CFSG.pCore_isPGroup) _ ?_
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have : (M.comap (QuotientGroup.mk' N)).Normal := Subgroup.Normal.comap inferInstance _
-  have hle : M.comap (QuotientGroup.mk' N) ≤ N :=
-    le_sSup (show M.comap (QuotientGroup.mk' N) ∈ {K : Subgroup L | K.Normal ∧ IsPGroup 2 K} from
-      ⟨inferInstance, hMp⟩)
-  rw [eq_bot_iff]
-  intro m hm
-  obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective m
-  have hl : l ∈ M.comap (QuotientGroup.mk' N) := hm
-  exact (QuotientGroup.eq_one_iff l).2 (hle hl)
-
 open CFSG.Blueprint in
 theorem burnsideA26_center_bar
     {L : Type} [Group L] [Finite L] (hq : CFSG.IsQuasisimple (L ⧸ pCore 2 L)) {n : ℕ}
@@ -814,7 +782,7 @@ theorem burnsideA26_exists_z {G : Type} [Group G] [Finite G] {C : Type} [Group C
     rw [map_mul, hg₀, hy']
     have hcomm : F s₁ * MulAut.conj ((F s₁).symm g₀⁻¹) * (F s₁)⁻¹ =
         MulAut.conj (F s₁ ((F s₁).symm g₀⁻¹)) :=
-      CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv (F s₁) _
+      Fischer.mul_conj_mul_inv (F s₁) _
     rw [MulEquiv.apply_symm_apply] at hcomm
     calc MulAut.conj g₀ * F s₁ * MulAut.conj ((F s₁).symm g₀⁻¹) =
         MulAut.conj g₀ * (F s₁ * MulAut.conj ((F s₁).symm g₀⁻¹) * (F s₁)⁻¹) * F s₁ := by group
@@ -846,14 +814,14 @@ open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 theorem burnsideA26_l2 {S : Type} [Group S] {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (e : S ≃* StatedProj (StatedSL 2 K)) (θ : MulAut S) :
     ChA.IsInnDiagFieldAut S θ := by
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let Φ := projectiveSpecialLinearGroupEquivStatedProj 2 K
   obtain ⟨g, σ, hgσ⟩ := CFSG.RankThree.PartTwo.KFacts.exists_pglAction_mul_psl2FieldAut
     (MulAut.congr (e.trans Φ.symm) θ)
   obtain ⟨x, hx⟩ := CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.toPGL_surjective K g
   have hθ : θ = MulAut.congr (e.trans Φ.symm).symm (pglAction K g) *
       MulAut.congr (e.trans Φ.symm).symm (psl2FieldAut K σ) := by
-    rw [← map_mul, ← hgσ, burnsideA26_congr_symm_congr]
+    rw [← map_mul, ← hgσ, congr_symm_congr]
   refine ⟨MulAut.congr (e.trans Φ.symm).symm (pglAction K g),
     MulAut.congr (e.trans Φ.symm).symm (psl2FieldAut K σ), Or.inl ?_, ?_, hθ⟩
   · refine (CFSG.RankThree.PartTwo.KFacts.isInnerAut_congr _ _).2 ?_
@@ -929,7 +897,7 @@ theorem burnsideA26_3d4_abs {G : Type} [Group G] [Finite G]
     rw [hπker]
     exact CFSG.pCore_isPGroup
   have hZ : Subgroup.center ((↥L ⧸ pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ pCore 2 ↥L)) = ⊥ :=
-    CFSG.SectionRank.center_eq_bot_of_mulEquiv' ε.symm hZC
+    center_eq_bot_congr ε.symm hZC
   have hρ : ∀ (x : G) (l : ↥L), π (MulAut.conjNormal x l) = ρ x (π l) := fun x l =>
     (burnsideA26_indAut_apply L x l).symm
   have hρL : ∀ l : ↥L, ρ (l : G) = MulAut.conj (π l) := by
@@ -1037,9 +1005,9 @@ theorem burnsideA26_3d4
   obtain ⟨σ', hσ', hσ'ord, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.D4 Nat.prime_two hf K hK
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
-  have : CharP K 2 := burnsideA26_charP_two (n := 3 * n) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3 * n) (by rw [hK, ← pow_mul, mul_comm])
   have hK2 : ringChar K = 2 := ringChar.eq K 2
   obtain ⟨hactEq, hNF, ⟨Θ, hΘ, -, hΘker, -⟩, hcyc, hcardAut, hHC, hZC, -⟩ :=
     even_triality_exact_automorphism_normal_form hf K hK σ' hσ'
@@ -1169,7 +1137,7 @@ theorem burnsideA26_l3 {S : Type} [Group S] {K : Type} [Field K] [Finite K] {n :
   obtain ⟨A, σ, h⟩ := burnsideA26_ln_odd (by norm_num : 3 ≤ 3) e θ hθ
   have hθ' : θ = MulAut.congr (e.trans (burnsideA26_statedToProjSL 3 K)).symm (conjAut 3 K A) *
       MulAut.congr (e.trans (burnsideA26_statedToProjSL 3 K)).symm (fieldAut 3 K σ) := by
-    rw [← map_mul, ← h, burnsideA26_congr_symm_congr]
+    rw [← map_mul, ← h, congr_symm_congr]
   exact ⟨_, _, Or.inr (Or.inl ⟨n, K, inferInstance, inferInstance, e, A, hK,
     burnsideA26_isProjConjAut e A⟩), Or.inr (Or.inl ⟨n, K, inferInstance, inferInstance, e, σ, hK,
     burnsideA26_isProjFieldAut e σ⟩), hθ'⟩
@@ -1220,18 +1188,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
-theorem burnsideA26_psuPow {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    (A : unitaryIsom3 h) (σ : K ≃+* K) (k : ℕ) :
-    ∃ N : unitaryIsom3 h, (psuConj h A * psuField h σ) ^ k =
-      psuConj h N * psuField h (σ ^ k) := by
-  induction k with
-  | zero => exact ⟨1, by simp⟩
-  | succ k ih =>
-    obtain ⟨N, hN⟩ := ih
-    refine ⟨N * ⟨glAut (σ ^ k) A, glAut_mem_unitaryIsom3 (σ ^ k) A.2⟩, ?_⟩
-    rw [pow_succ, hN, pow_succ, map_mul, map_mul, ← psuField_mul_psuConj_mul_inv]
-    group
-
 theorem burnsideA26_u3_odd {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
     (hq : 2 < p ^ f) {S : Type} [Group S] (e : S ≃* unitaryPSU h 3) (θ : MulAut S)
     (hθ : Odd (orderOf θ)) :
@@ -1241,7 +1197,7 @@ theorem burnsideA26_u3_odd {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
   refine ⟨A, σ, hAσ, ?_⟩
   have h1 : (psuConj h A * psuField h σ) ^ orderOf θ = 1 := by
     rw [← hAσ, ← map_pow, pow_orderOf_eq_one, map_one]
-  obtain ⟨N, hN⟩ := burnsideA26_psuPow h A σ (orderOf θ)
+  obtain ⟨N, hN⟩ := RankThree.PartTwo.KFacts.exists_psuConj_mul_psuField_pow h A σ (orderOf θ)
   rw [hN] at h1
   have h2 := (eq_one_of_psuConj_mul_psuField_eq_one N (σ ^ orderOf θ) h1).1
   exact hθ.of_dvd_nat (orderOf_dvd_of_pow_eq_one h2)
@@ -1296,7 +1252,7 @@ theorem burnsideA26_u3 {S : Type} [Group S] {K : Type} [Field K] [Finite K] {n :
   have hθ' : θ = MulAut.congr (e.trans (unitaryPSUEquiv h (by norm_num : 1 ≤ 3)).symm).symm
       (psuConj h A) * MulAut.congr
       (e.trans (unitaryPSUEquiv h (by norm_num : 1 ≤ 3)).symm).symm (psuField h σ) := by
-    rw [← map_mul, ← hAσ, burnsideA26_congr_symm_congr]
+    rw [← map_mul, ← hAσ, congr_symm_congr]
   exact ⟨_, _, Or.inr (Or.inr ⟨n, K, inferInstance, inferInstance, e, (A : GL (Fin 3) K), hK,
     burnsideA26_isProjConjAut_u3 h e A⟩), Or.inr (Or.inr (Or.inl ⟨n, K, inferInstance,
     inferInstance, e, σ, hK, hodd, burnsideA26_isProjFieldAut_u3 h e σ⟩)), hθ'⟩
@@ -1458,7 +1414,7 @@ theorem as_A_2_6
     exact burnsideA26_u3 hn2 hcard e θ hodd
   ·
     obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := hm
-    have := burnsideA26_charP_two hcard
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
     exact burnsideA26_sp4 hcard e θ hodd
   ·
     obtain ⟨⟨-, hn1, hn3⟩, K, _, _, hcard, ⟨e⟩⟩ := hm

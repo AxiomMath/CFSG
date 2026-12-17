@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bZStar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +39,7 @@ theorem eq_one_of_mem_iSup_of_commute {G : Type*} [Group G] (F : Finset (Subgrou
         rw [Subgroup.mem_center_iff]
         intro y
         apply Subtype.ext
-        have h1 := hzc y (mem_sup_left y.2)
+        have h1 := hzc y (Subgroup.mem_sup_left y.2)
         have h2 := hwu y y.2
         simp only [coe_mul]
         calc (y : G) * u = (y * (u * w)) * w⁻¹ := by group
@@ -53,27 +54,14 @@ theorem eq_one_of_mem_iSup_of_commute {G : Type*} [Group G] (F : Finset (Subgrou
     refine ih (fun B hB => hZ B (Finset.mem_insert_of_mem hB))
       (fun B hB C hC => hc B (Finset.mem_insert_of_mem hB) C (Finset.mem_insert_of_mem hC)) hw
       fun y hy => ?_
-    have := hzc y (mem_sup_right hy)
+    have := hzc y (Subgroup.mem_sup_right hy)
     rwa [one_mul] at this
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : center A = ⊥) : center B = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hcen : e.symm y ∈ center A := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.symm.surjective z
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy w]
-  rw [hA] at hcen
-  have : e.symm y = e.symm 1 := by rw [map_one]; exact mem_bot.mp hcen
-  exact mem_bot.mpr (e.symm.injective this)
 
 variable {H : Type} [Group H]
 
 theorem center_oddBar_conjugate {Y : Subgroup H} (hY : center (OddBar Y) = ⊥) (n : H) :
     center (OddBar (conjugate Y n)) = ⊥ :=
-  center_eq_bot_of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+  center_eq_bot_congr (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
     (Y.equivMapOfInjective (MulAut.conj n⁻¹).toMonoidHom (MulAut.conj n⁻¹).injective)) hY
 
 theorem mk_mem_center_quotient_iff {G : Type*} [Group G] {N : Subgroup G} [N.Normal] {y : G} :
@@ -104,7 +92,7 @@ theorem inf_coreActionKernel_le_of_center_eq_bot {Y : Subgroup H}
   have h2 : (QuotientGroup.mk y : OddBar Y) ∈ center (OddBar Y) := by
     rw [mk_mem_center_quotient_iff]
     intro j
-    rw [← fusionOddCore_eq_pPrimeCore]
+    rw [← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact h1 j
   rw [hY] at h2
   have h3 := mem_bot.mp h2
@@ -119,7 +107,7 @@ theorem isPComponent_conjugate_centralizer_singleton {a n : H} {L : Subgroup H}
   set C := centralizer ({a} : Set H) with hC
   set φ : H ≃* H := MulAut.conj n⁻¹ with hφ
   have hCφ : C.map φ.toMonoidHom = C := by
-    rw [hC, GSLit.map_centralizer_singleton]
+    rw [hC, Wreathed.ReducedInvolution.centralizer_map_mulEquiv]
     congr 2
     have hna := mem_centralizer_singleton_iff.mp hn
     rw [hφ, MulAut.conj_apply, inv_inv]
@@ -139,15 +127,6 @@ theorem isPComponent_conjugate_centralizer_singleton {a n : H} {L : Subgroup H}
     exact mem_subgroupOf.mpr ⟨w, mem_subgroupOf.mp hw, rfl⟩
 
 variable [Finite H]
-
-theorem oddCore_le_of_isPComponent {X Y : Subgroup H} (hYX : Y ≤ X)
-    (hY : IsPComponent 2 (Y.subgroupOf X)) :
-    (pPrimeCore 2 Y).map Y.subtype ≤ (pPrimeCore 2 X).map X.subtype := by
-  intro y hy
-  have hyX : y ∈ X := hYX (map_subtype_le _ hy)
-  have h1 := GSLit.map_pPrimeCore_subgroupOf_le hYX hY (show (⟨y, hyX⟩ : X) ∈
-    ((pPrimeCore 2 Y).map Y.subtype).subgroupOf X from hy)
-  exact ⟨⟨y, hyX⟩, h1, rfl⟩
 
 theorem inf_oddCore_le {X Y : Subgroup H} (hYX : Y ≤ X) :
     Y ⊓ (pPrimeCore 2 X).map X.subtype ≤ (pPrimeCore 2 Y).map Y.subtype := by

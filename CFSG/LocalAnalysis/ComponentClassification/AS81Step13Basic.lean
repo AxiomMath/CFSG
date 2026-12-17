@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,18 +17,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem card_sup_mul_card_inf [Finite G] {H R : Subgroup G} (hR : R ≤ normalizer (H : Set G)) :
-    Nat.card (H ⊔ R : Subgroup G) * Nat.card (H ⊓ R : Subgroup G) =
-      Nat.card H * Nat.card R := by
-  have h1 := Subgroup.relIndex_mul_card H (H ⊔ R)
-  rw [inf_eq_left.mpr le_sup_left, AschbacherTheorem3.relIndex_sup_of_le_normalizer hR] at h1
-  have h2 := Subgroup.relIndex_mul_card H R
-  rw [← h1, ← h2]
-  ring
-
-theorem isPGroup_two_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) :
-    IsPGroup 2 E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 theorem isElemAbelian_sup_of_le_centralizer {H R : Subgroup G} (hH : IsElemAbelian 2 H)
     (hR : IsElemAbelian 2 R) (hHR : H ≤ centralizer (R : Set G)) :
@@ -63,9 +53,6 @@ theorem isElemAbelian_sup_of_le_centralizer {H R : Subgroup G} (hH : IsElemAbeli
         _ = h * h * (r * r) := by group
     rw [h2, hH.2 h hh, hR.2 r hr, one_mul]
 
-theorem isElemAbelian_subgroupOf {E : Subgroup G} (hE : IsElemAbelian 2 E) (N : Subgroup G) :
-    IsElemAbelian 2 (E.subgroupOf N) := CFSG.Open.IsElemAbelian.subgroupOf hE N
-
 theorem sup_le_normalizer_left {A R : Subgroup G} (hRA : R ≤ centralizer (A : Set G)) :
     A ⊔ R ≤ normalizer (A : Set G) :=
   sup_le le_normalizer (hRA.trans (Subgroup.centralizer_le_normalizer _))
@@ -85,25 +72,11 @@ theorem le_of_isSylowOf_of_le_normalizer [Finite G] {P L Q : Subgroup G}
   rw [← this]
   exact le_sup_right
 
-theorem exists_eq_mul_of_le_sup {A R D : Subgroup G} (hRA : R ≤ centralizer (A : Set G))
-    (hRD : R ≤ D) (hDAR : D ≤ A ⊔ R) {d : G} (hd : d ∈ D) :
-    ∃ a ∈ D ⊓ A, ∃ r ∈ R, d = a * r := by
-  have hd' : d ∈ ((R ⊔ A : Subgroup G) : Set G) := by
-    rw [sup_comm]
-    exact hDAR hd
-  rw [coe_mul_of_left_le_normalizer_right R A (hRA.trans (Subgroup.centralizer_le_normalizer _)),
-    Set.mem_mul] at hd'
-  obtain ⟨r, hr, a, ha, rfl⟩ := hd'
-  have haD : a ∈ D := by
-    have := D.mul_mem (D.inv_mem (hRD hr)) hd
-    simpa using this
-  exact ⟨a, ⟨haD, ha⟩, r, hr, (mem_centralizer_iff.mp (hRA hr) a ha).symm⟩
-
 theorem centerIn_le_sup_of_le_sup {A R D : Subgroup G} (hRA : R ≤ centralizer (A : Set G))
     (hRD : R ≤ D) (hDAR : D ≤ A ⊔ R) : centerIn D ≤ centerIn (D ⊓ A) ⊔ R := by
   intro d hd
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hRD hDAR hd.1
-  refine mul_mem (mem_sup_left ⟨ha, ?_⟩) (mem_sup_right hr)
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hRD hDAR hd.1
+  refine mul_mem (Subgroup.mem_sup_left ⟨ha, ?_⟩) (Subgroup.mem_sup_right hr)
   show a ∈ centralizer ((D ⊓ A : Subgroup G) : Set G)
   rw [mem_centralizer_iff]
   intro s hs
@@ -127,8 +100,8 @@ theorem sylow_sup_structure [Finite G] {A R D : Subgroup G}
     le_of_isSylowOf_of_le_normalizer hD hR le_sup_right (sup_le_normalizer_right hRA)
   refine ⟨hRD, hD.inf_of_le_normalizer le_sup_left (sup_le_normalizer_left hRA),
     le_antisymm (fun d hd => ?_) (sup_le inf_le_left hRD)⟩
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hRD hD.le hd
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hr)
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hRD hD.le hd
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hr)
 
 theorem exists_isSylowOf_sup_le_centralizer [Finite G] {A R : Subgroup G}
     (hRA : R ≤ centralizer (A : Set G)) (hR : IsElemAbelian 2 R)
@@ -153,11 +126,11 @@ theorem exists_isSylowOf_sup_le_centralizer [Finite G] {A R : Subgroup G}
   obtain ⟨T, hT, hTa⟩ := hcent a ha ha2
   obtain ⟨D, hD, hTD⟩ :=
     AschbacherTheorem3.exists_isSylowOf_le hT.isPGroup (hT.le.trans le_sup_left)
-  obtain ⟨hRD, -, -⟩ := sylow_sup_structure hRA (isPGroup_two_of_isElemAbelian hR) hD
+  obtain ⟨hRD, -, -⟩ := sylow_sup_structure hRA (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR) hD
   have hDA : D ⊓ A = T :=
     hT.eq_of_le (le_inf hTD hT.le) inf_le_right (hD.isPGroup.to_le inf_le_left)
   refine ⟨D, hD, fun d hd => ?_⟩
-  obtain ⟨a', ha', r', hr', rfl⟩ := exists_eq_mul_of_le_sup hRA hRD hD.le hd
+  obtain ⟨a', ha', r', hr', rfl⟩ := exists_mul_of_mem_E hRA hRD hD.le hd
   rw [hDA] at ha'
   have haa' : a' * a = a * a' := mem_centralizer_singleton_iff.mp (hTa ha')
   rw [mem_centralizer_singleton_iff]
@@ -225,9 +198,9 @@ theorem le_sup_of_le_sup_normalizer [Finite G] {A R T : Subgroup G}
   have hsup : R ⊔ zpowers y = R :=
     hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hyK))
       (hR.isPGroup.to_sup_of_normal_left' hy2 (zpowers_le.mpr hyN))
-  have hyR : y ∈ R := hsup ▸ mem_sup_right (mem_zpowers y)
+  have hyR : y ∈ R := hsup ▸ Subgroup.mem_sup_right (mem_zpowers y)
   rw [hkyw, mul_assoc]
-  exact mul_mem (mem_sup_right hyR) (mem_sup_left (A.mul_mem hwA ha))
+  exact mul_mem (Subgroup.mem_sup_right hyR) (Subgroup.mem_sup_left (A.mul_mem hwA ha))
 
 theorem commutator_le_of_le_sup {B U D : Subgroup G} (hU : U ≤ centralizer (B : Set G))
     (hUc : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) (hD : D ≤ B ⊔ U) : ⁅D, D⁆ ≤ B := by

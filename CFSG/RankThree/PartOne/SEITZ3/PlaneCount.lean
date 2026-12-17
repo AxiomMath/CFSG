@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,35 +92,6 @@ theorem cenGen_cj (E : Subgroup G) (g : G) :
 theorem closure_cenGen_cj (E : Subgroup G) (g : G) :
     closure (cenGen (cj E g)) = (closure (cenGen E)).map (MulAut.conj g).toMonoidHom := by
   rw [cenGen_cj, MonoidHom.map_closure]
-
-theorem card_le_sq_of_exponent {p e : ℕ} (hp : p.Prime)
-    (H : Subgroup (Fin 2 → Multiplicative (ZMod (p ^ e)))) (hH : ∀ h ∈ H, h ^ p = 1) :
-    Nat.card H ≤ p ^ 2 := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hpe : p ^ e ≠ 0 := pow_ne_zero e hp.ne_zero
-  have : NeZero (p ^ e) := ⟨hpe⟩
-  let _ : Fintype (Multiplicative (ZMod (p ^ e))) := Fintype.ofFinite _
-  have hcyc : ∀ n : ℕ, 0 < n → Nat.card {a : Multiplicative (ZMod (p ^ e)) // a ^ n = 1} ≤ n := by
-    intro n hn
-    have := IsCyclic.card_pow_eq_one_le (α := Multiplicative (ZMod (p ^ e))) hn
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact this
-  let ι : H → (Fin 2 → {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) := fun h i =>
-    ⟨(h : Fin 2 → Multiplicative (ZMod (p ^ e))) i, by
-      have := congrFun (hH h h.2) i
-      simpa using this⟩
-  have hι : Function.Injective ι := by
-    intro x y hxy
-    apply Subtype.ext
-    funext i
-    have := congrFun hxy i
-    exact congrArg Subtype.val this
-  calc Nat.card H ≤ Nat.card (Fin 2 → {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) :=
-        Nat.card_le_card_of_injective ι hι
-    _ = (Nat.card {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) ^ 2 := by
-        rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
-    _ ≤ p ^ 2 := Nat.pow_le_pow_left (hcyc p hp.pos) 2
 
 theorem plane_unique [Finite G] {p e : ℕ} (hp : p.Prime) {S : Subgroup G}
     (φ : ↥S ≃* (Fin 2 → Multiplicative (ZMod (p ^ e)))) {F F' : Subgroup G}
@@ -322,3 +294,80 @@ theorem closure_cenGen_eq_top [Finite G] [IsSimpleGroup G] {p e : ℕ} [Fact p.P
   exact Subgroup.map_top_of_surjective _ (MulAut.conj c).surjective
 
 end CFSG.RankThree.PartOne.SEITZ3
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZ11.G2Seven
+open Subgroup
+open CFSG.RankThree.PartOne.SEITZ3
+variable {G : Type*} {G' : Type*} [Group G] [Group G']
+
+public theorem cenGen_map (ε : G ≃* G') (E : Subgroup G) :
+    cenGen (E.map ε.toMonoidHom) = ε '' cenGen E := by
+  ext k
+  constructor
+  · rintro ⟨x, ⟨x₀, hx₀, rfl⟩, hx1, hk⟩
+    refine ⟨ε.symm k, ⟨x₀, hx₀, ?_, ?_⟩, by simp⟩
+    · rintro rfl
+      exact hx1 (map_one _)
+    · apply ε.injective
+      simpa using hk
+  · rintro ⟨k₀, ⟨x₀, hx₀, hx1, hk⟩, rfl⟩
+    refine ⟨ε x₀, ⟨x₀, hx₀, rfl⟩, ?_, ?_⟩
+    · intro h
+      exact hx1 (ε.injective (by simpa using h))
+    · rw [← map_mul, ← map_mul, hk]
+
+end CFSG.RankThree.PartOne.SEITZ11.G2Seven
+
+namespace CFSG.RankThree.PartOne.SEITZ12
+open CFSG
+open CFSG.RankThree.PartOne.SEITZ3
+variable {G : Type*} [Group G]
+
+public theorem phi4c_closure_cenGen_subgroupOf (Γ E : Subgroup G) (hE : E ≤ Γ)
+    (h : Subgroup.closure {k | k ∈ Γ ∧ ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k} = Γ) :
+    Subgroup.closure (cenGen (E.subgroupOf Γ)) = ⊤ := by
+  have hset : Γ.subtype '' cenGen (E.subgroupOf Γ) =
+      {k | k ∈ Γ ∧ ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k} := by
+    ext k
+    constructor
+    · rintro ⟨k₀, ⟨x, hx, hx1, hk⟩, rfl⟩
+      exact ⟨k₀.2, x, hx, fun h' => hx1 (Subtype.ext h'), congrArg Subtype.val hk⟩
+    · rintro ⟨hkΓ, x, hxE, hx1, hk⟩
+      exact ⟨⟨k, hkΓ⟩, ⟨⟨x, hE hxE⟩, hxE, fun h' => hx1 (congrArg Subtype.val h'),
+        Subtype.ext hk⟩, rfl⟩
+  have h1 : (Subgroup.closure (cenGen (E.subgroupOf Γ))).map Γ.subtype = Γ := by
+    rw [MonoidHom.map_closure, hset, h]
+  have h2 : (⊤ : Subgroup ↥Γ).map Γ.subtype = Γ := by
+    rw [Subgroup.map_top, Subgroup.range_subtype]
+  exact Subgroup.map_injective Γ.subtype_injective (h1.trans h2.symm)
+
+end CFSG.RankThree.PartOne.SEITZ12
+
+namespace CFSG.RankThree.PartOne.SEITZQ3
+open scoped MatrixGroups
+open CFSG.RankThree.PartOne.SEITZ3
+variable {Γ : Type*} [Group Γ]
+
+public theorem cj_cj_mul (E : Subgroup Γ) (g h : Γ) : cj (cj E g) h = cj E (h * g) := by
+  ext x
+  simp only [mem_cj, _root_.mul_inv_rev, mul_assoc]
+
+end CFSG.RankThree.PartOne.SEITZQ3
+
+namespace CFSG.RankThree.PartOne.SEITZ12
+open CFSG
+open CFSG.RankThree.PartOne.SEITZ3
+variable {G : Type*} {G' : Type*} [Group G] [Group G']
+
+public theorem phi4c_closure_cenGen_map_top (ε : G ≃* G') (E : Subgroup G)
+    (h : Subgroup.closure (cenGen E) = ⊤) :
+    Subgroup.closure (cenGen (E.map ε.toMonoidHom)) = ⊤ := by
+  rw [SEITZ11.G2Seven.cenGen_map]
+  have h1 : (Subgroup.closure (cenGen E)).map ε.toMonoidHom =
+      Subgroup.closure (⇑ε '' cenGen E) := MonoidHom.map_closure _ _
+  rw [← h1, h]
+  exact Subgroup.map_top_of_surjective _ ε.surjective
+
+end CFSG.RankThree.PartOne.SEITZ12

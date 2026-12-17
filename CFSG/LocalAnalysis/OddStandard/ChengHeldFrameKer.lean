@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldFrame
+import Certificates.Kernel.L34Cov.SigmaGlue
 
 public section
 
@@ -305,7 +306,7 @@ theorem betaRep_of_decomp
       rw [hβ', MulEquiv.trans_apply, MulAut.conj_apply, inv_inv]
     rw [e1, map_mul, map_mul, map_inv, hβ, q_nf h ht]
     group
-  have := beta_cv_of h.ker_le h.ql hβ'q (abPerm_uA hi) (abPerm_uB hi) w
+  have := beta_cv_of h.ker_le h.ql hβ'q (CertificateChecks.KernelL34Cov.abPerm_uA_k hi) (CertificateChecks.KernelL34Cov.abPerm_uB_k hi) w
   simp only [hβ', MulEquiv.trans_apply, MulAut.conj_apply, inv_inv] at this
   exact this
 

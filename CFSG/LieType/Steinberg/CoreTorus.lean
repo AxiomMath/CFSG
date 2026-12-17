@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CoreUnipotent
 public import Mathlib.GroupTheory.NoncommPiCoprod
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -282,3 +283,173 @@ end IsSteinberg
 end RootGroupData
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.StandardType.GGFF.Setting
+variable {G : Type} [Group G] [Finite G] {b : G}
+
+omit [Finite G] in
+public lemma inv_mul_comm_of_conj_eq {a b t t' : G} (ha : a * t * a⁻¹ = t')
+    (hb : b * t * b⁻¹ = t') : Commute (a⁻¹ * b) t := by
+  show (a⁻¹ * b) * t = t * (a⁻¹ * b)
+  calc (a⁻¹ * b) * t = a⁻¹ * (b * t * b⁻¹) * b := by group
+    _ = a⁻¹ * t' * b := by rw [hb]
+    _ = a⁻¹ * (a * t * a⁻¹) * b := by rw [ha]
+    _ = t * (a⁻¹ * b) := by group
+
+end CFSG.StandardType.GGFF.Setting
+
+namespace CFSG.StandardType
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.e6Cen_mem_closure_pair_zpow {G : Type*} [Group G] {a b c : G}
+    (hab : a * b = b * a) (hc : c ∈ Subgroup.closure ({a, b} : Set G)) :
+    ∃ i j : ℤ, c = a ^ i * b ^ j := by
+  have hcomm : Commute a b := hab
+  refine Subgroup.closure_induction (k := ({a, b} : Set G)) ?_ ?_ ?_ ?_ hc
+  · intro x hx
+    rcases hx with rfl | rfl
+    · exact ⟨1, 0, by simp⟩
+    · exact ⟨0, 1, by simp⟩
+  · exact ⟨0, 0, by simp⟩
+  · intro x y hx hy ihx ihy
+    obtain ⟨i, j, rfl⟩ := ihx
+    obtain ⟨k, l, rfl⟩ := ihy
+    refine ⟨i + k, j + l, ?_⟩
+    calc a ^ i * b ^ j * (a ^ k * b ^ l)
+        = a ^ i * (b ^ j * a ^ k) * b ^ l := by group
+      _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [(hcomm.symm.zpow_zpow j k).eq]
+      _ = (a ^ i * a ^ k) * (b ^ j * b ^ l) := by group
+      _ = a ^ (i + k) * b ^ (j + l) := by rw [← _root_.zpow_add, ← _root_.zpow_add]
+  · intro x hx ihx
+    obtain ⟨i, j, rfl⟩ := ihx
+    refine ⟨-i, -j, ?_⟩
+    rw [_root_.mul_inv_rev, ← _root_.zpow_neg, ← _root_.zpow_neg]
+    exact (hcomm.symm.zpow_zpow (-j) (-i)).eq
+
+end CFSG.StandardType
+
+namespace CFSG.Timmesfeld.ClassicalOrders
+
+public theorem gcd_four_eq_one {x : ℕ} (hx : Odd x) : Nat.gcd 4 x = 1 :=
+  Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hx)
+
+end CFSG.Timmesfeld.ClassicalOrders
+
+namespace CFSG.StandardType
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public lemma mem_centralizer_of_conj_action {X : Subgroup G} {b x : G}
+    (_hxX : x ∈ X) (h : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
+    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
+  rw [Subgroup.mem_centralizer_iff]
+  intro y hy
+  calc y * (x⁻¹ * b) = x⁻¹ * (x * y * x⁻¹) * b := by group
+    _ = x⁻¹ * (b * y * b⁻¹) * b := by rw [← h y hy]
+    _ = (x⁻¹ * b) * y := by group
+
+end CFSG.StandardType
+
+namespace CFSG.RankThree.PartTwo.Sec21.Hering214
+variable {F : Type} [Field F] [CharP F 2] {G : Type} [Group G] {g : F → G}
+
+omit [CharP F 2] in
+public theorem rootFam_zero (hmul : ∀ s t, g (s + t) = g s * g t) : g 0 = 1 := by
+  have h : g 0 * g 0 = g 0 * 1 := by rw [mul_one, ← hmul, add_zero]
+  exact mul_left_cancel h
+
+end CFSG.RankThree.PartTwo.Sec21.Hering214
+
+namespace CFSG.ComponentClassification.Asc75T4
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.ComponentClassification.Asc75T4
+
+namespace CFSG
+
+public lemma spUFix_add_add_self {F : Type} [Field F] [CharP F 2] (a b : F) :
+    a + (b + a) = b := by
+  rw [← add_assoc, add_comm a b, add_assoc, CharTwo.add_self_eq_zero, add_zero]
+
+end CFSG
+
+namespace CFSG.Timmesfeld.LevisExtras
+open scoped commutatorElement
+variable {F : Type*} [Field F]
+
+public theorem intCast_eq_one [CharP F 2] {n : ℤ} (h : n.natAbs = 1) : (n : F) = 1 := by
+  rcases Int.natAbs_eq_iff.1 h with h | h <;> rw [h]
+  · simp
+  · simp [CharTwo.neg_eq]
+
+end CFSG.Timmesfeld.LevisExtras
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer
+open Subgroup
+variable {X : Type} [Group X] {K : Subgroup X} [K.Normal]
+
+public theorem conjNormal_eq_one_iff {x : X} :
+    (MulAut.conjNormal x : MulAut K) = 1 ↔ x ∈ centralizer (K : Set X) := by
+  rw [Subgroup.mem_centralizer_iff]
+  constructor
+  · intro hx k hk
+    have h1 := congrArg (fun φ : MulAut K => ((φ ⟨k, hk⟩ : K) : X)) hx
+    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
+    calc k * x = x * k * x⁻¹ * x := by rw [h1]
+      _ = x * k := by group
+  · intro hx
+    ext k
+    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
+    calc x * (k : X) * x⁻¹ = (k : X) * x * x⁻¹ := by rw [← hx k k.2]
+      _ = k := by group
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer
+
+namespace CFSG.StandardType.GGFF.Setting
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.S36.commute_conj_inv {n t x : G}
+    (h : t * (n * x * n⁻¹) = (n * x * n⁻¹) * t) :
+    (n⁻¹ * t * n) * x = x * (n⁻¹ * t * n) := by
+  calc (n⁻¹ * t * n) * x = n⁻¹ * (t * (n * x * n⁻¹)) * n := by group
+    _ = n⁻¹ * ((n * x * n⁻¹) * t) * n := by rw [h]
+    _ = x * (n⁻¹ * t * n) := by group
+
+end CFSG.StandardType.GGFF.Setting
+
+namespace CFSG.Quasithin.B45Sp4
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem eq_of_add_eq_zero' {x y : F} (h : x + y = 0) : x = y := by
+  have := eq_neg_of_add_eq_zero_left h
+  rw [this, CharTwo.neg_eq]
+
+end CFSG.Quasithin.B45Sp4
+
+namespace CFSG.Timmesfeld.Moufang
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.ExcWideThree.HeisA.commute_conj (g : G) {a b : G} (h : Commute a b) :
+    Commute (g * a * g⁻¹) (g * b * g⁻¹) := by
+  unfold Commute SemiconjBy at *
+  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
+    _ = g * (b * a) * g⁻¹ := by rw [h]
+    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
+
+end CFSG.Timmesfeld.Moufang
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+
+public theorem conj_inv_eq {M : Type} [Group M] {r : M} (hr : r ^ 3 = 1) (y : M) :
+    r⁻¹ * y * r = r * (r * y * r⁻¹) * r⁻¹ := by
+  have h : r⁻¹ = r * r := by
+    rw [inv_eq_iff_mul_eq_one, ← pow_three]
+    exact hr
+  have h' : r⁻¹ * r⁻¹ = r := by
+    rw [← mul_inv_rev, ← h, inv_inv]
+  calc r⁻¹ * y * r = (r * r) * y * (r⁻¹ * r⁻¹) := by rw [← h, h']
+    _ = r * (r * y * r⁻¹) * r⁻¹ := by group
+
+end CFSG.StandardType.FrameRoute.FS81.D6M

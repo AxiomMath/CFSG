@@ -16,7 +16,7 @@ open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U (barEq barEq_apply map_bar_fmap exists_fmap_of_bar
   fmap_injective conj_mem_commutator_isometryGroup_of_similitude)
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData
-  isSubnormal_subgroupOf_of_normalizes mul_conj_mul_inv)
+  isSubnormal_subgroupOf_of_normalizes)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {d : ℕ}
 

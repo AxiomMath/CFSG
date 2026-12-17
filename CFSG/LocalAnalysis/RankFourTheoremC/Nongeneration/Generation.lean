@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Lift
 public import CFSG.Open.GeneratedCore
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

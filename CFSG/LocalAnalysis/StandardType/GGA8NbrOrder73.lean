@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSL9TwoModel
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndNodeBlock
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 

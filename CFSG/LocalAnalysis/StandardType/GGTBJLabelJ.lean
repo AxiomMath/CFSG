@@ -29,19 +29,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem tbjLabelJ_J_le_K {G : Type} [Group G] [Finite G] (hI3 : GGNbrSubcomponentInput)
-    {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hcfg : GGConfig p B Bs x L D J) {y : G} {K : Subgroup G} (hnb : GGNbr p B x D J y K) :
-    J ≤ K :=
-  hI3 G p B x L D J hcfg.1 hcfg.2.2 y K hnb
-
-private theorem tbjLabelJ_isComponentOf {G : Type} [Group G] [Finite G]
-    {p : ℕ} {B : Subgroup G} {x y : G} {L D J K : Subgroup G}
-    (hS : LargeEvenSStar p B x L) (hDJ : LargeEvenStdSub p B x L D J)
-    (hnb : GGNbr p B x D J y K) (hJK : J ≤ K) :
-    IsComponentOf J (K ⊓ Subgroup.centralizer ({x} : Set G)) :=
-  isComponentOf_inf_centralizer_of_ggNbr hS hDJ hnb hJK
-
 private theorem tbjLabelJ_marking_actor
     {G : Type} [Group G] {p : ℕ} {Bs K : Subgroup G} {x : G}
     {R : Type} [Group R] (I : Set (MulAut R))
@@ -110,12 +97,12 @@ theorem ggNbrK_label_J_of_tcj_onLabel_of_le (hTCJ : GGTCJKnown)
   dsimp only at hactor
   obtain ⟨hep, hψsurj, hψker, hφe⟩ := hactor
   have hcomp : IsComponentOf J (K ⊓ Subgroup.centralizer ({x} : Set G)) :=
-    tbjLabelJ_isComponentOf hSS hDJ hnb hJK
+    isComponentOf_inf_centralizer_of_ggNbr hSS hDJ hnb hJK
   have hJcomp := ggIsComponentOf_ggFixSub_normalizerMonoidHom hxN hcomp
   obtain ⟨labJ, hlabJ, hdvd, hhasJ⟩ :=
     hTC ↥K ψ hψsurj hψker hKperf _ hep hφe (J.subgroupOf K) hJcomp
   refine ⟨lab, labJ, hlab, hS, hhas, hlabJ, hdvd, ?_⟩
-  exact ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+  exact ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
     (Subgroup.map_center_eq _)) hhasJ
 
 theorem ggNbrK_label_J_of_tcj_onLabel (hTCJ : GGTCJKnown) (hI3 : GGNbrSubcomponentInput)
@@ -125,7 +112,7 @@ theorem ggNbrK_label_J_of_tcj_onLabel (hTCJ : GGTCJKnown) (hI3 : GGNbrSubcompone
     ∃ lab labJ : LargeEvenLabel, LargeEvenInLambda2 lab ∧ S p lab ∧
       GGHasLabel lab (K ⧸ Subgroup.center K) ∧ LargeEvenInLambda2 labJ ∧ lab.n ∣ labJ.n ∧
       GGHasLabel labJ (J ⧸ Subgroup.center J) :=
-  ggNbrK_label_J_of_tcj_onLabel_of_le hTCJ hcfg hnb (tbjLabelJ_J_le_K hI3 hcfg hnb) hK
+  ggNbrK_label_J_of_tcj_onLabel_of_le hTCJ hcfg hnb (l05nL4t_J_le_K hI3 hcfg hnb) hK
 
 @[expose] def GGTBJLeftOnLab (S : ℕ → LargeEvenLabel → Prop) : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G)

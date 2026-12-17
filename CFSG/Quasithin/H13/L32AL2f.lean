@@ -135,7 +135,7 @@ theorem not_kb_le_ker (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3
     exact (MonoidHom.normal_ker _).conj_mem _ (hle ha) _
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨y, hyL, hy3, hfpfy⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
@@ -249,7 +249,7 @@ theorem act_eq_one_iff (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lemma14_7_
   have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥(A6.g1 T V)) h = 1 :=
     X.actDot_injective hA37 hA38 h76 h33 h36 hlist h1222 h1332 h1334
       (by rw [actDot_mk, h1, map_one])
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at h2
   exact h2
 

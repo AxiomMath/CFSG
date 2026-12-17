@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248Glue4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248Glue5
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248Glue6
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Inputs6364
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,16 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H248
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement Pointwise
-
-private theorem center_eq_bot_of_perfect {S : Type} [Group S] [IsSimpleGroup S]
-    (hperf : commutator S = ⊤) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator S = ⊥ := by
-      rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.coe_top,
-        Subgroup.centralizer_univ, h]
-    exact absurd (hc.symm.trans hperf) bot_ne_top
 
 theorem i248_of_factsM (hI : GL83.I_7_13_1) (hR1 : RankOneFact) (hC : CoreFact) (hL : L227FactM)
     (G : Type) [Group G] [Finite G] (p : ℕ) : CFSG.LocalAnalysis.GLTheoremA.I248At G p := by
@@ -38,8 +30,8 @@ theorem i248_of_factsM (hI : GL83.I_7_13_1) (hR1 : RankOneFact) (hC : CoreFact) 
   have hKbar : CFSG.Open.IsQuasisimple (PQuot p K) :=
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hK
   have hKperf : commutator ↥K = ⊤ :=
-    commutator_eq_top_of_commutator_eq K (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hK)
-  have hKlayer : GLAPLayer p K = K := glaPLayer_eq_self_of_component hp hK
+    commutator_top_subtype_Tor4 K (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hK)
+  have hKlayer : GLAPLayer p K = K := glaPLayer_eq_self_of_glaPComponent hp hK
   have hKG : CFSG.Open.IsKGroup ↥K := isKGroup_subgroup X K hKX hX
   have : IsSimpleGroup (PSimple p K) := hKbar.2
   obtain ⟨A, hAab, hAcard⟩ := hA
@@ -58,7 +50,7 @@ theorem i248_of_factsM (hI : GL83.I_7_13_1) (hR1 : RankOneFact) (hC : CoreFact) 
   have hN'central : N' ≤ Subgroup.center (↥K ⧸ W) := map_mk_le_center W N hcommNW
   obtain ⟨eQ⟩ := quotient_quotient_map_equiv W N hWN
   have hHperf : commutator (↥K ⧸ W) = ⊤ :=
-    commutator_eq_top_of_surjective _ (QuotientGroup.mk'_surjective W) hKperf
+    gkC_commutator_map_top_of_surjective _ (QuotientGroup.mk'_surjective W) hKperf
   obtain ⟨hHQS, ⟨eH⟩⟩ := isQuasisimple_of_central_quotient N' hN'central hHperf eQ hKbar
   have hHchev : IsChevSimple q ((↥K ⧸ W) ⧸ Subgroup.center (↥K ⧸ W)) :=
     isChevSimple_of_mulEquiv eH q hchev
@@ -85,8 +77,8 @@ theorem i248_of_factsM (hI : GL83.I_7_13_1) (hR1 : RankOneFact) (hC : CoreFact) 
     by_contra hlt
     have hle1 : CFSG.Open.pRank p (⊤ : Subgroup (PSimple p K)) ≤ 1 := by omega
     have hperfS : commutator (PSimple p K) = ⊤ :=
-      commutator_eq_top_of_surjective _ (QuotientGroup.mk'_surjective _) hKbar.1
-    have hnoncomm := exists_noncomm_of_perfect hperfS
+      gkC_commutator_map_top_of_surjective _ (QuotientGroup.mk'_surjective _) hKbar.1
+    have hnoncomm := simpleFactors_exists_noncomm hperfS
     have hcat : CFSG.Open.IsCatalogGroup (PSimple p K) := by
       rcases hchev with h | h
       · obtain ⟨i, -, hi⟩ := h
@@ -99,8 +91,8 @@ theorem i248_of_factsM (hI : GL83.I_7_13_1) (hR1 : RankOneFact) (hC : CoreFact) 
   have hpM : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (↥K ⧸ M227 p K)) :=
     hpS2.trans_eq (pRank_eq_of_mulEquiv eM p hp2').symm
   have hMperf : commutator (↥K ⧸ M227 p K) = ⊤ :=
-    commutator_eq_top_of_surjective _ (QuotientGroup.mk'_surjective _) hKperf
-  have hZM : Subgroup.center (↥K ⧸ M227 p K) = ⊥ := center_eq_bot_of_perfect hMperf
+    gkC_commutator_map_top_of_surjective _ (QuotientGroup.mk'_surjective _) hKperf
+  have hZM : Subgroup.center (↥K ⧸ M227 p K) = ⊥ := x101Cover_center_eq_bot hMperf
   let eZ : (↥K ⧸ M227 p K) ⧸ Subgroup.center (↥K ⧸ M227 p K) ≃* (↥K ⧸ M227 p K) :=
     (QuotientGroup.quotientMulEquivOfEq hZM).trans QuotientGroup.quotientBot
   have hMQS : CFSG.Open.IsQuasisimple (↥K ⧸ M227 p K) := ⟨hMperf, eZ.isSimpleGroup⟩

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214KGen
 public import CFSG.RankThree.PartOne.S11c.OuterInner
 public import CFSG.Sporadic.Schreier.J4SThree
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.Sporadic.Schreier.J4SThree
 
 public section
 
@@ -22,19 +23,19 @@ theorem eInvNine_J4mat
   have hF : J4Facts := j4Facts
   have hM : MatFacts := hF.mat
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
-  have : Finite ↥Hj := Nat.finite_of_card_ne_zero (by rw [card_Hj hF]; norm_num)
+  have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
+  have : Finite ↥Hj := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardHj hF]; norm_num)
   have hZ : Subgroup.center ↥J = ⊥ :=
-    center_eq_bot_of_simple_of_not_prime (isSimpleGroup_J hF) (by rw [card_J hF]; norm_num)
+    center_eq_bot_of_simple_of_not_prime (J4Facts.simple hF) (by rw [J4Facts.cardJ hF]; norm_num)
   have hout : ∀ α : MulAut ↥J, α ^ 3 = 1 → ∃ y : ↥J, α = MulAut.conj y := fun α hα => by
     obtain ⟨b, hb⟩ := CFSG.RankThree.PartOne.exists_inner_of_pow_eq_one_of_not_dvd_card_outer
       Nat.prime_three hOut α hα
     exact ⟨b, hb.symm⟩
   have hJ3 : (Nat.card ↥J).factorization 3 = 3 := by
-    rw [card_J hF, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
+    rw [J4Facts.cardJ hF, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
     decide +kernel
   have hHj3 : (Nat.card ↥Hj).factorization 3 = 3 := by
-    rw [card_Hj hF, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
+    rw [J4Facts.cardHj hF, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
     decide +kernel
   obtain ⟨P'⟩ : Nonempty (Sylow 3 ↥Hj) := inferInstance
   set P'' : Subgroup ↥J := (P' : Subgroup ↥Hj).map Hj.subtype with hP''
@@ -94,24 +95,6 @@ theorem eInvNine_j4_of_outer
         (@equivalence NativeSporadic.J4 ↥J Units.instGroup (Subgroup.toGroup J) e).toEquiv
     rwa [h] at hOut
   exact @EInvNine.of_mulEquiv NativeSporadic.J4 ↥J _ _ e (eInvNine_J4mat hOutJ)
-
-theorem not_dvd_three_card_outer_J :
-    ¬ 3 ∣ Nat.card (Outer ↥J) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP2 : IsPGroup 2 (pointwiseFixingAut H) :=
-    (CTU_J4_pointwise_local_binary_subgroup_automorphism_kernel_is_two_group).2
-  have hCp : ¬ 3 ∣ Nat.card (pointwiseFixingAut H) := by
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hP2
-    rw [hk]
-    intro h
-    have h32 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).1
-      (Nat.prime_three.dvd_of_dvd_pow h)
-    omega
-  exact not_dvd_card_outer_of_sylow_bound (by omega : 3 ≠ 2) S0Sylow N H
-    (by rw [S0Sylow_coe]; exact N_le_S0) (by rw [S0Sylow_coe]; exact S0_le_H) isPGroup_N
-    normalizer_N QT_unique_J4_local_normal_module_irreducible.2.2.2.2.2.2.2.2.2.le hCp
-    (R3E_J4_Sylow_two_automorphism_group_is_two_group S0Sylow).2
 
 theorem eInvNine_j4 :
     EInvNine NativeSporadic.J4 := by

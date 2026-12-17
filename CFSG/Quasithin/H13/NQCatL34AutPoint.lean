@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatL34AutModel
 public import CFSG.Quasithin.Recognition.HSTypeFactAut
 public import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,22 +65,11 @@ theorem map_projStabilizer_dualAut (W : Submodule K (Fin n → K)) :
     (projStabilizer W).map (dualAut n K).toMonoidHom = projStabilizer (dotOrth W) :=
   (standard_automorphism_transport (n := n) (K := K)).2.2.2.2.2.2.2.2.1 W
 
-theorem map_mul_toMonoidHom' {G : Type*} [Group G] (X : Subgroup G) (e f : MulAut G) :
-    X.map (e * f).toMonoidHom = (X.map f.toMonoidHom).map e.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 end Transport
 
 section Model
 
 variable {k : Type} [Field k] [Finite k]
-
-theorem eq_of_projStabilizer_eq [CharP k 2] {W W' : Submodule k (Fin 3 → k)}
-    (hW : 1 ≤ finrank k W ∧ finrank k W < 3) (hW' : 1 ≤ finrank k W' ∧ finrank k W' < 3)
-    (h : projStabilizer W = projStabilizer W') : W = W' :=
-  (maximal_parabolics (K := k) 2 (by norm_num)).2.1 (bot_lt_and_lt_top_of_finrank hW.1 hW.2)
-    (bot_lt_and_lt_top_of_finrank hW'.1 hW'.2) h
 
 theorem pointStab_aut_cases (hk : Nat.card k = 4) {L : Submodule k (Fin 3 → k)}
     (hL : finrank k L = 1) {β : MulAut (projectiveSL 3 k)} (hβ : β * β = 1)
@@ -100,7 +90,7 @@ theorem pointStab_aut_cases (hk : Nat.card k = 4) {L : Submodule k (Fin 3 → k)
     have hdim : finrank k (L.map (mulVecLin (A : Matrix (Fin 3) (Fin 3) k))) = 1 :=
       hL' (SpecialLinearGroup.toGL A)
     exact proj_mem_projStabilizer_iff.2 (mem_stabilizer.2
-      (eq_of_projStabilizer_eq ⟨hdim.ge, by omega⟩ ⟨hL.ge, by omega⟩ hβL))
+      (LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq ⟨hdim.ge, by omega⟩ ⟨hL.ge, by omega⟩ hβL))
   ·
     right
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
@@ -109,9 +99,9 @@ theorem pointStab_aut_cases (hk : Nat.card k = 4) {L : Submodule k (Fin 3 → k)
     exact ⟨w, by rw [← Subgroup.orderOf_coe] at hw; exact hw, mem_autFixed.1 w.2⟩
   ·
     exfalso
-    rw [map_mul_toMonoidHom', map_mul_toMonoidHom', ← map_inv, map_projStabilizer_conjAut,
+    rw [map_mul_toMonoidHom, map_mul_toMonoidHom, ← map_inv, map_projStabilizer_conjAut,
       map_projStabilizer_dualAut, map_projStabilizer_conjAut] at hβL
-    have h1 := eq_of_projStabilizer_eq ?_ ⟨hL.ge, by omega⟩ hβL
+    have h1 := LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq ?_ ⟨hL.ge, by omega⟩ hβL
     · have h2 := congrArg (fun W : Submodule k (Fin 3 → k) => finrank k W) h1
       rw [finrank_map_mulVecLin_gl, finrank_dotOrth, hL' H⁻¹, hL] at h2
       omega
@@ -119,10 +109,10 @@ theorem pointStab_aut_cases (hk : Nat.card k = 4) {L : Submodule k (Fin 3 → k)
       omega
   ·
     exfalso
-    rw [betaAut, map_mul_toMonoidHom', map_mul_toMonoidHom', ← map_inv, map_projStabilizer_conjAut,
-      map_mul_toMonoidHom', map_projStabilizer_dualAut, map_projStabilizer_fieldAut,
+    rw [betaAut, map_mul_toMonoidHom, map_mul_toMonoidHom, ← map_inv, map_projStabilizer_conjAut,
+      map_mul_toMonoidHom, map_projStabilizer_dualAut, map_projStabilizer_fieldAut,
       map_projStabilizer_conjAut] at hβL
-    have h1 := eq_of_projStabilizer_eq ?_ ⟨hL.ge, by omega⟩ hβL
+    have h1 := LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq ?_ ⟨hL.ge, by omega⟩ hβL
     · have h2 := congrArg (fun W : Submodule k (Fin 3 → k) => finrank k W) h1
       rw [finrank_map_mulVecLin_gl, finrank_coordImage, finrank_dotOrth, hL' H⁻¹, hL] at h2
       omega

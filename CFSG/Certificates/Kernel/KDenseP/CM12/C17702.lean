@@ -6,8 +6,6 @@ public import CFSG.Certificates.Kernel.Common.Chain
 import CFSG.Certificates.Kernel.Common.Each
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenInputs
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import CFSG.YGroups.Y443.Native.Image
 

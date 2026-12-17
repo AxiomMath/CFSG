@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.NFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -108,10 +109,6 @@ theorem mem_C_iff (σ : Setting G) {g : G} (hg : g ∈ σ.N) :
 
 theorem ON_le_N (σ : Setting G) : σ.ON ≤ σ.N :=
   oddCoreIn_le σ.N
-
-theorem subgroupOf_mono_of_le {A B : Subgroup G} (h : A ≤ B) (K : Subgroup G) :
-    A.subgroupOf K ≤ B.subgroupOf K :=
-  Subgroup.comap_mono h
 
 structure IsModelMap (σ : Setting G) {H : Type} [Group H] (φ : σ.N →* H) (M : Subgroup H)
     (y : H) : Prop where

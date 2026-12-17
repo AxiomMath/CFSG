@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SpinGeom.Simple
 public import CFSG.LieType.SpinGeom.FrameVec
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,15 +14,6 @@ open scoped Matrix
 section Unipotent
 
 variable {K : Type} [Field K]
-
-theorem matrix_eq_of_mulVec_eq {n : ℕ} {A B : Matrix (Fin n) (Fin n) K}
-    (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by simpa using h v)
-
-theorem gl_eq_of_mulVec_eq {n : ℕ} {a b : GL (Fin n) K}
-    (h : ∀ v, (a : Matrix (Fin n) (Fin n) K) *ᵥ v = (b : Matrix (Fin n) (Fin n) K) *ᵥ v) :
-    a = b :=
-  Units.ext (matrix_eq_of_mulVec_eq h)
 
 theorem matrix_eq_one_of_single {g : Matrix (Fin 3) (Fin 3) K}
     (h : ∀ j : Fin 3, g *ᵥ (Pi.single j 1 : Fin 3 → K) = Pi.single j 1) : g = 1 := by
@@ -81,11 +73,6 @@ theorem eq_one_of_four {c m : Fin 3 → K} {g : Matrix (Fin 3) (Fin 3) K} (hg : 
   have h2 := Matrix.adjugate_adjugate g (by simp)
   rw [hadj, Matrix.adjugate_one, hg] at h2
   simpa using h2.symm
-
-theorem transvection_mul_self (i j : Fin 3) (hij : i ≠ j) (r : K) :
-    Matrix.transvection i j r * Matrix.transvection i j r = 1 := by
-  rw [Matrix.transvection_mul_transvection_same i j hij, CharTwo.add_self_eq_zero,
-    Matrix.transvection_zero]
 
 theorem conj_transvection (i j : Fin 3) (hij : i ≠ j) (r : K) (c m : Fin 3 → K)
     (v : Fin (2 * 4) → K) :

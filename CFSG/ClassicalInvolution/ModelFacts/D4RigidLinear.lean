@@ -205,7 +205,7 @@ theorem columns_eq {c : F} (hc2 : c ^ 2 ≠ 1) (M : (Idx → F) ≃ₗ[F] (Idx �
   have c5 := col_left (by decide) M.toLinearMap h3
   have c3 := col_left (by decide) M.toLinearMap h0
   have c6 := col_right (by decide) M.toLinearMap h2
-  simp only [LinearEquiv.coe_coe] at c1 c2 c3 c4 c5 c6
+  simp only [LinearEquiv.coe_toLinearMap] at c1 c2 c3 c4 c5 c6
   rw [z2, zero_smul, sub_zero] at c1
   rw [z1, zero_smul, sub_zero] at c2
   rw [z4, zero_smul, sub_zero] at c4

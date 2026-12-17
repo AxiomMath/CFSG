@@ -13,7 +13,7 @@ theorem isSolvable_comap_oddCore_pCore_two (G : Type) [Group G] [Finite G] :
     Group.IsSolvable
       ((CFSG.oddCore (G ⧸ CFSG.pCore 2 G)).comap (QuotientGroup.mk' (CFSG.pCore 2 G))) := by
   have hB : Group.IsSolvable (CFSG.oddCore (G ⧸ CFSG.pCore 2 G)) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ CFSG.ABGLocalTools.odd_card_oddCore
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hker : IsPGroup 2 (QuotientGroup.mk' (CFSG.pCore 2 G)).ker := by
     rw [QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup

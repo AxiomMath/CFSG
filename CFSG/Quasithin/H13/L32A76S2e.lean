@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -19,10 +22,6 @@ section Lin
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem linIndep_triple {a b c : W} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b)
     (hc : c ∉ Submodule.span (ZMod 2) {a, b}) : LinearIndependent (ZMod 2) ![a, b, c] := by
   refine Fintype.linearIndependent_iff.2 fun g hg => ?_
@@ -30,7 +29,7 @@ theorem linIndep_triple {a b c : W} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at hg
   have h2 : g 2 = 0 := by
-    rcases zmod_two_cases (g 2) with h | h
+    rcases zmod2_cases (g 2) with h | h
     · exact h
     · rw [h, one_smul] at hg
       refine absurd ?_ hc
@@ -40,8 +39,8 @@ theorem linIndep_triple {a b c : W} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b
         (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_insert_of_mem a rfl))))
   rw [h2, zero_smul, add_zero] at hg
   have h01 : g 0 = 0 ∧ g 1 = 0 := by
-    rcases zmod_two_cases (g 0) with h0 | h0 <;>
-      rcases zmod_two_cases (g 1) with h1 | h1
+    rcases zmod2_cases (g 0) with h0 | h0 <;>
+      rcases zmod2_cases (g 1) with h1 | h1
     · exact ⟨h0, h1⟩
     · rw [h0, h1, zero_smul, zero_add, one_smul] at hg
       exact absurd hg hb
@@ -54,16 +53,6 @@ theorem linIndep_triple {a b c : W} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b
   · exact h01.1
   · exact h01.2
   · exact h2
-
-theorem exists_not_mem_span_two (hW : Module.finrank (ZMod 2) W = 3) (a b : W) :
-    ∃ c, c ∉ Submodule.span (ZMod 2) {a, b} := by
-  classical
-  by_contra! h
-  have htop : Submodule.span (ZMod 2) {a, b} = ⊤ := eq_top_iff.2 fun x _ => h x
-  have h1 := finrank_span_finset_le_card (R := ZMod 2) ({a, b} : Finset W)
-  rw [Finset.coe_insert, Finset.coe_singleton, Set.finrank, htop, finrank_top, hW] at h1
-  have h2 : ({a, b} : Finset W).card ≤ 2 := Finset.card_le_two
-  omega
 
 theorem exists_linEquiv_apply_eq (hW : Module.finrank (ZMod 2) W = 3) {w w' : W}
     (hw : w ≠ 0) (hw' : w' ≠ 0) : ∃ A : W ≃ₗ[ZMod 2] W, A w = w' := by
@@ -94,7 +83,7 @@ variable {G : Type*} [Group G] {A : Subgroup G} [Finite A]
 theorem exists_coord (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8) :
     Nonempty (↥A ≃* Multiplicative (Fin 3 → ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥A) (p := 2) (n := 3)
+  exact nonempty_mulEquiv_of_elementary (W := ↥A) (p := 2) (n := 3)
     (fun a b => hA.1.is_comm.comm a b) (fun a => Subtype.ext (hA.2 a a.2)) (by rw [h8]; norm_num)
 
 theorem card_mulAut (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8) :
@@ -107,7 +96,7 @@ theorem card_mulAut (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8) :
 theorem isSimpleGroup_mulAut (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8) :
     IsSimpleGroup (MulAut ↥A) := by
   obtain ⟨e⟩ := CFSG.ComponentClassification.GHarris.nonempty_mulAut_equiv_GL32 hA h8
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact e.isSimpleGroup
 
 theorem not_comm (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8) :
@@ -259,7 +248,7 @@ theorem card_le_four (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8) {v : ↥A} (
       apply AddEquiv.ext
       have h := AddMonoidHom.functions_ext (Fin 3 → ZMod 2) (ψ α).toAddMonoidHom
         (ψ β).toAddMonoidHom fun i x => by
-          rcases zmod_two_cases x with rfl | rfl
+          rcases zmod2_cases x with rfl | rfl
           · simp
           · show ψ α (s i) = ψ β (s i)
             rcases (show i = 0 ∨ i = 1 ∨ i = 2 by fin_cases i <;> simp) with rfl | rfl | rfl

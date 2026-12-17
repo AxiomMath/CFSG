@@ -23,6 +23,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
 
 public section
 
@@ -51,29 +54,6 @@ theorem sq_eq_one_of_mem_spScalars {z : StatedSp 2 F} (hz : z ∈ spScalars 2 F)
     ← h1, mul_one])
   apply Subtype.ext
   rw [Subgroup.coe_pow, ← hc, ← map_pow, hc2, map_one, Subgroup.coe_one]
-
-theorem center_statedProj_sp4_eq_bot_of_four_le [Finite F] (h4 : 4 ≤ Nat.card F) :
-    Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ := by
-  have hsimple : IsSimpleGroup (StatedProj (StatedSp 2 F)) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
-      (Or.inl (Or.inr h4))
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
-  have hperf : Group.IsPerfect (StatedProj (StatedSp 2 F)) :=
-    CFSG.ClassicalGroups.Symplectic.symplectic_projective_perfect 2 F (Or.inl ⟨s, hs⟩)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (StatedProj (StatedSp 2 F)))
-    with h | h
-  · exact h
-  · exfalso
-    have hcomm : ⁅(⊤ : Subgroup (StatedProj (StatedSp 2 F))), ⊤⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun x _ y _ =>
-        Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top x) y
-    have htop : ⁅(⊤ : Subgroup (StatedProj (StatedSp 2 F))), ⊤⁆ = ⊤ := hperf.commutator_eq_top
-    obtain ⟨a, ha⟩ := exists_ne (1 : StatedProj (StatedSp 2 F))
-    have hmem : a ∈ ⁅(⊤ : Subgroup (StatedProj (StatedSp 2 F))), ⊤⁆ := htop ▸ Subgroup.mem_top a
-    rw [hcomm, Subgroup.mem_bot] at hmem
-    exact ha hmem
 
 theorem orderOf_ne_three_of_card_prime [Finite F] {p : ℕ} (hp : p.Prime) (hF : Nat.card F = p)
     (σ : F ≃+* F) : orderOf σ ≠ 3 := by
@@ -104,7 +84,7 @@ theorem threePrimeB3_statedProj_sp4_prime [Finite F] {p : ℕ}
   have hsimpleP : IsSimpleGroup (StatedProj (StatedSp 2 F)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
       (Or.inl (Or.inr h4))
-  have hZ := center_statedProj_sp4_eq_bot_of_four_le h4
+  have hZ := Sec21.Item211Lie3Proof.center_statedProj_statedSp_eq_bot h4
   intro β hβ C Y R hC hYC hsn hYp hY3 hRY hRn hRs _
   have hD : β ∈ (conjAut 2 F).range := by
     by_contra hD
@@ -177,7 +157,7 @@ theorem threePrimeB3_statedProj_sp4_prime [Finite F] {p : ℕ}
       rw [← Subgroup.coe_pow, h1, Subgroup.coe_one]
     have hpd : proj 2 F d ∈ Y := hDmap ▸ ⟨d, d.2, rfl⟩
     have hpd1 : proj 2 F d = 1 :=
-      eq_one_of_pow_three_of_not_three_dvd hY3 hpd (by rw [← map_pow, hd3, map_one])
+      eq_one_of_pow_three_eq_one_of_mem hY3 hpd (by rw [← map_pow, hd3, map_one])
     have hdz : (d : StatedSp 2 F) ∈ spScalars 2 F := by
       rw [← ker_proj]
       exact hpd1

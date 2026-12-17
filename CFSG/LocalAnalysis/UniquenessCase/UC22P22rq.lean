@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -40,34 +41,6 @@ theorem uc22p22r_exists_conj_le {X A Y : Subgroup G} {p : ℕ} (hp : p.Prime) (h
   have h4 := A.inv_mem h2
   simpa [mul_assoc] using h4
 
-theorem uc22p22r_mul_eq_of_card {A T Y : Subgroup G} (hAY : A ≤ Y) (hTY : T ≤ Y) (hAT : A ⊓ T = ⊥)
-    (hcard : Nat.card A * Nat.card T = Nat.card Y) : (A : Set G) * (T : Set G) = (Y : Set G) := by
-  classical
-  have hsub : (A : Set G) * (T : Set G) ⊆ (Y : Set G) := by
-    rintro _ ⟨a, ha, t, ht, rfl⟩
-    exact Y.mul_mem (hAY ha) (hTY ht)
-  have hinj : Set.InjOn (fun p : G × G => p.1 * p.2) ((A : Set G) ×ˢ (T : Set G)) := by
-    rintro ⟨a, t⟩ ⟨ha, ht⟩ ⟨a', t'⟩ ⟨ha', ht'⟩ h
-    simp only at h
-    have h1 : a'⁻¹ * a = t' * t⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * t) * t⁻¹ := by group
-        _ = a'⁻¹ * (a' * t') * t⁻¹ := by rw [h]
-        _ = t' * t⁻¹ := by group
-    have h2 : a'⁻¹ * a ∈ A ⊓ T := ⟨A.mul_mem (A.inv_mem ha') ha, h1 ▸ T.mul_mem ht' (T.inv_mem ht)⟩
-    rw [hAT, Subgroup.mem_bot] at h2
-    have hae : a = a' := by
-      calc a = a' * (a'⁻¹ * a) := by group
-        _ = a' := by rw [h2, mul_one]
-    have hte : t = t' := by
-      rw [hae] at h
-      exact mul_left_cancel h
-    rw [hae, hte]
-  have hncard : ((A : Set G) * (T : Set G)).ncard = (Y : Set G).ncard := by
-    rw [← Set.image_mul_prod, hinj.ncard_image, Set.ncard_prod, ← Nat.card_coe_set_eq,
-      ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
-    exact hcard
-  exact Set.eq_of_subset_of_ncard_le hsub hncard.ge (Set.toFinite _)
-
 theorem uc22p22r_permutes_of_hall {A T Y : Subgroup G} (hAY : A ≤ Y) (hAo : Odd (Nat.card A))
     {k : ℕ} (hY : Nat.card Y = Nat.card A * 2 ^ k) (hT : CFSG.ABGLocalTools.IsSylowOf 2 T Y) :
     Permutes A T := by
@@ -75,7 +48,7 @@ theorem uc22p22r_permutes_of_hall {A T Y : Subgroup G} (hAY : A ≤ Y) (hAo : Od
   have hTY := hT.le
   have hTcard : Nat.card T = 2 ^ k := by
     rw [hT.card_eq, hY, Nat.factorization_mul (Nat.card_pos.ne') (by positivity),
-      Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two]
+      add_apply, Nat.factorization_pow_self Nat.prime_two]
     · have h0 : (Nat.card A).factorization 2 = 0 :=
         Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.2 hAo) (even_iff_two_dvd.2 h))
       rw [h0, zero_add]
@@ -99,19 +72,9 @@ end Hall
 
 section Unique
 
-theorem uc22p22r_mem_of_conj_le_of_unique (D : Data G) {X : Subgroup G} (hU : X ∈ uniqueSet D.M) {g : G}
-    (hg : ∀ y ∈ X, g⁻¹ * y * g ∈ D.M) : g ∈ D.M := by
-  have hXg : X ≤ D.M.map (MulAut.conj g).toMonoidHom := by
-    intro y hy
-    refine ⟨g⁻¹ * y * g, hg y hy, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-  have h := hU.2 g hXg
-  rw [← CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_self_normalizing D.M D.maxLocal]
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-
 theorem uc22p22r_mem_of_conj_mem_of_unique (D : Data G) {x : G} (hU : Subgroup.zpowers x ∈ uniqueSet D.M)
     {g : G} (hg : g⁻¹ * x * g ∈ D.M) : g ∈ D.M := by
-  refine uc22p22r_mem_of_conj_le_of_unique D hU fun y hy => ?_
+  refine PartTwo.S19.mem_M_of_forall_conj_mem D hU fun y hy => ?_
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   have e : g⁻¹ * x ^ i * g = (g⁻¹ * x * g) ^ i := by
     simpa using (conj_zpow (a := g⁻¹) (b := x) (i := i)).symm

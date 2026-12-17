@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.TAIL.Trv
 public import CFSG.RankThree.PartOne.TAIL.ConjOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -181,7 +182,7 @@ theorem ncard_cOrb_inter_le : (cOrb A c ∩ {Z | Z ≤ B}).ncard ≤ 48 := by
       calc c = n⁻¹ * (n * c * n⁻¹) * n := by group
         _ = 1 := by rw [h1]; group
     exact ⟨n * c * n⁻¹, ⟨hzB, hz1⟩, rfl⟩
-  have : Finite (Subgroup G) := finite_subgroups
+  have : Finite (Subgroup G) := finite_subgroup
   have hB : (B : Set G).ncard = 49 := by
     rw [← Nat.card_coe_set_eq]
     have := h.B_card
@@ -243,7 +244,7 @@ theorem seven_sq_dvd_ncard : 49 ∣ (cOrb A c).ncard := by
 
 theorem cOrb_card_and_inter :
     (cOrb A c).ncard = 49 ∧ cOrb A c ∩ {Z | Z ≤ B} = ∅ := by
-  have : Finite (Subgroup G) := finite_subgroups
+  have : Finite (Subgroup G) := finite_subgroup
   have h1 := Set.ncard_inter_add_ncard_sdiff_eq_ncard (cOrb A c) {Z | Z ≤ B}
   have h2 := h.ncard_cOrb_sdiff
   have h3 := h.ncard_cOrb_inter_le
@@ -255,7 +256,7 @@ theorem cOrb_card_and_inter :
 theorem normalizer_A_le_normalizer_B :
     Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (B : Set G) := by
   intro n hn
-  refine mem_normalizer_of_conj_mem B fun β hβ => ?_
+  refine ksm_mem_normalizer_of_map_le B fun β hβ => ?_
   by_contra hcon
   have hzA : n * β * n⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hn β).mp (h.B_le hβ)
   obtain ⟨β', hβ', he⟩ := h.zpowers_eq_c_mul hzA hcon

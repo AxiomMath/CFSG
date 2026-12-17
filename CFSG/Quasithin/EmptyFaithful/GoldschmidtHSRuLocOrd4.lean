@@ -2,27 +2,13 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtHSRuLocCop
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Quasithin.HSRuLoc.Mod
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem comm_of_sq_eq_one {R : Subgroup H} (h : ∀ x ∈ R, x ^ 2 = 1) {a b : H} (ha : a ∈ R)
-    (hb : b ∈ R) : a * b = b * a := by
-  have hab : (a * b) * (a * b) = 1 := by simpa [pow_two] using h _ (R.mul_mem ha hb)
-  have ha' : a * a = 1 := by simpa [pow_two] using h a ha
-  have hb' : b * b = 1 := by simpa [pow_two] using h b hb
-  have h1 : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha', inv_eq_of_mul_eq_one_right hb'] at h1
-  exact h1
-
-omit [Finite H] in
-theorem isElemAbelian_of_sq_eq_one {R : Subgroup H} (h : ∀ x ∈ R, x ^ 2 = 1) :
-    CFSG.Open.IsElemAbelian 2 R :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_of_sq_eq_one h a.2 b.2)⟩⟩, fun x hx => h x hx⟩
 
 theorem two_pow_mod_seven {e : ℕ} (he : e % 3 = 2) : 2 ^ e % 7 = 4 := by
   obtain ⟨q, hq⟩ : ∃ q, e = 3 * q + 2 := ⟨e / 3, by omega⟩
@@ -61,7 +47,7 @@ theorem hsru_exists_sq_ne_one {R : Subgroup H} {e : ℕ} (hR : Nat.card R = 2 ^ 
   have hx1' : x ≠ 1 := hx1
   have hx2 : orderOf x = 2 := orderOf_eq_prime (hcon x hxR) hx1'
   have hle : R ≤ Subgroup.centralizer ({x} : Set H) := fun r hr =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_sq_eq_one hcon hr hxR)
+    Subgroup.mem_centralizer_singleton_iff.mpr (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hcon hr hxR)
   have h2e : 2 ^ e ∣ Nat.card (Subgroup.centralizer ({x} : Set H)) :=
     hR ▸ Subgroup.card_dvd_of_le hle
   have hux : u * x = x * u := by

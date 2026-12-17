@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.SEITZ6.G2Entry
 public import CFSG.LieType.Chevalley.CoordinateFieldFixedSubgroup
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldArithmetic
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,18 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.PartOne.SEITZ3
 
 variable {K : Type} [Field K]
-
-theorem map_conj_eq_self {G : Type*} [Group G] {R : Subgroup G} {g : G} (hg : g ∈ R) :
-    R.map (MulAut.conj g).toMonoidHom = R := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact R.mul_mem (R.mul_mem hg hy) (R.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, R.mul_mem (R.mul_mem (R.inv_mem hg) hx) hg, ?_⟩
-    change g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
 
 section Rational
 
@@ -109,7 +98,7 @@ theorem subfieldPairG2Big (σ : K ≃+* K) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤
     mem_rat_of_entrywise_fixed σ (xp_entrywise_fixed σ hq ((mem_fixSubfield σ).1 hc))
   have hRent : ∀ x : adjointGroup .G2 K, EntriesIn k x → x ∈ R := fun x hx =>
     mem_rat_of_entrywise_fixed σ (entriesIn_entrywise_fixed σ hx)
-  have hg : ¬ EntriesIn k g := fun hg => hne (map_conj_eq_self (hRent g hg))
+  have hg : ¬ EntriesIn k g := fun hg => hne (map_conj_self_of_mem (hRent g hg))
   obtain ⟨r, hr, r', hr', hbad⟩ := exists_bad_entry k hk4 hR g hg
   set H : Subgroup (adjointGroup .G2 K) :=
     Subgroup.closure ((R : Set (adjointGroup .G2 K)) ∪

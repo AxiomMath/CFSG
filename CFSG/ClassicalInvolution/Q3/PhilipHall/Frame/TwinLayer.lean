@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent3Fam
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem mem_trivialOnQuot_iff_exists_sylow (hΩ : HypOmegaGen Ω)
       Subgroup.commutator_le.mpr fun a ha x hx =>
         (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr h ha)).2 x hx
     obtain ⟨R, hR, hRc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
-    exact ⟨R, hR, by rwa [centralizer_zpowers_eq_singleton'] at hRc⟩
+    exact ⟨R, hR, by rwa [centralizer_zpowers'] at hRc⟩
   · intro h
     exact TwinADescent3.mem_tq_of_sylCent hΩ h2 hK h
 
@@ -65,7 +66,7 @@ theorem exactCore_cover (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (hcK : c ∈ tri
       (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr hcK ha)).2 x hx
   obtain ⟨R, hR, hRc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
   have hRc' : R ≤ Subgroup.centralizer ({c} : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton'] at hRc
+    rwa [centralizer_zpowers'] at hRc
   have hRK : R ≤ exactCore c K := le_tightCore_of_isPGroup (le_inf hR.1 hRc') hR.2.1
   intro x hx
   obtain ⟨r, hr, o, ho, rfl⟩ := TwinExact.mem_mul_oddCore_of_sylow h2K hR x hx
@@ -79,7 +80,7 @@ theorem mem_exactCore_of_uniqueInvolution (hΩ : HypOmegaGen Ω)
       (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr hcK ha)).2 x hx
   obtain ⟨R, hR, hRc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
   have hRc' : R ≤ Subgroup.centralizer ({c} : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton'] at hRc
+    rwa [centralizer_zpowers'] at hRc
   have hR8 : 8 ≤ Nat.card ↥R :=
     Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hK hR)
   have hzR : z ∈ R := mem_of_isUniqueInvolution_of_isPGroup hz hR.1 hR.2.1 (by omega)

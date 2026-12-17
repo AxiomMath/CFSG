@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote82.T66.CaseIS
 import CFSG.GH74.Uniqueness.SU.SU10Fusion
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -196,7 +198,7 @@ theorem SBad.sign_eq_one (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (h4 
     simp only [mul_assoc, inv_mul_cancel_left, swap_mul_self]
   set kk : GLV V := (kN : GLV V) with hkk
   have hkK : kk ∈ KK G L := h.mem_K_of_theta hθ1 kN hθk
-  have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_two h.yy_orderOf
+  have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_eq_two h.yy_orderOf
   have hℓs : (ℓN : GLV V) * s = s * ℓN :=
     (Subgroup.mem_centralizer_iff.1 (hS.le hsS).2 _ (h.jL_mem _))
   have hxeq : (x : GLV V) = ℓN * kk * yy ψ := by
@@ -318,7 +320,7 @@ theorem SBad.exists_comm_conj (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨s, hsS, hs4, hss, hgen⟩ := hS.exists_gen h h4
   have hz2 := h.std.orderOf_s
-  have hzz : z * z = 1 := mul_self_of_orderOf_two hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   set Sc : Subgroup (GLV V) := S.map (MulAut.conj hh⁻¹).toMonoidHom with hSc
   have hmemSc : ∀ x, x ∈ Sc ↔ hh * x * hh⁻¹ ∈ S := fun x => by
     rw [hSc, mem_map_conj, inv_inv]
@@ -340,7 +342,7 @@ theorem SBad.exists_comm_conj (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S)
   set R : Subgroup (GLV V) := Sc ⊔ Subgroup.zpowers z with hR
   have hR2 : IsPGroup 2 R := by
     refine IsPGroup.to_sup_of_normal_right' hSc2
-      (isPGroup_zpowers_of_mul_self hzz) ?_
+      (isPGroup_two_zpowers_of_mul_self hzz) ?_
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     intro r hr
     rw [Subgroup.mem_centralizer_iff]
@@ -422,7 +424,7 @@ theorem SBad.exists_comm_conj (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S)
     exact h1
   have hkS₁ : k ∈ S₁ := by
     by_contra hkS
-    have hp : IsPGroup 2 (Subgroup.zpowers k) := isPGroup_zpowers_of_mul_self hkk
+    have hp : IsPGroup 2 (Subgroup.zpowers k) := isPGroup_two_zpowers_of_mul_self hkk
     have hnk : Subgroup.zpowers k ≤ Subgroup.normalizer (S₁ : Set (GLV V)) := by
       rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
       intro x

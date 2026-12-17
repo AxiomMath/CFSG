@@ -4,6 +4,10 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBA5Vertex
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Surv10
 public import CFSG.Quasithin.Vol2.Ch6Sec1GreenBook
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeavesAmal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,26 +20,6 @@ open scoped commutatorElement
 namespace DSUA5
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_decomp {L S : Subgroup G} (hS : S ≤ Subgroup.normalizer (L : Set G)) {x : G}
-    (hx : x ∈ L ⊔ S) : ∃ l ∈ L, ∃ s ∈ S, x = l * s := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ l ∈ L, ∃ s ∈ S, x = l * s}
-      one_mem' := ⟨1, L.one_mem, 1, S.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨l, hl, s, hs, rfl⟩ ⟨l', hl', s', hs', rfl⟩
-        have h1 : s * l' * s⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hS hs) l').mp hl'
-        exact ⟨l * (s * l' * s⁻¹), L.mul_mem hl h1, s * s', S.mul_mem hs hs', by group⟩
-      inv_mem' := by
-        rintro _ ⟨l, hl, s, hs, rfl⟩
-        have h1 : s⁻¹ * l⁻¹ * s ∈ L := by
-          have := (Subgroup.mem_normalizer_iff.mp (hS (S.inv_mem hs)) l⁻¹).mp (L.inv_mem hl)
-          simpa using this
-        exact ⟨s⁻¹ * l⁻¹ * s, h1, s⁻¹, S.inv_mem hs, by group⟩ }
-  have hLT : L ≤ T := fun l hl => ⟨l, hl, 1, S.one_mem, by simp⟩
-  have hST : S ≤ T := fun s hs => ⟨1, L.one_mem, s, hs, by simp⟩
-  have hT : L ⊔ S ≤ T := sup_le hLT hST
-  exact hT hx
 
 theorem sq_mem_of_relIndex_two {S L : Subgroup G} (h2 : (S ⊓ L).relIndex S = 2) {s : G}
     (hs : s ∈ S) : s ^ 2 ∈ L := by
@@ -59,11 +43,6 @@ theorem eq_of_comm_alt5 {L : Subgroup G} {N : Subgroup ↥L}
   rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hc
   rw [← hπk]
   exact MonoidHom.mem_ker.mpr hc
-
-theorem perm5_eq_one_of_centralizes :
-    ∀ σ : Equiv.Perm (Fin 5), (∀ g : alternatingGroup (Fin 5),
-      σ * (g : Equiv.Perm (Fin 5)) = (g : Equiv.Perm (Fin 5)) * σ) → σ = 1 := by
-  decide +kernel
 
 theorem conj_mem_alt5 (σ : Equiv.Perm (Fin 5)) (g : alternatingGroup (Fin 5)) :
     σ * (g : Equiv.Perm (Fin 5)) * σ⁻¹ ∈ alternatingGroup (Fin 5) :=
@@ -101,17 +80,6 @@ theorem conjA5_bijective : Function.Bijective conjA5 := by
   · obtain ⟨σ, hσ⟩ :=
       CFSG.AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (Or.inl rfl) f
     exact ⟨σ, MulEquiv.ext fun g => Subtype.ext (hσ g).symm⟩
-
-theorem mem_pCore_iff {H : Subgroup G} (z : ↥H) :
-    z ∈ CFSG.Open.pCore 2 ↥H ↔ (z : G) ∈ pCoreOf 2 H := by
-  constructor
-  · intro hz
-    exact Subgroup.mem_map_of_mem H.subtype hz
-  · intro hz
-    obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.mp hz
-    have : w = z := Subtype.ext (by simpa using hwz)
-    rw [← this]
-    exact hw
 
 end DSUA5
 
@@ -155,7 +123,7 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
       sup_le (hcomm.trans inf_le_left) hΦQ
     have hPX : P ≤ Subgroup.normalizer
         ((⁅pCoreOf 2 P, L1⁆ ⊔ dsFrattini (pCoreOf 2 P) : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (DSBA5.le_normalizer_commutator hQN hLN) hchief.norm_K
+      A1a.le_normalizer_sup (le_normalizer_commutator_of hQN hLN) hchief.norm_K
     rcases hchief.irred _ le_sup_right hX hPX with hK | hE
     · exfalso
       obtain ⟨l, hl, x, hx, hne⟩ := hchief.nontriv
@@ -209,7 +177,7 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
       have hx' : x ∈ L1 ⊔ S := by
         rw [← hPS]
         exact hx
-      obtain ⟨l, hl, s, hs, rfl⟩ := DSUA5.mem_sup_decomp hSN hx'
+      obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSN hx'
       have hlP : l ∈ P := hLP hl
       have hsP : s ∈ P := hSP hs
       have key : (⟨l, hlP⟩ * ⟨s, hsP⟩ : ↥P) = ⟨l * s, hx⟩ := Subtype.ext rfl
@@ -268,13 +236,13 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
     intro y hyK hyL
     have hy : ∀ l : ↥L1, ⁅(⟨y, hyL⟩ : ↥L1), l⁆ ∈ CFSG.Open.pCore 2 ↥L1 := by
       intro l
-      rw [DSUA5.mem_pCore_iff]
+      rw [Quasithin.szN4_mem_pCore_iff]
       have hcoe : ((⁅(⟨y, hyL⟩ : ↥L1), l⁆ : ↥L1) : G) = ⁅y, (l : G)⁆ := by
         simp [commutatorElement_def]
       rw [hcoe, hpc]
       exact ((hKmem y).mp hyK).2.2 l l.2
     have hmem := DSUA5.eq_of_comm_alt5 _ hπs hπk hy
-    have hmem' := (DSUA5.mem_pCore_iff (⟨y, hyL⟩ : ↥L1)).mp hmem
+    have hmem' := (Quasithin.szN4_mem_pCore_iff (⟨y, hyL⟩ : ↥L1)).mp hmem
     rw [hpc] at hmem'
     exact hmem'
   have hsq : ∀ x ∈ P, x ^ 2 ∈ L1 := by
@@ -282,7 +250,7 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
     have hx' : x ∈ L1 ⊔ S := by
       rw [← hPS]
       exact hx
-    obtain ⟨l, hl, s, hs, rfl⟩ := DSUA5.mem_sup_decomp hSN hx'
+    obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSN hx'
     have hc : s * l * s⁻¹ ∈ L1 := (Subgroup.mem_normalizer_iff.mp (hSN hs) l).mp hl
     have e2 : (l * s) ^ 2 = l * (s * l * s⁻¹) * s ^ 2 := by
       simp only [sq]
@@ -327,8 +295,8 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
   have hfwd : ∀ (p : ↥P) (w : ↥L1), w ∈ CFSG.Open.pCore 2 ↥L1 →
       ρ p w ∈ CFSG.Open.pCore 2 ↥L1 := by
     intro p w hw
-    rw [DSUA5.mem_pCore_iff, hpc] at hw
-    rw [DSUA5.mem_pCore_iff, hpc, hρ]
+    rw [Quasithin.szN4_mem_pCore_iff, hpc] at hw
+    rw [Quasithin.szN4_mem_pCore_iff, hpc, hρ]
     exact (Subgroup.mem_normalizer_iff.mp (hQN p.2) (w : G)).mp hw
   have hmapN : ∀ p : ↥P, Subgroup.map (ρ p).toMonoidHom (CFSG.Open.pCore 2 ↥L1) =
       CFSG.Open.pCore 2 ↥L1 := by
@@ -372,7 +340,7 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
           rw [← hcm p l]
           exact hfix
         have h2 : (ρ p l)⁻¹ * l ∈ CFSG.Open.pCore 2 ↥L1 := QuotientGroup.eq.mp h1
-        have h3 := (DSUA5.mem_pCore_iff _).mp h2
+        have h3 := (Quasithin.szN4_mem_pCore_iff _).mp h2
         rw [hpc] at h3
         have h4 : (((ρ p l)⁻¹ * l : ↥L1) : G) = (p : G) * (l : G)⁻¹ * (p : G)⁻¹ * (l : G) := by
           simp only [Subgroup.coe_mul, Subgroup.coe_inv, hρ]
@@ -395,7 +363,7 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
       have h4 : (((ρ p x)⁻¹ * x : ↥L1) : G) = (p : G) * (x : G)⁻¹ * (p : G)⁻¹ * (x : G) := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hρ]
         group
-      rw [DSUA5.mem_pCore_iff, hpc, h4]
+      rw [Quasithin.szN4_mem_pCore_iff, hpc, h4]
       have hk : (p : G) * (x : G)⁻¹ * (p : G)⁻¹ * (x : G) ∈ pCoreOf 2 P := by
         have := ((hKmem (p : G)).mp (hQK hp)).2.2 (x : G)⁻¹ (L1.inv_mem x.2)
         rwa [commutatorElement_def, inv_inv] at this
@@ -406,10 +374,10 @@ theorem leafUAmalExtA5 (_hDSBReduce : DSLeaf LeafDSBReduce) (_hDSBA5Vertex : DSL
   have hψ1 : ∀ p : ↥P, ψ p = 1 ↔ Ψ p = 1 := fun p => Θ.map_eq_one_iff
   have hψker : ψ.ker = CFSG.Open.pCore 2 ↥P := by
     ext p
-    rw [MonoidHom.mem_ker, hψ1, hΨker, DSUA5.mem_pCore_iff]
+    rw [MonoidHom.mem_ker, hψ1, hΨker, Quasithin.szN4_mem_pCore_iff]
   have hsub : (pCoreOf 2 P).subgroupOf P = CFSG.Open.pCore 2 ↥P := by
     ext z
-    rw [Subgroup.mem_subgroupOf, DSUA5.mem_pCore_iff]
+    rw [Subgroup.mem_subgroupOf, Quasithin.szN4_mem_pCore_iff]
   have hidx : Nat.card (↥P ⧸ CFSG.Open.pCore 2 ↥P) = 120 := by
     rw [← hsub]
     show (pCoreOf 2 P).relIndex P = 120

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S45Cen
 public import CFSG.Quasithin.MS93.S4A431C
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +26,7 @@ theorem mem_z_of_forall_commutator_mem' {K W Z Lt : Subgroup 𝔾} {ψ : ↥K �
   | false =>
     set N := NatSec.ofIsSum hd
     rw [← N.coord_eq_zero_iff hx]
-    refine S4A.eq_zero_of_forall_mulVec_eq fun g => ?_
+    refine eq_zero_of_fixed fun g => ?_
     obtain ⟨l, hl, rfl⟩ := hLt g
     have hlx : (l : 𝔾) * x⁻¹ * (l : 𝔾)⁻¹ ∈ W := N.conj_mem l (W.inv_mem hx)
     have e : ⁅x, (l : 𝔾)⁆ = x * ((l : 𝔾) * x⁻¹ * (l : 𝔾)⁻¹) := by
@@ -122,7 +123,7 @@ theorem inf_centralizer_ltil_le (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (h
   have hxW : x ∈ whv h (p (k + 34)) (p (k + 34 + 2)) := by
     refine mem_of_forall_commutator_eq_one h₁t h₂t hinf3 ?_ hLs hLt (hF7 hxV) hxl
     refine sup_le ?_ hWhs
-    exact (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_normalizer_sup
+    exact (Subgroup.le_normalizer_iff_commutator_le_left.mp (A1a.le_normalizer_sup
       (S4A.le_normalizer_conjCl _ _) (S4A.le_normalizer_conjCl _ _))).trans
       ((le_sup_left.trans hXQ).trans (qv_le_stab _ _))
   have hxVh : x ∈ Vcirc h.le L (p (k + 34)) ⊔ ZM _ (p (k + 34)) :=
@@ -161,7 +162,7 @@ theorem center_le_uloc_sup_hloc (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (h
     exact Subgroup.commutator_mono (hUZ.trans hZQ) le_rfl
   have hle : centerOf ⁅Qv (puAmalgam h.le) (p a), Ltil h.le L (p a)⁆ ≤
       ⁅Qv (puAmalgam h.le) (p a), Ltil h.le L (p a)⁆ ⊓ ZM _ (p a) := le_inf inf_le_left hZ
-  rw [zm_eq_uloc_sup_zloc h c.full hα, inf_comm, sup_inf_eq_of_le hUV hUn] at hle
+  rw [zm_eq_uloc_sup_zloc h c.full hα, inf_comm, CFSG.sup_inf_eq_of_le' hUV hUn] at hle
   exact hle.trans (sup_le_sup_left (by rw [inf_comm]; exact hC1) _)
 
 end GoodPath

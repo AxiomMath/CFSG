@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ThreeOutRank
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -93,7 +94,7 @@ theorem lift_mem_Y {p : ℕ} (hp : p.Prime) {Z : Type*} [Group Z] [Finite Z]
       exact mul_inv_eq_iff_eq_mul.1 this
     have hE : zpowers e ≤ E₀ := zpowers_le.2 he
     have hrk : 1 ≤ Open.pRank p (zpowers e) :=
-      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (isElemAbelian_zpowers hep) (k := 1)
+      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep) (k := 1)
         (by rw [Nat.card_zpowers, hord]; simp)
     apply h1 _ hE hrk
     apply Subgroup.centralizer_le_normalizer
@@ -173,13 +174,6 @@ theorem plane_or_central {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite 
     obtain ⟨D, hDC, hD, hDc⟩ :=
       CFSG.HardMathSupport.Dickson.I271.ThreeOutRank.exists_isElemAbelian_card hC hdvd2
     exact ⟨D, hDC.trans inf_le_right, hDC.trans inf_le_left, hD, hDc⟩
-
-theorem commElt_mul_central_left {G : Type*} [Group G] {z : G} (hz : ∀ g : G, g * z = z * g)
-    (a b : G) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b * z⁻¹ = b := by rw [← hz b, mul_inv_cancel_right]
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [hzb, commutatorElement_def]
 
 theorem commElt_mul_central_right {G : Type*} [Group G] {z : G} (hz : ∀ g : G, g * z = z * g)
     (a b : G) : ⁅a, b * z⁆ = ⁅a, b⁆ := by

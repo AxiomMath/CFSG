@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseHMoufang
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -87,10 +88,10 @@ theorem not_le_conjSub_of_mem_shortRoot {A A₀ P V : Subgroup G} (hP : P ∈ R)
   apply hPV
   have hPinv : conjSub P u⁻¹ = P := by
     conv_lhs => rw [← conjSub_self_of_mem_shortRoot h hP hu]
-    exact Plane.conjSub_conjSub_inv P u
+    exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' P u
   have := Subgroup.map_mono (f := (MulAut.conj u⁻¹).toMonoidHom) hle
   change conjSub P u⁻¹ ≤ conjSub (conjSub V u) u⁻¹ at this
-  rwa [Plane.conjSub_conjSub_inv, hPinv] at this
+  rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', hPinv] at this
 
 variable (hH : SigmaEqLambda R)
 include hH

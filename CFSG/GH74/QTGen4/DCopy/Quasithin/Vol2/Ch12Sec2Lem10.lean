@@ -57,7 +57,7 @@ theorem stmt12_2_10_of_F4 (h1222 : Stmt12_2_2_F4) (hOut : Out1222Fact) (hEnd : E
     exact ((Subgroup.mem_centralizer_iff.mp hx.2) y hy).symm
 
   have hMN : h.MVbar ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-    Lem10.autOn_le_normalizer_autOn_of_le inf_le_left
+    L1296.autOn_le_normalizer inf_le_left
   have hLperf : autOn L V = oTwoUpper (autOn L V) := by
     rw [A4.oTwoUpper_autOn hLV,
       ← eq_oTwoUpper_of_perfect (perfect_of_mem_cComp h.faithful.1.2.1)]

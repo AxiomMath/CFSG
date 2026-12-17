@@ -61,19 +61,6 @@ theorem pow_mem_pCore_of_exponent {X : Type*} [Group X] {p : ℕ}
   rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, ← hexp]
   exact Monoid.pow_exponent_eq_one _
 
-theorem pRank_quotient_of_isPGroup_two {H : Type*} [Group H] [Finite H] (C : Subgroup H)
-    [C.Normal] (hC : IsPGroup 2 C) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
-    CFSG.pRank r (H ⧸ C) = CFSG.pRank r H := by
-  have : Fact r.Prime := ⟨hr⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hrC : ¬ r ∣ Nat.card C := by
-    obtain ⟨k, hk⟩ := hC.exists_card_eq
-    rw [hk]
-    intro hd
-    exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow hd))
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_quotient_eq C hrC,
-    ← CFSG.SectionRank.pRank_eq_open_pRank_top]
-
 section Conjugates
 
 variable {H : Type*} [Group H] [Finite H]
@@ -85,42 +72,6 @@ theorem isCComponent_conjugate {K : Subgroup H} (hK : CFSG.IsCComponent K) (g : 
     (CFSG.Quasithin.mem_cComp_top_iff_isCComponent.mpr hK)
   rw [map_top_of_surjective _ (MulAut.conj g⁻¹).surjective] at h1
   exact CFSG.Quasithin.mem_cComp_top_iff_isCComponent.mp h1
-
-omit [Finite H] in
-theorem conjugate_conjugate (K : Subgroup H) (a b : H) :
-    CFSG.conjugate (CFSG.conjugate K a) b = CFSG.conjugate K (a * b) := by
-  rw [CFSG.conjugate, CFSG.conjugate, CFSG.conjugate, map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-omit [Finite H] in
-theorem map_conjugate_hom {E : Type*} [Group E] (f : H →* E) (K : Subgroup H) (g : H) :
-    (CFSG.conjugate K g).map f = CFSG.conjugate (K.map f) (f g) := by
-  rw [CFSG.conjugate, CFSG.conjugate, map_map, map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, map_inv, MulAut.conj_inv_apply,
-    map_mul]
-
-omit [Finite H] in
-theorem conjugate_one (K : Subgroup H) : CFSG.conjugate K 1 = K := by
-  ext x
-  simp [CFSG.conjugate, Subgroup.mem_map]
-
-omit [Finite H] in
-theorem conjugate_injective {K₁ K₂ : Subgroup H} {g : H}
-    (h : CFSG.conjugate K₁ g = CFSG.conjugate K₂ g) : K₁ = K₂ := by
-  have := congrArg (fun K => CFSG.conjugate K g⁻¹) h
-  simp only [conjugate_conjugate, mul_inv_cancel, conjugate_one] at this
-  exact this
-
-omit [Finite H] in
-theorem conjugate_eq_self_iff {K : Subgroup H} {g : H} :
-    CFSG.conjugate K g = K ↔ g ∈ normalizer (K : Set H) := by
-  rw [CFSG.conjugate, ← inv_mem_iff (x := g), mem_normalizer_iff_map_conj_eq]
-  exact Iff.rfl
 
 theorem eq_of_map_eq_of_isCComponent {N : Subgroup H} [N.Normal] (hN : Group.IsSolvable N)
     {K₁ K₂ : Subgroup H} (hK₁ : CFSG.IsCComponent K₁) (hK₂ : CFSG.IsCComponent K₂)
@@ -146,9 +97,9 @@ theorem conjugate_dichotomy {N : Subgroup H} [N.Normal] (hN : Group.IsSolvable N
     rw [map_conjugate_hom, map_conjugate_hom]
     exact heq
   have h1 : CFSG.conjugate (K.map π) (π 1) ≠ CFSG.conjugate (K.map π) (π h) :=
-    hinj 1 h (by rw [conjugate_one]; exact hh.symm)
+    hinj 1 h (by rw [ComponentClassification.LiteratureLocal.conjugate_one']; exact hh.symm)
   have h2 : CFSG.conjugate (K.map π) (π 1) ≠ CFSG.conjugate (K.map π) (π g) :=
-    hinj 1 g (by rw [conjugate_one]; exact hg1.symm)
+    hinj 1 g (by rw [ComponentClassification.LiteratureLocal.conjugate_one']; exact hg1.symm)
   have h3 : CFSG.conjugate (K.map π) (π h) ≠ CFSG.conjugate (K.map π) (π g) :=
     hinj h g (Ne.symm hg2)
   have hsub : ({CFSG.conjugate (K.map π) (π 1), CFSG.conjugate (K.map π) (π h),

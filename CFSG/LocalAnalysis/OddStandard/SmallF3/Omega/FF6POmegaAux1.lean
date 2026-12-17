@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PPerm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,20 +107,6 @@ lemma ffOutFF6POmega_neg_one_mul_pow_succ (n : ℕ) :
     (-1 : (ZMod 3)ˣ) * (-1) ^ (n + 1) = (-1) ^ n := by
   have hsq : (-1 : (ZMod 3)ˣ) * (-1) = 1 := by decide
   rw [pow_succ, mul_comm ((-1 : (ZMod 3)ˣ) ^ n) (-1), ← mul_assoc, hsq, one_mul]
-
-theorem ffOutFF6POmega_prod_mul_self
-    (a : (ZMod 3)ˣ × Multiplicative (SquareClassGroup (ZMod 3))) : a * a = 1 := by
-  obtain ⟨u, b⟩ := a
-  refine Prod.ext ?_ ?_
-  · show u * u = 1
-    rcases aux_units_zmod3 u with h | h <;> rw [h] <;> decide
-  · show b * b = 1
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_mul, toAdd_one]
-    have h : (2 : ℕ) • Multiplicative.toAdd b = 0 := by
-      rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 (Multiplicative.toAdd b),
-        CharP.cast_eq_zero (ZMod 2) 2, zero_smul]
-    simpa [two_nsmul] using h
 
 lemma ffOutFF6POmega_eps_erase (σ : Equiv.Perm (Fin 5)) :
     ((if Equiv.Perm.sign σ = 1 then (∅ : Finset (Option (Fin 5))) else {none}).erase

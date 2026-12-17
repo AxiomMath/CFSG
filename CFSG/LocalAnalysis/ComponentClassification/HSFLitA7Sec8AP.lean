@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -91,14 +92,6 @@ theorem exists_conj_of_max {K P Q : Subgroup X} (hPK : P ≤ K) (hQK : Q ≤ K)
     have h2 := (hmem ⟨x, hxK⟩).mpr h1
     rw [← hQeq] at h2
     exact h2
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow {g : X} {a : ℕ} (h : g ^ 2 ^ a = 1) : IsPGroup 2 (zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  refine ⟨a, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 namespace AData
 
@@ -380,7 +373,7 @@ theorem conj_S₁_le_K₁ : A.D₁.S₁.map (MulAut.conj A.D₂.w₂).toMonoidHo
     have : A.D₂.w₂ * A.ι MA.w₂ * A.D₂.w₂⁻¹ = A.ι (MA.condWit c) *
         ((A.ι (MA.condWit c))⁻¹ * (A.D₂.w₂ * A.ι MA.w₂ * A.D₂.w₂⁻¹)) := by group
     rw [this]
-    exact mul_mem (A.S₁_le_K₁ (A.ι_mem_S₁ _)) (mem_sup_left hC)
+    exact mul_mem (A.S₁_le_K₁ (A.ι_mem_S₁ _)) (Subgroup.mem_sup_left hC)
   all_goals exact hT _ (by decide +kernel)
 
 theorem conj_S₁_card : Nat.card (A.D₁.S₁.map (MulAut.conj A.D₂.w₂).toMonoidHom) =
@@ -397,7 +390,7 @@ theorem exists_p₀ : ∃ c ∈ MA.ZList, ∃ p₀ : X, p₀ ∈ normalizer (A.D
     A.S₁_max_K₁ A.conj_S₁_card
   obtain ⟨c', hc', s, hs, rfl⟩ := A.mem_K₁ hk
   refine ⟨c, hc, c'⁻¹ * A.D₂.w₂, ?_, ?_, ?_⟩
-  · refine mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge ?_ ?_)
+  · refine mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge ?_ ?_)
     · rintro _ ⟨x, hx, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have h1 : A.D₂.w₂ * x * A.D₂.w₂⁻¹ ∈ A.D₁.S₁.map (MulAut.conj A.D₂.w₂).toMonoidHom :=

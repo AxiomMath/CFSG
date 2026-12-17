@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KFOUT3.KtySUCls
 public import CFSG.RankThree.PartOne.KFOUT3.KtySUQuot
 public import CFSG.RankThree.PartOne.KF.ClsSUUpper
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -245,15 +246,9 @@ open CFSG.LieType.BorelTits CFSG.ClassicalGroups.UnitaryFlag
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
 
-theorem card_suAnti (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) {k : ℕ} (hk : 1 ≤ k) :
-    (Nat.card ↥(SU (unitaryInvolution K 2 f) k) : ℤ) = ((2 ^ f : ℕ) : ℤ) ^ (k * (k - 1) / 2) *
-      ∏ i ∈ Finset.Icc 2 k, (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  rw [Nat.card_congr (equivStatedSU hK k).toEquiv]
-  exact card_statedSU_eq (unitaryFieldData_two hK hf) hk
-
 theorem card_suAnti_two (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
     Nat.card ↥(SU (unitaryInvolution K 2 f) (4 - 2)) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-  have h := card_suAnti hK hf (k := 2) (by norm_num)
+  have h := StandardType.SCFourCover.natCard_su hK hf (k := 2) (by norm_num)
   have hq : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (Nat.one_le_two_pow)
   zify [hq]
   simpa using h
@@ -261,7 +256,7 @@ theorem card_suAnti_two (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
 theorem card_suAnti_three (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
     Nat.card ↥(SU (unitaryInvolution K 2 f) (5 - 2)) =
       (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
-  have h := card_suAnti hK hf (k := 3) (by norm_num)
+  have h := StandardType.SCFourCover.natCard_su hK hf (k := 3) (by norm_num)
   have hq : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (Nat.one_le_two_pow)
   zify [hq]
   have h3 : ((2 : ℤ) ^ f) ^ 3 = ((2 ^ f : ℕ) : ℤ) ^ 3 := by push_cast; ring

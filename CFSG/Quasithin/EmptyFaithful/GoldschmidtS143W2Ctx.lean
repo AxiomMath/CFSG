@@ -87,3 +87,36 @@ end InspW2
 end S143
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S143.InspW2
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Tight
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {g : G} {A : Subgroup G} {t : G} {d : G} {x : G}
+
+public theorem _root_.CFSG.Quasithin.S143.InspW2.Ctx.z_mem_K0 (h : Ctx T M g A t d x) : d * d ∈ K0 T d x := by
+  have hzZ := sq_mem_omegaOneCenter h.c h.hD h.hd4
+  have hzU : d * d ∈ uOfL22 T M :=
+    Hyp1281Two.VZ_le_uOfL22 T M (Hyp1281Two.omegaOneCenter_le_VZ T M hzZ)
+  have hzw : (d * d) * wOfX d x = wOfX d x * (d * d) := by
+    have hd : d ∈ dOf T M := h.hD ▸ Subgroup.mem_zpowers d
+    have hzX : d * d ∈ Xgen T M := (Xgen T M).mul_mem (le_Wgen (dOf_mem_delta h.c) hd)
+      (le_Wgen (dOf_mem_delta h.c) hd)
+    exact Xgen_comm h.c h.hD h.hd4 _ hzX _ (wOfX_mem_Xgen h.c h.hD h.hx)
+  refine ⟨uOfL22_le_oTwoUpper h.c hzU, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
+  rw [Set.mem_singleton_iff] at hy
+  subst hy
+  exact hzw.symm
+
+end CFSG.Quasithin.S143.InspW2
+
+namespace CFSG.Quasithin.S143.InspW2
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {g : G} {A : Subgroup G} {t : G} {d : G} {x : G}
+
+public theorem _root_.CFSG.Quasithin.S143.InspW2.Ctx.x_mem_Gw (h : Ctx T M g A t d x) : x ∈ Gw d x :=
+  Subgroup.mem_centralizer_singleton_iff.mpr
+    (mul_inv_eq_iff_eq_mul.mp (x_comm_wOfX h.c h.hD h.hd4 h.hx h.hx3))
+
+end CFSG.Quasithin.S143.InspW2

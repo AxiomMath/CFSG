@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S1.FrameNorm
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -16,7 +19,7 @@ theorem trace_refl (h2 : (2 : F) ≠ 0) {ρ : GL (Fin 4) F} (hρ : ρ * ρ = 1)
     (hdet : (ρ : Matrix (Fin 4) (Fin 4) F).det = -1) :
     Matrix.trace (ρ : Matrix (Fin 4) (Fin 4) F) = 2 ∨
       Matrix.trace (ρ : Matrix (Fin 4) (Fin 4) F) = -2 := by
-  obtain ⟨ρ', P, hρ', hP, -⟩ := exists_refl_conj (ringChar_ne_two_of_two_ne_zero h2) hρ hdet
+  obtain ⟨ρ', P, hρ', hP, -⟩ := exists_refl_conj (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) hρ hdet
   have h1 : Matrix.trace (ρ' : Matrix (Fin 4) (Fin 4) F) = 2 := by
     have h3 : Matrix.trace ((P⁻¹ * ρ' * P : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
         Matrix.trace (ρ' : Matrix (Fin 4) (Fin 4) F) := by
@@ -115,7 +118,7 @@ theorem exists_common_eigenbasis_lin (h2 : (2 : F) ≠ 0) (ρ : Fin 4 → GL (Fi
       ∀ j i, (ρ j : Matrix (Fin 4) (Fin 4) F) *ᵥ b i = μ j i • b i := by
   have hζ : IsPrimitiveRoot (-1 : F) 2 := by
     have := IsPrimitiveRoot.orderOf (-1 : F)
-    simpa [orderOf_neg_one, ringChar_ne_two_of_two_ne_zero h2] using this
+    simpa [orderOf_neg_one, LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2] using this
   let f : Fin 4 → Module.End F (Fin 4 → F) := fun j =>
     Matrix.toLinAlgEquiv' (ρ j : Matrix (Fin 4) (Fin 4) F)
   have hf_comm : ∀ i j, Commute (f i) (f j) := fun i j => by
@@ -133,29 +136,6 @@ theorem exists_common_eigenbasis_lin (h2 : (2 : F) ≠ 0) (ρ : Fin 4 → GL (Fi
   simpa [f, Basis.reindex_apply] using this
 
 
-theorem sign_pattern (h2 : (2 : F) ≠ 0) (m : Fin 4 → F) (hm : ∀ i, m i = 1 ∨ m i = -1)
-    (hprod : ∏ i, m i = -1) :
-    ∃ (ε : F) (p : Fin 4), (ε = 1 ∨ ε = -1) ∧ ∀ i, ε * m i = if i = p then -1 else 1 := by
-  rw [Fin.prod_univ_four] at hprod
-  rcases hm 0 with h0 | h0 <;> rcases hm 1 with h1 | h1 <;> rcases hm 2 with h2' | h2' <;>
-    rcases hm 3 with h3 | h3 <;> rw [h0, h1, h2', h3] at hprod
-  · exact absurd (by linear_combination hprod) h2
-  · exact ⟨1, 3, Or.inl rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact ⟨1, 2, Or.inl rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact absurd (by linear_combination hprod) h2
-  · exact ⟨1, 1, Or.inl rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact absurd (by linear_combination hprod) h2
-  · exact absurd (by linear_combination hprod) h2
-  · exact ⟨-1, 0, Or.inr rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact ⟨1, 0, Or.inl rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact absurd (by linear_combination hprod) h2
-  · exact absurd (by linear_combination hprod) h2
-  · exact ⟨-1, 1, Or.inr rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact absurd (by linear_combination hprod) h2
-  · exact ⟨-1, 2, Or.inr rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact ⟨-1, 3, Or.inr rfl, fun i => by fin_cases i <;> simp [h0, h1, h2', h3]⟩
-  · exact absurd (by linear_combination hprod) h2
-
 
 theorem coe_eq_of_inv_mul_mul (P A : GL (Fin 4) F) {M : Matrix (Fin 4) (Fin 4) F}
     (h : ((P⁻¹ * A * P : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = M) :
@@ -163,12 +143,6 @@ theorem coe_eq_of_inv_mul_mul (P A : GL (Fin 4) F) {M : Matrix (Fin 4) (Fin 4) F
       (P : Matrix (Fin 4) (Fin 4) F) * M * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
   have : A = P * (P⁻¹ * A * P) * P⁻¹ := by group
   rw [this, Units.val_mul, Units.val_mul, h]
-
-theorem det_inv_mul_mul (P A : GL (Fin 4) F) :
-    ((P⁻¹ * A * P : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det =
-      (A : Matrix (Fin 4) (Fin 4) F).det := by
-  have := Matrix.det_units_conj P⁻¹ (A : Matrix (Fin 4) (Fin 4) F)
-  simpa using this
 
 theorem exists_diag_frame_lin {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
     (ρ : Fin 4 → GL (Fin 4) F) (hρ2 : ∀ j, ρ j * ρ j = 1)
@@ -206,7 +180,7 @@ theorem exists_diag_frame_lin {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 
     exact mul_self_eq_one_iff.1 h4
   have hprod : ∀ j, ∏ i, μ j i = -1 := by
     intro j
-    rw [← det_diagonal, ← hdiag j, det_inv_mul_mul, hdet j]
+    rw [← det_diagonal, ← hdiag j, det_conj_val, hdet j]
   choose ε p hε hp using fun j => sign_pattern h2 (μ j) (hsign j) (hprod j)
   have hεε : ∀ j, ε j * ε j = 1 := fun j => by
     rcases hε j with h | h <;> rw [h] <;> norm_num

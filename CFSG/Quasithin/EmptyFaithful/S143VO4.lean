@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.P4InspOrthPlus4
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,13 +90,10 @@ private theorem kn_xor (g : GLV V) {a b : ℕ} (ha : a < 16) (hb : b < 16) :
   congr 1
   rw [map_add, map_add, map_add]
 
-private theorem xor_lt16 {a b : ℕ} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 :=
-  Nat.xor_lt_two_pow (n := 4) ha hb
-
 private theorem kn_xor4 (g : GLV V) {a b c d : ℕ} (ha : a < 16) (hb : b < 16) (hc : c < 16)
     (hd : d < 16) :
     kn φ g (a ^^^ b ^^^ c ^^^ d) = kn φ g a ^^^ kn φ g b ^^^ kn φ g c ^^^ kn φ g d := by
-  rw [kn_xor φ g (xor_lt16 (xor_lt16 ha hb) hc) hd, kn_xor φ g (xor_lt16 ha hb) hc,
+  rw [kn_xor φ g (xor_lt_sixteen (xor_lt_sixteen ha hb) hc) hd, kn_xor φ g (xor_lt_sixteen ha hb) hc,
     kn_xor φ g ha hb]
 
 private theorem cond_lt (b : Bool) {c : ℕ} (hc : c < 16) : cond b c 0 < 16 := by
@@ -522,19 +523,6 @@ private theorem exists_ord4 [Finite V] {q : V → ZMod 2} {φ : V ≃ₗ[ZMod 2]
     simpa using this
   · exact h3 h
 
-private theorem orderOf_conj_eq {G : Type*} [Group G] (g s : G) :
-    orderOf (g * s * g⁻¹) = orderOf s := by
-  rw [orderOf_eq_orderOf_iff]
-  intro n
-  rw [conj_pow]
-  constructor
-  · intro h
-    have h1 : g * s ^ n = g := mul_inv_eq_one.1 h
-    simpa using h1
-  · intro h
-    rw [h]
-    simp
-
 private theorem exists_mem_sylow_of_orderOf {G : Type*} [Group G] [Finite G] {Γ S : Subgroup G}
     (hS : IsSylowTwoOf S Γ) {x : G} (hxΓ : x ∈ Γ) (hx : orderOf x = 4) :
     ∃ y ∈ S, orderOf y = 4 := by
@@ -555,7 +543,7 @@ private theorem exists_mem_sylow_of_orderOf {G : Type*} [Group G] [Finite G] {Γ
   have hsx' : g * s * g⁻¹ = x' := by simpa [MulAut.smul_def] using hsx
   refine ⟨(s : G), ?_, ?_⟩
   · exact (Subgroup.mem_subgroupOf.1 hs)
-  · rw [Subgroup.orderOf_coe, ← orderOf_conj_eq g s, hsx', hx']
+  · rw [Subgroup.orderOf_coe, ← Monster.GMS.orderOf_conj_aux g s, hsx', hx']
 
 end Group
 
@@ -585,11 +573,6 @@ private theorem exists_basis_two [Finite V] {P : Submodule (ZMod 2) V}
       congrArg Subtype.val hs.symm
     rcases hc (b.repr ⟨z, hz⟩ 0) with h0 | h0 <;> rcases hc (b.repr ⟨z, hz⟩ 1) with h1 | h1 <;>
       simp [h0, h1] at hz' <;> simp [hz']
-
-private theorem beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  rw [Bool.eq_false_iff]
-  intro h2
-  exact h (Nat.eq_of_beq_eq_true h2)
 
 private theorem kn_enc (φ : V ≃ₗ[ZMod 2] Vec4) (g : GLV V) (p : V) :
     kn φ g (enc (φ p)) = enc (φ (g p)) := by
@@ -639,10 +622,10 @@ private theorem moves_plane [Finite V] {q : V → ZMod 2} {φ : V ≃ₗ[ZMod 2]
   have hmovesP := hmovesP (enc (φ p2)) (enc_lt _)
   have hts : tsPlane (enc (φ p1)) (enc (φ p2)) = true := by
     unfold tsPlane
-    have e1 : Nat.beq (enc (φ p1)) 0 = false := beq_false_of_ne (enc_phi_ne_zero hp10)
-    have e2 : Nat.beq (enc (φ p2)) 0 = false := beq_false_of_ne (enc_phi_ne_zero hp20)
+    have e1 : Nat.beq (enc (φ p1)) 0 = false := nbeqF (enc_phi_ne_zero hp10)
+    have e2 : Nat.beq (enc (φ p2)) 0 = false := nbeqF (enc_phi_ne_zero hp20)
     have e3 : Nat.beq (enc (φ p1)) (enc (φ p2)) = false :=
-      beq_false_of_ne fun h => hp12 (enc_phi_injective h)
+      nbeqF fun h => hp12 (enc_phi_injective h)
     have e4 : Nat.beq (qN (enc (φ p1))) 0 = true := by
       rw [Nat.beq_eq]
       exact qN_enc_zero hφ (hq0 p1 hp1)

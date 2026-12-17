@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.TcRes.Math
 public import CFSG.Certificates.Kernel.TcRes.Kit
 public import CFSG.LieType.Chevalley.KernelComponentRoots
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -42,8 +47,8 @@ theorem root_lanes {n N W : ℕ} {yc rtR : ℕ → ℕ} {V X Y NEG PAR i : ℕ} 
     (fld NEG W i < N ∧ fld V (16 * n) (fld NEG W i) + fld V (16 * n) i = 14 * ones n) ∧
     (i < n → ∀ m < n, fld (fld V (16 * n) i) 16 m = 7 + if m = i then 1 else 0) ∧
     (n ≤ i → parOK n W rtR PAR i = true) := by
-  simp only [rootOK, cRowOK, strictB_eq, andB_eq_true, beq_eq_true, blt_eq_true, allLt_iff, nadd,
-    nmul, nsub, nland, nshr, nshl, boolRec_true] at h
+  simp only [rootOK, cRowOK, strictB_eq, andB_eq_true, beq_eq_true, blt_eq_true, allLt_iff, CFSG.r_add,
+    CFSG.r_mul, CFSG.r_sub, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_shl, boolRec_true] at h
   obtain ⟨hV, hX, hY, hVX, hC, ⟨hj, hneg⟩, hp1, hp2⟩ := h
   have e2 : 2 * (16 * n) = 16 * (2 * n) := by ring
   have hvi : fld V (16 * n) i < 2 ^ (16 * n) := fld_lt _ _ _
@@ -212,7 +217,7 @@ theorem datumRaw_of_checks (τ : Tag) {N W : ℕ} {yc rtR : ℕ → ℕ} {V X Y 
     DatumRaw τ N (vecOf τ.rank V) (fun g v => fld (rtR g) W v)
       (fun g v => Nat.beq (fld (fld ADJ N g) 1 v) 1) (fun i => fld NEG W i) := by
   have hn1 : 1 ≤ τ.rank := by cases τ <;> decide
-  simp only [srtOK, strictB_eq, andB_eq_true, allLt_iff, beq_eq_true, nmul, nland] at hsrt
+  simp only [srtOK, strictB_eq, andB_eq_true, allLt_iff, beq_eq_true, CFSG.r_mul, CFSG.raw_land] at hsrt
   obtain ⟨hyM, hW⟩ := hsrt
   have hycl : ∀ m : Fin τ.rank, ∀ j, fld (yc m) 16 j ≤ 3 := by
     intro m j
@@ -237,7 +242,7 @@ theorem datumRaw_of_checks (τ : Tag) {N W : ℕ} {yc rtR : ℕ → ℕ} {V X Y 
     intro g hg v hv
     have h := hrow g hg
     simp only [rowOK, entryOK, strictB_eq, allLt_iff, andB_eq_true, beq_eq_true, blt_eq_true,
-      nadd, nmul, boolRec_nat] at h
+      CFSG.r_add, CFSG.r_mul, nrec_eq] at h
     obtain ⟨ht, hEq, hA⟩ := h v hv
     obtain ⟨hIFe, hp, hq⟩ := hIF v hv g hg
     refine ⟨ht, ?_, ?_⟩
@@ -277,7 +282,7 @@ theorem datumRaw_of_checks (τ : Tag) {N W : ℕ} {yc rtR : ℕ → ℕ} {V X Y 
   ·
     intro i hi hni
     have h := (hR i hi).2.2.2.2.2.2.2 hni
-    simp only [parOK, strictB_eq, andB_eq_true, blt_eq_true, beq_eq_true, nland, nshr] at h
+    simp only [parOK, strictB_eq, andB_eq_true, blt_eq_true, beq_eq_true, CFSG.raw_land, Nat.shiftRight_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     refine ⟨_, h1, ⟨_, h2⟩, ?_⟩
     rw [← hrefl ⟨_, h2⟩ _ (h1.trans hi)]
@@ -425,11 +430,6 @@ theorem tf_pack (a : ℕ → ℕ) (ha : ∀ i, a i < 128) {j : ℕ} (hj : j < 6)
   · simp [h7, hb j b (by omega)]
 
 variable {vec : ℕ → Fin Tag.E6.rank → ℤ} {adj : ℕ → ℕ → Bool} {neg : ℕ → ℕ} {RT : ℕ}
-
-theorem e6_sym : ∀ i j : Fin Tag.E6.rank, Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j := by
-  intro i j
-  change ((1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) * Tag.E6.cartan) i j = _
-  rw [one_mul]
 
 theorem rt_reflect (hD : DatumRaw Tag.E6 72 vec (fun g v => fld (fld RT 504 g) 7 v) adj neg)
     (l : Fin Tag.E6.rank) {v : ℕ} (hv : v < 72) :
@@ -616,14 +616,14 @@ theorem forestRaw_of_checks
     | zero =>
       intro p hp hd
       have h := recOK_of_leaf LF REPS hleaf hp
-      simp only [recOK, boolRec_true, beq_eq_true, beq_eq_false, andB_eq_true, blt_eq_true] at h
+      simp only [recOK, boolRec_true, beq_eq_true, beqF_iff, andB_eq_true, blt_eq_true] at h
       obtain ⟨h1, h2⟩ := h.1 hd
       obtain ⟨w, hw⟩ := hrep _ h1
       exact ⟨w, h2 ▸ hw, _, h1, w, hw, IsConj.refl w⟩
     | succ d ih =>
       intro p hp hd
       have h := recOK_of_leaf LF REPS hleaf hp
-      simp only [recOK, boolRec_true, beq_eq_true, beq_eq_false, andB_eq_true, blt_eq_true,
+      simp only [recOK, boolRec_true, beq_eq_true, beqF_iff, andB_eq_true, blt_eq_true,
         strictB_eq, fparOK] at h
       obtain ⟨h1, h2, h3, h4⟩ := h.2 (by omega)
       obtain ⟨w, hw, k, hk, w', hw', hc⟩ := ih _ h1 (by omega)

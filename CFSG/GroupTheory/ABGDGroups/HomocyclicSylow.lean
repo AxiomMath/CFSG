@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.ExponentTwo
 import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -47,10 +48,10 @@ theorem not_isComponent_of_homocyclic_sylow {K : Type} [Group K] [Finite K]
     intro x hxL hxC
     have hmem : (⟨x, hxL⟩ : L) ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun y =>
       Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxC) y y.2)
-    rw [Walter.center_eq_bot_of_isSimpleGroup hnonab, Subgroup.mem_bot] at hmem
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnonab, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   obtain ⟨P, hP⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal U
-    (Walter.isSubnormal_of_isComponentOf hL)
+    (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hL)
   have hPmem : ∀ x : L, x ∈ (P : Subgroup L) ↔ (x : K) ∈ (U : Subgroup K) := by
     intro x
     constructor

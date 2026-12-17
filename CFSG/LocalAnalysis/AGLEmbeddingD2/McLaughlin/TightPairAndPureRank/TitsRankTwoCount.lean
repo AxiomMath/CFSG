@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.TitsSystem.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -95,17 +96,6 @@ theorem card_union_of_disjoint {s t : Set G} (h : Disjoint s t) :
   simp only [Nat.card_coe_set_eq]
   exact Set.ncard_union_eq h (Set.toFinite _) (Set.toFinite _)
 
-theorem eq_one_or_eq_of_mem_closure_single {W : Type*} [Group W] {a : W} (haa : a * a = 1) {w : W}
-    (hw : w ∈ Subgroup.closure ({a} : Set W)) : w = 1 ∨ w = a := by
-  induction hw using Subgroup.closure_induction with
-  | mem x hx => right; simpa using hx
-  | one => left; rfl
-  | mul x y _ _ hx hy => rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> grind
-  | inv x _ hx =>
-    rcases hx with h | h
-    · left; rw [h, inv_one]
-    · right; rw [h]; exact inv_eq_of_mul_eq_one_right haa
-
 omit [Finite G] in
 theorem coe_parabolic_single (h : CFSG.GroupTheory.TitsSystem.IsBNPair B N S) {a : WeylGroup B N}
     (ha : a ∈ S) :
@@ -152,7 +142,7 @@ theorem dc_union_eq_dcoset (h : CFSG.GroupTheory.TitsSystem.IsBNPair B N S) {a :
   · rintro (hx | hx)
     · obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_dc_of_lift hn).1 hx
       exact Set.mem_mul.2 ⟨b₁ * n, Set.mem_mul.2 ⟨b₁, hb₁, n, rfl, rfl⟩, b₂, hBQ hb₂, rfl⟩
-    · obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.1 (dc_subset_mul w a hx)
+    · obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.1 (GH74.BNPair.dc_mul_subset_of w a hx)
       obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_dc_of_lift hn).1 hy
       refine Set.mem_mul.2 ⟨b₁ * n, Set.mem_mul.2 ⟨b₁, hb₁, n, rfl, rfl⟩, b₂ * z,
         Subgroup.mul_mem _ (hBQ hb₂) (hDQ hz), by simp [mul_assoc]⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2Three
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328G2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -341,11 +345,6 @@ end Norm
 
 section Gen
 
-theorem mem_sup_iff' {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B h]
-  exact Set.mem_mul
-
 theorem isElemAbelian_of_le_sup {A B H : Subgroup G} (hA : IsElemAbelian 2 A)
     (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hH : H ≤ A ⊔ B) :
     IsElemAbelian 2 H := by
@@ -362,11 +361,11 @@ theorem isElemAbelian_of_le_sup {A B H : Subgroup G} (hA : IsElemAbelian 2 A)
       have e : b = a⁻¹ * (a * b * a⁻¹) * a := by group
       rw [e, h1, mul_assoc, inv_mul_cancel, mul_one]
       exact hb
-  have hdec : ∀ x ∈ H, ∃ a ∈ A, ∃ b ∈ B, a * b = x := fun x hx => (mem_sup_iff' hN).mp (hH hx)
+  have hdec : ∀ x ∈ H, ∃ a ∈ A, ∃ b ∈ B, a * b = x := fun x hx => (mem_sup_iff_mul_of_le_normalizer hN).mp (hH hx)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hA ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA ha hb
   have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hB ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB ha hb
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
   · obtain ⟨a₁, ha₁, b₁, hb₁, e₁⟩ := hdec x x.2
     obtain ⟨a₂, ha₂, b₂, hb₂, e₂⟩ := hdec y y.2
@@ -422,10 +421,10 @@ theorem conjugate_inf_centralizer (H K : Subgroup G) (d : G) :
     CFSG.conjugate (H ⊓ Subgroup.centralizer (K : Set G)) d =
       CFSG.conjugate H d ⊓ Subgroup.centralizer (CFSG.conjugate K d : Set G) := by
   ext x
-  rw [Lem3331S.mem_conjugate_iff, Subgroup.mem_inf, Subgroup.mem_inf, Lem3331S.mem_conjugate_iff,
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, Subgroup.mem_inf, Subgroup.mem_inf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
     Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
   refine and_congr Iff.rfl ⟨fun h y hy => ?_, fun h y hy => ?_⟩
-  · have hy' : d * y * d⁻¹ ∈ K := Lem3331S.mem_conjugate_iff.mp hy
+  · have hy' : d * y * d⁻¹ ∈ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
     have h1 := h _ hy'
     have e : d * (y * x) * d⁻¹ = d * (x * y) * d⁻¹ := by
       calc d * (y * x) * d⁻¹ = (d * y * d⁻¹) * (d * x * d⁻¹) := by group
@@ -433,39 +432,18 @@ theorem conjugate_inf_centralizer (H K : Subgroup G) (d : G) :
         _ = d * (x * y) * d⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel e)
   · have hy' : d⁻¹ * y * d ∈ CFSG.conjugate K d := by
-      rw [Lem3331S.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hy
     have h1 := h _ hy'
     calc y * (d * x * d⁻¹) = d * ((d⁻¹ * y * d) * x) * d⁻¹ := by group
       _ = d * (x * (d⁻¹ * y * d)) * d⁻¹ := by rw [h1]
       _ = d * x * d⁻¹ * y := by group
 
-theorem conjugate_eq_of_mem_normalizer {H : Subgroup G} {d : G}
-    (hd : d ∈ Subgroup.normalizer (H : Set G)) : CFSG.conjugate H d = H := by
-  ext x
-  rw [Lem3331S.mem_conjugate_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hd x).symm
-
-theorem conjugate_conjugate_inv (H : Subgroup G) (d : G) :
-    CFSG.conjugate (CFSG.conjugate H d) d⁻¹ = H := by
-  ext x
-  rw [Lem3331S.mem_conjugate_iff, Lem3331S.mem_conjugate_iff]
-  simp [mul_assoc]
-
-
-theorem conjugate_inv_conjugate (H : Subgroup G) (d : G) :
-    CFSG.conjugate (CFSG.conjugate H d⁻¹) d = H := by
-  have := conjugate_conjugate_inv H d⁻¹
-  rwa [inv_inv] at this
-
-theorem conjugate_le_of_mem_normalizer {H K : Subgroup G} {d : G} (hHK : H ≤ K)
-    (hd : d ∈ Subgroup.normalizer (K : Set G)) : CFSG.conjugate H d ≤ K := fun x hx =>
-  (Subgroup.mem_normalizer_iff.mp hd x).mpr (hHK (Lem3331S.mem_conjugate_iff.mp hx))
 
 theorem conj_mem_conjugate {V P : Subgroup G} {d y x : G}
     (hPV : P ≤ Subgroup.normalizer (V : Set G)) (hdP : d ∈ Subgroup.normalizer (P : Set G))
     (hy : y ∈ P) (hx : x ∈ CFSG.conjugate V d) : y * x * y⁻¹ ∈ CFSG.conjugate V d := by
-  rw [Lem3331S.mem_conjugate_iff] at hx ⊢
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx ⊢
   have h1 : d * y * d⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hdP y).mp hy
   have h2 := (Subgroup.mem_normalizer_iff.mp (hPV h1) _).mp hx
   have e : d * (y * x * y⁻¹) * d⁻¹ = d * y * d⁻¹ * (d * x * d⁻¹) * (d * y * d⁻¹)⁻¹ := by group
@@ -475,7 +453,7 @@ theorem conj_mem_conjugate {V P : Subgroup G} {d y x : G}
 theorem conjugate_comm {V : Subgroup G} (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (d : G) :
     ∀ a ∈ CFSG.conjugate V d, ∀ b ∈ CFSG.conjugate V d, a * b = b * a := by
   intro a ha b hb
-  have h1 := hV _ (Lem3331S.mem_conjugate_iff.mp ha) _ (Lem3331S.mem_conjugate_iff.mp hb)
+  have h1 := hV _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb)
   have e : d * (a * b) * d⁻¹ = d * (b * a) * d⁻¹ := by
     calc d * (a * b) * d⁻¹ = d * a * d⁻¹ * (d * b * d⁻¹) := by group
       _ = d * b * d⁻¹ * (d * a * d⁻¹) := h1
@@ -485,7 +463,7 @@ theorem conjugate_comm {V : Subgroup G} (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = 
 theorem conjugate_sq {V : Subgroup G} (hV : ∀ a ∈ V, a ^ 2 = 1) (d : G) :
     ∀ a ∈ CFSG.conjugate V d, a ^ 2 = 1 := by
   intro a ha
-  have h1 := hV _ (Lem3331S.mem_conjugate_iff.mp ha)
+  have h1 := hV _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha)
   have e : d * a ^ 2 * d⁻¹ = (d * a * d⁻¹) ^ 2 := by rw [pow_two, pow_two]; group
   rw [← e] at h1
   have h2 : a ^ 2 = d⁻¹ * (d * a ^ 2 * d⁻¹) * d := by group
@@ -652,7 +630,7 @@ theorem exists_mul_of_cocycle [Finite G]
   have hσmem : ∀ ℓ : ↥L,
       ((ρ ⟨ℓ, Subgroup.le_normalizer ℓ.2⟩ : ↥(quasithinG2 (ZMod 2))) : Amb) ∈ subG2 := by
     intro ℓ
-    rw [subG2_eq]
+    rw [B42U33.subG2_eq_commutator]
     exact Subgroup.mem_subgroupOf.mp (hρL ℓ ℓ.2)
   obtain ⟨σ, hσdef⟩ : ∃ σ : ↥L →* ↥subG2, σ = ((quasithinG2 (ZMod 2)).subtype.comp
       (ρ.comp (Subgroup.inclusion Subgroup.le_normalizer))).codRestrict subG2 hσmem := ⟨_, rfl⟩
@@ -664,7 +642,7 @@ theorem exists_mul_of_cocycle [Finite G]
   have hσs : Function.Surjective σ := by
     intro γ
     have h1 : (γ : Amb) ∈ ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ := by
-      rw [← subG2_eq]
+      rw [← B42U33.subG2_eq_commutator]
       exact γ.2
     obtain ⟨ℓ, hℓ, e⟩ :=
       hρL' ⟨γ, Subgroup.commutator_le_self _ h1⟩ (Subgroup.mem_subgroupOf.mpr h1)
@@ -762,13 +740,13 @@ theorem isElemAbelian_of [Finite G]
   have hRr : ∀ g (hg : g ∈ pre ρ hLTN r₀), ρ ⟨g, hRN hg⟩ ∈ r₀ := fun g hg =>
     ((mem_pre ρ hLTN).mp hg).2
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hVe ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVe ha hb
   obtain ⟨g₀, hg₀P, hg₀⟩ := hbP
   set Vd := CFSG.conjugate V d with hVddef
   set W := CFSG.conjugate V d⁻¹ with hWdef
   have hVR : V ≤ pre ρ hLTN r₀ := hVQ.trans hQR
-  have hVdR : Vd ≤ pre ρ hLTN r₀ := conjugate_le_of_mem_normalizer hVR hdR
-  have hWR : W ≤ pre ρ hLTN r₀ := conjugate_le_of_mem_normalizer hVR (Subgroup.inv_mem _ hdR)
+  have hVdR : Vd ≤ pre ρ hLTN r₀ := E6.conjugate_le_of_mem_normalizer hVR hdR
+  have hWR : W ≤ pre ρ hLTN r₀ := E6.conjugate_le_of_mem_normalizer hVR (Subgroup.inv_mem _ hdR)
   have hVdN : Vd ≤ Subgroup.normalizer (L : Set G) := hVdR.trans hRN
   have hWN : W ≤ Subgroup.normalizer (L : Set G) := hWR.trans hRN
   have hWQ : ¬ W ≤ Q := by
@@ -778,12 +756,12 @@ theorem isElemAbelian_of [Finite G]
     rw [← hCQ]
     refine ⟨hRT (hVdR hx), Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
     have h1 : d * y * d⁻¹ ∈ W := by
-      rw [hWdef, Lem3331S.mem_conjugate_iff]
+      rw [hWdef, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : d⁻¹ * (d * y * d⁻¹) * d⁻¹⁻¹ = y := by group
       rw [e]
       exact hy
     have h2 := Subgroup.mem_centralizer_iff.mp (hQV (hle h1)) _
-      (Lem3331S.mem_conjugate_iff.mp hx)
+      (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
     have e : d * (y * x) * d⁻¹ = d * (x * y) * d⁻¹ := by
       calc d * (y * x) * d⁻¹ = d * y * d⁻¹ * (d * x * d⁻¹) := by group
         _ = d * x * d⁻¹ * (d * y * d⁻¹) := h2.symm
@@ -793,10 +771,10 @@ theorem isElemAbelian_of [Finite G]
   have hg₀W : ∀ w ∈ W, g₀ * w * g₀⁻¹ ∈ W := fun w hw =>
     conj_mem_conjugate hPV (Subgroup.inv_mem _ hdP) hg₀P hw
   have hVd1 : ∃ w, ∃ hw : w ∈ Vd, ρ ⟨w, hVdN hw⟩ ≠ 1 := by
-    obtain ⟨w, hw, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hVd
+    obtain ⟨w, hw, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hVd
     exact ⟨w, hw, fun h1 => hwQ (hK w (hRLT (hVdR hw)) _ h1)⟩
   have hW1 : ∃ w, ∃ hw : w ∈ W, ρ ⟨w, hWN hw⟩ ≠ 1 := by
-    obtain ⟨w, hw, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hWQ
+    obtain ⟨w, hw, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hWQ
     exact ⟨w, hw, fun h1 => hwQ (hK w (hRLT (hWR hw)) _ h1)⟩
   obtain ⟨hfVd, he8⟩ := fix_le_eight_of ρ hVdN (fun w hw => hRr w (hVdR hw))
     (conjugate_comm hVc d) (conjugate_sq hVe.2 d) hVd1 (g := ⟨g₀, hLTN (hPLT hg₀P)⟩) hg₀ hg₀Vd
@@ -813,7 +791,7 @@ theorem isElemAbelian_of [Finite G]
     have h2 : (Subgroup.centralizer (V : Set G)).relIndex Vd =
         (Subgroup.centralizer (W : Set G)).relIndex V := by
       have := relIndex_centralizer_conjugate V W d
-      rwa [hWdef, conjugate_inv_conjugate] at this
+      rwa [hWdef, conjugate_inv_conjugate'] at this
     have h3 := card_le_range_mul ρ hVdN (K := Q) fun b hb h1 => hK b (hRLT (hVdR hb)) _ h1
     have h4 : Nat.card ↥(Vd ⊓ Q) ≤ Nat.card ↥(Subgroup.centralizer (V : Set G) ⊓ Vd) :=
       Subgroup.card_le_of_le fun x hx => ⟨hQV hx.2, hx.1⟩
@@ -866,7 +844,7 @@ theorem isElemAbelian_of [Finite G]
       rw [← hCQ]
       exact ⟨hRT hx.1, hx.2⟩
     have h2 : CFSG.conjugate (pre ρ hLTN r₀ ⊓ Subgroup.centralizer (V : Set G)) d = Cr := by
-      rw [conjugate_inf_centralizer, conjugate_eq_of_mem_normalizer hdR]
+      rw [conjugate_inf_centralizer, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hdR]
     rw [← h2, card_conjugate, h1]
   have h8U : 8 ≤ X.relIndex (blockU L) :=
     le_relIndex ρ β hβs hβk hβe hVdN
@@ -929,7 +907,7 @@ theorem card_le_of_rho [Finite G] {Q R : Subgroup G}
   set RB := (ρ.comp (Subgroup.inclusion hBN)).range with hRBdef
   set Y := Q ⊓ Subgroup.centralizer (B : Set G) with hYdef
   have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hBe ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hBe ha hb
   have hRBr : RB ≤ r₀ := by
     rintro _ ⟨b, rfl⟩
     exact hRr b.1 (hBR b.2)
@@ -1099,14 +1077,14 @@ theorem step3_3_28G2_of
   have hPSL : ¬ IsPSL 3 2 1 ↥(autOn L (vPlus L T)) := by
     intro hP
     have h1 := G2Blk.card_autOn h38 h39 h hTL hG2
-    rw [Vol2.Ch11.SecA.card_of_isPSL (by norm_num) hP] at h1
+    rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hP] at h1
     revert h1
     decide
   obtain ⟨hDX, hDR, -⟩ := (h25 G T M L D h).2.1 hTC hPSL
   have hdR : d ∈ Subgroup.normalizer (rCZ L T : Set G) := hDR hdD
   have hdP : d ∈ Subgroup.normalizer ((oTwoUpper (L ⊓ Subgroup.centralizer
       (quasithinOmegaOneCenter T : Set G)) ⊔ T : Subgroup G) : Set G) :=
-    C1.mem_normalizer_sup (hDX hdD) (h.DN hdD)
+    mem_normalizer_sup' (hDX hdD) (h.DN hdD)
   have hPLT : oTwoUpper (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) ⊔ T ≤
       L ⊔ T := sup_le_sup_right ((oTwoUpper_le _).trans inf_le_left) T
   obtain ⟨ℓb, hℓbL, hℓb⟩ := hρL' b₀ b₀_b₁_mem.1.1
@@ -1130,7 +1108,7 @@ theorem step3_3_28G2_of
     simpa [commutatorElement_def] using h2
   obtain ⟨-, hΦC, -⟩ := h27 G T M L D h d hdD hdM hVd hTC
   have hCe : IsElemAbelian 2 (tC L T) :=
-    isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hΦC
+    ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hΦC
   have hQe : IsElemAbelian 2 (qL L T) :=
     isElemAbelian_of ρ β hβs hβk hβe hρL hρL' hLTN hK hR hRT hQR hPLT (hPLT.trans hLTV)
       ⟨ℓb, hℓbP, hℓb⟩ hVQ hQV hUV hQT hCQ hred.2.1 hQLU hQQ hCe hG2.1.1 hdR hdP hVd

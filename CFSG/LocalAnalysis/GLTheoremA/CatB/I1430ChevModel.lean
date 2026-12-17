@@ -6,7 +6,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
@@ -38,6 +37,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -260,8 +260,6 @@ abbrev chE (ℓ : ℕ) : Subgroup ↥(StatedSp ℓ (ZMod 2)) := (chTrip ℓ).ran
 theorem chE_card {ℓ : ℕ} (hℓ : 3 ≤ ℓ) : Nat.card (chE ℓ) = 3 ^ 3 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective (chTrip_injective hℓ)).toEquiv, Nat.card_eq_fintype_card]
   rfl
-
-theorem chTrip_cube : ∀ x : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3), x ^ 3 = 1 := by decide
 
 theorem chE_isElemAbelian {ℓ : ℕ} : IsElemAbelian 3 (chE ℓ) := by
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩

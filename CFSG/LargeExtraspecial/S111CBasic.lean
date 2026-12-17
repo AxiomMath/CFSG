@@ -36,6 +36,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -44,18 +46,6 @@ namespace CFSG.LargeExtraspecial.S11
 open Subgroup
 
 variable {H : Type*} [Group H]
-
-theorem mem_normalizer_inf {U V : Subgroup H} {x : H} (hU : x ∈ normalizer (U : Set H))
-    (hV : x ∈ normalizer (V : Set H)) : x ∈ normalizer ((U ⊓ V : Subgroup H) : Set H) := by
-  rw [mem_normalizer_iff] at hU hV ⊢
-  intro w
-  rw [mem_inf, mem_inf, hU w, hV w]
-
-theorem mem_normalizer_sSup {s : Set (Subgroup H)} {x : H}
-    (hx : ∀ L ∈ s, x ∈ normalizer (L : Set H)) :
-    x ∈ normalizer ((sSup s : Subgroup H) : Set H) := by
-  rw [mem_normalizer_iff_map_conj_eq, (gc_map_comap _).l_sSup, sSup_eq_iSup]
-  exact iSup_congr fun L => iSup_congr fun hL => mem_normalizer_iff_map_conj_eq.mp (hx L hL)
 
 theorem isPGroup_sSup_of_le_normalizer [Finite H] {p : ℕ} {𝒦 : Set (Subgroup H)}
     (hp : ∀ K ∈ 𝒦, IsPGroup p K) (hn : ∀ K ∈ 𝒦, ∀ L ∈ 𝒦, K ≤ normalizer (L : Set H)) :
@@ -67,7 +57,7 @@ theorem isPGroup_sSup_of_le_normalizer [Finite H] {p : ℕ} {𝒦 : Set (Subgrou
   · intro K t hK hts _ ih
     rw [sSup_insert]
     exact (hp K hK).to_sup_of_normal_right' ih fun x hx =>
-      mem_normalizer_sSup fun L hL => hn K hK L (hts hL) hx
+      mem_normalizer_sSup_of_forall fun L hL => hn K hK L (hts hL) hx
 
 theorem le_normalizer_of_weaklyClosed {p : ℕ} [Fact p.Prime] {P L : Subgroup H} [Finite P]
     (hP : IsPGroup p P) (hLP : L ≤ P)
@@ -82,7 +72,7 @@ theorem le_normalizer_of_weaklyClosed {p : ℕ} [Fact p.Prime] {P L : Subgroup H
     exact mem_subgroupOf.mp h
   by_contra hne
   have hlt := Group.normalizerCondition_of_isNilpotent N (lt_top_iff_ne_top.mpr hne)
-  obtain ⟨x, hxN, hxn⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxn⟩ := exists_mem_notMem_of_lt hlt
   apply hxn
   rw [mem_subgroupOf, mem_normalizer_iff_map_conj_eq]
   apply hwc x x.2

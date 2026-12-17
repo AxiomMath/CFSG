@@ -34,7 +34,7 @@ theorem matTableOK_spec {st : BFSState} {t : Array V4} {T : Table} {n c : ℕ}
     have := Nat.lt_div_mul_add (a := i) hbpos
     rw [Nat.add_mul, one_mul]
     exact this
-  have hp := allIn_eq_true.1 hblk i hlo hhi
+  have hp := KS.PK.mth_allIn_iff.1 hblk i hlo hhi
   simp only [Bool.and_eq_true, decide_eq_true_eq, Key.beq_iff, freshTable_eq] at hp
   exact hp
 

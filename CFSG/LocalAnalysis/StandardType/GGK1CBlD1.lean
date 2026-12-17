@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGK1CCoDefs
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlDefs
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlIdx
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlRank
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -66,7 +68,7 @@ private lemma ggK1D1_selfDualSum_zero {p nf r : ℕ} {K : Type} [Field K] [Finit
     have h1 : 1 ≤ h.natDegree := by
       have h0 : h.natDegree ≠ 0 := fun h0 =>
         (irreducible_of_mem_primaryFactors (hP₀.1 h hh).1).not_isUnit
-          (CFSG.RankThree.PartOne.KCOrthogonal.isUnit_of_natDegree_eq_zero_of_ne_zero
+          (isUnit_of_natDegree_eq_zero_of_ne_zero
             (irreducible_of_mem_primaryFactors (hP₀.1 h hh).1).ne_zero h0)
       omega
     calc primaryMultiplicity (spEnd x) h = 1 * primaryMultiplicity (spEnd x) h := (one_mul _).symm
@@ -101,7 +103,7 @@ private lemma ggK1D1_primaryComponent_ne_bot {K V : Type*} [Field K] [AddCommGro
     rw [hb, natDegree_mul hmon.ne_zero hb0]
     have ha0 : a.natDegree ≠ 0 := fun h =>
       hirr.not_isUnit
-        (CFSG.RankThree.PartOne.KCOrthogonal.isUnit_of_natDegree_eq_zero_of_ne_zero hirr.ne_zero h)
+        (isUnit_of_natDegree_eq_zero_of_ne_zero hirr.ne_zero h)
     have ha1 : 0 < a.natDegree := Nat.pos_of_ne_zero ha0
     omega
   exact (Polynomial.not_dvd_of_natDegree_lt hb0 hlt) hdvd2
@@ -132,8 +134,8 @@ private lemma ggK1D1_headD_ne_zero_of_mem_X_sub_one {p nf r : ℕ} {K : Type} [F
     (hX : (X - 1 : K[X]) ∈ primaryFactors (spEnd x)) : m.headD 0 ≠ 0 := by
   intro h0
   have hne : primaryComponent (spEnd x) (X - 1) ≠ ⊥ :=
-    ggK1D1_primaryComponent_ne_bot CFSG.RankThree.Classical.irreducible_X_sub_one
-      CFSG.RankThree.Classical.monic_X_sub_one (mem_primaryFactors.mp hX).2.2
+    ggK1D1_primaryComponent_ne_bot irreducible_X_sub_one
+      monic_X_sub_one (mem_primaryFactors.mp hX).2.2
   have hpos : 1 ≤ Module.finrank K (primaryComponent (spEnd x) (X - 1)) :=
     Submodule.one_le_finrank_iff.mpr hne
   obtain ⟨s, hs, _⟩ := hblocks.rank
@@ -187,8 +189,8 @@ theorem ggK1CBl_comm_join_d1 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
       intro h0
       by_contra hnot
       have hbot := CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-        (y := spEnd x) (a := X - 1) CFSG.RankThree.Classical.irreducible_X_sub_one
-        CFSG.RankThree.Classical.monic_X_sub_one hnot
+        (y := spEnd x) (a := X - 1) irreducible_X_sub_one
+        monic_X_sub_one hnot
       have : m.headD 0 = 0 := by rw [hm.head_eq, hbot]; simp
       exact h0 this
     have hheadX : (X - 1 : K[X]) ∈ primaryFactors (spEnd x) → m.headD 0 ≠ 0 :=
@@ -235,7 +237,7 @@ theorem ggK1CBl_comm_join_d1 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
               · have hcoeff : k.1.coeff 0 ≠ 0 :=
                   ggK1D1_coeff_zero_ne_of_reciprocal_ne_zero
                     (by rw [← hk]
-                        exact CFSG.RankThree.Classical.monic_X_sub_one.ne_zero)
+                        exact monic_X_sub_one.ne_zero)
                 have hinv := ggK1D1_reciprocal_reciprocal
                   (monic_of_mem_primaryFactors (hP.1 k.1 k.2).1) hcoeff
                 have hk1 : k.1 = X - 1 := by
@@ -270,7 +272,7 @@ theorem ggK1CBl_comm_join_d1 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
               have hpos : 0 < h.natDegree := by
                 have h0 : h.natDegree ≠ 0 := fun h0 =>
                   (irreducible_of_mem_primaryFactors hh).not_isUnit
-                    (CFSG.RankThree.PartOne.KCOrthogonal.isUnit_of_natDegree_eq_zero_of_ne_zero
+                    (isUnit_of_natDegree_eq_zero_of_ne_zero
                       (irreducible_of_mem_primaryFactors hh).ne_zero h0)
                 exact Nat.pos_of_ne_zero h0
               apply Nat.pos_of_ne_zero
@@ -377,8 +379,8 @@ theorem ggK1CBl_witness_d1 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
         have hmemX : (X - 1 : K[X]) ∈ primaryFactors (spEnd x) := by
           by_contra hnot
           have hbot := CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-            (y := spEnd x) (a := X - 1) CFSG.RankThree.Classical.irreducible_X_sub_one
-            CFSG.RankThree.Classical.monic_X_sub_one hnot
+            (y := spEnd x) (a := X - 1) irreducible_X_sub_one
+            monic_X_sub_one hnot
           have : m.headD 0 = 0 := by rw [hm.head_eq, hbot]; simp
           exact u.2 this
         have hpos : 1 ≤ m.headD 0 := Nat.pos_of_ne_zero u.2

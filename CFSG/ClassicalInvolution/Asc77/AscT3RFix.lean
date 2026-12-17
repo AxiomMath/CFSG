@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate10C
 public import CFSG.ClassicalInvolution.Asc77.AscT3CII9Eps
 public import CFSG.ClassicalInvolution.AschTight.Lemma33
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -162,14 +164,6 @@ theorem natCard_fixField {σ : F ≃+* F} (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1)
   rw [hord] at h
   exact h
 
-theorem ringChar_ne_two_of_odd (hF : Odd (Nat.card F)) : ringChar F ≠ 2 := by
-  have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hF
-  intro h
-  apply h2
-  have : (2 : F) = ((ringChar F : ℕ) : F) := by rw [h]; norm_num
-  rw [this]
-  exact ringChar.Nat.cast_ringChar
-
 theorem odd_natCard_fixField (hF : Odd (Nat.card F)) {σ : F ≃+* F} (hσ2 : σ * σ = 1)
     (hσ1 : σ ≠ 1) : Odd (Nat.card (fixField σ)) := by
   have h := natCard_fixField hσ2 hσ1
@@ -182,7 +176,7 @@ theorem natCard_sylow_eq_two_mul {σ : F ≃+* F} (hσ2 : σ * σ = 1) (hσ1 : �
   have hq := natCard_fixField hσ2 hσ1
   have hodd := odd_natCard_fixField hF hσ2 hσ1
   have hgt : 1 < Nat.card (fixField σ) := Finite.one_lt_card
-  rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity, card_sl2_eq, card_sl2_eq, hq,
+  rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity, card_specialLinearGroup_two, card_specialLinearGroup_two, hq,
     factorization_two_sl2_sq _ hodd hgt, pow_succ, mul_comm]
 
 end Card
@@ -227,7 +221,7 @@ theorem quaternion_of_sylow_fix (hF : Odd (Nat.card F)) {σ : F ≃+* F} (hσ2 :
     rw [hQ₀card, hcard, hcardfix]
   let S₀ : Sylow 2 SL(2, fixField σ) := Sylow.ofCard Q₀ hS
   have hchar : ringChar (fixField σ) ≠ 2 :=
-    ringChar_ne_two_of_odd (odd_natCard_fixField hF hσ2 hσ1)
+    ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card (odd_natCard_fixField hF hσ2 hσ1)
   obtain ⟨k, hk, ⟨eq⟩⟩ := specialLinearGroup_sylow_quaternion (fixField σ) hchar S₀
   have e1 : ↥Ph ≃* ↥Ph' :=
     Subgroup.equivMapOfInjective Ph (γ⁻¹ : MulAut SL(2, F)).toMonoidHom (γ⁻¹).injective

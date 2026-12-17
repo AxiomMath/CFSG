@@ -61,8 +61,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.C1GNSolvConnect
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
@@ -94,7 +92,6 @@ import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 import CFSG.RankThree.PartOne.Q1327T.Defs
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115
 import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -110,8 +107,6 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.Sporadic.Schreier.J4SNoCompCover
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
 import CFSG.Walter.W67.Statements
 
 public section
@@ -150,7 +145,7 @@ theorem uc22s2114u4_isU4_bar2 (hGA : GriessAllModelsStatement) {M L : Subgroup G
   exact CFSG.Blueprint.LieModel.of_mulEquiv e hX
 
 theorem uc22s2114u4_Z_le_pCoreOf (D : Data G) : D.Z ≤ pCoreOf 2 D.M :=
-  (uc22main1_Z_le_U D).trans
+  (Data.Z_le_U D).trans
     ((CFSG.LocalAnalysis.RankThreeUC.uCore_le_and_isElemAbelian D.standing.charTwo
       D.maxLocal.1 D.sylowM).1.trans inf_le_left)
 
@@ -268,7 +263,7 @@ theorem uc22s2114u4_calCGS_le (hK2 : KU45Syl3) {D : Data G}
   have key : ∀ y ∈ normalizer (proofS D : Set G), ∀ x ∈ C, y * x * y⁻¹ ∈ C := by
     intro y hy x hx
     have h1 : x ∈ (C.subgroupOf (proofS D)).map (proofS D).subtype := by rw [hCmap]; exact hx
-    have h2 := uc22br4_conj_mem_map_of_characteristic (D := C.subgroupOf (proofS D)) hy h1
+    have h2 := conj_mem_map_of_characteristic' (D := C.subgroupOf (proofS D)) hy h1
     rwa [hCmap] at h2
   have hNC : normalizer (proofS D : Set G) ≤ normalizer (C : Set G) := by
     intro y hy

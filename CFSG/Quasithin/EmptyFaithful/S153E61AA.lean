@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -72,9 +73,6 @@ theorem flag_trans {x f x' f' : Fin 3 → ZMod 2} (hx : x ≠ 0) (hf : f ≠ 0) 
   · rw [← h13, Matrix.mulVec_mulVec, Matrix.mul_assoc, h12, Matrix.mul_one, h23]
   · rw [← h14, Matrix.transpose_mul, Matrix.mulVec_mulVec, Matrix.mul_assoc, ← Matrix.transpose_mul, h12,
       Matrix.transpose_one, Matrix.mul_one, h24]
-
-theorem exists_flag_dual : ∀ x : Fin 3 → ZMod 2, x ≠ 0 → ∃ f : Fin 3 → ZMod 2, f ≠ 0 ∧ f ⬝ᵥ x = 0 := by
-  decide
 
 theorem exists_flag_nat : ∀ f : Fin 3 → ZMod 2, f ≠ 0 → ∃ x : Fin 3 → ZMod 2, x ≠ 0 ∧ f ⬝ᵥ x = 0 := by
   decide

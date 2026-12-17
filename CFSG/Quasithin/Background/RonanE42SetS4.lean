@@ -1,5 +1,6 @@
 module
 public import CFSG.Quasithin.Background.RonanE42SetS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 public section
 namespace CFSG.Quasithin.RonanE42.Gen
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.Quasithin.RonanE42
@@ -127,7 +128,7 @@ theorem cen_le_fStarPre_of_stab {V : Type} [CommGroup V] {ρ : G →* MulAut V} 
   have hn : K ≤ Subgroup.normalizer (((C ⊔ X) ⊔ T : Subgroup G) : Set G) := by
     rw [sup_eq_left.2 hTCX]
     intro g hg
-    refine mem_normalizer_of_conj_mem (K := K) (fun h hh y hy => ?_) hg
+    refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := K) (fun h hh y hy => ?_) hg
     have hle : C ⊔ X ≤ (C ⊔ X).comap (MulAut.conj h).toMonoidHom := by
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
       · rw [Subgroup.mem_comap]

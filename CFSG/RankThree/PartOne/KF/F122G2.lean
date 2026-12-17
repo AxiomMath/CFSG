@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.F122ExcEngine
 public import CFSG.RankThree.PartOne.S11c.Sec66G2
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Geck
 public import CFSG.RankThree.PartOne.KF.F122Sp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -11,27 +11,13 @@ public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.SeitzReduction.SymplecticPilot
 
 section Arith
-
-theorem not_three_dvd_two_pow_odd_sub_one (a : ℕ) : ¬ 3 ∣ 2 ^ (2 * a + 1) - 1 := by
-  have h4 : 4 ^ a % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, show (2 : ℕ) ^ 2 = 4 by norm_num, h4]
-  rw [Nat.dvd_iff_mod_eq_zero]
-  generalize 2 ^ (2 * a + 1) = x at h2 ⊢
-  omega
-
-theorem three_dvd_two_pow_even_sub_one (j : ℕ) : 3 ∣ 2 ^ (2 * j) - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 j
-  rw [one_pow] at h
-  rwa [pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
 
 abbrev lagThreeVal (j : ℕ) : ℕ := (2 ^ j - 1).factorization 3
 
@@ -40,8 +26,8 @@ theorem factorization_three_two_pow_sub_two_pow {d i : ℕ} (hi : i < d) :
   have hfac : 2 ^ d - 2 ^ i = 2 ^ i * (2 ^ (d - i) - 1) := by
     rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' hi.le]
   have h1 : 1 < 2 ^ (d - i) := Nat.one_lt_two_pow (by omega)
-  rw [hfac, Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
+  rw [hfac, Nat.factorization_mul (by positivity) (by omega), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization Nat.prime_two,
     Finsupp.single_eq_of_ne (by norm_num), smul_zero, zero_add]
 
 theorem factorization_three_prod_two_pow_sub_two_pow (d : ℕ) :
@@ -51,7 +37,7 @@ theorem factorization_three_prod_two_pow_sub_two_pow (d : ℕ) :
     intro i _
     have : 2 ^ (i : ℕ) < 2 ^ d := Nat.pow_lt_pow_right (by norm_num) i.2
     omega
-  rw [Nat.factorization_prod hne, Finset.sum_apply']
+  rw [Nat.factorization_prod hne, _root_.sum_apply]
   rw [Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) =>
     factorization_three_two_pow_sub_two_pow i.2]
   rw [Fin.sum_univ_eq_sum_range (fun i => lagThreeVal (d - i)) d,
@@ -89,10 +75,10 @@ theorem factorization_three_card_sp_two (m : ℕ) :
     have : 1 < 2 ^ (2 * j) := Nat.one_lt_two_pow (by rw [Finset.mem_Icc] at hj; omega)
     omega
   have hprod : ∏ j ∈ Finset.Icc 1 m, (2 ^ (2 * j) - 1) ≠ 0 := Finset.prod_ne_zero_iff.2 hne
-  rw [Nat.factorization_mul (by positivity) hprod, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
+  rw [Nat.factorization_mul (by positivity) hprod, add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization Nat.prime_two,
     Finsupp.single_eq_of_ne (by norm_num), smul_zero, zero_add, Nat.factorization_prod hne,
-    Finset.sum_apply', sum_Icc_lagThreeVal]
+    _root_.sum_apply, sum_Icc_lagThreeVal]
 
 theorem not_dvd_prod_two_pow_sub_two_pow {m d : ℕ} (hm : 1 ≤ m) (hd : d + 1 ≤ 2 * m) :
     ¬ (2 ^ (m ^ 2) * ∏ j ∈ Finset.Icc 1 m, (2 ^ (2 * j) - 1)) ∣
@@ -120,7 +106,7 @@ theorem not_dvd_prod_two_pow_sub_two_pow {m d : ℕ} (hm : 1 ≤ m) (hd : d + 1 
   have hpos : 0 < lagThreeVal (2 * (k + 1)) := by
     have h1 : 1 < 2 ^ (2 * (k + 1)) := Nat.one_lt_two_pow (by omega)
     exact Nat.Prime.factorization_pos_of_dvd Nat.prime_three (by omega)
-      (three_dvd_two_pow_even_sub_one _)
+      (three_dvd_two_pow_two_mul_sub_one _)
   omega
 
 end Arith

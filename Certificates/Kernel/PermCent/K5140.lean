@@ -15,6 +15,7 @@ public import CFSG.Certificates.Kernel.PermCent.CodeTabSound
 public import Certificates.Kernel.PermCent.KG5122
 import Certificates.Kernel.Misc.Perm.HexCmd
 meta import Certificates.Data.Kernel.PermCent.L34OrbA
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -497,7 +498,7 @@ theorem walkC_of_blocks {n : Nat} [Small n] (body : CV n → Bool) (L : List (Li
   obtain _ | ⟨⟨T, M⟩, tl⟩ := L
   · exact absurd rfl hne
   · rw [walkC_cons]
-    refine PkEnum.all_of_chunks T _ c m hlen fun j hj => ?_
+    refine all_of_keyChunks T _ c m hlen fun j hj => ?_
     have hj' := h j hj
     rw [walkC_cons] at hj'
     exact hj'

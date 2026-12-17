@@ -119,7 +119,7 @@ theorem card_elemAbelian_le_four (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2)
         dgU g (z : GL (Fin 3) K) 0 * dgU g (z : GL (Fin 3) K) 1 := by
       intro z
       have hp := dgU_prod (hg z z.2)
-        (CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.1.2)
+        (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.1.2)
       rw [Fin.prod_univ_three] at hp
       have h0 := (hsq z).1
       have h1 := (hsq z).2
@@ -148,15 +148,6 @@ theorem card_elemAbelian_le_four (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     nlinarith [this, Nat.zero_le (Nat.card {e : K // e = 1 ∨ e = -1})]
   omega
 
-
-theorem two_ne_zero_of_unitaryFieldData (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2) :
-    (2 : K) ≠ 0 := by
-  have : CharP K p := hU.charP
-  have : Fact p.Prime := ⟨hU.prime⟩
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hU.prime Nat.prime_two).mp h')
 
 theorem exists_sign_neg_oneU (hU : UnitaryFieldData p f K)
     {A : Subgroup (StatedProj (unitarySU p f K 3))} (hA : IsElemAbelian 2 A)
@@ -192,8 +183,8 @@ theorem exists_sign_neg_oneU (hU : UnitaryFieldData p f K)
     refine dgU_inj (hg x x.2) (hg y y.2) fun l => ?_
     have := sign_vectors_eq (dgU g (x : GL (Fin 3) K)) (dgU g (y : GL (Fin 3) K))
       (hsqx x x.2) (hsqx y y.2)
-      (dgU_prod (hg x x.2) (CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.1.2))
-      (dgU_prod (hg y y.2) (CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU y.1.2))
+      (dgU_prod (hg x x.2) (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.1.2))
+      (dgU_prod (hg y y.2) (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated y.1.2))
       hij (hone x x.2) (hone y y.2) hxy'
     exact congrFun this l
   have h1 := Nat.card_le_card_of_injective φ hφ
@@ -209,7 +200,7 @@ theorem isDiagU_of_commute (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     IsDiagU g h := by
   intro i j hij
   obtain ⟨x, hx, hxij⟩ := exists_sign_neg_oneU hU hA hA4 hg hij
-  have hK2 := two_ne_zero_of_unitaryFieldData hU hp2
+  have hK2 := ComponentClassification.Burgoyne.B.utwo_ne_zero hU hp2
   have hcomm : (g * h * g⁻¹) * (g * (x : GL (Fin 3) K) * g⁻¹) =
       (g * (x : GL (Fin 3) K) * g⁻¹) * (g * h * g⁻¹) := by
     calc (g * h * g⁻¹) * (g * (x : GL (Fin 3) K) * g⁻¹)

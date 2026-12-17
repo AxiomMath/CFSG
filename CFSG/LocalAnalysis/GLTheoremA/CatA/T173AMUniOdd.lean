@@ -39,7 +39,7 @@ theorem uni_odd_case {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : S
     have h1 : p ∣ 2 ^ 2 := by simpa using hpd
     have h2 : p ∣ 2 := hp.dvd_of_dvd_pow h1
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-  have : CharP F 2 := charP_two_of_card (n := 2 * n) (by omega)
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (n := 2 * n) (by omega)
     (by rw [hF, ← pow_mul, mul_comm])
   have hpF2 : p ∣ Nat.card F - 1 := by
     have h2 : Nat.card F - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by

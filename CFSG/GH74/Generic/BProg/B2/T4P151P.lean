@@ -4,6 +4,14 @@ public import CFSG.GH74.Generic.BProg.B2.T4P151L
 public import CFSG.GH74.Generic.BProg.B2.ShapeGenS13
 public import CFSG.GH74.Generic.S3.L3Cover
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicQuot
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Models.Blueprint
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -15,12 +23,12 @@ open scoped commutatorElement
 
 theorem genInner_of_isL3Odd {J : Type} [Group J] (h : IsL3Odd J) : GenLocL5Out.GenInner J := by
   obtain ⟨p, f, hp, hp2, hm | hm⟩ := h
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4OutCore.stated_PSL hm
     let ψ : J ≃* CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F :=
       e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))
     exact GenLocL5Out.GenInner.of_mulEquiv ψ.symm (ShapeGenS13.genInner_projectiveSL3 hp hp2 hF)
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := T4OutCore.stated_PSU hm
     exact GenLocL5Out.GenInner.of_mulEquiv e.symm (ShapeGenS13.genInner_statedSU3 hp hp2 hK)
 
 section Cover
@@ -46,14 +54,14 @@ theorem sup_centralizer_eq_top_of_L3 (hq : IsQuasisimple L) (hT : IsL3Odd (L ⧸
   set E : Subgroup L := zpowers u₁ ⊔ zpowers u₂ with hEdef
   have hc₁₂ : ∀ h ∈ zpowers u₁, h * u₂ = u₂ * h := by
     intro h hh
-    obtain h' | h' := mem_zpowers_invol h₁ hh
+    obtain h' | h' := eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ hh
     · rw [h']; simp
     · rw [h']; exact h₁₂
   have hEel : CFSG.IsElementaryAbelian 2 ↥E :=
-    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (isElementaryAbelian_zpowers_invol h₁) h₂ hc₁₂
+    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers h₁) h₂ hc₁₂
   have hE4 : Nat.card ↥E = 4 := card_four h₁ h₂ h₁₂ h₁1 h₂1 hne
   have hrank : pRank 2 ↥E = 2 := by
-    have h1 := WeakSigGen.card_eq_two_pow_pRank hEel
+    have h1 := C3.Layer1.Back.card_eq_two_pow_pRank hEel
     rw [hE4] at h1
     have h2 : 2 ^ pRank 2 ↥E = 2 ^ 2 := by rw [← h1]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
@@ -83,7 +91,7 @@ theorem sup_centralizer_eq_top_of_L3 (hq : IsQuasisimple L) (hT : IsL3Odd (L ⧸
   refine eq_top_iff.2 (hsup.symm.le.trans ?_)
   refine iSup₂_le fun b hb => ?_
   obtain ⟨hbE, hbZ⟩ := hb
-  rcases mem_four h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
+  rcases Stage2.Local.P27.mem_sup_zpowers_invol h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
   · exact absurd (Subgroup.one_mem _) hbZ
   · exact le_sup_left.trans le_sup_left
   · exact le_sup_right.trans le_sup_left
@@ -95,12 +103,12 @@ theorem odd_card_center_of_isL3Odd (hGA : CFSG.ComponentClassification.TBLit.Gri
   have hM : Odd (Nat.card (hopfMultiplier (L ⧸ center L))) := by
     rcases hm with hm | hm
     · have hm' : CFSG.Models.LieModel (L ⧸ center L) .PSL 3 p f :=
-        models_of_blueprint_of_ne_zero (by norm_num) hm
-      rw [S3.card_hopfMultiplier_psl_three hGA hp2 hm']
+        Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
+      rw [LU.Local.card_hopfMultiplier_psl_three hGA hp2 hm']
       exact odd_gcd_of_odd_left (by decide)
     · have hm' : CFSG.Models.LieModel (L ⧸ center L) .PSU 3 p f :=
-        models_of_blueprint_of_ne_zero (by norm_num) hm
-      rw [S3.card_hopfMultiplier_psu_three hGA hm']
+        Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
+      rw [LU.Local.card_hopfMultiplier_psu_three hGA hm']
       exact odd_gcd_of_odd_left (by decide)
   have hperf : Group.IsPerfect L := hq.1
   have hd := card_ker_dvd_hopfMultiplier hperf (QuotientGroup.mk' (center L)) (QuotientGroup.mk'_surjective _)
@@ -123,25 +131,9 @@ theorem le_sup_of_top {L : Subgroup X} {u₁ u₂ : ↥L}
   have hx' : (⟨x, hx⟩ : ↥L) ∈ (⊤ : Subgroup ↥L) := Subgroup.mem_top _
   rw [← h] at hx'
   have h1 := Subgroup.mem_map_of_mem L.subtype hx'
-  rw [Subgroup.map_sup, Subgroup.map_sup, B3aG.map_subtype_centralizer, B3aG.map_subtype_centralizer,
-    B3aG.map_subtype_centralizer] at h1
+  rw [Subgroup.map_sup, Subgroup.map_sup, fi24OutR_map_centralizer, fi24OutR_map_centralizer,
+    fi24OutR_map_centralizer] at h1
   exact h1
-
-theorem odd_card_center_of_noInvol {J : Subgroup X}
-    (hJZ : ∀ z ∈ J, (∀ l ∈ J, z * l = l * z) → z * z = 1 → z = 1) : Odd (Nat.card ↥(center ↥J)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hev
-  rw [Nat.not_odd_iff_even] at hev
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.1 hev)
-  have hzz : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
-  have hzc : ∀ l ∈ J, ((z : ↥J) : X) * l = l * z := by
-    intro l hl
-    have := Subgroup.mem_center_iff.1 z.2 ⟨l, hl⟩
-    exact (congrArg Subtype.val this).symm
-  have h1 := hJZ ((z : ↥J) : X) (z : ↥J).2 hzc (congrArg (fun w : ↥(center ↥J) => ((w : ↥J) : X)) hzz)
-  have hz1 : z = 1 := Subtype.ext (Subtype.ext h1)
-  rw [hz1, orderOf_one] at hz
-  omega
 
 theorem eq_of_centralizes {σ : X} {L J : Subgroup X} (hL : IsComponent L) (hc : ∀ l ∈ L, l * σ = σ * l)
     (hJ : IsCompIn (centralizer ({σ} : Set X)) J) (hJL : J ≤ L) : J = L := by
@@ -162,27 +154,6 @@ theorem eq_of_centralizes {σ : X} {L J : Subgroup X} (hL : IsComponent L) (hc :
       exact (Subgroup.commutator_mono le_rfl hle).trans h.le
     have := CFSG.LocalCores.isQuasisimple_nontrivial hJq
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this hbot
-
-omit [Finite X] in
-theorem exists_mul_of_mem_sup' {H K : Subgroup X} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {g : X}
-    (hg : g ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, g = h * k := by
-  let S : Subgroup X :=
-    { carrier := {g | ∃ h ∈ H, ∃ k ∈ K, g = h * k}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, k₁ * k₂, mul_mem hk₁ hk₂, ?_⟩
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [← hc h₂ hh₂ k₁ hk₁]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, inv_mem hh, k⁻¹, inv_mem hk, ?_⟩
-        calc (h * k)⁻¹ = (k * h)⁻¹ := by rw [hc h hh k hk]
-          _ = h⁻¹ * k⁻¹ := by group }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, one_mem _, by simp⟩)
-    (fun k hk => ⟨1, one_mem _, k, hk, by simp⟩)
-  exact hle hg
 
 theorem le_sup_of_diag (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels) {σ : X}
     (hσ : orderOf σ = 2) {L J : Subgroup X} (hL : IsComponent L) (hne : L.map (MulAut.conj σ).toMonoidHom ≠ L)
@@ -217,7 +188,7 @@ theorem le_sup_of_diag (hGA : CFSG.ComponentClassification.TBLit.GriessMultiplie
   have hJdec : ∀ j ∈ J, ∃ l : ↥L, ∃ z ∈ L ⊓ L', j = δ l * z := by
     intro j hj
     have hjsup : j ∈ L ⊔ L' := by rw [hL'eq]; exact hJL hj
-    obtain ⟨l, hl, m, hm, rfl⟩ := exists_mul_of_mem_sup' hcomm hjsup
+    obtain ⟨l, hl, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hjsup
     have hjσ : l * m * σ = σ * (l * m) := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hj)
     have hl₀L : σ⁻¹ * m * σ ∈ L := hconjL m hm
     have hm' : m = σ⁻¹ * (σ⁻¹ * m * σ) * σ := by
@@ -265,7 +236,7 @@ theorem le_sup_of_diag (hGA : CFSG.ComponentClassification.TBLit.GriessMultiplie
     obtain ⟨l₁, z₁, hz₁, rfl⟩ := hJdec j₁ hj₁
     obtain ⟨l₂, z₂, hz₂, rfl⟩ := hJdec j₂ hj₂
     have hzz : z₁ * z₂ = z₂ * z₁ := hcomm z₁ (Subgroup.mem_inf.1 hz₁).1 z₂ (Subgroup.mem_inf.1 hz₂).2
-    rw [CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_of_commute (hzc z₁ hz₁ l₂) hzz
+    rw [commutatorElement_mul_mul (hzc z₁ hz₁ l₂) hzz
       (hzc z₂ hz₂ l₁)]
     exact ⟨⁅l₁, l₂⁆, map_commutatorElement δ l₁ l₂⟩
   have hRC : δ.range ≤ centralizer ({σ} : Set X) := by
@@ -290,7 +261,7 @@ theorem le_sup_of_diag (hGA : CFSG.ComponentClassification.TBLit.GriessMultiplie
   have hRq : IsQuasisimple ↥δ.range :=
     CFSG.LocalCores.isQuasisimple_of_surjective hL.1 δ.rangeRestrict δ.rangeRestrict_surjective hδker'
   have hJeq : J = δ.range := by
-    have hJsub : (J.subgroupOf δ.range).IsSubnormal := TwoThin.isSubnormal_inf_subgroupOf hJ.2.2 hRC
+    have hJsub : (J.subgroupOf δ.range).IsSubnormal := isSubnormal_inf_subgroupOf hJ.2.2 hRC
     have hJc : IsComponent (J.subgroupOf δ.range) :=
       ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJR).symm hJq, hJsub⟩
     have htop : IsComponent (⊤ : Subgroup ↥δ.range) :=
@@ -309,7 +280,7 @@ theorem le_sup_of_diag (hGA : CFSG.ComponentClassification.TBLit.GriessMultiplie
   obtain ⟨eL⟩ := CFSG.LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hL.1 δ.rangeRestrict
     δ.rangeRestrict_surjective hδker'
   have hLT : IsL3Odd (↥L ⧸ center ↥L) :=
-    P151Model.isL3Odd_equiv ((CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr
+    isL3Odd_of_mulEquiv ((CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr
       (MulEquiv.subgroupCongr hJeq)).trans eL.symm) hJT
   have hZodd : Odd (Nat.card ↥(center ↥L)) := odd_card_center_of_isL3Odd hGA hL.1 hLT
   have hlift : ∀ e ∈ J, e * e = 1 → ∃ u : ↥L, u * u = 1 ∧ δ u = e := by

@@ -15,7 +15,7 @@ theorem exists_cut {m : ℕ} (P : Subgroup (S2 m)) (hB : upperTriangular m (ZMod
   obtain ⟨hPeq, -⟩ := borel_overgroups P hB
   by_cases hI : borelOvergroupCuts P = ∅
   · exact absurd (by rw [hPeq, hI, flagStabilizer_empty]) hP
-  · obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.2 hI
+  · obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.1 hI
     have ⟨hi1, him, _⟩ := hi
     refine ⟨i, hi1, him, fun g hg => ?_⟩
     have hg' : g ∈ flagStabilizer m (ZMod 2) (borelOvergroupCuts P) := by rwa [← hPeq]
@@ -115,10 +115,10 @@ theorem Cfg.false_of_small (hc : Cfg R E y) {m : ℕ} (hm : 1 ≤ m) (hm2 : m �
   have hcard : Nat.card (S2 m) = 1 ∨ Nat.card (S2 m) = 6 := by
     interval_cases m
     · left
-      rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL_zmod_two (by norm_num)]
+      rw [Quasithin.H13.card_sl_zmod_two_flag (by norm_num)]
       decide
     · right
-      rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL_zmod_two (by norm_num)]
+      rw [Quasithin.H13.card_sl_zmod_two_flag (by norm_num)]
       decide
   rcases hcard with h | h <;> rw [h] at hdvd <;> omega
 

@@ -20,7 +20,7 @@ theorem fzc_sy2_rank (hs : FzCSy2Str t rho Z E W Q) (hP : t ∈ ⁅Q, zpowers rh
   have hcard : Nat.card Q = 4 * Nat.card W := by rw [hs.card_Q, hs.card_W]
   by_cases hXW : X ≤ W
   · exact hs.W_rank X hXW
-  obtain ⟨x, hxX, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hXW
+  obtain ⟨x, hxX, hxW⟩ := not_le_iff_exists_mem_notMem.mp hXW
   have hxQ : x ∈ Q := hXQ hxX
   by_cases h2 : ∃ y ∈ X, y ∉ W ∧ y * x⁻¹ ∉ W
   · obtain ⟨y, hyX, hyW, hyx⟩ := h2

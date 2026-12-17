@@ -84,7 +84,7 @@ theorem slOrbitHom_lower {a b : Fin (Tag.rank .E6)}
     (slOrbitHom θ hθ hab (slLower k c) : e6Data_valid.minGroup k) =
       e6Data_valid.xm k (-Pi.single a 1) c * e6Data_valid.xm k (-Pi.single b 1) (θ c) := by
   change phiOrbit θ hab (slRankOne k a (slLower k c)) = _
-  rw [phiOrbit_apply, slRankOne_lower, sigma_xm_neg_single, rhoPerm_of_orbit hab]
+  rw [phiOrbit_apply, CentralExt.TwistedE6Closed.slRankOne_slLower, sigma_xm_neg_single, rhoPerm_of_orbit hab]
 
 theorem slOrbitHom_tv01 {a b : Fin (Tag.rank .E6)}
     (hab : (a = nd 2 ∧ b = nd 4) ∨ (a = nd 0 ∧ b = nd 5)) (c : k) :

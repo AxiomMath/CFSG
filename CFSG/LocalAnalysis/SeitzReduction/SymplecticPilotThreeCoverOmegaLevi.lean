@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOddModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOmega
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -93,7 +97,7 @@ theorem gramSUToSL_mem_blockDiagSL_of_mem_centralizer_uTwTorus (hk : 4 ≤ Nat.c
   have : Finite h.fixedField :=
     CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
   obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one_of_four_le hk
-  have hne := coe_units_ne_inv_of_ne_one hκ₀
+  have hne := units_ne_inv_of_ne_one hκ₀
   have e3 : ((κ₀ : h.fixedField) : K') ≠ (((κ₀⁻¹ : h.fixedFieldˣ) : h.fixedField) : K') :=
     fun e => hne (Subtype.ext e)
   have hd : uModelSU h hC₀ (tauSp (rootTorusHom h.fixedField 2 0 κ₀)) ∈ uTwTorus h hC₀ :=
@@ -244,7 +248,7 @@ theorem pieceCore_two_eq_map_lambdaU_of_N1 {f : ℕ} (hKc : Nat.card K = 2 ^ f) 
       Φ (uModelSU h hC₀ (statedSpMap (ι : K →+* h.fixedField) 2 (tauSp x))) =
         ((e.symm ((complSpEquiv 0 x : complSp K 0) : StatedSp 3 K) : L) : G)) :
     pieceCore e ({2} : Finset (Fin 3)) = (lambdaU h hC₀).range.map Φ := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : Finite K' := h.finite
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have hkK : Nat.card h.fixedField = Nat.card K := (Nat.card_congr ι.toEquiv).symm
@@ -271,7 +275,7 @@ theorem pieceCore_two_eq_map_lambdaU_of_N1 {f : ℕ} (hKc : Nat.card K = 2 ^ f) 
     (by
       rw [← UnitaryPilot.modelToG_sup]
       exact UnitaryPilot.modelToG_mono e leviTorusSp_two_le_sup),
-    perfectCore_inf_centralizer_eq_map hY]
+    F4Pilot.perfectCore_inf_centralizer_eq_map hY]
   have hTY := map_uModelSU_eq_of_N1 e 0 h hC₀ ι tauSp Φ hΦE hN1 (rootTorusSp K 0)
   rw [map_tauSp_rootTorusSp_eq ι, ← hΦ'] at hTY
   have hcore : perfectCore (centralizer ((Y.subgroupOf (neighbourCore e 0) :

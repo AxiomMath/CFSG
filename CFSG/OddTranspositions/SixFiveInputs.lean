@@ -1,6 +1,8 @@
 module
 
 public import CFSG.OddTranspositions.SixFiveNormal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -219,51 +221,6 @@ theorem zpow_eq_one_of_zpow_two_mul {c : G} (hodd : Odd (orderOf c)) {k : ℤ}
   exact orderOf_dvd_iff_zpow_eq_one.mp (Int.natCast_dvd.mpr h3)
 
 omit [Finite G] in
-theorem mul_zpow_conj {u w : G} (hu2 : u * u = 1) (hw2 : w * w = 1) (l : ℤ) :
-    u * (u * w) ^ l = (u * w) ^ (-l) * u := by
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
-  have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
-  have h1 : u * (u * w) * u⁻¹ = (u * w)⁻¹ := by
-    rw [mul_inv_rev, hui, hwi]
-    calc u * (u * w) * u = (u * u) * w * u := by group
-      _ = w * u := by rw [hu2, one_mul]
-  have h2 : u * (u * w) ^ l * u⁻¹ = (u * w) ^ (-l) := by
-    rw [← conj_zpow, h1, inv_zpow']
-  calc u * (u * w) ^ l = (u * (u * w) ^ l * u⁻¹) * u := by group
-    _ = (u * w) ^ (-l) * u := by rw [h2]
-
-omit [Finite G] in
-theorem closure_pair_normal_form {u w : G} (hu2 : u * u = 1) (hw2 : w * w = 1) {a : G}
-    (ha : a ∈ Subgroup.closure ({u, w} : Set G)) :
-    ∃ k : ℤ, a = (u * w) ^ k ∨ a = (u * w) ^ k * u := by
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
-  have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
-  have hc := mul_zpow_conj hu2 hw2
-  induction ha using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg_one, mul_inv_rev, hui, hwi, mul_assoc, hu2, mul_one]
-  | one => exact ⟨0, Or.inl (by simp)⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨k, rfl | rfl⟩ := ihx <;> obtain ⟨l, rfl | rfl⟩ := ihy
-    · exact ⟨k + l, Or.inl (by rw [zpow_add])⟩
-    · exact ⟨k + l, Or.inr (by rw [zpow_add]; group)⟩
-    · refine ⟨k - l, Or.inr ?_⟩
-      rw [mul_assoc, hc, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-    · refine ⟨k - l, Or.inl ?_⟩
-      rw [show (u * w) ^ k * u * ((u * w) ^ l * u) = (u * w) ^ k * (u * (u * w) ^ l) * u by group,
-        hc, sub_eq_add_neg, zpow_add]
-      rw [show (u * w) ^ k * ((u * w) ^ (-l) * u) * u = (u * w) ^ k * (u * w) ^ (-l) * (u * u) by
-        group, hu2, mul_one]
-  | inv x _ ih =>
-    obtain ⟨k, rfl | rfl⟩ := ih
-    · exact ⟨-k, Or.inl (by rw [zpow_neg])⟩
-    · refine ⟨k, Or.inr ?_⟩
-      rw [mul_inv_rev, hui, ← zpow_neg, hc, neg_neg]
-
-omit [Finite G] in
 theorem eq_one_or_eq_of_mem_closure_pair (hD : IsOddTransp D) {u w : G} (hu : u ∈ D)
     (hw : w ∈ D) (hnc : ¬ Commute u w) {a : G} (ha : a ∈ Subgroup.closure ({u, w} : Set G))
     (hau : Commute a u) : a = 1 ∨ a = u := by
@@ -279,7 +236,7 @@ theorem eq_one_or_eq_of_mem_closure_pair (hD : IsOddTransp D) {u w : G} (hu : u 
     rw [two_mul, zpow_add]
     nth_rewrite 1 [hk']
     rw [← zpow_add, neg_add_cancel, zpow_zero]
-  obtain ⟨k, rfl | rfl⟩ := closure_pair_normal_form hu2 hw2 ha
+  obtain ⟨k, rfl | rfl⟩ := s11s_mem_closure_pair_inv hu2 hw2 ha
   · exact Or.inl (key k hau.eq)
   · refine Or.inr ?_
     have h1 : (u * w) ^ k * u * u = u * ((u * w) ^ k * u) := hau.eq

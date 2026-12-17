@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -33,7 +37,7 @@ theorem lemI_sp (hK : Nat.card K = 2) (hm : 3 ≤ m) {Ã : Subgroup (StatedSp m 
           Subgroup (StatedSp m K))) := by
   classical
   have := SpFin.finite_statedSp_group (K := K) (m := m)
-  have := finite_units_end (K := K) (V := Fin m ⊕ Fin m → K)
+  have := finite_endUnits (k := K) (S := Fin m ⊕ Fin m → K)
   set Xg : Subgroup (Module.End K (Fin m ⊕ Fin m → K))ˣ := Ã.map (spLin m K) with hXg
   have hXiso := SpFin.isoSetup_map hÃ
   have hx₀ : spLin m K x ∈ Xg := ⟨x, hx, rfl⟩
@@ -45,7 +49,7 @@ theorem lemI_sp (hK : Nat.card K = 2) (hm : 3 ≤ m) {Ã : Subgroup (StatedSp m 
     rintro _ ⟨a, ha, rfl⟩ t ht
     exact hTÃ a ha t ht
   have hlem := SpFin.lemI hK spForm_nondegenerate spForm_isAlt.isRefl hXiso hx₀ hx₁ (n := m) hm
-    (SpFin.finrank_spSpace m) hcardX hT0 hTiso hTX
+    (GroupTheory.WeirSylow.finrank_quadPlus_space m) hcardX hT0 hTiso hTX
   rcases hlem with ⟨g, hgX, hgn, hgf⟩ | ⟨hdm, hX2⟩
   · left
     obtain ⟨b, hb, rfl⟩ := hgX
@@ -72,16 +76,6 @@ theorem lemI_sp (hK : Nat.card K = 2) (hm : 3 ≤ m) {Ã : Subgroup (StatedSp m 
 end LemI
 
 section Helpers
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {Ã U : Subgroup G}
-    (hUA : ∀ s ∈ Ã, ∀ u ∈ U, s * u * s⁻¹ ∈ U) {t : G} (ht : t ∈ Ã) :
-    t ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hUA t ht h hh, fun hh => ?_⟩
-  have h1 := hUA t⁻¹ (Ã.inv_mem ht) _ hh
-  have e : t⁻¹ * (t * h * t⁻¹) * t⁻¹⁻¹ = h := by group
-  rwa [e] at h1
 
 theorem mem_zpowers_symm {G : Type*} [Group G] [Finite G] {x t : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     (ht3 : t ^ 3 = 1) (ht1 : t ≠ 1) (h : t ∈ Subgroup.zpowers x) : x ∈ Subgroup.zpowers t := by
@@ -142,7 +136,7 @@ theorem inf_range_eq_bot_of_finrank_two (hK : Nat.card K = 2) {x : StatedSp m K}
   obtain ⟨v₁, hv₁, w', hw', rfl⟩ := OddIso.exists_fix_add_range (p := 3) ⟨1, by norm_num⟩
     (spEnd_pow hx3) v
   have hinv : ∀ a b, spForm m K ((spLin m K x : Module.End K _) a)
-      ((spLin m K x : Module.End K _) b) = spForm m K a b := fun a b => spEnd_isom x a b
+      ((spLin m K x : Module.End K _) b) = spForm m K a b := fun a b => CTP.spEnd_isometry x a b
   have h3 : spForm m K w v₁ = 0 := SpFin.rng_fix_orth (spForm m K) hinv hv₁ hw
   rw [map_add, h3, zero_add] at hv
   exact hv (hTiso w (hrT w hw) w' (hrT w' hw'))
@@ -168,7 +162,7 @@ theorem conclAt_of_six (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) +
       finrank K (LinearMap.range (spEnd x - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hx3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd x - 1)) = spFixedDim x := by
     rw [← blocks.fixed_eq]
@@ -222,7 +216,7 @@ theorem conclAt_of_six (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
       spFixedFactor_conj (Subgroup.mem_centralizer_singleton_iff.mpr (hbx s hs)) hu.2⟩
   obtain ⟨j, hjD, hjt⟩ := hj
   refine ⟨U, hU1, hU2, ?_, hUA, t, ?_, ht3, fun s hs => TableB.IsElemAbelian.comm hÃ hs htÃ,
-    mem_normalizer_of_conj_mem hUA htÃ, j, ?_, hjt⟩
+    d391nf_mem_normalizer hUA htÃ, j, ?_, hjt⟩
   · rw [hlay]
     exact inf_le_right
   · rw [hlay]

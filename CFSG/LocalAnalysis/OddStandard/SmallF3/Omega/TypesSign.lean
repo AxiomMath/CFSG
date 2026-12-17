@@ -2,6 +2,7 @@ module
 
 public import TauCeti.LinearAlgebra.QuadraticForm.RegularFormClass.Discriminant
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,15 +17,7 @@ instance instInvertibleTwoZMod3 : Invertible (2 : ZMod 3) := ⟨2, by decide, by
   map_one' := by simp
   map_mul' := by decide
 
-private theorem units_zmod3_eq_one_or_neg_one (a : (ZMod 3)ˣ) : a = 1 ∨ a = -1 := by
-  revert a
-  decide
-
 private theorem neg_one_ne_one : (-1 : (ZMod 3)ˣ) ≠ 1 := by decide
-
-private theorem isSquare_units_zmod3 (a : (ZMod 3)ˣ) : IsSquare a ↔ a = 1 := by
-  revert a
-  decide
 
 private abbrev mk_one (a : (ZMod 3)ˣ) : RegularFormClass (ZMod 3) :=
   Quotient.mk (regularFormSetoid (ZMod 3)) ⟨1, fun _ => a⟩
@@ -34,13 +27,13 @@ private theorem mk_one_one : mk_one (1 : (ZMod 3)ˣ) = (1 : RegularFormClass (ZM
 
 private theorem toSign_one : toSign (1 : (ZMod 3)ˣ) = 1 := by simp [toSign]
 
-private theorem toSign_neg_one : toSign (-1 : (ZMod 3)ˣ) = -1 := by
+public theorem toSign_neg_one : toSign (-1 : (ZMod 3)ˣ) = -1 := by
   simp [toSign, neg_one_ne_one]
 
 private theorem toSign_injective : Function.Injective toSign := by
   intro a b hab
-  rcases units_zmod3_eq_one_or_neg_one a with rfl | rfl <;>
-    rcases units_zmod3_eq_one_or_neg_one b with rfl | rfl
+  rcases units_three a with rfl | rfl <;>
+    rcases units_three b with rfl | rfl
   · rfl
   · exact absurd hab (by rw [toSign_one, toSign_neg_one]; decide)
   · exact absurd hab (by rw [toSign_neg_one, toSign_one]; decide)
@@ -81,9 +74,9 @@ private theorem aux_neg_neg :
 
 private theorem mk_one_add_mk_one_eq_one_add (d a : (ZMod 3)ˣ) :
     ∃ d' : (ZMod 3)ˣ, mk_one d + mk_one a = 1 + mk_one d' := by
-  rcases units_zmod3_eq_one_or_neg_one d with rfl | rfl
+  rcases units_three d with rfl | rfl
   · exact ⟨a, by rw [mk_one_one]⟩
-  · rcases units_zmod3_eq_one_or_neg_one a with rfl | rfl
+  · rcases units_three a with rfl | rfl
     · exact ⟨-1, by rw [mk_one_one]; exact add_comm _ _⟩
     · exact ⟨1, by rw [aux_neg_neg, mk_one_one]⟩
 
@@ -114,7 +107,7 @@ open Classical in
 @[expose] noncomputable def signOf (x : RegularFormClass (ZMod 3)) : ℤˣ :=
   if RegularFormClass.signedDiscr x = 0 then 1 else -1
 
-private theorem sqNegOne_ne_zero : squareClass (-1 : (ZMod 3)ˣ) ≠ 0 := by
+public theorem sqNegOne_ne_zero : squareClass (-1 : (ZMod 3)ˣ) ≠ 0 := by
   intro h
   rw [squareClass_eq_zero_iff, isSquare_units_zmod3] at h
   exact neg_one_ne_one h
@@ -126,10 +119,10 @@ private theorem sqNegOne_add_self :
   rw [squareClass_eq_zero_iff]
   exact ⟨1, by simp⟩
 
-private theorem sqClass_zmod3_eq_zero_or_sqNegOne (x : SquareClassGroup (ZMod 3)) :
+public theorem sqClass_zmod3_eq_zero_or_sqNegOne (x : SquareClassGroup (ZMod 3)) :
     x = 0 ∨ x = squareClass (-1 : (ZMod 3)ˣ) := by
   have hx : x = squareClass (Additive.toMul (Quotient.out x)) := (squareClass_toMul_out x).symm
-  rcases units_zmod3_eq_one_or_neg_one (Additive.toMul (Quotient.out x)) with h | h
+  rcases units_three (Additive.toMul (Quotient.out x)) with h | h
   · left
     rw [hx, h]
     rw [squareClass_eq_zero_iff]
@@ -158,7 +151,7 @@ private theorem signVal_add (a b : SquareClassGroup (ZMod 3)) :
     simp [signVal_zero, signVal_sqNegOne, sqNegOne_add_self]
 
 private theorem signVal_squareClass (u : (ZMod 3)ˣ) : signVal (squareClass u) = toSign u := by
-  rcases units_zmod3_eq_one_or_neg_one u with rfl | rfl
+  rcases units_three u with rfl | rfl
   · rw [show squareClass (1 : (ZMod 3)ˣ) = 0 by
         rw [squareClass_eq_zero_iff]; exact ⟨1, by simp⟩]
     rw [signVal_zero, toSign_one]
@@ -188,10 +181,6 @@ private theorem choose_two_mod_two_eq_div_two_mod_two (r : ℕ) :
       rw [h1, h2]
       omega
 
-private theorem even_choose_two_iff_even_div_two (r : ℕ) :
-    Even (r.choose 2) ↔ Even (r / 2) := by
-  rw [Nat.even_iff, Nat.even_iff, choose_two_mod_two_eq_div_two_mod_two r]
-
 theorem signOf_eq_one_iff (x : RegularFormClass (ZMod 3)) :
     signOf x = 1 ↔ RegularFormClass.signedDiscr x = 0 := by
   rw [signOf]
@@ -213,7 +202,7 @@ theorem signOf_mk_diag {r : ℕ} (w : Fin r → (ZMod 3)ˣ) :
       (∏ i, toSign (w i)) * (-1) ^ (r / 2) := by
   simp only [signOf_eq_signVal]
   rw [RegularFormClass.signedDiscr_mk, signVal_add, signVal_nsmul_sqNegOne, signVal_squareClass,
-    map_prod toSign w Finset.univ, neg_one_pow_congr (even_choose_two_iff_even_div_two r)]
+    map_prod toSign w Finset.univ, neg_one_pow_congr (Nat.even_choose_two_iff r)]
   ac_rfl
 
 private theorem signOf_mk_one (d : (ZMod 3)ˣ) : signOf (mk_one d) = toSign d := by

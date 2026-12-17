@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Reach
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.TypeMax
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,13 +31,13 @@ theorem maximal_isTypeL (thm22 : Sol78Thm22At H) (hUH : Balance.UHered H) (hUp :
       · exact ⟨s', hS, hMq, hodd, hsc⟩
       · have hstd : StdBare M :=
           stdBare_of_maximal thm22 hkp hN hidx hmax (rc.rank _ hMq hRM fun h => absurd h hodd)
-        have hsol : SolStd M := solStd_of_inL_of_stdBare hmax.1 hstd
+        have hsol : SolStd M := InL.solStd hmax.1 hstd
         obtain ⟨s'', hs'', hsN⟩ := rc.evenOut s' hS H hUH N hN hidx hkp M hsol hMq hsc hodd
         exact (rc.notR H N hN hidx hkp ⟨L₀, hL₀, hL₀t⟩ (rc.up_reach s'' hs'' _ hsN)).elim
     · exact (hUp M hmax.1 s' hU hsc).elim
   · have hstd : StdBare M :=
       stdBare_of_maximal thm22 hkp hN hidx hmax (rc.rank _ hMq hRM fun _ => hsp)
-    have hsol : SolStd M := solStd_of_inL_of_stdBare hmax.1 hstd
+    have hsol : SolStd M := InL.solStd hmax.1 hstd
     exact (rc.notR H N hN hidx hkp ⟨L₀, hL₀, hL₀t⟩
       (rc.closure H hUH N hN hidx hkp M hsol hMq hRM hsp hLo hev hscope)).elim
 
@@ -54,12 +56,12 @@ theorem chain_link5b_isK (ih : BelowSec (Sol78PredS (S ++ Up ++ Lo)) H)
   obtain ⟨hincl, -⟩ := hch.incl i hi him
   have hLq : CFSG.IsQuasisimple ↥(L i) := hLc.isQuasisimple
   have hPq : CFSG.IsQuasisimple ↥(L (i - 1)) := hLp.isQuasisimple
-  have hLL : InL (L i) := chain_inL hch hT hi him
+  have hLL : InL (L i) := Fi.Eng.chain_inL hch hT hi him
   have hLne : L i ≠ N := inL_ne_of_fStarSimple hN hLL
   have hLk : InL (L (i - 1)) := by
     rcases Nat.eq_zero_or_pos (i - 1) with h | h
     · rw [h]; exact hL0
-    · exact chain_inL hch hT h (by omega)
+    · exact Fi.Eng.chain_inL hch hT h (by omega)
   have hne : L (i - 1) ≠ L i := fun h => by
     have := hch.inj (i - 1) (by omega) i him h
     omega

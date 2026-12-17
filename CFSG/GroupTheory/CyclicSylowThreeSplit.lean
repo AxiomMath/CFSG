@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.CyclicSylow
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -228,7 +229,7 @@ theorem exists_mul_pow_three_eq_one_of_isCyclic {A : Type*} [Group A] [Finite A]
         have hle : Nat.card ↥E ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
         rw [hEcard] at hle
         norm_num at hle
-      obtain ⟨x, hxE, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hEnotS
+      obtain ⟨x, hxE, hxS⟩ := not_le_iff_exists_mem_notMem.mp hEnotS
       have hxP : x ∈ P := hEP hxE
       have hx3 : x ^ 3 = 1 := hEexp x hxE
       rcases mul_inv_mem_or_sq_mul_inv_mem_of_sup_zpowers hPdef hPnorm hα3 hαP hαS

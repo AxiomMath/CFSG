@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Fam.Fi24Act.LibSound
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -15,15 +18,6 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24FixK CFSG.Certificates.LceP
 theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := by
   cases a <;> simp_all
-
-theorem recAnd (f : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => Bool) true
-    (fun h ih => Bool.rec (motive := fun _ => Bool) false ih (f h)) n = true → ∀ i < n, f i = true
-  | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := bAnd_true h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | rfl
-    · exact recAnd f n h2 i hlt
-    · exact h1
 
 theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
@@ -44,53 +38,12 @@ theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = tru
   rw [e, hb] at h2
   exact h2
 
-theorem sumBelow_eq (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : ℕ → ℕ) (k : ℕ),
-      Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have sel : ∀ (b : Bool) (x : ℕ), Bool.rec (motive := fun _ => ℕ) 0 x b =
-      if b = true then x else 0 := by
-    intro b x
-    cases b <;> rfl
-  have hgen : ∀ h, sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
-        omega
-      simp only [e, sel, Nat.blt_eq]
-  rw [hgen hi, show 64 * hi = m + (64 * hi - m) by omega, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
-
 theorem walk_nil (TG : ℕ → ℕ → ℕ) (r : ℕ) : walk TG [] r = r := rfl
 
 theorem walk_cons (TG : ℕ → ℕ → ℕ) (g : ℕ) (w : List ℕ) (r : ℕ) :
     walk TG (g :: w) r = walk TG w (TG g r) := by
   change strictN (TG g r) (fun r => walk TG w r) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem walk_append (TG : ℕ → ℕ → ℕ) (u v : List ℕ) (r : ℕ) :
     walk TG (u ++ v) r = walk TG v (walk TG u r) := by
@@ -128,7 +81,7 @@ theorem walk_rel {G : Type*} [Group G] (H : Subgroup G) (R gen : ℕ → G) (TG 
 theorem cl1_spec {S IX : ℕ → ℕ} {n i g y : ℕ} (h : cl1 S IX n i g y = true) :
     IX (9 * i + g) < n ∧ S (IX (9 * i + g)) = y := by
   unfold cl1 at h
-  rw [letB_eq, andB_iff, Nat.blt_eq, Nat.beq_eq] at h
+  rw [KS.Fi24Net.letB_eq', Certificates.Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 theorem closOK_spec {S IX : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {n lo m hi : ℕ}
@@ -137,9 +90,9 @@ theorem closOK_spec {S IX : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {n lo m hi :
       S (IX (9 * (lo + t) + g)) = TG (hgen g) (TG 0 (S (lo + t))) := by
   intro t ht g hg
   have h1 := allBelow_spec h hm t ht
-  simp only [letB_eq] at h1
+  simp only [KS.Fi24Net.letB_eq'] at h1
   unfold cl9 at h1
-  simp only [andB_iff] at h1
+  simp only [Certificates.Co1D.andB_iff] at h1
   obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8⟩ := h1
   have e : Nat.add lo t = lo + t := rfl
   rw [e] at c0 c1 c2 c3 c4 c5 c6 c7 c8
@@ -158,9 +111,9 @@ theorem cntFix_eq (S : ℕ → ℕ) (TG : ℕ → ℕ → ℕ) (w u : List ℕ) 
     cntFix S TG w u lo m hi = ((Finset.range m).filter fun t =>
       walk TG u (walk TG w (S (lo + t))) = walk TG w (S (lo + t))).card := by
   unfold cntFix
-  rw [sumBelow_eq _ _ _ hm, Finset.card_filter]
+  rw [Co2HeavyK.sumBelow_eq_sum _ _ _ hm, Finset.card_filter]
   refine Finset.sum_congr rfl fun t _ => ?_
-  rw [strictN_eq, strictN_eq, brec_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, bool_rec_eq]
   have e : Nat.add lo t = lo + t := rfl
   rw [e]
   by_cases hc : walk TG u (walk TG w (S (lo + t))) = walk TG w (S (lo + t))
@@ -172,15 +125,15 @@ theorem aliveEnum_spec {LVs A : ℕ → ℕ} {nC N lo m : ℕ}
       A (lo + t) < nC ∧ alive LVs (A (lo + t)) = true ∧
         (lo + t + 1 < N → A (lo + t) < A (lo + t + 1)) := by
   unfold CFSG.KC.Fi24Act.aliveEnum at h
-  rw [andB_iff, Nat.ble_eq] at h
+  rw [Certificates.Co1D.andB_iff, Nat.ble_eq] at h
   refine ⟨h.1, fun t ht => ?_⟩
   have := CFSG.Certificates.Fi24ActS.rec_all (fun i => letB (A i) (fun a => andB (Nat.blt a nC)
       (andB (alive LVs a) (bIf(Nat.blt (Nat.succ i) N, Nat.blt a (A (Nat.succ i)), true)))))
     lo m h.2 t ht
-  simp only [letB_eq, andB_iff, Nat.blt_eq] at this
+  simp only [KS.Fi24Net.letB_eq', Certificates.Co1D.andB_iff, Nat.blt_eq] at this
   obtain ⟨h1, h2, h3⟩ := this
   refine ⟨h1, h2, fun hlt => ?_⟩
-  rw [brec_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hlt), Nat.blt_eq] at h3
+  rw [bool_rec_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hlt), Nat.blt_eq] at h3
   exact h3
 
 theorem bitAt_eq (z o : ℕ) : bitAt z o = (z.testBit o).toNat := by
@@ -202,7 +155,7 @@ theorem testBit_row (P o i : ℕ) (hi : i < 781) :
 theorem entOK_spec {z1 z2 o v : ℕ} (h : entOK z1 z2 o v = true) :
     z1.testBit o = decide (v = 1) ∧ z2.testBit o = decide (v = 2) := by
   unfold entOK at h
-  rw [andB_iff, Nat.beq_eq, Nat.beq_eq, bitAt_eq, bitAt_eq, brec_eq, brec_eq] at h
+  rw [Certificates.Co1D.andB_iff, Nat.beq_eq, Nat.beq_eq, bitAt_eq, bitAt_eq, bool_rec_eq, bool_rec_eq] at h
   obtain ⟨h1, h2⟩ := h
   constructor
   · by_cases hv : v = 1
@@ -218,7 +171,7 @@ theorem entOK_spec {z1 z2 o v : ℕ} (h : entOK z1 z2 o v = true) :
 
 theorem trit_eq (x s : ℕ) (hs : s < 4) : trit x s = x / 3 ^ s % 3 := by
   unfold trit
-  rw [brec_eq, brec_eq, brec_eq]
+  rw [bool_rec_eq, bool_rec_eq, bool_rec_eq]
   interval_cases s <;> rfl
 
 theorem digitsOK_spec {CT : ℕ → ℕ} {len : ℕ} : ∀ (cs : List Char) (t : ℕ),
@@ -232,7 +185,7 @@ theorem digitsOK_spec {CT : ℕ → ℕ} {len : ℕ} : ∀ (cs : List Char) (t :
   | ch :: cs, t, h => by
     change andB (Nat.beq (CT t) (d81 ch.toNat)) (letB (Nat.succ t) (fun t => digitsOK CT len cs t))
       = true at h
-    rw [andB_iff, letB_eq, Nat.beq_eq] at h
+    rw [Certificates.Co1D.andB_iff, KS.Fi24Net.letB_eq', Nat.beq_eq] at h
     obtain ⟨h1, h2⟩ := digitsOK_spec cs (t + 1) h.2
     refine ⟨by rw [List.length_cons]; omega, fun k hk => ?_⟩
     rcases k with _ | k
@@ -246,7 +199,7 @@ theorem colsOK_spec {P1 P2 : ℕ} {CT : ℕ → ℕ} (h : colsOK P1 P2 CT = true
       P2.testBit (781 * (253 + j) + i) = decide (CT (132 * i + j / 4) / 3 ^ (j % 4) % 3 = 2) := by
   intro j hj i hi
   have h1 := allBelow_spec h (by norm_num) j hj
-  simp only [letB_eq] at h1
+  simp only [KS.Fi24Net.letB_eq'] at h1
   have h2 := allBelow_spec h1 (by norm_num) i hi
   obtain ⟨a, b⟩ := entOK_spec h2
   rw [testBit_row _ _ _ (by omega)] at a b
@@ -261,17 +214,17 @@ theorem rowsZOK_spec {P1 P2 : ℕ} (h : rowsZOK P1 P2 = true) : ∀ j < 781, ∀
       (253 ≤ j → 253 ≤ i → P1.testBit (781 * j + i) = false ∧ P2.testBit (781 * j + i) = false) := by
   intro j hj i hi
   have h1 := allBelow_spec h (by norm_num) j hj
-  simp only [letB_eq] at h1
+  simp only [KS.Fi24Net.letB_eq'] at h1
   have hrow : ∀ P : ℕ, (Nat.land (Nat.shiftRight P (Nat.mul 781 j)) RM).testBit i =
       P.testBit (781 * j + i) := by
     intro P
     change ((P >>> (781 * j)) &&& RM).testBit i = _
     rw [Nat.testBit_and, Nat.testBit_shiftRight, RM_eq, Nat.testBit_two_pow_sub_one]
     simp [hi]
-  rw [brec_eq] at h1
+  rw [bool_rec_eq] at h1
   constructor
   · intro hj2
-    rw [ite_eq_left (by rw [Nat.blt_eq]; exact hj2), andB_iff, Nat.beq_eq, Nat.beq_eq] at h1
+    rw [ite_eq_left (by rw [Nat.blt_eq]; exact hj2), Certificates.Co1D.andB_iff, Nat.beq_eq, Nat.beq_eq] at h1
     obtain ⟨a, b⟩ := h1
     rw [← hrow, ← hrow, a, b]
     refine ⟨?_, Nat.zero_testBit i⟩
@@ -281,7 +234,7 @@ theorem rowsZOK_spec {P1 P2 : ℕ} (h : rowsZOK P1 P2 = true) : ∀ j < 781, ∀
     · simp [e]
     · simp [e, Ne.symm e]
   · intro hj2 hi2
-    rw [ite_eq_right (by rw [Nat.blt_eq]; omega), andB_iff, Nat.beq_eq, Nat.beq_eq] at h1
+    rw [ite_eq_right (by rw [Nat.blt_eq]; omega), Certificates.Co1D.andB_iff, Nat.beq_eq, Nat.beq_eq] at h1
     obtain ⟨a, b⟩ := h1
     rw [← hrow, ← hrow]
     have ea := congrArg (fun x => x.testBit (i - 253)) a

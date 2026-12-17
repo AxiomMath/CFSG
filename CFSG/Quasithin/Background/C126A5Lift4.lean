@@ -119,14 +119,14 @@ theorem comm_mem_V (q : G) (hq : q ∈ pCoreOf 2 H) :
         ⟨Subgroup.le_normalizer hy, le_normalizer_pCoreOf 2 H (s.Y_le hy)⟩
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left hn
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right) ⟨hcY, hcQ⟩
-  · exact (MinParabolic.le_pCoreOf_of_isTwoReduced s.red)
+  · exact (A4.le_pCoreOf_of_isTwoReducedIn s.red)
 
 theorem x_mem_cq : x ∈ cqK s d := by
   refine ⟨hx.x_mem_A₁, fun q hq => ?_⟩
   obtain ⟨v, hv, hqv⟩ := hx.comm_mem_V hY hA3 q hq
   rw [hqv]
   refine mem_Vc.2 ⟨cv hV x (IntMod.mk hV ⟨v, hv⟩) * (IntMod.mk hV ⟨v, hv⟩)⁻¹,
-    mem_commV_gen hx.mem_L _, ?_⟩
+    AGLEmbeddingD2.GN.mem_commV_gen' hx.mem_L _, ?_⟩
   rw [IntMod.val_mul, IntMod.val_inv, cv_val hV (s.H_le_N (s.Y_le hx.mem))]
   rfl
 

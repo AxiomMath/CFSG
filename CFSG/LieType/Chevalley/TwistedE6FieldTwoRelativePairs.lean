@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeRoots
 public import CFSG.LieType.Chevalley.F4FieldTwoRootPairs
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -116,9 +117,6 @@ theorem nsmul_add_nsmul_right (r s : Fin Tag.F4.rank → ℤ) (a b a₂ b₂ : �
     a • s + b • (a₂ • r + b₂ • s) = (b * a₂) • r + (a + b * b₂) • s := by
   simp only [smul_add, add_smul, mul_smul]
   abel
-
-theorem one_le_mul_of_one_le {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : 1 ≤ a * b :=
-  Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
 
 theorem mixedRoots_pos {r s : Fin Tag.F4.rank → ℤ} (hrp : 0 < height r) (hsp : 0 < height s) :
     ∀ β ∈ mixedRoots r s, IsRoot TwistTag.E6.tag β ∧ 0 < height β := by

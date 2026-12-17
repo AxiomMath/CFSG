@@ -3,6 +3,12 @@ module
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.Walter.W67.W1Basic
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4In
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_4
+import CFSG.Shared.Walter.W67.W1Basic
 
 public section
 
@@ -12,106 +18,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem v_card_sup_le {H N : Subgroup G} (hHN : H ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (H ⊔ N : Subgroup G) ≤ Nat.card H * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact Nat.mul_le_mul_right _ (Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _))
-
-theorem v_sup_eq_of_index_three {M P : Subgroup G} (hMP : M ≤ P) (hc : Nat.card P = 3 * Nat.card M)
-    {c : G} (hcP : c ∈ P) (hcM : c ∉ M) : M ⊔ Subgroup.zpowers c = P := by
-  have hle : M ⊔ Subgroup.zpowers c ≤ P :=
-    sup_le hMP ((Subgroup.zpowers_le).mpr hcP)
-  have h1 : Nat.card M ∣ Nat.card (M ⊔ Subgroup.zpowers c : Subgroup G) :=
-    Subgroup.card_dvd_of_le le_sup_left
-  have h2 : Nat.card (M ⊔ Subgroup.zpowers c : Subgroup G) ∣ Nat.card P :=
-    Subgroup.card_dvd_of_le hle
-  obtain ⟨s, hs⟩ := h1
-  have hMpos : 0 < Nat.card M := Nat.card_pos
-  rw [hs, hc] at h2
-  have h3 : s ∣ 3 := by
-    obtain ⟨t, ht⟩ := h2
-    exact ⟨t, by nlinarith [hMpos]⟩
-  have hne : M ≠ M ⊔ Subgroup.zpowers c := by
-    intro h
-    apply hcM
-    rw [h]
-    exact Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
-  have hs1 : s ≠ 1 := by
-    intro h
-    apply hne
-    refine Subgroup.eq_of_le_of_card_ge le_sup_left ?_
-    rw [hs, h, mul_one]
-  have hs3 : s = 3 := by
-    have : s ∣ 3 := h3
-    rcases (Nat.dvd_prime Nat.prime_three).mp this with h | h
-    · exact absurd h hs1
-    · exact h
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [hs, hs3, hc, mul_comm])
-
-theorem v_zpowers_inf_eq_bot {M : Subgroup G} {c : G} (hc : orderOf c = 3) (hcM : c ∉ M) :
-    Subgroup.zpowers c ⊓ M = ⊥ := by
-  have hd : Nat.card (Subgroup.zpowers c ⊓ M : Subgroup G) ∣ 3 := by
-    rw [← hc, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-  · exact Subgroup.card_eq_one.mp h
-  · exfalso
-    apply hcM
-    have : Subgroup.zpowers c ⊓ M = Subgroup.zpowers c :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h, ← hc, Nat.card_zpowers])
-    have hh : c ∈ Subgroup.zpowers c ⊓ M := by rw [this]; exact Subgroup.mem_zpowers c
-    exact hh.2
-
-theorem v_cenb_gen {M : Subgroup G} (_hM : IsMulCommutative M) {c : G} (hc : orderOf c = 3)
-    (hcN : c ∈ Subgroup.normalizer (M : Set G)) (hcM : c ∉ M)
-    (hZ : Nat.card (M ⊓ Cen c : Subgroup G) = 9) :
-    ∀ T : Subgroup G, T ≤ (M ⊔ Subgroup.zpowers c) ⊓ Cen c →
-      Nat.card T ≤ 27 ∧ (Nat.card T = 27 → c ∈ T) := by
-  intro T hT
-  set W : Subgroup G := (M ⊓ Cen c) ⊔ Subgroup.zpowers c with hW
-  have hcomm : ∀ x ∈ (M ⊓ Cen c : Subgroup G), ∀ y ∈ Subgroup.zpowers c, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have : Commute x c := by
-      have := (Subgroup.mem_centralizer_iff.mp hx.2) c rfl
-      exact this.symm
-    exact (this.zpow_right n).eq
-  have hinf : (M ⊓ Cen c : Subgroup G) ⊓ Subgroup.zpowers c = ⊥ := by
-    have := v_zpowers_inf_eq_bot hc hcM
-    refine le_bot_iff.mp (fun x hx => ?_)
-    have h1 : x ∈ Subgroup.zpowers c ⊓ M := ⟨hx.2, hx.1.1⟩
-    rw [this] at h1
-    exact h1
-  have hWcard : Nat.card W = 27 := by
-    obtain ⟨h, -⟩ := CFSG.Walter.W67.card_sup_mul_card_inf_of_commute _ _ hcomm
-    rw [hinf, Subgroup.card_bot, mul_one, hZ, Nat.card_zpowers, hc] at h
-    simpa using h
-  have hTW : T ≤ W := by
-    intro t ht
-    have h1 := hT ht
-    have hm : (t : G) ∈ (↑(M ⊔ Subgroup.zpowers c) : Set G) := h1.1
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left M _ ((Subgroup.zpowers_le).mpr hcN)] at hm
-    obtain ⟨m, hm, y, hy, rfl⟩ := hm
-    have hy' : y ∈ Cen c := by
-      obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-      rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact ((Commute.refl x).zpow_right n).eq
-    have hm' : m ∈ Cen c := by
-      have := Subgroup.mul_mem _ h1.2 (Subgroup.inv_mem _ hy')
-      simpa using this
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hm, hm'⟩) (Subgroup.mem_sup_right hy)
-  refine ⟨hWcard ▸ Subgroup.card_le_of_le hTW, fun h27 => ?_⟩
-  have : T = W := Subgroup.eq_of_le_of_card_ge hTW (by rw [h27, hWcard])
-  rw [this]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
 
 @[expose] noncomputable def vCommMap {A : Subgroup G} (hA : IsMulCommutative A) {b : G}
     (hb : b ∈ Subgroup.normalizer (A : Set G)) : ↥A →* G :=
@@ -200,33 +106,6 @@ theorem v_cen_card_mul_le {A : Subgroup G} (hA : IsMulCommutative A) {b : G}
   calc Nat.card φ.ker * Nat.card (⁅Subgroup.zpowers b, A⁆ : Subgroup G)
       ≤ Nat.card φ.ker * Nat.card φ.range := Nat.mul_le_mul_left _ h2
     _ = Nat.card A := h1
-
-omit [Finite G] in
-theorem v_comm {X : Subgroup G} (hX : IsMulCommutative X) {u v : G} (hu : u ∈ X) (hv : v ∈ X) :
-    u * v = v * u :=
-  congrArg Subtype.val (hX.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-
-omit [Finite G] in
-theorem v_inf_cen_eq {M : Subgroup G} (hM : IsMulCommutative M) (c : G) :
-    M ⊓ Cen c = M ⊓ CenS (M ⊔ Subgroup.zpowers c : Subgroup G) := by
-  ext s
-  constructor
-  · rintro ⟨hs, hsc⟩
-    refine ⟨hs, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have hle : M ⊔ Subgroup.zpowers c ≤ Cen s := by
-      refine sup_le (fun m hm => ?_) ?_
-      · exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
-          rw [Set.mem_singleton_iff] at hh; subst hh; exact v_comm hM hs hm
-      · refine (Subgroup.zpowers_le).mpr ?_
-        refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-        rw [Set.mem_singleton_iff] at hh; subst hh
-        exact ((Subgroup.mem_centralizer_iff.mp hsc) c rfl).symm
-    exact ((Subgroup.mem_centralizer_iff.mp (hle hy)) s rfl).symm
-  · rintro ⟨hs, hsc⟩
-    refine ⟨hs, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    rw [Set.mem_singleton_iff] at hh; subst hh
-    exact (Subgroup.mem_centralizer_iff.mp hsc) h
-      (Subgroup.mem_sup_right (Subgroup.mem_zpowers h))
 
 variable {b : G} {J B A P D : Subgroup G}
 
@@ -367,9 +246,9 @@ theorem sec34_cenb_syl (h : FF79Sec34In b J B A P D) :
   have hsup : As ⊔ Subgroup.zpowers x = As ⊔ Subgroup.zpowers b :=
     v_sup_eq_of_index_three le_sup_left (v_card_P0 h hAs) hxP0 hxAs
   have hZ : Nat.card (As ⊓ Cen x : Subgroup G) = 9 := by
-    rw [v_inf_cen_eq hcommAs, hsup, ← v_inf_cen_eq hcommAs, v_As_cen h hAs, h.elemB0.2]
+    rw [H4.v_inf_cen_eq hcommAs, hsup, ← H4.v_inf_cen_eq hcommAs, v_As_cen h hAs, h.elemB0.2]
     norm_num
-  have key := v_cenb_gen hcommAs hxo hxN hxAs hZ
+  have key := H4.v_cenb_gen hcommAs hxo hxN hxAs hZ
   set T' : Subgroup G := T.map (MulAut.conj g⁻¹).toMonoidHom with hT'
   have hT'card : Nat.card T' = Nat.card T :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective

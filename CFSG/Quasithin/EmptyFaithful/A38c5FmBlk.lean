@@ -14,9 +14,6 @@ private theorem blk_classify : ∀ F : Finset (Fin 8), (∀ x, x ∈ F ↔ partn
     (0 : Fin 8) ∈ F → F = {0, 1} ∨ F ∈ blocks3 ∨ 6 ≤ F.card := by
   decide +kernel
 
-private theorem blk_card_blocks3 : ∀ F ∈ blocks3, F.card = 4 := by
-  decide +kernel
-
 private theorem blk_swap_mem (M : Subgroup P8) (hD : D8 ≤ M) :
     Equiv.swap (0 : Fin 8) 1 ∈ M ∧ Equiv.swap (2 : Fin 8) 3 ∈ M ∧ Equiv.swap (4 : Fin 8) 5 ∈ M ∧
       Equiv.swap (6 : Fin 8) 7 ∈ M := by

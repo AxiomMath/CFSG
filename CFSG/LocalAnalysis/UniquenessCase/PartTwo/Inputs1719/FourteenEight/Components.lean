@@ -41,7 +41,7 @@ theorem exists_conj_of_ncard_eq_two {M L : Subgroup G} (h2 : (conjSetOf M L).nca
     ∃ t ∈ M, L.map (MulAut.conj t).toMonoidHom ≠ L ∧
       conjSetOf M L = {L, L.map (MulAut.conj t).toMonoidHom} := by
   obtain ⟨x, y, hxy, hset⟩ := Set.ncard_eq_two.mp h2
-  have hL : L ∈ conjSetOf M L := self_mem_conjSetOf M L
+  have hL : L ∈ conjSetOf M L := PartOne.Section8.mem_conjSetOf_self M L
   rw [hset] at hL
   have hcases : L = x ∨ L = y := by simpa using hL
   rcases hcases with rfl | hLy
@@ -50,19 +50,6 @@ theorem exists_conj_of_ncard_eq_two {M L : Subgroup G} (h2 : (conjSetOf M L).nca
   · subst hLy
     obtain ⟨t, htM, htx⟩ := (show x ∈ conjSetOf M L by rw [hset]; simp)
     exact ⟨t, htM, by rw [← htx]; exact hxy, by rw [hset, ← htx, Set.pair_comm]⟩
-
-omit [Finite G] in
-theorem conjClosure_eq_sup_of_conjSetOf_eq {M L K : Subgroup G} (h : conjSetOf M L = {L, K}) :
-    conjClosure M L = L ⊔ K := by
-  apply le_antisymm
-  · refine iSup₂_le fun A hA => ?_
-    rw [h] at hA
-    rcases (by simpa using hA : A = L ∨ A = K) with rfl | rfl
-    · exact le_sup_left
-    · exact le_sup_right
-  · refine sup_le ?_ ?_
-    · exact le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf M L) => A) L (by rw [h]; simp) le_rfl
-    · exact le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf M L) => A) K (by rw [h]; simp) le_rfl
 
 theorem conjClosure_ne_of_ncard_eq_two {M L : Subgroup G} (h2 : (conjSetOf M L).ncard = 2) :
     conjClosure M L ≠ L := by

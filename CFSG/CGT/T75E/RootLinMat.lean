@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinMain
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -65,7 +68,7 @@ theorem tvCenterSL_le_sup {p q r : Fin n → F} (hr : r ≠ 0) (hpq : ∀ μ : F
     set g : SL(n, F) := tvSL q ((β / α) • ψ) hdot with hg
     have hgq : g ∈ tvCenterSL q := ⟨(β / α) • ψ, hdot, rfl⟩
     have hgp : (g : Matrix (Fin n) (Fin n) F) *ᵥ p = α⁻¹ • r := by
-      rw [hg, coe_tvSL, one_add_vecMulVec_mulVec, smul_dotProduct, hψp, smul_eq_mul, mul_one, hαβ,
+      rw [hg, coe_tvSL, transv_mulVec, smul_dotProduct, hψp, smul_eq_mul, mul_one, hαβ,
         smul_add, smul_smul, smul_smul, inv_mul_cancel₀ hα, one_smul, div_eq_inv_mul]
     have hS : tvCenterSL r = conjSubgroup g (tvCenterSL p) := by
       rw [conjSubgroup_tvCenterSL, hgp, tvCenterSL_smul (inv_ne_zero hα)]
@@ -84,12 +87,9 @@ section CharTwo
 
 variable [CharP F 2]
 
-theorem vec_neg_self (v : Fin n → F) : -v = v :=
-  funext fun i => CharTwo.neg_eq (v i)
-
 theorem tvSL_mul_self {c a : Fin n → F} (h : a ⬝ᵥ c = 0) : tvSL c a h * tvSL c a h = 1 := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_tvSL, tv_mul_tv_center h, vec_add_self',
+  rw [Matrix.SpecialLinearGroup.coe_mul, coe_tvSL, tv_mul_tv_center h, add_self_of_char_two,
     vecMulVec_zero, add_zero, Matrix.SpecialLinearGroup.coe_one]
 
 theorem tvMat_pair_sq {p q φ ψ : Fin n → F} (hφp : φ ⬝ᵥ p = 0) (hφq : φ ⬝ᵥ q = 0)
@@ -158,7 +158,7 @@ variable [CharP F 2]
 theorem coe_invT_tvSL {c a : Fin n → F} (h : a ⬝ᵥ c = 0) :
     ((invT (tvSL c a h) : SL(n, F)) : Matrix (Fin n) (Fin n) F) = 1 + vecMulVec a c := by
   rw [coe_invT, coe_tvSL_inv, Matrix.transpose_sub, Matrix.transpose_one, transpose_vecMulVec,
-    sub_eq_add_neg, ← vecMulVec_neg, vec_neg_self]
+    sub_eq_add_neg, ← vecMulVec_neg, LocalAnalysis.WeakClosure81.suConfRad_neg_eq]
 
 theorem map_invT_tvCenterSL (a : Fin n → F) : (tvCenterSL a).map invT = tvAxisSL a := by
   ext y

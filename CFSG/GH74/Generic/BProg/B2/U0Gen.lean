@@ -22,7 +22,7 @@ theorem le_of_inU0_of_odd {G : Type} [Group G] [Finite G] {M : Subgroup G} {B X 
 
 theorem pPrimeCoreOf_le_of_inU0 {G : Type} [Group G] [Finite G] {M B C : Subgroup G}
     (hB : InU0 M B) (hBC : B ≤ C) : pPrimeCoreOf 2 C ≤ M := by
-  refine le_of_inU0_of_odd hB (TwoThin.card_pPrimeCoreOf_odd C) fun b hb => ?_
+  refine le_of_inU0_of_odd hB (Stage2.Signalizer.L52Two.odd_card_O C) fun b hb => ?_
   have key : ∀ b ∈ C, ∀ n ∈ pPrimeCoreOf 2 C, b * n * b⁻¹ ∈ pPrimeCoreOf 2 C :=
     fun b hb n hn => TwoThin.pPrimeCoreOf_normalized C hb hn
   refine mem_normalizer_iff.2 fun n => ⟨key b (hBC hb) n, fun hn => ?_⟩

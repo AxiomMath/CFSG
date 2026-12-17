@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PI1XAux1
+import CFSG.Init.Core
 
 public section
 
@@ -73,11 +74,6 @@ theorem ffOutFF6PI1X_hat_mem_X (hQ : Q.Nondegenerate)
   rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2'
   · exact Subgroup.subset_closure ⟨hR, ⟨0, by rw [h1, pow_zero]⟩⟩
   · exact Subgroup.subset_closure ⟨hR, ⟨1, by rw [h2', pow_one]⟩⟩
-
-theorem ffOutFF6PI1X_exists_two :
-    ∀ i j : Fin 5, i ≠ j →
-      ∃ k l : Fin 5, k ≠ i ∧ k ≠ j ∧ l ≠ i ∧ l ≠ j ∧ l ≠ k := by
-  decide
 
 theorem ffOutFF6PI1X_swap_pair_sq :
     ∀ i j k l : Fin 5, i ≠ j → k ≠ l → k ≠ i → k ≠ j → l ≠ i → l ≠ j →

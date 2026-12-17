@@ -2,33 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTriangle
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType.QTwoLin
 
 open Module
-
-private theorem ggQ2xr_eq_one_or_neg_one (a : ZMod 3) (ha : a ≠ 0) : a = 1 ∨ a = -1 :=
-  (by decide : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = -1) a ha
-
-private theorem ggQ2xr_sq_eq_one (a : ZMod 3) (ha : a ≠ 0) : a * a = 1 :=
-  (by decide : ∀ a : ZMod 3, a ≠ 0 → a * a = 1) a ha
-
-private theorem ggQ2xr_mul_ne_neg_one (a b : ZMod 3) (ha : a = 1 ∨ a = -1)
-    (hb : b = 1 ∨ b = -1) (h : a * b ≠ -1) : a = b := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-  · rfl
-  · exfalso; exact h (by decide)
-  · exfalso; exact h (by decide)
-  · rfl
-
-private theorem ggQ2xr_reflTransGen_const {κ : Type*} (r : κ → κ → Prop) (f : κ → ZMod 3)
-    (hstep : ∀ a b, r a b → f a = f b) {a b : κ} (h : Relation.ReflTransGen r a b) :
-    f a = f b := by
-  induction h with
-  | refl => rfl
-  | tail hab hbc ih => exact ih.trans (hstep _ _ hbc)
 
 theorem refl_coeff_of_pairs {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] {ι : Type*}
     (h : ι → V) (α : ι → Dual (ZMod 3) V) (hα : ∀ γ, α γ (h γ) = 2) (d : ι → ZMod 3)
@@ -71,18 +54,18 @@ theorem refl_coeff_of_pairs {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] {ι
     intro γ hγ
     exact div_ne_zero (hφh_of_ne γ hγ) (mul_ne_zero (hd γ) hγ)
   have hεone : ∀ γ (hγ : α γ c ≠ 0), ε γ = 1 ∨ ε γ = -1 :=
-    fun γ hγ => ggQ2xr_eq_one_or_neg_one (ε γ) (hεne γ hγ)
+    fun γ hγ => omm_sign_eq (ε γ) (hεne γ hγ)
   have hC : ∀ γ (hγ : α γ c ≠ 0), φ (h γ) * α γ c = ε γ * d γ := by
     intro γ hγ
     rw [← hεmul γ hγ]
     calc ε γ * (d γ * α γ c) * α γ c
         = ε γ * d γ * (α γ c * α γ c) := by ring
-      _ = ε γ * d γ := by rw [ggQ2xr_sq_eq_one (α γ c) hγ, mul_one]
+      _ = ε γ * d γ := by rw [zmod3_sq_eq_one (α γ c) hγ, mul_one]
   have hadj : ∀ γ δ, α γ c ≠ 0 → α δ c ≠ 0 → α γ (h δ) ≠ 0 → ε γ = ε δ := by
     intro γ δ hγ hδ hαγhδ
     have hsne : d γ * α γ (h δ) ≠ 0 := mul_ne_zero (hd γ) hαγhδ
     have hs2 : (d γ * α γ (h δ)) * (d γ * α γ (h δ)) = 1 :=
-      ggQ2xr_sq_eq_one _ hsne
+      zmod3_sq_eq_one _ hsne
     have hαδhγ : α δ (h γ) ≠ 0 := by
       intro h0
       exact hsne (by rw [hsym γ δ, h0, mul_zero])
@@ -133,13 +116,13 @@ theorem refl_coeff_of_pairs {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] {ι
         · exact hW δ
       obtain ⟨g, hgmem, hgtv⟩ := transvection_of_triangle c' φ' hφ' hoff hprod
       exact hA g (hclosure hgmem) hgtv
-    exact ggQ2xr_mul_ne_neg_one (ε γ) (ε δ) (hεone γ hγ) (hεone δ hδ) hnot
+    exact ggQ2x_mul_ne_neg_one (ε γ) (ε δ) (hεone γ hγ) (hεone δ hδ) hnot
   have hconst : ∀ γ, α γ c ≠ 0 → ε γ = ε γ₀ := by
     intro γ hγ
     have hstep : ∀ a b, (α a c ≠ 0 ∧ α b c ≠ 0 ∧ α a (h b) ≠ 0) → ε a = ε b := by
       rintro a b ⟨ha, hb, hab⟩
       exact hadj a b ha hb hab
-    exact ggQ2xr_reflTransGen_const _ ε hstep (hconn γ γ₀ hγ hγ₀)
+    exact ggQ2x_reflTransGen_const _ ε hstep (hconn γ γ₀ hγ hγ₀)
   refine ⟨ε γ₀, hεone γ₀ hγ₀, ?_⟩
   intro γ
   by_cases hγ : α γ c = 0

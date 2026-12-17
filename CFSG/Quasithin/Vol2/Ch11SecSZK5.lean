@@ -87,7 +87,7 @@ theorem typeData_of_M23
   obtain ⟨e⟩ := h
   have hc : Nat.card Y = 2 ^ 7 * 79695 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.RankThree.Asc83Table.M23.card_M23.trans (by norm_num)
+    exact Sporadic.Schreier.m23_card.trans (by norm_num)
   refine ⟨Or.inr hc, factM23Simple Y ⟨e⟩, ?_⟩
   rintro ⟨e'⟩
   have := (Nat.card_congr e'.toEquiv).trans card_SL_four_two

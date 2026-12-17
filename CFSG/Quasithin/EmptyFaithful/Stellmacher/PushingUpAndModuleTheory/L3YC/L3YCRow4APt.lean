@@ -9,6 +9,10 @@ public import CFSG.Quasithin.Background.C48PfFourModPfGrp
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCHeis
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic.Gl32ExistsDetOne
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,14 +79,6 @@ theorem mem_ptStab_iff (M : SpecialLinearGroup (Fin 4) (ZMod 2)) :
     ext i
     simp [Matrix.mulVec, dotProduct, Pi.single_apply, h]
 
-theorem exists_mat3 : ∀ u v : Fin 3 → ZMod 2, u ≠ 0 → v ≠ 0 →
-    ∃ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.det = 1 ∧ A *ᵥ u = v := by
-  decide +kernel
-
-theorem exists_dot : ∀ u : Fin 3 → ZMod 2, u ≠ 0 → ∀ c : ZMod 2,
-    ∃ y : Fin 3 → ZMod 2, y ⬝ᵥ u = c := by
-  decide +kernel
-
 theorem tail_zero {w : Fin 4 → ZMod 2} (h : (fun i : Fin 3 => w i.succ) = 0) :
     w = 0 ∨ w = Pi.single 0 1 := by
   have h1 : w 1 = 0 := congrFun h 0
@@ -105,7 +101,7 @@ theorem ptStab_trans (w w' : Fin 4 → ZMod 2) (hw0 : w ≠ 0) (hw1 : w ≠ Pi.s
     ∃ a ∈ ptStab, (a : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ w = w' := by
   have hwb : (fun i : Fin 3 => w i.succ) ≠ 0 := fun h => (tail_zero h).elim hw0 hw1
   have hwb' : (fun i : Fin 3 => w' i.succ) ≠ 0 := fun h => (tail_zero h).elim hw0' hw1'
-  obtain ⟨A, hAdet, hA⟩ := exists_mat3 _ _ hwb hwb'
+  obtain ⟨A, hAdet, hA⟩ := gl32_exists_det_one _ _ hwb hwb'
   obtain ⟨y, hy⟩ := exists_dot _ hwb (w' 0 + w 0)
   let a : SpecialLinearGroup (Fin 4) (ZMod 2) := ⟨blk4 y A, by rw [det_blk4]; exact hAdet⟩
   have ha : (a : Matrix (Fin 4) (Fin 4) (ZMod 2)) = blk4 y A := rfl
@@ -125,7 +121,7 @@ theorem ptStab_trans (w w' : Fin 4 → ZMod 2) (hw0 : w ≠ 0) (hw1 : w ≠ Pi.s
     · simp [blk4, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
       have e : w 0 + y 0 * w 1 + y 1 * w 2 + y 2 * w 3 =
           w 0 + (y 0 * w 1 + y 1 * w 2 + y 2 * w 3) := by ring
-      rw [e, hy', add_comm (w' 0), ← add_assoc, Heis.zmod2_add_self, zero_add]
+      rw [e, hy', add_comm (w' 0), ← add_assoc, zmod2_add_self, zero_add]
     · simpa [blk4, Matrix.mulVec, dotProduct, Fin.sum_univ_four] using hA0
     · simpa [blk4, Matrix.mulVec, dotProduct, Fin.sum_univ_four] using hA1
     · simpa [blk4, Matrix.mulVec, dotProduct, Fin.sum_univ_four] using hA2
@@ -134,12 +130,6 @@ theorem sl_mulVec_mul {n : ℕ} (M N : SpecialLinearGroup (Fin n) (ZMod 2)) (v :
     ((M * N : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v =
       (M : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ ((N : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v) := by
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
-theorem sl_mulVec_inv_self {n : ℕ} (M : SpecialLinearGroup (Fin n) (ZMod 2))
-    (v : Fin n → ZMod 2) :
-    ((M⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
-      ((M : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v) = v := by
-  rw [← sl_mulVec_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
 
 theorem ptStab_double (g h : SpecialLinearGroup (Fin 4) (ZMod 2)) (hg : g ∉ ptStab) :
     h ∈ ptStab ∨ ∃ a ∈ ptStab, ∃ b ∈ ptStab, h = a * g * b := by
@@ -227,3 +217,17 @@ theorem card_ptStab : Nat.card ptStab = 1344 := by
 end Stellmacher.PU.L3YC
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Stellmacher.PU.L3YC
+open Matrix
+
+public theorem blk4_mul (y y' : Fin 3 → ZMod 2) (A A' : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
+    blk4 y A * blk4 y' A' = blk4 (y' + y ᵥ* A') (A * A') := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [blk4, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_four,
+      Fin.sum_univ_three] <;> ring
+
+end CFSG.Quasithin.Stellmacher.PU.L3YC

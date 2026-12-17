@@ -110,28 +110,10 @@ noncomputable def mulEquivOfInjective {Y : Type*} [Group Y] {J : Subgroup Y}
     J ≃* GL (Fin 3) (ZMod 2) :=
   ((MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hJ)).symm
 
-theorem componentType_isStandardSubgroup {Y : Type*} [Group Y] {J : Subgroup Y}
-    (h : CFSG.IsStandardSubgroup J) : Assembly.ComponentType.IsStandardSubgroup J :=
-  CFSG.StandardSubgroupAPI.isStandardSubgroup_iff_assembly.1 h
-
-theorem oddCore_eq_bot_of_orderOf_eq_two {G : Type} [Group G] [Finite G] (hG : IsSimpleGroup G)
-    {z : G} (hz : orderOf z = 2) : CFSG.oddCore G = ⊥ := by
-  rw [CFSG.oddCore, sSup_eq_bot]
-  rintro N ⟨hNn, hNodd⟩
-  refine (@Subgroup.Normal.eq_bot_or_eq_top G _ hG N hNn).resolve_right fun h => ?_
-  rw [h, Subgroup.card_top] at hNodd
-  have h2 : 2 ∣ Nat.card G := hz ▸ orderOf_dvd_natCard z
-  exact (Nat.not_even_iff_odd.mpr hNodd) (even_iff_two_dvd.mpr h2)
-
 theorem not_normal_of_isStandardSubgroup {G : Type} [Group G] (hG : IsSimpleGroup G)
     (hGn : ∃ x y : G, x * y ≠ y * x) {L : Subgroup G}
     (hL : Assembly.ComponentType.IsStandardSubgroup L) : ¬ L.Normal :=
   CFSG.Open.standardComponentIsStandard.not_normal hL hG hGn
-
-theorem lieModel_of_center_eq_bot {X : Type} [Group X] (hX : center X = ⊥)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel (X ⧸ center X) t n p f) : CFSG.Blueprint.LieModel X t n p f :=
-  CFSG.Blueprint.LieModel.of_quotient_center hX h
 
 end CFSG.LocalAnalysis.ComponentInitial.SteinbergBK.Sp6AlternatingExclusion
 
@@ -176,7 +158,7 @@ theorem sp6Dstar_isEmpty_alternating {V₁ : Subgroup G}
   have hψrange : ((sp6θ φ he z).comp ι).range = sp6JLBar φ he z := by
     rw [MonoidHom.range_comp, hιrange]
     rfl
-  have hstd := componentType_isStandardSubgroup hJstd
+  have hstd := IsStandardSubgroup.assembly hJstd
   have haN : sp6aBar φ he z ∈ normalizer (sp6JLBar φ he z : Set (Sp6Y φ he z)) :=
     centralizer_le_normalizer _ (mem_centralizer_iff.2 fun j hj =>
       mem_centralizer_singleton_iff.1 (hJC hj))
@@ -351,9 +333,9 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_alternating_layer_e
   have hzC : z ∈ centralizer (L : Set G) := by
     obtain ⟨t, -, rfl⟩ := hzT
     exact t.2
-  have hG : CFSG.oddCore G = ⊥ := oddCore_eq_bot_of_orderOf_eq_two hGs hz
+  have hG : CFSG.oddCore G = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.asm_oddCore_eq_bot hGs hz
   have hLn : ¬ L.Normal := not_normal_of_isStandardSubgroup hGs hGn hL
-  have hmodelL : CFSG.Blueprint.LieModel L .PSp 3 2 1 := lieModel_of_center_eq_bot hZ hmodel
+  have hmodelL : CFSG.Blueprint.LieModel L .PSp 3 2 1 := SteinbergCH.lieModel_of_center_eq_bot hZ hmodel
   have hH := hcore z hz
   obtain ⟨hTz, -, hsup, hinf, -⟩ :=
     standard_binary_symplectic_six_fusion_orbit_lengths.{0} hG hL hLn hZ hmodelL T hT hzT hz hH

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoBstar
 public import CFSG.LocalAnalysis.StandardType.GGNoTransvectionAutForm
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTvE7E8
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -76,7 +77,7 @@ theorem normIsometry_of_frame (hτ : τ = .E7 ∨ τ = .E8) (F : OrthFrame τ d)
     · exact TableBExc.card_torusPow_E8 Nat.prime_three h3
   have hfinL : Finite (adjointGroup τ L) := generated_group_finite τ L
   have hfinK : Finite (adjointGroup τ K) := generated_group_finite τ K
-  obtain ⟨g, rfl⟩ := mem_range_conj_adjoint hτ hK φ
+  obtain ⟨g, rfl⟩ := ExcRootAs.mem_range_conj_adjoint_E7_E8 hτ hK φ
   set G := langElt F hωo with hG
   set ι := adjointMap τ (algebraMap K L) with hι
   have hιinj : Function.Injective ι := adjointMap_injective _
@@ -188,7 +189,7 @@ theorem normIsometry_of_frame (hτ : τ = .E7 ∨ τ = .E8) (F : OrthFrame τ d)
     have h2 : (2 : ZMod 3) * (M0 v ⬝ᵥ M0 v') = 2 * (v ⬝ᵥ v') := by
       rw [← frameCoordHom_form hsym F, ← frameCoordHom_form hsym F, hΛ v, hΛ v',
         NoTvAut.torusAct_form]
-    exact (mul_right_inj' zmod3_two_ne_zero).mp h2
+    exact (mul_right_inj' two_ne_zero_z3).mp h2
 
 theorem ggE7TwoNormIsometry_holds {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) : GGE7TwoNormIsometry K :=

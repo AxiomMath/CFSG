@@ -11,12 +11,6 @@ public meta import CFSG.Sporadic.Schreier.RuCheckChainsInputs
 public meta import CFSG.Sporadic.Schreier.RuChainSpec
 public meta import CFSG.Sporadic.Schreier.RuData
 public meta import CFSG.Monster.B.Fischer.InducedData
-public meta import CFSG.Sporadic.Schreier.RuCheckChainsBase
-public import CFSG.Sporadic.Schreier.RuCheckChainsBase
-public meta import CFSG.Sporadic.Schreier.RuCheckLocalBase
-public import CFSG.Sporadic.Schreier.RuCheckLocalBase
-public meta import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
-public import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
 public import CFSG.Sporadic.Schreier.RuRestrictBase
 public meta import CFSG.Sporadic.Schreier.RuRestrictBase
 public meta import Mathlib

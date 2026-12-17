@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithRank
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -231,7 +232,7 @@ theorem coverThreeNoInnerDiagLinear_of_planeGen {Y : Type} [Group Y] [Finite Y] 
     rintro x ⟨b, ⟨y, hy, rfl⟩, hb1, hbx⟩
     obtain ⟨k, hkx, F', hF'E, hF'rel, hF'N⟩ := key y hy hb1 x hbx
     exact ⟨k, Subgroup.subset_closure ⟨F', hF'E, hF'rel, hF'N⟩, hkx⟩
-  have htop : Subgroup.closure 𝒢 = ⊤ := eq_top_of_map_eq_top_of_perfect ρ hρker hmap
+  have htop : Subgroup.closure 𝒢 = ⊤ := eq_top_of_map_eq_top_central ρ hρker hmap
   have hgen : K ≤ Subgroup.closure {k : Y | ∃ F' : Subgroup Y, F' ≤ E ∧ F'.relIndex E = 3 ∧
       k ∈ Subgroup.normalizer (F' : Set Y)} := by
     intro k hk

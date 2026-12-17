@@ -13,11 +13,6 @@ section Gram
 
 variable {F : Type} [Field F] (σ bar : F ≃+* F) {n : ℕ}
 
-theorem conjTr_smul' (a : F) (X : Matrix (Fin n) (Fin n) F) :
-    conjTr bar (a • X) = bar a • conjTr bar X := by
-  ext i j
-  simp [conjTr]
-
 theorem conjTr_map' (h : ∀ x, σ (bar x) = bar (σ x)) (X : Matrix (Fin n) (Fin n) F) :
     conjTr bar (X.map σ) = (conjTr bar X).map σ := by
   ext i j
@@ -38,7 +33,7 @@ theorem map_gram (hc : ∀ x, σ (bar x) = bar (σ x)) {A H : Matrix (Fin n) (Fi
     (hA : conjTr bar A * A = 1) (hH : A * H.map σ = d • H) :
     (conjTr bar H * H).map σ = (bar d * d) • (conjTr bar H * H) := by
   have h1 : conjTr bar (A * H.map σ) = conjTr bar (d • H) := by rw [hH]
-  rw [conjTr_mul, conjTr_smul'] at h1
+  rw [conjTr_mul, ClassicalInvolution.ModelFacts.conjTr_smul_eq] at h1
   have e : (conjTr bar H * H).map σ = conjTr bar (H.map σ) * H.map σ := by
     rw [Matrix.map_mul, conjTr_map' σ bar hc]
   rw [e]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSL
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,7 +34,7 @@ theorem isSolvable_centralizer_of_hasNormalPComplement
     intro K hK
     have hKq : CFSG.IsQuasisimple K :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native K).mp hK.2.2
-    have hKperf : ⁅K, K⁆ = K := LayerFacts.ggCommutator_eq_of_isQuasisimple hKq
+    have hKperf : ⁅K, K⁆ = K := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKq
     have hKleD : K ≤ ⁅H, H⁆ := by
       rw [← hKperf]
       exact Subgroup.commutator_mono hK.1 hK.1
@@ -42,11 +43,11 @@ theorem isSolvable_centralizer_of_hasNormalPComplement
     have hpK : p ∣ Nat.card K :=
       LayerPDiv.dvd_card_of_isComponentOf_sl hker hp hp2 hpF hE hEA hK
     have : Fact p.Prime := ⟨hp⟩
-    have : Group.IsPerfect ↥K := LayerFacts.ggIsPerfect_of_commutator_eq hKperf
+    have : Group.IsPerfect ↥K := isPerfect_of_comm_eq hKperf
     obtain ⟨N, hN, hcop, hpg⟩ := hNPCK
     have : N.Normal := hN
     have hNtop : N = ⊤ :=
-      CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect N hpg
+      eq_top_of_perfect_pgroup_quotient N hpg
     have hcardN : Nat.card ↥N = Nat.card ↥K := by rw [hNtop, Subgroup.card_top]
     have hcopK : Nat.Coprime p (Nat.card ↥K) := by rwa [← hcardN]
     exact (hp.coprime_iff_not_dvd).mp hcopK hpK

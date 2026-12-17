@@ -3,57 +3,31 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.HSDefs
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnside
 public import CFSG.GF2Type.Aschbacher1976Full.WidthTI
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
 namespace CFSG.GF2Type.Aschbacher1976Full.HS.BL
 
 open CFSG CFSG.Blueprint CFSG.GF2Type.CenterFour Subgroup
-open CFSG.GF2Type.Aschbacher1976Common (conjugatesIn card_conjugate_eq commute_of_mem_iSup_conjugate)
+open CFSG.GF2Type.Aschbacher1976Common (conjugatesIn commute_of_mem_iSup_conjugate)
 
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem conjugate_one {H : Subgroup G} : conjugate H 1 = H := by
   ext x
-  simp [Width.mem_conjugate_iff]
-
-omit [Finite G] in
-theorem conjugate_mono {A B : Subgroup G} (h : A ≤ B) (g : G) : conjugate A g ≤ conjugate B g :=
-  Subgroup.map_mono h
+  simp [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
 
 omit [Finite G] in
 theorem conjugate_le_of_mem {A T : Subgroup G} (h : A ≤ T) {t : G} (ht : t ∈ T) :
     conjugate A t ≤ T := by
   intro x hx
-  have h1 : t * x * t⁻¹ ∈ T := h (Width.mem_conjugate_iff.mp hx)
+  have h1 : t * x * t⁻¹ ∈ T := h (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
   have h2 := T.mul_mem (T.mul_mem (T.inv_mem ht) h1) ht
   have e : t⁻¹ * (t * x * t⁻¹) * t = x := by group
   rwa [e] at h2
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjugate_eq {A : Subgroup G} {g : G} (h : conjugate A g = A) :
-    g ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [← Width.mem_conjugate_iff, h]
-
-omit [Finite G] in
-theorem conjugate_eq_of_mem_normalizer {A : Subgroup G} {g : G}
-    (h : g ∈ normalizer (A : Set G)) : conjugate A g = A := by
-  ext x
-  rw [Width.mem_conjugate_iff]
-  exact ((Subgroup.mem_normalizer_iff.mp h) x).symm
-
-omit [Finite G] in
-theorem exists_inv_conj {z u : G} (h : IsConj z u) : ∃ g : G, u = g⁻¹ * z * g := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact ⟨c⁻¹, by rw [← hc]; simp⟩
-
-omit [Finite G] in
-theorem isConj_conj_iff {z x : G} (n : G) : IsConj z (n * x * n⁻¹) ↔ IsConj z x :=
-  ⟨fun h => h.trans (isConj_iff.mpr ⟨n⁻¹, by group⟩),
-    fun h => h.trans (isConj_iff.mpr ⟨n, rfl⟩)⟩
 
 omit [Finite G] in
 theorem mul_self_of_isConj {z v : G} (hz : orderOf z = 2) (h : IsConj z v) : v * v = 1 := by
@@ -101,9 +75,9 @@ theorem F_le_T : Fz z ≤ (T : Subgroup G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro f
     constructor
-    · exact fun hf => Width.Fz_conj_mem (c.hTH ht) hf
+    · exact fun hf => LeafQ8.Fz_conj_mem (c.hTH ht) hf
     · intro hf
-      have h := Width.Fz_conj_mem ((Hz z).inv_mem (c.hTH ht)) hf
+      have h := LeafQ8.Fz_conj_mem ((Hz z).inv_mem (c.hTH ht)) hf
       have e : t⁻¹ * (t * f * t⁻¹) * t⁻¹⁻¹ = f := by group
       rwa [e] at h
   have hsup : IsPGroup 2 ↥((T : Subgroup G) ⊔ Fz z) :=
@@ -158,25 +132,25 @@ theorem conjugate_WZ_le {g : G} (hg : conjugate (WZ Z (T : Subgroup G)) g ≤ T)
   have hle : conjugate Z (g' * g) ≤ T := by
     intro y hy
     refine hg ?_
-    rw [Width.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     refine le_WZ ⟨g', rfl, hg'T⟩ ?_
-    rw [Width.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     rw [show g' * (g * y * g⁻¹) * g'⁻¹ = g' * g * y * (g' * g)⁻¹ by group]
-    exact Width.mem_conjugate_iff.mp hy
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
   refine le_WZ ⟨g' * g, rfl, hle⟩ ?_
-  rw [Width.mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   show g' * g * (g⁻¹ * x * g⁻¹⁻¹) * (g' * g)⁻¹ ∈ Z
   rw [show g' * g * (g⁻¹ * x * g⁻¹⁻¹) * (g' * g)⁻¹ = g' * x * g'⁻¹ by group]
-  exact Width.mem_conjugate_iff.mp hx
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
 
 omit c in
 theorem conjugate_WZ_eq {g : G} (hg : conjugate (WZ Z (T : Subgroup G)) g ≤ T) :
     conjugate (WZ Z (T : Subgroup G)) g = WZ Z (T : Subgroup G) :=
-  Subgroup.eq_of_le_of_card_ge (Ctx.conjugate_WZ_le hg) (card_conjugate_eq _ _).symm.le
+  Subgroup.eq_of_le_of_card_ge (Ctx.conjugate_WZ_le hg) (LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _).symm.le
 
 omit c in
 theorem T_le_normalizer : (T : Subgroup G) ≤ normalizer (WZ Z (T : Subgroup G) : Set G) :=
-  fun _ ht => mem_normalizer_of_conjugate_eq (CFSG.GF2Type.Aschbacher1976Full.HS.BL.Ctx.conjugate_WZ_eq (conjugate_le_of_mem WZ_le ht))
+  fun _ ht => CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (CFSG.GF2Type.Aschbacher1976Full.HS.BL.Ctx.conjugate_WZ_eq (conjugate_le_of_mem WZ_le ht))
 
 theorem exists_normalizer_conj {v : G} (hv : v ∈ WZ Z (T : Subgroup G)) (hc : IsConj z v) :
     ∃ n ∈ normalizer (WZ Z (T : Subgroup G) : Set G), n * z * n⁻¹ = v := by
@@ -193,7 +167,7 @@ theorem mem_VS_iff {v : G} :
     obtain ⟨g, rfl⟩ := exists_inv_conj hc
     rw [c.ZF_conj_eq] at hle
     refine le_WZ ⟨g, rfl, hle⟩ ?_
-    rw [Width.mem_conjugate_iff, show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
     exact c.hD.mem_z
   · rintro ⟨hc, hW⟩
     refine ⟨hc, ?_⟩
@@ -201,8 +175,8 @@ theorem mem_VS_iff {v : G} :
     have e : v = (n⁻¹)⁻¹ * z * n⁻¹ := by rw [← hnv, inv_inv]
     rw [e, c.ZF_conj_eq]
     calc conjugate Z n⁻¹ ≤ conjugate (WZ Z (T : Subgroup G)) n⁻¹ :=
-          conjugate_mono (le_WZ c.Z_mem_conjugatesIn) _
-      _ = WZ Z (T : Subgroup G) := conjugate_eq_of_mem_normalizer ((normalizer _).inv_mem hn)
+          GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' (le_WZ c.Z_mem_conjugatesIn) _
+      _ = WZ Z (T : Subgroup G) := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer ((normalizer _).inv_mem hn)
       _ ≤ T := WZ_le
 
 theorem ZF_le_WZ {v : G} (hv : v ∈ VS (T : Subgroup G) z) : ZF v ≤ WZ Z (T : Subgroup G) := by

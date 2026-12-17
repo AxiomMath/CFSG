@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairTwoNoEnd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -36,9 +38,9 @@ theorem rank_count_one_weakSBlock (h : AGLPair 3 M H R) (h84 : Asc81bEightFour)
   have hrE : Open.pRank 3 M ≤ Open.pRank 3 E :=
     le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove 3 h3 E) ⟨E, le_rfl, hE, hEcard⟩
   have hEb : Open.pRank 3 Eb = Open.pRank 3 E := pRank_barM_eq h3 (by decide) M E hEM
-  have hEbel : IsElemAbelian 3 Eb := CFSG.AGLEmbeddingD2.isElemAbelian_barM hE
+  have hEbel : IsElemAbelian 3 Eb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hE
   have hu3 : ∀ u ∈ Eb, IsPGroup 3 (Subgroup.zpowers u) := fun u hu =>
-    CFSG.AGLEmbeddingD2.isPGroup_zpowers_of_pow_eq_one (hEbel.2 u hu)
+    isPGroup_zpowers_four (hEbel.2 u hu)
   have hEN : Eb ≤ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun u hu =>
     h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL (hu3 u hu)
   have hEL : Eb ≤ Lb ⊔ Cb := fun u hu => ho u (hEN hu) (hu3 u hu)
@@ -109,9 +111,9 @@ theorem rank_count_two_weakSBlocks (h : AGLPair 3 M H R) (h84 : Asc81bEightFour)
   have hrE : Open.pRank 3 M ≤ Open.pRank 3 E :=
     le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove 3 h3 E) ⟨E, le_rfl, hE, hEcard⟩
   have hEb : Open.pRank 3 Eb = Open.pRank 3 E := pRank_barM_eq h3 (by decide) M E hEM
-  have hEbel : IsElemAbelian 3 Eb := CFSG.AGLEmbeddingD2.isElemAbelian_barM hE
+  have hEbel : IsElemAbelian 3 Eb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hE
   have hu3 : ∀ u ∈ Eb, IsPGroup 3 (Subgroup.zpowers u) := fun u hu =>
-    CFSG.AGLEmbeddingD2.isPGroup_zpowers_of_pow_eq_one (hEbel.2 u hu)
+    isPGroup_zpowers_four (hEbel.2 u hu)
   have hEN₁ : Eb ≤ Subgroup.normalizer (L₁b : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun u hu =>
     h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL₁ (hu3 u hu)
   have hEN₂ : Eb ≤ Subgroup.normalizer (L₂b : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun u hu =>
@@ -147,7 +149,7 @@ theorem rank_count_two_weakSBlocks (h : AGLPair 3 M H R) (h84 : Asc81bEightFour)
     (h.pRank_barM_normalizer_le h3 (by decide))
   have hrk1 : ∀ w : ↥M ⧸ CFSG.pCore 2 ↥M, w ^ 3 = 1 → w ≠ 1 →
       1 ≤ Open.pRank 3 (Subgroup.zpowers w) := fun w hw3 hw1 =>
-    CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd h3
+    KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3
       (by rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1])
   obtain ⟨y₁, hy₁P, hy₁3, hy₁C⟩ :=
     CFSG.AGLEmbeddingD2.exists_order_three_noncentral hL₁.le (hthree L₁ hL₁) (hZ L₁ hm₁)

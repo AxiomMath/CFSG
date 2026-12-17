@@ -31,11 +31,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
@@ -43,6 +41,11 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -56,31 +59,10 @@ open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.ClassicalInvolution.S
 local notation "GL6" => GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)
 local notation "Mat6" => Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)
 
-theorem maxMatCheck_holds : maxMatCheck () = true :=
-  Certificates.certificate919005.1
-
-theorem maxMemCheck_holds : maxMemCheck () = true :=
-  Certificates.certificate919005.2.1
-
-theorem crEnumCheck_holds : crEnumCheck () = true :=
-  Certificates.certificate919005.2.2.1
-
-theorem maxGen1Check_holds : maxGen1Check () = true :=
-  Certificates.certificate919005.2.2.2.1
-
-theorem maxGen2Check_holds : maxGen2Check () = true :=
-  Certificates.certificate919005.2.2.2.2.1
-
-theorem maxCosetCheck_holds : maxCosetCheck () = true :=
-  Certificates.certificate919005.2.2.2.2.2.1
-
-theorem maxReflCheck_holds : maxReflCheck () = true :=
-  Certificates.certificate919005.2.2.2.2.2.2
-
 theorem maxMatCheck_spec :
     cr1Mat * rMat = rMat * cr1Mat ∧ cr2Mat * rMat = rMat * cr2Mat ∧ dc1Mat * dc1Mat = 1 ∧
       dc2Mat * dc2Mat = 1 ∧ ¬ dc1Mat * rMat = rMat * dc1Mat := by
-  have h := maxMatCheck_holds
+  have h := CFSG.KD.OmegaSix.maxMatCheck_ok
   simp only [maxMatCheck, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     decide_eq_false_iff_not] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -152,7 +134,7 @@ theorem exists_conj_rGL
     (hD : D ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1)
     (hrank : Module.finrank (ZMod 2) ↥(LinearMap.range (mulVecLin ((D : Mat6) - 1))) = 1) :
     ∃ x ∈ omegaMinusTwo 2, x * rGL * x⁻¹ = D := by
-  have h := maxReflCheck_holds
+  have h := CFSG.KD.OmegaSix.maxReflCheck_ok
   simp only [maxReflCheck, Bool.and_eq_true, Array.all_eq_true, Bool.or_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨htree, hall⟩ := h
@@ -233,7 +215,7 @@ theorem mem_of_coset {H : Subgroup ↥(omegaMinusTwo 2)}
 theorem isCoatom_centralizer_rGL :
     IsCoatom ((Subgroup.centralizer ({rGL} : Set GL6)).subgroupOf (omegaMinusTwo 2)) := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := maxMatCheck_spec
-  have hmem := maxMemCheck_holds
+  have hmem := CFSG.KD.OmegaSix.maxMemCheck_ok
   simp only [maxMemCheck, Bool.and_eq_true] at hmem
   obtain ⟨⟨⟨m1, m2⟩, m3⟩, m4⟩ := hmem
   obtain ⟨c₁, hc₁⟩ := exists_of_lookup m1
@@ -273,10 +255,10 @@ theorem isCoatom_centralizer_rGL :
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
     · exact Subgroup.mem_inf.2 ⟨c₁.2, Subgroup.mem_centralizer_singleton_iff.2 hc₁r⟩
     · exact Subgroup.mem_inf.2 ⟨c₂.2, Subgroup.mem_centralizer_singleton_iff.2 hc₂r⟩
-  have hC : treeOK (crEnum ()) (genCr ()) = true := crEnumCheck_holds
+  have hC : treeOK (crEnum ()) (genCr ()) = true := CFSG.KD.OmegaSix.crEnumCheck_ok
   have htreeC := CFSG.ClassicalInvolution.Sp62Rec.Z6NA.exists_mem_closure_of_treeOK
     isArrCode_glCode hgsC hC
-  have hg1 := maxGen1Check_holds
+  have hg1 := CFSG.KD.OmegaSix.maxGen1Check_ok
   simp only [maxGen1Check, Bool.and_eq_true, beq_iff_eq] at hg1
   have hgs1 : ∀ j < (genCr1 ()).size, (genCr1 ())[j]! =
       glCode (if j = 0 then (c₁ : GL6) else if j = 1 then (c₂ : GL6) else (γ₁ : GL6)) := by
@@ -298,7 +280,7 @@ theorem isCoatom_centralizer_rGL :
     · exact c₂.2
     · exact γ₁.2
   have hgen1 := closure_eq_omega hgs1 hs1 hg1.1 hg1.2
-  have hg2 := maxGen2Check_holds
+  have hg2 := CFSG.KD.OmegaSix.maxGen2Check_ok
   simp only [maxGen2Check, Bool.and_eq_true, beq_iff_eq] at hg2
   have hgs2 : ∀ j < (genCr2 ()).size, (genCr2 ())[j]! =
       glCode (if j = 0 then (c₁ : GL6) else if j = 1 then (c₂ : GL6) else (γ₂ : GL6)) := by
@@ -326,7 +308,7 @@ theorem isCoatom_centralizer_rGL :
   have hS2 : glCode ((γ₂ : GL6) * rGL * γ₂) = marr (dc2Mat * rMat * dc2Mat) := by
     rw [glCode, Units.val_mul, Units.val_mul, hγ₂]
     rfl
-  have hcos := maxCosetCheck_holds
+  have hcos := CFSG.KD.OmegaSix.maxCosetCheck_ok
   simp only [maxCosetCheck, Array.all_eq_true, Bool.or_eq_true, beq_iff_eq,
     Array.any_eq_true] at hcos
   refine ⟨fun htop => ?_, fun H hKH => ?_⟩
@@ -339,7 +321,7 @@ theorem isCoatom_centralizer_rGL :
     have h := congrArg Units.val hγK
     rw [Units.val_mul, Units.val_mul, hγ₁] at h
     exact h
-  · obtain ⟨g, hgH, hgK⟩ := IsConcreteLE.exists_of_lt hKH
+  · obtain ⟨g, hgH, hgK⟩ := exists_mem_notMem_of_lt hKH
     obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp (lookup_glArr_isSome g)
     obtain ⟨hks, hke⟩ := Enum.lookup_spec hk
     have hc := hcos k hks
@@ -390,45 +372,6 @@ open CFSG.Open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem glv_mul_apply' (a b : GLV V) (v : V) : (a * b) v = a (b v) := rfl
-
-private theorem glv_inv_apply_apply' (a : GLV V) (v : V) : a⁻¹ (a v) = v :=
-  a.symm_apply_apply v
-
-private theorem glv_apply_inv_apply' (a : GLV V) (v : V) : a (a⁻¹ v) = v :=
-  a.apply_symm_apply v
-
-private theorem apply_mem_commSpace {L : Subgroup (GLV V)} {x : GLV V}
-    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ commSpace L ⊤) :
-    x w ∈ commSpace L ⊤ := by
-  have hle : commSpace L ⊤ ≤ (commSpace L ⊤).comap (x : V →ₗ[ZMod 2] V) := by
-    refine commSpace_le_iff.2 fun k hk u _ => ?_
-    show x (k u - u) ∈ commSpace L ⊤
-    have e : x (k u - u) = (x * k * x⁻¹) (x u) - x u := by
-      rw [map_sub, glv_mul_apply', glv_mul_apply', glv_inv_apply_apply']
-    rw [e]
-    exact sub_mem_commSpace ((Subgroup.mem_normalizer_iff.1 hx k).1 hk) Submodule.mem_top
-  exact hle hw
-
-private theorem apply_mem_fixedSpace {L : Subgroup (GLV V)} {x : GLV V}
-    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ fixedSpace L) :
-    x w ∈ fixedSpace L := by
-  intro k hk
-  have hk' : x⁻¹ * k * x ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hx) k).1 hk
-    simpa using this
-  have := hw _ hk'
-  rw [glv_mul_apply', glv_mul_apply'] at this
-  have h2 := congrArg x this
-  rwa [glv_apply_inv_apply'] at h2
-
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {e k : G} (he : e * e = 1)
-    (hk : k ∈ Subgroup.zpowers e) : k = 1 ∨ k = e := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have h2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-  rw [zpow_eq_zpow_emod n h2]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h] <;> simp
-
 theorem injective_alpha {L : Subgroup (GLV V)} {α : ↥L →* ↥(omegaMinusTwo 2)}
     {β : ↥(commSpace L ⊤) →+ (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2)}
     (hβk : ∀ w, β w = 0 ↔ (w : V) ∈ fixedSpace L)
@@ -438,7 +381,7 @@ theorem injective_alpha {L : Subgroup (GLV V)} {α : ↥L →* ↥(omegaMinusTwo
   rw [injective_iff_map_eq_one]
   intro ℓ hℓ
   refine Subtype.ext (hf ℓ ℓ.2 fun w hw => ?_)
-  have hw' : (ℓ : GLV V) w ∈ commSpace L ⊤ := apply_mem_commSpace (Subgroup.le_normalizer ℓ.2) hw
+  have hw' : (ℓ : GLV V) w ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer (Subgroup.le_normalizer ℓ.2) hw
   have h := hrel ℓ ⟨w, hw⟩ ⟨_, hw'⟩ rfl
   rw [hℓ, OneMemClass.coe_one, Units.val_one, one_mulVec] at h
   have h0 : β (⟨_, hw'⟩ - ⟨w, hw⟩) = 0 := by
@@ -451,7 +394,7 @@ theorem exists_matrix {L : Subgroup (GLV V)}
     (hd : d ∈ Subgroup.normalizer (L : Set (GLV V))) (hdd : d * d = 1) :
     ∃ D : GL6, D * D = 1 ∧
       ∀ w w' : ↥(commSpace L ⊤), (w' : V) = d w → β w' = (D : Mat6) *ᵥ β w := by
-  let dU : ↥(commSpace L ⊤) → ↥(commSpace L ⊤) := fun w => ⟨d w, apply_mem_commSpace hd w.2⟩
+  let dU : ↥(commSpace L ⊤) → ↥(commSpace L ⊤) := fun w => ⟨d w, BAS.apply_mem_commSpace_of_normalizer hd w.2⟩
   have hdU_eq : ∀ w₁ w₂, β w₁ = β w₂ → β (dU w₁) = β (dU w₂) := by
     intro w₁ w₂ h
     rw [← sub_eq_zero, ← map_sub, hβk] at h ⊢
@@ -459,12 +402,12 @@ theorem exists_matrix {L : Subgroup (GLV V)}
         d ((w₁ - w₂ : ↥(commSpace L ⊤)) : V) := by
       rw [Submodule.coe_sub, Submodule.coe_sub, map_sub]
     rw [e]
-    exact apply_mem_fixedSpace hd h
+    exact OmegaMinusMat.apply_mem_fixedSpace hd h
   have hdU_add : ∀ w₁ w₂, dU (w₁ + w₂) = dU w₁ + dU w₂ := fun w₁ w₂ =>
     Subtype.ext (map_add d (w₁ : V) w₂)
   have hdUdU : ∀ w, dU (dU w) = w := fun w => Subtype.ext (by
     show d (d w) = w
-    rw [← glv_mul_apply', hdd]
+    rw [← BAS.glv_mul_apply, hdd]
     rfl)
   let w₀ := Function.surjInv hβs
   have hw₀ : ∀ x, β (w₀ x) = x := Function.surjInv_eq hβs
@@ -510,10 +453,10 @@ theorem conj_eq {L : Subgroup (GLV V)} {α : ↥L →* ↥(omegaMinusTwo 2)}
   rw [Units.val_mul, Units.val_mul, ext_iff_mulVec]
   intro v
   obtain ⟨w, rfl⟩ := hβs v
-  have hw₁ : d w ∈ commSpace L ⊤ := apply_mem_commSpace hd w.2
+  have hw₁ : d w ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer hd w.2
   have hw₂ : (ℓ : GLV V) (d w) ∈ commSpace L ⊤ :=
-    apply_mem_commSpace (Subgroup.le_normalizer ℓ.2) hw₁
-  have hw₃ : d ((ℓ : GLV V) (d w)) ∈ commSpace L ⊤ := apply_mem_commSpace hd hw₂
+    BAS.apply_mem_commSpace_of_normalizer (Subgroup.le_normalizer ℓ.2) hw₁
+  have hw₃ : d ((ℓ : GLV V) (d w)) ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer hd hw₂
   rw [← mulVec_mulVec, ← mulVec_mulVec, ← hD w ⟨_, hw₁⟩ rfl, ← hrel ℓ ⟨_, hw₁⟩ ⟨_, hw₂⟩ rfl,
     ← hD ⟨_, hw₂⟩ ⟨_, hw₃⟩ rfl]
   refine hrel ℓ' w ⟨_, hw₃⟩ ?_
@@ -531,7 +474,7 @@ theorem finrank_range_add [Finite V] {L : Subgroup (GLV V)}
       Module.finrank (ZMod 2) ↥(BAS.tvComm L d) := by
   have hTU : BAS.tvComm L d ≤ commSpace L ⊤ :=
     sup_le (commSpace_le_iff.2 fun k hk u hu =>
-      (commSpace L ⊤).sub_mem (apply_mem_commSpace ((Subgroup.zpowers_le.2 hd) hk) hu) hu)
+      (commSpace L ⊤).sub_mem (BAS.apply_mem_commSpace_of_normalizer ((Subgroup.zpowers_le.2 hd) hk) hu) hu)
       inf_le_right
   let ψ : ↥(BAS.tvComm L d) →ₗ[ZMod 2] (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2) :=
     (β.toZModLinearMap 2).comp (Submodule.inclusion hTU)
@@ -542,7 +485,7 @@ theorem finrank_range_add [Finite V] {L : Subgroup (GLV V)}
       β ⟨d u - u, hTU (hdU u hu)⟩ = ((D : Mat6) - 1) *ᵥ β ⟨u, hu⟩ := by
     intro u hu
     have e : (⟨d u - u, hTU (hdU u hu)⟩ : ↥(commSpace L ⊤)) =
-        ⟨d u, apply_mem_commSpace hd hu⟩ - ⟨u, hu⟩ := rfl
+        ⟨d u, BAS.apply_mem_commSpace_of_normalizer hd hu⟩ - ⟨u, hu⟩ := rfl
     rw [e, map_sub, hD ⟨u, hu⟩ _ rfl, sub_mulVec, one_mulVec]
   have hrange : LinearMap.range ψ = LinearMap.range (mulVecLin ((D : Mat6) - 1)) := by
     apply le_antisymm
@@ -553,7 +496,7 @@ theorem finrank_range_add [Finite V] {L : Subgroup (GLV V)}
           ((LinearMap.range (mulVecLin ((D : Mat6) - 1))).comap
             (β.toZModLinearMap 2)).map (commSpace L ⊤).subtype := by
         refine commSpace_le_iff.2 fun k hk u hu => ?_
-        rcases eq_one_or_eq_of_mem_zpowers hdd hk with hk1 | hk1
+        rcases mem_zpowers_involution hdd hk with hk1 | hk1
         · rw [hk1, show (1 : GLV V) u = u from rfl, sub_self]
           exact Submodule.zero_mem _
         · rw [hk1]

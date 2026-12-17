@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 public import CFSG.Models.BenderSuzuki
 public import CFSG.StronglyEmbedded.BenderBinaryHermitian
 public import CFSG.StronglyEmbedded.MatrixGroups.PSU3Model
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -354,10 +355,6 @@ section Main
 
 variable {K : Type} [Field K] [Finite K] (J : HermitianForm 3 K)
 
-theorem sq_sub_one_eq (q : ℕ) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  have := Nat.sq_sub_sq q 1
-  simpa using this
-
 theorem kg115Excluded_psu (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {f : ℕ} (hf : 2 ≤ f)
     (h3 : f ≠ 3) (hKcard : Nat.card K = (2 ^ f) ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = 2 ^ f) :
@@ -396,7 +393,7 @@ theorem kg115Excluded_psu (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {f : ℕ
   have hR2 : IsPGroup 2 R := IsPGroup.of_card (n := f * 3) (by rw [hRcard, hq, ← pow_mul])
   have hRi : ¬ 2 ∣ R.index := by
     have hd : Nat.gcd 3 (q + 1) ∣ (q ^ 3 + 1) * q ^ 3 * (q ^ 2 - 1) := by
-      have h1 : q + 1 ∣ q ^ 2 - 1 := ⟨q - 1, sq_sub_one_eq q⟩
+      have h1 : q + 1 ∣ q ^ 2 - 1 := ⟨q - 1, lv_sq_sub_one q⟩
       exact ((Nat.gcd_dvd_right _ _).trans h1).mul_left _
     have hG' : Nat.card G * Nat.gcd 3 (q + 1) = (q ^ 3 + 1) * q ^ 3 * (q ^ 2 - 1) := by
       rw [hGcard]
@@ -458,7 +455,7 @@ theorem kg115Excluded_psu (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {f : ℕ
     have hcardK : Nat.card Kˣ = q ^ 2 - 1 := by rw [Nat.card_units, hKcard]
     have hpK : p ∣ Nat.card Kˣ := by
       rw [hcardK]
-      exact hpq.trans ⟨q - 1, sq_sub_one_eq q⟩
+      exact hpq.trans ⟨q - 1, lv_sq_sub_one q⟩
     obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' p hpK
     have hkq : k ^ (q + 1) = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hk]; exact hpq)
     have hnorm : J.conj (k : K) * k = 1 := by
@@ -498,7 +495,7 @@ theorem kg115Excluded_psu8 (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
   set U := hermitianUnipotentPSU J hJ with hUdef
   set T := hermitianTorusPSU J hJ with hTdef
   have hUinj : Function.Injective U :=
-    CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+    Converse.hUPSU_injective J hJ
   have hcoordU : ∀ z, ((coord z : R) : G) = U z := by
     intro z
     obtain ⟨M, hM, hzM⟩ := hcoord z

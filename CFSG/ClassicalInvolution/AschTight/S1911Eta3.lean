@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911Eta2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem conjSub_eq_of_mem_inf (hd : Sec19Data p f K z S W) {r : G}
 omit [IsSimpleGroup G] in
 theorem mem_normalizer_of_mem_W (hd : Sec19Data p f K z S W) {u : G} (hu : u ∈ W) :
     u ∈ Subgroup.normalizer (K : Set G) := by
-  rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+  rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch]
   exact hd.hSz (hd.hWS hu)
 
 theorem exists_conj_eq_mul (hd : Sec19DataT p f K z S W L t V) :
@@ -135,7 +136,7 @@ theorem card_inf_eq_card (hd : Sec19DataT p f K z S W L t V) :
 theorem card_eq_mul (hd : Sec19DataT p f K z S W L t V) :
     Nat.card W = Nat.card ↥(K ⊓ W) * Nat.card V := by
   conv_lhs => rw [sup_eq_inf_sup hd]
-  refine card_sup_of_comm (fun a ha b hb => comm_of_mem hd.toSec19Data a ha.2 b (hd.leW hb)) ?_
+  refine card_sup_of_commute_of_inf (fun a ha b hb => comm_of_mem hd.toSec19Data a ha.2 b (hd.leW hb)) ?_
   exact inf_inf_eq_bot hd
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.S1911

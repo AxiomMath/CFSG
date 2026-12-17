@@ -65,7 +65,7 @@ theorem exists_phi : ∃ φ : ↥L2 →* Alt5, Function.Surjective φ ∧
     rw [MulEquiv.map_eq_one_iff]
     show (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥L2) l) = 1 ↔ _
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact F1.mem_pCore_iff_coe l
+    exact A38c8.mem_pCore_iff_coe' l
 
 theorem exists_factor {s : G} (hs : s ∈ S) :
     ∃ l ∈ L2, ∃ q ∈ Q2 L1 L2 S, s = l * q ∧ l ∈ S := by

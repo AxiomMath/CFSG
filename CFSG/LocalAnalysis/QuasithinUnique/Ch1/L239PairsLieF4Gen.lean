@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Rel
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Center
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Core
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -40,7 +42,7 @@ omit [CharP K F4.prime] [Finite K] in
 theorem sylowV_zero_zero
     : sylowV m K 0 0 0 0 0 0 0 0 0 0 0 0 = 1 := by
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', mul_one]
+    B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, B42F4.sylowL_zero, mul_one]
 
 omit [CharP K F4.prime] [Finite K] in
 theorem fam_zero
@@ -103,7 +105,7 @@ theorem exists_sigma_ne
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  obtain ⟨u, hu⟩ := CFSG.LieType.BorelTits.exists_units_sq_ne_one hK4
+  obtain ⟨u, hu⟩ := exists_units_sq_ne_one hK4
   refine ⟨(u : K), fun h => hu ?_⟩
   have h2 := largeReeSigma_sigma hK (u : K)
   rw [h, h] at h2
@@ -123,7 +125,7 @@ theorem exists_sigma_ne_one
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  obtain ⟨u, hu⟩ := CFSG.LieType.BorelTits.exists_units_sq_ne_one hK4
+  obtain ⟨u, hu⟩ := exists_units_sq_ne_one hK4
   refine ⟨(u : K), u.ne_zero, fun h => hu ?_⟩
   have h1 : largeReeSigma m (u : K) = 1 := by
     have := eq_of_add_eq_zero_two h
@@ -295,7 +297,7 @@ theorem generation_zero
   set P := F4.reeLocalParabolic K m ⟨0, by decide⟩ with hP
   set E := ⁅V, perfectCore P⁆ with hE
   have hVP : V ≤ P := rad_le_parabolic _
-  have hPN : P ≤ Subgroup.normalizer (V : Set (ModGL F4.tag K)) := parabolic_le_normalizer_rad _
+  have hPN : P ≤ Subgroup.normalizer (V : Set (ModGL F4.tag K)) := LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _
   have hV2 := isPGroup_rad ha hK ⟨0, by decide⟩
   have hEV : E ≤ V := commutator_perfectCore_le hPN
   set N := E ⊔ ⁅V, V⁆ with hN
@@ -369,7 +371,7 @@ theorem generation_zero
     | 10, _, _ => exact hKK c
     | 11, _, _ => exact hL c
   have hsup : E ⊔ ⁅V, V⁆ = V :=
-    le_antisymm (sup_le hEV (commutator_self_le V)) (V0_le_of_fams hK hall)
+    le_antisymm (sup_le hEV (Subgroup.commutator_le_self V)) (V0_le_of_fams hK hall)
   exact (eq_of_sup_commutator_eq (p := 2) hV2 hEV hsup).ge
 
 theorem generation_one
@@ -383,7 +385,7 @@ theorem generation_one
   set P := F4.reeLocalParabolic K m ⟨1, by decide⟩ with hP
   set E := ⁅V, perfectCore P⁆ with hE
   have hVP : V ≤ P := rad_le_parabolic _
-  have hPN : P ≤ Subgroup.normalizer (V : Set (ModGL F4.tag K)) := parabolic_le_normalizer_rad _
+  have hPN : P ≤ Subgroup.normalizer (V : Set (ModGL F4.tag K)) := LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _
   have hV2 := isPGroup_rad ha hK ⟨1, by decide⟩
   have hEV : E ≤ V := commutator_perfectCore_le hPN
   set N := E ⊔ ⁅V, V⁆ with hN
@@ -464,7 +466,7 @@ theorem generation_one
     | 10, _, _ => exact hKK c
     | 11, _, _ => exact hL c
   have hsup : E ⊔ ⁅V, V⁆ = V :=
-    le_antisymm (sup_le hEV (commutator_self_le V)) (V1_le_of_fams hK hall)
+    le_antisymm (sup_le hEV (Subgroup.commutator_le_self V)) (V1_le_of_fams hK hall)
   exact (eq_of_sup_commutator_eq (p := 2) hV2 hEV hsup).ge
 
 theorem center_zero

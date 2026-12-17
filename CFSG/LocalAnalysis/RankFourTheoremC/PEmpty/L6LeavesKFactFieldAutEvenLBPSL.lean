@@ -39,7 +39,7 @@ theorem card_fixed_PSL_three {K : Type} [Group K] [Finite K] {n ℓ f : ℕ} (hn
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (projectiveSL n F) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   rw [← card_fixedSubgroup_congr θ α]
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
@@ -57,7 +57,7 @@ theorem card_fixed_PSL_three {K : Type} [Group K] [Finite K] {n ℓ f : ℕ} (hn
     higher_linear_prime_semilinear_field_descent' hℓ hf hn hFcard hp β hβE hD hβord
   have hcard1 : Nat.card (fixedSubgroup β) = Nat.card (fixedSubgroup (fieldAut n F σ)) := by
     obtain ⟨H, rfl⟩ := mem_linearAutGroup_iff.mp hh
-    refine (card_fixedSubgroup_eq_of_intertwine (conjAut n F H : MulAut _) (fieldAut n F σ) β
+    refine (UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (conjAut n F H : MulAut _) (fieldAut n F σ) β
       fun x => ?_).symm
     rw [hβh]
     simp [MulAut.mul_apply]

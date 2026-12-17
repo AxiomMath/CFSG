@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,12 +18,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem invol_orderOf_eq_two_pow {P : Subgroup K} (hP : IsPGroup 2 P) {g : K} (hg : g ∈ P) :
-    ∃ k : ℕ, orderOf g = 2 ^ k := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨g, hg⟩
-  exact ⟨k, (Subgroup.orderOf_mk g hg).symm.trans hk⟩
-
 theorem invol_central_involution {P : Subgroup K} [Nontrivial P] (hP : IsPGroup 2 P) :
     ∃ u ∈ P, u ^ 2 = 1 ∧ u ≠ 1 ∧ ∀ g ∈ P, g * u = u * g := by
   have : Nontrivial (Subgroup.center ↥P) := IsPGroup.center_nontrivial hP
@@ -32,7 +27,7 @@ theorem invol_central_involution {P : Subgroup K} [Nontrivial P] (hP : IsPGroup 
     intro g hg
     have hc := Subgroup.mem_center_iff.mp z.2 ⟨g, hg⟩
     exact congrArg Subtype.val hc
-  obtain ⟨k, hk⟩ := invol_orderOf_eq_two_pow hP hwP
+  obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hP hwP
   have hk0 : k ≠ 0 := by
     rintro rfl
     apply hw1
@@ -78,7 +73,7 @@ theorem exists_sq_eq_of_not_isCyclic {C : Subgroup K} (hC : IsPGroup 2 C) {t : K
     refine ⟨⟨⟨t, ht⟩, fun y => ?_⟩⟩
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hcon y.1 y.2)
     exact Subgroup.mem_zpowers_iff.mpr ⟨n, Subtype.ext (by simpa using hn)⟩
-  obtain ⟨k, hk⟩ := invol_orderOf_eq_two_pow hC hxC
+  obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hC hxC
   have hx1 : x ≠ 1 := fun h => hxt (by rw [h]; exact Subgroup.one_mem _)
   have hk2 : 2 ≤ k := by
     by_contra hlt
@@ -143,7 +138,7 @@ theorem exists_mem_not_mem_commutator_mem {N R Z : Subgroup K} (hN : IsPGroup 2 
   have : ((R.subgroupOf N).map π).Normal := hR'norm
   have hR'ne : (R.subgroupOf N).map π ≠ ⊥ := by
     intro h
-    obtain ⟨r0, hr0R, hr0Z⟩ := IsConcreteLE.not_le_iff_exists.mp hRZ
+    obtain ⟨r0, hr0R, hr0Z⟩ := not_le_iff_exists_mem_notMem.mp hRZ
     have hmem : π ⟨r0, hRN hr0R⟩ ∈ (R.subgroupOf N).map π :=
       Subgroup.mem_map_of_mem _ (mem_subgroupOf.mpr hr0R)
     rw [h, Subgroup.mem_bot] at hmem

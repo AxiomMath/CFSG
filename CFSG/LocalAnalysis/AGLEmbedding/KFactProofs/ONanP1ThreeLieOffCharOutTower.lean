@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperOuterFieldAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharAlmostSimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -119,7 +121,7 @@ theorem sup_sylow_normal_of_outTower (hC : Subgroup.centralizer (K : Set Y) = �
     (hT : OutTowerAt K p) (Rb : Sylow p Y) : (K ⊔ (Rb : Subgroup Y)).Normal := by
   classical
   obtain ⟨D, hab, hcent⟩ := hT
-  have hinj := conjNormal_injective (K := K) hC
+  have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
   set ρ : Y →* MulAut K := MulAut.conjNormal with hρ
   set YD := D.comap ρ with hYD
   set H := K ⊔ (Rb : Subgroup Y) with hH

@@ -75,7 +75,7 @@ theorem wOf_le_pCore_xOf : wOf V H ≤ inSubgroup (pCore 2) (xOf V H) := by
   refine Tim78.le_inSubgroup_pCore (wOf_le_xOf V H) ?_ ?_
   · intro x hx
     exact H_le_normalizer_wOf V H (xOf_le_H hc.V_le_H hx)
-  · exact CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian
+  · exact Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian
 
 theorem centralizer_pCore_le_normalizer_conj {h : G} (hh : h ∈ H) {c : G}
     (hc' : c ∈ Subgroup.centralizer (inSubgroup (pCore 2) (xOf V H) : Set G)) :
@@ -128,9 +128,9 @@ theorem odd_centralizes_conj {h : G} (hh : h ∈ H) {y : G}
   set U := conjSubgroup h V with hUdef
   have hUel : Assembly.IsElemAbelian 2 U := isElemAbelian_conjSubgroup hc.elemAb h
   have hS2 : IsPGroup 2 ↥(U ⊓ R) :=
-    (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hUel).to_le inf_le_left
+    (Quasithin.G92.isPGroup_two_of_elem hUel).to_le inf_le_left
   have hSnorm : R ≤ Subgroup.normalizer ((U ⊓ R : Subgroup G) : Set G) := fun r hr =>
-    mem_normalizer_inf (hRU r hr h hh) (Subgroup.le_normalizer hr)
+    ABGLocalTools.mem_normalizer_inf (hRU r hr h hh) (Subgroup.le_normalizer hr)
   have hSO : U ⊓ R ≤ inSubgroup (pCore 2) R :=
     Tim78.le_inSubgroup_pCore inf_le_right hSnorm hS2
   have hOK : inSubgroup (pCore 2) R ≤ K :=
@@ -199,12 +199,12 @@ theorem odd_eq_one {y : G} (hyX : y ∈ xOf V H)
       rw [e]
       exact P.mul_mem ((Subgroup.mem_normalizer_iff.mp (hc.M_le_normalizer_P hyM) p).mp hp)
         (P.inv_mem hp)
-    have h1 := Tim78.eq_one_of_odd_of_isPGroup hc.isPGroup_P hcP hcodd
+    have h1 := Quasithin.F53Push.eq_one_of_odd_of_mem hc.isPGroup_P hcP hcodd
     have h2 : y = p * y * p⁻¹ := mul_inv_eq_one.mp h1
     calc p * y = (p * y * p⁻¹) * p := by group
       _ = y * p := by rw [← h2]
   have hyV : y ∈ V := hc.centralizer_P_eq ▸ hyP
-  exact Tim78.eq_one_of_odd_of_isPGroup hc.isPGroup_V hyV hodd
+  exact Quasithin.F53Push.eq_one_of_odd_of_mem hc.isPGroup_V hyV hodd
 
 theorem centralizer_pCore_xOf_le : (xOf V H) ⊓ Subgroup.centralizer
     (inSubgroup (pCore 2) (xOf V H) : Set G) ≤ inSubgroup (pCore 2) (xOf V H) := by
@@ -213,7 +213,7 @@ theorem centralizer_pCore_xOf_le : (xOf V H) ⊓ Subgroup.centralizer
   obtain ⟨hK2, hKX, hXK⟩ := inSubgroup_pCore_two X
   set C := X ⊓ Subgroup.centralizer (K : Set G) with hC
   have hCnorm : X ≤ Subgroup.normalizer (C : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer hx) (mem_normalizer_centralizer (hXK hx))
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hx) (mem_normalizer_centralizer (hXK hx))
   have hC2 : IsPGroup 2 ↥C := by
     intro c
     obtain ⟨a, ha, -⟩ := Tim78.exists_odd_orderOf_pow (c : G)

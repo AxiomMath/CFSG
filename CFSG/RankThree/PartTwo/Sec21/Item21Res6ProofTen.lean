@@ -26,7 +26,7 @@ theorem le_normalizer_of_unique [Finite G] {d : G} {J : Subgroup G}
     Subgroup.centralizer ({d} : Set G) ≤ Subgroup.normalizer (J : Set G) := by
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine huniq _ ⟨Sec6.map_conj_mem_thetaComponentsAt hg hJ, ?_⟩
+  refine huniq _ ⟨Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hJ, ?_⟩
   refine ⟨d, hdJ, ?_⟩
   change g * d * g⁻¹ = d
   rw [Subgroup.mem_centralizer_singleton_iff.mp hg, mul_inv_cancel_right]

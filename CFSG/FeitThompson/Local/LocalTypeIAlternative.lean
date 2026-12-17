@@ -23,6 +23,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG.FeitThompson
 
@@ -45,27 +46,6 @@ theorem le_normalizer_hallCoreIn (M : Subgroup G) :
   rw [hallCoreIn_eq]
   exact le_normalizer_map_subtype_of_characteristic _ M.le_normalizer
 
-theorem exists_isSylowProduct (X : Subgroup G) (π : Set ℕ) :
-    ∃ Y : Subgroup G, IsSylowProduct Y X π := by
-  classical
-  refine ⟨_, fun p => if hp : p.Prime then
-      have := Fact.mk hp
-      ((Classical.arbitrary (Sylow p ↥X) : Subgroup ↥X)).map X.subtype
-    else ⊥, fun p _ _ => ?_, rfl⟩
-  by_cases hp : p.Prime
-  · have := Fact.mk hp
-    refine ⟨?_, ?_⟩
-    · simp only [dite_eq_left hp]
-      exact Subgroup.map_subtype_le _
-    · simp only [dite_eq_left hp]
-      rw [Subgroup.card_map_of_injective X.subtype_injective]
-      exact (Classical.arbitrary (Sylow p ↥X)).card_eq_multiplicity
-  · refine ⟨?_, ?_⟩
-    · simp only [dite_eq_right hp]
-      exact bot_le
-    · simp only [dite_eq_right hp, Nat.factorization_eq_zero_of_not_prime _ hp, pow_zero,
-        Subgroup.card_bot]
-
 end LocalTypeIAlternative
 
 open LocalTypeIAlternative
@@ -77,7 +57,7 @@ theorem hallCoreIn_le_mixedFitting (M : Subgroup G) : hallCoreIn M ≤ mixedFitt
 theorem normalizer_sharp_hallCoreIn_eq (hG : IsFBGAmbient G) (hM : IsCoatom M)
     (hne : hallCoreIn M ≠ ⊥) : normalizer (sharp (hallCoreIn M)) = M := by
   have := hG.isSimpleGroup
-  rw [sharp_eq, normalizer_sdiff_singleton_one]
+  rw [sharp_eq, normalizer_diff_one]
   exact normalizer_eq_of_isCoatom hM hne (hallCoreIn_le M) (le_normalizer_hallCoreIn M)
 
 theorem natCard_dvd_sub_one_of_forall_inf_centralizer_eq_bot {H Z W : Subgroup G} (hZH : Z ≤ H)

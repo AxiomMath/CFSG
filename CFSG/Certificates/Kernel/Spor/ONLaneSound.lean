@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Spor.ONK
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -196,23 +198,6 @@ theorem laneOf_addM (k ap am bp bm : Nat) :
     laneOf k (addM ap am bp bm) = addM (laneOf k ap) (laneOf k am) (laneOf k bp) (laneOf k bm) := by
   simp only [addM, laneOf_lor, laneOf_land, laneOf_xor]
 
-theorem addP_zero (a m : Nat) : addP a m 0 0 = a := by
-  change (a ^^^ (a &&& (0 ||| 0))) ||| (0 ^^^ (0 &&& (a ||| m))) ||| (m &&& 0) = a
-  simp
-
-theorem addM_zero (a m : Nat) : addM a m 0 0 = m := by
-  change (m ^^^ (m &&& (0 ||| 0))) ||| (0 ^^^ (0 &&& (a ||| m))) ||| (a &&& 0) = m
-  simp
-
-private theorem nIfE (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem land_one_beq (y : Nat) : Nat.beq (Nat.land y 1) 1 = y.testBit 0 := by
-  change Nat.beq (y &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one y with h | h <;> rw [h] <;> rfl
-
 private theorem mvL_cons' (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c :: L) xp xm ap am =
     if xp.testBit 0 = true then
       mvL L (xp >>> 1) (xm >>> 1) (addP ap am (vP c) (vM c)) (addM ap am (vP c) (vM c))
@@ -228,7 +213,7 @@ private theorem mvL_cons' (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c 
             mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap' am',
           mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap am)) := rfl
   rw [e]
-  simp only [PackFld.strictN_eqP, nIfE, land_one_beq]
+  simp only [QMdlK.strictN_q, nIf_eq, ON.land_one_beq]
   rfl
 
 private theorem bitwise_lt {w : Nat} {a b : Nat} (ha : a < 2 ^ w) (hb : b < 2 ^ w) :
@@ -244,9 +229,6 @@ theorem addP_lt {w ap am bp bm : Nat} (h1 : ap < 2 ^ w) (h2 : am < 2 ^ w) (h3 : 
   · exact (l (l (l h2 (l h2 (l h3 h4).1).2.1).2.2 (l h4 (l h4 (l h1 h2).1).2.1).2.2).1
       (l h1 h3).2.1).1
 
-private theorem vP_lt (c : Nat) : vP c < 2 ^ 256 :=
-  Nat.and_lt_two_pow c (by decide : mask (nat_lit 256) < 2 ^ 256)
-
 private theorem mvLW_cons (n o c : Nat) (L : List Nat) (t xp xm ap am : Nat) :
     mvLW n o (c :: L) t xp xm ap am = mvLW n o L (t + 1) xp xm
       (addP ap am (Nat.lor (vP c * Nat.land (xp >>> t) o) (vM c * Nat.land (xm >>> t) o))
@@ -260,7 +242,7 @@ private theorem mvLW_cons (n o c : Nat) (L : List Nat) (t xp xm ap am : Nat) :
       strictN (Nat.lor (Nat.mul cm sp) (Nat.mul cp sm)) fun bm =>
       strictN (addP ap am bp bm) fun ap' => strictN (addM ap am bp bm) fun am' =>
         mvLW n o L (Nat.succ t) xp xm ap' am') = _
-  simp only [PackFld.strictN_eqP]
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem mvLW_spec (n : Nat) : ∀ (L : List Nat) (t xp xm ap am : Nat),

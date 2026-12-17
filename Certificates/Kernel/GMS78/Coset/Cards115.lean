@@ -88,7 +88,7 @@ theorem wm1_eq : CFSG.KBRoute.XGRuM1.T1.words =
     (subsetOf 6 [0, 1, 2, 3]).map fun x => [(x.val, true)] := by rfl
 
 theorem card_M1 : Finite (PG sub1.length relsM1) ∧ Nat.card (PG sub1.length relsM1) ≤ 245760 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuM1.t1
+  have t := CFSG.KBRoute.XGRuM1.t1
   unfold CFSG.KBRoute.XGRuM1.T1.ok at t
   obtain ⟨fi, ix⟩ := genSub_index_le_of_tableOk _ pm1_eq t (by decide) CFSG.KBRoute.XGRuM1.top _
     wm1_eq
@@ -102,7 +102,7 @@ theorem wp3b_eq : CFSG.KBRoute.XGRuP3b.T1.words =
 
 theorem card_P3b : Finite (PG sub3.length relsP3b) ∧
     Nat.card (PG sub3.length relsP3b) ≤ 189 * 4096 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuP3b.t1
+  have t := CFSG.KBRoute.XGRuP3b.t1
   unfold CFSG.KBRoute.XGRuP3b.T1.ok at t
   obtain ⟨fi, ix⟩ := genSub_index_le_of_tableOk _ p3b_eq t (by decide) CFSG.KBRoute.XGRuP3b.top _
     wp3b_eq

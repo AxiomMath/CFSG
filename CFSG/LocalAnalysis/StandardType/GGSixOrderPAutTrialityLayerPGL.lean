@@ -65,13 +65,6 @@ theorem lieModel_centerQuot_of_eq {G : Type} [Group G] {X Y : Subgroup G} (hXY :
   subst hXY
   exact h
 
-theorem commutator_eq_self_of_isQuasisimple {G : Type*} [Group G] {C : Subgroup G}
-    (hC : CFSG.Assembly.IsQuasisimple ↥C) : ⁅C, C⁆ = C := by
-  have h := congrArg (Subgroup.map C.subtype) hC.1
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 section PGL
 
 variable {K : Type} [Field K]
@@ -134,7 +127,7 @@ theorem lieModel_layer_of_pgl {G : Type} [Group G] {H : Subgroup G} {f : ℕ}
     exact hN.comap e.toMonoidHom
   have hle : ∀ C : Subgroup G, IsComponentOf C H → C ≤ M := by
     rintro C ⟨hCH, -, hCq⟩
-    have hCC := commutator_eq_self_of_isQuasisimple hCq
+    have hCC := commutator_self_eq_of_isQuasisimple hCq
     have hC'map : (C.subgroupOf H).map H.subtype = C := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hCH]
     have hC'C' : ⁅C.subgroupOf H, C.subgroupOf H⁆ = C.subgroupOf H := by
@@ -154,7 +147,7 @@ theorem lieModel_layer_of_pgl {G : Type} [Group G] {H : Subgroup G} {f : ℕ}
   have hZ : Subgroup.center ↥(projSL 3 K) = ⊥ := center_eq_bot_of_simple_perfect hs hp
   have e₂ : ↥(projSL 3 K) ≃* LowTwoRank.StatedProj (LowTwoRank.StatedSL 3 K) :=
     (CFSG.RankThree.PartOne.statedProjEquivRefl
-      (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 3 K)).symm
+      (PGLModel.projImage_statedSL 3 K)).symm
   refine Or.inl ⟨by decide, ?_, ?_⟩
   · exact ⟨Nat.prime_two, by omega, by norm_num, by simp, by simp⟩
   · exact ⟨K, inferInstance, inferInstance, hK, ⟨(L613KG.centerQuotEquiv eMS).trans

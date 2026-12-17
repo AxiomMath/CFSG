@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CentralLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -79,11 +84,11 @@ theorem noncentral_center_facts [Finite G] [FiniteDimensional (ZMod 2) V]
   have hb₁A := ptB₁_mem_radA he hb φ hzC hz
   have hZsC : (center C₁).map C₁.subtype ≤ C₁ := map_subtype_le _
   have hZcomm : ∀ x ∈ (center C₁).map C₁.subtype, ∀ c ∈ C₁, c * x = x * c :=
-    fun x hx c hc => (mem_map_center_subtype_iff.1 hx).2 c hc
+    fun x hx c hc => (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx).2 c hc
   have hZn : ∀ m ∈ 𝒩₁, ∀ x ∈ (center C₁).map C₁.subtype,
       m * x * m⁻¹ ∈ (center C₁).map C₁.subtype := by
     intro m hm x hx
-    refine mem_map_center_subtype_iff.2 ⟨hC₁n m hm x (hZsC hx), fun c hc => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hC₁n m hm x (hZsC hx), fun c hc => ?_⟩
     have h1 := hZcomm x hx (m⁻¹ * c * m⁻¹⁻¹) (hC₁n m⁻¹ (inv_mem hm) c hc)
     rw [inv_inv] at h1
     calc c * (m * x * m⁻¹) = m * ((m⁻¹ * c * m) * x) * m⁻¹ := by group
@@ -119,7 +124,7 @@ theorem noncentral_center_facts [Finite G] [FiniteDimensional (ZMod 2) V]
     simp only at hv1
     subst hv1
     rw [← hv, ← ptHom_pt he hb φ hzC hz]
-    rcases zmod_two_eq_zero_or_eq_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [Prod.mk_zero_zero, Prod.mk_zero_zero, ofAdd_zero, map_one]
       exact one_mem _
     · exact mem_zpowers _
@@ -142,10 +147,10 @@ theorem noncentral_center_facts [Finite G] [FiniteDimensional (ZMod 2) V]
       have h : g ∈ (C₁ : Set G) ∩ {d | d ∈ D₁ ∧ z⁻¹ * (d⁻¹ * z * d) ∈
           zpowers (ptB₁ he hb φ hzC hz)} := by
         rw [hCF]
-        exact mem_sup_right hgZ
+        exact Subgroup.mem_sup_right hgZ
       exact h.2.2
     have hgz : g⁻¹ * z * g = z * ptB₁ he hb φ hzC hz := by
-      rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hgF with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hgF with h | h
       · exfalso
         apply hgB
         rw [← hD₁H]
@@ -161,7 +166,7 @@ theorem noncentral_center_facts [Finite G] [FiniteDimensional (ZMod 2) V]
       rw [inv_eq_iff_mul_eq_one, ← sq, ← hb₁ord, pow_orderOf_eq_one]
     have hcomA : ∀ a ∈ 𝒜₂, g⁻¹ * a⁻¹ * g * a ∈ zpowers (ptB₁ he hb φ hzC hz) := by
       intro a ha
-      have haN : a ∈ 𝒩₁ := radSub_le_normalizer_ptSub he hb hnd φ hzC (mem_sup_left ha)
+      have haN : a ∈ 𝒩₁ := radSub_le_normalizer_ptSub he hb hnd φ hzC (Subgroup.mem_sup_left ha)
       have haL : a ∈ L := pullSub_le φ _ ha
       have haz : a * z = z * a := mul_comm_z hzC haL
       have hab : a * ptB₁ he hb φ hzC hz = ptB₁ he hb φ hzC hz * a := hb₁c a haN
@@ -223,7 +228,7 @@ theorem noncentral_center_facts [Finite G] [FiniteDimensional (ZMod 2) V]
   · by_cases hgB : g ∈ ℬ₁
     · have h := hZB g hgZ hgB
       have hb₁R : zpowers (ptB₁ he hb φ hzC hz) ≤ ℛ :=
-        zpowers_le.2 (mem_sup_left (ptB₁_mem_radA he hb φ hzC hz))
+        zpowers_le.2 (Subgroup.mem_sup_left (ptB₁_mem_radA he hb φ hzC hz))
       exact hRD₂ (hb₁R h)
     · obtain ⟨hgz, hcomA⟩ := hgen g hgZ hgB
       exact (kappa_eq_zero_of_comm he hb φ hzC hz σ hσ hσker hact₂ hRD₂ hprod₂ hκ hgz hcomA).1

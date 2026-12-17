@@ -4,6 +4,9 @@ module
 public import Certificates.Data.Kernel.U43Mod.InvDefs
 public import CFSG.Certificates.Kernel.U43Mod.KTreeSound
 public import CFSG.Certificates.Kernel.U43Mod.InvBridge
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,19 +15,17 @@ namespace CFSG.KS.U43Inv
 open CFSG.KC.Enum CFSG.KC.U43Inv CFSG.KS CFSG.KS.U43Mod CFSG.LieType.Multipliers.U43
   CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv CFSG.KS.U43Mod.LieOdd
 
-theorem bIf_f {e t : Bool} : Bool.rec (motive := fun _ => Bool) e t false = e := rfl
-
 theorem lwalk_cons {α : Type} (f : ℕ → α → Bool) (n : ℕ) (x : α) (L : List α) (i : ℕ) :
     lwalk f n (x :: L) i = bAnd(f i x, lwalk f n L (Nat.succ i)) := by
   change strictB i (fun i => bAnd(f i x, lwalk f n L (Nat.succ i))) = _
-  rw [strictB_eq]
+  rw [KC.C690.gcSB]
 
 theorem lwalk_spec' {α : Type} [Inhabited α] {f : ℕ → α → Bool} {n : ℕ} :
     ∀ (L : List α) (i0 : ℕ), lwalk f n L i0 = true →
       i0 + L.length = n ∧ ∀ i < L.length, f (i0 + i) L[i]! = true
   | [], i0, h => by
     have h' : Nat.beq i0 n = true := h
-    exact ⟨by simpa using beq_iff.1 h', fun i hi => absurd hi (by simp)⟩
+    exact ⟨by simpa using beq_eq_true.1 h', fun i hi => absurd hi (by simp)⟩
   | x :: L, i0, h => by
     rw [lwalk_cons, bAnd_iff] at h
     obtain ⟨h1, h2⟩ := h
@@ -51,14 +52,14 @@ theorem fldsAre_spec {R : ℕ → ℕ} {fa : ℕ → ℕ} {n : ℕ} {A : Array �
   intro k hk
   have := (lwalk_spec h).2 k hk
   rw [Array.getElem!_toList] at this
-  exact (beq_iff.1 this).symm
+  exact (beq_eq_true.1 this).symm
 
 theorem oOrd_inj {κ O : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n) (h : oOrd κ n O = true) :
     ∀ i < n, ∀ j < n, κ i = κ j → i = j := by
   have hA : ∀ i < n - 1, O i < n ∧ O (i + 1) < n ∧ κ (O i) < κ (O (i + 1)) := by
     intro i hi
     have h1 := allN_spec h i hi
-    simp only [bAnd_iff, blt_iff] at h1
+    simp only [bAnd_iff, blt_eq_true] at h1
     exact h1
   have hlt : ∀ a < n, O a < n := by
     intro a ha
@@ -109,10 +110,10 @@ theorem mulStepG_eq (gs : List X₀) (g : X₀) (l : ℕ) : mulStepG gs g l = g 
 theorem kRecOK_zero {R : ℕ → ℕ} {n nl : ℕ} {Gk : ℕ → ℕ → ℕ} (h : kRecOK R n nl Gk 0 = true) :
     kdep (R 0) = 0 ∧ kf (R 0) 0 = 0 ∧ kf (R 0) 1 = 1 ∧ kf (R 0) 2 = 9 := by
   unfold kRecOK at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have h' : bAnd(Nat.beq (kdep (R 0)) 0, bAnd(Nat.beq (kf (R 0) 0) 0,
       bAnd(Nat.beq (kf (R 0) 1) 1, Nat.beq (kf (R 0) 2) 9))) = true := h
-  simp only [bAnd_iff, beq_iff] at h'
+  simp only [bAnd_iff, beq_eq_true] at h'
   exact h'
 
 theorem kRecOK_succ {R : ℕ → ℕ} {n nl : ℕ} {Gk : ℕ → ℕ → ℕ} {k : ℕ} (hk : k ≠ 0)
@@ -120,13 +121,13 @@ theorem kRecOK_succ {R : ℕ → ℕ} {n nl : ℕ} {Gk : ℕ → ℕ → ℕ} {k
     kpar (R k) < n ∧ klab (R k) < nl ∧ kdep (R (kpar (R k))) < kdep (R k) ∧ kdep (R k) < 33 ∧
       keys3 (Gk (klab (R k))) (R (kpar (R k))) (R k) = true := by
   unfold kRecOK at h
-  simp only [strictB_eq, beq_false hk, bAnd_iff, blt_iff] at h
+  simp only [KC.C690.gcSB, nbeqF hk, bAnd_iff, blt_eq_true] at h
   exact h
 
 theorem keys3_spec {G : ℕ → ℕ} {r r' : ℕ} (h : keys3 G r r' = true) :
     kf r' 0 = G (kf r 0) ∧ kf r' 1 = G (kf r 1) ∧ kf r' 2 = G (kf r 2) := by
   unfold keys3 at h
-  simp only [bAnd_iff, beq_iff] at h
+  simp only [bAnd_iff, beq_eq_true] at h
   exact h
 
 theorem eW_succ (R : ℕ → ℕ) (Gr : ℕ → ℕ → ℕ) (f k q : ℕ) : eW R Gr (f + 1) k q =
@@ -134,14 +135,14 @@ theorem eW_succ (R : ℕ → ℕ) (Gr : ℕ → ℕ → ℕ) (f k q : ℕ) : eW 
       (Nat.beq (kdep (R k)) 0) := by
   have e : eW R Gr (f + 1) k q = strictN (R k) (fun r => nIf(Nat.beq (kdep r) (nat_lit 0), q,
       eW R Gr f (kpar r) (Gr (klab r) q))) := rfl
-  rw [e, strictN_eq]
+  rw [e, QMdlK.strictN_q]
 
 theorem eWi_succ (R : ℕ → ℕ) (Gk : ℕ → ℕ → ℕ) (f k q : ℕ) : eWi R Gk (f + 1) k q =
     Bool.rec (motive := fun _ => ℕ) (Gk (klab (R k)) (eWi R Gk f (kpar (R k)) q)) q
       (Nat.beq (kdep (R k)) 0) := by
   have e : eWi R Gk (f + 1) k q = strictN (R k) (fun r => nIf(Nat.beq (kdep r) (nat_lit 0), q,
       Gk (klab r) (eWi R Gk f (kpar r) q))) := rfl
-  rw [e, strictN_eq]
+  rw [e, QMdlK.strictN_q]
 
 @[expose] def WalkOf (R : ℕ → ℕ) (Gr Gk : ℕ → ℕ → ℕ) (k : ℕ) (g : X₀) : Prop :=
   ∀ f, kdep (R k) ≤ f → ∀ q (hq : q < 820), eW R Gr f k q = (psi g ⟨q, hq⟩ : ℕ) ∧
@@ -184,7 +185,7 @@ theorem key_tree {R : ℕ → ℕ} {n nl : ℕ} {Gk Gr : ℕ → ℕ → ℕ} {g
     | zero => omega
     | succ f =>
       have hd : kdep (R k) ≠ 0 := by omega
-      rw [eW_succ, eWi_succ, beq_false hd]
+      rw [eW_succ, eWi_succ, nbeqF hd]
       dsimp only
       have hq' : (psi (sF gs (klab (R k))) ⟨q, hq⟩ : ℕ) < 820 := Fin.is_lt _
       obtain ⟨w1, -⟩ := hw f (by omega) _ hq'
@@ -221,7 +222,7 @@ theorem key_clos {R : ℕ → ℕ} {n nl : ℕ} {Gk : ℕ → ℕ → ℕ} {e s 
   have h2 : Nat.mod (k * nl + l) nl = l := by
     change (k * nl + l) % nl = l
     rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hl]
-  rw [h1, h2, Array.getElem!_toList, bAnd_iff, blt_iff] at h
+  rw [h1, h2, Array.getElem!_toList, bAnd_iff, blt_eq_true] at h
   obtain ⟨hx, hks⟩ := h
   refine ⟨hx, ?_⟩
   obtain ⟨e0, e1, e2⟩ := keys3_spec hks
@@ -293,42 +294,42 @@ theorem clab_lt (r : ℕ) : clab r < 4 := by
 theorem cRecOK_zero {R : ℕ → ℕ} {n : ℕ} {Lp : ℕ → ℕ → ℕ} (h : cRecOK R n Lp 0 = true) :
     cdep (R 0) = 0 := by
   unfold cRecOK at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have h' : Nat.beq (cdep (R 0)) 0 = true := h
-  exact beq_iff.1 h'
+  exact beq_eq_true.1 h'
 
 theorem cRecOK_succ {R : ℕ → ℕ} {n : ℕ} {Lp : ℕ → ℕ → ℕ} {k : ℕ} (hk : k ≠ 0)
     (h : cRecOK R n Lp k = true) :
     cpar (R k) < n ∧ cdep (R (cpar (R k))) < cdep (R k) ∧ cdep (R k) < 33 ∧
       orM (cf (R k)) 20 = orM (fun t => Lp (clab (R k)) (cf (R (cpar (R k))) t)) 20 := by
   unfold cRecOK at h
-  simp only [strictB_eq, beq_false hk, bAnd_iff, blt_iff, beq_iff] at h
+  simp only [KC.C690.gcSB, nbeqF hk, bAnd_iff, blt_eq_true, beq_eq_true] at h
   exact h
 
 theorem cFix_spec {R : ℕ → ℕ} {A : ℕ → ℕ} (h : cFix R A = true) :
     ∀ q < 1024, (bt (orM (cf (R 0)) 20) q = 1 ↔ q < 820 ∧ A q = q) := by
   intro q hq
   unfold cFix at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have h1 := allN_spec h q hq
   set m := orM (cf (R 0)) 20
   cases hb : Nat.blt q 820
   · rw [hb] at h1
     have h2 : Nat.beq (bt m q) 0 = true := h1
-    have h3 := beq_iff.1 h2
-    have : ¬ q < 820 := by rw [← blt_iff, hb]; simp
+    have h3 := beq_eq_true.1 h2
+    have : ¬ q < 820 := by rw [← blt_eq_true, hb]; simp
     constructor
     · intro e
       omega
     · rintro ⟨h4, -⟩
       exact absurd h4 this
   · rw [hb] at h1
-    have h820 : q < 820 := blt_iff.1 hb
+    have h820 : q < 820 := blt_eq_true.1 hb
     cases hc : Nat.beq (A q) q
     · rw [hc] at h1
       have h2 : Nat.beq (bt m q) 0 = true := h1
-      have h3 := beq_iff.1 h2
-      have : A q ≠ q := fun e => by rw [beq_iff.2 e] at hc; exact Bool.noConfusion hc
+      have h3 := beq_eq_true.1 h2
+      have : A q ≠ q := fun e => by rw [beq_eq_true.2 e] at hc; exact Bool.noConfusion hc
       constructor
       · intro e
         omega
@@ -336,7 +337,7 @@ theorem cFix_spec {R : ℕ → ℕ} {A : ℕ → ℕ} (h : cFix R A = true) :
         exact absurd h4 this
     · rw [hc] at h1
       have h2 : Nat.beq (bt m q) 1 = true := h1
-      exact ⟨fun _ => ⟨h820, beq_iff.1 hc⟩, fun _ => beq_iff.1 h2⟩
+      exact ⟨fun _ => ⟨h820, beq_eq_true.1 hc⟩, fun _ => beq_eq_true.1 h2⟩
 
 theorem fix_tree {R : ℕ → ℕ} {n : ℕ} {Lp : ℕ → ℕ → ℕ} {A : ℕ → ℕ} {par lab : Array ℕ}
     (hLp : ∀ l < 4, ∀ q (hq : q < 820), Lp l q = (psi (letElt l) ⟨q, hq⟩ : ℕ))

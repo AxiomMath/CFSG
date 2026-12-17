@@ -40,7 +40,7 @@ theorem S16gRowCtx.mBar_le_normalizer (h : S16gRowCtx D V₀ V L hV) :
     exact MulEquiv.ext fun v => hfix (Subgroup.mem_top v) x hx
   have hbot' := (Subgroup.map_eq_bot_iff_of_injective (lBar V₀ V hV L)
     (f := (MulAut.conj g).toMonoidHom) (MulEquiv.injective (MulAut.conj g))).1 hbot
-  refine CFSG.LocalAnalysis.GLTheoremA.SFM12.not_all_commute_of_quasisimple h.quasi
+  refine GLTheoremA.S11.y10xD_not_comm h.quasi
     fun a b => ?_
   have ha : (a : MulAut (Vtil V₀ V hV)) = 1 := Subgroup.mem_bot.1 (hbot' ▸ a.2)
   exact Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, ha, one_mul, mul_one])

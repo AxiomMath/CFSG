@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.U4FourGroupLines
 public import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.PartTwo.Sec21.Commute33Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -80,8 +81,6 @@ theorem commutator_eq_bot_core [Finite G]
     rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hx
     rw [hx, one_mul, mul_one]
 
-theorem sq_eq_one_ZMod2 : ∀ x : Multiplicative (ZMod 2 × ZMod 2), x ^ 2 = 1 := by decide
-
 theorem exists_fourGroup_of_mulEquiv_projSL {X : Subgroup G} {m : ℕ} (hm : 2 ≤ m)
     (e : X ≃* projSL 2 (GaloisField 2 m)) :
     ∃ E : Subgroup G, E ≤ X ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
@@ -115,7 +114,7 @@ theorem exists_fourGroup_of_mulEquiv_projSL {X : Subgroup G} {m : ℕ} (hm : 2 �
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← ha', ← hb', ← map_mul, ← map_mul, mul_comm]
   · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, sq_eq_one_ZMod2, map_one]
+    rw [← map_pow, q8Frattini_sq, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_eq_fintype_card]
     rfl
 
@@ -169,7 +168,7 @@ theorem commute33 :
   obtain ⟨z, hzK, hz3, hzC⟩ := exists_orderOf_eq_mem_centralizer hA3
     (fun a ha x hx => (mem_normalizer_iff.mp (hAK ha) x).mp hx)
     (three_dvd_card_of_mulEquiv_projSL eK)
-  have hzA : z ∈ A := mem_of_mem_centralizer_of_orderOf_eq_three' hAF hzC hz3
+  have hzA : z ∈ A := mem_of_mem_centralizer_of_orderOf_eq_three hAF hzC hz3
   have hz1 : z ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hz3

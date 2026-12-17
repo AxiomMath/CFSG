@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153E58B
 public import CFSG.CGT.Timmesfeld75.Lemma27
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -90,15 +91,6 @@ theorem eq_one_of_isL2Quot {L : Subgroup G} {N : Type*} [Group N] [Finite N] {n 
     rw [hbot, Subgroup.mem_bot] at hx
     rw [hx]
     rfl
-
-omit [Finite G] in
-theorem commutator_eq_bot_of_perfect {A L : Subgroup G} (hperf : ⁅L, L⁆ = L)
-    (h : ⁅⁅A, L⁆, L⁆ = ⊥) : ⁅A, L⁆ = ⊥ := by
-  have h1 : ⁅⁅L, A⁆, L⁆ = ⊥ := by rw [Subgroup.commutator_comm L A]; exact h
-  have h2 : ⁅⁅L, L⁆, A⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h
-  rw [hperf] at h2
-  rw [Subgroup.commutator_comm]
-  exact h2
 
 theorem commutator_le_of_isL2Quot {L N W : Subgroup G} {n f : ℕ} (hn : 2 ≤ n) (hfn : f < 2 * n)
     (hperf : Group.IsPerfect ↥L) (hL : IsL2Quot n (oTwoQuot ↥L))
@@ -267,21 +259,6 @@ theorem not_commutator_le_of_isL2Quot
   omega
 
 omit [Finite G] in
-theorem commutator_mem_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-omit [Finite G] in
-theorem eq_zero_of_isChiefSeriesBetween_self {H U W : Subgroup G} {n : ℕ}
-    (h : F112W.IsChiefSeriesBetween H U W W n) : n = 0 := by
-  cases h with
-  | refl => rfl
-  | central hstep _ hs => exact absurd (hs.le.trans_lt hstep.2.2.1) (lt_irrefl _)
-  | noncentral hstep _ hs => exact absurd (hs.le.trans_lt hstep.2.2.1) (lt_irrefl _)
-
-omit [Finite G] in
 theorem le_one_of_isChiefSeriesBetween_irred {H U W N : Subgroup G} {n : ℕ}
     (h : F112W.IsChiefSeriesBetween H U W N n)
     (hirr : ∀ K : Subgroup G, IsNormalIn H U K → W ≤ K → K ≤ N → K = W ∨ K = N) : n ≤ 1 := by
@@ -289,12 +266,12 @@ theorem le_one_of_isChiefSeriesBetween_irred {H U W N : Subgroup G} {n : ℕ}
   | refl => omega
   | @central N L n hstep _ hs =>
     rcases hirr L hstep.2.1 hs.le hstep.2.2.1.le with rfl | rfl
-    · have := eq_zero_of_isChiefSeriesBetween_self hs
+    · have := IsChiefSeriesBetween.eq_zero_of_self hs
       omega
     · exact absurd hstep.2.2.1 (lt_irrefl _)
   | @noncentral N L n hstep _ hs =>
     rcases hirr L hstep.2.1 hs.le hstep.2.2.1.le with rfl | rfl
-    · have := eq_zero_of_isChiefSeriesBetween_self hs
+    · have := IsChiefSeriesBetween.eq_zero_of_self hs
       omega
     · exact absurd hstep.2.2.1 (lt_irrefl _)
 
@@ -310,7 +287,7 @@ theorem eta_le_one_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) :
   have hZU : blockZ L ≤ blockU L := inf_le_left
   have hQn : IsNormalIn L Q Q := F112W.isNormalIn_of_le_normalizer le_rfl hLQ
   have hUn : IsNormalIn L Q (blockU L) :=
-    F112W.isNormalIn_of_le_normalizer hUQ fun g hg => commutator_mem_normalizer (hLQ hg)
+    F112W.isNormalIn_of_le_normalizer hUQ fun g hg => mem_normalizer_commutator_of_mem (hLQ hg)
       (Subgroup.le_normalizer hg)
   have hZn : IsNormalIn L Q (blockZ L) := by
     refine ⟨hZU.trans hUQ, fun g hg x hx => ?_⟩
@@ -342,7 +319,7 @@ theorem two_le_eta {L R₀ : Subgroup G} (hperf : ⁅L, L⁆ = L) (hR₀ : R₀ 
   set Q := pCoreOf 2 L with hQ
   have hQL : Q ≤ L := pCoreOf_le 2 L
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 L
-  have hO : oTwoUpper L = L := S153E58.oTwoUpper_eq_of_perfect hperf
+  have hO : oTwoUpper L = L := oTwoUpper_eq_of_perfect_F9 hperf
   have hQn : IsNormalIn L Q Q := F112W.isNormalIn_of_le_normalizer le_rfl hLQ
   have hRn : IsNormalIn L Q R₀ := F112W.isNormalIn_of_le_normalizer hR₀ hLR
   obtain ⟨a, ha⟩ := F112W.exists_isChiefSeriesBetween hRn Q hQn hR₀

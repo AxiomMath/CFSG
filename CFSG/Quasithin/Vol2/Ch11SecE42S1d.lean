@@ -13,25 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conjClosure_eq_self {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    conjClosure K T = K :=
-  le_antisymm (conjClosure_le fun _ ht x hx => (Subgroup.mem_normalizer_iff.mp (hTK ht) x).mp hx)
-    (le_conjClosure _ _)
-
-omit [Finite G] in
-theorem conjV_eq_one_of_mem_centralizer {W : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (W : Set G)) (hc : x ∈ Subgroup.centralizer (W : Set G)) :
-    SecA.conjV W x hx = 1 := by
-  apply MulEquiv.ext
-  intro w
-  apply Subtype.ext
-  rw [SecA.conjV_apply_coe]
-  have := Subgroup.mem_centralizer_iff.mp hc w w.2
-  change x * (w : G) * x⁻¹ = (w : G)
-  rw [← this]
-  group
-
-omit [Finite G] in
 theorem nonempty_autOn_equiv {K W : Subgroup G} (hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K))
     (hKN : K ≤ Subgroup.normalizer (W : Set G))
     (hO : pCoreOf 2 K ≤ Subgroup.centralizer (W : Set G))
@@ -61,10 +42,10 @@ theorem nonempty_autOn_equiv {K W : Subgroup G} (hs : IsSimpleGroup (↥K ⧸ CF
   have hle : CFSG.pCore 2 ↥K ≤ ψ'.ker := by
     intro k hk
     have hkO : (k : G) ∈ pCoreOf 2 K := by
-      rw [← SecD.pCoreOf_subgroupOf] at hk
+      rw [← subgroupOf_pCoreOf_eq] at hk
       exact hk
     rw [MonoidHom.mem_ker, hψk]
-    exact conjV_eq_one_of_mem_centralizer (hKN k.2) (hO hkO)
+    exact SecB.BK4.conjV_eq_one_of_mem (hKN k.2) (hO hkO)
   set φ := QuotientGroup.lift (CFSG.pCore 2 ↥K) ψ' hle with hφ
   have hφs : Function.Surjective φ := by
     intro a
@@ -78,7 +59,7 @@ theorem nonempty_autOn_equiv {K W : Subgroup G} (hs : IsSimpleGroup (↥K ⧸ CF
       intro k hk
       have h1 : φ (QuotientGroup.mk ⟨k, hk⟩) = 1 := (MonoidHom.mem_ker).mp (h0 ▸ Subgroup.mem_top _)
       rw [hφ, QuotientGroup.lift_mk, hψk] at h1
-      exact SecD.mem_centralizer_of_conjV_eq_one (hKN hk) h1
+      exact SecF.O3CX.mem_centralizer_of_conjV_eq_one (hKN hk) h1
   exact ⟨(MulEquiv.ofBijective φ ⟨hφi, hφs⟩).symm⟩
 
 theorem isQuasisimple_of_isSimpleGroup_of_perfect {X : Type} [Group X] [hs : IsSimpleGroup X]
@@ -123,7 +104,7 @@ theorem isFaithfulLocal_of (hK : QuasithinUnique.quasithinIsQTKECat G) (hs : IsS
     rintro rfl
     exact hne (Subgroup.commutator_bot_right _)
   have hXc : IsXClass Kp :=
-    ⟨hKp1, (C2Nine.oTwoUpper_eq_of_perfect hperf).symm, A4.charTwo_of_subnormal hsub hchar⟩
+    ⟨hKp1, (A5.oTwoUpper_eq_of_perfect' hperf).symm, A4.charTwo_of_subnormal hsub hchar⟩
   refine ⟨hloc, fun N hNK hN hpow => C2Nine.eq_of_perfect_of_pow_mem hperf hNK hN hpow,
     lemma_1_2_7_two hK hs hnab (a37ForSQTK_of_cat h37) (a39ForSQTK_of_cat h39) hT hmax, ?_⟩
   exact (a4_9 hXc hsub).mp hne

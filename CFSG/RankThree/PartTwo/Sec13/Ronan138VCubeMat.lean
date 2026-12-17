@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,24 +14,6 @@ open Matrix CFSG.RankThree.PartTwo.Sec4 CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
 variable {K : Type} [Field K]
-
-theorem det_diagTau {τ : K} (hτ : τ ^ 3 = 1) : GeneralLinearGroup.det (diagTau hτ) = 1 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_diagTau_eq_diagonal, det_diagonal, Fin.prod_univ_three,
-    Units.val_one]
-  show τ * τ ^ 2 * 1 = 1
-  rw [mul_one, ← pow_succ']
-  exact hτ
-
-theorem det_scalar_units (u : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) u) = u ^ 3 := by
-  rw [GeneralLinearGroup.det_scalar, Fintype.card_fin]
-
-theorem eq_one_of_scalar_eq_one {u : Kˣ} (h : GeneralLinearGroup.scalar (Fin 3) u = 1) :
-    u = 1 := by
-  apply Units.ext
-  have := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simpa [GeneralLinearGroup.coe_scalar] using this
 
 theorem det_commutator_eq_one (a b : GL (Fin 3) K) :
     GeneralLinearGroup.det (a * b * a⁻¹ * b⁻¹) = 1 := by
@@ -110,7 +93,7 @@ theorem pow_three_eq_scalar_det_of_diagTau {τ : K} (hτ : τ ^ 3 = 1) {Y z g : 
     rw [map_pow, ← hc.mul_pow, hYz, conj_pow, diagTau_pow_three hτ, mul_one, mul_inv_cancel]
   have h2 : GeneralLinearGroup.det Y * ζ ^ 3 = 1 := by
     have := congrArg GeneralLinearGroup.det hYz
-    rw [map_mul, map_mul, map_mul, map_inv, det_diagTau hτ, mul_one, det_scalar_units,
+    rw [map_mul, map_mul, map_mul, map_inv, det_diagTau hτ, mul_one, det_scalar_three,
       mul_inv_cancel] at this
     exact this
   rw [eq_inv_of_mul_eq_one_left h1, eq_inv_of_mul_eq_one_left h2, map_inv]
@@ -122,7 +105,7 @@ theorem scalar_mul_pow_pow_three {Y : GL (Fin 3) K}
       (GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) l * Y ^ n)) := by
   have hc : Commute (GeneralLinearGroup.scalar (Fin 3) l) (Y ^ n) :=
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar l (Y ^ n)).symm
-  rw [hc.mul_pow, ← pow_mul, mul_comm n 3, pow_mul, hY, map_mul, map_pow, det_scalar_units,
+  rw [hc.mul_pow, ← pow_mul, mul_comm n 3, pow_mul, hY, map_mul, map_pow, det_scalar_three,
     map_mul, map_pow, map_pow]
 
 theorem commutator_pow_three_of_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)

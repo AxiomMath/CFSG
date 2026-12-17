@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Alg
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,18 +16,6 @@ open CFSG.Open CFSG.Quasithin
 namespace L246C127
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  refine eq_bot_iff.2 fun x hx => ?_
-  have hx' : e x ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff]
-    intro b
-    obtain ⟨y, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx y]
-  rw [h, Subgroup.mem_bot] at hx'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hx'.trans (map_one e).symm)
 
 omit [Finite G] in
 theorem isAltQuotient_of_equiv {V : Subgroup G} (hV : IsElemAbelian 2 V) {K : Subgroup G}
@@ -86,7 +77,7 @@ theorem degree_eq_three_or_five (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K 
     have hn4 : 4 ≤ Nat.card (Fin n) := by
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega
     have hc : Subgroup.center ↥(autI hV K) = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot hn4)
+      GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot hn4)
     have hno := (S.noOrderFour_autI_of_types hV hUV hchi hc).of_mulEquiv e.symm
     by_contra hne
     exact not_noOrderFour_alt (by omega) hno
@@ -95,7 +86,7 @@ theorem isEmpty_equiv_sl3 (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ VZ
     (hchi : (∃ e : ℕ, 1 < e ∧ IsLin2Type K e) ∨ IsAltType K 3 ∨ IsAltType K 5) :
     IsEmpty (↥(autI hV K) ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
   refine ⟨fun e => ?_⟩
-  have hc : Subgroup.center ↥(autI hV K) = ⊥ := center_eq_bot_of_mulEquiv e center_sl3_eq_bot
+  have hc : Subgroup.center ↥(autI hV K) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e LocalAnalysis.ComponentInitial.center_SL_three_zmod_two_eq_bot
   exact not_noOrderFour_sl3 ((S.noOrderFour_autI_of_types hV hUV hchi hc).of_mulEquiv e.symm)
 
 end Setting

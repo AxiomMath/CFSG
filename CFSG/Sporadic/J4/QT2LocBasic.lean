@@ -4,6 +4,8 @@ public import CFSG.Sporadic.J4.BasicFacts
 public import CFSG.Sporadic.J4.QT2LocVLClassMain
 public import CFSG.Sporadic.J4.QT2LocHMain
 public import CFSG.Sporadic.J4.QT2LocVLMain
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -73,14 +75,14 @@ theorem card_P0_b (hF : J4Basic) :
 theorem card_Hj_factorization_two_b (hF : J4Basic) : (Nat.card Hj).factorization 2 = 21 := by
   rw [hF.cardHj]
   have h : (501397585920 : ℕ) = 2 ^ 21 * 239085 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem card_Hj_factorization_five_b (hF : J4Basic) : (Nat.card Hj).factorization 5 = 1 := by
   rw [hF.cardHj]
   have h : (501397585920 : ℕ) = 5 * 100279517184 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 5),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -216,7 +218,7 @@ theorem commProd_of_xfV_b
   have hξV := hV.hVx
   obtain ⟨w, hw⟩ : ∃ w : ℕ → J, ∀ i, w i = fiveElt ^ i * v0 * (fiveElt ^ i)⁻¹ :=
     ⟨_, fun _ => rfl⟩
-  have hwV : ∀ i, w i ∈ V := fun i => by rw [hw]; exact pow_conj_mem_gen hξV i v0 hv0
+  have hwV : ∀ i, w i ∈ V := fun i => by rw [hw]; exact conj_pow_mem hξV i v0 hv0
   have hwsucc : ∀ i, fiveElt * w i * fiveElt⁻¹ = w (i + 1) := fun i => by
     rw [hw, hw, conj_step]
   have hw0 : w 0 = v0 := by simp [hw]
@@ -301,7 +303,7 @@ theorem classII_b
   have hwf : wfRows (vlT (y0, e)) = true := wfRows_vlT hy0T he
   have hcjV : ∀ i, vlCj v0 i ∈ V := fun i => by
     rw [vlCj_eq]
-    exact pow_conj_mem_gen hV.hVx i v0 hv0
+    exact conj_pow_mem hV.hVx i v0 hv0
   have hvalid : vlValid (vlT (y0, e)) = true := by
     refine vlValid_of_group hM hwf hMv0 (hV.hV2 v0 hv0) ?_ ?_ ?_
     · exact hV.hVab _ hv0 _ (hcjV 1)

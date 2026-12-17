@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Layer
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Arith
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -80,7 +83,7 @@ theorem inner_eq_one (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (hp : p.
     have huC : u ∈ A ⊔ Sg := by
       rw [hsup, Subgroup.mem_centralizer_singleton_iff]
       exact hcomm z
-    obtain ⟨α, hαA, s, hsS, hαs⟩ := mem_sup_of_commute' hcAS huC
+    obtain ⟨α, hαA, s, hsS, hαs⟩ := mem_sup_of_comm hcAS huC
     have hsc : ∀ t ∈ Sg, s * t = t * s := by
       intro t ht
       have h1 := hfix z hz hne A Sg hd t ht
@@ -147,7 +150,7 @@ theorem false_of_outer_prime_fix_gen (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * 
   have hβr : β ^ r = 1 := by
     obtain ⟨z, hz⟩ : ∃ z, (MulAut.conj u * ReeTag.F4.reeGammaFieldAut K a β) ^ r =
         MulAut.conj z * ReeTag.F4.reeGammaFieldAut K a β ^ r :=
-      ⟨_, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut u (ReeTag.F4.reeGammaFieldAut K a β) r⟩
+      ⟨_, conj_mul_pow_aut u (ReeTag.F4.reeGammaFieldAut K a β) r⟩
     have h' : MulAut.conj 1 * ReeTag.F4.reeGammaFieldAut K a 1 =
         MulAut.conj z * ReeTag.F4.reeGammaFieldAut K a (β ^ r) := by
       rw [map_one, hone, one_mul, hpow, ← hz, hhr]
@@ -209,7 +212,7 @@ theorem faithful_std (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (hp : p.
   classical
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have hL2 : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2

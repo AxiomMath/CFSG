@@ -13,7 +13,7 @@ theorem Config15418.exists_of_three {G : Type} [Group G] [Finite G] {T : Subgrou
     (h3 : (pCoreOf 2 Y).relIndex Y = 3) : ∃ c : Config15418 G T, c.Y = Y := by
   obtain ⟨M₁, hM₁, hYM₁⟩ := hY.exists_inM
   obtain ⟨Ma, Mb, hne, hMa, hMb, hCa, hCb⟩ := H.hyp.two_centralizer_maximal
-  have hTC := le_centralizer_omegaOneCenter T
+  have hTC := le_centralizer_omegaOneCenter_self T
   obtain ⟨M₂, hM₂, hM₂ne⟩ : ∃ M₂ : Subgroup G, InM T M₂ ∧ M₂ ≠ M₁ := by
     by_cases h : Ma = M₁
     · exact ⟨Mb, ⟨hMb, hTC.trans hCb⟩, fun h' => hne (h.trans h'.symm)⟩

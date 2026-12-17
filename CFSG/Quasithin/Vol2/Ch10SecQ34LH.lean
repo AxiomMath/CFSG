@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LG
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A129Native
 import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,29 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem map_conj_mul (A : Subgroup G) (a b : G) :
-    A.map (MulAut.conj (a * b)).toMonoidHom =
-      (A.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one (A : Subgroup G) : A.map (MulAut.conj (1 : G)).toMonoidHom = A := by
-  ext x
-  simp
-
-theorem open_pCore_eq (p : ℕ) (Q : Type*) [Group Q] : CFSG.Open.pCore p Q = CFSG.pCore p Q :=
-  CFSG.Open.pCore_eq_pCore p Q
-
-theorem mem_pCoreOf_iff {K : Subgroup G} {x : G} (hx : x ∈ K) :
-    x ∈ pCoreOf 2 K ↔ (⟨x, hx⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro h
-    exact ⟨_, h, rfl⟩
 
 structure PairCtx (H K₁ K₂ : Subgroup G)
     (φ : ↥(K₁ ⊔ K₂) →* (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) × (↥K₂ ⧸ CFSG.pCore 2 ↥K₂)) : Prop where
@@ -110,7 +90,7 @@ theorem map_conj_eq [Finite G] (hc : PairCtx H K₁ K₂ φ) {g : G} (hg : g ∈
     exacts [hc.mem₁, hc.mem₂]
   have hL'H : L' ∈ cComp H := by
     have h1 := cComp_map_mulEquiv (MulAut.conj g) hLH
-    rwa [A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hg)] at h1
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hg)] at h1
   have hLK : L ≤ K₁ ⊔ K₂ := by
     rcases hL with rfl | rfl
     exacts [le_sup_left, le_sup_right]
@@ -158,7 +138,7 @@ theorem map_conj_eq [Finite G] (hc : PairCtx H K₁ K₂ φ) {g : G} (hg : g ∈
     have h := hφ l hl
     rw [← MonoidHom.mem_ker, hc.ker, Subgroup.mem_subgroupOf] at h
     exact h
-  exact ne_bot_of_mem_cComp hL'H (Vol2Native.eq_bot_of_perfect_of_isPGroup L'
+  exact ne_bot_of_mem_cComp hL'H (eq_bot_of_commutator_eq_self_of_isPGroup L'
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le hO) (perfect_of_mem_cComp hL'H))
 
 theorem fix_or_swap [Finite G] (hc : PairCtx H K₁ K₂ φ) {g : G} (hg : g ∈ H) :
@@ -181,17 +161,17 @@ theorem fix_of_odd [Finite G] (hc : PairCtx H K₁ K₂ φ) {g : G} (hg : g ∈ 
   · exact h
   · exfalso
     have hsq : K₁.map (MulAut.conj (g * g)).toMonoidHom = K₁ := by
-      rw [map_conj_mul, h1, h2]
+      rw [conj_map_mul, h1, h2]
     have heven : ∀ i : ℕ, K₁.map (MulAut.conj (g ^ (2 * i))).toMonoidHom = K₁ := by
       intro i
       induction i with
-      | zero => rw [mul_zero, pow_zero, map_conj_one]
+      | zero => rw [mul_zero, pow_zero, conj_map_one]
       | succ i ih =>
-        rw [show 2 * (i + 1) = 2 * i + 2 by ring, pow_add, sq, map_conj_mul, hsq, ih]
+        rw [show 2 * (i + 1) = 2 * i + 2 by ring, pow_add, sq, conj_map_mul, hsq, ih]
     obtain ⟨i, hi⟩ := hodd
     have h3 : K₁.map (MulAut.conj (g ^ (2 * i + 1))).toMonoidHom = K₂ := by
-      rw [pow_succ', map_conj_mul, heven, h1]
-    rw [← hi, pow_orderOf_eq_one, map_conj_one] at h3
+      rw [pow_succ', conj_map_mul, heven, h1]
+    rw [← hi, pow_orderOf_eq_one, conj_map_one] at h3
     exact hc.ne h3
 
 theorem app_conj_fix (hc : PairCtx H K₁ K₂ φ) {n : G}

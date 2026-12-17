@@ -30,7 +30,7 @@ theorem twoSub_centralizer_eq_bot_of_rank {p : ℕ} (hp : p.Prime) {x : G} {L E 
   have hEN : E ≤ Subgroup.normalizer (T₀ : Set G) := fun e he =>
     Subgroup.centralizer_le_normalizer _ (hcent (hEL he))
   have := Fact.mk hp
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have h1 := le_twoLocalRank_of_normalizes hp hT1 hT2 hE hEN hk
   rw [hk] at hcard
   have h2 := (Nat.pow_le_pow_iff_right hp.one_lt).mp hcard
@@ -96,7 +96,7 @@ theorem GGConfig.eq_bstar_of_card_range_lt {B Bs : Subgroup G} {x : G} {L D J : 
   have h4 : 3 ^ 4 ≤ Nat.card (ggGamma L hN).range :=
     (card_range_ggGamma_bstar_ge hcfg hL θ hN hlift).1
   have := Fact.mk hp
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hBsE)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBsE)
   have hBc : Nat.card B = 3 ^ LargeEvenTwoLocalRank 3 G := hS.1.2.1
   have hBle : Nat.card B ≤ Nat.card Bs := Subgroup.card_le_of_le hcfg.2.1.1
   have hk5 : Nat.card Bs = 3 ^ 5 := by
@@ -155,8 +155,8 @@ theorem GGConfig.exists_elemAbelian_three_six {B Bs : Subgroup G} {x : G} {L D J
     have hxE : x ∉ E.map L.subtype := fun h => hxL (Subgroup.map_subtype_le E h)
     have hcomm : ∀ e ∈ E.map L.subtype, e * x = x * e := fun e he =>
       Subgroup.mem_centralizer_singleton_iff.mp (hLx (Subgroup.map_subtype_le E he))
-    obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE').exists_card_eq
-    obtain ⟨hab, hc⟩ := isElemAbelian_sup_zpowers_of_card hp hE' hk hx3 hxE hcomm
+    obtain ⟨k, hk⟩ := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE').exists_card_eq
+    obtain ⟨hab, hc⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE' hk hx3 hxE hcomm
     refine ⟨_, hab, sup_le_sup_right (Subgroup.map_subtype_le E) _, ?_⟩
     rw [hc]
     have h5k : 3 ^ 5 ≤ 3 ^ k := by rw [← hk, hcardmap]; exact hcard

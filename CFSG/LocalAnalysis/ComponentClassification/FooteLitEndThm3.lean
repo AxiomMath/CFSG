@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Trans
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoGroupShapes
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitInnerRank
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -83,8 +87,8 @@ theorem exists_two_involutions_of_card_eight {F : Subgroup X} (hF2 : ∀ x ∈ F
   obtain ⟨W, hW, hWF⟩ := exists_isKleinFour_le hF2 (by omega)
   obtain ⟨u, hu, hu1, -⟩ := exists_ne_of_isKleinFour hW 1
   obtain ⟨v, hv, hv1, hvu⟩ := exists_ne_of_isKleinFour hW u
-  exact ⟨u, hWF hu, v, hWF hv, orderOf_eq_prime (sq_eq_one_of_isKleinFour hW hu) hu1,
-    orderOf_eq_prime (sq_eq_one_of_isKleinFour hW hv) hv1, fun h => hvu h.symm⟩
+  exact ⟨u, hWF hu, v, hWF hv, orderOf_eq_prime (kleinFour_sq hW hu) hu1,
+    orderOf_eq_prime (kleinFour_sq hW hv) hv1, fun h => hvu h.symm⟩
 
 theorem exists_isKleinFour_of_card_le {Q F : Subgroup X} (hFQ : F ≤ Q)
     (hF2 : ∀ x ∈ F, x ^ 2 = 1) {τ : X}
@@ -110,11 +114,11 @@ theorem exists_isKleinFour_of_thm3Conclusion {Q T S F : Subgroup X}
   have hQn : Q ⊔ T ≤ normalizer (Q : Set X) := sup_le le_normalizer hTQ
   have hFp : IsPGroup 2 F := IsPGroup.of_card (n := 3) (by rw [hF8]; norm_num)
   have hSQ : IsSylowOf 2 (S ⊓ Q) Q := hS.inf_of_le_normalizer le_sup_left hQn
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hSQ hFQ hFp
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSQ hFQ hFp
   set F' := conjugate F k with hF'def
   have hF'SQ : F' ≤ S ⊓ Q := conjugate_le_of_forall hk
   have hF'2 : ∀ x ∈ F', x ^ 2 = 1 := sq_eq_one_of_mem_conjugate hF2 k
-  have hF'8 : Nat.card F' = 8 := by rw [card_conjugate_eq_card, hF8]
+  have hF'8 : Nat.card F' = 8 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF8]
   rcases h3 with ⟨-, hshape, -⟩ | hnorm | ⟨n, hn, hO2, hOL, hcommOL, hel, hcard, ⟨e⟩⟩ |
     ⟨x, hxQ, hW, hTTx, hcommx, hWS, hWn, -, -⟩ | ⟨hWn, hW3, -, -, -, hΩ, hidx⟩
   ·
@@ -137,7 +141,7 @@ theorem exists_isKleinFour_of_thm3Conclusion {Q T S F : Subgroup X}
       refine inf_eq_left.mpr fun q hq => mem_centralizer_singleton_iff.mpr ?_
       have hqQ := hFQ hq
       have h1 : q * τ * q⁻¹ * τ⁻¹ ∈ T :=
-        mul_mem ((mem_normalizer_iff.mp (hnorm (mem_sup_left hqQ)) τ).mp hτT) (inv_mem hτT)
+        mul_mem ((mem_normalizer_iff.mp (hnorm (Subgroup.mem_sup_left hqQ)) τ).mp hτT) (inv_mem hτT)
       have h2 : q * τ * q⁻¹ * τ⁻¹ ∈ Q := by
         have h3 : τ * q⁻¹ * τ⁻¹ ∈ Q := (mem_normalizer_iff.mp (hTQ hτT) q⁻¹).mp (inv_mem hqQ)
         rw [show q * τ * q⁻¹ * τ⁻¹ = q * (τ * q⁻¹ * τ⁻¹) by group]
@@ -158,7 +162,7 @@ theorem exists_isKleinFour_of_thm3Conclusion {Q T S F : Subgroup X}
       exact h1
     have hτO : τ ∈ O₂ ⊔ L' := by
       rw [← hO2]
-      exact subset_closure ⟨mem_sup_right hτT, 1, by rw [pow_one]; exact hτ2⟩
+      exact subset_closure ⟨Subgroup.mem_sup_right hτT, 1, by rw [pow_one]; exact hτ2⟩
     have hO₂L : O₂ ≤ normalizer (L' : Set X) := fun a ha => mem_normalizer_iff.mpr fun l => by
       constructor
       · intro hl
@@ -264,7 +268,7 @@ theorem exists_isKleinFour_of_thm3Conclusion {Q T S F : Subgroup X}
       intro f hf
       have hfQ := hFQ hf
       have hfW : f * τ * f⁻¹ ∈ W :=
-        (mem_normalizer_iff.mp (hWn (mem_sup_left hfQ)) τ).mp hτW
+        (mem_normalizer_iff.mp (hWn (Subgroup.mem_sup_left hfQ)) τ).mp hτW
       have h1 : f * τ * f⁻¹ ∈ ((T : Set X) * Tx) := by
         rw [← coe_mul_of_left_le_normalizer_right T Tx hTTxN, ← hW]
         exact hfW

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SimpleCfg
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -47,32 +49,6 @@ theorem eq_of_perfect_of_central {G : Type*} [Group G] (F : Subgroup G) (hF : �
   have h2 := congrArg Subtype.val h1
   change f⁻¹ * φ f = 1 at h2
   exact (inv_mul_eq_one.1 h2).symm
-
-theorem fixSubgroup_conj_eq {P : Type*} [Group P] (x : P) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set P) := by
-  ext g
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
-  show x * g * x⁻¹ = g ↔ g * x = x * g
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    calc x * g * x⁻¹ = g * x * x⁻¹ := by rw [h]
-      _ = g := by group
-
-theorem conj_injective_of_center_bot {P : Type*} [Group P] (hZ : Subgroup.center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have hgZ : g ∈ Subgroup.center P := Subgroup.mem_center_iff.2 fun s => by
-    have h1 := congrArg (fun φ : MulAut P => φ s) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc s * g = g * s * g⁻¹ * g := by rw [h1]
-      _ = g * s := by group
-  rw [hZ] at hgZ
-  exact hgZ
 
 variable {S : Type} [Group S] [Finite S] {Q : Subgroup (MulAut S)} {x : S} {J : Subgroup S}
   {q : ℕ}
@@ -146,21 +122,6 @@ theorem congr_mem_commutator (e : S ≃* P) {α : MulAut S} (hα : α ∈ commut
     Subgroup.map_top_of_surjective _ (MulAut.congr e).surjective] at h
   exact h
 
-omit [Finite S] in
-theorem map_centralizer_singleton_equiv (e : S ≃* P) (k : S) :
-    (Subgroup.centralizer ({k} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e k} : Set P) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hu
-    exact hu.map e
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using hy.map e.symm
-
 theorem glaPComponent_map_equiv (e : S ≃* P) {X L : Subgroup S} (h : GLAPComponent 3 X L) :
     GLAPComponent 3 (X.map e.toMonoidHom) (L.map e.toMonoidHom) := by
   refine glaPComponent_map Nat.prime_three e.toMonoidHom ?_ h
@@ -188,14 +149,14 @@ theorem I1433SCfg.coreCfg_of_mulEquiv (e : S ≃* P) (c : I1433SCfg Q x J q) :
     simp only [map_mul, map_inv]
   · rw [MulEquiv.orderOf_eq]
     exact c.order
-  · rw [← map_centralizer_singleton_equiv e x]
+  · rw [← ComponentClassification.HSFLit.map_centralizer_singleton e x]
     exact glaPComponent_map_equiv e c.comp
   · rw [Subgroup.card_map_of_injective e.injective]
     exact c.ord
   · intro L' hL' l hl
     have hL : GLAPComponent 3 (Subgroup.centralizer ({x} : Set S)) (L'.map e.symm.toMonoidHom) := by
       have h1 := glaPComponent_map_equiv e.symm hL'
-      rw [← map_centralizer_singleton_equiv e x] at h1
+      rw [← ComponentClassification.HSFLit.map_centralizer_singleton e x] at h1
       rw [Subgroup.map_map] at h1
       have h2 : (e.symm.toMonoidHom.comp e.toMonoidHom) = MonoidHom.id S := by ext; simp
       rw [h2, Subgroup.map_id] at h1
@@ -212,40 +173,6 @@ end Transport
 section CentralQuotient
 
 variable {X T : Type*} [Group X] [Group T]
-
-theorem normal_map_subgroupOf_map_aux (π : X →* T) {A L : Subgroup X}
-    (hL : ∀ c ∈ A, ∀ g ∈ L, c * g * c⁻¹ ∈ L) :
-    ((L.map π).subgroupOf (A.map π)).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hx ⊢
-  obtain ⟨f, hf, hfx⟩ := hx
-  obtain ⟨c, hc, hcg⟩ := g.2
-  refine ⟨c * f * c⁻¹, hL c hc f hf, ?_⟩
-  simp only [map_mul, map_inv, hcg, hfx, Subgroup.coe_mul, Subgroup.coe_inv]
-
-theorem not_le_ker_of_isQuasisimple_aux (π : X →* T) (hker : π.ker ≤ Subgroup.center X)
-    {K : Subgroup X} (hK : CFSG.IsQuasisimple K) : ¬ K ≤ π.ker := by
-  intro hKπ
-  obtain ⟨-, -, a, b, hab⟩ := hK
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine hab ?_
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (Subgroup.mem_center_iff.1 (hker (hKπ x.2)) y).symm
-
-theorem isComponentOf_map_fixSubgroup_aux (π : X →* T) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center X) (α : MulAut X) (β : MulAut T)
-    (hαβ : ∀ x, π (α x) = β (π x)) {F : Subgroup X} (hFα : F ≤ fixSubgroup α)
-    (hFn : ∀ c ∈ fixSubgroup α, ∀ g ∈ F, c * g * c⁻¹ ∈ F) (hFq : CFSG.IsQuasisimple F) :
-    IsComponentOf (F.map π) (fixSubgroup β) := by
-  have hNC : (fixSubgroup α).map π ≤ fixSubgroup β := map_fixSubgroup_le π hker α β hαβ
-  have hNn : (((fixSubgroup α).map π).subgroupOf (fixSubgroup β)).Normal :=
-    normal_map_fixSubgroup π hker α β hαβ hπ
-  have : ((F.map π).subgroupOf ((fixSubgroup α).map π)).Normal :=
-    normal_map_subgroupOf_map_aux π hFn
-  exact LieSemisimple.isComponentOf_of_normal_normal (Subgroup.map_mono hFα) hNC inferInstance hNn
-    (CFSG.LocalCores.isQuasisimple_map hFq π (not_le_ker_of_isQuasisimple_aux π hker hFq))
 
 end CentralQuotient
 

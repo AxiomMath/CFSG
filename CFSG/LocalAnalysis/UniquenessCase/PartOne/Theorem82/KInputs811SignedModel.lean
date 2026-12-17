@@ -20,16 +20,8 @@ theorem qMinusPi_of_mod_two {r f : ℕ} (h : r ^ f % 3 = 2) : qMinusPi r f = r ^
   unfold qMinusPi
   rw [ite_eq_right (by omega)]
 
-theorem qPlusPi_of_mod_two {r f : ℕ} (h : r ^ f % 3 = 2) : qPlusPi r f = r ^ f - 1 := by
-  unfold qPlusPi
-  rw [ite_eq_right (by omega)]
-
 theorem qMinusPi_of_mod_one {r f : ℕ} (h : r ^ f % 3 = 1) : qMinusPi r f = r ^ f - 1 := by
   unfold qMinusPi
-  rw [ite_eq_left h]
-
-theorem qPlusPi_of_mod_one {r f : ℕ} (h : r ^ f % 3 = 1) : qPlusPi r f = r ^ f + 1 := by
-  unfold qPlusPi
   rw [ite_eq_left h]
 
 theorem not_dvd_sub_one_of_dvd_add_one {p q : ℕ} (hp5 : 5 ≤ p) (hq : 1 ≤ q) (h : p ∣ q + 1) :
@@ -42,10 +34,6 @@ theorem not_dvd_sub_one_of_dvd_add_one {p q : ℕ} (hp5 : 5 ≤ p) (hq : 1 ≤ q
 
 theorem not_dvd_add_one_of_dvd_sub_one {p q : ℕ} (hp5 : 5 ≤ p) (hq : 1 ≤ q) (h : p ∣ q - 1) :
     ¬ p ∣ q + 1 := fun h' => not_dvd_sub_one_of_dvd_add_one hp5 hq h' h
-
-theorem not_dvd_six {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 6 := fun h => by
-  have := Nat.le_of_dvd (by norm_num) h
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
 @[expose] def SignedModelK6c (Y : Type) [Group Y] : Prop :=
   ∃ (H : Type) (_ : Group H) (_ : Finite H) (N : Subgroup H) (_ : N.Normal)

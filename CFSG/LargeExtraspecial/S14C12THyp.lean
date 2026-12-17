@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S14C12TOrd
 public import CFSG.LargeExtraspecial.S14C12TSp
 public import CFSG.Blueprint.ThreeFourPlusTranspositionClass
 public import CFSG.Timmesfeld.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,17 +35,6 @@ theorem setOf_isConj_eq_range (z : G) :
   · rintro ⟨h, rfl⟩
     exact ⟨h⁻¹, by rw [inv_inv]⟩
 
-theorem closure_setOf_isConj_eq_top [IsSimpleGroup G] {z : G} (hz : z ≠ 1) :
-    closure {g | IsConj z g} = ⊤ := by
-  have h : {g | IsConj z g} = Group.conjugatesOfSet {z} := by
-    ext g
-    simp [Group.conjugatesOfSet, conjugatesOf]
-  rw [h]
-  change normalClosure {z} = ⊤
-  rcases Subgroup.Normal.eq_bot_or_eq_top (normalClosure ({z} : Set G)) with h0 | h0
-  · exact absurd ((Subgroup.mem_bot).mp (h0 ▸ subset_normalClosure (Set.mem_singleton z))) hz
-  · exact h0
-
 theorem commutator_eq_sq_of_orderOf {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) :
     a⁻¹ * b⁻¹ * a * b = (a * b) ^ 2 := by
   have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← sq, ← ha, pow_orderOf_eq_one])
@@ -60,7 +50,7 @@ theorem threeFourPlusClass_of_products [IsSimpleGroup G] (S : Setting G)
   have hinv : ∀ d ∈ {g | IsConj S.z g}, orderOf d = 2 := fun d hd => by
     obtain ⟨c, rfl⟩ := isConj_iff.mp hd
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, S.orderOf_z]
-  refine ⟨⟨S.z, setOf_isConj_eq_range S.z⟩, hinv, closure_setOf_isConj_eq_top S.z_ne_one,
+  refine ⟨⟨S.z, setOf_isConj_eq_range S.z⟩, hinv, closure_conjClass_eq_top S.z_ne_one,
     fun a ha b hb => (hprod a b ha hb).1, fun a ha b hb h4 => ?_⟩
   rw [commutator_eq_sq_of_orderOf (hinv a ha) (hinv b hb)]
   exact (hprod a b ha hb).2 h4
@@ -121,6 +111,6 @@ theorem twistedE6_of_outcome
       (eleven_dvd_card_of_U6 S hU) with hSp | hE
   · exact absurd (Sp12.seventeen_dvd_card_centralizer_PSp12 hSp (exists_sylow_le_M S))
       (not_seventeen_dvd_card_M S hw hU)
-  · exact Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) hE
+  · exact ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hE
 
 end CFSG.LargeExtraspecial.S14

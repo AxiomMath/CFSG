@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate442002
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelT0
+import Certificates.Data.Kernel.PermCent.B0Walk
 
 public section
 
@@ -38,11 +39,6 @@ theorem b0Check_parts :
   simp only [Certificates.OmegaB0.check, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
-theorem mem_allVecs (v : Fin 5 → ZMod 2) : v ∈ V0 := by
-  have h := b0Check_parts.2.2.2.1
-  simp only [Certificates.OmegaB0.vecChk, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact h.1 v
-
 theorem mem_s5l (σ : Equiv.Perm (Fin 5)) : σ ∈ S0 := by
   have h := b0Check_parts.2.2.2.1
   simp only [Certificates.OmegaB0.vecChk, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -55,7 +51,7 @@ theorem mem_bElems {g : P45} :
   · rintro ⟨v, ⟨-, hv⟩, rfl⟩
     exact ⟨v, hv, rfl⟩
   · rintro ⟨v, hv, rfl⟩
-    exact ⟨v, ⟨mem_allVecs v, hv⟩, rfl⟩
+    exact ⟨v, ⟨Certificates.Kernel.PkCV.B0T.mem_allVecsB v, hv⟩, rfl⟩
 
 theorem bl0_closed :
     ((Bl0).length = 16 ∧ (Bl0).Nodup) ∧ (1 : P45) ∈ Bl0 ∧
@@ -110,7 +106,7 @@ theorem homChk_spec (v w : Fin 5 → ZMod 2) :
     phiB (v + w) = phiB v * phiB w ∧ (IsEvenVec v → IsEvenVec w → phiB v = phiB w → v = w) := by
   have h := b0Check_parts.2.2.2.2.1
   simp [Certificates.OmegaB0.homChk, List.all_eq_true] at h
-  obtain ⟨h1, h2⟩ := h v (mem_allVecs v) w (mem_allVecs w)
+  obtain ⟨h1, h2⟩ := h v (Certificates.Kernel.PkCV.B0T.mem_allVecsB v) w (Certificates.Kernel.PkCV.B0T.mem_allVecsB w)
   refine ⟨h1, fun hv hw hvw => ?_⟩
   rcases h2 with ((h2 | h2) | h2) | h2
   · exact absurd hv h2
@@ -161,7 +157,7 @@ theorem eq_B0_of_abelian
   by_cases hAB : A ≤ B0
   · exact Subgroup.eq_of_le_of_card_ge hAB (by rw [card_B0, hcard])
   · exfalso
-    obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.1 hAB
+    obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.1 hAB
     obtain ⟨hle16, hcases⟩ := sylowChk_at (hA haA) haB
     have hAle : A ≤ QT0.originalSubgroup ⊓ centralizer ({a} : Set P45) := fun x hx =>
       Subgroup.mem_inf.2 ⟨hA hx, Subgroup.mem_centralizer_singleton_iff.2 (hc x hx a haA)⟩
@@ -179,7 +175,7 @@ theorem card_le_of_abelian
   by_cases hAB : A ≤ B0
   · have := Subgroup.card_le_of_le hAB
     rwa [card_B0] at this
-  · obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.1 hAB
+  · obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.1 hAB
     obtain ⟨hle16, -⟩ := sylowChk_at (hA haA) haB
     have hAle : A ≤ QT0.originalSubgroup ⊓ centralizer ({a} : Set P45) := fun x hx =>
       Subgroup.mem_inf.2 ⟨hA hx, Subgroup.mem_centralizer_singleton_iff.2 (hc x hx a haA)⟩
@@ -234,7 +230,7 @@ theorem actEq_iff {n : P45} {σ : Equiv.Perm (Fin 5)} :
     Certificates.OmegaB0.actEq Φ0 V0 n σ = true ↔
       ∀ v, n * phiB v * n⁻¹ = phiB (permVec σ v) := by
   simp only [Certificates.OmegaB0.actEq, List.all_eq_true, decide_eq_true_eq]
-  exact ⟨fun h v => h v (mem_allVecs v), fun h v _ => h v⟩
+  exact ⟨fun h v => h v (Certificates.Kernel.PkCV.B0T.mem_allVecsB v), fun h v _ => h v⟩
 
 theorem phiB_act_P {n : P45}
     (hn : n ∈ QP45.originalSubgroup) (h1 : ∀ b ∈ B0, n * b * n⁻¹ ∈ B0)

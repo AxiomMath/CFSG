@@ -15,17 +15,10 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private lemma sec4F_permVec_add {n : ℕ} (σ : Equiv.Perm (Fin n)) (v w : Fin n → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := by
-  funext k
-  simp only [permVec, Function.comp_apply, Pi.add_apply]
-
 private lemma sec4F_permVec_zero (σ : Equiv.Perm (Fin 7)) :
     permVec σ (0 : Fin 7 → ZMod 2) = 0 := by
   funext k
   rfl
-
-private lemma sec4F_sec4MV_some (i : Fin 7) : sec4MV (some i) = sec4MW i := rfl
 
 private lemma sec4F_sec4MW_injective : Function.Injective sec4MW := by
   intro i j hij
@@ -86,9 +79,9 @@ theorem sec4F_mono_frame {G : Type} [Group G] [Finite G] {L P B : Subgroup G}
     exact (Classical.choose_spec (hex v hv)).2
   have hT_add : ∀ v w, IsEvenVec v → IsEvenVec w → T (v + w) = T v + T w := by
     intro v w hv hw
-    apply sec4IPsi_injOn fr (hT_even (v + w) (isEvenVec_add hv hw))
-      (isEvenVec_add (hT_even v hv) (hT_even w hw))
-    rw [hT_psi (v + w) (isEvenVec_add hv hw), sec4IPsi_add, hT_psi v hv, hT_psi w hw,
+    apply sec4IPsi_injOn fr (hT_even (v + w) (sec1011_isEvenVec_add hv hw))
+      (sec1011_isEvenVec_add (hT_even v hv) (hT_even w hw))
+    rw [hT_psi (v + w) (sec1011_isEvenVec_add hv hw), sec4IPsi_add, hT_psi v hv, hT_psi w hw,
       ← map_mul]
     congr 1
     exact Subtype.ext (hB.perm.1 v w hv hw)
@@ -150,7 +143,7 @@ theorem sec4F_mono_frame {G : Type} [Group G] [Finite G] {L P B : Subgroup G}
       dsimp only [σ]
       rw [Equiv.coe_ofBijective]
     rw [← hp]
-    simpa [Equiv.optionCongr_apply, sec4F_sec4MV_some] using
+    simpa [Equiv.optionCongr_apply, CFSG.OddStandard.SmallF3.Omega.sec4MV_some] using
       (permVec_sec4MV σ (some p)).symm
   have hUeven : ∀ v : Fin 7 → ZMod 2,
       v ∈ AddSubgroup.closure {u : Fin 7 → ZMod 2 | IsEvenVec u ∧ vecWeight u = 6} →
@@ -162,7 +155,7 @@ theorem sec4F_mono_frame {G : Type} [Group G] [Finite G] {L P B : Subgroup G}
     · unfold IsEvenVec
       simp
     · intro x y _ _ hx hy
-      exact isEvenVec_add hx hy
+      exact sec1011_isEvenVec_add hx hy
     · intro x _ hx
       rwa [CharTwo.neg_eq x]
   have hPadd : ∀ v w, IsEvenVec v → IsEvenVec w → T v = permVec σ v →

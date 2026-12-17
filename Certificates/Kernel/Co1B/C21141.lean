@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co1B.Twist
 public import Certificates.Kernel.Co1B.Weyl
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -14,9 +15,6 @@ namespace CertificateChecks.KernelCo1B
 
 open CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KD.Co1B CFSG.Sporadic.Co1Schreier.Native
   CFSG.Sporadic.Co1Patterson.TwistNative
-
-theorem bne_unpack (A B : Nat) : (unpackR 24 A != unpackR 24 B) = !eqK A B := by
-  rw [bne, beq_unpack]
 
 theorem tw_dagOK : CFSG.Sporadic.Co1Patterson.TwistNative.dagOK = true := by
   simp only [CFSG.Sporadic.Co1Patterson.TwistNative.dagOK, tw_flag, iotaA_eq, yRow_q, yprodRow_q, twRow_get, validRows_unpackR]
@@ -92,14 +90,6 @@ theorem tw_nwc : nwcOK = true := by
   simp only [nwcOK, twRow_get, invTw, iotaA_eq, yRow_q, mul_unpack, ← one_eq, beq_unpack, bne_unpack]
   quickRfl
 
-theorem all_range_congr' {f g : Nat → Bool} : ∀ {n : Nat}, (∀ i < n, f i = g i) →
-    (List.range n).all f = (List.range n).all g
-  | 0, _ => rfl
-  | n + 1, h => by
-    rw [List.range_succ, List.all_append, List.all_append,
-      all_range_congr' fun i hi => h i (Nat.lt_succ_of_lt hi), List.all_cons, List.all_cons,
-      h n (Nat.lt_succ_self n), List.all_nil, List.all_nil]
-
 theorem sign1 : ((List.range 64).all fun c => Nat.beq (sqK 1 c) NEGP || Nat.beq (sqK 1 c) pidK) = true := by
   quickRfl
 
@@ -108,8 +98,8 @@ theorem sign2 : ((List.range 64).all fun c => Nat.beq (sqK 2 c) NEGP || Nat.beq 
 
 theorem tw_sign : signOK = true := by
   unfold signOK
-  rw [List.all_cons, List.all_cons, List.all_nil, all_range_congr' (fun c hc => sgn_eq (Or.inl rfl) hc),
-    all_range_congr' (fun c hc => sgn_eq (Or.inr rfl) hc), sign1, sign2]
+  rw [List.all_cons, List.all_cons, List.all_nil, CFSG.mkRange_congr (fun c hc => sgn_eq (Or.inl rfl) hc),
+    CFSG.mkRange_congr (fun c hc => sgn_eq (Or.inr rfl) hc), sign1, sign2]
   rfl
 
 open Certificates in

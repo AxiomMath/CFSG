@@ -16,19 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16h_mem_stabSub_of_map_eq {W : Type} [CommGroup W] {Z : Subgroup W}
-    {g : MulAut W} (hg : Z.map g.toMonoidHom = Z) : g ∈ stabSub Z := by
-  intro u
-  constructor
-  · intro hu
-    have h : g u ∈ Z.map g.toMonoidHom := by rwa [hg]
-    obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.mp h
-    have hvu' : v = u := g.injective hvu
-    rwa [hvu'] at hv
-  · intro hu
-    have h : g u ∈ Z.map g.toMonoidHom := Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    rwa [hg] at h
-
 private theorem s16h_secHom_subgroup {W : Type} [CommGroup W] {L N : Subgroup (MulAut W)}
     {Z I : Subgroup W} (hLN : L ≤ N) (hNU : N ≤ stabSub I) (hNZ : N ≤ stabSub Z)
     (hLU : L ≤ stabSub I) (hLZ : L ≤ stabSub Z) (a : ↥L) :
@@ -48,7 +35,7 @@ theorem s16h_L3World_fix {U : Type} [CommGroup U] [Finite U] {N L : Subgroup (Mu
   have : Finite Q := inferInstanceAs (Finite (Sec (⊤ : Subgroup U) Z))
   obtain ⟨k, hk, I, hZI, hind, hsup, hnat⟩ := h.sum
   have hshape : ∀ i, SumOfNatShape L (I i) Z 1 := fun i =>
-    ⟨3, Or.inl ⟨h.sl3, s16t3_sumOfNat_singleton (hZI i) (hnat i)⟩⟩
+    ⟨3, Or.inl ⟨h.sl3, s16h_H5_sumOfNat_one (hZI i) (hnat i)⟩⟩
   have hJmem : ∀ i, commSub (I i) L ∈ irrSet L := fun i =>
     (s16t3_commSub_mem_irrSet_of_natural h.quasi (hZI i) (hshape i)).1
   have hJsup : ∀ i, commSub (I i) L ⊔ Z = I i := fun i =>
@@ -56,7 +43,7 @@ theorem s16h_L3World_fix {U : Type} [CommGroup U] [Finite U] {N L : Subgroup (Mu
   have hIirr : ∀ i, IsIrrOn L (I i) Z := fun i =>
     SumOfNatShape.isIrrOn h.quasi (hshape i)
   have hLI : ∀ i, L ≤ stabSub (I i) := fun i =>
-    s16h_le_stabSub_of_stable (hIirr i).2.1
+    Inputs1719.Thm14_5.le_stabSub_of_stableUnder (hIirr i).2.1
   have htopStab : L ≤ stabSub (⊤ : Subgroup U) := fun _ _ u => by simp
   have hNtopStab : N ≤ stabSub (⊤ : Subgroup U) := fun _ _ u => by simp
   have hLZ : L ≤ stabSub Z := by
@@ -82,7 +69,7 @@ theorem s16h_L3World_fix {U : Type} [CommGroup U] [Finite U] {N L : Subgroup (Mu
     exact (hxnorm (x⁻¹ * y * x)).mpr (by rw [hxy]; exact hy)
   have hZmap : Z.map x.toMonoidHom = Z :=
     CFSG.LocalAnalysis.WeakClosure81.map_fixV_of_normalizes hg hg'
-  have hNZ : N ≤ stabSub Z := fun a ha => s16h_mem_stabSub_of_map_eq (by
+  have hNZ : N ≤ stabSub Z := fun a ha => Quasithin.n6_mem_stabSub_of_map_eq (by
     have haNnorm : ∀ y : MulAut U, y ∈ L ↔ a * y * a⁻¹ ∈ L :=
       Subgroup.mem_normalizer_iff.mp (h.normal ha)
     have hga : ∀ y ∈ L, a * y * a⁻¹ ∈ L := fun y hy => (haNnorm y).mp hy

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1517Defs
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.O
 section BarTransfer
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem out1517_of_bar_aux_not_dvd_card {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {N : Subgroup X}
-    (hN : IsPGroup 2 N) : ¬ p ∣ Nat.card N := by
-  obtain ⟨n, hn⟩ := hN.exists_card_eq
-  rw [hn]
-  intro hdvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd))
 
 omit [Finite X] in
 theorem out1517_of_bar_aux_injOn {N : Subgroup X} [N.Normal] (hN : IsPGroup 2 N) {P : Subgroup X}

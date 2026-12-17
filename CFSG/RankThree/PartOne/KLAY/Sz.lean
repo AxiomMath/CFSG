@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KLAY.F4
 public import CFSG.LieType.Ree.LargeReeSimplePairGeneration
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -156,7 +157,7 @@ theorem reeLocalBlock_eq_rankOneGroupTwo (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (
         unfold reeLocalBlock
         rw [Subgroup.map_sup, map_conj_reeFixedOrbitUnipotent, map_conj_reeFixedOrbitNegUnipotent,
           sup_comm]
-      exact mem_normalizer_of_map_eq hmap
+      exact mem_normalizer_of_map_conj_eq' hmap
   have := (isSimpleGroup_rankOneGroupTwo ha hK).1
   have := hnorm
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -289,7 +290,7 @@ theorem f4_layerD_sz (hP : F4Param p a K) {z z2 : rootsOfUnity p K}
       zpow_mul (z : Kˣ)]
   have hap : ∀ i, l i ^ p = 1 := fun i => by
     have h := hA' (Pi.single i 1) (IsRoot.basis i)
-    rw [rootChar_single] at h
+    rw [KE.CTTorus.rootChar_single] at h
     rw [h, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hζp, one_zpow]
   have hθ : (p : ℤ) ∣ 2 * ((2 : ℤ) ^ a) ^ 2 - 1 := by
     have := hP.theta_dvd

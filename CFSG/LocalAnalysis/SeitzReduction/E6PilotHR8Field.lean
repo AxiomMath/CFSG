@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR8Instances
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDetSix
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,27 +15,6 @@ namespace CFSG.SeitzReduction.E6Pilot
 open Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.SeitzReduction.LinearPilot (SLmEvenTypeDetAt SLmCatalogueClausesAt)
-
-theorem forall_isPComponent_lieModel_of_not_inner {m : ℕ} (hm : 3 ≤ m)
-    (hdet : SLmEvenTypeDetAt m) {S : Type} [Group S] [Finite S] {f : ℕ}
-    (hS : LieModel S .PSL m 2 (2 * f)) {σ : MulAut S} (hσ : orderOf σ = 2)
-    (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {D : Subgroup (fixedSubgroup σ)}
-    (hD : IsComponent D) (hDm : LieModel (D ⧸ center D) .PSL m 2 f) :
-    ∀ P : Subgroup (fixedSubgroup σ), IsPComponent 2 P → LieModel P .PSL m 2 f := by
-  have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL m 2 (2 * f) :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hS).1
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
-  rcases LinearPilot.psl_outer_fixed_exact hadm hS σ hσ hout with
-    h | h | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
-  · intro P hP
-    obtain ⟨-, hmP, -⟩ := h P hP
-    rwa [Nat.mul_div_cancel_left f (by norm_num : 0 < 2)] at hmP
-  · obtain ⟨hadm', hmD⟩ := h D hDp
-    obtain ⟨htt, -, -⟩ := LinearPilot.typeDet_of_simple hdet hD.1
-      (LinearPilot.isSimpleGroup_of_lieModel_PSU hmD) hDm hadm' hmD
-    exact absurd htt (by decide)
-  · exact (LinearPilot.no_component_statedSp hdet hk hr Φ hD hm hDm).elim
-  · exact (h D hDp).elim
 
 @[expose] def NeighbourOvergroupSLField {Y : Type} [Group Y] (s : Y) (D : Subgroup Y) (m f : ℕ) :
     Prop :=
@@ -111,8 +92,8 @@ theorem neighbour_overgroup_E6_nonsplit_field_of_not_normal (hcat : SLmCatalogue
     NeighbourOvergroupSLField (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
       ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have hcomp := (neighbour_standard_E6_nonsplit_of_one_le hset.standard htK.1 ht hKt hf hK e hAJ
@@ -139,8 +120,8 @@ theorem neighbour_overgroup_E6_torus_field (hcat : SLmCatalogueClausesAt 6) {G :
     NeighbourOvergroupSLField (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
       ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf1 : 1 ≤ f := by omega
   have hq : 4 ≤ Nat.card K := by
     rw [hK]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalOrd
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalZC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -68,65 +69,6 @@ theorem row_of_oddCent_rank {s : TauCeti.SporadicName} {p : ℕ} (X : Type) [Gro
     (by rw [MulEquiv.orderOf_eq]; exact hz) ?_
   rw [← map_mul, ← map_mul, htz]
 
-theorem card_inf_centralizer_conj {G : Type*} [Group G] {Γ : Subgroup G} {c : G} (hc : c ∈ Γ)
-    (t : G) : Nat.card ↥(Γ ⊓ Subgroup.centralizer {c * t * c⁻¹}) =
-      Nat.card ↥(Γ ⊓ Subgroup.centralizer {t}) := by
-  have hmap : (Γ ⊓ Subgroup.centralizer {t}).map (MulAut.conj c).toMonoidHom =
-      Γ ⊓ Subgroup.centralizer {c * t * c⁻¹} := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨g, ⟨hg, hgt⟩, rfl⟩
-      refine ⟨Γ.mul_mem (Γ.mul_mem hc hg) (Γ.inv_mem hc), ?_⟩
-      calc c * g * c⁻¹ * (c * t * c⁻¹) = c * (g * t) * c⁻¹ := by group
-        _ = c * (t * g) * c⁻¹ := by rw [hgt]
-        _ = c * t * c⁻¹ * (c * g * c⁻¹) := by group
-    · rintro ⟨hy, hyt⟩
-      refine ⟨c⁻¹ * y * c, ⟨Γ.mul_mem (Γ.mul_mem (Γ.inv_mem hc) hy) hc, ?_⟩, by group⟩
-      calc c⁻¹ * y * c * t = c⁻¹ * (y * (c * t * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * t * c⁻¹ * y) * c := by rw [hyt]
-        _ = t * (c⁻¹ * y * c) := by group
-  rw [← hmap]
-  exact (Nat.card_congr ((Γ ⊓ Subgroup.centralizer {t}).equivMapOfInjective _
-    (MulAut.conj c).injective).toEquiv).symm
-
-theorem card_centralizer_mulEquiv {G X : Type*} [Group G] [Group X] (φ : G ≃* X) (t : G) :
-    Nat.card (Subgroup.centralizer ({φ t} : Set X)) =
-      Nat.card (Subgroup.centralizer ({t} : Set G)) := by
-  have hmap : (Subgroup.centralizer ({t} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ t} : Set X) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact hg.map φ
-    · intro hy
-      refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-      apply φ.injective
-      rw [map_mul, map_mul, φ.apply_symm_apply]
-      exact hy
-  rw [← hmap]
-  exact (Nat.card_congr ((Subgroup.centralizer ({t} : Set G)).equivMapOfInjective _
-    φ.injective).toEquiv).symm
-
-theorem card_centralizer_subtype {G : Type*} [Group G] {H : Subgroup G} (t : H) :
-    Nat.card (Subgroup.centralizer ({t} : Set H)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer {(t : G)}) := by
-  have hmap : (Subgroup.centralizer ({t} : Set H)).map H.subtype =
-      H ⊓ Subgroup.centralizer {(t : G)} := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨g.2, congrArg Subtype.val hg⟩
-    · rintro ⟨hyH, hy⟩
-      exact ⟨⟨y, hyH⟩, Subtype.ext hy, rfl⟩
-  rw [← hmap]
-  exact Nat.card_congr ((Subgroup.centralizer ({t} : Set H)).equivMapOfInjective _
-    H.subtype_injective).toEquiv
-
 theorem false_of_oddCent_rank' {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {K : Subgroup G} {z : G} (hz : orderOf z = p) (hzK : z ∈ K)
     (hy : ∃ y ∈ pCoreOf 2 K, z * y ≠ y * z)
@@ -173,6 +115,6 @@ theorem row_of_oddCent_rank' {s : TauCeti.SporadicName} {p : ℕ} (X : Type) [Gr
     (ElemAbelianLt.of_mulEquiv φ hrank)).elim
   refine hcent (φ t) (φ z) (by rw [MulEquiv.orderOf_eq]; exact ht)
     (by rw [MulEquiv.orderOf_eq]; exact hz) (by rw [← map_mul, ← map_mul, htz]) ?_
-  rwa [card_centralizer_mulEquiv φ t]
+  rwa [card_centralizer_equiv φ t]
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal

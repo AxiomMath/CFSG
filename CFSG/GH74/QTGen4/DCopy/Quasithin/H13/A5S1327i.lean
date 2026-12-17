@@ -32,7 +32,7 @@ theorem exists_T_F0_ne_one_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     refine S.centralizer_UH_le_pCoreOf_F4 h331 h1222 hH hHZ hsolv hS3 ⟨hTH ht, ?_⟩
     exact (hF1 ⟨t, Subgroup.mem_sup_right (hTH ht)⟩).1 (hall _ ht)
   have heq : pCoreOf 2 H = T :=
-    le_antisymm (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH)) hTO
+    le_antisymm (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH)) hTO
   rw [← heq]
   exact le_normalizer_pCoreOf 2 H
 

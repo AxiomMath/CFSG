@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.C3PglK
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import Certificates.Certificate5146
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -93,10 +95,10 @@ theorem fin_main (hF : P89Facts) {B' E' : Subgroup G10} (hB' : ∀ b ∈ B', b �
     obtain ⟨hc3, hc1, hcs⟩ := hP3 c hc
     exact hx3 c ((hPmem c).2 hcs) (orderOf_eq_prime hc3 hc1)
   have hxX : x ∈ Xl := hX x hxBl hx2 hxPl hx3'
-  have hEcomm := (isElemAbelian_iff.mp hEel).1
-  have hEsq := (isElemAbelian_iff.mp hEel).2
+  have hEcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).1
+  have hEsq := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2
   obtain ⟨a, haE, b, hbE, ha1, hb⟩ := exists_two_independent E' (by omega)
-  obtain ⟨c, hcE, hc⟩ := exists_mem_notMem_list E' [1, a, b, a * b] (by simp; omega)
+  obtain ⟨c, hcE, hc⟩ := exists_not_mem_of_length_lt E' [1, a, b, a * b] (by simp; omega)
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hb
   have hindep : P89Indep a b c :=
     ⟨hEsq a haE, hEsq b hbE, hEsq c hcE, hEcomm a haE b hbE, hEcomm a haE c hcE,
@@ -150,11 +152,6 @@ theorem fin_main (hF : P89Facts) {B' E' : Subgroup G10} (hB' : ∀ b ∈ B', b �
 
 end FinMain
 
-private theorem mulConjMulInvAut {H : Type} [Group H] (γ : MulAut H) (g : H) :
-    γ * MulAut.conj g * γ⁻¹ = MulAut.conj (γ g) := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 section Model
 
 variable {Kb : Type} [Group Kb]
@@ -175,20 +172,6 @@ theorem P_le_A : QP.originalSubgroup ≤ QA.originalSubgroup := by
   · rw [Set.mem_singleton_iff] at hg
     subst hg
     exact pb_mem_A
-
-theorem centA : ∀ σ ∈ QA.originalSubgroup, (∀ x ∈ QP.originalSubgroup, σ * x = x * σ) → σ = 1 := by
-  intro σ hσ hc
-  by_contra hne
-  have h1 := List.all_eq_true.1 cent_ok σ ((mem_elemsT QA QA_ok σ).2 hσ)
-  have hpa : pa ∈ QP.originalSubgroup := by
-    rw [QP_closure]
-    exact Subgroup.subset_closure (Set.mem_insert _ _)
-  have hpb : pb ∈ QP.originalSubgroup := by
-    rw [QP_closure]
-    exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  have hA' : σ * pa = pa * σ := hc pa hpa
-  have hB' : σ * pb = pb * σ := hc pb hpb
-  simp [hA', hB', hne] at h1
 
 variable (M : AutModel Kb G10) (hP : M.P = QP.originalSubgroup) (hA : M.A = QA.originalSubgroup)
 
@@ -251,7 +234,7 @@ theorem A_normalizes_P {g : G10} (hg : g ∈ QA.originalSubgroup) {y : G10}
   obtain ⟨φ, rfl⟩ := exists_ι_of_mem_A M hA hg
   obtain ⟨k, rfl⟩ := exists_conj_of_mem_P M hP hA hy
   have : M.ι φ * M.ι (MulAut.conj k) * (M.ι φ)⁻¹ = M.ι (MulAut.conj (φ k)) := by
-    rw [← map_inv, ← map_mul, ← map_mul, mulConjMulInvAut]
+    rw [← map_inv, ← map_mul, ← map_mul, mul_conj_mul_inv]
   rw [this]
   exact (mem_innAut_iff M hP hA _).1 ⟨φ k, rfl⟩
 
@@ -295,7 +278,7 @@ theorem B0sub_sylow (hF : P89Facts) :
   have hfac : (1440 : ℕ).factorization 2 = 5 := by
     rw [show (1440 : ℕ) = 2 ^ 5 * 45 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.Prime.factorization_pow Nat.prime_two, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hfac]
   norm_num
@@ -306,7 +289,7 @@ theorem card_P_two_part :
   have hfac : (360 : ℕ).factorization 2 = 3 := by
     rw [show (360 : ℕ) = 2 ^ 3 * 45 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.Prime.factorization_pow Nat.prime_two, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hfac]
   norm_num
@@ -449,7 +432,7 @@ theorem b_prop89_autlevel_of_facts (hF : P89Facts) :
     exact hA ▸ M.ι_mem b
   have hB2' : IsPGroup 2 ↥(B.map M.ι) :=
     hB2.of_surjective (M.ι.subgroupMap B) (M.ι.subgroupMap_surjective B)
-  obtain ⟨g, hgA, hg⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf
+  obtain ⟨g, hgA, hg⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
     (B0sub_sylow hF) hBA hB2'
   let ψ : MulAut Kb →* G10 := (MulAut.conj g⁻¹).toMonoidHom.comp M.ι
   have hψ : ∀ φ, ψ φ = g⁻¹ * M.ι φ * g := fun φ => by simp [ψ]
@@ -484,7 +467,7 @@ theorem b_prop89_autlevel_of_facts (hF : P89Facts) :
     rw [hψ]
     exact hg _ ⟨b₀, hb₀, rfl⟩
   have hBP : Nat.card ↥(B.map ψ ⊓ QP.originalSubgroup) = 8 := by
-    have h1 := CFSG.GH74.GLS.C3.Layer1.Thm1.isSylowOf_map_hom ψ hSyl
+    have h1 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map ψ hSyl
     have hmapInn : (innAut Kb).map ψ = QP.originalSubgroup := by
       ext y
       constructor
@@ -518,9 +501,9 @@ theorem b_prop89_autlevel_of_facts (hF : P89Facts) :
     exact hcomm
   have hE'B : Eb.map ψ ≤ B.map ψ := Subgroup.map_mono hEB
   have hE'el : Open.IsElemAbelian 2 (Eb.map ψ) := by
-    have hcomm := (isElemAbelian_iff.mp hEel).1
-    have hsq := (isElemAbelian_iff.mp hEel).2
-    refine isElemAbelian_iff.2 ⟨?_, ?_⟩
+    have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).1
+    have hsq := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2
+    refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.2 ⟨?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul, hcomm a ha b hb]
     · rintro _ ⟨a, ha, rfl⟩

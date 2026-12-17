@@ -22,12 +22,7 @@ theorem dec4_eq_one {X : ℕ}
   simp only [dec4, bit4, hlo, hhi, Matrix.one_apply]
   split_ifs <;> simp
 
-theorem dec4_one : dec4 one4 = 1 := dec4_eq_one (by decide +kernel) (by decide +kernel)
-
 theorem wf4_one : wf4 one4 = true := by quickRfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem evalE_dec (FS : ℕ → ℕ) (w : ℕ)
     (hFS : ∀ q < wLen w, wf4 (FS (Nat.shiftRight (byte (wWord w) q) 1)) = true) :
@@ -42,12 +37,12 @@ theorem evalE_dec (FS : ℕ → ℕ) (w : ℕ)
         n) = ((List.range n).map fun q => dec4 (FS (Nat.shiftRight (byte (wWord w) q) 1))).prod := by
     intro n
     induction n with
-    | zero => exact fun _ => ⟨wf4_one, dec4_one⟩
+    | zero => exact fun _ => ⟨wf4_one, Fi22Kill.dec4_one4⟩
     | succ n ih =>
       intro hn
       obtain ⟨h1, h2⟩ := ih (by omega)
       change wf4 (CFSG.KC.Loop.strictN _ _) = true ∧ dec4 (CFSG.KC.Loop.strictN _ _) = _
-      rw [strictN_eq']
+      rw [CFSG.KS.Ord.strictN_eqO]
       obtain ⟨m1, m2⟩ := mul4_sound h1 (hFS n (by omega))
       refine ⟨m1, ?_⟩
       rw [m2, h2, List.range_succ, List.map_append, List.prod_append]
@@ -56,7 +51,7 @@ theorem evalE_dec (FS : ℕ → ℕ) (w : ℕ)
 
 @[expose] noncomputable def unit4 (X : ℕ) (hw : wf4 X = true) (h : Nat.beq (mul4 X X) one4 = true) : GL4 :=
   have hm : dec4 X * dec4 X = 1 := by
-    rw [← (mul4_sound hw hw).2, Nat.eq_of_beq_eq_true h, dec4_one]
+    rw [← (mul4_sound hw hw).2, Nat.eq_of_beq_eq_true h, Fi22Kill.dec4_one4]
   ⟨dec4 X, dec4 X, hm, hm⟩
 
 theorem fi_ok : ∀ t : Fin 6, wf4 (CFSG.KD.Fi22KM.FIs t) = true ∧
@@ -99,7 +94,7 @@ theorem psi_rel {r : ℕ} (hr : r < 27) :
     have := hlet q hq
     exact (fi_ok ⟨_, by omega⟩).1
   obtain ⟨-, hd⟩ := evalE_dec CFSG.KD.Fi22KM.FIs (CFSG.KD.Fi22KM.XRs r) hwf
-  rw [Nat.eq_of_beq_eq_true hhom, dec4_one] at hd
+  rw [Nat.eq_of_beq_eq_true hhom, Fi22Kill.dec4_one4] at hd
   apply Units.ext
   rw [Units.val_one, hd.trans rfl]
   unfold bval
@@ -123,7 +118,7 @@ theorem psi_rel {r : ℕ} (hr : r < 27) :
 noncomputable def psiX : XT →* GL4 :=
   PresentedGroup.toGroup (f := uG) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map]
+    rw [McLD.bval_map]
     rw [bval_congr (gen' := fun k => if h : k < 6 then uG ⟨k, h⟩ else 1) fun k => lift_gF uG k]
     exact psi_rel hr)
 
@@ -154,7 +149,7 @@ theorem bval_par (W n : ℕ) (h : ∀ q < n, wLet W q < 12) :
 noncomputable def parX : XT →* Multiplicative (ZMod 2) :=
   PresentedGroup.toGroup (f := fun _ : Fin 6 => one2) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map]
+    rw [McLD.bval_map]
     rw [bval_congr (gen' := fun k => if _h : k < 6 then one2 else 1) fun k => lift_gF _ k]
     rw [bval_par _ _ fun q _ => letters_all (xr_ok r hr) (by norm_num) q]
     have he : wLen (CFSG.KD.Fi22KM.XRs r) % 2 = 0 := by
@@ -192,7 +187,7 @@ theorem eAB_ev (k : ℕ) : bval tg (wWord (eAB (k + 1))) (wLen (eAB (k + 1))) = 
 noncomputable def piX : XT →* PG :=
   PresentedGroup.toGroup (f := fun t : Fin 6 => ev t) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map]
+    rw [McLD.bval_map]
     rw [bval_congr (gen' := fun k => bval tg (wWord (eAB (k + 1))) (wLen (eAB (k + 1)))) fun k => by
       rw [lift_gF, eAB_ev]]
     exact pi_rel r hr)

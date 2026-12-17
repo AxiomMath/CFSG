@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmE
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNK
 public import CFSG.Quasithin.Background.E6Nine
 public import CFSG.Quasithin.EmptyFaithful.T1515cB
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -290,7 +293,7 @@ theorem lem1211NormalBlk_of (h19 : ∀ (G : Type) [Group G] [Finite G], ASC19Sta
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
   obtain ⟨x, hxB, hx3⟩ := Sec1211Nb.exists_orderOf_three_of_isChi0Block hB
   have hyB' : h * x * h⁻¹ ∈ B' := C2Eleven.conj_mem_conjByElt hxB
-  have hy3 : orderOf (h * x * h⁻¹) = 3 := (C2Eleven.orderOf_conj_eq h x).trans hx3
+  have hy3 : orderOf (h * x * h⁻¹) = 3 := (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq h x).trans hx3
   obtain ⟨z, hz3⟩ : ∃ z : ↥Lv, orderOf z = 3 := by
     have h3 : 3 ∣ Nat.card ↥Lv := (Sec1211Nq.three_dvd_card_SL (m := n - 1) (by omega)).trans
       (Subgroup.card_dvd_of_surjective (f := Setting.psi F S.lv_le_Xv)
@@ -322,7 +325,7 @@ theorem lem1211NormalBlk_of (h19 : ∀ (G : Type) [Group G] [Finite G], ASC19Sta
         simpa [mul_assoc] using this
       have habY : x ^ a * (h * x * h⁻¹) ^ b ∈ Y := Y.mul_mem (Y.zpow_mem hxY a) (Y.zpow_mem hyY b)
       obtain ⟨e, he⟩ := Setting.exists_two_pow_of_mem_centralizerSection F hm habLv habY
-      have hab1 : x ^ a * (h * x * h⁻¹) ^ b = 1 := Sec1211Kv.eq_one_of_two_three he hab3
+      have hab1 : x ^ a * (h * x * h⁻¹) ^ b = 1 := cube_two_pow_eq_one he hab3
       have hxa : x ^ a = 1 := by
         have hxaB' : x ^ a ∈ B' := by
           have : x ^ a = ((h * x * h⁻¹) ^ b)⁻¹ := eq_inv_of_mul_eq_one_left hab1
@@ -333,14 +336,14 @@ theorem lem1211NormalBlk_of (h19 : ∀ (G : Type) [Group G] [Finite G], ASC19Sta
           exact (Subgroup.mem_centralizer_iff.mp
             (hBB' ((CFSG.LieType.BorelTits.pCoreOf_le 2 B) hw)) _ hxaB').symm
         obtain ⟨e', he'⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 B) ⟨_, hB.1.1.2.1 hxaC⟩
-        exact Sec1211Kv.eq_one_of_two_three (congrArg Subtype.val he') (hp3 x hx3 a)
+        exact cube_two_pow_eq_one (congrArg Subtype.val he') (hp3 x hx3 a)
       have hyb : (h * x * h⁻¹) ^ b = 1 := by
         rw [hxa, one_mul] at hab1
         exact hab1
       refine ⟨hxa, hyb, ?_⟩
       rw [hxa, hyb, one_mul, one_mul] at habc
       obtain ⟨e', he'⟩ := hN2 ⟨_, habc⟩
-      exact Sec1211Kv.eq_one_of_two_three (congrArg Subtype.val he') (hp3 _ hz3' c))
+      exact cube_two_pow_eq_one (congrArg Subtype.val he') (hp3 _ hz3' c))
   have hXH : X ≤ H := sup_le (Sec1216Lv.lv_le_centralizer L _) hYH
   have hrk : CFSG.Open.pRank 3 X ≤ 2 := by
     refine (CFSG.SectionRank.pRank_mono (by norm_num) hXH).trans ?_

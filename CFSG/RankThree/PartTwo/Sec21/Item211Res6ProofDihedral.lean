@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofBasics
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofFrame
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,24 +18,6 @@ open scoped MatrixGroups Matrix
 section Dihedral
 
 variable {K : Type} [Field K]
-
-theorem commute_of_mem_closure {M : Type*} [Group M] {S : Set M}
-    (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact h b hb a ha
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure S : Set M) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact (Subgroup.mem_centralizer_iff.mp (h1 hb) a ha).symm
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.mp (h2 hy) x hx)
 
 theorem isCyclic_of_comm_unique {M : Type*} [Group M] {P : Subgroup M} [Finite P]
     (hcomm : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) (hP2 : IsPGroup 2 P)
@@ -66,43 +49,6 @@ theorem commute_of_commute_nonscalar {E X Y : Matrix (Fin 2) (Fin 2) K}
   rw [← blockMat_mul, ← blockMat_mul] at h
   have := congrArg upper h
   rwa [upper_blockMat, upper_blockMat] at this
-
-theorem eq_one_or_neg_of_sq (hK2 : (2 : K) ≠ 0) {M : Matrix (Fin 2) (Fin 2) K}
-    (h2 : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  have e00 := congrFun (congrFun h2 0) 0
-  have e01 := congrFun (congrFun h2 0) 1
-  have e10 := congrFun (congrFun h2 1) 0
-  have e11 := congrFun (congrFun h2 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at e00 e11
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by
-    decide), Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e01 e10
-  rw [Matrix.det_fin_two] at hdet
-  have htr : (M 0 0 + M 1 1) ^ 2 = 4 := by linear_combination e00 + e11 + 2 * hdet
-  have htr0 : M 0 0 + M 1 1 ≠ 0 := by
-    intro h0
-    rw [h0] at htr
-    have h4 : (4 : K) = 2 * 2 := by norm_num
-    rw [h4] at htr
-    exact mul_ne_zero hK2 hK2 (by linear_combination -htr)
-  have h01 : M 0 1 = 0 := by
-    have : M 0 1 * (M 0 0 + M 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp this).resolve_right htr0
-  have h10 : M 1 0 = 0 := by
-    have : M 1 0 * (M 0 0 + M 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp this).resolve_right htr0
-  simp only [h01, h10, mul_zero, add_zero, zero_add, sub_zero] at e00 e11 hdet
-  have hd : M 0 0 = M 1 1 := by
-    have h1 : M 0 0 * (M 0 0 - M 1 1) = 0 := by linear_combination e00 - hdet
-    rcases mul_eq_zero.mp h1 with h | h
-    · rw [h, zero_mul] at e00; exact absurd e00 zero_ne_one
-    · linear_combination h
-  rcases mul_self_eq_one_iff.mp e00 with h | h
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h01, h10, h, ← hd]
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h01, h10, h, ← hd]
 
 theorem adjugate_transpose_block {Z : Matrix (Fin 3) (Fin 3) K} (hZ : IsBlk Z) :
     (Z.adjugate)ᵀ = !![Z 2 2 * Z 1 1, -(Z 2 2 * Z 1 0), 0; -(Z 2 2 * Z 0 1), Z 2 2 * Z 0 0, 0;

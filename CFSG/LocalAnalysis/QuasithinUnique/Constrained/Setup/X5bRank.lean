@@ -170,30 +170,14 @@ section Fixed
 
 variable {W : Type*} [CommGroup W]
 
-theorem mem_fixV_zpowers {c : MulAut W} {v : W} : v ∈ fixV (Subgroup.zpowers c) ↔ c v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem fixV_zpowers_inf_le (g h : MulAut W) :
-    fixV (Subgroup.zpowers g) ⊓ fixV (Subgroup.zpowers h) ≤ fixV (Subgroup.zpowers (g * h)) := by
-  intro v hv
-  rw [Subgroup.mem_inf, mem_fixV_zpowers, mem_fixV_zpowers] at hv
-  rw [mem_fixV_zpowers, MulAut.mul_apply, hv.2, hv.1]
-
-theorem fixV_antitone {A B : Subgroup (MulAut W)} (h : A ≤ B) : fixV B ≤ fixV A :=
-  fun _ hv x hx => hv x (h hx)
-
 theorem index_fixV_mul_le [Finite W] (g h : MulAut W) :
     (fixV (Subgroup.zpowers (g * h))).index ≤
       (fixV (Subgroup.zpowers g)).index * (fixV (Subgroup.zpowers h)).index :=
-  (Subgroup.index_antitone (fixV_zpowers_inf_le g h)).trans Subgroup.index_inf_le
-
-theorem index_fixV_conj (k g : MulAut W) :
-    (fixV (Subgroup.zpowers (k * g * k⁻¹))).index = (fixV (Subgroup.zpowers g)).index :=
-  CFSG.Quasithin.FixVLat.index_fixV_zpowers_conj k g
+  (Subgroup.index_antitone (H13.A5.M22Hat.fixV_zpowers_le_mul g h)).trans Subgroup.index_inf_le
 
 theorem index_fixV_antitone [Finite W] {A B : Subgroup (MulAut W)} (h : A ≤ B) :
     (fixV A).index ≤ (fixV B).index :=
-  Subgroup.index_antitone (fixV_antitone h)
+  Subgroup.index_antitone (Quasithin.fixV_anti h)
 
 theorem card_mul_card_fixV_lt_iff [Finite W] (A : Subgroup (MulAut W)) :
     Nat.card A * Nat.card (fixV A) < Nat.card W ↔ Nat.card A < (fixV A).index := by
@@ -238,7 +222,7 @@ theorem two_pow_orderOf_le_index_fixV {W : Type*} [CommGroup W] [Finite W]
     intro r s hrs
     have h1 : (Additive.toMul (ι r))⁻¹ * Additive.toMul (ι s) ∈ fixV (Subgroup.zpowers c) :=
       QuotientGroup.eq.mp hrs
-    rw [mem_fixV_zpowers] at h1
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at h1
     have h2 : T (ι s - ι r) = ι s - ι r := by
       obtain ⟨a, ha⟩ := Additive.ofMul.surjective (ι r)
       obtain ⟨b, hb⟩ := Additive.ofMul.surjective (ι s)

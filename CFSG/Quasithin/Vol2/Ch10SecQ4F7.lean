@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4F6
 public import CFSG.Quasithin.Background.G6Transvection
 public import CFSG.Quasithin.Vol2.Ch10SecQ4F5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,7 +47,7 @@ theorem lin_two_case_aux (hV2 : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)}
     ∃ y ∈ G, y (g⁻¹ v₁) = g⁻¹ v₁ ∧ orderOf y = 3 ∧ y v₁ ≠ v₁ ∧
       ∀ z ∈ G, z (g⁻¹ v₁) = g⁻¹ v₁ → Odd (orderOf z) → z ∈ Subgroup.zpowers y := by
   have hv₂fix : g⁻¹ v₁ ∈ fixV (Ks i₀) :=
-    hfixV i₀ j (Ne.symm hji) (commV_mono (Subgroup.zpowers_le.mpr hbK) hv₂b)
+    hfixV i₀ j (Ne.symm hji) (GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.mpr hbK) hv₂b)
   refine ⟨y, hKG (hKsK i₀ hyK), hv₂fix y hyK, hy3,
     apply_ne_of_three hV2 hW4 hKW hfaith hyK hy3 hv₁W hv₁1, ?_⟩
   intro z hzG hzv hzodd
@@ -77,7 +79,7 @@ theorem lin_two_case_aux (hV2 : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)}
     · exact sup_le (hKsK i₀) (hKsK j)
   have hcen : Ks i₀ ≤ Subgroup.centralizer (Ks j : Set (MulAut V)) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun w hw => (hcommK i₀ j (Ne.symm hji) x hx w hw).symm
-  obtain ⟨z₀, hz₀, z₁, hz₁, rfl⟩ := G6.mem_sup_of_centralizes hcen (hKsup ▸ hzK)
+  obtain ⟨z₀, hz₀, z₁, hz₁, rfl⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hcen (hKsup ▸ hzK)
   have hcomm01 : z₀ * z₁ = z₁ * z₀ := hcommK i₀ j (Ne.symm hji) z₀ hz₀ z₁ hz₁
   have hpow : z₀ ^ orderOf (z₀ * z₁) * z₁ ^ orderOf (z₀ * z₁) = 1 := by
     rw [← (Commute.mul_pow hcomm01 _), pow_orderOf_eq_one]
@@ -154,7 +156,7 @@ theorem lin_two_case (hV2 : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)}
     obtain ⟨w, hw, w', hw', rfl⟩ := Subgroup.mem_sup.mp hv
     rw [map_mul, hkW w hw, hW'fix hw' k hk, MulAut.one_apply]
   obtain ⟨γ, hγ3, hγv⟩ := S153EB6.exists_stated_of_cube hF (S153EB6.cblock (0 : Fin 2) 1)
-    (S153EB6.cblock_cube (S153EB6.two_eq_zero_of_card_two hF) (by decide))
+    (S153EB6.cblock_cube (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hF) (by decide))
   obtain ⟨y, hyK, hy3⟩ := exists_orderOf_eq_three_sec hπ hγ3
     (m' := Multiplicative.ofAdd (Pi.single (0 : Fin 2) (1 : F))) (Subgroup.mem_top _) (by
       intro hmem
@@ -165,7 +167,7 @@ theorem lin_two_case (hV2 : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)}
       simp only [natAct, toAdd_ofAdd, hγv] at h2
       exact h2)
   have hv₁W : v₁ ∈ commV (Ks i₀) :=
-    commV_mono (Subgroup.zpowers_le.mpr haK) (hc ▸ Subgroup.mem_zpowers v₁)
+    GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.mpr haK) (hc ▸ Subgroup.mem_zpowers v₁)
   obtain ⟨j, hj⟩ := hperm g⁻¹ (G.inv_mem hg) i₀
   have hbK : g⁻¹ * a * g ∈ Ks j := by
     rw [← hj]
@@ -175,7 +177,7 @@ theorem lin_two_case (hV2 : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)}
   by_cases hji : j = i₀
   · exfalso
     rw [hji] at hbK
-    have hv₂W : g⁻¹ v₁ ∈ commV (Ks i₀) := commV_mono (Subgroup.zpowers_le.mpr hbK) hv₂b
+    have hv₂W : g⁻¹ v₁ ∈ commV (Ks i₀) := GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.mpr hbK) hv₂b
     have hmoveW : ∀ k ∈ Ks i₀, k ≠ 1 → ∃ w ∈ commV (Ks i₀), k w ≠ w := fun k hk hk1 => by
       by_contra hall
       push Not at hall

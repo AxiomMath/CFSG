@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec711Step3
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -33,8 +34,8 @@ theorem n12Lemma3_of_data (h34 : Stroth34Statement) {G : Type} [Group G] [Finite
   have hrM : r ∈ M := hc.Rt_le_M t hr.mem
   have hc' : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) :=
-    Vt_le_Wt_of_34 h34 hc hs5
-  have hSec : SecHyp (Rt M (LB M Q B) t) Q Z := n12l3_secHyp hc (hc.Rt_le_M t)
+    HS6.Vt_le_Wt h34 hc hs5
+  have hSec : SecHyp (Rt M (LB M Q B) t) Q Z := sec7ctr_secHyp hc (hc.Rt_le_M t)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro g hg a ha
     exact n12l3_normalizes_Q hc (n12l3_union_facts hc hrM hg).1 ha

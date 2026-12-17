@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6TwistedOuter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -41,7 +43,7 @@ theorem isEmpty_a6_of_lieModel_hO (hO : LieOrderFormulasInput) {B H : Type} [Gro
     IsEmpty (B ⧸ center B ≃* alternatingGroup (Fin 6)) := by
   refine ⟨fun eA => hne ?_⟩
   have hlieB : Blueprint.LieModel (B ⧸ center B) τ' n' p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hlie
   obtain ⟨h1, h2, -⟩ := a6sq_lieModel_a6 hO ⟨eA⟩ hadm hp2 hlieB
   exact ⟨h1, h2⟩
@@ -119,13 +121,13 @@ theorem a6_twistedE6_outer_false (hO : LieOrderFormulasInput) {J : Type} [Group 
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have halg := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   have hα' : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hα'2 : MulAut.congr e α ^ 2 = 1 := by
@@ -134,7 +136,7 @@ theorem a6_twistedE6_outer_false (hO : LieOrderFormulasInput) {J : Type} [Group 
   have hα'o : MulAut.congr e α ∉ twistedE6Inn F σ := by
     rintro ⟨c, hc⟩
     refine hαo ⟨e.symm c, (MulAut.congr e).injective ?_⟩
-    rw [mulAut_congr_conj_twistedE6, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hc
   obtain ⟨x, hxR, hx2, ⟨Φ⟩⟩ :=
     exists_mulEquiv_twisted_E6_outer_fixed hp2 hf F hF2 σ hσ _ hα'2 hα'o

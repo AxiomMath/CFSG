@@ -32,7 +32,7 @@ theorem dvd_card_inf_centralizer_sup (h : P812Hyp G M p L₁ L₂)
     intro x hx
     exact ⟨⟨h.le₂ hx.1, hx.2⟩, Subgroup.le_normalizer hx.1⟩
   have hC₁N : C₁ ≤ Subgroup.normalizer (D : Set G) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_inf_of_le (fun x hx => hx.2)
+    Quasithin.H13.QRC.le_normalizer_inf (fun x hx => hx.2)
       (fun x hx => Subgroup.le_normalizer hx.1.2)
   have hA₂D : A₂ ≤ D := by
     intro x hx

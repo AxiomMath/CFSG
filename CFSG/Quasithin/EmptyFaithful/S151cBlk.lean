@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.D216Blocks
 public import CFSG.Quasithin.Background.D2Z20
 public import CFSG.Quasithin.Background.D216Group
 public import CFSG.Quasithin.EmptyFaithful.S151cSetting
+import CFSG.Shared.Quasithin.Background.D2Fitting
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 section Blocks151c
 
 variable {V : Type*} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem commV_biSup_le (I : Finset (Subgroup (MulAut V))) :
-    commV (⨆ L ∈ I, L) ≤ ⨆ L ∈ I, commV L :=
-  CFSG.Quasithin.FixVLat.commV_biSup_le I
 
 omit [Finite V] in
 theorem le_stabSub_commV (L : Subgroup (MulAut V)) : L ≤ stabSub (commV L) := by
@@ -55,9 +51,9 @@ theorem suppData_block (h : Setting151c X Tb Xc) {I : Finset (Subgroup (MulAut V
     hI.sup_eq ▸ le_iSup₂ (f := fun L' (_ : L' ∈ I) => L') L' hL'
   have hcop := commV_fitting_sup_fixV h.sq h.o2
   have hJV0 := commV_Jhat_le_v0 h
-  have hLU : commV L ≤ commV (fittingOf (Jhat X)) := (commV_mono216 (hLJ L hL)).trans hJV0
+  have hLU : commV L ≤ commV (fittingOf (Jhat X)) := (H13.Mat.commV_mono_mat (hLJ L hL)).trans hJV0
   have hBV₀ : (⨆ L' ∈ I.erase L, commV L') ≤ commV (fittingOf (Jhat X)) :=
-    iSup₂_le fun L' hL' => (commV_mono216 (hLJ L' (Finset.mem_of_mem_erase hL'))).trans hJV0
+    iSup₂_le fun L' hL' => (H13.Mat.commV_mono_mat (hLJ L' (Finset.mem_of_mem_erase hL'))).trans hJV0
   have hsplit : (⨆ L' ∈ I, commV L') = commV L ⊔ ⨆ L' ∈ I.erase L, commV L' := by
     conv_lhs => rw [← Finset.insert_erase hL]
     rw [Finset.iSup_insert]
@@ -66,9 +62,9 @@ theorem suppData_block (h : Setting151c X Tb Xc) {I : Finset (Subgroup (MulAut V
     rw [← hcop.1]
     refine sup_le ?_ ?_
     · have h1 : commV (fittingOf (Jhat X)) ≤ commV (Jhat X) :=
-        commV_mono216 (fittingOf_le _)
+        H13.Mat.commV_mono_mat (fittingOf_le _)
       have h2 : commV (Jhat X) ≤ ⨆ L' ∈ I, commV L' := by
-        have := commV_biSup_le I
+        have := FixVLat.commV_biSup_le I
         rwa [← hI.sup_eq] at this
       rw [hsplit] at h2
       exact (h1.trans h2).trans (sup_le_sup_left le_sup_right _)
@@ -253,7 +249,7 @@ theorem block_d217hyp (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : 
       exact congrArg (fun w : ↥(commV L) => (w : V)) this
     have hV0 : (u : V) ∈ commV (fittingOf (Jhat X)) := by
       have hLU : commV L ≤ commV (fittingOf (Jhat X)) :=
-        (commV_mono216 hLJ).trans (commV_Jhat_le_v0 h)
+        (H13.Mat.commV_mono_mat hLJ).trans (commV_Jhat_le_v0 h)
       exact hLU u.2
     have hcop := commV_fitting_sup_fixV h.sq h.o2
     have : (u : V) ∈ commV (fittingOf (Jhat X)) ⊓ fixV (fittingOf (Jhat X)) := ⟨hV0, hu'⟩
@@ -267,7 +263,7 @@ theorem block_d217hyp (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : 
     isQuotientOfSQTK_of_mulEquiv hs.restrictEquiv (isQuotientOfSQTK_of_le hLX h.sqtk)
   exact ⟨hs.qhatOf_eq.trans hbq.2, hr2, by rw [hs.Jhat_autSub, ← (hI.indec L hL).1], hcomm,
     hs.isIndecomposablePair_autSub (hI.indec L hL),
-    centralizer_fittingOf_le_of_solvable hXLsolv, ho2, hsqtk⟩
+    RankThree.S4Free.Stell.inf_centralizer_fittingOf_le hXLsolv, ho2, hsqtk⟩
 
 open Classical in
 theorem block_d217 (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r : WithTop ℚ))

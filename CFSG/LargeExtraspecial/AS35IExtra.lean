@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35IProd
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCBInvolutionTrichotomy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -118,7 +121,7 @@ theorem U_le_normalizer {X : Subgroup G} (hX : X ≤ N) : U ≤ normalizer (X : 
     simpa using hx
 
 theorem card_sup_eq : Nat.card ↥(U ⊔ P) = Nat.card U * Nat.card P := by
-  have hpf := card_sup_mul_card_inf (h.le_normalizer_U h.PN)
+  have hpf := GroupTheory.card_sup_mul_card_inf_of_normalizes (h.le_normalizer_U h.PN)
   rw [h.UP, card_bot, mul_one] at hpf
   exact hpf
 
@@ -131,13 +134,13 @@ theorem card_inf_kerV [Finite G] :
       have hpK : p ∈ kerV N z := by
         have := mul_mem (inv_mem (h.U_le_kerV hu)) (mem_inf.1 hx).2
         simpa using this
-      exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_inf.2 ⟨hp, hpK⟩))
+      exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_inf.2 ⟨hp, hpK⟩))
     · exact sup_le (le_inf le_sup_left h.U_le_kerV)
         (le_inf (inf_le_left.trans le_sup_right) inf_le_right)
   rw [heq]
   have hn : P ⊓ kerV N z ≤ normalizer (U : Set G) :=
     h.le_normalizer_U (inf_le_left.trans h.PN)
-  have hpf := card_sup_mul_card_inf hn
+  have hpf := GroupTheory.card_sup_mul_card_inf_of_normalizes hn
   have hbot : U ⊓ (P ⊓ kerV N z) = ⊥ := by
     rw [eq_bot_iff, ← h.UP]
     exact inf_le_inf_left _ inf_le_left
@@ -188,22 +191,22 @@ theorem card_commutator_sup_mul_le [Finite G] :
   have hCV : C ≤ genV N z := inf_le_left
   have hEV : E ≤ genV N z := inf_le_right
   have hle1 : ⁅genV N z, U ⊔ P⁆ ⊔ C ≤ E ⊔ C := sup_le_sup_right h.commutator_le_inf _
-  have hpf1 := card_sup_mul_card_inf (h.le_normalizer_of_le_V hEV hCV)
+  have hpf1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (h.le_normalizer_of_le_V hEV hCV)
   have hEU : E ⊓ U ≤ E ⊓ C := fun x hx =>
     mem_inf.2 ⟨(mem_inf.1 hx).1, h.inf_le_centerIn
       (mem_inf.2 ⟨(mem_inf.1 hx).2, (mem_inf.1 (mem_inf.1 hx).1).2⟩)⟩
   have hUn : U ≤ normalizer (E : Set G) :=
     h.U_le_normalizer (inf_le_left.trans h.sup_le_N)
-  have hpf2 := card_sup_mul_card_inf hUn
+  have hpf2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hUn
   have hEUY : E ⊔ U ≤ Y := by
     refine sup_le (fun x hx => mem_inf.2 ⟨(mem_inf.1 hx).1, mem_centralizer_iff.2 fun a ha => ?_⟩)
-      (fun u hu => mem_inf.2 ⟨mem_sup_left hu, mem_centralizer_iff.2 fun a ha =>
+      (fun u hu => mem_inf.2 ⟨Subgroup.mem_sup_left hu, mem_centralizer_iff.2 fun a ha =>
         (h.Ucen u hu a (h.PN (mem_inf.1 ha).1)).symm⟩)
     exact (mem_centralizer_iff.1 (mem_inf.1 (mem_inf.1 ha).2).2 x (mem_inf.1 hx).2).symm
   have hYle : Y ≤ U ⊔ (P ⊓ centralizer (A : Set G)) := by
     intro y hy
     obtain ⟨u, hu, p, hp, rfl⟩ := h.mem_sup.1 (mem_inf.1 hy).1
-    refine mul_mem (mem_sup_left hu) (mem_sup_right (mem_inf.2 ⟨hp, ?_⟩))
+    refine mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_inf.2 ⟨hp, ?_⟩))
     rw [mem_centralizer_iff]
     intro a ha
     have h1 := mem_centralizer_iff.1 (mem_inf.1 hy).2 a ha
@@ -217,7 +220,7 @@ theorem card_commutator_sup_mul_le [Finite G] :
     exact mul_left_cancel h3
   have hn3 : P ⊓ centralizer (A : Set G) ≤ normalizer (U : Set G) :=
     h.le_normalizer_U (inf_le_left.trans h.PN)
-  have hpf3 := card_sup_mul_card_inf hn3
+  have hpf3 := GroupTheory.card_sup_mul_card_inf_of_normalizes hn3
   have hY : Nat.card Y ≤ Nat.card U * Nat.card ↥(P ⊓ centralizer (A : Set G)) := by
     have hpos : 0 < Nat.card ↥(U ⊓ (P ⊓ centralizer (A : Set G))) := Nat.card_pos
     calc Nat.card Y ≤ Nat.card ↥(U ⊔ (P ⊓ centralizer (A : Set G))) := card_le_of_le hYle

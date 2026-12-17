@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalChoice
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalReduce
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -127,7 +131,7 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
   rcases hcov hcen hne with h1 | hcov
   · exfalso
     have hle' : rightConjugate T (a * g⁻¹) ≤ A := by
-      rw [← rightConjugate_mul, rightConjugate_le_iff, inv_inv, h1]
+      rw [← rightConjugate_mul, Asc76.Sec4.rightConjugate_le_iff, inv_inv, h1]
       exact inf_le_right
     have hRx : rightConjugate T (a * g⁻¹) = rightConjugate R (w * (a * g⁻¹)) := by
       rw [hw, rightConjugate_mul]
@@ -136,7 +140,7 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
   set S₂ := (T ⊔ rightConjugate T a) ⊓ rightConjugate A g with hS₂
   have hTN : T ≤ normalizer (S₂ : Set G) := by
     intro u hu
-    refine mem_normalizer_inf (Subgroup.le_normalizer (mem_sup_left hu)) ?_
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_left hu)) ?_
     have hK : u ∈ rightConjugate (centralizer (A : Set G)) g := hc.sylowT.le hu
     rw [← centralizer_rightConjugate] at hK
     exact centralizer_le_normalizer _ hK
@@ -145,10 +149,10 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
     intro u hu
     exact mem_inf.mpr ⟨(mem_inf.mp hu).2, (mem_inf.mp (mem_inf.mp hu).1).2⟩
   have hcardS : Nat.card S₂ ≤ Nat.card T := by
-    have h1 := card_sup_eq_mul hTN hS₂T
+    have h1 := inv_card_sup hTN hS₂T
     have h2 : Nat.card ↥(S₂ ⊔ T) ≤ Nat.card ↥(T ⊔ rightConjugate T a) :=
       card_le_of_le (sup_le inf_le_left le_sup_left)
-    rw [card_sup_eq_mul (hcen.trans (centralizer_le_normalizer _)) hinf,
+    rw [inv_card_sup (hcen.trans (centralizer_le_normalizer _)) hinf,
       rightConjugate_card] at h2
     have hT0 : 0 < Nat.card T := Nat.card_pos
     exact Nat.le_of_mul_le_mul_right (h1 ▸ h2) hT0
@@ -176,7 +180,7 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
       hc.aPart_mul hρ' (hc.aPart_conj hρ' haA) (hconjA p' hp')
     have hφmem : ∀ u ∈ T, u * (a⁻¹ * u * a) ∈ S₂ := by
       intro u hu
-      refine mem_inf.mpr ⟨mul_mem (mem_sup_left hu) (mem_sup_right (hmemc u hu)), ?_⟩
+      refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (hmemc u hu)), ?_⟩
       by_cases hu1 : u = 1
       · subst hu1
         simp
@@ -184,7 +188,7 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
       obtain ⟨p', hp', hρ'⟩ := hc.exists_aPart I.h32 I.h4 I.h34 hu
       have hJ := hle u hu p' hp' hρ'
       have h2 := hc.aPart_sq I.h32 hu hρ'
-      refine hno' _ (mul_mem (mem_sup_left hu) (mem_sup_right (hmemc u hu))) hφ' _
+      refine hno' _ (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (hmemc u hu))) hφ' _
         (mul_mem hp' (hconjA p' hp')) (hφA u hu p' hp' hρ') (fun h => hu1 ?_)
         (hsq p' hJ p' hJ h2 h2) (hφ u hu hu1 p' hp' hρ')
       apply hone u hu
@@ -209,9 +213,9 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
       calc t₁ = t₁ * (t₁⁻¹ * t₂) := by rw [h2, mul_one]
         _ = t₂ := by group
     have hσmem : t₂ * (a⁻¹ * t₁ * a) ∈ S₂ := by
-      refine mem_inf.mpr ⟨mul_mem (mem_sup_left ht₂) (mem_sup_right (hmemc t₁ ht₁)), ?_⟩
+      refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left ht₂) (Subgroup.mem_sup_right (hmemc t₁ ht₁)), ?_⟩
       by_contra hσ'
-      refine hno' _ (mul_mem (mem_sup_left ht₂) (mem_sup_right (hmemc t₁ ht₁))) hσ' _ hσA hσρ
+      refine hno' _ (mul_mem (Subgroup.mem_sup_left ht₂) (Subgroup.mem_sup_right (hmemc t₁ ht₁))) hσ' _ hσA hσρ
         (fun h => ?_) (hsq p₂ hp₂J p₁ hp₁J (hc.aPart_sq I.h32 ht₂ hρ₂)
           (hc.aPart_sq I.h32 ht₁ hρ₁)) (hσ p₁ hp₁ hρ₁ p₂ hp₂ hρ₂)
       obtain ⟨h1, h2⟩ := hne1 p₂ hp₂J p₁ hp₁J h
@@ -252,9 +256,9 @@ theorem caseC_core (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Class
   obtain ⟨s, hsV, hsA, q, hqA, hqρ, hq1, hq2, hqs⟩ := hout
   obtain ⟨y, hyV, hsy⟩ := hcov s (le_sec3V_of ⟨a, rfl⟩ hsV) hsA
   have hRW : R ≤ sec3W T (rightConjugate T a) := by
-    have hR : R = rightConjugate T w⁻¹ := by rw [hw, rightConjugate_rightConjugate_inv]
+    have hR : R = rightConjugate T w⁻¹ := by rw [hw, Asc76.L26.rightConjugate_inv]
     have hRC : R ≤ centralizer ((T ⊔ rightConjugate T a : Subgroup G) : Set G) := by
-      refine le_centralizer_sup (le_centralizer_iff.mp hc.le_centralizer) ?_
+      refine ClassicalInvolution.Q3.TL4.le_centralizer_sup (le_centralizer_iff.mp hc.le_centralizer) ?_
       intro r hr
       rw [mem_centralizer_iff]
       intro v hv
@@ -290,7 +294,7 @@ theorem caseC_split (I : Inputs74) (hZ : Odd (Nat.card (center ↥A))) (D : Clas
       ∃ s ∈ T', s ≠ 1 ∧ ∃ q ∈ A, s⁻¹ * q ∈ R ∧ Smaller D n q := by
   classical
   obtain ⟨m, hm⟩ := D.exists_q_eq
-  have : CharP F 2 := charP_two_of_card (k := m) (by rw [hF, hm])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := m) (by rw [hF, hm])
   have hRT := hc.inf_eq_bot
   have hap : ∀ u ∈ T, ∃ d : F, u⁻¹ * (ι₁ d * ι₂ d) ∈ R := by
     intro u hu

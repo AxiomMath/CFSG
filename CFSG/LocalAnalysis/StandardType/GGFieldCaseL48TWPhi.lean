@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWWeyl
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,7 +87,7 @@ theorem normalizer_le_of_phi {p : ℕ} [hp : Fact p.Prime] {Bs X U U₁ : Subgro
     exact this
   have hCBD : CB ≤ D := le_inf hCBC hCBN
   have hDN : D ≤ Subgroup.normalizer (CB : Set G) :=
-    inf_le_right.trans (ggNormalizer_le_normalizer_centralizer Bs)
+    inf_le_right.trans (normalizer_le_centralizer_normalizer Bs)
   have hnorm : (CB.subgroupOf D).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCBD).mpr hDN
   have hQp : IsPGroup p (D ⧸ CB.subgroupOf D) := by
@@ -334,7 +335,7 @@ theorem ggL48AutomizerFirst_of_nbrField {G : Type} [Group G] [Finite G] (hF : GG
   have hNB : Subgroup.normalizer (Bs : Set G) ≤
       Subgroup.normalizer ((Bs ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
     intro n hn
-    have hnC := ggNormalizer_le_normalizer_centralizer X (hNX hn)
+    have hnC := normalizer_le_centralizer_normalizer X (hNX hn)
     rw [Subgroup.mem_normalizer_iff] at hn hnC ⊢
     intro b
     simp only [Subgroup.mem_inf]

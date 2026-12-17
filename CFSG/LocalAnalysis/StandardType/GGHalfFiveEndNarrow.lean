@@ -37,18 +37,6 @@ private theorem hf5n_statedModel_of_equiv_sl6 {Y : Type} [Group Y]
 
 namespace GGHalfCtx
 
-private theorem hf5n_eq_A22_of_ggLabelIso {lab : LargeEvenLabel}
-    (hiso : GGLabelIso lab ⟨.A, 2, 2⟩) : lab = ⟨.A, 2, 2⟩ := by
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h
-  · exact absurd h.2.1 (by decide)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by decide)
-
 theorem nb_equiv_sl4_narrow {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J K : Subgroup G} {y : G} {φ₁ φ₂ : SpecialLinearGroup (Fin 6) F2 →* G}
     (h : GGHalfCtx p B Bs x L D J 3 y K φ₁ φ₂)
@@ -90,7 +78,7 @@ theorem nb_equiv_sl4_narrow {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Su
   have hiso : GGLabelIso labJ' (⟨.A, 2, 2⟩ : LargeEvenLabel) :=
     hRig labJ' (⟨.A, 2, 2⟩ : LargeEvenLabel)
       (↥(sl3four.map φ₁) ⧸ Subgroup.center ↥(sl3four.map φ₁)) hΛJ' hΛJ₀ hhasJ' hhasJ₀
-  have hlabJ' : labJ' = ⟨.A, 2, 2⟩ := hf5n_eq_A22_of_ggLabelIso hiso
+  have hlabJ' : labJ' = ⟨.A, 2, 2⟩ := ltqSl_iso_A22 hiso
   have hBres := hB G B Bs x L (dPrime x φ₁ φ₂) (sl3four.map φ₁) (bElt φ₁ φ₂) N
     hcfg hN hinnN labJ' labN' hΛJ' hΛN' hhasJ' hhasN' hrow hlabJ'
   have hmodel : Open.StatedClassicalModel (↥N ⧸ Subgroup.center ↥N) .PSL 4 2 2 := by

@@ -28,7 +28,7 @@ theorem hdRo7SUReduceVAux_sum_coord_fun {V : Type} [AddCommGroup V] [Module (ZMo
     apply b.ext
     intro k
     rw [LinearMap.comp_apply]
-    simp only [LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    simp only [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply,
       hdRo7SUReduceVAux_sum_coord_basis]
   exact congrArg (fun L : V →ₗ[ZMod 3] ZMod 3 => L v) hfun
 

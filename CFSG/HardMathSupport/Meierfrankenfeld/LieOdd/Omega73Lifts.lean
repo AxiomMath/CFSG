@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.SpinSevenThree
 public import CFSG.LieType.Steinberg.CentralExt.LiftRelations
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -231,7 +233,7 @@ section Chi
 variable {K : Type} [Field K]
 
 theorem two_ne_zero_K (hK : Nat.card K = 3) [Finite K] : (2 : K) ≠ 0 :=
-  CFSG.LieType.Steinberg.CentralExt.FieldThree.two_ne_zero_of_card_three hK
+  two_ne_zero_of_card_three hK
 
 theorem neg_one_ne_one_K (hK : Nat.card K = 3) [Finite K] : (-1 : K) ≠ 1 :=
   neg_one_ne_one_of_two (two_ne_zero_K hK)
@@ -445,7 +447,7 @@ theorem X_mem_zpowers {γ : Fin 3 → ℤ} (hγ : γ ∈ roots (isFiniteType_car
     have h := hadd 1 (-1)
     rw [add_neg_cancel, h0] at h
     exact (eq_inv_of_mul_eq_one_right h.symm)
-  rcases CFSG.LieType.Steinberg.CentralExt.WeylLift.eq_zero_or_one_or_neg_one hK t with rfl | rfl | rfl
+  rcases CFSG.eq_zero_or_one_or_neg_one hK t with rfl | rfl | rfl
   · rw [h0]; exact Subgroup.one_mem _
   · exact Subgroup.mem_zpowers _
   · rw [hneg]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _)
@@ -498,7 +500,7 @@ theorem X_pow_three {γ : Fin 3 → ℤ} (hγ : γ ∈ roots (isFiniteType_carta
     rw [add_zero] at h
     exact left_eq_mul.1 h
   have h3 : t + t + t = 0 := by
-    have := CFSG.LieType.Steinberg.CentralExt.WeylLift.three_eq_zero hK
+    have := three_eq_zero_of_card hK
     linear_combination t * this
   rw [pow_three, ← mul_assoc, ← hadd, ← hadd, h3, h0]
 
@@ -513,7 +515,7 @@ theorem comm_neg_param {γ δ : Fin 3 → ℤ} (h : IsOrthPair γ δ) (a : K) :
   obtain ⟨hγ, hδ⟩ := mem_roots_of_isOrthPair h
   have hadd := (spec_X hK hπ hcen δ hδ).1
   have key : ⁅X π γ a, X π δ 1 * X π δ (-1)⁆ = ⁅X π γ a, X π δ 1⁆ * ⁅X π γ a, X π δ (-1)⁆ :=
-    CFSG.LieType.Steinberg.CentralExt.TorusLift.commutatorElement_mul_right_of_central
+    commutatorElement_mul_right_of_mem_center
       (hcen (orth_comm_mem_ker hK hπ hcen h a (-1)))
   rw [← hadd, add_neg_cancel, X_zero hK hπ hcen hδ, commutatorElement_one_right] at key
   exact eq_inv_of_mul_eq_one_right key.symm

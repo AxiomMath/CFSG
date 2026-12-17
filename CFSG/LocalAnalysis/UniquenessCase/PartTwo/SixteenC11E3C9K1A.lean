@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9CentA
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.Quasithin.H13.AS91Sec8Prod
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,12 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open scoped Pointwise
-
-private theorem s1611e3_mem_centSub_zpowers_iff {W : Type} [CommGroup W] (l : MulAut W)
-    (w : W) : l ∈ centSub (Subgroup.zpowers w) ↔ l w = w := by
-  refine ⟨fun h => h w (Subgroup.mem_zpowers w), fun h u hu => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  rw [map_zpow, h]
 
 theorem s1611e3_c9k1_sq_normalizes {W : Type} [Group W] [Finite W]
     {Lb Lp Mb : Subgroup (MulAut W)} {x : MulAut W}
@@ -174,7 +172,7 @@ theorem s1611e3_c9k1_engine {W : Type} [CommGroup W] [Finite W]
     intro y hy
     rw [s1611e3_mem_centSub_zpowers_iff]
     obtain ⟨a, haP, b, hbP', hyab⟩ :=
-      s1611e3_exists_mul_of_mem_sup_of_commute
+      CFSG.mem_sup_of_comm
         (fun a ha b hb => hPP'comm a ha b hb) hy
     have haL : a ∈ L := (Subgroup.mem_inf.1 haP).1
     have hbQ : b ∈ Q := (Subgroup.mem_inf.1 hbP').1
@@ -190,7 +188,7 @@ theorem s1611e3_c9k1_engine {W : Type} [CommGroup W] [Finite W]
     intro y hy
     obtain ⟨hyLQ, hyfix⟩ := Subgroup.mem_inf.1 hy
     have hyv : y v = v := (s1611e3_mem_centSub_zpowers_iff y v).mp hyfix
-    obtain ⟨a, haL, b, hbQ, hyab⟩ := s1611e3_exists_mul_of_mem_sup_of_commute hLQ hyLQ
+    obtain ⟨a, haL, b, hbQ, hyab⟩ := CFSG.mem_sup_of_comm hLQ hyLQ
     have hawA : a w ∈ A := hAinv a haL w hwA
     have hbw'B : b w' ∈ B := hBinv b hbQ w' hw'B
     have hbw : b w = w := hfixB b hbQ w hwA
@@ -246,7 +244,7 @@ theorem s1611e3_c9k1_engine {W : Type} [CommGroup W] [Finite W]
     rw [hNTeq, hcardTE]
   have hNTset : Nat.card ((N : Set (MulAut W)) * (T : Set (MulAut W))) =
       9 * Nat.card ↥T := by
-    have h := CFSG.Quasithin.H13.AS91.card_mul_set_mul_card_inf N T
+    have h := card_mul_set_mul_card_inf N T
     rw [hNcard, hNTinf] at h
     omega
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -283,7 +281,7 @@ theorem s1611e3_c9k1_engine {W : Type} [CommGroup W] [Finite W]
   have hXexp : ∀ y ∈ X, y ^ 3 = 1 := by
     intro y hy
     obtain ⟨a, ha, b, hb, hyab⟩ :=
-      s1611e3_exists_mul_of_mem_sup_of_commute (fun a ha b hb => hXcomm a ha b hb) hy
+      CFSG.mem_sup_of_comm (fun a ha b hb => hXcomm a ha b hb) hy
     have ha3 : a ^ 3 = 1 := by
       have h := pow_card_eq_one' (G := ↥X₃) (x := ⟨a, ha⟩)
       rw [hX₃card] at h
@@ -332,7 +330,7 @@ theorem s1611e3_c9k1_engine {W : Type} [CommGroup W] [Finite W]
     simpa using this
   have hXTset : Nat.card ((X : Set (MulAut W)) * (T : Set (MulAut W))) =
       9 * Nat.card ↥T := by
-    have h := CFSG.Quasithin.H13.AS91.card_mul_set_mul_card_inf X T
+    have h := card_mul_set_mul_card_inf X T
     rw [hXTinf, hXcard, Subgroup.card_bot, mul_one] at h
     simpa using h
   have hXT_eq : (X : Set (MulAut W)) * (T : Set (MulAut W)) =
@@ -358,7 +356,7 @@ theorem s1611e3_c9k1_engine {W : Type} [CommGroup W] [Finite W]
       rwa [hTN] at hmem
     · have hTXn : ((T : Set (MulAut W)) * (X : Set (MulAut W))).ncard = 9 * Nat.card ↥T := by
         change Nat.card ((T : Set (MulAut W)) * (X : Set (MulAut W))) = 9 * Nat.card ↥T
-        have h := CFSG.Quasithin.H13.AS91.card_mul_set_mul_card_inf T X
+        have h := card_mul_set_mul_card_inf T X
         rw [inf_comm, hXTinf, hXcard, Subgroup.card_bot, mul_one] at h
         omega
       have hNTn : ((N : Set (MulAut W)) * (T : Set (MulAut W))).ncard = 9 * Nat.card ↥T := by

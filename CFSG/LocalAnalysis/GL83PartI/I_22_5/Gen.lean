@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.GenOne
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.GenTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B : Subgroup G}
   {𝒦 : Set (Subgroup G)}
-
-theorem exists_not_mem_of_card_lt {A : Subgroup G}
-    (hlt : Nat.card A < Nat.card B) : ∃ b ∈ B, b ∉ A := by
-  by_contra h
-  have hle : B ≤ A := fun b hb => by
-    by_contra hbA
-    exact h ⟨b, hb, hbA⟩
-  exact absurd (Subgroup.card_le_of_le hle) (not_le.2 hlt)
 
 theorem IsFam.layer_le_normJoin_two (hF : IsFam p B 𝒦) {K₀ : Subgroup G} (hK₀ : K₀ ∈ 𝒦)
     (hbig : p ^ 2 * Nat.card (stab B K₀) ≤ Nat.card B) : layer 𝒦 ≤ normJoin hF K₀ := by
@@ -31,7 +24,7 @@ theorem IsFam.layer_le_normJoin_two (hF : IsFam p B 𝒦) {K₀ : Subgroup G} (h
     calc Nat.card (stab B K₀) < 4 * Nat.card (stab B K₀) := by omega
       _ ≤ p ^ 2 * Nat.card (stab B K₀) := Nat.mul_le_mul_right _ hp4
       _ ≤ Nat.card B := hbig
-  obtain ⟨b, hb, hbA⟩ := exists_not_mem_of_card_lt hlt1
+  obtain ⟨b, hb, hbA⟩ := CFSG.exists_not_mem_of_card_lt hlt1
   have hord : orderOf b = p := hF.orderOf_eq hb hbA
   have hcard1 : Nat.card (stab B K₀ ⊔ Subgroup.zpowers b : Subgroup G) =
       p * Nat.card (stab B K₀) := card_sup_zpowers hF.elem hAB hb hbA
@@ -102,7 +95,7 @@ theorem IsFam.layer_le_normJoin_one (hF : IsFam p B 𝒦) {K₀ : Subgroup G} (h
     rw [hB]
     have := hp.two_le
     nlinarith
-  obtain ⟨b, hb, hbA⟩ := exists_not_mem_of_card_lt hlt
+  obtain ⟨b, hb, hbA⟩ := CFSG.exists_not_mem_of_card_lt hlt
   obtain ⟨a₀, ha₀, ha₀C⟩ : ∃ a₀ ∈ stab B K₀, a₀ ∉ cen B K₀ := by
     by_contra hcon
     exact hC fun x hx => by

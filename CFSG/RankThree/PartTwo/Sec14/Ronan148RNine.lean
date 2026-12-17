@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.Sec8.Hering88FCoprime
 import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofTools
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,8 +19,7 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148R
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank
-open CFSG.RankThree.PartTwo.Sec13.Ronan138P5 (rho false_of_mem_partTwoE_lt
-  exists_pow_lift_three mem_normalizer_inf_centralizer)
+open CFSG.RankThree.PartTwo.Sec13.Ronan138P5 (rho false_of_mem_partTwoE_lt exists_pow_lift_three)
 open CFSG.Assembly.RankThreeEven (projSU)
 open scoped Pointwise
 
@@ -26,7 +30,7 @@ variable {X : Type*} [Group X]
 theorem eq_zpow_of_conj_eq (hZ : Subgroup.center X = ⊥) {ψ : MulAut X} (hψ3 : ψ ^ 3 = 1)
     (hout : ∀ x : X, MulAut.conj x ≠ ψ) {u d : X} {i k : ℤ}
     (h : MulAut.conj d = ψ ^ i * MulAut.conj u ^ k) : d = u ^ k := by
-  have hinj := Sec4.RonanKChevTwo.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hψi : ψ ^ i = MulAut.conj (d * (u ^ k)⁻¹) := by
     rw [map_mul, map_inv, map_zpow, h, mul_inv_cancel_right]
   have hi : ψ ^ i = 1 := by
@@ -51,23 +55,6 @@ end Aut
 section Join
 
 variable {G : Type*} [Group G]
-
-theorem exists_zpow_of_mem_sup {a b x : G} (hab : a * b = b * a)
-    (hx : x ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) : ∃ i j : ℤ, x = a ^ i * b ^ j := by
-  have hN : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact (Commute.zpow_left (show Commute a b from hab) k).eq
-  have hmem : x ∈ ((Subgroup.zpowers a : Set G) * (Subgroup.zpowers b : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hN]
-    exact hx
-  obtain ⟨p, hp, q, hq, rfl⟩ := hmem
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-  exact ⟨i, j, rfl⟩
 
 theorem exists_mul_zpow_of_mem_sup {H : Subgroup G} {c x : G}
     (hc : ∀ h ∈ H, h * c = c * h) (hx : x ∈ H ⊔ Subgroup.zpowers c) :
@@ -106,7 +93,7 @@ theorem false_of_e27_lift (hEF : partTwoF G = partTwoE G) {L B : Subgroup G}
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     exact (Commute.zpow_right (show Commute b dt from hdtB b hb) j).eq
   have hB'e : CFSG.Assembly.IsElemAbelian 3 (B ⊔ Subgroup.zpowers dt) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hB (CFSG.Open.isElemAbelian_zpowers hdt3) hBdt
+    CFSG.Open.IsElemAbelian.sup_of_commute hB (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdt3) hBdt
   refine false_of_mem_partTwoE_lt hEF hBE hB'e le_sup_left fun hBB' => hdtn ?_
   rw [hBB']
   exact (le_sup_right : Subgroup.zpowers dt ≤ B ⊔ Subgroup.zpowers dt) (Subgroup.mem_zpowers dt)
@@ -149,7 +136,7 @@ theorem card_sup_zpowers_of_not_mem {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (
         rw [heq]
         exact Subgroup.mem_zpowers x
       exact hxH hxm.2
-  have h := Sec6.card_sup_mul_card_inf hN
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hxo, sup_comm] at h
   exact h
 
@@ -246,7 +233,7 @@ theorem step148OmegaRankThreeNineU_of (hb : KF148PGUFieldCent) :
     omega
   have hrangeab : CFSG.Open.IsElemAbelian 3 ψ.range := by
     rw [hψ, MonoidHom.range_comp, Subgroup.range_subtype]
-    exact Ronan148W.isElemAbelian_map _ hF'ab
+    exact HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hF'ab
   have hXiso : Nonempty (↥Le ⧸ aschbacherSolvableCore 3 ↥Le ≃* projSU 3 2 f) := by
     rcases hiso with ⟨h1, -⟩ | ⟨-, hi⟩
     · omega
@@ -258,9 +245,9 @@ theorem step148OmegaRankThreeNineU_of (hb : KF148PGUFieldCent) :
       rw [h8] at h1
       omega
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact Sec4.RonanK429.center_eq_bot_of_mulEquiv eX
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv eX
       (Sec13.isPerfect_center_projSU 2 f hf (by omega) hq2).2
-  have hinj := Sec4.RonanKChevTwo.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨ψ₀, hψ₀, hout, u, d, t, hu1, hu3, hd3, hud, hdu, ht1, ht2, hut, hψu, hψd, hψt⟩ :=
     exists_fixed_e9 hb h8 hXiso hrangeab hrange27
   obtain ⟨y₀, rfl⟩ := hψ₀
@@ -297,7 +284,7 @@ theorem step148OmegaRankThreeNineU_of (hb : KF148PGUFieldCent) :
       Le) : ↥Le ⧸ aschbacherSolvableCore 3 ↥Le) = d := hn₁img
   obtain ⟨dt, hdtM, hdty, hdt3, hdtL, hdtd⟩ := exists_lift_three
     (L := Le) (M := Le ⊓ Subgroup.centralizer ({y'} : Set G)) inf_le_left hyN
-    (mem_normalizer_inf_centralizer hyN hy'y) hy3 hn₁M (by rw [hn₁img']; exact hd3)
+    (k148f_normalizer_inf hyN hy'y) hy3 hn₁M (by rw [hn₁img']; exact hd3)
     (by rw [hn₁img', hρy]; exact hψd)
   have hdtN : dt ∈ Subgroup.normalizer (Le : Set G) := Subgroup.le_normalizer hdtL
   have hdtimg : ((⟨dt, hdtL⟩ : Le) : ↥Le ⧸ aschbacherSolvableCore 3 ↥Le) = d :=
@@ -328,7 +315,7 @@ theorem step148OmegaRankThreeNineU_of (hb : KF148PGUFieldCent) :
   have hmemB : ∀ x ∈ B, ∃ i j k : ℤ, x = e ^ i * y ^ j * y' ^ k := by
     intro x hx
     obtain ⟨p, hp, k, rfl⟩ := exists_mul_zpow_of_mem_sup hB₁y' hx
-    obtain ⟨i, j, rfl⟩ := exists_zpow_of_mem_sup hey hp
+    obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul hey hp
     exact ⟨i, j, k, rfl⟩
   have hye : y ∉ Subgroup.zpowers e := by
     intro hm
@@ -339,7 +326,7 @@ theorem step148OmegaRankThreeNineU_of (hb : KF148PGUFieldCent) :
     rw [map_one, ← hρy, hm', map_zpow, hρe, one_zpow]
   have hy'B₁ : y' ∉ B₁ := by
     intro hm
-    obtain ⟨i, j, hij⟩ := exists_zpow_of_mem_sup hey hm
+    obtain ⟨i, j, hij⟩ := lift_exists_zpow_mul hey hm
     have hm' : (⟨y', hy'N⟩ : Subgroup.normalizer (Le : Set G)) = ⟨e, heN⟩ ^ i * ⟨y, hyN⟩ ^ j :=
       Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_zpow, Subgroup.coe_zpow]; exact hij)
     have h3 : MulAut.conj u = ψ y₀ ^ j *
@@ -363,13 +350,13 @@ theorem step148OmegaRankThreeNineU_of (hb : KF148PGUFieldCent) :
         one_zpow, one_mul]
     exact hdu (Subgroup.mem_zpowers_iff.mpr ⟨k, (eq_zpow_of_conj_eq hZ hψ3 hout h3).symm⟩)
   have hB₁e : CFSG.Assembly.IsElemAbelian 3 B₁ :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers he3)
-      (CFSG.Open.isElemAbelian_zpowers hy3) fun a ha b hb => by
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) fun a ha b hb => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact (Commute.zpow_zpow (show Commute e y from hey) i j).eq
   have hBe : CFSG.Assembly.IsElemAbelian 3 B :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hB₁e (CFSG.Open.isElemAbelian_zpowers hy'3)
+    CFSG.Open.IsElemAbelian.sup_of_commute hB₁e (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy'3)
       fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact (Commute.zpow_right (show Commute a y' from hB₁y' a ha) k).eq

@@ -10,6 +10,9 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -56,12 +59,6 @@ end BlkGroup
 section Position
 
 variable {F : Type*} [Field F]
-
-private theorem finrank_span_pair {V : Type*} [AddCommGroup V] [Module F V] {x y : V}
-    (h : LinearIndependent F ![x, y]) : Module.finrank F (Submodule.span F {x, y}) = 2 := by
-  have := finrank_span_eq_card h
-  rw [Matrix.range_cons_cons_empty] at this
-  simpa using this
 
 private theorem eq_span_pair {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
     (S : Submodule F V) {x y : V} (hli : LinearIndependent F ![x, y]) (hx : x ∈ S) (hy : y ∈ S)
@@ -229,13 +226,6 @@ theorem exists_eigenbasis_of_pow_eq_one {F : Type*} [Field F] {m : ℕ} [NeZero 
   have := hb () ((finCongr (Module.finrank_fin_fun F)).symm i)
   simpa [Module.Basis.reindex_apply] using this
 
-theorem exists_primitiveRoot_of_prime_dvd {F : Type*} [Field F] [Finite F] {p : ℕ}
-    (hp : p.Prime) (hpq : p ∣ Nat.card F - 1) : ∃ ζ : F, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : p ∣ Nat.card Fˣ := by rwa [Nat.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p h1
-  exact ⟨x, IsPrimitiveRoot.coe_units_iff.mpr (hx ▸ IsPrimitiveRoot.orderOf x)⟩
-
 private theorem eq_one_of_mul_self_eq_one {F : Type*} [Field F] [CharP F 2] {x : F}
     (h : x * x = 1) : x = 1 := by
   have h2 : (x + 1) ^ 2 = 0 := by
@@ -253,17 +243,17 @@ theorem exists_coord_equiv {F : Type*} [Field F] (b : Module.Basis (Fin 3) F (Fi
     (LinearMap.toMatrixAlgEquiv b), ?_, ?_, ?_, ?_⟩
   · intro B
     change ((LinearMap.toMatrix b b) (Matrix.toLin' B)).det = B.det
-    rw [LinearMap.det_toMatrix, LinearMap.det_toLin']
+    rw [LinearMap.det_toMatrix, Matrix.toLin'_apply', Matrix.det_mulVecLin]
   · intro B i j
     change (LinearMap.toMatrix b b) (Matrix.toLin' B) i j = _
-    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   · intro B x
     change ((LinearMap.toMatrix b b) (Matrix.toLin' B)).mulVec _ = _
-    rw [LinearMap.toMatrix_mulVec_repr, Matrix.toLin'_apply]
+    rw [LinearMap.toMatrix_mulVec_repr, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   · intro d A hb
     ext i j
     change (LinearMap.toMatrix b b) (Matrix.toLin' A) i j = _
-    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb j, map_smul, Module.Basis.repr_self]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb j, map_smul, Module.Basis.repr_self]
     by_cases h : i = j
     · subst h; simp
     · simp [Matrix.diagonal_apply_ne _ h, Ne.symm h]
@@ -521,7 +511,7 @@ theorem mem_span_single_iff_repr (b : Module.Basis (Fin 3) F (Fin 3 → F)) (v :
     rw [← this]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (by simp))
 
-private theorem mem_plane_iff_eigen (b : Module.Basis (Fin 3) F (Fin 3 → F)) (d : Fin 3 → F)
+public theorem mem_plane_iff_eigen (b : Module.Basis (Fin 3) F (Fin 3 → F)) (d : Fin 3 → F)
     (M : Matrix (Fin 3) (Fin 3) F) (hb : ∀ i, M.mulVec (b i) = d i • b i) (h01 : d 0 = d 1)
     (h02 : d 0 ≠ d 2) (v : Fin 3 → F) :
     v ∈ Submodule.span F {b 0, b 1} ↔ M.mulVec v = d 0 • v := by
@@ -536,7 +526,7 @@ private theorem mem_plane_iff_eigen (b : Module.Basis (Fin 3) F (Fin 3 → F)) (
     have h3 : (d 2 - d 0) * b.repr v 2 = 0 := by linear_combination h 2
     exact (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr (Ne.symm h02))
 
-private theorem mem_line_iff_eigen (b : Module.Basis (Fin 3) F (Fin 3 → F)) (d : Fin 3 → F)
+public theorem mem_line_iff_eigen (b : Module.Basis (Fin 3) F (Fin 3 → F)) (d : Fin 3 → F)
     (M : Matrix (Fin 3) (Fin 3) F) (hb : ∀ i, M.mulVec (b i) = d i • b i) (h01 : d 0 = d 1)
     (h02 : d 0 ≠ d 2) (v : Fin 3 → F) :
     v ∈ Submodule.span F {b 2} ↔ M.mulVec v = d 2 • v := by
@@ -698,7 +688,7 @@ theorem card_blkGroup_le [Finite F] (b : Module.Basis (Fin 3) F (Fin 3 → F)) :
       exact this)
   exact Nat.card_le_card_of_injective ψ hinj
 
-private theorem eq_smul_basis_of_eigen_distinct (b : Module.Basis (Fin 3) F (Fin 3 → F))
+public theorem eq_smul_basis_of_eigen_distinct (b : Module.Basis (Fin 3) F (Fin 3 → F))
     (d : Fin 3 → F) (M : Matrix (Fin 3) (Fin 3) F) (hb : ∀ i, M.mulVec (b i) = d i • b i)
     (hd : Function.Injective d) (i : Fin 3) {v : Fin 3 → F} (hv : M.mulVec v = d i • v) :
     ∃ c : F, v = c • b i := by
@@ -713,7 +703,7 @@ private theorem eq_smul_basis_of_eigen_distinct (b : Module.Basis (Fin 3) F (Fin
       exact (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr fun h => hji (hd h))
     simp [h0, Module.Basis.repr_self, Ne.symm hji]
 
-private theorem eq_bot_of_distinct (H : Subgroup SL(3, F)) [Group.IsPerfect H]
+public theorem eq_bot_of_distinct (H : Subgroup SL(3, F)) [Group.IsPerfect H]
     (M : Matrix (Fin 3) (Fin 3) F) (b : Module.Basis (Fin 3) F (Fin 3 → F)) (d : Fin 3 → F)
     (hb : ∀ i, M.mulVec (b i) = d i • b i) (hd : Function.Injective d)
     (hcomm : ∀ h ∈ H, (h : Matrix (Fin 3) (Fin 3) F) * M = M * (h : Matrix (Fin 3) (Fin 3) F)) :
@@ -942,7 +932,7 @@ theorem eigenbasis_or_commutative {F : Type} [Field F] [Finite F] {p : ℕ} (hp 
       exact hc hr.symm
     have hM' : (r⁻¹ • M) ^ p = 1 := by
       rw [smul_pow, hM, smul_smul, inv_pow, hr, inv_mul_cancel₀ hc, one_smul]
-    obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_prime_dvd hp hpq
+    obtain ⟨ζ, hζ⟩ := S15K.exists_isPrimitiveRoot_of_dvd hp hpq
     have : NeZero p := ⟨hp.ne_zero⟩
     obtain ⟨b, d, hb⟩ := exists_eigenbasis_of_pow_eq_one hζ (r⁻¹ • M) hM'
     refine ⟨b, fun i => r * d i, fun i => ?_⟩

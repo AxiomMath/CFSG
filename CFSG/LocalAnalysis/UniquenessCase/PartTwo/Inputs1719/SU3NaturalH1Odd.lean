@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Module
 public import CFSG.Fischer.Classification.Recognition.SymOBasic
 public import CFSG.LocalAnalysis.UniquenessCase.UCKU3Key
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -283,7 +284,7 @@ theorem k_SU3NaturalH1_odd (W : Type) [CommGroup W] [Finite W]
       rw [mem_fixV]
       intro y hy
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      exact CFSG.Quasithin.Asc81c.Pf.zpow_apply_eq
+      exact zpow_apply_eq_of_apply_eq
         ((mem_fixV.mp (hZ hz)) (zK : MulAut W) zK.2) i
   have hoddY : Odd (Nat.card Y) := by
     rw [show Nat.card Y = 3 by
@@ -309,7 +310,7 @@ theorem k_SU3NaturalH1_odd (W : Type) [CommGroup W] [Finite W]
       change Subgroup.zpowers ((MulAut.conj (x : MulAut W)) (zK : MulAut W)) =
         Subgroup.zpowers (zK : MulAut W)
       rw [hconj]
-    have hmap := CFSG.Quasithin.Asc81c.commSub_map_conj Y (x : MulAut W)
+    have hmap := s15_Infra_commSub_top_map_conj Y (x : MulAut W)
     rw [hYmap] at hmap
     rw [show P = commSub (⊤ : Subgroup W) Y from rfl, hmap]
     exact Subgroup.mem_map.mpr ⟨u, hu, rfl⟩

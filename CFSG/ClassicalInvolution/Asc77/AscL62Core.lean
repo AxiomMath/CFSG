@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Quat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -249,7 +251,7 @@ theorem CoreCfg.cyclic_le_centralizer [Finite G] (h : CoreCfg R V z t) {C : Subg
       _ = x * d := by group
   have hee : e * e = 1 := by
     have h1 : d⁻¹ * (x * d * x⁻¹) = (x * d * x⁻¹) * d⁻¹ :=
-      cyclic_comm hCc (C.inv_mem hdC) hxd
+      mul_comm_of_isCyclic hCc (C.inv_mem hdC) hxd
     have h2 : (x * d * x⁻¹) * (x * d * x⁻¹) = d * d := by
       calc (x * d * x⁻¹) * (x * d * x⁻¹) = x * (d * d) * x⁻¹ := by group
         _ = ((d * d) * x) * x⁻¹ := by rw [hd2x]
@@ -396,7 +398,7 @@ theorem CoreCfg.isWreathed_of_card_eq [Finite G] (h : CoreCfg R V z t) {C : Subg
   obtain ⟨v, hv⟩ := hVc.exists_generator
   have hvord : orderOf (v : G) = M := by
     rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hv, hVcard]
-  have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => cyclic_comm hVc hx hy
+  have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => mul_comm_of_isCyclic hVc hx hy
   have hzC : z ∈ C := mem_of_index_two h.quat h.hz hCR hCcard
   have hz2 : z * z = 1 := h.hz.sq
   have ht2 : t * t = 1 := h.ht.sq
@@ -454,7 +456,7 @@ theorem CoreCfg.isWreathed_of_card_eq [Finite G] (h : CoreCfg R V z t) {C : Subg
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have htv' : t * (v : G) = (v : G) * t := hVcomm t h.ht.mem v v.2
   have hzv : z * (v : G) = (v : G) * z := hcomm z hzC v v.2
-  have hzγ : z * γ = γ * z := cyclic_comm hCc hzC hγC
+  have hzγ : z * γ = γ * z := mul_comm_of_isCyclic hCc hzC hγC
   have hvb : (v : G) * b₀ = b₀ * γ * (v : G) := by rw [hγ]; group
   have hb₀inv : b₀⁻¹ = b₀ * z := by
     apply inv_eq_of_mul_eq_one_right
@@ -557,7 +559,7 @@ theorem CoreCfg.core_dichotomy [Finite G] (h : CoreCfg R V z t) (hV : V ≠ Subg
       _ = x * (c * x) := by group
       _ = x * (x * c) := by rw [hCx c hc]
       _ = (x * x) * c := by group
-  rcases eq_or_eq_of_natCard_eq_two_mul hCU inf_le_left hCcard with hUC | hUR
+  rcases eq_or_eq_of_between hCU inf_le_left hCcard with hUC | hUR
   · right
     have hcommC : ∀ c ∈ C, ∀ v ∈ V, c * v = v * c := fun c hc v hv =>
       hcomm c (hUC ▸ hc) v hv
@@ -684,7 +686,7 @@ theorem CoreCfg.exists_theta_eq_sq [Finite G] (h : CoreCfg R V z t) {C : Subgrou
   simp only [htinv] at htC ⊢
   have hzC : z ∈ C := mem_of_index_two h.quat h.hz hCR hCcard
   have hz1 : z ≠ 1 := h.hz.ne_one
-  have hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y = y * x := fun x hx y hy => cyclic_comm hCc hx hy
+  have hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y = y * x := fun x hx y hy => mul_comm_of_isCyclic hCc hx hy
   have htz : t * z * t = z := by
     have := h.hz.conj_eq (h.norm t h.ht.mem)
     rwa [htinv] at this
@@ -864,7 +866,7 @@ theorem CoreCfg.eq_zpowers_and_isSemidihedral [Finite G] (h : CoreCfg R V z t)
       rw [hγord]
       rwa [← hjM'] at h1
     rw [orderOf_pow' (x := γ) (by omega : M / 2 + 1 ≠ 0), hcop.gcd_eq_one, Nat.div_one, hγord]
-  have hcz : z * γ = γ * z := cyclic_comm hCc hzC hγC
+  have hcz : z * γ = γ * z := mul_comm_of_isCyclic hCc hzC hγC
   have haM : a ^ M = z := by
     have h1 : a ^ M = (a * a) ^ (M / 2) := by
       rw [← pow_two, ← pow_mul, mul_comm, hM2]
@@ -886,7 +888,7 @@ theorem CoreCfg.eq_zpowers_and_isSemidihedral [Finite G] (h : CoreCfg R V z t)
   have hPcard : Nat.card ↥(R ⊔ V) = 2 * orderOf a := by
     rw [h.natCard_sup, hCcard, hVcard, haord']; ring
   have hb₀inv : b₀⁻¹ = b₀ * z := inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, hb₀sq, hz2])
-  have hzb₀ : b₀ * z = z * b₀ := uniqueInvolution_comm h.hz hb₀R
+  have hzb₀ : b₀ * z = z * b₀ := Q3.Sec13.comm_uniqueInvolution h.hz hb₀R
   have haM1 : a ^ (M - 1) * a = z := by
     rw [← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ M), haM]
   have hpm : a ^ (M - 1) = z * a⁻¹ := eq_mul_inv_of_mul_eq haM1
@@ -965,3 +967,17 @@ theorem CoreCfg.eq_zpowers_and_isSemidihedral [Finite G] (h : CoreCfg R V z t)
   exact hrel
 
 end CFSG.ClassicalInvolution.Asc77.AscL62
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+variable {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y]
+
+omit [Fact p.Prime] [Finite Y] in
+public theorem conjSub_eq_of_forall_commute {L : Subgroup Y} {g : Y} (hc : ∀ h ∈ L, h * g = g * h) :
+    conjSub g L = L :=
+  mem_normalizer_iff_conjSub_eq.mp (sixH_mem_normalizer_of_comm hc)
+
+end CFSG.ClassicalInvolution.Asc77

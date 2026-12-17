@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79aSec23NoSq
 import CFSG.OddTranspositions.SymNoSqE1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -224,24 +225,6 @@ theorem act_eq_or_of_commute {g : GL (Fin n) (ZMod 5)} (hg : g ∈ isomGroup b)
   rcases h1 with h1 | h1
   · exact Or.inl h1.symm
   · exact Or.inr (neg_eq_iff_eq_neg.mp h1.symm)
-
-private theorem pow_three_of_braid {H : Type*} [Group H] {a c : H} (ha : a * a = 1) (hc : c * c = 1)
-    (h : a * c * a = c * a * c) : (a * c) ^ 3 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hc' : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  calc (a * c) ^ 3 = (a * c * a) * (c * a * c) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (c * a * c) * (c⁻¹ * a⁻¹ * c⁻¹) := by rw [h, ha', hc']
-    _ = 1 := by group
-
-private theorem pow_five_of_braid {H : Type*} [Group H] {a c : H} (ha : a * a = 1) (hc : c * c = 1)
-    (h : a * c * a * c * a = c * a * c * a * c) : (a * c) ^ 5 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hc' : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  calc (a * c) ^ 5 = (a * c * a * c * a) * (c * a * c * a * c) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (c * a * c * a * c) * (c⁻¹ * a⁻¹ * c⁻¹ * a⁻¹ * c⁻¹) := by rw [h, ha', hc']
-    _ = 1 := by group
 
 theorem refl_mul_refl_pow_fifteen (hsym : ∀ x y, b x y = b y x) {v w : Fin n → ZMod 5}
     (hv : b v v = 1) (hw : b w w = 1) (hvw : b v w ≠ 0) : (refl b v * refl b w) ^ 15 = 1 := by

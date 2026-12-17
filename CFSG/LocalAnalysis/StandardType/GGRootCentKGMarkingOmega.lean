@@ -19,7 +19,6 @@ import CFSG.Certificates.CosetTableWalkC
 import CFSG.Certificates.FusionF2
 import CFSG.Certificates.WordSubgroupHom
 import CFSG.ClassicalInvolution.QuaternionStructure
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -62,7 +61,6 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LieType.SteinbergBROddSylowCore
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
@@ -75,7 +73,6 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonic
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNormalTwoFixedPointHull
@@ -93,14 +90,6 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Monster.B.Classical.PlaneAut
 import CFSG.Monster.B.TwoA.Amalgam.Data
@@ -116,10 +105,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -143,7 +130,6 @@ import CFSG.Quasithin.EmptyFaithful.T1531Final
 import CFSG.Quasithin.H13.A5S136b
 import CFSG.Quasithin.H13.A5S136c
 import CFSG.Quasithin.H13.A5Y1367c
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch10SecA1011
 import CFSG.Quasithin.Vol2.Ch10SecA1012Three
 import CFSG.Quasithin.Vol2.Ch10SecB5Easy
@@ -192,20 +178,12 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.Bridge.Catalogue
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.Fi22Schreier
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate10005
@@ -213,36 +191,16 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16018
 import Certificates.Certificate16040
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
 import Certificates.Certificate2130
 import Certificates.Certificate2135
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
 import Certificates.Certificate2323
 import Certificates.Certificate2326
@@ -256,6 +214,22 @@ import Certificates.Certificate3083
 import Certificates.Certificate6006
 import Certificates.Certificate9124
 import Certificates.Kernel.J4Count.Prim
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.YGroups.Y443.Native.BrayWords
+import Certificates.Certificate7014
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import Certificates.Certificate10017
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -411,7 +385,7 @@ theorem isQuasisimple_largeEvenMarking_of_equiv_orthDerived {K : Type} [Field K]
   let eZX : X ⧸ Subgroup.center X ≃* X' ⧸ Subgroup.center X' :=
     eX.trans (eTop.symm.trans eC.symm)
   have hModel : StatedClassicalModel (X ⧸ Subgroup.center X) t n 2 g :=
-    statedClassicalModel_of_mulEquiv' eZX.symm hModel'
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv eZX.symm hModel'
   have hXq : CFSG.Assembly.IsQuasisimple X :=
     CFSG.Assembly.IsQuasisimple.of_mulEquiv e ⟨hq.1.commutator_eq_top, hq.2.1⟩
   exact ⟨hXq, largeEvenMarking_inn_of_statedClassicalModel hXq hModel⟩

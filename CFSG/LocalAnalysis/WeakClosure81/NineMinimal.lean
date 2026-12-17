@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineStruct
 public import CFSG.LocalAnalysis.WeakClosure81.NineMinA
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -12,58 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T X : Subgroup G} {p : ℕ}
-
-omit [Finite G] in
-private theorem nineMinimal_sup_eq_mul {X T : Subgroup G}
-    (hXT : (X : Set G) * (T : Set G) = (T : Set G) * (X : Set G)) :
-    ((X ⊔ T : Subgroup G) : Set G) = (X : Set G) * (T : Set G) := by
-  let H : Subgroup G :=
-    { carrier := (X : Set G) * (T : Set G)
-      one_mem' := ⟨1, X.one_mem, 1, T.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro a b ⟨x₁, hx₁, t₁, ht₁, rfl⟩ ⟨x₂, hx₂, t₂, ht₂, rfl⟩
-        have htx : t₁ * x₂ ∈ (T : Set G) * (X : Set G) := ⟨t₁, ht₁, x₂, hx₂, rfl⟩
-        rw [← hXT] at htx
-        obtain ⟨x₃, hx₃, t₃, ht₃, htx_eq⟩ := htx
-        refine ⟨x₁ * x₃, X.mul_mem hx₁ hx₃, t₃ * t₂, T.mul_mem ht₃ ht₂, ?_⟩
-        calc
-          (x₁ * x₃) * (t₃ * t₂) = x₁ * (x₃ * t₃) * t₂ := by group
-          _ = x₁ * (t₁ * x₂) * t₂ := by rw [show x₃ * t₃ = t₁ * x₂ from htx_eq]
-          _ = (x₁ * t₁) * (x₂ * t₂) := by group
-      inv_mem' := by
-        rintro a ⟨x, hx, t, ht, rfl⟩
-        have htx : t⁻¹ * x⁻¹ ∈ (T : Set G) * (X : Set G) :=
-          ⟨t⁻¹, T.inv_mem ht, x⁻¹, X.inv_mem hx, rfl⟩
-        rw [← hXT] at htx
-        obtain ⟨x', hx', t', ht', htx_eq⟩ := htx
-        exact ⟨x', hx', t', ht', by rw [htx_eq]; group⟩ }
-  have hle : X ⊔ T ≤ H :=
-    sup_le (fun x hx => ⟨x, hx, 1, T.one_mem, mul_one x⟩)
-      (fun t ht => ⟨1, X.one_mem, t, ht, one_mul t⟩)
-  refine le_antisymm (fun g hg => hle hg) ?_
-  rintro g ⟨x, hx, t, ht, rfl⟩
-  exact (X ⊔ T).mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ht)
-
-private theorem nineMinimal_frattini_argument {p : ℕ} [Fact p.Prime] {H N P : Subgroup G}
-    (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hP : IsSylowIn p P N) {h : G} (hh : h ∈ H) :
-    ∃ k ∈ N, ∃ n ∈ H ⊓ normalizer (P : Set G), h = k * n := by
-  have hHN : H ≤ normalizer (N : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hN
-  obtain ⟨k, hk, hkx⟩ := Ch1Sec3.exists_conj_of_isSylowIn hP
-    (Ch1Sec3.isSylowIn_map_conj hP (hHN hh))
-  refine ⟨k, hk, k⁻¹ * h, Subgroup.mem_inf.mpr ⟨H.mul_mem (H.inv_mem (hNH hk)) hh, ?_⟩,
-    by group⟩
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
-  have h1 : h * z * h⁻¹ ∈ P.map (MulAut.conj h).toMonoidHom ↔ z ∈ P := by
-    constructor
-    · rintro ⟨y, hy, hyz⟩
-      have : y = z := by simpa [mul_assoc] using hyz
-      exact this ▸ hy
-    · intro hz
-      exact ⟨z, hz, by simp⟩
-  rw [← h1, hkx]
-  have e : k⁻¹ * (h * z * h⁻¹) * k = k⁻¹ * h * z * (k⁻¹ * h)⁻¹ := by group
-  rw [e]
 
 theorem twoPTwo_of_minimal {W : Subgroup G} (hp : p.Prime) (hp2 : p ≠ 2) (hX : IsPGroup p X)
     (hT : IsPGroup 2 T) (hXT : (X : Set G) * T = T * X) (hTW : T ≤ normalizer (W : Set G))
@@ -76,7 +25,7 @@ theorem twoPTwo_of_minimal {W : Subgroup G} (hp : p.Prime) (hp2 : p ≠ 2) (hX :
   let K : Subgroup G := X ⊔ T
   have hXK : X ≤ K := le_sup_left
   have hTK : T ≤ K := le_sup_right
-  have hKT : (K : Set G) = (X : Set G) * (T : Set G) := nineMinimal_sup_eq_mul hXT
+  have hKT : (K : Set G) = (X : Set G) * (T : Set G) := coe_sup_of_mul_comm hXT
   have hX' : IsPGroup p (X.subgroupOf K) := hX.comap_subtype
   have hT' : IsPGroup 2 (T.subgroupOf K) := hT.comap_subtype
   have hdisj' : Disjoint (X.subgroupOf K) (T.subgroupOf K) :=

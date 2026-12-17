@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourOneB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -46,9 +49,9 @@ theorem four_seven_not_normalizes (h : Hyp41 P D) {A₁ A₂ : Subgroup (MulAut 
   have hAA : Nat.card A₁ = Nat.card A₂ := (h.four_seven_count h₁ h₂ ha hne hc).2.2 hle
   have hB : conjSub a A₁ ∈ D := h.conj_mem A₁ h₁ a (h.le A₂ h₂ ha)
   have hbot : A₁ ⊓ conjSub a A₁ = ⊥ := (h.eq_or_inf_eq_bot h₁ hB).resolve_left hne.symm
-  have hcardB : Nat.card ↥(conjSub a A₁) = Nat.card A₁ := Glauberman.card_map_conj a A₁
+  have hcardB : Nat.card ↥(conjSub a A₁) = Nat.card A₁ := LocalAnalysis.GLTheoremA.H1017.card_map_conj a A₁
   have hsupcard : Nat.card ↥(A₁ ⊔ conjSub a A₁) = Nat.card A₁ * Nat.card A₁ := by
-    have := card_sup_mul_card_inf' hc
+    have := card_sup_mul_card_inf_of_forall_commute hc
     rwa [hbot, Subgroup.card_bot, mul_one, hcardB] at this
   have hup := card_sup_le_mul_of_le_normalizer
     (show A₁ ≤ Subgroup.normalizer (A₂ : Set (MulAut V)) from fun b hb =>
@@ -150,11 +153,11 @@ theorem four_seven_pairs (h : Hyp41 P D) {T : Subgroup (MulAut V)} (hT : IsSylow
   have hlt₁ : ∀ a ∈ A₂, Nat.card ↥(A₁ ⊔ conjSub a A₁) < n := fun a ha => by
     rw [← hn]
     exact lt_of_le_of_lt (Subgroup.card_le_of_le (sup_le hM₁A (hcj₁ a ha)))
-      (card_lt_of_le_of_ne hM₁L hM₁ne)
+      (card_lt_of_ne hM₁L hM₁ne)
   have hlt₂ : ∀ b ∈ A₁, Nat.card ↥(A₂ ⊔ conjSub b A₂) < n := fun b hb => by
     rw [← hn]
     exact lt_of_le_of_lt (Subgroup.card_le_of_le (sup_le hM₂A (hcj₂ b hb)))
-      (card_lt_of_le_of_ne hM₂L hM₂ne)
+      (card_lt_of_ne hM₂L hM₂ne)
   have hc₁ : ∀ a ∈ A₂, ∀ x ∈ A₁, ∀ y ∈ conjSub a A₁, x * y = y * x := fun a ha =>
     ih _ (hlt₁ a ha) A₁ ⟨hD₁, hT₁⟩ _ (hmem₁ a ha) rfl
   have hc₂ : ∀ b ∈ A₁, ∀ x ∈ A₂, ∀ y ∈ conjSub b A₂, x * y = y * x := fun b hb =>

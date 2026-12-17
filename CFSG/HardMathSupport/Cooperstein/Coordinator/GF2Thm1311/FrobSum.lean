@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,13 +14,6 @@ section F4
 variable {K : Type*} [Field K] [CharP K 2]
 
 omit [CharP K 2] in
-theorem F4_pow_four [Finite K] (h : Nat.card K = 4) (x : K) : x ^ 4 = x := by
-  have : Fintype K := Fintype.ofFinite K
-  have h' : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact h
-  have := FiniteField.pow_card x
-  rwa [h'] at this
-
-omit [CharP K 2] in
 theorem F4_sq_eq_self {x : K} (h : x ^ 2 = x) : x = 0 ∨ x = 1 := by
   have : x * (x - 1) = 0 := by rw [mul_sub, mul_one, ← _root_.sq, h, sub_self]
   rcases mul_eq_zero.mp this with h | h
@@ -27,32 +22,15 @@ theorem F4_sq_eq_self {x : K} (h : x ^ 2 = x) : x = 0 ∨ x = 1 := by
 
 theorem F4_trace_sq [Finite K] (h : Nat.card K = 4) (x : K) :
     (x ^ 2 + x) ^ 2 = x ^ 2 + x := by
-  have h4 : (x ^ 2) ^ 2 = x := by rw [← pow_mul]; exact F4_pow_four h x
+  have h4 : (x ^ 2) ^ 2 = x := by rw [← pow_mul]; exact pow_four_of_card h x
   rw [CharTwo.add_sq, h4, add_comm]
 
 theorem F4_trace_cases [Finite K] (h : Nat.card K = 4) (x : K) :
     x ^ 2 + x = 0 ∨ x ^ 2 + x = 1 :=
   F4_sq_eq_self (F4_trace_sq h x)
 
-omit [CharP K 2] in
-theorem F4_exists_ne [Finite K] (h : Nat.card K = 4) : ∃ x : K, x ≠ 0 ∧ x ≠ 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h' : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact h
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
-    intro x _
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hcon x hx]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, h'] at this
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem F4_exists_omega [Finite K] (h : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + ω = 1 := by
-  obtain ⟨x, hx0, hx1⟩ := F4_exists_ne h
+  obtain ⟨x, hx0, hx1⟩ := exists_ne_zero_one_of_card h
   refine ⟨x, ?_⟩
   rcases F4_trace_cases h x with h0 | h1
   · exfalso
@@ -65,10 +43,6 @@ theorem F4_exists_omega [Finite K] (h : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + �
   · exact h1
 
 end F4
-
-theorem add_self_eq_zero_module (K : Type*) {V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
-    [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 section Sum
 variable {K V : Type*} [Field K] [CharP K 2] [Finite K] [AddCommGroup V] [Module K V]
@@ -105,7 +79,7 @@ theorem chi_omega_sq_mul (h : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω = 1) {
     (hb : b = 0 ∨ b = 1) : chi (ω * ω * b) = sgn b := by
   rcases hb with rfl | rfl
   · simp [chi, sgn]
-  · have h4 : (ω ^ 2) ^ 2 = ω := by rw [← pow_mul]; exact F4_pow_four h ω
+  · have h4 : (ω ^ 2) ^ 2 = ω := by rw [← pow_mul]; exact pow_four_of_card h ω
     have : chi (ω * ω) = -1 := by
       have e : (ω * ω) ^ 2 + ω * ω = 1 := by
         rw [← _root_.sq, h4, add_comm]; exact hω
@@ -133,7 +107,7 @@ theorem sum_chi_pos [Fintype V] (hK : Nat.card K = 4) (Q : QuadraticForm K V) (�
   obtain ⟨ω, hω⟩ := F4_exists_omega hK
   have hω' : ω ^ 2 - ω = 1 := by rw [CharTwo.sub_eq_add]; exact hω
   have hTs : ∀ (c : K) v, T (c • v) = c ^ 2 • T v := fun c v => by rw [map_smulₛₗ, hσ]
-  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_module K
+  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_of_charTwo K
   let V0 := {u : V // T u = u}
   let Φ : V0 × V0 → V := fun p => p.1.1 + ω • p.2.1
   have hbij : Function.Bijective Φ := by

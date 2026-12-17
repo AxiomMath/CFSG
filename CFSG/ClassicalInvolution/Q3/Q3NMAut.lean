@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -117,25 +120,6 @@ section Conj
 
 variable {X : Type} [Group X]
 
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  have h : ∀ g : X, x * y⁻¹ * g = g * (x * y⁻¹) := by
-    intro g
-    have h1 := congrArg (fun α : MulAut X => α (y⁻¹ * g * y)) hxy
-    simp only [MulAut.conj_apply] at h1
-    calc x * y⁻¹ * g = (x * (y⁻¹ * g * y) * x⁻¹) * x * y⁻¹ := by group
-      _ = (y * (y⁻¹ * g * y) * y⁻¹) * x * y⁻¹ := by rw [h1]
-      _ = g * (x * y⁻¹) := by group
-  have hmem : x * y⁻¹ ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun g => (h g).symm
-  rw [hZ, Subgroup.mem_bot, mul_inv_eq_one] at hmem
-  exact hmem
-
-theorem mul_conj_mul_inv (σ : MulAut X) (x : X) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem conj_comm_iff (hZ : Subgroup.center X = ⊥) {σ : MulAut X} (hσ : σ * σ = 1) (x : X) :
     MulAut.conj x * σ = σ * MulAut.conj x ↔ σ x = x := by
   have hσinv : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right hσ
@@ -147,16 +131,11 @@ theorem conj_comm_iff (hZ : Subgroup.center X = ⊥) {σ : MulAut X} (hσ : σ *
       rw [← h1]
       calc σ * MulAut.conj x * σ = (MulAut.conj x * σ) * σ := by rw [← hc]
         _ = MulAut.conj x := by rw [mul_assoc, hσ, mul_one]
-    exact conj_injective_of_center_eq_bot hZ h2
+    exact conj_inj_of_center_bot hZ h2
   · intro hx
     rw [hx] at h1
     calc MulAut.conj x * σ = (σ * MulAut.conj x * σ) * σ := by rw [h1]
       _ = σ * MulAut.conj x := by rw [mul_assoc, mul_assoc, hσ, mul_one]
-
-theorem mul_self_eq_one_of_orderOf_eq_two' {G : Type} [Group G] {f : G} (hf : orderOf f = 2) :
-    f * f = 1 := by
-  have := pow_orderOf_eq_one f
-  rwa [hf, sq] at this
 
 theorem fixedSubgroup_conj (s : X) : fixedSubgroup (MulAut.conj s) = Subgroup.centralizer {s} := by
   ext x
@@ -189,7 +168,7 @@ theorem fixedToInn_injective (hZ : Subgroup.center X = ⊥) (𝒳 : Subgroup (Mu
     (hinn : innSubgroup X ≤ 𝒳) (σ : MulAut X) : Function.Injective (fixedToInn 𝒳 hinn σ) := by
   intro x y hxy
   have h1 : MulAut.conj (x : X) = MulAut.conj (y : X) := congrArg Subtype.val hxy
-  exact Subtype.ext (conj_injective_of_center_eq_bot hZ h1)
+  exact Subtype.ext (conj_inj_of_center_bot hZ h1)
 
 theorem range_fixedToInn (hZ : Subgroup.center X = ⊥) (𝒳 : Subgroup (MulAut X))
     (hinn : innSubgroup X ≤ 𝒳) (f : 𝒳) (hf : f * f = 1) :
@@ -239,7 +218,7 @@ theorem autOddFree_of_fixedOddFree (hZ : Subgroup.center X = ⊥)
     (hodd : ∀ α : MulAut X, Odd (orderOf α) → α ∈ innSubgroup X) (hF : FixedOddFree X) :
     AutOddFree X := by
   intro 𝒳 hinn f hf
-  have hf2 := mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   exact involutionOddCore_eq_bot_of_fixed hZ hodd 𝒳 hinn f hf2
     (hF (f : MulAut X) (congrArg Subtype.val hf2))
 
@@ -249,9 +228,9 @@ theorem autOddFreeInnerOn_of_centralizing_inner (P : X → Prop) (hZ : Subgroup.
       (∀ x ∈ Subgroup.centralizer ({s} : Set X), α x = x) → α ∈ innSubgroup X) :
     AutOddFreeInnerOn X P := by
   intro 𝒳 hinn f s hs hPs hf
-  have hf2 := mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   have hss : s * s = 1 := by
-    apply conj_injective_of_center_eq_bot hZ
+    apply conj_inj_of_center_bot hZ
     rw [map_mul, hs, map_one]
     exact congrArg Subtype.val hf2
   have hs1 : s ≠ 1 := by
@@ -287,7 +266,7 @@ theorem autOddFreeInnerOn_of_centralizing_inner (P : X → Prop) (hZ : Subgroup.
   have h3 : MulAut.conj ((g : MulAut X) x) = MulAut.conj x := by
     rw [← mul_conj_mul_inv, h2]
     group
-  exact conj_injective_of_center_eq_bot hZ h3
+  exact conj_inj_of_center_bot hZ h3
 
 theorem autOddFreeInner_of_centralizing_inner (hZ : Subgroup.center X = ⊥)
     (hO : ∀ x : X, orderOf x = 2 → involutionOddCore x = ⊥)

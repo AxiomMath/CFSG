@@ -291,11 +291,11 @@ theorem aeval_block_eq_zero {β : Fin s → ZMod p} {f : F[X]} {v : Fin n ⊕ Fi
       (torD c β : ((Fin s → D) × (κ → F)) ≃ₗ[F] _).toLinearMap (Φ.symm.toLinearMap v') := by
     intro v'
     obtain ⟨y, rfl⟩ := Φ.surjective v'
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [spEnd_torElt, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
   have h3 := apply_aeval_of_intertwine Φ.symm.toLinearMap h2 f v
   rw [mem_primaryComponent.mp hv, map_zero] at h3
-  simp only [LinearEquiv.coe_coe] at h3
+  simp only [LinearEquiv.coe_toLinearMap] at h3
   have h4 := apply_aeval_of_intertwine ((LinearMap.proj j).comp (LinearMap.fst F _ _))
     (A := (torD c β : ((Fin s → D) × (κ → F)) ≃ₗ[F] _).toLinearMap)
     (B := ((c ^ (β j).val : D ≃ₗ[F] D) : Module.End F D)) (fun y => by
@@ -312,7 +312,7 @@ theorem single_mem_primaryComponent {β : Fin s → ZMod p} {f : F[X]} {j : Fin 
     (B := spEnd (torElt hc hdec hcω β))
     (Φ.toLinearMap.comp ((LinearMap.inl F _ (κ → F)).comp (LinearMap.single F (fun _ => D) j)))
     (fun y => by
-      simp only [LinearMap.comp_apply, LinearMap.inl_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.inl_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.single_apply]
       rw [spEnd_torElt, torD_single]) f z
   rw [hz, map_zero] at h1
@@ -380,12 +380,6 @@ theorem torElt_ne_one (hbt : NsBlockType g p D c) (hζ : AdjoinRoot.root g ^ p =
   simp only [Pi.single_eq_same] at h2
   exact hd (block_pow_fix hbt hζ hprim hi h2.symm)
 
-omit [Fact (Irreducible g)] [Fact p.Prime] in
-theorem exists_card_eq_two_pow [Finite F] [CharP F 2] : ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨f, -, hf⟩ := FiniteField.card F 2
-  exact ⟨f, f.pos, by rw [Nat.card_eq_fintype_card, hf]⟩
-
 theorem spPrimaryBlocks_torElt [Finite F] [CharP F 2] (hp2 : p ≠ 2) (hbt : NsBlockType g p D c)
     (hζ : AdjoinRoot.root g ^ p = 1) (hprim : IsPrimitiveRoot (AdjoinRoot.root g) p)
     {β : Fin s → ZMod p} {i : Fin s} (hi : β i ≠ 0) {f : ℕ} (hf : 1 ≤ f)
@@ -438,7 +432,7 @@ theorem false_of_forall_fix {L K : Subgroup (StatedSp n F)} (hL : IsComponentOf 
     refine Units.ext (LinearMap.ext fun v => ?_)
     rw [map_one]
     exact h y hy v
-  exact LinSemisimple.false_of_isQuasisimple_of_commute hL.2.2 fun a ha b hb => by
+  exact RootPlaneA.false_of_isQuasisimple_of_comm hL.2.2 fun a ha b hb => by
     rw [hone a ha, hone b hb]
 
 end Pull

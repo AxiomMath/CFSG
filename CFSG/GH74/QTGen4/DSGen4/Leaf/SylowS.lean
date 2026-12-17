@@ -11,28 +11,13 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-private theorem sylowS_relIndex_inf {G : Type} [Group G] [Finite G] {S K : Subgroup G}
-    (hS : S ≤ Subgroup.normalizer (K : Set G)) :
-    (S ⊓ K).relIndex K = S.relIndex (S ⊔ K) := by
-  have h1 := Subgroup.relIndex_mul_relIndex (S ⊓ K) S (S ⊔ K) inf_le_left le_sup_left
-  have h2 := Subgroup.relIndex_mul_relIndex (S ⊓ K) K (S ⊔ K) inf_le_right le_sup_right
-  have h3 : K.relIndex (S ⊔ K) = (S ⊓ K).relIndex S := by
-    rw [F1.relIndex_sup_eq_of_le_normalizer hS, Subgroup.inf_relIndex_left]
-  rw [h3] at h2
-  have hpos : 0 < (S ⊓ K).relIndex S :=
-    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := (S ⊓ K).subgroupOf S))
-  have key : (S ⊓ K).relIndex S * (S ⊓ K).relIndex K =
-      (S ⊓ K).relIndex S * S.relIndex (S ⊔ K) := by
-    rw [mul_comm ((S ⊓ K).relIndex S) ((S ⊓ K).relIndex K), h2, h1]
-  exact Nat.eq_of_mul_eq_mul_left hpos key
-
 private theorem sylowS_odd_borel_sup {G : Type} [Group G] [Finite G] {Li Lj S : Subgroup G}
     (h : Hyp111R Li Lj S) {T : Subgroup G} (hT : S ⊓ Li ≤ T)
     (hTN : borelOf Li S ≤ Subgroup.normalizer (T : Set G)) :
     ¬ 2 ∣ T.relIndex (borelOf Li S ⊔ T) := by
   have hB : IsSylowTwoOf (S ⊓ Li) (borelOf Li S) :=
     F7.isSylowTwoOf_mono_right h.hyp.h1.sylow (F1.sylow_le_borelOf Li S) (F1.borelOf_le Li S)
-  rw [F1.relIndex_sup_eq_of_le_normalizer hTN, ← Subgroup.inf_relIndex_right T (borelOf Li S)]
+  rw [Lin2.relIndex_sup_of_le_normalizer hTN, ← Subgroup.inf_relIndex_right T (borelOf Li S)]
   intro hd
   exact F7.isSylowTwoOf_odd_relIndex hB
     (hd.trans (Subgroup.relIndex_dvd_of_le_left (borelOf Li S)
@@ -51,7 +36,7 @@ private theorem sylowS_odd_sup {G : Type} [Group G] [Finite G] {B1 B2 T : Subgro
     (Subgroup.relIndex_mul_relIndex T (B1 ⊔ T) (B1 ⊔ B2) le_sup_right hN1K).symm
   have idx2 : (B1 ⊔ T).relIndex (B1 ⊔ B2) = (B1 ⊔ T).relIndex (B2 ⊔ T) := by
     rw [hK]
-    exact F1.relIndex_sup_eq_of_le_normalizer (sup_le hN hTN)
+    exact Lin2.relIndex_sup_of_le_normalizer (sup_le hN hTN)
   have hTN12 : T ≤ (B1 ⊔ T) ⊓ (B2 ⊔ T) := le_inf le_sup_right le_sup_right
   have hdvd : (B1 ⊔ T).relIndex (B2 ⊔ T) ∣ T.relIndex (B2 ⊔ T) := by
     rw [← Subgroup.relIndex_mul_relIndex T ((B1 ⊔ T) ⊓ (B2 ⊔ T)) (B2 ⊔ T) hTN12 inf_le_right,
@@ -73,7 +58,7 @@ private theorem sylowS_sylow_sup {G : Type} [Group G] [Finite G] {L1 L2 S : Subg
     sup_le ((F1.sylow_le_borelOf L1 S).trans le_sup_left)
       ((F1.sylow_le_borelOf L2 S).trans le_sup_right)
   have hTN : bigB L1 L2 S ≤ Subgroup.normalizer ((S ⊓ L1 ⊔ S ⊓ L2 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hBS.1 hBS.2
+    A1a.le_normalizer_sup hBS.1 hBS.2
   have hB1T : borelOf L1 S ≤ Subgroup.normalizer ((S ⊓ L1 ⊔ S ⊓ L2 : Subgroup G) : Set G) :=
     (le_sup_left.trans le_sup_left : borelOf L1 S ≤ bigB L1 L2 S).trans hTN
   have hB2T : borelOf L2 S ≤ Subgroup.normalizer ((S ⊓ L1 ⊔ S ⊓ L2 : Subgroup G) : Set G) :=
@@ -84,17 +69,17 @@ private theorem sylowS_sylow_sup {G : Type} [Group G] [Finite G] {L1 L2 S : Subg
     sylowS_odd_borel_sup h.symm (le_sup_right : S ⊓ L2 ≤ S ⊓ L1 ⊔ S ⊓ L2) hB2T
   have hN : borelOf L2 S ≤ Subgroup.normalizer
       ((borelOf L1 S ⊔ (S ⊓ L1 ⊔ S ⊓ L2) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.borelOf_le_normalizer_borelOf h) hB2T
+    A1a.le_normalizer_sup (F1.borelOf_le_normalizer_borelOf h) hB2T
   have hTN' : S ⊓ L1 ⊔ S ⊓ L2 ≤ Subgroup.normalizer
       ((borelOf L1 S ⊔ (S ⊓ L1 ⊔ S ⊓ L2) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (hTB.trans (F1.bigB_le_normalizer_borelOf h).1) Subgroup.le_normalizer
+    A1a.le_normalizer_sup (hTB.trans (F1.bigB_le_normalizer_borelOf h).1) Subgroup.le_normalizer
   exact F7.isSylowTwoOf_of_relIndex hTK (h.hyp.h1.pgroup.to_le hTS)
     (sylowS_odd_sup hT1 hT2 hN hTN' hTK)
 
 private theorem sylowS_bigB {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G}
     (h : Hyp111R L1 L2 S) : IsSylowTwoOf S (bigB L1 L2 S) := by
   have hSK : S ≤ Subgroup.normalizer ((borelOf L1 S ⊔ borelOf L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_borelOf h.hyp.h1.normalizes)
+    A1a.le_normalizer_sup (F1.le_normalizer_borelOf h.hyp.h1.normalizes)
       (F1.le_normalizer_borelOf h.hyp.h2.normalizes)
   have hTK := (sylowS_sylow_sup h).1
   have hTS : S ⊓ L1 ⊔ S ⊓ L2 ≤ S := sup_le inf_le_left inf_le_left

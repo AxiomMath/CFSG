@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Cited
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.ComponentClassification.Sol78
 
 open CFSG Subgroup CFSG.GH74.GLS
 open scoped IsMulCommutative
-
-private theorem pPrimeCore_map_le_of_isPComponent {G : Type*} [Group G] [Finite G]
-    {L C : Subgroup G} (hLC : L ≤ C) (hL : IsPComponent 2 (L.subgroupOf C)) :
-    (pPrimeCore 2 ↥L).map L.subtype ≤ (pPrimeCore 2 ↥C).map C.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨_, -, hsub, -, -⟩ := hL
-  have h := pPrimeCoreOf_le_of_subnormal 2 hsub
-  have hid : (pPrimeCore 2 ↥L).map L.subtype =
-      (pPrimeCoreOf 2 (L.subgroupOf C)).map C.subtype := by
-    let e : ↥(L.subgroupOf C) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLC
-    unfold pPrimeCoreOf
-    rw [Subgroup.map_map, ← pPrimeCore_map_iso 2 e, Subgroup.map_map]
-    rfl
-  rw [hid]
-  exact Subgroup.map_mono h
 
 private theorem not_le_pPrimeCore_map_of_isPComponent {G : Type*} [Group G] [Finite G]
     {M C : Subgroup G} (hM : IsPComponent 2 (M.subgroupOf C)) :
@@ -43,12 +29,6 @@ private theorem not_le_pPrimeCore_map_of_isPComponent {G : Type*} [Group G] [Fin
   rw [hmap] at hbot
   have : Nontrivial ↥K := LocalCores.isQuasisimple_nontrivial hK.1
   exact (Subgroup.nontrivial_iff_ne_bot K).mp this hbot
-
-private theorem le_normalizer_map_subtype_of_normal' {G : Type*} [Group G] (K : Subgroup G)
-    (N : Subgroup K) [N.Normal] : K ≤ normalizer ((N.map K.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := N) K.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
 
 theorem balanceTwoComponentInput_of_solomonCommutingCore (h : GrSLit.SolomonCommutingCoreInput) :
     BalanceTwoComponentInput := by
@@ -71,8 +51,8 @@ theorem balanceTwoComponentInput_of_solomonCommutingCore (h : GrSLit.SolomonComm
   refine ⟨h1, fun L hL => ?_, fun hnot => ?_⟩
   · obtain ⟨hLC, hLp⟩ := hL
     obtain ⟨hDN, hc⟩ := h2 L hLC hLp
-    have hOL := pPrimeCore_map_le_of_isPComponent hLC hLp
-    refine ⟨le_trans (le_inf (inf_le_right.trans (le_normalizer_map_subtype_of_normal' _ _)) hDN)
+    have hOL := UGSChain.map_pPrimeCore_le_of_isPComponent hLC hLp
+    refine ⟨le_trans (le_inf (inf_le_right.trans (le_normalizer_map_subtype' _ _)) hDN)
       (inf_normalizer_le_normalizer_sup _ _), fun hn => ?_⟩
     obtain ⟨hSL, hL1, hL2⟩ := hc fun h' => hn (h'.trans hOL)
     refine ⟨hSL, ?_, ?_⟩
@@ -87,7 +67,7 @@ theorem balanceTwoComponentInput_of_solomonCommutingCore (h : GrSLit.SolomonComm
     have hMO : M ≤ (pPrimeCore 2 ↥(centralizer (T : Set G))).map
         (centralizer (T : Set G)).subtype := by
       rw [← hM1]
-      exact sup_le (pPrimeCore_map_le_of_isPComponent hMC hMp) hle
+      exact sup_le (UGSChain.map_pPrimeCore_le_of_isPComponent hMC hMp) hle
     exact not_le_pPrimeCore_map_of_isPComponent hMp hMO
 
 theorem balanceTwoComponentInput_holds : BalanceTwoComponentInput :=

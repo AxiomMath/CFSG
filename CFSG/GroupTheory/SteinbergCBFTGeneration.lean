@@ -49,7 +49,7 @@ theorem le_sSup_ftS_of_primeFactors_subset (hG : IsPiSeparable {r : Nat.Primes |
     have hLtop : L ≠ ⊤ := fun h =>
       hKtop (by rw [hKdef, corePP'_eq_top_of_normal hYsep PY h]; exact sup_top_eq _)
     have hPL : (PY : Subgroup Y) ≤ L :=
-      le_normalizer_inf_of_le le_normalizer (fun x _ =>
+      Quasithin.H13.QRC.le_normalizer_inf le_normalizer (fun x _ =>
         (normalizer_eq_top (H := corePP'P p Y)).symm ▸ mem_top x)
     have hLmap : L.map Y.subtype ≤ sSup (ftS p (P : Subgroup G)) := by
       refine ih _ ?_ _ rfl ?_ (hprimes _ (map_subtype_le _))

@@ -28,17 +28,6 @@ theorem cutBlock_apply (g : Matrix (Fin n) (Fin n) K) {a b : ℕ} (hb : b ≤ n)
     cutBlock g a b hb i j = g ⟨a + i, by omega⟩ ⟨a + j, by omega⟩ :=
   rfl
 
-theorem single_mem_flagSpace_of_lt {d : ℕ} {l : Fin n} (hl : (l : ℕ) < d) :
-    (Pi.single l 1 : Fin n → K) ∈ flagSpace n K d :=
-  mem_flagSpace.mpr fun j hj => Pi.single_eq_of_ne (fun h => by subst h; omega) _
-
-theorem apply_eq_zero_of_mem_stabilizer_flagSpace {d : ℕ} {x : SpecialLinearGroup (Fin n) K}
-    (hx : x ∈ stabilizer (flagSpace n K d)) {k l : Fin n} (hl : (l : ℕ) < d)
-    (hk : d ≤ (k : ℕ)) : (x : Matrix (Fin n) (Fin n) K) k l = 0 := by
-  have hc : (x : Matrix (Fin n) (Fin n) K) *ᵥ Pi.single l 1 ∈ flagSpace n K d :=
-    (mem_stabilizer.mp hx) ▸ ⟨_, single_mem_flagSpace_of_lt hl, rfl⟩
-  simpa [Matrix.mulVec_single_one] using mem_flagSpace.mp hc k hk
-
 theorem apply_eq_zero_of_mem_flagStabilizer {I : Set ℕ} {d : ℕ} (hd : d = 0 ∨ d ∈ I)
     {x : SpecialLinearGroup (Fin n) K} (hx : x ∈ flagStabilizer n K I) {k l : Fin n}
     (hl : (l : ℕ) < d) (hk : d ≤ (k : ℕ)) : (x : Matrix (Fin n) (Fin n) K) k l = 0 := by

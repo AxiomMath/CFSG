@@ -144,7 +144,7 @@ theorem blockU_le_center_of_isFooteBlock {H J : Subgroup G} (hJ : IsFooteBlock H
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) :=
     Subgroup.normalizer_commutator_ge_right (blockQ J) J
   have hUJ : blockU J ≤ J := blockU_le_self J
-  have hZU : blockZ J ≤ blockU J := blockZ_le_blockU J
+  have hZU : blockZ J ≤ blockU J := Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J
   have hZJ : blockZ J ≤ Subgroup.centralizer (J : Set G) := inf_le_right
   have hZQ : blockZ J ≤ Subgroup.centralizer (blockQ J : Set G) :=
     hZJ.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hQJ))

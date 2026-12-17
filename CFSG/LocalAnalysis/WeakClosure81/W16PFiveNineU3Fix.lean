@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveRootRankU3
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSUGen
 public import CFSG.LocalAnalysis.WeakClosure81.ThirteenTwo
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveIb
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -102,7 +103,7 @@ theorem Cex16.map_centralizer_iSub16_le_center (h1 : W16One G) (h5 : W16Five G) 
   have : N.Normal := hNnormal
   have hXsimple : IsSimpleGroup (X ⧸ Subgroup.center X) :=
     (isSimpleGroup_isPerfect_of_isPSUGp_three hcase.2).1
-  rcases CFSG.StandardType.GGOppRadSpU.le_center_or_eq_top_of_perfect hcase.1 hXsimple N with
+  rcases le_center_or_eq_top_of_perfect hcase.1 hXsimple N with
     hNle | hNtop
   · intro c hc
     refine hNle (Subgroup.mem_map.mpr ⟨c, ?_, rfl⟩)

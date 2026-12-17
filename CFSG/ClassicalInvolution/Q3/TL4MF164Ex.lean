@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Br
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalInvolution.Q3.TL4MF164PG
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -11,15 +12,9 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.MF164
 open CFSG CFSG.GorensteinWalter Matrix QuaternionGroup
 open scoped MatrixGroups
 
-theorem q8_inv_eq : ∀ x : QuaternionGroup 2, x ^ 2 = 1 → x = 1 ∨ x = a 2 := by decide
-
-theorem q8_sq : ∀ x : QuaternionGroup 2, x ^ 2 = 1 ∨ x ^ 2 = a 2 := by decide
-
 theorem q8_exists_inv : ∀ y : QuaternionGroup 2, y ≠ 1 → y ≠ a 2 → ∃ j : QuaternionGroup 2,
     y * j * y⁻¹ = j⁻¹ ∧ y * (y * j) * y⁻¹ = (y * j)⁻¹ ∧ j ^ 2 ≠ 1 ∧ (y * j) ^ 2 ≠ 1 := by
   decide
-
-theorem q8_nonabelian : ∃ x y : QuaternionGroup 2, x * y ≠ y * x := by decide
 
 theorem pow_half_mod_eight {p f : ℕ} (hp : Odd p) (h4f : 4 ∣ f) : p ^ (f / 2) % 8 = 1 := by
   obtain ⟨k, hk⟩ := h4f
@@ -88,7 +83,7 @@ theorem q8_sq_mem (hK : IsOddPrimePower (Nat.card K)) {S : Subgroup (PGammaL2 K)
     change SemidirectProduct.inl _ * SemidirectProduct.inl _ = (1 : PGammaL2 K)
     rw [← map_mul, hs02, map_one])
   have hz8 : eS ⟨_, hs₀⟩ = a 2 := by
-    refine (q8_inv_eq _ (by rw [← map_pow, hz8sq, map_one])).resolve_left fun h =>
+    refine (quaternionGroup_two_sq_eq_one _ (by rw [← map_pow, hz8sq, map_one])).resolve_left fun h =>
       s0_ne_one hK ?_
     have h1 : (⟨_, hs₀⟩ : S) = 1 := eS.injective (by rw [h, map_one])
     have h2 := congrArg (fun x : S => SemidirectProduct.left (x : PGammaL2 K)) h1

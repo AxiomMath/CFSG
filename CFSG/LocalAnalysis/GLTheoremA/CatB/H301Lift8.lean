@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift7
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,7 +23,7 @@ theorem barAut_mem_inner_of_pPrimePerfect {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
     {L Q : Subgroup G} (hout : Nat.card (Outer (PQuot p L)) ≤ 2) (hQ : S10.PPrimePerfect p Q)
     (hQN : Q ≤ Subgroup.normalizer (L : Set G)) {q : G} (hq : q ∈ Q) :
     barAut p L ⟨q, hQN hq⟩ ∈ inner (PQuot p L) := by
-  have : Finite (MulAut (PQuot p L)) := finite_mulAut
+  have : Finite (MulAut (PQuot p L)) := ggIE_finite_mulAut
   set f : ↥Q →* Outer (PQuot p L) :=
     (QuotientGroup.mk' (inner (PQuot p L))).comp ((barAut p L).comp (Subgroup.inclusion hQN))
     with hf
@@ -50,16 +53,6 @@ theorem barAut_mem_inner_of_pPrimePerfect {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
   rw [hq'eq] at hq'k
   exact (QuotientGroup.eq_one_iff _).1 hq'k
 
-private theorem eq_bot_of_perfect_of_isPGroup' {p : ℕ} [Fact p.Prime] {Q : Type*} [Group Q]
-    [Finite Q] {R : Subgroup Q} (hR : IsPGroup p R) (hperf : ⁅R, R⁆ = R) : R = ⊥ := by
-  obtain ⟨n, hn⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries R).1 hR.isNilpotent
-  have h : ∀ k, R.lowerCentralSeries k = R := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.lowerCentralSeries_succ, ih, hperf]
-  rw [← h n, hn]
-
 private theorem le_of_perfect_of_pow_mem {p : ℕ} [Fact p.Prime] {X N A Q : Subgroup G} (_hNX : N ≤ X)
     (hn : (N.subgroupOf X).Normal) (hAX : A ≤ X) (hQA : Q ≤ A) (hQ : ⁅Q, Q⁆ = Q)
     (hA : ∀ a ∈ A, ∃ k : ℕ, a ^ (p ^ k) ∈ N) : Q ≤ N := by
@@ -83,21 +76,6 @@ private theorem le_of_perfect_of_pow_mem {p : ℕ} [Fact p.Prime] {X N A Q : Sub
   have h1 : mk ⟨q, hQX hq⟩ ∈ R := ⟨⟨q, hQX hq⟩, hq, rfl⟩
   rw [hRbot, Subgroup.mem_bot, hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact h1
-
-omit [Finite G] in
-private theorem exists_pow_eq_mul {L : Subgroup G} {c l : G}
-    (hcL : c ∈ Subgroup.normalizer (L : Set G)) (hl : l ∈ L) (n : ℕ) :
-    ∃ l' ∈ L, (c * l) ^ n = c ^ n * l' := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hconj : c⁻¹ * l' * c ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hcL) l').1 hl'
-      simpa using this
-    refine ⟨(c⁻¹ * l' * c) * l, L.mul_mem hconj hl, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 theorem le_of_glaPComponent_of_le_cx {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : G}
     {L : Subgroup G} (hx : orderOf x = p) (hL : GLAPComponent p (cx x) L)
@@ -138,7 +116,7 @@ theorem le_of_glaPComponent_of_le_cx {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x
   have hNX : L ⊔ O ≤ cx x := sup_le hLx hOX
   have hNn : ((L ⊔ O).subgroupOf (cx x)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNX]
-    exact S8.L89.le_normalizer_sup' hLn hOn
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLn hOn
   have hCX : C ≤ cx x := inf_le_right
   have hpow : ∀ a ∈ L ⊔ C, ∃ k : ℕ, a ^ (p ^ k) ∈ L ⊔ O := by
     intro a ha
@@ -148,7 +126,7 @@ theorem le_of_glaPComponent_of_le_cx {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x
     have hcC : c ∈ C := hc
     obtain ⟨k, hk⟩ := exists_pow_mem_pPrimeCoreOf_of_centMod hp hp2 hx hL hrk1 hcC.2
       (centMod_iff.2 hcC.1)
-    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul (hLn hcC.2) hl (p ^ k)
+    obtain ⟨l', hl', he⟩ := exists_pow_mul_eq_pow_mul (hLn hcC.2) hl (p ^ k)
     refine ⟨k, ?_⟩
     rw [he]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left hl')
@@ -206,7 +184,7 @@ theorem SporCfgCore.hK6_sandwich
   have hWLn : ((L ⊓ W).subgroupOf W).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     intro w hw
-    exact S10.mem_normalizer_inf_of (hWL hw) (Subgroup.le_normalizer hw)
+    exact mem_normalizer_inf_of (hWL hw) (Subgroup.le_normalizer hw)
   have hEW : GLAPLayer p (L ⊓ W) ≤ GLAPLayer p W := by
     unfold GLAPLayer
     exact sSup_le fun J hJ => le_sSup

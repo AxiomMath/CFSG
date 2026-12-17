@@ -45,7 +45,7 @@ theorem uc22s2114_u4_not_dvd_card_sylow {Y : Type} [Group Y] [Finite Y] {n : ℕ
     omega
   obtain ⟨P⟩ : Nonempty (Sylow 2 Y) := inferInstance
   have hK := CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.k_U4CartanRank_holds Y n hY hq
-    (P : Subgroup Y) (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P) r hr hr2 hrn
+    (P : Subgroup Y) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P) r hr hr2 hrn
   have hdvd : Nat.card (Subgroup.normalizerQuotient (P : Subgroup Y)) ∣
       Nat.card (normalizer ((P : Subgroup Y) : Set Y)) := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup

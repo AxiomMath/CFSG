@@ -85,6 +85,13 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res7ProofDescFix
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_3
+import CFSG.Shared.RankThree.GF2n.Smith81.Orth28Omega
 
 public section
 
@@ -95,16 +102,6 @@ open CFSG CFSG.Open CFSG.Assembly CFSG.StandardType CFSG.StandardType.ClassicalP
 open Polynomial CFSG.RankThree.Classical2 CFSG.RankThree.PartOne.KCOrthogonal
 open CFSG.ComponentClassification.CatalogueBLinearTwoFixed CFSG.Blueprint.EvenSource
 open CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.OrthogonalInvolutions
-
-private lemma ggOmW3_sigma_sq_one {K : Type} [Field K] (σ : K ≃+* K)
-    (hσ2 : ∀ x, σ (σ x) = x) : σ ^ 2 = 1 := by
-  ext x
-  rw [pow_two]
-  exact hσ2 x
-
-private lemma ggOmW3_orderOf_sigma {K : Type} [Field K] (σ : K ≃+* K)
-    (hσ : σ ≠ RingEquiv.refl K) (hσ2 : ∀ x, σ (σ x) = x) : orderOf σ = 2 := by
-  exact orderOf_eq_prime (ggOmW3_sigma_sq_one σ hσ2) hσ
 
 private lemma ggOmW3_coe_map {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (σ : K ≃+* K) (a : GL ι K) :
@@ -200,16 +197,6 @@ private lemma ggOmW3_descendGL_mapM {ι K : Type} [Fintype ι] [DecidableEq ι] 
   simpa [Matrix.GeneralLinearGroup.val_map_apply] using
     congrArg (fun Y : GL ι K => (Y : Matrix ι ι K)) (ggOmW3_descendGL_map σ X hX)
 
-private lemma ggOmW3_map_subtype_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (σ : K ≃+* K) (Y : GL ι ↥(fixedField K σ)) :
-    (Y.map (algebraMap ↥(fixedField K σ) K)).map σ.toRingHom =
-      Y.map (algebraMap ↥(fixedField K σ) K) := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_map_apply, Matrix.GeneralLinearGroup.val_map_apply]
-  ext i j
-  simp only [Matrix.map_apply]
-  exact fixedField_coe K σ (Y i j)
-
 private lemma ggOmW3_descendGL_extend {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (σ : K ≃+* K) (Y : GL ι ↥(fixedField K σ)) :
     ggOmW3_descendGL σ (Y.map (algebraMap ↥(fixedField K σ) K))
@@ -262,7 +249,7 @@ private noncomputable def ggOmW3_transformForm {ι K : Type} [Fintype ι] [Decid
 private lemma ggOmW3_transformForm_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) (Qm : Matrix ι ι K) (w : ι → K) :
     ggOmW3_transformForm Φ Qm w = Φ (Qm *ᵥ w) := by
-  simp [ggOmW3_transformForm, Matrix.toLin'_apply]
+  simp [ggOmW3_transformForm, Matrix.toLin'_apply']
 
 private noncomputable def ggOmW3b_toLin'_linearEquiv {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (Q : GL ι K) : (ι → K) ≃ₗ[K] (ι → K) :=
@@ -515,52 +502,8 @@ private lemma ggOmW3_commSpace_toLinEquiv {ι K : Type} [Fintype ι] [DecidableE
     apply LinearMap.ext
     intro v
     change (toLinEquiv ι K w) v - v = (Matrix.toLin' ((w : Matrix ι ι K) - 1)) v
-    rw [toLinEquiv_apply, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+    rw [toLinEquiv_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
   rw [h]
-
-private theorem ggOmW3c_exists_ne_zero_ne_one_of_card_ne_two
-    {K : Type} [Field K] [Fintype K] (hK : Nat.card K ≠ 2) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  have : Nontrivial K := ⟨0, 1, zero_ne_one⟩
-  have h1 : 1 < Nat.card K := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  have h2 : 2 < Nat.card K := by omega
-  have hcard : ({0, 1} : Finset K).card = 2 := by
-    rw [Finset.card_pair_eq_two_iff]
-    exact zero_ne_one
-  have hlt : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [hcard, Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact h2
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  refine ⟨c, ?_, ?_⟩
-  · intro h
-    exact hc (by simp [h])
-  · intro h
-    exact hc (by simp [h])
-
-private theorem ggOmW3c_omegaGroup_le_commutator
-    {ι K : Type} [Fintype ι] [Field K] [Fintype K] [CharP K 2]
-    (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (h4 : 4 ≤ Fintype.card ι) (h5 : 5 ≤ Fintype.card ι) :
-    omegaGroup Φ hΦ ≤
-      ⁅TauCeti.QuadraticMap.orthogonalGroup Φ, TauCeti.QuadraticMap.orthogonalGroup Φ⁆ := by
-  have hdim : Module.finrank K (ι → K) = Fintype.card ι :=
-    Module.finrank_fintype_fun_eq_card K
-  have h4' : 4 ≤ Module.finrank K (ι → K) := by rw [hdim]; exact h4
-  have h5' : 5 ≤ Module.finrank K (ι → K) := by rw [hdim]; exact h5
-  refine (CFSG.RankThree.GF2n.Smith81.omegaGroup_le_elementaryGroup_of_four_le
-    (V := ι → K) hΦ h4').trans ?_
-  by_cases hK2 : Nat.card K = 2
-  · have : CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2 K :=
-      CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2.of_natCard_eq_two hK2
-    exact CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.elementaryGroup_le_commutator
-      (V := ι → K) hΦ (Or.inl h5')
-  · obtain ⟨c, hc0, hc1⟩ := ggOmW3c_exists_ne_zero_ne_one_of_card_ne_two (K := K) hK2
-    exact CFSG.RankThree.GF2n.Stroth80.Classify.elementaryGroup_le_commutator
-      (V := ι → K) hΦ hc0 hc1
 
 private theorem ggOmW3c_omegaGroup_eq_commutator
     {ι K : Type} [Fintype ι] [Field K] [Fintype K] [CharP K 2]
@@ -569,7 +512,7 @@ private theorem ggOmW3c_omegaGroup_eq_commutator
     (h4 : 4 ≤ Fintype.card ι) (h5 : 5 ≤ Fintype.card ι) :
     omegaGroup Φ hΦ =
       ⁅TauCeti.QuadraticMap.orthogonalGroup Φ, TauCeti.QuadraticMap.orthogonalGroup Φ⁆ :=
-  le_antisymm (ggOmW3c_omegaGroup_le_commutator Φ hΦ h4 h5)
+  le_antisymm (ggJSo1_omegaGroup_le_commutator Φ hΦ h4 h5)
     (CFSG.LargeExtraspecial.DW.commutator_le_omegaGroup hΦ)
 
 private theorem ggOmW3_mem_statedOmega_iff_omegaGroup {ι K : Type} [Fintype ι] [DecidableEq ι]
@@ -671,7 +614,7 @@ private lemma ggOmW3_finrank_range_map {ι K₀ K : Type} [Fintype ι] [Decidabl
         change Matrix.toLin' (M₀.map (algebraMap K₀ K) - 1) (ggOmW3c_e (c ⊗ₜ[K₀] w)) =
           ggOmW3c_e ((LinearMap.baseChange K (Matrix.toLin' (M₀ - 1))) (c ⊗ₜ[K₀] w))
         rw [ggOmW3c_piScalarRight_tmul, LinearMap.map_smul, LinearMap.baseChange_tmul,
-          ggOmW3c_piScalarRight_tmul, Matrix.toLin'_apply, Matrix.toLin'_apply,
+          ggOmW3c_piScalarRight_tmul, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
           ← ggOmW3c_incl_sub_one]
     | add x y hx hy => rw [map_add, map_add, hx, hy]
   have hrange : LinearMap.range (Matrix.toLin' (M₀.map (algebraMap K₀ K) - 1)) =
@@ -803,19 +746,6 @@ private lemma ggOmW3_descentGL_centralizer {ι K : Type} [Fintype ι] [Decidable
   rw [map_mul, map_mul, ggOmW3_descendGL_map, hb₀GL]
   exact hgcent
 
-private lemma ggOmW3d_conj_commute {G : Type} [Group G] (P X Y : G) :
-    (P * X * P⁻¹) * (P * Y * P⁻¹) = (P * Y * P⁻¹) * (P * X * P⁻¹) ↔
-      X * Y = Y * X := by
-  constructor
-  · intro h
-    calc X * Y = P⁻¹ * ((P * X * P⁻¹) * (P * Y * P⁻¹)) * P := by group
-      _ = P⁻¹ * ((P * Y * P⁻¹) * (P * X * P⁻¹)) * P := by rw [h]
-      _ = Y * X := by group
-  · intro h
-    calc (P * X * P⁻¹) * (P * Y * P⁻¹) = P * (X * Y) * P⁻¹ := by group
-      _ = P * (Y * X) * P⁻¹ := by rw [h]
-      _ = (P * Y * P⁻¹) * (P * X * P⁻¹) := by group
-
 private lemma ggOmW3d_transformForm_comp {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) (A B : Matrix ι ι K) :
     ggOmW3_transformForm (ggOmW3_transformForm Φ A) B =
@@ -929,7 +859,7 @@ private theorem ggOmW3_centralizer_equiv {ι K : Type} [Fintype ι] [DecidableEq
     have hXmem : X ∈ StatedOmega ⇑Φ' :=
       ggOmW3_conj_mem_statedOmega Φ P (g : GL ι K) hgmem
     have hXcent : X * b'' = b'' * X := by
-      have h := (ggOmW3d_conj_commute P (g : GL ι K) b).mpr hgcent'
+      have h := (CFSG.comm_conj_iff P (g : GL ι K) b).mpr hgcent'
       simpa only [X, b''] using h
     have hdesc_mem : ggOmW3_descendGL σ X hXfix ∈ StatedOmega ⇑Φ₀ :=
       (ggOmW3_mem_statedOmega_descent σ Φ' hΦ'nd hΦ'inv h8 X hXfix).mp hXmem
@@ -977,7 +907,7 @@ private theorem ggOmW3_centralizer_equiv {ι K : Type} [Fintype ι] [DecidableEq
         group
       have h := hYcent
       rw [show b'' = P * b * P⁻¹ from rfl, hYeq] at h
-      exact (ggOmW3d_conj_commute P G' b).mp h
+      exact (CFSG.comm_conj_iff P G' b).mp h
     exact ⟨⟨G', hG'mem⟩, Subgroup.mem_centralizer_iff.mpr (fun z hz => by
       rw [Set.mem_singleton_iff] at hz
       rw [hz]
@@ -1032,26 +962,6 @@ private theorem ggOmW3_centralizer_equiv {ι K : Type} [Fintype ι] [DecidableEq
     exact ggOmW3d_descendGL_mul σ (P * (g : GL ι K) * P⁻¹)
       (P * (h : GL ι K) * P⁻¹) hgX hhX hXY
 
-private lemma ggOmW3_map_pow {ι K L : Type} [Fintype ι] [DecidableEq ι] [Semiring K]
-    [Semiring L] (φ : K →+* L) (M : Matrix ι ι K) (n : ℕ) :
-    (M ^ n).map φ = (M.map φ) ^ n := by
-  have h := map_pow (RingHom.mapMatrix φ) M n
-  simpa only [RingHom.mapMatrix_apply] using h
-
-private lemma ggOmW3_isSemisimple {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (M : Matrix ι ι K) (n : ℕ) (hn : (n : AlgebraicClosure K) ≠ 0) (hM : M ^ n = 1) :
-    Module.End.IsSemisimple (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) := by
-  have hfpow : (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) ^ n = 1 := by
-    have h1 : (M ^ n).map (algebraMap K (AlgebraicClosure K)) = 1 := by
-      rw [hM]
-      exact map_one (RingHom.mapMatrix (algebraMap K (AlgebraicClosure K)))
-    rw [← Matrix.toLin'_pow, ← ggOmW3_map_pow, h1]
-    exact map_one (Matrix.toLinAlgEquiv' (R := AlgebraicClosure K) (n := ι))
-  refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
-    (p := (Polynomial.X : Polynomial (AlgebraicClosure K)) ^ n - 1) ?_ ?_
-  · exact (Polynomial.X_pow_sub_one_separable_iff.mpr hn).squarefree
-  · simp [Polynomial.aeval_X, hfpow]
-
 private lemma ggOmW3_eigDim_eq_rootMultiplicity {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (M : Matrix ι ι K) (n : ℕ) (hn : (n : AlgebraicClosure K) ≠ 0)
     (hM : M ^ n = 1) (l : AlgebraicClosure K) :
@@ -1061,7 +971,7 @@ private lemma ggOmW3_eigDim_eq_rootMultiplicity {ι K : Type} [Fintype ι] [Deci
     ggOmW3_isSemisimple M n hn hM
   have hchar : (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))).charpoly =
       (M.charpoly).map (algebraMap K (AlgebraicClosure K)) := by
-    rw [Matrix.charpoly_toLin', Matrix.charpoly_map]
+    rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, Matrix.charpoly_map]
   unfold eigDim
   rw [← hchar, ← LinearMap.finrank_maxGenEigenspace_eq,
     Module.End.IsFinitelySemisimple.maxGenEigenspace_eq_eigenspace
@@ -1087,12 +997,6 @@ private lemma ggOmW3_blockExp_eq_polyExp {ι K : Type} [Fintype ι] [DecidableEq
     exact Finset.sum_congr rfl fun l _ => by
       rw [ggOmW3_eigDim_eq_rootMultiplicity M n hn hM l]
 
-private lemma ggOmW3e_rank_eq_finrank_range_toLin' {F : Type} [Field F] {m n : Type}
-    [Fintype m] [Fintype n] [DecidableEq n] (M : Matrix m n F) :
-    M.rank = Module.finrank F (LinearMap.range (Matrix.toLin' M)) := by
-  rw [Matrix.rank_eq_finrank_range_toLin M (Pi.basisFun F m) (Pi.basisFun F n),
-    Matrix.toLin_eq_toLin']
-
 private lemma ggOmW3e_eigDim_eq_card_sub_rank {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (M : Matrix ι ι K) (l : AlgebraicClosure K) :
     eigDim M l = Fintype.card ι -
@@ -1108,7 +1012,7 @@ private lemma ggOmW3e_eigDim_eq_card_sub_rank {ι K : Type} [Fintype ι] [Decida
       (Matrix.toLinAlgEquiv' (R := AlgebraicClosure K) (n := ι))
         (M.map (algebraMap K (AlgebraicClosure K))) - l • 1
     rw [map_sub, map_smul, map_one]
-  rw [← hlin, ggOmW3e_rank_eq_finrank_range_toLin']
+  rw [← hlin, ggOmW2_rank_eq_finrank_range_toLin']
   have hrn := LinearMap.finrank_range_add_finrank_ker
     (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)) - l • 1))
   omega
@@ -1204,14 +1108,6 @@ private lemma ggOmW3_blockExp_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [
           rw [← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
   rw [ggOmW3_blockExp_eq_polyExp ((X * M * X⁻¹ : GL ι K) : Matrix ι ι K) n hn hMK,
     ggOmW3_blockExp_eq_polyExp (M : Matrix ι ι K) n hn hMmat, hchar]
-
-private lemma ggOmW3_cast_orderOf_ne_zero {K : Type} [Field K] [CharP K 2] {n : ℕ}
-    (h : Odd n) : (n : AlgebraicClosure K) ≠ 0 := by
-  have : CharP (AlgebraicClosure K) 2 :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  intro h0
-  have h2 : (2 : ℕ) ∣ n := (CharP.cast_eq_zero_iff (AlgebraicClosure K) 2 n).mp h0
-  exact (Nat.not_even_iff_odd.mpr h) (even_iff_two_dvd.mpr h2)
 
 private lemma ggOmW3_orderOf_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (X Y : GL ι K) : orderOf (X * Y * X⁻¹) = orderOf Y := by
@@ -1312,7 +1208,7 @@ theorem descent_centralizer_Omega {ι K : Type} [Fintype ι] [DecidableEq ι] [F
     have h1 : blockExp true (b : Matrix ι ι K) = blockExp true (b'' : Matrix ι ι K) := by
       rw [show b'' = P * b * P⁻¹ from rfl]
       exact (ggOmW3_blockExp_conj P b (orderOf b)
-        (ggOmW3_cast_orderOf_ne_zero hodd) (pow_orderOf_eq_one b)).symm
+        (ggJSt3_cast_orderOf_ne_zero hodd) (pow_orderOf_eq_one b)).symm
     exact h1.trans (ggOmW3_blockExp_descent σ b'' b₀ hb₀map)
   exact ⟨↥K₀, inferInstance, inferInstance, inferInstance, Φ₀, b₀, hΦ₀nd, hb₀mem, hodd₀,
     hcard, hiso, hblock⟩

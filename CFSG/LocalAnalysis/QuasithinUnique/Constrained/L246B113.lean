@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Three
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Cited
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -50,7 +53,7 @@ theorem ffJ_le_normalizer_of_stable (hP4 : AsB15Part4) (hV : ∀ v : V, v ^ 2 = 
   · refine iSup₂_le fun A hA => ?_
     have hAH : IsFFStarOffender (K ⊔ T) A := ⟨hA.1.trans le_sup_right, hA.2.1, hA.2.2.1, hA.2.2.2⟩
     have hcomp : CFSG.Open.IsComponentOf K (K ⊔ T) :=
-      ⟨le_sup_left, hsub, B1Red.isQuasisimple_to_open hq⟩
+      ⟨le_sup_left, hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
     exact hP4 V hV (K ⊔ T) A hAH K hcomp
   · obtain ⟨A, hAG, hAT, hAK⟩ := exists_offender_of_ffJP hst (Or.inr h3) hKJ
     have hsub' : IsSubnormal K (T ⊔ K) := by rwa [sup_comm] at hsub
@@ -64,10 +67,10 @@ theorem commutator_ffJ_eq_of_stable (hP4 : AsB15Part4) (hV : ∀ v : V, v ^ 2 = 
     (hKJ : ⁅K, ffJP Pst T⁆ = K) : ⁅K, ffJP {A | IsFFStarOffender G A} T⁆ = K := by
   rw [B113.ffJP_eq_ffJ hT.1]
   apply le_antisymm
-  · exact commutator_le_of_normalizes (ffJ_le_normalizer_of_stable hP4 hV hT hst hK hsub hKJ)
+  · exact comm_le_of_le_normalizer (ffJ_le_normalizer_of_stable hP4 hV hT hst hK hsub hKJ)
   · refine le_trans (le_of_eq hKJ.symm) (Subgroup.commutator_mono le_rfl ?_)
     refine iSup₂_le fun A hA => iSup_le fun hAT => ?_
-    exact B6.le_ffJ ⟨hAT, (hst.2.1 A hA).2.1, (hst.2.1 A hA).2.2.1, (hst.2.1 A hA).2.2.2⟩
+    exact B19.le_ffJ ⟨hAT, (hst.2.1 A hA).2.1, (hst.2.1 A hA).2.2.1, (hst.2.1 A hA).2.2.2⟩
 
 end Stable
 

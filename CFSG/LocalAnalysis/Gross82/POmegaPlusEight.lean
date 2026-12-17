@@ -44,7 +44,7 @@ theorem exists_card_fixedSubgroup_dvd_POmegaPlus_of_mem_matrixProjectiveImage {K
     rw [← map_pow, hαp, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 :=
     fun h1 => hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
@@ -162,7 +162,7 @@ theorem not_sylow_le_of_POmegaPlus_four_bound {K : Type} [Group K] [Finite K] {�
   have hf1 : 1 ≤ f := hadm.2.1
   have hnumK : (lieOrderNumerator .POmegaPlus 4 (ℓ ^ f)).factorization 3 =
       (Nat.card K).factorization 3 := by
-    rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' hdiv0, Finsupp.add_apply,
+    rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' hdiv0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hdiv3, add_zero]
   have hdvdC : 3 ^ (Nat.card K).factorization 3 ∣ Nat.card C := by
     rw [← P.card_eq_multiplicity]

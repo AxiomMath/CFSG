@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6OpenEC8
 import CFSG.ClassicalInvolution.Q3.TL3S8BE11
 import CFSG.ClassicalInvolution.Q3.Q3T6OpenTL3
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenEEta
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -98,7 +99,7 @@ theorem mem_W_of_comm_U (h11b : C19_11b3) {a : G} (haS : a ∈ (S : Subgroup G))
     a ∈ W := by
   have haV := hd.comm_V_of_comm_U haS hat haU
   have haW : a ∈ Subgroup.centralizer (W : Set G) := by
-    have h := S1911.mem_centralizer_sup_of (H₁ := K ⊓ W) (H₂ := V)
+    have h := mem_centralizer_sup (Z := K ⊓ W) (Z' := V)
       (Subgroup.mem_centralizer_iff.mpr fun u hu => (haU u hu).symm)
       (Subgroup.mem_centralizer_iff.mpr fun v hv => (haV v hv).symm)
     rwa [← hd.sup_eq_inf_sup] at h

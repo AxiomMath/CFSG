@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.J4.QT2ASyl
 public import CFSG.Sporadic.J4.QTOutNorm
+import Certificates.Kernel.J4Q.C4000
 
 public section
 
@@ -23,7 +24,7 @@ theorem el5_mem_Hj {w : List ℤ} (hw : ∀ ℓ ∈ w, ℓ ∈ letters) : el5 w 
   exact wordProd_mem_Hj hw
 
 theorem chkLoc_parts : (∀ l ∈ aDw, l ∈ letters) ∧ ∀ l ∈ bDw, l ∈ letters := by
-  have h := chkLoc_true
+  have h := CertificateChecks.KernelJ4Q.chkLoc_ok
   unfold chkLoc at h
   simpa only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] using h
 
@@ -38,7 +39,7 @@ theorem chkE_parts {n : ℕ} (hn : n < 27) (hn0 : n ≠ 0) :
     (∀ t < 64, wfR (conjE (combMask (eMasks.getD n []) t) (yEl n)) = true) ∧
       allDistinct ((List.range 64).map fun t =>
         conjE (combMask (eMasks.getD n []) t) (yEl n)) = true := by
-  have h := chkE_true
+  have h := CertificateChecks.KernelJ4Q.e_ok
   unfold chkE at h
   have h1 := List.all_eq_true.1 h n (List.mem_range.2 hn)
   rcases Bool.or_eq_true_iff.1 h1 with h2 | h2
@@ -88,7 +89,7 @@ theorem card_le_T (hF : J4Facts) {S : Subgroup J} (hS : IsPGroup 2 S) (hSH : S �
   have hM := hF.mat
   exact card_le_of_sylow_data Hj (Eg uJ 11) Ycl Ycl_le_Hj Eg_le_Hj (Hj_normalizes_Eg hM)
     (isPGroup_Eg (elem_uJ hM)) (card_Ycl hM) (k := 18570280960)
-    (by rw [card_Hj hF]) (by norm_num) (m := 239085)
-    (by rw [card_Hj hF]; norm_num) (by norm_num) (hconj hM) hS hSH hyH hy3 hSy
+    (by rw [J4Facts.cardHj hF]) (by norm_num) (m := 239085)
+    (by rw [J4Facts.cardHj hF]; norm_num) (by norm_num) (hconj hM) hS hSH hyH hy3 hSy
 
 end CFSG.Sporadic.J4.QT2A

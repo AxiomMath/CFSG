@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22R847E3Rank
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs14
 
 public section
 
@@ -25,53 +27,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem g4N_normalizer_ne_top_of_isPGroup (D : Data G) {Z : Subgroup G} {r : ℕ}
-    (hr : r.Prime) (hZ : IsPGroup r Z) (hZ1 : Z ≠ ⊥) :
-    Subgroup.normalizer (Z : Set G) ≠ ⊤ := by
-  intro htop
-  have : IsSimpleGroup G := D.standing.simple
-  have : Fact r.Prime := ⟨hr⟩
-  have hnorm : Z.Normal := Subgroup.normalizer_eq_top_iff.1 htop
-  have hZtop : Z = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Z with h | h
-    · exact absurd h hZ1
-    · exact h
-  have hP : IsPGroup r G := by
-    have hZ' : IsPGroup r ↥(⊤ : Subgroup G) := hZtop ▸ hZ
-    exact IsPGroup.of_equiv hZ' Subgroup.topEquiv
-  have : Group.IsNilpotent G := hP.isNilpotent
-  have : IsMulCommutative G :=
-    Group.IsNilpotent.nilpotencyClass_le_one_iff.mp
-      (Group.nilpotencyClass_le_one_of_isSimple_of_isNilpotent (G := G))
-  obtain ⟨x, y, hxy⟩ := D.standing.nonab
-  exact hxy (mul_comm x y)
-
-private theorem g4N_hyp919c_of_commutator_le (D : Data G) {L D₃ Z : Subgroup G} {r : ℕ}
-    (hL : L ∈ calC D.M) (hD₃L : D₃ ≤ L) (hD₃ : Nat.card D₃ = 3)
-    (hD₃U : D₃ ∈ uniqueSet D.M) (hr : r.Prime) (hr2 : r ≠ 2) (hZr : IsPGroup r Z)
-    (hZ1 : Z ≠ ⊥) (hZL : ⁅Z, L⁆ ≤ pCoreOf 2 L)
-    (hHM : ¬ normalizer (Z : Set G) ≤ D.M) :
-    PartTwo.Hyp919c D L D₃ (L ⊓ centralizer (Z : Set G)) (normalizer (Z : Set G)) := by
-  have hYL : L ⊓ centralizer (Z : Set G) ≤ L := inf_le_left
-  have hYM : L ⊓ centralizer (Z : Set G) ≤ D.M := hYL.trans hL.1.le
-  have hYH : L ⊓ centralizer (Z : Set G) ≤ normalizer (Z : Set G) :=
-    (inf_le_right : L ⊓ centralizer (Z : Set G) ≤ centralizer (Z : Set G)).trans
-      (Subgroup.centralizer_le_normalizer _)
-  have hsup : L = (L ⊓ centralizer (Z : Set G)) ⊔ pCoreOf 2 L :=
-    (CFSG.GroupTheory.inf_centralizer_sup_pCoreOf_eq_of_commutator_le hr hr2 hZr hZL).symm
-  have hsup' : L = (L ⊓ (L ⊓ centralizer (Z : Set G))) ⊔ pCoreOf 2 L := by
-    rw [inf_eq_right.mpr hYL]
-    exact hsup
-  have hN : ((L ⊓ (L ⊓ centralizer (Z : Set G))).subgroupOf
-      (L ⊓ centralizer (Z : Set G))).Normal := by
-    rw [inf_eq_right.mpr hYL, Subgroup.subgroupOf_self]
-    exact inferInstance
-  have hidx : ((L ⊓ (L ⊓ centralizer (Z : Set G))).subgroupOf
-      (L ⊓ centralizer (Z : Set G))).index = 2 ^ 0 := by
-    rw [inf_eq_right.mpr hYL, Subgroup.subgroupOf_self, Subgroup.index_top, pow_zero]
-  exact ⟨hL, hD₃L, hD₃, hD₃U, hYM, hsup', hN, ⟨0, hidx⟩,
-    g4N_normalizer_ne_top_of_isPGroup D hr hZr hZ1, hYH, hHM⟩
-
 private theorem g4N_normalizer_le_of_forall (D : Data G) (h920 : R920odd D) {L : Subgroup G}
     (hL : L ∈ calC D.M) {p : ℕ} (hp5 : 5 < p) (hLp : IsL2Odd (Bar2 L) p)
     (hN : ∀ A : Subgroup G, A ≤ L → (Nat.card A).Prime → Odd (Nat.card A) →
@@ -80,9 +35,9 @@ private theorem g4N_normalizer_le_of_forall (D : Data G) (h920 : R920odd D) {L :
     {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {Z : Subgroup G} (hZr : IsPGroup r Z) (hZ1 : Z ≠ ⊥)
     (hZL : ⁅Z, L⁆ ≤ CFSG.Open.pCoreOf 2 L) : Subgroup.normalizer (Z : Set G) ≤ D.M := by
   by_contra hHM
-  have hc := g4N_hyp919c_of_commutator_le D hL hD₃L hD₃ hD₃U hr hr2 hZr hZ1 hZL hHM
+  have hc := oddN_hyp919c_of_commutator_le D hL hD₃L hD₃ hD₃U hr hr2 hZr hZ1 hZL hHM
   have hsup : L = (L ⊓ centralizer (Z : Set G)) ⊔ pCoreOf 2 L :=
-    (CFSG.GroupTheory.inf_centralizer_sup_pCoreOf_eq_of_commutator_le hr hr2 hZr hZL).symm
+    (GroupTheory.inf_centralizer_sup_pCoreOf_eq_aux hr hr2 hZr hZL).symm
   obtain ⟨e⟩ := CFSG.RankThree.PartTwo.Sec17.Proof17Res3.nonempty_quotient_pCore_two_equiv
     (inf_le_left : L ⊓ centralizer (Z : Set G) ≤ L) hsup
   obtain ⟨A, hAY, hAcard, hAodd, hAnM⟩ := h920 L D₃ (L ⊓ centralizer (Z : Set G))
@@ -103,7 +58,7 @@ private theorem g4N_false_of_isL2Odd_of_forall (D : Data G) (Ch : Choice2011 G)
   have hp2 : p ≠ 2 := by omega
   have : IsSimpleGroup (Bar2 L) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hLp
-  have hZc : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+  have hZc : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hZc
   have hChev : IsChev (BarInf L) p :=
     ⟨.PSL, 2, 1, hLp.admissible, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hLp⟩
@@ -178,8 +133,8 @@ private theorem g4N_s21_19_of_forall (D : Data G) (Ch : Choice2011 G) (h211 : S2
       CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hLp
     have : IsSimpleGroup (Bar2 K) := g4N_isSimpleGroup_of_shape hKs
     exact Ctx21.g4N_false_of_isL2Odd_of_forall D Ch h212 h920 hH c (hn3 hH c) hL hp hp5 hLp hD₃L
-      hD₃3 hD₃U (hN L hL K hK hLK hLn p hp5 hLp hL3.1 hK3.1 (uc22p21k_center_eq_bot hL.2.2)
-        (uc22p21k_center_eq_bot hK.2.2))
+      hD₃3 hD₃U (hN L hL K hK hLK hLn p hp5 hLp hL3.1 hK3.1 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2)
+        (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hK.2.2))
 
 theorem s21_19_of_r847E3Thin (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D Ch)
     (h212 : S21_12 D Ch) (h8107 : F08.R8107 D) (h847 : R847E3Thin D) (he : evenRank G = 3)

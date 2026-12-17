@@ -35,7 +35,7 @@ theorem mem_of_normalizing_involution {G : Type*} [Group G] [Finite G] (hG : Gen
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
   have hZN : zpowers x ≤ normalizer (Q : Set G) := zpowers_le.mpr hxN
   have hP : IsPGroup 2 ↥(Q ⊔ zpowers x) := IsPGroup.to_sup_of_normal_left' hQ hZ hZN
-  have hxP : x ∈ Q ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxP : x ∈ Q ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hQP : Q ≤ Q ⊔ zpowers x := le_sup_left
   have hBP : ∀ b ∈ B, ∀ y ∈ Q ⊔ zpowers x, b * y * b⁻¹ ∈ Q ⊔ zpowers x := by
     intro b hb y hy
@@ -46,7 +46,7 @@ theorem mem_of_normalizing_involution {G : Type*} [Group G] [Finite G] (hG : Gen
         have hbx : b * x * b⁻¹ = x := by rw [hxB b hb]; group
         show b * x ^ k * b⁻¹ ∈ Q ⊔ zpowers x
         rw [← conj_zpow, hbx]
-        exact mem_sup_right (zpow_mem_zpowers x k)
+        exact Subgroup.mem_sup_right (zpow_mem_zpowers x k)
     exact hle hy
   have hBnormP : B ≤ normalizer ((Q ⊔ zpowers x : Subgroup G) : Set G) := by
     intro b hb

@@ -13,12 +13,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUp CFSG.Open Equ
 variable {V : Type} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem cbc_isKGroup_of_le {G K : Subgroup (MulAut V)} (hG : CFSG.IsKGroup ↥G) (hKG : K ≤ G) :
-    CFSG.IsKGroup ↥K :=
-  isKGroup_of_surjective (isKGroup_subgroup hG (K.subgroupOf G))
-    (Subgroup.subgroupOfEquivOfLe hKG).toMonoidHom (Subgroup.subgroupOfEquivOfLe hKG).surjective
-
-omit [Finite V] in
 theorem cbc_commutator_eq_self_alt {b : ℕ} (hb : 2 ≤ b) {Z : Subgroup (MulAut V)}
     (θ : ↥Z ≃* alternatingGroup (Fin (2 * b + 1))) : ⁅Z, Z⁆ = Z :=
   Subgroup.isPerfect_iff.mp (CFSG.LocalCores.isQuasisimple_of_mulEquiv θ.symm
@@ -110,7 +104,7 @@ theorem false_of_chain : False := by
     exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hlH).2 z (Set.mem_singleton z)
   have hsmaller : Smaller H G := Or.inl (Subgroup.card_lt_of_lt (lt_of_le_of_ne hHG hHne))
   have hadm := c.adm_Z htz hZX hzZ htZ hb θZ hnat hnorm
-  obtain ⟨Z', hlift⟩ := c.cfg.ih V c.hV H hsmaller (cbc_isKGroup_of_le c.cfg.kgroup hHG)
+  obtain ⟨Z', hlift⟩ := c.cfg.ih V c.hV H hsmaller (cbvIsKGroup c.cfg.kgroup hHG)
     (Subgroup.zpowers t) Z hadm
   have hZ'perf : ⁅Z', Z'⁆ = Z' := Lift4.commutator_eq_self c.hV hZ1 hZcls hlift
   have hZ'H : Z' ≤ H := hlift.2.1
@@ -141,7 +135,7 @@ theorem false_of_chain : False := by
       hperf := hZ'perf
       hcls := hlift.classX4 }
   obtain ⟨Xh, hlift2⟩ := c.cfg.ih V c.hV (conjClosure Y G) hsmallerL
-    (cbc_isKGroup_of_le c.cfg.kgroup hLG) (Subgroup.zpowers z) Z' hadm2
+    (cbvIsKGroup c.cfg.kgroup hLG) (Subgroup.zpowers z) Z' hadm2
   have hXhL : Xh ≤ conjClosure Y G := hlift2.2.1
   have hZ'Xh : Z' ≤ Xh := hlift2.1
   have hXh : Xh = conjClosure Y G := by

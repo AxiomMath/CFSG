@@ -62,22 +62,9 @@ theorem permLattice_zsmul (π : Equiv.Perm (Fin τ.rank)) (k : ℤ) (v : Fin τ.
     permLattice π (k • v) = k • permLattice π v :=
   rfl
 
-theorem permLattice_symm_permLattice (π : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    permLattice π.symm (permLattice π v) = v := by
-  ext j
-  simp [permLattice]
-
 theorem permLattice_permLattice_symm (π : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
     permLattice π (permLattice π.symm v) = v := by
   simpa using permLattice_symm_permLattice π.symm v
-
-theorem permLattice_injective (π : Equiv.Perm (Fin τ.rank)) :
-    Function.Injective (permLattice (τ := τ) π) := fun u v h => by
-  simpa [permLattice_symm_permLattice] using congrArg (permLattice π.symm) h
-
-theorem height_permLattice (π : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    height (permLattice π v) = height v :=
-  Equiv.sum_comp π.symm v
 
 theorem permLattice_add_smul_single (π : Equiv.Perm (Fin τ.rank)) (i : Fin τ.rank)
     (v : Fin τ.rank → ℤ) (k : ℤ) :
@@ -161,10 +148,10 @@ theorem diagramMap_mul_xCoeff (i : Fin t.tag.rank) (k : ℕ) :
     have hα' := hα.permLattice t.cartan_perm
     have h₁' : permLattice t.perm α ≠ Pi.single (t.perm i) 1 := by
       rw [← permLattice_single]
-      exact (permLattice_injective _).ne h₁
+      exact (ToralSign.permLattice_injective _).ne h₁
     have h₂' : permLattice t.perm α ≠ -Pi.single (t.perm i) 1 := by
       rw [← permLattice_neg_single]
-      exact (permLattice_injective _).ne h₂
+      exact (ToralSign.permLattice_injective _).ne h₂
     rw [xCoeff_rootVec_of_ne i k hα h₁ h₂, xCoeff_rootVec_of_ne (t.perm i) k hα' h₁' h₂',
       map_smul, diagramMap_apply_rootVec, permLattice_add_smul_single,
       stringDown_permLattice t.cartan_perm]
@@ -188,10 +175,10 @@ theorem diagramMap_mul_yCoeff (i : Fin t.tag.rank) (k : ℕ) :
     have hα' := hα.permLattice t.cartan_perm
     have h₁' : permLattice t.perm α ≠ Pi.single (t.perm i) 1 := by
       rw [← permLattice_single]
-      exact (permLattice_injective _).ne h₁
+      exact (ToralSign.permLattice_injective _).ne h₁
     have h₂' : permLattice t.perm α ≠ -Pi.single (t.perm i) 1 := by
       rw [← permLattice_neg_single]
-      exact (permLattice_injective _).ne h₂
+      exact (ToralSign.permLattice_injective _).ne h₂
     rw [yCoeff_rootVec_of_ne i k hα h₁ h₂, yCoeff_rootVec_of_ne (t.perm i) k hα' h₁' h₂',
       map_smul, diagramMap_apply_rootVec, permLattice_sub_smul_single,
       stringUp_permLattice t.cartan_perm]
@@ -216,11 +203,6 @@ section Entrywise
 
 variable {τ : Tag} {K : Type} [Field K] (σ : K →+* K)
 
-private theorem mapRange_smul_ringHom (c : K) (x : RootModule τ K) :
-    Finsupp.mapRange σ σ.map_zero (c • x) = σ c • Finsupp.mapRange σ σ.map_zero x := by
-  ext a
-  simp
-
 theorem entrywise_sum_smul {ι : Type*} (s : Finset ι) (c : ι → K)
     (A : ι → Module.End K (RootModule τ K)) :
     entrywise σ (∑ k ∈ s, c k • A k) = ∑ k ∈ s, σ (c k) • entrywise σ (A k) := by
@@ -228,7 +210,7 @@ theorem entrywise_sum_smul {ι : Type*} (s : Finset ι) (c : ι → K)
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.sum_apply,
     LinearMap.smul_apply, entrywise_single]
   rw [Finsupp.mapRange_finsetSum σ]
-  simp only [mapRange_smul_ringHom]
+  simp only [Ree.mapRange_smul_ringHom]
 
 theorem entrywise_xCoeff (i : Fin τ.rank) (k : ℕ) :
     entrywise σ (xCoeff τ K i k) = xCoeff τ K i k := by
@@ -502,7 +484,7 @@ theorem rootTwist_simpleRoot (i : Fin t.tag.rank) :
   Subtype.ext (permLattice_single _ _)
 
 theorem height_rootTwist (α : Root t.tag) : height (rootTwist t α).1 = height α.1 :=
-  height_permLattice _ _
+  ToralSign.height_permLattice _ _
 
 theorem weylTwist_smul_rootTwist (w : WeylGroup t.tag) (α : Root t.tag) :
     weylTwist t w • rootTwist t α = rootTwist t (w • α) :=
@@ -797,3 +779,23 @@ theorem exists_twistEquiv_fixed_mul [Finite K]
 end FixedBruhat
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.PhiTwoRootGen
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem ggPhiTwoConj_entrywise_weylElt_one
+    {τ : Tag} {M : Type} [Field M] (σ : M →+* M) (i : Fin τ.rank) :
+    Units.map (entrywiseHom σ) (weylElt τ M i 1) = weylElt τ M i 1 := by
+  apply Units.ext
+  rw [Units.coe_map, coe_weylElt]
+  change entrywise σ
+      (xOp τ M i (↑(1 : Mˣ)) * yOp τ M i (-(↑((1 : Mˣ)⁻¹))) * xOp τ M i (↑(1 : Mˣ))) =
+    xOp τ M i (↑(1 : Mˣ)) * yOp τ M i (-(↑((1 : Mˣ)⁻¹))) * xOp τ M i (↑(1 : Mˣ))
+  rw [entrywise_mul, entrywise_mul, LieType.Chevalley.entrywise_xOp,
+    LieType.Chevalley.entrywise_yOp]
+  simp
+
+end CFSG.StandardType.PhiTwoRootGen

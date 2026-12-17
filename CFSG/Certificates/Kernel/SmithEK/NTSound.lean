@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SmithEKNT
 public import CFSG.Certificates.Kernel.SmithEK.NSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 

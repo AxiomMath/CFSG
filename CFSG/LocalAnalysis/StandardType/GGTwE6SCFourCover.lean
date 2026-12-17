@@ -18,10 +18,6 @@ private theorem le_of_map_le (hker : ψ.ker ≤ Subgroup.center L') {Y J : Subgr
     (Q := fun _ => J) (F := fun _ => J.map ψ) (fun _ => rfl) hY (by rwa [iSup_const])
   rwa [iSup_const] at h
 
-theorem commutator_eq_self_of_isComponentOf {J K : Subgroup L'} (hJ : IsComponentOf J K) :
-    ⁅J, J⁆ = J :=
-  Subgroup.isPerfect_iff.1 ⟨hJ.2.2.1⟩
-
 theorem eq_of_map_eq (hker : ψ.ker ≤ Subgroup.center L') {J₁ J₂ : Subgroup L'}
     (h₁ : ⁅J₁, J₁⁆ = J₁) (h₂ : ⁅J₂, J₂⁆ = J₂) (h : J₁.map ψ = J₂.map ψ) : J₁ = J₂ :=
   le_antisymm (le_of_map_le hker h₁ h.le) (le_of_map_le hker h₂ h.ge)
@@ -32,7 +28,7 @@ theorem isComponentOf_map_iff (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ 
   have hc : ∀ x, ψ (a x) = φ (ψ x) := fun x => (hφ x).symm
   refine ⟨LayerCC.isComponentOf_map_ggFix hψ hker hc, fun hM => ?_⟩
   obtain ⟨hJ', hmap⟩ := LayerCC.isComponentOf_commutator_comap_ggFix hψ hker hc hM
-  rwa [eq_of_map_eq hker (commutator_eq_self_of_isComponentOf hJ') hJ hmap] at hJ'
+  rwa [eq_of_map_eq hker (ggComponent_perfect hJ') hJ hmap] at hJ'
 
 theorem exists_isComponentOf_map_eq (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center L') {a : MulAut L'} {φ : MulAut R}

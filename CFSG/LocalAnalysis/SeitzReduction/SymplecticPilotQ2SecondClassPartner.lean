@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SecondClassAut
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +55,7 @@ theorem not_complSp_le_centralizer_siegDiag {m : ℕ} {p k : Fin (m + 1)} (hkp :
     apply Subtype.ext
     have h1 := mem_centralizer_singleton_iff.1 (h (complSpEquiv (K := K) k w).2)
     simpa [z'] using h1.eq
-  rw [center_statedSp_eq_bot, mem_bot] at hzc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at hzc
   apply siegDiag_one_ne_one (K := K) p
   have h2 := congrArg (fun y => ((complSpEquiv (K := K) k y : complSp K k) : StatedSp (m + 1) K))
     hzc
@@ -104,7 +106,7 @@ theorem false_of_nsPartnerShape (hset : SeitzSetting G L) {m : ℕ} (hK : Nat.ca
   have hFcard : Nat.card (fixedSubgroup θs) =
       Nat.card (centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K))) := by
     rw [hfix, Subgroup.card_map_of_injective hρ]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hLS : L ≤ G₀ := le_nsGlobal hK hm e
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
@@ -194,7 +196,7 @@ theorem false_of_nsPartnerShape (hset : SeitzSetting G L) {m : ℕ} (hK : Nat.ca
   have hθη : G₀.normalizerMonoidHom ⟨(g⁻¹ * t * g) * x₀, hsxN⟩ = η := by
     rw [normalizerMonoidHom_mul' hg hx₀N hsxN, normalizerMonoidHom_eq_conj_of_mem x₀.2 hx₀N]
     change θs * MulAut.conj x₀ = η
-    rw [hα, mul_assoc, mulAut_mul_conj_eq_of_apply_eq hηx, ← mul_assoc, ← map_mul, hxx,
+    rw [hα, mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, ← map_mul, hxx,
       map_one, one_mul]
   rcases hDich ⟨x, hxG⟩ hθ'2 with hstd | ⟨p₁, hp₁⟩
   ·

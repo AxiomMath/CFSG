@@ -37,9 +37,9 @@ theorem s_mB : sB = OM (RW 2) := by
   change CFSG.Blueprint.NativeSporadic.decode 5 111 1 CFSG.Blueprint.NativeSporadic.LySeed2 = _
   rw [CFSG.KD.BrLy.LySeedB.eq, h]
 
-theorem s_v1 : validM 5 147852 L H (RW 1) = true := (andT' (andT' d1_end).2).2
+theorem s_v1 : validM 5 147852 L H (RW 1) = true := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d1_end).2).2
 
-theorem s_v2 : validM 5 147852 L H (RW 2) = true := (andT' (andT' d2_end).2).2
+theorem s_v2 : validM 5 147852 L H (RW 2) = true := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d2_end).2).2
 
 theorem sA_sq : sA ^ 2 = 1 := by
   rw [s_mA]

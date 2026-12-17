@@ -46,31 +46,31 @@ theorem chiVec_apply (d : Multiplicative (Fin 4 → ZMod (2 ^ n))) (i : Fin 4) :
     D.chiVec d i = D.ζ ^ (Multiplicative.toAdd d i).val := rfl
 
 @[expose] def embed : L4Hat n →* GL (Fin 4) K :=
-  SemidirectProduct.lift (TauCeti.diagGL.comp D.chiVec)
+  SemidirectProduct.lift (Matrix.GeneralLinearGroup.diagonal.comp D.chiVec)
     ((TauCeti.permutationGL (k := K)).comp Fin81.R0.subtype) fun π => by
       refine MonoidHom.ext fun d => ?_
-      show TauCeti.diagGL (D.chiVec (actL4 n π d)) =
-        TauCeti.permutationGL (k := K) (π : Perm (Fin 4)) * TauCeti.diagGL (D.chiVec d) *
+      show Matrix.GeneralLinearGroup.diagonal (D.chiVec (actL4 n π d)) =
+        TauCeti.permutationGL (k := K) (π : Perm (Fin 4)) * Matrix.GeneralLinearGroup.diagonal (D.chiVec d) *
           (TauCeti.permutationGL (k := K) (π : Perm (Fin 4)))⁻¹
       rw [TauCeti.permutationGL_mul_diagGL_mul_inv]
       rfl
 
 theorem embed_apply (a : L4Hat n) :
-    D.embed a = TauCeti.diagGL (D.chiVec a.left) *
+    D.embed a = Matrix.GeneralLinearGroup.diagonal (D.chiVec a.left) *
       TauCeti.permutationGL (k := K) (a.right : Perm (Fin 4)) := rfl
 
 theorem coe_embed (a : L4Hat n) :
     ((D.embed a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
       diagonal (fun i => (D.ζ : K) ^ (Multiplicative.toAdd a.left i).val) *
         ((a.right : Perm (Fin 4))⁻¹).permMatrix K := by
-  rw [embed_apply, Units.val_mul, TauCeti.diagGL_coe, TauCeti.permutationGL_coe]
+  rw [embed_apply, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, TauCeti.permutationGL_coe]
   simp only [chiVec_apply, Units.val_pow_eq_pow_val]
 
 theorem embed_apply_apply (a : L4Hat n) (i j : Fin 4) :
     ((D.embed a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) i j =
       if i = (a.right : Perm (Fin 4)) j then
         (D.ζ : K) ^ (Multiplicative.toAdd a.left i).val else 0 := by
-  rw [embed_apply, TauCeti.coe_mul_permutationGL_apply, TauCeti.diagGL_coe, diagonal_apply,
+  rw [embed_apply, TauCeti.coe_mul_permutationGL_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_apply,
     chiVec_apply, Units.val_pow_eq_pow_val]
 
 theorem embed_injective : Function.Injective D.embed := by

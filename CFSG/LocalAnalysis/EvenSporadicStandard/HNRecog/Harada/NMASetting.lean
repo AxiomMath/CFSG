@@ -26,16 +26,12 @@ structure Setting25 (G : Type) [Group G] (t z z₁ : G) (ι : Elem2 6 →* G) (z
 
 variable {G : Type} [Group G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6} {R0 F : Subgroup G}
 
-private lemma card_subtype_eq_of_finset {P : V6 → Prop} {F : Finset V6}
-    (h : ∀ v, P v ↔ v ∈ F) : Nat.card {v : V6 // P v} = F.card := by
-  rw [Nat.card_congr (Equiv.subtypeEquivRight h), Nat.card_eq_fintype_card, Fintype.card_coe]
-
 theorem Setting25.of_hData [Finite G] {b : G} {S Eg T T' W0 : Subgroup G}
     (hD : HData G t z b z₁ S Eg T T' W0 ι) (hD2 : HData2 G t z z₁ ι zv R0 F)
     (hΩ : inducedGroup ι = OmegaMinus) (hX : ∀ v, IsConj t (coordElt ι v) ↔ qm v = 1) :
     Setting25 G t z z₁ ι zv R0 F := by
   have hcardX : Nat.card {v : V6 // IsConj t (coordElt ι v)} = 36 := by
-    rw [card_subtype_eq_of_finset (P := fun v => IsConj t (coordElt ι v)) (F := X36)
+    rw [card_subtype_eq_of_iff (P := fun v => IsConj t (coordElt ι v)) (F := X36)
       (fun v => (hX v).trans (by simp [X36]))]
     exact card_X36
   have hc : Nat.card (inducedGroup ι) = 25920 := by

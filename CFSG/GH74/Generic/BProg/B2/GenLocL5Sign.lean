@@ -54,7 +54,7 @@ theorem signGroup_sq {n : ℕ} : ∀ x ∈ signGroup n K, x * x = 1 := by
   rw [← map_mul, signSL_mul_self, map_one]
 
 theorem isEA_signGroup (n : ℕ) : CFSG.IsElementaryAbelian 2 ↥(signGroup n K) :=
-  WeakSigGen.isElementaryAbelian_of_forall signGroup_comm signGroup_sq
+  GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall signGroup_comm signGroup_sq
 
 theorem signGroup_inj {n : ℕ} (hn : Odd n) (h2 : (2 : K) ≠ 0) {S T : Finset (Fin n)}
     (hS : Even S.card) (hT : Even T.card)
@@ -65,7 +65,7 @@ theorem signGroup_inj {n : ℕ} (hn : Odd n) (h2 : (2 : K) ≠ 0) {S T : Finset 
   have hUe := even_symmDiff_card hS hT
   have hu1 : LinearFlag.proj n K (signSL (symmDiff S T) hUe) = 1 := by
     rw [← signSL_mul S T hS hT, map_mul, h, ← map_mul, signSL_mul_self, map_one]
-  obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.2 hU
+  obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 hU
   have hj : ∃ j, j ∉ symmDiff S T := by
     by_contra hall
     push Not at hall

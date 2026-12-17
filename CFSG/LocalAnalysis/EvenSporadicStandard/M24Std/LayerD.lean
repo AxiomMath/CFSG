@@ -158,7 +158,7 @@ theorem centralizer_quot_eq : centralizer ({zt hs hBL hD} : Set (egQD D)) =
     obtain ⟨l, hlL, hm | hm⟩ := Octad.exists_of_comm hs hmz
     · have hlN : l ∈ normalizer (D : Set G) := hm ▸ hmN
       have hlH := mem_egNL_of hs hBL hb hD hlL hlN
-      refine mem_sup_left ⟨⟨l, hlH⟩, ?_⟩
+      refine Subgroup.mem_sup_left ⟨⟨l, hlH⟩, ?_⟩
       show (QuotientGroup.mk ⟨l, hHN hlH⟩ : egQD D) = QuotientGroup.mk ⟨n, hnN⟩
       refine QuotientGroup.eq.2 (mem_subgroupOf.2 ?_)
       show l⁻¹ * n ∈ D
@@ -184,7 +184,7 @@ theorem centralizer_quot_eq : centralizer ({zt hs hBL hD} : Set (egQD D)) =
         rw [e2]
         exact hnd
       rw [e]
-      exact mul_mem (mem_sup_left ⟨⟨l, hlH⟩, rfl⟩) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ⟨⟨l, hlH⟩, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers _))
   · rintro _ ⟨y, rfl⟩
     exact mem_centralizer_singleton_iff.2 (psi_comm hs hBL hD y)
   · rw [zpowers_le]

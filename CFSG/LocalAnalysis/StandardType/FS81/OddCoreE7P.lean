@@ -219,7 +219,7 @@ theorem sgnOn_pair_comm {k : ℕ} {i j l : Fin k} (hij : i ≠ j) (hil : i ≠ l
     rw [Equiv.swap_apply_right]
     simp [sgnOn, hjl, Ne.symm hjl, Ne.symm hij]
   rw [Equiv.swap_apply_of_ne_of_ne hxj hxl]
-  have h1 := sign_mul_self (isSign_sgnOn {i, l}) x
+  have h1 := IsSign.mul_self (isSign_sgnOn {i, l}) x
   rw [h1]
   simp [sgnOn, hxj, hxl]
 
@@ -339,7 +339,7 @@ theorem e7_eq_one_of_fix {Xg Mg : Subgroup (GL (Fin (7 + 1)) (ZMod 3))}
     rw [mem_fixE0, hy]
     exact spMat_mulVec_e0 (Equiv.swap_apply_of_ne_of_ne (hne01 j hj).1.symm (hne01 k hk).1.symm) rfl
   have hxx : x * x = 1 := gl_mul_self hx (by rw [one_mul]) (fun t => by
-    simpa using sign_mul_self (isSign_sgnOn {i, k}) t)
+    simpa using IsSign.mul_self (isSign_sgnOn {i, k}) t)
   have hyy : y * y = 1 := gl_mul_self hy (Equiv.swap_mul_self j k) (fun _ => by simp)
   have hc := hcomm x y ⟨hxX, hxe⟩ ⟨hyX, hye⟩ hxx hyy
   have hmat : ((x * y * x * y : GL (Fin (7 + 1)) (ZMod 3)) : Matrix (Fin 8) (Fin 8) (ZMod 3)) =

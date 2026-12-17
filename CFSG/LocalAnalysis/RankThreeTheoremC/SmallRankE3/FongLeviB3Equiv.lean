@@ -34,7 +34,7 @@ theorem b3_leviSurj_of_equiv {A : Type} [Group A] [Finite A] {K K₀ B : Subgrou
     rw [← hPK₀, h, Subgroup.map_top, hrange]
   obtain ⟨hPI, -⟩ := CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.borel_overgroups P hB
   have hIne : (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.borelCuts F P).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hempty
     apply hP
     rw [hPI, hempty, CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.flagStabilizer_empty]

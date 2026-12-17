@@ -446,3 +446,69 @@ public theorem CFSG.blockElementaryMap_finrank
     (i : ι) (t : ι) :
     finrank R (blockElementaryMap A i t) = finrank R (A i) * finrank R (A t) := by
   rw [LinearEquiv.finrank_eq (blockElementaryMap_iso _ hA _ _), Module.finrank_linearMap]
+
+namespace CFSG
+
+public lemma ggOmegaBlk_toLinAlgEquiv'_eq_toLin' {K : Type} [Field K] {ι : Type}
+    [Fintype ι] [DecidableEq ι] (M : Matrix ι ι K) :
+    Matrix.toLinAlgEquiv' M = Matrix.toLin' M := by
+  apply LinearMap.ext
+  intro v
+  rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+
+end CFSG
+
+namespace CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open Matrix
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem scalar_fin_mulVec (c : K) (v : Fin n → K) : Matrix.scalar (Fin n) c *ᵥ v = c • v := by
+  funext i
+  simp [scalar_apply, mulVec_diagonal]
+
+end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
+open Matrix
+
+public lemma mem_stabilizer_span_singleton_iff_C01 {r : ℕ} {K : Type} [Field K]
+    {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} (hA : Function.Injective A.mulVec)
+    {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) :
+    (Submodule.span K {v}).map (Matrix.mulVecLin A) = Submodule.span K {v} ↔
+      ∃ c : K, A *ᵥ v = c • v := by
+  rw [Submodule.map_span, Set.image_singleton, Matrix.mulVecLin_apply]
+  have hAv : A *ᵥ v ≠ 0 := fun h => hv (hA (by rw [h, Matrix.mulVec_zero]))
+  constructor
+  · intro h
+    have hmem : A *ᵥ v ∈ Submodule.span K {v} := by
+      rw [← h]
+      exact Submodule.mem_span_singleton_self (A *ᵥ v)
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
+    exact ⟨c, hc.symm⟩
+  · rintro ⟨c, hc⟩
+    have hc0 : c ≠ 0 := fun hcz => hAv (by rw [hc, hcz, zero_smul])
+    rw [hc]
+    exact Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc0) v
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
+
+namespace CFSG
+
+public lemma tbl_eps_mul_one_sub {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
+    {ε : Matrix ι ι F} (h : IsIdempotentElem ε) : ε * (1 - ε) = 0 := by
+  rw [Matrix.mul_sub, Matrix.mul_one, h.eq, sub_self]
+
+end CFSG
+
+namespace CFSG
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem excTw_pow_sq_apply {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ 2) (k : ℕ) (c : K) :
+    (φ ^ k) c = c ^ (2 ^ k) := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
+
+end CFSG

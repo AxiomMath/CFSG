@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.FusionSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.FusionW3Cover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.FusionW3Card
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44ReifartTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -178,7 +179,7 @@ theorem ds81Lemma55Fusion_of_w3 (hT3 : BabyTableIII) (h3 : TwoBLocalFourW3) :
       calc t1 = (z * z) * t1 := by rw [d.z_mul_self, one_mul]
         _ = z * (z * t1) := by rw [mul_assoc]
         _ = z * t := by rw [← h2]
-    exact ht1pair (h3' ▸ mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers t)))
+    exact ht1pair (h3' ▸ mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers t)))
 
 end Certified
 

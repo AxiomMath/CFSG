@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeARecognition
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_blockSL_neg_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {m : ℕ} (
     apply hinj
     simp only [MonoidHom.comp_apply, map_mul, map_one]
     exact haa
-  rcases sl2_sq_eq_one h2 hAA with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hAA with h | h
   · exfalso
     subst h
     rw [map_one, map_one, orderOf_one] at ha2

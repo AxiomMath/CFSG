@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionEightCentralizer
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -146,9 +149,9 @@ theorem sylow_quaternion_eight_odd_character_zero_on_order_four {G : Type*}
   have hquaternionOrder : orderOf (isomorphism originalMember) = 4 := by
     rw [isomorphism.orderOf_eq, ← Subgroup.orderOf_coe originalMember]
     change orderOf ((member : centralizer) : G) = 4
-    rw [Subgroup.orderOf_coe, ← orderOf_eq_of_isConj hconj, horder]
+    rw [Subgroup.orderOf_coe, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj, horder]
   have hmemberConj : IsConj (member : centralizer) ((member : centralizer) * localInvolution) := by
-    have hmapped := isConj_map_group_hom embedding
+    have hmapped := isConj_hom embedding
       (quaternionEight_four_isConj_translate (isomorphism originalMember) hquaternionOrder)
     have hfirst : embedding (isomorphism originalMember) = (member : centralizer) := by
       apply Subtype.ext

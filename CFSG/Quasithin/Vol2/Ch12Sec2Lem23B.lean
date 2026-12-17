@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.AutOnCard
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem23A
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22D
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22P
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -250,7 +251,7 @@ theorem rR_inf_V (e : Extra3 T L V H P U I h) : rR V H P ⊓ V = V ⊓ pCoreOf 2
 
 theorem rR_le_T (h331 : Stmt3_3_1) (e : Extra3 T L V H P U I h) : rR V H P ≤ T := by
   obtain ⟨hHs, -⟩ := e.pre
-  exact fun x hx => pCoreOf_two_le_of_isSylowTwoOf (Lem7.minParabolic h331 e.hyp hHs).isSylow
+  exact fun x hx => F53Push.pCoreOf_le_of_sylow (Lem7.minParabolic h331 e.hyp hHs).isSylow
     (e.W_le_center hx.1).1
 
 theorem rR_elem (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I h) :
@@ -318,7 +319,7 @@ theorem comm_CT_mem_rR (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V
   have hP1 : P ≠ ⊥ := fun h0 => hh1 (by rw [h0] at hhP; exact Subgroup.mem_bot.mp hhP)
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hΦP : Φ ≤ P := frattini_map_le P
   have hcommW := e.comm_mem_W h331 h1222
   have hΦQ : Φ ≤ Subgroup.normalizer (Q : Set G) := e.frattini_le_normalizer_CT h331 h1222
@@ -366,7 +367,7 @@ theorem card_rR (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U 
   have hV2 : ∀ x ∈ V, x ^ 2 = 1 := fun x hx => by simpa using congrArg Subtype.val (hV2' ⟨x, hx⟩)
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hT2 : IsPGroup 2 ↥T := hmin.isSylow.2.1
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hHO : H ≤ Subgroup.normalizer ((pCoreOf 2 H : Subgroup G) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hWT : W ≤ T := fun w hw => hQT (e.W_le_center hw).1
@@ -382,7 +383,7 @@ theorem card_rR (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U 
       have := (Subgroup.mem_normalizer_iff.mp (hHO (hPH hhP)) _).mp hx'
       simpa [mul_assoc] using this
     exact Subgroup.subset_closure ⟨h⁻¹, P.inv_mem hhP, v', ⟨hv', hv'Q⟩, rfl⟩
-  obtain ⟨v, hvV, hvO⟩ := IsConcreteLE.not_le_iff_exists.mp hVO
+  obtain ⟨v, hvV, hvO⟩ := not_le_iff_exists_mem_notMem.mp hVO
   have hvU : v ∉ U := fun h0 => hvO (e.UO h0)
   have hUN : U ≤ Subgroup.normalizer (V : Set G) := fun x hx => hTV (hQT (e.UO hx))
   have := hcommV'
@@ -398,7 +399,7 @@ theorem card_rR (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U 
     rw [eq_bot_iff]
     refine hle.trans ?_
     rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr h0]
-  obtain ⟨u, huU, huc⟩ := IsConcreteLE.not_le_iff_exists.mp hUc
+  obtain ⟨u, huU, huc⟩ := not_le_iff_exists_mem_notMem.mp hUc
   have hcard := card_autOn_mul hWV
   rw [e.card_W h331 h1222] at hcard
   have hAW2 : IsPGroup 2 ↥(autOn W V) := by

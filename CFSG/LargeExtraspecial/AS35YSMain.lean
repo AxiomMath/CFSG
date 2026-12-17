@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.AS35YSDefs
 public import CFSG.LargeExtraspecial.AS35YSSpC
 public import CFSG.LargeExtraspecial.AS35YSU33
 public import CFSG.LargeExtraspecial.AS35YLMLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -41,9 +44,9 @@ theorem false_of_psl3_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (hnd : InspNon
   have hαt := AS35YL.conjAut_YL_fix S.LbarAsc x hxL hxL' (l := ⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩)
     hxt
   have hTT : (⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩ : S.LbarAsc) * ⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩
-      = 1 := Subtype.ext (mul_self_of_mem_DbarAsc_YL htD)
+      = 1 := Subtype.ext (asc_mul_self_of_mem htD)
   have hT1 : (⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩ : S.LbarAsc) ≠ 1 := fun h1 =>
-    (isTypeA_of_mem_DbarAsc_YL hS htD).2.1 (by
+    (AS35V.isTypeA_of_mem_DbarAsc hS htD).2.1 (by
       have := congrArg (fun y : S.LbarAsc => ((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) h1
       simpa using this)
   have hα1 := AS35YL.aut_eq_one_of_GL32_YL E _ hαk hTT hT1 hαt
@@ -96,7 +99,7 @@ theorem radSing_YS
   · intro v hv hvv
     by_contra hq
     exact hU33 G S hS hst ⟨hnd, hL⟩ (width_eq_four_of_u33_YS hS hst hnd hL) v hv
-      ((AS35YR.Frame.zmod2_cases_YR _).resolve_left hq)
+      ((zmod2_cases _).resolve_left hq)
 
 end Setting
 

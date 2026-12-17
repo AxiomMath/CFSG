@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3Field
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UHerm
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UNorm
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_model_U (σ : K ≃+* K) (hσ : ∀ c : K, σ c = c ^ p ^ f)
       (∀ c : K, Φ ≠ c • (1 : Matrix (Fin 3) (Fin 3) K)) ∧
       conjTr σ Z * S * Z = S ∧ Z ^ ℓ = 1 ∧ Z ≠ 1 ∧ Z.det = 1 ∧ Φ * Z = Z ^ Nat.card K * Φ := by
   set Q := p ^ f with hQdef
-  have hQ2 : 2 ≤ Q := two_le_of_card_eq_sq hK
+  have hQ2 : 2 ≤ Q := two_le_of_card_sq hK
   obtain ⟨ℓ, hℓ, hℓ3Q, hℓ2, hℓ3, hℓQ1, hℓQ2⟩ := exists_prime_dvd_coxeter Q hQ2 hq
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have hℓN : ¬ ℓ ∣ Nat.card K - 1 := by

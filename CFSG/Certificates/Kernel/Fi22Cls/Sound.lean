@@ -4,6 +4,12 @@ module
 public import Certificates.Data.Kernel.Fi22Cls.Check
 public import CFSG.Certificates.Kernel.Fi22S0.Sound
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,22 +21,11 @@ open CFSG.Sporadic.Fi22.S0 (nS)
 open CFSG.HardMathSupport.Foote.E27.Fi22S0 (gJ)
 open CFSG.Sporadic.Th (idx idx_one)
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem ble_iff (i k : ℕ) : Nat.ble i k = true ↔ i ≤ k := by
-  rw [Nat.ble_eq]
-
 theorem nS_eq : nS = 19683 := rfl
 
 section Count
 
 variable {G : Type*} [Group G]
-
-theorem natCard_eq_filter [Fintype G] (H : Subgroup G) [DecidablePred (· ∈ H)] :
-    Nat.card H = (Finset.univ.filter (· ∈ H)).card := by
-  rw [← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by simp)
 
 theorem card_eq_conj [Fintype G] [DecidableEq G] (T : Subgroup G) (x : G) [DecidablePred (· ∈ T)]
     [DecidablePred (· ∈ T ⊓ Subgroup.centralizer ({x} : Set G))] :
@@ -74,16 +69,6 @@ theorem card_eq_conj [Fintype G] [DecidableEq G] (T : Subgroup G) (x : G) [Decid
       simpa using hm
     · intro a _ b _ e
       exact mul_left_cancel e
-
-theorem card_le_mul_of_conj [Finite G] (T : Subgroup G) (x : G) (S : Finset G)
-    (hS : ∀ t ∈ T, t * x * t⁻¹ ∈ S) :
-    Nat.card T ≤ S.card * Nat.card ↥(T ⊓ Subgroup.centralizer ({x} : Set G)) := by
-  classical
-  have := Fintype.ofFinite G
-  rw [natCard_eq_filter T, natCard_eq_filter (T ⊓ _), card_eq_conj T x]
-  refine Nat.mul_le_mul_right _ (Finset.card_le_card fun y hy => ?_)
-  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hy
-  exact hS t (Finset.mem_filter.1 ht).2
 
 theorem mul_card_le_of_conj [Finite G] (T : Subgroup G) (x : G) {k : ℕ} (ts : ℕ → G)
     (hts : ∀ m < k, ts m ∈ T)
@@ -146,10 +131,10 @@ theorem tmF_eq (hT : TabData g P Lt nS 3) (hpar : ∀ i < nS, (P[i]!).1 = pp i �
     intro a ha han b hb
     have e : tmF pp pj lt (f + 1) a b =
         strictN (pp a) fun p => nIf(Nat.blt p a, lt (pj a) (tmF pp pj lt f p b), b) := rfl
-    rw [e, strictN_eq]
+    rw [e, KS.QMdlK.strictN_q]
     obtain ⟨e1, e2⟩ := hpar a han
     by_cases hp : pp a < a
-    · have hb' : Nat.blt (pp a) a = true := (blt_iff _ _).2 hp
+    · have hb' : Nat.blt (pp a) a = true := (cent_blt _ _).2 hp
       rw [hb']
       have hp' : (P[a]!).1 < a := by rw [e1]; exact hp
       have hpos : 0 < a := by omega
@@ -161,7 +146,7 @@ theorem tmF_eq (hT : TabData g P Lt nS 3) (hpar : ∀ i < nS, (P[i]!).1 = pp i �
     · have hb' : Nat.blt (pp a) a = false := by
         cases h : Nat.blt (pp a) a
         · rfl
-        · exact absurd ((blt_iff _ _).1 h) hp
+        · exact absurd ((cent_blt _ _).1 h) hp
       rw [hb']
       have hp' : ¬(P[a]!).1 < a := by rw [e1]; exact hp
       rw [tabMul]
@@ -185,7 +170,7 @@ theorem rho_of_rhoC (hT : TabData g P Lt nS 3)
     (hL : ∀ j < 3, ∀ i < nS, (Lt[j]!)[i]! = lt j i) {ρ : ℕ} (hρ : ρ < nS)
     (h : rhoC pp pj lt ρ = true) : ρ ≠ 0 ∧ tabMul P Lt ρ (tabMul P Lt ρ ρ) = 0 := by
   unfold rhoC at h
-  simp only [bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h
+  simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, nat_beq_iff] at h
   obtain ⟨h0, h1⟩ := h
   have hm := (hT.mul ρ hρ ρ hρ).1
   rw [tm_eq hT hpar hL hρ hρ, tm_eq hT hpar hL hρ hm] at h1
@@ -196,7 +181,7 @@ theorem gen_of_genC (hpar : ∀ i < nS, (P[i]!).1 = pp i ∧ (P[i]!).2 = pj i) {
     gi j < nS ∧ tabElt g P (gi j) = g j := by
   unfold genC at h
   have h' := CFSG.KS.allN_spec h j hj
-  simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h'
+  simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, nat_beq_iff] at h'
   obtain ⟨h0, h1, h2, h3⟩ := h'
   obtain ⟨e1, e2⟩ := hpar (gi j) (by rw [nS_eq]; exact h1)
   have hp : (P[gi j]!).1 < gi j := by rw [e1, h2]; exact h0
@@ -210,18 +195,18 @@ theorem comm_ge_of_closC [Finite G] (hT : TabData g P Lt nS 3)
     ρ < nS ∧ 2187 ≤ tabComm P Lt nS ρ := by
   classical
   unfold closC at hcl
-  simp only [bRec_and, Bool.and_eq_true, ble_iff, blt_iff, beq_iff] at hcl
+  simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, ble_iff, cent_blt, nat_beq_iff] at hcl
   obtain ⟨hc9, hpc, hXp, hall⟩ := hcl
   have hu : ∀ u < c, X u < nS ∧ ∀ j < 3, q u j < c ∧
       tm pp pj lt (gi j) (X u) = tm pp pj lt (X (q u j)) (gi j) := by
     intro u hu
     have h1 := CFSG.KS.allBlk_spec hall u hu
-    rw [Nat.add_eq, Nat.zero_add, sB_eq] at h1
-    simp only [Bool.and_eq_true, blt_iff] at h1
+    rw [Nat.add_eq, Nat.zero_add, KS.PackFld.strictB_eqP] at h1
+    simp only [Bool.and_eq_true, cent_blt] at h1
     refine ⟨by rw [nS_eq]; exact h1.1, fun j hj => ?_⟩
     have h2 := CFSG.KS.allBlk_spec h1.2 j hj
-    rw [Nat.add_eq, Nat.zero_add, sB_eq, sB_eq] at h2
-    simp only [Bool.and_eq_true, blt_iff, beq_iff] at h2
+    rw [Nat.add_eq, Nat.zero_add, KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP] at h2
+    simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h2
     exact h2
   have hρ : ρ < nS := by rw [← hXp]; exact (hu p hpc).1
   obtain ⟨T, hTm, hTc⟩ := hT.exists_subgroup (by rw [nS_eq]; norm_num)
@@ -242,7 +227,7 @@ theorem comm_ge_of_closC [Finite G] (hT : TabData g P Lt nS 3)
     rintro _ ⟨⟨j, hj⟩, rfl⟩
     exact mem_setStab (hgS j hj)
   have hρS : tabElt g P ρ ∈ S := Finset.mem_image.2 ⟨p, by simpa using hpc, by rw [hXp]⟩
-  have hle := card_le_mul_of_conj T (tabElt g P ρ) S fun t ht => (hTK ht _).1 hρS
+  have hle := card_le_mul_card_centralizer T (tabElt g P ρ) S fun t ht => (hTK ht _).1 hρS
   rw [hT.card_subgroup hTm, hT.card_inf_centralizer hTm hρ] at hle
   have hSc : S.card ≤ 9 := le_trans Finset.card_image_le (by rw [Finset.card_range]; exact hc9)
   have h9 := le_trans hle (Nat.mul_le_mul_right _ hSc)
@@ -258,14 +243,14 @@ theorem comm_le_of_conjgC [Finite G] (hT : TabData g P Lt nS 3)
     intro m hm9
     have h1 := h m hm9
     unfold conjgC at h1
-    rw [sB_eq, sB_eq] at h1
+    rw [KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP] at h1
     rcases m with _ | m
-    · simp only [bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h1
+    · simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, nat_beq_iff] at h1
       exact ⟨by rw [nS_eq]; exact h1.1, by rw [nS_eq]; exact h1.2.1, Or.inl rfl, h1.2.2.2⟩
     · have hb : Nat.beq (m + 1) 0 = false := rfl
       have hs : Nat.sub (m + 1) 1 = m := Nat.add_sub_cancel m 1
       rw [hb, hs] at h1
-      simp only [bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h1
+      simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, nat_beq_iff] at h1
       exact ⟨by rw [nS_eq]; exact h1.1, by rw [nS_eq]; exact h1.2.1, Or.inr h1.2.2.1, h1.2.2.2⟩
   have hmono : ∀ a b, a < b → b < 9 → cx a < cx b := by
     intro a b hab hb
@@ -310,7 +295,7 @@ theorem ent_letT (P S l x : ℕ) : ent (letT P S l) x = CFSG.KS.Fi22L.LJk P S l 
 theorem wordK_succ (LT w : ℕ → ℕ) (m s K : ℕ) :
     wordK LT w (m + 1) s K = mapK (LT (w s)) (wordK LT w m (s + 1) K) := by
   change strictN (wordK LT w m (Nat.succ s) K) (fun K' => strictN (LT (w s)) fun T => mapK T K') = _
-  rw [strictN_eq, strictN_eq]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
 
 theorem wordK_keyOf {LT w : ℕ → ℕ} {lJ : ℕ → J} :
     ∀ (m s : ℕ), (∀ t, s ≤ t → t < s + m → RepE (LT (w t)) (lJ (w t))) → ∀ h : J,
@@ -348,7 +333,7 @@ theorem eK_keyOf {gt pp pj : ℕ → ℕ} {P : Array (ℕ × ℕ)} {Lt : Array (
       rw [hb]
       change strictN (pp i) (fun p => strictN (eK gt pp pj f p (keyOf h)) fun K' =>
           strictN (gt (pj i)) fun T => mapK T K') = _
-      rw [strictN_eq, strictN_eq, strictN_eq]
+      rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
       obtain ⟨e1, e2⟩ := hpar i hin
       obtain ⟨hp, hj⟩ := hT.par_lt i hpos hin
       rw [e1] at hp
@@ -374,15 +359,15 @@ theorem conj_of_conjC {rep cls wo wd LT glob key gt pp pj : ℕ → ℕ} {k0 l :
       wordJ lJ wd (wo l) (wo (l + 1) - wo l) * tabElt gJ P (rep l) =
         tabElt gJ P (glob (cls l)) * wordJ lJ wd (wo l) (wo (l + 1) - wo l) := by
   unfold conjC at h
-  rw [sB_eq, sB_eq, sB_eq, sB_eq, sB_eq] at h
-  simp only [bRec_and, Bool.and_eq_true, blt_iff, ble_iff, beq_iff] at h
+  rw [KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP] at h
+  simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, ble_iff, nat_beq_iff] at h
   obtain ⟨hr, hk, hse, hwd, he⟩ := h
   have hr' : rep l < nS := by rw [nS_eq]; exact hr
   have hwd' : ∀ t, wo l ≤ t → t < wo (l + 1) → wd t < 32 := by
     intro t h1 h2
     have := CFSG.KS.allBlk_spec hwd (t - wo l) (by change t - wo l < wo (l + 1) - wo l; omega)
     rw [Nat.add_eq, Nat.add_sub_cancel' h1] at this
-    exact (blt_iff _ _).1 this
+    exact (cent_blt _ _).1 this
   have hw : ∀ t, wo l ≤ t → t < wo l + (wo (l + 1) - wo l) → RepE (LT (wd t)) (lJ (wd t)) :=
     fun t h1 h2 => hL _ (hwd' t h1 (by omega))
   have hρ := hglob _ hk

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.Centralizers
 public import CFSG.Quasithin.Background.SmithB42Tits
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -89,7 +90,7 @@ theorem twoF4_vertex
   rw [CFSG.Quasithin.pCoreOf_twoF4H] at hE hF hPF hPP hEZ hcfix
   have hZ : ∀ w, w ∈ CFSG.Open.quasithinOmegaOneCenter (twoF4H ⊓ twoF4N) ↔
       w ∈ zpowers titsZ := fun w => by
-    rw [CFSG.Quasithin.mem_omegaOneCenter_twoF4HN_iff, mem_zpowers_of_orderOf_two orderOf_titsZ]
+    rw [CFSG.Quasithin.mem_omegaOneCenter_twoF4HN_iff, Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_titsZ]
   have hEmem : ∀ x, x ∈ E ↔ x ∈ twoF4P ∧ ∀ y ∈ twoF4P, x * y * x⁻¹ * y⁻¹ ∈ zpowers titsZ :=
     fun x => by simp only [hE, hZ]
   have hEeq : hatE = E := by
@@ -140,7 +141,7 @@ theorem tits_vertex_hatE
   rw [CFSG.Quasithin.pCoreOf_titsH] at hE hF hPF' hPP hEZ hj htr hcfix
   have hZ : ∀ w, w ∈ CFSG.Open.quasithinOmegaOneCenter (titsH ⊓ titsN) ↔
       w ∈ zpowers titsZ := fun w => by
-    rw [CFSG.Quasithin.mem_omegaOneCenter_titsHN_iff, mem_zpowers_of_orderOf_two orderOf_titsZ]
+    rw [CFSG.Quasithin.mem_omegaOneCenter_titsHN_iff, Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_titsZ]
   have hP : Nat.card twoF4P = 1024 := (pCore_twoF4H).2.1
   have hE32 : 32 ≤ Nat.card hatE := by omega
   have hle : hatE ≤ E := fun x hx => by
@@ -200,7 +201,7 @@ theorem comm_hatE
       fun x hx y hy h => hne ⟨x, hx, y, hy, h⟩
     have hle : hatE ≤ zpowers titsZ := fun x hx => hEZ x hx fun y hy => by
       have hc := ((hEmem x).1 hx).2 y (CFSG.Quasithin.le_extSub hy)
-      rcases (mem_zpowers_of_orderOf_two orderOf_titsZ).1 hc with h1 | h1
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_titsZ).1 hc with h1 | h1
       · calc x * y = x * y * x⁻¹ * y⁻¹ * y * x := by group
           _ = y * x := by rw [h1]; group
       · exact absurd h1 (hne' x hx y hy)
@@ -224,7 +225,7 @@ theorem titsZ_mem_hatE
 theorem twoF4H_le_normalizer_hatE
     : twoF4H ≤ normalizer (hatE : Set (Equiv.Perm (Fin 1755))) := by
   intro h hh
-  apply CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4
+  apply mem_normalizer_of_forall
   intro e he
   obtain ⟨heP, hc⟩ := (twoF4_vertex.1 e).1 he
   rw [twoF4_vertex.1]
@@ -250,7 +251,7 @@ theorem twoF4H_centralizer_hatE_le
   set Y := twoF4H ⊓ centralizer (hatE : Set (Equiv.Perm (Fin 1755))) with hYdef
   have hYn : twoF4H ≤ normalizer (Y : Set (Equiv.Perm (Fin 1755))) := by
     intro h hh
-    apply CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4
+    apply mem_normalizer_of_forall
     intro y hy
     obtain ⟨hyH, hyC⟩ := mem_inf.1 hy
     refine mem_inf.2 ⟨mul_mem (mul_mem hh hyH) (inv_mem hh), mem_centralizer_iff.2 fun e he => ?_⟩

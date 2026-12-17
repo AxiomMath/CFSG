@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -202,15 +203,6 @@ theorem conj_mem_blockAlt {w : Perm Pt} (hw : w ∈ wr) {i : ZMod 3} {h : Perm P
     simp
   · rw [Perm.mem_alternatingGroup] at hev ⊢
     simp [hev]
-
-theorem mem_alternatingGroup_of_pow_eq_one {α : Type*} [Fintype α] [DecidableEq α]
-    {g : Perm α} {n : ℕ} (hn : Odd n) (h : g ^ n = 1) : g ∈ alternatingGroup α := by
-  rw [Perm.mem_alternatingGroup]
-  have h1 : Perm.sign g ^ n = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2, hn.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 theorem shiftPerm_single_mem_blockAlt (i : ZMod 3) (c : ZMod 5) :
     shiftPerm (Pi.single i c) ∈ blockAlt i := by

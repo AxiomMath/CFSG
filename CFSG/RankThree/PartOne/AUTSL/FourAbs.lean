@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S15K.ReflGroup
 public import CFSG.RankThree.PartOne.S12.InvolAbelian
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -202,15 +203,6 @@ theorem perm_unique (hℓ : Function.Injective ℓ) {x : MulAut M} {π π' : Per
     (h : ∀ i, (ℓ i).map x.toMonoidHom = ℓ (π i))
     (h' : ∀ i, (ℓ i).map x.toMonoidHom = ℓ (π' i)) : π = π' :=
   Equiv.ext fun i => hℓ ((h i).symm.trans (h' i))
-
-theorem map_mul_eq (H : Subgroup M) (x y : MulAut M) :
-    H.map (x * y).toMonoidHom = (H.map y.toMonoidHom).map x.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem map_one_eq (H : Subgroup M) : H.map (1 : MulAut M).toMonoidHom = H := by
-  ext x
-  simp
 
 noncomputable def lineHomOn (hℓ : Function.Injective ℓ) (X : Subgroup (MulAut M))
     (hX : ∀ x ∈ X, LineMono ℓ x) : X →* Perm (Fin 3) where

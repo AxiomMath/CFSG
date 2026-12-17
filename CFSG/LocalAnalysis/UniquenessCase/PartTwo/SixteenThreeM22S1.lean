@@ -65,7 +65,7 @@ private theorem s168e3_m22_s1_false_of_data
   let W := Vtil V₀ V hV
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   let A : Subgroup (MulAut W) := Mbar D.M V₀ V hV
-  have hW : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcomm : commSub (⊤ : Subgroup W) H = ⊤ := by
     simpa [wTil, H, W, lBar] using wTil_eq_top_of_case163_2 c.conc hs
   have hirrPair : commSub (commSub (⊤ : Subgroup W) H) H = commSub (⊤ : Subgroup W) H ∧
@@ -132,7 +132,7 @@ theorem s168e3_m22_s1_false
   classical
   let W := Vtil V₀ V hV
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
-  have hW : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcomm : commSub (⊤ : Subgroup W) H = ⊤ := by
     simpa [wTil, H, W, lBar] using wTil_eq_top_of_case163_2 c.conc hs
   have hH : IsSpor H .M22 := by simpa [H] using hL

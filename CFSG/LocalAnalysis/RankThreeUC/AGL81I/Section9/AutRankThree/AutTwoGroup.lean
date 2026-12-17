@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
 public import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoPrimeOrderSolvability
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -108,19 +109,6 @@ private lemma card_mulAut_quot [Finite C] (hC : IsPGroup 2 C)
     (center_quot_sq_eq_one hsq) hn, hn]
   interval_cases n <;> simp [Fin.prod_univ_succ]
 
-private lemma prime_eq_of_dvd_20160 {d : ℕ} (hd : d.Prime) (h : d ∣ 20160) :
-    d = 2 ∨ d = 3 ∨ d = 5 ∨ d = 7 := by
-  have h' : d ∣ 2 ^ 6 * 3 ^ 2 * 5 * 7 := h
-  have hq : ∀ q : ℕ, q.Prime → ∀ k, d ∣ q ^ k → d = q := fun q hq k hk =>
-    (Nat.prime_dvd_prime_iff_eq hd hq).1 (hd.dvd_of_dvd_pow hk)
-  rcases (Nat.Prime.dvd_mul hd).1 h' with h1 | h7
-  · rcases (Nat.Prime.dvd_mul hd).1 h1 with h2 | h5
-    · rcases (Nat.Prime.dvd_mul hd).1 h2 with h3 | h4
-      · exact Or.inl (hq 2 Nat.prime_two 6 h3)
-      · exact Or.inr (Or.inl (hq 3 Nat.prime_three 2 h4))
-    · exact Or.inr (Or.inr (Or.inl (hq 5 (by norm_num) 1 (by simpa using h5))))
-  · exact Or.inr (Or.inr (Or.inr (hq 7 (by norm_num) 1 (by simpa using h7))))
-
 private lemma exists_unique_fixed {E : Type*} [Group E] [Finite E] (hE : Nat.card E = 16)
     {g : MulAut E} (hg : orderOf g = 7) :
     ∃ u : E, u ≠ 1 ∧ g u = u ∧ ∀ e : E, g e = e → e = 1 ∨ e = u := by
@@ -198,14 +186,14 @@ private lemma isSolvable_range [Finite C] (hC : IsPGroup 2 C) (hZ : IsCyclic (Su
   · refine CFSG.SignalizerFunctor.Helpers.two_prime_order_solvable _ 2 7 Nat.prime_two
       (by norm_num) fun d hd hdR => ?_
     have hd168 := hdR.trans (hdvd.trans h168)
-    rcases prime_eq_of_dvd_20160 hd (hd168.trans (by norm_num)) with h | h | h | h
+    rcases prime_dvd_L34 hd (hd168.trans (by norm_num)) with h | h | h | h
     · exact Or.inl h
     · exact absurd (h ▸ hdR) h3R
     · subst h; omega
     · exact Or.inr h
   · refine CFSG.SignalizerFunctor.Helpers.two_prime_order_solvable _ 2 5 Nat.prime_two
       (by norm_num) fun d hd hdR => ?_
-    rcases prime_eq_of_dvd_20160 hd (hdR.trans (hdvd.trans h20160)) with h | h | h | h
+    rcases prime_dvd_L34 hd (hdR.trans (hdvd.trans h20160)) with h | h | h | h
     · exact Or.inl h
     · exact absurd (h ▸ hdR) h3R
     · exact Or.inr h

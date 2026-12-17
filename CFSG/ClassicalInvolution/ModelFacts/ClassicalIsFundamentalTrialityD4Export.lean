@@ -89,7 +89,7 @@ theorem exists_datum_conj_perfect (hp : p ≠ 2)
   set M := torusGroup t.tag k ⊔ rootSpan t.tag k (kernelRoots χ) with hM_def
   have hMeq : toralRootGroup t.tag k a = M := by rw [toralRootGroup, hker]
   have hMG : M ≤ adjointGroup t.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMZ : ∀ y ∈ M, rootDiagUnit t.tag a * y * (rootDiagUnit t.tag a)⁻¹ = y := fun y hy =>
     (mem_toralCentralizer.1 (toralRootGroup_le a (hMeq ▸ hy))).2
   have hD : (adjointGroup t.tag k).map (MulAut.conj (diagramMap t k)).toMonoidHom =
@@ -184,7 +184,7 @@ theorem d4_kernelRoots_nonempty {r : SignRep .D4} (hr : r ∈ d4SignDiagramReps)
     rcases hm with rfl | rfl <;> decide +kernel
   simp only [List.any_eq_true, List.mem_range] at h1
   obtain ⟨j, hj, hker⟩ := h1
-  exact ⟨_, (mem_kernelRoots_iff d4Certificate_check).2 ⟨j, hj, rfl, hker⟩⟩
+  exact ⟨_, (mem_kernelRoots_iff CertificateChecks.Batch113.d4Certificate_check).2 ⟨j, hj, rfl, hker⟩⟩
 
 theorem d4_exists_datum_conj_perfect (hp : p ≠ 2)
     (hk : letI := ZMod.algebra k p; Algebra.IsAlgebraic (ZMod p) k) {e : ℕ} (he : 1 ≤ e)

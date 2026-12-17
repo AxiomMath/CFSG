@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.PermCent.Sp6E4QuatTwin
 public import CFSG.Certificates.Kernel.PermCent.Sp6E4Sound
+import CFSG.Shared.Certificates.Kernel.PermCent.CVSound
 
 public section
 

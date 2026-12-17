@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Sporadic.Co2Rank3.CheckInputs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Co2R3KSnd.OrbReplay
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -28,7 +29,7 @@ private theorem anyRootK_spec : ∀ (roots : List (Nat × Nat)) {v : Nat},
     cases hb : Nat.beq r.1 v
     · obtain ⟨r', hr', e'⟩ := anyRootK_spec rs (h2 hb)
       exact ⟨r', List.mem_cons_of_mem _ hr', e'⟩
-    · exact ⟨r, List.mem_cons_self .., beq_iff_eq.2 (beq_t hb)⟩
+    · exact ⟨r, List.mem_cons_self .., beq_iff_eq.2 (Nat.eq_of_beq_eq_true hb)⟩
 
 private theorem rootsK_spec {L : Nat} : ∀ {roots : List (Nat × Nat)}, rootsK L roots = true →
     ∀ r ∈ roots, r.1 < 2300 ∧ at12 L r.1 = r.1 ∧
@@ -42,12 +43,12 @@ private theorem rootsK_spec {L : Nat} : ∀ {roots : List (Nat × Nat)}, rootsK 
           (Nat.beq (at12 L r.1) r.1))
         (Nat.blt r.1 2300) := rfl
     rw [e] at h
-    obtain ⟨h1, h'⟩ := band_true h
-    obtain ⟨h2, h''⟩ := band_true h'
-    obtain ⟨h3, h4⟩ := band_true h''
+    obtain ⟨h1, h'⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h2, h''⟩ := KS.SporSch.Pf.band_t h'
+    obtain ⟨h3, h4⟩ := KS.SporSch.Pf.band_t h''
     rcases List.mem_cons.1 hr' with e' | hm
     · subst e'
-      exact ⟨blt_t h1, beq_t h2, beq_t h3⟩
+      exact ⟨KS.Co2LE.blt_lt' h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
     · exact rootsK_spec h4 r' hm
 
 private theorem foldr_cnt (f : Nat → Bool) : ∀ (n s : Nat),
@@ -71,20 +72,15 @@ theorem cntK_card (n : Nat) (f : Nat → Bool) :
   rw [Nat.zero_add] at this
   exact this
 
-theorem card_fin_eq (N : Nat) (p : Nat → Prop) [DecidablePred p] :
-    (Finset.univ.filter fun w : Fin N => p w.val).card = ((Finset.range N).filter p).card := by
-  rw [Finset.card_filter, Finset.card_filter,
-    Fin.sum_univ_eq_sum_range (fun k => if p k then 1 else 0)]
-
 theorem recOK_of_recK {m : Nat} {gens : Array (Array Nat)} {G : Nat → Nat} {L D P V : Nat}
     {roots : List (Nat × Nat)} (hgs : gens.size = m)
     (hG : ∀ k < m, gens[k]! = unpack 2300 12 (G k)) (h : recK m G L D P V roots = true) :
     recOK gens (unpack 2300 12 L, unpack 2300 12 D, unpack 2300 12 P, unpack 2300 12 V) roots =
       true := by
   unfold recK at h
-  obtain ⟨h1, h'⟩ := band_true h
-  obtain ⟨h2, h''⟩ := band_true h'
-  obtain ⟨h3, h4⟩ := band_true h''
+  obtain ⟨h1, h'⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h''⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨h3, h4⟩ := KS.SporSch.Pf.band_t h''
   unfold recOK
   dsimp only
   rw [Bool.and_eq_true, Bool.and_eq_true]
@@ -97,27 +93,27 @@ theorem recOK_of_recK {m : Nat} {gens : Array (Array Nat)} {G : Nat → Nat} {L 
       intro x hx
       have e := allN_iff.1 (allN_iff.1 h1 k hk) x hx
       rw [strictB_eq] at e
-      obtain ⟨e1, e2⟩ := band_true e
-      have hy : at12 (G k) x < 2300 := blt_t e1
+      obtain ⟨e1, e2⟩ := KS.SporSch.Pf.band_t e
+      have hy : at12 (G k) x < 2300 := KS.Co2LE.blt_lt' e1
       rw [hG k hk, unpack12_get (G k) hx, unpack12_get L hy, unpack12_get L hx,
         Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-      exact ⟨hy, beq_t e2⟩
-    · obtain ⟨e1, e2⟩ := band_true (allN_iff.1 h2 x hx)
+      exact ⟨hy, Nat.eq_of_beq_eq_true e2⟩
+    · obtain ⟨e1, e2⟩ := KS.SporSch.Pf.band_t (allN_iff.1 h2 x hx)
       rw [unpack12_get L hx, unpack12_get D hx, Bool.and_eq_true, decide_eq_true_eq]
-      refine ⟨blt_t e1, ?_⟩
+      refine ⟨KS.Co2LE.blt_lt' e1, ?_⟩
       by_cases hd : at12 D x = 1
       · rw [ite_eq_left (beq_iff_eq.2 hd), beq_iff_eq]
-        exact beq_t ((bif_true e2).1 (beq_true hd))
+        exact Nat.eq_of_beq_eq_true ((bif_true e2).1 (Certificates.TwDce.beq_t hd))
       · rw [ite_eq_right (fun h' => hd (beq_iff_eq.1 h'))]
-        obtain ⟨f1, f'⟩ := band_true ((bif_true e2).2 (beq_false hd))
-        obtain ⟨f2, f''⟩ := band_true f'
-        obtain ⟨f3, f4⟩ := band_true f''
-        have hp : at12 P x < 2300 := blt_t f1
-        have hv : at12 V x < m := blt_t f3
+        obtain ⟨f1, f'⟩ := KS.SporSch.Pf.band_t ((bif_true e2).2 (SlpM.chk_beq_false hd))
+        obtain ⟨f2, f''⟩ := KS.SporSch.Pf.band_t f'
+        obtain ⟨f3, f4⟩ := KS.SporSch.Pf.band_t f''
+        have hp : at12 P x < 2300 := KS.Co2LE.blt_lt' f1
+        have hv : at12 V x < m := KS.Co2LE.blt_lt' f3
         rw [unpack12_get P hx, unpack12_get V hx, unpack12_get D hp, hG _ hv,
           unpack12_get (G (at12 V x)) hp, hgs]
         simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-        exact ⟨⟨⟨hp, beq_t f2⟩, hv⟩, beq_t f4⟩
+        exact ⟨⟨⟨hp, Nat.eq_of_beq_eq_true f2⟩, hv⟩, Nat.eq_of_beq_eq_true f4⟩
   · unfold labelsOK
     rw [Bool.and_eq_true, allLt_iff, List.all_eq_true]
     refine ⟨fun x hx => ?_, fun r hr => ?_⟩

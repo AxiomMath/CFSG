@@ -30,7 +30,7 @@ theorem isPiGroup_of_alt_pumpup {K : Type} [Group K] [Finite K] (hq : CFSG.Open.
   have hn5 : 5 ≤ n := SchurFacts.five_le_of_isAltType hq ⟨f⟩
   have hρ := AltFacts5.isAltRep_of_equiv f
   have hZ : IsPGroup 3 ↥(Subgroup.center K) :=
-    SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_three hcore
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hcore
   have hx3 : x ^ 3 = 1 := hx ▸ pow_orderOf_eq_one x
   have hA : ∀ a ∈ Subgroup.zpowers x, a ^ 3 = 1 := by
     intro a ha
@@ -53,9 +53,9 @@ theorem isPiGroup_of_alt_pumpup {K : Type} [Group K] [Finite K] (hq : CFSG.Open.
     exact hL
   obtain ⟨h5, ⟨g⟩⟩ := AltFacts5.component_alt Nat.prime_three (by norm_num) hρ hZ htx ht3 hL'
   obtain ⟨g5⟩ := Lemma1315b.isAltType_center_quot le_rfl hL5
-  have hfix : (τ ⟨x, Subgroup.mem_zpowers x⟩).supportᶜ.card = 5 :=
+  have hfix : (τ ⟨x, Subgroup.mem_zpowers x⟩).supportFinsetᶜ.card = 5 :=
     eq_five_of_alt_equiv (by omega) (g.symm.trans g5)
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1)
     (σ := τ ⟨x, Subgroup.mem_zpowers x⟩) (by rw [pow_one]; exact ht3)
   rw [hfix, Fintype.card_fin] at hmod
   have hn3 : n % 3 = 2 := by

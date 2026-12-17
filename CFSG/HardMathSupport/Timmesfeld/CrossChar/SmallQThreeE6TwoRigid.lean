@@ -392,9 +392,9 @@ theorem conj_uE6Two_eq_of_smul {k : Fin 4} {i j : Fin 6} (hij : i ≠ j)
     E6Pilot.e6RepConj K 2 * uE6Two k * (E6Pilot.e6RepConj K 2)⁻¹ =
       slToAdjointE6 K (tvSLWord [(i, j), (j, i)]) := by
   apply Subtype.ext
-  have h1 := canonicalRep_mul_pinnedX_mul_inv_of_charTwo (K := K) (E6Pilot.e6RepWeyl 2)
+  have h1 := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := K) (E6Pilot.e6RepWeyl 2)
     (isRoot_bE6 k) 1
-  have h2 := canonicalRep_mul_pinnedX_mul_inv_of_charTwo (K := K) (E6Pilot.e6RepWeyl 2)
+  have h2 := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := K) (E6Pilot.e6RepWeyl 2)
     (isRoot_neg_bE6 k) 1
   rw [hw] at h1
   rw [smul_neg, hw, ← hji] at h2

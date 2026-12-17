@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Alg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,12 +14,12 @@ theorem wl_cases {k : Type} [Field k] (hk : Nat.card k = 4) {m : k} (hm0 : m ≠
     (hm1 : m ≠ 1) (x : k) : x = 0 ∨ x = 1 ∨ x = m ∨ x = m + 1 := by
   have : CharP k 2 := charP_two_of_card_four_B42 hk
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have hm := sq_add_self_add_one_eq_zero_B42 hk hm0 hm1
+  have hm := sq_add_self_add_one hk hm0 hm1
   by_cases h0 : x = 0
   · exact Or.inl h0
   by_cases h1 : x = 1
   · exact Or.inr (Or.inl h1)
-  have hx := sq_add_self_add_one_eq_zero_B42 hk h0 h1
+  have hx := sq_add_self_add_one hk h0 h1
   have h : (x - m) * (x + m + 1) = 0 := by linear_combination hx - hm
   rcases mul_eq_zero.1 h with h | h
   · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h)))

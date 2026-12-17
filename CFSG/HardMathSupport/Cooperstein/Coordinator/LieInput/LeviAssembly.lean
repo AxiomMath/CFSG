@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Quotient
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.CentralLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -156,8 +158,8 @@ theorem chev_map_of_equiv {K Y : Type} [Group K] [Group Y] (π : K →* Y)
     CFSG.IsQuasisimple ↥(C.map π) ∧
       IsClassicalTwoOrG2 (↥(C.map π) ⧸ Subgroup.center ↥(C.map π)) := by
   let e' : M ≃* ↥(C.map π) := e.trans (C.equivMapOfInjective π hπ)
-  exact ⟨isQuasisimple_of_mulEquiv e' h.1,
-    isClassicalTwoOrG2_of_mulEquiv (CFSG.Quasithin.SmithC27.quotCenterCongr e') h.2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv e' h.1,
+    AGLEmbedding.isClassicalTwoOrG2_of_iso (CFSG.Quasithin.SmithC27.quotCenterCongr e') h.2⟩
 
 end Helpers
 
@@ -165,15 +167,6 @@ end Helpers
 section Decomp
 
 variable {K Y : Type} [Group K] [Group Y] (π : K →* Y) (A G : Subgroup K)
-
-theorem le_normalizer_bot (B : Subgroup K) : B ≤ Subgroup.normalizer ((⊥ : Subgroup K) : Set K) := by
-  intro x _
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_bot]
-  constructor
-  · rintro rfl; simp
-  · intro h'; simpa using h'
 
 theorem decomp_ns (hA : A ≤ Subgroup.normalizer (G : Set K))
     (hq : CFSG.IsQuasisimple ↥(G.map π) ∧

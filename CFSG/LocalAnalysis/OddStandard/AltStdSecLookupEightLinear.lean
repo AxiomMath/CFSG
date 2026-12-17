@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.RankThree.CentralLift.LinearScalarCover
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -51,19 +53,9 @@ theorem scalars_four_eq_bot [Finite K] (hK : Nat.card K = 4) : scalars 4 K = ⊥
   rw [show Nat.gcd 4 (4 - 1) = 1 from rfl, Nat.dvd_one] at h3
   exact Subgroup.eq_bot_of_card_eq _ h3
 
-theorem charP_two_of_card_four [Finite K] (hK : Nat.card K = 4) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h0
-  have h4 : (2 : K) * 2 = 0 := by
-    have e : ((4 : ℕ) : K) = 2 * 2 := by norm_num
-    rw [← e]
-    exact h0
-  exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast mul_self_eq_zero.1 h4)
-
 theorem orderOf_ne_eight_of_card_four [Finite K] (hK : Nat.card K = 4) (x : projectiveSL 4 K) :
     orderOf x ≠ 8 := by
-  have := charP_two_of_card_four hK
+  have := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   intro h8
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   have hx8 : (QuotientGroup.mk g : projectiveSL 4 K) ^ 8 = 1 := by
@@ -78,12 +70,6 @@ theorem orderOf_ne_eight_of_card_four [Finite K] (hK : Nat.card K = 4) (x : proj
     orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hg4, QuotientGroup.mk_one])
   rw [h8] at hd
   norm_num at hd
-
-theorem card_outer_dvd_four (hK : Nat.card K = 4) :
-    Nat.card (Outer (projectiveSL 4 K)) ∣ 4 :=
-  CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.higher_linear_outer_order_divides_field_gcd_bound
-    (k := K) (p := 2) (f := 2) (n := 4) Nat.prime_two (by norm_num) (by norm_num)
-    (by rw [hK]; norm_num)
 
 theorem exists_projectiveSL_of_lieModel_four {W : Type} [Group W]
     (h : Blueprint.LieModel W .PSL 4 2 2) :

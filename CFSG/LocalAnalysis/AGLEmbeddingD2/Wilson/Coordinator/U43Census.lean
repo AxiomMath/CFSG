@@ -149,8 +149,8 @@ theorem exists_gt_elemAbelian_of_u43
     {X : Type} [Group X] (e : X ≃* projSU 4 3 1)
     {D : Subgroup X} (hDe : IsElemAbelian 3 D) (hD9 : Nat.card D = 9) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ D ≤ E ∧ ¬ E ≤ D := by
-  have hsyl := uSylCheck_true
-  obtain ⟨-, -, -, -, hzc⟩ := uClassCheck_parts uClassCheck_true
+  have hsyl := KC.U43.uSylCheck_kc
+  obtain ⟨-, -, -, -, hzc⟩ := uClassCheck_parts KC.U43C.uClassCheck_kc
   have hext : uExtCheck = true := Certificates.certificate12640
   set θ : X ≃* UX := e.trans projSUEquivUX with hθ
   obtain ⟨E, hEe, hDE, hED⟩ := exists_gt_elemAbelian_UX hsyl hzc hext

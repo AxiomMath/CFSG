@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MsideR
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Unique
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaL34PUCons
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Competitor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -56,14 +59,6 @@ theorem threePrimeResidual_le_threePrimeResidual_self (H : Subgroup G) :
     exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hyH, k, hk⟩, k, hk⟩
   exact h hx
 
-theorem isPGroup_zpowers_of_pow_eq_one {X : Type*} [Group X] {p k : ℕ} {g : X}
-    (hg : g ^ p ^ k = 1) : IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨k, Subtype.ext ?_⟩
-  change (g ^ n) ^ p ^ k = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
 theorem D2AlmostSimple.eq_bot_of_le_normalizer {p : ℕ} {X : Type*} [Group X] [Finite X]
     {R : Sylow p X} {A X₀ K : Subgroup X} (hK : D2AlmostSimple p X R A X₀ K) {Y : Subgroup X}
     (hYK : K ≤ Subgroup.normalizer (Y : Set X)) (hKY : ¬ K ≤ Y) : Y = ⊥ := by
@@ -100,14 +95,6 @@ theorem D2AlmostSimple.eq_bot_of_le_normalizer {p : ℕ} {X : Type*} [Group X] [
   · exact absurd (fun k hk => by
       have : (⟨k, hk⟩ : K) ∈ Y.subgroupOf K := ht ▸ Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp this) hKY
-
-theorem mem_normalizer_inf {X : Type*} [Group X] {A B : Subgroup X} {g : X}
-    (hA : g ∈ Subgroup.normalizer (A : Set X)) (hB : g ∈ Subgroup.normalizer (B : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun hx => ⟨(hA x).mp hx.1, (hB x).mp hx.2⟩, fun hx => ⟨(hA x).mpr hx.1, (hB x).mpr hx.2⟩⟩
 
 end CFSG.AGLEmbeddingD2.Tits.MsidePrelim
 
@@ -309,7 +296,7 @@ theorem D2L34BetaConf3.eq_of_maxTwoLocal_of_cover_of_facts {d : TauCeti.ValidLie
     rw [hK₀c] at hmul
     have hidx0 : K₀.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h2 : (K₀.index * 20160).factorization 3 = 2 := by rw [hmul, hfac]
-    rw [Nat.factorization_mul hidx0 (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hidx0 (by norm_num), add_apply,
       factorization_20160_three] at h2
     have h1 := (Nat.prime_three.dvd_iff_one_le_factorization hidx0).mp h3
     omega
@@ -332,7 +319,7 @@ theorem D2L34BetaConf3.eq_of_maxTwoLocal_of_cover_of_facts {d : TauCeti.ValidLie
         have : (⟨x, hxN⟩ : N) ^ 3 ^ k = 1 := Subtype.ext (by simpa using hk)
         rw [this, map_one]
       exact le_of_isPGroup_of_not_dvd_index Nat.prime_three hidx3
-        (MsidePrelim.isPGroup_zpowers_of_pow_eq_one hpow) (Subgroup.mem_zpowers _)
+        (isPGroup_zpowers_of_pow_pow_eq_one hpow) (Subgroup.mem_zpowers _)
     rintro _ ⟨⟨x, hxN⟩, hx, rfl⟩
     obtain ⟨y, hy, hyx⟩ := hJle (Subgroup.mem_subgroupOf.mp hx)
     have : y = ⟨x, hxN⟩ := Subtype.ext hyx
@@ -349,7 +336,7 @@ theorem D2L34BetaConf3.eq_of_maxTwoLocal_of_cover_of_facts {d : TauCeti.ValidLie
       rw [← Subgroup.subgroupOf_normalizer_eq (inf_le_right.trans hJH), SetLike.mem_coe,
         Subgroup.mem_subgroupOf]
       have hjJ : (j : G) ∈ J := Subgroup.mem_subgroupOf.mp hj
-      exact mem_normalizer_inf (le_normalizer_glbPrimeCore 3 N (hJN hjJ))
+      exact mem_normalizer_inf_of_mem (le_normalizer_glbPrimeCore 3 N (hJN hjJ))
         (Subgroup.le_normalizer hjJ)
     · intro hle
       have h1 : Nat.card K ∣ Nat.card (((WN ⊓ J).subgroupOf H).map π) :=
@@ -667,8 +654,8 @@ theorem D2L34BetaConf3.normalizer_le_of_char_cover {d : TauCeti.ValidLieTypeInde
       QuotientGroup.mk' (primeComplementCore (G := H) 3) ⟨a, ha⟩ = k) :
     Subgroup.normalizer (V : Set G) ≤ H := by
   have hVC : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := V) (C.subgroupOf V)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := V) (C.subgroupOf V)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCV] at h1
   exact hVC.trans (D2L34BetaConf3.normalizer_le_of_cover hc hstr hOnly hC1 (hV.to_le hCV)
     (hAV.trans hVC) hcov)
@@ -684,8 +671,8 @@ theorem D2L34BetaConf3.normalizer_le_of_char_cover' {d : TauCeti.ValidLieTypeInd
       QuotientGroup.mk' (primeComplementCore (G := H) 3) ⟨a, ha⟩ = k) :
     Subgroup.normalizer (V : Set G) ≤ H := by
   have hVC : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := V) (C.subgroupOf V)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := V) (C.subgroupOf V)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCV] at h1
   exact hVC.trans (D2L34BetaConf3.normalizer_le_of_cover' hc hstr hOnly hC1 (hV.to_le hCV) hcov)
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Flag
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Orbit
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4TwistOuter
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -37,13 +38,6 @@ theorem tcr_set_getElem! (a : Array Bool) (b w : ℕ) :
   · rw [Array.getElem!_set!_ne a b w true (Ne.symm hw)]
     simp [hw]
 
-theorem tcr_replicate_getElem! (n i : ℕ) : (Array.replicate n false)[i]! = false := by
-  by_cases h : i < n
-  · rw [getElem!_pos (Array.replicate n false) i (by simpa using h)]
-    simp
-  · rw [getElem!_neg (Array.replicate n false) i (by simpa using h)]
-    rfl
-
 theorem tcrSetFold_getElem! (l : List ℕ) : ∀ (a : Array Bool) (i : ℕ),
     (l.foldl (fun a i => a.set! i true) a)[i]! = true ↔ (i < a.size ∧ i ∈ l) ∨ a[i]! = true := by
   induction l with
@@ -65,7 +59,7 @@ theorem tcrSetFold_getElem! (l : List ℕ) : ∀ (a : Array Bool) (i : ℕ),
 theorem tcrMaskOf_getElem! (n : ℕ) (l : List ℕ) (i : ℕ) :
     (tcrMaskOf n l)[i]! = true ↔ i < n ∧ i ∈ l := by
   unfold tcrMaskOf
-  rw [tcrSetFold_getElem!, Array.size_replicate, tcr_replicate_getElem!]
+  rw [tcrSetFold_getElem!, Array.size_replicate, replicate_false_get]
   simp
 
 theorem tcrFold_size (l : List ℕ) : ∀ (a : Array Bool),

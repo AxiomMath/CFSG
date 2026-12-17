@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Holds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GTriD4Fix
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxSymplectic
 public import CFSG.RankThree.PartOne.CTP.StdSub
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -88,7 +89,7 @@ private theorem linearImage_isComponent {G : Type} [Group G] [Finite G] {p N : �
   have hfix : (fixSubgroup φ).map e.symm.toMonoidHom =
       fixSubgroup (LinearFlag.conjAut N K D) := by
     rw [← hφ]
-    exact (fixSubgroup_congr e.symm φ).symm
+    exact (MovingAround.Inputs256k.fixSubgroup_congr_k e.symm φ).symm
   have hJT' : GLAPComponent p (fixSubgroup (LinearFlag.conjAut N K D))
       (T.map e.symm.toMonoidHom) := by
     rw [← hfix]
@@ -103,7 +104,7 @@ private theorem linearImage_isComponent {G : Type} [Group G] [Finite G] {p N : �
     (perfectInLayer_conjAut (p := p) hpk hDp) (T.map e.symm.toMonoidHom) hJT'.1 hperf
   obtain ⟨hcomp, -⟩ := glaPComponent_isComponent_of_le_layer hJT' hle
   refine ⟨hJT.1, hJT.2.1, ?_⟩
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     (Subgroup.equivMapOfInjective T e.symm.toMonoidHom e.symm.injective).symm hcomp.2.2
 
 private theorem lin_component_step {G : Type} [Group G] [Finite G] {p N : ℕ}
@@ -179,7 +180,7 @@ private theorem lin_field_layer {G : Type} [Group G] [Finite G] {p N : ℕ}
   have hfix : (fixSubgroup (TableB.projConj (LargeEvenSLGroup (Fin N) K) ⟨D, hD⟩)).map
       e.symm.toMonoidHom = fixSubgroup (LinearFlag.conjAut N K D) := by
     rw [← hφ]
-    exact (fixSubgroup_congr e.symm _).symm
+    exact (MovingAround.Inputs256k.fixSubgroup_congr_k e.symm _).symm
   refine glaLayer_eq_of_forall_map_eq inf_le_left θ hcompJ ?_
   intro K' hK'
   have hK'asm : CFSG.Assembly.IsComponentOf K'
@@ -195,7 +196,7 @@ private theorem lin_field_layer {G : Type} [Group G] [Finite G] {p N : ℕ}
   have hK'trans : CFSG.Open.IsComponentOf
       (((K'.subgroupOf L).map (piCenterQuot θ)).map e.symm.toMonoidHom)
       (fixSubgroup (LinearFlag.conjAut N K D)) := by
-    have h1 := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e.symm hK'desc
+    have h1 := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e.symm hK'desc
     rwa [hfix] at h1
   have heq : (((K'.subgroupOf L).map (piCenterQuot θ)).map e.symm.toMonoidHom) =
       (((J.subgroupOf L).map (piCenterQuot θ)).map e.symm.toMonoidHom) := by
@@ -319,11 +320,11 @@ theorem t158CompLin_of (hLM : T171Sh.LinMarking) (hMI : T158MISetup)
   have hfix : (fixSubgroup (TableB.projConj (LargeEvenSLGroup (Fin N) K) ⟨D, hD⟩)).map
       e.symm.toMonoidHom = fixSubgroup (LinearFlag.conjAut N K D) := by
     rw [← hφ]
-    exact (fixSubgroup_congr e.symm _).symm
+    exact (MovingAround.Inputs256k.fixSubgroup_congr_k e.symm _).symm
   have hT'trans : CFSG.Open.IsComponentOf
       (((J.subgroupOf L).map (piCenterQuot θ)).map e.symm.toMonoidHom)
       (fixSubgroup (LinearFlag.conjAut N K D)) := by
-    have h1 := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e.symm hTcomp
+    have h1 := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e.symm hTcomp
     rwa [hfix] at h1
   obtain ⟨hpN', h2Np, huniq, E, hEfield, hEfin, hEcard, g, hgsurj, hgker⟩ :=
     lin_field_type_data hpre hKcard hDp hcube hT'trans

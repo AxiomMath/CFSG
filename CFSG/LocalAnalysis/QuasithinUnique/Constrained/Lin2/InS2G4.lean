@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -100,12 +101,12 @@ theorem D₁_le_centralizer_K :
 
 theorem D₁_inf_K : D₁ ⊓ (conjR L t ⊔ conjR (conjR L t) x₀) = ⊥ := by
   have hB := O.base
-  have h4 : 4 ≤ 2 ^ n := two_pow_ge_four hB.hn
+  have h4 : 4 ≤ 2 ^ n := four_le_two_pow hB.hn
   rw [eq_bot_iff]
   rintro d ⟨hd, hdK⟩
   rw [Subgroup.mem_bot]
   by_contra hd1
-  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_one_lt_card (X := blockU L) (one_lt_card_blockU hB.hlin hB.hn)
+  obtain ⟨u, hu, hu1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := blockU L) (one_lt_card_blockU hB.hlin hB.hn)
   have huR : u ∈ thompsonJ S ⊓ L := ⟨hB.U₁_le_R hu, blockU_le L hu⟩
   have hcomm : d * u = u * d := by
     have := Subgroup.mem_centralizer_iff.1 (O.K_le_centralizer_R₁ hdK) u huR

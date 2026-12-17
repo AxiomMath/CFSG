@@ -165,7 +165,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
   have hT_mul : ∀ a b : A, T a * T b = T (a * b) := by
     intro a b
     ext x
-    simp only [T, Module.End.mul_eq_comp, ← Matrix.toLin'_mul]
+    simp only [T, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul]
     rfl
   have hT_sq : ∀ a : A, T a * T a = 1 := by
     intro a
@@ -174,7 +174,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
       simpa [pow_two] using hsquare a
     rw [hT_mul, hmul]
     change Matrix.toLin' (1 : Matrix (Fin 6) (Fin 6) K) = 1
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hT_comm : ∀ a b : A, T a * T b = T b * T a := by
     intro a b
@@ -195,7 +195,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
     intro a x y
     have h := ((mem_unitarySU_iff_isometry h).mp (hAS a.2)).2 x y
     have hT : ∀ z : V, T a z = ((a : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *ᵥ z :=
-      fun z => Matrix.toLin'_apply _ z
+      fun z => Matrix.mulVecLin_apply _ z
     rw [hT x, hT y]
     exact h
   have hself : ∀ (a : A) (x y : V), B (N a x) y = B x (N a y) := by
@@ -401,7 +401,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
       have h := congrArg (fun f : Module.End K (⋀[K]^3 V) =>
         f (wedge3 (K := K) (F i) (F j) (E k)))
         (hq (a : GL (Fin 6) K) a.2 (b : GL (Fin 6) K) b.2)
-      simpa using h
+      simpa [T] using h
     rw [← hdd a b i j k hij]
     exact hz
   let ω : ⋀[K]^3 V := wedge3 (K := K) (E 0) (E 1) (E 2)
@@ -523,7 +523,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
         _ = T b := by simp [N]
     have hmat : ((a : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
         ((b : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) :=
-      Matrix.toLin'.injective (by simpa [T] using hT_eq)
+      Matrix.mulVecLin_injective (by simpa only [T, Matrix.toLin'_apply'] using hT_eq)
     exact Subtype.ext (Units.ext hmat)
   have hcard : Nat.card A ≤ Nat.card (Set.range M) := by
     have hinj : Function.Injective (fun a : A => (⟨M a, Set.mem_range_self a⟩ : Set.range M)) := by

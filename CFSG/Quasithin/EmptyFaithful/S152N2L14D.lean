@@ -9,6 +9,11 @@ public import CFSG.Quasithin.EmptyFaithful.S152UAut
 public import CFSG.Quasithin.Background.E4Solv
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithful.S152N2Star
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -56,18 +61,9 @@ namespace S152N2
 variable {T Mc M : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))}
 
 omit [Finite G] in
-theorem Z_le_center (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1.2
-
-omit [Finite G] in
 theorem mem_Z_of {T : Subgroup G} {z : G} (hzT : z ∈ T) (hzc : z ∈ Subgroup.centralizer (T : Set G))
     (hz2 : z * z = 1) : z ∈ quasithinOmegaOneCenter T :=
   Subgroup.subset_closure ⟨⟨hzT, hzc⟩, by rw [sq]; exact hz2⟩
-
-omit [Finite G] in
-theorem sq_eq_one_of_V {V : Subgroup G} (hV : IsElemAbelian 2 V) {x : G} (hx : x ∈ V) :
-    x * x = 1 := CFSG.Open.IsElemAbelian.mul_self_eq_one hV hx
 
 theorem zS_le_V (hD : Data14 T Mc M B₀) : zSOf T Mc M B₀ ≤ V154 T Mc M := by
   rw [hD.zS_eq]; exact inf_le_left
@@ -81,20 +77,20 @@ theorem Z_le_zS (hD : Data14 T Mc M B₀) : quasithinOmegaOneCenter T ≤ zSOf T
   intro z hz
   rw [Subgroup.mem_centralizer_iff]
   intro p hp
-  exact Subgroup.mem_centralizer_iff.mp (Z_le_center T hz) p (P_le_T T Mc M B₀ hp)
+  exact Subgroup.mem_centralizer_iff.mp (H13.N1246.Z_le_CT T hz) p (P_le_T T Mc M B₀ hp)
 
 theorem zS_le_T (hD : Data14 T Mc M B₀) : zSOf T Mc M B₀ ≤ T := (zS_le_V hD).trans hD.V_le_T
 
 theorem zS_sq (hD : Data14 T Mc M B₀) : ∀ k ∈ zSOf T Mc M B₀, k * k = 1 := fun _ hk =>
-  sq_eq_one_of_V hD.elemAbelian (zS_le_V hD hk)
+  ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hD.elemAbelian (zS_le_V hD hk)
 
 theorem zS_elemAbelian (hD : Data14 T Mc M B₀) : IsElemAbelian 2 (zSOf T Mc M B₀) :=
-  isElemAbelian_mono151 (zS_le_V hD) hD.elemAbelian
+  HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (zS_le_V hD) hD.elemAbelian
 
 theorem Z_eq_inf (hD : Data14 T Mc M B₀) :
     quasithinOmegaOneCenter T = zSOf T Mc M B₀ ⊓ Subgroup.centralizer (T : Set G) := by
   apply le_antisymm
-  · exact le_inf (Z_le_zS hD) (Z_le_center T)
+  · exact le_inf (Z_le_zS hD) (H13.N1246.Z_le_CT T)
   · rintro z ⟨hzS, hzc⟩
     exact mem_Z_of (zS_le_T hD hzS) hzc (zS_sq hD z hzS)
 
@@ -176,17 +172,13 @@ theorem S_eq_T_of_card_two (hD : Data14 T Mc M B₀) (h2 : Nat.card (autOn T (V1
     exact this.symm
   exact inf_eq_left.mpr this
 
-theorem card_six_of_equiv {X : Type*} [Group X] (e : X ≃* Equiv.Perm (Fin 3)) : Nat.card X = 6 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm]
-  simp [Nat.factorial]
-
 theorem card_ten_of_equiv {X : Type*} [Group X] (e : X ≃* DihedralGroup 5) : Nat.card X = 10 := by
   rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
 
 theorem card_twenty_of_equiv {X : Type*} [Group X] (e : X ≃* ↥(CFSG.Open.Sz 0)) :
     Nat.card X = 20 := by
   rw [Nat.card_congr e.toEquiv]
-  exact card_sz_zero_eq_twenty
+  exact CFSG.Quasithin.card_sz_zero
 
 theorem shape_of_ne (hD : Data14 T Mc M B₀) (hne : sOf152 T Mc M B₀ ≠ T) :
     Nonempty (↥(autOn M (V154 T Mc M)) ≃* ↥(CFSG.Open.Sz 0)) ∨
@@ -229,7 +221,7 @@ theorem zS_eq14 (hD : Data14 T Mc M B₀) :
       hSc (Z_card_of_ne hD hST) hD.card_zS
     intro z hz
     refine ⟨zS_le_T hD hz, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    exact F7.isElemAbelian_comm hD.elemAbelian (zS_le_V hD hy) (zS_le_V hD hz)
+    exact StandardType.a8nr_comm_of_mem hD.elemAbelian (zS_le_V hD hy) (zS_le_V hD hz)
 
 omit [Finite G] in
 theorem le_sup_of_autOn_le {M V T R : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
@@ -296,7 +288,7 @@ theorem coe_mem_Z_of_mem_fixV (hD : Data14 T Mc M B₀) (hV' : IsElemAbelian 2 (
   have hz' : (z : G) ∈ (@fixV ↥(V154 T Mc M) (commGroupOfElemAbelian hV')
       (autOn T (V154 T Mc M))).map (V154 T Mc M).subtype := ⟨z, hz, rfl⟩
   rw [h] at hz'
-  exact mem_Z_of (hD.V_le_T z.2) hz'.2 (sq_eq_one_of_V hD.elemAbelian z.2)
+  exact mem_Z_of (hD.V_le_T z.2) hz'.2 (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hD.elemAbelian z.2)
 
 theorem no_three_autOn (hD : Data14 T Mc M B₀) (hV' : IsElemAbelian 2 (V154 T Mc M))
     (hom : ∀ y ∈ autOn M (V154 T Mc M), y ^ 3 = 1 →
@@ -307,7 +299,7 @@ theorem no_three_autOn (hD : Data14 T Mc M B₀) (hV' : IsElemAbelian 2 (V154 T 
   by_contra hy1
   have hRN : M ⊓ Mc ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     inf_le_left.trans hD.M_le_normalizer
-  obtain ⟨g₀, hg₀N, hg₀R, hg₀⟩ := mem_autOn_iff_exists.mp hy
+  obtain ⟨g₀, hg₀N, hg₀R, hg₀⟩ := FLc.mem_autOn_iff.mp hy
   let φ : ↥(M ⊓ Mc) →* MulAut ↥(V154 T Mc M) := (conjAct (V154 T Mc M)).comp (Subgroup.inclusion hRN)
   have hφ : φ ⟨g₀, hg₀R⟩ = y := hg₀
   obtain ⟨g, a, hga, hφg⟩ := exists_three_power_lift φ ⟨g₀, hg₀R⟩ (isOfFinOrder_of_finite _)
@@ -322,7 +314,7 @@ theorem no_three_autOn (hD : Data14 T Mc M B₀) (hV' : IsElemAbelian 2 (V154 T 
   rw [← hφ, ← hφg]
   apply Subtype.ext
   show ((conjAct (V154 T Mc M) ⟨(g : G), hRN g.2⟩ z : ↥(V154 T Mc M)) : G) = (z : G)
-  rw [conj_coe_apply]
+  rw [H13.M22F.conjAct_apply_m22f]
   calc (g : G) * (z : G) * (g : G)⁻¹ = (z : G) * (g : G) * (g : G)⁻¹ := by rw [hcomm]
     _ = (z : G) := by group
 
@@ -335,7 +327,7 @@ theorem autOn_inf_Mc_eq (hD : Data14 T Mc M B₀) (hΩ : Omega4PlusIsS3xS3) (hOm
   have hTRb : autOn T (V154 T Mc M) ≤ autOn (M ⊓ Mc) (V154 T Mc M) := A4.autOn_mono hTR
   have hRMb : autOn (M ⊓ Mc) (V154 T Mc M) ≤ autOn M (V154 T Mc M) := A4.autOn_mono hRM
   rcases hD.shape with ⟨-, hsmall⟩ | hΩ4
-  · rcases eq_or_eq_of_relIndex_prime hTRb hRMb (relIndex_Tbar_prime hD hsmall) with h | h
+  · rcases CFSG.eq_or_eq_of_relIndex_prime hTRb hRMb (relIndex_Tbar_prime hD hsmall) with h | h
     · exact h
     · exfalso
       exact hD.not_M_le ((le_of_autOn_le hD.M_le_normalizer hRM hCR h.symm.le).trans inf_le_right)
@@ -359,7 +351,7 @@ theorem inf_eq14 (hD : Data14 T Mc M B₀) (hΩ : Omega4PlusIsS3xS3) (hOm : Om4Z
     refine sup_le (le_inf inf_le_left ?_) (le_inf hD.T_le_M ?_)
     · intro x hx
       exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hD.Z_le_V) hx.2
-    · exact Subgroup.le_centralizer_iff.mpr (Z_le_center T)
+    · exact Subgroup.le_centralizer_iff.mpr (H13.N1246.Z_le_CT T)
   have h3 : M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M ⊓ Mc :=
     inf_le_inf_left M hD.centralizer_Z_le
   exact ⟨le_antisymm (h1.trans h2) h3, le_antisymm (h3.trans h1) h2⟩
@@ -393,7 +385,7 @@ theorem two_le_rkIdx_of_qOf (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)
     simpa using h2
   have hA : IsA2 X (Subgroup.zpowers t) :=
     ⟨Subgroup.zpowers_le.mpr htX, fun h => ht1 (Subgroup.zpowers_eq_bot.mp h),
-      E3.isElemAbelian2_zpowers ht⟩
+      StabLat.isElemAbelian2_zpowers ht⟩
   have hcs : commSeries (Subgroup.zpowers t) 2 = ⊥ :=
     (isQuadratic_iff_commSeries_two _).mp (isQuadratic_zpowers hW ht)
   have h2 := le_kq_iff.mp hle (Subgroup.zpowers t) hA hcs
@@ -472,28 +464,13 @@ theorem params14 (hD : Data14 T Mc M B₀) (hΩ : Omega4PlusIsS3xS3) :
 theorem Tbar_fixes_zS (hST : sOf152 T Mc M B₀ = T) :
     ∀ t ∈ autOn T (V154 T Mc M), ∀ z : ↥(V154 T Mc M), (z : G) ∈ zSOf T Mc M B₀ → t z = z := by
   intro t ht z hz
-  obtain ⟨g, hgN, hgT, rfl⟩ := mem_autOn_iff_exists.mp ht
+  obtain ⟨g, hgN, hgT, rfl⟩ := FLc.mem_autOn_iff.mp ht
   have hT : T ≤ Subgroup.centralizer (zSOf T Mc M B₀ : Set G) := inf_eq_left.mp hST
   have hcomm : (z : G) * g = g * (z : G) := Subgroup.mem_centralizer_iff.mp (hT hgT) z hz
   apply Subtype.ext
-  rw [conj_coe_apply]
+  rw [H13.M22F.conjAct_apply_m22f]
   calc g * (z : G) * g⁻¹ = (z : G) * g * g⁻¹ := by rw [← hcomm]
     _ = (z : G) := by group
-
-theorem comm_of_sq_one {Γ : Type*} [Group Γ] {x y : Γ} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1)
-    (hxy : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have h1 : x⁻¹ = x := by
-    have : x * x = 1 := by rw [← sq]; exact hx
-    exact inv_eq_of_mul_eq_one_right this
-  have h2 : y⁻¹ = y := by
-    have : y * y = 1 := by rw [← sq]; exact hy
-    exact inv_eq_of_mul_eq_one_right this
-  have h3 : (x * y)⁻¹ = x * y := by
-    have : (x * y) * (x * y) = 1 := by rw [← sq]; exact hxy
-    exact inv_eq_of_mul_eq_one_right this
-  calc x * y = (x * y)⁻¹ := h3.symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [h1, h2]
 
 theorem false_of_sz (hD : Data14 T Mc M B₀) (hST : sOf152 T Mc M B₀ = T)
     (e : ↥(autOn M (V154 T Mc M)) ≃* ↥(CFSG.Open.Sz 0)) : False := by
@@ -512,7 +489,7 @@ theorem false_of_sz (hD : Data14 T Mc M B₀) (hST : sOf152 T Mc M B₀ = T)
         apply Subtype.ext
         have hax : (a : MulAut ↥(V154 T Mc M)) ∈ autOn T (V154 T Mc M) := ha
         have hbx : (b : MulAut ↥(V154 T Mc M)) ∈ autOn T (V154 T Mc M) := hb
-        exact comm_of_sq_one (hall _ hax) (hall _ hbx)
+        exact mul_comm_of_sq (hall _ hax) (hall _ hbx)
           (hall _ ((autOn T (V154 T Mc M)).mul_mem hax hbx)))
       (fun a ha => by
         apply Subtype.ext

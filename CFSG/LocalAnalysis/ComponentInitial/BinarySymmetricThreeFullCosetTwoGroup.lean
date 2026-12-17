@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullAffine
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,12 +64,6 @@ theorem exists_th {r : M} (hr : r ∈ R) : ∃ x, th θ x = r :=
   ⟨Multiplicative.toAdd (θ ⟨r, hr⟩), by
     rw [th, ofAdd_toAdd, MulEquiv.symm_apply_apply]⟩
 
-include θ in
-theorem mul_comm_of_mem {a b : M} (ha : a ∈ R) (hb : b ∈ R) : a * b = b * a := by
-  obtain ⟨x, rfl⟩ := exists_th θ ha
-  obtain ⟨y, rfl⟩ := exists_th θ hb
-  rw [← th_add, ← th_add, add_comm]
-
 variable [R.Normal]
 
 theorem conj_mem (m : M) (x : 𝕍 × ZMod 2) : m⁻¹ * th θ x * m ∈ R := by
@@ -114,13 +109,9 @@ structure Hyp : Prop where
 
 variable {θ}
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem cAct_snd (hH : Hyp θ) (m : M) (x : 𝕍 × ZMod 2) : (cAct θ m x).2 = x.2 := by
   obtain ⟨B, ε⟩ := x
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · have h : ((B, 0) : 𝕍 × ZMod 2) = (B, 1) + (0, 1) :=
       Prod.ext (add_zero B).symm (show (0 : ZMod 2) = 1 + 1 from rfl)
     rw [h, cAct_add, Prod.snd_add, hH.omega, hH.omega]
@@ -133,7 +124,7 @@ theorem cAct_zero_eq (hH : Hyp θ) (m : M) (B : 𝕍) :
 
 theorem cAct_eq (hH : Hyp θ) (m : M) (B : 𝕍) (ε : ZMod 2) :
     cAct θ m (B, ε) = ((cAct θ m (B, 0)).1 + ε • (cAct θ m (0, 1)).1, ε) := by
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · rw [zero_smul, add_zero]
     exact cAct_zero_eq hH m B
   · have h : ((B, 1) : 𝕍 × ZMod 2) = (B, 0) + (0, 1) :=
@@ -158,7 +149,7 @@ theorem linAdd_inv_linAdd (hH : Hyp θ) (m : M) (B : 𝕍) :
   invFun := linAdd m⁻¹
   map_add' := map_add _
   map_smul' c B := by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul, map_zero]
     · rw [one_smul, RingHom.id_apply, one_smul]
   left_inv := linAdd_inv_linAdd hH m
@@ -273,31 +264,6 @@ theorem exists_core (hH : Hyp θ) : ∃ κ : ZMod 2, Core hH κ := by
       (range_hyp hH).1 (range_hyp hH).2
   exact ⟨κ, ⟨h1, h2, h4, h5, h6, h7, h9, h10, h13, h14, h15, h17, h18⟩⟩
 
-omit [R.Normal] in
-theorem card_R_of_equiv (e : R ≃* Multiplicative (𝕍 × ZMod 2)) : Nat.card R = 128 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_prod, card_symThree,
-    Nat.card_zmod]
-
-theorem card_comap_eq {G G' : Type*} [Group G] [Group G'] (f : G →* G') {H : Subgroup G'}
-    (hH : H ≤ f.range) : Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let g : H.comap f →* H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hg : Function.Surjective g := fun h => by
-    obtain ⟨x, hx⟩ := hH h.2
-    exact ⟨⟨x, by rw [Subgroup.mem_comap, hx]; exact h.2⟩, Subtype.ext hx⟩
-  have hker : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, by
-          have h := congrArg Subtype.val (MonoidHom.mem_ker.mp x.2)
-          exact MonoidHom.mem_ker.mpr h⟩
-        invFun := fun y => ⟨⟨y.1, by
-          rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp y.2]; exact H.one_mem⟩, by
-          rw [MonoidHom.mem_ker]
-          exact Subtype.ext (MonoidHom.mem_ker.mp y.2)⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective g hg).toEquiv, hker, mul_comm]
-
 @[expose] noncomputable def dSub (hH : Hyp θ) (κ : ZMod 2) : Subgroup M :=
   (symThreeTwoCoreGroup κ).comap (phi hH)
 
@@ -309,7 +275,7 @@ theorem card_comap_eq {G G' : Type*} [Group G] [Group G'] (f : G →* G') {H : S
 
 omit [R.Normal] in
 theorem th_inv (v : 𝕍 × ZMod 2) : (th θ v)⁻¹ = th θ v := by
-  have hv : v + v = 0 := Prod.ext (symThree_add_self v.1) (symThree_zmod_add_self v.2)
+  have hv : v + v = 0 := Prod.ext (symThree_add_self v.1) (two_add_self v.2)
   rw [inv_eq_iff_mul_eq_one, ← th_add, hv, th_zero]
 
 @[expose] def aSub (θ : R ≃* Multiplicative (𝕍 × ZMod 2)) : Subgroup M where
@@ -443,12 +409,12 @@ theorem fSub_normal : (fSub hH).Normal :=
     exact hc.normalU _ ⟨m, rfl⟩ _ hd⟩
 
 theorem card_dSub : Nat.card (dSub hH κ) = 8192 := by
-  rw [dSub, card_comap_eq (phi hH) fun p hp => ?_, ker_phi, card_R_of_equiv θ, hc.cardP]
+  rw [dSub, OddQuadraticFive.FullCoset.card_comap_eq (phi hH) fun p hp => ?_, ker_phi, card_R_of_equiv θ, hc.cardP]
   obtain ⟨A, rfl⟩ := hp
   exact hc.pmem A
 
 theorem card_fSub : Nat.card (fSub hH) = 1024 := by
-  rw [fSub, card_comap_eq (phi hH) fun u hu => ?_, ker_phi, card_R_of_equiv θ, hc.cardU]
+  rw [fSub, OddQuadraticFive.FullCoset.card_comap_eq (phi hH) fun u hu => ?_, ker_phi, card_R_of_equiv θ, hc.cardU]
   obtain ⟨A, rfl⟩ := hc.UleP hu
   exact hc.pmem A
 
@@ -532,7 +498,7 @@ theorem th_comm_dSub {d : M} (hd : d ∈ dSub hH κ) (B : 𝕍) (ε : ZMod 2) :
   · change B + (B + _ + _) = _
     rw [← add_assoc, ← add_assoc, symThree_add_self, zero_add]
   · change ε + ε = 0
-    exact symThree_zmod_add_self _
+    exact two_add_self _
 
 omit hc in
 theorem th_mul_comm_of_mem_dSub {d : M} (hd : d ∈ dSub hH κ) {B : 𝕍} {ε : ZMod 2}
@@ -695,7 +661,7 @@ theorem commutator_aSub_dSub_of_one (hκ : κ = 1) : ⁅aSub θ, dSub hH κ⁆ =
     have hsmul : ∀ (c : ZMod 2) (u v : 𝔼),
         th θ (c • symThreePolarSym u v, 0) ∈ ⁅aSub θ, dSub hH κ⁆ := by
       intro c u v
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul, show ((0 : 𝕍), (0 : ZMod 2)) = 0 from rfl, th_zero]
         exact Subgroup.one_mem _
       · rw [one_smul]

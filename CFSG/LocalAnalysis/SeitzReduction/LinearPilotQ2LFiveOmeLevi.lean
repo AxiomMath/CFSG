@@ -152,7 +152,7 @@ theorem commutator_leviQ {ω : F} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
     with hAdef
   have hDA : leviEmbed F A ∈ ⁅leviQ F, leviQ F⁆ := by
     have hSL : A ∈ commutator (SpecialLinearGroup (Fin 3) F) := by
-      rw [(CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3)
+      rw [(ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3)
         le_rfl).commutator_eq_top]
       exact Subgroup.mem_top A
     have h := Subgroup.mem_map_of_mem (leviEmbed F) hSL

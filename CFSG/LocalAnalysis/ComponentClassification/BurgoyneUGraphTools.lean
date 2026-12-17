@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUElem
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -107,7 +108,7 @@ theorem fix_fixedField_of_fix_circle (hp2 : p ≠ 2) {τ : K ≃+* K}
         push_cast at e'
         exact e'
       rw [ht2K, map_div₀, map_sub, map_add, map_one, hτa]
-  obtain ⟨a, b, rfl⟩ := PSL.exists_sq_add_sq hF2 c
+  obtain ⟨a, b, rfl⟩ := exists_sq_add_sq hF2 c
   push_cast
   rw [map_add, hsq, hsq]
 

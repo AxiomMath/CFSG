@@ -21,7 +21,7 @@ theorem good3_of_isSimpleGroup {S : Type*} [Group S] [Finite S] [IsSimpleGroup S
     (hS : ∃ a b : S, a * b ≠ b * a) (h3 : 3 ∣ Nat.card S) : Good3 S :=
   ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hS).1,
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hS).2,
-    Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup h3⟩
+    Sec21.Item222Proof.oPrimeResidual_three_eq_top h3⟩
 
 theorem Good3.of_mulEquiv {S S' : Type*} [Group S] [Group S'] [Finite S] [Finite S']
     (e : S ≃* S') (h : Good3 S) : Good3 S' := by

@@ -89,13 +89,23 @@ public import CFSG.RankThree.PartTwo.Sec11.Data
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate13510
 public import Certificates.Certificate14953
 public import Certificates.Certificate5122
 public import Certificates.Certificate5123
 public import Certificates.Certificate8034
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylTwist
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_2
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -178,8 +188,8 @@ theorem exists_conj_aP_eq (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) {x : pr
   have ha3 : aP u ^ 3 = 1 := pow_three_of_mem_eZero hk aP_mem_eZero
   have hb3 : (bP : projectiveSL 3 k) ^ 3 = 1 := pow_three_of_mem_eZero hk bP_mem_eZero
   have hc : Commute (aP u) bP := commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero
-  have hai : (aP u)⁻¹ = aP u ^ 2 := (sq_eq_inv_of_pow_three ha3).symm
-  have hbi : (bP : projectiveSL 3 k)⁻¹ = bP ^ 2 := (sq_eq_inv_of_pow_three hb3).symm
+  have hai : (aP u)⁻¹ = aP u ^ 2 := (pow_two_eq_inv ha3).symm
+  have hbi : (bP : projectiveSL 3 k)⁻¹ = bP ^ 2 := (pow_two_eq_inv hb3).symm
   have hfa : MulAut.conj (fP hk hu) (aP u) = bP := by
     rw [MulAut.conj_apply]; exact fP_conj_aP hk hu
   have hfb : MulAut.conj (fP hk hu) bP = (aP u)⁻¹ := by
@@ -241,30 +251,6 @@ theorem inf_eq_bot_of_coprime' {O X : Subgroup Γ} (hO : Nat.Coprime 3 (Nat.card
   have h4 : Nat.gcd (3 ^ k) (Nat.card O) = 1 := Nat.Coprime.pow_left k hO
   rw [h4] at h3
   exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3))
-
-omit [Finite Γ] in
-theorem card_sup_of_inf_bot' {O X : Subgroup Γ} [O.Normal] (hXO : X ⊓ O = ⊥) :
-    Nat.card ↥(X ⊔ O) = Nat.card X * Nat.card O := by
-  have h1 := Subgroup.card_mul_index (O.subgroupOf (X ⊔ O))
-  have h2 : Nat.card ↥(O.subgroupOf (X ⊔ O)) = Nat.card O :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h3 : (O.subgroupOf (X ⊔ O)).index = (O.subgroupOf X).index :=
-    Subgroup.relIndex_sup_right (H := X) (K := O)
-  have h4 : O.subgroupOf X = ⊥ := by
-    ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_bot]
-    constructor
-    · intro hx
-      have hm : (x : Γ) ∈ X ⊓ O := ⟨x.2, hx⟩
-      rw [hXO, Subgroup.mem_bot] at hm
-      exact Subtype.ext hm
-    · intro hx
-      rw [hx]
-      exact O.one_mem
-  have h5 : (O.subgroupOf X).index = Nat.card X := by
-    rw [h4, Subgroup.index_bot]
-  rw [h2, h3, h5] at h1
-  rw [← h1, mul_comm]
 
 theorem exists_conj_of_mk_eq (Q : Subgroup Γ) [Q.Normal] (hQ : ¬ 3 ∣ Nat.card Q) {y w : Γ}
     (hy : orderOf y = 3) (hw : orderOf w = 3) (hyw : y⁻¹ * w ∈ Q) :
@@ -475,28 +461,6 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem mem_normalizer_map_equiv (ψ : G ≃* H) {S : Subgroup G} {e : G}
-    (he : e ∈ Subgroup.normalizer (S : Set G)) :
-    ψ e ∈ Subgroup.normalizer ((S.map ψ.toMonoidHom : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at he ⊢
-  intro h
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  have := he (ψ.symm h)
-  simpa [map_mul, map_inv] using this
-
-theorem congr_conj (θ : G ≃* H) (g : G) :
-    MulAut.congr θ (MulAut.conj g) = MulAut.conj (θ g) := by
-  ext h
-  simp [MulAut.congr_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem eq_one_or_of_mem_zpowers {M : Type*} [Group M] {τ : M} (h : τ * τ = 1) {m : M}
-    (hm : m ∈ Subgroup.zpowers τ) : m = 1 ∨ m = τ := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hm
-  have h2 : τ ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem autFacts_concl_of_equiv (θ : G ≃* H) {X : Subgroup (MulAut G)}
     (h : X.map (MulAut.congr θ).toMonoidHom = ⊥ ∨
       ∃ τ : MulAut H, X.map (MulAut.congr θ).toMonoidHom = Subgroup.zpowers τ ∧ τ * τ = 1 ∧
@@ -541,24 +505,6 @@ section Cover
 variable {Y : Type} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-theorem conjNormal_mem_normalizer {K : Subgroup Y} [K.Normal] {T : Subgroup Y} {g : Y}
-    (hg : g ∈ Subgroup.normalizer (T : Set Y)) :
-    (MulAut.conjNormal (H := K) g) ∈ Subgroup.normalizer
-      ((T.map (MulAut.conjNormal (H := K)) : Subgroup (MulAut ↥K)) : Set (MulAut ↥K)) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    refine ⟨g * t * g⁻¹, (hg t).1 ht, ?_⟩
-    simp
-  · rintro ⟨t, ht, hth⟩
-    refine ⟨g⁻¹ * t * g, (hg (g⁻¹ * t * g)).2 (by simpa [mul_assoc] using ht), ?_⟩
-    have : h = (MulAut.conjNormal (H := K) g)⁻¹ * (MulAut.conjNormal (H := K) g * h *
-        (MulAut.conjNormal (H := K) g)⁻¹) * MulAut.conjNormal (H := K) g := by group
-    rw [this, ← hth]
-    simp [mul_assoc]
-
-omit [Finite Y] in
 theorem isLThreeFour_barOf_subgroupOf {K J : Subgroup Y} (hJK : J ≤ K)
     (h : IsLThreeFour (barOf 3 J)) : IsLThreeFour (barOf 3 (J.subgroupOf K)) := by
   set e : ↥J ≃* ↥(J.subgroupOf K) := (Subgroup.subgroupOfEquivOfLe hJK).symm
@@ -597,7 +543,7 @@ theorem coverFacts_of_autFacts {P : TauCeti.LieTypeIndex → Prop} (h : AutFacts
       rw [hρ1]
       simp
     rw [h1]
-    exact conjNormal_mem_normalizer (hDT hdD)
+    exact rho_mem_normalizer (hDT hdD)
   rcases h ↥K hcat D' J' hD'el hD'9 hD'J' hJ'34 X hX2 hDX with
     hbot | ⟨τ, hXτ, hτ2, x, hx7, hτx, hgen⟩
   · left
@@ -618,7 +564,7 @@ theorem coverFacts_of_autFacts {P : TauCeti.LieTypeIndex → Prop} (h : AutFacts
     have hQcard : Nat.card Q = 7 := by
       rw [hQ, Nat.card_zpowers, hx', Subgroup.orderOf_coe, hx7]
     have hρT : ∀ t ∈ T, ρ t = 1 ∨ ρ t = τ := fun t ht =>
-      eq_one_or_of_mem_zpowers hτ2 (hXτ ▸ (⟨t, ht, rfl⟩ : ρ t ∈ X))
+      RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hτ2 (hXτ ▸ (⟨t, ht, rfl⟩ : ρ t ∈ X))
     have hact : ∀ t ∈ T, t * x' * t⁻¹ = x' ∨ t * x' * t⁻¹ = x'⁻¹ := by
       intro t ht
       have h1 := hρ1 t x
@@ -713,8 +659,8 @@ theorem autFactsL364 : AutFacts IsL364Index := by
   have hDXP : ∀ d ∈ D.map θ.toMonoidHom, MulAut.conj d ∈ Subgroup.normalizer
       ((X.map Φ.toMonoidHom : Subgroup _) : Set (MulAut (projectiveSL 3 F))) := by
     rintro _ ⟨a, ha, rfl⟩
-    have h1 := mem_normalizer_map_equiv Φ (hDX a ha)
-    rw [hΦ, congr_conj] at h1
+    have h1 := fi_mem_normalizer_map Φ (hDX a ha)
+    rw [hΦ, congr_conj_eq] at h1
     exact h1
   exact autFacts_P hF hDcomm hD3 hD9' hconj hXP hDXP
 
@@ -738,15 +684,11 @@ structure Facts3D44 : Prop where
     ∀ D J : Subgroup K, IsElemAbelian 3 D → Nat.card D = 9 → D ≤ J → IsLThreeFour (barOf 3 J) →
     ∀ S : Subgroup K, IsPGroup 2 S → D ≤ Subgroup.normalizer (S : Set K) → S = ⊥
 
-theorem is3D44_cases' {x : TauCeti.LieTypeIndex} (h : Is3D44Index x) :
-    ∃ q : TauCeti.PrimePower, x = .trialityD4 q ∧ q.p = 2 ∧ q.exponent = 2 := by
-  cases x <;> first | exact ⟨_, rfl, h⟩ | exact h.elim
-
 theorem out3D44 {K : Type} [Group K] [Finite K] (hcat : IsCatalogLieIso K Is3D44Index) :
     Subgroup.center K = ⊥ ∧ ∃ (A : Type) (_ : Group A) (_ : Finite A), Nat.card A = 6 ∧
       ∃ Θ : MulAut K →* A, ∀ α, Θ α = 1 → ∃ g : K, α = MulAut.conj g := by
   obtain ⟨⟨x0, hv⟩, hd, ⟨e⟩⟩ := hcat
-  obtain ⟨q, rfl, hqp, hq2⟩ := is3D44_cases' hd
+  obtain ⟨q, rfl, hqp, hq2⟩ := CFSG.HardMathSupport.Dickson.Sec6.is3D44_cases hd
   have hmod := CFSG.TauCetiBridge.Even.twistedModel_of_bridgeEven
     CFSG.TauCetiBridge.Even.twistedBridgeEven_trialityD4 q hv hqp (by decide) e
   rw [hqp, hq2] at hmod
@@ -777,7 +719,7 @@ theorem out3D44 {K : Type} [Group K] [Finite K] (hcat : IsCatalogLieIso K Is3D44
     obtain ⟨c, hc⟩ := hmem
     refine ⟨eC.symm c, ?_⟩
     apply (MulAut.congr eC).injective
-    rw [congr_conj, MulEquiv.apply_symm_apply, ← hc]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, ← hc]
 
 theorem autFacts3D44_of_facts (h : Facts3D44) : AutFacts Is3D44Index := by
   intro K _ _ hcat D J hDel hD9 hDJ hJ X hX hDX
@@ -881,7 +823,7 @@ theorem gen3D44_of_model (h : Gen3D44Model) (K : Type) [Group K] [Finite K]
     (hout : ∀ g : K, τ ≠ MulAut.conj g) :
     ∃ x : K, orderOf x = 7 ∧ τ x = x⁻¹ ∧ Subgroup.closure ({k | τ k = k} ∪ {x}) = ⊤ := by
   obtain ⟨⟨x0, hv⟩, hd, ⟨e⟩⟩ := hcat
-  obtain ⟨q, rfl, hqp, hq2⟩ := is3D44_cases' hd
+  obtain ⟨q, rfl, hqp, hq2⟩ := CFSG.HardMathSupport.Dickson.Sec6.is3D44_cases hd
   have hmod := CFSG.TauCetiBridge.Even.twistedModel_of_bridgeEven
     CFSG.TauCetiBridge.Even.twistedBridgeEven_trialityD4 q hv hqp (by decide) e
   rw [hqp, hq2] at hmod
@@ -896,7 +838,7 @@ theorem gen3D44_of_model (h : Gen3D44Model) (K : Type) [Group K] [Finite K]
     rintro ⟨c, hc⟩
     apply hout (eC.symm c)
     apply (MulAut.congr eC).injective
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hc.symm
   obtain ⟨-, δ, hδ, -, ψ, hψ, -⟩ :=
     CFSG.LieType.Chevalley.even_triality_outer_involutions_canonical_field (f := 2)
@@ -953,14 +895,6 @@ local notation "U₂" => CFSG.LieType.Chevalley.uSL
 
 variable {F : Type} [Field F]
 
-theorem uSL_add' (a b : F) : U₂ (a + b) = U₂ a * U₂ b := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, add_comm]
-
-theorem WSL_eq_uSL_vSL : (WSL : SL2 F) = U₂ 1 * vSL (-1) * U₂ 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, coe_vSL, coe_WSL]
-
 theorem HSL_eq_uSL_vSL (t : Fˣ) :
     HSL t = U₂ (t : F) * vSL (-((t⁻¹ : Fˣ) : F)) * U₂ (t : F) * WSL⁻¹ := by
   have ht : (t : F) * ((t⁻¹ : Fˣ) : F) = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
@@ -973,7 +907,7 @@ theorem closure_uSL_vSL :
   have hu : ∀ s, U₂ s ∈ M := fun s => Subgroup.subset_closure (Or.inl ⟨s, rfl⟩)
   have hv : ∀ s, vSL s ∈ M := fun s => Subgroup.subset_closure (Or.inr ⟨s, rfl⟩)
   have hW : (WSL : SL2 F) ∈ M := by
-    rw [WSL_eq_uSL_vSL]
+    rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL]
     exact mul_mem (mul_mem (hu 1) (hv _)) (hu 1)
   rw [eq_top_iff]
   intro g _
@@ -981,25 +915,9 @@ theorem closure_uSL_vSL :
   rw [HSL_eq_uSL_vSL]
   exact mul_mem (mul_mem (mul_mem (hu _) (hv _)) (hu _)) (inv_mem hW)
 
-theorem HSL_mul' (s t : Fˣ) : HSL (s * t) = HSL s * HSL t := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, mul_comm]
-
-@[expose] def hslHom : Fˣ →* SL2 F := MonoidHom.mk' HSL HSL_mul'
+@[expose] def hslHom : Fˣ →* SL2 F := MonoidHom.mk' HSL StandardType.TypeA.hsl_mul
 
 theorem hslHom_apply (t : Fˣ) : hslHom t = HSL t := rfl
-
-theorem WSL_conj_HSL (t : Fˣ) : WSL * HSL t * WSL⁻¹ = HSL t⁻¹ := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_WSL, coe_HSL]
-
-theorem conj_uSL_of_lower {h : SL2 F} (h10 : (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (s : F) :
-    h * U₂ s * h⁻¹ = U₂ ((h : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * s) := by
-  have hdet := det_SL2 h
-  rw [h10, mul_zero, sub_zero] at hdet
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, h10] <;>
-    first | ring1 | linear_combination hdet
 
 theorem conj_col_zero {A B : SL2 F} {μ : F}
     (h : ∀ i, ((B * A : SL2 F) : Matrix (Fin 2) (Fin 2) F) i 0 =
@@ -1058,7 +976,7 @@ theorem map_sl2X (hω : ω ^ 2 + ω + 1 = 0) (hδω : δ' ω = ω ^ 2) {t : Fˣ}
   rw [sl2X, map_mul, map_mul, map_inv, hg, hH]
   calc sl2G ω * WSL * HSL t * (sl2G ω * WSL)⁻¹ =
         sl2G ω * (WSL * HSL t * WSL⁻¹) * (sl2G ω)⁻¹ := by group
-    _ = (sl2G ω * HSL t * (sl2G ω)⁻¹)⁻¹ := by rw [WSL_conj_HSL, hinv]; group
+    _ = (sl2G ω * HSL t * (sl2G ω)⁻¹)⁻¹ := by rw [GH74.GLS.Stage1.Thm3.Sec8.G2Syl.WSL_conj_HSL, hinv]; group
 
 omit [CharP F 2] in
 theorem sl2X_pow_seven {t : Fˣ} (ht : t ^ 7 = 1) : sl2X ω t ^ 7 = 1 := by
@@ -1107,7 +1025,7 @@ theorem sl2_eq_top (hδ2 : ∀ c, δ' (δ' c) = c) (hω : ω ^ 2 + ω + 1 = 0) (
   have hUω : ∀ s, δ' s = s → U₂ (ω * s) ∈ S := by
     intro s hs
     have := mul_mem (mul_mem hhS (hU s hs)) (inv_mem hhS)
-    rwa [conj_uSL_of_lower h10, h00, hω4] at this
+    rwa [GLTheoremA.sl2_upper_conj h10, h00, hω4] at this
   have hUall : ∀ s, U₂ s ∈ S := by
     intro s
     have hb : δ' (s + δ' s) = s + δ' s := by rw [map_add, hδ2, add_comm]
@@ -1116,10 +1034,10 @@ theorem sl2_eq_top (hδ2 : ∀ c, δ' (δ' c) = c) (hω : ω ^ 2 + ω + 1 = 0) (
       linear_combination (norm := (ring_nf; reduce_mod_char!)) (δ' s + s) * hω
     have hs : s = (s + ω * (s + δ' s)) + ω * (s + δ' s) := by
       linear_combination (norm := (ring_nf; reduce_mod_char!))
-    rw [hs, uSL_add']
+    rw [hs, RankThree.CentralLift.LinearRoots.uSL_add]
     exact mul_mem (hU _ ha) (hUω _ hb)
   have hW : (WSL : SL2 F) ∈ S := by
-    rw [WSL_eq_uSL_vSL]
+    rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL]
     exact mul_mem (mul_mem (hUall 1) (hV (-1) (by rw [map_neg, map_one]))) (hUall 1)
   have hVall : ∀ s, vSL s ∈ S := fun s => by
     rw [vSL_eq]
@@ -1367,7 +1285,7 @@ theorem gen3D44Model_holds : Gen3D44Model := by
     · intro h
       have h1 : R (sl2X ωL u) = 1 := congrArg Subtype.val h
       obtain ⟨c, hc2, hc⟩ := eq_smul_one_of_mem_ker_orbitRankOneHom (MonoidHom.mem_ker.2 h1)
-      have hc1 : (c : L) = 1 := eq_of_sq_eq (by rw [hc2, one_pow])
+      have hc1 : (c : L) = 1 := eq_of_sq_eq_sq (by rw [hc2, one_pow])
       apply sl2X_ne_one (ω := ωL) hu1
       apply Subtype.ext
       rw [hc, hc1, one_smul]

@@ -15,9 +15,9 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GLM CFSG.KC.L52I CFSG.SectionRank.QT
 theorem centZ_of {z : ℕ} (hz : ch725109z z = true) (ht : ch725109t z = true)
     (hl : (e16.getD z []).length = 4) (h : G) {T : Table} (hT : Rep 31 T (glPerm h)) :
     centTestS 31 (e16.getD z []) (spanTabs 31 (e16.getD z [])) T = false := by
-  obtain ⟨h1, h2⟩ := and2 hz
-  obtain ⟨h2, h3⟩ := and2 h2
-  obtain ⟨h3, h4⟩ := and2 h3
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hz
+  obtain ⟨h2, h3⟩ := CFSG.KS.Mat3.andB_true3 h2
+  obtain ⟨h3, h4⟩ := CFSG.KS.Mat3.andB_true3 h3
   have ht' : tabsK (D.zB.getD z []) (e16.getD z []) = true := ht
   refine centTestS_false_of ht' ht' h1 h2 h3 ?_ h hT
   rw [Nat.eq_of_beq_eq_true h4, length_of_tabsK ht', hl]
@@ -36,7 +36,7 @@ theorem e16_centTest {z : ℕ} (hz : z < 7) (h : G) {T : Table} (hT : Rep 31 T (
 
 theorem tabs_wB {w : ℕ} (hu : ch725109u w = true) :
     tabsK (List.append (D.a0B.getD w []) (D.a1B.getD w [])) (wB w) = true := by
-  obtain ⟨h1, h2⟩ := and2 hu
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hu
   unfold wB
   exact tabsK_append h2 h1
 
@@ -44,9 +44,9 @@ theorem centW_of {k w : ℕ} (hc : ch725109c k = true) (hr : ch725109r k = true)
     (hw : ch725109w w = true) (hu : ch725109u w = true) (hkw : D.k2w.getD k 0 = w)
     (hl : (wB w).length = 6) (h : G) {T : Table} (hT : Rep 31 T (glPerm h)) :
     centTestS 31 (cands7.getD (k + 12) []) (spanTabs 31 (wB w)) T = false := by
-  obtain ⟨c1, c2⟩ := and2 hc
-  obtain ⟨w1, w2⟩ := and2 hw
-  obtain ⟨w2, -⟩ := and2 w2
+  obtain ⟨c1, c2⟩ := CFSG.KS.Mat3.andB_true3 hc
+  obtain ⟨w1, w2⟩ := CFSG.KS.Mat3.andB_true3 hw
+  obtain ⟨w2, -⟩ := CFSG.KS.Mat3.andB_true3 w2
   rw [hkw] at c1
   have hr' : tabsK (D.k2B.getD k []) (cands7.getD (k + 12) []) = true := hr
   have hW := tabs_wB hu
@@ -72,9 +72,9 @@ theorem k2_centTest {k : ℕ} (hk : k < 12) (h : G) {T : Table} (hT : Rep 31 T (
 
 theorem c2_of {k : ℕ} (hk : ch725109k k = true) (hq : ch725109q k = true) (h : G) {T : Table}
     (hT : Rep 31 T (glPerm h)) : c2TestS 31 (cands7.getD (k1idx k) []) 128 T = false := by
-  obtain ⟨-, k2⟩ := and2 hk
-  obtain ⟨-, k3⟩ := and2 k2
-  obtain ⟨k3, -⟩ := and2 k3
+  obtain ⟨-, k2⟩ := CFSG.KS.Mat3.andB_true3 hk
+  obtain ⟨-, k3⟩ := CFSG.KS.Mat3.andB_true3 k2
+  obtain ⟨k3, -⟩ := CFSG.KS.Mat3.andB_true3 k3
   exact c2TestS_false hq (Nat.eq_of_beq_eq_true k3) h hT
 
 theorem k1_c2Test {k : ℕ} (hk : k < 6) (h : G) {T : Table} (hT : Rep 31 T (glPerm h)) :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBVGL3InvolutionDimensionBound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -64,18 +66,13 @@ theorem eq_zero_of_map_mul {χ : GL (Fin 3) (ZMod 2) → ZMod 2}
 
 theorem index_sylowT : sylowT.index = 21 := by
   have h := sylowT.index_mul_card
-  rw [card_sylowT, FixedCodim.card_GL3] at h
+  rw [card_sylowT, card_GL_three_two] at h
   omega
 
 theorem mulVec_inv_mulVec (g : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
     (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ
       (((g⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v) = v := by
   rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-
-theorem inv_mulVec_mulVec (g : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
-    ((g⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ
-      ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v) = v := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 
@@ -136,7 +133,7 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
     (LinearEquiv.ofInjective i hinj).symm.toLinearMap ∘ₗ
       (defect ρ σ g).codRestrict (LinearMap.range i) (hδmem g)
   have hc : ∀ g x, i (c g x) = defect ρ σ g x := fun g x => by
-    simp only [c, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [c, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [LinearEquiv.ofInjective_symm_apply]
     rfl
   have hcmul : ∀ g h x, c (g * h) x = c g x + (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ
@@ -152,7 +149,7 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
     intro g h
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
       hCx, hCx, hCx, hcmul]
   have htr : ∀ g, C g ∈ traceZero := by
     intro g
@@ -201,7 +198,7 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
       σT (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) := by
     intro h y
     have hHH : (((h : GL (Fin 3) (ZMod 2))⁻¹ : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ
-        (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) = y := inv_mulVec_mulVec _ y
+        (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) = y := mulVec_inv_mulVec_gl _ y
     have hδy : ρ h (σ y) = σ (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) +
         i (C h *ᵥ (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y)) := by
       rw [hCx, hc, defect_apply, hHH]
@@ -210,15 +207,15 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
         ((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ (A *ᵥ y) =
           A *ᵥ (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) := by
       rw [hCA h, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hHH, add_assoc,
-        CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.add_self_eq_zero', add_zero]
+        f2_add_self, add_zero]
     calc ρ h (σT y) = ρ h (σ y) + ρ h (i (A *ᵥ y)) := by
-          rw [hσT, LinearMap.add_apply, map_add, LinearMap.comp_apply, Matrix.toLin'_apply]
+          rw [hσT, LinearMap.add_apply, map_add, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       _ = σ (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) +
           i (C h *ᵥ (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) +
             ((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ (A *ᵥ y)) := by
           rw [hδy, ← hi, map_add, add_assoc]
       _ = σT (((h : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ y) := by
-          rw [hkey, hσT, LinearMap.add_apply, LinearMap.comp_apply, Matrix.toLin'_apply]
+          rw [hkey, hσT, LinearMap.add_apply, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   let J : GL (Fin 3) (ZMod 2) → (Fin 3 → ZMod 2) →ₗ[ZMod 2] E := fun g =>
     ρ g ∘ₗ σT ∘ₗ Matrix.toLin' ((g⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2))
   have hJx : ∀ g x, J g x = ρ g (σT (((g⁻¹ : GL (Fin 3) (ZMod 2)) :
@@ -237,7 +234,7 @@ theorem natural_binary_three_space_self_extension_splitting {E : Type*} [AddComm
       ρ s (J g x) = J (s * g) ((s : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ x) := by
     intro s g x
     rw [hJx, hJx, map_mul, mul_apply_eq_comp, _root_.mul_inv_rev, Units.val_mul,
-      ← mulVec_mulVec, inv_mulVec_mulVec]
+      ← mulVec_mulVec, mulVec_inv_mulVec_gl]
   have hπJ : ∀ g x, π (J g x) = x := fun g x => by
     rw [hJx, hπ, hπσT, mulVec_inv_mulVec]
   let _ : Fintype (GL (Fin 3) (ZMod 2) ⧸ sylowT) := Fintype.ofFinite _

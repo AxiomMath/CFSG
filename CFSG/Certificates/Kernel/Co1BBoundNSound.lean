@@ -11,20 +11,6 @@ namespace CFSG.KC.Co1BBoundN
 open CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KC.F2W CFSG.KC.M1F2 CFSG.KLie.CT
   CFSG.Sporadic.SmallF2.Native CFSG.HardMathSupport.Dickson.I271.TabCo1
 
-theorem vecMulN_nil (x : Nat) : vecMulN 24 #[] x = 0 := by
-  unfold vecMulN
-  have hf : (fun acc j => if x.testBit j = true then acc ^^^ ((#[] : Array Nat)[j]?.getD 0) else acc) =
-      fun acc _ => acc := by
-    funext acc j
-    simp
-  rw [hf]
-  have : ∀ (l : List Nat) (acc : Nat), l.foldl (fun acc (_ : Nat) => acc) acc = acc := by
-    intro l
-    induction l with
-    | nil => intro acc; rfl
-    | cons j l ih => intro acc; exact ih acc
-  exact this _ 0
-
 theorem vm_csn {nb : Nat} {TL : List Nat} (hl : TL.length = nb) (a x : Nat) :
     vecMulN 24 (((TL.map (unpackR 24)).toArray).getD a #[]) x = vmTn nb TL a x := by
   unfold vmTn

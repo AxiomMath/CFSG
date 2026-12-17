@@ -3,6 +3,12 @@ module
 public import Certificates.Data.Kernel.SporSch.J4SBig
 public import CFSG.Certificates.Kernel.J4Q.Rep
 public import CFSG.Sporadic.Schreier.J4SNative
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Char
 
 public section
 
@@ -20,12 +26,6 @@ variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
 open CFSG.Sporadic.J4.Native (V2)
 
-private theorem get!_eq (X : Array Nat) (i : Nat) : X[i]! = X[i]?.getD 0 := by
-  by_cases h : i < X.size
-  · rw [getElem!_pos X i h, getElem?_pos X i h, Option.getD_some]
-  · rw [getElem!_neg X i h, getElem?_neg X i h, Option.getD_none]
-    rfl
-
 private theorem row_lt {X : Array Nat} (hX : WfN X) (i : Nat) : X[i]?.getD 0 < 2 ^ 112 := by
   by_cases h : i < 112
   · rw [← get!_eq]
@@ -33,16 +33,12 @@ private theorem row_lt {X : Array Nat} (hX : WfN X) (i : Nat) : X[i]?.getD 0 < 2
   · rw [getElem?_neg X i (by rw [hX.1]; exact h), Option.getD_none]
     exact Nat.two_pow_pos _
 
-private theorem foldl_xor (h : Nat → Nat) : ∀ (n acc : Nat),
+public theorem foldl_xor (h : Nat → Nat) : ∀ (n acc : Nat),
     (List.range n).foldl (fun acc j => acc ^^^ h j) acc = acc ^^^ xsum h n
   | 0, acc => (Nat.xor_zero acc).symm
   | n + 1, acc => by
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, foldl_xor h n acc,
       xsum_succ, Nat.xor_assoc]
-
-private theorem ite_xor (b : Bool) (acc r : Nat) :
-    (if b = true then acc ^^^ r else acc) = acc ^^^ (if b = true then r else 0) := by
-  cases b <;> simp
 
 private theorem xsum_xor (f g : Nat → Nat) : ∀ n,
     xsum (fun k => f k ^^^ g k) n = xsum f n ^^^ xsum g n
@@ -55,7 +51,7 @@ private theorem xsum_xor (f g : Nat → Nat) : ∀ n,
     cases (xsum f n).testBit i <;> cases (xsum g n).testBit i <;> cases (f n).testBit i <;>
       cases (g n).testBit i <;> rfl
 
-private theorem xsum_lt {f : Nat → Nat} {m : Nat} : ∀ {n : Nat}, (∀ k < n, f k < 2 ^ m) →
+public theorem xsum_lt {f : Nat → Nat} {m : Nat} : ∀ {n : Nat}, (∀ k < n, f k < 2 ^ m) →
     xsum f n < 2 ^ m
   | 0, _ => Nat.two_pow_pos m
   | n + 1, h => by
@@ -72,13 +68,13 @@ private theorem xsum_blocks4 (f : Nat → Nat) : ∀ n,
 private noncomputable def vmN (R : Nat → Nat) (v : Nat) : Nat :=
   xsum (fun j => if v.testBit j then R j else 0) 112
 
-private theorem vecMulN_eq (d : Nat) (R : Array Nat) (v : Nat) :
+public theorem vecMulN_eq (d : Nat) (R : Array Nat) (v : Nat) :
     vecMulN d R v = xsum (fun j => if v.testBit j then R[j]?.getD 0 else 0) d := by
   unfold vecMulN
   have e : (fun acc j => if v.testBit j = true then acc ^^^ R[j]?.getD 0 else acc) =
       (fun acc j => acc ^^^ (if v.testBit j = true then R[j]?.getD 0 else 0)) := by
     funext acc j
-    exact ite_xor _ _ _
+    exact ite_xor_eq _ _ _
   rw [e, foldl_xor, Nat.zero_xor]
 
 private theorem vmN_xor (R : Nat → Nat) (a b : Nat) : vmN R (a ^^^ b) = vmN R a ^^^ vmN R b := by
@@ -136,7 +132,7 @@ private theorem wfV {X : Array Nat} (hX : WfN X) : WfA (X.map ofN) := by
   rw [getElem?_pos X i hi', Option.getD_some] at this
   exact wf_ofN this
 
-private theorem encN_eq {X : Array Nat} (hX : WfN X) : encN X = encR (X.map ofN) := by
+public theorem encN_eq {X : Array Nat} (hX : WfN X) : encN X = encR (X.map ofN) := by
   unfold encN encR
   congr 1
   funext i acc
@@ -196,7 +192,7 @@ private theorem frEntry_eq (Y : Array Nat) (k c : Nat) :
   have e : (fun acc i => if c.testBit i = true then acc ^^^ Y[8 * k + i]?.getD 0 else acc) =
       (fun acc i => acc ^^^ (if c.testBit i = true then Y[8 * k + i]?.getD 0 else 0)) := by
     funext acc i
-    exact ite_xor _ _ _
+    exact ite_xor_eq _ _ _
   rw [e, foldl_xor, Nat.zero_xor]
 
 private theorem frTable_get (nb : Nat) (Y : Array Nat) {q r : Nat} (hq : q < nb) (hr : r < 256) :
@@ -236,7 +232,7 @@ private theorem mul_eq {X Y : Array Nat} (hY : WfN Y) : O.mul X Y = mulRows 112 
   funext x
   exact fr_nat hY x
 
-private theorem mulRows_row {X Y : Array Nat} (hX : WfN X) {i : Nat} (hi : i < 112) :
+public theorem mulRows_row {X Y : Array Nat} (hX : WfN X) {i : Nat} (hi : i < 112) :
     (mulRows 112 X Y)[i]?.getD 0 = vecMulN 112 Y (X[i]?.getD 0) := by
   have hs : i < X.size := by rw [hX.1]; exact hi
   simp [mulRows, hs]
@@ -250,7 +246,7 @@ private theorem wf_mulRows {X Y : Array Nat} (hX : WfN X) (hY : WfN Y) : WfN (mu
   rw [get!_eq, mulRows_row hX hi]
   exact vecMulN_lt hY _
 
-private theorem vec_enc' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (hX : WfN X)
+public theorem vec_enc' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (hX : WfN X)
     (v : Nat) : vecMulN 112 X v = vecJ rm v (encN X) := by
   obtain ⟨-, hrm⟩ := consts_c hK
   subst hrm
@@ -260,7 +256,7 @@ private theorem vec_enc' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Ar
   rw [and_one_bit, rowJ_eq (wfAll (wfV hX)) hk, mapRow hX]
   split <;> simp
 
-private theorem mulRows_enc' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X Y : Array Nat}
+public theorem mulRows_enc' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X Y : Array Nat}
     (hX : WfN X) (hY : WfN Y) :
     WfN (mulRows 112 X Y) ∧ encN (mulRows 112 X Y) = mulJ c rm (encN X) (encN Y) := by
   have hW := wf_mulRows hX hY
@@ -276,14 +272,6 @@ private theorem mulRows_enc' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X 
     simp [CFSG.Sporadic.J4.Native.mulRows, hs]
   rw [hm, v2N_frApply hK (wfV hY) (wf_ofN (row_lt hX i)), ofN_eq (row_lt hX i), ← encN_eq hY,
     ← vec_enc' hK hY]
-
-private theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 private theorem blt_lt {x k : Nat} (h : Nat.blt x (Nat.shiftLeft 1 k) = true) : x < 2 ^ k := by
   have hlt : x < 1 <<< k := Eq.mp Nat.blt_eq h
@@ -301,15 +289,15 @@ private theorem pack_run (P : Nat) : ∀ (l : List Nat) (r acc : Nat),
       l r acc = true →
     (∀ x ∈ l, x < 2 ^ 112) ∧ r + l.length = 112 ∧ P = acc ||| pk l r
   | [], r, acc, h => by
-    obtain ⟨h1, h2⟩ := andB_true' h
+    obtain ⟨h1, h2⟩ := CertificateChecks.KernelCo1M.cm72_andB h
     refine ⟨fun x hx => absurd hx List.not_mem_nil, ?_, ?_⟩
     · rw [List.length_nil, Nat.add_zero]
       exact Nat.eq_of_beq_eq_true h1
     · rw [← Nat.eq_of_beq_eq_true h2]
       exact (Nat.or_zero acc).symm
   | x :: l, r, acc, h => by
-    obtain ⟨h1, h2⟩ := andB_true' h
-    rw [strictB_eq] at h2
+    obtain ⟨h1, h2⟩ := CertificateChecks.KernelCo1M.cm72_andB h
+    rw [KC.J4NPV.vj_strictB_eq] at h2
     obtain ⟨ih1, ih2, ih3⟩ := pack_run P l _ _ h2
     have hx : x < 2 ^ 112 := blt_lt h1
     refine ⟨fun y hy => ?_, ?_, ?_⟩
@@ -350,7 +338,7 @@ private theorem decRun_cons (M : Nat) (ch : Char) (cs : List Char) (ph i j acc :
           (decRun M cs 1 i j acc) (isWs ch.toNat))
         (Nat.beq ph 1) := by
   unfold decRun
-  simp only [strictB_eq]
+  simp only [KC.J4NPV.vj_strictB_eq]
   rfl
 
 private theorem row128_eq (M r : Nat) : row128 M r = (M >>> (128 * r)) % 2 ^ 128 := by
@@ -366,66 +354,39 @@ private noncomputable def ents (B : List Char) : List Nat :=
 
 private noncomputable def gE (E : List Nat) (i j : Nat) : Bool := (E[i * 112 + j]?.getD 0) % 2 == 1
 
-private theorem char_beq (c d : Char) : (c == d) = (c.toNat == d.toNat) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [beq_iff_eq, beq_iff_eq]
-  constructor
-  · intro h
-    rw [h]
-  · intro h
-    exact Char.ext (UInt32.toNat_inj.mp h)
-
-private theorem char_le (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat := UInt32.le_iff_toNat_le
-
-private theorem orB_eq (a b : Bool) : orB a b = (a || b) := by
-  cases a <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem nbeq (x k : Nat) : Nat.beq x k = (x == k) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, beq_iff_eq])
-
 private theorem isWs_eq (c : Char) : isWs c.toNat = CFSG.Sporadic.Th.Native.wsChar c := by
   unfold isWs CFSG.Sporadic.Th.Native.wsChar
-  rw [char_beq, char_beq, char_beq, char_beq]
+  rw [beq_char, beq_char, beq_char, beq_char]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
   have e4 : ('\r' : Char).toNat = 13 := rfl
   rw [e1, e2, e3, e4]
-  simp only [orB_eq, nbeq, Bool.or_assoc]
+  simp only [CertificateChecks.KernelJ4Q.orB_eq'', nbeq_eq, Bool.or_assoc]
 
 private theorem ent2_eq (c : Char) : ent2 c.toNat = dg c % 2 := by
   unfold ent2 dg
   have e0 : ('0' : Char).toNat = 48 := rfl
   have e9 : ('9' : Char).toNat = 57 := rfl
-  rw [e0, andB_eq]
+  rw [e0, KC.J4Q.andB_eq]
   have hd : ('0' ≤ c && c ≤ '9') = (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) := by
     apply Bool.eq_iff_iff.mpr
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le, e0, e9]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le_iff, e0, e9]
   rw [hd]
   cases Nat.ble 48 c.toNat <;> cases Nat.ble c.toNat 57 <;> simp [Nat.and_one_is_mod]
-
-private theorem ofBits_succ (m : Nat) (f : Nat → Bool) :
-    ofBits (m + 1) f = ofBits m f ||| (if f m then 1 <<< m else 0) := by
-  unfold ofBits
-  rw [List.range_succ, List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil]
-  split <;> simp
 
 private theorem ofBits_congr {f f' : Nat → Bool} : ∀ m, (∀ j < m, f j = f' j) →
     ofBits m f = ofBits m f'
   | 0, _ => rfl
   | m + 1, h => by
-    rw [ofBits_succ, ofBits_succ, ofBits_congr m (fun j hj => h j (by omega)), h m (by omega)]
+    rw [KC.Co1F2.ofBits_succ, KC.Co1F2.ofBits_succ, ofBits_congr m (fun j hj => h j (by omega)), h m (by omega)]
 
 private theorem ofBits_lt (f : Nat → Bool) : ∀ m, ofBits m f < 2 ^ m
   | 0 => by
     unfold ofBits
     simp
   | m + 1 => by
-    rw [ofBits_succ]
+    rw [KC.Co1F2.ofBits_succ]
     have h1 : ofBits m f < 2 ^ (m + 1) :=
       Nat.lt_of_lt_of_le (ofBits_lt f m) (Nat.pow_le_pow_right (by omega) (by omega))
     split
@@ -438,7 +399,7 @@ private theorem ofBits_tail {f : Nat → Bool} {j : Nat} : ∀ d,
     (∀ j', j ≤ j' → j' < j + d → f j' = false) → ofBits (j + d) f = ofBits j f
   | 0, _ => rfl
   | d + 1, h => by
-    rw [← Nat.add_assoc, ofBits_succ, ofBits_tail d (fun j' h1 h2 => h j' h1 (by omega)),
+    rw [← Nat.add_assoc, KC.Co1F2.ofBits_succ, ofBits_tail d (fun j' h1 h2 => h j' h1 (by omega)),
       h (j + d) (by omega) (by omega)]
     simp only [Bool.false_eq_true, ↓reduceIte, Nat.or_zero]
 
@@ -446,15 +407,6 @@ private theorem gE_past {E : List Nat} {i j : Nat} (h : E.length ≤ i * 112 + j
   unfold gE
   rw [List.getElem?_eq_none h]
   rfl
-
-private theorem getD_append_left {pre X : List Nat} {n : Nat} (h : n < pre.length) :
-    (pre ++ X)[n]?.getD 0 = pre[n]?.getD 0 := by
-  rw [List.getElem?_append_left h]
-
-private theorem bit_shl (x m : Nat) : (x % 2) <<< m = if (x % 2 == 1) then 1 <<< m else 0 := by
-  rcases Nat.mod_two_eq_zero_or_one x with h | h <;> rw [h]
-  · simp
-  · rfl
 
 private theorem dec_body (M : Nat) : ∀ (B : List Char) (i j acc : Nat) (pre : List Nat),
     (i < 112 → pre.length = 112 * i + j ∧ j < 112 ∧ acc = ofBits j (gE pre i)) →
@@ -522,11 +474,11 @@ private theorem dec_body (M : Nat) : ∀ (B : List Char) (i j acc : Nat) (pre : 
         obtain ⟨hl, hj, hacc⟩ := h1 hi
         have hl' : (pre ++ [dg ch]).length = 112 * i + (j + 1) := by simp [hl]; omega
         have hr : acc + (ent2 ch.toNat <<< j) = ofBits (j + 1) (gE (pre ++ [dg ch]) i) := by
-          rw [hacc, ent2_eq, ofBits_succ]
+          rw [hacc, ent2_eq, KC.Co1F2.ofBits_succ]
           have e1 : ∀ j' < j, gE pre i j' = gE (pre ++ [dg ch]) i j' := by
             intro j' hj'
             unfold gE
-            rw [getD_append_left (by rw [hl]; omega)]
+            rw [getD_append_left3 (by rw [hl]; omega)]
           rw [ofBits_congr _ e1]
           have e2 : gE (pre ++ [dg ch]) i j = (dg ch % 2 == 1) := by
             unfold gE
@@ -544,7 +496,7 @@ private theorem dec_body (M : Nat) : ∀ (B : List Char) (i j acc : Nat) (pre : 
           exact dec_body M B i (j + 1) _ (pre ++ [dg ch]) (fun _ => ⟨hl', by omega, hr⟩)
             (fun h' => absurd h' (by omega)) h
         · have hj1 : j + 1 = 112 := Nat.eq_of_beq_eq_true hlast
-          obtain ⟨hrow, hrest⟩ := andB_true' h
+          obtain ⟨hrow, hrest⟩ := CertificateChecks.KernelCo1M.cm72_andB h
           have hrow' : row128 M i = ofBits 112 (gE (pre ++ [dg ch]) i) := by
             rw [Nat.eq_of_beq_eq_true hrow, hr, hj1]
           have ih := dec_body M B (i + 1) 0 0 (pre ++ [dg ch])
@@ -556,7 +508,7 @@ private theorem dec_body (M : Nat) : ∀ (B : List Char) (i j acc : Nat) (pre : 
             apply ofBits_congr
             intro j' hj'
             unfold gE
-            rw [getD_append_left (pre := pre ++ [dg ch]) (X := ents B) (by rw [hl']; omega)]
+            rw [getD_append_left3 (pre := pre ++ [dg ch]) (X := ents B) (by rw [hl']; omega)]
           · exact ih.2 r hr1 (by omega)
       · obtain ⟨hi, hacc⟩ := h2 (Nat.le_of_ble_eq_true hb)
         exact dec_body M B i j acc (pre ++ [dg ch]) (fun h' => absurd h' (by omega))
@@ -630,15 +582,6 @@ theorem mul_enc (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X Y : Array Na
   rw [mul_eq _hY]
   exact mulRows_enc' _hK _hX _hY
 
-theorem mulRows_enc (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X Y : Array Nat}
-    (_hX : WfN X) (_hY : WfN Y) :
-    WfN (mulRows 112 X Y) ∧ encN (mulRows 112 X Y) = mulJ c rm (encN X) (encN Y) :=
-  mulRows_enc' _hK _hX _hY
-
-theorem vec_enc (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (_hX : WfN X)
-    (v : Nat) : vecMulN 112 X v = vecJ rm v (encN X) :=
-  vec_enc' _hK _hX v
-
 theorem vec_mul {X Y : Array Nat} (_hX : WfN X) (_hY : WfN Y) (v : Nat) :
     vecMulN 112 (O.mul X Y) v = vecMulN 112 Y (vecMulN 112 X v) := by
   have hV : ∀ u, vecMulN 112 Y u = vmN (fun j => Y[j]?.getD 0) u := fun u => vecMulN_eq 112 Y u
@@ -650,7 +593,7 @@ theorem vec_mul {X Y : Array Nat} (_hX : WfN X) (_hY : WfN Y) (v : Nat) :
   · exact hV _
   · exact (vmN_zero _).symm
 
-private theorem id_row' {i : Nat} (hi : i < 112) : (idRows 112)[i]?.getD 0 = 2 ^ i := by
+public theorem id_row' {i : Nat} (hi : i < 112) : (idRows 112)[i]?.getD 0 = 2 ^ i := by
   simp [idRows, hi, Nat.one_shiftLeft]
 
 private theorem wf_id : WfN (idRows 112) :=
@@ -727,3 +670,12 @@ theorem pow3_eq (X : Array Nat) : O.pow X 3 = O.mul X (O.mul X X) := by
 end CFSG.KS.SporSch.J4B
 
 end
+
+namespace CFSG.KS.SporSch.J4B
+
+public theorem _root_.CFSG.KS.SporSch.J4B.wf_of_rows_tr {X : Array Nat} (hs : X.size = 112) (h : ∀ i < 112, X[i]?.getD 0 < 2 ^ 112) :
+    WfN X := ⟨hs, fun i hi => by
+  have := h i hi
+  rwa [getElem?_pos X i (hs ▸ hi), Option.getD_some, ← getElem!_pos X i (hs ▸ hi)] at this⟩
+
+end CFSG.KS.SporSch.J4B

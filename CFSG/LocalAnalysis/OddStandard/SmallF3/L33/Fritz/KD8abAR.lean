@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAK
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAE
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -73,7 +76,7 @@ theorem actsW : T.p * H.ι MA.t * T.p⁻¹ = H.ι (MA.t * MA.u) ∧
 theorem exists_ζ : ∃ ζ ∈ MA.ZList,
     T.p * H.ι MA.w₂ * T.p⁻¹ = H.ι (MA.condWit (cOne T.e) * ζ) := by
   have hmem : T.p * H.ι MA.w₂ * T.p⁻¹ ∈ H.G.D₁.S₁ :=
-    Sec7.conj_mem_of_mem_normalizer T.p_mem_normalizer (H.ι_mem_S₁ _)
+    conj_mem_of_normalizer T.p_mem_normalizer (H.ι_mem_S₁ _)
   obtain ⟨s, hs⟩ := H.mem_range_of_mem_S₁ hmem
   set ζ := (MA.condWit (cOne T.e))⁻¹ * s with hζ
   have hζc : ∀ g ∈ [MA.u, MA.w₁, MA.v, MA.z, MA.y, MA.t, MA.k], g * ζ = ζ * g := by
@@ -160,7 +163,7 @@ theorem not_conjTo_of_not_mem {x : X} (hx : x ∈ T.R₂) (hxS : x ∉ H.G.D₁.
   have hxp : x * T.p⁻¹ ∈ H.G.D₁.S₁ := (T.mem_R₂ hx).resolve_left hxS
   set s := T.p⁻¹ * x with hs
   have hsS : s ∈ H.G.D₁.S₁ := by
-    have := Sec7.conj_mem_of_mem_normalizer (inv_mem T.p_mem_normalizer) hxp
+    have := conj_mem_of_normalizer (inv_mem T.p_mem_normalizer) hxp
     rwa [show T.p⁻¹ * (x * T.p⁻¹) * T.p⁻¹⁻¹ = T.p⁻¹ * x by group] at this
   have hxe : x = T.p * s := by rw [hs]; group
   clear_value s
@@ -254,7 +257,7 @@ theorem p_mem_normalizer_M₀ : T.p ∈ normalizer ((MA.M.map H.ι : Subgroup X)
             (show MA.inM MA.w₁ = true by decide +kernel)) (MA.ZList_M _ (cOne_mem T.e)))
         · rw [h5]; exact hM _ (by decide +kernel)
     simpa using hconj
-  exact Sec7.mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle
+  exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle
     (le_of_eq (card_map_of_injective (MulAut.conj T.p).injective).symm))
 
 @[expose] noncomputable def M : Subgroup X := MA.M.map H.ι ⊔ zpowers T.p
@@ -264,7 +267,7 @@ theorem M_le_R₂ : T.M ≤ T.R₂ := by
   rintro _ ⟨a, -, rfl⟩; exact T.ι_mem_R₂ a
 
 theorem not_conjTo_M {m : X} (hm : m ∈ T.M) : ¬ ConjTo t m := by
-  rcases Sec7.mem_or_of_mem_sup_zpowers T.p_mem_normalizer_M₀
+  rcases mem_or_of_mem_sup_zpowers T.p_mem_normalizer_M₀
     (by rw [T.p_sq]; exact one_mem _) hm with h | h
   · exact H.not_conjTo_M₀ h
   · refine T.not_conjTo_of_not_mem (T.M_le_R₂ hm) fun hS => T.p_not_mem_S₁ ?_

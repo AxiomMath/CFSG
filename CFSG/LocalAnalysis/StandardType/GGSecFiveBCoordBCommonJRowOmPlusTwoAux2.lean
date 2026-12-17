@@ -92,7 +92,7 @@ theorem ggCommonJOmPlusTwo_selfCent (hK : Nat.card K = 2) {m : ℕ} (hm : 4 ≤ 
   intro g hgcomm hg3
   by_contra hgT
   have hsup : IsElemAbelian 3 (T ⊔ Subgroup.zpowers g) :=
-    hT.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hg3) (fun a ha b hb => by
+    hT.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hg3) (fun a ha b hb => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact ((show Commute a g from (hgcomm a ha).symm).zpow_right n).eq)
   have hle : T ≤ T ⊔ Subgroup.zpowers g := le_sup_left
@@ -116,7 +116,7 @@ private theorem range_eq_commutator_of_injective (hK : Nat.card K = 2)
   have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
   obtain ⟨t, ht, hcomm⟩ := CFSG.Quasithin.exists_commutator_eq_zpowers (F := K) hK'
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 6 := by
-    rw [CFSG.ClassicalInvolution.natCard_specialLinearGroup_fin_two, hK]
+    rw [card_SL_two_D4, hK]
     norm_num
   have hz3 : Nat.card (Subgroup.zpowers t) = 3 := by rw [Nat.card_zpowers, ht]
   have hcommcard : Nat.card (commutator (Matrix.SpecialLinearGroup (Fin 2) K)) = 3 := by

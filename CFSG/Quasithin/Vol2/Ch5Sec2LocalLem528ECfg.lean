@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528ESL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListCore
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,10 +14,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X7a
 
 variable {G : Type} [Group G] {F : Type} [Field F]
-
-theorem card_subgroupOf_eq (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective K.subtype_injective]
 
 @[expose] def mulVecHom (g : SpecialLinearGroup (Fin 3) F) :
     Multiplicative (Fin 3 → F) →* Multiplicative (Fin 3 → F) where
@@ -96,7 +94,7 @@ theorem card_eq_mul [Finite G] {A : Subgroup G} (hAX : A ≤ X) :
       · rintro ⟨hyA, hyR⟩
         exact ⟨⟨⟨y, hAX hyA⟩, hyA⟩, (c.ker _).mpr hyR, rfl⟩
     rw [← hmap, Subgroup.card_map_of_injective hg]
-  rw [card_subgroupOf_eq, inf_eq_left.mpr hAX, hrange, hker] at h1
+  rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hAX, hrange, hker] at h1
   exact h1
 
 theorem vecOf_le_fixSubOf {A : Subgroup G} (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) :
@@ -117,15 +115,6 @@ theorem toAdd_ψ_conjR (g : ↥X) (r : ↥R) :
       ((c.φ g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
         Multiplicative.toAdd (c.ψ r) :=
   c.equiv g r _ (by simp [conjR])
-
-omit [Group G] in
-theorem sylow_isSylowTwoOf_top {Y : Type} [Group Y] [Finite Y] (P : Sylow 2 Y) :
-    IsSylowTwoOf (P : Subgroup Y) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [show ((P : Subgroup Y).subgroupOf ⊤).index = (P : Subgroup Y).index from
-    Subgroup.relIndex_top_right _]
-  exact P.not_dvd_index
 
 @[expose] def conj (g : SpecialLinearGroup (Fin 3) F) : SL3Data X R F where
   φ := (MulAut.conj g).toMonoidHom.comp c.φ
@@ -177,11 +166,11 @@ theorem exists_conj_eq_perfectCore_Q30 [Finite F] [CharP F 2]
     (hz : c.ψ z ≠ 1) :
     ∃ g : SpecialLinearGroup (Fin 3) F, (c.conj g).img K = perfectCore (Q3 F 0) := by
   obtain ⟨-, S, hS, hN⟩ := hP.1
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hS
     (CFSG.Quasithin.SzN2.isSylowTwoOf_unitriangular (K := F) (n := 3) (by norm_num))
   have hP' := Vol2Native.A312L.isMaxParabolic2_top_map_equiv (MulAut.conj g) hP
   have hB : upperTriangular 3 F ≤ P.map (MulAut.conj g).toMonoidHom := by
-    rw [← normalizer_unitriangular, ← hg, Vol2Native.A312L.normalizer_map_mulEquiv]
+    rw [← normalizer_unitriangular, ← hg, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map]
     exact Subgroup.map_mono fun x hx => hN ⟨Subgroup.mem_top x, hx⟩
   have himg : (c.conj g).img K = perfectCore (P.map (MulAut.conj g).toMonoidHom) := by
     rw [c.img_conj, hKP, CFSG.Quasithin.map_perfectCore]
@@ -224,7 +213,7 @@ theorem eq_one_of_perfectCore_Q30 [Finite G] [Finite F] [CharP F 2]
     obtain ⟨r', hr', rfl⟩ := c.mem_vecOf.mp hv
     exact ⟨⟨r', hr'⟩, rfl⟩
   have hcard : Nat.card ↥(R₀.subgroupOf R) ≤ Nat.card (Multiplicative (Fin 3 → F)) := by
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hR₀R, Nat.card_congr Multiplicative.toAdd,
+    rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hR₀R, Nat.card_congr Multiplicative.toAdd,
       Nat.card_fun, Nat.card_fin]
     exact hR₀
   have hfi := (hfs.bijective_of_nat_card_le hcard).1
@@ -240,8 +229,8 @@ theorem exists_conj_img_eq_unitriangular [Finite G] [Finite F] [CharP F 2] {S : 
     hS2.of_equiv (Subgroup.subgroupOfEquivOfLe hSX).symm
   have himg2 : IsPGroup 2 ↥(c.img S) := hS2'.map c.φ
   obtain ⟨Q, hQ⟩ := himg2.exists_le_sylow
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf
-    (sylow_isSylowTwoOf_top Q)
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq
+    (L32A.C.SkPf.isSylowTwoOf_sylow Q)
     (CFSG.Quasithin.SzN2.isSylowTwoOf_unitriangular (K := F) (n := 3) (by norm_num))
   refine ⟨g, ?_⟩
   have hle : (c.conj g).img S ≤ unitriangular 3 F := by
@@ -267,7 +256,7 @@ namespace SL3Cfg
 variable {X R : Subgroup G} (c : SL3Cfg X R F)
 
 theorem card_vecOf (A : Subgroup G) : Nat.card (c.vecOf A) = Nat.card ↥(A ⊓ R) := by
-  rw [SL3Data.vecOf, Subgroup.card_map_of_injective c.ψinj, card_subgroupOf_eq]
+  rw [SL3Data.vecOf, Subgroup.card_map_of_injective c.ψinj, natCard_subgroupOf_eq_inf]
 
 include c in
 theorem card_R [Finite F] : Nat.card ↥R = Nat.card F ^ 3 := by

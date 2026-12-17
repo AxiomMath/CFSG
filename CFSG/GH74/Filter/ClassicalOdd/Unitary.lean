@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Filter.ClassicalOdd.Linear
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Unitary
 public import CFSG.LocalAnalysis.SectionRank.OddCover.AltForm
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_quat_unitary {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.
   have hη' : σ η = -η := by rw [hσ]; exact hη
   have hc : σ (-(η ^ 2)⁻¹) = (RingHom.id F) (-(η ^ 2)⁻¹) := by
     simp only [RingHom.id_apply, map_neg, map_inv₀, map_pow, hη', neg_sq]
-  obtain ⟨s, t, hst⟩ := CFSG.SectionRank.OddCover.exists_sq_add_sq hodd (⟨-(η ^ 2)⁻¹, hc⟩ : L)
+  obtain ⟨s, t, hst⟩ := exists_sq_add_sq' hodd (⟨-(η ^ 2)⁻¹, hc⟩ : L)
   have hs : σ (s : F) = s := s.2
   have ht : σ (t : F) = t := t.2
   have hst' : (s : F) ^ 2 + (t : F) ^ 2 = -(η ^ 2)⁻¹ := by

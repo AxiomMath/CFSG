@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGAssemblyThreeTableB
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperUnitaryLabel
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallSp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem stdSubNorm_unitary_recipe {K : Type} [Field K] [Finite K] {n d p : ℕ}
         (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
           (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   have h := TableBU.unitaryFieldData_of_card hK hn
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hZ := StdSubRestU.ggCenterPrime_unitary hK hn hd hdq hp hp2 hpd
   refine ⟨ggOutdiagOdd_of_prime fun φ hφ hφp =>
       TableBUE.mem_range_conj_of_pow_eq_one h hK hd hdq hp hpq hpd hφ hφp, ?_⟩
@@ -105,7 +106,7 @@ theorem largeEvenLabelAll_centerPrime_unitary {p : ℕ} {lab : LargeEvenLabel} (
   obtain ⟨htag, hpq⟩ := hU
   dsimp only at htag hpq hpd ⊢
   have hn1 : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn1 hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn1 hpq
   intro Q hQ
   rcases htag with ht | ⟨ht, hl3⟩
   · subst ht

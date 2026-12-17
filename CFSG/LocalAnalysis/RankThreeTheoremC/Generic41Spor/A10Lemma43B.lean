@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43BCent
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

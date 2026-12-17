@@ -2,7 +2,9 @@ module
 
 public import CFSG.Sporadic.Co2Jc.Omega
 public import CFSG.Sporadic.Co2Jc.Linear
-public import Certificates.Certificate719030
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Co2Jc.Off
+public import CFSG.Sporadic.Co2Jc.Native.Offenders
 
 public section
 
@@ -14,29 +16,17 @@ open scoped IsMulCommutative
 theorem mem_checks_true {b : Bool} (hb : b ∈ Native.checks) : b = true := by
   have h : Native.checks.all id = true := by
     rw [← Native.offendersOK]
-    exact Certificates.certificate719030
+    exact CertificateChecks.KernelCo2Jc.offenders_ok
   exact List.all_eq_true.mp h b hb
 
-theorem lenOK_true : Native.lenOK = true := mem_checks_true (by simp [Native.checks])
-theorem nodupOK_true : Native.nodupOK = true := mem_checks_true (by simp [Native.checks])
-theorem tabOK_true : Native.tabOK = true := mem_checks_true (by simp [Native.checks])
-theorem wordsOK_true : Native.wordsOK = true := mem_checks_true (by simp [Native.checks])
-theorem parentOK_true : Native.parentOK = true := mem_checks_true (by simp [Native.checks])
-theorem closedOK_true : Native.closedOK = true := mem_checks_true (by simp [Native.checks])
-theorem mulIdxOK_true : Native.mulIdxOK = true := mem_checks_true (by simp [Native.checks])
-theorem subsOK_true : Native.subsOK = true := mem_checks_true (by simp [Native.checks])
-theorem involOK_true : Native.involOK = true := mem_checks_true (by simp [Native.checks])
-theorem stepOK_true : Native.stepOK = true := mem_checks_true (by simp [Native.checks])
-theorem boundOK_true : Native.boundOK = true := mem_checks_true (by simp [Native.checks])
-
 theorem tabs_length : Native.tabs.length = 256 := by
-  have h := lenOK_true
+  have h := CertificateChecks.KernelCo2Jc.len_ok
   rw [Native.lenOK, Native.lenOKg] at h
   exact beq_iff_eq.mp h
 
 theorem nodup_spec {i j : ℕ} (hi : i < 256) (hj : j < 256) (hij : i ≠ j) :
     Native.tabs.getD i [] ≠ Native.tabs.getD j [] := by
-  have h := nodupOK_true
+  have h := CertificateChecks.KernelCo2Jc.nodup_ok
   simp only [Native.nodupOK, List.all_eq_true, List.mem_range] at h
   have h2 := h i hi j hj
   rw [show (i == j) = false from by simpa using hij] at h2
@@ -44,24 +34,24 @@ theorem nodup_spec {i j : ℕ} (hi : i < 256) (hj : j < 256) (hij : i ≠ j) :
 
 theorem tab_mem_spec {l : List ℕ} (hl : l ∈ Native.tabs) :
     l.length = 10 ∧ ∀ c ∈ l, c < 1024 := by
-  have h := tabOK_true
+  have h := CertificateChecks.KernelCo2Jc.tab_ok
   simp only [Native.tabOK, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h l hl
 
 theorem words_lt3 : ∀ w ∈ Data.sylW, ∀ k ∈ w, k < 3 := by
-  have h := wordsOK_true
+  have h := CertificateChecks.KernelCo2Jc.words_ok
   simp only [Native.wordsOK, List.all_eq_true, decide_eq_true_eq] at h
   exact h
 
 theorem tabs_zero : Native.tabs.getD 0 [] = Native.idTab := by
-  have h := parentOK_true
+  have h := CertificateChecks.KernelCo2Jc.parent_ok
   simp only [Native.parentOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
 
 theorem parent_spec {i : ℕ} (hi : i < Native.tabs.length) (hi0 : i ≠ 0) :
     ∃ p < i, ∃ k < 4,
       Native.tabs.getD i [] = Native.compL (Native.gens.getD k []) (Native.tabs.getD p []) := by
-  have h := parentOK_true
+  have h := CertificateChecks.KernelCo2Jc.parent_ok
   simp only [Native.parentOK, Bool.and_eq_true, beq_iff_eq] at h
   have h2 := (List.all_eq_true.mp h.2) i (List.mem_range.mpr hi)
   rw [show (i == 0) = false from by simpa using hi0] at h2
@@ -85,7 +75,7 @@ theorem tab_getD_idxOf {l : List ℕ} (hl : l ∈ Native.tabs) :
 
 theorem closed_spec {i k : ℕ} (hi : i < 256) (hk : k < 4) :
     Native.compL (Native.gens.getD k []) (Native.tabs.getD i []) ∈ Native.tabs := by
-  have h := closedOK_true
+  have h := CertificateChecks.KernelCo2Jc.closed_ok
   simp only [Native.closedOK, List.all_eq_true, List.mem_range, List.contains_iff_mem] at h
   have hk' : k < Native.gens.length := by rw [gens_length]; exact hk
   exact h i hi k hk'
@@ -101,14 +91,14 @@ theorem mulIdx_spec {s i : ℕ} (hs : s < 256) (hi : i < 256) :
     Native.mulIdxC s i < 256 ∧
       Native.tabs.getD (Native.mulIdxC s i) [] =
         Native.compL (Native.tabs.getD s []) (Native.tabs.getD i []) := by
-  have h := mulIdxOK_true
+  have h := CertificateChecks.KernelCo2Jc.mulIdx_ok
   simp only [Native.mulIdxOK, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq] at h
   exact h s hs i hi
 
 theorem subs_mem_spec {l : List ℕ} (hl : l ∈ Native.subs) :
     (0 ∈ l ∧ (∀ i ∈ l, i < 256)) ∧ l.Nodup := by
-  have h := subsOK_true
+  have h := CertificateChecks.KernelCo2Jc.subs_ok
   simp only [Native.subsOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
     List.contains_iff_mem] at h
   exact h.2 l hl
@@ -117,7 +107,7 @@ theorem invol_spec {s : ℕ} (hs : s < 256) (hs0 : s ≠ 0)
     (hne : Native.tabs.getD s [] ≠ Native.idTab)
     (hinv : Native.compL (Native.tabs.getD s []) (Native.tabs.getD s []) = Native.idTab) :
     Native.pairOf s ∈ Native.subs := by
-  have h := involOK_true
+  have h := CertificateChecks.KernelCo2Jc.invol_ok
   simp only [Native.involOK, List.all_eq_true, List.mem_range] at h
   have h2 := h s hs
   rw [show (s == 0) = false from by simpa using hs0] at h2
@@ -132,7 +122,7 @@ theorem step_spec {l : List ℕ} (hl : l ∈ Native.subs) {s : ℕ} (hs : s < 25
     (hsnot : s ∉ l) (hne : Native.tabs.getD s [] ≠ Native.idTab)
     (hinv : Native.compL (Native.tabs.getD s []) (Native.tabs.getD s []) = Native.idTab)
     (hcomm : Native.commutesAll s l = true) : Native.stepL l s ∈ Native.subs := by
-  have h := stepOK_true
+  have h := CertificateChecks.KernelCo2Jc.step_ok
   simp only [Native.stepOK, List.all_eq_true, List.mem_range] at h
   have h2 := h l hl s hs
   rw [show l.contains s = false from by
@@ -149,7 +139,7 @@ theorem step_spec {l : List ℕ} (hl : l ∈ Native.subs) {s : ℕ} (hs : s < 25
 
 theorem bound_spec {l : List ℕ} (hl : l ∈ Native.subs) :
     l.length * Native.fixCount l ≤ 512 := by
-  have h := boundOK_true
+  have h := CertificateChecks.KernelCo2Jc.bound_ok
   simp only [Native.boundOK, List.all_eq_true, decide_eq_true_eq] at h
   exact h l hl
 
@@ -298,7 +288,7 @@ theorem qWord_flatMap_replicate (n k : ℕ) :
   | succ n ih =>
     rw [List.replicate_succ, List.flatMap_cons, qWord_append, ih, pow_succ']
 
-private theorem exists_word_aux {g : MulAut ↥Jc} (hg : g ∈ sylS) :
+public theorem exists_word_aux {g : MulAut ↥Jc} (hg : g ∈ sylS) :
     ∃ u : List ℕ, (∀ k ∈ u, k < 4) ∧
       qWord (u.flatMap fun j => Data.sylW.getD j []) = g := by
   have : Finite ↥Jc :=
@@ -342,11 +332,6 @@ private theorem exists_word_aux {g : MulAut ↥Jc} (hg : g ∈ sylS) :
       · exact hu j hj
     · rw [List.flatMap_append, qWord_append, qWord_flatMap_replicate, hinv, hqu]
 
-theorem exists_word {g : MulAut ↥Jc} (hg : g ∈ sylS) :
-    ∃ u : List ℕ, (∀ k ∈ u, k < 4) ∧
-      qWord (u.flatMap fun j => Data.sylW.getD j []) = g :=
-  exists_word_aux hg
-
 theorem idTab_mem : Native.idTab ∈ Native.tabs := by
   rw [← tabs_zero]
   exact List.getD_eq_getElem (l := Native.tabs) (n := 0) (d := [])
@@ -372,7 +357,7 @@ theorem actsBy_word : ∀ u : List ℕ, (∀ k ∈ u, k < 4) →
 
 theorem actsBy_mem_tabs {g : MulAut ↥Jc} (hg : g ∈ sylS) :
     ∃ l ∈ Native.tabs, ActsBy g (Native.tabF l) := by
-  obtain ⟨u, hu, hqu⟩ := exists_word hg
+  obtain ⟨u, hu, hqu⟩ := exists_word_aux hg
   obtain ⟨l, hl, h⟩ := actsBy_word u hu
   exact ⟨l, hl, hqu ▸ h⟩
 
@@ -920,16 +905,12 @@ theorem card_mul_fixed_le {Z : Subgroup (MulAut ↥Jc)} (hZS : Z ≤ sylS)
   rw [card_idxListOf hZS, card_fixed_eq hZS]
   exact idxListOf_mul_fix_le hZS hZ hZ1
 
-theorem card_subgroupOf_eq {sylG : Type*} [Group sylG] {H K : Subgroup sylG} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem card_sylS_subgroupOf : Nat.card (sylS.subgroupOf Qj) = 256 := by
-  rw [card_subgroupOf_eq sylS_le_Qj, card_sylS]
+  rw [natCard_subgroupOf sylS_le_Qj, card_sylS]
 
 theorem factorization_card_Qj : (887040).factorization 2 = 8 := by
   have h : (887040 : ℕ) = 2 ^ 8 * 3465 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3465)]
 

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc16GApply
 public import CFSG.Quasithin.EmptyFaithful.SBc16F
 public import CFSG.Quasithin.EmptyFaithful.S146F20
 public import CFSG.Quasithin.EmptyFaithful.SBc13Pair
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,8 +26,8 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem gap3Fix_of_gap3Pair {T M H H₁ H₂ K₁ K₂ : Subgroup G} {s : G} (S : Setting146 G T M)
     (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s) (hgap : Gap3Pair T K₁ K₂) : Gap3Fix T K₁ K₂ := fun _ hx hxN =>
-  CosetGeom.mem_normalizer_of_conjSub_eq
-    (SBc13.conjSub_K₁_eq_of_conjSub_K₂_eq S hset hgap hx (conjSub_eq_of_mem_normalizer hxN))
+  SBc13.mem_normalizer_of_conjSub_eq_self
+    (SBc13.conjSub_K₁_eq_of_conjSub_K₂_eq S hset hgap hx (SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxN))
 
 theorem mem_normalizer_of_conjSub_le_sup {O X : Subgroup G} {y : G} (hO2 : IsPGroup 2 O)
     (hON : O ≤ Subgroup.normalizer (X : Set G)) (hperf : oTwoUpper X = X)
@@ -42,8 +43,8 @@ theorem mem_normalizer_of_conjSub_le_sup {O X : Subgroup G} {y : G} (hO2 : IsPGr
     calc conjSub y X = oTwoUpper (conjSub y X) := hperf'.symm
       _ ≤ oTwoUpper (O ⊔ X) := oTwoUpper_mono hle
       _ ≤ X := hOup
-  exact CosetGeom.mem_normalizer_of_conjSub_eq
-    (Subgroup.eq_of_le_of_card_ge hle' (by rw [SBc13.card_conjSub']))
+  exact SBc13.mem_normalizer_of_conjSub_eq_self
+    (Subgroup.eq_of_le_of_card_ge hle' (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]))
 
 theorem map_actHom_eq_iff {K X : Subgroup G} (hXK : X ≤ K)
     (hON : pCoreOf 2 K ≤ Subgroup.normalizer (X : Set G)) (hperf : oTwoUpper X = X) {y : G}
@@ -67,12 +68,12 @@ theorem map_actHom_eq_iff {K X : Subgroup G} (hXK : X ≤ K)
     rw [h1] at hzimg
     obtain ⟨x, hxK, hxX, hxz⟩ := mem_imageOTwoQuot_iff.mp hzimg
     have h3 : (⟨x, hxK⟩ : ↥K)⁻¹ * ⟨z, hzK⟩ ∈ CFSG.Open.pCore 2 ↥K := QuotientGroup.eq.mp hxz
-    have h4 : x⁻¹ * z ∈ pCoreOf 2 K := (SBc16.mem_pCore_iff_coe K _).mp h3
+    have h4 : x⁻¹ * z ∈ pCoreOf 2 K := (ASVolI.burnsideJ7_mem_pCore_iff K _).mp h3
     have e : z = x * (x⁻¹ * z) := by group
     rw [e]
     exact (pCoreOf 2 K ⊔ X).mul_mem (Subgroup.mem_sup_right hxX) (Subgroup.mem_sup_left h4)
   · intro h
-    rw [SBc16.map_actHom_imageOTwoQuot K hy hXK, conjSub_eq_of_mem_normalizer h]
+    rw [SBc16.map_actHom_imageOTwoQuot K hy hXK, SzVB.OddAux.conjSub_eq_of_mem_normalizer' h]
 
 end Gen
 
@@ -111,7 +112,7 @@ theorem exists_sigma_tau (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5)
   have hHG : H ≤ mcOf T := S.le_mcOf hred.isHTM
   have hTG : T ≤ mcOf T := hTH.trans hHG
   obtain ⟨-, -, hidx₁⟩ := hdec.isSylowTwoOf_inf_H₁ S hred
-  obtain ⟨s, hs, hsQ⟩ := exists_mem_not_mem_of_relIndex_two hidx₁
+  obtain ⟨s, hs, hsQ⟩ := exists_mem_diff_of_relIndex_two hidx₁
   have hsG : s ∈ mcOf T := hTG hs.1.1
   have hsN : s ∈ Subgroup.normalizer (oTwoUpper H : Set G) := hKG hsG
   have hss : s * s ∈ pCoreOf 2 H := by

@@ -13,6 +13,7 @@ import CFSG.Certificates.Kernel.EvenBN.BaseTwCSound
 import CFSG.Certificates.Kernel.MonsterB.Co2MatSound
 import CFSG.Certificates.Kernel.Spor.SiftRSound
 public import Certificates.Certificate7050Base
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -61,10 +62,10 @@ theorem compA_idA : compA 1755 (idA 1755) (idA 1755) = idA 1755 := by
   · simp [compA, idA]
   · intro i h1 h2
     have hi : i < 1755 := by simpa [idA] using h2
-    have e := CFSG.KC.Co2Mem.compA_get (t := idA 1755) (u := idA 1755) hi
-    rw [CFSG.KC.Co2Mem.idA_get hi, CFSG.KC.Co2Mem.idA_get hi,
+    have e := OddCore.compA_get (t := idA 1755) (u := idA 1755) hi
+    rw [CFSG.Monster.B.Co2.idA_get hi, CFSG.Monster.B.Co2.idA_get hi,
       getElem!_pos (compA 1755 (idA 1755) (idA 1755)) i h1] at e
-    rw [e, ← getElem!_pos (idA 1755) i h2, CFSG.KC.Co2Mem.idA_get hi]
+    rw [e, ← getElem!_pos (idA 1755) i h2, CFSG.Monster.B.Co2.idA_get hi]
 
 theorem sqIter_id : ∀ k, sqIter k (idA 1755) = idA 1755
   | 0 => rfl
@@ -81,7 +82,7 @@ theorem sqE_eq : ∀ (k c : Nat), C c → sqE k c = eqA 1755 (sqIter k (unpack 1
     change bIf(Nat.beq c (pidn 1755 11), true, strictB (pc c c) (sqE k)) = _
     cases h : Nat.beq c (pidn 1755 11)
     · change strictB (pc c c) (sqE k) = _
-      rw [strictB_app, sqE_eq k (pc c c) (cmpC hc hc)]
+      rw [CFSG.KS.PF.strictB_eqP, sqE_eq k (pc c c) (cmpC hc hc)]
       have e : sqIter (k + 1) (unpack 1755 11 c) =
           sqIter k (compA 1755 (unpack 1755 11 c) (unpack 1755 11 c)) := rfl
       rw [e, cmpU hc hc]
@@ -179,7 +180,7 @@ theorem keyC {k Y Z : Nat} (hk : k < tot5 TitsN.LR) (cY : C Y)
     (sZ : siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsN.LR TitsN.TRI TitsN.BP 5 0 Z = true) :
     eqA 1755 (compA 1755 (unpack 1755 11 (PN k)) (unpack 1755 11 Y))
       (compA 1755 (unpack 1755 11 Z) (unpack 1755 11 (PN k))) = bT (gptC TitsN.LR TitsN.TR k) Y Z :=
-  (baseTwC_eq bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8) (by norm_num) TitsN.hs ndN hk cY
+  (baseTwC_eq bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8) (by norm_num) TitsN.hs TitsCentral.ndNc hk cY
     (siftN cY sY) cZ (siftN cZ sZ)).symm
 
 theorem keyA {k V U Z : Nat} (hk : k < tot5 TitsN.LR) (cc : C (PN k)) (cU : C U)
@@ -197,7 +198,7 @@ theorem keyA {k V U Z : Nat} (hk : k < tot5 TitsN.LR) (cc : C (PN k)) (cU : C U)
   have hUA : ∀ i < 1755, (unpack 1755 11 U)[(unpack 1755 11 (TAux.F 0))[i]!]! =
       (unpack 1755 11 (TAux.F 0))[(unpack 1755 11 Z)[i]!]! := fun i hi => by
     have := congrArg (·[i]!) e
-    rwa [CFSG.KC.Co2Mem.compA_get hi, CFSG.KC.Co2Mem.compA_get hi] at this
+    rwa [OddCore.compA_get hi, OddCore.compA_get hi] at this
   unfold pc
   rw [← cmpU cAux cc, eqA_conjL aInj (rng cc) (rng cV) (rng cZ) hUA]
   exact keyC hk cV sV cZ sZ
@@ -275,8 +276,5 @@ end CertificateChecks.Batch27016
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27016 : Certificates.TitsAschbacherSecFour.enumCheck = true := by
-  exact CertificateChecks.Batch27016.tits_sec_four_check_1
 
 end Certificates

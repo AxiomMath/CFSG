@@ -12,19 +12,6 @@ universe u v
 
 variable {X : Type u} {X' : Type v} [Group X] [Group X']
 
-theorem IsPlusExtraspecial.map_mulEquiv {m : ℕ} {Γ Γ' : Type*} [Group Γ] [Group Γ'] (e : Γ ≃* Γ')
-    {D : Subgroup Γ} (h : IsPlusExtraspecial m D) :
-    IsPlusExtraspecial m (D.map e.toMonoidHom) := by
-  obtain ⟨hExt, hcard, E, hED, hEel, hEcard⟩ := h
-  refine ⟨TwoHSData.isExtraspecial_of_mulEquiv (TwoHSData.mapMulEquiv e D) hExt, ?_,
-    E.map e.toMonoidHom, Subgroup.map_mono hED, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective e.injective, hcard]
-  · have : IsMulCommutative ↥E := hEel.1
-    exact ⟨inferInstance, fun x hx => by
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      rw [← map_pow, hEel.2 y hy, map_one]⟩
-  · rw [Subgroup.card_map_of_injective e.injective, hEcard]
-
 theorem IsShapeK.of_mulEquiv (e : X ≃* X') (h : IsShapeK X) : IsShapeK X' := by
   obtain ⟨N, hNn, hNp, hNcard, ⟨hquot⟩, ⟨hcen⟩, Q, hQplus, hQsup, hQcard⟩ := h
   have : N.Normal := hNn

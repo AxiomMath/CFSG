@@ -30,7 +30,7 @@ theorem four_twelve {P : Subgroup (MulAut V)}
       · rw [conjSub_mul]
         exact conjSub_mono p hXg
       · have := conjSub_mono p⁻¹ hle
-        rwa [FourTwoTools.conjSub_inv_conjSub, ← conjSub_mul, inv_mul_cancel_left] at this
+        rwa [E1.conjSub_inv_left_cancel, ← conjSub_mul, inv_mul_cancel_left] at this
     · refine Or.inr ⟨h.conj_mem X hXD p hp, fun g hg => ?_⟩
       have h1 := conjSub_mono p (hXc (p⁻¹ * g) (P.mul_mem (P.inv_mem hp) hg))
       rwa [← conjSub_mul, mul_inv_cancel_left] at h1
@@ -38,7 +38,7 @@ theorem four_twelve {P : Subgroup (MulAut V)}
     intro X hX p hp
     refine ⟨h.conj_mem X hX.1 p hp, fun hXs => hX.2 ?_⟩
     have := hDsP _ hXs p⁻¹ (P.inv_mem hp)
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   have hAl : A ∈ Dl := by
     refine ⟨hA, fun hAs => ?_⟩
     rcases hAs with ⟨-, g, hg, L, hL, hAL, hAg, hLg⟩ | hAcore
@@ -69,7 +69,7 @@ theorem four_twelve {P : Subgroup (MulAut V)}
     refine hAl.2 (Or.inr ⟨hA, fun g hg => ?_⟩)
     have h1 := hDlM _ (hDlP A hAl g⁻¹ (P.inv_mem hg)) hN
     have := conjSub_mono g h1
-    rwa [FourTwoTools.conjSub_conjSub_inv] at this
+    rwa [E1.conjSub_inv_right_cancel] at this
   set F : Set (Set (Subgroup (MulAut V))) :=
     {S | S ⊆ dInter D T ∧ T₁ ⊆ S ∧ ¬ setNormalizer P S ≤ M} with hF
   have hT₁F : T₁ ∈ F := ⟨hT₁sub, subset_rfl, hN₁⟩
@@ -92,7 +92,7 @@ theorem four_twelve {P : Subgroup (MulAut V)}
   have hsub : ∀ X ∈ D, X ≤ setNormalizer P U → X ∈ Ds → X ∈ U := by
     intro X hXD hXN hXs
     obtain ⟨n, hn, hnX⟩ := Glauberman.exists_conj_le_of_isSylowOf hH.syl
-      (isPGroup_of_isElemAbelian2 (h.elemAb X hXD)) hXN
+      (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h.elemAb X hXD)) hXN
     have hnD : conjSub n X ∈ D := h.conj_mem X hXD n (hNP hn)
     have hT : conjSub n X ∈ dInter D T := by
       rw [← hdT₀]
@@ -100,7 +100,7 @@ theorem four_twelve {P : Subgroup (MulAut V)}
     have hnU : conjSub n X ∈ U := hT₁U ⟨hT, hDsP X hXs n (hNP hn)⟩
     have hn' : n⁻¹ ∈ setNormalizer P U := Subgroup.inv_mem _ hn
     have h2 := (hn'.2 (conjSub n X)).1 hnU
-    rwa [FourTwoTools.conjSub_inv_conjSub] at h2
+    rwa [E1.conjSub_inv_left_cancel] at h2
   exact hA₀U (hsub A₀ hA₀D hA₀N hA₀s)
 
 end CFSG.CGT.PushingUpLit.BHS

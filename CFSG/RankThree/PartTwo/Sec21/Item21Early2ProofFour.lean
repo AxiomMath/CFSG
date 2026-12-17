@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -25,9 +28,6 @@ open CFSG.Blueprint
       ¬ ∃ U' ∈ fourGroupsMinus E, U' ≤ L
 
 namespace Item21Early2Proof
-
-theorem card_projSU_four_one : Nat.card (projSU 4 2 1) = 25920 :=
-  CFSG.PGLModel.card_projSU_four_two
 
 theorem card_ne_of_bar211Quot
     {Y : Type} [Group Y] (h : Bar211Quot Y) :
@@ -62,7 +62,7 @@ theorem card_ne_of_bar211Quot
     rw [GaloisField.card 2 n (by omega), ← Nat.card_congr e.toEquiv, hY] at hc
     have hg : Nat.gcd 3 (2 ^ n - 1) = 3 :=
       Nat.gcd_eq_left (Nat.dvd_of_mod_eq_zero (by
-        have := two_pow_mod_three_of_even he
+        have := two_pow_mod_three_even he
         have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
         omega))
     rw [hg] at hc
@@ -143,7 +143,7 @@ theorem card_ne_of_bar211Quot
     norm_num
   ·
     obtain ⟨e⟩ := h
-    rw [Nat.card_congr e.toEquiv, Sec6.BThreeCensus.card_projSp_three_two]; norm_num
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSp_three_two]; norm_num
 
 end Item21Early2Proof
 
@@ -160,11 +160,11 @@ theorem item214Unitary_of
     obtain ⟨e⟩ := hn
     have : IsSimpleGroup (projSU 4 2 1) := isSimpleGroup_projSU le_rfl le_rfl
     have : IsSimpleGroup L := e.isSimpleGroup
-    have hL : Nat.card L = 25920 := by rw [Nat.card_congr e.toEquiv, card_projSU_four_one]
+    have hL : Nat.card L = 25920 := by rw [Nat.card_congr e.toEquiv, PGLModel.card_projSU_four_two]
     have hX : IsBar211 (lBar L) := isBar211_of_case211 (h211 G A E U c L hpair)
     obtain ⟨hTs, -, -, -⟩ := solvable_prime_complement_core_characterization (H := L)
       Nat.prime_three
-    have hZL : Subgroup.center L = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by
+    have hZL : Subgroup.center L = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
       rw [hL]; norm_num)
     have hT : aschbacherSolvableCore 3 L = ⊥ := by
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (aschbacherSolvableCore 3 L) with h | h
@@ -186,7 +186,7 @@ theorem item214Unitary_of
         omega
     let eT : lBar L ≃* L := (QuotientGroup.quotientMulEquivOfEq hT).trans QuotientGroup.quotientBot
     have : IsSimpleGroup (lBar L) := eT.isSimpleGroup
-    have hZ : Subgroup.center (lBar L) = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by
+    have hZ : Subgroup.center (lBar L) = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
       rw [Nat.card_congr eT.toEquiv, hL]; norm_num)
     have hcard : Nat.card (lBar L ⧸ Subgroup.center (lBar L)) = 25920 := by
       rw [Nat.card_congr ((quotCenterEquivOfBot hZ).trans eT).toEquiv, hL]

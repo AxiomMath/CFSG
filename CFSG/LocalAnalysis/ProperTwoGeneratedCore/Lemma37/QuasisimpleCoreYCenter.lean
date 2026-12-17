@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverUnit
 public import CFSG.Assembly.LowTwoRank
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CyclicBender
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CyclicQuotient
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 

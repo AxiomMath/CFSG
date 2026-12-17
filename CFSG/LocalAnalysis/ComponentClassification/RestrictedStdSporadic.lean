@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,9 +28,9 @@ theorem smallCentralQuotient_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e :
   let f : Y ⧸ center Y ≃* Y' ⧸ center Y' :=
     QuotientGroup.congr (center Y) (center Y') e (Subgroup.map_center_eq e)
   rcases h with ⟨p, f', hp, hp2, hf, h5, hm⟩ | ⟨⟨e7⟩⟩ | h34
-  · exact Or.inl ⟨p, f', hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv f.symm hm⟩
+  · exact Or.inl ⟨p, f', hp, hp2, hf, h5, LieModel.of_mulEquiv f.symm hm⟩
   · exact Or.inr (Or.inl ⟨f.trans e7⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv f.symm h34))
+  · exact Or.inr (Or.inr (LieModel.of_mulEquiv f.symm h34))
 
 @[expose] def SporadicCase (s : TauCeti.SporadicName) : Prop :=
   AlmostSimpleRestricted fun Y _ => NativeSporadic.IsSporadic Y s
@@ -63,10 +64,10 @@ theorem exists_isComponent_centralizer_of_mem {A : Type*} [Group A] {W L : Subgr
       Nonempty (B ≃* L) := by
   set X := centralizer ({(⟨a, haW⟩ : W)} : Set W) with hX
   have hLX : Assembly.IsComponentOf L (W ⊓ centralizer ({a} : Set A)) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   have hLX' : Assembly.IsComponentOf ((L.subgroupOf W).map W.subtype) (X.map W.subtype) := by
     rw [map_subgroupOf_eq_of_le hLW, hX,
-      LocalAnalysis.ComponentInitial.map_subtype_centralizer_singleton]
+      map_subtype_centralizer]
     exact hLX
   have h1 := (LocalAnalysis.ComponentInitial.isComponentOf_map_iff W.subtype_injective).1 hLX'
   refine ⟨(L.subgroupOf W).subgroupOf X,

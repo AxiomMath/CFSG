@@ -18,6 +18,9 @@ public import CFSG.Sporadic.Schreier.M23
 import CFSG.Sporadic.Bridge.Converse
 import CFSG.Milestones.FAM_M_finiteness
 import CFSG.Milestones.FAM_M_simplicity
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -29,140 +32,71 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphis
 assumptions of the theorems below; since they are proved facts, they are recorded here as
 uniquely named global instances. -/
 
-instance K713SSporadic_finiteCarrierM11 : Finite (NativeSporadic.Carrier .M11) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M11 (by decide)).1
-
 instance K713SSporadic_simpleCarrierM11 : IsSimpleGroup (NativeSporadic.Carrier .M11) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M11 (by decide)).2
-
-instance K713SSporadic_finiteCarrierM12 : Finite (NativeSporadic.Carrier .M12) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M12 (by decide)).1
 
 instance K713SSporadic_simpleCarrierM12 : IsSimpleGroup (NativeSporadic.Carrier .M12) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M12 (by decide)).2
 
-instance K713SSporadic_finiteCarrierM22 : Finite (NativeSporadic.Carrier .M22) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M22 (by decide)).1
-
 instance K713SSporadic_simpleCarrierM22 : IsSimpleGroup (NativeSporadic.Carrier .M22) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M22 (by decide)).2
-
-instance K713SSporadic_finiteCarrierM23 : Finite (NativeSporadic.Carrier .M23) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M23 (by decide)).1
 
 instance K713SSporadic_simpleCarrierM23 : IsSimpleGroup (NativeSporadic.Carrier .M23) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M23 (by decide)).2
 
-instance K713SSporadic_finiteCarrierM24 : Finite (NativeSporadic.Carrier .M24) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M24 (by decide)).1
-
 instance K713SSporadic_simpleCarrierM24 : IsSimpleGroup (NativeSporadic.Carrier .M24) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .M24 (by decide)).2
-
-instance K713SSporadic_finiteCarrierJ1 : Finite (NativeSporadic.Carrier .J1) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J1 (by decide)).1
 
 instance K713SSporadic_simpleCarrierJ1 : IsSimpleGroup (NativeSporadic.Carrier .J1) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J1 (by decide)).2
 
-instance K713SSporadic_finiteCarrierJ2 : Finite (NativeSporadic.Carrier .J2) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J2 (by decide)).1
-
 instance K713SSporadic_simpleCarrierJ2 : IsSimpleGroup (NativeSporadic.Carrier .J2) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J2 (by decide)).2
-
-instance K713SSporadic_finiteCarrierJ3 : Finite (NativeSporadic.Carrier .J3) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J3 (by decide)).1
 
 instance K713SSporadic_simpleCarrierJ3 : IsSimpleGroup (NativeSporadic.Carrier .J3) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J3 (by decide)).2
 
-instance K713SSporadic_finiteCarrierHS : Finite (NativeSporadic.Carrier .HS) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .HS (by decide)).1
-
 instance K713SSporadic_simpleCarrierHS : IsSimpleGroup (NativeSporadic.Carrier .HS) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .HS (by decide)).2
-
-instance K713SSporadic_finiteCarrierMcL : Finite (NativeSporadic.Carrier .McL) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .McL (by decide)).1
 
 instance K713SSporadic_simpleCarrierMcL : IsSimpleGroup (NativeSporadic.Carrier .McL) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .McL (by decide)).2
 
-instance K713SSporadic_finiteCarrierHe : Finite (NativeSporadic.Carrier .He) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .He (by decide)).1
-
 instance K713SSporadic_simpleCarrierHe : IsSimpleGroup (NativeSporadic.Carrier .He) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .He (by decide)).2
-
-instance K713SSporadic_finiteCarrierRu : Finite (NativeSporadic.Carrier .Ru) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Ru (by decide)).1
 
 instance K713SSporadic_simpleCarrierRu : IsSimpleGroup (NativeSporadic.Carrier .Ru) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Ru (by decide)).2
 
-instance K713SSporadic_finiteCarrierSuz : Finite (NativeSporadic.Carrier .Suz) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Suz (by decide)).1
-
 instance K713SSporadic_simpleCarrierSuz : IsSimpleGroup (NativeSporadic.Carrier .Suz) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Suz (by decide)).2
-
-instance K713SSporadic_finiteCarrierCo1 : Finite (NativeSporadic.Carrier .Co1) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co1 (by decide)).1
 
 instance K713SSporadic_simpleCarrierCo1 : IsSimpleGroup (NativeSporadic.Carrier .Co1) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co1 (by decide)).2
 
-instance K713SSporadic_finiteCarrierCo2 : Finite (NativeSporadic.Carrier .Co2) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co2 (by decide)).1
-
 instance K713SSporadic_simpleCarrierCo2 : IsSimpleGroup (NativeSporadic.Carrier .Co2) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co2 (by decide)).2
-
-instance K713SSporadic_finiteCarrierCo3 : Finite (NativeSporadic.Carrier .Co3) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co3 (by decide)).1
 
 instance K713SSporadic_simpleCarrierCo3 : IsSimpleGroup (NativeSporadic.Carrier .Co3) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co3 (by decide)).2
 
-instance K713SSporadic_finiteCarrierFi22 : Finite (NativeSporadic.Carrier .Fi22) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi22 (by decide)).1
-
 instance K713SSporadic_simpleCarrierFi22 : IsSimpleGroup (NativeSporadic.Carrier .Fi22) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi22 (by decide)).2
-
-instance K713SSporadic_finiteCarrierFi23 : Finite (NativeSporadic.Carrier .Fi23) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi23 (by decide)).1
 
 instance K713SSporadic_simpleCarrierFi23 : IsSimpleGroup (NativeSporadic.Carrier .Fi23) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi23 (by decide)).2
 
-instance K713SSporadic_finiteCarrierFi24Prime : Finite (NativeSporadic.Carrier .Fi24Prime) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi24Prime (by decide)).1
-
 instance K713SSporadic_simpleCarrierFi24Prime : IsSimpleGroup (NativeSporadic.Carrier .Fi24Prime) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi24Prime (by decide)).2
-
-instance K713SSporadic_finiteCarrierHN : Finite (NativeSporadic.Carrier .HN) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .HN (by decide)).1
 
 instance K713SSporadic_simpleCarrierHN : IsSimpleGroup (NativeSporadic.Carrier .HN) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .HN (by decide)).2
 
-instance K713SSporadic_finiteCarrierLy : Finite (NativeSporadic.Carrier .Ly) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Ly (by decide)).1
-
 instance K713SSporadic_simpleCarrierLy : IsSimpleGroup (NativeSporadic.Carrier .Ly) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Ly (by decide)).2
 
-instance K713SSporadic_finiteCarrierTh : Finite (NativeSporadic.Carrier .Th) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Th (by decide)).1
-
 instance K713SSporadic_simpleCarrierTh : IsSimpleGroup (NativeSporadic.Carrier .Th) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Th (by decide)).2
-
-instance K713SSporadic_finiteCarrierB : Finite (NativeSporadic.Carrier .B) :=
-  (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .B (by decide)).1
 
 instance K713SSporadic_simpleCarrierB : IsSimpleGroup (NativeSporadic.Carrier .B) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .B (by decide)).2
@@ -172,14 +106,6 @@ instance K713SSporadic_finiteCarrierONan : Finite (NativeSporadic.Carrier .ONan)
 
 instance K713SSporadic_simpleCarrierONan : IsSimpleGroup (NativeSporadic.Carrier .ONan) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .ONan (by decide)).2
-
-instance K713SSporadic_finiteCarrierM : Finite (NativeSporadic.Carrier .M) :=
-  (CFSG.Sporadic.Bridge.carrier_M_finite_simple CFSG.Milestones.fam_m_finiteness
-    CFSG.Milestones.fam_m_simplicity).1
-
-instance K713SSporadic_simpleCarrierM : IsSimpleGroup (NativeSporadic.Carrier .M) :=
-  (CFSG.Sporadic.Bridge.carrier_M_finite_simple CFSG.Milestones.fam_m_finiteness
-    CFSG.Milestones.fam_m_simplicity).2
 
 instance K713SSporadic_simpleCarrierJ4 : IsSimpleGroup (NativeSporadic.Carrier .J4) :=
   (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .J4 (by decide)).2
@@ -230,7 +156,7 @@ theorem liftClause_sporadic_HS
     (hnonab : ∃ a b : NativeSporadic.Carrier .HS, a * b ≠ b * a) :
     LiftClause (NativeSporadic.Carrier .HS) :=
   liftClause_of_card_outer_le_four hnonab
-    (CFSG.RankThree.PartOne.SPOR.sporadicHS_outer_le_two.trans (by norm_num))
+    (CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two.trans (by norm_num))
 
 theorem liftClause_sporadic_McL
     (hnonab : ∃ a b : NativeSporadic.Carrier .McL, a * b ≠ b * a) :
@@ -250,7 +176,7 @@ theorem liftClause_sporadic_Ru
   have h : Nat.card (Outer (NativeSporadic.Carrier .Ru)) ≤ 2 := by
     rw [show Nat.card (Outer (NativeSporadic.Carrier .Ru)) =
         Nat.card (Outer Sporadic.RuSchreier.ruP) from
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv
+      RankThree.PartOne.card_outer_eq_of_mulEquiv
         Sporadic.RuSchreier.ruEquivP,
       Sporadic.RuSchreier.card_outer_ruP]
     norm_num
@@ -336,7 +262,7 @@ theorem liftClause_sporadic_M
       (by norm_num))
 
 local instance finite_carrier_J4' : Finite (NativeSporadic.Carrier .J4) :=
-  CFSG.Sporadic.finite_carrier_of_ne_M .J4 (by decide)
+  Sporadic.Catalog.finite_carrier_of_ne_M .J4 (by decide)
 
 theorem liftClause_sporadic_J4
     (hnonab : ∃ a b : NativeSporadic.Carrier .J4, a * b ≠ b * a) :

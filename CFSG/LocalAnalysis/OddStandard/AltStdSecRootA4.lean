@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SolomonAltRootA4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -159,7 +160,7 @@ theorem rootA4_false_of_pair_mem {α : Type*} [DecidableEq α] [Fintype α] {t :
   omega
 
 theorem rootA4_apply_eq_of_pow_three {α : Type*} [DecidableEq α] [Fintype α] {t : Perm α}
-    (ht : t * t = 1) (h8 : 8 ≤ t.support.card) {X : Subgroup (Perm α)}
+    (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card) {X : Subgroup (Perm α)}
     (hX : X ≤ centralizer {t})
     (hn : ∀ c ∈ centralizer {t}, c ∈ alternatingGroup α → ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (h3 : ∀ s : Finset (Perm α), (∀ y ∈ s, y ∈ X ∧ y ≠ 1 ∧ y * y = 1) → s.card ≤ 3)
@@ -255,7 +256,7 @@ theorem rootA4_apply_eq_of_pow_three {α : Type*} [DecidableEq α] [Fintype α] 
     exact ha this
 
 theorem rootA4_le_fixMoved {α : Type*} [DecidableEq α] [Fintype α] {t : Perm α}
-    (ht : t * t = 1) (h8 : 8 ≤ t.support.card) {X : Subgroup (Perm α)}
+    (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card) {X : Subgroup (Perm α)}
     (hX : X ≤ centralizer {t})
     (hn : ∀ c ∈ centralizer {t}, c ∈ alternatingGroup α → ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (h3 : ∀ s : Finset (Perm α), (∀ y ∈ s, y ∈ X ∧ y ≠ 1 ∧ y * y = 1) → s.card ≤ 3)
@@ -282,7 +283,7 @@ theorem rootA4_le_fixMoved {α : Type*} [DecidableEq α] [Fintype α] {t : Perm 
   simpa [hφx] using h1
 
 theorem rootA4_root_alt_four_of_normal_alt_centralizer {α : Type*} [Fintype α] [DecidableEq α]
-    {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.support.card) {X : Subgroup (Perm α)}
+    {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card) {X : Subgroup (Perm α)}
     (hX : X ≤ centralizer {t})
     (hXn : ∀ c ∈ centralizer {t}, c ∈ alternatingGroup α → ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (he : Nonempty (X ≃* alternatingGroup (Fin 4))) :
@@ -293,8 +294,8 @@ theorem rootA4_root_alt_four_of_normal_alt_centralizer {α : Type*} [Fintype α]
     fun s hs => card_involutions_le_three e s hs
   have hle := rootA4_le_fixMoved ht h8 hX hXn h3 e
   obtain ⟨a, ha⟩ : ∃ a, t a ≠ a := by
-    obtain ⟨a, ha⟩ := Finset.card_pos.1 (show 0 < t.support.card by omega)
-    exact ⟨a, Perm.mem_support.1 ha⟩
+    obtain ⟨a, ha⟩ := Finset.card_pos.1 (show 0 < t.supportFinset.card by omega)
+    exact ⟨a, Perm.mem_supportFinset_iff.1 ha⟩
   have hta : t (t a) ≠ t a := by
     rw [apply_apply_of_mul_self ht]
     exact Ne.symm ha

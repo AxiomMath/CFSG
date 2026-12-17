@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Nrm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18n
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18i
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,19 +14,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private lemma k18r_conj_mem_centralizer {A : Subgroup G} {g k : G}
-    (hg : g ∈ normalizer (A : Set G)) (hk : k ∈ centralizer (A : Set G)) :
-    g * k * g⁻¹ ∈ centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro y hy
-  have hgy : g⁻¹ * y * g ∈ A := by
-    have hginv : g⁻¹ ∈ normalizer (A : Set G) := (normalizer (A : Set G)).inv_mem hg
-    simpa using (Subgroup.mem_normalizer_iff.mp hginv y).mp hy
-  calc y * (g * k * g⁻¹) = g * ((g⁻¹ * y * g) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * y * g)) * g⁻¹ := by rw [hk (g⁻¹ * y * g) hgy]
-    _ = (g * k * g⁻¹) * y := by group
 
 theorem k18_sylowV_of_Fu (hc : Ctx18A t L S x₁ x₂ lam rho tau om 𝒮)
     (hFu : ∀ {g e : G}, e ∈ ctxOK t tau x₁ x₂ rho → g * t * g⁻¹ = e * (lam * t) →
@@ -38,7 +27,7 @@ theorem k18_sylowV_of_Fu (hc : Ctx18A t L S x₁ x₂ lam rho tau om 𝒮)
   have h𝒮V : ∀ k ∈ 𝒮, ∀ v ∈ fourGrp x₁ x₂, k * v * k⁻¹ ∈ fourGrp x₁ x₂ :=
     (k18_sylow_normalizes hc18S).1
   have h𝒮norm : 𝒮 ≤ normalizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) :=
-    fun k hk => mem_normalizer_of_conj_le (h𝒮V k hk)
+    fun k hk => CFSG.mem_normalizer_of_forall_conj_mem (h𝒮V k hk)
   have h𝒮2 : IsPGroup 2 𝒮 := hc.sylow.2.1
   obtain ⟨ℰ, hℰ, h𝒮ℰ⟩ := exists_isSylowIn_of_le h𝒮norm h𝒮2
   have hℰ2 : IsPGroup 2 ℰ := hℰ.2.1
@@ -69,13 +58,13 @@ theorem k18_sylowV_of_Fu (hc : Ctx18A t L S x₁ x₂ lam rho tau om 𝒮)
       𝒮.mul_mem (l18_T_le_sylow hc18S).2.2.2 (l18_T_le_sylow hc18S).1
     have hu2 : (lam * t) * (lam * t) = 1 := k18_u_sq hc13
     have huNorm : (lam * t) ∈ normalizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) :=
-      mem_normalizer_of_conj_le (h𝒮V (lam * t) huS)
+      CFSG.mem_normalizer_of_forall_conj_mem (h𝒮V (lam * t) huS)
     have huT : ∀ n ∈ ℰ ⊓ centralizer ((fourGrp x₁ x₂ : Subgroup G) : Set G),
         (lam * t) * n * (lam * t)⁻¹ ∈
           ℰ ⊓ centralizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) := by
       intro n hn
       exact ⟨ℰ.mul_mem (ℰ.mul_mem (h𝒮ℰ huS) hn.1) (ℰ.inv_mem (h𝒮ℰ huS)),
-        k18r_conj_mem_centralizer huNorm hn.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer huNorm hn.2⟩
     have huK : lam * t ∈ ctxK t tau x₁ x₂ rho := k18_u_mem_K hc13
     have huOK : ∀ e ∈ ctxOK t tau x₁ x₂ rho,
         (lam * t) * e * (lam * t)⁻¹ ∈ ctxOK t tau x₁ x₂ rho :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.J2RecCzAut
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -11,10 +12,6 @@ open scoped Pointwise
 
 theorem J2Cz.QM.exists_conj_signed : ∀ k : Fin 5, ∀ a b : QM, (a = x k ∨ a = z * x k) →
     (b = x k ∨ b = z * x k) → ∃ q : QM, q * a * q⁻¹ = b := by
-  decide +kernel
-
-theorem exists_alt_apply_eq : ∀ j k : Fin 5,
-    ∃ π : Perm (Fin 5), Perm.sign π = 1 ∧ π j = k := by
   decide +kernel
 
 namespace IsTypeH2
@@ -46,7 +43,7 @@ theorem exists_conj_of_noncentral (h : IsTypeH2 G z) {y y' : G}
       rw [← hχz, ← h1, MulEquiv.symm_apply_apply]
   obtain ⟨j, hj⟩ := hsigned hy hy2 hy1 hyz
   obtain ⟨k, hk⟩ := hsigned hy' hy'2 hy'1 hy'z
-  obtain ⟨π, hπ, hπj⟩ := exists_alt_apply_eq j k
+  obtain ⟨π, hπ, hπj⟩ := exists_even_map j k
   obtain ⟨g, hg⟩ := h.exists_linePerm_eq χ (Perm.mem_alternatingGroup.mpr hπ)
   have h1 := signed_map (czAct χ g) hj
   rw [hg, hπj] at h1

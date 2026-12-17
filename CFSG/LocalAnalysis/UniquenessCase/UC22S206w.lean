@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeOut
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S206b
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -144,7 +145,7 @@ theorem uc22s206w_centralize {Y B : Type*} [Group Y] [Finite Y] [Group B] [Finit
   have hφ : ∀ (f : Y) (hf : f ∈ F) (q : ↥H), ((φ ⟨f, hf⟩ q : ↥H) : Y) = f * q * f⁻¹ :=
     fun _ _ _ => rfl
   obtain ⟨Q, hQ⟩ :=
-    CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime p 3 hF hHp φ
+    exists_invariant p 3 hF hHp φ
   obtain ⟨⟨c, _⟩, hc⟩ :=
     CFSG.RankThreeCoreUniqueness.Helpers.pGroup_conjugate_into_sylow_within_overgroup 3
       Nat.prime_three Q ⊤ le_top (E.subgroupOf H) hE.comap_subtype le_top
@@ -193,7 +194,7 @@ theorem uc22s206w_E9 [Finite G] {L M : Subgroup G} (α : ↥L →* alternatingGr
   have hT : IsElemAbelian 3 (⊤ : Subgroup ↥X₀) := by
     rw [← Subgroup.subgroupOf_self]
     exact (hE₀.map _).subgroupOf X₀
-  have hqb : uc22s206gEmb i uc22s206pB0 ∈ X₀ := mem_map_of_mem _ (mem_sup_right (mem_zpowers _))
+  have hqb : uc22s206gEmb i uc22s206pB0 ∈ X₀ := mem_map_of_mem _ (Subgroup.mem_sup_right (mem_zpowers _))
   have hq3 : (⟨_, hqb⟩ : ↥X₀) ^ 3 = 1 := Subtype.ext (by
     show uc22s206gEmb i uc22s206pB0 ^ 3 = 1
     rw [← map_pow, hb3, map_one])
@@ -283,7 +284,7 @@ theorem uc22s206w_false
   have hx3G : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe, hx3]
   exact hxN ((le_sSup ⟨zpowers (x : G), zpowers_le.mpr hxEG,
     CFSG.SectionRank.le_pRank (by norm_num) le_rfl
-      (isElemAbelian_zpowers (by rw [← hx3G]; exact pow_orderOf_eq_one _))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx3G]; exact pow_orderOf_eq_one _))
       (by rw [Nat.card_zpowers, hx3G, pow_one]), rfl⟩ :
         normalizer (zpowers (x : G) : Set G) ≤ rankThreeGamma 1 3 EG).trans hΓ)
 

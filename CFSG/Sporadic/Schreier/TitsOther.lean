@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Schreier.TitsIso
 public import CFSG.Sporadic.Schreier.TitsStab
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.SporSch.Tits.Stab2270
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public noncomputable section
 
@@ -71,7 +74,7 @@ theorem titsGammaIso_gen
 theorem map_commutator_titsGamma
     (ι : ReeTag.titsGamma ≃* titsA) :
     (commutator ReeTag.titsGamma).map (ι : ReeTag.titsGamma →* titsA) = titsD.subgroupOf titsA := by
-  rw [map_commutator_of_surjective _ ι.surjective, commutator_titsA]
+  rw [map_commutator_top _ ι.surjective, commutator_titsA]
 
 theorem titsD_hom_ext {M : Type*} [Group M] {φ ψ : titsD →* M}
     (h : ∀ j (hj : j < 2), φ ⟨titsDGen j, titsDGen_mem_titsD hj⟩ =
@@ -159,14 +162,14 @@ theorem titsKappa_fiber_ncard
 theorem titsDFlag_eq_cmp
     {j : ℕ} (hj : j < 2) : titsDFlag j = titsDFlagCmp j :=
   eq_of_eqA (titsDFlag_rep hj)
-    (rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.2.2.1]; exact hj)) (titsStab_check.2.2.2.1 j hj).1
+    (rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.2.1]; exact hj)) (CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.1 j hj).1
 
 theorem titsDStar_eq_cmp
     {j : ℕ} (hj : j < 2) : titsDStar j = titsDStarCmp j :=
   eq_of_eqA (titsDStar_rep hj)
-    (rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.2.2.2.1]; exact hj)) (titsStab_check.2.2.2.1 j hj).2
+    (rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.2.2.1]; exact hj)) (CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.1 j hj).2
 
 theorem AT_Tits_other_parabolic_action :
     (∀ s (hs : s < 4),

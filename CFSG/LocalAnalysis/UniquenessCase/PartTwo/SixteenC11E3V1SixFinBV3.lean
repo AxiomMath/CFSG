@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixFinBF
 public import CFSG.Quasithin.Background.G6PGroup
 public import CFSG.Quasithin.H13.Sp62Over
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,18 +15,13 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Quasithin.G6 Equiv
 
-private theorem s1611e3_testBit_one_shiftLeft (k m : Nat) :
-    (1 <<< k).testBit m = decide (m = k) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  exact decide_eq_decide.mpr eq_comm
-
 private theorem s1611e3_testBit_ite_shiftLeft (c : Bool) (a k m : Nat) :
     (if c then a ||| (1 <<< k) else a).testBit m =
       (a.testBit m || (c && decide (m = k))) := by
   cases c
   · simp
   · show (a ||| (1 <<< k)).testBit m = (a.testBit m || decide (m = k))
-    rw [Nat.testBit_or, s1611e3_testBit_one_shiftLeft]
+    rw [Nat.testBit_or, pow_testBit]
 
 private theorem s1611e3_getD_map (f : Nat → Nat) (l : List Nat) (i : Nat)
     (hi : i < l.length) : (l.map f).getD i 0 = f (l.getD i 0) := by

@@ -36,21 +36,6 @@ open CFSG.StandardType (MarkedModel markTag markRank markChar markDeg)
 open CFSG.SignalizerFunctorTheorem.TransportA (isComponentOf_map)
 
 
-theorem exists_primeFormP_mulEquiv_of_statedModel_uni {G : Type} [Group G] {N ℓ f : ℕ}
-    (h : StatedClassicalModel G .PSU N ℓ f) :
-    ∃ (K : Type) (_ : Field K) (hU : UnitaryFieldData ℓ f K),
-      Nonempty (G ≃* StatedProj (StatedSU N (ℓ ^ f) K)) ∧
-      Nonempty (G ≃* primeFormP hU ((1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) := by
-  obtain ⟨⟨hℓ, hm, hn3, hne⟩, K, _, _, hK, ⟨e⟩⟩ := h
-  have hU : UnitaryFieldData ℓ f K := ⟨hℓ, hm, by rw [hK, ← pow_mul, mul_comm]⟩
-  have hq : ¬(N = 3 ∧ ℓ ^ f = 2) := fun ⟨h1, h2⟩ => hne (by rw [h1, h2])
-  obtain ⟨⟨eT⟩, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_prime_form_full_semilinear_realization
-      hU (isPrimeFormGram_idGram (n := N)) hn3 hq
-  exact ⟨K, inferInstance, hU, ⟨e⟩,
-    ⟨(e.trans (CFSG.ClassicalGroups.UnitaryFlag.unitaryPSUEquiv hU (by omega)).symm).trans
-      eT.symm⟩⟩
-
 section OrderCerts
 
 
@@ -120,7 +105,7 @@ theorem u3CoreOn_uni : U3CoreOn FamUni := by
   classical
   have h3dvd : 3 ∣ 2 ^ labL.n + 1 := by
     rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod,
-      CFSG.two_pow_mod_three_of_odd h.odd_labL_n]
+      T123C.two_pow_mod_three h.odd_labL_n]
   have hM := CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel
     h.hasLabel_of_innDiag
   rcases hF with htag | ⟨htag, hrank⟩
@@ -139,9 +124,9 @@ theorem u3CoreOn_uni : U3CoreOn FamUni := by
     have hSCM : StatedClassicalModel (S ⧸ Subgroup.center S) .PSU
         (labL.rank + 1) 2 labL.n := hLM.statedClassicalModel (by decide)
     have hSCM' : StatedClassicalModel S .PSU (labL.rank + 1) 2 labL.n :=
-      CFSG.StandardType.statedClassicalModel_of_mulEquiv'
+      StatedAPI.statedClassicalModel_of_mulEquiv
         (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot h.center_eq_bot) hSCM
-    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := exists_primeFormP_mulEquiv_of_statedModel_uni hSCM'
+    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel hSCM'
     exact three_dvd_card_center_of_model_uni (d := labL.rank + 1) h (Or.inl htag) hU
       hSCM'.1.2.2.1 hd6
       (by rintro ⟨h1, h2⟩; exact hSCM'.1.2.2.2 (by rw [h1, h2])) eP
@@ -150,9 +135,9 @@ theorem u3CoreOn_uni : U3CoreOn FamUni := by
     have hSCM : StatedClassicalModel (S ⧸ Subgroup.center S) .PSU 4 2 labL.n :=
       hLM.statedClassicalModel (by decide)
     have hSCM' : StatedClassicalModel S .PSU 4 2 labL.n :=
-      CFSG.StandardType.statedClassicalModel_of_mulEquiv'
+      StatedAPI.statedClassicalModel_of_mulEquiv
         (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot h.center_eq_bot) hSCM
-    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := exists_primeFormP_mulEquiv_of_statedModel_uni hSCM'
+    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel hSCM'
     exact three_dvd_card_center_of_model_uni (d := 4) h (Or.inr ⟨htag, hrank⟩) hU (by norm_num)
       (by norm_num) (by rintro ⟨h1, -⟩; omega) eP
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.N7FixDefs
 public import CFSG.LocalAnalysis.StandardType.FS81.AutMat
 import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvOrth
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -32,7 +34,7 @@ theorem N7Setup.exists_of_cases (G : Type) [Group G] [Finite G] (b₀ : G) (K E 
     obtain ⟨c, hc⟩ := h
     have hconj := B.conj_b_of_mulVec_single hφ (i := 0) hc
     rw [hb0] at hconj
-    exact Basis3.mem_normalizer_zpowers_of_conj (by rw [hconj]; exact Subgroup.npow_mem_zpowers _ _)
+    exact CFSG.mem_normalizer_zpowers_of_conj_mem (by rw [hconj]; exact Subgroup.npow_mem_zpowers _ _)
   refine ⟨↥X, inferInstance, inferInstance, ⟨?_⟩⟩
   refine ⟨B.matHom.comp X.subtype, ?_, ?_, ?_, ?_, ?_⟩
   · intro x y h
@@ -56,7 +58,7 @@ theorem N7Setup.exists_of_cases (G : Type) [Group G] [Finite G] (b₀ : G) (K E 
         ⟨g, hgN0, B.acts_matOf hg⟩
       rwa [hN0] at hmem
   · exact hodd
-  · obtain ⟨g, hgN, hgnot⟩ := IsConcreteLE.not_le_iff_exists.mp hfus.1
+  · obtain ⟨g, hgN, hgnot⟩ := not_le_iff_exists_mem_notMem.mp hfus.1
     refine ⟨⟨ggConjAut B.span hgN, ggConjAut_mem_ggAutomizer (Subgroup.mem_top g) hgN⟩, ?_⟩
     rintro ⟨c, hc⟩
     exact hgnot (hcond (ggConjAut B.span hgN) g (ggConjAut_apply B.span hgN) ⟨c, hc⟩)

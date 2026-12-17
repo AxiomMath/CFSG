@@ -17,12 +17,6 @@ theorem cartan_mulVec_yE6 : Tag.cartan Tag.E6 *ᵥ yE6 = ![3, 0, 0, 0, 0, 0] := 
   funext i
   fin_cases i <;> rfl
 
-theorem iform_comm_E6 (x y : Fin Tag.E6.rank → ℤ) : iform x y = iform y x := by
-  simp only [iform_eq_E6, dotProduct, mulVec, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by
-    rw [cartan_symmetric_E6 j i]; ring
-
 theorem iform_yE6_right (d : Fin Tag.E6.rank → ℤ) : iform d yE6 = d idxZeroE6 * 3 := by
   rw [iform_eq_E6, cartan_mulVec_yE6]
   change ∑ i : Fin 6, d i * ![3, 0, 0, 0, 0, 0] i = d (0 : Fin 6) * 3
@@ -32,16 +26,9 @@ theorem iform_add_left_E6 (x x' y : Fin Tag.E6.rank → ℤ) :
     iform (x + x') y = iform x y + iform x' y := by
   simp only [iform_eq_E6, add_dotProduct]
 
-theorem iform_smul_left_E6 (c : ℤ) (x y : Fin Tag.E6.rank → ℤ) :
-    iform (c • x) y = c * iform x y := by
-  simp only [iform_eq_E6, smul_dotProduct, smul_eq_mul]
-
 theorem iform_sub_left_E6 (x x' y : Fin Tag.E6.rank → ℤ) :
     iform (x - x') y = iform x y - iform x' y := by
   simp only [iform_eq_E6, sub_dotProduct]
-
-theorem iform_right_neg_E6 (x y : Fin Tag.E6.rank → ℤ) : iform x (-y) = -iform x y := by
-  simp only [iform_eq_E6, mulVec_neg, dotProduct_neg]
 
 theorem iform_zero_left_E6 (y : Fin Tag.E6.rank → ℤ) : iform 0 y = 0 := by
   simp [iform_eq_E6]
@@ -102,7 +89,7 @@ theorem star_identity_E6
   have hθd : θ (θ e - e) = -(θ e - e) := theta_sub_self_neg hinv e
   have h1 : iform (θ x) (θ e - e) = -iform x (θ e - e) := by
     have h := hiso x (θ e - e)
-    rw [hθd, iform_right_neg_E6] at h
+    rw [hθd, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6] at h
     linarith
   have hp : iform (θ x - x) (θ e - e) = -2 * iform x (θ e - e) := by
     rw [iform_sub_left_E6, h1]
@@ -116,7 +103,7 @@ theorem star_identity_E6
       exact (smul_eq_zero.1 hrel).resolve_left h
   have hS : a * (-2 * iform x (θ e - e)) + b * iform (θ e - e) (θ e - e) = 0 := by
     have h := congrArg (fun z => iform z (θ e - e)) hrel
-    simp only [iform_add_left_E6, iform_smul_left_E6, iform_zero_left_E6, hp] at h
+    simp only [iform_add_left_E6, TablePThreeKG.tableZCube_iform_smul_left, iform_zero_left_E6, hp] at h
     exact h
   ext k
   have hk := congrFun hrel k
@@ -156,7 +143,7 @@ theorem false_of_claimF_E6
       exact Finset.dvd_sum fun k _ => Dvd.dvd.mul_left (hk k) _)
   · have h := congrFun (key yE6) idxZeroE6
     simp only [Pi.smul_apply, smul_eq_mul] at h
-    rw [iform_comm_E6 yE6 (θ e - e), iform_yE6_right] at h
+    rw [TablePThreeKG.lib_iform_comm yE6 (θ e - e), iform_yE6_right] at h
     have h3 : (3 : ℤ) ∣ iform (θ e - e) (θ e - e) * (θ yE6 - yE6) idxZeroE6 := by
       rw [h]
       exact ⟨-2 * (θ e - e) idxZeroE6 * (θ e - e) idxZeroE6, by ring⟩

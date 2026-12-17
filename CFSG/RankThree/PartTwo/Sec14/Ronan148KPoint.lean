@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeC
+import CFSG.RankThree.PartTwo.Sec14.Item148Proof
 
 public section
 
@@ -8,29 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148K
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.LocalRank CFSG.GH74.GLS CFSG.RankThree.PartTwo.Sec14
-
-theorem type148_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y) (h : Type148 Y) :
-    Type148 X := by
-  rcases h with ⟨p, e, hp, he, hiso⟩ | ⟨p, f, hp, hp3, hf, hL⟩ | ⟨⟨ψ⟩⟩ | ⟨⟨ψ⟩⟩ | ⟨⟨ψ⟩⟩ |
-      ⟨⟨ψ⟩⟩
-  · refine Or.inl ⟨p, e, hp, he, ?_⟩
-    rcases hiso with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-    · exact Or.inl ⟨hq, ⟨φ.trans ψ⟩⟩
-    · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
-  · refine Or.inr (Or.inl ⟨p, f, hp, hp3, hf, ?_⟩)
-    rcases hL with ⟨⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-    · exact Or.inl ⟨φ.trans ψ⟩
-    · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
-  · exact Or.inr (Or.inr (Or.inl ⟨φ.trans ψ⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨φ.trans ψ⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨φ.trans ψ⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨φ.trans ψ⟩))))
-
-theorem ne_three_of_isoLThreePi {X : Type} [Group X] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
-    (h : Sec4.IsoLThreePi X p e) : p ≠ 3 := by
-  rintro rfl
-  have h0 : 3 ^ e % 3 = 0 := Nat.mod_eq_zero_of_dvd (dvd_pow_self 3 (by omega))
-  rcases h with ⟨hq, -⟩ | ⟨hq, -⟩ <;> omega
 
 theorem type148_of_chosen {G : Type} [Group G] {Le : Subgroup G}
     (hLe : Nonempty (↥Le ⧸ aschbacherSolvableCore 3 ↥Le ≃* CFSG.Blueprint.NativeSporadic.J2) ∨

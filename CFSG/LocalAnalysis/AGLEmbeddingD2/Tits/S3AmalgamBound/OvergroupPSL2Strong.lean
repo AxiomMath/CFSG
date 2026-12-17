@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupPSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -48,7 +49,7 @@ theorem isCyclic_of_isPGroup_three (hF : Nat.card F = p ^ f)
   · exact absurd (hcard ▸ (dvd_mul_right 2 z') : 2 ∣ Nat.card X) h2
   · exfalso
     apply h2
-    rw [Nat.card_congr e.toEquiv, MaxUp.card_alternatingFour']
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
     norm_num
   · exfalso
     apply h2
@@ -57,7 +58,7 @@ theorem isCyclic_of_isPGroup_three (hF : Nat.card F = p ^ f)
     decide
   · exfalso
     apply h2
-    rw [Nat.card_congr e.toEquiv, MaxUp.card_alternatingFive']
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     norm_num
   ·
     have hNp : Nat.card N = 1 := by

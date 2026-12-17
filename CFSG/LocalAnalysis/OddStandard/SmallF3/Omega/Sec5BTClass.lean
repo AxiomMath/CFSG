@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BGL6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5InputsB2
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts2
@@ -15,6 +14,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -27,56 +29,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G} {B A : Subgroup G}
   {φ : (Fin 6 → ZMod 2) → G}
-
-private theorem sec5b_t_ne_one (hR : Sec5RCtx G t L S z r B A) : t ≠ 1 := by
-  intro h
-  have h2 := hR.involution
-  rw [h, orderOf_one] at h2
-  omega
-
-private theorem sec5b_tM_subset (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
-    (hm : Sec5Model58 t L z r A φ) :
-    conjClassIn (normalizer (A : Set G)) t ⊆
-      wclass φ 1 ∪ wclass φ 2 ∪ wclass φ 5 ∪ wclass φ 6 := by
-  intro x hx
-  rcases hx with ⟨m, hmM, rfl⟩
-  have hxA : m * t * m⁻¹ ∈ (A : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp hmM t).mp hm.mem_A.1
-  have hx1 : m * t * m⁻¹ ≠ 1 := by
-    intro h
-    refine sec5b_t_ne_one hR ?_
-    have h2 : m * t = m * 1 := by
-      rw [mul_one]
-      exact mul_inv_eq_one.mp (by simpa [mul_assoc] using h)
-    exact mul_left_cancel h2
-  have hzM : conjClassIn (normalizer (A : Set G)) z = wclass φ 3 ∪ wclass φ 4 :=
-    sec5b_zM_eq hy hR hm
-  have hxnotzM : m * t * m⁻¹ ∉ conjClassIn (normalizer (A : Set G)) z := by
-    rintro ⟨m', hm'M, hxeq⟩
-    have hz' : z = m'⁻¹ * (m * t * m⁻¹) * m' := by rw [hxeq]; group
-    have hconj : (m'⁻¹ * m)⁻¹ * z * (m'⁻¹ * m) = t := by rw [hz']; group
-    exact (sec5_t_not_conj_z hy.h37 hR.toSec5Ctx (m'⁻¹ * m)) hconj
-  have hxnot3 : m * t * m⁻¹ ∉ wclass φ 3 := fun hw => hxnotzM (by rw [hzM]; exact Or.inl hw)
-  have hxnot4 : m * t * m⁻¹ ∉ wclass φ 4 := fun hw => hxnotzM (by rw [hzM]; exact Or.inr hw)
-  obtain ⟨k, hk1, hk6, hxWk⟩ := hm.perm.exists_wclass_pos hxA hx1
-  have hk3 : k ≠ 3 := by rintro rfl; exact hxnot3 hxWk
-  have hk4 : k ≠ 4 := by rintro rfl; exact hxnot4 hxWk
-  have hk : k = 1 ∨ k = 2 ∨ k = 5 ∨ k = 6 := by omega
-  rcases hk with rfl | rfl | rfl | rfl <;> (simp only [Set.mem_union]; tauto)
-
-private theorem sec5b_tM_block (_hR : Sec5RCtx G t L S z r B A)
-    (hm : Sec5Model58 t L z r A φ) (k : ℕ) :
-    wclass φ k ⊆ conjClassIn (normalizer (A : Set G)) t ∨
-      conjClassIn (normalizer (A : Set G)) t ∩ wclass φ k = ∅ := by
-  by_cases h : (conjClassIn (normalizer (A : Set G)) t ∩ wclass φ k).Nonempty
-  · left
-    refine hm.perm.wclass_subset_of_inter ?_ h
-    intro a ha x hx
-    rcases ha with ⟨_, haM⟩
-    rcases hx with ⟨m, hmM, rfl⟩
-    exact ⟨a * m, mul_mem haM hmM, by group⟩
-  · right
-    exact Set.not_nonempty_iff_eq_empty.mp h
 
 theorem sec5b_tM_cases (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
     (hm : Sec5Model58 t L z r A φ) :

@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3S197L
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3S197U
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510ii
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3S197Cover
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -79,13 +82,13 @@ theorem seitz_generic {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisim
   have hΨconj : ∀ y : K, Ψ (MulAut.conj y) = MulAut.conj (ε' (QuotientGroup.mk y)) := by
     intro y
     simp only [hΨ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj, congr_mulAutConj]
+    rw [RankThree.PartTwo.KFacts.centerDescend_conj, congr_mulAutConj]
   have hinn : innerAut M ≤ (innerAut K).map Ψ := by
     rintro _ ⟨m, rfl⟩
     obtain ⟨z, rfl⟩ := ε'.surjective m
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
     exact ⟨MulAut.conj y, ⟨y, rfl⟩, hΨconj y⟩
-  have hD'ab : IsElemAbelian 3 (D.map Ψ) := LocalBalance.AutL3.isElemAbelian_map Ψ hDab
+  have hD'ab : IsElemAbelian 3 (D.map Ψ) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map Ψ hDab
   have hcard' : Nat.card (D.map Ψ) = 9 := by
     rw [Subgroup.card_map_of_injective hΨinj, hcard]
   have hH' : innerAut M ≤ H.map Ψ := hinn.trans (Subgroup.map_mono hH)
@@ -127,7 +130,7 @@ theorem seitz_generic {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisim
     have hΨeq : ∀ v : MulAut K, Ψ v = psiG hF η (MulAut.congr eK v) := by
       intro v
       show MulAut.congr (ε.trans η) (centerDescend K v) = _
-      rw [hεeK, congr_trans', congr_barEquiv]
+      rw [hεeK, congr_trans_apply, congr_barEquiv]
       rfl
     have hmapΨ : DG.map (psiG hF η) = D.map Ψ := by
       rw [hDG, Subgroup.map_map]
@@ -161,7 +164,7 @@ theorem seitz_generic {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisim
         have := hDab.1.is_comm.comm ⟨v, hv⟩ ⟨MulAut.conj x, hxD⟩
         exact congrArg Subtype.val this
       have h1 : (MulAut.conj (v x) : MulAut K) = MulAut.conj x := by
-        rw [← mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
       have hzc := mem_center_of_conj_eq h1
       have hz1 : x⁻¹ * v x ≠ 1 := fun h => hvx (by
         simpa using congrArg (fun y => x * y) h)
@@ -198,7 +201,7 @@ theorem exists_model_K {K : Type} [Group K] (hq : CFSG.Open.IsQuasisimple K)
     have hGp : Group.IsPerfect ↥(slPi π 3 (p ^ f) F) := (Group.isPerfect_def).2 hGq.1
     have hcQ : Subgroup.center (↥(slPi π 3 (p ^ f) F) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) F)) =
         ⊥ := Group.IsPerfect.center_quotient_center_eq_bot _
-    have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+    have hZ : Subgroup.center K = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
     exact ⟨π, p, f, F, inferInstance, hF, hmod, h8, h2, (barEquivBot hZ).trans e,
       fun hne => absurd hZ hne⟩
 

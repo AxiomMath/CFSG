@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L112Lam
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,26 +11,13 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem sec11_mem_zpowers_two {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz]
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hr : k % 2 = 0 ∨ k % 2 = 1 := Int.emod_two_eq_zero_or_one k
-  rw [hk, zpow_add, zpow_mul, hz2, one_zpow, one_mul]
-  rcases hr with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
 namespace Sec11Perm
 
 variable {A M : Subgroup G} {Alt : Subgroup (Equiv.Perm (Fin 6))} {φ : (Fin 6 → ZMod 2) → G}
 
 theorem inU_of_mem_zpowers (h : Sec11Perm A M Alt φ) {x v : Fin 6 → ZMod 2}
     (hx : φ x * (φ v)⁻¹ ∈ zpowers (φ (Pi.single 0 1 + Pi.single 1 1))) : sec11InU (x + v) := by
-  rcases sec11_mem_zpowers_two (h.sq _) hx with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (h.sq _) hx with h1 | h1
   · have h2 : φ x = φ v := mul_inv_eq_one.mp h1
     rcases (h.eq_iff x v).mp h2 with h3 | h3
     · exact Or.inl h3

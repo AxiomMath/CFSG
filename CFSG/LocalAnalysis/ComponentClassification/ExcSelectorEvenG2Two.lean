@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorBasic
 public import CFSG.LieType.Chevalley.G2SolvableNormalTrivial
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -117,10 +119,10 @@ theorem not_smallType_of_normal_G2_two (hk : Nat.card k = 2) (M : Subgroup (adjo
     [hM : M.Normal] : ¬ SmallType M := by
   have hG := card_adjointGroup_G2_two hk
   have hZ := center_eq_bot_of_normal_G2 M
-  have hc := card_centralQuotient_of_center_eq_bot hZ
+  have hc := card_quotient_center_of_eq_bot hZ
   have hMdvd : Nat.card M ∣ 12096 := hG ▸ Subgroup.card_subgroup_dvd_card M
   rintro (⟨p, f, hp, hp2, hf, h5, hm, -⟩ | ⟨⟨e7⟩, -⟩ | h34)
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_psl hm
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
     have hFodd : Odd (Nat.card F) := hF ▸ (hp.odd_of_ne_two hp2).pow
     have hg : Nat.gcd 2 (Nat.card F - 1) = 2 := by
       obtain ⟨j, hj⟩ := hFodd
@@ -198,11 +200,11 @@ theorem not_smallType_of_normal_G2_two (hk : Nat.card k = 2) (M : Subgroup (adjo
     omega
   · have h2520 : Nat.card M = 2520 := by
       rw [← hc, Nat.card_congr e7.toEquiv]
-      exact UnbalancingLocal.card_alternating_seven
+      exact card_alt7
     rw [h2520] at hMdvd
     norm_num at hMdvd
   · obtain ⟨hcard, -, -⟩ := PSL3Four.excludes_alternating_models_stated.{0} _
-      (statedClassicalModel_of_lieModel_psl h34)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34)
     rw [hc] at hcard
     rw [hcard] at hMdvd
     norm_num at hMdvd

@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sp6Insp443.SubChk5
 public import Certificates.Kernel.Sp6Insp443.Count5
 public import Certificates.Kernel.Sp6Insp443.Final7
 public import CFSG.Certificates.Kernel.Sp6Insp443.SixESound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.KC.Child3 (tabP)
 
 theorem siftOK_of {T : CFSG.Sporadic.Th.Native.Table} (h : tabK 36 6 T = true)
     (hs : Co3Sp36.sift (packT 6 T) = true) : siftOK T = true := by
-  obtain ⟨-, hp⟩ := tabK_spec sz36 h
+  obtain ⟨-, hp⟩ := tabK_spec CertificateChecks.KernelLC.Sp6J.kSz h
   unfold tabK at h
   rw [Orb.strictB_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨hsz, ht, -⟩ := h
@@ -33,7 +34,7 @@ theorem cand5 {k : Nat} (hk : k < 6) :
     cands5.getD k [] = ((cands5.getD k []).map (packT 6)).map (tabP 36 6) ∧
       ∀ a ∈ (cands5.getD k []).map (packT 6), PP 36 6 a := by
   have hl : k < cands5.length := hk
-  refine tabsK_spec sz36 (List.all_eq_true.mp ch725106k5 _ ?_)
+  refine tabsK_spec CertificateChecks.KernelLC.Sp6J.kSz (List.all_eq_true.mp ch725106k5 _ ?_)
   rw [List.getD_eq_getElem _ _ hl]
   exact List.getElem_mem _
 
@@ -45,9 +46,9 @@ theorem tabsAll {L : List (List CFSG.Sporadic.Th.Native.Table)}
   · rw [List.map_map]
     conv_lhs => rw [← List.map_id L]
     refine List.map_congr_left fun Ts hT => ?_
-    exact (tabsK_spec sz36 (List.all_eq_true.mp h Ts hT)).1
+    exact (tabsK_spec CertificateChecks.KernelLC.Sp6J.kSz (List.all_eq_true.mp h Ts hT)).1
   · obtain ⟨Ts, hT, rfl⟩ := List.mem_map.mp hD
-    exact (tabsK_spec sz36 (List.all_eq_true.mp h Ts hT)).2
+    exact (tabsK_spec CertificateChecks.KernelLC.Sp6J.kSz (List.all_eq_true.mp h Ts hT)).2
 
 theorem tab1 {T : CFSG.Sporadic.Th.Native.Table} {Ts : List CFSG.Sporadic.Th.Native.Table}
     (hT : T ∈ Ts) (h : tabsK 36 6 Ts = true) : tabK 36 6 T = true := by
@@ -61,14 +62,14 @@ theorem tab1 {T : CFSG.Sporadic.Th.Native.Table} {Ts : List CFSG.Sporadic.Th.Nat
     · exact ih hT h'.2
 
 theorem tabOf {T : CFSG.Sporadic.Th.Native.Table} (h : tabK 36 6 T = true) :
-    T = tabP 36 6 (packT 6 T) ∧ PP 36 6 (packT 6 T) := tabK_spec sz36 h
+    T = tabP 36 6 (packT 6 T) ∧ PP 36 6 (packT 6 T) := tabK_spec CertificateChecks.KernelLC.Sp6J.kSz h
 
 theorem sub5 {k j : Nat} (hk : k < 6) (hj : j < 6)
     (h : psubOK 36 6 ((cands5.getD k []).map (packT 6)) ((cands5.getD j []).map (packT 6)) = true) :
     subOK 36 (cands5.getD k []) (cands5.getD j []) = true := by
   obtain ⟨e1, p1⟩ := cand5 hk
   obtain ⟨e2, p2⟩ := cand5 hj
-  exact (congrArg₂ (subOK 36) e1 e2).trans ((subOK_tabP sz36 p1 p2).trans h)
+  exact (congrArg₂ (subOK 36) e1 e2).trans ((subOK_tabP CertificateChecks.KernelLC.Sp6J.kSz p1 p2).trans h)
 
 theorem spanEq5 {k : Nat} (hk : k < 6) {ds : List (List CFSG.Sporadic.Th.Native.Table)}
     (hd : (ds.all fun Ts => tabsK 36 6 Ts) = true)
@@ -78,11 +79,11 @@ theorem spanEq5 {k : Nat} (hk : k < 6) {ds : List (List CFSG.Sporadic.Th.Native.
   obtain ⟨e2, p2⟩ := tabsAll hd
   have e3 : ds.getD 0 [] = ((ds.getD 0 []).map (packT 6)).map (tabP 36 6) := by
     conv_lhs => rw [e2]
-    rw [getD_mapL, getD_mapL]
+    rw [CFSG.getD_mapL, CFSG.getD_mapL]
   have p3 : ∀ a ∈ (ds.getD 0 []).map (packT 6), PP 36 6 a := by
-    rw [← getD_mapL]
+    rw [← CFSG.getD_mapL]
     exact PP_getD p2 0
-  exact (congrArg₂ (spanEq 36) e1 e3).trans ((spanEq_tabP sz36 p1 p3).trans h)
+  exact (congrArg₂ (spanEq 36) e1 e3).trans ((spanEq_tabP CertificateChecks.KernelLC.Sp6J.kSz p1 p3).trans h)
 
 theorem six5 {k : Nat} (hk : k < 6) {ds : List (List CFSG.Sporadic.Th.Native.Table)}
     {hs : List CFSG.Sporadic.Th.Native.Table} {a g h : CFSG.Sporadic.Th.Native.Table}
@@ -93,12 +94,12 @@ theorem six5 {k : Nat} (hk : k < 6) {ds : List (List CFSG.Sporadic.Th.Native.Tab
     sixCheckE 36 (cands5.getD k []) ds hs a g h = true := by
   obtain ⟨e1, p1⟩ := cand5 hk
   obtain ⟨e2, p2⟩ := tabsAll hd
-  obtain ⟨e3, p3⟩ := tabsK_spec sz36 hh
+  obtain ⟨e3, p3⟩ := tabsK_spec CertificateChecks.KernelLC.Sp6J.kSz hh
   obtain ⟨ea, pa⟩ := tabOf (tab1 (List.mem_cons_self) hagh)
   obtain ⟨eg, pg⟩ := tabOf (tab1 (List.mem_cons_of_mem _ List.mem_cons_self) hagh)
   obtain ⟨eh, ph⟩ := tabOf (tab1 (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
     List.mem_cons_self)) hagh)
-  have key := sixCheckE_tabP sz36 p1 p2 p3 pa pg ph (by rw [List.length_map, hdl])
+  have key := sixCheckE_tabP CertificateChecks.KernelLC.Sp6J.kSz p1 p2 p3 pa pg ph (by rw [List.length_map, hdl])
   have tr : ∀ W D H A G K, W = ((cands5.getD k []).map (packT 6)).map (tabP 36 6) →
       D = (ds.map (List.map (packT 6))).map (List.map (tabP 36 6)) →
       H = (hs.map (packT 6)).map (tabP 36 6) → A = tabP 36 6 (packT 6 a) →

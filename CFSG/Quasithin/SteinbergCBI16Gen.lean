@@ -39,17 +39,6 @@ theorem foxEval_toV {G : Type*} [Group G] {k m : ℕ} {μ : G →* AddMonoid.End
     change toV m (vals.getD i 0) + μ (gens i) (foxEval μ gens _ w) = toV m (_ ^^^ _)
     rw [h1, hμ i _ h2, toV_xor]
 
-theorem vec_sub_eq_add {m : ℕ} (a b : Fin m → ZMod 2) : a - b = a + b := by
-  funext i
-  simp only [Pi.sub_apply, Pi.add_apply]
-  generalize a i = x
-  generalize b i = y
-  revert x y
-  decide
-
-theorem vec_add_self {m : ℕ} (a : Fin m → ZMod 2) : a + a = 0 := by
-  rw [← vec_sub_eq_add, sub_self]
-
 theorem classify_Z1A {G : Type*} [Group G] {m : ℕ} {μ : G →* AddMonoid.End (Fin m → ZMod 2)}
     {gens : Fin 2 → G} (hgen : Subgroup.closure (Set.range gens) = ⊤) {cols : List (List ℕ)}
     (hcols : ∀ i : Fin 2, ∀ c ∈ cols.getD i [], c < 2 ^ m)
@@ -89,7 +78,7 @@ theorem classify_Z1A {G : Type*} [Group G] {m : ℕ} {μ : G →* AddMonoid.End 
       fin_cases i
       · exact h0
       · exact h1
-    rw [hfi, hvi, toV_xor, toV_xor, hμ i x hx, vec_sub_eq_add]
+    rw [hfi, hvi, toV_xor, toV_xor, hμ i x hx, H13.L1447.sub_eq_add_vec]
   have hfin : ∀ g ∈ Z1A μ, (∀ i : Fin 2, g (gens i) = 0) → g = 0 := fun g hg h0 =>
     eq_zero_of_vanish_closure hg hgen (by
       rintro _ ⟨i, rfl⟩
@@ -120,7 +109,7 @@ theorem not_mem_B1A_of_codes {G : Type*} [Group G] {m : ℕ}
   have hi : ∀ i : Fin 2, c.getD i 0 = mApp (cols.getD i []) (ofV v) ^^^ ofV v := by
     intro i
     have h : μ (gens i) v - v = f₀ (gens i) := congrFun hv (gens i)
-    rw [hc i, ← toV_ofV v, hμ i _ (ofV_lt v), vec_sub_eq_add, ← toV_xor] at h
+    rw [hc i, ← toV_ofV v, hμ i _ (ofV_lt v), H13.L1447.sub_eq_add_vec, ← toV_xor] at h
     exact toV_inj (hclt i) (Nat.xor_lt_two_pow (mApp_lt_pow _ (hcols i) _) (ofV_lt v)) h.symm
   exact hno _ (ofV_lt v) ⟨hi 0, hi 1⟩
 
@@ -145,20 +134,6 @@ theorem card_Z1A_eq_two_mul {G : Type*} [Group G] {M : Type*} [AddCommGroup M]
   have h := AddSubgroup.card_mul_index H
   rw [hidx, Nat.card_congr (AddSubgroup.addSubgroupOfEquivOfLe (B1A_le_Z1A μ)).toEquiv] at h
   rw [← h, mul_comm]
-
-theorem val_wordEval {G : Type*} [Group G] {H : Subgroup G} {k : ℕ} (gens : Fin k → ↥H) :
-    ∀ w : List (Fin k), ((wordEval gens w : ↥H) : G) = wordEval (fun i => (gens i : G)) w
-  | [] => rfl
-  | i :: w => by
-    change ((gens i : G) * ((wordEval gens w : ↥H) : G)) = _
-    rw [val_wordEval gens w]
-    rfl
-
-theorem wordEval_mem_closure_range {G : Type*} [Group G] {k : ℕ} (gens : Fin k → G) :
-    ∀ w : List (Fin k), wordEval gens w ∈ Subgroup.closure (Set.range gens)
-  | [] => Subgroup.one_mem _
-  | i :: w => Subgroup.mul_mem _ (Subgroup.subset_closure ⟨i, rfl⟩)
-      (wordEval_mem_closure_range gens w)
 
 variable {n : ℕ}
 
@@ -270,7 +245,7 @@ theorem closure_eq_top_of_transversals (hn : 2 ≤ n) {k : ℕ}
       ∃ g ∈ fixLow K j, g ⟨j, by omega⟩ = y := by
     intro j hj y hy
     obtain ⟨h1, h2⟩ := htw ⟨j, by omega⟩ y hy
-    exact ⟨_, ⟨wordEval_mem_closure_range gP _, h1⟩, h2⟩
+    exact ⟨_, ⟨JonesParshall.wordEval_mem_closure gP _, h1⟩, h2⟩
   have hprod := prod_le_card_fixLow K htr (n - 2) 0 (by omega) hn
   rw [fixLow_zero] at hprod
   have hcard : Nat.card ↥(alternatingGroup (Fin n)) ≤ Nat.card K := by

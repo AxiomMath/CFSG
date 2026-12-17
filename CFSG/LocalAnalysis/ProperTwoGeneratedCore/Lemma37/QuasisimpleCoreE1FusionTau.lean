@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1FusionNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,7 +37,7 @@ theorem exists_conj_e1EStar {g : J ⧸ Subgroup.center J}
       g * caseC3Word (Subgroup.center J) u m y x v * g⁻¹ =
         caseC3Word (Subgroup.center J) u m y x w := by
   have hb := d.caseC3BCD
-  have hgz := conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hg)
+  have hgz := conj_iota_eq (d.normalizer_e1EBar_le hg)
   obtain ⟨hvE, hv0, hv40⟩ := hv
   obtain ⟨w, hw, hwg⟩ := hb.mem_e1EBar_iff.mp
     ((Subgroup.mem_normalizer_iff.mp hg _).mp (hb.caseC3Word_mem_e1EBar_iff.mpr hvE))
@@ -85,7 +89,7 @@ theorem exists_normalizer_cycle (htype : ∀ s ∈ (S : Subgroup J).map
   have hy : (y : J ⧸ Subgroup.center J) = caseC3Word (Subgroup.center J) u m y x 2 :=
     CaseC3BCD.caseC3Word_two.symm
   obtain ⟨n, hn, hnu⟩ := d.exists_normalizer_conj_two htype
-  have hnz := conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hn)
+  have hnz := conj_iota_eq (d.normalizer_e1EBar_le hn)
   obtain ⟨b₀, hb₀, hnb₀⟩ := d.exists_conj_e1EStar hn h2S
   rw [← hy] at hnb₀
   have hconj : ∀ a c : J ⧸ Subgroup.center J, n * (a * c) * n⁻¹ = n * a * n⁻¹ * (n * c * n⁻¹) :=
@@ -139,7 +143,7 @@ theorem exists_tau (htype : ∀ s ∈ (S : Subgroup J).map
           τ * s * τ⁻¹ ≠ s ∧ τ * s * τ⁻¹ ≠ s * caseC3Word (Subgroup.center J) u m y x 40 := by
   have hb := d.caseC3BCD
   obtain ⟨g, hg, b, hb', hgu, hgy⟩ := d.exists_normalizer_cycle htype
-  have hgz := conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hg)
+  have hgz := conj_iota_eq (d.normalizer_e1EBar_le hg)
   have hcyc : ∀ v w : Fin 64, e1EStar v → g * caseC3Word (Subgroup.center J) u m y x v * g⁻¹ =
       caseC3Word (Subgroup.center J) u m y x w → (e1PtW w).val = ((e1PtW v).val + 1) % 3 := by
     intro v w hv hw
@@ -159,7 +163,7 @@ theorem exists_tau (htype : ∀ s ∈ (S : Subgroup J).map
   · rw [← pow_mul, Subgroup.mem_centralizer_iff]
     intro s hs
     have hz : g ^ (r * 3) * caseC3Word (Subgroup.center J) u m y x 40 * (g ^ (r * 3))⁻¹ =
-        caseC3Word (Subgroup.center J) u m y x 40 := conj_self_of_mem_centralizer_singleton
+        caseC3Word (Subgroup.center J) u m y x 40 := conj_iota_eq
       (d.normalizer_e1EBar_le (Subgroup.pow_mem _ hg _))
     by_cases hs1 : s = 1
     · rw [hs1, one_mul, mul_one]
@@ -228,7 +232,7 @@ theorem exists_oddCore_centralizer_e1EBar :
       (S : Subgroup J).map (QuotientGroup.mk' (Subgroup.center J)) := Sylow.coe_mapSurjective _ _
   have hPE : (P : Subgroup C) = E.subgroupOf C := by
     refine le_antisymm (fun p hp => ?_) hP
-    obtain ⟨k, hkN, hk⟩ := exists_conj_mem_sylow_of_le S''
+    obtain ⟨k, hkN, hk⟩ := exists_conj_le_of_le S''
       (hS''.symm ▸ d.map_le_normalizer_e1EBar) ((Subgroup.map_subtype_le _).trans hCN)
       (P.isPGroup.map C.subtype)
     have h1 := hk _ (Subgroup.mem_map_of_mem C.subtype hp)

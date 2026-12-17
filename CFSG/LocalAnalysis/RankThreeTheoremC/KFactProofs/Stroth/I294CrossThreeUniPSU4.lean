@@ -33,14 +33,14 @@ theorem exists_torusHom_four (hσ : IsUnitaryInvolution σ) (hp : p.Prime) (hp2 
     have := congrArg (fun g : GL (Fin 4) K => (g : Matrix (Fin 4) (Fin 4) K)) hs
     simpa [hsM] using this
   have hSp : (Matrix.toLin' sM) ^ p = 1 := by
-    rw [← Matrix.toLin'_pow, hspow, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hspow, Matrix.mulVecLin_one]
     rfl
   have hS : ∀ x y, herm σ (Matrix.toLin' sM x) (Matrix.toLin' sM y) = herm σ x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
-  obtain ⟨b, u, hb, hu⟩ := exists_orthonormal_eigenbasis hσ hζ hp.pos hp0 hσζ hSp hS
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
+  obtain ⟨b, u, hb, hu⟩ := RankFourTheoremC.TorusU.exists_orthonormal_eigenbasis hσ hζ hp.pos hp0 hσζ hSp hS
   have hu' : ∀ i, sM *ᵥ b i = u i • b i := fun i => by
-    rw [← Matrix.toLin'_apply]
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply']
     exact hu i
   have hP : conjTr σ (colMatrix b) * colMatrix b = 1 := conjTr_colMatrix_mul_self hb
   have hsP : sM * colMatrix b = colMatrix b * diagonal u := mul_colMatrix hu'

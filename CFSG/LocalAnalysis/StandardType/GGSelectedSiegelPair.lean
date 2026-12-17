@@ -8,12 +8,12 @@ public import CFSG.LocalAnalysis.StandardType.GGSelectedPOmegaMinusLongField
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePresTagSpin
 public import CFSG.LocalAnalysis.StandardType.GGRankOneTagsA
 import CFSG.LieType.Universal.Spin.Twisted.Extras
-import CFSG.LieType.Universal.Spin.PlusCT
 import CFSG.LieType.Universal.Spin.Generation.Datum
 import CFSG.ClassicalInvolution.ModelFacts.Families
 import CFSG.LieType.HighestRoot.RootInvolution
 import CFSG.LieType.Universal.SpinOmega.Kernel
 import CFSG.LargeExtraspecial.A2ModFrBLevi
+import CFSG.Shared.LocalAnalysis.StandardType.GGInterfaceDefs
 
 public section
 
@@ -26,29 +26,6 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible)
 section Generic
 
 variable {K : Type*} [Group K] {D : UniversalRootDatum K}
-
-theorem isLongestRoot_of_ggLongRoot (hirr : IsIrreducible D.cartan) (hdiv : D.divisible = ∅)
-    {β : Fin D.rank → ℤ} (h : GGLongRoot D β) : IsLongestRoot D β := by
-  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := h
-  have hH := CFSG.LieType.HighestRoot.isHighestRoot_of_forall_ht_le hirr hdiv hγ₀ hmax
-  have hL : IsLongestRoot D γ₀ := ⟨hH.mem_roots, hH.longest⟩
-  exact IsLongest.map_weylAction hL w
-
-private theorem map_conj_mul (H : Subgroup K) (a b : K) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-private theorem map_conj_map {K' : Type*} [Group K'] (ι : K' →* K) (H : Subgroup K') (g : K') :
-    (H.map (MulAut.conj g).toMonoidHom).map ι = (H.map ι).map (MulAut.conj (ι g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
 
 theorem exists_rootPair_eq_of_images {K' V : Type*} [Group K'] [Group V]
     {D' : UniversalRootDatum K'} {nn' : Fin D'.rank → K'} {H' : Fin D'.rank → Subgroup K'}
@@ -69,10 +46,10 @@ theorem exists_rootPair_eq_of_images {K' V : Type*} [Group K'] [Group V]
     (fun i hi => by rw [hdiv'] at hi; exact absurd hi (Set.notMem_empty i)) hα' hβ₀
   refine ⟨(ι g')⁻¹ * u₁, ?_, ?_⟩
   · symm
-    rw [map_conj_mul, ← e₁, ← hg'₁, map_conj_map, ← map_conj_mul, inv_mul_cancel, map_one]
+    rw [map_conj_mul_eq, ← e₁, ← hg'₁, rt_map_conj, ← map_conj_mul_eq, inv_mul_cancel, map_one]
     exact Subgroup.map_id _
   · symm
-    rw [map_conj_mul, ← e₂, ← hg'₂, map_conj_map, ← map_conj_mul, inv_mul_cancel, map_one]
+    rw [map_conj_mul_eq, ← e₂, ← hg'₂, rt_map_conj, ← map_conj_mul_eq, inv_mul_cancel, map_one]
     exact Subgroup.map_id _
 
 end Generic
@@ -109,13 +86,13 @@ theorem exists_rootPair_eq_siegel_POmegaPlus {n : ℕ} (hn : 3 ≤ n) {K' : Type
   obtain ⟨β, -, hlβ, u₁, hu₁, hu₁'⟩ :=
     exists_conj_rootGroup_eq_siegelGroup_POmegaPlus n F hn a₁ a₂ b₁ b₂ hQ h₁ h₂ h₀
   have hβ : IsLongestRoot (Spin.plusDatum n F hn) β :=
-    isLongestRoot_of_ggLongRoot (isIrreducible_cartanD hn) rfl hlβ
+    RCKRP.rckTw_isLongestRoot_of_longRoot (isIrreducible_cartanD hn) rfl hlβ
   have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
   have hσ : Function.Injective (Spin.spinAction (Spin.quadPlus n F)) := by
     rw [← MonoidHom.ker_eq_bot_iff, ← Spin.ker_spinMatrix]
     exact Spin.ker_spinMatrix_quadPlus_eq_bot h2
   obtain ⟨u, hu⟩ := exists_rootPair_eq_of_images hct' hirr' hdiv' ι _ hσ u₁
-    (isLongestRoot_of_ggLongRoot hirr' hdiv' hlong) hα' (hX.trans hu₁.symm) (hX'.trans hu₁'.symm)
+    (RCKRP.rckTw_isLongestRoot_of_longRoot hirr' hdiv' hlong) hα' (hX.trans hu₁.symm) (hX'.trans hu₁'.symm)
   exact ⟨β, hβ, u, hu⟩
 
 theorem exists_rootPair_eq_siegel_POmegaMinus {n : ℕ} (hn : 4 ≤ n) {bq cq : F}
@@ -148,11 +125,11 @@ theorem exists_rootPair_eq_siegel_POmegaMinus {n : ℕ} (hn : 4 ≤ n) {bq cq : 
   obtain ⟨β, -, hlβ, u₁, hu₁, hu₁'⟩ :=
     exists_conj_rootGroup_eq_siegelGroup_POmegaMinus n hirr hn a₁ a₂ b₁ b₂ hQ h₁ h₂ h₀
   have hβ : IsLongestRoot (Spin.Twisted.minusDatum n hirr) β :=
-    isLongestRoot_of_ggLongRoot (isIrreducible_cartanB (by omega)) rfl hlβ
+    RCKRP.rckTw_isLongestRoot_of_longRoot (isIrreducible_cartanB (by omega)) rfl hlβ
   have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
   have hσ := CFSG.LargeExtraspecial.A2Mod.FrB.spinAction_injective n hirr h2
   obtain ⟨u, hu⟩ := exists_rootPair_eq_of_images hct' hirr' hdiv' ι _ hσ u₁
-    (isLongestRoot_of_ggLongRoot hirr' hdiv' hlong) hα' (hX.trans hu₁.symm) (hX'.trans hu₁'.symm)
+    (RCKRP.rckTw_isLongestRoot_of_longRoot hirr' hdiv' hlong) hα' (hX.trans hu₁.symm) (hX'.trans hu₁'.symm)
   exact ⟨β, hβ, u, hu⟩
 
 end Spin
@@ -221,7 +198,7 @@ theorem presentedSelectedSL2At_ggRootSub_of_longModel {t : StatedLieTag} {n f : 
     (fun i hi => by rw [hdiv] at hi; exact absurd hi (Set.notMem_empty i)) hα hβ
   refine ⟨k, inferInstance, inferInstance, inferInstance, α, model, u * g, ?_⟩
   rw [MonoidHom.range_comp, hmodel, ← Subgroup.map_map, ggRootLevi, Subgroup.map_sup,
-    map_conj_mul, map_conj_mul, hg₁, hg₂, Subgroup.map_sup]
+    map_conj_mul_eq, map_conj_mul_eq, hg₁, hg₂, Subgroup.map_sup]
   rfl
 
 theorem exists_ggRootSub_eq_siegel_POmegaMinus {n f : ℕ} (hn : 4 ≤ n)
@@ -359,7 +336,7 @@ theorem presentedSelectedSL2At_of_siegel_POmegaMinus {n f : ℕ} (hn : 4 ≤ n)
   rw [hS]
   exact presentedSelectedSL2At_ggRootSub_of_longModel ψ
     (Spin.Twisted.minusDatum_isCTGroupDatum n (minusCoeffs_irr 2 f) hn) hirr rfl
-    (isLongestRoot_of_ggLongRoot hirr rfl hlδ₀) model₀ hmodel₀ hβ u
+    (RCKRP.rckTw_isLongestRoot_of_longRoot hirr rfl hlδ₀) model₀ hmodel₀ hβ u
 
 theorem exists_memberKit_orthogonal {t' : StatedLieTag} {m f : ℕ}
     (ht' : t' = .POmegaPlus ∨ t' = .POmegaMinus) (hm : 4 ≤ m) (hf : 1 ≤ f) :
@@ -386,7 +363,7 @@ theorem exists_memberKit_orthogonal {t' : StatedLieTag} {m f : ℕ}
     obtain ⟨δ, -, hlδ, model', hmodel', -⟩ :=
       SelectedRoot.exists_selectedSL2Model_POmegaMinus_long_range (f := f) hm
     exact ⟨_, _, Spin.Twisted.minusDatum_isCTGroupDatum m (minusCoeffs_irr 2 f) hm, hirr', rfl,
-      δ, model', isLongestRoot_of_ggLongRoot hirr' rfl hlδ, hmodel'⟩
+      δ, model', RCKRP.rckTw_isLongestRoot_of_longRoot hirr' rfl hlδ, hmodel'⟩
 
 theorem exists_presented_of_siegelBlock_POmegaPlus {k f m : ℕ} {t' : StatedLieTag}
     (hk : 1 ≤ k) (hf : 1 ≤ f) (ht' : t' = .POmegaPlus ∨ t' = .POmegaMinus) (hm : 4 ≤ m)

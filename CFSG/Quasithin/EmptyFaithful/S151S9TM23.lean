@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9TLat
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCen
 public import CFSG.Quasithin.Background.E2TwoProofSporM23
 import CFSG.Quasithin.Background.HSporLatMathieu
+import Certificates.Kernel.LocalQT.Base.C4075
 
 public section
 
@@ -41,7 +42,7 @@ theorem m23B_centre :
     rw [m23_ta, m23_tb]
     exact m23_cert
   obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS m23CtxB (by show 0 < 7; norm_num) m23GenA
-    m23GenB m23Prog m23_valid m23Qp 159 199 203 201 205 m23Enum.1 m23Enum.2.1 m23Enum.2.2 7 hc rfl
+    m23GenB m23Prog KD.LQT.C4075.v23 m23Qp 159 199 203 201 205 m23Enum.1 m23Enum.2.1 m23Enum.2.2 7 hc rfl
   exact ⟨z₀, hz2, hZ, by rw [hzT, m23_ta, m23_tb]; rfl⟩
 
 @[expose] def m23Ls : Array ℕ := #[1, 3465, 315, 45, 21, 315, 21, 15, 45, 15, 3, 3, 3, 3, 3, 9]

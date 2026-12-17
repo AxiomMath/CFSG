@@ -178,14 +178,4 @@ theorem conj_mem_commutator_of_conj {J J' : Subgroup G} {c : G}
   intro z hz
   simpa [MulAut.conj_apply] using hle hz
 
-theorem mem_normalizer_commutator {J : Subgroup G} {d : G} (hd : d ∈ normalizer (J : Set G)) :
-    d ∈ normalizer ((⁅J, J⁆ : Subgroup G) : Set G) := by
-  have h1 : ∀ x ∈ J, d * x * d⁻¹ ∈ J := fun x hx => (mem_normalizer_iff.mp hd x).mp hx
-  have h2 : ∀ x ∈ J, d⁻¹ * x * d⁻¹⁻¹ ∈ J := fun x hx =>
-    (mem_normalizer_iff.mp (inv_mem hd) x).mp hx
-  refine mem_normalizer_iff.mpr fun z => ⟨fun hz => conj_mem_commutator_of_conj h1 z hz,
-    fun hz => ?_⟩
-  have := conj_mem_commutator_of_conj h2 _ hz
-  rwa [show d⁻¹ * (d * z * d⁻¹) * d⁻¹⁻¹ = z by group] at this
-
 end CFSG.SeitzReduction.RankOne

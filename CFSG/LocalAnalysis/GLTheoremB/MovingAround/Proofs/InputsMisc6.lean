@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1113b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1113
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -106,29 +108,12 @@ theorem mem_center_of_mem_centerOf {K : Subgroup G} {z : G} (hzK : z ∈ K)
   have hw' : w = ⟨z, hzK⟩ := Subtype.ext hwz
   exact hw' ▸ hw
 
-omit [Finite G] in
-theorem le_normalizer_inf {R K : Subgroup G} (hRK : R ≤ Subgroup.normalizer (K : Set G)) :
-    R ≤ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    exact Subgroup.mem_inf.2 ⟨R.mul_mem (R.mul_mem hr (Subgroup.mem_inf.1 hw).1) (R.inv_mem hr),
-      (Subgroup.mem_normalizer_iff.1 (hRK hr) w).1 (Subgroup.mem_inf.1 hw).2⟩
-  · intro hw
-    obtain ⟨hw1, hw2⟩ := Subgroup.mem_inf.1 hw
-    have e : w = r⁻¹ * (r * w * r⁻¹) * r := by group
-    refine Subgroup.mem_inf.2 ⟨?_, (Subgroup.mem_normalizer_iff.1 (hRK hr) w).2 hw2⟩
-    rw [e]
-    exact R.mul_mem (R.mul_mem (R.inv_mem hr) hw1) hr
-
 theorem exists_noncentral_fixed {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K R : Subgroup G}
     (hK : commutator ↥K = ⊤) (hR : IsPGroup p R) (hRK : R ≤ Subgroup.normalizer (K : Set G))
     (hS : IsSylowIn p K (R ⊓ K)) (hpK : p ∣ Nat.card K)
     (hZ : ¬ ∃ D : Subgroup G, D ≤ centerOf K ∧ IsElemAbelian p D ∧ Nat.card D = p ^ 2) :
     ∃ y ∈ R ⊓ K, y ∉ centerOf K ∧ y ^ p = 1 ∧ ∀ r ∈ R, y⁻¹ * (r * y * r⁻¹) ∈ centerOf K := by
-  have hRS := le_normalizer_inf hRK
+  have hRS := le_normalizer_inf_of_le_normalizer hRK
   by_cases hSc : IsCyclic ↥(R ⊓ K)
   ·
     have hScomm : ∀ a ∈ R ⊓ K, ∀ b ∈ R ⊓ K, a * b = b * a := fun a ha b hb =>
@@ -211,7 +196,7 @@ theorem exists_defect' (IU : Claims1113.InputU43) (hO : GLAPPrimeCore 3 G = ⊥)
       exact ⟨D, h1, h2, by rw [h3]; norm_num⟩
     obtain ⟨h1, -, -, h4⟩ := IU G c hc.2.2 (hK.subgroup c) hE'
     obtain ⟨F, hFS, hFel, hFc, huniq⟩ := h4 _ hS
-    have hRS := le_normalizer_inf hRN
+    have hRS := le_normalizer_inf_of_le_normalizer hRN
     have hRF : R ≤ Subgroup.normalizer (F : Set G) := by
       intro r hr
       have h2 : GLBConj r⁻¹ F = F := by
@@ -233,7 +218,7 @@ theorem exists_defect' (IU : Claims1113.InputU43) (hO : GLAPPrimeCore 3 G = ⊥)
     have huc : u ∈ c := (Subgroup.mem_inf.1 (hFS huF)).2
     exact ⟨u, huc, hFel.2 u huF, hnc huc huZ, hu x hxR⟩
   · obtain ⟨y, hyS, hyZ, hy3, hy⟩ := exists_noncentral_fixed (p := 3) (by norm_num) hc.2.2.1
-      hR.2.1 hRN hS (Claims1113.three_dvd_card hO hc) hE
+      hR.2.1 hRN hS (Claims1110k.three_dvd_card_of_component hO hc) hE
     have hyc : y ∈ c := (Subgroup.mem_inf.1 hyS).2
     exact ⟨y, hyc, hy3, hnc hyc hyZ, hy x hxR⟩
 
@@ -272,13 +257,13 @@ theorem mem_of_fixed' (IU : Claims1113.InputU43) (D : Claims1113.CentralData Y V
     exact hv
   · exfalso
     obtain ⟨c', hc', hne'⟩ := hne
-    have hxb := Claims1113.mem_zpowers_of_ne_one D.hx3 hb hb1
+    have hxb := mem_zpowers_of_ne_one D.hx3 hb hb1
     have hbe : b = v⁻¹ * (v * b) := by group
     refine not_centralizes' IU D hc'
       (Claims1113.CentralData.centralizes_of_mem_zpowers (w := b) ?_ hxb)
     intro g hg
     have h1 : v * g = g * v := D.hVc c' hc' v hv g hg
-    have h2 : (v * b) * g = g * (v * b) := Claims1113.comm_of_ne hc hc' (Ne.symm hne') huc hg
+    have h2 : (v * b) * g = g * (v * b) := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc' (Ne.symm hne') huc hg
     rw [hbe]
     calc v⁻¹ * (v * b) * g = v⁻¹ * ((v * b) * g) := mul_assoc _ _ _
       _ = v⁻¹ * (g * (v * b)) := by rw [h2]
@@ -297,7 +282,7 @@ theorem exists_mem_comp' (IU : Claims1113.InputU43) (D : Claims1113.CentralData 
   have hxN := Claims1113.mem_normalizer_comp' D.hO D.hx3 D.hsolv hc
   obtain ⟨R, hR, hxR, -, -⟩ := Claims1113.exists_sylow_normalized hxN D.hx3
   obtain ⟨z, hzc, -, hzcen, hz1, hz3⟩ := Claims1113.exists_central_mem hR Subgroup.le_normalizer
-    le_rfl (Claims1113.three_dvd_card D.hO hc)
+    le_rfl (Claims1110k.three_dvd_card_of_component D.hO hc)
   exact ⟨z, mem_of_fixed' IU D hc hne hzc hz3 (hzcen x hxR), hzc, hz1⟩
 
 theorem exists_defect_mem' (IU : Claims1113.InputU43) (D : Claims1113.CentralData Y V x)
@@ -330,7 +315,7 @@ theorem exists_defect_mem' (IU : Claims1113.InputU43) (D : Claims1113.CentralDat
   · rw [hvb, hb1, mul_one]
     exact hv
   · exfalso
-    have hxb := Claims1113.mem_zpowers_of_ne_one D.hx3 hb hb1
+    have hxb := mem_zpowers_of_ne_one D.hx3 hb hb1
     have hbe : b = v⁻¹ * ζ := by rw [hvb]; group
     refine not_centralizes' IU D hc
       (Claims1113.CentralData.centralizes_of_mem_zpowers (w := b) ?_ hxb)
@@ -387,7 +372,7 @@ theorem le_other' (IU : Claims1113.InputU43) (D : Claims1113.CentralData Y V x)
       · rw [hvb, hb1, mul_one]
         exact hv
       · exfalso
-        have hxb := Claims1113.mem_zpowers_of_ne_one D.hx3 hb hb1
+        have hxb := mem_zpowers_of_ne_one D.hx3 hb hb1
         have hbe : b = v⁻¹ * d := by rw [hvb]; group
         refine not_centralizes' IU D hc₁
           (Claims1113.CentralData.centralizes_of_mem_zpowers (w := b) ?_ hxb)
@@ -482,7 +467,7 @@ theorem false_of_three' (IU : Claims1113.InputU43) (D : Claims1113.CentralData Y
   · obtain ⟨a, ha⟩ := Subgroup.mem_zpowers_iff.1 hdep
     refine D.false_of_relation hc₂ hy₂c hy₂3 hy₂nc hz₂V hz₂1 hd₂ (w := y₁ ^ a) (hzpow3 hy₁3 a)
       (fun g hg => ?_) (fun v hv => ?_) ?_
-    · exact ((show Commute y₁ g from Claims1113.comm_of_ne hc₁ hc₂ h12 hy₁c hg).zpow_left a).eq
+    · exact ((show Commute y₁ g from RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12 hy₁c hg).zpow_left a).eq
     · exact ((show Commute y₁ v from (D.hVc c₁ hc₁ v hv y₁ hy₁c).symm).zpow_left a).eq
     · rw [hdefpow hc₁ hy₁c hz₁V hd₁ a, ha]
   · have hcz : z₂ * z₁ = z₁ * z₂ := D.hVel.comm hz₂V hz₁V
@@ -500,19 +485,19 @@ theorem false_of_three' (IU : Claims1113.InputU43) (D : Claims1113.CentralData Y
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
       exact ((show Commute z₁ z₂ from hcz.symm).zpow_zpow j i).eq
-    obtain ⟨u, hu, w, hw, huw⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_mul_of_mem_sup hcent hz₃'
+    obtain ⟨u, hu, w, hw, huw⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcent hz₃'
     obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     have hc12 : Commute (y₂ ^ b) (y₁ ^ a) :=
       ((show Commute y₂ y₁ from
-        Claims1113.comm_of_ne hc₂ hc₁ h12.symm hy₂c hy₁c).zpow_left b).zpow_right a
+        RankFourTheoremC.PEmpty.P64Asm.component_commute hc₂ hc₁ h12.symm hy₂c hy₁c).zpow_left b).zpow_right a
     refine D.false_of_relation hc₃ hy₃c hy₃3 hy₃nc hz₃V hz₃1 hd₃ (w := y₂ ^ b * y₁ ^ a) ?_
       (fun g hg => ?_) (fun v hv => ?_) ?_
     · rw [hc12.mul_pow, hzpow3 hy₂3 b, hzpow3 hy₁3 a, one_mul]
     · have h1 : Commute (y₂ ^ b) g :=
-        ((show Commute y₂ g from Claims1113.comm_of_ne hc₂ hc₃ h23 hy₂c hg).zpow_left b)
+        ((show Commute y₂ g from RankFourTheoremC.PEmpty.P64Asm.component_commute hc₂ hc₃ h23 hy₂c hg).zpow_left b)
       have h2 : Commute (y₁ ^ a) g :=
-        ((show Commute y₁ g from Claims1113.comm_of_ne hc₁ hc₃ h13 hy₁c hg).zpow_left a)
+        ((show Commute y₁ g from RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₃ h13 hy₁c hg).zpow_left a)
       exact (h1.mul_left h2).eq
     · have h1 : Commute (y₂ ^ b) v :=
         ((show Commute y₂ v from (D.hVc c₂ hc₂ v hv y₂ hy₂c).symm).zpow_left b)

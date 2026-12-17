@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C48SporCoverE8
 public import CFSG.Quasithin.Background.C31SporL
 public import CFSG.Quasithin.Vol2.KGFactC31M22
 public import CFSG.Sporadic.Recognition.M22MultiplierCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -38,7 +40,7 @@ theorem mem_of_centralizes_of_m22
     (by rw [orderOf_injective ψ hψi]; exact ht2)
     (fun h => hyt (hψi (by rwa [map_mul, map_mul, map_inv])))
     (fun j _ => by
-      have h1 := hNc t htN _ (conj_pow_mem hyN htN j)
+      have h1 := hNc t htN _ (conj_pow_mem_of_mem_normalizer hyN htN j)
       have h2 := congrArg ψ h1
       simp only [map_mul, map_pow, map_inv] at h2
       rw [inv_pow]
@@ -66,17 +68,6 @@ theorem eq_one_of_centralizes_of_m22
     (fun n hn => hc n (hNB hn))
   exact eq_one_of_conj_eq hN8 (hy7 ▸ pow_orderOf_eq_one y) (hBN hyB) htN hyt hcN
     (by rw [← hc y hyB, mul_inv_cancel_right])
-
-omit [Finite G] in
-theorem isPGroup_center_of {K : Subgroup G} (hZ : IsPGroup 2 ↥(centerOf K)) :
-    IsPGroup 2 ↥(Subgroup.center ↥K) := by
-  rintro ⟨z, hz⟩
-  have hzZ : (z : G) ∈ centerOf K := ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun g hg =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨g, hg⟩)⟩
-  obtain ⟨n, hn⟩ := hZ ⟨_, hzZ⟩
-  refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg Subtype.val hn
-  simpa using this
 
 theorem mk_mem_of_mem_pCoreOf {K M₀ : Subgroup G} (hM₀K : M₀ ≤ K)
     {N₀ : Subgroup ↥(imageModCenter K M₀)} [N₀.Normal]
@@ -174,17 +165,6 @@ theorem mem_normalizer_of_centerOf {K X : Subgroup G} (hXK : X ≤ K) {z : G}
     (hz : z ∈ centerOf K) : z ∈ Subgroup.normalizer (X : Set G) :=
   Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hXK hz.2)
 
-omit [Finite G] in
-theorem conj_mem_centerOf {K : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G))
-    {z : G} (hz : z ∈ centerOf K) : g * z * g⁻¹ ∈ centerOf K := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1,
-    Subgroup.mem_centralizer_iff.mpr fun k hk => ?_⟩
-  have hk' : g⁻¹ * k * g ∈ K := (Subgroup.mem_normalizer_iff''.mp hg k).mp hk
-  have h1 := Subgroup.mem_centralizer_iff.mp hz.2 _ hk'
-  calc k * (g * z * g⁻¹) = g * ((g⁻¹ * k * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-    _ = g * z * g⁻¹ * k := by group
-
 theorem centerOf_le_of_hyp {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
     (hK : CFSG.Open.IsComponentOf K H) (hM₀K : conjClosure L M ≤ K)
     (hMK : M ≤ Subgroup.normalizer (K : Set G)) (hZ : IsPGroup 2 ↥(centerOf K)) :
@@ -206,8 +186,8 @@ theorem centerOf_le_of_hyp {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
     have hgK : g ∈ Subgroup.normalizer (K : Set G) := hMK hg.1
     rw [Subgroup.mem_normalizer_iff]
     intro z
-    refine ⟨conj_mem_centerOf hgK, fun hz => ?_⟩
-    have := conj_mem_centerOf (Subgroup.inv_mem _ hgK) hz
+    refine ⟨F112R.St84.conj_mem_centerOf_of_mem_normalizer hgK, fun hz => ?_⟩
+    have := F112R.St84.conj_mem_centerOf_of_mem_normalizer (Subgroup.inv_mem _ hgK) hz
     simpa [mul_assoc] using this
   exact (CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hZC hZn hZ).trans
     (CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf h.sylow)
@@ -230,12 +210,12 @@ theorem card_center_le_two_of_m22
   · exfalso
     obtain ⟨Y, _, hY, hd⟩ :=
       C48Spor.card_modO2_dvd_of_isExt hM₀K hZ (fun h => C48Spor.isPGroup_of_isE2 h) hext
-    rw [C48Spor.card_of_isPSL_two_two_two hY, hcard168] at hd
+    rw [H13.L34Br.card_of_isPSL_two hY, hcard168] at hd
     norm_num at hd
   · exfalso
     obtain ⟨Y, _, hY, hd⟩ :=
       C48Spor.card_modO2_dvd_of_isExt hM₀K hZ (fun h => C48Spor.isPGroup_of_isE2 h) hext
-    rw [C48Spor.card_of_isAlt_six hY, hcard168] at hd
+    rw [SBc11.card_of_isAlt_six hY, hcard168] at hd
     norm_num at hd
   obtain ⟨e⟩ := hs
   let e' : ↥K ⧸ Subgroup.center ↥K ≃* KGC31.M22.G₀ := e
@@ -244,7 +224,7 @@ theorem card_center_le_two_of_m22
   obtain ⟨hcyc, hdvd⟩ :=
     CFSG.Sporadic.Recognition.M22Multiplier.center_cyclic_dvd_twelve_of_certificate
       (Group.isPerfect_def.mpr hKperf) e'
-  obtain ⟨a, ha⟩ := (isPGroup_center_of hZ).exists_card_eq
+  obtain ⟨a, ha⟩ := (C48Spor.isPGroup_center_of hZ).exists_card_eq
   by_contra hgt
   push Not at hgt
   have ha2 : a = 2 := by
@@ -261,7 +241,7 @@ theorem card_center_le_two_of_m22
   have hcardY : Nat.card (↥Mb ⧸ N₀) = 168 := GoldS146R.card_of_isPSL_three_two hY
   have hq : C31Spor.QuasiNoTwo (↥Mb ⧸ N₀) := C31Spor.quasiNoTwo_L32 hY
   have hYZ : Subgroup.center (↥Mb ⧸ N₀) = ⊥ :=
-    center_eq_bot_of_not_prime hYs (by rw [hcardY]; norm_num)
+    S143.InspW2.center_eq_bot_of_simple hYs (by rw [hcardY]; norm_num)
   have hN₀8 : Nat.card ↥N₀ = 8 := by
     rw [Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card]
     rfl
@@ -325,7 +305,7 @@ theorem card_center_le_two_of_m22
     have hw' : e' w ∈ Subgroup.center KGC31.M22.G₀ := Subgroup.mem_center_iff.mpr fun g => by
       obtain ⟨g', rfl⟩ := e'.surjective g
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw g']
-    rw [CFSG.Sporadic.Schreier.m22_center_eq_bot', Subgroup.mem_bot] at hw'
+    rw [H13.J4.center_M22, Subgroup.mem_bot] at hw'
     rw [Subgroup.mem_bot]
     exact e'.injective (hw'.trans (map_one e').symm)
   have hXA : Nat.card (MulAut (↥K ⧸ Subgroup.center ↥K)) ≤

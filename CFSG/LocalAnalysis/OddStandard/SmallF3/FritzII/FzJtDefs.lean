@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL36J
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,9 +19,6 @@ variable {G : Type} [Group G]
   ∃ v ∈ T ⊓ centralizer ({x} : Set G), ∃ w ∈ T ⊓ centralizer ({x} : Set G),
     v ^ 2 = 1 ∧ w ^ 2 = 1 ∧ v ≠ w ∧ v * w = w * v ∧ IsConj t v ∧ IsConj t w ∧ IsConj t (v * w)
 
-theorem fzJt_conj_sq (g v : G) : (g⁻¹ * v * g) ^ 2 = g⁻¹ * v ^ 2 * g := by
-  rw [pow_two, pow_two]; group
-
 theorem fzJt_conj {t : G} {T : Subgroup G} {u x g : G} (_hg : g⁻¹ * u * g = x)
     (hC : ∀ c ∈ T ⊓ centralizer ({u} : Set G), g⁻¹ * c * g ∈ T ⊓ centralizer ({x} : Set G))
     (hJ : FzJt t T u) : FzJt t T x := by
@@ -28,8 +26,8 @@ theorem fzJt_conj {t : G} {T : Subgroup G} {u x g : G} (_hg : g⁻¹ * u * g = x
   have key : ∀ c : G, IsConj t c → IsConj t (g⁻¹ * c * g) := fun c h =>
     h.trans (isConj_iff.mpr ⟨g⁻¹, by group⟩)
   refine ⟨g⁻¹ * v * g, hC v hv, g⁻¹ * w * g, hC w hw, ?_, ?_, ?_, ?_, key v htv, key w htw, ?_⟩
-  · rw [fzJt_conj_sq, hv2]; group
-  · rw [fzJt_conj_sq, hw2]; group
+  · rw [conj_sq, hv2]; group
+  · rw [conj_sq, hw2]; group
   · intro h; apply hvw
     have := congrArg (fun e => g * e * g⁻¹) h
     simpa [mul_assoc] using this

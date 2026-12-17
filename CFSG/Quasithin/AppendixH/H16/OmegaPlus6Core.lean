@@ -13,23 +13,16 @@ namespace CFSG.ASVolI.H16.OmegaPlus6
 open Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.O62
   CFSG.RankThree.OrthogonalInvolutions
 
-theorem finrank_V₀ : finrank (ZMod 2) V₀ = 6 := Module.finrank_fin_fun (ZMod 2)
-
 private theorem card_filter_qPlus_zero : (Finset.univ.filter (fun v : V₀ =>
     v 0 * v 1 + v 2 * v 3 + v 4 * v 5 = 0)).card = 36 := by
   decide +kernel
 
-theorem ncard_qPlus_zero : {v : V₀ | qPlus v = 0}.ncard = 36 := by
-  rw [Set.ncard_eq_toFinset_card']
-  simp only [qPlus_apply, Set.toFinset_ofPred]
-  exact card_filter_qPlus_zero
-
 theorem card_orthogonalGroup_qPlus :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup qPlus) = 40320 := by
   have h := S12DW.card_orthogonalGroup_mul_ncard_eq qPlus_nondegenerate (m := 3)
-    (by rw [finrank_V₀])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀])
   have h2 : 2 ^ (3 ^ 2) * ∏ j ∈ Finset.Icc 1 3, (2 ^ (2 * j) - 1) = 1451520 := by decide
-  rw [h2, ncard_qPlus_zero] at h
+  rw [h2, GF2Type.Smith1979W3.Cert690.ncard_zero_qPlus] at h
   omega
 
 theorem card_omegaGroup_qPlus :
@@ -66,7 +59,7 @@ theorem commutator_omegaGroup_qPlus :
       omegaGroup qPlus qPlus_nondegenerate := by
   set Ω := omegaGroup qPlus qPlus_nondegenerate with hΩ
   have hsimple : IsSimpleGroup Ω :=
-    S45Q.isSimpleGroup_omegaGroup_of_six_le qPlus_nondegenerate (by rw [finrank_V₀])
+    S45Q.isSimpleGroup_omegaGroup_of_six_le qPlus_nondegenerate (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀])
   have hnonab : ¬ IsMulCommutative Ω := by
     intro hc
     have hp := (Group.is_simple_iff_prime_card (α := Ω)).mp hsimple

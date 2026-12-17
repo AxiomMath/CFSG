@@ -4,6 +4,9 @@ module
 public import Certificates.Kernel.Sporadic.ON4.Strong
 public import CFSG.Certificates.Kernel.Spor.PWord2
 public import Certificates.Kernel.Sporadic.ON4.Fast
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -143,7 +146,7 @@ theorem jOrig_get : jointArrs.size = 6 ∧
     refine arr_ext hs fun y hy => ?_
     rw [hg y hy]
     unfold jO
-    rw [nIf_t (blt_of h)]
+    rw [nIf_t (CFSG.blt_t h)]
   · rw [getElem!_pos _ j (by simp [hM]; omega), Array.getElem_append_right (by rw [hM]; exact h),
       Array.getElem_map, ← getElem!_pos (wordArrs Data.MWords) (j - (wordArrs Data.MWords).size)
         (by rw [hM]; omega), hM]
@@ -154,23 +157,23 @@ theorem jOrig_get : jointArrs.size = 6 ∧
     rw [← hc, pcomp_get' hy, pcomp_get' hy, i1, hg _ i2, (c_get _ ((pair_of mG_pair (j := j - 3)
       (by omega)) _ i2).1).1]
     unfold jO
-    have hb : Nat.blt j 3 = false := blt_false h
+    have hb : Nat.blt j 3 = false := CFSG.blt_f h
     rw [hb]
     rfl
 
 theorem mc_lo {i : Nat} (hi : i < 3) : mcF i = mcO i ∧ mcFI i = mcOI i := by
   constructor <;> funext x
   · unfold mcF mcO4
-    rw [nIf_t (blt_of (by omega : i < 4)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 4)), nIf_t (CFSG.blt_t hi)]
   · unfold mcFI mcOI4
-    rw [nIf_t (blt_of (by omega : i < 4)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 4)), nIf_t (CFSG.blt_t hi)]
 
 theorem mc_lo4 {i : Nat} (hi : i < 4) : mcF i = mcO4 i ∧ mcFI i = mcOI4 i := by
   constructor <;> funext x
   · unfold mcF
-    rw [nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t hi)]
   · unfold mcFI
-    rw [nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t hi)]
 
 theorem mc_words : ∀ j, 3 ≤ j → j < 5 → LetM j Data.McommChain.strongWords[j]! ∧
     ∀ x < 245520, mcF j x = Data.McommChain.strongWords[j]!.foldr (GZ mcF mcFI) x := by
@@ -194,23 +197,23 @@ theorem mc_words : ∀ j, 3 ≤ j → j < 5 → LetM j Data.McommChain.strongWor
 theorem lc_lo {i : Nat} (hi : i < 3) : lcF i = lcO i ∧ lcFI i = lcOI i := by
   constructor <;> funext x
   · unfold lcF lcO5 lcO4
-    rw [nIf_t (blt_of (by omega : i < 5)), nIf_t (blt_of (by omega : i < 4)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 5)), nIf_t (CFSG.blt_t (by omega : i < 4)), nIf_t (CFSG.blt_t hi)]
   · unfold lcFI lcOI5 lcOI4
-    rw [nIf_t (blt_of (by omega : i < 5)), nIf_t (blt_of (by omega : i < 4)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 5)), nIf_t (CFSG.blt_t (by omega : i < 4)), nIf_t (CFSG.blt_t hi)]
 
 theorem lc_lo4 {i : Nat} (hi : i < 4) : lcF i = lcO4 i ∧ lcFI i = lcOI4 i := by
   constructor <;> funext x
   · unfold lcF lcO5
-    rw [nIf_t (blt_of (by omega : i < 5)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 5)), nIf_t (CFSG.blt_t hi)]
   · unfold lcFI lcOI5
-    rw [nIf_t (blt_of (by omega : i < 5)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 5)), nIf_t (CFSG.blt_t hi)]
 
 theorem lc_lo5 {i : Nat} (hi : i < 5) : lcF i = lcO5 i ∧ lcFI i = lcOI5 i := by
   constructor <;> funext x
   · unfold lcF
-    rw [nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t hi)]
   · unfold lcFI
-    rw [nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t hi)]
 
 theorem lc_words : ∀ j, 3 ≤ j → j < 6 → LetM j Data.LcommChain.strongWords[j]! ∧
     ∀ x < 245520, lcF j x = Data.LcommChain.strongWords[j]!.foldr (GZ lcF lcFI) x := by
@@ -241,23 +244,23 @@ theorem lc_words : ∀ j, 3 ≤ j → j < 6 → LetM j Data.LcommChain.strongWor
 theorem j_lo {i : Nat} (hi : i < 6) : jF i = jO i ∧ jFI i = jOI i := by
   constructor <;> funext x
   · unfold jF jO8 jO7
-    rw [nIf_t (blt_of (by omega : i < 8)), nIf_t (blt_of (by omega : i < 7)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 8)), nIf_t (CFSG.blt_t (by omega : i < 7)), nIf_t (CFSG.blt_t hi)]
   · unfold jFI jOI8 jOI7
-    rw [nIf_t (blt_of (by omega : i < 8)), nIf_t (blt_of (by omega : i < 7)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 8)), nIf_t (CFSG.blt_t (by omega : i < 7)), nIf_t (CFSG.blt_t hi)]
 
 theorem j_lo7 {i : Nat} (hi : i < 7) : jF i = jO7 i ∧ jFI i = jOI7 i := by
   constructor <;> funext x
   · unfold jF jO8
-    rw [nIf_t (blt_of (by omega : i < 8)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 8)), nIf_t (CFSG.blt_t hi)]
   · unfold jFI jOI8
-    rw [nIf_t (blt_of (by omega : i < 8)), nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t (by omega : i < 8)), nIf_t (CFSG.blt_t hi)]
 
 theorem j_lo8 {i : Nat} (hi : i < 8) : jF i = jO8 i ∧ jFI i = jOI8 i := by
   constructor <;> funext x
   · unfold jF
-    rw [nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t hi)]
   · unfold jFI
-    rw [nIf_t (blt_of hi)]
+    rw [nIf_t (CFSG.blt_t hi)]
 
 theorem j_words : ∀ j, 6 ≤ j → j < 9 → LetM j Data.jointChain.strongWords[j]! ∧
     ∀ x < 245520, jF j x = Data.jointChain.strongWords[j]!.foldr (GZ jF jFI) x := by

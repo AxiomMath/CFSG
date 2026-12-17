@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB57EG
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,36 +21,6 @@ open scoped commutatorElement
 section General
 
 variable {Ω : Type*} [Group Ω]
-
-theorem mem_sup_of_commute {H K : Subgroup Ω} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : Ω}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  let P : Subgroup Ω :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, h * k = x}
-      mul_mem' := fun {x y} hx hy => by
-        obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := hx
-        obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := hy
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        calc h₁ * h₂ * (k₁ * k₂) = h₁ * (h₂ * k₁) * k₂ := by group
-          _ = h₁ * (k₁ * h₂) * k₂ := by rw [hc h₂ hh₂ k₁ hk₁]
-          _ = h₁ * k₁ * (h₂ * k₂) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, mul_one 1⟩
-      inv_mem' := fun {x} hx => by
-        obtain ⟨h, hh, k, hk, rfl⟩ := hx
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [mul_inv_rev]
-        exact hc _ (H.inv_mem hh) _ (K.inv_mem hk) }
-  have hle : H ⊔ K ≤ P := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, mul_one h⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, one_mul k⟩)
-  exact hle hx
-
-theorem mem_of_mul_self_mem {H : Subgroup Ω} {g : Ω} (hodd : Odd (orderOf g))
-    (h : g * g ∈ H) : g ∈ H := by
-  obtain ⟨m, hm⟩ := hodd
-  have hg1 : g ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one g
-  have e : g = (g * g) ^ (m + 1) := by
-    rw [← sq, ← pow_mul, show 2 * (m + 1) = 2 * m + 1 + 1 by ring, pow_succ, hg1, one_mul]
-  rw [e]
-  exact H.pow_mem h _
 
 theorem commute_of_card_three [Finite Ω] {X : Subgroup Ω} (hX : Nat.card X = 3) {d : Ω}
     (hdX : ∀ x ∈ X, d * x * d⁻¹ ∈ X) (hodd : Odd (orderOf d)) : ∀ x ∈ X, d * x = x * d := by
@@ -107,7 +83,7 @@ noncomputable abbrev conj6 : Perm (Fin 6) →* MulAut (LG 6) := MulAut.conjNorma
 theorem conj6_injective : Function.Injective conj6 := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
-  refine center_alt6 σ fun τ hτ => ?_
+  refine centralizer_alt_six σ fun τ hτ => ?_
   have h := congrArg (fun φ : MulAut (LG 6) => ((φ ⟨τ, hτ⟩ : LG 6) : Perm (Fin 6))) hσ
   simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h
   calc σ * τ = σ * τ * σ⁻¹ * σ := by group
@@ -223,7 +199,7 @@ theorem eq_one_of_mem_L {l : MulAut V} (hl : l ∈ L) (hlL : ∀ l' ∈ L, l * l
     l = 1 := by
   obtain ⟨σ, rfl⟩ := D.f_surj ((le_sup_left : L ≤ L ⊔ A) hl)
   have hσ : σ = 1 := by
-    refine center_alt6 σ fun τ hτ => D.f_injective ?_
+    refine centralizer_alt_six σ fun τ hτ => D.f_injective ?_
     rw [D.f_mul, D.f_mul]
     exact hlL _ ((D.mem_L_iff τ).2 hτ)
   rw [hσ, D.f_one]
@@ -248,7 +224,7 @@ theorem mem_of_commute {d : MulAut V} (hd : d ∈ G) (hdL : ∀ l ∈ L, d * l =
     intro f hf
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle (S.genFitting_le hf))
   have hdF' := S.genFitting_le (centralizer_quasithinGenFitting_le G ⟨hd, hdF⟩)
-  obtain ⟨l, hl, k, hk, rfl⟩ := mem_sup_of_commute (fun l hl k hk =>
+  obtain ⟨l, hl, k, hk, rfl⟩ := mem_sup_of_comm (fun l hl k hk =>
     (Subgroup.mem_centralizer_iff.1 (S.sup_le_centralizer hk) l hl)) hdF'
   have hkL : ∀ l' ∈ L, k * l' = l' * k := fun l' hl' =>
     (Subgroup.mem_centralizer_iff.1 (S.sup_le_centralizer hk) l' hl').symm
@@ -316,7 +292,7 @@ theorem offender_le {B : Subgroup (MulAut V)} (hB : IsFFStarOffender G B) :
       _ = m⁻¹ * (m * l * m⁻¹) * b := by rw [hτ' l hl]
       _ = l * (m⁻¹ * b) := by group
   have hg := D.mem_of_commute (G.mul_mem (G.inv_mem hmG) hbG) hgL
-  obtain ⟨x, hx, z, hz, hxz⟩ := mem_sup_of_commute (H := pCoreOf 3 G) (K := centerOf G)
+  obtain ⟨x, hx, z, hz, hxz⟩ := mem_sup_of_comm (H := pCoreOf 3 G) (K := centerOf G)
     (fun x hx z hz =>
     (Subgroup.mem_centralizer_iff.1 hz.2 x (pCore3_le G hx))) hg
   have hbe : b = m * x * z := by

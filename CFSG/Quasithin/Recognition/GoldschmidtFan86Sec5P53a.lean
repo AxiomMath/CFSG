@@ -81,7 +81,7 @@ theorem fan53a_right (F : FanTree Γ G) (h40 : Fan40 F) (ℓ : Line Γ) {z : G} 
   have hfin := F.finite_nbrStab (ℓ.vert tR)
   exact comm_of_relIndex_lt hp (by omega) (F.nbrStab_isPGroup _) hxo
     (fun k hk => nbrStab_conj_mem F (MulAction.mem_stabilizer_iff.1 hx) hk)
-    (FanTree.relIndex_ne_zero_of_finite _ _) hlt k hk
+    (MS93.S512L.relIndex_ne_zero_of_finite _ _) hlt k hk
 
 theorem fan53a (F : FanTree Γ G) : Fan53a F := by
   intro h40 ℓ z a b tL tR hz hc

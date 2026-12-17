@@ -192,7 +192,7 @@ theorem fix_e3_of_31 (h31 : g ^ 31 = 1) (h1 : g ≠ 1) :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzH).toEquiv, Nat.card_zpowers,
       orderOf_eq_prime h31 h1]
   have hfac : (Nat.card H).factorization 31 = 1 := by
-    rw [hcard, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self hp31, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let PS : Sylow 31 H := Sylow.ofCard P (by rw [hPcard, hfac, pow_one])
   have hidx : (PS : Subgroup H).index = 32 := by
@@ -249,7 +249,7 @@ theorem fix_e3_of_31 (h31 : g ^ 31 = 1) (h1 : g ≠ 1) :
     have hT0card : Nat.card T0H = 32 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv, card_T0]
     have hfac2 : (Nat.card H).factorization 2 = 5 := by
-      rw [hcard, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [hcard, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         show (32 : ℕ) = 2 ^ 5 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       simp

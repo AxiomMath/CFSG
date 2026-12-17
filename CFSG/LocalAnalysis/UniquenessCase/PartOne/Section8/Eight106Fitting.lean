@@ -13,6 +13,8 @@ import CFSG.GroupTheory.Fitting.LayerProjection
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -55,7 +57,7 @@ private theorem R_odd {B : Subgroup G} (hX2 : pCoreOf 2 (centralizer (B : Set G)
 private theorem R_solvable {B : Subgroup G} :
     Group.IsSolvable ↥(CFSG.fittingSubgroupOf (centralizer (B : Set G))) := by
   have hnil : Group.IsNilpotent (CFSG.fittingSubgroupOf (centralizer (B : Set G))) :=
-    fittingSubgroupOf_isNilpotent (centralizer (B : Set G))
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (centralizer (B : Set G))
   have : Group.IsNilpotent (CFSG.fittingSubgroupOf (centralizer (B : Set G))) := hnil
   exact Group.IsNilpotent.to_isSolvable
 
@@ -184,7 +186,7 @@ private theorem R_inf_K_eq_bot {L B : Subgroup G} {m : ℕ}
     (hodd : Odd (Nat.card (CFSG.fittingSubgroupOf (centralizer (B : Set G))))) :
     CFSG.fittingSubgroupOf (centralizer (B : Set G)) ⊓ F08.KOf8103 L B = ⊥ := by
   apply eq_bot_of_odd_of_isL2 hL2 hm inf_le_right
-  · exact CFSG.Walter.Transitivity.le_normalizer_inf hRK Subgroup.le_normalizer
+  · exact SteinbergBV.ConstantRank.le_normalizer_inf hRK Subgroup.le_normalizer
   · exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le inf_le_left)
 
 omit [Finite G] in
@@ -576,7 +578,7 @@ theorem fittingSubgroupOf_le_centralizer_at (hK2 : KU45Syl3) (hK462 : UCK.K462) 
     omega
   have : Group.IsPerfect ↥K := K_isPerfect (L := L) (B := B)
   have hKperf : ⁅K, K⁆ = K :=
-    CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup (P := K)
+    Subgroup.commutator_eq_self (H := K)
   have hKk : CFSG.Open.IsKGroup ↥K := K_isKGroup (D := D) hB1
   have hL2 : IsL2 (Bar2 K) (2 * n) := hB.2.2
   have hRK : K ≤ normalizer (R : Set G) := K_le_normalizer_R

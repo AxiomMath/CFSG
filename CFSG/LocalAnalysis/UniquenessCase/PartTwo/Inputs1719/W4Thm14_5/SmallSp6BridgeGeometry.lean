@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitClSpInv
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_fixSpace_pair_of_rank_lt (y : StatedSp (n + 1) K)
     rw [LinearMap.mem_ker, mem_fixSpace_iff_nilL]
   have hrange : Module.finrank K (LinearMap.range (nilL y)) =
       (mat (n + 1) K y - 1).rank := by
-    rw [nilL, Matrix.range_mulVecLin, ← Matrix.rank_eq_finrank_span_cols]
+    rw [nilL, Matrix.range_mulVecLin, ← Matrix.finrank_span_range_col]
   have hdim := LinearMap.finrank_range_add_finrank_ker (nilL y)
   rw [hker, hrange, finrank_ambient] at hdim
   have hpair : ∃ x ∈ fixSpace y, ∃ z ∈ fixSpace y, form x z ≠ 0 := by

@@ -47,10 +47,10 @@ theorem exists_elemAbelian_sylow {L : Subgroup G}
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup θL
     rw [hLb] at h1
     have hθ0 : Nat.card θL ≠ 0 := Nat.card_pos.ne'
-    rw [h1, Nat.factorization_mul (by norm_num) hθ0, Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by norm_num) hθ0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero,
       show (193709880 : ℕ) = 3 ^ 6 * 265720 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   set q : L →* L ⧸ θL := QuotientGroup.mk' θL with hq
@@ -61,7 +61,7 @@ theorem exists_elemAbelian_sylow {L : Subgroup G}
       ((P : Subgroup L).inv_mem h₁) h₂
     obtain ⟨k, hk⟩ := P.isPGroup ⟨p₁⁻¹ * p₂, hmem⟩
     have hk' : (p₁⁻¹ * p₂) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact inv_mul_eq_one.mp (KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow hker hk')
+    exact inv_mul_eq_one.mp (Sec11.eq_one_of_mem_theta_of_pow_eq_one hker hk')
   set g : (P : Subgroup L) →* CFSG.GorensteinWalter.PSL2 F :=
     ψ.toMonoidHom.comp (q.comp (P : Subgroup L).subtype) with hg
   have hginj : Function.Injective g := by
@@ -77,7 +77,7 @@ theorem exists_elemAbelian_sylow {L : Subgroup G}
     rw [hQ, ← Nat.card_congr (MonoidHom.ofInjective hginj).toEquiv, hPcard]
   have hfact : (193709880 : ℕ).factorization 3 = 6 := by
     rw [show (193709880 : ℕ) = 3 ^ 6 * 265720 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   set Qs : Sylow 3 (CFSG.GorensteinWalter.PSL2 F) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,17 +38,13 @@ theorem mul_mul_eq_one_of_fpf {z : MulAut V} (hz3 : ∀ v, z (z (z v)) = v)
   ac_rfl
 
 omit [Finite V] in
-theorem inv_eq_self_of_sq (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two, hV])
-
-omit [Finite V] in
 theorem card_eq_sq_fix (hV : ∀ v : V, v ^ 2 = 1) {z a : MulAut V} (hz3 : ∀ v, z (z (z v)) = v)
     (hzf : ∀ v, z v = v → v = 1) (ha2 : ∀ v, a (a v) = v) (haz : ∀ v, a (z v) = z (z (a v)))
     (X : Subgroup V) (hXz : ∀ x ∈ X, z x ∈ X) (hXa : ∀ x ∈ X, a x ∈ X) :
     Nat.card X = Nat.card ↥(X ⊓ fixV (Subgroup.zpowers a)) ^ 2 := by
   have hmemC : ∀ x : V, x ∈ X ⊓ fixV (Subgroup.zpowers a) ↔ x ∈ X ∧ a x = x := fun x => by
-    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff]
-  have hinv := inv_eq_self_of_sq hV
+    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff_apply]
+  have hinv := inv_eq_self_of hV
   have hzz : ∀ w : V, z (z w) = w * z w := fun w => by
     rw [eq_inv_of_mul_eq_one_right (mul_mul_eq_one_of_fpf hz3 hzf w), hinv]
   let f : ↥(X ⊓ fixV (Subgroup.zpowers a)) × ↥(X ⊓ fixV (Subgroup.zpowers a)) → ↥X := fun p =>
@@ -106,10 +103,10 @@ theorem exists_card_eq_four_pow (hV : ∀ v : V, v ^ 2 = 1) {z : MulAut V}
     rw [pow_three, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
     exact hz3 x
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc := Equiv.Perm.card_compl_support_modEq hσ
-  have hsupp : (σ.supportᶜ : Finset ↥X) = {1} := by
+  have hc := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hsupp : (σ.supportFinsetᶜ : Finset ↥X) = {1} := by
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, ne_eq, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, ne_eq, not_not, Finset.mem_singleton]
     constructor
     · intro h
       exact Subtype.ext (hzf _ (congrArg Subtype.val h))

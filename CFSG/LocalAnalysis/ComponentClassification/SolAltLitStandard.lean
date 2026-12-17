@@ -13,14 +13,6 @@ open CFSG Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff_conj {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
 theorem conjugate_centralizer_conj (g y : G) :
     conjugate (centralizer ({g * y * g⁻¹} : Set G)) g = centralizer ({y} : Set G) := by
   ext x
@@ -61,18 +53,6 @@ theorem commutator_eq_bot_of_subgroupOf {A B C : Subgroup G} (hA : A ≤ C) (hB 
   have hmem := h (show (⟨a, hA ha⟩ : C) ∈ A.subgroupOf C from ha)
   rw [mem_centralizer_iff] at hmem
   exact congrArg Subtype.val (hmem ⟨b, hB hb⟩ hb)
-
-theorem mem_normalizer_of_conjugate_eq {L : Subgroup G} {g : G} (h : conjugate L g = L) :
-    g ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [← mem_conjugate_iff_conj, h]
-
-theorem conjugate_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (h : g ∈ normalizer (H : Set G)) : conjugate H g = H := by
-  ext x
-  rw [mem_conjugate_iff_conj]
-  exact ((mem_normalizer_iff.1 h) x).symm
 
 variable [Finite G]
 
@@ -120,12 +100,12 @@ theorem isStandardSubgroup_of_nonembedded {L : Subgroup G} (hq : IsQuasisimple L
     have h := orderOf_dvd_natCard (⟨t, htC⟩ : C)
     rwa [Subgroup.orderOf_mk, ht] at h
   have hNC : normalizer (C : Set G) ≤ normalizer (L : Set G) := fun g hg =>
-    mem_normalizer_of_conjugate_eq (key g (by rwa [conjugate_eq_of_mem_normalizer hg, inf_idem]))
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (key g (by rwa [Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg, inf_idem]))
   refine ⟨hq, even_iff_two_dvd.2 h2C, fun g hg => ?_,
     le_antisymm hNC (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer L), hcomm⟩
   by_contra hodd
   rw [Nat.not_odd_iff_even] at hodd
   exact hg (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer L
-    (mem_normalizer_of_conjugate_eq (key g (even_iff_two_dvd.1 hodd))))
+    (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (key g (even_iff_two_dvd.1 hodd))))
 
 end CFSG.ComponentClassification.SolAltLit

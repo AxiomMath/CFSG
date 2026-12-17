@@ -8,6 +8,7 @@ import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 import CFSG.Walter.Transitivity.Coprime
 import CFSG.Walter.Transitivity.Family
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_two_p_of_ext1521 {A : Subgroup G} (hA : IsE27 A) (h146 : Item146 
   have hchar : (CFSG.solvableRadical ↥O).Characteristic :=
     CFSG.SignalizerFunctorTheorem.Nonsolvable.solvableRadical_characteristic
   have hNO : Subgroup.normalizer (O : Set G) ≤ Subgroup.normalizer (R₀ : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (K := CFSG.solvableRadical ↥O)
   have hAR₀ : A ≤ Subgroup.normalizer (R₀ : Set G) := hAO.trans hNO
   have hT₀Q : T₀ ∈ scriptQ A (lB A) := hE.mem_t.1.1
@@ -84,11 +85,11 @@ theorem exists_two_p_of_ext1521 {A : Subgroup G} (hA : IsE27 A) (h146 : Item146 
     exact Group.IsNilpotent.to_isSolvable
   have hZsolv : Group.IsSolvable Z := by
     dsimp only [Z]
-    exact CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hT₀R₀ hR₀solv hT₀solv
+    exact Sec6.isSolvable_sup_of_le_normalizer hT₀R₀ hR₀solv hT₀solv
   have hAT₀ : A ≤ Subgroup.normalizer (T₀ : Set G) := hT₀Q.1.2.2
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := by
     dsimp only [Z]
-    exact le_normalizer_sup hAR₀ hAT₀
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAR₀ hAT₀
   have hZ : Z ∈ invariantPiSubgroups ⊤ A (piCompl 3) := ⟨le_top, hZpi, hAZ⟩
   let K : Subgroup G := delta A (lB A) Z
   have hKQ : K ∈ scriptQ A (lB A) := by

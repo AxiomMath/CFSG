@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Visible.SignCompat.Compat
 import Mathlib.Tactic.ReduceModChar
 public import CFSG.Monster.Griess.TrialityBasis.Classes
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -21,10 +22,6 @@ theorem coe_signLiftPair (e : Parker) :
     (signLiftPair e : GL SpinIdx ℚ × latticeO) = (YU e, gO e.code) := rfl
 
 namespace SignCompat
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 theorem conjQ_signLiftPair (e : Parker) (r : Q) : conjQ (signLiftPair e) r = conjYQ e r :=
   Subtype.ext rfl
@@ -94,12 +91,6 @@ theorem Acocode_ΩC (a : C) : Acocode a ΩC = 0 := by
   have h := Acocode_add_smul_ΩC a 0 1
   rwa [zero_add, one_smul, Acocode_zero_right] at h
 
-theorem thetaD_add_smul_ΩC (b : C) (t : ZMod 2) : thetaD (b + t • ΩC) = thetaD b :=
-  (thetaD_unique fun u => by rw [pair_thetaD, θ_add_smul_ΩC]).symm
-
-theorem θ_right_add_smul_ΩC (a b : C) (t : ZMod 2) : θ a (b + t • ΩC) = θ a b := by
-  rw [θ_add_right, θ_smul_right, θ_ΩC_right, mul_zero, add_zero]
-
 theorem K_add_smul_ΩC_right (a b : C) (t : ZMod 2) :
     K (a : Fin 24 → ZMod 2) ((b + t • ΩC : C) : Fin 24 → ZMod 2) = K (a : Fin 24 → ZMod 2) b := by
   rw [Submodule.coe_add, Submodule.coe_smul, coe_ΩC, K_add_smul_Ω]
@@ -128,9 +119,9 @@ theorem spinCoord_conj_X (e : Parker) (x : SpinCoord) :
   · simp only [SpinCoord.mul_s, SpinCoord.inv_s, SpinCoord.inv_δ, SpinCoord.mul_δ,
       pair_add_right, pair_thetaD]
     linear_combination (norm := (ring_nf; try reduce_mod_char))
-      (0 : ZMod 2) * two_eq_zero'
+      (0 : ZMod 2) * zmod_two_two
   · simp only [SpinCoord.mul_a, SpinCoord.inv_a]
-    rw [add_comm e.code x.a, add_assoc, add_self_C', add_zero]
+    rw [add_comm e.code x.a, add_assoc, Code.add_self_C, add_zero]
   · simp only [SpinCoord.mul_δ, SpinCoord.inv_δ]
     rw [add_comm (thetaD e.code) x.δ, add_assoc, add_self_cocode, add_zero]
 
@@ -186,10 +177,6 @@ theorem pair_ΩC_deltaPair (i j : Fin 24) : pair ΩC (deltaPair i j) = 0 := by
   rw [pair_deltaPair, coe_ΩC]
   rfl
 
-theorem pair_single (a : C) (i : Fin 24) :
-    pair a (Submodule.Quotient.mk (Pi.single i 1)) = (a : Fin 24 → ZMod 2) i := by
-  rw [pair_mk, dotProduct_single, mul_one]
-
 theorem conjY_rMinus (e : Parker) (i j : Fin 24) :
     conjY e (spinEquiv.symm (rMinus i j)) =
       ⟨pair e.code (deltaPair i j), pair e.code (deltaPair i j) • ΩC, deltaPair i j⟩ := by
@@ -233,14 +220,14 @@ theorem Xlift_conjYQ_rPlus_of_one (e : Parker) {i j : Fin 24}
     (h : pair e.code (deltaPair i j) = 1) : Xlift (conjYQ e (rPlus i j)) = -Xlift (rMinus i j) := by
   have h' := Xlift_conjYQ_of_conjY e (r := rPlus i j) (t := rMinus i j) (k := 1) (by
     rw [conjY_rPlus, h, symm_rMinus]
-    refine SpinCoord.ext ?_ ?_ ?_ <;> simp [add_self_C'])
+    refine SpinCoord.ext ?_ ?_ ?_ <;> simp [Code.add_self_C])
   rw [h', show sgn 1 = -1 from rfl, neg_one_smul]
 
 theorem θ_aOdd_left (c : C₀) (i : Fin 24) (f : C) : θ (aOdd c i) f = θ (c : C) f := by
   rw [aOdd, θ_add_smul_ΩC]
 
 theorem θ_aOdd_right (a : C) (c : C₀) (i : Fin 24) : θ a (aOdd c i) = θ a (c : C) := by
-  rw [aOdd, θ_right_add_smul_ΩC]
+  rw [aOdd, OctadInv.θ_add_smul_ΩC_right]
 
 theorem pair_ΩC_rOdd_δ (c : C₀) (i : Fin 24) :
     pair ΩC (thetaD (aOdd c i) + Submodule.Quotient.mk (Pi.single i 1)) = 1 := by
@@ -281,7 +268,7 @@ theorem conjY_rOdd (e : Parker) (c : C₀) (i : Fin 24) :
         (μ₀ e.code + mOdd (shift e.code c) i) • ΩC := by
       rw [aOdd, coe_shift]
       module
-    rw [e1, thetaD_add_smul_ΩC, aOdd, Acocode_add_smul_ΩC, thetaD_add_smul_ΩC, thetaD_add,
+    rw [e1, OctadInv.thetaD_add_smul_ΩC, aOdd, Acocode_add_smul_ΩC, OctadInv.thetaD_add_smul_ΩC, thetaD_add,
       Acocode_comm]
     abel_nf
 
@@ -336,10 +323,6 @@ theorem even_card_octMeet (a : C) (d : OctadWord) : Even (octMeet a d).card := b
   rw [octMeet, supp_inter, card_supp]
   exact even_iff_two_dvd.2 (two_dvd_hammingNorm_mul (d : C).2 a.2)
 
-theorem four_dvd_card_octSupp (d : OctadWord) : 4 ∣ (octSupp d).card := by
-  rw [card_octSupp]
-  norm_num
-
 theorem K_eq_card_octMeet (a : C) (d : OctadWord) :
     K (a : Fin 24 → ZMod 2) ((d : C) : Fin 24 → ZMod 2) =
       (((octMeet a d).card / 2 : ℕ) : ZMod 2) := by
@@ -362,7 +345,7 @@ theorem nOct_symmDiff (a : C) (d : OctadWord) {δ : Finset (Fin 24)} (hδ : δ �
     (he : Even δ.card) :
     nOct (δ ∆ octMeet a d) = nOct δ + K (a : Fin 24 → ZMod 2) ((d : C) : Fin 24 → ZMod 2) +
       (a : Fin 24 → ZMod 2) ⬝ᵥ Octad.ind δ := by
-  have h4 := four_dvd_card_octSupp d
+  have h4 := OctadInv.four_dvd_card_octSupp d
   have hm := octMeet_subset a d
   have hme := even_card_octMeet a d
   rw [nOct, nOct, ← Octad.quadForm_cls h4 (symmDiff_subset hδ hm) (even_card_symmDiff hδ he hm hme),
@@ -388,7 +371,7 @@ theorem conjY_rOct (e : Parker) (d : OctadWord) {δ : Finset (Fin 24)} (hδ : δ
   rw [symm_rOct, conjY_even e _ (pair_ΩC_rOct_δ d he), symm_rOct, mul_s_zero]
   refine SpinCoord.ext ?_ ?_ ?_
   · simp only [map_add, pair_thetaD, pair_mk, add_zero]
-    linear_combination (norm := (ring_nf; try reduce_mod_char)) (0 : ZMod 2) * two_eq_zero'
+    linear_combination (norm := (ring_nf; try reduce_mod_char)) (0 : ZMod 2) * zmod_two_two
   · simp only [map_add, pair_thetaD, pair_mk]
     have hK := θ_add_θ_swap e.code (aOct d δ)
     have hK' : K (e.code : Fin 24 → ZMod 2) ((aOct d δ : C) : Fin 24 → ZMod 2) =
@@ -406,7 +389,7 @@ theorem conjY_rOct (e : Parker) (d : OctadWord) {δ : Finset (Fin 24)} (hδ : δ
   · have hind : Octad.ind (δ ∆ octMeet e.code d) =
         Octad.ind δ + (e.code : Fin 24 → ZMod 2) * ((d : C) : Fin 24 → ZMod 2) := by
       rw [ind_symmDiff, octMeet, ind_inter_supp, mul_comm]
-    rw [aOct, aOct, Acocode_add_smul_ΩC, thetaD_add_smul_ΩC, thetaD_add_smul_ΩC, hind,
+    rw [aOct, aOct, Acocode_add_smul_ΩC, OctadInv.thetaD_add_smul_ΩC, OctadInv.thetaD_add_smul_ΩC, hind,
       Submodule.Quotient.mk_add, Acocode]
     abel_nf
 

@@ -20,6 +20,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 
 public section
 
@@ -33,34 +35,6 @@ namespace Proof15Res9
 section Theta
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem inSubgroup_theta_le_of_le_normalizer {N M : Subgroup Γ} (hNM : N ≤ M)
-    (hMN : M ≤ Subgroup.normalizer (N : Set Γ)) :
-    inSubgroup (aschbacherSolvableCore 3) N ≤ inSubgroup (aschbacherSolvableCore 3) M := by
-  set Θ := inSubgroup (aschbacherSolvableCore 3) N with hΘ
-  obtain ⟨hsolv, hchar, h3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥N) Nat.prime_three
-  have hΘN : Θ ≤ N := Subgroup.map_subtype_le _
-  have hΘM : Θ ≤ M := hΘN.trans hNM
-  have hMΘ : M ≤ Subgroup.normalizer (Θ : Set Γ) :=
-    hMN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
-  have hnorm : (Θ.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hΘM).mpr hMΘ
-  obtain ⟨-, -, -, hmax, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥M) Nat.prime_three
-  have hsolvΘ : Group.IsSolvable Θ := by
-    rw [hΘ, inSubgroup]
-    exact Group.isSolvable_of_surjective ((N.subtype).subgroupMap_surjective _)
-  have hsolv' : Group.IsSolvable (Θ.subgroupOf M) :=
-    Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hΘM).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hΘM).symm.surjective
-  have h3' : ¬ 3 ∣ Nat.card (Θ.subgroupOf M) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hΘM).toEquiv, hΘ, inSubgroup,
-      Subgroup.card_map_of_injective N.subtype_injective]
-    exact h3
-  calc Θ = (Θ.subgroupOf M).map M.subtype := (Subgroup.map_subgroupOf_eq_of_le hΘM).symm
-    _ ≤ (aschbacherSolvableCore 3 ↥M).map M.subtype :=
-        Subgroup.map_mono (hmax _ hnorm hsolv' h3')
 
 theorem le_inSubgroup_theta_of_isPGroup {V C : Subgroup Γ} (hV2 : IsPGroup 2 V) (hVC : V ≤ C)
     (hCV : C ≤ Subgroup.normalizer (V : Set Γ)) :
@@ -119,24 +93,6 @@ end Sylow
 
 section Orders
 
-theorem sq_sub_one_eq (r : ℕ) : r ^ 2 - 1 = (r - 1) * (r + 1) := by
-  rcases r with _ | s
-  · simp
-  · simp only [Nat.add_sub_cancel]
-    rw [show (s + 1) ^ 2 = s * (s + 1 + 1) + 1 by ring, Nat.add_sub_cancel]
-
-theorem cube_sub_one_eq (r : ℕ) : r ^ 3 - 1 = (r - 1) * (r ^ 2 + r + 1) := by
-  rcases r with _ | s
-  · simp
-  · simp only [Nat.add_sub_cancel]
-    rw [show (s + 1) ^ 3 = s * ((s + 1) ^ 2 + (s + 1) + 1) + 1 by ring, Nat.add_sub_cancel]
-
-theorem cube_add_one_eq {r : ℕ} (hr : 1 ≤ r) : r ^ 3 + 1 = (r + 1) * (r ^ 2 - r + 1) := by
-  obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
-  rw [show (s + 1) ^ 2 - (s + 1) = s * (s + 1) by
-    rw [show (s + 1) ^ 2 = s * (s + 1) + (s + 1) by ring, Nat.add_sub_cancel]]
-  ring
-
 theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
     (hM : Sec14.IsLThreeEpsAt M r 1) : ¬ 4 ^ padicValNat 2 (r ^ 2 - 1) ∣ Nat.card M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -156,7 +112,7 @@ theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2
   have hb1 : 1 ≤ b := one_le_multiplicity_of_dvd hp0 hp2
   have e1 : multiplicity 2 ((r - 1) * (r + 1)) = a + b := Nat.multiplicity_mul hm0 hp0
   have hv : padicValNat 2 (r ^ 2 - 1) = a + b := by
-    rw [Nat.padicValNat_def, sq_sub_one_eq, e1]
+    rw [Nat.padicValNat_def, sq_sub_one', e1]
   have hr3odd : multiplicity 2 (r ^ 3) = 0 :=
     multiplicity_eq_zero_of_not_dvd fun h => by
       have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_two h)
@@ -171,7 +127,7 @@ theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2
     have hN : 2 ^ (2 * (a + b)) ∣ r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 - 1)) := by
       rw [Nat.card_congr φ.toEquiv] at hdvd
       exact hdvd.trans (hc ▸ Dvd.intro _ rfl)
-    rw [sq_sub_one_eq, cube_sub_one_eq] at hN
+    rw [sq_sub_one', Quasithin.H13.NQRigid.cube_sub_one_eq] at hN
     have hq : ¬ 2 ∣ r ^ 2 + r + 1 := by
       have h2 : 2 ∣ r ^ 2 + r := by
         rw [show r ^ 2 + r = r * (r + 1) by ring]
@@ -197,7 +153,7 @@ theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2
     have hN : 2 ^ (2 * (a + b)) ∣ r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 + 1)) := by
       rw [Nat.card_congr φ.toEquiv] at hdvd
       exact hdvd.trans (hc ▸ Dvd.intro _ rfl)
-    rw [sq_sub_one_eq, cube_add_one_eq (by omega)] at hN
+    rw [sq_sub_one', cube_add_one_factor (by omega)] at hN
     have hq : ¬ 2 ∣ r ^ 2 - r + 1 := by
       have h1 : r ^ 2 - r = r * (r - 1) := by
         rw [Nat.mul_sub_one, sq]
@@ -249,7 +205,7 @@ theorem map_le_theta_centralizer {X K : Subgroup Γ} (hXK : X ≤ K)
     obtain ⟨v, hv, rfl⟩ := hn
     exact ⟨_, (Subgroup.mem_normalizer_iff.mp hgN v).mp hv, rfl⟩
   refine (le_inSubgroup_theta_of_isPGroup hV2' hVC' hNV).trans
-    (inSubgroup_theta_le_of_le_normalizer (inf_le_inf_right _ hXK) ?_)
+    (Sec13.inSubgroup_theta_le_of_normal (inf_le_inf_right _ hXK) ?_)
   intro g hg
   refine Subgroup.mem_normalizer_fintype fun n hn => ?_
   exact ⟨(Subgroup.mem_normalizer_iff.mp (hKX hg.1) n).mp hn.1,
@@ -320,7 +276,7 @@ theorem exists_torus_le_inf
   have hc3 : c ^ 3 = 1 := hD.isElemAbelian.2 c hcA
   have hCcH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   have hKH : k142 A (lB A) c ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
     delta_le _
   have hAK : A ≤ Subgroup.normalizer (k142 A (lB A) c : Set G) :=
@@ -361,9 +317,9 @@ theorem exists_torus_le_inf
         thetaCA142 A (lB A) c := by
     rcases htypes with ⟨-, hex⟩ | ⟨⟨φ⟩, -⟩ | ⟨⟨φ⟩, -⟩
     · exact hex
-    · exact absurd (Proof1520.isoLThreePi_of_mulEquiv (φ.symm.trans eL) hiso)
+    · exact absurd (Sec14.isoLThreePi_of_mulEquiv148 (φ.symm.trans eL) hiso)
         (KFacts.KS14.not_isoLThreePi_M22 p 2)
-    · exact absurd (Proof1520.isoLThreePi_of_mulEquiv (φ.symm.trans eL) hiso)
+    · exact absurd (Sec14.isoLThreePi_of_mulEquiv148 (φ.symm.trans eL) hiso)
         (Sec14.Item148PtRes2.not_isoLThreePi_J2 p 2)
   have hLK : L ≤ k142 A (lB A) c := by
     rw [hKeq]
@@ -397,7 +353,7 @@ theorem exists_torus_le_inf
       Subtype.ext (by simpa using hD.isElemAbelian.2 a ha)
     rw [h3, map_one]
   obtain ⟨V, hV2, hVcard, hVC, hCV⟩ := hKT ↥(img142 A (lB A) c L) p hp2
-    (Proof1520.isoLThreePi_of_mulEquiv eL hiso) h9 ⟨_, hxL⟩ (Subtype.ext (by simpa using hx3))
+    (Sec14.isoLThreePi_of_mulEquiv148 eL hiso) h9 ⟨_, hxL⟩ (Subtype.ext (by simpa using hx3))
     (fun h1 => ha1 (congrArg Subtype.val h1))
   have hKαL : img142 A (lB A) c (k142 A (lB A) c) ≤
       Subgroup.normalizer ((img142 A (lB A) c L : Subgroup _) : Set _) := by
@@ -438,7 +394,7 @@ theorem exists_torus_le_inf
   have hOQ : pPrimeCoreOf 3 (k142 A (lB A) c) ≤ Q := by
     have hQO : Q ⊔ pPrimeCoreOf 3 (k142 A (lB A) c) ∈
         invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A (piCompl 3) := by
-      refine ⟨sup_le hQH ((pPrimeCoreOf_le 3 _).trans hKH), ?_, le_normalizer_sup hAQ hAO⟩
+      refine ⟨sup_le hQH ((pPrimeCoreOf_le 3 _).trans hKH), ?_, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAQ hAO⟩
       rw [isPiSubgroup_piCompl_iff Nat.prime_three]
       exact Sec6.not_dvd_card_sup Nat.prime_three (hQK.trans (le_normalizer_pPrimeCoreOf 3 _))
         hQ3 hO3
@@ -482,9 +438,5 @@ theorem step1518TL_of_hessTorus
       exact hWcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hle
   exact not_four_pow_dvd_card hp2 hLY (h4.trans (Subgroup.card_dvd_of_le hWY))
-
-theorem step1518TL_of
-    (h142 : Sec14.Item142R) (h138 : Item138N) : Step1518TL :=
-  step1518TL_of_hessTorus h142 h138
 
 end CFSG.RankThree.PartTwo.Sec15

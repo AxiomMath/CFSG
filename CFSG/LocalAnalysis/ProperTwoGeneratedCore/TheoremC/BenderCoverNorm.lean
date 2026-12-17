@@ -5,6 +5,8 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Commutator
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 public section
 
@@ -57,8 +59,8 @@ theorem commutatorElement_eq_of_mk_eq {a a' b b' : K}
     rw [← Subgroup.mem_center_iff.mp ha a, mul_inv_cancel_left]
   have hb' : b' = (b⁻¹ * b') * b := by
     rw [← Subgroup.mem_center_iff.mp hb b, mul_inv_cancel_left]
-  rw [ha', hb', CentralTwoCover.commutatorElement_central_mul_left
-    (Subgroup.mem_center_iff.mp ha), CentralTwoCover.commutatorElement_central_mul_right
+  rw [ha', hb', commutator_central_mul_left
+    (Subgroup.mem_center_iff.mp ha), commutator_central_mul_right
     (Subgroup.mem_center_iff.mp hb)]
 
 @[expose] noncomputable def liftConj (d : K ⧸ Subgroup.center K) (x : K) : K :=

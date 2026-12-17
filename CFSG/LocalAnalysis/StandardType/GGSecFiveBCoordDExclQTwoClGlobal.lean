@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylNoLine
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentLSide
 import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -265,12 +266,12 @@ private theorem exists_negEquiv_inverts_x {n t : ℕ} {B Bs D J : Subgroup G} {x
     by_contra hne
     apply hj₁
     apply eta.injective
-    rw [← congr_apply_tau eta (Φ (PlaneRaw.negEquiv t j₁)) ⟨x, hxBs⟩, hσ,
+    rw [← CFSG.mulAut_congr_apply_apply eta (Φ (PlaneRaw.negEquiv t j₁)) ⟨x, hxBs⟩, hσ,
       sgnAut_apply_of_coord_eq_one (hxcoords σ hne)]
   subst σ
   refine ⟨j₁, ?_, hxne⟩
   apply eta.injective
-  rw [← congr_apply_tau eta (Φ (PlaneRaw.negEquiv t j₁)) ⟨x, hxBs⟩, hσ, map_inv,
+  rw [← CFSG.mulAut_congr_apply_apply eta (Φ (PlaneRaw.negEquiv t j₁)) ⟨x, hxBs⟩, hσ, map_inv,
     sgnAut_eq_inv_of_coord_eq_one i0 hxcoords]
 
 theorem GGSecFiveRouteCfg.ne_dCoordinateBlock_of_qTwoClLocal (hLB : GGLBalanceInput)

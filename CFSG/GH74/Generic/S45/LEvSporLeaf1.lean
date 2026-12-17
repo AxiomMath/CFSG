@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.S45.LEvSporGen
 public import CFSG.GH74.Generic.S45.LEvSporCorr
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
 
 public section
 
@@ -37,7 +41,7 @@ theorem conj_setup {H K : Subgroup G} {t g x : G} (hg : g ∈ H) (hKH : K ≤ H)
       Nonempty (↥K₁ ≃* alternatingGroup (Fin 5)) ∧ K₁ ≤ H ∧ K₁ ≤ centralizer ({t} : Set G) := by
   set K₁ : Subgroup G := K.map (MulAut.conj g⁻¹).toMonoidHom with hK₁
   have hmem : ∀ y, y ∈ K₁ ↔ g * y * g⁻¹ ∈ K := fun y => by
-    rw [hK₁, mem_map_conj_iff, inv_inv]
+    rw [hK₁, ffTorus_mem_map_conj_iff, inv_inv]
   have e₁ : ↥K₁ ≃* alternatingGroup (Fin 5) :=
     (Subgroup.equivMapOfInjective K (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective).symm.trans e
@@ -96,8 +100,8 @@ theorem mem_iff_of_conj_derived {H K M : Subgroup G} {t g x : G} (hg : g ∈ H) 
   obtain ⟨K₁, hmem, ⟨e₁⟩, hK₁H, hK₁t⟩ := conj_setup hg hKH e hx hKx
   have hK₁M : K₁ = M :=
     eq_of_perfect_le_derived (D := H ⊓ centralizer ({t} : Set G)) (le_inf hK₁H hK₁t)
-      (a5_perfect e₁) (fun a ha b hb => hMcomm a ha.1 ha.2 b hb.1 hb.2)
-      (by rw [hM, a5_card e₁])
+      (Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five e₁) (fun a ha b hb => hMcomm a ha.1 ha.2 b hb.1 hb.2)
+      (by rw [hM, card_of_alt5 e₁])
   intro y
   have := hmem (g⁻¹ * y * g)
   rw [hK₁M] at this
@@ -110,7 +114,7 @@ theorem inf_centralizer_conj {H : Subgroup G} {t g : G} (hg : g ∈ H) :
     H ⊓ centralizer ({g * t * g⁻¹} : Set G) =
       (H ⊓ centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom := by
   ext z
-  rw [mem_map_conj_iff, Subgroup.mem_inf, Subgroup.mem_inf, mem_centralizer_singleton_iff,
+  rw [ffTorus_mem_map_conj_iff, Subgroup.mem_inf, Subgroup.mem_inf, mem_centralizer_singleton_iff,
     mem_centralizer_singleton_iff]
   have hH : z ∈ H ↔ g⁻¹ * z * g ∈ H :=
     ⟨fun h => H.mul_mem (H.mul_mem (H.inv_mem hg) h) hg, fun h => by
@@ -128,12 +132,6 @@ theorem inf_centralizer_conj {H : Subgroup G} {t g : G} (hg : g ∈ H) :
     calc z * (g * t * g⁻¹) = g * ((g⁻¹ * z * g) * t) * g⁻¹ := by group
       _ = g * (t * (g⁻¹ * z * g)) * g⁻¹ := by rw [h]
       _ = g * t * g⁻¹ * z := by group
-
-theorem factorization_604800 : (604800 : ℕ).factorization 2 = 7 := by
-  rw [show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem leaf1_of_facts {H : Subgroup G} (hF : J2Facts H) {K : Subgroup G} (hKH : K ≤ H)
     (e5 : Nonempty (↥K ≃* alternatingGroup (Fin 5)))
@@ -175,11 +173,11 @@ theorem leaf1_of_facts {H : Subgroup G} (hF : J2Facts H) {K : Subgroup G} (hKH :
     have hKM := mem_iff_of_conj_derived hg hKH e hxg (hKc x hxY) hMcomm hMc
     have hKeq : K = M.map (MulAut.conj g).toMonoidHom := by
       ext y
-      rw [mem_map_conj_iff]
+      rw [ffTorus_mem_map_conj_iff]
       exact hKM y
     have hHeq : H = H.map (MulAut.conj g).toMonoidHom := by
       ext y
-      rw [mem_map_conj_iff]
+      rw [ffTorus_mem_map_conj_iff]
       exact ⟨fun h => H.mul_mem (H.mul_mem (H.inv_mem hg) h) hg, fun h => by
         have := H.mul_mem (H.mul_mem hg h) (H.inv_mem hg)
         simpa [mul_assoc] using this⟩

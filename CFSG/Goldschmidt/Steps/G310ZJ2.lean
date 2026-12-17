@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G310ZJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,20 +15,6 @@ open CFSG.Open CFSG.Glauberman
 section Power
 
 variable {Q : Type*} [Group Q]
-
-theorem exists_pow_mul_eq {L : Subgroup Q} {q l : Q} (hq : q ∈ Subgroup.normalizer (L : Set Q))
-    (hl : l ∈ L) : ∀ m : ℕ, ∃ l' ∈ L, (q * l) ^ m = q ^ m * l' := by
-  intro m
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have h1 : q⁻¹ * l' * q ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hq) l').mp hl'
-      simpa using this
-    refine ⟨q⁻¹ * l' * q * l, L.mul_mem h1 hl, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 theorem le_centralizer_of_inf_eq_bot {R L N : Subgroup Q} (hLR : L ≤ R)
     (hRL : R ≤ Subgroup.normalizer (L : Set Q)) (hRN : R ≤ Subgroup.normalizer (N : Set Q))
@@ -49,22 +39,6 @@ section Map
 
 variable {X : Type*} [Group X] [Finite X] {Q : Type*} [Group Q] [Finite Q]
 
-omit [Finite X] [Finite Q] in
-theorem eq_one_of_odd_of_two {K S : Subgroup X} (hK : Odd (Nat.card K)) (hS : IsPGroup 2 S)
-    {x : X} (hxK : x ∈ K) (hxS : x ∈ S) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := hS ⟨x, hxS⟩
-  have h2 : x ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have h1 : orderOf x ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hxK
-  obtain ⟨i, -, hix⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2)
-  rcases i with _ | i
-  · rw [pow_zero, orderOf_eq_one_iff] at hix
-    exact hix
-  · exfalso
-    rw [hix] at h1
-    exact (Nat.not_even_iff_odd.mpr hK) (even_iff_two_dvd.mpr ((dvd_pow_self 2
-      (Nat.succ_ne_zero i)).trans h1))
-
 theorem zj_normal_of_map
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {P : Subgroup X}
     (hPp : IsPGroup p P) (ρ : X →* Q) (Lq : Subgroup Q)
@@ -82,7 +56,7 @@ theorem zj_normal_of_map
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set R := ρ.range with hR
   set O := goldschmidtOddCore X with hOdef
-  have hOodd : Odd (Nat.card O) := SStarTransport.odd_card_goldschmidtOddCore X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_goldschmidtOddCore X
   have hLR : Lq ≤ R := by rw [hrange]; exact le_sup_left
   have hRL : R ≤ Subgroup.normalizer (Lq : Set Q) := by
     rw [hrange]
@@ -103,7 +77,7 @@ theorem zj_normal_of_map
   have hdich : ∀ N : Subgroup X, N.Normal → N.map ρ ⊓ Lq = ⊥ ∨ Lq ≤ N.map ρ := by
     intro N hN
     rcases hsimple (N.map ρ ⊓ Lq) inf_le_right
-      (le_normalizer_inf (hLR.trans (hmapN N hN)) Subgroup.le_normalizer) with h | h
+      (le_normalizer_inf_of_le (hLR.trans (hmapN N hN)) Subgroup.le_normalizer) with h | h
     · exact Or.inl h
     · exact Or.inr (h ▸ inf_le_left)
   have hsmall : ∀ N : Subgroup X, N.Normal → N.map ρ ⊓ Lq = ⊥ → N ≤ P ⊔ ρ.ker := by
@@ -138,10 +112,10 @@ theorem zj_normal_of_map
       have hsR : ρ s ∈ P.map ρ ⊔ Lq := by
         rw [sup_comm, ← hrange]
         exact ⟨s, rfl⟩
-      obtain ⟨q, hq, l, hl, hql⟩ := exists_mul_of_mem_sup hPL hsR
+      obtain ⟨q, hq, l, hl, hql⟩ := gmh_exists_mul_of_mem_sup hPL hsR
       obtain ⟨k, hk⟩ := S.isPGroup ⟨s, hs⟩
       have hsk : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      obtain ⟨l', hl', hpow⟩ := exists_pow_mul_eq (hPL hq) hl (2 ^ k)
+      obtain ⟨l', hl', hpow⟩ := pow_mul_mem_of_mem_normalizer (hPL hq) hl (2 ^ k)
       have h1 : q ^ 2 ^ k * l' = 1 := by rw [← hpow, hql, ← map_pow, hsk, map_one]
       have hqk : q ^ 2 ^ k ∈ Lq := by
         rw [eq_inv_of_mul_eq_one_left h1]
@@ -165,7 +139,7 @@ theorem zj_normal_of_map
     have h2 : ((b : X) * a)⁻¹ * ((a : X) * b) ∈ (S : Subgroup X) :=
       (S : Subgroup X).mul_mem ((S : Subgroup X).inv_mem
         ((S : Subgroup X).mul_mem b.2 a.2)) ((S : Subgroup X).mul_mem a.2 b.2)
-    have h3 := eq_one_of_odd_of_two hkerodd S.isPGroup h1 h2
+    have h3 := eq_one_of_mem_odd_of_mem_isPGroup hkerodd S.isPGroup h1 h2
     rw [inv_mul_eq_one] at h3
     simp only [Subgroup.coe_mul]
     exact h3.symm

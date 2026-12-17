@@ -105,7 +105,7 @@ private theorem exists_conj_eq_conjSL_two_aux {F : Type} [Field F] [CharP F 2] {
     have h2 : Matrix.SpecialLinearGroup.transvection hij (1 : F) = 1 :=
       hψ (by rw [h1, map_one])
     have h3 := congrFun (congrFun (congrArg Subtype.val h2) i) j
-    simp [Matrix.SpecialLinearGroup.transvection_coe, Matrix.one_apply_ne hij] at h3
+    simp [Matrix.one_apply_ne hij] at h3
   have hβweyl : β (weyl F) = ψ (WW F (χ 0 1) (χ 1 0)) := by
     simp only [weyl, WW, x01, x10]
     simp only [map_mul]

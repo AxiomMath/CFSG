@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.DSplitEdge
 public import CFSG.ClassicalInvolution.SmallCases.DSplitDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -113,7 +114,7 @@ theorem commutes_or_eq_of_tq [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y 
     Subgroup.mem_centralizer_singleton_iff.mpr (hcN x hx).symm⟩
   have hP1x := hP1 M hM a ha
   have hxc : ¬ ({a} : Set G) ⊆ Subgroup.center G :=
-    CoreAssembly.singleton_not_subset_center hnab ha.ne_one
+    not_subset_center_of_ne_one hnab ha.ne_one
   obtain ⟨D⟩ : Nonempty (LieSystemData p f (locQuot Ω a) (locFamily Ω a)) := hIH {a} hxc
   obtain ⟨i, ht, hr, hi⟩ := Gaps.locImg_eq_range_of_involution (Gaps.fundNoncentral p) D hMx ha
   have hNmem : locImg Ω a N ∈ locFamily Ω a := mem_locFamily_iff.mpr ⟨N, hNx, rfl⟩

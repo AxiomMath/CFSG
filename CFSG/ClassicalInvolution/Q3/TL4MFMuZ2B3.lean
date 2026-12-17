@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Syl
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenSDMuC
 public import CFSG.ClassicalInvolution.Q3.TA3SmallCriteria
 public import CFSG.ClassicalInvolution.Q3.TL3S8Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

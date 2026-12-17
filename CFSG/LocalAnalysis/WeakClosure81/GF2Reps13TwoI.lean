@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoB
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoC
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoD2
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoT
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {t : MulAut W} {P : Subgroup (MulAut W)}
-
-private theorem w16g_conj_pow_inv {A : Type*} [Group A] {u x : A}
-    (hu : u * x * u⁻¹ = x⁻¹) (m : ℕ) : u * x ^ m * u⁻¹ = (x ^ m)⁻¹ := by
-  have hconj : MulAut.conj u x = x⁻¹ := by rw [MulAut.conj_apply, hu]
-  calc u * x ^ m * u⁻¹ = MulAut.conj u (x ^ m) := (MulAut.conj_apply u (x ^ m)).symm
-    _ = (MulAut.conj u x) ^ m := map_pow (MulAut.conj u) x m
-    _ = (x⁻¹) ^ m := by rw [hconj]
-    _ = (x ^ m)⁻¹ := inv_pow x m
 
 omit [Finite W] in
 private theorem w16g_conj_conj_eq_self (htt : t * t = 1) (x : MulAut W) :

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3BCoprime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -8,19 +11,12 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem B_comm_dbl (z : V) : z + z = 0 := by
-  rw [← two_smul (ZMod 2) z]
-  have h : (2 : ZMod 2) = 0 := rfl
-  rw [h, zero_smul]
-
-theorem B_comm_neg_dbl (z : V) : -z = z := neg_eq_of_add_eq_zero_right (B_comm_dbl z)
-
 theorem B_comm_eq_add_of_three (a b c : V) (h : a + b + c = 0) : a = b + c := by
   have h' : a = -(b + c) := eq_neg_of_add_eq_zero_left (by rw [← add_assoc]; exact h)
-  rw [h', neg_add, B_comm_neg_dbl, B_comm_neg_dbl]
+  rw [h', neg_add, neg_eq_self', neg_eq_self']
 
 theorem B_comm_sum_cancel (a b c : V) : (a + c) + (a + b) = b + c := by
-  rw [show (a + c) + (a + b) = (a + a) + b + c by abel, B_comm_dbl, zero_add]
+  rw [show (a + c) + (a + b) = (a + a) + b + c by abel, f2_add_self, zero_add]
 
 theorem B_comm_rel_of_fpf (u : Module.End (ZMod 2) V) (hu3 : ∀ x, u (u (u x)) = x)
     (hu : ∀ x, u x = x → x = 0) (z : V) : u (u z) + u z + z = 0 := by
@@ -59,12 +55,12 @@ theorem B_comm_eigen_zero (u v : Module.End (ZMod 2) V) (hu3 : ∀ x, u (u (u x)
       B_comm_eq_add_of_three _ _ _ (B_comm_rel_of_fpf u hu3 hu (v (v x)))
     rw [A3]
     have key : ∀ a b c : V, a + (a + b) + c = b + c := fun a b c => by
-      rw [show a + (a + b) + c = (a + a) + b + c by abel, B_comm_dbl, zero_add]
+      rw [show a + (a + b) + c = (a + a) + b + c by abel, f2_add_self, zero_add]
     rw [key, hR]
     abel
   have hsum : (x + u x + v x) + (u x + v x) = x := by
-    have h1 := B_comm_dbl (u x)
-    have h2 := B_comm_dbl (v x)
+    have h1 := f2_add_self (u x)
+    have h2 := f2_add_self (v x)
     calc (x + u x + v x) + (u x + v x) = x + (u x + u x) + (v x + v x) := by abel
       _ = x := by rw [h1, h2, add_zero, add_zero]
   rw [← hsum, hP₂, hP₁, add_zero]
@@ -144,12 +140,6 @@ open scoped IsMulCommutative
   toFun m := ⟨u * m * u⁻¹, ‹M.Normal›.conj_mem (m : K) m.2 u⟩
   map_one' := Subtype.ext (by simp)
   map_mul' m n := Subtype.ext (by simp [mul_assoc])
-
-theorem B_comm_conj_pow3 {K : Type*} [Group K] {u : K} (hu3 : u ^ 3 = 1) (m : K) :
-    u * (u * (u * m * u⁻¹) * u⁻¹) * u⁻¹ = m := by
-  have h3 : u * (u * u) = 1 := by rw [← pow_three]; exact hu3
-  calc u * (u * (u * m * u⁻¹) * u⁻¹) * u⁻¹ = (u * (u * u)) * m * (u * (u * u))⁻¹ := by group
-    _ = m := by rw [h3]; group
 
 theorem B_comm_eigen_group {K : Type*} [Group K] (M : Subgroup K) [M.Normal]
     (hcomm : ∀ x ∈ M, ∀ y ∈ M, x * y = y * x) (hexp : ∀ m ∈ M, m * m = 1) {u v : K}

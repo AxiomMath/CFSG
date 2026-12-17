@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.RankThree.PartTwo.Sec4.Item47Lift
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55N1Core
 import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,19 +19,6 @@ open CFSG CFSG.Blueprint CFSG.RankThree.PartTwo Subgroup
 open CFSG.RankThree.LocalRank
   (aschbacherSolvableCore solvable_prime_complement_core_characterization)
 open scoped commutatorElement
-
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y)
-    (h : center Y = ⊥) : center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : φ z ∈ center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul, hz y']
-  rw [h, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact φ.injective (h1.trans (map_one φ).symm)
 
 theorem kf1418MJ_of (hX : ∀ (X : Type) [Group X] [Finite X],
     (Nonempty (X ≃* NativeSporadic.M12) ∨ Nonempty (X ≃* NativeSporadic.J2)) →
@@ -83,7 +73,7 @@ theorem kf1418MJ_of (hX : ∀ (X : Type) [Group X] [Finite X],
     obtain ⟨w, hw⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.N1Core.inner_of_odd_order hZ hAut hodd
     exact ⟨w, hw.symm⟩
   have hinj : Function.Injective (MulAut.conj : K ⧸ θK →* MulAut (K ⧸ θK)) :=
-    GH74.GLS.Stage2.Signalizer.Ivk8.N1Core.conj_injective hZ
+    conj_injective_of_center_bot hZ
   set V' := ρ.range.comap (MulAut.conj : K ⧸ θK →* MulAut (K ⧸ θK)) with hV'
   have hV'card : Nat.card V' = Nat.card ρ.range := by
     have h := Subgroup.card_map_of_injective
@@ -115,7 +105,7 @@ theorem kf1418MJ_of (hX : ∀ (X : Type) [Group X] [Finite X],
     exact ⟨_, Subgroup.mem_subgroupOf.mpr ((Subgroup.mem_normalizer_iff.mp (hAR a.2) r).mp
       (Subgroup.mem_subgroupOf.mp hr)), rfl⟩
   have hVT : V ≤ normalizer (T : Set (K ⧸ θK)) := by
-    apply Sec6.le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     intro w hw t ht
     obtain ⟨a, ha⟩ := hVρ w hw
     have h := hρT a t ht
@@ -151,7 +141,7 @@ theorem kf1418MJ_of (hX : ∀ (X : Type) [Group X] [Finite X],
   set P₀ := H ⊓ centralizer ({x} : Set G)
   have hP₀D : P₀ ≤ D := fun p hp => ⟨Sec4.thetaPreimage_le Q hp.1, hp.2⟩
   have hDP₀ : D ≤ normalizer (P₀ : Set G) := by
-    apply Sec6.le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     intro d hd p hp
     obtain ⟨hdK, hdx⟩ := Subgroup.mem_inf.mp hd
     obtain ⟨hpH, hpx⟩ := Subgroup.mem_inf.mp hp
@@ -239,7 +229,7 @@ theorem kf1418MJ_holds :
   refine kf1418MJ_of fun X _ _ hX => ?_
   rcases hX with hM | hJ
   · obtain ⟨φ⟩ := hM
-    refine ⟨center_eq_bot_of_mulEquiv φ ComponentClassification.M12Cover.m12_center, ?_,
+    refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv φ CFSG.Sporadic.Schreier.m12_center_eq_bot', ?_,
       kf1418MJModel_of_m12 X ⟨φ⟩⟩
     rw [Nat.card_congr (MulAut.congr φ).toEquiv, Nat.card_congr φ.toEquiv,
       ComponentClassification.M12Cover.card_mulAut, Sporadic.Mathieu.card_M12]

@@ -20,16 +20,6 @@ theorem commute_of_mem_closure_odd_tail {G : Type*} [Group G] {t u x : G}
   exact (mem_centralizer_singleton_iff.1 (hle hx)).symm
 
 
-theorem conj_injective_adjointGroup_tail [Finite K] {τ : Tag} :
-    Function.Injective (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro c hc
-  rw [← center_adjointGroup_eq_bot (τ := τ) (K := K), Subgroup.mem_center_iff]
-  intro x
-  have h := DFunLike.congr_fun (MonoidHom.mem_ker.mp hc) x
-  rw [MulAut.conj_apply, MulAut.one_apply] at h
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
-
 
 theorem innerCentralizerCriterion_of_heightSeries [Finite K] {τ : Tag} {h : ℤ} (h1 : 1 ≤ h)
     (hd : SimpleDiffTail τ h) {t : adjointGroup τ K}

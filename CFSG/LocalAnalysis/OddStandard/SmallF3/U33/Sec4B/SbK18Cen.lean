@@ -51,7 +51,7 @@ theorem exists_comm_mem_of_lt [Finite G] {P U W : Subgroup G} (hP : IsPGroup 2 P
   have := hNnormal
   have hNne : N ≠ ⊥ := by
     intro hbot
-    obtain ⟨w, hwW, hwU⟩ := _root_.IsConcreteLE.exists_of_lt hUW
+    obtain ⟨w, hwW, hwU⟩ := _root_.exists_mem_notMem_of_lt hUW
     have hmem : QuotientGroup.mk' U' ⟨w, hWP hwW⟩ ∈ N :=
       ⟨⟨w, hWP hwW⟩, Subgroup.mem_subgroupOf.mpr hwW, rfl⟩
     rw [hbot] at hmem

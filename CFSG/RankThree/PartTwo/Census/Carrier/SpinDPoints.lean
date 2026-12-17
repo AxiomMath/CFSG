@@ -40,14 +40,16 @@ theorem exists_rootUnit (k : Fin n ⊕ Fin n) :
     ∃ (x y : DI n) (_ : bmD n x y = 0) (_ : qdD n x * qdD n y = 0),
       rootIntMatrix n hn k = gamD n x * gamD n y := by
   rcases k with i | i
-  · by_cases hi : i.val + 1 < n
+  · obtain ⟨i, rfl⟩ : ∃ j : Fin n, j.rev = i := ⟨i.rev, Fin.rev_rev i⟩
+    by_cases hi : i.val + 1 < n
     · exact ⟨.inl i, .inr ⟨i.val + 1, hi⟩, bmD_inl_inr_eq_zero n (fin_succ_ne n i hi), rfl,
         rootIntMatrix_inl_lt n hn i hi⟩
     · have e : i = ⟨n - 1, by omega⟩ := Fin.ext (by have := i.isLt; simp only; omega)
       rw [e]
       exact ⟨.inl ⟨n - 2, by omega⟩, .inl ⟨n - 1, by omega⟩, rfl, rfl,
         rootIntMatrix_inl_fork n hn⟩
-  · by_cases hi : i.val + 1 < n
+  · obtain ⟨i, rfl⟩ : ∃ j : Fin n, j.rev = i := ⟨i.rev, Fin.rev_rev i⟩
+    by_cases hi : i.val + 1 < n
     · exact ⟨.inl ⟨i.val + 1, hi⟩, .inr i, bmD_inl_inr_eq_zero n (fin_succ_ne n i hi).symm, rfl,
         rootIntMatrix_inr_lt n hn i hi⟩
     · have e : i = ⟨n - 1, by omega⟩ := Fin.ext (by have := i.isLt; simp only; omega)
@@ -344,17 +346,19 @@ theorem eichler_mem_imageLin (k : Fin n ⊕ Fin n) {x y : DI n} (hxy : bmD n x y
 theorem simpleMem_imageLin : SimpleMem (plusFrame n K (by omega)) (imageLin n hn K) (by omega) := by
   refine ⟨fun k hk => ⟨fun c => ?_, fun c => ?_⟩, fun c => ?_, fun c => ?_⟩
   · simp only [plusFrame_vec, plusVec_true, plusVec_false]
-    exact eichler_mem_imageLin n hn (.inl k) (x := .inl k) (y := .inr ⟨k.val + 1, hk⟩)
+    exact eichler_mem_imageLin n hn (.inl k.rev) (x := .inl k) (y := .inr ⟨k.val + 1, hk⟩)
       (bmD_inl_inr_eq_zero n (fin_succ_ne n k hk)) rfl (rootIntMatrix_inl_lt n hn k hk) c
   · simp only [plusFrame_vec, plusVec_true, plusVec_false]
-    exact eichler_mem_imageLin n hn (.inr k) (x := .inl ⟨k.val + 1, hk⟩) (y := .inr k)
+    exact eichler_mem_imageLin n hn (.inr k.rev) (x := .inl ⟨k.val + 1, hk⟩) (y := .inr k)
       (bmD_inl_inr_eq_zero n (fin_succ_ne n k hk).symm) rfl (rootIntMatrix_inr_lt n hn k hk) c
   · simp only [plusFrame_vec, plusVec_true]
-    exact eichler_mem_imageLin n hn (.inl ⟨n - 1, by omega⟩) (x := .inl ⟨n - 2, by omega⟩)
-      (y := .inl ⟨n - 1, by omega⟩) rfl rfl (rootIntMatrix_inl_fork n hn) c
+    exact eichler_mem_imageLin n hn (.inl (⟨n - 1, by omega⟩ : Fin n).rev)
+      (x := .inl ⟨n - 2, by omega⟩) (y := .inl ⟨n - 1, by omega⟩) rfl rfl
+      (rootIntMatrix_inl_fork n hn) c
   · simp only [plusFrame_vec, plusVec_false]
-    exact eichler_mem_imageLin n hn (.inr ⟨n - 1, by omega⟩) (x := .inr ⟨n - 1, by omega⟩)
-      (y := .inr ⟨n - 2, by omega⟩) rfl rfl (rootIntMatrix_inr_fork n hn) c
+    exact eichler_mem_imageLin n hn (.inr (⟨n - 1, by omega⟩ : Fin n).rev)
+      (x := .inr ⟨n - 1, by omega⟩) (y := .inr ⟨n - 2, by omega⟩) rfl rfl
+      (rootIntMatrix_inr_fork n hn) c
 
 theorem statedOmega_le_range : StatedOmega (StatedQuadPlus n K) ≤ (orthPoints n hn K).range := by
   rw [statedOmega_quadPlus_eq_map (by omega)]

@@ -12,7 +12,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv spCentEquiv_apply linA linA_apply
-  linA_mul_self form_similitude)
+  linA_mul_self)
 open CFSG.ComponentClassification.CatLeafProof.X10Sp (CentralModel CentralModel.of_mulEquiv
   CentralModel.of_centerQuotient_equiv)
 
@@ -82,7 +82,7 @@ theorem sp_comp_types {r : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (hp 
         (1 : K) • formJ r K := by
       rw [one_smul]
       exact SymplecticTorusWeyl.mem_statedSp_iff.mp hAsp
-    rw [linA_apply, linA_apply, form_similitude hJ, one_mul]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ, one_mul]
   let Φ := (MulEquiv.subgroupCongr
     (show fixedSubgroup (conjSp r K A') = spCent r K A' from rfl)).trans (spCentEquiv A')
   have hMc := LocalCores.isComponent_map_mulEquiv Φ hQ'

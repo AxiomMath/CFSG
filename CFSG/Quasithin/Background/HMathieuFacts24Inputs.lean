@@ -2,9 +2,8 @@
 module
 
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
-public import CFSG.Quasithin.Background.HMathieuSyl24GreedyBase
-public import CFSG.Quasithin.Background.HMathieuSyl24Odd
-public meta import CFSG.Quasithin.Background.HMathieuSyl24
+public meta import CFSG.Quasithin.Background.HMathieuSyl24Base
+public import Certificates.Certificate7076
 
 public section
 

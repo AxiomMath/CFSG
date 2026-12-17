@@ -12,7 +12,7 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 theorem k_BorelTorusAbelian_holds : K_BorelTorusAbelian := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   exact k_BorelTorusAbelian_of_griess_of_L34_SU2_orthogonal_E6
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20r_nativeGriess k_L34OddCover_holds
     k_SU2OddCover_holds

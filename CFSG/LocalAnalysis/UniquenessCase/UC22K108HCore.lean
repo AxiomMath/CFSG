@@ -67,7 +67,7 @@ theorem uc22p22r_hall_core_H207 (D : Data G) (hK : F10.K108H207) (h201 : S20_1_1
     have h1 := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hnY) x).1 (hXY (Subgroup.mem_zpowers x))
     exact hYM (by simpa using h1)
   have hstar : ∀ g ∈ K ⊔ B, (∀ y ∈ Subgroup.zpowers x, g⁻¹ * y * g ∈ D.M) → g ∈ D.M :=
-    fun g _ hy => uc22p22r_mem_of_conj_le_of_unique D hU' hy
+    fun g _ hy => PartTwo.S19.mem_M_of_forall_conj_mem D hU' hy
   exact hKM (uc22p22r_le_of_k108H207_hall hK hXp hX2 hxo hxB hBK hBc hBo hBr hKc.2.2 hshape hSyl hperm
     (inf_le_left.trans D.sylowM.le) hBM hO2 hZ h0 hstar)
 

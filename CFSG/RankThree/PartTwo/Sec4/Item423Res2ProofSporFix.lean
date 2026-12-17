@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporHeNine
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporRuNine
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenHS
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -31,16 +32,16 @@ theorem census423_of_thetaCent_kill {X M : Type} [Group X] [Finite X] [Group M] 
     Census423 X := by
   refine census423_of_alphaVanishes fun D hD hD9 => alphaVanishes_of_mulEquiv e ?_
   have hZM := center_eq_bot_of_mulEquiv hZ e
-  have hD'e : CFSG.Assembly.IsElemAbelian 3 (D.map e.toMonoidHom) := isElemAbelian_map' _ hD.prop
+  have hD'e : CFSG.Assembly.IsElemAbelian 3 (D.map e.toMonoidHom) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop
   have hD'9 : Nat.card (D.map e.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e.injective, hD9]
   rcases hkill _ hD'e hD'9 with ⟨S, hS, hSc⟩ | hNS
-  · refine alphaVanishes_of_core hZM (comm_of_isElemAbelian hD'e)
+  · refine alphaVanishes_of_core hZM (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD'e)
       (fun b hb hb1 => hθ b (hD'e.2 b hb) hb1) (hS.trans (Subgroup.closure_mono ?_))
     intro σ hσ
     obtain ⟨-, p, hp, hp1, hpσ⟩ := hSc σ hσ
     exact ⟨p, hp, hp1, hpσ.symm⟩
-  · exact alphaVanishes_of_noSignalizer hZM (comm_of_isElemAbelian hD'e)
+  · exact alphaVanishes_of_noSignalizer hZM (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD'e)
       (ne_bot_of_card_nine hD'9) hNS
 
 end Res423Two
@@ -77,7 +78,7 @@ theorem census423_of_ru
     {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     (e : X ≃* NativeSporadic.Carrier .Ru) : Census423 X := by
   have : Finite CFSG.Sporadic.RuSchreier.ruP :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.RuSchreier.card_ruP']; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [Sporadic.RuSchreier.card_ruP]; norm_num)
   have eR : NativeSporadic.Carrier .Ru ≃* CFSG.Sporadic.RuSchreier.ruP :=
     CFSG.Sporadic.RuSchreier.ruEquivP
   exact census423_of_thetaCent_kill hZ (e.trans eR)

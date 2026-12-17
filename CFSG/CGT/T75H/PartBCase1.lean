@@ -4,6 +4,9 @@ public import CFSG.CGT.T75H.PartBOdd
 public import CFSG.CGT.T75H.PartBLift
 public import CFSG.CGT.T75H.Endgame
 public import CFSG.CGT.T75H.LocalAG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -147,7 +150,7 @@ theorem uSub_conj_mem [Finite G] {ℓ a b y : G} (D : D8Data T T₁ ℓ a b y) (
   classical
   have hord : orderOf ℓ = 2 := orderOf_eq_prime (by rw [sq]; exact D.ℓℓ) D.hℓ1
   have hnorm : ℓ ∈ Subgroup.normalizer (N : Set G) :=
-    mem_normalizer_of_invol D.ℓℓ (fun k hk => hN.norm ℓ D.hℓN k hk)
+    normalizer_of_stable D.ℓℓ (fun k hk => hN.norm ℓ D.hℓN k hk)
   have hdec := (CFSG.ABGLocalTools.odd_fixed_mul_inverted hN.odd hord hnorm).1
   revert x
   intro x hx
@@ -333,23 +336,6 @@ theorem exists_word_of_pq {a b ℓ ℓ' p q : G} (E1 : ℓ * a * ℓ⁻¹ = a)
   · exact ⟨ℓ', Or.inr (Or.inr (Or.inl rfl)), E4, E5⟩
   · exact absurd (hp.trans hq.symm) hpq
 
-theorem mem_normalizer_of_subgroupOf {U : Subgroup G} (hTU : T ≤ U) {g : U}
-    (hg : g ∈ Subgroup.normalizer ((T.subgroupOf U : Subgroup U) : Set U)) :
-    (g : G) ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  constructor
-  · intro hh
-    have := (hg ⟨h, hTU hh⟩).1 (Subgroup.mem_subgroupOf.2 hh)
-    exact Subgroup.mem_subgroupOf.1 this
-  · intro hh
-    have hhU : h ∈ U := by
-      have e : h = (g : G)⁻¹ * ((g : G) * h * (g : G)⁻¹) * (g : G) := by group
-      rw [e]
-      exact U.mul_mem (U.mul_mem (U.inv_mem g.2) (hTU hh)) g.2
-    have := (hg ⟨h, hhU⟩).2 (Subgroup.mem_subgroupOf.2 hh)
-    exact Subgroup.mem_subgroupOf.1 this
-
 theorem case1_false [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a)
     (hInd : SimpleCaseUpTo (Nat.card G)) (h215 : Lemma215Stmt) (hT : IsWC T)
     (hc4 : Nat.card T = 4) {ℓ a b y : G} (D : D8Data T T₁ ℓ a b y) {N : Subgroup G}
@@ -392,7 +378,7 @@ theorem case1_false [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b
       _ = a := by rw [D.bb, one_mul]
   obtain ⟨g, hgN, hga⟩ := normalizer_transitive_of_jCore hInd h215 hTUwc hcl hTO h4 hcard
     haT_U haU1 hcomm aU haT_U haU1 bU hbT_U hbU1
-  have hgN' : (g : G) ∈ Subgroup.normalizer (T : Set G) := mem_normalizer_of_subgroupOf hTU hgN
+  have hgN' : (g : G) ∈ Subgroup.normalizer (T : Set G) := ggMem_normalizer_of_mem_normalizer_subgroupOf hTU hgN
   have hga' : (g : G) * a * (g : G)⁻¹ = b := by
     have := congrArg Subtype.val hga
     simpa [aU, bU] using this

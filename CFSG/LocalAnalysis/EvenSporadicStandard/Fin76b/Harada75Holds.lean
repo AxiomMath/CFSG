@@ -5,7 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75L2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec43
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec45
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec47
-public import CFSG.Open.MacWilliamsFourGenerator
+public import CFSG.Milestones.CLS_connectivity_MacWilliams_four_generator
 
 public section
 
@@ -33,7 +33,7 @@ theorem harada75E8_holds :
           have := hEn
           exact sec47_final hS hA hA8 hCA hE hE8 h4
             (card_normalizer_le_32 hS hA hA8 hCA hAn hE hE8 hEn h4 hno)
-  · exact CFSG.Open.Thm.macwilliams_four_generator S hS
+  · exact Milestones.cls_connectivity_macwilliams_four_generator S hS
       (fun E hEn hE hE8 => hex ⟨E, hEn, hE, hE8⟩)
 
 end CFSG.EvenSporadicStandard.Fin76b

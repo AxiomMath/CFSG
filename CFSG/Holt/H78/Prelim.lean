@@ -13,15 +13,11 @@ section Lemma14
 
 variable {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
 
-theorem odd_card_pPrimeCore_two [Finite G] : Odd (Nat.card (CFSG.pPrimeCore 2 G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
-
 theorem odd_card_of_isPretransitive_pPrimeCore [Finite G] [Nonempty Ω]
     [IsPretransitive (CFSG.pPrimeCore 2 G) Ω] : Odd (Nat.card Ω) := by
   obtain ⟨α⟩ := ‹Nonempty Ω›
   rw [← index_stabilizer_of_transitive (CFSG.pPrimeCore 2 G) α]
-  exact Odd.of_dvd_nat odd_card_pPrimeCore_two (index_dvd_card _)
+  exact Odd.of_dvd_nat ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (index_dvd_card _)
 
 variable (Ω) in
 theorem exists_common_fixed_of_commute [Finite G] [Finite Ω] [Nonempty Ω]
@@ -53,7 +49,7 @@ theorem card_fixedBy_mul_card_fixedBy_mul_card_fixedBy [Finite G] [Finite Ω]
   have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht; omega
   have hu1 : u ≠ 1 := fun h => by rw [h, orderOf_one] at hu; omega
   have hN := normalizer_eq_top (CFSG.pPrimeCore 2 G)
-  exact (ncard_mul_ncard_fixedBy_inter_sq odd_card_pPrimeCore_two ht2 hu2 htu ht1 hu1 hne
+  exact (ncard_mul_ncard_fixedBy_inter_sq ComponentClassification.Burgoyne.C.odd_card_pPrimeCore ht2 hu2 htu ht1 hu1 hne
     (hN ▸ mem_top t) (hN ▸ mem_top u) hαt hαu).symm
 
 theorem fixedBy_ne_fixedBy [Finite G] [Finite Ω] [FaithfulSMul G Ω]
@@ -127,7 +123,7 @@ theorem lemma_1_8_normalizer (H : Subgroup G) [H.Normal] (hH : ¬ p ∣ Nat.card
     have e : x * a * x⁻¹ = b * (b⁻¹ * (x * a * x⁻¹)) := by group
     change x * a * x⁻¹ ∈ P ⊔ H
     rw [e]
-    exact mul_mem (mem_sup_left hb) (mem_sup_right h2)
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right h2)
   have hsyl : ∀ Q : Subgroup G, Q ≤ P ⊔ H → Nat.card Q = Nat.card P →
       ¬ p ∣ (Q.subgroupOf (P ⊔ H)).index := by
     intro Q hQW hQ

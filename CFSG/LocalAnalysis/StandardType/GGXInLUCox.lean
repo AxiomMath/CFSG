@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Foote.E27.UniMonomial
 import CFSG.LocalAnalysis.StandardType.GGTDAutomizer
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Normalizer
 import CFSG.HardMathSupport.Foote.E27.NormalAbelianEquiv
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -99,9 +101,9 @@ theorem lup8f_factorization_three_card_SU (hK : Nat.card K = 4) (hn : 1 ≤ n) :
   have hne : ∀ i ∈ Finset.Icc 2 n, suThreeFactor i ≠ 0 :=
     fun i hi => (suThreeFactor_pos (Finset.mem_Icc.mp hi).1).ne'
   rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (Finset.prod_ne_zero_iff.mpr hne),
-    Finsupp.add_apply, Nat.factorization_prod_apply hne]
+    add_apply, Nat.factorization_prod_apply hne]
   have hpowfac : (2 ^ (n * (n - 1) / 2)).factorization 3 = 0 := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), mul_zero]
   have hsum : ∑ i ∈ Finset.Icc 2 n, (suThreeFactor i).factorization 3 =
       (n - 1) + ∑ i ∈ Finset.Icc 2 n, i.factorization 3 := by
@@ -115,20 +117,14 @@ theorem lup8f_factorization_three_card_SU (hK : Nat.card K = 4) (hn : 1 ≤ n) :
       have := (Finset.mem_Icc.mp hi).1
       omega)]
     conv_lhs => rw [← Finset.insert_Icc_add_one_left_eq_Icc (a := 1) hn]
-    rw [Finset.sum_insert (by simp), Nat.factorization_one, Finsupp.zero_apply, zero_add]
+    rw [Finset.sum_insert (by simp), Nat.factorization_one, zero_apply, zero_add]
     norm_num
   rw [hpowfac, zero_add, hsum, hfac]
 
 omit [Finite K] in
-private theorem lup8f_cox_unit_cube (hK : Nat.card K = 4) (t : Kˣ) : t ^ 3 = 1 := by
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have := pow_card_eq_one' (G := Kˣ) (x := t)
-  rwa [h3] at this
-
-omit [Finite K] in
 private theorem lup8f_cox_diagGL_eq :
-    lup8f_diagGL n K = TauCeti.diagGL (k := K) (ι := Fin n) :=
-  MonoidHom.ext fun t => Units.ext (by rw [TauCeti.diagGL_coe]; rfl)
+    lup8f_diagGL n K = Matrix.GeneralLinearGroup.diagonal (R := K) (n := Fin n) :=
+  MonoidHom.ext fun t => Units.ext (by rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]; rfl)
 
 omit [Finite K] in
 private theorem lup8f_cox_diagGL_mem_SU (hK : Nat.card K = 4) (t : Fin n → Kˣ)
@@ -141,7 +137,7 @@ private theorem lup8f_cox_diagGL_mem_SU (hK : Nat.card K = 4) (t : Fin n → Kˣ
       Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
     funext i
-    rw [← pow_succ, ← Units.val_pow_eq_pow_val, lup8f_cox_unit_cube hK (t i), Units.val_one]
+    rw [← pow_succ, ← Units.val_pow_eq_pow_val, unit_pow_three hK (t i), Units.val_one]
 
 omit [Finite K] in
 private theorem lup8f_cox_permutationGL_mem_SU (hK : Nat.card K = 4) (π : Equiv.Perm (Fin n)) :
@@ -265,7 +261,7 @@ private theorem lup8f_cox_card_frameTorusGL (hK : Nat.card K = 4) (P : GL (Fin n
       CFSG.HardMathSupport.Foote.E27.Uni.prodHom, MonoidHom.mem_ker]
   have hinj : Function.Injective (lup8f_diagGL n K) := by
     intro a b hab
-    exact TauCeti.diagGL_injective (by rwa [lup8f_cox_diagGL_eq] at hab)
+    exact Matrix.GeneralLinearGroup.diagonal_injective (by rwa [lup8f_cox_diagGL_eq] at hab)
   have h1 : Nat.card (lup8f_frameTorusGL n K P) =
       Nat.card (Subgroup.map (lup8f_diagGL n K) (lup8f_prodOne n K)) :=
     Subgroup.card_map_of_injective (f := (MulAut.conj P).toMonoidHom) (MulAut.conj P).injective
@@ -376,12 +372,12 @@ theorem lup8f_frame_coxeter (_hS : GGQTwoSetting p B Bs x L D J) (hxL : x ∈ L)
         rfl))
     refine TauCeti.diagonalNormalizerPerm_eq_of_eq_diagGL_mul_permutationGL _ 1 π ?_
     show F.P⁻¹ * (F.eps (he ⟨L0.subtype y0, Subgroup.mem_map_of_mem _ y0.2⟩ : ↥L0) :
-      GL (Fin n) K) * F.P = TauCeti.diagGL (1 : Fin n → Kˣ) * TauCeti.permutationGL (k := K) π
+      GL (Fin n) K) * F.P = Matrix.GeneralLinearGroup.diagonal (1 : Fin n → Kˣ) * TauCeti.permutationGL (k := K) π
     rw [hhe]
     have hy0eps : F.eps (y0 : ↥L0) = g0 := MulEquiv.apply_symm_apply F.eps g0
     rw [hy0eps]
     show F.P⁻¹ * (F.P * (TauCeti.permutationGL (k := K) π : GL (Fin n) K) * F.P⁻¹) *
-      F.P = TauCeti.diagGL (1 : Fin n → Kˣ) * TauCeti.permutationGL (k := K) π
+      F.P = Matrix.GeneralLinearGroup.diagonal (1 : Fin n → Kˣ) * TauCeti.permutationGL (k := K) π
     rw [map_one, one_mul]
     group
   have hψ_ker : ψ.ker = T.subgroupOf Nsub := by
@@ -604,9 +600,9 @@ theorem lup8f_frame_coxeter (_hS : GGQTwoSetting p B Bs x L D J) (hxL : x ∈ L)
     have hmul : (Nat.card (LargeEvenSUGroup (Fin n) K 2)).factorization 3 =
         n.factorial.factorization 3 + (n - 1) +
           (Nsub.subgroupOf L0).index.factorization 3 := by
-      rw [hcardSU, Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
-        Nat.factorization_mul (Nat.factorial_ne_zero n) (by positivity), Finsupp.add_apply,
-        Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      rw [hcardSU, Nat.factorization_mul (by positivity) hne, add_apply,
+        Nat.factorization_mul (Nat.factorial_ne_zero n) (by positivity), add_apply,
+        Nat.factorization_pow, smul_apply, smul_eq_mul,
         Nat.Prime.factorization_self Nat.prime_three, mul_one]
     have hzero : (Nsub.subgroupOf L0).index.factorization 3 = 0 := by omega
     intro h3

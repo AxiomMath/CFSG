@@ -37,17 +37,6 @@ private theorem og2_listed_mem {c : ArrCert} {F : Array ℕ} (hF : F ∈ c.pts.t
   obtain ⟨j, hj, hjF⟩ := Array.mem_iff_getElem.1 (Array.mem_toList_iff.1 hF)
   exact ⟨j, hj, congrArg decFY ((getElem!_pos c.pts j hj).trans hjF)⟩
 
-private theorem og2_wordYOK_T0 : wordYOK wT0 = true := by decide
-
-private theorem og2_fuse0_len : wFuse0.length = 3 := rfl
-
-private theorem og2_genY_size : (genY (reflTab ())).size = 8 := by
-  simp [genY]
-
-private theorem og2_decF_F0 :
-    decFY (fCodeY (wY (lettersY (reflTab ())) wT0)) = negSetY t0Y :=
-  decFY_fCodeY (rep_wordE og2_wordYOK_T0)
-
 private theorem og2_orbit_parts :
     validFY (fCodeY (wY (lettersY (reflTab ())) wT0)) = true ∧
       orbSizeY (genY (reflTab ())) (fCodeY (wY (lettersY (reflTab ())) wT0)) 6300 = true := by
@@ -151,10 +140,10 @@ private theorem og2_cover (x : HY) :
   obtain ⟨hA, hB, -⟩ := og2_sub_parts
   have hcl : Subgroup.closure (genE '' {k | k < (genY (reflTab ())).size}) = closureG := by
     unfold closureG
-    rw [og2_genY_size]
+    rw [CertificateChecks.KernelOm2.genY_size]
   have hOm := (orbSizeY_spec (gens := genE) (gs := genY (reflTab ()))
     (fun k hk => rep_genY hk) hO).1
-  rw [hcl, og2_decF_F0] at hOm
+  rw [hcl, cp2_decFY_wT0] at hOm
   have hxO : x • negSetY t0Y ∈ MulAction.orbit closureG (negSetY t0Y) := by
     rw [horb]
     exact MulAction.mem_orbit _ x
@@ -165,7 +154,7 @@ private theorem og2_cover (x : HY) :
   ·
     left
     have hxT : x ∈ T0Y := by
-      rw [hTstab, MulAction.mem_stabilizer_iff, ← hix, hF, og2_decF_F0]
+      rw [hTstab, MulAction.mem_stabilizer_iff, ← hix, hF, cp2_decFY_wT0]
     exact Or.inl (og2_conj_of_mem_T0 hxT)
   ·
     left
@@ -173,13 +162,13 @@ private theorem og2_cover (x : HY) :
     have hdF : decFY (actFY (wY (lettersY (reflTab ())) w) (fCodeY (wY (lettersY (reflTab ())) wT0)))
         = wordE w • negSetY t0Y :=
       (decFY_actFY (rep_wordE hwok) hF0v).trans
-        (congrArg (fun S : Finset (Fin 480) => phi (wordE w) • S) og2_decF_F0)
+        (congrArg (fun S : Finset (Fin 480) => phi (wordE w) • S) cp2_decFY_wT0)
     have hxw : x • negSetY t0Y = wordE w • negSetY t0Y :=
       hix.symm.trans ((congrArg decFY hF).trans hdF)
     obtain ⟨k, hk, hkw⟩ := List.getElem_of_mem hw
     have hgetD : wFuse0.getD k [] = w := by
       rw [List.getD_eq_getElem _ _ hk, hkw]
-    have hk3 : k < 3 := lt_of_lt_of_eq hk og2_fuse0_len
+    have hk3 : k < 3 := lt_of_lt_of_eq hk CertificateChecks.KernelOm2.wFuse0_len
     have hfuse : wordE w = fuse0 k := congrArg wordE hgetD.symm
     rw [hfuse] at hxw
     have hs : (fuse0 k)⁻¹ * x ∈ T0Y := by
@@ -201,7 +190,7 @@ private theorem og2_cover (x : HY) :
     have hdF : decFY (actFY (wY (lettersY (reflTab ())) w) (fCodeY (wY (lettersY (reflTab ())) wT0)))
         = wordE w • negSetY t0Y :=
       (decFY_actFY (rep_wordE hwok) hF0v).trans
-        (congrArg (fun S : Finset (Fin 480) => phi (wordE w) • S) og2_decF_F0)
+        (congrArg (fun S : Finset (Fin 480) => phi (wordE w) • S) cp2_decFY_wT0)
     refine ⟨wordE w, ⟨w, hw, rfl⟩, (h : HY), ?_, ?_⟩
     · rw [← hTstab]
       exact h.2
@@ -259,7 +248,7 @@ private theorem og2_gen {w : List ℕ} (hw : w ∈ wSub) {M : Subgroup HY}
     · rw [og2_gens, ite_eq_right hlt]
       exact hg
   have hO := orbSizeY_spec (gens := og2_gens w) (og2_rep_gens hwok) hC
-  rw [og2_decF_F0] at hO
+  rw [cp2_decFY_wT0] at hO
   have horbK := OmGen.orbit_eq_of_ncard_le (negSetY t0Y) _ (le_of_eq (hncard.trans hO.2.1.symm))
   exact OmGen.eq_top_of_orbit_eq (negSetY t0Y) hKM hstab horbK
 

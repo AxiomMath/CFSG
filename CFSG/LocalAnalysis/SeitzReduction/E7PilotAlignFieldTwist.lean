@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeConj
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignFieldSL2
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotAlignField
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -241,22 +243,6 @@ end Transfer
 
 section RankOne
 
-theorem exists_ne_zero_ne_one_of_four_le {k : Type} [Field k] [Finite k] (hq : 4 ≤ Nat.card k) :
-    ∃ c : k, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hall
-  push Not at hall
-  have : Fintype k := Fintype.ofFinite k
-  have hsub : (Finset.univ : Finset k) ⊆ {0, 1} := fun c _ => by
-    by_cases hc : c = 0
-    · simp [hc]
-    · simp [hall c hc]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 := Finset.card_insert_le (0 : k) {1}
-  rw [Finset.card_singleton] at h2
-  omega
-
 theorem rootSpan_amalgamRoots_singleton
     {K : Type} [Field K] (j : Fin (Tag.rank .E7)) :
     rootSpan .E7 K (amalgamRoots {j}) =
@@ -300,7 +286,7 @@ theorem FieldNeighbourIso.exists_twistAt_single {N N' : E7Neighbour}
   let ψ : ∀ M : E7Neighbour, j ∈ M.nodes →
       Matrix.SpecialLinearGroup (Fin 2) K →* M.levi K := fun M hjM =>
     (R.codRestrict (adjointGroup .E7 K) fun A =>
-      EPilot.rootSpan_le_adjointGroup' _ (hRmem M hjM A)).codRestrict (M.levi K) fun A =>
+      HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ (hRmem M hjM A)).codRestrict (M.levi K) fun A =>
         mem_subgroupOf.2 (hRmem M hjM A)
   have hψ : ∀ M hjM A, (((ψ M hjM A : M.levi K) : adjointGroup .E7 K) : ModGL .E7 K) = R A :=
     fun _ _ _ => rfl
@@ -367,7 +353,7 @@ theorem FieldNeighbourIso.exists_twistAt_single {N N' : E7Neighbour}
     rw [hk N hj h _ (neg_single_mem_orthRoots hj) c (sl2Lower (c : K)) (hgen (c : K)).2,
       hk N' hj' h' _ (neg_single_mem_orthRoots hj') c (sl2Lower (c : K)) (hgen (c : K)).2]
   obtain ⟨ρ, hρ, hθρ⟩ := E8Pilot.exists_ringEquiv_of_forall_sl2 (fixSubfield σ).subtype
-    (exists_ne_zero_ne_one_of_four_le hq) θ hfixU hfixL
+    (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq) θ hfixU hfixL
   refine ⟨ρ, fun c => hρ c, ?_, ?_⟩
   · intro hγ hγ' a
     have h1 : leviRootElt N hγ a = ψ N hj (sl2Upper a) :=

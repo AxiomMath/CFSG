@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5S136l
 public import CFSG.Quasithin.H13.A5S136i
 public import CFSG.Quasithin.H13.A5S136c
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,19 +27,6 @@ theorem centralizer_alt6 : ∀ τ : Equiv.Perm (Fin 6),
       τ * cycThree 1 2 3 = cycThree 1 2 3 * τ → τ = 1 := by
   decide +kernel
 
-theorem perm_comm_apply {n : ℕ} {τ c : Equiv.Perm (Fin n)} (h : τ * c = c * τ) (p : Fin n) :
-    τ (c p) = c (τ p) := by
-  have := congrArg (fun f : Equiv.Perm (Fin n) => f p) h
-  simpa [Equiv.Perm.mul_apply] using this
-
-theorem perm_comm_supp {n : ℕ} {τ c : Equiv.Perm (Fin n)} (h : τ * c = c * τ) {p : Fin n}
-    (hp : c p ≠ p) : c (τ p) ≠ τ p := by
-  intro h'
-  apply hp
-  have h1 := perm_comm_apply h p
-  rw [h'] at h1
-  exact τ.injective h1
-
 theorem centralizer_alt7 : ∀ τ : Equiv.Perm (Fin 7),
     τ * cycThree 0 1 2 = cycThree 0 1 2 * τ → τ * cycThree 2 3 4 = cycThree 2 3 4 * τ →
       τ * cycThree 4 5 6 = cycThree 4 5 6 * τ → τ = 1 := by
@@ -46,9 +34,9 @@ theorem centralizer_alt7 : ∀ τ : Equiv.Perm (Fin 7),
   have i2 : ∀ q : Fin 7, cycThree 0 1 2 q ≠ q → cycThree 2 3 4 q ≠ q → q = 2 := by decide
   have i4 : ∀ q : Fin 7, cycThree 2 3 4 q ≠ q → cycThree 4 5 6 q ≠ q → q = 4 := by decide
   have t2 : τ 2 = 2 :=
-    i2 _ (perm_comm_supp h1 (by decide)) (perm_comm_supp h2 (by decide))
+    i2 _ (supp_pres h1 (by decide)) (supp_pres h2 (by decide))
   have t4 : τ 4 = 4 :=
-    i4 _ (perm_comm_supp h2 (by decide)) (perm_comm_supp h3 (by decide))
+    i4 _ (supp_pres h2 (by decide)) (supp_pres h3 (by decide))
   have t0 : τ 0 = 0 := by
     have := perm_comm_apply h1 2
     rw [t2, show cycThree (0 : Fin 7) 1 2 2 = 0 by decide] at this
@@ -198,11 +186,11 @@ theorem V_le_normalizer_Lv : V ≤ Subgroup.normalizer (S.Lv : Set G) := by
   have hVGv : V ≤ Subgroup.centralizer ({S.v12} : Set G) := fun u hu =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (S.elemAbelian_V.1.is_comm.comm ⟨u, hu⟩ ⟨S.v12, S.v12_mem_V⟩))
-  refine le_normalizer_oTwoRes fun u hu => ?_
+  refine le_normalizer_oTwoRes_of_le_normalizer fun u hu => ?_
   have huL : u ∈ Subgroup.normalizer (L : Set G) := S.T_le_NL (S.V_le_T hu)
   have huG : u ∈ Subgroup.centralizer ({S.v12} : Set G) := hVGv hu
   set Gv := Subgroup.centralizer ({S.v12} : Set G)
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
   · exact ⟨(Subgroup.mem_normalizer_iff.mp huL x).mp hx.1,
       Gv.mul_mem (Gv.mul_mem huG hx.2) (Gv.inv_mem huG)⟩
   · refine ⟨?_, Gv.mul_mem (Gv.mul_mem (Gv.inv_mem huG) hx.2) huG⟩

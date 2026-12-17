@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitTools
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitIntrinsicTypes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -9,31 +12,6 @@ namespace CFSG.ComponentClassification.TBLit
 
 open CFSG Subgroup CFSG.Blueprint
 open scoped commutatorElement Pointwise MatrixGroups
-
-theorem map_center_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (center G).map e.toMonoidHom = center H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : x ∈ center G := hx
-    rw [mem_center_iff] at hx' ⊢
-    intro h
-    obtain ⟨g, rfl⟩ := e.surjective h
-    change e g * e x = e x * e g
-    rw [← map_mul, ← map_mul, hx' g]
-  · intro hy
-    refine ⟨e.symm y, show e.symm y ∈ center G from ?_, by simp⟩
-    rw [mem_center_iff] at hy ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy (e g)]
-
-theorem map_mem_center_of_surjective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Surjective f) {z : G} (hz : z ∈ center G) : f z ∈ center H := by
-  rw [mem_center_iff] at hz ⊢
-  intro h
-  obtain ⟨g, rfl⟩ := hf h
-  rw [← map_mul, ← map_mul, hz g]
 
 section Hom
 
@@ -68,7 +46,7 @@ theorem comap_pPrimeCore_le_centralPreimage (f : N →* R) (hker : Group.IsSolva
   set q := QuotientGroup.mk' (pPrimeCore 2 N) with hq
   have hPbar : (P.map q).Normal := hPn.map q (QuotientGroup.mk'_surjective _)
   have hQ := CatalogueBAlternating.quasisimple_iff_native.mp hN
-  rcases Quasisimple.normal_le_center_or_eq_top hQ (P.map q) with hc | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ (P.map q) with hc | htop
   · intro x hx
     exact hc (mem_map_of_mem q hx)
   · exfalso
@@ -111,14 +89,14 @@ theorem quotient_pPrimeCore_equiv_of_surjective {F : Type} [Field F] [Finite F]
   have hZcard : Nat.card (center (N ⧸ pPrimeCore 2 N)) = 2 := by
     have h1 : Nat.card ((center (N ⧸ pPrimeCore 2 N)).map e.toMonoidHom) =
         Nat.card (center (N ⧸ pPrimeCore 2 N)) := card_map_of_injective (by exact e.injective)
-    rw [map_center_mulEquiv e] at h1
+    rw [center_map_mulEquiv e] at h1
     rw [← h1]
     exact ABGLocalTools.card_center_sl2 hF
   have hqδ : ((δ : N) : N ⧸ pPrimeCore 2 N) ∈ center (N ⧸ pPrimeCore 2 N) :=
     map_mem_center_of_surjective (QuotientGroup.mk'_surjective (pPrimeCore 2 N)) hδ
   have hqδ1 : ((δ : N) : N ⧸ pPrimeCore 2 N) ≠ 1 := by
     rw [Ne, QuotientGroup.eq_one_iff]
-    exact not_mem_pPrimeCore_of_orderOf_two hδ2
+    exact FooteLit.not_mem_pPrimeCore_two_of_orderOf hδ2
   have hcases : P.map (QuotientGroup.mk' (pPrimeCore 2 N)) = ⊥ ∨
       P.map (QuotientGroup.mk' (pPrimeCore 2 N)) = center (N ⧸ pPrimeCore 2 N) := by
     have hdvd : Nat.card (P.map (QuotientGroup.mk' (pPrimeCore 2 N))) ∣ 2 := by
@@ -143,7 +121,7 @@ theorem quotient_pPrimeCore_equiv_of_surjective {F : Type} [Field F] [Finite F]
         exact h1
       · exact h
     exact ⟨e₁.symm.trans (e₂.symm.trans ((QuotientGroup.quotientMulEquivOfEq hPbar_eq).trans
-      (QuotientGroup.congr _ _ e (map_center_mulEquiv e))))⟩
+      (QuotientGroup.congr _ _ e (center_map_mulEquiv e))))⟩
   · intro hfδ
     have hδP : δ ∉ P := by
       intro h
@@ -199,7 +177,7 @@ theorem forall_mem_oddCoreIn_of_map (π : G →* B) {M : Subgroup G}
   let f : M →* M.map π := π.subgroupMap M
   have hker : Group.IsSolvable f.ker := isSolvable_ker_subgroupMap π hA hkerA
   have hle := comap_pPrimeCore_le_centralPreimage f hker hM
-  have hcM : ⁅m, g⁆ ∈ M := commutator_le_of_le_normalizer (zpowers_le.mpr hg)
+  have hcM : ⁅m, g⁆ ∈ M := comm_le_of_le_normalizer (zpowers_le.mpr hg)
     (commutator_mem_commutator hm (mem_zpowers g))
   obtain ⟨o, ho, hoeq⟩ := h (π m) (mem_map_of_mem π hm)
   have hfo : f ⟨⁅m, g⁆, hcM⟩ = o := by

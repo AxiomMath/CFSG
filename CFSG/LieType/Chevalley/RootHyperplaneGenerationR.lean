@@ -117,7 +117,7 @@ theorem ordinary_root_invariant_prime_subgroup_hyperplane_generation_r (τ : Tag
     exact not_dvd_card_of_isPGroup hrp (hfin r).2.1
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1' hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1' hA1p hindex
   have hyC : y ∈ adjointGroup τ k := parabolicSubgroup_le_adjointGroup τ k J hy
   have hxC : y * g'⁻¹ ∈ adjointGroup τ k := mul_mem hyC (inv_mem hgC)
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =
@@ -175,7 +175,7 @@ theorem fixed_root_invariant_prime_subgroup_hyperplane_generation_r (t : TwistTa
     exact not_dvd_card_of_isPGroup hrp (hfin r)
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1' hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1' hA1p hindex
   have hyC : y ∈ graphFixedRootGroup t k σ.toRingHom := graphFixedParabolic_le t k σ.toRingHom J hy
   have hxC : y * g'⁻¹ ∈ graphFixedRootGroup t k σ.toRingHom := mul_mem hyC (inv_mem hgC)
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =

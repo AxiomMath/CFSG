@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3HatRho
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2XS3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +69,7 @@ theorem cZ_eq [Finite G]
       norm_num)
     have hPidx : ¬ 2 ∣ (((T ⊓ L).subgroupOf L).map ρL).index := fun h2 => hsylL.2.2
       (h2.trans (Subgroup.index_map_dvd _ hρLs))
-    have hPQeq := G2XS3.eq_of_le_of_odd hPQ hQ2 hPidx
+    have hPQeq := eq_of_le_of_odd hPQ hQ2 hPidx
     intro y hyD
     have hyQ : (⟨y, D0_le_Gam0 hyD⟩ : ↥Gam0) ∈ ((T ⊓ L).subgroupOf L).map ρL := by
       rw [hPQeq]
@@ -102,7 +104,7 @@ theorem cZ_eq [Finite G]
       have h2 := hZV hz
       rw [hV4] at h2
       exact (sup_le_sup_right hVL _) h2
-    obtain ⟨u, hu, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCZU).mp h1
+    obtain ⟨u, hu, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCZU).mp h1
     refine ⟨u, ⟨?_, hu⟩, c, hc, rfl⟩
     have := Z.mul_mem hz (Z.inv_mem hc.1)
     rwa [mul_inv_cancel_right] at this
@@ -145,7 +147,7 @@ theorem cZ_eq [Finite G]
       β ⟨g * u * g⁻¹, Mod32.conj_mem_blockU g.2 u⟩ = ρ g (β u) :=
     fun g u => hβe g u ⟨g * u * g⁻¹, Mod32.conj_mem_blockU g.2 u⟩ rfl
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hfixZ : ∀ u : ↥(blockU L), (u : G) ∈ Z →
       β u = 1 ∨ β u = w0 ∨ β u = hom w0 ∨ β u = hom (hom w0) := by
     intro u huZ
@@ -186,7 +188,7 @@ theorem cZ_eq [Finite G]
       y ∈ L ⊓ Subgroup.centralizer (Z : Set G) := by
     intro y hy ho
     obtain ⟨hyLT, hyp⟩ := (mem_pre ρ hLTN).mp hy
-    have hyL : y ∈ L := CZCore.mem_of_odd hTL hT2 hyLT ho
+    have hyL : y ∈ L := Vol2.Ch10.SecD.mem_of_odd_of_mem_sup hTL hT2 hyLT ho
     refine ⟨hyL, hcentZ y hyL fun u hu => ?_⟩
     have hyG : ρ ⟨y, hLTN hyLT⟩ ∈ Gam0 := hρL y hyL
     have hyw : ρ ⟨y, hLTN hyLT⟩ w0 = w0 := P0_le_stab0 hyp

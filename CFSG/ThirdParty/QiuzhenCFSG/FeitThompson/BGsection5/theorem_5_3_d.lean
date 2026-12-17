@@ -36,7 +36,7 @@ public theorem CFSG.theorem_5_3_d
     have hS_le_centZ : S ≤ Subgroup.centralizer (Z : Set R) := by
       exact (Subgroup.le_centralizer_iff).mp <|
         (omega1Z_le_center p R).trans (Subgroup.center_le_centralizer (S : Set R))
-    exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := Z) (C := S) hS_le_centZ
+    exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := Z) (C := S) hS_le_centZ
   have hS_not_le_Z : ¬ S ≤ Z := by
     intro hSZ
     have hC_top : C = ⊤ := by
@@ -83,8 +83,8 @@ public theorem CFSG.theorem_5_3_d
             (Subgroup.subgroupOf_sup (A := Z) (A' := S) (B := Z ⊔ S)
               le_sup_left le_sup_right).symm)
     have hmul := hcomp.card_mul_card
-    rw [natCard_subgroupOf_eq Z (Z ⊔ S) le_sup_left,
-      natCard_subgroupOf_eq S (Z ⊔ S) le_sup_right, hZcard, hc] at hmul
+    rw [CFSG.rankThree_card_subgroupOf_eq Z (Z ⊔ S) le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq S (Z ⊔ S) le_sup_right, hZcard, hc] at hmul
     simpa [pow_two] using hmul.symm
   have hSZ_mem : Z ⊔ S ∈ elementaryAbelianSubgroupsOfRank p 2 R := ⟨hSZ_card, hSZ_elem⟩
   have hS_le_C : S ≤ C := by
@@ -127,7 +127,7 @@ public theorem CFSG.theorem_5_3_d
           exact hB_le_C d.2
         let Dsub : Subgroup C := DmapR.subgroupOf C
         have hDsub_card : Nat.card Dsub = p ^ 3 := by
-          rw [natCard_subgroupOf_eq DmapR C hDmapR_le_C]
+          rw [CFSG.rankThree_card_subgroupOf_eq DmapR C hDmapR_le_C]
           calc
             Nat.card DmapR = Nat.card D := by
               symm
@@ -231,7 +231,7 @@ public theorem CFSG.theorem_5_3_d
     let D : Subgroup R := S ⊔ Umap
     have hDelem : IsElementaryAbelian p D := by
       let : IsElementaryAbelian p Umap := hUmap_elem
-      exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := S) (C := Umap) hUmap_le_C
+      exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := S) (C := Umap) hUmap_le_C
     have hD_le_C : D ≤ C := sup_le hS_le_C hUmap_le_C
     have hDcard : Nat.card D = p ^ 3 := by
       let : IsElementaryAbelian p D := hDelem
@@ -250,12 +250,12 @@ public theorem CFSG.theorem_5_3_d
         isComplement'_of_disjoint_sup_eq_top_of_normal (S.subgroupOf D) (Umap.subgroupOf D)
           hdisj_sub hsup_sub
       have hmul := hcompDU.card_mul_card
-      rw [natCard_subgroupOf_eq S D le_sup_left,
-        natCard_subgroupOf_eq Umap D le_sup_right, hc, hUmap_card] at hmul
+      rw [CFSG.rankThree_card_subgroupOf_eq S D le_sup_left,
+        CFSG.rankThree_card_subgroupOf_eq Umap D le_sup_right, hc, hUmap_card] at hmul
       simpa [pow_succ', Nat.mul_assoc] using hmul.symm
     let Dsub : Subgroup C := D.subgroupOf C
     have hDsub_card : Nat.card Dsub = p ^ 3 := by
-      rw [natCard_subgroupOf_eq D C hD_le_C, hDcard]
+      rw [CFSG.rankThree_card_subgroupOf_eq D C hD_le_C, hDcard]
     have hDsub_elem : IsElementaryAbelian p Dsub :=
       IsElementaryAbelian.subgroupOf (p := p) hD_le_C
     let : IsElementaryAbelian p Dsub := hDsub_elem

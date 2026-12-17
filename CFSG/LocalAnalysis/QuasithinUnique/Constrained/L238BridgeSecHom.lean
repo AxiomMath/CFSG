@@ -14,15 +14,11 @@ namespace Bridge
 
 variable {V : Type} [CommGroup V]
 
-theorem resHom_mem_stabSub_subgroupOf {W U' : Subgroup V} {g : MulAut V} (hW : g ∈ stabSub W)
-    (hU : g ∈ stabSub U') : resHom W ⟨g, hW⟩ ∈ stabSub (U'.subgroupOf W) :=
-  CFSG.CGT.PushingUpLit.BHS.resHom_mem_stabSub_subgroupOf' hW hU
-
 @[expose] noncomputable def secHom (W U' : Subgroup V) :
     ↥(stabSub W ⊓ stabSub U') →* MulAut (Sec W U') :=
   (quotHom (U'.subgroupOf W)).comp
     (((resHom W).comp (Subgroup.inclusion (inf_le_left : stabSub W ⊓ stabSub U' ≤ stabSub W))).codRestrict
-      (stabSub (U'.subgroupOf W)) (fun g => resHom_mem_stabSub_subgroupOf g.2.1 g.2.2))
+      (stabSub (U'.subgroupOf W)) (fun g => CGT.PushingUpLit.BHS.resHom_mem_stabSub_subgroupOf' g.2.1 g.2.2))
 
 theorem secHom_apply (W U' : Subgroup V) (g : ↥(stabSub W ⊓ stabSub U')) (w : ↥W) :
     secHom W U' g (QuotientGroup.mk w) =
@@ -57,14 +53,6 @@ theorem secRestrict_apply {X : Subgroup (MulAut V)} {W U' : Subgroup V}
     (hX : X ≤ stabSub W ⊓ stabSub U') (x : ↥X) :
     ((secRestrict hX x : ↥(autSec X W U')) : MulAut (Sec W U')) =
       secHom W U' (Subgroup.inclusion hX x) := rfl
-
-theorem sec_sq_eq_one (hV : ∀ v : V, v ^ 2 = 1) (W U' : Subgroup V) (s : Sec W U') : s ^ 2 = 1 := by
-  induction s using QuotientGroup.induction_on with
-  | H w =>
-    rw [← QuotientGroup.mk_pow]
-    have : (w ^ 2 : ↥W) = 1 := Subtype.ext (by simpa using hV (w : V))
-    rw [this]
-    rfl
 
 theorem isElemAbelian2_autSec {A : Subgroup (MulAut V)} {W U' : Subgroup V}
     (hA : IsElemAbelian2 A) (hAs : A ≤ stabSub W ⊓ stabSub U') :

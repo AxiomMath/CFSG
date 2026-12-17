@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Cnt
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_nonfused_of_data {g : G} (hg : g * z * g⁻¹ = t) (ht2 : t * t =
       rwa [hg] at this
     have hsN : t * ω ∈ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) :=
       mem_normalizer_iff_conjSub_eq.mpr hN
-    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (T7ER.isPGroup_zpowers_of_sq hs2)
+    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_mul_self hs2)
       (Subgroup.zpowers_le.mpr hsN)
     have hRtmem : Rt ∈ RSet Ω := mem_RSet_of_isSylow2In hJt hRtsyl
     have hRtq : IsQuatSub Rt := hΩ.isQuatSub_of_mem_RSet hp hRtmem
@@ -167,8 +168,8 @@ theorem data_of_swap (ht2 : t * t = 1) (hRt : conjSub t R = R') :
     simp only [MulAut.conj_apply, hti] at h
     rw [hc₂, h, orderOf_inv, hu₁4]
   have hcc : u₁ * c₂ = c₂ * u₁ := hT.hcomm u₁ hu₁R c₂ hc₂R'
-  have hc₁sq : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hT.hzR hu₁R hu₁4
-  have hc₂sq : c₂ * c₂ = z := T7A.sq_eq_of_orderOf_four hT.hzR' hc₂R' hc₂4
+  have hc₁sq : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hT.hzR hu₁R hu₁4
+  have hc₂sq : c₂ * c₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hT.hzR' hc₂R' hc₂4
   have hzz : z * z = 1 := hyp.std.setting.hz.sq
   have hω2 : (c₂ * u₁) * (c₂ * u₁) = 1 := by
     calc (c₂ * u₁) * (c₂ * u₁) = c₂ * (u₁ * c₂) * u₁ := by group

@@ -14,40 +14,6 @@ namespace TripleA7
 
 variable {V : Type} [CommGroup V]
 
-theorem eq_one_of_mem_commV_of_apply_eq (hV : ∀ v : V, v ^ 2 = 1) {z : MulAut V}
-    (hz3 : z ^ 3 = 1) {u : V} (hu : u ∈ commV (Subgroup.zpowers z)) (hfix : z u = u) : u = 1 := by
-  let N : V →* V :=
-    { toFun := fun v => v * z v * z (z v)
-      map_one' := by simp
-      map_mul' := fun a b => by
-        simp only [map_mul]
-        ac_rfl }
-  have hz3v : ∀ v, z (z (z v)) = v := fun v => by
-    have := congrArg (fun f : MulAut V => f v) hz3
-    simpa [pow_succ, MulAut.mul_apply] using this
-  let S : Subgroup (MulAut V) :=
-    { carrier := {x | ∀ v, N (x v) = N v}
-      one_mem' := fun v => rfl
-      mul_mem' := fun {a b} ha hb v => by
-        rw [MulAut.mul_apply, ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have := ha (a⁻¹ v)
-        rw [MulAut.apply_inv_self] at this
-        exact this.symm }
-  have hzS : z ∈ S := fun v => by
-    show z v * z (z v) * z (z (z v)) = v * z v * z (z v)
-    rw [hz3v, mul_comm (z v * z (z v)) v, mul_assoc]
-  have hle : commV (Subgroup.zpowers z) ≤ N.ker := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨x, hx, v, rfl⟩
-    have hxS : x ∈ S := (Subgroup.zpowers_le.2 hzS) hx
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, hxS v, mul_inv_cancel]
-  have h1 : N u = 1 := hle hu
-  have h2 : N u = u := by
-    show u * z u * z (z u) = u
-    rw [hfix, hfix, ← pow_two, hV, one_mul]
-  rw [← h2, h1]
-
 theorem exists_ne_one_mem_commV {z : MulAut V} (hz : z ≠ 1) :
     ∃ u ∈ commV (Subgroup.zpowers z), u ≠ 1 := by
   obtain ⟨v, hv⟩ : ∃ v, z v ≠ v := by
@@ -159,7 +125,7 @@ theorem gf2NoFFTripleA7 : GF2NoFFTripleA7 := by
   have hUinv : ∀ h ∈ H, ∀ u ∈ U, h u ∈ U := fun h hh u hu =>
     apply_mem_commV_zpowers (hconj h hh) hu
   have hfp : ∀ u ∈ U, z u = u → u = 1 := fun u hu hfix =>
-    eq_one_of_mem_commV_of_apply_eq hV hz3 hu hfix
+    CGT.PushingUpLit.CGT6E.eq_one_of_mem_commV_of_fixed hV hz3 hu hfix
   obtain ⟨u₀, hu₀U, hu₀⟩ := exists_ne_one_mem_commV hz1
   have hCLU : ∀ x ∈ L, (∀ u ∈ U, x u = u) → x = 1 := by
     let N : Subgroup ↥L :=
@@ -177,7 +143,7 @@ theorem gf2NoFFTripleA7 : GF2NoFFTripleA7 := by
       have hgu : (g : MulAut V)⁻¹ u ∈ U := hUinv _ (hLH (L.inv_mem g.2)) u hu
       rw [MulAut.mul_apply, MulAut.mul_apply, hn _ hgu, MulAut.apply_inv_self]⟩
     have hzN : zL ∉ N := fun h => hu₀ (hfp u₀ hu₀U (h u₀ hu₀U))
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hLq N with hle | htop
+    rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hLq N with hle | htop
     · intro x hxL hx
       by_contra hx1
       have hxN : (⟨x, hxL⟩ : ↥L) ∈ N := hx
@@ -189,7 +155,7 @@ theorem gf2NoFFTripleA7 : GF2NoFFTripleA7 := by
       exact hzN (hk' ▸ N.zpow_mem hxN k)
     · exact absurd (htop ▸ Subgroup.mem_top zL) hzN
   let r : ↥H →* MulAut ↥U :=
-    (CFSG.Quasithin.resHom U).comp (Subgroup.inclusion (B1.le_stabSub_of_invariant hUinv))
+    (CFSG.Quasithin.resHom U).comp (Subgroup.inclusion (Quasithin.le_stabSub_of_forall hUinv))
   have hr_apply : ∀ (h : ↥H) (u : ↥U), ((r h u : ↥U) : V) = (h : MulAut V) u := fun _ _ => rfl
   have hrinj : Function.Injective r := by
     rw [injective_iff_map_eq_one]

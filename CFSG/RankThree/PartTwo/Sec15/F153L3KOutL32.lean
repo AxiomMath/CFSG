@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithB42L2L32
 public import CFSG.Quasithin.Background.SmithB42SL3Base
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Factor
 public import CFSG.Adapters.RankThreeOutcomesReverse
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 open scoped MatrixGroups Matrix
 
@@ -104,8 +105,8 @@ theorem noOuterIrr_L32
     have h1 : Nat.card S = Nat.card W := (Layer.Actor.natCard_eq θ).symm
     have h2 : 2 ^ Module.finrank (ZMod 2) S ≤
         2 ^ (m + Module.finrank (ZMod 2) ↥(LocalAnalysis.CommutingFactor.fixedSub A)) := by
-      rw [pow_add, ← Quasithin.H13.NQTerm.card_eq_two_pow_finrank, ← hm,
-        ← Quasithin.H13.NQTerm.card_eq_two_pow_finrank, hfix, hAcard, h1]
+      rw [pow_add, ← ONan.natCard_space, ← hm,
+        ← ONan.natCard_space, hfix, hAcard, h1]
       exact hEboff
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
   obtain ⟨hAY, -⟩ := HardMathSupport.Meierfrankenfeld.AGL81.I542.l32_factor hirr' hAN eY hA1 hAc hA2

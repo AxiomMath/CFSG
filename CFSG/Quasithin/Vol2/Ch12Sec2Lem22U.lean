@@ -263,7 +263,7 @@ theorem exists_gen_of_card_four (hW16 : Nat.card W = 16) {C : Subgroup W}
   have hCtop : C ≠ ⊤ := fun h0 => by
     rw [h0, Subgroup.card_top, hW16] at hC4
     norm_num at hC4
-  obtain ⟨u₁, -, hu₁⟩ := IsConcreteLE.not_le_iff_exists.mp (fun h0 => hCtop (top_le_iff.mp h0))
+  obtain ⟨u₁, -, hu₁⟩ := not_le_iff_exists_mem_notMem.mp (fun h0 => hCtop (top_le_iff.mp h0))
   set K₁ := Subgroup.closure ((C : Set W) ∪ {u₁}) with hK₁
   have hCK₁ : C < K₁ := lt_of_le_of_ne (fun w hw => Subgroup.subset_closure (Or.inl hw))
     fun h0 => hu₁ (h0 ▸ Subgroup.subset_closure (Or.inr rfl))
@@ -271,7 +271,7 @@ theorem exists_gen_of_card_four (hW16 : Nat.card W = 16) {C : Subgroup W}
   · refine ⟨u₁, u₁, ?_⟩
     rw [Set.pair_eq_singleton]
     exact hK₁top
-  · obtain ⟨u₂, -, hu₂⟩ := IsConcreteLE.not_le_iff_exists.mp
+  · obtain ⟨u₂, -, hu₂⟩ := not_le_iff_exists_mem_notMem.mp
       (fun h0 => hK₁top (top_le_iff.mp h0))
     refine ⟨u₁, u₂, ?_⟩
     set K₂ := Subgroup.closure ((C : Set W) ∪ {u₁, u₂}) with hK₂

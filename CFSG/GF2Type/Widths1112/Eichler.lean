@@ -38,6 +38,9 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -52,27 +55,11 @@ section Eichler
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem polar_map_isometry {q : QuadraticForm (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
-    (hg : ∀ u, q (g u) = q u) (a b : V) : polar q (g a) (g b) = polar q a b := by
-  have hab : g a + g b = g (a + b) := (_root_.map_add g a b).symm
-  simp only [QuadraticMap.polar, hab, hg]
-
-theorem exists_polar_eq_one {q : QuadraticForm (ZMod 2) V}
-    (hnd : (QuadraticMap.polarBilin q).Nondegenerate) {v : V} (hv : v ≠ 0) :
-    ∃ y, polar q v y = 1 := by
-  by_contra hcon
-  have key : ∀ a : ZMod 2, a ≠ 1 → a = 0 := by decide
-  apply hv
-  apply hnd.1 v
-  intro y
-  rw [QuadraticMap.polarBilin_apply_apply]
-  exact key _ (fun h => hcon ⟨y, h⟩)
-
 theorem polar_map_sub_self {q : QuadraticForm (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     (hg : ∀ u, q (g u) = q u) {v y : V} (hgv : g v = v) (_hy : polar q v y = 1) :
     polar q v (g y - y) = 0 := by
   have h1 : polar q v (g y) = polar q v y := by
-    have h := polar_map_isometry hg v y
+    have h := polar_map_YL hg v y
     rw [hgv] at h
     exact h
   rw [QuadraticMap.polar_sub_right, h1, sub_self]
@@ -89,7 +76,7 @@ theorem eq_one_of_fix {q : QuadraticForm (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     have hgw : g w = w + a • v := by
       rw [ha]
       abel
-    have h0 := polar_map_isometry hg w y
+    have h0 := polar_map_YL hg w y
     rw [hgy, hgw, QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left, hy,
       smul_eq_mul] at h0
     have ha0 : a = 0 := by
@@ -210,7 +197,7 @@ theorem card_map_mkQ_ker [Finite V] {q : QuadraticForm (ZMod 2) V} {v y : V} (hv
     omega
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hT]
 
-private theorem eichK_mem_iff {q : QuadraticForm (ZMod 2) V} {v : V}
+public theorem eichK_mem_iff {q : QuadraticForm (ZMod 2) V} {v : V}
     {S : Subgroup (V ≃ₗ[ZMod 2] V)} {g : V ≃ₗ[ZMod 2] V} :
     g ∈ eichK q v S ↔ g ∈ S ∧ g v = v ∧ (∀ u, polar q (g u) v = polar q u v) ∧
       ∀ u, polar q u v = 0 → g u - u ∈ Submodule.span (ZMod 2) {v} :=
@@ -322,20 +309,12 @@ theorem card_eichK_of_span_eq [Finite V] {q : QuadraticForm (ZMod 2) V}
     exact ⟨⟨g, hg⟩, Subtype.ext (hgu.symm.trans hux)⟩
   exact (Nat.card_eq_of_bijective f ⟨hinj, hsurj⟩).trans (card_map_mkQ_ker hv hqv hy)
 
-private theorem mem_eichK_iff' {q : QuadraticForm (ZMod 2) V} {v : V}
-    {S : Subgroup (V ≃ₗ[ZMod 2] V)} {g : V ≃ₗ[ZMod 2] V} :
-    g ∈ eichK q v S ↔ g ∈ S ∧ g v = v ∧ (∀ u, polar q (g u) v = polar q u v) ∧
-      ∀ u, polar q u v = 0 → g u - u ∈ Submodule.span (ZMod 2) {v} :=
-  Iff.rfl
-
 private theorem polar_apply_fix {q : QuadraticForm (ZMod 2) V} {v : V} {k : V ≃ₗ[ZMod 2] V}
     (hkq : ∀ u, q (k u) = q u) (hkv : k v = v) (w : V) :
     polar q (k w) v = polar q w v := by
-  have h1 := polar_map_isometry (g := k) hkq w v
+  have h1 := polar_map_YL (e := k) hkq w v
   rw [hkv] at h1
   exact h1
-
-private theorem zmod2_eq_zero_or_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 theorem eichK_dichotomy [Finite V] {q : QuadraticForm (ZMod 2) V}
     (hnd : (QuadraticMap.polarBilin q).Nondegenerate)
@@ -364,7 +343,7 @@ theorem eichK_dichotomy [Finite V] {q : QuadraticForm (ZMod 2) V}
     rintro x (hx | ⟨g, hg, rfl⟩)
     · rw [Set.mem_singleton_iff.mp hx, SetLike.mem_coe, LinearMap.mem_ker, polarBilin_apply_apply,
         polar_self, hqv, smul_zero]
-    · obtain ⟨hgS, hgv, -, -⟩ := mem_eichK_iff'.mp hg
+    · obtain ⟨hgS, hgv, -, -⟩ := eichK_mem_iff.mp hg
       rw [SetLike.mem_coe, LinearMap.mem_ker, polarBilin_apply_apply]
       exact polar_map_sub_self (hSq g hgS) hgv hy
   have hinv : ∀ h ∈ H, U.map (h : V →ₗ[ZMod 2] V) ≤ U := by
@@ -383,9 +362,9 @@ theorem eichK_dichotomy [Finite V] {q : QuadraticForm (ZMod 2) V}
         show h v ∈ U
         rw [hhv]
         exact hvU
-      · obtain ⟨hgS, hgv, hgpol, hgt⟩ := mem_eichK_iff'.mp hg
+      · obtain ⟨hgS, hgv, hgpol, hgt⟩ := eichK_mem_iff.mp hg
         have hg'K : h * g * h⁻¹ ∈ eichK q v S := by
-          refine mem_eichK_iff'.mpr ⟨S.mul_mem (S.mul_mem hhS hgS) hh'S, ?_, ?_, ?_⟩
+          refine eichK_mem_iff.mpr ⟨S.mul_mem (S.mul_mem hhS hgS) hh'S, ?_, ?_, ?_⟩
           · show h (g (h⁻¹ v)) = v
             rw [hh'v, hgv, hhv]
           · intro u
@@ -427,13 +406,13 @@ theorem eichK_dichotomy [Finite V] {q : QuadraticForm (ZMod 2) V}
     apply hK
     rw [Subgroup.eq_bot_iff_forall]
     intro g hg
-    obtain ⟨hgS, hgv, hgpol, hgt⟩ := mem_eichK_iff'.mp hg
+    obtain ⟨hgS, hgv, hgpol, hgt⟩ := eichK_mem_iff.mp hg
     have hθ : g y - y ∈ Submodule.span (ZMod 2) {v} := by
       rw [← hUs]
       exact hθU g hg
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hθ
     have hgy : g y = y := by
-      rcases zmod2_eq_zero_or_one a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · rw [zero_smul] at ha
         exact sub_eq_zero.mp ha.symm
       · rw [one_smul] at ha
@@ -456,7 +435,7 @@ theorem eichler_eq_one [Finite V] (q : QuadraticForm (ZMod 2) V)
   have hgK : g ∈ eichK q v S := by
     refine ⟨hg, hSv g hg, fun u => ?_, hgt⟩
     calc polar q (g u) v = polar q (g u) (g v) := by rw [hSv g hg]
-      _ = polar q u v := polar_map_isometry (hSq g hg) u v
+      _ = polar q u v := polar_map_YL (hSq g hg) u v
   rcases hdich with h | h
   · rw [h] at hgK
     exact Subgroup.mem_bot.mp hgK
@@ -514,7 +493,7 @@ theorem exists_fixed_mod {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finit
         show Submodule.Quotient.mk (gY (g * h) z) = Submodule.Quotient.mk (gY g (gY h z))
         rw [show gY (g * h) z = gY g (gY h z) from Subtype.ext rfl] }
   obtain ⟨y0, hy0Y, hy0U⟩ : ∃ y ∈ Y, y ∉ U := by
-    obtain ⟨y, hyY, hyU⟩ := _root_.IsConcreteLE.exists_of_lt hUY
+    obtain ⟨y, hyY, hyU⟩ := _root_.exists_mem_notMem_of_lt hUY
     exact ⟨y, hyY, hyU⟩
   have hne : (Submodule.Quotient.mk (⟨y0, hy0Y⟩ : Y) : Y ⧸ W) ≠ 0 := by
     intro h

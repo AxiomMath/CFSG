@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.CommVCommute
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.Quasithin.Background.D2Coprime
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -40,10 +41,6 @@ theorem odd_card_zpowers {x : MulAut V} {m : ℕ} (hm : Odd m) (hx : x ^ m = 1) 
   rw [Nat.card_zpowers]
   exact Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hx)
 
-theorem odd_card_zpowers_of_pow_three {x : MulAut V} (hx : x ^ 3 = 1) :
-    Odd (Nat.card (Subgroup.zpowers x)) :=
-  odd_card_zpowers (by decide) hx
-
 variable [Finite V]
 
 theorem map_mk_fixV_eq_fixV_autQuot (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)}
@@ -70,7 +67,7 @@ theorem map_mk_fixV_eq_fixV_autQuot (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (M
 theorem card_fixV_eq_autQuot_mul (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)}
     (hA : Odd (Nat.card A)) {U : Subgroup V} (hAU : A ≤ stabSub U) :
     Nat.card (fixV A) = Nat.card (fixV (autQuot A U)) * Nat.card ↥(U ⊓ fixV A) := by
-  have h1 := B1More.card_map_mul_card_inf_ker (fixV A) (QuotientGroup.mk' U)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixV A) (QuotientGroup.mk' U)
   rw [map_mk_fixV_eq_fixV_autQuot hV hA hAU, QuotientGroup.ker_mk', inf_comm] at h1
   exact h1.symm
 
@@ -125,11 +122,6 @@ theorem fixV_inf_commV_zpowers_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {x : MulAut V}
     (hx : x ^ 3 = 1) : fixV (Subgroup.zpowers x) ⊓ commV (Subgroup.zpowers x) = ⊥ :=
   fixV_inf_commV_eq_bot hV (odd_card_zpowers_of_pow_three hx)
 
-omit [Finite V] in
-theorem apply_mem_commV_zpowers_of_commute {x g : MulAut V} (hgx : g * x = x * g)
-    {w : V} (hw : w ∈ commV (Subgroup.zpowers x)) : g w ∈ commV (Subgroup.zpowers x) :=
-  CFSG.Quasithin.apply_mem_commV_zpowers_of_commute hgx hw
-
 theorem commV_zpowers_le_of_commute (hV : ∀ v : V, v ^ 2 = 1) {x z : MulAut V}
     (hx : Odd (Nat.card (Subgroup.zpowers x))) (hz : Odd (Nat.card (Subgroup.zpowers z)))
     (hxz : x * z = z * x) (hfix : fixV (Subgroup.zpowers z) ≤ fixV (Subgroup.zpowers x)) :
@@ -138,7 +130,7 @@ theorem commV_zpowers_le_of_commute (hV : ∀ v : V, v ^ 2 = 1) {x z : MulAut V}
   have hW : ∀ g ∈ Subgroup.zpowers z, ∀ w ∈ W, g w ∈ W := by
     intro g hg w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    exact apply_mem_commV_zpowers_of_commute (Commute.zpow_left hxz.symm k).eq hw
+    exact Quasithin.apply_mem_commV_zpowers_of_commute (Commute.zpow_left hxz.symm k).eq hw
   obtain ⟨hsup, -⟩ := coprime_decomp hz hV hW
   have hbot : W ⊓ fixV (Subgroup.zpowers z) = ⊥ := by
     rw [eq_bot_iff, ← fixV_inf_commV_eq_bot hV hx, inf_comm]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.FilteredRank
 public import CFSG.Blueprint.ChevalleyRootArtifact
+import CFSG.Mathlib.Algebra.Notation.Pi.Defs
 
 public noncomputable section
 
@@ -12,10 +13,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
 open CFSG.Blueprint.Chevalley Module
 
 variable {τ : Tag} {K : Type*} [Field K]
-
-theorem rootVec_eq_single' {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ K β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
 
 theorem stringDown_eq_zero {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (i : Fin τ.rank)
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) (hnot : ¬ IsRoot τ (α - Pi.single i 1)) :
@@ -105,15 +102,15 @@ theorem card_add_two_le_finrank_infE (j l0 : Fin τ.rank) (hl0 : τ.cartan l0 j 
     rcases hb with rfl | rfl | ⟨β, hβ, rfl⟩
     · have h := infE_hVec (τ := τ) (R := K) j l0
       change infE τ K j (hVec τ K l0) = _
-      rw [h, hl0, hσ0, hlab hpos, rootVec_eq_single' hpos]
+      rw [h, hl0, hσ0, hlab hpos, LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hpos]
       simp
-    · rw [hlab hneg, ← rootVec_eq_single' hneg, infE_rootVec_neg_single, ← hlab hneg, hσneg]
+    · rw [hlab hneg, ← LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hneg, infE_rootVec_neg_single, ← hlab hneg, hσneg]
       simp [hVec]
     · have hb := hlabRj β hβ
       obtain ⟨-, h₁, h₂, -⟩ := (hRj β).1 hβ
-      rw [hlab hb, ← rootVec_eq_single' hb, infE_rootVec_of_ne j hb h₁ h₂,
+      rw [hlab hb, ← LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hb, infE_rootVec_of_ne j hb h₁ h₂,
         stringDown_eq_zero hb j h₁ h₂ (hq β hβ), ← hlab hb, hσR β hβ, hlab (hRrt β hβ),
-        rootVec_eq_single' (hRrt β hβ)]
+        LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single (hRrt β hβ)]
       simp
   have := card_le_finrank_range_of_perm (infE τ K j) S σ (fun _ => (1 : K)) hσinj
     (fun _ _ => one_ne_zero) hE
@@ -130,14 +127,6 @@ theorem ofFn_toVec {n : ℕ} {l : List ℤ} (h : l.length = n) : List.ofFn (toVe
   · simp
   · intro i h₁ h₂
     simp [toVec, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h₂]
-
-theorem zipWith_add_ofFn' {n : ℕ} (a b : Fin n → ℤ) :
-    List.zipWith (· + ·) (List.ofFn a) (List.ofFn b) = List.ofFn (a + b) := by
-  apply List.ext_getElem <;> simp
-
-theorem zipWith_sub_ofFn' {n : ℕ} (a b : Fin n → ℤ) :
-    List.zipWith (· - ·) (List.ofFn a) (List.ofFn b) = List.ofFn (a - b) := by
-  apply List.ext_getElem <;> simp
 
 @[expose] def eL (τ : Tag) (j : Fin τ.rank) : List ℤ := List.ofFn (Pi.single j 1 : Fin τ.rank → ℤ)
 
@@ -184,14 +173,14 @@ theorem finrank_infE_ge (τ : Tag) (j : Fin τ.rank) (N : ℕ) (h : JOk τ j N) 
       refine ⟨isRoot_iff_mem_artifactRoots.2 (by rw [hof]; exact hlr), ?_, ?_, ?_⟩
       · intro h; apply h1; rw [← hof, h]; rfl
       · intro h; apply h2; rw [← hof, h]; rfl
-      · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn', hof]; exact h3
+      · rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn, hof]; exact h3
     · rintro ⟨hr, h1, h2, h3⟩
       refine ⟨List.ofFn β, ?_, toVec_ofFn β⟩
       rw [Lj, List.mem_filter]
       refine ⟨isRoot_iff_mem_artifactRoots.1 hr, ?_⟩
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       refine ⟨⟨fun h => h1 (List.ofFn_injective h), fun h => h2 (List.ofFn_injective h)⟩, ?_⟩
-      rw [eL, zipWith_add_ofFn']
+      rw [eL, zipWith_add_ofFn]
       exact isRoot_iff_mem_artifactRoots.1 h3
   have hqR : ∀ β ∈ Rj, ¬ IsRoot τ (β - Pi.single j 1) := by
     intro β hβ

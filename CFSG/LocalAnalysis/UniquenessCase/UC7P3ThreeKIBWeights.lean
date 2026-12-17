@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.CoverLift
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.RankThree.PartOne.S15K.CommonEigen
 import TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +140,7 @@ theorem coverActsTriviallyOnSmall_of_rep {p : ℕ} (hp : p.Prime) {L : Type*} [G
   refine (SEFive.ker_le_or_eq_one hJ φ hφ hsol ρ).resolve_left fun hker => ?_
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨d, hd⟩ := IsPGroup.iff_card.mp (fun v => ⟨1, by simpa using hpow v⟩ : IsPGroup ℓ V)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hd
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hd
   let : Module (ZMod ℓ) (Fin d → ZMod ℓ) := Pi.Function.module (Fin d) (ZMod ℓ) (ZMod ℓ)
   let toEnd : GL (Fin d) (ZMod ℓ) →* End (ZMod ℓ) (Fin d → ZMod ℓ) :=
     (Matrix.toLinAlgEquiv' (R := ZMod ℓ) (n := Fin d)).toAlgHom.toMonoidHom.comp

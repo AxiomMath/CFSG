@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75H.Rank2
 public import CFSG.CGT.T75H.PartBCase1
 public import CFSG.CGT.T75H.PartBCase2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -129,7 +130,7 @@ theorem step69PartB_of (h214 : Lemma214) (hInv : InvolutionClassInput) (hIso : S
     intro n hn
     have hord : orderOf ℓ = 2 := orderOf_eq_prime (by rw [sq]; exact D.ℓℓ) D.hℓ1
     have hnorm : ℓ ∈ Subgroup.normalizer (N : Set G) :=
-      mem_normalizer_of_invol D.ℓℓ (fun k hk => hN.norm ℓ D.hℓN k hk)
+      normalizer_of_stable D.ℓℓ (fun k hk => hN.norm ℓ D.hℓN k hk)
     have hdec := (CFSG.ABGLocalTools.odd_fixed_mul_inverted hN.odd hord hnorm).1
     have hnmem : n ∈ (N : Set G) := hn
     rw [hdec] at hnmem

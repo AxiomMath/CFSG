@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21a
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21c
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511D
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15KFactsSmall
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,7 +44,7 @@ theorem normalizer_lift_eq_comap {X : Type} [Group X] [Finite X] {T : Subgroup X
   · intro ht
     rw [hcomap]
     apply key
-    rw [Subgroup.map_sup, liftOf_conj_aux1 ht]
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' ht]
     congr 1
     ext z
     constructor
@@ -165,11 +169,6 @@ structure AutData (J : Type) [Group J] (E T' : Subgroup (MulAut J)) : Prop where
   quaternion : HasQ8 (autInduced T' E)
   conj : ∀ x ∈ E, ∀ y ∈ E, x ≠ 1 → y ≠ 1 → IsConj x y
 
-theorem permutable_map {N P : Type} [Group N] [Group P] (ρ : N →* P) {A T : Subgroup N}
-    (h : Permutable A T) : Permutable (A.map ρ) (T.map ρ) := by
-  unfold Permutable at h ⊢
-  rw [Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, ← Set.image_mul, h]
-
 omit [Finite X] in
 theorem map_inf_innAut_eq_bot {Y : Type} [Group Y] [Finite Y] (π : X →* Y) {Jn : Subgroup X}
     [hN : (Jn.map π).Normal] {A : Subgroup X}
@@ -263,49 +262,11 @@ theorem false_of_k21dData (k21d : K21d) {S : Type} [Group S] [Finite S] (hS : Is
   k21d S hS N T' R E h.inn_le h.le_N h.pgroup h.sylow h.R_le h.T_normalizes h.core h.solvable
     h.E_le h.elemAbelian h.card_eq h.quaternion
 
-theorem primePower_p_eq_two_of_card {q : TauCeti.PrimePower} {n : ℕ} (hn : n = 2 ∨ n = 4)
-    (hq : q.card = n) : q.p = 2 := by
-  have h1 : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
-  have hp : q.p.Prime := q.prime_p
-  have h2 : q.p ∣ n := by
-    rw [← hq, h1]
-    exact dvd_pow_self _ (by have := q.exponent_pos; omega)
-  rcases hn with rfl | rfl
-  · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2
-  · have h4 : q.p ∣ 2 ^ 2 := by simpa using h2
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h4)
-
-theorem isClassicalTwoOrG2_of_isK21dGroup {S : Type} [Group S] (h : IsK21dGroup S) :
-    IsClassicalTwoOrG2 S := by
-  rcases h with ⟨d, Q, hcase, he⟩ | h5 | hU | ⟨n, hn, he⟩
-  · rcases hcase with ⟨hQ, hd4⟩ | ⟨hc4, hd⟩
-    · refine Or.inl ⟨d, ?_, he⟩
-      rcases hd4 with hd | hd | hd | hd <;> (rw [hd]; exact hQ)
-    · refine Or.inl ⟨d, ?_, he⟩
-      rw [hd]
-      exact primePower_p_eq_two_of_card (Or.inr rfl) hc4
-  · obtain ⟨d, ⟨q, hq, hd⟩, e⟩ := h5
-    refine Or.inl ⟨d, ?_, e⟩
-    rw [hd]
-    exact primePower_p_eq_two_of_card (Or.inl rfl) hq
-  · obtain ⟨d, ⟨q, hq, hd⟩, e⟩ := hU
-    exact Or.inr (Or.inr ⟨d, Or.inr ⟨q, hq, hd⟩, e⟩)
-  · rcases hn with rfl | rfl
-    · exact Or.inr (Or.inl ⟨6, Or.inr (Or.inl rfl), he⟩)
-    · exact Or.inr (Or.inl ⟨8, Or.inr (Or.inr rfl), he⟩)
-
-theorem isClassicalTwoOrG2_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsClassicalTwoOrG2 Y') : IsClassicalTwoOrG2 Y := by
-  rcases h with ⟨d, hd, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨d, hd, ⟨e'⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.trans e'⟩⟩)
-
 theorem isClassicalTwoOrG2_quot_of_isK21dGroup {S : Type} [Group S] (h : IsK21dGroup S)
     (hZ : Subgroup.center S = ⊥) : IsClassicalTwoOrG2 (S ⧸ Subgroup.center S) :=
-  isClassicalTwoOrG2_of_mulEquiv
+  K21dRedProof.isClassicalTwoOrG2_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
-    (isClassicalTwoOrG2_of_isK21dGroup h)
+    (K21dRedProof.isClassicalTwoOrG2_of_isK21dGroup h)
 
 theorem isLThreeTwo_iff_isLThreeOfExp_one {S : Type} [Group S] :
     IsLThreeTwo S ↔ IsLThreeOfExp 1 S := by
@@ -389,23 +350,6 @@ theorem exists_maxTwoLocal_normalizer_gen {G : Type} [Group G] [Finite G] {M T :
     rw [← hEq]
     exact hNH₀ h1
 
-theorem map_subtype_normalizer_le {G : Type} [Group G] {M : Subgroup G} (Ti : Subgroup ↥M) :
-    (Subgroup.normalizer (Ti : Set ↥M)).map M.subtype ≤
-      Subgroup.normalizer ((Ti.map M.subtype : Subgroup G) : Set G) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨x * t * x⁻¹, (Subgroup.mem_normalizer_iff.1 hx t).1 ht, by simp⟩
-  · rintro ⟨t, ht, hth⟩
-    have hinv := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (Ti : Set ↥M)).inv_mem hx) t).1 ht
-    refine ⟨x⁻¹ * t * x, by simpa [mul_assoc] using hinv, ?_⟩
-    have : (x : G) * h * (x : G)⁻¹ = (t : G) := hth.symm
-    show (x : G)⁻¹ * (t : G) * (x : G) = h
-    rw [← this]
-    group
-
 end Shared
 
 section Row1522
@@ -437,16 +381,12 @@ theorem gnA_le_map_normalizer_one {T T₁ T₂ : Subgroup X} (hg : GNGood T T₁
   rw [this]
   exact Subgroup.mul_mem _ hn hcN
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 theorem primes_of_isAltSixCoverThree {S : Type} [Group S] [Finite S] (h : IsAltSixCoverThree S)
     {p : ℕ} (hp : p.Prime) (hpS : p ∣ Nat.card S) : p = 2 ∨ p = 3 ∨ p = 5 := by
   obtain ⟨-, hZ, ⟨e⟩⟩ := h
   have h1080 : Nat.card S = 1080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center S),
-      Nat.card_congr e.toEquiv, card_alternatingGroup_six, hZ]
+      Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZ]
   rw [h1080] at hpS
   have h2 : (1080 : ℕ) = 2 ^ 3 * 3 ^ 3 * 5 := by norm_num
   rw [h2] at hpS

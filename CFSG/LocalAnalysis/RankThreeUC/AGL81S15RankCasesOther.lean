@@ -2,22 +2,19 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankLists
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
-theorem rk3CasesOther_card {Q : TauCeti.PrimePower} (hQ : Q.p = 2) :
-    Q.card = 2 ^ Q.exponent := by
-  rw [TauCeti.PrimePower.card_def, hQ]
-
 theorem rk3CasesOther_eS {Q : TauCeti.PrimePower} (hQ : Q.p = 2) : eS Q.card 3 = 1 := by
-  rw [rk3CasesOther_card hQ]
+  rw [card_two_pow hQ]
   exact eS_two_pow_three _
 
 theorem rk3CasesOther_eP {Q : TauCeti.PrimePower} (hQ : Q.p = 2) :
     eP Q.card 3 = if Even Q.exponent then 1 else 2 := by
-  rw [rk3CasesOther_card hQ]
+  rw [card_two_pow hQ]
   exact eP_two_pow_three _
 
 theorem rk3CasesOther_eP_dvd_four {Q : TauCeti.PrimePower} (hQ : Q.p = 2) :

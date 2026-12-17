@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SteinbergBMOddResidualToral
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualFieldCoset
 public import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6GraphCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -21,7 +24,7 @@ set_option linter.unusedSectionVars false
 
 theorem two_dvd_card_of_A6 {S : Type*} [Group S] (eS : S ≃* alternatingGroup (Fin 6)) :
     2 ∣ Nat.card S := by
-  rw [Nat.card_congr eS.toEquiv, a6sq_card]
+  rw [Nat.card_congr eS.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   norm_num
 
 theorem a6_inner_diagonal_false {τ : Tag} (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E8)
@@ -174,7 +177,7 @@ theorem a6_E6_graph_coset_core_false
   refine false_of_hom_A6 ((e₁.trans e₂).symm.trans eS) hp
     (e4RootSL2 k p e) (fun s => hc ▸ e4RootSL2_mem_rationalRootGroup k p e hAK s) ?_ ?_
   · rw [← map_one (e4RootSL2 k p e)]
-    exact fun h => neg_one_ne_one_SL2 (ringChar_fixSubfield_ne_two hk _) (hinj h)
+    exact fun h => ExcSelector.neg_one_ne_one_sl2 (ringChar_fixSubfield_ne_two hk _) (hinj h)
   · rw [← map_one (e4RootSL2 k p e)]
     exact fun h => CFSG.LocalAnalysis.SteinbergCA.uSL_one_ne_one_and_ne_neg_one.1 (hinj h)
 

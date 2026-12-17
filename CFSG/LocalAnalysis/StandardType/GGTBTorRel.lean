@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRest
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 @[expose] public section
 
@@ -11,15 +13,18 @@ open CFSG CFSG.Assembly
 def ggFoldD (n : ℕ) : Matrix (Fin (n - 1)) (Fin (n - 1)) ℤ :=
   Matrix.of fun i j =>
     if j.val + 2 = n then
-      CartanMatrix.D n ⟨i.val, by have := i.isLt; omega⟩ ⟨n - 2, by have := i.isLt; omega⟩ +
-        CartanMatrix.D n ⟨i.val, by have := i.isLt; omega⟩ ⟨n - 1, by have := i.isLt; omega⟩
-    else CartanMatrix.D n ⟨i.val, by have := i.isLt; omega⟩ ⟨j.val, by have := j.isLt; omega⟩
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨i.val, by have := i.isLt; omega⟩
+          ⟨n - 2, by have := i.isLt; omega⟩ +
+        (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨i.val, by have := i.isLt; omega⟩
+            ⟨n - 1, by have := i.isLt; omega⟩
+    else (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨i.val, by have := i.isLt; omega⟩
+        ⟨j.val, by have := j.isLt; omega⟩
 
 theorem ggFoldD_eq {n : ℕ} (hn : 4 ≤ n) : ggFoldD n = CartanMatrix.B (n - 1) := by
   ext i j
   have hi := i.isLt
   have hj := j.isLt
-  simp only [ggFoldD, CartanMatrix.D, CartanMatrix.B, Matrix.of_apply, Fin.ext_iff]
+  simp only [ggFoldD, D_apply', CartanMatrix.B, Matrix.of_apply, Fin.ext_iff]
   split_ifs <;> omega
 
 def ggFoldCartan {n k : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (rep : Fin k → Fin n)

@@ -28,7 +28,7 @@ theorem centric_of_isAGMember {G : Type*} [Group G] [Finite G] {T D : Subgroup G
     intro d hd
     exact (hc d hd).symm
   have hRN : oddCoreIn (Subgroup.normalizer (D : Set G)) ≤ Subgroup.normalizer (D : Set G) :=
-    oddCoreIn_le _
+    E3.oddCoreIn_le _
   have htRD : t ∈ ((oddCoreIn (Subgroup.normalizer (D : Set G)) : Set G) * (D : Set G)) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hRN]
     exact hCD htC

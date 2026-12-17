@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BHeartCoord
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -40,19 +41,12 @@ private lemma T_conj (f : Equiv.Perm (Fin 8)) (a b c : Fin 8) :
 private lemma T_inv : ∀ a b c : Fin 8, a ≠ b → a ≠ c → b ≠ c → (T a b c)⁻¹ = T a c b := by
   decide +kernel
 
-private lemma extPerm_six : ∀ σ : Equiv.Perm (Fin 6), extPerm σ 6 = 6 ∧ extPerm σ 7 = 7 := by
-  decide +kernel
-
 private lemma extPerm_cast : ∀ (σ : Equiv.Perm (Fin 6)) (i : Fin 6),
     extPerm σ (cast6 i) = cast6 (σ i) := by
   decide +kernel
 
 private lemma extPerm_T : ∀ a b c : Fin 6,
     extPerm (Equiv.swap a b * Equiv.swap b c) = T (cast6 a) (cast6 b) (cast6 c) := by
-  decide +kernel
-
-private lemma a6_transitive : ∀ u v : Fin 6,
-    ∃ g : Equiv.Perm (Fin 6), Equiv.Perm.sign g = 1 ∧ g u = v := by
   decide +kernel
 
 private lemma exists_third : ∀ a b : Fin 8, a.val < 6 → b.val < 6 → a ≠ b →
@@ -138,14 +132,14 @@ private lemma T67_mem {H : Subgroup (Equiv.Perm (Fin 8))}
     have hv3 : (x⁻¹ d).val ≠ 7 := fun h => h3 (Fin.ext h)
     omega
   intro u
-  obtain ⟨g, hgsign, hgu⟩ := a6_transitive ⟨(x⁻¹ d).val, hu0⟩ u
+  obtain ⟨g, hgsign, hgu⟩ := exists_alt_perm_map ⟨(x⁻¹ d).val, hu0⟩ u
   have hgH : extPerm g ∈ H := h6 g (Equiv.Perm.mem_alternatingGroup.mpr hgsign)
   have hconj2 := T_conj (extPerm g) 6 7 (x⁻¹ d)
   have hcast : cast6 ⟨(x⁻¹ d).val, hu0⟩ = x⁻¹ d := by simp [cast6]
   have h2 : extPerm g (x⁻¹ d) = cast6 u := by
     rw [← hcast, extPerm_cast, hgu]
   have heq : extPerm g * T 6 7 (x⁻¹ d) * (extPerm g)⁻¹ = T 6 7 (cast6 u) := by
-    obtain ⟨hs6, hs7⟩ := extPerm_six g
+    obtain ⟨hs6, hs7⟩ := sec5b_extPerm_apply_six g
     rw [hconj2, hs6, hs7, h2]
   have hh : extPerm g * T 6 7 (x⁻¹ d) * (extPerm g)⁻¹ ∈ H :=
     H.mul_mem (H.mul_mem hgH hmem) (H.inv_mem hgH)
@@ -219,8 +213,8 @@ theorem sec5b_alt8_le {H : Subgroup (Equiv.Perm (Fin 8))}
   rw [← Equiv.Perm.closure_three_cycles_eq_alternating]
   rw [Subgroup.closure_le]
   intro σ hσ
-  obtain ⟨a, ha⟩ := hσ.isCycle.nonempty_support
-  have hnodup := hσ.nodup_iff_mem_support.mpr ha
+  obtain ⟨a, ha⟩ := hσ.isCycle.nonempty_supportFinset
+  have hnodup := hσ.nodup_iff_mem_supportFinset.mpr ha
   have ha1 : a ≠ σ a := by
     intro hh
     have hmem : a ∈ [σ a, σ (σ a)] := by
@@ -240,7 +234,7 @@ theorem sec5b_alt8_le {H : Subgroup (Equiv.Perm (Fin 8))}
       exact hh
     exact (List.nodup_cons.mp (List.nodup_cons.mp hnodup).2).1 hmem
   have heq : σ = T a (σ a) (σ (σ a)) := by
-    have := hσ.eq_swap_mul_swap_iff_mem_support.mpr ha
+    have := hσ.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
     simpa [T] using this
   rw [heq]
   exact hTall a (σ a) (σ (σ a)) ha1 ha2 h12

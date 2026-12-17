@@ -519,12 +519,10 @@ private theorem quadratic_basis {K : Type} [Field K] [CharP K 2] {V : Type*} [Ad
 
 end EightCert
 
-private theorem card_GF8 : Fintype.card GF8 = 8 := by decide +kernel
-
 private noncomputable def fieldEquiv {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 8) : GF8 ≃+* K := by
   letI : Fintype K := Fintype.ofFinite K
-  exact FiniteField.ringEquivOfCardEq (by rw [card_GF8, Fintype.card_eq_nat_card, hK])
+  exact FiniteField.ringEquivOfCardEq (by rw [AGLEmbedding.KFactProofs.G28.SU.fintype_card_gf8, Fintype.card_eq_nat_card, hK])
 
 private def decomp (x : GF8) : List GF8 :=
   (if x.toNat &&& 1 = 1 then [GF8.ofNat' 1] else []) ++

@@ -36,8 +36,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2005
-public import Certificates.Certificate2022
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
@@ -90,7 +88,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -104,12 +101,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -121,6 +115,21 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -212,7 +221,7 @@ theorem l34Lemma53_of_inputs (hS : SchreierFor Blueprint.Catalog)
   have htL : t ∈ centralizer (L : Set G) := mem_centralizer_iff.mpr fun l hl =>
     mem_centralizer_singleton_iff.mp (hLt hl)
   have htK : t ∈ coreActionKernel L := by
-    refine mem_coreActionKernel.mpr ⟨mem_normalizer_of_commute fun l hl =>
+    refine mem_coreActionKernel.mpr ⟨sec35_mem_normalizer_of_comm fun l hl =>
       ((mem_centralizer_iff.mp htL) l hl).symm, fun j hj => ?_⟩
     rw [show j⁻¹ * t⁻¹ * j * t = 1 by
       have h := (mem_centralizer_iff.mp htL) j hj
@@ -292,15 +301,15 @@ theorem l34Lemma53_of_inputs (hS : SchreierFor Blueprint.Catalog)
     · exact hlwZ (by rw [hwah, h1, ← mul_assoc, inv_mul_cancel, one_mul]; exact hhZ)
   obtain ⟨hA, hAc⟩ := elemTwo_zpowers_sup hw2 hB hwB hwn
   have hAL : zpowers w ⊔ (zpowers l ⊔ zpowers t) ≤ L ⊔ zpowers t :=
-    sup_le (zpowers_le.mpr (mem_sup_left hwL))
-      (sup_le (zpowers_le.mpr (mem_sup_left hlL)) le_sup_right)
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hwL))
+      (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hlL)) le_sup_right)
   have hWA : wGroup (zpowers w ⊔ (zpowers l ⊔ zpowers t)) = ⊥ :=
     hW8' _ ⟨hA, by rw [hAc, hBc, Nat.card_zpowers, hto]⟩ (Or.inl hAL)
   have huB : u ∈ zpowers l ⊔ zpowers t := by
     rcases hlu with rfl | rfl
-    · exact mem_sup_left (mem_zpowers _)
-    · have h := mul_mem (mem_sup_right (inv_mem (mem_zpowers t)) : t⁻¹ ∈ zpowers (t * u) ⊔
-        zpowers t) (mem_sup_left (mem_zpowers (t * u)))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · have h := mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers t)) : t⁻¹ ∈ zpowers (t * u) ⊔
+        zpowers t) (Subgroup.mem_sup_left (mem_zpowers (t * u)))
       simpa only [inv_mul_cancel_left] using h
   have hUT : zpowers u ⊔ zpowers t ≤ zpowers w ⊔ (zpowers l ⊔ zpowers t) :=
     (sup_le (zpowers_le.mpr huB) le_sup_right).trans le_sup_right
@@ -371,7 +380,7 @@ theorem exists_involution_not_mem_zStarIn {L : Subgroup G}
   subst this
   apply hne₁
   have hc : QuotientGroup.mk' (pPrimeCore 2 ↥L) w' ∈ center (↥L ⧸ pPrimeCore 2 ↥L) := by
-    rw [Sol78.fusionZStar_eq_comap] at hw'
+    rw [GrS4.fusionZStar_eq_comap_pPrimeCore] at hw'
     exact hw'
   rw [hfw] at hc
   have hm : y₁ ∈ Y ⊓ π.ker := Subgroup.mem_inf.mpr ⟨hy₁, hker ▸ hc⟩
@@ -399,11 +408,11 @@ theorem l34UnbalancingSetNonempty_of_inputs (hS : SchreierFor Blueprint.Catalog)
   set u := n⁻¹ * l₀ * n with hudef
   have huL : u ∈ L := (mem_normalizer_iff.mp (inv_mem hn) l₀).mp hl₀L |> fun h => by
     simpa [hudef] using h
-  have hu : orderOf u = 2 := by rw [hudef, GSLit.orderOf_conj_inv, hl₀o]
+  have hu : orderOf u = 2 := by rw [hudef, FeitThompson.Proofs.orderOf_conj_eq, hl₀o]
   have huZ : u ∉ zStarIn L := by
     intro hZ
     apply hl₀Z
-    have hZN := normalizer_le_normalizer_map_of_characteristic L (Open.fusionZStar L) hn
+    have hZN := normalizer_le_normalizer_map_characteristic L (Open.fusionZStar L) hn
     have h1 := (mem_normalizer_iff.mp hZN u).mp hZ
     have e : n * u * n⁻¹ = l₀ := by rw [hudef]; group
     rw [e] at h1
@@ -412,11 +421,11 @@ theorem l34UnbalancingSetNonempty_of_inputs (hS : SchreierFor Blueprint.Catalog)
     huZ (inf_coreActionKernel_le_zStarIn L (mem_inf.mpr ⟨huL, hK⟩))
   have htL : t ∈ centralizer (L : Set G) := mem_centralizer_iff.mpr fun l hl =>
     mem_centralizer_singleton_iff.mp (hLt hl)
-  obtain ⟨-, u₁, hu₁, hu₁X⟩ := h53 u huS hu huK (mem_sup_left huL)
+  obtain ⟨-, u₁, hu₁, hu₁X⟩ := h53 u huS hu huK (Subgroup.mem_sup_left huL)
   refine ⟨u₁, ?_, ?_, hu₁X⟩
   · rcases hu₁ with rfl | rfl
-    · exact mem_sup_left (mem_inf.mpr ⟨huS, huL⟩)
-    · exact mul_mem (mem_sup_left (mem_inf.mpr ⟨huS, huL⟩)) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨huS, huL⟩)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨huS, huL⟩)) (Subgroup.mem_sup_right (mem_zpowers t))
   · rcases hu₁ with rfl | rfl
     · exact hu
     · have hu2 : u * u = 1 := by rw [← pow_two, ← hu, pow_orderOf_eq_one]
@@ -432,7 +441,7 @@ theorem l34UnbalancingSetNonempty_of_inputs (hS : SchreierFor Blueprint.Catalog)
         have : u = t⁻¹ := eq_inv_of_mul_eq_one_left h1
         apply huK
         rw [this]
-        refine inv_mem (mem_coreActionKernel.mpr ⟨mem_normalizer_of_commute fun l hl =>
+        refine inv_mem (mem_coreActionKernel.mpr ⟨sec35_mem_normalizer_of_comm fun l hl =>
           ((mem_centralizer_iff.mp htL) l hl).symm, fun j hj => ?_⟩)
         have h := (mem_centralizer_iff.mp htL) j hj
         rw [show j⁻¹ * t⁻¹ * j * t = 1 by

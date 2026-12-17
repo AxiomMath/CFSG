@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpOrderL
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpCard
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecChar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecConf
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public noncomputable section
 
@@ -25,7 +27,7 @@ theorem fixed_component_models {K : Type} [Field K] [Finite K] {n p f' : ℕ} (h
         ∃ j, f' = 2 * j ∧ CentralModel p .PSp n j L := by
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, -, -⟩ :=
     (CatalogueBSymplecticRepresentation.odd_symplectic_automorphism_semilinear_representation
-      (GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK) (by omega : 2 ≤ n)).2.2 α hα2 hα1
+      (ringChar_ne_two_of_card hp hp2 hK) (by omega : 2 ≤ n)).2.2 α hα2 hα1
   by_cases hσ : σ = 1
   ·
     have hαA : α = conjAut n K A := by rw [hα, hσ, map_one, mul_one]
@@ -58,14 +60,14 @@ theorem false_of_fixed_twoComponent {K : Type} [Field K] [Finite K] {n p f' f : 
     rcases hX with ⟨h, -⟩ | ⟨h, -⟩
     · exact GSThmB.X10Rec.isSimpleGroup_of_lieModel_psp h5 h
     · exact isSimpleGroup_of_lieModel_psl (by norm_num) h
-  have hZO := GSThmB.X10Rec.center_eq_pPrimeCore hq hs
+  have hZO := GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq hs
   have hZ : ∀ z ∈ L, (∀ y ∈ L, z * y = y * z) → z * z = 1 → z = 1 := by
     intro z hzL hzc hzz
     exact congrArg Subtype.val (eq_one_of_mem_center hZO (z := ⟨z, hzL⟩)
       (mem_center_iff.2 fun y => Subtype.ext (hzc y y.2).symm) (Subtype.ext hzz))
   have hY : ∀ {t : StatedLieTag} {m e : ℕ}, LieModel (L ⧸ pPrimeCore 2 L) t m p e →
       LieModel (L ⧸ center L) t m p e := fun h =>
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm h
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm h
   rcases fixed_component_models hp hp2 hK hadm hn hα2 hα1 ⟨hq, hsub⟩ hZ with
     ⟨-, h⟩ | ⟨-, h⟩ | ⟨he, -, h⟩ | ⟨j, hj, -, h⟩
   ·
@@ -116,7 +118,7 @@ theorem cf81X10RowSpHigh : GSThmB.CF81X10RowSpHigh := by
   let eL := L.equivMapOfInjective Φ.toMonoidHom Φ.injective
   have htr : ∀ {t : StatedLieTag} {m e' : ℕ}, LieModel (L ⧸ pPrimeCore 2 L) t m p e' →
       LieModel (L.map Φ.toMonoidHom ⧸ pPrimeCore 2 (L.map Φ.toMonoidHom)) t m p e' := fun h =>
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eL (pPrimeCore_map_iso 2 eL)) h
   refine ⟨fun hX => ?_, fun h4 hX => ?_⟩
   · by_contra h4

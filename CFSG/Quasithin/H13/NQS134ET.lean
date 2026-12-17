@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQS134ES
 public import CFSG.Quasithin.H13.NQS134EH
 public import CFSG.Quasithin.H13.NQS134EJ
 public import CFSG.Quasithin.H13.NQS134EQ
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem false_l32 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hz := D.zV1
   have hzL := D.zL
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨C₀⟩ := exists_l3Coords hnat
   obtain ⟨C, hCB⟩ := C₀.exists_conj_eq D.Wirr.2.2.1 (S.h13.sylow.1.to_le inf_le_left)
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inl hK3))
@@ -79,11 +80,11 @@ theorem false_l32 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     exact D.z_ne_one (hc0 h (l3_fix_all _ hfix))
   have hzz : z * z = 1 := by rw [← pow_two]; exact D.z_sq
   have hzVZ := U3.s134_zV_mem_Z S
-  have hzT : z ∈ T := (U3.s134_Z_le_center T hz.2).1
-  have hzCT : z ∈ centralizer (T : Set G) := (U3.s134_Z_le_center T hz.2).2
-  have hzVCT : S.zV ∈ centralizer (T : Set G) := (U3.s134_Z_le_center T hzVZ).2
+  have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hz.2).1
+  have hzCT : z ∈ centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hz.2).2
+  have hzVCT : S.zV ∈ centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hzVZ).2
   have hzVz : S.zV * z = z * S.zV :=
-    mem_centralizer_iff.1 hzCT _ (U3.s134_Z_le_center T hzVZ).1
+    mem_centralizer_iff.1 hzCT _ (SzF53B2.B2Base.zb_le_S T hzVZ).1
   obtain ⟨w₀, hw₀W, hw₀c⟩ : ∃ w₀ ∈ W, w₀ = S.zV ∨ w₀ = z * S.zV := by
     have h1 := hZW hzVZ
     rw [hcZ] at h1
@@ -117,7 +118,7 @@ theorem false_l32 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     intro p
     by_cases hp : p = 0
     · exact ⟨1, one_mem W, C.c_one.trans hp.symm⟩
-    · obtain ⟨γ', hγ'⟩ := l3_trans p l3e1 hp l3e1_ne_zero
+    · obtain ⟨γ', hγ'⟩ := L3.act_trans p l3e1 hp l3e1_ne_zero
       obtain ⟨g, -, hgγ⟩ := C.image_K γ'⁻¹
       refine ⟨(g : G) * w₀ * (g : G)⁻¹, (mem_normalizer_iff.mp g.2 w₀).mp hw₀W, ?_⟩
       rw [C.conj' g ⟨w₀, hw₀W⟩, hgγ, hcw₀, ← hγ', L3.act_inv_act]
@@ -125,7 +126,7 @@ theorem false_l32 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
       ∃ g ∈ normalizer (W : Set G), g * c * g⁻¹ = S.zV ∨ g * c * g⁻¹ = z * S.zV := by
     intro c hc hc1 _
     have hp : C.c ⟨c, hc⟩ ≠ 0 := fun h => hc1 (hc0 hc h)
-    obtain ⟨γ, hγ⟩ := l3_trans _ l3e1 hp l3e1_ne_zero
+    obtain ⟨γ, hγ⟩ := L3.act_trans _ l3e1 hp l3e1_ne_zero
     obtain ⟨g, -, hgγ⟩ := C.image_K γ
     refine ⟨g, g.2, ?_⟩
     have h1 := C.conj' g ⟨c, hc⟩
@@ -175,10 +176,10 @@ theorem false_l32 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     exact hx _ ((hmemU u huW).1 hu)
   have hPU : P ≤ normalizer (U : Set G) := by
     refine sup_le ?_ ?_
-    · refine A5.le_normalizer_of_forall_conj_mem fun x hx u hu => ?_
+    · refine CFSG.le_normalizer_of_conj fun x hx u hu => ?_
       obtain ⟨⟨y, hyP, rfl⟩, -⟩ := mem_inf.1 hx
       exact hconjU y (fun p hp => ell_P2 _ hyP p hp) u hu
-    · refine A5.le_normalizer_of_forall_conj_mem fun t ht u hu => ?_
+    · refine CFSG.le_normalizer_of_conj fun t ht u hu => ?_
       exact hconjU ⟨t, D.TW ht⟩ (fun p hp => ell_P2 _ (l3B_le_P2 _ (hTB' ⟨t, D.TW ht⟩ ht)) p hp)
         u hu
   have hCw₀ := centralizer_le_of_wtP_ne S hz hzL huniq h1222 hw₀V hw₀1 hw₀w

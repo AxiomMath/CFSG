@@ -9,33 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_sl4_cba3_exists_ne_one_fixed_of_pgroup {A : Type*} [Group A] [Finite A]
-    {p : ℕ} [hp : Fact p.Prime] (hA : IsPGroup p A) (hA1 : 1 < Nat.card A)
-    {Y : Subgroup (MulAut A)} (hY : IsPGroup p Y) :
-    ∃ a : A, a ≠ 1 ∧ ∀ y ∈ Y, (y : MulAut A) a = a := by
-  classical
-  have hmod := hY.card_modEq_card_fixedPoints A
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    omega
-  have hpA : Nat.card A ≡ 0 [MOD p] := by
-    rw [hn, Nat.modEq_zero_iff_dvd]
-    exact dvd_pow_self p hn0
-  have hfix : Nat.card (MulAction.fixedPoints Y A) ≡ 0 [MOD p] := hmod.symm.trans hpA
-  have h1 : (1 : A) ∈ MulAction.fixedPoints Y A := fun y => map_one (y : MulAut A)
-  have hcard : 1 < Nat.card (MulAction.fixedPoints Y A) := by
-    have hpos : 0 < Nat.card (MulAction.fixedPoints Y A) :=
-      Nat.card_pos_iff.mpr ⟨⟨⟨1, h1⟩⟩, inferInstance⟩
-    have hdvd := Nat.modEq_zero_iff_dvd.mp hfix
-    have hle := Nat.le_of_dvd hpos hdvd
-    have := hp.out.two_le
-    omega
-  have hnt := Finite.one_lt_card_iff_nontrivial.mp hcard
-  obtain ⟨⟨a, ha⟩, ha1⟩ := exists_ne (⟨1, h1⟩ : MulAction.fixedPoints Y A)
-  exact ⟨a, fun h0 => ha1 (Subtype.ext h0), fun y hy => ha ⟨y, hy⟩⟩
-
 theorem s16h_sl4_cba3_E9_of_fixed
     (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig1)
     (hJP : K_JonesParshallH1) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
@@ -72,7 +45,7 @@ theorem s16h_sl4_cba3_E9_of_fixed
     s16h_sl4_cba3_three_fixes_v1 D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ
       hbad hrow hZ4 hxM hxn hZ0
   let V₁ : Subgroup G := v1Sub D.M ⊥ V hV L
-  have hV1le : V₁ ≤ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV
+  have hV1le : V₁ ≤ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV
   have hV1ne : V₁ ≠ ⊥ := by
     obtain ⟨q, hqne⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hZ
     have hqW : (q : Vtil ⊥ V hV) ∈ wTil ⊥ V hV L := (Subgroup.mem_inf.1 q.2).1
@@ -125,12 +98,12 @@ theorem s16h_sl4_cba3_E9_of_fixed
     exact Finite.one_lt_card_iff_nontrivial.mpr ⟨v, 1, hvne⟩
   let N : Subgroup G := Subgroup.normalizer (V₁ : Set G)
   have hTN : D.T ≤ N :=
-    D.sylowM.le.trans (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV)
+    D.sylowM.le.trans (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV)
   let Y : Subgroup (MulAut ↥V₁) :=
     (D.T.subgroupOf N).map (Subgroup.normalizerMonoidHom (H := V₁))
   have hYp : IsPGroup 2 Y := (D.sylowM.isPGroup.comap_subtype).map _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha1, hafix⟩ := s16h_sl4_cba3_exists_ne_one_fixed_of_pgroup hV1p hV1gt hYp
+  obtain ⟨a, ha1, hafix⟩ := exists_ne_one_fixed_of_pgroup hV1p hV1gt hYp
   let v : G := (a : G)
   have hvV : v ∈ V := hV1le a.2
   let w : Vtil ⊥ V hV := mkTil ⊥ V hV (IntMod.mk hV ⟨v, hvV⟩)

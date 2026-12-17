@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBinary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyAction
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,7 +115,7 @@ theorem suzuki_irreducible_normalizer_excludes
   · intro A hA0 hAel hAN
     have hAsq : ∀ x ∈ A, x * x = 1 := fun x hx => by
       rw [← pow_two]; exact hAel.2 x hx
-    have hAL : A ≤ L := hP2 A (isPGroup_two_of_mul_self_eq_one A hAsq) hAN
+    have hAL : A ≤ L := hP2 A (isPGroup_two_of_forall_sq A hAsq) hAN
     let A₀ : Subgroup (suzukiGroup a K) := (A.subgroupOf L).map θ.toMonoidHom
     have hA₀mem : ∀ g, g ∈ A₀ ↔ ∃ x : ↥L, (x : MulAut W) ∈ A ∧ θ x = g := by
       intro g

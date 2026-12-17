@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.L2.FixedCentralizer
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90
 public import CFSG.GH74.GLS.IVK.L2.TwoAdic
 public import CFSG.GH74.GLS.IVK.L2.DihedralAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -93,7 +94,7 @@ theorem center_P_sq_eq_one (hF : L2Field F) (N : L2Notation e) (hR : ∃ f ∈ N
       obtain ⟨x, rfl⟩ := φP.surjective y
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hc x]
     have h1 : φP c ≠ 1 := fun h => hc1 (φP.injective (by rw [h, map_one]))
-    have := DihedralAux.eq_r_half_of_central hkeven hk4 hφc h1
+    have := eq_r_half_of_central hkeven hk4 hφc h1
     apply φP.injective
     rw [map_mul, this, DihedralGroup.r_mul_r, map_one, DihedralGroup.one_def]
     congr 1

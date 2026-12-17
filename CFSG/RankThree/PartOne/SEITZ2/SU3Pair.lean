@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SEITZ2.SU3Main
 public import CFSG.RankThree.PartOne.SEITZ2.SU3Stab
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxUnitary
 public import CFSG.RankThree.PartOne.CTP.StdBlocks
+import CFSG.Mathlib.Algebra.Field.Subfield.Defs
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 section Frame
 
 variable {K : Type} [Field K] [CharP K 2] {σ : K ≃+* K}
-
-omit [CharP K 2] in
-theorem single_mem_of_mem {k : Subfield K} {n : ℕ} (j i : Fin n) {c : K} (hc : c ∈ k) :
-    (Pi.single j c : Fin n → K) i ∈ k := by
-  rcases eq_or_ne i j with rfl | h
-  · simpa using hc
-  · rw [Pi.single_eq_of_ne h]
-    exact k.zero_mem
 
 theorem exists_rational_frame {k : Subfield K} {ω : K} (hωk : ω ∈ k) (hω1 : ω ≠ 1)
     (hωn : σ ω * ω = 1) :
@@ -38,12 +31,12 @@ theorem exists_rational_frame {k : Subfield K} {ω : K} (hωk : ω ∈ k) (hω1 
     W.hypA_succ_succ 0, W.hypB_succ_succ 0, ?_⟩
   · intro i
     rw [WittData.hypA, Pi.add_apply]
-    exact k.add_mem (single_mem_of_mem _ _ k.one_mem) (single_mem_of_mem _ _ k.one_mem)
+    exact k.add_mem (pi_single_mem _ _ k.one_mem) (pi_single_mem _ _ k.one_mem)
   · intro i
     rw [WittData.hypB, Pi.smul_apply, smul_eq_mul, Pi.add_apply]
     exact k.mul_mem (k.inv_mem (k.sub_mem k.one_mem hωk))
-      (k.add_mem (single_mem_of_mem _ _ k.one_mem)
-        (single_mem_of_mem _ _ (k.mul_mem k.one_mem hωk)))
+      (k.add_mem (pi_single_mem _ _ k.one_mem)
+        (pi_single_mem _ _ (k.mul_mem k.one_mem hωk)))
   · simp only [WittData.hypA_zero, WittData.hypA_one, WittData.hypB_zero, WittData.hypB_one]
     have : (1 : K) * ((1 - ω)⁻¹ * (W.u * ω)) - W.u * (1 - ω)⁻¹ = -W.u := by
       field_simp
@@ -64,10 +57,6 @@ variable {f f₀ : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 theorem SUid_eq_unitarySU (h : UnitaryFieldData 2 f K) (n : ℕ) :
     SUid (unitaryInvolution K 2 f) n = unitarySU 2 f K n :=
   SUid_eq_statedSU h.card_eq_sq n
-
-theorem unitaryInvolution_eq_bar (h : UnitaryFieldData 2 f K) (c : K) :
-    unitaryInvolution K 2 f c = h.bar c := by
-  rw [unitaryInvolution_apply, h.bar_apply]
 
 omit [Finite K] [CharP K 2] in
 theorem coordEmbed_mulVec_single_two (X : Matrix (Fin 2) (Fin 2) K) :

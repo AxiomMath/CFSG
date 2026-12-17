@@ -14,11 +14,11 @@ section Cert
 
 theorem f_le_centralizer (hP : Nat.card ↥P1408 = 177408000) :
     wordSubgroupP fWords ≤ centralizer ({pZ₁} : Set ↥P1408) :=
-  (r0Facts hP).f_le_centralizer
+  (Certificates.certificate441665 hP).f_le_centralizer
 
 theorem f_iso (hP : Nat.card ↥P1408 = 177408000) :
     Nonempty (↥(wordSubgroupP fWords) ≃* alternatingGroup (Fin 5)) :=
-  (r0Facts hP).f_iso
+  (Certificates.certificate441665 hP).f_iso
 
 section Coordinates
 

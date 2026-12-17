@@ -84,7 +84,7 @@ theorem normalizer_le_img9_of_pGroup {D : Data G} {L D₃ A H : Subgroup G}
     rw [← hBmap]
     exact Subgroup.map_mono hB'le_P₁
   have hP₁GM : P₁G ≤ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hBuniq hBP₁G hP₁Gpg
   have hP₁Guniq : P₁G ∈ uniqueSet D.M :=
     CFSG.LocalAnalysis.RankThreeUC.mem_uniqueSet_of_le hBuniq hBP₁G hP₁GM

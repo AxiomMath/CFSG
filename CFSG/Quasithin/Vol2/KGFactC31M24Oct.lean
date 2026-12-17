@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31M24Set
 public import CFSG.Quasithin.Vol2.KGFactC31NatSec
 public import CFSG.Quasithin.Vol2.KGFactC31Blk
 public import CFSG.Quasithin.Vol2.KGFactC31M24Nor
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,8 +32,8 @@ theorem conj_gen {k : ℕ} {ws : List (List ℤ)} {masks : List (List ℕ)} {v :
   have h1 := List.all_eq_true.mp h _ hmem
   beta_reduce at h1
   simp only [List.getElem_map, tab_eq] at h1
-  have hT : Rep 24 (toTable (wordG gensG ws[j])) (wordG gensG ws[j]) := rep_toTable hn24 _
-  have h2 := conj_of_masksOK hn24 hbs hT h1 i
+  have hT : Rep 24 (toTable (wordG gensG ws[j])) (wordG gensG ws[j]) := rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 _
+  have h2 := conj_of_masksOK GH74.GLS.C3.Layer1.Bk.M12.hn24 hbs hT h1 i
   apply Subtype.ext
   rw [List.getD_eq_getElem _ _ hj]
   show wordG gensG ws[j] * ((v i : G₀) : Equiv.Perm (Fin 24)) * (wordG gensG ws[j])⁻¹ = _
@@ -68,7 +70,7 @@ theorem not_isPGroup_sl4 : ¬ IsPGroup 2 ↥(CFSG.Assembly.LowTwoRank.StatedSL 4
   intro h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  rw [E16.card_statedSL4] at hk
+  rw [StatedAPI.card_statedSL_four_zmod_two] at hk
   have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 20160)
   have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
   omega
@@ -106,14 +108,14 @@ theorem concl_octad
     have h1 := card_range_eq Subgroup.le_normalizer (E16.eNHom hvA hNN) hker
     rw [hRc, hNc] at h1
     rw [← MonoidHom.range_eq_top]
-    exact Subgroup.eq_top_of_card_eq _ (by rw [E16.card_statedSL4]; omega)
+    exact Subgroup.eq_top_of_card_eq _ (by rw [StatedAPI.card_statedSL_four_zmod_two]; omega)
   have : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) :=
     E16.isSimpleGroup_statedSL4
   have hM₀N := h.hM₀R
   have hsupN : M₀ ⊔ R ≤ Subgroup.normalizer (R : Set A) := sup_le hM₀N Subgroup.le_normalizer
   have hnorm : Subgroup.normalizer (R : Set A) ≤
       Subgroup.normalizer ((M₀ ⊔ R : Subgroup A) : Set A) := fun n hn =>
-    mem_normalizer_sup (h.normal_in_normalizer hn) hn
+    mem_normalizer_sup' (h.normal_in_normalizer hn) hn
   have hMR : M₀ ⊔ R = Subgroup.normalizer (R : Set A) := by
     rcases simple_of_surj _ hsurj hker (M₀ ⊔ R) le_sup_right hsupN hnorm with h1 | h1
     · exact absurd (le_sup_left.trans h1.le hy) hyR
@@ -146,7 +148,7 @@ theorem concl_octad
     have h1 := card_range_eq hRM₀ (E16.eNHom hvA hM₀N') hker₀
     rw [hRc, hcM₀] at h1
     rw [← MonoidHom.range_eq_top]
-    exact Subgroup.eq_top_of_card_eq _ (by rw [E16.card_statedSL4]; omega)
+    exact Subgroup.eq_top_of_card_eq _ (by rw [StatedAPI.card_statedSL_four_zmod_two]; omega)
   have hO : pCoreOf 2 M₀ = R := pCoreOf_eq_of_surj hRM₀ h.hR2 _ hsurj₀ hker₀
     (noNormalTwo_of_simple not_isPGroup_sl4)
   have hpk : CFSG.pCore 2 ↥M₀ = (E16.eNHom hvA hM₀N').ker := by

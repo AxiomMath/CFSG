@@ -71,7 +71,7 @@ theorem exists_mem_secondLayer (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut
     rw [MulAction.compHom_smul_def, MulAut.smul_def]
     exact map_one (φ a)
   obtain ⟨q, hqfix, hqne⟩ :=
-    (E3.isPGroup_of_isElemAbelian2 hA).exists_fixed_point_of_prime_dvd_card_of_fixed_point
+    (IsElemAbelian2.isPGroup hA).exists_fixed_point_of_prime_dvd_card_of_fixed_point
       (W ⧸ F) hcard hone
   obtain ⟨w, hw⟩ := QuotientGroup.mk_surjective q
   refine ⟨w, ?_, ?_⟩
@@ -86,21 +86,12 @@ theorem exists_mem_secondLayer (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut
 
 theorem fixV_ne_bot [Nontrivial W] (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)}
     (hA : IsElemAbelian2 A) : fixV A ≠ ⊥ := by
-  obtain ⟨m, -, hm1, hm⟩ := B1.exists_fixed_ne_one hW (E3.isPGroup_of_isElemAbelian2 hA)
+  obtain ⟨m, -, hm1, hm⟩ := B1.exists_fixed_ne_one hW (IsElemAbelian2.isPGroup hA)
     (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _) fun h => by
       obtain ⟨x, hx⟩ := exists_ne (1 : W)
       exact hx ((Subgroup.eq_bot_iff_forall _).1 h x (Subgroup.mem_top x))
   intro h
   exact hm1 ((Subgroup.eq_bot_iff_forall _).1 h m (mem_fixV.2 hm))
-
-omit [Finite W] in
-theorem fixV_ne_top {A : Subgroup (MulAut W)} (hA : A ≠ ⊥) : fixV A ≠ ⊤ := by
-  intro h
-  apply hA
-  rw [Subgroup.eq_bot_iff_forall]
-  intro a ha
-  ext w
-  exact mem_fixV.1 (h ▸ Subgroup.mem_top w) a ha
 
 theorem two_pow_mQuot_stabAt_le {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A)
     {U : Subgroup W} {w : W} (hw : ∀ a ∈ A, a w * w⁻¹ ∈ U) :
@@ -126,7 +117,7 @@ theorem two_pow_mQuot_stabAt_le {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A
   calc
     2 ^ E3.mQuot A (stabAt A w)
         = (stabAt A w).relIndex A :=
-          (E3.relIndex_eq_two_pow (E3.isPGroup_of_isElemAbelian2 hA) (stabAt A w)).symm
+          (E3.relIndex_eq_two_pow (IsElemAbelian2.isPGroup hA) (stabAt A w)).symm
     _ = ((stabAt A w).subgroupOf A).index := rfl
     _ = (MulAction.stabilizer A w).index := by rw [hstab]
     _ = (MulAction.orbit A w).ncard := MulAction.index_stabilizer A w

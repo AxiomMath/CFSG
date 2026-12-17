@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.Unique
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,10 +23,6 @@ open scoped commutatorElement IsMulCommutative
     (∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤) ∧
       Nat.card B * Nat.card (fixV B) ≤ Nat.card V ∧ P (Nat.card V)
 
-theorem zmodTwo_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 section Bin
 
 variable {Q : Type} [AddCommGroup Q] [Module (ZMod 2) Q]
@@ -35,7 +33,7 @@ variable {Q : Type} [AddCommGroup Q] [Module (ZMod 2) Q]
   add_mem' ha hb := J.mul_mem ha hb
   zero_mem' := J.one_mem
   smul_mem' c q hq := by
-    rcases zmodTwo_cases c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · simp only [zero_smul, Set.mem_ofPred_eq]
       exact J.one_mem
     · simpa only [one_smul] using hq
@@ -130,10 +128,6 @@ theorem card_binTop [Finite Q] :
     Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 end Bin
-
-theorem natCard_submodule_eq {W' : Type} [AddCommGroup W'] [Module (ZMod 2) W'] [Finite W']
-    (S : Submodule (ZMod 2) W') : Nat.card ↥S = 2 ^ finrank (ZMod 2) ↥S := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 section Section
 
@@ -439,7 +433,7 @@ theorem commOn_quot_of_secCrit [Finite G] [Finite W] (ρ : Representation (ZMod 
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.E7RowNF
 public import CFSG.LocalAnalysis.StandardType.FS81.E7RowDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -99,17 +101,13 @@ theorem hSeven_commute_t1 {A : Matrix (Fin 8) (Fin 8) (ZMod 3)} (hA : A ∈ hSev
   simp only [sgnOn, Finset.mem_singleton, this]
   ring
 
-theorem zmod3_neg_eq (a : ZMod 3) : -a = a + a := by
-  revert a
-  decide
-
 theorem t1_act_eq (v : Coords 8) : Gen.t1.act v = v + v 1 • Pi.single 1 1 := by
   funext k
   by_cases hk : k = 1
   · subst hk
     simp only [Gen.act, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul,
       mul_one]
-    exact zmod3_neg_eq _
+    exact E6Dep.zmod_neg_eq_add _
   · simp [Gen.act, hk]
 
 theorem eq_smul_e1_of_t1 {w : Coords 8} (hw : Gen.t1.act w = -w) : w = w 1 • Pi.single 1 1 := by

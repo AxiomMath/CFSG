@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.Background.D2Basic
 public import CFSG.Quasithin.Background.G2SL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,14 +17,10 @@ section SL2
 
 variable {F : Type*} [Field F]
 
-theorem inv_lower_left (k : SL(2, F)) : (k⁻¹).1 1 0 = -k.1 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  simp
-
 theorem conj_mem_Rg {k t : SL(2, F)} (hk : k.1 1 0 = 0) (ht : t ∈ Rg F) :
     k * t * k⁻¹ ∈ Rg F := by
   obtain ⟨c, rfl⟩ := mem_Rg.1 ht
-  have hdet := det_eq_one' k
+  have hdet := entries_det k
   have hk' : (k : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hk
   rw [hk', mul_zero, sub_zero] at hdet
   refine mem_Rg.2 ⟨(k : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * c, ?_⟩
@@ -103,12 +100,6 @@ theorem mul_self_eq_one [CharP F 2] (hRG : R ≤ Gm)
   have h : e' (⟨r, hRG hr⟩ * ⟨r, hRG hr⟩) = 1 := by rw [map_mul, ← hb, e12_mul_self]
   have h' : (⟨r, hRG hr⟩ * ⟨r, hRG hr⟩ : ↥Gm) = 1 := e'.injective (by rw [h, map_one])
   exact congrArg Subtype.val h'
-
-theorem mem_stabSub_of_forall {D : Subgroup U} {g : MulAut U} (h1 : ∀ d ∈ D, g d ∈ D)
-    (h2 : ∀ d ∈ D, g⁻¹ d ∈ D) : g ∈ stabSub D := fun u => by
-  refine ⟨fun hu => ?_, h1 u⟩
-  have h := h2 _ hu
-  rwa [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply] at h
 
 theorem mul_inv_mem_fixV [CharP F 2] (hU : ∀ u : U, u ^ 2 = 1) (hRG : R ≤ Gm)
     (he' : ∀ x : ↥Gm, (x : MulAut U) ∈ R ↔ e' x ∈ Rg F)
@@ -207,12 +198,12 @@ theorem exists_eq_mul_apply [CharP F 2] (hU : ∀ u : U, u ^ 2 = 1) (hRG : R ≤
   have hS : S = ⊤ := by
     refine eq_top_of_R_conj he' S (fun y hy => ?_) fun y hy => ?_
     · exact Subgroup.mem_subgroupOf.2
-        (mem_stabSub_of_forall (hRD _ hy) (hRD _ (inv_mem hy)))
+        (LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hRD _ hy) (hRD _ (inv_mem hy)))
     · rw [← hx, Subgroup.mem_subgroupOf]
       have hinv : ((x * y * x⁻¹ : ↥Gm) : MulAut U)⁻¹ =
           (x : MulAut U) * (y : MulAut U)⁻¹ * (x : MulAut U)⁻¹ := by
         simp [mul_assoc]
-      refine mem_stabSub_of_forall (fun d hd => ?_) fun d hd => ?_
+      refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (fun d hd => ?_) fun d hd => ?_
       · exact hRD' _ hy d hd
       · rw [hinv]
         exact hRD' _ (inv_mem hy) d hd

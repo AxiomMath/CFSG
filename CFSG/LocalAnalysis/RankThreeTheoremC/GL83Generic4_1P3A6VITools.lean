@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,60 +12,9 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem a6vi_map_conj_zpowers (g w : G) :
-    (zpowers w).map (MulAut.conj g).toMonoidHom = zpowers (g * w * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-theorem a6vi_map_conj_mul (g h : G) (L : Subgroup G) :
-    (L.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      L.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext w
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem a6vi_map_conj_injective (g : G) :
-    Function.Injective fun L : Subgroup G => L.map (MulAut.conj g).toMonoidHom :=
-  Subgroup.map_injective (fun _ _ h => (MulAut.conj g).injective h)
-
-theorem a6vi_map_conj_le {Q L : Subgroup G} {g : G} (hg : g ∈ normalizer (Q : Set G))
-    (hL : L ≤ Q) : L.map (MulAut.conj g).toMonoidHom ≤ Q := by
-  rintro _ ⟨w, hw, rfl⟩
-  exact (mem_normalizer_iff.mp hg w).mp (hL hw)
-
-theorem a6vi_mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ normalizer (H : Set G) → g ∈ normalizer (K : Set G) →
-      ∀ w ∈ H ⊔ K, g * w * g⁻¹ ∈ H ⊔ K := by
-    intro g hH hK w hw
-    have hle : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun h hh => ?_) (fun k hk => ?_)
-      · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left ((mem_normalizer_iff.mp hH h).mp hh)
-      · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right ((mem_normalizer_iff.mp hK k).mp hk)
-    have := hle hw
-    simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨key g hH hK w, fun hw => ?_⟩
-  have := key g⁻¹ (inv_mem hH) (inv_mem hK) _ hw
-  simpa [mul_assoc] using this
-
-theorem a6vi_isPGroup_zpowers {u : G} {e : ℕ} (hu : u ^ (3 ^ e) = 1) :
-    IsPGroup 3 (zpowers u) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hu)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
-
-theorem a6vi_zpowers_conj_congr {a b : G} (h : zpowers a = zpowers b) (g : G) :
-    zpowers (g * a * g⁻¹) = zpowers (g * b * g⁻¹) := by
-  rw [← a6vi_map_conj_zpowers, ← a6vi_map_conj_zpowers, h]
-
 theorem a6vi_zpowers_of_conj {a b g : G} (h : zpowers (g * a * g⁻¹) = zpowers (g * b * g⁻¹)) :
     zpowers a = zpowers b := by
-  rw [← a6vi_map_conj_zpowers, ← a6vi_map_conj_zpowers] at h
+  rw [← spw_zpowers_conj, ← spw_zpowers_conj] at h
   exact a6vi_map_conj_injective g h
 
 theorem a6vi_exists_cube_root [Finite G] {Z : Subgroup G} (hZc : IsCyclic Z) (hZp : IsPGroup 3 Z)

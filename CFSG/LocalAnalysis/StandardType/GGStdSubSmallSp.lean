@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallSpSiegel
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallSymplectic
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallTypeA
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem ggStdSubTwoTorusElt_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.
     rw [hA₁, ← Nat.card_congr ((A.map e.toMonoidHom).equivMapOfInjective
       _ (LargeEvenSpGroup K m).subtype_injective).toEquiv,
       ← Nat.card_congr (A.equivMapOfInjective _ e.injective).toEquiv]
-  obtain ⟨P, hP, hconj⟩ := exists_conj_eq_range_spTorusGL hp2 (natCast_ne_zero_of_charTwo hp hp2)
+  obtain ⟨P, hP, hconj⟩ := exists_conj_eq_range_spTorusGL hp2 (natCast_ne_zero_of_odd hp hp2)
     hζo hζ (Subgroup.map_subtype_le _) hA₁e (hcard₁ ▸ hr)
   set Pg : LargeEvenSpGroup K m := ⟨P, hP⟩ with hPg
   set Φ : LargeEvenProj (LargeEvenSpGroup K m) ≃* StatedSp m K :=

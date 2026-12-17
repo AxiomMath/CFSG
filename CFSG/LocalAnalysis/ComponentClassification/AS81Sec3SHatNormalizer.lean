@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatLift
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatConjX
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,7 +85,7 @@ theorem sec3SHatNormalizer_of
         rintro _ ⟨m, rfl⟩ hcomm
         exact hT.smul_N0_of_comm_X0 h17 hinner hCBz m hcomm) ⟨k, rfl⟩
   have hnNU : n ∈ normalizer (((Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G) : Subgroup G) : Set G) := by
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨u, hu, rfl⟩
     exact hT.conj_mem_U_of_smul ⟨n, hn⟩ (hall ⟨n, hn⟩) hu
   have hnz : n * z = z * n := (mem_centralizer_iff.mp hn.1 z H.z_mem_Zs).symm

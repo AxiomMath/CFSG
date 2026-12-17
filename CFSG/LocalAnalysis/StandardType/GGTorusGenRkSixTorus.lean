@@ -10,24 +10,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
-    (D : GL (Fin d) K)
-    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
-    {t v : Fin d → K}
-    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
-    (s : ↥(unitarySU 2 n K d))
-    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
-    conjN D hD s = s := by
-  refine Subtype.ext ?_
-  rw [coe_conjN]
-  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
-    refine Units.ext ?_
-    simp only [Units.val_mul]
-    rw [hDt, hs]
-    exact Matrix.commute_diagonal t v
-  rw [hcomm]
-  group
-
 private theorem commute_of_diag {K : Type} [Field K]
     {x y : ↥(unitarySU 2 1 K 6)}
     (hx : ∃ v : Fin 6 → K, ((x : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = diagonal v)
@@ -137,14 +119,6 @@ private theorem isPGroup_two_of_hZ {L' : Type} [Group L'] {Z : Subgroup L'}
   obtain ⟨k, hk⟩ := ((hZ (z : L')).mp z.2).2
   exact ⟨k, Subtype.ext (by simp only [Subgroup.coe_pow, hk, Subgroup.coe_one])⟩
 
-private theorem not_dvd_card_of_isPGroup_two {Z : Type*} [Group Z] [Finite Z]
-    (hZ2 : IsPGroup 2 Z) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card Z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hpdvd
-  obtain ⟨m, hm⟩ := hZ2.exists_card_eq
-  have hpdvd2 : p ∣ 2 := hp.dvd_of_dvd_pow (hm ▸ hpdvd)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd2)
-
 private theorem mem_of_map_of_pElement {p : ℕ} {L' G : Type} [Group L'] [Group G] [Finite L']
     (π : L' →* G) (Z : Subgroup L') [Z.Normal]
     (hker : π.ker = Z)
@@ -170,7 +144,7 @@ private theorem mem_of_map_of_pElement {p : ℕ} {L' G : Type} [Group L'] [Group
     apply Subtype.ext
     apply Subtype.ext
     simp only [Subgroup.coe_pow, hm, Subgroup.coe_one]
-  have hCK : ¬ p ∣ Nat.card πK.ker := not_dvd_card_of_isPGroup_two hK2 hp hp2
+  have hCK : ¬ p ∣ Nat.card πK.ker := LieType.CentralExt.not_dvd_card_of_isPGroup_two hK2 hp hp2
   have hπKk : πK ⟨k, hkK⟩ = u := by
     change π k = u
     exact hkπ
@@ -184,7 +158,7 @@ private theorem mem_of_map_of_pElement {p : ℕ} {L' G : Type} [Group L'] [Group
       intro z hz
       exact ((hZ z).mp hz).1
     · rw [hker]
-      exact not_dvd_card_of_isPGroup_two (isPGroup_two_of_hZ hZ) hp hp2
+      exact LieType.CentralExt.not_dvd_card_of_isPGroup_two (isPGroup_two_of_hZ hZ) hp hp2
     · rw [show π ((x : K) : L') = πK x from rfl, hxπ, hπKk]
       exact hℓ'.symm
     · exact ⟨m, (Subgroup.orderOf_coe x).trans hm⟩
@@ -217,7 +191,7 @@ theorem pLift_block_torus_props
   have hZ2 : IsPGroup 2 ↥Z := isPGroup_two_of_hZ hZ
   have hCker : ¬ p ∣ Nat.card (QuotientGroup.mk' Z).ker := by
     rw [QuotientGroup.ker_mk']
-    exact not_dvd_card_of_isPGroup_two hZ2 hp hp2
+    exact LieType.CentralExt.not_dvd_card_of_isPGroup_two hZ2 hp hp2
   have hcen : (QuotientGroup.mk' Z).ker ≤ Subgroup.center L' := by
     rw [QuotientGroup.ker_mk']
     intro z hz
@@ -264,7 +238,7 @@ theorem pLift_block_torus_props
     intro e he
     obtain ⟨t, D, hD, hDt, hact⟩ := hdiag ⟨e, he⟩
     obtain ⟨v, hv⟩ := hxdiag
-    have hconjfix : conjN D hD x = x := conjN_eq_self_of_diag D hD hDt x hv
+    have hconjfix : conjN D hD x = x := GGQ2CentPort.conjN_eq_self_of_diag D hD hDt x hv
     have hadiag := hact x ℓ' hπ
     rw [hconjfix] at hadiag
     have horderL : orderOf (L'.normalizerMonoidHom ⟨e, hE he⟩ ℓ') = orderOf ℓ' := by

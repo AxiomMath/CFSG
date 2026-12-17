@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate1322008
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofON
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 
 public noncomputable section
 
@@ -102,7 +103,7 @@ theorem isE27_sup_zpowers
     (hc : Nat.card F = 9) (hz : F ⊓ zpowers zG = ⊥) : Late.IsE27 (F ⊔ zpowers zG) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ : CFSG.Open.IsElemAbelian 3 (zpowers zG) :=
-    Sec4.Res417Five.isElemAbelian_zpowers_of_cube relG.xcube
+    Quasithin.SBd19F.isElemAbelian_zpowers_of_cube relG.xcube
   have hA : CFSG.Open.IsElemAbelian 3 (F ⊔ zpowers zG) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hF hZ fun a _ b hb => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
@@ -117,7 +118,7 @@ theorem isE27_sup_zpowers
     obtain ⟨n, hn⟩ := hp.exists_card_eq
     have hle : F < F ⊔ zpowers zG := by
       refine lt_of_le_of_ne le_sup_left fun h => ?_
-      have hzF : zG ∈ F := h ▸ mem_sup_right (mem_zpowers zG)
+      have hzF : zG ∈ F := h ▸ Subgroup.mem_sup_right (mem_zpowers zG)
       have : zG ∈ F ⊓ zpowers zG := ⟨hzF, mem_zpowers zG⟩
       rw [hz, mem_bot] at this
       exact relG.x1 this

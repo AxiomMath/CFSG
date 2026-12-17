@@ -354,17 +354,6 @@ theorem modFive_eq_zero_of_mem_stabVec_rep_three
     rw [map_zsmul, hsingle i]
     exact smul_zero (v i)
 
-private theorem ncard_isRoot_eq_72 :
-    Set.ncard {α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α} = 72 := by
-  have hset : {α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α} = {α | α ∈ e6RootList} := by
-    ext α
-    simp [isRoot_iff_mem_e6RootList]
-  have hset' : {α : Fin Tag.E6.rank → ℤ | α ∈ e6RootList} = ↑e6RootList.toFinset := by
-    ext α
-    simp
-  rw [hset, hset', Set.ncard_coe_finset]
-  decide +kernel
-
 theorem modFive_eq_zero_of_ncard_kerRoots_eq_eighteen
     {x : X3} (hx : (kerRoots x).ncard = 18)
     (μ : (Fin Tag.E6.rank → ℤ) →+ ZMod 5) {w : WeylGroup Tag.E6} (hw : w ∈ stabVec x)
@@ -375,7 +364,7 @@ theorem modFive_eq_zero_of_ncard_kerRoots_eq_eighteen
       have hk : kerRoots (0 : X3) = {α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α} := by
         ext α
         simp [kerRoots, pairVec]
-      rw [hk, ncard_isRoot_eq_72]
+      rw [hk, LocalAnalysis.GLTheoremA.K155X.l154_ncard_isRoot_E6]
     rw [h72] at hx
     norm_num at hx
   obtain ⟨k, g, hkx⟩ := exists_smul_reps x hx0
@@ -424,7 +413,7 @@ theorem modFive_eq_zero_of_ncard_rootCharKernel_eq_eighteen
     have hk : rootCharKernel (1 : Fin Tag.E6.rank → Lˣ) = {α | IsRoot Tag.E6 α} := by
       ext α
       simp [rootCharKernel, rootChar]
-    rw [hk, ncard_isRoot_eq_72] at h18
+    rw [hk, LocalAnalysis.GLTheoremA.K155X.l154_ncard_isRoot_E6] at h18
     norm_num at h18
   obtain ⟨x, hx0, hxchar⟩ := exists_vec_of_cube_roots a ha3 ha1
   have hx : (kerRoots x).ncard = 18 := by

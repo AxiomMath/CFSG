@@ -38,3 +38,37 @@ theorem mem_d4B_iff (g : D) : g ∈ d4B ↔ g • pt0 = pt0 ∧ g • line0 = li
   rfl
 
 end CFSG.Quasithin.D4Hex
+
+end
+
+namespace CFSG.Quasithin.D4Hex
+
+public theorem pt0_mem_base_line : pt0 ∈ line0 :=
+  Finset.mem_insert_self _ _
+
+end CFSG.Quasithin.D4Hex
+
+namespace CFSG.Quasithin.Background.Harris.R1.D4Vert
+open CFSG.Quasithin
+open CFSG.Quasithin.D4Hex
+
+public theorem B_le_N : d4B ≤ d4N := inf_le_right
+
+end CFSG.Quasithin.Background.Harris.R1.D4Vert
+
+namespace CFSG.Quasithin.Background.Harris.R1.D4Vert
+open CFSG.Quasithin
+open CFSG.Quasithin.D4Hex
+
+public theorem B_le_H : d4B ≤ d4H := inf_le_left
+
+end CFSG.Quasithin.Background.Harris.R1.D4Vert
+
+namespace CFSG.Quasithin.D4Hex
+open CFSG.LargeExtraspecial.S63
+open CFSG.Quasithin
+
+public theorem mem_d4H_iff_comm (x : D) : x ∈ d4H ↔ x * d4z = d4z * x :=
+  Subgroup.mem_centralizer_singleton_iff
+
+end CFSG.Quasithin.D4Hex

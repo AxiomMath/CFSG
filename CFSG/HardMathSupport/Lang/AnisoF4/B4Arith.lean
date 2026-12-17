@@ -27,21 +27,21 @@ theorem factorization_ordF4_le_ordBC {P q : ℕ} (hP : P.Prime) (hP5 : 5 ≤ P) 
     ring
   have hf12 : (q ^ 12 - 1).factorization P = (q ^ 4 - 1).factorization P := by
     rw [hdiv12, Nat.factorization_mul (hnz 4 (by norm_num))
-      (by positivity), Finsupp.add_apply, hf0 _ hndvd, add_zero]
+      (by positivity), add_apply, hf0 _ hndvd, add_zero]
   have hF4 : (CFSG.Open.ordF4 q).factorization P = (q ^ 12 - 1).factorization P +
       (q ^ 8 - 1).factorization P := by
     unfold CFSG.Open.ordF4
     rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero (by positivity)
       (hnz 12 (by norm_num))) (hnz 8 (by norm_num))) (hnz 6 (by norm_num))) (hnz 2 (by norm_num)),
-      Finsupp.add_apply, hf0 _ h2, add_zero,
+      add_apply, hf0 _ h2, add_zero,
       Nat.factorization_mul (mul_ne_zero (mul_ne_zero (by positivity)
       (hnz 12 (by norm_num))) (hnz 8 (by norm_num))) (hnz 6 (by norm_num)),
-      Finsupp.add_apply, hf0 _ h6, add_zero,
+      add_apply, hf0 _ h6, add_zero,
       Nat.factorization_mul (mul_ne_zero (by positivity)
       (hnz 12 (by norm_num))) (hnz 8 (by norm_num)),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_mul (by positivity) (hnz 12 (by norm_num)),
-      Finsupp.add_apply, hf0 _ (hpq 24), zero_add]
+      add_apply, hf0 _ (hpq 24), zero_add]
   have hprod : ∏ i ∈ Finset.Icc 1 4, (q ^ (2 * i) - 1) =
       (q ^ 2 - 1) * (q ^ 4 - 1) * (q ^ 6 - 1) * (q ^ 8 - 1) := by
     simp [Finset.prod_Icc_succ_top]
@@ -54,15 +54,15 @@ theorem factorization_ordF4_le_ordBC {P q : ℕ} (hP : P.Prime) (hP5 : 5 ≤ P) 
     rw [hN, hprod, Nat.factorization_mul (by positivity)
       (mul_ne_zero (mul_ne_zero (mul_ne_zero (hnz 2 (by norm_num))
       (hnz 4 (by norm_num))) (hnz 6 (by norm_num))) (hnz 8 (by norm_num))),
-      Finsupp.add_apply, hf0 _ (by simpa using hpq (4 * 4)), zero_add,
+      add_apply, hf0 _ (by simpa using hpq (4 * 4)), zero_add,
       Nat.factorization_mul (mul_ne_zero (mul_ne_zero (hnz 2 (by norm_num))
       (hnz 4 (by norm_num))) (hnz 6 (by norm_num))) (hnz 8 (by norm_num)),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_mul (mul_ne_zero (hnz 2 (by norm_num))
       (hnz 4 (by norm_num))) (hnz 6 (by norm_num)),
-      Finsupp.add_apply, hf0 _ h6, add_zero,
+      add_apply, hf0 _ h6, add_zero,
       Nat.factorization_mul (hnz 2 (by norm_num)) (hnz 4 (by norm_num)),
-      Finsupp.add_apply, hf0 _ h2, zero_add]
+      add_apply, hf0 _ h2, zero_add]
   have hg : Nat.gcd 2 (q - 1) ∣ N := by
     have h1 : Nat.gcd 2 (q - 1) ∣ q - 1 := Nat.gcd_dvd_right _ _
     have h2' : q - 1 ∣ q ^ 2 - 1 := by

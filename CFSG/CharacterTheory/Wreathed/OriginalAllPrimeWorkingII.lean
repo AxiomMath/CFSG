@@ -191,7 +191,7 @@ theorem wreathedSetting_workingHypothesisII
     · exact fun h => hab (hainv.symm.trans (inv_eq_of_mul_eq_one_right h))
   have hdvd := orderOf_dvd_natCard (⟨a⁻¹ * b, hmem⟩ : CFSG.oddCore H)
   rw [Subgroup.orderOf_mk, horder] at hdvd
-  exact (Nat.not_even_iff_odd.mpr (CFSG.ABGTheoremB.odd_card_oddCore H))
+  exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H))
     (even_iff_two_dvd.mpr hdvd)
 
 end CFSG.Wreathed.OriginalAllPrime

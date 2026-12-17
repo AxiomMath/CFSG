@@ -5,6 +5,14 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34SzComp
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -53,51 +61,6 @@ theorem mem_normalizer_of_cjSub_eq {N : Subgroup G} {g : G} (h : cjSub g N = N) 
     g ∈ Subgroup.normalizer (N : Set G) :=
   Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
 
-omit [Finite G] in
-theorem mem_cComp_cjSub {H K : Subgroup G} (hK : K ∈ cComp H) {g : G} (hg : g ∈ H) :
-    cjSub g K ∈ cComp H := by
-  have h1 := cComp_map_mulEquiv (MulAut.conj g) hK
-  have h2 : H.map (MulAut.conj g).toMonoidHom = H := cjSub_self_of_mem hg
-  rw [h2] at h1
-  exact h1
-
-omit [Finite G] in
-theorem commute_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a :=
-  ((Subgroup.mem_centralizer_iff.mp
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha)) b hb).symm
-
-omit [Finite G] in
-theorem eq_one_of_forall_commute {K : Subgroup G} (hs : IsSimpleGroup ↥K)
-    (hnab : ∃ a b : ↥K, a * b ≠ b * a) {x : G} (hx : x ∈ K) (hc : ∀ y ∈ K, x * y = y * x) :
-    x = 1 := by
-  have hZ := center_eq_bot_of_simple' hs hnab
-  have hxZ : (⟨x, hx⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hc y y.2).symm
-  rw [hZ, Subgroup.mem_bot] at hxZ
-  exact congrArg Subtype.val hxZ
-
-omit [Finite G] in
-theorem nonabelian_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hnab : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hnab
-  refine ⟨e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul]
-  exact h
-
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {p : ℕ} {A B : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian p A) (hB : CFSG.Assembly.IsElemAbelian p B)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : CFSG.Assembly.IsElemAbelian p (A ⊔ B) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {x : G} (hx : orderOf x = p) :
-    CFSG.Assembly.IsElemAbelian p (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers (hx ▸ pow_orderOf_eq_one x)
-
 theorem le_pRank_top_of_le {p k : ℕ} (hp : 1 < p) {H E : Subgroup G} (hEH : E ≤ H)
     (hE : CFSG.Assembly.IsElemAbelian p E) (hk : Nat.card E = p ^ k) :
     k ≤ CFSG.Assembly.pRank p (⊤ : Subgroup ↥H) := by
@@ -125,9 +88,9 @@ theorem three_le_pRank_of_three {p : ℕ} (hp : p.Prime) {H A₁ A₂ A₃ : Sub
   have hZ₂ : Subgroup.zpowers x₂ ≤ A₂ := Subgroup.zpowers_le.mpr h₂
   have hZ₃ : Subgroup.zpowers x₃ ≤ A₃ := Subgroup.zpowers_le.mpr h₃
   have hc₁₂ : ∀ a ∈ Subgroup.zpowers x₁, ∀ b ∈ Subgroup.zpowers x₂, a * b = b * a :=
-    fun a ha b hb => commute_of_commutator_eq_bot c₁₂ (hZ₁ ha) (hZ₂ hb)
-  have hE₁₂ := isElemAbelian_sup_of_commute (isElemAbelian_zpowers ho₁)
-    (isElemAbelian_zpowers ho₂) hc₁₂
+    fun a ha b hb => comm_of_commutator_eq_bot c₁₂ (hZ₁ ha) (hZ₂ hb)
+  have hE₁₂ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup (Fin253.isElemAbelian_zpowers ho₁)
+    (Fin253.isElemAbelian_zpowers ho₂) hc₁₂
   have hle₁₂ : Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ ≤ A₁ ⊔ A₂ := sup_le_sup hZ₁ hZ₂
   have hc₃ : ∀ a ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂, ∀ b ∈ Subgroup.zpowers x₃,
       a * b = b * a := by
@@ -136,10 +99,10 @@ theorem three_le_pRank_of_three {p : ℕ} (hp : p.Prime) {H A₁ A₂ A₃ : Sub
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp c₂₃)
     intro a ha b hb
     exact ((Subgroup.mem_centralizer_iff.mp (hcent (hle₁₂ ha))) b (hZ₃ hb)).symm
-  have hE := isElemAbelian_sup_of_commute hE₁₂ (isElemAbelian_zpowers ho₃) hc₃
+  have hE := LocalAnalysis.RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hE₁₂ (Fin253.isElemAbelian_zpowers ho₃) hc₃
   have hcard₁₂ : Nat.card ↥(Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) = p ^ 2 := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _
-      (fun b hb => mem_normalizer_of_forall_commute fun a ha => (hc₁₂ a ha b hb).symm)
+      (fun b hb => normalizer_of_commute fun a ha => (hc₁₂ a ha b hb).symm)
       (by
         rw [Subgroup.disjoint_def]
         intro x hx1 hx2
@@ -150,7 +113,7 @@ theorem three_le_pRank_of_three {p : ℕ} (hp : p.Prime) {H A₁ A₂ A₃ : Sub
   have hcard : Nat.card ↥(Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ ⊔ Subgroup.zpowers x₃) =
       p ^ 3 := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _
-      (fun b hb => mem_normalizer_of_forall_commute fun a ha => (hc₃ a ha b hb).symm)
+      (fun b hb => normalizer_of_commute fun a ha => (hc₃ a ha b hb).symm)
       (by
         rw [Subgroup.disjoint_def]
         intro x hx1 hx2
@@ -171,8 +134,8 @@ theorem cjSub_eq_or_eq_of_sqtk {H K : Subgroup G} (hsq : SQTKGroup ↥H) (hKc : 
   have hq : CFSG.IsQuasisimple ↥K := isQuasisimple_of_simple hs hnab
   have hqt := CFSG.LocalCores.isQuasisimple_of_mulEquiv (cjSubEquiv t K) hq
   have hqs := CFSG.LocalCores.isQuasisimple_of_mulEquiv (cjSubEquiv s K) hq
-  have hKt := mem_cComp_cjSub hKc ht
-  have hKs := mem_cComp_cjSub hKc hsH
+  have hKt := cjSub_mem_cComp hKc ht
+  have hKs := cjSub_mem_cComp hKc hsH
   have c₁₂ : ⁅K, cjSub t K⁆ = ⊥ :=
     (H13.cComp_eq_or_commutator_eq_bot_of_isQuasisimple hKc hKt hq hqt).resolve_left
       (Ne.symm hne)
@@ -183,24 +146,24 @@ theorem cjSub_eq_or_eq_of_sqtk {H K : Subgroup G} (hsq : SQTKGroup ↥H) (hKc : 
     (H13.cComp_eq_or_commutator_eq_bot_of_isQuasisimple hKt hKs hqt hqs).resolve_left
       (fun h3 => h2 h3.symm)
   have hss : IsSimpleGroup ↥(cjSub s K) := (MulEquiv.isSimpleGroup_congr (cjSubEquiv s K)).mp hs
-  have hnabs := nonabelian_of_mulEquiv (cjSubEquiv s K) hnab
+  have hnabs := nonab_of_mulEquiv (cjSubEquiv s K) hnab
   have d₁₂ : K ⊓ cjSub t K = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxK, hxt⟩
-    exact (Subgroup.mem_bot).mpr (eq_one_of_forall_commute hs hnab hxK fun y hy =>
-      (commute_of_commutator_eq_bot c₁₂ hy hxt).symm)
+    exact (Subgroup.mem_bot).mpr (E22N.plumb_eq_one_of_central hs hnab hxK fun y hy =>
+      (comm_of_commutator_eq_bot c₁₂ hy hxt).symm)
   have d₃ : cjSub s K ⊓ (K ⊔ cjSub t K) = ⊥ := by
     have hcent : K ⊔ cjSub t K ≤ Subgroup.centralizer (cjSub s K : Set G) :=
       sup_le (Subgroup.commutator_eq_bot_iff_le_centralizer.mp c₁₃)
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp c₂₃)
     rw [eq_bot_iff]
     rintro x ⟨hxs, hxN⟩
-    exact (Subgroup.mem_bot).mpr (eq_one_of_forall_commute hss hnabs hxs fun y hy =>
+    exact (Subgroup.mem_bot).mpr (E22N.plumb_eq_one_of_central hss hnabs hxs fun y hy =>
       ((Subgroup.mem_centralizer_iff.mp (hcent hxN)) y hy).symm)
   obtain ⟨p, hp, hpd, hp2⟩ : ∃ p, p.Prime ∧ p ∣ Nat.card ↥K ∧ p ≠ 2 := by
     by_contra hno
     push Not at hno
-    apply not_isPGroup_two_of_simple hs hnab
+    apply not_isPGroup_of_simple hs hnab
     refine IsPGroup.of_card (n := (Nat.card ↥K).primeFactorsList.length) ?_
     exact Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {d} hd hdd => hno d hd hdd
   have : Fact p.Prime := ⟨hp⟩
@@ -314,9 +277,9 @@ theorem pairCase_of (h : Hyp28 H T M V) (hJ : kerIn M H = ⊥) {K : Subgroup G}
   have : Group.IsPerfect ↥K := A36A.isPerfect_of_mem_cComp hKc
   have hnab : ∃ a b : ↥K, a * b ≠ b * a := by
     have : Nontrivial ↥K := hsK.toNontrivial
-    exact nonabelian_of_perfect_of_surjective (MonoidHom.id ↥K) Function.surjective_id
+    exact nonabelian_of_perfect_surjective (MonoidHom.id ↥K) Function.surjective_id
   have hq : CFSG.IsQuasisimple ↥K := isQuasisimple_of_simple hsK hnab
-  have hKt := mem_cComp_cjSub hKc htH
+  have hKt := cjSub_mem_cComp hKc htH
   have hKtH : cjSub t K ≤ H := le_of_mem_cComp hKt
   have hqt := CFSG.LocalCores.isQuasisimple_of_mulEquiv (cjSubEquiv t K) hq
   have hcomm : ⁅K, cjSub t K⁆ = ⊥ :=
@@ -324,12 +287,12 @@ theorem pairCase_of (h : Hyp28 H T M V) (hJ : kerIn M H = ⊥) {K : Subgroup G}
       (Ne.symm hne)
   have hst : IsSimpleGroup ↥(cjSub t K) :=
     (MulEquiv.isSimpleGroup_congr (cjSubEquiv t K)).mp hsK
-  have hnabt := nonabelian_of_mulEquiv (cjSubEquiv t K) hnab
+  have hnabt := nonab_of_mulEquiv (cjSubEquiv t K) hnab
   have hinf : K ⊓ cjSub t K = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxK, hxt⟩
-    exact (Subgroup.mem_bot).mpr (eq_one_of_forall_commute hsK hnab hxK fun y hy =>
-      (commute_of_commutator_eq_bot hcomm hy hxt).symm)
+    exact (Subgroup.mem_bot).mpr (E22N.plumb_eq_one_of_central hsK hnab hxK fun y hy =>
+      (comm_of_commutator_eq_bot hcomm hy hxt).symm)
   have horb : ∀ s ∈ H, cjSub s K = K ∨ cjSub s K = cjSub t K := fun s hs =>
     cjSub_eq_or_eq_of_sqtk h.sqtk hKc hsK hnab htH hne hs
   have hnorm : H ≤ Subgroup.normalizer ((K ⊔ cjSub t K : Subgroup G) : Set G) := by
@@ -348,7 +311,7 @@ theorem pairCase_of (h : Hyp28 H T M V) (hJ : kerIn M H = ⊥) {K : Subgroup G}
     · rw [h1, h2, sup_comm]
     · exact absurd (h1.trans h2.symm) hne'
   have hKN : K ≤ Subgroup.normalizer (cjSub t K : Set G) := fun a ha =>
-    mem_normalizer_of_forall_commute fun b hb => commute_of_commutator_eq_bot hcomm ha hb
+    normalizer_of_commute fun b hb => comm_of_commutator_eq_bot hcomm ha hb
   have hZ : ∀ x ∈ K ⊔ cjSub t K, (∀ y ∈ K ⊔ cjSub t K, x * y = y * x) → x = 1 := by
     intro x hx hc
     have hx' : x ∈ ((K ⊔ cjSub t K : Subgroup G) : Set G) := hx
@@ -356,9 +319,9 @@ theorem pairCase_of (h : Hyp28 H T M V) (hJ : kerIn M H = ⊥) {K : Subgroup G}
     obtain ⟨a, ha, b, hb, hab⟩ := hx'
     replace hab : a * b = x := hab
     subst hab
-    have ha1 : a = 1 := eq_one_of_forall_commute hsK hnab ha fun y hy => by
+    have ha1 : a = 1 := E22N.plumb_eq_one_of_central hsK hnab ha fun y hy => by
       have h1 := hc y (Subgroup.mem_sup_left hy)
-      have h2 : b * y = y * b := (commute_of_commutator_eq_bot hcomm hy hb).symm
+      have h2 : b * y = y * b := (comm_of_commutator_eq_bot hcomm hy hb).symm
       have h3 : a * y * b = y * a * b := by
         calc a * y * b = a * (y * b) := by group
           _ = a * (b * y) := by rw [h2]
@@ -366,7 +329,7 @@ theorem pairCase_of (h : Hyp28 H T M V) (hJ : kerIn M H = ⊥) {K : Subgroup G}
           _ = y * (a * b) := h1
           _ = y * a * b := by group
       exact mul_right_cancel h3
-    have hb1 : b = 1 := eq_one_of_forall_commute hst hnabt hb fun y hy => by
+    have hb1 : b = 1 := E22N.plumb_eq_one_of_central hst hnabt hb fun y hy => by
       have h1 := hc y (Subgroup.mem_sup_right hy)
       rw [ha1, one_mul] at h1
       exact h1
@@ -537,12 +500,6 @@ theorem autCard_star_of_kerIn_eq_bot (hJ : kerIn M H = ⊥) {X K : Subgroup G} (
   rw [← h1, ← h2, relIndex_star (by rw [hJ]; exact bot_le) (by rw [hJ]; exact bot_le)
     (inf_le_left.trans hXH)]
 
-omit [Finite G] in
-theorem isPSL_of_mulEquiv_gen {A B : Type} [Group A] [Group B] (e : A ≃* B) {n p f : ℕ}
-    (h : IsPSL n p f B) : IsPSL n p f A := by
-  obtain ⟨hadm, K, h1, h2, hK, ⟨g⟩⟩ := h
-  exact ⟨hadm, K, h1, h2, hK, ⟨e.trans g⟩⟩
-
 theorem exists_inverted_of_not_mem_pCore {X : Type} [Group X] [Finite X] {x : X}
     (hx2 : x ^ 2 = 1) (hx1 : x ≠ 1) (hxO : x ∉ CFSG.pCore 2 X) :
     ∃ c : X, ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ orderOf c = p ∧ x * c * x⁻¹ = c⁻¹ := by
@@ -616,7 +573,7 @@ theorem not_mem_pCore_of_simple {K : Subgroup G} (hs : IsSimpleGroup ↥K)
       show (CFSG.Open.pCore 2 ↥K).map K.subtype = K
       rw [h0, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     rw [hPK] at hP2
-    exact not_isPGroup_two_of_simple hs hnab hP2
+    exact not_isPGroup_of_simple hs hnab hP2
 
 theorem exists_isInIHTVC_of_pair_dihedral (h : Hyp28 H T M V) {K : Subgroup G} {t : G}
     (hP : PairCase H T K t) (hV : V = (V ⊓ K) ⊔ (V ⊓ cjSub t K))
@@ -648,7 +605,7 @@ theorem exists_isInIHTVC_of_pair_dihedral (h : Hyp28 H T M V) {K : Subgroup G} {
       _ = (V ⊓ cjSub t K) ⊔ Subgroup.zpowers v := sup_comm _ _
   exact ⟨_, h.isInIHTVC_of_dihedral (U := V ⊓ cjSub t K) inf_le_left hvV hVU
     (le_of_mem_cComp hP.comp c.2)
-    (fun u hu => commute_of_commutator_eq_bot hP.comm c.2 hu.2) hvc hp hp2 le_rfl
+    (fun u hu => comm_of_commutator_eq_bot hP.comm c.2 hu.2) hvc hp hp2 le_rfl
     (by rw [Subgroup.orderOf_coe, hcord, pow_one]) hn⟩
 
 theorem exists_isInIHTVC_of_l2two (hKG4 : KGL2OddTwo) (h : Hyp28 H T M V)
@@ -665,7 +622,7 @@ theorem exists_isInIHTVC_of_l2two (hKG4 : KGL2OddTwo) (h : Hyp28 H T M V)
   have hs : IsSimpleGroup ↥(star M H K) :=
     (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hK).2
   have hP := pairCase_of h hJ hKc hHK htT hne hs
-  have hK' : IsPSL 2 p 1 ↥K := isPSL_of_mulEquiv_gen (equivStarOfKerInEqBot hJ hKH) hK
+  have hK' : IsPSL 2 p 1 ↥K := SmithD37.isPSL_transfer (equivStarOfKerInEqBot hJ hKH) hK
   have hMK' := inf_eq_of_star_centralizer hJ hKH hMK
   have haut' : 8 < autCard T K := by rwa [autCard_star_of_kerIn_eq_bot hJ hTH hKH] at haut
   obtain ⟨hV, hVK⟩ := hKG4 G H T M K V t p h.minParabolic hJ htT hKH hne hP.norm hP.cent

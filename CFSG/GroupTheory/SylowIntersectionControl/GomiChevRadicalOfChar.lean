@@ -23,7 +23,7 @@ theorem chevParabolicRadicalSimple_of_overgroups {K : Type} [Group K] [Finite K]
     (hK : IsSimpleGroup K) (h : QuasithinUnique.Bridge.Over.Overgroups K) :
     ChevParabolicRadicalSimple K :=
   chevParabolicRadicalSimple_of_forall_charTwo hK fun S Y hSY hY =>
-    h _ Y (QuasithinUnique.isSylowTwoOf_top_of_sylow S) (le_normalizer.trans hSY) hY
+    h _ Y (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S) (le_normalizer.trans hSY) hY
 
 theorem chevParabolicRadicalSimple_of_ggNormalizerOvergroupsChar {K : Type} [Group K] [Finite K]
     (hK : IsSimpleGroup K) (h : StandardType.GGNormalizerOvergroupsChar 2 K) :

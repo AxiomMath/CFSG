@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.StandardType.GGIntCartanLeafKer
 import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
 import CFSG.LocalAnalysis.StandardType.GGDepAFrame
 import CFSG.LocalAnalysis.StandardType.GGResKnownGroup
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -19,16 +22,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem pjg_coxA_entry (m : ℕ) (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 :=
-  rfl
-
-private theorem pjg_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
 private lemma pjg_leaf_A11_zero {Λ : Type} {C : Matrix Λ Λ ℤ} (e : Fin 11 ≃ Λ)
     (hC : ∀ i j, C (e i) (e j) = CartanMatrix.A 11 i j) :
     ∃! c, c ≠ e 0 ∧ C (e 0) c ≠ 0 := by
@@ -36,7 +29,7 @@ private lemma pjg_leaf_A11_zero {Λ : Type} {C : Matrix Λ Λ ℤ} (e : Fin 11 �
   · intro h
     have := congrArg e.symm h
     simp at this
-  · rw [hC, pjg_cartanA_entry]
+  · rw [hC, pks_cartanA_entry]
     norm_num
   · intro y hy
     obtain ⟨hyne, hyC⟩ := hy
@@ -51,7 +44,7 @@ private lemma pjg_leaf_A11_zero {Λ : Type} {C : Matrix Λ Λ ℤ} (e : Fin 11 �
       apply hyC
       rw [← e.apply_symm_apply y, hC 0 (e.symm y)]
       exact h0
-    rw [pjg_cartanA_entry] at hneA
+    rw [pks_cartanA_entry] at hneA
     by_cases h0 : e.symm y = 0
     · exact absurd h0 hne0
     rw [ite_eq_right (fun h => h0 h.symm)] at hneA
@@ -71,7 +64,7 @@ private lemma pjg_leaf_A11_last {Λ : Type} {C : Matrix Λ Λ ℤ} (e : Fin 11 �
   · intro h
     have := congrArg e.symm h
     simp at this
-  · rw [hC, pjg_cartanA_entry]
+  · rw [hC, pks_cartanA_entry]
     norm_num
   · intro y hy
     obtain ⟨hyne, hyC⟩ := hy
@@ -86,7 +79,7 @@ private lemma pjg_leaf_A11_last {Λ : Type} {C : Matrix Λ Λ ℤ} (e : Fin 11 �
       apply hyC
       rw [← e.apply_symm_apply y, hC ⟨10, by norm_num⟩ (e.symm y)]
       exact h0
-    rw [pjg_cartanA_entry] at hneA
+    rw [pks_cartanA_entry] at hneA
     by_cases h0 : e.symm y = ⟨10, by norm_num⟩
     · exact absurd h0 hne0
     rw [ite_eq_right (fun h => h0 h.symm)] at hneA

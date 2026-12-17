@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OddFrNon
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Pair
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Tri
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

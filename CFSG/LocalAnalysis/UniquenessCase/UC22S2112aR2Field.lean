@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.CTP.SeitzL2
 import CFSG.RankThree.PartTwo.KFacts.AutKinds
 import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
 import CFSG.GH74.GLS.IVK.L2.BorelStd
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 

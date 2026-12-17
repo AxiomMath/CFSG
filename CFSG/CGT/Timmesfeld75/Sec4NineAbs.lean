@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec213
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem oddNormal_comm_of_le_normalizer {P : Subgroup K} (hP : IsElemAbelian 2 P
     ∀ n ∈ N, ∀ y ∈ P, y * n = n * y := by
   let _ : MulDistribMulAction P N :=
     MulDistribMulAction.compHom N (N.normalizerMonoidHom.comp (Subgroup.inclusion hPN))
-  have : Fact (IsPGroup 2 P) := ⟨isPGroup_two_of_isElemAbelian hP⟩
+  have : Fact (IsPGroup 2 P) := ⟨Quasithin.G92.isPGroup_two_of_elem hP⟩
   let _ : CommGroup P :=
     { (inferInstance : Group P) with mul_comm := fun a b => hP.1.is_comm.comm a b }
   have hncyc : ¬ IsCyclic P := by

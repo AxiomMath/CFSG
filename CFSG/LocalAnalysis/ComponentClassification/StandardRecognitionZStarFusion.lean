@@ -2,32 +2,20 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStarFourGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.StandardRecognition
 
 open Subgroup
-open CFSG.ClassicalInvolution (orderOf_conj_eq)
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-private theorem commutatorElement_mul_mul_of_commute {v a w b : G} (hva : Commute v a)
-    (hvw : Commute v w) (hvb : Commute v b) (hwa : Commute w a) (hwb : Commute w b) :
-    ⁅v * a, w * b⁆ = ⁅a, b⁆ := by
-  have hv : Commute v (a * w * b * a⁻¹) :=
-    ((hva.mul_right hvw).mul_right hvb).mul_right hva.inv_right
-  have hw : Commute w (a * b * a⁻¹ * b⁻¹) :=
-    ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc v * a * (w * b) * (v * a)⁻¹ * (w * b)⁻¹
-      = v * (a * w * b * a⁻¹) * v⁻¹ * (b⁻¹ * w⁻¹) := by group
-    _ = a * w * b * a⁻¹ * v * v⁻¹ * (b⁻¹ * w⁻¹) := by rw [hv.eq]
-    _ = a * w * b * a⁻¹ * b⁻¹ * w⁻¹ := by group
-    _ = w * (a * b * a⁻¹ * b⁻¹) * w⁻¹ := by rw [← hwa.eq]; group
-    _ = a * b * a⁻¹ * b⁻¹ * w * w⁻¹ := by rw [hw.eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem conj_mem_of_centralizer_le_sup_of_perfect {V A : Subgroup G}
     (hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hAC : A ≤ centralizer (V : Set G))
@@ -50,15 +38,11 @@ theorem conj_mem_of_centralizer_le_sup_of_perfect {V A : Subgroup G}
     obtain ⟨v₂, hv₂, x₂, hx₂, h₂⟩ := hsplit _ (hCVA (hg _ (hAC ha₂)))
     have hc : ∀ {v x : G}, v ∈ V → x ∈ A → Commute v x := fun hv hx =>
       mem_centralizer_iff.mp (hAC hx) _ hv
-    rw [← h₁, ← h₂, commutatorElement_mul_mul_of_commute (hc hv₁ hx₁) (hVab _ hv₁ _ hv₂)
+    rw [← h₁, ← h₂, y7c_commutator_mul_of_central (hc hv₁ hx₁) (hVab _ hv₁ _ hv₂)
       (hc hv₁ hx₂) (hc hv₂ hx₁) (hc hv₂ hx₂)]
     exact hperf ▸ commutator_mem_commutator hx₁ hx₂
   have := hle (hperf.symm ▸ ha)
   rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
-private theorem commutator_eq_self_of_perfect {A : Subgroup G} (hA : _root_.commutator A = ⊤) :
-    ⁅A, A⁆ = A := by
-  rw [← map_subtype_commutator, hA, ← MonoidHom.range_eq_map, subtype_range]
 
 theorem four_group_perfect_factor_forces_internal_fusion [Finite G] {t p : G}
     {K A : Subgroup G} (ht : orderOf t = 2) (hKH : K ≤ centralizer ({t} : Set G)) (htK : t ∈ K)
@@ -75,7 +59,7 @@ theorem four_group_perfect_factor_forces_internal_fusion [Finite G] {t p : G}
   obtain ⟨V, hV⟩ : ∃ V : Subgroup G, V = Subgroup.closure ({t, p} : Set G) := ⟨_, rfl⟩
   rw [← hV] at hVA
   have hp2 : orderOf p = 2 := by
-    rw [← hg, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, ht]
+    rw [← hg, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, ht]
   have htt : t * t = 1 := (sq t).symm.trans (orderOf_eq_prime_iff.mp ht).1
   have hpp : p * p = 1 := (sq p).symm.trans (orderOf_eq_prime_iff.mp hp2).1
   have htp : t * p = p * t := (mem_centralizer_singleton_iff.mp hpH).symm
@@ -105,13 +89,13 @@ theorem four_group_perfect_factor_forces_internal_fusion [Finite G] {t p : G}
   have hAC : A ≤ centralizer (V : Set G) := hVA ▸ le_sup_right
   have hbA : ∀ a ∈ A, b * a * b⁻¹ ∈ A := fun a ha =>
     conj_mem_of_centralizer_le_sup_of_perfect hVab hAC hVA.ge
-      (commutator_eq_self_of_perfect hAperf) hbC ha
+      (commutator_self_eq_of_commutator_eq_top hAperf) hbC ha
   obtain ⟨z₀, hz₀⟩ := exists_prime_orderOf_dvd_card' (G := A) 2 (even_iff_two_dvd.mp hAeven)
   have hz2 : orderOf (z₀ : G) = 2 := by rw [orderOf_coe, hz₀]
   have hzA : (z₀ : G) ∈ A := z₀.2
   obtain ⟨z', hz'⟩ : ∃ z' : G, b * z₀ * b⁻¹ = z' := ⟨_, rfl⟩
   have hz'A : z' ∈ A := hz' ▸ hbA _ hzA
-  have hz'2 : orderOf z' = 2 := by rw [← hz', orderOf_conj_eq, hz2]
+  have hz'2 : orderOf z' = 2 := by rw [← hz', Monster.GMS.orderOf_conj_aux, hz2]
   have hpz : p * z' = z' * p := mem_centralizer_iff.mp (hAC hz'A) p hpV
   have hpzH : p * z' ∈ centralizer ({t} : Set G) := mul_mem hpH (hKH (hAK hz'A))
   have hpzK : p * z' ∉ K := fun h => hpK (by

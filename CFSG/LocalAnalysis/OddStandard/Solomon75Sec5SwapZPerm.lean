@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapContraComp
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma34
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -194,7 +196,7 @@ theorem exists_diag_lift_two {B : Subgroup C} (hB : IsPComponent 2 B)
       have h1 := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) h
       rw [hmm, hmm] at h1
       exact hnej h1.symm
-    apply center_ne_top_of_isQuasisimple_aux hDq
+    apply StandardType.TwoThreeOrth.center_ne_top_of_isQuasisimple hDq
     rw [eq_top_iff]
     intro x _
     rw [Subgroup.mem_center_iff]
@@ -225,15 +227,15 @@ theorem exists_diag_lift_two {B : Subgroup C} (hB : IsPComponent 2 B)
       rw [e]
       group
     have hc1 : Commute (v : C ⧸ pPrimeCore 2 C) (j * w * j⁻¹) :=
-      commute_of_ne hK₁c hKjc (fun e => hnej e.symm) v.2 (conj_mem_map_conj w.2)
+      RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁c hKjc (fun e => hnej e.symm) v.2 (conj_mem_map w.2)
     have hc2 : Commute (v : C ⧸ pPrimeCore 2 C) (g * (j * w * j⁻¹) * g⁻¹) :=
-      commute_of_ne hK₁c hKjgc hKKjg v.2 (conj_mem_map_conj (conj_mem_map_conj w.2))
+      RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁c hKjgc hKKjg v.2 (conj_mem_map (conj_mem_map w.2))
     have hc3 : Commute (g * v * g⁻¹) (j * w * j⁻¹) :=
-      commute_of_ne hKgc hKjc (fun e => hnejg e.symm) (conj_mem_map_conj v.2)
-        (conj_mem_map_conj w.2)
+      RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hKgc hKjc (fun e => hnejg e.symm) (conj_mem_map v.2)
+        (conj_mem_map w.2)
     have hc4 : Commute (g * v * g⁻¹) (g * (j * w * j⁻¹) * g⁻¹) :=
-      commute_of_ne hKgc hKjgc hKgKjg (conj_mem_map_conj v.2)
-        (conj_mem_map_conj (conj_mem_map_conj w.2))
+      RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hKgc hKjgc hKgKjg (conj_mem_map v.2)
+        (conj_mem_map (conj_mem_map w.2))
     have hc := commute_mul_mul_of_commute hc1 hc2 hc3 hc4
     apply Subtype.ext
     show (y : C ⧸ pPrimeCore 2 C) * x = x * y
@@ -257,12 +259,6 @@ theorem le_oTwoPrimeOf_of_isPCompIn {H K M : Subgroup X} (hK : IsPCompIn 2 H K) 
   have hres : primeResidual 2 ↥K = ⊤ := ((pComponent_subgroupOf_iff 2 K H hK.1).1 hK.2).2.1
   exact (oTwoPrimeOf_eq_self_of_primeResidual hres).symm.le.trans (oTwoPrimeOf_mono hKM)
 
-omit [Finite X] in
-theorem mem_normalizer_oTwoPrimeOf {W : Subgroup X} {g : X} (hg : g ∈ normalizer (W : Set X)) :
-    g ∈ normalizer (oTwoPrimeOf W : Set X) :=
-  oTwoPrimeOf_normalizes (A := Subgroup.zpowers g) (H := W) (Subgroup.zpowers_le.2 hg)
-    (Subgroup.mem_zpowers g)
-
 theorem commutator_decomp_of_mirror_two {s r : X} {Zs : Subgroup X} (hsZs : s ∈ Zs)
     (hrs : r * s = s * r)
     (hL34 : oTwoPrimeOf (LPlusIn (centralizer ({r} : Set X))) ≤
@@ -275,10 +271,10 @@ theorem commutator_decomp_of_mirror_two {s r : X} {Zs : Subgroup X} (hsZs : s �
   set 𝒪 : Subgroup X := pPrimeCoreOf 2 L with h𝒪
   have hLC : L ≤ centralizer ({r} : Set X) := LPlusIn_le _
   have hCn : centralizer ({r} : Set X) ≤ normalizer (𝒪 : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf L)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two L)
   have hsC : s ∈ centralizer ({r} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hrs.symm
   have hx' : x ∈ 𝒪 ⊔ (normalizer (Zs : Set X) ⊓ L) := hL34 hx
-  obtain ⟨o, ho, y, hy, hxy⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing 𝒪
+  obtain ⟨o, ho, y, hy, hxy⟩ := (mem_sup_of_normalizing 𝒪
     (normalizer (Zs : Set X) ⊓ L) (fun y hy => hCn (hLC hy.2)) x).1 hx'
   have hw'Zs : y * s * y⁻¹ ∈ Zs := (Subgroup.mem_normalizer_iff.1 hy.1 s).1 hsZs
   have hw'C : y * s * y⁻¹ ∈ centralizer ({r} : Set X) :=
@@ -361,7 +357,7 @@ theorem zPerm_of_moved (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s)
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
   have hcenmap : (centralizer ({trc} : Set ↥Cs)).map Cs.subtype =
       Cs ⊓ centralizer ({u} : Set X) := by
-    rw [centralizer_singleton_subgroup huC, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huC, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hΔXpc : IsPCompIn 2 (Cs ⊓ centralizer ({u} : Set X)) ΔX := by
     refine ⟨le_inf hΔXs hΔXu, ?_⟩
     have h1 := (isPComponent_subgroupOf_map_iff 2 Cs.subtype Cs.subtype_injective hΔC).2 hΔpc
@@ -383,7 +379,7 @@ theorem zPerm_of_moved (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s)
   set OO : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({u} : Set X))) with hOO
   set W₂ : Subgroup X := Z ⊓ centralizer ({u} : Set X) with hW₂
   have hCn : centralizer ({u} : Set X) ≤ normalizer (OO : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hOOodd : Odd (Nat.card OO) := odd_card_oddCoreOf _
   have hW₂p : IsPGroup 2 ↥W₂ := h.isPGroup_Z.to_le inf_le_left
   set OOc : Subgroup ↥Cs := OO.comap Cs.subtype with hOOc

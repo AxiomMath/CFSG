@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Orth28Sim
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,12 +17,6 @@ section Sqrt
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
 
-omit [Finite K] in
-theorem sq_injective {a b : K} (h : a ^ 2 = b ^ 2) : a = b := by
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h | h
-  · exact h
-  · rwa [CharTwo.neg_eq] at h
-
 theorem exists_linear_sq (β : V → K) (hadd : ∀ x y, β (x + y) = β x + β y)
     (hsmul : ∀ (c : K) x, β (c • x) = c ^ 2 * β x) : ∃ ℓ : V →ₗ[K] K, ∀ x, ℓ x ^ 2 = β x := by
   have hsq : ∀ a : K, ∃ r : K, r ^ 2 = a := fun a => by
@@ -29,9 +24,9 @@ theorem exists_linear_sq (β : V → K) (hadd : ∀ x y, β (x + y) = β x + β 
     exact ⟨r, by rw [hr, pow_two]⟩
   choose s hs using fun x => hsq (β x)
   refine ⟨{ toFun := s, map_add' := fun x y => ?_, map_smul' := fun c x => ?_ }, hs⟩
-  · apply sq_injective
+  · apply eq_of_sq_eq_sq
     rw [CharTwo.add_sq, hs, hs, hs, hadd]
-  · apply sq_injective
+  · apply eq_of_sq_eq_sq
     simp only [RingHom.id_apply, smul_eq_mul]
     rw [mul_pow, hs, hs, hsmul]
 

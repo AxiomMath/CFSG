@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44Sylow
 import CFSG.LocalAnalysis.WeakClosure81.W183FinG4L34Map
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -62,12 +64,6 @@ private theorem w183finSp44_closure_pair_eq {G : Type*} [Group G] {a b : G}
     · rw [hx]
       exact mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
 
-private theorem w183finSp44_closure_pair_mem {G : Type*} [Group G] {a b : G}
-    (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) {x : G} :
-    x ∈ Subgroup.closure ({a, b} : Set G) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  rw [w183finSp44_closure_pair_eq ha hb hab]
-  exact Iff.rfl
-
 private theorem w183finSp44_card_pairSub {G : Type*} [Group G] {a b : G}
     (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
@@ -90,58 +86,36 @@ private theorem w183finSp44_card_pairSub {G : Type*} [Group G] {a b : G}
     Finset.card_insert_of_notMem (by simp [hne, haab]),
     Finset.card_insert_of_notMem (by simp [hbab]), Finset.card_singleton]
 
-private theorem w183finSp44_isElemAbelian_closure_pair {G : Type*} [Group G] {a b : G}
-    (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    IsElemAbelian 2 (Subgroup.closure ({a, b} : Set G)) :=
-  ⟨Subgroup.isMulCommutative_closure (by
-      intro x hx y hy _
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-      rcases hx with hx | hx <;> rcases hy with hy | hy
-      · rw [hx, hy]
-      · rw [hx, hy]; exact hab
-      · rw [hx, hy]; exact hab.symm
-      · rw [hx, hy]),
-    by
-      intro x hx
-      rw [w183finSp44_closure_pair_mem ha hb hab] at hx
-      rcases hx with rfl | rfl | rfl | rfl
-      · simp
-      · simpa [pow_two] using ha
-      · simpa [pow_two] using hb
-      · have h4 : (a * b) * (a * b) = (a * a) * (b * b) :=
-          (Commute.mul_mul_mul_comm hab a b).symm
-        rw [pow_two, h4, ha, one_mul, hb]⟩
-
-private theorem w183finSp44_mem_Pel_of_mem_invs {x : El} (hx : x ∈ invs) : x ∈ Pel :=
+public theorem w183finSp44_mem_Pel_of_mem_invs {x : El} (hx : x ∈ invs) : x ∈ Pel :=
   (List.mem_filter.mp hx).1
 
-private theorem w183finSp44_ne_one_of_mem_invs {x : El} (hx : x ∈ invs) : x ≠ oneE := by
+public theorem w183finSp44_ne_one_of_mem_invs {x : El} (hx : x ∈ invs) : x ≠ oneE := by
   have hcond := (List.mem_filter.mp hx).2
   rw [Bool.and_eq_true_iff] at hcond
   exact of_decide_eq_true hcond.1
 
-private theorem w183finSp44_gmulE_self_of_mem_invs {x : El} (hx : x ∈ invs) :
+public theorem w183finSp44_gmulE_self_of_mem_invs {x : El} (hx : x ∈ invs) :
     gmulE x x = oneE := by
   have hcond := (List.mem_filter.mp hx).2
   rw [Bool.and_eq_true_iff] at hcond
   exact beq_iff_eq.mp hcond.2
 
-private theorem w183finSp44_invsA_mem {i : Nat} (hi : i < n127) : invsA[i]! ∈ invs := by
+public theorem w183finSp44_invsA_mem {i : Nat} (hi : i < n127) : invsA[i]! ∈ invs := by
   rw [invsA, List.getElem!_toArray, List.getElem!_eq_getElem?_getD]
   have hsome : invs[i]? = some (invs[i]'hi) :=
     (List.getElem?_eq_some_getElem_iff hi).mpr trivial
   simpa [hsome] using List.mem_of_getElem? hsome
 
-private theorem w183finSp44_invsA_ne_one {i : Nat} (hi : i < n127) : invsA[i]! ≠ oneE :=
+public theorem w183finSp44_invsA_ne_one {i : Nat} (hi : i < n127) : invsA[i]! ≠ oneE :=
   w183finSp44_ne_one_of_mem_invs (w183finSp44_invsA_mem hi)
 
-private theorem w183finSp44_valid_invsA {i : Nat} (hi : i < n127) :
+public theorem w183finSp44_valid_invsA {i : Nat} (hi : i < n127) :
     validB invsA[i]! = true :=
   Pel_valid _ (w183finSp44_mem_Pel_of_mem_invs (w183finSp44_invsA_mem hi))
 
-private theorem w183finSp44_invs_nodup : invs.Nodup := by decide +kernel
+public theorem w183finSp44_invs_nodup : invs.Nodup := by decide +kernel
 
-private theorem w183finSp44_invsA_ne {i j : Nat} (hi : i < n127) (hj : j < n127)
+public theorem w183finSp44_invsA_ne {i j : Nat} (hi : i < n127) (hj : j < n127)
     (hij : i < j) : invsA[i]! ≠ invsA[j]! := by
   intro h
   have hi' : i < invs.length := hi
@@ -210,7 +184,7 @@ private theorem w183finSp44_pairBlocks_cover {i : Nat} (hi : i < 127) :
 private theorem w183finSp44_kleinSub_comm (a b : El) : kleinSub a b = kleinSub b a := by
   rw [kleinSub, kleinSub, Set.pair_comm]
 
-private theorem w183finSp44_mem_klein_iff {a b x : El} :
+public theorem w183finSp44_mem_klein_iff {a b x : El} :
     x ∈ klein a b ↔ x = oneE ∨ x = a ∨ x = b ∨ x = gmulE a b := by
   rw [klein]
   simp only [List.mem_cons, List.not_mem_nil, or_false]
@@ -220,7 +194,7 @@ private theorem w183finSp44_mem_kleinSub_aux (a b : El) (α : MulAut S4)
     (ha : autOf a * autOf a = 1) (hb : autOf b * autOf b = 1)
     (hab : autOf a * autOf b = autOf b * autOf a) :
     α ∈ kleinSub a b ↔ ∃ x ∈ klein a b, autOf x = α := by
-  have hcl := w183finSp44_closure_pair_mem (a := autOf a) (b := autOf b) ha hb hab (x := α)
+  have hcl := mem_four_iff (a := autOf a) (b := autOf b) ha hb hab (x := α)
   refine hcl.trans ?_
   constructor
   · rintro (rfl | rfl | rfl | rfl)
@@ -450,3 +424,16 @@ theorem exists_conj_klein (A : Subgroup (MulAut S4)) (hel : IsElemAbelian 2 A)
 end CFSG.LocalAnalysis.WeakClosure81.Sp44
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Sp44
+
+public theorem w183finSp44G3_valid_klein {a b x : El} (ha : validB a = true)
+    (hb : validB b = true) (hx : x ∈ klein a b) : validB x = true := by
+  rw [w183finSp44_mem_klein_iff] at hx
+  rcases hx with rfl | rfl | rfl | rfl
+  · exact validB_oneE
+  · exact ha
+  · exact hb
+  · exact validB_gmulE ha hb
+
+end CFSG.LocalAnalysis.WeakClosure81.Sp44

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2KFactsC
 public import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfField
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +89,7 @@ theorem kFacts_sp_config :
             (∀ x ∈ conjSubgroup A γ, ∀ y ∈ A ⊔ B, x * y = y * x) ∧
             τ ∈ Subgroup.normalizer (A : Set _) ∧ (∀ a ∈ A, τ * a = a * τ → a = 1) := by
   intro l n F _ _ hl hn hF A B hA hB hAt hBt hnc
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨a, b, hab, hAa, hBb⟩ := kFacts_sp_hyperbolic_pair hF hn A B hA hB hAt hBt hnc
   have haa : spForm l F a a = 0 := (spForm_isAlt (r := l) (K := F)).self_eq_zero a
   have hba : spForm l F b a = 1 := by
@@ -99,7 +100,7 @@ theorem kFacts_sp_config :
     rintro rfl
     simp at hab
   obtain ⟨c, hc0, hca, hcb⟩ := exists_ne_zero_spForm_eq_zero_pair hl a b
-  obtain ⟨γ, hγ⟩ := exists_spEnd_eq hc0 ha0
+  obtain ⟨γ, hγ⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' hc0 ha0
   have hconj := mem_conjSubgroup_iff_exists_spTransvection γ hγ hAa
   obtain ⟨ν, hν0, hν1, -⟩ := exists_zech_of_card_two_pow hF (by omega)
   have hAmem : ∀ s : F, spTransvection a s ∈ A := fun s => (hAa _).mpr ⟨s, rfl⟩

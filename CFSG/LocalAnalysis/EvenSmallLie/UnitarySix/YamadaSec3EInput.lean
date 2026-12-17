@@ -1,7 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3ECheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DOrb
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.K3604
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3604
+public import Certificates.Certificate3604
 
 public noncomputable section
 
@@ -19,7 +22,7 @@ theorem rep_nativeWordA {w : List ℤ} (hw : ∀ c ∈ w, 1 ≤ c.natAbs ∧ c.n
   exact rep_nativeWord w hw
 
 theorem uT_le_chS : uT ≤ chS.grp := by
-  have h := eNative_check
+  have h := CertificateChecks.KernelU6.Sec3.eNative_k'
   unfold eNativeCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   rw [uT_eq]
@@ -30,7 +33,7 @@ theorem uT_le_chS : uT ≤ chS.grp := by
   exact (mem_chS_iff (rep_nativeWordA (hall w hw))).2 hs
 
 theorem uK_le_chK2 : uK ≤ chK2.grp := by
-  have h := eNative_check
+  have h := CertificateChecks.KernelU6.Sec3.eNative_k'
   unfold eNativeCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   rw [uK_eq]
@@ -52,11 +55,9 @@ theorem uK_eq_chK2 : uK = chK2.grp :=
 theorem uP_eq_chK2A2 : uP = chK2.grp ⊔ chA2.grp := by
   rw [uP_eq, uA_eq_chA2, uK_eq_chK2, sup_comm]
 
-theorem qzWords_lt : ∀ w ∈ qzWords, ∀ k ∈ w, k < 18 := by decide +kernel
-
 theorem centralizer_gP14_le {g : Equiv.Perm (Fin 693)} (hT : g ∈ T46)
     (hc : g * gP 14 = gP 14 * g) : g ∈ chK1A1.grp := by
-  have h := eTrans_check
+  have h := CertificateChecks.KernelU6.Sec3.eTrans_k'
   unfold eTransCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, Bool.or_eq_true,
     Bool.not_eq_true'] at h
@@ -67,9 +68,9 @@ theorem centralizer_gP14_le {g : Equiv.Perm (Fin 693)} (hT : g ∈ T46)
     rw [getElem!_pos qzWords f.val (by rw [hlen]; exact f.2)]
     exact List.getElem_mem _
   set q := wP qzWords[f.val]! with hqdef
-  have hq : Rep 693 (wA qzWords[f.val]!) q := rep_wA tabs_check _ (qzWords_lt _ hmem)
+  have hq : Rep 693 (wA qzWords[f.val]!) q := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (CertificateChecks.KernelU6.Sec3.qz_lt _ hmem)
   have hq0 : q 0 = f := Fin.ext (by rw [← h0]; exact (hq 0).symm)
-  have hqT : q ∈ T46 := wP_mem_T46 _ (qzWords_lt _ hmem)
+  have hqT : q ∈ T46 := wP_mem_T46 _ (CertificateChecks.KernelU6.Sec3.qz_lt _ hmem)
   have hh0 : (q⁻¹ * g) 0 = 0 := by
     rw [Equiv.Perm.mul_apply, ← hf, Equiv.Perm.inv_eq_iff_eq, hq0]
   have hhKA : q⁻¹ * g ∈ chK1A1.grp := by
@@ -92,7 +93,7 @@ theorem centralizer_gP14_le {g : Equiv.Perm (Fin 693)} (hT : g ∈ T46)
   · have hg0 : g 0 = 0 := Fin.ext hf0
     rw [← stabilizer_zero_eq]
     exact ⟨⟨g, hT⟩, MulAction.mem_stabilizer_iff.2 hg0, rfl⟩
-  · have hrep := rep_conjInvA hv (rep_gA tabs_check (by norm_num : 14 < 18))
+  · have hrep := rep_conjInvA hv (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num : 14 < 18))
     rw [permOfArr_eq_of_rep hq] at hrep
     rw [(mem_chA1_iff hrep).1 hzmem] at hns
     exact absurd hns (by decide)

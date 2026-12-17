@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcTorusAct
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcWeylWords
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcCentAbstract
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem mact_vecT (M : Matrix (Fin r) (Fin r) ℤ) (w : Fin r → ℤ) (g : Kˣ)
     mact K M (vecT w g) = vecT (M.mulVec w) g := by
   ext1 k
   simp only [mact, vecT, ← zpow_mul, Matrix.mulVec, dotProduct]
-  rw [← prod_zpow_sum_aux]
+  rw [← prod_zpow_eq_zpow_finsetSum]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [mul_comm]
 

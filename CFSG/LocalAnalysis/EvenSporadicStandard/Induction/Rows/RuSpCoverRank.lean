@@ -70,7 +70,7 @@ end Symplectic
 
 theorem three_le_pRank_of_psp_model_cover {m : ℕ} (hm : 3 ≤ m) {X : Type} [Group X] [Finite X]
     (h : LieModel (X ⧸ center X) .PSp 2 2 m) : 3 ≤ CFSG.pRank 2 X := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   let φ : X →* StatedProj (StatedSp 2 K) := e.toMonoidHom.comp (QuotientGroup.mk' (center X))
   have hφ : Function.Surjective φ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker : φ.ker ≤ center X := by

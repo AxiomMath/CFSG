@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.ClassicalInvolution.SmallCases.NDB5dAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup.CommPowFour
 
 public section
 
@@ -25,19 +27,12 @@ private def sl2Fourth : Subgroup SL(2, ZMod 3) where
     revert a
     decide +kernel
 
-private theorem comm_mem_sl2Fourth : ∀ a b : SL(2, ZMod 3), ⁅a, b⁆ ^ 4 = 1 := by
-  decide +kernel
-
-private theorem comm_fourth_central : ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 →
-    ⁅a, b⁆ = 1 ∨ ⁅a, b⁆ = -1 := by
-  decide +kernel
-
 theorem derivedSeries_two_sl2Three_le_center :
     Subgroup.derivedSeries SL(2, ZMod 3) 2 ≤ Subgroup.center SL(2, ZMod 3) := by
   have h1 : Subgroup.derivedSeries SL(2, ZMod 3) 1 ≤ sl2Fourth := by
     rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro a _ b _
-    exact comm_mem_sl2Fourth a b
+    exact comm_pow_four a b
   rw [Subgroup.derivedSeries_succ]
   refine (Subgroup.commutator_mono h1 h1).trans ?_
   rw [Subgroup.commutator_le]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Defs
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Part
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -153,7 +154,7 @@ theorem rrtw_sq_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
   have hω : ∀ c : G, p * (w * q * w⁻¹) = c → (w * p * w⁻¹) * q = w * c * w⁻¹ := by
     intro c hc
     have h1 : w * (p * (w * q * w⁻¹)) * w⁻¹ = w * c * w⁻¹ := by rw [hc]
-    rw [conj_mul' w, h.ω_ω] at h1
+    rw [conj_mul_eq_mul_conj w, h.ω_ω] at h1
     exact h1
   constructor
   · rintro (⟨h1, -⟩ | ⟨h1, -⟩)
@@ -193,7 +194,7 @@ theorem q_eq_of_z {p q : G} (hp : p ∈ P₁) (h1 : p * (w * q * w⁻¹) = z) :
     exact h4
   have hwp : w * p * w⁻¹ ∈ P₁ := h.w_norm p hp
   have hc : z * (w * p * w⁻¹)⁻¹ = (w * p * w⁻¹)⁻¹ * z := h.z_comm (h.P₁_le (inv_mem hwp))
-  rw [h3, conj_mul' w, conj_inv' w, h.ω_z, hc]
+  rw [h3, conj_mul_eq_mul_conj w, conj_inv' w, h.ω_z, hc]
 
 theorem rrtw_mem_ZcL_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
     rr t p q * (t * w) ∈ ZcL (P₁ ⊔ P₂) z t w ↔ q = (w * p * w⁻¹)⁻¹ := by
@@ -221,14 +222,14 @@ theorem rrtw_mem_ZcL_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
       have hq1 : g₂ * (w * g₁ * w⁻¹)⁻¹ ∈ P₁ := mul_mem h2 (h.ω_inv_mem h1)
       have hp1 : g₁ * (w * g₂ * w⁻¹)⁻¹ ∈ P₁ := mul_mem h1 (h.ω_inv_mem h2)
       rcases (hd.rr_eq_iff hp hq hp1 hq1).1 hrr with ⟨e1, e2⟩ | ⟨e1, e2⟩
-      · rw [← e1, ← e2, conj_mul' w, conj_inv' w, h.ω_ω]
+      · rw [← e1, ← e2, conj_mul_eq_mul_conj w, conj_inv' w, h.ω_ω]
         group
       · have e3 : p = z * (g₁ * (w * g₂ * w⁻¹)⁻¹) := by
           calc p = (z * z) * p := by rw [h.z_sq, one_mul]
             _ = z * (z * p) := by rw [mul_assoc]
             _ = z * (g₁ * (w * g₂ * w⁻¹)⁻¹) := by rw [← e1]
         have e4 : w * p * w⁻¹ = z * (w * g₁ * w⁻¹ * g₂⁻¹) := by
-          rw [e3, conj_mul' w, h.ω_z, conj_mul' w, conj_inv' w, h.ω_ω]
+          rw [e3, conj_mul_eq_mul_conj w, h.ω_z, conj_mul_eq_mul_conj w, conj_inv' w, h.ω_ω]
         rw [e4]
         have hzc : z * q = q * z := h.z_comm (h.P₁_le hq)
         have e6 : (z * (w * g₁ * w⁻¹ * g₂⁻¹))⁻¹ = (g₂ * (w * g₁ * w⁻¹)⁻¹) * z := by
@@ -247,7 +248,7 @@ theorem rrtw_mem_ZcL_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
 omit [Finite G] in
 theorem key_ω (g₁ g₂ : G) :
     (w * (g₁ * (w * g₂ * w⁻¹)⁻¹) * w⁻¹)⁻¹ = g₂ * (w * g₁ * w⁻¹)⁻¹ := by
-  rw [conj_mul' w, conj_inv' w, h.ω_ω]; group
+  rw [conj_mul_eq_mul_conj w, conj_inv' w, h.ω_ω]; group
 
 theorem rrtw_mem_XcL_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
     rr t p q * (t * w) ∈ XcL (P₁ ⊔ P₂) z t w ↔ q = z * (w * p * w⁻¹)⁻¹ := by
@@ -275,7 +276,7 @@ theorem rrtw_mem_XcL_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
       rcases (hd.rr_eq_iff hp hq hp1 hq1).1 hrr with ⟨e1, e2⟩ | ⟨e1, e2⟩
       ·
         have hinv : (w * p * w⁻¹)⁻¹ = q * z := by
-          rw [← e1, conj_mul' w, h.ω_z, mul_inv_rev, h.key_ω, h.z_inv, e2]
+          rw [← e1, conj_mul_eq_mul_conj w, h.ω_z, mul_inv_rev, h.key_ω, h.z_inv, e2]
         rw [hinv]
         calc q = (z * z) * q := by rw [h.z_sq, one_mul]
           _ = z * (z * q) := by rw [mul_assoc]
@@ -299,7 +300,7 @@ theorem rrtw_mem_XcL_iff {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
       rw [e5, inv_one, mul_one, ← mul_assoc, h.z_sq, one_mul]
     have c2 : (1 : G) * (w * (z * p) * w⁻¹)⁻¹ = q := by
       have hc : (w * p * w⁻¹)⁻¹ * z = z * (w * p * w⁻¹)⁻¹ := (h.z_comm (h.P₁_le (h.ω_inv_mem hp))).symm
-      rw [one_mul, conj_mul' w, h.ω_z, mul_inv_rev, h.z_inv, hc, hq']
+      rw [one_mul, conj_mul_eq_mul_conj w, h.ω_z, mul_inv_rev, h.z_inv, hc, hq']
     rw [c1, c2]
 
 theorem partition : ∀ y ∈ S, y * y = 1 → y ≠ 1 →

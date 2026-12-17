@@ -62,7 +62,7 @@ theorem outerFixedOrderBoundAt_PSp : OuterFixedOrderBoundAt .PSp := by
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (StatedProj (StatedSp n F)) :=
-    fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   rw [← card_fixedSubgroup_congr e α]
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
@@ -76,7 +76,7 @@ theorem outerFixedOrderBoundAt_PSp : OuterFixedOrderBoundAt .PSp := by
       (D := spLinearAutGroup n F) (hDH.trans (Nat.gcd_dvd_left 2 _)) hp hp2 hD hβp)
   obtain ⟨hpf, σ, hσord, hcardk, h, hh, hβh⟩ := hdesc p hp β hβE hD hβord
   have hcard1 : Nat.card (fixedSubgroup β) = Nat.card (fixedSubgroup (fieldAut n F σ)) := by
-    refine (card_fixedSubgroup_eq_of_intertwine (h : MulAut _) (fieldAut n F σ) β fun x => ?_).symm
+    refine (LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (h : MulAut _) (fieldAut n F σ) β fun x => ?_).symm
     rw [hβh]
     simp [MulAut.mul_apply]
   have hfix : fixedSubgroup (fieldAut n F σ) = (subfieldSpProj n (descentField σ)).range :=

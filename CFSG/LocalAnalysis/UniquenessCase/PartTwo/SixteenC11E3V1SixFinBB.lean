@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,176 +10,11 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 variable {G : Type*} [Group G]
 
-private lemma s1611e3_exists_notMem {E : Subgroup G} {S : Set G} (hSfin : S.Finite)
-    (hS : S.ncard < Nat.card ↥E) : ∃ x ∈ E, x ∉ S := by
-  by_contra h
-  rw [not_exists] at h
-  have hsub : (E : Set G) ⊆ S := by
-    intro x hx
-    by_contra hxS
-    exact h x ⟨hx, hxS⟩
-  have hEncard : (E : Set G).ncard = Nat.card ↥E := by
-    rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]
-  have hle : (E : Set G).ncard ≤ S.ncard := Set.ncard_le_ncard hsub hSfin
-  omega
-
-private lemma s1611e3_closure_two_aux {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    Nat.card ↥(Subgroup.closure {x}) = 2 ∧ ∀ z ∈ Subgroup.closure {x}, z = 1 ∨ z = x := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  let T : Subgroup G :=
-    { carrier := {1, x}
-      one_mem' := by simp
-      mul_mem' := by
-        intro u v hu hv
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv ⊢
-        rcases hu with hu | hu <;> rcases hv with hv | hv
-        · rw [hu, hv]; exact Or.inl (one_mul 1)
-        · rw [hu, hv]; exact Or.inr (one_mul x)
-        · rw [hu, hv]; exact Or.inr (mul_one x)
-        · rw [hu, hv]; exact Or.inl hx
-      inv_mem' := by
-        intro u hu
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu ⊢
-        rcases hu with hu | hu
-        · rw [hu]; exact Or.inl (inv_one)
-        · rw [hu]; exact Or.inr hxinv }
-  have hTle : T ≤ Subgroup.closure {x} := by
-    intro z hz
-    have hz' : z = 1 ∨ z = x := by
-      change z ∈ ({1, x} : Set G) at hz
-      simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hz
-    rcases hz' with hz' | hz'
-    · rw [hz']; exact (Subgroup.closure {x}).one_mem
-    · rw [hz']; exact Subgroup.subset_closure (by simp)
-  have hcle : Subgroup.closure {x} ≤ T := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    simp only [Set.mem_singleton_iff] at hz
-    rw [hz]
-    change (x : G) = 1 ∨ (x : G) = x
-    exact Or.inr rfl
-  have heq : Subgroup.closure {x} = T := le_antisymm hcle hTle
-  have hTcard : Nat.card ↥T = 2 := by
-    have h1 : Nat.card ↥T = (T : Set G).ncard := by
-      rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]
-    have h2 : (T : Set G).ncard = 2 := by
-      change ({1, x} : Set G).ncard = 2
-      exact Set.ncard_pair hx1.symm
-    rw [h1, h2]
-  refine ⟨?_, ?_⟩
-  · rw [heq]; exact hTcard
-  · intro z hz
-    have hzT : z ∈ T := hcle hz
-    change z ∈ ({1, x} : Set G) at hzT
-    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hzT
-
-private lemma s1611e3_closure_four_aux {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hne : x ≠ y) :
-    Nat.card ↥(Subgroup.closure {x, y}) = 4 ∧
-      ∀ z ∈ Subgroup.closure {x, y}, z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  let T : Subgroup G :=
-    { carrier := {1, x, y, x * y}
-      one_mem' := by simp
-      mul_mem' := by
-        intro u v hu hv
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv ⊢
-        rcases hu with hu | hu | hu | hu <;> rcases hv with hv | hv | hv | hv
-        · rw [hu, hv]; exact Or.inl (one_mul 1)
-        · rw [hu, hv]; exact Or.inr (Or.inl (one_mul x))
-        · rw [hu, hv]; exact Or.inr (Or.inr (Or.inl (one_mul y)))
-        · rw [hu, hv]; exact Or.inr (Or.inr (Or.inr (one_mul (x * y))))
-        · rw [hu, hv]; exact Or.inr (Or.inl (mul_one x))
-        · rw [hu, hv]; exact Or.inl hx
-        · rw [hu, hv]; exact Or.inr (Or.inr (Or.inr rfl))
-        · rw [hu, hv]
-          exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, hx, one_mul])))
-        · rw [hu, hv]; exact Or.inr (Or.inr (Or.inl (mul_one y)))
-        · rw [hu, hv]; exact Or.inr (Or.inr (Or.inr hxy.symm))
-        · rw [hu, hv]; exact Or.inl hy
-        · rw [hu, hv]
-          exact Or.inr (Or.inl (by rw [← mul_assoc, hxy.symm, mul_assoc, hy, mul_one]))
-        · rw [hu, hv]; exact Or.inr (Or.inr (Or.inr (mul_one (x * y))))
-        · rw [hu, hv]
-          exact Or.inr (Or.inr (Or.inl (by rw [mul_assoc, hxy.symm, ← mul_assoc, hx, one_mul])))
-        · rw [hu, hv]
-          exact Or.inr (Or.inl (by rw [mul_assoc, hy, mul_one]))
-        · rw [hu, hv]
-          exact Or.inl (by
-            have hself : (x * y)⁻¹ = x * y := by rw [mul_inv_rev, hxinv, hyinv, hxy.symm]
-            exact inv_eq_iff_mul_eq_one.mp hself)
-      inv_mem' := by
-        intro u hu
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu ⊢
-        rcases hu with hu | hu | hu | hu
-        · rw [hu]; exact Or.inl (inv_one)
-        · rw [hu]; exact Or.inr (Or.inl hxinv)
-        · rw [hu]; exact Or.inr (Or.inr (Or.inl hyinv))
-        · rw [hu]; exact Or.inr (Or.inr (Or.inr (by
-            rw [mul_inv_rev, hxinv, hyinv, hxy.symm]))) }
-  have hTle : T ≤ Subgroup.closure ({x, y} : Set G) := by
-    intro z hz
-    have hz' : z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-      change z ∈ ({1, x, y, x * y} : Set G) at hz
-      simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hz
-    rcases hz' with hz' | hz' | hz' | hz'
-    · rw [hz']; exact (Subgroup.closure {x, y}).one_mem
-    · rw [hz']; exact Subgroup.subset_closure (by simp)
-    · rw [hz']; exact Subgroup.subset_closure (by simp)
-    · rw [hz']
-      exact (Subgroup.closure {x, y}).mul_mem (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
-  have hcle : Subgroup.closure ({x, y} : Set G) ≤ T := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with hz | hz
-    · rw [hz]
-      change (x : G) = 1 ∨ (x : G) = x ∨ (x : G) = y ∨ (x : G) = x * y
-      exact Or.inr (Or.inl rfl)
-    · rw [hz]
-      change (y : G) = 1 ∨ (y : G) = x ∨ (y : G) = y ∨ (y : G) = x * y
-      exact Or.inr (Or.inr (Or.inl rfl))
-  have heq : Subgroup.closure ({x, y} : Set G) = T := le_antisymm hcle hTle
-  have hTcard : Nat.card ↥T = 4 := by
-    have h1 : Nat.card ↥T = (T : Set G).ncard := by
-      rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]
-    have h2 : (T : Set G).ncard = 4 := by
-      change ({1, x, y, x * y} : Set G).ncard = 4
-      rw [Set.ncard_eq_four]
-      refine ⟨1, x, y, x * y, hx1.symm, hy1.symm, ?_, hne, ?_, ?_, rfl⟩
-      · intro h
-        have : x = y := by
-          calc x = x * y * y⁻¹ := by rw [mul_assoc, mul_inv_cancel, mul_one]
-            _ = 1 * y⁻¹ := by rw [h.symm]
-            _ = y := by rw [hyinv, one_mul]
-        exact hne this
-      · intro h
-        have : y = 1 := by
-          have h3 := congrArg (fun z => x * z) h
-          rw [hx, ← mul_assoc, hx, one_mul] at h3
-          exact h3.symm
-        exact hy1 this
-      · intro h
-        have : x = 1 := by
-          have h3 := congrArg (fun z => z * y⁻¹) h
-          rw [mul_assoc, mul_inv_cancel, mul_one] at h3
-          exact h3.symm
-        exact hx1 this
-    rw [h1, h2]
-  refine ⟨?_, ?_⟩
-  · rw [heq]; exact hTcard
-  · intro z hz
-    have hzT : z ∈ T := hcle hz
-    change z ∈ ({1, x, y, x * y} : Set G) at hzT
-    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hzT
-
 private lemma s1611e3_ncard_eight {a b c : G} (ha : a * a = 1) (hb : b * b = 1)
     (_hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) (hcP : c ∉ ({1, a, b, a * b} : Set G)) :
     ({1, a, b, a * b, c, a * c, b * c, a * b * c} : Set G).ncard = 8 := by
-  have hcfour := s1611e3_closure_four_aux ha hb hab ha1 hb1 hne
+  have hcfour := sixFin_closure_four ha hb hab ha1 hb1 hne
   have hPsub : (Subgroup.closure {a, b} : Set G) = ({1, a, b, a * b} : Set G) := by
     apply Set.Subset.antisymm
     · intro z hz
@@ -277,7 +113,7 @@ theorem sixFin_card_two {E : Subgroup G} (_hsq : ∀ x ∈ E, x * x = 1)
   have hEncard : (E : Set G).ncard = 2 := by
     rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]; exact hcard
   obtain ⟨a, haE, ha_notin⟩ : ∃ a ∈ E, a ∉ ({1} : Set G) :=
-    s1611e3_exists_notMem (Set.finite_singleton 1)
+    exists_mem_not_mem_of_ncard_lt (Set.finite_singleton 1)
       (by rw [Set.ncard_singleton, hcard]; omega)
   have ha1 : a ≠ 1 := by simpa using ha_notin
   refine ⟨a, haE, ha1, ?_⟩
@@ -304,7 +140,7 @@ theorem sixFin_card_four {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
   have hEncard : (E : Set G).ncard = 4 := by
     rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]; exact hcard
   obtain ⟨a, haE, ha_notin⟩ : ∃ a ∈ E, a ∉ ({1} : Set G) :=
-    s1611e3_exists_notMem (Set.finite_singleton 1)
+    exists_mem_not_mem_of_ncard_lt (Set.finite_singleton 1)
       (by rw [Set.ncard_singleton, hcard]; omega)
   have ha1 : a ≠ 1 := by simpa using ha_notin
   have hfin2 : ({1, a} : Set G).Finite := (Set.finite_singleton a).insert 1
@@ -312,7 +148,7 @@ theorem sixFin_card_four {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
     have := Set.ncard_insert_le (1 : G) ({a} : Set G)
     simpa using this
   obtain ⟨b, hbE, hb_notin⟩ : ∃ b ∈ E, b ∉ ({1, a} : Set G) :=
-    s1611e3_exists_notMem hfin2 (by omega)
+    exists_mem_not_mem_of_ncard_lt hfin2 (by omega)
   have hb1 : b ≠ 1 := by intro h; exact hb_notin (by simp [h])
   have hba : b ≠ a := by intro h; exact hb_notin (by simp [h])
   refine ⟨a, haE, b, hbE, ha1, hb1, hba.symm, ?_⟩
@@ -365,7 +201,7 @@ theorem sixFin_card_eight {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
   have hEncard : (E : Set G).ncard = 8 := by
     rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]; exact hcard
   obtain ⟨a, haE, ha_notin⟩ : ∃ a ∈ E, a ∉ ({1} : Set G) :=
-    s1611e3_exists_notMem (Set.finite_singleton 1)
+    exists_mem_not_mem_of_ncard_lt (Set.finite_singleton 1)
       (by rw [Set.ncard_singleton, hcard]; omega)
   have ha1 : a ≠ 1 := by simpa using ha_notin
   have hfin2 : ({1, a} : Set G).Finite := (Set.finite_singleton a).insert 1
@@ -373,7 +209,7 @@ theorem sixFin_card_eight {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
     have := Set.ncard_insert_le (1 : G) ({a} : Set G)
     simpa using this
   obtain ⟨b, hbE, hb_notin⟩ : ∃ b ∈ E, b ∉ ({1, a} : Set G) :=
-    s1611e3_exists_notMem hfin2 (by omega)
+    exists_mem_not_mem_of_ncard_lt hfin2 (by omega)
   have hb1 : b ≠ 1 := by intro h; exact hb_notin (by simp [h])
   have hba : b ≠ a := by intro h; exact hb_notin (by simp [h])
   have hfin4 : ({1, a, b, a * b} : Set G).Finite :=
@@ -385,7 +221,7 @@ theorem sixFin_card_eight {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
     simp only [Set.ncard_singleton] at e1
     omega
   obtain ⟨c, hcE, hc_notin⟩ : ∃ c ∈ E, c ∉ ({1, a, b, a * b} : Set G) :=
-    s1611e3_exists_notMem hfin4 (by omega)
+    exists_mem_not_mem_of_ncard_lt hfin4 (by omega)
   have hc1 : c ≠ 1 := by intro h; exact hc_notin (by simp [h])
   have hca : c ≠ a := by intro h; exact hc_notin (by simp [h])
   have hcb : c ≠ b := by intro h; exact hc_notin (by simp [h])
@@ -419,7 +255,7 @@ theorem sixFin_card_gt {E : Subgroup G} (_hsq : ∀ x ∈ E, x * x = 1)
       c ≠ b ∧ c ≠ a * b ∧ d ≠ a ∧ d ≠ b ∧ d ≠ c ∧ d ≠ a * b ∧ d ≠ a * c ∧ d ≠ b * c ∧
       d ≠ a * b * c := by
   obtain ⟨a, haE, ha_notin⟩ : ∃ a ∈ E, a ∉ ({1} : Set G) :=
-    s1611e3_exists_notMem (Set.finite_singleton 1)
+    exists_mem_not_mem_of_ncard_lt (Set.finite_singleton 1)
       (by rw [Set.ncard_singleton]; omega)
   have ha1 : a ≠ 1 := by simpa using ha_notin
   have hfin2 : ({1, a} : Set G).Finite := (Set.finite_singleton a).insert 1
@@ -427,7 +263,7 @@ theorem sixFin_card_gt {E : Subgroup G} (_hsq : ∀ x ∈ E, x * x = 1)
     have := Set.ncard_insert_le (1 : G) ({a} : Set G)
     simpa using this
   obtain ⟨b, hbE, hb_notin⟩ : ∃ b ∈ E, b ∉ ({1, a} : Set G) :=
-    s1611e3_exists_notMem hfin2 (by omega)
+    exists_mem_not_mem_of_ncard_lt hfin2 (by omega)
   have hb1 : b ≠ 1 := by intro h; exact hb_notin (by simp [h])
   have hba : b ≠ a := by intro h; exact hb_notin (by simp [h])
   have hfin4 : ({1, a, b, a * b} : Set G).Finite :=
@@ -439,7 +275,7 @@ theorem sixFin_card_gt {E : Subgroup G} (_hsq : ∀ x ∈ E, x * x = 1)
     simp only [Set.ncard_singleton] at e1
     omega
   obtain ⟨c, hcE, hc_notin⟩ : ∃ c ∈ E, c ∉ ({1, a, b, a * b} : Set G) :=
-    s1611e3_exists_notMem hfin4 (by omega)
+    exists_mem_not_mem_of_ncard_lt hfin4 (by omega)
   have hc1 : c ≠ 1 := by intro h; exact hc_notin (by simp [h])
   have hca : c ≠ a := by intro h; exact hc_notin (by simp [h])
   have hcb : c ≠ b := by intro h; exact hc_notin (by simp [h])
@@ -459,7 +295,7 @@ theorem sixFin_card_gt {E : Subgroup G} (_hsq : ∀ x ∈ E, x * x = 1)
     omega
   obtain ⟨d, hdE, hd_notin⟩ : ∃ d ∈ E,
       d ∉ ({1, a, b, a * b, c, a * c, b * c, a * b * c} : Set G) :=
-    s1611e3_exists_notMem hfin8 (by omega)
+    exists_mem_not_mem_of_ncard_lt hfin8 (by omega)
   have hd1 : d ≠ 1 := by intro h; exact hd_notin (by simp [h])
   have hda : d ≠ a := by intro h; exact hd_notin (by simp [h])
   have hdb : d ≠ b := by intro h; exact hd_notin (by simp [h])
@@ -470,15 +306,5 @@ theorem sixFin_card_gt {E : Subgroup G} (_hsq : ∀ x ∈ E, x * x = 1)
   have hdabc : d ≠ a * b * c := by intro h; exact hd_notin (by simp [h])
   exact ⟨a, haE, b, hbE, c, hcE, d, hdE, ha1, hb1, hc1, hd1, hba.symm, hca, hcb, hcab,
     hda, hdb, hdc, hdab, hdac, hdbc, hdabc⟩
-
-theorem sixFin_closure_two {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    Nat.card ↥(Subgroup.closure {x}) = 2 ∧ ∀ z ∈ Subgroup.closure {x}, z = 1 ∨ z = x :=
-  s1611e3_closure_two_aux hx hx1
-
-theorem sixFin_closure_four {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hne : x ≠ y) :
-    Nat.card ↥(Subgroup.closure {x, y}) = 4 ∧
-      ∀ z ∈ Subgroup.closure {x, y}, z = 1 ∨ z = x ∨ z = y ∨ z = x * y :=
-  s1611e3_closure_four_aux hx hy hxy hx1 hy1 hne
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

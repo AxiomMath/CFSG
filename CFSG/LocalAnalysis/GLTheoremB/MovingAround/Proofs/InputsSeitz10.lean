@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21D4
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4InnerEx
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz8
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +34,7 @@ theorem le_glbCore_of_seitzHyperGamma_cube {B K : Subgroup X} (hB : IsElemAbelia
     K ≤ GLBCore 3 2 B := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hEel : IsElemAbelian 3 E := elem_mono hB hEB
+  have hEel : IsElemAbelian 3 E := IsElemAbelian.mono hB hEB
   set E₂ : Subgroup X := InputsSeitz3.autPre E K F with hE₂
   have hE₂E : E₂ ≤ E := InputsSeitz3.autPre_le E K F
   have hE₂N : E₂ ≤ Subgroup.normalizer (K : Set X) := by
@@ -49,7 +53,7 @@ theorem le_glbCore_of_seitzHyperGamma_cube {B K : Subgroup X} (hB : IsElemAbelia
       rw [← hmn']
       exact (Subgroup.mem_inf.1 hm).2
     · rw [InputsSeitz3.card_autIm hE₂N hE₂C, hE₂card, hF27]
-  exact InputsSeitz3.le_glbCore_of_centGenI Nat.prime_three (hE₂E.trans hEB) (elem_mono hEel hE₂E)
+  exact InputsSeitz3.le_glbCore_of_centGenI Nat.prime_three (hE₂E.trans hEB) (IsElemAbelian.mono hEel hE₂E)
     (by rw [hE₂card]) (InputsSeitz3.le_centGenI_of_autIm hE₂N hE₂C (by rw [hAF]; exact hgen))
 
 end HyperCube
@@ -67,9 +71,9 @@ theorem le_glbCore_of_e27_twoGroup {B K : Subgroup X} (hB : IsElemAbelian 3 B)
     {F : Subgroup (MulAut ↥K)} (hFA : F ≤ InputsSeitz3.autIm E K) (hF27 : Nat.card F = 3 ^ 3)
     {U : Subgroup ↥K} (hU0 : U ≠ ⊥) (hU2 : IsPGroup 2 ↥U) (hUF : ∀ φ ∈ F, ∀ u ∈ U, φ u ∈ U) :
     K ≤ GLBCore 3 2 B := by
-  have hEel : IsElemAbelian 3 E := elem_mono hB hEB
+  have hEel : IsElemAbelian 3 E := IsElemAbelian.mono hB hEB
   have hFel : IsElemAbelian 3 F :=
-    GL83.CompFam.elem_mono (InputsSeitz3.isElemAbelian_autIm hEel K) hFA
+    IsElemAbelian.mono (InputsSeitz3.isElemAbelian_autIm hEel K) hFA
   have hF0 : F ≠ ⊥ := fun h => by
     rw [h, Subgroup.card_bot] at hF27
     norm_num at hF27
@@ -406,7 +410,7 @@ theorem card_autIm_le_nine_mul_d4Eight {B K : Subgroup X} (hB : IsElemAbelian 3 
     Nat.card ↥(InputsSeitz3.autIm B K) ≤
       Nat.card ↥(InputsSeitz3.autIm B K ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range) * 3 * 3 := by
   classical
-  have : Finite (MulAut ↥K) := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.CartanConjAux.finite_mulAut ↥K
+  have : Finite (MulAut ↥K) := quotFiniteMulAut ↥K
   set A := InputsSeitz3.autIm B K with hAdef
   set A₁ := A ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range with hA₁def
   have hmemA : ∀ z (hz : z ∈ B), K.normalizerMonoidHom ⟨z, hBN hz⟩ ∈ A := fun z hz =>
@@ -447,12 +451,12 @@ theorem card_autIm_le_nine_mul_d4Eight {B K : Subgroup X} (hB : IsElemAbelian 3 
   have hsupA : A₁ ⊔ Subgroup.zpowers φa ≤ A :=
     sup_le inf_le_left ((Subgroup.zpowers_le).2 (hmemA a haB))
   have h1 := Subgroup.card_le_of_le hle
-  have h2 := InputsSeitz8.card_sup_le_mul_orthF2 (A := A₁ ⊔ Subgroup.zpowers φa) (C := Subgroup.zpowers φb)
+  have h2 := natCard_sup_le_mul_of_commute (H := A₁ ⊔ Subgroup.zpowers φa) (K := Subgroup.zpowers φb)
     fun x hx y hy => hAcomm x (hsupA hx) y ((Subgroup.zpowers_le).2 (hmemA b hbB) hy)
-  have h3 := InputsSeitz8.card_sup_le_mul_orthF2 (A := A₁) (C := Subgroup.zpowers φa)
+  have h3 := natCard_sup_le_mul_of_commute (H := A₁) (K := Subgroup.zpowers φa)
     fun x hx y hy => hAcomm x (Subgroup.mem_inf.1 hx).1 y ((Subgroup.zpowers_le).2 (hmemA a haB) hy)
-  have h4 := InputsSeitz8.card_zpowers_le_three_orthF2 hφa3
-  have h5 := InputsSeitz8.card_zpowers_le_three_orthF2 hφb3
+  have h4 := card_zpowers_le_three hφa3
+  have h5 := card_zpowers_le_three hφb3
   calc Nat.card ↥A ≤ Nat.card ↥((A₁ ⊔ Subgroup.zpowers φa) ⊔ Subgroup.zpowers φb) := h1
     _ ≤ Nat.card ↥(A₁ ⊔ Subgroup.zpowers φa) * Nat.card ↥(Subgroup.zpowers φb) := h2
     _ ≤ Nat.card ↥A₁ * Nat.card ↥(Subgroup.zpowers φa) * Nat.card ↥(Subgroup.zpowers φb) :=
@@ -465,7 +469,7 @@ theorem card_autIm_le_three_mul_d4Eight {B K : Subgroup X} (hB : IsElemAbelian 3
     Nat.card ↥(InputsSeitz3.autIm B K) ≤
       Nat.card ↥(InputsSeitz3.autIm B K ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range) * 3 := by
   classical
-  have : Finite (MulAut ↥K) := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.CartanConjAux.finite_mulAut ↥K
+  have : Finite (MulAut ↥K) := quotFiniteMulAut ↥K
   set A := InputsSeitz3.autIm B K with hAdef
   set A₁ := A ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range with hA₁def
   have hmemA : ∀ z (hz : z ∈ B), K.normalizerMonoidHom ⟨z, hBN hz⟩ ∈ A := fun z hz =>
@@ -496,9 +500,9 @@ theorem card_autIm_le_three_mul_d4Eight {B K : Subgroup X} (hB : IsElemAbelian 3
       Subtype.ext (by rw [Subgroup.coe_pow]; exact hB.2 a haB)
     rw [this, map_one]
   have h1 := Subgroup.card_le_of_le hle
-  have h3 := InputsSeitz8.card_sup_le_mul_orthF2 (A := A₁) (C := Subgroup.zpowers φa)
+  have h3 := natCard_sup_le_mul_of_commute (H := A₁) (K := Subgroup.zpowers φa)
     fun x hx y hy => hAcomm x (Subgroup.mem_inf.1 hx).1 y ((Subgroup.zpowers_le).2 (hmemA a haB) hy)
-  have h4 := InputsSeitz8.card_zpowers_le_three_orthF2 hφa3
+  have h4 := card_zpowers_le_three hφa3
   calc Nat.card ↥A ≤ Nat.card ↥(A₁ ⊔ Subgroup.zpowers φa) := h1
     _ ≤ Nat.card ↥A₁ * Nat.card ↥(Subgroup.zpowers φa) := h3
     _ ≤ Nat.card ↥A₁ * 3 := Nat.mul_le_mul_left _ h4
@@ -542,7 +546,7 @@ theorem le_glbCore_of_d4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
     by_contra hZ
     exact InputsSeitz7.cen_ne_bot_of_center_ne_bot hcore hB hrk hK hZ hBN hC
   let eK : ↥K ≃* (TauCeti.CFSGIndex.lie d).Group := (InputsSeitz3.equivCenterQuot hZ).trans e
-  have hconj := Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hLie : IsLieQuot ↥K OuterFourAux.IsD4EightIndex := ⟨d, hd, ⟨e⟩⟩
   obtain ⟨d0, hv⟩ := d
   obtain ⟨q, rfl, hq⟩ : ∃ q : TauCeti.PrimePower, d0 = .D 4 q ∧ IsTwoPow q 3 := by
@@ -558,12 +562,12 @@ theorem le_glbCore_of_d4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
   have hAc : Nat.card A = 3 ^ CFSG.Open.pRank 3 B :=
     (InputsSeitz3.card_autIm hBN hC).trans (GL83.PiGen.card_eq_pow_pRank hB)
   set A₁ := A ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range with hA₁def
-  have hA₁el : IsElemAbelian 3 A₁ := elem_mono hAel inf_le_left
+  have hA₁el : IsElemAbelian 3 A₁ := IsElemAbelian.mono hAel inf_le_left
   set D : Subgroup ↥K := A₁.comap (MulAut.conj : ↥K →* MulAut ↥K) with hDdef
   have hDmap : D.map MulAut.conj = A₁ := Subgroup.map_comap_eq_self inf_le_right
   have hDc : Nat.card D = Nat.card A₁ := by
     rw [← hDmap, Subgroup.card_map_of_injective hconj]
-  have hDel : IsElemAbelian 3 D := InputsSeitz7.isElemAbelian_comap_of_injective hconj hA₁el
+  have hDel : IsElemAbelian 3 D := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hA₁el
   have hDfix : ∀ z ∈ B, ∀ k ∈ D, z * (k : X) * z⁻¹ = k := by
     intro z hz k hk
     have hzA : K.normalizerMonoidHom ⟨z, hBN hz⟩ ∈ A := ⟨⟨z, hBN hz⟩, Subgroup.mem_subgroupOf.2 hz, rfl⟩
@@ -641,7 +645,7 @@ theorem le_glbCore_of_d4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
       exact not_fieldAutD4_one_d4Eight hFA
     have hb1 : b ≠ 1 := fun h => hbK (h ▸ K.one_mem)
     have hbo : orderOf b = 3 := orderOf_eq_prime hb3 hb1
-    have hEel : IsElemAbelian 3 (Subgroup.zpowers b) := F4InnerExAux.isElemAbelian_zpowers hb3
+    have hEel : IsElemAbelian 3 (Subgroup.zpowers b) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hb3
     have hEc : Nat.card (Subgroup.zpowers b) = 3 ^ 1 := by rw [Nat.card_zpowers, hbo, pow_one]
     have hrankL : ∀ F' : Subgroup ↥L, IsElemAbelian 3 F' → ∀ f : ℕ, Nat.card F' = 3 ^ f →
         1 + f ≤ CFSG.Open.pRank 3 B := by
@@ -683,7 +687,7 @@ theorem le_glbCore_of_d4Eight_outer (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgr
       obtain ⟨E₄, hE₄c, -, hE₄E₀⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp (n := 4) (H := ⊥)
         (L := E₀) (by rw [Subgroup.card_bot]; exact one_dvd _) (by rw [hE₀c]; exact Nat.pow_dvd_pow 3 hL4)
         bot_le
-      have := hrankL E₄ (elem_mono hE₀el hE₄E₀) 4 hE₄c
+      have := hrankL E₄ (IsElemAbelian.mono hE₀el hE₄E₀) 4 hE₄c
       omega
     by_cases hGt : ∃ a, ∃ ha : a ∈ B, D4ElemType (MulAut.congr e₁ (actHom K ⟨a, hBN ha⟩)) fun ε _ => ε ≠ 0
     ·

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFiveFixedCore
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_quadruple_labels {yr xk : ι → ℤ}
       rcases hyv φ hφB with h | h
       · exact absurd h hne
       · exact h
-    exact sign_mul hy (hxs φ hφB hne)
+    exact sign_mul_sign hy (hxs φ hφB hne)
   set Qp := Sy.filter fun φ => yr φ * xk φ = 1 with hQp
   set Qm := Sy.filter fun φ => ¬ yr φ * xk φ = 1 with hQm
   have hmemQm : ∀ φ ∈ Qm, yr φ * xk φ = -1 := by

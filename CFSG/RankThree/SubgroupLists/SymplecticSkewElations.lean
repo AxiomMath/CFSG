@@ -5,6 +5,7 @@ public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

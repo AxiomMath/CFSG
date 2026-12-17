@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y16
 public import CFSG.Quasithin.EmptyFaithful.S152Y09
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public import CFSG.Quasithin.EmptyFaithful.S152Y13
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -111,8 +114,8 @@ theorem Ys_abelian_of_eigen (h : Data T Mc M)
     simp only [commutatorElement_def]; group
   have hy₁k₁ : y₁ * k₁ ∈ Ys T Mc M := (Ys T Mc M).mul_mem hy₁ hk₁.1
   have hstep : ⁅r * y₁ * r⁻¹, r * y₂ * r⁻¹⁆ = ⁅y₁, y₂⁻¹⁆ := by
-    rw [e₁', e₂', commutator_mul_central_right (hKc k₂ hk₂ _ hy₁k₁).symm,
-      commutator_mul_central_left (hKc k₁ hk₁ _ ((Ys T Mc M).inv_mem hy₂)).symm]
+    rw [e₁', e₂', commutator_mul_right_of_commute (hKc k₂ hk₂ _ hy₁k₁).symm,
+      commutatorElement_mul_left_of_commute (hKc k₁ hk₁ _ ((Ys T Mc M).inv_mem hy₂)).symm]
   have hinvc : ⁅y₁, y₂⁻¹⁆ = ⁅y₁, y₂⁆⁻¹ := by
     have e : ⁅y₁, y₂⁻¹⁆ = y₂⁻¹ * ⁅y₁, y₂⁆⁻¹ * y₂ := by
       simp only [commutatorElement_def]; group
@@ -126,7 +129,7 @@ theorem Ys_abelian_of_eigen (h : Data T Mc M)
     calc ⁅y₁, y₂⁆ * ⁅y₁, y₂⁆ = ⁅y₁, y₂⁆ * ⁅y₁, y₂⁆⁻¹ := by rw [← hcc]
       _ = 1 := mul_inv_cancel _
   have hc1 : ⁅y₁, y₂⁆ = 1 :=
-    eq_one_of_odd_of_two_power (Ys_inf_ker_odd h _ hcK) hc2
+    eq_one_of_odd_orderOf (Ys_inf_ker_odd h _ hcK) hc2
   have hcomm12 : Commute y₁ y₂ := commutatorElement_eq_one_iff_mul_comm.mp hc1
   have hdecomp : ∀ a ∈ Ys T Mc M, ∃ k ∈ Ys T Mc M ⊓ (piStar h).ker, ∃ i j : ℕ,
       a = k * (y₁ ^ i * y₂ ^ j) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQBlockSQTKCcomponents
 public import CFSG.Quasithin.H13.NQBlockSourceY
 public import CFSG.Quasithin.Vol2.Ch10SecABasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem le_normalizer_nqComplementaryLayer {H A : Subgroup G} (hA : (A.subgroupO
     rw [← Subgroup.map_le_iff_le_comap]
     refine le_sSup ⟨map_conj_mem_cComp hC.1 hg, fun he => hC.2 ?_⟩
     have hAg : A.map (MulAut.conj g).toMonoidHom = A :=
-      A38.map_conj_eq_iff.mpr ((Subgroup.normal_subgroupOf_iff_le_normalizer hAH).mp hA hg)
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ((Subgroup.normal_subgroupOf_iff_le_normalizer hAH).mp hA hg)
     exact Subgroup.map_injective (MulAut.conj g).injective (he.trans hAg.symm)
   intro h hh
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -69,14 +70,14 @@ theorem originalKComplementaryLayerControl_of (h39 : SQTKCLayerPerfectResidual)
   have hKH : nqOriginalK T L ≤ H := le_sup_left.trans hKTH
   obtain ⟨A, ⟨hA, hKA⟩, huniq⟩ := existsUnique_cComp_of_lFamily h39 hloc hO2 hTs hKH hKc
   have hAn : (A.subgroupOf H).Normal := Vol2Native.lemma_1_2_4_normal hloc
-    Vol2Native.a37ForSQTKCat_proved Vol2.Ch10.SecA.a38ForSQTKCat_proved hO2 hTs hKc hKA hA hTK
+    Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds hO2 hTs hKc hKA hA hTK
   refine ⟨A, hA, hKA, fun A' hA' hKA' => huniq A' ⟨hA', hKA'⟩, ?_⟩
   set Y := nqComplementaryLayer H A with hYdef
   have hAH : A ≤ H := le_of_mem_cComp hA
   have hYH : Y ≤ H := sSup_le fun C hC => le_of_mem_cComp hC.1
   have hHY := le_normalizer_nqComplementaryLayer hAn hAH
   have hHQ : H ≤ normalizer (pCoreOf 2 Y : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 ↥Y)
     have e : (CFSG.pCore 2 ↥Y).map Y.subtype = pCoreOf 2 Y := by
       unfold pCoreOf
@@ -88,7 +89,7 @@ theorem originalKComplementaryLayerControl_of (h39 : SQTKCLayerPerfectResidual)
     have h1 := (Vol2Native.lemma_1_2_1_two hloc Vol2Native.a37ForSQTKCat_proved hO2 hA hC
       (Ne.symm hCA)).1
     have hCY : C ≤ Y := le_sSup ⟨hC, hCA⟩
-    have hsub : IsSubnormal C Y := A4.subnormal_of_le_of_le (subnormal_of_mem_cComp hC) hCY hYH
+    have hsub : IsSubnormal C Y := A3.subnormal_of_le_of_le (subnormal_of_mem_cComp hC) hCY hYH
     exact h1.trans (inf_le_right.trans (A4.pCoreOf_le_of_subnormal 2 hsub))
   have hAY : ⁅A, Y⁆ ≤ pCoreOf 2 Y := by
     rw [Subgroup.commutator_le]

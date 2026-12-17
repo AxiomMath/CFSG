@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Fischer.Fi22OmegaMaxInputs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_2Fi22D4
 import Certificates.Kernel.Fi22Omega.Index
+import CFSG.Shared.Certificates.Kernel.Fi22Omega.Index
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.GroupBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -97,7 +98,7 @@ theorem lemma_7_1_a_gen (h : Counterexample p A θ) (hr : InPiTheta A θ r) (hS 
     rwa [hdisj] at this
   have hCB : Subgroup.centralizer (B : Set G) =
       Subgroup.centralizer {a} ⊓ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-    rw [← hBeq, centralizer_sup, centralizer_zpowers_eq_singleton]
+    rw [← hBeq, centralizer_sup, centralizer_zpowers_om]
   have hkey := L71.zOf_inf_centralizer_eq hΩ hr.1 hPθ hPr hidx hAP
     (Subgroup.zpowers_le.mpr hbA) hFN
   have hPF : S ⊓ Subgroup.centralizer {a} ⊓ Subgroup.centralizer (Subgroup.zpowers b : Set G) =

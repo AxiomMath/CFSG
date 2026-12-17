@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.St84.Sec4Setup
 public import CFSG.Quasithin.Recognition.St84.Sec6NatQuot
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -30,7 +31,7 @@ theorem sq_comm_mem_Q_of_le_L (j : ℤ) {P : Subgroup G}
   have hPimg : IsPGroup 2 ((P.subgroupOf (X.L j)).map hNloc.phi) := hPsub.map hNloc.phi
   obtain ⟨U, hUle⟩ := IsPGroup.exists_le_sylow hPimg
   have hsqU : ∀ u ∈ (U : Subgroup (PSL(2, GaloisField 2 (X.n j)))), u ^ 2 = 1 :=
-    fun u hu => psl2_sylow_sq_eq_one hn1 U hu
+    fun u hu => sylow_two_psl_sq_eq_one hn1 U hu
   have hUcomm : ∀ a ∈ (U : Subgroup (PSL(2, GaloisField 2 (X.n j)))),
       ∀ b ∈ (U : Subgroup (PSL(2, GaloisField 2 (X.n j)))), a * b = b * a := by
     intro a ha b hb
@@ -89,7 +90,7 @@ theorem Q_quot (hc : CharTwoStab (V := V) (G := G)) (hs : IsSingularity Γ G s) 
       (X.Q (i - 1) ⊓ X.Q (i + 1)).relIndex (X.Q i) = 2 ^ (2 * X.n (i + 1)) ∧
       (X.Q (i - 1) ⊓ X.Q (i + 1)).relIndex (X.Q i ⊓ X.Q (i + 1)) = 2 ^ X.n (i + 1) ∧
       X.Q i = (X.Q i ⊓ X.Q (i + 1)) ⊔ (X.Q i ⊓ X.Q (i - 1)) := by
-  have hQi_p : IsPGroup 2 (X.Q i) := pCoreOf_isPGroup' (X.Gi i)
+  have hQi_p : IsPGroup 2 (X.Q i) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)
   have hQiLp : X.Q i ≤ X.L (i + 1) :=
     le_oTwoPrime_of_isPGroup hQi_p ((X.Q_le_Gi_adj i).trans inf_le_right)
   have hQiLm : X.Q i ≤ X.L (i - 1) :=
@@ -151,7 +152,7 @@ theorem isElemAbelian_Z_of_natQuot (i : ℤ) {n : ℕ}
     (hZ : NatQuot (X.L i) (X.Z i) ⊥ n) : IsElemAbelian 2 (X.Z i) := by
   by_cases hZbot : X.Z i = ⊥
   · rw [hZbot]
-    exact CFSG.Open.isElemAbelian_bot 2
+    exact LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2
   have hZcard : Nat.card (X.Z i) = 2 ^ (2 * n) := by
     simpa using hZ.index
   have : Finite ↥(X.Gi i) := X.hyp.finite_stab (X.vert i)

@@ -10,6 +10,8 @@ import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.RankThree.PartOne.S12.Sec158Defs
 public import CFSG.RankThree.PartOne.S12.Sec159Defs
 public import CFSG.RankThree.PartOne.S12.Sec159Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -44,10 +46,10 @@ theorem cfg159_listHyp (h : Cfg159 p X E P N θ b) (hKX : CFSG.IsKGroup ↥X)
   · obtain ⟨a, c, hac⟩ := hnonab
     exact ⟨e a, e c, fun hc => hac (e.injective (by simpa [map_mul] using hc))⟩
   · have h0 : CFSG.IsKGroup ((↥X ⧸ θ) ⧸ Subgroup.center (↥X ⧸ θ)) :=
-      isKGroup_of_surjective hKX
+      IsKGroup.of_surjective hKX
         ((QuotientGroup.mk' (Subgroup.center (↥X ⧸ θ))).comp (QuotientGroup.mk' θ))
         ((QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _))
-    exact isKGroup_of_surjective h0 e.toMonoidHom e.surjective
+    exact IsKGroup.of_surjective h0 e.toMonoidHom e.surjective
   · exact Census3.TheoremThreeList.of_mulEquiv e hlist
 
 theorem config_false_list (hSPE : ExtSPEList) (hAut : KF159AutList) (h : Cfg159 p X E P N θ b)
@@ -109,7 +111,7 @@ theorem node159Even_of_list (h154 : Node154) (h155 : Node155) (h158 : Node158) (
     (Subgroup.mem_centralizer_singleton_iff.1 (hXC hy)).symm
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   have hKX : CFSG.IsKGroup ↥X := hKP X hXtop
   obtain ⟨V, hVdef⟩ : ∃ V : Subgroup G, V = inSubgroup (aschbacherSolvableCore p) X := ⟨_, rfl⟩
@@ -172,7 +174,7 @@ theorem node159Even_of_list (h154 : Node154) (h155 : Node155) (h158 : Node158) (
       p5 := hp5
       sup := by rw [← Subgroup.subgroupOf_sup hXM hEM, ← hM₀, Subgroup.subgroupOf_self]
       Eel := Sec159Tr.isElementaryAbelian_subgroupOf hEel
-      Ecard := (Sec159Tr.card_subgroupOf hEM).trans hEcard
+      Ecard := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hEM).trans hEcard
       θp := (solvable_prime_complement_core_characterization hp).2.2.1
       quasi := CFSG.LocalCores.isQuasisimple_of_mulEquiv ε
         (isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hXx)
@@ -232,7 +234,7 @@ theorem node159Even_of_list (h154 : Node154) (h155 : Node155) (h158 : Node158) (
       XN := fun hle => hXN (fun y hy =>
         Subgroup.mem_subgroupOf.1 (hle (show (⟨y, hXM hy⟩ : ↥M₀) ∈ X.subgroupOf M₀ from hy))) }
   have hKX' : CFSG.IsKGroup ↥(X.subgroupOf M₀) :=
-    Sec159Cfg.isKGroup_of_surjective hKX e.symm.toMonoidHom e.symm.surjective
+    IsKGroup.of_surjective hKX e.symm.toMonoidHom e.symm.surjective
   have hrk' : Census3.TheoremThreeList
       ((↥(X.subgroupOf M₀) ⧸ aschbacherSolvableCore p ↥(X.subgroupOf M₀)) ⧸
         Subgroup.center (↥(X.subgroupOf M₀) ⧸ aschbacherSolvableCore p ↥(X.subgroupOf M₀))) :=

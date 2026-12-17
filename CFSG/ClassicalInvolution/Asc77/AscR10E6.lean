@@ -125,7 +125,7 @@ theorem orthBranch_of_adjointEmbedding3 {t : StatedLieTag} {τ : Tag} (h3 : p ^ 
     refine ⟨fun i => Units.map ι.toMonoidHom (b i), fun i => ?_, ?_⟩
     · rcases hb i with h | h <;> simp [h]
     · change baseChangeGL ι (ψ c) = _
-      rw [hψc, baseChangeGL_rootDiagUnit]
+      rw [hψc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   · have hm : Rθ.map ψ' = (Rθ.map ψ).map (baseChangeGL ι) := by
       rw [Subgroup.map_map]
     rw [hm, hRθ]

@@ -62,21 +62,6 @@ section Row26B
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem relIndex_normalizer_le_two_aux1 (g h : X) (H : Subgroup X) :
-    conjSub g (conjSub h H) = conjSub (g * h) H := by
-  unfold conjSub
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [mul_assoc]
-
-omit [Finite X] in
-theorem relIndex_normalizer_le_two_aux2 (H : Subgroup X) : conjSub 1 H = H := by
-  unfold conjSub
-  ext y
-  simp
-
 theorem relIndex_normalizer_le_two {T T₁ T₂ : Subgroup X} (h : IsGNPair T T₁ T₂)
     (hcard : Set.ncard (CY T T₁ T₂) ≤ 3) {A : Subgroup X} (hAT : A ≤ T) (hA : IsPGroup 2 A)
     {I : Subgroup X} (hI : I ∈ CY T T₁ T₂) :
@@ -89,7 +74,7 @@ theorem relIndex_normalizer_le_two {T T₁ T₂ : Subgroup X} (h : IsGNPair T T�
         rw [Subgroup.coe_one, relIndex_normalizer_le_two_aux2]
       mul_smul := fun a b J => by
         show conjSub ((a * b : A) : X) J = conjSub (a : X) (conjSub (b : X) J)
-        rw [Subgroup.coe_mul, relIndex_normalizer_le_two_aux1] }
+        rw [Subgroup.coe_mul, mem_normalizer_I_of_odd_order_aux_conj_mul] }
   have hmemN : ∀ a : A, (a : X) ∈ Subgroup.normalizer (I : Set X) ↔ a • I = I := by
     intro a
     rw [mem_normalizer_iff_map_conj_eq]

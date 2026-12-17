@@ -9,6 +9,15 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrim
 public import CFSG.LargeExtraspecial.S45QPhi
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141e
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,26 +27,9 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Movin
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2323b
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup PerfectInLayer)
 
-theorem nonempty_commutator_sub_equiv {S : Type} [Group S] (J : Subgroup S) :
-    Nonempty (↥⁅J, J⁆ ≃* ↥(commutator ↥J)) :=
-  ⟨(((commutator ↥J).equivMapOfInjective J.subtype J.subtype_injective).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator J))).symm⟩
-
-theorem nonempty_commutator_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (↥(commutator A) ≃* ↥(commutator B)) := by
-  have h : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  exact ⟨(e.subgroupMap (commutator A)).trans (MulEquiv.subgroupCongr h)⟩
-
 section Criteria
 
 variable {S : Type} [Group S] [Finite S]
-
-omit [Finite S] in
-theorem isSubnormal_of_normal {M C : Subgroup S} (hMC : M ≤ C) (hMn : (M.subgroupOf C).Normal) :
-    CFSG.Open.IsSubnormal M C :=
-  CFSG.Open.IsSubnormal.step hMC hMn (CFSG.Open.IsSubnormal.refl _)
 
 theorem twoInCoreLayer_of_normal {β : MulAut S} {p : ℕ} (hp : p.Prime) (M : Subgroup S)
     (hMC : M ≤ fixSubgroup β) (hMn : (M.subgroupOf (fixSubgroup β)).Normal)
@@ -45,10 +37,10 @@ theorem twoInCoreLayer_of_normal {β : MulAut S} {p : ℕ} (hp : p.Prime) (M : S
     (hM : CFSG.Open.IsQuasisimple ↥M ∨ Nat.Coprime p (Nat.card M)) : TwoInCoreLayer p β := by
   intro x hx hx2
   have hxM := hM2 x hx hx2
-  have hsub := isSubnormal_of_normal hMC hMn
+  have hsub := GLTheoremA.S11.y10xB_isSubnormal_of_normal_in hMC hMn
   rcases hM with hq | hcop
   · exact le_core_sup_layer_of_isComponentOf hp ⟨hMC, hsub, hq⟩ hxM
-  · exact Subgroup.mem_sup_left (le_glaPPrimeCoreOf_of_isSubnormal hp hsub hcop hxM)
+  · exact Subgroup.mem_sup_left (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp hsub hcop hxM)
 
 theorem twoInCoreLayer_of_normal' {β : MulAut S} {p : ℕ} (hp : p.Prime) (M : Subgroup ↥(fixSubgroup β))
     (hMn : M.Normal) (hM2 : ∀ g : ↥(fixSubgroup β), IsPGroup 2 ↥(Subgroup.zpowers g) → g ∈ M)
@@ -62,7 +54,7 @@ theorem twoInCoreLayer_of_normal' {β : MulAut S} {p : ℕ} (hp : p.Prime) (M : 
     exact ⟨⟨x, hx⟩, hM2 _ (Inputs141d.isPGroup_zpowers_of_pow (m := m) (Subtype.ext (by simpa using hm))), rfl⟩
   · rcases hM with hq | hcop
     · left
-      exact CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+      exact GLTheoremA.T263.DX.open_of_native
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv (M.equivMapOfInjective _ (fixSubgroup β).subtype_injective) hq)
     · right
       rwa [hM', Subgroup.card_map_of_injective (fixSubgroup β).subtype_injective]
@@ -151,7 +143,7 @@ theorem exists_fixed_normal_two (τ : Tag) {K : Type} [Field K] [Finite K] [Char
   have hB : (QuotientGroup.mk y : ↥(entrywiseFixedGroup τ σ) ⧸ N) ^ (Nat.card K - 1) = 1 := by
     rw [hqy, ← QuotientGroup.mk_pow, ht1, QuotientGroup.mk_one]
   have hcop : Nat.Coprime (2 ^ m) (Nat.card K - 1) :=
-    Nat.Coprime.pow_left m (Nat.coprime_two_left.2 Inputs141e.odd_card_sub_one)
+    Nat.Coprime.pow_left m (Nat.coprime_two_left.2 odd_card_sub_one_of_charTwo)
   have h1 := (pow_gcd_eq_one (a := (QuotientGroup.mk y : ↥(entrywiseFixedGroup τ σ) ⧸ N))).2 ⟨hA, hB⟩
   rw [hcop.gcd_eq_one, pow_one, QuotientGroup.eq_one_iff] at h1
   exact (hJmem x).2 h1
@@ -186,7 +178,7 @@ theorem twoInCoreLayer_entrywiseAdjointAut (τ : Tag) {K : Type} [Field K] [Fini
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.isSimpleGroup_adjointGroup_of_perfect τ
         (fixSubfield σ) hperf
     have := hs
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+    exact GLTheoremA.T263.DX.open_of_native
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ.symm (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1)
 
 end FieldUntw
@@ -307,7 +299,7 @@ theorem twoInCoreLayer_fieldActor_twE6 {d m : ℕ} (hd : 1 ≤ d) (hm : 3 ≤ m)
   rw [← hhc] at hy2
   have hyC : y ∈ J := by
     rw [← hhc]
-    exact hCψJ (Inputs141e.mem_of_two_of_mul hhN hh1 Inputs141e.odd_card_sub_one hc hy2)
+    exact hCψJ (Inputs141e.mem_of_two_of_mul hhN hh1 odd_card_sub_one_of_charTwo hc hy2)
   have h1 : (g : ↥C) ∈ ⁅F, F⁆ := by
     rw [hder']
     exact Subgroup.mem_subgroupOf.2 hyC
@@ -331,7 +323,7 @@ theorem twoInCoreLayer_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality Nat.prime_two
       (by omega : 1 ≤ 2 * f) hK'
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ 2 ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hdp : d * p = f := by rw [hd, mul_comm]
   have hKdp : Nat.card K = 2 ^ (2 * d * p) := by rw [hK', mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ 2 ^ (d * p) := fun c => by rw [hσ, hdp]
@@ -379,7 +371,7 @@ theorem twoInCoreLayer_triD4_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ 
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -443,16 +435,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
 open scoped Pointwise
 
 
-theorem mem_of_two_of_odd_pow_mem {G : Type} [Group G] {H : Subgroup G} {g : G} {m N : ℕ}
-    (hg : g ^ (2 ^ m) = 1) (hN : Odd N) (hgN : g ^ N ∈ H) : g ∈ H := by
-  have h1 : g ^ (2 ^ m) ∈ H := by rw [hg]; exact one_mem _
-  exact Inputs141e.mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left m (Nat.coprime_two_left.2 hN)) h1 hgN
-
-theorem eq_one_of_two_of_odd {G : Type} [Group G] {g : G} {m N : ℕ} (hg : g ^ (2 ^ m) = 1)
-    (hN : Odd N) (hgN : g ^ N = 1) : g = 1 := by
-  have h := mem_of_two_of_odd_pow_mem (H := ⊥) hg hN (by rw [hgN]; exact one_mem _)
-  simpa using h
-
 theorem mem_rootSpan_of_two_p {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : ringChar K = 2) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {a : Fin τ.rank → (AlgebraicClosure K)ˣ} (hap : ∀ i, a i ^ p = 1)
     {k : ModGL τ (AlgebraicClosure K)} (hk : k ∈ toralCentralizer τ (AlgebraicClosure K) a)
@@ -490,7 +472,7 @@ theorem mem_rootSpan_of_two_p {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : 
   have htN := hTU ht
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   obtain ⟨N, hN, hbN⟩ := Inputs141e.exists_odd_pow_eq_one hK2 b
-  exact Inputs141e.mem_of_two_of_mul htN (rootDiagUnit_pow_eq_one_of_forall hbN) hN hu hk2
+  exact Inputs141e.mem_of_two_of_mul htN (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hbN) hN hu hk2
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K] {p₀ : ℕ} (S : LangSetup τ (AlgebraicClosure K) p₀)
 
@@ -516,7 +498,7 @@ theorem exists_odd_pow_of_mem_center_orbit (hK2 : ringChar K = 2) {a : Fin τ.ra
   obtain ⟨f, rfl⟩ := P.mem_A_iff.1 hzP
   have hfZ : ∀ k, ((f k : P.S k) : ModGL τ (AlgebraicClosure K)) ∈ P.Z :=
     fun k => Inputs141e.mem_Z_of_mu_mem_Z P f hzZ k
-  have hsL := Inputs141e.exists_unit_sq_ne_one_of_isAlgClosed (L := AlgebraicClosure K)
+  have hsL := exists_unit_sq_ne_one_alg (L := AlgebraicClosure K)
   have htor : ∀ k, ∃ b : Fin τ.rank → (AlgebraicClosure K)ˣ,
       ((f k : P.S k) : ModGL τ (AlgebraicClosure K)) = rootDiagUnit τ b := by
     intro k
@@ -547,7 +529,7 @@ theorem exists_odd_pow_of_mem_center_orbit (hK2 : ringChar K = 2) {a : Fin τ.ra
     apply Subtype.ext
     simp only [Pi.pow_apply, SubgroupClass.coe_pow, Pi.one_apply, OneMemClass.coe_one]
     rw [hb k]
-    exact rootDiagUnit_pow_eq_one_of_forall fun i => hbN (k, i)
+    exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one fun i => hbN (k, i)
   rw [← map_pow, hfN, map_one]
 
 theorem mem_iSup_ratTwo (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -703,21 +685,9 @@ theorem mem_iSup_ratTwo (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp2 : p
   have hg2 : ((f₂ O : A O) : ModGL τ (AlgebraicClosure K)) ^ (2 ^ m) = 1 := by
     have h1 := congrArg (fun φ : ∀ O, A O => ((φ O : A O) : ModGL τ (AlgebraicClosure K))) hf₂2
     simpa using h1
-  exact isPGroup_zpowers_of_pow_eq_one hg2
+  exact basic_isPGroup_zpowers_of_pow hg2
 
 end LangDecomp
-
-theorem cycFamily_norm_eq_self_of_eq_one {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
-    (P : CFSG.HardMathSupport.Timmesfeld.LangTorus.CycFamily F s) (hs : s = 1) (y : P.S 0) : P.norm y = y := by
-  classical
-  subst hs
-  have h1 : P.diag y = Pi.mulSingle 0 (P.diag y 0) := by
-    funext k
-    obtain rfl : k = 0 := Subsingleton.elim k 0
-    rw [Pi.mulSingle_eq_same]
-  show P.mu (P.diag y) = y
-  rw [h1, P.mu_mulSingle]
-  rfl
 
 section LangInner
 
@@ -827,7 +797,7 @@ theorem ratTwo_inner_or (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp5 : 5
       rootSpan τ (AlgebraicClosure K) (componentRoots (rootCharHom a) i) := by
     unfold unionRootSpan
     rw [unionRoots_singleton]
-  have hsL := Inputs141e.exists_unit_sq_ne_one_of_isAlgClosed (L := AlgebraicClosure K)
+  have hsL := exists_unit_sq_ne_one_alg (L := AlgebraicClosure K)
   have hinner := twistInner_of_twistKind_eq_innerT S
     CFSG.HardMathSupport.Timmesfeld.RootAut.rootAutIsWeyl_holds hT i hkind
   obtain ⟨σ, z, hσ, hnorm, hz⟩ := exists_untwistT S hT i hs0 hinner
@@ -915,7 +885,7 @@ theorem ratTwo_inner_or (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp5 : 5
     have hn := torus_normalizes_CQ (σ := σ) ht (hcen _ hvyZ) hφ
     obtain ⟨l, hl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (unionTorus_le_torusGroup ht)
     obtain ⟨Nt, hNt, hlN⟩ := Inputs141e.exists_odd_pow_eq_one hK2 l
-    have htN : t ^ Nt = 1 := by rw [hl]; exact rootDiagUnit_pow_eq_one_of_forall hlN
+    have htN : t ^ Nt = 1 := by rw [hl]; exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN
     have htN' : t ∈ Subgroup.normalizer (CQ σ i : Set (ModGL τ (AlgebraicClosure K))) := by
       rw [Subgroup.mem_normalizer_iff]
       intro w
@@ -924,7 +894,7 @@ theorem ratTwo_inner_or (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp5 : 5
       have e : t⁻¹ * (t * w * t⁻¹) * t = w := by group
       rwa [e] at h1
     have hhN : h ^ Nt ∈ CQ σ i := by
-      have h1 := Inputs141e.mul_pow_mem_of_mem_normalizer htN' hx Nt
+      have h1 := inv_pow_mul_pow_mem htN' hx Nt
       rwa [htN, inv_one, one_mul, ← hyt] at h1
     set M := Nt * Nζ with hMdef
     have hM : Odd M := hNt.mul hNζ
@@ -945,7 +915,7 @@ theorem ratTwo_inner_or (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp5 : 5
         ← map_pow]
       show P.norm (y ^ M) = P.norm (θ₀ ⟨h ^ M, hhM⟩)
       rw [hθM]
-    exact mem_of_two_of_odd_pow_mem (H := ν.range) hm hM ⟨⟨h ^ M, hhM⟩, hgM.symm⟩
+    exact mem_of_two_of_odd_pow_mem (Y := ν.range) hm hM ⟨⟨h ^ M, hhM⟩, hgM.symm⟩
   have hνT : ν.range ≤ T := by
     rintro _ ⟨x, rfl⟩
     obtain ⟨x, hxC⟩ := x
@@ -961,7 +931,7 @@ theorem ratTwo_inner_or (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp5 : 5
         rw [SubgroupClass.coe_pow, OneMemClass.coe_one, pow_one, sq,
           ← pinnedX_add τ (AlgebraicClosure K) γ c c, CharTwo.add_self_eq_zero,
           pinnedX_zero τ (AlgebraicClosure K) γ]
-      exact isPGroup_zpowers_of_pow_eq_one (m := 1) (by rw [← map_pow, h2, map_one])
+      exact basic_isPGroup_zpowers_of_pow (a := 1) (by rw [← map_pow, h2, map_one])
     | one =>
       show ν 1 ∈ T
       rw [map_one]
@@ -1092,7 +1062,7 @@ theorem ratTwo_inner_or (hK2 : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp5 : 5
             rw [hθ₀, hθ₀] at h2
             exact Subtype.ext (mul_left_cancel (mul_right_cancel h2))
           obtain ⟨e1⟩ := nonempty_commutator_sub_equiv T
-          obtain ⟨e2⟩ := nonempty_commutator_congr (((MulEquiv.subgroupCongr hTeq).trans
+          obtain ⟨e2⟩ := nonempty_commutator_mulEquiv (((MulEquiv.subgroupCongr hTeq).trans
             (MonoidHom.ofInjective hνinj).symm).trans ((MulEquiv.subgroupCongr (CQ_eq_map (i := i) (σ := σ))).trans
               ((componentRootSpan (fixSubfield σ) (rootCharHom a) i).equivMapOfInjective _
                 (baseChangeGL_injective _)).symm))
@@ -1179,7 +1149,7 @@ theorem twoInCoreLayer_of_decomp {C : Type} [Group C] [Finite C] {G : Type*} [Gr
   have hN'c : Nat.Coprime p (Nat.card (N.comap ι)) := by
     rwa [← Subgroup.card_map_of_injective hι, hNmap]
   have hN'le : N.comap ι ≤ GLAPPrimeCoreOf p (fixSubgroup β) :=
-    le_glaPPrimeCoreOf_of_isSubnormal hp (Inputs141f.isSubnormal_of_normal hNfix hN'n) hN'c
+    Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp (GLTheoremA.S11.y10xB_isSubnormal_of_normal_in hNfix hN'n) hN'c
   have hxWN : x ∈ W.comap ι ⊔ N.comap ι := by
     have h1 : ι x ∈ (W.comap ι ⊔ N.comap ι).map ι := by rw [Subgroup.map_sup, hWmap, hNmap]; exact hkWN
     obtain ⟨y, hy, hyx⟩ := h1
@@ -1286,13 +1256,13 @@ theorem twoDecomp_langCentralizer (hout : LangOuterTwo) (hK2 : ringChar K = 2) {
   have hN₀O : N₀ ≤ (GLAPPrimeCoreOf p Y').map M.subtype := by
     refine iSup₂_le fun O hO => ?_
     have hleM : T O ≤ M := (hTA O).trans inf_le_right
-    have hsub' := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_comap' M.subtype (hTsub O)
+    have hsub' := IsSubnormal.comap M.subtype (hTsub O)
     have hcop : Nat.Coprime p (Nat.card ((T O).comap M.subtype)) := by
       have e1 : Nat.card ((T O).comap M.subtype) = Nat.card (T O) :=
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hleM).toEquiv
       rw [e1]
       exact (hshape O).resolve_left hO
-    have h1 := le_glaPPrimeCoreOf_of_isSubnormal hp hsub' hcop
+    have h1 := Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp hsub' hcop
     intro x hx
     exact ⟨⟨x, hleM hx⟩, h1 hx, rfl⟩
   have hcommWN : ∀ w ∈ W, ∀ n ∈ N₀, w * n = n * w := by
@@ -1316,7 +1286,7 @@ theorem twoDecomp_langCentralizer (hout : LangOuterTwo) (hK2 : ringChar K = 2) {
     by_cases hO : ⁅T O, T O⁆ = T O
     · exact le_sup_of_le_left (le_iSup₂_of_le (f := fun O (_ : ⁅T O, T O⁆ = T O) => T O) O hO le_rfl)
     · exact le_sup_of_le_right (le_iSup₂_of_le (f := fun O (_ : ¬ ⁅T O, T O⁆ = T O) => T O) O hO le_rfl)
-  obtain ⟨w, hw, n, hn, rfl⟩ := Input183.mem_sup_of_commute hcommWN (hTle hkT)
+  obtain ⟨w, hw, n, hn, rfl⟩ := RankThreeTheoremC.u3l42_decomp hcommWN (hTle hkT)
   obtain ⟨n', hn'O, hn'n⟩ := hN₀O hn
   set N : Subgroup (ModGL τ L) := (GLAPPrimeCoreOf p Y' ⊓ X').map M.subtype with hNdef
   have hnX : n ∈ S.Γ ⊓ Subgroup.centralizer {d} := by
@@ -1370,10 +1340,10 @@ theorem twoInCoreLayer_of_langSetup_of_inner
     intro h
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h
     omega
-  have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β _ hβ
+  have hfix := GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ
   rw [hrange] at hfix
   have hlay := perfectInLayer_of_langSetup_of_prime S hp ι hι hrange β hβ hT hap h1
-    (langSetup_hTame_of_prime S hp hpL (fun _ => Or.inl hp5) hT hap h1)
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL (fun _ => Or.inl hp5) hT hap h1)
   exact twoInCoreLayer_of_decomp ι hι hfix hp hlay fun k hk hk2 =>
     twoDecomp_langCentralizer S hout hK2 hp hp5 hT hap h1 hinner hk hk2
 

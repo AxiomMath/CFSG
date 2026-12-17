@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXSevenTransvectionE7
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCover
 public import Certificates.Certificate10093
 public import Certificates.Certificate10097
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -22,9 +26,6 @@ local notation "tau" => binarySymplecticTransvection b0 b0_isAlt
 section Central
 
 variable {E : Type*} [Group E] {C : Subgroup E}
-
-theorem comm_of_mem_center (hC : C ≤ center E) {c : E} (hc : c ∈ C) (g : E) : c * g = g * c :=
-  (mem_center_iff.mp (hC hc) g).symm
 
 theorem sq_mul_of_mem (hC : C ≤ center E) {x c : E} (hc : c ∈ C) (hc2 : c ^ 2 = 1) :
     (x * c) ^ 2 = x ^ 2 := by
@@ -127,10 +128,6 @@ theorem mul_mul_mul_of_central {x y c d : E} (hc : ∀ g, c * g = g * c)
     (hd : ∀ g, d * g = g * d) : x * c * (y * d) = x * y * (c * d) := by
   rw [mul_assoc, hc (y * d), mul_assoc y d c, ← hd c, ← mul_assoc, ← mul_assoc]
 
-theorem pow_three_swap {a b : E} (h : (a * b) ^ 3 = 1) : (b * a) ^ 3 = 1 := by
-  have h1 : b * a = a⁻¹ * (a * b) * a⁻¹⁻¹ := by group
-  rw [h1, conj_pow, h, mul_one, mul_inv_cancel]
-
 end Central
 
 @[expose] def tauL (c x : ℕ) : ℕ :=
@@ -141,7 +138,7 @@ theorem bitVec_tauL (c x : ℕ) :
   unfold tauL
   split_ifs with h
   · rw [bitVec_xor, b0_apply, h, one_smul]
-  · rcases BinarySymplecticTransvection.zmod_two_cases (pairing (bitVec x) (bitVec c)) with h0 | h1
+  · rcases zmod2_cases (pairing (bitVec x) (bitVec c)) with h0 | h1
     · rw [b0_apply, h0, zero_smul, add_zero]
     · exact absurd h1 h
 
@@ -188,9 +185,6 @@ theorem forall_of_pairChainOK (Pr : ℕ → ℕ → Prop) (hswap : ∀ a b, Pr a
     simp only [List.mem_append, List.mem_cons, List.map_cons] at hp ⊢
     tauto
 
-theorem labels_vE : ∀ i : Fin 7, vE i = bitVec (initLabels.getD i 0) :=
-  vE_eq_bitVec
-
 theorem nonEdge_reached : ∀ i k : Fin 7, i ≠ k → s(i, k) ∉ e7Edges →
     (initLabels.getD i 0, initLabels.getD k 0) ∈ pairsReached ∨
       (initLabels.getD k 0, initLabels.getD i 0) ∈ pairsReached := by
@@ -225,7 +219,7 @@ theorem prod_tau_apply : ∀ (ws : List (Fin 6 → ZMod 2)),
   | w :: ws, hws, x => by
     have ih := prod_tau_apply ws (fun u hu u' hu' =>
       hws u (List.mem_cons_of_mem _ hu) u' (List.mem_cons_of_mem _ hu')) x
-    rw [List.map_cons, List.prod_cons, BinarySymplecticTransvection.gl_mul_apply, ih,
+    rw [List.map_cons, List.prod_cons, i285_mul_apply, ih,
       binarySymplecticTransvection_apply]
     have hsum : ∀ us : List (Fin 6 → ZMod 2), (∀ u ∈ us, b0 u w = 0) →
         b0 (us.map fun u => b0 x u • u).sum w = 0 := by
@@ -303,8 +297,8 @@ theorem liftT_sq_eq {a a' : Fin 6 → ZMod 2} (ha : a ≠ 0) (ha' : a' ≠ 0) :
     liftT hρ a ^ 2 = liftT hρ a' ^ 2 := by
   obtain ⟨w, hw, hw'⟩ := CFSG.ClassicalGroups.Alternating.alternating_common_nonorthogonal_vector
     b0_isAlt b0_nondegenerate ha ha'
-  have h1 : b0 a w = 1 := (BinarySymplecticTransvection.zmod_two_cases _).resolve_left hw
-  have h1' : b0 a' w = 1 := (BinarySymplecticTransvection.zmod_two_cases _).resolve_left hw'
+  have h1 : b0 a w = 1 := (zmod2_cases _).resolve_left hw
+  have h1' : b0 a' w = 1 := (zmod2_cases _).resolve_left hw'
   have e1 := liftT_sq_add hρ hC h2 h1
   have e2 := liftT_sq_add hρ hC h2 ((b0_symm a w).trans h1)
   have e1' := liftT_sq_add hρ hC h2 h1'
@@ -487,11 +481,11 @@ theorem genL_rels :
         exact genL_cube hρ hC h2 (by decide) rfl
     rcases hedge i j hij with h | h
     · exact hcube i j h
-    · exact pow_three_swap (hcube j i h)
+    · exact cube_swap (hcube j i h)
   · have hcomm := commutatorElement_mul_of_mem hC (corr_mem hρ i) (corr_mem hρ k)
       (x := liftT hρ (vE i)) (y := liftT hρ (vE k))
     rw [sq_mul_eq_commutatorElement (comm_of_mem_center hC hlamC) (h2 _ hlamC) (genL_sq hρ hC h2 i)
-      (genL_sq hρ hC h2 k), genL, genL, hcomm, labels_vE, labels_vE,
+      (genL_sq hρ hC h2 k), genL, genL, hcomm, CFSG.LocalAnalysis.ComponentInitial.SevenTransvectionE7.vE_eq_bitVec, CFSG.LocalAnalysis.ComponentInitial.SevenTransvectionE7.vE_eq_bitVec,
       liftT_sq_eq_commutatorElement hρ hC h2]
     rcases nonEdge_reached i k hne hik with h | h
     · exact (commutatorElement_pairsReached hρ hC h2 _ h).2

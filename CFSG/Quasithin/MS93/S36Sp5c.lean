@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.MS93.S36SpY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -33,8 +39,8 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
   have hYT : Y ≤ T := tImage_le _ _
   have hYM : Y ≤ M := tImage_le_M h _ _
   have hYle : Y ≤ tImage χ⁻¹ Z ⊓ pCoreOf 2 M := by
-    have := S36SP.tImage_mono χ⁻¹ (Yc_le (d := d) (χ := χ) (v := v))
-    rwa [tImage_inf, tImage_inv_tImage χ h.pCore_le] at this
+    have := S36.tImage_mono χ⁻¹ (Yc_le (d := d) (χ := χ) (v := v))
+    rwa [tImage_inf, S36.tImage_inv_tImage χ h.pCore_le] at this
   have hYn : T ≤ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_tImage χ⁻¹ (le_normalizer_Yc hx hE)
   have hZn : M ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_Z0q M T
@@ -75,7 +81,7 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     exact fun a ha => (sup_le (hYR.trans hRK) hZK ha).2
   have hAM : A ≤ M := sup_le hYM hZM
   have hAn : M ≤ Subgroup.normalizer (A : Set G) := by
-    have hTA : T ≤ Subgroup.normalizer (A : Set G) := le_normalizer_sup hYn (h.le.trans hZn)
+    have hTA : T ≤ Subgroup.normalizer (A : Set G) := A1a.le_normalizer_sup hYn (h.le.trans hZn)
     have key : ∀ l ∈ L, ∀ a ∈ A, l * a * l⁻¹ ∈ A := by
       intro l hl a ha
       have e : l * a * l⁻¹ = ⁅a, l⁆⁻¹ * a := by
@@ -97,16 +103,16 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     (Subgroup.normal_subgroupOf_iff_le_normalizer (normalClosureIn_le M _)).1
       (normalClosureIn_normal M _)
   have hNQ : N ≤ pCoreOf 2 M :=
-    normalClosureIn_le_of (pCoreOf_le' M)
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le' M)).2 (le_normalizer_pCoreOf M))
+    normalClosureIn_le_of (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).2 (AGLEmbeddingD2.le_normalizer_twoCore M))
       (inf_le_left.trans inf_le_right)
   have hNA : N ≤ Subgroup.centralizer (A : Set G) := by
     have hCn : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) :
         Set G) :=
-      le_normalizer_inf (fun _ hm => (Subgroup.mem_normalizer_iff.2 fun x =>
+      le_normalizer_inf' (fun _ hm => (Subgroup.mem_normalizer_iff.2 fun x =>
         ⟨fun hx => M.mul_mem (M.mul_mem hm hx) (M.inv_mem hm), fun hx => by
           simpa [mul_assoc] using M.mul_mem (M.mul_mem (M.inv_mem hm) hx) hm⟩))
-        (le_normalizer_centralizer hAn)
+        (le_normalizer_centralizer_of_le_normalizer hAn)
     refine (normalClosureIn_le_of inf_le_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hCn) ?_).trans inf_le_right
     rintro n ⟨⟨hnZ, hnQ⟩, hnM⟩
@@ -129,12 +135,12 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     have h1 : N ≤ T ⊓ Subgroup.centralizer (Y : Set G) :=
       le_inf (hNQ.trans h.pCore_le) (hNA.trans (Subgroup.centralizer_le
         (show (Y : Set G) ⊆ (A : Set G) from fun y hy => Subgroup.mem_sup_left hy)))
-    have h2 := S36SP.tImage_mono χ h1
+    have h2 := S36.tImage_mono χ h1
     rwa [← tImage_centralizer χ hYT, hYdef, tImage_tImage_inv χ hYcT] at h2
   have hUN : ⁅Uq M T L, tImage χ N⁆ ≤ Yc d χ v := by
     rw [Subgroup.commutator_le]
     intro u hu x hx
-    have hxP : x ∈ tImage χ (pCoreOf 2 M) := S36SP.tImage_mono χ hNQ hx
+    have hxP : x ∈ tImage χ (pCoreOf 2 M) := S36.tImage_mono χ hNQ hx
     obtain ⟨g, hg⟩ := hP x hxP
     have hxM := hPM hxP
     have hgl : g ∈ fixer l := by
@@ -146,7 +152,7 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
       have h1 := hg uw uw (by rw [← hc, mul_inv_cancel_right])
       rw [huw, toAdd_ofAdd] at h1
       exact h1.symm
-    have h1 : x * u⁻¹ * x⁻¹ ∈ Uq M T L := conj_mem (d.normU hxM) ⟨u⁻¹, inv_mem hu⟩
+    have h1 : x * u⁻¹ * x⁻¹ ∈ Uq M T L := mem_normalizer_conj (d.normU hxM) ⟨u⁻¹, inv_mem hu⟩
     have hwU : ⁅u, x⁆ ∈ Uq M T L := by
       rw [commutatorElement_def, mul_assoc, mul_assoc]
       exact mul_mem hu (by simpa [mul_assoc] using h1)
@@ -161,9 +167,9 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     exact Submodule.neg_mem _ this
   have hNT : N ≤ T := hNQ.trans h.pCore_le
   have hZN : ⁅tImage χ⁻¹ Z, N⁆ ≤ Y := by
-    have hKT : ⁅tImage χ⁻¹ Z, N⁆ ≤ T := commutator_le_of_le (tImage_le _ _) hNT
+    have hKT : ⁅tImage χ⁻¹ Z, N⁆ ≤ T := commutator_le_M (tImage_le _ _) hNT
     refine (tImage_le_iff χ hKT hYcT).1 ?_
-    rw [tImage_commutator χ (tImage_le _ _) hNT, tImage_tImage_inv χ (Z0q_le_T h),
+    rw [tImage_commutator χ (tImage_le _ _) hNT, tImage_tImage_inv χ (PUHyp.Z0q_le_T h),
       S33.commutator_Z0q_eq h (tImage_le _ _)]
     exact hUN
   have hNL : ⁅N, L⁆ ≤ R :=
@@ -173,16 +179,16 @@ theorem not_le_normalClosure {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     normalClosureIn_le_of hAM ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).2 hAn)
       (inf_le_left.trans le_sup_left)
   have hQZ : ⁅pCoreOf 2 M, tImage χ⁻¹ Z⁆ ≤ N := by
-    refine le_trans ?_ (le_normalClosureIn (inf_le_right.trans (pCoreOf_le' M)))
+    refine le_trans ?_ (le_normalClosureIn (inf_le_right.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)))
     refine le_inf ?_ ?_
     · exact Subgroup.le_normalizer_iff_commutator_le_right.1
         (h.pCore_le.trans (le_normalizer_tImage χ⁻¹ (h.le.trans (le_normalizer_Z0q M T))))
     · exact commutator_le_left_of_le_normalizer
-        ((tImage_le _ _).trans (h.le.trans (le_normalizer_pCoreOf M)))
+        ((tImage_le _ _).trans (h.le.trans (AGLEmbeddingD2.le_normalizer_twoCore M)))
   have hQN : ⁅pCoreOf 2 M, L⁆ ≤ N :=
-    comm_le_of_comm_le h (tImage_le _ _) hp.not_tImage_inv_le (le_normalizer_pCoreOf M) hNn hQZ
+    comm_le_of_comm_le h (tImage_le _ _) hp.not_tImage_inv_le (AGLEmbeddingD2.le_normalizer_twoCore M) hNn hQZ
   have hV : Vq M L = ⁅Vq M L, L⁆ :=
-    commutator_eq_commutator_commutator (pCoreOf_le' M) h.L_le (le_normalizer_pCoreOf M)
+    commutator_eq_commutator_commutator (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le (AGLEmbeddingD2.le_normalizer_twoCore M)
       h.le_normalizer h.perfect
   have hAZ : ⁅A, L⁆ ≤ Z := by
     rw [Subgroup.commutator_le]

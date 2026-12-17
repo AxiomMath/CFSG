@@ -249,7 +249,7 @@ theorem cover_facts {L Y : Subgroup G} (hLq : IsQuasisimple (↥L ⧸ pPrimeCore
       rfl
     have h5 : y = (j : G) * o := by rw [h4]; group
     rw [h5]
-    exact mul_mem (mem_sup_left j.2) (mem_sup_right ⟨Subgroup.inclusion hYL o, h3, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left j.2) (Subgroup.mem_sup_right ⟨Subgroup.inclusion hYL o, h3, rfl⟩)
 
 theorem fixedLayer_facts {X U : Subgroup G} (hX : IsSolomonMember X) (hU2 : IsPGroup 2 U)
     (hUQ : U ≤ coreActionKernel X) :

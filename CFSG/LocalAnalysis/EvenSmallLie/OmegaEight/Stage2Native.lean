@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Enum
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Fix
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -221,9 +222,6 @@ theorem exists_of_centerCheck {gs : Array (ℕ × ℕ)} {E : Enum} {zs : List �
     exact absurd h1 (by decide)
   · rwa [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hi, Option.getD_some]
 
-theorem getD_mem {A : Array ℕ} {i : ℕ} (hi : i < A.size) : A.getD i 0 = A[i] := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hi, Option.getD_some]
-
 @[expose] def centInCheck (E : Enum) (b : ℕ) (E₂ : Enum) : Bool :=
   E.keys.all fun k => mulK k b != mulK b k || memK E₂.keys k
 
@@ -234,9 +232,9 @@ theorem mem_of_centInCheck {gs gs₂ : Array (ℕ × ℕ)} {E E₂ : Enum} {b : 
   obtain ⟨i, hi, hr⟩ := Enum.exists_key hE hx
   simp only [centInCheck, Array.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   rcases h i hi with h1 | h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd (key_eq_of_mul hr hy hc) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact Enum.mem_of_memK hE₂ h1 hr
 
 @[expose] def invFixCheck (E : Enum) (n : ℕ) : Bool :=
@@ -251,9 +249,9 @@ theorem fix_of_invFixCheck {gs : Array (ℕ × ℕ)} {E : Enum} {n : ℕ} (hE : 
   have hsq : mulK (E.keys.getD i 0) (E.keys.getD i 0) = idK :=
     (hr.mul hr).key_unique (by rw [hy2]; exact rep_one) (mulK_lt _ _) idK_lt
   rcases h i hi with h1 | ⟨h1, h2⟩
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd hsq h1
-  · rw [← getD_mem hi] at h1 h2
+  · rw [← KS.Prim77.getD_of_lt hi] at h1 h2
     rw [← fixM_of_rep hr]
     exact (Nat.pow_le_pow_right (by norm_num) h1).trans (fixLB_sound h2)
 
@@ -265,10 +263,10 @@ theorem pow_four_of_no8Check {gs : Array (ℕ × ℕ)} {E : Enum} (hE : enumOK g
   obtain ⟨i, hi, hr⟩ := Enum.exists_key hE hy
   simp only [no8Check, Array.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at h
   rcases h i hi with h1 | h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd ((hr.fpow (by norm_num)).key_unique (by rw [h8]; exact rep_one) (fpowK_lt _ _)
       idK_lt) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact (hr.fpow (n := 4) (by norm_num)).unique (by rw [h1]; exact rep_one)
 
 theorem card_fixM_one : Nat.card (fixM ((1 : GL12) : Mat12)) = 2 ^ 12 := by
@@ -291,18 +289,18 @@ theorem conj_of_oneClassCheck {gs : Array (ℕ × ℕ)} {E : Enum} {tK : ℕ}
   simp only [oneClassCheck, Array.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq,
     Bool.and_eq_true, decide_eq_true_eq, Array.any_eq_true] at h
   rcases h i hi with ((h1 | h1) | ⟨h1, h2⟩) | ⟨j, hj, h1⟩
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd ((hr.mul hr).key_unique (by rw [hs2]; exact rep_one) (mulK_lt _ _) idK_lt) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     rw [h1] at hr
     have : s = 1 := hr.unique rep_one
     rw [this, card_fixM_one] at hfix
     norm_num at hfix
-  · rw [← getD_mem hi] at h1 h2
+  · rw [← KS.Prim77.getD_of_lt hi] at h1 h2
     rw [← fixM_of_rep hr] at hfix
     have := (Nat.pow_le_pow_right (by norm_num) h1).trans (fixLB_sound h2)
     omega
-  · rw [← getD_mem hi, ← getD_mem hj] at h1
+  · rw [← KS.Prim77.getD_of_lt hi, ← KS.Prim77.getD_of_lt hj] at h1
     obtain ⟨y, hy, hry⟩ := Enum.exists_mem hE j hj
     refine ⟨y, hy, ?_⟩
     have e : y * tb = s * y := by
@@ -457,22 +455,22 @@ theorem conj_of_secondCheck {gs : Array (ℕ × ℕ)} {E : Enum} {tK uK n : ℕ}
     calc s = s * y * y⁻¹ := by group
       _ = y * v * y⁻¹ := by rw [← e]
   rcases h i hi with ((((h1 | h1) | ⟨h1, h2⟩) | h1) | ⟨j, hj, h1⟩) | ⟨j, hj, h1⟩
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd ((hr.mul hr).key_unique (by rw [hs2]; exact rep_one) (mulK_lt _ _) idK_lt) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     rw [h1] at hr
     exact absurd (hr.unique rep_one) hs1
-  · rw [← getD_mem hi] at h1 h2
+  · rw [← KS.Prim77.getD_of_lt hi] at h1 h2
     rw [← fixM_of_rep hr] at hfix
     have := (Nat.pow_le_pow_right (by norm_num) h1).trans (fixLB_sound h2)
     omega
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     have := card_inf_centralizer_le_commCount hE hr
     omega
-  · rw [← getD_mem hi, ← getD_mem hj] at h1
+  · rw [← KS.Prim77.getD_of_lt hi, ← KS.Prim77.getD_of_lt hj] at h1
     obtain ⟨y, hy, e⟩ := hconj ht j hj h1
     exact ⟨y, hy, Or.inl e⟩
-  · rw [← getD_mem hi, ← getD_mem hj] at h1
+  · rw [← KS.Prim77.getD_of_lt hi, ← KS.Prim77.getD_of_lt hj] at h1
     obtain ⟨y, hy, e⟩ := hconj hu j hj h1
     exact ⟨y, hy, Or.inr e⟩
 

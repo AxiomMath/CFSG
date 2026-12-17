@@ -60,6 +60,7 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.AschTight.C195Wreath
 public import CFSG.ClassicalInvolution.SmallCases.NDBH5
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_std8Core (hs : AscStandCore p f Ω K) (hnt : ∀ K' ∈ twinSet �
   obtain ⟨S, hS⟩ := (hTJ'.2.1.to_sup_of_normal_right' hRK.2.1 hRn).exists_le_sylow
   obtain ⟨η, hη, hηinv⟩ := (l6_9_proved p f hp hq G Ω hΩ S).1
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) :=
-    le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨S, R, T, ⨆ U ∈ η, U,
     { stand := hs
       noTwins := hnt
@@ -184,7 +185,7 @@ theorem false_of_KxN [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x) (hp
   obtain ⟨S, R, T, W, hs⟩ := Asc77.T8R.Loc.exists_std8Core hstand hnt hKz hJ hNn
   obtain ⟨D'⟩ := lieSystemAt_exactFamily hΩ.conjInvariant hΩ.classical
     (isPGroup_zpowers_of_sq_eq_one hn.isCentralInvolution.sq) hBelow
-    (singleton_not_subset_center hnab hn.isCentralInvolution.ne_one)
+    (not_subset_center_of_ne_one hnab hn.isCentralInvolution.ne_one)
     ⟨N, mem_tqMembers_of_isClassicalMember hN.1 hn⟩
   exact Asc77.T8R.Loc.false_of_shape (Cover.toXCtx hnab hp2 hq hz hBelow D)
     ⟨N, hN.1, hNn, hΩ, hp2, hq, D'⟩ hs hsh

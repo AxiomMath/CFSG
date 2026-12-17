@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,11 +25,11 @@ theorem elemAbelian_sup_zpowers {B : Subgroup G} {c : G}
     mem_centralizer_iff.1 (hzl hb) a ha
   have hbb : ∀ b ∈ zpowers c, ∀ b' ∈ zpowers c, b * b' = b' * b := by
     intro b hb b' hb'
-    rcases eq_one_or_eq_of_mul_self hcc hb with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mul_self hcc hb' with rfl | rfl <;> simp
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hb with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hb' with rfl | rfl <;> simp
   have hb2 : ∀ b ∈ zpowers c, b * b = 1 := by
     intro b hb
-    rcases eq_one_or_eq_of_mul_self hcc hb with rfl | rfl <;> simp [hcc]
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hb with rfl | rfl <;> simp [hcc]
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
   · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hzl hx
     obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hzl hy
@@ -128,7 +129,7 @@ theorem exists_normalizer_not_mem
     exact hne (le_antisymm hTS (Subgroup.subgroupOf_eq_top.1 h))
   have : Group.IsNilpotent S := (S.isPGroup).isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥S)
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨x, hx, hxn⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   refine ⟨(x : G), ?_, ?_⟩
   · refine Subgroup.mem_normalizer_iff.2 fun h => ?_
     by_cases hhS : h ∈ (S : Subgroup G)
@@ -350,7 +351,7 @@ theorem not_normalizer_le_centralizer
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hzc₂ hx'
       have hga : g * a * g⁻¹ ∈ W₂ ⊓ L := (Subgroup.mem_normalizer_iff.1 hgN a).1 ha
       have hgb : g * b * g⁻¹ = b := by
-        rcases eq_one_or_eq_of_mul_self hs.mul_self_z hb with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hs.mul_self_z hb with rfl | rfl
         · group
         · rw [hgz]; group
       have hbW : b ∈ W₂ := (zpowers_le.2 hzW₂) hb

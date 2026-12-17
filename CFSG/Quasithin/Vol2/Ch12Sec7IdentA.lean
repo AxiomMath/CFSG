@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeldBridge
 public import CFSG.LargeExtraspecial.Transport
 public import CFSG.Quasithin.Vol2.Ch12Sec7IdentSL32
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -33,7 +35,7 @@ abbrev Gz (z : G) : Subgroup G := Subgroup.centralizer ({z} : Set G)
   normal := inferInstance
   extraspecial := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isExtraspecialPGroup_of_mulEquiv
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.equivMapOfInjective (pCore 2 ↥(Gz z)) (Gz z).subtype Subtype.val_injective).symm
       hext
   centralizer_le := by
@@ -138,7 +140,7 @@ theorem centralizer_iso_transvection_of_structAt [Finite G] {z : G} {V : Subgrou
     have hker : Nat.card f.ker = 128 := by
       rw [hfker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPle).toEquiv, hP128]
     have hq : Nat.card (↥(Gz z) ⧸ f.ker) = 168 := by
-      rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hfsurj).toEquiv, card_sl32]
+      rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hfsurj).toEquiv, E9P2.FinL3.card_sl3]
     have hsplit := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
     show Nat.card ↥(Gz z) = 168 * Nat.card S.Q
     rw [hsplit, hq, hker, hSQ]

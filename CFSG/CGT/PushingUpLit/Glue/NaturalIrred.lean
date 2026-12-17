@@ -43,6 +43,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -65,41 +67,6 @@ private theorem det_anti (b : F) (hb : b ≠ 0) :
   field_simp
   ring
 
-theorem exists_sl2_mulVec_eq (v : Fin 2 → F) (hv : v ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = v := by
-  by_cases ha : v 0 = 0
-  · have hb : v 1 ≠ 0 := by
-      intro hb
-      apply hv
-      ext i
-      fin_cases i
-      · exact ha
-      · exact hb
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], det_anti _ hb⟩, ?_⟩
-    ext i
-    fin_cases i
-    · simp [ha]
-    · simp
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], det_lower _ _ ha⟩, ?_⟩
-    ext i
-    fin_cases i
-    · simp
-    · simp
-
-theorem exists_sl2_mulVec_eq_of_ne_zero {v w : Fin 2 → F} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F).mulVec v = w := by
-  obtain ⟨gv, hgv⟩ := exists_sl2_mulVec_eq v hv
-  obtain ⟨gw, hgw⟩ := exists_sl2_mulVec_eq w hw
-  refine ⟨gw * gv⁻¹, ?_⟩
-  have h1 : (gv⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1.mulVec v = ![1, 0] := by
-    rw [← hgv, Matrix.mulVec_mulVec]
-    have : ((gv⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-        (gv : Matrix (Fin 2) (Fin 2) F) = 1 := by
-      rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
-      rfl
-    rw [this, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hgw]
-
 theorem sl2_invariant_eq_bot_or_top (N : AddSubgroup (Fin 2 → F))
     (hN : ∀ (g : Matrix.SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F), v ∈ N →
       (g : Matrix (Fin 2) (Fin 2) F).mulVec v ∈ N) : N = ⊥ ∨ N = ⊤ := by
@@ -114,7 +81,7 @@ theorem sl2_invariant_eq_bot_or_top (N : AddSubgroup (Fin 2 → F))
     intro w _
     by_cases hw : w = 0
     · rw [hw]; exact N.zero_mem
-    · obtain ⟨g, hg⟩ := exists_sl2_mulVec_eq_of_ne_zero hv0 hw
+    · obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hv0 hw
       rw [← hg]
       exact hN g v hvN
 
@@ -150,12 +117,6 @@ theorem permVec_single (σ : Equiv.Perm (Fin n)) (a : Fin n) :
     rw [h]
     simp
 
-theorem swap_mul_swap_mem_alternatingGroup {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) :
-    Equiv.swap a b * Equiv.swap b c ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hbc]
-  rfl
-
 theorem threeCycle_apply {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     (Equiv.swap a b * Equiv.swap b c) a = b ∧ (Equiv.swap a b * Equiv.swap b c) b = c ∧
       (Equiv.swap a b * Equiv.swap b c) c = a := by
@@ -181,7 +142,7 @@ variable {N : AddSubgroup (Fin n → ZMod 2)}
 include hN in
 theorem pairVec_mem_of_threeCycle {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (h : pairVec a b ∈ N) : pairVec b c ∈ N := by
-  have hσ := swap_mul_swap_mem_alternatingGroup hab hbc
+  have hσ := swap_mul_swap_even hab hbc
   obtain ⟨h1, h2, -⟩ := threeCycle_apply hab hac hbc
   have := hN _ hσ _ h
   unfold pairVec at this ⊢
@@ -248,7 +209,7 @@ theorem exists_pairVec_mem (hodd : Odd n) {v : Fin n → ZMod 2} (hv : v ∈ N)
     rw [hj] at hk
     exact zero_ne_one hk
   have hik : i ≠ k := hki.symm
-  have hσ := swap_mul_swap_mem_alternatingGroup hij hjk
+  have hσ := swap_mul_swap_even hij hjk
   obtain ⟨h1, h2', h3⟩ := threeCycle_apply hij hik hjk
   have hw := N.add_mem hv (hN _ hσ _ hv)
   refine ⟨j, k, hjk, ?_⟩

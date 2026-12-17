@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoRankTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
 import CFSG.GroupTheory.PRankCommutingPerfect
 import CFSG.Quasithin.H13.U3S1348J
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -23,29 +24,25 @@ namespace CaseTwoTransitive
 
 variable {c : Ctx812E G} (t : CaseTwoTransitive c)
 
-private theorem hperm_d : ∀ m ∈ t.d.M, ∀ i : Fin 3,
-    ∃ j, (t.d.Lf i).map (MulAut.conj m).toMonoidHom = t.d.Lf j :=
-  fun m hm i => t.hperm m (t.hdM ▸ hm) i
-
 private theorem permHom_y_eq_cycle :
-    t.d.permHom t.hinj (hperm_d t)
+    t.d.permHom t.hinj (hpermM t)
         ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩ =
       Equiv.swap 0 1 * Equiv.swap 1 2 := by
   apply Equiv.ext
   intro i
   apply t.hinj
-  rw [← t.d.map_conj_Lf_eq t.hinj (hperm_d t)
+  rw [← t.d.map_conj_Lf_eq t.hinj (hpermM t)
     ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩ i, t.hyL i]
   fin_cases i <;> rfl
 
 private theorem permHom_commute_of_centralizes {g : ↥t.Xz} (hgM : (g : G) ∈ c.S.M) :
     Commute
-      (t.d.permHom t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩)
-      (t.d.permHom t.hinj (hperm_d t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩) := by
-  show t.d.permHom t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩ *
-      t.d.permHom t.hinj (hperm_d t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩ =
-    t.d.permHom t.hinj (hperm_d t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩ *
-      t.d.permHom t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩
+      (t.d.permHom t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩)
+      (t.d.permHom t.hinj (hpermM t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩) := by
+  show t.d.permHom t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩ *
+      t.d.permHom t.hinj (hpermM t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩ =
+    t.d.permHom t.hinj (hpermM t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩ *
+      t.d.permHom t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩
   rw [← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
@@ -53,11 +50,11 @@ private theorem permHom_commute_of_centralizes {g : ↥t.Xz} (hgM : (g : G) ∈ 
 
 private theorem permHom_eq_one_of_orderOf_prime_to_three {g : ↥t.Xz}
     (hgM : (g : G) ∈ c.S.M) (hg3 : ¬ 3 ∣ orderOf g) :
-    t.d.permHom t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩ = 1 := by
+    t.d.permHom t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩ = 1 := by
   let σ : Equiv.Perm (Fin 3) :=
-    t.d.permHom t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩
+    t.d.permHom t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩
   let τ : Equiv.Perm (Fin 3) :=
-    t.d.permHom t.hinj (hperm_d t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩
+    t.d.permHom t.hinj (hpermM t) ⟨t.y, t.hdM.symm ▸ t.hP.le t.hyP⟩
   have hcyc : τ = Equiv.swap 0 1 * Equiv.swap 1 2 := permHom_y_eq_cycle t
   have hcomm : Commute σ τ := permHom_commute_of_centralizes t hgM
   have hthree : ∀ σ : Equiv.Perm (Fin 3),
@@ -72,7 +69,7 @@ private theorem permHom_eq_one_of_orderOf_prime_to_three {g : ↥t.Xz}
         simp
       rw [← hord]
       exact pow_orderOf_eq_one _
-    change (t.d.permHom t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩) ^ orderOf g = 1
+    change (t.d.permHom t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩) ^ orderOf g = 1
     rw [← map_pow, hgm, map_one]
   have hcop : Nat.Coprime 3 (orderOf g) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hg3
@@ -89,7 +86,7 @@ private theorem normalizes_Lf {g : ↥t.Xz} (hgM : (g : G) ∈ c.S.M)
     (g : G) ∈ Subgroup.normalizer (t.d.Lf i : Set G) := by
   have hσ := permHom_eq_one_of_orderOf_prime_to_three t hgM hg3
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hspec := t.d.map_conj_Lf_eq t.hinj (hperm_d t) ⟨g, t.hdM.symm ▸ hgM⟩ i
+  have hspec := t.d.map_conj_Lf_eq t.hinj (hpermM t) ⟨g, t.hdM.symm ▸ hgM⟩ i
   rw [hσ] at hspec
   simpa using hspec
 
@@ -574,7 +571,7 @@ private theorem one_le_pRank_Lhat_zero {r : ℕ} [Fact r.Prime] {u : ↥(t.Lhat 
     simpa [Subgroup.orderOf_coe, huord] using pow_orderOf_eq_one (u : t.Mb)
   refine CFSG.SectionRank.le_pRank (p := r) (Nat.Prime.one_lt (Fact.out : Nat.Prime r))
     (H := t.Lhat 0) (E := Subgroup.zpowers (u : t.Mb)) (Subgroup.zpowers_le.mpr u.2)
-    (CFSG.Open.isElemAbelian_zpowers hupow) (k := 1) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hupow) (k := 1) ?_
   rw [Nat.card_zpowers, Subgroup.orderOf_coe, huord, pow_one]
 
 private theorem two_le_pRank_sup_Lhat01 {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
@@ -632,7 +629,7 @@ private theorem pow_centralizes_Kyhat {x : t.Xhat} (hxY : x ∈ t.Yhat)
         (Subgroup.mem_normalizer_iff.mp hxnorm ⁅x ^ n, k⁆).mp h1
       rw [pow_succ']
       change ⁅x * x ^ n, k⁆ ∈ t.O2Kyhat
-      rw [commutator_mul_left]
+      rw [commutatorElement_mul_left_eq_conj_mul]
       exact t.O2Kyhat.mul_mem h3 h2
 
 private theorem gbar_commutes_image_L_of_mem_inf_N {g : ↥t.Xz}
@@ -896,7 +893,7 @@ theorem centralizer_y_le_of_centralizes_Kyhat (hK32 : CFSG.LocalAnalysis.Uniquen
     rw [Subgroup.mem_comap]
     exact (QuotientGroup.eq_one_iff _).mp hx
   have hrank_eq : CFSG.Open.pRank r (⊤ : Subgroup ↥H) = CFSG.Open.pRank r qH.range := by
-    have hquot := CFSG.SectionRank.pRank_quotient_two_group (G := ↥H) qH.ker hker2 hr hr2
+    have hquot := Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (Y := ↥H) qH.ker hker2 hr hr2
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt
         (QuotientGroup.quotientKerEquivRange qH)] at hquot
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top r qH.range,

@@ -20,7 +20,7 @@ theorem uaMem_pb {j q : Nat} (hj : j < 891) (hq : q < 693) :
   rw [e, Bool.and_eq_true] at h
   have hm := h.2
   unfold uaMaskOK at hm
-  have h1 := (allIn_eq_true.1 ((allIn_eq_true.1 hm) j (Nat.zero_le _) hj)) q (Nat.zero_le _) hq
+  have h1 := (CFSG.KS.PK.mth_allIn_iff.1 ((CFSG.KS.PK.mth_allIn_iff.1 hm) j (Nat.zero_le _) hj)) q (Nat.zero_le _) hq
   rw [beq_iff_eq, maskArr_get hj] at h1
   rw [← h1, pb_get hj, testBit_ptBits, pts_length, uPts_eq]
   simp [hq, List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]

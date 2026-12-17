@@ -198,7 +198,7 @@ theorem mem_M_of_mem_normalizer_sup (h : Hyp64 n M V₀ V g) (hgen : GenHyp M V 
   have hxVK : conjSubgroup (V ⊔ (UOf M V g ⊔ BOf M V g)) x
       = V ⊔ (UOf M V g ⊔ BOf M V g) :=
     conjSubgroup_eq_iff_mem_normalizer.2 hx
-  rw [conjSubgroup_sup, hxK] at hxVK
+  rw [nineThree_conj_sup, hxK] at hxVK
   have hxV : conjSubgroup V x = V :=
     conjSubgroup_V_eq_of_sup_eq_of_ne h hgen (UOf_ne h) hxL hxVK
   rw [← h.normalizer_eq]
@@ -217,7 +217,7 @@ theorem mem_conjM_of_mem_normalizer_sup (h : Hyp64 n M V₀ V g) (hgen : GenHyp 
   have hxVgK : conjSubgroup (conjSubgroup V g ⊔ (UOf M V g ⊔ BOf M V g)) x
       = conjSubgroup V g ⊔ (UOf M V g ⊔ BOf M V g) :=
     conjSubgroup_eq_iff_mem_normalizer.2 hx
-  rw [conjSubgroup_sup, hxK] at hxVgK
+  rw [nineThree_conj_sup, hxK] at hxVgK
   have hwL : l * x ∈ LOf V g := (LOf V g).mul_mem hlL hxL
   have hwV : conjSubgroup V (l * x) = conjSubgroup (conjSubgroup V g) x := by
     rw [← conjSubgroup_conjSubgroup V l x, ← hlV]

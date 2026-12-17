@@ -5,17 +5,13 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZStar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZIso
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZNorm
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem isSubnormal_subgroupOf_of_eq {X : Type*} [Group X] {K A B : Subgroup X}
-    (hAB : A = B) (h : (K.subgroupOf A).IsSubnormal) : (K.subgroupOf B).IsSubnormal := by
-  subst hAB
-  exact h
 
 theorem asc82Step105Z_of (h36 : Asc82Lemma36) (hb : Asc82Basic10) (hP5 : Asc82FactPockets5) :
     Asc82Step105Z := by
@@ -62,7 +58,7 @@ theorem asc82Step105Z_of (h36 : Asc82Lemma36) (hb : Asc82Basic10) (hP5 : Asc82Fa
       (Subgroup.mem_inf.mp hc).1 x hx
   have hK1n : ∀ k ∈ K1 ⊔ K2, ∀ x ∈ K1, k * x * k⁻¹ ∈ K1 := by
     intro k hk x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm12 hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm12 hk
     have hbxb : b * x * b⁻¹ = x := by
       have hcomm : b * x = x * b := (hcomm12 x hx b hb).symm
       rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]

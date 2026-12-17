@@ -21,8 +21,6 @@ instance : DecidablePred FixEll := fun σ => by unfold FixEll; infer_instance
 
 theorem l3E23_mem : l3E23 ∈ l3Blist := by decide
 
-theorem vec_add_self : ∀ a : L3.Vec, a + a = 0 := by decide
-
 theorem l3_span_of_fix : ∀ a b d : L3.Vec,
     (∀ γ : L3.Γ, L3.act γ a = a → L3.act γ b = b → L3.act γ d = d) →
       d = 0 ∨ d = a ∨ d = b ∨ d = a + b := by
@@ -61,7 +59,7 @@ theorem conj' (g : ↥(normalizer (X : Set G))) (x : ↥X) :
       L3.act (C.ρ g) (C.c x) := by
   have h1 := C.equiv g x
   have e : conjAct X g x = ⟨(g : G) * x * (g : G)⁻¹, (mem_normalizer_iff.mp g.2 x).mp x.2⟩ :=
-    Subtype.ext (A5.conjAct_val X g x)
+    Subtype.ext (M22F.conjAct_apply_m22f X g x)
   rwa [e] at h1
 
 theorem c_mul (hX2 : ∀ x ∈ X, x * x = 1) {a b : G} (ha : a ∈ X) (hb : b ∈ X) :
@@ -89,7 +87,7 @@ theorem c_mul (hX2 : ∀ x ∈ X, x * x = 1) {a b : G} (ha : a ∈ X) (hb : b �
       have h1 : b = a⁻¹ := eq_inv_of_mul_eq_one_right hab
       rw [h1, inv_eq_of_mul_eq_one_right (hX2 a ha)]
     subst hb'
-    rw [h, vec_add_self]
+    rw [h, Vol2.Ch10.SecC.vec_add_self']
   ·
     have hab : a * b = a := hinj _ ha h
     have hb1 : b = 1 := by

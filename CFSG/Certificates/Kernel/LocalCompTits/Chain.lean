@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.Spor.PChainSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts_3
 
 public section
 
@@ -67,12 +70,6 @@ theorem apL_lt (TL : Nat → Nat) (l x : Nat) : apL TL l x < 2048 := by
   rw [apL_eq]
   simpa using this
 
-theorem getD_lt {q : List Nat} {j : Nat} (h : j < q.length) : q.getD j 0 = q[j] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-theorem getD_ge {q : List Nat} {j : Nat} (h : q.length ≤ j) : q.getD j 0 = 0 := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 theorem f16_lt (R k : Nat) : f16 R k < 65536 := by
   have := pg_lt 16 R k
   exact this
@@ -122,7 +119,7 @@ theorem TupR_tupOf {q : List Nat} (hl : q.length = 56) (hq : ∀ x ∈ q, x < 20
   refine ⟨hl, fun j _ => ?_⟩
   rw [pg_of_fld (fld_tupOf q hq) ?_]
   by_cases hj : j < q.length
-  · rw [getD_lt hj]
+  · rw [getD0_of_lt hj]
     exact hq _ (List.getElem_mem hj)
   · rw [getD_ge (by omega)]
     decide
@@ -135,14 +132,14 @@ theorem TupR_map {t : Nat} {q : List Nat} (h : TupR t q) (f : Nat → Nat) (hf :
     (by simp only [hj, ↓reduceIte]; exact hf _)]
   simp only [hj, ↓reduceIte]
   have hl := h.1
-  rw [h.2 j hj, getD_lt (by omega), getD_lt (by simp; omega)]
+  rw [h.2 j hj, getD0_of_lt (by omega), getD0_of_lt (by simp; omega)]
   simp
 
 theorem TupR_inj {t : Nat} {q q' : List Nat} (h : TupR t q) (h' : TupR t q') : q = q' := by
   apply List.ext_getElem (by rw [h.1, h'.1])
   intro j hj hj'
   have := (h.2 j (by have := h.1; omega)).symm.trans (h'.2 j (by have := h'.1; omega))
-  rwa [getD_lt hj, getD_lt hj'] at this
+  rwa [getD0_of_lt hj, getD0_of_lt hj'] at this
 
 open CFSG.KS.Raw.Orb in
 theorem mem_levLetters {TL : Nat → Nat} {CP : List Nat} {i l : Nat} :
@@ -280,7 +277,7 @@ theorem r32_tTi (TL : Nat → Nat) (TT : Nat → Nat → Nat) (CP : List Nat) (i
 theorem invLK_eq (l : Nat) : invLK l = Nat.xor l 1 := by
   rw [CFSG.KS.PC.xor_one]
   unfold invLK CFSG.Perm.Native.invL
-  rw [CFSG.KS.Raw.Orb.nIf_eq]
+  rw [SlpM.chk_nIf]
   simp only [Nat.beq_eq]
   by_cases h : l % 2 = 0
   · simp [h]
@@ -338,7 +335,7 @@ theorem walkInv_cmp (hL : LevP TL TT TS TW sz CP i) :
     by_cases hk0 : k = 0
     · subst hk0
       rw [walkInvF_zero]
-      simpa [walkInvK, CFSG.KS.Raw.Orb.nIf_eq, Nat.beq_eq] using htq
+      simpa [walkInvK, SlpM.chk_nIf, Nat.beq_eq] using htq
     · have hd' : depthK TT i f (f16 (TT i k) 1) = true := by
         simpa [depthK, CFSG.KS.Raw.Orb.bIf_eq, Nat.beq_eq, hk0] using hd
       obtain ⟨-, -, -, hpt⟩ := hL.pt k hk
@@ -349,7 +346,7 @@ theorem walkInv_cmp (hL : LevP TL TT TS TW sz CP i) :
       have e : walkInvK 56 TL TT i (f + 1) k t =
           walkInvK 56 TL TT i f (f16 (TT i k) 1)
             (tupK 56 (apL TL (invLK (f16 (TT i k) 2))) t) := by
-        simp only [walkInvK, CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.strictN_eq, Nat.beq_eq, hk0,
+        simp only [walkInvK, SlpM.chk_nIf, QMdlK.strictN_q, Nat.beq_eq, hk0,
           ite_false]
       rw [e]
       have h1 := ih (f16 (TT i k) 1) (by omega) hd' F (by simp [gPar, hk0] at hc ⊢; omega) _ _
@@ -520,7 +517,7 @@ theorem pt_tables (hL : LevP TL TT TS TW sz CP i) (hB : BfsP TL TT TS sz CP i)
   obtain ⟨hp1, hp2, hp3, hp4⟩ := hL.pt k hk
   have hmem : ∀ t < (levLetters TL CP i).length, (levLetters TL CP i).getD t 0 ∈
       levLetters TL CP i := fun t ht => by
-    rw [getD_lt ht]
+    rw [getD0_of_lt ht]
     exact List.getElem_mem ht
   refine ⟨?_, ?_, fun hk0 => ?_, fun t ht => ?_⟩
   · rw [r32_tPts]; exact hp1
@@ -533,7 +530,7 @@ theorem pt_tables (hL : LevP TL TT TS TW sz CP i) (hB : BfsP TL TT TS sz CP i)
       List.idxOf_lt_length_of_mem q2
     have hgl : (levLetters TL CP i).getD ((levLetters TL CP i).idxOf (f16 (TT i k) 2)) 0 =
         f16 (TT i k) 2 := by
-      rw [getD_lt hq2, List.getElem_idxOf]
+      rw [getD0_of_lt hq2, List.getElem_idxOf]
     simp only [r32_tPar, r32_tLab, r32_tTi, r32_tPts, gPar, gLab, gTi, hk0', ite_false, hgl]
     refine ⟨q1, hq2, trivial, q3, fun hk1 => ?_⟩
     · have h1 := hB.inc k hk0 (by omega)
@@ -573,17 +570,6 @@ theorem pt_tables (hL : LevP TL TT TS TW sz CP i) (hB : BfsP TL TT TS sz CP i)
 
 end Tables
 
-theorem tabP_get {N P i : Nat} (hi : i < N) :
-    (tabP N P)[i]! = UInt32.ofNat (pg 11 (mask 11) P i) := by
-  unfold tabP
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem ap_tabP_lt {N P i : Nat} (hi : i < N) : ap (tabP N P) i = pg 11 (mask 11) P i := by
-  unfold ap
-  rw [tabP_get hi, UInt32.toNat_ofNat']
-  have := pg_lt 11 P i
-  exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (by simpa using this) (by decide))
-
 theorem perm_facts {p q : Nat} (h : permOK 1755 11 (mask 11) (1755 * 11) p q = true) :
     (∀ x < 1755, pg 11 (mask 11) p x < 1755) ∧ (∀ x < 1755, pg 11 (mask 11) q x < 1755) ∧
       ∀ x < 1755, pg 11 (mask 11) q (pg 11 (mask 11) p x) = x := by
@@ -593,7 +579,7 @@ theorem perm_facts {p q : Nat} (h : permOK 1755 11 (mask 11) (1755 * 11) p q = t
     rfl
   simp only [hpg]
   refine ⟨fun x hx => (h3 x hx).1, fun y hy => ?_, fun x hx => (h3 x hx).2⟩
-  obtain ⟨x, hx, rfl⟩ := CFSG.KS.PK.surj_of_inj (f := CFSG.KS.PK.fd 11 p)
+  obtain ⟨x, hx, rfl⟩ := surj_of_inj (f := CFSG.KS.PK.fd 11 p)
     (fun x hx => (h3 x hx).1)
     (fun i hi j hj e => by
       have := (h3 i hi).2
@@ -650,7 +636,7 @@ theorem chain_sound {TL : Nat → Nat} {TT TS TW : Nat → Nat → Nat} {sz : Na
     intro x hx
     obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem hx
     have := hcpN t (by omega)
-    rw [getD_lt ht] at this
+    rw [getD0_of_lt ht] at this
     omega
   have hCP : TupR (tupOf CP) CP := TupR_tupOf hcp hlt2048
   have hLv : ∀ j < 4, LevP TL TT TS TW sz CP j := fun j hj => levP_of (hv j hj)
@@ -667,7 +653,7 @@ theorem chain_sound {TL : Nat → Nat} {TT TS TW : Nat → Nat → Nat} {sz : Na
     · simp [hcp]
     · refine ⟨?_, hcpN i (by omega)⟩
       have hi' : i < (CP.take 4).length := by simp [hcp]; omega
-      rw [getElem!_pos _ i (by simpa using hi'), getD_lt (show i < CP.length by omega)]
+      rw [getElem!_pos _ i (by simpa using hi'), getD0_of_lt (show i < CP.length by omega)]
       simp
     · exact hcpN t (by omega)
     · refine ⟨?_, by omega, rfl⟩

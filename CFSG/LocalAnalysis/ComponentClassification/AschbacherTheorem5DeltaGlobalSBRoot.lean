@@ -144,20 +144,20 @@ theorem exists_swap_root_comm (hloc : SectionSixLocalResults)
     intro h
     apply hPnot
     have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-    rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate] at h1
+    rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel'] at h1
   have hnot'' : ∃ c ∈ A, rightConjugate (AschbacherTheorem3.omegaOne d''.T) c ≤
         d''.S ⊔ AschbacherTheorem3.omegaOne d''.T ∧
       ¬ rightConjugate (AschbacherTheorem3.omegaOne d''.T) c ≤
         AschbacherTheorem3.omegaOne d''.T ⊔ AschbacherTheorem3.omegaOne (d''.S ⊓
           Subgroup.normalizer (rightConjugate A d''.g : Set G)) := by
     refine ⟨d.g * z * d.g⁻¹, (mem_rightConjugate_iff A d.g z).mp hzL, ?_, ?_⟩
-    · rw [hU'', hS'', rightConjugate_conj_inv, ← rightConjugate_sup]
+    · rw [hU'', hS'', rightConjugate_conj_inv, ← AS81.rightConjugate_sup]
       exact AschbacherTheorem3.rightConjugate_le_rightConjugate hzP _
-    · rw [hU'', hV'', rightConjugate_conj_inv, ← rightConjugate_sup]
+    · rw [hU'', hV'', rightConjugate_conj_inv, ← AS81.rightConjugate_sup]
       intro h
       apply hzK
       have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-      rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate, sup_comm] at h1
+      rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel', sup_comm] at h1
   obtain ⟨c, hc, hcS, hcN, -, hcH, hcC⟩ :=
     exists_root_conj hloc hC d'' hT''ab hW''ab hcard'' hUZ'' hSH'' hnot''
   exact ⟨d'', hg'', hT'', hS'', c, hc, hcS, hcN, hcH, hcC⟩
@@ -246,8 +246,8 @@ theorem exists_L_root (hloc : SectionSixLocalResults)
     exact sup_le (d''.sylowS.le.trans EndHyp.A_le_H) (EndHyp.U_le_H hC)
   · have h1 := AschbacherTheorem3.rightConjugate_le_normalizer hcN d.g
     rw [hU''] at h1 ⊢
-    rwa [← rightConjugate_sup, rightConjugate_inv_rightConjugate, sup_comm] at h1
-  · rw [← rightConjugate_inv_rightConjugate H d.g, ← AschbacherTheorem3.rightConjugate_inf,
+    rwa [← AS81.rightConjugate_sup, Asc76.L28.rightConjugate_inv_cancel', sup_comm] at h1
+  · rw [← Asc76.L28.rightConjugate_inv_cancel' H d.g, ← AschbacherTheorem3.rightConjugate_inf,
       ← hg'', hcH, AschbacherTheorem3.rightConjugate_bot]
   · rw [rightConjugate_card, rightConjugate_card, hU'', rightConjugate_card]
   · intro v₁ hv₁

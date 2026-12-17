@@ -36,6 +36,7 @@ import CFSG.ClassicalGroups.Orthogonal.EichlerCentralizerScalar
 import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.KeyAbstract
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHShell
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 public section
 
@@ -113,15 +114,6 @@ private theorem kOmMWeight_ne_zero (t : Fin m → Kˣ) (a : Fin m ⊕ Fin m ⊕ 
   · fin_cases j <;> simp [kOmMWeight]
 
 omit [Finite K] [CharP K 2] in
-private theorem aeval_diagonal_eq {ι : Type} [Fintype ι] [DecidableEq ι] (w : ι → K)
-    (g : Polynomial K) :
-    Polynomial.aeval (Matrix.diagonal w) g = Matrix.diagonal (fun a => g.eval (w a)) := by
-  change Polynomial.aeval ((Matrix.diagonalAlgHom K) w) g = _
-  rw [Polynomial.aeval_algHom_apply, Matrix.diagonalAlgHom_apply]
-  ext a b
-  by_cases h : a = b <;> simp [h, Polynomial.aeval_fn_apply]
-
-omit [Finite K] [CharP K 2] in
 private lemma eq_diagonal_of_mem_adjoin_omMinus (t : Fin m → Kˣ)
     {y : Matrix (Fin m ⊕ Fin m ⊕ Fin 2) (Fin m ⊕ Fin m ⊕ Fin 2) K}
     (hy : y ∈ Algebra.adjoin K (Units.val ''
@@ -190,9 +182,9 @@ private theorem formAdj_quadMinus_diagonal
   let G : Matrix (Fin m ⊕ Fin m ⊕ Fin 2) (Fin m ⊕ Fin m ⊕ Fin 2) K :=
     LinearMap.toMatrix₂' K
       (QuadraticMap.polarBilin (CFSG.LieType.Universal.Spin.quadMinus (m + 1) K b c))
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det _ hnd
+  have hG : IsUnit G.det := polarGram_isUnit_det _ hnd
   have hleft : G * formAdj (RingHom.id K) G (Matrix.diagonal v) = Matrix.diagonal v * G := by
-    rw [CFSG.StandardType.ClassicalBlocks.ggOmegaBlk_formAdj_id, Matrix.diagonal_transpose]
+    rw [ClassicalPosition.cpOm_formAdj_id, Matrix.diagonal_transpose]
     rw [← Matrix.mul_assoc G (G⁻¹ * Matrix.diagonal v) G,
       ← Matrix.mul_assoc G G⁻¹ (Matrix.diagonal v), Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
   have hright : G * Matrix.diagonal (v ∘ omMinusSwap m) = Matrix.diagonal v * G := by
@@ -801,12 +793,6 @@ private lemma omMinus_fixed_isometry
   rw [hsum]
 
 omit [Finite K] [CharP K 2] in
-private lemma omMinus_p_dvd_card_sub_one (hζo : orderOf ζ = p) :
-    p ∣ Nat.card K - 1 := by
-  rw [← hζo, ← Nat.card_units]
-  exact orderOf_dvd_natCard ζ
-
-omit [Finite K] [CharP K 2] in
 private lemma omMinusTorusGL_pow_prime (hζ : ζ ^ p = 1)
     (t : Fin m → Multiplicative (ZMod p)) :
     omMinusTorusGL (K := K) (m := m) hζ t ^ p = 1 := by
@@ -966,25 +952,6 @@ private lemma omMinus_longBlock_mem_fixedBlock
       · subst hab; simp
       · simp [Matrix.one_apply_ne hab, hab]
 
-private lemma omMinus_eq_one_of_sgnAut_eq_self (hp : p.Prime) (hp2 : p ≠ 2)
-    {i : Fin m} {f : Fin m → Multiplicative (ZMod p)}
-    (h : SpCoord.sgnAut i f = f) : f i = 1 := by
-  have hinv : (f i)⁻¹ = f i := by
-    simpa [SpCoord.sgnAut_apply] using congrFun h i
-  have h2 : (f i) * (f i) = 1 := by
-    nth_rewrite 2 [← hinv]
-    exact mul_inv_cancel (f i)
-  have hd2 : orderOf (f i) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [pow_two])
-  have hdp : orderOf (f i) ∣ p := by
-    refine orderOf_dvd_of_pow_eq_one ?_
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  rcases (Nat.dvd_prime hp).mp hdp with h1 | hp'
-  · exact orderOf_eq_one_iff.mp h1
-  · exfalso
-    rw [hp'] at hd2
-    exact hp2 (le_antisymm (Nat.le_of_dvd (by norm_num) hd2) hp.two_le)
-
 private theorem omMinus_split_fixed_block_data
     (hp : p.Prime) (hp2 : p ≠ 2) (_hm : 3 ≤ m)
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hζ : ζ ^ p = 1) (hζo : orderOf ζ = p)
@@ -1030,7 +997,7 @@ private theorem omMinus_split_fixed_block_data
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have : Fintype K := Fintype.ofFinite K
-  have hpqK : p ∣ Nat.card K - 1 := omMinus_p_dvd_card_sub_one hζo
+  have hpqK : p ∣ Nat.card K - 1 := ggKGSpR_dvd_card_sub_one hζo
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have hK4 : 4 ≤ Nat.card K := by
     have hq2 : 2 ≤ Nat.card K := Nat.succ_le_of_lt (Finite.one_lt_card (α := K))
@@ -1152,7 +1119,7 @@ private theorem omMinus_split_fixed_block_data
         exact eGq1.injective (by
           rw [map_mul, map_mul]
           exact hcommR (eGq1 a) (eGq1 b))
-      refine CFSG.StandardType.LinSemisimple.false_of_isQuasisimple_of_commute hJq.2.2 ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hJq.2.2 ?_
       intro x hx y hy
       exact congrArg Subtype.val (hcommG ⟨x, hJq.1 hx⟩ ⟨y, hJq.1 hy⟩)
     · omega
@@ -1766,7 +1733,7 @@ private theorem omMinus_split_linear_block_data
     have : Subsingleton ↥(StatedSL mm K) :=
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one hle
     have hntriv : Nontrivial ↥(StatedSL mm K) :=
-      CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_nontrivial_of_isQuasisimple hcompSL.2.2
+      LocalAnalysis.UniquenessCase.PartTwo.s16h_nontrivial_of_isQuasisimple hcompSL.2.2
     obtain ⟨x, y, hxy⟩ := hntriv.exists_pair_ne
     exact hxy (Subsingleton.elim x y)
   refine ⟨mm, hmm2, hmm, ?_, ?_⟩
@@ -1986,7 +1953,7 @@ private theorem omMinus_split_criterion_fixed
       calc w * omMinusTorusGL hζ g * w⁻¹
           = w * (w⁻¹ * omMinusTorusGL hζ g * w) * w⁻¹ := by rw [h2]
         _ = omMinusTorusGL hζ g := by group
-    exact omMinus_eq_one_of_sgnAut_eq_self hp hp2 (omMinusTorusGL_injective hζ hζo hconj)
+    exact eq_one_of_sgnAut_fix hp hp2 (omMinusTorusGL_injective hζ hζo hconj)
   · intro hg j hj
     have hj' : j ∈ glBlockCentralizer
         (StatedOmega (StatedQuadMinus (m + 1) K b c)).subtype

@@ -23,7 +23,7 @@ theorem eleven11_lemmaK {M V Q U L X : Subgroup G}
   have hLb := isBlockOfInX_of_mem_elevenBlocksB hd.setting hUΓ hd.mem_blocks
   have hLM : ¬ L ≤ M := (mem_elevenBlocksB_iff.1 hd.mem_blocks).2
   have h78 : IsLTwoBlockType L 2 := (eleven11_blockType_two hd h8).1
-  obtain ⟨n, hnN, hnD⟩ := IsConcreteLE.not_le_iff_exists.1 hND
+  obtain ⟨n, hnN, hnD⟩ := not_le_iff_exists_mem_notMem.1 hND
   obtain ⟨t, ht, d, hdD, hnt⟩ := eleven_nine_two hd.setting hUΓ hLb hLM h78 n (hNQ hnN)
   have ht0 : t ∉ oTwoIn L := by
     intro h

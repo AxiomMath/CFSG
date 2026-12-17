@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KE
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KCong
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -18,7 +20,7 @@ variable {F : Type} [Field F] [Finite F]
 theorem mem_normalizer_L2E {z w k d : X} (h₁ : d * z * d⁻¹ ∈ L2E z w t k)
     (h₂ : d * w * d⁻¹ ∈ L2E z w t k) (h₃ : d * t * d⁻¹ ∈ L2E z w t k)
     (h₄ : d * k * d⁻¹ ∈ L2E z w t k) : d ∈ normalizer (L2E z w t k : Set X) := by
-  refine mem_normalizer_of_conj_mem fun e he => ?_
+  refine mem_normalizer_of_forall fun e he => ?_
   have hle : L2E z w t k ≤ (L2E z w t k).comap (MulAut.conj d).toMonoidHom := by
     rw [L2E, closure_le]
     intro s hs

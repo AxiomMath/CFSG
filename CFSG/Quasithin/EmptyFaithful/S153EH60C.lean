@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EH60B
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_outer_centralizer [Finite X] {A K : Subgroup X} (hKA : K ≤ A) (
   have hx₁A : k * x₀ ∈ A := A.mul_mem (hKA hkK) hx₀A
   have hx₁K : k * x₀ ∉ K := fun h => hx₀K (by simpa using K.mul_mem (K.inv_mem hkK) h)
   have hconj : (k * x₀) * a * (k * x₀)⁻¹ = k * (x₀ * a * x₀⁻¹) * k⁻¹ := by group
-  rcases eq_or_eq_inv_of_mem_zpowers ha3 hk' hk3 with h | h
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf ha3 hk' hk3 with h | h
   · refine ⟨k * x₀, hx₁A, hx₁K, ?_⟩
     rw [← hconj] at h
     exact mul_inv_eq_iff_eq_mul.mp h

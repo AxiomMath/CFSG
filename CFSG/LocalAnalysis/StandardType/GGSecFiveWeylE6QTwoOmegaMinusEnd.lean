@@ -286,7 +286,7 @@ theorem GGSecFiveE6QTwoCfg.exists_le_ggAutomizer_top_card_eq
   obtain ⟨𝒦, -, -, ι, M, e, -, ⟨e', rfl⟩, -⟩ := hC
   refine ⟨ggAutomizerJoin L Bs 𝒦,
     sup_le (ggAutomizer_mono Bs le_top) (iSup₂_le fun K _ => ggAutomizer_mono Bs le_top), ?_⟩
-  rw [← Nat.card_congr e.toEquiv, card_coxeterGroup_reindex, card_coxeterE6_group]
+  rw [← Nat.card_congr e.toEquiv, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
 
 theorem lt_card_ggAutomizer_top_of_exists_card_eq
     {Bs : Subgroup G}

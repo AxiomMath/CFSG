@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf20Cross6Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Iface
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf18CrossSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem eq_one_of_cent_both (hS : IsSimpleGroup ↥(genFittingFStar G))
     rw [Subgroup.mem_center_iff]
     intro x
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle (Subgroup.mem_top x))
-  rw [InductionBridge.center_eq_bot_of_fstar_simple hS hnab, Subgroup.mem_bot] at hcz
+  rw [TL4.center_eq_bot_of_fstar_simple hS hnab, Subgroup.mem_bot] at hcz
   exact hcz
 
 theorem centralizes_of_trivial_action {P : Set (Subgroup G)}
@@ -189,7 +190,7 @@ theorem ker_of_chart (hS : IsSimpleGroup ↥(genFittingFStar G))
     have htriv : ∀ x y' : ↥(pSpan P),
         (y' : G) = ((g * z * g⁻¹)⁻¹ * k) * x * ((g * z * g⁻¹)⁻¹ * k)⁻¹ → I.φ y' = I.φ x := by
       intro x y' hy'
-      have hx₁ : k * x * k⁻¹ ∈ pSpan P := TwinThinPf.conj_mem_of_normalizer hkN x.2
+      have hx₁ : k * x * k⁻¹ ∈ pSpan P := conj_mem_of_normalizer hkN x.2
       have e2 := hw x ⟨k * x * k⁻¹, hx₁⟩ rfl
       have e : y' = (⟨g * z * g⁻¹, hzgP⟩ : ↥(pSpan P))⁻¹ * ⟨k * x * k⁻¹, hx₁⟩ *
           ⟨g * z * g⁻¹, hzgP⟩ := by

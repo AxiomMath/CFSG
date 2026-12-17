@@ -87,7 +87,7 @@ theorem hasPOmegaMember_statedProj_of_split [Nonempty ι₁] [Nonempty ι₂] (h
     (QuotientGroup.mk'_surjective _) ?_ ((DB.rblock e Q₁).subgroupOf (StatedOmega Q))
     ⟨(-1 : GL σ K) * DB.uMat e, hRle hcR⟩ (Subgroup.mem_subgroupOf.mpr hcR) ?_ ?_ hle ?_ ?_
   · rw [QuotientGroup.ker_mk']
-    exact LieType.Universal.Spin.statedScalars_subgroupOf_le_center _
+    exact StatedAPI.statedScalars_subgroupOf_le_center _
   · apply Subtype.ext
     show ((-1 : GL σ K) * DB.uMat e) * ((-1 : GL σ K) * DB.uMat e) = 1
     rw [neg_one_mul, neg_mul_neg, hu]

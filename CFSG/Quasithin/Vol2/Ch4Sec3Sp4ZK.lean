@@ -1,6 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3SL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,45 +23,22 @@ variable {G : Type} [Group G]
 
 namespace Sp4Z
 
-theorem conj_mem_centralizer {A : Subgroup G} {g z : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) (hz : z ∈ Subgroup.centralizer (A : Set G)) :
-    g * z * g⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro u hu
-  have hu' : g⁻¹ * u * g ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) u).mp hu
-    rwa [inv_inv] at this
-  have h := hz _ hu'
-  calc u * (g * z * g⁻¹) = g * ((g⁻¹ * u * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * u * g)) * g⁻¹ := by rw [h]
-    _ = g * z * g⁻¹ * u := by group
-
-theorem mem_normalizer_centralizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => conj_mem_centralizer hg hz, fun hz => ?_⟩
-  have := conj_mem_centralizer (Subgroup.inv_mem _ hg) hz
-  convert this using 1
-  group
-
 theorem mem_normalizer_blockZ [Finite G] {K : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     g ∈ Subgroup.normalizer (blockZ K : Set G) :=
-  mem_normalizer_inf (mem_normalizer_commutator ((normalizer_le_normalizer_pCoreOf 2 K) hg) hg)
-    (mem_normalizer_centralizer hg)
+  mem_normalizer_inf (mem_normalizer_commutator' ((normalizer_le_normalizer_pCoreOf 2 K) hg) hg)
+    (mem_normalizer_centralizer_of_mem_normalizer hg)
 
 theorem le_normalizer_map_conj [Finite G] {S A : Subgroup G} {t : G}
     (ht : t ∈ Subgroup.normalizer (S : Set G)) (hSA : S ≤ Subgroup.normalizer (A : Set G)) :
     S ≤ Subgroup.normalizer ((A.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   intro s hs
-  apply mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   have hs' : t⁻¹ * s * t ∈ S := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) s).mp hs
     rwa [inv_inv] at this
   have e : s * t = t * (t⁻¹ * s * t) := by group
-  rw [← map_conj_mul, e, map_conj_mul, map_conj_eq_of_mem_normalizer (hSA hs')]
+  rw [← conj_map_mul, e, conj_map_mul, map_conj_eq_self (hSA hs')]
 
 theorem le_centralizer_of_inf_eq_bot {U₁ Z₁ Z₂ L : Subgroup G}
     (hU₁ : ∀ z ∈ Z₂, z ∈ Subgroup.normalizer (U₁ : Set G))
@@ -107,7 +92,7 @@ theorem mem_pCoreOf_of_mem_centralizer (hb : IsMatrixBlockTypeWith K Hm α β) (
     simpa [mulVec, dotProduct, Pi.single_apply, Matrix.one_apply, eq_comm] using h
   have h2 : k ∈ α.ker := MonoidHom.mem_ker.mpr h1
   rw [hker] at h2
-  exact (mem_pCoreOf_iff' k).mpr h2
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).mpr h2
 
 theorem commutator_mem_pCoreOf (hb : IsMatrixBlockTypeWith K Hm α β) {x : G}
     (hxK : x ∈ Subgroup.normalizer (K : Set G))
@@ -120,7 +105,7 @@ theorem commutator_mem_pCoreOf (hb : IsMatrixBlockTypeWith K Hm α β) {x : G}
     exact K.mul_mem ((Subgroup.mem_normalizer_iff.mp hxK k).mp hk) (K.inv_mem hk)
   have hcU : ⁅x, k⁆ ∈ Subgroup.centralizer (blockU K : Set G) := by
     rw [commutatorElement_def, show x * k * x⁻¹ * k⁻¹ = x * (k * x⁻¹ * k⁻¹) by group]
-    exact Subgroup.mul_mem _ hxU (conj_mem_centralizer (hKU hk) (Subgroup.inv_mem _ hxU))
+    exact Subgroup.mul_mem _ hxU (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKU hk) (Subgroup.inv_mem _ hxU))
   exact mem_pCoreOf_of_mem_centralizer hb ⟨_, hcK⟩ hcU
 
 end Blocks
@@ -170,9 +155,9 @@ theorem blockZ_inf_map_conj_eq_bot :
     rw [hZt]
     exact sk.le_centralizer_map_conj_blockZ
   have htX : t ∈ Subgroup.normalizer ((blockZ K ⊓ Zt : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     refine (Subgroup.map_inf_le _ _ _).trans ?_
-    rw [hZt, ← map_conj_mul, ← pow_two, map_conj_eq_of_mem_normalizer (hSZ sk.t_sq), inf_comm]
+    rw [hZt, ← conj_map_mul, ← pow_two, map_conj_eq_self (hSZ sk.t_sq), inf_comm]
   have hX : L ⊔ (T ⊓ H ⊔ Subgroup.zpowers t) ≤
       Subgroup.normalizer ((blockZ K ⊓ Zt : Subgroup G) : Set G) :=
     _root_.sup_le

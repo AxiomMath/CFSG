@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.TauCetiExceptional.BigCellNative
 public import CFSG.LieType.Chevalley.ProductInjectivity
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -77,7 +78,7 @@ theorem mem_of_integralIn_smul_D
       rootVec τ R (-Pi.single j 1) := by
     rw [rootVec, dite_eq_left (isRoot_neg_single τ j)]
   rw [natMat_apply_posEquiv, LinearMap.smul_apply, xCoeff_one, hv, infE_rootVec_neg_single,
-    hVec, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at he
+    hVec, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at he
   have hx : x = x * (ε : R) * (ε : R) := by
     rw [mul_assoc, sign_cast_eq hε, mul_one]
   rw [hx]
@@ -120,7 +121,7 @@ theorem mem_of_integralIn_prod_eltOr
         · simp only [hc', hδφ, ite_false]
           exact S.zero_mem
       refine mem_of_integralIn_smul_D S F ⟨γ, h₀⟩ (x := c γ) fun i j => ?_
-      rw [natMat_apply, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+      rw [natMat_apply, LinearMap.smul_apply, smul_apply, smul_eq_mul]
       set a := (posEquiv τ).symm i
       set b := (posEquiv τ).symm j
       by_cases hD : F.D R ⟨γ, h₀⟩ 1 (Finsupp.single b 1) a = 0
@@ -132,7 +133,7 @@ theorem mem_of_integralIn_prod_eltOr
       have h := RootOperatorFamily.prod_sub_prod_apply_of_shift F h₀ h₀φ c c' hab L hL1 hlow
       have hc'γ : c' γ = 0 := by simp [hc']
       rw [List.count_eq_one_of_mem hnd hγ, Nat.cast_one, one_mul, hc'γ, sub_zero] at h
-      rw [← h, LinearMap.sub_apply, Finsupp.sub_apply]
+      rw [← h, LinearMap.sub_apply, sub_apply]
       have e1 := hP (posEquiv τ a) (posEquiv τ b)
       have e2 := hP' (posEquiv τ a) (posEquiv τ b)
       rw [natMat_apply_posEquiv] at e1 e2

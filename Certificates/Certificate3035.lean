@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.MonsterB.IndOrbGlue
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem wCert_sorted_2 :
     ((wCert 0).pts.toList ++ (wCert 1).pts.toList ++ (wCert 3).pts.toList ++
     (wCert 7).pts.toList).mergeSort (fun a b => decide (a ≤ b)) = List.range 1024 := by
   rw [w0, w1, w3, w7, orbL_append, orbL_append, orbL_append, ← mergeSort_range]
-  exact mergeSort_eq_of_perm (orbL_perm kWInv)
+  exact CFSG.mergeSort_eq_of_perm (orbL_perm kWInv)
 
 theorem zCert_ok_3 :
     ∀ s ∈ [0, 24, 1], natCertOK zAct 2 (fun n => decide (n < 2464)) s (zCert s) = true := by
@@ -57,7 +58,7 @@ theorem zCert_sorted_5 :
     ((zCert 0).pts.toList ++ (zCert 24).pts.toList ++
     (zCert 1).pts.toList).mergeSort (fun a b => decide (a ≤ b)) = List.range 2464 := by
   rw [z0, z24, z1, orbL_append, orbL_append, ← mergeSort_range]
-  exact mergeSort_eq_of_perm (orbL_perm kZInv)
+  exact CFSG.mergeSort_eq_of_perm (orbL_perm kZInv)
 
 theorem fix_of {L : List (List ℕ)} {m b u : ℕ} (hL : L.length = m)
     (hw : ∀ k < m, (wordT (IG.F 0) (IG.F 1) (L[k]!) (b + u) = b + u))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Permutation.FinPackDec
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -140,12 +142,6 @@ theorem J_conj' : ∀ s ∈ tgens, ∀ j ∈ Jgens, s * j * s⁻¹ ∈ Jlist8 :=
 
 theorem J_inf' : ∀ a ∈ Dlist8, a ∈ Jlist8 := by simpa [List.all_eq_true] using J_inf
 
-theorem card_eq_length8 {G : Type*} [Group G] [Fintype G] [DecidableEq G] {H : Subgroup G}
-    {l : List G} (hl : ∀ x, x ∈ H ↔ x ∈ l) (hnd : l.Nodup) : Nat.card H = l.length := by
-  have e : ↥H ≃ ↥(l.toFinset) := Equiv.subtypeEquivRight fun x => by rw [hl, List.mem_toFinset]
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
-    List.toFinset_card_of_nodup hnd]
-
 end Facts
 
 section Groups
@@ -272,11 +268,6 @@ theorem card_perm_eight : Nat.card Perm8 = 40320 := by
   rw [Nat.card_perm, Nat.card_fin]
   rfl
 
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 8)
-  rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, card_perm_eight] at h
-  omega
-
 theorem isSylowTwoOf_T8_top : IsSylowTwoOf T8 ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 7) (by rw [card_T8]; norm_num), ?_⟩
   have h1 := Subgroup.card_mul_index T8
@@ -290,7 +281,7 @@ theorem isSylowTwoOf_T8_inf :
     IsSylowTwoOf (T8 ⊓ alternatingGroup (Fin 8)) (alternatingGroup (Fin 8)) := by
   refine ⟨inf_le_right, IsPGroup.of_card (n := 6) (by rw [card_T8_inf]; norm_num), ?_⟩
   have h1 := Subgroup.relIndex_mul_card (T8 ⊓ alternatingGroup (Fin 8)) (alternatingGroup (Fin 8))
-  rw [inf_eq_left.2 inf_le_right, card_T8_inf, card_alt_eight] at h1
+  rw [inf_eq_left.2 inf_le_right, card_T8_inf, card_alt8] at h1
   show ¬ 2 ∣ (T8 ⊓ alternatingGroup (Fin 8)).relIndex (alternatingGroup (Fin 8))
   omega
 

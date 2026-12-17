@@ -25,10 +25,6 @@ theorem suEnd_isometry (g : sesqSpecialUnitaryGroup B) (x y : W) :
     B (suEnd B g x) (suEnd B g y) = B x y :=
   (mem_sesqSpecialUnitaryGroup.mp g.2).1 x y
 
-theorem add_self_of_unitaryFieldData (hF : UnitaryFieldData 2 1 F) (w : W) : w + w = 0 := by
-  have : CharP F 2 := hF.charP
-  rw [← two_smul F w, CharTwo.two_eq_zero, zero_smul]
-
 theorem end_add_self_of_unitaryFieldData (hF : UnitaryFieldData 2 1 F) (X : Module.End F W) :
     X + X = 0 :=
   LinearMap.ext fun w => add_self_of_unitaryFieldData hF (X w)

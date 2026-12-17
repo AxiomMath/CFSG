@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E22SFrame
 public import CFSG.Quasithin.Background.E1Sec6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -166,7 +169,7 @@ variable [Finite K]
 theorem proj_mem_normalizer_rootImg {g h : SL(3, K)} (hh : IsDiagIn g h) {i j : Fin 3}
     (hij : i ≠ j) :
     proj 3 K h ∈ Subgroup.normalizer (rootImg g hij : Set (projectiveSL 3 K)) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro z hz
   obtain ⟨t, rfl⟩ := (mem_rootImg hij).mp hz
   refine (mem_rootImg hij).mpr ⟨dg g h i * (dg g h j)⁻¹ * t, ?_⟩
@@ -194,7 +197,7 @@ theorem commutator_rootImg (hK2 : (2 : K) ≠ 0) {A : Subgroup (projectiveSL 3 K
     (hA : IsElemAbelian 2 A) (hA4 : 4 ≤ Nat.card A) {g : SL(3, K)}
     (hg : ∀ x ∈ invLifts A hA, IsDiagIn g x) {i j : Fin 3} (hij : i ≠ j) :
     ⁅rootImg g hij, A⁆ = rootImg g hij := by
-  refine le_antisymm (commutator_le_of_le_normalizer (le_normalizer_rootImg hA hg hij)) ?_
+  refine le_antisymm (comm_le_of_le_normalizer (le_normalizer_rootImg hA hg hij)) ?_
   intro z hz
   obtain ⟨s, rfl⟩ := (mem_rootImg hij).mp hz
   obtain ⟨x, hx, hxij⟩ := exists_sign_neg_one hA hA4 hg hij

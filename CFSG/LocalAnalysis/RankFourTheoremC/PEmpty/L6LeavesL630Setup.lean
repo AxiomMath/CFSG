@@ -8,6 +8,7 @@ public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,39 +20,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankD smallRankF smallRankCenter
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem rankThreePrimeCore_le_self (p : ℕ) (H : Subgroup G) : rankThreePrimeCore p H ≤ H := by
-  unfold rankThreePrimeCore relPPrimeCore
-  exact sSup_le fun _ hN => hN.1
-
-omit [Finite G] in
-theorem pCoreOf_le_self (p : ℕ) (H : Subgroup G) : pCoreOf p H ≤ H := by
-  unfold pCoreOf
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem le_pCoreOf {p : ℕ} {H N : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal)
-    (hpN : IsPGroup p N) : N ≤ pCoreOf p H := by
-  have hsub : IsPGroup p (N.subgroupOf H) := hpN.comap_subtype
-  have h1 : N.subgroupOf H ≤ CFSG.pCore p ↥H := le_sSup ⟨hN, hsub⟩
-  have h2 : N = (N.subgroupOf H).map H.subtype := (Subgroup.map_subgroupOf_eq_of_le hNH).symm
-  unfold pCoreOf
-  calc N = (N.subgroupOf H).map H.subtype := h2
-    _ ≤ _ := Subgroup.map_mono h1
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf_normal (p : ℕ) (H : Subgroup G) :
-    ((pCoreOf p H).subgroupOf H).Normal := by
-  unfold pCoreOf
-  show (Subgroup.comap H.subtype ((CFSG.pCore p ↥H).map H.subtype)).Normal
-  rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  infer_instance
-
-omit [Finite G] in
-theorem pCoreOf_isPGroup (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) := by
-  unfold pCoreOf
-  exact (CFSG.pCore_isPGroup (p := p) (G := ↥H)).map H.subtype
-
 theorem rankThreePrimeCore_subgroupOf_normal {p : ℕ} (hp : p.Prime) (C : Subgroup G) :
     ((rankThreePrimeCore p C).subgroupOf C).Normal :=
   CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_normal hp C
@@ -62,8 +30,8 @@ theorem conj_mem_pCoreOf {q : ℕ} {C D : Subgroup G} (hDC : D ≤ C)
     (hk : k ∈ pCoreOf q D) : g * k * g⁻¹ ∈ pCoreOf q D := by
   have : Fact q.Prime := ⟨_hq⟩
   set K : Subgroup G := pCoreOf q D with hKdef
-  have hKD : K ≤ D := pCoreOf_le_self q D
-  have hKn : (K.subgroupOf D).Normal := pCoreOf_subgroupOf_normal q D
+  have hKD : K ≤ D := RankThreeUC.Section5.uc59_pCoreOf_le q D
+  have hKn : (K.subgroupOf D).Normal := StandardType.pCoreOf_normal_subgroupOf' q D
   have hKp : IsPGroup q K := pCoreOf_isPGroup q D
   have hginvC : g⁻¹ ∈ C := C.inv_mem hg
   have hgD : ∀ d ∈ D, g * d * g⁻¹ ∈ D := by
@@ -97,7 +65,7 @@ theorem conj_mem_pCoreOf {q : ℕ} {C D : Subgroup G} (hDC : D ≤ C)
     rw [hn_eq]
     group
   have hNp : IsPGroup q N := hKp.map (MulAut.conj g).toMonoidHom
-  have hN_le : N ≤ pCoreOf q D := le_pCoreOf hND hNn hNp
+  have hN_le : N ≤ pCoreOf q D := WeakClosure81.le_pCoreOf_of_isPGroup_of_normal hND hNn hNp
   exact hN_le (Subgroup.mem_map.mpr ⟨k, hk, rfl⟩)
 
 omit [Finite G] in
@@ -116,7 +84,7 @@ theorem mem_normalizer_smallRankF {p f : ℕ} {x g : G} (hp : p.Prime) (hf : f.P
   set C : Subgroup G := centralizer ({x} : Set G) with hC
   set D : Subgroup G := smallRankD p x with hD
   set K : Subgroup G := pCoreOf f D with hK
-  have hDC : D ≤ C := rankThreePrimeCore_le_self p C
+  have hDC : D ≤ C := RankThreeTheoremC.stepA_primeCore_le p C
   have hDn : (D.subgroupOf C).Normal := rankThreePrimeCore_subgroupOf_normal hp C
   set S : Set G := {a : G | a ∈ smallRankCenter K ∧ a ^ f = 1} with hS
   have hFS : smallRankF p f x = closure S := rfl
@@ -166,8 +134,8 @@ theorem smallRankF_le_centralizer {p f : ℕ} {x : G} (_hf : f.Prime) :
     exact (inf_le_left : smallRankCenter (pCoreOf f (smallRankD p x)) ≤
       pCoreOf f (smallRankD p x)) ha.1
   have hDC : smallRankD p x ≤ centralizer ({x} : Set G) :=
-    rankThreePrimeCore_le_self p (centralizer ({x} : Set G))
-  exact hK.trans ((pCoreOf_le_self f _).trans hDC)
+    RankThreeTheoremC.stepA_primeCore_le p (centralizer ({x} : Set G))
+  exact hK.trans ((RankThreeUC.Section5.uc59_pCoreOf_le f _).trans hDC)
 
 omit [Finite G] in
 theorem le_fittingSubgroupOf_of_normal {H N : Subgroup G} (hNH : N ≤ H)
@@ -188,10 +156,10 @@ theorem smallRankF_inf_eq_bot {p f : ℕ} {x : G} {M : Subgroup G} (hf : f.Prime
   set D : Subgroup G := smallRankD p x with hD
   set K : Subgroup G := pCoreOf f D with hK
   set O : Subgroup G := rankThreePrimeCore 2 D with hO
-  have hKD : K ≤ D := pCoreOf_le_self f D
-  have hKn : (K.subgroupOf D).Normal := pCoreOf_subgroupOf_normal f D
+  have hKD : K ≤ D := RankThreeUC.Section5.uc59_pCoreOf_le f D
+  have hKn : (K.subgroupOf D).Normal := StandardType.pCoreOf_normal_subgroupOf' f D
   have hKp : IsPGroup f K := pCoreOf_isPGroup f D
-  have hOD : O ≤ D := rankThreePrimeCore_le_self 2 D
+  have hOD : O ≤ D := RankThreeTheoremC.stepA_primeCore_le 2 D
   have hcop : Nat.Coprime 2 (Nat.card K) := by
     obtain ⟨n, hn⟩ := isPGroup_iff_card_dvd_pow.mp hKp
     exact Nat.Coprime.coprime_dvd_right hn
@@ -214,16 +182,6 @@ theorem smallRankF_inf_eq_bot {p f : ℕ} {x : G} {M : Subgroup G} (hf : f.Prime
     exact (inf_le_left : smallRankCenter K ≤ K) ha.1
   exact eq_bot_iff.mpr ((inf_le_inf_right M (hFK.trans hKfit)).trans hfit.le)
 
-theorem pRank_le_card {p : ℕ} (hp : 1 < p) (H : Subgroup G) :
-    CFSG.Open.pRank p H ≤ Nat.card G := by
-  unfold CFSG.Open.pRank
-  refine csSup_le' ?_
-  intro k hk
-  obtain ⟨E, _, _, hk'⟩ := hk
-  have h1 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-  rw [hk'] at h1
-  exact (Nat.lt_pow_self hp).le.trans h1
-
 theorem odd_card_centralizer_of_rank {f : ℕ} (hf : f.Prime) {F : Subgroup G}
     (hFe : IsElemAbelian f F) (hFc : Nat.card F = f ^ 4) (hloc : rankThreeLocalRank f G ≤ 3) :
     Odd (Nat.card (centralizer (F : Set G))) := by
@@ -244,7 +202,7 @@ theorem odd_card_centralizer_of_rank {f : ℕ} (hf : f.Prime) {F : Subgroup G}
     have hc : a * t = t * a := (mem_centralizer_iff.mp htC) a ha
     exact mem_centralizer_singleton_iff.mpr hc
   have hFH : F ≤ normalizer ((zpowers t : Subgroup G) : Set G) :=
-    hFC.trans (CFSG.LocalAnalysis.RankThreeTheoremC.centralizer_singleton_le_normalizer_zpowers t)
+    hFC.trans (ggCentralizer_le_normalizer_zpowers t)
   have hTwo : IsTwoLocal (normalizer ((zpowers t : Subgroup G) : Set G)) := by
     refine ⟨zpowers t, ?_, ?_, rfl⟩
     · exact zpowers_eq_bot.not.mpr ht1

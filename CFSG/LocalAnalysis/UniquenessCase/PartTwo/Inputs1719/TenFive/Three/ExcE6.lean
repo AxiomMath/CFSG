@@ -9,7 +9,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
-open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar rootChar_single_eq)
+open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar)
 
 theorem IsExtraGood.orderOf_eq_three {S : Type*} [Group S] {x : S} (h : IsExtraGood x)
     (hx : x ≠ 1) : orderOf x = 3 := by
@@ -56,8 +56,8 @@ theorem orderOf_xPar_zero_mul_five_E6 {K : Type} [Field K] [Finite K] (hK : Nat.
   have hb5 : b ⟨5, by decide⟩ = 1 := ite_eq_right (by decide)
   have h := congrArg (rootDiagAut Tag.E6 K b) h1
   rw [map_mul, map_one, rootDiagAut_xPar b (isRoot_single Tag.E6 ⟨0, by decide⟩),
-    rootDiagAut_xPar b (isRoot_single Tag.E6 ⟨5, by decide⟩), rootChar_single_eq,
-    rootChar_single_eq, hb0, hb5] at h
+    rootDiagAut_xPar b (isRoot_single Tag.E6 ⟨5, by decide⟩), RankThree.PartOne.KE.CTTorus.rootChar_single,
+    RankThree.PartOne.KE.CTTorus.rootChar_single, hb0, hb5] at h
   have h2 := h.trans h1.symm
   simp only [Units.val_neg, Units.val_one, mul_one, one_mul] at h2
   have h3 : (-1 : K) = 1 :=

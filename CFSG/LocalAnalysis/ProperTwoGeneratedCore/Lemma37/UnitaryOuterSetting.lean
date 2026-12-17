@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -34,17 +35,10 @@ theorem conjNormal_eq_one {k : X} (hk : k ∈ Subgroup.centralizer (J : Set X)) 
   rw [MulAut.conjNormal_apply, MulAut.one_apply,
     ← Subgroup.mem_centralizer_iff.mp hk j j.2, mul_inv_cancel_right]
 
-theorem coe_conjNormal_symm (m : X) (x : J) :
-    (((MulAut.conjNormal m : MulAut J).symm x : J) : X) = m⁻¹ * x * m := by
-  have h := MulAut.conjNormal_apply (H := J) m ((MulAut.conjNormal m : MulAut J).symm x)
-  rw [MulEquiv.apply_symm_apply] at h
-  rw [h]
-  group
-
 theorem map_rootJ {m : X} (hm : m ∈ P) :
     (P.comap J.subtype).map (MulAut.conjNormal m : MulAut J).toMonoidHom = P.comap J.subtype := by
   ext x
-  rw [Subgroup.mem_map_equiv, mem_rootJ, mem_rootJ, coe_conjNormal_symm]
+  rw [Subgroup.mem_map_equiv, mem_rootJ, mem_rootJ, MulAut.conjNormal_symm_apply]
   constructor
   · intro h
     have := P.mul_mem (P.mul_mem hm h) (P.inv_mem hm)
@@ -159,15 +153,6 @@ theorem exists_sq_inRT {s : X} (hs : s ∈ P) (hsRT : ¬ InRT P J s) :
 theorem conjNormal_mul_of_mem {y t : X} (hy : y ∈ J) (ht : t ∈ Subgroup.centralizer (J : Set X)) :
     (MulAut.conjNormal (y * t) : MulAut J) = MulAut.conj (⟨y, hy⟩ : J) := by
   rw [map_mul, conjNormal_eq_one ht, mul_one, ← MulAut.conjNormal_val]
-
-theorem mem_centralizer_of_conjNormal_eq_one {w : X} (h : (MulAut.conjNormal w : MulAut J) = 1) :
-    w ∈ Subgroup.centralizer (J : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro j hj
-  have h1 := congrArg Subtype.val (DFunLike.congr_fun h ⟨j, hj⟩)
-  rw [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc j * w = w * j * w⁻¹ * w := by rw [h1]
-    _ = w * j := by group
 
 include hS in
 theorem exists_outer_sq_mem_torus {s : X} (hs : s ∈ P) (hsRT : ¬ InRT P J s) :

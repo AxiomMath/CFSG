@@ -2,70 +2,14 @@ module
 
 public import CFSG.RankThree.PartOne.K133.SimpleSL2
 public import CFSG.RankThree.PartOne.K133.ProjUnip3
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartOne.K133
 
 open scoped commutatorElement
-
-theorem commutator_sup_le_of_normalizes {G : Type*} [Group G] (H D : Subgroup G)
-    (hHc : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) (hHD : H ≤ Subgroup.normalizer (D : Set G)) :
-    ⁅H ⊔ D, H ⊔ D⁆ ≤ D := by
-  have hMN : H ⊔ D ≤ Subgroup.normalizer (D : Set G) := sup_le hHD Subgroup.le_normalizer
-  have hnorm : ∀ m ∈ H ⊔ D, ∀ d ∈ D, m * d * m⁻¹ ∈ D := fun m hm d hd =>
-    (Subgroup.mem_normalizer_iff.1 (hMN hm) d).1 hd
-  have hnorm' : ∀ m ∈ H ⊔ D, ∀ d ∈ D, m⁻¹ * d * m ∈ D := fun m hm d hd => by
-    simpa using hnorm m⁻¹ (Subgroup.inv_mem _ hm) d hd
-  have step1 : ∀ a ∈ H, ∀ b ∈ H ⊔ D, ⁅a, b⁆ ∈ D := by
-    intro a ha b hb
-    have hb' := hb
-    rw [Subgroup.sup_eq_closure] at hb'
-    induction hb' using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · rw [commutatorElement_def, hHc a ha x hx]
-        simp
-      · exact D.mul_mem (hnorm a ((le_sup_left : H ≤ H ⊔ D) ha) x hx) (D.inv_mem hx)
-    | one => simp [commutatorElement_def]
-    | mul x y hx hy ihx ihy =>
-      have hxM : x ∈ H ⊔ D := by rwa [Subgroup.sup_eq_closure]
-      have hyM : y ∈ H ⊔ D := by rwa [Subgroup.sup_eq_closure]
-      have e : ⁅a, x * y⁆ = ⁅a, x⁆ * (x * ⁅a, y⁆ * x⁻¹) := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact D.mul_mem (ihx hxM) (hnorm x hxM _ (ihy hyM))
-    | inv x hx ihx =>
-      have hxM : x ∈ H ⊔ D := by rwa [Subgroup.sup_eq_closure]
-      have e : ⁅a, x⁻¹⁆ = x⁻¹ * ⁅a, x⁆⁻¹ * x := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact hnorm' x hxM _ (D.inv_mem (ihx hxM))
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have ha' := ha
-  rw [Subgroup.sup_eq_closure] at ha'
-  induction ha' using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact step1 x hx b hb
-    · have : ⁅x, b⁆ = x * (b * x⁻¹ * b⁻¹) := by simp only [commutatorElement_def]; group
-      rw [this]
-      exact D.mul_mem hx (hnorm b hb _ (D.inv_mem hx))
-  | one => simp [commutatorElement_def]
-  | mul x y hx hy ihx ihy =>
-    have hxM : x ∈ H ⊔ D := by rwa [Subgroup.sup_eq_closure]
-    have hyM : y ∈ H ⊔ D := by rwa [Subgroup.sup_eq_closure]
-    have e : ⁅x * y, b⁆ = x * ⁅y, b⁆ * x⁻¹ * ⁅x, b⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact D.mul_mem (hnorm x hxM _ (ihy hyM)) (ihx hxM)
-  | inv x hx ihx =>
-    have hxM : x ∈ H ⊔ D := by rwa [Subgroup.sup_eq_closure]
-    have e : ⁅x⁻¹, b⁆ = x⁻¹ * ⁅x, b⁆⁻¹ * x := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact hnorm' x hxM _ (D.inv_mem (ihx hxM))
 
 theorem exists_projection_hom {G : Type*} [Group G] (P Q M : Subgroup G) (hMP : M ≤ P)
     (hQn : ∀ g ∈ P, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q)
@@ -137,7 +81,7 @@ theorem false_of_simple_in_semidirect {G : Type*} [Group G] {p : ℕ} [Fact p.Pr
     have hsol : Group.IsSolvable Kb := inferInstance
     obtain ⟨u, v, huv⟩ := hKn
     exact huv ((IsSimpleGroup.comm_iff_isSolvable).2 hsol u v)
-  have hKperf : Group.IsPerfect Kb := isPerfect_of_simple_nonabelian hKn
+  have hKperf : Group.IsPerfect Kb := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKn
   have hψD : ∀ k, ψ k ∈ D := by
     intro k
     have hk : k ∈ (⁅(⊤ : Subgroup Kb), ⊤⁆ : Subgroup Kb) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.G2Three.Sec1T1Sound
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3Real
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem split784 {d : ℕ} (f : ℕ) (hd : d < 2 ^ 784) :
   ⟨by rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hd],
     by rw [Nat.add_mul_div_right _ _ (Nat.two_pow_pos 784), Nat.div_eq_of_lt hd, Nat.zero_add]⟩
 
-theorem LF_eq : LF = 2 ^ 784 - 1 := pow_sub_one_eq 784
+theorem LF_eq : LF = 2 ^ 784 - 1 := KDenseP.ListAux.M_eq 784
 
 theorem SIGF_eq : SIGF = ONEP + 1 * 2 ^ 784 := by
   change ONEP + 1 <<< 784 = _

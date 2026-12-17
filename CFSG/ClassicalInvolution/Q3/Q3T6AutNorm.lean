@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutTwo
 public import CFSG.ClassicalInvolution.Asc77.WP2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -147,19 +148,15 @@ section Hall
 variable {G : Type} [Group G] {K : Subgroup G}
   (e : K ⧸ classicalInvolutionOddCore K ≃* SL(2, ZMod 3))
 
-private theorem subgroupOf_le_aux {A B : Subgroup G} (h : A ≤ B) (N : Subgroup G) :
-    A.subgroupOf N ≤ B.subgroupOf N := fun _ hx =>
-  Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx))
-
 theorem map_eq_top_of_not_map_le_inn {X V : Subgroup G} (hKX : K ≤ X) (hVX : V ≤ X)
     (hV : ¬ (V.subgroupOf (Subgroup.normalizer (K : Set G))).map (normalizerToAutSL3 e) ≤ inn3) :
     (X.subgroupOf (Subgroup.normalizer (K : Set G))).map (normalizerToAutSL3 e) = ⊤ := by
   have hPSL : inn3 ≤ (X.subgroupOf (Subgroup.normalizer (K : Set G))).map
       (normalizerToAutSL3 e) := by
     rw [← map_subgroupOf_eq_inn3 e]
-    exact Subgroup.map_mono (subgroupOf_le_aux hKX _)
+    exact Subgroup.map_mono (subgroupOf_mono_of_le hKX _)
   refine Hall196.eq_of_relIndex_eq_two hPSL le_top ?_ fun h => hV
-    ((Subgroup.map_mono (subgroupOf_le_aux hVX _)).trans h)
+    ((Subgroup.map_mono (subgroupOf_mono_of_le hVX _)).trans h)
   rw [Subgroup.relIndex_top_right, inn3_index]
 
 theorem subgroupOf_sup_eq_three {X Y : Subgroup G} (hKX : K ≤ X)
@@ -255,27 +252,18 @@ section Extras
 variable {G : Type} [Group G] {K : Subgroup G}
   (e : K ⧸ classicalInvolutionOddCore K ≃* SL(2, ZMod 3))
 
-private theorem mem_normalizer_oddCoreOf_aux {n : G} (hn : n ∈ Subgroup.normalizer (K : Set G)) :
-    n ∈ Subgroup.normalizer (Asc77.oddCoreOf K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => Asc77.mem_normalizer_oddCoreOf_of_mem_normalizer hn hh, fun hh => ?_⟩
-  have := Asc77.mem_normalizer_oddCoreOf_of_mem_normalizer
-    ((Subgroup.normalizer (K : Set G)).inv_mem hn) hh
-  simpa [mul_assoc] using this
-
 theorem normalizerToAutSL3_eq_one_iff_mem_centralizerModOdd
     (n : Subgroup.normalizer (K : Set G)) :
     normalizerToAutSL3 e n = 1 ↔ (n : G) ∈ Asc77.centralizerModOdd ⊤ K := by
   rw [normalizerToAutSL3_eq_one_iff]
-  exact ⟨fun h => ⟨Subgroup.mem_top _, n.2, mem_normalizer_oddCoreOf_aux n.2, h⟩,
+  exact ⟨fun h => ⟨Subgroup.mem_top _, n.2, Asc77.mem_normalizer_oddCore_of_mem_normalizer n.2, h⟩,
     fun h => h.2.2.2⟩
 
 theorem mem_centralizerModOdd_iff_normalizerToAutSL3 (X : Subgroup G) {x : G}
     (hx : x ∈ Subgroup.normalizer (K : Set G)) :
     x ∈ Asc77.centralizerModOdd X K ↔ x ∈ X ∧ normalizerToAutSL3 e ⟨x, hx⟩ = 1 := by
   rw [normalizerToAutSL3_eq_one_iff]
-  exact ⟨fun h => ⟨h.1, h.2.2.2⟩, fun h => ⟨h.1, hx, mem_normalizer_oddCoreOf_aux hx, h.2⟩⟩
+  exact ⟨fun h => ⟨h.1, h.2.2.2⟩, fun h => ⟨h.1, hx, Asc77.mem_normalizer_oddCore_of_mem_normalizer hx, h.2⟩⟩
 
 theorem Aut.centralizerModOdd_le_self (X : Subgroup G) : Asc77.centralizerModOdd X K ≤ X :=
   fun _ h => h.1

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Conj2
 public import CFSG.RankThree.GF2n.Stroth80.QuadWitt
 public import CFSG.RankThree.GF2n.Stroth80.Sec25a
 public import CFSG.RankThree.GF2n.Stroth80.Swap
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,24 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem card_sup_mul_card_inf_of_le_normalizer {L E : Subgroup G}
-    (hEN : E ≤ Subgroup.normalizer (L : Set G)) :
-    Nat.card ↥(L ⊔ E : Subgroup G) * Nat.card ↥(L ⊓ E : Subgroup G) =
-      Nat.card L * Nat.card E := by
-  rw [sup_comm, inf_comm, mul_comm (Nat.card L)]
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hEN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hEN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient E L hEN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.subgroupOf E)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.subgroupOf (E ⊔ L))
-  have h3 : Nat.card (L.subgroupOf E) = Nat.card (E ⊓ L : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective E.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (L.subgroupOf (E ⊔ L)) = Nat.card L :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 variable [Finite G] {M Q Z B : Subgroup G}
 
 theorem Ctx.card_L0 (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w) :
@@ -39,7 +22,7 @@ theorem Ctx.card_L0 (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w) :
   obtain ⟨g, hg⟩ := hc.conj
   have h1 := hc.card_QB_eq
   have hQBcard : Nat.card (QB B) = Nat.card Q := by
-    rw [(Ctx.QB_eq hc hg).2, card_conjSubgroup]
+    rw [(Ctx.QB_eq hc hg).2, natCard_conjSubgroup]
   rw [hQBcard] at h1
   unfold Width at hw
   rw [hw, pow_succ] at h1
@@ -50,7 +33,7 @@ theorem Ctx.card_LB_mul (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w) :
     Nat.card (LB M Q B) * Nat.card ↥(Q ⊓ QB B) = Nat.card Q * Nat.card Z ^ (2 * w) := by
   have hLM : QB B ⊓ M ≤ Subgroup.normalizer (Q : Set G) := fun x hx =>
     hc.hyp.Q_normal.2 hx.2
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hLM
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hLM
   have h2 : Q ⊓ (QB B ⊓ M) = Q ⊓ QB B := by
     refine le_antisymm (fun x hx => ⟨hx.1, hx.2.1⟩) fun x hx => ⟨hx.1, hx.2, ?_⟩
     exact hc.hyp.Q_normal.1 hx.1

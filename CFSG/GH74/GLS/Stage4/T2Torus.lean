@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2SL2A
 public import CFSG.GH74.GLS.Stage4.T2SL2B
 public import CFSG.GH74.GLS.Stage4.RestSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,7 +92,7 @@ theorem comm' : ∀ x ∈ (tSub F₁).map φ₁, ∀ y ∈ (tSub F₂).map φ₂
 
 theorem mem_Hm {x : G} :
     x ∈ Hm φ₁ φ₂ ↔ ∃ a ∈ tSub F₁, ∃ b ∈ tSub F₂, x = φ₁ a * φ₂ b := by
-  rw [Hm, mem_sup_iff_of_comm h.comm']
+  rw [Hm, mem_sup_iff_of_comm' h.comm']
   constructor
   · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, rfl⟩
     exact ⟨a, ha, b, hb, rfl⟩
@@ -187,7 +188,7 @@ theorem Hm_le_K : Hm φ₁ φ₂ ≤ φ₁.range ⊔ φ₂.range :=
 
 theorem s_not_mem : s ∉ φ₁.range ⊔ φ₂.range := by
   intro hs
-  obtain ⟨k₁, hk₁, k₂, hk₂, hsk⟩ := (mem_sup_iff_of_comm h.range_comm s).1 hs
+  obtain ⟨k₁, hk₁, k₂, hk₂, hsk⟩ := (mem_sup_iff_of_comm' h.range_comm s).1 hs
   obtain ⟨a, rfl⟩ := hk₁
   obtain ⟨b, rfl⟩ := hk₂
   apply h.nsq₁

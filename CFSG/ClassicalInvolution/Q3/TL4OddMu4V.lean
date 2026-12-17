@@ -24,14 +24,6 @@ theorem mk_ne_one_of_sq {H : Type} [Group H] [Finite H] {x : H} (hx : x * x = 1)
   exact (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card H))
     (even_iff_two_dvd.mpr hdvd)
 
-theorem isPGroup_zpowers_of_sq_sq {H : Type} [Group H] {e : H} (h : e * e * (e * e) = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers e) := by
-  have h4 : e ^ 2 ^ 2 = 1 := by
-    rw [show (2 : ℕ) ^ 2 = 2 + 2 from rfl, pow_add, sq, h]
-  have hd : orderOf e ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one h4
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 section Triv
 
 variable {Y : Type} [Group Y]

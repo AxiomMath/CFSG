@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,15 +37,8 @@ theorem Tm8_mul (c c' : Fin 6 → ZMod 2) : Tm8 c * Tm8 c' = Tm8 (c + c') := by
 
 theorem Tm8_zero : Tm8 0 = 1 := by simp [Tm8, Amat_zero]
 
-theorem add_self_fun (c : Fin 6 → ZMod 2) : c + c = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  revert i
-  have : ∀ x : ZMod 2, x + x = 0 := by decide
-  exact fun i => this _
-
 theorem Tm8_mul_self (c : Fin 6 → ZMod 2) : Tm8 c * Tm8 c = 1 := by
-  rw [Tm8_mul, add_self_fun, Tm8_zero]
+  rw [Tm8_mul, w6_add_self, Tm8_zero]
 
 def Tgl (c : Fin 6 → ZMod 2) : GL ι8 (ZMod 2) :=
   ⟨Tm8 c, Tm8 c, Tm8_mul_self c, Tm8_mul_self c⟩
@@ -119,13 +117,9 @@ theorem theta8_injective : Function.Injective theta8 := by
   · exact (by simpa [Amat] using e 1 3)
   · exact (by simpa [Amat] using e 2 3)
 
-theorem pow_two_eq_one6 (a : Multiplicative (Fin 6 → ZMod 2)) : a ^ 2 = 1 := by
-  revert a
-  decide
-
 theorem om8_exists_E64 : ∃ E : Subgroup Om8, IsElemAbelian 2 E ∧ Nat.card E = 2 ^ 6 := by
   refine ⟨theta8.range, isElemAbelian_range theta8 pow_two_eq_one6, ?_⟩
-  rw [card_range_eq_of_injective theta8 theta8_injective, Nat.card_congr Multiplicative.toAdd,
+  rw [card_range_of_injective' theta8 theta8_injective, Nat.card_congr Multiplicative.toAdd,
     Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Nat.card_zmod]
 
 
@@ -223,7 +217,7 @@ theorem om8_exists_order3_normalizes_two : ∃ y : Om8, orderOf y = 3 ∧
   have hs1 : s ≠ 1 := fun h => sGL_ne_one (congrArg Subtype.val h)
   have hc : Commute y s := Subtype.ext yGL_comm_sGL
   refine ⟨y, orderOf_eq_prime hy3 hy1, Subgroup.zpowers s,
-    isPGroup_zpowers_of_pow_eq_one hs2, ?_, mem_normalizer_zpowers_of_commute hc⟩
+    isPGroup_zpowers_four hs2, ?_, zElement_mem_normalizer_zpowers_of_commute hc⟩
   intro h
   have : s ∈ (⊥ : Subgroup Om8) := h ▸ Subgroup.mem_zpowers s
   exact hs1 (Subgroup.mem_bot.1 this)
@@ -240,7 +234,7 @@ theorem rank2D4At_holds (G : Type) [Group G] [Finite G] : Rank2D4At G := by
   have hk2 : ¬ 2 ∣ Nat.card π.ker := odd_card_ker L hkc hodd
   obtain ⟨E, hEel, hEcard⟩ := om8_exists_E64
   obtain ⟨W, hWp, hWmap, hWinj⟩ := exists_pSubgroup_lift Nat.prime_two π hk2
-    (isPGroup_of_isElemAbelian hEel)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
     (by rw [MonoidHom.range_eq_top_of_surjective π hπs]; exact le_top)
   obtain ⟨hWel, hWcard⟩ := map_subtype_isElemAbelian_card π hWmap hWinj hEel
   exact CFSG.SectionRank.le_pRank Nat.one_lt_two (Subgroup.map_subtype_le _) hWel

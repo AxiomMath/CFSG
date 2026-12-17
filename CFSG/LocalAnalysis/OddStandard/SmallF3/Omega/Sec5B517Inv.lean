@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Core
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Dec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Iso
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -80,9 +81,6 @@ private lemma sec5b517_not_mem_of_sq (hq : Sec5B517Quad K z) {i j : Fin 4} (hij 
     exact hq.z_ne (by simpa using ha2.symm)
   · rw [h, hq.z_sq] at ha2
     exact hq.z_ne ha2.symm
-
-private lemma sec5b517_exists_ne_ne : ∀ i j : Fin 4, ∃ l : Fin 4, l ≠ i ∧ l ≠ j := by
-  decide
 
 theorem Sec5B517Quad.le_centralizer_of_mem_pair (hq : Sec5B517Quad K z) {i j l : Fin 4}
     (hli : l ≠ i) (hlj : l ≠ j) {d : G} (hd : d ∈ K i ⊔ K j) :
@@ -168,7 +166,7 @@ theorem Sec5B517Quad.type4_of_noncentral (hq : Sec5B517Quad K z) {d : G}
   rcases Sec5B517Quad.invol_cases hq hd hd2 hd1 hdz with h | ⟨i, j, hij, hdij⟩
   · exact h
   · exfalso
-    obtain ⟨l, hli, hlj⟩ := sec5b517_exists_ne_ne i j
+    obtain ⟨l, hli, hlj⟩ := uniFour_exists_ne_ne i j
     exact hnc l (Sec5B517Quad.le_centralizer_of_mem_pair hq hli hlj hdij)
 
 theorem Sec5B517Quad.type4_conj (hq : Sec5B517Quad K z) {k k' : Fin 4 → G}

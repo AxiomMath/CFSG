@@ -9,10 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-theorem s16h_three_dvd_of_isHat {X S : Type} [Group X] [Group S] (h : IsHat X S) :
-    3 ∣ Nat.card X :=
-  h.2.1 ▸ Subgroup.card_subgroup_dvd_card (Subgroup.center X)
-
 private lemma s16h_card_eq_of_surjective_simple {D H : Type*} [Group D] [Group H]
     (hD : IsSimpleGroup D) (hH : Nontrivial H) (π : D →* H) (hπ : Function.Surjective π) :
     Nat.card H = Nat.card D := by
@@ -179,7 +175,7 @@ theorem s16h_three_dvd_of_conc4_135
   · exact s16h_three_dvd_of_isSUn hq h.1
   · exact s16h_three_dvd_of_g2NaturalDerived hq h
   · exact s16h_three_dvd_of_tripleA6Six hq h
-  · exact s16h_three_dvd_of_isHat hhat
+  · exact Vol2.Ch10.SecB.KRR.three_dvd_card_of_isHat hhat
   · exact s16h_three_dvd_of_isAlt hq halt
   · exact s16h_three_dvd_of_a7Four hq h
   · exact s16h_three_dvd_of_isSpn hq h

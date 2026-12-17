@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Ctx
+import CFSG.Shared.GH74.GLS.Stage1.Thm2.Recip.Statements
 
 public section
 
@@ -177,11 +178,11 @@ theorem mix (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) :
     have : Pof S K₁ ⊔ Qof S K₁ ≤ S := sup_le inf_le_left inf_le_left
     exact this hx
   have hPQ₁ : Pof S K₁ ⊔ Qof S K₁ ≤ XK z K₁ :=
-    sup_le (fun a ha => mem_sup_left ha.2)
-      (fun a ha => mem_sup_right ⟨ha.2, hM.S_syl.1 ha.1⟩)
+    sup_le (fun a ha => Subgroup.mem_sup_left ha.2)
+      (fun a ha => Subgroup.mem_sup_right ⟨ha.2, hM.S_syl.1 ha.1⟩)
   have hPQ₂ : Pof S K₂ ⊔ Qof S K₂ ≤ XK z K₂ :=
-    sup_le (fun a ha => mem_sup_left ha.2)
-      (fun a ha => mem_sup_right ⟨ha.2, hM.S_syl.1 ha.1⟩)
+    sup_le (fun a ha => Subgroup.mem_sup_left ha.2)
+      (fun a ha => Subgroup.mem_sup_right ⟨ha.2, hM.S_syl.1 ha.1⟩)
   have hx₁ : x ∈ XK z K₁ := hPQ₁ hx
   have hx₂ : x ∉ XK z K₂ := fun hx₂ => hxn (h.inf_XK_le hII (Or.inr rfl) x hxS hx₂)
   have key : ∀ K : Subgroup G, (g⁻¹ * x * g ∈ XK z K ↔ x ∈ XK z (cmap g K)) := by

@@ -35,7 +35,7 @@ theorem exists_mulAut_of_not_le {X : Type} [Group X] [Finite X] (L B ML : Subgro
     ∃ θ : MulAut L, orderOf θ = 5 ∧ θ ∉ (MulAut.conj : L →* MulAut L).range ∧
       ∀ y : L, θ y = y → y ∈ ML.subgroupOf L := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨b, hbB, hbL⟩ := IsConcreteLE.not_le_iff_exists.mp hBL
+  obtain ⟨b, hbB, hbL⟩ := not_le_iff_exists_mem_notMem.mp hBL
   have hb1 : b ≠ 1 := fun h => hbL (h ▸ L.one_mem)
   have hb5 : b ^ 5 = 1 := by
     have h := pow_card_eq_one' (G := B) (x := ⟨b, hbB⟩)

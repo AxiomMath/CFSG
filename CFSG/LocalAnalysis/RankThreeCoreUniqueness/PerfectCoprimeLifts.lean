@@ -58,12 +58,6 @@ theorem normal_subgroupOf_comap
   exact (Subgroup.normal_subgroupOf_iff hbound).mp hnormal
     (homomorphism element) (homomorphism conjugator) helement hconjugator
 
-theorem cfsg_isSubnormal_comap
-    {G Image : Type*} [Group G] [Group Image] (homomorphism : G →* Image)
-    {subgroup overgroup : Subgroup Image} (hsubnormal : IsSubnormal subgroup overgroup) :
-    IsSubnormal (Subgroup.comap homomorphism subgroup) (Subgroup.comap homomorphism overgroup) :=
-  hsubnormal.comap homomorphism
-
 theorem coprime_extension_perfect_subnormal_has_perfect_lift
     {G Image : Type*} [Group G] [Finite G] [Group Image] [Finite Image]
     (prime : ℕ) (homomorphism : G →* Image) (hsurjective : Function.Surjective homomorphism)
@@ -109,7 +103,7 @@ theorem coprime_extension_perfect_subnormal_has_perfect_lift
     dsimp only [perfectLift]
     rw [← Subgroup.map_commutator, Subgroup.isPerfect_iff.mp hresidualPerfect]
   have hpreimageSubnormal : IsSubnormal preimageGroup ⊤ := by
-    simpa only [Subgroup.comap_top] using cfsg_isSubnormal_comap homomorphism hsubnormal
+    simpa only [Subgroup.comap_top] using IsSubnormal.comap homomorphism hsubnormal
   have hliftedSubnormal : IsSubnormal perfectLift ⊤ :=
     IsSubnormal.step (Subgroup.map_subtype_le _)
       (mapped_internal_normal_subgroup_normal_subgroupOf preimageGroup residualGroup inferInstance)

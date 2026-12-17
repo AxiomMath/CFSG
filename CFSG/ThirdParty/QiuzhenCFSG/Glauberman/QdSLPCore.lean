@@ -56,7 +56,7 @@ private theorem qdSL_factorization (p : ℕ) [Fact p.Prime] (_hpodd : p ≠ 2) :
     · have hp1pos : 0 < p - 1 := by omega
       have hp_le : p ≤ p - 1 := Nat.le_of_dvd hp1pos h2
       omega
-  rw [hcard, Nat.factorization_mul (by omega) hp2ne, Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul (by omega) hp2ne, add_apply,
     Nat.Prime.factorization_self hp', Nat.factorization_eq_zero_of_not_dvd hnot]
 
 private noncomputable def qdUSylow (p : ℕ) [Fact p.Prime]

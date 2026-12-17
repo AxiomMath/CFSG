@@ -56,3 +56,13 @@ theorem fix_koRho (w : W10) :
   exact koArr_fix m hm
 
 end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.Quasithin.H.Code22
+open CFSG.Quasithin.H.Mathieu
+open scoped commutatorElement
+
+public theorem hasArr_koPerm (t : Fin 16) : HasArr (koPerm t) (koArr t) := hasArr_permOfArr _
+
+end CFSG.Quasithin.H.Code22

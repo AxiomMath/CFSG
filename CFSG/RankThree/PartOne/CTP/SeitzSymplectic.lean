@@ -95,16 +95,16 @@ theorem map_eval_map_const (P : GLSymplecticFin m F) (i : ι) :
   rfl
 
 theorem piGL_intertwine [Finite ι] (g : GL (Fin (m + m)) F) (x : ι → GL (Fin (m + m)) F)
-    (T : ι → Fin (m + m) → Fˣ) (hrel : ∀ i, x i * g = g * diagGL (T i)) :
+    (T : ι → Fin (m + m) → Fˣ) (hrel : ∀ i, x i * g = g * Matrix.GeneralLinearGroup.diagonal (T i)) :
     piGL x * Matrix.GeneralLinearGroup.map (algebraMap F (ι → F)) g =
       Matrix.GeneralLinearGroup.map (algebraMap F (ι → F)) g *
-        diagGL (fun j => MulEquiv.piUnits.symm (fun i => T i j)) := by
+        Matrix.GeneralLinearGroup.diagonal (fun j => MulEquiv.piUnits.symm (fun i => T i j)) := by
   classical
   apply Units.ext
   ext a b y
   have hy := congrArg (fun A : GL (Fin (m + m)) F => (A : Matrix (Fin (m + m)) (Fin (m + m)) F) a b)
     (hrel y)
-  simp only [Units.val_mul, Matrix.mul_apply, diagGL_apply] at hy ⊢
+  simp only [Units.val_mul, Matrix.mul_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply_apply] at hy ⊢
   simp only [Finset.sum_apply, Pi.mul_apply, apply_ite (fun f : ι → F => f y)]
   simpa [piGL_apply, Matrix.GeneralLinearGroup.map_apply] using hy
 
@@ -123,7 +123,7 @@ theorem exists_symplectic_conj_diagonal [Finite F] {p : ℕ} [Fact p.Prime]
     exact congrArg Subtype.val (hexp a ha)
   obtain ⟨g, hg⟩ := exists_conj_diagonal_of_exponent_prime hζ Eg hEgcomm hEgexp
   have hdiag : ∀ x : E, ∃ t : Fin (m + m) → Fˣ,
-      ((x : GLSymplecticFin m F) : GL (Fin (m + m)) F) * g⁻¹ = g⁻¹ * diagGL t := by
+      ((x : GLSymplecticFin m F) : GL (Fin (m + m)) F) * g⁻¹ = g⁻¹ * Matrix.GeneralLinearGroup.diagonal t := by
     intro x
     have hd : ((g * ((x : GLSymplecticFin m F) : GL (Fin (m + m)) F) * g⁻¹ :
         GL (Fin (m + m)) F) : Matrix (Fin (m + m)) (Fin (m + m)) F).IsDiag := fun i j hij =>

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassRepsPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUPerfect
 public import CFSG.LieType.Chevalley.DiagramFixedModelSchreier
 public import CFSG.LieType.Chevalley.ExceptionalSmallRankSchreier
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,8 +35,8 @@ theorem not_normal_map_oddCore_neighbour {G : Type} [Group G] [Finite G] {L : Su
       Nat.card U ≤ 2) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   have hf1 : 1 ≤ f := by omega
   have hq : 4 ≤ Nat.card K := by

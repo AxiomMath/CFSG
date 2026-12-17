@@ -32,13 +32,13 @@ theorem index_normalizer_le_two [Finite G] {I X : Subgroup G}
     rw [QuotientGroup.eq]
     refine Subgroup.mem_subgroupOf.mpr ⟨?_, (a⁻¹ * b).2⟩
     have e1 : conjByElt ((a : G)⁻¹ * (b : G)) X = conjByElt (a : G)⁻¹ (conjByElt (b : G) X) :=
-      C2Eleven.conjByElt_mul _ _ _
-    rw [← hab, ← C2Eleven.conjByElt_mul, inv_mul_cancel, C2Eleven.conjByElt_one] at e1
+      GoldMLA.conjByElt_mul' _ _ _
+    rw [← hab, ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one] at e1
     exact C2Eleven.mem_normalizer_iff_conjByElt.mpr e1
   have hblk : ∀ a : ↥I, IsBlock2 I (conjByElt (a : G) X) := fun a =>
     isBlock2_conjByElt_of_normalizer1515c hX (Subgroup.le_normalizer a.2)
   have hcard : ∀ a : G, 3 ∣ Nat.card (conjByElt a X) := fun a => by
-    rw [card_conjByElt]
+    rw [C116Two.card_conjByElt]
     exact h3
   exact not_three_blocks hC19 hchar hrank (hblk g₁) (hblk g₂) (hblk g₃) (hcard _) (hcard _)
     (hcard _) (fun h => h12 (key _ _ h)) (fun h => h13 (key _ _ h)) (fun h => h23 (key _ _ h))

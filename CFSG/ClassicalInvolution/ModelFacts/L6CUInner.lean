@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.L6CUFrame
 public import CFSG.ClassicalInvolution.ModelFacts.L6CInner
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionEigen
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,8 +37,8 @@ theorem norm_eq_one_of_sq {M : 𝕄₄} (hM : uadj h M * M = 1) {c : K} (hMM : M
 theorem isSquare_of_norm_one (hp2 : p ≠ 2) {c : K} (hc : h.bar c * c = 1) : IsSquare c := by
   have := h.finite
   have : Fintype K := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
-  have hK2 : ringChar K ≠ 2 := MF15.ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
+  have hK2 : ringChar K ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hc0 : c ≠ 0 := by
     rintro rfl
     simp at hc
@@ -76,7 +77,7 @@ theorem exists_frame_isotropic (hp2 : p ≠ 2) (hq4 : p ^ f % 4 = 1) {M : 𝕄�
     (hMB : M = μ • B) (hBB : B * B = 1) :
     ∃ Q : 𝕄₄, uadj h Q * Q = 1 ∧
       M * (Q * (rot4 K : 𝕄₄) * uadj h Q) = Q * (rot4 K : 𝕄₄) * uadj h Q * M := by
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨i, hi, hbi⟩ := exists_sqrt_neg_one h hq4
   have hMx : ∀ x, M *ᵥ x = μ • (B *ᵥ x) := fun x => by rw [hMB, Matrix.smul_mulVec]
   have hBBx : ∀ x, B *ᵥ (B *ᵥ x) = x := fun x => by
@@ -175,8 +176,8 @@ theorem exists_frame_eigen (hp2 : p ≠ 2) {M : 𝕄₄} (hM : uadj h M * M = 1)
     (hk : 2 ≤ Module.finrank K (LinearMap.ker (Matrix.toLin' B - 1))) :
     ∃ Q : 𝕄₄, uadj h Q * Q = 1 ∧
       M * (Q * (rot4 K : 𝕄₄) * uadj h Q) = Q * (rot4 K : 𝕄₄) * uadj h Q * M := by
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
-  have hK2 : ringChar K ≠ 2 := MF15.ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
+  have hK2 : ringChar K ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hMx : ∀ x, M *ᵥ x = μ • (B *ᵥ x) := fun x => by rw [hMB, Matrix.smul_mulVec]
   have hMM := stdHermForm_mulVec_mulVec h hM
   have hBM : ∀ x y : Fin 4 → K, stdHermForm h 4 (B *ᵥ x) (B *ᵥ y) = stdHermForm h 4 x y := by
@@ -189,11 +190,11 @@ theorem exists_frame_eigen (hp2 : p ≠ 2) {M : 𝕄₄} (hM : uadj h M * M = 1)
   have hc : IsCompl V V' :=
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.isCompl_eigenspaces hK2 hBB
   have hBV : ∀ v ∈ V, B *ᵥ v = v := fun v hv => by
-    rw [hV, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self,
+    rw [hV, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self,
       sub_eq_zero] at hv
     exact hv
   have hBV' : ∀ v ∈ V', B *ᵥ v = -v := fun v hv => by
-    rw [hV', LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply,
+    rw [hV', LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       one_apply_eq_self] at hv
     exact eq_neg_of_add_eq_zero_left hv
   have horth : ∀ x ∈ V, ∀ y ∈ V', stdHermForm h 4 x y = 0 := by
@@ -240,8 +241,8 @@ theorem exists_frame_inner (hp2 : p ≠ 2) (hq4 : p ^ f % 4 = 1) {M : 𝕄₄} (
     {c : K} (hMM : M * M = c • 1) :
     ∃ Q : 𝕄₄, uadj h Q * Q = 1 ∧
       M * (Q * (rot4 K : 𝕄₄) * uadj h Q) = Q * (rot4 K : 𝕄₄) * uadj h Q * M := by
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
-  have hK2 : ringChar K ≠ 2 := MF15.ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
+  have hK2 : ringChar K ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hc0 : c ≠ 0 := by
     intro hc
     have hd := det_ne_zero_of_uadj_mul h hM
@@ -268,7 +269,7 @@ theorem exists_frame_inner (hp2 : p ≠ 2) (hq4 : p ^ f % 4 = 1) {M : 𝕄₄} (
           LinearMap.ker (Matrix.toLin' (μ⁻¹ • M) + 1) := by
         ext v
         simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply,
-          Matrix.toLin'_apply, one_apply_eq_self, neg_mulVec]
+          Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self, neg_mulVec]
         rw [← neg_add', neg_eq_zero]
       refine exists_frame_eigen h hp2 hM (neg_ne_zero.mpr hμ0)
         (by rw [map_neg, neg_mul_neg]; exact hν) (B := -(μ⁻¹ • M))

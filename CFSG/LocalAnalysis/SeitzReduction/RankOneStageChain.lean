@@ -358,7 +358,7 @@ theorem PushState.next [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
   have ht1 : t ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht; exact absurd ht (by norm_num)
   have htU : t ∉ C (k + 1) := hch.t_not_mem
   have htW : t ∉ C k := fun h1 => htU (hch.mono k (by omega) h1)
-  have htR : t ∈ C k ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htR : t ∈ C k ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   rcases (smallRoot_sylow_alternative hS).2 with ⟨hsyl, -⟩ | ⟨hnsyl, h3⟩
   ·
     left; left
@@ -381,7 +381,7 @@ theorem PushState.next [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
       exact IsPGroup.to_sup_of_normal_left' hU2 hz2 (zpowers_le.mpr (hch.t_norm (k + 1) le_rfl))
     have hV1 : C (k + 1) ⊔ (C k ⊔ zpowers t) ≠ ⊥ := fun h1 =>
       ht1 (by
-        have h2 : t ∈ C (k + 1) ⊔ (C k ⊔ zpowers t) := mem_sup_right htR
+        have h2 : t ∈ C (k + 1) ⊔ (C k ⊔ zpowers t) := Subgroup.mem_sup_right htR
         rwa [h1, mem_bot] at h2)
     have hcat := catalog_of_relImg (N := pushNormalizer C (k + 1)) (W := C k)
       (V := C (k + 1) ⊔ (C k ⊔ zpowers t)) hnab hK (le_sup_left.trans le_sup_right)
@@ -410,7 +410,7 @@ theorem PushState.next [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
         ⟨fun j => if j = k + 2 then Up else C j, fun j hj => by simp [hj], by simp⟩
       have hext := hch.extend Up hUUp hUpcard hUpNU hsq hcomm (hRUp htR) (hc t htR htW)
         (hker t htR htW) (honto t htR htW) (hXUp hdXU) (le_sup_right.trans hPUp) C' hC' hC'2
-      refine ⟨C', Up ⊔ (X ⊓ normalizer (C (k + 1) : Set G)), hext, mem_sup_right hdXU, ?_⟩
+      refine ⟨C', Up ⊔ (X ⊓ normalizer (C (k + 1) : Set G)), hext, Subgroup.mem_sup_right hdXU, ?_⟩
       have hN' : pushNormalizer C' (k + 1 + 1) =
           pushNormalizer C (k + 1) ⊓ normalizer (C (k + 1) : Set G) := by
         rw [pushNormalizer_congr (C' := C) (fun j hj => hC' j (by omega)), pushNormalizer_succ]

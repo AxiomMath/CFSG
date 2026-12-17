@@ -33,16 +33,6 @@ theorem bL_vecX (x y : ℕ) : bL (vecX x) (vecX y) = boolZ (bX x y) := by
   unfold vecX bX
   rw [bL_phi0, boolZ_xor, pair_toC_toD, pair_toC_toD]
 
-theorem toC_mod_4096 (a : ℕ) : toC (a % 4096) = toC a :=
-  toC_ext fun j => by
-    rw [show (4096 : ℕ) = 2 ^ 12 from rfl, Nat.testBit_mod_two_pow, decide_eq_true j.2,
-      Bool.true_and]
-
-theorem toD_mod_4096 (a : ℕ) : toD (a % 4096) = toD a :=
-  toD_ext fun j => by
-    rw [show (4096 : ℕ) = 2 ^ 12 from rfl, Nat.testBit_mod_two_pow, decide_eq_true j.2,
-      Bool.true_and]
-
 @[expose] def packP (y : Model.Pauli) : ℕ := y.2.1 % 4096 + 4096 * (y.2.2 % 4096)
 
 theorem testBit_add_mul_4096 (a e j : ℕ) (hj : j < 12) :
@@ -58,18 +48,15 @@ theorem shiftRight_add_mul_4096 (a e : ℕ) : (a % 4096 + 4096 * e) >>> 12 = e :
 
 theorem vecX_packP (y : Model.Pauli) : vecX (packP y) = phi0 (toC y.2.1, toD y.2.2) := by
   unfold vecX packP
-  rw [shiftRight_add_mul_4096, toD_mod_4096]
+  rw [shiftRight_add_mul_4096, AxisCount.toD_mod_4096]
   have h : toC (y.2.1 % 4096 + 4096 * (y.2.2 % 4096)) = toC y.2.1 :=
     toC_ext fun j => testBit_add_mul_4096 _ _ _ j.2
   rw [h]
 
 @[expose] def pauliOf (x : ℕ) : Model.Pauli := (false, x, x >>> 12)
 
-theorem coordOf_pauliQ (y : Model.Pauli) : coordOf (pauliQ y) = (toC y.2.1, toD y.2.2) :=
-  Griess.coordOf_spinEquiv _
-
 theorem phi0_coordOf_pauliOf (x : ℕ) : phi0 (coordOf (pauliQ (pauliOf x))) = vecX x := by
-  rw [coordOf_pauliQ]
+  rw [ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ']
   rfl
 
 @[expose] def actP (tt td : Array Model.Pauli) (x : ℕ) : Model.Pauli :=
@@ -101,7 +88,7 @@ theorem modTwoEnd_vecX
     (i x : ℕ) :
     modTwoEnd (cosetPair i).1.2 (vecX x) = vecX (kapX (tT i) (tD i) x) := by
   have h := phi0_conjQ (cosetPair i) (pauliQ (pauliOf x))
-  rw [conjQ_pauliOf, phi0_coordOf_pauliOf, coordOf_pauliQ] at h
+  rw [conjQ_pauliOf, phi0_coordOf_pauliOf, ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ'] at h
   rw [← h, kapX, vecX_packP]
 
 @[expose] def MX (tt td : Array Model.Pauli) (x : ℕ) : ℕ := x ^^^ kapX tt td x

@@ -50,7 +50,7 @@ theorem inTwoA_of_involution_rankOneGroupTwo (hm : 1 ≤ m) (hK : Nat.card K = 2
     {x : ModGL F4.tag K} (hx : x ∈ rankOneGroupTwo K m) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     inTwoA m K x := by
   obtain ⟨g, hg, c, hc, hgx⟩ := phi4_involution_conj hm hK hx hx2 hx1
-  have hΓ : g⁻¹ ∈ F4.reeGamma K m := inv_mem (rankOneGroupTwo_le_reeGamma hK hg)
+  have hΓ : g⁻¹ ∈ F4.reeGamma K m := inv_mem (SEITZ7.rankOneGroupTwo_le_reeGamma' hK hg)
   have h := inTwoA_conj (inTwoA_sylowB_zero hK hc) hΓ
   rw [← hgx] at h
   have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
@@ -104,7 +104,7 @@ theorem inTwoA_szNw (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) :
     rw [h3] at h4
     exact phi4_sylowB_ne_centralZ hK (by simpa using h4)
   have h2 : inTwoA m K (weylTwo K) :=
-    inTwoA_of_involution_rankOneGroupTwo hm hK weylTwo_mem_rankOneGroupTwo weylTwo_mul_self hne
+    inTwoA_of_involution_rankOneGroupTwo hm hK phi4gen_weylTwo_mem weylTwo_mul_self hne
   rw [ht]
   exact inTwoA_conj h2 weylOne_mem
 

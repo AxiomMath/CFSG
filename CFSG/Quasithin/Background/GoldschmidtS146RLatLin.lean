@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtS146RLatGen
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -64,7 +65,7 @@ theorem latShape_of_isPSL_three {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 
   have h2 := (latShape_projectiveSL_three hn hcard).map φ.symm
   have e : ((unitriangular 3 K).map (proj 3 K)).map φ.symm.toMonoidHom = U := by
     have h3 : (U.map φ.toMonoidHom).map φ.symm.toMonoidHom = U := by
-      simpa using map_map_symm' φ.symm U
+      simpa using LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm φ.symm U
     rw [← h3, hφ]
     rfl
   rwa [e] at h2

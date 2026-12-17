@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A755e
 public import CFSG.Quasithin.H13.L32A755d
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_equiv_of_g2WeylDerived {W : Type} [CommGroup W] {L : Subgroup (Mu
     ∃ e : W ≃* ModO, L.map (MulAut.congr e).toMonoidHom =
       (g2Derived (ZMod 2)).map (g2OAct (ZMod 2)) := by
   obtain ⟨K, _, _, hK2, hR⟩ := h
-  have := charP_two_of_natCard_two hK2
+  have := charP_two_of_card_two hK2
   obtain ⟨π, β, hβ⟩ := (CFSG.Quasithin.H.Mathieu.realizes_iff _ L ⊤ ⊥).1 hR
   let e : W ≃* (zornO0Model (quasithinG2 K)).Mod :=
     realizeEquiv (D := zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆) hβ
@@ -50,28 +52,6 @@ theorem exists_equiv_of_g2WeylDerived {W : Type} [CommGroup W] {L : Subgroup (Mu
     Subgroup.map_map]
   congr 1
   exact MonoidHom.ext fun g => congr_modOEquivK_symm hK2 g
-
-theorem eq_one_or_eq_of_card_two {M : Type*} [Group M] {Z : Subgroup M} (hZ : Nat.card Z = 2)
-    {c v : M} (hc : c ∈ Z) (hc1 : c ≠ 1) (hv : v ∈ Z) : v = 1 ∨ v = c := by
-  by_contra h
-  push Not at h
-  obtain ⟨hv1, hvc⟩ := h
-  have hinj : Function.Injective (![⟨1, Z.one_mem⟩, ⟨c, hc⟩, ⟨v, hv⟩] : Fin 3 → Z) := by
-    intro i j hij
-    have hij' := congrArg Subtype.val hij
-    fin_cases i <;> fin_cases j <;>
-      first
-      | rfl
-      | exact absurd hij'.symm hc1
-      | exact absurd hij' hc1
-      | exact absurd hij'.symm hv1
-      | exact absurd hij' hv1
-      | exact absurd hij'.symm hvc
-      | exact absurd hij' hvc
-  have : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  have h3 := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin, hZ] at h3
-  omega
 
 theorem weyl_eq_of_mem_fixV
     {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
@@ -125,7 +105,7 @@ theorem weyl_eq_of_mem_fixV
         invFun := fun v => ⟨e v, (hfix _).1 v.2⟩
         left_inv := fun v => Subtype.ext (by simp)
         right_inv := fun v => Subtype.ext (by simp) }
-  rcases eq_one_or_eq_of_card_two hcD hone hne ((hfix _).1 h) with h1 | h1
+  rcases eq_one_or_eq_of_mem_of_card_eq_two hcD hone hne ((hfix _).1 h) with h1 | h1
   · have h2 : x w * w⁻¹ = 1 := e.injective (h1.trans (map_one e).symm)
     exact mul_inv_eq_one.1 h2
   · exfalso

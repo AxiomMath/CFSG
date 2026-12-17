@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.Quasithin.Vol2.F134LieF4Group
 import CFSG.CharacterTheory.Burnside
 import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieS5Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,25 +16,6 @@ namespace CFSG.Quasithin.H13.NQCore.S5
 section Containment
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-theorem exists_proper_overgroup_of_normal_two_subgroup (hBT : Holds Y 2) {U H V : Subgroup Y}
-    (hU : IsSylowOf 2 U ⊤) (hUH : U ≤ H) (hV : V ≠ ⊥) (hV2 : IsPGroup 2 V)
-    (hHV : H ≤ Subgroup.normalizer (V : Set Y)) :
-    ∃ Q : Subgroup Y, Q ≠ ⊤ ∧ H ≤ Q ∧ Subgroup.normalizer (U : Set Y) ≤ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, Q, hQ, hNQ, -, -, hSQ⟩ := hBT V hV hV2
-  have hHQ : H ≤ Q := hHV.trans hNQ
-  exact ⟨Q, hQ, hHQ, normalizer_le_of_isSylowOf
-    (isSylowOf_of_sylow S (Subgroup.le_normalizer.trans hSQ))
-    (hU.of_le (hUH.trans hHQ) le_top) hSQ⟩
-
-omit [Finite Y] in
-theorem le_normalizer_map_subtype_of_normal {H : Subgroup Y} (K : Subgroup H) [K.Normal] :
-    H ≤ Subgroup.normalizer (K.map H.subtype : Set Y) := by
-  have hn : ((K.map H.subtype).subgroupOf H).Normal := by
-    rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le K)).1 hn
 
 end Containment
 
@@ -64,7 +46,7 @@ theorem exists_proper_overgroup (hBT : Holds Y 2) {U H E : Subgroup Y} (hU : IsS
   classical
   by_cases hV : ∃ V : Subgroup Y, V ≠ ⊥ ∧ IsPGroup 2 V ∧ H ≤ Subgroup.normalizer (V : Set Y)
   · obtain ⟨V, hV1, hV2, hHV⟩ := hV
-    exact exists_proper_overgroup_of_normal_two_subgroup hBT hU hUH hV1 hV2 hHV
+    exact S146zY.exists_proper_overgroup_of_normal_isPGroup hBT hU hUH hV1 hV2 hHV
   exfalso
   have : Fact p.Prime := ⟨hp⟩
   have hsolv : Group.IsSolvable H := isSolvable_of_card_eq hp hp2 hcard
@@ -78,7 +60,7 @@ theorem exists_proper_overgroup (hBT : Holds Y 2) {U H E : Subgroup Y} (hU : IsS
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     by_contra hK1
     refine hV ⟨K.map H.subtype, ?_, (IsPGroup.of_card hj).map H.subtype,
-      le_normalizer_map_subtype_of_normal K⟩
+      burnsideA315y_le_normalizer_map K⟩
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective]
   have hFit : CFSG.fittingSubgroup H = CFSG.pCore p H := CFSG.Fitting_eq_pcore H p hP'
   have hWp : IsPGroup p (CFSG.pCore p H) := CFSG.pCore_isPGroup (p := p) (G := H)

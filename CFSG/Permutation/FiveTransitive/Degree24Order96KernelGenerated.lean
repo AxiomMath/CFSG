@@ -19,7 +19,7 @@ theorem fixed_action_ker_le_cycleSupport_ker_of_support_twelve
       R = Subgroup.zpowers (r : P))
     (hrOrder : orderOf r = 3)
     (hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18) :
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18) :
     let F : Set X := MulAction.fixedPoints R X
     let N : Subgroup P :=
       Subgroup.normalizer (R : Set P)
@@ -36,7 +36,7 @@ theorem fixed_action_ker_le_cycleSupport_ker_of_support_twelve
           (r : P) =
         (r : P)⁻¹ →
       (((((t : ρ.ker) : N) : P) :
-          Equiv.Perm X).support.card = 12) →
+          Equiv.Perm X).supportFinset.card = 12) →
       ρ.ker ≤ ψ.ker := by
   classical
   dsimp
@@ -127,7 +127,7 @@ theorem fixed_action_ker_le_cycleSupport_ker_of_support_twelve
         Finset.mem_smul_finset.mp hx
       rw [← hyx]
       exact
-        (Equiv.Perm.mem_cycleFactorsFinset_support
+        (Equiv.Perm.mem_cycleFactorsFinset_supportFinset
           hc y).2 hy
     · intro hx
       refine
@@ -135,7 +135,7 @@ theorem fixed_action_ker_le_cycleSupport_ker_of_support_twelve
           ⟨(((r : P) : Equiv.Perm X)⁻¹ x),
             ?_, ?_⟩
       · have hinvariant :=
-          (Equiv.Perm.mem_cycleFactorsFinset_support
+          (Equiv.Perm.mem_cycleFactorsFinset_supportFinset
             hc
             (((r : P) : Equiv.Perm X)⁻¹ x)).1
             (by simpa using hx)

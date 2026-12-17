@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -25,14 +26,9 @@ theorem as_E_6_6_four_proved : ASInputs.AS_E_6_6_four := by
     refine fun h0 => hUZ (eq_bot_iff.2 ?_)
     rw [← h0]
     exact inf_le_inf_left _ (inf_le_inf_right _ h.le)
-  have hN := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hT hU2 hZ
-  have hC := CT.CharTwo.inf_centralizer hN Subgroup.le_normalizer hU2
+  have hN := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hT hU2 hZ
+  have hC := CharTwo.inf_centralizer hN Subgroup.le_normalizer hU2
   rwa [inf_eq_right.2 (Subgroup.centralizer_le_normalizer _)] at hC
-
-omit [Finite G] in
-theorem cgsIn_mono {K H Q : Subgroup G} (hKH : K ≤ H) : cgsIn K Q ≤ cgsIn H Q :=
-  iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ =>
-    inf_le_inf_right _ hKH
 
 omit [Finite G] in
 theorem coe_eq_mul_iSup {K M : Subgroup G} {r : ℕ} {Lb : Fin r → Subgroup G}

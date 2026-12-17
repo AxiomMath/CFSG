@@ -21,9 +21,6 @@ theorem cpCheck_Fi24 :
       cpProg cpSpec = true :=
   cpCheck_matOps Certificates.certificate9511.1
 
-theorem noFun_Fi24 : cpSpec.noFun = true :=
-  Certificates.certificate9511.2
-
 end CFSG.AGLEmbedding.R3.Fi24Three
 
 end

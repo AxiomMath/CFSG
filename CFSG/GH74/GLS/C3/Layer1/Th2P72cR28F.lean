@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.DSDGroup
 public import CFSG.GH74.Uniqueness.SU.SU1BgMaxClass
 public import CFSG.GroupTheory.DihedralTwoClassFusionSupport
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -75,14 +77,6 @@ end General
 section Dihedral
 
 open DihedralGroup CFSG.GorensteinWalter.TwoClassFusion
-
-theorem two_ne_zero_zmod_pow {m : ℕ} (hm : 2 ≤ m) : (2 : ZMod (2 ^ m)) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod (2 ^ m)) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have h1 := Nat.le_of_dvd (by norm_num) h'
-  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
 
 theorem dih_central_involution {m : ℕ} (hm : 2 ≤ m) (g : DihedralGroup (2 ^ m)) (hg2 : g * g = 1)
     (hg1 : g ≠ 1) (hgc : ∀ h : DihedralGroup (2 ^ m), h * g = g * h) :
@@ -290,7 +284,7 @@ theorem dsd_of_small_centralizer {M : Type} [Group M] [Finite M] (hM : IsPGroup 
       intro x hx hx1
       have h1 : e x * e x = 1 := by
         rw [← map_mul, hE2 x hx, map_one]
-      rcases CFSG.GH74.GLS.Stage1.Thm3.Sec6.B.quat_invol (e x) h1 with h | h
+      rcases quat_invol (e x) h1 with h | h
       · exact absurd (e.injective (h.trans (map_one e).symm)) hx1
       · exact h
     exact hvw (e.injective ((hq v hv hv1).trans (hq w hw hw1).symm))

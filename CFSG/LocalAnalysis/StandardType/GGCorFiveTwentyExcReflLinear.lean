@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcReflCartan
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,7 +60,7 @@ variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) 
 theorem ggReflection_comm_cross_eq_zero (hp2 : p ≠ 2) {f g : Module.Dual (ZMod p) V} {y z : V}
     (hfy : f y = 2) (hgz : g z = 2) (hyz : LinearIndependent (ZMod p) ![y, z])
     (hcomm : reflection hfy * reflection hgz = reflection hgz * reflection hfy) : f z = 0 :=
-  reflection_comm_cross_eq_zero (zmod_two_ne_zero hp2) hfy hgz hyz hcomm
+  reflection_comm_cross_eq_zero (two_ne_zero_of_ne_two hp2) hfy hgz hyz hcomm
 
 end Comm
 

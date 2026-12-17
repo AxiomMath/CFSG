@@ -24,6 +24,8 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Certificates.Kernel.S1277KGmSound
 
 namespace CFSG.KS.S1277ML
 
@@ -345,29 +347,21 @@ theorem pcN_eq (m : ℕ) (hm : m < 2 ^ 64) : pcN m = pc64 m := by
   rw [pcN_def, h1, h2, h3, h4, cnt_eq, pc64]
   simp
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
 theorem eqB_eq (a b : Bool) : eqB a b = (a == b) := by cases a <;> cases b <;> rfl
-
-theorem strictB_ml (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem allL_eq (f : ℕ → Bool) (l : List ℕ) : allL f l = l.all f := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change andB (f x) (allL f l) = _
-    rw [andB_eq, ih, List.all_cons]
+    rw [C7213.andB_eq, ih, List.all_cons]
 
 theorem anyL_eq (f : ℕ → Bool) (l : List ℕ) : anyL f l = l.any f := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change orB (f x) (anyL f l) = _
-    rw [orB_eq, ih, List.any_cons]
+    rw [C7213.orB_eq, ih, List.any_cons]
 
 theorem filtL_eq (f : ℕ → Bool) (l : List ℕ) : filtL f l = l.filter f := by
   induction l with
@@ -396,7 +390,7 @@ theorem allBelow_true (f : ℕ → Bool) : ∀ n, allBelow f n = true → ∀ c 
   | succ n ih =>
     intro h c hc
     change andB (f n) (allBelow f n) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [C7213.andB_eq, Bool.and_eq_true] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hc with hc | rfl
     · exact ih h.2 c hc
     · exact h.1
@@ -479,17 +473,13 @@ theorem bitsBelow_eq (m : ℕ) : ∀ n acc,
     · change n :: acc = _
       simp [h]
 
-theorem land63 (x : ℕ) : Nat.land x (nat_lit 63) = x % 64 := Nat.and_two_pow_sub_one_eq_mod x 6
-
-theorem land1 (x : ℕ) : Nat.land x (nat_lit 1) = x % 2 := Nat.and_two_pow_sub_one_eq_mod x 1
-
 theorem fldN_eq (p s : ℕ) : fldN p s = (p >>> s) % 64 := Nat.and_two_pow_sub_one_eq_mod _ 6
 
 theorem bit1_eq (v i : ℕ) : bit1 v i = (v >>> i) % 2 := Nat.and_two_pow_sub_one_eq_mod _ 1
 
 theorem appQ_appP (p v : ℕ) : appQ p v = appP p v := by
   unfold appQ
-  rw [land63, land1, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq, bit1_eq, bit1_eq, bit1_eq,
+  rw [land_63, land_one, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq, bit1_eq, bit1_eq, bit1_eq,
     bit1_eq, bit1_eq]
   rfl
 

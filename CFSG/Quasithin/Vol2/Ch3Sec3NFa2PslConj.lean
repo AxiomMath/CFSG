@@ -10,6 +10,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,13 +88,6 @@ lemma psl2Conj_exists_matrix {F : Type*} [Field F] (M : Matrix (Fin 2) (Fin 2) F
   rw [hMeq]
   exact hHM
 
-lemma psl2_two_ne_zero_zmod (q : ℕ) [Fact q.Prime] (hq : 3 ≤ q) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod q) q] at h'
-  have := Nat.le_of_dvd (by norm_num) h'
-  omega
-
 lemma psl2Conj_trace_zero {F : Type*} [Field F] (A : Matrix.SpecialLinearGroup (Fin 2) F)
     (hAA : A ^ 2 ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
     (hA : A ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) :
@@ -160,7 +154,7 @@ lemma psl2Conj_isConj_S {F : Type*} [Field F] (c : PSL(2, F)) (h2 : (2 : F) ≠ 
 
 theorem psl2_involutions_conj : PslConjStmt := by
   intro q _ hq a b ha hb
-  have h2 : (2 : ZMod q) ≠ 0 := psl2_two_ne_zero_zmod q hq
+  have h2 : (2 : ZMod q) ≠ 0 := pks_two_ne_zero q hq
   have hsum : ∀ d : ZMod q, ∃ x y : ZMod q, x ^ 2 + y ^ 2 = d := fun d => ZMod.sq_add_sq q d
   have key : ∀ c : PSL(2, ZMod q), orderOf c = 2 →
       IsConj c (QuotientGroup.mk (psl2S (ZMod q))) := fun c hc => by

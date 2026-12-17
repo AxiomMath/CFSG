@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71Item119
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,25 +30,6 @@ end SL2Two
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_theta_of_pow {K : Subgroup G} {x : K}
-    (hx : x ∈ aschbacherSolvableCore 3 K) {e : ℕ} (hxe : x ^ 3 ^ e = 1) : x = 1 := by
-  obtain ⟨-, -, hθ3, -, -⟩ :=
-    solvable_prime_complement_core_characterization (H := K) Nat.prime_three
-  have h1 : orderOf x ∣ 3 ^ e := orderOf_dvd_of_pow_eq_one hxe
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h1
-  have h2 : orderOf x ∣ Nat.card (aschbacherSolvableCore 3 K) := by
-    have e' : orderOf x = orderOf (⟨x, hx⟩ : aschbacherSolvableCore 3 K) :=
-      Subgroup.orderOf_coe (⟨x, hx⟩ : aschbacherSolvableCore 3 K)
-    rw [e']
-    exact orderOf_dvd_natCard _
-  rcases Nat.eq_zero_or_pos j with rfl | hj0
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · exfalso
-    apply hθ3
-    rw [hj] at h2
-    exact (dvd_pow_self 3 hj0.ne').trans h2
-
 theorem exists_lift_of_mem_barCentralizer {K : Subgroup G} {a : G}
     (haN : a ∈ Subgroup.normalizer (K : Set G)) (ha3 : a ^ 3 = 1)
     {y : K ⧸ aschbacherSolvableCore 3 K} (hy : y ∈ barCentralizer (Subgroup.zpowers a) K) :
@@ -69,7 +51,7 @@ theorem exists_threePart {K : Subgroup G} (k : K)
     ∃ r : ℕ, ¬ 3 ∣ r ∧ (k ^ r) ^ 3 = 1 := by
   obtain ⟨e, r, hr, hn⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos k).ne' 3 (by norm_num)
   refine ⟨r, hr, ?_⟩
-  apply eq_one_of_mem_theta_of_pow (e := e)
+  apply Sec11.eq_one_of_mem_theta_of_pow_eq_one (e := e)
   · have h1 : QuotientGroup.mk' (aschbacherSolvableCore 3 K) ((k ^ r) ^ 3) = 1 := by
       rw [map_pow, map_pow, ← pow_mul, mul_comm, pow_mul, hk3, one_pow]
     exact (QuotientGroup.eq_one_iff _).mp h1
@@ -81,18 +63,6 @@ theorem pow_ne_one_of_cube {M : Type*} [Group M] {w : M} (hw3 : w ^ 3 = 1) (hw1 
   intro h
   have ho : orderOf w = 3 := orderOf_eq_prime hw3 hw1
   exact hr (ho ▸ orderOf_dvd_of_pow_eq_one h)
-
-theorem mem_zpowers_pow_of_cube {M : Type*} [Group M] {w : M} (hw3 : w ^ 3 = 1) {r : ℕ}
-    (hr : ¬ 3 ∣ r) : w ∈ Subgroup.zpowers (w ^ r) := by
-  have hr' : r % 3 = 1 ∨ r % 3 = 2 := by omega
-  have hw : ∀ n : ℕ, w ^ n = w ^ (n % 3) := fun n => by
-    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hw3, one_pow, one_mul]
-  rcases hr' with h | h
-  · rw [hw r, h, pow_one]
-    exact Subgroup.mem_zpowers w
-  · refine ⟨2, ?_⟩
-    change (w ^ r) ^ (2 : ℤ) = w
-    rw [zpow_ofNat, ← pow_mul, hw, show r * 2 % 3 = 1 by omega, pow_one]
 
 theorem lift_inverting_pair {K : Subgroup G} {a : G}
     (haN : a ∈ Subgroup.normalizer (K : Set G)) (ha3 : a ^ 3 = 1)
@@ -138,7 +108,7 @@ theorem lift_noncomm_three {K : Subgroup G} {a : G}
   obtain ⟨r, hr, hu3⟩ := exists_threePart w₁ hw₁3
   refine ⟨w₁ ^ r, coe_pow_mem_centralizer hw₁a r, hu3, fun hcomm => hwp ?_⟩
   rw [map_pow, hw₁] at hcomm
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_pow_of_cube hw3 hr)
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_pow hw3 hr)
   rw [← hk]
   exact ((Commute.zpow_left hcomm k) : _)
 

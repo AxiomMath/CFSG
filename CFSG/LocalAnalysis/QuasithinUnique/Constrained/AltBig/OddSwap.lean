@@ -13,24 +13,12 @@ open scoped commutatorElement
 
 variable {β : Type} [Fintype β] [DecidableEq β]
 
-private theorem ao6_omega_fix (q : OddInv β) {e : Perm β}
-    (h : ∀ x, x ≠ q.ω → e x = x ∨ e x = q.μ x) : e q.ω = q.ω := by
-  by_contra hne
-  obtain ⟨y, hy⟩ : ∃ y, e q.ω = y := ⟨_, rfl⟩
-  have hyω : y ≠ q.ω := fun h' => hne (hy.trans h')
-  rcases h y hyω with h1 | h1
-  · exact hyω (e.injective (h1.trans hy.symm))
-  · rcases h (q.μ y) (q.mu_ne_omega hyω) with h2 | h2
-    · exact q.fpf y hyω (e.injective (h2.trans h1.symm))
-    · rw [q.inv y] at h2
-      exact hyω (q.mu_eq_omega_iff.1 (e.injective (h2.trans hy.symm)))
-
 theorem tc_odd (q : OddInv β) {R : Subgroup (Perm β)}
     (hq : ∀ x, x ≠ q.ω → swap x (q.μ x) ∈ R)
     {E : Subgroup (Perm β)} (hE : IsComponentOf E R) :
     ∃ C : Finset β, 5 ≤ C.card ∧ E = altOn C := by
-  have hperf : ⁅E, E⁆ = E := tcPerfectOfQuasisimple hE.2.2
-  have hne : E ≠ ⊥ := tcNeBotOfQuasisimple hE.2.2
+  have hperf : ⁅E, E⁆ = E := MAbs.comm_eq_self hE.2.2
+  have hne : E ≠ ⊥ := quasisimple_ne_bot hE.2.2
   have hcT : _root_.commutator ↥E = ⊤ := by
     obtain ⟨hc, -⟩ := hE.2.2
     exact hc

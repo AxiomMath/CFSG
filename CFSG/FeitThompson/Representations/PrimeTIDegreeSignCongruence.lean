@@ -5,6 +5,7 @@ import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.ProjectedRestrictionGenChars
 import CFSG.FeitThompson.Representations.FrobeniusSchurIndicatorReality
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -109,7 +110,7 @@ theorem primeTIirr_apply_coe_left (h : IsPrimeCyclicTIHyp K W₁ W₂)
   have hv : ((⟨(x : L), Subgroup.mem_sup_left x.2⟩ : ↥(W₁ ⊔ W₂)) : L) ∈ primeTIset W₁ W₂ :=
     mem_primeTIset.2 ⟨Subgroup.mem_sup_left x.2, hxW₂⟩
   rw [h.primeTIirr_apply_of_mem_primeTIset hσ i j hv, hW.prodChar_apply_coe_left,
-    apply_one_eq_one_of_mem_Irr j.2, mul_one]
+    Irr.apply_one_eq_one_of_isMulCommutative j.2, mul_one]
 
 theorem exists_primeTIirr_one_modEq (h : IsPrimeCyclicTIHyp K W₁ W₂)
     (hσ : IsCyclicTIIsometry (W₁ ⊔ W₂) W₁ W₂ σ) (i : Irr ↥W₁) (j : Irr ↥W₂) :
@@ -152,7 +153,7 @@ theorem exists_primeTIirr_one_modEq (h : IsPrimeCyclicTIHyp K W₁ W₂)
   have hf1 : f 1 = (d : ℂ) - (h.primeTISignInt σ j : ℤ) := by
     rw [hf]
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, resClassFun_apply]
-    rw [show ((1 : ↥W₁) : L) = (1 : L) from rfl, hd, apply_one_eq_one_of_mem_Irr i.2, mul_one,
+    rw [show ((1 : ↥W₁) : L) = (1 : L) from rfl, hd, Irr.apply_one_eq_one_of_isMulCommutative i.2, mul_one,
       h.intCast_primeTISignInt]
   have hcard : (Nat.card ↥W₁ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
   have hmul := congrArg (fun z : ℂ => (Nat.card ↥W₁ : ℂ) * z) hn

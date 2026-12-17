@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C126RFCases
 public import CFSG.Quasithin.Background.GoldschmidtE23Glue
 public import CFSG.Quasithin.Background.GoldschmidtE23Blocks
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -65,7 +66,7 @@ theorem a134_of_cases {H T V K₁ : Subgroup G}
   have hrange := range_barRho hV hKN (hQK.trans hQV)
   have hnc : ∃ a ∈ P, ∃ b ∈ P, a * b ≠ b * a := by
     have := hP.nontrivial
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_perfect hPperf
+    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hPperf
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   obtain ⟨f, hf⟩ := exists_surjective_to_normal hY (barRho hV hKN (hQK.trans hQV))
     (L := P) (hrange ▸ hPK) (hrange ▸ hKP) hnc

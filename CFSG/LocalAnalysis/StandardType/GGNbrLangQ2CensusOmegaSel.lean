@@ -14,165 +14,6 @@ open CFSG.LocalAnalysis.GLTheoremA (canonLabel)
 open CFSG.LocalAnalysis.GLTheoremA.Y10F
 
 
-private theorem q2cOS_exists_label_of_isComponentOf_statedOmega
-    {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K] [CharP K 2]
-    (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (C : Subgroup (GL ι K)) (hC : CFSG.Assembly.IsComponentOf C (StatedOmega ⇑Φ)) :
-    ∃ lab : LargeEvenLabel, HasLabel ↥C (· = lab) ∧
-      ((((lab.tag = .D ∨ lab.tag = .twD) ∧ 4 ≤ lab.rank) ∨
-        (lab.tag = .A ∧ lab.rank = 1)) ∨
-        (lab.tag = .A ∧ lab.rank = 3) ∨
-        (lab.tag = .twA ∧ lab.rank = 3)) := by
-  classical
-  by_cases h3 : Fintype.card ι ≤ 3
-  · exact absurd hC (not_isComponentOf_statedOmega_of_card_le_three Φ hΦ h3 C)
-  by_cases hplus : Fintype.card ι = 4 ∧
-      ∃ T : Submodule K (ι → K), Module.finrank K T = 2 ∧ ∀ x ∈ T, Φ x = 0
-  · obtain ⟨f, hmodel⟩ :=
-      statedClassicalModel_of_isComponentOf_statedOmega_four Φ hΦ hplus.1 hplus.2 hC
-    have hCq : CFSG.IsQuasisimple ↥C :=
-      (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥C).1 hC.2.2
-    refine ⟨⟨.A, 1, f⟩, ?_, Or.inl (Or.inr ⟨rfl, rfl⟩)⟩
-    exact hasLabel_of_statedClassicalModel_PSL (r := 1) (n := f) hCq hmodel
-  · have hdim : 6 ≤ Fintype.card ι ∨ (Fintype.card ι = 4 ∧
-        ¬ ∃ T : Submodule K (ι → K), Module.finrank K T = 2 ∧ ∀ x ∈ T, Φ x = 0) := by
-      by_cases h4 : Fintype.card ι = 4
-      · refine Or.inr ⟨h4, ?_⟩
-        rintro ⟨T, hT, hzero⟩
-        exact hplus ⟨h4, ⟨T, hT, hzero⟩⟩
-      · left
-        have hfinrank : Module.finrank K (ι → K) = Fintype.card ι :=
-          Module.finrank_fintype_fun_eq_card K
-        obtain ⟨k, hk⟩ :=
-          CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Φ hΦ
-        rw [hfinrank] at hk
-        omega
-    have hCeq : C = StatedOmega ⇑Φ :=
-      GGHalf.eq_of_isComponentOf_isQuasisimple (isQuasisimple_statedOmega Φ hΦ hdim) hC
-    rw [hCeq] at hC ⊢
-    have hCq : CFSG.IsQuasisimple ↥(StatedOmega ⇑Φ) :=
-      (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1 hC.2.2
-    rcases exists_statedClassicalModel_statedOmega_cases Φ hΦ hdim with
-      ⟨n, f, hn4, hM⟩ | ⟨n, f, hn4, hM⟩ | ⟨f, hM⟩ | ⟨f, hM⟩ | ⟨f, hM⟩
-    · refine ⟨⟨.D, n, f⟩, ?_, Or.inl (Or.inl ⟨Or.inl rfl, hn4⟩)⟩
-      exact hasLabel_of_statedClassicalModel_POmegaPlus hCq hM
-    · refine ⟨⟨.twD, n, f⟩, ?_, Or.inl (Or.inl ⟨Or.inr rfl, hn4⟩)⟩
-      exact hasLabel_of_statedClassicalModel_POmegaMinus hCq hM
-    · refine ⟨⟨.A, 3, f⟩, ?_, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
-      exact hasLabel_of_statedClassicalModel_PSL (r := 3) (n := f) hCq hM
-    · refine ⟨⟨.twA, 3, f⟩, ?_, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
-      exact hasLabel_of_statedClassicalModel_PSU (r := 3) (n := f) hCq hM
-    · refine ⟨⟨.A, 1, 2 * f⟩, ?_, Or.inl (Or.inr ⟨rfl, rfl⟩)⟩
-      exact hasLabel_of_statedClassicalModel_PSL (r := 1) (n := 2 * f) hCq hM
-
-private theorem q2cOS_exists_label_of_isComponentOf_iso_statedOmega
-    {G ι K : Type} [Group G] [Fintype ι] [DecidableEq ι] [Field K] [Finite K] [CharP K 2]
-    {F : Subgroup G} (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (e : ↥F ≃* ↥(StatedOmega ⇑Φ)) {C : Subgroup G} (hC : CFSG.Assembly.IsComponentOf C F) :
-    ∃ lab : LargeEvenLabel, HasLabel ↥C (· = lab) ∧
-      ((((lab.tag = .D ∨ lab.tag = .twD) ∧ 4 ≤ lab.rank) ∨
-        (lab.tag = .A ∧ lab.rank = 1)) ∨
-        (lab.tag = .A ∧ lab.rank = 3) ∨
-        (lab.tag = .twA ∧ lab.rank = 3)) := by
-  classical
-  let g : ↥F →* GL ι K := (StatedOmega ⇑Φ).subtype.comp e.toMonoidHom
-  have hg : Function.Injective g := (StatedOmega ⇑Φ).subtype_injective.comp e.injective
-  let C' : Subgroup (GL ι K) := (C.subgroupOf F).map g
-  have hC' : CFSG.Assembly.IsComponentOf C' (StatedOmega ⇑Φ) := by
-    have hCsub : CFSG.Assembly.IsComponentOf (C.subgroupOf F) ⊤ := by
-      rw [← CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff F.subtype_injective]
-      simpa [Subgroup.subgroupOf_map_subtype, Subgroup.map_top, Subgroup.range_subtype,
-        inf_of_le_left hC.1] using hC
-    have hmap :=
-      (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hg).2 hCsub
-    have htop : (⊤ : Subgroup ↥F).map g = StatedOmega ⇑Φ := by
-      rw [Subgroup.map_top, MonoidHom.range_comp,
-        MonoidHom.range_eq_top.2 e.surjective,
-        ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    simpa [C', htop] using hmap
-  obtain ⟨lab, hlab, hdisj⟩ := q2cOS_exists_label_of_isComponentOf_statedOmega Φ hΦ C' hC'
-  let eC : ↥C ≃* ↥C' :=
-    (Subgroup.subgroupOfEquivOfLe hC.1).symm.trans
-      (Subgroup.equivMapOfInjective (C.subgroupOf F) g hg)
-  exact ⟨lab, (hasLabel_congr eC (· = lab)).2 hlab, hdisj⟩
-
-private theorem q2cOS_false_of_orthogonal_label_iso_A {d n : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
-    (lab : LargeEvenLabel)
-    (hdisj : ((((lab.tag = .D ∨ lab.tag = .twD) ∧ 4 ≤ lab.rank) ∨
-        (lab.tag = .A ∧ lab.rank = 1)) ∨
-        (lab.tag = .A ∧ lab.rank = 3) ∨
-        (lab.tag = .twA ∧ lab.rank = 3)))
-    (hiso : GGLabelIso (⟨.A, d - 1, n⟩ : LargeEvenLabel) lab) : False := by
-  obtain ⟨tag, rank, nn⟩ := lab
-  have hcanon :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso
-  dsimp only [LargeEvenLabel.tag, LargeEvenLabel.rank] at hcanon hdisj
-  rcases hdisj with hD | hAtail
-  · rcases hD with ⟨hD, hr⟩ | ⟨hA1, hr⟩
-    · rcases hD with hD | hD
-      · change tag = .D at hD
-        cases hD
-        change 4 ≤ rank at hr
-        have hr3 : rank ≠ 3 := by omega
-        have htag := congrArg LargeEvenLabel.tag hcanon
-        simp [canonLabel, hr3] at htag
-      · change tag = .twD at hD
-        cases hD
-        change 4 ≤ rank at hr
-        have hr3 : rank ≠ 3 := by omega
-        have hr2 : rank ≠ 2 := by omega
-        have htag := congrArg LargeEvenLabel.tag hcanon
-        simp [canonLabel, hr3, hr2] at htag
-    · change tag = .A at hA1
-      cases hA1
-      change rank = 1 at hr
-      have hrank := congrArg LargeEvenLabel.rank hcanon
-      simp [canonLabel] at hrank
-      omega
-  · rcases hAtail with ⟨hA3, hr⟩ | ⟨hAtwA3, hr⟩
-    · change tag = .A at hA3
-      cases hA3
-      change rank = 3 at hr
-      have hrank := congrArg LargeEvenLabel.rank hcanon
-      simp [canonLabel] at hrank
-      omega
-    · change tag = .twA at hAtwA3
-      cases hAtwA3
-      have htag := congrArg LargeEvenLabel.tag hcanon
-      simp [canonLabel] at htag
-
-private theorem q2cOS_ggHasLabel_linear_of_supplied
-    {C K : Type} [Group C] [Field K] [Finite K] {d n : ℕ} (hd1 : 1 ≤ d)
-    (hK : Nat.card K = 2 ^ n)
-    (θ : C ⧸ Subgroup.center C ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    GGHasLabel (⟨.A, d - 1, n⟩ : LargeEvenLabel) (C ⧸ Subgroup.center C) := by
-  refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
-  have hd1' : d - 1 + 1 = d := Nat.sub_add_cancel hd1
-  refine ⟨?_⟩
-  rw [hd1']
-  exact θ
-
-private theorem q2cOS_false_of_fixed_orthogonal_block_label
-    {G ι K L : Type} [Group G] [Fintype ι] [DecidableEq ι] [Field K] [Finite K] [CharP K 2]
-    [Field L] [Finite L]
-    {F : Subgroup G} (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (e : ↥F ≃* ↥(StatedOmega ⇑Φ)) {C : Subgroup G} (hC : CFSG.Assembly.IsComponentOf C F)
-    {d n : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
-    (hL : Nat.card L = 2 ^ n)
-    (hlam : LargeEvenInLambda2 (⟨.A, d - 1, n⟩ : LargeEvenLabel))
-    (θ : ↥C ⧸ Subgroup.center ↥C ≃*
-      LargeEvenProj (LargeEvenSLGroup (Fin d) L)) : False := by
-  obtain ⟨lab, hlab, hdisj⟩ := q2cOS_exists_label_of_isComponentOf_iso_statedOmega Φ hΦ e hC
-  have hlabData := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ggHasLabel_of_hasLabel hlab
-  have hhasLab : GGHasLabel lab (↥C ⧸ Subgroup.center ↥C) := hlabData.2.2
-  have hhasA : GGHasLabel (⟨.A, d - 1, n⟩ : LargeEvenLabel)
-      (↥C ⧸ Subgroup.center ↥C) := q2cOS_ggHasLabel_linear_of_supplied (by omega) hL θ
-  have hiso : GGLabelIso (⟨.A, d - 1, n⟩ : LargeEvenLabel) lab :=
-    ggLabelRigidInput_holds _ _ _ hlam hlabData.1 hhasA hhasLab
-  exact q2cOS_false_of_orthogonal_label_iso_A hd hd4 lab hdisj hiso
-
 theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K]
     [CharP K 2] [Field K'] [Finite K']
     (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
@@ -233,8 +74,8 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
       (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε := hPprim ε hεP
   let G : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Φ hΦ
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Φ
+  have hG : IsUnit G.det := polarGram_isUnit_det Φ hΦ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s' ∈ ({b} : Set (GL ι K)), ∀ s'' ∈ ({b} : Set (GL ι K)), Commute s' s'' := by
     intro s' hs' s'' hs''
     rw [Set.mem_singleton_iff] at hs' hs''
@@ -245,8 +86,8 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
     rw [Set.mem_singleton_iff] at hs'
     subst hs'
     have hg : ∀ v : ι → K, Φ (Matrix.mulVec (b : Matrix ι ι K) v) = Φ v :=
-      fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-        (f := ⇑Φ) hb v
+      fun v => LieType.Steinberg.preserves_of_mem_statedOmega
+        (Q₀ := ⇑Φ) hb v
     have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
     simpa [G, Matrix.map_id,
       CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
@@ -290,7 +131,7 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
       · let eF' : ↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K)) ε) ≃*
             ↥(StatedOmega ⇑Φ₁) := by
           exact hQ₁.symm ▸ eF
-        exact (q2cOS_false_of_fixed_orthogonal_block_label Φ₁ hΦ₁ eF' hCε hd hd4 hK'
+        exact (q2cON_false_of_fixed_orthogonal_block_label Φ₁ hΦ₁ eF' hCε hd hd4 hK'
           (by
             simp only [LargeEvenInLambda2]
             refine ⟨by omega, by omega, ?_⟩
@@ -349,11 +190,11 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
         _ = Nat.card K := pow_one _
     have hee' : e * e' = 0 := by
       rw [he'eq]
-      exact (Geo.mul_formAdj_eq_zero_of_dualPair (RingHom.id K) (fun _ => rfl) hG
+      exact (Geo.gDP_mul_formAdj_eq_zero (RingHom.id K) (fun _ => rfl) hG
         (by simpa [Matrix.map_id] using hGt) hSUmap hS he hpair).1
     have he'e : e' * e = 0 := by
       rw [he'eq]
-      exact (Geo.mul_formAdj_eq_zero_of_dualPair (RingHom.id K) (fun _ => rfl) hG
+      exact (Geo.gDP_mul_formAdj_eq_zero (RingHom.id K) (fun _ => rfl) hG
         (by simpa [Matrix.map_id] using hGt) hSUmap hS he hpair).2
     have hquad : ∀ x : ι → K, Φ (Matrix.mulVec e x) = 0 := by
       obtain ⟨s', hs', c, hsce, hcne⟩ := Geo.exists_eigen_mul_ne_one_of_dualPair
@@ -365,8 +206,8 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
       intro x
       have hiso : Φ (Matrix.mulVec (b : Matrix ι ι K) (Matrix.mulVec e x)) =
           Φ (Matrix.mulVec e x) :=
-        CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-          (f := ⇑Φ) hb (Matrix.mulVec e x)
+        LieType.Steinberg.preserves_of_mem_statedOmega
+          (Q₀ := ⇑Φ) hb (Matrix.mulVec e x)
       have hsm : Matrix.mulVec (b : Matrix ι ι K) (Matrix.mulVec e x) =
           c • Matrix.mulVec e x := by
         rw [Matrix.mulVec_mulVec, hsce, Matrix.smul_mulVec]
@@ -385,7 +226,7 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
         Module.finrank K (LinearMap.range (Matrix.toLin' M)) = M.rank := by
       intro M
       rw [Matrix.toLin'_apply']
-      rfl
+      exact Matrix.finrank_range_mulVecLin M
     have hGinv : IsUnit (G⁻¹).det := Matrix.isUnit_nonsing_inv_det G hG
     have hrank_adj : (formAdj (RingHom.id K) G e).rank = e.rank := by
       have hmap : e.map (RingHom.id K) = e := by ext i j; rfl
@@ -413,26 +254,26 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
       obtain ⟨u, hu⟩ := hx
       obtain ⟨v, hv⟩ := hx'
       have hxid : Matrix.mulVec e x = x := by
-        rw [← hu, Matrix.toLin'_apply, Matrix.mulVec_mulVec, he.2.1.eq]
+        rw [← hu, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, he.2.1.eq]
       have hzero : Matrix.mulVec e x = 0 := by
-        rw [← hv, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hee', Matrix.zero_mulVec]
+        rw [← hv, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hee', Matrix.zero_mulVec]
       rw [← hxid, hzero]
     have hsup : LinearMap.range (Matrix.toLin' ε) =
         LinearMap.range (Matrix.toLin' e) ⊔ LinearMap.range (Matrix.toLin' e') := by
       apply le_antisymm
       · rintro y ⟨x, rfl⟩
-        rw [Matrix.toLin'_apply, hεe, Matrix.add_mulVec]
+        rw [Matrix.toLin'_apply' ε, Matrix.mulVecLin_apply, hεe, Matrix.add_mulVec]
         exact Submodule.add_mem_sup
-          ⟨x, Matrix.toLin'_apply e x⟩ ⟨x, Matrix.toLin'_apply e' x⟩
+          ⟨x, Matrix.mulVecLin_apply e x⟩ ⟨x, Matrix.mulVecLin_apply e' x⟩
       · rw [sup_le_iff]
         constructor
         · rintro y ⟨x, rfl⟩
           refine ⟨Matrix.mulVec e x, ?_⟩
-          simp only [Matrix.toLin'_apply]
+          simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
           rw [Matrix.mulVec_mulVec, hεe_mul_e]
         · rintro y ⟨x, rfl⟩
           refine ⟨Matrix.mulVec e' x, ?_⟩
-          simp only [Matrix.toLin'_apply]
+          simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
           rw [Matrix.mulVec_mulVec, hεe_mul_e']
     have hfin_sup : Module.finrank K (LinearMap.range (Matrix.toLin' e)) +
         Module.finrank K (LinearMap.range (Matrix.toLin' e')) =

@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S63CD4Iso
 public import CFSG.LieType.Simplicity.TrialityD4
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtZPInvD4Q
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtZPInvCore
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import Certificates.Kernel.S63K.I21111
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -11,16 +14,13 @@ namespace CFSG.Quasithin.ZPInv
 
 open CFSG.LargeExtraspecial.S63 Subgroup
 
-theorem d4_finite : Finite trialityGroup8 :=
-  Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
-
 theorem d4_card_sylow {P : Subgroup trialityGroup8}
     (hP : IsPGroup 2 ↥P) (hPi : ¬ 2 ∣ P.index) : Nat.card P = 4096 := by
-  have : Finite trialityGroup8 := d4_finite
+  have : Finite trialityGroup8 := CertificateChecks.KernelS63.I21111.finite_d4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h : Nat.card P = 2 ^ (Nat.card trialityGroup8).factorization 2 :=
     Sylow.card_eq_multiplicity (hP.toSylow hPi)
-  rw [card_trialityGroup8] at h
+  rw [CertificateChecks.KernelD4.card8078] at h
   have e : (211341312 : ℕ) = 2 ^ 12 * 51597 := by norm_num
   rw [e, Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by norm_num) (by norm_num),
     Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)] at h
@@ -30,11 +30,11 @@ theorem d4_conj_z0
     {P : Subgroup trialityGroup8} (hP : IsPGroup 2 ↥P) (hPi : ¬ 2 ∣ P.index) {c : trialityGroup8}
     (hc : c ∈ centerOf P) (hc2 : c ^ 2 = 1) (hc1 : c ≠ 1) : ∃ g, c = g * d4z * g⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite trialityGroup8 := d4_finite
+  have : Finite trialityGroup8 := CertificateChecks.KernelS63.I21111.finite_d4
   obtain ⟨g, hg | hg⟩ := exists_conj_of_orderOf_eq_two (orderOf_eq_prime hc2 hc1)
   · exact ⟨g, hg⟩
   · exfalso
-    rw [ZPInv.mem_centerOf_iff] at hc
+    rw [AGLEmbedding.mem_centerOf_iff_commute] at hc
     have hPC : P ≤ centralizer ({c} : Set trialityGroup8) := fun x hx =>
       mem_centralizer_singleton_iff.2 (hc.2 x hx)
     have h1 : Nat.card P ≤ Nat.card (centralizer ({c} : Set trialityGroup8)) :=
@@ -65,8 +65,8 @@ theorem d4_core
     (hPi : ¬ 2 ∣ P.index) (hz : d4z ∈ centerOf P) {d : trialityGroup8} (hd : d ∈ centerOf P)
     (hd1 : d ≠ 1) : d = d4z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite trialityGroup8 := d4_finite
-  rw [ZPInv.mem_centerOf_iff] at hz hd
+  have : Finite trialityGroup8 := CertificateChecks.KernelS63.I21111.finite_d4
+  rw [AGLEmbedding.mem_centerOf_iff_commute] at hz hd
   have hPC : P ≤ centralizer ({d4z} : Set trialityGroup8) := fun x hx =>
     mem_centralizer_singleton_iff.2 (hz.2 x hx)
   have hQ2 : IsPGroup 2 ↥d4Q := IsPGroup.of_card (n := 9) (by rw [card_d4Q]; norm_num)
@@ -109,8 +109,8 @@ theorem zpUniq_3d4
     ZPUniq Q := by
   obtain ⟨e⟩ := nonempty_equiv_trialityGroup8 Q (Or.inr (Or.inl ⟨rfl, by decide, h⟩))
   refine ⟨?_, ZPSylow.of_mulEquiv e zpSylow_trialityGroup8⟩
-  exact center_eq_bot_of_simple (CFSG.LieType.Simplicity.fam_3d4_simplicity Q 2 1 h).2
-    (N := 211341312) (by rw [Nat.card_congr e.toEquiv]; exact card_trialityGroup8)
+  exact center_eq_bot_of_card_simple (CFSG.LieType.Simplicity.fam_3d4_simplicity Q 2 1 h).2
+    (N := 211341312) (by rw [Nat.card_congr e.toEquiv]; exact CertificateChecks.KernelD4.card8078)
     (by norm_num) (by norm_num)
 
 end CFSG.Quasithin.ZPInv

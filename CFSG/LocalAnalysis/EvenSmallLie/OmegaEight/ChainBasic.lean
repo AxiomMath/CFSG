@@ -260,31 +260,4 @@ theorem pw_two (hk : 2 ≤ k) : Level Q (k - 1) (pw A 2) := by
 
 end Level
 
-theorem card_sup_mul_card_inf {X N : Subgroup G} (hXN : X ≤ normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal :=
-    (normal_subgroupOf_iff_le_normalizer le_sup_right).2 (sup_le hXN le_normalizer)
-  have : (N.subgroupOf X).Normal := by
-    rw [normal_subgroupOf_iff_le_normalizer_inf]
-    intro x hx
-    rw [mem_normalizer_iff]
-    intro y
-    rw [mem_inf, mem_inf]
-    constructor
-    · rintro ⟨hy1, hy2⟩
-      exact ⟨(mem_normalizer_iff.1 (hXN hx) y).1 hy1, mul_mem (mul_mem hx hy2) (inv_mem hx)⟩
-    · rintro ⟨hy1, hy2⟩
-      refine ⟨(mem_normalizer_iff.1 (hXN hx) y).2 hy1, ?_⟩
-      have := mul_mem (mul_mem (inv_mem hx) hy2) hx
-      simpa [mul_assoc] using this
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← card_map_of_injective X.subtype_injective, subgroupOf_map_subtype, inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 end CFSG.EvenSmallLie.OmegaEight.Chain

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A711c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,14 +74,14 @@ include C
 theorem bD_le : bD T L V H₂ V₂ ≤ d1 T L H₂ V₂ := sup_le C.I2_le_d1 (pCoreOf_le 2 _)
 
 theorem d1_le_NbD : d1 T L H₂ V₂ ≤ Subgroup.normalizer (bD T L V H₂ V₂ : Set G) := fun _ hg =>
-  F6.mem_normalizer_sup (C.d1_le_NI2 hg) (le_normalizer_pCoreOf 2 _ hg)
+  mem_normalizer_sup' (C.d1_le_NI2 hg) (le_normalizer_pCoreOf 2 _ hg)
 
 theorem O2d1_le_O2b : pCoreOf 2 (d1 T L H₂ V₂) ≤ pCoreOf 2 (bD T L V H₂ V₂) :=
   le_pCoreOf_of_le_normalizer 2 le_sup_right (C.bD_le.trans (le_normalizer_pCoreOf 2 _))
     (pCoreOf_isPGroup 2 _)
 
 theorem pB : pCoreOf 2 (bD T L V H₂ V₂) = pCoreOf 2 (d1 T L H₂ V₂) :=
-  le_antisymm (U3.pCoreOf_le_pCoreOf C.bD_le C.d1_le_NbD) C.O2d1_le_O2b
+  le_antisymm (S1549D.pCoreOf_le_pCoreOf_of_normalizes C.bD_le C.d1_le_NbD) C.O2d1_le_O2b
 
 theorem bD_S3 : quasithinO2QuotientIso (bD T L V H₂ V₂) (Equiv.Perm (Fin 3)) :=
   U3.quasithinO2QuotientIso_of_sup le_sup_left (C.bD_le.trans C.d1_le_NI2)
@@ -121,7 +123,7 @@ theorem bD_cent :
   have hKB : K ≤ bD T L V H₂ V₂ := inf_le_left
   have hBN : bD T L V H₂ V₂ ≤ Subgroup.normalizer (K : Set G) := fun _ hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      mem_normalizer_centralizer' (C.d1_le_NV2 (C.bD_le hg))⟩
+      mem_normalizer_centralizer_of_mem_normalizer (C.d1_le_NV2 (C.bD_le hg))⟩
   have h3 : 3 ∣ K.relIndex (bD T L V H₂ V₂) :=
     dvd_relIndex_of_pow_mem hKB hBN C.l_mem_bD Nat.prime_three
       (by rw [C.hl3]; exact one_mem _) (fun h => C.l_not_cent h.2)
@@ -173,7 +175,7 @@ theorem aD_S3 : quasithinO2QuotientIso (aD T L H₂ V₂) (Equiv.Perm (Fin 3)) :
   U3.quot_S3_of_index_three C.aD_syl C.aD_idx C.aD_nn
 
 theorem pA : pCoreOf 2 (aD T L H₂ V₂) = aD T L H₂ V₂ ⊓ pCoreOf 2 (d1 T L H₂ V₂) :=
-  le_antisymm (le_inf (pCoreOf_le 2 _) (U3.pCoreOf_le_pCoreOf inf_le_left C.d1_le_NaD))
+  le_antisymm (le_inf (pCoreOf_le 2 _) (S1549D.pCoreOf_le_pCoreOf_of_normalizes inf_le_left C.d1_le_NaD))
     (U3.inf_pCoreOf_le_pCoreOf_of_le inf_le_left)
 
 theorem d1_S3S3 :

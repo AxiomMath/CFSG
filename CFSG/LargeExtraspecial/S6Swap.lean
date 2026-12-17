@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S4FiveMain
 public import CFSG.LargeExtraspecial.S6Pkg
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -27,14 +31,14 @@ theorem exists_mem_apply_eq_one (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   by_contra hcon
   push Not at hcon
   have h0 : ∀ e ∈ E, β b (e b) = 0 := fun e he => by
-    rcases zmod2_eq_zero_or_eq_one (β b (e b)) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β b (e b)) with h | h
     · exact h
     · exact absurd h (hcon e he)
   have ha0 : a ≠ 0 := by
     rintro rfl
     rw [map_zero, LinearMap.zero_apply] at hab
     exact zero_ne_one hab
-  have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
+  have hba : β b a = 1 := by rw [alt_comm hβ, hab]
   have hperp : ∀ e ∈ E, β a (e b - b) = 0 := fun e he => (hEU he).2.2.2 b
   have hmul : ∀ e ∈ E, ∀ e' ∈ E, β (e' b - b) (e b - b) = 0 ∧
       (e * e') b - b = (e b - b) + (e' b - b) := by
@@ -65,7 +69,7 @@ theorem exists_mem_apply_eq_one (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       exact ⟨e * e', mul_mem he he', (hmul e he e' he').2⟩
     | smul c v _ hv =>
       obtain ⟨e, he, rfl⟩ := hv
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · exact ⟨1, one_mem _, by simp⟩
       · exact ⟨e, he, by rw [one_smul]⟩
   have haD : a ∉ D := by
@@ -89,7 +93,7 @@ theorem exists_mem_apply_eq_one (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     have h1 := (hmul e he e' he').1
     have h2 := hperp e he
     have h3 := hperp e' he'
-    have h4 : β (e' b - b) a = 0 := by rw [isAlt_symm hβ, h3]
+    have h4 : β (e' b - b) a = 0 := by rw [alt_comm hβ, h3]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, h1, h2,
       h4, hβ.self_eq_zero, mul_zero, add_zero]
   have hTdim : 2 * finrank (ZMod 2) T ≤ finrank (ZMod 2) U := by
@@ -167,11 +171,11 @@ theorem radBound_of_tau_not_mem (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht :
     (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g)
     (hτ : spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∉ LmodN S g t) :
     RadBound S g t := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   refine radBound_of_card_le H.conj_mem ht ?_
   have hle := LmodN_le_spPointRadical H C ht ht1 hVQ
   have hlt : LmodN S g t < spPointRadical (beta H C ht ht1 hVQ) (aV ht) :=
-    lt_of_le_of_ne hle fun h => hτ (h ▸ spTransvection_mem_U _ _)
+    lt_of_le_of_ne hle fun h => hτ (h ▸ spTransvection_mem_spPointRadical _ _)
   have hU := card_spPointRadical (beta_isAlt H C ht ht1 hVQ) (beta_nondegenerate H C ht ht1 hVQ)
     (aV_ne_zero H ht)
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hle
@@ -205,14 +209,14 @@ theorem exists_L0_not_mem_Qa (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t 
   have hth := mem_Lbar_of_pair H ht hh
   set β := beta H C ht ht1 hVQ with hβdef
   have hab : β (aV ht) (bV hth) = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (β (aV ht) (bV hth)) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β (aV ht) (bV hth)) with h0 | h1
     · exact absurd ((beta_aV_eq_zero_iff H C ht ht1 hVQ _).mp h0) (cl_b_not_mem H hb)
     · exact h1
   obtain ⟨e, he, hbe⟩ := exists_mem_apply_eq_one (beta_isAlt H C ht ht1 hVQ)
     (beta_nondegenerate H C ht ht1 hVQ) h3 hab (LmodN_le_spPointRadical H C ht ht1 hVQ)
     (card_spPointRadical_le_two_mul H C ht ht1 hVQ)
   obtain ⟨x, hx, hex⟩ := he
-  obtain ⟨y, hyL, rfl⟩ := (mem_Lbar S).mp hx
+  obtain ⟨y, hyL, rfl⟩ := (Setting.mem_Lbar_iff S).mp hx
   refine ⟨y, hyL, fun hmem => ?_⟩
   have hbQ := conj_mem_QG' S h.2 H.conj_mem
   have h1 : (e (bV hth) : S.Qt) ∈ S.clSub (S.QG ⊓ S.Qa ((h : G) * g)) := by

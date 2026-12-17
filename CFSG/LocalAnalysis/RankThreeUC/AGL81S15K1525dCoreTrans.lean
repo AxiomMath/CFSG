@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K1525dRed
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bTrans
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenYLevel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,20 +20,6 @@ section Transport
 variable {L K : Type} [Group L] [Group K] [Finite L] [Finite K]
 
 omit [Finite L] [Finite K] in
-theorem map_map_symm (e : L ≃* K) (A : Subgroup L) :
-    (A.map e.toMonoidHom).map e.symm.toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  ext x
-  simp
-
-omit [Finite L] [Finite K] in
-theorem map_symm_map (e : L ≃* K) (A : Subgroup K) :
-    (A.map e.symm.toMonoidHom).map e.toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  ext x
-  simp
-
-omit [Finite L] [Finite K] in
 theorem pElementSubgroup_map_equiv_aux (e : L ≃* K) (A : Subgroup L) :
     (pElementSubgroup 2 A).map e.toMonoidHom = pElementSubgroup 2 (A.map e.toMonoidHom) := by
   rw [pElementSubgroup, pElementSubgroup, MonoidHom.map_closure]
@@ -44,12 +31,6 @@ theorem pElementSubgroup_map_equiv_aux (e : L ≃* K) (A : Subgroup L) :
   · rintro ⟨⟨x, hxA, rfl⟩, k, hk⟩
     refine ⟨x, ⟨hxA, k, ?_⟩, rfl⟩
     rwa [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq] at hk
-
-omit [Finite L] [Finite K] in
-theorem sylowTwo_map (e : L ≃* K) {S₀ : Subgroup L}
-    (h : CFSG.QuasithinUnique.IsSylowTwoOf S₀ ⊤) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (S₀.map e.toMonoidHom) ⊤ :=
-  K1525d_of_core_aux_sylow_map e.toMonoidHom e.surjective h
 
 theorem pRank_map_equiv (e : L ≃* K) (p : ℕ) (A : Subgroup L) :
     CFSG.Open.pRank p (A.map e.toMonoidHom) = CFSG.Open.pRank p A := by
@@ -68,7 +49,7 @@ theorem pRank_map_equiv (e : L ≃* K) (p : ℕ) (A : Subgroup L) :
   constructor
   · intro h
     have h' := key e.symm (A.map e.toMonoidHom) k h
-    rwa [map_map_symm] at h'
+    rwa [map_symm_map_equiv] at h'
   · exact key e A k
 
 omit [Finite L] [Finite K] in
@@ -81,12 +62,12 @@ theorem cover_map (e : L ≃* K) {S₀ A₁ A₂ : Subgroup L}
   intro P hP
   have hP' := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isMinOverBorel_top_map
     e.symm hP
-  rw [map_map_symm] at hP'
+  rw [map_symm_map_equiv] at hP'
   have hmap : ∀ A : Subgroup L, pElementSubgroup 2 (P.map e.symm.toMonoidHom) ≤ A →
       pElementSubgroup 2 P ≤ A.map e.toMonoidHom := by
     intro A hA
     have h1 := Subgroup.map_mono (f := e.toMonoidHom) hA
-    rwa [pElementSubgroup_map_equiv_aux, map_symm_map] at h1
+    rwa [pElementSubgroup_map_equiv_aux, WeakClosure81.w183finSp44Pair_map_map_symm] at h1
   rcases h _ hP' with h1 | h1
   · exact Or.inl (hmap _ h1)
   · exact Or.inr (hmap _ h1)

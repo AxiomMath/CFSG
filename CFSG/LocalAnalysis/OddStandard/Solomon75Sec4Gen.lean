@@ -93,16 +93,12 @@ theorem mem_normalizer_liftPair {S : Subgroup K} (X : CoverCtx n K S) {a : Perm 
   rw [map_mul, map_mul, map_inv]
   exact hconj _
 
-theorem le_pRank_of_elem [Finite K] {H E : Subgroup K} (hEH : E ≤ H)
-    (hE : Open.IsElemAbelian 2 E) {k : ℕ} (hk : Nat.card E = 2 ^ k) : k ≤ Open.pRank 2 H :=
-  CFSG.SectionRank.le_pRank (by norm_num) hEH hE hk
-
 theorem CoverCtx.card_le_sixteen [Finite K] {S : Subgroup K} (X : CoverCtx n K S)
     {E : Subgroup K} (hES : E ≤ S) (hE : Open.IsElemAbelian 2 E) : Nat.card E ≤ 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hp
-  have hk4 : k ≤ 4 := (le_pRank_of_elem hES hE hk).trans (X.rank).le
+  have hk4 : k ≤ 4 := (SmallF3.Omega.ffOutFFRankAutRed_le_pRank hES hE hk).trans (X.rank).le
   rw [hk]
   calc 2 ^ k ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hk4
     _ = 16 := by norm_num
@@ -175,7 +171,7 @@ theorem GenGood.ne_nil (hn : 3 ≤ n) {l : List (Perm (Fin n) × Perm (Fin n))}
     (fun h => by simpa [b, c] using congrArg Fin.val h)
   have h1 := hgen hc3.mem_alternatingGroup
   have h2 : swap a b * swap a c = 1 := (Subgroup.mem_bot).1 h1
-  have := hc3.card_support
+  have := hc3.card_supportFinset
   rw [h2] at this
   simp at this
 
@@ -192,7 +188,7 @@ theorem normalizers_generate_of_genGood_S [NeZero n] [Finite K] (hn : 8 ≤ n) (
   have hel := isElemAbelian_liftPair X h2.1 h2
   refine ⟨h3, liftPair X p.1 h2.1, liftPair_le X h2.1 h1, hel.1, ?_, fun x hx =>
     mem_normalizer_liftPair X h2.1 (by rw [hx]; exact h4)⟩
-  exact le_pRank_of_elem le_rfl hel (k := 2) (by rw [card_liftPair X h2.1 h2 h1]; norm_num)
+  exact SmallF3.Omega.ffOutFFRankAutRed_le_pRank le_rfl hel (k := 2) (by rw [card_liftPair X h2.1 h2 h1]; norm_num)
 
 theorem normalizers_generate_of_genGood_J [NeZero n] [Finite K] (hn : 8 ≤ n) (hn' : n ≤ 11)
     (hK : IsDoubleCoverOfAlt K n) (hP0 : Nat.card (P0 n) = if n ≤ 9 then 64 else 128)
@@ -210,6 +206,6 @@ theorem normalizers_generate_of_genGood_J [NeZero n] [Finite K] (hn : 8 ≤ n) (
     mem_normalizer_liftPair X h2.1 (by rw [hx]; exact h4)⟩
   · exact (Subgroup.comap_mono (pairSub_le_of_mem h2.1 haE)).trans
       (comap_le_thompsonJ X hE8Q hE8c hE8i)
-  · exact le_pRank_of_elem le_rfl hel (k := 2) (by rw [card_liftPair X h2.1 h2 h1]; norm_num)
+  · exact SmallF3.Omega.ffOutFFRankAutRed_le_pRank le_rfl hel (k := 2) (by rw [card_liftPair X h2.1 h2 h1]; norm_num)
 
 end CFSG.OddStandard.Solomon75.AhatData

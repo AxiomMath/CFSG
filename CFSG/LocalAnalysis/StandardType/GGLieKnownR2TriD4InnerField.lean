@@ -36,37 +36,13 @@ private theorem tfield_normalizer_map {C : Type*} [Group C] {X : Subgroup C} {f 
   rw [key, hfx]
   rw [← (Subgroup.mem_normalizer_iff.mp hn (f⁻¹ x)), hfinv]
 
-private theorem tfield_coe_xPar_highRoot
-    {K : Type} [Field K] (c : K) :
-    ((xPar (rootOperatorFamily d4) (highRoot d4) c : adjointGroup d4 K) : ModGL d4 K) =
-      pinnedX d4 K (highRoot d4)
-        (((rootOperatorFamily d4).pinnedFamilySign (highRoot d4) : K) * c) := by
-  have h2 : pinnedX d4 K (highRoot d4)
-        (((rootOperatorFamily d4).pinnedFamilySign (highRoot d4) : K) * c) =
-      (rootOperatorFamily d4).eltUnit K ⟨highRoot d4, isRoot_highRoot d4⟩ c := by
-    rw [(rootOperatorFamily d4).pinnedX_eq_eltUnit K (isRoot_highRoot d4)]
-    rw [← mul_assoc, (rootOperatorFamily d4).pinnedFamilySign_mul_self, one_mul]
-  rw [xPar_of_isRoot (isRoot_highRoot d4)]
-  exact h2.symm
-
-private theorem tfield_X_mem
-    {K : Type} [Field K] (σ : K ≃+* K) (t : fixedField σ.toRingHom) :
-    (↑(triD4C0Xtheta σ t) : ModGL d4 K) ∈ rootSubgroup d4 K (highRoot d4) ⊓
-      twistedFixedGroup TwistTag.D4 K σ.toRingHom := by
-  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-  · rw [show (↑(triD4C0Xtheta σ t) : ModGL d4 K) = pinnedX d4 K (highRoot d4)
-        (((rootOperatorFamily d4).pinnedFamilySign (highRoot d4) : K) * (t : K))
-        from tfield_coe_xPar_highRoot (t : K)]
-    exact CFSG.Blueprint.Chevalley.mem_rootSubgroup.2 ⟨_, rfl⟩
-  · exact graphFixedRootGroup_le TwistTag.D4 K σ.toRingHom (triD4C0Xtheta σ t).2
-
 private theorem tfield_Xtheta_mem_highRoot
     {K : Type} [Field K] (σ : K ≃+* K) (t : fixedField σ.toRingHom) :
     triD4C0Xtheta σ t ∈ Bridge.triD4C0HighRoot K σ.toRingHom := by
   rw [show Bridge.triD4C0HighRoot K σ.toRingHom =
       (rootSubgroup d4 K (highRoot d4) ⊓ twistedFixedGroup TwistTag.D4 K σ.toRingHom).subgroupOf
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) from rfl]
-  exact Subgroup.mem_subgroupOf.mpr (tfield_X_mem σ t)
+  exact Subgroup.mem_subgroupOf.mpr (tchar_X_mem σ t)
 
 private theorem tfield_fieldActor_maps_highRoot_le
     {K : Type} [Field K] [Finite K] (σ δ : K ≃+* K) :

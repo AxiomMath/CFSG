@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six3b
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMixedTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellLocal
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellTwoElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,23 +17,6 @@ open CFSG.QuasithinUnique.Setup.Campbell
 
 variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : Sylow 2 G}
   {ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k} {ψ : Ecore G →* Multiplicative (Fin 2 → k)}
-
-private theorem Vmod_inf_centralizer_Hone_le_center_Six4a (h : IsSeed S ρ (Ecore G) ψ) :
-    Vmod G ⊓ Subgroup.centralizer (Hone S : Set G) ≤ Subgroup.center G := by
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have hzV : z ∈ Vmod G := hz.1
-  have hzc := hz.2
-  have hx : x ∈ Hone S ⊔ CFSG.pCore 2 G := by rw [h.Hone_sup_core]; trivial
-  obtain ⟨j, hj, q, hq, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  have hjz : j * z = z * j := Subgroup.mem_centralizer_iff.mp hzc j hj
-  have hqz : q * z = z * q := Ecore_commute_core hq (Vmod_le_Ecore hzV)
-  calc (j * q) * z = j * (q * z) := by group
-    _ = j * (z * q) := by rw [hqz]
-    _ = (j * z) * q := by group
-    _ = (z * j) * q := by rw [hjz]
-    _ = z * (j * q) := by group
 
 private theorem cj_eq_self_of_le_center_Hone_Six4a {Y : Subgroup G}
     (hY : Y ≤ Hone S ⊓ Subgroup.centralizer (Hone S : Set G)) {g : G} (hg : g ∈ Hone S) :
@@ -75,7 +59,7 @@ theorem commutator_cj_Fa_R0_leJ (h : IsSeed S ρ (Ecore G) ψ)
                 aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)⁆ :=
               Subgroup.commutator_comm _ _
           _ = aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) :=
-              commutator_thompsonJ_aimgJ_Fcore h α
+              commutator_thompsonJ_aimgJ_Fcore_aux h α
     _ = aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) :=
         cj_eq_self_of_le_center_Hone_Six4a hZc hg
 
@@ -158,7 +142,7 @@ theorem U_factsJ (h : IsSeed S ρ (Ecore G) ψ)
     intro x hx
     exact h.sylow_inf_centralizer_Fcore_le
       ⟨thompsonJ_le_self' _ (aimg_le hx), Subgroup.mem_centralizer_iff.mpr fun f hf =>
-        (mul_comm_of_commutator_eq_bot hUF hx hf).symm⟩
+        (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hUF hx hf).symm⟩
   refine ⟨hPQ, hPAdm, hUF, hUQ, ?_⟩
   exact h.adm_core_of_adm ((adm_thompsonJ_iff (S := S) (Y := _)).mp
     (adm_aimg α.symm ((adm_thompsonJ_iff (S := S) (Y := _)).mpr
@@ -168,7 +152,7 @@ omit [Finite G] in
 private theorem le_thompsonJ_of_adm_Six4a {Q' Y : Subgroup G} (hY : Adm Q' Y) :
     Y ≤ CFSG.Quasithin.thompsonJ Q' := by
   obtain ⟨A, hA, hle⟩ := hY
-  exact hle.trans (maxElem_le_thompsonJ hA)
+  exact hle.trans (Quasithin.B6.le_thompsonJ hA)
 
 private theorem cj_Zfix_le_thompsonJ_Six4a (h : IsSeed S ρ (Ecore G) ψ) {hh : G} :
     cj (Zfix S) hh ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := by
@@ -325,7 +309,7 @@ private theorem commutator_W_F_le_Da_Six4a (h : IsSeed S ρ (Ecore G) ψ)
   let T := CFSG.Quasithin.thompsonJ (S : Subgroup G)
   let W := aimg T α (cj (aimg T α.symm (cj (aimg T α (Fcore G)) g)) hh)
   have hZhT : cj (Zfix S) hh ≤ T := cj_Zfix_le_thompsonJ_Six4a h
-  have hWFST : ⁅W, Fcore G⁆ ≤ T := commutator_le_of_le (aimg_le : W ≤ T) (Fcore_le_JS h)
+  have hWFST : ⁅W, Fcore G⁆ ≤ T := Subgroup.commutator_le_of_le (aimg_le : W ≤ T) (Fcore_le_JS h)
   have hWFZ : ⁅W, Fcore G⁆ ≤ Zfix S := by
     rw [← h.commutator_thompsonJ_Fcore]
     exact Subgroup.commutator_mono (aimg_le : W ≤ T) le_rfl
@@ -340,7 +324,7 @@ private theorem commutator_W_F_le_Da_Six4a (h : IsSeed S ρ (Ecore G) ψ)
   have hD1b : aimg T α.symm ⁅W, Fcore G⁆ ≤ Subgroup.centralizer (Hone S : Set G) :=
     (aimg_mono (S := T) (α := α.symm) hWFZ).trans fun z hz => (d.hZic hz).2
   have hD1 : aimg T α.symm ⁅W, Fcore G⁆ ≤ Vmod G ⊓ Subgroup.center G :=
-    (le_inf hD1a hD1b).trans (le_inf inf_le_left (Vmod_inf_centralizer_Hone_le_center_Six4a h))
+    (le_inf hD1a hD1b).trans (le_inf inf_le_left (inf_centralizer_Hone_le_center_Six2 h))
   have h1 := aimg_mono (S := T) (α := α) hD1
   rwa [aimg_aimg_symm hWFST] at h1
 
@@ -378,10 +362,10 @@ private theorem commutator_P_P'_le_Da_Six4a (h : IsSeed S ρ (Ecore G) ψ)
   have hdDa : delta T α hh Da = Da := by
     unfold delta
     rw [aimg_symm_aimg (inf_le_left.trans (Vmod_le_JS h)), cj_eq_of_le_center inf_le_right hh]
-  have hPP'T : ⁅P, P'⁆ ≤ T := commutator_le_of_le d.hPT d.hP'T
+  have hPP'T : ⁅P, P'⁆ ≤ T := Subgroup.commutator_le_of_le d.hPT d.hP'T
   have hPP'dom : aimg T α.symm ⁅P, P'⁆ ≤ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := by
     rw [aimg_commutator d.hPT d.hP'T]
-    exact commutator_le_of_le d.hdomP d.hdomP'
+    exact Subgroup.commutator_le_of_le d.hdomP d.hdomP'
   have hPP' : ⁅P, P'⁆ = delta T α hh ⁅W, Fcore G⁆ := by
     rw [← S2, delta_delta d.hRT α hh hPP'T hPP'dom hh2]
   rw [hPP']
@@ -435,8 +419,8 @@ private theorem commutator_P_P'_bot_Six4a (h : IsSeed S ρ (Ecore G) ψ)
     simpa only [tr] using h1
   have hPC : P ≤ Subgroup.centralizer (P' : Set G) :=
     hrepP.le.trans (sup_le (fun w hw => Subgroup.mem_centralizer_iff.mpr fun s hs =>
-      mul_comm_of_comm_eq_one (S3 s hs w hw)) inf_le_right)
-  exact commutator_eq_bot_of_commute fun a ha b hb =>
+      Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one (S3 s hs w hw)) inf_le_right)
+  exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hPC ha) b hb).symm
 
 private theorem adm_W_Six4a (h : IsSeed S ρ (Ecore G) ψ)
@@ -475,7 +459,7 @@ private theorem adm_W_Six4a (h : IsSeed S ρ (Ecore G) ψ)
   have hWS : W ≤ (S : Subgroup G) := (aimg_le : W ≤ T).trans (thompsonJ_le_self' _)
   have hWQ : W ≤ CFSG.pCore 2 G := fun x hx =>
     h.sylow_inf_centralizer_Fcore_le ⟨hWS hx, Subgroup.mem_centralizer_iff.mpr fun f hf =>
-      (mul_comm_of_commutator_eq_bot S5 hx hf).symm⟩
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot S5 hx hf).symm⟩
   exact h.adm_core_of_adm hWAdmS hWQ
 
 theorem mixed_conjugation_calculusJ_abc (h : IsSeed S ρ (Ecore G) ψ)

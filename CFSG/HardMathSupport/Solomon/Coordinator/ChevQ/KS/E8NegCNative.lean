@@ -109,7 +109,7 @@ theorem twist_mem_rootSpan {Fr : L →+* L} (hFrb : Function.Bijective Fr)
     {g : ModGL τ L} (hg : g ∈ rootSpan τ L S) :
     n * Units.map (entrywiseHom Fr) g * n⁻¹ ∈ rootSpan τ L S := by
   have h1 : Units.map (entrywiseHom Fr) g ∈ rootSpan τ L S := by
-    have h := CFSG.RankThree.PartOne.KLR.map_entrywise_rootSpan (τ := τ)
+    have h := LocalAnalysis.GLTheoremA.S267.BadExc.map_entrywise_rootSpan (τ := τ)
       (RingEquiv.ofBijective Fr hFrb) S
     have h2 : (RingEquiv.ofBijective Fr hFrb).toRingHom = Fr := RingHom.ext fun _ => rfl
     rw [h2] at h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Decomp
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -79,7 +80,7 @@ theorem sol_inf_centralizer_eq_bot
   · exfalso
     obtain ⟨hs, hnc⟩ := fitting_smear_isSimple h hKA hBA hJ
     have hsolv : Group.IsSolvable ↥(CFSG.inSubgroup CFSG.generalizedFitting (smear J B)) :=
-      isSolvable_of_le h1 (isSolvable_sol _)
+      isSolvable_of_le_of_isSolvable h1 (isSolvable_sol _)
     exact hnc (isMulCommutative_iff.mpr (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv))
   · exact Subgroup.le_centralizer_iff.mp h2
 

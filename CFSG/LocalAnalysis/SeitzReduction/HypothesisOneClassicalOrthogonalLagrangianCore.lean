@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalOrthogonalLagrangianLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -87,15 +91,6 @@ variable {φ : K ≃+* K} {T : V ≃+ V} (hTs : ∀ (a : K) x, T (a • x) = φ 
   (hTQ : ∀ x, Q (T x) = φ (Q x)) (hTN : ∀ x, T (N x) = N (T x))
 
 include hTQ in
-theorem polar_semilinear_apply (x y : V) : polar Q (T x) (T y) = φ (polar Q x y) := by
-  rw [polar, polar, ← map_add, hTQ, hTQ, hTQ, map_sub, map_sub]
-
-include hTs in
-theorem semilinear_symm_smul (a : K) (x : V) : T.symm (a • x) = φ.symm a • T.symm x := by
-  apply T.injective
-  rw [hTs, AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
-
-include hTQ in
 theorem semilinear_map_symm (x : V) : Q (T.symm x) = φ.symm (Q x) := by
   apply φ.injective
   rw [← hTQ, AddEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
@@ -149,11 +144,6 @@ theorem exists_smul_of_commute_pair {u v z : V} (hu : Q (N u) = 0) (hv : Q (N v)
 
 end Semilinear
 
-theorem eq_one_of_mul_self_eq_one_of_charTwo [CharP K 2] {c : K} (h : c * c = 1) : c = 1 := by
-  have h2 : (c - 1) * (c - 1) = 0 := by
-    linear_combination h + (1 - c) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
-
 theorem semilinear_lagrangian_rigidity [CharP K 2] (hL : IsLagrangianDisplacement Q N)
     (hX1 : ∀ u v, Q (N u) = 0 → Q (N v) = 0 → polar Q u (N v) = 1 →
       ∃ z, Q (N z) = 0 ∧ polar Q u (N z) = 0 ∧ N z ∉ Submodule.span K {N u, N v})
@@ -183,7 +173,7 @@ theorem semilinear_lagrangian_rigidity [CharP K 2] (hL : IsLagrangianDisplacemen
     intro k hkr y hy
     have hy' : Q (N (T.symm y)) = 0 := by
       rw [← semilinear_symm_N hTN, semilinear_map_symm hTQ, hy, map_zero]
-    rw [show y = T (T.symm y) from (T.apply_symm_apply y).symm, polar_semilinear_apply hTQ,
+    rw [show y = T (T.symm y) from (T.apply_symm_apply y).symm, polar_map_semilinear hTQ,
       hkr _ hy', map_zero]
   obtain ⟨l₀, hl₀⟩ := h2a u₀ hu₀ v₀ hv₀ (by rw [huv₀]; exact one_ne_zero)
   have h2c : ∀ k, N k = 0 → Q k = 0 → (∀ y, Q (N y) = 0 → polar Q k y = 0) →
@@ -234,10 +224,10 @@ theorem semilinear_lagrangian_rigidity [CharP K 2] (hL : IsLagrangianDisplacemen
   have hTu : T (N u₀) = c • N u₀ := hcW _ ⟨hL.sq u₀, hu₀⟩
   have hTv : T (N v₀) = c • N v₀ := hcW _ ⟨hL.sq v₀, hv₀⟩
   have hc1 : c = 1 := by
-    have e := polar_semilinear_apply hTQ u₀ (N v₀)
+    have e := polar_map_semilinear hTQ u₀ (N v₀)
     rw [huv₀, map_one, hTv, polar_smul_right, ← hL.polar_left, ← hTN, hTu, polar_smul_left,
       hNu₀v₀, smul_eq_mul, smul_eq_mul, mul_one] at e
-    exact eq_one_of_mul_self_eq_one_of_charTwo e
+    exact eq_one_of_mul_self_charTwo e
   have hW₀ : ∀ z, Q (N z) = 0 → T (N z) = N z := fun z hz => by
     rw [hcW _ ⟨hL.sq z, hz⟩, hc1, one_smul]
   have hW : ∀ y, T (N y) = N y := by
@@ -250,7 +240,7 @@ theorem semilinear_lagrangian_rigidity [CharP K 2] (hL : IsLagrangianDisplacemen
         CharTwo.add_self_eq_zero]
     have hkr : ∀ z, Q (N z) = 0 → polar Q k z = 0 := by
       intro z hz
-      rw [hkdef, polar_sub_left, hTN, hL.polar_left, ← hW₀ z hz, polar_semilinear_apply hTQ, hφ,
+      rw [hkdef, polar_sub_left, hTN, hL.polar_left, ← hW₀ z hz, polar_map_semilinear hTQ, hφ,
         ← hL.polar_left, sub_self]
     let Tl : V ≃ₗ[K] V := T.toLinearEquiv fun a x => by rw [hTs, hφ]
     have hTl : ∀ x, Tl x = T x := fun x => rfl
@@ -306,7 +296,7 @@ theorem semilinear_lagrangian_rigidity [CharP K 2] (hL : IsLagrangianDisplacemen
     _ = (T x - x) + T x := by rw [h1]
     _ = (T x + T x) - x := by abel
     _ = x := by
-      rw [vec_add_self_eq_zero K, zero_sub, neg_eq_of_add_eq_zero_left (vec_add_self_eq_zero K x)]
+      rw [omegaInv_add_self K, zero_sub, neg_eq_of_add_eq_zero_left (omegaInv_add_self K x)]
 
 end OrthogonalLagrangian
 

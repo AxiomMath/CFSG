@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.OrthogonalFourMinusThreeDeleted
 public import CFSG.RankThree.Classical.OddQuadraticFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 noncomputable section
 public section
@@ -17,10 +19,6 @@ def diagW : Fin 4 → ZMod 3 := fun i => if i = 3 then 2 else 1
 
 def diagMinusForm : QuadraticForm (ZMod 3) (Fin 4 → ZMod 3) :=
   QuadraticMap.weightedSumSquares (ZMod 3) diagW
-
-private lemma zmod3_cases (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  revert x
-  decide
 
 private lemma diagAll_has_isotropic_plane :
     ∃ W : Submodule (ZMod 3) (Fin 4 → ZMod 3),
@@ -49,8 +47,8 @@ private lemma diagAll_has_isotropic_plane :
     rw [show W = Submodule.span (ZMod 3) {u, v} from rfl] at hx
     rcases (Submodule.mem_span_pair.mp hx) with ⟨a, c, hac⟩
     rw [← hac]
-    rcases zmod3_cases a with rfl | rfl | rfl <;>
-      rcases zmod3_cases c with rfl | rfl | rfl <;>
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases a with rfl | rfl | rfl <;>
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases c with rfl | rfl | rfl <;>
       decide
 
 lemma exists_isometry_diagMinus_of_minus
@@ -113,7 +111,7 @@ lemma exists_isometry_diagMinus_of_minus
     rw [hidx3]
     exact hblast
   have hw3 : w4 3 = 2 := by
-    rcases zmod3_cases (w4 3) with h | h | h
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (w4 3) with h | h | h
     · exact (hw3ne h).elim
     · exfalso
       have hw4all : w4 = fun _ => (1 : ZMod 3) := by

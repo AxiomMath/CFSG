@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCGCoreOrthogonal
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLSmallBinaryOrthogonal
 public import CFSG.LinearAlgebra.SteinbergBQKernelBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,13 +30,6 @@ theorem le_two_of_dvd_six_of_dvd_two_pow {a n : ℕ} (h6 : a ∣ 6) (h2 : a ∣ 
       exact Dvd.intro _ rfl
     have := h4.trans h6
     omega
-
-theorem le_four_of_dvd_eight {a : ℕ} (h8 : a ∣ 8) (hne : a ≠ 8) : a ≤ 4 := by
-  have ha : a ∈ Nat.divisors 8 := Nat.mem_divisors.mpr ⟨h8, by norm_num⟩
-  have : Nat.divisors 8 = {1, 2, 4, 8} := by decide
-  rw [this] at ha
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-  omega
 
 end SteinbergCG
 
@@ -109,7 +105,7 @@ theorem extraspecial_width_one_two_rank_at_most_two {H : Type*} [Group H] [Finit
         intro x hx
         have h1 : sqVal z (x : Q ⧸ center Q) ≠ 0 := fun h0 =>
           hx ((QuotientGroup.eq_one_iff x).mp (han _ h0))
-        rw [HQ.sq_eq_zpow_sqVal hz x, SmallBinaryOrthogonal.eq_one_of_ne_zero h1]
+        rw [HQ.sq_eq_zpow_sqVal hz x, zmod_two_eq_one h1]
         exact pow_one z
       have hQS : Q ≤ S := hQ2.le_sylow_of_normal S
       obtain ⟨f, hf⟩ := hO.2.1

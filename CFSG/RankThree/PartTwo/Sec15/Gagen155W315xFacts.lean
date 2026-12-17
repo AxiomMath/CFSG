@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import CFSG.RankThree.PartTwo.Sec15.Item155w2ProofBFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +33,7 @@ theorem le_normalizer_w155 {A M X H : Subgroup G}
       (centralizerSection X (CFSG.Open.pCoreOf 2 X) : Set G) :=
     Proof155w2.le_normalizer_centralizerSection hHX hHO
   have hHu : H ≤ Subgroup.normalizer (u155 A M X : Set G) :=
-    Late.le_normalizer_inf hHΔ hHC
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHΔ hHC
   exact Proof155w2.le_normalizer_inSubgroup_perfectResidual_of
     (le_normalizer_oPrimeResidualOf hHu)
 
@@ -64,14 +66,14 @@ theorem inf_centralizerSection_le_pCoreOf {P X : Subgroup G} (hP : IsPGroup 2 P)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans le_sup_right)
   have hPV : P ≤ Subgroup.normalizer (V : Set G) := by
     rw [hV]
-    exact Late.le_normalizer_inf Subgroup.le_normalizer
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (Proof155w2.le_normalizer_centralizerSection hPX hPO)
   have hPD : P ≤ Subgroup.normalizer (D : Set G) := by
     rw [hD]
-    exact CFSG.RankThree.PartTwo.Sec14.le_normalizer_sup (A := P) (H := V) (K := O) hPV hPO
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := P) (L := V) (K := O) hPV hPO
   have hXD : X ≤ Subgroup.normalizer (D : Set G) := by
     intro x hx
-    refine CFSG.RankThree.PartTwo.Sec13.Item138Proof.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hD, Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro y ⟨v, hv, rfl⟩
@@ -108,7 +110,7 @@ theorem isSubnormal_w155 {A M X I₀ H : Subgroup G}
       (inf_le_left.trans (le_normalizer_oPrimeResidualOf Subgroup.le_normalizer))
   have hUIn : ((u155 A M X ⊓ I₀).subgroupOf I₀).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-      (Late.le_normalizer_inf hI₀u Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hI₀u Subgroup.le_normalizer)
   exact CFSG.Open.IsSubnormal.step hWB hBWn
     (CFSG.Open.IsSubnormal.step hBU hBUIn
       (CFSG.Open.IsSubnormal.step inf_le_right hUIn
@@ -179,7 +181,7 @@ theorem facts155W_of
     Proof155w2.le_normalizer_centralizerSection le_rfl
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
   have hI₀u : I₀ ≤ Subgroup.normalizer (u155 A M X : Set G) := by
-    refine Late.le_normalizer_inf ?_ ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
     · exact hI₀I.trans Subgroup.le_normalizer
     · exact hI₀X.trans hNC
   have hI₀W : I₀ ≤ Subgroup.normalizer (w155 A M X : Set G) :=

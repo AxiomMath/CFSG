@@ -29,7 +29,7 @@ theorem centralizer_Z_le_of_ne_bot {D : Data G} {V₀ V : Subgroup G}
     rcases hV.1 with ⟨-, h0⟩ | ⟨-, hcu, -⟩
     · exact absurd h0 hV₀
     · exact hcu
-  obtain ⟨z, hzZ, hz1⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr (uc22main1_Z_ne_bot D))
+  obtain ⟨z, hzZ, hz1⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr (uc22main1_Z_ne_bot D))
   have hz1' : z ≠ 1 := by simpa using hz1
   have hzmem := CFSG.LocalAnalysis.RankThreeUC.omegaOneCenterIn_le_inf_centralizer D.T hzZ
   have hzT : z ∈ D.T := hzmem.1
@@ -100,7 +100,7 @@ theorem seventeen_thirtytwo_normal_v0eq1 (D : Data G) (hx : DataExt D) (h61 : UC
       (Mbar D.M ⊥ V hV.isElemAbelian)).Normal :=
     barSub_subgroupOf_mbar_normal hV.isElemAbelian hL.1.le hMN
   have hpow : ∀ w : Vtil ⊥ V hV.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V hV.isElemAbelian
+    s15_LP_vtil_sq_eq_one ⊥ V hV.isElemAbelian
   have hm := hMc3D4 (W := Vtil ⊥ V hV.isElemAbelian) hpow
     (Y := Mbar D.M ⊥ V hV.isElemAbelian) (L := barSub ⊥ V hV.isElemAbelian L) (n := n)
     hLMbar hNormBar hshapeBar hfix hnodd

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveGen
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveRankOne
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -42,7 +43,7 @@ private theorem b12_TwelvePartOne_not_mem_borel
   intro hgB
   obtain ⟨S, rfl⟩ := exists_sylow_of_isBorelIn h.borel
   have hAS : A ≤ (S : Subgroup G) :=
-    le_sylow_of_le_normalizer (IsElemAbelian.isPGroup h.A_elem) h.A_le_B
+    b12_TwelveSubgroup_le_sylow_of_le_normalizer (IsElemAbelian.isPGroup h.A_elem) h.A_le_B
   have haS : a ∈ (S : Subgroup G) := hAS ha
   have ha'S : a' ∈ (S : Subgroup G) := by
     rw [← hga]

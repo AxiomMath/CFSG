@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Recognition.JankoWongLemma14Classify
 public import CFSG.Sporadic.Recognition.JankoWongPSLEight
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem factorization_two_Kbar :
   have h := c.card_NG_eq_Kbar_mul
   have h4 := c.factorization_two_NG
   have hne : Nat.card c.Kbar ≠ 0 := Nat.card_pos.ne'
-  rw [h, Nat.factorization_mul hne (by norm_num), Finsupp.add_apply] at h4
+  rw [h, Nat.factorization_mul hne (by norm_num), add_apply] at h4
   have h81 : (81 : ℕ).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   rw [h81] at h4
@@ -74,7 +75,7 @@ theorem card_dihedral_kernel
   have hLne : Nat.card L ≠ 0 := Nat.card_pos.ne'
   have hf2 : (Nat.card L).factorization 2 = 3 := by
     have h := c.factorization_two_Kbar
-    rw [hKcard, Nat.factorization_mul (by norm_num) hLne, Finsupp.add_apply,
+    rw [hKcard, Nat.factorization_mul (by norm_num) hLne, add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at h
     omega
   have h8 : 2 ^ 3 ∣ Nat.card L ∧ ¬ 2 ^ 4 ∣ Nat.card L := by
@@ -92,14 +93,14 @@ theorem card_dihedral_kernel
         simpa using hLn.conj_mem y hy g⁻¹) y hy⟩
     have hXodd : Odd (Nat.card X) := by
       rw [hX, Subgroup.card_map_of_injective L.subtype_injective]
-      exact CFSG.ABGDGroups.odd_card_oddCore _
-    have hXle : X ≤ CFSG.oddCore c.Kbar := le_oddCore_of_normal_odd X hXn hXodd
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
+    have hXle : X ≤ CFSG.oddCore c.Kbar := BrauerSuzuki.Helpers.normal_odd_le_oddCore X hXn hXodd
     rw [hbot] at hXle
     exact (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).mp (le_bot_iff.mp hXle)
   have hLNC : ¬ CFSG.HasNormalPComplement 2 L := by
     rintro ⟨W, hWn, hcop, hq⟩
     have hWodd : Odd (Nat.card W) := Nat.coprime_two_left.mp hcop
-    have hWbot : W = ⊥ := le_bot_iff.mp (hLO ▸ le_oddCore_of_normal_odd W hWn hWodd)
+    have hWbot : W = ⊥ := le_bot_iff.mp (hLO ▸ BrauerSuzuki.Helpers.normal_odd_le_oddCore W hWn hWodd)
     have hW1 : Nat.card W = 1 := by rw [hWbot]; simp
     obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hq
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup W
@@ -129,7 +130,7 @@ theorem card_dihedral_kernel
     · exact absurd h hne1
     · exact h
   have hcu : Nat.card (centralizer ({(⟨c.zbar, hzL⟩ : L)} : Set L)) = 8 := by
-    rw [card_centralizer_subtype]
+    rw [card_centralizer_singleton]
     show Nat.card (L ⊓ centralizer ({c.zbar} : Set c.Kbar) : Subgroup c.Kbar) = 8
     rw [hcz]
     have := Subgroup.relIndex_mul_card L (c.SBar : Subgroup c.Kbar)

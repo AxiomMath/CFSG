@@ -21,7 +21,6 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Lie
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TwE6
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
@@ -59,6 +58,8 @@ import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -96,7 +97,7 @@ theorem compLabSLAt_of_mulEquiv {p : ℕ} {d : TauCeti.LieTypeIndex} {S S' : Typ
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup b).map (e.symm : S' →* S) =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hKcomp : CFSG.Open.IsComponentOf K
@@ -159,11 +160,11 @@ private theorem slg_compLabSLAt_adjointGroup
   have hℓ2 : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
   have : CharP (AlgebraicClosure K) 2 := hℓ2 ▸ ringChar.charP (AlgebraicClosure K)
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := by
     intro hG2
     rcases hτ with h | h | h <;> rw [h] at hG2 <;> exact absurd hG2 (by decide)
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   have hdata := hF τ (AlgebraicClosure K) p₀ S hτ p hp hp2 a hT hap h1 i hqs
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
@@ -275,14 +276,14 @@ theorem compLabSL_cat_of_lang
         q.prime_p q.exponent_pos hK σ hσ hp hpq hp₀ hp₀ℓ hq₀ hmon (twistedE6InndiagConj K σ h)
         (h : ModGL TwistTag.E6.tag K) h.2 (twistedE6InndiagConj_apply h)
         (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
-    have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S
+    have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S
       hp
       (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
         q.prime_p hp hK hpq) (fun h => absurd h (by decide)) hT hap h1
     obtain ⟨i, hqi, hJR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
       S hp ι hinj hrange _ hconj hT hap h1 hTame hJ
     have hℓL : ringChar (AlgebraicClosure K) = q.p := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure]
+      rw [ringChar_algebraicClosure]
       exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
         (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega)
         (by rw [hK, ← pow_mul])

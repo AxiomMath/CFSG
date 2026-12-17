@@ -5,6 +5,7 @@ import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B6Sections
 import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -63,7 +64,7 @@ theorem commutator_eq_of_quasisimple_fitting {L W : Subgroup G}
     exact (CFSG.LocalCores.generalized_fitting_characteristic (G := G)).2
   have hWL : ∀ b ∈ W, ∀ k ∈ L, b * k * b⁻¹ ∈ L := fun b _ k hk => hLn.conj_mem k hk b
   rcases CFSG.Quasithin.B1Red.commutator_eq_or_commute (K := L) (B := W)
-      (Or.inl (CFSG.Quasithin.B1Red.isQuasisimple_to_open hLq)) hWL with h | hcomm
+      (Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq)) hWL with h | hcomm
   · exact h
   exfalso
   have hWn : ∀ b ∈ W, ∃ n : ℕ, b ^ 2 ^ n = 1 := by

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SporSch.OddWit
 public import Certificates.Data.Odd87F3Check
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
 public import CFSG.Certificates.Kernel.SporSch.ChainKReps
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -15,26 +16,11 @@ open CFSG.Sporadic.Th.Native Certificates.Odd87F3
 
 variable {n w : Nat}
 
-theorem beq_eq_decide {P Q : Nat} {g h : Equiv.Perm (Fin n)} (hw : 0 < w) (hP : PRep n w P g)
-    (hQ : PRep n w Q h) (sP : P >>> (n * w) = 0) (sQ : Q >>> (n * w) = 0) :
-    Nat.beq P Q = decide (g = h) := by
-  by_cases e : g = h
-  · rw [decide_eq_true e]
-    have : P = Q := PF.eq_of_fields hw sP sQ fun i hi => by
-      rw [hP ⟨i, hi⟩, hQ ⟨i, hi⟩, e]
-    rw [this]
-    exact Nat.beq_refl _
-  · rw [decide_eq_false e]
-    cases hb : Nat.beq P Q
-    · rfl
-    · rw [Nat.eq_of_beq_eq_true hb] at hP
-      exact absurd (MOC.prep_unique hP hQ) e
-
 theorem powNe_eq (hsz : szOK n w = true) {y : Nat} {g : Equiv.Perm (Fin n)} (hy : PRep n w y g)
     (e : Nat) : powNe n w e y = decide (g ^ e ≠ 1) := by
   have hf := szOK_facts hsz
   obtain ⟨p1, s1⟩ := prep_powK hsz hy e
-  rw [powNe, beq_eq_decide (PF.w_pos hf.2) p1 (prep_pidn hf.1 hf.2) s1 (PF.pidn_shr hf.1 hf.2)]
+  rw [powNe, CFSG.KS.SporSch.MOC.beq_prep (PF.w_pos hf.2) p1 (prep_pidn hf.1 hf.2) s1 (PF.pidn_shr hf.1 hf.2)]
   by_cases h : g ^ e = 1 <;> simp [h]
 
 theorem pow_ne_of_powNe (hsz : szOK n w = true) {y : Nat} {g : Equiv.Perm (Fin n)}
@@ -47,15 +33,6 @@ theorem prep_cw2 {X C₁ C₂ : Nat} {x c₁ c₂ : Equiv.Perm (Fin n)} (hn : n 
     PRep n w (cw2 n w (mask w) X C₁ C₂) (x * (c₁ * (x * c₁⁻¹)) * (c₂ * (x * c₂⁻¹))) :=
   prep_pcomp hn (prep_cw1 hn hw hX h₁)
     (prep_pcomp hn h₂ (prep_pcomp hn hX (prep_pinvS hw h₂).1))
-
-theorem exists_of_forall₂_mem {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {a}, a ∈ l₁ → ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, ha => absurd ha List.not_mem_nil
-  | _, _, .cons hab hr, _, ha => by
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨b, hb, h⟩ := exists_of_forall₂_mem hr ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, h⟩
 
 theorem witnessOK_of_witPK (hsz : szOK n w = true) {OG : List Nat}
     {og : List (Equiv.Perm (Fin n))} (hOG : List.Forall₂ (PRep n w) OG og) {e X : Nat}
@@ -75,7 +52,7 @@ theorem witnessOK_of_witPK (hsz : szOK n w = true) {OG : List Nat}
   unfold witnessOK
   rw [Bool.or_eq_true, List.any_eq_true, List.any_eq_true] at h ⊢
   rcases h with ⟨C, hC, hc⟩ | ⟨C₁, hC₁, h⟩
-  · obtain ⟨c, hc', pc⟩ := exists_of_forall₂_mem hOG hC
+  · obtain ⟨c, hc', pc⟩ := exists_of_forall₂ hOG hC
     refine Or.inl ⟨(toTable c, toTable c⁻¹), List.mem_map.2 ⟨c, hc', rfl⟩, ?_⟩
     refine hpw _ [x, c, x, c⁻¹]
       (.cons hT (.cons (hrep c) (.cons hT (.cons (hrep c⁻¹) .nil)))) ?_
@@ -83,8 +60,8 @@ theorem witnessOK_of_witPK (hsz : szOK n w = true) {OG : List Nat}
     simpa [List.prod_cons, mul_assoc] using this
   · rw [List.any_eq_true] at h
     obtain ⟨C₂, hC₂, hc⟩ := h
-    obtain ⟨c₁, hc₁, p₁⟩ := exists_of_forall₂_mem hOG hC₁
-    obtain ⟨c₂, hc₂, p₂⟩ := exists_of_forall₂_mem hOG hC₂
+    obtain ⟨c₁, hc₁, p₁⟩ := exists_of_forall₂ hOG hC₁
+    obtain ⟨c₂, hc₂, p₂⟩ := exists_of_forall₂ hOG hC₂
     refine Or.inr ⟨(toTable c₁, toTable c₁⁻¹), List.mem_map.2 ⟨c₁, hc₁, rfl⟩, ?_⟩
     rw [List.any_eq_true]
     refine ⟨(toTable c₂, toTable c₂⁻¹), List.mem_map.2 ⟨c₂, hc₂, rfl⟩, ?_⟩

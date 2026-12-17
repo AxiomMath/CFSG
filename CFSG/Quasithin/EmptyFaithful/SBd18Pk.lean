@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBd18T0
 public import CFSG.Quasithin.EmptyFaithful.SBd16B1
 public import CFSG.Quasithin.EmptyFaithful.SBd16B2
 public import CFSG.Quasithin.EmptyFaithful.SBd16Gen
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -33,7 +34,7 @@ theorem RestHyp.exists_fusion_package_t0 (r : RestHyp T Mc M V₁ V₂ Yp I L t)
     r.exists_fusion_elements_t0 hXY hX3 hXV hRQ hreg hfrat
   have hyp : Hyp153 G T Mc M := r.ctx.hyp.hyp
   have hq := hyp.qtfe
-  have hG := SBd16.no_index_two_of_simple hq.simple hq.nonabelian
+  have hG := no_index_two_of_simple hq.simple hq.nonabelian
   obtain ⟨g, hg⟩ := SBd16.exists_conj_mem_of_index_two hG hq.sylow.1 hq.sylow.2 hWT hWi hτS.1 hτW
     hττ
   refine ⟨X, τ, f, hXY, hX3, hXidx, hreg, hτS, hfS, hτN, hfN, hττ, hff, hτf, hτ1, hf1, hτf', hcl,

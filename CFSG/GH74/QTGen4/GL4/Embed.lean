@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.CharTwoQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_injective_quotient_pCore_to_GL4 {X : Type*} [Group X] [Finite X]
     exact h
   obtain ⟨d, hd, hcard, hcomm, hpow⟩ :=
     CFSG.RankThree.PartOne.SectionalRank.frattini_quotient_elementary_of_rank_le_four hQp hrank
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   let e4 : Fin 4 ≃ Fin d ⊕ Fin (4 - d) := splitFour (by omega : d + (4 - d) = 4)
   refine ⟨(blockGL (R := ZMod 2) e4).comp
     ((CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp ψ₀), ?_⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverCT
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapConjGen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -76,7 +77,7 @@ theorem e6TwoFieldRowInput_of_CT (h : E6TwoFieldRowCTInput) : E6TwoFieldRowInput
   obtain ⟨G₀, K₂, _, hK₂, hperf, hZ, ⟨e₀⟩, htN, hstep3⟩ :=
     h G L K e t hw A hAJ hcyc hA htX hk
   have hK₂' : Nat.card K₂ = 2 ^ (2 * 1) := by rw [hK₂]; norm_num
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂'
+  have := finite_of_card_eq_two_pow hK₂'
   obtain ⟨⟨σ', -, hσ'1, -, φ, hφ⟩, -⟩ := inf_centralizer_eq_of_mem_normalizer_E6_cover
     hw.standard hw.card_eq e hw.orderOf_eq hw.inf_eq hperf hZ hK₂' e₀ htN
   have huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (G₀ : Set G) → g ∈ normalizer (G₀ : Set G) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModHS24
 public import CFSG.Quasithin.EmptyFaithful.ModHM24a
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.Quasithin.ModH.M24b
 open CFSG.Quasithin.ModH.S24 CFSG.Blueprint CFSG.QuasithinUnique
 open CFSG.Quasithin.ModG (allL allL_iff ev ev_mem ev_append ev_invW ev_nil ev_cons invW)
 open CFSG.Quasithin
-
-theorem dataOK_facts {comp : ℕ → ℕ → ℕ} {kId : ℕ} {gC K : List ℕ} {j z : ℕ}
-    (h : dataOK comp kId gC K (buckets K j) j z = true) :
-    K.Nodup ∧ kId ∈ K ∧ (∀ k ∈ K, ∀ g ∈ gC, comp k g ∈ K) := by
-  simp only [dataOK, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨hnd, h1⟩, hcl⟩, -⟩ := h
-  refine ⟨nodup_of_buckets K j hnd, (memBk_iff K j kId).1 h1, fun k hk g hg => ?_⟩
-  exact (memBk_iff K j _).1 (allL_iff.1 (allL_iff.1 hcl k hk) g hg)
 
 @[expose] def Sg : Subgroup G := Subgroup.closure {x | x ∈ tg}
 
@@ -172,7 +165,7 @@ theorem eq_of_three {A B C : Subgroup G} (hSA : Sg ≤ A) (hSB : Sg ≤ B) (hSC 
     (hAB : A ≠ B) (hAC : A ≠ C) (hBC : B ≠ C) {Z : Subgroup G} (hSZ : Sg ≤ Z)
     (hZc : Nat.card ↥Z = 9216) : Z = A ∨ Z = B ∨ Z = C := by
   have : Finite G := (CFSG.Sporadic.Mathieu.fam_m24_simplicity).1
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top Sg_sylow (m24_S_sylow m24Lat_of_cert)
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq Sg_sylow (m24_S_sylow m24Lat_of_cert)
   have hmap : ∀ X : Subgroup G, Sg ≤ X → Nat.card ↥X = 9216 →
       X.map (MulAut.conj g).toMonoidHom = (m24Ctx m24Lat_of_cert).Y 5 ∨
         X.map (MulAut.conj g).toMonoidHom = (m24Ctx m24Lat_of_cert).Y 10 ∨

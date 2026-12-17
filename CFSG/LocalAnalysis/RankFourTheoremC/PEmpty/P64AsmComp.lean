@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponentsAux
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -80,25 +83,6 @@ theorem exists_mem_inf_sylow_component (hp : p.Prime) (hp2 : p ≠ 2)
       exact htc (Subgroup.mem_center_iff.2 fun g => hcon g)
     exact ⟨(g : Z), g.2, fun h => hg (Subtype.ext h)⟩
 
-omit [Finite Z] in
-theorem isComponentOf_map_conj {L : Subgroup Z} (hL : IsComponentOf L ⊤) (g : Z) :
-    IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  have hsurj : Function.Surjective (MulAut.conj g).toMonoidHom := (MulAut.conj g).surjective
-  have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
-  refine ⟨le_top, ?_, ?_⟩
-  · have h := CFSG.Open.IsSubnormal.map (MulAut.conj g).toMonoidHom hL.2.1
-    rwa [Subgroup.map_top_of_surjective _ hsurj] at h
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (L.equivMapOfInjective (MulAut.conj g).toMonoidHom hinj).symm hL.2.2
-
-theorem component_commute {L₁ L₂ : Subgroup Z} (h₁ : IsComponentOf L₁ ⊤)
-    (h₂ : IsComponentOf L₂ ⊤) (h12 : L₁ ≠ L₂) {a b : Z} (ha : a ∈ L₁) (hb : b ∈ L₂) :
-    a * b = b * a := by
-  have hcomm := CFSG.ComponentClassification.LocalComponents.commute_of_ne L₁ L₂ h₁ h₂ h12
-  have hmem := Subgroup.commutator_mem_commutator ha hb
-  rw [hcomm, Subgroup.mem_bot] at hmem
-  exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-
 theorem isElemAbelian_card_sup_zpowers_of_card {G : Type*} [Group G] [Finite G] (hp : p.Prime)
     {E : Subgroup G} {k : ℕ} (hE : IsElemAbelian p E) (hEk : Nat.card E = p ^ k) {y : G}
     (hy : y ^ p = 1) (hyE : y ∉ E) (hcomm : ∀ e ∈ E, e * y = y * e) :
@@ -108,17 +92,17 @@ theorem isElemAbelian_card_sup_zpowers_of_card {G : Type*} [Group G] [Finite G] 
     rintro s hs t ⟨n, rfl⟩
     exact (Commute.zpow_right (show Commute s y from hcomm s hs) n).eq
   have hel : IsElemAbelian p (E ⊔ zpowers y) :=
-    SU1.IsElemAbelian.sup hE (SU1.isElemAbelian_zpowers hy) hcomm'
+    IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy) hcomm'
   refine ⟨hel, ?_⟩
   have hy1 : y ≠ 1 := fun h => hyE (h ▸ one_mem _)
   have hoy : orderOf y = p := orderOf_eq_prime hy hy1
   have hup : Nat.card (E ⊔ zpowers y : Subgroup G) ≤ p ^ k * p := by
-    refine (SU1.card_sup_le_of_commute hcomm').trans ?_
+    refine (natCard_sup_le_mul_of_commute hcomm').trans ?_
     rw [Nat.card_zpowers, hoy, hEk]
   have hlt : E < E ⊔ zpowers y :=
     lt_of_le_of_ne le_sup_left (fun h => hyE (h ▸ Subgroup.mem_sup_right (mem_zpowers y)))
-  have hcl := SU1.card_lt_of_lt hlt
-  obtain ⟨m, hm⟩ := SU1.IsElemAbelian.exists_card hp hel
+  have hcl := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
+  obtain ⟨m, hm⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hel
   rw [hEk, hm] at hcl
   rw [hm] at hup ⊢
   have hkm : k < m := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hcl

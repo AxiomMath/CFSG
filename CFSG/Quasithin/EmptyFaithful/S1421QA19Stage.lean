@@ -30,14 +30,6 @@ theorem not_prime_card_isL2Quot {n : ℕ} (hn : 2 ≤ n) {X : Type*} [Group X]
       _ ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   exact Nat.not_prime_mul (by omega) (by omega)
 
-theorem three_dvd_card_isL2Quot {n : ℕ} (hn : 1 ≤ n) {X : Type*} [Group X] (h : IsL2Quot n X) :
-    3 ∣ Nat.card X := by
-  rw [h.card hn]
-  have : 3 ∣ 4 ^ n - 1 := by
-    have := Nat.sub_dvd_pow_sub_pow 4 1 n
-    simpa using this
-  exact Dvd.dvd.mul_left this _
-
 end QA19
 
 namespace S1421
@@ -79,7 +71,7 @@ theorem core3KThree_of_inputs (hF : A318Facts) (h36 : A36ForSQTK)
     (h38 : A38ForSQTK) (hd : Core3SmallData) (hcd : Core3CentData) : Core3KThree := by
   intro G _ _ T M H K1 L M₁ c hq hsm
   obtain ⟨N, z, hz, -, -, -, -, -, n, hn2, hL2, -⟩ := c.small_data hF h36 h38 hd hcd hq hsm
-  have hsimple : IsSimpleGroup (OTwoQuot K1) := isSimpleGroup_of_isL2Quot hn2 hL2
+  have hsimple : IsSimpleGroup (OTwoQuot K1) := Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hn2 hL2
   have hrad : solvRad K1 ≤ pCoreOf 2 K1 :=
     solvRad_le_pCoreOf_of_simple hsimple (not_prime_card_isL2Quot hn2 hL2)
   have h3 : 3 ∣ Nat.card K1 :=

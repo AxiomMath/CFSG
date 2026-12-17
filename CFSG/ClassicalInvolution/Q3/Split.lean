@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Induction
 public import CFSG.ClassicalInvolution.Generic.StepSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -79,7 +81,7 @@ theorem lieSystem3_of_part (hBelow : CIT3Below (Nat.card Y))
   have hclass : InClass3 {L' : Subgroup H | ∃ L ∈ Λ₁, L' = L.subgroupOf H} :=
     inClass3_of_le hΛ hsub (fun L hL => le_iSup₂_of_le L hL le_rfl) hne
       (fun h L hL => hinv _ L hL) hH.symm
-  have hmod := hBelow H (card_lt_of_ne_top hlt) _ hclass
+  have hmod := hBelow H (natCard_lt_natCard_of_ne_top hlt) _ hclass
   have hsubnormal : IsSubnormal H ⊤ :=
     IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤)
   exact lieSystem3_of_lieSystemMod3_corefree

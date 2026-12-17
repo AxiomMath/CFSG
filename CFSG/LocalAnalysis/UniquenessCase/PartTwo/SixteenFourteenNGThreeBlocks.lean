@@ -9,25 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
 
-theorem s1614_bl_map_fixV {W : Type} [CommGroup W] (h y : MulAut W) :
-    (fixV (Subgroup.zpowers h)).map y.toMonoidHom =
-      fixV (Subgroup.zpowers (y * h * y⁻¹)) := by
-  ext w
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    rw [mem_fixV_zpowers_iff_apply] at hv ⊢
-    change (y * h * y⁻¹) (y v) = y v
-    simp only [MulAut.mul_apply, MulAut.inv_apply_self, hv]
-  · intro hw
-    rw [mem_fixV_zpowers_iff_apply] at hw
-    refine ⟨y⁻¹ w, ?_, ?_⟩
-    · rw [mem_fixV_zpowers_iff_apply]
-      have h := congrArg (fun u => y⁻¹ u) hw
-      simpa only [MulAut.mul_apply, MulAut.inv_apply_self] using h
-    · change y (y⁻¹ w) = w
-      simp
-
 private theorem s1614_bl_rk_map_fixV {W : Type} [CommGroup W] (h y : MulAut W) :
     rk ↥((fixV (Subgroup.zpowers h)).map y.toMonoidHom) = rk ↥(fixV (Subgroup.zpowers h)) := by
   unfold rk

@@ -38,11 +38,11 @@ theorem rep_line {L : Nat} (hL : L < 185) : Rep 3510 (unpack 3510 12 (Lx L)) (fi
   exact ⟨h, rep_inv_of_isInvA h (invEqK_sound (Fi22E2067.perm3510 hL)).2⟩
 
 theorem lx_lt {L x : Nat} (hL : L < 185) (hx : x < 3510) : pg 12 (mask 12) (Lx L) x < 3510 := by
-  rw [← unpack_get' (w := 12) hx]
+  rw [← SporSch.unpack_getT (w := 12) hx]
   exact (rep_line hL).1.lt hx
 
 theorem li_lt {L x : Nat} (hL : L < 185) (hx : x < 3510) : pg 12 (mask 12) (LI L) x < 3510 := by
-  rw [← unpack_get' (w := 12) hx]
+  rw [← SporSch.unpack_getT (w := 12) hx]
   exact (rep_line hL).2.lt hx
 
 theorem elt_apply {I p : Nat} (_hI : I < 262144) (hp : p < 3510) :
@@ -57,13 +57,13 @@ theorem elt_apply {I p : Nat} (_hI : I < 262144) (hp : p < 3510) :
     · have hb : (I % 2 == 1) = true := by rw [h]; rfl
       rw [ite_eq_left hb, show Nat.mod I 2 = 1 from h, fi22ExtVArr,
         Fi22E2067.ext_eq (L := 1) (by norm_num),
-        unpack_get' hp]
+        SporSch.unpack_getT hp]
       rfl
   have hvl : nIf(Nat.beq (Nat.mod I 2) 1, pg 12 (mask 12) (Lx 1) p, p) < 3510 := by
     cases Nat.beq (Nat.mod I 2) 1
     · exact hp
     · exact lx_lt (by norm_num) hp
-  rw [hv, qi_eq, unpack_get' hvl]
+  rw [hv, qi_eq, SporSch.unpack_getT hvl]
   have hq := li_lt (L := 0) (by norm_num) hvl
   have ha : (fi22ExtCoord I).1.val < 1024 := (fi22ExtCoord I).1.2
   have hb : (fi22ExtCoord I).2.1.val < 32 := (fi22ExtCoord I).2.1.2
@@ -74,7 +74,7 @@ theorem elt_apply {I p : Nat} (_hI : I < 262144) (hp : p < 3510) :
         (nIf(Nat.beq (Nat.mod I 2) 1, pg 12 (mask 12) (Lx 1) p, p))))) < 3510 :=
     tr_lt (by rw [Nat.add_eq]; omega) (tr_lt (by rw [Nat.add_eq]; omega)
       (tr_lt (by rw [Nat.add_eq]; omega) hq))
-  rw [fi22ExtQArr, Fi22E2067.ext_eq (L := 0) (by norm_num), unpack_get' ht, XI, strictN_eq']
+  rw [fi22ExtQArr, Fi22E2067.ext_eq (L := 0) (by norm_num), SporSch.unpack_getT ht, XI, CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem dp_val {t : Nat} (ht : t < 6) : (Dp t ht : Nat) = Db t := by
@@ -132,15 +132,12 @@ theorem conj_eq {s I J : Nat}
   rw [key, fi22ExtE_val, elt_apply' hI, perm_val hr.1, elt_apply' hJ, perm_val hr.2, dp_val ht]
   exact e
 
-theorem res_rep {I : Nat} (hI : I < 262144) :
-    Rep 256 (fi22ExtResArr I) (fi22ExtRes (fi22ExtE I)) := rep_fi22ExtResArr hI
-
 theorem conj_ok {s I J : Nat}
     (hs : s < 10) (hI : I < 262144) (hJ : J < 262144) (h : conjB s I J = true) :
     eqA 256 (fi22ExtResArr I)
       (conjArr 256 fi22ExtSteps[s]! fi22ExtStepsInv[s]! (fi22ExtResArr J)) = true := by
   have hst := rep_fi22ExtSteps (k := s) (by rw [steps_size]; exact hs)
-  refine (eqA_iff (res_rep hI) (rep_compA hst.1 (rep_compA (res_rep hJ) hst.2))).2 ?_
+  refine (eqA_iff (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI) (rep_compA hst.1 (rep_compA (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hJ) hst.2))).2 ?_
   rw [conj_eq hs hI hJ h, map_mul, map_mul, map_inv, mul_assoc]
 
 theorem isInv_true {I : Nat}
@@ -163,11 +160,11 @@ theorem isInv_true {I : Nat}
     exact Nat.beq_refl _
   unfold isInvArr
   rw [Bool.and_eq_true, Bool.not_eq_true']
-  refine ⟨?_, (eqA_iff (rep_compA (res_rep hI) (res_rep hI)) rep_idA).2
+  refine ⟨?_, (eqA_iff (rep_compA (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI) (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI)) rep_idA).2
     (by rw [← map_mul, hsq, map_one])⟩
   cases e : eqA 256 (fi22ExtResArr I) (idA 256)
   · rfl
-  · exact absurd (fi22ExtRes_injective (((eqA_iff (res_rep hI) rep_idA).1 e).trans
+  · exact absurd (fi22ExtRes_injective (((eqA_iff (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI) rep_idA).1 e).trans
       (map_one _).symm)) hne
 
 theorem isInv_false {I : Nat}
@@ -181,7 +178,7 @@ theorem isInv_false {I : Nat}
     cases e3 : eqA 256 (compA 256 (fi22ExtResArr I) (fi22ExtResArr I)) (idA 256)
     · rw [Bool.and_false]
     · exfalso
-      have he := (eqA_iff (rep_compA (res_rep hI) (res_rep hI)) rep_idA).1 e3
+      have he := (eqA_iff (rep_compA (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI) (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI)) rep_idA).1 e3
       rw [← map_mul] at he
       have hsq : fi22ExtE I * fi22ExtE I = 1 := fi22ExtRes_injective (he.trans (map_one _).symm)
       have hall : allN 6 (fun t => Nat.beq (XI I (XI I (Db t))) (Db t)) = true := by
@@ -201,7 +198,7 @@ theorem isInv_false {I : Nat}
       exact Nat.eq_of_beq_eq_true (allN_spec e1 t ht)
     unfold isInvArr
     have e : eqA 256 (fi22ExtResArr I) (idA 256) = true :=
-      (eqA_iff (res_rep hI) rep_idA).2 (by rw [h1, map_one])
+      (eqA_iff (CFSG.Sporadic.FischerOddCore.rep_fi22ExtResArr hI) rep_idA).2 (by rw [h1, map_one])
     rw [e]
     rfl
 
@@ -209,7 +206,7 @@ theorem labelOK_rec :
     labelOKRes 256 262144 fi22TLevels fi22ExtQArr fi22ExtQiArr fi22ExtVArr fi22ExtDArr
       fi22ExtPosArr fi22ExtSteps fi22ExtStepsInv fi22ExtRootsRec fi22ExtLabelsRec 4 = true := by
   unfold labelOKRes labelOK
-  refine parLt_of_forall fun I hI => ?_
+  refine CFSG.KC.Fi22Snd.parLt_of_all fun I hI => ?_
   change labelOKAt 256 262144 fi22ExtResArr fi22ExtSteps fi22ExtStepsInv fi22ExtRootsRec
     fi22ExtLabelsRec I = true
   unfold labelOKAt
@@ -242,7 +239,7 @@ theorem full_ok {j : Nat}
   obtain ⟨e1, hr, -, hx⟩ := root_parts hj
   rw [e1, Fi22E2067.ext_eq (by omega)]
   refine eqA_of_get fun p hp => ?_
-  rw [(rep_fi22ExtFullArr hr).apply hp, elt_apply hr hp, hx p hp, unpack_get' hp]
+  rw [(rep_fi22ExtFullArr hr).apply hp, elt_apply hr hp, hx p hp, SporSch.unpack_getT hp]
   rfl
 
 theorem facts :

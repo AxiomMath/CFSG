@@ -48,7 +48,7 @@ public theorem normalizer_inf_qCoreOf_eq_self_and_centralizer_inf_qCoreOf_eq_sel
   have hOp : IsPGroup p O := by
     simpa [O] using qCoreOf_isPGroup H p
   have hHnormO : H ≤ Subgroup.normalizer (O : Set G) := by
-    simpa [O] using le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    simpa [O] using le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hOnormP : O ≤ Subgroup.normalizer (P : Set G) := hOleH.trans hHP
   have hKp : IsPGroup p K := by
     simpa [K] using IsPGroup.to_sup_of_normal_right' hOp hPp hOnormP

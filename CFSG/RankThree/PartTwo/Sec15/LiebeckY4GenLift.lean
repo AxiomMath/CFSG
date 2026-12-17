@@ -8,6 +8,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,7 +57,7 @@ theorem exists_scriptQZero_lift {A B C YB : Subgroup G} {c : G} {L : Subgroup G}
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN3 h3'
   have hR₁3 : ¬ 3 ∣ Nat.card R₁ := by
     rw [hR₁, Subgroup.card_map_of_injective YB.subtype_injective]
-    exact Item148HJ.not_dvd_card_comap f hV3 hker3
+    exact not_dvd_card_comap f hV3 hker3
   have hπA : ∀ (a : G) (ha : a ∈ C), a ∈ A → π ⟨a, ha⟩ ∈ Subgroup.normalizer (V : Set Qt) := by
     set S : Subgroup G := ((Subgroup.normalizer (V : Set Qt)).comap π).map C.subtype with hS
     have hmemS : ∀ (a : G) (ha : a ∈ C),
@@ -70,7 +73,7 @@ theorem exists_scriptQZero_lift {A B C YB : Subgroup G} {c : G} {L : Subgroup G}
       intro b hb
       have hbC : b ∈ C := hAC (hB.1 hb)
       rw [hmemS b hbC]
-      refine Item148HJ.mem_normalizer_of_conj_mem fun v hv => ?_
+      refine mem_normalizer_of_forall fun v hv => ?_
       obtain ⟨y₀, -, rfl⟩ := hVYB hv
       have := hπB ⟨b, hbC⟩ y₀ hb
       rw [this, mul_inv_cancel_right]
@@ -83,7 +86,7 @@ theorem exists_scriptQZero_lift {A B C YB : Subgroup G} {c : G} {L : Subgroup G}
     exact (hmemS a ha).mp (hAS haA)
   have hAR : A ≤ Subgroup.normalizer (R₁ : Set G) := by
     intro a ha
-    refine Item148HJ.mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     obtain ⟨y, hy, rfl⟩ := hu
     have haC : a ∈ C := hAC ha
     have hay : a * (y : G) * a⁻¹ ∈ YB := (Subgroup.mem_normalizer_iff.mp (hAYB ha) y).mp y.2
@@ -121,7 +124,7 @@ theorem exists_scriptQZero_lift {A B C YB : Subgroup G} {c : G} {L : Subgroup G}
         have h1 := hB.2
         have h2 := hB'.2
         omega))
-      obtain ⟨d', hd'B', hd'B⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+      obtain ⟨d', hd'B', hd'B⟩ := not_le_iff_exists_mem_notMem.mp hnle
       have hAB : A ≤ B ⊔ Subgroup.zpowers d' :=
         le_sup_zpowers_of_not_mem h.isE27' hB (hB'.1 hd'B') hd'B
       intro x hx
@@ -165,30 +168,6 @@ theorem exists_scriptQZero_lift {A B C YB : Subgroup G} {c : G} {L : Subgroup G}
   rw [map_commutatorElement, hy₀w]
   have := congrArg Subtype.val hw
   simpa [commutatorElement_def] using this
-
-omit [Finite G] in
-private theorem map_conj_eq_self {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa [mul_assoc] using this
-
-private theorem map_conj_mem_thetaComponentsIn {M : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (M : Set G)) {X : Subgroup G}
-    (hX : X ∈ thetaComponentsIn M) :
-    X.map (MulAut.conj a).toMonoidHom ∈ thetaComponentsIn M := by
-  have hM : M.map (MulAut.conj a).toMonoidHom = M := map_conj_eq_self ha
-  set σ : ↥M ≃* ↥M := ((MulAut.conj a).subgroupMap M).trans (MulEquiv.subgroupCongr hM)
-  obtain ⟨X', hX', rfl⟩ := hX
-  refine ⟨X'.map σ.toMonoidHom, map_mulEquiv_mem_thetaComponents Nat.prime_three σ hX', ?_⟩
-  change (X'.map σ.toMonoidHom).map M.subtype = (X'.map M.subtype).map (MulAut.conj a).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 private theorem aschbacherSolvableCore_le_pPrimeCore {H : Type*} [Group H] [Finite H] :
     aschbacherSolvableCore 3 H ≤ CFSG.pPrimeCore 3 H := by
@@ -363,18 +342,18 @@ theorem normalizes_of_le_sup {A Y YB : Subgroup G} {LB : Subgroup G → Subgroup
   by_contra hna
   obtain ⟨θ, hθO, hYBθ, hZ⟩ := exists_theta_facts hYB hcen3 h3
   have haY : a ∈ Subgroup.normalizer (Y : Set G) := hAY ha
-  have hYB' := map_conj_mem_thetaComponentsIn haY hYB
+  have hYB' := Proof1423.map_conj_mem_thetaComponentsIn1423 haY hYB
   have hne : YB.map (MulAut.conj a).toMonoidHom ≠ YB := by
     intro h
     apply hna
-    refine Item148HJ.mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     rw [← h]
     exact Subgroup.mem_map_of_mem (MulAut.conj a).toMonoidHom hu
   have hcomm : ⁅YB, YB.map (MulAut.conj a).toMonoidHom⁆ ≤ pPrimeCoreOf 3 Y := by
     obtain ⟨L, hL, hLe⟩ := hYB
     obtain ⟨L', hL', hL'e⟩ := hYB'
     have hne' : L ≠ L' := fun h => hne (by rw [← hL'e, ← h, hLe])
-    have := Item148HJ.commutator_le_of_mem_thetaComponents_of_ne hL hL' hne'
+    have := commutator_le_of_mem_thetaComponents hL hL' hne'
     rw [← hL'e, ← hLe, ← Subgroup.map_commutator]
     exact (Subgroup.map_mono this).trans
       (Subgroup.map_mono aschbacherSolvableCore_le_pPrimeCore)

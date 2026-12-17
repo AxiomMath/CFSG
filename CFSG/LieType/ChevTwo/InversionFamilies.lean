@@ -11,6 +11,10 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Psl2
 public import CFSG.LieType.ChevTwo.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,12 +26,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_map_congr)
 open CFSG.RankThree.PartOne.OutStructure (OutPNice)
 
 namespace Inversion
-
-theorem zpow_sq_cases {G : Type*} [Group G] {x : G} (hx : x * x = 1) (m : ℤ) :
-    x ^ m = 1 ∨ x ^ m = x := by
-  rcases Int.even_or_odd' m with ⟨t, rfl | rfl⟩
-  · left; rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right; rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
 
 end Inversion
 
@@ -47,7 +45,7 @@ theorem not_outerKleinFour_of_outPNice {S : Type} [Group S] (h : OutPNice 2 S)
     hAInn x hx (hD2 x hxD 1 (by rw [pow_one, pow_two, hsq x hx]; exact (inner S).one_mem))
   have key : ∀ x ∈ A, ∀ y ∈ A, (∃ m : ℤ, x * y ^ m ∈ D) → x = 1 ∨ x = y := by
     rintro x hx y hy ⟨m, hm⟩
-    rcases Inversion.zpow_sq_cases (hsq y hy) m with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (hsq y hy) m with h1 | h1
     · left
       rw [h1, mul_one] at hm
       exact hxD x hx hm
@@ -83,19 +81,6 @@ theorem not_outerKleinFour_of_index_le_two {S : Type} [Group S] [Finite S]
   have h4 : Nat.card (MulAut S ⧸ inner S) = (inner S).index := rfl
   omega
 
-
-theorem charP_two_of_card_two_pow {K : Type} [Field K] [Finite K] {f : ℕ} (_hf : 1 ≤ f)
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have hpp : p.Prime := CharP.char_is_prime K p
-  have : Fact p.Prime := ⟨hpp⟩
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K p
-  rw [← Nat.card_eq_fintype_card, hK] at hn
-  have hdvd : p ∣ 2 ^ f := by rw [hn]; exact dvd_pow_self p n.pos.ne'
-  have : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow hdvd)
-  subst this
-  exact hp
 
 section Small
 
@@ -170,7 +155,7 @@ theorem kleinFamily_of_isClassicalTwoOrG2 (hG2 : G2NoKlein) {S : Type} [Group S]
         · left
           obtain ⟨-, K, hKf, hKfin, hK, ⟨e'⟩⟩ := hm
           have := hKfin
-          refine ⟨K, hKf, hKfin, n, charP_two_of_card_two_pow hf1 hK, h3, ⟨?_⟩⟩
+          refine ⟨K, hKf, hKfin, n, ASVolI.burnsideB49_charP_two hf1 hK, h3, ⟨?_⟩⟩
           exact (e'.trans (projectiveSpecialLinearGroupEquivStatedProj n K).symm).trans
             (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K)
       · obtain ⟨-, hf1, -⟩ := hadm
@@ -198,7 +183,7 @@ theorem kleinFamily_of_isClassicalTwoOrG2 (hG2 : G2NoKlein) {S : Type} [Group S]
     rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
     · simp only at hd1
       subst hd1
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hq' : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq
       obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
       rw [hp7, he1] at hm

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.KGNatG2Order
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3Block
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBasic
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -80,13 +82,6 @@ section Rank
 
 variable {F : Type} [Field F]
 
-theorem eq_one_of_entries {g : SpecialLinearGroup (Fin 2) F}
-    (h00 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1) (h01 : (g : Matrix (Fin 2) (Fin 2) F) 0 1 = 0)
-    (h10 : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (h11 : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 1) :
-    g = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun a b => ?_
-  fin_cases a <;> fin_cases b <;> simp [h00, h01, h10, h11]
-
 theorem pow_apply_of_apply {h : ↥(cayleyGroup F)} {q : quasithinZorn F}
     (hq : (h : quasithinZorn F ≃ₗ[F] quasithinZorn F) q = q) (n : ℕ) :
     ((h ^ n : ↥(cayleyGroup F)) : quasithinZorn F ≃ₗ[F] quasithinZorn F) q = q := by
@@ -106,7 +101,7 @@ theorem two_le_pRank_cayley [CharP F 2] [Finite F] {p : ℕ} [hp : Fact p.Prime]
       quasithinZorn F ≃ₗ[F] quasithinZorn F) z =
         gAFun (embMat 0 (g : Matrix (Fin 2) (Fin 2) F)) z :=
     fun _ => rfl
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (x := g2A (embSL 0 g))
+  refine SectionRank.two_le_pRank_top_of_commute (x := g2A (embSL 0 g))
     (y := zHom g) ?_ ?_ (commute_zHom_g2A g g).symm ?_ ?_
   · rw [← map_pow, ← map_pow, ← hg, pow_orderOf_eq_one, map_one, map_one]
   · rw [← map_pow, ← hg, pow_orderOf_eq_one, map_one]

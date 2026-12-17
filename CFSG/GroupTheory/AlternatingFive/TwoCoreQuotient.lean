@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.GroupTheory.ConjActionModPCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L121Alt
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -43,20 +44,6 @@ theorem monoidHom_eq_one_of_isL2Quot_of_card_lt_sixty
     rfl
   rwa [hcomp] at hbar'
 
-theorem exists_orderOf_eq_three_of_isL2Quot [Finite G]
-    {L : Subgroup G} (h : IsL2Quot 2 (oTwoQuot ↥L)) : ∃ x ∈ L, orderOf x = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h60 : Nat.card (oTwoQuot ↥L) = 60 := by
-    rw [CFSG.Quasithin.IsL2Quot.card (by norm_num : 1 ≤ 2) h]
-    norm_num
-  have hcard : Nat.card ↥L = Nat.card (oTwoQuot ↥L) * Nat.card (pCore 2 ↥L) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 ↥L)
-  have h3dvd : 3 ∣ Nat.card ↥L := by
-    rw [hcard, h60]
-    exact (show (3 : ℕ) ∣ 60 by norm_num).trans (dvd_mul_right 60 _)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
-  exact ⟨(x : G), x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
 theorem mem_pCoreOf_of_forall_commutator_mem {L : Subgroup G}
     (hq : IsL2Quot 2 (oTwoQuot ↥L)) {c : G} (hcL : c ∈ L)
     (h : ∀ l ∈ L, ⁅c, l⁆ ∈ pCoreOf 2 L) : c ∈ pCoreOf 2 L := by
@@ -72,7 +59,7 @@ theorem mem_pCoreOf_of_forall_commutator_mem {L : Subgroup G}
       have hcoe : ((⁅(⟨c, hcL⟩ : ↥L), l⁆ : ↥L) : G) = ⁅c, (l : G)⁆ := by
         simp [commutatorElement_def]
       exact (QuotientGroup.eq_one_iff _).mpr
-        ((F1.mem_pCore_iff_coe ⁅(⟨c, hcL⟩ : ↥L), l⁆).mpr
+        ((A38c8.mem_pCore_iff_coe' ⁅(⟨c, hcL⟩ : ↥L), l⁆).mpr
           (by rw [hcoe]; exact h (l : G) l.2))
     have hcomm' : ⁅π l, π ⟨c, hcL⟩⁆ = 1 := by
       simpa [commutatorElement_def, mul_assoc] using congrArg Inv.inv hcomm
@@ -84,7 +71,7 @@ theorem mem_pCoreOf_of_forall_commutator_mem {L : Subgroup G}
   rw [hZ, Subgroup.mem_bot] at hcent
   have hmem : (⟨c, hcL⟩ : ↥L) ∈ CFSG.Open.pCore 2 ↥L :=
     (QuotientGroup.eq_one_iff _).mp hcent
-  exact (F1.mem_pCore_iff_coe ⟨c, hcL⟩).mp hmem
+  exact (A38c8.mem_pCore_iff_coe' ⟨c, hcL⟩).mp hmem
 
 theorem exists_conjugator_mod_pCore {L : Subgroup G}
     (e : oTwoQuot ↥L ≃* alternatingGroup (Fin 5)) {x : G}

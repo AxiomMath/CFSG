@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,22 +46,6 @@ theorem alg_sing_invariant_of_involution {K : Type} [Field K] [CharP K 2] {M : T
   rw [hm1, one_mul] at h
   exact h
 
-theorem alg_sing_exists_ne_zero_ne_one (K : Type) [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype K := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
-    intro c _
-    by_cases h : c = 0
-    · simp [h]
-    · simp [hcon c h]
-  have hle : (Finset.univ : Finset K).card ≤ 2 :=
-    (Finset.card_le_card hsub).trans Finset.card_le_two
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at hle
-  omega
-
 theorem alg_sing_of_family {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {Q : QuadraticForm K (ι → K)}
     (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) {X : Subgroup (GL ι K)}
@@ -80,7 +65,7 @@ theorem alg_sing_of_family {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 �
         simp [QuadraticMap.polar, hcon]
     have h1 := congrFun hzero i
     simp at h1
-  obtain ⟨c₀, hc0, hc1⟩ := alg_sing_exists_ne_zero_ne_one K hK
+  obtain ⟨c₀, hc0, hc1⟩ := orth_exists_ne_zero_one K hK
   intro v
   have hE : ∀ c : K, c * c * Q (T v) + c * QuadraticMap.polar Q v (T v) = 0 := by
     intro c

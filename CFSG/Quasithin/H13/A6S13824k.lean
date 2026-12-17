@@ -144,7 +144,7 @@ theorem exists_perm7 [IsMulCommutative ↥(conjClosure S.V3 H)]
   have hcomm : commV (autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) = ⊤ := hd.commV_autSec_eq_top
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num))
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num))
       ((CFSG.Quasithin.H.Mathieu.realizesVia_iff _ _ _ _ _).2 ⟨β, hR⟩)
   let πe : (FFModel.altDn 7).Gam ≃* ↥(autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) :=

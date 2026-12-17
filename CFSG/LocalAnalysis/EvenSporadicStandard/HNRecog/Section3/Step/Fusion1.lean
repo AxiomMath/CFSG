@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.S
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Qz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Derived
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -27,7 +28,7 @@ private theorem rep_z_of_labelled (hI : TwoHSInterface) (hC : CSideFacts) {G : T
   have ha2 : orderOf a = 2 := h.orderOf_a
   have hne : a ≠ (z₀ : G) := by
     intro heq
-    apply not_isConj_of_isF5Type hI h
+    apply not_isConj_of_isF5Type' hI h
     rw [heq]
     exact hz₀.symm
   have ha : a ∈ Gx (z₀ : G) := by

@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.AInv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStdIso
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem burnsideF4m_invCent_D4 {f : ℕ} {D : Type} [Group D] [Finite D] {G : Ty
   obtain ⟨-, hX⟩ := CFSG.LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hD
     (by decide)
   obtain ⟨K, hF, hFin, σ, hf, hK, hσ, ε, hU, hP⟩ := D4q.Struct.exists_std_iso hX X
-  have : CharP K 2 := D4q.Struct.charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_d4 hK
   have hσ3 := D4q.Struct.sigma_cube σ hK hσ
   have S1 := D4q.Loc.stdTwo_d4 σ hσ3 hf hK hσ
   rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩

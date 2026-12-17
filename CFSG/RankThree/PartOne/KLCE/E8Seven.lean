@@ -199,17 +199,6 @@ end Seven
 section Fourteen
 
 
-theorem map_WSL {L L' : Type} [Field L] [Field L'] (f : L →+* L') :
-    Matrix.SpecialLinearGroup.map f (WSL : SL(2, L)) = WSL := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_WSL, Matrix.SpecialLinearGroup.map_apply_coe]
-
-theorem WSL_mul_self_of_charTwo {L : Type} [Field L] [CharP L 2] :
-    (WSL : SL(2, L)) * WSL = 1 := by
-  have h2 : (-1 : L) = 1 := CharTwo.neg_eq 1
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_WSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, h2]
-
 theorem e8Seven_frame_minus {K₀ L : Type} [Field K₀] [Finite K₀] [Field L] [Algebra K₀ L]
     [IsAlgClosure K₀ L] [CharP L 2] {f₀ p : ℕ} (hf₀ : 1 ≤ f₀) (hK₀ : Nat.card K₀ = 2 ^ f₀)
     (hp : p.Prime) (hp7 : 7 < p) (hpf : (p : ℤ) ∣ (exhaustionPhi 14).eval (Nat.card K₀ : ℤ)) :
@@ -262,7 +251,7 @@ theorem e8Seven_frame_minus {K₀ L : Type} [Field K₀] [Finite K₀] [Field L]
     refine congrArg List.prod (congrArg List.ofFn (funext fun i => ?_))
     change Units.map (entrywiseHom (iterateFrobenius L 2 f₀))
       (rootSL2 .E8 L (e8Frame i) WSL) = rootSL2 .E8 L (e8Frame i) WSL
-    rw [entrywise_rootSL2_of_field, map_WSL]
+    rw [entrywise_rootSL2_of_field, LieType.Chevalley.map_WSL]
   have hfix : Units.map (entrywiseHom (iterateFrobenius L 2 f₀))
       (canonicalRep (coxeterSystem .E8) L e8W * e8N0 L) =
       canonicalRep (coxeterSystem .E8) L e8W * e8N0 L := by
@@ -272,7 +261,7 @@ theorem e8Seven_frame_minus {K₀ L : Type} [Field K₀] [Finite K₀] [Field L]
     exact iterateFrobenius_def 2 f₀ c
   obtain ⟨P₀, hP₀⟩ := exists_WSL_twist (K := K₀) (L := L) (iterateFrobenius L 2 f₀) hFr₀
   exact ⟨hordW, canonicalRep (coxeterSystem .E8) L e8W * e8N0 L, monomialSubgroup_le_adjointGroup' hnm,
-    hfix, ⟨WSL, hQ, map_WSL _, WSL_mul_self_of_charTwo, P₀, hP₀⟩, N₀, hN₀, hZcard, hord', hker⟩
+    hfix, ⟨WSL, hQ, LieType.Chevalley.map_WSL _, StandardType.ggKGTj_WSL_sq_one, P₀, hP₀⟩, N₀, hN₀, hZcard, hord', hker⟩
 
 theorem frobSector_E8_14 : FrobSector .E8 14 :=
   frobSector_of_a1FrameU (τ := .E8) (d := 1) (Or.inr (Or.inr ⟨rfl, rfl⟩)) (e := 14) (p₀ := 7)

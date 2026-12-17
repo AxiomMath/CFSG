@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop121
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +50,7 @@ theorem input2027L34_holds : Prop121.Input2027L34 := by
   set π : ↥J →* ↥J ⧸ N := QuotientGroup.mk' N with hπ
   have hTb : IsPGroup 2 ((T.subgroupOf J).map π) := (hT.comap_subtype).map π
   have hBb : IsElemAbelian 3 ((B.subgroupOf J).map π) :=
-    CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hB J) π
+    CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf hB J) π
   have hN2 : IsPGroup 2 N := CFSG.pCore_isPGroup
   have hcop : Nat.Coprime (Nat.card B) (Nat.card N) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -53,7 +62,7 @@ theorem input2027L34_holds : Prop121.Input2027L34 := by
   have hBTb : (B.subgroupOf J).map π ≤
       Subgroup.normalizer (((T.subgroupOf J).map π : Subgroup (↥J ⧸ N)) : Set (↥J ⧸ N)) := by
     refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map π)
-    rw [normalizer_subgroupOf_eq hTJ]
+    rw [normalizer_subgroupOf hTJ]
     intro x hx
     exact (Subgroup.mem_subgroupOf).2 (hBT ((Subgroup.mem_subgroupOf).1 hx))
   have hbot := CFSG.HardMathSupport.Solomon.UniquenessMaximal.eq_bot_of_two_group_normalized_by_nine
@@ -116,35 +125,18 @@ theorem eq_one_of_pow_three_of_coprime [Finite G] {O : Subgroup G}
   have := orderOf_eq_one_iff.1 (Nat.dvd_one.1 hd)
   simpa using congrArg Subtype.val this
 
-theorem coprime_three_of_isPGroup_two {H : Type*} [Group H] [Finite H] {T : Subgroup H}
-    (hT : IsPGroup 2 T) :
-    Nat.Coprime 3 (Nat.card T) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
-
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hna : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center Q := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 ha) b).symm
-
 theorem eq_one_of_commutator_mem [Finite G] {X J : Subgroup G} (hJX : J ≤ X)
     (hJ : IsLThreeFour (↥J ⧸ GLAPPrimeCore 3 ↥J)) {b : G} (hbJ : b ∈ J) (hb3 : b ^ 3 = 1)
     (hc : ∀ j ∈ J, b * j * b⁻¹ * j⁻¹ ∈ pCoreOf 2 X) : b = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O : Subgroup ↥J := GLAPPrimeCore 3 ↥J with hOdef
   have hY : (pCoreOf 2 X).subgroupOf J ≤ O := by
-    refine CFSG.le_pPrimeCore_of_normal_coprime ?_ ?_
+    refine ComponentInitial.le_pPrimeCore ?_ ?_
     · refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       have := (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 X (hJX g.2)) n).1 hn
       simpa using this
-    · exact coprime_three_of_isPGroup_two
+    · exact coprime_three_card
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).comap_subtype)
   obtain ⟨hsimple, hna⟩ :=
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.isSimpleGroup_of_isLThreeFour hJ
@@ -161,7 +153,7 @@ theorem eq_one_of_commutator_mem [Finite G] {X J : Subgroup G} (hJX : J ≤ X)
         ((⟨b, hbJ⟩ : ↥J) * (j : ↥J ⧸ O) * ((⟨b, hbJ⟩ : ↥J) : ↥J ⧸ O)⁻¹ * (j : ↥J ⧸ O)⁻¹)⁻¹ *
           ((⟨b, hbJ⟩ : ↥J) * (j : ↥J ⧸ O)) := by group
       _ = ((⟨b, hbJ⟩ : ↥J) : ↥J ⧸ O) * (j : ↥J ⧸ O) := by rw [h1, inv_one, one_mul]
-  rw [center_eq_bot_of_simple hsimple hna, Subgroup.mem_bot, QuotientGroup.mk'_apply,
+  rw [sd_center_eq_bot_of_simple hsimple hna, Subgroup.mem_bot, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hcen
   have hb : (⟨b, hbJ⟩ : ↥J) = 1 :=
     eq_one_of_pow_three_of_coprime CFSG.pPrimeCore_coprime_card hcen
@@ -271,59 +263,13 @@ section Constrained
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {g : G} (hg : g ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨1, Subtype.ext ?_⟩
-  have h1 : (g ^ n) ^ p = 1 := by
-    calc (g ^ n) ^ p = (g ^ n) ^ (p : ℤ) := (zpow_natCast _ _).symm
-      _ = g ^ (n * (p : ℤ)) := (zpow_mul _ _ _).symm
-      _ = g ^ ((p : ℤ) * n) := by rw [mul_comm]
-      _ = (g ^ (p : ℤ)) ^ n := zpow_mul _ _ _
-      _ = 1 := by rw [zpow_natCast, hg, one_zpow]
-  simpa using h1
-
 theorem eq_closure_of_isElemAbelian_three {Q : Subgroup G} (hQ : IsElemAbelian 3 Q) :
     Q = Subgroup.closure {c : G | c ∈ Q ∧ IsPGroup 3 (Subgroup.zpowers c)} := by
   apply le_antisymm
   · intro c hc
-    exact Subgroup.subset_closure ⟨hc, isPGroup_zpowers_of_pow_eq_one (hQ.2 c hc)⟩
+    exact Subgroup.subset_closure ⟨hc, ggIsPGroup_zpowers (hQ.2 c hc)⟩
   · rw [Subgroup.closure_le]
     exact fun c hc => hc.1
-
-theorem le_normalizer_commutator_right {P Q : Subgroup G}
-    (hQP : Q ≤ Subgroup.normalizer (P : Set G)) :
-    Q ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx =>
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.conj_mem_commutator_of_mem_right hQP hg hx
-  · intro hx
-    have := CFSG.HardMathSupport.Solomon.UniquenessMaximal.conj_mem_commutator_of_mem_right hQP
-      (Q.inv_mem hg) hx
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_centralizer {R : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (R : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (R : Set G), ∀ c ∈ Subgroup.centralizer (R : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (R : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro r hr
-    have hr' : g⁻¹ * r * g⁻¹⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) r).1 hr
-    have h1 := hc _ hr'
-    calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g⁻¹⁻¹) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * r * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * r := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
-  simpa [mul_assoc] using this
 
 theorem centralizer_pCoreOf_le [Finite G] {L : Subgroup G}
     (hL : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L)) {q : G} (hqL : q ∈ L) (hq3 : q ^ 3 = 1)
@@ -338,8 +284,8 @@ theorem centralizer_pCoreOf_le [Finite G] {L : Subgroup G}
   have hDn : (D.subgroupOf L).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     intro l hl
-    exact Prop121.normalizer_inf_mem
-      (mem_normalizer_centralizer (le_normalizer_pCoreOf 2 L hl)) (Subgroup.le_normalizer hl)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 L hl)) (Subgroup.le_normalizer hl)
   have himg : (D.subgroupOf L).map (QuotientGroup.mk' N) = ⊤ := by
     have : ((D.subgroupOf L).map (QuotientGroup.mk' N)).Normal :=
       hDn.map _ (QuotientGroup.mk'_surjective N)
@@ -397,7 +343,7 @@ theorem isPGroup_two_of_le_sup [Finite G] {P L C R : Subgroup G} (hP : IsPGroup 
   have htop : IsPGroup 2 (⊤ : Subgroup (↥Y ⧸ L.subgroupOf Y)) := by
     rintro ⟨z, -⟩
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
-    obtain ⟨t, ht, l, hl, hty⟩ := Prop121.mem_sup_decomp hPL y.2
+    obtain ⟨t, ht, l, hl, hty⟩ := mem_sup_decomp hPL y.2
     obtain ⟨k, hk⟩ := hP ⟨t, ht⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hyt : (QuotientGroup.mk y : ↥Y ⧸ L.subgroupOf Y) =
@@ -431,7 +377,7 @@ theorem centralizer_pCoreOf_sup_le [Finite G] {P L : Subgroup G} (hP : IsPGroup 
       fun c hc hcL => hL ⟨Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hOL) hc.1, hcL⟩
   have hCN : Y ≤ Subgroup.normalizer
       ((Subgroup.centralizer (pCoreOf 2 Y : Set G) ⊓ Y : Subgroup G) : Set G) := fun y hy =>
-    Prop121.normalizer_inf_mem (mem_normalizer_centralizer (le_normalizer_pCoreOf 2 Y hy))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 Y hy))
       (Subgroup.le_normalizer hy)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hCN hC2
 
@@ -455,7 +401,7 @@ theorem printedY2c_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statemen
   have hcard' : Nat.card ↥Q = 9 := hcard
   have hQJ : Q ≤ GLAPLayer 3 (K ⊓ Subgroup.centralizer (centBar 3 A K : Set G)) := inf_le_right
   have hQA : Q ≤ A := inf_le_left
-  have hQel : IsElemAbelian 3 Q := Sec12b.isElemAbelian_mono hQA hAel
+  have hQel : IsElemAbelian 3 Q := l119_isElemAbelian_of_le hQA hAel
   have hb1 : b ≠ 1 := by
     rintro rfl
     exact hbs (by rw [one_mul, mul_one])
@@ -473,14 +419,14 @@ theorem printedY2c_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statemen
       rw [Set.mem_singleton_iff] at hy
       subst hy
       exact congrArg Subtype.val (hAel.1.is_comm.comm ⟨y, hxA⟩ ⟨q, hQA hq⟩)
-    exact normalizer_inf_mem (le_normalizer_pCoreOf 2 M (hAM (hQA hq))) (Subgroup.le_normalizer hqx)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 M (hAM (hQA hq))) (Subgroup.le_normalizer hqx)
   set S : Subgroup G := ⁅P, Q⁆ with hSdef
   have hP3 : ¬ 3 ∣ Nat.card P :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (coprime_three_of_isPGroup_two hP2)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (coprime_three_card hP2)
   have hSS : ⁅S, Q⁆ = S :=
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.commutator_commutator_eq hP3 hQP
       (eq_closure_of_isElemAbelian_three hQel)
-  have hSP : S ≤ P := CFSG.HardMathSupport.Solomon.UniquenessMaximal.commutator_le_left hQP
+  have hSP : S ≤ P := comm_le_of_le_normalizer hQP
   have hS2 : IsPGroup 2 S := hP2.to_le hSP
   have hSJs : S ≤ Js := by
     rw [← hSS, Subgroup.commutator_le]
@@ -489,7 +435,7 @@ theorem printedY2c_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statemen
       (Subgroup.mem_normalizer_iff.1 (hPN (hSP hs').1) q).1 (hJJs (hQJ hq))
     rw [commutatorElement_def]
     exact Js.mul_mem h1 (Js.inv_mem (hJJs (hQJ hq)))
-  have hQS : Q ≤ Subgroup.normalizer (S : Set G) := le_normalizer_commutator_right hQP
+  have hQS : Q ≤ Subgroup.normalizer (S : Set G) := normalizer_commutator_of_normalizes hQP
   have hSO : S ≤ pCoreOf 2 Js :=
     input2027L34_holds G Js Q S hJs₀L3 (hQJ.trans hJJs) hQel hcard' hSJs hS2 hQS
   obtain ⟨q, hq, hqnc⟩ : ∃ q ∈ Q, q ∉ Subgroup.centralizer (pCoreOf 2 Js : Set G) := by
@@ -531,7 +477,7 @@ theorem isCharIn_jOf [Finite G] (T : Subgroup G) :
     have hE' : E' ≤ T ∧ IsElemAbelian 2 E' ∧ Nat.card E' = 2 ^ CFSG.Open.pRank 2 T := by
       refine ⟨Subgroup.map_subtype_le _, ?_, ?_⟩
       · exact CFSG.SectionRank.isElemAbelian_map
-          (CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hE.2.1 T) _) _
+          (CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf hE.2.1 T) _) _
       · rw [Subgroup.card_map_of_injective T.subtype_injective,
           Subgroup.card_map_of_injective ψ.injective,
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE.1).toEquiv]
@@ -553,12 +499,12 @@ theorem isCharIn_omegaOneZ (T : Subgroup G) :
     refine (Subgroup.closure_le _).2 fun z hz => ?_
     obtain ⟨hzc, hz2⟩ := hz
     obtain ⟨hzT, hzcomm⟩ :=
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_centerOf_iff'.1 hzc
+      RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hzc
     refine ⟨⟨z, hzT⟩, ?_, rfl⟩
     show ψ ⟨z, hzT⟩ ∈ (CFSG.HardMathSupport.Solomon.UniquenessMaximal.omegaOneZ T).subgroupOf T
     rw [Subgroup.mem_subgroupOf]
     refine Subgroup.subset_closure ⟨?_, ?_⟩
-    · refine CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_centerOf_iff'.2
+    · refine RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.2
         ⟨(ψ ⟨z, hzT⟩).2, fun y hy => ?_⟩
       obtain ⟨t, ht⟩ := ψ.surjective ⟨y, hy⟩
       have hcomm : (⟨z, hzT⟩ : ↥T) * t = t * ⟨z, hzT⟩ := Subtype.ext (hzcomm t t.2)
@@ -572,31 +518,12 @@ theorem isCharIn_omegaOneZ (T : Subgroup G) :
   obtain rfl : w = x := Subtype.ext hwx
   exact hw
 
-theorem coe_mem_normalizer_map {W : Subgroup G} {K : Subgroup W} {n : W}
-    (hn : n ∈ Subgroup.normalizer (K : Set W)) :
-    (n : G) ∈ Subgroup.normalizer ((K.map W.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨n * k * n⁻¹, (Subgroup.mem_normalizer_iff.1 hn k).1 hk, rfl⟩
-  · rintro ⟨k', hk', hk'x⟩
-    have hxW : x ∈ W := by
-      have h1 : x = (n : G)⁻¹ * (k' : G) * n := by
-        rw [show (k' : G) = (n : G) * x * (n : G)⁻¹ from hk'x]; group
-      rw [h1]
-      exact W.mul_mem (W.mul_mem (W.inv_mem n.2) k'.2) n.2
-    refine ⟨⟨x, hxW⟩, (Subgroup.mem_normalizer_iff.1 hn ⟨x, hxW⟩).2 ?_, rfl⟩
-    have : n * ⟨x, hxW⟩ * n⁻¹ = k' := Subtype.ext (by simpa using hk'x.symm)
-    rw [this]
-    exact hk'
-
 theorem glaPPrimeCore_eq_pCore_two_of_L34 [Finite G] {J : Subgroup G}
     (hJ : IsLThreeFour (↥J ⧸ CFSG.pCore 2 ↥J)) : GLAPPrimeCore 3 ↥J = CFSG.pCore 2 ↥J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle1 : CFSG.pCore 2 ↥J ≤ GLAPPrimeCore 3 ↥J :=
-    CFSG.le_pPrimeCore_of_normal_coprime CFSG.pCore_normal
-      (coprime_three_of_isPGroup_two CFSG.pCore_isPGroup)
+    ComponentInitial.le_pPrimeCore CFSG.pCore_normal
+      (coprime_three_card CFSG.pCore_isPGroup)
   refine le_antisymm (fun x hx => ?_) hle1
   set f : ↥J →* ↥J ⧸ CFSG.pCore 2 ↥J := QuotientGroup.mk' (CFSG.pCore 2 ↥J) with hf
   have : ((GLAPPrimeCore 3 ↥J).map f).Normal :=
@@ -632,30 +559,30 @@ theorem exists_threeComponent [Finite G] {Y J : Subgroup G} (hJY : J ≤ Y)
       IsLThreeFour (↥K ⧸ GLAPPrimeCore 3 ↥K) ∧
       barX 3 (⊤ : Subgroup ↥Y) K = barX 3 (⊤ : Subgroup ↥Y) (J.subgroupOf Y) := by
   have hJ3 : IsLThreeFour (↥J ⧸ GLAPPrimeCore 3 ↥J) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsLThreeFour.of_mulEquiv
+    HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv
       (QuotientGroup.quotientMulEquivOfEq (glaPPrimeCore_eq_pCore_two_of_L34 hJ).symm) hJ
   have hJ'3 : IsLThreeFour (↥(J.subgroupOf Y) ⧸ GLAPPrimeCore 3 ↥(J.subgroupOf Y)) := by
     let e : ↥(J.subgroupOf Y) ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJY
-    exact CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsLThreeFour.of_mulEquiv
+    exact HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv
       (QuotientGroup.congr _ _ e (glaPPrimeCore_map_iso 3 e)).symm hJ3
   have hJ'n : (J.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJY).2 hYJ
   have hJ'sn : IsSubnormal (J.subgroupOf Y) (⊤ : Subgroup ↥Y) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.isSubnormal_of_le_normalizer' le_top
+    HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_of_le_normalizer le_top
       (by rw [Subgroup.normalizer_eq_top_iff.2 hJ'n])
   have e4 := quotEquivBarX Nat.prime_three (le_top : J.subgroupOf Y ≤ ⊤) hJ'sn
   have hIbn : (barX 3 (⊤ : Subgroup ↥Y) (J.subgroupOf Y)).Normal :=
     (hJ'n.subgroupOf ⊤).map _ (QuotientGroup.mk'_surjective _)
   have hcomp : IsComponentOf (barX 3 (⊤ : Subgroup ↥Y) (J.subgroupOf Y)) ⊤ := by
     refine ⟨le_top,
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.isSubnormal_of_le_normalizer' le_top
+      HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_of_le_normalizer le_top
         (by rw [Subgroup.normalizer_eq_top_iff.2 hIbn]), ?_⟩
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e4
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e4
       (CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.isQuasisimple_of_isLThreeFour' hJ'3)
   obtain ⟨K, hK, hKb⟩ := exists_glaPComponent_barX_eq (⊤ : Subgroup ↥Y) hcomp
   refine ⟨K, hK, ?_, hKb⟩
   have e1 := quotEquivBarX Nat.prime_three (le_top : K ≤ ⊤) hK.2.1
-  exact CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsLThreeFour.of_mulEquiv
+  exact HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv
     (e4.trans ((MulEquiv.subgroupCongr hKb.symm).trans e1.symm)) hJ'3
 
 end Pushing
@@ -698,10 +625,10 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     obtain ⟨c', hc', hcc⟩ := hY2c hcG
     rwa [show c = c' from Subtype.ext hcc.symm]
   obtain ⟨K, hK, hKL3, hKb⟩ := exists_threeComponent hJY hYJ hJL3
-  have hB'el : IsElemAbelian 3 (B.subgroupOf Y) := isElemAbelian_subgroupOf hB Y
+  have hB'el : IsElemAbelian 3 (B.subgroupOf Y) := IsElemAbelian.subgroupOf hB Y
   have hT'2 : IsPGroup 2 (T.subgroupOf Y) := hT.comap_subtype
   have hB'T' : B.subgroupOf Y ≤ Subgroup.normalizer ((T.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
-    rw [normalizer_subgroupOf_eq hTY]
+    rw [normalizer_subgroupOf hTY]
     intro x hx
     exact (Subgroup.mem_subgroupOf).2 (hBT ((Subgroup.mem_subgroupOf).1 hx))
   have hT'max : CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsMaxBInvariantTwo (B.subgroupOf Y)
@@ -710,7 +637,7 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     have hmap : T''.map Y.subtype = T := by
       refine hTmax _ (Subgroup.map_subtype_le _) (h2.map _) ?_ ?_
       · intro b hb
-        exact coe_mem_normalizer_map (n := ⟨b, hBY hb⟩) (hBT'' (Subgroup.mem_subgroupOf.2 hb))
+        exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (x := ⟨b, hBY hb⟩) (hBT'' (Subgroup.mem_subgroupOf.2 hb))
       · rw [← hTmapT]; exact Subgroup.map_mono hle
     have h3 : (T''.map Y.subtype).subgroupOf Y = T'' :=
       Subgroup.comap_map_eq_self_of_injective Y.subtype_injective T''
@@ -720,7 +647,7 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     rw [hKb]
     refine eq_top_iff.2 fun z _ => ?_
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective z
-    obtain ⟨t, ht, j, hj, htj⟩ := Prop121.mem_sup_decomp hTN (hYTJ (w : ↥Y).2)
+    obtain ⟨t, ht, j, hj, htj⟩ := mem_sup_decomp hTN (hYTJ (w : ↥Y).2)
     have hw : w = ⟨⟨t, hTY ht⟩, Subgroup.mem_top _⟩ * ⟨⟨j, hJY hj⟩, Subgroup.mem_top _⟩ :=
       Subtype.ext (Subtype.ext htj)
     rw [hw, QuotientGroup.mk_mul]
@@ -756,7 +683,7 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     rw [Finset.card_singleton] at this
     omega
   have hchar : IsCharIn (CFSG.HardMathSupport.Solomon.UniquenessMaximal.tripleOf T i) T := by
-    rcases CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.fin_three_cases i with
+    rcases fin3_cases i with
       rfl | rfl | rfl
     · exact isCharIn_jOf T
     · exact absurd rfl hi1
@@ -772,7 +699,7 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     set O3G : Subgroup G := (GLAPPrimeCoreOf 3 (⊤ : Subgroup ↥Y)).map Y.subtype with hO3Gdef
     have hO3GY : O3G ≤ Y := Subgroup.map_subtype_le _
     have hO3GN : Y ≤ Subgroup.normalizer (O3G : Set G) := fun y hy =>
-      coe_mem_normalizer_map (n := ⟨y, hy⟩)
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (x := ⟨y, hy⟩)
         (le_normalizer_glaPPrimeCoreOf 3 (⊤ : Subgroup ↥Y) (Subgroup.mem_top _))
     have hO3Gc : Nat.Coprime 3 (Nat.card O3G) := by
       rw [Subgroup.card_map_of_injective Y.subtype_injective]
@@ -782,10 +709,10 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     have hR : ∀ c ∈ O3G, c ∈ J → c ∈ pCoreOf 2 J := by
       intro c hc hcJ
       have hle : (O3G ⊓ J).subgroupOf J ≤ GLAPPrimeCore 3 ↥J := by
-        refine CFSG.le_pPrimeCore_of_normal_coprime ?_ ?_
+        refine ComponentInitial.le_pPrimeCore ?_ ?_
         · rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
           intro j hj
-          exact Prop121.normalizer_inf_mem (hO3GN (hJY hj)) (Subgroup.le_normalizer hj)
+          exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hO3GN (hJY hj)) (Subgroup.le_normalizer hj)
         · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv]
           exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hO3Gc
       have hmem : (⟨c, hcJ⟩ : ↥J) ∈ (O3G ⊓ J).subgroupOf J := Subgroup.mem_subgroupOf.2 ⟨hc, hcJ⟩
@@ -812,14 +739,14 @@ theorem input28_8Cons_of_inputs (h28 : CFSG.HardMathSupport.Solomon.UniquenessMa
     exact N'.mul_mem hn (hT'N' (hO3 ho))
   have hYN' : ∀ y : ↥Y, y ∈ N' := by
     intro y
-    obtain ⟨t, ht, j, hj, htj⟩ := Prop121.mem_sup_decomp hTN (hYTJ y.2)
+    obtain ⟨t, ht, j, hj, htj⟩ := mem_sup_decomp hTN (hYTJ y.2)
     have hy : y = ⟨t, hTY ht⟩ * ⟨j, hJY hj⟩ := Subtype.ext htj
     rw [hy]
     exact N'.mul_mem (hT'N' (Subgroup.mem_subgroupOf.2 ht)) (hJ'N' (Subgroup.mem_subgroupOf.2 hj))
   intro y hy
   have hyN : y ∈ Subgroup.normalizer
       (CFSG.HardMathSupport.Solomon.UniquenessMaximal.tripleOf T i : Set G) := by
-    have := coe_mem_normalizer_map (hYN' ⟨y, hy⟩)
+    have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hYN' ⟨y, hy⟩)
     rwa [hT₀map] at this
   exact (le_iSup₂ (f := fun (T₀ : Subgroup G) (_ : T₀ ≠ ⊥ ∧ IsCharIn T₀ T) =>
     Subgroup.normalizer (T₀ : Set G) ⊓ Y) _ hT₀) ⟨hyN, hy⟩

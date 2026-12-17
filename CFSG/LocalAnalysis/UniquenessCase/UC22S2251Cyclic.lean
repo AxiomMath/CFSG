@@ -26,7 +26,7 @@ theorem pSubgroups_le_of_cyclic {X : Type} [Group X] [Finite X] {p : ℕ}
   have : Fact p.Prime := ⟨hp⟩
   intro P hPH hP
   by_contra hPD
-  obtain ⟨R, hR, hPR⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.exists_isSylowOf_ge_of_isPGroup
+  obtain ⟨R, hR, hPR⟩ := PartTwo.sylowOf_ge
     (le_top : P ≤ ⊤) hP
   have hDR : R ⊓ D ≤ R ⊓ H := inf_le_inf_left _ hDH
   have hHP : ¬ R ⊓ H ≤ R ⊓ D := fun h => hPD ((le_inf hPR hPH).trans h |>.trans inf_le_right)

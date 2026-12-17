@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Pair
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Ctx
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,26 +31,11 @@ private lemma sec5_fin4_two_compl {i j l m u v : Fin 4} (hij : i ≠ j) (hlm : l
   decide
 
 omit [Finite G] in
-private lemma sec5_sq_of_orderOf_two {d : G} (hd2 : orderOf d = 2) : d * d = 1 := by
-  rw [← pow_two, ← hd2, pow_orderOf_eq_one]
-
-omit [Finite G] in
-private lemma sec5_ne_one_of_orderOf_two {d : G} (hd2 : orderOf d = 2) : d ≠ 1 := by
-  intro h1
-  rw [h1, orderOf_one] at hd2
-  omega
-
-omit [Finite G] in
-private lemma sec5_pair_of_quad_direct {K : Fin 4 → Subgroup G} {z : G}
-    (hq : Sec5B517Quad K z) {i j : Fin 4} (hij : i ≠ j) : Sec5Pair (K i) (K j) z :=
-  ⟨hq.comm i j hij, hq.iso i, hq.iso j, hq.z_mem i, hq.z_mem j, hq.z_sq, hq.z_ne⟩
-
-omit [Finite G] in
 private lemma sec5_pair_decomp_sq {K : Fin 4 → Subgroup G} {z : G} (hq : Sec5B517Quad K z)
     {i j : Fin 4} (hij : i ≠ j) {d : G} (hd : d ∈ K i ⊔ K j) (hd_sq : d * d = 1)
     (hd1 : d ≠ 1) (hdz : d ≠ z) :
     ∃ a ∈ K i, ∃ b ∈ K j, d = a * b ∧ a * a = z ∧ b * b = z := by
-  obtain ⟨a, ha, b, hb, hd_eq⟩ := sec5b_mem_sup_of_comm (hq.comm i j hij) hd
+  obtain ⟨a, ha, b, hb, hd_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (hq.comm i j hij) hd
   have hab_eq : a * b = b * a := hq.comm i j hij a ha b hb
   have hab : Commute a b := hab_eq
   have hsq : a * a * (b * b) = 1 := by
@@ -112,7 +100,7 @@ theorem sec5_pair_of_gamma (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A 
   obtain ⟨i, rfl⟩ := hP
   obtain ⟨j, rfl⟩ := hP'
   have hij : i ≠ j := fun hij => hne (by rw [hij])
-  exact sec5_pair_of_quad_direct (sec5b517_quad h514 c) hij
+  exact Sec5Pair.of_quad (sec5b517_quad h514 c) hij
 
 theorem sec5_delta_support (_h514 : Asc82Lemma514) (_c : Sec5HCtx G t L S z r B A K₁ K₂ h) {d : G}
     (hd : d ∈ Delta5 z (Gamma5 K₁ K₂ h)) :
@@ -139,8 +127,8 @@ theorem sec5_kOf_iff (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K₁ K
     (hd : d ∈ Kfam5 K₁ K₂ h i ⊔ Kfam5 K₁ K₂ h j) (P : Subgroup G) :
     IsKOf (Gamma5 K₁ K₂ h) d P ↔ P = Kfam5 K₁ K₂ h l ⊔ Kfam5 K₁ K₂ h m := by
   have hq := sec5b517_quad h514 c
-  have hd_sq : d * d = 1 := sec5_sq_of_orderOf_two hd2
-  have hd1 : d ≠ 1 := sec5_ne_one_of_orderOf_two hd2
+  have hd_sq : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two hd2
+  have hd1 : d ≠ 1 := Solomon75.sca_ne_one hd2
   obtain ⟨a, ha, b, hb, hd_eq, ha2, hb2⟩ := sec5_pair_decomp_sq hq hij hd hd_sq hd1 hdz
   have hab : a * b = b * a := hq.comm i j hij a ha b hb
   have hkj : ¬ Kfam5 K₁ K₂ h j ≤ centralizer ({d} : Set G) :=
@@ -174,11 +162,6 @@ theorem sec5_kOf_iff (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K₁ K
     · rw [sec5b517_gamma_eq]; exact Set.mem_range_self m
     · exact sup_le (Sec5B517Quad.le_centralizer_of_mem_pair hq hli hlj hd)
         (Sec5B517Quad.le_centralizer_of_mem_pair hq hmi hmj hd)
-
-theorem sec5_exists_compl (i j : Fin 4) (hij : i ≠ j) :
-    ∃ l m : Fin 4, l ≠ m ∧ l ≠ i ∧ l ≠ j ∧ m ≠ i ∧ m ≠ j := by
-  revert i j
-  decide
 
 omit [Finite G] in
 theorem sec5_gamma_eq_quad {i j l m : Fin 4} (hij : i ≠ j) (hlm : l ≠ m) (hli : l ≠ i)

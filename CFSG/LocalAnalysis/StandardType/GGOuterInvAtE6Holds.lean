@@ -41,10 +41,10 @@ theorem baseChange_exactNormalAut_E6 {K L : Type} [Field K] [Field L] [Algebra K
       (Units.map (entrywiseHom σ.toRingHom) (h : ModGL Tag.E6 K)) =
       Units.map (entrywiseHom (iterateFrobenius L 2 e))
         (baseChangeGL (algebraMap K L) (h : ModGL Tag.E6 K)) := by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, ← hcomp,
-      ← baseChangeGL_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, ← hcomp,
+      ← baseChangeGL_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   rw [coe_exactNormalAut, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv,
-    baseChangeGL_rootDiagUnit, hQ, hσ]
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hQ, hσ]
 
 theorem mul_conj_mul_cancel {G : Type*} [Group G] (g₀ A D Q F₀ E : G) :
     (g₀⁻¹ * (A * D * Q * F₀)) * (F₀⁻¹ * E * F₀) * (g₀⁻¹ * (A * D * Q * F₀))⁻¹ =

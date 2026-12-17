@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.ModelRadical
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -10,11 +11,6 @@ open Matrix CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.CaseM CFSG.Timmesf
   CFSG.Timmesfeld.Transvection.ModelRank
 
 variable {n : ℕ} {F : Type} [Field F]
-
-open CFSG.LieType.Universal.Symplectic in
-theorem tim79a_spMat_inj {x y : StatedSp n F}
-    (h : SpExtras.mat n F x = SpExtras.mat n F y) : x = y :=
-  SpExtras.mat_injective h
 
 theorem tim79a_spNil_mul_spNil_self (v : Fin n ⊕ Fin n → F) : spNil v * spNil v = 0 := by
   rw [spNil_mul_spNil, spForm_self, zero_smul]
@@ -32,37 +28,6 @@ theorem tim79a_spNil_ne_zero {a : Fin n ⊕ Fin n → F} (ha : a ≠ 0) : spNil 
   have h1 : spNil a *ᵥ y = 0 := by rw [h, zero_mulVec]
   rw [spNil_mulVec] at h1
   exact ha ((smul_eq_zero.1 h1).resolve_left hy)
-
-theorem tim79a_cube_of_involutions {R : Type*} [Monoid R] {A B : R} (hA : A * A = 1)
-    (hB : B * B = 1) (hABA : A * B * A = B * A * B) : (A * B) ^ 3 = 1 := by
-  rw [pow_three]
-  calc A * B * (A * B * (A * B)) = A * B * A * (B * A * B) := by simp only [mul_assoc]
-    _ = A * B * A * (A * B * A) := by rw [← hABA]
-    _ = A * (B * (A * A * (B * A))) := by simp only [mul_assoc]
-    _ = A * (B * (B * A)) := by rw [hA, one_mul]
-    _ = A * (B * B * A) := by simp only [mul_assoc]
-    _ = A * A := by rw [hB, one_mul]
-    _ = 1 := hA
-
-theorem tim79a_braid_of_relations {R : Type*} [Ring R] (h2 : ∀ x : R, x + x = 0) {u v : R}
-    (hu2 : u * u = 0) (hv2 : v * v = 0) (huvu : u * v * u = u) (hvuv : v * u * v = v) :
-    ((1 + u) * (1 + v)) ^ 3 = 1 := by
-  have hAA : (1 + u) * (1 + u) = 1 := by
-    calc (1 + u) * (1 + u) = 1 + (u + u) + u * u := by noncomm_ring
-      _ = 1 := by simp only [h2 u, hu2, add_zero]
-  have hBB : (1 + v) * (1 + v) = 1 := by
-    calc (1 + v) * (1 + v) = 1 + (v + v) + v * v := by noncomm_ring
-      _ = 1 := by simp only [h2 v, hv2, add_zero]
-  refine tim79a_cube_of_involutions hAA hBB ?_
-  have e1 : (1 + u) * (1 + v) * (1 + u) = 1 + u + v + u * v + u + u * u + v * u + u * v * u := by
-    noncomm_ring
-  have e2 : (1 + v) * (1 + u) * (1 + v) = 1 + v + u + v * u + v + v * v + u * v + v * u * v := by
-    noncomm_ring
-  rw [e1, e2, hu2, hv2, huvu, hvuv]
-  calc 1 + u + v + u * v + u + 0 + v * u + u
-      = (1 + v + u + v * u + v + 0 + u * v + v) + (u + u) - (v + v) := by abel
-    _ = 1 + v + u + v * u + v + 0 + u * v + v := by
-      simp only [h2 u, h2 v, add_zero, sub_zero]
 
 theorem tim79a_eq_zero_of_eq_one {R : Type*} [Ring R] {u v : R} (hu2 : u * u = 0)
     (huvu : u * v * u = u) (h : (1 + u) * (1 + v) = 1) : u = 0 := by
@@ -101,7 +66,7 @@ theorem tim79a_braid_key [CharP F 2] {a a' : Fin n ⊕ Fin n → F} {s r : F} (h
   have hvuv : (r • spNil a') * (s • spNil a) * (r • spNil a') = r • spNil a' := by
     simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     rw [tim79a_spNil_mul_spNil_mul, smul_smul, hc2]
-  refine ⟨tim79a_braid_of_relations hadd hu2 hv2 huvu hvuv, fun h => ?_⟩
+  refine ⟨cube_eq_one hadd hu2 hv2 huvu hvuv, fun h => ?_⟩
   exact tim79a_spNil_ne_zero ha
     ((smul_eq_zero.1 (tim79a_eq_zero_of_eq_one hu2 huvu h)).resolve_left hs)
 

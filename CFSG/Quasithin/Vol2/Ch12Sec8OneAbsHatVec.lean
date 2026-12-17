@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabTen
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbs
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,7 +53,7 @@ theorem hat_V_cases (S : Setting V V₁ L T)
     obtain ⟨c, hcV, hcU, rfl⟩ := (HatU.mem_hat D).mp hv
     rcases hcases c hcV with h1 | h1 | h1 | h1
     · left
-      rw [h1, HatU.π_one D]
+      rw [h1, HatModelU.π_one D]
     · left
       rw [h1, hπz]
     · right
@@ -98,12 +99,12 @@ theorem π_mem_span_of_mem_sup (S : Setting V V₁ L T) (D : HatModelU (uA V V�
   have hzV : z ∈ V := S.V₁_le hzZ
   have hπz : D.π z = 0 := (HatU.π_eq_zero_iff D (le_uA V V₁ hzV)).mpr
     (S.V₁_le_centerOf hzZ)
-  obtain ⟨c, hc, v, hv, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute
-    (A := centerOf (uA V V₁)) (B := V)
+  obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup'
+    (H := centerOf (uA V V₁)) (K := V)
     (fun c hc v hv => (Subgroup.mem_centralizer_iff.mp hc.2 v (le_uA V V₁ hv)).symm) hy
   rw [D.π_mul c hc.1 v (le_uA V V₁ hv), (HatU.π_eq_zero_iff D hc.1).mpr hc, zero_add]
   rcases hcases v hv with h1 | h1 | h1 | h1
-  · rw [h1, HatU.π_one D]
+  · rw [h1, HatModelU.π_one D]
     exact Submodule.zero_mem _
   · rw [h1, hπz]
     exact Submodule.zero_mem _

@@ -50,7 +50,7 @@ theorem spin_chain_recognition_gen3 (hQ : Q.Nondegenerate)
       ∃ t : Bool, RM = ((rootSL2 F₀ (s + 2) (s + 3) (by omega) (by omega) (by omega) true t).map
         (MulAut.conj x).toMonoidHom) := by
   classical
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have hex : ∀ a, ∃ i, a ≤ s → IsFundamental Q
@@ -88,7 +88,7 @@ theorem spin_chain_recognition_gen3 (hQ : Q.Nondegenerate)
       · exact absurd h.symm (hdist a b hab (by omega) _ _ (hi a (by omega)) (hi b (by omega)))
   have hcM : ∀ a ≤ s, Commutes ((R a).map (spinAction Q))
       (RM.map (spinAction Q)) := fun a ha =>
-    (cq.commutes_iff (hRf a ha)).mpr (commutes_symm (hM a ha))
+    (cq.commutes_iff (hRf a ha)).mpr (Commutes.symm (hM a ha))
   have hMne : ∀ a ≤ s, iM ≠ i a := by
     intro a ha
     by_cases has : a < s
@@ -102,7 +102,7 @@ theorem spin_chain_recognition_gen3 (hQ : Q.Nondegenerate)
       · exact (ModelInvComm.of_adj (hadjV a has)).symm'
       · exact modelInvComm_of_commutes hodd hD hiM (hcM (a + 1) (by omega))
       · intro hiff
-        exact (hadjV a has).2.1 (commutes_symm (hiff.mpr (hcM (a + 1) (by omega))))
+        exact (hadjV a has).2.1 (Commutes.symm (hiff.mpr (hcM (a + 1) (by omega))))
     · have has' : a = s := by omega
       subst has'
       have hD := hi (a - 1) (by omega)
@@ -118,7 +118,7 @@ theorem spin_chain_recognition_gen3 (hQ : Q.Nondegenerate)
         apply hadj'.2.1
         have := hcM a ha
         rw [← e] at this
-        exact commutes_symm this
+        exact Commutes.symm this
       · exact ModelInvComm.of_adj hadj'
       · exact modelInvComm_of_commutes hodd hD hiM (hcM (a - 1) (by omega))
       · intro hiff
@@ -164,7 +164,7 @@ theorem chain_distinct_twin_gen3
     (∀ i j, IsFundamental Q ((R (u + 3)).map (spinAction Q)) i →
       IsFundamental Q (Rtw.map (spinAction Q)) j → i = j) := by
   classical
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hex : ∀ a, ∃ i, a ≤ u + 3 → IsFundamental Q
       ((R a).map (spinAction Q)) i := fun a => by
     by_cases ha : a ≤ u + 3
@@ -225,7 +225,7 @@ theorem chain_distinct_twin_gen3
         apply (hadjV u (by omega)).2.1
         have := hcA
         rw [← e] at this
-        exact commutes_symm this
+        exact Commutes.symm this
       · exact ModelInvComm.of_adj (hadjV u (by omega))
       · exact modelInvComm_of_commutes hodd (hi u (by omega)) hitw hcD
       · intro hiff

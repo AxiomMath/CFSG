@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6PropSDefs
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Residues
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,8 +21,8 @@ theorem le_centralizer_of_lineWeaklyClosed_three {P : Subgroup G} (hP : IsPGroup
   by_contra hnot
   set Q : Subgroup G := P ⊓ centralizer ({x} : Set G) with hQ
   have hlt : Q < P := inf_lt_left.mpr hnot
-  have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 3 Nat.prime_three P Q hP hlt
-  obtain ⟨y, hy, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
+  have hgrow := pgroup_normalizer_strict_growth 3 Nat.prime_three P Q hP hlt
+  obtain ⟨y, hy, hyQ⟩ := exists_mem_notMem_of_lt hgrow
   have hyP : y ∈ P := hy.1
   have hyN : y ∈ normalizer (Q : Set G) := hy.2
   have hxQ : x ∈ Q := ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩

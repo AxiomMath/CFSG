@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,14 +18,9 @@ def stabilizerSubgroupEquiv (H : Subgroup G) (x : X) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem natCard_eq_ncard_orbit_mul (H : Subgroup G) (x : X) :
-    Nat.card H = (orbit H x).ncard * Nat.card ↥(H ⊓ stabilizer G x) := by
-  rw [Nat.card_congr (stabilizerSubgroupEquiv H x), ← index_stabilizer H x, mul_comm,
-    Subgroup.card_mul_index]
-
 theorem card_le_mul_card_inf_stabilizer (H : Subgroup G) (x : X) (S : Finset X)
     (h : ∀ g ∈ H, g • x ∈ S) : Nat.card H ≤ S.card * Nat.card ↥(H ⊓ stabilizer G x) := by
-  rw [natCard_eq_ncard_orbit_mul H x]
+  rw [card_eq_ncard_orbit_mul H x]
   refine Nat.mul_le_mul_right _ ?_
   have hsub : orbit H x ⊆ (S : Set X) := by
     rintro _ ⟨⟨g, hg⟩, rfl⟩

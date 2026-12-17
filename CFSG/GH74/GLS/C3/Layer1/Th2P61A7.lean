@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61Obs
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalA7
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,31 +15,29 @@ open scoped commutatorElement
 theorem perm4_aux : ∀ s z : Perm (Fin 4), (∀ i, s i ≠ i) → s * z = z * s → z ^ 3 = 1 → z = 1 := by
   decide +kernel
 
-theorem perm4_pow_twelve : ∀ z : Perm (Fin 4), z ^ 12 = 1 := by decide +kernel
-
 theorem fixes_of_odd_commute_two_two {σ ζ : Perm (Fin 7)} (hσ : σ.cycleType = {2, 2})
     (hζ : Odd (orderOf ζ)) (hc : σ * ζ = ζ * σ) {i : Fin 7} (hi : σ i ≠ i) : ζ i = i := by
   classical
-  have hScard : σ.support.card = 4 := by
+  have hScard : σ.supportFinset.card = 4 := by
     rw [← Equiv.Perm.sum_cycleType, hσ]; rfl
   have hcomm : ∀ x, σ (ζ x) = ζ (σ x) := fun x => by
     have := congrArg (fun f : Perm (Fin 7) => f x) hc
     simpa using this
-  have hζS : ∀ x, ζ x ∈ σ.support ↔ x ∈ σ.support := by
+  have hζS : ∀ x, ζ x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := by
     intro x
-    simp only [Equiv.Perm.mem_support]
+    simp only [Equiv.Perm.mem_supportFinset_iff]
     rw [hcomm x]
     constructor
     · intro h h1
       exact h (by rw [h1])
     · intro h h1
       exact h (ζ.injective h1)
-  have hcard : Fintype.card {x // x ∈ σ.support} = 4 :=
-    (Fintype.card_coe σ.support).trans hScard
-  let e : {x // x ∈ σ.support} ≃ Fin 4 := Fintype.equivFinOfCardEq hcard
-  have hσS : ∀ x, σ x ∈ σ.support ↔ x ∈ σ.support := fun x => Equiv.Perm.apply_mem_support
-  let σ' : Perm {x // x ∈ σ.support} := σ.subtypePerm hσS
-  let ζ' : Perm {x // x ∈ σ.support} := ζ.subtypePerm hζS
+  have hcard : Fintype.card {x // x ∈ σ.supportFinset} = 4 :=
+    (Fintype.card_coe σ.supportFinset).trans hScard
+  let e : {x // x ∈ σ.supportFinset} ≃ Fin 4 := Fintype.equivFinOfCardEq hcard
+  have hσS : ∀ x, σ x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := fun x => Equiv.Perm.apply_mem_supportFinset
+  let σ' : Perm {x // x ∈ σ.supportFinset} := σ.subtypePerm hσS
+  let ζ' : Perm {x // x ∈ σ.supportFinset} := ζ.subtypePerm hζS
   have hcomm' : σ' * ζ' = ζ' * σ' := by
     show σ.subtypePerm hσS * ζ.subtypePerm hζS = ζ.subtypePerm hζS * σ.subtypePerm hσS
     rw [Equiv.Perm.subtypePerm_mul, Equiv.Perm.subtypePerm_mul]
@@ -68,14 +67,14 @@ theorem fixes_of_odd_commute_two_two {σ ζ : Perm (Fin 7)} (hσ : σ.cycleType 
     have h2 : σ' (e.symm j) = e.symm j := by
       rw [← e.symm_apply_apply (σ' (e.symm j)), h1]
     have h3 : σ (e.symm j : Fin 7) = (e.symm j : Fin 7) := congrArg Subtype.val h2
-    exact (Equiv.Perm.mem_support.1 (e.symm j).2) h3
+    exact (Equiv.Perm.mem_supportFinset_iff.1 (e.symm j).2) h3
   have hz : e.permCongrHom ζ' = 1 :=
     perm4_aux _ _ hs (by rw [← map_mul, ← map_mul, hcomm']) h3
   have hζ'1 : ζ' = 1 := by
     have := (e.permCongrHom).injective (hz.trans (map_one _).symm)
     exact this
-  have hiS : i ∈ σ.support := Equiv.Perm.mem_support.2 hi
-  have := congrArg (fun f : Perm {x // x ∈ σ.support} => (f ⟨i, hiS⟩ : Fin 7)) hζ'1
+  have hiS : i ∈ σ.supportFinset := Equiv.Perm.mem_supportFinset_iff.2 hi
+  have := congrArg (fun f : Perm {x // x ∈ σ.supportFinset} => (f ⟨i, hiS⟩ : Fin 7)) hζ'1
   exact this
 
 theorem mem_alternatingGroup_of_odd_orderOf {σ : Perm (Fin 7)} (hσ : Odd (orderOf σ)) :
@@ -162,7 +161,7 @@ theorem involutionOddCore_eq_bot_of_odd {Z : Subgroup (Perm (Fin 7))}
 
 @[expose] def IsRootFour (F : Subgroup (Perm (Fin 7))) : Prop :=
   F ≤ alternatingGroup (Fin 7) ∧ Nat.card ↥F = 4 ∧ (∀ f ∈ F, f * f = 1) ∧
-    ∃ S : Finset (Fin 7), S.card = 4 ∧ ∀ f ∈ F, f ≠ 1 → f.support = S
+    ∃ S : Finset (Fin 7), S.card = 4 ∧ ∀ f ∈ F, f ≠ 1 → f.supportFinset = S
 
 theorem IsRootFour.ncard_moved {F : Subgroup (Perm (Fin 7))} (h : IsRootFour F) :
     Set.ncard {i : Fin 7 | ∃ f ∈ F, f i ≠ i} = 4 := by
@@ -182,10 +181,10 @@ theorem IsRootFour.ncard_moved {F : Subgroup (Perm (Fin 7))} (h : IsRootFour F) 
         rintro rfl
         exact hi rfl
       rw [← hsupp f hf hf1]
-      exact Equiv.Perm.mem_support.2 hi
+      exact Equiv.Perm.mem_supportFinset_iff.2 hi
     · intro hi
       rw [← hsupp f₁ hf₁F hf₁1] at hi
-      exact ⟨f₁, hf₁F, Equiv.Perm.mem_support.1 hi⟩
+      exact ⟨f₁, hf₁F, Equiv.Perm.mem_supportFinset_iff.1 hi⟩
   rw [hset, Set.ncard_coe_finset, hS]
 
 theorem a7_even {Z : Subgroup (Perm (Fin 7))} (hZ : alternatingGroup (Fin 7) ≤ Z)
@@ -203,7 +202,7 @@ theorem root_of_commuting {F : Subgroup (Perm (Fin 7))} (hF4 : 4 ≤ Nat.card F)
     (hF2 : ∀ f ∈ F, f * f = 1) (hFalt : ∀ f ∈ F, f ∈ alternatingGroup (Fin 7))
     {ζ : Perm (Fin 7)} (hζodd : Odd (orderOf ζ)) (hζ1 : ζ ≠ 1)
     (hζc : ∀ f ∈ F, f * ζ = ζ * f) :
-    IsRootFour F ∧ ∃ S : Finset (Fin 7), S.card = 4 ∧ (∀ f ∈ F, f ≠ 1 → f.support = S) ∧
+    IsRootFour F ∧ ∃ S : Finset (Fin 7), S.card = 4 ∧ (∀ f ∈ F, f ≠ 1 → f.supportFinset = S) ∧
       ∀ i ∈ S, ζ i = i := by
   classical
   have hcard : Nat.card F = 4 := by
@@ -238,44 +237,44 @@ theorem root_of_commuting {F : Subgroup (Perm (Fin 7))} (hF4 : 4 ≤ Nat.card F)
     omega
   have hfix : ∀ f ∈ F, f ≠ 1 → ∀ i, f i ≠ i → ζ i = i :=
     fun f hf hf1 i hi => fixes_of_odd_commute_two_two (hct f hf hf1) hζodd (hζc f hf) hi
-  have hζsupp : 3 ≤ ζ.support.card := by
-    have h2 : 2 ≤ ζ.support.card := Equiv.Perm.two_le_card_support_of_ne_one hζ1
+  have hζsupp : 3 ≤ ζ.supportFinset.card := by
+    have h2 : 2 ≤ ζ.supportFinset.card := Equiv.Perm.two_le_card_supportFinset_of_ne_one hζ1
     by_contra hlt
-    have h2' : ζ.support.card = 2 := by omega
-    have hsw : ζ.IsSwap := Equiv.Perm.card_support_eq_two.1 h2'
+    have h2' : ζ.supportFinset.card = 2 := by omega
+    have hsw : ζ.IsSwap := Equiv.Perm.card_supportFinset_eq_two.1 h2'
     have : orderOf ζ = 2 := hsw.orderOf
     rw [this] at hζodd
     exact absurd hζodd (by decide)
-  have hsuppcard : ∀ f ∈ F, f ≠ 1 → f.support.card = 4 := by
+  have hsuppcard : ∀ f ∈ F, f ≠ 1 → f.supportFinset.card = 4 := by
     intro f hf hf1
     rw [← Equiv.Perm.sum_cycleType, hct f hf hf1]; rfl
-  have hsupp_eq : ∀ f ∈ F, f ≠ 1 → f.support = f₁.support := by
+  have hsupp_eq : ∀ f ∈ F, f ≠ 1 → f.supportFinset = f₁.supportFinset := by
     intro f hf hf1
-    have hsub : f.support ∪ f₁.support ⊆ ζ.supportᶜ := by
+    have hsub : f.supportFinset ∪ f₁.supportFinset ⊆ ζ.supportFinsetᶜ := by
       intro i hi
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       rcases Finset.mem_union.1 hi with h | h
-      · exact hfix f hf hf1 i (Equiv.Perm.mem_support.1 h)
-      · exact hfix f₁ hf₁F hf₁1 i (Equiv.Perm.mem_support.1 h)
-    have hcardc : (ζ.supportᶜ).card ≤ 4 := by
+      · exact hfix f hf hf1 i (Equiv.Perm.mem_supportFinset_iff.1 h)
+      · exact hfix f₁ hf₁F hf₁1 i (Equiv.Perm.mem_supportFinset_iff.1 h)
+    have hcardc : (ζ.supportFinsetᶜ).card ≤ 4 := by
       rw [Finset.card_compl]
       simp only [Fintype.card_fin]
       omega
     have hle := (Finset.card_le_card hsub).trans hcardc
     have h4 := hsuppcard f hf hf1
     have h4' := hsuppcard f₁ hf₁F hf₁1
-    have hl1 : f.support ⊆ f.support ∪ f₁.support := Finset.subset_union_left
-    have hl2 : f₁.support ⊆ f.support ∪ f₁.support := Finset.subset_union_right
-    have e1 : f.support = f.support ∪ f₁.support :=
+    have hl1 : f.supportFinset ⊆ f.supportFinset ∪ f₁.supportFinset := Finset.subset_union_left
+    have hl2 : f₁.supportFinset ⊆ f.supportFinset ∪ f₁.supportFinset := Finset.subset_union_right
+    have e1 : f.supportFinset = f.supportFinset ∪ f₁.supportFinset :=
       Finset.eq_of_subset_of_card_le hl1 (by omega)
-    have e2 : f₁.support = f.support ∪ f₁.support :=
+    have e2 : f₁.supportFinset = f.supportFinset ∪ f₁.supportFinset :=
       Finset.eq_of_subset_of_card_le hl2 (by omega)
     rw [e1, ← e2]
-  have hS : ∀ f ∈ F, f ≠ 1 → f.support = f₁.support := hsupp_eq
-  refine ⟨⟨fun f hf => hFalt f hf, hcard, hF2, f₁.support, hsuppcard f₁ hf₁F hf₁1, hS⟩,
-    f₁.support, hsuppcard f₁ hf₁F hf₁1, hS, ?_⟩
+  have hS : ∀ f ∈ F, f ≠ 1 → f.supportFinset = f₁.supportFinset := hsupp_eq
+  refine ⟨⟨fun f hf => hFalt f hf, hcard, hF2, f₁.supportFinset, hsuppcard f₁ hf₁F hf₁1, hS⟩,
+    f₁.supportFinset, hsuppcard f₁ hf₁F hf₁1, hS, ?_⟩
   intro i hi
-  exact hfix f₁ hf₁F hf₁1 i (Equiv.Perm.mem_support.1 hi)
+  exact hfix f₁ hf₁F hf₁1 i (Equiv.Perm.mem_supportFinset_iff.1 hi)
 
 theorem eq_one_or_swap_of_comm {S : Finset (Fin 7)} (hS : S.card = 4) {x y : Fin 7} (hxy : x ≠ y)
     (hxS : x ∉ S) (hyS : y ∉ S) {t' : Perm (Fin 7)} (hfix : ∀ i ∈ S, t' i = i)
@@ -394,11 +393,11 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
     have : F = ⊥ := (Subgroup.eq_bot_iff_forall F).2 hno
     rw [this, Subgroup.card_bot] at hcard
     omega
-  have hS₁ : f₁.support = S := hsupp f₁ hf₁F hf₁1
+  have hS₁ : f₁.supportFinset = S := hsupp f₁ hf₁F hf₁1
   have hpres : ∀ e ∈ E, ∀ i ∈ S, e i ∈ S := by
     intro e he i hi
     rw [← hS₁] at hi ⊢
-    rw [Equiv.Perm.mem_support] at hi ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi ⊢
     intro h
     apply hi
     have hc : f₁ (e i) = e (f₁ i) := by
@@ -411,8 +410,8 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
       intro f
       by_cases hf1 : (f : Perm (Fin 7)) = 1
       · rw [hf1]; exact hi₀
-      · have h1 : i₀ ∈ (f : Perm (Fin 7)).support := (hsupp f f.2 hf1).symm ▸ hi₀
-        have h2 := Equiv.Perm.apply_mem_support.2 h1
+      · have h1 : i₀ ∈ (f : Perm (Fin 7)).supportFinset := (hsupp f f.2 hf1).symm ▸ hi₀
+        have h2 := Equiv.Perm.apply_mem_supportFinset.2 h1
         rwa [hsupp f f.2 hf1] at h2
     let g : ↥F → {x // x ∈ S} := fun f => ⟨(f : Perm (Fin 7)) i₀, hmem f⟩
     have hinj : Function.Injective g := by
@@ -426,9 +425,9 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
       · have : f'⁻¹ * f = 1 := Subtype.ext hk1
         exact (inv_mul_eq_one.1 this).symm
       · exfalso
-        have h2 : i₀ ∈ ((f'⁻¹ * f : ↥F) : Perm (Fin 7)).support :=
+        have h2 : i₀ ∈ ((f'⁻¹ * f : ↥F) : Perm (Fin 7)).supportFinset :=
           (hsupp _ (f'⁻¹ * f).2 hk1).symm ▸ hi₀
-        exact (Equiv.Perm.mem_support.1 h2) hk
+        exact (Equiv.Perm.mem_supportFinset_iff.1 h2) hk
     have hc : Nat.card {x // x ∈ S} ≤ Nat.card ↥F := by
       rw [Nat.card_eq_fintype_card, Fintype.card_coe, hS, hcard]
     have hbij := hinj.bijective_of_nat_card_le hc
@@ -466,11 +465,11 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
     have : σ = f₀ * t := by rw [ht]; group
     rw [this, h1, mul_one]
     exact hf₀F
-  have hsupp_t : t.support ⊆ Sᶜ := fun i hi => by
+  have hsupp_t : t.supportFinset ⊆ Sᶜ := fun i hi => by
     rw [Finset.mem_compl]
     intro hiS
-    exact (Equiv.Perm.mem_support.1 hi) (htfix i hiS)
-  have hcard_t : t.support.card ≤ 3 := by
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (htfix i hiS)
+  have hcard_t : t.supportFinset.card ≤ 3 := by
     have := Finset.card_le_card hsupp_t
     rw [Finset.card_compl, Fintype.card_fin, hS] at this
     omega
@@ -479,10 +478,10 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
     rcases A7.involution_cycleType t htsq ht1 with h | h | h
     · exact Equiv.Perm.isSwap_iff_cycleType.mpr h
     · exfalso
-      have : t.support.card = 4 := by rw [← Equiv.Perm.sum_cycleType, h]; rfl
+      have : t.supportFinset.card = 4 := by rw [← Equiv.Perm.sum_cycleType, h]; rfl
       omega
     · exfalso
-      have : t.support.card = 6 := by rw [← Equiv.Perm.sum_cycleType, h]; rfl
+      have : t.supportFinset.card = 6 := by rw [← Equiv.Perm.sum_cycleType, h]; rfl
       omega
   refine ⟨t, hswap, ?_, ?_⟩
   · rintro i ⟨f, hf, hi⟩
@@ -491,7 +490,7 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
       exact hi rfl
     have : i ∈ S := by
       rw [← hsupp f hf hf1]
-      exact Equiv.Perm.mem_support.2 hi
+      exact Equiv.Perm.mem_supportFinset_iff.2 hi
     exact htfix i this
   · apply le_antisymm
     · intro σ' hσ'
@@ -504,11 +503,11 @@ theorem a7_E_structure {F E : Subgroup (Perm (Fin 7))} (hF : IsRootFour F) (hFE 
         simp
       have hswap' := hswap
       obtain ⟨x, y, hxy, hxyt⟩ := hswap'
-      have hxsupp : x ∈ t.support := by
-        rw [hxyt, Equiv.Perm.support_swap hxy]
+      have hxsupp : x ∈ t.supportFinset := by
+        rw [hxyt, Equiv.Perm.supportFinset_swap hxy]
         simp
-      have hysupp : y ∈ t.support := by
-        rw [hxyt, Equiv.Perm.support_swap hxy]
+      have hysupp : y ∈ t.supportFinset := by
+        rw [hxyt, Equiv.Perm.supportFinset_swap hxy]
         simp
       have hxS : x ∉ S := Finset.mem_compl.1 (hsupp_t hxsupp)
       have hyS : y ∉ S := Finset.mem_compl.1 (hsupp_t hysupp)

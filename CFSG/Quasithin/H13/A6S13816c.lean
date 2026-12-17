@@ -1,6 +1,12 @@
 module
 
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -171,18 +177,6 @@ section Pair
 
 variable {Q : Type*} [Group Q]
 
-theorem eq_one_of_pow_of_cube {z : Q} {k : ℕ} (hk : z ^ (2 ^ k) = 1) (h3 : z ^ 3 = 1) : z = 1 := by
-  have h1 : orderOf z ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk) (orderOf_dvd_of_pow_eq_one h3)
-  have h2 : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left _ (by norm_num)
-  rw [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
-
-theorem exists_pow_of_isPGroup {N : Subgroup Q} (hN : IsPGroup 2 N) {n : Q} (hn : n ∈ N) :
-    ∃ k : ℕ, n ^ (2 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hN ⟨n, hn⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem cube_mem_of_conj {X N : Subgroup Q} (hXN : X ≤ Subgroup.normalizer (N : Set Q)) {g : Q}
     (hg : g ∈ X) (hg3 : g ^ 3 = 1) {n : Q} (hn : n ∈ N) : (g * n) ^ 3 ∈ N := by
   have hc : ∀ h ∈ X, h * n * h⁻¹ ∈ N := fun h hh =>
@@ -192,33 +186,6 @@ theorem cube_mem_of_conj {X N : Subgroup Q} (hXN : X ≤ Subgroup.normalizer (N 
     group
   rw [e, hg3, one_mul]
   exact N.mul_mem (N.mul_mem (hc g hg) (hc _ (X.pow_mem hg 2))) hn
-
-theorem mul_comm_of_commutator_eq_bot {A B : Subgroup Q} (h : ⁅A, B⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb => by
-  have hm : a * b * a⁻¹ * b⁻¹ ∈ ⁅A, B⁆ := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot] at hm
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [hm, one_mul]
-
-theorem exists_mul_of_mem_sup {A B : Subgroup Q} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : Q} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup Q :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h := hAB a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [_root_.mul_inv_rev, hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)] }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
 
 theorem false_of_pair {K₁ X N P : Subgroup Q} {t c : Q}
     (hcomm' : ⁅K₁, K₁.map (MulAut.conj t).toMonoidHom⁆ = ⊥)
@@ -231,16 +198,16 @@ theorem false_of_pair {K₁ X N P : Subgroup Q} {t c : Q}
     (hc : c ∈ X) (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
     (hdec : ∀ x ∈ X, x ∈ N ∨ c * c * x ∈ N ∨ c * x ∈ N) : False := by
   set K₂ := K₁.map (MulAut.conj t).toMonoidHom with hK₂
-  have hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := mul_comm_of_commutator_eq_bot hcomm'
+  have hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := nb_comm_of_commutator_eq_bot hcomm'
   have hX : ∀ x ∈ X, ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b := fun x hx =>
-    exists_mul_of_mem_sup hcomm (hX' hx)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hX' hx)
   have hint : ∀ y, y ∈ K₁ → y ∈ K₂ → y = 1 := fun y h1 h2 => by
     have : y ∈ K₁ ⊓ K₂ := ⟨h1, h2⟩
     rw [hinf] at this
     exact this
   have hN1 : ∀ n ∈ N, n ^ 3 = 1 → n = 1 := fun n hn h3 => by
-    obtain ⟨k, hk⟩ := exists_pow_of_isPGroup hN hn
-    exact eq_one_of_pow_of_cube hk h3
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hN hn
+    exact eq_one_of_pow_two_pow_of_pow_three hk h3
   have hconjN : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N := fun g hg n hn =>
     (Subgroup.mem_normalizer_iff.mp (hXN hg) n).mp hn
   have hE9 : ∀ y ∈ X, y ∈ K₁ → y ^ 3 = 1 → y = 1 := by
@@ -325,7 +292,7 @@ theorem false_of_pair {K₁ X N P : Subgroup Q} {t c : Q}
       rw [inv_pow, hc3, inv_one]
   have htwo : ∀ y ∈ X, y ∈ K₁ → ∃ k : ℕ, y ^ (2 ^ k) = 1 := by
     intro y hyX hyK
-    obtain ⟨k, hk⟩ := exists_pow_of_isPGroup hN (hcube y hyX)
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hN (hcube y hyX)
     refine ⟨k, hE9 _ (X.pow_mem hyX _) (K₁.pow_mem hyK _) ?_⟩
     rw [← pow_mul, mul_comm, pow_mul, hk]
   obtain ⟨a, haK, b, hbK, hcab⟩ := hX c hc

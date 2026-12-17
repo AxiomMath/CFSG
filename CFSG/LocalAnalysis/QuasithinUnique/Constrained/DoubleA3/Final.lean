@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -47,10 +51,6 @@ theorem card_alt6D0 : Nat.card alt6D0 = 8 := by
       (fun y => by simp [alt6D0, Subgroup.mem_centralizer_iff, eq_comm])
   rw [h]; exact card_filter_alt6D0
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem alt6_exists_conj_of_card_eight (D : Subgroup (alternatingGroup (Fin 6)))
     (hD : Nat.card D = 8) :
     ∃ g : alternatingGroup (Fin 6), ∀ x : alternatingGroup (Fin 6), x ∈ D ↔ g⁻¹ * x * g ∈ alt6D0 := by
@@ -58,7 +58,7 @@ theorem alt6_exists_conj_of_card_eight (D : Subgroup (alternatingGroup (Fin 6)))
   have hidx : ∀ H : Subgroup (alternatingGroup (Fin 6)), Nat.card H = 8 → ¬ 2 ∣ H.index := by
     intro H hH h2
     have := H.card_mul_index
-    rw [hH, card_alt6] at this
+    rw [hH, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     omega
   have hp : ∀ H : Subgroup (alternatingGroup (Fin 6)), Nat.card H = 8 → IsPGroup 2 H := fun H hH =>
     IsPGroup.of_card (n := 3) (by rw [hH]; norm_num)
@@ -183,16 +183,11 @@ section API
 
 variable {G : Type*} [Group G] {K : Subgroup G} (e : K ≃* alternatingGroup (Fin 6))
 
-theorem conj_mem_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) {k : G}
-    (hk : k ∈ K) : g⁻¹ * k * g ∈ K := by
-  have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg)) k
-  simpa using this.mp hk
-
 theorem inducesPerm_mul {g h : G} {σ ρ : Perm (Fin 6)}
     (hg : g ∈ Subgroup.normalizer (K : Set G))
     (hgσ : InducesPerm e g σ) (hhρ : InducesPerm e h ρ) : InducesPerm e (g * h) (σ * ρ) := by
   intro k k' hk'
-  let k₁ : K := ⟨g⁻¹ * (k : G) * g, conj_mem_of_mem_normalizer hg k.2⟩
+  let k₁ : K := ⟨g⁻¹ * (k : G) * g, Quasithin.Asc94.conj_mem_of_normalizer hg k.2⟩
   have h1 := hgσ k k₁ rfl
   have h2 := hhρ k₁ k' (by rw [hk']; simp [k₁, mul_assoc])
   rw [h2, h1]
@@ -207,13 +202,6 @@ theorem inducesPerm_inv {g : G} {σ : Perm (Fin 6)}
   rw [h1]
   simp [mul_assoc]
 
-theorem inducesPerm_of_mem (r : K) :
-    InducesPerm e (r : G) ((e r : alternatingGroup (Fin 6)) : Perm (Fin 6)) := by
-  intro k k' hk'
-  have : k' = r⁻¹ * k * r := Subtype.ext (by simpa using hk')
-  rw [this]
-  simp
-
 theorem inducesPerm_one_of_centralizer {g : G} (hg : g ∈ Subgroup.centralizer (K : Set G)) :
     InducesPerm e g 1 := by
   intro k k' hk'
@@ -226,7 +214,7 @@ theorem mem_centralizer_of_inducesPerm_one {g : G} (hg : g ∈ Subgroup.normaliz
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
   let k₀ : K := ⟨k, hk⟩
-  let k₁ : K := ⟨g⁻¹ * k * g, conj_mem_of_mem_normalizer hg hk⟩
+  let k₁ : K := ⟨g⁻¹ * k * g, Quasithin.Asc94.conj_mem_of_normalizer hg hk⟩
   have h1 := h k₀ k₁ rfl
   have : k₁ = k₀ := e.injective (Subtype.ext (by simpa using h1))
   have h2 : g⁻¹ * k * g = k := congrArg Subtype.val this
@@ -240,7 +228,7 @@ theorem inducesPerm_unique {g : G} {σ ρ : Perm (Fin 6)}
     apply perm_fin6_central
     intro a
     obtain ⟨k, rfl⟩ := e.surjective a
-    let k₁ : K := ⟨g⁻¹ * (k : G) * g, conj_mem_of_mem_normalizer hg k.2⟩
+    let k₁ : K := ⟨g⁻¹ * (k : G) * g, Quasithin.Asc94.conj_mem_of_normalizer hg k.2⟩
     have a1 := h1 k k₁ rfl
     have a2 := h2 k k₁ rfl
     rw [a1] at a2
@@ -255,7 +243,7 @@ theorem not_mem_of_inducesPerm_swap {w : G} {c : Perm (Fin 6)}
     (hw : w ∈ Subgroup.normalizer (K : Set G))
     (hc : c.IsSwap) (h : InducesPerm e w c) : w ∉ K := by
   intro hwK
-  have h1 := inducesPerm_of_mem e ⟨w, hwK⟩
+  have h1 := A5.inducesPerm_of_mem e ⟨w, hwK⟩
   have := inducesPerm_unique e hw h h1
   have hmem : c ∈ alternatingGroup (Fin 6) := by
     rw [this]; exact (e ⟨w, hwK⟩).2
@@ -367,7 +355,7 @@ theorem final_contradiction {G : Type*} [Group G] [Finite G] {K R G₂ : Subgrou
     intro d hd
     obtain ⟨r, hr, rfl⟩ := hDmem d hd
     refine ⟨u * r, G₂.mul_mem huG (hKG₂ r.2), R.mul_mem huR hr.1, ?_⟩
-    exact inducesPerm_mul e huN hτu (inducesPerm_of_mem e r)
+    exact inducesPerm_mul e huN hτu (A5.inducesPerm_of_mem e r)
   let Ss : Set G := {y | y ∈ conjClass z₂ ∧ y ∈ conjR (R ⊓ K) s}
   have hSs : Ss.ncard = 5 := by
     have h := Set.ncard_image_of_injective {y | y ∈ conjClass z₂ ∧ y ∈ R ⊓ K}

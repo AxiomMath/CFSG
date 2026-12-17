@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofCore
 public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofField
 import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -13,44 +16,6 @@ open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec14.Item148Rank
 open Matrix
 
 variable {K : Type} [Field K]
-
-theorem eq_of_pow_three148 {ω x : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (hx : x ^ 3 = 1) :
-    x = 1 ∨ x = ω ∨ x = ω ^ 2 := by
-  have h : 1 + ω + ω ^ 2 = 0 := by
-    have h1 : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3
-    rcases mul_eq_zero.mp h1 with h2 | h2
-    · exact absurd (sub_eq_zero.mp h2) hω1
-    · exact h2
-  have hprod : (x - 1) * (x - ω) * (x - ω ^ 2) = 0 := by
-    linear_combination hx + (x - x ^ 2) * h + (x - 1) * hω3
-  rcases mul_eq_zero.mp hprod with h1 | h1
-  · rcases mul_eq_zero.mp h1 with h2 | h2
-    · exact Or.inl (sub_eq_zero.mp h2)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h2))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h1))
-
-theorem ringAut_apply_eq_of_pow_three148 {σ : K ≃+* K} (hσ : σ ^ 3 = 1) {ω : K}
-    (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : σ ω = ω := by
-  have hσω3 : (σ ω) ^ 3 = 1 := by rw [← map_pow, hω3, map_one]
-  rcases eq_of_pow_three148 hω3 hω1 hσω3 with h | h | h
-  · exact absurd (σ.injective (h.trans (map_one σ).symm)) hω1
-  · exact h
-  · exfalso
-    have h2 : σ (σ ω) = ω := by
-      rw [h, map_pow, h, ← pow_mul]
-      calc ω ^ (2 * 2) = ω ^ 3 * ω := by ring
-        _ = ω := by rw [hω3, one_mul]
-    have h3 : σ (σ (σ ω)) = ω := by
-      have h4 := congrArg (fun τ : K ≃+* K => τ ω) hσ
-      simp only [pow_succ, pow_zero, one_mul, RingAut.mul_apply, RingAut.one_apply] at h4
-      exact h4
-    rw [h2, h] at h3
-    apply hω1
-    have h5 : ω * (ω - 1) = 0 := by linear_combination h3
-    rcases mul_eq_zero.mp h5 with h6 | h6
-    · rw [h6] at hω3
-      norm_num at hω3
-    · exact sub_eq_zero.mp h6
 
 theorem exists_cube_root_one148 [Finite K] (h3 : 3 ∣ Nat.card Kˣ) :
     ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
@@ -208,7 +173,7 @@ theorem fixed_e9_linear148 [Finite K] (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
       s * t = t * s ∧ t ∉ Subgroup.zpowers s := by
   obtain ⟨σ, hσ, H, rfl⟩ := linear_order_three_field_descent le_rfl α hα3 hαD
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  have hσω : σ ω = ω := ringAut_apply_eq_of_pow_three148 hσ3 hω3 hω1
+  have hσω : σ ω = ω := ringEquiv_fix_cube_root hσ3 hω3 hω1
   have hfix : ∀ x : projectiveSL 3 K, fieldAut 3 K σ x = x →
       (conjAut 3 K H * fieldAut 3 K σ * (conjAut 3 K H)⁻¹) (conjAut 3 K H x) =
         conjAut 3 K H x := by
@@ -227,7 +192,7 @@ theorem fixed_e9_linear148 [Finite K] (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
     rw [← map_zpow] at hk
     have hk' := (conjAut 3 K H).injective hk
-    rcases mem_zpowers_pow_three148 (proj_diagSL_pow_three148 hω3)
+    rcases mem_zpowers_cube (proj_diagSL_pow_three148 hω3)
         (Subgroup.mem_zpowers_iff.mpr ⟨k, hk'⟩) with h1 | h1 | h1
     · exact proj_cycleSL_ne_pow148 hω3 0 (by rw [h1, pow_zero])
     · exact proj_cycleSL_ne_pow148 hω3 1 (by rw [h1, pow_one])

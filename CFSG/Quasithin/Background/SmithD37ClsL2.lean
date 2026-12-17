@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.SmithD37ClsDefs
 public import CFSG.Quasithin.Background.SmithB45L2Class
 import CFSG.Adapters.LinearSmallCatalog
 import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_7
 
 public section
 
@@ -25,7 +28,7 @@ theorem exists_sl2_of_isPSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
   have hcard : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hK]
   have : CharP K 2 := charP_two_of_card_eq hcard
   let e₂ : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* SL(2, K) :=
-    (QuotientGroup.quotientMulEquivOfEq B42L2.center_sl2_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans QuotientGroup.quotientBot
   exact ⟨K, _, _, hn, hcard, ⟨(e'.trans
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm).trans e₂⟩⟩
 
@@ -114,13 +117,6 @@ section Offender
 variable {V : Type} [CommGroup V] [Finite V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   [Finite W] {F : Type} [Field F] [Fintype F] [CharP F 2] {L : Subgroup (MulAut V)}
 
-omit [Finite V] [Finite W] [Fintype F] [CharP F 2] in
-private theorem repOf_ne_one (θ : V ≃* Multiplicative W) (θL : ↥L ≃* SL(2, F)) :
-    ∃ g, repOf θ θL g ≠ 1 := by
-  have hne : (uElt (1 : F) : SL(2, F)) ≠ 1 := fun h =>
-    one_ne_zero (uElt_injective (h.trans uElt_zero.symm))
-  exact ⟨uElt 1, fun h => hne (repOf_injective θ θL (h.trans (map_one _).symm))⟩
-
 omit [Finite V] in
 theorem class_of_offender (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) {n : ℕ} (hn : 2 ≤ n)
     (hF : Fintype.card F = 2 ^ n) (θL : ↥L ≃* SL(2, F))
@@ -162,7 +158,7 @@ theorem card_le_of_not_le (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) [Fi
   set A₀ := A.map (binPsi θ).toMonoidHom with hA₀
   have : CFSG.IsElementaryAbelian 2 ↥A₀ := (isElemAbelian2_iff_map θ A).1 hA
   have : CFSG.IsElementaryAbelian 2 ↥(toUnits A₀) :=
-    isElementaryAbelian_of_equiv (toUnitsEquiv A₀) inferInstance
+    H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (toUnitsEquiv A₀) inferInstance
   have hcard : Nat.card ↥(toUnits A₀) = Nat.card A := by
     rw [natCard_toUnits, hA₀, Subgroup.card_map_of_injective (binPsi θ).injective]
   have hAN' : toUnits A₀ ≤ Subgroup.normalizer
@@ -229,33 +225,10 @@ theorem cls2F_psl2_even {Q : Type} [CommGroup Q] [Finite Q] {G L E : Subgroup (M
     exact card_le_of_orth hirr (by omega) (by rw [Nat.card_eq_fintype_card, hF, hns]) θL θ hEN
       h.a2.isElemAbelian2
 
-theorem isPSL_two_two_two_of_five {X : Type} [Group X] (h : IsPSL 2 5 1 X) : IsPSL 2 2 2 X := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have e' : X ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 2 K) := e
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hK5 : Nat.card K = 5 := by rw [hK, pow_one]
-  have hc4 : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
-    CFSG.BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by omega))
-      (Or.inr (by omega))
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) :=
-    CFSG.BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by omega))
-      (Or.inr (by omega))
-  obtain ⟨e5⟩ := CFSG.QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
-    (CFSG.ClassicalModels.projectiveSpecialLinear_two_card_of_card_five K hK5)
-  obtain ⟨e4⟩ := CFSG.QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
-    (CFSG.ClassicalModels.projectiveSpecialLinear_two_card_of_card_four (GaloisField 2 2)
-      (by rw [hc4]; norm_num))
-  refine ⟨⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hc4, ⟨?_⟩⟩
-  let φ := CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj
-  exact e'.trans ((φ 2 K).symm.trans (e5.trans (e4.symm.trans (φ 2 (GaloisField 2 2)))))
-
 theorem cls2F_psl2_five {Q : Type} [CommGroup Q] [Finite Q] {G L E : Subgroup (MulAut Q)}
     (h : Cls2F G L E) (hn : IsPSL 2 5 1 ↥L) :
     (endCard L = 4 ∧ Nat.card Q = 16) ∨ (endCard L = 2 ∧ Nat.card Q = 16 ∧ Nat.card E ≤ 4) := by
-  rcases cls2F_psl2_even h (isPSL_two_two_two_of_five hn) with ⟨h1, h2⟩ |
+  rcases cls2F_psl2_even h (Background.Harris.CaseClassificationAndDescent.TwoComp.isPSL_two_two_two_of_isPSL_two_five hn) with ⟨h1, h2⟩ |
     ⟨s, -, hs, h1, h2, h3⟩
   · exact Or.inl ⟨h1, h2⟩
   · obtain rfl : s = 1 := by omega

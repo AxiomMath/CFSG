@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264A
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26E4B
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -44,7 +45,7 @@ theorem false_of_three_meet_sylow_E4 (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet �
       obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hV₀U
       exact h4
     have hzLV : zL ∈ L ⊓ W₂ := T3.mem_of_isPGroup hzL inf_le_left hV₀2 (by omega)
-    obtain ⟨ρL, hρL⟩ := exists_rep_of_involution_mem_gen c₂ hP.cls hL hzL hzLV.2
+    obtain ⟨ρL, hρL⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c₂ hP.cls hL hzL hzLV.2
     exact ⟨ρL, hρL⟩
   obtain ⟨ρ₁, e₁⟩ := hrep L₁ h₁ hc₁
   obtain ⟨ρ₂, e₂⟩ := hrep L₂ h₂ hc₂

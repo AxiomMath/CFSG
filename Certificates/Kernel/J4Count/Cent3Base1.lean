@@ -41,14 +41,14 @@ theorem starOK_cE {i : ℕ} (hi : i < 24) : StarOK cE i (getN 0 ZE i) := by
             | cons y L ih2 =>
               intro h
               change orB (Nat.beq x y) _ = true at h
-              rw [orB_eq_or, Bool.or_eq_true] at h
+              rw [KernelJ4Q.orB_eq'', Bool.or_eq_true] at h
               rcases h with h | h
               · rw [Nat.eq_of_beq_eq_true h]; exact List.mem_cons_self
               · exact List.mem_cons_of_mem _ (ih2 h)
           exact mk _ _ hL.1
         · exact ih hL.2 c' hc'
     exact key _ h m hm
-  · rw [cE_conj_eta, CC, CFSG.KS.SporSch.C11.app_eq]
+  · rw [cE_conj_eta, CC, CFSG.KS.SporSch.C11.app_eq']
 
 end CertificateChecks.KernelJ4Count.FixCE
 

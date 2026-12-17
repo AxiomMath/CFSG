@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.Steps.G38Comp
 public import CFSG.Goldschmidt.Steps.G37Transport
 import CFSG.Goldschmidt.Steps.AxB
 import CFSG.Goldschmidt.Steps.Completion
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -99,7 +100,7 @@ theorem eq_bot_of_qCoreOf_eq_bot
         refine IsPGroup.of_card (n := 1) ?_
         rw [Nat.card_zpowers, pow_one]
         exact orderOf_eq_prime (hA.2 a₀ (hA₀A ha₀)) ha₀1
-      have hYN : H ≤ Subgroup.normalizer (qCoreOf H 2 : Set G) := le_normalizer_of_isNormalIn hYn
+      have hYN : H ≤ Subgroup.normalizer (qCoreOf H 2 : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hYn
       refine N10 G (qCoreOf H 2) V (Subgroup.zpowers a₀) hYq hcop hB (hVH.trans hYN)
         ((Subgroup.zpowers_le.mpr (hAH (hA₀A ha₀))).trans hYN) ?_ ?_
       · rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff,
@@ -117,7 +118,7 @@ theorem eq_bot_of_qCoreOf_eq_bot
         rw [hk]
         exact (hqp.odd_of_ne_two hq2).pow
       refine Completion.le_of_inf_centralizer_le hA₀el h4 hYodd
-        ((hA₀A.trans hAH).trans (le_normalizer_of_isNormalIn hYn)) ?_
+        ((hA₀A.trans hAH).trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hYn)) ?_
       intro a ha ha1
       exact commute_of_qCore hp hqp (Ne.symm hqne) hYn hYq (hV a ha ha1)
   have hF : generalizedFittingSubgroupOf H ≤ Subgroup.centralizer (V : Set G) := by
@@ -200,7 +201,7 @@ theorem G38_of
     exact (hp.odd_of_ne_two hp2).pow
   set π := QuotientGroup.mk' N with hπ
   have hS' := SStarTransport.isSStarIn_quotient hS N hNodd
-  have hĀ := SStarTransport.isElemAbelian_map (SStarTransport.isElemAbelian_subgroupOf hA H) π
+  have hĀ := RankThree.PartTwo.Sec17.C174.a1_isElemAbelian_map (IsElemAbelian.subgroupOf hA H) π
   have hĀ₀A : (A₀.subgroupOf H).map π ≤ (A.subgroupOf H).map π :=
     Subgroup.map_mono fun x hx => hA₀A hx
   have hinj : ∀ x : H, (x : G) ∈ A₀ → π x = 1 → x = 1 := by

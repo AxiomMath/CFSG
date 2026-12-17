@@ -16,8 +16,6 @@ open CFSG.Sporadic.SmallOddCore CFSG.ComponentClassification.GrSLit.HeldFix
 open CFSG.ComponentClassification.GrSLit.HeGS CertificateChecks.KernelLC.HeFix
 open CertificateChecks.KernelLC.HeGS36 CertificateChecks.KernelSpor
 
-theorem hidT : idTab 8330 = unpack 8330 14 (pidn 8330 14) := by rw [idTab_eq, hidA]
-
 theorem ne_of {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
     (hq : canonK n w (mask w) (n * w) q = true) (h : (!Nat.beq p q) = true) :
     unpack n w p ≠ unpack n w q := fun e => by
@@ -45,6 +43,7 @@ theorem not346_of {p : Nat} (h : not346 p = true) : heGSFix (unpack 8330 14 p) �
   rw [e] at h
   exact absurd h (by decide)
 
+set_option shiftLeft.threshold 120000 in
 theorem check22701 :
     (∀ j < 9, comp 8330 (heInnerC0 j) (heInnerC0 j) = idTab 8330) ∧
       heGSKTab (heGSComm2 heGST0Comm) = heGen 0 ∧
@@ -77,18 +76,18 @@ theorem check22701 :
   refine ⟨fun j hj => ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun l hl => ?_⟩
   · have c := parts.1 j hj
     rw [(CertificateChecks.KernelSporSch.HeB14.C0_word hj).1, cmp c c,
-      Nat.eq_of_beq_eq_true (allN_spec ch22701_c0 j hj), hidT]
+      Nat.eq_of_beq_eq_true (allN_spec ch22701_c0 j hj), HeFix2330.hidT]
   · rw [kt.1, g0, Nat.eq_of_beq_eq_true hT.1]
   · rw [g0]
     exact fixes_of hT.2
   · rw [ku.1]
     exact fixes_of hU.1.1
-  · rw [ku.1, hidT]
+  · rw [ku.1, HeFix2330.hidT]
     exact ne_of ku.2 hid hU.1.2
   · rw [ku.1, g0]
     exact ne_of ku.2 cnG.1 hU.2
-  · rw [hv, cmp kv.2 kv.2, Nat.eq_of_beq_eq_true hV.1.1, hidT]
-  · rw [hv, hidT]
+  · rw [hv, cmp kv.2 kv.2, Nat.eq_of_beq_eq_true hV.1.1, HeFix2330.hidT]
+  · rw [hv, HeFix2330.hidT]
     exact ne_of kv.2 hid hV.1.2
   · rw [hv, fix_eq]
     exact Nat.eq_of_beq_eq_true hV.2

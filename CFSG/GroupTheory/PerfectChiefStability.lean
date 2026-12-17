@@ -6,6 +6,7 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.ChiefSectionPGroup
 import CFSG.GroupTheory.CentralizeSolvableOfPCores
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem commutator_le_of_chief_of_isPGroup {G : Type*} [Group G] [Finite G] {r :
     commutator_sup_lt_of_isPGroup hMP hP hPM hPN hNM.le hNM.ne
   have hHK : H ≤ Subgroup.normalizer ((⁅M, P⁆ ⊔ N : Subgroup G) : Set G) := by
     have hcomm : H ≤ Subgroup.normalizer (⁅M, P⁆ : Subgroup G) :=
-      CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hHM hHP
+      le_normalizer_commutator_of_le_normalizer₂ hHM hHP
     exact (le_inf hcomm hHN).trans
       (Subgroup.inf_normalizer_le_normalizer_sup ⁅M, P⁆ N)
   rcases hmin (⁅M, P⁆ ⊔ N) le_sup_right hKlt.le hHK with h | h

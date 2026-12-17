@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7EX3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +32,7 @@ theorem inClass2A7_restrictTo_rel {Y' Y : Subgroup F} (hYY' : Y ≤ Y') {Λ : Se
   · obtain ⟨L, hL⟩ := hne
     exact ⟨_, L, hL, rfl⟩
   · rintro g _ ⟨L, hL, rfl⟩
-    exact ⟨L.map (MulAut.conj (g : F)).toMonoidHom, hinv g g.2 L hL, (map_conj_subgroupOf g).symm⟩
+    exact ⟨L.map (MulAut.conj (g : F)).toMonoidHom, hinv g g.2 L hL, (map_conj_subgroupOf_eq g).symm⟩
   · have hmapG : (⨆ N ∈ restrictTo Λ Y, N).map Y.subtype = Y := by
       refine le_antisymm (Subgroup.map_subtype_le _) (hY.symm.le.trans (iSup₂_le fun L hL => ?_))
       have hmem : L.subgroupOf Y ∈ restrictTo Λ Y := ⟨L, hL, rfl⟩
@@ -60,7 +62,7 @@ theorem a7SystemMod_restrictTo (hB : CITBelow2A7 (Nat.card F)) {Y : Subgroup F} 
     {Λ : Set (Subgroup F)} (hne : Λ.Nonempty) (hY : ⨆ L ∈ Λ, L = Y)
     (hinv : ∀ y ∈ Y, ∀ L ∈ Λ, L.map (MulAut.conj y).toMonoidHom ∈ Λ)
     (hcls : ∀ L ∈ Λ, ∃ u : F, IsClassical2A7 ⊤ L u) : A7SystemMod (restrictTo Λ Y) :=
-  hB ↥Y (card_lt_of_ne_top' hYne) _ (inClass2A7_restrictTo hne hY hinv hcls)
+  hB ↥Y (card_lt_of_ne_top hYne) _ (inClass2A7_restrictTo hne hY hinv hcls)
 
 variable (hB : CITBelow2A7 (Nat.card F)) {Y : Subgroup F} (hYne : Y ≠ ⊤)
   {Λ : Set (Subgroup F)} (hne : Λ.Nonempty) (hY : ⨆ L ∈ Λ, L = Y)

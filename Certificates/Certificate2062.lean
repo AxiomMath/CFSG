@@ -6,8 +6,8 @@ public import CFSG.Assembly.Defs
 public import CFSG.Sporadic.Co2Cert.Text5
 public import CFSG.Sporadic.Co2Schreier.WitText
 public import CFSG.Sporadic.Schreier.RuBlocks
-public import Certificates.Certificate2256Base
 public import Certificates.Data.CFSGNative.HS.SmallF2
+public import CFSG.Sporadic.Schreier.RuArrays
 
 public section
 

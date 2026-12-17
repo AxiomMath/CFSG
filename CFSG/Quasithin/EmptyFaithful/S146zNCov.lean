@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zNKer
 public import CFSG.Quasithin.EmptyFaithful.S146yA6Gen
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.EmptyFaithful.S146zNBrG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,10 +18,6 @@ namespace CFSG.Quasithin
 section Cov
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem a6c_isElemAbelian_of_le {U V : Subgroup G} (hU : IsElemAbelian 2 U) (hVU : V ≤ U) :
-    IsElemAbelian 2 V := CFSG.Open.IsElemAbelian.mono hU hVU
 
 omit [Finite G] in
 theorem a6c_nontriv {Z U₁ K : Subgroup G} (hgen : ⁅U₁, K⁆ ⊔ Z = U₁) (hlt : mIdx U₁ Z ≠ 0) :
@@ -50,8 +48,8 @@ theorem a6c_not_irr (hNo : A6NoIrr5) {Z U₁ K : Subgroup G} (hKA : KbarIsA6 K)
       W = Z ∨ W = U₁) := by
   intro hirr
   have hU₁N : U₁ ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_of_forall_commute fun w hw z hz => isElemAbelian_comm hab hw (hZU hz)
-  have hU₁2 : IsPGroup 2 U₁ := isPGroup_of_isElemAbelian hab
+    CFSG.q_normalizes_of_comm fun w hw z hz => StandardType.a8nr_comm_of_mem hab hw (hZU hz)
+  have hU₁2 : IsPGroup 2 U₁ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hab
   have hsimple : IsSimpleGroup (KBar K) := isSimpleGroup_kbar_of_kbarIsA6 hKA
   have hnt := a6c_nontriv hgen (by omega)
   have hker : centralizerMod Z K U₁ = pCoreOf 2 K := by
@@ -59,7 +57,7 @@ theorem a6c_not_irr (hNo : A6NoIrr5) {Z U₁ K : Subgroup G} (hKA : KbarIsA6 K)
     intro p hp
     exact ⟨pCoreOf_le 2 K hp, hKZ (pCoreOf_le 2 K hp), fun e he => hQ p hp e he⟩
   have hc : ∀ x ∈ U₁, ∀ y ∈ U₁, x * y * x⁻¹ * y⁻¹ ∈ Z := fun x hx y hy => by
-    have : x * y * x⁻¹ * y⁻¹ = 1 := by rw [isElemAbelian_comm hab hx hy]; group
+    have : x * y * x⁻¹ * y⁻¹ = 1 := by rw [StandardType.a8nr_comm_of_mem hab hx hy]; group
     rw [this]; exact Z.one_mem
   have hsq : ∀ x ∈ U₁, x ^ 2 ∈ Z := fun x hx => by
     rw [hab.2 x hx]; exact Z.one_mem
@@ -83,7 +81,7 @@ theorem a6c_not_irr (hNo : A6NoIrr5) {Z U₁ K : Subgroup G} (hKA : KbarIsA6 K)
     have h1 := hS _ hl s hs
     refine ⟨_, h1, ?_⟩
     simp only [Subgroup.subtype_apply]
-    exact conjAct_apply_coe' (tildeOf Z U₁) ⟨y, hyN⟩ s
+    exact AutOn.coe_conjAct_apply (tildeOf Z U₁) ⟨y, hyN⟩ s
   have hKS : tildeOf Z K ≤ Subgroup.normalizer ((S.map (tildeOf Z U₁).subtype : Subgroup _) :
       Set _) := by
     intro y hy
@@ -115,7 +113,7 @@ theorem a6c_cov (hNo : A6NoIrr5) {Z U₁ K : Subgroup G} (hKA : KbarIsA6 K)
       ∀ W : Subgroup G, centralizerMod Z U₁ K ≤ W → W ≤ U₁ →
         K ≤ Subgroup.normalizer (W : Set G) → W = centralizerMod Z U₁ K ∨ W = U₁ := by
   classical
-  have hU₁2 : IsPGroup 2 U₁ := isPGroup_of_isElemAbelian hab
+  have hU₁2 : IsPGroup 2 U₁ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hab
   have hF₁U : centralizerMod Z U₁ K ≤ U₁ := centralizerMod_le_left _ _ _
   have hKF₁ : K ≤ Subgroup.normalizer ((centralizerMod Z U₁ K : Subgroup G) : Set G) :=
     le_normalizer_centralizerMod hKZ hKU Subgroup.le_normalizer
@@ -168,7 +166,7 @@ theorem a6c_cov (hNo : A6NoIrr5) {Z U₁ K : Subgroup G} (hKA : KbarIsA6 K)
     · simpa using Z.mul_mem h' (Z.inv_mem h)
     · exact h'
   have hU₁N : U₁ ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_of_forall_commute fun w hw z hz => isElemAbelian_comm hab hw (hZU hz)
+    CFSG.q_normalizes_of_comm fun w hw z hz => StandardType.a8nr_comm_of_mem hab hw (hZU hz)
   have ha₀F : a₀ ∈ centralizerMod Z U₁ K := by
     refine ⟨hW₀U ha₀W, hU₁N (hW₀U ha₀W), fun u hu => ?_⟩
     have hk : u * a₀ * u⁻¹ ∈ W₀ := (Subgroup.mem_normalizer_iff.mp (hKW₀ hu) a₀).mp ha₀W

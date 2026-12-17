@@ -12,19 +12,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {M : Type} [Group M] {φ : ↥L →* M}
 
 omit [Finite Y] in
-theorem wcgapt_barPre_mono {A B : Subgroup M} (hAB : A ≤ B) :
-    barPre L φ A ≤ barPre L φ B := by
-  intro g hg
-  obtain ⟨hgL, hgA⟩ := mem_barPre.mp hg
-  exact mem_barPre.mpr ⟨hgL, hAB hgA⟩
-
-omit [Finite Y] in
-theorem wcgapt_barSub_mono {A B : Subgroup Y} (hAB : A ≤ B) :
-    barSub L φ A ≤ barSub L φ B := by
-  change (A.subgroupOf L).map φ ≤ (B.subgroupOf L).map φ
-  exact Subgroup.map_mono (Subgroup.subgroupOf_mono L hAB)
-
-omit [Finite Y] in
 theorem wcgapt_barSub_inf (hφinj : Function.Injective φ) (A B : Subgroup Y) :
     barSub L φ (A ⊓ B) = barSub L φ A ⊓ barSub L φ B := by
   change ((A ⊓ B).comap L.subtype).map φ =

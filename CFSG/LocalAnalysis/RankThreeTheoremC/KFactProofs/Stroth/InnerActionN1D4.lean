@@ -19,7 +19,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentTrichotomy
@@ -44,7 +43,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneFiel
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneHilbertNinety
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlanePureFieldMatrix
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupExhaustion
@@ -75,12 +73,9 @@ public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
@@ -97,7 +92,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 public import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KF.F128Count
 public import CFSG.RankThree.PartOne.KF.F128Cyclic
 public import CFSG.RankThree.PartOne.KF.F128Syl
@@ -109,13 +103,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -132,8 +121,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate10005
@@ -141,11 +128,7 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate101
 public import Certificates.Certificate102
@@ -158,24 +141,10 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate2326
 public import Certificates.Certificate3
@@ -211,7 +180,6 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
@@ -222,6 +190,27 @@ public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import Certificates.Certificate10017
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -232,16 +221,6 @@ open CFSG.MatrixModel (isometryCore)
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerAction
 
 namespace N1D4Aux
-
-theorem mem_normalizer_of_commute {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k = k * g) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  have hconj : ∀ k ∈ K, g * k * g⁻¹ = k := fun k hk => by rw [h k hk, mul_inv_cancel_right]
-  refine ⟨fun hk => by rw [hconj k hk]; exact hk, fun hk => ?_⟩
-  have e1 : g * (g * k * g⁻¹) = (g * k * g⁻¹) * g := h _ hk
-  have e2 : g * (g * k * g⁻¹) = g * k := by rw [e1]; group
-  rwa [mul_left_cancel e2] at hk
 
 theorem isPGroup_closure_heisenberg {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
     (hy : y ^ 3 = 1) (hc : ⁅x, y⁆ ^ 3 = 1) (hcx : Commute ⁅x, y⁆ x) (hcy : Commute ⁅x, y⁆ y) :
@@ -257,7 +236,7 @@ theorem isPGroup_closure_heisenberg {G : Type*} [Group G] {x y : G} (hx : x ^ 3 
   have hNp : IsPGroup 3 N := by
     refine IsPGroup.to_le (K := Subgroup.zpowers x ⊔ Subgroup.zpowers c) ?_ ?_
     · refine IsPGroup.to_sup_of_normal_right' (hzp x hx) (hzp c hc) ?_
-      refine (Subgroup.zpowers_le).2 (mem_normalizer_of_commute fun k hk => ?_)
+      refine (Subgroup.zpowers_le).2 (mem_normalizer_of_commutes fun k hk => ?_)
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
       exact (hcx.symm.zpow_right m).eq
     · rw [hN, Subgroup.closure_le]
@@ -825,25 +804,6 @@ theorem finrank_planes : Module.finrank F (Planes F) = Module.finrank F (Fin 4 �
     ⟨synthMap_injective s t hst h3,
       (LinearMap.injective_iff_surjective_of_finrank_eq_finrank finrank_planes).1
         (synthMap_injective s t hst h3)⟩
-
-open Polynomial in
-theorem exists_norm_eq_neg_one [Finite F] (h3 : (3 : F) ≠ 0) :
-    ∃ s t : F, s ^ 2 - s * t + t ^ 2 = -1 := by
-  have := Fintype.ofFinite F
-  by_cases h2 : (2 : F) = 0
-  · exact ⟨1, 0, by linear_combination h2⟩
-  · have hodd : Fintype.card F % 2 = 1 := by
-      have hne : ringChar F ≠ 2 := fun h => h2 (by
-        have := (ringChar.spec F 2).2 (h ▸ dvd_rfl)
-        exact_mod_cast this)
-      exact FiniteField.odd_card_of_char_ne_two hne
-    have hf : (X ^ 2 : F[X]).degree = 2 := degree_X_pow 2
-    have hg : (C 3 * X ^ 2 + 1 : F[X]).degree = 2 := by
-      compute_degree!
-    obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic hf hg hodd
-    refine ⟨a + b, 2 * b, ?_⟩
-    simp at hab
-    linear_combination hab
 
 theorem exists_noncomm_of_three_ne [Finite F] (h3 : (3 : F) ≠ 0) :
     ∃ H : Subgroup (StatedProj (StatedOmega (StatedQuadPlus 4 F))), IsPGroup 3 H ∧

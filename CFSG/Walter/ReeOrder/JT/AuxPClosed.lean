@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.AuxGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

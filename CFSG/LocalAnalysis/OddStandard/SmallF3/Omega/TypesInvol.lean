@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesDecomp
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Extension
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,9 +15,6 @@ open QuadraticMap
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma aux_unit_mul_self (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> rw [h] <;> decide
 
 private lemma aux_eq_mul_of_eq_mul {a b c d : ℤˣ} (h : a = b * c * d)
     (hc : c * c = 1) (hd : d * d = 1) : b = a * c * d := by
@@ -47,12 +45,6 @@ private lemma aux_map_eq_of_agrees {N N' : Submodule (ZMod 3) V}
   · intro hy
     refine ⟨(f.symm ⟨y, hy⟩ : N), (f.symm ⟨y, hy⟩).2, ?_⟩
     exact (hg (f.symm ⟨y, hy⟩)).trans (by simp)
-
-private lemma aux_conj_mul_self {G : Type*} [Group G] {g s : G} (hs : s * s = 1) :
-    (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := by
-  simp only [mul_assoc]
-  rw [← mul_assoc g⁻¹ g (s * g⁻¹), inv_mul_cancel, one_mul]
-  rw [← mul_assoc s s g⁻¹, hs, one_mul, mul_inv_cancel]
 
 private noncomputable def aux_restrictTopEquiv :
     (Q.restrict (⊤ : Submodule (ZMod 3) V)).IsometryEquiv Q where
@@ -159,10 +151,10 @@ theorem quadSign_fixSp_eq (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1
     have hsum := finrank_fixSp_add_finrank_commSp (Q := Q) t
     simp only [invDim] at hsum ⊢
     omega
-  have hsqC : invSign t * invSign t = 1 := aux_unit_mul_self _
+  have hsqC : invSign t * invSign t = 1 := Int.units_mul_self _
   have hpow : ((-1 : ℤˣ) ^ (Module.finrank (ZMod 3) (fixSp t) * invDim t)) *
       ((-1 : ℤˣ) ^ (Module.finrank (ZMod 3) (fixSp t) * invDim t)) = 1 :=
-    aux_unit_mul_self _
+    Int.units_mul_self _
   have hs : quadSign (Q.restrict (fixSp t)) = quadSign Q * invSign t *
       (-1 : ℤˣ) ^ (Module.finrank (ZMod 3) (fixSp t) * invDim t) :=
     aux_eq_mul_of_eq_mul hmain hsqC hpow
@@ -199,7 +191,7 @@ theorem isConj_of_invType_eq (hQ : Q.Nondegenerate) {s t : OGroup Q} (hs : s * s
     rw [commSp_conj]
     exact aux_map_eq_of_agrees (f : commSp s ≃ₗ[ZMod 3] commSp t)
       (g : V ≃ₗ[ZMod 3] V) hg
-  have hgg : (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := aux_conj_mul_self hs
+  have hgg : (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := CFSG.conj_mul_self_eq_one hs
   have hgt : g * s * g⁻¹ = t := eq_of_commSp_eq hQ hgg ht hcomm
   rw [isConj_iff]
   exact ⟨g, hgt⟩
@@ -249,7 +241,7 @@ theorem exists_involution_of_type (hQ : Q.Nondegenerate) (r : ℕ) (α : ℤˣ) 
         have hr' : r = n := by omega
         have hα : α = quadSign Q := hnr hr'
         rw [hα, hzero, mul_zero, pow_zero, mul_one]
-        exact aux_unit_mul_self _)
+        exact Int.units_mul_self _)
     have hs1 : quadSign (TauCeti.presentedForm ⟨r, w⟩) = α := by
       rw [quadSign_eq_signOf _ (TauCeti.nondegenerate_presentedForm _),
         TauCeti.formClass_presentedForm, signOf_mk_diag]
@@ -271,7 +263,7 @@ theorem exists_involution_of_type (hQ : Q.Nondegenerate) (r : ℕ) (α : ℤˣ) 
         (TauCeti.nondegenerate_presentedForm _)]
       simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, hs1, hs2]
       exact aux_units_identity (quadSign Q) α ((-1 : ℤˣ) ^ (r * (n - r)))
-        (aux_unit_mul_self α) (aux_unit_mul_self _)
+        (Int.units_mul_self α) (Int.units_mul_self _)
     obtain ⟨e⟩ := equivalent_of_quadSign_eq hPnd hQ (by rw [hPdim, hn]) hPsign
     let f : (Fin r → ZMod 3) →ₗ[ZMod 3] V :=
       e.toLinearMap.comp (LinearMap.inl (ZMod 3) (Fin r → ZMod 3) (Fin (n - r) → ZMod 3))
@@ -311,5 +303,28 @@ theorem exists_involution_of_type (hQ : Q.Nondegenerate) (r : ℕ) (α : ℤˣ) 
       exact Eq.mpr (congrArg (fun M => quadSign (Q.restrict M) = α) hcomm) hNsign
     simp only [invType]
     rw [hdim', hsign']
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem aux_quadSign_commSp_eq {t : OGroup Q} {r : ℕ} {α : ℤˣ}
+    (hty : invType t = (r, α)) : quadSign (Q.restrict (commSp t)) = α := by
+  have h := congrArg Prod.snd hty
+  simpa only [invType, invSign] using h
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.sec5la_aux_finrank_commSp_eq {t : OGroup Q} {r : ℕ} {α : ℤˣ}
+    (hty : invType t = (r, α)) : Module.finrank (ZMod 3) (commSp t) = r := by
+  have h := congrArg Prod.fst hty
+  simpa only [invType, invDim] using h
 
 end CFSG.OddStandard.SmallF3.Omega

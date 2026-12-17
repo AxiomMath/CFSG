@@ -266,7 +266,7 @@ theorem k2At_of_native_plus_four_two
         exact hJ'eq'.symm ▸ hblock
       have hQdet : IsUnit (LinearMap.toMatrix₂' (GaloisField 2 1)
           (QuadraticMap.polarBilin (Spin.quadPlus 4 (GaloisField 2 1)))).det :=
-        CFSG.StandardType.TableC.polarGram_isUnit_det _
+        polarGram_isUnit_det _
           (Spin.nondegenerate_polarBilin_quadPlus 4 (GaloisField 2 1))
       have horth := polar_eq_zero_of_formAdj_eq_self
         (Spin.quadPlus 4 (GaloisField 2 1)) hQdet he.2.1 hadj

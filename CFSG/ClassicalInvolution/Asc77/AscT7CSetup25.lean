@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7CRecog
 public import CFSG.ClassicalInvolution.Asc77.AscT7ASetup
 public import CFSG.ClassicalInvolution.Asc77.AscT7BHyp23
 public import CFSG.ClassicalInvolution.Asc77.AscT7CHyp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (S
 theorem mem_of_isSylow2In (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K R : Subgroup G} {z : G}
     (hK : K ∈ Ω) (hR : IsSylow2In R K) (hz : IsUniqueInvolution K z) : z ∈ R := by
   obtain ⟨x, hx, o⟩ := hΩ.exists_orderOf_eq_four_of_mem_RSet hp (mem_RSet_of_isSylow2In hK hR)
-  rw [← T7A.sq_eq_of_orderOf_four hz (hR.1 hx) o]
+  rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz (hR.1 hx) o]
   exact R.mul_mem hx hx
 
 theorem exists_normal_zpowers_order_four (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K R : Subgroup G}
@@ -68,7 +69,7 @@ theorem exists_conj_mem_sylow_ne [IsSimpleGroup G] (hnab : ∃ a b : G, a * b �
     subst hk
     rw [mul_one]
     exact (Subgroup.mem_centralizer_singleton_iff.mp hc)
-  have := T7C.center_eq_bot_of_exists_not_commute hnab
+  have := center_eq_bot_of_nonabelian hnab
   rw [this, Subgroup.mem_bot] at hzcen
   exact hz1 hzcen
 

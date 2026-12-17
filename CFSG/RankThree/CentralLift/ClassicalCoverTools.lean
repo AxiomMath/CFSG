@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.CentralLift.LinearScalarCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,7 +65,7 @@ theorem cover_map_of_comp_eq {H L Q : Type*} [Group H] [Group L] [Group Q] [Grou
       rintro _ ⟨a, b, rfl⟩
       obtain ⟨c, hc, x, rfl⟩ := hLC a
       obtain ⟨d, hd, y, rfl⟩ := hLC b
-      rw [commutatorElement_mul_center (hC hc) (hC hd), ← map_commutatorElement]
+      rw [commutatorElement_mul_central' (hC hc) (hC hd), ← map_commutatorElement]
       exact ⟨_, rfl⟩
     have htop : commutator L = ⊤ := Group.isPerfect_def.1 inferInstance
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← htop]

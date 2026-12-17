@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyNatural
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,21 +19,11 @@ universe v
 
 section Generic
 
-theorem isElementaryAbelian_bot {G : Type*} [Group G] (p : ℕ) :
-    CFSG.IsElementaryAbelian p (⊥ : Subgroup G) where
-  is_comm := ⟨fun x y => by
-    have hx : x = 1 := Subtype.ext (Subgroup.mem_bot.1 x.2)
-    have hy : y = 1 := Subtype.ext (Subgroup.mem_bot.1 y.2)
-    rw [hx, hy]⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-    have hx : x = 1 := Subtype.ext (Subgroup.mem_bot.1 x.2)
-    rw [hx, one_pow]
-
 theorem isElementaryAbelian_sup_of_commute {G : Type*} [Group G] {p : ℕ} {A D : Subgroup G}
     (hA : CFSG.IsElementaryAbelian p A) (hD : CFSG.IsElementaryAbelian p D)
     (hcomm : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) : CFSG.IsElementaryAbelian p ↥(A ⊔ D) := by
   have hmem : ∀ x ∈ A ⊔ D, ∃ a ∈ A, ∃ d ∈ D, x = a * d := fun x hx =>
-    exists_mul_of_mem_sup_of_commute hcomm hx
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
     congrArg Subtype.val (hA.1.1.1 ⟨a, ha⟩ ⟨a', ha'⟩)
   have hDc : ∀ d ∈ D, ∀ d' ∈ D, d * d' = d' * d := fun d hd d' hd' =>
@@ -123,7 +116,7 @@ theorem natural_iSup_weight (ctx : FamilyCtx H T n F r Lc)
   | empty =>
     have hbot : (⨆ i ∈ (∅ : Finset (Fin r)), U i) = ⊥ := by simp
     rw [hbot]
-    exact ⟨isElementaryAbelian_bot 2, weight_bot _, bot_le⟩
+    exact ⟨Quasithin.BlueprintB2.isElementaryAbelian_bot 2, weight_bot _, bot_le⟩
   | insert j I' hj ih =>
     have hU' : ∀ i ∈ I', IsSylowTwoOf (U i) (Lc i) := fun i hi => hU i (Finset.mem_insert_of_mem hi)
     obtain ⟨ihel, ihw, ihH⟩ := ih hU'
@@ -199,7 +192,7 @@ theorem natural_offender_iff (ctx : FamilyCtx H T n F r Lc)
         · rw [hED, hD, sup_bot_eq]
           simp
       · have hDoff : IsOffender H D :=
-          ⟨hDE.trans hE.1, hD, isElementaryAbelian_of_le hDE hE.2.2.1, hDw.ge⟩
+          ⟨hDE.trans hE.1, hD, Quasithin.BlueprintB2.isElementaryAbelian_of_le hDE hE.2.2.1, hDw.ge⟩
         have hDne : D ≠ E := by
           intro hDE'
           apply hA.2.1
@@ -250,7 +243,7 @@ theorem natural_product_weight (ctx : FamilyCtx H T n F r Lc)
   | empty =>
     have hbot : ((∅ : Finset (Subgroup (V ≃ₗ[ZMod 2] V))).sup id) = ⊥ := by simp
     rw [hbot]
-    exact ⟨isElementaryAbelian_bot 2, weight_bot _, bot_le⟩
+    exact ⟨Quasithin.BlueprintB2.isElementaryAbelian_bot 2, weight_bot _, bot_le⟩
   | insert A s' hAs' ih =>
     have hs' : ∀ A'' ∈ s', IsMinOffender H A'' := fun A'' h =>
       hs A'' (Finset.mem_insert_of_mem h)

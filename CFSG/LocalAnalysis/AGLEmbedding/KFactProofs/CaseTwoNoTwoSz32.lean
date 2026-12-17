@@ -7,6 +7,9 @@ import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 public import CFSG.RankThree.PartOne.Census3.Interface
 import CFSG.LieType.Ree.SuzukiSimple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -109,7 +112,7 @@ theorem kFactCaseTwoNoTwoSz32 :
     exact eF.isSimpleGroup
   have hnc : ∃ a b : K, a * b ≠ b * a :=
     nonabelian_of_simple_of_sq_dvd (q := 5) (by norm_num) (by rw [hSz.card]; norm_num)
-  have hcenter := center_bot_of_simple_nonab hnc
+  have hcenter := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   exact SzNoTwo.eq_bot_of_normalizes hSz
     (fun g hg => Subgroup.mem_bot.1 (hcenter ▸ Subgroup.mem_center_iff.2 fun y => (hg y).symm))
     hOut ht hU hN

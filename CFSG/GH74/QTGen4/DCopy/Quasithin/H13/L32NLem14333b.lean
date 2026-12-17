@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14333b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14333a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +40,7 @@ theorem cent_le_pCoreOf_F4 : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ 
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le S.LV_F4 S.TV_F4
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left
     (fun y hy => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hy, normalizer_le_normalizer_centralizer'' V (hLTV hy)⟩)
+      ⟨Subgroup.le_normalizer hy, normalizer_le_centralizer_normalizer V (hLTV hy)⟩)
     S.isPGroup_cent_sup_F4
 
 theorem zU_le_pCoreOf_F4 : centerOf (fsuU T V) ≤ pCoreOf 2 (L ⊔ T) := by
@@ -84,8 +85,8 @@ theorem X_comm_F4 : ∀ u ∈ conjClosure (centerOf (fsuU T V)) L,
   have hΦ : ∃ y ∈ Z, y ^ 2 ≠ 1 := ⟨d, c.d_mem, by rw [pow_two, c.d_sq]; exact c.z_ne⟩
   have hcomm := S143.Wgen_comm (hS.delta_commute hΦ) (by
     rintro R ⟨⟨h, -, rfl⟩, -⟩ u hu w hw
-    rw [CFSG.QuasithinUnique.BenderBranch.mem_conjugate_iff] at hu hw
-    have hc := zU_comm (fsuU T V) _ hu _ hw
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hu hw
+    have hc := U3.GC137.centerOf_comm_gc (fsuU T V) _ hu _ hw
     calc u * w = h⁻¹ * ((h * u * h⁻¹) * (h * w * h⁻¹)) * h := by group
       _ = h⁻¹ * ((h * w * h⁻¹) * (h * u * h⁻¹)) * h := by rw [hc]
       _ = w * u := by group)
@@ -93,10 +94,10 @@ theorem X_comm_F4 : ∀ u ∈ conjClosure (centerOf (fsuU T V)) L,
       (CFSG.QuasithinUnique.Tight.Delta ⊤ Z S') := by
     refine conjClosure_le fun l hl y hy => Subgroup.subset_closure ?_
     refine ⟨CFSG.conjugate Z l⁻¹, ⟨⟨l⁻¹, Subgroup.mem_top _, rfl⟩, fun w hw => ?_⟩, ?_⟩
-    · rw [CFSG.QuasithinUnique.BenderBranch.mem_conjugate_iff] at hw
+    · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hw
       have := conj_mem_pCoreOf hl (c.zU_le_pCoreOf_F4 hw)
       simpa [mul_assoc] using this
-    · rw [CFSG.QuasithinUnique.BenderBranch.mem_conjugate_iff]
+    · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       simpa [mul_assoc] using hy
   exact fun u hu w hw => hcomm u (hle hu) w (hle hw)
 

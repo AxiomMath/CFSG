@@ -4,16 +4,11 @@ public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CentreTransfer
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13.NPLCLV
-
-theorem not_sq_dvd_20160 {p : ℕ} (hpp : p.Prime) (h5 : 5 ≤ p) : ¬ p ^ 2 ∣ 20160 := by
-  intro hdvd
-  have hle : p ^ 2 ≤ 20160 := Nat.le_of_dvd (by norm_num) hdvd
-  have hp141 : p ≤ 141 := by nlinarith
-  interval_cases p <;> norm_num at hpp <;> norm_num at hdvd
 
 theorem not_dvd_card_ker {H A : Type} [Group H] [Group A] [Finite H]
     (Q : Subgroup H) [Q.Normal] (hQ : IsPGroup 2 Q) (hq : CFSG.IsQuasisimple (H ⧸ Q))
@@ -59,7 +54,7 @@ theorem not_dvd_card_ker {H A : Type} [Group H] [Group A] [Finite H]
     rw [hN, Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hQM] at hc
     exact hc
   have hNZ : N ≤ Subgroup.center (H ⧸ Q) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq N with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq N with h | h
     · exact h
     · exact absurd h hNtop
   have hKidx : φ.ker.index = 20160 := by

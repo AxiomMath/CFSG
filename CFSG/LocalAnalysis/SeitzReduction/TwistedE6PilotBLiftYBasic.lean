@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -134,7 +135,7 @@ theorem exists_coords_eq_map_of_inner_of_classes (hset : StandardSetting G L)
       X = W.map φ'' := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htC := EPilot.mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set φ : C →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
   have hφr : φ.range = L := EPilot.range_subtype_comp_mulEquiv_symm e

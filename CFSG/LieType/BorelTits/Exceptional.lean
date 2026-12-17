@@ -18,7 +18,7 @@ theorem holds_adjointQuotient (τ : Tag) (K : Type) [Field K] [Finite K] (p : �
 theorem holds_of_untwistedChevalleyModel {G : Type} [Group G] {τ : Tag} {p f : ℕ} [Fact p.Prime]
     (h : UntwistedChevalleyModel G τ (p ^ f)) : Holds G p := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  have := charP_of_natCard_eq (K := K) hK
+  have := SectionRank.charP_of_natCard_eq_pow (F := K) hK
   exact (holds_adjointQuotient τ K p).of_mulEquiv e.symm
 
 theorem holds_of_chevalleyExceptionalModel_untwisted {G : Type} [Group G]

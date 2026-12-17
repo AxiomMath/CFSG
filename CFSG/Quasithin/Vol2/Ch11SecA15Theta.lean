@@ -43,12 +43,6 @@ theorem conj_le_of_order_three {M L : Subgroup G}
   refine h3 _ (hy ⟨x, hxL, rfl⟩) ?_
   rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hx3]
 
-theorem three_dvd_two_pow_two_mul_sub_one (n : ℕ) : 3 ∣ 2 ^ (2 * n) - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow 4 1 n
-  rw [one_pow] at this
-  rw [pow_mul]
-  simpa using this
-
 theorem exists_prime_gt_three_dvd {n : ℕ} (hn : 3 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ 3 < p := by
   by_contra hcon

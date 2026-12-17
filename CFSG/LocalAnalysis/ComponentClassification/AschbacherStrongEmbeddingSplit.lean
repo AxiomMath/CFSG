@@ -80,7 +80,7 @@ theorem split_of_pointHullStrongSplit {X : Type*} [Group X] [Finite X] {H : Subg
     have hcu : c = u ^ k := Subtype.ext (by rw [Subgroup.coe_zpow]; exact hcw)
     have hqc : q c ∈ Subgroup.zpowers (q u) ⊓ commutator (L ⧸ CFSG.oddCore L) := by
       refine ⟨Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [hcu, map_zpow]⟩, ?_⟩
-      rw [← commutator_map_quotient (X := L) (CFSG.oddCore L)]
+      rw [← map_commutator_mk (X := L) (CFSG.oddCore L)]
       exact ⟨c, hc, rfl⟩
     rw [hinf] at hqc
     have hc1 : c = 1 := hinj (by rw [map_one]; exact Subgroup.mem_bot.mp hqc)
@@ -116,7 +116,7 @@ theorem split_of_pointHullStrongSplit {X : Type*} [Group X] [Finite X] {H : Subg
       exact Subgroup.mem_top _
     obtain ⟨y, hy, c', hc', hyc⟩ := Subgroup.mem_sup_of_normal_right.mp hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← commutator_map_quotient (X := L) (CFSG.oddCore L)] at hc'
+    rw [← map_commutator_mk (X := L) (CFSG.oddCore L)] at hc'
     obtain ⟨c, hc, rfl⟩ := hc'
     have hxeq : x = u ^ k * c := hinj (by rw [map_mul, map_zpow]; exact hyc.symm)
     have hcB : (c : X) ∈ ⁅L, L⁆ := by

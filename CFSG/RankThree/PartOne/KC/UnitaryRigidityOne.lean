@@ -130,7 +130,7 @@ theorem rigidity_of_orthonormal_eigenbasis (S : PlaneSetup h n p Ahat) (hpq : p 
         torusMat h (b i) (b j) c * ((M : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     intro i j hij
     obtain ⟨x, hx, hx1, μ, hμ, hei, hej⟩ := hpair i j
-    exact torus_comm_of_good_eigenpair S hx (bar_eq_inv_of_pow_eq_one h hpq hμ) (hbON.pair hij)
+    exact torus_comm_of_good_eigenpair S hx (GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hμ) (hbON.pair hij)
       hei hej (not_exceptional_of_three_lt hq) M τ (fun i g hg => hblock x hx hx1 i g hg)
   have hτ : τ = RingEquiv.refl K :=
     tau_eq_one_of_torus h hMunit (hbON.pair h01) (hbON.pair h02)
@@ -180,7 +180,7 @@ theorem rigidity_of_orthonormal_eigenbasis (S : PlaneSetup h n p Ahat) (hpq : p 
     apply Matrix.toLin'.injective
     apply b.ext
     intro j
-    simp only [Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact hall j
   have hself : idForm h n (b i0) (b i0) = 1 := by rw [hbON i0 i0, ite_eq_left rfl]
   have hdn : h.bar d * d = 1 := by

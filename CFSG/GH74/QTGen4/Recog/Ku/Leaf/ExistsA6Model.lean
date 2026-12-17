@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.PolarityE
 public import CFSG.GH74.QTGen4.Recog.Ku.A6ModelC
 public import CFSG.GH74.QTGen4.Recog.Ku.A6ModelE
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -129,7 +130,7 @@ theorem coordinates_C4C5
           rw [A6.zp_one, A6.zp_one]
           exact Subtype.ext (by rw [Subgroup.coe_mul, hzA, hz'A]; exact h1)⟩
     · rintro ⟨a, c, rfl⟩
-      rcases A6.zmod2_cases a with rfl | rfl <;> rcases A6.zmod2_cases c with rfl | rfl <;>
+      rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases c with rfl | rfl <;>
         simp [A6.zp_zero, A6.zp_one, hzA, hz'A]
   obtain ⟨b, hb0, _hb3, hG, hbij, hWcl, hV2cl⟩ :=
     A6.coordinates_of_polar hωA hsq hnd (h.card_kuA hCard) hzA1 hz'A1 hzzA hzz'

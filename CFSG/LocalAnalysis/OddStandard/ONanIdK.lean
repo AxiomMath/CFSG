@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanIdKSet
 public import CFSG.LocalAnalysis.OddStandard.ONanIdInvert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,26 +39,13 @@ variable {G : Type} [Group G] [Finite G] {v1 v2 v3 s t : G} (D : FusCtx G v1 v2 
 
 include D
 
-omit [Finite G] D in
-theorem two_mul_card_le_of_lt {X : Type*} [Group X] [Finite X] {M T : Subgroup X} (hMT : M ≤ T)
-    (hne : M ≠ T) : 2 * Nat.card M ≤ Nat.card T := by
-  have h := relIndex_mul_card (H := M) (K := T)
-  rw [inf_of_le_left hMT] at h
-  have h1 : M.relIndex T ≠ 1 := fun h1 => hne (le_antisymm hMT (relIndex_eq_one.1 h1))
-  have h0 : M.relIndex T ≠ 0 := fun h0 => by
-    rw [h0, zero_mul] at h
-    exact (Nat.card_pos (α := T)).ne' h.symm
-  have h2 : 2 ≤ M.relIndex T := by omega
-  rw [← h]
-  exact Nat.mul_le_mul_right _ h2
-
 theorem card_S1_ge : 32 ≤ Nat.card (liftQ (v1 * v3)
     (alpV v1 v2 v3 ⊔ zpowers (invRep v1 v2 v3 s t 3))) := by
   have H := D.invSettingK
   have hne : liftQ (v1 * v3) (alpV v1 v2 v3) ≠
       liftQ (v1 * v3) (alpV v1 v2 v3 ⊔ zpowers (invRep v1 v2 v3 s t 3)) := fun h =>
     H.jC (h ▸ H.jS)
-  have := two_mul_card_le_of_lt H.CS hne
+  have := two_mul_card_le_of_le_of_ne H.CS hne
   rw [D.card_C] at this
   omega
 
@@ -145,7 +133,7 @@ theorem isSylowOf_Sb_w {w : G} (hw : w = v1 ^ 2 ∨ w = v2 ^ 2)
   · rw [hMT']; exact hT
   exfalso
   have hcardM : 32 ≤ Nat.card M := D.card_S1_ge.trans (Subgroup.card_le_of_le hS1M)
-  have hcardT := two_mul_card_le_of_lt hMT hMT'
+  have hcardT := two_mul_card_le_of_le_of_ne hMT hMT'
   obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf D.isSylowOf_Sb le_top hT.isPGroup
   set T' := T.map (MulAut.conj c).toMonoidHom with hT'
   have hT'le : T' ≤ Sb := by
@@ -354,7 +342,7 @@ theorem isSylowOf_S1_normalizer_U :
   · have h : IsSylowOf 2 S1 (normalizer (U : Set (KQ (v1 * v3)))) := by rw [hS1T']; exact hT
     exact h
   exfalso
-  have hcardT := two_mul_card_le_of_lt hS1T hS1T'
+  have hcardT := two_mul_card_le_of_le_of_ne hS1T hS1T'
   have hcardS1 : 32 ≤ Nat.card S1 := D.card_S1_ge
   obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf D.isSylowOf_Sb le_top hT.isPGroup
   set T' := T.map (MulAut.conj c).toMonoidHom with hT'
@@ -455,7 +443,7 @@ theorem isSylowOf_S1_normalizer_U :
       · obtain ⟨ha1, haW⟩ := Finset.mem_erase.1 ha
         have haW' := D.mem_WG.1 haW
         refine ⟨D.V_le_Y (D.W_le_V haW'), D.invSettingK.A_le_U (πQ_mem_liftQ
-          (mem_sup_left haW')), (D.mem_W_iff.1 haW').2, ha1⟩
+          (Subgroup.mem_sup_left haW')), (D.mem_W_iff.1 haW').2, ha1⟩
     obtain ⟨hY, hU, ha2, ha1⟩ := hdata
     have hx2 : ((ĉ * ⟨a, hY⟩ * ĉ⁻¹ : centralizer ({v1 * v3} : Set G)) : G) *
         ((ĉ * ⟨a, hY⟩ * ĉ⁻¹ : centralizer ({v1 * v3} : Set G)) : G) = 1 := by

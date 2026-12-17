@@ -8,17 +8,10 @@ namespace CFSG.StandardType.FF81.CentA
 
 open Matrix RootFusionLin
 
-private theorem caPair_jGL_eq_single (m : ℕ) :
-    (jGL 1 m : Matrix (BlkIdx 1 m) (BlkIdx 1 m) (ZMod 2)) =
-      1 + Matrix.single (Sum.inl (0 : Fin 1)) (Sum.inr (Sum.inr (0 : Fin 1))) 1 := by
-  ext i j
-  rcases i with iA | iB | iC <;> rcases j with jA | jB | jC <;>
-    simp [jGL, uGL, uMat, blk, Matrix.one_apply, Matrix.single, Fin.ext_iff]
-
 private theorem caPair_jGL_mulVec (m : ℕ) (x : BlkIdx 1 m → ZMod 2) :
     (jGL 1 m : Matrix (BlkIdx 1 m) (BlkIdx 1 m) (ZMod 2)) *ᵥ x =
       x + x (Sum.inr (Sum.inr (0 : Fin 1))) • Pi.single (Sum.inl (0 : Fin 1)) 1 := by
-  rw [caPair_jGL_eq_single, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
+  rw [caTr_jGL_eq_one_add, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
   congr 1
   ext i
   simp

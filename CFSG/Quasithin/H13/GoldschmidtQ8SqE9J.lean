@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Odd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.Quasithin.H13.Q8SqE9
 open QuaternionGroup Subgroup
 
 variable {G : Type*} [Group G] {A B : Subgroup G}
-
-theorem mem_sup_zpowers_iff {y : G} (hy : y ∈ normalizer (A : Set G)) {x : G} :
-    x ∈ A ⊔ zpowers y ↔ ∃ a ∈ A, ∃ c : ℤ, x = a * y ^ c := by
-  have h1 := Subgroup.coe_mul_of_right_le_normalizer_left A (zpowers y) (zpowers_le.mpr hy)
-  rw [← SetLike.mem_coe, h1, Set.mem_mul]
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    obtain ⟨c, rfl⟩ := mem_zpowers_iff.mp hb
-    exact ⟨a, ha, c, rfl⟩
-  · rintro ⟨a, ha, c, rfl⟩
-    exact ⟨a, ha, y ^ c, mem_zpowers_iff.mpr ⟨c, rfl⟩, rfl⟩
 
 theorem pow_three_zpow {y : G} (hy3 : orderOf y = 3) (c : ℤ) : (y ^ c) ^ 3 = 1 := by
   have h3 : y ^ 3 = 1 := hy3 ▸ pow_orderOf_eq_one y
@@ -46,7 +36,7 @@ theorem card_J (h : Cfg A B) {y : G} (hy3 : orderOf y = 3) (hy : y ∈ normalize
 theorem mem_A_of_sq_mem (h : Cfg A B) {y : G} (hy3 : orderOf y = 3)
     (hy : y ∈ normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ zpowers y) (hx2 : x * x ∈ A) :
     x ∈ A := by
-  obtain ⟨a, ha, c, rfl⟩ := (mem_sup_zpowers_iff hy).mp hx
+  obtain ⟨a, ha, c, rfl⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff hy).mp hx
   have hN : y ^ c ∈ normalizer (A : Set G) := Subgroup.zpow_mem _ hy c
   have ha'' : y ^ c * a * (y ^ c)⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hN a).mp ha
   have h2 : (y ^ c) ^ 2 ∈ A := by
@@ -78,7 +68,7 @@ theorem J_unique_involution (h : Cfg A B) {y : G} (hy3 : orderOf y = 3)
 theorem J_centralizer (h : Cfg A B) {y : G} (hy3 : orderOf y = 3)
     (hy : y ∈ normalizer (A : Set G)) (hyc : ∃ a ∈ A, y * a ≠ a * y) {x : G}
     (hx : x ∈ A ⊔ zpowers y) (hc : ∀ m ∈ A, x * m = m * x) : x = 1 ∨ x = h.z := by
-  obtain ⟨a, ha, c, rfl⟩ := (mem_sup_zpowers_iff hy).mp hx
+  obtain ⟨a, ha, c, rfl⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff hy).mp hx
   have hax : ∀ m ∈ A, y ^ c * m * (y ^ c)⁻¹ = m ∨ y ^ c * m * (y ^ c)⁻¹ = m⁻¹ := by
     intro m hm
     have h1 : a * y ^ c * m = m * (a * y ^ c) := hc m hm

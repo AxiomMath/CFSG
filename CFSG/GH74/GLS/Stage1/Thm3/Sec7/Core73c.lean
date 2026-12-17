@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Core73
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +27,7 @@ theorem data_of_quat [Finite G] {X W : Subgroup G} {z : G} (hX2 : IsPGroup 2 ↥
   have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.2 hNZ.out
   have hzaN : z = a ^ N := hQG.eq_aN_of_involution hN1 hgen hz hz2 hz1
   have h16 : 16 ≤ Nat.card ↥X := by
-    have := A.card_eq_two_mul_of_relIndex_two hWX hi
+    have := card_of_relIndex_two hWX hi
     omega
   have h4 : 4 ∣ N := A.four_dvd_of_card hX2 e h16
   exact ⟨a, b, N, hQG, haX, hbX, hgen, hzaN, h4, Nat.le_of_dvd (Nat.pos_of_ne_zero hNZ.out) h4,
@@ -80,7 +85,7 @@ theorem sq_not_mem_zpowers {z w : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) (hw : w *
     w ∉ zpowers z := by
   intro h
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h
-  rcases B.zpow_of_sq_eq_one hz2 k with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h1 | h1
   · rw [← hk, h1] at hw
     exact hz1 (by simpa using hw.symm)
   · rw [← hk, h1] at hw
@@ -106,7 +111,7 @@ theorem exists_g [Finite G] (Y : Subgroup G) (hYS : Y ≤ S) (hY2 : Y.relIndex S
   have hvY : v₁ * v₂ ∉ Y := by
     intro h
     apply hv₂Y
-    have := Y.mul_mem (Y.inv_mem (hPY (mem_sup_left hv₁))) h
+    have := Y.mul_mem (Y.inv_mem (hPY (Subgroup.mem_sup_left hv₁))) h
     simpa using this
   have hcomm : v₂ * v₁ = v₁ * v₂ := c.Q₁P₁ v₂ hv₂ v₁ hv₁
   have hv2 : (v₁ * v₂) * (v₁ * v₂) = 1 := by
@@ -118,13 +123,13 @@ theorem exists_g [Finite G] (Y : Subgroup G) (hYS : Y ≤ S) (hY2 : Y.relIndex S
   refine ⟨g, hgC, ?_⟩
   have hz1 : g⁻¹ * z * g ≠ z := by
     intro hgz
-    have hv : v₁ * v₂ ∈ P₁ ⊔ Q₁ := (P₁ ⊔ Q₁).mul_mem (mem_sup_left hv₁) (mem_sup_right hv₂)
+    have hv : v₁ * v₂ ∈ P₁ ⊔ Q₁ := (P₁ ⊔ Q₁).mul_mem (Subgroup.mem_sup_left hv₁) (Subgroup.mem_sup_right hv₂)
     have hvn : v₁ * v₂ ∉ P₂ ⊔ Q₂ := by
       intro h
       have h1 : v₂ ∈ P₂ ⊔ Q₂ := by
         have e : v₂ = v₁⁻¹ * (v₁ * v₂) := by group
         rw [e]
-        exact (P₂ ⊔ Q₂).mul_mem ((P₂ ⊔ Q₂).inv_mem (mem_sup_right (c.P₁Q₂ hv₁))) h
+        exact (P₂ ⊔ Q₂).mul_mem ((P₂ ⊔ Q₂).inv_mem (Subgroup.mem_sup_right (c.P₁Q₂ hv₁))) h
       exact hv₂P (c.Q₁_inf_PQ₂ ⟨h1, hv₂⟩)
     rcases c.mix _ hv hvn g hgz (hYS hgY) with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact h2 ((hnm _ hgY).1 h1)
@@ -165,7 +170,7 @@ theorem pass [Finite G] {T : Subgroup G} {w g v : G} (hTcyc : IsCyclic ↥T) (hT
           _ = x := by rw [hw2, h1]; group
       rw [this] at hu
       rw [hu]; exact T.inv_mem hx
-  have h1 := A.card_sup_mul_card_inf hwn
+  have h1 := Sec4.M.card_sup_mul_card_inf hwn
   have hw1 : w ≠ 1 := fun h => hwT (h ▸ T.one_mem)
   have hord : orderOf w = 2 := orderOf_eq_prime (by simpa [pow_two] using hw2) hw1
   have hcw : Nat.card ↥(zpowers w) = 2 := by rw [Nat.card_zpowers, hord]
@@ -174,7 +179,7 @@ theorem pass [Finite G] {T : Subgroup G} {w g v : G} (hTcyc : IsCyclic ↥T) (hT
     rintro x ⟨hxT, hxw⟩
     rw [Subgroup.mem_bot]
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hxw
-    rcases B.zpow_of_sq_eq_one hw2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hw2 k with h | h
     · exact h
     · exfalso; apply hwT; rw [← h]; exact hxT
   rw [hbot, Subgroup.card_bot, hcw] at h1

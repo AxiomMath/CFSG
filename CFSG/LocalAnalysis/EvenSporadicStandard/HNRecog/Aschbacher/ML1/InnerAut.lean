@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_conj_of_forall_mul_inv_mem_center {Q : Type} [Group Q] [Finite Q]
       polar_extraspecialQuadForm_apply, hℓV] at h
     have h' : ind ⁅q₀, x⁆ = ind (γ x * x⁻¹) := h
     by_contra hne
-    have hc1 : ⁅q₀, x⁆ ∈ center Q := commutatorElement_mem_center hE q₀ x
+    have hc1 : ⁅q₀, x⁆ ∈ center Q := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hE q₀ x
     by_cases ha : γ x * x⁻¹ = 1
     · rw [ha, ind_one, ind_eq_zero_iff] at h'
       exact hne (ha.trans h'.symm)

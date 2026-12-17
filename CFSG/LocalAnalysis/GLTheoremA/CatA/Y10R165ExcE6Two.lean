@@ -6,14 +6,15 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQChoice
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
 public import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_diagonalization_of_orderOf {p : ℕ} [Fact p.Prime] (hp : p ≠ 2
     have h2 : x * x = 1 := by
       nth_rewrite 2 [h]
       exact mul_inv_cancel₀ hx0
-    exact hx1 (F4Pilot.eq_one_of_sq_eq_one_of_charTwo (by rwa [sq]))
+    exact hx1 (gmb_eq_one_of_sq_eq_one (by rwa [sq]))
   set l : K₂ˣ := Units.mk0 x hx0 with hldef
   have hlx : (l : K₂) = x := rfl
   set A₂ : SL2 K₂ := Matrix.SpecialLinearGroup.map (algebraMap K K₂) A with hA₂
@@ -98,7 +99,7 @@ theorem exists_diagonalization_of_orderOf {p : ℕ} [Fact p.Prime] (hp : p ≠ 2
     have hHSL : (HSL l : SL2 K₂) ^ p = 1 := by
       rw [← hP, show P⁻¹ * A₂ * P = P⁻¹ * A₂ * P⁻¹⁻¹ by rw [inv_inv], conj_pow, hA₂p]
       simp
-    rw [F4Pilot.HSL_pow] at hHSL
+    rw [RankThree.PartOne.KEXC.HSL_pow_eq] at hHSL
     refine Units.ext ?_
     rw [Units.val_pow_eq_pow_val, Units.val_one]
     have h := congrArg (fun g : SL2 K₂ => (g : Matrix (Fin 2) (Fin 2) K₂) 0 0) hHSL
@@ -207,7 +208,7 @@ private theorem mu_pow_card_add_one {A : SL2 K} {C : Subgroup (SL2 K)}
   have hdetK : x ^ 2 + x * y * Matrix.trace (A : Matrix (Fin 2) (Fin 2) K) + y ^ 2 = 1 := by
     have h := (B : SL2 K).2
     rw [hxy] at h
-    rw [CFSG.RankThree.LinearTwo.det_smul_one_add_smul, A.2, mul_one] at h
+    rw [det_smul_one_add_smul, A.2, mul_one] at h
     exact h
   have hdetK₂ : (algebraMap K K₂ x) ^ 2 + algebraMap K K₂ x * algebraMap K K₂ y *
       algebraMap K K₂ (Matrix.trace (A : Matrix (Fin 2) (Fin 2) K)) +
@@ -296,7 +297,7 @@ theorem centralizer_sl2_eq_of_isCyclic_of_mem {p : ℕ} [Fact p.Prime] (hp : p �
       have hcc : (c • (1 : Matrix (Fin 2) (Fin 2) K)).det = c * c := by
         simp [sq]
       rwa [hcc] at h
-    have hc1 : c = 1 := F4Pilot.eq_one_of_sq_eq_one_of_charTwo (by rwa [sq])
+    have hc1 : c = 1 := gmb_eq_one_of_sq_eq_one (by rwa [sq])
     have hA1 : A = 1 := by
       refine Subtype.ext ?_
       rw [hc, hc1, one_smul, Matrix.SpecialLinearGroup.coe_one]
@@ -382,7 +383,7 @@ theorem exists_mem_mul_of_commute_nonsplit_of_descent_of_orderOf
         have h2' : (l : K₂) * (l : K₂) = 1 := by
           have := congrArg Units.val h2
           simpa [Units.val_pow_eq_pow_val, sq] using this
-        exact F4Pilot.eq_one_of_sq_eq_one_of_charTwo (by simpa [sq] using h2')
+        exact gmb_eq_one_of_sq_eq_one (by simpa [sq] using h2')
       exact Units.ext hv
     have hle : orderOf l ≤ p := Nat.le_of_dvd (Fact.out (p := p.Prime)).pos hdvd
     omega

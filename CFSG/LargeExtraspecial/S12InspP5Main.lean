@@ -7,6 +7,7 @@ public import CFSG.LargeExtraspecial.S12InspP4Res
 public import CFSG.LargeExtraspecial.S12InspFamDO
 public import CFSG.LargeExtraspecial.S12InspP4U
 public import CFSG.LargeExtraspecial.S12InspXMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

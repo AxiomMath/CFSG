@@ -39,10 +39,6 @@ theorem single_mem_S2set : ∀ j : Fin Tag.E8.rank, j.val < 4 →
     (Pi.single j 1 : Fin Tag.E8.rank → ℤ) ∈ e8ListA ∧
       (-Pi.single j 1 : Fin Tag.E8.rank → ℤ) ∈ e8ListA := by decide +kernel
 
-theorem single_mem_S1set' : ∀ j : Fin Tag.E8.rank, j.val = 5 ∨ j.val = 6 ∨ j.val = 7 →
-    (Pi.single j 1 : Fin Tag.E8.rank → ℤ) ∈ e8ListB ∧
-      (-Pi.single j 1 : Fin Tag.E8.rank → ℤ) ∈ e8ListB := by decide +kernel
-
 @[expose] def w5 : WeylGroup Tag.E8 := (coxeterSystem Tag.E8).wordProd leviWord5
 
 @[expose] def w6 : WeylGroup Tag.E8 := (coxeterSystem Tag.E8).wordProd leviWord6

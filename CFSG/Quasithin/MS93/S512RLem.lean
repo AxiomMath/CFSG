@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Quasithin.MS93.S512TStmt
 public import CFSG.Quasithin.MS93.S512TThree
 public import CFSG.Quasithin.MS93.S512ZBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -43,32 +45,13 @@ theorem relIndex_le_card_commutator (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k
       Nat.card ↥⁅S5.uSub h.le L δ, E⁆ := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   rw [S5B.relIndex_centralizer_smul h g hE₀M, S5B.uSub_smul h.le hLn, S5B.uSub_baseA h,
     ← Subgroup.map_commutator, ← imM_commutator h.le (Uq_le h.L_le) hE₀M,
     Subgroup.card_map_of_injective (MulAut.conj g).injective,
-    S5B.card_imM h.le (commutator_le_of_le (Uq_le h.L_le) hE₀M)]
+    S33.card_imM h.le (commutator_le_M (Uq_le h.L_le) hE₀M)]
   exact relIndex_le_card_commutator_M h hd hE₀M
-
-omit [Finite G] in
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  refine le_antisymm (le_inf (Subgroup.centralizer_le fun x hx => Subgroup.mem_sup_left hx)
-    (Subgroup.centralizer_le fun x hx => Subgroup.mem_sup_right hx)) ?_
-  rintro x ⟨hA, hB⟩
-  have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      rintro z rfl
-      exact (Subgroup.mem_centralizer_iff.1 hA y hy).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      rintro z rfl
-      exact (Subgroup.mem_centralizer_iff.1 hB y hy).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (Subgroup.mem_centralizer_iff.1 (hle hy) x rfl).symm
 
 theorem zm_smul_le_nclStab (h : PUHyp M T L) {y : (puAmalgam h.le).Universal}
     (hy : y ∈ stab _ (baseA (puAmalgam h.le))) (γ : Vtx (puAmalgam h.le)) :

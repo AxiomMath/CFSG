@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Pull
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -100,7 +102,7 @@ theorem mem_of_sq_mem {β : G} (hβL : β ∈ L) (hβ3 : orderOf β = 3)
       rw [h1]
       exact ih
   have hra : r * a = a * r := by
-    have := conj_aut_apply r b
+    have := conj_apply_eq r b
     rw [hrb] at this
     have h2 : a = r * a * r⁻¹ := this
     calc r * a = (r * a * r⁻¹) * r := by group
@@ -163,7 +165,7 @@ theorem mem_of_sq_mem {β : G} (hβL : β ∈ L) (hβ3 : orderOf β = 3)
     rw [h2]
     group
   rw [this]
-  exact mul_mem (mem_sup_left l.2) (inv_mem (mem_sup_right (zpow_mem (mem_zpowers z) m)))
+  exact mul_mem (Subgroup.mem_sup_left l.2) (inv_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers z) m)))
 
 end PullHyp
 

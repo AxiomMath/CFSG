@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutBase
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.RankThree.PartTwo.Sec4.Item47Native
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public section
 

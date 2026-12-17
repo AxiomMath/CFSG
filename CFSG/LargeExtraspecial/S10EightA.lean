@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10Six
 public import CFSG.LargeExtraspecial.S10Dec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,34 +30,26 @@ theorem IsOp.eq {R K₁ K₂ : Subgroup X} (h₁ : IsOp p R K₁) (h₂ : IsOp p
   le_antisymm (h₂.le_of K₁ h₁.le h₁.isPGroup h₁.conj_mem)
     (h₁.le_of K₂ h₂.le h₂.isPGroup h₂.conj_mem)
 
-theorem mem_map_conj_iff {K : Subgroup X} {m x : X} :
-    x ∈ K.map (MulAut.conj m).toMonoidHom ↔ m⁻¹ * x * m ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨_, hx, by simp [mul_assoc]⟩
-
 theorem IsOp.map_conj {R K : Subgroup X} (h : IsOp p R K) (m : X) :
     IsOp p (R.map (MulAut.conj m).toMonoidHom) (K.map (MulAut.conj m).toMonoidHom) where
   le := Subgroup.map_mono h.le
   isPGroup := h.isPGroup.map _
   conj_mem := by
     intro r hr k hk
-    rw [mem_map_conj_iff] at hr hk ⊢
+    rw [mem_map_conj_iff'] at hr hk ⊢
     have := h.conj_mem _ hr _ hk
     simpa [mul_assoc] using this
   le_of := by
     intro H hHR hH hHn x hx
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     refine h.le_of (H.map (MulAut.conj m⁻¹).toMonoidHom) (fun y hy => ?_) (hH.map _)
       (fun r hr y hy => ?_) ⟨x, hx, by simp⟩
-    · rw [mem_map_conj_iff, inv_inv] at hy
-      have := mem_map_conj_iff.mp (hHR hy)
+    · rw [mem_map_conj_iff', inv_inv] at hy
+      have := mem_map_conj_iff'.mp (hHR hy)
       simpa [mul_assoc] using this
-    · rw [mem_map_conj_iff, inv_inv] at hy ⊢
+    · rw [mem_map_conj_iff', inv_inv] at hy ⊢
       have hr' : m * r * m⁻¹ ∈ R.map (MulAut.conj m).toMonoidHom :=
-        mem_map_conj_iff.mpr (by simpa [mul_assoc] using hr)
+        mem_map_conj_iff'.mpr (by simpa [mul_assoc] using hr)
       have := hHn _ hr' _ hy
       simpa [mul_assoc] using this
 

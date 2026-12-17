@@ -22,7 +22,7 @@ theorem tightly_embedded_point_hull_eq_normalClosure (z : G) :
     simp only [Set.mem_singleton_iff, exists_eq_left]
   change Subgroup.closure (involutionPointClass z) =
     Subgroup.closure (Group.conjugatesOfSet ({z} : Set G))
-  rw [hclass, localPointHullClass_eq_conjugatesOf]
+  rw [hclass, ShultStronglyClosedTI.localInduction_pointClass_eq_conjugatesOf]
 
 variable [Finite G]
 

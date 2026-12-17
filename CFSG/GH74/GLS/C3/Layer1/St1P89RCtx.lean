@@ -104,7 +104,7 @@ theorem B_inf_inn [Finite G] :
     exact H.sylowP
   have hSyl : IsSylowOf 2 (((T ⊓ K).subgroupOf (centralizer ({u} : Set G))).map
       (Back.actHom H.KN)) (innAut (kBar K)) := by
-    have := isSylowOf_map_hom (Back.actHom H.KN) hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (Back.actHom H.KN) hSylK
     rwa [map_actHom_K H.KC H.KN] at this
   have hPT : (T ⊓ K).subgroupOf (centralizer ({u} : Set G)) ≤
       T.subgroupOf (centralizer ({u} : Set G)) := fun a ha =>
@@ -135,7 +135,7 @@ theorem sylow_Pbar [Finite G] : IsSylowOf 2 (H.B ⊓ innAut (kBar K)) (innAut (k
       inf_eq_left.2 H.P_le_C, inf_eq_left.2 H.KC]
     exact H.sylowP
   rw [H.B_inf_inn]
-  have := isSylowOf_map_hom (Back.actHom H.KN) hSylK
+  have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (Back.actHom H.KN) hSylK
   rwa [map_actHom_K H.KC H.KN] at this
 
 include H in

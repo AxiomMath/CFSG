@@ -18,7 +18,7 @@ theorem commV_inf_fixV_le_of_conj {S B : Subgroup (MulAut V)} {g : MulAut V} (hg
   intro y hy
   have hyB : y ∈ fixV B := hBq hy.1
   have hgy : g y = y := by
-    have : y ∈ fixV (S ⊔ B) := by rw [fixV_sup]; exact ⟨hy.2, hyB⟩
+    have : y ∈ fixV (S ⊔ B) := by rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]; exact ⟨hy.2, hyB⟩
     exact this g hg
   have hmap : commV B = (commV S).map g.toMonoidHom := by
     rw [hB]
@@ -47,7 +47,7 @@ theorem mSet_subset_of_comm_ne_bot {P : Subgroup (MulAut V)}
   obtain ⟨⟨y, hym⟩, hne⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hy
   have hy1 : y ≠ 1 := fun e => hne (Subtype.ext e)
   have hbB : commV (Subgroup.zpowers b) ≤ commV B :=
-    B19.commV_mono (Subgroup.zpowers_le.2 hb)
+    H13.Mat.commV_mono_mat (Subgroup.zpowers_le.2 hb)
   have hyS : y ∈ commV S :=
     commV_inf_fixV_le_of_conj hg (h.quad B hB) hBg ⟨hbB hym.1, hym.2⟩
   obtain ⟨T', hST', hT'⟩ := h.exists_conj hp hS.2.1 hSM'
@@ -57,7 +57,7 @@ theorem mSet_subset_of_comm_ne_bot {P : Subgroup (MulAut V)}
   have hEq : IsQuadratic (⨆ X ∈ dInter D T', X : Subgroup (MulAut V)) :=
     (four_seven hT'.toHyp41 hT'.syl).2
   have hyE : y ∈ fixV (⨆ X ∈ dInter D T', X : Subgroup (MulAut V)) :=
-    hEq (B19.commV_mono hSE hyS)
+    hEq (H13.Mat.commV_mono_mat hSE hyS)
   set Y : Subgroup V := fixV (⨆ X ∈ dInter D T', X : Subgroup (MulAut V)) ⊓
     commV (Subgroup.zpowers b) with hY
   have hyY : y ∈ Y := ⟨hyE, hym.1⟩
@@ -133,7 +133,7 @@ theorem exists_comm_sylow {P : Subgroup (MulAut V)}
   have hS₀B : mSet P M S₀ = mSet P M B := by
     refine hM S₀ hS₀ b₀ hb₀ hb₀1 fun hbot => hv₀ ?_
     have hmem : b₀ v * v⁻¹ ∈ commV (Subgroup.zpowers b₀) ⊓ fixV S₀ :=
-      ⟨G6.mem_commV_of_mem (Subgroup.mem_zpowers b₀) v, hv₀S⟩
+      ⟨AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers b₀) v, hv₀S⟩
     rw [hbot] at hmem
     exact Subgroup.mem_bot.1 hmem
   have hB' : ∀ b ∈ B, ∀ w : V, b w * w⁻¹ ∈ fixV S₀ := by
@@ -145,7 +145,7 @@ theorem exists_comm_sylow {P : Subgroup (MulAut V)}
       obtain ⟨S, hS, hvS⟩ := hSL.exists_sylow_mem_fixV hn1 hG (b w * w⁻¹)
       have hne : commV (Subgroup.zpowers b) ⊓ fixV S ≠ ⊥ := fun hbot => h1 (by
         have hmem : b w * w⁻¹ ∈ commV (Subgroup.zpowers b) ⊓ fixV S :=
-          ⟨G6.mem_commV_of_mem (Subgroup.mem_zpowers b) w, hvS⟩
+          ⟨AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers b) w, hvS⟩
         rw [hbot] at hmem
         exact Subgroup.mem_bot.1 hmem)
       have heq := hM S hS b hb hb1 hne
@@ -170,7 +170,7 @@ theorem exists_comm_sylow {P : Subgroup (MulAut V)}
       exact ⟨u, hu, rfl⟩
     have h2 : g₀ (g₀ u) = g₀ u := by
       have : g₀ u ∈ fixV (S₀ ⊔ B) := by
-        rw [fixV_sup]
+        rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
         exact ⟨hcB h1, hcBq h1⟩
       exact this g₀ hg₀
     have h3 : g₀ u = u := g₀.injective h2
@@ -182,7 +182,7 @@ theorem exists_comm_sylow {P : Subgroup (MulAut V)}
     simp only [MulAut.mul_apply]
     have hxa : a (b v * v⁻¹) = b v * v⁻¹ := hB' b hb v a ha
     have hyb : b (a v * v⁻¹) = a v * v⁻¹ :=
-      (hcBq (hSB (G6.mem_commV_of_mem ha v))) b hb
+      (hcBq (hSB (AGLEmbeddingD2.GN.mem_commV_gen' ha v))) b hb
     have hbv : b v = (b v * v⁻¹) * v := by group
     have hav : a v = (a v * v⁻¹) * v := by group
     calc a (b v) = a ((b v * v⁻¹) * v) := by rw [← hbv]

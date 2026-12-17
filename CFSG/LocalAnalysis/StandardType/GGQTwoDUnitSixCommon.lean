@@ -15,13 +15,6 @@ open CFSG.Assembly CFSG.ClassicalInvolution.Phan
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem ggQTwoDUnitSix_coordBlockSU_mono {n : ℕ} {S T : Finset (Fin n)} (hST : S ⊆ T) :
-    coordBlockSU K 2 1 S ≤ coordBlockSU K 2 1 T := by
-  intro g hg
-  rw [mem_coordBlockSU_iff] at hg ⊢
-  intro i j hij
-  exact hg i j (hij.imp (fun h hi => h (hST hi)) (fun h hj => h (hST hj)))
-
 theorem ggQTwoDUnitSix_coordBlockSU_erase_inf {n : ℕ} (a c : Fin n) :
     coordBlockSU K 2 1 (Finset.univ.erase c) ⊓ coordBlockSU K 2 1 (Finset.univ.erase a) =
       coordBlockSU K 2 1 ((Finset.univ.erase c).erase a) := by

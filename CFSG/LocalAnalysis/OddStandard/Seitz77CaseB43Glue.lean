@@ -51,7 +51,7 @@ theorem psi_inj : Function.Injective (P.psi e) := by
   exact Prod.ext (e.symm.injective h1') (e.symm.injective (Subtype.ext h3))
 
 theorem exists_psi_eq {s : G} (hs : s ∈ A ⊔ B) : ∃ p : U × U, P.psi e p = s := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_forall_comm (O := A) (E := B) P.comm hs
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := A) (C := B) P.comm hs
   have hb' : t * b * t⁻¹ ∈ A := P.swap₂ b hb
   refine ⟨(e ⟨a, ha⟩, e ⟨t * b * t⁻¹, hb'⟩), ?_⟩
   rw [psi_apply]
@@ -106,7 +106,7 @@ theorem SwapPair.decomp_eq {G : Type} [Group G] {A B A' B' : Subgroup G} {t : G}
     (hcard : Nat.card ↥A' = 64) (hsup : A' ⊔ B' = A ⊔ B)
     (hxA' : ∀ a ∈ A', x * a * x⁻¹ ∈ A') : A' = A ∨ A' = B := by
   have hinj : Function.Injective (P.psi e) := P.psi_inj e
-  have hA'S : ∀ y ∈ A', y ∈ A ⊔ B := fun y hy => hsup ▸ mem_sup_left hy
+  have hA'S : ∀ y ∈ A', y ∈ A ⊔ B := fun y hy => hsup ▸ Subgroup.mem_sup_left hy
   let 𝒜 : Subgroup (↥(unipAll k) × ↥(unipAll k)) := A'.comap (P.psi e)
   have hmem : ∀ p, p ∈ 𝒜 ↔ P.psi e p ∈ A' := fun p => Iff.rfl
   have hrange : A' ≤ (P.psi e).range := by
@@ -133,8 +133,8 @@ theorem SwapPair.decomp_eq {G : Type} [Group G] {A B A' B' : Subgroup G} {t : G}
     exact hxA' _ hg
   have H3 : ∀ u : ↥(unipAll k), ∃ g ∈ 𝒜, ∃ h ∈ 𝒜, u = g.1 * h.2 := by
     intro u
-    have hs : (e.symm u : G) ∈ A' ⊔ B' := hsup ▸ mem_sup_left (e.symm u).2
-    obtain ⟨a', ha', b', hb', hab⟩ := mem_sup_of_forall_comm (O := A') (E := B') P'.comm hs
+    have hs : (e.symm u : G) ∈ A' ⊔ B' := hsup ▸ Subgroup.mem_sup_left (e.symm u).2
+    obtain ⟨a', ha', b', hb', hab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := A') (C := B') P'.comm hs
     have hc : t * b' * t⁻¹ ∈ A' := P'.swap₂ b' hb'
     obtain ⟨g, hg⟩ := P.exists_psi_eq e (hA'S a' ha')
     obtain ⟨h, hh⟩ := P.exists_psi_eq e (hA'S _ hc)

@@ -136,9 +136,9 @@ theorem actsBy_of_maximal (he : e * e = 1) (F : IsFrame e q)
   have hv0 : invN e v = 0 := by
     rw [hv, invN_add, invN_sum]
     simp only [invN_smul]
-    rw [← invN_eq_sum_of_frame he F hno x, vec_add_self]
+    rw [← invN_eq_sum_of_frame he F hno x, Classification.O2Mod.vadd_self]
   have hx : x = v + ∑ j, herm frob (invN e (q j)) x • q j := by
-    rw [hv, add_assoc, vec_add_self, add_zero]
+    rw [hv, add_assoc, Classification.O2Mod.vadd_self, add_zero]
   have hgx : g • x + x = ∑ j, herm frob (invN e (q j)) x • (g • q j + q j) := by
     conv_lhs => rw [hx]
     rw [smul_add, hker v hv0, Finset.smul_sum]
@@ -147,10 +147,10 @@ theorem actsBy_of_maximal (he : e * e = 1) (F : IsFrame e q)
           (v + ∑ j, herm frob (invN e (q j)) x • q j) =
         (v + v) + ∑ j, (herm frob (invN e (q j)) x • g • q j +
           herm frob (invN e (q j)) x • q j) by
-      rw [Finset.sum_add_distrib]; abel, vec_add_self, zero_add]
+      rw [Finset.sum_add_distrib]; abel, Classification.O2Mod.vadd_self, zero_add]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [smul_add]
-  have hgx' : g • x = x + (g • x + x) := by rw [add_comm x, add_assoc, vec_add_self, add_zero]
+  have hgx' : g • x = x + (g • x + x) := by rw [add_comm x, add_assoc, Classification.O2Mod.vadd_self, add_zero]
   rw [hgx', hgx]
   congr 1
   unfold frameMap

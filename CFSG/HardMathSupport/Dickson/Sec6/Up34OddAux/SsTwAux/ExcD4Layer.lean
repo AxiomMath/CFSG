@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.NormGroup
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcTwD4Layer
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -22,14 +23,6 @@ variable {τ : Tag} [E6Sub τ] {L : Type} [Field L] [IsAlgClosed L] {ℓ f : ℕ
 theorem ssTw_cartan_e6Idx {k l : Fin Tag.E6.rank} (h : Tag.E6.cartan k l = 0) :
     τ.cartan (e6Idx k) (e6Idx l) = 0 :=
   (‹E6Sub τ›.cartan_eq k l).trans h
-
-theorem ssTw_formPerm_three {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b) (hbc : b ≠ c)
-    (hac : a ≠ c) :
-    List.formPerm [a, b, c] a = b ∧ List.formPerm [a, b, c] b = c ∧
-      List.formPerm [a, b, c] c = a := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-    simp [List.formPerm_cons_cons, Equiv.swap_apply_def, hab, hac, hbc.symm,
-      hac.symm]
 
 theorem ssBig_d4_std (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hℓ5 : 5 ≤ ℓ) (hf : 1 ≤ f)
     {π : Equiv.Perm (Fin τ.rank)} (hleaf : IsD4LeafPerm π) {n n₁ h : ModGL τ L}

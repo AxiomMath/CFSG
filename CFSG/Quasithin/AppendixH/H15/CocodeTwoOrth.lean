@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H15.CocodeTwoEven
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,9 +16,6 @@ private def ind2 (i j : Fin 8) : Fin 8 → ZMod 2 :=
   fun p => if p = i ∨ p = j then 1 else 0
 
 private def allOnes8 : Fin 8 → ZMod 2 := fun _ => 1
-
-private theorem zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
 
 private theorem ind2_sum_all : ∀ i j : Fin 8, i ≠ j → ∑ p, ind2 i j p = 0 := by
   decide +kernel
@@ -96,10 +94,6 @@ private theorem ofAdd_sum {ι : Type*} (s : Finset ι) (f : ι → Fin 6 → ZMo
           Multiplicative.ofAdd (f a) * Multiplicative.ofAdd (∑ i ∈ s, f i) from rfl]
       rw [ih]
 
-private theorem mult_sq_one (v : Multiplicative (Fin 6 → ZMod 2)) : v ^ 2 = 1 := by
-  revert v
-  decide +kernel
-
 private def qB : LinearMap.BilinForm (ZMod 2) (Fin 6 → ZMod 2) :=
   LinearMap.mk₂ (ZMod 2)
     (fun x y => x 0 * y 1 + x 1 * y 0 + x 2 * y 3 + x 3 * y 2 + x 4 * y 5 + x 5 * y 4)
@@ -143,7 +137,7 @@ theorem card_le_eight_of_singular {I : Subgroup (Multiplicative (Fin 6 → ZMod 
         exact I.mul_mem hx hy
       smul_mem' := by
         intro c x hx
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp
         · simpa using hx }
   have hcardWI : Nat.card W = Nat.card I := by
@@ -186,7 +180,7 @@ theorem rk_le_three_of_avoid {I : Subgroup (Multiplicative (Fin 6 → ZMod 2))}
     rk ↥I ≤ 3 := by
   have hsing : ∀ x ∈ I, qPlus6 (Multiplicative.toAdd x) = 0 := by
     intro x hx
-    rcases zmod2_eq_zero_or_one (qPlus6 (Multiplicative.toAdd x)) with hq | hq
+    rcases zmod2_cases (qPlus6 (Multiplicative.toAdd x)) with hq | hq
     · exact hq
     · exfalso
       obtain ⟨p, q, hpq, hpqx⟩ := exists_evPair_of_qPlus6 hq
@@ -194,7 +188,7 @@ theorem rk_le_three_of_avoid {I : Subgroup (Multiplicative (Fin 6 → ZMod 2))}
       rw [hpqx]
       rfl
   have hcard : Nat.card I = 2 ^ rk ↥I :=
-    card_eq_two_pow (V := Multiplicative (Fin 6 → ZMod 2)) mult_sq_one I
+    card_eq_two_pow (V := Multiplicative (Fin 6 → ZMod 2)) pow_two_eq_one6 I
   have hle8 : Nat.card I ≤ 8 := card_le_eight_of_singular hsing
   have hpow : 2 ^ rk ↥I ≤ 2 ^ 3 := by
     rw [← hcard]
@@ -207,7 +201,7 @@ theorem rk_le_four_of_avoid_zero {I : Subgroup (Multiplicative (Fin 6 → ZMod 2
   by_contra hcon
   have hlt : 4 < rk ↥I := by omega
   have hcardI : Nat.card I = 2 ^ rk ↥I :=
-    card_eq_two_pow (V := Multiplicative (Fin 6 → ZMod 2)) mult_sq_one I
+    card_eq_two_pow (V := Multiplicative (Fin 6 → ZMod 2)) pow_two_eq_one6 I
   have hVcard : Nat.card (Multiplicative (Fin 6 → ZMod 2)) = 64 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative]
     simp [ZMod.card]
@@ -235,7 +229,7 @@ theorem rk_le_four_of_avoid_zero {I : Subgroup (Multiplicative (Fin 6 → ZMod 2
     have hk7 : k ^ 7 = k := by
       have h6 : k ^ 6 = 1 := by
         change k ^ (2 * 3) = 1
-        rw [pow_mul, mult_sq_one k, one_pow]
+        rw [pow_mul, pow_two_eq_one6 k, one_pow]
       calc k ^ 7 = k ^ 6 * k := by
               change k ^ (6 + 1) = k ^ 6 * k
               rw [pow_succ]

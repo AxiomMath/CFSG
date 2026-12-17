@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4HomoResT0Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,7 +75,7 @@ theorem false_of_mem_centralizer_rightConjugate
       (⟨t₁, htC⟩ : (C ⊓ C.map (MulAut.conj y⁻¹).toMonoidHom : Subgroup G))
     rw [h2] at h3
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h3)
-  obtain ⟨k, hk, l, hl, hkl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer
+  obtain ⟨k, hk, l, hl, hkl⟩ := gmh_exists_mul_of_mem_sup
     h.centralizer_le_normalizer (by rw [sup_comm]; exact ht₁LK)
   have hlK : l ∉ centralizer (L : Set G) := fun hlK => ht₁K (hkl ▸ mul_mem hk hlK)
   have hkl' : l * k = k * l := mem_centralizer_iff.mp hk l hl
@@ -127,7 +128,7 @@ theorem false_of_mem_centralizer_rightConjugate
     rw [show l₁⁻¹ * (l₁ * a * l₁⁻¹) * l₁⁻¹⁻¹ = a by group]
     exact ha
   have hP3' := h.card_le_two_mul_inf_rightConjugate_of_conj hf e h313 hy hx1 hxx
-    (isElemAbelian_of_le hA'el inf_le_left) hroot inf_le_right
+    (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA'el inf_le_left) hroot inf_le_right
   have hE'3 : 3 ≤ Nat.card (A' ⊓ centralizer ({x} : Set G) : Subgroup G) := by
     by_contra hlt
     push Not at hlt

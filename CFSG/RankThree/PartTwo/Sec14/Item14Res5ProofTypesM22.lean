@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,25 +30,7 @@ open CFSG.RankThree.PartTwo.KFacts.KP4
 theorem map_V_eq {τ : MulAut G22} {i : Fin 4} (hτ : τ (lineE i) = lineE i) :
     (V i).map τ.toMonoidHom = V i := by
   rw [← pCore_centralizer_line, KFacts.KS14.map_inSubgroup_pCore_two,
-    CFSG.RankThree.PartTwo.map_centralizer_singleton, hτ]
-
-theorem pow_apply_ne {X : Type*} [Group X] {τ : MulAut X} {a : X}
-    (h3 : (τ ^ 3) a = a) (h1 : τ a ≠ a) (h2 : (τ ^ 2) a ≠ a) {n : ℕ} (hn : ¬ 3 ∣ n) :
-    (τ ^ n) a ≠ a := by
-  have hk : ∀ m r : ℕ, (τ ^ (3 * m + r)) a = (τ ^ r) a := by
-    intro m r
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [show 3 * (m + 1) + r = 3 + (3 * m + r) by ring, pow_add, MulAut.mul_apply, ih]
-      rw [show (τ ^ 3) ((τ ^ r) a) = (τ ^ r) ((τ ^ 3) a) by
-        rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_add, ← pow_add, add_comm], h3]
-  have hn' : n = 3 * (n / 3) + n % 3 := (Nat.div_add_mod n 3).symm
-  have hr : n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rw [hn', hk]
-  rcases hr with hr | hr <;> rw [hr]
-  · simpa using h1
-  · exact h2
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hτ]
 
 theorem fix_V {τ : MulAut G22} (hτ : ∀ p ∈ P0, τ p = p) {n : ℕ} (hn : ¬ 3 ∣ n)
     (hτn : τ ^ n = 1) (i : Fin 4) : τ (vAE i) = vAE i ∧ τ (vBE i) = vBE i := by
@@ -183,7 +168,7 @@ theorem le_hexad {Yg : Subgroup G22} (hY3 : ¬ 3 ∣ Nat.card Yg)
       le_trans (fun p hp => Subgroup.mem_centralizer_singleton_iff.mpr
         (congrArg Subtype.val (hP0ab.1.is_comm.comm ⟨p, hp⟩ ⟨lineE i, lineE_mem_P0 i⟩)))
         Subgroup.le_normalizer
-    exact V_minimal i (le_V_of_not_dvd inf_le_right h3) (Late.le_normalizer_inf hY hPC)
+    exact V_minimal i (le_V_of_not_dvd inf_le_right h3) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY hPC)
   have hno : ∀ i j : Fin 4, i.val < 2 → 2 ≤ j.val → V i ≤ Yg → V j ≤ Yg → False := by
     intro i j hi hj hVi hVj
     have hA : ∀ k, vAE k ∈ V k := fun k => mem_V_iff.mpr (Or.inr (Or.inl rfl))
@@ -300,7 +285,7 @@ theorem hexad_pair {i j : Fin 4} (hij : (i, j) = (0, 1) ∨ (i, j) = (2, 3)) :
     rw [pow_two, show u * w * (u * w) = (u * u) * (w * w) by
       rw [mul_assoc, ← mul_assoc w, ← hcomm u hu w hw]; group,
       sq_eq_one_of_mem_V hu, sq_eq_one_of_mem_V hw, one_mul]
-  · exact le_normalizer_sup (A := P0) (P0_le_normalizer_V i) (P0_le_normalizer_V j)
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := P0) (P0_le_normalizer_V i) (P0_le_normalizer_V j)
 
 theorem closure_hexad_pair {i j : Fin 4} (hij : (i, j) = (0, 1) ∨ (i, j) = (2, 3)) :
     Subgroup.closure ({lineE i, lineE j} : Set G22) = P0 := by
@@ -353,7 +338,7 @@ theorem step142TypesM22_of
   have hspor := Sec13.sporadicModels131
   have hD := h.toSec13Data
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor hD
-    (center_eq_bot_of_mulEquiv φ hspor.1.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M22)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set Eb := ((A ⊓ L).subgroupOf L).map (QuotientGroup.mk' θ) with hEb
@@ -475,7 +460,7 @@ theorem step142TypesM22_of
     have hid : φ'.symm.toMonoidHom.comp φ'.toMonoidHom = MonoidHom.id _ :=
       MonoidHom.ext fun x => φ'.symm_apply_apply x
     rw [(d.thetaC_bar β hβ).2, ← theta_centralizer_line, ← hk,
-      ← CFSG.RankThree.PartTwo.map_centralizer_singleton φ',
+      ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ',
       ← Sec6.map_inSubgroup_theta_of_injective φ'.toMonoidHom φ'.injective, Subgroup.map_map,
       hid, Subgroup.map_id]
   have hθa := htheta a ha i hai

@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Vol2.Ch10SecAShapeB45
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.InternalSecReal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -22,14 +27,14 @@ theorem l2Order_ne_sz {f n : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n) :
   have hq2 : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have hodd1 : Odd (2 ^ f - 1) := odd_two_pow_sub_one hf
+  have hodd1 : Odd (2 ^ f - 1) := odd_two_pow_sub_one' hf
   have hodd2 : Odd ((2 ^ f) ^ 2 + 1) := by
     have he : Even ((2 ^ f) ^ 2) := (Nat.even_pow' (by norm_num)).mpr
       ((Nat.even_pow' (by omega)).mpr even_two)
     exact he.add_one
   have h' : 2 ^ (2 * f) * ((2 ^ f - 1) * ((2 ^ f) ^ 2 + 1)) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     rw [← h, mul_comm 2 f, pow_mul, mul_assoc]
-  obtain ⟨h1, h2⟩ := two_pow_mul_odd_inj (hodd1.mul hodd2) (odd_two_pow_pow_sub_one hn
+  obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq (hodd1.mul hodd2) (odd_pow_sub_one_two_pow hn
     (by norm_num)) h'
   rw [← h1, mul_comm 2 f, pow_mul] at h2
   set q := 2 ^ f with hq
@@ -43,7 +48,7 @@ theorem isShapeGroup_of_lieModel_psl2 {X : Type} [Group X] {n : ℕ} (hn : 2 ≤
   obtain ⟨e⟩ := nonempty_equiv_psl_of_lieModel (by omega) h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
-  have hc : CharP (GaloisField 2 n) 2 := charP_two_of_card hK
+  have hc : CharP (GaloisField 2 n) 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) = ⊥ :=
     center_sl_eq_bot fun r hr => by
       have h1 : (r - 1) ^ 2 = 0 := by
@@ -74,7 +79,7 @@ theorem FFModel.Realizes.extend {D : FFModel} (hYV : Y ≤ Subgroup.normalizer (
       have h1 := hr a ⟨w, hw⟩
       rw [ha] at h1
       have h2 : ((a : MulAut ↥V) ⟨w, hWV hw⟩ : G) = y * w * y⁻¹ := by
-        rw [← hya, conjAct_coe_apply]
+        rw [← hya, AutOn.coe_conjAct_apply]
       have h3 : (w : G) = y * w * y⁻¹ := h1.trans h2
       have h4 := congrArg (· * y) h3
       simpa [mul_assoc] using h4
@@ -82,7 +87,7 @@ theorem FFModel.Realizes.extend {D : FFModel} (hYV : Y ≤ Subgroup.normalizer (
     apply Subtype.ext
     rw [← hya]
     ext v
-    rw [conjAct_coe_apply, OneMemClass.coe_one, MulAut.one_apply, ← hyV (v : G) v.2,
+    rw [AutOn.coe_conjAct_apply, OneMemClass.coe_one, MulAut.one_apply, ← hyV (v : G) v.2,
       mul_inv_cancel_right]
   let e : ↥(autOn Y V) ≃* ↥(autOn Y W) := MulEquiv.ofBijective r ⟨hri, hrs⟩
   have he : ∀ x, r (e.symm x) = x := fun x => e.apply_symm_apply x
@@ -97,7 +102,7 @@ theorem FFModel.Realizes.extend {D : FFModel} (hYV : Y ≤ Subgroup.normalizer (
     intro x u hu
     obtain ⟨⟨y, hyN⟩, hyY, hyx⟩ := Subgroup.mem_map.mp x.2
     rw [Subgroup.mem_subgroupOf] at hyY ⊢
-    rw [← hyx, conjAct_coe_apply]
+    rw [← hyx, AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (hYW hyY) _).mp hu
   refine ⟨e.symm.toMonoidHom.comp π, e.symm.surjective.comp hsurj, bot_le, hks, hinvW, ?_, hsec,
     hkerD, β.comp φ, hβs.comp hφs, ?_, ?_⟩
@@ -147,11 +152,11 @@ theorem lemma_5_1_3_top (hF : Vol2.Ch10.SecA.Facts10_1) (h45 : AsB45)
   set U := ⁅V, L⁆ with hUdef
   have hUV : U ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hYU : L ⊔ T ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_commutator_of hYV h.sup_le_normalizer
+    A5.le_normalizer_commutator hYV h.sup_le_normalizer
   have hLU : L ≤ Subgroup.normalizer (U : Set G) := le_sup_left.trans hYU
   have hUcomm : ⁅U, L⁆ = U := hI.2.2.2.1
   have hUL : ⁅U, L⁆ ≠ ⊥ := by rw [hUcomm]; exact hI.2.1
-  have hUel : IsElemAbelian 2 U := isElemAbelian_mono hVel hUV
+  have hUel : IsElemAbelian 2 U := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel hUV
   let _ : IsMulCommutative ↥U := hUel.1
   let _ : IsMulCommutative ↥V := hVel.1
   have hUC : U ⊓ Subgroup.centralizer (L : Set G) = ⊥ :=
@@ -218,14 +223,14 @@ theorem lemma_5_1_3_top (hF : Vol2.Ch10.SecA.Facts10_1) (h45 : AsB45)
         QuotientGroup.mk_one]
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hVel.2 v v.2)
   have hfix0 : fixV (autOn L V) = ⊥ := by
-    rw [fixV_autOn hLV, eq_bot_iff]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV, eq_bot_iff]
     intro v hv
     have : (v : G) ∈ V ⊓ Subgroup.centralizer (L : Set G) := ⟨v.2, hv⟩
     rw [hC, Subgroup.mem_bot] at this
     exact (Subgroup.mem_bot).mpr (Subtype.ext this)
   have hcommV : commV (autOn L V) = U.subgroupOf V := by
     apply Subgroup.map_injective V.subtype_injective
-    rw [map_commV_autOn hLV, Subgroup.map_subgroupOf_eq_of_le hUV]
+    rw [NQRigid.commV_autOn_map hLV, Subgroup.map_subgroupOf_eq_of_le hUV]
   have htop : ASInputs.I16Module (autOn L V) (U.subgroupOf V) ⊥ 0 → U.subgroupOf V = ⊤ := by
     intro hM
     rw [← hcommV] at hM
@@ -245,9 +250,9 @@ theorem lemma_5_1_3_top (hF : Vol2.Ch10.SecA.Facts10_1) (h45 : AsB45)
     obtain ⟨F, _, _, _, hFc, hR⟩ := hO
     have h1 := card_eq_card_gam (Vol2.Ch10.SecA.twistTensor_faithful m) hR
     have h2 : Nat.card (FFModel.twistTensor m (StatedSL 2 F)).Gam =
-        Nat.card F * (Nat.card F ^ 2 - 1) := card_statedSL_two
+        Nat.card F * (Nat.card F ^ 2 - 1) := GH74.GLS.Stage4.Rest.ng_card_statedSL
     rw [h2, hFc, hcK] at h1
-    have hnm : n = 2 * m := l2Order_inj h1
+    have hnm : n = 2 * m := Vol2.Ch11.SecA.C10KH.eq_of_card_psl h1
     have hRV := hext hR
     have hU := htop (Or.inr (Or.inr (Or.inr (Or.inl ⟨m, hm, rfl,
       ⟨F, inferInstance, inferInstance, inferInstance, hFc, hRV⟩⟩))))
@@ -261,18 +266,18 @@ theorem lemma_5_1_3_top (hF : Vol2.Ch10.SecA.Facts10_1) (h45 : AsB45)
       obtain ⟨F, _, _, hFc, hR⟩ := hnatU
       have h1 := card_eq_card_gam (FFModel.nat_faithful _) hR
       have h2 : Nat.card (FFModel.nat (StatedSL 2 F)).Gam =
-          Nat.card F * (Nat.card F ^ 2 - 1) := card_statedSL_two
+          Nat.card F * (Nat.card F ^ 2 - 1) := GH74.GLS.Stage4.Rest.ng_card_statedSL
       rw [h2, hFc, hcK] at h1
-      have hmn : m = n := (l2Order_inj h1).symm
+      have hmn : m = n := (Vol2.Ch11.SecA.C10KH.eq_of_card_psl h1).symm
       exact Or.inl ⟨hLU, hUel.1, F, inferInstance, inferInstance, hmn ▸ hFc, hR⟩
     · obtain ⟨F, _, _, hFc, hR⟩ := InternalSec.binaryNaturalSL_of_autSec hK hf hnat3
       exact (false_of_natSL_two hcK (Or.inl rfl) (by rw [hFc, pow_one]) hR).elim
     ·
       have haltU := InternalSec.alternatingNatural_of_autSec hK hf halt
-      have h1 := card_eq_card_gam (G64.altDn_faithful (by norm_num)) haltU
+      have h1 := card_eq_card_gam (altDn_faithful_of_five_le (by norm_num)) haltU
       change Nat.card ↥(autOn L U) = Nat.card ↥(alternatingGroup (Fin 5)) at h1
-      rw [SteinbergCB.nat_card_alternating_five, hcK] at h1
-      have hn2 : n = 2 := l2Order_inj (h1.trans (by norm_num))
+      rw [card_alternatingGroup_fin_five, hcK] at h1
+      have hn2 : n = 2 := Vol2.Ch11.SecA.C10KH.eq_of_card_psl (h1.trans (by norm_num))
       have hRV := hext haltU
       have hU := htop (Or.inl ⟨5, Or.inl rfl, rfl, hRV⟩)
       rw [hU] at hRV

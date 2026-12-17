@@ -604,7 +604,7 @@ theorem nonempty_mulEquiv_hopfMultiplier :
     Ψ₀.comp iso.symm.toLinearMap with hΨ
   have hΨinj : Function.Injective Ψ := hΨ₀inj.comp iso.symm.injective
   have hΨmk : ∀ z, Ψ (iso (Submodule.Quotient.mk z)) = Φ z := fun z => by
-    rw [hΨ, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, hΨ₀,
+    rw [hΨ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, hΨ₀,
       Submodule.liftQ_apply]
   have hΨM : ∀ x, ((Additive.toMul (Ψ x) : center (HopfCover S)) : HopfCover S) ∈
       hopfMultiplier S := by
@@ -711,3 +711,88 @@ theorem perfect_central_kernel_quotient_of_schur_multiplier [Finite S] {E : Type
 end Main
 
 end CFSG.RankThree.PerfectCover
+
+end
+
+namespace CFSG.AGLEmbedding.KlingenSpFour
+
+public theorem card_center_dvd_griess {S Q : Type} [Group S] [Group Q] (hQ : Group.IsPerfect Q)
+    (e : Q ⧸ Subgroup.center Q ≃* S) :
+    Nat.card (Subgroup.center Q) ∣ Nat.card (CFSG.Open.griessHopfMultiplier S) := by
+  have := hQ
+  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Q))
+  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
+  have hker : q.ker = Subgroup.center Q := by
+    ext x
+    rw [MonoidHom.mem_ker]
+    change e (QuotientGroup.mk' (Subgroup.center Q) x) = 1 ↔ _
+    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hq hker.le
+  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess S).toEquiv, ← hker,
+    ← hmap]
+  exact Subgroup.card_map_dvd (H := RankThree.PerfectCover.hopfMultiplier S)
+    (RankThree.PerfectCover.hopfLift q hq hker.le)
+
+end CFSG.AGLEmbedding.KlingenSpFour
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover
+open CFSG
+open Subgroup
+
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf {G : Type} [Group G] [Finite G] (hq : IsQuasisimple G) :
+    Nat.card (center G) ∣ Nat.card (CFSG.Open.griessHopfMultiplier (G ⧸ center G)) := by
+  have : Group.IsPerfect G := hq.1
+  have : Group.IsPerfect (G ⧸ center G) :=
+    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center G))
+      (QuotientGroup.mk'_surjective _)
+  obtain ⟨-, h, -, -, -, -, e, -⟩ :=
+    RankThree.PerfectCover.perfect_central_kernel_quotient_of_hopf_multiplier
+      (S := G ⧸ center G) (QuotientGroup.mk' (center G)) (QuotientGroup.mk'_surjective _)
+      (by rw [QuotientGroup.ker_mk'])
+  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv]
+  have hk : Nat.card (center G) = Nat.card (QuotientGroup.mk' (center G)).ker := by
+    rw [QuotientGroup.ker_mk']
+  rw [hk, ← Nat.card_congr e.toEquiv]
+  exact Subgroup.card_quotient_dvd_card _
+
+end CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover
+
+namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+open CFSG.RankThree.PerfectCover
+
+public theorem card_center_dvd_card_hopfMultiplier_of_perfect {Q : Type} [Group Q] [Finite Q]
+    (hQ : Group.IsPerfect Q) :
+    Nat.card (Subgroup.center Q) ∣ Nat.card (hopfMultiplier (Q ⧸ Subgroup.center Q)) := by
+  have hker : (QuotientGroup.mk' (Subgroup.center Q)).ker ≤ Subgroup.center Q :=
+    (QuotientGroup.ker_mk' _).le
+  obtain ⟨-, ⟨_h, -, -, -, -, ⟨e', -⟩⟩, -, -⟩ :=
+    perfect_central_kernel_quotient_of_schur_multiplier (QuotientGroup.mk' (Subgroup.center Q))
+      (QuotientGroup.mk'_surjective _) hker
+  have hdvd : Nat.card (QuotientGroup.mk' (Subgroup.center Q)).ker ∣
+      Nat.card (hopfMultiplier (Q ⧸ Subgroup.center Q)) := by
+    rw [← Nat.card_congr e'.toEquiv]
+    exact Subgroup.card_quotient_dvd_card _
+  rwa [QuotientGroup.ker_mk'] at hdvd
+
+end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+
+namespace CFSG.Quasithin.H13.SLMult
+open Subgroup
+
+public theorem card_center_dvd_multiplier {S : Type} [Group S] {Q : Type} [Group Q]
+    [Group.IsPerfect Q] (e : Q ⧸ center Q ≃* S) :
+    Nat.card (center Q) ∣ Nat.card (CFSG.Open.griessHopfMultiplier S) := by
+  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (center Q))
+  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
+  have hker : q.ker = center Q := by
+    ext x
+    rw [MonoidHom.mem_ker]
+    change e (QuotientGroup.mk' (center Q) x) = 1 ↔ _
+    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hq hker.le
+  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess S).toEquiv, ← hker,
+    ← hmap]
+  exact Subgroup.card_map_dvd (H := RankThree.PerfectCover.hopfMultiplier S)
+    (RankThree.PerfectCover.hopfLift q hq hker.le)
+
+end CFSG.Quasithin.H13.SLMult

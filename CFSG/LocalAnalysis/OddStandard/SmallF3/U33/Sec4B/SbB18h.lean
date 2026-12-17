@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbD18a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutCoprime
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbB18c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,47 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-private lemma card_mul_card_le_of_le_card_mul_card_inf {G : Type*} [Group G] [Finite G]
-    {A B C : Subgroup G} (hA : A ≤ C) (hB : B ≤ C) :
-    Nat.card A * Nat.card B ≤ Nat.card C * Nat.card ↥(A ⊓ B) := by
-  let H : Subgroup C := A.subgroupOf C
-  let K : Subgroup C := B.subgroupOf C
-  have hH : Nat.card H = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
-  have hK : Nat.card K = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv
-  have hinf : H ⊓ K = (A ⊓ B).subgroupOf C := by
-    show (A.subgroupOf C) ⊓ (B.subgroupOf C) = (A ⊓ B).subgroupOf C
-    ext x
-    simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-  have hHK : Nat.card ↥(H ⊓ K) = Nat.card ↥(A ⊓ B) := by
-    rw [hinf]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hA)).toEquiv
-  have h1 : H.index * Nat.card H = Nat.card C := Subgroup.index_mul_card H
-  have h2 : K.index * Nat.card K = Nat.card C := Subgroup.index_mul_card K
-  have h3 : (H ⊓ K).index * Nat.card ↥(H ⊓ K) = Nat.card C :=
-    Subgroup.index_mul_card (H ⊓ K)
-  have hle : (H ⊓ K).index ≤ H.index * K.index := Subgroup.index_inf_le
-  have hmul : (H ⊓ K).index * (Nat.card H * Nat.card K * Nat.card ↥(H ⊓ K))
-      ≤ (H.index * K.index) * (Nat.card H * Nat.card K * Nat.card ↥(H ⊓ K)) :=
-    Nat.mul_le_mul_right _ hle
-  have e1 : (H ⊓ K).index * (Nat.card H * Nat.card K * Nat.card ↥(H ⊓ K))
-      = Nat.card C * (Nat.card H * Nat.card K) := by
-    calc (H ⊓ K).index * (Nat.card H * Nat.card K * Nat.card ↥(H ⊓ K))
-        = ((H ⊓ K).index * Nat.card ↥(H ⊓ K)) * (Nat.card H * Nat.card K) := by ring
-      _ = Nat.card C * (Nat.card H * Nat.card K) := by rw [h3]
-  have e2 : (H.index * K.index) * (Nat.card H * Nat.card K * Nat.card ↥(H ⊓ K))
-      = Nat.card C * (Nat.card C * Nat.card ↥(H ⊓ K)) := by
-    calc (H.index * K.index) * (Nat.card H * Nat.card K * Nat.card ↥(H ⊓ K))
-        = (H.index * Nat.card H) * (K.index * Nat.card K) * Nat.card ↥(H ⊓ K) := by ring
-      _ = Nat.card C * (Nat.card C * Nat.card ↥(H ⊓ K)) := by rw [h1, h2]; ring
-  rw [e1, e2] at hmul
-  have : Nonempty C := ⟨1, C.one_mem⟩
-  have hpos : 0 < Nat.card C := Nat.card_pos
-  have hmain : Nat.card H * Nat.card K ≤ Nat.card C * Nat.card ↥(H ⊓ K) :=
-    Nat.le_of_mul_le_mul_left hmul hpos
-  rwa [hH, hK, hHK] at hmain
 
 theorem l18_D_rho (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {x : G}
     (hx : x ∈ ctxXi t tau x₁ x₂ rho) (h : rho * x * rho⁻¹ * x⁻¹ ∈ ctxYq t tau x₁ x₂ rho) :
@@ -202,7 +162,7 @@ theorem l18_exists_D_lam (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) :
     have hINcard : Nat.card ↥(D ⊓ D') ≤ 16 := by
       have := Subgroup.card_le_of_le hINle
       rwa [hYcard] at this
-    have hprod := card_mul_card_le_of_le_card_mul_card_inf hDle hD'le
+    have hprod := gzNo_card_mul_le hDle hD'le
     have hΞcard : Nat.card Ξ = 2 ^ 8 := l18_card_Xi hc
     have hbound : Nat.card D * Nat.card D' ≤ 2 ^ 8 * 16 := by
       calc Nat.card D * Nat.card D' ≤ Nat.card Ξ * Nat.card ↥(D ⊓ D') := hprod

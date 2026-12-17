@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadCentBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 @[expose] public section
 
@@ -54,7 +56,7 @@ theorem radOf_map_cm {Y : Type*} [Group Y] (m : Y) (V : Subgroup Y) :
     radOf (V.map (cm m)) = (radOf V).map (cm m) := by
   unfold radOf
   rw [show V.map (cm m) = V.map (MulAut.conj m).toMonoidHom from rfl,
-    normalizer_map_equiv_eq (MulAut.conj m) V,
+    CFSG.normalizer_map_equiv (MulAut.conj m) V,
     CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj m)]
   rfl
 
@@ -73,7 +75,7 @@ theorem radV_of_centralizer {Y : Type*} [Group Y] [Finite Y] {V : Subgroup Y} (x
     Subgroup.mem_centralizer_iff.2 fun b hb => hab b hb a ha
   have hUR : Subgroup.centralizer (V : Set Y) ≤ radOf V :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (centralizer_le_normalizer_set _)
-      (normalizer_le_normalizer_centralizer _) hU
+      (normalizer_le_centralizer_normalizer _) hU
   have hVR : V ≤ radOf V := hVU.trans hUR
   exact ⟨fun c hc => hUR (Subgroup.centralizer_le (fun x hx => hVR hx) hc),
     lt_of_lt_of_le hidx (relIndex_inf_mono hUR x₀)⟩

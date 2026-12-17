@@ -21,38 +21,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.StandardType.GGFinModel
 
 
-private theorem u1aE3i_image_eq_of_componentOrbitLength_eq_one {τ : Tag}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : componentOrbitLength ρ Ψ = 1) :
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ := by
-  let S : Set ℕ :=
-    {s : ℕ | 0 < s ∧ (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[s] '' Ψ = Ψ}
-  have hS : componentOrbitLength ρ Ψ = sInf S := rfl
-  have hne : S.Nonempty := by
-    by_contra hc
-    rw [Set.not_nonempty_iff_eq_empty] at hc
-    simp [hS, hc] at h
-  have hmem := Nat.sInf_mem hne
-  rw [← hS, h] at hmem
-  simpa [S] using hmem.2
-
-private theorem u1aE3i_ratOrbit_eq_of_image_eq {τ : Tag}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ) :
-    LieCore.ratOrbit (fun u => ρ u) Ψ = Ψ := by
-  have hiter : ∀ k : ℕ, (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[k] '' Ψ = Ψ := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [Function.iterate_succ', Set.image_comp, ih, h]
-  ext γ
-  constructor
-  · rintro ⟨k, δ, hδ, rfl⟩
-    rw [← hiter k]
-    exact Set.mem_image_of_mem _ hδ
-  · intro hγ
-    exact ⟨0, γ, hγ, rfl⟩
-
 private theorem u1aE3i_curve_inter_model_le
     {τ : Tag} {p : ℕ} (S : LangSetup τ GGL p)
     {M : Type*} [CommGroup M]
@@ -92,7 +60,7 @@ private theorem u1aE3i_curve_inter_model_le
     exact h.symm.trans hxeq
   have hσc : σ c = c := by
     have h1 : pinnedX τ GGL β (σ c) = pinnedX τ GGL β c := by
-      rw [← CFSG.StandardType.F4ExplicitPos.NativePinFinal.frobGL_pinnedX_native σ β c]
+      rw [← LangTorus.frobGL_pinnedX σ β c]
       exact hfix
     exact pinnedX_injective τ GGL β h1
   have hc : c ∈ fixSubfield σ := (mem_fixSubfield (σ := σ)).2 hσc
@@ -131,7 +99,7 @@ theorem exists_stable_pair_inner {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
   have hrat : LieCore.ratOrbit (fun u => ρ u)
       (componentRoots (LieCore.jointChar a₁ a₂) iJ) =
       componentRoots (LieCore.jointChar a₁ a₂) iJ :=
-    u1aE3i_ratOrbit_eq_of_image_eq himg
+    u1aO4_ratOrbit_eq_of_image_eq himg
   have hker : ∀ γ ∈ kernelRoots (LieCore.jointChar a₁ a₂),
       ρ γ ∈ kernelRoots (LieCore.jointChar a₁ a₂) := by
     intro γ hγ

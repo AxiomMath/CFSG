@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSplit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpThree
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -39,7 +42,7 @@ theorem skewSplit_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 
     (hB : (MulAut.conj : StatedProj (StatedSp r K) →* MulAut (StatedProj (StatedSp r K))).range ≤
       B) :
     oddCoreIn B (conjAut r K (stdSkewGsp r K)) = ⊥ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three h3
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three h3
   have hK : ringChar K ≠ 2 := fun h => h2 (by
     have := ringChar.spec K 2
     exact_mod_cast (this.2 (by rw [h])))
@@ -49,7 +52,7 @@ theorem skewSplit_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 
   have hoddy := odd_orderOf_of_mem_oddCoreIn hy
   obtain ⟨D, a, b, rfl, hD⟩ := skewSplit_oddCore hK (by omega) (Or.inl hr) hinj hB hy
   have hsq : ∀ x : K, x ≠ 0 → x * x = 1 := fun x hx => by
-    rcases three_elements h3 x with h | h | h
+    rcases eq_zero_or_one_or_neg_one h3 x with h | h | h
     · exact absurd h hx
     · rw [h, one_mul]
     · rw [h, neg_mul_neg, one_mul]
@@ -67,7 +70,7 @@ theorem skewSplit_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 
     funext x
     exact hsq _ (hne x)
   rw [map_pow] at hD2
-  exact UnbalancedCatalog.SpChain.eq_one_of_odd_orderOf hoddy hD2
+  exact eq_one_of_odd_orderOf hoddy hD2
 
 section SplitSelf
 
@@ -92,7 +95,7 @@ theorem mem_VPl_of_orth (hl0 : l ≠ 0)
     module
   have hMx : ∀ w ∈ VMl A l, pairedSympForm K r (M *ᵥ x) w = 0 := by
     intro w hw
-    have h1 := form_similitude hJ x w
+    have h1 := SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ x w
     rw [(mem_eigenMinus hl0).1 hw, hx w hw, mul_zero, map_smul, smul_eq_mul] at h1
     exact (mul_eq_zero.1 h1).resolve_left (neg_ne_zero.2 hl0)
   have hy0 : y = 0 := by
@@ -142,7 +145,7 @@ theorem exists_split_self_lrInv_normal_form (hK : ringChar K ≠ 2) (hr : 1 ≤ 
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   obtain ⟨-, -, -, -, hndM, -⟩ := exists_bilin_split_equiv h2 pairedSympForm_isAlt
     SymplecticFlag.pairedSympForm_nondegenerate hl0 hAA' hTB

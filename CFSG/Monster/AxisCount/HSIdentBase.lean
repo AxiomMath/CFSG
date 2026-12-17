@@ -5,6 +5,7 @@ public import CFSG.Monster.AxisCount.CertData
 public import CFSG.Monster.AxisCount.SchreierData0
 public import CFSG.Monster.AxisCount.SchreierData1
 public import CFSG.Monster.AxisCount.SchreierData2
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -161,7 +162,7 @@ theorem recCheck_sound
   rw [Bool.and_eq_true] at h
   obtain ⟨hh, h⟩ := h
   dsimp only at h
-  have h3 := List.all_eq_true.1 h ε (mem_bool ε)
+  have h3 := List.all_eq_true.1 h ε (mem_tf ε)
   simp only [Bool.and_eq_true] at h3
   obtain ⟨⟨⟨hk, hp⟩, hb⟩, ⟨e1, e2⟩, e3⟩ := h3
   have hb' : bbL i r ε < 10 := of_decide_eq_true hb

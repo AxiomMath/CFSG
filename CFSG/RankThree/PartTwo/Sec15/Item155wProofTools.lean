@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Sub
 import CFSG.RankThree.PartTwo.Sec15.Item156Res4ProofON
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,22 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_top_of_isPGroup_quotient_of_isPerfect {B : Type*} [Group B] [Finite B]
-    (hB : Group.IsPerfect B) (N : Subgroup B) [N.Normal] (hN : IsPGroup 2 (B ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have : Nontrivial (B ⧸ N) := QuotientGroup.nontrivial_iff.mpr hne
-  have hperf : Group.IsPerfect (B ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
-  have : Group.IsNilpotent (B ⧸ N) := hN.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (B ⧸ N) inferInstance
-
-omit [Finite G] in
-theorem open_isSubnormal_top_of_isSubnormal {H : Type*} [Group H] {K : Subgroup H}
-    (hK : K.IsSubnormal) : CFSG.Open.IsSubnormal K ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib hK
 
 theorem le_normalizer_of_mem_thetaComponentsIn_of_two {M Y Q : Subgroup G}
     (hY : Y ∈ thetaComponentsIn M) (hQM : Q ≤ M) (hMQ : M ≤ Subgroup.normalizer (Q : Set G))
@@ -46,7 +31,7 @@ theorem le_normalizer_of_mem_thetaComponentsIn_of_two {M Y Q : Subgroup G}
       (fun N' _ hN' => eq_top_of_isPGroup_quotient_of_isPerfect hKp N' hN')
   have hNK : N ≤ Subgroup.normalizer (K : Set ↥M) :=
     QuasithinUnique.L246C127.le_normalizer_of_isSubnormal
-      (open_isSubnormal_top_of_isSubnormal hY'.2.1) le_top
+      (Open.IsSubnormal.of_mathlib hY'.2.1) le_top
       (by
         have e : N.subgroupOf ⊤ = N.comap (⊤ : Subgroup ↥M).subtype := rfl
         rw [e]
@@ -90,7 +75,7 @@ theorem oPrimeResidualOf_sup_le_sup {Z P : Subgroup G}
     exact mul_mem (Subgroup.mem_sup_right hzP) (Subgroup.mem_sup_right hp)
   obtain ⟨e, r, hr3, hor⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos z).ne' 3 (by norm_num)
   have hzr : (z ^ r) ^ 3 ^ e = 1 := by rw [← pow_mul, mul_comm, ← hor, pow_orderOf_eq_one]
-  have hzrK : z ^ r ∈ oPrimeResidualOf 3 Z := Proof156Res4.mem_oRes3_of_pow' (pow_mem hz r) hzr
+  have hzrK : z ^ r ∈ oPrimeResidualOf 3 Z := Proof1515Res.mem_oRes3_of_pow (pow_mem hz r) hzr
   have hcop : Nat.Coprime r (3 ^ k) :=
     Nat.Coprime.pow_right k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hr3).symm
   have hk1 : 1 < 3 ^ k := Nat.one_lt_pow hk0 (by norm_num)
@@ -143,7 +128,7 @@ theorem le_delta_of_cover_of_j2
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     hAX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
   have hZH : Z ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hZc.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hZc.trans (ggCentralizer_le_normalizer_zpowers c)
   have hO3 : ¬ 3 ∣ Nat.card O := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hO2
     rw [hn]
@@ -163,7 +148,7 @@ theorem le_delta_of_cover_of_j2
     have hR : (Q ⊔ O) ⊓ Z ≤ D := hmem _ inf_le_right
       (fun h3 => (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hQO
         (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      ((le_inf (le_normalizer_sup hQ.1.2.2 hAO) hAZ).trans
+      ((le_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.2.2 hAO) hAZ).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
     intro q hq
     have hqX : q ∈ ((Z ⊔ O : Subgroup G) : Set G) := hcov (hQX hq)

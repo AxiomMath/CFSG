@@ -189,3 +189,13 @@ theorem isQ8D8_R : IsQ8D8 R :=
 end J2Syl
 
 end CFSG.GH74.Uniqueness.SU.SU5
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.GH73
+open CFSG.GH74.Uniqueness.SU.SU5
+
+public theorem z0_mem_R : J2Syl.z0 ∈ J2Syl.R := by
+  rw [J2Syl.mem_R]; decide +kernel
+
+end CFSG.EvenSporadicStandard.HNRecog.GH73

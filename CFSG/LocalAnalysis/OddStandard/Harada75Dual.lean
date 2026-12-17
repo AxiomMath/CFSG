@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Harada75Iota
 public import CFSG.LocalAnalysis.OddStandard.Harada75Count
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Set.Card
 
 public section
 
@@ -35,13 +37,6 @@ private theorem dual_swap {z x y : S} (hz2 : z * z = 1) (h : x * y = y * x * z) 
   calc y * x = y * x * (z * z) := by rw [hz2, mul_one]
     _ = y * x * z * z := (mul_assoc _ _ _).symm
     _ = x * y * z := by rw [← h]
-
-private theorem dual_card_le_finset {G : Type} [Group G] [Finite G] (U : Subgroup G)
-    (F : Finset G) (h : ∀ x ∈ U, x ∈ F) : Nat.card U ≤ F.card := by
-  have h1 : (U : Set G) ⊆ (F : Set G) := fun x hx => h x hx
-  have h2 := Set.ncard_le_ncard h1 (Finset.finite_toSet F)
-  rw [Set.ncard_coe_finset] at h2
-  rwa [← Nat.card_coe_set_eq] at h2
 
 private theorem dual_A_le_closure [Finite S] {A : Subgroup S} {z f₁ f₂ : S}
     (hA8 : Nat.card A = 8) (hzA : z ∈ A) (hz1 : z ≠ 1) (hz2 : z * z = 1)

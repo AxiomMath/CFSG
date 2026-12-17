@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUK0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -117,16 +118,6 @@ theorem omega4_quot (hΩ : HM T Ω) (h62 : L6_2On Ω) (X : Subgroup G) [X.Normal
     _ = oddCoreOf (K.map (QuotientGroup.mk' X)) ⊓ oddCoreOf (J.map (QuotientGroup.mk' X)) := by
       rw [oddCoreOf_map_mk_of_odd (hXK K hK), oddCoreOf_map_mk_of_odd (hXK J hJ)]
 
-private theorem isSylowOf_of_isSylow2In {V P : Subgroup G} (h : IsSylow2In V P) :
-    CFSG.ABGLocalTools.IsSylowOf 2 V P :=
-  ⟨AscQuot.sylowOfIsSylow2In' h, by
-    show (V.subgroupOf P).map P.subtype = V
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h.1]⟩
-
-private theorem isSylow2In_of_isSylowOf {V P : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf 2 V P) : IsSylow2In V P :=
-  ⟨h.le, h.isPGroup, fun _ hV'P hV'2 hle => h.eq_of_le hle hV'P hV'2⟩
-
 theorem commutes_of_quot (hΩ : HM T Ω) (h67 : L6_7On Ω) (h62 : L6_2On Ω) (h69 : L6_9On Ω)
     (h611 : L6_11On Ω) (X : Subgroup G) [X.Normal] (hXc : X ≤ Subgroup.center G)
     {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKJ : K ≠ J) {z : G}
@@ -212,8 +203,8 @@ theorem commutes_of_quot (hΩ : HM T Ω) (h67 : L6_7On Ω) (h62 : L6_2On Ω) (h6
   have hvS : v ∈ (S : Subgroup G) := hS (Subgroup.mem_sup_left (Subgroup.mem_zpowers v))
   have hPS : P ≤ (S : Subgroup G) := le_sup_right.trans hS
   have hRsyl' : IsSylow2In (P ⊓ K) K :=
-    isSylow2In_of_isSylowOf (CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer
-      (isSylowOf_of_isSylow2In hP) hKM hMN)
+    AscQuot.isSylow2In_of_isSylowOf' (CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer
+      (AscQuot.isSylowOf_of_isSylow2In' hP) hKM hMN)
   obtain ⟨R, hRsyl, hRP⟩ : ∃ R : Subgroup G, IsSylow2In R K ∧ R ≤ P :=
     ⟨P ⊓ K, hRsyl', inf_le_left⟩
   have hRΩ : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hRsyl
@@ -260,7 +251,7 @@ theorem commutes_of_quot (hΩ : HM T Ω) (h67 : L6_7On Ω) (h62 : L6_2On Ω) (h6
   have hV₁card : Nat.card V₁ = 2 * Nat.card ↥(J ⊓ W) := by
     rw [← hR'card, hV₁.natCard_eq hR'J']
   have hvT : v ∈ (J ⊓ W) ⊔ Subgroup.zpowers v := Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
-  rcases eq_or_eq_of_natCard_eq_two_mul le_sup_left hTV₁ hV₁card with hT | hT
+  rcases eq_or_eq_of_between le_sup_left hTV₁ hV₁card with hT | hT
   · have hvW : v ∈ W := by
       rw [hT] at hvT
       exact hvT.2

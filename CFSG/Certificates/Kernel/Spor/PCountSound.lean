@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.PK.Perm.Comp
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Make
 public import CFSG.Sporadic.Schreier.Enumeration
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,10 +73,6 @@ theorem pk_ppw (hn : n ≤ 16) (σ : Equiv.Perm (Fin n)) (k : Nat) :
     rw [h, strictN_eq, ih, pk_mul hn, ← pow_succ']
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_eq_two_iff' (g : G) : orderOf g = 2 ↔ g ≠ 1 ∧ g * g = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [orderOf_eq_prime_iff, pow_two, and_comm]
 
 theorem orderOf_eq_three_iff' (g : G) : orderOf g = 3 ↔ g ≠ 1 ∧ g * (g * g) = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -208,14 +205,6 @@ theorem pcnt_pk (hn : n ≤ 16) (F : Nat → Nat) :
 theorem products_append_head {M : Type*} [Monoid M] (A B : List M) (Ts : List (List M)) :
     products ((A ++ B) :: Ts) = products (A :: Ts) ++ products (B :: Ts) := by
   simp [products, List.flatMap_append]
-
-theorem sum_ite_eq_countP {α : Type*} (L : List α) (P : α → Prop) [DecidablePred P] :
-    (L.map fun h => if P h then 1 else 0).sum = L.countP fun h => decide (P h) := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.map_cons, List.sum_cons, ih, List.countP_cons]
-    by_cases h : P a <;> simp [h, Nat.add_comm]
 
 theorem memB_iff (x : Nat) : ∀ L : List Nat, memB x L = true ↔ x ∈ L
   | [] => by simp [memB]

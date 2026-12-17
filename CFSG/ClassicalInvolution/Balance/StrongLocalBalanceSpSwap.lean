@@ -73,7 +73,7 @@ theorem Δsl_commute_xSw (h : SL(2, F)) : Δsl h * xSw = xSw * Δsl h := by
 
 theorem isQuasisimple_range_Δsl [Finite F] (h4 : 4 ≤ Nat.card F) :
     CFSG.Open.IsQuasisimple (Δsl (F := F)).range :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (MonoidHom.ofInjective Δsl_injective).symm
     (CFSG.ClassicalInvolution.Balance.StrongBalance.Linear.isQuasisimple_SL_of_two_le le_rfl h4)
 

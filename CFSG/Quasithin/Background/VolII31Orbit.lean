@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.I32Main
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -12,18 +14,6 @@ open scoped commutatorElement
 section Fixed
 
 variable {Y : Type*} [Group Y]
-
-theorem commutator_mul_mul_central {a b z w : Y} (hzb : Commute z b) (hwa : Commute w a)
-    (hzw : Commute z w) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb.eq]
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * w * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzw.eq, mul_inv_cancel_right]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hwa.inv_right.eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem inv_mul_conj_mem_inf {A B : Subgroup Y} {p a b : Y}
     (hpA : p ∈ Subgroup.normalizer (A : Set Y)) (hpB : p ∈ Subgroup.normalizer (B : Set Y))
@@ -72,7 +62,7 @@ theorem derived_fixed_conj {A B P : Subgroup Y} (hAB : ⁅A, B⁆ = ⊥)
         ⁅a₁ * (a₁⁻¹ * (p * a₁ * p⁻¹)), a₂ * (a₂⁻¹ * (p * a₂ * p⁻¹))⁆ := by
       simp only [commutatorElement_def]
       group
-    have e2 := commutator_mul_mul_central (a := a₁) (b := a₂)
+    have e2 := commutatorElement_mul_eq (a := a₁) (b := a₂)
       ((hcomm a₂ ha₂ _ hz₁.2).symm) ((hcomm a₁ ha₁ _ hz₂.2).symm) ((hcomm _ hz₂.1 _ hz₁.2).symm)
     rw [e2] at e
     calc p * ⁅a₁, a₂⁆ = p * ⁅a₁, a₂⁆ * p⁻¹ * p := by group
@@ -99,7 +89,7 @@ theorem derived_fixed_conj {A B P : Subgroup Y} (hAB : ⁅A, B⁆ = ⊥)
         ⁅b₁ * (b₁⁻¹ * (p * b₁ * p⁻¹)), b₂ * (b₂⁻¹ * (p * b₂ * p⁻¹))⁆ := by
       simp only [commutatorElement_def]
       group
-    have e2 := commutator_mul_mul_central (a := b₁) (b := b₂)
+    have e2 := commutatorElement_mul_eq (a := b₁) (b := b₂)
       ((hcomm' b₂ hb₂ _ hz₁.2).symm) ((hcomm' b₁ hb₁ _ hz₂.2).symm)
       ((hcomm' _ hz₂.1 _ hz₁.2).symm)
     rw [e2] at e
@@ -129,18 +119,18 @@ theorem conjugate_le_orbitSubP {P K : Subgroup Y} {p : Y} (hp : p ∈ P) :
 omit [Finite Y] in
 theorem le_orbitSubP (P K : Subgroup Y) : K ≤ orbitSubP P K := by
   have h := conjugate_le_orbitSubP (K := K) (P := P) P.one_mem
-  rwa [BenderBranch.conjugate_one] at h
+  rwa [LiteratureLocal.conjugate_one'] at h
 
 omit [Finite Y] in
 theorem orbitSubP_conjugate {P K : Subgroup Y} {g : Y} (hg : g ∈ P) :
     orbitSubP P (CFSG.conjugate K g) = orbitSubP P K := by
   apply le_antisymm
   · refine iSup₂_le fun p hp => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact conjugate_le_orbitSubP (P.mul_mem hg hp)
   · refine iSup₂_le fun p hp => ?_
     have e : CFSG.conjugate K p = CFSG.conjugate (CFSG.conjugate K g) (g⁻¹ * p) := by
-      rw [BenderBranch.conjugate_conjugate, mul_inv_cancel_left]
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_left]
     rw [e]
     exact conjugate_le_orbitSubP (P.mul_mem (P.inv_mem hg) hp)
 
@@ -148,19 +138,19 @@ omit [Finite Y] in
 theorem le_normalizer_orbitSubP (P K : Subgroup Y) :
     P ≤ Subgroup.normalizer (orbitSubP P K : Set Y) := by
   intro q hq
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
   unfold orbitSubP
   rw [conjugate_iSup]
   apply le_antisymm
   · refine iSup_le fun p => ?_
     rw [conjugate_iSup]
     refine iSup_le fun hp => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact le_iSup₂_of_le (f := fun p (_ : p ∈ P) => CFSG.conjugate K p) (p * q) (P.mul_mem hp hq)
       le_rfl
   · refine iSup₂_le fun p hp => ?_
     have e : CFSG.conjugate K p = CFSG.conjugate (CFSG.conjugate K (p * q⁻¹)) q := by
-      rw [BenderBranch.conjugate_conjugate, inv_mul_cancel_right]
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right]
     rw [e]
     refine le_iSup_of_le (p * q⁻¹) ?_
     rw [conjugate_iSup]
@@ -171,17 +161,10 @@ theorem orbitSubP_le_layer {P K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K �
     orbitSubP P K ≤ Layer.subgroup Y :=
   iSup₂_le fun p _ => Layer.component_le (isComponentOf_conjugate hK p)
 
-omit [Finite Y] in
-theorem mem_normalizer_iSup {ι : Sort*} {H : ι → Subgroup Y} {y : Y}
-    (h : ∀ i, y ∈ Subgroup.normalizer (H i : Set Y)) :
-    y ∈ Subgroup.normalizer ((⨆ i, H i : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  exact iSup_congr fun i => Subgroup.mem_normalizer_iff_map_conj_eq.mp (h i)
-
 theorem layer_le_normalizer_orbitSubP {P K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) :
     Layer.subgroup Y ≤ Subgroup.normalizer (orbitSubP P K : Set Y) := fun _ hy =>
   mem_normalizer_iSup fun p => mem_normalizer_iSup fun _ =>
-    layer_le_normalizer (isComponentOf_conjugate hK p) hy
+    ClassicalInvolution.layer_le_normalizer_of_isComponentOf (isComponentOf_conjugate hK p) hy
 
 omit [Finite Y] in
 theorem le_layer_of_mem_orbitFamilyP {P A : Subgroup Y} (hA : A ∈ orbitFamilyP P) :
@@ -222,7 +205,7 @@ theorem commutator_eq_bot_of_ne_orbitP {P A B : Subgroup Y} (hA : A ∈ orbitFam
       (isComponentOf_conjugate hK' p') fun h => hne ?_
     have hK'eq : K' = CFSG.conjugate K (p * p'⁻¹) := by
       have := congrArg (fun S => CFSG.conjugate S p'⁻¹) h
-      simp only [BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one]
+      simp only [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
         at this
       exact this.symm
     rw [hK'eq, orbitSubP_conjugate (P.mul_mem hp (P.inv_mem hp'))]
@@ -285,12 +268,12 @@ theorem exists_orbitSubP_le {P C : Subgroup Y} (hC : C = Subgroup.centralizer (P
       have hcomap := Subgroup.map_le_iff_le_comap.mp hmap
       rwa [Subgroup.comap_map_eq_self_of_injective C.subtype_injective] at hcomap
     have hasub : CFSG.Open.IsSubnormal (A.subgroupOf C) ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        ((Components.mathlib_subnormal_of_chain (isSubnormal_of_mem_orbitFamilyP hA)
+      Open.IsSubnormal.of_mathlib
+        ((Open.IsSubnormal.mathlib (isSubnormal_of_mem_orbitFamilyP hA)
           Subgroup.IsSubnormal.top).subgroupOf)
     have hTlocalsub : CFSG.Open.IsSubnormal ((sSup S').subgroupOf C) ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        ((Components.mathlib_subnormal_of_chain (isSubnormal_sSup_orbitFamilyP hS'sub)
+      Open.IsSubnormal.of_mathlib
+        ((Open.IsSubnormal.mathlib (isSubnormal_sSup_orbitFamilyP hS'sub)
           Subgroup.IsSubnormal.top).subgroupOf)
     have hpairJoin : sSup ({A.subgroupOf C, (sSup S').subgroupOf C} : Set (Subgroup C)) =
         A.subgroupOf C ⊔ (sSup S').subgroupOf C := by simp
@@ -334,9 +317,9 @@ theorem normalClosure_layer_eqP {P Kb Lb : Subgroup Y} (hK : CFSG.Open.IsCompone
   set M : Subgroup Y := ⨆ y ∈ Layer.subgroup Y, CFSG.conjugate Lb y with hM
   have hPC : P ≤ Subgroup.centralizer (Lb : Set Y) := Subgroup.le_centralizer_iff.mp hLfix
   have hfix : ∀ p ∈ P, CFSG.conjugate Lb p = Lb := fun p hp =>
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.centralizer_le_normalizer _ (hPC hp))
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.centralizer_le_normalizer _ (hPC hp))
   have hLM : Lb ≤ M := by
-    have : Lb = CFSG.conjugate Lb 1 := (BenderBranch.conjugate_one Lb).symm
+    have : Lb = CFSG.conjugate Lb 1 := (LiteratureLocal.conjugate_one' Lb).symm
     rw [this]
     exact le_iSup₂_of_le (1 : Y) (Subgroup.one_mem _) le_rfl
   have hMA : M ≤ orbitSubP P Kb :=
@@ -349,7 +332,7 @@ theorem normalClosure_layer_eqP {P Kb Lb : Subgroup Y} (hK : CFSG.Open.IsCompone
     refine iSup_le fun y => ?_
     rw [conjugate_iSup]
     refine iSup_le fun hy => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact le_iSup₂_of_le (y * z) (Subgroup.mul_mem _ hy hz) le_rfl
   have hMsub : CFSG.Open.IsSubnormal M ⊤ :=
     isSubnormal_of_le_layer hMlayer (le_normalizer_of_conjugate_le hMconj)
@@ -359,11 +342,11 @@ theorem normalClosure_layer_eqP {P Kb Lb : Subgroup Y} (hK : CFSG.Open.IsCompone
     refine iSup_le fun y => ?_
     rw [conjugate_iSup]
     refine iSup_le fun hy => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : CFSG.conjugate Lb (y * p) = CFSG.conjugate Lb (p * (p⁻¹ * y * p)) := by
       congr 1
       group
-    rw [e, ← BenderBranch.conjugate_conjugate, hfix p hp]
+    rw [e, ← H13.A7.conjugate_conjugate_eq_conjugate_mul, hfix p hp]
     refine le_iSup₂_of_le (p⁻¹ * y * p) ?_ le_rfl
     have := (Layer.normal Y).conj_mem y hy p⁻¹
     simpa using this
@@ -392,7 +375,7 @@ theorem normalClosure_layer_eqP {P Kb Lb : Subgroup Y} (hK : CFSG.Open.IsCompone
         rw [← hLperf]
         exact le_bot_iff.mp (h3 ▸ Subgroup.commutator_mono le_rfl hLA)
       exact hLne h4
-  exact iSup₂_le fun p hp => (BenderBranch.conjugate_mono hKM p).trans (hMP p hp)
+  exact iSup₂_le fun p hp => (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hKM p).trans (hMP p hp)
 
 end Orbit
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSAlpha
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSInv
 public import CFSG.ClassicalInvolution.Q3.Q3T6DExact
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -164,7 +165,7 @@ theorem neighbour_mem {L' : Subgroup G}
   · obtain ⟨zL, zK, hv⟩ := h'
     have hzz : zK = z := hv.hzJ.eq d.viol.hzK
     subst hzz
-    exact key (aviol_symmGen hΩ hL'Ω hv)
+    exact key (PhilipHall.Thm3Step.S5.aViol_symm hΩ hL'Ω hv)
   · rw [d.twins] at ht
     rcases ht with h1 | h1
     · exact absurd h1 hne

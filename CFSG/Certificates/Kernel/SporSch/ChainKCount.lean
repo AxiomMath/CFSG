@@ -18,7 +18,7 @@ theorem cntRK_eq (lo : Nat) (p : Nat → Bool) (len : Nat) :
   induction len with
   | zero => rfl
   | succ len ih =>
-    simp only [Orb.strictN_eq, nIf_eq] at ih ⊢
+    simp only [QMdlK.strictN_q, KC.SlpM.chk_nIf] at ih ⊢
     rw [ih, List.range'_concat, List.countP_append]
     simp only [Nat.add_eq, List.countP_singleton]
     split <;> simp_all
@@ -57,10 +57,6 @@ theorem countP_forall₂ {α β : Type*} {R : α → β → Prop} {f : α → Bo
   | _, _, .cons hab h => by
     rw [List.countP_cons, List.countP_cons, hf _ _ hab, countP_forall₂ hf h]
 
-theorem prep_unique {n w P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g)
-    (hh : PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
 theorem prep_of_imageList {n w P : Nat} {g : Equiv.Perm (Fin n)}
     (h : imageList g = (unpack n w P).toList) : PRep n w P g :=
   prep_of_rep (rep_of_imageList h)
@@ -82,12 +78,12 @@ theorem beq_pcomp_iff {n w P Q R S : Nat} {a b c d : Equiv.Perm (Fin n)} (hn : n
     cases hb : Nat.beq (pcomp n w (mask w) P Q) (pcomp n w (mask w) R S)
     · rfl
     · rw [Nat.eq_of_beq_eq_true hb] at h1
-      exact absurd (prep_unique h1 h2) e
+      exact absurd (Suz27216.suzPrep_eq h1 h2) e
 
 theorem commT_eq {n : Nat} {X Y : Table} {x y : Equiv.Perm (Fin n)} (hX : Rep n X x)
     (hY : Rep n Y y) : commT n X Y = decide (x * y = y * x) := by
   rw [commT]
-  have := CFSG.Sporadic.SmallOddCore.tblEq_iff_eq (Rep.compT hX hY) (Rep.compT hY hX)
+  have := Tbl.tblEq_iff_eq (Rep.compT hX hY) (Rep.compT hY hX)
   by_cases e : x * y = y * x
   · rw [decide_eq_true e]
     exact this.2 e

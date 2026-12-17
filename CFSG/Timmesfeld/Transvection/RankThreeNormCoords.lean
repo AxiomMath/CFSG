@@ -2,12 +2,13 @@ module
 
 public import CFSG.Timmesfeld.Transvection.RankThreeA2Coords
 public import CFSG.Timmesfeld.Transvection.RankThreeNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Timmesfeld.Transvection
 
-open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule RankThree
+open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule _root_.CFSG.Timmesfeld.Transvection.RankThree
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {Δ : Set (Subgroup G)} {r : ℕ} {P Q : Fin r → Subgroup G}
@@ -206,13 +207,13 @@ theorem shortSMul_of_torus (hι : ∀ c, σ c = c → ∃ c' : K, ι c' = c)
     have hy : h i γ * ξ (.inl k) (.inr j) t * (h i γ)⁻¹ = ξ (.inl k) (.inr j) t := by
       rw [(htk j k i hjk hij.symm hik.symm γ t).eq, mul_inv_cancel_right]
     have := congrArg (fun g => h i γ * g * (h i γ)⁻¹) hu
-    simp only [conj_commutatorElement, hti i j hij, hy, hti i k hik, hγc] at this
+    simp only [conj_commutatorElement_eq, hti i j hij, hy, hti i k hik, hγc] at this
     exact this
   ·
     have hx : h k γ⁻¹ * ξ (.inl j) (.inr i) s * (h k γ⁻¹)⁻¹ = ξ (.inl j) (.inr i) s := by
       rw [(htk i j k hij hik hjk γ⁻¹ s).eq, mul_inv_cancel_right]
     have := congrArg (fun g => h k γ⁻¹ * g * (h k γ⁻¹)⁻¹) hu
-    simp only [conj_commutatorElement, hx, htj j k hjk, htj i k hik, hγc'] at this
+    simp only [conj_commutatorElement_eq, hx, htj j k hjk, htj i k hik, hγc'] at this
     exact this
 
 end RankThree

@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Inputs
 import CFSG.RankThree.PartTwo.Sec13.Item136
 import CFSG.RankThree.PartTwo.Sec13.Item136E
 public import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_ctx195 (h1730 : Sec17.Item1730) (h131 : Item131) (hspor : Sporadi
     obtain ⟨-, -, e, -, -, hΩ, I, hI, ⟨φI⟩⟩ := hEcl' hET
     have he : Subgroup.zpowers e ∈ omegaA E := by
       rw [hΩ]
-      exact ⟨1, A.one_mem, (map_conj_one _).symm⟩
+      exact ⟨1, A.one_mem, (LieType.Steinberg.map_conj_one _).symm⟩
     have hIl : I ∈ lA E e := hI ▸ Set.mem_singleton I
     exact (h1730 G hst hG.partTwoS_eq E hEE hET e he I hIl).2.false φI
   obtain ⟨-, M, hM⟩ := mem_partTwoT_iff.mp hET
@@ -85,7 +87,7 @@ theorem rank3II_19_5_of (h1730 : Sec17.Item1730) (h131 : Item131) (hspor : Spora
   have hD9 := h198D G A c L E M hctx
   have hDE : E ⊓ A ≤ E := inf_le_left
   have hD3 : IsPGroup 3 (E ⊓ A : Subgroup G) := hE.isPGroup.to_le hDE
-  have hDab : CFSG.Assembly.IsElemAbelian 3 (E ⊓ A : Subgroup G) := isElemAbelian_of_le hE.1 hDE
+  have hDab : CFSG.Assembly.IsElemAbelian 3 (E ⊓ A : Subgroup G) := Sec5.isElemAbelian_of_le hE.1 hDE
   have hEM : E ≤ M := le_of_mem_scriptM_gamma hE hctx.mem_scriptM
   have h9 := h199 G A c L E M hctx
   rw [gammaOne_le_iff hD3] at h9

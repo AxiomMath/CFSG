@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Orders.Twisted
 public import CFSG.LieType.Steinberg.TwistedD4.Quasisimple
 public import CFSG.LieType.Chevalley.GraphFixedOddPerfect
 import CFSG.ClassicalInvolution.Phan.PhanS9O3Num
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -16,40 +20,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open scoped MatrixGroups
 
 section Groups
-
-theorem card_sup_mul_card_inf_of_commute {H : Type*} [Group H] [Finite H] (L R : Subgroup H)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup H) * Nat.card (L ⊓ R : Subgroup H) =
-      Nat.card L * Nat.card R := by
-  let μ : L × R →* H := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : H) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup H) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : H), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : H)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]
-  exact this
 
 theorem card_center_sl2_dvd_two {F : Type*} [Field F] :
     Nat.card (Subgroup.center SL(2, F)) ∣ 2 := by
@@ -81,10 +51,6 @@ theorem card_center_sl2_dvd_two {F : Type*} [Field F] :
     ext i j
     fin_cases i <;> fin_cases j <;> simp)
 
-theorem card_sl2_field {F : Type*} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.ClassicalInvolution.PhanB3.S.card_specialLinear_two
-
 theorem card_inf_dvd_of_commute {Y : Type*} [Group Y] {A B : Subgroup Y}
     (c : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hz : Nat.card (Subgroup.center A) ∣ 2) :
     Nat.card (A ⊓ B : Subgroup Y) ∣ 2 := by
@@ -111,8 +77,8 @@ theorem card_mul_dvd_of_commute_triple {Y : Type*} [Group Y] [Finite Y] {Q A₁ 
       · exact Subgroup.mem_centralizer_iff.mpr fun x hx => c₁₃ x hx y hy
     intro x hx y hy
     exact Subgroup.mem_centralizer_iff.mp (hle hy) x hx
-  have e₁ := card_sup_mul_card_inf_of_commute A₁ B hBc
-  have e₂ := card_sup_mul_card_inf_of_commute A₂ A₃ c₂₃
+  have e₁ := k3_card_sup_mul_card_inf A₁ B hBc
+  have e₂ := k3_card_sup_mul_card_inf A₂ A₃ c₂₃
   have d₁ : Nat.card (A₁ ⊔ B : Subgroup Y) ∣ Nat.card Q :=
     Subgroup.card_dvd_of_le (sup_le h₁ (sup_le h₂ h₃))
   have d₂ : Nat.card (A₁ ⊓ B : Subgroup Y) ∣ 2 := card_inf_dvd_of_commute hBc hz₁
@@ -129,18 +95,6 @@ theorem card_mul_dvd_of_commute_triple {Y : Type*} [Group Y] [Finite Y] {Q A₁ 
 end Groups
 
 section Arith
-
-theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨m, rfl⟩ := hq
-  have h1 : (2 * m + 1) ^ 2 = 4 * (m * (m + 1)) + 1 := by ring
-  have h2 : (2 * m + 1) ^ 2 - 1 = 4 * (m * (m + 1)) := by omega
-  rw [h2]
-  exact Nat.mul_dvd_mul_left 4 (Nat.even_mul_succ_self m).two_dvd
-
-theorem padicValNat_two_of_odd {n : ℕ} (hn : Odd n) : padicValNat 2 n = 0 := by
-  rw [Nat.padicValNat_def]
-  exact multiplicity_eq_zero_of_not_dvd
-    (by simpa [Nat.two_dvd_ne_zero] using Nat.odd_iff.mp hn)
 
 theorem padicValNat_two_cube_sub_one {x : ℕ} (hx : Odd x) (hx2 : 2 ≤ x) :
     padicValNat 2 (x ^ 3 - 1) = padicValNat 2 (x - 1) := by
@@ -330,7 +284,7 @@ theorem false_of_three_commuting_sl2 (hp2 : p ≠ 2) {t : StatedLieTag}
   set s := padicValNat 2 ((p ^ e) ^ 2 - 1) with hs
   have hs3 : 3 ≤ s := by
     have h8 : 2 ^ 3 ∣ (p ^ e) ^ 2 - 1 := by
-      have := eight_dvd_sq_sub_one hodd
+      have := Nat.eight_dvd_sq_sub_one_of_odd hodd
       rwa [show (2 : ℕ) ^ 3 = 8 by norm_num]
     have hne : (p ^ e) ^ 2 - 1 ≠ 0 := by
       have : 1 < (p ^ e) ^ 2 := by nlinarith
@@ -346,7 +300,7 @@ theorem false_of_three_commuting_sl2 (hp2 : p ≠ 2) {t : StatedLieTag}
     omega
   have hcardF : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
   have hN : Nat.card SL(2, GaloisField p f) = p ^ f * ((p ^ f) ^ 2 - 1) := by
-    rw [card_sl2_field, hcardF]
+    rw [card_specialLinear_two, hcardF]
   have hx2 : 2 ≤ (p ^ e) ^ 2 := by nlinarith
   have hNs : s ≤ multiplicity 2 (Nat.card SL(2, GaloisField p f)) := by
     have hdvd : 2 ^ s ∣ (p ^ f) ^ 2 - 1 := by

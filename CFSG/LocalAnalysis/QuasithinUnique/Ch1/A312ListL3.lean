@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -144,7 +145,7 @@ theorem a312For_projectiveSL3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
     A312For (projectiveSL 3 K) := by
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact a312For_linear3 hf hq (proj 3 K) (proj_surjective 3 K) (ker_proj 3 K).le hT₀
     (normalizer_projUnitriangular 2).le hR
@@ -155,7 +156,7 @@ theorem a312For_specialLinear3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
     A312For (SpecialLinearGroup (Fin 3) K) := by
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   refine a312For_linear3 hf hq (MonoidHom.id _) Function.surjective_id
     (by rw [MonoidHom.ker_id]; exact bot_le) (by rw [Subgroup.map_id]; exact hT₀) ?_ hR
   rw [Subgroup.map_id, Subgroup.map_id]
@@ -200,3 +201,32 @@ theorem famSl3even_of_minus (hM : FamSl3evenMinus) : FamSl3even := by
   · exact sl3evenPlus X e hq he hX
 
 end CFSG.QuasithinUnique.Vol2Native.A312L
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Matrix
+open CFSG.Quasithin
+open Subgroup
+open CFSG.QuasithinUnique.Vol2Native.A312L
+open CFSG.QuasithinUnique.Setup.X7a
+open scoped Pointwise commutatorElement Matrix
+
+public theorem perfectCore_Q3_eq_bot_of_card_two {K : Type} [Field K] [Finite K]
+    (hK2 : Nat.card K = 2) (j : Fin 2) : perfectCore (Q3 K j) = ⊥ := by
+  have hK : ∃ k : ℕ, Nat.card K = 2 ^ k := ⟨1, by rw [hK2]; norm_num⟩
+  have hSL : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := by
+    refine isSolvable_of_card_two_three (a := 1) (b := 1) ?_
+    rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK2]
+    norm_num
+  have hkerS : Group.IsSolvable (blk3 (K := K) j).ker := by
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have := (blk3_ker_isPGroup hK j).isNilpotent
+    infer_instance
+  have hN : Group.IsSolvable ↥(perfectCore (Q3 K j)) :=
+    Group.isSolvable_of_ker_le_range (blk3 (K := K) j).ker.subtype (blk3 j)
+      (by rw [Subgroup.range_subtype])
+  have := (isSolvable_iff_perfectCore_eq_bot (perfectCore (Q3 K j))).mp hN
+  rwa [perfectCore_eq_self_of_perfect (perfectCore_perfect _)] at this
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -131,7 +131,7 @@ theorem card_centralizer_aNC :
 
 theorem twoAQC_extraspecial : IsExtraspecialPGroup 2 twoAQC := by
   have h := (Bridge.timmesfeldIsExtraspecial_iff (twoAQ : Subgroup GL24)).1 twoAQ_extraspecial
-  exact @CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv 2 twoAQ twoAQC inferInstance
+  exact @RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv 2 twoAQ twoAQC inferInstance
     inferInstance twoAQCEquiv.symm h
 
 @[expose] noncomputable def nativeSetting : Setting NativeSporadic.Co1 :=
@@ -186,3 +186,27 @@ theorem setting_native_QG : (setting pattersonCo1Hyp_native).QG = twoAQNC :=
     (isPlusType_of_card nativeSetting width_nativeSetting card_Mbar_nativeSetting)
 
 end CFSG.Sporadic.Co1Patterson
+
+end
+
+namespace CFSG.Sporadic.Co1Patterson.TwistNative
+open Subgroup
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Blueprint (NativeSporadic.Co1)
+
+public theorem rep_one_row : MRep Native.one (centEmb 1) := by
+  rw [map_one]
+  exact MRep.one
+
+end CFSG.Sporadic.Co1Patterson.TwistNative
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic
+open CFSG.Sporadic.Co1Patterson
+open CFSG.Blueprint
+
+public theorem aNC_sq :
+    aNC * aNC = 1 := by
+  have := pow_orderOf_eq_one aNC
+  rwa [orderOf_aNC, sq] at this
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic

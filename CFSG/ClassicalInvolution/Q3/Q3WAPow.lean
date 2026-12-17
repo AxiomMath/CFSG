@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WL65
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,9 +56,9 @@ theorem le_of_map_le_of_pow3 {A B : Type*} [Group A] [Group B] (φ : A →* B)
     obtain ⟨r₁, hr₁, hz₁⟩ := hsplit a ha
     obtain ⟨r₂, hr₂, hz₂⟩ := hsplit b hb
     have e : ⁅a, b⁆ = ⁅r₁, r₂⁆ := by
-      have h1 := commutatorElement_mul_central_left (hker hz₁) r₁ b
+      have h1 := commutatorElement_mul_center_left (hker hz₁) r₁ b
       rw [mul_inv_cancel_left] at h1
-      have h3 := commutatorElement_mul_central_right (hker hz₂) r₁ r₂
+      have h3 := commutator_mul_central_right (hker hz₂) r₁ r₂
       rw [mul_inv_cancel_left] at h3
       exact h1.trans h3
     rw [e, commutatorElement_def]

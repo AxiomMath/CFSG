@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43RepA
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43RepB
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43RepC
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43RepD
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem false_of_typeTwistedA_three_three {X : Type} [Group X]
   refine E27Config.false_of_centralizer_kill h hz θ p3.H ?_ fun s hs hs3 hs1 => ?_
   · rw [hH, card_X₀]
     have h3 : (3265920 : ℕ) = 3 ^ 6 * 4480 := by norm_num
-    rw [h3, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h3, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -79,7 +80,7 @@ theorem false_of_typeTwistedA_three_three {X : Type} [Group X]
       rintro rfl
       exact hs1 p3.elem_zero
     obtain ⟨l, hl1, hl4, c, hc⟩ := p3_exists_conj_rep hk hk0 hs3
-    rw [← card_centralizer_map_equiv (MulAut.conj c) (p3.elem k), MulAut.conj_apply, hc]
+    rw [← card_centralizer_equiv (MulAut.conj c) (p3.elem k), MulAut.conj_apply, hc]
     interval_cases l
     · refine key _ ?_
       have hle : p3.H ≤ Subgroup.centralizer ({ev (repW 1)} : Set X₀) :=

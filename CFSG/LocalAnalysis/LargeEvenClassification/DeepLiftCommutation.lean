@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.MaximalAbelian
 public import CFSG.LocalAnalysis.LargeEvenClassification.NormalPowers
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -34,7 +35,7 @@ theorem deep_lifts_commute_mod_squares {Ambient : Type groupUniverse} [Group Amb
   let : Power.Normal := normalPowerSubgroup_normal Normal hcommutative 2
   let action : Ambient →* MulAut Normal := MulAut.conjNormal
   have hkernel : action.ker = Normal :=
-    (conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing
+    (ker_conjNormal Normal).trans hselfCentralizing
   let commutator := first * second * first⁻¹ * second⁻¹
   have hcommutatorNormal : commutator ∈ Normal := by
     apply hkernel.le

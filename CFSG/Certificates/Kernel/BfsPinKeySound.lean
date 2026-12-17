@@ -5,6 +5,12 @@ public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 import all CFSG.Certificates.Kernel.Spor.PrimSound
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
+import CFSG.Shared.Mathlib.Data.Finset.Card
 
 public section
 
@@ -33,7 +39,7 @@ theorem genStepB_eq (n w m : Nat) (ps : List Nat) (T : Nat → Nat) (t row g k c
         (if keyK n w ps (T (fget row k 16)) = keyM n w m ps g t then c else 0)
       else if fget row k 16 = c then (if T c = pcomp n w m g t then c + 1 else 0) else 0 := by
   unfold genStepB
-  simp only [strictN_app, nIf_ite, Nat.beq_eq, Nat.blt_eq]
+  simp only [QMdlK.strictN_q, nIf_eq, Nat.beq_eq, Nat.blt_eq]
 
 theorem genStepB_zero (n w m : Nat) (ps : List Nat) (T : Nat → Nat) (t row g k : Nat) :
     genStepB n w m ps T t row g k 0 = 0 := by
@@ -77,7 +83,7 @@ private theorem genStepB_cases {n w m : Nat} {ps : List Nat} {T : Nat → Nat} {
     (fun r ih c => strictN (genStepB n w m ps T (T i) (E i)
       (G (Nat.sub (Nat.sub ng r) (nat_lit 1))) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) ih) r
 
-private theorem pointRecB_eq {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
+public theorem pointRecB_eq {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
     ∀ r, r ≤ ng → ∀ c, pointRecB n w m ng ps G T E i r c = pointFB n w m ps G T E i r (ng - r) c
   | 0, _, _ => rfl
   | r + 1, h, c => by
@@ -87,23 +93,23 @@ private theorem pointRecB_eq {n w m ng : Nat} {ps : List Nat} {G T E : Nat → N
     have e2 : Nat.succ (ng - (r + 1)) = ng - r := by omega
     have s1 : pointRecB n w m ng ps G T E i (r + 1) c = pointRecB n w m ng ps G T E i r
         (genStepB n w m ps T (T i) (E i) (G (Nat.sub (Nat.sub ng r) (nat_lit 1)))
-          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := strictN_app _ _
+          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := QMdlK.strictN_q _ _
     have s2 : pointFB n w m ps G T E i (r + 1) (ng - (r + 1)) c = pointFB n w m ps G T E i r
         (Nat.succ (ng - (r + 1)))
         (genStepB n w m ps T (T i) (E i) (G (ng - (r + 1))) (ng - (r + 1)) c) := rfl
     rw [s1, s2, e1, e2, pointRecB_eq i r (by omega)]
 
-private theorem pointStepB_eq {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i c : Nat) :
+public theorem pointStepB_eq {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i c : Nat) :
     pointStepB n w m ng ps G T E i c = pointFB n w m ps G T E i ng 0 c := by
   have h := pointRecB_eq (n := n) (w := w) (m := m) (ng := ng) (ps := ps) (G := G) (T := T)
     (E := E) i ng (Nat.le_refl ng) c
   rw [Nat.sub_self] at h
   rw [← h]
   unfold pointStepB
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   rfl
 
-private theorem pointFB_foldl {n w m : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
+public theorem pointFB_foldl {n w m : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
     ∀ len lo c, pointFB n w m ps G T E i len lo c =
       (List.range' lo len).foldl (fun c k => genStepB n w m ps T (T i) (E i) (G k) k c) c
   | 0, _, _ => rfl
@@ -111,7 +117,7 @@ private theorem pointFB_foldl {n w m : Nat} {ps : List Nat} {G T E : Nat → Nat
     rw [List.range'_succ, List.foldl_cons]
     exact pointFB_foldl i len (lo + 1) _
 
-private theorem pointStepB_foldl {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i c : Nat) :
+public theorem pointStepB_foldl {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i c : Nat) :
     pointStepB n w m ng ps G T E i c =
       (List.range ng).foldl (fun c k => genStepB n w m ps T (T i) (E i) (G k) k c) c := by
   rw [pointStepB_eq, pointFB_foldl, List.range_eq_range']
@@ -155,7 +161,7 @@ private theorem gF_stB (hinj : ∀ a < N, ∀ b < N, key (U a) = key (U b) → a
         omega
       refine ⟨by rw [Array.size_push, hs.1], fun j hj => ?_, fun j hj => ?_, fun m j h => ?_⟩
       · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-        · rw [push_get_lt _ _ (by rw [hs.1]; exact hj)]
+        · rw [get!_push_lt _ _ (by rw [hs.1]; exact hj)]
           exact hs.2.1 j hj
         · exact push_get_of_eq _ _ hs.1
       · rw [Std.HashMap.getElem?_insert]
@@ -173,22 +179,6 @@ private theorem gF_stB (hinj : ∀ a < N, ∀ b < N, key (U a) = key (U b) → a
         · obtain ⟨hj, e'⟩ := hs.2.2.2 m j h
           exact ⟨by omega, e'⟩
 
-private theorem foldl_zeroB {g : Nat → Nat → Nat} (hz : ∀ k, g k 0 = 0) :
-    ∀ L : List Nat, L.foldl (fun c k => g k c) 0 = 0
-  | [] => rfl
-  | k :: L => by rw [List.foldl_cons, hz, foldl_zeroB hz L]
-
-private theorem foldl_monoB {g : Nat → Nat → Nat} (hz : ∀ k, g k 0 = 0) {P : Nat → Prop}
-    (hg : ∀ k, P k → ∀ c, g k c ≠ 0 → c ≤ g k c) :
-    ∀ L : List Nat, (∀ k ∈ L, P k) → ∀ c, L.foldl (fun c k => g k c) c ≠ 0 →
-      c ≤ L.foldl (fun c k => g k c) c
-  | [], _, _, _ => le_rfl
-  | k :: L, hL, c, h => by
-    rw [List.foldl_cons] at h ⊢
-    have h1 : g k c ≠ 0 := fun e => h (by rw [e, foldl_zeroB hz])
-    exact le_trans (hg k (hL k List.mem_cons_self) c h1)
-      (foldl_monoB hz hg L (fun k' hk' => hL k' (List.mem_cons_of_mem k hk')) _ h)
-
 private theorem fold_stB (hinj : ∀ a < N, ∀ b < N, key (U a) = key (U b) → a = b)
     {g : Nat → Nat → Nat} {i ng : Nat} (hz : ∀ k, g k 0 = 0)
     (hg : ∀ k < ng, ∀ c, g k c ≠ 0 →
@@ -204,11 +194,11 @@ private theorem fold_stB (hinj : ∀ a < N, ∀ b < N, key (U a) = key (U b) →
     rw [List.foldl_cons] at h0 hN ⊢
     have hk := hL k List.mem_cons_self
     have hL' : ∀ k' ∈ L, k' < ng := fun k' hk' => hL k' (List.mem_cons_of_mem k hk')
-    have h1 : g k c ≠ 0 := fun e => h0 (by rw [e, foldl_zeroB hz])
+    have h1 : g k c ≠ 0 := fun e => h0 (by rw [e, foldl_zero_of hz])
     have hmono : ∀ k < ng, ∀ c, g k c ≠ 0 → c ≤ g k c := fun k hk c h => by
       rcases hg k hk c h with ⟨-, e⟩ | ⟨-, e⟩ <;> omega
     have hc1 := hmono k hk c h1
-    have hle := foldl_monoB hz hmono L hL' (g k c) h0
+    have hle := foldl_mono hz hmono L hL' (g k c) h0
     have hs1 := gF_stB (row := row) (par := par) (lab := lab) hinj hs hi (hg k hk c h1) (by omega)
     exact fold_stB hinj hz hg L hL' (g k c) _ (gF act key i (pts, par, lab, idx, row) k).2.1
       (gF act key i (pts, par, lab, idx, row) k).2.2.1
@@ -220,7 +210,7 @@ end Search
 private theorem pointStepB_mono {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} {i c : Nat}
     (h : pointStepB n w m ng ps G T E i c ≠ 0) : c ≤ pointStepB n w m ng ps G T E i c := by
   rw [pointStepB_foldl] at h ⊢
-  exact foldl_monoB (P := fun _ => True) (fun k => genStepB_zero n w m ps T (T i) (E i) (G k) k)
+  exact foldl_mono (P := fun _ => True) (fun k => genStepB_zero n w m ps T (T i) (E i) (G k) k)
     (fun k _ c' h' => by rcases genStepB_cases h' with ⟨-, e⟩ | ⟨-, e⟩ <;> omega)
     _ (fun _ _ => trivial) c h
 
@@ -228,7 +218,7 @@ theorem runFB_succ {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (len l
     runFB n w m ng ps G T E (len + 1) lo c =
       runFB n w m ng ps G T E len (Nat.succ lo) (nIf(Nat.blt lo c,
         pointStepB n w m ng ps G T E lo c, nat_lit 0)) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem runFB_zero {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} :
     ∀ len lo, runFB n w m ng ps G T E len lo 0 = 0
@@ -341,15 +331,6 @@ private theorem loop_stB {n w ng N : Nat} {G T E : Nat → Nat} {gs : Array (Arr
       rw [e2, e3]
       exact heq
 
-private theorem gLoop_doneB {act : Nat → Array Nat → Array Nat} {ngen : Nat}
-    {key : Array Nat → Nat} {N : Nat} (f : Nat) (pts : Array (Array Nat))
-    (edges : Array (Array Nat)) (par lab : Array Nat) (idx : Std.HashMap Nat Nat)
-    (h : pts.size = N) : (gLoop act ngen key f N pts edges par lab idx).1 = pts := by
-  cases f with
-  | zero => rfl
-  | succ f =>
-    rw [gLoop, ite_eq_right (by omega)]
-
 theorem enumBfs_pts_key {n w ng N fuel : Nat} {G T E : Nat → Nat} {SK : List Nat}
     {gs : Array (Array Nat)} {ps : List Nat} (hs : gs.size = ng)
     (hg : ∀ k < ng, gs[k]! = unpack n w (G k)) (hsz : szOK n w = true)
@@ -386,7 +367,7 @@ theorem enumBfs_pts_key {n w ng N fuel : Nat} {G T E : Nat → Nat} {SK : List N
     have e1 : runFB n w (mask w) ng ps G T E 0 0 1 = 1 := rfl
     omega
   have hU0 : unpack n w (T 0) = idA n := by
-    rw [hT0, unpack_pidn hn hw]
+    rw [hT0, SporSch.unpack_pidn₀ hn hw]
   have hst0 : StB (keyA n ps) (fun j => unpack n w (T j)) 1 #[idA n]
       ((∅ : Std.HashMap Nat Nat).insert (keyA n ps (idA n)) 0) := by
     refine ⟨rfl, fun j hj => ?_, fun j hj => ?_, fun m j h => ?_⟩

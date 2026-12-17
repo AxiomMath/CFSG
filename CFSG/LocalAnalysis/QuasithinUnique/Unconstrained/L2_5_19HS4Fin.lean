@@ -62,13 +62,6 @@ theorem rep_eight : ∀ j, j < repsC.length → (rep j).length = 8 → j = 8 := 
 theorem cd_length (g : AutA6) : (cd g).length = 10 := by
   simp only [cd, code_length]
 
-theorem cd_pow (g : AutA6) (n : ℕ) : cd (g ^ n) = cpow (cd g) n := by
-  induction n with
-  | zero =>
-    rw [pow_zero, cd_one]
-    simp [cpow, cd_length, cid]
-  | succ n ih => rw [pow_succ, cd_mul, ih]; rfl
-
 theorem pow_thirtytwo {P : Subgroup AutA6} (hP : IsPGroup 2 ↥P) {g : AutA6} (hg : g ∈ P) :
     g ^ 32 = 1 := by
   obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
@@ -158,7 +151,7 @@ theorem fixed_ge_four {P E : Subgroup AutA6} (hP : IsPGroup 2 ↥P)
       rw [conj_pow, pow_thirtytwo hP hg]
       simp
     unfold twoPow
-    rw [← cd_pow, h1, cd_one]
+    rw [← EvenSporadicStandard.Fin76b.cd_pow, h1, cd_one]
     simp
   have hpair : ∀ g1 ∈ P, ∀ g2 ∈ P, actL (cd (n * g1 * n⁻¹)) = E8 ∨ actL (cd (n * g2 * n⁻¹)) = E8 ∨
       actL (cd (n * g1 * n⁻¹)) = actL (cd (n * g2 * n⁻¹)) := by

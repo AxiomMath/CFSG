@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddClas
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtension
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -97,7 +101,7 @@ theorem card_le_eight
     exact Subtype.ext (Subtype.ext h4)
   have h3 : Nat.card φ.ker ≤ 4 := by
     have hel : CFSG.IsElementaryAbelian 2 δ.range := by
-      refine isElementaryAbelian_two_of ?_ ?_
+      refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
       · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
         rw [← map_mul, ← map_mul]
         congr 1
@@ -330,7 +334,7 @@ theorem centralizer_trivial {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W,
     (hA2 : IsElemAbelian2 A) :
     ∀ z : ↥(L ⊔ A), (∀ n ∈ L.subgroupOf (L ⊔ A), z * n = n * z) → z = 1 := by
   intro z hz
-  obtain ⟨l, hl, a, ha, hzla⟩ := mem_sup_of_le_normalizer hA z.2
+  obtain ⟨l, hl, a, ha, hzla⟩ := exists_mul_of_sup hA z.2
   have hzc : ∀ y ∈ L, (z : MulAut W) * y = y * (z : MulAut W) := by
     intro y hy
     have hyN : (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(L ⊔ A)) ∈ L.subgroupOf (L ⊔ A) := hy

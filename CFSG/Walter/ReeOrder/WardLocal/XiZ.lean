@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.XiOuter
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -213,7 +215,7 @@ theorem xi56_zcen (hm : q = 3 * m ^ 2) {X : G} (hX : X ∈ zcen P) (hX1 : X ≠ 
     rw [Set.Finite.mem_toFinset]
     rcases hχ with rfl | rfl
     · exact B.irr_5
-    · exact irr_conj B.irr_5
+    · exact DirectProduct.star_comp_mem_blocksIrr B.irr_5
   have hbound := sum_normSq_le X hXset
   rw [Finset.sum_pair hconj.symm] at hbound
   have hXA := B.mem_AA_of_zcen hq hK hG hP1P hPc hPn hX hX1

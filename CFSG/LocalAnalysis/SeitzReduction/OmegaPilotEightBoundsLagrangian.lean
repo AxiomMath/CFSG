@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsLagrangian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -428,7 +430,7 @@ theorem exists_twoSubgroup_centralizer_of_lagrangian_of_four_le {n : ℕ} (hn : 
     rw [hHdef, ← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv,
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (K × K) ≃ _), Nat.card_prod,
       _root_.sq]
-  have hcount := card_mul_card_le_card_of_inf_eq_bot hR₀R hHR hR₀H
+  have hcount := card_mul_card_le_of_inf_eq_bot hR₀R hHR hR₀H
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have hR₀' : Nat.card K ^ (n * (n - 1) / 2) ≤ Nat.card R₀ :=
     le_trans (Nat.pow_le_pow_right hq (lagrangian_exponent_le hm1 hm2 (by omega))) hR₀card

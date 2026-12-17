@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrth
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotMainInputs
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImagesConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

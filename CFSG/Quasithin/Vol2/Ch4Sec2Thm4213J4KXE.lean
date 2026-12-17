@@ -8,18 +8,6 @@ namespace CFSG.Quasithin.H13.Ch4.J4KX
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-theorem le_pRank_of_elemAbelian_card {H E : Subgroup Q} {k : ℕ} (hEH : E ≤ H)
-    (hE : CFSG.Open.IsElemAbelian 3 E) (hk : Nat.card E = 3 ^ k) :
-    k ≤ CFSG.Open.pRank 3 H := by
-  unfold CFSG.Open.pRank
-  apply le_csSup
-  · refine ⟨Nat.card Q, fun m hm => ?_⟩
-    obtain ⟨F, -, -, hFc⟩ := hm
-    have h1 : Nat.card F ≤ Nat.card Q := Subgroup.card_le_card_group F
-    rw [hFc] at h1
-    exact le_of_lt ((Nat.lt_pow_self (by norm_num : 1 < 3)).trans_le h1)
-  · exact ⟨E, hEH, hE, hk⟩
-
 theorem false_of_two_E9 {H A B : Subgroup Q} (hrank : CFSG.Open.pRank 3 H ≤ 2)
     (hAH : A ≤ H) (hBH : B ≤ H) (hA : CFSG.Open.IsElemAbelian 3 A)
     (hB : CFSG.Open.IsElemAbelian 3 B) (hAc : Nat.card A = 9) (hBc : Nat.card B = 9)
@@ -98,7 +86,7 @@ theorem false_of_two_E9 {H A B : Subgroup Q} (hrank : CFSG.Open.pRank 3 H ≤ 2)
     rw [hc.mul_pow, hA.2 _ p.1.2, hB.2 _ (hCB p.2.2), one_mul]
   have hRel : CFSG.Open.IsElemAbelian 3 R :=
     ⟨⟨⟨fun x y => Subtype.ext (hRcomm x.1 x.2 y.1 y.2)⟩⟩, hRexp⟩
-  have hk := le_pRank_of_elemAbelian_card (k := 3) hRH hRel (by rw [hRc]; norm_num)
+  have hk := LocalAnalysis.GLTheoremA.u6_le_pRank (k := 3) hRH hRel (by rw [hRc]; norm_num)
   omega
 
 end CFSG.Quasithin.H13.Ch4.J4KX

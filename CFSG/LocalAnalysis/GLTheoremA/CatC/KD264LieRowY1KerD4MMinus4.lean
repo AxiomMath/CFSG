@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.HermOddStructure
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,21 +16,6 @@ open scoped commutatorElement
 noncomputable section
 
 section Arith
-
-theorem three_not_dvd_card {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0) :
-    ¬ 3 ∣ Nat.card K := by
-  intro hdvd
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime (ringChar K)) := ⟨CharP.char_is_prime K (ringChar K)⟩
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hcard] at hdvd
-  have h3p : 3 ∣ ringChar K := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-  have heq : 3 = ringChar K := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 h3p
-  apply h3
-  have hc : ((3 : ℕ) : K) = 0 := by
-    rw [heq]
-    exact CharP.cast_eq_zero K (ringChar K)
-  simpa using hc
 
 theorem three_dvd_card_pow_four_sub_one {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0) :
     3 ∣ Nat.card K ^ 4 - 1 := by
@@ -43,34 +31,10 @@ end Arith
 
 section Comm
 
-theorem conj_mem_commutator {G : Type*} [Group G] {O : Subgroup G} {g : G} (hg : g ∈ O) {n : G}
-    (hn : n ∈ ⁅O, O⁆) : g * n * g⁻¹ ∈ ⁅O, O⁆ := by
-  set ψ : G →* G := (MulAut.conj g).toMonoidHom with hψ
-  have hle : O.map ψ ≤ O := by
-    rintro _ ⟨h, hh, rfl⟩
-    exact O.mul_mem (O.mul_mem hg hh) (O.inv_mem hg)
-  have hmap := Subgroup.map_commutator O O ψ
-  have : ψ n ∈ ⁅O.map ψ, O.map ψ⁆ := by
-    rw [← hmap]
-    exact Subgroup.mem_map_of_mem ψ hn
-  exact Subgroup.commutator_mono hle hle this
-
-theorem commutator_le_self {G : Type*} [Group G] (O : Subgroup G) : ⁅O, O⁆ ≤ O := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact O.mul_mem (O.mul_mem (O.mul_mem ha hb) (O.inv_mem ha)) (O.inv_mem hb)
-
 theorem mem_commutator_of_perfect {G : Type*} [Group G] {H : Subgroup G}
     (hp : Group.IsPerfect H) {n : G} (hn : n ∈ H) : n ∈ ⁅H, H⁆ := by
   rw [Subgroup.isPerfect_iff.1 hp]
   exact hn
-
-theorem not_comm_of_perfect {H : Type*} [Group H] [Nontrivial H] (hp : Group.IsPerfect H) :
-    ¬ ∀ x y : H, x * y = y * x := by
-  intro hc
-  have : IsMulCommutative H := ⟨⟨hc⟩⟩
-  exact Group.IsPerfect.not_isMulCommutative H inferInstance
 
 end Comm
 
@@ -93,7 +57,7 @@ theorem minus4_char2 [CharP K 2] (h3 : (3 : K) ≠ 0) (hdim : finrank K U = 4)
     CFSG.RankThree.PartOne.even_minus_four_six_actual_derived_extraction Q hnd (Or.inl hdim) hts
   obtain ⟨E, _, _, D, ψ, ρ, -, -, -, hrange, hcard⟩ := h4 hdim
   refine ⟨⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆,
-    commutator_le_self _, fun g hg n hn => conj_mem_commutator hg hn, hs, hp, hna, ?_⟩
+    Subgroup.commutator_le_self _, fun g hg n hn => twE6Two_conj_mem_commutator hg hn, hs, hp, hna, ?_⟩
   have hc : Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ = Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) := by
     rw [← hrange]

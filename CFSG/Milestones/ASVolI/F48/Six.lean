@@ -264,8 +264,8 @@ theorem burnsideF48_cartanFPF_of_data_six {κ : ChF.GLKind} {p f : ℕ} {E : Typ
     have hSP : (U.map ε.toMonoidHom).map Gp.subtype ≤ Gp ⊓ M₁ := by
       rintro _ ⟨x, ⟨u, hu, rfl⟩, rfl⟩
       exact Subgroup.mem_inf.2 ⟨(ε u).2, (hP₁ u).2 (hUP hu)⟩
-    have hcore := burnsideF48_pCoreOf_le_sylow hp hU hSP (inf_le_left : Gp ⊓ M₁ ≤ Gp)
-    have hqGp : q ∈ Gp := (Subgroup.mem_inf.1 (burnsideF48_pCoreOf_le_self p _ hq)).1
+    have hcore := burnsideF4b_pCoreOf_le_sylow hp hU hSP (inf_le_left : Gp ⊓ M₁ ≤ Gp)
+    have hqGp : q ∈ Gp := (Subgroup.mem_inf.1 (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p _ hq)).1
     set q₀ : G' := ε.symm ⟨q, hqGp⟩ with hq₀
     have hιq₀ : ι q₀ = q := by simp [hι, hq₀]
     have hq₀U : q₀ ∈ U := by

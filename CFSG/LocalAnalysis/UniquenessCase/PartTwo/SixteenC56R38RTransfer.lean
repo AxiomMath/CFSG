@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -39,7 +42,7 @@ theorem not_dvd_card_ker_of_isPerfect_of_isCyclic_sylow {X Y : Type*} [Group X] 
       intro b
       exact Subtype.ext (Subgroup.mem_center_iff.mp (hker ha) b)
     exact (g.rangeRestrict.isMulCommutative_of_isCyclic_of_ker_le_center hker').is_comm.comm
-  have hpow := CFSG.RankThree.PartTwo.KFacts.KS14.pow_index_eq_one_of_isPerfect
+  have hpow := pow_index_eq_one_of_central_of_perfect
     (P : Subgroup X) hPcomm (hker hzZ)
   have hdvd := orderOf_dvd_of_pow_eq_one hpow
   rw [hzo] at hdvd
@@ -293,28 +296,6 @@ theorem exists_perfect_pair_of_surjective_prod {Q A B : Type*} [Group Q] [Group 
     obtain ⟨y, hyH, hqy⟩ := hmem
     exact ⟨y, hyH, hqy⟩
 
-private lemma exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {z : G} (hz : z ∈ H ⊔ K) :
-    ∃ x ∈ H, ∃ y ∈ K, z = x * y := by
-  let S : Subgroup G :=
-    { carrier := {z | ∃ x ∈ H, ∃ y ∈ K, z = x * y}
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-        refine ⟨x * x', H.mul_mem hx hx', y * y', K.mul_mem hy hy', ?_⟩
-        have hyx : y * x' = x' * y := (hcomm x' hx' y hy).symm
-        calc x * y * (x' * y') = x * (y * x') * y' := by group
-          _ = x * (x' * y) * y' := by rw [hyx]
-          _ = x * x' * (y * y') := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, H.inv_mem hx, y⁻¹, K.inv_mem hy, ?_⟩
-        calc (x * y)⁻¹ = (y * x)⁻¹ := by rw [hcomm x hx y hy]
-          _ = x⁻¹ * y⁻¹ := by rw [mul_inv_rev] }
-  have hH : H ≤ S := fun x hx => ⟨x, hx, 1, K.one_mem, by simp⟩
-  have hK : K ≤ S := fun y hy => ⟨1, H.one_mem, y, hy, by simp⟩
-  exact (sup_le hH hK) hz
-
 theorem not_dvd_card_ker_of_isPerfect_prod {Q A B : Type*} [Group Q] [Finite Q] [Group A]
     [Group B] (hQ : Group.IsPerfect Q) (f : Q →* A × B) (hf : Function.Surjective f)
     (hker : f.ker ≤ Subgroup.center Q) {q : ℕ} (hq : q.Prime)
@@ -406,7 +387,7 @@ theorem not_dvd_card_ker_of_isPerfect_prod {Q A B : Type*} [Group Q] [Finite Q] 
       rw [map_mul, h1, h2, mul_one]
     · intro hz
       have hzsup : z ∈ H₁ ⊔ H₂ := by rw [hsup]; exact Subgroup.mem_top z
-      obtain ⟨x, hxH, y, hyH, hxy⟩ := exists_mul_of_mem_sup_of_commute hcomm hzsup
+      obtain ⟨x, hxH, y, hyH, hxy⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hzsup
       have hfx1 : (f x).1 = 1 := by
         have h : f x * f y = 1 := by
           have hz1 : f z = 1 := hz

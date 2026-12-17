@@ -16,6 +16,7 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.Goldschmidt75.Sig32
 import CFSG.CharacterTheory.Semidihedral.PrimeOrderCyclicConfinementLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -102,7 +103,7 @@ private theorem calCGS_le_of_eq
   have hsup2 : IsPGroup 2 ↥(CFSG.Open.pCoreOf 2 c.L ⊔ R) :=
     hO22.to_sup_of_normal_left' hR2 (hRM.trans hMO2)
   have hQsup : Q ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 c.L ⊔ R : Subgroup G) : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_sup (N := Q) (A := CFSG.Open.pCoreOf 2 c.L) (B := R)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Q) (L := CFSG.Open.pCoreOf 2 c.L) (K := R)
       (hQ.le.trans hMO2) hQR
   have hcardle : Nat.card ↥(CFSG.Open.pCoreOf 2 c.L ⊔ R) ≤ Nat.card ↥S :=
     hmaxle (CFSG.Open.pCoreOf 2 c.L ⊔ R) (sup_le hO2M hRM) hsup2 hQsup le_sup_right
@@ -130,7 +131,7 @@ private theorem calCGS_le_of_lt {Q R C S : Subgroup G}
     fun hbot => hR (le_bot_iff.mp (hbot ▸ le_of_lt hltT))
   have hQT : Q ≤ Subgroup.normalizer ((S ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_inf_of_le hQS (hQR.trans Subgroup.le_normalizer)
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hQS (hQR.trans Subgroup.le_normalizer)
   have huniq := hgood _ (hS2.to_le inf_le_left) hTne hQT (Subgroup.card_lt_of_lt hltT)
   have hle : Q ⊔ (S ⊓ Subgroup.normalizer (R : Set G)) ≤ Subgroup.normalizer (C : Set G) :=
     sup_le (hQR.trans hNRC) (inf_le_right.trans hNRC)
@@ -208,7 +209,7 @@ private theorem le_of_isPGroup_normalized {Q R N : Subgroup G} (hR2 : IsPGroup 2
   have hsup2 : IsPGroup 2 ↥(R ⊔ T) := hR2.to_sup_of_normal_right' hT2 hRT
   have hsupne : R ⊔ T ≠ ⊥ := fun hbot => hR (le_bot_iff.mp (hbot ▸ le_sup_left))
   have hQsup : Q ≤ Subgroup.normalizer ((R ⊔ T : Subgroup G) : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_sup (N := Q) (A := R) (B := T) hQR hQT
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Q) (L := R) (K := T) hQR hQT
   have hcard : Nat.card R < Nat.card ↥(R ⊔ T) :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne le_sup_left (fun h => hTR (h ▸ le_sup_right)))
   exact hNM (hgood _ hsup2 hsupne hQsup hcard N hN (sup_le hQN (sup_le hRN hTN)))

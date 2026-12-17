@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9RW
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec96Flag
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_centralizer_mul_of_caseA (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     rw [hrange]
     have hSL := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hq4
     have hP : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K ×
-        Matrix.SpecialLinearGroup (Fin 2) K) := isPerfect_prod hSL hSL
+        Matrix.SpecialLinearGroup (Fin 2) K) := s16c167_frame_isPerfect_prod hSL hSL
     have hPR : Group.IsPerfect (rho' K).range := Group.IsPerfect.range (rho' K)
     exact Subgroup.commutator_eq_self
   have hcen : ∀ x ∈ Q, ∀ z ∈ Z, x * z = z * x :=
@@ -52,7 +53,7 @@ theorem exists_centralizer_mul_of_caseA (hc : Ctx M Q Z B) {n : ℕ} {t : G}
   have hQk : ∀ y ∈ Q, ∀ hy : y ∈ Rt M (LB M Q B) t, φ'' ⟨y, hy⟩ = 1 :=
     fun y hyQ hyR => (hφ''1 _).mpr (hc.Q_le_CN ht hyQ)
   have hcR : ∀ c : ↥(Rt M (LB M Q B) t), ∀ z ∈ Z, (c : G) * z * (c : G)⁻¹ = z :=
-    fun c z hz => caseA_conj_of_mem_H0 (hc.Rt_le_H0 t c.2) hz
+    fun c z hz => n12l3_conj_eq_of_H0 (hc.Rt_le_H0 t c.2) hz
   have hred : ∀ s : ↥(Rt M (LB M Q B) t), ∃ c : ↥(Rt M (LB M Q B) t),
       (∃ w ∈ Z, (c : G) * t * (c : G)⁻¹ = t * w) ∧ φ'' c = φ'' s := by
     intro s
@@ -110,7 +111,7 @@ theorem wpoint96_caseA (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     have hcard := Subgroup.card_le_of_le hle
     have hBcard : Nat.card B = Nat.card Z := by
       obtain ⟨g, hg⟩ := hc.conj
-      rw [hg, card_conjSubgroup]
+      rw [hg, natCard_conjSubgroup]
     rw [(sec97LineNat_of h34 h311a G M Q Z B hc n t hs X Y hsplit).1, hc.card_sup_Z,
       hBcard] at hcard
     have hq4 : 4 ≤ Nat.card Z := hc.hyp.q4

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamDefs
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.SylowIndex
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicCyclic
 public import CFSG.RankThree.PartOne.LIT.RankPSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamDefs
 
 public section
 
@@ -12,21 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
 open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.ABGLocalTools (IsSylowOf)
-
-private theorem k330c_three_dvd_add_one {Q : ℕ} (hQ : Q % 3 = 2) : 3 ∣ Q + 1 := by
-  obtain ⟨m, hm⟩ : ∃ m, Q = 3 * m + 2 := by
-    refine ⟨Q / 3, ?_⟩
-    have := Nat.mod_add_div Q 3
-    omega
-  exact ⟨m + 1, by omega⟩
-
-private theorem k330c_not_three_dvd_sub_one {Q : ℕ} (hQ : Q % 3 = 2) : ¬ 3 ∣ Q - 1 := by
-  obtain ⟨m, hm⟩ : ∃ m, Q = 3 * m + 2 := by
-    refine ⟨Q / 3, ?_⟩
-    have := Nat.mod_add_div Q 3
-    omega
-  rintro ⟨k, hk⟩
-  omega
 
 private theorem k330c_nine_dvd_sq_sub_one_sq {Q : ℕ} (hQ : Q % 3 = 2) :
     9 ∣ (Q ^ 2 - 1) ^ 2 := by
@@ -57,27 +46,6 @@ private theorem k330c_range_isMulCommutative {M N : Type} [Group M] [Group N] (f
   obtain ⟨a', rfl⟩ := (MonoidHom.mem_range).1 ha
   obtain ⟨b', rfl⟩ := (MonoidHom.mem_range).1 hb
   exact Subtype.ext (by simpa only [Subgroup.coe_mul, map_mul] using congrArg f (h a' b'))
-
-private theorem k330c_map_isMulCommutative {G N : Type} [Group G] [Group N] (f : G →* N)
-    {S : Subgroup G} (h : IsMulCommutative S) : IsMulCommutative (S.map f) := by
-  rw [isMulCommutative_iff] at h ⊢
-  rintro ⟨a, ha⟩ ⟨b, hb⟩
-  obtain ⟨a', ha', rfl⟩ := (Subgroup.mem_map).1 ha
-  obtain ⟨b', hb', rfl⟩ := (Subgroup.mem_map).1 hb
-  have hc := congrArg (fun z : ↥S => f (z : G)) (h ⟨a', ha'⟩ ⟨b', hb'⟩)
-  exact Subtype.ext (by simpa only [Subgroup.coe_mul, map_mul] using hc)
-
-private theorem k330c_card_map_mul_card_subgroupOf_ker {G N : Type} [Group G] [Group N]
-    (f : G →* N) (T : Subgroup G) :
-    Nat.card (T.map f) * Nat.card ((f.ker).subgroupOf T) = Nat.card T := by
-  have h := Subgroup.card_ker_mul_card_range (f.comp T.subtype)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  have hker : (f.comp T.subtype).ker = (f.ker).subgroupOf T := by
-    ext x
-    simp [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  rw [hker] at h
-  rw [mul_comm] at h
-  exact h
 
 private def k330c_subgroupOfToSub {G : Type} [Group G] (N S : Subgroup G) :
     (N.subgroupOf S) →* N where
@@ -227,37 +195,6 @@ private theorem k330c_embSL4_injective {K : Type} [Field K] :
     simpa [k330c_embSL4] using congrArg Subtype.val h
   exact Subtype.ext (k330c_diagGLHom_injective h1)
 
-private theorem k330c_pow_card_scalar {K : Type} [Field K] {n : ℕ} {c : Kˣ}
-    (hc : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ StatedSL n K) : c ^ n = 1 := by
-  have hdet := CFSG.Open.StatedAPI.det_of_mem_statedSL hc
-  rw [← Matrix.GeneralLinearGroup.val_det_apply,
-    Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  exact Units.ext (by simpa using hdet)
-
-private theorem k330c_torusBig_of_abelian {G : Type} [Group G] [Finite G] {L : ℕ}
-    {H : Subgroup G} (hcomm : IsMulCommutative H) (hidx : ¬ 3 ∣ H.index)
-    (hcard : L ≤ Nat.card H) : TorusBig G L := by
-  intro Z hZ hZ9
-  obtain ⟨x, hx⟩ :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.exists_conj_le_of_not_dvd_index
-      Nat.prime_three H hidx Z hZ.isPGroup
-  let H' : Subgroup G := H.map (MulAut.conj x⁻¹).toMonoidHom
-  have hZH' : Z ≤ H' := by
-    intro z hz
-    refine Subgroup.mem_map.2 ⟨x * z * x⁻¹, hx z hz, ?_⟩
-    show (MulAut.conj x⁻¹) (x * z * x⁻¹) = z
-    rw [MulAut.conj_apply]
-    group
-  have hH'comm : IsMulCommutative H' := k330c_map_isMulCommutative _ hcomm
-  have hH'cen : H' ≤ Subgroup.centralizer (Z : Set G) := by
-    rw [Subgroup.le_centralizer_iff]
-    exact hZH'.trans (Subgroup.le_centralizer_iff_isMulCommutative.2 hH'comm)
-  have hH'norm : H' ≤ Subgroup.normalizer (Z : Set G) :=
-    hH'cen.trans (Subgroup.centralizer_le_normalizer _)
-  calc L ≤ Nat.card H := hcard
-    _ = Nat.card H' := (Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective).symm
-    _ ≤ Nat.card (Subgroup.normalizer (Z : Set G)) := Subgroup.card_le_of_le hH'norm
-
 private theorem k330c_torusBig_of_abelian_card {G : Type} [Group G] [Finite G] {L : ℕ}
     {H : Subgroup G} (hcomm : IsMulCommutative H) (h9 : 9 ∣ Nat.card H)
     (hcard : L ≤ Nat.card H) : TorusBig G L := by
@@ -338,7 +275,7 @@ private theorem k330c_torusBig_psl4 {K : Type} [Field K] [Finite K] {p f : ℕ}
     have hdvd : Nat.card g.range ∣ Nat.card K - 1 := by
       have h := Subgroup.card_subgroup_dvd_card (g.range)
       rwa [Nat.card_units K] at h
-    exact k330c_not_three_dvd_sub_one hqK (h3.trans hdvd)
+    exact not_three_dvd_sub_one_of_mod_eq_two hqK (h3.trans hdvd)
   have hAcard : (Nat.card K - 1) ^ 3 ≤ Nat.card A := by
     have hsq : (Nat.card K ^ 2 - 1) ^ 2 =
         (Nat.card K - 1) ^ 2 * (Nat.card K + 1) ^ 2 := by
@@ -392,7 +329,7 @@ private theorem k330c_torusBig_psl4 {K : Type} [Field K] [Finite K] {p f : ℕ}
   let π : StatedSL 4 K →* StatedProj (StatedSL 4 K) :=
     QuotientGroup.mk' ((StatedScalars (Fin 4) K).subgroupOf (StatedSL 4 K))
   let H : Subgroup (StatedProj (StatedSL 4 K)) := T0.map π
-  have hHcomm : IsMulCommutative H := k330c_map_isMulCommutative π hTcomm
+  have hHcomm : IsMulCommutative H := pca_comm_map π hTcomm
   have hsplit : Nat.card H * Nat.card ((π.ker).subgroupOf T0) = Nat.card T0 :=
     k330c_card_map_mul_card_subgroupOf_ker π T0
   have hker_le : Nat.card π.ker ≤ 4 := by
@@ -459,7 +396,7 @@ private theorem k330c_torusBig_psl4 {K : Type} [Field K] [Finite K] {p f : ℕ}
   let HJ : Subgroup J := H.map e.symm.toMonoidHom
   have hHJcard : Nat.card HJ = Nat.card H :=
     Subgroup.card_map_of_injective e.symm.injective
-  have hHJcomm : IsMulCommutative HJ := k330c_map_isMulCommutative e.symm.toMonoidHom hHcomm
+  have hHJcomm : IsMulCommutative HJ := pca_comm_map e.symm.toMonoidHom hHcomm
   have hHJ9 : 9 ∣ Nat.card HJ := by rw [hHJcard]; exact h9H
   have hHJcardL : (p ^ f - 1) ^ 3 / 4 ≤ Nat.card HJ := by
     rw [hHJcard, ← hK]
@@ -491,7 +428,7 @@ private theorem k330c_torusBig_psl5 {K : Type} [Field K] [Finite K] {p f : ℕ}
   let π : StatedSL 5 K →* StatedProj (StatedSL 5 K) :=
     QuotientGroup.mk' ((StatedScalars (Fin 5) K).subgroupOf (StatedSL 5 K))
   let H : Subgroup (StatedProj (StatedSL 5 K)) := T0.map π
-  have hHcomm : IsMulCommutative H := k330c_map_isMulCommutative π hTcomm
+  have hHcomm : IsMulCommutative H := pca_comm_map π hTcomm
   have hsplit : Nat.card H * Nat.card ((π.ker).subgroupOf T0) = Nat.card T0 :=
     k330c_card_map_mul_card_subgroupOf_ker π T0
   have hker_le : Nat.card π.ker ≤ 5 := by
@@ -560,7 +497,7 @@ private theorem k330c_torusBig_psl5 {K : Type} [Field K] [Finite K] {p f : ℕ}
   let HJ : Subgroup J := H.map e.symm.toMonoidHom
   have hHJcard : Nat.card HJ = Nat.card H :=
     Subgroup.card_map_of_injective e.symm.injective
-  have hHJcomm : IsMulCommutative HJ := k330c_map_isMulCommutative e.symm.toMonoidHom hHcomm
+  have hHJcomm : IsMulCommutative HJ := pca_comm_map e.symm.toMonoidHom hHcomm
   have hHJ9 : 9 ∣ Nat.card HJ := by rw [hHJcard]; exact h9H
   have hHJcardL : ((p ^ f) ^ 2 - 1) ^ 2 / 5 ≤ Nat.card HJ := by
     rw [hHJcard, ← hK]

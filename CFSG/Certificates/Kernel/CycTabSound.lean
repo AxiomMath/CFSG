@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.CycTab
 public import Mathlib.GroupTheory.Perm.List
+import CFSG.Init.Core
 
 public section
 
@@ -20,15 +21,11 @@ open Equiv
 @[expose] def cycsPerm (n : Nat) [NeZero n] (cs : List (List Nat)) : Perm (Fin n) :=
   (cs.map fun c => (c.map (Fin.ofNat n)).formPerm).prod
 
-theorem brec_and (c y : Bool) :
-    Bool.rec (motive := fun _ => Bool) false y c = true ↔ c = true ∧ y = true := by
-  cases c <;> simp
-
 theorem allLtK_iff (p : Nat → Bool) : ∀ n, allLtK n p = true ↔ ∀ i < n, p i = true
   | 0 => by simp [allLtK]
   | k + 1 => by
     change Bool.rec (motive := fun _ => Bool) false (allLtK k p) (p k) = true ↔ _
-    rw [brec_and, allLtK_iff p k]
+    rw [bAnd_eq_true, allLtK_iff p k]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -95,7 +92,7 @@ theorem genOK_spec {cs : List (List Nat)} {TT i : Nat} (h : genOK n cs TT i = tr
       fgK TT (2 * i * n + fgK TT ((2 * i + 1) * n + y.val)) = y.val := by
     intro y
     have := H y.val y.isLt
-    rw [brec_and, brec_and] at this
+    rw [bAnd_eq_true, bAnd_eq_true] at this
     simp only [Nat.beq_eq, Nat.blt_eq] at this
     exact ⟨this.1, this.2.1, this.2.2⟩
   refine ⟨?_, ?_⟩
@@ -116,7 +113,7 @@ theorem gensGoK_spec {CS : List (List (List Nat))} {TT : Nat} :
     intro i h j hj
     change Bool.rec (motive := fun _ => Bool) false (gensGoK n CS TT (Nat.succ i))
       (genOK n cs TT i) = true at h
-    rw [brec_and] at h
+    rw [bAnd_eq_true] at h
     cases j with
     | zero =>
       rw [List.getD_cons_zero, Nat.add_zero]
@@ -154,7 +151,7 @@ theorem relsOK_spec {TT : Nat} : ∀ {RS : List (List Nat)}, relsOK n TT RS = tr
   | [], _ => by simp
   | v :: RS, h => by
     change Bool.rec (motive := fun _ => Bool) false (relsOK n TT RS) (sqOK n TT v) = true at h
-    rw [brec_and] at h
+    rw [bAnd_eq_true] at h
     intro u hu x hx
     rcases List.mem_cons.1 hu with rfl | hu
     · have := (allLtK_iff _ n).1 h.1 x hx

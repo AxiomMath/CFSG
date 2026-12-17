@@ -33,12 +33,12 @@ theorem coe_permOfArr_titsArray (s : String)
   rw [← hx, titsArray_getElem s x.2]
   rfl
 
-private theorem titsGens_size : titsGens.size = 2 := by simp [titsGens]
+public theorem titsGens_size : titsGens.size = 2 := by simp [titsGens]
 
-private theorem titsGens_zero : titsGens[0]! = titsArray CFSG.Open.quasithinTitsData1 := by
+public theorem titsGens_zero : titsGens[0]! = titsArray CFSG.Open.quasithinTitsData1 := by
   simp [titsGens]
 
-private theorem titsGens_one : titsGens[1]! = titsArray CFSG.Open.quasithinTitsData2 := by
+public theorem titsGens_one : titsGens[1]! = titsArray CFSG.Open.quasithinTitsData2 := by
   simp [titsGens]
 
 private theorem titsBase_nodup : titsBase.Nodup := by decide

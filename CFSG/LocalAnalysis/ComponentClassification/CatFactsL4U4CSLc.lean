@@ -12,12 +12,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag DiagL
 
 variable {F : Type} [Field F]
 
-theorem mul_conj_mul_inv {X : Type*} [Group X] (φ : MulAut X) (x : X) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul,
-    map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem neg_one_ne_zero' : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
 
 @[expose] def kSL : SpecialLinearGroup (Fin 4) F :=

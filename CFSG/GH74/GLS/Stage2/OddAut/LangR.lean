@@ -58,7 +58,7 @@ theorem exists_conj_mul_eq_of_norm_eq_one_r_aux {τ : Tag} {K : Type} [Field K] 
   have hFr0ι : Fr0.comp ι = ι.comp σ.toRingHom := by
     ext c
     simp only [RingHom.comp_apply, hFr0, iterateFrobenius_def, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, hσ, map_pow]
+      RingHom.coe_coe, hσ, map_pow]
   set Fr : L →+* L := iterateFrobenius L p ((n + 1) * m) with hFrdef
   have hFr : ∀ c, Fr c = c ^ Nat.card K := by
     intro c

@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Schreier.RuLocalFacts
 public import Mathlib.Data.List.GetD
 public import CFSG.Sporadic.Schreier.RuRestrict
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Ru.CNFacts
 
 public noncomputable section
 
@@ -22,7 +25,7 @@ theorem ruSGens_memC :
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hg
   have hi4 : i < 4 := by simpa [ruSGens, ruSWords] using hi
   rw [← List.getD_eq_getElem ruSGens 1 hi]
-  exact mem_ruC_of_sift (rep_ruSGens i hi4) (ruChainC_check.2.2.1 i hi4)
+  exact mem_ruC_of_sift (rep_ruSGens i hi4) (CertificateChecks.KernelSporSch.RuCNF.factsC.2.2.1 i hi4)
 
 theorem ruKGens_memC :
     ∀ g ∈ ruKGens, g ∈ ruC := by
@@ -30,7 +33,7 @@ theorem ruKGens_memC :
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hg
   have hi8 : i < 8 := by simpa [ruKGens, ruKWords] using hi
   rw [← List.getD_eq_getElem ruKGens 1 hi]
-  exact mem_ruC_of_sift (rep_ruKGens i hi8) (ruChainC_check.2.2.2 i hi8)
+  exact mem_ruC_of_sift (rep_ruKGens i hi8) (CertificateChecks.KernelSporSch.RuCNF.factsC.2.2.2 i hi8)
 
 theorem ruJGens_memC : ∀ g ∈ ruJGens, g ∈ ruC := by
   intro g hg

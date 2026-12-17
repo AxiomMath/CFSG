@@ -54,7 +54,7 @@ theorem hQ_of_sup_zpowers {e : G} {b : Fin 4} (hb : b ≠ 0) (he : ActsBy dD e b
     (hQR : Q ≤ D ⊔ Subgroup.zpowers e) (hQD : ¬ Q ≤ D) :
     ∃ q ∈ Q, ∃ b' : Fin 4, ActsBy dD q b' ∧
       ((b' = 1 ∧ D.relIndex Q ≤ 2) ∨ ((b' = 2 ∨ b' = 3) ∧ D.relIndex Q ≤ 4)) := by
-  obtain ⟨q, hqQ, hqD⟩ := IsConcreteLE.not_le_iff_exists.mp hQD
+  obtain ⟨q, hqQ, hqD⟩ := not_le_iff_exists_mem_notMem.mp hQD
   have hq := (mem_or_inv_mul_mem_of_mem_sup_zpowers heN he2 (hQR hqQ)).resolve_left hqD
   have hqb : ActsBy dD q b := by
     have h := he.mul_mem hq
@@ -97,7 +97,7 @@ theorem hQ_of_tower {e f : G} (he : ActsBy dD e 1) (hf : ActsBy dD f 2)
       ((b' = 1 ∧ D.relIndex Q ≤ 2) ∨ ((b' = 2 ∨ b' = 3) ∧ D.relIndex Q ≤ 4)) := by
   by_cases hQe : Q ≤ D ⊔ Subgroup.zpowers e
   · exact hQ_of_sup_zpowers (b := 1) (by decide) he heN he2 hQe hQD
-  obtain ⟨q, hqQ, hqe⟩ := IsConcreteLE.not_le_iff_exists.mp hQe
+  obtain ⟨q, hqQ, hqe⟩ := not_le_iff_exists_mem_notMem.mp hQe
   have hq' := (mem_or_inv_mul_mem_of_mem_sup_zpowers hfN hf2 (hQR hqQ)).resolve_left hqe
   have hidx1 := relIndex_le_two_of_le_sup_zpowers hfN hf2 hQR
   have hidx2 := relIndex_le_two_of_le_sup_zpowers heN he2

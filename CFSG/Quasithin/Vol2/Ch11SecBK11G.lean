@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecBK11E
 public import CFSG.Quasithin.Vol2.Ch11SecBK11F
 public import CFSG.RankThree.SubgroupLists.DicksonGL2
 public import CFSG.Quasithin.Vol2.Ch11SecAKE17
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -68,12 +70,12 @@ theorem factOuterLeviL35U35_holds : FactOuterLeviL35U35 := by
       (fun z t P l m k _ ht _ hD _ => by
         rw [Finset.mem_erase]
         refine ⟨fun hl => ?_, Finset.mem_univ _⟩
-        have hd := det_conj P t
+        have hd := det_inv_mul_mul P t
         rw [hD, Matrix.det_diagonal, Fin.prod_univ_three, hdet t ht] at hd
         simp [hl] at hd)
       (by rw [hN]; norm_num) hR2 (by rw [hR32, hΛ]; norm_num) (by rw [hR32]; norm_num) hRB hB hF
   ·
-    have hN : Nat.card S = 372000 := H13.NotLie.card_psl35 h
+    have hN : Nat.card S = 372000 := S146zX.card_isPSL_three_five h
     have hR32 := (card_sylow_of_card hR hN (Or.inl rfl)).1 rfl
     obtain ⟨-, K, _, _, hK, ⟨eS⟩⟩ := h
     have : Fintype K := Fintype.ofFinite K
@@ -93,7 +95,7 @@ theorem factOuterLeviL35U35_holds : FactOuterLeviL35U35 := by
       (fun z t P l m k _ ht _ hD _ => by
         rw [Finset.mem_erase]
         refine ⟨fun hl => ?_, Finset.mem_univ _⟩
-        have hd := det_conj P t
+        have hd := det_inv_mul_mul P t
         rw [hD, Matrix.det_diagonal, Fin.prod_univ_three, hdet t ht] at hd
         simp [hl] at hd)
       (by rw [hN]; norm_num) hR2 (by rw [hR32, hΛ]; norm_num) (by rw [hR32]; norm_num) hRB hB hF
@@ -106,7 +108,7 @@ theorem factOuterLeviL35U35_holds : FactOuterLeviL35U35 := by
       norm_num at this
     have hN : Nat.card S = 126000 := by
       rw [Nat.card_congr eS.toEquiv]
-      exact H13.NotLie.card_psu35 (by rw [hK]; norm_num)
+      exact S1421.Core3Setup.card_psu35 (by rw [hK]; norm_num)
     have hR16 := (card_sylow_of_card hR hN (Or.inr rfl)).2 rfl
     set σ := CFSG.LieType.BorelTits.unitaryInvolution K 5 1 with hσ
     have hmem : ∀ x ∈ StatedSU 3 (5 ^ 1) K, (x : Matrix (Fin 3) (Fin 3) K).det = 1 ∧

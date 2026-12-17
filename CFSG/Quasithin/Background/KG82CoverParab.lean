@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.KG82CoverStd
 public import CFSG.LocalAnalysis.OddStandard.ThmCL34OneClass
 public import CFSG.Quasithin.Background.KG82CoverCore
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,17 +42,6 @@ theorem mul_self_of_closure {ws : List (List ℕ)}
           simp only [mul_assoc]
       _ = 1 := by rw [ihx, ihy, mul_one]
   | inv x _ ihx => rw [← mul_inv_rev, ihx, inv_one]
-
-theorem isPGroup_of_mul_self {G : Type*} [Group G] {H : Subgroup G} (h : ∀ x ∈ H, x * x = 1) :
-    IsPGroup 2 ↥H := fun x => ⟨1, Subtype.ext (by rw [pow_one, sq]; exact h _ x.2)⟩
-
-theorem mem_normalizer_subgroupOf {G : Type*} [Group G] {K E : Subgroup G} {x : ↥K}
-    (hx : (x : G) ∈ Subgroup.normalizer (E : Set G)) :
-    x ∈ Subgroup.normalizer ((E.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.1 hx n
 
 theorem parData_std
     {d : StdData} (hd : StdOk d) {p : Fin 42} (hp : d.p = p.val)
@@ -214,7 +208,7 @@ theorem parData_std
   have hnorm : Q ≤ Subgroup.normalizer ((E'.subgroupOf S : Subgroup ↥S) : Set ↥S) :=
     fun x hx => by
       rw [hQ', Subgroup.mem_subgroupOf] at hx
-      exact mem_normalizer_subgroupOf (hPE hx)
+      exact aor_mem_normalizer_subgroupOf_of_mem (hPE hx)
   have hsq : ∀ e ∈ E'.subgroupOf S, e * e = 1 := fun e he => Subtype.ext (hEsq _ he)
   have hleF : T0.subgroupOf S ≤ Q := fun x hx => by
     rw [hQ', Subgroup.mem_subgroupOf]
@@ -314,9 +308,6 @@ theorem parData_std
     rw [hQ', Subgroup.mem_subgroupOf] at hx
     obtain ⟨y, hy, hyx⟩ := hgen hx
     rwa [Subtype.ext hyx] at hy
-
-theorem conj_smul_eq_map {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    MulAut.conj g • H = H.map (MulAut.conj g).toMonoidHom := rfl
 
 theorem parData_of_card
     (Q : Subgroup ↥S) (hQ : Nat.card Q = 960) :

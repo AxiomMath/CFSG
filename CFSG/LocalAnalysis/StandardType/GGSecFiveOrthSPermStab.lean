@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -43,7 +45,7 @@ private lemma ct_s2_index_eq {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n 
   have hc : f.repr (sa • f a) = f.repr (sb • f b) := congrArg f.repr h
   rw [map_smul, map_smul, Module.Basis.repr_self, Module.Basis.repr_self] at hc
   have hca := congrArg (fun v : Fin n →₀ ZMod 3 => v a) hc
-  simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_eq_same] at hca
+  simp only [smul_apply, smul_eq_mul, Finsupp.single_eq_same] at hca
   by_contra hne
   rw [Finsupp.single_eq_of_ne hne, mul_zero, mul_one] at hca
   exact ct_s2_pm_ne_zero ha hca
@@ -95,7 +97,7 @@ private lemma ct_s2_sign_signed {V : Type} [AddCommGroup V] [Module (ZMod 3) V] 
       f.repr (ct_s2_sign f ⟨ct_s2_signed f π ε hε, ct_s2_signed_mem f π ε hε⟩ i • f (π i)) :=
     congrArg f.repr h
   have hca := congrArg (fun v : Fin n →₀ ZMod 3 => v (π i)) hc
-  simpa only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, smul_eq_mul,
+  simpa only [map_smul, Module.Basis.repr_self, smul_apply, smul_eq_mul,
     Finsupp.single_eq_same, mul_one] using hca.symm
 
 private lemma ct_s2_inv_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
@@ -154,7 +156,7 @@ private lemma ct_s2_coord_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V] 
       ct_s2_sign f a j • f.coord j := by
   apply f.ext
   intro i
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ct_s2_apply f a i, map_smul,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ct_s2_apply f a i, map_smul,
     LinearMap.smul_apply, smul_eq_mul]
   simp only [Module.Basis.coord_apply, Module.Basis.repr_self,
     smul_eq_mul, Finsupp.single_apply]
@@ -163,7 +165,7 @@ private lemma ct_s2_coord_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V] 
     simp
   · have hπ : ct_s2_perm f a i ≠ ct_s2_perm f a j :=
       fun hh => h ((ct_s2_perm f a).injective hh)
-    simp [h, hπ]
+    simp [Ne.symm h, hπ.symm]
 
 private lemma ct_s2_coord_perm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
     (f : Module.Basis (Fin n) (ZMod 3) V) (a : ↥(ggOrthSignedPerms f)) {u : V}
@@ -216,7 +218,7 @@ private lemma ct_s2_sign_eq_of_apply {V : Type} [AddCommGroup V] [Module (ZMod 3
   rw [hp] at h1
   have hc : f.repr (ct_s2_sign f g i • f (π i)) = f.repr (ε i • f (π i)) := congrArg f.repr h1
   have hca := congrArg (fun v : Fin n →₀ ZMod 3 => v (π i)) hc
-  simpa only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, smul_eq_mul,
+  simpa only [map_smul, Module.Basis.repr_self, smul_apply, smul_eq_mul,
     Finsupp.single_eq_same, mul_one] using hca
 
 private noncomputable def ct_s2_ofPair {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -350,7 +352,7 @@ theorem card_conj_ggOrthSignChange {V : Type} [AddCommGroup V] [Module (ZMod 3) 
     rw [ggOrthSignChange_apply_self f k.1,
       ggOrthSignChange_apply_of_ne f (i := k'.1) (j := k.1) hkne] at h
     have hc : (-1 : ZMod 3) = 1 := by
-      simpa only [map_neg, Module.Basis.repr_self, Finsupp.neg_apply, Finsupp.single_eq_same]
+      simpa only [map_neg, Module.Basis.repr_self, neg_apply, Finsupp.single_eq_same]
         using congrArg (fun x => f.repr x k.1) h
     exact absurd hc (by decide)
   have hsurj : Function.Surjective F := by
@@ -371,8 +373,6 @@ theorem card_conj_ggOrthSignChange {V : Type} [AddCommGroup V] [Module (ZMod 3) 
   rw [← Nat.card_congr (Equiv.ofBijective F hbij)]
   rw [Nat.card_eq_fintype_card]
   fin_cases j <;> decide
-
-private lemma ct_s2_zmod3_ne_zero_eq_pm : ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by decide
 
 private noncomputable def ct_s2_setStabInj (S : Finset (Fin 5)) :
     {π : Equiv.Perm (Fin 5) // ∀ i, i ∈ S ↔ π i ∈ S} →
@@ -501,7 +501,7 @@ theorem ggOrthSP_exists_eq_pm_basis_of_fixed {V : Type} [AddCommGroup V] [Module
           exact hi (by simpa using his)
         rw [hci, zero_smul]
       · intro hj; exact absurd (Finset.mem_univ j) hj
-    rcases ct_s2_zmod3_ne_zero_eq_pm (f.repr u j) hcsj with hc | hc
+    rcases omm_sign_eq (f.repr u j) hcsj with hc | hc
     · exact ⟨j, Or.inl (by rw [hu_eq, hc, one_smul])⟩
     · exact ⟨j, Or.inr (by rw [hu_eq, hc, neg_one_smul])⟩
   · have hs2 : 2 ≤ S.card := by omega

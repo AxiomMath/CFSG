@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.AschTight.Sec19Targets2
 import CFSG.ClassicalInvolution.Asc77.AscFusionR10
 import CFSG.ClassicalInvolution.Q3.Q3CPSix67
 import CFSG.ClassicalInvolution.AschTight.S1916Omega
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -46,7 +47,7 @@ theorem HypOmegaGen.commutes_sylow2In_inf_of_not_twin {G : Type} [Group G] [Fini
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (hcomm z hzK x hx).symm
   have hV : IsSylow2In ((S : Subgroup G) ⊓ J) (J ⊓ Subgroup.centralizer ({z} : Set G)) :=
-    S1916.IsSylow2In.of_le hJS (le_inf hJS.1 hcen) inf_le_left
+    T8.isSylow2In_of_le_of_le hJS (le_inf hJS.1 hcen) inf_le_left
   have hnotcyc : ¬ IsCyclic ↥((S : Subgroup G) ⊓ J) := by
     intro hcyc
     obtain ⟨x, hx, y, hy, hxy⟩ :=
@@ -132,7 +133,7 @@ theorem HypOmegaGen.commutator_eq_bot_of_isSylow2In_inf {G : Type} [Group G] [Fi
         refine (le_inf (Subgroup.le_normalizer (H := K)) hKJ').trans ?_
         exact Subgroup.inf_normalizer_le_normalizer_inf (H := K) (K := J)
       have hleO : (K ⊓ J : Subgroup G) ≤ oddCoreOf K :=
-        CFSG.ClassicalInvolution.Asc77.AscFusion.le_oddCoreOf_of_normal_odd inf_le_left hnorm hodd
+        S1911.le_oddCoreOf_of_le_of_odd inf_le_left hnorm hodd
       have hbot : K ⊓ J = ⊥ := le_bot_iff.mp (by simpa [hOK] using hleO)
       exact le_bot_iff.mp (by simpa [hbot] using hle)
 

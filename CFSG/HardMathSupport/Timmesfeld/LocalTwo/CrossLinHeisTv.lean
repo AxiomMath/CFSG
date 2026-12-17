@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.LinearPlaneGeneration
+import CFSG.Mathlib.LinearAlgebra.Transvection.Basic
 
 public section
 
@@ -89,13 +90,6 @@ theorem isTv_suppGroup {f : Module.End K V} {a : V} (ha : f a = a)
     IsTv (suppGroup f) a l :=
   ⟨hla, LinearEquiv.transvection hla, transvection_mem_suppGroup' ha hl hla, fun _v => rfl⟩
 
-theorem transvection_symm_apply' {a : V} {l : Module.Dual K V} (hla : l a = 0) (v : V) :
-    (LinearEquiv.transvection hla).symm v = v - l v • a := by
-  rw [LinearEquiv.symm_apply_eq]
-  change v = (v - l v • a) + l (v - l v • a) • a
-  rw [map_sub, map_smul, hla]
-  simp
-
 theorem IsTv.peel_fun {G : Subgroup (V ≃ₗ[K] V)} {f : Module.End K V}
     (hG : suppGroup f ≤ G) {w : V} {φ : Module.Dual K V}
     (h : IsTv G w φ) (hw : f w = 0) {a : V} (ha : f a = a) {l : Module.Dual K V}
@@ -109,7 +103,7 @@ theorem IsTv.peel_fun {G : Subgroup (V ≃ₗ[K] V)} {f : Module.End K V}
   rw [e1] at h1
   have e2 : φ.comp ((LinearEquiv.transvection hla).symm : V →ₗ[K] V) = φ - (φ a) • l := by
     ext v
-    simp [transvection_symm_apply' hla, sub_eq_add_neg, smul_eq_mul, mul_comm]
+    simp [transvection_symm_apply hla, sub_eq_add_neg, smul_eq_mul, mul_comm]
   rw [e2] at h1
   have h2 := (h.neg_fun).mul_fun h1
   have e3 : -φ + (φ - (φ a) • l) = -((φ a) • l) := by abel
@@ -126,7 +120,7 @@ theorem IsTv.peel_dir {G : Subgroup (V ≃ₗ[K] V)} {f : Module.End K V}
   have hφa : φ a = 0 := by rw [← ha, hφ]
   have e2 : φ.comp ((LinearEquiv.transvection hla).symm : V →ₗ[K] V) = φ := by
     ext v
-    simp [transvection_symm_apply' hla, hφa]
+    simp [transvection_symm_apply hla, hφa]
   rw [e2] at h1
   have h2 := h1.mul_dir h.neg_dir
   have e3 : (LinearEquiv.transvection hla) w + -w = (l w) • a := by

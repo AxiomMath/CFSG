@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,7 +42,7 @@ theorem cen_le_normalizer_M₀ [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K 
   have hAK : A ≤ Subgroup.normalizer (K : Set Γ) := le_sup_right.trans hK
   have hcomm : ⁅K, A⁆ ≤ U := by
     refine Subgroup.commutator_le.mpr fun k hk a ha => ?_
-    obtain ⟨u, hu, l, hl, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hUL).mp (hKU hk)
+    obtain ⟨u, hu, l, hl, rfl⟩ := (mem_sup_iff_mul' hUL).mp (hKU hk)
     have hla : l * a = a * l := (c.A_cen a ha l hl).symm
     have h1 : ⁅u * l, a⁆ = ⁅u, a⁆ := by
       calc ⁅u * l, a⁆ = u * (l * a * l⁻¹) * u⁻¹ * a⁻¹ := by
@@ -50,12 +53,12 @@ theorem cen_le_normalizer_M₀ [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K 
             simp only [commutatorElement_def, mul_inv_cancel_right]
     rw [h1, commutatorElement_def, mul_assoc, mul_assoc]
     exact mul_mem hu (by simpa [mul_assoc] using hAU.conj_mem ha (inv_mem hu))
-  have hAp : IsPGroup p A := HypAAux.isPGroup_of_isElemAbelian c.h15.a1_elemAbelian
+  have hAp : IsPGroup p A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' c.h15.a1_elemAbelian
   have hcopK : Nat.Coprime p (Nat.card K) :=
     c.h15.coprime.coprime_dvd_right (Subgroup.card_dvd_of_le (hKR.trans c.R_le_H))
   have hfact := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization p
     c.h15.prime A K hAp hAK hcopK
-  have hKAle : ⁅K, A⁆ ≤ K := Thm210.commutator_le_of_normalizes hAK
+  have hKAle : ⁅K, A⁆ ≤ K := comm_le_of_le_normalizer hAK
   have hM₀ : ⁅K, A⁆ ⊔ (K ⊓ D₂) = K ⊓ U := by
     apply le_antisymm
     · exact sup_le (le_inf hKAle hcomm) (le_inf inf_le_left (inf_le_right.trans hD₂U))
@@ -100,19 +103,19 @@ theorem eq_L_of_ne [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K : Subgroup �
     (hKR : K ≤ R)
     (hF2 : ∀ e ∈ E, e ≠ 1 → K ⊔ (H ⊓ Subgroup.centralizer {e}) ⊔ A ≠ H ⊔ A) : K = L := by
   have hAK : A ≤ Subgroup.normalizer (K : Set Γ) := le_sup_right.trans hK
-  have hAp : IsPGroup p A := HypAAux.isPGroup_of_isElemAbelian c.h15.a1_elemAbelian
+  have hAp : IsPGroup p A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' c.h15.a1_elemAbelian
   have hKH : K ≤ H := hKR.trans c.R_le_H
   have hcopK : Nat.Coprime p (Nat.card K) :=
     c.h15.coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hKH)
-  have hKAle : ⁅K, A⁆ ≤ K := Thm210.commutator_le_of_normalizes hAK
+  have hKAle : ⁅K, A⁆ ≤ K := comm_le_of_le_normalizer hAK
   have : IsMulCommutative K := ⟨⟨fun a b => Subtype.ext (hKab a a.2 b b.2)⟩⟩
   have hAM₀ : Admits A (⁅K, A⁆ ⊔ (K ⊓ D₂)) := by
-    refine Admits.sup (fun a ha => Thm210.mem_normalizer_commutator (hAK ha)
+    refine Admits.sup (fun a ha => mem_normalizer_commutator' (hAK ha)
       (Subgroup.le_normalizer ha)) (Admits.inf hAK ?_)
     exact admits_of_centralizes (fun a ha x hx => Subgroup.mem_centralizer_iff.mp
       (c.h15.D_le_centralizer (c.D₂_le_D hx)) a ha)
   have hEab : IsElemAbelian p E :=
-    ⟨⟨⟨fun a b => Subtype.ext (commute_of_mem c.h15.a1_elemAbelian.1 (c.hEA a.2)
+    ⟨⟨⟨fun a b => Subtype.ext (commute_of_mem_comm c.h15.a1_elemAbelian.1 (c.hEA a.2)
       (c.hEA b.2)).eq⟩⟩, fun x hx => c.h15.a1_elemAbelian.2 x (c.hEA hx)⟩
   have hgen := McBride.iSup_centralizer_nonidentity c.h15.prime hEab c.hE.ge
     (c.hEA.trans c.h15.a1_admits) c.h15.coprime
@@ -151,7 +154,7 @@ theorem eq_L_of_ne [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K : Subgroup �
     rw [sup_comm, ← c.hD₁]
     exact hKD₁
   have h1 : K ≤ L ⊔ (K ⊓ D₂) :=
-    (le_inf le_rfl hKLD₂).trans (HypAAux.inf_sup_le_sup_inf hLK hLN)
+    (le_inf le_rfl hKLD₂).trans (Quasithin.ChiefCount.inf_sup_le hLK hLN)
   rw [hKD₂0, sup_bot_eq] at h1
   exact le_antisymm h1 hLK
 

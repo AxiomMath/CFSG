@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.UnitaryTransp
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSylow
 import CFSG.ClassicalGroups.UnitaryFlag.StatedBridge
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -23,17 +22,14 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -42,6 +38,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 import CFSG.ClassicalGroups.UnitaryFlag.PointSylow
 import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3UnitaryGen
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -68,7 +66,7 @@ theorem su4_hypTransport_torusSL_mulVec {R : Matrix (Fin (2 * 2 + 0)) (HypIndex 
     (he : R *ᵥ (Pi.single ie1 1 : HypIndex 2 0 → K) = e₀) (c : Kˣ) :
     (((hypTransport h hR (su4AlphaRoot h (torusSL c)) : StatedSU 4 (2 ^ a) K) : GL (Fin 4) K) :
       Matrix (Fin 4) (Fin 4) K) *ᵥ e₀ = (c : K) • e₀ := by
-  refine (hypTransport_mulVec_of_eq h hR (su4AlphaRoot h (torusSL c)) he).trans ?_
+  refine (KTabD.hypTransport_mulVec_Q05 h hR (su4AlphaRoot h (torusSL c)) he).trans ?_
   rw [su4AlphaRoot_torusSL_mulVec h c, Matrix.mulVec_smul, he]
 
 end Helpers

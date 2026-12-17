@@ -65,7 +65,7 @@ theorem ggEndNodeRootAsSelf_of_datum (hRK : RootKill) (hCore : TwE6CorootCore) {
       (h.trans (map_one (TwE6Transport.recipeConj σ ε)).symm))))
   refine ⟨a, ⟨haA, ha1, ?_, ?_⟩, fun _ => ?_, Subgroup.zpowers (ε u), ?_, ?_, ?_, ?_⟩
   · rw [hlay, hfix]
-    exact isComponentOf_map_of_injective ε.toMonoidHom ε.injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective ε.toMonoidHom ε.injective hcomp
   ·
     intro a' ha'
     rw [hlay]

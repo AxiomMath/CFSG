@@ -46,7 +46,7 @@ theorem eq_sup_fixV_of_sec (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hL hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hnt : commSub W A ≠ ⊥ := commSub_ne_bot_of_irr hLA hW
   obtain ⟨hmin, hfaith⟩ := B1_5_2 hV hA hAW hnt
   refine hfaith fun hstrong => ?_
@@ -56,7 +56,7 @@ theorem eq_sup_fixV_of_sec (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut
     (rAV_lt_one_iff hW2 hmin.1.isA2).1 hr
   have hUW : W ⊓ fixV L ≤ W := inf_le_left
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hker : A ⊓ centSec W (W ⊓ fixV L) = A ⊓ centSub W := by
     apply le_antisymm
     · rintro a ⟨haA, ha⟩
@@ -99,7 +99,7 @@ theorem eq_sup_fixV_of_card_le_two (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup
     (hW : W ∈ IrrPlus L (⊤ : Subgroup V)) (hc : Nat.card A ≤ 2) :
     W ⊔ fixV A = ⊤ ∧ A ⊓ centSub W = ⊥ := by
   have hAW := a_stab_irr hV hA hL hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hnt : commSub W A ≠ ⊥ := commSub_ne_bot_of_irr hLA hW
   obtain ⟨hmin, hfaith⟩ := B1_5_2 hV hA hAW hnt
   refine hfaith fun hstrong => ?_

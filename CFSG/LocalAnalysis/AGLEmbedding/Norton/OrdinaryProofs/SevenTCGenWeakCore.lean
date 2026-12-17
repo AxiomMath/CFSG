@@ -20,10 +20,6 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isElemAbelian_map_mulEquiv {p : ℕ} (e : X ≃* Y) {E : Subgroup X}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map e.toMonoidHom) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem isElemAbelian_map_symm {p : ℕ} (e : X ≃* Y) {E : Subgroup Y}
     (hE : IsElemAbelian p E) : IsElemAbelian p (E.map e.symm.toMonoidHom) :=
   CFSG.Open.IsElemAbelian.map hE _
@@ -42,7 +38,7 @@ theorem pRank_map_mulEquiv_open [Finite X] [Finite Y] (e : X ≃* Y) (p : ℕ) (
       simpa using hh
     · rw [Subgroup.card_map_of_injective e.symm.injective, hc]
   · rintro ⟨E, hEH, hE, hc⟩
-    refine ⟨E.map e.toMonoidHom, Subgroup.map_mono hEH, isElemAbelian_map_mulEquiv e hE, ?_⟩
+    refine ⟨E.map e.toMonoidHom, Subgroup.map_mono hEH, LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map e hE, ?_⟩
     rw [Subgroup.card_map_of_injective e.injective, hc]
 
 theorem map_sup_inf_centralizer (e : X ≃* Y) (U P : Subgroup X) :

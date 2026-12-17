@@ -99,7 +99,7 @@ theorem exists_three_elt_not_mem {K T : Subgroup Y} (h3 : memberIndex K T = 3) :
     have hdvd : N.index ∣ (P : Subgroup K).index := Subgroup.index_dvd_of_le hle
     rw [hNi] at hdvd
     exact P.not_dvd_index hdvd
-  obtain ⟨y, hyP, hyN⟩ := IsConcreteLE.not_le_iff_exists.mp hPN
+  obtain ⟨y, hyP, hyN⟩ := not_le_iff_exists_mem_notMem.mp hPN
   refine ⟨(y : Y), y.2, fun hyT => hyN ?_, ?_⟩
   · exact le_sup_left (a := T.subgroupOf K) (Subgroup.mem_subgroupOf.mpr hyT)
   · obtain ⟨k, hk⟩ := P.isPGroup ⟨y, hyP⟩
@@ -132,7 +132,7 @@ theorem frameExitD42_of_outerCommutator (h : D42OuterCommutator) : FrameExitD42 
   obtain ⟨x, hxK, hxT, hx3⟩ := exists_three_elt_not_mem h3
   have hxz : x * z = z * x := (hz.comm_of_mem hxK).symm
   obtain ⟨U, hU2, hUC, hxU, hnd⟩ :=
-    h Y T hTn (centralizer_fstar_eq_bot hnab) hodd hd4 z hzT hz.orderOf_eq_two x hxT hx3 hxz
+    h Y T hTn (centralizer_genFittingFStar_eq_bot hnab) hodd hd4 z hzT hz.orderOf_eq_two x hxT hx3 hxz
   exact hnd (card_commutator_dvd_eight hz hxK hx3 hU2 hUC hxU)
 
 end Exit

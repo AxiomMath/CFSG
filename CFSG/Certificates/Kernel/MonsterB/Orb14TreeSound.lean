@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408SchreierBase
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -36,10 +37,6 @@ theorem pushF_prefix [Inhabited α] {n i j : ℕ} (hj : j < i) (hi : i ≤ n) : 
   rw [pushF_get f (by omega : j < n), pushF_get f hj]
 
 end Fold
-
-theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] (g : α → β) {a : Array α} {x : ℕ}
-    (h : x < a.size) : (a.map g)[x]! = g a[x]! := by
-  rw [getElem!_pos _ x (by rw [Array.size_map]; exact h), Array.getElem_map, getElem!_pos a x h]
 
 theorem range_get {N x : ℕ} (h : x < N) : (List.range N).toArray[x]! = x := by
   rw [getElem!_pos _ x (by simpa using h), List.getElem_toArray, List.getElem_range]
@@ -84,7 +81,7 @@ theorem transArr_zero {gen : Array (Array ℕ)} {N : ℕ} (htr : TreeShape) {x :
 theorem transArr_step {gen : Array (Array ℕ)} {N : ℕ} (htr : TreeShape) {i : ℕ} (h0 : 0 < i)
     (hi : i < 1408) (hp : ((transArr gen N)[tauPar i]!).size = N) {x : ℕ} (hx : x < N) :
     ((transArr gen N)[i]!)[x]! = (gen[tauLab i]!)[((transArr gen N)[tauPar i]!)[x]!]! := by
-  rw [transArr_get htr hi, ite_eq_right (by omega), getElem!_map' _ (by rw [hp]; exact hx)]
+  rw [transArr_get htr hi, ite_eq_right (by omega), map_get! _ (by rw [hp]; exact hx)]
 
 theorem transArr_perm {gen : Array (Array ℕ)} {N : ℕ} (hg : PermGens gen N) (htr : TreeShape) :
     ∀ i < 1408, IsPermArr (transArr gen N)[i]! N := by
@@ -166,7 +163,7 @@ theorem invPermArr_left {p : Array ℕ} {N : ℕ} (hp : IsPermArr p N) {x : ℕ}
 theorem treeOK_of_perm {gen : Array (Array ℕ)} {N : ℕ} (hg : PermGens gen N) (htr : TreeShape) :
     treeOK gen (transArr gen N) ((transArr gen N).map invPermArr) N = true := by
   have hI : ∀ i < 1408, ((transArr gen N).map invPermArr)[i]! = invPermArr (transArr gen N)[i]! :=
-    fun i hi => getElem!_map' _ (by rw [transArr_size]; exact hi)
+    fun i hi => map_get! _ (by rw [transArr_size]; exact hi)
   simp only [treeOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq, Bool.or_eq_true]
   refine ⟨fun x hx => transArr_zero htr hx, fun i hi x hx => ?_⟩
@@ -213,7 +210,7 @@ theorem schreierOK_of_sets {gen : Array (Array ℕ)} {N : ℕ} (hg : PermGens ge
   have hTj := hT _ hj
   have hTi := hT i hi
   have hy : (gen[k]!)[((transArr gen N)[i]!)[x]!]! < N := hg.lt k hk _ (hTi.lt x hx)
-  rw [getElem!_map' _ (by rw [transArr_size]; exact hj)]
+  rw [map_get! _ (by rw [transArr_size]; exact hj)]
   obtain ⟨hz, hzz⟩ := invPermArr_spec hTj _ hy
   have e1 := key _ hj _ hz
   rw [hzz, hedge i hi k hk _ hy] at e1

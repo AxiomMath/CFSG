@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.TwoThin.Rank
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSwapRank
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27ComponentLayer
 
 public section
 
@@ -77,7 +80,7 @@ theorem hyR (S : Setup x y K Q t K' Λ hxY) :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hmap : (centralizer ({t} : Set G)).map (MulAut.conj y).toMonoidHom =
         centralizer ({t} : Set G) := by
-      rw [CFSG.GH74.GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj t y]
+      rw [map_centralizer_singleton_conj t y]
       have hyt : y * t * y⁻¹ = t := by
         calc y * t * y⁻¹ = t * y * y⁻¹ := by rw [S.hty.symm]
           _ = t := by group
@@ -106,7 +109,7 @@ theorem hmax_C (S : Setup x y K Q t K' Λ hxY) : ∀ w ∈ Q ⊓ CxK t K', order
 
 theorem L₁_rank_card (S : Setup x y K Q t K' Λ hxY) :
     1 ≤ pRank 2 ↥(bar t K') ∧ 2 ≤ (Nat.card ↥(bar t K')).factorization 2 := by
-  have h4 : 4 ∣ Nat.card ↥(bar t K') := four_dvd_card_of_isQuasisimple S.h.isComponent_L₁.1
+  have h4 : 4 ∣ Nat.card ↥(bar t K') := EvenSporadicStandard.Induction.Balance.four_dvd_card_of_isQuasisimple S.h.isComponent_L₁.1
   refine ⟨?_, ?_⟩
   · rw [pRank_two_subgroup_eq_open]
     exact one_le_pRank_of_two_dvd (dvd_trans (by norm_num) h4)
@@ -132,12 +135,12 @@ theorem R_ne_Q (S : Setup x y K Q t K' Λ hxY) : Q ⊓ centralizer ({t} : Set G)
     exact h.symm
   have hQrk : pRank 2 ↥Q ≤ pRank 2 ↥R₀ + 1 :=
     ComponentClassification.UnbalancedCorr.pRank_le_add_one_of_relIndex_eq_two hidx
-  have hrkC : pRank 2 ↥Q = pRank 2 ↥(CxK x K) := pRank_of_isSylowOf S.hQ
+  have hrkC : pRank 2 ↥Q = pRank 2 ↥(CxK x K) := pRank_eq_of_isSylowOf S.hQ
   have hsyl : Nat.card ↥Q = 2 ^ sylVal x K := S.hQ.card_eq
   have hsyl' : sylVal x K = 1 + (Nat.card ↥R₀).factorization 2 := by
     have h := congrArg (fun n : ℕ => n.factorization 2) (hsyl.symm.trans hR₀card)
-    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at h
-    rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    simp only [Nat.factorization_pow, smul_apply, smul_eq_mul] at h
+    rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at h
     simpa using h
   rcases S.hlex with hlt' | ⟨-, hle'⟩
@@ -147,7 +150,7 @@ theorem R_ne_Q (S : Setup x y K Q t K' Λ hxY) : Q ⊓ centralizer ({t} : Set G)
 
 theorem card_R (S : Setup x y K Q t K' Λ hxY) :
     Nat.card ↥(Q ⊓ centralizer ({t} : Set G)) = 4 ∧ ∀ r ∈ Q ⊓ CxK t K', r = 1 ∨ r = t := by
-  have htR₀ : t ∈ Q ⊓ CxK t K' := ⟨S.htQ, x_mem_CxK S.h.hK'c.1⟩
+  have htR₀ : t ∈ Q ⊓ CxK t K' := ⟨S.htQ, Generic.BProg.mem_CxK_self S.h.hK'c.1⟩
   exact card_R_eq_four_of_actorInvolution S.hQp inf_le_left S.R_ne_Q
     (fun r hr => ⟨hr.1, (Subgroup.mem_inf.mp hr.2).1⟩) ⟨S.hxQ, hxY⟩ S.hILo.1
     S.x_central S.hxR₀ S.hcov htR₀ S.h.hto S.hyo S.hyQ S.hyR S.hyR0 S.hmax_C
@@ -239,7 +242,7 @@ theorem exists_N (S : Setup x y K Q t K' Λ hxY) (hZ : center ↥(bar t K') ≠ 
     refine ⟨⁅(⟨m, hm⟩ : ↥K), k⁆, (QuotientGroup.eq_one_iff _).mp hc, ?_⟩
     simp [commutatorElement_def]
   · intro g hg
-    refine mem_normalizer_of_forall fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨k, rfl, hkT⟩ := hNmem y hy
     have hgK : g ∈ normalizer (K : Set G) := (Subgroup.mem_inf.mp hg).2.1
     have hgcomm := (Subgroup.mem_inf.mp hg).2.2.2
@@ -327,11 +330,11 @@ theorem false_of_setup (S : Setup x y K Q t K' Λ hxY) : False := by
   set R₀ : Subgroup G := Q ⊓ CxK t K' with hR₀
   have hR₀p : IsPGroup 2 R₀ := S.hQp.to_le inf_le_left
   obtain ⟨hrk, -⟩ := S.h.gilman_bounds hR₀p (fun r hr => hr.2) (fun r hr => S.x_central r hr.1)
-  have htR₀ : t ∈ R₀ := ⟨S.htQ, x_mem_CxK S.h.hK'c.1⟩
+  have htR₀ : t ∈ R₀ := ⟨S.htQ, Generic.BProg.mem_CxK_self S.h.hK'c.1⟩
   have hR₀rk : 1 ≤ pRank 2 ↥R₀ := by
     rw [pRank_two_subgroup_eq_open]
-    exact one_le_pRank_of_involution htR₀ S.h.hto
-  have hrkC : pRank 2 ↥Q = pRank 2 ↥(CxK x K) := pRank_of_isSylowOf S.hQ
+    exact GrSLit.ASHe.one_le_openPRank_of_mem htR₀ S.h.hto
+  have hrkC : pRank 2 ↥Q = pRank 2 ↥(CxK x K) := pRank_eq_of_isSylowOf S.hQ
   have hQ2 := S.pRank_Q_le
   rcases S.hlex with hlt' | ⟨heq, -⟩
   · omega
@@ -404,7 +407,7 @@ theorem noDiag_of_rigid_gilman_of_immediate
   intro t₀ K₀ hlt₀
   by_contra hdiag₀
   have hKc : IsPCompIn 2 (centralizer ({x} : Set G)) K := hILo.2.2
-  have hxC : x ∈ CxK x K := x_mem_CxK hKc.1
+  have hxC : x ∈ CxK x K := Generic.BProg.mem_CxK_self hKc.1
   have ht₀C : t₀ ∈ CxK x K := mem_CxK_of_pumpUpLT hlt₀
   obtain ⟨Q, hQ, ht₀Q, hxQ⟩ := exists_sylow_with hxC ht₀C hILo.1 hlt₀.2.1.1
   let 𝒟 : Set G := {w | w ∈ Q ∧ orderOf w = 2 ∧

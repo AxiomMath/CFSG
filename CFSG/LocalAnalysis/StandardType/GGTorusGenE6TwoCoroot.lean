@@ -32,7 +32,7 @@ theorem exists_rootDiagUnit_mem_rationalComponent_e6Two
     ∃ b : Fin Tag.E6.rank → Lˣ,
       rootDiagUnit .E6 b ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i ∧ (∀ k, b k ^ 3 = 1) ∧
         rootDiagUnit .E6 b ≠ 1 := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow (f := 1) S (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two (f := 1) S (by rw [hq]; norm_num)
   have hαr : IsRoot .E6 α := (isRootComponent_componentRoots i).isRoot α hα
   have hρ : ∀ γ, IsRoot .E6 γ → S.ρ γ = wE6Two • γ :=
     fun γ hγ => S.rho_eq_smul_of_frob hFrq hΦ hn hγ
@@ -123,7 +123,7 @@ theorem exists_rootDiagUnit_mem_rationalComponent_e6Two
             (ω ^ 2) ^ corootPair β (Pi.single j 1)) =
           (fun j => ω ^ corootPair α (Pi.single j 1)) *
             (fun j => (ω ^ 2) ^ corootPair β (Pi.single j 1)) from rfl,
-        rootChar_mul_tuple, j4e_rootChar_corootTuple hαr ω α,
+        ClassicalInvolution.ModelFacts.Levi.rootChar_mul, j4e_rootChar_corootTuple hαr ω α,
         j4e_rootChar_corootTuple hβr (ω ^ 2) α, hpairα, hpairβ]
       simp
     refine ⟨fun j => ω ^ corootPair α (Pi.single j 1) *

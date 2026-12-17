@@ -6,14 +6,14 @@ import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Co3
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
 public import CFSG.Sporadic.Co2Cert.Faithful
 public import CFSG.Sporadic.Schreier.Co3Faithful
+import CFSG.Shared.Certificates.Certificate36903
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
 
 open CFSG.RankThree.PartTwo.Sec4 (Spor)
-open CFSG.RankThree.PartTwo.Sec4.RonanK429H
-  (center_eq_bot_of_simple_nonab not_three_dvd_outer_of_mulEquiv)
+open CFSG.RankThree.PartTwo.Sec4.RonanK429H (not_three_dvd_outer_of_mulEquiv)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open Subgroup
 
@@ -52,7 +52,7 @@ theorem noCfgJ2_co2 :
     rw [CFSG.RankThree.PartOne.SPOR.card_outer_Co2]
     norm_num
   exact noCfgJ2_of_subgroupModel (e.trans co2PermEquiv)
-    (center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout) goodJ2_co2
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout) goodJ2_co2
 
 
 theorem rowOfK9_co2 : RowOfK9 (Spor .Co2) :=
@@ -69,7 +69,7 @@ theorem goodJ2_co3 (x : Equiv.Perm (Fin 276)) (hx : x ∈ co3P) (hxo : orderOf x
     GoodJ2 (centralizer ({x} : Set (Equiv.Perm (Fin 276))) ⊓ co3P) :=
   goodJ2_of_not_dvd_twentyFive
     (not_dvd_card_centralizer_of_no_order25 fun _E hEP hE hcomm =>
-      CFSG.HardMathSupport.Solomon.Coordinator.YS08.Co3Copy.no_order25_centralized hx hxo hEP hE
+      HardMathSupport.Solomon.Coordinator.no_order25_centralized hx hxo hEP hE
         hcomm)
 
 
@@ -82,7 +82,7 @@ theorem noCfgJ2_co3 :
       CFSG.RankThree.PartOne.CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1]
     norm_num
   exact noCfgJ2_of_subgroupModel (e.trans co3PermEquiv)
-    (center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout) goodJ2_co3
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout) goodJ2_co3
 
 
 theorem rowOfK9_co3 : RowOfK9 (Spor .Co3) :=

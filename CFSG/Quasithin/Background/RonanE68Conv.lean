@@ -62,7 +62,7 @@ theorem case1P_of_case1 {hV : CFSG.Open.IsElemAbelian 2 V} (hZ : Subgroup.center
   refine ⟨n, ?_, hBor, hcyc, hcard, hm, hle, hdec⟩
   rcases hmodel with ⟨h2, hm2⟩ | ⟨ho, h3, hm2⟩ | ⟨h1', hm2⟩ | ⟨h2, hm2⟩
   · exact Or.inl ⟨h2, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm2⟩
-  · exact Or.inr (Or.inl ⟨ho, h3, CFSG.SectionRank.suzukiModel_of_mulEquiv e hm2⟩)
+  · exact Or.inr (Or.inl ⟨ho, h3, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hm2⟩)
   · exact Or.inr (Or.inr (Or.inl ⟨h1', CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm2⟩))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h2, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm2⟩)))
 

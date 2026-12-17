@@ -64,19 +64,6 @@ theorem bigB_le_normalizer_V (h : R1SettingLegacyBare K1 L2 S Zs) (hR : Hyp111R 
     bigB K1 L2 S ≤ Subgroup.normalizer (conjClosure Zs L2 : Set G) := fun _ hb =>
   mem_normalizer_conjClosure_of ((F1.bigB_le_normalizer_left hR).2 hb) (bigB_le_centralizer_Z h hR hb)
 
-omit [Finite G] in
-theorem inv_mul_mem_of_not_mem {V Z : Subgroup G} (hidx : (Z.subgroupOf V).index = 2)
-    {x w : G} (hx : x ∈ V) (hw : w ∈ V) (hxZ : x ∉ Z) (hwZ : w ∉ Z) : x⁻¹ * w ∈ Z := by
-  have h1 := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨x⁻¹, V.inv_mem hx⟩)
-    (b := ⟨w, hw⟩)).mpr (by
-      constructor
-      · intro ha
-        have h1 : x⁻¹ ∈ Z := Subgroup.mem_subgroupOf.mp ha
-        exact absurd (by simpa using Z.inv_mem h1) hxZ
-      · intro hb
-        exact absurd (Subgroup.mem_subgroupOf.mp hb) hwZ)
-  exact Subgroup.mem_subgroupOf.mp h1
-
 end F112J2
 
 end CFSG.Quasithin

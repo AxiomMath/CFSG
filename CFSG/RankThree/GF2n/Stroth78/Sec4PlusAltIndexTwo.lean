@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth78.Sec4PlusAltSigma
 import CFSG.Alternating.Multipliers.DoubleCoverSquares
 import CFSG.RankThree.GF2n.Stroth78.Sec2Six
 import CFSG.RankThree.GF2n.Stroth78.Sec3SevenFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -47,7 +48,7 @@ theorem mem_FsubH_or_inv_mul_mem (S : Setting z E F) (a : G) (hZ : Nat.card ↥(
   rw [← hFsup] at hq
   have hcomm : ∀ f ∈ FsubH S a, ∀ u ∈ ZQ z, f * u = u * f := fun f hf u hu =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hu).2 f (FsubH_le_Q S a hf)
-  obtain ⟨f, hf, u, hu, rfl⟩ := CFSG.CGT.T75H.exists_mul_of_mem_sup_of_comm hcomm hq
+  obtain ⟨f, hf, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hq
   by_cases huz : u ∈ Subgroup.zpowers z
   · left
     exact (FsubH S a).mul_mem hf (Subgroup.zpowers_le.mpr (z_mem_FsubH S a) huz)

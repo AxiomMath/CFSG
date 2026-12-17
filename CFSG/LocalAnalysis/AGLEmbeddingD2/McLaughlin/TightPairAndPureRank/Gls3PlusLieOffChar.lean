@@ -70,7 +70,7 @@ theorem gls3PlusCase_lie_of_offChar_ne (hOff : OffCharGen) (hOut : SeitzOuterLow
     have hone : CFSG.Open.pRank 3 (⊤ : Subgroup ↥K) ≤ 1 :=
       pRank_le_one_of_isCyclic_sylow Nat.prime_three T hTc
     have hrk1 : RankLE1 3 (Cat d) := RankLE1.of_mulEquiv e' (RankLE1.of_pRank Nat.prime_three hone)
-    obtain ⟨E₀, hE₀P, hE₀el, hE₀c⟩ := exists_elemAbelian_card_sq Nat.prime_three hP
+    obtain ⟨E₀, hE₀P, hE₀el, hE₀c⟩ := AGLEmbedding.exists_isElemAbelian_card_sq_of_two_le_pRank Nat.prime_three hP
     have hψ : Function.Injective (MulAut.conjNormal : X →* MulAut ↥K) := by
       rw [injective_iff_map_eq_one]
       intro x hx
@@ -110,7 +110,7 @@ theorem gls3PlusCase_lie_of_offChar_ne (hOff : OffCharGen) (hOut : SeitzOuterLow
         have hm : F.map K.subtype = E₀ := by
           rw [hF, Subgroup.subgroupOf_map_subtype]; exact inf_eq_left.mpr hle
         rw [← hm, Subgroup.card_map_of_injective K.subtype_injective]
-      have := le_pRank_of_elem (G := ↥K) (by norm_num) (le_top : F ≤ ⊤) hFel hFc
+      have := SectionRank.le_pRank (G := ↥K) (by norm_num) (le_top : F ≤ ⊤) hFel hFc
       omega
     let Ψ : X →* MulAut (Cat d) := ((MulAut.congr e').toMonoidHom).comp
       (MulAut.conjNormal : X →* MulAut ↥K)
@@ -170,7 +170,7 @@ theorem gls3PlusCase_lie_of_offChar_ne (hOff : OffCharGen) (hOut : SeitzOuterLow
         have h1 : (x : X) = 1 := congrArg Subtype.val hmem
         exact Subtype.ext h1
       have := hcyc
-      exact not_isCyclic_of_elemAbelian_card_sq hE₀el hE₀c (isCyclic_of_injective χ hχ)
+      exact BlockCyc.not_isCyclic_of_isElemAbelian_sq hE₀el hE₀c (isCyclic_of_injective χ hχ)
     ·
       have hdvd : 3 ∣ Nat.card (T : Subgroup ↥K) := by
         obtain ⟨n, hn⟩ := (IsPGroup.iff_card.mp T.isPGroup)

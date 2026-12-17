@@ -58,9 +58,9 @@ private theorem sSup_card_map_conj (p : ℕ) (H : Subgroup G) (g : G) :
     · intro hY
       refine ⟨Y.map (MulAut.conj g⁻¹).toMonoidHom, ⟨?_, ?_⟩, ?_⟩
       · have h := Subgroup.map_mono hY.1 (f := (MulAut.conj g⁻¹).toMonoidHom)
-        rwa [CFSG.Quasithin.H13.Ch4.map_conj_inv_map_conj H g] at h
+        rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv H g] at h
       · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hY.2]
-      · exact CFSG.Quasithin.H13.Ch4.map_conj_map_conj_inv Y g
+      · exact map_conj_cancel Y g
   rw [map_sSup_conj_eq, hST]
 
 omit [Finite G] in
@@ -70,7 +70,7 @@ private theorem sSup_comp_map_conj {M H : Subgroup G} {g : G} (hg : g ∈ M) :
       (sSup {Y : Subgroup G | IsPComponentIn 3 Y H ∧ ¬ Y ≤ M}).map
         (MulAut.conj g).toMonoidHom := by
   have hM : M.map (MulAut.conj g).toMonoidHom = M :=
-    CFSG.Quasithin.H13.Ch4.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)
+    map_conj_eq_self (Subgroup.le_normalizer hg)
   let S : Set (Subgroup G) := {Y | IsPComponentIn 3 Y H ∧ ¬ Y ≤ M}
   let T : Set (Subgroup G) :=
     {Y | IsPComponentIn 3 Y (H.map (MulAut.conj g).toMonoidHom) ∧ ¬ Y ≤ M}
@@ -88,23 +88,23 @@ private theorem sSup_comp_map_conj {M H : Subgroup G} {g : G} (hg : g ∈ M) :
     · intro hY
       have hY' : IsPComponentIn 3 (Y.map (MulAut.conj g⁻¹).toMonoidHom) H := by
         have h := isPComponentIn_map_conj_local g⁻¹ hY.1
-        rwa [CFSG.Quasithin.H13.Ch4.map_conj_inv_map_conj H g] at h
+        rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv H g] at h
       have hnle : ¬ Y.map (MulAut.conj g⁻¹).toMonoidHom ≤ M := by
         intro hle
         apply hY.2
         have hle' : Y ≤ M := by
           have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hle
-          rwa [CFSG.Quasithin.H13.Ch4.map_conj_map_conj_inv Y g, hM] at h1
+          rwa [map_conj_cancel Y g, hM] at h1
         exact hle'
       exact ⟨Y.map (MulAut.conj g⁻¹).toMonoidHom, ⟨hY', hnle⟩,
-        CFSG.Quasithin.H13.Ch4.map_conj_map_conj_inv Y g⟩
+        map_conj_cancel Y g⟩
   rw [map_sSup_conj_eq, hST]
 
 theorem kSub_map_conj {M N : Subgroup G} {g : G} (hg : g ∈ M) :
     kSub 3 M (N.map (MulAut.conj g).toMonoidHom) =
       (kSub 3 M N).map (MulAut.conj g).toMonoidHom := by
   have hM : M.map (MulAut.conj g).toMonoidHom = M :=
-    CFSG.Quasithin.H13.Ch4.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)
+    map_conj_eq_self (Subgroup.le_normalizer hg)
   have hlayer := map_pLayerIn_conj_three N g
   have hiff : pLayerIn 3 (N.map (MulAut.conj g).toMonoidHom) ≤ M ↔ pLayerIn 3 N ≤ M := by
     have hmap := (Subgroup.map_le_map_iff_of_injective (f := (MulAut.conj g).toMonoidHom)
@@ -145,9 +145,9 @@ private theorem mem_H2Fam_map_conj {M Q H : Subgroup G} {g : G} (hgM : g ∈ M)
     H.map (MulAut.conj g).toMonoidHom ∈ H2Fam M Q := by
   rw [mem_H2Fam_iff] at hH ⊢
   have hM : M.map (MulAut.conj g).toMonoidHom = M :=
-    CFSG.Quasithin.H13.Ch4.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgM)
+    map_conj_eq_self (Subgroup.le_normalizer hgM)
   have hQ : Q.map (MulAut.conj g).toMonoidHom = Q :=
-    CFSG.Quasithin.H13.Ch4.map_conj_eq_of_mem_normalizer hgQ
+    map_conj_eq_self hgQ
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro htop
     apply hH.1
@@ -190,9 +190,9 @@ private theorem mem_H2StarFam_map_conj {M Q H : Subgroup G} {g : G} (hgM : g ∈
     mem_H2Fam_map_conj hgM' hgQ' hH'
   have hle' : H ≤ H'.map (MulAut.conj g⁻¹).toMonoidHom := by
     have h := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    rwa [CFSG.Quasithin.H13.Ch4.map_conj_inv_map_conj H g] at h
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv H g] at h
   have heq : H'.map (MulAut.conj g⁻¹).toMonoidHom = H := hH.2 _ hH'' hle'
-  rw [← CFSG.Quasithin.H13.Ch4.map_conj_map_conj_inv H' g, heq]
+  rw [← map_conj_cancel H' g, heq]
 
 private theorem mem_calK_map_conj {M Q A : Subgroup G} {g : G} (hgM : g ∈ M)
     (hgQ : g ∈ Subgroup.normalizer (Q : Set G)) (hA : A ∈ calK M Q) :
@@ -214,9 +214,9 @@ theorem map_conj_mem_calKStar {M Q A : Subgroup G} {g : G} (hgM : g ∈ M)
     mem_calK_map_conj hgM' hgQ' hJ'
   have hAle : A ≤ J'.map (MulAut.conj g⁻¹).toMonoidHom := by
     have h := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    rwa [CFSG.Quasithin.H13.Ch4.map_conj_inv_map_conj A g] at h
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv A g] at h
   have heq : J'.map (MulAut.conj g⁻¹).toMonoidHom = A := hA.2 _ hJ'' hAle
-  rw [← CFSG.Quasithin.H13.Ch4.map_conj_map_conj_inv J' g, heq]
+  rw [← map_conj_cancel J' g, heq]
 
 omit [Finite G] in
 private theorem IsTwoPrimeComponentIn.map_conj_of_mem_normalizer {L H : Subgroup G} {g : G}
@@ -240,7 +240,7 @@ private theorem IsTwoPrimeComponentIn.map_conj_of_mem_normalizer {L H : Subgroup
       have h := congrArg Subtype.val hky
       simpa [φ, MulAut.conj_apply, Subgroup.normalizerMonoidHom_apply_apply_coe] using h
   have hH : H.map (MulAut.conj g).toMonoidHom = H :=
-    CFSG.Quasithin.H13.Ch4.map_conj_eq_of_mem_normalizer hg
+    map_conj_eq_self hg
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← hH]
     exact Subgroup.map_mono h.1

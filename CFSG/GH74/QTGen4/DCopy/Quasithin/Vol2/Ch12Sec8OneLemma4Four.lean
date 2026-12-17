@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4Four
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,10 +92,10 @@ theorem lemma12_8_4_four_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A3
         ((sup_le Subgroup.le_normalizer h.hyp.normalizes).trans
           (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
         (LieType.BorelTits.pCoreOf_isPGroup 2 L)
-    exact hle.trans (pCoreOf_two_le_of_isSylowTwoOf hLT)
+    exact hle.trans (F53Push.pCoreOf_le_of_sylow hLT)
   apply le_antisymm
   · have hC2 : IsPGroup 2 (centralizerMod V₁ H (conjClosure V H)) := by
-      refine isPGroup_two_of_odd_orderOf_eq_one fun x hx hodd => ?_
+      refine isPGroup_two_of_forall_odd fun x hx hodd => ?_
       by_contra hx1
       set C := centralizerMod V₁ H (conjClosure V H) with hCdef
       set Y := oTwoUpper C with hYdef
@@ -166,7 +167,7 @@ theorem lemma12_8_4_four_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A3
         ⟨pCoreOf 2 Y, hOY, LieType.BorelTits.pCoreOf_isPGroup 2 Y, rfl⟩
       have hNY : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (pCoreOf 2 Y : Set G) :=
         LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y
-      obtain ⟨N, hNmax, hNle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨N, hNmax, hNle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hLTN : L ⊔ T ≤ N :=
         (sup_le (hLY.trans hNY) (hTH.trans (hHY.trans hNY))).trans hNle
       have hU := lemma_1_2_7_three h.hyp.qtke h.hyp.simple h.hyp.nonabelian h37 h38 h39

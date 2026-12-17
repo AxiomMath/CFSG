@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem521
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -40,7 +44,7 @@ theorem norm_eq_one_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) {D₃ : 
     (hz : z ∈ quasithinOmegaOneCenter T) (hd : d ∈ D₃) (hd1 : d ≠ 1) :
     z * (d * z * d⁻¹) * (d ^ 2 * z * (d ^ 2)⁻¹) = 1 := by
   have hdLT : d ∈ L ⊔ T := (le_sup_left : L ≤ L ⊔ T) (h.D₃_le_L hD₃ hd)
-  have hd3 := pow_three_of_mem_of_card_three h3 hd
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hd
   obtain ⟨ha, ha2⟩ := h.omegaOneCenter_conj_mem (Subgroup.one_mem _) hz
   obtain ⟨hb, hb2⟩ := h.omegaOneCenter_conj_mem hdLT hz
   obtain ⟨hc, hc2⟩ := h.omegaOneCenter_conj_mem ((L ⊔ T).pow_mem hdLT 2) hz
@@ -63,7 +67,7 @@ theorem norm_eq_one_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) {D₃ : 
     intro t ht
     obtain ⟨e, he, he1, h1, h2⟩ := h.conj_conj_eq hF hD₃ h3 ht hz hd hd1
     have hza : t * z * t⁻¹ = z := by
-      rw [Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T hz).2 t ht]
+      rw [Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t ht]
       group
     have hconj : t * (z * b * c) * t⁻¹ = z * b * c := by
       have e0 : t * (z * b * c) * t⁻¹ = (t * z * t⁻¹) * (t * b * t⁻¹) * (t * c * t⁻¹) := by group
@@ -99,13 +103,13 @@ theorem stmt5_1_21_of_inputs_F4 (h5114 : Stmt5_1_14_first_F4) (h520 : Stmt5_1_20
   have hh := hyp.toHyp5_0_1
   have hD₃M := (h520 G T M L V H B D n hyp hN hV hK hnot D₃ hD₃ h3).1
   obtain ⟨hZ1Z, hZ1card, -⟩ := hZ1
-  obtain ⟨z, hzZ1, hz1⟩ := exists_ne_one_of_card_prime Nat.prime_two hZ1card
+  obtain ⟨z, hzZ1, hz1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_two hZ1card
   have hZ1eq : Subgroup.zpowers z = Z₁ :=
     zpowers_eq_of_card_prime Nat.prime_two hZ1card hzZ1 hz1
   have hz : z ∈ quasithinOmegaOneCenter T := hZ1Z hzZ1
   have hz2 : z ^ 2 = 1 := (mem_quasithinOmegaOneCenter_iff.mp hz).2.2
-  obtain ⟨d, hdD₃, hd1⟩ := exists_ne_one_of_card_prime Nat.prime_three h3
-  have hd3 := pow_three_of_mem_of_card_three h3 hdD₃
+  obtain ⟨d, hdD₃, hd1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_three h3
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hdD₃
   have hdLT : d ∈ L ⊔ T := (le_sup_left : L ≤ L ⊔ T) (h.D₃_le_L hD₃ hdD₃)
 
   have hZ1el : ∀ y ∈ Z₁, y = 1 ∨ y = z := by
@@ -145,7 +149,7 @@ theorem stmt5_1_21_of_inputs_F4 (h5114 : Stmt5_1_14_first_F4) (h520 : Stmt5_1_20
       (g * y * g⁻¹) ^ 2 = 1 := fun g hg y hy =>
     h.omegaOneCenter_conj_mem ((le_sup_left : L ≤ L ⊔ T) (h.D₃_le_L hD₃ hg)) (hZ1Z hy)
   have hV₂el : IsElemAbelian 2 V₂ := by
-    refine F7.isElemAbelian_closure _ ?_ ?_
+    refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
     · rintro _ ⟨g, hg, y, hy, rfl⟩ _ ⟨g', hg', y', hy', rfl⟩
       exact (Subgroup.mem_centralizer_iff.mp (hgen g' hg' y' hy').1.2 _ (hgen g hg y hy).1.1)
     · rintro _ ⟨g, hg, y, hy, rfl⟩
@@ -157,7 +161,7 @@ theorem stmt5_1_21_of_inputs_F4 (h5114 : Stmt5_1_14_first_F4) (h520 : Stmt5_1_20
   have hbV₂ : b ∈ V₂ := mem_conjClosure hdD₃ hzZ1
   have hbN : Subgroup.zpowers b ≤ Subgroup.normalizer (Z₁ : Set G) := by
     rw [Subgroup.zpowers_le]
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     rcases hZ1el y hy with rfl | rfl
     · rw [mul_one, mul_inv_cancel]; exact Z₁.one_mem
@@ -175,14 +179,14 @@ theorem stmt5_1_21_of_inputs_F4 (h5114 : Stmt5_1_14_first_F4) (h520 : Stmt5_1_20
 
   have hTZ1 : T ≤ Subgroup.normalizer (Z₁ : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
-    rw [Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T (hZ1Z hy)).2 t ht,
+    rw [Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T (hZ1Z hy)).2 t ht,
       mul_assoc, mul_inv_cancel, mul_one]
     exact hy
   have hTV₂ : T ≤ Subgroup.normalizer (V₂ : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro v hv
     have hle : V₂ ≤ V₂.comap (MulAut.conj t).toMonoidHom := by
       refine conjClosure_le fun g hg y hy => ?_
@@ -209,7 +213,7 @@ theorem stmt5_1_21_of_inputs_F4 (h5114 : Stmt5_1_14_first_F4) (h520 : Stmt5_1_20
       rw [← hset]; exact hL₂Y hxL₂
     obtain ⟨s, hs, e, he, rfl⟩ := Set.mem_mul.mp hx'
     have hsz : s * z * s⁻¹ = z := by
-      rw [Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T hz).2 s hs.1]
+      rw [Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 s hs.1]
       group
     have hxz : s * e * z * (s * e)⁻¹ ∈ Z₁ := (Subgroup.mem_normalizer_iff.mp hxN z).mp hzZ1
     have hez : e * z * e⁻¹ = z := by
@@ -232,7 +236,7 @@ theorem stmt5_1_21_of_inputs_F4 (h5114 : Stmt5_1_14_first_F4) (h520 : Stmt5_1_20
     refine le_antisymm ?_ (oTwoUpper_le L₂)
     refine conjClosure_le fun t ht g hg => mem_oTwoUpper_of_odd (mem_conjClosure ht hg) ?_
     have hord : orderOf (t * g * t⁻¹) ∣ 3 := orderOf_dvd_of_pow_eq_one (by
-      rw [conj_pow, pow_three_of_mem_of_card_three h3 hg, mul_one, mul_inv_cancel])
+      rw [conj_pow, LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hg, mul_one, mul_inv_cancel])
     rcases (Nat.dvd_prime Nat.prime_three).mp hord with h1 | h1 <;> rw [h1] <;> decide
 
   have hTH₁ : T ≤ H₁ := hyp.hStar.1.1.trans hHH₁

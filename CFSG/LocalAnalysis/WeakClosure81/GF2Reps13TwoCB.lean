@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.AS35QThXa
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs13Stmts
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
 public import CFSG.GH74.M12.HypGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -438,8 +440,8 @@ private theorem w16g_mul_mem_Mcarrier {x y : w16g_ZWr1}
   rcases hx with ⟨a, b, c, e, hs, hx⟩
   rcases hy with ⟨a', b', c', e', hs', hy⟩
   rw [hx, hy]
-  rcases zmod3_cases e with rfl | rfl | rfl <;>
-    rcases zmod3_cases e' with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with rfl | rfl | rfl <;>
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e' with rfl | rfl | rfl
   · refine ⟨a + a', b + b', c + c', 0, ?_, by rw [el_mul_zero]⟩
     have h : a + a' + (b + b') + (c + c') = (a + b + c) + (a' + b' + c') := by abel
     rw [h, hs, hs', add_zero]
@@ -479,7 +481,7 @@ private theorem w16g_mul_mem_Mcarrier {x y : w16g_ZWr1}
 private theorem w16g_cube_eq_one_of_mem_Mcarrier {x : w16g_ZWr1}
     (hx : x ∈ w16g_Mcarrier) : x ^ 3 = 1 := by
   rcases hx with ⟨a, b, c, e, hs, rfl⟩
-  rcases zmod3_cases e with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with rfl | rfl | rfl
   · exact w16g_el_cube_zero a b c
   · rw [w16g_el_cube_one]
     have h : el 1 (a + b + c) (a + b + c) (a + b + c) 0 = 1 := by
@@ -571,7 +573,7 @@ private theorem w16g_M_le_sup : w16g_M ≤ w16g_D ⊔ Subgroup.zpowers w16g_b0 :
     rw [pow_two, w16g_b0, el_mul_one, show (1 : ZMod 3) + 1 = 2 by decide]
     congr 2
   have hpow : el 1 0 0 0 e ∈ Subgroup.zpowers w16g_b0 := by
-    rcases zmod3_cases e with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with rfl | rfl | rfl
     · rw [el_zero_zero]
       exact (Subgroup.zpowers w16g_b0).one_mem
     · rw [show el 1 0 0 0 1 = w16g_b0 from rfl]
@@ -579,7 +581,7 @@ private theorem w16g_M_le_sup : w16g_M ≤ w16g_D ⊔ Subgroup.zpowers w16g_b0 :
     · rw [← hb0sq]
       exact (Subgroup.zpowers w16g_b0).pow_mem (Subgroup.mem_zpowers w16g_b0) 2
   have hmul : el 1 a b c e = el 1 a b c 0 * el 1 0 0 0 e := by
-    rcases zmod3_cases e with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with rfl | rfl | rfl
     · rw [el_zero_zero, mul_one]
     · rw [show el 1 a b c 0 * el 1 0 0 0 1 = el 1 a b c 1 by
         rw [el_mul_zero]
@@ -658,7 +660,7 @@ private theorem w16g_sum_coord_eq_zero_of_cube {w : w16g_ZWr1} (hw3 : w ^ 3 = 1)
   have hw' : w = el 1 a b c e := el_eta w
   rw [hw'] at hw3
   clear_value e
-  rcases zmod3_cases e with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with rfl | rfl | rfl
   · exact absurd rfl he
   · rw [w16g_el_cube_one] at hw3
     have h := congrArg (fun z : w16g_ZWr1 => z.left (Multiplicative.ofAdd 0)) hw3
@@ -766,7 +768,7 @@ private theorem w16g_inf_B_le_D (Q : Subgroup w16g_ZWr1) (hQ : IsPOnePlusTwo 3 �
   have hx0 : Multiplicative.toAdd x.right = 0 := by rw [hxr]; simp
   have hxe : x = el 1 ax bx cx 0 := by rw [el_eta x, hx0]
   clear_value eq
-  rcases zmod3_cases eq with heq | heq | heq
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases eq with heq | heq | heq
   · subst eq
     exact absurd rfl hqne
   · subst eq
@@ -931,7 +933,7 @@ private theorem w16g_b0_mem_of_isPOnePlusTwo (Q : Subgroup w16g_ZWr1)
     rw [← hinf]
     exact inf_le_left
   clear_value e
-  rcases zmod3_cases e with he | he | he
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with he | he | he
   · exact absurd he hqne
   · subst e
     have hs : -b + -c + -a = 0 := by
@@ -970,16 +972,6 @@ private theorem w16g_b0_mem_of_isPOnePlusTwo (Q : Subgroup w16g_ZWr1)
         _ = w16g_b0 := h4
     rw [← hsq2]
     exact Q.pow_mem hq2 2
-
-private theorem w16g_isPOnePlusTwo_of_iso {p : ℕ} {X Y : Type} [Group X] [Group Y]
-    (f : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
-  obtain ⟨hX, hc, hp⟩ := h
-  have : CFSG.IsExtraspecial p X := hX
-  refine ⟨CFSG.GH74.M12.Hyp.isExtraspecial_of_mulEquiv f hX, ?_, ?_⟩
-  · rw [← Nat.card_congr f.toEquiv]; exact hc
-  · intro y
-    obtain ⟨x, rfl⟩ := f.surjective y
-    rw [← map_pow, hp x, map_one]
 
 private theorem w16g_eq_M_of_isPOnePlusTwo (Q : Subgroup w16g_ZWr1)
     (hQ : IsPOnePlusTwo 3 ↥Q) : Q = w16g_M := by

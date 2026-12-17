@@ -3,6 +3,12 @@ module
 public import CFSG.CGT.PushingUpLit.A78Sp4.F410
 public import CFSG.CGT.PushingUpLit.A78Sp4.Torus
 public import CFSG.CGT.PushingUpLit.A78Sp4.Stab
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Reduced
 
 public section
 
@@ -16,7 +22,7 @@ section Forms
 variable {K : Type*} [Field K] [CharP K 2]
 
 theorem beta_add_right (x y y' : K × K) : beta x (y + y') = beta x y + beta x y' := by
-  have h2 : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   simp only [beta, Prod.fst_add, Prod.snd_add, Prod.mk_add_mk]
   ext
   · ring
@@ -171,7 +177,7 @@ theorem isSwapForm_of_axes [Finite K] {gb Γ : K × K →+ K × K}
       map_add' := fun r s' => by
         show φ (r + s') / φ 1 = φ r / φ 1 + φ s' / φ 1
         rw [map_add, add_div] }
-  obtain ⟨a, ha⟩ := exists_sq_eq (ψ 1)
+  obtain ⟨a, ha⟩ := Timmesfeld.Transvection.RelBuild.exists_sq_eq (ψ 1)
   have ha0 : a ≠ 0 := by
     rintro rfl
     exact hψ1 (by rw [← ha]; ring)
@@ -191,18 +197,6 @@ end Forms
 section Four
 
 variable {K : Type*} [Field K] [Finite K] [CharP K 2]
-
-omit [CharP K 2] in
-theorem pow_four_of_card (hK : Nat.card K = 4) (x : K) : x ^ 4 = x := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
-omit [CharP K 2] in
-theorem pow_three_of_card (hK : Nat.card K = 4) {x : K} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hK] at h
 
 theorem ringHom_of_card_four (hK : Nat.card K = 4) (σ : K →+* K) :
     (∀ x, σ x = x) ∨ ∀ x, σ x = x ^ 2 := by
@@ -228,18 +222,9 @@ theorem ringHom_sq_of_card_four (hK : Nat.card K = 4) (σ : K →+* K) (x : K) :
   · rw [h1, h1, ← pow_mul]
     exact pow_four_of_card hK x
 
-omit [CharP K 2] in
-theorem exists_ne_zero_one_of_card (hK : Nat.card K = 4) : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  obtain ⟨ω, hω⟩ := exists_avoid ({0, 1} : Finset K) (by
-    calc ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-      _ < Nat.card K := by rw [hK]; norm_num)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
-  exact ⟨ω, hω.1, hω.2⟩
-
 theorem exists_sq_add_ne (hK : Nat.card K = 4) (a : K) : ∃ r : K, a * r ^ 2 + r ≠ 0 := by
   classical
-  have h2 : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   obtain ⟨r, hr⟩ := exists_avoid ({0, a⁻¹} : Finset K) (by
     calc ({0, a⁻¹} : Finset K).card ≤ 2 := Finset.card_le_two
       _ < Nat.card K := by rw [hK]; norm_num)
@@ -256,7 +241,7 @@ theorem swap_four (hK : Nat.card K = 4) {gb : K × K →+ K × K} (hform : IsSwa
     4 < (Set.range (gb + AddMonoidHom.id (K × K))).ncard := by
   classical
   obtain ⟨a, b, σ, ha, hb, h⟩ := hform
-  have h2 : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   set κ := b * σ a ^ 2 with hκ
   have hκ0 : κ ≠ 0 := mul_ne_zero hb (pow_ne_zero _ ((map_ne_zero σ).2 ha))
   set F := gb + AddMonoidHom.id (K × K) with hF
@@ -541,7 +526,7 @@ theorem sp4_410_two (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) (he : e =
   have hK : Nat.card (GaloisField 2 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]
     norm_num
-  have h2K : (2 : GaloisField 2 2) = 0 := charTwo_two_eq_zero
+  have h2K : (2 : GaloisField 2 2) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   obtain ⟨c, hV, hV₂, hZc, hZ₂c⟩ := exists_cls2 h.coords
   have hkerV : ∀ x ∈ J, c.π x = 0 → x ∈ V ⊓ V₂ := fun x hx h0 =>
     ⟨(hV x hx).2 (by rw [h0]; rfl), (hV₂ x hx).2 (by rw [h0]; rfl)⟩

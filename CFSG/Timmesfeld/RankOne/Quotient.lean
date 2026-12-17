@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.RankOne.Points
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,14 +12,6 @@ open RankOne
 variable {X Y : Type*} [Group X] [Group Y]
 
 namespace RankOne
-
-theorem map_map_conj (f : X →* Y) (H : Subgroup X) (g : X) :
-    (H.map (MulAut.conj g).toMonoidHom).map f =
-      (H.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
 
 end RankOne
 

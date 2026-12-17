@@ -118,7 +118,7 @@ theorem exists_z_components_dvd :
     · exact mem_range_heisRepL hH hy3 hn L hLN (hgL 0) (by rw [hmat0]; rfl)
     · exact mem_range_heisRepL hH hy3 hn L hLN (hgL 1) (by rw [hmat1]; rfl)
   have hG3 : (Nat.card NativeSporadic.B).factorization 3 ≤ 2 * 4 + 1 + 4 := by
-    rw [factorization_card_B_three]
+    rw [Foote.E27.factorization_card_nativeB]
   have hCQ := hCQ_of_image hH hy3 hn L hQL hLN 4 sylH hHim card_sylH hG3
   have hhN : ∀ i : Fin 2, (![(g 0 * g 1) ^ 60, (g 1 * g 0) ^ 60] : Fin 2 → NativeSporadic.B) i ∈
       Subgroup.normalizer (Q : Set NativeSporadic.B) := by
@@ -160,7 +160,7 @@ theorem exists_z_components_dvd :
       rwa [this] at hd
     have hpos : Nat.card NativeSporadic.B ≠ 0 := Nat.card_pos.ne'
     have := (Nat.prime_three.pow_dvd_iff_le_factorization hpos).1 h14
-    rw [factorization_card_B_three] at this
+    rw [Foote.E27.factorization_card_nativeB] at this
     omega
   have hm : ∀ k, 0 < k → k ≤ 6 → k ∣ 60 := by
     intro k hk0 hk6

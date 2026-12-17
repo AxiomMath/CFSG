@@ -18,53 +18,6 @@ theorem s16c1_pCoreOf_le_M (D : Data G) {z : G}
   exact (CFSG.Quasithin.pCoreOf_le_of_isSylowIn hS).trans (inf_le_left.trans D.sylowM.le)
 
 omit [Finite G] in
-private lemma s16c1_conj_mem_pCoreOf {K : Subgroup G} {k : G} (hk : k ∈ K) :
-    ∀ o ∈ pCoreOf 2 K, k * o * k⁻¹ ∈ pCoreOf 2 K := by
-  intro o ho
-  simp only [pCoreOf, Subgroup.mem_map] at ho ⊢
-  obtain ⟨n, hn, rfl⟩ := ho
-  exact ⟨⟨k, hk⟩ * n * ⟨k, hk⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem n hn ⟨k, hk⟩, by simp⟩
-
-omit [Finite G] in
-theorem s16c1_conjSubgroup_pCoreOf_self (K : Subgroup G) {k : G} (hk : k ∈ K) :
-    conjSubgroup (pCoreOf 2 K) k = pCoreOf 2 K := by
-  ext x
-  rw [mem_conjSubgroup_iff]
-  constructor
-  · intro hx
-    have hx' := s16c1_conj_mem_pCoreOf (K := K) (K.inv_mem hk) (k * x * k⁻¹) hx
-    rwa [show k⁻¹ * (k * x * k⁻¹) * (k⁻¹)⁻¹ = x by group] at hx'
-  · intro hx
-    exact s16c1_conj_mem_pCoreOf (K := K) hk x hx
-
-omit [Finite G] in
-theorem s16c1_zpowers_le_pCoreOf {z : G} (hz : z ^ 2 = 1) :
-    Subgroup.zpowers z ≤ pCoreOf 2 (centralizer ({z} : Set G)) := by
-  let H := centralizer ({z} : Set G)
-  have hzH : z ∈ H := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-  have hnormal : (Subgroup.zpowers (⟨z, hzH⟩ : ↥H)).Normal := by
-    apply Subgroup.normal_of_le_center
-    rw [Subgroup.zpowers_le, Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    exact ((Subgroup.mem_centralizer_iff.mp g.2) z (by simp)).symm
-  have hpg : IsPGroup 2 (Subgroup.zpowers (⟨z, hzH⟩ : ↥H)) := by
-    apply IsPGroup.of_card_dvd_pow (n := 1)
-    rw [Nat.card_zpowers]
-    simpa using (orderOf_dvd_iff_pow_eq_one.mpr (show (⟨z, hzH⟩ : ↥H) ^ 2 = 1 by
-      apply Subtype.ext
-      simpa using hz))
-  rw [Subgroup.zpowers_le]
-  change z ∈ (CFSG.pCore 2 ↥H).map H.subtype
-  exact ⟨⟨z, hzH⟩, le_sSup (s := {K : Subgroup ↥H | K.Normal ∧ IsPGroup 2 K})
-    ⟨hnormal, hpg⟩ (Subgroup.mem_zpowers _), rfl⟩
-
-omit [Finite G] in
 theorem s16c1_uOne_le_eOne (V : Subgroup G) (z : G) : uOne V z ≤ eOne V z := by
   rw [eOne, hConjClosure]
   exact le_iSup_of_le ⟨1, one_mem _⟩ (le_of_eq (conjSubgroup_one (uOne V z)).symm)
@@ -92,7 +45,7 @@ theorem s16c1_pCoreOf_le_normalizer_uOne {V : Subgroup G} {z : G}
   constructor
   · intro hx
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hP hp) x).mp hx.1,
-      s16c1_conj_mem_pCoreOf (K := centralizer ({z} : Set G))
+      s16c1_conj_mem_pCoreOf (L := centralizer ({z} : Set G))
         ((Subgroup.map_subtype_le (CFSG.pCore 2 ↥(centralizer ({z} : Set G)))) hp) x hx.2⟩
   · intro hx
     have hp' : p⁻¹ ∈ pCoreOf 2 (centralizer ({z} : Set G)) :=
@@ -100,7 +53,7 @@ theorem s16c1_pCoreOf_le_normalizer_uOne {V : Subgroup G} {z : G}
     refine ⟨?_, ?_⟩
     · have h := (Subgroup.mem_normalizer_iff.mp (hP hp') (p * x * p⁻¹)).mp hx.1
       rwa [show p⁻¹ * (p * x * p⁻¹) * p⁻¹⁻¹ = x by group] at h
-    · have h := s16c1_conj_mem_pCoreOf (K := centralizer ({z} : Set G))
+    · have h := s16c1_conj_mem_pCoreOf (L := centralizer ({z} : Set G))
         ((Subgroup.map_subtype_le (CFSG.pCore 2 ↥(centralizer ({z} : Set G)))) hp')
         (p * x * p⁻¹) hx.2
       rwa [show p⁻¹ * (p * x * p⁻¹) * (p⁻¹)⁻¹ = x by group] at h
@@ -111,12 +64,6 @@ theorem s16c1_uOne_subgroupOf_normal {V : Subgroup G} {z : G}
     ((uOne V z).subgroupOf (eOne V z)).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (s16c1_uOne_le_eOne V z)]
   exact (s16c1_eOne_le_pCoreOf V z).trans (s16c1_pCoreOf_le_normalizer_uOne hP)
-
-omit [Finite G] in
-private theorem s16c1_conjSubgroup_inf (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊓ B) g = conjSubgroup A g ⊓ conjSubgroup B g := by
-  ext x
-  simp only [mem_conjSubgroup_iff, Subgroup.mem_inf]
 
 omit [Finite G] in
 theorem s16c1_conjSubgroup_uOne_eq {V : Subgroup G} {z h : G}
@@ -144,12 +91,12 @@ theorem s16c1_comm_uOne_conj_le {V : Subgroup G} {z h : G}
   have hbaV : b * a⁻¹ * b⁻¹ ∈ V :=
     (Subgroup.mem_normalizer_iff.mp (hP hbP) a⁻¹).mp (V.inv_mem ha.1)
   have hbaP : b * a⁻¹ * b⁻¹ ∈ pCoreOf 2 H :=
-    s16c1_conj_mem_pCoreOf (K := H) (Subgroup.map_subtype_le (CFSG.pCore 2 ↥H) hbP)
+    s16c1_conj_mem_pCoreOf (L := H) (Subgroup.map_subtype_le (CFSG.pCore 2 ↥H) hbP)
       a⁻¹ ((pCoreOf 2 H).inv_mem haP)
   have hbaU : b * a⁻¹ * b⁻¹ ∈ U := Subgroup.mem_inf.mpr ⟨hbaV, hbaP⟩
   have haNH : a ∈ normalizer ((conjSubgroup V h : Subgroup G) : Set G) := by
     have hc : h * a * h⁻¹ ∈ normalizer (V : Set G) :=
-      hP (s16c1_conj_mem_pCoreOf (K := H) hh a haP)
+      hP (s16c1_conj_mem_pCoreOf (L := H) hh a haP)
     have h1 : a ∈ conjSubgroup (normalizer (V : Set G)) h := by
       rw [mem_conjSubgroup_iff]
       simpa using hc
@@ -269,7 +216,7 @@ theorem s16c1_closure_comm_sq {T : Set G} {X Z : Subgroup G} (hX : Subgroup.clos
     exact Z.inv_mem ihx
 
 omit [Finite G] in
-private lemma s16c1_conjSubgroup_zpowers_eq {z h : G} (hh : h ∈ centralizer ({z} : Set G)) :
+public lemma s16c1_conjSubgroup_zpowers_eq {z h : G} (hh : h ∈ centralizer ({z} : Set G)) :
     conjSubgroup (Subgroup.zpowers z) h = Subgroup.zpowers z := by
   rw [conjSubgroup_eq_iff_mem_normalizer, Subgroup.mem_normalizer_iff]
   intro x
@@ -398,7 +345,7 @@ theorem s16c1_comm_V_eOne_le {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) (
   rw [Subgroup.commutator_le]
   intro v hv e he
   have heP : e ∈ P := s16c1_eOne_le_pCoreOf V z he
-  have hve_vP : v * e * v⁻¹ ∈ P := s16c1_conj_mem_pCoreOf (K := H) (hVH hv) e heP
+  have hve_vP : v * e * v⁻¹ ∈ P := s16c1_conj_mem_pCoreOf (L := H) (hVH hv) e heP
   have hevV : e * v⁻¹ * e⁻¹ ∈ V :=
     (Subgroup.mem_normalizer_iff.mp (hP heP) v⁻¹).mp (V.inv_mem hv)
   have h1 : v * (e * v⁻¹ * e⁻¹) ∈ V := V.mul_mem hv hevV

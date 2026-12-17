@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Sq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -34,11 +36,11 @@ theorem exists_mem_normalizer_not_mem [Finite G] {P S : Subgroup G} (hP : IsPGro
   have : Group.IsNilpotent P := hP.isNilpotent
   have hU : S.subgroupOf P < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => ?_
-    obtain ⟨x, hxP, hxS⟩ := IsConcreteLE.exists_of_lt hSP
+    obtain ⟨x, hxP, hxS⟩ := exists_mem_notMem_of_lt hSP
     have : (⟨x, hxP⟩ : P) ∈ S.subgroupOf P := by rw [h]; trivial
     exact hxS this
   have hlt := Group.normalizerCondition_of_isNilpotent (S.subgroupOf P) hU
-  obtain ⟨x, hx, hxU⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hx, hxU⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨x, x.2, fun h => hxU h, fun h hh => ?_⟩
   have := mem_normalizer_iff.1 hx ⟨h, hh⟩
   exact this
@@ -58,18 +60,6 @@ theorem isPGroup_sup_zpowers [Finite G] {A : Subgroup G} {z : G} (hz : orderOf z
   have hpos : 0 < 2 ^ n := by positivity
   exact Nat.eq_of_mul_eq_mul_left hpos h1
 
-theorem eq_one_or_eq_of_mem_zpowers {z : G} (hz2 : z * z = 1) {b : G} (hb : b ∈ zpowers z) :
-    b = 1 ∨ b = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-  have hzp : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz2]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h0
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h0, zpow_add, zpow_mul, hzp, one_zpow]
-    simp
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h0, zpow_add, zpow_mul, hzp, one_zpow]
-    simp
-
 theorem TwoCentralSetting.odd_index_centralizer [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) {L : Subgroup G} {z t : G} {SL : Subgroup G}
     (h : TwoCentralSetting G L z t SL) :
@@ -85,7 +75,7 @@ theorem TwoCentralSetting.odd_index_centralizer [Finite G] [IsSimpleGroup G]
   obtain ⟨hSp, hSrel⟩ := isPGroup_sup_zpowers hz2 h.pgroup hzSL hdSL
   set S : Subgroup G := SL ⊔ zpowers z with hSdef
   have hSLS : SL ≤ S := le_sup_left
-  have hzS : z ∈ S := mem_sup_right (mem_zpowers z)
+  have hzS : z ∈ S := Subgroup.mem_sup_right (mem_zpowers z)
   have hzSL' : z ∉ SL := fun hz =>
     h.z_ne (mem_bot.1 (h.disjoint.le_bot ⟨h.le hz, mem_zpowers z⟩))
   have hSprod : ∀ x ∈ S, ∃ s ∈ SL, ∃ b ∈ zpowers z, x = s * b :=
@@ -122,7 +112,7 @@ theorem TwoCentralSetting.odd_index_centralizer [Finite G] [IsSimpleGroup G]
     rw [h.centralizer_z] at hyC
     obtain ⟨l, hl, b, hb, rfl⟩ :=
       exists_mul_of_mem_sup_of_le_centralizer hzL hyC
-    have hbS : b ∈ S := mem_sup_right hb
+    have hbS : b ∈ S := Subgroup.mem_sup_right hb
     have hlP : l ∈ (P : Subgroup G) := by
       have := mul_mem hyP (inv_mem (hSP hbS))
       simpa using this
@@ -136,7 +126,7 @@ theorem TwoCentralSetting.odd_index_centralizer [Finite G] [IsSimpleGroup G]
     intro x hx
     obtain ⟨s, hs, b, hb, rfl⟩ := hSprod x hx
     have hsz : s * z = z * s := mem_centralizer_singleton_iff.1
-      (by rw [h.centralizer_z]; exact mem_sup_left (h.le hs))
+      (by rw [h.centralizer_z]; exact Subgroup.mem_sup_left (h.le hs))
     have hbz : b * z = z * b := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
       exact (Commute.zpow_left (Commute.refl z) k).eq
@@ -173,7 +163,7 @@ theorem TwoCentralSetting.odd_index_centralizer [Finite G] [IsSimpleGroup G]
           _ = s * w * b := by group
       exact mul_right_cancel h2
     rcases h.center_eq s hs hsc with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers h.z_sq hb with rfl | rfl
+      rcases zpowers_cases h.z_sq hb with rfl | rfl
     · exact absurd (by simp) hc1
     · left; simp
     · right; left; simp

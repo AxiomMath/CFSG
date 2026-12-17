@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.Quasithin.C48
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-theorem isSimpleGroup_psl_two {X : Type} [Group X] {p e : ℕ} (hX : IsPSL 2 p e X) :
-    IsSimpleGroup X :=
-  CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel_psl_two hX
 
 theorem card_psl_two_two {n : ℕ} {X : Type} [Group X] (h : IsPSL 2 2 n X) :
     Nat.card X = 2 ^ n * (4 ^ n - 1) := by
@@ -33,21 +30,6 @@ theorem card_psl_two_two {n : ℕ} {X : Type} [Group X] (h : IsPSL 2 2 n X) :
     norm_num
   rw [hgcd, Nat.div_one]
   simp [h4]
-
-theorem card_statedSL_two {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    Nat.card ↥(StatedSL 2 F) = 2 ^ n * (4 ^ n - 1) := by
-  rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv]
-  have := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two]
-  simp only [Fin.val_zero, pow_zero, Fin.val_one, pow_one]
-  rw [← Nat.card_eq_fintype_card, hF]
-  have h4 : (2 ^ n) ^ 2 = 4 ^ n := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  have hq : 1 < 2 ^ n := hF ▸ Finite.one_lt_card
-  have h2 : 4 ^ n - 2 ^ n = 2 ^ n * (2 ^ n - 1) := by
-    rw [Nat.mul_sub_one, ← sq, h4]
-  rw [h4, h2, ← mul_assoc, Nat.mul_div_cancel _ (by omega : 0 < 2 ^ n - 1), mul_comm]
 
 theorem eq_one_of_perfect {G : Type} [Group G] {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
     {A : Type} [CommGroup A] (f : ↥L →* A) (a : ↥L) : f a = 1 := by
@@ -131,7 +113,7 @@ theorem isNaturalSection_of_line {K U V Z L : Subgroup G} {ι : Type} [Fintype �
   have hAW : ∀ a : ↥L, ∀ w ∈ W₀, Matrix.toLin' (A a) w ∈ W₀ := by
     intro a w hw
     obtain ⟨u, rfl⟩ := hsurjW w hw
-    rw [Matrix.toLin'_apply, ← hAeq a u]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← hAeq a u]
     exact hW ⟨_, hconj a u u.2⟩
   let f : ↥L → (↥W₀ →ₗ[F] ↥W₀) := fun a => (Matrix.toLin' (A a)).restrict (hAW a)
   have hA1 : A 1 = 1 := by
@@ -179,7 +161,7 @@ theorem isNaturalSection_of_line {K U V Z L : Subgroup G} {ι : Type} [Fintype �
       rw [show (⟨(a : G) * u * (a : G)⁻¹, hVU (hconj a u u.2)⟩ : ↥U) = ⟨v, hVU v.2⟩ from
         Subtype.ext huv.symm] at h1
       show Multiplicative.toAdd (β ⟨v, hVU v.2⟩) = Matrix.toLin' (A a) _
-      rw [h1, Matrix.toLin'_apply]
+      rw [h1, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rfl
     show c v = _
     rw [hα'M]
@@ -261,7 +243,7 @@ theorem isNaturalSection_of_line {K U V Z L : Subgroup G} {ι : Type} [Fintype �
     rw [← MonoidHom.range_eq_top]
     apply Subgroup.eq_top_of_card_eq
     rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange α').toEquiv,
-      card_statedSL_two hF]
+      SmithD321.card_statedSL_two hF]
     have h := card_psl_two_two hpsl
     rw [← h]
     exact Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hker).toEquiv

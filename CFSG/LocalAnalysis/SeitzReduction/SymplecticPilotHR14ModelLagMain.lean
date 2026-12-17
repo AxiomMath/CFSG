@@ -16,6 +16,9 @@ public import CFSG.ClassicalGroups.Symplectic.Perfect
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LagMain
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -161,26 +164,6 @@ section Aux
 
 variable {m : ℕ} {F : Type} [Field F]
 
-theorem lag_commutator_le_self {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem exists_ne_zero_ne_one_of_four_le [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ κ : F, κ ≠ 0 ∧ κ ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := fun κ _ => by
-    by_cases h0 : κ = 0
-    · simp [h0]
-    · simp [h κ h0]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 : ({0, 1} : Finset F).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem spJ_apply_of_charTwo [CharP F 2] (i d : Fin m ⊕ Fin m) :
     spJ m F i d = if i = d.swap then 1 else 0 := by
   rcases i with i | i <;> rcases d with d | d <;>
@@ -210,7 +193,7 @@ theorem omegaLagrangianATwoModelInput_holds : OmegaLagrangianATwoModelInput := b
   intro F _ _ _ V _ _ _ Q hF4 hnd N hN4 hN5 hdim s hss hlag hQW
   classical
   have hsO : (s : V ≃ₗ[F] V) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
-    lag_commutator_le_self _ s.2
+    Subgroup.commutator_le_self _ s.2
   have hss' : (s : V ≃ₗ[F] V) * s = 1 := congrArg Subtype.val hss
   obtain ⟨m, rfl⟩ : ∃ m, N = 2 * m := ⟨N / 2, by omega⟩
   have hmo : Odd m := ⟨m / 2, by omega⟩
@@ -245,12 +228,12 @@ theorem omegaLagrangianATwoModelInput_holds : OmegaLagrangianATwoModelInput := b
   have hΦs : Φ (lagRad m F (Multiplicative.ofAdd (spJ m F))) = s := by
     apply LinearEquiv.toLinearMap_injective
     refine b.ext fun x => ?_
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [← hbx, hΦapp]
     rcases x with a | d
     · rw [lagRadJ_mulVec_inl, hbx, hsl]
     · rw [lagRadJ_mulVec_inr, map_add, hbx, hbx, hsr]
-  obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_ne_one_of_four_le hF4
+  obtain ⟨κ, hκ0, hκ1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hF4
   have : Group.IsPerfect (StatedSp m F) := by
     have := CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin F m (Or.inl (Or.inr hF4))
     exact Group.IsPerfect.ofSurjective
@@ -277,7 +260,7 @@ theorem omegaLagrangianATwoModelInput_holds : OmegaLagrangianATwoModelInput := b
   refine ⟨PV.subgroupOf ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
     TauCeti.QuadraticMap.orthogonalGroup Q⁆, ?_, ?_, ?_⟩
   · have : Group.IsPerfect (lagP m F) := Subgroup.isPerfect_iff.2 hPperf
-    exact commutator_top_transfer eP Group.IsPerfect.commutator_eq_top
+    exact commutator_eq_top_of_mulEquiv eP Group.IsPerfect.commutator_eq_top
   · intro p hp
     obtain ⟨g, hg, hgp⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 hp)
     have hc := mem_centralizer_singleton_iff.1 (lagP_le_centralizer hg)

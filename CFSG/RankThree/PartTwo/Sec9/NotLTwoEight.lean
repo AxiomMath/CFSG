@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item112
 import CFSG.RankThree.PartTwo.KFacts.K71L28Cent
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,7 +42,7 @@ theorem commutator_le_thetaQuotCentralizer_of_fixedCore {A : Subgroup G} {c : G}
   have hcA := h.mem_A
   have hco : orderOf c = 3 := orderOf_eq_prime (hexp c hcA) h.ne_one
   have hCN : ∀ z : G, z * c = c * z → z ∈ Subgroup.normalizer (L : Set G) := fun z hz =>
-    hNL (Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    hNL (mem_normalizer_zpowers (by
       rw [hz, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c))
   have hA'9 : Nat.card A' = 9 := by
@@ -127,7 +130,7 @@ theorem commutator_le_thetaQuotCentralizer_of_fixedCore {A : Subgroup G} {c : G}
             (Subgroup.inv_mem _ (Subgroup.le_normalizer z.2))
         refine ⟨⟨(z : G) * x * (z : G)⁻¹, hzxN⟩, Subgroup.mem_subgroupOf.mpr ?_, ?_⟩
         · exact (Subgroup.mem_normalizer_iff.mp hzX x).mp (Subgroup.mem_subgroupOf.mp hx)
-        · rw [← hz, ← Sec11.thetaQuotMulAut_compAction_of_mem L z.2]
+        · rw [← hz, ← AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L z.2]
           have e1 : (⟨(z : G) * x * (z : G)⁻¹, hzxN⟩ : Subgroup.normalizer (L : Set G)) =
               ⟨z, Subgroup.le_normalizer z.2⟩ * ⟨x, hxN⟩ * (⟨z, Subgroup.le_normalizer z.2⟩)⁻¹ :=
             rfl
@@ -171,14 +174,14 @@ theorem normalizer_le_normalizer_L_of_psl28 (h45 : Sec4.Item4_5) {A : Subgroup G
       have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
       rw [MonoidHom.map_zpowers] at h1
       exact h1
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-      GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hz]
+    rw [centralizer_singleton_eq_centralizer_zpowers,
+      centralizer_singleton_eq_centralizer_zpowers, hz]
   have hLnc : Ln ∈ thetaComponentsAt 3 c := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt
     rw [thetaComponentsAt_eq_thetaComponentsIn, hcn] at h1
     exact h1
   have hZ : Subgroup.center (Ln ⧸ aschbacherSolvableCore 3 Ln) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       ((Sec13.thetaQuotEquiv (MulAut.conj n) L).symm.trans e)
       (GorensteinWalter.psl2_center_eq_bot _)
   have h3 : 3 ∣ Nat.card Ln := by

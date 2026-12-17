@@ -16,14 +16,6 @@ section Class
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
-theorem isCompl_pos_neg (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V} (hg2 : g * g = 1) :
-    IsCompl (posSpace g) (negSpace g) := by
-  have hE : (g : Module.End K V) * (g : Module.End K V) = 1 := by
-    ext v
-    have := LinearEquiv.congr_fun hg2 v
-    simpa using this
-  exact isCompl_eigenspace_of_mul_self h2 hE
-
 theorem polar_pos_neg' (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V}
     (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {x y : V} (hx : x ∈ posSpace g)
     (hy : y ∈ negSpace g) : polar Q x y = 0 := by
@@ -46,8 +38,8 @@ theorem finrank_negSpace_eq_two (h2 : (2 : K) ≠ 0) (hdim : Module.finrank K V 
     (hinf : Module.finrank K ↥(F₁ ⊓ F₂) = 2)
     (hnorth : ¬ ∀ x ∈ F₁, ∀ y ∈ F₂, polar Q x y = 0) :
     Module.finrank K (negSpace w) = 2 := by
-  have hcw := isCompl_pos_neg h2 hw2
-  have hch := isCompl_pos_neg h2 hh2
+  have hcw := TWE.B4.isCompl_pos_neg h2 hw2
+  have hch := TWE.B4.isCompl_pos_neg h2 hh2
   have hab := Submodule.finrank_add_eq_of_isCompl hcw
   rw [hdim] at hab
   have hsup : Module.finrank K ↥(F₁ ⊔ F₂) = 6 := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B5FinPerm
 public import CFSG.Quasithin.Background.G6Swap
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Quasithin.Background.G6Natural
 
 public section
 
@@ -44,12 +45,6 @@ theorem s1614_permAct_altPair (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
   show ((Pi.single i (1 : ZMod 2) + Pi.single j (1 : ZMod 2)) : Fin n → ZMod 2) (σ⁻¹ l) =
     ((Pi.single (σ i) (1 : ZMod 2) + Pi.single (σ j) (1 : ZMod 2)) : Fin n → ZMod 2) l
   simp only [Pi.add_apply, Pi.single_apply, Equiv.Perm.coe_inv, Equiv.symm_apply_eq]
-
-theorem s1614_permAct_allOnes (σ : Equiv.Perm (Fin n)) :
-    permAct n σ (allOnes n) = allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rfl
 
 theorem s1614_exists_three_pairs (hn : 6 ≤ n) {H : Subgroup (PermMod n)} (hHc : H ≤ coreMod n)
     (h2 : 2 * Nat.card ↥H = Nat.card ↥(coreMod n)) :
@@ -140,7 +135,7 @@ theorem s1614_alt_faithful (hn : 5 ≤ n) (g : Equiv.Perm (Fin n))
     have hmc : s1614_altPair n i j ∈ coreMod n := s1614_altPair_mem_coreMod i j
     have hmul : permAct n g (s1614_altPair n i j) * (s1614_altPair n i j)⁻¹
         = s1614_altPair n (g i) (g j) * s1614_altPair n i j := by
-      rw [s1614_permAct_altPair, permMod_inv_eq]
+      rw [s1614_permAct_altPair, CGT.PushingUpLit.CGT6.fx_inv]
     have hpz : s1614_altPair n (g i) (g j) * s1614_altPair n i j
         ∈ Subgroup.zpowers (allOnes n) :=
       (Subgroup.mem_inf.mp (hmul ▸ hg (s1614_altPair n i j) hmc)).1
@@ -174,10 +169,10 @@ theorem s1614_alt_faithful (hn : 5 ≤ n) (g : Equiv.Perm (Fin n))
       have hcongr := congrArg (fun x : PermMod n => Multiplicative.toAdd x l) hp
       rw [hp_l, hall] at hcongr
       exact one_ne_zero hcongr.symm
-    rcases B5FinPerm.mem_zpowers_allOnes_iff.mp hpz with hp1 | hpall
+    rcases H13.A6.L13825.mem_zpowers_allOnes.mp hpz with hp1 | hpall
     · have hinv : s1614_altPair n (g i) (g j) = (s1614_altPair n i j)⁻¹ :=
         (inv_eq_of_mul_eq_one_left hp1).symm
-      rw [hinv, permMod_inv_eq]
+      rw [hinv, CGT.PushingUpLit.CGT6.fx_inv]
     · exact absurd hpall hp_ne
   have hgi : ∀ i j : Fin n, i ≠ j → g i ∈ ({i, j} : Finset (Fin n)) := by
     intro i j hij

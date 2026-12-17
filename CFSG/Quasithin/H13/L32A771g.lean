@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A771f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,13 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open scoped MatrixGroups commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCoreOf_kz_le_QH {T V : Subgroup G} :
-    pCoreOf 2 (kz T V) ≤ pCoreOf 2 (hz T V) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (oTwoUpper_le _))
-    ((le_normalizer_oTwoUpper (hz T V)).trans (normalizer_le_normalizer_pCoreOf 2 _))
-    (pCoreOf_isPGroup 2 _)
 
 namespace Ctx72
 
@@ -29,7 +24,7 @@ theorem not_QH_le_centralizer (h13314 : A6.Stmt13_3_14) :
   obtain ⟨-, -, -, hV1, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
   obtain ⟨V₂, hV2⟩ := C.hyp.exists_V2 C.h13322 C.hMod C.h1222
   have h4 := lemma14_7_4_one C.hyp C.h13322 C.hMod h13314 hV2
-  have hg1 : A6.g1 T V = hz T V := normalizer_eq_centralizer_of_card_two hV1
+  have hg1 : A6.g1 T V = hz T V := CFSG.normalizer_eq_centralizer_of_card_two hV1
   rw [hg1] at h4
   have hbot : ⁅V₂, pCoreOf 2 (hz T V)⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -56,7 +51,7 @@ theorem exists_mem_sL_inf
   have hR1H : pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ≤ hz T V :=
     (pCoreOf_le_of_le C.hyp le_sup_right).trans hTH
   have hTS : T ≤ Subgroup.normalizer (sL T L V : Set G) := fun _ ht =>
-    mem_normalizer_conjClosure_of
+    mem_normalizer_conjClosure_ch62
       (le_normalizer_conjClosure V _ (C.hF.T_normalizes_V₁ ht)) (C.hyp.normalizes C.h13322 ht)
   obtain ⟨t, htα, htQ⟩ : ∃ t ∈ conjSub l₀ (fsuU T V), t ∉ pCoreOf 2 (hz T V) := by
     by_contra hne
@@ -168,11 +163,11 @@ theorem relIndex_cent_B (hu0 : u0 T V = fsuV1 T V) (h13314 : A6.Stmt13_3_14)
     exact one_mem _
   have hl2 := relIndex_inf_centralizer_mul hBQ_le hC2
   have hUBX : fsuU T V ≤ B ⊓ X := le_inf hUB (le_inf C.fsuU_le_QH fun u hu =>
-    Subgroup.mem_centralizer_iff.mpr fun w hw => F7.isElemAbelian_comm hUe hw hu)
+    Subgroup.mem_centralizer_iff.mpr fun w hw => StandardType.a8nr_comm_of_mem hUe hw hu)
   have hBXU : B ⊓ X ≤ Subgroup.normalizer (fsuU T V : Set G) :=
     ((inf_le_right.trans hXQ).trans (pCoreOf_le 2 _)).trans C.hz_le_normalizer_fsuU'
   have hp3U : ¬ 3 ∣ Nat.card ↥(fsuU T V) :=
-    not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le C.fsuU_le_QH) Nat.prime_three
+    LocalAnalysis.UniquenessCase.UC22.P2251c.not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le C.fsuU_le_QH) Nat.prime_three
       (by norm_num)
   have hl3 := relIndex_inf_centralizer_eq hx3 hUBX hBXU (C.hz_le_normalizer_fsuU' hxH) hp3U
     (fun g hg => by
@@ -189,7 +184,7 @@ theorem relIndex_cent_B (hu0 : u0 T V = fsuV1 T V) (h13314 : A6.Stmt13_3_14)
     exact Dvd.intro _ rfl
   · exact relIndex_modEq_one_of_card Nat.prime_three inf_le_left
       (card_modEq_card_of_fix hx3 inf_le_left hxBQ hxB hC1)
-      (not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le inf_le_right) Nat.prime_three
+      (LocalAnalysis.UniquenessCase.UC22.P2251c.not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le inf_le_right) Nat.prime_three
         (by norm_num))
   ·
     have hXN : X ≤ Subgroup.normalizer ((B ⊓ pCoreOf 2 (hz T V) : Subgroup G) : Set G) :=
@@ -203,7 +198,7 @@ theorem relIndex_cent_B (hu0 : u0 T V = fsuV1 T V) (h13314 : A6.Stmt13_3_14)
     exact Dvd.intro _ rfl
   · exact relIndex_modEq_one_of_card Nat.prime_three hBQ_le
       (card_modEq_card_of_fix hx3 hBQ_le hxBX hxBQ hC2)
-      (not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le
+      (LocalAnalysis.UniquenessCase.UC22.P2251c.not_dvd_card_of_isPGroup_two ((pCoreOf_isPGroup 2 _).to_le
         ((inf_le_right.trans hXQ))) Nat.prime_three (by norm_num))
   ·
     intro h16
@@ -220,7 +215,7 @@ theorem relIndex_cent_B (hu0 : u0 T V = fsuV1 T V) (h13314 : A6.Stmt13_3_14)
     have hle := Subgroup.relIndex_eq_one.mp h1
     apply C.not_QH_le_centralizer h13314
     refine hle.trans (sup_le ?_ (inf_le_left.trans hBV))
-    exact inf_le_right.trans (Subgroup.centralizer_le fun v hv => v_le_fsuU hv)
+    exact inf_le_right.trans (Subgroup.centralizer_le fun v hv => L1447.V_le_U hv)
 
 end Ctx72
 

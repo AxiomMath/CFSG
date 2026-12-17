@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15Theta
 public import CFSG.Quasithin.Vol2.Ch11SecA15Inner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -120,14 +121,14 @@ theorem eq_closure_order_three (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
       · simpa using L.mul_mem (L.mul_mem hl hxL) (L.inv_mem hl)
       · rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hx3]
     intro l hl
-    exact mem_normalizer_of_conj_le (hconj l hl) (hconj l⁻¹ (L.inv_mem hl))
+    exact keyRR_mem_normalizer_of (hconj l hl) (hconj l⁻¹ (L.inv_mem hl))
   have hNn : (N.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
   have hNbn : ((N.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
     hNn.map _ (QuotientGroup.mk'_surjective _)
   have hNbtop : (N.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊤ := by
     by_contra hne'
-    have hle := le_center_of_normal_ne_top h.fsu.quasisimple hne'
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' h.fsu.quasisimple hne'
     apply hgbc j
     rw [← hmk]
     have hx₀N : x₀ ∈ N.subgroupOf L := by

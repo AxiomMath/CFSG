@@ -56,7 +56,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdTabEmbed
 import CFSG.Open.SplitBNPair
 import CFSG.Quasithin.Background.B1More13
 import CFSG.Quasithin.Background.C129NativeMain
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
@@ -76,6 +75,10 @@ import CFSG.Quasithin.Vol2.Ch10StatementsE
 import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -121,7 +124,7 @@ private theorem centralizer_eq_sup_comap {Ω : Subgroup SpGL} (hΩ : Ω ≤ Stat
       rw [Set.mem_singleton_iff] at hh
       rw [hh, hst]
       exact hx'
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm hxC
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hxC
     have hbO : b ∈ OmInSp Ω := hA₁ hb
     have haO : a ∈ OmInSp Ω := by
       have hae : a = incl x * b⁻¹ := by rw [hab, mul_inv_cancel_right]
@@ -273,7 +276,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       exact le_sup_left
     · intro g hg
       rw [hcent] at hg
-      obtain ⟨a, ha, b, hb, hgab⟩ := exists_mul_of_mem_sup_of_commute hcomm' hg
+      obtain ⟨a, ha, b, hb, hgab⟩ := exists_mul_of_mem_sup_of_comm hcomm' hg
       have hbA₁ : incl b ∈ A₁ := hb
       have hbzp : incl b ∈ Subgroup.zpowers t := by rwa [← hA1eq]
       rw [mem_zpowers_iff_mem_range_orderOf] at hbzp
@@ -291,9 +294,9 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       have hdisj : t ∈ A₀ ⊓ A₁ := ⟨htA₀, htA₁⟩
       rw [hC.disjoint] at hdisj
       exact ht1 (Subgroup.mem_bot.mp hdisj)
-    · exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv (eA₀.trans eOmega') hZomega
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv (eA₀.trans eOmega') hZomega
     · rw [Nat.card_congr (eA₀.trans eOmega').toEquiv]
-      exact card_of_catalogIs_u4two hcatOmega
+      exact U48.card_of_isU4two hcatOmega
   ·
     left
     intro K hK hperf h5
@@ -311,7 +314,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
         let : AddCommGroup W := hWa
         let : Module E W := hWm
         let : FiniteDimensional E W := hWf
-        obtain ⟨eA1'⟩ := comap_equiv_of_injective_le_range incl hincl A₁ hA₁range
+        obtain ⟨eA1'⟩ := nonempty_comap_mulEquiv incl hincl A₁ hA₁range
         obtain ⟨eGU⟩ := resGU_mulEquiv hE Hf hsymm hsep
         rw [hfr] at eGU
         have : Group.IsSolvable ↥(heldGU m E (resTau hE) (resTau_invol hE)) :=
@@ -325,7 +328,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       have := hsolvA₀'
       have := hsolvA₁'
       exact CFSG.Quasithin.E6.E68Proof.isSolvable_sup_of_commute hcomm'
-    have : Group.IsSolvable ↥K := isSolvable_of_le_of_solvable hK hsolvC
+    have : Group.IsSolvable ↥K := RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le hK hsolvC
     have : Nontrivial ↥K := by
       rw [Subgroup.nontrivial_iff_ne_bot]
       intro hbot
@@ -349,7 +352,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
             have : Group.IsSolvable ↥(StatedSp 1 (ZMod 2)) := sp1_solvable
             exact Group.isSolvable_of_isSolvable_injective (f := eSp.toMonoidHom) eSp.injective
         have hsolv : Group.IsSolvable ↥(A₀ ⊓ OmInSp CFSG.AGLEmbedding.Om8) :=
-          isSolvable_of_le_of_solvable inf_le_left hsolvA₀
+          RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le inf_le_left hsolvA₀
         have : Group.IsSolvable ↥(A₀ ⊓ OmInSp CFSG.AGLEmbedding.Om8) := hsolv
         exact Group.isSolvable_of_isSolvable_injective (f := eA₀.toMonoidHom) eA₀.injective
       have hsolvA₁' : Group.IsSolvable ↥(A₁.comap incl) := by
@@ -358,7 +361,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
         let : AddCommGroup W := hWa
         let : Module E W := hWm
         let : FiniteDimensional E W := hWf
-        obtain ⟨eA1'⟩ := comap_equiv_of_injective_le_range incl hincl A₁ hA₁range
+        obtain ⟨eA1'⟩ := nonempty_comap_mulEquiv incl hincl A₁ hA₁range
         obtain ⟨eGU⟩ := resGU_mulEquiv hE Hf hsymm hsep
         rw [hfr] at eGU
         have : Group.IsSolvable ↥(heldGU m E (resTau hE) (resTau_invol hE)) :=
@@ -372,7 +375,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       have := hsolvA₀'
       have := hsolvA₁'
       exact CFSG.Quasithin.E6.E68Proof.isSolvable_sup_of_commute hcomm'
-    have : Group.IsSolvable ↥K := isSolvable_of_le_of_solvable hK hsolvC
+    have : Group.IsSolvable ↥K := RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le hK hsolvC
     have : Nontrivial ↥K := by
       rw [Subgroup.nontrivial_iff_ne_bot]
       intro hbot
@@ -407,7 +410,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       rw [← Nat.card_eq_fintype_card]
       exact hE4
     have hfr4 : Module.finrank E W = 4 := by rw [hfr, hm4]
-    obtain ⟨eA1'⟩ := comap_equiv_of_injective_le_range incl hincl A₁ hA₁range
+    obtain ⟨eA1'⟩ := nonempty_comap_mulEquiv incl hincl A₁ hA₁range
     obtain ⟨eGU⟩ := resGU_mulEquiv hE Hf hsymm hsep
     rw [hfr4] at eGU
     let eC : ↥(A₁.comap incl) ≃* heldGU 4 E (resTau hE) (resTau_invol hE) :=
@@ -439,7 +442,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       exact natCard_statedProj_statedSU_four hE4
     have hcenterSU : Subgroup.center ↥SU = ⊥ := by
       dsimp only [SU]
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe (inf_le_left : heldSU 4 E (resTau hE) (resTau_invol hE) ≤
           heldGU 4 E (resTau hE) (resTau_invol hE))) hcenterHeldSU
     have hcardSU : Nat.card ↥SU = 25920 := by
@@ -577,14 +580,14 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       rw [Matrix.GeneralLinearGroup.val_det_apply]
       exact h1
     · have hcenterK₀' : Subgroup.center ↥K₀' = ⊥ := by
-        obtain ⟨eK⟩ := comap_equiv_of_injective_le_range eC.toMonoidHom eC.injective SU hSUrange
-        exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv eK hcenterSU
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv
+        obtain ⟨eK⟩ := nonempty_comap_mulEquiv eC.toMonoidHom eC.injective SU hSUrange
+        exact GorensteinWalter.center_eq_bot_of_mulEquiv eK hcenterSU
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv
         (Subgroup.equivMapOfInjective K₀' (A₁.comap incl).subtype
           (Subgroup.subtype_injective _)).symm hcenterK₀'
     · dsimp only [K₀]
       rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-      obtain ⟨eK⟩ := comap_equiv_of_injective_le_range eC.toMonoidHom eC.injective SU hSUrange
+      obtain ⟨eK⟩ := nonempty_comap_mulEquiv eC.toMonoidHom eC.injective SU hSUrange
       rw [Nat.card_congr eK.toEquiv]
       exact hcardSU
 

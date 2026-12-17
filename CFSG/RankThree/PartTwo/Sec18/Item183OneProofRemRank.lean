@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemTools
 public import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
 public import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec18.Item181b
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +22,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem eq_one_of_mk_eq_one {X : Subgroup G} {x : X} (hx3 : (x : G) ^ 3 = 1)
     (hx : QuotientGroup.mk' (CFSG.pCore 2 X) x = 1) : (x : G) = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hx
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hx
   obtain ⟨n, hn⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) ⟨_, hx⟩
   exact eq_one_of_pow_three_of_pow_two_pow hx3 (by simpa using congrArg Subtype.val hn)
 
@@ -70,7 +72,7 @@ theorem mem_normalizer_of_localRank {X K B : Subgroup G} (hX2 : CFSG.Open.pCoreO
       simp only [map_mul, map_inv]
       rw [hbk ⟨k, hKX hk⟩ hk]
       group
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
     simpa using h1
   set Bs := (B.subgroupOf X).map π with hBs
   have hmemBs : ∀ b (hb : b ∈ B), π ⟨b, hKX (hBK hb)⟩ ∈ Bs := fun b hb =>
@@ -131,7 +133,7 @@ theorem mem_normalizer_of_localRank {X K B : Subgroup G} (hX2 : CFSG.Open.pCoreO
         Bs ⊔ Subgroup.zpowers (π y₁) := sup_le_sup_right hzBs _
     have hBsN : Bs ≤ Subgroup.normalizer (Subgroup.zpowers (π y₁) : Set _) := by
       intro w hw
-      refine centralizer_le_normalizer_zpowers (π y₁) ?_
+      refine ggCentralizer_le_normalizer_zpowers (π y₁) ?_
       rw [Subgroup.mem_centralizer_singleton_iff]
       obtain ⟨b, hb, rfl⟩ := hw
       exact (hcomm y₁ (hconj b₁ hb₁B) b (hBK (Subgroup.mem_subgroupOf.mp hb))).symm

@@ -6,6 +6,10 @@ import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -307,30 +311,6 @@ theorem eq_one_of_conj_eq {Z : Subgroup G} (hZ4 : Nat.card Z = 4) (hZ2 : ∀ u �
     calc u = u * d * d⁻¹ := by group
       _ = 1 := by rw [← this, mul_inv_cancel])
 
-omit [Finite G] in
-theorem conj_mem_centralizer {P : Subgroup G} {w g : G}
-    (hw : w ∈ Subgroup.normalizer (P : Set G)) (hg : g ∈ Subgroup.centralizer (P : Set G)) :
-    w * g * w⁻¹ ∈ Subgroup.centralizer (P : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hg ⊢
-  intro y hy
-  have hy' : w⁻¹ * y * w ∈ P := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hw) y).mp hy
-    simpa using this
-  have h := hg _ hy'
-  calc y * (w * g * w⁻¹) = w * ((w⁻¹ * y * w) * g) * w⁻¹ := by group
-    _ = w * (g * (w⁻¹ * y * w)) * w⁻¹ := by rw [h]
-    _ = w * g * w⁻¹ * y := by group
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {z y : G} (hz2 : z ^ 2 = 1) (hy : y ∈ Subgroup.zpowers z) :
-    y = 1 ∨ y = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, zpow_ofNat, hz2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hz2, one_zpow, one_mul, zpow_one]
-
 end Four
 
 theorem le_centralizer_or_mem_centralizer {G : Type*} [Group G] [Finite G] {p : ℕ}
@@ -355,7 +335,7 @@ theorem le_centralizer_or_mem_centralizer {G : Type*} [Group G] [Finite G] {p : 
     intro x hx hx1 hxC
     apply hZC
     have hwx : w * x * w⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp hwZ x).mp hx
-    have hwxC : w * x * w⁻¹ ∈ Subgroup.centralizer (P : Set G) := conj_mem_centralizer hwP hxC
+    have hwxC : w * x * w⁻¹ ∈ Subgroup.centralizer (P : Set G) := conj_mem_centralizer_of_mem_normalizer hwP hxC
     have hwx1 : w * x * w⁻¹ ≠ 1 := fun h => hx1 (by
       calc x = w⁻¹ * (w * x * w⁻¹) * w := by group
         _ = 1 := by rw [h]; group)
@@ -372,7 +352,7 @@ theorem le_centralizer_or_mem_centralizer {G : Type*} [Group G] [Finite G] {p : 
   let : CommGroup Zz := IsMulCommutative.instCommGroup
   have hcomm : ∀ (m : Z) (n : Zz), Commute (Z.subtype m) (Zz.subtype n) := by
     rintro ⟨m, hm⟩ ⟨n, hn⟩
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hn with rfl | rfl
+    rcases mem_zpowers_of_sq hz2 hn with rfl | rfl
     · exact Commute.one_right _
     · exact (hzZ m hm).symm
   set f : Z × Zz →* G := MonoidHom.noncommCoprod Z.subtype Zz.subtype hcomm with hfdef
@@ -380,7 +360,7 @@ theorem le_centralizer_or_mem_centralizer {G : Type*} [Group G] [Finite G] {p : 
   have hfN : ∀ e, f e ∈ Subgroup.normalizer (P : Set G) := fun e => by
     rw [hfapp]
     refine Subgroup.mul_mem _ (hZP e.1.2) ?_
-    rcases eq_one_or_eq_of_mem_zpowers hz2 e.2.2 with h | h
+    rcases mem_zpowers_of_sq hz2 e.2.2 with h | h
     · rw [h]; exact Subgroup.one_mem _
     · rw [h]; exact hzP
   set φ : Z × Zz →* Subgroup.normalizer (P : Set G) := f.codRestrict _ hfN with hφdef
@@ -392,14 +372,14 @@ theorem le_centralizer_or_mem_centralizer {G : Type*} [Group G] [Finite G] {p : 
     rintro ⟨⟨m, hm⟩, ⟨n, hn⟩⟩
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · simpa using hZ2 m hm
-    · rcases eq_one_or_eq_of_mem_zpowers hz2 hn with rfl | rfl
+    · rcases mem_zpowers_of_sq hz2 hn with rfl | rfl
       · simp
       · simpa using hz2
   have hφ : ∀ e, (φ e : G) ∈ Subgroup.centralizer (P : Set G) → e = 1 := by
     rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ he
     rw [hφapp] at he
     simp only at he
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hy with rfl | rfl
+    rcases mem_zpowers_of_sq hz2 hy with rfl | rfl
     · rw [mul_one] at he
       have hx1 : x = 1 := by
         by_contra hx1
@@ -411,7 +391,7 @@ theorem le_centralizer_or_mem_centralizer {G : Type*} [Group G] [Finite G] {p : 
         rw [one_mul] at he
         exact absurd he hzC
       · exfalso
-        have hwe := conj_mem_centralizer hwP he
+        have hwe := conj_mem_centralizer_of_mem_normalizer hwP he
         have hdiv := Subgroup.mul_mem _ (Subgroup.inv_mem _ he) hwe
         have hmem : x⁻¹ * (w * x * w⁻¹) ∈ Z :=
           Subgroup.mul_mem _ (Subgroup.inv_mem _ hx) ((Subgroup.mem_normalizer_iff.mp hwZ x).mp hx)

@@ -54,7 +54,7 @@ theorem raUnitaryBranch_holds : RAUnitaryBranch := by
     have hcardm : Nat.card E = (2 ^ (lab.n * dd)) ^ 2 := by
       rw [pow_mul]
       exact hcardE
-    obtain ⟨ψ⟩ := Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+    obtain ⟨ψ⟩ := psimple_equiv
       (Subgroup.equivMapOfInjective Jb e.toMonoidHom e.injective)
     obtain ⟨labC, htagC, hlamC, hlabC⟩ :=
       S2MathAs51600RALabels.admissible_label_of_heldSU_quot (Q := ↥Jb ⧸ Subgroup.center ↥Jb)
@@ -66,7 +66,7 @@ theorem raUnitaryBranch_holds : RAUnitaryBranch := by
     have hcardm : Nat.card E = 2 ^ (lab.n * (2 * ee)) := by
       rw [pow_mul]
       exact hcardE
-    obtain ⟨ψ⟩ := Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+    obtain ⟨ψ⟩ := psimple_equiv
       (Subgroup.equivMapOfInjective Jb e.toMonoidHom e.injective)
     obtain ⟨hlamC, hlabC⟩ :=
       S2MathAs51600RALabels.admissible_typeA_of_psl (Q := ↥Jb ⧸ Subgroup.center ↥Jb)
@@ -115,7 +115,7 @@ theorem exists_unitary_component_label_of_dvd_add_one
   have hcardm : Nat.card E = (2 ^ (lab.n * dd)) ^ 2 := by
     rw [pow_mul]
     exact hcardE
-  obtain ⟨ψ⟩ := Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨ψ⟩ := psimple_equiv
     (Subgroup.equivMapOfInjective Jb e.toMonoidHom e.injective)
   have : IsSimpleGroup (↥Jb ⧸ Subgroup.center ↥Jb) := hJb.2.2.2
   rcases S2MathAs51600RALabels.admissible_label_of_heldSU_quot_exact

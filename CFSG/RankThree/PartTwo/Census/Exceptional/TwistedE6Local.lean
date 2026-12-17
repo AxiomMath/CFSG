@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Census.Exceptional.Minuscule
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LieType.Steinberg.TwistedE6.Local
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_5
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,79 +20,6 @@ open scoped MatrixGroups
 
 section Independence
 
-
-theorem commute_of_commute_zpow {G : Type*} [Group G] {g y : G} (hg : g ^ 3 = 1) {a : ℤ}
-    (ha : ¬ (3 : ℤ) ∣ a) (h : Commute y (g ^ a)) : Commute y g := by
-  have h3 : (3 : ℤ) ∣ a * a - 1 := by
-    have : (3 : ℤ) ∣ a - 1 ∨ (3 : ℤ) ∣ a + 1 := by omega
-    rcases this with h1 | h1
-    · exact (h1.mul_right (a + 1)).trans (by rw [show (a - 1) * (a + 1) = a * a - 1 by ring])
-    · exact (h1.mul_left (a - 1)).trans (by rw [show (a - 1) * (a + 1) = a * a - 1 by ring])
-  obtain ⟨m, hm⟩ := h3
-  have hg' : g ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hg
-  have e : (g ^ a) ^ a = g := by
-    rw [← zpow_mul, show a * a = 1 + 3 * m by omega, zpow_add, zpow_one, zpow_mul, hg',
-      one_zpow, mul_one]
-  rw [← e]
-  exact h.zpow_right a
-
-theorem zpow_eq_one_of_three_dvd {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) {a : ℤ}
-    (ha : (3 : ℤ) ∣ a) : g ^ a = 1 := by
-  obtain ⟨m, rfl⟩ := ha
-  rw [zpow_mul, zpow_ofNat, hg, one_zpow]
-
-theorem eq_one_of_mem_closure {G : Type*} [Group G] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (e : ι → G) (e₀ : G)
-    (y : ι → G) (hee : ∀ i j, Commute (e i) (e j)) (he3 : ∀ i, e i ^ 3 = 1)
-    (hy : ∀ i j, i ≠ j → Commute (y i) (e j)) (hy₀ : ∀ i, Commute (y i) e₀)
-    (hyi : ∀ i, ¬ Commute (y i) (e i)) (h : e₀ ∈ Subgroup.closure (Set.range e)) : e₀ = 1 := by
-  set H := Subgroup.closure (Set.range e)
-  have hpair : (Set.range e).Pairwise Commute := by
-    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ -
-    exact hee i j
-  have hHc : IsMulCommutative H := Subgroup.isMulCommutative_closure hpair
-  have hcomm : ∀ a b : H, a * b = b * a := fun a b => mul_comm' a b
-  let : CommGroup H := { (inferInstance : Group H) with mul_comm := hcomm }
-  let e' : ι → H := fun i => ⟨e i, Subgroup.subset_closure ⟨i, rfl⟩⟩
-  have hgen : Subgroup.closure (Set.range e') = ⊤ := by
-    rw [eq_top_iff, ← Subgroup.closure_closure_coe_preimage (k := Set.range e)]
-    refine Subgroup.closure_mono ?_
-    rintro x ⟨i, hi⟩
-    exact ⟨i, Subtype.ext hi⟩
-  obtain ⟨a, ha⟩ := Subgroup.exists_of_mem_closure_range e' ⟨e₀, h⟩
-    (hgen ▸ Subgroup.mem_top _)
-  have hfac : ∀ i, e' i ^ a i = 1 := by
-    intro i
-    set C : Subgroup H := (Subgroup.centralizer ({y i} : Set G)).subgroupOf H
-    have hC : ∀ j, j ≠ i → e' j ^ a j ∈ C := fun j hj => by
-      refine C.zpow_mem ?_ _
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
-      exact ((hy i j (Ne.symm hj)).eq).symm
-    have hC0 : (⟨e₀, h⟩ : H) ∈ C := by
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
-      exact (hy₀ i).eq.symm
-    have hprod : (∏ j ∈ Finset.univ.erase i, e' j ^ a j) ∈ C :=
-      Subgroup.prod_mem C fun j hj => hC j (Finset.ne_of_mem_erase hj)
-    have hsplit := Finset.mul_prod_erase Finset.univ (fun j => e' j ^ a j) (Finset.mem_univ i)
-    have hi : e' i ^ a i ∈ C := by
-      have e1 : e' i ^ a i = (⟨e₀, h⟩ : H) * (∏ j ∈ Finset.univ.erase i, e' j ^ a j)⁻¹ := by
-        rw [ha, ← hsplit, mul_inv_cancel_right]
-      rw [e1]
-      exact C.mul_mem hC0 (C.inv_mem hprod)
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff] at hi
-    by_cases h3 : (3 : ℤ) ∣ a i
-    · exact Subtype.ext (by
-        rw [Subgroup.coe_zpow, Subgroup.coe_one]
-        exact zpow_eq_one_of_three_dvd (he3 i) h3)
-    · exfalso
-      refine hyi i (commute_of_commute_zpow (he3 i) h3 ?_)
-      have : (((e' i ^ a i : H)) : G) = e i ^ a i := Subgroup.coe_zpow _ _ _
-      rw [← this]
-      exact hi.symm
-  have : (⟨e₀, h⟩ : H) = 1 := by
-    rw [ha]
-    exact Finset.prod_eq_one fun i _ => hfac i
-  exact congrArg Subtype.val this
 
 
 
@@ -234,14 +165,6 @@ theorem map_conj_nm_rankOne (i : Fin τ.rank) {γ : Fin τ.rank → ℤ} (hγ : 
     fun c => ?_)
   rw [h', CFSG.LieType.Steinberg.Adjoint.reflect_neg]
 
-theorem map_conj_mul {G : Type*} [Group G] (a b : G) (R : Subgroup G) :
-    R.map (MulAut.conj (a * b)).toMonoidHom =
-      (R.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 theorem map_conj_list_rankOne (l : List (Fin τ.rank)) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
     IsRoot τ (l.foldr (reflect τ) γ) ∧
       (hV.rootGroup k γ ⊔ hV.rootGroup k (-γ)).map
@@ -255,7 +178,7 @@ theorem map_conj_list_rankOne (l : List (Fin τ.rank)) {γ : Fin τ.rank → ℤ
   | cons i l ih =>
     obtain ⟨h1, h2⟩ := ih
     refine ⟨IsRoot.reflect i h1, ?_⟩
-    rw [List.map_cons, List.prod_cons, map_conj_mul, List.foldr_cons]
+    rw [List.map_cons, List.prod_cons, LieType.Chevalley.map_conj_mul, List.foldr_cons]
     exact (Subgroup.map_mono h2).trans (map_conj_nm_rankOne hV i h1)
 
 end Generic

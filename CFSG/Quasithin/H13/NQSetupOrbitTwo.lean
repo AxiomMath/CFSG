@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQSetupTwoStabilizer
 public import CFSG.LieType.SteinbergBRTransvectionStabilizers
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -12,20 +13,14 @@ namespace CFSG.Quasithin.H13.NQSetup
 
 open Module Subgroup CFSG.QuasithinUnique.Setup.Offender
 
-theorem card_orbit_mul_card_stabilizer' {G X : Type*} [Group G] [MulAction G X] [Finite G]
-    (x : X) : Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) =
-      Nat.card G := by
-  rw [← (MulAction.stabilizer G x).card_mul_index, MulAction.index_stabilizer,
-    Nat.card_coe_set_eq, mul_comm]
-
 theorem not_four_dvd_card_orbit_of_le {G X : Type*} [Group G] [MulAction G X] {S H : Subgroup G}
     [Finite H] (hSH : S ≤ H) (x : X) (hidx : ¬ 4 ∣ (S.subgroupOf H).index)
     (hodd : Odd (Nat.card (MulAction.orbit S x))) :
     ¬ 4 ∣ Nat.card (MulAction.orbit H x) := by
   have : Finite S :=
     Finite.of_injective (Subgroup.inclusion hSH) (Subgroup.inclusion_injective hSH)
-  have hH := card_orbit_mul_card_stabilizer' (G := H) x
-  have hS := card_orbit_mul_card_stabilizer' (G := S) x
+  have hH := manning_card_orbit_mul_card_stabilizer (G := H) x
+  have hS := manning_card_orbit_mul_card_stabilizer (G := S) x
   have hHS : Nat.card H = (S.subgroupOf H).index * Nat.card S := by
     rw [← (S.subgroupOf H).card_mul_index, mul_comm,
       Nat.card_congr (subgroupOfEquivOfLe hSH).toEquiv]
@@ -269,7 +264,7 @@ theorem nq_natural_trivial_kernel_extension_orbit_two_bound [FiniteDimensional (
       rw [← hAcard, Nat.card_congr (MonoidHom.ofInjective hf).toEquiv]
       exact Subgroup.card_subgroup_dvd_card _
     have hodd : Odd (Nat.card (MulAction.orbit S e)) := by
-      have h1 := card_orbit_mul_card_stabilizer' (G := S) e
+      have h1 := manning_card_orbit_mul_card_stabilizer (G := S) e
       rw [hScard] at h1
       obtain ⟨c, hc⟩ := hstab
       rw [hc] at h1
@@ -362,7 +357,7 @@ theorem nq_natural_trivial_kernel_extension_orbit_two_bound [FiniteDimensional (
         exact Subtype.ext (SpecialLinearGroup.toLinearEquiv_injective h1)
       rw [← hAcard, Nat.card_congr (MonoidHom.ofInjective hf).toEquiv]
       exact Subgroup.card_subgroup_dvd_card _
-    have h1 := card_orbit_mul_card_stabilizer' (G := H) e
+    have h1 := manning_card_orbit_mul_card_stabilizer (G := H) e
     rw [hScard] at h1
     obtain ⟨c, hc⟩ := hstab
     rw [hc] at h1

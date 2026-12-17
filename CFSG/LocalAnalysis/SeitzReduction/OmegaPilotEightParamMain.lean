@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightParamCover
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightParamField
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreeCovers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem omegaMinusFourRootParamInput_of_catalogue (hcat : SUmCatalogueClausesAt 
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt hrow F _ _ _ ι σ hσ hfix
   exact nonempty_minusRootFieldParam_four hset hcat hKc
     ((LinearPilot.four_le_card_iff_two_le hKc).2 hf2) hirr e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht (hrow 2) ι hσ hfix
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht (hrow 2) ι hσ hfix
 
 theorem omegaMinusFourInput_of_catalogue_six (hswap : OmegaMinusFourSwapRowInput)
     (huniq : OmegaMinusFourUniqueInput) (hend : OmegaMinusFourEndInput)

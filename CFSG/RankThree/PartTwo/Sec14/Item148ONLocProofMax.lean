@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofRed
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofCube
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +42,7 @@ theorem le_of_forall_mem
   set P : Subgroup X := σ.range.comap (MulAut.conj : X →* MulAut X) with hPdef
   have hZP : Subgroup.center X ≤ P := fun z hz => by
     show MulAut.conj z ∈ σ.range
-    rw [Res9ON.conj_eq_one_of_mem_center hz]
+    rw [LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hz]
     exact σ.range.one_mem
   have hPcard : Nat.card P = 3 * Nat.card σ.range := by
     set ι := (MulAut.conj : X →* MulAut X).domRestrict P with hιdef
@@ -51,9 +53,9 @@ theorem le_of_forall_mem
         ext x
         rw [hιdef, MonoidHom.ker_domRestrict, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
           MonoidHom.mem_ker]
-        exact ⟨Res9ON.mem_center_of_conj_eq_one, Res9ON.conj_eq_one_of_mem_center⟩
+        exact ⟨mem_center_of_conj_eq_one, LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center⟩
       rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZP).toEquiv, hZ3]
-    rw [Res9ON.card_eq_card_ker_mul_card_range ι, hιker, hιrange]
+    rw [card_eq_ker_mul_range ι, hιker, hιrange]
   have hσx : ∀ (x : ↥L) (hx : (x : Γ) ∈ A), σ ⟨(x : Γ), hx⟩ = MulAut.conj ((x : ↥L) : X) := by
     intro x hx
     ext q
@@ -154,7 +156,7 @@ theorem le_of_forall_mem
     rw [show e * y * e⁻¹ * y⁻¹ = 1 by rw [hey, mul_inv_cancel_right, mul_inv_cancel]]
     exact one_mem _
   have hrange : Nat.card σ.range ∣ 9 := by
-    have h1 := Res9ON.card_eq_card_ker_mul_card_range σ
+    have h1 := card_eq_ker_mul_range σ
     rw [hA.2] at h1
     have h3 : 3 ∣ Nat.card σ.ker := by
       have h4 : orderOf (⟨e, heA⟩ : ↥A) = 3 := by
@@ -277,7 +279,7 @@ theorem le_of_forall_mem
         have hk : ι.ker = (Subgroup.center X).subgroupOf S := by
           rw [hιdef, MonoidHom.ker_domRestrict, hπdef, QuotientGroup.ker_mk']
         rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZS).toEquiv, hZ3]
-      rw [Res9ON.card_eq_card_ker_mul_card_range ι, hιker, hιrange, hT81]
+      rw [card_eq_ker_mul_range ι, hιker, hιrange, hT81]
     have hScomm : ∀ s ∈ S, ∀ t ∈ S, s * t * s⁻¹ * t⁻¹ ∈ Subgroup.center X := by
       intro s hs t ht
       have hst : π s * π t = π t * π s :=

@@ -43,6 +43,9 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
+import Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -359,7 +362,7 @@ theorem exists_frobenius_orbit_of_lcm_orderOf_eq [Finite L] [DecidableEq L] {p :
   have hm := even_orderOf_of_pow_eq_neg_one h2 (hN x hx)
   have hrest : Λ \ O = ∅ := by
     by_contra hne
-    obtain ⟨y, hy⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨y, hy⟩ := Finset.ne_empty_iff_nonempty.mp hne
     have hl0 : 0 < (Λ \ O).lcm orderOf := Nat.pos_of_ne_zero fun h => by
       obtain ⟨z, hz, hz0⟩ := Finset.lcm_eq_zero_iff.mp h
       exact (orderOf_pos_of_pow_eq_neg_one h2 (hN' z hz)).ne' hz0
@@ -412,15 +415,6 @@ theorem aeval_pow_char_pow_eq_zero {k : Type*} [Field k] [Fintype k] {p : ℕ}
   induction j with
   | zero => simpa using hz
   | succ j ih => rw [pow_succ, pow_mul]; exact aeval_pow_char_eq_zero hk ih
-
-theorem aeval_restrict_apply {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
-    (T : Module.End k V) {S : Submodule k V} (hS : ∀ v ∈ S, T v ∈ S) (q : k[X]) (v : S) :
-    ((aeval (T.restrict hS) q) v : V) = aeval T q v := by
-  induction q using Polynomial.induction_on' with
-  | add q₁ q₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, Submodule.coe_add, h₁, h₂]
-  | monomial m c =>
-    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
-      Module.End.pow_restrict m hS, LinearMap.restrict_apply, Submodule.coe_smul]
 
 theorem inverted_cyclic_prime_field_module_even_order_bound {p : ℕ} (hp : p.Prime)
     (hodd : Odd p) {k : Type*} [Field k] [Fintype k] (hk : Nat.card k = p)

@@ -575,7 +575,7 @@ structure NoO2NormalSetup {Y L T : Subgroup (MulAut W)} (hLY : L ≤ Y) where
   have hLbYb : Lb ≤ Yb := autSub_mono hLY U
   have hTbYb : Tb ≤ Yb := autSub_mono hTY U
   have hsupb : Lb ⊔ Tb = Yb := by
-    have h1 := CFSG.CGT.PushingUpLit.BHS.autSub_sup (hLY.trans hst) (hTY.trans hst)
+    have h1 := SmithD37.autSub_sup_b (hLY.trans hst) (hTY.trans hst)
     rw [hLT] at h1
     simpa only [Lb, Tb, Yb] using h1.symm
   have hne : ∀ (k : ℕ) (A : Subgroup (MulAut W)), A ∈ E3.aSet k Y → ⁅L, A⁆ ≠ ⊥ →

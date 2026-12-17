@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeIWChoiceCentralizer
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeEight
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeIWChoiceNormJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -78,7 +80,7 @@ theorem nine3_centralizer_A_eq_J (hc : Nine3Choice V T A K S X p g x)
         ((Subgroup.zpowers y : Subgroup G) : Set G) := by
       intro p hp
       exact Subgroup.mem_centralizer_iff.mpr (fun w hw => by
-        rcases nine3_mem_zpowers_involution hy2 hw with hw1 | hw2
+        rcases zpowers_cases hy2 hw with hw1 | hw2
         · subst w
           simp
         · subst w

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CFAux
 public import CFSG.GH74.GLS.Stage1.Main.BrPairModel
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,23 +31,6 @@ structure Data411 {K : Type} [Group K] (x : K) (q : ℕ) (I₁ I₂ : Subgroup K
 section Id
 
 variable {K : Type} [Group K] [Finite K] {x : K} {q : ℕ} {I₁ I₂ : Subgroup K}
-
-omit [Finite K] in
-theorem perfect_of_pCompIn' {H E : Subgroup K} (hEH : E ≤ H) (h : IsPComponent 2 (E.subgroupOf H)) :
-    ⁅E, E⁆ = E := by
-  have hp : Group.IsPerfect (E.subgroupOf H) :=
-    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect h
-  have hp' : Group.IsPerfect E := by
-    have e := Subgroup.subgroupOfEquivOfLe hEH
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact Subgroup.isPerfect_iff.mp hp'
-
-omit [Finite K] in
-theorem ne_bot_of_pCompIn' {H E : Subgroup K} (h : IsPComponent 2 (E.subgroupOf H)) : E ≠ ⊥ := by
-  intro hE
-  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial h
-  rw [hE, Subgroup.bot_subgroupOf] at this
-  exact not_nontrivial_iff_subsingleton.2 inferInstance this
 
 omit [Finite K] in
 theorem le_cent_of_data (hd : Data411 x q I₁ I₂) :
@@ -89,7 +76,7 @@ theorem pComp_eq (hq5 : 5 ≤ q) (hqodd : Odd q) (hx2 : orderOf x = 2) (hd : Dat
   obtain ⟨hEC, hEpc⟩ := hE
   obtain ⟨hI₁C, hI₂C⟩ := le_cent_of_data hd
   obtain ⟨hc₁, hc₂⟩ := isComponent_I hq5 hd
-  have hperfE : ⁅E, E⁆ = E := perfect_of_pCompIn' hEC hEpc
+  have hperfE : ⁅E, E⁆ = E := perfect_of_pCompIn hEC hEpc
   have hEsub : (E.subgroupOf C).IsSubnormal := by
     obtain ⟨_, _, hs, _⟩ := hEpc
     exact hs
@@ -110,17 +97,17 @@ theorem pComp_eq (hq5 : 5 ≤ q) (hqodd : Odd q) (hx2 : orderOf x = 2) (hd : Dat
         rw [hd.Fs] at h1 h2
         have hZc : ∀ u ∈ Ez x, ∀ z ∈ C ⊓ centralizer (Ez x : Set K), u * z = z * u := fun u hu z hz =>
           Subgroup.mem_centralizer_iff.1 hz.2 u hu
-        obtain ⟨u₁, hu₁, z₁, hz₁, rfl⟩ := ConjComponent.exists_mul_of_mem_sup hZc h1
-        obtain ⟨u₂, hu₂, z₂, hz₂, rfl⟩ := ConjComponent.exists_mul_of_mem_sup hZc h2
+        obtain ⟨u₁, hu₁, z₁, hz₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZc h1
+        obtain ⟨u₂, hu₂, z₂, hz₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZc h2
         rw [hZc u₁ hu₁ z₁ hz₁, hZc u₂ hu₂ z₂ hz₂,
-          ConjComponent.commutatorElement_mul_mul (hZc u₁ hu₁ z₁ hz₁).symm (hZc u₂ hu₂ z₁ hz₁).symm
+          commutatorElement_central_mul (hZc u₁ hu₁ z₁ hz₁).symm (hZc u₂ hu₂ z₁ hz₁).symm
             (hd.Zabel z₁ hz₁ z₂ hz₂) (hZc u₁ hu₁ z₂ hz₂).symm (hZc u₂ hu₂ z₂ hz₂).symm]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hu₁ hu₂) (Subgroup.inv_mem _ hu₁))
           (Subgroup.inv_mem _ hu₂)
   have hEcard : ∃ m : ℕ, Odd m ∧ Nat.card ↥(E.subgroupOf C) = q * (q ^ 2 - 1) * m := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥E)
-    have h2 : Nat.card (↥E ⧸ pPrimeCore 2 ↥E) = q * (q ^ 2 - 1) := card_of_hasSL2Model hEsl
+    have h2 : Nat.card (↥E ⧸ pPrimeCore 2 ↥E) = q * (q ^ 2 - 1) := Ivk93Adapt.card_eq_of_hasSL2Model hEsl
     have h3 : Odd (Nat.card ↥(pPrimeCore 2 ↥E)) :=
       Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥E))
     refine ⟨Nat.card ↥(pPrimeCore 2 ↥E), h3, ?_⟩
@@ -141,9 +128,9 @@ theorem pComp_eq (hq5 : 5 ≤ q) (hqodd : Odd q) (hx2 : orderOf x = 2) (hd : Dat
       exact Subgroup.mem_centralizer_singleton_iff.2 rfl
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hxC).toEquiv, Nat.card_zpowers, hx2]
   have hcard₁ : Nat.card ↥(I₁.subgroupOf C) = q * (q ^ 2 - 1) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hI₁C).toEquiv]; exact card_of_hasSL2Model hd.sl₁
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hI₁C).toEquiv]; exact Ivk93Adapt.card_eq_of_hasSL2Model hd.sl₁
   have hcard₂ : Nat.card ↥(I₂.subgroupOf C) = q * (q ^ 2 - 1) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hI₂C).toEquiv]; exact card_of_hasSL2Model hd.sl₂
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hI₂C).toEquiv]; exact Ivk93Adapt.card_eq_of_hasSL2Model hd.sl₂
   have hperf' : ⁅E.subgroupOf C, E.subgroupOf C⁆ = E.subgroupOf C := by
     apply Subgroup.map_injective C.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEC, hperfE]

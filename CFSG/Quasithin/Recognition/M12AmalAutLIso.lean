@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalAutIso
 public import CFSG.Quasithin.EmptyFaithful.S1422LocAutDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Extra
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,22 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F7
 section Ops
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem centerOf_map {f : A →* B} (hf : Function.Injective f) (X : Subgroup A) :
-    (centerOf X).map f = centerOf (X.map f) := by
-  ext y
-  simp only [centerOf, Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-    SetLike.mem_coe]
-  constructor
-  · rintro ⟨x, ⟨hxX, hxc⟩, rfl⟩
-    refine ⟨⟨x, hxX, rfl⟩, ?_⟩
-    rintro _ ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hxc z hz]
-  · rintro ⟨⟨x, hxX, rfl⟩, hc⟩
-    refine ⟨x, ⟨hxX, fun z hz => ?_⟩, rfl⟩
-    apply hf
-    rw [map_mul, map_mul]
-    exact hc (f z) ⟨z, hz, rfl⟩
 
 theorem secondCenterOf_map {f : A →* B} (hf : Function.Injective f) (X : Subgroup A) :
     (secondCenterOf X).map f = secondCenterOf (X.map f) := by
@@ -41,12 +26,12 @@ theorem secondCenterOf_map {f : A →* B} (hf : Function.Injective f) (X : Subgr
   · rintro ⟨x, ⟨hxX, hx⟩, rfl⟩
     refine ⟨⟨x, hxX, rfl⟩, ?_⟩
     rintro _ ⟨z, hz, rfl⟩
-    rw [hcomm, ← centerOf_map hf]
+    rw [hcomm, ← H13.NQCat.G2Rad.map_centerOf hf]
     exact ⟨_, hx z hz, rfl⟩
   · rintro ⟨⟨x, hxX, rfl⟩, hx⟩
     refine ⟨x, ⟨hxX, fun z hz => ?_⟩, rfl⟩
     have h1 := hx (f z) ⟨z, hz, rfl⟩
-    rw [hcomm, ← centerOf_map hf] at h1
+    rw [hcomm, ← H13.NQCat.G2Rad.map_centerOf hf] at h1
     obtain ⟨c, hc, hce⟩ := h1
     rw [← hf hce]
     exact hc
@@ -67,27 +52,11 @@ theorem omegaOneOf_map {f : A →* B} (hf : Function.Injective f) (X : Subgroup 
     rw [map_pow, map_one]
     exact hx2
 
-theorem omegaOneOf_le (X : Subgroup A) : omegaOneOf X ≤ X :=
-  (Subgroup.closure_le X).2 fun _ hx => hx.1
-
 end Ops
 
 section Normalizer
 
 variable {H : Type*} [Group H]
-
-theorem mem_normalizer_of_conj {S : Subgroup H} {g : H} (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) : g ∈ Subgroup.normalizer (S : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rwa [e] at this
-
-theorem conj_mem_of_mem_normalizer {S : Subgroup H} {g : H}
-    (hg : g ∈ Subgroup.normalizer (S : Set H)) {x : H} (hx : x ∈ S) : g * x * g⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.1 hg x).1 hx
 
 end Normalizer
 
@@ -151,10 +120,10 @@ theorem normalizer_tr_iff {M W : Subgroup G} {N : Subgroup E} (φ : ↥M ≃* �
         (φ m : E) * w * (φ m : E)⁻¹ ∈ (X.subgroupOf W).map ι := by
       intro m w hw
       obtain ⟨g, hgX, rfl⟩ := (mem_tr w).1 hw
-      have hmX : (m : G) * g * (m : G)⁻¹ ∈ X := conj_mem_of_mem_normalizer (hM m.2) hgX
+      have hmX : (m : G) * g * (m : G)⁻¹ ∈ X := conj_mem_of_norm (hM m.2) hgX
       exact (mem_tr _).2 ⟨⟨_, hXW hmX⟩, hmX, (conj_corr φ hWM ι hφ m g _).2 rfl⟩
     have hm : (φ (φ.symm ⟨n, hn⟩) : E) = n := by simp
-    refine mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · have := key (φ.symm ⟨n, hn⟩) x hx
       rwa [hm] at this
     · have := key (φ.symm ⟨n, hn⟩)⁻¹ x hx
@@ -164,13 +133,13 @@ theorem normalizer_tr_iff {M W : Subgroup G} {N : Subgroup E} (φ : ↥M ≃* �
       intro m x hx
       have hxW : x ∈ W := hXW hx
       have hmem : ((φ m : ↥N) : E) * ι ⟨x, hxW⟩ * ((φ m : ↥N) : E)⁻¹ ∈ (X.subgroupOf W).map ι :=
-        conj_mem_of_mem_normalizer (hN (φ m).2) ((mem_tr _).2 ⟨⟨x, hxW⟩, hx, rfl⟩)
+        conj_mem_of_norm (hN (φ m).2) ((mem_tr _).2 ⟨⟨x, hxW⟩, hx, rfl⟩)
       obtain ⟨g', hg'X, hg'⟩ := (mem_tr _).1 hmem
       have h3 := (conj_corr φ hWM ι hφ m ⟨x, hxW⟩ g').1 hg'
       have h3' : (g' : G) = (m : G) * x * (m : G)⁻¹ := h3
       rw [← h3']
       exact hg'X
-    refine mem_normalizer_of_conj (fun x hx => key ⟨m, hm⟩ x hx) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => key ⟨m, hm⟩ x hx) (fun x hx => ?_)
     simpa using key ⟨m, hm⟩⁻¹ x hx
 
 namespace Frame
@@ -241,13 +210,13 @@ theorem isElemAbelian_tr {X : Subgroup G} (hX : X ≤ P₁ ⊓ P₂) :
     Subgroup.map_subgroupOf_eq_of_le hX
   constructor
   · intro h
-    have h1 : IsElemAbelian 2 (X.subgroupOf (P₁ ⊓ P₂)) := isElemAbelian_of_map_injective F.ι_inj h
-    have h2 := isElemAbelian_map (P₁ ⊓ P₂).subtype h1
+    have h1 : IsElemAbelian 2 (X.subgroupOf (P₁ ⊓ P₂)) := KC.FixBoundK.isElemAbelian_of_map F.ι_inj h
+    have h2 := KC.FixBoundK.isElemAbelian_map (P₁ ⊓ P₂).subtype h1
     rwa [hsub] at h2
   · intro h
     have h1 : IsElemAbelian 2 (X.subgroupOf (P₁ ⊓ P₂)) :=
-      isElemAbelian_of_map_injective (P₁ ⊓ P₂).subtype_injective (by rwa [hsub])
-    exact isElemAbelian_map F.ι h1
+      KC.FixBoundK.isElemAbelian_of_map (P₁ ⊓ P₂).subtype_injective (by rwa [hsub])
+    exact KC.FixBoundK.isElemAbelian_map F.ι h1
 
 noncomputable def equivTr {X : Subgroup G} (hX : X ≤ P₁ ⊓ P₂) : ↥X ≃* ↥(F.tr X) :=
   (Subgroup.subgroupOfEquivOfLe hX).symm.trans

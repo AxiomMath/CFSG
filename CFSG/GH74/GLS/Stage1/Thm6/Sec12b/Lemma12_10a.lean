@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,10 +29,10 @@ theorem card_sup_zpowers_four {U : Subgroup G} (hU : IsFour U) {x : G} (hx2 : x 
   have hd : U ⊓ Subgroup.zpowers x = ⊥ := by
     rw [eq_bot_iff]
     rintro c ⟨hcU, hcx⟩
-    rcases zpowers_sq_cases hx2 hcx with rfl | rfl
+    rcases mem_zpowers_involution hx2 hcx with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hcU hxU
-  rw [card_sup_of_commute (comm_zpowers hc) hd, hU.2, card_zpowers_of_sq hx2 hx1]
+  rw [card_sup_of_comm (comm_zpowers hc) hd, hU.2, card_zpowers_of_sq hx2 hx1]
 
 omit [Finite G] in
 theorem isElemAb2_sup_zpowers {U : Subgroup G} (hU : IsFour U) {x : G} (hx2 : x * x = 1)

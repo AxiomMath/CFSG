@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3P
 public import CFSG.GH74.GLS.Balance.Bender.ExtSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,13 +62,6 @@ theorem cmul (h : FF84Sec3 b L B b₁ b₂) (a c d a' c' d' : ℤ) :
     ac_rfl
   exact congrArg Subtype.val key
 
-omit [Finite G] in
-theorem zpow_eq_one_of_dvd3 {g : G} (hg : g ^ 3 = 1) {k : ℤ} (hk : (3 : ℤ) ∣ k) : g ^ k = 1 := by
-  obtain ⟨t, rfl⟩ := hk
-  rw [zpow_mul]
-  have : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  rw [this, one_zpow]
-
 theorem ceq (h : FF84Sec3 b L B b₁ b₂) {a c d a' c' d' : ℤ} :
     b ^ a * b₁ ^ c * b₂ ^ d = b ^ a' * b₁ ^ c' * b₂ ^ d' ↔
       (3 : ℤ) ∣ a - a' ∧ (3 : ℤ) ∣ c - c' ∧ (3 : ℤ) ∣ d - d' := by
@@ -81,24 +75,10 @@ theorem ceq (h : FF84Sec3 b L B b₁ b₂) {a c d a' c' d' : ℤ} :
     have e : b ^ a * b₁ ^ c * b₂ ^ d = (b ^ a' * b₁ ^ c' * b₂ ^ d') *
         (b ^ (a - a') * b₁ ^ (c - c') * b₂ ^ (d - d')) := by
       rw [cmul h]; simp
-    rw [e, zpow_eq_one_of_dvd3 (pow3_of_mem_B h (mem_B_b h)) h1,
-      zpow_eq_one_of_dvd3 (pow3_of_mem_B h (mem_B_b₁ h)) h2,
-      zpow_eq_one_of_dvd3 (pow3_of_mem_B h (mem_B_b₂ h)) h3]
+    rw [e, zpow_eq_one_of_cube (pow3_of_mem_B h (mem_B_b h)) h1,
+      zpow_eq_one_of_cube (pow3_of_mem_B h (mem_B_b₁ h)) h2,
+      zpow_eq_one_of_cube (pow3_of_mem_B h (mem_B_b₂ h)) h3]
     simp
-
-omit [Finite G] in
-theorem six_coord {x : G} (hx : x ∈ ({b, b⁻¹, b₁, b₁⁻¹, b₂, b₂⁻¹} : Set G)) :
-    ∃ a c d : ℤ, x = b ^ a * b₁ ^ c * b₂ ^ d ∧
-      ((a = 1 ∧ c = 0 ∧ d = 0) ∨ (a = -1 ∧ c = 0 ∧ d = 0) ∨ (a = 0 ∧ c = 1 ∧ d = 0) ∨
-        (a = 0 ∧ c = -1 ∧ d = 0) ∨ (a = 0 ∧ c = 0 ∧ d = 1) ∨ (a = 0 ∧ c = 0 ∧ d = -1)) := by
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨1, 0, 0, by simp, by simp⟩
-  · exact ⟨-1, 0, 0, by simp, by simp⟩
-  · exact ⟨0, 1, 0, by simp, by simp⟩
-  · exact ⟨0, -1, 0, by simp, by simp⟩
-  · exact ⟨0, 0, 1, by simp, by simp⟩
-  · exact ⟨0, 0, -1, by simp, by simp⟩
 
 theorem b_ne_of_mem_E (h : FF84Sec3 b L B b₁ b₂) {x : G}
     (hx : x ∈ ({b₁, b₁⁻¹, b₂, b₂⁻¹} : Set G)) : b ≠ x := by

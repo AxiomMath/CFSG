@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A76S2g
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.Quasithin.H13.L32A.S2
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.Quasithin.H13.Q511 CFSG.Quasithin.H13.L32A.M76 CFSG.Quasithin.F7
 open scoped commutatorElement
-
-theorem conj_inv_mem_zpowers {M : Type*} [Group M] [Finite M] {a d : M}
-    (h : a * d * a⁻¹ ∈ Subgroup.zpowers d) : a⁻¹ * d * a ∈ Subgroup.zpowers d := by
-  have hle : Subgroup.zpowers (a * d * a⁻¹) ≤ Subgroup.zpowers d := Subgroup.zpowers_le.mpr h
-  have heq : Subgroup.zpowers (a * d * a⁻¹) = Subgroup.zpowers d := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
-  have hd : d ∈ Subgroup.zpowers (a * d * a⁻¹) := heq ▸ Subgroup.mem_zpowers d
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hd
-  rw [conj_zpow] at hk
-  have e : a⁻¹ * d * a = d ^ k := by
-    calc a⁻¹ * d * a = a⁻¹ * (a * d ^ k * a⁻¹) * a := by rw [hk]
-      _ = d ^ k := by group
-  rw [e]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers d) k
 
 
 theorem conj_mem_zpowers_of_swap {M : Type*} [Group M] [Finite M] {d₁ d₂ a a' : M}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3Two
 public import CFSG.LargeExtraspecial.Types
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -119,7 +120,7 @@ theorem aschbacher_8_6 {x : G} (hxM : x ∈ S.M) (hdim : finrank (ZMod 2) (S.com
     refine hpre _ hcQ ?_
     rw [S.cl_commutator haM hy, hρ]
     have htt' : S.ρ ⟨x, hxM⟩ * S.ρ ⟨x, hxM⟩ = 1 := Subtype.ext htt
-    rcases (mem_zpowers_iff_of_mul_self htt').mp (mem_zpowers_iff.mpr ⟨k, rfl⟩) with h | h
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt').mp (mem_zpowers_iff.mpr ⟨k, rfl⟩) with h | h
     · rw [h]
       simp
     · rw [h, hcomm]

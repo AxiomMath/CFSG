@@ -182,7 +182,7 @@ theorem isPGroup_inf_centralizer_of_block {P K₁ V : Subgroup G} {hV : IsElemAb
         rw [hF2]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n' := Nat.pow_le_pow_right (by norm_num) hn'
-      have hsimple := C126.Nat.isSimpleGroup_sl2 (F := F) h4
+      have hsimple := isSimpleGroup_SL_two_of_charTwo (K := F) h4
       have := hNn.map α hαs
       exact isPGroup_of_map_eq_bot_or_top α hker _
         (hsimple.eq_bot_or_eq_top_of_normal _) ⟨k₀, hk₀K⟩ hx
@@ -213,7 +213,7 @@ theorem radFree_of_natCtx_single {H T M V P : Subgroup G} {hV : IsElemAbelian 2 
     refine (autI_mono hV c.kj).trans ?_
     rw [c.jeq]
     exact iSup₂_le fun L' hL' => (hone L' hL').le
-  refine radFree_of_complement c.min c.hHN (MinParabolic.pCoreOf_le_centralizer c.red)
+  refine radFree_of_complement c.min c.hHN (A4.pCoreOf_le_centralizer_of_isTwoReducedIn c.red)
     (c.min.inf_centralizer_le_kerIn c.red c.not_le_centralizer) hKP ?_
     (isPGroup_inf_centralizer_of_block hBlk hPN hρ hnat)
   intro k hk

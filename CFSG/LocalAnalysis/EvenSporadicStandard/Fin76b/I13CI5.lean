@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13CI4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13CI3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Cl1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Pi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-set_option maxRecDepth 100000 in
-theorem a5_pow8 : ∀ s : Equiv.Perm (Fin 5), Equiv.Perm.sign s = 1 → s ^ 8 = 1 → s * s = 1 := by
-  decide
 
 theorem a5_two_element {s : Equiv.Perm (Fin 5)} (hs : s ∈ alternatingGroup (Fin 5)) {k : ℕ}
     (hk : s ^ (2 ^ k) = 1) : s * s = 1 := by
@@ -32,7 +30,7 @@ theorem a5_two_element {s : Equiv.Perm (Fin 5)} (hs : s ∈ alternatingGroup (Fi
   have h8 : s ^ 8 = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one, hj']
     exact (pow_dvd_pow 2 hj3).trans (by norm_num)
-  exact a5_pow8 s hs h8
+  exact even_pow_eight s hs h8
 
 namespace I13Ctx
 

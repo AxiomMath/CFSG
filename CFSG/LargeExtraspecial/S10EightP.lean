@@ -2,6 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightN
 public import CFSG.LargeExtraspecial.S10FourN
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,26 +27,6 @@ set_option synthInstance.maxSize 1024 in
 theorem stab_inv_mul_mem_Γ₁ : ∀ γ δ : Gm, act γ E00 = E00 → act δ E00 = E00 → γ.2 ≠ 1 →
     δ.2 ≠ 1 → (γ⁻¹ * δ).2 = 1 := by
   decide +kernel
-
-theorem perm_three_inv_eq : ∀ p q : Equiv.Perm (Fin 3), p * p = 1 → q * q = 1 →
-    (p * q) * (p * q) = 1 → p = 1 ∨ q = 1 ∨ p = q := by
-  decide +kernel
-
-theorem two_mul_card_le_of_le {X : Type*} [Group X] [Finite X] {H K : Subgroup X} (hle : H ≤ K)
-    {x : X} (hxK : x ∈ K) (hxH : x ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le hle
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card K := Nat.card_pos
-    omega
-  have hc1 : c ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hc
-    exact hxH ((Subgroup.eq_of_le_of_card_ge hle hc.le) ▸ hxK)
-  rw [hc]
-  have : 2 ≤ c := by omega
-  nlinarith
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
 
@@ -100,7 +87,7 @@ theorem exists_sigma (hCE : CentralExtInput.{u}) (h7 : 7 ≤ S.width) {k : S.M}
   have hτ' : τ * t = S.ρ (m * k₁) * t * (S.ρ (m * k₁))⁻¹ := by
     rw [map_mul, mul_inv_rev, hm, ← hhτ, hτ]
     group
-  have hcomm : t * τ = τ * t := S4.Lbar_comm S X.haQ X.ht hτA.1
+  have hcomm : t * τ = τ * t := Setting.Lbar_comm S X.haQ X.ht hτA.1
   have htt : t⁻¹ = t := by
     have := S4.mul_self_of_mem_Lbar S X.haQ X.ht
     exact inv_eq_of_mul_eq_one_right this
@@ -140,7 +127,7 @@ theorem Abar_fix (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) (h7 : 7 ≤ S.wi
     S.mem_fixLbar.mp (S.cl_mem_fixLbar_self X.haQ) x₁ hx₁.1
   have hx₁i : ((x₁⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) fv = fv + av := by
     have e1 : (x₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) (fv + av) = fv := by
-      rw [map_add, hx₁f', hx₁a, add_assoc, add_self_zmod2, add_zero]
+      rw [map_add, hx₁f', hx₁a, add_assoc, f2_add_self, add_zero]
     conv_lhs => rw [← e1]
     exact inv_apply_apply_O x₁ _
   set B₀ := (S.Lbar g ⊓ Xb).map (cK S k) ⊓ vecFix S av with hB₀
@@ -169,14 +156,14 @@ theorem Abar_fix (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) (h7 : 7 ≤ S.wi
       exact mul_mem hx₁ h1
     · rw [mem_vecFix, coe_mul_apply, coe_mul_apply, coe_mul_apply, inv_apply_of_apply hbf,
         hx₁i, map_add, hbf, hba]
-      rw [map_add, hx₁f', hx₁a, add_assoc, add_self_zmod2, add_zero]
+      rw [map_add, hx₁f', hx₁a, add_assoc, f2_add_self, add_zero]
   have hinj : Function.Injective fun b : B₀ =>
       (⟨x₁ * (b : S.O) * x₁⁻¹ * (b : S.O)⁻¹, hmem b⟩ : A') := by
     intro b₁ b₂ h
     exact D.injective_comm hCE hP h7 hinf hkP hx₁E hx₁f (congrArg Subtype.val h)
   have h1 := Nat.card_le_card_of_injective _ hinj
   have h2 : 2 ^ (S.width - 3) ≤ Nat.card B₀ := D.card_B0 hCE h7 hkP hk1
-  have h3 := two_mul_card_le_of_le (H := A') (K := S.Lbar g ⊓ Nbar S g σ) inf_le_left hx₁
+  have h3 := two_mul_card_le_of_not_mem (K := A') (N := S.Lbar g ⊓ Nbar S g σ) inf_le_left hx₁
     (fun h => hx₁f (Subgroup.mem_inf.mp h).2)
   have h4 := Y.card_Lbar_eq
   rw [X.C.card_Lbar] at h4
@@ -268,7 +255,7 @@ theorem card_Lbar_inf_sup_le (hCE : CentralExtInput.{u}) :
   have htX : t ∈ Xb := (D.t_mem_Ebar hCE).2
   have hcomm : ∀ a ∈ zpowers t, ∀ b ∈ Yb, a * b = b * a := by
     intro a ha b hb
-    rcases mem_zpowers_of_orderOf_two X.orderOf_t ha with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers X.orderOf_t ha with rfl | rfl
     · simp
     · exact D.dec.comm _ htX b hb
   have h1 := card_le_two_mul_of_mem (H := (S.Lbar g ⊓ (zpowers t ⊔ Yb)) ⊓ Yb)
@@ -276,15 +263,15 @@ theorem card_Lbar_inf_sup_le (hCE : CentralExtInput.{u}) :
       have haY : a ∉ Yb := fun h => haH ⟨ha, h⟩
       have hbY : b ∉ Yb := fun h => hbH ⟨hb, h⟩
       obtain ⟨s₁, hs₁, y₁, hy₁, rfl⟩ :=
-        exists_mul_of_mem_sup_of_commute (A := zpowers t) (B := Yb) hcomm ha.2
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := zpowers t) (R := Yb) hcomm ha.2
       obtain ⟨s₂, hs₂, y₂, hy₂, rfl⟩ :=
-        exists_mul_of_mem_sup_of_commute (A := zpowers t) (B := Yb) hcomm hb.2
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := zpowers t) (R := Yb) hcomm hb.2
       have hs₁t : s₁ = t := by
-        rcases mem_zpowers_of_orderOf_two X.orderOf_t hs₁ with rfl | h
+        rcases GH72.eq_one_or_eq_of_mem_zpowers X.orderOf_t hs₁ with rfl | h
         · exact absurd (by simpa using hy₁) haY
         · exact h
       have hs₂t : s₂ = t := by
-        rcases mem_zpowers_of_orderOf_two X.orderOf_t hs₂ with rfl | h
+        rcases GH72.eq_one_or_eq_of_mem_zpowers X.orderOf_t hs₂ with rfl | h
         · exact absurd (by simpa using hy₂) hbY
         · exact h
       refine Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem ha) hb, ?_⟩

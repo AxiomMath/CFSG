@@ -75,3 +75,26 @@ structure MinBad (z : G) (M : Subgroup G) (p : ℕ) (Q X : Subgroup G) : Prop wh
 end Families
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm4.EvenOver
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Bender.Thm1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem core_inverts_comm {u : G} {A : Subgroup G} (h : Inverts u A) :
+    ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
+  intro x hx y hy
+  have h1 := h (x * y) (A.mul_mem hx hy)
+  have h2 : u * (x * y) * u⁻¹ = (u * x * u⁻¹) * (u * y * u⁻¹) := by group
+  rw [h2, h x hx, h y hy, mul_inv_rev] at h1
+  have h3 := congrArg (fun t => t⁻¹) h1
+  simpa using h3.symm
+
+end CFSG.GH74.GLS.Stage2.Final.Thm4.EvenOver

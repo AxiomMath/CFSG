@@ -48,13 +48,6 @@ private theorem invertedSub_le {p : ℕ} (E : Subgroup G) (t : G)
     (hE : CFSG.Open.IsElemAbelian p E) : invertedSub E t hE ≤ E :=
   fun _ hx => (mem_invertedSub.mp hx).1
 
-private theorem isElemAbelian_mono {p : ℕ} {E H : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) (hHE : H ≤ E) :
-    CFSG.Open.IsElemAbelian p H := by
-  refine ⟨⟨⟨fun (x y : ↥H) => ?_⟩⟩, fun x hx => hE.2 x (hHE hx)⟩
-  exact Subtype.ext (congrArg (fun z : ↥E => (z : G))
-    (hE.1.is_comm.comm ⟨x.1, hHE x.2⟩ ⟨y.1, hHE y.2⟩))
-
 private theorem fixed_inf_inverted_eq_bot {p : ℕ} {E : Subgroup G} {t : G}
     (hE : CFSG.Open.IsElemAbelian p E) (hEodd : Odd (Nat.card E)) :
     E ⊓ Subgroup.centralizer {t} ⊓ invertedSub E t hE = ⊥ := by
@@ -327,10 +320,10 @@ theorem ncard_fixedHyp_le [Finite G] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
   have : Fact p.Prime := ⟨hp⟩
   have hcardHypC : Nat.card (hyperplanes p C) = ∑ i ∈ Finset.range f, p ^ i :=
     CFSG.LinearAlgebra.CoprimeActions.ElementaryAbelianHyperplaneCounts.card_hyperplanes
-      (isElemAbelian_mono hE inf_le_left) hf0 hC
+      (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE inf_le_left) hf0 hC
   have hcardHypI : Nat.card (hyperplanes p I) = ∑ i ∈ Finset.range f, p ^ i :=
     CFSG.LinearAlgebra.CoprimeActions.ElementaryAbelianHyperplaneCounts.card_hyperplanes
-      (isElemAbelian_mono hE (invertedSub_le E t hE)) hf0 hcardI
+      (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE (invertedSub_le E t hE)) hf0 hcardI
   rw [hcardHypC, hcardHypI, Nat.geomSum_eq hp.two_le] at hle
   rw [← Nat.card_coe_set_eq]
   calc Nat.card (fixedHyp p E t) ≤ (p ^ f - 1) / (p - 1) + (p ^ f - 1) / (p - 1) := hle
@@ -368,7 +361,7 @@ theorem exists_fixedHyp_inverted [Finite G] {p f : ℕ} (hp : p.Prime) (hp2 : p 
     · exact h2
   obtain ⟨hCI, hsup, hcardE, hcardI⟩ := fixed_inverted_facts hp hp2 hE hcard ht2 htE hC
   have hIle : I ≤ E := invertedSub_le E t hE
-  have hIelem : CFSG.Open.IsElemAbelian p I := isElemAbelian_mono hE hIle
+  have hIelem : CFSG.Open.IsElemAbelian p I := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hIle
   have hIinv : ∀ y ∈ I, t * y * t⁻¹ = y⁻¹ := fun y hy => (mem_invertedSub.mp hy).2
   have hIne : I ≠ ⊥ := by
     intro hbot

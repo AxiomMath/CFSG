@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918D0
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQSL2RootCommutator
 public import CFSG.Quasithin.Background.B1MoreIrr
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -25,14 +26,10 @@ private abbrev w183ModTwo {V : Type} [CommGroup V] (hsq : ∀ v : V, v ^ 2 = 1) 
     rw [pow_two] at h
     exact congrArg Additive.ofMul h)
 
-private theorem w183_le_stabSub_fixV {V : Type} [CommGroup V] (H : Subgroup (MulAut V)) :
-    H ≤ stabSub (fixV H) :=
-  fun g hg => centSub_le_stabSub (fixV H) fun _ hu => hu g hg
-
 private noncomputable def w183StabHom {L : Subgroup (MulAut W)} {U : Subgroup W}
     (hLU : L ≤ stabSub U) : ↥L →* ↥(stabSub (fixV (autSub L U))) :=
   ((resHom U).comp (Subgroup.inclusion hLU)).codRestrict _
-    (fun l => w183_le_stabSub_fixV (autSub L U)
+    (fun l => s16h_le_stabSub_fixV (autSub L U)
       (mem_autSub.mpr ⟨⟨l.1, hLU l.2⟩, l.2, rfl⟩))
 
 private noncomputable def w183QuotAct {L : Subgroup (MulAut W)} {U : Subgroup W}
@@ -123,7 +120,7 @@ theorem s16nt_goal_of_irr_h1 [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgro
   have hρQ : ρQ.IsIrreducible := by
     rw [CFSG.QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     constructor
-    · obtain ⟨u, -, hu⟩ := _root_.IsConcreteLE.exists_of_lt hCtop
+    · obtain ⟨u, -, hu⟩ := _root_.exists_mem_notMem_of_lt hCtop
       exact ⟨0, Additive.ofMul (QuotientGroup.mk u : ↥U ⧸ C), fun h => hu
         ((QuotientGroup.eq_one_iff u).mp (ofMul_eq_zero.mp h.symm))⟩
     · intro M hM

@@ -42,10 +42,11 @@ theorem exists_idem_normal (e : Matrix (Fin 6) (Fin 6) K) (he : e * e = e) (hr :
       exact key
     rw [hker] at h
     exact h
-  have hT : Module.finrank K T = 4 := hr
+  have hT : Module.finrank K T = 4 := (Matrix.finrank_range_mulVecLin e).trans hr
   have hM : Module.finrank K M = 2 := by
     have h := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin e)
-    have hrange : Module.finrank K (LinearMap.range (Matrix.mulVecLin e)) = 4 := hr
+    have hrange : Module.finrank K (LinearMap.range (Matrix.mulVecLin e)) = 4 :=
+      (Matrix.finrank_range_mulVecLin e).trans hr
     rw [hrange, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
     show Module.finrank K (LinearMap.ker (Matrix.mulVecLin e)) = 2
     omega

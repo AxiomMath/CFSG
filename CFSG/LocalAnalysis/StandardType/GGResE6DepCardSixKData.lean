@@ -39,7 +39,7 @@ private theorem cs6_order_of_model
     rwa [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
   have hCX : GGIntCartan ((cs6TypeCoxeter X).reindex e5) CK := by
     rw [heq]
-    exact l05nBL_intCartan_reindex (cs6TypeCoxeter_intCartan X) e5.symm
+    exact l05nTA_intCartan_reindex (cs6TypeCoxeter_intCartan X) e5.symm
   exact ggIntCartan_coxeter_eq hCKK hCX
 
 private theorem cs6_order_bound

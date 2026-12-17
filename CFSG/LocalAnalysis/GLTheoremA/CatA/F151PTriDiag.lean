@@ -19,14 +19,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.ComponentClassification.PerfectAutomorphisms
 
 
-private theorem fixSubgroup_conj_eq_centralizer {G : Type} [Group G] (x : G) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 private theorem fixedCommutingProduct_fixedSubgroup_eq_fixSubgroup {G : Type} [Group G]
     (α : MulAut G) :
     CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup α =
@@ -77,7 +69,7 @@ private theorem shapeModelDiagAt_tri {f : ℕ} {K : Type} [Field K] [Finite K]
   intro x y hx1 hxp hyp hxy J hJ hN
   have : Finite (TriGrp K σ) := Subtype.finite
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set (TriGrp K σ)) := fixSubgroup_conj_eq_centralizer x
+      Subgroup.centralizer ({x} : Set (TriGrp K σ)) := u42_fix_conj x
   have hJfix : GLAPComponent p
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) J := by
     rw [hfix]
@@ -120,7 +112,7 @@ private theorem shapeModelDiagAt_tri {f : ℕ} {K : Type} [Field K] [Finite K]
     rw [congr_centerQuotientHom_eq_indAut_inv hN hw e he] at hmem'
     exact Subgroup.inv_mem _ hmem'
   have hq : CFSG.IsQuasisimple (PQuot p J) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open
+    Quasithin.B1Red.isQuasisimple_of_open
       (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hJfix)
   exact CFSG.LocalAnalysis.GLTheoremA.T171Sh.innDiagOn_of_lieModel hN hq hLM
     (by rintro ⟨h1, -⟩; rcases ht with rfl | rfl <;> exact absurd h1 (by decide))

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviEnnDatum
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviEnnModel
 public import CFSG.LocalAnalysis.StandardType.GGTBJE7LeviWeyl
+import CFSG.Mathlib.Data.Sym.NatCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian_3
 
 public section
 
@@ -15,101 +18,8 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 open scoped IsMulCommutative
 
-private theorem eq_one_of_mem_centralizer_of_center_eq_bot {G : Type} [Group G] {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  rw [hX, Subgroup.mem_bot] at hz
-  simpa using congrArg Subtype.val hz
-
-private theorem eq_of_conj_eq_of_center_eq_bot {G : Type} [Group G] {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {u v : G} (huX : u ∈ X) (hvX : v ∈ X)
-    (h : ∀ y ∈ X, u * y * u⁻¹ = v * y * v⁻¹) : u = v := by
-  have huvX : u⁻¹ * v ∈ X := X.mul_mem (X.inv_mem huX) hvX
-  have huvC : u⁻¹ * v ∈ Subgroup.centralizer (X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    calc y * (u⁻¹ * v) = u⁻¹ * (u * y * u⁻¹) * v := by group
-      _ = u⁻¹ * (v * y * v⁻¹) * v := by rw [h y hy]
-      _ = (u⁻¹ * v) * y := by group
-  have h1 : u⁻¹ * v = 1 := eq_one_of_mem_centralizer_of_center_eq_bot hX huvX huvC
-  calc u = u * 1 := by group
-    _ = u * (u⁻¹ * v) := by rw [h1]
-    _ = v := by group
-
-private theorem mem_centralizer_of_conj_action {G : Type} [Group G] {X : Subgroup G} {b x : G}
-    (h : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
-    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  calc y * (x⁻¹ * b) = x⁻¹ * (x * y * x⁻¹) * b := by group
-    _ = x⁻¹ * (b * y * b⁻¹) * b := by rw [← h y hy]
-    _ = (x⁻¹ * b) * y := by group
-
-private theorem mem_bstar_of_conj_eq {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G}
-    (hBs : IsElemAbelian p Bs)
-    (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
-    (hZX : Subgroup.center X = ⊥) (hN : Bs ≤ Subgroup.normalizer (X : Set G))
-    {b x : G} (hb : b ∈ Bs) (hxX : x ∈ X)
-    (hact : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) : x ∈ Bs := by
-  have hcomm : x ∈ Subgroup.centralizer (Bs : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro b' hb'
-    have hb'X : b' ∈ Subgroup.normalizer (X : Set G) := hN hb'
-    have hb'xX : b' * x * b'⁻¹ ∈ X :=
-      ((Subgroup.mem_normalizer_iff.mp hb'X) x).mp hxX
-    have hact' : ∀ y ∈ X, b' * x * b'⁻¹ * y * (b' * x * b'⁻¹)⁻¹ = x * y * x⁻¹ := by
-      intro y hy
-      have hb'iyX : b'⁻¹ * y * b' ∈ X := by
-        simpa using ((Subgroup.mem_normalizer_iff.mp
-          ((Subgroup.normalizer (X : Set G)).inv_mem hb'X)) y).mp hy
-      calc b' * x * b'⁻¹ * y * (b' * x * b'⁻¹)⁻¹
-          = b' * (x * (b'⁻¹ * y * b') * x⁻¹) * b'⁻¹ := by group
-        _ = b' * (b * (b'⁻¹ * y * b') * b⁻¹) * b'⁻¹ := by rw [hact _ hb'iyX]
-        _ = (b' * b * b'⁻¹) * y * (b' * b * b'⁻¹)⁻¹ := by group
-        _ = b * y * b⁻¹ := by
-              rw [CFSG.Open.IsElemAbelian.comm hBs hb' hb]
-              group
-        _ = x * y * x⁻¹ := hact y hy
-    have hu_eq : b' * x * b'⁻¹ = x :=
-      eq_of_conj_eq_of_center_eq_bot hZX hb'xX hxX hact'
-    calc b' * x = (b' * x * b'⁻¹) * b' := by group
-      _ = x * b' := by rw [hu_eq]
-  have hcC : x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-    mem_centralizer_of_conj_action hact
-  have hxc : Commute x (x⁻¹ * b) :=
-    Subgroup.mem_centralizer_iff.mp hcC x hxX
-  have hbp : b ^ p = 1 := hBs.2 b hb
-  have hbp' : b ^ p = x ^ p * (x⁻¹ * b) ^ p := by
-    rw [← hxc.mul_pow]
-    congr 1
-    group
-  have hxbpC : x ^ p ∈ Subgroup.centralizer (X : Set G) := by
-    have hmul : x ^ p * (x⁻¹ * b) ^ p = 1 := by rw [← hbp', hbp]
-    rw [mul_eq_one_iff_eq_inv.mp hmul]
-    exact (Subgroup.centralizer (X : Set G)).inv_mem
-      ((Subgroup.centralizer (X : Set G)).pow_mem hcC p)
-  have hxbp1 : x ^ p = 1 :=
-    eq_one_of_mem_centralizer_of_center_eq_bot hZX (X.pow_mem hxX p) hxbpC
-  exact hSC x hcomm hxbp1
-
-private theorem cartanMatrix_E7_transpose : ((CartanMatrix.E 7)).transpose = (CartanMatrix.E 7) := by
-  decide +kernel
-
-private theorem cartanMatrix_E7_symm (i j : Fin Tag.E7.rank) :
-    (CartanMatrix.E 7) i j = (CartanMatrix.E 7) j i := by
-  conv_lhs => rw [← cartanMatrix_E7_transpose]
-  rfl
-
-private theorem cartan_E7_eq : Tag.cartan .E7 = (CartanMatrix.E 7) := by
-  rw [show Tag.cartan .E7 = Tag.cartanE 7 from rfl, CFSG.LieType.Chevalley.cartanE_eq 7]
-
 private theorem symmetrizedCartan_E7_eq : Tag.symmetrizedCartan .E7 = (CartanMatrix.E 7) := by
-  rw [show Tag.symmetrizedCartan .E7 = Tag.cartan .E7 from by decide +kernel, cartan_E7_eq]
+  rw [show Tag.symmetrizedCartan .E7 = Tag.cartan .E7 from by decide +kernel, LieType.Steinberg.Minuscule.cartan_E7]
 
 private theorem frameCoord_single (p : ℕ) (j i : Fin Tag.E7.rank) :
     ExcFrames.frameCoord .E7 p (Pi.single j 1) i = (((CartanMatrix.E 7) i j : ℤ) : ZMod p) := by
@@ -127,129 +37,12 @@ private theorem torusAct_simple_E7 {p : ℕ} [NeZero p] (k : Fin Tag.E7.rank)
       s - (ExcFrames.frameCoord .E7 p s k) • Pi.single k 1 := by
   have hsymm : ∀ i j : Fin Tag.E7.rank, Tag.cartan .E7 i j = Tag.cartan .E7 j i := by
     intro i j
-    rw [cartan_E7_eq]
-    exact cartanMatrix_E7_symm i j
+    rw [LieType.Steinberg.Minuscule.cartan_E7]
+    exact e7Lift_symm i j
   rw [← TableBExc.torusRefl_eq_torusAct (τ := .E7) (p := p) hsymm k s, TableBExc.torusRefl]
   congr 2
-  rw [ExcFrames.frameCoord, symmetrizedCartan_E7_eq, cartan_E7_eq]
-  exact Finset.sum_congr rfl fun j _ => by rw [cartanMatrix_E7_symm j k]
-
-private theorem eq_of_mem_X_of_eps_eq {G H : Type} [Group G] [Group H]
-    {Bs X : Subgroup G} (hZ : Subgroup.center ↥X = ⊥) (ε : ↥Bs →* H)
-    (hker : ∀ b, ε b = 1 ↔ (b : G) ∈ Subgroup.centralizer (X : Set G))
-    {b₁ b₂ : ↥Bs} (h₁ : (b₁ : G) ∈ X) (h₂ : (b₂ : G) ∈ X) (he : ε b₁ = ε b₂) : b₁ = b₂ := by
-  have hmem : b₁ * b₂⁻¹ = 1 := by
-    have hx : (((b₁ * b₂⁻¹ : ↥Bs) : G)) ∈ Subgroup.centralizer (X : Set G) := by
-      rw [← hker]
-      simp only [map_mul, map_inv, he, mul_inv_cancel]
-    have hcenter : (⟨((b₁ * b₂⁻¹ : ↥Bs) : G), X.mul_mem h₁ (X.inv_mem h₂)⟩ : ↥X) ∈
-        Subgroup.center ↥X := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      apply Subtype.ext
-      exact (Subgroup.mem_centralizer_iff.mp hx) (y : G) y.2
-    rw [hZ, Subgroup.mem_bot] at hcenter
-    refine Subtype.ext ?_
-    simpa using congrArg Subtype.val hcenter
-  calc b₁ = b₁ * b₂⁻¹ * b₂ := by group
-    _ = b₂ := by rw [hmem]; simp
-
-private theorem sum_single (n : ℕ) {p : ℕ} (c : Fin n → ZMod p) :
-    (∑ j, c j • (Pi.single j 1 : Fin n → ZMod p)) = c := by
-  funext i
-  rw [Finset.sum_apply, Finset.sum_eq_single i]
-  · simp
-  · intro b _ hbi
-    have h0 : (Pi.single b (1 : ZMod p) : Fin n → ZMod p) i = 0 := by
-      rw [Pi.single_apply, ite_eq_right (Ne.symm hbi)]
-    rw [Pi.smul_apply, h0, smul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
-private theorem eps_sum {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (ε : ↥Bs →* H)
-    {ι₀ : Multiplicative (Fin n → ZMod p) →* H}
-    (coordL : Additive ↥Bs →ₗ[ZMod p] (Fin n → ZMod p))
-    (hcoord : ∀ v, ι₀ (Multiplicative.ofAdd (coordL v)) = ε (Additive.toMul v))
-    (bk : Fin n → ↥Bs) (hbk : ∀ j, coordL (Additive.ofMul (bk j)) = Pi.single j 1)
-    (c : Fin n → ZMod p) :
-    ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) =
-      ι₀ (Multiplicative.ofAdd c) := by
-  have h1 : coordL (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) = c := by
-    rw [map_sum]
-    simp only [map_smul, hbk]
-    exact sum_single n c
-  rw [← hcoord, h1]
-
-private theorem toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (bk : Fin n → ↥Bs)
-    (hbkX : ∀ k, (bk k : G) ∈ X) (c : Fin n → ZMod p) :
-    ((Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) : ↥Bs) : G) ∈ X := by
-  have h1 : (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) =
-      Additive.ofMul ((List.ofFn fun j => (bk j) ^ (c j).val).prod) := by
-    simpa using ggTD_sum_eq (E := ↥Bs) (V := Additive ↥Bs) (AddEquiv.refl (Additive ↥Bs)) bk c
-  rw [h1]
-  simp only [toMul_ofMul]
-  rw [SubmonoidClass.coe_list_prod, List.map_ofFn]
-  refine Subgroup.list_prod_mem X ?_
-  intro y hy
-  simp only [List.mem_ofFn] at hy
-  obtain ⟨j, rfl⟩ := hy
-  exact X.pow_mem (hbkX j) _
-
-private theorem ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ}
-    [Fact p.Prime] {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs]
-    (hZ : Subgroup.center ↥X = ⊥) (ε : ↥Bs →* H)
-    (hker : ∀ b, ε b = 1 ↔ (b : G) ∈ Subgroup.centralizer (X : Set G))
-    {ι₀ : Multiplicative (Fin n → ZMod p) →* H}
-    (coordL : Additive ↥Bs →ₗ[ZMod p] (Fin n → ZMod p))
-    (hcoord : ∀ v, ι₀ (Multiplicative.ofAdd (coordL v)) = ε (Additive.toMul v))
-    (bk : Fin n → ↥Bs) (hbkX : ∀ k, (bk k : G) ∈ X)
-    (hbk : ∀ k, coordL (Additive.ofMul (bk k)) = Pi.single k 1)
-    {x : ↥Bs} (hx : (x : G) ∈ X) (c : Fin n → ZMod p)
-    (hc : coordL (Additive.ofMul x) = c) :
-    Additive.ofMul x = ∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs) := by
-  have hεx : ε x = ι₀ (Multiplicative.ofAdd c) := by rw [← hc, hcoord, toMul_ofMul]
-  have heps : ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) = ε x := by
-    rw [eps_sum ε coordL hcoord bk hbk c, hεx]
-  have hmem := toMul_sum_mem bk hbkX c
-  have hxeq : x = Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) :=
-    eq_of_mem_X_of_eps_eq hZ ε hker hx hmem heps.symm
-  rw [hxeq]
-  simp
-
-private theorem ggAutomizer_apply_of_mem_centralizer {G : Type} [Group G] {Bs X : Subgroup G}
-    {b : ↥Bs} (hb : (b : G) ∈ Subgroup.centralizer (X : Set G)) (ψ : MulAut ↥Bs)
-    (hψ : ψ ∈ ggAutomizer X Bs) : ψ b = b := by
-  have hfix : ∀ ψ ∈ Subgroup.closure (ggInduced X Bs), ψ b = b := by
-    intro ψ hψ
-    induction hψ using Subgroup.closure_induction with
-    | mem ψ hψ =>
-        obtain ⟨g, hgX, -, hgψ⟩ := hψ
-        apply Subtype.ext
-        rw [hgψ b, (Subgroup.mem_centralizer_iff.mp hb) g hgX, mul_inv_cancel_right]
-    | one => rfl
-    | mul x y hx hy ihx ihy => rw [MulAut.mul_apply, ihy, ihx]
-    | inv x hx ih =>
-        have h1 : x⁻¹ (x b) = x⁻¹ b := congrArg (fun y => x⁻¹ y) ih
-        rw [show x⁻¹ (x b) = b by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]] at h1
-        exact h1.symm
-  rw [ggAutomizer] at hψ
-  exact hfix ψ hψ
-
-private theorem holds_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)}
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A')
-    (hw : w.Holds C M) : (h.symm ▸ w).Holds C M := by
-  cases h
-  exact hw
-
-private theorem n_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A') (k : Fin N) :
-    (h.symm ▸ w).n k = w.n k := by
-  cases h
-  rfl
+  rw [ExcFrames.frameCoord, symmetrizedCartan_E7_eq, LieType.Steinberg.Minuscule.cartan_E7]
+  exact Finset.sum_congr rfl fun j _ => by rw [e7Lift_symm j k]
 
 theorem e7Levi_adjointModel
     {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
@@ -337,7 +130,7 @@ theorem e7Levi_adjointModel
         simpa using h'
       have hzx' : (z : G) * x = x * (z : G) := congrArg Subtype.val hzx
       have hcb : x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-        mem_centralizer_of_conj_action hxact
+        mem_centralizer_inv_mul_of_conj_eq hxact
       have hzc : (z : G) * (x⁻¹ * b) = (x⁻¹ * b) * (z : G) :=
         Subgroup.mem_centralizer_iff.mp hcb (z : G) z.2
       have hzxc : (z : G) * (x * (x⁻¹ * b)) = (x * (x⁻¹ * b)) * (z : G) := by
@@ -382,7 +175,7 @@ theorem e7Levi_bstar
         ε ⟨_, hb⟩ = e g * ε b * (e g)⁻¹ := by
   classical
   have hZ : Subgroup.center (adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot
-  have hZX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hZ
+  have hZX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) :=
     mulAut_conj_injective_adjointGroup
@@ -457,7 +250,7 @@ theorem e7Levi_bstar
   have hinner : ∀ (b : ↥Bs) (hb : (b : G) ∈ X), eps b = e ⟨b, hb⟩ := by
     intro b hb
     have hxb_eq : ((e.symm (eps b) : ↥X) : G) = (b : G) :=
-      (eq_of_conj_eq_of_center_eq_bot hZX hb ((e.symm (eps b)).2) (hact b)).symm
+      (eq_of_act_eq hZX hb ((e.symm (eps b)).2) (hact b)).symm
     have hsub : e.symm (eps b) = (⟨b, hb⟩ : ↥X) := Subtype.ext hxb_eq
     calc eps b = e (e.symm (eps b)) := (e.apply_symm_apply (eps b)).symm
       _ = e ⟨b, hb⟩ := by rw [hsub]
@@ -493,7 +286,7 @@ theorem e7Levi_bstar
             hact b y hy
     have hu_eq : (b' : G) * ((e.symm (eps b) : ↥X) : G) * (b' : G)⁻¹ =
         ((e.symm (eps b) : ↥X) : G) :=
-      eq_of_conj_eq_of_center_eq_bot hZX huX hbX hact'
+      eq_of_act_eq hZX huX hbX hact'
     calc (b' : G) * ((e.symm (eps b) : ↥X) : G)
         = ((b' : G) * ((e.symm (eps b) : ↥X) : G) * (b' : G)⁻¹) * (b' : G) := by group
       _ = ((e.symm (eps b) : ↥X) : G) * (b' : G) := by rw [hu_eq]
@@ -502,7 +295,7 @@ theorem e7Levi_bstar
     have hbX : ((e.symm (eps b) : ↥X) : G) ∈ X := (e.symm (eps b)).2
     have hcC : ((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G) ∈
         Subgroup.centralizer (X : Set G) :=
-      mem_centralizer_of_conj_action (hact b)
+      mem_centralizer_inv_mul_of_conj_eq (hact b)
     have hxc : Commute ((e.symm (eps b) : ↥X) : G)
         (((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G)) :=
       Subgroup.mem_centralizer_iff.mp hcC ((e.symm (eps b) : ↥X) : G) hbX
@@ -521,7 +314,7 @@ theorem e7Levi_bstar
       exact (Subgroup.centralizer (X : Set G)).inv_mem
         ((Subgroup.centralizer (X : Set G)).pow_mem hcC p)
     have hxbp1 : ((e.symm (eps b) : ↥X) : G) ^ p = 1 :=
-      eq_one_of_mem_centralizer_of_center_eq_bot hZX (X.pow_mem hbX p) hxbpC
+      thc_eq_one hZX (X.pow_mem hbX p) hxbpC
     exact hSC _ (hcentral b) hxbp1
   have hequiv : ∀ (g : ↥X) (b : ↥Bs) (hb : (g : G) * (b : G) * (g : G)⁻¹ ∈ Bs),
       eps ⟨_, hb⟩ = e g * eps b * (e g)⁻¹ := by
@@ -571,7 +364,7 @@ theorem e7Levi_bstar
       heE ⟨_, hhxbX⟩ hhxbE
     have hcC : ((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G) ∈
         Subgroup.centralizer (X : Set G) :=
-      mem_centralizer_of_conj_action (hact b)
+      mem_centralizer_inv_mul_of_conj_eq (hact b)
     have hcBs : ((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G) ∈ Bs :=
       Bs.mul_mem (Bs.inv_mem (hmem b)) b.2
     have hfinal : (h : G) * (b : G) * (h : G)⁻¹ =
@@ -816,7 +609,7 @@ theorem e7Levi_datum
           group
       _ = φ i (b * x⁻¹) * φ i x := map_mul _ _ _
       _ = (b * x⁻¹) * φ i x := by
-            rw [ggAutomizer_apply_of_mem_centralizer hc_mem (φ i) hφmem]
+            rw [ggAutomizer_fix_of_mem_centralizer hc_mem (φ i) hφmem]
       _ = (b * x⁻¹) * (x * (bk i ^ (ExcFrames.frameCoord .E7 p (coord b) i).val)⁻¹) := by
             rw [hφx]
       _ = b * (bk i ^ (ExcFrames.frameCoord .E7 p (coord b) i).val)⁻¹ := by group
@@ -941,7 +734,7 @@ theorem e7Levi_datum
       rw [ggTDρB_apply, (Subgroup.mem_centralizer_iff.mp hc_mem) (g : G) g.2.1,
         mul_inv_cancel_right]
     have hfixR : (f (κ v) : MulAut ↥Bs) (b * x⁻¹) = b * x⁻¹ :=
-      ggAutomizer_apply_of_mem_centralizer hc_mem _ (f (κ v)).2
+      ggAutomizer_fix_of_mem_centralizer hc_mem _ (f (κ v)).2
     calc ggTDρB X Bs g b
         = ggTDρB X Bs g ((b * x⁻¹) * x) := congrArg _ hb_eq
       _ = ggTDρB X Bs g (b * x⁻¹) * ggTDρB X Bs g x := map_mul _ _ _

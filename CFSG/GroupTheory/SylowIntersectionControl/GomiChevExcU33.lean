@@ -30,7 +30,7 @@ private theorem u33XE_mem_u33J_of_lt
   rw [ite_eq_left hi]
   unfold u33Tel
   exact wordProd_mem_pred (P := fun k => k < 3) (K := u33J)
-    (fun k _ => u33GenP_mem k) (u33P_letters.1 i hi)
+    (fun k _ => u33GenP_mem k) (CertificateChecks.Batch19953.u33P_letters_5.1 i hi)
 
 private theorem exists_u33XE_eq
     {σ : Equiv.Perm (Fin 28)} (hσ : σ ∈ Subgroup.closure u33KGens) :
@@ -41,15 +41,15 @@ private theorem exists_u33XE_eq
     · exact ⟨4, by norm_num, u33P_orders.1⟩
     · exact ⟨4, by norm_num, u33P_orders.2.1⟩
     · exact ⟨2, by norm_num, u33P_orders.2.2.1⟩
-    · exact ⟨2, by norm_num, u33Pi_sq⟩
+    · exact ⟨2, by norm_num, (pow_two _).trans u33Pi_sq⟩
   · exact ⟨0, by norm_num, by rw [u33X_zero]; exact repL_one 28⟩
   · rintro p ⟨i, hi, hp⟩ s (rfl | rfl | rfl | rfl)
     · obtain ⟨⟨j, hj, hj'⟩, -⟩ := u33X_closed i hi
-      exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (u33_genTab_rep 0 (by norm_num))⟩
+      exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (CertificateChecks.Batch19953.u33_genTab_rep_0 0 (by norm_num))⟩
     · obtain ⟨-, ⟨j, hj, hj'⟩, -⟩ := u33X_closed i hi
-      exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (u33_genTab_rep 1 (by norm_num))⟩
+      exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (CertificateChecks.Batch19953.u33_genTab_rep_0 1 (by norm_num))⟩
     · obtain ⟨-, -, ⟨j, hj, hj'⟩, -⟩ := u33X_closed i hi
-      exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (u33_genTab_rep 2 (by norm_num))⟩
+      exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (CertificateChecks.Batch19953.u33_genTab_rep_0 2 (by norm_num))⟩
     · obtain ⟨-, -, -, ⟨j, hj, hj'⟩⟩ := u33X_closed i hi
       exact ⟨j, hj, by rw [← hj']; exact repL_mul hp u33_pi_rep⟩
 
@@ -263,7 +263,7 @@ theorem GomiExcU33.pCoreOf_inf_centralizer_ne_bot_of_mem_g2CG
       _ = k * (W * u33Pi * W⁻¹) * k⁻¹ := by rw [hc''W]
       _ = m * u33Pi * m⁻¹ := by dsimp [m]; group
   rw [hc_eq, inf_centralizer_conj hmJ]
-  rw [pCoreOf_map_of_injective 2 (MulAut.conj m).toMonoidHom (MulAut.conj m).injective]
+  rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 (MulAut.conj m).toMonoidHom (MulAut.conj m).injective]
   intro hbot
   exact GomiExcU33.pCoreOf_inf_centralizer_u33Pi_ne_bot
     ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj m).injective).mp hbot)
@@ -295,7 +295,7 @@ theorem gomiExcAutFixed_u33G :
     GomiExcU33.pCoreOf_inf_centralizer_ne_bot_of_mem_g2CG c.2 hcJ hc2
   intro hbot
   apply hne
-  rw [hmap, pCoreOf_map_of_injective 2 u33PresHom u33PresHom_injective, hbot]
+  rw [hmap, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 u33PresHom u33PresHom_injective, hbot]
   simp
 
 end CFSG.GroupTheory

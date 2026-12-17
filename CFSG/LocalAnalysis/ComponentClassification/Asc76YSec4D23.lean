@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XFinal
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +40,7 @@ theorem exists_normal_le_of_stronglyClosed (hgold : CFSG.Goldschmidt.TopStatemen
     (hcl : ∀ a ∈ A, ∀ g : G, g⁻¹ * a * g ∈ S → g⁻¹ * a * g ∈ A) :
     ∃ Q : Subgroup G, Q ≤ A ∧ Q.Normal ∧ IsPGroup 2 Q ∧ ∀ a ∈ A, a * a ∈ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := Asc76X.exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨P₀, hP₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hAP₀ : A ≤ (P₀ : Subgroup G) := hP₀ ▸ hAS
   obtain ⟨-, hGb, -⟩ := CFSG.Goldschmidt.milestone_of_topStatement hgold G P₀ A hAP₀ hAab
     (by rw [hP₀]; exact hcl)
@@ -136,8 +141,8 @@ theorem MinCounter.sec4W_normal_of_stronglyClosed (hgold : CFSG.Goldschmidt.TopS
   have hrotQ : ∀ L ∈ Ω, ∀ T V : Subgroup G, IsSylowOf 2 T L → IsDihedralRot V T →
       ∀ v ∈ V, v * v ∈ Q := by
     intro L hL T V hT hV v hv
-    obtain ⟨S₁, hS₁, hTS₁⟩ := exists_isSylowOf_le hT.isPGroup (le_top : T ≤ ⊤)
-    obtain ⟨k, -, hk⟩ := L26.IsSylowOf.exists_conj_mem hS hS₁
+    obtain ⟨S₁, hS₁, hTS₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT.isPGroup (le_top : T ≤ ⊤)
+    obtain ⟨k, -, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hS hS₁
     have hVk : AschbacherTightEmbedding.rightConjugate V k ≤ S := by
       intro y hy
       rw [mem_rightConjugate_iff] at hy
@@ -146,7 +151,7 @@ theorem MinCounter.sec4W_normal_of_stronglyClosed (hgold : CFSG.Goldschmidt.TopS
       rwa [e] at h1
     have hVW : AschbacherTightEmbedding.rightConjugate V k ≤ W :=
       le_sec4W hVk ((isRot_of hL hT hV).rightConjugate hΩ k)
-    have h1 := hsq _ (hVW (conj_mem_rightConjugate hv k))
+    have h1 := hsq _ (hVW (AschbacherTheorem3.conj_mem_rightConjugate hv k))
     have h2 := hQn.conj_mem _ h1 k
     have e : k * (k⁻¹ * v * k * (k⁻¹ * v * k)) * k⁻¹ = v * v := by group
     rwa [e] at h2
@@ -170,7 +175,7 @@ theorem MinCounter.sec4W_normal_of_stronglyClosed (hgold : CFSG.Goldschmidt.TopS
     have hzQ := hZQ K hK R U hR hU z hzU hzz
     have hzK : z ∈ K := hR.le (hU.le hzU)
     have hbot : oddCoreIn K ⊓ Q = ⊥ :=
-      eq_bot_of_isPGroup_of_odd (hQ2.to_le inf_le_right)
+      eq_bot_of_two_group_odd (hQ2.to_le inf_le_right)
         ((odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_left))
     have hcent : ∀ o ∈ oddCoreIn K, o * z = z * o := by
       intro o ho
@@ -185,7 +190,7 @@ theorem MinCounter.sec4W_normal_of_stronglyClosed (hgold : CFSG.Goldschmidt.TopS
       calc o * z = o * z * o⁻¹ * z⁻¹ * (z * o) := by group
         _ = z * o := by rw [h1, one_mul]
     have hle1 : oddCoreIn K ≤ normalizer ((zpowers z : Subgroup G) : Set G) := fun o ho =>
-      mem_normalizer_of_forall_mul_comm fun x hx => by
+      normalizer_of_commute fun x hx => by
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
         exact ((Commute.zpow_right (hcent o ho) n) :)
     have hle2 : normalizer ((zpowers z : Subgroup G) : Set G) ≤
@@ -217,9 +222,9 @@ theorem MinCounter.sec4W_normal_of_stronglyClosed (hgold : CFSG.Goldschmidt.TopS
           _ = z * g := by rw [h2]
       exact normalizer_le_normalizer_oddCoreIn K
         (Sec4.centralizer_le_normalizer (Assumption41.tightlyEmbedded hΩ hK) hzK hz1 hzz hgz)
-    have hle3 := le_oddCoreIn_of_le_normalizer hle1 hle2 (odd_card_oddCoreIn K)
+    have hle3 := AS81.Sec3SHat.le_oddCoreIn_of_odd hle1 hle2 (odd_card_oddCoreIn K)
     have hzP : IsPGroup 2 (zpowers z) :=
-      isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hzz)
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hzz)
     have hle4 := L26.lemma29 hzP ((zpowers_le).mpr (hQO z hzQ))
     have h2 : CFSG.Assembly.oddCore G = ⊥ := hΩ.oddCore
     rw [h2] at hle4

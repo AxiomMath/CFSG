@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YAG
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3Hyp
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFRelG
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YSetBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,11 +24,6 @@ private theorem y5_B_eq_closure {s : Setting3 G L} {e : Setting3.Ext s} (hH : F3
       centEl s.fr.S (s.fr.b₁ * s.fr.b₂) by
     rw [centIn, centEl, Subgroup.centralizer_closure]]
   exact hH.hLF.fact12.2.2.2.1
-
-private theorem commutator_swap_mem {H : Type*} [Group H] {D : Subgroup H} {x y : H}
-    (h : ⁅x, y⁆ ∈ D) : ⁅y, x⁆ ∈ D := by
-  rw [show ⁅y, x⁆ = (⁅x, y⁆)⁻¹ from (commutatorElement_inv x y).symm]
-  exact D.inv_mem h
 
 private theorem closure_sq_comm_le {H : Type*} [Group H] {D : Subgroup H} {T : Set H}
     (hN : ∀ x ∈ Subgroup.closure T, ∀ d ∈ D, x * d * x⁻¹ ∈ D)
@@ -177,12 +173,12 @@ private theorem y5_gen_comm {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp
   have hb1h0 : ⁅s.fr.b₁, s.fr.h₀⁆ ∈ cen s.fr.B := by rw [hsrel.b1h]; exact hzV
   have hb2h0 : ⁅s.fr.b₂, s.fr.h₀⁆ ∈ cen s.fr.B := by rw [hsrel.b2h]; exact hzV
   have hb1b2 : ⁅s.fr.b₁, s.fr.b₂⁆ ∈ cen s.fr.B := by rw [hsrel.b1b2]; exact h1V
-  have hb2b1 : ⁅s.fr.b₂, s.fr.b₁⁆ ∈ cen s.fr.B := commutator_swap_mem hb1b2
-  have hb1A : ⁅s.fr.b₁, s.fr.a₁ * s.fr.a₂⁆ ∈ cen s.fr.B := commutator_swap_mem hAb1
-  have hb2A : ⁅s.fr.b₂, s.fr.a₁ * s.fr.a₂⁆ ∈ cen s.fr.B := commutator_swap_mem hAb2
-  have hh0A : ⁅s.fr.h₀, s.fr.a₁ * s.fr.a₂⁆ ∈ cen s.fr.B := commutator_swap_mem hAh0
-  have hh0b1 : ⁅s.fr.h₀, s.fr.b₁⁆ ∈ cen s.fr.B := commutator_swap_mem hb1h0
-  have hh0b2 : ⁅s.fr.h₀, s.fr.b₂⁆ ∈ cen s.fr.B := commutator_swap_mem hb2h0
+  have hb2b1 : ⁅s.fr.b₂, s.fr.b₁⁆ ∈ cen s.fr.B := commutatorElement_mem_swap hb1b2
+  have hb1A : ⁅s.fr.b₁, s.fr.a₁ * s.fr.a₂⁆ ∈ cen s.fr.B := commutatorElement_mem_swap hAb1
+  have hb2A : ⁅s.fr.b₂, s.fr.a₁ * s.fr.a₂⁆ ∈ cen s.fr.B := commutatorElement_mem_swap hAb2
+  have hh0A : ⁅s.fr.h₀, s.fr.a₁ * s.fr.a₂⁆ ∈ cen s.fr.B := commutatorElement_mem_swap hAh0
+  have hh0b1 : ⁅s.fr.h₀, s.fr.b₁⁆ ∈ cen s.fr.B := commutatorElement_mem_swap hb1h0
+  have hh0b2 : ⁅s.fr.h₀, s.fr.b₂⁆ ∈ cen s.fr.B := commutatorElement_mem_swap hb2h0
   intro t ht t' ht'
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ht'
   rcases ht with rfl | rfl | rfl | rfl <;> rcases ht' with rfl | rfl | rfl | rfl
@@ -259,9 +255,6 @@ theorem y5_V_le_J {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   have homega' : cen s.fr.B = omega1 (thompsonSubgroup s.fr.B) := homega
   rw [homega', omega1]
   exact (Subgroup.closure_le _).mpr fun y hy => hy.1
-
-theorem y5_J_le_B (s : Setting3 G L) : thompsonSubgroup s.fr.B ≤ s.fr.B :=
-  CFSG.ambientMaxCardThompson_le s.fr.B
 
 theorem y5_J_conj (s : Setting3 G L) :
     ∀ x ∈ normalizer (s.fr.B : Set G), ∀ j ∈ thompsonSubgroup s.fr.B,
@@ -348,5 +341,34 @@ theorem y5_B_eq_J_sup {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
       rw [heq, sup_comm]
       exact Subgroup.mul_mem_sup hinv hmem
   · exact sup_le (y5_J_le_B s) (Subgroup.zpowers_le.mpr (y5_a12_mem_B hH))
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L} {e : Setting3.Ext s}
+
+public theorem y4_a12_order {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    orderOf (s.fr.a₁ * s.fr.a₂) = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact orderOf_eq_prime (y5_a12_sq hH)
+    (fun h1 => y5_a12_not_mem_J hH (h1 ▸ Subgroup.one_mem (thompsonSubgroup s.fr.B)))
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y54_phi_one_aux {c : Ctx5 G L} : f3phi c.s 1 = 1 := by
+  unfold f3phi
+  group
 
 end CFSG.OddStandard.HigherRank.YamadaG23

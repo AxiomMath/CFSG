@@ -393,3 +393,17 @@ theorem commContained_of_repCheck (hv : allValid τ = true) {a b : ℕ} {fs : Li
 end Field
 
 end CFSG.LieType.Chevalley.RootOps
+
+end
+
+namespace CFSG.Quasithin.A318P
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem eltElement_neg_simpleRoot
+    {τ : Tag} {K : Type} [Field K] (j : Fin τ.rank) (c : K) :
+    (rootOperatorFamily τ).eltElement (-simpleRoot τ j) c = yElement j c :=
+  Subtype.ext ((rootOperatorFamily τ).eltUnit_neg_simple j c)
+
+end CFSG.Quasithin.A318P

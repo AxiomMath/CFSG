@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.NQBlockTensorGL3
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.SteinbergBKNearMaximalElementaryRank
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,12 +52,6 @@ theorem le_axisT_of_count {B : Subgroup GL32} (hle : B ≤ sylowT) (hB : B ≠ �
   · exact le_axisT hle hsq hcomm h4 h4'
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_ne_zero_of_finite (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h0
-  have h := Subgroup.relIndex_mul_card H K
-  rw [h0, zero_mul] at h
-  exact (Nat.card_pos (α := ↥K)).ne h
 
 theorem simpleSourceTensorEquality_of
     (hTA : SimpleSourceTensorAction) : SimpleSourceTensorEquality := by
@@ -113,9 +111,9 @@ theorem simpleSourceTensorEquality_of
     exact (mem_normalizer_iff.mp (hSW (le_sup_left (a := Y) hy)) _).mp (W.inv_mem hw)
   have hUT : U ≤ T := (hUW.trans hWR).trans hRT
   have hTU : T ≤ normalizer (U : Set G) := fun t ht =>
-    mem_normalizer_commutator (hTW ht) (hHY (hTH ht))
+    mem_normalizer_commutator_of_mem (hTW ht) (hHY (hTH ht))
   have hSU : S ≤ normalizer (U : Set G) := fun s hs =>
-    mem_normalizer_commutator (hSW hs) (sup_le le_normalizer (hRH.trans hHY) hs)
+    mem_normalizer_commutator_of_mem (hSW hs) (sup_le le_normalizer (hRH.trans hHY) hs)
   set F := S ⊓ centralizer (W : Set G) with hFdef
   have hθconj : ∀ (s : ↥S) (u : ↥U),
       Multiplicative.toAdd (θ ⟨_, (mem_normalizer_iff.mp (hSU s.2) u).mp u.2⟩) =
@@ -129,7 +127,7 @@ theorem simpleSourceTensorEquality_of
     have h2 := (hρker _).mp h1
     have e : (s : G) = a * (a⁻¹ * s) := by group
     rw [e]
-    exact mul_mem (mem_sup_right ha) (mem_sup_left ⟨S.mul_mem (S.inv_mem
+    exact mul_mem (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left ⟨S.mul_mem (S.inv_mem
       (le_sup_right (a := Y) (map_subtype_le A ha))) s.2, h2⟩)
   have hWel : CFSG.IsElementaryAbelian 2 ↥W := isElementaryAbelian_of_le_omegaOneCenterOf hWZ
   have : (W.subgroupOf R).Normal :=
@@ -243,7 +241,7 @@ theorem simpleSourceTensorEquality_of
     rw [hcardU, hcardC] at hr
     have hrW : (centralizer (B' : Set G)).relIndex U ≤ 2 * Nat.card ↥((B'.subgroupOf S).map ρ) := by
       calc (centralizer (B' : Set G)).relIndex U ≤ (centralizer (B' : Set G)).relIndex W :=
-            Subgroup.relIndex_le_of_le_right hUW (relIndex_ne_zero_of_finite _ _)
+            Subgroup.relIndex_le_of_le_right hUW (Stroth.s1_relIndex_ne_zero _ _)
         _ = 2 ^ d := hrelW
         _ ≤ 2 ^ (1 + e) := Nat.pow_le_pow_right (by norm_num) hde
         _ = 2 * Nat.card ↥((B'.subgroupOf S).map ρ) := by rw [hcardB, pow_add, pow_one]
@@ -264,14 +262,14 @@ theorem simpleSourceTensorEquality_of
     (normalizer_le_normalizer_nqHigherThompson hJP hPR).trans hJM
   have hFn : ∀ g ∈ S, ∀ f ∈ F, g * f * g⁻¹ ∈ F := fun g hg f hf =>
     ⟨S.mul_mem (S.mul_mem hg hf.1) (S.inv_mem hg),
-      conj_mem_centralizer_of_normalizer (hSW hg) hf.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSW hg) hf.2⟩
   have hfwd : ∀ (y : G) (hy : y ∈ Y),
       ρ ⟨y, le_sup_left (a := Y) hy⟩ ∈ normalizer (axisT : Set GL32) →
         ∀ p ∈ F ⊔ A', y * p * y⁻¹ ∈ F ⊔ A' := by
     intro y hy hN p hp
     have hyS : y ∈ S := le_sup_left (a := Y) hy
     have hle : F ⊔ A' ≤ (F ⊔ A').comap (MulAut.conj y).toMonoidHom := by
-      refine sup_le (fun f hf => mem_sup_left (hFn y hyS f hf)) (fun a ha => ?_)
+      refine sup_le (fun f hf => Subgroup.mem_sup_left (hFn y hyS f hf)) (fun a ha => ?_)
       change y * a * y⁻¹ ∈ F ⊔ A'
       have haS : a ∈ S := le_sup_right (a := Y) (map_subtype_le A ha)
       have hyaS : y * a * y⁻¹ ∈ S := S.mul_mem (S.mul_mem hyS haS) (S.inv_mem hyS)
@@ -289,7 +287,7 @@ theorem simpleSourceTensorEquality_of
   have hYN : ∀ (y : G) (hy : y ∈ Y),
       ρ ⟨y, le_sup_left (a := Y) hy⟩ ∈ normalizer (axisT : Set GL32) → y ∈ M := by
     intro y hy hyN
-    refine hNP (mem_normalizer_of_conj_mem (hfwd y hy hyN) fun p hp => ?_)
+    refine hNP (mem_normalizer_of_both (hfwd y hy hyN) fun p hp => ?_)
     have hyN' : ρ ⟨y⁻¹, le_sup_left (a := Y) (Y.inv_mem hy)⟩ ∈ normalizer (axisT : Set GL32) := by
       have e : (⟨y⁻¹, le_sup_left (a := Y) (Y.inv_mem hy)⟩ : ↥S) =
           (⟨y, le_sup_left (a := Y) hy⟩)⁻¹ := rfl

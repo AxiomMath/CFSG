@@ -22,31 +22,6 @@ private theorem commutator_conj_eq_of_commute {y r z : G} (hyz : y * z = z * y) 
   rw [e, hconj]
   group
 
-omit [Finite G] in
-private theorem le_normalizer_commutator_self (A Z : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⁅A, Z⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ A, ∀ d ∈ ⁅A, Z⁆, g * d * g⁻¹ ∈ ⁅A, Z⁆ := by
-    intro g hg
-    have hle : ⁅A, Z⁆ ≤ (⁅A, Z⁆).comap (MulAut.conj g).toMonoidHom := by
-      refine Subgroup.commutator_le.mpr fun a ha z hz => ?_
-      rw [Subgroup.mem_comap]
-      show g * ⁅a, z⁆ * g⁻¹ ∈ ⁅A, Z⁆
-      have e : g * ⁅a, z⁆ * g⁻¹ = ⁅g * a, z⁆ * ⁅g, z⁆⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, inv_inv]
-        group
-      rw [e]
-      exact mul_mem (Subgroup.commutator_mem_commutator (mul_mem hg ha) hz)
-        (inv_mem (Subgroup.commutator_mem_commutator hg hz))
-    intro d hd
-    exact hle hd
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  constructor
-  · exact key g hg d
-  · intro hd
-    simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hd
-
 private theorem exists_commute_mul_of_commutator_le {X Q : Subgroup G} {c : G}
     (hc3 : orderOf c = 3) (hX3 : ¬ 3 ∣ Nat.card X) (hQX : Q ≤ X)
     (hcQ : c ∈ Subgroup.normalizer (Q : Set G))
@@ -160,7 +135,7 @@ theorem MinCex.not_commutator_le {X : Subgroup G} (hX : MinCex A M H c X)
   have hN : X ≤ Subgroup.normalizer
       ((⁅CFSG.Open.pCoreOf 2 (H ⊓ M), Subgroup.zpowers c⁆ : Subgroup G) : Set G) := by
     rw [← hEq]
-    exact le_normalizer_commutator_self X (Subgroup.zpowers c)
+    exact le_normalizer_commutator_left' X (Subgroup.zpowers c)
   exact hX.not_le (hN.trans hR)
 
 end CFSG.RankThree.PartTwo.Sec18.Item187Proof

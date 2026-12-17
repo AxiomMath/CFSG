@@ -24,7 +24,7 @@ theorem exists_rootSL2_neg_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
   have hβ' : IsRoot τ (-β) := IsRoot.neg hβ
   have hinj := rootSL2_injective_of_field (τ := τ) (K := L) β
   have hR : (rootSL2 τ L (-β)).range = (rootSL2 τ L β).range := by
-    rw [range_rootSL2_of_isRoot hβ', range_rootSL2_of_isRoot hβ, neg_neg, sup_comm]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ', ComponentClassification.ExcSelector.range_rootSL2_eq hβ, neg_neg, sup_comm]
   have hrange : ∀ A : SL2 L, rootSL2 τ L (-β) A ∈ (rootSL2 τ L β).range := fun A =>
     hR ▸ ⟨A, rfl⟩
   let T : SL2 L →* SL2 L := (MonoidHom.ofInjective hinj).symm.toMonoidHom.comp
@@ -175,7 +175,7 @@ theorem exists_twist_antidiag (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card
   set q := Nat.card K with hq
   have hq2 : 2 ≤ q := Finite.one_lt_card
   have hqL : (q : L) = 0 := by
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card] at h
     have h2 := congrArg (algebraMap K L) h
     rwa [map_natCast, map_zero] at h2

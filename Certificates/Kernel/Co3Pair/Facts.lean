@@ -6,6 +6,7 @@ public import Certificates.Data.Co3PairSize
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 import CFSG.Certificates.Kernel.RouteP.TextSplit
+import CFSG.Shared.Certificates.Kernel.Sporadic.Co3.C
 
 public section
 
@@ -19,8 +20,6 @@ open CFSG.RankThree.Native
 
 theorem keys_eq : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.keys =
     co3ChainBaseArr.toList := by decide +kernel
-
-theorem hkeys : ∀ p ∈ co3ChainBaseArr.toList, p < 276 := by decide +kernel
 
 theorem utf8ByteSize_ascii : ∀ {l : List Char}, (∀ c ∈ l, c.toNat < 128) →
     (String.ofList l).utf8ByteSize = l.length
@@ -52,10 +51,6 @@ theorem perm_eq {k : Nat} (hk : k < 6) : pumpPerm k = unpack 276 9 (PTN.L k) := 
   rw [CFSG.KS.SporSch.PF2.hexAt_append_left _ _ _ _ (by rw [size_eq]; omega)]
 
 theorem pP {k : Nat} (hk : k < 6) : permB 276 9 (PTN.L k) = true := Orb.allN_iff.1 kPerm k hk
-
-theorem and3 {a b c : Bool} (h : (a && b && c) = true) : a = true ∧ b = true ∧ c = true := by
-  simp only [Bool.and_eq_true] at h
-  exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem eA : Nat.beq EA.ng 2 = true ∧ Nat.beq EA.N 1215 = true ∧
     allN 2 (fun k => Nat.beq (EA.G k) (PTN.L (2 + k))) = true := and3 kEA
@@ -93,12 +88,12 @@ theorem pBG : ∀ k < EB.ng, permB 276 9 (EB.G k) = true := by
 
 theorem pairASize_eq : pairASize () = 1215 := by
   unfold pairASize
-  rw [keys_eq, (enum_of bindA pAG EA.ok hkeys kEAkeys
+  rw [keys_eq, (enum_of bindA pAG EA.ok KernelCo3Tw.base_lt kEAkeys
     (by rw [Nat.eq_of_beq_eq_true eA.2.1]; norm_num)).2.1, Nat.eq_of_beq_eq_true eA.2.1]
 
 theorem pairBSize_eq : pairBSize () = 14580 := by
   unfold pairBSize
-  rw [keys_eq, (enum_of bindB pBG EB.ok hkeys kEBkeys
+  rw [keys_eq, (enum_of bindB pBG EB.ok KernelCo3Tw.base_lt kEBkeys
     (by rw [Nat.eq_of_beq_eq_true eB.2.1]; norm_num)).2.1, Nat.eq_of_beq_eq_true eB.2.1]
 
 end CertificateChecks.KernelCo3Pair

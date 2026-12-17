@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Sp4
 public import CFSG.Quasithin.Vol2.Ch10SecKHK3A
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFourSylow
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4D
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -17,39 +21,6 @@ open Matrix CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open CFSG.Open (pCoreOf)
 
 variable {K : Type} [Field K]
-
-theorem exists_sl2_mulVec_eq_single {u : Fin 2 → K} (hu : u ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K, (g : Matrix (Fin 2) (Fin 2) K) *ᵥ ![1, 0] = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := by
-      intro h1
-      apply hu
-      ext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl2_mulVec_eq {u v : Fin 2 → K} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K, (g : Matrix (Fin 2) (Fin 2) K) *ᵥ u = v := by
-  obtain ⟨a, ha⟩ := exists_sl2_mulVec_eq_single hu
-  obtain ⟨b, hb⟩ := exists_sl2_mulVec_eq_single hv
-  refine ⟨b * a⁻¹, ?_⟩
-  have h1 : ((a⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ u =
-      ![1, 0] := by
-    rw [← ha, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hb]
-
-theorem sl_mul_inv (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    (A : Matrix (Fin 2) (Fin 2) K) *
-      ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 theorem spLevi_one_mul_tau_mul_inv (A : Matrix.SpecialLinearGroup (Fin 2) K)
     {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) :
@@ -66,12 +37,7 @@ theorem spLevi_one_mul_tau_mul_inv (A : Matrix.SpecialLinearGroup (Fin 2) K)
       from coe_tau _, fromBlocks_multiply,
     fromBlocks_multiply]
   simp only [Matrix.mul_one, Matrix.mul_zero, add_zero, Matrix.zero_mul, zero_add]
-  rw [sl_mul_inv, ← transpose_mul, sl_mul_inv, transpose_one]
-
-theorem coe_sl_inv (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      (A : Matrix (Fin 2) (Fin 2) K)⁻¹ :=
-  (Matrix.inv_eq_right_inv (sl_mul_inv A)).symm
+  rw [coe_mul_inv_SL, ← transpose_mul, coe_mul_inv_SL, transpose_one]
 
 theorem tau_mem_Q2 (j : Fin 2) {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) :
     tau hC ∈ Q2 K j :=
@@ -84,7 +50,7 @@ theorem eq_spLevi_mul_tau [Finite K] (n : ↥(perfectCore (Q2 K 1))) :
   refine ⟨C, hC, statedSp_ext ?_⟩
   show spMat (n : StatedSp 2 K) = spMat (spLevi 1 (blkN 1 n) * tau hC)
   rw [h, blockMat_eq_mul, spMat_mul, spMat_leviSp_one,
-    show spMat (tau hC) = fromBlocks 1 C 0 1 from coe_tau hC, coe_sl_inv]
+    show spMat (tau hC) = fromBlocks 1 C 0 1 from coe_tau hC, OddStandard.SmallF3.Omega.sec12S8Mod_tora_coe_inv]
 
 theorem mul_tau_mul_inv_of_mem [Finite K] (n : ↥(perfectCore (Q2 K 1)))
     {D : Matrix (Fin 2) (Fin 2) K} (hD : Dᵀ = D) :
@@ -289,11 +255,6 @@ theorem mul_mul_transpose_diag (g D : Matrix (Fin 2) (Fin 2) K) (hD : D 1 0 = D 
   simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply, hD]
   linear_combination (g i 0 * g i 1 * D 0 1) * h2
 
-omit [CharP K 2] in
-theorem exists_sq_eq [CharP K 2] (a : K) : ∃ r : K, r ^ 2 = a := by
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨r, by rw [sq, hr]⟩
-
 theorem le_closure_conj_sup_cOne (hK4 : ∃ s : Finset K, s.card = 4) {v : StatedSp 2 K}
     (hv : v ∈ pCoreOf 2 (perfectCore (Q2 K 1))) (hvC : v ∉ cOne K) :
     pCoreOf 2 (perfectCore (Q2 K 1)) ≤
@@ -406,12 +367,6 @@ theorem torusHom_mul_tau_mul_inv (t : Fin 2 → Kˣ) {D : Matrix (Fin 2) (Fin 2)
     simp [Matrix.mul_apply, diagonal_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
       fromBlocks_apply₂₁, fromBlocks_apply₂₂] <;> fin_cases i <;> fin_cases j <;> simp
 
-omit [Finite K] [CharP K 2] in
-theorem tau_zero : tau (transpose_zero (m := Fin 2) (n := Fin 2) (α := K)) = 1 := by
-  apply statedSp_ext
-  rw [coe_tau, fromBlocks_one]
-  rfl
-
 variable (K) in
 @[expose] noncomputable def xOne : Subgroup (StatedSp 2 K) :=
   (Vol2.Ch11.SecS.C11P9A.tSd K).map torusHom
@@ -464,7 +419,7 @@ theorem radicalData_one (hK4 : ∃ s : Finset K, s.card = 4) :
         · exact congrArg Units.val ht01.symm
       fin_cases i <;> fin_cases j <;> simp [hti] at hij ⊢ <;>
         exact (mul_eq_zero.1 (by linear_combination hij)).resolve_left hsq
-    rw [tau_congr hD (transpose_zero (m := Fin 2) (n := Fin 2) (α := K)) hD0, tau_zero]
+    rw [tau_congr hD (transpose_zero (m := Fin 2) (n := Fin 2) (α := K)) hD0, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.tau_zero]
 
 end Finite
 

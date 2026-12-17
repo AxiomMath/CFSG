@@ -120,7 +120,7 @@ theorem exists_ruNIso_of_conjData [Finite G] (hM : Sec3.SzR.MaskCoords L T R μ 
     rw [hx0, hc.fix_A]
     exact (thetaR_A1 hS _).1
   · intro hA
-    have hAR := A_le_R hM hA
+    have hAR := Sec3.SzR.MaskCoords.le hM hA
     have hκR : κ m.right ∈ R := by
       have : κ m.right = (θ' m.left)⁻¹ * (θ' m.left * κ m.right) := by group
       rw [this]

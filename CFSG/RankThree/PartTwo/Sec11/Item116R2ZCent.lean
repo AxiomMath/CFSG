@@ -2,17 +2,13 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.OutThreeCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 open Subgroup
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem centralizer_zpowers_eq_centralizer_singleton {G : Type*} [Group G] (g : G) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem map_mk_centralizer_eq {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (hN : ¬ 3 ∣ Nat.card N) {d : X} (hd3 : d ^ 3 = 1) :
@@ -25,8 +21,8 @@ theorem map_mk_centralizer_eq {X : Type} [Group X] [Finite X] (N : Subgroup X) [
     exact orderOf_dvd_of_pow_eq_one hd3
   have hcen := CFSG.Semidihedral.Local.map_centralizer_eq_of_coprime 3 N hN
     (Subgroup.zpowers d) hA
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq_centralizer_singleton,
-    centralizer_zpowers_eq_centralizer_singleton] at hcen
+  rw [MonoidHom.map_zpowers, centralizer_zpowers_om,
+    centralizer_zpowers_om] at hcen
   exact hcen
 
 theorem mem_sylow_centralizer_of_pow_three {X : Type} [Group X] [Finite X] {d : X} (hd3 : d ^ 3 = 1)
@@ -174,7 +170,7 @@ theorem card_map_mk_sylow {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.No
   have hfac : (Nat.card (Subgroup.centralizer ({d} : Set X))).factorization 3 =
       (Nat.card (Subgroup.centralizer ({(QuotientGroup.mk d : X ⧸ N)} : Set (X ⧸ N)))).factorization 3 +
         (Nat.card ↥(Subgroup.centralizer ({d} : Set X) ⊓ N)).factorization 3 := by
-    rw [← hCimg, Nat.factorization_mul ha hb, Finsupp.add_apply]
+    rw [← hCimg, Nat.factorization_mul ha hb, add_apply]
   refine ⟨?_, hPbot⟩
   rw [hPimg, hPcard, hfac, hbz, Nat.add_zero]
 

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFinI
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlanePrimary
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneFactors
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -35,7 +41,7 @@ theorem h3_irreducible (hK : Nat.card K = 2) [Finite K] : Irreducible (h3 K) := 
   refine irreducible_of_degree_le_three_of_not_isRoot (by rw [h3_natDegree]; simp) ?_
   intro a ha
   have h11 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK a with rfl | rfl
   · simp [h3, IsRoot] at ha
   · simp [h3, IsRoot, h11] at ha
 
@@ -226,7 +232,7 @@ theorem commute_of_fix_pull (hK : Nat.card K = 2) {x b q : StatedSp m K} (hx3 : 
   have hxq : spEnd x * spEnd q = spEnd q * spEnd x := (spEnd_comm_iff.mp hqx).symm
   have hxb : spEnd x * spEnd b = spEnd b * spEnd x := (spEnd_comm_iff.mp hbx).symm
   have hx3' : spEnd x ^ 3 = 1 := spEnd_pow hx3
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   rw [spEnd_mul, spEnd_mul]
   apply LinearMap.ext
   intro v
@@ -310,7 +316,7 @@ theorem coreII (hK : Nat.card K = 2) (hm : 5 ≤ m) {Ã : Subgroup (StatedSp m K
         3 ^ 3 ≤ Nat.card (Ã ⊓ Q : Subgroup (StatedSp m K))) := by
   classical
   have := finite_statedSp_group (K := K) (m := m)
-  have := finite_units_end (K := K) (V := Fin m ⊕ Fin m → K)
+  have := finite_endUnits (k := K) (S := Fin m ⊕ Fin m → K)
   have hx3 : x ^ 3 = 1 := hÃ.2 x hx
   set Xg : Subgroup (Module.End K (Fin m ⊕ Fin m → K))ˣ := Ã.map (spLin m K) with hXg
   have hXiso := isoSetup_map hÃ
@@ -326,7 +332,7 @@ theorem coreII (hK : Nat.card K = 2) (hm : 5 ≤ m) {Ã : Subgroup (StatedSp m K
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) + finrank K (LinearMap.range (spEnd x - 1)) =
       2 * m := by
     have h := Submodule.finrank_add_eq_of_isCompl (isCompl_fix_rng hx3')
-    rw [finrank_spSpace m] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space m] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd x - 1)) = spFixedDim x := by
     rw [← blocks.fixed_eq]
@@ -373,7 +379,7 @@ theorem coreII (hK : Nat.card K = 2) (hm : 5 ≤ m) {Ã : Subgroup (StatedSp m K
           (by rw [← Units.val_pow_eq_pow_val, hx3', Units.val_one]) hw (hxm w hw))
       exact rng_ne_bot hx₁ hbot
     obtain ⟨-, hall⟩ := lemII hK spForm_nondegenerate spForm_isAlt.isRefl hXiso hx₀ hx₁ (n := m)
-      (by omega) (finrank_spSpace m) hcardX hT0 hTiso hTX hXm
+      (by omega) (GroupTheory.WeirSylow.finrank_quadPlus_space m) hcardX hT0 hTiso hTX hXm
     have hfixVp : ∀ b ∈ Ã, ∀ u ∈ LinearMap.ker (spEnd x - 1), spEnd b u = u :=
       fun b hb u hu => hall (spLin m K b) ⟨b, hb, rfl⟩ u hu
     have h3le := card_le_three_mul_inf_pull hK hÃ hx hx1 blocks hfixVp

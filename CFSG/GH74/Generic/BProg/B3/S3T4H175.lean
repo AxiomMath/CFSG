@@ -7,6 +7,9 @@ public import CFSG.GH74.Generic.BProg.B2.Thm2AssemblyC3
 public import CFSG.GH74.Generic.BProg.B2.Prop31
 public import CFSG.GH74.Generic.BProg.B2.ListedG5
 public import CFSG.GH74.Generic.BProg.B2.T4OutComm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -69,7 +72,7 @@ theorem mk_mem_centralizer_barIn {M K : Subgroup G} (hKM : K ≤ M)
 theorem eq_one_of_central_sup {X : Type} [Group X] {L₁ L₂ : Subgroup X}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h1 : center ↥L₁ = ⊥) (h2 : center ↥L₂ = ⊥)
     {z : X} (hz : z ∈ L₁ ⊔ L₂) (hzc : ∀ w ∈ L₁ ⊔ L₂, w * z = z * w) : z = 1 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (B2.Thm2AssemblyC3.mem_sup_iff hc).1 hz
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hz
   have ha1 : a = 1 := by
     have hmem : (⟨a, ha⟩ : ↥L₁) ∈ center ↥L₁ := by
       rw [Subgroup.mem_center_iff]
@@ -120,8 +123,8 @@ theorem eq_one_or_eq_of_swap {X : Type} [Group X] [Finite X] {t g : X} {L₁ L�
       Subgroup.commutator_eq_bot_iff_le_centralizer.1
         ((CFSG.LocalCores.distinct_components_commute hL₁ hL₂).resolve_left hne)
     exact (Subgroup.mem_centralizer_iff.1 (hle ha) b hb).symm
-  have hZ1 : center ↥L₁ = ⊥ := B2.Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hL₁.1 hs₁
-  have hZ2 : center ↥L₂ = ⊥ := B2.Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hL₂.1 hs₂
+  have hZ1 : center ↥L₁ = ⊥ := L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₁.1 hs₁
+  have hZ2 : center ↥L₂ = ⊥ := L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₂.1 hs₂
   have hcap : L₁ ⊓ L₂ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -199,7 +202,7 @@ theorem eq_one_or_eq_of_swap {X : Type} [Group X] [Finite X] {t g : X} {L₁ L�
       rw [hconjt g' b hg't, hcentL₁ _ (h21 b hb), htwice]
     have hcomm : ∀ w ∈ L₁ ⊔ L₂, w * g' = g' * w := by
       intro w hw
-      obtain ⟨a, ha, b, hb, rfl⟩ := (B2.Thm2AssemblyC3.mem_sup_iff hc).1 hw
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hw
       have e1 : g' * a = a * g' := by
         calc g' * a = g' * a * g'⁻¹ * g' := by group
           _ = a * g' := by rw [hcentL₁ a ha]
@@ -216,7 +219,7 @@ theorem eq_one_or_eq_of_swap {X : Type} [Group X] [Finite X] {t g : X} {L₁ L�
       rw [hFit] at hw
       exact hcomm w hw
     exact eq_one_of_central_sup hc hZ1 hZ2 hg'F hcomm
-  have hcompg := CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent
+  have hcompg := LocalCores.isComponent_map_mulEquiv
     (MulAut.conj g) hL₁
   have hmemmap : ∀ a ∈ L₁, g * a * g⁻¹ ∈ L₁.map (MulAut.conj g).toMonoidHom :=
     fun a ha => ⟨a, ha, by simp⟩
@@ -275,9 +278,9 @@ theorem shapeS3_barIn {M K : Subgroup G} (hKM : K ≤ M) (hq : IsQuasisimple ↥
     rintro ⟨y, m, hm, rfl⟩
     exact ⟨⟨m, hm⟩, rfl⟩
   have hker : φ.ker ≤ pPrimeCore 2 ↥K :=
-    (MonoidHom.ker_codRestrict _ _ _).le.trans (B2.Prop31.ker_le_pPrimeCore hKM)
+    (MonoidHom.ker_codRestrict _ _ _).le.trans (ComponentClassification.FooteLit.ker_le_pPrimeCore hKM)
   obtain ⟨Z, hZ, hodd, ⟨e⟩⟩ := B2.Prop31.exists_odd_quotient_equiv φ hφs hker
-  exact ⟨Z, B2.Prop31.normal_le_center_of_odd hq hZ hodd, hodd, hZ, S3T2.qShape3_of_mulEquiv e h3⟩
+  exact ⟨Z, Quasithin.Gold14610.normal_le_center_of_odd hq hZ hodd, hodd, hZ, B2.T4.T4ElimAssembly.qShape3_of_equiv e h3⟩
 
 theorem exists_shape_barIn {M K : Subgroup G} (hKM : K ≤ M) (hq : IsQuasisimple ↥(barIn M K))
     (h3 : QShape3 (↥K ⧸ pPrimeCore 2 ↥K)) :
@@ -300,7 +303,7 @@ theorem barIn_nonabelian {x : G} {M K H : Subgroup G}
   have hsolvK : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKM)
       (Subgroup.inclusion_injective hKM)
-  exact B2.GHTrichotomy.not_isSolvable_of_isQuasisimple (TwoThin.isQuasisimple_hat hK)
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable (TwoThin.isQuasisimple_hat hK)
     inferInstance
 
 end S3T4

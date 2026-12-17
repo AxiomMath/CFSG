@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.RoadmapFiveSz
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductions
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

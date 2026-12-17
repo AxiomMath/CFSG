@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45U3Group
 public import CFSG.Quasithin.Background.SmithCurtisMain
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,14 +49,6 @@ theorem wJs_liftable :
 
 theorem nWJ_simple (i : Fin 1) : (nWJ (cs1.simple i) : suJ K s) = wJs :=
   cs1.lift_apply_simple wJs_liftable i
-
-omit [CharP K 2] in
-theorem one_le_s (hK : Nat.card K = (2 ^ s) ^ 2) : 1 ≤ s := by
-  rcases Nat.eq_zero_or_pos s with rfl | h
-  · have := Finite.one_lt_card (α := K)
-    rw [hK] at this
-    simp at this
-  · exact h
 
 open Classical in
 @[expose] noncomputable def phiJ (hK : Nat.card K = (2 ^ s) ^ 2) (x : suJ K s) : suJ K s :=
@@ -165,7 +158,7 @@ theorem UJ_ne_bot (hK : Nat.card K = (2 ^ s) ^ 2) : UJ K s ≠ ⊥ := by
   intro h
   have h1 := card_UJ hK
   rw [h, Subgroup.card_bot] at h1
-  have := one_le_s hK
+  have := StandardType.ClassicalPosition.fePSU_f_pos hK
   have h2 : 1 < (2 ^ s) ^ 3 := Nat.one_lt_pow (by norm_num) (Nat.one_lt_two_pow (by omega))
   omega
 
@@ -278,7 +271,7 @@ theorem splitOver_HJ (hK : Nat.card K = (2 ^ s) ^ 2) (k : Type*) [Field k] [Alge
 omit [CharP K 2] in
 theorem odd_card_norm_fiber (hK : Nat.card K = (2 ^ s) ^ 2) {t : K} (ht : t ^ 2 ^ s = t) :
     Odd (Nat.card {a : K // a * a ^ 2 ^ s = t}) := by
-  have hs := one_le_s hK
+  have hs := StandardType.ClassicalPosition.fePSU_f_pos hK
   have hq0 : 2 ^ s ≠ 0 := pow_ne_zero _ two_ne_zero
   by_cases ht0 : t = 0
   · subst ht0

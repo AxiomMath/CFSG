@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Helpers
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -55,42 +62,13 @@ section Products
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_iff_of_le_normalizer {N H : Subgroup G}
-    (hLE : H ≤ Subgroup.normalizer (N : Set G)) {k : G} :
-    k ∈ N ⊔ H ↔ ∃ n ∈ N, ∃ h ∈ H, k = n * h := by
-  have := Subgroup.coe_mul_of_right_le_normalizer_left N H hLE
-  rw [← SetLike.mem_coe, this]
-  exact ⟨fun ⟨n, hn, h, hh, e⟩ => ⟨n, hn, h, hh, e.symm⟩,
-    fun ⟨n, hn, h, hh, e⟩ => ⟨n, hn, h, hh, e.symm⟩⟩
-
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set G) :=
-  le_normalizer_of_conj_mem fun b hb a ha => by
-    have : b * a * b⁻¹ = a := by rw [← h a ha b hb]; group
-    rw [this]; exact ha
-
-theorem unique_decomp {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a a' b b' : G} (ha : a ∈ A)
-    (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a ∈ A ⊓ B := by
-    refine ⟨A.mul_mem (A.inv_mem ha') ha, ?_⟩
-    have : a'⁻¹ * a = b' * b⁻¹ := by
-      have : a = a' * b' * b⁻¹ := by rw [← h]; group
-      rw [this]; group
-    rw [this]
-    exact B.mul_mem hb' (B.inv_mem hb)
-  rw [hAB, Subgroup.mem_bot] at h1
-  have e1 : a = a' := (inv_mul_eq_one.1 h1).symm
-  refine ⟨e1, ?_⟩
-  rw [e1] at h
-  exact mul_left_cancel h
-
 theorem mem_sup_zpowers_of_sq_eq_one {R : Subgroup G} {t : G}
     (hn : t ∈ Subgroup.normalizer (R : Set G)) (ht : t ^ 2 = 1) {k : G}
     (hk : k ∈ R ⊔ Subgroup.zpowers t) : k ∈ R ∨ ∃ r ∈ R, k = r * t := by
   have hle : Subgroup.zpowers t ≤ Subgroup.normalizer (R : Set G) := Subgroup.zpowers_le.2 hn
-  obtain ⟨r, hr, w, hw, rfl⟩ := (mem_sup_iff_of_le_normalizer hle).1 hk
+  obtain ⟨r, hr, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hle).1 hk
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  rcases zpow_of_sq_eq_one ht j with h | h
+  rcases zpow_sq_eq ht j with h | h
   · left; rw [h, mul_one]; exact hr
   · right; exact ⟨r, hr, by rw [h]⟩
 
@@ -131,22 +109,22 @@ theorem actsRegularlyOn_sup_of_prod {D D' Z Z' : Subgroup G}
     by_cases hz1 : z' = 1
     · subst hz1; simp
     · exact (hD.1 d hd z' ⟨hz', hz1⟩).1
-  have hDN : D ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_conj_mem fun d hd z hz => by
+  have hDN : D ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_forall_conj fun d hd z hz => by
     have h := hDZ d⁻¹ (D.inv_mem hd) z hz
     rw [inv_inv] at h
     rw [h]; exact hz
-  have hDN' : D ≤ Subgroup.normalizer (Z' : Set G) := le_normalizer_of_conj_mem fun d hd z hz => by
+  have hDN' : D ≤ Subgroup.normalizer (Z' : Set G) := le_normalizer_of_forall_conj fun d hd z hz => by
     have := hN2 d⁻¹ (D.inv_mem hd) z hz
     simpa using this
-  have hD'N : D' ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_conj_mem fun d hd z hz => by
+  have hD'N : D' ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_forall_conj fun d hd z hz => by
     have := hN1 d⁻¹ (D'.inv_mem hd) z hz
     simpa using this
-  have hD'N' : D' ≤ Subgroup.normalizer (Z' : Set G) := le_normalizer_of_conj_mem fun d hd z hz => by
+  have hD'N' : D' ≤ Subgroup.normalizer (Z' : Set G) := le_normalizer_of_forall_conj fun d hd z hz => by
     have h := hD'Z' d⁻¹ (D'.inv_mem hd) z hz
     rw [inv_inv] at h
     rw [h]; exact hz
-  have hD'D : D' ≤ Subgroup.normalizer (D : Set G) := le_normalizer_of_commute hcommD
-  have hZ'Z : Z' ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_commute hcommZ
+  have hD'D : D' ≤ Subgroup.normalizer (D : Set G) := le_normalizer_of_elementwise_commute hcommD
+  have hZ'Z : Z' ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_elementwise_commute hcommZ
   have hBN : D ⊔ D' ≤ Subgroup.normalizer ((Z ⊔ Z' : Subgroup G) : Set G) := by
     intro b hb
     have hbN : b ∈ Subgroup.normalizer (Z : Set G) ⊓ Subgroup.normalizer (Z' : Set G) := by
@@ -157,7 +135,7 @@ theorem actsRegularlyOn_sup_of_prod {D D' Z Z' : Subgroup G}
   have hBNZ : D ⊔ D' ≤ Subgroup.normalizer (Z : Set G) := sup_le hDN hD'N
   have hBNZ' : D ⊔ D' ≤ Subgroup.normalizer (Z' : Set G) := sup_le hDN' hD'N'
   have hdecW : ∀ w ∈ Z ⊔ Z', ∃ z ∈ Z, ∃ z' ∈ Z', w = z * z' := fun w hw =>
-    (mem_sup_iff_of_le_normalizer hZ'Z).1 hw
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZ'Z).1 hw
   have hact : ∀ d ∈ D, ∀ d' ∈ D', ∀ z ∈ Z, ∀ z' ∈ Z',
       (d * d')⁻¹ * (z * z') * (d * d') = (d'⁻¹ * z * d') * (d⁻¹ * z' * d) := by
     intro d hd d' hd' z hz z' hz'
@@ -203,11 +181,11 @@ theorem actsRegularlyOn_sup_of_prod {D D' Z Z' : Subgroup G}
       rintro rfl; apply huZ'; simpa using hz'
     have hz'1 : z' ≠ 1 := by
       rintro rfl; apply huZ; simpa using hz
-    obtain ⟨d, hd, d', hd', rfl⟩ := (mem_sup_iff_of_le_normalizer hD'D).1 hb
+    obtain ⟨d, hd, d', hd', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hD'D).1 hb
     rw [hact d hd d' hd' z hz z' hz'] at hbu
     have hz1' : d'⁻¹ * z * d' ∈ Z := hN1 d' hd' z hz
     have hz2' : d⁻¹ * z' * d ∈ Z' := hN2 d hd z' hz'
-    obtain ⟨e1, e2⟩ := unique_decomp hZZ' hz1' hz hz2' hz' hbu
+    obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul hZZ' hz1' hz hz2' hz' hbu
     have h1 := hD'.2.2 z ⟨hz, hz1⟩ d' hd' e1
     have h2 := hD.2.2 z' ⟨hz', hz'1⟩ d hd e2
     rw [h1, h2, mul_one]
@@ -302,12 +280,6 @@ section Orders2
 
 variable {G : Type*} [Group G]
 
-theorem card_eq_mul_of_relIndex {S T : Subgroup G} (hST : S ≤ T) :
-    Nat.card T = Nat.card S * S.relIndex T := by
-  have := Subgroup.card_mul_index (S.subgroupOf T)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hST).toEquiv] at this
-  exact this.symm
-
 theorem centralizer_le_normalizer_of_TI {Z : Subgroup G} (hTI : fusionIsTI Z) {z : G} (hz : z ∈ Z)
     (hz1 : z ≠ 1) : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (Z : Set G) := by
   intro g hg
@@ -373,29 +345,12 @@ section Small
 
 variable {G : Type*} [Group G]
 
-theorem exists_mem_ne_two {Z : Subgroup G} (h : 2 < Nat.card Z) (z : G) :
-    ∃ a ∈ Z, a ≠ 1 ∧ a ≠ z := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun a : Z => decide ((a : G) = 1)) := by
-    intro a b hab
-    simp only [decide_eq_decide] at hab
-    by_cases ha : (a : G) = 1
-    · have hb : (b : G) = 1 := hab.1 ha
-      exact Subtype.ext (ha.trans hb.symm)
-    · have hb : (b : G) ≠ 1 := fun hb => ha (hab.2 hb)
-      exact Subtype.ext ((hcon a a.2 ha).trans (hcon b b.2 hb).symm)
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
-
 theorem le_of_mem_sdiff {A B P : Subgroup G} (hAB : A ⊓ B = ⊥) (hA : 2 < Nat.card A)
     (hB : B ≠ ⊥) (hP : ∀ u, u ∈ A ⊔ B → u ∉ A → u ∉ B → u ∈ P) : A ≤ P := by
   intro a ha
   by_cases ha1 : a = 1
   · rw [ha1]; exact one_mem P
-  obtain ⟨a₂, ha₂, ha₂1, ha₂'⟩ := exists_mem_ne_two hA a⁻¹
+  obtain ⟨a₂, ha₂, ha₂1, ha₂'⟩ := CFSG.exists_mem_ne_two hA a⁻¹
   obtain ⟨⟨b, hb⟩, hb1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hB
   have hb1 : b ≠ 1 := fun h => hb1' (Subtype.ext h)
   have key : ∀ c ∈ A, c ≠ 1 → c * b ∈ P := by
@@ -419,9 +374,6 @@ theorem le_of_mem_sdiff {A B P : Subgroup G} (hAB : A ⊓ B = ⊥) (hA : 2 < Nat
   have e : a = ((a * a₂) * b) * (a₂ * b)⁻¹ := by group
   rw [e]
   exact P.mul_mem (key _ (A.mul_mem ha ha₂) h1) (P.inv_mem (key _ ha₂ ha₂1))
-
-theorem isElemAbelian_zpowers_of_sq_eq_one {z : G} (hz : z ^ 2 = 1) :
-    IsElemAbelian 2 (Subgroup.zpowers z) := CFSG.Open.isElemAbelian_zpowers hz
 
 end Small
 

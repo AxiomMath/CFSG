@@ -86,11 +86,6 @@ theorem exists_matrix_of_mem_inn_sup_diag (σ : K ≃+* K) (ι : MulAut (twisted
     simp only [mul_assoc, mul_inv_rev]
   exact h
 
-omit [Finite K] in
-theorem endHom_xE6_simple (i : Fin Tag.E6.rank) (c : K) :
-    endHom K (xE6 (Pi.single i 1) c) = xOp Tag.E6 K i c := by
-  rw [xE6, xPar_simple, endHom_eltElement, (rootOperatorFamily Tag.E6).elt_simple]
-
 theorem twistedE6_kernel_of_ne_corner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : ℓ ≠ 3) (hf : 1 ≤ f)
     (hcorner : ¬ (ℓ = 2 ∧ f = 3)) (hK : Nat.card K = ℓ ^ (2 * f))
     (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) (hη : orderOf η = 3) (ι : MulAut (twistedE6RootGroup K σ))
@@ -116,7 +111,7 @@ theorem twistedE6_kernel_of_ne_corner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : 
     have h1 := congrArg Units.val (hyR x (hfix x hxR))
     have h2 : (((twIncl σ x : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) :
         Module.End K (RootModule Tag.E6 K)) = xOp Tag.E6 K 3 c :=
-      (congrArg (endHom K) hxeq).trans (endHom_xE6_simple 3 c)
+      (congrArg (endHom K) hxeq).trans (ExcOuterLeOne.alperinEndHomXE6 3 c)
     rwa [Units.val_mul, Units.val_mul, h2] at h1
   have hc3all : ∀ t : K, (y : Module.End K (RootModule Tag.E6 K)) * xOp Tag.E6 K 3 t =
       xOp Tag.E6 K 3 t * (y : Module.End K (RootModule Tag.E6 K)) := by
@@ -134,14 +129,14 @@ theorem twistedE6_kernel_of_ne_corner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : 
   obtain ⟨t, hσt, hηt⟩ := exists_fixSigma_not_fixEta hS
   have hρ3 : permLattice TwistTag.E6.perm (Pi.single 3 1 : Fin Tag.E6.rank → ℤ) =
       Pi.single 3 1 := by decide
-  obtain ⟨x, hx⟩ := xPar_fixed_mem_twIncl_range σ (isRoot_single Tag.E6 (3 : Fin Tag.E6.rank))
+  obtain ⟨x, hx⟩ := ExcOuterLeOne.twE6_xPar_fixed_range σ (isRoot_single Tag.E6 (3 : Fin Tag.E6.rank))
     hρ3 hσt
   have hxfix : ι x = x := by
     refine twIncl_injective σ (Subtype.ext ?_)
     rw [hy x]
     have h2 : (((twIncl σ x : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) :
         Module.End K (RootModule Tag.E6 K)) = xOp Tag.E6 K 3 t :=
-      (congrArg (endHom K) hx).trans (endHom_xE6_simple 3 t)
+      (congrArg (endHom K) hx).trans (ExcOuterLeOne.alperinEndHomXE6 3 t)
     have hcomm : y * ((twIncl σ x : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =
         ((twIncl σ x : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) * y := by
       refine Units.ext ?_

@@ -7,6 +7,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiTheorem410StepC2
 import CFSG.GroupTheory.SylowIntersectionControl.GomiOverCore
 import CFSG.GroupTheory.SubnormalResidualTwo
 import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem Gomi410Cex.eq_conjClosure_sup (h : Gomi410Cex f hyp G) (hchar : CharTwo 
     exact inf_sup_pCoreOf_not_le hNG hNnormal hS hBN (IsGomi410Type.even_card h49 hB hBt)
   have hHne : H ≠ G := by
     rw [hHdef]; exact gomi410c_H_ne_s4c hT.2.1 hTG rfl hTnotQ
-  have hQS : pCoreOf 2 G ≤ S := CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hS
+  have hQS : pCoreOf 2 G ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf hS
   have hQleT : pCoreOf 2 G ≤ T := by rw [hTdef]; exact le_inf hQS le_sup_right
   have hTleH : T ≤ H := by rw [hHdef]; exact le_inf hTG Subgroup.le_normalizer
   have hQleH : pCoreOf 2 G ≤ H := hQleT.trans hTleH

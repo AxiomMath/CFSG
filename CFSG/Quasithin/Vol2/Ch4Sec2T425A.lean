@@ -49,7 +49,7 @@ theorem lemma_4_2_6_two (c : Inp425 G) :
       H ⊓ M = H ⊓ Subgroup.normalizer (perfectCore (L ⊓ H) : Set G) ∧
       (H ⊓ M).relIndex H = 2 := by
   have h28 := s.hypC28 c
-  obtain ⟨S, hS, hRS⟩ := A4.exists_isSylowTwoOf_ge h28.le_M h28.pgroup
+  obtain ⟨S, hS, hRS⟩ := Loc442Q.exists_sylowTwo_ge h28.le_M h28.pgroup
   have hF : oTwoFstarIn H ≤ H ⊓ M := le_inf (Subgroup.map_subtype_le _) s.le
   have hq : CFSG.IsQuasisimple (↥(perfectCore (L ⊓ H)) ⧸ CFSG.pCore 2 ↥(perfectCore (L ⊓ H))) := by
     obtain ⟨e⟩ := T4213.nonempty_modO2_equiv ((perfectCore_le _).trans inf_le_left)

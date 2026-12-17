@@ -7,6 +7,7 @@ import CFSG.Quasithin.Background.B6Basic
 import CFSG.Quasithin.Background.C1GNNotation
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped Pointwise
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {c : GNPairChoice Ω} {G S : Subgroup Ω}
-
-private theorem pCoreOf_le_pCoreOf_g45r {G H : Subgroup Ω} (hQH : pCoreOf 2 G ≤ H)
-    (hHG : H ≤ G) : pCoreOf 2 G ≤ pCoreOf 2 H :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQH
-    (hHG.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G)
 
 omit [Finite Ω] in
 theorem eq_top_of_isPGroup_quotient_of_twoResidual_eq {K : Subgroup Ω}
@@ -68,7 +63,7 @@ private theorem commutator_gomiV_eq_g45r {G H T X : Subgroup Ω}
     ⁅gomiV H, X⁆ = ⁅gomiV G, X⁆ := by
   have hQ_le_QH : pCoreOf 2 G ≤ pCoreOf 2 H := pCoreOf_le_pCoreOf_g45r hQH hHG
   have hWleV : gomiV H ≤ gomiV G := gomiV_le_gomiV_of_pCoreOf_le hcharG hHG hQH
-  have hVleP : gomiV G ≤ pCoreOf 2 G := CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _
+  have hVleP : gomiV G ≤ pCoreOf 2 G := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hPX : ⁅pCoreOf 2 H, X⁆ ≤ gomiV H := hX.commutator_pCoreOf_le
   have hXP : X ≤ Subgroup.normalizer (pCoreOf 2 H : Set Ω) :=
     hX.le.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
@@ -105,7 +100,7 @@ private theorem exists_singular_of_lt_g45r (h : GomiThm45Counterexample c G S)
   have hQH : pCoreOf 2 G ≤ H := le_sup_right.trans hJH
   have hGH : GomiHyp43 H := GomiHyp43.of_pCoreOf_le h.hyp43 hHG.le hQH
   have hJS : thompsonJ S ≤ S := B6.thompsonJ_le S
-  have hQS : pCoreOf 2 G ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf
+  have hQS : pCoreOf 2 G ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf
   have hP2 : IsPGroup 2 (thompsonJ S ⊔ pCoreOf 2 G : Subgroup Ω) :=
     h.isSylowTwoOf.2.1.to_le (sup_le hJS hQS)
   obtain ⟨T, hT, hPT⟩ := B6.exists_isSylowTwoOf_ge hP2 hJH
@@ -124,7 +119,7 @@ theorem isRegular_of_lt (h : GomiThm45Counterexample c G S) {H : Subgroup Ω} (h
 theorem eq_or_eq_of_mul_eq (h : GomiThm45Counterexample c G S) {H K : Subgroup Ω}
     (hSH : S ≤ H) (hSK : S ≤ K) (hHK : (H : Set Ω) * K = G) : H = G ∨ K = G := by
   have hJS : thompsonJ S ≤ S := B6.thompsonJ_le S
-  have hQS : pCoreOf 2 G ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf
+  have hQS : pCoreOf 2 G ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf
   have hJH : thompsonJ S ⊔ pCoreOf 2 G ≤ H := sup_le (hJS.trans hSH) (hQS.trans hSH)
   have hJK : thompsonJ S ⊔ pCoreOf 2 G ≤ K := sup_le (hJS.trans hSK) (hQS.trans hSK)
   have hHG : H ≤ G := fun x hx => by

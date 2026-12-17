@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODUnitaryTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,87 +105,6 @@ theorem herm_eq_zero_of_eigen' (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y)
   have h2 : (σ a * b - 1) * herm σ x y = 0 := by linear_combination h1
   exact (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hab)
 
-theorem herm_eq_zero_of_eigen (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hσζ : σ ζ = ζ⁻¹)
-    (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y) {x y : Fin n → K} {i i' : ℕ} (hi : i < p)
-    (hi' : i' < p) (hne : i ≠ i') (hx : S x = ζ ^ i • x) (hy : S y = ζ ^ i' • y) :
-    herm σ x y = 0 := by
-  have h1 := hS x y
-  rw [hx, hy, herm_smul_left, herm_smul_right, map_pow, hσζ] at h1
-  by_contra h0
-  have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne'
-  have h2 : ζ ^ i' * herm σ x y = ζ ^ i * herm σ x y := by
-    have h3 : ζ ^ i * (ζ⁻¹ ^ i * (ζ ^ i' * herm σ x y)) = ζ ^ i * herm σ x y := by rw [h1]
-    rwa [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hζ0, one_pow, one_mul] at h3
-  exact hne (hζ.pow_inj hi' hi (mul_right_cancel₀ h0 h2)).symm
-
-theorem exists_eigenvector_aniso (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hp0 : (p : K) ≠ 0)
-    (hσζ : σ ζ = ζ⁻¹) (hSp : S ^ p = 1) (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y)
-    (W : Submodule K (Fin n → K)) (hW : ∀ x ∈ W, S x ∈ W) {w : Fin n → K} (hw : w ∈ W)
-    (hww : herm σ w w ≠ 0) : ∃ w' ∈ W, ∃ a : K, S w' = a • w' ∧ herm σ w' w' ≠ 0 := by
-  have hsum := sum_spec (S := S) hζ hp hp0 w
-  have hdiag : ∑ i ∈ Finset.range p, herm σ (spec ζ S p i w) (spec ζ S p i w) = herm σ w w := by
-    conv_rhs => rw [← hsum]
-    rw [herm_sum_left]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    rw [herm_sum_right, Finset.sum_eq_single i]
-    · intro i' hi' hne
-      exact herm_eq_zero_of_eigen hζ hp hσζ hS (Finset.mem_range.mp hi) (Finset.mem_range.mp hi')
-        (Ne.symm hne) (S_spec hζ hp hSp i w) (S_spec hζ hp hSp i' w)
-    · intro h
-      exact absurd hi h
-  obtain ⟨i, -, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hdiag]; exact hww)
-  exact ⟨spec ζ S p i w, spec_mem hW hw i, ζ ^ i, S_spec hζ hp hSp i w, hne⟩
-
-theorem exists_orthonormal_eigenbasis (hσ : IsUnitaryInvolution σ)
-    (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hp0 : (p : K) ≠ 0) (hσζ : σ ζ = ζ⁻¹)
-    (hSp : S ^ p = 1) (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y) :
-    ∃ (b : Fin n → Fin n → K) (u : Fin n → K),
-      (∀ i j, herm σ (b i) (b j) = if i = j then 1 else 0) ∧ ∀ i, S (b i) = u i • b i := by
-  have key : ∀ k ≤ n, ∃ (b : Fin k → Fin n → K) (u : Fin k → K),
-      (∀ i j, herm σ (b i) (b j) = if i = j then 1 else 0) ∧ ∀ i, S (b i) = u i • b i := by
-    intro k
-    induction k with
-    | zero => exact fun _ => ⟨Fin.elim0, Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
-    | succ k ih =>
-      intro hk
-      obtain ⟨b, u, hb, hu⟩ := ih (by omega)
-      have hu0 : ∀ i, σ (u i) ≠ 0 := by
-        intro i h0
-        have h1 := hS (b i) (b i)
-        rw [hu i, herm_smul_left, herm_smul_right, hb i i, ite_eq_left rfl, h0, zero_mul] at h1
-        exact zero_ne_one h1
-      have hWst : ∀ x ∈ perp σ b, S x ∈ perp σ b := by
-        intro x hx j
-        have h1 := hS (b j) x
-        rw [hu j, herm_smul_left, mem_perp.mp hx j] at h1
-        exact (mul_eq_zero.mp h1).resolve_left (hu0 j)
-      let Q : (Fin n → K) →ₗ[K] (Fin n → K) :=
-        LinearMap.id - ∑ i, (hermL σ (b i)).smulRight (b i)
-      have hQy : ∀ y, Q y = y - ∑ i, herm σ (b i) y • b i := fun y => by simp [Q]
-      have hQ1 : ∀ y j, herm σ (b j) (Q y) = 0 := by
-        intro y j
-        rw [hQy, herm_sub_right, herm_sum_right]
-        simp [herm_smul_right, hb]
-      obtain ⟨y, hy⟩ := exists_aniso_of_lt hσ (by omega : k < n) b Q
-        (fun y => by
-          rw [hQy, sub_sub_cancel]
-          exact Submodule.sum_mem _ fun i _ =>
-            Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-        hQ1
-      obtain ⟨w, hwW, a, hSw, hww⟩ := exists_eigenvector_aniso hζ hp hp0 hσζ hSp hS (perp σ b)
-        hWst (w := Q y) (mem_perp.mpr (hQ1 y)) hy
-      obtain ⟨c, hc⟩ := exists_smul_norm_one hσ hww
-      have hbv : ∀ i, herm σ (b i) (c • w) = 0 := fun i =>
-        mem_perp.mp ((perp σ b).smul_mem c hwW) i
-      have hvb : ∀ i, herm σ (c • w) (b i) = 0 := fun i =>
-        herm_eq_zero_comm σ hσ.invol (hbv i)
-      have hSv : S (c • w) = a • c • w := by rw [map_smul, hSw, smul_comm]
-      refine ⟨Fin.cons (c • w) b, Fin.cons a u, fun i j => ?_, fun i => ?_⟩
-      · cases i using Fin.cases <;> cases j using Fin.cases <;>
-          simp [hc, hbv, hvb, hb, (Fin.succ_ne_zero _).symm]
-      · cases i using Fin.cases <;> simp [hSv, hu]
-  exact key n le_rfl
-
 end Spectral
 
 section Field
@@ -195,7 +115,7 @@ theorem pow_prime_eq_one_zmod {p : ℕ} [NeZero p] (a : Multiplicative (ZMod p))
 
 theorem exists_prime_pow_of_card_sq {K : Type} [Field K] [Finite K] {q : ℕ}
     (hK : Nat.card K = q ^ 2) : ∃ r f : ℕ, r.Prime ∧ CharP K r ∧ q = r ^ f := by
-  obtain ⟨r, m, hr, hchar, -, hKr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K
+  obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_charP_card K
   obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by
     refine (Nat.dvd_prime_pow hr).1 ?_
     rw [← hKr, hK]

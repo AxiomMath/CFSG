@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L74u
 public import CFSG.Quasithin.H13.A6S1372L74v
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +64,7 @@ theorem exists_U_simple (hhat : ¬ IsHatA6 L)
     | H a =>
       apply hx
       rw [QuotientGroup.eq_one_iff]
-      exact (A6L74.mem_pCoreOf_iff a).1 (h a.2)
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).1 (h a.2)
   obtain ⟨U₁, hU₁U, -, hV3U₁, hU₁N, hfpf⟩ := exists_U1 hNS h13315 h1356two hH hab hhat
   have hKU₁ : K ≤ Subgroup.normalizer (U₁ : Set G) := fun k hk => hU₁N k (hKH hk) (hKL hk)
   have hHUH : H ≤ Subgroup.normalizer (conjClosure S.V3 H : Set G) :=
@@ -87,9 +91,9 @@ theorem exists_U_simple (hhat : ¬ IsHatA6 L)
     sup_le (sup_le hKL R1_le_normalizer_L1) (hcZ.trans Subgroup.le_normalizer)
   have hX'K : X' ≤ Subgroup.normalizer (K : Set G) := sup_le hXK (hcZ.trans hL1K)
   have hX'W : X' ≤ Subgroup.normalizer ((⁅U₁, K⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hU₁N g (hX'H hg) (hX'L hg)) (hX'K hg)
+    mem_normalizer_commutator_of_mem (hU₁N g (hX'H hg) (hX'L hg)) (hX'K hg)
   have hKX' : K ≤ X' := le_sup_left.trans le_sup_left
-  have hWe : IsElemAbelian 2 ⁅U₁, K⁆ := A1b.isElemAbelian_of_le (hMU₀.trans inf_le_left) hab
+  have hWe : IsElemAbelian 2 ⁅U₁, K⁆ := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (hMU₀.trans inf_le_left) hab
   have hOW : pCoreOf 2 K ≤ Subgroup.centralizer ((⁅U₁, K⁆ : Subgroup G) : Set G) := fun o ho => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
@@ -98,7 +102,7 @@ theorem exists_U_simple (hhat : ¬ IsHatA6 L)
       K ≤ Subgroup.centralizer ((⁅Y, K⁆ : Subgroup G) : Set G) →
       K ≤ Subgroup.centralizer (Y : Set G) := by
     intro Y hY hKY hKc
-    refine A6L74.le_centralizer_of_quadratic (A1b.isElemAbelian_of_le hY hab) hKY hK2
+    refine A6L74.le_centralizer_of_quadratic (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hY hab) hKY hK2
       fun u hu k hk => ?_
     have h1 : ⁅u, k⁆ ∈ ⁅Y, K⁆ := Subgroup.commutator_mem_commutator hu hk
     have e : k * u * k⁻¹ * u⁻¹ = ⁅u, k⁆⁻¹ := by rw [commutatorElement_def]; group
@@ -107,7 +111,7 @@ theorem exists_U_simple (hhat : ¬ IsHatA6 L)
   have hCW : K ⊓ Subgroup.centralizer ((⁅U₁, K⁆ : Subgroup G) : Set G) = pCoreOf 2 K := by
     rcases A6L74.eq_pCoreOf_or_eq_of_simple hs inf_le_left
       (fun k hk => mem_normalizer_inf_of (Subgroup.le_normalizer hk)
-        (InternalSec.le_normalizer_centralizer (hKX'.trans hX'W) hk))
+        (CFSG.le_normalizer_centralizer_of_le (hKX'.trans hX'W) hk))
       (le_inf (pCoreOf_le 2 K) hOW) with h | h
     · exact h
     · exfalso
@@ -126,18 +130,18 @@ theorem exists_U_simple (hhat : ¬ IsHatA6 L)
     A6L74.exists_minimal_centralizer le_sup_left hXK le_sup_left hX'X hX'W hWe hCW
   have hUU₀ := hUW.trans hMU₀
   have hUU₁ := hUW.trans hMU₁
-  have hUe : IsElemAbelian 2 U := A1b.isElemAbelian_of_le hUW hWe
+  have hUe : IsElemAbelian 2 U := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUW hWe
   have hKU : K ≤ Subgroup.normalizer (U : Set G) := hKX'.trans hX'U
   have hOU : pCoreOf 2 K ≤ Subgroup.centralizer (U : Set G) :=
     hOW.trans (Subgroup.centralizer_le hUW)
   have hUK : ⁅U, K⁆ = U := by
     have hle : ⁅U, K⁆ ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp hKU
     have hKN : K ≤ Subgroup.normalizer ((⁅U, K⁆ : Subgroup G) : Set G) := fun k hk =>
-      SBd5.mem_normalizer_commutator_of (hKU hk) (Subgroup.le_normalizer hk)
-    refine hmin _ hle (fun g hg => SBd5.mem_normalizer_commutator_of (hX'U hg) (hX'K hg)) ?_
+      mem_normalizer_commutator_of_mem (hKU hk) (Subgroup.le_normalizer hk)
+    refine hmin _ hle (fun g hg => mem_normalizer_commutator_of_mem (hX'U hg) (hX'K hg)) ?_
     rcases A6L74.eq_pCoreOf_or_eq_of_simple hs inf_le_left
       (fun k hk => mem_normalizer_inf_of (Subgroup.le_normalizer hk)
-        (InternalSec.le_normalizer_centralizer hKN hk))
+        (CFSG.le_normalizer_centralizer_of_le hKN hk))
       (le_inf (pCoreOf_le 2 K) (hOU.trans (Subgroup.centralizer_le hle))) with h | h
     · exact h
     · exfalso
@@ -182,7 +186,7 @@ theorem exists_U_simple (hhat : ¬ IsHatA6 L)
   have hPU : P ≤ U := fun u hu => ((hP u).1 hu).1
   have hX'P : X' ≤ Subgroup.normalizer (P : Set G) := by
     intro g hg
-    refine A6L19.mem_normalizer_of_conj fun u hu => ?_
+    refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
     obtain ⟨huU, htr⟩ := (hP u).1 hu
     refine (hP _).2 ⟨(Subgroup.mem_normalizer_iff.mp (hX'U hg) u).mp huU, ?_⟩
     have hcuU : c * u * c⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hcU u).mp huU

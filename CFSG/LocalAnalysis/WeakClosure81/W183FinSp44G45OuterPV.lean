@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G45OuterSpan
 import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G45OuterPVAux1
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Defs
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44ModelAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +18,7 @@ private theorem w183finSp44pv_mOfG_eq {G : Type} [Group G] (A B : Subgroup G)
     (hcard : Nat.card ↥A = Nat.card ↥B * 2 ^ k) : mOfG A B = k := by
   have : Nonempty ↥B := ⟨⟨1, B.one_mem⟩⟩
   have : Finite ↥(B.subgroupOf A) := inferInstance
-  rw [mOfG, Subgroup.index_eq_card_div, w183finSp44pv_card_subgroupOf hBA, hcard]
+  rw [mOfG, Subgroup.index_eq_card_div, UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBA, hcard]
   rw [Nat.mul_div_cancel_left _ Nat.card_pos]
   exact Nat.log_pow (by norm_num) k
 
@@ -68,7 +69,7 @@ theorem pairViolation_of_checkPV {c : Nat} (hc : checkPV c = true) :
     intro s hs
     obtain ⟨x, hx, hxe⟩ := List.mem_map.mp hs
     rw [← hxe]
-    exact w183finSp44pv_valid_conjE hyEvalid (hRvalid x hx)
+    exact CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hyEvalid (hRvalid x hx)
   have hRylNodup : ((span2 (outerRepGens.getD c [])).map
       (conjE (outerY.getD c oneE))).Nodup :=
     List.Nodup.map_on
@@ -183,7 +184,7 @@ theorem pairViolation_of_checkPV {c : Nat} (hc : checkPV c = true) :
     · exact hgRvalid x hx
     · obtain ⟨g, hg, hge⟩ := List.mem_map.mp hx
       rw [← hge]
-      exact w183finSp44pv_valid_conjE hyEvalid (hgRvalid g hg)
+      exact CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hyEvalid (hgRvalid g hg)
   have hgensXinv : ∀ x ∈ outerRepGens.getD c [] ++
       (outerRepGens.getD c []).map (conjE (outerY.getD c oneE)), gmulE x x = oneE := by
     intro x hx
@@ -234,7 +235,7 @@ theorem pairViolation_of_checkPV {c : Nat} (hc : checkPV c = true) :
       have hconj : autOf (conjE s r) = (MulAut.conj (autOf s)) (autOf r) :=
         (autOf_conjE hsval hrval).trans (MulAut.conj_apply _ _).symm
       apply hwR
-      apply (hRzI (conjE s r) (w183finSp44pv_valid_conjE hsval hrval)).mp
+      apply (hRzI (conjE s r) (CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hsval hrval)).mp
       rwa [← hconj] at hmem
     intro hle
     exact hnotN (hle hsAy)
@@ -280,7 +281,7 @@ theorem pairViolation_of_checkPV {c : Nat} (hc : checkPV c = true) :
         rw [← hAyEq]
         exact hmem
       apply hwRy
-      exact (hRyI (conjE r s) (w183finSp44pv_valid_conjE hrval hsval)).mp hmem'
+      exact (hRyI (conjE r s) (CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hrval hsval)).mp hmem'
     intro hle
     exact hnotN (hle ((hAiff _).mpr ⟨r, hr, rfl⟩))
   have hAiff' : ∀ α, α ∈ Subgroup.closure (autOf '' {x | x ∈ outerRepGens.getD c []}) ↔

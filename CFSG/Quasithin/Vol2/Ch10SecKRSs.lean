@@ -64,7 +64,7 @@ theorem Conf.false_of_alt (c : Conf T L I t w J)
   have hdP : t⁻¹ * (c₀ : G) * t ∈ theta (CE t w) := mem_theta hdCE hd3
   have hdJ : t⁻¹ * (c₀ : G) * t ∈ J := hPJ hdP
   have hdLt : t⁻¹ * (c₀ : G) * t ∈ CFSG.conjugate L t := by
-    rw [SecA.mem_conjugate_iff, show t * (t⁻¹ * (c₀ : G) * t) * t⁻¹ = c₀ by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show t * (t⁻¹ * (c₀ : G) * t) * t⁻¹ = c₀ by group]
     exact c₀.2
   have hdN := rho_mem_normalizer C.ρ c.le hdJ (conjugate_le_normalizer c.hyp c.ht hdLt)
   have hdc := rho_comm_mem_pCoreOf C.ρ c.le hdJ (Conf.comm_mem_of_conjugate c h37 hdLt)

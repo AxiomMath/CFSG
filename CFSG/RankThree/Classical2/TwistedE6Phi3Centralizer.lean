@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Classical2.TwistedE6Phi3Torus
 public import CFSG.RankThree.E6.LargePrimeStabilizers
 public import CFSG.LieType.Chevalley.LangRootRankOneTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -15,14 +16,6 @@ open scoped Matrix
 section General
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem mem_torusGroup_of_mapsRootLines_one {g : ModGL τ K} (hg : g ∈ monomialSubgroup τ K)
-    (h1 : MapsRootLines g 1) : g ∈ torusGroup τ K := by
-  obtain ⟨-, ⟨ρ, -, hρ, -, -, hker⟩, -⟩ := Weyl_normalizer_quotient τ K
-  have hρ1 : ρ ⟨g, hg⟩ = 1 := MapsRootLines.unique (R := K) (hρ ⟨g, hg⟩) h1
-  have hker1 : (⟨g, hg⟩ : monomialSubgroup τ K) ∈ ρ.ker := hρ1
-  rw [hker] at hker1
-  exact hker1
 
 theorem canonicalRep_rootReflection_mem {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     canonicalRep (coxeterSystem τ) K (rootReflection α) ∈
@@ -39,7 +32,7 @@ theorem canonicalRep_rootReflection_mem {α : Fin τ.rank → ℤ} (hα : IsRoot
     Subgroup.mem_sup_right (canonicalRep_mem_closure (coxeterSystem τ) K _)
   have hh : canonicalRep (coxeterSystem τ) K (rootReflection α) * (rootWeylSL2 τ K α 1)⁻¹ ∈
       torusGroup τ K := by
-    refine mem_torusGroup_of_mapsRootLines_one (mul_mem hcN (inv_mem hnN)) ?_
+    refine LieType.Chevalley.mem_torusGroup_of_mapsRootLines_one (mul_mem hcN (inv_mem hnN)) ?_
     have h := (mapsRootLines_canonicalRep (R := K) (rootReflection α)).mul hmaps.inv
     rwa [mul_inv_cancel] at h
   have e : canonicalRep (coxeterSystem τ) K (rootReflection α) =
@@ -82,7 +75,7 @@ theorem toralCentralizer_eq_sup (a : Fin τ.rank → Kˣ)
       w ∈ Subgroup.closure {s | ∃ α ∈ rootCharKernel a, s = rootReflection α}) :
     toralCentralizer τ K a = torusGroup τ K ⊔ rootSpan τ K (rootCharKernel a) := by
   have hS : ∀ α ∈ rootCharKernel a, IsRoot τ α ∧ -α ∈ rootCharKernel a := fun α hα =>
-    ⟨hα.1, CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨hα.1, CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have hcl : Subgroup.closure ((fun w => canonicalRep (coxeterSystem τ) K w) ''
       rootCharStabilizer a) ≤ torusGroup τ K ⊔ rootSpan τ K (rootCharKernel a) := by
     rw [Subgroup.closure_le]
@@ -100,7 +93,7 @@ theorem rootChar_zetaPow_eq_one_iff {p : ℕ} [NeZero p] {ζ : Ωˣ} (hζ : IsPr
     (z : Fin Tag.E6.rank → ZMod p) (v : Fin Tag.E6.rank → ℤ) :
     rootChar (fun i => ζ ^ (z i).val) v = 1 ↔ charVal z v = 0 := by
   have h : rootChar (fun i => ζ ^ (z i).val) v = ζ ^ (∑ i, v i * ((z i).val : ℤ)) := by
-    rw [rootChar, zpow_finsetSum]
+    rw [rootChar, zpow_finset_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h, hζ.zpow_eq_one_iff_dvd, ← ZMod.intCast_zmod_eq_zero_iff_dvd, charVal]
@@ -252,3 +245,22 @@ theorem centralizer_eq_sup_of_pow_eq_one [IsAlgClosed Ω] {p : ℕ} [Fact p.Prim
 end RootKernel
 
 end CFSG.RankThree.Classical2
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcE6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.E6
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.RankThree.Classical2 (torusRootKernel torusRootKernel_rootDiagUnit zetaPow_mem_ker_monomialHom_iff rootCharKernel_zetaPow)
+open scoped Matrix Pointwise
+variable {Ω : Type} [Field Ω]
+
+public theorem phi3Sel_rootKernel {p : ℕ} [NeZero p] {ζ : Ωˣ} (hζ : IsPrimitiveRoot ζ p)
+    (z : Fin Tag.E6.rank → ZMod p) :
+    torusRootKernel (rootDiagUnit Tag.E6 (fun i => ζ ^ (z i).val)) = rootKernel z := by
+  rw [torusRootKernel_rootDiagUnit, rootCharKernel_zetaPow hζ]
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcE6Three

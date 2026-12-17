@@ -21,7 +21,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticFor
   {p : ℕ}
 
 omit [Finite K] in
-theorem polB_self (v : Fin d → K) : polB Q v v = 0 := polar_self_charTwo v
+theorem polB_self (v : Fin d → K) : polB Q v v = 0 := ChoiceTwoOm.polar_self_eq_zero v
 
 omit [Finite K] [CharP K 2] in
 theorem quad_glin_of_mem_isometries {g : GL (Fin d) K} (hg : g ∈ matrixIsometries Q)

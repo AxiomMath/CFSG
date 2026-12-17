@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanEndStage
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,9 +18,6 @@ theorem d8_exists_pair : ∃ u : DihedralGroup 4, u * u = 1 ∧ u ≠ 1 ∧ u �
     u * DihedralGroup.r 2 * (u * DihedralGroup.r 2) = 1 ∧ u * DihedralGroup.r 2 ≠ 1 ∧
     ¬ (∀ y : DihedralGroup 4, y * u = u * y) :=
   ⟨DihedralGroup.sr 0, by decide⟩
-
-theorem d8_mul_invol : ∀ x : DihedralGroup 4, ∃ a b : DihedralGroup 4,
-    a * a = 1 ∧ b * b = 1 ∧ x = a * b := by decide
 
 section General
 
@@ -346,7 +345,7 @@ theorem index_ne_two [Finite X] (h : CentD8 X) (hinv : ∃ t : X, orderOf t = 2)
     obtain ⟨e⟩ := nonempty_sylow_equiv h ⟨t, ht⟩ P
     have hPH : (P : Subgroup X) ≤ H := by
       intro p hp
-      obtain ⟨a, b, ha, hb, hab⟩ := d8_mul_invol (e ⟨p, hp⟩)
+      obtain ⟨a, b, ha, hb, hab⟩ := dih4_prod (e ⟨p, hp⟩)
       have hmem : ∀ c : DihedralGroup 4, c * c = 1 → ((e.symm c : P) : X) ∈ H := by
         intro c hc
         by_cases hc1 : c = 1
@@ -394,19 +393,19 @@ theorem commutator_eq_top_of_centD8 [Finite X] (h : CentD8 X) (hinv : ∃ t : X,
       rwa [commutatorElement_def] at this
     have e : g * x * g⁻¹ = (g * x * g⁻¹ * x⁻¹) * x := by group
     rw [e]
-    exact mul_mem (mem_sup_left hc) hx
+    exact mul_mem (Subgroup.mem_sup_left hc) hx
   have hHtop : H = ⊤ := by
     apply eq_top_of_odd_index h ⟨t, ht⟩ H
     obtain ⟨P⟩ : Nonempty (Sylow 2 X) := inferInstance
     obtain ⟨e⟩ := nonempty_sylow_equiv h ⟨t, ht⟩ P
-    have htH : t ∈ H := mem_sup_right (mem_zpowers t)
+    have htH : t ∈ H := Subgroup.mem_sup_right (mem_zpowers t)
     have hinvH : ∀ w : X, orderOf w = 2 → w ∈ H := by
       intro w hw
       obtain ⟨c, rfl⟩ := isConj_iff.1 (isConj_of_centD8 h ht hw)
       exact hHn.conj_mem t htH c
     have hPH : (P : Subgroup X) ≤ H := by
       intro p hp
-      obtain ⟨a, b, ha, hb, hab⟩ := d8_mul_invol (e ⟨p, hp⟩)
+      obtain ⟨a, b, ha, hb, hab⟩ := dih4_prod (e ⟨p, hp⟩)
       have hmem : ∀ c : DihedralGroup 4, c * c = 1 → ((e.symm c : P) : X) ∈ H := by
         intro c hc
         by_cases hc1 : c = 1
@@ -494,7 +493,7 @@ theorem exists_psl2_of_centD8 {X : Type} [Group X] [Finite X] (h : CentD8 X)
       have := a7t_involution
       exact ⟨by rw [← pow_two]; exact this.2, this.1⟩
     have h1 := card_centralizer_of_centD8 h ht7
-    rw [card_centralizer_equiv φ, MulEquiv.apply_symm_apply, a7t_centralizer_card] at h1
+    rw [card_centralizer_congr φ, MulEquiv.apply_symm_apply, a7t_centralizer_card] at h1
     norm_num at h1
   ·
     have hLtop : L = ⊤ := by
@@ -522,7 +521,7 @@ theorem exists_psl2_of_centD8 {X : Type} [Group X] [Finite X] (h : CentD8 X)
         exact hpodd.pow
       have hs : orderOf (f t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
       have hcs : Nat.card (centralizer ({f t} : Set (PSL2 K))) = 8 := by
-        rw [← card_centralizer_equiv f t]
+        rw [← card_centralizer_congr f t]
         exact card_centralizer_of_centD8 h ht
       have h4 : Nat.card K % 4 = 1 ∨ Nat.card K % 4 = 3 := by
         obtain ⟨k, hk⟩ := hqodd

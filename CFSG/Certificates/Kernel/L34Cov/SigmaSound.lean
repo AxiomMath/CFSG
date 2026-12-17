@@ -21,7 +21,7 @@ variable {G Y : ℕ → ℕ}
 
 theorem pg_of_tabRep {p : ℕ} {g : Equiv.Perm (Fin 42)} (h : TabRep (unpack 42 6 p) g) (x : Fin 42) :
     pg 6 (mask 6) p x.val = (g x).val := by
-  rw [← CFSG.KC.BfsPin.unpack_get' x.isLt]
+  rw [← SporSch.unpack_getT x.isLt]
   exact h.apply x
 
 theorem wordK_eq (hG : GensG G) (w : List ℕ) :
@@ -54,7 +54,7 @@ theorem eq_of_beq_unpack {p q r s : ℕ} {g h : Equiv.Perm (Fin 42)} (hp : Cn p)
     {g' h' : Equiv.Perm (Fin 42)} (rr : TabRep (unpack 42 6 r) g') (rs : TabRep (unpack 42 6 s) h')
     (e : Nat.beq (pcomp 42 6 (mask 6) p q) (pcomp 42 6 (mask 6) r s) = true) : g * h = g' * h' := by
   have e1 := congrArg (unpack 42 6) (Nat.eq_of_beq_eq_true e)
-  rw [← CFSG.KC.L34KSnd.comp_unpack' hp hq, ← CFSG.KC.L34KSnd.comp_unpack' hr hs] at e1
+  rw [← KD.LQT.HO.comp_unp hp hq, ← KD.LQT.HO.comp_unp hr hs] at e1
   exact ((rp.comp rq).eq_iff (rr.comp rs)).1 e1
 
 theorem decL_lift : ∀ c < 4, FreeGroup.lift genAB (FreeGroup.mk [decL c]) =
@@ -90,7 +90,7 @@ theorem pword_ab {AB : ℕ → ℕ} (hAB : ∀ c < 4, Cn (AB c) ∧
     rw [pword_cons]
     have h2 : TabRep (unpack 42 6 (pcomp 42 6 (mask 6) p (AB c)))
         (g * FreeGroup.lift genAB (FreeGroup.mk [decL c])) := by
-      rw [← CFSG.KC.L34KSnd.comp_unpack' hp hc]
+      rw [← KD.LQT.HO.comp_unp hp hc]
       exact hg.comp rc
     have ih := pword_ab hAB w _ _ (fun c' h' => hw c' (List.mem_cons_of_mem _ h'))
       (CFSG.KC.BfsPin.canonK_pcomp hp hc) h2
@@ -137,7 +137,7 @@ theorem ab_spec (hG : GensG G) {AB : ℕ → ℕ} {UA UB : List (List ℕ)} (h :
     · exact rb
     · exact rb'
   have hr := CFSG.KS.PK.allN_iff.1 hc i hi
-  rw [L34W.strictB_eq, bAnd_iff] at hr
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at hr
   obtain ⟨hrc, hrt⟩ := tabRep_repK hG hi
   have one : ∀ (w : List ℕ) (u : List (Fin 2 × Bool)) (g : ℕ) (x : Equiv.Perm (Fin 42)),
       u = w.map decL → codesOK w = true → Cn g → TabRep (unpack 42 6 g) x →
@@ -162,7 +162,7 @@ theorem cj_spec {A T : ℕ → ℕ} (hG : GensG G) (hy : yOK G Y = true) (hA : A
   rw [em]
   refine ⟨hm, ?_⟩
   have h1 := CFSG.KS.PK.allN_iff.1 h i hi
-  rw [L34W.strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have h2 := CFSG.KS.PK.allN_iff.1 h1 k hk
   obtain ⟨hrc, hrt⟩ := tabRep_repK hG hi
   obtain ⟨cy, ry⟩ := tabRep_Y0 hG hy hk
@@ -170,7 +170,7 @@ theorem cj_spec {A T : ℕ → ℕ} (hG : GensG G) (hy : yOK G Y = true) (hA : A
   have e1 := congrArg (unpack 42 6) (Nat.eq_of_beq_eq_true h2)
   change unpack 42 6 (pcomp 42 6 (mask 6) (repK G i) (Y k)) = unpack 42 6 (Y (64 * i + ent A i k / 48))
     at e1
-  rw [← CFSG.KC.L34KSnd.comp_unpack' hrc cy] at e1
+  rw [← KD.LQT.HO.comp_unp hrc cy] at e1
   have e2 := ((hrt.comp ry).eq_iff rz).1 e1
   rw [yPerm] at e2
   rw [e2, mul_inv_cancel_right]
@@ -184,7 +184,7 @@ theorem t0_vals (hG : GensG G) (h : sgFixOK G = true) {g : ℕ} (hg : g < 4) :
   unfold sgFixOK at h
   rw [bAnd_iff] at h
   have h1 := CFSG.KS.PK.allN_iff.1 h.1 g hg
-  rw [L34W.strictB_eq, bAnd_iff] at h1
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h1
   obtain ⟨-, r⟩ := wordK_eq hG (wT₀.getD g [])
   have v2 := pg_of_tabRep r 2
   have v23 := pg_of_tabRep r 23
@@ -333,12 +333,12 @@ theorem orb_mem (hG : GensG G) {O : ℕ → ℕ} (h : sgOrbOK G O = true) :
     · have hk4 : k < 104 := by omega
       have h1 : sgOStep G O (k + 1) = true := CFSG.KS.PK.allN_iff.1 hs k hk4
       unfold sgOStep at h1
-      simp only [L34W.strictB_eq, bAnd_iff, Nat.blt_eq] at h1
+      simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at h1
       obtain ⟨⟨hp, hj⟩, ⟨hab, hb⟩, himg⟩ := h1
       obtain ⟨g, hg, hgx, ha', hb'⟩ := ih _ hp (by omega)
       refine ⟨genR (sgOF O (k + 1) 1) * g, R.mul_mem (genR_mem _) hg, ?_, by omega, hb⟩
       rw [mul_smul, hgx, smul_pairSet _ ha' hb', ← pg_G hG hj ha', ← pg_G hG hj hb']
-      rcases bIf_iff.1 himg with ⟨h2, -⟩ | ⟨-, h2⟩
+      rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 himg with ⟨h2, -⟩ | ⟨-, h2⟩
       · rw [bAnd_iff] at h2
         rw [Nat.eq_of_beq_eq_true h2.1, Nat.eq_of_beq_eq_true h2.2]
       · rw [bAnd_iff] at h2
@@ -359,7 +359,7 @@ theorem orb_inj (_hG : GensG G) {O : ℕ → ℕ} (h : sgOrbOK G O = true) {k k'
     · have hm4 : m < 104 := by omega
       have h1 : sgOStep G O (m + 1) = true := CFSG.KS.PK.allN_iff.1 hs m hm4
       unfold sgOStep at h1
-      simp only [L34W.strictB_eq, bAnd_iff, Nat.blt_eq] at h1
+      simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at h1
       exact h1.2.1
   have hd : ∀ m < 105, ∀ m' < m, sgOKey O m' ≠ sgOKey O m := by
     intro m hm m' hm'
@@ -367,7 +367,7 @@ theorem orb_inj (_hG : GensG G) {O : ℕ → ℕ} (h : sgOrbOK G O = true) {k k'
     unfold sgOrbOK at h'
     simp only [bAnd_iff] at h'
     have h1 := CFSG.KS.PK.allN_iff.1 h'.2.2 m hm
-    rw [L34W.strictB_eq] at h1
+    rw [CFSG.KS.PF.strictB_eqP] at h1
     have h2 := CFSG.KS.PK.allN_iff.1 h1 m' hm'
     exact Nat.ne_of_beq_eq_false (bNot_iff.1 h2)
   obtain ⟨a1, b1⟩ := hlt k hk
@@ -386,7 +386,7 @@ theorem stab_Y (hG : GensG G) (hy : yOK G Y = true) (h : sgStabOK Y = true) {t i
     (ht : t < 64) (hi : i < 36) : yPerm t i • pairSet 2 23 = pairSet 2 23 := by
   have hn : 64 * i + t < 2304 := by omega
   have h1 := CFSG.KS.PK.allN_iff.1 h (64 * i + t) hn
-  simp only [L34W.strictB_eq] at h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
   obtain ⟨-, r⟩ := tabRep_Y hG hy ht hi
   have v2 := pg_of_tabRep r 2
   have v23 := pg_of_tabRep r 23
@@ -395,7 +395,7 @@ theorem stab_Y (hG : GensG G) (hy : yOK G Y = true) (h : sgStabOK Y = true) {t i
   change pg 6 (mask 6) (Y (64 * i + t)) 2 = _ at v2
   change pg 6 (mask 6) (Y (64 * i + t)) 23 = _ at v23
   rw [← v2, ← v23]
-  rcases bIf_iff.1 h1 with ⟨h2, -⟩ | ⟨-, h2⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h1 with ⟨h2, -⟩ | ⟨-, h2⟩
   · rw [bAnd_iff] at h2
     rw [Nat.eq_of_beq_eq_true h2.1, Nat.eq_of_beq_eq_true h2.2]
   · rw [bAnd_iff] at h2
@@ -419,7 +419,7 @@ theorem Y_inj {P Q : ℕ → ℕ} (h : sgSortOK Y P Q = true) {n n' : ℕ} (hn :
   have q : ∀ x < 2304, Q x < 2304 ∧ P (Q x) = x := by
     intro x hx
     have h1 := CFSG.KS.PK.allN_iff.1 h.2 x hx
-    rw [L34W.strictB_eq, bAnd_iff] at h1
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h1
     exact ⟨Nat.blt_eq.mp h1.1, Nat.eq_of_beq_eq_true h1.2⟩
   obtain ⟨q1, p1⟩ := q n hn
   obtain ⟨q2, p2⟩ := q n' hn'

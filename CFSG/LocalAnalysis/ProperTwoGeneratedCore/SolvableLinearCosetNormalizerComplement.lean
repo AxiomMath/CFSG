@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerAverage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.ProperTwoGeneratedCore.HighRankPair
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem exists_mem_ne_ne_of_three_le_card [Finite G] {U : Subgroup G} (hU : 3 ≤ Nat.card U)
-    (a b : G) : ∃ x ∈ U, x ≠ a ∧ x ≠ b := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (U : Set G) ⊆ {a, b} := fun x hx => by
-    by_cases hxa : x = a
-    · exact Or.inl hxa
-    · exact Or.inr (hcon x hx hxa)
-  have h1 : Nat.card (U : Set G) ≤ Nat.card ({a, b} : Set G) := Nat.card_mono (Set.toFinite _) hsub
-  have h2 : Nat.card ({a, b} : Set G) ≤ 2 := by
-    rw [Nat.card_coe_set_eq]
-    exact (Set.ncard_insert_le a {b}).trans (by rw [Set.ncard_singleton])
-  have h3 : Nat.card (U : Set G) = Nat.card U := rfl
-  omega
 
 theorem sup_commutator_complement [Finite G] {Q U A C : Subgroup G} {u : G}
     (hUQ : U ≤ Q) (hQU : Q ≤ Subgroup.centralizer (U : Set G))
@@ -55,7 +41,7 @@ theorem sup_commutator_complement [Finite G] {Q U A C : Subgroup G} {u : G}
   have hUV : U ≤ V := le_sup_left
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_sup U ⁅A, Q⁆
-      ⟨hAU ha, le_normalizer_commutator A Q ha⟩
+      ⟨hAU ha, Subgroup.normalizer_commutator_ge_left A Q ha⟩
   have hQV : Q ≤ Subgroup.normalizer (V : Set G) := by
     intro x hx
     rw [Subgroup.mem_normalizer_iff]

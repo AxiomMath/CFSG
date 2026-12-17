@@ -160,7 +160,7 @@ theorem exists_mem_centSub [Finite G] (hBA : B ≤ A) (hAB : A ≤ Subgroup.norm
   let φ : ↥Y →* MulAut W := conjHom.comp (Subgroup.inclusion (le_inf hYA hYB))
   let _ : MulAction ↥Y W := MulAction.compHom W φ
   have h1 := hY2.card_modEq_card_fixedPoints W
-  obtain ⟨a₀, ha₀A, ha₀B⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a₀, ha₀A, ha₀B⟩ := exists_mem_notMem_of_lt hlt
   have hW2 : IsPGroup 2 W := hA2.to_quotient _
   have hWnt : Nontrivial W := ⟨⟨QuotientGroup.mk ⟨a₀, ha₀A⟩, 1, fun h => ha₀B (by
     rw [QuotientGroup.eq_one_iff] at h
@@ -272,7 +272,7 @@ theorem isElementaryAbelian_of_irr [Finite G] (hBA : B ≤ A)
       rw [e]
       exact (Subgroup.mem_normalizer_iff.1 (hXB hx) _).1 ha.2) with h | h
     · exfalso
-      obtain ⟨a₀, ha₀A, ha₀B⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨a₀, ha₀A, ha₀B⟩ := exists_mem_notMem_of_lt hlt
       have hW2 : IsPGroup 2 (↥A ⧸ B.subgroupOf A) := hA2.to_quotient _
       have hWnt : Nontrivial (↥A ⧸ B.subgroupOf A) := ⟨⟨QuotientGroup.mk ⟨a₀, ha₀A⟩, 1,
         fun h => ha₀B ((QuotientGroup.eq_one_iff (⟨a₀, ha₀A⟩ : ↥A)).1 h)⟩⟩

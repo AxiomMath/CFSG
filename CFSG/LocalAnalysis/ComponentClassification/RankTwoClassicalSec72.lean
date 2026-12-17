@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalLevi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Facts
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoChar2C0Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -42,19 +45,6 @@ theorem tightlyEmbedded_subgroupOf_of_ti {T X : Subgroup G} (hTX : T ≤ X)
 section CharTwo
 
 variable {K : Type} [Field K]
-
-theorem charP_two_of_card [Finite K] {k : ℕ} (hK : Nat.card K = 2 ^ k) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem units_eq_one_of_sq_eq_one [CharP K 2] {u : Kˣ} (h : u ^ 2 = 1) : u = 1 := by
-  apply Units.ext
-  have h2 : (u : K) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
-  have h1 : ((u : K) - 1) ^ 2 = 0 := by
-    have : ((u : K) - 1) ^ 2 = (u : K) ^ 2 - 2 * (u : K) + 1 := by ring
-    rw [this, h2, CharTwo.two_eq_zero, zero_mul, sub_zero, CharTwo.add_self_eq_zero]
-  simpa [sub_eq_zero] using pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h1
 
 theorem odd_orderOf_units [Finite K] [CharP K 2] (u : Kˣ) : Odd (orderOf u) := by
   rcases Nat.even_or_odd (orderOf u) with ⟨j, hj⟩ | h
@@ -181,7 +171,7 @@ theorem suzukiType_of_isPrimary (D : ClassicalModel A) {p : G} (hp : D.IsPrimary
   | linear => exact hL.elim
   | unitary => exact hL.elim
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, hr⟩ := hp
     obtain ⟨-, M', hM', hM'2, hr', hlet⟩ := hL
     obtain rfl := hM.eq_of_orderOf_eq_two hM' hM2 hM'2
@@ -191,7 +181,7 @@ theorem suzukiType_of_isPrimary (D : ClassicalModel A) {p : G} (hp : D.IsPrimary
     | b => exact Or.inl ⟨rfl, rfl⟩
     | c => exact (Nat.not_even_one hlet.1).elim
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, hr, hQ⟩ := hp
     obtain ⟨-, M', hM', hM'2, hr', hlet⟩ := hL
     obtain rfl := hM.eq_of_orderOf_eq_two hM' hM2 hM'2
@@ -203,7 +193,7 @@ theorem suzukiType_of_isPrimary (D : ClassicalModel A) {p : G} (hp : D.IsPrimary
       obtain ⟨-, v, hv⟩ := hlet
       exact absurd (hQ v) hv
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, hr, hQ⟩ := hp
     obtain ⟨-, M', hM', hM'2, hr', hlet⟩ := hL
     obtain rfl := hM.eq_of_orderOf_eq_two hM' hM2 hM'2
@@ -240,29 +230,29 @@ theorem ClassicalJSylow.jSylowAt (h : ClassicalJSylow) (D : ClassicalModel A)
   have hp2' : p ^ 2 = 1 := by rw [← hp2]; exact pow_orderOf_eq_one p
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact hL G A (.linear n m hn hm hnm K hK e) rfl hA hZ hq p _ ⟨hp2, M, hM', hM2, rfl⟩
   | unitary n m hn hm K hK e =>
-    have := charP_two_of_card (k := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * m) (by rw [hK, ← pow_mul, mul_comm])
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     exact hU G A (.unitary n m hn hm K hK e) rfl hA hZ hq p _ ⟨hp2, M, hM', hM2, rfl⟩
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     obtain ⟨L, hLM⟩ := exists_letterHolds (commRank M)
       (fun v => sympForm n K v ((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ v))
     exact hS L G A (.symplectic n m hn hm hnm K hK e) rfl hA hZ hq p _
       ⟨hp2, M, hM', hM2, rfl, hLM⟩
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     obtain ⟨L, hLM⟩ := exists_letterHolds (commRank M) fun v =>
       Assembly.LowTwoRank.StatedQuadPlus n K
         (((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) - 1) *ᵥ v)
     exact hP L G A (.orthPlus n m hn hm K hK e) rfl hA hZ hq p _ ⟨hp2, M, hM', hM2, rfl, hLM⟩
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM', hM2⟩ := exists_represents_orderOf_eq_two e hp hp2' hpZ
     obtain ⟨L, hLM⟩ := exists_letterHolds (commRank M) fun v =>
       Assembly.LowTwoRank.StatedQuadMinus n K b c
@@ -311,7 +301,7 @@ omit [Finite G] in
 theorem le_normalizer_jGroup (A : Subgroup G) (p : G) :
     A ⊓ centralizer ({p} : Set G) ≤ normalizer (jGroup A p : Set G) := by
   intro a ha
-  refine mem_normalizer_inf (CFSG.ABGTheoremB.le_normalizer_map_subtype
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_map_subtype'
     (A ⊓ centralizer ({p} : Set G)) (CFSG.pCore 2 _) ha) ?_
   refine mem_normalizer_centralizer_of (fun x hx => conjCommuting_conj ha hx) fun x hx => ?_
   have h := conjCommuting_conj (inv_mem ha) hx
@@ -461,7 +451,7 @@ theorem generalizedFitting_le (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
       rw [this]
       exact mul_mem hpK (inv_mem (hc.sylowR.le hρ))
     have hbot := two_subgroup_inf_conjugate_eq_bot _ T
-      (tightlyEmbedded_centralizer hc.hyp.standard) hc.sylowT.isPGroup g
+      (standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard) hc.sylowT.isPGroup g
       (by rw [normalizer_centralizer_eq hc.hyp.standard]; exact hc.not_mem) hc.sylowT.le
     have : t ∈ T ⊓ centralizer (A : Set G) := mem_inf.mpr ⟨ht, htK⟩
     rw [hbot, mem_bot] at this
@@ -483,7 +473,7 @@ theorem hyp221 (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) (h2 : Asc76Theorem2)
     have hcK : c ∈ centralizer (A : Set G) := (mem_inf.mp hc').2
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
     have hp : IsPGroup 2 ↥(zpowers c) := IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
-    obtain ⟨S, hS, hcS⟩ := exists_isSylowOf_le (zpowers_le.mpr hcK) hp
+    obtain ⟨S, hS, hcS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr hcK) hp
     exact (h32 G A hc.hyp S hS).2 c (hcS (mem_zpowers c))
   ·
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hc.sylowT.isPGroup

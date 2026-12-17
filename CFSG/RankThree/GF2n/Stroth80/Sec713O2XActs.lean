@@ -45,13 +45,13 @@ theorem sec713_comm_Vt_of_O2 (hZt : Sec7ZtStatement) (hZcard : Sec7ZCardStatemen
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   obtain ⟨hD2, hDN, -⟩ := sec713_O2NormPre_facts hc ht hZ0
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hMZ : ∀ g ∈ M, ∀ z ∈ Z, g * z * g⁻¹ ∈ Z := fun g hg z hz =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hg) z).mp hz
   have hNV : ∀ g ∈ NormH0 M Z Z0, ∀ v ∈ Vt M (LB M Q B) B Z t,
       g * v * g⁻¹ ∈ Vt M (LB M Q B) B Z t := fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hg).2) v).mp hv
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hg).2) v).mp hv
   have hVZ : ∀ v ∈ Vt M (LB M Q B) B Z t, ∀ z ∈ Z, v * z * v⁻¹ ∈ Z := fun v hv z hz =>
     hMZ v (hc.hyp.Q_normal.1 (hVQ hv)) z hz
   have hsec : SecHyp (O2NormPre M Q Z Z0) (Vt M (LB M Q B) B Z t) Z :=
@@ -100,7 +100,7 @@ theorem sec713_comm_Rt_of_O2 (hZt : Sec7ZtStatement) (hZcard : Sec7ZCardStatemen
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   obtain ⟨-, hDN, -⟩ := sec713_O2NormPre_facts hc ht hZ0
   have hRx : x * r * x⁻¹ ∈ Rt M (LB M Q B) t :=
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
       (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 (hDN hx)).1) r).mp hr
   have hmemR : ⁅x, r⁆ ∈ Rt M (LB M Q B) t := by
     rw [commutatorElement_def]
@@ -137,7 +137,7 @@ theorem sec713_comm_Wt_of_O2 (h52a : Stroth52aStatement) (h52b : Stroth52bStatem
   have ht : t ∈ LB M Q B := h5.mem
   obtain ⟨hD2, hDN, -⟩ := sec713_O2NormPre_facts hc ht hZ0
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec7_V_le_W h310chi hc hs
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hq4 : 4 ≤ Nat.card Z := hc.hyp.q4
@@ -208,7 +208,7 @@ theorem sec713_comm_Wt_of_O2 (h52a : Stroth52aStatement) (h52b : Stroth52bStatem
   · exact Or.inl h6
   right
   have hNV : ∀ g ∈ NormH0 M Z Z0, g ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    fun g hg => conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hg).2
+    fun g hg => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hg).2
   have hNW : ∀ g ∈ NormH0 M Z Z0, ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t),
       g * w * g⁻¹ ∈ Wt Q (Vt M (LB M Q B) B Z t) := fun g hg w hw =>
     conj_mem_Wt (hc.hyp.Q_normal.2 hg.1.1) (hNV g hg) hw
@@ -279,5 +279,34 @@ theorem step713XActs_of (h52a : Stroth52aStatement) (h52b : Stroth52bStatement)
     with ⟨hp3, rfl⟩ | hW
   · exact hP6 G M Q Z B hc t hs hp3 Z0 hZ0 x hx hR hV
   · exact hW x hxD
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} [(Q.subgroupOf M).Normal]
+
+public theorem sec713_CN_le_O2NormPre (h34 : Stroth34Statement) (h51 : Stroth51Statement)
+    (hA : Sec7AExistsStatement) (hZt : Sec7ZtStatement) (hZcard : Sec7ZCardStatement)
+    (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t) {Z0 : Subgroup G}
+    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) : hc.CN t ≤ O2NormPre M Q Z Z0 := by
+  intro k hk
+  have hle := CN_le_pCore_two_MbarPrime h34 h51 hA hZt hZcard hc hs hZ0
+  have hkN : k ∈ NormH0 M Z Z0 := sec8_Rt_le_NormH0 hc hZ0 (Ctx.mem_CN.mp hk).1
+  have hkM : k ∈ M := hkN.1.1
+  have hkH : QuotientGroup.mk' (Q.subgroupOf M) ⟨k, hkM⟩ ∈ bar M Q (H0 M Z) :=
+    Subgroup.mem_map.mpr ⟨⟨k, hkM⟩, Subgroup.mem_subgroupOf.mpr hkN.1, rfl⟩
+  have hkK : QuotientGroup.mk' (Q.subgroupOf M) ⟨k, hkM⟩ ∈ bar M Q (NormH0 M Z Z0) :=
+    Subgroup.mem_map.mpr ⟨⟨k, hkM⟩, Subgroup.mem_subgroupOf.mpr hkN, rfl⟩
+  set k' : ↥(MbarPrime M Q Z Z0) :=
+    ⟨⟨QuotientGroup.mk' (Q.subgroupOf M) ⟨k, hkM⟩, hkH⟩, Subgroup.mem_subgroupOf.mpr hkK⟩
+  have hk' : k' ∈ ((bar M Q (hc.CN t)).subgroupOf (bar M Q (H0 M Z))).subgroupOf
+      (MbarPrime M Q Z Z0) :=
+    Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mpr
+      (Subgroup.mem_map.mpr ⟨⟨k, hkM⟩, Subgroup.mem_subgroupOf.mpr hk, rfl⟩))
+  exact mem_O2NormPre.mpr ⟨hkM, k', hle hk', rfl⟩
 
 end CFSG.RankThree.GF2n.Stroth80

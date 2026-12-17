@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.RPCore
 public import CFSG.LocalAnalysis.ComponentInitial.AutomorphismRadicalRigidity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,22 +23,6 @@ variable (C p) in
 theorem conj_conj_mul (c x : C) : MulAut.conj c * MulAut.conj x * (MulAut.conj c)⁻¹ =
     MulAut.conj (c * x * c⁻¹) := by
   simp only [← map_mul, ← map_inv]
-
-omit [Group C] in
-theorem normal_subgroupOf_map {G H : Type*} [Group G] [Group H] (f : G ≃* H) {Q P : Subgroup G}
-    (hQP : Q ≤ P) (h : (Q.subgroupOf P).Normal) :
-    ((Q.map f.toMonoidHom).subgroupOf (P.map f.toMonoidHom)).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨q, hq, hqx⟩ := Subgroup.mem_subgroupOf.1 hx
-  obtain ⟨g', hg', hgg⟩ := g.2
-  have h1 : (⟨g', hg'⟩ : ↥P) * (⟨q, hQP hq⟩ : ↥P) * (⟨g', hg'⟩ : ↥P)⁻¹ ∈ Q.subgroupOf P :=
-    h.conj_mem _ (Subgroup.mem_subgroupOf.2 hq) _
-  have h2 : g' * q * g'⁻¹ ∈ Q := Subgroup.mem_subgroupOf.1 h1
-  refine Subgroup.mem_subgroupOf.2 ⟨g' * q * g'⁻¹, h2, ?_⟩
-  have e1 : f q = (x : H) := hqx
-  have e2 : f g' = (g : H) := hgg
-  show f (g' * q * g'⁻¹) = (g : H) * (x : H) * (g : H)⁻¹
-  rw [map_mul, map_mul, map_inv, e1, e2]
 
 theorem PCharData.of_standard [Finite C] [Fact p.Prime] {A : Subgroup (MulAut C)}
     (hInnA : (MulAut.conj : C →* MulAut C).range ≤ A) (U : Sylow p C)

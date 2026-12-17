@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.GoldschmidtCTKFamTwoDelta
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamTwoRad
 public import CFSG.Quasithin.H13.GoldschmidtI51Elem
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3SL2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Dickson
 
 public section
 
@@ -87,7 +89,7 @@ theorem levi_alt5_image {T : Type} [Group T] [Finite T] {Q K V : Subgroup B} (hQ
     ((QuotientGroup.quotientMulEquivOfEq (hker_eq.trans hαk.symm)).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα))
 
-open CFSG.QuasithinUnique.A5.G3 (solvable_of_le_normalizer sl2_index_normalizer card_SL2)
+open CFSG.QuasithinUnique.A5.G3 (solvable_of_le_normalizer sl2_index_normalizer)
 
 theorem relIndex_dvd_two {A C : Subgroup B} (h : A.relIndex C ≤ 2) : A.relIndex C ∣ 2 := by
   have hpos : A.relIndex C ≠ 0 := Subgroup.index_ne_zero_of_finite
@@ -108,7 +110,7 @@ theorem levi_decomp_sl2 {Q K V T1 E : Subgroup B} {F : Type} [Field F] [Finite F
     · subst h2
       have hfin : Fintype F := Fintype.ofFinite F
       have hcard : Nat.card SL(2, F) = 60 := by
-        rw [card_SL2, ← Nat.card_eq_fintype_card, hF]
+        rw [Lin2.card_specialLinear_two, ← Nat.card_eq_fintype_card, hF]
         norm_num
       apply Subgroup.eq_top_of_card_eq
       rw [hcard, Nat.card_congr θ.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]

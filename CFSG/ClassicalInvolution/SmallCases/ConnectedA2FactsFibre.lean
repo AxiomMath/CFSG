@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2FactsBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,24 +12,9 @@ open scoped IsMulCommutative MatrixGroups
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Generic.CoreAssembly CFSG.ClassicalInvolution.Generic.DeltaClosure
 
-theorem exists_sq_add_sq_eq_neg_one (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  classical
-  have := Fintype.ofFinite F
-  have hcard : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp hodd
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := (Polynomial.X ^ 2 : Polynomial F))
-    (g := (Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F)) (by simp)
-    (by rw [Polynomial.degree_X_pow_add_C (by norm_num)]; simp) hcard
-  refine ⟨a, b, ?_⟩
-  simp at h
-  linear_combination h
-
 theorem exists_sl2_quaternion (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
     ∃ i j : SL(2, F), i * i = -1 ∧ j * j = -1 ∧ i * j = -1 * (j * i) := by
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one F hodd
+  obtain ⟨a, b, hab⟩ := exists_two_sq_eq_neg_one F hodd
   refine ⟨⟨!![0, -1; 1, 0], by simp [Matrix.det_fin_two]⟩,
     ⟨!![a, b; b, -a], by simp [Matrix.det_fin_two]; linear_combination -hab⟩, ?_, ?_, ?_⟩
   · refine Subtype.ext ?_
@@ -330,7 +317,7 @@ theorem exists_elemAbelian_eight_of_twin_charts (hodd : Odd (Nat.card F))
   ·
     have hcn : u₂ ∉ Subgroup.closure ({w, u₁} : Set G) := by
       intro hmem
-      rcases closure_pair_mem hww hu₁sq hwu₁ hmem with h | h | h | h
+      rcases fzfus_mem_four hww hu₁sq hwu₁ hmem with h | h | h | h
       · rw [hu₂] at h
         exact ht_ne t'⁻¹ (Subgroup.inv_mem _ ht'r) (eq_inv_of_mul_eq_one_left h)
       · rw [hu₂] at h
@@ -428,7 +415,7 @@ theorem bootData_of_twins {K : Subgroup G} {z : G} (hb : Branch p f K z)
   obtain ⟨E, hEel, hEcard, hmE, hME⟩ := exists_elemAbelian_eight_of_twin_charts hodd hD₁.inj
     (fun x y => hcom _ (hmem₁ x) _ (hmem₂ y)) (hw₁'.symm.trans hw₂')
     (M := M) (fun m' hm' x => hc₁ m' hm' _ (hmem₁ x)) (fun m' hm' y => hc₂ m' hm' _ (hmem₂ y))
-    hm.mem hm.sq hm.ne_one (fun m' hm' => mul_comm_of_isUniqueInvolution hm hm')
+    hm.mem hm.sq hm.ne_one (fun m' hm' => Q3.Sec13.comm_uniqueInvolution hm hm')
   exact ⟨M, m, E, Fr.subset hM, isClassicalMember_of_isUniqueInvolution hb.member (Fr.subset hM) hm,
     hEel, hEcard, hmE, hME⟩
 

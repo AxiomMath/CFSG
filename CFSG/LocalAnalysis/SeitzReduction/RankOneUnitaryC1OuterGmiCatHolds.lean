@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourE
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArithOmega
 public import CFSG.Walter.J1Props.Aut
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -38,7 +41,7 @@ theorem gmiCatFourInput_holds : GmiCatFourInput := by
   rcases hL with ⟨n, hn, ⟨e⟩⟩ | ⟨n, -, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ |
       ⟨p, n, hp, hpodd, hn0, -, h8, ⟨e⟩⟩ | ⟨m, -, hcard⟩ | ⟨⟨e⟩⟩
   · rw [Nat.card_congr e.toEquiv,
-      CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even (by omega)]
+      EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     refine Dvd.dvd.mul_right ?_ _
     exact (show (4 : ℕ) = 2 ^ 2 by norm_num) ▸ pow_dvd_pow 2 (by omega)
   · rw [Nat.card_congr e.toEquiv, CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_sz n]
@@ -72,13 +75,13 @@ theorem gmiCatSimpleInput_holds :
     rintro n hn ⟨e⟩
     have hKcard : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv,
-        CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even (by omega)]
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     refine ⟨hKcard, ?_, ?_⟩
     · have hodd : Odd ((2 ^ n) ^ 2 - 1) := by
         rw [← pow_mul]
-        exact CFSG.Monster.B.Recog.GoldschmidtArith.odd_two_pow_sub_one (by omega)
+        exact osg_odd_two_pow_sub_one (by omega)
       rw [hT.card_eq, hKcard,
-        CFSG.Monster.B.Recog.GoldschmidtArith.factorization_two_pow_mul_odd n hodd]
+        two_val_pow_mul_odd n hodd]
     · exact gmi_sq_of_iso hT e (fun S x hx => by
         have := (CFSG.Walter.psl2_even_sylow_two hn S).1
         exact CFSG.elemPow_eq_one_of_isElementaryAbelian x hx)
@@ -97,17 +100,17 @@ theorem gmiCatSimpleInput_holds :
       have hodd : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1)) := by
         refine Odd.mul ?_ ?_
         · rw [← pow_mul]
-          exact CFSG.Monster.B.Recog.GoldschmidtArith.odd_two_pow_sub_one (by omega)
+          exact osg_odd_two_pow_sub_one (by omega)
         · rw [← pow_mul]
           exact CFSG.Monster.B.Recog.GoldschmidtArith.odd_two_pow_add_one (by omega)
       have hv2 : ((2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1))).factorization 2 =
           3 * n := by
         rw [show (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1)) =
           2 ^ (3 * n) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1)) by ring]
-        exact CFSG.Monster.B.Recog.GoldschmidtArith.factorization_two_pow_mul_odd _ hodd
+        exact two_val_pow_mul_odd _ hodd
       have hv1 : (Nat.card K * Nat.gcd 3 (2 ^ n + 1)).factorization 2 =
           (Nat.card K).factorization 2 := by
-        rw [Nat.factorization_mul Nat.card_pos.ne' hg0, Finsupp.add_apply,
+        rw [Nat.factorization_mul Nat.card_pos.ne' hg0, add_apply,
           Nat.factorization_eq_zero_of_not_dvd hg, add_zero]
       rw [hT.card_eq, ← hv1, h, hv2, ← pow_mul, mul_comm]
     · have hB : CFSG.ComponentClassification.AschbacherTheorem3.IsBenderType K n :=
@@ -270,7 +273,7 @@ theorem gmi_fix_sylow_of_j1 {Y : Type} [Group Y] [Finite Y]
   have heq : (zpowers g ⊔ (TW : Subgroup CFSG.Open.walterJ1)) ≤
       (TW : Subgroup CFSG.Open.walterJ1) :=
     TW.maximal_isPGroup.2 hsup le_sup_right
-  have hgmem : g ∈ (TW : Subgroup CFSG.Open.walterJ1) := heq (mem_sup_left (mem_zpowers g))
+  have hgmem : g ∈ (TW : Subgroup CFSG.Open.walterJ1) := heq (Subgroup.mem_sup_left (mem_zpowers g))
   have hTWab := (CFSG.Walter.J1Props.jankoHyp.sylow_structure TW).2.2.1
   intro x hx
   rw [← hQ] at hx

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.OpsRenL
 public import CFSG.Certificates.Kernel.OpsLayMcertSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -228,7 +230,7 @@ theorem renRun_sound {c : Lay} {outs : List Nat} {S : Nat → List Nat} :
       change getR c Ro outs[idx] = _
       rw [← hI idx _ hx]
       unfold getR
-      rw [Snd.getD_eq_of_lt _ h2]
+      rw [Mtx.getD_of_lt _ h2]
   | (n, ls, out) :: cs, j, T, P, Ro, h, hI, hl, hP, hch => by
     simp only [renRun, Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨hn, h⟩ := h

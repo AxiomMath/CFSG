@@ -96,14 +96,14 @@ theorem le_centralizer_z₃ (hs : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂
 theorem fz722c_of (h : FzNoPointedEmbedZ3) : Fz722c := by
   intro G _ _ t L S T₂ x₁ x₂ lam rho tau a₁₂ a₂₂ a₃₂ hs i hi hi2 hiZ hconj
   have hc := hs.ctx
-  have htW : t ∈ ctxW t x₁ x₂ := mem_sup_left hc.hyp.mem_twoCore
-  have hx₁W : x₁ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
-  have hx₂W : x₂ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
+  have htW : t ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_left hc.hyp.mem_twoCore
+  have hx₁W : x₁ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
+  have hx₂W : x₂ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
   have ht : t ^ 2 = 1 := by rw [← hc.hyp.ord_t]; exact pow_orderOf_eq_one t
-  have h1 := fzFus_commute_of_mem_ctxW hc htW hx₁W
-  have h2 := fzFus_commute_of_mem_ctxW hc htW hx₂W
-  have h12 := fzFus_commute_of_mem_ctxW hc hx₁W hx₂W
-  have htu := fzFus_commute_of_mem_ctxW hc htW (mul_mem hx₁W hx₂W)
+  have h1 := S4A.ctxW_mul_comm hc htW hx₁W
+  have h2 := S4A.ctxW_mul_comm hc htW hx₂W
+  have h12 := S4A.ctxW_mul_comm hc hx₁W hx₂W
+  have htu := S4A.ctxW_mul_comm hc htW (mul_mem hx₁W hx₂W)
   obtain ⟨c₀, hc₀⟩ := isConj_iff.mp hconj
   obtain ⟨g, hg, hgD⟩ := exists_conj_sylow_transport hs.sylow
     (le_centralizer_z₃ hs.shape ht htu) hc₀ (D := T₂ ⊓ centralizer ({i} : Set G)) inf_le_left

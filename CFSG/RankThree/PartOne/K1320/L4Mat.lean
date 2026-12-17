@@ -103,8 +103,8 @@ theorem adSL_eq_of_apply {g : ↥(M8 K)} {X : Matrix (Fin 4) (Fin 4) K}
     (adSL g : Matrix (Fin 4) (Fin 4) K) = X := by
   ext k l
   rw [adSL_apply, h l, map_sum]
-  simp only [map_smul, ← fbasis_apply, Module.Basis.repr_self, Finsupp.coe_finsetSum,
-    Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  simp only [map_smul, ← fbasis_apply, Module.Basis.repr_self, FunLike.coe_sum,
+    Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, Finsupp.single_apply, smul_eq_mul]
   simp
 
 theorem eq_of_apply_fvec {g h : ↥(M8 K)}

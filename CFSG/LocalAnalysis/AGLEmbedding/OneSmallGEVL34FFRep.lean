@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFBasic
 public import CFSG.RankThree.FFModules.BinaryTransport
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CatalogComponent
 
 public section
 
@@ -81,7 +82,7 @@ theorem map_subtype_map_conjOnto {B : Subgroup G} (hBX : B ≤ X) :
 theorem card_map_conjOnto {B : Subgroup G} (hBX : B ≤ X) :
     Nat.card ((B.subgroupOf X).map (conjOnto W X hX)) =
       (B ⊓ Subgroup.centralizer (W : Set G)).relIndex B := by
-  rw [← card_autOn_eq_relIndex (hBX.trans hX), ← map_subtype_map_conjOnto hX hBX,
+  rw [← AutOn.card_autOn_eq_relIndex (hBX.trans hX), ← map_subtype_map_conjOnto hX hBX,
     Subgroup.card_map_of_injective (autOn X W).subtype_injective]
 
 theorem card_fixSub_map_conjOnto (hW : IsElemAbelian 2 W) {B : Subgroup G} (hBX : B ≤ X) :
@@ -105,7 +106,7 @@ omit [Group G] in
 theorem isKGroup_autOn {G : Type} [Group G] [Finite G] {W X : Subgroup G}
     (hX : X ≤ Subgroup.normalizer (W : Set G)) (hK : CFSG.Open.IsKProper G) (hXtop : X ≠ ⊤) :
     CFSG.IsKGroup (autOn X W) :=
-  L34FF.isKGroup_of_catalogSimpleSections_finite
+  LocalAnalysis.RankThreeTheoremC.cfsgIsKGroup_of_catalogSimpleSections
     ((catalogSimpleSections_of_isKProper hK X hXtop).of_surjective _ (conjOnto_surjective hX))
 
 theorem isElementaryAbelian_map_conjOnto {A : Subgroup G} (hA : IsElemAbelian 2 A) :

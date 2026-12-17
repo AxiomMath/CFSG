@@ -6,6 +6,7 @@ public import CFSG.Sporadic.SchreierLemmas.OuterAlternatingSix
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.RankThree.PartOne.S11b.Sec109LnTwoOuter
 public import CFSG.LieType.SteinbergBRAutGL32
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -35,9 +36,9 @@ theorem out5Pow_of_isPSL_two {n : ℕ} {X : Type} [Group X] [Finite X] (h : IsPS
 theorem noFiveOut_statedSL_three_two :
     NoFiveOut ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
   have hGL : NoFiveOut CFSG.QuasithinUnique.Setup.Family.GL32 :=
-    NoFiveOut.of_card_mulAut_le CFSG.QuasithinUnique.Setup.Family.center_GL32 (by
+    NoFiveOut.of_card_mulAut_le LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32 (by
       rw [CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32,
-        CFSG.LieType.SteinbergBR.AutGL32.card_GL32]
+        LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
       norm_num)
   exact NoFiveOut.of_mulEquiv
     ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 (ZMod 2)).symm.trans

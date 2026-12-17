@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedA
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L28AutThree
 import CFSG.LocalAnalysis.AGLEmbedding.Sp48NCoverAux
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -18,7 +20,7 @@ theorem card_le_of_card_map_le {K : Subgroup X} [K.Normal] {Q : Subgroup X}
     (h27 : Nat.card (Q.map (MulAut.conjNormal (H := K))) ≤ 27) :
     Nat.card Q ≤ 27 * Nat.card (Subgroup.centralizer (K : Set X) ⊓ Q : Subgroup X) := by
   have h := Subgroup.relIndex_mul_card (H := (MulAut.conjNormal (H := K)).ker) (K := Q)
-  rw [Subgroup.relIndex_ker, ker_conjNormal_eq_centralizer] at h
+  rw [Subgroup.relIndex_ker, ker_conjNormal] at h
   rw [← h]
   exact Nat.mul_le_mul_right _ h27
 
@@ -58,7 +60,7 @@ theorem false_of_isCyclic_inf {Rb : Sylow 3 X} {X₀ : Subgroup X}
   have hTZ3 : IsPGroup 3 TZ := Rb.isPGroup.to_le inf_le_left
   have hTZc : IsCyclic TZ := by
     by_contra hnc
-    have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp (by norm_num) hTZ3 hnc
+    have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp (by norm_num) hTZ3 hnc
     have h1 : Open.pRank 3 TZ ≤ 1 := h.pRank_inf_centralizer_le_one_of_not_le hK hLX₀
     omega
   have hbound : ∀ W : Subgroup X, IsPGroup 3 W →

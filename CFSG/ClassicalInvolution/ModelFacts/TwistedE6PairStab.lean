@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.TwistedE6PairData
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcConn
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -21,12 +22,6 @@ variable {k : Type} [Field k]
 theorem rootChar_pairDiagE6 (δ : Fin (Tag.rank .E6) → ℤ) (c : kˣ) (v : Fin (Tag.rank .E6) → ℤ) :
     rootChar (pairDiagE6 δ c) v = (-1 : kˣ) ^ iform δ v * c ^ iform thetaE6 v := by
   rw [pairDiagE6, rootChar_mul, rootChar_thetaDiag, rootChar_thetaDiag]
-
-theorem neg_one_zpow_sq' (n : ℤ) : ((-1 : kˣ) ^ n) ^ 2 = 1 := by
-  rcases Int.even_or_odd n with h | h
-  · rw [h.neg_one_zpow, one_pow]
-  · rw [h.neg_one_zpow]
-    simp
 
 theorem eq_zero_of_zpow_eq_one' {c : kˣ} {N : ℕ} (hc : ∀ j : ℕ, 1 ≤ j → j ≤ N → c ^ j ≠ 1)
     {m : ℤ} (hm : |m| ≤ N) (h : c ^ m = 1) : m = 0 := by
@@ -99,7 +94,7 @@ theorem rootCharStabilizer_pairDiagE6_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       rw [← zpow_natCast, ← zpow_mul, mul_comm]
       norm_cast
     have h2 : ((-1 : kˣ) ^ x * c ^ y) ^ 2 = ((-1 : kˣ) ^ x' * c ^ y') ^ 2 := by rw [h]
-    rw [mul_pow, mul_pow, neg_one_zpow_sq', neg_one_zpow_sq', one_mul, one_mul, hpow, hpow] at h2
+    rw [mul_pow, mul_pow, neg_one_zpow_sq, neg_one_zpow_sq, one_mul, one_mul, hpow, hpow] at h2
     have h3 : c ^ (2 * (y - y')) = 1 := by
       rw [mul_sub, zpow_sub, h2, mul_inv_cancel]
     have hyy : y = y' := by
@@ -119,12 +114,12 @@ theorem rootCharStabilizer_pairDiagE6_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaE6 (w • Pi.single j 1) = iform (w⁻¹ • thetaE6) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaE6 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaE6 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [Levi.iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaE6 = thetaE6 := sub_eq_zero.1 hX0
@@ -136,13 +131,13 @@ theorem rootCharStabilizer_pairDiagE6_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
     have hev : ∀ j, Even (iform (ρ - δ) (Pi.single j 1)) := by
       intro j
       have h2 : iform δ (w • Pi.single j 1) = iform ρ (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
       rw [iform_sub_left, ← h2]
       exact (hbasis j).2
     obtain ⟨Y, hY⟩ := exists_eq_two_smul_of_even_iform_single_E6_aux _ hev
-    have hρρ := iform_self_isRoot_E6 hρroot
-    have hδδ := iform_self_isRoot_E6 hδ
-    have ht := abs_iform_le_two_E6 hρroot hδ
+    have hρρ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hρroot
+    have hδδ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hδ
+    have ht := Levi.abs_iform_le_two_E6 hρroot hδ
     rw [abs_le] at ht
     have hnorm : iform (ρ - δ) (ρ - δ) = 4 - 2 * iform ρ δ := by
       rw [iform_sub_left, iform_sub_right, iform_sub_right, hρρ, hδδ, iform_comm δ ρ]
@@ -178,7 +173,7 @@ theorem rootCharStabilizer_pairDiagE6_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       (by rw [iform_comm]; exact hδθ)
   have hδker : δ ∈ rootCharKernel (pairDiagE6 δ c) := by
     refine ⟨hδ, ?_⟩
-    rw [rootChar_pairDiagE6, iform_self_isRoot_E6 hδ, hδθ]
+    rw [rootChar_pairDiagE6, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hδ, hδθ]
     simp
   rcases hwδ with h | h
   · exact mem_kernelReflectionGroup_of_fixes_E6 h hwθ

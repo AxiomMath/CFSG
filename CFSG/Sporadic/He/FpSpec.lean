@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.He.Fp
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -20,17 +21,10 @@ theorem toVec_apply (p d : ℕ) (v : Array ℕ) (j : Fin d) : toVec p d v j = (v
 theorem toMat_apply (p d : ℕ) (X : Array (Array ℕ)) (i j : Fin d) :
     toMat p d X i j = ((X[i.val]!)[j.val]! : ZMod p) := rfl
 
-theorem fold_add_eq_sum (f : ℕ → ℕ) : ∀ n : ℕ,
-    Nat.fold n (fun j _ acc => acc + f j) 0 = ∑ j ∈ Finset.range n, f j := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Nat.fold_succ, ih, Finset.sum_range_succ]
-
 theorem dot_cast (p d : ℕ) (r v : Array ℕ) :
     (dot p d r v : ZMod p) = ∑ j : Fin d, (r[j.val]! : ZMod p) * (v[j.val]! : ZMod p) := by
   unfold dot
-  rw [ZMod.natCast_mod, fold_add_eq_sum (fun j => r[j]! * v[j]!) d, Nat.cast_sum,
+  rw [ZMod.natCast_mod, fold_sum (fun j => r[j]! * v[j]!) d, Nat.cast_sum,
     ← Fin.sum_univ_eq_sum_range (fun j => ((r[j]! * v[j]! : ℕ) : ZMod p)) d]
   simp only [Nat.cast_mul]
 

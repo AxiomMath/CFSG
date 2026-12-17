@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.GSide.HSylowBetaCertDataInputs
+import CFSG.Shared.Certificates.Kernel.BabyMonster.CTIB.CosetQStep
 
 public section
 

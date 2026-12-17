@@ -9,6 +9,11 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019SympInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.LocalRing.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic_2
 
 public section
 
@@ -23,17 +28,6 @@ open scoped commutatorElement
 section Pull
 
 variable {r : ℕ} {K : Type} [Field K] [NeZero r]
-
-private theorem mem_commutator_subtype {G : Type*} [Group G] {Γ : Subgroup G} {y : Γ}
-    (hy : (y : G) ∈ ⁅Γ, Γ⁆) : y ∈ commutator Γ := by
-  rw [← Subgroup.map_subtype_commutator] at hy
-  obtain ⟨z, hz, hzy⟩ := hy
-  rwa [show y = z from Subtype.ext hzy.symm]
-
-private theorem map_commutator_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).map e.toMonoidHom = commutator H := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-    (MonoidHom.range_eq_top (f := e.toMonoidHom)).2 e.surjective]
 
 omit [NeZero r] in
 theorem exists_three_of_modelThree {R : Type*} [Field R]
@@ -57,7 +51,7 @@ theorem exists_three_of_modelThree {R : Type*} [Field R]
     intro y hy
     rw [← Subgroup.map_subtype_commutator]
     refine ⟨φ.symm y, ?_, rfl⟩
-    rw [← map_commutator_mulEquiv φ.symm]
+    rw [← sk_map_commutator φ.symm]
     exact ⟨y, hy, rfl⟩
   refine ⟨(P₀.subgroupOf Γ).map ψ, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
@@ -129,44 +123,6 @@ variable {r : ℕ} {K : Type} [Field K] [NeZero r]
     (∀ u ∈ P, (∀ j ∈ ⁅A, A⁆, u * j = j * u) → u = 1) ∧
     ∀ u ∈ P, (∀ w ∈ P, u * w = w * u) → u ^ 3 = 1 → (spEnd u - 1) ^ 2 = 0
 
-private theorem false_of_isQuasisimple_of_isSolvable'' {G : Type*} [Group G]
-    (h : CFSG.IsQuasisimple G) (hs : Group.IsSolvable G) : False := by
-  obtain ⟨hp, -, a, b, hab⟩ := h
-  have : Nontrivial G := by
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    refine ⟨a * b, b * a, fun h => hab ?_⟩
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-  have := hp
-  exact Group.IsPerfect.not_isSolvable G hs
-
-private theorem exists_ne_zero_sq_ne_one'' {F : Type*} [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ l : F, l ≠ 0 ∧ l ^ 2 ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite F
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1, -1} := by
-    intro l _
-    by_cases hl : l = 0
-    · simp [hl]
-    · rcases sq_eq_one_iff.1 (h l hl) with h1 | h1 <;> simp [h1]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h3 : ({0, 1, -1} : Finset F).card ≤ 3 := Finset.card_le_three
-  omega
-
-private theorem nine_le_card_of_ne_three {F : Type*} [Field F] [Finite F] [CharP F 3]
-    (h : Nat.card F ≠ 3) : 9 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 3
-  rw [Nat.card_eq_fintype_card, hn] at h ⊢
-  have hn2 : 2 ≤ (n : ℕ) := by
-    by_contra hlt
-    exact h (by rw [show (n : ℕ) = 1 by have := n.pos; omega, pow_one])
-  calc 9 = 3 ^ 2 := by norm_num
-    _ ≤ 3 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) hn2
-
 variable {ℓ f p : ℕ} {x : StatedSp r K} {a : StatedProj (StatedSp r K)}
 
 omit [NeZero r] in
@@ -199,7 +155,7 @@ theorem spBlockThree_fixed [Finite K] [CharP K 3] (blocks : SpPrimaryBlocks ℓ 
   have hvw : B₁ (b (Sum.inl i0)) (b (Sum.inr i0)) = 1 := by rw [hblr, ite_eq_left rfl]
   have hM : SpBlock.ModelThree (sesqUnitaryGroup B₁) := by
     by_cases h9 : 9 ≤ Nat.card K
-    · obtain ⟨l, hl, hl2⟩ := exists_ne_zero_sq_ne_one'' (by omega : 4 ≤ Nat.card K)
+    · obtain ⟨l, hl, hl2⟩ := exists_ne_zero_sq_ne_one_of_four_le (by omega : 4 ≤ Nat.card K)
       exact SpBlock.modelThree_alt_root hB₁ hvw hl hl2 h9
     · have hK : Nat.card K = 3 := by
         by_contra hne
@@ -208,7 +164,7 @@ theorem spBlockThree_fixed [Finite K] [CharP K 3] (blocks : SpPrimaryBlocks ℓ 
         by_contra hlt
         have hn : n = 1 := by omega
         subst hn
-        apply false_of_isQuasisimple_of_isSolvable'' hq
+        apply Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         have hcard : Nat.card (spSupported x {X - 1}) = 2 ^ 3 * 3 ^ 1 := by
           rw [Nat.card_congr (φ.trans e).toEquiv, SymplecticFlag.card_statedSp, hK]
           norm_num [Finset.Icc_self]
@@ -248,37 +204,8 @@ theorem spBlockThree_fixed [Finite K] [CharP K 3] (blocks : SpPrimaryBlocks ℓ 
     exact hWq v hv
   · exact sq_apply_eq_zero_of_not_mem huA hk (by simpa using hkX) hv
 
-private theorem sq_inv_sub_one_eq_zero'' {R : Type*} [Ring R] (u : Rˣ)
-    (hu : ((u : R) - 1) ^ 2 = 0) :
-    (((u⁻¹ : Rˣ) : R) - 1) ^ 2 = 0 := by
-  have hab : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-  have hba : ((u⁻¹ : Rˣ) : R) * (u : R) = 1 := u.inv_mul
-  have e1 : ((u⁻¹ : Rˣ) : R) - 1 = -(((u : R) - 1) * ((u⁻¹ : Rˣ) : R)) := by
-    rw [sub_mul, hab, one_mul, neg_sub]
-  have e2 : ((u⁻¹ : Rˣ) : R) * ((u : R) - 1) = ((u : R) - 1) * ((u⁻¹ : Rˣ) : R) := by
-    rw [mul_sub, sub_mul, hba, hab, mul_one, one_mul]
-  calc (((u⁻¹ : Rˣ) : R) - 1) ^ 2
-      = ((u : R) - 1) * (((u⁻¹ : Rˣ) : R) * ((u : R) - 1)) * ((u⁻¹ : Rˣ) : R) := by
-        rw [sq, e1, neg_mul_neg, mul_assoc, mul_assoc, mul_assoc]
-    _ = ((u : R) - 1) ^ 2 * (((u⁻¹ : Rˣ) : R) * ((u⁻¹ : Rˣ) : R)) := by
-        rw [e2, sq, mul_assoc, mul_assoc, mul_assoc]
-    _ = 0 := by rw [hu, zero_mul]
-
-private theorem sq_inv_sub_one_eq_zero_gl'' {E M : Type*} [CommRing E] [AddCommGroup M]
-    [Module E M] (u : LinearMap.GeneralLinearGroup E M) (hu : ((u : M →ₗ[E] M) - 1) ^ 2 = 0) :
-    (((u⁻¹ : LinearMap.GeneralLinearGroup E M) : M →ₗ[E] M) - 1) ^ 2 = 0 :=
-  sq_inv_sub_one_eq_zero'' u hu
-
 open CFSG.RankThree.PartOne.KCUnitary (blockApply blockApply_mem blockApply_blockApply
   blockApply_one blockGL)
-
-private theorem gl_comm_of_le_one' {E : Type*} [Field E] {m : ℕ} (hm : m ≤ 1)
-    (g g' : GL (Fin m) E) : g * g' = g' * g := by
-  apply Units.ext
-  have : Subsingleton (Fin m) := Fin.subsingleton_iff_le_one.2 hm
-  ext i j
-  rw [Units.val_mul, Units.val_mul, Matrix.mul_apply, Matrix.mul_apply,
-    Fintype.sum_subsingleton _ i, Fintype.sum_subsingleton _ i, Subsingleton.elim j i, mul_comm]
 
 private theorem nine_le_of_dvd_sub_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq3 : q = 3)
     (hdvd : p ∣ q - 1) : False := by
@@ -305,7 +232,7 @@ theorem spBlockThree_paired [Finite K] [CharP K 3] [FiniteDimensional K (Fin r �
     push Not at hlt
     apply hnc
     intro g hg g' hg'
-    have h1 := gl_comm_of_le_one' (by omega) (ψ ⟨g, hg⟩) (ψ ⟨g', hg'⟩)
+    have h1 := commute_of_le_one (by omega) (ψ ⟨g, hg⟩) (ψ ⟨g', hg'⟩)
     rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (ψ.injective h1)
   have hE9 : 9 ≤ Nat.card (AdjoinRoot (h : K[X])) := by
@@ -314,7 +241,7 @@ theorem spBlockThree_paired [Finite K] [CharP K 3] [FiniteDimensional K (Fin r �
     rw [← P.card_field, h3] at hdvd
     exact nine_le_of_dvd_sub_one hp hp2 rfl hdvd
   obtain ⟨l, hl, hl2⟩ :=
-    exists_ne_zero_sq_ne_one'' (by omega : 4 ≤ Nat.card (AdjoinRoot (h : K[X])))
+    exists_ne_zero_sq_ne_one_of_four_le (by omega : 4 ≤ Nat.card (AdjoinRoot (h : K[X])))
   let b : Module.Basis (Fin (primaryMultiplicity (spEnd x) (h : K[X]))) (AdjoinRoot (h : K[X]))
       (primaryComponent (spEnd x) (h : K[X])) := Module.finBasisOfFinrankEq _ _ rfl
   have hij : (⟨0, by omega⟩ : Fin (primaryMultiplicity (spEnd x) (h : K[X]))) ≠ ⟨1, by omega⟩ := by
@@ -335,7 +262,7 @@ theorem spBlockThree_paired [Finite K] [CharP K 3] [FiniteDimensional K (Fin r �
     rw [← hmul, ← hmul, h1]
   have hGi : ((((φ uA)⁻¹ : blockGL (spEnd x) (h : K[X])) :
       Module.End (AdjoinRoot (h : K[X])) (primaryComponent (spEnd x) (h : K[X]))) - 1) ^ 2 = 0 :=
-    sq_inv_sub_one_eq_zero_gl'' (φ uA) hγ'
+    sq_inv_sub_one_eq_zero_gl (φ uA) hγ'
   have key : ∀ y ∈ primaryComponent (spEnd x) (reciprocalPolynomial (h : K[X])),
       ∀ v' : primaryComponent (spEnd x) (h : K[X]),
       spForm r K (v' : Fin r ⊕ Fin r → K) ((spEnd u - 1) y) =
@@ -410,7 +337,7 @@ theorem spBlockThree_selfDual [Finite K] [CharP K 3] [FiniteDimensional K (Fin r
     have : p ∣ 4 := hdvd
     have h4 : p ∣ 2 ^ 2 := this
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h4))
-  obtain ⟨l₀, hl₀, hl₀2⟩ := exists_ne_zero_sq_ne_one'' (by omega : 4 ≤ Nat.card hE.fixedField)
+  obtain ⟨l₀, hl₀, hl₀2⟩ := exists_ne_zero_sq_ne_one_of_four_le (by omega : 4 ≤ Nat.card hE.fixedField)
   have hm1 : (-1 : AdjoinRoot (h : K[X])) ∈ hE.fixedField := by
     rw [hE.mem_fixedField, map_neg, map_one]
   obtain ⟨μ, hμ'⟩ := hE.normHom_surjective ⟨-1, hm1⟩
@@ -459,14 +386,6 @@ section Main
 
 variable {r : ℕ} {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-private theorem sq_eq_one_of_mem_ker_proj' [NeZero r] {s : StatedSp r K}
-    (hs : s ∈ (proj r K).ker) : s ^ 2 = 1 := by
-  rw [SymplecticHigher.ker_proj] at hs
-  obtain ⟨c, hc2, hc⟩ := CFSG.RankThree.PartOne.KCSpComm.exists_scalar_of_mem_spScalars hs
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, hc, ← map_pow, hc2, map_one, Subgroup.coe_one]
-
 theorem s2019FixCentralizes_conj_proj_sp_three {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
     (hr : 1 ≤ r) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (x : StatedSp r K)
     (hx : x ^ p = 1) (hx1 : x ≠ 1) : S2019FixCentralizes p (MulAut.conj (proj r K x)) := by
@@ -488,7 +407,7 @@ theorem s2019FixCentralizes_conj_proj_sp_three {f : ℕ} (hf : 1 ≤ f) (hK : Na
   have ha1 : proj r K x ≠ 1 := by
     intro h
     apply hx1
-    have h2x := sq_eq_one_of_mem_ker_proj' (MonoidHom.mem_ker.2 h)
+    have h2x := sq_eq_one_of_mem_ker_proj (MonoidHom.mem_ker.2 h)
     have hdvd : orderOf x ∣ Nat.gcd 2 p :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2x) (orderOf_dvd_of_pow_eq_one hx)
     rw [(Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2), Nat.dvd_one, orderOf_eq_one_iff]

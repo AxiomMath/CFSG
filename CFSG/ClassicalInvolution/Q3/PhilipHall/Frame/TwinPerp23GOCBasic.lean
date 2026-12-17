@@ -45,11 +45,6 @@ theorem outCyc_of_card_dvd {L : Type} [Group L] {m : ℕ} (hm : Odd m)
   rw [hn]
   exact (pow_dvd_pow 2 hn1).trans (by simp)
 
-theorem finite_outer (L : Type) [Group L] [Finite L] : Finite (Outer L) := by
-  have : Finite (MulAut L) :=
-    Finite.of_injective (fun f : MulAut L => (f : L → L)) DFunLike.coe_injective
-  infer_instance
-
 theorem odd_of_ordProj_two_eq_one {N : ℕ} (hN : N ≠ 0) (h : 2 ^ N.factorization 2 = 1) :
     Odd N := by
   rcases Nat.even_or_odd N with he | ho

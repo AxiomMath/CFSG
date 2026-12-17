@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQScaffold
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQTrivType
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallO8mModule
 import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

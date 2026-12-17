@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5PKPocket
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5PKOdd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OPDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OStep1
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 
 public section
 

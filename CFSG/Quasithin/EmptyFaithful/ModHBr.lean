@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.SBd13Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,7 +25,7 @@ theorem SolvNine.of_equiv {X X' : Type} [Group X] [Group X'] (φ : X' ≃* X) (h
   refine h (P.map φ.toMonoidHom) (Y.map φ.toMonoidHom) hP' ?_ ?_ ?_
   · intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff φ Y t₀).mpr (hN ht₀)
+    exact (mem_normalizer_map_mulEquiv φ Y t₀).mpr (hN ht₀)
   · have : Group.IsSolvable ↥Y := hs
     exact Group.isSolvable_of_surjective (f := (φ.toMonoidHom.subgroupMap Y))
       (φ.toMonoidHom.subgroupMap_surjective Y)
@@ -89,7 +90,7 @@ theorem false_of_solvNine {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   have hnorm := quot_normalizes (L := L) (A := Q) hYL (fun q hq => hSN (hQS hq))
   obtain ⟨b, k, hk2, -, hcard⟩ := SBd11.card_form_of_struct c.facts11.struct_Yp
   have hsolvY : Group.IsSolvable ↥Yp := isSolvable_of_struct c.facts11.struct_Yp
-  have hcen : IsPGroup 2 (Subgroup.center ↥L) := SBd11.isPGroup_center_of_center_eq hZ
+  have hcen : IsPGroup 2 (Subgroup.center ↥L) := S153H.isPGroup_two_center_szn hZ
   let ψ : ↥Yp →* ↥L ⧸ Z := π.comp (Subgroup.inclusion hYL)
   have hker : ∀ z : ↥Yp, z ∈ ψ.ker ↔ Subgroup.inclusion hYL z ∈ Z := fun z => by
     simp [ψ, hπ, MonoidHom.mem_ker, QuotientGroup.eq_one_iff]

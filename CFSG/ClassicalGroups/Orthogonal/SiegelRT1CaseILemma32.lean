@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1CaseIAxes
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem false_of_axis_eq (hs : Setting hBN Qf ρ) {a c : N} (hli : LinearIndepen
   obtain ⟨a₁, a₂, ha₁, ha₂, hli₂, hspan⟩ := exists_basis_of_finrank_eq_two hA2
   have h₁ : Qf a₁ = 0 := hAs a₁ ha₁
   have h₂ : Qf a₂ = 0 := hAs a₂ ha₂
-  have h₁₂ : polarBilin Qf a₁ a₂ = 0 := polar_eq_zero_of_totallySingular hAs ha₁ ha₂
+  have h₁₂ : polarBilin Qf a₁ a₂ = 0 := polar_eq_zero_of_totally_singular hAs ha₁ ha₂
   have h11 : axis hBN ρ c 1 = axis hBN ρ a 1 := (h 1 1 one_ne_zero one_ne_zero).symm
   have hk : ∀ (x : N) (l : K), (l ≠ 0 → axis hBN ρ x l = axis hBN ρ a 1) →
       ∃ k : K, ρ (Tsp hBN x l) = siegelEquiv Qf a₁ a₂ h₁ h₂ h₁₂ k := by

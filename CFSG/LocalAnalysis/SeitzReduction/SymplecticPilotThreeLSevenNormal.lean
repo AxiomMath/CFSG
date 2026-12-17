@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOdd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -84,7 +87,7 @@ theorem exists_mulEquiv_ctOddPSL_comp_eq_graph [Finite F]
   have hθ'app : ∀ y, θ' y = ψ.symm (θ (ψ y)) := fun _ => rfl
   have hθ'2 : θ' ^ 2 = 1 := by rw [sq, hθ', ← map_mul, hθ, map_one]
   have hθ'fix : LieModel (fixedSubgroup θ') .PSp m 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ψ.symm θ) hθfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ψ.symm θ) hθfix
   obtain ⟨H, hθ'H⟩ := exists_conjAut_eq_ctGraphPSL (by omega) (by omega : 1 ≤ f) hF hθ'2 hθE
     hθ'fix
   set c := conjAut (2 * m + 1) F H with hc
@@ -107,7 +110,7 @@ theorem exists_mulEquiv_ctOddPSL_comp_eq_graph [Finite F]
     rw [hθψ₁]
     exact ψ₁.injective.eq_iff
   have htop : ⁅(⊤ : Subgroup (StatedSp m F)), (⊤ : Subgroup (StatedSp m F))⁆ = ⊤ := by
-    have := isPerfect_statedSp_of_four_le hF4 m
+    have := SymplecticSixCover.isPerfect_statedSp_of_four_le hF4 m
     rw [← _root_.commutator_def]
     exact Group.IsPerfect.commutator_eq_top
   have hperf : ⁅(ctOddPSL m F).range.map ψ₁.toMonoidHom,
@@ -196,7 +199,7 @@ theorem exists_normalized_neighbourCore_linearOdd_three_graph
     exists_surjective_neighbourCore_linearUnitary hset hKc hf (by omega) e htC ht k hX hD
       (Or.inr (Or.inr (Or.inl rfl))) h hN
   have hS : LieModel S .PSL (2 * 2 + 1) 2 f := hty
-  have hadm : StatedLieAdmissible .PSL (2 * 2 + 1) 2 f := F4Pilot.statedLieAdmissible_of_lieModel hS
+  have hadm : StatedLieAdmissible .PSL (2 * 2 + 1) 2 f := LieModel.admissible hS
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hS
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
@@ -207,9 +210,9 @@ theorem exists_normalized_neighbourCore_linearOdd_three_graph
   have hαα : α * α = 1 := by rw [hα, ← map_mul, hττ, map_one]
   have hα2 : α ^ 2 = 1 := by rw [_root_.sq]; exact hαα
   have hαo : α ∉ (MulAut.conj : projectiveSL (2 * 2 + 1) F →* MulAut _).range :=
-    fun h' => hout ((FixedFourGroup.congr_mem_inner_iff εS τ).1 h')
+    fun h' => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv εS τ).1 h')
   have hαfix : LieModel (fixedSubgroup α) .PSp 2 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv εS τ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv εS τ) hfix
   have hαE : α ∉ semilinearAutGroup (2 * 2 + 1) F :=
     not_mem_semilinearAutGroup_of_lieModel_PSp (by omega) hadm.2.1 hF hα2 hαo hαfix
   set ρ' : E →* projectiveSL (2 * 2 + 1) F := εS.toMonoidHom.comp ρ with hρ'def
@@ -252,7 +255,7 @@ theorem exists_normalized_neighbourCore_linearOdd_three_graph
       apply hιDinj
       rw [map_mul, map_mul]
       exact mem_center_iff.1 hz (ιD g)
-    rw [center_statedSp_eq_bot 2] at hxc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 2] at hxc
     exact Subgroup.mem_bot.1 hxc
   have hcoreG : perfectCore (E ⊓ centralizer ({t} : Set G)) = modelToG e (complSp K k) := by
     rw [hEdef, hX]
@@ -380,7 +383,7 @@ theorem spThreeOddGraphNormalized_false_or_true {f : ℕ}
   let ιD : StatedSp 2 K →* centralizerPerfectCore (modelToG e (rootTorusSp K k)) :=
     ((L.subtype.comp e.symm.toMonoidHom).comp
       ((complSp K k).subtype.comp (complSpEquiv k).toMonoidHom)).codRestrict _ hDE
-  have : Group.IsPerfect (StatedSp 2 K) := isPerfect_statedSp_of_four_le hK4 2
+  have : Group.IsPerfect (StatedSp 2 K) := SymplecticSixCover.isPerfect_statedSp_of_four_le hK4 2
   have key : ∀ (β : StatedSp 2 K →* StatedSp 2 K),
       (∀ (x : StatedSp 2 K) (y : centralizerPerfectCore (modelToG e (rootTorusSp K k))),
         (y : G) = ((e.symm (complSpEquiv k x : complSp K k) : L) : G) →

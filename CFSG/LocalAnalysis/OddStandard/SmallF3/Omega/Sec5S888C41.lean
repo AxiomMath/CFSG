@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888R2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888R3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888D1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -19,48 +21,17 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private theorem s888c41_twoCoreIn_le_self (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
-private lemma s888c41_zpow_eq_one_or_self {a : G} (ha : a * a = 1) {x : G}
-    (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : a ^ (2 : ℕ) = 1 := by rwa [pow_two]
-  rw [zpow_eq_zpow_emod' k h2]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    show a ^ (k % (2 : ℤ)) = 1
-    rw [hk]; simp
-  · right
-    show a ^ (k % (2 : ℤ)) = a
-    rw [hk]; simp
-
-omit [Finite G] in
-private lemma s888c41_kfam_zero : Kfam5 K₁ K₂ h 0 = K₁ := by simp [Kfam5]
-
-omit [Finite G] in
-private lemma s888c41_kfam_one : Kfam5 K₁ K₂ h 1 = K₂ := by simp [Kfam5]
-
-omit [Finite G] in
-private lemma s888c41_kfam_two : Kfam5 K₁ K₂ h 2 = CFSG.conjugate K₁ h := by simp [Kfam5]
-
-omit [Finite G] in
-private lemma s888c41_kfam_three : Kfam5 K₁ K₂ h 3 = CFSG.conjugate K₂ h := by simp [Kfam5]
-
 private lemma s888c41_t_not_mem_zpowers_z (h37 : Asc82Lemma37)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : t ∉ zpowers z := by
   intro ht
-  rcases s888c41_zpow_eq_one_or_self c.z_mul_self ht with h1 | hz
+  rcases zpowers_cases c.z_mul_self ht with h1 | hz
   · exact c.t_ne_one h1
   · exact c.t_ne_z h37 hz
 
 private lemma s888c41_z_not_mem_zpowers_t (h37 : Asc82Lemma37)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : z ∉ zpowers t := by
   intro hz
-  rcases s888c41_zpow_eq_one_or_self c.t_mul_self hz with h1 | ht
+  rcases zpowers_cases c.t_mul_self hz with h1 | ht
   · exact c.z_ne_one h1
   · exact c.t_ne_z h37 ht.symm
 
@@ -82,8 +53,8 @@ private lemma s888c41_pair_le_centralizer_sup {K : Fin 4 → Subgroup G} {z : G}
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := sec5b_mem_sup_of_comm (hq.comm i j hij) hx.2
-  obtain ⟨c, hc, d, hd, rfl⟩ := sec5b_mem_sup_of_comm (hq.comm i' j' hi'j') hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (hq.comm i j hij) hx.2
+  obtain ⟨c, hc, d, hd, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (hq.comm i' j' hi'j') hy
   have hac : Commute a c := hq.comm i i' hii' a ha c hc
   have had : Commute a d := hq.comm i j' hij' a ha d hd
   have hbc : Commute b c := hq.comm j i' hji' b hb c hc
@@ -113,7 +84,7 @@ theorem c41 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a) (h37 : Asc82Lemma37)
   have htR : t ∈ R := by
     rw [hRdef]
     refine Sec5B517Q8.mem_pair_of_sq (i := 2) (j := 3) hq ?_ c.t_mul_self
-    rw [s888c41_kfam_two, s888c41_kfam_three]
+    rw [sec5b517_kfam2, sec5b517_kfam3]
     exact c.t_mem_sup₃₄
   have ht_not_zpow : t ∉ zpowers z := s888c41_t_not_mem_zpowers_z h37 c
   have hEcard : Nat.card ↥E = 16 := by
@@ -127,7 +98,7 @@ theorem c41 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a) (h37 : Asc82Lemma37)
     · intro x hx
       have hxsq : x * x ∈ zpowers z :=
         Sec5B517Q8.sq_mem_zpowers hq h23 hx.1.1
-      rcases s888c41_zpow_eq_one_or_self c.z_mul_self hxsq with h1 | hz
+      rcases zpowers_cases c.z_mul_self hxsq with h1 | hz
       · exact h1
       · exact absurd (hz ▸ mul_mem hx.2 hx.2) (s888c41_z_not_mem_centralizer h37 c)
   have h8 : 8 ≤ D.relIndex E := by
@@ -143,7 +114,7 @@ theorem c41 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a) (h37 : Asc82Lemma37)
   have hYnorm : Y ≤ normalizer (L : Set G) ⊓
       centralizer ((twoCoreIn (K₁ ⊔ K₂) : Subgroup G) : Set G) := by
     intro y hy
-    exact ⟨sec5b513_conjugate_eq_iff.mp (sec5_conj_L h52a c hy.1), hy.2⟩
+    exact ⟨sec63P_conjugate_eq_iff.mp (sec5_conj_L h52a c hy.1), hy.2⟩
   have hdvd : D.relIndex Y ∣ 8 := by
     rw [hDdef]
     exact hF3 G L z K₁ K₂ c.toSec5Setting.isOm6Z2 (sec5b517_oddCore_bot c) c.pocket.1
@@ -156,9 +127,9 @@ theorem c41 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a) (h37 : Asc82Lemma37)
       s888c41_pair_le_centralizer_sup (i := 2) (j := 3) (i' := 0) (j' := 1) hq h23
         (by decide) (by decide) (by decide) (by decide) (by decide) hxR
     have hle : (Kfam5 K₁ K₂ h 0 ⊔ Kfam5 K₁ K₂ h 1 : Subgroup G) = K₁ ⊔ K₂ := by
-      rw [s888c41_kfam_zero, s888c41_kfam_one]
+      rw [sec5b517_kfam0, sec5b517_kfam1]
     rw [hle] at hxc
-    exact Subgroup.centralizer_le (s888c41_twoCoreIn_le_self (K₁ ⊔ K₂)) hxc
+    exact Subgroup.centralizer_le (twoCoreIn_le (K₁ ⊔ K₂)) hxc
   have hDnorm : ∀ y ∈ Y, ∀ d ∈ D, y * d * y⁻¹ ∈ D := by
     intro y hy d hd
     have hconj : CFSG.conjugate L y = L := sec5_conj_L h52a c hy.1
@@ -177,7 +148,7 @@ theorem c41 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a) (h37 : Asc82Lemma37)
   · rw [sec5b517_Qsub_eq, hq.core_eq]
     exact hc₀E.1.1
   · have hmem : c₀ ∈ Kfam5 K₁ K₂ h 2 ⊔ Kfam5 K₁ K₂ h 3 := hc₀E.1.2
-    rw [s888c41_kfam_two, s888c41_kfam_three] at hmem
+    rw [sec5b517_kfam2, sec5b517_kfam3] at hmem
     exact hmem
   · exact hgc₀
 

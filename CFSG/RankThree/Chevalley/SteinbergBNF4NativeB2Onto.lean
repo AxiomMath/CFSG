@@ -63,12 +63,13 @@ theorem gl_ext_mulVec' {g h : GL (Fin 4) K}
     (H : ∀ x, (g : Matrix (Fin 4) (Fin 4) K) *ᵥ x = (h : Matrix (Fin 4) (Fin 4) K) *ᵥ x) :
     g = h :=
   Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, H]))
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      H]))
 
 theorem f4TransMat_mul (a : Fin 4 → K) (c d : K) :
     f4TransMat a c * f4TransMat a d = f4TransMat a (c + d) := by
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, f4TransMat_mulVec, map_add, map_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, f4TransMat_mulVec, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, f4B2Form_isAlt a, smul_eq_mul, mul_zero, add_zero]
   rw [add_assoc, ← add_smul]
   congr 2
@@ -248,7 +249,8 @@ theorem orbitE1_of_ne_zero
 theorem f4Trans_single_one (c : K) :
     ((f4Trans (Pi.single 1 1) c : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = 1 + single 1 2 c := by
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, f4Trans_mulVec, one_add_single_mulVec,
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    f4Trans_mulVec, one_add_single_mulVec,
     f4B2Form_apply]
   simp [f4J0, dotProduct, Matrix.mulVec, Fin.sum_univ_four, ← Pi.single_smul]
 

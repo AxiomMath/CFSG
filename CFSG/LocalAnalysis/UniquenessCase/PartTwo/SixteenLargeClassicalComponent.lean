@@ -62,7 +62,7 @@ theorem s168e3_false_of_sl_component_ge_eight
   have : CharP K 2 :=
     charP_of_card_eq_prime (p := 2) (by rwa [← Nat.card_eq_fintype_card])
   have hf : StatedProj (StatedSL n K) ≃* ↥(StatedSL n K) :=
-    (s15k_jp_projEquiv hK2 (StatedSL n K)).some
+    (GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK2 (StatedSL n K)).some
   have hQK : (Q ⧸ Subgroup.center Q) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin n) K :=
     (eQ.trans (eH.trans hf.symm)).trans
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K).symm

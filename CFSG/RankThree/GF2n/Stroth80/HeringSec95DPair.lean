@@ -65,7 +65,7 @@ theorem Coord95.polar_conj_eq_zero95 (C : Coord95 hc t K) (hs : Sec9Hyp hc n t) 
     rw [← hb₀u]
     exact C.hψ ⟨c, hcR⟩ b₀ v₂ rfl
   have hv₂D : (v₂ : G) ∈ Vt M (LB M Q B) B Z t ⊓ conjSubgroup z (Vt M (LB M Q B) B Z t) :=
-    hCV _ (conj_mem95 c hb₀B)
+    hCV _ (Tim78.mul_mul_inv_mem_conjSubgroup c hb₀B)
   have hv₁D : (b₀ : G) ∈ Vt M (LB M Q B) B Z t ⊓ conjSubgroup z (Vt M (LB M Q B) B Z t) :=
     hBV hb₀B
   have hprod : (b₀ : G) * (v₂ : G) ∈

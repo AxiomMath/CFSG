@@ -5,8 +5,6 @@ import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 
@@ -108,7 +106,7 @@ theorem ggInndiagCommEq_linear (hd : 3 ≤ d) :
       exact conjAut_mem_linearAutGroup A
     · rw [linearAutGroup_eq_range]
       rintro _ ⟨A, rfl⟩
-      exact ⟨c.symm (conjAut d K A), subset_ggInndiag (congr_symm_conjAut_mem A),
+      exact ⟨c.symm (conjAut d K A), subset_ggInndiag (NbrGraphLinear.symm_congr_conjAut_mem A),
         c.apply_symm_apply _⟩
   show ggInndiag _ _ = ggInndiagComm _
   apply Subgroup.map_injective (f := c.toMonoidHom) c.injective

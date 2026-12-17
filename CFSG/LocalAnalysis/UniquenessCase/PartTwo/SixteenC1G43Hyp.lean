@@ -26,7 +26,7 @@ private theorem s16c1G43_BOf_conj (M V : Subgroup G) (h c : G) :
     BOf (conjSubgroup M c) (conjSubgroup V c) (c⁻¹ * h * c) =
       conjSubgroup (BOf M V h) c := by
   unfold BOf
-  rw [s16c1G43_conjSubgroup_conj_inv_mul, conjSubgroup_inf]
+  rw [s16c1G43_conjSubgroup_conj_inv_mul, s16c1_conjSubgroup_inf]
 
 omit [Finite G] in
 private theorem s16c1G43_centralizer_BOf_conj (M V : Subgroup G) (h c : G) :
@@ -40,7 +40,7 @@ private theorem s16c1G43_primHalf_conj_mp {M V : Subgroup G} {h : G} (c : G)
     PrimHalf (conjSubgroup M c) (conjSubgroup V c) (c⁻¹ * h * c) := by
   unfold PrimHalf at hh ⊢
   refine ⟨?_, ?_⟩
-  · rw [s16c1G43_centralizer_BOf_conj, ← conjSubgroup_inf,
+  · rw [s16c1G43_centralizer_BOf_conj, ← s16c1_conjSubgroup_inf,
       s16c1G43_conjSubgroup_conj_inv_mul, E3.conjSubgroup_le_conjSubgroup_iff]
     exact hh.1
   · intro b hb hbV v hv hcomm
@@ -76,7 +76,7 @@ theorem s16c1G43_mQuot_le {M V : Subgroup G} {g : G} (hV64 : Nat.card ↥V = 64)
     rw [inf_comm]
     exact hG.card_B
   have hcardV : Nat.card ↥(conjSubgroup V g) = 64 := by
-    rw [E3.card_conjSubgroup, hV64]
+    rw [S153E.card_conjSubgroup153, hV64]
   have hrel2 : M.relIndex (conjSubgroup V g) = 2 := by
     have h := Subgroup.relIndex_mul_card (H := M) (K := conjSubgroup V g)
     rw [hcardB, hcardV] at h
@@ -110,7 +110,7 @@ omit [Finite G] in
 theorem s16c1G43_mQuot_inv {M V : Subgroup G} {g : G} (hU : (UOf M V g).relIndex V = 2) :
     E3.mQuot (conjSubgroup V g⁻¹) (conjSubgroup V g⁻¹ ⊓ M) = 1 := by
   have h := E3.mQuot_conjSubgroup (conjSubgroup V g⁻¹) (conjSubgroup V g⁻¹ ⊓ M) g
-  rw [E3.conjSubgroup_inv_conj, conjSubgroup_inf, E3.conjSubgroup_inv_conj] at h
+  rw [E3.conjSubgroup_inv_conj, s16c1_conjSubgroup_inf, E3.conjSubgroup_inv_conj] at h
   rw [← h]
   unfold E3.mQuot
   have hU' : (V ⊓ conjSubgroup M g).relIndex V = 2 := hU

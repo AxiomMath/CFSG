@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.G64Statement
 public import CFSG.Quasithin.Background.G6Transvection
 public import CFSG.Quasithin.Background.G64Linear
 public import CFSG.Quasithin.Background.B5Statement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem commV_classK (h : Hyp61 G a) : commV (conjClosure (Subgroup.zpowers a) G
   rw [eq_top_iff, ← h.span]
   refine iSup₂_le fun g hg => ?_
   rw [← G6.commV_zpowers_conj]
-  refine G6.commV_mono ?_
+  refine H13.Mat.commV_mono_mat ?_
   rw [Subgroup.zpowers_le]
   exact mem_conjClosure hg (Subgroup.mem_zpowers a)
 
@@ -90,17 +91,6 @@ theorem transSet_conj {g d : MulAut V} (hg : g ∈ G) (hd : d ∈ transSet G a) 
   obtain ⟨h, hh, rfl⟩ := hd
   exact ⟨g * h, G.mul_mem hg hh, by group⟩
 
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {d x : M} (hd : d ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers d) : x = 1 ∨ x = d := by
-  obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : d ^ (2 : ℤ) = 1 := by exact_mod_cast hd
-  rcases Int.emod_two_eq_zero_or_one z with h0 | h1
-  · left
-    rw [(Int.mul_ediv_add_emod z 2).symm, h0, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [(Int.mul_ediv_add_emod z 2).symm, h1, zpow_add, zpow_mul, h2, one_zpow, one_mul,
-      zpow_one]
-
 theorem card_fixV_mul_card_commV [Finite V] {d : MulAut V} (hd : d ^ 2 = 1) :
     Nat.card (fixV (Subgroup.zpowers d)) * Nat.card (commV (Subgroup.zpowers d)) = Nat.card V := by
   let φ : V →* V :=
@@ -111,16 +101,16 @@ theorem card_fixV_mul_card_commV [Finite V] {d : MulAut V} (hd : d ^ 2 = 1) :
         rw [mul_comm w⁻¹ v⁻¹, mul_mul_mul_comm] }
   have hker : φ.ker = fixV (Subgroup.zpowers d) := by
     ext v
-    rw [MonoidHom.mem_ker, fixV_zpowers_iff]
+    rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff_apply]
     show d v * v⁻¹ = 1 ↔ d v = v
     exact mul_inv_eq_one
   have hrange : φ.range = commV (Subgroup.zpowers d) := by
     apply le_antisymm
     · rintro _ ⟨v, rfl⟩
-      exact G6.mem_commV_of_mem (Subgroup.mem_zpowers d) v
-    · rw [G6.commV_le_iff]
+      exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers d) v
+    · rw [FixVLat.commV_le_iff]
       intro x hx v
-      rcases eq_one_or_eq_of_mem_zpowers hd hx with h1 | h1 <;> rw [h1]
+      rcases mem_zpowers_of_sq hd hx with h1 | h1 <;> rw [h1]
       · exact ⟨1, by simp [φ]⟩
       · exact ⟨v, rfl⟩
   rw [← hker, ← hrange, ← Subgroup.index_ker]
@@ -133,7 +123,7 @@ theorem isFFStarOffender_zpowers [Finite V] {X : Subgroup (MulAut V)} {d : MulAu
     rintro rfl
     rw [Subgroup.zpowers_one_eq_bot] at hd
     have : commV (⊥ : Subgroup (MulAut V)) = ⊥ := by
-      rw [eq_bot_iff, G6.commV_le_iff]
+      rw [eq_bot_iff, FixVLat.commV_le_iff]
       intro x hx v
       rw [Subgroup.mem_bot] at hx
       rw [hx]
@@ -169,7 +159,7 @@ theorem isFFStarOffender_zpowers [Finite V] {X : Subgroup (MulAut V)} {d : MulAu
     · have hBd : B = Subgroup.zpowers d := by
         refine le_antisymm hB ?_
         obtain ⟨⟨x, hxB⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hB1
-        rcases eq_one_or_eq_of_mem_zpowers hd2 (hB hxB) with h | h
+        rcases mem_zpowers_of_sq hd2 (hB hxB) with h | h
         · exact absurd (Subtype.ext h) hx1
         · rw [Subgroup.zpowers_le, ← h]
           exact hxB

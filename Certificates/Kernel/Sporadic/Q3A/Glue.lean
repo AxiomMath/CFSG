@@ -10,6 +10,10 @@ public import CFSG.Certificates.Kernel.PackSetSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -25,36 +29,6 @@ local notation "pc" => pcomp 1782 11 (mask 11)
 local notation "Idn" => pidn 1782 11
 local notation "cn" => canonK 1782 11 (mask 11) (1782 * 11)
 
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
-
-theorem band (a b : Bool) : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
-
-theorem beqN (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · rw [Bool.eq_false_iff.2 (fun e => h (Nat.eq_of_beq_eq_true e))]
-    simpa using h
-
-theorem nbeq {a b : Nat} : Nat.beq a b = true ↔ a = b := ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem nblt {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-theorem nbeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-
-theorem allN_get {n : Nat} {f : Nat → Bool} (h : allN n f = true) {i : Nat} (hi : i < n) :
-    f i = true := CFSG.KS.allN_spec h i hi
-
 theorem allBlk_get {b len : Nat} {f : Nat → Bool} (h : allBlk b f len = true) {i : Nat}
     (h1 : b ≤ i) (h2 : i < b + len) : f i = true := by
   have := CFSG.KS.allBlk_spec h (i - b) (by omega)
@@ -69,12 +43,6 @@ theorem slices160 {f : Nat → Bool} (h : ∀ s < 143, allBlk (Nat.mul 160 s) f 
   exact allBlk_get (h (i / 160) (by omega)) (by change 160 * (i / 160) ≤ i; omega)
     (by change i < 160 * (i / 160) + 160; omega)
 
-theorem hexTable_get {d n k0 : Nat} {s : String} {i : Nat} (hi : i < n) :
-    (hexTable d n k0 s)[i]! = hexAt s.toUTF8 (d * (k0 + i)) d := by
-  unfold hexTable
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
-
 theorem hexTable_size {d n k0 : Nat} {s : String} : (hexTable d n k0 s).size = n := by
   unfold hexTable
   simp
@@ -87,14 +55,14 @@ theorem hex_entry {cs : List Char} {s : String} {n N : Nat} {F : Nat → Nat}
   have h1 := CFSG.KC.Misc.HexFlat.hexTable_sound h (e / n) hj
   rw [← hs] at h1
   have h2 := congrArg (fun a : Array Nat => a[e % n]!) h1
-  rw [hexTable_get (Nat.mod_lt _ hn), CFSG.KC.HeFixK.unpack_getElem! (Nat.mod_lt _ hn),
+  rw [Join.hexTable_get (Nat.mod_lt _ hn), CFSG.KC.HeFixK.unpack_getElem! (Nat.mod_lt _ hn),
     Nat.div_add_mod] at h2
   exact h2
 
 theorem hx_get {cs : List Char} {s : String} {F : Nat → Nat} (hs : s = String.ofList cs)
     (h : CFSG.KC.Misc.HexFlat.hexFlat cs 4 160 16 143 F = true) {i : Nat} (hi : i < 22880) :
     (hexTable 4 22880 0 s)[i]! = hx F i := by
-  rw [hexTable_get hi, Nat.zero_add, hex_entry hs h (by omega) (by norm_num)]
+  rw [Join.hexTable_get hi, Nat.zero_add, hex_entry hs h (by omega) (by norm_num)]
   rfl
 
 theorem tpar_get {i : Nat} (hi : i < 22880) : tpar[i]! = tparK i := by
@@ -130,7 +98,7 @@ theorem fdep_size : fdep.size = 22880 := by unfold fdep; exact hexTable_size
 
 theorem span_get {n k0 b : Nat} (hb : b < n) (he : k0 + b < 1016) :
     (hexTable 4 n k0 CFSG.Sporadic.SuzRecog.Q3AVtxData.spanHex)[b]! = spanK (k0 + b) := by
-  rw [hexTable_get hb, hex_entry Q3ASP.eq Q3ASP.all (by omega) (by norm_num)]
+  rw [Join.hexTable_get hb, hex_entry Q3ASP.eq Q3ASP.all (by omega) (by norm_num)]
   rfl
 
 theorem pB0 : P b0 Suz2306.B0 := ⟨Suz2306.b0Arr_eq, kcB0⟩
@@ -139,7 +107,7 @@ theorem pB1 : P b1 Suz2306.B1 := ⟨Suz2306.b1Arr_eq, kcB1⟩
 
 theorem pBA (s : Nat) : P (bA s) (BK s) := by
   unfold bA BK
-  rw [beqN]
+  rw [CFSG.KC.NatBuckets.beqN]
   cases h : Nat.beq s 0
   · exact pB1
   · exact pB0
@@ -202,14 +170,6 @@ theorem pXI {s : Nat} (hs : s < 2) :
     rw [XIK1]
     exact pInv hx kiX1 (cI (by norm_num))
 
-theorem unpack_size {n w X : Nat} : (unpack n w X).size = n := by
-  unfold unpack
-  exact Array.size_ofFn
-
-theorem unpack_getElem {n w X t : Nat} (h : t < (unpack n w X).size) :
-    (unpack n w X)[t] = pg w (mask w) X t := by
-  simp only [unpack, Array.getElem_ofFn]
-
 @[expose] def FL (l : Array Nat) (X : Nat) : Prop :=
   l = unpack 162 11 X ∧ ∀ t < 162, pgk X t < 1782
 
@@ -219,9 +179,9 @@ theorem img_FL {G X : Nat} (hG : cn G = true) (hX : ∀ t < 162, pgk X t < 1782)
     PackFld.pg_pcomp (by norm_num) ht
   refine ⟨?_, fun t ht => by rw [e t ht]; exact CFSG.KC.HeFixK.pg_lt_of_canonK hG (hX t ht)⟩
   apply Array.ext
-  · simp only [imgA, Array.size_map, unpack_size]
+  · simp only [imgA, Array.size_map, Fi22CtiA.unpack_size]
   · intro t h1 h2
-    have ht : t < 162 := by rwa [unpack_size] at h2
+    have ht : t < 162 := by rwa [Fi22CtiA.unpack_size] at h2
     simp only [imgA, Array.getElem_map]
     rw [unpack_getElem, unpack_getElem, CFSG.KC.HeFixK.unpack_getElem! (hX t ht), e t ht]
 
@@ -230,18 +190,18 @@ theorem f0_parts : (∀ t < 161, pgk (Q3AF 0) t < pgk (Q3AF 0) (t + 1)) ∧
     (∀ x < 1782, pgk RHO x = x → ∃ t < 162, pgk (Q3AF 0) t = x) := by
   have h := kF0
   unfold f0OK at h
-  rw [band, band] at h
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨fun t ht => nblt.1 (allN_get h1 ht), fun t ht => ?_, fun x hx hr => ?_⟩
+  refine ⟨fun t ht => CFSG.blt_eq_true.1 (allN_get h1 ht), fun t ht => ?_, fun x hx hr => ?_⟩
   · have := allN_get h2 ht
-    rw [sB, band] at this
-    exact ⟨nblt.1 this.1, nbeq.1 this.2⟩
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff] at this
+    exact ⟨CFSG.blt_eq_true.1 this.1, CFSG.beq_eq_true.1 this.2⟩
   · have := allN_get h3 hx
-    rw [bIf_eq, ite_eq_left (nbeq.2 hr)] at this
+    rw [Orb.bIf_eq, ite_eq_left (CFSG.beq_eq_true.2 hr)] at this
     unfold memF at this
     by_contra hne
     have : allN 162 (fun t => Bool.not (Nat.beq (pgk (Q3AF 0) t) x)) = true :=
-      PackFld.allN_of_forall fun t ht => by rw [nbeq_false (fun e => hne ⟨t, ht, e⟩)]; rfl
+      PackFld.allN_of_forall fun t ht => by rw [CFSG.KC.SlpM.chk_beq_false (fun e => hne ⟨t, ht, e⟩)]; rfl
     simp_all
 
 theorem f0_mono {a b : Nat} (hab : a < b) (hb : b < 162) : pgk (Q3AF 0) a < pgk (Q3AF 0) b := by
@@ -264,7 +224,7 @@ theorem fix0_eq : fix0 = unpack 162 11 (Q3AF 0) := by
     exact List.pairwise_lt_range.filter _
   · rw [List.pairwise_iff_getElem]
     intro i j hi hj hij
-    have hj' : j < 162 := by rwa [Array.length_toList, unpack_size] at hj
+    have hj' : j < 162 := by rwa [Array.length_toList, Fi22CtiA.unpack_size] at hj
     rw [Array.getElem_toList, Array.getElem_toList, unpack_getElem, unpack_getElem]
     exact f0_mono hij hj'
   · rw [Array.mem_toList_iff, Array.mem_toList_iff]
@@ -274,34 +234,34 @@ theorem fix0_eq : fix0 = unpack 162 11 (Q3AF 0) := by
     · rintro ⟨hx, hfx⟩
       rw [hr x hx] at hfx
       obtain ⟨t, ht, rfl⟩ := f0_parts.2.2 x hx hfx
-      have ht' : t < (unpack 162 11 (Q3AF 0)).size := by rwa [unpack_size]
+      have ht' : t < (unpack 162 11 (Q3AF 0)).size := by rwa [Fi22CtiA.unpack_size]
       exact Array.mem_iff_getElem.2 ⟨t, ht', unpack_getElem ht'⟩
     · intro hm
       obtain ⟨t, ht, rfl⟩ := Array.mem_iff_getElem.1 hm
-      have ht' : t < 162 := by rwa [unpack_size] at ht
+      have ht' : t < 162 := by rwa [Fi22CtiA.unpack_size] at ht
       rw [unpack_getElem]
       obtain ⟨h1, h2⟩ := f0_parts.2.1 t ht'
       exact ⟨h1, by rw [hr _ h1, h2]⟩
 
 theorem fix0_FL : FL fix0 (Q3AF 0) := ⟨fix0_eq, fun t ht => (f0_parts.2.1 t ht).1⟩
 
-theorem fix0_size : fix0.size = 162 := by rw [fix0_eq, unpack_size]
+theorem fix0_size : fix0.size = 162 := by rw [fix0_eq, Fi22CtiA.unpack_size]
 
 theorem vt_parts (hv : ∀ i < 22880, vtOK i = true) {i : Nat} (hi : i < 22880) :
     (i ≠ 0 → tparK i < i ∧ tlabK i < 2 ∧ Q3AF i = imgK (BK (tlabK i)) (Q3AF (tparK i))) ∧
     searchK (keyF (Q3AF i)) = i ∧ sidx i < 22880 ∧ skey i = keyF (Q3AF (sidx i)) := by
   have h := hv i hi
   unfold vtOK at h
-  obtain ⟨h1, h23⟩ := (band _ _).1 h
-  obtain ⟨h2, h3⟩ := (band _ _).1 h23
-  simp only [sB] at h3
-  obtain ⟨h3, h4⟩ := (band _ _).1 h3
-  refine ⟨fun h0 => ?_, nbeq.1 h2, nblt.1 h3, nbeq.1 h4⟩
-  rw [bIf_eq, ite_eq_right (by rw [nbeq]; exact h0)] at h1
-  simp only [sB] at h1
-  obtain ⟨h5, h6⟩ := (band _ _).1 h1
-  obtain ⟨h6, h7⟩ := (band _ _).1 h6
-  exact ⟨nblt.1 h5, nblt.1 h6, nbeq.1 h7⟩
+  obtain ⟨h1, h23⟩ := (CFSG.KS.bAnd_iff _ _).1 h
+  obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h23
+  simp only [CFSG.KS.PF.strictB_eqP] at h3
+  obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h3
+  refine ⟨fun h0 => ?_, CFSG.beq_eq_true.1 h2, CFSG.blt_eq_true.1 h3, CFSG.beq_eq_true.1 h4⟩
+  rw [Orb.bIf_eq, ite_eq_right (by rw [CFSG.beq_eq_true]; exact h0)] at h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
+  obtain ⟨h5, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h1
+  obtain ⟨h6, h7⟩ := (CFSG.KS.bAnd_iff _ _).1 h6
+  exact ⟨CFSG.blt_eq_true.1 h5, CFSG.blt_eq_true.1 h6, CFSG.beq_eq_true.1 h7⟩
 
 theorem fimgAt_eq (i : Nat) :
     fimgAt i = if 0 < i ∧ tpar[i]! < i then imgA (bA tlab[i]!) (fimgAt tpar[i]!) else fix0 := by
@@ -340,7 +300,7 @@ end Vertices
 
 theorem mix_toNat {x : Nat} (hx : x < 1782) : (mix x).toNat = mixK x := by
   unfold mix mixK
-  simp only [sN, UInt64.toNat_xor, UInt64.toNat_mul, UInt64.toNat_add, UInt64.toNat_shiftRight,
+  simp only [CFSG.KS.PF.strictN_eqP, UInt64.toNat_xor, UInt64.toNat_mul, UInt64.toNat_add, UInt64.toNat_shiftRight,
     UInt64.toNat_ofNat, Nat.toUInt64]
   have h1 : x % 2 ^ 64 = x := Nat.mod_eq_of_lt (by omega)
   simp only [UInt64.toNat_ofNat', h1]
@@ -353,7 +313,7 @@ theorem wt_get {x : Nat} (hx : x < 1782) : (wt[x]!).toNat = wtK x := by
     rw [getElem!_pos _ x (by simpa using hx)]
     simp
   rw [h, mix_toNat hx]
-  exact (nbeq.1 (allN_get kWt hx)).symm
+  exact (CFSG.beq_eq_true.1 (allN_get kWt hx)).symm
 
 theorem foldl_wt (L : List Nat) (hL : ∀ x ∈ L, x < 1782) (a : UInt64) :
     (L.foldl (fun acc x => acc + wt[x]!) a).toNat = (a.toNat + (L.map wtK).sum) % 2 ^ 64 := by
@@ -367,7 +327,7 @@ theorem foldl_wt (L : List Nat) (hL : ∀ x ∈ L, x < 1782) (a : UInt64) :
 theorem unpack_toList (n w X : Nat) :
     (unpack n w X).toList = (List.range n).map (pg w (mask w) X) := by
   apply List.ext_getElem
-  · rw [Array.length_toList, unpack_size, List.length_map, List.length_range]
+  · rw [Array.length_toList, Fi22CtiA.unpack_size, List.length_map, List.length_range]
   · intro t h1 h2
     rw [Array.getElem_toList, unpack_getElem, List.getElem_map, List.getElem_range]
 
@@ -394,9 +354,9 @@ theorem keyOf_FL {l : Array Nat} {X : Nat} (h : FL l X) : (keyOf l).toNat = keyF
 theorem searchK_cases (hv : ∀ i < 22880, vtOK i = true) (k : Nat) : searchK k = 22880 ∨
     (searchK k < 22880 ∧ ∃ m < 22880, skey m = k ∧ searchK k = sidx m) := by
   unfold searchK
-  rw [sN, nIf_eq]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KC.SlpM.chk_nIf]
   split_ifs with h
-  · rw [band, nblt, nbeq] at h
+  · rw [CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at h
     exact Or.inr ⟨(vt_parts hv h.1).2.2.1, _, h.1, h.2, rfl⟩
   · exact Or.inl rfl
 
@@ -460,7 +420,7 @@ theorem cArrInv_eq (i : Nat) :
 
 theorem cond_eq {i : Nat} (hi : i < 22880) :
     bAnd(Nat.blt 0 i, Nat.blt (tparK i) i) = true ↔ 0 < i ∧ tpar[i]! < i := by
-  rw [band, nblt, nblt, tpar_get hi]
+  rw [CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.blt_eq_true, tpar_get hi]
 
 theorem p_cK : ∀ i < 22880, ∀ f, i < f → P (cArr i) (cK f i) := by
   intro i
@@ -470,7 +430,7 @@ theorem p_cK : ∀ i < 22880, ∀ f, i < f → P (cArr i) (cK f i) := by
     obtain ⟨f, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
     change P (cArr i) (nIf(bAnd(Nat.blt 0 i, Nat.blt (tparK i) i),
       strictN (cK f (tparK i)) (fun C => pc (BK (tlabK i)) C), Idn))
-    rw [cArr_eq, nIf_eq, sN]
+    rw [cArr_eq, CFSG.KC.SlpM.chk_nIf, CFSG.KS.PF.strictN_eqP]
     by_cases h : 0 < i ∧ tpar[i]! < i
     · rw [ite_eq_left h, ite_eq_left ((cond_eq hi).2 h), ← tpar_get hi, ← tlab_get hi]
       exact p_comp (pBA _) (ih _ h.2 (by omega) f (by omega))
@@ -488,7 +448,7 @@ theorem p_cIK (hv : ∀ i < 22880, vtOK i = true) :
     obtain ⟨f, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
     change P (cArrInv i) (nIf(bAnd(Nat.blt 0 i, Nat.blt (tparK i) i),
       strictN (cIK f (tparK i)) (fun C => pc C (BIK (tlabK i))), Idn))
-    rw [cArrInv_eq, nIf_eq, sN]
+    rw [cArrInv_eq, CFSG.KC.SlpM.chk_nIf, CFSG.KS.PF.strictN_eqP]
     by_cases h : 0 < i ∧ tpar[i]! < i
     · rw [ite_eq_left h, ite_eq_left ((cond_eq hi).2 h), ← tpar_get hi, ← tlab_get hi]
       have hl : tlab[i]! < 2 := by

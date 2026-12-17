@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBasicsRooting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,6 +64,6 @@ theorem coreSetting_rooting_central_product_false (hA4 : ∀ a ∈ A, a ^ 4 = 1)
       · rw [hzz, orderOf_one] at ht
         exact absurd ht (by decide)
     · refine ⟨a, hAS ha, (Commute.refl a).mul_right hab, ?_⟩
-      exact orderOf_eq_four_of_orderOf_sq_eq_two (by rw [h]; exact hz.2.1)
+      exact perp_orderOf_eq_four (by rw [h]; exact hz.2.1)
 
 end CFSG.ProperTwoGeneratedCore.Assembly

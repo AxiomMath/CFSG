@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeTorus.Restric
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeTorus.BorelCore
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.OrderOfX
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -30,16 +31,7 @@ private lemma isL2_of_hnat_Tor4 {W : Type} [CommGroup W] {X : Subgroup (MulAut W
       rw [mul_comm]
       exact Nat.div_mul_cancel hEven.two_dvd
     rw [← h2]
-    exact S18.isL2_of_isOmegaMinus_four hk hOM
-
-private lemma commutator_top_subtype_Tor4 {G : Type} [Group G] (X : Subgroup G)
-    (hperf : ⁅X, X⁆ = X) : (_root_.commutator ↥X) = ⊤ := by
-  have h1 : (_root_.commutator ↥X).map X.subtype = (⊤ : Subgroup ↥X).map X.subtype := by
-    rw [Subgroup.map_subtype_commutator, Subgroup.map_top, Subgroup.range_subtype]
-    exact hperf
-  have h2 := congrArg (Subgroup.comap X.subtype) h1
-  rwa [Subgroup.comap_map_eq_self_of_injective X.subtype_injective,
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective] at h2
+    exact KOB.isL2_of_isOmegaMinus_four hk hOM
 
 private lemma isPerfect_map_of_isPerfect_Tor4 {G H : Type} [Group G] [Group H]
     (φ : G →* H) (hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = (⊤ : Subgroup G)) :
@@ -61,13 +53,6 @@ private lemma range_subtype_comp_Tor4 {A M : Type} [Group A] [Group M] {B : Subg
     exact (f x).2
   · intro hh
     exact ⟨f.symm ⟨h, hh⟩, by simp⟩
-
-private lemma map_subgroupOf_ne_bot_Tor4 {G : Type} [Group G] {X S : Subgroup G}
-    (hSX : S ≤ X) (hSne : S ≠ ⊥) : S.subgroupOf X ≠ ⊥ := by
-  intro h
-  apply hSne
-  have hmap := congrArg (Subgroup.map X.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSX, Subgroup.map_bot] at hmap
 
 private lemma map_ne_bot_Tor4 {G H : Type} [Group G] [Group H] (φ : G →* H)
     (hφ : Function.Injective φ) {S : Subgroup G} (hSne : S ≠ ⊥) : S.map φ ≠ ⊥ := by

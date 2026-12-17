@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23InnerData
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeTraceCent
 public import CFSG.Monster.B.TwoA.Unitary.TwentyBase
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem rowsAct_getElem (w : List ℕ) (t : Fin 22) :
 theorem wAct_wordElt_rows (w : List ℕ) (hw : ∀ k ∈ w, k < 17) (c : ℕ) :
     wAct v0 (wordElt w : Kstab v0) (decW c) = decW (Native.actD 22 (rowsAct w) c) :=
   end_decW (fun t => by
-    rw [rowsAct_getElem, ← wAct_wordElt_decW w hw, CFSG.Monster.B.Co2.decW_one_shiftLeft]) c
+    rw [rowsAct_getElem, ← wAct_wordElt_decW w hw, CFSG.Monster.B.TwoA.Unitary.decW_one_shiftLeft]) c
 
 theorem decW_foldl_xorSel (f : ℕ → ℕ) (m : ℕ) (l : List ℕ) (a : ℕ) :
     decW (l.foldl (fun a j => if m.testBit j then a ^^^ f j else a) a) =
@@ -86,10 +87,6 @@ theorem actGo_lt (rows : Array ℕ) (v : ℕ) (hr : ∀ i < 22, rows[i]! < 2 ^ 2
     split_ifs
     · exact Nat.xor_lt_two_pow h (hr d (by omega))
     · exact h
-
-theorem actD_lt {rows : Array ℕ} (hr : ∀ i < 22, rows[i]! < 2 ^ 22) (c : ℕ) :
-    Native.actD 22 rows c < 2 ^ 22 :=
-  actGo_lt rows c hr 22 le_rfl 0 (by norm_num)
 
 @[expose] noncomputable def uOf (k : ℕ) : SUh ⧸ Zh :=
   if h : k < 17 then (b6SU ⟨k, h⟩ : SUh ⧸ Zh) else 1
@@ -140,10 +137,6 @@ theorem rhoU_one : rhoU 1 = 1 := by
 theorem rhoU_uWord (w : List ℕ) (hw : ∀ k ∈ w, k < 17 ∧ k ≠ 5) :
     rhoU (uWord w) = perpEnd (wordElt w) := by
   rw [rhoU, phiU_symm_inl_uWord w hw]
-
-theorem getElem!_map_of_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {j : ℕ} (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos (a.map f) j (by simpa using hj), getElem!_pos a j hj, Array.getElem_map]
 
 theorem getElem!_ofFn22 (f : Fin 22 → ℕ) (t : Fin 22) :
     (Array.ofFn (n := 22) f)[(t : ℕ)]! = f t := by
@@ -238,16 +231,16 @@ theorem wordElt_zero : wordElt [0] = genU 0 := by
   simp [wordElt, genN]
 
 theorem RD_getElem {j : ℕ} (hj : j < 21) : RD[j]! = rowsAct (deltaWord cycWordsD[j]!) :=
-  getElem!_map_of_lt _ _ (by rw [cycWordsD_size]; exact hj)
+  getElem!_map_lt _ _ (by rw [cycWordsD_size]; exact hj)
 
 theorem RI_getElem {j : ℕ} (hj : j < 21) : RI[j]! = rowsAct cycWordsI[j]! :=
-  getElem!_map_of_lt _ _ (by rw [cycWordsI_size]; exact hj)
+  getElem!_map_lt _ _ (by rw [cycWordsI_size]; exact hj)
 
 theorem actD_RD_lt {j : ℕ} (hj : j < 21) (n : ℕ) : Native.actD 22 RD[j]! n < 2 ^ 22 :=
-  actD_lt (RD_lt j hj) n
+  Amalgam.actD_lt22 (RD_lt j hj) n
 
 theorem actD_RI_lt {j : ℕ} (hj : j < 21) (n : ℕ) : Native.actD 22 RI[j]! n < 2 ^ 22 :=
-  actD_lt (RI_lt j hj) n
+  Amalgam.actD_lt22 (RI_lt j hj) n
 
 theorem cycWordsD_inner : ∀ j < 21, ∀ k ∈ cycWordsD[j]!, k < 17 ∧ k ≠ 5 := by decide
 
@@ -306,7 +299,7 @@ theorem actD_SD {β : (SUh ⧸ Zh) →* (SUh ⧸ Zh)}
   rw [← sigmaP_eq_sum_bD, hσ] at h1
   change sigmaW = _ at h1
   rw [sigmaW_eq_decW, ← decW_actD_sumRows] at h1
-  exact decW_injective (actD_lt SD_lt n) (by norm_num) h1.symm
+  exact decW_injective (Amalgam.actD_lt22 SD_lt n) (by norm_num) h1.symm
 
 theorem gen0_cond {β : (SUh ⧸ Zh) →* (SUh ⧸ Zh)}
     (hβ : ∀ k, (k = 0 ∨ k = 4 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 16) →
@@ -323,7 +316,7 @@ theorem gen0_cond {β : (SUh ⧸ Zh) →* (SUh ⧸ Zh)}
   change wAct v0 (genK 0) _ = _ at h1
   rw [wAct_genK_decW 0 (Native.actD 22 RD[i]! n)] at h1
   exact decW_injective (xorSel_lt _ _ fun j hj => actD_RD_lt hj n)
-    (actD_lt n6RowArr_zero_lt _) h1.symm
+    (Amalgam.actD_lt22 n6RowArr_zero_lt _) h1.symm
 
 theorem no_twist_of_delta {β : (SUh ⧸ Zh) →* (SUh ⧸ Zh)}
     (hβ : ∀ k, (k = 0 ∨ k = 4 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 16) →
@@ -385,7 +378,7 @@ theorem A_v0I (hσ : A sigmaP = sigmaP) : A v0I = v0I := by
     rw [← sigmaP_eq_sum_bI, hσ] at h1
     change sigmaW = _ at h1
     rw [sigmaW_eq_decW, ← decW_actD_sumRows] at h1
-    exact decW_injective (actD_lt SI_lt n) (by norm_num) h1.symm
+    exact decW_injective (Amalgam.actD_lt22 SI_lt n) (by norm_num) h1.symm
   have hgen : ∀ i < 21, xorSel (fun j => Native.actD 22 RI[j]! n) gen0I[i]! =
       Native.actD 22 n6RowArr[0]! (Native.actD 22 RI[i]! n) := fun i hi => by
     have e2 : A (perpEnd (genU 0) (bI i)) = perpEnd (genU 0) (A (bI i)) := by
@@ -396,7 +389,7 @@ theorem A_v0I (hσ : A sigmaP = sigmaP) : A v0I = v0I := by
     change wAct v0 (genK 0) _ = _ at h1
     rw [wAct_genK_decW 0 (Native.actD 22 RI[i]! n)] at h1
     exact decW_injective (xorSel_lt _ _ fun j hj => actD_RI_lt hj n)
-      (actD_lt n6RowArr_zero_lt _) h1.symm
+      (Amalgam.actD_lt22 n6RowArr_zero_lt _) h1.symm
   have h := checkI_unique n hn hS hgen
   subst h
   exact Subtype.ext hzn.symm

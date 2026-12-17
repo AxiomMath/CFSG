@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3AutLin
 import CFSG.GH74.GLS.IVK.L2.Fixed
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -12,22 +13,10 @@ namespace CFSG.RankThree.PartTwo.KFacts.KF163L3
 open Matrix CFSG.RankThree.PartTwo.Sec4 CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.RankThree.PartTwo.Sec17.Proof17Res7
 open CFSG.Assembly.RankThreeEven (projImage)
-open CFSG.RankThree.PartTwo.Sec12.KS128Move (unitMap coe_unitMap frobGL_diagUnits frobGL_cycThree
-  diagUnits_inv diagUnits_pow diagUnits_eq_iff diagUnits_comm scalar_eq_diagUnits)
+open CFSG.RankThree.PartTwo.Sec12.KS128Move (unitMap coe_unitMap frobGL_diagUnits diagUnits_eq_iff
+  diagUnits_comm)
 
 variable {K : Type} [Field K]
-
-private theorem toGL_map (σ : K ≃+* K) (g : SpecialLinearGroup (Fin 3) K) :
-    SpecialLinearGroup.toGL (SpecialLinearGroup.map σ.toRingHom g) =
-      frobGL σ (SpecialLinearGroup.toGL g) := by
-  apply Units.ext
-  rw [SpecialLinearGroup.coe_GL_coe_matrix, SpecialLinearGroup.map_apply_coe, coe_frobGL]
-  rfl
-
-private theorem det_coe_diagUnits (a b c : Kˣ) :
-    ((diagUnits a b c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = (a : K) * b * c := by
-  rw [coe_diagUnits, det_diagonal, Fin.prod_univ_three]
-  simp
 
 private theorem fieldAut_dSL (σ : K ≃+* K) {τ : K} (hτ : τ ^ 3 = 1) :
     fieldAut 3 K σ (proj 3 K (dSL hτ)) =
@@ -35,7 +24,7 @@ private theorem fieldAut_dSL (σ : K ≃+* K) {τ : K} (hτ : τ ^ 3 = 1) :
   rw [fieldAut_proj]
   congr 1
   apply SpecialLinearGroup.toGL_injective
-  rw [toGL_map, toGL_dSL]
+  rw [Sec4.toGL_map_eq_frobGL, toGL_dSL]
   apply Units.ext
   rw [coe_frobGL]
   change (diagTau hτ : Matrix (Fin 3) (Fin 3) K).map (σ : K → K) =
@@ -43,13 +32,6 @@ private theorem fieldAut_dSL (σ : K ≃+* K) {τ : K} (hτ : τ ^ 3 = 1) :
   rw [coe_diagTau, coe_diagTau]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.map_apply]
-
-private theorem fieldAut_cSL (σ : K ≃+* K) :
-    fieldAut 3 K σ (proj 3 K (cSL : SpecialLinearGroup (Fin 3) K)) = proj 3 K cSL := by
-  rw [fieldAut_proj]
-  congr 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [toGL_map, toGL_cSL, frobGL_cycThree]
 
 private theorem dualAut_dSL {τ : K} (hτ : τ ^ 3 = 1) :
     dualAut 3 K (proj 3 K (dSL hτ)) = (proj 3 K (dSL hτ))⁻¹ := by
@@ -71,7 +53,7 @@ private theorem dualAut_y {ζ : Kˣ} {y : SpecialLinearGroup (Fin 3) K}
   rw [dualAut_proj, ← map_inv]
   have hd : ((y⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       (diagUnits ζ⁻¹ ζ 1 : Matrix (Fin 3) (Fin 3) K) := by
-    rw [← SpecialLinearGroup.coe_GL_coe_matrix, map_inv, hy, diagUnits_inv, inv_inv, inv_one]
+    rw [← SpecialLinearGroup.coe_GL_coe_matrix, map_inv, hy, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, inv_inv, inv_one]
   congr 1
   apply SpecialLinearGroup.toGL_injective
   apply Units.ext
@@ -82,7 +64,7 @@ private theorem toGL_map_y {σ : K ≃+* K} {ζ : Kˣ} {y : SpecialLinearGroup (
     (hy : SpecialLinearGroup.toGL y = diagUnits ζ ζ⁻¹ 1) :
     SpecialLinearGroup.toGL (SpecialLinearGroup.map σ.toRingHom y) =
       diagUnits (unitMap σ ζ) (unitMap σ ζ⁻¹) 1 := by
-  rw [toGL_map, hy, frobGL_diagUnits, map_one (unitMap σ)]
+  rw [Sec4.toGL_map_eq_frobGL, hy, frobGL_diagUnits, map_one (unitMap σ)]
 
 private theorem dSL_eq_of_eq {τ τ' : K} (h : τ = τ') (hτ : τ ^ 3 = 1) (hτ' : τ' ^ 3 = 1) :
     dSL hτ = dSL hτ' := by
@@ -101,9 +83,6 @@ private theorem eq_one_of_dSL_one {h : (1 : K) ^ 3 = 1} :
   rw [coe_diagTau, Units.val_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-
-private theorem pow_two_cube {τ : K} (hτ : τ ^ 3 = 1) : (τ ^ 2) ^ 3 = 1 := by
-  rw [← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hτ, one_pow]
 
 private theorem dSL_sq {τ : K} (hτ : τ ^ 3 = 1) {hτ' : (τ ^ 2) ^ 3 = 1} :
     (dSL hτ' : SpecialLinearGroup (Fin 3) K) = (dSL hτ)⁻¹ := by
@@ -132,22 +111,22 @@ private theorem fieldAut_dSL_trichotomy (σ : K ≃+* K) {τ : K} (hτ : τ ^ 3 
       fieldAut 3 K σ (proj 3 K (dSL hτ)) = 1 := by
   have hστ : (σ τ) ^ 3 = 1 := by rw [← map_pow, hτ, map_one]
   rw [fieldAut_dSL (σ := σ) (τ := τ) hτ]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hστ with h | h | h
+  rcases Sec4.cube_root_cases hτ hτ1 hστ with h | h | h
   · refine Or.inr (Or.inr ?_)
     rw [dSL_eq_of_eq h hστ (by norm_num : (1 : K) ^ 3 = 1), eq_one_of_dSL_one, map_one]
   · exact Or.inl (by rw [dSL_eq_of_eq h hστ hτ])
   · refine Or.inr (Or.inl ?_)
-    rw [dSL_eq_of_eq h hστ (pow_two_cube hτ), dSL_sq hτ, map_inv]
+    rw [dSL_eq_of_eq h hστ (sq_pow_three hτ), dSL_sq hτ, map_inv]
 
 private theorem cycThree_pow_mod (j : ℕ) :
     (cycThree : GL (Fin 3) K) ^ j = cycThree ^ (j % 3) := by
   conv_lhs => rw [← Nat.div_add_mod j 3]
-  rw [pow_add, pow_mul, cycThree_pow_three, one_pow, one_mul]
+  rw [pow_add, pow_mul, Sec13.RonanItem137PGL.cycThree_cube, one_pow, one_mul]
 
 private theorem cycThree_inv_pow_mod_aux (j : ℕ) :
     ((cycThree : GL (Fin 3) K)⁻¹) ^ j = (cycThree⁻¹) ^ (j % 3) := by
   have h : ((cycThree : GL (Fin 3) K)⁻¹) ^ 3 = 1 := by
-    rw [inv_pow, cycThree_pow_three, inv_one]
+    rw [inv_pow, Sec13.RonanItem137PGL.cycThree_cube, inv_one]
   conv_lhs => rw [← Nat.div_add_mod j 3]
   rw [pow_add, pow_mul, h, one_pow, one_mul]
 
@@ -156,7 +135,7 @@ private theorem cycThree_inv_pow_mod (j : ℕ) :
   rw [← inv_pow, cycThree_inv_pow_mod_aux]
 
 private theorem cycThree_sq : (cycThree : GL (Fin 3) K) ^ 2 = cycThree⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_succ, show 2 + 1 = 3 from rfl, cycThree_pow_three]
+  rw [eq_inv_iff_mul_eq_one, ← pow_succ, show 2 + 1 = 3 from rfl, Sec13.RonanItem137PGL.cycThree_cube]
 
 private theorem cycThree_inv_sq : ((cycThree : GL (Fin 3) K)⁻¹) ^ 2 = cycThree := by
   rw [inv_pow, cycThree_sq, inv_inv]
@@ -174,7 +153,7 @@ private theorem eta_eq_zeta_or_cube {τ : K} (hτ : τ ^ 3 = 1) {ζ η u : Kˣ} 
   have hτ0 : τ ≠ 0 := tau_ne_zero hτ
   set T : Kˣ := Units.mk0 τ hτ0 with hT
   have hDm : diagTau hτ ^ m = diagUnits (T ^ m) ((T ^ 2) ^ m) 1 := by
-    rw [diagTau_eq_diagUnits hτ hτ0, ← hT, diagUnits_pow, one_pow]
+    rw [diagTau_eq_diagUnits hτ hτ0, ← hT, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, one_pow]
   have h1 : diagTau hτ ^ m * (cycThree ^ j * diagUnits η η⁻¹ 1 * (cycThree ^ j)⁻¹) *
       (diagTau hτ ^ m)⁻¹ = GeneralLinearGroup.scalar (Fin 3) u * diagUnits ζ ζ⁻¹ 1 := by
     have e : diagTau hτ ^ m * (cycThree ^ j * diagUnits η η⁻¹ 1 * (cycThree ^ j)⁻¹) *
@@ -182,7 +161,7 @@ private theorem eta_eq_zeta_or_cube {τ : K} (hτ : τ ^ 3 = 1) {ζ η u : Kˣ} 
           (diagTau hτ ^ m * cycThree ^ j)⁻¹ := by group
     rw [e, h]
   rw [cycThree_inv_pow_mod, cycThree_pow_mod] at h1
-  rw [hDm, scalar_eq_diagUnits, diagUnits_mul] at h1
+  rw [hDm, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, diagUnits_mul] at h1
   have hj : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
   rcases hj with h3 | h3 | h3
   · rw [h3] at h1
@@ -275,7 +254,7 @@ private theorem sigma_zeta_and_mod_of_conj {τ : K} (hτ : τ ^ 3 = 1) {ζ : Kˣ
           (diagUnits (unitMap σ ζ) ((unitMap σ ζ)⁻¹) 1)⁻¹ := by
         rw [map_inv (SpecialLinearGroup.toGL) (SpecialLinearGroup.map σ.toRingHom y),
           toGL_map_y hy, map_inv (unitMap σ) ζ]
-      rw [h1, diagUnits_inv, inv_one, inv_inv]
+      rw [h1, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, inv_one, inv_inv]
     have hγ : (fieldAut 3 K σ * dualAut 3 K ^ 1) (proj 3 K y) = proj 3 K v := by
       rw [pow_one, hv]
       exact (calc fieldAut 3 K σ (dualAut 3 K (proj 3 K y))
@@ -387,7 +366,7 @@ private theorem zeta_cube_ne_one {ζ : Kˣ} {a : ℕ} (ha : 1 ≤ a) (hζ : orde
     rw [Nat.Coprime.gcd_eq_one hgcd] at h3
     exact Nat.dvd_one.mp h3
   rw [hζ] at hone
-  have hgt : 1 < 2 ^ a := one_lt_pow' (by norm_num : 1 < (2 : ℕ)) (by omega : a ≠ 0)
+  have hgt : 1 < 2 ^ a := one_lt_pow (by norm_num : 1 < (2 : ℕ)) (by omega : a ≠ 0)
   omega
 
 private theorem zeta_pow_cases {σ : K ≃+* K} {ζ : K}
@@ -516,7 +495,7 @@ private theorem exists_conjAut_eq_and_fix_dSL {τ : K} (hτ : τ ^ 3 = 1) (hτ1 
       · rw [pow_zero]; rfl
       · rw [pow_one]; exact dualAut_cSL
     rw [hγ, MulAut.mul_apply, h1]
-    exact fieldAut_cSL σ
+    exact Sec15.Liebeck159.fieldAut_proj_cSL σ
   have hγd : γ (proj 3 K (dSL hτ)) = proj 3 K (dSL hτ) ∨
       γ (proj 3 K (dSL hτ)) = (proj 3 K (dSL hτ))⁻¹ ∨
       γ (proj 3 K (dSL hτ)) = 1 := by

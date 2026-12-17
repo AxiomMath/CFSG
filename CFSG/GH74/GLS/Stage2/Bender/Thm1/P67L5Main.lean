@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnChar
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnFieldAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -85,7 +88,7 @@ theorem exists_L5_model {Y : Type} [Group Y] (hY : FL5 Y) :
     rintro rfl
     have : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
     omega
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   exact ⟨K, inferInstance, inferInstance, p, f, hp, hp2, hf, hq4, hK, ⟨e⟩⟩
 
 theorem cf67CoreFull_L5 (Y : Type) [Group Y] [Finite Y] (hY : FL5 Y) : CF67CoreFull Y := by
@@ -97,7 +100,7 @@ theorem cf67CoreFull_L5 (Y : Type) [Group Y] [Finite Y] (hY : FL5 Y) : CF67CoreF
     have : Fact r.Prime := ⟨hp⟩
     have : CharP K r := finite_field_prime_power_characteristic hp hf hK
     exact cf67_Ln_char (by norm_num) r hp2
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)) h2 h3
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)) h2 h3
   · by_cases hVD : V ≤ linearAutGroup 5 K
     · exact false_of_inner_L5 hp hf hK hq4 hrp h2 h3 hVD
     · exact false_of_noninner (by norm_num) hp hf hK hrp h2 h3.deriv hVD
@@ -105,7 +108,7 @@ theorem cf67CoreFull_L5 (Y : Type) [Group Y] [Finite Y] (hY : FL5 Y) : CF67CoreF
 theorem cf67CoreDeriv_L5_five (Y : Type) [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hq4 : p ^ f % 4 = 3) (h5 : 5 ∣ p ^ f - 1) (hLie : Blueprint.LieModel Y .PSL 5 p f) :
     CF67CoreDeriv Y 5 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   refine CF67CoreDeriv.of_mulEquiv e ?_
   intro hs hn V Z h2 h3
   have hp2 : p ≠ 2 := by
@@ -140,7 +143,7 @@ theorem L5_cover_odd (hGA : CFSG.Open.GriessAllModelsStatement)
       5 ∣ p ^ f - 1 := by
   obtain ⟨p, f, hp, hf, hq4, hLie⟩ := hY
   have hM : Models.LieModel (J ⧸ center J) .PSL 5 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSL 5 p f = (Nat.gcd 5 (p ^ f - 1), 1) := by
     unfold genericOrders; rfl
   have hex : exceptionalOrders .PSL 5 p f = (1, 1) := by

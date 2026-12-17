@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S46R468B3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -82,7 +84,7 @@ theorem commutator_zm_trichotomy (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ
     right; right
     have hCW' : C = W :=
       Submodule.eq_of_le_of_finrank_eq hCW (by rw [hW2]; omega)
-    exact heq (usup_le_uloc' c.pu hfull hx hxρ)
+    exact heq (S46.usup_le_uloc c.pu hfull hx hxρ)
       (mem_usup_iff c.pu c.via h464' hsq hx hxρ hψ) hCW'
 
 theorem exists_root_crit (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 M T L φ)
@@ -122,9 +124,9 @@ theorem exists_root_crit (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 
       (Usup (puAmalgam c.pu.le) x ℓ).map (MulAut.conj k).toMonoidHom := by
     rw [← usup_smul, hkx]
   have hU'' : Usup (puAmalgam c.pu.le) x (geo _ x (k • g • α') 1) = Usup _ x ℓ := by
-    rw [e1, e2, Usup, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+    rw [e1, e2, Usup, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (stab_le_normalizer_of_smul _ (fun g' δ => zv_smul _ g' δ) x hk),
-      map_conj_eq_of_mem_normalizer hkN]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hkN]
   have hZQ : ZM (puAmalgam c.pu.le) (k • g • α') ≤ ptQ _ x P := by
     have e3 : ptQ (puAmalgam c.pu.le) x ((p.map (MulAut.conj g).toMonoidHom).map
         (MulAut.conj k).toMonoidHom) = (ptQ (puAmalgam c.pu.le) x
@@ -193,7 +195,7 @@ theorem commutator_commutator_mem_zm_of_root (h464 : I464) (h465 : I465) (h466a 
   have hZQn : ZM (puAmalgam c.pu.le) α'' ≤ Subgroup.normalizer (Qv (puAmalgam c.pu.le) x : Set _) :=
     hZs.trans (stab_le_normalizer_qv _ x)
   have hidx' : (Qv (puAmalgam c.pu.le) x).relIndex (ZM _ α'' ⊔ Qv _ x) = Fintype.card F := by
-    rw [S46.relIndex_sup_of_le_normalizer hZQn]
+    rw [C5.relIndex_sup_eq_of_le_normalizer hZQn]
     exact hidx
   have hsub : ZM (puAmalgam c.pu.le) α'' ⊔ Qv _ x ≤ Qv _ ℓ ⊓ ptQ _ x P :=
     sup_le (le_inf hZT hZQ) (le_inf (qv_le_qv _ c.pu.hyp20 hx hxℓ) hQP)

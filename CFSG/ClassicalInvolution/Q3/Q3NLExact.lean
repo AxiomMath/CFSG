@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyLink
 public import CFSG.ClassicalInvolution.Q3.Induction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -31,7 +34,7 @@ theorem axisResidual_exactCore3 (hK : IsClassicalMember3 K z)
   have hcen := isCentralInvolution_of_isClassicalMember3 hK
   have h := axisResidual_centralizer hK.mem hcen.sq (fun x hx => (hcen.central x hx).symm)
     hK.subnormal hc2 (Subgroup.zpowers_le.mpr hcK)
-  simpa only [exactCore3, centralizer_zpowers_eq_singleton'] using h
+  simpa only [exactCore3, centralizer_zpowers'] using h
 
 end Core
 
@@ -55,7 +58,7 @@ theorem restrict (h : IsSectionMember3 Y K z) {H : Subgroup G} (hHY : H ≤ Y) (
   { h with
     le := hKH
     subnormal := by
-      have h1 := isSubnormal_inf h.subnormal H
+      have h1 := IsSubnormal.inf h.subnormal H
       rwa [inf_eq_left.mpr hKH, inf_assoc, inf_eq_right.mpr hHY] at h1 }
 
 theorem toIn (h : IsSectionMember3 Y K z) : IsClassicalMember3In Y K z := by
@@ -71,7 +74,7 @@ theorem toIn (h : IsSectionMember3 Y K z) : IsClassicalMember3In Y K z := by
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h.subnormal Y
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h.subnormal Y
   · obtain ⟨e'⟩ := h.nonempty_equiv
     have hO : (classicalInvolutionOddCore (K.subgroupOf Y)).map e.toMonoidHom =
         classicalInvolutionOddCore K :=
@@ -121,7 +124,7 @@ theorem nonempty_equiv_exactCore3 :
 theorem isSectionMember3_exactCore3 :
     IsSectionMember3 (Subgroup.centralizer ({c} : Set G)) (exactCore3 c K) z := by
   have h := isSectionMember3_of_axisResidual hK (axisResidual_exactCore3 hK hc2 hcK)
-  simpa only [centralizer_zpowers_eq_singleton'] using h
+  simpa only [centralizer_zpowers'] using h
 
 theorem isClassicalMember3In_exactCore3 {Y : Subgroup G} (hY : exactCore3 c K ≤ Y)
     (hYc : Y ≤ Subgroup.centralizer ({c} : Set G)) :
@@ -130,7 +133,7 @@ theorem isClassicalMember3In_exactCore3 {Y : Subgroup G} (hY : exactCore3 c K �
 
 theorem mem_trivialOnQuot_exactCore3 {b : G} (hb : b ∈ trivialOnQuot K)
     (hbc : b ∈ Subgroup.centralizer ({c} : Set G)) : b ∈ trivialOnQuot (exactCore3 c K) := by
-  refine ⟨mem_normalizer_inf hb.1 (Subgroup.le_normalizer hbc), fun x hx => ?_⟩
+  refine ⟨LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hb.1 (Subgroup.le_normalizer hbc), fun x hx => ?_⟩
   rw [oddCoreIn_exactCore3 hK hc2 hcK]
   have hxK : x ∈ K := exactCore3_le_left c K hx
   have hxc : x ∈ Subgroup.centralizer ({c} : Set G) := exactCore3_le_centralizer c K hx
@@ -217,7 +220,7 @@ theorem conjSub_mem_tqMembers3 (hΩ : ConjInvariant Ω) {n : G}
     conjSub n K ∈ tqMembers3 Ω c := by
   refine ⟨hΩ n K hK.1, ?_⟩
   have h := trivialOnQuot_conjSub hK.2 n
-  rwa [conj_eq_of_mem_centralizer_singleton hn] at h
+  rwa [t_conj_of_mem_C hn] at h
 
 theorem conjSub_mem_exactFamily3 (hΩ : ConjInvariant Ω) {n : G}
     (hn : n ∈ Subgroup.centralizer ({c} : Set G)) (hK' : K' ∈ exactFamily3 Ω c) :
@@ -225,7 +228,7 @@ theorem conjSub_mem_exactFamily3 (hΩ : ConjInvariant Ω) {n : G}
   obtain ⟨K, hK, rfl⟩ := hK'
   refine ⟨conjSub n K, conjSub_mem_tqMembers3 hΩ hn hK, ?_⟩
   have h := exactCore3_conjSub n c K
-  rw [conj_eq_of_mem_centralizer_singleton hn] at h
+  rw [t_conj_of_mem_C hn] at h
   exact h.symm
 
 end Family

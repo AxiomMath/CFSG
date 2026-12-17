@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.AmalgamTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -104,10 +105,10 @@ theorem keyId_of_rigid (hA : IsoOn A C[a] C[t]) (hAa : A a = t) (he : e ∈ C[a]
     (hτa : τ * a * τ⁻¹ = e) (hτe : τ * e * τ⁻¹ = a) (hρw : ρ ∈ C[w]) (hρa : ρ * a * ρ⁻¹ = e)
     (hρe : ρ * e * ρ⁻¹ = a * e) : KeyId A Z a e 1 τ := by
   subst hAa
-  have hae : a * e = e * a := (mem_cent_iff.1 he).symm
+  have hae : a * e = e * a := (mem_cent_iff'.1 he).symm
   have haw : a ∈ C[a] ⊓ C[w] :=
-    mem_inf.2 ⟨mem_cent_iff.2 rfl, mem_cent_iff.2 (mem_cent_iff.1 hwa).symm⟩
-  have hew : e ∈ C[a] ⊓ C[w] := mem_inf.2 ⟨he, mem_cent_iff.2 (mem_cent_iff.1 hwe).symm⟩
+    mem_inf.2 ⟨mem_cent_iff'.2 rfl, mem_cent_iff'.2 (mem_cent_iff'.1 hwa).symm⟩
+  have hew : e ∈ C[a] ⊓ C[w] := mem_inf.2 ⟨he, mem_cent_iff'.2 (mem_cent_iff'.1 hwe).symm⟩
   have hρa' : ρ⁻¹ * a * ρ = a * e := by
     have : ρ * (a * e) * ρ⁻¹ = a := by
       calc ρ * (a * e) * ρ⁻¹ = (ρ * a * ρ⁻¹) * (ρ * e * ρ⁻¹) := by group
@@ -133,7 +134,7 @@ theorem keyId_of_rigid (hA : IsoOn A C[a] C[t]) (hAa : A a = t) (he : e ∈ C[a]
       _ = a * e := by rw [hτa, hτe, hae]
   have ht'w : τ * ρ ∈ C[w] := mul_mem hτw hρw
   have ht' : τ * ρ ∈ C[a] ⊓ C[w] := by
-    refine mem_inf.2 ⟨mem_cent_iff.2 ?_, ht'w⟩
+    refine mem_inf.2 ⟨mem_cent_iff'.2 ?_, ht'w⟩
     calc τ * ρ * a = τ * ρ * a * (τ * ρ)⁻¹ * (τ * ρ) := by group
       _ = a * (τ * ρ) := by rw [ht'a]
   have ht'K : ∀ k ∈ C[a] ⊓ C[e], τ * ρ * k * (τ * ρ)⁻¹ ∈ C[a] ⊓ C[e] := fun k hk =>
@@ -159,9 +160,9 @@ theorem keyId_of_rigid (hA : IsoOn A C[a] C[t]) (hAa : A a = t) (he : e ∈ C[a]
     rw [inf_comm]
     exact mem_inf_mul_right_iff hAae k
   have hdich := keyId_dichotomy (t := A a) hA he hZ hwa hAw hagree hrig hρw hρK hρX
-  have hZρ : W * Z ρ = Z ρ * W := (mem_cent_iff.1 (hZ.map_mem ρ hρw)).symm
+  have hZρ : W * Z ρ = Z ρ * W := (mem_cent_iff'.1 (hZ.map_mem ρ hρw)).symm
   have hZt' : W⁻¹ * Z (τ * ρ) = Z (τ * ρ) * W⁻¹ := by
-    have := (mem_cent_iff.1 (hZ.map_mem _ ht'w)).symm
+    have := (mem_cent_iff'.1 (hZ.map_mem _ ht'w)).symm
     calc W⁻¹ * Z (τ * ρ) = W⁻¹ * (Z (τ * ρ) * W) * W⁻¹ := by group
       _ = W⁻¹ * (W * Z (τ * ρ)) * W⁻¹ := by rw [this]
       _ = Z (τ * ρ) * W⁻¹ := by group
@@ -191,7 +192,7 @@ theorem keyId_of_rigid (hA : IsoOn A C[a] C[t]) (hAa : A a = t) (he : e ∈ C[a]
       _ = e := by
         rw [hρe', hρa', ← mul_assoc, ha2, one_mul]
   have hn : (ρ⁻¹ * (τ * ρ) * ρ)⁻¹ * τ ∈ C[a] ⊓ C[w] := by
-    refine mem_inf.2 ⟨mem_cent_iff.2 ?_, mul_mem (inv_mem (mul_mem (mul_mem (inv_mem hρw)
+    refine mem_inf.2 ⟨mem_cent_iff'.2 ?_, mul_mem (inv_mem (mul_mem (mul_mem (inv_mem hρw)
       ht'w) hρw)) hτw⟩
     set m := ρ⁻¹ * (τ * ρ) * ρ
     have h1 : m⁻¹ * e * m = a := by rw [← hma]; group
@@ -212,7 +213,7 @@ theorem keyId_of_rigid (hA : IsoOn A C[a] C[t]) (hAa : A a = t) (he : e ∈ C[a]
           rw [show e * (a * e) = a by rw [← mul_assoc, ← hae, mul_assoc, he2, mul_one]]
         _ = a := by rw [hτa, hρe']
     have hn1 : m⁻¹ * τ * a * (m⁻¹ * τ)⁻¹ = a := by
-      have := mem_cent_iff.1 (mem_inf.1 hn).1
+      have := mem_cent_iff'.1 (mem_inf.1 hn).1
       calc m⁻¹ * τ * a * (m⁻¹ * τ)⁻¹ = a * (m⁻¹ * τ) * (m⁻¹ * τ)⁻¹ := by rw [this]
         _ = a := by group
     have hn2 : m⁻¹ * τ * e * (m⁻¹ * τ)⁻¹ = e := by

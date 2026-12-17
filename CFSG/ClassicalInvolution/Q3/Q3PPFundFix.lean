@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMFixed
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem oddCoreIn_inf_fixed_eq_bot_of_equiv_on {S : Subgroup G} (e : A ≃* ↥S
     ext x
     show ((σS (σS x) : ↥S) : G) = (x : G)
     rw [hσSapp, hσSapp]
-    exact apply_apply_of_mul_eq_one hσ _
+    exact aut_apply_apply hσ _
   set ρ : MulAut A := inducedAut e σ hS with hρ
   have hρ' : ρ = MulAut.congr e.symm σS := rfl
   have hρ2 : ρ * ρ = 1 := by

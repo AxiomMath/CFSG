@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerLift
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerTor
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,28 +13,6 @@ open CFSG.StandardType CFSG.Blueprint CFSG.Open CFSG.StandardType.UCoord
   CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary Matrix
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma qTwoLMDivCoordInner_tlift_eq_one_of_mem_ker_of_pow {L L0 : Type} [Group L] [Group L0]
-    {c : L →* L0} (hc2 : IsPGroup 2 c.ker) {z : L} (hz : z ∈ c.ker) (hz3 : z ^ 3 = 1) :
-    z = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hc2.exists_orderOf_eq_pow ⟨z, hz⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : 2 ^ k ∣ 3 := by
-    rw [← hk]
-    exact orderOf_dvd_iff_pow_eq_one.mpr hz3
-  have hk0 : 2 ^ k = 1 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
-    · exact h
-    · exfalso
-      rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-      · rw [hk0, pow_zero] at h
-        norm_num at h
-      · have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (Nat.pos_iff_ne_zero.mp hkpos)
-        rw [h] at h2
-        norm_num at h2
-  have h1 : orderOf z = 1 := by rw [hk, hk0]
-  exact orderOf_eq_one_iff.mp h1
 
 theorem qTwoLMDivCoordInner_tlift {B Bs L : Subgroup G} (hBs : GGBstar 3 B Bs)
     (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {m : ℕ} {F0 : Type} [Field F0] [Finite F0]
@@ -98,7 +77,7 @@ theorem qTwoLMDivCoordInner_tlift {B Bs L : Subgroup G} (hBs : GGBstar 3 B Bs)
         exact h1
       have hl'eq : l' = l := by
         have hz1 : z = 1 :=
-          qTwoLMDivCoordInner_tlift_eq_one_of_mem_ker_of_pow hU.c_two hzk hz3
+          qTwoLMDivCoordInner_lift_eq_one_of_mem_ker_of_pow hU.c_two hzk hz3
         rw [hl'_eq, hz1, mul_one]
       have hconjG : (b' : G) * (l : G) * (b' : G)⁻¹ = (l : G) :=
         congrArg (fun x : ↥L => (x : G)) hl'eq

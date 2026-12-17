@@ -38,14 +38,6 @@ theorem autThreePowInner_alt_six : AutThreePowInner (alternatingGroup (Fin 6)) :
 
 variable {G : Type} [Group G]
 
-theorem barM_perfect {M L : Subgroup G} (hLM : L ≤ M) (hL : ⁅L, L⁆ = L) :
-    ⁅barM M L, barM M L⁆ = barM M L := by
-  unfold barM
-  rw [← Subgroup.map_commutator]
-  congr 1
-  apply Subgroup.map_injective M.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLM, hL]
-
 theorem five_le_of_perfect_alt {X : Type*} [Group X] [Nontrivial X] (hX : commutator X = ⊤)
     {m : ℕ} (e : X ≃* alternatingGroup (Fin m)) : 5 ≤ m := by
   by_contra hm

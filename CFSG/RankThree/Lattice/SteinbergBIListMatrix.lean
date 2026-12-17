@@ -185,3 +185,246 @@ theorem toMat_lword (τ : Tag) {C : List (List ℤ)} (hC : toMat τ.rank C = τ.
       wordMat_cons]
 
 end CFSG.RankThree.Lattice
+
+end
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.Lattice
+open scoped Matrix
+
+public theorem prod_D4 {M : Type*} [CommMonoid M] (f : Fin TwistTag.D4.tag.rank → M) :
+    ∏ i, f i = f 0 * f 1 * f 2 * f 3 :=
+  Fin.prod_univ_four f
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_ne_m4_2 : (-Pi.single 4 1 + Pi.single 2 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_4_0 :
+    reflect Tag.E6 4 (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = Pi.single 0 1 := by decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_m45 :
+    (∑ j, Tag.E6.cartan 3 j * (-Pi.single 4 1 + -Pi.single 5 1 : Fin Tag.E6.rank → ℤ) j) = 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_4_m0 :
+    reflect Tag.E6 4 (-Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = -Pi.single 0 1 := by decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_ne_4_m2 : (Pi.single 4 1 + -Pi.single 2 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_2_m45 :
+    reflect Tag.E6 2 (-Pi.single 4 1 + -Pi.single 5 1 : Fin Tag.E6.rank → ℤ) =
+      -Pi.single 4 1 + -Pi.single 5 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_m2 :
+    (∑ j, Tag.E6.cartan 3 j * (-Pi.single 2 1 : Fin Tag.E6.rank → ℤ) j) = 1 := by decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_2_m0 :
+    reflect Tag.E6 2 (-Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = -Pi.single 0 1 + -Pi.single 2 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_2_45 :
+    reflect Tag.E6 2 (Pi.single 4 1 + Pi.single 5 1 : Fin Tag.E6.rank → ℤ) =
+      Pi.single 4 1 + Pi.single 5 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_m4 :
+    (∑ j, Tag.E6.cartan 3 j * (-Pi.single 4 1 : Fin Tag.E6.rank → ℤ) j) = 1 := by decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_02 :
+    (∑ j, Tag.E6.cartan 3 j * (Pi.single 0 1 + Pi.single 2 1 : Fin Tag.E6.rank → ℤ) j) = -1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_ne_2_4 : (Pi.single 2 1 + Pi.single 4 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_4_5 :
+    reflect Tag.E6 4 (Pi.single 5 1 : Fin Tag.E6.rank → ℤ) = Pi.single 4 1 + Pi.single 5 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_m02 :
+    (∑ j, Tag.E6.cartan 3 j * (-Pi.single 0 1 + -Pi.single 2 1 : Fin Tag.E6.rank → ℤ) j) = 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_2_0 :
+    reflect Tag.E6 2 (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = Pi.single 0 1 + Pi.single 2 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_ne_m2_m4 : (-Pi.single 2 1 + -Pi.single 4 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_45 :
+    (∑ j, Tag.E6.cartan 3 j * (Pi.single 4 1 + Pi.single 5 1 : Fin Tag.E6.rank → ℤ) j) = -1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_2 :
+    (∑ j, Tag.E6.cartan 3 j * (Pi.single 2 1 : Fin Tag.E6.rank → ℤ) j) = -1 := by decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_ne_m0_m5 : (-Pi.single 0 1 + -Pi.single 5 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_refl_4_m5 :
+    reflect Tag.E6 4 (-Pi.single 5 1 : Fin Tag.E6.rank → ℤ) = -Pi.single 4 1 + -Pi.single 5 1 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_exp_4 :
+    (∑ j, Tag.E6.cartan 3 j * (Pi.single 4 1 : Fin Tag.E6.rank → ℤ) j) = -1 := by decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+
+public theorem alp_ne_0_5 : (Pi.single 0 1 + Pi.single 5 1 : Fin Tag.E6.rank → ℤ) ≠ 0 := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups Matrix
+
+public theorem e6_perm_zero :
+    TwistTag.E6.perm (0 : Fin TwistTag.E6.tag.rank) = (5 : Fin TwistTag.E6.tag.rank) := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem perm_two : TwistTag.E6.perm (2 : Fin TwistTag.E6.tag.rank) = 4 := by decide
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux

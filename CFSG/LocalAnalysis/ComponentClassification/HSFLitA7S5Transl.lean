@@ -14,8 +14,6 @@ open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
 @[expose] def cls5 (a b : Fin 2) (σ₁ σ₂ : V4) : Fin 4 → V4 :=
   comp (transCols a b) (sigCols σ₁ σ₂)
 
-theorem dCols_pow_three : ∀ i, comp dCols (comp dCols dCols) i = bas i := by decide
-
 theorem transCols_sq : ∀ a b : Fin 2, ∀ i, comp (transCols a b) (transCols a b) i = bas i := by
   decide
 
@@ -186,7 +184,7 @@ theorem exists_transl (I : S.Inst) : ∀ a b : Fin 2, ∃ τ, I.Mat τ (transCol
   obtain ⟨w, -, -, hw⟩ := H.exists_tz I
   obtain ⟨d, hd, hdc⟩ := I.exists_d_cols
   have hdM : I.Mat d dCols := ⟨hd.1, hdc⟩
-  have hdi : I.Mat d⁻¹ (comp dCols dCols) := hdM.inv dCols_pow_three
+  have hdi : I.Mat d⁻¹ (comp dCols dCols) := hdM.inv dCols_cube
   have hw' : I.Mat (d * w * d⁻¹) (transCols 0 1) := by
     have := (hdM.mul hw).mul hdi
     rwa [show comp (comp dCols (transCols 1 0)) (comp dCols dCols) = transCols 0 1 from

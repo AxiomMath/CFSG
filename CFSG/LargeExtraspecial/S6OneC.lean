@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S6OneB
 public import CFSG.LargeExtraspecial.S2OrthMinus
 public import CFSG.LargeExtraspecial.S6One
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization_3
 
 public section
 
@@ -21,7 +23,7 @@ variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 theorem finrank_wv (H : Hyp4 S g) {t : S.O} (ht1 : t ≠ 1) :
     finrank (ZMod 2) ↥((Wt S g t).map (Vt S g t).mkQ) + 2 * finrank (ZMod 2) (Vt S g t) =
       2 * S.width := by
-  have h1 := S2.finrank_map_add_finrank_inf_ker (Vt S g t).mkQ (Wt S g t)
+  have h1 := finrank_map_add_finrank_inf_ker_of (Vt S g t).mkQ (Wt S g t)
   rw [Submodule.ker_mkQ, inf_eq_right.mpr (Vt_le_Wt H ht1)] at h1
   have h2 := finrank_Wt (S := S) (g := g) (t := t)
   have h3 := S.finrank_Qt_eq_two_mul_width
@@ -92,7 +94,7 @@ theorem beta_aV_bV (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lbar
     (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g) {h : S.M} (hh : S.ρ h ∈ Rbar S g t)
     (hb : (h : G) * g * S.z * ((h : G) * g)⁻¹ ∉ S.Qa g) :
     beta H C ht ht1 hVQ (aV ht) (bV (mem_Lbar_of_pair H ht hh)) = 1 := by
-  rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ (aV ht) (bV (mem_Lbar_of_pair H ht hh)))
+  rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ (aV ht) (bV (mem_Lbar_of_pair H ht hh)))
     with h0 | h1
   · exact absurd ((beta_aV_eq_zero_iff H C ht ht1 hVQ _).mp h0) (cl_b_not_mem H hb)
   · exact h1

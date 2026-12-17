@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch7Lem741Odd
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 

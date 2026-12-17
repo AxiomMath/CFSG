@@ -60,7 +60,7 @@ theorem ggCommonJRowOmMinusNonsplit_sc {K : Type} [Field K] [Finite K] {p m f : 
         exact Subgroup.mem_zpowers g
       exact hgT hgmem.1
   have hBea : IsElemAbelian p (T ⊔ Subgroup.zpowers g) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hT (CFSG.Open.isElemAbelian_zpowers hgp)
+    CFSG.Open.IsElemAbelian.sup_of_commute hT (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hgp)
       fun a ha b hb => (hcomm a ha b hb).eq
   have hBcard : Nat.card ↥(T ⊔ Subgroup.zpowers g) = p ^ (m + 1) := by
     rw [CFSG.card_sup_eq_mul_of_commute T (Subgroup.zpowers g) hcomm hdisj, hcard, hS,

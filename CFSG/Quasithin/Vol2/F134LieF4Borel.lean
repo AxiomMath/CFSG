@@ -136,7 +136,7 @@ theorem false_of_le_reeLocalParabolic_zero
     (by rw [card_sl2_eight hK8]; norm_num)
   have hSG := hsyl (S.map (largeReeA1Hom K 1)) ((Subgroup.map_le_range _ S).trans hM)
     (by rw [Subgroup.card_map_of_injective hf, hS]; norm_num)
-  obtain ⟨g, -, hSg⟩ := exists_mem_eq_map_conj_of_isSylowOf (hsyl P hPP hP) hSG
+  obtain ⟨g, -, hSg⟩ := SteinbergBS.isSylowOf_exists_map_conj (hsyl P hPP hP) hSG
   refine noElemNine_sl2_eight hK8 S (by rw [hS]; norm_num) fun s hs => hf ?_
   have hfs : largeReeA1Hom K 1 s ∈ P.map (MulAut.conj g).toMonoidHom := hSg ▸ ⟨s, hs, rfl⟩
   obtain ⟨x, hx, hxs⟩ := hfs

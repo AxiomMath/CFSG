@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.AltNatData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +13,6 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator
 section SwapHelpers
 
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
-
-theorem sp_zmod2_sub_eq_one : ∀ u w : ZMod 2, u ≠ w → w - u = 1 := by decide
 
 theorem sp_evenWeightPerm_sub {m : ℕ} (a c : Fin m) (hac : a ≠ c) (x : evenWeight m) :
     evenWeightPerm (Equiv.swap a c) x - x = 0 ∨
@@ -36,11 +35,11 @@ theorem sp_evenWeightPerm_sub {m : ℕ} (a c : Fin m) (hac : a ≠ c) (x : evenW
       pairEW_apply]
     by_cases hia : i = a
     · have h' : (x : Fin m → ZMod 2) c - (x : Fin m → ZMod 2) a = 1 :=
-        sp_zmod2_sub_eq_one _ _ h
+        zmod2_sub_eq_one _ _ h
       simp [hia, hac, Equiv.swap_apply_left, h']
     · by_cases hic : i = c
       · have h' : (x : Fin m → ZMod 2) a - (x : Fin m → ZMod 2) c = 1 :=
-          sp_zmod2_sub_eq_one _ _ (Ne.symm h)
+          zmod2_sub_eq_one _ _ (Ne.symm h)
         simp [hic, Ne.symm hac, Equiv.swap_apply_right, h']
       · simp [hia, hic, Equiv.swap_apply_of_ne_of_ne hia hic]
 

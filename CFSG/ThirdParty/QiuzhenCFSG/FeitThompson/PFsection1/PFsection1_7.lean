@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_Mackey
 import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -339,7 +340,7 @@ lemma scalarProduct_restrict_inducedCF_complement_principal
     simp]
   field_simp [hcardK_ne]
 
-lemma scalarProduct_restriction_principalCharacter_nat
+public lemma scalarProduct_restriction_principalCharacter_nat
     {G : Type u} [Group G] [Finite G]
     (K : Subgroup G) [Finite K]
     (psi : ClassFunction G) (hpsi : IsCharacter psi) :
@@ -523,7 +524,7 @@ public theorem isaacs_corollary_6_28_coprime_extension
       Nat.card (H.subgroupOf T) = Nat.card H := by
     exact Nat.card_congr
       (Subgroup.subgroupOfEquivOfLe
-        (proposition_1_7_inertia_contains_H H theta htheta_class)).toEquiv
+        (subgroup_le_inertia_of_isClassFunction H theta htheta_class)).toEquiv
   have hcoprime_Hsub :
       Nat.Coprime (Nat.card (H.subgroupOf T)) (Subgroup.index (H.subgroupOf T)) := by
     rw [hcard_Hsub]
@@ -548,37 +549,6 @@ public theorem isaacs_corollary_6_28_coprime_extension
   exact ⟨i0, hei0_one⟩
 
 /-! ## Proposition (1.7): book-facing nodes -/
-
-/--
-Peterfalvi (1.7)(a).  Let `H ⊲ G`, let `theta ∈ Irr(H)`, set
-`T = I_G(theta)`, and write
-`Ind_H^T theta = Σ_i e_i psi_i` with positive multiplicities and distinct
-irreducible `psi_i ∈ Irr(T)`.  If `chi_i = Ind_T^G psi_i`, then the `chi_i`
-are distinct irreducible characters of `G` and
-`Ind_H^G theta = Σ_i e_i chi_i`.
--/
-public theorem proposition_1_7_a
-    {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
-    (H : Subgroup G) [Finite H] [H.Normal]
-    (theta : ClassFunction H)
-    (htheta_class : IsClassFunction theta)
-    (htheta_irreducible : IsBookIrreducibleCharacter theta)
-    (e : ι → ℕ) (psi : ι → ClassFunction (inertiaSubgroup H theta))
-    (chi : ι → ClassFunction G)
-    (he_pos : ∀ i : ι, 0 < e i)
-    (hpsi_irreducible : ∀ i : ι, IsBookIrreducibleCharacter (psi i))
-    (hpsi_distinct : Pairwise fun i j => psi i ≠ psi j)
-    (hdecompT :
-      inducedCF (H.subgroupOf (inertiaSubgroup H theta))
-          (subgroupOfClassFunction theta) =
-        weightedFamilySum (fun i => (e i : ℂ)) psi)
-    (hchi : ∀ i : ι, chi i = inducedCF (inertiaSubgroup H theta) (psi i)) :
-    (Pairwise fun i j => chi i ≠ chi j) ∧
-      (∀ i : ι, IsBookIrreducibleCharacter (chi i)) ∧
-      inducedCF H theta = weightedFamilySum (fun i => (e i : ℂ)) chi :=
-  isaacs_theorem_6_11_clifford_correspondence H theta htheta_class
-    htheta_irreducible e psi chi he_pos hpsi_irreducible hpsi_distinct
-    hdecompT hchi
 
 /--
 Peterfalvi (1.7)(b), arithmetic form: when the multiplicities are all equal,
@@ -704,7 +674,7 @@ public theorem proposition_1_7_b
     degree_ne_zero_of_isBookIrreducibleCharacter theta htheta_irreducible
   rcases proposition_1_7_b_from_equal_multiplicity_and_restriction H
       (inertiaSubgroup H theta)
-      (proposition_1_7_inertia_contains_H H theta htheta_class)
+      (subgroup_le_inertia_of_isClassFunction H theta htheta_class)
       e psi theta i0 hdecompT heq hrestriction htheta_ne_zero (he_pos i0) with
     ⟨hpartb_induced, hcount, hdegree_induced⟩
   have hpartb :

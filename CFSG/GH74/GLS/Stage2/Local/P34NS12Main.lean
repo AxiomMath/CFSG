@@ -24,9 +24,7 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Local.A3Reduce2
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Core
 public import CFSG.GH74.GLS.Stage2.Local.P34Main
@@ -62,11 +60,24 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.TheoremC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.Group.Conj
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -142,7 +153,7 @@ theorem exists_perfect_cent (hK : Ivk93KindM12) (hM : M12Facts) {z : G} {S : Sub
   have hTJ : (T : Subgroup (HBar H)) ≤ J := by
     obtain ⟨Q, hQ⟩ := CFSG.Glauberman.sylow_inf_normal T (N := J)
     have hQc : Nat.card ↥(Q : Subgroup ↥J) = 64 := by
-      rw [Sylow.card_eq_multiplicity Q, hJcard, factorization_95040]; norm_num
+      rw [Sylow.card_eq_multiplicity Q, hJcard, EvenSporadicStandard.Co3Std.CentT.factorization_95040_two]; norm_num
     have hinf : Nat.card ↥((T : Subgroup (HBar H)) ⊓ J) = 64 := by
       rw [hQ] at hQc
       rw [← hQc]
@@ -187,7 +198,7 @@ theorem exists_perfect_cent (hK : Ivk93KindM12) (hM : M12Facts) {z : G} {S : Sub
     exact h64
   have hnc : ¬ IsConj (eJ ζ) (eJ ξ) := by
     intro hc
-    rw [CFSG.ComponentClassification.M12Cover.isConj_iff_of_mulEquiv] at hc
+    rw [isConj_equiv_iff] at hc
     have hc1 : IsConj zb xb := by
       have := J.subtype.map_isConj hc
       simpa using this
@@ -285,11 +296,11 @@ theorem nsm12H_of (hK : Ivk93KindM12) (hM : M12Facts) : NSm12H := by
       (sup_le (hKJ.trans (le_sup_right.trans le_sup_left))
         ((Subgroup.zpowers_le.2 hyT).trans le_sup_right))
   have hPJ : P ≤ Jx x :=
-    perfect_le_of_structure (N := centralizer ({x} : Set G)) (Jx_le_centralizer x)
-      (TwoThin.pPrimeCoreOf_le _) (Subgroup.map_subtype_le _) (Jx_normalized x)
+    perfect_le_of_structure (N := centralizer ({x} : Set G)) (Prop28.Jx_le_cen x)
+      (Bender.Thm2.L128.pPrimeCoreOf_le _) (Subgroup.map_subtype_le _) (Jx_normalized x)
       (fun n hn o ho => TwoThin.pPrimeCoreOf_normalized _ hn ho)
       (fun n hn r hr => oPrimeResidualOf_conj_mem _ hn hr)
-      (TwoThin.card_pPrimeCoreOf_odd _) hTsol hTN not_two_dvd_relIndex_oPrimeResidual_sup hf hPN
+      (Signalizer.L52Two.odd_card_O _) hTsol hTN not_two_dvd_relIndex_oPrimeResidual_sup hf hPN
       hPperf
   exact not_solvable_of_perfect (le_inf hPJ hPH) hPperf hPne
 

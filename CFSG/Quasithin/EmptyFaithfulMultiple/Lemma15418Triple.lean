@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15418Sylow
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15418Inspection
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.Lemma15419
 
 public section
 
@@ -13,32 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section General
 
 variable {G : Type*} [Group G]
-
-theorem oTwoUpper_sup_eq_of_isPGroup' {R Y : Subgroup G} (hR : IsPGroup 2 R)
-    (hRY : R ≤ Subgroup.normalizer (Y : Set G)) (hY : Y = oTwoUpper Y) :
-    oTwoUpper (Y ⊔ R) = Y := by
-  refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx => ?_) hY).symm
-  have hx' : x ∈ ((Y ⊔ R : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left Y R hRY] at hx'
-  obtain ⟨y, hy, t, ht, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨j, hj⟩ := hR ⟨t, ht⟩
-  have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hRY ht) (2 ^ j)
-  exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
-
-theorem centralizer_singleton_le_normalizer_zpowers (z : G) :
-    Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [Subgroup.le_centralizer_iff, Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact (Subgroup.mem_centralizer_iff.mp hx z rfl).symm
-
-theorem centralizer_zpowers_eq (z : G) :
-    Subgroup.centralizer (Subgroup.zpowers z : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  refine le_antisymm (Subgroup.centralizer_le (by simp)) ?_
-  rw [Subgroup.le_centralizer_iff, Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact (Subgroup.mem_centralizer_iff.mp hx z rfl).symm
 
 variable [Finite G]
 
@@ -58,7 +36,7 @@ theorem relIndex_sup_eq_three {A P : Subgroup G} (hPA : P ≤ Subgroup.normalize
   rw [inf_eq_left.mpr le_sup_right] at h1
   have h2 := Subgroup.relIndex_mul_card (A ⊓ P) A
   rw [inf_eq_left.mpr inf_le_left] at h2
-  have h3' := card_sup_mul_card_inf hPA
+  have h3' := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hPA
   rw [sup_comm, inf_comm] at h3'
   have hP0 : 0 < Nat.card P := Nat.card_pos
   have hAP0 : 0 < Nat.card ↥(A ⊓ P) := Nat.card_pos
@@ -86,16 +64,6 @@ theorem relIndex_sup_eq_three {A P : Subgroup G} (hPA : P ≤ Subgroup.normalize
     rw [hO, Subgroup.relIndex_self] at h3
     omega
   · exact h
-
-theorem normalCore_eq_pCore {A : Type*} [Group A] [Finite A] {P : Subgroup A} (hP : IsPGroup 2 P)
-    (hidx : ¬ 2 ∣ P.index) : P.normalCore = Open.pCore 2 A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · exact CFSG.LieType.BorelTits.le_pCore 2 (Subgroup.normalCore_normal P)
-      (hP.to_le (Subgroup.normalCore_le P))
-  · have hN : (Open.pCore 2 A).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-    rw [Subgroup.normal_le_normalCore]
-    exact (CFSG.LieType.BorelTits.pCore_isPGroup 2).le_sylow_of_normal (hP.toSylow hidx)
 
 theorem nonempty_quotient_pCore_of_relIndex_eq_three {P K : Subgroup G} (hsyl : IsSylowTwoOf P K)
     (h3 : P.relIndex K = 3) (hN : ¬ K ≤ Subgroup.normalizer (P : Set G)) :
@@ -130,10 +98,10 @@ theorem exists_inM_centralizer {G : Type} [Group G] [Finite G] {T : Subgroup G} 
     rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz1, pow_one]
   have hne : Subgroup.zpowers z ≠ ⊥ := fun h =>
     hz1 ((Subgroup.zpowers_eq_bot).mp h)
-  obtain ⟨M, hM, hNM⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M, hM, hNM⟩ := H13.U3.exists_maxTwoLocal_le
     (⟨Subgroup.zpowers z, hne, hp, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)))
-  exact ⟨M, hM, (centralizer_singleton_le_normalizer_zpowers z).trans hNM⟩
+  exact ⟨M, hM, (ggSix_centralizer_le_normalizer_zpowers z).trans hNM⟩
 
 namespace Config15418
 
@@ -167,7 +135,7 @@ theorem baum_le_normalizer_X₁ : baum T ≤ Subgroup.normalizer (c.X₁ : Set G
   exact h
 
 theorem le_normalizer_G₁ : T ≤ Subgroup.normalizer (c.G₁ : Set G) := fun _ hu =>
-  F6.mem_normalizer_sup (c.le_normalizer_Y hu)
+  mem_normalizer_sup' (c.le_normalizer_Y hu)
     ((Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)) hu)
 
 theorem oTwoUpper_G₁ [Finite G] (hT : IsPGroup 2 T) : oTwoUpper c.G₁ = c.Y :=
@@ -239,7 +207,7 @@ theorem isGoldschmidtTripleIn : F6.IsGoldschmidtTripleIn c.I c.G₁ c.G₂ :=
   ⟨rfl, c.quotient_G₁ H, c.quotient_G₂ H, (c.G₁_inf_G₂ H) ▸ c.isSylowTwoOf_I H⟩
 
 theorem E₁_le_pCoreOf_G₁ : c.E₁ ≤ pCoreOf 2 c.G₁ := by
-  have hE₁S : c.E₁ ≤ baum T := inf_le_left.trans (eOf_le_baum T)
+  have hE₁S : c.E₁ ≤ baum T := inf_le_left.trans (L15420.eOf_le_baum T)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hE₁S.trans c.baum_le_G₁) ?_
     (H.hyp.sylow.1.to_le (hE₁S.trans inf_le_left))
   have hY : c.Y ≤ Subgroup.centralizer (c.E₁ : Set G) := by
@@ -269,7 +237,7 @@ theorem pCoreOf_G₁_ne : pCoreOf 2 c.G₁ ≠ pCoreOf 2 c.G₂ := by
 
 theorem pCoreOf_I_ne_bot : pCoreOf 2 c.I ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE₀S : c.E₀ ≤ baum T := (inf_le_left.trans inf_le_left).trans (eOf_le_baum T)
+  have hE₀S : c.E₀ ≤ baum T := (inf_le_left.trans inf_le_left).trans (L15420.eOf_le_baum T)
   have h : c.E₀ ≤ pCoreOf 2 c.I :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hE₀S.trans c.baum_le_I)
       (c.I_le_centralizer_E₀.trans (Subgroup.centralizer_le_normalizer _))
@@ -286,7 +254,7 @@ theorem I_inf_centralizer_Z :
   · rw [H.h8]
     have hmax := (A4.isSylowTwoOf_iff_maximal.mp (c.isSylowTwoOf_I H)).2.2
     exact hmax _ inf_le_left (H.hyp.sylow.1.to_le inf_le_right) (le_inf c.baum_le_I inf_le_left)
-  · exact le_inf c.baum_le_I (inf_le_left.trans (le_centralizer_omegaOneCenter T))
+  · exact le_inf c.baum_le_I (inf_le_left.trans (le_centralizer_omegaOneCenter_self T))
 
 theorem normalizer_le : c.I ⊓ Subgroup.normalizer (baum T : Set G) ≤ baum T := fun _ hg =>
   c.normalizer_inf_centralizer_le H ⟨hg.2, c.I_le_centralizer_E₀ hg.1⟩
@@ -298,7 +266,7 @@ theorem lemma115Hyp {z : G} (hz : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact eOf_mul_comm hb.1.1 ha.1.1
+    exact eOf_comm hb.1.1 ha.1.1
   have hTE₀ := c.T_inf_centralizer_E₀ H
   have h := (H.h17 c.E₀ (Subgroup.centralizer (c.E₀ : Set G)) c.I (c.E₀_ne_bot H) hE₀T
     (sup_le hE₀C le_rfl) (Subgroup.centralizer_le_normalizer _) (hTE₀ ▸ c.isSylowTwoOf_baum H)
@@ -363,7 +331,7 @@ theorem charTwo_centralizer {z : G} (hz : z ∈ quasithinOmegaOneCenter T) (hz1 
     exact ⟨h.z_mem_H, hMz.2 (Subgroup.mem_centralizer_iff.mpr fun x hx => by
       rw [Set.mem_singleton_iff.mp hx])⟩
   have hc := h.charTwo_inf.inf_centralizer hzK hp
-  rw [centralizer_zpowers_eq] at hc
+  rw [centralizer_zpowers_om] at hc
   have heq : c.I ⊓ Mz ⊓ Subgroup.centralizer ({z} : Set G) =
       c.I ⊓ Subgroup.centralizer ({z} : Set G) :=
     le_antisymm (inf_le_inf_right _ inf_le_left)
@@ -386,7 +354,7 @@ theorem inspectionData :
   inf_eq := c.G₁_inf_G₂ H
   pCoreOf_ne := c.pCoreOf_G₁_ne H
   oddCoreIn_eq_bot := c.oddCoreIn_I_eq_bot H
-  le := (omegaOneCenter_le_eOf' T).trans (eOf_le_baum T)
+  le := (omegaOneCenter_le_eOf T).trans (L15420.eOf_le_baum T)
   card := card_Z H
   sq_eq_one := fun z hz => (mem_quasithinOmegaOneCenter_iff.mp hz).2.2
   charTwo_centralizer := fun z hz hz1 => c.charTwo_centralizer H hz hz1

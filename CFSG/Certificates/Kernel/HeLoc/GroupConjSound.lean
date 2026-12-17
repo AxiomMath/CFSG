@@ -38,7 +38,7 @@ theorem conjPointOK_of_table {c : CFSG.Monster.B.Fischer.ArrCert} {ps : List Nat
     obtain ⟨h4, e4⟩ := hmt _ h3 i hi
     refine ⟨h4, ?_⟩
     rw [conjGens_get (by rw [hN]; exact hk)]
-    refine arr_eq_of_rep (by simp [compA]) (hsz _ h4) (rep_compA (hconj k hk) (hrep i hi)) ?_
+    refine Monster.B.Mathieu.eq_of_rep_of_size (by simp [compA]) (hsz _ h4) (rep_compA (hconj k hk) (hrep i hi)) ?_
     rw [← e2, ← e1, ← e3, ← e4]
     exact hrep _ h4
   have hreach := reach_of_tree (n := n) (gs := conjGens n c r) (U := fun i => c.pts[i]!) (N := N)

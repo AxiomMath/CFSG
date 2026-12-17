@@ -8,34 +8,6 @@ namespace CFSG.StandardType.RCKRP
 
 open CFSG.Open (IsElemAbelian)
 
-private theorem rckExc_exists_ne_one_centralizer {X : Type} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {U D : Subgroup X} (hUp : IsPGroup p U) (hUne : U ≠ ⊥) (hDp : IsPGroup p D)
-    (hDU : D ≤ Subgroup.normalizer (U : Set X)) :
-    ∃ y ∈ U, y ≠ 1 ∧ y ∈ Subgroup.centralizer (D : Set X) := by
-  have hB : IsPGroup p (↥(U ⊔ D)) := hUp.to_sup_of_normal_left' hDp hDU
-  have hBN : U ⊔ D ≤ Subgroup.normalizer (U : Set X) := sup_le Subgroup.le_normalizer hDU
-  have : (U.subgroupOf (U ⊔ D)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hBN
-  have : Group.IsNilpotent ↥(U ⊔ D) := hB.isNilpotent
-  have hne : U.subgroupOf (U ⊔ D) ≠ ⊥ := by
-    obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hUne
-    intro hbot
-    apply hu1
-    have hmem : (⟨u, Subgroup.mem_sup_left u.2⟩ : ↥(U ⊔ D)) ∈ U.subgroupOf (U ⊔ D) := u.2
-    rw [hbot, Subgroup.mem_bot] at hmem
-    have h2 : ((⟨u, Subgroup.mem_sup_left u.2⟩ : ↥(U ⊔ D)) : X) = ((1 : ↥(U ⊔ D)) : X) :=
-      congrArg Subtype.val hmem
-    exact Subtype.ext h2
-  have hW := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW
-  refine ⟨(((a : ↥(U.subgroupOf (U ⊔ D) ⊓ Subgroup.center ↥(U ⊔ D))) : ↥(U ⊔ D)) : X), a.2.1,
-    ?_, ?_⟩
-  · intro h1
-    apply ha1
-    exact Subtype.ext (Subtype.ext h1)
-  · refine Subgroup.mem_centralizer_iff.2 fun w hw => ?_
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 a.2.2 ⟨w, Subgroup.mem_sup_right hw⟩)
-
 theorem rck_p_not_dvd_center {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {G₀ A : Subgroup X} (hAel : IsElemAbelian p A)
     (hAN : A ≤ Subgroup.normalizer (G₀ : Set X))

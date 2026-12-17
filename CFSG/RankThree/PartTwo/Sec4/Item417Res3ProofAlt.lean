@@ -45,7 +45,7 @@ theorem IsInnerOutConf417.not_isExtOf (h : IsInnerOutConf417 L A E c m) {Y : Typ
     (hY : Subgroup.center Y = ⊥)
     (hext : IsExtOf (L ⧸ aschbacherSolvableCore 3 L) Y (Multiplicative (ZMod 3))) : False := by
   have hq := (CFSG.LocalCores.quasisimple_central_quotient h.2.2.1.1
-    (aschbacherSolvableCore 3 L) (aschbacherSolvableCore_le_center h.2.2.1.1)).1
+    (aschbacherSolvableCore 3 L) (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center h.2.2.1.1)).1
   have h3 := ((isTripleCover_iff_isExtOf hq hY).mpr hext).1
   rw [h.2.2.2.2.2.2.2.2.2.2.1, Subgroup.card_bot] at h3
   omega

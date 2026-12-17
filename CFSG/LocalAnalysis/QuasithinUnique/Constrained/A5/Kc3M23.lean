@@ -46,7 +46,6 @@ public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGr
 public meta import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5Fin
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs
-public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cover
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2_4_27
@@ -56,10 +55,8 @@ public meta import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public meta import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public meta import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public meta import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.TitsCover
-public meta import CFSG.Quasithin.Background.A3Components
 public meta import CFSG.Quasithin.Background.A3ComponentsAmbient
 public meta import CFSG.Quasithin.Background.A3StructureBasic
 public meta import CFSG.Quasithin.Background.B1Basic
@@ -67,7 +64,6 @@ public meta import CFSG.Quasithin.Background.C1GNInputs
 public meta import CFSG.Quasithin.Background.C1GNNotation
 public meta import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public meta import CFSG.Sporadic.J4.Simple
-public meta import CFSG.Sporadic.J4Base
 public meta import CFSG.Sporadic.Mathieu.M12
 public meta import CFSG.Sporadic.Mathieu.M24
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -76,6 +72,7 @@ public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredie
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public meta import Certificates.Certificate43
+public meta import Certificates.Certificate17030
 
 public section
 
@@ -100,11 +97,9 @@ theorem heptad_A : heptad.hypACheck gR = true :=
 theorem scalar_A : scalar.hypACheck gR = true :=
   Certificates.certificate4074.2.2.2
 
-theorem card_m23 : Nat.card ↥NativeSporadic.M23 = 10200960 := CFSG.Sporadic.Schreier.m23_card
-
 theorem locClass_m23 : LocClass ↥NativeSporadic.M23 := by
-  obtain ⟨E₁, N₁, hs₁⟩ := heptad.exists_soundT isEnc m23a m23b 10200960 card_m23 heptad_core
-  obtain ⟨E₂, N₂, hs₂⟩ := scalar.exists_soundT isEnc m23a m23b 10200960 card_m23 scalar_core
+  obtain ⟨E₁, N₁, hs₁⟩ := heptad.exists_soundT isEnc m23a m23b 10200960 CFSG.Sporadic.Schreier.m23_card heptad_core
+  obtain ⟨E₂, N₂, hs₂⟩ := scalar.exists_soundT isEnc m23a m23b 10200960 CFSG.Sporadic.Schreier.m23_card scalar_core
   refine locClass_of_twoE twoE_M23 ⟨hs₁.comm, hs₁.sq⟩ hs₁.cardE ⟨hs₂.comm, hs₂.sq⟩ hs₂.cardE ?_
     (hs₁.hypA isEnc heptad_A) (hs₂.hypA isEnc scalar_A)
   rw [← hs₁.hN, hs₁.cardN, ← hs₂.hN, hs₂.cardN]

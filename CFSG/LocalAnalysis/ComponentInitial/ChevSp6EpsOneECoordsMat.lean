@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullAffine
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeCentralizerComplement
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -71,25 +72,11 @@ theorem vecMulVec_add_add (w x : 𝔽) :
   rw [add_vecMulVec, vecMulVec_add, vecMulVec_add, symThreePolar]
   abel
 
-theorem two_eq_zero_mat (B : M₃) : B + B = 0 := by
-  ext i j
-  change B i j + B i j = 0
-  generalize B i j = a
-  revert a
-  decide
-
-theorem vec_add_self (v : 𝔽) : v + v = 0 := by
-  funext i
-  change v i + v i = 0
-  generalize v i = a
-  revert a
-  decide
-
 theorem symThreePolar_eq (w x : 𝔽) :
     symThreePolar w x = vecMulVec (w + x) (w + x) + vecMulVec w w + vecMulVec x x := by
   rw [vecMulVec_add_add]
-  have h1 := two_eq_zero_mat (vecMulVec w w)
-  have h2 := two_eq_zero_mat (vecMulVec x x)
+  have h1 := m3_add_self (vecMulVec w w)
+  have h2 := m3_add_self (vecMulVec x x)
   calc symThreePolar w x = symThreePolar w x + (vecMulVec w w + vecMulVec w w) +
         (vecMulVec x x + vecMulVec x x) := by rw [h1, h2, add_zero, add_zero]
     _ = _ := by abel

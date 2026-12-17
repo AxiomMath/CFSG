@@ -13,7 +13,7 @@ theorem exists_equiv_map_eq {Γ X : Type} [Group Γ] [Finite Γ] [Group X] [Fini
     (hT : IsSylowTwoOf T ⊤) : ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
   obtain ⟨e⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)

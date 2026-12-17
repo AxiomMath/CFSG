@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BTwE6Line
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BTwE6Card
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BTwE6A4A1Sym3
 import CFSG.RankThree.PartTwo.Sec4.Ronan148LComp
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -57,7 +58,7 @@ theorem pumpUpTwistedE6Input_holds :
     obtain ⟨-, hc | ⟨h0, -⟩⟩ := h.W_model
     · exact hc
     · omega
-  have : IsSimpleGroup W := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWcl
+  have : IsSimpleGroup W := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWcl
   have hWcard : Nat.card W = 13685760 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hWcl
   have hWnp : ¬ (Nat.card W).Prime := by
@@ -69,7 +70,7 @@ theorem pumpUpTwistedE6Input_holds :
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hs
     have hs' : s ∈ center W := mem_center_iff.2 fun b => Subtype.ext (mem_center_iff.1 hs b)
-    rwa [CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup hWnp] at hs'
+    rwa [ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hWnp] at hs'
   have hWc : IsComponentOf W (fixSubgroup ζ) := by
     have hAF : autFix ζ = fixSubgroup ζ := Subgroup.ext fun _ => Iff.rfl
     rw [← hAF]
@@ -95,7 +96,7 @@ theorem pumpUpTwistedE6Input_holds :
     ((MonoidHom.ofInjective hπW).trans (MulEquiv.subgroupCongr hmapW.symm)).trans
       ((W.map π).equivMapOfInjective e.toMonoidHom e.injective)
   have hW0 : Nat.card (↥W ⧸ center ↥W) = 13685760 := by
-    rw [CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup hWnp, ← hWcard]
+    rw [ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hWnp, ← hWcard]
     exact Nat.card_congr QuotientGroup.quotientBot.toEquiv
   have hc := (Nat.card_congr (QuotientGroup.congr (center W) (center _) ψ
     (Subgroup.map_center_eq ψ)).toEquiv).symm.trans hW0

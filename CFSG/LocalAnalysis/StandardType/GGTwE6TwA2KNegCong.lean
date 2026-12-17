@@ -28,7 +28,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -58,10 +57,8 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -118,14 +115,11 @@ public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate13660
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 
 public section
 
@@ -172,7 +166,7 @@ private theorem q_pow_mod_three_aux_neg
     have h2 : iform γ (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] v) = -iform γ v := by
       have hsmul : iform (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] γ)
           (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] v) = iform γ v := by
-        rw [iform_smul, Up34Exc.InnExcCong.iform_iterate S s γ v]
+        rw [iform_smul, HardMathSupport.Timmesfeld.LangTorus.iform_rho_iterate S s γ v]
       rw [h1] at hsmul
       have hnegif : iform (-γ) (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] v) =
           -iform γ (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] v) := by
@@ -228,7 +222,7 @@ theorem q_pow_mod_three_of_neg_a2
   have hχ : ∀ v, rootChar a v = ω ^ ((fun j => ε * Up34Exc.a2Exp τ γ₁ γ₂ j) ⬝ᵥ v) := fun v => by
     have ha : a = fun k => ω ^ (ε * Up34Exc.a2Exp τ γ₁ γ₂ k) := funext hglue
     rw [ha]
-    exact Up34Exc.InnExcCong.rootChar_zpow_dot ω (fun j => ε * Up34Exc.a2Exp τ γ₁ γ₂ j) v
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct ω (fun j => ε * Up34Exc.a2Exp τ γ₁ γ₂ j) v
   obtain ⟨j, hj⟩ := ha1
   have hj3 : ¬ (3 : ℤ) ∣ ε * Up34Exc.a2Exp τ γ₁ γ₂ j := by
     intro h3

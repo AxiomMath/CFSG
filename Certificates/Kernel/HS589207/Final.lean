@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.HS589207.Trees
 public import Certificates.Kernel.HS589207.E0
 public import Certificates.Kernel.HS589207.Scans
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Data.Kernel.DcHSOutK
 
 set_option maxRecDepth 100000
 
@@ -13,8 +15,6 @@ namespace CFSG.KD.HS589207.Final
 open CFSG.KC.DcHSOutK CFSG.KC.E64F CFSG.KC.Enum CFSG.Quasithin.H13.LocDbl.HSLoc
   CFSG.Quasithin.H13.LocDbl.DcNative CFSG.Quasithin.H13.LocDbl.DcRank
   CFSG.KD.HS589207.Tabs CFSG.KD.HS589207.Trees
-
-theorem contains_iff {l : List Nat} {a : Nat} : l.contains a = true ↔ a ∈ l := by simp
 
 theorem arr_contains_iff {l : List (Array Nat)} {a : Array Nat} :
     l.contains a = true ↔ a ∈ l := by simp
@@ -86,7 +86,7 @@ theorem e0_all {t : Array Nat} {f : Nat → Nat} (_ht : Good 100 t f) (g : Nat �
   rw [e0_eq, List.all_map]
   rw [show I0.all (fun j => commF f (g j)) = I0f.all (fun j => commF f (g j)) from
     all_mem_congr fun x => mem_I0f.symm]
-  apply all_congr'
+  apply all_eq_of
   intro k hk
   exact hg k hk _ (tab_good hk)
 
@@ -215,7 +215,7 @@ theorem moore_eq : mooreOK = mooreK := by
       (let h := compT (mooreX (j - 1)) (mooreX j); compT h (compT h h) == idT 100)) =
       (List.range' 2 5).all (fun j => eqF (fun q => mx j (mx j q)) (fun q => q) &&
       eqF (fun q => mx (j - 1) (mx j (mx (j - 1) (mx j (mx (j - 1) (mx j q)))))) (fun q => q)) := by
-    apply all_congr'
+    apply all_eq_of
     intro j hj
     rw [List.mem_range'_1] at hj
     have gj := good_mooreX (i := j) (by omega) (by omega)
@@ -227,10 +227,10 @@ theorem moore_eq : mooreOK = mooreK := by
       let h := compT (mooreX i) (mooreX j); compT h h == idT 100) =
       (List.range' 1 4).all (fun i => (List.range' (i + 2) (5 - i)).all fun j =>
       eqF (fun q => mx i (mx j (mx i (mx j q)))) (fun q => q)) := by
-    apply all_congr'
+    apply all_eq_of
     intro i hi
     rw [List.mem_range'_1] at hi
-    apply all_congr'
+    apply all_eq_of
     intro j hj
     rw [List.mem_range'_1] at hj
     have gi := good_mooreX (i := i) (by omega) (by omega)
@@ -242,7 +242,7 @@ theorem moore_eq : mooreOK = mooreK := by
       mooreWords.all (fun w => commF (wordF A w) r0F) := by
     unfold mooreTabs
     rw [List.all_map]
-    apply all_congr'
+    apply all_eq_of
     intro w hw
     exact commT_eq (good_moore hw) good_r0Tab
   unfold mooreOK mooreK
@@ -255,7 +255,7 @@ theorem cjElems_good : ∀ k < 1100, Good 100 (cjElems.getD k #[]) (ePath CP CL 
   rw [cjTree_eq]
   refine enumTabs_good good_AB (fun q _ => ePath_zero _ q) (fun k hk0 hk => ?_)
     (fun k hk q hq => ePath_lt (fun l hl q hq => A_lt hl hq) CL_lt CP_lt 1100 k hk q hq)
-  rw [getD_toArray_map _ hk, getD_toArray_map _ hk]
+  rw [getD_range_map _ hk, getD_range_map _ hk]
   exact ⟨CP_lt k hk0 hk, CL_lt k hk0 hk, fun q _ => ePath_step CP_lt (by omega) hk q⟩
 
 theorem good_map_eq {t : Array Nat} {f g : Nat → Nat} (hf : Good 100 t f) (hg : Good 100 t g) :
@@ -310,7 +310,7 @@ theorem cj_ok : cjOK = true := by
     by_cases h0 : k = 0
     · exact Or.inl h0
     · right
-      rw [getD_toArray_map _ hk', getD_toArray_map _ hk', AB_size]
+      rw [getD_range_map _ hk', getD_range_map _ hk', AB_size]
       exact ⟨CP_lt k (by omega) hk', CL_lt k (by omega) hk'⟩
   · have e : cjConjs = (List.range 1100).map TC := by
       unfold cjConjs

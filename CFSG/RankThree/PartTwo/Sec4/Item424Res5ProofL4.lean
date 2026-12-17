@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res5ProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res5ProofBlock
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -246,11 +247,11 @@ variable {K : Type} [Field K]
 
 theorem slRep_mul (x y : (Matrix.GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker) :
     slRep (x * y) = slRep x * slRep y := by
-  simp only [slRep, Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul]
+  simp only [slRep, Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   rfl
 
 theorem slRep_one : slRep (1 : (Matrix.GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker) = 1 := by
-  simp only [slRep, OneMemClass.coe_one, Units.val_one, Matrix.toLin'_one]
+  simp only [slRep, OneMemClass.coe_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 theorem slRep_injective {x y : (Matrix.GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker}
@@ -268,7 +269,7 @@ theorem exists_weyl_sl4 [Finite K] (h3 : (3 : K) ≠ 0) (hK : ∀ c : K, c ^ 2 +
     fun x hx => slRep_injective (hx.trans slRep_one.symm)
   obtain ⟨a, ha, b, hb, u, w, hAA, hAw, hABw, hBu, hBAu, hBB, hli⟩ :=
     exists_blockBasis_sl hV h3 hK slRep slRep_mul slRep_one hinj hcomm hexp hcard
-  obtain ⟨s, t, hst⟩ := exists_normForm_eq h3 (-1)
+  obtain ⟨s, t, hst⟩ := Sec11.Item1118Res3Proof.exists_normForm_eq h3 (-1)
   set g := blockWeyl hli hV s t with hgdef
   have hdet : LinearMap.det g = 1 := by
     rw [hgdef, det_blockWeyl, hst]
@@ -282,7 +283,8 @@ theorem exists_weyl_sl4 [Finite K] (h3 : (3 : K) ≠ 0) (hK : ∀ c : K, c ^ 2 +
     exact h.symm
   have hG₀det : Matrix.GeneralLinearGroup.det G₀ = 1 := by
     apply Units.ext
-    rw [Matrix.GeneralLinearGroup.val_det_apply, ← LinearMap.det_toLin', hG₀g, hdet, Units.val_one]
+    rw [Matrix.GeneralLinearGroup.val_det_apply, ← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', hG₀g, hdet,
+      Units.val_one]
   let G : (Matrix.GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker := ⟨G₀, hG₀det⟩
   have hGg : slRep G = g := hG₀g
   have hGa : G * a = b * G := by

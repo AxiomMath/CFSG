@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,10 +15,6 @@ variable {J : Type*} [Group J]
 @[expose] noncomputable def liftOddSubgroup (e : J ⧸ center J ≃* alternatingGroup (Fin 9))
     (Y : Subgroup (alternatingGroup (Fin 9))) : Subgroup J :=
   closure {x | proj e x ∈ Y ∧ Odd (orderOf x)}
-
-private theorem orderOf_conj' {X : Type*} [Group X] (g a : X) :
-    orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq a
 
 namespace IsTwoANine
 
@@ -137,7 +135,7 @@ theorem normalizer_liftOddSubgroup : normalizer (liftOddSubgroup e Y : Set J) =
   · rw [mem_comap, mem_normalizer_iff] at hu
     rw [mem_normalizer_iff]
     intro x
-    rw [hJ.mem_liftOddSubgroup_iff e hY, hJ.mem_liftOddSubgroup_iff e hY, orderOf_conj', map_mul,
+    rw [hJ.mem_liftOddSubgroup_iff e hY, hJ.mem_liftOddSubgroup_iff e hY, Monster.GMS.orderOf_conj_aux, map_mul,
       map_mul, map_inv, ← hu]
 
 omit hY in

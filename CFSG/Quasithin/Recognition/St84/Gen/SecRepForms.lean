@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LMod
 import CFSG.Quasithin.Recognition.St84.G24Tools
 public import CFSG.GroupTheory.SuzukiTwoGroupsQuadratic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -64,8 +65,8 @@ private theorem commElem_left (s : SecRep X N₀ N₁ W)
   have hza : (a' : G) = (a : G) * ((a : G)⁻¹ * (a' : G)) := by group
   have hz1 : ⁅((a : G)⁻¹ * (a' : G)), (b : G)⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.mpr (hc _ hzN (b : G) b.2)
-  have h := commutatorElement_mul_left_of_commute (x := (a : G))
-    (x' := (a : G)⁻¹ * (a' : G)) (y := (b : G)) (by rw [hz1]; simp)
+  have h := commutatorElement_mul_left_eq (x := (a : G))
+    (y := (a : G)⁻¹ * (a' : G)) (z := (b : G)) (by rw [hz1]; simp)
   show ⁅(a : G), (b : G)⁆ = ⁅(a' : G), (b : G)⁆
   rw [hza, h, hz1, one_mul]
 
@@ -91,8 +92,8 @@ private theorem commVal_mul_left (s₀ : SecRep X ⊥ N₀ W₀) (hc : ∀ z ∈
       s₀.cl (commElem hcomm a b) + s₀.cl (commElem hcomm a' b) := by
   have hcommute : Commute (a : G) ⁅(a' : G), (b : G)⁆ :=
     (hc ⁅(a' : G), (b : G)⁆ (hcomm a' a'.2 b b.2) (a : G) a.2).symm
-  have h := commutatorElement_mul_left_of_commute (x := (a : G)) (x' := (a' : G))
-    (y := (b : G)) hcommute
+  have h := commutatorElement_mul_left_eq (x := (a : G)) (y := (a' : G))
+    (z := (b : G)) hcommute
   have he : commElem hcomm (a * a') b = commElem hcomm a' b * commElem hcomm a b := by
     apply Subtype.ext
     simpa only [commElem, Subgroup.coe_mul] using h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.LayerLink
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,30 +23,6 @@ theorem inSubgroup_layer_eq_sSup (X : Subgroup G) :
     rw [← h1]
     exact Subgroup.map_mono (CFSG.LocalCores.component_le_layer
       (isComponent_subgroupOf_of_isComponentOf hE))
-
-theorem mem_of_two_power_of_odd_index {X N : Subgroup G}
-    (hN : (N.subgroupOf X).Normal) (hodd : Odd (N.subgroupOf X).index) {g : G} (hg : g ∈ X)
-    (hk : ∃ k : ℕ, orderOf g = 2 ^ k) : g ∈ N := by
-  obtain ⟨k, hk⟩ := hk
-  set gX : ↥X := ⟨g, hg⟩ with hgX
-  have hgo : orderOf gX = 2 ^ k := by
-    rw [hgX, Subgroup.orderOf_mk]
-    exact hk
-  have h1 : orderOf (gX : ↥X ⧸ N.subgroupOf X) ∣ 2 ^ k :=
-    hgo ▸ orderOf_map_dvd (QuotientGroup.mk' (N.subgroupOf X)) gX
-  have h2 : orderOf (gX : ↥X ⧸ N.subgroupOf X) ∣ (N.subgroupOf X).index := by
-    rw [Subgroup.index_eq_card]
-    exact _root_.orderOf_dvd_natCard _
-  have h3 : Odd (orderOf (gX : ↥X ⧸ N.subgroupOf X)) := Odd.of_dvd_nat hodd h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have hj0 : j = 0 := by
-    by_contra hj0
-    rw [hj] at h3
-    exact (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, hj0⟩)) h3
-  rw [hj0, pow_zero] at hj
-  have h4 : (gX : ↥X ⧸ N.subgroupOf X) = 1 := orderOf_eq_one_iff.mp hj
-  have h5 : gX ∈ N.subgroupOf X := (QuotientGroup.eq_one_iff gX).mp h4
-  exact h5
 
 variable [Finite G]
 

@@ -27,7 +27,7 @@ theorem factor_exponents {h : ℕ} (hh : h ≠ 0)
   apply Nat.eq_of_factorization_eq hh (mul_ne_zero h2 h3)
   intro p
   rw [Nat.factorization_mul h2 h3]
-  simp only [Finsupp.add_apply,Nat.factorization_pow,Finsupp.smul_apply]
+  simp only [add_apply,Nat.factorization_pow,smul_apply]
   by_cases hp2 : p = 2
   · subst p
     norm_num [a,Nat.prime_two.factorization,(show Nat.Prime 3 by decide).factorization]

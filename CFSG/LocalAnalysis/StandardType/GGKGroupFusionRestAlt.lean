@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionRestAltBound
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitzExcOrder
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltFamily
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,19 +13,8 @@ namespace CFSG.StandardType
 open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders CFSG.Assembly CFSG.Assembly.LowTwoRank
   CFSG.Blueprint
 open CFSG.RankThree.PartOne.S12K (charTwoOrder card_of_lieModel_two)
-open CFSG.RankThree.PartOne.FLM (profile_exp_eq ten_le_tri)
+open CFSG.RankThree.PartOne.FLM (ten_le_tri)
 open scoped Nat
-
-theorem ggTwo_pow_lt_factorial {M : ℕ} (hM : 13 ≤ M) : 2 ^ (3 * M + 1) < (M + 2)! := by
-  induction M, hM using Nat.le_induction with
-  | base => decide
-  | succ M hM ih =>
-    calc 2 ^ (3 * (M + 1) + 1) = 2 ^ (3 * M + 1) * 8 := by ring
-      _ < (M + 2)! * 8 := Nat.mul_lt_mul_of_pos_right ih (by norm_num)
-      _ ≤ (M + 2)! * (M + 2 + 1) := Nat.mul_le_mul_left _ (by omega)
-      _ = (M + 1 + 2)! := by
-        rw [mul_comm]
-        exact (Nat.factorial_succ (M + 2)).symm
 
 theorem ggFactorial_div_two_of_bound {m N r : ℕ} (hm7 : 7 ≤ m) (hm8 : m ≠ 8) (hr : Odd r)
     (he : m ! / 2 = 2 ^ N * r) (hle : m ! / 2 ≤ 2 ^ (3 * N)) :
@@ -52,7 +43,7 @@ theorem ggFactorial_div_two_of_bound {m N r : ℕ} (hm7 : 7 ≤ m) (hm8 : m ≠ 
     have h3 : 2 ^ 37 < (16 : ℕ)! := by decide
     omega
   have hval : ∀ a s : ℕ, Odd s → m ! / 2 = 2 ^ a * s → N = a := fun a s hs h =>
-    eq_of_two_pow_mul_odd hr hs (he.symm.trans h)
+    eq_of_pow_mul_odd hr hs (he.symm.trans h)
   interval_cases m
   · obtain rfl := hval 3 315 (by decide) (by decide)
     exact absurd hle (by decide)
@@ -72,8 +63,8 @@ theorem ggFactorial_div_two_of_bound {m N r : ℕ} (hm7 : 7 ≤ m) (hm8 : m ≠ 
 
 theorem ggProfile_exp_alt {m N : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) :
     (m = 181440 → N = 6) ∧ (m = 1814400 → N = 7) :=
-  ⟨fun hm => profile_exp_eq h (r := 2835) (by decide) (by rw [hm]; norm_num),
-    fun hm => profile_exp_eq h (r := 14175) (by decide) (by rw [hm]; norm_num)⟩
+  ⟨fun hm => TableCRes.tcDict_exp_eq h (r := 2835) (by decide) (by rw [hm]; norm_num),
+    fun hm => TableCRes.tcDict_exp_eq h (r := 14175) (by decide) (by rw [hm]; norm_num)⟩
 
 theorem ggCharTwoOrder_ne_alt {t : LowTwoRank.StatedLieTag} {n f : ℕ}
     (hadm : LowTwoRank.StatedLieAdmissible t n 2 f) :

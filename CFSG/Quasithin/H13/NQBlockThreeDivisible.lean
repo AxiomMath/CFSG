@@ -56,19 +56,10 @@ theorem commutator_map_eq_bot_of_le_pCoreOf {H X Y : Subgroup G} (hXH : X ≤ H)
       (Y.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))⁆ = ⊥ := by
   rw [← map_commutator, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
   intro z hz
-  rw [mem_pCore_iff_mem_pCoreOf]
+  rw [szN4_mem_pCore_iff]
   apply hXY
   have h1 := mem_map_of_mem H.subtype hz
   rwa [map_commutator, map_subgroupOf_eq_of_le hXH, map_subgroupOf_eq_of_le hYH] at h1
-
-theorem mem_pCore_of_mem_pCoreOf {H X : Subgroup G} (hXH : X ≤ H) (x : ↥X)
-    (hx : (x : G) ∈ pCoreOf 2 H) : x ∈ CFSG.pCore 2 ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [mem_pCore_iff_mem_pCoreOf]
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg => ?_)
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right) (mem_inf.mpr ⟨x.2, hx⟩)
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨le_normalizer hg, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hXH hg)⟩
 
 omit [Finite G] in
 theorem three_dvd_image_center_quotient {H X : Subgroup G} (hXH : X ≤ H) (N : Subgroup ↥X)
@@ -84,7 +75,7 @@ theorem three_dvd_image_center_quotient {H X : Subgroup G} (hXH : X ≤ H) (N : 
     intro x hx
     apply hker
     rw [MonoidHom.mem_ker, hψdef, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
-      QuotientGroup.ker_mk', mem_pCore_iff_mem_pCoreOf] at hx
+      QuotientGroup.ker_mk', szN4_mem_pCore_iff] at hx
     exact hx
   have h1 := card_dvd_center_quotient ψ N hψk hs hnab
   rw [hψr] at h1
@@ -131,7 +122,7 @@ theorem complementary_three_divisible_unique
   have hc12 := commutator_map_eq_bot_of_le_pCoreOf hB₁H hB₂H (hcommH hB₁ hB₂ hne)
   obtain ⟨-, -, -, hKs, hKnab, s, hs, hs5, -, hKcard⟩ := original_K_quotient_facts h
   have hd0 := three_dvd_image_center_quotient hKH (CFSG.pCore 2 ↥(nqOriginalK T L))
-    (mem_pCore_of_mem_pCoreOf hKH) hKs hKnab (by rw [hKcard]; exact three_dvd_half_order hs hs5)
+    (E1.ThinA5.mem_pCore_of_mem_pCoreOf hKH) hKs hKnab (by rw [hKcard]; exact three_dvd_half_order hs hs5)
   have hdB : ∀ {B : Subgroup G}, B ∈ cComp H → 3 ∣ Nat.card (↥B ⧸ CFSG.solvableRadical ↥B) →
       3 ∣ Nat.card (↥((B.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))) ⧸
         center ↥((B.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)))) := by
@@ -146,7 +137,7 @@ theorem complementary_three_divisible_unique
         (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 ↥B)).isNilpotent
       exact le_sSup ⟨CFSG.pCore_normal, inferInstance⟩
     exact three_dvd_image_center_quotient (le_of_mem_cComp hB) (CFSG.solvableRadical ↥B)
-      (fun x hx => hOR (mem_pCore_of_mem_pCoreOf (le_of_mem_cComp hB) x hx)) hBs hBnab h3
+      (fun x hx => hOR (E1.ThinA5.mem_pCore_of_mem_pCoreOf (le_of_mem_cComp hB) x hx)) hBs hBnab h3
   have hd1 := hdB hB₁ h3₁
   have hd2 := hdB hB₂ h3₂
   let Lf : Fin 3 → Subgroup (↥H ⧸ CFSG.pCore 2 ↥H) :=

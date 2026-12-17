@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithD36TLift
 public import CFSG.Quasithin.Background.InternalSecIrr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem eq_one_of_forall_commute_of_simple {L : Subgroup (MulAut W)} [IsSimpleGr
     rw [h, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   · exfalso
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
 
 end Simple
@@ -83,21 +84,9 @@ section Norm
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
 
-theorem d36t_exists_ne (n : D36Norm M Mp T L V t) : ∃ l ∈ L, ∃ v ∈ V, l v ≠ v := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨-, -, hlt, -⟩ := mem_irrPlus_top_iff.mp n.std.hyp.irr
-  apply hlt.not_ge
-  intro v hv
-  refine ⟨hv, ?_⟩
-  have hle : Mp ≤ centSub V := by
-    rw [n.Mp_eq]
-    exact sup_le (fun l hl w hw => hcon l hl w hw) (fun l hl w hw => n.triv w hw l hl)
-  exact fun m hm => hle hm v hv
-
 theorem d36t_V_not_le_fixV (n : D36Norm M Mp T L V t) : ¬ V ≤ fixV L := by
   intro h
-  obtain ⟨l, hl, v, hv, hlv⟩ := d36t_exists_ne n
+  obtain ⟨l, hl, v, hv, hlv⟩ := nontrivM6 n
   exact hlv (h hv l hl)
 
 theorem d36t_L_inv_Vs (n : D36Norm M Mp T L V t) {s : MulAut W}
@@ -105,7 +94,7 @@ theorem d36t_L_inv_Vs (n : D36Norm M Mp T L V t) {s : MulAut W}
     ∀ l ∈ L, ∀ w ∈ V.map s.toMonoidHom, l w ∈ V.map s.toMonoidHom := by
   rintro l hl _ ⟨v, hv, rfl⟩
   have h1 : s⁻¹ * l * s ∈ L := (Subgroup.mem_normalizer_iff''.mp hsN l).mp hl
-  refine ⟨(s⁻¹ * l * s) v, d36t_inv_V n (d36t_L_le_Mp n h1) hv, ?_⟩
+  refine ⟨(s⁻¹ * l * s) v, d36_inv_V n (d36_L_le_Mp n h1) hv, ?_⟩
   simp [MulAut.mul_apply]
 
 theorem d36t_Vs_not_le_fixV (n : D36Norm M Mp T L V t) {s : MulAut W}
@@ -197,18 +186,6 @@ end Norm
 
 section Center
 
-theorem mul_pow_mem_d36t {G : Type*} [Group G] {K : Subgroup G} {k σ : G} (hk : k ∈ K)
-    (hσ : σ ∈ Subgroup.normalizer (K : Set G)) (n : ℕ) : ∃ k' ∈ K, (k * σ) ^ n = k' * σ ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', hn⟩ := ih
-    have hσn : σ ^ n ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ hσ n
-    have hc : σ ^ n * k * (σ ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hσn k).mp hk
-    refine ⟨k' * (σ ^ n * k * (σ ^ n)⁻¹), K.mul_mem hk' hc, ?_⟩
-    rw [pow_succ, hn]
-    group
-
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
 
@@ -237,12 +214,12 @@ theorem d36t_center_trivial [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M M
     ∀ p ∈ autSub Mp (orbSup T V), (∀ q ∈ autSub Mp (orbSup T V), p * q = q * p) → p = 1 := by
   intro p hp hc
   obtain ⟨m, hmMp, rfl⟩ := mem_autSub.mp hp
-  have hMpS := d36t_Mp_le_stab_orbSup n
-  have hLVT : L ≤ stabSub (orbSup T V) := (d36t_L_le_Mp n).trans hMpS
-  have hLtVT : conjAutSub t L ≤ stabSub (orbSup T V) := (d36t_Lt_le_Mp n).trans hMpS
+  have hMpS := Mp_le_stab_orbSupQ2 n
+  have hLVT : L ≤ stabSub (orbSup T V) := (d36_L_le_Mp n).trans hMpS
+  have hLtVT : conjAutSub t L ≤ stabSub (orbSup T V) := (d36_Lt_le_Mp n).trans hMpS
   have hq : CFSG.IsQuasisimple ↥L := n.std.hyp.quasi
   have hneL : ∃ l ∈ L, ∃ w ∈ orbSup T V, l w ≠ w := by
-    obtain ⟨l, hl, v, hv, h⟩ := d36t_exists_ne n
+    obtain ⟨l, hl, v, hv, h⟩ := nontrivM6 n
     exact ⟨l, hl, v, le_orbSup T V hv, h⟩
   let e : ↥L ≃* ↥(conjAutSub t L) :=
     L.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective
@@ -268,7 +245,7 @@ theorem d36t_center_trivial [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M M
     fun k hk => mem_autSub.mpr ⟨⟨k, hMpS hk⟩, hk, rfl⟩
   have hl1 : l = 1 := by
     refine eq_one_of_commute_resHom hq hLVT hneL hl fun k hk => ?_
-    have h1 := hc _ (hres k (d36t_L_le_Mp n hk))
+    have h1 := hc _ (hres k (d36_L_le_Mp n hk))
     have h2 : resHom (orbSup T V) ⟨l', hLtVT hl'⟩ * resHom (orbSup T V) ⟨k, hLVT hk⟩ =
         resHom (orbSup T V) ⟨k, hLVT hk⟩ * resHom (orbSup T V) ⟨l', hLtVT hl'⟩ := by
       rw [← map_mul, ← map_mul]
@@ -284,7 +261,7 @@ theorem d36t_center_trivial [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M M
   subst hl1
   have hl'1 : l' = 1 := by
     refine eq_one_of_commute_resHom hqt hLtVT hneLt hl' fun k hk => ?_
-    have h1 := hc _ (hres k (d36t_Lt_le_Mp n hk))
+    have h1 := hc _ (hres k (d36_Lt_le_Mp n hk))
     have hm1 : m = ⟨l', hLtVT hl'⟩ := by rw [hmeq]; exact Subtype.ext (one_mul _)
     rw [hm1] at h1
     exact h1
@@ -330,12 +307,12 @@ theorem d36t_centralizer_trivial [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Nor
     intro k
     obtain ⟨z, hzX, hz⟩ := mem_autSub.mp k.2.1
     have hz' : (z : MulAut W) ∈ ((Mp ⊔ T : Subgroup (MulAut W)) : Set (MulAut W)) := hzX
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (d36t_T_le_normalizer n)] at hz'
+    rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (T_le_normalizer_MpQ2 n)] at hz'
     obtain ⟨m, hm, s, hs, hms⟩ := hz'
     obtain ⟨e, he⟩ := (n.std.hyp.sylow.2.1 : IsPGroup 2 ↥T) ⟨s, hs⟩
     have he' : s ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
     obtain ⟨m', hm', hpow⟩ :=
-      mul_pow_mem_d36t hm (d36t_T_le_normalizer n hs) (2 ^ e)
+      mul_pow_mem_of_normalizes hm (T_le_normalizer_MpQ2 n hs) (2 ^ e)
     rw [he', mul_one] at hpow
     refine ⟨e, Subtype.ext ?_⟩
     have hkpow : ((k ^ 2 ^ e : ↥K) : MulAut ↥(orbSup T V)) ∈ autSub Mp (orbSup T V) := by
@@ -362,7 +339,7 @@ theorem d36t_not_triv [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M Mp T L 
     ¬ ∀ w ∈ V.map s.toMonoidHom, (x : MulAut W) w * w⁻¹ ∈ fixV L := by
   intro htriv
   have hxc := d36t_commute_of_triv n hxN hsN htriv
-  have hMpS := d36t_Mp_le_stab_orbSup n
+  have hMpS := Mp_le_stab_orbSupQ2 n
   apply hg1
   refine d36t_centralizer_trivial hL38 n _ (mem_autSub.mpr ⟨x, hxX, rfl⟩) ?_
   let S : Subgroup (MulAut W) :=
@@ -376,7 +353,7 @@ theorem d36t_not_triv [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M Mp T L 
       rfl⟩
   have hLS : L ≤ S := by
     intro l hl
-    refine hmemS l (hMpS (d36t_L_le_Mp n hl)) ?_
+    refine hmemS l (hMpS (d36_L_le_Mp n hl)) ?_
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hxc l hl)
@@ -385,8 +362,8 @@ theorem d36t_not_triv [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M Mp T L 
     have hb : (y : MulAut W)⁻¹ * l' * y ∈ L := by
       rw [← hyL] at hl'
       exact mem_conjAutSub_iff.mp hl'
-    have hl'S := hMpS (d36t_Lt_le_Mp n hl')
-    have hbS := hMpS (d36t_L_le_Mp n hb)
+    have hl'S := hMpS (d36_Lt_le_Mp n hl')
+    have hbS := hMpS (d36_L_le_Mp n hb)
     refine hmemS l' hl'S ?_
     have h1 : resHom (orbSup T V) x * resHom (orbSup T V) ⟨_, hbS⟩ =
         resHom (orbSup T V) ⟨_, hbS⟩ * resHom (orbSup T V) x := by

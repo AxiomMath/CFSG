@@ -5,6 +5,7 @@ public import Certificates.Kernel.HN1408.TableIGlue
 public import Certificates.Kernel.HN1408.Spec
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -17,14 +18,12 @@ open CFSG.KC.BfsPin CFSG.KC.Blk CFSG.KD.HN1408
 open CFSG.EvenSporadicStandard.HNRecog CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 
-theorem sN26773 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem powK_eq {w : List Nat} (hw : lettersOK w = true) :
     ∀ e, powK (WK w) e = WK (List.replicate e w).flatten
   | 0 => rfl
   | e + 1 => by
     have h : powK (WK w) (e + 1) = pc (powK (WK w) e) (WK w) :=
-      sN26773 (powK (WK w) e) (fun Y => pc Y (WK w))
+      CFSG.KS.PF.strictN_eqP (powK (WK w) e) (fun Y => pc Y (WK w))
     rw [h, powK_eq hw e, List.replicate_succ', List.flatten_append, List.flatten_singleton,
       WK_append (lettersOK_rep hw e) hw]
 
@@ -37,7 +36,7 @@ theorem specK_eq {G : Nat → Nat} {gs : List (List Nat)} (hgs : ∀ w ∈ gs, l
         (List.replicate p.2 (gs.getD (p.1 - 1) [])).flatten ++ specWord gs sp := by
       simp [specWord]
     have h : specK G (p :: sp) = pc (powK (G (p.1 - 1)) p.2) (specK G sp) :=
-      sN26773 (specK G sp) (fun Y => pc (powK (G (Nat.sub p.1 1)) p.2) Y)
+      CFSG.KS.PF.strictN_eqP (specK G sp) (fun Y => pc (powK (G (Nat.sub p.1 1)) p.2) Y)
     rw [h, specK_eq hgs hG sp, hG, powK_eq (lettersOK_getD hgs _), e,
       WK_append (lettersOK_rep (lettersOK_getD hgs _) _) (lettersOK_specWord hgs sp)]
 
@@ -82,7 +81,7 @@ theorem headI_of {ws : List (List Nat)} {GT : Nat → Nat} {k m cnt : Nat} {G GI
   unfold headI
   obtain ⟨h1, h2⟩ := bA h
   refine (bAnd_iff _ _).2 ⟨by rw [hk]; exact Nat.beq_refl k, (bAnd_iff _ _).2 ⟨?_, h2⟩⟩
-  rw [CFSG.KD.HN1408.allN_iff'] at h1 ⊢
+  rw [Orb.allN_iff] at h1 ⊢
   intro j hj
   rw [← hGT j hj]
   exact h1 j hj

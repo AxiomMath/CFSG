@@ -122,7 +122,7 @@ theorem stabV0_le_stabQ : stabV0 F ≤ stabQ (stdF F 1) := by
   have key : ∀ g ∈ stabV0 F, ∀ w ∈ stdF F 1, g2Act g w ∈ stdF F 1 := by
     intro g hg w hw
     obtain ⟨t, rfl⟩ := mem_stdF_one_iff.mp hw
-    rw [g2Act_smul, show g2Act g (eu 0 1) = eu 0 1 from hg]
+    rw [JonesParshall.g2Act_smul, show g2Act g (eu 0 1) = eu 0 1 from hg]
     exact mem_stdF_one_iff.mpr ⟨t, rfl⟩
   intro g hg
   refine mem_stabQ.mpr fun w => ⟨key g hg w, fun h => ?_⟩
@@ -143,7 +143,7 @@ theorem exists_smul_of_mem_stabQ_one {g : ↥(cayleyGroup F)} (hg : g ∈ stabQ 
 theorem inv_smul_of_smul {g : ↥(cayleyGroup F)} {c : F} (hc : c ≠ 0) {w : Ix3 → F}
     (h : g2Act g w = c • w) : g2Act g⁻¹ w = c⁻¹ • w := by
   have h1 := congrArg (g2Act g⁻¹) h
-  rw [g2Act_inv_apply, g2Act_smul] at h1
+  rw [g2Act_inv_apply, JonesParshall.g2Act_smul] at h1
   calc g2Act g⁻¹ w = c⁻¹ • (c • g2Act g⁻¹ w) := by rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
     _ = c⁻¹ • w := by rw [← h1]
 
@@ -155,7 +155,7 @@ theorem commutator_stabQ_one_le : ⁅stabQ (stdF F 1), stabQ (stdF F 1)⁆ ≤ s
   have hb' := inv_smul_of_smul hd0 hd
   have ha' := inv_smul_of_smul hc0 hc
   rw [mem_stabV0, commutatorElement_def, g2Act_mul_apply, g2Act_mul_apply, g2Act_mul_apply]
-  simp only [g2Act_smul, hb', ha', hd, hc, smul_smul]
+  simp only [JonesParshall.g2Act_smul, hb', ha', hd, hc, smul_smul]
   convert one_smul F (eu 0 (1 : F)) using 2
   field_simp
 
@@ -163,9 +163,6 @@ theorem y2_mul (s t : F) : g2Y ![0, 0, s] * g2Y ![0, 0, t] = g2Y ![0, 0, s + t] 
   have e : ∀ c : F, (![0, 0, c] : Fin 3 → F) = c • ![0, 0, 1] := fun c => by
     funext i; fin_cases i <;> simp
   rw [e s, e t, e (s + t), g2Y_smul_mul]
-
-theorem g2Y_inv (b : Fin 3 → F) : (g2Y b)⁻¹ = g2Y b :=
-  inv_eq_of_mul_eq_one_right (g2Y_mul_self b)
 
 theorem g2Y_decomp (β γ : F) :
     g2Y ![0, β, γ] = g2Y ![0, β, 0] * g2Y ![0, 0, γ] * g2X ![β * γ, 0, 0] *
@@ -241,7 +238,7 @@ theorem stabV0_perfect [Finite F] (h4 : 4 ≤ Nat.card F) : ⁅stabV0 F, stabV0 
     intro t
     have h1 := Subgroup.commutator_mem_commutator (g2A_mem_stabV0 hDe)
       (g2Y_mem_stabV0 (t * (d⁻¹ + 1)⁻¹) 0)
-    rw [commutatorElement_def, g2A_mul_g2Y, mul_inv_cancel_right, g2Y_inv, hDadj] at h1
+    rw [commutatorElement_def, g2A_mul_g2Y, mul_inv_cancel_right, JonesParshall.g2Y_inv, hDadj] at h1
     have e : diagonal ![1⁻¹, d⁻¹, d⁻¹⁻¹] *ᵥ (![0, t * (d⁻¹ + 1)⁻¹, 0] : Fin 3 → F) =
         ![0, d⁻¹ * (t * (d⁻¹ + 1)⁻¹), 0] := by
       funext i
@@ -291,3 +288,20 @@ theorem U0_le_perfectCore_stabQ_one [Finite F] (h4 : 4 ≤ Nat.card F) :
   exact U0_le_stabV0
 
 end CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB.BK4
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.Explicit
+open scoped MatrixGroups
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem U0_le_stabQ (h : ℕ) : G2Q8.U0 F ≤ G2Q8.stabQ (G2Q8.stdF F h) := by
+  intro u hu
+  refine G2Q8.mem_stabQ.mpr fun w => ⟨fun hw => G2Q8.FlagUni.mem hu hw, fun hw => ?_⟩
+  have := G2Q8.FlagUni.mem ((G2Q8.U0 F).inv_mem hu) hw
+  rwa [G2Q8.g2Act_inv_apply] at this
+
+end CFSG.Quasithin.Vol2.Ch11.SecB.BK4

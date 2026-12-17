@@ -4,6 +4,8 @@ public import CFSG.LieType.HighestRoot.CentSpinBasic
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCenter
 public import CFSG.LieType.Universal.SpinOmega.Center
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -15,9 +17,7 @@ open CFSG.LieType.Universal.Spin CFSG.ClassicalInvolution.Models.OrthogonalPairs
 open scoped MatrixGroups
 
 theorem fin4_zero_ne_one : (0 : Fin 4) ≠ 1 := by decide
-theorem fin4_one_ne_zero : (1 : Fin 4) ≠ 0 := by decide
 theorem fin4_two_ne_three : (2 : Fin 4) ≠ 3 := by decide
-theorem fin4_three_ne_two : (3 : Fin 4) ≠ 2 := by decide
 
 variable {K : Type} [Field K]
 
@@ -200,18 +200,14 @@ theorem commute_inv4 (i : Fin 4) {x : spinGroup (quadPlus 4 K)} (hx : x ∈ (rt 
   obtain ⟨M, rfl⟩ := hx
   rw [inv4, ← map_mul, ← map_mul, mul_neg_one, neg_one_mul]
 
-theorem diagSL2_neg_one : diagSL2 (-1 : Kˣ) = -1 := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [coe_diagSL2]
-
 theorem inv4_one_eq_longTorus :
     inv4 K 1 = (frame8 K).longTorus fin4_zero_ne_one true true (-1) := by
-  rw [HypFrame.longTorus_apply, diagSL2_neg_one]
+  rw [HypFrame.longTorus_apply, ClassicalInvolution.G2D4Models.Twin.diagSL2_neg_one_eq]
   rfl
 
 theorem inv4_three_eq_longTorus :
     inv4 K 3 = (frame8 K).longTorus fin4_two_ne_three true true (-1) := by
-  rw [HypFrame.longTorus_apply, diagSL2_neg_one]
+  rw [HypFrame.longTorus_apply, ClassicalInvolution.G2D4Models.Twin.diagSL2_neg_one_eq]
   rfl
 
 theorem actsBy_inv4_one :
@@ -234,15 +230,10 @@ theorem actsBy_om : ActsBy (frame8 K) (om K) fun _ => -1 := by
 variable (K) in
 noncomputable abbrev neg8 : spinGroup (quadPlus 4 K) := negOneS K (n := 4) (by norm_num)
 
-theorem center_eq_scalarSpin :
-    center (spinGroup (quadPlus 4 K)) = scalarSpin 4 K :=
-  (spinToStatedProj_quadPlus (K := K) (by norm_num)).2.2.symm.trans
-    (spinToStatedProj_quadPlus (K := K) (by norm_num)).2.1
-
 theorem mem_center_iff_eq {c : spinGroup (quadPlus 4 K)} :
     c ∈ center (spinGroup (quadPlus 4 K)) ↔
       c = 1 ∨ c = neg8 K ∨ c = om K ∨ c = neg8 K * om K := by
-  rw [center_eq_scalarSpin, ← SetLike.mem_coe,
+  rw [F3D4.spin_center_eq, ← SetLike.mem_coe,
     coe_scalarSpin_eq_of_actsBy_neg (n := 4) (by norm_num) actsBy_om]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
 
@@ -303,7 +294,7 @@ theorem spinAction_inv4_vec_zero : ∀ i : Fin 4,
 
 theorem inv4_injective (h2 : (2 : K) ≠ 0) : Function.Injective (inv4 K) := by
   have hN : neg8 K ≠ 1 := negOneS_ne_one (n := 4) (by norm_num) h2
-  have hv := CFSG.LieType.HighestRoot.hypFrame_vec_ne_zero (frame8 K) 0 true
+  have hv := OrthAut.polar_vec_ne_zero (frame8 K) 0 true
   have hneg : ∀ i k : Fin 4, i.val < 2 → 2 ≤ k.val → inv4 K i ≠ inv4 K k := by
     intro i k hi hk h
     have e : spinAction (quadPlus 4 K) (inv4 K i) ((frame8 K).vec 0 true) =
@@ -334,9 +325,6 @@ theorem inv4_injective (h2 : (2 : K) ≠ 0) : Function.Injective (inv4 K) := by
     | exact absurd h.symm h23
     | exact absurd h (hneg _ _ (by decide) (by decide))
     | exact absurd h.symm (hneg _ _ (by decide) (by decide))
-
-theorem finrank_V8 : Module.finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
 
 theorem vec_mem_perp_toFrame {i j k : Fin 4} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j)
     (s t a : Bool) : (frame8 K).vec k a ∈ ((frame8 K).toFrame hij s t).perp := by
@@ -374,7 +362,7 @@ theorem span_le_perp_zero_two (s t u v : Bool) :
 theorem perp_le_span_of_span_le_perp {fr fr' : Frame (quadPlus 4 K)}
     (h : fr'.span ≤ fr.perp) : fr.perp ≤ fr'.span := by
   have h1 := finrank_perp_add_four fr
-  rw [finrank_V8] at h1
+  rw [ClassicalInvolution.Q3.TL4.finrank_d4] at h1
   have h2 := Frame.finrank_span fr'
   exact (Submodule.eq_of_le_of_finrank_eq h (by omega)).symm.le
 

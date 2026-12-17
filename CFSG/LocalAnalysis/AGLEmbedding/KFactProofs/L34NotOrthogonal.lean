@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 
 public section
 
@@ -23,7 +25,7 @@ theorem ne_card_l34_of_profile {x m : ℕ} {Z : ℕ → Prop} (hm : 4 ≤ m)
   intro hx
   obtain ⟨r, hr, hxr⟩ := hP.two
   have h315 : Odd 315 := by decide
-  have h := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr h315
+  have h := eq_of_pow_mul_odd hr h315
     (by rw [← hxr, hx]; norm_num : 2 ^ (1 * (m * (m - 1))) * r = 2 ^ 6 * 315)
   have : 4 * 3 ≤ m * (m - 1) := Nat.mul_le_mul hm (by omega)
   omega

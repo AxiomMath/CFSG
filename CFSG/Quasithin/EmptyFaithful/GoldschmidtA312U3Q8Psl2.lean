@@ -5,7 +5,6 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
-public import CFSG.Foundations
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
@@ -28,12 +27,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -60,28 +56,11 @@ theorem no_quatPair_pgl2 {F : Type*} [Field F]
   rw [← hd, ← QuotientGroup.mk_pow]
   exact (QuotientGroup.eq_one_iff _).mpr hJ2
 
-theorem subsingleton_ringEquiv_of_card_prime {K : Type*} [Field K] [Finite K] {r : ℕ}
-    [Fact r.Prime] (hK : Nat.card K = r) : Subsingleton (K ≃+* K) := by
-  have hchar : CharP K r := by
-    have := Fintype.ofFinite K
-    exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK, pow_one])
-  let ι : ZMod r →+* K := ZMod.castHom (dvd_refl r) K
-  have hinj : Function.Injective ι := ι.injective
-  have hsurj : Function.Surjective ι := by
-    have hc : Nat.card K ≤ Nat.card (ZMod r) := by rw [hK, Nat.card_zmod]
-    exact (Function.Injective.bijective_of_nat_card_le hinj hc).2
-  refine ⟨fun σ τ => ?_⟩
-  ext x
-  obtain ⟨n, rfl⟩ := hsurj x
-  have h1 : σ (ι n) = ι n := DFunLike.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp ι) ι) n
-  have h2 : τ (ι n) = ι n := DFunLike.congr_fun (RingHom.ext_zmod (τ.toRingHom.comp ι) ι) n
-  rw [h1, h2]
-
 theorem pgl2InnerAutPSL2_bijective {K : Type} [Field K] [Finite K] {r : ℕ} [Fact r.Prime]
     (hK : Nat.card K = r) (hodd : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K) :
     Function.Bijective (pgl2InnerAutPSL2 K hodd hcard) := by
   refine ⟨pgl2InnerAutPSL2_injective K hodd hcard, fun α => ?_⟩
-  have := subsingleton_ringEquiv_of_card_prime hK
+  have := subsingleton_ringEquiv_of_card_eq_prime hK
   obtain ⟨x, hx⟩ := pGammaL2ToMulAutPSL2_surjective K (p := r) (f := 1)
     (by rw [pow_one]; exact hK) hodd hcard α
   have hr : x.right = 1 := Subsingleton.elim _ _

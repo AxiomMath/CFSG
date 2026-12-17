@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -16,12 +18,6 @@ theorem dvd_pow_sub_one {q i : ℕ} (h : 3 ∣ q - 1) : 3 ∣ q ^ i - 1 := by
   rw [one_pow] at this
   exact h.trans this
 
-theorem dvd_sq_sub_one_of_add {q : ℕ} (h : 3 ∣ q + 1) : 3 ∣ q ^ 2 - 1 := by
-  have e := Nat.pow_two_sub_pow_two q 1
-  rw [one_pow] at e
-  rw [e]
-  exact Dvd.dvd.mul_right h _
-
 theorem dvd_psu_factor {q i : ℕ} (h : 3 ∣ q + 1) :
     3 ∣ (if Even i then q ^ i - 1 else q ^ i + 1) := by
   by_cases he : Even i
@@ -34,17 +30,9 @@ theorem dvd_psu_factor {q i : ℕ} (h : 3 ∣ q + 1) :
     rw [one_pow] at h2
     exact h.trans h2
 
-theorem dvd_sq_sub_one_of_not_dvd {q : ℕ} (h : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have e := Nat.pow_two_sub_pow_two q 1
-  rw [one_pow] at e
-  rw [e]
-  rcases (show q % 3 = 1 ∨ q % 3 = 2 by omega) with h1 | h2
-  · exact Dvd.dvd.mul_left (by omega) _
-  · exact Dvd.dvd.mul_right (by omega) _
-
 theorem dvd_even_pow_sub_one {q i : ℕ} (h : ¬ 3 ∣ q) : 3 ∣ q ^ (2 * i) - 1 := by
   rw [pow_mul]
-  exact dvd_pow_sub_one (dvd_sq_sub_one_of_not_dvd h)
+  exact dvd_pow_sub_one (rest_three_dvd_sq_sub_one h)
 
 theorem pow_dvd_pow_sub_one {x m : ℕ} (hx : 2 ≤ x) (hm : m ≠ 0) (h : 3 ∣ x - 1) :
     3 ^ (1 + m.factorization 3) ∣ x ^ m - 1 := by
@@ -79,7 +67,7 @@ theorem pow_dvd_psu_factor {q n : ℕ} (hq : 2 ≤ q) (hn : n ≠ 0) (h : 3 ∣ 
     have h1 := pow_dvd_pow_sub_one (x := q ^ 2) (m := m) (by nlinarith) hm0
       (dvd_sq_sub_one_of_add h)
     have hfac : n.factorization 3 = m.factorization 3 := by
-      rw [hn2, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+      rw [hn2, Nat.factorization_mul (by norm_num) hm0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), zero_add]
     rw [hfac, hn2, pow_mul]
     exact h1
@@ -107,11 +95,8 @@ theorem le_of_pow_dvd {N d M k j : ℕ} (hM : N * d = M) (hM0 : M ≠ 0) (hpow :
   have hN0 : N ≠ 0 := left_ne_zero_of_mul hM0
   have hd0 : d ≠ 0 := right_ne_zero_of_mul hM0
   have h := (Nat.prime_three.pow_dvd_iff_le_factorization hM0).1 hpow
-  rw [Nat.factorization_mul hN0 hd0, Finsupp.add_apply] at h
+  rw [Nat.factorization_mul hN0 hd0, add_apply] at h
   omega
-
-theorem factorization_eq_zero {d : ℕ} (h : ¬ 3 ∣ d) : d.factorization 3 = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd h
 
 theorem factorization_gcd_le {n m : ℕ} (hn : n ≠ 0) :
     (Nat.gcd n m).factorization 3 ≤ n.factorization 3 :=
@@ -366,7 +351,7 @@ theorem three_lie_conditions {t : StatedLieTag} {n q N : ℕ} (hq : 2 ≤ q)
         omega
     have hd0 : (lieOrderDivisor .POmegaPlus 4 q).factorization 3 ≤ 0 := by
       simp only [lieOrderDivisor]
-      rw [factorization_eq_zero (fun h => absurd (h.trans (Nat.gcd_dvd_left 4 _)) (by norm_num))]
+      rw [fac_zero (fun h => absurd (h.trans (Nat.gcd_dvd_left 4 _)) (by norm_num))]
     have := le_of_pow_dvd hN hM0 hM hd0
     omega
   ·
@@ -376,7 +361,7 @@ theorem three_lie_conditions {t : StatedLieTag} {n q N : ℕ} (hq : 2 ≤ q)
       by_cases h3q : 3 ∣ q
       · refine Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_right ?_ _) _) _
         exact (pow_dvd_pow_of_dvd h3q 4).trans (pow_dvd_pow q (by norm_num))
-      · have h2 : 3 ∣ q ^ 2 - 1 := dvd_sq_sub_one_of_not_dvd h3q
+      · have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one h3q
         have h6 : 3 ^ 2 ∣ q ^ 6 - 1 := by
           have := pow_dvd_pow_sub_one (x := q ^ 2) (m := 3) (by nlinarith) (by norm_num) h2
           rw [← pow_mul] at this

@@ -8,12 +8,11 @@ import all CFSG.Sporadic.Th.Max3.RelationsBase1
 public import CFSG.Sporadic.Th.Max3.Data
 public import Certificates.Certificate10092
 public meta import CFSG.Sporadic.Th.Max3.Data
-public import CFSG.Certificates.Kernel.Th.SoundnessMax3Base
 public import CFSG.Sporadic.Th.Max3.CoreBase1
 public import CFSG.Sporadic.Th.Max3.InvolutionsBase1
-public import CFSG.Sporadic.Th.Max3.OddCaseInputsBase
 public import CFSG.Sporadic.Th.Max3.QuotientBase1
-public import Certificates.Certificate10092Base
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -230,3 +229,53 @@ theorem z_mem_center_M :
   exact (commute_z_of_mem_M g.2).symm.eq
 
 end CFSG.Sporadic.Th.Max3
+
+end
+
+namespace CFSG.Sporadic.ThI301
+open scoped commutatorElement
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Max3
+
+public theorem _root_.CFSG.Sporadic.Th.orderOf_max3_z : orderOf Max3.z = 2 :=
+  orderOf_eq_prime (by rw [sq]; exact Max3.z_mul_self) Max3.z_ne_one
+
+end CFSG.Sporadic.ThI301
+
+namespace CFSG.EvenSporadicStandard.ThStd.LocalDataTh
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Max3
+open scoped Matrix commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.Sporadic.Th.Max3.Packet.z_pow_val_add (a b : ZMod 2) : z ^ (a + b).val = z ^ a.val * z ^ b.val := by
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
+  · simp
+  · simp
+  · simp
+  · have h11 : (1 + 1 : ZMod 2) = 0 := by decide
+    rw [h11]
+    simp [CFSG.Certificates.ExtraspecialNF.val_one_two, z_mul_self]
+
+end CFSG.EvenSporadicStandard.ThStd.LocalDataTh
+
+namespace CFSG.Sporadic.ThI301
+open scoped commutatorElement
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Max3
+
+public theorem eq_one_or_eq_z_of_mem_zpowers {x : J} (hx : x ∈ Subgroup.zpowers Max3.z) :
+    x = 1 ∨ x = Max3.z := by
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
+  rw [← zpow_mod_orderOf, Th.orderOf_max3_z]
+  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by
+    have := Int.emod_two_eq_zero_or_one k
+    simpa using this
+  rcases hk with h | h
+  · left
+    rw [h, zpow_zero]
+  · right
+    rw [h, zpow_one]
+
+end CFSG.Sporadic.ThI301

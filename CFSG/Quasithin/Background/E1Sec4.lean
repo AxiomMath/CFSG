@@ -30,7 +30,7 @@ theorem map_subtype_solvableRadical_le (N : Subgroup Q) [N.Normal] :
       (f := ((CFSG.solvableRadical ↥N).equivMapOfInjective N.subtype
         N.subtype_injective).toMonoidHom)
       ((CFSG.solvableRadical ↥N).equivMapOfInjective N.subtype N.subtype_injective).surjective
-  refine A3.le_solvableRadical ⟨fun r hr q => ?_⟩ hs
+  refine Timmesfeld.Bridge.le_solvableRadical' ⟨fun r hr q => ?_⟩ hs
   obtain ⟨x, hx, rfl⟩ := hr
   refine ⟨MulAut.conjNormal q x, ?_, by simp [MulAut.conjNormal_apply]⟩
   have := solvableRadical_map_mulEquiv (MulAut.conjNormal (H := N) q)
@@ -116,7 +116,7 @@ theorem ten_four {T X Y K : Subgroup G} [X.Normal] [Y.Normal] (hT : IsSylowIn 2 
     rw [pCore_two_quotient_eq_top_iff]
     intro x
     have hTN : T ≤ Subgroup.normalizer ((K ⊓ X : Subgroup G) : Set G) :=
-      hTK.trans (le_normalizer_inf_of_le_normalizer hKX)
+      hTK.trans (le_normalizer_inf_self hKX)
     have hx : (x : G) ∈ (↑((K ⊓ X) ⊔ T) : Set G) := by
       rw [← hK1]
       exact x.2
@@ -147,7 +147,7 @@ theorem ten_four {T X Y K : Subgroup G} [X.Normal] [Y.Normal] (hT : IsSylowIn 2 
         exact hat.symm
       rw [e]
       exact Subgroup.mul_mem_sup (hN₀O ha) ht
-    exact exists_pow_mem_of_mem_sup hSylS.isPGroup (fun s _ => by
+    exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hSylS.isPGroup (fun s _ => by
       rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact Subgroup.mem_top s) hxO
   ·

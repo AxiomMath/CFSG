@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G25Setup
 public import CFSG.Quasithin.Background.G1Basic
+import CFSG.Init.Core
 
 public section
 
@@ -26,7 +27,7 @@ theorem Qv_vE_decompose {a b c : Fin 3} (hab : a ≠ b) (hac : a ≠ c) (hbc : b
   apply CFSG.Quasithin.G1.SL_ext_basis
   intro j
   rw [mul_smul, transvection_smul hac, transvection_smul hab]
-  rcases TripleGrp.fin_three_cases a b c j hab hac hbc with rfl | rfl | rfl
+  rcases eq_or_eq_or_eq_of_distinct a b c j hab hac hbc with rfl | rfl | rfl
   · rw [show (Pi.single j 1 : Fin 3 → F) = vE F j from rfl, hq1]
     simp [vE, hab.symm, hac.symm]
   · rw [show (Pi.single j 1 : Fin 3 → F) = vE F j from rfl, hβ]

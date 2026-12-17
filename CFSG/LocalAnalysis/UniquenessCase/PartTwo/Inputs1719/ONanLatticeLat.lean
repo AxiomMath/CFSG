@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONanLatticeLatCheck
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONanLatticeModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public noncomputable section
 
@@ -56,15 +60,9 @@ theorem onl_bits_inj {A B : ℕ} (hA : A < 2 ^ 120) (hB : B < 2 ^ 120)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hA h120),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hB h120)]
 
-theorem onl_getD_toList {t : Array ℕ} (i : ℕ) : t.toList.getD i 0 = t[i]! := by
-  by_cases hi : i < t.size
-  · rw [getElem!_pos t i hi, List.getD_eq_getElem _ _ (by simpa using hi), Array.getElem_toList]
-  · rw [getElem!_neg t i hi, List.getD_eq_default _ _ (by simpa using hi)]
-    rfl
-
 theorem onl_img_of_prep {t : Array ℕ} {g : Equiv.Perm (Fin 120)} (ht : PRep 120 t g)
     (hs : t.size = 120) : onl_Img t.toList g :=
-  ⟨by rw [Array.length_toList, hs], fun x => by rw [onl_getD_toList, ht x]⟩
+  ⟨by rw [Array.length_toList, hs], fun x => by rw [sncon_getD_toList, ht x]⟩
 
 theorem onl_img_comp {t u : List ℕ} {g h : Equiv.Perm (Fin 120)} (ht : onl_Img t g)
     (hu : onl_Img u h) : onl_Img (onl_comp t u) (g * h) := by
@@ -104,7 +102,7 @@ theorem onl_r_img {j : ℕ}
     · exact hc.2.2.2.2.2.1
     · exact hc.2.2.2.2.2.2
   have hg := onl_img_of_prep
-    (prep_smallGen small_chain_certs.2.1 j (by rw [m120_gens_size]; exact hj)) hsz
+    (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.1 j (by rw [m120_gens_size]; exact hj)) hsz
   have hchk : onl_chkConj (if j = 0 then onl_r0 else onl_r1) Data.quotientConjugator.toList
       (Data.M120Chain.generators[j]!).toList 0 = true := by
     interval_cases j
@@ -132,7 +130,7 @@ theorem onl_psl_img {j : ℕ}
     (hj : j < 12) (hs : (Data.PSL120Chain.generators[j]!).size = 120) :
     onl_Img (Data.PSL120Chain.generators[j]!).toList
       (permOfArr 120 Data.PSL120Chain.generators[j]!) :=
-  onl_img_of_prep (prep_smallGen small_chain_certs.2.2.2.2.1 j (by rw [psl120_size]; exact hj))
+  onl_img_of_prep (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.1 j (by rw [psl120_size]; exact hj))
     hs
 
 @[expose] def onl_genP (a : ℕ) : Equiv.Perm (Fin 120) :=
@@ -572,7 +570,7 @@ theorem onl_lat_RM
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   · right; right
-    obtain ⟨x, hxX, hxB⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+    obtain ⟨x, hxX, hxB⟩ := not_le_iff_exists_mem_notMem.1 hA
     have hxO : x • onl_bits onl_mO ≠ onl_bits onl_mO := fun h =>
       hxB (MulAction.mem_stabilizer_iff.2 h)
     obtain ⟨k, hk, hkx⟩ : x • onl_om 0 ∈ onl_Om := by
@@ -642,20 +640,10 @@ theorem onl_lat_RM
     rw [card_RM] at hle' ⊢
     omega
 
-theorem onl_T_le_M :
-    onT ≤ onM := by
-  rw [onM_eq_centralizer_z]
-  intro t ht
-  refine ⟨onT_le ht, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  have hz : onz ∈ CFSG.centerIn onT := by
-    rw [onT_centerIn]
-    exact Subgroup.mem_zpowers _
-  exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 t ht)
-
 theorem onl_card_sncon_Tb :
     Nat.card sncon_Tb = 128 := by
   have hT : Nat.card (onT.subgroupOf onM) = 512 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe onl_T_le_M).toEquiv, card_onT]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe ONPar.onT_le_M).toEquiv, card_onT]
   have hp : IsPGroup 2 (onT.subgroupOf onM) := IsPGroup.of_card (n := 9) (by rw [hT]; norm_num)
   have hr : (piR.comp (onT.subgroupOf onM).subtype).range = sncon_Tb := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -668,7 +656,7 @@ theorem onl_card_sncon_Tb :
     have h := Subgroup.card_le_of_le hle
     rwa [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), ker_piR,
       card_onQ_subgroupOf_M] at h
-  have h := card_range_mul_ker (piR.comp (onT.subgroupOf onM).subtype)
+  have h := card_eq_range_mul_ker (piR.comp (onT.subgroupOf onM).subtype)
   rw [hT, hr] at h
   have h2 : 512 ≤ Nat.card sncon_Tb * 4 :=
     calc 512 = _ := h
@@ -685,22 +673,6 @@ theorem onl_card_sncon_Tb :
   rw [hk'] at h2 ⊢
   have : 2 ^ k ≥ 128 := by omega
   omega
-
-theorem onl_sncon_Tb_le_Pb :
-    sncon_Tb ≤ sncon_Pb := by
-  intro t ht
-  rw [sncon_Pb, Subgroup.mem_normalizer_iff]
-  intro h
-  rw [sncon_Cb, Subgroup.mem_inf, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨mul_mem (mul_mem ht h1) (inv_mem ht), XR_normal.conj_mem h h2 t⟩
-  · rintro ⟨h1, h2⟩
-    have e : h = t⁻¹ * (t * h * t⁻¹) * t := by group
-    rw [e]
-    refine ⟨mul_mem (mul_mem (inv_mem ht) h1) ht, ?_⟩
-    have := XR_normal.conj_mem _ h2 t⁻¹
-    rwa [inv_inv] at this
 
 theorem onl_exists_conj :
     ∃ r : RM, sncon_Tb = MulAut.conj r • onl_Tb := by
@@ -742,7 +714,7 @@ theorem onl_lat_sncon
     (hX : sncon_Tb ≤ X) : X = sncon_Tb ∨ X = sncon_Pb ∨ X = ⊤ := by
   obtain ⟨r, hr⟩ := onl_exists_conj
   have hP : sncon_Pb = MulAut.conj r • onl_Bb := by
-    rcases onl_lat_conj hr sncon_Pb onl_sncon_Tb_le_Pb with h | h | h
+    rcases onl_lat_conj hr sncon_Pb sncon_Tb_le_Pb with h | h | h
     · exfalso
       have := sncon_card_Pb
       rw [h, onl_card_sncon_Tb] at this
@@ -754,35 +726,6 @@ theorem onl_lat_sncon
       omega
   rw [hP]
   exact onl_lat_conj hr X hX
-
-theorem onl_Q_le_T :
-    onQ ≤ onT := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (onQ.subgroupOf onM).Normal := ker_piR ▸ piR.normal_ker
-  have hQ : IsPGroup 2 (onQ.subgroupOf onM) :=
-    IsPGroup.of_card (n := 2) (by rw [card_onQ_subgroupOf_M]; norm_num)
-  have hTc : Nat.card (onT.subgroupOf onM) = 512 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe onl_T_le_M).toEquiv, card_onT]
-  have hT : IsPGroup 2 (onT.subgroupOf onM) := IsPGroup.of_card (n := 9) (by rw [hTc]; norm_num)
-  have hsup : IsPGroup 2 ↥(onT.subgroupOf onM ⊔ onQ.subgroupOf onM) :=
-    hT.to_sup_of_normal_right hQ
-  obtain ⟨k, hk⟩ := hsup.exists_card_eq
-  have hdvd : 2 ^ k ∣ 161280 := by
-    rw [← hk, ← card_onM]
-    exact Subgroup.card_subgroup_dvd_card _
-  have hk9 : k ≤ 9 := by
-    by_contra hk10
-    exact absurd ((Nat.pow_dvd_pow 2 (by omega : 10 ≤ k)).trans hdvd) (by norm_num)
-  have heq : onT.subgroupOf onM = onT.subgroupOf onM ⊔ onQ.subgroupOf onM :=
-    Subgroup.eq_of_le_of_card_ge le_sup_left (by
-      rw [hk, hTc]
-      calc 2 ^ k ≤ 2 ^ 9 := Nat.pow_le_pow_right (by norm_num) hk9
-        _ = 512 := by norm_num)
-  intro q hq
-  have h1 : (⟨q, onQ_le_M hq⟩ : onM) ∈ onT.subgroupOf onM := by
-    rw [heq]
-    exact (le_sup_right : onQ.subgroupOf onM ≤ _) (Subgroup.mem_subgroupOf.2 hq)
-  exact Subgroup.mem_subgroupOf.1 h1
 
 abbrev onl_toPv
     (W : Subgroup onM) :
@@ -807,12 +750,12 @@ theorem onl_latFact :
     rw [ker_piR]
     intro m hm
     rw [Subgroup.mem_subgroupOf] at hm ⊢
-    exact onl_Q_le_T hm
+    exact ComponentClassification.GrSLit.L34Sec5S.onan_onQ_le_onT hm
   have hXM : XM = (XM.map piR).comap piR := by
     rw [Subgroup.comap_map_eq, sup_eq_left.2 (hker.trans hTM)]
   have hTb : sncon_Tb ≤ XM.map piR := Subgroup.map_mono hTM
   have hT : onl_toPv (onT.subgroupOf onM) = onT.subgroupOf Pv := by
-    rw [onl_toPv, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 onl_T_le_M]
+    rw [onl_toPv, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 ONPar.onT_le_M]
   rcases onl_lat_sncon _ hTb with h | h | h
   · left
     rw [hXeq, hXM, h, sncon_Tb, Subgroup.comap_map_eq, sup_eq_left.2 hker, hT]

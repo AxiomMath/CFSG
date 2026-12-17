@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14620F
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,8 +16,6 @@ private abbrev SL5 : Type := Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)
 
 private def MaxSolv {Z : Type*} [Group Z] (W : Subgroup Z) : Set (Subgroup Z) :=
   {V | W ≤ V ∧ Group.IsSolvable ↥V ∧ ∀ V' : Subgroup Z, V ≤ V' → Group.IsSolvable ↥V' → V' = V}
-
-private theorem hK2 : Nat.card (ZMod 2) = 2 := by simp
 
 private def Q (J : Set ℕ) : Subgroup SL5 := flagStabilizer 5 (ZMod 2) J
 private def J13 : Set ℕ := {1, 3}
@@ -57,15 +56,15 @@ private theorem small_J24 : ∀ a m : ℕ, a + m ≤ 5 → (a = 0 ∨ a ∈ J24)
 private theorem isSolvable_Q {J : Set ℕ}
     (h : ∀ a m : ℕ, a + m ≤ 5 → (a = 0 ∨ a ∈ J) → (a + m = 5 ∨ a + m ∈ J) →
       (∀ c ∈ J, ¬ (a < c ∧ c < a + m)) → m ≤ 2) : Group.IsSolvable ↥(Q J) :=
-  (isSolvable_iff_perfectCore_eq_bot (Q J)).mpr (perfectCore_eq_bot_of_small hK2 (by norm_num) h)
+  (isSolvable_iff_perfectCore_eq_bot (Q J)).mpr (perfectCore_eq_bot_of_small Sporadic.Co1Patterson.TwistNative.card_zmod_two (by norm_num) h)
 
 private theorem not_isSolvable_Q {J : Set ℕ} {a m : ℕ} (h : a + m ≤ 5) (hm3 : 3 ≤ m)
     (ha : a = 0 ∨ a ∈ J) (hb : a + m = 5 ∨ a + m ∈ J) (hno : ∀ c ∈ J, ¬ (a < c ∧ c < a + m)) :
     ¬ Group.IsSolvable ↥(Q J) := by
   intro hs
   have hbot := (isSolvable_iff_perfectCore_eq_bot (Q J)).mp hs
-  have hsurj := bigBlockHom_surjective (K := ZMod 2) hK2 h hm3 ha hb hno
-  have hsimple := sl_isSimple_of_card_two hK2 hm3
+  have hsurj := bigBlockHom_surjective (K := ZMod 2) Sporadic.Co1Patterson.TwistNative.card_zmod_two h hm3 ha hb hno
+  have hsimple := sl_isSimple_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two hm3
   obtain ⟨y, hy⟩ := exists_ne (1 : Matrix.SpecialLinearGroup (Fin m) (ZMod 2))
   obtain ⟨x, hx⟩ := hsurj y
   have hx1 : x = 1 := by
@@ -142,7 +141,7 @@ private theorem small_three {J : Set ℕ} (hJ : J = J13 ∨ J = J23 ∨ J = J24)
   · exact small_J23
   · exact small_J24
 
-private theorem upper_le_U0 : upperTriangular 5 (ZMod 2) ≤ U0 := upperTriangular_le_unitriangular hK2
+private theorem upper_le_U0 : upperTriangular 5 (ZMod 2) ≤ U0 := upperTriangular_le_unitriangular Sporadic.Co1Patterson.TwistNative.card_zmod_two
 
 private theorem cuts_subset_of_Q_le {J : Set ℕ} {V : Subgroup SL5} (h : Q J ≤ V) :
     borelOvergroupCuts V ⊆ J := by
@@ -358,7 +357,7 @@ private theorem two_le_pRank_pair {G : Type*} [Group G] [Finite G] {a b : G} (ha
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((Commute.zpow_zpow (show Commute a b from hab) i j)).eq
-  have h0 := pRank_add_le_pRank_sup Nat.prime_three hc hinf
+  have h0 := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hc hinf
   have h3 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers a) := by
     refine CFSG.SectionRank.le_pRank (by norm_num) le_rfl
       (isElemAbelian_zpowers_of_pow_eq_one ha) (k := 1) ?_
@@ -387,23 +386,6 @@ end Model
 
 section Transport
 
-private theorem pRank_map_injective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (f : A →* B) (hf : Function.Injective f) (E : Subgroup A) :
-    CFSG.Open.pRank 3 (E.map f) = CFSG.Open.pRank 3 E := by
-  have e : ↥E ≃* ↥(E.map f) := E.equivMapOfInjective f hf
-  have h1 := CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e
-  rw [pRank_top_subtype, pRank_top_subtype] at h1
-  exact h1.symm
-
-private theorem isSolvable_map_iff {Z Z' : Type*} [Group Z] [Group Z'] (θ : Z ≃* Z') (V : Subgroup Z) :
-    Group.IsSolvable ↥(V.map θ.toMonoidHom) ↔ Group.IsSolvable ↥V := by
-  have e : ↥V ≃* ↥(V.map θ.toMonoidHom) := V.equivMapOfInjective θ.toMonoidHom θ.injective
-  constructor
-  · intro h
-    exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  · intro h
-    exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
-
 private theorem maxSolv_map_iff {Z Z' : Type*} [Group Z] [Group Z'] (θ : Z ≃* Z') (W V : Subgroup Z) :
     V.map θ.toMonoidHom ∈ MaxSolv (W.map θ.toMonoidHom) ↔ V ∈ MaxSolv W := by
   have hinj := θ.injective
@@ -411,18 +393,18 @@ private theorem maxSolv_map_iff {Z Z' : Type*} [Group Z] [Group Z'] (θ : Z ≃*
   unfold MaxSolv
   constructor
   · rintro ⟨h1, h2, h3⟩
-    refine ⟨(Subgroup.map_le_map_iff_of_injective hinj).mp h1, (isSolvable_map_iff θ V).mp h2, ?_⟩
+    refine ⟨(Subgroup.map_le_map_iff_of_injective hinj).mp h1, (isSolvable_map_equiv_iff θ V).mp h2, ?_⟩
     intro V' hV' hs'
-    have := h3 (V'.map θ.toMonoidHom) (Subgroup.map_mono hV') ((isSolvable_map_iff θ V').mpr hs')
+    have := h3 (V'.map θ.toMonoidHom) (Subgroup.map_mono hV') ((isSolvable_map_equiv_iff θ V').mpr hs')
     exact Subgroup.map_injective hinj this
   · rintro ⟨h1, h2, h3⟩
-    refine ⟨Subgroup.map_mono h1, (isSolvable_map_iff θ V).mpr h2, ?_⟩
+    refine ⟨Subgroup.map_mono h1, (isSolvable_map_equiv_iff θ V).mpr h2, ?_⟩
     intro V'' hV'' hs''
     have hV'map : (V''.comap θ.toMonoidHom).map θ.toMonoidHom = V'' :=
       Subgroup.map_comap_eq_self_of_surjective hsurj V''
     have hVV' : V ≤ V''.comap θ.toMonoidHom := Subgroup.map_le_iff_le_comap.mp hV''
     have hs' : Group.IsSolvable ↥(V''.comap θ.toMonoidHom) :=
-      (isSolvable_map_iff θ _).mp (by rw [hV'map]; exact hs'')
+      (isSolvable_map_equiv_iff θ _).mp (by rw [hV'map]; exact hs'')
     have := h3 _ hVV' hs'
     rw [← hV'map, this]
 
@@ -500,30 +482,9 @@ end Fixed
 
 section Final
 
-private theorem isSylowTwoOf_map_top {Z Z' : Type*} [Group Z] [Group Z'] (θ : Z ≃* Z') {W : Subgroup Z}
-    (hW : IsSylowTwoOf W ⊤) : IsSylowTwoOf (W.map θ.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hW.2.1.of_equiv (W.equivMapOfInjective θ.toMonoidHom θ.injective), ?_⟩
-  have h1 := Subgroup.relIndex_map_map_of_injective (f := θ.toMonoidHom) W ⊤ θ.injective
-  rw [Subgroup.map_top_of_surjective _ θ.surjective] at h1
-  show ¬ 2 ∣ (W.map θ.toMonoidHom).relIndex ⊤
-  rw [h1]
-  exact hW.2.2
-
-private theorem isSylowTwoOf_subgroupOf_top'' {X : Type*} [Group X] {T H : Subgroup X}
-    (hT : IsSylowTwoOf T H) : IsSylowTwoOf (T.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have e : ↥(T.subgroupOf H) ≃* ↥T := Subgroup.subgroupOfEquivOfLe hT.1
-    exact hT.2.1.of_injective e.toMonoidHom e.injective
-  · have h := hT.2.2
-    have e : ((T.subgroupOf H).subgroupOf (⊤ : Subgroup ↥H)).index = (T.subgroupOf H).index :=
-      Subgroup.index_comap_of_surjective (T.subgroupOf H) (f := (⊤ : Subgroup ↥H).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-    rw [e]
-    exact h
-
 private theorem isSylowTwoOf_U0 : IsSylowTwoOf U0 ⊤ := by
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := 5) (by norm_num)
-  have h := isSylowTwoOf_top_of_sylow P
+  have h := H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   rw [hP] at h
   exact h
 
@@ -545,13 +506,13 @@ section Main
 theorem l5_two_core : L5Core := by
   intro Y _ _ Kh T' hKh hP _ hT
   have hKh' : Kh.Normal := hKh
-  obtain ⟨S, hS, hTS⟩ := A4.exists_isSylowTwoOf_ge (le_top : T' ≤ ⊤) hT
+  obtain ⟨S, hS, hTS⟩ := Loc442Q.exists_sylowTwo_ge (le_top : T' ≤ ⊤) hT
   have hKN : (⊤ : Subgroup Y) ≤ Subgroup.normalizer (Kh : Set Y) := fun x _ =>
     (Subgroup.normalizer_eq_top_iff.mpr hKh') ▸ Subgroup.mem_top x
   have hW : IsSylowTwoOf (S ⊓ Kh) Kh := A4.isSylowTwoOf_inf_normal hS le_top hKN
   have hWz : IsSylowTwoOf ((S ⊓ Kh).subgroupOf Kh) ⊤ := isSylowTwoOf_subgroupOf_top'' hW
   obtain ⟨θ₀⟩ := nonempty_mulEquiv_sl_of_isPSL hP
-  have hW' := isSylowTwoOf_map_top θ₀ hWz
+  have hW' := H13.F431.U42.isSylowTwoOf_top_map' θ₀ hWz
   obtain ⟨g, -, hg⟩ := A4.exists_conj_of_isSylowTwoOf isSylowTwoOf_U0 hW'
   let θ : ↥Kh ≃* SL5 := θ₀.trans (MulAut.conj g⁻¹)
   have hθ : ∀ w : ↥Kh, θ.toMonoidHom w = g⁻¹ * θ₀ w * g := fun w => by

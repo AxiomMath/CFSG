@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRTi
 public import CFSG.Quasithin.Vol2.Ch10SecKRTb
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.KRT
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T L I H K M₁ J : Subgroup G} {n m : ℕ}
-
-omit [Finite G] in
-theorem isPerfect_of_commutator_eq {X : Subgroup G} (h : ⁅X, X⁆ = X) : Group.IsPerfect ↥X := by
-  refine ⟨?_⟩
-  rw [_root_.commutator_def]
-  apply Subgroup.map_injective X.subtype_injective
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, h]
 
 theorem not_isSolvable_Kbar (cfg : B0KConfig G T L I H K M₁ J n m) :
     ¬ Group.IsSolvable ↥(modO2Image M₁ K) :=
@@ -72,10 +67,10 @@ theorem le_thompsonJ (h1022 : Stmt10_2_2) (cfg : B0KConfig G T L I H K M₁ J n 
     exact not_isSolvable_Kbar cfg (Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion hKb) (Subgroup.inclusion_injective hKb))
   have htop := eq_top_of_not_isSolvable
-    (isPerfect_of_commutator_eq (perfect_of_mem_cComp (Jbar_mem_cComp cfg))) hp hp5 hpSL hNn hns
+    (isPerfect_of_comm_eq_self (perfect_of_mem_cComp (Jbar_mem_cComp cfg))) hp hp5 hpSL hNn hns
   have hJN : modO2Image M₁ J ≤ modO2Image M₁ N := Subgroup.subgroupOf_eq_top.mp htop
-  have hJsup := le_sup_pCoreOf_of_le (J_le cfg) hJN
-  have hQT : pCoreOf 2 M₁ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf (sylow cfg)
+  have hJsup := C10KH.le_sup_of_xbar_le (J_le cfg) hJN
+  have hQT : pCoreOf 2 M₁ ≤ T := pCoreOf_le_of_isSylowTwoOf (sylow cfg)
   have hNn' : (N.subgroupOf (N ⊔ pCoreOf 2 M₁)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer ((hQT.trans le_sup_right).trans hH₀N))

@@ -65,3 +65,31 @@ theorem odd_Chevalley_simple_root_SL2_faithful
       fun c => hu c, fun c => hv c, fun t => hH t, hW⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem map_sl2Upper_eq_uSL {R S : Type} [Field R] [Field S] (f : R →+* S) (c : R) :
+    Matrix.SpecialLinearGroup.map f (sl2Upper R c) = uSL (f c) := by
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [sl2Upper, uSL]
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem map_sl2Lower_eq_vSL {R S : Type} [Field R] [Field S] (f : R →+* S) (c : R) :
+    Matrix.SpecialLinearGroup.map f (sl2Lower R c) = vSL (f c) := by
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [sl2Lower, vSL]
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree

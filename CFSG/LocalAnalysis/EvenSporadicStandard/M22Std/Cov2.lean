@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.M22Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,7 +85,7 @@ theorem eq_one_or_eq_t_of_mk_eq_one (h : IsM22Cover L t) {x : L}
     (hx : (x : L ⧸ center L) = 1) : x = 1 ∨ x = t := by
   have hxc : x ∈ center L := (QuotientGroup.eq_one_iff x).1 hx
   rw [h.center_eq] at hxc
-  exact eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two h.orderOf_t hxc
+  exact ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_t hxc
 
 theorem eq_or_eq_mul_t_of_mk_eq (h : IsM22Cover L t) {x y : L}
     (hxy : (x : L ⧸ center L) = y) : x = y ∨ x = y * t := by
@@ -121,7 +123,7 @@ theorem m22_triple :
   have h2 : e2 ∈ NativeSporadic.M22 := hmem wordE2
   have h3 : e3 ∈ NativeSporadic.M22 := hmem wordE3
   have h : e8Check 22 (toTable e1) (toTable e2) (toTable e3) = true :=
-    Certificates.certificate24274.2.2.1
+    CertificateChecks.KernelSporSch.M22H1.facts.2.2.1
   simp only [e8Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hab, hac⟩, hbc⟩, ha2⟩, hb2⟩, hc2⟩, hab2⟩, hac2⟩, hbc2⟩, habc2⟩ := h
   have rA := rep_toTable hn e1
@@ -130,15 +132,15 @@ theorem m22_triple :
   have order2 : ∀ {T : Table} {g : Equiv.Perm (Fin 22)}, Rep 22 T g → ordTest 22 2 T = true →
       orderOf g = 2 := fun hT hT2 => (ordTest_iff perm_faithful hT (by norm_num)).1 hT2
   refine ⟨mkM22 e1 h1, mkM22 e2 h2, mkM22 e3 h3, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact toPerm_injective (by
+  · exact toPerm_inj (by
       rw [map_mul, map_mul, toPerm_mkM22, toPerm_mkM22]
-      exact (commT_iff rA rB).1 hab)
-  · exact toPerm_injective (by
+      exact (OddStandard.commT_iff rA rB).1 hab)
+  · exact toPerm_inj (by
       rw [map_mul, map_mul, toPerm_mkM22, toPerm_mkM22]
-      exact (commT_iff rA rC).1 hac)
-  · exact toPerm_injective (by
+      exact (OddStandard.commT_iff rA rC).1 hac)
+  · exact toPerm_inj (by
       rw [map_mul, map_mul, toPerm_mkM22, toPerm_mkM22]
-      exact (commT_iff rB rC).1 hbc)
+      exact (OddStandard.commT_iff rB rC).1 hbc)
   · rw [← orderOf_toPerm, toPerm_mkM22]
     exact order2 rA ha2
   · rw [← orderOf_toPerm, toPerm_mkM22]

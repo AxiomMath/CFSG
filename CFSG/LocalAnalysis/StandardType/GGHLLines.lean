@@ -167,3 +167,24 @@ theorem ggHL_perm_lines {p : ℕ} [Fact p.Prime] {E : Type} [Group E] {V : Type}
 
 end CFSG.StandardType
 
+end
+
+namespace CFSG.StandardType
+
+public lemma l05nS1_hlroots_reindex {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] {ι κ : Type} (e : ι ≃ κ) (r : κ → V ≃ₗ[ZMod p] V) (h : κ → V) :
+    ggHLRoots (fun i : ι => r (e i)) (fun i : ι => h (e i)) = ggHLRoots r h := by
+  ext v
+  constructor
+  · rintro ⟨w, hw, i, rfl⟩
+    exact ⟨w, by
+      rw [show Set.range (fun i : ι => r (e i)) = Set.range r from
+        Function.Surjective.range_comp e.surjective r] at hw
+      exact hw, e i, rfl⟩
+  · rintro ⟨w, hw, i, rfl⟩
+    exact ⟨w, by
+      rw [show Set.range (fun i : ι => r (e i)) = Set.range r from
+        Function.Surjective.range_comp e.surjective r]
+      exact hw, e.symm i, by simp⟩
+
+end CFSG.StandardType

@@ -77,12 +77,6 @@ end Kernel
 
 section Iso
 
-theorem isoLThreePi_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    [Fact p.Prime] (h : IsoLThreePi Y p f) : IsoLThreePi X p f := by
-  rcases h with ⟨h1, ⟨e'⟩⟩ | ⟨h1, ⟨e'⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans e'⟩⟩
-  · exact Or.inr ⟨h1, ⟨e.trans e'⟩⟩
-
 theorem isoLThreePi_unitaryPSU {p e : ℕ} [Fact p.Prime] {F : Type} [Field F]
     (h₀ : UnitaryFieldData p e F) (hmod : p ^ e % 3 = 2) :
     IsoLThreePi (unitaryPSU h₀ 3) p e := by
@@ -108,7 +102,7 @@ variable {p f e : ℕ} {K : Type} [Field K] {k : Subfield K} (h : UnitaryFieldDa
 
 theorem isoLThreePi_lineU [Fact p.Prime] (hmod : p ^ e % 3 = 2) (H : unitaryIsom3 h) :
     IsoLThreePi (lineU h h₀ hbar H) p e :=
-  isoLThreePi_of_equiv (lineUEquiv h h₀ hbar H).symm (isoLThreePi_unitaryPSU h₀ hmod)
+  Sec14.isoLThreePi_of_mulEquiv148 (lineUEquiv h h₀ hbar H).symm (isoLThreePi_unitaryPSU h₀ hmod)
 
 end Iso
 

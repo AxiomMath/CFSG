@@ -34,7 +34,7 @@ private theorem CFSG.section10_msigma_sylow_groupRank_ge_three_of_mem_alpha
   have hpσ : p ∈ section10SigmaPrimes M := section10_alpha_subset_sigma hM hpα
   have hprankM : 3 ≤ primeRank p.val M := Nat.succ_le_of_lt hpα.2
   obtain ⟨A, hAp, hAcomm, hAgen⟩ :=
-    section10_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank_pre
+    CFSG.section9_c93_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank
       (p := p.val) (R := M) hprankM
   have hA_le_K : A ≤ section10MsigmaSubgroup M := by
     let : (section10MsigmaSubgroup M).Normal := inferInstance
@@ -75,7 +75,7 @@ private theorem CFSG.section10_msigma_sylow_groupRank_ge_three_of_mem_alpha
       intro n hn
       rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
       exact hnB.trans <|
-        (section10_generatorRank_le_natCard_pre B).trans (Subgroup.card_le_card_group B)
+        (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
     · exact ⟨Aσ, hAσp, hAσcomm, hAσgen⟩
   exact hprimeRank_msigma.trans
     (section10_primeRank_le_groupRank_sylow_pre (G := section10Msigma M) P)
@@ -113,7 +113,7 @@ public theorem CFSG.corollary_10_9_a_2
         (Pσ : Subgroup (section10Msigma M)) (section10Msigma M).subtype
         (section10Msigma M).subtype_injective
     exact hPσ_rank.trans
-      (section10_groupRank_le_of_equiv_pre
+      (CFSG.groupRank_le_of_equiv
         (R := PG) (S := (Pσ : Subgroup (section10Msigma M))) ePG.symm)
   have hCM_large : 3 ≤ groupRank (subgroupCentralizerIn M X) :=
     hPG_rank.trans (section10_groupRank_le_of_le hPG_le_CM)

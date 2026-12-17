@@ -33876,3 +33876,43 @@ deriving Inhabited
     pw := pw (), tr := tr (), sep := sep (), nw := nw () }
 
 end CFSG.GH74.GLS.NT44.PermutationNative
+
+end
+
+namespace CertificateChecks.KernelNT44.CommGlue
+open CFSG.GH74.GLS.NT44.PermutationNative
+set_option maxRecDepth 400000
+set_option quotPrecheck false
+
+public theorem tr_size : (tr ()).size = 256 := by
+  simp only [tr, Array.size_append, List.size_toArray, List.length_cons, List.length_nil]
+
+end CertificateChecks.KernelNT44.CommGlue
+
+namespace CertificateChecks.KernelNT44.CommGlue
+open CFSG.GH74.GLS.NT44.PermutationNative
+set_option maxRecDepth 400000
+set_option quotPrecheck false
+
+public theorem i_parent : (inputs ()).parent = parent () := rfl
+
+end CertificateChecks.KernelNT44.CommGlue
+
+namespace CertificateChecks.KernelNT44.CommGlue
+open CFSG.GH74.GLS.NT44.PermutationNative
+set_option maxRecDepth 400000
+set_option quotPrecheck false
+
+public theorem i_tr : (inputs ()).tr = tr () := rfl
+
+end CertificateChecks.KernelNT44.CommGlue
+
+namespace CertificateChecks.KernelNT44.CommGlue
+open CFSG.GH74.GLS.NT44.PermutationNative
+set_option maxRecDepth 400000
+set_option quotPrecheck false
+
+public theorem parent_size : (parent ()).size = 256 := by
+  simp only [parent, Array.size_append, List.size_toArray, List.length_cons, List.length_nil]
+
+end CertificateChecks.KernelNT44.CommGlue

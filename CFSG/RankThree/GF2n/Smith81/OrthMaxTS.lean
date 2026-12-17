@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizer
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,15 +15,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal
 section Prelim
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-private theorem nondeg_of_forall (h : ∀ v, (∀ w, polar Q v w = 0) → v = 0) :
-    (polarBilin Q).Nondegenerate :=
-  ⟨fun v hv => h v fun w => by simpa using hv w,
-    fun w hw => h w fun v => by rw [polar_comm]; simpa using hw v⟩
-
-private theorem polar_self_eq_zero_of_charTwo [CharP K 2] (Q : QuadraticForm K V) (v : V) :
-    polar Q v v = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
 
 end Prelim
 
@@ -118,19 +113,19 @@ theorem exists_singular_of_eichlerStable [Finite K] [CharP K 2]
     exact h1
   obtain ⟨v, hv⟩ : ∃ v : V, v = a • y + m := ⟨_, rfl⟩
   have hQv : Q v = 0 := by
-    rw [hv, QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_left_eq, hym, hay]
+    rw [hv, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_left_eq, hym, hay]
     linear_combination (Q m) * h2
   have hvu : polar Q u v = 0 := by
     rw [hv, polar_add_right, polar_smul_right_eq, hyu, hum]
     ring
   have hyv : polar Q y v = 0 := by
-    rw [hv, polar_add_right, polar_smul_right_eq, hym, polar_self_eq_two_mul]
+    rw [hv, polar_add_right, polar_smul_right_eq, hym, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     linear_combination (a * Q y) * h2
   have hyspan : y ∉ Submodule.span K {u, v} := by
     intro hy'
     obtain ⟨c, d, hcd⟩ := Submodule.mem_span_pair.mp hy'
     apply hy0
-    rw [← hcd, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hQu, hQv,
+    rw [← hcd, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQu, hQv,
       polar_smul_left_eq, polar_smul_right_eq, hvu]
     ring
   obtain ⟨w, hw, hyw⟩ := exists_polar_ne_zero_of_not_mem hQ hyspan
@@ -246,7 +241,7 @@ theorem card_le_of_sub_one_mem_span (hnd : ∀ v, (∀ w, polar Q v w = 0) → v
       obtain ⟨k, hk⟩ := hk a
       have h1 : t.2 a = a + k • u := by rw [← hk]; abel
       have h2 := hQt a
-      rw [h1, QuadraticMap.map_add Q, map_smul_eq_sq, hu, polar_smul_right_eq] at h2
+      rw [h1, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, polar_smul_right_eq] at h2
       have h3 : k * polar Q a u = 0 := by linear_combination h2
       rw [(mul_eq_zero.mp h3).resolve_right ha, zero_smul, add_zero] at h1
       exact h1
@@ -273,7 +268,7 @@ theorem card_le_sq_of_fix_pair (hnd : ∀ v, (∀ w, polar Q v w = 0) → v = 0)
     Γ.card ≤ Nat.card K ^ 2 := by
   have hQ := nondeg_of_forall hnd
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hbb : polar Q b b = 0 := polar_self_eq_zero_of_charTwo Q b
+  have hbb : polar Q b b = 0 := polar_self_char_two Q b
   have huu : polar Q u u = 0 := polar_self_eq_zero hu
   have hbu' : polar Q b u = 0 := by rw [polar_comm]; exact hub
   have hli : LinearIndependent K ![u, b] := by
@@ -307,7 +302,7 @@ theorem card_le_sq_of_fix_pair (hnd : ∀ v, (∀ w, polar Q v w = 0) → v = 0)
   have hcd : polar Q c d = 0 := by
     rw [hc, polar_add_left, polar_smul_left_eq, hbd]
     linear_combination (polar Q (g' 0) d) * h2
-  have hdd : polar Q d d = 0 := polar_self_eq_zero_of_charTwo Q d
+  have hdd : polar Q d d = 0 := polar_self_char_two Q d
   have hdu : polar Q d u = 0 := by rw [polar_comm]; exact hud
   have hdb : polar Q d b = 1 := by rw [polar_comm]; exact hbd
   have hcu' : polar Q c u = 1 := by rw [polar_comm]; exact hcu
@@ -384,7 +379,7 @@ theorem card_le_sq_of_fix_pair (hnd : ∀ v, (∀ w, polar Q v w = 0) → v = 0)
         hbd]
       ring
     have hQuad : Q (α • u + β • b) = β ^ 2 * Q b := by
-      rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hu, polar_smul_left_eq,
+      rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, polar_smul_left_eq,
         polar_smul_right_eq, hub]
       ring
     have hα : α = β ^ 2 * Q b := by

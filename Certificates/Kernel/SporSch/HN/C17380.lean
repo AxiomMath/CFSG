@@ -9,7 +9,7 @@ public import CFSG.Sporadic.HNSchreier.ThreeBGroup
 
 public section
 
-set_option maxRecDepth 20000
+set_option maxRecDepth 200000
 
 namespace CertificateChecks.KernelSporSch.HN17380
 
@@ -75,6 +75,7 @@ theorem rep_X4 : Rep X4 (c3J 6 * c3J 1 * c3J 6 * c3J 4 * c3J 0) :=
     (rep_G (l := 1) (by norm_num))) (rep_G (l := 6) (by norm_num)))
     (rep_G (l := 4) (by norm_num))) (rep_G (l := 0) (by norm_num))
 
+set_option shiftLeft.threshold 120000 in
 theorem rep_X {i : ℕ} (hi : i < 4) : Rep (XS i) (xs c3J i) := by
   interval_cases i
   · exact rep_G (l := 3) (by norm_num)
@@ -83,6 +84,8 @@ theorem rep_X {i : ℕ} (hi : i < 4) : Rep (XS i) (xs c3J i) := by
       (rep_G (l := 0) (by norm_num))
   · exact rep_X4
 
+set_option maxHeartbeats 2000000 in
+set_option shiftLeft.threshold 120000 in
 theorem rep_PW {j : ℕ} (hj : j < 10) : Rep (PW j) (pw (sJ 2) c3J j) := by
   interval_cases j
   · exact rep_Z
@@ -119,6 +122,7 @@ theorem nRows_bounds : ∀ r ∈ ThreeBRels.nRows, r.1 < 7 ∧ r.2.1 < 4 ∧ r.2
     ∀ j ∈ r.2.2, j < 10 := by
   decide
 
+set_option shiftLeft.threshold 120000 in
 theorem rels17380 : Rels (sJ 2) yE c3J where
   z_cube := eq_of_rep (rep_mul (rep_mul rep_Z rep_Z) rep_Z) rep_one (eqK_spec ch17380_z.1)
   z_ne := ne_one_of_key rep_Z (ne_of_eqK ch17380_z.2)

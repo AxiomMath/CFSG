@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInStage1N
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainModule
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,11 +21,11 @@ theorem sup_zpowers_t_mul_eq {t x₀ : G} (K : Subgroup G) :
     K ⊔ zpowers (t * x₀) ⊔ zpowers t = K ⊔ zpowers x₀ ⊔ zpowers t := by
   apply le_antisymm
   · refine sup_le (sup_le (le_sup_left.trans le_sup_left) (zpowers_le.2 ?_)) le_sup_right
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (mem_sup_right (mem_zpowers x₀)))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x₀)))
   · refine sup_le (sup_le (le_sup_left.trans le_sup_left) (zpowers_le.2 ?_)) le_sup_right
     have h : t⁻¹ * (t * x₀) ∈ K ⊔ zpowers (t * x₀) ⊔ zpowers t :=
-      mul_mem (inv_mem (mem_sup_right (mem_zpowers t)))
-        (mem_sup_left (mem_sup_right (mem_zpowers (t * x₀))))
+      mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers (t * x₀))))
     rwa [inv_mul_cancel_left] at h
 
 namespace SetupX
@@ -83,7 +84,7 @@ theorem normalizes_R_or [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {X : 
   have hx₀N := hS.x₀_mem_normalizer_Q
   have hx₀E := hS.x₀_mem_normalizer_E
   have hx₀C : x₀ * t = t * x₀ := mem_centralizer_singleton_iff.1
-    (hS.K_le_centralizer (mem_sup_right (mem_zpowers x₀)))
+    (hS.K_le_centralizer (Subgroup.mem_sup_right (mem_zpowers x₀)))
   have hlin₀ : ∀ v, lin ψ x₀ v = R₀ *ᵥ v := fun v => (hS.rad.lin_eq_iff hx₀N v _).2 (hO.act v)
   have hR₀2 : ∀ v, R₀ *ᵥ (R₀ *ᵥ v) = v := by
     intro v
@@ -199,11 +200,11 @@ theorem exists_bridgeCore [Finite G] (hL9 : L9 t Q) :
   obtain ⟨X, hX⟩ := hS.exists_X hZ hW2
   have hO := hS.inputs.outer
   have hF := hS.inputs.link
-  have hx₀C : x₀ ∈ centralizer ({t} : Set G) := hS.K_le_centralizer (mem_sup_right (mem_zpowers x₀))
+  have hx₀C : x₀ ∈ centralizer ({t} : Set G) := hS.K_le_centralizer (Subgroup.mem_sup_right (mem_zpowers x₀))
   have htC : t ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 rfl
   have hx₀t : x₀ * t = t * x₀ := mem_centralizer_singleton_iff.1 hx₀C
   have htE : t ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-    le_normalizer (mem_sup_right (mem_zpowers t))
+    le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨y, hyx, hyR⟩ : ∃ y, (y = x₀ ∨ y = t * x₀) ∧
       ∀ r ∈ hS.Rsub hZ hW2 X, y * r * y⁻¹ ∈ hS.Rsub hZ hW2 X := by
     rcases hS.normalizes_R_or hZ hW2 hX with h | h
@@ -232,7 +233,7 @@ theorem exists_bridgeCore [Finite G] (hL9 : L9 t Q) :
     · exact mul_mem htE hS.x₀_mem_normalizer_E
   have hyW := hS.normalizer_E_le_normalizer_Wsub hZ hyE
   have hyRN : y ∈ normalizer (hS.Rsub hZ hW2 X : Set G) :=
-    Stage0.mem_normalizer_of_mul_self hysq hyR
+    normalizer_of_stable hysq hyR
   have hsup : ∀ K : Subgroup G, K ⊔ zpowers y ⊔ zpowers t = K ⊔ zpowers x₀ ⊔ zpowers t := by
     intro K
     rcases hyx with rfl | rfl
@@ -268,8 +269,8 @@ theorem exists_bridgeCore [Finite G] (hL9 : L9 t Q) :
       p_mem := fun i => by
         unfold snoc7
         split_ifs
-        · exact mem_sup_left (hS.rad.p_mem _)
-        · exact mem_sup_right (mem_zpowers y)
+        · exact Subgroup.mem_sup_left (hS.rad.p_mem _)
+        · exact Subgroup.mem_sup_right (mem_zpowers y)
       p_act := fun i x => by
         unfold snoc7 splitPr snoc7
         split_ifs
@@ -281,8 +282,8 @@ theorem exists_bridgeCore [Finite G] (hL9 : L9 t Q) :
       u_mem := fun k => by
         unfold snoc7
         split_ifs
-        · exact mem_sup_left (hF.u_mem _)
-        · exact mem_sup_right (mem_zpowers y)
+        · exact Subgroup.mem_sup_left (hF.u_mem _)
+        · exact Subgroup.mem_sup_right (mem_zpowers y)
       u_act := fun k x => by
         unfold snoc7 splitUr snoc7
         split_ifs

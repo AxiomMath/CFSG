@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Core
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Transport
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cIMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,12 +30,6 @@ theorem four_subgroupOf_of_le {G : Type} [Group G] {C U : Subgroup G} (hUC : U �
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUC).toEquiv]; exact hU.2
 
 
-theorem four_sq_eq_one {G : Type} [Group G] {U : Subgroup G} (hU : IVK.IsFourSubgroup U)
-    {a : G} (ha : a ∈ U) : a * a = 1 := by
-  have := hU.1
-  have h2 : a ^ 2 = 1 := elemPow_eq_one_of_isElementaryAbelian (A := U) a ha
-  simpa [pow_two] using h2
-
 theorem lemma29b_of_mem {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {n : ℕ}
     (hn8 : 8 ≤ n) (hn11 : n ≤ 11) (hsp : Stage1Sporadic G z S n) (hz : orderOf z = 2)
     (U : Subgroup G) (hU : IVK.IsFourSubgroup U) (hzU : z ∈ U) : Lemma29b U := by
@@ -54,7 +49,7 @@ theorem lemma29b_of_mem {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
   apply lemma29b_of_subgroupOf (Cen z) U hUC hcent
   have hH : Stage1.Thm4.Hyp5B (CentralizerBar z) ⊤ n :=
     ⟨inferInstance, hn8, hn11,
-      Stage1.Thm4.isDoubleCoverOfAlt_congr Subgroup.topEquiv.symm hsp.cover,
+      IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv Subgroup.topEquiv.symm hsp.cover,
       fun h _ => Subgroup.mem_top h⟩
 
   set N := pPrimeCore 2 ↥(Cen z) with hN
@@ -73,9 +68,9 @@ theorem lemma29b_of_mem {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
           exact Subtype.ext this
         rw [← map_mul, ← map_mul, h1]
       · rintro _ ⟨a, ha, rfl⟩
-        have h1 : a * a = 1 := Subtype.ext (four_sq_eq_one hU ha)
+        have h1 : a * a = 1 := Subtype.ext (Stage1.Thm3.Sec6.P49T.sq_of_four hU ha)
         rw [← map_mul, h1, map_one]
-    · rw [card_map_of_inf_eq_bot N hU₀N, hU₀.2]
+    · rw [card_map_mk_of_inf_eq_bot N hU₀N, hU₀.2]
 
   have hzC : z ∈ Cen z := by
     show z ∈ centralizer ({z} : Set G)
@@ -132,7 +127,7 @@ theorem lemma29b_of_sporadic {G : Type} [Group G] [Finite G] {z : G} {S : Subgro
     have h4 := hU.2
     rw [this, Subgroup.card_bot] at h4
     omega
-  have hu2 : u * u = 1 := four_sq_eq_one hU huU
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU huU
   have huo : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1
   obtain ⟨c, hc⟩ := isConj_iff.mp (hsp.one_class z u hz huo)
   set U' : Subgroup G := U.map (MulAut.conj c⁻¹).toMonoidHom with hU'

@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -10,27 +14,6 @@ namespace CFSG.Quasithin.SzR1.MNU
 namespace Norm
 
 variable {G : Type*} [Group G]
-
-theorem eq_or_eq_of_relIndex_prime {p : ℕ} (hp : p.Prime) {A B H : Subgroup G}
-    (hAB : A.relIndex B = p) (hAH : A ≤ H) (hHB : H ≤ B) : H = A ∨ H = B := by
-  have h := Subgroup.relIndex_mul_relIndex A H B hAH hHB
-  rw [hAB] at h
-  rcases (Nat.dvd_prime hp).mp (Dvd.intro _ h) with h1 | h1
-  · exact Or.inl (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hAH)
-  · refine Or.inr (le_antisymm hHB (Subgroup.relIndex_eq_one.mp ?_))
-    rw [h1] at h
-    exact Nat.eq_of_mul_eq_mul_left hp.pos (h.trans (mul_one p).symm)
-
-theorem relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
-theorem cube_eq_one {a : G} (ha3 : orderOf a = 3) : a * a * a = 1 := by
-  have h := pow_orderOf_eq_one a
-  rw [ha3] at h
-  simpa [pow_succ] using h
 
 theorem zpowers_cases {a : G} (ha3 : orderOf a = 3) {b : G} (hb : b ∈ Subgroup.zpowers a) :
     b = 1 ∨ b = a ∨ b = a⁻¹ := by
@@ -49,7 +32,7 @@ theorem zpowers_cases {a : G} (ha3 : orderOf a = 3) {b : G} (hb : b ∈ Subgroup
   · right
     right
     rw [← hmod, h2, zpow_two]
-    exact eq_inv_of_mul_eq_one_left (cube_eq_one ha3)
+    exact eq_inv_of_mul_eq_one_left (mul_self_mul_self_eq_one ha3)
 
 theorem exists_order_three [Finite G] {P S : Subgroup G} (hS3 : S.relIndex P = 3)
     (hS2 : IsPGroup 2 S) : ∃ a ∈ P, orderOf a = 3 ∧ a ∉ S := by
@@ -103,7 +86,7 @@ theorem conj_mem_sup_zpowers {P S Q : Subgroup G} (hSP : S ≤ P) (hQS : Q ≤ S
     rw [hbot, Subgroup.relIndex_bot_left, Nat.card_zpowers, ha3] at h
     exact h.symm
   have hR3 : Q.relIndex (Subgroup.zpowers a ⊔ Q) = 3 :=
-    (relIndex_sup_eq_of_le_normalizer hTn).trans hQa3
+    (relIndex_sup_of_le_normalizer_ctl hTn).trans hQa3
   have hQR : Q ≤ Subgroup.zpowers a ⊔ Q := le_sup_right
   have hRP : Subgroup.zpowers a ⊔ Q ≤ P :=
     sup_le (Subgroup.zpowers_le.mpr haP) (hQS.trans hSP)
@@ -121,10 +104,6 @@ theorem conj_mem_sup_zpowers {P S Q : Subgroup G} (hSP : S ≤ P) (hQS : Q ≤ S
   have hc := hnorm.conj_mem ⟨a, haP⟩ (Subgroup.mem_subgroupOf.mpr haR) ⟨s, hSP hs⟩
   have hc' : s * a * s⁻¹ ∈ Subgroup.zpowers a ⊔ Q := Subgroup.mem_subgroupOf.mp hc
   rwa [sup_comm]
-
-theorem conj_mem_Q {P Q : Subgroup G} (hQn : P ≤ Subgroup.normalizer (Q : Set G)) {g y : G}
-    (hg : g ∈ P) (hy : y ∈ Q) : g * y * g⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp (hQn hg) y).mp hy
 
 theorem inv_conj_mem_Q {P Q : Subgroup G} (hQn : P ≤ Subgroup.normalizer (Q : Set G)) {g y : G}
     (hg : g ∈ P) (hy : y ∈ Q) : g⁻¹ * y * g ∈ Q := by
@@ -220,54 +199,6 @@ theorem conj_prod_swap {u v w x : G} (hvw : v * w = w * v) (h1 : x * u * x⁻¹ 
     calc u * w * v = u * (w * v) := mul_assoc _ _ _
       _ = u * (v * w) := by rw [hvw]
       _ = u * v * w := (mul_assoc _ _ _).symm
-
-theorem prod_mul_self {u v w : G} (hu : u * u = 1) (hv : v * v = 1) (hw : w * w = 1)
-    (huv : u * v = v * u) (huw : u * w = w * u) (hvw : v * w = w * v) :
-    u * v * w * (u * v * w) = 1 := by
-  have cuv : Commute u v := huv
-  have cuw : Commute u w := huw
-  have cvw : Commute v w := hvw
-  have h : (u * v * w) ^ 2 = 1 := by
-    rw [(cuw.mul_left cvw).mul_pow, cuv.mul_pow, sq u, sq v, sq w, hu, hv, hw]
-    simp
-  rwa [sq] at h
-
-theorem comm_of_conj_eq {n s : G} (h : s * n * s⁻¹ = n) : n * s = s * n := by
-  calc n * s = s * n * s⁻¹ * s := by rw [h]
-    _ = s * n := by group
-
-theorem mem_normalizer_zpowers {n g : G} (h : n * g = g * n) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers n : Subgroup G) : Set G) := by
-  have hgcen : g ∈ Subgroup.centralizer ((Subgroup.zpowers n : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact (Commute.zpow_left (show Commute n g from h) k).eq
-  exact Subgroup.centralizer_le_normalizer _ hgcen
-
-theorem mem_normalizer_closure_pair [Finite G] {u v x : G}
-    (hu : x * u * x⁻¹ ∈ Subgroup.closure ({u, v} : Set G))
-    (hv : x * v * x⁻¹ ∈ Subgroup.closure ({u, v} : Set G)) :
-    x ∈ Subgroup.normalizer ((Subgroup.closure ({u, v} : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  have hn' : n ∈ Subgroup.closure ({u, v} : Set G) := hn
-  clear hn
-  induction hn' using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with h | h
-    · rw [h]
-      exact hu
-    · rw [Set.mem_singleton_iff.mp h]
-      exact hv
-  | one => simp
-  | mul z z' _ _ h1 h2 =>
-    have e : x * (z * z') * x⁻¹ = (x * z * x⁻¹) * (x * z' * x⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ h1 h2
-  | inv z _ h1 =>
-    have e : x * z⁻¹ * x⁻¹ = (x * z * x⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ h1
 
 end Norm
 

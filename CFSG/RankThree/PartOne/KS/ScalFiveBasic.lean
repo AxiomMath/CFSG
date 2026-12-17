@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Pinned.Primes.Extraspecial
 public import CFSG.RankThree.CentralExtension.ScalarNormalizerKernel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.Nat.Choose.Cast
 
 public section
 
@@ -9,8 +11,6 @@ namespace CFSG.RankThree.PartOne.KS.ScalFive
 
 open Subgroup CFSG.Monster.B.Pinned CFSG.RankThree.CentralExtension
 open scoped Matrix
-
-theorem fact5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
 
 variable {G : Type*} [Group G] {n : ℕ}
 
@@ -46,10 +46,6 @@ structure ScalRel (q : Fin n → G) (z s t : G) (M Sm : Matrix (Fin n) (Fin n) (
   t_pow : t ^ 4 = 1
   ts_mem : t⁻¹ * s⁻¹ * t * s ∈ QG q
 
-theorem bcomm_map {G' : Type*} [Group G'] (ι : G →* G') (a b : G) :
-    ι (bcomm a b) = bcomm (ι a) (ι b) := by
-  simp only [bcomm, map_mul, map_inv]
-
 theorem mem_QG_of_injective {G' : Type*} [Group G'] (ι : G →* G') (hι : Function.Injective ι)
     {q : Fin n → G} {x : G} (hx : ι x ∈ QG (fun j => ι (q j))) : x ∈ QG q := by
   have h : QG (fun j => ι (q j)) = (QG q).map ι := by
@@ -64,11 +60,11 @@ theorem ScalRel.of_injective {G' : Type*} [Group G'] (ι : G →* G') (hι : Fun
     {cs : Fin n → ℕ} {r : ZMod 5} {ct : Fin n → ℕ}
     (h : ScalRel (fun j => ι (q j)) (ι z) (ι s) (ι t) M Sm i₀ j₀ cs r ct) :
     ScalRel q z s t M Sm i₀ j₀ cs r ct := by
-  have hz_eq : bcomm (q i₀) (q j₀) = z := hι (by rw [bcomm_map]; exact h.z_eq)
+  have hz_eq : bcomm (q i₀) (q j₀) = z := hι (by rw [HNFive.bcomm_map]; exact h.z_eq)
   refine ⟨⟨fun i => hι (by rw [map_pow, map_one]; exact h.commData.pow_q i),
     (orderOf_injective ι hι z).symm.trans h.commData.orderOf_z,
     fun i => hι (by rw [map_mul, map_mul]; exact h.commData.comm_z i),
-    fun i j => hι (by rw [map_pow, bcomm_map]; exact h.commData.bcomm_q i j),
+    fun i j => hι (by rw [map_pow, HNFive.bcomm_map]; exact h.commData.bcomm_q i j),
     h.commData.isUnit_det, ?_⟩, hz_eq,
     fun i => hι (by
       have := h.conj_s i
@@ -85,39 +81,6 @@ theorem ScalRel.of_injective {G' : Type*} [Group G'] (ι : G →* G') (hι : Fun
   unfold bcomm
   exact mul_mem (mul_mem (mul_mem (inv_mem (subset_closure ⟨i₀, rfl⟩))
     (inv_mem (subset_closure ⟨j₀, rfl⟩))) (subset_closure ⟨i₀, rfl⟩)) (subset_closure ⟨j₀, rfl⟩)
-
-theorem mul_pow_class_two {a b c : G}
-    (hc : b * a = a * b * c) (hca : Commute c a) (hcb : Commute c b) (m : ℕ) :
-    (a * b) ^ m = a ^ m * b ^ m * c ^ m.choose 2 := by
-  have hbk : ∀ k : ℕ, b ^ k * a = a * b ^ k * c ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc b ^ (k + 1) * a = b * (b ^ k * a) := by rw [pow_succ', mul_assoc]
-        _ = b * (a * b ^ k * c ^ k) := by rw [ih]
-        _ = (b * a) * b ^ k * c ^ k := by group
-        _ = a * b * c * b ^ k * c ^ k := by rw [hc]
-        _ = a * b * (c * b ^ k) * c ^ k := by group
-        _ = a * b * (b ^ k * c) * c ^ k := by rw [(hcb.pow_right k).eq]
-        _ = a * b ^ (k + 1) * c ^ (k + 1) := by rw [pow_succ' b k, pow_succ' c k]; group
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hT : (m + 1).choose 2 = m + m.choose 2 := by
-      rw [Nat.choose_succ_succ, Nat.choose_one_right]
-    have e1 : c ^ m.choose 2 * a = a * c ^ m.choose 2 := (hca.pow_left _).eq
-    have e2 : c ^ m.choose 2 * b = b * c ^ m.choose 2 := (hcb.pow_left _).eq
-    have e3 : c ^ m * b = b * c ^ m := (hcb.pow_left _).eq
-    rw [pow_succ, ih, hT, pow_add c m (m.choose 2)]
-    calc a ^ m * b ^ m * c ^ m.choose 2 * (a * b)
-        = a ^ m * b ^ m * (c ^ m.choose 2 * a) * b := by group
-      _ = a ^ m * (b ^ m * a) * (c ^ m.choose 2 * b) := by rw [e1]; group
-      _ = a ^ m * (a * b ^ m * c ^ m) * (b * c ^ m.choose 2) := by rw [hbk, e2]
-      _ = a ^ m * a * b ^ m * (c ^ m * b) * c ^ m.choose 2 := by group
-      _ = a ^ m * a * b ^ m * (b * c ^ m) * c ^ m.choose 2 := by rw [e3]
-      _ = a ^ (m + 1) * b ^ (m + 1) * (c ^ m * c ^ m.choose 2) := by
-        rw [pow_succ a m, pow_succ b m]; group
 
 theorem mk_eq_one_iff {q : Fin n → G} {s t : G}
     [((QG q).subgroupOf (HG q s t)).Normal] (h : HG q s t) :
@@ -242,21 +205,21 @@ theorem Q_normal_H : ((QG q).subgroupOf (HG q s t)).Normal := by
   exact hR.H_conj' hg u hu
 
 theorem card_Q : Nat.card (QG q) = 5 ^ (n + 1) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   exact hR.commData.card_eq
 
 theorem card_center_Q : Nat.card (center (QG q)) = 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [hR.commData.center_eq]
   exact hR.commData.card_zQ
 
 theorem center_Q_eq_commutator : center (QG q) = commutator (QG q) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [hR.commData.center_eq, hR.commData.commutator_eq hR.z_eq]
 
 theorem mem_center_of_coord_eq_zero {u : G} (hu : u ∈ QG q) (h : coord 5 q z M u = 0) :
     (⟨u, hu⟩ : QG q) ∈ center (QG q) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [hR.commData.center_eq, ← hR.commData.ker_coordHom, MonoidHom.mem_ker,
     hR.commData.coordHom_apply]
   show Multiplicative.ofAdd (coord 5 q z M u) = 1
@@ -357,7 +320,7 @@ theorem sb_ne_one (hS1 : Sm ≠ 1) :
 omit [Finite G] in
 theorem five_dvd_card_Hq (hS1 : Sm ≠ 1) :
     5 ∣ Nat.card (HG q s t ⧸ (QG q).subgroupOf (HG q s t)) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   have h1 : orderOf ((⟨s, s_mem_H⟩ : HG q s t) :
       HG q s t ⧸ (QG q).subgroupOf (HG q s t)) = 5 :=
     orderOf_eq_prime hR.sb_pow (hR.sb_ne_one hS1)
@@ -375,7 +338,7 @@ theorem pow_dvd_card_H (hS1 : Sm ≠ 1) : 5 ^ (n + 2) ∣ Nat.card (HG q s t) :=
 
 theorem index_coprime (hS1 : Sm ≠ 1) (h5 : (Nat.card G).factorization 5 ≤ n + 2) :
     (HG q s t).index.Coprime 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [Nat.coprime_comm, Nat.prime_five.coprime_iff_not_dvd]
   intro hd
   have hcard : Nat.card (HG q s t) * (HG q s t).index = Nat.card G := Subgroup.card_mul_index _
@@ -391,7 +354,7 @@ theorem kernelTrivial (hS1 : Sm ≠ 1) (hr2 : r ^ 2 ≠ 1) (hr3 : r ^ 3 ≠ 1)
     {E : Type*} [Group E] [Finite E] [Group.IsPerfect E] (π : E →* G)
     (hπ : Function.Surjective π) (hC : π.ker ≤ center E) (hCp : IsPGroup 5 π.ker) :
     π.ker = ⊥ := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   have hN : ((QG q).subgroupOf (HG q s t)).Normal := hR.Q_normal_H
   have hcyc : IsCyclic (HG q s t ⧸ (QG q).subgroupOf (HG q s t)) := hR.Hq_cyclic
   set σ : HG q s t ⧸ (QG q).subgroupOf (HG q s t) :=

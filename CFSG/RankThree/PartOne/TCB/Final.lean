@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.ReeF4Catalog
 public import CFSG.RankThree.PartOne.TCB.Sporadic
 public import CFSG.RankThree.PartOne.TCB.Schreier
 public import CFSG.Adapters.TauCetiExceptional.B1Sporadic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

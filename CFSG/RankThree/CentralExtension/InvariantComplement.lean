@@ -5,6 +5,10 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.NoncommCoprod
 
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -16,39 +20,6 @@ open scoped commutatorElement
 section Commutators
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_center_left {g h c : G} (hc : c ∈ center G) :
-    ⁅g * c, h⁆ = ⁅g, h⁆ := by
-  have hch := mem_center_iff.1 hc h
-  calc ⁅g * c, h⁆ = g * (c * h) * c⁻¹ * g⁻¹ * h⁻¹ := by rw [commutatorElement_def]; group
-    _ = g * (h * c) * c⁻¹ * g⁻¹ * h⁻¹ := by rw [hch]
-    _ = ⁅g, h⁆ := by rw [commutatorElement_def]; group
-
-theorem commutatorElement_mul_center_right {g h c : G} (hc : c ∈ center G) :
-    ⁅g, h * c⁆ = ⁅g, h⁆ := by
-  have hcg := mem_center_iff.1 hc g⁻¹
-  calc ⁅g, h * c⁆ = g * h * (c * g⁻¹) * c⁻¹ * h⁻¹ := by rw [commutatorElement_def]; group
-    _ = g * h * (g⁻¹ * c) * c⁻¹ * h⁻¹ := by rw [hcg]
-    _ = ⁅g, h⁆ := by rw [commutatorElement_def]; group
-
-theorem commutatorElement_mul_right_of_commute {g h k : G} (hk : Commute g k) :
-    ⁅g, h * k⁆ = ⁅g, h⁆ := by
-  calc ⁅g, h * k⁆ = g * h * (k * g⁻¹ * k⁻¹) * h⁻¹ := by rw [commutatorElement_def]; group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [← hk.inv_left.eq, mul_inv_cancel_right]
-    _ = ⁅g, h⁆ := (commutatorElement_def g h).symm
-
-theorem commutatorElement_pow_pow_of_mem_center {g h : G} (hc : ⁅g, h⁆ ∈ center G) (m n : ℕ) :
-    ⁅g ^ m, h ^ n⁆ = ⁅g, h⁆ ^ (m * n) := by
-  have hn : ⁅g, h ^ n⁆ = ⁅g, h⁆ ^ n :=
-    (Commute.commutatorElement_pow_right (show Commute h ⁅g, h⁆ from mem_center_iff.1 hc h)
-      n).symm
-  have hc' : ⁅g, h ^ n⁆ ∈ center G := hn ▸ pow_mem hc n
-  rw [← Commute.commutatorElement_pow_left
-      (show Commute g ⁅g, h ^ n⁆ from mem_center_iff.1 hc' g) m, hn, ← pow_mul, Nat.mul_comm]
-
-theorem commutatorElement_mem_center_of_eq {Q : Type*} [Group Q]
-    (hZQ : center Q = commutator Q) (x y : Q) : ⁅x, y⁆ ∈ center Q :=
-  hZQ ▸ commutator_mem_commutator (mem_top x) (mem_top y)
 
 theorem mk_eq_pow_iff_mem_center {Q : Type*} [Group Q] (x y : Q) (r : ℕ) :
     (QuotientGroup.mk x : Q ⧸ center Q) = (QuotientGroup.mk y) ^ r ↔
@@ -112,7 +83,7 @@ theorem comap_center_le_center_of_scalar (π : U →* Q) (hπ : Function.Surject
     have hy := hr y
     rw [map_commutatorElement, map_commutatorElement, map_commutatorElement,
       ← mul_inv_cancel_left (π x ^ r) (π (a x)), ← mul_inv_cancel_left (π y ^ r) (π (a y)),
-      commutatorElement_mul_center_left hx, commutatorElement_mul_center_right hy,
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left hx, StandardType.TwoLocalAt.commutatorElement_mul_center_right hy,
       commutatorElement_pow_pow_of_mem_center (hQc _ _)]
   have hcomm : ∀ g ∈ commutator U, π g ∈ center Q ∧ π (a g) = π g ^ (r * r) := by
     intro g hg
@@ -168,8 +139,8 @@ theorem comap_center_le_center_of_scalar (π : U →* Q) (hπ : Function.Surject
       _ = ⁅w ^ (r * r) * ((w ^ (r * r))⁻¹ * a w), u ^ r * ((u ^ r)⁻¹ * a u)⁆ := by
           rw [mul_inv_cancel_left, mul_inv_cancel_left]
       _ = ⁅w ^ (r * r), u ^ r⁆ := by
-          rw [commutatorElement_mul_center_left (hC hc₁),
-            commutatorElement_mul_right_of_commute (hWab _ hwpow _ hw₂)]
+          rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hC hc₁),
+            commutatorElement_mul_of_commute (hWab _ hwpow _ hw₂)]
       _ = k ^ (r * r * r) := by rw [commutatorElement_pow_pow_of_mem_center hkc, hk]
   have hkp : k ^ p = 1 := by
     have hwp : w ^ p ∈ π.ker := by rw [MonoidHom.mem_ker, map_pow, hQexp]
@@ -232,7 +203,7 @@ theorem map_eq_top_of_scalar (π : U →* Q) (hπ : Function.Surjective π)
     obtain ⟨x₁, hx₁, h₁⟩ := hdec g₁
     obtain ⟨x₂, hx₂, h₂⟩ := hdec g₂
     rw [← mul_inv_cancel_left x₁ g₁, ← mul_inv_cancel_left x₂ g₂,
-      commutatorElement_mul_center_left h₁, commutatorElement_mul_center_right h₂]
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left h₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right h₂]
     exact commutatorElement_def x₁ x₂ ▸
       X.mul_mem (X.mul_mem (X.mul_mem hx₁ hx₂) (X.inv_mem hx₁)) (X.inv_mem hx₂)
   refine eq_top_iff.2 fun q _ => ?_
@@ -289,7 +260,7 @@ theorem invariant_complement_of_map_eq_top [Finite U] (π : U →* Q) (hC : π.k
     obtain ⟨d₁, hd₁, h₁⟩ := hlift g₁
     obtain ⟨d₂, hd₂, h₂⟩ := hlift g₂
     rw [← mul_inv_cancel_left d₁ g₁, ← mul_inv_cancel_left d₂ g₂,
-      commutatorElement_mul_center_left (hC h₁), commutatorElement_mul_center_right (hC h₂),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left (hC h₁), StandardType.TwoLocalAt.commutatorElement_mul_center_right (hC h₂),
       commutatorElement_def]
     exact D.mul_mem (D.mul_mem (D.mul_mem hd₁ hd₂) (D.inv_mem hd₁)) (D.inv_mem hd₂)
   have hnormal : D.Normal := by

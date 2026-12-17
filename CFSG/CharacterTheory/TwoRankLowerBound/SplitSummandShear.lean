@@ -108,7 +108,7 @@ theorem conjugateProjection_isIdempotent {ring vector : Type*} [Ring ring]
   have hvalue := congrArg (fun operator : Module.End ring vector => operator (equivalence element))
     hidempotent.eq
   simpa only [conjugateProjection, mul_apply_eq_comp, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] using congrArg equivalence.symm hvalue
+    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] using congrArg equivalence.symm hvalue
 
 theorem shear_conjugateProjection_fixes_left {ring left right : Type*} [Ring ring]
     [AddCommGroup left] [AddCommGroup right] [Module ring left] [Module ring right]

@@ -98,9 +98,6 @@ section WittFrames
 
 variable {F : Type} [Field F] {ε : F}
 
-theorem Q8_add_B8 (x y : V8 F) : Q8 (x + y) = Q8 x + Q8 y + B8 x y := by
-  simpa using Q8_lin (1 : F) 1 x y
-
 theorem B8_sum_right {ι : Type} (s : Finset ι) (x : V8 F) (f : ι → V8 F) :
     B8 x (∑ k ∈ s, f k) = ∑ k ∈ s, B8 x (f k) := by
   classical
@@ -192,7 +189,7 @@ theorem exists_spin_frames [Finite F] {n : ℕ} (hn : n ≤ 3) (hodd : Odd (Nat.
     refine IsUnit.isRegular (isUnit_iff_ne_zero.2 ?_)
     obtain ⟨i, j⟩ := p
     fin_cases j <;> simp [frameW, hε]
-  have hQE := QuadraticMap.nondegenerate_weightedSumSquares hw
+  have hQE := QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr hw
   let α := combIsometry (frameVecs z0) (frameW ε (n := n)) (frameVecs_Q z0) (frameVecs_B z0 horth0)
   let β := combIsometry (frameVecs z) (frameW ε (n := n)) (frameVecs_Q z) (frameVecs_B z horth)
   have hα : Function.Injective α := isometry_injective_of_nondegenerate hQE α

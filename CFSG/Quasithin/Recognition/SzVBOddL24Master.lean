@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzVBOddL24Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,24 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7 CFSG.Quasit
 open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {K1 L2 S Zs : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_commute {V : Subgroup G} {x : G} (hx : ∀ v ∈ V, x * v = v * x) :
-    x ∈ Subgroup.normalizer (V : Set G) :=
-  Subgroup.centralizer_le_normalizer (V : Set G)
-    (Subgroup.mem_centralizer_iff.mpr fun v hv => (hx v hv).symm)
-
-omit [Finite G] in
-theorem commute_conj_of_normalizer {V : Subgroup G} {s t : G}
-    (hs : s ∈ Subgroup.normalizer (V : Set G)) (ht : ∀ v ∈ V, t * v = v * t) :
-    ∀ v ∈ V, (s * t * s⁻¹) * v = v * (s * t * s⁻¹) := by
-  intro v hv
-  have hw : s⁻¹ * v * s ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (V : Set G)).inv_mem hs) v).mp hv
-    simpa using this
-  calc s * t * s⁻¹ * v = s * (t * (s⁻¹ * v * s)) * s⁻¹ := by group
-    _ = s * ((s⁻¹ * v * s) * t) * s⁻¹ := by rw [ht _ hw]
-    _ = v * (s * t * s⁻¹) := by group
 
 theorem mem_normalizer_L2_of_mem_normalizer_V (hRO : RankOneListedFacts.{0})
     (h : R1SettingLegacyBare K1 L2 S Zs) {p : G} (hpP : p ∈ K1 ⊔ S)
@@ -48,10 +32,6 @@ theorem mem_normalizer_L2_of_mem_normalizer_V (hRO : RankOneListedFacts.{0})
     (h.hyp.h2.normalizes hσ)
 
 omit [Finite G] in
-theorem conj_eq_one_iff' {H : Type*} [Group H] (σ τ : H) : σ * τ * σ⁻¹ = 1 ↔ τ = 1 := by
-  simp
-
-omit [Finite G] in
 theorem odd_orderOf_conj {H : Type*} [Group H] (σ τ : H) (hτ : Odd (orderOf τ)) :
     Odd (orderOf (σ * τ * σ⁻¹)) := by
   refine Odd.of_dvd_nat hτ (orderOf_dvd_of_pow_eq_one ?_)
@@ -63,7 +43,7 @@ theorem exists_stab_conj {P S V : Subgroup G} (hF : L24Facts P S V) {t : ↥P}
     (ht3 : (MulAction.toPermHom ↥P (ConjSet P V) t) ^ 3 = 1) (ν : ConjSet P V) :
     ∃ s : ↥P, (s : G) ∈ S ∧ (s * t * s⁻¹) • ν = ν := by
   have hω : t • ConjSet.base P V = ConjSet.base P V :=
-    Subtype.ext (F7.conjSub_eq_of_mem_normalizer htN)
+    Subtype.ext (OddAux.conjSub_eq_of_mem_normalizer' htN)
   obtain ⟨μ, hμω, hμ⟩ := perm_exists_fixed hF.card_five (ConjSet.base P V)
     (MulAction.toPermHom ↥P (ConjSet P V) t) ht1 (by rw [← pow_three']; exact ht3) hω
   by_cases hν : ν = ConjSet.base P V
@@ -89,7 +69,7 @@ theorem exists_conj_centralizing {P S V : Subgroup G} (hF : L24Facts P S V) {t :
     odd_orderOf_conj _ _ hodd, hs, ?_, ?_⟩
   · show MulAction.toPermHom ↥P (ConjSet P V) (s * t * s⁻¹) ≠ 1
     rw [map_mul, map_mul, map_inv]
-    exact fun h1 => ht1 ((conj_eq_one_iff' _ _).mp h1)
+    exact fun h1 => ht1 ((EvenSporadicStandard.HSStd.Zassenhaus.conj_eq_one_iff _ _).mp h1)
   · show (MulAction.toPermHom ↥P (ConjSet P V) (s * t * s⁻¹)) ^ 3 = 1
     rw [map_mul, map_mul, map_inv, conj_pow, ht3, mul_one, mul_inv_cancel]
 
@@ -124,7 +104,7 @@ theorem perm_cube_of_normalizer_odd {P S V : Subgroup G} (hF : L24Facts P S V) {
     (hx : (x : G) ∈ Subgroup.normalizer (V : Set G)) (hodd : Odd (orderOf (x : G))) :
     (MulAction.toPermHom ↥P (ConjSet P V) x) ^ 3 = 1 := by
   refine perm_cube_of_odd hF.card_five (ConjSet.base P V) _ ?_ ?_
-  · exact Subtype.ext (F7.conjSub_eq_of_mem_normalizer hx)
+  · exact Subtype.ext (OddAux.conjSub_eq_of_mem_normalizer' hx)
   · rw [Subgroup.orderOf_coe] at hodd
     exact Odd.of_dvd_nat hodd (orderOf_map_dvd _ _)
 
@@ -149,7 +129,7 @@ theorem exists_master (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBare K1
   have ht₀N := borelOf_le_normalizer_conjClosure h ht₀B
   have ht₀V : ∀ v ∈ conjClosure Zs L2, (t₀ : G) * v = v * (t₀ : G) := fun v hv =>
     commute_klein_of_odd_order hK.elemAbelian hK.card_eq hK.z_mem hK.z_ne_one
-      (hK.z_cent _ t₀.2) (F7.conjSub_eq_of_mem_normalizer ht₀N) ht₀odd hv
+      (hK.z_cent _ t₀.2) (OddAux.conjSub_eq_of_mem_normalizer' ht₀N) ht₀odd hv
   obtain ⟨ν, hν⟩ : ∃ ν : ConjSet (K1 ⊔ S) (conjClosure Zs L2),
       ν.1 = conjSub k (conjClosure Zs L2) := ⟨ConjSet.mk _ _ ⟨k, hk⟩, rfl⟩
   obtain ⟨a, haP, haV, haodd, haν, ha1, ha3⟩ :=
@@ -167,12 +147,12 @@ theorem exists_master (hRO : RankOneListedFacts.{0}) (h : R1SettingLegacyBare K1
   have hbP : k⁻¹ * a * k ∈ K1 ⊔ S :=
     (K1 ⊔ S).mul_mem ((K1 ⊔ S).mul_mem ((K1 ⊔ S).inv_mem hk) haP) hk
   have hbL : k⁻¹ * a * k ∈ Subgroup.normalizer (L2 : Set G) :=
-    mem_normalizer_L2_of_mem_normalizer_V hRO h hbP (mem_normalizer_of_commute hbV)
+    mem_normalizer_L2_of_mem_normalizer_V hRO h hbP (normalizer_of_commute hbV)
   have hc₂ : l₂⁻¹ * (k⁻¹ * a * k) * l₂ * (k⁻¹ * a * k)⁻¹ ∈ S := by
     have := hLT (commutator_mem_inf_centralizer (L := L2) (V := conjClosure Zs L2)
       (L2.inv_mem hl₂) hbL hLV hbV)
     rwa [inv_inv] at this
-  have haN : a ∈ Subgroup.normalizer (conjClosure Zs L2 : Set G) := mem_normalizer_of_commute haV
+  have haN : a ∈ Subgroup.normalizer (conjClosure Zs L2 : Set G) := normalizer_of_commute haV
   have haL : a ∈ Subgroup.normalizer (L2 : Set G) :=
     mem_normalizer_L2_of_mem_normalizer_V hRO h haP haN
   have he : l₁ * a * l₁⁻¹ * a⁻¹ ∈ S :=

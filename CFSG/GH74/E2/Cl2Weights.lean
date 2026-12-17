@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.E2.Cl2Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -155,8 +158,6 @@ theorem cm_nα_β (H : Hyp α β m) : Cm (nrm α) β := H.hc.nrm_right.symm
 
 theorem cm_nβ_α (H : Hyp α β m) : Cm (nrm β) α := H.cm_αβ.nrm_right.symm
 
-theorem cm_nβ_β : Cm (nrm β) β := ((Cm.refl β).nrm_right).symm
-
 theorem gam_of_eq (H : Hyp α β m) {z : M} (h : α z = β z) : gam α β z = z := by
   rw [gam_apply, H.cm_αβ, H.cm_αβ, h, H.hβ]
 
@@ -234,7 +235,7 @@ theorem nrm_γ_of_fix (H : Hyp α β m) {y : M} (h : α (β y) = y) :
 
 theorem prj_mem (H : Hyp α β m) (w : Wt) (x : M) : WP α β w (prj m α β w x) := by
   have cnγ : Cm (nrm α) (gam α β) := cm_nα_α.gam_right H.cm_nα_β
-  have cbγ : Cm (nrm β) (gam α β) := H.cm_nβ_α.gam_right cm_nβ_β
+  have cbγ : Cm (nrm β) (gam α β) := H.cm_nβ_α.gam_right cm_nα_α
   cases w with
   | w0 =>
     refine ⟨?_, eP_fix H.hβ _⟩
@@ -451,20 +452,6 @@ abbrev cg (A : Subgroup P) (hc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) : Comm
   map_one' := Subtype.ext (map_one a)
   map_mul' x y := Subtype.ext (map_mul a x.1 y.1)
 
-theorem cube_apply {a : MulAut P} (ha : a ^ 3 = 1) (x : P) : a (a (a x)) = x := by
-  rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_three', ha]
-  rfl
-
-theorem exists_cube_root [Finite P] (hP : IsPGroup 2 P) :
-    ∃ m : ℕ, ∀ y : P, (y ^ m) ^ 3 = y := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hP
-  have hcop : Nat.Coprime 3 (Nat.card P) := hn ▸ Nat.Coprime.pow_right n (by norm_num)
-  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_of_coprime 1 hcop Nat.card_pos.ne'
-  refine ⟨m, fun y => ?_⟩
-  have h1 : y ^ (3 * m) = y ^ 1 :=
-    pow_eq_pow_iff_modEq.2 (Nat.ModEq.of_dvd (orderOf_dvd_natCard y) hm)
-  rw [← pow_mul, mul_comm, h1, pow_one]
-
 theorem eps_mul_of_mem {a : MulAut P} {A : Subgroup P} (hc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (ha : ∀ x ∈ A, a x ∈ A) {x y : P} (hx : x ∈ A) (hy : y ∈ A) :
     eps a (x * y) = eps a x * eps a y := by
@@ -577,7 +564,7 @@ theorem hyp_res [Finite P] (hP : IsPGroup 2 P) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     ∃ m, @Hyp A (cg A h.comm) (res a A h.inva) (res b A h.invb) m := by
   obtain ⟨m, hm⟩ := exists_cube_root hP
   let _ := cg A h.comm
-  refine ⟨m, fun y => Subtype.ext (cube_apply ha y), fun y => Subtype.ext (cube_apply hb y),
+  refine ⟨m, fun y => Subtype.ext (cC_cube ha y), fun y => Subtype.ext (cC_cube hb y),
     fun y => Subtype.ext ?_, fun y => Subtype.ext (hm y)⟩
   change b (a y) = a (b y)
   rw [← MulAut.mul_apply, ← hab, MulAut.mul_apply]

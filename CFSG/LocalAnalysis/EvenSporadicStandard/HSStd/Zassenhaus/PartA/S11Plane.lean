@@ -6,6 +6,7 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -115,9 +116,6 @@ end UComm
 section Plane
 
 variable {G : Type*} [Group G]
-
-theorem s11_conj_zpow (t x : G) (k : ℤ) : t * x ^ k * t⁻¹ = (t * x * t⁻¹) ^ k := by
-  simp
 
 theorem s11_split {t x : G} {X Xt O : Subgroup G} (ht : t * t = 1) (hxX : x ∈ X)
     (hXt : ∀ c ∈ X, t * c * t⁻¹ ∈ Xt) (hcomm : ∀ a ∈ X, ∀ b ∈ Xt, a * b = b * a)
@@ -260,7 +258,7 @@ theorem s11_plane [Finite G] {t x g : G} {X Xt O : Subgroup G} (ht : t * t = 1)
     exact this
   have hcz : c ∈ zpowers x := hfix c hcX hgc
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hcz
-  rw [ho', hbc, s11_conj_zpow]
+  rw [ho', hbc, aux_LinesH_conj_zpow]
   refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ ?_) ?_
   · exact Subgroup.mem_sup_left (Subgroup.inv_mem _ (Subgroup.zpow_mem_zpowers x j))
   · exact Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers x k)

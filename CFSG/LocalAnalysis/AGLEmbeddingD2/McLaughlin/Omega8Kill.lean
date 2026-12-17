@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Sylow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Cited
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieBuild
 import CFSG.GroupTheory.BaerSuzuki.Helpers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -40,7 +42,7 @@ theorem eq_one_of_isTwoElement_of_abelian_normal (hO : CFSG.pCore 2 Q = ⊥) {Z 
     obtain ⟨-, k, hk⟩ := x.2
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
   have hle : P2 ≤ CFSG.pCore 2 Q :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hP2n hP2p
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hP2n hP2p
   rw [hO] at hle
   exact Subgroup.mem_bot.mp (hle ⟨hz, hz2⟩)
 
@@ -154,11 +156,6 @@ theorem isSylowTwoOf_barM_of_isSylowTwoOf {M K T : Subgroup G} (hKM : K ≤ M)
     map_subgroupOf_rhoX hKM le_rfl] at this
 
 omit [Finite G] in
-theorem barM_self_eq_top (M : Subgroup G) : barM M M = ⊤ := by
-  unfold barM
-  rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, QuotientGroup.range_mk']
-
-omit [Finite G] in
 theorem isSylowTwoOf_of_barM_top {M T : Subgroup G} (hTM : T ≤ M) (hQT : pCoreOf 2 M ≤ T)
     (hT2 : IsPGroup 2 T) (h : IsSylowTwoOf (barM M T) ⊤) : IsSylowTwoOf T M := by
   refine ⟨hTM, hT2, ?_⟩
@@ -183,19 +180,6 @@ theorem barM_inf_barM_eq {M S L : Subgroup G} (hQS : pCoreOf 2 M ≤ S) :
     rw [this]
     exact S.mul_mem ha'S hqS
   exact mem_barM_iff'.mpr ⟨a, ⟨haS, haL⟩, rfl⟩
-
-omit [Finite G] in
-theorem inf_centralizer_eq_bot_of_center_eq_bot {Q : Type} [Group Q] {Lb : Subgroup Q}
-    (hZ : Subgroup.center ↥Lb = ⊥) : Lb ⊓ Subgroup.centralizer (Lb : Set Q) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxL, hxC⟩
-  have hmem : (⟨x, hxL⟩ : ↥Lb) ∈ Subgroup.center ↥Lb := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC y y.2)
-  rw [hZ] at hmem
-  have := congrArg Subtype.val (Subgroup.mem_bot.mp hmem)
-  simpa using this
 
 omit [Finite G] in
 theorem not_two_dvd_relIndex_of_isParabolicTwo {Q : Type} [Group Q] {Lb P : Subgroup Q}
@@ -236,7 +220,7 @@ theorem PairStrongCtx.isSylowTwoOf_M_of_cases (h84 : Asc81bEightFour) (h86 : Asc
     hpr.mem_barM_normalizer_of_centralizes_weakSBlocks h84 h86 hX (hcw c hc)
   have hCS : C ≤ Subgroup.centralizer (barM M S : Set Q) := fun c hc =>
     hpr.mem_centralizer_of_centralizes_weakSBlocks h84 h86 hX (hcw c hc)
-  have hLC : Lb ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hZ1
+  have hLC : Lb ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hZ1
   have hQS : pCoreOf 2 M ≤ S := hpr.twoCore_M_le
   have hSM : S ≤ M := hpr.twoCore_le
   have hPLeq : Lb ⊓ Bb = PL :=
@@ -251,7 +235,7 @@ theorem PairStrongCtx.isSylowTwoOf_M_of_cases (h84 : Asc81bEightFour) (h86 : Asc
     rw [hBbHM]; exact isSylowTwoOf_barM_of_isSylowTwoOf inf_le_right hT
   have hTM : T ≤ M := hT.1.trans inf_le_right
   apply isSylowTwoOf_of_barM_top hTM hQT hT.2.1
-  have hO : CFSG.pCore 2 Q = ⊥ := pCore_quotient_pCore_eq_bot' 2
+  have hO : CFSG.pCore 2 Q = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hD6 := hOut.1 Q Lb hΩ hLn
   rcases hcase with heven | hstab
   · exact isSylowTwoOf_top_of_even hD6 hCB hLC hodd heven hTb

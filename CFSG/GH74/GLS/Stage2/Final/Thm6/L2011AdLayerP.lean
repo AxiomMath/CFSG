@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

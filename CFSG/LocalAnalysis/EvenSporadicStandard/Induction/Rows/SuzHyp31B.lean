@@ -74,7 +74,7 @@ theorem suz_hsec (hb : LieModel ↥suzD .PSL 3 2 2) {G : Type} [Group G] [Finite
   have hodd := odd_center_of_isKSuz_quot hq hIsK
   obtain ⟨e⟩ := cq_equiv_of_isKSuz_quot hq hIsK
   have hL3 : LieModel (↥K₁ ⧸ center ↥K₁) .PSL 3 2 2 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hb
+    LieModel.of_mulEquiv e.symm hb
   exact not_sec_of_odd_canLoc hodd hcan (sylowNonabelian_of_lieModel_psl_three (by norm_num) hL3)
     ⟨h1, fun _ => h2⟩
 

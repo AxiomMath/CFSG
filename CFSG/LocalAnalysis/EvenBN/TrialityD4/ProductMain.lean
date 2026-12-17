@@ -18,7 +18,7 @@ theorem exists_labelled (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp :
     ∃ K K₁ : Subgroup G, Labelled d t K K₁ := by
   obtain ⟨K, hK, -⟩ := A1_components h d hp
   obtain ⟨K₁, hK₁⟩ := D6_product h d hp
-  obtain ⟨K₁', hL⟩ := F1_labelled h d hp hK hK₁
+  obtain ⟨K₁', hL⟩ := ProductN1SylowAux.F1_labelled' h d hp hK hK₁
   exact ⟨K, K₁', hL⟩
 
 theorem exists_diagonalPair (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))

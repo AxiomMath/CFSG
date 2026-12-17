@@ -10,11 +10,6 @@ namespace CFSG.Monster.GMS
 
 open CFSG.Blueprint.NativeSporadic CFSG.Monster.B.Recog
 
-theorem orderOf_phiB_uBar'
-    : orderOf (Existence.phiB Existence.uBar) = 2 :=
-  (@MulEquiv.orderOf_eq _ _ _ Units.instMonoid Existence.phiB Existence.uBar).trans
-    Existence.orderOf_uBar
-
 theorem nonempty_mulEquiv_autO_of_aseg
     (L : ASegLiterature)
     (hSLS : ∀ d₀ : B, orderOf d₀ = 2 → Matrix.rank (d₀.val.val - 1) = 1860 → SLSStatement d₀)
@@ -23,7 +18,7 @@ theorem nonempty_mulEquiv_autO_of_aseg
     (G : Type) [Group G] [Finite G] (a z : G) (hG : GMSF1Type d₀ a z) :
     Nonempty (G ≃* CFSG.Monster.Griess.AutO) :=
   nonempty_mulEquiv_of_aseg_simple L (hSLS d₀ hd₀ hrank)
-    (hSLS _ orderOf_phiB_uBar' Existence.rank_phiB_uBar_sub_one) hG
+    (hSLS _ CFSG.Monster.Existence.orderOf_phiB_uBar Existence.rank_phiB_uBar_sub_one) hG
     Existence.gmsF1Type_MGriess_uncond hT
     (Existence.monster_existence_clauses_one_two_of_stroth hSLS).1.2.1
 
@@ -34,7 +29,7 @@ theorem aSegLiterature_of
   obtain ⟨-, -, -, -, -, hA, -⟩ := Existence.monster_existence_clauses_one_two_of_stroth hSLS
   have hB : IsTwoBabyCentralizer Existence.tGriess :=
     Existence.gmsF1Type_MGriess_uncond.1.isTwoBabyCentralizer
-      (hSLS _ orderOf_phiB_uBar' Existence.rank_phiB_uBar_sub_one)
+      (hSLS _ CFSG.Monster.Existence.orderOf_phiB_uBar Existence.rank_phiB_uBar_sub_one)
   exact
     { tableV := tableVStatement_of_model hTB hB (Existence.tableV_tGriess (hA _ (IsConj.refl _)))
       tableIII := Existence.babyTableIII

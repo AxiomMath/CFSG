@@ -171,7 +171,7 @@ theorem not_extend
         (posArr nPts (wordArrs Data.MWords) x.normWord)))[i]!
       ((δ (toP (hGen i)) : Pv) : Equiv.Perm (Fin N)) := by
     intro i hi
-    rw [getElem!_map_arr (by rw [liftArrs_size hk he]; exact hi), hδM]
+    rw [CertificateChecks.KernelOm2.get_map (by rw [liftArrs_size hk he]; exact hi), hδM]
     exact prep_conjArr_inv hd hdi (prep_lift_gen hk he hi)
   have hδch : ∀ i < 3, PRep N ((liftArrs (wordArrs Data.MWords)
       (flatLifts.getD x.second default)).map fun a =>
@@ -183,7 +183,7 @@ theorem not_extend
               (flatLifts.getD x.second default)) nonextWords.vWord)) a else a)))[i]!
       ((δ (cmc (hGen i)) : Pv) : Equiv.Perm (Fin N)) := by
     intro i hi
-    rw [getElem!_map_arr (by rw [liftArrs_size hk' he']; exact hi), ← cmc_transportFun δ hδt]
+    rw [CertificateChecks.KernelOm2.get_map (by rw [liftArrs_size hk' he']; exact hi), ← cmc_transportFun δ hδt]
     show PRep N _ (onc * (η (hGen i) : Equiv.Perm (Fin N)) * onc⁻¹)
     refine prep_cConj ?_
     rw [hε, hηrdef, MulAut.mul_apply, MulAut.conj_apply]

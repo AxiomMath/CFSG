@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenShortCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Radical
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,15 +64,6 @@ theorem weyl_eq_of_bc
   · exact Or.inr (eq_simple_a_of_smul ha hr)
   all_goals exfalso; revert hb hc; decide
 
-theorem mem_normalizer_of_conj {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (h₁ : ∀ w ∈ S, g * w * g⁻¹ ∈ S) (h₂ : ∀ w ∈ S, g⁻¹ * w * g ∈ S) :
-    g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨h₁ w, fun hw => ?_⟩
-  have := h₂ _ hw
-  rwa [show g⁻¹ * (g * w * g⁻¹) * g = w by group] at this
-
 theorem pinnedX_b_mem_g2BCGroup
     (y : K) : X g2b y ∈ g2BCGroup K :=
   ⟨y, 0, pinnedX_b_eq_g2N y⟩
@@ -100,7 +95,7 @@ theorem pinnedX_mem_normalizer_g2BCGroup
     {γ : Fin Tag.G2.rank → ℤ}
     (hγ : γ = g2r ∨ γ = g2a ∨ γ = g2u ∨ γ = g2v ∨ γ = g2b ∨ γ = g2c) (s : K) :
     X γ s ∈ normalizer (g2BCGroup K : Set (ModGL .G2 K)) := by
-  refine mem_normalizer_of_conj (fun w hw => ?_) (fun w hw => ?_)
+  refine mem_normalizer_of_both (fun w hw => ?_) (fun w hw => ?_)
   · rw [pinnedX_inv_eq]
     exact conj_mem_g2BCGroup_of_pos hγ s hw
   · rw [pinnedX_inv_eq]
@@ -130,7 +125,7 @@ theorem torusGroup_le_normalizer_g2BCGroup :
       group, hcb, hcc]
     exact mul_mem (pinnedX_b_mem_g2BCGroup _) (pinnedX_c_mem_g2BCGroup _)
   intro h hh
-  refine mem_normalizer_of_conj (key h hh) (fun w hw => ?_)
+  refine mem_normalizer_of_both (key h hh) (fun w hw => ?_)
   have := key h⁻¹ (inv_mem hh) w hw
   rwa [inv_inv] at this
 
@@ -206,11 +201,6 @@ theorem exists_mem_mul_of_mem_normalizer
   rw [hp₁, hl, hp₂]
   group
 
-omit [CharP K 2] in
-theorem borelGroup_le_adjointGroup₀ :
-    borelGroup .G2 K ≤ adjointGroup .G2 K :=
-  ((triangular_borel_structure.{0, 0} .G2 K).2.2.2.2.2.2.2.2.2.2.2 K).1
-
 theorem g2ShortParabolicRadical_le_adjointGroup :
     g2ShortParabolicRadical K ≤ adjointGroup .G2 K := by
   rintro _ ⟨A, C, D, E, F, rfl⟩
@@ -240,7 +230,7 @@ theorem g2RankOne_a_le_normalizer :
     rw [h]
     exact ⟨_, _, rfl⟩
   intro l hl
-  refine mem_normalizer_of_conj (key l hl) (fun w hw => ?_)
+  refine mem_normalizer_of_both (key l hl) (fun w hw => ?_)
   have := key l⁻¹ (inv_mem hl) w hw
   rwa [inv_inv] at this
 
@@ -254,8 +244,8 @@ theorem adjointGroup_inf_normalizer_eq :
   apply le_antisymm
   · rintro g ⟨hg, hgN⟩
     obtain ⟨q, hq, l, hl, h, hh, rfl⟩ := exists_mem_mul_of_mem_normalizer hg hgN
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hq)) (mem_sup_left (mem_sup_right hl)))
-      (mem_sup_right hh)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hl)))
+      (Subgroup.mem_sup_right hh)
   · refine sup_le (sup_le (le_inf g2ShortParabolicRadical_le_adjointGroup
       (g2ShortParabolicRadical_le_centralizer.trans (centralizer_le_normalizer _)))
       (le_inf (g2RankOne_le_adjointGroup g2ia) g2RankOne_a_le_normalizer))
@@ -276,13 +266,13 @@ theorem g2ShortParabolicRadical_isPGroup :
 theorem g2Para_le_normalizer :
     g2Para K ≤ normalizer (g2ShortParabolicRadical K : Set (ModGL .G2 K)) := by
   have hL : g2RankOne K g2ia ≤ normalizer (g2ShortParabolicRadical K : Set (ModGL .G2 K)) :=
-    fun l hl => mem_normalizer_of_conj (fun q hq => conj_mem_g2ShortParabolicRadical hl hq)
+    fun l hl => mem_normalizer_of_both (fun q hq => conj_mem_g2ShortParabolicRadical hl hq)
       (fun q hq => by
         have := conj_mem_g2ShortParabolicRadical (inv_mem hl) hq
         rwa [inv_inv] at this)
   have hH : g2TorusR K ≤ normalizer (g2ShortParabolicRadical K : Set (ModGL .G2 K)) := by
     rintro _ ⟨t, rfl⟩
-    refine mem_normalizer_of_conj (fun q hq => torus_r_conj_mem_g2ShortParabolicRadical t hq)
+    refine mem_normalizer_of_both (fun q hq => torus_r_conj_mem_g2ShortParabolicRadical t hq)
       (fun q hq => ?_)
     have h := torus_r_conj_mem_g2ShortParabolicRadical t⁻¹ hq
     have e : torusElt .G2 K g2ir t⁻¹ = (torusEltHom .G2 K g2ir t)⁻¹ := by
@@ -291,18 +281,12 @@ theorem g2Para_le_normalizer :
     rwa [e, inv_inv] at h
   exact sup_le (sup_le le_normalizer hL) hH
 
-theorem pow_three_eq_one_of_card {L : Type} [Field L] [Finite L] (hL : Nat.card L = 4)
-    (t : Lˣ) : t ^ 3 = 1 := by
-  have h : Nat.card Lˣ = 3 := by rw [Nat.card_units, hL]
-  rw [← h]
-  exact pow_card_eq_one'
-
 omit [CharP K 2] in
 theorem g2TorusR_le_centralizer_g2RankOne
     [Finite K] (hK : Nat.card K = 4) :
     g2TorusR K ≤ centralizer (g2RankOne K g2ia : Set (ModGL .G2 K)) := by
   rintro _ ⟨t, rfl⟩
-  have ht : t ^ (3 : ℤ) = 1 := by exact_mod_cast pow_three_eq_one_of_card hK t
+  have ht : t ^ (3 : ℤ) = 1 := by exact_mod_cast StandardType.USixTwo.cube_unit_eq_one hK t
   have hc : ∀ x ∈ g2RankOne K g2ia,
       torusElt .G2 K g2ir t * x * (torusElt .G2 K g2ir t)⁻¹ = x := by
     intro x hx
@@ -332,7 +316,7 @@ theorem g2TorusR_le_centralizer_g2BCGroup
     [Finite K] (hK : Nat.card K = 4) :
     g2TorusR K ≤ centralizer (g2BCGroup K : Set (ModGL .G2 K)) := by
   rintro _ ⟨t, rfl⟩
-  have ht : t ^ (3 : ℤ) = 1 := by exact_mod_cast pow_three_eq_one_of_card hK t
+  have ht : t ^ (3 : ℤ) = 1 := by exact_mod_cast StandardType.USixTwo.cube_unit_eq_one hK t
   rw [mem_centralizer_iff]
   rintro _ ⟨y, z, rfl⟩
   show g2N 0 0 0 0 y z * torusElt .G2 K g2ir t = torusElt .G2 K g2ir t * g2N 0 0 0 0 y z
@@ -469,25 +453,6 @@ theorem le_of_isPGroup_of_isSimpleGroup {G : Type*} [Group G] [Finite G] {p : �
       exact ⟨k, by rw [← map_pow]; exact (congrArg (fun t : ↥W' => π t) hk).trans (map_one π)⟩
     exact hq.of_equiv (hLL.symm.trans e).symm
 
-theorem mem_normalizer_centralizer_of_mem_normalizer {G : Type*} [Group G] {S : Subgroup G}
-    {g : G} (hg : g ∈ normalizer (S : Set G)) :
-    g ∈ normalizer (centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (S : Set G), ∀ c ∈ centralizer (S : Set G),
-      g * c * g⁻¹ ∈ centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff]
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) s).mp hs
-      rwa [inv_inv] at this
-    have h1 := mem_centralizer_iff.mp hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * s := by group
-  refine mem_normalizer_of_conj (key g hg) (fun c hc => ?_)
-  have := key g⁻¹ (inv_mem hg) c hc
-  rwa [inv_inv] at this
-
 theorem g2Para_le_normalizer_g2BCGroup :
     g2Para K ≤ normalizer (g2BCGroup K : Set (ModGL .G2 K)) := by
   rw [← adjointGroup_inf_normalizer_eq]
@@ -507,7 +472,7 @@ theorem g2Para_inf_centralizer_le
     rw [e]
     exact mul_mem (mul_mem (inv_mem hqC) hgC) (inv_mem hhC)
   rw [eq_one_of_mem_g2RankOne_of_centralizes hl hlC, mul_one]
-  exact mul_mem (mem_sup_left hq) (mem_sup_right hh)
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hh)
 
 theorem pCoreOf_g2Para
     [Finite K] (hK : Nat.card K = 4) :
@@ -524,8 +489,8 @@ theorem pCoreOf_g2Para
   have hPN : P ≤ normalizer (N : Set (ModGL .G2 K)) := by
     intro g hg
     have h1 : g ∈ normalizer (P : Set (ModGL .G2 K)) := le_normalizer hg
-    have h2 := mem_normalizer_centralizer_of_mem_normalizer (g2Para_le_normalizer_g2BCGroup hg)
-    refine mem_normalizer_of_conj (fun c hc => ⟨?_, ?_⟩) (fun c hc => ⟨?_, ?_⟩)
+    have h2 := mem_normalizer_centralizer_of_mem (g2Para_le_normalizer_g2BCGroup hg)
+    refine mem_normalizer_of_both (fun c hc => ⟨?_, ?_⟩) (fun c hc => ⟨?_, ?_⟩)
     · exact (mem_normalizer_iff.mp h1 c).mp hc.1
     · exact (mem_normalizer_iff.mp h2 c).mp hc.2
     · have := (mem_normalizer_iff.mp (inv_mem h1) c).mp hc.1
@@ -549,7 +514,7 @@ theorem pCoreOf_g2Para
   have hk' : w ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hH3 : ∀ h ∈ g2TorusR K, h ^ 3 = 1 := by
     rintro _ ⟨t, rfl⟩
-    rw [← map_pow, pow_three_eq_one_of_card hK t, map_one]
+    rw [← map_pow, StandardType.USixTwo.cube_unit_eq_one hK t, map_one]
   exact mem_of_pow_eq_one_of_mem_sup (hHP.trans g2Para_le_normalizer)
     (g2Para_inf_centralizer_le hK (h1 hw)) hk' hH3 (Nat.Coprime.pow_left k (by decide))
 
@@ -668,21 +633,6 @@ theorem coord_eq_of_mul_inv_mem
   obtain ⟨h1, -, h3, h4, -, -⟩ := g2N_injective (e1.trans (e2.trans e3))
   exact ⟨h1, h3, h4⟩
 
-theorem center_eq_bot_of_isPerfect {H : Type*} [Group H] [IsSimpleGroup H]
-    (hperf : Group.IsPerfect H) : center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center H) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator H = ⊥ := by
-      rw [_root_.commutator_def, commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [mem_centralizer_iff]
-      intro b _
-      have : b ∈ center H := by rw [h]; exact mem_top b
-      exact (mem_center_iff.mp this a).symm
-    rw [(Group.isPerfect_def).1 hperf] at hc
-    exact (top_ne_bot (α := Subgroup H)) hc
-
 theorem center_mod_g2BCGroup
     [Finite K] (hK : Nat.card K = 4) {d : ModGL .G2 K}
     (hd : d ∈ g2ShortParabolicRadical K ⊔ g2RankOne K g2ia) :
@@ -714,7 +664,7 @@ theorem center_mod_g2BCGroup
         rintro ⟨j, hj⟩
         apply Subtype.ext
         show j * l = l * j
-        have h1 := hc j (mem_sup_right hj)
+        have h1 := hc j (Subgroup.mem_sup_right hj)
         set c := l * j * l⁻¹
         have hcL : c ∈ g2RankOne K g2ia := mul_mem (mul_mem hl hj) (inv_mem hl)
         have hq' : c * q⁻¹ * c⁻¹ ∈ g2ShortParabolicRadical K :=
@@ -728,7 +678,7 @@ theorem center_mod_g2BCGroup
         have h3 := hDL h2 (mul_mem (mul_mem (mul_mem hl hj) (inv_mem hl)) (inv_mem hj)) rfl
         calc j * l = (l * j * l⁻¹ * j⁻¹)⁻¹ * (l * j) := by group
           _ = l * j := by rw [h3, inv_one, one_mul]
-      rw [center_eq_bot_of_isPerfect hperf, mem_bot] at hcen
+      rw [center_eq_bot_of_simple_perfect hperf, mem_bot] at hcen
       exact congrArg Subtype.val hcen
     subst hl1
     rw [mul_one] at hc ⊢
@@ -736,7 +686,7 @@ theorem center_mod_g2BCGroup
     have haL : X g2a 1 ∈ g2RankOne K g2ia := by
       rw [← xUnit_g2ia]
       exact xUnit_mem_g2RankOne g2ia 1
-    have h1 := hc _ (mem_sup_right haL)
+    have h1 := hc _ (Subgroup.mem_sup_right haL)
     rw [pinnedX_inv_eq, show g2N A 0 C D E F * X g2a 1 * (g2N A 0 C D E F)⁻¹ * X g2a 1 =
       g2N A 0 C D E F * (X g2a 1 * g2N A 0 C D E F * X g2a 1)⁻¹ by
         rw [mul_inv_rev, mul_inv_rev, pinnedX_inv_eq]; group, conj_a] at h1
@@ -744,14 +694,14 @@ theorem center_mod_g2BCGroup
     have hA : A = 0 := by linear_combination -hC
     subst hA
     have hnL : weylElt .G2 K g2ia 1 ∈ g2RankOne K g2ia := weylElt_mem_g2RankOne g2ia 1
-    have h2 := hc _ (mem_sup_right hnL)
+    have h2 := hc _ (Subgroup.mem_sup_right hnL)
     rw [show g2N 0 0 C D E F * weylElt .G2 K g2ia 1 * (g2N 0 0 C D E F)⁻¹ *
         (weylElt .G2 K g2ia 1)⁻¹ = g2N 0 0 C D E F * (weylElt .G2 K g2ia 1 *
           g2N 0 0 C D E F * (weylElt .G2 K g2ia 1)⁻¹)⁻¹ by group, weylElt_a_conj_g2N] at h2
     obtain ⟨hC0, -, -⟩ := coord_eq_of_mul_inv_mem h2
     subst hC0
     rw [g2N_eq_mul_g2BC]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right ⟨E, F, rfl⟩)
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ⟨E, F, rfl⟩)
     exact mem_rootSubgroup.mpr ⟨D, by simp only [g2N, pinnedX_zero, one_mul, mul_one]⟩
   · intro hdv j hj
     have hdA : d ∈ g2ShortRadical K := by

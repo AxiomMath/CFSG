@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenAMain
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenARank
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -58,7 +60,7 @@ theorem commute_of_isPGroup_barSub_sup_conj (h : Hyp711 V H E) {X : Type} [Group
     (isPGroup_barSub_sup_conj_iff h hφ k).mp hg
   obtain ⟨v, hv, rfl⟩ := mem_barSub.mp ha
   have hb' : b ∈ barSub (kSub V H E) φ (conjSubgroup V (k : G)) := by
-    rw [barSub_conjSubgroup (K := kSub V H E) φ V k]
+    rw [DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ V k]
     exact hb
   obtain ⟨w, hw, rfl⟩ := mem_barSub.mp hb'
   have hmem : ⁅(v : G), (w : G)⁆ ∈ ⁅V, conjSubgroup V (k : G)⁆ :=
@@ -93,7 +95,7 @@ theorem pRank_barSub_eq_of_isL2OrSz_sup (h : Hyp711 V H E) {X : Type} [Group X]
   have hbarY : barSub K φ Y = Lbar := by
     change barSub K φ (V ⊔ conjSubgroup V (k : G)) =
       barSub K φ V ⊔ conjSubgroup (barSub K φ V) (φ k)
-    rw [barSub_sup hVK hconjK φ, barSub_conjSubgroup (K := K) φ V k]
+    rw [barSub_sup hVK hconjK φ, DichCfg.w16q_barSub_conjSubgroup (K := K) φ V k]
   let ψ : ↥Y →* ↥Lbar :=
     (φ.comp (Subgroup.inclusion hYK)).codRestrict Lbar (fun y => by
       change φ (Subgroup.inclusion hYK y) ∈ Lbar

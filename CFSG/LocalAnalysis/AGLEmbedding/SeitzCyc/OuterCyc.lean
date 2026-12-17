@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCycExc
 public import CFSG.LieType.SeitzGeneration.LowNarrow
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCycVacuous
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem kFactSeitzCyc_of_inputsCyc (hRank : KFactLieCharRank) (hOut : KFactLieCh
     · exfalso
       refine hfix (closure_fixed_eq_top_of_map_congr e E ?_)
       exact hS ⟨d, hv⟩ p hp hp2 hpc hex _ (isElemAbelian_map_congr e hE)
-        (by rw [card_map_congr, hEcard])
+        (by rw [LieType.SeitzGeneration.card_map_congr, hEcard])
         ⟨fun hin => hnotInn (CFSG.LieType.SeitzGeneration.InnerPlane.of_map_congr e hin),
           CFSG.LieType.SeitzGeneration.RankLE1.of_mulEquiv e
             (CFSG.LieType.SeitzGeneration.RankLE1.of_pRank hp hone)⟩

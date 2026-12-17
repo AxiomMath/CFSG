@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WANoA1
 public import CFSG.ClassicalInvolution.Q3.Q3YAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,53 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups commutatorElement
 
 section Group
-
-theorem card_map_eq_of_forall {M X : Type*} [Group M] [Group X] (ψ : M →* X) (F : Subgroup M)
-    (h : ∀ x ∈ F, ψ x = 1 → x = 1) : Nat.card (F.map ψ) = Nat.card F := by
-  have hinj : Function.Injective (ψ.comp F.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    rw [Subgroup.mem_bot]
-    exact Subtype.ext (h x.1 x.2 (MonoidHom.mem_ker.mp hx))
-  have hrange : F.map ψ = (ψ.comp F.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem eq_of_inv_mul_mem_center {Y H : Type*} [Group Y] [Group H] [Group.IsPerfect Y]
-    (a b : Y →* H) (hab : ∀ y, (a y)⁻¹ * b y ∈ Subgroup.center H) : a = b := by
-  let χ : Y →* Subgroup.center H :=
-    { toFun := fun y => ⟨(a y)⁻¹ * b y, hab y⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun y y' => by
-        apply Subtype.ext
-        have hc : (a y')⁻¹ * ((a y)⁻¹ * b y) = ((a y)⁻¹ * b y) * (a y')⁻¹ :=
-          Subgroup.mem_center_iff.1 (hab y) ((a y')⁻¹)
-        change (a (y * y'))⁻¹ * b (y * y') = (a y)⁻¹ * b y * ((a y')⁻¹ * b y')
-        rw [map_mul, map_mul, _root_.mul_inv_rev]
-        calc (a y')⁻¹ * (a y)⁻¹ * (b y * b y') = ((a y')⁻¹ * ((a y)⁻¹ * b y)) * b y' := by
-              simp only [mul_assoc]
-          _ = ((a y)⁻¹ * b y) * (a y')⁻¹ * b y' := by rw [hc]
-          _ = (a y)⁻¹ * b y * ((a y')⁻¹ * b y') := by simp only [mul_assoc] }
-  have hker : _root_.commutator Y ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
-  have htop : _root_.commutator Y = ⊤ := Group.IsPerfect.commutator_eq_top
-  refine MonoidHom.ext fun y => ?_
-  have hy : y ∈ χ.ker := hker (htop ▸ Subgroup.mem_top y)
-  exact inv_mul_eq_one.1 (congrArg Subtype.val (MonoidHom.mem_ker.1 hy))
-
-theorem mem_center_of_commutators_central {M : Type*} [Group M] [Group.IsPerfect M] {f : M}
-    (hf : ∀ m : M, ⁅f, m⁆ ∈ Subgroup.center M) : f ∈ Subgroup.center M := by
-  have h := eq_of_inv_mul_mem_center (MulAut.conj f).toMonoidHom (MonoidHom.id M) (fun y => by
-    have := hf y⁻¹
-    rw [commutatorElement_def] at this
-    simpa [mul_assoc] using this)
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := DFunLike.congr_fun h g
-  simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply,
-    MonoidHom.id_apply] at this
-  calc g * f = f * g * f⁻¹ * f := by rw [this]
-    _ = f * g := by simp
 
 theorem eq_or_eq_or_eq_mul_of_forall_fourGroup {X : Type} [Group X] [Finite X] {z : X}
     {C : Subgroup X} (hz1 : z ≠ 1)
@@ -69,9 +24,9 @@ theorem eq_or_eq_or_eq_mul_of_forall_fourGroup {X : Type} [Group X] [Finite X] {
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl <;> assumption
-  have hz := hF _ (Q3Y.isElemAbelian_closure_pair hp hq hc)
+  have hz := hF _ (Asc77.S28B.isElemAbelian_closure_pair hp hq hc)
     (Balance.Bootstrap.card_closure_pair_eq_four hp hq hp1 hq1 hpq hc) hle
-  rcases mem_closure_pair_cases hp hq hc hz with h | h | h | h
+  rcases mem_closure_pair_of_comm hp hq hc hz with h | h | h | h
   · exact absurd h hz1
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
@@ -88,14 +43,14 @@ theorem exists_fourGroup_of_noncentral {G : Type} [Group G] [Finite G] {p q : G}
     apply hpq
     rw [← h, hp2]
     exact Subgroup.one_mem _
-  refine ⟨Subgroup.closure {p, q}, Q3Y.isElemAbelian_closure_pair hp2 hq2 hc,
+  refine ⟨Subgroup.closure {p, q}, Asc77.S28B.isElemAbelian_closure_pair hp2 hq2 hc,
     Balance.Bootstrap.card_closure_pair_eq_four hp2 hq2 hp1 hq1 hne hc, ?_⟩
   rw [eq_bot_iff]
   intro g hg
   rw [Subgroup.mem_inf] at hg
   obtain ⟨hgF, hgZ⟩ := hg
   rw [Subgroup.mem_bot]
-  rcases mem_closure_pair_cases hp2 hq2 hc hgF with h | h | h | h
+  rcases mem_closure_pair_of_comm hp2 hq2 hc hgF with h | h | h | h
   · exact h
   · exact absurd (h ▸ hgZ) hp
   · exact absurd (h ▸ hgZ) hq
@@ -216,9 +171,9 @@ theorem false_of_comp_fourGroup (D : LieSystemData3 ι X Φ) {i₀ : ι} {zb : X
     have hmem : x ∈ F ⊓ Subgroup.center (D.kind i).G := ⟨hx, hxc⟩
     rw [hFZ] at hmem
     exact Subgroup.mem_bot.mp hmem
-  have hE : IsElemAbelian 2 (F.map (D.hom i)) := Q3Y.isElemAbelian_map (D.hom i) hF
+  have hE : IsElemAbelian 2 (F.map (D.hom i)) := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (D.hom i) hF
   have hEcard : Nat.card (F.map (D.hom i)) = 4 := by
-    rw [card_map_eq_of_forall (D.hom i) F hker, hcard]
+    rw [card_map_of_forall_eq_one (D.hom i) F hker, hcard]
   have hEC : F.map (D.hom i) ≤ Subgroup.centralizer ((D.hom i₀).range : Set X) :=
     (Subgroup.map_le_range (D.hom i) F).trans (range_le_centralizer_of_ne D hi)
   obtain ⟨f, hfF, hfz⟩ := h.mem _ hE hEcard hEC

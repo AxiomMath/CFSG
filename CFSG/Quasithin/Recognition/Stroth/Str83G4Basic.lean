@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoProp
 public import CFSG.GroupTheory.Commutator.JoinNormalizer
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecFB
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerMap
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -335,7 +336,7 @@ theorem str83G4_commutator_z2_s
     exact le_sup_right
   have hQ1nQ2 : ¬ Q1 L1 L2 S ≤ Q2 L1 L2 S :=
     not_pCoreOf_le_pCoreOf hF hB hS1 (Or.inl ⟨a, ha, hSz⟩)
-  obtain ⟨x, hxQ1, hxQ2⟩ := IsConcreteLE.not_le_iff_exists.mp hQ1nQ2
+  obtain ⟨x, hxQ1, hxQ2⟩ := not_le_iff_exists_mem_notMem.mp hQ1nQ2
   have hxS : x ∈ S := hQ1S hxQ1
   refine le_antisymm hle ?_
   exact (hge x hxS hxQ2).trans
@@ -428,7 +429,7 @@ theorem str83G4_centralizer_x_le
       sup_le hCH (hQ1S.trans le_sup_right)
     let N : Subgroup G := C ⊔ Q1 L1 L2 S
     have hNnorm : L1 ⊔ S ≤ Subgroup.normalizer (N : Set G) :=
-      F1.le_normalizer_sup hCN hQ1N
+      A1a.le_normalizer_sup hCN hQ1N
     let q : ↥(L1 ⊔ S) →* oTwoQuot ↥(L1 ⊔ S) :=
       QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S))
     have hker : q.ker = (Q1 L1 L2 S).subgroupOf (L1 ⊔ S) := by

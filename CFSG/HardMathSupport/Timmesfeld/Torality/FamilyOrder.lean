@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyBruhat
 public import CFSG.HardMathSupport.Timmesfeld.Torality.Conjugacy
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -108,14 +109,6 @@ theorem mem_familyStabilizerSubgroup {a : ι → Fin τ.rank → Kˣ} {w : WeylG
     w ∈ familyStabilizerSubgroup a ↔ w ∈ familyStabilizer a := by
   rw [familyStabilizerSubgroup, Subgroup.mem_iInf]
   exact forall_congr' fun i => Iff.rfl
-
-theorem canonicalRep_mem_monomialSubgroup' (w : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K w ∈ monomialSubgroup τ K := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd hω]
-  exact Subgroup.list_prod_mem _ fun x hx => by
-    obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-    exact weylElt_mem_monomialSubgroup i
 
 theorem exists_torus_mul_canonicalRep_of_mem_monomial {g : ModGL τ K}
     (hg : g ∈ monomialSubgroup τ K) :
@@ -275,35 +268,6 @@ theorem card_familyCentralizer [Finite K] (a : ι → Fin τ.rank → Kˣ) :
   rw [finsum_eq_sum_of_fintype, Finset.mul_sum]
   refine Finset.sum_congr rfl fun w _ => by ring
 
-
-theorem exists_conj_le_of_isPGroup_of_not_dvd_relIndex {Γ : Type*} [Group Γ] [Finite Γ] {r : ℕ}
-    [hr : Fact r.Prime] {C N' A : Subgroup Γ} (hA : A ≤ C) (hAp : IsPGroup r A)
-    (hI : ¬ r ∣ N'.relIndex C) : ∃ u ∈ C, ∀ x ∈ A, u * x * u⁻¹ ∈ N' := by
-  classical
-  set N := N'.subgroupOf C
-  set A' : Subgroup C := A.subgroupOf C
-  have hA'p : IsPGroup r A' := by
-    rintro ⟨g, hg⟩
-    obtain ⟨k, hk⟩ := hAp ⟨(g : Γ), hg⟩
-    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-    have := congrArg (fun y : A => (y : Γ)) hk
-    simpa using this
-  have hcardQ : ¬ r ∣ Nat.card (C ⧸ N) := hI
-  obtain ⟨Q, hQ⟩ := hA'p.nonempty_fixed_point_of_prime_not_dvd_card (C ⧸ N) hcardQ
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective Q
-  refine ⟨(z : Γ)⁻¹, inv_mem z.2, fun x hx => ?_⟩
-  have hxC : x ∈ C := hA hx
-  set x' : C := ⟨x, hxC⟩
-  have hx' : x' ∈ A' := hx
-  have hfix := hQ ⟨x', hx'⟩
-  change ((x' * z : C) : C ⧸ N) = (z : C ⧸ N) at hfix
-  rw [QuotientGroup.eq] at hfix
-  have h1 : (x' * z)⁻¹ * z ∈ N := hfix
-  have h2 : z⁻¹ * x' * z ∈ N := by
-    have := inv_mem h1
-    simpa [mul_assoc] using this
-  have h3 := Subgroup.mem_subgroupOf.1 h2
-  simpa [mul_assoc] using h3
 
 theorem not_dvd_relIndex_familyCentralizer [Finite K] (a : ι → Fin τ.rank → Kˣ) {r : ℕ}
     [hr : Fact r.Prime] (hqr : ¬ r ∣ Nat.card K) {M : ℕ} (hqM : Nat.card K ≡ 1 [MOD r ^ M])

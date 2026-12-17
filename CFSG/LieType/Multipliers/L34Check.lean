@@ -52,21 +52,4 @@ theorem diagCheck : ∀ d₀ d₁ d₂ : F4, d₀ * d₁ * d₂ = 1 →
     wordMat (diagWord d₀ d₁) = diagMat d₀ d₁ d₂ :=
   Certificates.certificate10005.2.2.2.2.2.2.2.2.1
 
-theorem cyclic_card_le :
-    Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 20160 :=
-  Certificates.certificate10005.2.2.2.2.2.2.2.2.2.1
-
-theorem restrict_card_le :
-    Finite (PG (subsetOf 2 [1]).length (restrictWords (subsetOf 2 [1]) coverWs)) ∧
-      Nat.card (PG (subsetOf 2 [1]).length (restrictWords (subsetOf 2 [1]) coverWs)) ≤ 5 :=
-  Certificates.certificate10005.2.2.2.2.2.2.2.2.2.2.1
-
-theorem cover_index_walks :
-    (genSub {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk} (subsetOf 2 [1])).FiniteIndex ∧
-      (genSub {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk}
-        (subsetOf 2 [1])).index ≤ 193536 ∧
-      ∀ p ∈ walkWords, p.2 ∣ orderOf (PresentedGroup.mk
-        {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk} (FreeGroup.mk p.1)) :=
-  Certificates.certificate10005.2.2.2.2.2.2.2.2.2.2.2
-
 end CFSG.LieType.Multipliers.L34

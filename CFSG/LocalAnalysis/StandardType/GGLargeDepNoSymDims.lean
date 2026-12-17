@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLargeFixDefs
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,54 +12,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem l04fD5_two_mul_pred_sub {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
-    (hN : 2 ≤ N) : (2 : ZMod p) * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) = 0 := by
-  have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-  have hcast : ((N : ℕ) : ZMod p) = 2 * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) := by
-    have h1 : ((N - 1 : ℕ) : ZMod p) = (N : ZMod p) - 1 := by rw [Nat.cast_sub (show 1 ≤ N by omega)]; norm_num
-    have h2 : ((N - 2 : ℕ) : ZMod p) = (N : ZMod p) - 2 := by rw [Nat.cast_sub (show 2 ≤ N by omega)]; norm_num
-    rw [h1, h2]; ring
-  rw [← hcast, hNcast]
-theorem l04fD5_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
-    (j : Fin (N - 1)) : ∑ k : Fin (N - 1), (CartanMatrix.A (N - 1) j k : ZMod p) *
-      (((k : ℕ) + 1 : ℕ) : ZMod p) = 0 := by
-  let d : Fin (N - 1) → ZMod p := fun k => (((k : ℕ) + 1 : ℕ) : ZMod p)
-  change ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0
-  rw [cartanA_row d j]
-  have hc' : ∀ m : ℕ, (fun m => if hm : m < N - 1 then d ⟨m, hm⟩ else 0) m = (if m < N - 1 then (((m : ℕ) + 1 : ℕ) : ZMod p) else 0) := by
-    intro m
-    by_cases hm : m < N - 1
-    · simp [d, hm]
-    · simp [hm]
-  have hprev : (j : ℕ) - 1 < N - 1 := by omega
-  simp only [hc']
-  by_cases hlast : (j : ℕ) + 1 < N - 1
-  · rw [ite_eq_left j.isLt, ite_eq_left hlast]
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]; norm_num
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hsub : ((↑j - 1 : ℕ) : ZMod p) = (↑j : ZMod p) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ (j : ℕ))]
-        norm_num
-      simp only [Nat.cast_add, Nat.cast_one]
-      rw [hsub]; ring
-  · rw [ite_eq_left j.isLt, ite_eq_right hlast]
-    have hlast' : (j : ℕ) + 1 = N - 1 := by omega
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]
-      have hN : N = 2 := by omega
-      have h2 : (2 : ZMod p) = 0 := by
-        have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-        simpa [hN] using hNcast
-      norm_num
-      exact h2
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hjval : (j : ℕ) = N - 2 := by omega
-      have e1 : (N - 2 : ℕ) + 1 = N - 1 := by omega
-      have e2 : (N - 2 : ℕ) - 1 + 1 = N - 2 := by omega
-      rw [hjval, e1, e2]
-      convert l04fD5_two_mul_pred_sub (p := p) (N := N) hpN (by omega) using 1
-      ring
 lemma l04fD5_relation {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     (hN : 11 ≤ N) (hpN : p ∣ N)
@@ -83,7 +36,7 @@ lemma l04fD5_relation {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [mul_comm]
       _ = 0 := hh
-  have hdA : ∀ j, ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0 := fun j => l04fD5_A_mul_d (p := p) (N := N) hpN j
+  have hdA : ∀ j, ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0 := fun j => l05nDF2_A_mul_d (p := p) (N := N) hpN j
   have hsum : ∑ i : Fin (N - 1), d i • h i = 0 := by
     obtain ⟨l, hl⟩ := ggCartanA_ker_le_one c d hcA hdA hc0
     rw [hl]
@@ -221,7 +174,7 @@ theorem l04fD5_dims {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
       rw [Fintype.linearCombination_apply]
       simpa [d] using hrel
     obtain ⟨l, hl⟩ := ggCartanA_ker_le_one d c
-      (fun j => l04fD5_A_mul_d (p := p) (N := N) C.lin.p_dvd j) hcA (by
+      (fun j => l05nDF2_A_mul_d (p := p) (N := N) C.lin.p_dvd j) hcA (by
         intro hzero
         have h1 := congrFun hzero ⟨0, by omega⟩
         simp [d] at h1)

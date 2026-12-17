@@ -89,7 +89,7 @@ theorem mutually_normalizing_abelian_product {A D : Subgroup G} (hA : IsMulCommu
     · rw [(commutatorElement_eq_one_iff_mul_comm).mpr (hDc s hs t ht)]
       exact (A ⊓ D).one_mem
   · intro x hx
-    refine ⟨⟨x, mem_sup_left hx.1⟩, mem_center_iff.mpr fun h => Subtype.ext ?_, rfl⟩
+    refine ⟨⟨x, Subgroup.mem_sup_left hx.1⟩, mem_center_iff.mpr fun h => Subtype.ext ?_, rfl⟩
     exact (hN x hx h h.2).symm
 
 end CFSG.GroupTheory.ZJ

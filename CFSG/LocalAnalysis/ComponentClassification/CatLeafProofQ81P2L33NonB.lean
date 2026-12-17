@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.L34NormalizerMax
 public import Certificates.Certificate23400
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33Rows
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC311a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -19,7 +22,7 @@ theorem a7_e9_check (π : Perm (Fin 7)) (hπ : π * π = 1)
     intro x hx3 hxπ
     rw [A7Data.cubeCent, Finset.mem_filter, A7Data.cubes, Finset.mem_filter]
     exact ⟨⟨Finset.mem_univ _, hx3⟩, hxπ⟩
-  exact Certificates.certificate23400 π hπ hπ1 g (hmem g hg3 hgπ) h (hmem h hh3 hhπ) hg1
+  exact CertificateChecks.Batch23400.a7_e9_check_0 π hπ hπ1 g (hmem g hg3 hgπ) h (hmem h hh3 hhπ) hg1
     hgh
 
 theorem card_eq_nine_of_noncyclic {G : Type*} [Group G] [Finite G] (h27 : ¬ 27 ∣ Nat.card G)
@@ -160,18 +163,11 @@ theorem not_harrisF_L34
   rw [heq, RankThree.PartTwo.KFacts.L34Max.card_normalizer_of_mulEquiv (e1.trans e2) hE9] at h360
   norm_num at h360
 
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h2 := two_mul_card_alternatingGroup (α := Fin 7)
-  rw [Fintype.card_perm, Fintype.card_fin] at h2
-  rw [Nat.card_eq_fintype_card]
-  have h7 : Nat.factorial 7 = 5040 := by decide
-  omega
-
 theorem not_harrisF_A7 {X : Type} [Group X]
     (e : X ≃* alternatingGroup (Fin 7)) : ¬ HarrisF 3 X := by
   intro hF
   have hcard : Nat.card X = 2520 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   rcases harrisF_cases hF with ⟨n, hn, hm⟩ | ⟨α, hα, -, P, hPα, hP, hc⟩
   · rcases card_of_base hn hm with h | h <;> rw [hcard] at h <;> norm_num at h
@@ -223,7 +219,7 @@ theorem isSimpleGroup_of_harrisF {Y : Type} [Group Y] (h : HarrisF 3 Y) : IsSimp
   cases h with
   | base hY =>
     obtain ⟨n, -, hm⟩ := hY
-    exact isSimpleGroup_of_lieModel_psl2 hm
+    exact Blueprint.LieModel.isSimpleGroup_psl_two hm
   | blowup _ _ hb => exact hb.2.1
 
 theorem l33For_of_twoNilpFor

@@ -62,21 +62,21 @@ private theorem image_orbitFinset {σ : Equiv.Perm (Fin 10)}
     · simp [Equiv.Perm.mul_apply]
 
 private theorem image_support_self (σ : Equiv.Perm (Fin 10)) :
-    σ.support.image σ = σ.support := by
+    σ.supportFinset.image σ = σ.supportFinset := by
   refine Finset.eq_of_subset_of_card_le ?_ ?_
   · intro p hp
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
-    exact Equiv.Perm.apply_mem_support.mpr hq
+    exact Equiv.Perm.apply_mem_supportFinset.mpr hq
   · rw [Finset.card_image_of_injective _ σ.injective]
 
 private theorem three_cycle_eq_empty_or_support {σ : Equiv.Perm (Fin 10)}
-    (hσ : σ.IsThreeCycle) {S : Finset (Fin 10)} (hS : S ⊆ σ.support)
-    (hinv : ∀ p ∈ S, σ p ∈ S) : S = ∅ ∨ S = σ.support := by
+    (hσ : σ.IsThreeCycle) {S : Finset (Fin 10)} (hS : S ⊆ σ.supportFinset)
+    (hinv : ∀ p ∈ S, σ p ∈ S) : S = ∅ ∨ S = σ.supportFinset := by
   rcases S.eq_empty_or_nonempty with h | ⟨a, ha⟩
   · exact Or.inl h
   right
-  have hsupp : σ.support = {a, σ a, σ (σ a)} :=
-    (Equiv.Perm.IsThreeCycle.support_eq_iff_mem_support hσ).mpr (hS ha)
+  have hsupp : σ.supportFinset = {a, σ a, σ (σ a)} :=
+    (Equiv.Perm.IsThreeCycle.supportFinset_eq_iff_mem_supportFinset hσ).mpr (hS ha)
   have h1 : σ a ∈ S := hinv a ha
   have h2 : σ (σ a) ∈ S := hinv (σ a) h1
   have hsub : ({a, σ a, σ (σ a)} : Finset (Fin 10)) ⊆ S := by
@@ -177,26 +177,26 @@ private theorem eq_support_of_card_three {O : Fin 3 → Finset (Fin 10)}
 
 private theorem exists_point_outside (x : Fin 3 → Equiv.Perm (Fin 10))
     (hx : ∀ i, (x i).IsThreeCycle)
-    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).support (x j).support) :
-    ∃ w : Fin 10, (∀ j, w ∉ (x j).support) ∧
-      ∀ p : Fin 10, p ≠ w → p ∈ (x 0).support ∪ (x 1).support ∪ (x 2).support := by
-  have hcard : ∀ i, ((x i).support).card = 3 := fun i => (hx i).card_support
-  have hd01 : Disjoint ((x 0).support) ((x 1).support) := hdisj 0 1 (by decide)
-  have hd02 : Disjoint ((x 0).support) ((x 2).support) := hdisj 0 2 (by decide)
-  have hd12 : Disjoint ((x 1).support) ((x 2).support) := hdisj 1 2 (by decide)
-  have hdU : Disjoint ((x 0).support ∪ (x 1).support) ((x 2).support) :=
+    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).supportFinset (x j).supportFinset) :
+    ∃ w : Fin 10, (∀ j, w ∉ (x j).supportFinset) ∧
+      ∀ p : Fin 10, p ≠ w → p ∈ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset := by
+  have hcard : ∀ i, ((x i).supportFinset).card = 3 := fun i => (hx i).card_supportFinset
+  have hd01 : Disjoint ((x 0).supportFinset) ((x 1).supportFinset) := hdisj 0 1 (by decide)
+  have hd02 : Disjoint ((x 0).supportFinset) ((x 2).supportFinset) := hdisj 0 2 (by decide)
+  have hd12 : Disjoint ((x 1).supportFinset) ((x 2).supportFinset) := hdisj 1 2 (by decide)
+  have hdU : Disjoint ((x 0).supportFinset ∪ (x 1).supportFinset) ((x 2).supportFinset) :=
     Finset.disjoint_union_left.mpr ⟨hd02, hd12⟩
-  have hUcard : ((x 0).support ∪ (x 1).support ∪ (x 2).support).card = 9 := by
+  have hUcard : ((x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset).card = 9 := by
     rw [Finset.card_union_of_disjoint hdU, Finset.card_union_of_disjoint hd01,
       hcard 0, hcard 1, hcard 2]
   obtain ⟨w, -, hwU⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := (x 0).support ∪ (x 1).support ∪ (x 2).support) (t := Finset.univ) (by
+    (s := (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset) (t := Finset.univ) (by
       rw [Finset.card_univ, Fintype.card_fin, hUcard]; omega)
-  have hw0 : w ∉ (x 0).support := fun h =>
+  have hw0 : w ∉ (x 0).supportFinset := fun h =>
     hwU (Finset.mem_union_left _ (Finset.mem_union_left _ h))
-  have hw1 : w ∉ (x 1).support := fun h =>
+  have hw1 : w ∉ (x 1).supportFinset := fun h =>
     hwU (Finset.mem_union_left _ (Finset.mem_union_right _ h))
-  have hw2 : w ∉ (x 2).support := fun h => hwU (Finset.mem_union_right _ h)
+  have hw2 : w ∉ (x 2).supportFinset := fun h => hwU (Finset.mem_union_right _ h)
   refine ⟨w, ?_, ?_⟩
   · intro j
     have hj : j = 0 ∨ j = 1 ∨ j = 2 := by decide +revert
@@ -206,10 +206,10 @@ private theorem exists_point_outside (x : Fin 3 → Equiv.Perm (Fin 10))
     · exact hw2
   · intro p hp
     by_contra hpU
-    have hW : insert w ((x 0).support ∪ (x 1).support ∪ (x 2).support) = Finset.univ := by
+    have hW : insert w ((x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset) = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [Finset.card_insert_of_notMem hwU, hUcard, Fintype.card_fin]
-    have hmem : p ∈ insert w ((x 0).support ∪ (x 1).support ∪ (x 2).support) := by
+    have hmem : p ∈ insert w ((x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset) := by
       rw [hW]
       exact Finset.mem_univ p
     rw [Finset.mem_insert] at hmem
@@ -218,20 +218,20 @@ private theorem exists_point_outside (x : Fin 3 → Equiv.Perm (Fin 10))
 private theorem orbit_inter_support (x : Fin 3 → Equiv.Perm (Fin 10))
     (hx : ∀ i, (x i).IsThreeCycle)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10))))
-    {w : Fin 10} (hw : ∀ j, w ∉ (x j).support) (j : Fin 3) :
-    orbitFinset T w ∩ (x j).support = ∅ ∨ (x j).support ⊆ orbitFinset T w := by
+    {w : Fin 10} (hw : ∀ j, w ∉ (x j).supportFinset) (j : Fin 3) :
+    orbitFinset T w ∩ (x j).supportFinset = ∅ ∨ (x j).supportFinset ⊆ orbitFinset T w := by
   classical
-  have hwfix : x j w = w := Equiv.Perm.notMem_support.mp (hw j)
+  have hwfix : x j w = w := Equiv.Perm.notMem_supportFinset_iff.mp (hw j)
   have himg : (orbitFinset T w).image (x j) = orbitFinset T w := by
     rw [image_orbitFinset (hxT j) w, hwfix]
-  have hinv : ∀ p ∈ orbitFinset T w ∩ (x j).support,
-      x j p ∈ orbitFinset T w ∩ (x j).support := by
+  have hinv : ∀ p ∈ orbitFinset T w ∩ (x j).supportFinset,
+      x j p ∈ orbitFinset T w ∩ (x j).supportFinset := by
     intro p hp
     rw [Finset.mem_inter] at hp ⊢
     refine ⟨?_, ?_⟩
     · rw [← himg]
       exact Finset.mem_image_of_mem _ hp.1
-    · exact Equiv.Perm.apply_mem_support.mpr hp.2
+    · exact Equiv.Perm.apply_mem_supportFinset.mpr hp.2
   rcases three_cycle_eq_empty_or_support (hx j) Finset.inter_subset_right hinv with h | h
   · exact Or.inl h
   · exact Or.inr (h ▸ Finset.inter_subset_left)
@@ -240,13 +240,13 @@ private theorem not_orbitFinset_subset_support (hT : IsPGroup 2 T)
     (x : Fin 3 → Equiv.Perm (Fin 10)) (hx : ∀ i, (x i).IsThreeCycle)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10))))
     {p : Fin 10} {j : Fin 3} (h2le : 2 ≤ (orbitFinset T p).card)
-    (hsub : orbitFinset T p ⊆ (x j).support) : False := by
+    (hsub : orbitFinset T p ⊆ (x j).supportFinset) : False := by
   classical
   obtain ⟨n, hn⟩ := hT.card_orbit p
   have horbcard : (orbitFinset T p).card = 2 ^ n := by
     rw [orbitFinset_card, hn]
   have hle3 : (orbitFinset T p).card ≤ 3 := by
-    rw [← (hx j).card_support]
+    rw [← (hx j).card_supportFinset]
     exact Finset.card_le_card hsub
   have hcard2 : (orbitFinset T p).card = 2 := by
     rw [horbcard]
@@ -255,11 +255,11 @@ private theorem not_orbitFinset_subset_support (hT : IsPGroup 2 T)
     (image_orbitFinset (hxT j) p).symm
   have hΓcard : (orbitFinset T (x j p)).card = 2 := by
     rw [himgF, Finset.card_image_of_injective _ (x j).injective, hcard2]
-  have hΓsub : orbitFinset T (x j p) ⊆ (x j).support := by
+  have hΓsub : orbitFinset T (x j p) ⊆ (x j).supportFinset := by
     intro a ha
     rw [himgF] at ha
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
-    exact Equiv.Perm.apply_mem_support.mpr (hsub hb)
+    exact Equiv.Perm.apply_mem_supportFinset.mpr (hsub hb)
   have hinter : (orbitFinset T (x j p) ∩ orbitFinset T p).Nonempty := by
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty] at h
@@ -267,7 +267,7 @@ private theorem not_orbitFinset_subset_support (hT : IsPGroup 2 T)
       rw [Finset.card_union_of_disjoint (by rwa [Finset.disjoint_iff_inter_eq_empty]),
         hΓcard, hcard2]
     have hle : (orbitFinset T (x j p) ∪ orbitFinset T p).card ≤ 3 := by
-      rw [← (hx j).card_support]
+      rw [← (hx j).card_supportFinset]
       exact Finset.card_le_card (Finset.union_subset hΓsub hsub)
     omega
   obtain ⟨r, hr⟩ := hinter
@@ -284,20 +284,20 @@ private theorem not_orbitFinset_subset_support (hT : IsPGroup 2 T)
     intro q hq
     rw [← himgΔ]
     exact Finset.mem_image_of_mem _ hq
-  have hS : orbitFinset T p = (x j).support := by
+  have hS : orbitFinset T p = (x j).supportFinset := by
     rcases three_cycle_eq_empty_or_support (hx j) hsub hinv with h | h
     · rw [h] at h2le
       simp at h2le
     · exact h
-  rw [hS, (hx j).card_support] at hcard2
+  rw [hS, (hx j).card_supportFinset] at hcard2
   exact absurd hcard2 (by norm_num)
 
 private theorem fixes_of_notMem_orbit (hT : IsPGroup 2 T)
     (x : Fin 3 → Equiv.Perm (Fin 10)) (hx : ∀ i, (x i).IsThreeCycle)
-    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).support (x j).support)
+    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).supportFinset (x j).supportFinset)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10))))
     {w : Fin 10} (hcover : ∀ p : Fin 10, p ≠ w →
-      p ∈ (x 0).support ∪ (x 1).support ∪ (x 2).support)
+      p ∈ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset)
     {p : Fin 10} (hw : w ∉ MulAction.orbit T p) {τ : Equiv.Perm (Fin 10)} (hτ : τ ∈ T) :
     τ p = p := by
   classical
@@ -316,16 +316,16 @@ private theorem fixes_of_notMem_orbit (hT : IsPGroup 2 T)
       Finset.card_pair_eq_two_iff.mpr (Ne.symm hne)
     rw [← hcard]
     exact Finset.card_le_card hpair
-  have hstep : ∀ j : Fin 3, orbitFinset T p ∩ (x j).support = ∅ ∨
-      (x j).support ⊆ orbitFinset T p := by
+  have hstep : ∀ j : Fin 3, orbitFinset T p ∩ (x j).supportFinset = ∅ ∨
+      (x j).supportFinset ⊆ orbitFinset T p := by
     intro j
-    by_cases hsub : orbitFinset T p ⊆ (x j).support
+    by_cases hsub : orbitFinset T p ⊆ (x j).supportFinset
     · exact absurd hsub (not_orbitFinset_subset_support hT x hx hxT h2le)
     · obtain ⟨q, hq, hqO⟩ := Finset.not_subset.mp hsub
       have hqΔ : q ∈ MulAction.orbit T p := mem_orbitFinset.mp hq
       have hqx : q ∈ orbitFinset T (x j p) := by
         rw [← image_orbitFinset (T := T) (σ := x j) (hxT j) p,
-          ← Equiv.Perm.notMem_support.mp hqO]
+          ← Equiv.Perm.notMem_supportFinset_iff.mp hqO]
         exact Finset.mem_image_of_mem _ hq
       have horbeqF : orbitFinset T (x j p) = orbitFinset T p := by
         ext r
@@ -334,25 +334,25 @@ private theorem fixes_of_notMem_orbit (hT : IsPGroup 2 T)
             (MulAction.orbit_eq_iff.mpr hqΔ)]
       have himg : (orbitFinset T p).image (x j) = orbitFinset T p := by
         rw [image_orbitFinset (hxT j) p, horbeqF]
-      have hinv : ∀ r ∈ orbitFinset T p ∩ (x j).support,
-          x j r ∈ orbitFinset T p ∩ (x j).support := by
+      have hinv : ∀ r ∈ orbitFinset T p ∩ (x j).supportFinset,
+          x j r ∈ orbitFinset T p ∩ (x j).supportFinset := by
         intro r hr
         rw [Finset.mem_inter] at hr ⊢
         refine ⟨?_, ?_⟩
         · rw [← himg]
           exact Finset.mem_image_of_mem _ hr.1
-        · exact Equiv.Perm.apply_mem_support.mpr hr.2
+        · exact Equiv.Perm.apply_mem_supportFinset.mpr hr.2
       rcases three_cycle_eq_empty_or_support (hx j) Finset.inter_subset_right hinv with h | h
       · exact Or.inl h
       · exact Or.inr (h ▸ Finset.inter_subset_left)
-  have hsubU : orbitFinset T p ⊆ (x 0).support ∪ (x 1).support ∪ (x 2).support := by
+  have hsubU : orbitFinset T p ⊆ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset := by
     intro q hq
     by_cases hqw : q = w
     · rw [hqw] at hq
       exact absurd (mem_orbitFinset.mp hq) hw
     · exact hcover q hqw
   have h3 : 3 ∣ (orbitFinset T p).card :=
-    three_dvd_card_of_subset_union (fun i => (hx i).card_support) hdisj hsubU hstep
+    three_dvd_card_of_subset_union (fun i => (hx i).card_supportFinset) hdisj hsubU hstep
   obtain ⟨n, hn⟩ := hT.card_orbit p
   rw [orbitFinset_card, hn] at h3
   have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow (by norm_num) h3
@@ -361,11 +361,11 @@ private theorem fixes_of_notMem_orbit (hT : IsPGroup 2 T)
 private theorem support_subset_of_mem_stabilizer
     (x : Fin 3 → Equiv.Perm (Fin 10)) (_hx : ∀ i, (x i).IsThreeCycle)
     {w : Fin 10} (hcover : ∀ p : Fin 10, p ≠ w →
-      p ∈ (x 0).support ∪ (x 1).support ∪ (x 2).support)
+      p ∈ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset)
     (hfix : ∀ p : Fin 10, w ∉ MulAction.orbit T p → ∀ τ ∈ T, τ p = p)
-    {i : Fin 3} (hΔ : orbitFinset T w = {w} ∪ (x i).support)
+    {i : Fin 3} (hΔ : orbitFinset T w = {w} ∪ (x i).supportFinset)
     {τ : T} (hτ : τ ∈ MulAction.stabilizer T w) :
-    (τ : Equiv.Perm (Fin 10)).support ⊆ (x i).support := by
+    (τ : Equiv.Perm (Fin 10)).supportFinset ⊆ (x i).supportFinset := by
   classical
   have hτw : (τ : Equiv.Perm (Fin 10)) w = w := by
     have h := hτ
@@ -376,8 +376,8 @@ private theorem support_subset_of_mem_stabilizer
   by_contra hpO
   have hpw : p ≠ w := by
     rintro rfl
-    exact (Equiv.Perm.mem_support.mp hp) hτw
-  obtain ⟨j, hj⟩ : ∃ j : Fin 3, p ∈ (x j).support := by
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hp) hτw
+  obtain ⟨j, hj⟩ : ∃ j : Fin 3, p ∈ (x j).supportFinset := by
     have h := hcover p hpw
     rw [Finset.mem_union, Finset.mem_union] at h
     rcases h with (h | h) | h
@@ -393,23 +393,23 @@ private theorem support_subset_of_mem_stabilizer
     intro h
     exact hpΔ ((MulAction.orbit_eq_iff.mpr h) ▸
       (MulAction.mem_orbit_self p : p ∈ MulAction.orbit T p))
-  exact (Equiv.Perm.mem_support.mp hp) (hfix p hw' τ τ.2)
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hp) (hfix p hw' τ τ.2)
 
 private theorem isSwap_of_mem_stabilizer (hT : IsPGroup 2 T)
     (x : Fin 3 → Equiv.Perm (Fin 10)) (hx : ∀ i, (x i).IsThreeCycle)
-    {i : Fin 3} {τ : T} (hsupp : (τ : Equiv.Perm (Fin 10)).support ⊆ (x i).support)
+    {i : Fin 3} {τ : T} (hsupp : (τ : Equiv.Perm (Fin 10)).supportFinset ⊆ (x i).supportFinset)
     (hne : τ ≠ 1) : (τ : Equiv.Perm (Fin 10)).IsSwap := by
   classical
   have hnePerm : (τ : Equiv.Perm (Fin 10)) ≠ 1 := fun h => hne (Subtype.ext h)
-  have h2le : 2 ≤ (τ : Equiv.Perm (Fin 10)).support.card :=
-    Equiv.Perm.one_lt_card_support_of_ne_one hnePerm
-  have hle3 : (τ : Equiv.Perm (Fin 10)).support.card ≤ 3 := by
-    rw [← (hx i).card_support]
+  have h2le : 2 ≤ (τ : Equiv.Perm (Fin 10)).supportFinset.card :=
+    Equiv.Perm.one_lt_card_supportFinset_of_ne_one hnePerm
+  have hle3 : (τ : Equiv.Perm (Fin 10)).supportFinset.card ≤ 3 := by
+    rw [← (hx i).card_supportFinset]
     exact Finset.card_le_card hsupp
-  have hτcard : (τ : Equiv.Perm (Fin 10)).support.card = 2 := by
-    have hne3 : (τ : Equiv.Perm (Fin 10)).support.card ≠ 3 := by
+  have hτcard : (τ : Equiv.Perm (Fin 10)).supportFinset.card = 2 := by
+    have hne3 : (τ : Equiv.Perm (Fin 10)).supportFinset.card ≠ 3 := by
       intro h3
-      have h3c : (τ : Equiv.Perm (Fin 10)).IsThreeCycle := card_support_eq_three_iff.mp h3
+      have h3c : (τ : Equiv.Perm (Fin 10)).IsThreeCycle := card_supportFinset_eq_three_iff.mp h3
       have h3ord : orderOf ((τ : Equiv.Perm (Fin 10))) = 3 := h3c.orderOf
       have h2dvd : 2 ∣ orderOf ((τ : Equiv.Perm (Fin 10))) := by
         have hneT : (⟨(τ : Equiv.Perm (Fin 10)), τ.2⟩ : T) ≠ 1 := by
@@ -420,35 +420,35 @@ private theorem isSwap_of_mem_stabilizer (hT : IsPGroup 2 T)
       obtain ⟨k, hk⟩ := h2dvd
       omega
     omega
-  exact Equiv.Perm.card_support_eq_two.mp hτcard
+  exact Equiv.Perm.card_supportFinset_eq_two.mp hτcard
 
 private theorem conj_ne_self_of_isSwap (x : Fin 3 → Equiv.Perm (Fin 10))
     (hx : ∀ i, (x i).IsThreeCycle)
     {i : Fin 3} {τ : Equiv.Perm (Fin 10)} (hτswap : τ.IsSwap)
-    (hsupp : τ.support ⊆ (x i).support) : x i * τ * (x i)⁻¹ ≠ τ := by
+    (hsupp : τ.supportFinset ⊆ (x i).supportFinset) : x i * τ * (x i)⁻¹ ≠ τ := by
   classical
-  have hτcard : τ.support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hτswap
-  have hσsupp : (x i * τ * (x i)⁻¹).support = τ.support.image (x i) := by
-    rw [Equiv.Perm.support_conj]
+  have hτcard : τ.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτswap
+  have hσsupp : (x i * τ * (x i)⁻¹).supportFinset = τ.supportFinset.image (x i) := by
+    rw [Equiv.Perm.supportFinset_conj]
     exact Finset.map_eq_image _ _
   intro h
-  have himg : τ.support.image (x i) = τ.support := by
+  have himg : τ.supportFinset.image (x i) = τ.supportFinset := by
     rw [← hσsupp, h]
-  have hinv : ∀ p ∈ τ.support, x i p ∈ τ.support := by
+  have hinv : ∀ p ∈ τ.supportFinset, x i p ∈ τ.supportFinset := by
     intro p hp
-    have hmem : x i p ∈ τ.support.image (x i) := Finset.mem_image_of_mem _ hp
+    have hmem : x i p ∈ τ.supportFinset.image (x i) := Finset.mem_image_of_mem _ hp
     rwa [himg] at hmem
   rcases three_cycle_eq_empty_or_support (hx i) hsupp hinv with h0 | h3
   · rw [h0] at hτcard
     simp at hτcard
-  · rw [h3, (hx i).card_support] at hτcard
+  · rw [h3, (hx i).card_supportFinset] at hτcard
     omega
 
 private theorem not_mul_conj_mem (hT : IsPGroup 2 T)
     (x : Fin 3 → Equiv.Perm (Fin 10)) (hx : ∀ i, (x i).IsThreeCycle)
     {i : Fin 3} {τ : Equiv.Perm (Fin 10)} (hτT : τ ∈ T) (hτswap : τ.IsSwap)
-    (hsupp : τ.support ⊆ (x i).support)
-    (hσsupp : (x i * τ * (x i)⁻¹).support = τ.support.image (x i))
+    (hsupp : τ.supportFinset ⊆ (x i).supportFinset)
+    (hσsupp : (x i * τ * (x i)⁻¹).supportFinset = τ.supportFinset.image (x i))
     (hσswap : (x i * τ * (x i)⁻¹).IsSwap) (hσT : x i * τ * (x i)⁻¹ ∈ T)
     (hστ : x i * τ * (x i)⁻¹ ≠ τ) : False := by
   classical
@@ -468,28 +468,28 @@ private theorem not_mul_conj_mem (hT : IsPGroup 2 T)
       _ = τ * (τ * (x i * τ * (x i)⁻¹)) := mul_assoc _ _ _
       _ = τ * 1 := by rw [h]
       _ = τ := mul_one _
-  have hprodsupp : (τ * (x i * τ * (x i)⁻¹)).support ⊆ (x i).support := by
-    refine (Equiv.Perm.support_mul_le _ _).trans ?_
+  have hprodsupp : (τ * (x i * τ * (x i)⁻¹)).supportFinset ⊆ (x i).supportFinset := by
+    refine (Equiv.Perm.supportFinset_mul_subset _ _).trans ?_
     refine Finset.union_subset hsupp ?_
     rw [hσsupp]
-    calc τ.support.image (x i) ⊆ (x i).support.image (x i) := Finset.image_subset_image hsupp
-      _ = (x i).support := image_support_self (x i)
-  have hprod2le : 2 ≤ (τ * (x i * τ * (x i)⁻¹)).support.card :=
-    Equiv.Perm.one_lt_card_support_of_ne_one hprodne
-  have hprod3le : (τ * (x i * τ * (x i)⁻¹)).support.card ≤ 3 := by
-    rw [← (hx i).card_support]
+    calc τ.supportFinset.image (x i) ⊆ (x i).supportFinset.image (x i) := Finset.image_subset_image hsupp
+      _ = (x i).supportFinset := image_support_self (x i)
+  have hprod2le : 2 ≤ (τ * (x i * τ * (x i)⁻¹)).supportFinset.card :=
+    Equiv.Perm.one_lt_card_supportFinset_of_ne_one hprodne
+  have hprod3le : (τ * (x i * τ * (x i)⁻¹)).supportFinset.card ≤ 3 := by
+    rw [← (hx i).card_supportFinset]
     exact Finset.card_le_card hprodsupp
-  have hprodne2 : (τ * (x i * τ * (x i)⁻¹)).support.card ≠ 2 := by
+  have hprodne2 : (τ * (x i * τ * (x i)⁻¹)).supportFinset.card ≠ 2 := by
     intro h2
-    have hsw : (τ * (x i * τ * (x i)⁻¹)).IsSwap := Equiv.Perm.card_support_eq_two.mp h2
+    have hsw : (τ * (x i * τ * (x i)⁻¹)).IsSwap := Equiv.Perm.card_supportFinset_eq_two.mp h2
     have hsign : Equiv.Perm.sign (τ * (x i * τ * (x i)⁻¹)) = 1 := by
       rw [Equiv.Perm.sign_mul, hτsign, hσsign]
       norm_num
     rw [Equiv.Perm.IsSwap.sign_eq hsw] at hsign
     norm_num at hsign
-  have hprod3 : (τ * (x i * τ * (x i)⁻¹)).support.card = 3 := by omega
+  have hprod3 : (τ * (x i * τ * (x i)⁻¹)).supportFinset.card = 3 := by omega
   have hthree : (τ * (x i * τ * (x i)⁻¹)).IsThreeCycle :=
-    card_support_eq_three_iff.mp hprod3
+    card_supportFinset_eq_three_iff.mp hprod3
   have hord3 : orderOf (τ * (x i * τ * (x i)⁻¹)) = 3 := hthree.orderOf
   have h2dvd : 2 ∣ orderOf (τ * (x i * τ * (x i)⁻¹)) := by
     have hneT : (⟨_, hprodT⟩ : T) ≠ 1 := fun h => hprodne (congrArg Subtype.val h)
@@ -501,11 +501,11 @@ private theorem not_mul_conj_mem (hT : IsPGroup 2 T)
 private theorem stabilizer_eq_bot (hT : IsPGroup 2 T)
     (x : Fin 3 → Equiv.Perm (Fin 10)) (hx : ∀ i, (x i).IsThreeCycle)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10))))
-    {w : Fin 10} (_hw : ∀ j, w ∉ (x j).support)
+    {w : Fin 10} (_hw : ∀ j, w ∉ (x j).supportFinset)
     (hcover : ∀ p : Fin 10, p ≠ w →
-      p ∈ (x 0).support ∪ (x 1).support ∪ (x 2).support)
+      p ∈ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset)
     (hfix : ∀ p : Fin 10, w ∉ MulAction.orbit T p → ∀ τ ∈ T, τ p = p)
-    {i : Fin 3} (hΔ : orbitFinset T w = {w} ∪ (x i).support) :
+    {i : Fin 3} (hΔ : orbitFinset T w = {w} ∪ (x i).supportFinset) :
     MulAction.stabilizer T w = ⊥ := by
   classical
   rw [Subgroup.eq_bot_iff_forall]
@@ -516,43 +516,43 @@ private theorem stabilizer_eq_bot (hT : IsPGroup 2 T)
     isSwap_of_mem_stabilizer hT x hx hsupp hne
   have hσT : x i * (τ : Equiv.Perm (Fin 10)) * (x i)⁻¹ ∈ T :=
     (Subgroup.mem_normalizer_iff.mp (hxT i) _).mp τ.2
-  have hσsupp : (x i * (τ : Equiv.Perm (Fin 10)) * (x i)⁻¹).support =
-      (τ : Equiv.Perm (Fin 10)).support.image (x i) := by
-    rw [Equiv.Perm.support_conj]
+  have hσsupp : (x i * (τ : Equiv.Perm (Fin 10)) * (x i)⁻¹).supportFinset =
+      (τ : Equiv.Perm (Fin 10)).supportFinset.image (x i) := by
+    rw [Equiv.Perm.supportFinset_conj]
     exact Finset.map_eq_image _ _
   have hσswap : (x i * (τ : Equiv.Perm (Fin 10)) * (x i)⁻¹).IsSwap := by
-    rw [← Equiv.Perm.card_support_eq_two, hσsupp,
+    rw [← Equiv.Perm.card_supportFinset_eq_two, hσsupp,
       Finset.card_image_of_injective _ (x i).injective,
-      Equiv.Perm.card_support_eq_two.mpr hτswap]
+      Equiv.Perm.card_supportFinset_eq_two.mpr hτswap]
   have hστ : x i * (τ : Equiv.Perm (Fin 10)) * (x i)⁻¹ ≠ τ :=
     conj_ne_self_of_isSwap x hx hτswap hsupp
   exact not_mul_conj_mem hT x hx τ.2 hτswap hsupp hσsupp hσswap hσT hστ
 
 private theorem orbitFinset_w_form (hT : IsPGroup 2 T) (x : Fin 3 → Equiv.Perm (Fin 10))
     (hx : ∀ i, (x i).IsThreeCycle)
-    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).support (x j).support)
+    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).supportFinset (x j).supportFinset)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10))))
-    {w : Fin 10} (hw : ∀ j, w ∉ (x j).support)
+    {w : Fin 10} (hw : ∀ j, w ∉ (x j).supportFinset)
     (hcover : ∀ p : Fin 10, p ≠ w →
-      p ∈ (x 0).support ∪ (x 1).support ∪ (x 2).support) :
-    orbitFinset T w = {w} ∨ ∃ i : Fin 3, orbitFinset T w = {w} ∪ (x i).support := by
+      p ∈ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset) :
+    orbitFinset T w = {w} ∨ ∃ i : Fin 3, orbitFinset T w = {w} ∪ (x i).supportFinset := by
   classical
-  have hΔinter : ∀ j : Fin 3, orbitFinset T w ∩ (x j).support = ∅ ∨
-      (x j).support ⊆ orbitFinset T w := fun j => orbit_inter_support x hx hxT hw j
+  have hΔinter : ∀ j : Fin 3, orbitFinset T w ∩ (x j).supportFinset = ∅ ∨
+      (x j).supportFinset ⊆ orbitFinset T w := fun j => orbit_inter_support x hx hxT hw j
   have hwmem : w ∈ orbitFinset T w :=
     mem_orbitFinset.mpr (MulAction.mem_orbit_self w : w ∈ MulAction.orbit T w)
   have hsubUw : (orbitFinset T w).erase w ⊆
-      (x 0).support ∪ (x 1).support ∪ (x 2).support := by
+      (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset := by
     intro q hq
     rw [Finset.mem_erase] at hq
     exact hcover q hq.1
-  have hintw : ∀ j, (orbitFinset T w).erase w ∩ (x j).support = ∅ ∨
-      (x j).support ⊆ (orbitFinset T w).erase w := by
+  have hintw : ∀ j, (orbitFinset T w).erase w ∩ (x j).supportFinset = ∅ ∨
+      (x j).supportFinset ⊆ (orbitFinset T w).erase w := by
     intro j
     rcases hΔinter j with h | h
     · left
-      have hsub : (orbitFinset T w).erase w ∩ (x j).support ⊆
-          orbitFinset T w ∩ (x j).support :=
+      have hsub : (orbitFinset T w).erase w ∩ (x j).supportFinset ⊆
+          orbitFinset T w ∩ (x j).supportFinset :=
         Finset.inter_subset_inter_right (Finset.erase_subset _ _)
       rw [h] at hsub
       exact Finset.subset_empty.mp hsub
@@ -561,7 +561,7 @@ private theorem orbitFinset_w_form (hT : IsPGroup 2 T) (x : Fin 3 → Equiv.Perm
       rw [Finset.mem_erase]
       exact ⟨fun hqw => hw j (hqw ▸ hq), h hq⟩
   have h3dvd : 3 ∣ ((orbitFinset T w).erase w).card :=
-    three_dvd_card_of_subset_union (fun i => (hx i).card_support) hdisj hsubUw hintw
+    three_dvd_card_of_subset_union (fun i => (hx i).card_supportFinset) hdisj hsubUw hintw
   have herase : ((orbitFinset T w).erase w).card = (orbitFinset T w).card - 1 :=
     Finset.card_erase_of_mem hwmem
   obtain ⟨n, hn⟩ := hT.card_orbit w
@@ -585,7 +585,7 @@ private theorem orbitFinset_w_form (hT : IsPGroup 2 T) (x : Fin 3 → Equiv.Perm
   · right
     have hc3 : ((orbitFinset T w).erase w).card = 3 := by omega
     obtain ⟨i, hi⟩ :=
-      eq_support_of_card_three (fun i => (hx i).card_support) hdisj hsubUw hintw hc3
+      eq_support_of_card_three (fun i => (hx i).card_supportFinset) hdisj hsubUw hintw hc3
     refine ⟨i, ?_⟩
     rw [Finset.singleton_union, ← Finset.insert_erase hwmem, hi]
 
@@ -621,16 +621,16 @@ private theorem eq_bot_of_orbitFinset_eq_singleton
 private theorem card_eq_four_of_orbitFinset_eq_insert (hT : IsPGroup 2 T)
     (x : Fin 3 → Equiv.Perm (Fin 10)) (hx : ∀ i, (x i).IsThreeCycle)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10))))
-    {w : Fin 10} (hw : ∀ j, w ∉ (x j).support)
+    {w : Fin 10} (hw : ∀ j, w ∉ (x j).supportFinset)
     (hcover : ∀ p : Fin 10, p ≠ w →
-      p ∈ (x 0).support ∪ (x 1).support ∪ (x 2).support)
+      p ∈ (x 0).supportFinset ∪ (x 1).supportFinset ∪ (x 2).supportFinset)
     (hfix : ∀ p : Fin 10, w ∉ MulAction.orbit T p → ∀ τ ∈ T, τ p = p)
-    {i : Fin 3} (hΔ : orbitFinset T w = {w} ∪ (x i).support) : Nat.card T = 4 := by
+    {i : Fin 3} (hΔ : orbitFinset T w = {w} ∪ (x i).supportFinset) : Nat.card T = 4 := by
   classical
   have hstab : MulAction.stabilizer T w = ⊥ :=
     stabilizer_eq_bot hT x hx hxT hw hcover hfix hΔ
   have hΔcard4 : (orbitFinset T w).card = 4 := by
-    rw [hΔ, Finset.card_union_of_disjoint, (hx i).card_support]
+    rw [hΔ, Finset.card_union_of_disjoint, (hx i).card_supportFinset]
     · norm_num
     · rw [Finset.disjoint_singleton_left]
       exact hw i
@@ -649,7 +649,7 @@ private theorem card_eq_four_of_orbitFinset_eq_insert (hT : IsPGroup 2 T)
 
 theorem card_eq_one_or_four (hT : IsPGroup 2 T) (x : Fin 3 → Equiv.Perm (Fin 10))
     (hx : ∀ i, (x i).IsThreeCycle)
-    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).support (x j).support)
+    (hdisj : ∀ i j, i ≠ j → Disjoint (x i).supportFinset (x j).supportFinset)
     (hxT : ∀ i, x i ∈ Subgroup.normalizer (T : Set (Equiv.Perm (Fin 10)))) :
     Nat.card T = 1 ∨ Nat.card T = 4 := by
   classical

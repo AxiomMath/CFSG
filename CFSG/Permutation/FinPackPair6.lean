@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FinPackAll6
+import CFSG.Shared.Permutation.FinPackEven6
 
 public section
 
@@ -23,9 +24,6 @@ theorem pc6_mul (σ τ : Perm (Fin 6)) : pc6 (σ * τ) = mulP6 (pc6 σ) (pc6 τ)
 theorem pc6_inv (σ : Perm (Fin 6)) : pc6 σ⁻¹ = invP6 (pc6 σ) := by
   unfold invP6
   rw [lo6_pc6, hi6_pc6, pc6_eq, inv_inv]
-
-theorem pc6_inj : Function.Injective pc6 := fun σ τ h =>
-  enc_inj (by norm_num) (by rw [← lo6_pc6 σ, h, lo6_pc6])
 
 theorem allCodes6_length : allCodes6.length = 720 := by decide +kernel
 

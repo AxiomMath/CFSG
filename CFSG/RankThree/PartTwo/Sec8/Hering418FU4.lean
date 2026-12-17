@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FU4Alt
 public import CFSG.RankThree.PartTwo.Sec8.Hering418R47
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -27,7 +28,7 @@ theorem kF418ModelOn47_uFourSix_of_odd (hodd : U4OddInner) :
   obtain ⟨k, hk, h3k, ⟨e⟩⟩ := hl
   have hk3 : 3 ≤ k := Nat.le_of_dvd (by omega) h3k
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact habz (Subgroup.one_mem _)
@@ -43,7 +44,7 @@ theorem kF418ModelOn47_uFourSix_of_odd (hodd : U4OddInner) :
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hbound := bound_inner_of_pRank (Sec4.quotientCenterCongr e)
       (Sec4.HeringUnitary.pRank_projSU_four_le_two (p := 2) (by norm_num) hk
-        (Sec21.two_pow_mod_three_of_even he))
+        (two_pow_mod_three_even he))
     exact c.false_of_bound hn hKq htype hKa le_rfl hαI hβI (fun F hF hFN => hbound F hF hFN)
   · exact hodd G L K a b c hK k ho h3k e hαI hβI
 

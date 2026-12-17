@@ -11,6 +11,8 @@ public import CFSG.GroupTheory.PGroup.RankTwoCommute
 public import TauCeti.LinearAlgebra.Matrix.Diagonal
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -232,17 +234,6 @@ theorem cent1_statedSL_comm_iff (g h : StatedSL 4 K) :
   rw [Subtype.ext_iff]
   rfl
 
-theorem cent1_two_ne_zero {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat.card K = r) :
-    (2 : K) ≠ 0 := by
-  let := Fintype.ofFinite K
-  apply Ring.two_ne_zero
-  intro hrc
-  have he : Fintype.card K % 2 = 0 := FiniteField.even_card_of_char_two hrc
-  have hodd : Fintype.card K % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    exact Nat.odd_iff.mp (hr.odd_of_ne_two (by omega))
-  omega
-
 theorem cent1_factorization {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
     (r * ((r - 1) * (r ^ 2 - 1)) * (r * (r ^ 2 - 1))).factorization r = 2 := by
   have hr0 : r ≠ 0 := hr.ne_zero
@@ -263,7 +254,7 @@ theorem cent1_factorization {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
   rw [show r * ((r - 1) * (r ^ 2 - 1)) * (r * (r ^ 2 - 1)) =
       (r * r) * (((r - 1) * (r ^ 2 - 1)) * (r ^ 2 - 1)) by ac_rfl, ← pow_two]
   rw [Nat.factorization_mul (pow_ne_zero 2 hr0) (mul_ne_zero (mul_ne_zero hA hB2) hB2),
-    Finsupp.add_apply, Nat.factorization_pow_self hr, Nat.factorization_eq_zero_of_not_dvd hnot,
+    add_apply, Nat.factorization_pow_self hr, Nat.factorization_eq_zero_of_not_dvd hnot,
     add_zero]
 
 noncomputable abbrev cent1_sGL (c : Kˣ) : GL (Fin 2) K :=
@@ -465,14 +456,8 @@ theorem cent1_t_pow_val (m : ℕ) :
   rw [Units.val_pow_eq_pow_val]
   exact cent1_transvection_pow (n := Fin 2) (K := K) (0 : Fin 2) 1 (by decide) 1 m
 
-theorem cent1_r_eq_zero {r : ℕ} (hK : Nat.card K = r) : (r : K) = 0 := by
-  let := Fintype.ofFinite K
-  have hcard : Fintype.card K = r := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [← hcard]
-  exact FiniteField.cast_card_eq_zero K
-
 theorem cent1_nsmul_one_eq_zero {r : ℕ} (hK : Nat.card K = r) : r • (1 : K) = 0 := by
-  rw [nsmul_eq_mul, mul_one, cent1_r_eq_zero (K := K) hK]
+  rw [nsmul_eq_mul, mul_one, natCast_eq_zero_of_card (F := K) hK]
 
 theorem cent1_t_pow_r {r : ℕ} (hK : Nat.card K = r) : (cent1_t (K := K)) ^ r = 1 := by
   apply Units.ext
@@ -923,7 +908,7 @@ theorem cent2_factorization {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
   rw [show (r - 1) * (r * ((r - 1) * (r ^ 2 - 1))) =
       r * ((r - 1) * ((r - 1) * (r ^ 2 - 1))) by ac_rfl,
     Nat.factorization_mul hr0 (mul_ne_zero hA (mul_ne_zero hA hB2)),
-    Finsupp.add_apply, hr.factorization_self,
+    add_apply, hr.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd hnot, add_zero]
 
 theorem cent2_card_sl {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat.card K = r)
@@ -1186,9 +1171,6 @@ theorem cent3_exists_blk_of_commute (ζ : CubeRoot K) (hω : (ζ.ω : K) ≠ 1)
   rw [cent3_coe_blk, hAD, hD]
   rfl
 
-omit [Finite K] in
-theorem cent3_hω (ζ : CubeRoot K) : (ζ.ω : K) ≠ 1 := fun h => ζ.ne_one (Units.ext h)
-
 @[expose] def cent3_x (ζ : CubeRoot K) : StatedSL 4 K :=
   ⟨d₃ ζ, mem_statedSL_of_det
     (det_stdDiagHom ζ (Multiplicative.ofAdd ![1, 1, 1, 0]))⟩
@@ -1220,7 +1202,7 @@ theorem cent3_phiHom_range (ζ : CubeRoot K) :
       simpa [cent3_x] using congrArg (fun x : StatedSL 4 K => (x : GL (Fin 4) K)) this
     have hgdet : ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 :=
       det_of_mem_statedSL g.2
-    obtain ⟨A, hA⟩ := cent3_exists_blk_of_commute ζ (cent3_hω ζ) hgcomm hgdet
+    obtain ⟨A, hA⟩ := cent3_exists_blk_of_commute ζ (Aux.tsω_ne_one ζ) hgcomm hgdet
     exact ⟨A, Subtype.ext hA⟩
 
 omit [Finite K] in
@@ -1250,9 +1232,9 @@ theorem cent3_factorization_GL3 {r : ℕ} (hr : r.Prime) (hK : Nat.card K = r) :
     refine mul_ne_zero h1 (Finset.prod_ne_zero_iff.mpr ?_)
     intro j hj
     rw [Finset.mem_Icc] at hj
-    exact ne_of_gt (Nat.sub_pos_of_lt (one_lt_pow' hr.one_lt (by omega)))
+    exact ne_of_gt (Nat.sub_pos_of_lt (one_lt_pow hr.one_lt (by omega)))
   rw [Nat.factorization_mul (pow_ne_zero 3 hr.ne_zero) hMne, hr.factorization_pow,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnot, add_zero]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hnot, add_zero]
   simp
 
 theorem cent3_card_sl {r : ℕ} (hr : r.Prime) (_h5 : 5 ≤ r) (hK : Nat.card K = r)
@@ -1555,14 +1537,6 @@ theorem cent4_det_diagUnit (u : Fin 4 → Kˣ) :
     ((diagUnit u : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = ∏ i, (u i : K) := by
   simp [diagUnit, Matrix.det_diagonal]
 
-omit [Finite K] in
-theorem cent4_diagUnit_injective : Function.Injective (diagUnit (K := K)) := by
-  intro u v h
-  have hd := congrArg (fun g : GL (Fin 4) K => (g : Matrix (Fin 4) (Fin 4) K)) h
-  have hd' := Matrix.diagonal_injective (by simpa [diagUnit] using hd)
-  funext i
-  exact Units.ext (by simpa using congrFun hd' i)
-
 @[expose] def cent4_torusVec : (Kˣ × Kˣ × Kˣ) →* (Fin 4 → Kˣ) where
   toFun p := ![p.1, p.2.1, p.2.2, (p.1 * p.2.1 * p.2.2)⁻¹]
   map_one' := by
@@ -1588,7 +1562,7 @@ theorem cent4_torusVec_injective : Function.Injective (cent4_torusVec (K := K)) 
 
 omit [Finite K] in
 theorem cent4_torusHom_injective : Function.Injective (cent4_torusHom (K := K)) :=
-  (cent4_diagUnit_injective (K := K)).comp (cent4_torusVec_injective (K := K))
+  (card_D₀_diagUnit_injective (K := K)).comp (cent4_torusVec_injective (K := K))
 
 omit [Finite K] in
 theorem cent4_det_torusHom (p : Kˣ × Kˣ × Kˣ) :
@@ -1670,7 +1644,7 @@ theorem cent4_factorization_d2 {r : ℕ} (hr : r.Prime) (h3 : r % 3 = 1) :
   have hr2 : 2 ≤ r := hr.two_le
   have hA : r - 1 ≠ 0 := by omega
   have hB : r ^ 2 - 1 ≠ 0 := by
-    have hlt : 1 < r ^ 2 := one_lt_pow' hr.one_lt (by norm_num)
+    have hlt : 1 < r ^ 2 := one_lt_pow hr.one_lt (by norm_num)
     exact (Nat.sub_ne_zero_iff_lt (n := r ^ 2) (m := 1)).mpr hlt
   have hsq : r ^ 2 - 1 = (r - 1) * (r + 1) := by
     have h1 : 1 ≤ r := hr.one_le
@@ -1687,14 +1661,14 @@ theorem cent4_factorization_d2 {r : ℕ} (hr : r.Prime) (h3 : r % 3 = 1) :
     rw [Nat.add_mod, h3] at this
     omega
   have hsqfac : (r ^ 2 - 1).factorization 3 = (r - 1).factorization 3 := by
-    rw [hsq, Nat.factorization_mul hA (by omega), Finsupp.add_apply,
+    rw [hsq, Nat.factorization_mul hA (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hr13, add_zero]
   rw [show (r - 1) * (r * ((r - 1) * (r ^ 2 - 1))) =
       r * ((r - 1) * ((r - 1) * (r ^ 2 - 1))) by ac_rfl,
-    Nat.factorization_mul hr0 (mul_ne_zero hA (mul_ne_zero hA hB)), Finsupp.add_apply,
+    Nat.factorization_mul hr0 (mul_ne_zero hA (mul_ne_zero hA hB)), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hr3, zero_add,
-    Nat.factorization_mul hA (mul_ne_zero hA hB), Finsupp.add_apply,
-    Nat.factorization_mul hA hB, Finsupp.add_apply, hsqfac]
+    Nat.factorization_mul hA (mul_ne_zero hA hB), add_apply,
+    Nat.factorization_mul hA hB, add_apply, hsqfac]
   ring_nf
 
 theorem cent4_sl {r : ℕ} (hr : r.Prime) (_h5 : 5 ≤ r) (hK : Nat.card K = r) (h3 : r % 3 = 1)

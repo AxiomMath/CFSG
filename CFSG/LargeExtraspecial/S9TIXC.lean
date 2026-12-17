@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S9TIXB
 public import CFSG.LargeExtraspecial.S9TIInput
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,12 +35,12 @@ variable {A Ab L Lb M : Subgroup G} (S : Setup A Ab L Lb M)
 include S
 
 theorem exists_conj_eq : ∃ x ∈ A ⊔ Ab, Ab = conjSubgroup x A := by
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have haa : a * a = 1 := S.sqA a ha
   have hbb : b * b = 1 := S.sqAb b hb
-  have haX : a ∈ A ⊔ Ab := mem_sup_left ha
-  have hbX : b ∈ A ⊔ Ab := mem_sup_right hb
+  have haX : a ∈ A ⊔ Ab := Subgroup.mem_sup_left ha
+  have hbX : b ∈ A ⊔ Ab := Subgroup.mem_sup_right hb
   have hclX : closure ({b, a} : Set G) ≤ A ⊔ Ab := by
     rw [closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
     exact ⟨hbX, haX⟩
@@ -90,7 +91,7 @@ theorem exists_conj_eq : ∃ x ∈ A ⊔ Ab, Ab = conjSubgroup x A := by
         rwa [inv_mul_cancel_left] at this
       exact hbL (S.mem_Lb_of_commute hb hzA hz1 hbz)
   ·
-    have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts haa hbb) (k + 1)
+    have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj haa hbb) (k + 1)
     have hpow : (a * b) ^ (2 * (k + 1)) = a * b := by
       rw [show 2 * (k + 1) = orderOf (a * b) + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
     rw [hpow] at h1
@@ -126,11 +127,11 @@ theorem Setup.exists_conj_ne_of_tiPairInput {G : Type u} [Group G] [Finite G]
         simpa using this
       · constructor
         · intro hw
-          exact absurd (mem_sup_right hw) hwX
+          exact absurd (Subgroup.mem_sup_right hw) hwX
         · intro hw
           exfalso
           apply hwX
-          have h1 : (z : G) * w * (z : G)⁻¹ ∈ X := mem_sup_right hw
+          have h1 : (z : G) * w * (z : G)⁻¹ ∈ X := Subgroup.mem_sup_right hw
           have := mul_mem (mul_mem (inv_mem z.2) h1) z.2
           rwa [show (z : G)⁻¹ * ((z : G) * w * (z : G)⁻¹) * z = w by group] at this
     · intro h w

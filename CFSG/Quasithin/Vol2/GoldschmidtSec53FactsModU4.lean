@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModU4Cent
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsYamStd
+import CFSG.Shared.Quasithin.H13.U4ParYAmalgam
 
 public section
 
@@ -17,18 +18,6 @@ variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 theorem normalizer_hypUnitriangular_four :
     Subgroup.normalizer (hypUnitriangular h 2 0 : Set (hypSU h 2 0)) = hypBorel h 2 0 :=
   UnitaryHigher.normalizer_hypUnitriangular h (by norm_num) (by norm_num)
-
-theorem parP_inf_parP2 : parP h ⊓ parP2 h = hypBorel h 2 0 := by
-  ext g
-  rw [Subgroup.mem_inf, mem_hypBorel]
-  constructor
-  · rintro ⟨h1, h2⟩ i hi1 hi2
-    interval_cases i
-    · exact MulAction.mem_stabilizer_iff.mp h1
-    · exact MulAction.mem_stabilizer_iff.mp h2
-  · intro hg
-    exact ⟨MulAction.mem_stabilizer_iff.mpr (hg 1 le_rfl (by norm_num)),
-      MulAction.mem_stabilizer_iff.mpr (hg 2 (by norm_num) le_rfl)⟩
 
 theorem u4_yamStd : Yam.YamStd (hypSU h 2 0) (hypUnitriangular h 2 0) (parP h) (parP2 h) := by
   have := U4Par.finite_hypSU h

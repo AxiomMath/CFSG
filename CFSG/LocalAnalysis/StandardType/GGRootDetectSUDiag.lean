@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootDetectSUField
 public import CFSG.LieType.Universal.Unitary.Extras.RankOneLast
 public import CFSG.LieType.Universal.Unitary.Extras
 import all CFSG.LieType.Universal.Unitary.Roots
+public import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -61,14 +62,6 @@ theorem unitary_mul {t r : Fin n → F} (ht : ∀ a, σ (t a) * t (Fin.rev a) = 
   calc σ (t a) * σ (r a) * (t (Fin.rev a) * r (Fin.rev a)) =
       (σ (t a) * t (Fin.rev a)) * (σ (r a) * r (Fin.rev a)) := by ring
     _ = 1 := by rw [ht a, hr a, one_mul]
-
-theorem diagonal_mul_diagonal_inv {t : Fin n → F} (ht : ∀ a, t a ≠ 0) :
-    diagonal t * diagonal t⁻¹ = 1 := by
-  rw [diagonal_mul_diagonal, ← diagonal_one]
-  congr 1
-  funext a
-  rw [Pi.inv_apply]
-  exact mul_inv_cancel₀ (ht a)
 
 theorem diagonal_inv_mul_diagonal {t : Fin n → F} (ht : ∀ a, t a ≠ 0) :
     diagonal t⁻¹ * diagonal t = 1 := by

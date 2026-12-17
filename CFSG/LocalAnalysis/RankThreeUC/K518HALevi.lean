@@ -18,15 +18,6 @@ section Levi
 variable {K Y : Type} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRootDatum K}
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y} {M : ℕ}
 
-omit [Finite Y] in
-private theorem exists_sylow_map_posUnipotent (h : BorelQuotient D n H π M) :
-    ∃ S : Sylow 2 Y, (S : Subgroup Y) = (posUnipotent D).map π := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hU2 : IsPGroup 2 (posUnipotent D) := isPGroup_iSup_pos h.extras h.pGroup
-  have hidx : ¬ 2 ∣ ((posUnipotent D).map π).index := fun hd =>
-    h.not_dvd_index (hd.trans (Subgroup.index_map_dvd _ h.surj))
-  exact ⟨(hU2.map π).toSylow hidx, rfl⟩
-
 omit [Finite K] [Finite Y] in
 private theorem conj_n_mem_negUnipotent (h : BorelQuotient D n H π M) (i : Fin D.rank) {x : K}
     (hx : x ∈ D.rootGroup (Pi.single i 1)) : n i * x * (n i)⁻¹ ∈ negUnipotent D := by

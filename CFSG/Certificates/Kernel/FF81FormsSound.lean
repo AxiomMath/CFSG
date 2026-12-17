@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.FF81Forms
 public import CFSG.RankThree.PartTwo.Sec21.FF81GL6Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,16 +72,6 @@ theorem testBit_packK (f : Nat → Bool) (m q : Nat) :
           simp [hf]
         · simp [show ¬ q < m by omega, show ¬ q < m + 1 by omega]
 
-theorem ite_xor (x y : Bool) :
-    (if (x ^^ y) = true then (1 : ZMod 2) else 0) =
-      (if x = true then 1 else 0) + (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
-theorem ite_and (x y : Bool) :
-    (if (x && y) = true then (1 : ZMod 2) else 0) =
-      (if x = true then 1 else 0) * (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
 theorem entK_eq (a b i j : Nat) : entK a b i j =
     (((((((false ^^ (a.testBit (6 * i + 0) && b.testBit (6 * 0 + j))) ^^
       (a.testBit (6 * i + 1) && b.testBit (6 * 1 + j))) ^^
@@ -100,7 +93,7 @@ theorem decK_mulK (a b : Nat) : decK (mulK a b) = decK a * decK b := by
   change (if (decide (6 * i.val + j.val < 36) &&
     entK a b ((6 * i.val + j.val) / 6) ((6 * i.val + j.val) % 6)) = true then _ else _) = _
   rw [h1, h2, entK_eq]
-  simp only [h3, decide_true, Bool.true_and, ite_xor, ite_and]
+  simp only [h3, decide_true, Bool.true_and, Quasithin.D35Chk.ite_xor_zmod, Quasithin.D35Chk.ite_and_zmod]
   simp
 
 theorem decK_trK (a : Nat) : decK (trK a) = (decK a)ᵀ := by
@@ -119,7 +112,7 @@ theorem decK_trK (a : Nat) : decK (trK a) = (decK a)ᵀ := by
 theorem decK_xor (a b : Nat) : decK (Nat.xor a b) = decK a + decK b := by
   ext i j
   change (if (a ^^^ b).testBit _ = true then _ else _) = _
-  simp only [decK, Matrix.of_apply, Matrix.add_apply, Nat.testBit_xor, ite_xor]
+  simp only [decK, Matrix.of_apply, Matrix.add_apply, Nat.testBit_xor, Quasithin.D35Chk.ite_xor_zmod]
 
 theorem decK_zero : decK 0 = 0 := by
   ext i j
@@ -205,12 +198,6 @@ theorem nOf_lt15 (bs : List Bool) (h : bs.length = 15) : nOf bs < 32768 := by
   rw [h] at this
   exact this
 
-theorem ite_decide_one (x : ZMod 2) : (if decide (x = 1) = true then (1 : ZMod 2) else 0) = x := by
-  fin_cases x <;> rfl
-
-theorem ite_eq_one (x : ZMod 2) : (if x = 1 then (1 : ZMod 2) else 0) = x := by
-  fin_cases x <;> rfl
-
 theorem exists_index (P : Matrix (Fin 6) (Fin 6) (ZMod 2)) (hsym : ∀ i j, P j i = P i j)
     (hdiag : ∀ i, P i i = 0) : ∃ n, n < 32768 ∧ decK (linK ES n) = P := by
   let bs : List Bool := [decide (P 0 1 = 1), decide (P 0 2 = 1), decide (P 0 3 = 1),
@@ -246,14 +233,6 @@ theorem decK_inj {a b : Nat} (ha : a < 2 ^ 36) (hb : b < 2 ^ 36) (h : decK a = d
     rw [Nat.testBit_lt_two_pow (by omega), Nat.testBit_lt_two_pow (by omega)]
 
 theorem mulK_lt (a b : Nat) : mulK a b < 2 ^ 36 := packK_lt _ 36
-
-theorem bAnd_eq_true (a b : Bool) :
-    (Bool.rec (motive := fun _ => Bool) false b a) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bNot_eq_true (a : Bool) :
-    (Bool.rec (motive := fun _ => Bool) true false a) = true ↔ a = false := by
-  cases a <;> simp
 
 theorem pair_sound (x : Nat × Nat × Nat × Nat × List Nat) (h : pairOK x = true) :
     ∃ s w : G6, (s : Matrix (Fin 6) (Fin 6) (ZMod 2)) = decK x.1 ∧

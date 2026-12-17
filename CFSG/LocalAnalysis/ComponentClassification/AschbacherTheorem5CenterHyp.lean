@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Cente
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Conjugation
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Hyp
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Semisimple
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public noncomputable section
 
@@ -152,7 +153,7 @@ theorem centralizes_of_quotient (D : Subgroup G) (r : ℕ)
       refine ⟨a * (s⁻¹ * a⁻¹ * s * a)⁻¹, ?_, ?_⟩
       · apply Subgroup.mul_mem _ (Subgroup.le_normalizer (preimage_le D _ ha))
         apply Subgroup.inv_mem
-        exact sup_le ((core_le D).trans Subgroup.le_normalizer)
+        exact sup_le ((AS76b.Lemma22Full.core_le D).trans Subgroup.le_normalizer)
           (Subgroup.center_le_normalizer _) (hstep a ha)
       · simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply, inv_inv]
         group)

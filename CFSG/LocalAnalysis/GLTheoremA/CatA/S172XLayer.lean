@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -18,7 +21,7 @@ theorem isComponentOf_iff_of_commutator_le {X Y : Subgroup G} (hYX : Y ≤ X)
   · intro hK
     exact isComponentOf_trans hK (IsSubnormal.step hYX hn (IsSubnormal.refl X))
   · intro hK
-    have hperf : ⁅K, K⁆ = K := comm_self_eq_of_commutator_top hK.2.2.1
+    have hperf : ⁅K, K⁆ = K := commutator_self_eq_of_commutator_eq_top hK.2.2.1
     have hKY : K ≤ Y :=
       calc K = ⁅K, K⁆ := hperf.symm
         _ ≤ ⁅X, X⁆ := Subgroup.commutator_mono hK.1 hK.1
@@ -55,8 +58,8 @@ theorem le_of_map_le_of_perfect (f : G →* H) (hf : ∀ g : G, f g = 1 → g �
     have hc : l⁻¹ * x ∈ Subgroup.center G := hf _ (by rw [map_mul, map_inv, hlx]; simp)
     have hc' : l'⁻¹ * y ∈ Subgroup.center G := hf _ (by rw [map_mul, map_inv, hl'y]; simp)
     have e : ⁅x, y⁆ = ⁅l * (l⁻¹ * x), l' * (l'⁻¹ * y)⁆ := by simp only [mul_inv_cancel_left]
-    rw [e, comm_mul_central_left hc, comm_mul_central_right hc']
-    exact commutatorElement_mem_of hl hl'
+    rw [e, StandardType.TwoLocalAt.commutatorElement_mul_center_left hc, StandardType.TwoLocalAt.commutatorElement_mul_center_right hc']
+    exact commutatorElement_mem hl hl'
   rwa [hP] at hcomm
 
 theorem isComponentOf_glaLayer_map_iff (f : G →* H) (hf : ∀ g : G, f g = 1 → g ∈ Subgroup.center G)
@@ -68,7 +71,7 @@ theorem isComponentOf_glaLayer_map_iff (f : G →* H) (hf : ∀ g : G, f g = 1 �
     have hKL : GLALayer X = K := by
       refine le_antisymm ?_ (le_GLALayer hK)
       refine GLALayer_le_of fun K' hK' => ?_
-      refine le_of_map_le_of_perfect f hf (comm_self_eq_of_commutator_top hK'.2.2.1) ?_
+      refine le_of_map_le_of_perfect f hf (commutator_self_eq_of_commutator_eq_top hK'.2.2.1) ?_
       rw [hKmap]
       exact le_GLALayer (isComponentOf_map f hf hK')
     rw [hKL]

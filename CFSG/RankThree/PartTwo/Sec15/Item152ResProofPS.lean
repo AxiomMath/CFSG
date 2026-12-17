@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec4.T444.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -71,7 +74,7 @@ theorem le_pCoreOf_of_le {P S V₀ : Subgroup G} (hS : IsPGroup 2 S)
     exact mul_mem (mul_mem hs (hV₀S huv)) (inv_mem hs)
   have hN₁n : P ⊔ S ≤ Subgroup.normalizer (N₁ : Set G) := by
     intro h hh
-    refine mem_normalizer_of_conj_mem fun x hx => (hmem _).mpr fun g hg => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => (hmem _).mpr fun g hg => ?_
     rw [show g * (h * x * h⁻¹) * g⁻¹ = (g * h) * x * (g * h)⁻¹ by group]
     exact (hmem x).mp hx (g * h) (mul_mem hg hh)
   exact hV₀N₁.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -140,8 +143,8 @@ theorem mem_scriptQ_of_tData (hA : Late.IsE27 A) (h146 : Item146 A (lB A)) {X P 
   have hTX : T ≤ X := hTd.mem_t.prop.1.2
   have hAN : A ≤ Subgroup.normalizer ((T ⊓ Subgroup.normalizer (P : Set G) : Subgroup G) :
       Set G) :=
-    Late.le_normalizer_inf hTd.mem_t.prop.1.1.1.2.2
-      (hPd.norm_p.trans (Sec6.normalizer_le_normalizer_normalizer P))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTd.mem_t.prop.1.1.1.2.2
+      (hPd.norm_p.trans (normalizer_le_normalizer_normalizer P))
   have hUle : ⁅T ⊓ Subgroup.normalizer (P : Set G), A⁆ ≤ T ⊓ Subgroup.normalizer (P : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp hAN
   have hle : P ≤ delta A (lB A) (pPrimeCoreOf 3 X) :=
@@ -172,9 +175,9 @@ theorem coe_sup_eq_mul_of_mem_scriptQ (hA : Late.IsE27 A) (h146 : Item146 A (lB 
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
     hAK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
   have hKPR : K ≤ Subgroup.normalizer ((P ⊔ R : Subgroup G) : Set G) :=
-    Sec4.le_normalizer_of_subgroupOf_normal (sup_le hPK hRK) hn
+    le_normalizer_of_subgroupOf_normal (sup_le hPK hRK) hn
   have hZK : Z ≤ K := sup_le hPK hSK
-  have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := Sec14.le_normalizer_sup hPQ.1.2.2 hSQ.1.2.2
+  have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hPQ.1.2.2 hSQ.1.2.2
   have hP3 : IsPiSubgroup (piCompl 3) P := isPiSubgroup_piCompl_three_of_isPGroup Fact.out hp3 hP
   have hR3 : IsPiSubgroup (piCompl 3) R :=
     isPiSubgroup_piCompl_three_of_isPGroup Nat.prime_two (by norm_num) hR2
@@ -194,13 +197,13 @@ theorem coe_sup_eq_mul_of_mem_scriptQ (hA : Late.IsE27 A) (h146 : Item146 A (lB 
     rwa [heq] at hΔ
   set V := Z ⊓ R with hV
   have hZV : Z ≤ Subgroup.normalizer (V : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer (hZK.trans hKR)
-  have hAV : A ≤ Subgroup.normalizer (V : Set G) := Late.le_normalizer_inf hAZ hAR
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hZK.trans hKR)
+  have hAV : A ≤ Subgroup.normalizer (V : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAZ hAR
   have hSV : S ≤ Subgroup.normalizer (V : Set G) := le_sup_right.trans hZV
   have hV2 : IsPGroup 2 V := hR2.to_le inf_le_right
   have hVS : V ≤ S := by
     have hSVQ : S ⊔ V ∈ scriptQ A (lB A) :=
-      mem_scriptQ_of_le hZQ (sup_le le_sup_right inf_le_left) (Sec14.le_normalizer_sup
+      mem_scriptQ_of_le hZQ (sup_le le_sup_right inf_le_left) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
         hSQ.1.2.2 hAV)
     have hmem : S ⊔ V ∈ scriptQPi A (lB A) K (piOf 2) :=
       ⟨⟨hSVQ, sup_le hSK (inf_le_right.trans hRK)⟩,
@@ -222,7 +225,7 @@ theorem coe_sup_eq_mul_of_mem_scriptQ (hA : Late.IsE27 A) (h146 : Item146 A (lB 
     exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right ⟨hrZ, hr⟩)
   have hSN : S ≤ Subgroup.normalizer ((P ⊔ V : Subgroup G) : Set G) := by
     rw [hPVeq]
-    exact le_sup_right.trans (Late.le_normalizer_inf Subgroup.le_normalizer (hZK.trans hKPR))
+    exact le_sup_right.trans (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hZK.trans hKPR))
   have h := coe_sup_eq_mul_of_le_normalizer hVS (le_sup_left.trans hZV) hSN
   exact coe_sup_eq_mul_comm h
 
@@ -237,7 +240,7 @@ theorem inf_centralizer_pCoreOf_eq_bot {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
   have hV₀S : ⁅O, P⁆ ≤ S := (Subgroup.commutator_mono le_rfl hPX).trans hWS
   have hPV₀ : P ≤ Subgroup.normalizer ((⁅O, P⁆ : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_commutator (A := P) (hPX.trans hXO) Subgroup.le_normalizer
+    le_normalizer_commutator_of (H := P) (hPX.trans hXO) Subgroup.le_normalizer
   have hV₀ := le_pCoreOf_of_le hS hPS hV₀S hPV₀
   rw [eq_bot_iff, ← inf_centralizer_commutator_eq_bot hp2 hPX hP hX]
   exact inf_le_inf_left P (Subgroup.centralizer_le hV₀)
@@ -261,7 +264,7 @@ theorem facts_of_ctx152 {A : Subgroup G} {LB : Subgroup G → Subgroup G}
   have hX := hctx.mem_comp
   have hX3 : X = oPrimeResidualOf 3 X :=
     eq_oPrimeResidualOf_of_le (isPerfect_of_mem_thetaComponentsIn hX)
-      (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hctx.le_x hctx.mem_y4.2.1
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hctx.le_x hctx.mem_y4.2.1
       (isPerfect_of_mem_scriptY4 hctx.mem_y4) (ne_bot_of_mem_scriptY4 hctx.mem_y4)
   have hX0 : X = deltaZero A (lB A) X :=
     eq_deltaZero_of_bot hA hbot hctx.norm_x hX3 hctx.delta_x

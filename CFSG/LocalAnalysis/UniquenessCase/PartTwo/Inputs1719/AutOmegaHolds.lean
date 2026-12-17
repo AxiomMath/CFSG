@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.IsCyclicOfLeOfPRankLeOne
 public import CFSG.LieType.ChevTwo.OppCl.SmallGlue
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +99,7 @@ theorem k_19_13_autOmega_holds : K_19_13_autOmega := by
       intro γ hγ
       obtain ⟨δ, hδ, rfl⟩ := Subgroup.mem_map.mp hγ
       have hodd : Odd (orderOf δ) :=
-        CFSG.LieType.ChevTwo.OppCl.odd_orderOf_of_mem_isPGroup
+        odd_orderOf_of_mem_isPGroup
           Nat.prime_three (by norm_num) hQ hδ
       have hSC : CFSG.ComponentClassification.AutL2Facts.SimpleCentreless A :=
         ⟨hsimple, hcentral, hnt⟩
@@ -122,16 +123,16 @@ theorem k_19_13_autOmega_holds : K_19_13_autOmega := by
       rw [← map_pow, hβ3, map_one]
     have hf₁3 : f₁ ^ 3 = 1 := MulEquiv.ext fun a => by
       have := congrArg (fun γ : MulAut (A × A) => (γ (a, 1)).1) hα'3
-      simpa [CFSG.EvenSporadicStandard.Fin76b.pow_apply_pres hf] using this
+      simpa [pow_apply_pres hf] using this
     have hf₂3 : f₂ ^ 3 = 1 := MulEquiv.ext fun b => by
       have := congrArg (fun γ : MulAut (A × A) => (γ (1, b)).2) hα'3
-      simpa [CFSG.EvenSporadicStandard.Fin76b.pow_apply_pres hf] using this
+      simpa [pow_apply_pres hf] using this
     have hg₁3 : g₁ ^ 3 = 1 := MulEquiv.ext fun a => by
       have := congrArg (fun γ : MulAut (A × A) => (γ (a, 1)).1) hβ'3
-      simpa [CFSG.EvenSporadicStandard.Fin76b.pow_apply_pres hg] using this
+      simpa [pow_apply_pres hg] using this
     have hg₂3 : g₂ ^ 3 = 1 := MulEquiv.ext fun b => by
       have := congrArg (fun γ : MulAut (A × A) => (γ (1, b)).2) hβ'3
-      simpa [CFSG.EvenSporadicStandard.Fin76b.pow_apply_pres hg] using this
+      simpa [pow_apply_pres hg] using this
     have hf₁mem : f₁ ∈ R₁ := by
       have hmul : mulAutProdHom A A (f₁, f₂) = α' := by
         apply MulEquiv.ext
@@ -196,7 +197,7 @@ theorem k_19_13_autOmega_holds : K_19_13_autOmega := by
       center_eq_bot_of_isL2Square_or_isL2U3Product
         (Or.inr ⟨A, B, gA, gB, ⟨e⟩, hA, hB⟩)
     have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-      P22y.conj_injective_of_center_eq_bot hZ
+      conj_inj_of_center_bot hZ
     let InnX : Subgroup (MulAut X) :=
       CFSG.ComponentClassification.OuterAutomorphisms.inner X
     have hQle : Q ≤ (MulAut.conj : X →* MulAut X).range := by

@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3Sec29D4
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29C1
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D2
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -36,7 +39,7 @@ theorem FixesLayer.mono {v : G} {M : Subgroup G} {P P' : Subgroup G}
 
 theorem B_le_normalizer_Ly (h : Ctx29w G x K A B Q y y D J) :
     B ≤ normalizer ((Ly29 K y : Subgroup G) : Set G) := by
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, hyE⟩ := S3Sec29D2.exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, hyE⟩ := Ctx29w.exists_E h
   obtain ⟨hAB, hxB, -, hBel, -, -, hBeq⟩ := h.ext
   have hK : IsPCompIn 2 (centralizer ({x} : Set G)) K := h.circ.1.1.1.2.2
   have hBK : B ≤ normalizer (K : Set G) := by
@@ -45,11 +48,11 @@ theorem B_le_normalizer_Ly (h : Ctx29w G x K A B Q y y D J) :
     rw [hAE]
     refine sup_le (fun e he => Subgroup.le_normalizer (hEK he)) ?_
     rw [Subgroup.zpowers_le]
-    exact S3Theta52.mem_normalizer_of_le_centralizer hK.1
+    exact e16k_mem_normalizer hK.1
   have hBy := S3Sec29D2.B_le_centralizer_y h
   intro b hb
   exact S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer
-    (S3Ctx29Layer.mem_normalizer_inf_centralizer (hBK hb)
+    (fiveCyc_mem_normalizer_inf (hBK hb)
       (Subgroup.mem_centralizer_singleton_iff.1 (hBy hb)))
 
 theorem Q_le_centralizer_y (h : Ctx29w G x K A B Q y y D J) : Q ≤ centralizer ({y} : Set G) :=
@@ -59,11 +62,6 @@ theorem Q_le_centralizer_y (h : Ctx29w G x K A B Q y y D J) : Q ≤ centralizer 
 theorem Q_le_cSec_Ly (h : Ctx29w G x K A B Q y y D J) : Q ≤ cSec (Ly29 K y) := fun _ hq =>
   S3Ctx29Layer.mem_cSec_pLayerOf (Subgroup.mem_inf.1 (h.Q_syl.le hq)).2
     (Subgroup.mem_centralizer_singleton_iff.1 (Q_le_centralizer_y h hq))
-
-omit [Finite G] in
-theorem map_conj_centralizer {g : G} (hg : g ∈ centralizer ({y} : Set G)) :
-    (centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom = centralizer ({y} : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
 
 theorem conj_isPCompIn (hJ : IsPCompIn 2 (centralizer ({y} : Set G)) J) {g : G}
     (hg : g ∈ centralizer ({y} : Set G)) :

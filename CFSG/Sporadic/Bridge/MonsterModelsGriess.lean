@@ -37,12 +37,8 @@ theorem iso_griess_y443Derived_of_eq
     Iso .griess .y443Derived :=
   Iso.trans (⟨griessEquivGmatOfEq hG⟩ : Iso .griess .gmat) iso_y443Derived_gmat.symm
 
-theorem gmat_eq_griess :
-    CFSG.Monster.Generated.Gmat = CFSG.Monster.Griess.AutO :=
-  CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
-
 theorem iso_griess_y443Derived :
     Iso .griess .y443Derived :=
-  iso_griess_y443Derived_of_eq gmat_eq_griess
+  iso_griess_y443Derived_of_eq CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
 
 end CFSG.Blueprint.NativeSporadic.MonsterModel

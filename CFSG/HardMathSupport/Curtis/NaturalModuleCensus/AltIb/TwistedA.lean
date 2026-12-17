@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Shared
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.TwistedAPlus
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.TwistedACore
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedACore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -54,7 +55,7 @@ theorem altIbBarAt_twistedA {G : Type} [Group G] [Finite G] {p : ℕ} (hp57 : p 
         rw [← Subgroup.coe_pow, htp, map_one]
         rfl
       have h2 := ToralCensus.squarefree_minpoly_toLin_of_pow_eq_scalar (t : GL (Fin (r + 1)) K)
-        (m := p) (ToralCensus.natCast_ne_zero_of_odd_of_charTwo (hp.odd_of_ne_two hp2)) h1
+        (m := p) (cast_ne_zero_of_odd (hp.odd_of_ne_two hp2)) h1
       rwa [show ((Matrix.GeneralLinearGroup.toLin (t : GL (Fin (r + 1)) K) :
         Module.End K (Fin (r + 1) → K))) = Matrix.mulVecLin
           ((t : GL (Fin (r + 1)) K) : Matrix (Fin (r + 1)) (Fin (r + 1)) K) from

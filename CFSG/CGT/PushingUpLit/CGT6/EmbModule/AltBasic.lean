@@ -9,6 +9,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,8 +50,8 @@ theorem mem_closure_threeCycles_fix {n : ℕ} (x₀ : Fin n) (σ : Perm (Fin n))
     | mem c hc =>
       apply Subgroup.subset_closure
       refine ⟨?_, ?_⟩
-      · rw [← card_support_eq_three_iff, support_ofSubtype, Finset.card_map]
-        exact card_support_eq_three_iff.mpr hc
+      · rw [← card_supportFinset_eq_three_iff, supportFinset_ofSubtype, Finset.card_map]
+        exact card_supportFinset_eq_three_iff.mpr hc
       · exact ofSubtype_apply_of_not_mem c (by simp [p])
     | one => simp
     | mul a b _ _ ha hb => rw [map_mul]; exact Subgroup.mul_mem _ ha hb
@@ -149,25 +150,6 @@ theorem stab_hom_trivial {Γ : Type*} [Group Γ] {n : ℕ} (θ : Γ →* Perm (F
   have h1 := hχ (g * k⁻¹) k hx hk.1
   rw [inv_mul_cancel_right, hker _ hgk, hk.2, one_mul] at h1
   exact h1
-
-theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem zmod_two_swap (a b d : ZMod 2) (h : a = b + d) : b = a + d := by
-  revert a b d
-  decide
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod_two_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
-
-theorem multiplicative_zmod_two_sq (m : Multiplicative (ZMod 2)) : m ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, two_nsmul]
-  exact zmod_two_add_self _
 
 theorem cocycle_perm {Γ : Type*} [Group Γ] {n : ℕ} (hn : Odd n) (θ : Γ →* Perm (Fin n))
     (hev : ∀ g, θ g ∈ alternatingGroup (Fin n))
@@ -278,10 +260,10 @@ theorem prod_fvec {n : ℕ} (hn : Odd n) (v : ↥(coreMod n)) :
       Multiplicative.toAdd (v : PermMod n) x +
         (if y = x then Multiplicative.toAdd (v : PermMod n) x else 0) := by
     intro x
-    rcases zmod_two_cases (Multiplicative.toAdd (v : PermMod n) x) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd (v : PermMod n) x) with h | h
     · simp [h]
     · by_cases hy : y = x
-      · simp [h, hy, fvec, fvecAdd, zmod_two_one_add_one]
+      · simp [h, hy, fvec, fvecAdd, one_add_one_zmod_two]
       · simp [h, hy, fvec, fvecAdd]
   rw [Finset.sum_congr rfl (fun x _ => key x), Finset.sum_add_distrib, hv, zero_add]
   simp

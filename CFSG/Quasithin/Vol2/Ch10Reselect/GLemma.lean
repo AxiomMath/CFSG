@@ -39,46 +39,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10Reselect
 
 open scoped commutatorElement
-
-private lemma gl_comm_mul {G : Type*} [Group G] (k x y : G) :
-    ⁅k, x * y⁆ = ⁅k, x⁆ * (x * ⁅k, y⁆ * x⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-private lemma gl_comm_inv {G : Type*} [Group G] (k x : G) :
-    ⁅k, x⁻¹⁆ = x⁻¹ * ⁅k, x⁆⁻¹ * x := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutator_mem_sup {G : Type*} [Group G] {C P Q : Subgroup G} {k : G}
-    (hP : P ≤ Subgroup.normalizer (C : Set G)) (hQ : Q ≤ Subgroup.normalizer (C : Set G))
-    (h1 : ∀ x ∈ P, ⁅k, x⁆ ∈ C) (h2 : ∀ x ∈ Q, ⁅k, x⁆ ∈ C) :
-    ∀ x ∈ P ⊔ Q, ⁅k, x⁆ ∈ C := by
-  let T : Subgroup G :=
-    { carrier := {x | x ∈ Subgroup.normalizer (C : Set G) ∧ ⁅k, x⁆ ∈ C}
-      mul_mem' := by
-        rintro x y ⟨hx, hxC⟩ ⟨hy, hyC⟩
-        refine ⟨Subgroup.mul_mem _ hx hy, ?_⟩
-        rw [gl_comm_mul k x y]
-        exact C.mul_mem hxC ((Subgroup.mem_normalizer_iff.mp hx _).mp hyC)
-      one_mem' := ⟨Subgroup.one_mem _, by rw [commutatorElement_one_right]; exact C.one_mem⟩
-      inv_mem' := by
-        rintro x ⟨hx, hxC⟩
-        refine ⟨Subgroup.inv_mem _ hx, ?_⟩
-        rw [gl_comm_inv k x]
-        have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) _).mp (C.inv_mem hxC)
-        rwa [inv_inv] at h }
-  have hPT : P ≤ T := fun x hx => ⟨hP hx, h1 x hx⟩
-  have hQT : Q ≤ T := fun x hx => ⟨hQ hx, h2 x hx⟩
-  intro x hx
-  obtain ⟨-, hxC⟩ := sup_le hPT hQT hx
-  exact hxC
 
 theorem commutator_mem_of_sup_of_abelian {G : Type*} [Group G] {A U U' C : Subgroup G}
     [IsMulCommutative ↥A] {k : G} (hk : k ∈ Subgroup.normalizer (A : Set G))
@@ -100,7 +67,7 @@ theorem commutator_mem_of_sup_of_abelian {G : Type*} [Group G] {A U U' C : Subgr
         have hc : x * ⁅k, y⁆ = ⁅k, y⁆ * x := hcomm x hx _ (hcommA y hy)
         have hconj : x * ⁅k, y⁆ * x⁻¹ = ⁅k, y⁆ := by
           rw [hc, mul_inv_cancel_right]
-        rw [gl_comm_mul k x y, hconj]
+        rw [commutatorElement_mul_right' k x y, hconj]
         exact C.mul_mem hxC hyC
       one_mem' := ⟨A.one_mem, by rw [commutatorElement_one_right]; exact C.one_mem⟩
       inv_mem' := by
@@ -109,7 +76,7 @@ theorem commutator_mem_of_sup_of_abelian {G : Type*} [Group G] {A U U' C : Subgr
         have hc : x * ⁅k, x⁆⁻¹ = ⁅k, x⁆⁻¹ * x := hcomm x hx _ (A.inv_mem (hcommA x hx))
         have hid : x⁻¹ * ⁅k, x⁆⁻¹ * x = ⁅k, x⁆⁻¹ := by
           rw [mul_assoc, ← hc, inv_mul_cancel_left]
-        rw [gl_comm_inv k x, hid]
+        rw [commutatorElement_inv_right' k x, hid]
         exact C.inv_mem hxC }
   have hUT : U ≤ T := fun u hu => ⟨hUA hu, hU u hu⟩
   have hU'T : U' ≤ T := fun u hu => ⟨hU'A hu, hU' u hu⟩
@@ -123,27 +90,6 @@ theorem commutator_mem_of_sup_of_abelian {G : Type*} [Group G] {A U U' C : Subgr
   intro a ha
   obtain ⟨-, haC⟩ := hAT ha
   exact haC
-
-theorem mem_sup_of_le_normalizer {G : Type*} [Group G] {H K : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ c ∈ K, x = a * c := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ a ∈ H, ∃ c ∈ K, x = a * c}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, c, hc, rfl⟩ ⟨a', ha', c', hc', rfl⟩
-        have hc'' : a'⁻¹ * c * a'⁻¹⁻¹ ∈ K :=
-          (Subgroup.mem_normalizer_iff.mp (h (H.inv_mem ha')) c).mp hc
-        rw [inv_inv] at hc''
-        exact ⟨a * a', H.mul_mem ha ha', a'⁻¹ * c * a' * c', K.mul_mem hc'' hc', by group⟩
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, c, hc, rfl⟩
-        exact ⟨a⁻¹, H.inv_mem ha, a * c⁻¹ * a⁻¹,
-          (Subgroup.mem_normalizer_iff.mp (h ha) c⁻¹).mp (K.inv_mem hc), by group⟩ }
-  have hHT : H ≤ T := fun x hx => ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-  have hKT : K ≤ T := fun x hx => ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  obtain ⟨a, ha, c, hc, hxac⟩ := sup_le hHT hKT hx
-  exact ⟨a, ha, c, hc, hxac⟩
 
 theorem exists_odd_prime_dvd_of_ne_two_pow {n : ℕ} (hn : 0 < n) (h : ∀ j : ℕ, n ≠ 2 ^ j) :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ n := by

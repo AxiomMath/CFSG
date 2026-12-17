@@ -47,14 +47,6 @@ theorem ad_apply (a u : RootModule Tag.E6 R) : ad R a u = bracket R a u :=
 theorem formTensor_apply (a u : RootModule Tag.E6 R) : formTensor R a u = form R a u • a :=
   rfl
 
-theorem rootVec_eq_single {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) :
-    rootVec Tag.E6 R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
-theorem rootVec_eq_zero {β : Fin Tag.E6.rank → ℤ} (hβ : ¬IsRoot Tag.E6 β) :
-    rootVec Tag.E6 R β = 0 :=
-  dite_eq_right hβ
-
 theorem bracket_single (x y : Label Tag.E6) :
     bracket R (Finsupp.single x 1) (Finsupp.single y 1) = bracketLabel R x y := by
   simp [bracket]
@@ -94,7 +86,7 @@ theorem bracket_rootVec_rootVec {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot 
 theorem bracket_rootVec_rootVec_of_not {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
     (hβ : IsRoot Tag.E6 β) (h : β ≠ -α) (hs : ¬IsRoot Tag.E6 (α + β)) :
     bracket R (rootVec Tag.E6 R α) (rootVec Tag.E6 R β) = 0 := by
-  rw [bracket_rootVec_rootVec hα hβ h, rootVec_eq_zero hs]
+  rw [bracket_rootVec_rootVec hα hβ h, LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hs]
 
 theorem form_hVec_hVec (i j : Fin Tag.E6.rank) :
     form R (hVec Tag.E6 R i) (hVec Tag.E6 R j) = (Tag.E6.cartan i j : R) :=
@@ -104,13 +96,13 @@ theorem form_hVec_rootVec (i : Fin Tag.E6.rank) (α : Fin Tag.E6.rank → ℤ) :
     form R (hVec Tag.E6 R i) (rootVec Tag.E6 R α) = 0 := by
   by_cases hα : IsRoot Tag.E6 α
   · rw [rootVec_eq_single hα, hVec, form_single, formLabel]
-  · rw [rootVec_eq_zero hα, map_zero]
+  · rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hα, map_zero]
 
 theorem form_rootVec_hVec (α : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
     form R (rootVec Tag.E6 R α) (hVec Tag.E6 R i) = 0 := by
   by_cases hα : IsRoot Tag.E6 α
   · rw [rootVec_eq_single hα, hVec, form_single, formLabel]
-  · rw [rootVec_eq_zero hα, map_zero, LinearMap.zero_apply]
+  · rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hα, map_zero, LinearMap.zero_apply]
 
 theorem form_rootVec_neg {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
     (hα' : IsRoot Tag.E6 (-α)) :
@@ -124,7 +116,7 @@ theorem form_rootVec_rootVec {α β : Fin Tag.E6.rank → ℤ} (h : β ≠ -α) 
   · by_cases hβ : IsRoot Tag.E6 β
     · rw [rootVec_eq_single hα, rootVec_eq_single hβ, form_single, formLabel]
       exact ite_eq_right h
-    · rw [rootVec_eq_zero hβ, map_zero]
-  · rw [rootVec_eq_zero hα, map_zero, LinearMap.zero_apply]
+    · rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hβ, map_zero]
+  · rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hα, map_zero, LinearMap.zero_apply]
 
 end CFSG.Monster.B.Classical.E6Adjoint

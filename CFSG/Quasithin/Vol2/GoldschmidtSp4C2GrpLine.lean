@@ -11,10 +11,6 @@ open CFSG.QuasithinUnique.Setup.X7b (uElt_inj)
 
 variable {k : Type} [Field k]
 
-theorem sp4c2_isUpper_one : IsUpper (1 : antiSp k) := fun i j hij => by
-  change (1 : Matrix (Fin 4) (Fin 4) k) i j = 0
-  exact Matrix.one_apply_ne (ne_of_gt hij)
-
 theorem glMat_diag_mul_of_upper {x y : antiSp k} (hx : IsUpper x) (hy : IsUpper y) (i : Fin 4) :
     glMat ((x * y : antiSp k) : GL (Fin 4) k) i i =
       glMat (x : GL (Fin 4) k) i i * glMat (y : GL (Fin 4) k) i i :=
@@ -31,7 +27,7 @@ def diagPairs (I : Subgroup (antiSp k)) : Subgroup (kˣ × kˣ) where
     · rw [Prod.snd_mul, Units.val_mul, hp2, hq2, glMat_diag_mul_of_upper hxu hyu 0,
         glMat_diag_mul_of_upper hxu hyu 1]
       ring
-  one_mem' := ⟨1, I.one_mem, sp4c2_isUpper_one, by simp [glMat], by simp [glMat]⟩
+  one_mem' := ⟨1, I.one_mem, isUpper_one, by simp [glMat], by simp [glMat]⟩
   inv_mem' := by
     rintro p ⟨x, hx, hxu, hp1, hp2⟩
     have h0 : glMat ((x⁻¹ : antiSp k) : GL (Fin 4) k) 0 0 = (glMat (x : GL (Fin 4) k) 0 0)⁻¹ :=

@@ -46,18 +46,6 @@ theorem ggRootSupp_eq_pair {k : ℕ} {γ : Fin k → ℤ} (hγ : γ ∈ ggDRootS
   refine (Finset.eq_of_subset_of_card_le hsub ?_).symm
   omega
 
-theorem ggDDot_mem_range {k : ℕ} {γ δ : Fin k → ℤ} (hγ : γ ∈ ggDRootSet k)
-    (hδ : δ ∈ ggDRootSet k) : -2 ≤ ggDDot γ δ ∧ ggDDot γ δ ≤ 2 := by
-  obtain ⟨a, b, hab, ha, hb⟩ := ggDRootSet_exists_pair hγ
-  have hγa := ggDRootSet_sign hγ ha
-  have hγb := ggDRootSet_sign hγ hb
-  have hδa := ggDRootSet_apply hδ a
-  have hδb := ggDRootSet_apply hδ b
-  rw [ggDRootSet_dot_eq hγ hab ha hb δ]
-  rcases hγa with h1 | h1 <;> rcases hγb with h2 | h2 <;>
-  rcases hδa with h3 | h3 | h3 <;> rcases hδb with h4 | h4 | h4 <;>
-  rw [h1, h2, h3, h4] <;> norm_num
-
 theorem ggDDot_eq_or_of_ggRootSupp_eq {k : ℕ} {γ δ : Fin k → ℤ}
     (hγ : γ ∈ ggDRootSet k) (hδ : δ ∈ ggDRootSet k)
     (h : ggRootSupp γ = ggRootSupp δ) :
@@ -140,28 +128,6 @@ theorem ggDDot_ne_zero_of_sameSupp_orth_pair {k : ℕ} {γ δ η : Fin k → ℤ
   rw [gx, gy, dx, dy] at h1 <;> rw [gx, gy, ex, ey] at h2 <;>
   rw [dx, dy, ex, ey] <;> omega
 
-theorem ggIntCartan_zero_iff {Λ : Type} {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ}
-    (hC : GGIntCartan M C) {i j : Λ} (hij : i ≠ j) : C i j = 0 ↔ M i j = 2 := by
-  constructor
-  · intro h0
-    rcases hC.2 i j hij with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -, -⟩ | ⟨hm, h1, -, -⟩
-    · exact hm
-    · rw [h0] at h1
-      omega
-    · rw [h0, zero_mul] at h1
-      omega
-    · rw [h0, zero_mul] at h1
-      omega
-  · intro hm
-    rcases hC.2 i j hij with ⟨-, h1, -⟩ | ⟨h3, h1, -⟩ | ⟨h3, h1, -, -⟩ | ⟨h3, h1, -, -⟩
-    · exact h1
-    · rw [hm] at h3
-      omega
-    · rw [hm] at h3
-      omega
-    · rw [hm] at h3
-      omega
-
 theorem ggIntCartan_offdiag_eq_zero_or_neg_one {Λ : Type} {M : CoxeterMatrix Λ}
     {C : Matrix Λ Λ ℤ} (hC : GGIntCartan M C) {i j : Λ} (hij : i ≠ j)
     (hsymm : C i j = C j i) (hlo : -2 ≤ C i j) (hhi : C i j ≤ 2) :
@@ -193,8 +159,8 @@ theorem ggIntCartan_offdiag_of_gram {k : ℕ} {Λ : Type} {M : CoxeterMatrix Λ}
   intro i j hij
   have hsymm : C i j = C j i := by
     rw [← hgram i j, ← hgram j i, ggDDot_comm]
-  have hlo := (ggDDot_mem_range (hρ i) (hρ j)).1
-  have hhi := (ggDDot_mem_range (hρ i) (hρ j)).2
+  have hlo := (ggDDot_bounds (hρ i) (hρ j)).1
+  have hhi := (ggDDot_bounds (hρ i) (hρ j)).2
   refine ggIntCartan_offdiag_eq_zero_or_neg_one hC hij hsymm ?_ ?_
   · simpa [hgram i j] using hlo
   · simpa [hgram i j] using hhi
@@ -227,7 +193,7 @@ theorem exists_ggTwoCore {Λ : Type} [DecidableEq Λ] {k : ℕ} (supp : Λ → F
         have := Finset.card_le_card hsub
         omega
       have hTne : (S.erase i).Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
+        rw [← Finset.ne_empty_iff_nonempty]
         intro h0
         have hSeq : S = {i} := by
           refine Finset.eq_singleton_iff_unique_mem.mpr ⟨hi, fun z hz => ?_⟩
@@ -307,7 +273,7 @@ theorem exists_eq_ggRootSupp {k : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (fun i => ggRootSupp_card (hρ i)) Finset.univ hne hineq
   by_contra hcon
   push Not at hcon
-  apply ggResI_no_cycle hFT S (Finset.nonempty_iff_ne_empty.2 hSne)
+  apply ggResI_no_cycle hFT S (Finset.ne_empty_iff_nonempty.1 hSne)
   intro i hi
   obtain ⟨a, b, hab, ha, hb⟩ := ggDRootSet_exists_pair (hρ i)
   have hsuppi : ggRootSupp (ρ i) = {a, b} := ggRootSupp_eq_pair (hρ i) hab ha hb
@@ -575,7 +541,7 @@ theorem exists_fork_of_sameSupp {k : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq 
       have h2 := ggDDot_eq_or_of_ggRootSupp_eq (hρ i) (hρ j) hsuppij
       rw [hgram i j] at h2
       rcases h2 with h | h | h <;> omega
-  have hMij : M i j = 2 := (ggIntCartan_zero_iff hC hij).1 hCij0
+  have hMij : M i j = 2 := (l05nTn_cartan_eq_zero_iff hC hij).1 hCij0
   have hthird : ∃ m : Λ, m ≠ i ∧ m ≠ j := by
     by_contra h
     have hforall : ∀ m : Λ, m = i ∨ m = j := by
@@ -601,7 +567,7 @@ theorem exists_fork_of_sameSupp {k : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq 
     have hli : l ≠ i := hil.symm
     have hCil_ne : C i l ≠ 0 := by
       intro h0
-      exact hMil ((ggIntCartan_zero_iff hC hil).1 h0)
+      exact hMil ((l05nTn_cartan_eq_zero_iff hC hil).1 h0)
     have hlj : l ≠ j := by
       intro h
       apply hMil

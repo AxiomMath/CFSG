@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreDefs
 public import CFSG.GroupTheory.CoprimeSectionStability
 public import CFSG.Quasithin.EmptyFaithful.S1421QA16Cnt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -90,22 +94,6 @@ theorem isQ8D8_commutator_le_inf_centralizer {N : Subgroup G} (h : IsQ8D8 N) :
       _ = (a * b) * (a * b) * (a * a)⁻¹ * (b * b)⁻¹ := by group
   rw [hcalc]
   exact Z.mul_mem (Z.mul_mem hab2 ha2) hb2
-
-theorem pCore_alt5_eq_bot : CFSG.pCore 2 (alternatingGroup (Fin 5)) = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-    Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (α := Fin 5) (by simp))
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (CFSG.pCore 2 (alternatingGroup (Fin 5))) with h | h
-  · exact h
-  · exfalso
-    have hP : IsPGroup 2 (alternatingGroup (Fin 5)) := by
-      have hpc := CFSG.pCore_isPGroup (p := 2) (G := alternatingGroup (Fin 5))
-      rw [h] at hpc
-      exact hpc.of_equiv Subgroup.topEquiv
-    have : Group.IsNilpotent (alternatingGroup (Fin 5)) := hP.isNilpotent
-    exact Group.IsPerfect.not_isSolvable (alternatingGroup (Fin 5)) inferInstance
 
 theorem pCore_quotient_alt5_eq_bot {Q : Type*} [Group Q] [Finite Q]
     (hQ : Nonempty (Q ≃* alternatingGroup (Fin 5))) : CFSG.pCore 2 Q = ⊥ := by
@@ -324,12 +312,6 @@ theorem section_centralizer_le_of_perfect {K W : Subgroup G} (hperf : ⁅K, K⁆
       simpa using S.mul_mem hs (hV₀S hker)
     exact kmodel_fixingSubgroup_eq_top_contradiction hperf hWle hWq8 hKZ hZcentK hS_eq
 
-theorem isSimpleGroup_of_isAlt5 {Q : Type} [Group Q] (h : CFSG.Quasithin.IsAlt 5 Q) :
-    IsSimpleGroup Q := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
 theorem exists_orderOf_eq_five_of_alt5 {K W : Subgroup G}
     (hWle : W ≤ K) (hWq8 : IsQ8D8 W) [(W.subgroupOf K).Normal]
     (halt : CFSG.Quasithin.IsAlt 5 (↥K ⧸ W.subgroupOf K)) :
@@ -544,34 +526,6 @@ theorem isQ8D8_commutator_eq_inf_centralizer {N : Subgroup G} (h : IsQ8D8 N) :
     · exact h2
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hZcard, hcard])
 
-omit [Finite G] in
-theorem commutator_sup_eq_of_le_centralizer {Y Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.centralizer ((Y ⊔ Z : Subgroup G) : Set G)) :
-    ⁅Y ⊔ Z, Y ⊔ Z⁆ = ⁅Y, Y⁆ := by
-  have hYZ : ∀ a ∈ Y, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
-    Subgroup.mem_centralizer_iff.mp (hZ hb) a (Subgroup.mem_sup_left (T := Z) ha)
-  refine le_antisymm ?_ (Subgroup.commutator_mono le_sup_left le_sup_left)
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  obtain ⟨a1, ha1, a2, ha2, rfl⟩ :=
-    CFSG.GH74.Uniqueness.SU.SU5.mem_sup_of_commute hYZ ha
-  obtain ⟨b1, hb1, b2, hb2, rfl⟩ :=
-    CFSG.GH74.Uniqueness.SU.SU5.mem_sup_of_commute hYZ hb
-  have hca2 : ∀ t ∈ Y ⊔ Z, a2 * t = t * a2 := fun t ht =>
-    (Subgroup.mem_centralizer_iff.mp (hZ ha2) t ht).symm
-  have hcb2 : ∀ t ∈ Y ⊔ Z, b2 * t = t * b2 := fun t ht =>
-    (Subgroup.mem_centralizer_iff.mp (hZ hb2) t ht).symm
-  have h1 : ⁅a2, b1⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (hca2 b1 (Subgroup.mem_sup_left hb1))
-  have h2 : ⁅a2, b2⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (hca2 b2 (Subgroup.mem_sup_right hb2))
-  have h3 : ⁅a1, b2⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr
-      (hcb2 a1 (Subgroup.mem_sup_left (T := Z) ha1)).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_mul_right_eq_mul_conj, h1, h2, h3]
-  simpa using Subgroup.commutator_mem_commutator ha1 hb1
-
 private lemma invariant_subgroups_eq_le_center {Z Y : Subgroup G} (hZcard : Nat.card Z = 2)
     (hYZ : Y ≤ Z) : Y = ⊥ ∨ Y = Z := by
   have hdvd : Nat.card Y ∣ 2 := hZcard ▸ Subgroup.card_dvd_of_le hYZ
@@ -591,22 +545,11 @@ private lemma invariant_subgroups_eq_conj_mem_sup {K Y Z U : Subgroup G}
   intro k hk u hu
   rw [hUdef] at hu ⊢
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    CFSG.GH74.Uniqueness.SU.SU5.mem_sup_of_commute hYZU hu
+    mem_sup_of_comm hYZU hu
   have h1 : k * a * k⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (hYn hk) a).mp ha
   have h2 : k * b * k⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hZn hk) b).mp hb
   rw [show k * (a * b) * k⁻¹ = (k * a * k⁻¹) * (k * b * k⁻¹) by group]
   exact Subgroup.mul_mem_sup h1 h2
-
-omit [Finite G] in
-private lemma invariant_subgroups_eq_normalizer_of_conj_mem {K U : Subgroup G}
-    (h : ∀ k ∈ K, ∀ u ∈ U, k * u * k⁻¹ ∈ U) :
-    K ≤ Subgroup.normalizer (U : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  exact ⟨fun hu => h k hk u hu, fun hu => by
-    have hh := h k⁻¹ (K.inv_mem hk) (k * u * k⁻¹) hu
-    rwa [show k⁻¹ * (k * u * k⁻¹) * k⁻¹⁻¹ = u by group] at hh⟩
 
 omit [Finite G] in
 private lemma invariant_subgroups_eq_le_of_commutator_sup_eq {Y Z U E : Subgroup G}
@@ -614,7 +557,7 @@ private lemma invariant_subgroups_eq_le_of_commutator_sup_eq {Y Z U E : Subgroup
     (hZleU : Z ≤ Subgroup.centralizer (U : Set G)) : Y = E := by
   have hZleY : Z ≤ Y := by
     rw [← hEE, ← hUE, hUdef]
-    rw [commutator_sup_eq_of_le_centralizer (hUdef ▸ hZleU)]
+    rw [EvenBN.G2.ProductDecompAux.commutator_sup_central (hUdef ▸ hZleU)]
     exact Subgroup.commutator_le.mpr fun a ha b hb => by
       rw [commutatorElement_def]
       exact Y.mul_mem (Y.mul_mem (Y.mul_mem ha hb) (Y.inv_mem ha)) (Y.inv_mem hb)
@@ -728,17 +671,6 @@ private lemma invariant_subgroups_eq_conj_mem_T {K E U Z : Subgroup G}
     have hgoal : ⁅e, k * t * k⁻¹⁆ = k * ⁅k⁻¹ * e * k, t⁆ * k⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [hgoal]; exact h2
-
-omit [Finite G] in
-private lemma invariant_subgroups_eq_normalizer_T {K T : Subgroup G}
-    (h : ∀ k ∈ K, ∀ t ∈ T, k * t * k⁻¹ ∈ T) :
-    K ≤ Subgroup.normalizer (T : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  exact ⟨fun ht => h k hk t ht, fun ht => by
-    have hh := h k⁻¹ (K.inv_mem hk) (k * t * k⁻¹) ht
-    rwa [show k⁻¹ * (k * t * k⁻¹) * k⁻¹⁻¹ = t by group] at hh⟩
 
 private lemma invariant_subgroups_eq_centralizer_order_five {K E U Z : Subgroup G} {b : G}
     (hEq8 : IsQ8D8 E) (hZcard : Nat.card Z = 2)
@@ -891,7 +823,7 @@ private theorem invariant_subgroups_eq_contradiction_of_sup_ne {K E U Z : Subgro
     obtain ⟨htK, htU, htE⟩ := ht
     exact invariant_subgroups_eq_conj_mem_T hZcent hEn hUn_fwd k hk t htK htU htE
   have hTn : K ≤ Subgroup.normalizer (T : Set G) :=
-    invariant_subgroups_eq_normalizer_T hTn_fwd
+    le_normalizer_of_conj hTn_fwd
   exact invariant_subgroups_eq_bot_of_T hperf hEle hKZ hEE hZcard (fun t ht => ht) hEle_T
     hTn hbT hbK hbord hEq8.facts.1 hsimple
 
@@ -906,7 +838,7 @@ private theorem invariant_subgroups_eq_of_not_le_center {K E Y Z : Subgroup G}
     (hEE : ⁅E, E⁆ = Z) (hZE : Z ≤ E)
     (hYle : Y ≤ E) (hYn : K ≤ Subgroup.normalizer (Y : Set G)) (hYZ : ¬ Y ≤ Z) :
     Y = ⊥ ∨ Y = Z ∨ Y = E := by
-  rw [_root_.IsConcreteLE.le_iff] at hYZ
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hYZ
   push Not at hYZ
   obtain ⟨y, hyY, hyZ⟩ := hYZ
   set U : Subgroup G := Y ⊔ Z with hUdef
@@ -926,7 +858,7 @@ private theorem invariant_subgroups_eq_of_not_le_center {K E Y Z : Subgroup G}
   have hUn_fwd : ∀ k ∈ K, ∀ u ∈ U, k * u * k⁻¹ ∈ U :=
     invariant_subgroups_eq_conj_mem_sup hUdef hYZU hYn hZn
   have hUn : K ≤ Subgroup.normalizer (U : Set G) :=
-    invariant_subgroups_eq_normalizer_of_conj_mem hUn_fwd
+    le_normalizer_of_conj hUn_fwd
   by_cases hUE : U = E
   · exact Or.inr (Or.inr (invariant_subgroups_eq_le_of_commutator_sup_eq hUdef hUE hEE hZleU))
   · exfalso
@@ -1109,7 +1041,7 @@ theorem kmodel49 (hI : Inputs49) {K : Subgroup G}
   have hWalt : CFSG.Quasithin.IsAlt 5 (↥K ⧸ W.subgroupOf K) := by
     obtain ⟨e⟩ := hV₀alt
     exact ⟨(QuotientGroup.quotientMulEquivOfEq hWsub).trans e⟩
-  have hsimple : IsSimpleGroup (↥K ⧸ W.subgroupOf K) := isSimpleGroup_of_isAlt5 hWalt
+  have hsimple : IsSimpleGroup (↥K ⧸ W.subgroupOf K) := Quasithin.Vol2.Ch10.SecF.C10KH.isSimpleGroup_of_isAlt_five hWalt
   refine ⟨W, hWle, hWnormal, hWq8, hWpCore, ?_, ?_, ?_, ?_, ?_⟩
   · exact isQ8D8_card_inf_centralizer hWq8
   · exact commutator_eq_bot_of_isQ8D8_normal hWnormal hWq8

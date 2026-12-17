@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestThreeNorm
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestLift
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairBlock
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -182,10 +183,10 @@ theorem ggStdSubTwoTorusNormSmall_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [
           _ = s⁻¹ * y * s := (a' : MulAut L').symm_apply_apply _
       rwa [h2] at h1
   set D := E.map ψ with hD
-  have hEq : CFSG.IsQuasisimple E := (isQuasisimple_iff _).mp hEcomp'.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hEcomp'.2.2
   have hEperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 hEq.1
   have hDq : CFSG.IsQuasisimple D :=
-    (isQuasisimple_iff _).mp (SURepair.isQuasisimple_map_of_isQuasisimple hker hEq)
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp (SURepair.isQuasisimple_map_of_isQuasisimple hker hEq)
   have hDC : D ≤ Subgroup.centralizer ({χ a₀} : Set R) := by
     rintro _ ⟨e, he, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hEcomp'.1 he)

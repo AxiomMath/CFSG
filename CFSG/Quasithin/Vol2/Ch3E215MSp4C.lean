@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E215MSp4B
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,28 +12,6 @@ variable {G : Type} [Group G] {P Z : Subgroup G}
 theorem normal_subgroupOf (hZP : Z ≤ P) (hc : ∀ z ∈ Z, ∀ p ∈ P, p * z * p⁻¹ = z) :
     (Z.subgroupOf P).Normal :=
   (Subgroup.normal_subgroupOf_iff hZP).2 fun z p hz hp => by rw [hc z hz p hp]; exact hz
-
-theorem map_normalizerMonoidHom {l : G} (hlP : l ∈ Subgroup.normalizer (P : Set G))
-    (hlZ : l ∈ Subgroup.normalizer (Z : Set G)) :
-    (Z.subgroupOf P).map (P.normalizerMonoidHom ⟨l, hlP⟩ : ↥P →* ↥P) = Z.subgroupOf P := by
-  ext q
-  constructor
-  · rintro ⟨q', hq', rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hq'
-    rw [Subgroup.mem_subgroupOf]
-    exact (hlZ _).mp hq'
-  · intro hq
-    rw [Subgroup.mem_subgroupOf] at hq
-    have hq1 : l⁻¹ * (q : G) * l ∈ P := by
-      have := (Subgroup.inv_mem _ hlP (q : G)).mp q.2
-      simpa using this
-    refine ⟨⟨l⁻¹ * q * l, hq1⟩, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      have := (Subgroup.inv_mem _ hlZ (q : G)).mp hq
-      simpa using this
-    · apply Subtype.ext
-      show l * (l⁻¹ * (q : G) * l) * l⁻¹ = q
-      group
 
 variable [(Z.subgroupOf P).Normal]
 

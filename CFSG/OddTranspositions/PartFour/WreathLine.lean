@@ -5,6 +5,7 @@ public import CFSG.OddTranspositions.PartFour.SeventeenFourSp
 public import CFSG.OddTranspositions.PartFour.SideConditions
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenCls
 public import CFSG.CGT.Timmesfeld75.L2Real
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -538,7 +539,7 @@ theorem wreathLine_sl2_eq_one_of_entries (y : Matrix.SpecialLinearGroup (Fin 2) 
   have hs : y 1 1 * y 1 1 = 1 := by simpa [hq, hr] using h11
   have hp1 : y 0 0 = 1 := CharTwo.sq_inj.mp (by rw [sq, one_pow]; exact hp)
   have hs1 : y 1 1 = 1 := CharTwo.sq_inj.mp (by rw [sq, one_pow]; exact hs)
-  apply CFSG.CGT.Timmesfeld75.sl2_ext <;>
+  apply SL_ext_entries <;>
     simp [hp1, hs1, hq, hr, CFSG.CGT.Timmesfeld75.one_apply_00,
       CFSG.CGT.Timmesfeld75.one_apply_01, CFSG.CGT.Timmesfeld75.one_apply_10,
       CFSG.CGT.Timmesfeld75.one_apply_11]
@@ -824,11 +825,11 @@ theorem false_of_isWreathTransposition (h89 : PartThree.Lemma8_9)
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) f m s) : False := by
   have hn3 : ¬ ∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ) := by
     obtain ⟨v, hv, w, hw, hk⟩ :=
-      exists_pow_ne_one_of_isWreathTransposition (center_eq_bot_quotient_H hC) hsw
+      exists_pow_ne_one_of_isWreathTransposition (PartThree.center_Hbar_eq_bot hC) hsw
     rw [← imageClass_eq_setOf_isConj hC hs] at hv hw
     exact not_threeTransp_of_pow_ne_one hC hv hw hk
   obtain ⟨v, hv, w, hw, hvw, hne, h2⟩ :=
-    exists_lineMem_ncard_le_two_of_isWreathTransposition (center_eq_bot_quotient_H hC) hm hsw
+    exists_lineMem_ncard_le_two_of_isWreathTransposition (PartThree.center_Hbar_eq_bot hC) hm hsw
   rw [← imageClass_eq_setOf_isConj hC hs] at hv hw hne h2
   exact false_of_ncard_perpMem_lineMem_le_two h89 h113 hC hrad hW hn3 hMZ hv hw hvw hne h2
 

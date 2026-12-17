@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec3EightPair
 public import CFSG.CGT.Timmesfeld75.L2FixedSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Open
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] {T T₁ S : Subgroup G} {a b : G}
-
-theorem eq_one_of_odd_orderOf_of_mem {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf (p := 2)).1 hS ⟨x, hx⟩
-  have hk' : orderOf x = 2 ^ k := by rw [← Subgroup.orderOf_mk x hx]; exact hk
-  rw [hk'] at hodd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_pow.2 ⟨even_two, hk0⟩)
-  exact orderOf_eq_one_iff.1 (by rw [hk', hk0, pow_zero])
 
 theorem commutator_centralizes_aux {y f l m m' : G} (F1 : y * l * y⁻¹ = m * l)
     (F2 : y⁻¹ * l * y = m' * l) (F3 : y * m' * y⁻¹ = m') (F4 : f * m' * f⁻¹ = m')
@@ -93,7 +84,7 @@ theorem normIn_le_cfgM [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInput
     (by rw [conjSubgroup_one]; exact heT₁) heN hf hfN
   have hSmem : e * (a * e * a⁻¹) ∈ S :=
     S.mul_mem (h.hL₁S he) (S.mul_mem (S.mul_mem h.haS (h.hL₁S he)) (S.inv_mem h.haS))
-  have h1 := eq_one_of_odd_orderOf_of_mem h.two hSmem hodd
+  have h1 := Quasithin.F53Push.eq_one_of_odd_of_mem h.two hSmem hodd
   have hfe : a * e * a⁻¹ = e⁻¹ := eq_inv_of_mul_eq_one_right h1
   have hfT₁ : a * e * a⁻¹ ∈ T₁ := by
     rw [hfe]
@@ -275,7 +266,7 @@ theorem commute_T_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassI
     calc e' = e * (e⁻¹ * e') := by group
       _ = e := by rw [hmem, mul_one]
   subst hee
-  have hL := isElemAbelian_of_le h.sec.cfg.wc.1 (normIn_le T T₁)
+  have hL := Quasithin.S153D.isElemAbelian_mono_152 h.sec.cfg.wc.1 (normIn_le T T₁)
   have := IsTransv.mul_mul_comm hL (h.sec.cfg.isTransv_of_mem_normIn he) h.ha.transv ht
   have e2 : e' * (a * e' * a⁻¹) = e' * a * (e' * a) := by rw [hai]; group
   rw [e2]
@@ -291,9 +282,9 @@ theorem conj_eq_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInp
   have hUX : conjSubgroup g T₁ ≤ T₁ ⊔ conjSubgroup a T₁ :=
     conjSubgroup_le_of_le_of_mem le_sup_left hg
   have hUp : IsPGroup 2 (conjSubgroup g T₁) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup h.sec.cfg.wc₁.1 g)
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup h.sec.cfg.wc₁.1 g)
   have hNp : IsPGroup 2 (cfgM T₁ (conjSubgroup a T₁)) :=
-    isPGroup_two_of_isElemAbelian hS2.cfg.isElemAbelian_cfgM
+    Quasithin.G92.isPGroup_two_of_elem hS2.cfg.isElemAbelian_cfgM
   have hV : IsPGroup 2 ↥(conjSubgroup g T₁ ⊔ cfgM T₁ (conjSubgroup a T₁)) :=
     hUp.to_sup_of_normal_right' hNp (hUX.trans hS2.cfg.le_normalizer_cfgM)
   have haU : conjSubgroup a (conjSubgroup g T₁) = conjSubgroup g T₁ := by
@@ -316,7 +307,7 @@ theorem conj_eq_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInp
       le_inf (conjSubgroup_mono (normIn_le T₁ T)) (by
         rw [← hMg]
         exact conjSubgroup_mono le_sup_left)
-    rw [h0, le_bot_iff, conjSubgroup_eq_bot_iff] at hle
+    rw [h0, le_bot_iff, LargeExtraspecial.S8.conjSubgroup_eq_bot_iff] at hle
     exact h.sec.cfg.ne₁ hle
   have hWa : ∀ w ∈ conjSubgroup g T₁ ⊓ (normIn T₁ T ⊔ conjSubgroup a (normIn T₁ T)),
       a * w * a⁻¹ ∈ conjSubgroup g T₁ ⊓ (normIn T₁ T ⊔ conjSubgroup a (normIn T₁ T)) := by
@@ -328,7 +319,7 @@ theorem conj_eq_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInp
       exact conj_mem_conjSubgroup a hw.2
   have hWp : IsPGroup 2 ↥(conjSubgroup g T₁ ⊓
       (normIn T₁ T ⊔ conjSubgroup a (normIn T₁ T))) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_of_le
+    Quasithin.G92.isPGroup_two_of_elem (Quasithin.S153D.isElemAbelian_mono_152
       (isElemAbelian_conjSubgroup h.sec.cfg.wc₁.1 g) inf_le_left)
   obtain ⟨w, hwW, hw1, hwa⟩ := exists_fixed_ne_one_of_involution hWne hWp h.aa hWa
   have hwT : ∀ t ∈ T, t * w = w * t := fun t ht =>

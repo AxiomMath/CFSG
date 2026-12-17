@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AltPerm
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18HS
 public import CFSG.Quasithin.EmptyFaithful.T1531In68b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_sThree_pair_of_iso {Y : Type} [Group Y] [Finite Y] {S : Subgroup 
     {U P₀ P₁ : Subgroup Γ} (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤)
     (h₀ : IsSThreeOver U P₀) (h₁ : IsSThreeOver U P₁) (hgen : P₀ ⊔ P₁ = ⊤) :
     ∃ Q₀ Q₁ : Subgroup Y, IsSThreeOver S Q₀ ∧ IsSThreeOver S Q₁ ∧ Q₀ ⊔ Q₁ = ⊤ := by
-  obtain ⟨ψ, hψ⟩ := CFSG.Quasithin.Stellmacher.L3YC.Row18.exists_equiv_sylow hU e hS
+  obtain ⟨ψ, hψ⟩ := Quasithin.S151S9U.exists_equiv_map_eq_sylow hU e hS
   have hcU : Nat.card U = Nat.card S := by
     rw [← hψ, Subgroup.card_map_of_injective ψ.injective]
   have hmemU : ∀ x : Γ, x ∈ U ↔ ψ.symm x ∈ S := fun x => by
@@ -156,9 +157,9 @@ theorem relStab_blkX6_alt_not_le_normalizer :
         Subgroup ↥(alternatingGroup (Fin 6))) : Set ↥(alternatingGroup (Fin 6))) := by
   intro h
   have hgA : (swap (0 : Fin 6) 1 * swap 0 2 : Perm (Fin 6)) ∈ alternatingGroup (Fin 6) :=
-    mem_alt_swap_mul_swap (by decide) (by decide)
+    swap_mul_swap_mem_alternatingGroup (by decide) (by decide)
   have huA : (swap (0 : Fin 6) 1 * swap 4 5 : Perm (Fin 6)) ∈ alternatingGroup (Fin 6) :=
-    mem_alt_swap_mul_swap (by decide) (by decide)
+    swap_mul_swap_mem_alternatingGroup (by decide) (by decide)
   have hgX : (swap (0 : Fin 6) 1 * swap 0 2 : Perm (Fin 6)) ∈ relStab blkX6 := by decide +kernel
   have huU : (swap (0 : Fin 6) 1 * swap 4 5 : Perm (Fin 6)) ∈ relStab blkX6 ⊓ relStab blkY6 :=
     Subgroup.mem_inf.2 ⟨by decide +kernel, by decide +kernel⟩
@@ -179,10 +180,10 @@ theorem relStab_blkY6_alt_not_le_normalizer :
   intro h
   have hgA : (swap (0 : Fin 6) 4 * swap 0 2 * (swap 1 5 * swap 1 3) : Perm (Fin 6)) ∈
       alternatingGroup (Fin 6) :=
-    (alternatingGroup (Fin 6)).mul_mem (mem_alt_swap_mul_swap (by decide) (by decide))
-      (mem_alt_swap_mul_swap (by decide) (by decide))
+    (alternatingGroup (Fin 6)).mul_mem (swap_mul_swap_mem_alternatingGroup (by decide) (by decide))
+      (swap_mul_swap_mem_alternatingGroup (by decide) (by decide))
   have huA : (swap (0 : Fin 6) 2 * swap 1 3 : Perm (Fin 6)) ∈ alternatingGroup (Fin 6) :=
-    mem_alt_swap_mul_swap (by decide) (by decide)
+    swap_mul_swap_mem_alternatingGroup (by decide) (by decide)
   have hgY : (swap (0 : Fin 6) 4 * swap 0 2 * (swap 1 5 * swap 1 3) : Perm (Fin 6)) ∈
       relStab blkY6 := by decide +kernel
   have huU : (swap (0 : Fin 6) 2 * swap 1 3 : Perm (Fin 6)) ∈ relStab blkX6 ⊓ relStab blkY6 :=

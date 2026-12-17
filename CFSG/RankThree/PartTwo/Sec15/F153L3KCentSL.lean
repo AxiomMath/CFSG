@@ -4,6 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec3.Sims321Transv
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.HadamardMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -13,14 +21,6 @@ section Cube
 open scoped MatrixGroups Matrix
 open Matrix
 open CFSG.LargeExtraspecial
-
-theorem cayley_hamilton_fin_three {R : Type*} [CommRing R] (M : Matrix (Fin 3) (Fin 3) R) :
-    M ^ 3 - Matrix.trace M • M ^ 2 + Matrix.trace (Matrix.adjugate M) • M
-      - M.det • (1 : Matrix (Fin 3) (Fin 3) R) = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three, Matrix.trace_fin_three,
-      Matrix.det_fin_three, Matrix.adjugate_fin_three] <;> ring
 
 theorem smul_sub_eq_zero_of_cayley {F : Type} [Field F] (M : Matrix (Fin 3) (Fin 3) F)
     (hCH : 1 - Matrix.trace M • M ^ 2 + Matrix.trace M • M - 1 = 0) :
@@ -63,26 +63,6 @@ theorem trace_eq_zero_of_cube_eq_one {F : Type} [Field F]
       exact hMM'
     exact absurd (mul_left_cancel hYY) hY1
 
-theorem tv_mul_self_of_char_two {F : Type} [Field F] [CharP F 2] {u φ : Fin 3 → F}
-    (h : φ ⬝ᵥ u = 0) : A2Mod.tv u φ * A2Mod.tv u φ = 1 := by
-  have h2 : φ + φ = 0 := by
-    funext i
-    exact CharTwo.add_self_eq_zero (φ i)
-  rw [A2Mod.tv_mul_tv_left h h, h2, A2Mod.tv_zero_right]
-
-theorem add_self_zero_matrix {F : Type} [Field F] [CharP F 2] (M : Matrix (Fin 3) (Fin 3) F) :
-    M + M = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (M i j)
-
-theorem vmv_AA {F : Type} [Field F] {v ψ : Fin 3 → F} (hψv : ψ ⬝ᵥ v = 0) :
-    vecMulVec v ψ * vecMulVec v ψ = 0 := by
-  rw [vecMulVec_mul_vecMulVec, hψv, zero_smul, vecMulVec_zero]
-
-theorem vmv_BB {F : Type} [Field F] {u φ : Fin 3 → F} (hφu : φ ⬝ᵥ u = 0) :
-    vecMulVec u φ * vecMulVec u φ = 0 := by
-  rw [vecMulVec_mul_vecMulVec, hφu, zero_smul, vecMulVec_zero]
-
 theorem vmv_ABA {F : Type} [Field F] {u v φ ψ : Fin 3 → F}
     (hab : (ψ ⬝ᵥ u) * (φ ⬝ᵥ v) = 1) :
     vecMulVec v ψ * vecMulVec u φ * vecMulVec v ψ = vecMulVec v ψ := by
@@ -101,19 +81,9 @@ theorem braid_matrix {F : Type} [Field F] [CharP F 2] {u φ v ψ : Fin 3 → F}
     rw [mul_comm]
     exact hab
   simp only [add_mul, mul_add, one_mul, mul_one]
-  linear_combination (norm := module) add_self_zero_matrix (vecMulVec v ψ)
-    - add_self_zero_matrix (vecMulVec u φ) + vmv_AA hψv - vmv_BB hφu
+  linear_combination (norm := module) add_self_matrix (vecMulVec v ψ)
+    - add_self_matrix (vecMulVec u φ) + vecMulVec_mul_self hψv - vecMulVec_mul_self hφu
     + vmv_ABA hab - vmv_BAB hab'
-
-theorem cube_of_braid {G : Type*} [Group G] {τ ξ : G} (hτ : τ * τ = 1) (hξ : ξ * ξ = 1)
-    (hb : τ * ξ * τ = ξ * τ * ξ) : (τ * ξ) ^ 3 = 1 := by
-  have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ
-  have hξi : ξ⁻¹ = ξ := inv_eq_of_mul_eq_one_right hξ
-  have h1 : (τ * ξ) ^ 3 = (τ * ξ * τ) * (ξ * τ * ξ) := by
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have h2 : (ξ * τ * ξ) * (ξ * τ * ξ) = 1 := by
-    rw [mul_eq_one_iff_eq_inv, _root_.mul_inv_rev, _root_.mul_inv_rev, hξi, hτi, mul_assoc]
-  rw [h1, hb, h2]
 
 theorem braid_tv {F : Type} [Field F] [CharP F 2] {u φ v ψ : Fin 3 → F}
     (hφu : φ ⬝ᵥ u = 0) (hψv : ψ ⬝ᵥ v = 0) (hab : (ψ ⬝ᵥ u) * (φ ⬝ᵥ v) = 1) :
@@ -160,7 +130,7 @@ theorem cube_iff_of_tv {F : Type} [Field F] [CharP F 2] {u φ v ψ : Fin 3 → F
     have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
     linear_combination -hT + hs - hψv - hφu - 2 * h2
   · intro hab
-    refine ⟨cube_of_braid hτ hξ (braid_tv hφu hψv hab), ?_⟩
+    refine ⟨pow_three_of_braid hτ hξ (braid_tv hφu hψv hab), ?_⟩
     intro heq
     have hx : (A2Mod.tv u φ : Matrix (Fin 3) (Fin 3) F) *ᵥ u =
         (A2Mod.tv v ψ : Matrix (Fin 3) (Fin 3) F) *ᵥ u := by
@@ -183,16 +153,6 @@ end Cube
 section PGL
 open scoped MatrixGroups Matrix
 open CFSG.LargeExtraspecial
-
-theorem kpgl_add_self {F : Type} [Field F] [CharP F 2] (ψ : Fin 3 → F) : ψ + ψ = 0 := by
-  funext i
-  rw [Pi.add_apply, Pi.zero_apply]
-  first
-    | rw [← two_mul, CharTwo.two_eq_zero, zero_mul]
-
-theorem kpgl_tv_mul_self {F : Type} [Field F] [CharP F 2] {v ψ : Fin 3 → F}
-    (h : ψ ⬝ᵥ v = 0) : A2Mod.tv v ψ * A2Mod.tv v ψ = 1 := by
-  rw [A2Mod.tv_mul_tv_left h h, kpgl_add_self, A2Mod.tv_zero_right]
 
 theorem kpgl_common_kernel {F : Type} [Field F] (ψ φ : Fin 3 → F) :
     ∃ w : Fin 3 → F, w ≠ 0 ∧ ψ ⬝ᵥ w = 0 ∧ φ ⬝ᵥ w = 0 := by
@@ -262,7 +222,7 @@ public theorem orderOf_toPGL_mul_eq_three_iff {F : Type} [Field F] [CharP F 2]
     induction k with
     | zero => rw [pow_zero, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
     | succ k ih => rw [pow_succ, A2Mod.sl_mulVec_mul, hyw, ih]
-  have hτ : A2Mod.tv v ψ * A2Mod.tv v ψ = 1 := kpgl_tv_mul_self hψv
+  have hτ : A2Mod.tv v ψ * A2Mod.tv v ψ = 1 := tv_mul_self_of_char_two hψv
   have hτinv : (A2Mod.tv v ψ)⁻¹ = A2Mod.tv v ψ := inv_eq_of_mul_eq_one_right hτ
   have hy1 : A2Mod.tv v ψ * A2Mod.tv u φ = 1 ↔ A2Mod.tv u φ = A2Mod.tv v ψ := by
     rw [mul_eq_one_iff_inv_eq, hτinv]
@@ -292,16 +252,6 @@ section Std
 open scoped MatrixGroups Matrix
 open Matrix CFSG.LargeExtraspecial CFSG.RankThree.PartTwo.Sec3.Sims321
 
-theorem char2_two {F : Type} [Field F] [CharP F 2] : (2 : F) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero F 2
-theorem tv_involution {F : Type} [Field F] [CharP F 2] {u φ : Fin 3 → F} (h : φ ⬝ᵥ u = 0) :
-    A2Mod.tv u φ * A2Mod.tv u φ = 1 := by
-  have h2 : φ + φ = 0 := by
-    funext i
-    show φ i + φ i = 0
-    linear_combination (φ i) * (char2_two (F := F))
-  rw [A2Mod.tv_mul_tv_left h h, h2, A2Mod.tv_zero_right]
-
 theorem dot_e1_e0 {F : Type} [Field F] :
     (Pi.single 1 1 : Fin 3 → F) ⬝ᵥ (Pi.single 0 1 : Fin 3 → F) = 0 := by
   simp [dotProduct, Pi.single_apply]
@@ -319,12 +269,12 @@ theorem tau0_ne_one {F : Type} [Field F] :
 theorem tau0_cube {F : Type} [Field F] [CharP F 2] :
     (A2Mod.tv (Pi.single 0 1 : Fin 3 → F) (Pi.single 1 1)) ^ 3 =
       A2Mod.tv (Pi.single 0 1 : Fin 3 → F) (Pi.single 1 1) := by
-  rw [pow_three, tv_involution (dot_e1_e0 (F := F)), mul_one]
+  rw [pow_three, tv_mul_self_of_char_two (dot_e1_e0 (F := F)), mul_one]
 
 theorem exists_tv_of_involution' {F : Type} [Field F] [CharP F 2] {ξ : SL(3,F)}
     (hξ : ξ * ξ = 1) (hξ1 : ξ ≠ 1) :
     ∃ u φ : Fin 3 → F, u ≠ 0 ∧ φ ≠ 0 ∧ φ ⬝ᵥ u = 0 ∧ ξ = A2Mod.tv u φ := by
-  have hτ := tv_involution (dot_e1_e0 (F := F))
+  have hτ := tv_mul_self_of_char_two (dot_e1_e0 (F := F))
   obtain ⟨h, hh⟩ := exists_conj_eq_of_involution _ _ hτ tau0_ne_one hξ hξ1
   rw [A2Mod.conj_tv] at hh
   refine ⟨(h : Matrix (Fin 3) (Fin 3) F) *ᵥ (Pi.single 0 1 : Fin 3 → F),
@@ -349,11 +299,11 @@ theorem par_dot {F : Type} [Field F] [CharP F 2] (a c d : F) :
       1 * a + (a + d * c) * 1 + d * c := by
     simp [dotProduct, Fin.sum_univ_three]
   rw [e]
-  linear_combination (a + d * c) * (char2_two (F := F))
+  linear_combination (a + d * c) * (GF2n.Smith81.seg_two (K := F))
 
 theorem par_mul_self {F : Type} [Field F] [CharP F 2] (a c d : F) :
     parTv a c d * parTv a c d = 1 :=
-  tv_involution (par_dot a c d)
+  tv_mul_self_of_char_two (par_dot a c d)
 
 theorem par_cube {F : Type} [Field F] [CharP F 2] (a c d : F) :
     (A2Mod.tv (Pi.single 0 1 : Fin 3 → F) (Pi.single 1 1) * parTv a c d) ^ 3 = 1 ∧
@@ -389,7 +339,7 @@ theorem tv_eq_parTv {F : Type} [Field F] [CharP F 2] {u φ : Fin 3 → F} (hu1 :
     simp [dotProduct, Fin.sum_univ_three]
   have h1 : φ 1 = u 0 + φ 2 * u 2 := by
     rw [hexp, hφ0, hu1] at hφu
-    linear_combination hφu - (u 0 + φ 2 * u 2) * (char2_two (F := F))
+    linear_combination hφu - (u 0 + φ 2 * u 2) * (GF2n.Smith81.seg_two (K := F))
   have hφ : φ = ![1, u 0 + φ 2 * u 2, φ 2] := by
     funext i
     fin_cases i <;> simp [hφ0, h1]
@@ -454,18 +404,6 @@ theorem card_partners_sl_std {F : Type} [Field F] [Finite F] [CharP F 2] :
 end Std
 
 section Trans
-
-theorem eq_one_of_pow_two_of_odd {Z : Type} [Group Z] [Finite Z] (hZ : Odd (Nat.card Z))
-    {z : Z} (h : z ^ 2 = 1) : z = 1 := by
-  have h2 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  have hn : orderOf z ∣ Nat.card Z := orderOf_dvd_natCard z
-  rw [← orderOf_eq_one_iff]
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h1 | h1
-  · exact h1
-  · exfalso
-    rw [h1] at hn
-    obtain ⟨k, hk⟩ := hZ
-    omega
 
 theorem exists_involution_lift_of_cover {M T : Type} [Group M] [Finite M] [Group T] (π : M →* T)
     (hπ : Function.Surjective π) (_hker : π.ker ≤ Subgroup.center M) (hodd : Odd (Nat.card π.ker))
@@ -594,14 +532,6 @@ theorem ker_piSL (F : Type) [Field F] : (piSL F).ker = Subgroup.center SL(3, F) 
   rw [piSL, MonoidHom.ker_codRestrict]
   exact Matrix.SpecialLinearGroup.toPGL_ker
 
-theorem pow_three_eq_one_of_mem_center {F : Type} [Field F] {g : SL(3, F)}
-    (hg : g ∈ Subgroup.center SL(3, F)) : g ^ 3 = 1 := by
-  obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have h : ((g ^ 3 : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-    rw [Matrix.SpecialLinearGroup.coe_pow, ← hrg, ← map_pow, hr3, map_one]
-  exact Subtype.ext h
-
 theorem odd_card_center_sl (F : Type) [Field F] [Finite F] :
     Odd (Nat.card (Subgroup.center SL(3, F))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -611,7 +541,7 @@ theorem odd_card_center_sl (F : Type) [Field F] [Finite F] :
     · exact even_iff_two_dvd.1 he
     · exact absurd ho hodd
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center SL(3, F)) 2 h2
-  have h3 : (g : SL(3, F)) ^ 3 = 1 := pow_three_eq_one_of_mem_center g.2
+  have h3 : (g : SL(3, F)) ^ 3 = 1 := QuasithinUnique.Setup.Family.center_cube g.2
   have h4 : orderOf (g : SL(3, F)) ∣ 3 := orderOf_dvd_of_pow_eq_one h3
   rw [Subgroup.orderOf_coe, hg] at h4
   omega
@@ -629,7 +559,7 @@ theorem card_partners_sl {F : Type} [Field F] [Finite F] [CharP F 2] (τ : SL(3,
   set τ0 : SL(3, F) := A2Mod.tv (Pi.single 0 1) (Pi.single 1 1) with hτ0
   have hdot : (Pi.single 1 1 : Fin 3 → F) ⬝ᵥ (Pi.single 0 1 : Fin 3 → F) = 0 := by
     simp [dotProduct, Pi.single_apply]
-  have hτ0sq : τ0 * τ0 = 1 := tv_involution hdot
+  have hτ0sq : τ0 * τ0 = 1 := tv_mul_self_of_char_two hdot
   have hτ01 : τ0 ≠ 1 := by
     intro h
     have h1 := congrArg (fun g : SL(3, F) =>

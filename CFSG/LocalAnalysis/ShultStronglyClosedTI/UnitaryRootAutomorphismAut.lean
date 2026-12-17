@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphismCoord
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -25,15 +26,6 @@ theorem eq_mul_or_eq_mul_conj {x t c : K} (hN : x * J.conj x = t * J.conj t)
   · exact Or.inr (by linear_combination -x * hc + c * h)
 
 variable [CharP K 2]
-
-theorem eq_one_of_pow_two_pow_eq_one {x : K} : ∀ {k : ℕ}, x ^ 2 ^ k = 1 → x = 1
-  | 0, h => by simpa using h
-  | k + 1, h => by
-    refine eq_one_of_pow_two_pow_eq_one (k := k) ?_
-    have h₂ : (2 : K) = 0 := CharTwo.two_eq_zero
-    have hy : (x ^ 2 ^ k) ^ 2 = 1 := by rw [← pow_mul, ← pow_succ, h]
-    have hsq : (x ^ 2 ^ k - 1) ^ 2 = 0 := by linear_combination hy + (1 - x ^ 2 ^ k) * h₂
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsq)
 
 end Field
 
@@ -104,7 +96,7 @@ theorem coord_two_subgroup_fst_eq (θ : MulAut (hermitianUnipotentCoord J)) {μ 
       | succ n ih => intro z; rw [pow_succ', MulAut.mul_apply, hid, ih, pow_succ', mul_assoc]
     have h1 := hpow (2 ^ k) o
     rw [hk', ho, MulAut.one_apply, ho, mul_one] at h1
-    have hc1 : c = 1 := eq_one_of_pow_two_pow_eq_one h1.symm
+    have hc1 : c = 1 := sk_eq_one_of_pow_two_pow h1.symm
     intro z
     rw [hid, hc1, one_mul]
   · exfalso
@@ -141,14 +133,6 @@ theorem mem_rootCenter {v : V} : v ∈ rootCenter J φ ↔ (φ.symm v).1.1 = 0 :
 theorem rootCenter_eq_map : rootCenter J φ = (unitaryCoverFirstCoord J).ker.map φ := by
   rw [rootCenter, rootFst, MonoidHom.ker_comp_mulEquiv, MulEquiv.symm_symm]
 
-theorem map_frattini_mulEquiv {P Q : Type*} [Group P] [Group Q] (ι : P ≃* Q) :
-    (frattini P).map ι = frattini Q := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective ι.surjective
-  · have h := frattini_le_comap_frattini_of_surjective (φ := (ι.symm : Q →* P)) ι.symm.surjective
-    exact ⟨ι.symm x, h hx, by simp⟩
-
 variable [Finite K] [CharP K 2] (q : ℕ) (hcard : Nat.card K = q ^ 2)
   (hfixed : Nat.card {x : K // J.conj x = x} = q)
 include hcard hfixed
@@ -161,7 +145,7 @@ theorem root_structure :
     (firstCoord_surjective J q hcard hfixed).comp φ.symm.surjective, fun v => ?_⟩
   · rw [rootCenter_eq_map, ← center_eq_ker_firstCoord J q hcard hfixed, Subgroup.map_center_eq]
   · rw [rootCenter_eq_map, ← frattini_eq_ker_firstCoord J q hcard hfixed,
-      map_frattini_mulEquiv]
+      Quasithin.H13.NQBlock.map_frattini_mulEquiv]
   · rw [rootCenter_eq_map, Subgroup.card_map_of_injective φ.injective,
       card_ker_firstCoord J hfixed]
   · rw [map_pow]

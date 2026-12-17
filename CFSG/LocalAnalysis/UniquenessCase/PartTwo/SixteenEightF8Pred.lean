@@ -39,7 +39,7 @@ theorem s16g_false_of_fixNc (D : Data G) (hS : S16gStd D) {V₀ V L : Subgroup G
     (hne : ∃ a : Multiplicative (ι → K), a ≠ 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpσ : p ∈ D.sig) (hfix : FixNc Γ p) : False := by
   have hR' := s16g_realizes_top hconc hs Γ hR
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hZ : ∀ h ∈ lBar V₀ V hV L, ∀ z ∈ fixV (lBar V₀ V hV L), h z = z :=
     fun h hh z hz => (mem_fixV.1 hz) h hh
   have hle : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hset.hyp151.le
@@ -61,7 +61,7 @@ theorem s16g_false_of_fixOrd (D : Data G) (hS : S16gStd D) {V₀ V L : Subgroup 
     (hmult : ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier ↥(lBar V₀ V hV L)))
     (hker : p ∣ Nat.card (F11.CTilde D.M V₀ V)) (hfix : FixOrd Γ p) : False := by
   have hR' := s16g_realizes_top hconc hs Γ hR
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hZ : ∀ h ∈ lBar V₀ V hV L, ∀ z ∈ fixV (lBar V₀ V hV L), h z = z :=
     fun h hh z hz => (mem_fixV.1 hz) h hh
   refine s16g_false_of_fix_lBar D hS (hV := hV) hset hq hz hp hp2 hpσ hmult hker ?_

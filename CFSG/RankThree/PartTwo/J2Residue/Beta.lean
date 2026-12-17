@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.J2Residue.Dim8
 import CFSG.RankThree.PartTwo.J2Residue.CentralInvolution
 import CFSG.RankThree.PartTwo.J2Residue.Involution
 import CFSG.RankThree.PartTwo.Sec16.Kcd166.FixRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,7 +30,7 @@ private theorem eight_le_of_beta (hG1 : KG1) {L LB : Subgroup G} {d : G}
     (ρ : Representation (ZMod r) ↥Y V) (hdY : d ∈ Y) (hρd : ρ ⟨d, hdY⟩ = 1) {l : G}
     (hlLB : l ∈ LB) (hlY : l ∈ Y) (hρl : ρ ⟨l, hlY⟩ ≠ 1) : 8 ≤ Module.finrank (ZMod r) V := by
   have hLBY : LB ≤ Y :=
-    (hJ.lB_le.trans (inf_le_inf_left L (centralizer_le_normalizer_zpowers d))).trans hY
+    (hJ.lB_le.trans (inf_le_inf_left L (ggCentralizer_le_normalizer_zpowers d))).trans hY
   obtain ⟨S, hSLB, hS27, hdS, hexp⟩ := hJ.exists_sylow
   obtain ⟨htrans, n, hnY', hnS, hinv⟩ := hJ.g1 hG1 hSLB hS27 hdS
   have hnY : n ∈ Y := hY hnY'
@@ -39,7 +41,7 @@ private theorem eight_le_of_beta (hG1 : KG1) {L LB : Subgroup G} {d : G}
   refine eight_le_finrank h3 ρ (S := S.subgroupOf Y) (d := ⟨d, hdY⟩) hdS
     ((Subgroup.orderOf_mk d hdY).trans hJ.orderOf_d) hρd
     ((Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSY).toEquiv).trans hS27) ?_ ?_ ?_ ?_
-    ⟨⟨n, hnY⟩, mem_normalizer_subgroupOf hnY hnS, ?_⟩
+    ⟨⟨n, hnY⟩, mem_normalizer_subgroupOf' hnY hnS, ?_⟩
   ·
     intro s hs
     rw [Subgroup.mem_centralizer_iff]
@@ -98,7 +100,7 @@ private theorem eight_le_of_beta (hG1 : KG1) {L LB : Subgroup G} {d : G}
     obtain ⟨a₂, b₂⟩ := hmap T₂ h₂ h₂'
     obtain ⟨m, hmY', hmS, hm⟩ := htrans _ _ a₁ b₁ a₂ b₂
     have hmY : m ∈ Y := hY hmY'
-    refine ⟨⟨m, hmY⟩, mem_normalizer_subgroupOf hmY hmS, ?_⟩
+    refine ⟨⟨m, hmY⟩, mem_normalizer_subgroupOf' hmY hmS, ?_⟩
     apply Subgroup.map_injective Y.subtype_injective
     rw [← hm, Subgroup.map_map, Subgroup.map_map]
     congr 1
@@ -116,7 +118,7 @@ theorem false_of_beta (hG1 : KG1) (hfix : KJFix) (hsplit : KJSplit) (hcover : KJ
       Subgroup.normalizer (Θ : Set G)) : False := by
   set Y : Subgroup G := L ⊓ Subgroup.normalizer (Subgroup.zpowers d : Set G) with hY
   have hCY : L ⊓ Subgroup.centralizer ({d} : Set G) ≤ Y :=
-    inf_le_inf_left L (centralizer_le_normalizer_zpowers d)
+    inf_le_inf_left L (ggCentralizer_le_normalizer_zpowers d)
   have hLBY : LB ≤ Y := hJ.lB_le.trans hCY
   obtain ⟨hZ1, hZ2, hZU, hZY, hYZ⟩ := omegaZOf_pCoreOf_facts hU hLBY hJ.normalizer_le
   set Z₀ := Sec3.omegaZOf (CFSG.Open.pCoreOf 2 LB) with hZ₀
@@ -131,7 +133,7 @@ theorem false_of_beta (hG1 : KG1) (hfix : KJFix) (hsplit : KJSplit) (hcover : KJ
   have hloc := Sec16.Kcd166.card_le_sq_of_localRank_lt hr (hrk r hr (by omega))
   have hR3 : ∀ t : ↥Y, t * t = 1 → t ≠ 1 →
       Module.finrank (ZMod r) (LinearMap.ker (ρ t - 1)) ≤ 3 := fun t ht ht1 =>
-    hq.finrank_ker_le_three hr5 hloc hch hF₁ (isPGroup_zpowers_of_mul_self ht) ht1
+    hq.finrank_ker_le_three hr5 hloc hch hF₁ (isPGroup_two_zpowers_of_mul_self ht) ht1
   have h2 : (2 : ZMod r) ≠ 0 := by
     have := natCast_ne_zero_of_lt (r := r) (n := 2) (by norm_num) (by omega)
     exact_mod_cast this

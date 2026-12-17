@@ -111,7 +111,7 @@ theorem ballStab_one_false (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L1
   refine ⟨conjSub (g : G) D, ?_, ?_, ?_, ?_⟩
   · rw [stab_smul, stab_γ₀ h₁]
     exact conjSub_mono _ (F.D_le_B.trans le_sup_right)
-  · rw [card_conjSub]; exact F.D_card
+  · rw [Loc442Q.card_conjSub_eq]; exact F.D_card
   · rw [hQ, ← conjSub_inf]
     have : D ⊓ Q1 L1 L2 S = ⊥ := by
       rw [eq_bot_iff, ← F.D_inf]
@@ -126,8 +126,8 @@ theorem relIndex_stab_inf_nbr (F : Frame L1 L2 S D X) {δ μ : Geo (P1 L1 L2 S) 
   obtain ⟨g, hg, he⟩ := hA.edge_conj hμ
   rw [he]
   rcases hg with ⟨h1, -⟩ | ⟨h1, -⟩
-  · rw [h1, relIndex_conjSub]; exact hA.relIndex_left
-  · rw [h1, relIndex_conjSub]; exact hA.relIndex_right
+  · rw [h1, S152Fin.relIndex_conjSub]; exact hA.relIndex_left
+  · rw [h1, S152Fin.relIndex_conjSub]; exact hA.relIndex_right
 
 theorem stab_eq_sup_of_not_le (F : Frame L1 L2 S D X) {δ μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     (hμ : μ ∈ nbrs δ) {N : Subgroup G} (hN : N ≤ stab δ) (hNμ : ¬ N ≤ stab μ) :

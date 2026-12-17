@@ -87,7 +87,7 @@ theorem false_of_surj_SL360 {n : ℕ} {F : Type} [Field F] [Finite F]
         norm_num
       omega
     · obtain ⟨c, hc1, hc2, hcard⟩ := exists_card_SL_eq (by norm_num)
-        (Vol2.Ch11.SecA.isQuasisimple_SL2 (Vol2.Ch11.SecA.exists_finset_card_four ha2 ha))
+        (Vol2.Ch11.SecA.isQuasisimple_SL2 (NQCat.exists_finset_card_four_of_card ha2 ha))
         π hπ hKX hXK hna
       rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), h360]
         at hcard
@@ -192,7 +192,7 @@ theorem commV_eq_of_b56_A6 {J Kst : Subgroup (MulAut W)} {P : Subgroup W} (hKJ :
   have hna : ∃ a ∈ Kst, ∃ b ∈ Kst, a * b ≠ b * a := by
     by_contra h
     push Not at h
-    exact not_commute_of_isQuasisimple hKq h
+    exact not_commute_of_isQuasisimple1527d hKq h
   have hJK : J ≤ normalizer (Kst : Set (MulAut W)) := fun x hx =>
     mem_normalizer_iff.mpr fun k => ⟨fun hk => hn x hx k hk, fun hk => by
       have := hn x⁻¹ (J.inv_mem hx) _ hk
@@ -236,7 +236,7 @@ theorem commV_eq_of_b56_A6 {J Kst : Subgroup (MulAut W)} {P : Subgroup W} (hKJ :
   ·
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rcases le_or_le_of_sup_zpowers hJt hc ht₁ ht₂ hKJ hn hKq with h | h
-    · have hle : commV Kst ≤ commV G₁ := commV_le_commV h
+    · have hle : commV Kst ≤ commV G₁ := GroupTheory.commV_mono_g7m h
       have hcard : Nat.card ↥(commV G₁) ≤ Nat.card ↥P := by
         rw [hP32]
         rcases hV1 with h4 | h5

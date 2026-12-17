@@ -14,7 +14,7 @@ theorem simple_central_sylow_involution_movement {G : Type} [Group G] [Finite G]
   by_contra hcon
   push Not at hcon
   obtain ⟨hfact, -⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution S z hzZ hz hcon
+    Adapters.glauberman_zStar S z hzZ hz hcon
   have hzG : orderOf (z : G) = 2 := by
     rw [Subgroup.orderOf_coe]
     exact hz

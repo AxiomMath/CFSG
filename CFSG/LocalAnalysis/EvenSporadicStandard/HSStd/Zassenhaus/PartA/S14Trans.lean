@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S14Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,8 +63,8 @@ theorem conj_u₁_cases {p : G} (hp : p ∈ c.P) :
   rw [c.F_eq] at hw
   have hcm : Cm (zpowers c.u) (zpowers c.u₁) := cm_zpowers_zpowers c.u₁_mul_u.symm
   obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_cm hcm).1 hw
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.u_sq ha with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.u₁_sq hb with rfl | rfl
+  rcases mem_zpowers_involution c.u_sq ha with rfl | rfl <;>
+    rcases mem_zpowers_involution c.u₁_sq hb with rfl | rfl
   · exfalso
     rw [one_mul] at hab
     apply c.u₁_ne_one
@@ -170,7 +174,7 @@ theorem Zc_conj_mem {g : G} (hX : ∀ a ∈ c.X, g * a * g⁻¹ ∈ c.X) (hu : g
     calc g * (a * c.u₁ ^ k) * g⁻¹ = (g * a * g⁻¹) * (g * c.u₁ ^ k * g⁻¹) := by group
       _ = (g * a * g⁻¹) * c.u₁ ^ k := by rw [hk2]
   rw [e]
-  exact mul_mem (mem_sup_left (hX a ha)) (mem_sup_right (zpow_mem (mem_zpowers _) _))
+  exact mul_mem (Subgroup.mem_sup_left (hX a ha)) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) _))
 
 theorem exists_conj_normalizing (hA : AutFacts ↥c.L₁) {b : G} (hb : b ∈ c.Xt) (hb1 : b ≠ 1) :
     ∃ g : G, c.NormZ g ∧ g * c.xt * g⁻¹ = b := by
@@ -181,8 +185,8 @@ theorem exists_conj_normalizing (hA : AutFacts ↥c.L₁) {b : G} (hb : b ∈ c.
     simp
   have hb03 := c.orderOf_eq_three_of_mem_X hb₀ hb01
   obtain ⟨β, hβ⟩ := hA.1 ⟨c.x, c.x_mem⟩ ⟨b₀, c.X_le_L₁ hb₀⟩
-    (by rw [orderOf_mk_subgroup c.x_mem]; exact c.x_ord)
-    (by rw [orderOf_mk_subgroup (c.X_le_L₁ hb₀)]; exact hb03)
+    (by rw [orderOf_mk_eq c.x_mem]; exact c.x_ord)
+    (by rw [orderOf_mk_eq (c.X_le_L₁ hb₀)]; exact hb03)
   obtain ⟨p₁, hp₁⟩ := c.exists_pair_rho_eq β 1
   let tP : ↥c.P := ⟨t, c.t_mem_P⟩
   let p₂ : ↥c.P := tP * p₁ * tP

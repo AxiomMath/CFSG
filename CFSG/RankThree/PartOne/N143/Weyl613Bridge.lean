@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.ReeF4Catalog
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeSuzuki
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -40,7 +41,7 @@ theorem small_A {X : Type} [Group X] (r : ℕ) (q : PrimePower) (hq : q.p = 2)
     (hs : SmallEvenParams .PSL (r + 1) q.exponent) (h : IsoLie X (.A r q)) : EvenLieTypeSmall X := by
   obtain ⟨hv, ⟨e⟩⟩ := h
   exact evenLieTypeSmall_of_model (by simp [classicalTags]) hq
-    (statedClassicalModel_of_isoLie_A hv e) hs
+    (HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e) hs
 
 theorem small_twistedA {X : Type} [Group X] (r : ℕ) (q : PrimePower) (hq : q.p = 2)
     (hs : SmallEvenParams .PSU (r + 1) q.exponent) (h : IsoLie X (.twistedA r q)) :

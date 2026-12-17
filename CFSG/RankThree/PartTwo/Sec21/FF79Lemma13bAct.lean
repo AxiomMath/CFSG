@@ -44,10 +44,6 @@ theorem exists_coord [Finite G] {B : Subgroup G} (hB : IsElemAb 3 3 B) : Nonempt
     rw [← map_add]
     rfl
 
-theorem conj_mem_of_nor {B : Subgroup G} {n x : G} (hn : n ∈ Nor B) (hx : x ∈ B) :
-    n * x * n⁻¹ ∈ B :=
-  ((Subgroup.mem_set_normalizer_iff.mp hn) x).mp hx
-
 namespace Coord
 
 variable {B : Subgroup G} (c : Coord B)

@@ -11,6 +11,11 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial
 public import CFSG.LocalAnalysis.ABGTheoremB.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Struct
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -107,87 +112,6 @@ theorem typeSigTrivOn_of_X {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} {p : �
       rwa [e] at h1
   exact hX (MulAut K) Kin ⟨hKinN, hKinC, hTypKin⟩ R W hW hRK
 
-private theorem c47_burnside_normalizer_le_centralizer {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
-    (hp : p.Prime) (Q : Sylow p Y) (hQc : IsCyclic (Q : Subgroup Y)) {x : Y}
-    (hxQ : x ∈ (Q : Subgroup Y)) (hxo : orderOf x = p) (hxc : ∀ y : Y, y * x = x * y) :
-    Subgroup.normalizer ((Q : Subgroup Y) : Set Y) ≤ Subgroup.centralizer ((Q : Subgroup Y) : Set Y) := by
-  have := hQc
-  have : Fact p.Prime := ⟨hp⟩
-  intro g hg
-  set Qs : Subgroup Y := (Q : Subgroup Y) with hQs
-  set φ : Subgroup.normalizer (Qs : Set Y) →* MulAut Qs := Qs.normalizerMonoidHom with hφ
-  set s : ℕ := φ.ker.index with hs
-  have hQN : Qs ≤ Subgroup.normalizer (Qs : Set Y) := Subgroup.le_normalizer
-  have hle : Qs.subgroupOf (Subgroup.normalizer (Qs : Set Y)) ≤ φ.ker := by
-    intro n hn
-    rw [hφ, Subgroup.normalizerMonoidHom_ker]
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact Subgroup.le_centralizer Qs hn
-  have hcop : Nat.Coprime p s := by
-    rw [Nat.Prime.coprime_iff_not_dvd hp]
-    intro hdvd
-    apply Q.not_dvd_index
-    refine hdvd.trans ?_
-    refine (Subgroup.index_dvd_of_le hle).trans ?_
-    exact Subgroup.relIndex_dvd_index_of_le hQN
-  have hgD : ∀ d ∈ Qs, g * d * g⁻¹ ∈ Qs := fun d hd => ((Subgroup.mem_normalizer_iff.mp hg) d).mp hd
-  have hgx : g * x * g⁻¹ = x := by rw [hxc g, mul_assoc, mul_inv_cancel, mul_one]
-  have hDp : ∀ d ∈ Qs, ∃ k : ℕ, d ^ (p ^ k) = 1 := by
-    intro d hd
-    obtain ⟨k, hk⟩ := Q.isPGroup ⟨d, hd⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
-  have hgs : ∀ d ∈ Qs, (g ^ s) * d * (g ^ s)⁻¹ = d := by
-    intro d hd
-    have h1 : (⟨g, hg⟩ : Subgroup.normalizer (Qs : Set Y)) ^ s ∈ φ.ker := Subgroup.pow_index_mem _ _
-    rw [hφ, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at h1
-    have h2 := h1 d hd
-    simp only [Subgroup.coe_pow] at h2
-    rw [mul_inv_eq_iff_eq_mul]
-    exact h2.symm
-  have key := cyclic_coprime_aut_trivial hp (D := Qs) hDp hxQ hxo hgD hgx hcop hgs
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  have := key d hd
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
-
-private theorem c47_burnside_exists_complement {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
-    (hp : p.Prime) (Q : Sylow p Y)
-    (hQ : Subgroup.normalizer ((Q : Subgroup Y) : Set Y) ≤
-      Subgroup.centralizer ((Q : Subgroup Y) : Set Y)) :
-    ∃ N : Subgroup Y, (∀ n ∈ N, Nat.Coprime p (orderOf n)) ∧
-      (∀ y : Y, Nat.Coprime p (orderOf y) → y ∈ N) ∧
-      (∀ y : Y, ∃ n ∈ N, ∃ d ∈ (Q : Subgroup Y), y = n * d) := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine ⟨(MonoidHom.transferSylow Q hQ).ker, ?_, ?_, ?_⟩
-  · intro n hn
-    have h1 : orderOf n ∣ Nat.card (MonoidHom.transferSylow Q hQ).ker := by
-      have := orderOf_dvd_natCard (⟨n, hn⟩ : (MonoidHom.transferSylow Q hQ).ker)
-      simpa using this
-    exact ((Nat.Prime.coprime_iff_not_dvd hp).mpr
-      (MonoidHom.not_dvd_card_ker_transferSylow Q hQ)).coprime_dvd_right h1
-  · intro y hy
-    rw [MonoidHom.mem_ker]
-    obtain ⟨k, hk⟩ := Q.isPGroup (MonoidHom.transferSylow Q hQ y)
-    have h2 : orderOf (MonoidHom.transferSylow Q hQ y) ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk
-    have h3 : orderOf (MonoidHom.transferSylow Q hQ y) ∣ orderOf y := orderOf_map_dvd _ y
-    have h4 : Nat.Coprime (p ^ k) (orderOf y) := Nat.Coprime.pow_left k hy
-    have h5 : orderOf (MonoidHom.transferSylow Q hQ y) = 1 := Nat.eq_one_of_dvd_coprimes h4 h2 h3
-    exact orderOf_eq_one_iff.mp h5
-  · intro y
-    have hcomp := MonoidHom.ker_transferSylow_isComplement' Q hQ
-    obtain ⟨⟨a, d⟩, h, -⟩ := hcomp.existsUnique y
-    exact ⟨a.1, a.2, d.1, d.2, h.symm⟩
-
-omit [Finite G] in
-private theorem c47_mem_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {s : G} (hs : s ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, s = a * b := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (fun a b => h a a.2 b b.2)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 private theorem c47_D_cyclic {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hSd : TypeSDecomp p P x J)
     (hc : PointConfig Typ G p P M x J) : IsCyclic ↥(u3S P x ⊓ u3K0 p x J) := by
   have hp : p.Prime := hc.prime
@@ -217,7 +141,7 @@ private theorem c47_D_cyclic {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hSd
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective y
     have hs : (s : G) ∈ u3T P x J ⊔ Z := by rw [hTZS]; exact s.2
     obtain ⟨t, ht, z, hz, hsz⟩ :=
-      c47_mem_sup_of_commute (fun a ha b hb => (hZT b hb a ha).symm) hs
+      exists_mul_of_mem_sup_of_comm (fun a ha b hb => (hZT b hb a ha).symm) hs
     refine ⟨⟨z, hz⟩, ?_⟩
     have hts : (⟨t, hTS ht⟩ : u3S P x) ∈ T₀ := ht
     have hsz' : s = ⟨t, hTS ht⟩ * ⟨z, hZS hz⟩ := Subtype.ext hsz
@@ -278,8 +202,8 @@ theorem k0_pComplement_of_cyclic {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     intro y
     apply Subtype.ext
     exact (y.2.1 x (Set.mem_singleton x)).symm
-  have hQN := c47_burnside_normalizer_le_centralizer hp Q hQc hxQ hxo hxc
-  obtain ⟨N, hN1, hN2, hN3⟩ := c47_burnside_exists_complement hp Q hQN
+  have hQN := GL83P3U3RemarkAux.burnside_normalizer_le_centralizer hp Q hQc hxQ hxo hxc
+  obtain ⟨N, hN1, hN2, hN3⟩ := burnside_exists_complement hp Q hQN
   refine ⟨N.map (u3K0 p x J).subtype, Subgroup.map_subtype_le N, ?_, ?_, ?_⟩
   · intro c hcC n hn
     obtain ⟨n', hn', rfl⟩ := hn
@@ -303,49 +227,6 @@ theorem k0_pComplement_of_cyclic {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
       exact hkp
     exact ⟨⟨k, hk⟩, hmem, rfl⟩
 
-omit [Finite G] in
-private theorem c47_conj_hom (J H : Subgroup G) (hH : H ≤ Subgroup.normalizer (J : Set G)) :
-    ∃ ι : H →* MulAut J, ∀ (c : H) (j : J), ((ι c j : J) : G) = (c : G) * j * (c : G)⁻¹ := by
-  let f : ∀ c : G, c ∈ Subgroup.normalizer (J : Set G) → MulAut J := fun c hc =>
-    { toFun := fun j => ⟨c * j * c⁻¹, (Subgroup.mem_normalizer_iff.mp hc j).mp j.2⟩
-      invFun := fun j => ⟨c⁻¹ * j * c, by
-        simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hc) j).mp j.2⟩
-      left_inv := fun j => by ext; simp [mul_assoc]
-      right_inv := fun j => by ext; simp [mul_assoc]
-      map_mul' := fun a b => by ext; simp [mul_assoc] }
-  refine ⟨{ toFun := fun c => f c (hH c.2), map_one' := ?_, map_mul' := ?_ }, fun c j => rfl⟩
-  · ext j; simp [f]
-  · intro a b; ext j; simp [f, mul_assoc]
-
-private theorem c47_descent {J Q H : Type} [Group J] [Group Q] [Group H] (ψ : J →* Q)
-    (hψ : Function.Surjective ψ) (ι : H →* MulAut J)
-    (h : ∀ c j, ψ j = 1 → ψ (ι c j) = 1) :
-    ∃ θ : H →* MulAut Q, ∀ c j, θ c (ψ j) = ψ (ι c j) := by
-  have key : ∀ c : H, ∃ f : Q →* Q, ∀ j, f (ψ j) = ψ (ι c j) := by
-    intro c
-    refine ⟨ψ.liftOfSurjective hψ ⟨ψ.comp (ι c).toMonoidHom, fun j hj => h c j hj⟩, fun j => ?_⟩
-    simp
-  choose F hF using key
-  have hmul : ∀ c d : H, ∀ q, F (c * d) q = F c (F d q) := by
-    intro c d q
-    obtain ⟨j, rfl⟩ := hψ q
-    rw [hF, hF, hF]
-    simp
-  have hone : ∀ q, F 1 q = q := by
-    intro q
-    obtain ⟨j, rfl⟩ := hψ q
-    rw [hF]
-    simp
-  let θ' : ∀ c : H, MulAut Q := fun c =>
-    { toFun := F c
-      invFun := F c⁻¹
-      left_inv := fun q => by rw [← hmul, inv_mul_cancel, hone]
-      right_inv := fun q => by rw [← hmul, mul_inv_cancel, hone]
-      map_mul' := (F c).map_mul }
-  refine ⟨{ toFun := θ', map_one' := ?_, map_mul' := ?_ }, fun c j => hF c j⟩
-  · ext q; exact hone q
-  · intro a b; ext q; exact hmul a b q
-
 private theorem c47_exists_rho {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     (hc : PointConfig Typ G p P M x J) {Q : Type} [Group Q] (ψ : ↥J →* Q)
     (hψ : Function.Surjective ψ) (hker : ψ.ker = (rankThreePrimeCore p J).subgroupOf J) :
@@ -354,7 +235,7 @@ private theorem c47_exists_rho {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
         (hj : (c : G) * (j : G) * (c : G)⁻¹ ∈ J),
         ρ c (ψ j) = ψ ⟨(c : G) * (j : G) * (c : G)⁻¹, hj⟩ := by
   have hCN : Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (J : Set G) := hc.cent_le
-  obtain ⟨ι, hι⟩ := c47_conj_hom J (Subgroup.centralizer ({x} : Set G)) hCN
+  obtain ⟨ι, hι⟩ := sps_conj_hom J (Subgroup.centralizer ({x} : Set G)) hCN
   have hOker : ∀ j : J, ψ j = 1 ↔ (j : G) ∈ rankThreePrimeCore p J := by
     intro j
     rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
@@ -362,8 +243,8 @@ private theorem c47_exists_rho {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     intro c j hj
     rw [hOker] at hj ⊢
     rw [hι]
-    exact u3_core_conj (hCN c.2) hj
-  obtain ⟨θ, hθ⟩ := c47_descent ψ hψ ι hιker
+    exact core_conj_aux (hCN c.2) hj
+  obtain ⟨θ, hθ⟩ := sps_descent ψ hψ ι hιker
   refine ⟨θ, fun c j hj => ?_⟩
   rw [hθ]
   congr 1

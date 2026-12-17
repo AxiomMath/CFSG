@@ -30,7 +30,7 @@ private theorem s11p1_size : plusTable.size = 60 := by
   simp only [plusTableSizeCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
 
-private theorem s11p1_valid {i : ℕ} (hi : i < 60) : validA 60 plusTable[i]! = true := by
+public theorem s11p1_valid {i : ℕ} (hi : i < 60) : validA 60 plusTable[i]! = true := by
   have h := s11p1_table_parts.2.1
   simp only [plusTableValidCheck] at h
   exact allLt_spec h (i := i) hi
@@ -65,9 +65,6 @@ private theorem s11p1_enum_size : (plusEnum ()).pts.size = 7200 := by
   simp only [plusEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
-private theorem s11p1_base_lt : ∀ p ∈ plusBase, p < 60 := by
-  simp [plusBase]
-
 private theorem s11p1_permsA : permsA 60 plusTable = Set.range plusRefl := by
   ext x
   constructor
@@ -85,7 +82,7 @@ theorem plusRefl_injective : Function.Injective plusRefl := by
   have hi := i.isLt
   have hj := j.isLt
   have hkey : keyA 60 plusBase plusTable[(i : ℕ)]! = keyA 60 plusBase plusTable[(j : ℕ)]! :=
-    keyA_eq (n := 60) (ps := plusBase) s11p1_base_lt (s11p1_valid hi) (s11p1_valid hj)
+    keyA_eq (n := 60) (ps := plusBase) CertificateChecks.KernelPlusF.keysOK (s11p1_valid hi) (s11p1_valid hj)
       (by simpa [plusRefl] using hij)
   have hk := s11p1_key hi hj
   have hiff : (keyA 60 plusBase plusTable[(i : ℕ)]! ==
@@ -164,7 +161,7 @@ theorem plusEnum_spec :
       ∀ i < (plusEnum ()).pts.size, validA 60 (plusEnum ()).pts[i]! = true := by
   obtain ⟨hmem, -, hvalid⟩ :=
     enumOK_spec (n := 60) (gs := plusTable) (ps := plusBase) (c := plusEnum ())
-      s11p1_base_lt s11p1_enumOK
+      CertificateChecks.KernelPlusF.keysOK s11p1_enumOK
   refine ⟨?_, s11p1_enum_size, hvalid⟩
   intro x
   rw [plusPerm, ← s11p1_permsA]
@@ -173,7 +170,7 @@ theorem plusEnum_spec :
 theorem card_plusPerm : Nat.card plusPerm = 7200 := by
   obtain ⟨-, hcard, -⟩ :=
     enumOK_spec (n := 60) (gs := plusTable) (ps := plusBase) (c := plusEnum ())
-      s11p1_base_lt s11p1_enumOK
+      CertificateChecks.KernelPlusF.keysOK s11p1_enumOK
   rw [plusPerm, ← s11p1_permsA, hcard, s11p1_enum_size]
 
 end CFSG.OddTranspositions.PartThree

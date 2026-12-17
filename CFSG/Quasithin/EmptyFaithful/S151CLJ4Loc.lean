@@ -32,12 +32,12 @@ theorem exists_local_of_isSporadic_j4
   have hθ := @exists_hom_of_equiv ↥L ↥J _ _ (CFSG.pCore 2 ↥L) _ e1
   obtain ⟨θ0, hθ0, hker⟩ := hθ
   have hLperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.1 ⟨hLq.1⟩
-  have hkerc : CFSG.pCore 2 ↥L ≤ Subgroup.center ↥L := pCore_le_center_of_quasisimple hLq
+  have hkerc : CFSG.pCore 2 ↥L ≤ Subgroup.center ↥L := L3Aut.pCore_le_center_of_quasisimple hLq
   have hN2 : IsPGroup 2 ↥((Eg uJ 11).subgroupOf Hj) :=
     A4.isPGroup_subgroupOf_of_le Eg_le_Hj (isPGroup_Eg (elem_uJ hM))
   have hmain := exists_local_of_canonical hLperf hRN hR2 hS hne θ0 hθ0 hker hkerc P0 Hj
     p0_isPGroup p0_index_odd P0_le_Hj hj_canonical hj_perfect goodLocal_Hj
-    ((Eg uJ 11).subgroupOf Hj) hN2 isSimpleGroup_Hj_quotient (isCoatom_Hj j4Facts)
+    ((Eg uJ 11).subgroupOf Hj) hN2 isSimpleGroup_Hj_quotient (J4Facts.coatom j4Facts)
     fun W hW _ => hgen_J4 W hW
   obtain ⟨K, hKL, hKperf, hKR, hKc, hodd, hchar, ⟨e3⟩, hKC⟩ := hmain
   obtain ⟨e2⟩ := hjQuot_equiv

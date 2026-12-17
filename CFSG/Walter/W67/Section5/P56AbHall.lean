@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.W67.Section5.P56AbGLv
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +37,7 @@ theorem Kbar_le_Nbar : d.Kbar ≤ d.Nbar := Subgroup.map_subtype_le _
 
 theorem Nbar_le_normalizer_Kbar : d.Nbar ≤ Subgroup.normalizer (d.Kbar : Set (MulAut d.V)) := by
   intro α hα
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨β, hβ, rfl⟩
   have : (pPrimeCore 2 d.Nbar).Normal := Subgroup.sSup_normal _ fun _ hK => hK.1
   exact ⟨_, this.conj_mem β hβ ⟨α, hα⟩, rfl⟩
@@ -54,7 +58,7 @@ theorem card_Nbar_eq : ∃ s ≤ 2, 0 < s ∧ Nat.card d.Nbar = Nat.card d.Kbar 
 theorem factorization_three_Kbar :
     (Nat.card d.Kbar).factorization 3 = (Nat.card d.Nbar).factorization 3 := by
   obtain ⟨s, hs2, hs0, h⟩ := d.card_Nbar_eq
-  rw [h, Nat.factorization_mul Nat.card_pos.ne' hs0.ne', Finsupp.add_apply]
+  rw [h, Nat.factorization_mul Nat.card_pos.ne' hs0.ne', add_apply]
   have : s.factorization 3 = 0 := by
     apply Nat.factorization_eq_zero_of_not_dvd
     intro h3
@@ -105,7 +109,7 @@ theorem conjOf_apply_coe {A : Type*} [Group A] {Y : Subgroup A} {g : A}
 theorem mem_normalizer_map_of_characteristic {A : Type} [Group A] [Finite A] {Y : Subgroup A}
     {C : Subgroup Y} (hC : C.Characteristic) {g : A} (hg : g ∈ Subgroup.normalizer (Y : Set A)) :
     g ∈ Subgroup.normalizer ((C.map Y.subtype : Subgroup A) : Set A) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨c, hc, rfl⟩
   have := Subgroup.characteristic_iff_map_le.mp hC (conjOf hg) ⟨c, hc, rfl⟩
   exact ⟨_, this, rfl⟩
@@ -114,7 +118,7 @@ theorem le_normalizer_map_of_normal {A : Type} [Group A] [Finite A] {Y : Subgrou
     {C : Subgroup Y} (hC : C.Normal) :
     Y ≤ Subgroup.normalizer ((C.map Y.subtype : Subgroup A) : Set A) := by
   intro y hy
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨c, hc, rfl⟩
   exact ⟨_, hC.conj_mem c hc ⟨y, hy⟩, rfl⟩
 
@@ -156,13 +160,6 @@ theorem comm_Jbar_of_mem_bar {X : Subgroup G} (hXJ : X ≤ Subgroup.centralizer 
   obtain ⟨x, hx, rfl⟩ := d.mem_bar.mp hα
   exact d.phi_comm_Jbar_of_comm x.2 (Subgroup.mem_centralizer_singleton_iff.mp (hXJ hx))
 
-theorem mem_normalizer_of_comm {A : Type} [Group A] [Finite A] {X : Subgroup A} {g : A}
-    (hg : ∀ x ∈ X, x * g = g * x) : g ∈ Subgroup.normalizer (X : Set A) := by
-  apply Sec53.mem_normalizer_of_conj_le
-  intro x hx
-  rw [← hg x hx, mul_inv_cancel_right]
-  exact hx
-
 noncomputable abbrev Lbar (v : ℕ) : Subgroup (MulAut d.V) := d.bar (d.U v) ⊔ d.bar d.P₀
 
 theorem Lbar_le_Kbar (hvn : orderOf (3 : ZMod v) = d.n) : d.Lbar v ≤ d.Kbar :=
@@ -171,9 +168,9 @@ theorem Lbar_le_Kbar (hvn : orderOf (3 : ZMod v) = d.n) : d.Lbar v ≤ d.Kbar :=
 omit hv in
 theorem Jbar_mem_normalizer_Lbar :
     d.Jbar ∈ Subgroup.normalizer (d.Lbar v : Set (MulAut d.V)) :=
-  mem_normalizer_sup' (mem_normalizer_of_comm fun _ hx =>
+  mem_normalizer_sup_of (mem_normalizer_of_forall_comm fun _ hx =>
       d.comm_Jbar_of_mem_bar d.U_le_centralizer_J hx)
-    (mem_normalizer_of_comm fun _ hx =>
+    (mem_normalizer_of_forall_comm fun _ hx =>
       d.comm_Jbar_of_mem_bar (d.P₀_le.trans d.E_le) hx)
 
 end hall
@@ -285,17 +282,6 @@ theorem three_dvd_v_sub_one (hvn : orderOf (3 : ZMod v) = d.n) : 3 ∣ v - 1 := 
   rw [hvn] at this
   exact d.three_dvd_n.trans this
 
-theorem eq_one_of_mem_of_isPGroup {A : Type*} [Group A] {X Y : Subgroup A} {p q : ℕ}
-    [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q) (hX : IsPGroup p X) (hY : IsPGroup q Y)
-    {x : A} (hxX : x ∈ X) (hxY : x ∈ Y) : x = 1 := by
-  obtain ⟨a, ha⟩ := hX ⟨x, hxX⟩
-  obtain ⟨b, hb⟩ := hY ⟨x, hxY⟩
-  have h1 : orderOf x ∣ p ^ a := orderOf_dvd_of_pow_eq_one (congrArg Subtype.val ha)
-  have h2 : orderOf x ∣ q ^ b := orderOf_dvd_of_pow_eq_one (congrArg Subtype.val hb)
-  have hcop : Nat.Coprime (p ^ a) (q ^ b) :=
-    Nat.Coprime.pow a b ((Nat.coprime_primes Fact.out Fact.out).mpr hpq)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem exists_Qbar
     (hvn : orderOf (3 : ZMod v) = d.n) :
     ∃ Q : Subgroup (MulAut d.V), Q ≤ d.Kbar ∧ IsPGroup 3 Q ∧
@@ -323,7 +309,7 @@ theorem exists_Qbar
   have hPY : d.bar d.P₀ ≤ Y := le_sup_right.trans hLY
   obtain ⟨Q, hQY, hQHall, hJQ, hPQ⟩ := exists_hall_invariant hJY hYsolv
     (d.coprime_zpowers_Jbar hYodd) hPY (isPiSubgroup_iff_isPGroup.mpr d.bar_P₀_isPGroup)
-    (Subgroup.zpowers_le.mpr (mem_normalizer_of_comm fun _ hx =>
+    (Subgroup.zpowers_le.mpr (mem_normalizer_of_forall_comm fun _ hx =>
       d.comm_Jbar_of_mem_bar (d.P₀_le.trans d.E_le) hx))
   have hQp : IsPGroup 3 Q := (isPiSubgroup_iff_isPGroup.mp hQHall.p_in_pi_of_p_dvd_card).of_equiv
     (Subgroup.subgroupOfEquivOfLe hQY)
@@ -336,7 +322,7 @@ theorem exists_Qbar
       intro w hw
       exact Subtype.ext (hqw _ ⟨w, hw, rfl⟩).symm
     have hqV : q ∈ V₀ := ⟨_, hCF hqC, rfl⟩
-    exact eq_one_of_mem_of_isPGroup hv3.symm hQp hV₀p hq hqV
+    exact inf_pgroups_trivial hv3.symm hQp hV₀p hq hqV
   let W : Subgroup (MulAut d.V) :=
     { carrier := {w | w ∈ V₀ ∧ w ^ v = 1}
       one_mem' := ⟨V₀.one_mem, one_pow _⟩
@@ -350,7 +336,7 @@ theorem exists_Qbar
   have hWV₀ : W ≤ V₀ := fun _ hw => hw.1
   have hQW : Q ≤ Subgroup.normalizer (W : Set (MulAut d.V)) := by
     intro q hq
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro w ⟨hw, hw'⟩
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hQV₀ hq) w).mp hw, by rw [conj_pow, hw', mul_one,
       mul_inv_cancel]⟩
@@ -412,7 +398,7 @@ theorem exists_Qbar
       rw [h0, mul_zero] at h2; exact Nat.card_pos.ne' h2.symm
     rw [← d.factorization_three_Kbar, ← h2, ← h1, Nat.factorization_mul (Nat.mul_ne_zero
       Nat.card_pos.ne' hne1) hne2, Nat.factorization_mul Nat.card_pos.ne' hne1,
-      Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hi1,
+      add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hi1,
       Nat.factorization_eq_zero_of_not_dvd hi2, add_zero, add_zero]
   refine ⟨Q, hQY.trans hYK, hQp, hfac, hJQ, hPQ, ?_, ?_⟩
   · intro a ha b hb

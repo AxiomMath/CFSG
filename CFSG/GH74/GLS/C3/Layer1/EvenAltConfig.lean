@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.EvenAltModel
 public import CFSG.GH74.GLS.C3.Layer1.EvenAlt
 public import CFSG.GH74.GLS.C3.Layer1.EvenCore
 public import CFSG.GH74.GLS.C3.Layer1.BackAuxSA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.C3.Layer1.EvenSetup
 
 public section
 
@@ -132,7 +134,7 @@ theorem exists_modelIso {x : G} {K N : Subgroup G} {n : ℕ} (hn : 5 ≤ n ∧ n
       Nat.card_congr eK.toEquiv]
   have hnum := numMoved_eq_four n hn y hy2 K' hK'C hcard
   obtain ⟨e3⟩ := fgrp_equiv_centralizer n (by omega) y hy2 hnum
-  obtain ⟨e2⟩ := centralizer_singleton_mulEquiv σ xN
+  obtain ⟨e2⟩ := centralizer_equiv σ xN
   let e1 : ↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({xN} : Set ↥N)) :=
     (Subgroup.subgroupOfEquivOfLe hCN).symm.trans
       (MulEquiv.subgroupCongr (EvenCore.centralizer_singleton_mk_eq x hxN).symm)
@@ -165,23 +167,11 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K T Q : Subgroup G}
 
-theorem x_mem_Q (hs : EvenSel x K T Q) : x ∈ Q := by
-  rw [hs.hQ]
-  refine ⟨?_, ?_⟩
-  · exact C3.Layer1.Back.mem_of_isSylowOf_of_central hs.sylowT (mem_centralizer_singleton_iff.2 rfl)
-      (fun _ hs' => mem_centralizer_singleton_iff.1 hs') hs.terminal.1
-  · refine ⟨mem_centralizer_singleton_iff.2 rfl, ?_⟩
-    refine C3.Layer1.Back.mem_centralizerSection_of_centralizes ?_ (by
-      intro k hk
-      exact (TwoThin.pPrimeCoreOf_le K) hk)
-    intro k hk
-    exact (mem_centralizer_singleton_iff.1 (hs.K_le_C hk)).symm
-
 theorem mem_CxK_iff
     (hs : EvenSel x K T Q) {c : G} :
     c ∈ CxK x K ↔ c ∈ centralizer ({x} : Set G) ∧ ∀ k ∈ K, k * c = c * k := by
   unfold CxK
-  rw [Subgroup.mem_inf, hs.pPrimeCoreOf_K, mem_centralizerSection_bot_iff']
+  rw [Subgroup.mem_inf, hs.pPrimeCoreOf_K, mem_centralizerSection_bot_iff]
 
 end CFSG.GH74.GLS.EvenSel
 
@@ -189,13 +179,6 @@ namespace CFSG.GH74.GLS
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS.EvenAlt Equiv Perm
   CFSG.GH74.GLS.C3.Layer2.Model
-
-theorem isElementaryAbelian_of_mulEquiv' {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsElementaryAbelian p B) : CFSG.IsElementaryAbelian p A :=
-  { is_comm := ⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact h.1.1.1 (e a) (e b))⟩
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun g => e.injective (by
-      rw [map_pow, map_one]
-      exact Monoid.exponent_dvd_iff_forall_pow_eq_one.1 h.2 (e g)) }
 
 theorem b_even_alt_config_proved
     : B_even_alt_config := by
@@ -291,7 +274,7 @@ theorem b_even_alt_config_proved
       ((Subgroup.subgroupOfEquivOfLe hCxKC).symm.trans
         (CC.equivMapOfInjective (theta Φ) (theta_injective Φ))).trans
         (MulEquiv.subgroupCongr hCCmap)
-    exact isElementaryAbelian_of_mulEquiv' e (vSub_isElementaryAbelian n)
+    exact Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm e (vSub_isElementaryAbelian n)
   have hQelem : CFSG.IsElementaryAbelian 2 ↥Q := by rw [hQeq]; exact hCxKelem
   have hTp : IsPGroup 2 ↥T := hs.sylowT.isPGroup
   have hCcard : Nat.card ↥C = 4 * n.factorial := by

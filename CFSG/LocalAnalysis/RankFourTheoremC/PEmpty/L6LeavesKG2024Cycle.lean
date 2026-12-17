@@ -11,12 +11,6 @@ open Equiv Equiv.Perm
 
 variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
 
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem perm_inv_apply_self (f : Perm Ω) (x : Ω) : f⁻¹ (f x) = x := f.symm_apply_apply x
-
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem perm_apply_inv_self (f : Perm Ω) (x : Ω) : f (f⁻¹ x) = x := f.apply_symm_apply x
-
 omit [DecidableEq Ω] in
 theorem isCycle_of_order {z : Perm Ω} {p : ℕ} (hp : p.Prime) (hz : orderOf z = p)
     (hn : Fintype.card Ω < 2 * p) : z.IsCycle := by
@@ -24,7 +18,7 @@ theorem isCycle_of_order {z : Perm Ω} {p : ℕ} (hp : p.Prime) (hz : orderOf z 
   exact isCycle_of_prime_order' hp hn
 
 theorem card_support_eq {z : Perm Ω} {p : ℕ} (hp : p.Prime) (hz : orderOf z = p)
-    (hn : Fintype.card Ω < 2 * p) : z.support.card = p := by
+    (hn : Fintype.card Ω < 2 * p) : z.supportFinset.card = p := by
   rw [← (isCycle_of_order hp hz hn).orderOf, hz]
 
 omit [DecidableEq Ω] in

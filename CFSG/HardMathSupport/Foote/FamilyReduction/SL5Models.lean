@@ -4,6 +4,7 @@ public import CFSG.GH74.E2.ComponentsShape
 public import CFSG.Quasithin.EmptyFaithful.E22SUK1
 public import CFSG.LargeExtraspecial.S12TriG2
 public import CFSG.GH74.GLS.LU.Local.FiveSL2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -30,7 +31,7 @@ theorem nonempty_alt5_of_sl5 (e : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) ≃
     Nonempty ((K ⧸ Subgroup.center K) ≃* alternatingGroup (Fin 5)) := by
   have : Finite K := Finite.of_equiv _ e.toEquiv
   have := isSimpleGroup_quotCenter_sl5 e
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (card_quotCenter_sl5 e)
 
 theorem lieModel_psl_two_five_of_sl5

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Rep4371.RawOrder
 public import CFSG.Monster.B.Rep4371.Records
+import CFSG.Init.GetElem
 
 public section
 
@@ -48,10 +49,6 @@ theorem pairN_191 (x : ℕ) :
 theorem testBit_wordN_63 (i : Fin 24) : (Model.wordN 63).testBit i = true := by
   revert i
   decide
-
-theorem Xlift_labelElt (l : ShortLabel) : Xlift (labelElt l) = Pi.single (labelIdx l) 1 := by
-  rw [Xlift_eq (isShortCoord_labelElt l), centralCoord_labelElt, sgn_zero, one_smul]
-  rfl
 
 @[expose] def pairLab (e : Bool) (n : ℕ) : LtPair :=
   if h : 2 ≤ n ∧ n ≤ 23 then
@@ -186,12 +183,8 @@ theorem xLab_odd (hoct : Model.octDataOK = true) {k : ℕ} (h3 : 67 ≤ k) (h4 :
     xLab hoct k e = .inr (.inr (.inl (oddC (k - 67), if e then 1 else 0))) := by
   rw [xLab, ite_eq_right (by omega : ¬ k ≤ 66), ite_eq_left h4]
 
-theorem getElem!_mem_toList {A : Array ℕ} {t : ℕ} (h : t < A.size) : A[t]! ∈ A.toList := by
-  rw [getElem!_pos A t h]
-  exact Array.mem_toList_iff.2 (Array.getElem_mem h)
-
 theorem oddCodes_mem {t : ℕ} (ht : t < 1024) : Model.oddCodes[t]! ∈ Model.oddCodes.toList :=
-  getElem!_mem_toList (oddCodes_size.symm ▸ ht)
+  mem_toList_get (oddCodes_size.symm ▸ ht)
 
 theorem oddCode_zero_one {t : ℕ} (ht : t < 1024) :
     Model.oddCode Model.oddCodes[t]! 0 = Model.oddCode Model.oddCodes[t]! 1 := by
@@ -308,7 +301,7 @@ theorem octCoeffs_nodup : Model.octCoeffs.toList.Nodup := by
 
 theorem octCoeffs_lt (hoct : Model.octDataOK = true) {b : ℕ} (hb : b < 77) :
     Model.octCoeffs[b]! < 4096 :=
-  ((mem_octCoeffs_iff _).1 (getElem!_mem_toList ((octCoeffs_size hoct).symm ▸ hb))).1
+  ((mem_octCoeffs_iff _).1 (mem_toList_get ((octCoeffs_size hoct).symm ▸ hb))).1
 
 theorem octadW_inj (hoct : Model.octDataOK = true) {b b' : ℕ} (hb : b < 77) (hb' : b' < 77)
     (h : octadW hoct hb = octadW hoct hb') : b = b' := by

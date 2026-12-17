@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowFinal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -97,7 +98,7 @@ theorem fusionRowData_b (hodd : BabyOddCore) : FusionRowData .B (fun _ _ _ => Fa
     have hnab := b_exists_not_commute h
     obtain ⟨e⟩ := h
     obtain ⟨hinn, hcen, hcomm⟩ := b_data_of_simple e
-    have hZ : center Y = ⊥ := center_eq_bot_of_simple_nonabelian hnab
+    have hZ : center Y = ⊥ := center_eq_bot_of_nonabelian hnab
     have e' : Y ≃* NativeSporadic.B := e
     exact ⟨autCenterCond_of_inner hinn hZ hcen, umovesCond_of_inner hinn hZ hcomm,
       autOddCoreTrivial_of_allInner hinn hZ

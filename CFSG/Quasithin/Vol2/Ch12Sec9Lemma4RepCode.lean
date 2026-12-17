@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4RepGL
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,9 +27,6 @@ theorem xorF_self : ∀ m : Fin 16, xorF m m = 0 := by decide
 
 theorem eq_of_xorF_eq_zero : ∀ m n : Fin 16, xorF m n = 0 → m = n := by decide
 
-theorem lt_sixteen_xor {x y : ℕ} (hx : x < 16) (hy : y < 16) : x ^^^ y < 16 :=
-  Nat.xor_lt_two_pow (n := 4) hx hy
-
 @[expose] def sel (b : ℕ) (v : Fin 16) : Fin 16 := if b = 1 then v else 0
 
 theorem app_eq (c : Code) (n : Fin 16) :
@@ -39,8 +38,8 @@ theorem app_eq (c : Code) (n : Fin 16) :
   have h3 : (sel (n.val / 8 % 2) c.v3).val < 16 := (sel _ _).isLt
   apply Fin.ext
   simp only [Code.app, xorF]
-  rw [Nat.mod_eq_of_lt (lt_sixteen_xor h0 h1),
-    Nat.mod_eq_of_lt (lt_sixteen_xor (lt_sixteen_xor h0 h1) h2)]
+  rw [Nat.mod_eq_of_lt (xor_lt_sixteen h0 h1),
+    Nat.mod_eq_of_lt (xor_lt_sixteen (xor_lt_sixteen h0 h1) h2)]
   congr 1
   congr 1
   · congr 1
@@ -57,9 +56,6 @@ structure Frame (z a p d : G) : Prop where
   comm : ∀ x ∈ ({z, a, p, d} : Set G), ∀ y ∈ ({z, a, p, d} : Set G), x * y = y * x
   sq : ∀ x ∈ ({z, a, p, d} : Set G), x ^ 2 = 1
   inj : ∀ n : Fin 16, coord z a p d n = 1 → n = 0
-
-theorem pow_mod_two {x : G} (hx : x ^ 2 = 1) (k : ℕ) : x ^ k = x ^ (k % 2) := by
-  conv_lhs => rw [← Nat.mod_add_div k 2, pow_add, pow_mul, hx, one_pow, mul_one]
 
 namespace Frame
 

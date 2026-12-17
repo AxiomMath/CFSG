@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Tight
 public import CFSG.ClassicalInvolution.Generic.StepQuasisimple
 public import CFSG.ClassicalInvolution.Q3.Step
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,11 +17,6 @@ open scoped MatrixGroups
 section Member
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem odd_natCard_zmod_three : Odd (Nat.card (ZMod 3)) := by
-  rw [Nat.card_zmod]
-  decide
 
 theorem IsClassicalMember3.inf_center_eq_bot (hO : classicalInvolutionOddCore Y = ⊥)
     {L : Subgroup Y} {z : Y} (h : IsClassicalMember3 L z) (hz : z ∉ Subgroup.center Y) :
@@ -110,10 +108,10 @@ theorem IsClassicalMember3.map_centerQuotient (hO : classicalInvolutionOddCore Y
       rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map π
     have hsub : IsSubnormal L Ct :=
-      isSubnormal_trans h.subnormal
+      IsSubnormal.trans h.subnormal
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)
           (IsSubnormal.refl Ct))
-    have := CFSG.ComponentClassification.Components.chain_map π hsub
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π hsub
     rwa [hCt, Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
       at this
   nonempty_equiv := by
@@ -233,18 +231,6 @@ theorem LieSystemData3.exists_surjective_of_simple {ι G : Type} [Group G] [IsSi
   rw [h, Subgroup.mem_bot] at h1 h2
   exact hab (h1.trans h2.symm)
 
-theorem ker_eq_center_of_surjective_simple {K G : Type} [Group K] [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) (ψ : K →* G) (hsurj : Function.Surjective ψ)
-    (hker : ψ.ker ≤ Subgroup.center K) : ψ.ker = Subgroup.center K := by
-  refine le_antisymm hker fun x hx => ?_
-  have hc : ψ x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨k, rfl⟩ := hsurj g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx k]
-  rw [CFSG.ComponentClassification.Helpers.center_eq_bot G hnab, Subgroup.mem_bot] at hc
-  exact hc
-
 end Simple
 
 @[expose] def SolvableConnected3 : Prop :=
@@ -294,7 +280,7 @@ theorem lieSystem3_of_component (hfund : ClassicalIsFundamental3) (hlift : Centr
   ·
     have hYperf : Group.IsPerfect Y := ⟨hqs.1⟩
     have hψker' : ψ.ker = Subgroup.center _ :=
-      ker_eq_center_of_surjective_simple hnab ψ hψsurj hψker
+      ker_eq_center_of_simple hnab ψ hψsurj hψker
     obtain ⟨ψ', hψ'⟩ := hlift (by norm_num) t n 1 Nat.prime_three hFT hadm Y _ hnab π ψ hπsurj
       hψsurj hYperf (by rw [hπker]; exact isPGroup_center_of_corefree hO) hπker.le hψker'
     have hsup : ψ'.range ⊔ Subgroup.center Y = ⊤ := by
@@ -308,7 +294,7 @@ theorem lieSystem3_of_component (hfund : ClassicalIsFundamental3) (hlift : Centr
       rw [hy]
       exact Subgroup.mul_mem_sup ⟨k, rfl⟩ hmem
     have hψ'surj : Function.Surjective ψ' :=
-      MonoidHom.range_eq_top.mp (eq_top_of_perfect_of_sup_center hqs.1 hsup)
+      MonoidHom.range_eq_top.mp (eq_top_of_sup_center hqs.1 hsup)
     have hψ'ker : ψ'.ker ≤ Subgroup.center _ := by
       intro x hx
       have h1 : ψ x = 1 := by

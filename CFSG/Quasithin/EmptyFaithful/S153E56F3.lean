@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E56F1
 public import CFSG.Quasithin.EmptyFaithful.S153E56F2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,10 +67,6 @@ theorem cb_inv_val (cx : Ctx15350 T Mc M V₁ V₂ t) (g : G) (hg : g ∈ Subgro
   rw [← cb_inv cx g hg, cb_val]
   simp
 
-theorem exists_z (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    ∃ z ∈ quasithinOmegaOneCenter T, z ≠ 1 ∧ ∀ x ∈ quasithinOmegaOneCenter T, x = 1 ∨ x = z :=
-  S1417.exists_eq_of_card_eq_two cx.c.hyp.lemma_15_3_2_two.2
-
 theorem qW_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) :
     qW cx (IntMod.mk cx.c.hyp.elemAbelian ⟨z, cx.c.hyp.Z_le_VZ hz⟩) = 0 := by
   have hV := cx.c.hyp.elemAbelian
@@ -128,7 +126,7 @@ theorem Yi_inf_pCore_le (N₁ : Subgroup (MulAut ↥(VZ T M))) :
     hYY.trans (le_normalizer_pCoreOf 2 (Y153 Mc M))
   have hAn : Yi153 T Mc M V₁ N₁ ≤ Subgroup.normalizer
       ((Yi153 T Mc M V₁ N₁ ⊓ pCoreOf 2 (Y153 Mc M) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf hn1 hn2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hn1 hn2
   have hAp : IsPGroup 2 ↥(Yi153 T Mc M V₁ N₁ ⊓ pCoreOf 2 (Y153 Mc M)) :=
     (pCoreOf_isPGroup 2 (Y153 Mc M)).to_inf_right
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hAle hAn hAp
@@ -190,7 +188,7 @@ theorem ubdata (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulAut 
     · exact ⟨h.2.1, h.2.2.2.2⟩
     · exfalso
       obtain ⟨a, ha, b, hb, hne⟩ := c.h52
-      exact hne (B2F.isElemAbelian_comm hab ha hb)
+      exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
   obtain ⟨Ω, hΩ, -, hΩeq⟩ := c.h53one.omega
   have hΩΩ₀ : Ω₀ = Ω := by
     ext g

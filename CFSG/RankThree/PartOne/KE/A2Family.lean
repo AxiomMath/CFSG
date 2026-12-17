@@ -405,3 +405,16 @@ theorem a2_family_unitary [IsAlgClosed L] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf :
 end Wrappers
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.RankThree.PartOne.KLCE
+open Matrix
+open CFSG.RankThree.PartOne.KE
+open scoped MatrixGroups
+variable {L : Type} [Field L]
+
+public theorem diagGL3_inv (h : Fin 3 → Lˣ) : (diagGL3 h)⁻¹ = diagGL3 (fun i => (h i)⁻¹) :=
+  Units.ext rfl
+
+end CFSG.RankThree.PartOne.KLCE

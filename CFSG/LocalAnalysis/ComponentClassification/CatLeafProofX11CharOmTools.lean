@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Corr
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
 
 public noncomputable section
 
@@ -15,12 +16,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.CatalogueBOrthogonalScalarSquare
 
 section Index
-
-theorem polar_map_isometryEquiv {K : Type} [Field K] {V₁ V₂ : Type*} [AddCommGroup V₁]
-    [Module K V₁] [AddCommGroup V₂] [Module K V₂] {Q₁ : QuadraticForm K V₁}
-    {Q₂ : QuadraticForm K V₂} (e : Q₁.IsometryEquiv Q₂) (x y : V₁) :
-    polar Q₂ (e x) (e y) = polar Q₁ x y := by
-  simp only [polar, ← map_add, e.map_app]
 
 variable (K : Type) [Field K] (b c : K)
 
@@ -37,14 +32,14 @@ variable (K : Type) [Field K] (b c : K)
     rw [QuadraticMap.IsometryEquiv.map_app]
     exact (ClassicalGroups.Orthogonal.minusPair (n := 4) K b c i).Q_f
   polar_ef := by
-    rw [polar_map_isometryEquiv]
+    rw [polar_isometryEquiv]
     exact (ClassicalGroups.Orthogonal.minusPair (n := 4) K b c i).polar_ef
 
 theorem hypPairMinus_orth {i j : Fin 3} (hij : i ≠ j) :
     (hypPairMinus K b c i).Orth (hypPairMinus K b c j) := by
   have h := ClassicalGroups.Orthogonal.minusPair_orth (K := K) (b := b) (c := c) (n := 4) hij
-  exact ⟨(polar_map_isometryEquiv _ _ _).trans h.ee, (polar_map_isometryEquiv _ _ _).trans h.ef,
-    (polar_map_isometryEquiv _ _ _).trans h.fe, (polar_map_isometryEquiv _ _ _).trans h.ff⟩
+  exact ⟨(polar_isometryEquiv _ _ _).trans h.ee, (polar_isometryEquiv _ _ _).trans h.ef,
+    (polar_isometryEquiv _ _ _).trans h.fe, (polar_isometryEquiv _ _ _).trans h.ff⟩
 
 attribute [local instance] GSThmB.Catalog7Std.Om8.finite_linearEquiv
 

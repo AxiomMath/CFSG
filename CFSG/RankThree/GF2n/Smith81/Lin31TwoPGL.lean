@@ -4,6 +4,8 @@ public import CFSG.Open.StatedAPI
 public import CFSG.LocalAnalysis.SteinbergBSCharTwoSLTwoOdd
 public import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 public import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,26 +67,6 @@ theorem trace_ne_zero_of_odd_orderOf {a : GL (Fin 2) F} (hao : Odd (orderOf a))
 end TwoByTwo
 
 section GroupTheory
-
-private lemma eq_of_mem_of_card_dvd_two {G : Type*} [Group G] {P : Subgroup G}
-    (hP : Nat.card P ∣ 2) {x y : G} (hx : x ∈ P) (hy : y ∈ P) (hx1 : x ≠ 1) (hy1 : y ≠ 1) :
-    x = y := by
-  by_contra hxy
-  have hfin : (P : Set G).Finite := by
-    have : Finite P := Nat.finite_of_card_ne_zero (by rintro h; rw [h] at hP; simp at hP)
-    exact Set.toFinite _
-  have h3 : ({1, x, y} : Set G).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem, Set.ncard_pair hxy]
-    rintro (h | h)
-    exacts [hx1 h.symm, hy1 h.symm]
-  have hle : ({1, x, y} : Set G).ncard ≤ (P : Set G).ncard := by
-    refine Set.ncard_le_ncard ?_ hfin
-    rintro z (rfl | rfl | rfl)
-    exacts [P.one_mem, hx, hy]
-  rw [← Nat.card_coe_set_eq (P : Set G)] at hle
-  have := Nat.le_of_dvd two_pos hP
-  change _ ≤ Nat.card P at hle
-  omega
 
 theorem exists_odd_subgroup_of_card_dvd_two_mul {G : Type*} [Group G] [Finite G] {m : ℕ}
     (hm : Odd m) (hG : Nat.card G ∣ 2 * m) :
@@ -175,12 +157,6 @@ theorem exists_second_eigen {a : GL (Fin 2) F} (hao : Odd (orderOf a))
     · obtain ⟨c, hc, hc'⟩ := key hu₂ h₂ (sub_eq_zero.mp h')
       exact ⟨c, hc, Or.inr hc'⟩
 
-private lemma two_dvd_card : 2 ∣ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.ne_zero
-
 private noncomputable def toSL : GL (Fin 2) F →* GL (Fin 2) F where
   toFun g := Matrix.GeneralLinearGroup.scalar (Fin 2)
     (Matrix.GeneralLinearGroup.det g ^ (Nat.card F / 2))⁻¹ * g
@@ -244,7 +220,7 @@ theorem commute_of_odd_orderOf (Γ : Subgroup (GL (Fin 2) F))
     {a b : GL (Fin 2) F} (ha : a ∈ Γ) (hb : b ∈ Γ) (hao : Odd (orderOf a))
     (hbo : Odd (orderOf b)) : Commute a b := by
   have hq1 : Odd (Nat.card F - 1) := by
-    obtain ⟨k, hk⟩ := two_dvd_card (F := F)
+    obtain ⟨k, hk⟩ := two_dvd_card (K := F)
     have : 0 < Nat.card F := Nat.card_pos
     exact ⟨k - 1, by omega⟩
   obtain ⟨N, hNodd, hNmem⟩ :=

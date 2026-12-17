@@ -6,6 +6,12 @@ public import CFSG.ClassicalInvolution.Q3.OddCentralizerModels
 public import CFSG.LieType.HighestRoot.CentChevalleyThree
 public import CFSG.Adapters.GeneralizedFittingTop
 public import CFSG.ClassicalInvolution.Q3.Q3PlanSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -90,12 +96,6 @@ theorem exc3_nonempty_equiv_sl2Three (hK3 : Nat.card K = 3) {J : Type*} [Group J
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK3]; norm_num)
   exact ⟨(slEquivSL23 hK3).symm.trans e⟩
 
-theorem exc3_false_of_involution_mem_odd {G : Type*} [Group G] {M : Subgroup G}
-    (hodd : Odd (Nat.card M)) {x : G} (hx : x ∈ M) (h2 : orderOf x = 2) : False := by
-  have h := Subgroup.orderOf_dvd_natCard M hx
-  rw [h2] at h
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
-
 theorem exc3_inf_class_eq_bot (hK3 : Nat.card K = 3) (hK : ringChar K ≠ 2)
     (χ : Multiplicative (Fin τ.rank → ℤ) →* ℤˣ) (i : KernelComponent χ)
     {M : Subgroup (ModGL τ K)} (hodd : Odd (Nat.card M))
@@ -115,16 +115,16 @@ theorem exc3_inf_class_eq_bot (hK3 : Nat.card K = 3) (hK : ringChar K ≠ 2)
   · have hq : CFSG.IsQuasisimple A := (odd_sign_root_component_quasisimple τ K χ i).2.2 hK hbig
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hN with htop | hcen
     · exfalso
-      obtain ⟨x, hx⟩ := exists_orderOf_eq_two_of_isQuasisimple (ModelFacts.open_isQuasisimple hq)
+      obtain ⟨x, hx⟩ := exists_orderOf_eq_two_of_isQuasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
       have hxM : (x : ModGL τ K) ∈ M := by
         have : x ∈ (M ⊓ A).subgroupOf A := htop ▸ Subgroup.mem_top x
         exact (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 this)).1
-      exact exc3_false_of_involution_mem_odd hodd hxM
+      exact not_two_dvd_of_odd hodd hxM
         (by rw [← hx, Subgroup.orderOf_coe])
     · refine eq_bot_iff.mpr fun y hy => ?_
       rw [Subgroup.mem_bot]
       have hyc : (⟨y, hy.2⟩ : A) ∈ Subgroup.center A := hcen (Subgroup.mem_subgroupOf.2 hy)
-      exact exc3_eq_one_of_sq_eq_one_of_odd (exc3_sq_eq_one_of_mem_center hK3 hyc) (hodd' y hy.1)
+      exact eq_one_of_sq_eq_one_of_odd (exc3_sq_eq_one_of_mem_center hK3 hyc) (hodd' y hy.1)
   · obtain ⟨α, hα, -, -, hS, ⟨eR⟩⟩ := exc3_small_class (K := K) hK χ i hbig
     obtain ⟨e⟩ := exc3_nonempty_equiv_sl2Three hK3 eR
     refine eq_bot_iff.mpr fun y hy => ?_
@@ -150,7 +150,7 @@ theorem exc3_inf_class_eq_bot (hK3 : Nat.card K = 3) (hK : ringChar K ≠ 2)
     have h1 : (e (-1) : ModGL τ K) ∈ M := by
       have : (e (-1)) ∈ (M ⊓ A).subgroupOf A := htop ▸ Subgroup.mem_top _
       exact (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 this)).1
-    refine exc3_false_of_involution_mem_odd hodd h1 ?_
+    refine not_two_dvd_of_odd hodd h1 ?_
     have h2 := orderOf_injective e.toMonoidHom e.injective (-1)
     simp only [MulEquiv.coe_toMonoidHom] at h2
     rw [Subgroup.orderOf_coe, h2]
@@ -162,7 +162,7 @@ theorem exc3_oddNormal_eq_bot (hK3 : Nat.card K = 3) {b : Fin τ.rank → Kˣ}
     (hNX : N ≤ toralCentralizer τ K b)
     (hNn : ∀ x ∈ toralCentralizer τ K b, ∀ n ∈ N, x * n * x⁻¹ ∈ N)
     (hodd : Odd (Nat.card N)) : N = ⊥ := by
-  have hK : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+  have hK : ringChar K ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   set χ := maskChar (signTupleBits b) with hχ
   have hker : rootCharKernel b = kernelRoots χ := rootCharKernel_eq_kernelRoots hK hb
   have hSX : rootSpan τ K (rootCharKernel b) ≤ toralCentralizer τ K b :=
@@ -211,7 +211,7 @@ theorem exc3_oddNormal_eq_bot (hK3 : Nat.card K = 3) {b : Fin τ.rank → Kˣ}
       rw [iSup_componentRootSpan K (χ := χ), ← hSker] at hle
       exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hy)).symm
     have hmT := exc3_mem_torusGroup_of_centralizes hK hb hm.2 hmc
-    exact exc3_eq_one_of_sq_eq_one_of_odd (sq_eq_one_of_mem_torusGroup hK3 hmT)
+    exact eq_one_of_sq_eq_one_of_odd (sq_eq_one_of_mem_torusGroup hK3 hmT)
       (Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard N hm.1))
   rw [eq_bot_iff]
   intro n hn
@@ -265,7 +265,7 @@ theorem exc3_centralizes_big_class (hK : ringChar K ≠ 2)
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hSi).symm hq,
       hnormal.isSubnormal⟩
   have hLsn : (L.subgroupOf S).IsSubnormal := by
-    have := isSubnormal_subgroupOf hsub S
+    have := ComponentClassification.LBalance.subnormal_subgroupOf hsub S
     rw [Subgroup.subgroupOf_self] at this
     exact (CFSG.Adapters.isSubnormal_top_iff _).1 this
   have hLsolv : Group.IsSolvable (L.subgroupOf S) :=
@@ -320,7 +320,7 @@ theorem exc3_exists_rankOne_of_member (hK3 : Nat.card K = 3) {b : Fin τ.rank �
         componentRootSpan K (maskChar (signTupleBits b)) ⟦⟨γ, hγ⟩⟧ =
           rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ) := by
   have : Finite (ModGL τ K) := finite_modGL
-  have hK : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+  have hK : ringChar K ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   set χ := maskChar (signTupleBits b) with hχ
   have hker : rootCharKernel b = kernelRoots χ := rootCharKernel_eq_kernelRoots hK hb
   have hSX : rootSpan τ K (kernelRoots χ) ≤ toralCentralizer τ K b := by
@@ -334,7 +334,7 @@ theorem exc3_exists_rankOne_of_member (hK3 : Nat.card K = 3) {b : Fin τ.rank �
     have := le_rootSpan_of_closure_eq_top hK3 hK hb hLX hgen
     rwa [hker] at this
   have hLsubS : IsSubnormal L S := by
-    have := isSubnormal_inf hsub S
+    have := IsSubnormal.inf hsub S
     rwa [inf_eq_left.mpr hLS, inf_eq_right.mpr hSX] at this
   have hLsolv : Group.IsSolvable L := isSolvable_of_mulEquiv hK3 eL'
   have hcent := fun i (hi : 2 < (componentRoots χ i).ncard) =>
@@ -372,7 +372,7 @@ theorem exc3_exists_rankOne_of_member (hK3 : Nat.card K = 3) {b : Fin τ.rank �
   have hord3 : ∀ x ∈ L, x ^ 3 = 1 → x ∈ Q := by
     intro x hx hx3
     have hxS : x ∈ P ⊔ Q := hSPQ ▸ hLS hx
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_commute hPQ).mp hxS
+    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_forall_commute hPQ).mp hxS
     have hpc : ∀ y ∈ P, p * y = y * p := by
       intro y hy
       have e1 := hLP (p * q) hx y hy

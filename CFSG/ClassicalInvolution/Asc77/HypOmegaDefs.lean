@@ -120,3 +120,230 @@ theorem HypOmegaMod.toExact {Ω : Set (Subgroup G)} (h : HypOmegaMod p f Ω) (he
   omega5 := h.omega5
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.StronglyEmbedded.UniqueCoset
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Generic
+
+public theorem not_isSolvable_of_mem {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
+    {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
+    (hz : IsUniqueInvolution K z) : ¬ Group.IsSolvable ↥K := by
+  intro hsolv
+  obtain ⟨z', hz'⟩ := hΩ.classical K hK
+  have hperf : Group.IsPerfect ↥K := hz'.perfect
+  have hnt : Nontrivial ↥K := ⟨⟨⟨z, hz.mem⟩, 1, fun h => hz.ne_one (congrArg Subtype.val h)⟩⟩
+  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := ↥K)
+  rw [hperf.commutator_eq_top] at hlt
+  exact lt_irrefl _ hlt
+
+end CFSG.StronglyEmbedded.UniqueCoset
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem perpD_mem_KPerp_iff {R T : Subgroup G} :
+    T ∈ KPerp Ω R ↔ T = R ∨ T ∈ omegaNbr Ω R :=
+  Iff.rfl
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S1916
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem le_oddCoreOf_of_odd [Finite G] {H N : Subgroup G} (hNH : N ≤ H)
+    (hn : H ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf H := by
+  have hnorm : (N.subgroupOf H).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hn
+  have hodd' : Odd (Nat.card ↥(N.subgroupOf H)) := by
+    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
+  have hle : N.subgroupOf H ≤ classicalInvolutionOddCore ↥H := by
+    unfold classicalInvolutionOddCore
+    exact le_sSup ⟨hnorm, hodd'⟩
+  intro x hx
+  exact ⟨⟨x, hNH hx⟩, hle hx, rfl⟩
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.S1916
+
+namespace CFSG.ClassicalInvolution.Asc77.C25J
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {E : Type} [Group E] [Finite E] {Φ : Set (Subgroup E)}
+
+public theorem mem_omegaNbr_of_commutes' {K J : Subgroup E} (hJ : J ∈ Φ) (hne : J ≠ K)
+    (h : Commutes K J) : J ∈ omegaNbr Φ K := by
+  refine ⟨hJ, hne, ?_⟩
+  obtain ⟨P⟩ : Nonempty (Sylow 2 ↥J) := inferInstance
+  refine ⟨Subgroup.map J.subtype (P : Subgroup ↥J), ⟨J, hJ, P, rfl⟩, Subgroup.map_subtype_le _, ?_⟩
+  rintro _ ⟨r, -, rfl⟩
+  refine Subgroup.centralizer_le_normalizer (K : Set E) ?_
+  rw [Subgroup.mem_centralizer_iff]
+  intro k hk
+  exact h k hk r r.2
+
+end CFSG.ClassicalInvolution.Asc77.C25J
+
+namespace CFSG.ClassicalInvolution.Asc77.AscThmA
+open CFSG
+open CFSG.Open
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G]
+
+public theorem oddCoreOf_eq_inf [Finite G] (X : Subgroup G) [X.Normal] :
+    oddCoreOf X = X ⊓ classicalInvolutionOddCore G :=
+  CFSG.ComponentClassification.OddCore.normal_intersection G X
+
+end CFSG.ClassicalInvolution.Asc77.AscThmA
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.R2
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Fus.eq_one_of_mem_two_of_mem_oddCoreOf {Y : Type} [Group Y] [Finite Y] {J V : Subgroup Y}
+    (hV : IsPGroup 2 V) {w : Y} (hwV : w ∈ V) (hwJ : w ∈ oddCoreOf J) : w = 1 := by
+  obtain ⟨w', hw', rfl⟩ := hwJ
+  have hodd : Odd (Nat.card (classicalInvolutionOddCore ↥J)) :=
+    CFSG.ComponentClassification.OddCore.odd_card ↥J
+  have h1 : orderOf w' ∣ Nat.card (classicalInvolutionOddCore ↥J) :=
+    Subgroup.orderOf_dvd_natCard _ hw'
+  have h2 : orderOf (J.subtype w') = orderOf w' := orderOf_injective _ J.subtype_injective w'
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hV) ⟨_, hwV⟩
+  rw [Subgroup.orderOf_mk, h2] at hk
+  have hk0 : k = 0 := by
+    by_contra hk0
+    have h3 : 2 ∣ orderOf w' := by
+      rw [hk]
+      exact dvd_pow_self 2 hk0
+    exact (Nat.not_even_iff_odd.mpr (hodd.of_dvd_nat h1)) (even_iff_two_dvd.mpr h3)
+  rw [hk0, pow_zero] at hk
+  rw [orderOf_eq_one_iff] at hk
+  rw [hk, map_one]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.R2
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.F7C
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.isPGroup_two_of_mem_RSet {R : Subgroup G} (hR : R ∈ RSet Ω) : IsPGroup 2 R := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨J, -, P, rfl⟩ := hR
+  exact P.isPGroup.map _
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.F7C
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem isPGroup_of_mem_rSet {Ω : Set (Subgroup G)} {R : Subgroup G} (hR : R ∈ RSet Ω) :
+    IsPGroup 2 R := by
+  obtain ⟨J, -, P, rfl⟩ := hR
+  exact P.isPGroup.map _
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S1911
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+
+public theorem le_oddCoreOf_of_le_of_odd {Y : Type} [Group Y] {M N : Subgroup Y} (hNM : N ≤ M)
+    (hn : M ≤ Subgroup.normalizer (N : Set Y)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M := by
+  have hnorm : (N.subgroupOf M).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hn
+  have hodd' : Odd (Nat.card ↥(N.subgroupOf M)) := by
+    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv]
+  have hle : N.subgroupOf M ≤ classicalInvolutionOddCore ↥M := by
+    unfold classicalInvolutionOddCore
+    exact le_sSup ⟨hnorm, hodd'⟩
+  intro x hx
+  exact ⟨⟨x, hNM hx⟩, hle hx, rfl⟩
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.S1911
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+public theorem isPGroup_of_mem_WSet {Q : Type} [Group Q] [Finite Q] {Ω : Set (Subgroup Q)}
+    {W : Subgroup Q} (hW : W ∈ CFSG.ClassicalInvolution.Asc77.WSet Ω) : IsPGroup 2 W := by
+  obtain ⟨η, hη, rfl⟩ := hW
+  obtain ⟨S', hηS, -⟩ := hη
+  have hle : (⨆ U ∈ η, U) ≤ (S' : Subgroup Q) := iSup₂_le fun U hU => (hηS.1 hU).2
+  have hcard : Nat.card ↥(⨆ U ∈ η, U) ∣ Nat.card ↥(S' : Subgroup Q) :=
+    Subgroup.card_dvd_of_le hle
+  rw [Sylow.card_eq_multiplicity] at hcard
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hcard
+  exact IsPGroup.of_card hj
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement MatrixGroups
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem conj_mem_oddCoreOf {J : Subgroup Y} {j x : Y} (hj : j ∈ J) (hx : x ∈ oddCoreOf J) :
+    j * x * j⁻¹ ∈ oddCoreOf J := by
+  obtain ⟨x', hx', rfl⟩ := hx
+  refine ⟨⟨j, hj⟩ * x' * ⟨j, hj⟩⁻¹,
+    (inferInstance : (classicalInvolutionOddCore ↥J).Normal).conj_mem x' hx' ⟨j, hj⟩, ?_⟩
+  simp
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExact
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem odd_orderOf_of_mem_oddCoreOf {K : Subgroup G} {y : G} (hy : y ∈ oddCoreOf K) :
+    Odd (orderOf y) := by
+  obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
+  have hodd := CFSG.ComponentClassification.OddCore.odd_card ↥K
+  have hdvd : orderOf y' ∣ Nat.card ↥(classicalInvolutionOddCore ↥K) :=
+    Subgroup.orderOf_dvd_natCard _ hy'
+  have hy2 : orderOf (K.subtype y') = orderOf y' := by
+    rw [← Subgroup.orderOf_coe]
+    rfl
+  rw [hy2]
+  exact hodd.of_dvd_nat hdvd
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExact
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S1916
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem USet_mono {Ω Ω₁ : Set (Subgroup G)} (h : Ω ⊆ Ω₁) : USet Ω ⊆ USet Ω₁ := by
+  rintro U ⟨R, ⟨J, hJ, P, rfl⟩, hUR, hcyc, hidx⟩
+  exact ⟨_, ⟨J, h hJ, P, rfl⟩, hUR, hcyc, hidx⟩
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.S1916

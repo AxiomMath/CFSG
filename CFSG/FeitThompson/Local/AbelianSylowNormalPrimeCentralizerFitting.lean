@@ -61,10 +61,6 @@ theorem le_map_fittingRaw_of_le_normalizer [Finite G] {M K : Subgroup G} (hKM : 
   calc K = (K.subgroupOf M).map M.subtype := (map_subgroupOf_eq_of_le hKM).symm
     _ ≤ (fittingRaw M).map M.subtype := Subgroup.map_mono h
 
-theorem isNilpotent_map_fittingRaw [Finite G] (M : Subgroup G) :
-    Group.IsNilpotent ((fittingRaw M).map M.subtype) :=
-  Group.nilpotent_of_mulEquiv ((fittingRaw M).equivMapOfInjective M.subtype M.subtype_injective)
-
 theorem le_normalizer_centralizer_of_normal_subgroupOf {H A : Subgroup G} (hAH : A ≤ H)
     (hA : (A.subgroupOf H).Normal) : H ≤ normalizer (centralizer (A : Set G) : Set G) := by
   rw [le_normalizer_iff]

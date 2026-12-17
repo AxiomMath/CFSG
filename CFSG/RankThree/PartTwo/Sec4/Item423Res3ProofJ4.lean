@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofSporAll
 public import CFSG.RankThree.PartTwo.Sec4.T444.ONanItem434SporJ4Nine
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +33,7 @@ theorem forall_comm_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (M
     (hq : q ∈ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set Y)))
     {w : X} (hw : (q : MulAut X) = MulAut.conj w) :
     ∀ c ∈ Subgroup.centralizer ({b₀} : Set X), w * c = c * w := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set C := Subgroup.centralizer ({b} : Set Y) with hC
   set Q := inSubgroup (aschbacherSolvableCore 3) C with hQ
   set C₀ := Subgroup.centralizer ({b₀} : Set X) with hC₀
@@ -80,7 +81,7 @@ theorem forall_comm_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (M
   have hle := (solvable_prime_complement_core_characterization (H := C₀)
     Nat.prime_three).2.2.2.1 N hNn hNs hN3
   have hwC₀ : w ∈ C₀ := by
-    have hqC : q ∈ C := inSubgroup_theta_le C hq
+    have hqC : q ∈ C := Sec6.theta_le C hq
     have h1 : (q : MulAut X) * (b : MulAut X) = (b : MulAut X) * (q : MulAut X) :=
       congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hqC)
     rw [hw, hb, ← map_mul, ← map_mul] at h1
@@ -98,7 +99,7 @@ theorem alphaVanishes_of_central_fixGen (hZ : Subgroup.center X = ⊥)
       Subgroup.center (Subgroup.centralizer ({b} : Set X)))
     (hgen : FixGen D) : AlphaVanishes X D := by
   intro Y hY
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   have hkey : ∀ b ∈ B, b ≠ 1 → ∃ b₀ ∈ D, b₀ ≠ 1 ∧ (b : MulAut X) = MulAut.conj b₀ ∧
       ∀ q ∈ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set Y)),
@@ -169,24 +170,6 @@ theorem alphaVanishes_of_central_fixGen (hZ : Subgroup.center X = ⊥)
 
 end Criterion
 
-theorem fixGen_map_mulEquiv {M X : Type*} [Group M] [Group X] (e : M ≃* X) {P : Subgroup M}
-    (h : FixGen P) : FixGen (P.map e.toMonoidHom) := by
-  obtain ⟨S, hS, hgen⟩ := h
-  refine ⟨e '' S, ?_, ?_⟩
-  · intro x _
-    have hx : e.symm x ∈ Subgroup.closure S := hS (Subgroup.mem_top _)
-    have h1 : e (e.symm x) ∈ (Subgroup.closure S).map e.toMonoidHom := ⟨_, hx, rfl⟩
-    rw [MonoidHom.map_closure] at h1
-    simpa using h1
-  · rintro _ ⟨σ, hσ, rfl⟩
-    obtain ⟨hσ3, p, hp, hp1, hpσ⟩ := hgen σ hσ
-    refine ⟨by rw [MulEquiv.orderOf_eq]; exact hσ3, e p, ⟨p, hp, rfl⟩, ?_, ?_⟩
-    · intro h1
-      apply hp1
-      apply e.injective
-      rw [h1, map_one]
-    · rw [← map_mul, ← map_mul, hpσ]
-
 end Res423Three
 
 open Res423Three
@@ -242,7 +225,7 @@ theorem k423SporJ4_of
       ext x
       simp
     rwa [h2] at h1
-  exact alphaVanishes_of_central_fixGen hZ hinn (Res423Two.comm_of_isElemAbelian hD.prop)
+  exact alphaVanishes_of_central_fixGen hZ hinn (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD.prop)
     (fun b hb hb1 => h X ⟨φ⟩ b (hD.prop.2 b hb) hb1) hgen
 
 end CFSG.RankThree.PartTwo.Sec4

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.C48Supp
 public import CFSG.Quasithin.Background.C48SporSetup
 public import CFSG.Quasithin.Background.F918V3S3Aux
 public import CFSG.Quasithin.Background.C31Insp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -107,7 +108,7 @@ theorem le_centralizer_of_commutator_le (hK : CFSG.Open.IsComponentOf K H) {X : 
   have hq : CFSG.IsQuasisimple ↥K := A3.isQuasisimple_iff_open.mpr hK.2.2
   have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
   intro x hx
-  refine C48Spor.mem_centralizer_of_perfect hperf (hXN hx) fun k hk => ?_
+  refine mem_centralizer_of_perfect hperf (hXN hx) fun k hk => ?_
   have := hX (Subgroup.commutator_mem_commutator hx hk)
   rw [commutatorElement_def] at this
   exact pCoreOf_le_centralizer hK this
@@ -153,7 +154,7 @@ theorem le_normalizer
       simpa using this
     · simpa using h.V_elem.2 x hx
   have hWD : ⁅V.subgroupOf (conjClosure L M), ⊤⁆ = V.subgroupOf (conjClosure L M) := by
-    have h1 := C41Pf.commutator_subgroupOf h.V_le le_rfl (N := conjClosure L M)
+    have h1 := c23ne_subgroupOf_commutator h.V_le le_rfl (K := conjClosure L M)
     rw [Subgroup.subgroupOf_self] at h1
     rw [h1, h.V_comm]
   have hbot := eq_bot_of_inspC33 hInsp htypes hZ hOut hDp φ hWe hWD

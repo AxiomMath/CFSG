@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCatNGTSwap
 public import CFSG.Quasithin.H13.NQCatNGTSL3
 public import CFSG.Quasithin.H13.NQCatNGTSp4
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -40,7 +41,7 @@ theorem no_swap_sl3 {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K =
       e.toMonoidHom) ?_ (Q := fun j => (Q3 K j).map e.toMonoidHom) ?_ (Nat.card K) ?_ ?_ hS hM₀
     hM₁ hne g hgU hgZ hg
   · exact B113Lie.isSylowTwoOf_map_top e (SzN2.isSylowTwoOf_unitriangular (by norm_num))
-  · exact (SzN2.sl3_residualOvergroupsAt ⟨f, hK⟩).map e
+  · exact (QA12.residualOvergroupsAt_sl3 ⟨f, hK⟩).map e
   · refine ⟨(LinearFlag.flagSpace 3 K 1).toAddSubgroup, ?_, ?_, fun γ hγ v hv => ?_⟩
     · intro h0
       have h1 : (Pi.single (0 : Fin 3) (1 : K)) ∈ (LinearFlag.flagSpace 3 K 1).toAddSubgroup :=
@@ -80,7 +81,7 @@ theorem no_swap_sp4 {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K =
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  refine no_swap_generic hT SzN2.isSylowTwoOf_unipotent
+  refine no_swap_generic hT LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top
     (SzN2.sp4_residualOvergroupsAt ⟨f, hK⟩)
     (Nat.card K) ?_ ?_ hS hM₀ hM₁ hne g hgU hgZ hg
   · refine ⟨(SymplecticFlag.flag 2 K 1).toAddSubgroup, ?_, ?_, fun γ hγ v hv => ?_⟩

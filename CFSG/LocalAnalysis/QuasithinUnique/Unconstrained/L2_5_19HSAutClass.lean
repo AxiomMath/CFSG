@@ -35,7 +35,7 @@ theorem classOKGen_spec {n : ℕ} {T gens ginv : Array Tab} {C : ClassData} {siz
         comp n T[C.wit[k]!]! T[C.reps[C.lab[k]!]!]! = comp n T[k]! T[C.wit[k]!]!) ∧
       (∀ l < sizes.size, countBelow T.size (fun k => C.lab[k]! == l) = sizes[l]!) ∧
       0 < T.size ∧ T[0]! = idTab n ∧ C.lab[0]! = 0 := by
-  simp only [classOKGen, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allBelow_eq_true,
+  simp only [classOKGen, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.BfsReplay.allBelow_iff,
     and_assoc] at h
   obtain ⟨h1, -, h3, -, h5, h6, h7, h8, h9, h10⟩ := h
   exact ⟨h1, fun k hk j hj => h3 k hk j hj, h5, h6, h7, h8, h9, h10⟩

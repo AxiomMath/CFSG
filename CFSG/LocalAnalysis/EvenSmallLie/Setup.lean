@@ -3,6 +3,7 @@ module
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,26 +19,6 @@ theorem centralizer_le_normalizer_of_standard [Finite G] {L : Subgroup G}
   hL.2.2.2.1 ▸ StandardSubgroupAPI.mem_of_odd_inf_map_conj_of_commute hL.2.2.1 htC ht
     (mem_centralizer_singleton_iff.mp hh)
 
-theorem conj_mem_centralizer_of_mem_normalizer {L : Subgroup G} {h x : G}
-    (hh : h ∈ normalizer (L : Set G)) (hx : x ∈ centralizer (L : Set G)) :
-    h * x * h⁻¹ ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff] at hx ⊢
-  intro l hl
-  have hl' : h⁻¹ * l * h ∈ L := by
-    have := (mem_normalizer_iff.mp (inv_mem hh) l).mp hl
-    simpa using this
-  have hc := hx _ hl'
-  calc l * (h * x * h⁻¹) = h * ((h⁻¹ * l * h) * x) * h⁻¹ := by group
-    _ = h * (x * (h⁻¹ * l * h)) * h⁻¹ := by rw [hc]
-    _ = h * x * h⁻¹ * l := by group
-
-theorem mem_centralizer_of_mem_center {L : Subgroup G} {z : L} (hz : z ∈ center L) :
-    (z : G) ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff]
-  intro l hl
-  have := (mem_center_iff.mp hz) ⟨l, hl⟩
-  exact congrArg Subtype.val this
-
 theorem centralizer_isPGroup_isCyclic_of_center [Finite G] {L : Subgroup G}
     (hL : standardComponentIsStandard L) {z : L} (hzZ : z ∈ center L) (hz : orderOf (z : G) = 2)
     (hcore : standardComponentOddCore (centralizer ({(z : G)} : Set G)) = ⊥)
@@ -45,7 +26,7 @@ theorem centralizer_isPGroup_isCyclic_of_center [Finite G] {L : Subgroup G}
     IsPGroup 2 (centralizer (L : Set G)) ∧ IsCyclic (centralizer (L : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := centralizer ({(z : G)} : Set G) with hHdef
-  have hzC : (z : G) ∈ centralizer (L : Set G) := mem_centralizer_of_mem_center hzZ
+  have hzC : (z : G) ∈ centralizer (L : Set G) := Goldschmidt.coe_mem_centralizer_of_mem_center hzZ
   have hCH : centralizer (L : Set G) ≤ H := fun c hc => mem_centralizer_singleton_iff.mpr
     ((mem_centralizer_iff.mp hc) z z.2).symm
   have hHN : H ≤ normalizer (L : Set G) := centralizer_le_normalizer_of_standard hL hzC hz

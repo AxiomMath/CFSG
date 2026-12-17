@@ -19,14 +19,9 @@ section Four
 variable [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-private theorem conj_pow_inv {x u : G} (hxu : x * u * x⁻¹ = u⁻¹) (n : ℕ) :
-    x * u ^ n * x⁻¹ = (u ^ n)⁻¹ := by
-  rw [← conj_pow, hxu, inv_pow]
-
-omit [Finite G] in
 private theorem pow_mul_inv_of_inv {x u : G} (hxx : x * x = 1) (hxu : x * u * x⁻¹ = u⁻¹) (n : ℕ) :
     u ^ n * x = x * (u ^ n)⁻¹ := by
-  have h := conj_pow_inv hxu n
+  have h := conj_pow_eq_inv hxu n
   have hA : x * u ^ n = (u ^ n)⁻¹ * x := mul_inv_eq_iff_eq_mul.mp h
   calc u ^ n * x = (x * x) * u ^ n * x := by rw [hxx, one_mul]
     _ = x * (x * u ^ n) * x := by group
@@ -60,11 +55,11 @@ theorem pow_four_eq_one (hNF : Smith212ENonfusedE3LStatement) (IH : Smith1981Bel
     calc y * (x * y) * y = y * x * (y * y) := by group
       _ = y * x := by rw [hyy, mul_one]
   have hxv : x * u ^ 4 = u ^ 4 * x := by
-    have h := conj_pow_inv hxu 4
+    have h := conj_pow_eq_inv hxu 4
     rw [hvinv] at h
     exact mul_inv_eq_iff_eq_mul.mp h
   have hyv : y * u ^ 4 = u ^ 4 * y := by
-    have h := conj_pow_inv hyu 4
+    have h := conj_pow_eq_inv hyu 4
     rw [hvinv] at h
     exact mul_inv_eq_iff_eq_mul.mp h
   have hconjv : ∀ w : G, w * w = 1 → w * u * w⁻¹ = u⁻¹ → IsConj w (w * u ^ 4) := by

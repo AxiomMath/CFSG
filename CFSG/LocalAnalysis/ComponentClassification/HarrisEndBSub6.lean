@@ -96,7 +96,7 @@ theorem exists_V0_mul
     ∃ v ∈ W ⊓ oP W, (x = v ∨ x = v * t ∨ x = v * (w ^ (orderOf w / 2) * t ^ i * z ^ j) ∨
       x = v * ((w ^ (orderOf w / 2) * t ^ i * z ^ j) * t)) := by
   have hWM := hW.le
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   obtain ⟨hβZ, -⟩ := Standing.Setup42.center_W hKC hs.setup hs.sylow_V hs.le_V hs.beta hW hUW
   have hβW : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ W := (mem_inf.mp hβZ).1
   have hn : ∀ k ∈ layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)),
@@ -149,7 +149,7 @@ theorem card_W_ge
     (hUW : V ⊓ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) ≤ W)
     (hV₀ : Nat.card ↥(W ⊓ oP W) = 128) : 512 ≤ Nat.card W := by
   have hWM := hW.le
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   obtain ⟨hβZ, -⟩ := Standing.Setup42.center_W hKC hs.setup hs.sylow_V hs.le_V hs.beta hW hUW
   have hβW : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ W := (mem_inf.mp hβZ).1
   have hVbE := hJ.barOf_V0_le hKC hW hUW
@@ -157,7 +157,7 @@ theorem card_W_ge
     hs.setup.sq_eq_one_of_mem_X (beta_mem_X i j)
   have ht2 : t ^ 2 = 1 := by rw [← hs.standing.config.orderOf_eq]; exact pow_orderOf_eq_one t
   have hconjV : ∀ g ∈ W, ∀ v ∈ W ⊓ oP W, g * v * g⁻¹ ∈ W ⊓ oP W := fun g hg =>
-    conj_mem_inf' conj_mem_W conj_mem_oP g (le_normalizer_self hg)
+    conj_mem_inf' conj_mem_W conj_mem_oP g (Subgroup.le_normalizer hg)
   have htE : hs.setup.tBar i j ∉ layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⊔
       pCore 2 (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) := by
     rw [← hJ.theta_mem_inner_iff]
@@ -171,7 +171,7 @@ theorem card_W_ge
     intro k hk
     rcases (mem_sup_zpowers_iff (fun v hv => hconjV _ hβW v hv)
       (by rw [hβ2]; exact one_mem _)).mp hk with h | h
-    · exact mem_sup_left (hconjV t htW k h)
+    · exact Subgroup.mem_sup_left (hconjV t htW k h)
     · have htβ : t * (w ^ (orderOf w / 2) * t ^ i * z ^ j) =
           (w ^ (orderOf w / 2) * t ^ i * z ^ j) * t :=
         mem_centralizer_singleton_iff.mp (hs.setup.t_mem_centralizer_beta i j)
@@ -179,13 +179,13 @@ theorem card_W_ge
         (t * (w ^ (orderOf w / 2) * t ^ i * z ^ j) * t⁻¹) by group, htβ,
         show (w ^ (orderOf w / 2) * t ^ i * z ^ j) * t * t⁻¹ =
           w ^ (orderOf w / 2) * t ^ i * z ^ j by group]
-      exact mul_mem (mem_sup_left (hconjV t htW _ h)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (hconjV t htW _ h)) (Subgroup.mem_sup_right (mem_zpowers _))
   have htK : t ∉ (W ⊓ oP W) ⊔ zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j) := by
     intro h
     rcases (mem_sup_zpowers_iff (fun v hv => hconjV _ hβW v hv)
       (by rw [hβ2]; exact one_mem _)).mp h with h1 | h1
     · apply htE
-      exact mem_sup_left (hVbE (mk_mem_barOf (hs.setup.t_mem_centralizer_beta i j) h1))
+      exact Subgroup.mem_sup_left (hVbE (mk_mem_barOf (hs.setup.t_mem_centralizer_beta i j) h1))
     · apply htE
       have h2 := hVbE (mk_mem_barOf (hWM (mul_mem htW (inv_mem hβW))) h1)
       rw [show hs.setup.tBar i j = (QuotientGroup.mk ⟨t * (w ^ (orderOf w / 2) * t ^ i * z ^ j)⁻¹,
@@ -196,7 +196,7 @@ theorem card_W_ge
         apply Subtype.ext
         simp only [Subgroup.coe_mul]
         group]
-      exact mul_mem (mem_sup_left h2) (mem_sup_right hs.betaBar_mem_pCore)
+      exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right hs.betaBar_mem_pCore)
   have hK₂ := card_sup_zpowers hnK (by rw [ht2]; exact one_mem _) htK
   rw [hK₁] at hK₂
   have hle : (W ⊓ oP W) ⊔ zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j) ⊔ zpowers t ≤ W :=

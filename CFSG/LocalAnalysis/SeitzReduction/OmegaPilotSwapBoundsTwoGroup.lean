@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBounds
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -88,7 +89,7 @@ theorem omegaLinearInvolutionTwoPart_of_matrix [Finite K] {Q : QuadraticForm K (
   have hdvd : Nat.card R ∣
       Nat.card ↥(matrixDerived Q ⊓ Subgroup.centralizer {(s : GL (Fin d) K)}) :=
     Subgroup.card_dvd_of_le hRle
-  have hle := factorization_two_le_of_dvd_ne_zero hdvd Nat.card_pos.ne'
+  have hle := factorization_two_le_of_dvd hdvd Nat.card_pos.ne'
   rw [hk, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at hle
   rw [hk, ← pow_mul] at hRcard
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hRcard

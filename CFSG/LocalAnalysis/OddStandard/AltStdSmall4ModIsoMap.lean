@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModT10
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceRegularSylow
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,11 +48,6 @@ theorem uT_mul (p q : T10) : uT (p * q) = uT p * uT q :=
   Subtype.ext (Units.ext (by
     show unitri (p * q).a (p * q).b (p * q).c = unitri p.a p.b p.c * unitri q.a q.b q.c
     rw [unitri_mul, mul_a, mul_b, mul_c]))
-
-theorem zmod2_cases (s : ZMod 2) : s = 0 ∨ s = 1 := by
-  fin_cases s
-  · left; rfl
-  · right; rfl
 
 end Coords
 
@@ -225,7 +221,7 @@ theorem MapData.map_Mm : Mm.map (psi h) = T ⊔ δ.range := by
     rw [h.psi_apply]
     have hs : p.s = 0 := hp
     rw [hs, ZMod.val_zero, pow_zero, one_mul]
-    exact mul_mem (mem_sup_left (h.mem _ _)) (mem_sup_right ⟨_, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (h.mem _ _)) (Subgroup.mem_sup_right ⟨_, rfl⟩)
   · refine sup_le ?_ ?_
     · have h1 := Subgroup.map_mono (f := psi h) Qm_le_Mm
       rwa [h.map_Qm] at h1
@@ -236,8 +232,8 @@ theorem MapData.range_psi : (psi h).range = T ⊔ (zpowers z ⊔ δ.range) := by
   apply le_antisymm
   · rintro _ ⟨p, rfl⟩
     rw [h.psi_apply]
-    exact mul_mem (mem_sup_left (h.mem _ _)) (mem_sup_right (mul_mem
-      (mem_sup_left (pow_mem (mem_zpowers z) _)) (mem_sup_right ⟨_, rfl⟩)))
+    exact mul_mem (Subgroup.mem_sup_left (h.mem _ _)) (Subgroup.mem_sup_right (mul_mem
+      (Subgroup.mem_sup_left (pow_mem (mem_zpowers z) _)) (Subgroup.mem_sup_right ⟨_, rfl⟩)))
   · refine sup_le ?_ (sup_le ?_ ?_)
     · have h1 := Subgroup.map_le_range (psi h) Qm
       rwa [h.map_Qm] at h1

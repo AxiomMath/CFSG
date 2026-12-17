@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.C9Native
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.C9Lift
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -449,7 +450,7 @@ theorem card_mulAut_E
     Nat.card (MulAut E) = 366440137299948128422802227200 := by
   have hc : ∀ a b : E, a * b = b * a := fun a b => Subtype.ext (H.E_comm a.2 b.2)
   have hp : ∀ a : E, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using H.E_sq a a.2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hc hp H.card_E
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hc hp H.card_E
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.val_zero, Fin.val_succ]
   norm_num

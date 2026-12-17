@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.List93Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS07I67
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -175,7 +176,7 @@ theorem i9List93_dispatch (hF : I9List93Residual) {p : ℕ} (hp : p.Prime) (hp2 
   · by_cases hp3 : p = 3
     · subst hp3
       rcases hF.chev23 S h2 hC with hU | hE
-      · exact Or.inr (Or.inl ⟨rfl, catalogIs_mono (fun i hi => Or.inr (Or.inl hi)) hU⟩)
+      · exact Or.inr (Or.inl ⟨rfl, S10.catalogIs_imp (fun i hi => Or.inr (Or.inl hi)) hU⟩)
       · exact Or.inr (Or.inr (noE_of_bound hE))
     · exact Or.inr (Or.inr (noE_of_bound (hF.chevOdd S p hp hp2 hp3 hC h2 p hp hp2)))
   · obtain ⟨j, hj, ⟨e⟩⟩ := hk2

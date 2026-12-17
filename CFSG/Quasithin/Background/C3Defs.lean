@@ -74,3 +74,18 @@ variable {G : Type} [Group G]
 end Modules
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.C489
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+variable {X : Type} [Group X]
+
+public theorem card_of_isSpecial2Group {a b : ℕ} (h : IsSpecial2Group a b X) :
+    Nat.card X = 2 ^ (a + b) := by
+  obtain ⟨h1, -, h2⟩ := h
+  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
+  rw [h3, h1, L4314Row.card_isE2 h2, pow_add, mul_comm]
+
+end CFSG.Quasithin.H13.Ch4.C489

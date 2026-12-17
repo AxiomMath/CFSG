@@ -62,8 +62,6 @@ public import Certificates.Certificate123
 import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
@@ -78,11 +76,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -101,11 +96,19 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5115
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114
 public import CFSG.Quasithin.Vol2.Ch5StatementsDS
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -116,34 +119,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall_conj_mem' {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have heq : K.map (MulAut.conj g).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨k, hk, hkx⟩ := hx
-  have hkx' : g * k * g⁻¹ = g * x * g⁻¹ := hkx
-  have : k = x := by simpa using hkx'
-  rw [← this]
-  exact hk
-
-theorem center_eq_bot_of_isSimpleGroup_of_not_prime {X : Type} [Group X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with hc | hc
-  · exact hc
-  · exfalso
-    have hcomm : ∀ a b : X, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top b) a)
-    let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hcomm }
-    exact h IsSimpleGroup.prime_card
 
 theorem pCoreOf_ne_bot_of_subnormal {Y M : Subgroup G} (hYM : IsSubnormal Y M) (hM : CharTwo M)
     (hY : Y ≠ ⊥) : pCoreOf 2 Y ≠ ⊥ := by
@@ -173,10 +148,6 @@ theorem mem_of_pow_eq_one_of_mem_normalizer {X : Type} [Group X] [Finite X] {p :
   have : q ∈ (S : Subgroup X) ⊔ Subgroup.zpowers q :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers q)
   rwa [← heq] at this
-
-theorem card_of_lieModel_L34 {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Blueprint.LieModel.card_psl_three_four h
 
 theorem card_of_suzukiModel
     {X : Type} [Group X] {f : ℕ} (h : SuzukiModel X 2 f) :
@@ -215,13 +186,6 @@ theorem five_dvd_card_of_suzukiModel
     · rw [← h] at h4
       norm_num at h4
 
-theorem exists_mulEquiv_sz_of_suzukiModel {X : Type} [Group X] {f : ℕ}
-    (h : SuzukiModel X 2 f) : ∃ a : ℕ, 1 ≤ a ∧ Nonempty (X ≃* CFSG.Open.Sz a) := by
-  obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := h
-  refine ⟨a, ha, ⟨e.trans ((MulEquiv.subgroupCongr
-    (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
-      (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha (hf ▸ hK)))⟩⟩
-
 theorem borelOf_le_normalizer_of_suzuki (hSzA : SzTwoAutInnerFact) {Kp T : Subgroup G}
     (hT2 : IsPGroup 2 T) (hTN : T ≤ Subgroup.normalizer (Kp : Set G))
     (hsyl : IsSylowTwoOf (T ⊓ Kp) Kp) (hOT : pCoreOf 2 Kp ≤ T)
@@ -230,7 +194,7 @@ theorem borelOf_le_normalizer_of_suzuki (hSzA : SzTwoAutInnerFact) {Kp T : Subgr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro b hb
   obtain ⟨hbK, hbN⟩ := hb
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro t ht
   set α := quotConjAut Kp ⟨t, hTN ht⟩ with hαdef
   obtain ⟨m, hm⟩ := hT2 ⟨t, ht⟩
@@ -257,7 +221,7 @@ theorem borelOf_le_normalizer_of_suzuki (hSzA : SzTwoAutInnerFact) {Kp T : Subgr
   have hmemS0 : ∀ s : ↥Kp, s ∈ (S0 : Subgroup ↥Kp) ↔ (s : G) ∈ T ⊓ Kp := fun s => by
     rw [hS0, IsPGroup.toSylow_coe, Subgroup.mem_subgroupOf]
   have hqN : q ∈ Subgroup.normalizer (Sb : Set (O2Q Kp)) := by
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     rw [hSb, Sylow.coe_mapSurjective] at hz ⊢
     obtain ⟨s, hs, rfl⟩ := hz
@@ -359,7 +323,7 @@ theorem T_le_Mp : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
 
 theorem pCoreOf_Mp_ne_bot (h5114 : Stmt5_1_14_first) :
     pCoreOf 2 (Subgroup.normalizer (oTwoUpper H : Set G)) ≠ ⊥ :=
-  pCoreOf_ne_bot_of_isTwoLocal (h.isMaxTwoLocal h5114).1
+  NQCore.pCoreOf_ne_bot_of_isTwoLocal (h.isMaxTwoLocal h5114).1
 
 theorem charTwo_Mp (h5114 : Stmt5_1_14_first) :
     CharTwo (Subgroup.normalizer (oTwoUpper H : Set G)) := by
@@ -370,11 +334,11 @@ theorem charTwo_Mp (h5114 : Stmt5_1_14_first) :
 
 theorem pRank_Mp_le_two (h5114 : Stmt5_1_14_first) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     CFSG.Open.pRank p (Subgroup.normalizer (oTwoUpper H : Set G)) ≤ 2 :=
-  pRank_le_two_of_isTwoLocal h.hyp.qtke hp hp2 (h.isMaxTwoLocal h5114).1
+  Ch4.pRank_le_two_of_isTwoLocal h.hyp.qtke hp hp2 (h.isMaxTwoLocal h5114).1
 
 theorem isSimple_K
     : IsSimpleGroup (O2Q (oTwoUpper H)) :=
-  CFSG.Timmesfeld.isSimpleGroup_of_lieModel h.l34
+  Evidence.isSimpleGroup_of_lieModel h.l34
 
 theorem center_K
     (hE9 : L34ElemNineFact) : Subgroup.center (O2Q (oTwoUpper H)) = ⊥ := by
@@ -489,7 +453,7 @@ theorem cComp_unique
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' 5 hA5.1
   obtain ⟨b, hb⟩ := exists_prime_orderOf_dvd_card' 5 hA5'.1
   have hK5 : 5 ∣ Nat.card (O2Q K) := by
-    rw [card_of_lieModel_L34 h.l34]; norm_num
+    rw [LieModel.card_psl_three_four h.l34]; norm_num
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 5 hK5
   obtain ⟨k₀, rfl⟩ := QuotientGroup.mk_surjective y
   have hKMp : K ≤ Mp := Subgroup.le_normalizer
@@ -733,7 +697,7 @@ theorem not_le_M
   set Y := Kp ⊔ Q with hYdef
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) := by
     intro l hl
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hle : Y ≤ Y.comap (MulAut.conj l).toMonoidHom := by
       refine sup_le (fun k hk => ?_) (fun q hq => ?_)

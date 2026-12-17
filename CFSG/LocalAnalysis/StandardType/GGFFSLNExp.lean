@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFFModelNDefs
 public import CFSG.LocalAnalysis.StandardType.GGFFSLNDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -12,12 +13,6 @@ namespace CFSG.StandardType.GGFF
 open scoped MatrixGroups
 open CFSG.RankThree.PartTwo.Sec4.RonanK429F
 
-private theorem inv_eq_sq_of_pow_three {G : Type*} [Group G] {w : G} (h : w ^ 3 = 1) :
-    w⁻¹ = w ^ 2 := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← pow_succ']
-  simpa using h
-
 private theorem inv_sq_eq_self_of_pow_three {G : Type*} [Group G] {w : G} (h : w ^ 3 = 1) :
     (w ^ 2)⁻¹ = w := by
   refine inv_eq_of_mul_eq_one_right ?_
@@ -27,12 +22,12 @@ private theorem inv_sq_eq_self_of_pow_three {G : Type*} [Group G] {w : G} (h : w
 private theorem cjp_eq_mul_pow_sub {G : Type} [Group G] {w : G} (h : w ^ 3 = 1)
     (a : Fin 3) (u : G) : cjp w a u = w ^ (a : ℕ) * u * w ^ (3 - (a : ℕ)) := by
   unfold cjp
-  fin_cases a <;> simp [h, inv_eq_sq_of_pow_three h, inv_sq_eq_self_of_pow_three h]
+  fin_cases a <;> simp [h, inv_eq_sq h, inv_sq_eq_self_of_pow_three h]
 
 private theorem rootRel_of_mul_pow {G : Type} [Group G] {w u : G} (h : w ^ 3 = 1)
     (hu : u * (w * u * w ^ 2) = w ^ 2 * u * w) : RootRel w u := by
   unfold RootRel
-  rw [inv_eq_sq_of_pow_three h, inv_sq_eq_self_of_pow_three h]
+  rw [inv_eq_sq h, inv_sq_eq_self_of_pow_three h]
   exact hu
 
 private def c6R0M : Fin 3 → Matrix (Fin 6) (Fin 6) (ZMod 2) :=
@@ -294,9 +289,6 @@ theorem braid_eq_SL6 : ∀ j, ∀ a a' : Fin 3,
     exact braid_eq6_0 a a'
   · intro a a'
     exact braid_eq6_1 a a'
-
-theorem g_pow_SL6 : gOf N6.r N6.r' ^ 7 = 1 := by
-  decide +kernel
 
 theorem g_ne_SL6 : gOf N6.r N6.r' ≠ 1 := by
   decide +kernel
@@ -674,9 +666,6 @@ theorem braid_eq_SL7 : ∀ j, ∀ a a' : Fin 3,
     exact braid_eq7_0 a a'
   · intro a a'
     exact braid_eq7_1 a a'
-
-theorem g_pow_SL7 : gOf N7.r N7.r' ^ 7 = 1 := by
-  decide +kernel
 
 theorem g_ne_SL7 : gOf N7.r N7.r' ≠ 1 := by
   decide +kernel

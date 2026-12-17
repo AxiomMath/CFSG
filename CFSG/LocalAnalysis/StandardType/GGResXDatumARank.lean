@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumA
 public import CFSG.LocalAnalysis.StandardType.GGResHdRoNarrowDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -10,96 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nAR_coxeter_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-private lemma l05nAR_odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  exact ⟨2 ^ k - 1, by omega⟩
-
-private lemma l05nAR_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  exact ⟨2 ^ k, by omega⟩
-
-private lemma l05nAR_odd_ggTorM {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
-    Odd (ggTorM lab) := by
-  unfold ggTorM
-  split_ifs with h
-  · exact l05nAR_odd_two_pow_add_one hlab.1
-  · exact l05nAR_odd_two_pow_sub_one hlab.1
-
-private lemma l05nAR_weyl_A {n : ℕ} (hn : 1 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.A n) :=
-  Or.inl ⟨n, Equiv.refl _, hn, Or.inl (l05nAR_coxeter_reindex_refl _)⟩
-
-private theorem l05nAR_lin {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
-    {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)} {Bs X : Subgroup G}
-    (hm : Odd m) (hpm : p ∣ m) (hBs : IsElemAbelian p Bs)
-    (hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
-    (hN : Bs ≤ Subgroup.normalizer (X : Set G))
-    (w : GGTorusTorWit m N ↥X (ggGamma X hN).range) (hw : w.Holds C M)
-    (V : Type) [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V) :
-    ∃ (hnk : ∀ k, ((w.n k : ↥X) : G) ∈ Subgroup.normalizer (Bs : Set G))
-      (hbk : ∀ k, ((w.cor k (ggZetaP p m) : ↥X) : G) ∈ Bs)
-      (α : Fin N → Module.Dual (ZMod p) V),
-      (∀ i v, ggLin (p := p) ι (ggTDρB X Bs (ggTDnH w hnk i)) v =
-        v - α i v • ι (Additive.ofMul ⟨_, hbk i⟩)) ∧
-      (∀ i j, α i (ι (Additive.ofMul ⟨_, hbk j⟩)) = (C i j : ZMod p)) := by
-  obtain ⟨hnk, hbk, F, hFadd, hFφ, hFC, hF1, hFsep⟩ := ggTD_core hm hpm hBs hS hN w hw
-  let f : Fin N → Additive ↥Bs →+ ZMod p := fun k =>
-    AddMonoidHom.mk' (fun b => F k (Additive.toMul b)) (fun b b' => hFadd k _ _)
-  let α : Fin N → Module.Dual (ZMod p) V := fun k =>
-    ((f k).comp ι.symm.toAddMonoidHom).toZModLinearMap p
-  have hα : ∀ k v, α k v = F k (Additive.toMul (ι.symm v)) := fun _ _ => rfl
-  refine ⟨hnk, hbk, α, fun i v => ?_, fun i j => ?_⟩
-  · rw [ggLin_apply]
-    have hφb : ggTDρB X Bs (ggTDnH w hnk i) (Additive.toMul (ι.symm v)) =
-        ((⟨_, hbk i⟩ : ↥Bs) ^ (F i (Additive.toMul (ι.symm v))).val)⁻¹ *
-          Additive.toMul (ι.symm v) := by
-      apply Subtype.ext
-      rw [ggTDρB_apply]
-      push_cast
-      exact hFφ i _
-    rw [hφb, ofMul_mul, ofMul_inv, ofMul_pow, map_add, map_neg, map_nsmul, ofMul_toMul,
-      AddEquiv.apply_symm_apply, hα, ← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val]
-    abel
-  · rw [hα, AddEquiv.symm_apply_apply, toMul_ofMul]
-    exact hFC i j
-
-private theorem l05nAR_datum_of_torData {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) (hm : Odd m) (hpm : p ∣ m) {C : Matrix (Fin N) (Fin N) ℤ} {Bs X : Subgroup G}
-    (hBs : IsElemAbelian p Bs)
-    (hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
-    (hN : Bs ≤ Subgroup.normalizer (X : Set G))
-    (hM : GGIsWeylMatrix (CoxeterMatrix.A N)) (hMC : GGIntCartan (CoxeterMatrix.A N) C)
-    (hTor : GGTorusTorData m N C (CoxeterMatrix.A N) ↥X (ggGamma X hN).range) :
-    GGResXDatumA p Bs X N := by
-  obtain ⟨w, hw⟩ := hTor
-  obtain ⟨V, hVadd, hVmod, hι⟩ :=
-    exists_ggLinData (p := p) (G := G) (Bs := Bs) hBs
-  let : AddCommGroup V := hVadd
-  let : Module (ZMod p) V := hVmod
-  obtain ⟨ι⟩ := hι
-  obtain ⟨hnk, hbk, α, hlin, hpair⟩ := l05nAR_lin hm hpm hBs hS hN w hw V ι
-  obtain ⟨e, he⟩ := ggTD_weyl hN hw hp2 hBs hnk
-  have hcl := ggTD_closure hN hw hp2 hBs hnk
-  have hfx : ∀ i, α i (ι (Additive.ofMul (⟨_, hbk i⟩ : ↥Bs))) = 2 := by
-    intro i
-    rw [hpair i i, hMC.1 i]
-    norm_num
-  refine ⟨Fin N, inferInstance, inferInstance, CoxeterMatrix.A N, C, V, hVadd, hVmod, ι,
-    (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
-    (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-    l05nAR_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl⟩
-  intro i
-  exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 
 theorem ggResXDatumA_core_L (hT : GGTBTorANarrow) (hLift : GGTBTorLiftADepRows) {G : Type}
     [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
@@ -188,8 +100,8 @@ theorem ggResXDatumA_of_tbTorA_rank (hT : GGTBTorANarrow) (hLift : GGTBTorLiftAD
   obtain ⟨lab, hN, hlab, hHas, htag, hrank, hdvd, hdvdM, hTor⟩ :=
     ggResXDatumA_core_L hT hLift hH h
   exact ⟨lab, hlab, hHas, htag, hrank, hdvd, hdvdM,
-    l05nAR_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nAR_odd_ggTorM hlab) hdvdM hBs hS hN
-      (l05nAR_weyl_A (by omega)) (ggIntCartan_A lab.rank) hTor⟩
+    l05nTA_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nPlB1_odd_ggTorM hlab) hdvdM hBs hS hN
+      (ggResII_isWeyl_A (by omega)) (ggIntCartan_A lab.rank) hTor⟩
 
 theorem ggResXDatumA_of_tbTor_rank (hT : GGTBTorAll) (hLift : GGTBTorLiftRows) {G : Type} [Group G]
     [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}
@@ -215,8 +127,8 @@ theorem ggResXDatumA_of_tbTorA_rank_K (hT : GGTBTorANarrow) (hLift : GGTBTorLift
   obtain ⟨lab, hN, hlab, hHas, htag, hrank, hdvd, hdvdM, hTor⟩ :=
     ggResXDatumA_core_K hT hLift hH h
   exact ⟨lab, hlab, hHas, htag, hrank, hdvd, hdvdM,
-    l05nAR_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nAR_odd_ggTorM hlab) hdvdM hBs hS hN
-      (l05nAR_weyl_A (by omega)) (ggIntCartan_A lab.rank) hTor⟩
+    l05nTA_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nPlB1_odd_ggTorM hlab) hdvdM hBs hS hN
+      (ggResII_isWeyl_A (by omega)) (ggIntCartan_A lab.rank) hTor⟩
 
 theorem ggResXDatumA_of_tbTor_rank_K (hT : GGTBTorAll) (hLift : GGTBTorLiftRows) {G : Type}
     [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}

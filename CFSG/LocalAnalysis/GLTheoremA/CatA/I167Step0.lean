@@ -109,7 +109,7 @@ theorem glaPComponent_self_of_nontrivial {p : ℕ} {X : Subgroup Ω} (hX : CFSG.
   have hQ : CFSG.Open.IsQuasisimple (↥X ⧸ GLAPPrimeCore p ↥X) :=
     CFSG.ComponentClassification.Quasisimple.central_quotient hX _ hOZ
   obtain ⟨I, hI, hbar⟩ := exists_glaPComponent_of_isQuasisimple hQ
-  have hIX : I = X := S12.eq_of_barX_top_of_central hX hOZ hI.1 hbar
+  have hIX : I = X := S10.casegamma_eq_of_barX_top hX hOZ hI.1 hbar
   rw [hIX] at hI
   exact hI
 

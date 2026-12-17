@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdRank
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +42,7 @@ theorem l34SuzOddSetting_of_isPComponent_suz
     Sol76.maximalTwoComponentSimple_at_of_solomonMaximal hCI hGA hsF hnF hoF h13 hK hJw
       (by omega) (not_psp4_of_suzONanFieldType hMs') hJsol ht hJt
   have hZ : ∀ g : G, g ≠ 1 → g ∉ center G := fun g hg hgZ =>
-    hg (by rwa [CatLeaf.center_eq_bot_of_simple hna, mem_bot] at hgZ)
+    hg (by rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, mem_bot] at hgZ)
   obtain ⟨hst, hO⟩ := GrS5.isStandardSubgroup_of_cor211 hSch hK hZ hc hJc hJcp
     (fun t ht hJt => (hT9 t ht hJt).1) ((hT9 c hc hJc).2 hMr)
     (hCSuz G hG M hJmm hMs)

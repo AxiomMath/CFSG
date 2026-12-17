@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
 public import CFSG.LieType.Steinberg.Adjoint.Pairs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,35 +14,11 @@ section TableZCubeAux
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint
 
-private theorem tableZCube_three_cast : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
-
 private theorem tableZCube_Bv (i : Fin Tag.E6.rank) :
     (∑ j, Tag.E6.symmetrizedCartan i j * e6ThreeVarpiOne j)
       = (Pi.single 0 (3 : ℤ) : Fin Tag.E6.rank → ℤ) i := by
   revert i
   decide +kernel
-
-private theorem tableZCube_iform_single (i : Fin Tag.E6.rank) (y : Fin Tag.E6.rank → ℤ) :
-    iform (Pi.single i 1) y = ∑ j, Tag.E6.symmetrizedCartan i j * y j := by
-  simp only [iform]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro b _ hb
-    simp [hb]
-  · intro h
-    simp at h
-
-private theorem tableZCube_iform_smul_left (c : ℤ) (x y : Fin Tag.E6.rank → ℤ) :
-    iform (c • x) y = c * iform x y := by
-  simp only [iform, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
-
-private theorem tableZCube_iform_smul_right (c : ℤ) (x y : Fin Tag.E6.rank → ℤ) :
-    iform x (c • y) = c * iform x y := by
-  simp only [iform, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 private theorem tableZCube_iform_varpi (x : Fin Tag.E6.rank → ℤ) :
     iform x e6ThreeVarpiOne = 3 * x 0 := by
@@ -116,7 +93,7 @@ private theorem tableZCube_rho_varpi
     simp only [Equiv.apply_symm_apply, tableZCube_iform_varpi] at h
     rw [h]
     push_cast
-    rw [tableZCube_three_cast, zero_mul]
+    rw [three_eq_zero, zero_mul]
   have hkerRho : ∀ k, ((ρ e6ThreeVarpiOne) k : ZMod 3) =
       ((ρ e6ThreeVarpiOne) 0 : ZMod 3) * (e6ThreeVarpiOne k : ZMod 3) :=
     tableZCube_ker (ρ e6ThreeVarpiOne) hBrho
@@ -220,7 +197,7 @@ theorem e6_twistedCube_congr (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
     _ = (c : ZMod 3) * ((e6ThreeVarpiOne i : ZMod 3) +
           2 * (e6ThreeVarpiOne i : ZMod 3)) := by rw [hrv i]
     _ = (3 : ZMod 3) * ((c : ZMod 3) * (e6ThreeVarpiOne i : ZMod 3)) := by ring
-    _ = 0 := by rw [tableZCube_three_cast, zero_mul]
+    _ = 0 := by rw [three_eq_zero, zero_mul]
 
 end CFSG.StandardType.TablePThreeKG
 

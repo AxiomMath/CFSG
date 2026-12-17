@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreU
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +41,7 @@ theorem triality_two_exists_section {K : Type} [Field K]
       (k := 3) (by norm_num) hK
   have : Group.IsPerfect (twistedGroup σ) := twistedGroup_isPerfect_of_card le_rfl hK hσq
   set e := twistedGroupEquivDerived σ le_rfl hK hσq
-  have hZ := SectionRank.center_eq_bot_of_mulEquiv' e
+  have hZ := center_eq_bot_congr e
     (TrialityClosed.twistedGroup_center_eq_bot_of_card le_rfl hK hσq)
   set θ : twistedGroup σ →* DerivedCentralQuotient (twistedFixedGroup .D4 K σ) :=
     (QuotientGroup.mk' _).comp e.toMonoidHom
@@ -70,7 +71,7 @@ theorem triality_hopfMultiplier {K : Type} [Field K] [Finite K]
   have : Group.IsPerfect (twistedGroup σ) := twistedGroup_isPerfect_of_card (by omega) hK hσq
   have : Group.IsPerfect ↥⁅twistedFixedGroup .D4 K σ, twistedFixedGroup .D4 K σ⁆ :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have hZ := SectionRank.center_eq_bot_of_mulEquiv' e
+  have hZ := center_eq_bot_congr e
     (TrialityClosed.twistedGroup_center_eq_bot_of_card (by omega) hK hσq)
   refine FieldFour.hopfMultiplier_subsingleton hZ fun E _ _ π hπ hcen => ?_
   set π' : E →* twistedGroup σ := e.symm.toMonoidHom.comp π

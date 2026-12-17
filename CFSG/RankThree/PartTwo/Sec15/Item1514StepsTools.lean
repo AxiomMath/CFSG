@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Steps
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec15.Item157
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -69,15 +72,15 @@ theorem isSimpleGroup_of_isoLThreePi {K : Subgroup G} {a : G} (hK : K ∈ thetaC
     Sec6.isQuasisimple_of_mem_thetaComponentsAt hK
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ := by
     rcases hiso with ⟨hq3, ⟨φ⟩⟩ | ⟨hq3, ⟨φ⟩⟩
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq3).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq3).2
     · by_cases hq2 : 2 < p ^ e
-      · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq3 hq2).2
+      · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq3 hq2).2
       ·
         exfalso
         have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         have := isSolvable_projSU_two
         have hsol : Group.IsSolvable (K ⧸ aschbacherSolvableCore 3 K) :=
           Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective

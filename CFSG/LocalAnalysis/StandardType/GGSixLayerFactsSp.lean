@@ -92,10 +92,10 @@ theorem ggLayer_sp [Finite F] [CharP F 2] (hcore : GGSpCentralizerCoreInput) (hn
         X ≤ LargeEvenLayer (ψ.range ⊓ Subgroup.centralizer (E : Set G)) := by
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) n).le
   have hZ1 : ∀ g : StatedSp n F, ((1 : G), g) ∈ ggConjPairs ψ → g = 1 := fun g hg => by
     have h := mem_center_of_mem_ggConjPairs_one hinj hg
-    rwa [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at h
+    rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at h
   set A := ggConjLifts ψ E with hA
   have hlift : ∀ e ∈ E, ∃ t, (e, t) ∈ ggConjPairs ψ := by
     intro e he
@@ -155,7 +155,7 @@ theorem ggLayer_sp [Finite F] [CharP F 2] (hcore : GGSpCentralizerCoreInput) (hn
         _ = ψ u * e := by rw [← h1]
   obtain ⟨β, S, hSC, hSn, hSq, hder, hZ⟩ := hcore F n hn p hp hp2 A hAp hAcomm
   rw [hH]
-  refine (ggLayer_of_core ψ hker le_rfl ?_ (ggCommutator_self_le _) S hSC hSn hSq hder hZ).2
+  refine (ggLayer_of_core ψ hker le_rfl ?_ (Subgroup.commutator_le_self _) S hSC hSn hSq hder hZ).2
   rw [Subgroup.subgroupOf_self]
   infer_instance
 
@@ -189,5 +189,27 @@ theorem ggLayerInputs_of_remaining_sp
   ggLayerInputs_of_remaining hPSU (ggLayerTags_PSp_of_core hSp) hPlus hMinus hF4 hE6 hE7 hE8 hTwE6
 
 end Tags
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem jcore_range_inf_centralizer {L : Type} [Group L] {G : Type} [Group G]
+    {ψ : L →* G} (hinj : Function.Injective ψ) {x : G} {s : L}
+    (hs : (x, s) ∈ LayerFacts.ggConjPairs ψ) :
+    ψ.range ⊓ Subgroup.centralizer {x} = (Subgroup.centralizer {s}).map ψ := by
+  have key : ∀ z, ψ z * x = x * ψ z ↔ z * s = s * z := fun z => by
+    rw [eq_comm, ← mul_inv_eq_iff_eq_mul, ← LayerFacts.mem_ggConjPairs.mp hs z, hinj.eq_iff,
+      mul_inv_eq_iff_eq_mul, eq_comm]
+  ext g
+  simp only [Subgroup.mem_inf, MonoidHom.mem_range, Subgroup.mem_map,
+    Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · rintro ⟨⟨z, rfl⟩, hz⟩
+    exact ⟨z, (key z).mp hz, rfl⟩
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨⟨z, rfl⟩, (key z).mpr hz⟩
 
 end CFSG.StandardType

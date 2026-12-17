@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.PairShape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -117,10 +120,6 @@ theorem two_mul_card_of_lieModel_psl_two {G : Type} [Group G] {p f : ℕ} (hp : 
   · omega
   · omega
 
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem kNotExc_of_card {X : Type} [Group X] {N c : ℕ} (hX : Nat.card (X ⧸ center X) = N)
     (h1 : c * (c ^ 2 - 1) < 2 * N) (h2 : 2 * N < (c + 1) * ((c + 1) ^ 2 - 1))
     (hA7 : N ≠ 2520) :
@@ -129,7 +128,7 @@ theorem kNotExc_of_card {X : Type} [Group X] {N c : ℕ} (hX : Nat.card (X ⧸ c
   constructor
   · rintro ⟨e⟩
     have h := Nat.card_congr e.toEquiv
-    rw [hX, card_alternatingGroup_seven] at h
+    rw [hX, card_alt7] at h
     exact hA7 h
   · rintro ⟨p, f, hp, hp2, hm⟩
     have h := two_mul_card_of_lieModel_psl_two hp hp2 hm
@@ -170,11 +169,6 @@ theorem kNeL_of_card {X Y : Type} [Group X] [Group Y] {cardS cardK : ℕ}
   have := Nat.card_le_card_of_surjective _ hsurj
   omega
 
-theorem card_center_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (center A) = Nat.card (center B) := by
-  rw [← Subgroup.map_center_eq e]
-  exact Nat.card_congr ((center A).equivMapOfInjective _ e.injective).toEquiv
-
 noncomputable def quotientCenterEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ center A ≃* B ⧸ center B :=
   QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
@@ -184,7 +178,7 @@ theorem isLS_of_mulEquiv {S : List TauCeti.SporadicName} {X Y : Type} [Group X] 
   obtain ⟨s, hs, hq, hodd, ⟨f⟩⟩ := h
   refine ⟨s, hs, CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_,
     ⟨(quotientCenterEquiv' e).symm.trans f⟩⟩
-  rw [← card_center_of_mulEquiv' e]
+  rw [← card_center_congr e]
   exact hodd
 
 theorem oddCover_top_of_cover {s : TauCeti.SporadicName} {H : Type} [Group H] {L : Subgroup H}

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbTOrb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -13,26 +15,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
 
 private lemma baseGrp_le_L (hc : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x₁ x₂ ≤ L := by
   rw [baseGrp, Subgroup.closure_le]
@@ -87,7 +69,7 @@ theorem l12_CRt_normal (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
 
 theorem l12_card_CRt (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
     Nat.card ↥(ctxR t tau x₁ x₂ ⊓ centralizer ({t} : Set G)) = 2 ^ 6 := by
-  have h := card_eq_ncard_conjIn_mul (ctxR t tau x₁ x₂) t
+  have h := L34Z.card_eq_ncard_conjIn_mul (ctxR t tau x₁ x₂) t
   have hVcard : (fourGrp x₁ x₂ : Set G).ncard = 4 := by
     change Nat.card ↥(fourGrp x₁ x₂) = 4
     exact (hc.wreath.fourGrp_eq_omega).2.2
@@ -108,7 +90,7 @@ theorem l12_card_W (hc : Ctx4 t L S x₁ x₂ lam rho tau) : Nat.card ↥(ctxW t
     have hmem : x ∈ twoCore t ⊓ L := ⟨hx.1, hxL⟩
     rw [hc.hyp.twoCore_inf] at hmem
     simpa using hmem
-  have hcard := card_sup_of_commute (P := twoCore t) (Q := baseGrp x₁ x₂) hcomm hinf
+  have hcard := card_sup_of_commute (A := twoCore t) (B := baseGrp x₁ x₂) hcomm hinf
   change Nat.card ↥(twoCore t ⊔ baseGrp x₁ x₂) = 32
   rw [hcard, hPcard, hBcard]
 
@@ -188,7 +170,7 @@ theorem l12_card_W_tau (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     have hWle : ctxW t x₁ x₂ ≤ twoCore t ⊔ L := by
       rw [ctxW]
       exact sup_le le_sup_left (le_trans (baseGrp_le_L hc.toCtx0) le_sup_right)
-    rcases mem_zpowers_eq_one_or_eq htau_mul hx.2 with rfl | rfl
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self htau_mul hx.2 with rfl | rfl
     · rfl
     · exact absurd (hWle hx.1) hc.tau_not_mem
   have hcard := card_sup_eq_mul (H := ctxW t x₁ x₂) (K := zpowers tau) hnorm hinf

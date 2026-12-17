@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAutD
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -52,8 +54,8 @@ theorem rootCharKernel_inter_closed {a : Fin Tag.F4.rank → Kˣ} {S : Set (Fin 
   intro α hα β hβ m n hm hn hr
   refine ⟨⟨hr, ?_⟩, hScl α hα.2 β hβ.2 m n hm hn hr⟩
   rw [CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add,
-    ← Nat.cast_smul_eq_nsmul ℤ m α, ← Nat.cast_smul_eq_nsmul ℤ n β, rootChar_zsmul,
-    rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
+    ← Nat.cast_smul_eq_nsmul ℤ m α, ← Nat.cast_smul_eq_nsmul ℤ n β, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
 
 @[expose] def f4WordV : List (Fin Tag.F4.rank) := ([0, 1, 2, 1, 0, 3, 2, 0, 1] : List (Fin 4))
 
@@ -94,22 +96,6 @@ theorem f4WeylR_smul :
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_smul,
     simple_smul]
   decide +kernel
-
-theorem exists_ne_zero_ne_one_of_four_le [Finite K] (hq : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  have : Fintype K := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · by_cases hx1 : x = 1
-      · simp [hx1]
-      · exact absurd ⟨x, hx, hx1⟩ hcon
-  have hle := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at hle
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
 
 section Form
 
@@ -153,13 +139,13 @@ theorem rootSubgroup_le_centralizer_c3PerpLevi {ρ : Fin Tag.F4.rank → ℤ}
   have hρ4 : iform ρ ρ = 4 := by
     rcases hρ with rfl | rfl
     · exact hr4
-    · rw [iform_neg_left, iform_comm, iform_neg_left, neg_neg, hr4]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, iform_comm, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, neg_neg, hr4]
   have hργ : ∀ γ ∈ c3PerpRoots, iform ρ γ = 0 := by
     intro γ hγ
     rcases hρ with rfl | rfl
     · rw [iform_comm]
       exact hγ.2
-    · rw [iform_neg_left, iform_comm, hγ.2, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, iform_comm, hγ.2, neg_zero]
   rw [Subgroup.le_centralizer_iff]
   refine iSup₂_le fun γ hγ => (Subgroup.closure_le _).2 ?_
   rintro _ ⟨d, rfl⟩
@@ -183,7 +169,7 @@ theorem yUnit_mem_c3PerpLevi {i : Fin Tag.F4.rank} (hi : i ≠ ⟨0, by decide�
     yUnit .F4 K i c ∈ c3PerpLevi K := by
   rw [← pinnedX_neg_single]
   exact pinnedX_mem_rootSpan (S := c3PerpRoots) ⟨IsRoot.neg (isRoot_single .F4 i), by
-    rw [iform_neg_left, single_mem_c3PerpRoots i hi, neg_zero]⟩ c
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, single_mem_c3PerpRoots i hi, neg_zero]⟩ c
 
 theorem torusElt_mem_c3PerpLevi {i : Fin Tag.F4.rank} (hi : i ≠ ⟨0, by decide⟩) (t : Kˣ) :
     torusElt .F4 K i t ∈ c3PerpLevi K := by
@@ -335,7 +321,7 @@ theorem torusR_conj_pinnedX_single_zero [CharP K 2] (μ : Kˣ) :
   have h1 : (canonicalRep (coxeterSystem .F4) K f4WeylV)⁻¹ *
       pinnedX .F4 K (Pi.single ⟨0, by decide⟩ 1) 1 * canonicalRep (coxeterSystem .F4) K f4WeylV =
       pinnedX .F4 K (f4WeylV⁻¹ • Pi.single ⟨0, by decide⟩ 1) 1 := by
-    have e := canonicalRep_mul_pinnedX_mul_inv_of_two h2 f4WeylV hβ 1
+    have e := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 f4WeylV hβ 1
     rw [smul_inv_smul] at e
     rw [← e]
     group
@@ -351,7 +337,7 @@ theorem torusR_conj_pinnedX_single_zero [CharP K 2] (μ : Kˣ) :
       pinnedX .F4 K (f4WeylV⁻¹ • Pi.single ⟨0, by decide⟩ 1) μ *
       (canonicalRep (coxeterSystem .F4) K f4WeylV)⁻¹ =
       pinnedX .F4 K (Pi.single ⟨0, by decide⟩ 1) μ := by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 f4WeylV hβ, smul_inv_smul]
+    rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 f4WeylV hβ, smul_inv_smul]
   calc (canonicalRep (coxeterSystem .F4) K f4WeylV * torusElt .F4 K ⟨0, by decide⟩ μ *
           (canonicalRep (coxeterSystem .F4) K f4WeylV)⁻¹) *
         pinnedX .F4 K (Pi.single ⟨0, by decide⟩ 1) 1 *
@@ -375,7 +361,7 @@ theorem eq_one_of_rootDiagUnit_mem_centralizer {b : Fin Tag.F4.rank → Kˣ}
       pinnedX .F4 K (Pi.single j 1) 1 := by
     rw [← rootDiagUnit_conj_pinnedX b (isRoot_single .F4 j), ← hc, mul_inv_cancel_right]
   have e' := pinnedX_injective .F4 K _ e
-  rw [mul_one, rootChar_single] at e'
+  rw [mul_one, RankThree.PartOne.KE.CTTorus.rootChar_single] at e'
   exact Units.ext e'
 
 theorem mem_highestRootRankOne_of_mem_torusGroup [CharP K 2] {t : ModGL .F4 K}
@@ -392,7 +378,7 @@ theorem mem_highestRootRankOne_of_mem_torusGroup [CharP K 2] {t : ModGL .F4 K}
     have e := torusR_conj_pinnedX_single_zero (K := K) (b ⟨0, by decide⟩)
     rw [hb', rootDiagUnit_conj_pinnedX b' (isRoot_single .F4 _), mul_one] at e
     have e' := pinnedX_injective .F4 K _ e
-    rw [rootChar_single] at e'
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at e'
     exact Units.ext e'
   have hbb : b' = b := funext fun j => by
     by_cases hj : j = ⟨0, by decide⟩
@@ -474,7 +460,7 @@ theorem mem_highestRootRankOne_of_mem_centralizer [CharP K 2] (hK : ∃ c : K, c
     have e : pinnedX .F4 K (w • Pi.single j 1) (torusRootChar h (w • Pi.single j 1) * 1) =
         pinnedX .F4 K (Pi.single j 1) 1 := by
       rw [← conj_pinnedX_of_mem_torusGroup hh hroot,
-        ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single .F4 j)]
+        ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single .F4 j)]
       calc h * (canonicalRep (coxeterSystem .F4) K w * pinnedX .F4 K (Pi.single j 1) 1 *
             (canonicalRep (coxeterSystem .F4) K w)⁻¹) * h⁻¹ =
           pinnedX .F4 K (Pi.single j 1) 1 * (h * canonicalRep (coxeterSystem .F4) K w) *
@@ -553,7 +539,7 @@ theorem centralizer_c3PerpLevi_eq_of_exists_ne_zero_ne_one [CharP K 2]
 theorem centralizer_c3PerpLevi_eq [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) :
     adjointGroup .F4 K ⊓ centralizer (c3PerpLevi K : Set (ModGL .F4 K)) =
       highestRootRankOne K :=
-  centralizer_c3PerpLevi_eq_of_exists_ne_zero_ne_one (exists_ne_zero_ne_one_of_four_le hq)
+  centralizer_c3PerpLevi_eq_of_exists_ne_zero_ne_one (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq)
 
 theorem exists_eq_conj_highestRootRankOne_of_fix_c3PerpLevi {f : ℕ} (hf : 2 ≤ f) [Finite K]
     [CharP K 2] (hK : Nat.card K = 2 ^ f) (β : MulAut (adjointGroup .F4 K))
@@ -564,7 +550,7 @@ theorem exists_eq_conj_highestRootRankOne_of_fix_c3PerpLevi {f : ℕ} (hf : 2 �
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨g, hg, hgD⟩ := exists_eq_conj_of_fix_c3PerpLevi (by omega) hK β hβ
-  refine ⟨g, hg, mem_highestRootRankOne_of_mem_centralizer (exists_ne_zero_ne_one_of_four_le hq)
+  refine ⟨g, hg, mem_highestRootRankOne_of_mem_centralizer (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq)
     g.2 ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro x hx

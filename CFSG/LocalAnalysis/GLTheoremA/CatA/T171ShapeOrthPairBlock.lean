@@ -267,7 +267,7 @@ theorem exists_orthPaired_pairedEquiv
       LargeEvenProj (StatedSL (primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h)
         (AdjoinRoot h)) :=
     QuotientGroup.quotientMulEquivOfEq
-      (CFSG.Quasithin.H13.S126P31.center_statedSL_eq
+      (Quasithin.H13.A5.center_statedSL_eq_statedScalars
         (primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h) (AdjoinRoot h))
   let e : PSimple p J ≃* LargeEvenProj (StatedSL
       (primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h) (AdjoinRoot h)) :=
@@ -364,7 +364,7 @@ theorem orthPaired_small_inner {a : ℕ} {E : Type} [Field E] [Finite E] {p : �
     · exact projConj_mem_inner_of_card_two hcard B
     · exact projConj_mem_inner_of_card_two hcard B
   rw [← hconj] at hinner
-  exact (CFSG.ComponentClassification.OuterAutomorphisms.congr_mem_inner_iff
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv
     e (MI.indAut p J y hN)).mp hinner
 
 end CFSG.LocalAnalysis.GLTheoremA.T171Sh

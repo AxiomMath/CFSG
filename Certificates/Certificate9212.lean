@@ -3,7 +3,7 @@ module
 import Certificates.Kernel.J4Hub.Card
 public import CFSG.Sporadic.Bridge.Common
 public import CFSG.Sporadic.J4.Group
-public import Certificates.Certificate9357
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 

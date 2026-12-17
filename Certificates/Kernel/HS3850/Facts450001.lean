@@ -102,7 +102,7 @@ theorem hsThree_true : ((∀ k < 5, permOK 3850 (hsCentTbl (k + 21)) = true ∧
   obtain ⟨hc, -, -, -, -, hx, hcube, hne, -⟩ := hd3
   have hsz : ∀ k < 43, (natArr (hsCentTbl k)).size = 3850 := fun k hk => by
     rw [(cent_parts hk).1]
-    exact unpack_size 3850 12 _
+    exact SporSch.RuOrbKS.unpack_sizeR 3850 12 _
   refine ⟨⟨fun k hk => ⟨CFSG.KD.LQT.HN.cent_perm (by omega) (cent_parts (by omega)).2,
       hsz _ (by omega)⟩, ⟨CFSG.KD.LQT.HN.cent_perm (by omega) x0_eq.2, hsz 32 (by omega)⟩,
       by decide, words_lt⟩, ⟨?_, ?_, ?_⟩, ?_, ?_, commAll_x0⟩
@@ -110,9 +110,9 @@ theorem hsThree_true : ((∀ k < 5, permOK 3850 (hsCentTbl (k + 21)) = true ∧
     unfold hsThreeX0Word
     rw [hx]
   · rw [x0_eq.1, comp_pc' x0_eq.2 x0_eq.2, comp_pc' (cn_pc x0_eq.2 x0_eq.2) x0_eq.2, hcube,
-      idTab_idn]
+      CFSG.KD.LQT.HN.idTab_eq]
   · intro h
-    rw [x0_eq.1, idTab_idn, ← beq_iff_eq, beq_pc' x0_eq.2 cIdn, hne] at h
+    rw [x0_eq.1, CFSG.KD.LQT.HN.idTab_eq, ← beq_iff_eq, beq_pc' x0_eq.2 cIdn, hne] at h
     exact Bool.false_ne_true h
   · unfold hsThreeEnum
     rw [encK.1]

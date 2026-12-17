@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.YCoverDouble
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

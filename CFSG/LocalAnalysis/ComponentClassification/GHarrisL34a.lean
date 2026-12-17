@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisEF
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL31b
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSTransport
+import Certificates.Kernel.Census.Small.C22604
 
 public noncomputable section
 
@@ -123,7 +124,7 @@ theorem conj_le_E_or_F {g : G} (hg : g ∈ D.M) {p q : SE → Prop}
       intro v hv
       by_contra hvF
       have hvE : SE.predE (f v) := (hEF v hv).resolve_right hvF
-      exact SE.not_commZ_mixed (f v) (f u) ⟨hvE, hsq v hv⟩ hvF ⟨huF, hsq u hu⟩ huE
+      exact CertificateChecks.KernelCensus.C22604.part1 (f v) (f u) ⟨hvE, hsq v hv⟩ hvF ⟨huF, hsq u hu⟩ huE
         (hcz v u hv hu)
     intro s hs
     rw [← hf s hs, D.toG_mem_F_iff]
@@ -136,7 +137,7 @@ theorem conj_E_le_E_or_F {g : G} (hg : g ∈ D.M)
     (hS : ∀ e ∈ D.E, g⁻¹ * e * g ∈ (D.S : Subgroup G)) :
     (∀ e ∈ D.E, g⁻¹ * e * g ∈ D.E) ∨ ∀ e ∈ D.E, g⁻¹ * e * g ∈ D.F := by
   rcases D.conj_le_E_or_F hg (p := SE.predE) (q := SE.O4E) (fun s h => h.1) (fun s h => h.2)
-      (fun u v hu hv => SE.commZ_E u v hu.1 hv.1) SE.gen_E
+      (fun u v hu hv => CertificateChecks.KernelCensus.C22604.part2 u v hu.1 hv.1) CertificateChecks.KernelCensus.C22604.part4
       (fun s hs => hS _ ⟨s, hs, rfl⟩) with h | h
   · left
     rintro _ ⟨s, hs, rfl⟩
@@ -149,7 +150,7 @@ theorem conj_F_le_E_or_F {g : G} (hg : g ∈ D.M)
     (hS : ∀ f ∈ D.F, g⁻¹ * f * g ∈ (D.S : Subgroup G)) :
     (∀ f ∈ D.F, g⁻¹ * f * g ∈ D.E) ∨ ∀ f ∈ D.F, g⁻¹ * f * g ∈ D.F := by
   rcases D.conj_le_E_or_F hg (p := SE.predF) (q := SE.O4F) (fun s h => h.1) (fun s h => h.2)
-      (fun u v hu hv => SE.commZ_F u v hu.1 hv.1) SE.gen_F
+      (fun u v hu hv => CertificateChecks.KernelCensus.C22604.part3 u v hu.1 hv.1) CertificateChecks.KernelCensus.C22604.part5
       (fun s hs => hS _ ⟨s, hs, rfl⟩) with h | h
   · left
     rintro _ ⟨s, hs, rfl⟩

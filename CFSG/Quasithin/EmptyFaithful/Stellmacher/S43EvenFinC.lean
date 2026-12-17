@@ -15,10 +15,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 namespace EvenFin
 
-theorem orth_fix_stab_four : ∀ σ : Perm (Fin 5), σ 4 = 4 → ∀ v : orth.W,
-    (∀ b ∈ S5SylF, orth.act b v = v) → orth.act σ v = v := by
-  decide +kernel
-
 omit [Finite G] in
 theorem Wcomm_le_Wn (α : Geo H M) : Wcomm α ≤ Wn α := by
   rw [Wcomm, Subgroup.commutator_le]
@@ -42,7 +38,7 @@ theorem Mab_le_centralizer_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α :
   obtain ⟨D⟩ := hs.exists_dict5 hA hβ
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
   have hZb : Zv β = (fixW orth S5Syl).map D.φ := by
-    rw [← D.bar_S, D.map_fixW inf_le_left, hs.Zv_inf_centralizer hA h26 hβv (nbrs_symm hβ)]
+    rw [← D.bar_S, D.map_fixW inf_le_left, hs.Zv_inf_centralizer hA h26 hβv (S42B1.nbrs_symm hβ)]
   intro m hm
   have hmA : m ∈ stab α := Mab_le_stab α β hm
   have h4 : D.ψ ⟨m, hmA⟩ 4 = 4 := (Sit43.mem_Mab_iff D ⟨m, hmA⟩).mp hm
@@ -50,7 +46,7 @@ theorem Mab_le_centralizer_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α :
   intro z hz
   rw [hZb] at hz
   obtain ⟨v, hv, rfl⟩ := hz
-  have hfix := orth_fix_stab_four _ h4 v fun b hb => hv b ((mem_S5Syl_iff b).mpr hb)
+  have hfix := E20A.fix_of_fourF _ h4 v fun b hb => hv b ((mem_S5Syl_iff b).mpr hb)
   have e := D.act_eq ⟨m, hmA⟩ v
   rw [hfix] at e
   have e' : D.φ v = m * D.φ v * m⁻¹ := e
@@ -71,12 +67,12 @@ theorem final_contradiction_of (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α 
     (hQQa : ¬ Q ≤ Qv α) (hQC : ⁅Q ⊓ Qv α, Mab α β⁆ ≤ Cst β) : False := by
   obtain ⟨D⟩ := hs.exists_dict5 hA hβ
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ : α ∈ nbrs β := nbrs_symm hβ
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβ
   have hCQ : Cst β ≤ Qv α := by
     intro c hc
     rw [← hs.centralizer_Zv hA hs.vα]
     exact Subgroup.mem_inf.mpr ⟨Qv_le_stab_of_mem_nbrs hA hαβ (Subgroup.mem_inf.mp hc).1,
-      Subgroup.centralizer_le (Sit43.Zv_le_Vn hβ) (Subgroup.mem_inf.mp hc).2⟩
+      Subgroup.centralizer_le (F53B3.O2.Zv_mu_le_Vn hβ) (Subgroup.mem_inf.mp hc).2⟩
   have hE : EndHyp (stab α) (Qv α) (Zv α) (Wcomm α) (Cst β) (Mcent α) (Zv β)
       (stab α ⊓ stab β) (Mab α β) Q D.ψ :=
     { surj := D.surj

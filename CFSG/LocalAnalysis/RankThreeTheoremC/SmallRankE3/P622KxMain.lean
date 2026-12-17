@@ -29,7 +29,7 @@ theorem isCatalogGroup (c : P622KxCfg p P M x z T S L) : IsCatalogGroup ↥L := 
   have : IsSimpleGroup ↥L := c.isSimple
   have hKH : CFSG.Open.IsKGroup ↥(centralizer ({x} : Set G)) :=
     fun K L' _ _ hsimple _ =>
-      k631_isKGroup_centralizer c.setting c.conf.failure.point.ne_one K (L'.subgroupOf K) hsimple
+      main62x_isKGroup_centralizer c.setting c.conf.failure.point.ne_one K (L'.subgroupOf K) hsimple
   have hKL : CFSG.Open.IsKGroup ↥L := hKH.of_le c.le_C
   exact hKL.isCatalogGroup_of_surjective ⊤ (exists_not_comm_of_section_bot c.simple)
     (Subgroup.topEquiv (G := ↥L)).toMonoidHom (Subgroup.topEquiv (G := ↥L)).surjective

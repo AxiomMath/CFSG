@@ -93,3 +93,15 @@ theorem slp_all : ∀ k < 120, VLD3 (RS k) = true ∧
 end CFSG.KD.Fi24Orb
 
 end
+
+namespace CertificateChecks.KernelFi24G2e
+
+public theorem wordMul_RB_append (u v : List ℕ) (Y : ℕ) :
+    CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB (u ++ v) Y =
+      CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB u
+        (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB v Y) := by
+  induction u with
+  | nil => rfl
+  | cons k u ih => exact congrArg (CFSG.KD.BrFi24.MUL (CFSG.KD.BrFi24.RB k)) ih
+
+end CertificateChecks.KernelFi24G2e

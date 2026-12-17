@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35ZSOr
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,24 +37,11 @@ theorem eq_one_of_cube_of_finrank {c : V ≃ₗ[ZMod 2] V} (hc : ∀ v, c (c (c 
   · rw [one_smul] at ht
     exact hw0 (fixed_eq_zero_of_cube hc hw ht.symm)
 
-theorem K_cases' (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω * ω := by
-  obtain ⟨c₄, rfl⟩ := eF4.surjective c
-  have h : ∀ c : CFSG.Fischer.F4, c = 0 ∨ c = 1 ∨ c = CFSG.Fischer.F4.ω ∨
-      c = CFSG.Fischer.F4.ω * CFSG.Fischer.F4.ω := by decide
-  rcases h c₄ with rfl | rfl | rfl | rfl
-  · exact Or.inl (map_zero _)
-  · exact Or.inr (Or.inl (map_one _))
-  · exact Or.inr (Or.inr (Or.inl rfl))
-  · exact Or.inr (Or.inr (Or.inr (map_mul _ _ _)))
-
 theorem omega_cube : ω * ω * ω = (1 : K) := by
   have := frob_mul_self omega_ne_zero
   rw [frob_omega] at this
   have e2 : ω * ω = ω + 1 := by rw [← frob_omega, frob_apply, _root_.sq]
   linear_combination ω * e2 + this
-
-theorem pow_four_eq {G : Type*} [Group G] {g : G} (hg3 : g ^ 3 = 1) : g ^ 2 * g ^ 2 = g := by
-  rw [← pow_add, show 2 + 2 = 3 + 1 by rfl, pow_add, hg3, one_mul, pow_one]
 
 namespace ZSHyp
 
@@ -67,12 +55,12 @@ theorem apply_eq_self_of_cube (H₀ : ∀ x : IsoVec n, ∀ a ∈ lineA ρ x.1, 
   have hsq : ∀ {s : SUid frob n}, s ^ 3 = 1 → (∀ b ∈ lineA ρ x, rs ρ (s ^ 2) b = b) →
       rs ρ s a = a := fun {s} hs3 h2 => by
     have hmem : rs ρ (s ^ 2) a ∈ lineA ρ x := by rw [h2 a ha]; exact ha
-    rw [← pow_four_eq hs3, map_mul, mul_apply_eq_comp, h2 a ha, h2 a ha]
+    rw [← ct2_sq_sq_eq hs3, map_mul, mul_apply_eq_comp, h2 a ha, h2 a ha]
   have hω : ∀ {s : SUid frob n}, s ^ 3 = 1 → s • x = ω • x → ∀ b ∈ lineA ρ x, rs ρ s b = b :=
     fun {s} hs3 hsx b hb => by
       rw [h.apply_eq_oLine hx0 hx hs3 hsx hb]
       exact H₀ ⟨x, hx0, hx⟩ b hb
-  rcases K_cases' μ with rfl | rfl | rfl | rfl
+  rcases AS35Z.K_cases μ with rfl | rfl | rfl | rfl
   · exact absurd rfl hμ
   · rw [one_smul] at hgx
     exact hsq hg3 fun b hb => h.sq_apply_eq_self_of_fix hx0 hx hgx hb

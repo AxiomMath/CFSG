@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35MQuot
 public import CFSG.LargeExtraspecial.AS35HQuotSet
 public import CFSG.LargeExtraspecial.AS35HCoprime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -196,7 +197,7 @@ theorem isExtraspecialPGroup_cqxE (hE : S.DescentSet E x) (hx3 : orderOf x = 3)
       exact S.conj_mem_QG hcM hdQ
     · rw [map_mul, map_mul, map_inv, hc, hd]
       rfl⟩
-  extraspecial := isExtraspecialPGroup_of_mulEquiv (S.cqxEquivQQME hE)
+  extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (S.cqxEquivQQME hE)
     (S.isExtraspecialPGroup_cqxE hE hx3 hfix)
   centralizer_le := by
     intro m hm

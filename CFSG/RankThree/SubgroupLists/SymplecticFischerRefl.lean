@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticFischerOrth
 public import CFSG.Fischer.Classification.Recognition.R3Order
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,16 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 namespace ReflFischer
-
-theorem sign_eq_of_mul_self {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h : σ * σ = 1) :
-    Equiv.Perm.sign σ = (-1) ^ ((Nat.card α - Nat.card (Function.fixedPoints σ)) / 2) := by
-  classical
-  have h2 : σ ^ 2 = 1 := by rw [sq, h]
-  have hct : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
-    Multiset.eq_replicate_card.2 ((Equiv.Perm.pow_prime_eq_one_iff (p := 2)).1 h2)
-  rw [Equiv.Perm.sign_of_cycleType_eq_replicate (by norm_num) hct, ite_eq_right (by decide),
-    Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
 
 variable {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)}
 
@@ -153,7 +145,7 @@ theorem not_isPerfect_R3 {f : LinearMap.BilinForm (ZMod 3) (Fin (4 + 1) → ZMod
       rw [sign_eq_of_mul_self hsq, hfix, hN']
       decide
   let ψ' : R3 f →* ℤˣ := QuotientGroup.lift _ ψ hker
-  have hone := eq_one_of_isPerfect hP ψ' (reflBar f v)
+  have hone := perfect_hom_eq_one hP ψ' (reflBar f v)
   set σ := normAction hf (reflElt f v)
   have hsq : σ * σ = 1 := by
     rw [← map_mul, show reflElt f v * reflElt f v = 1 from Subtype.ext (F3.refl_mul_self v),

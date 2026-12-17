@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Six.Baum
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.HA7
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+public import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -86,11 +87,11 @@ theorem eq_one_of_mem_center {z : X ⧸ gnC T} (hz : z ∈ L) (hc : ∀ l ∈ L,
 
 theorem theta_eq_one_of_mem_pCore (hX : GNSetting X T) (hTL : T ≤ nL T L) {q : X}
     (hq : q ∈ pCoreOf 2 (⊤ : Subgroup X)) :
-    c.θ ⟨q, hTL (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow hq)⟩ = 1 := by
+    c.θ ⟨q, hTL (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow hq)⟩ = 1 := by
   rw [c.hθ1]
   intro l hl
   set π := QuotientGroup.mk' (gnC T)
-  have hqT := B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow hq
+  have hqT := Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow hq
   have hQn : (pCoreOf 2 (⊤ : Subgroup X)).Normal := CFSG.AGLEmbeddingD2.GN.normal_pCoreOf_top
   set Qs : Subgroup (X ⧸ gnC T) := (pCoreOf 2 (⊤ : Subgroup X)).map π
   have hQsn : Qs.Normal := hQn.map π (QuotientGroup.mk'_surjective _)
@@ -142,7 +143,7 @@ theorem inf_gnC_le_subS (hTL : T ≤ nL T L) : T ⊓ gnC T ≤ c.subS pd := by
 theorem pCoreOf_le_subS (hX : GNSetting X T) (hTL : T ≤ nL T L) :
     pCoreOf 2 (⊤ : Subgroup X) ≤ c.subS pd := by
   intro q hq
-  refine (c.mem_subS pd hTL).2 ⟨B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow hq, ?_⟩
+  refine (c.mem_subS pd hTL).2 ⟨Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow hq, ?_⟩
   rw [c.theta_eq_one_of_mem_pCore hX hTL hq]
   exact pd.E.one_mem
 

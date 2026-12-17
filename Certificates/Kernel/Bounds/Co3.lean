@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.Bounds.Data.Co3
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.Co3Alt.All
 import CFSG.Certificates.Kernel.Bounds.Co3.T1vK000
 import CFSG.Certificates.Kernel.Bounds.Co3.T1vK001
 import CFSG.Certificates.Kernel.Bounds.Co3.T1vK002

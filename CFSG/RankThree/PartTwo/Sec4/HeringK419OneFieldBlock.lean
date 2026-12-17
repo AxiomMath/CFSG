@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -8,27 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.HeringOF
 
 open Matrix
 open scoped _root_.Classical commutatorElement
-
-theorem commutator_eq_top_of_simple_nonabelian {P : Type*} [Group P] (hs : IsSimpleGroup P)
-    (hnc : ∃ a b : P, a * b ≠ b * a) : commutator P = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator P) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hmem : ⁅a, b⁆ ∈ commutator P := Subgroup.commutator_mem_commutator
-      (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp hmem)
-  · exact h
-
-theorem eq_one_of_perfect {P : Type*} [Group P] (hP : commutator P = ⊤) {A : Type*} [CommGroup A]
-    (f : P →* A) (p : P) : f p = 1 := by
-  have hle : commutator P ≤ f.ker := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm.mpr
-      (mul_comm _ _)]
-  rw [hP] at hle
-  exact (MonoidHom.mem_ker.mp (hle (Subgroup.mem_top p)))
 
 section Block
 
@@ -71,7 +52,7 @@ theorem exists_injective_slTwo_of_blockDiagonal {E : Type} [Field E] {ι : Type}
     (hbound : ∀ i : ι, Fintype.card {j // μ j = μ i} ≤ 2) :
     ∃ f : P →* SpecialLinearGroup (Fin 2) E, Function.Injective f := by
   classical
-  have hperf := commutator_eq_top_of_simple_nonabelian hs hnc
+  have hperf := ssexc_commutator_eq_top_of_simple hs hnc
   have hex : ∃ i₀ : ι, Function.Injective (blk μ M hblock (μ i₀)) := by
     by_contra hcon
     push Not at hcon
@@ -126,7 +107,7 @@ theorem exists_injective_slTwo_of_blockDiagonal {E : Type} [Field E] {ι : Type}
     Matrix.reindexAlgEquiv E E e
   have hdet : ∀ p : P, (blk μ M hblock (μ i₀) p).det = 1 := by
     intro p
-    have h0 := eq_one_of_perfect hperf
+    have h0 := ae8d_trivial_of_perfect hperf
       ((Matrix.detMonoidHom : Matrix {j : ι // μ j = μ i₀} {j : ι // μ j = μ i₀} E →* E).comp
         (blk μ M hblock (μ i₀))).toHomUnits p
     have h1 := congrArg Units.val h0

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFiveEquiv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFiveOmEq
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,7 +15,7 @@ theorem s16c13bcA_orderOf_ne_nine_om {Y : Type} [Group Y] (hY : IsOmegaPlus Y 4 
   obtain ⟨K, hKf, hKfin, -, hcard, ⟨e⟩⟩ := s16c13bcA_omegaPlus_equiv hY
   let := hKf
   let := hKfin
-  have h60 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 60 := s16c13bcA_card_sl2_four hcard
+  have h60 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 60 := card_sl2_four hcard
   have hy60 : y ^ 60 = 1 := by
     apply e.injective
     rw [map_pow, map_one]

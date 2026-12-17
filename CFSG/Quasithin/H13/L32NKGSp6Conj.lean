@@ -10,12 +10,12 @@ open CFSG.KGroups.Sp6
 
 theorem factorization_seven_a : (1451520 : ℕ).factorization 7 = 1 := by
   have h : (1451520 : ℕ) = 7 * 207360 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_seven_b : (12096 : ℕ).factorization 7 = 1 := by
   have h : (12096 : ℕ) = 7 * 1728 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_P0 (h1 : countCheck 64 1451520 = true) {x : Mat6ˣ} (hx : x ∈ SpU)

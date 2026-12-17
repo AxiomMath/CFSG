@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.GroupLemmas
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,10 +44,10 @@ theorem DiagData.conj_ne (h : DiagData T W W' M K s) {g g' : H} (hg : g ∈ W') 
   intro heq
   have h1 : M = M.map (MulAut.conj (g'⁻¹ * (s * g))).toMonoidHom := by
     have := congrArg (fun A : Subgroup H => A.map (MulAut.conj g'⁻¹).toMonoidHom) heq
-    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one] at this
+    simp only [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one] at this
     exact this
   have hmem : g'⁻¹ * (s * g) ∈ normalizer (M : Set H) :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.2 h1.symm
+    sz32b_mem_normalizer_iff_map.2 h1.symm
   have hW : g'⁻¹ * (s * g) ∈ W :=
     W.mul_mem (W.inv_mem (h.W'_le hg')) (W.mul_mem h.s_mem (h.W'_le hg))
   have hW' := h.normalizer_le _ hW hmem
@@ -59,7 +62,7 @@ theorem diagP₂_eq (M W' : Subgroup H) (s : H) :
   rw [Subgroup.map_iSup]
   refine iSup_congr fun g => ?_
   rw [Subgroup.map_iSup]
-  exact iSup_congr fun _ => map_conj_map_conj M g s
+  exact iSup_congr fun _ => LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj M g s
 
 theorem DiagData.commute [Finite H] (h : DiagData T W W' M K s) :
     ∀ a ∈ conjClosure M W', ∀ b ∈ diagP₂ M W' s, a * b = b * a := by
@@ -83,7 +86,7 @@ theorem DiagData.commute [Finite H] (h : DiagData T W W' M K s) :
 
 theorem DiagData.map_conj_P₁ (_h : DiagData T W W' M K s) {u : H} (hu : u ∈ W') :
     (conjClosure M W').map (MulAut.conj u).toMonoidHom = conjClosure M W' :=
-  Solomon78.mem_normalizer_iff_map_conj_eq.1 (le_normalizer_conjClosure M W' hu)
+  sz32b_mem_normalizer_iff_map.1 (le_normalizer_conjClosure M W' hu)
 
 theorem DiagData.map_conj_P₂ (h : DiagData T W W' M K s) {u : H} (hu : u ∈ W') :
     (diagP₂ M W' s).map (MulAut.conj u).toMonoidHom = diagP₂ M W' s := by
@@ -91,13 +94,13 @@ theorem DiagData.map_conj_P₂ (h : DiagData T W W' M K s) {u : H} (hu : u ∈ W
     have := h.conj_mem s⁻¹ (W.inv_mem h.s_mem) u hu
     simpa using this
   unfold diagP₂
-  rw [map_conj_map_conj, show u * s = s * (s⁻¹ * u * s) by group,
-    ← map_conj_map_conj (conjClosure M W') (s⁻¹ * u * s) s, h.map_conj_P₁ hv]
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, show u * s = s * (s⁻¹ * u * s) by group,
+    ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj (conjClosure M W') (s⁻¹ * u * s) s, h.map_conj_P₁ hv]
 
 theorem DiagData.map_conj_P₂_s (h : DiagData T W W' M K s) :
     (diagP₂ M W' s).map (MulAut.conj s).toMonoidHom = conjClosure M W' := by
   unfold diagP₂
-  rw [map_conj_map_conj, ← pow_two]
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← pow_two]
   exact h.map_conj_P₁ h.sq_mem
 
 theorem DiagData.P₁_le_centralizer (h : DiagData T W W' M K s) :

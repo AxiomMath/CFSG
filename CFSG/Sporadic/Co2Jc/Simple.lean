@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Co2Jc.Orbits
 public import Certificates.Certificate719020
 public import CFSG.Sporadic.Co2Smith.GlNJH1
+import CFSG.Shared.Certificates.Kernel.Co2Jc.Simple
+import CFSG.Shared.Sporadic.Co2Smith.GlNJH1
 
 public section
 
@@ -27,35 +29,33 @@ instance : MulAction ↥⁅Qj, Qj⁆ ↥O1 where
 private theorem commutator_smul_coe (g : ↥⁅Qj, Qj⁆) (x : ↥O1) :
     ((g • x : ↥O1) : ↥Jc) = g.1 x.1 := rfl
 
-private theorem simpleCheck : Native.simpleOK = true := Certificates.certificate719020
-
 private theorem gOK : Native.gOK () = true := by
-  have h := simpleCheck
+  have h := CertificateChecks.KernelCo2Jc.simple_check
   simp only [Native.simpleOK, Bool.and_eq_true] at h
   exact h.1.1.1.1.1
 
 private theorem perfOK : Native.perfOK () = true := by
-  have h := simpleCheck
+  have h := CertificateChecks.KernelCo2Jc.simple_check
   simp only [Native.simpleOK, Bool.and_eq_true] at h
   exact h.1.1.1.1.2
 
 private theorem uOK : Native.uOK () = true := by
-  have h := simpleCheck
+  have h := CertificateChecks.KernelCo2Jc.simple_check
   simp only [Native.simpleOK, Bool.and_eq_true] at h
   exact h.1.1.1.2
 
 private theorem hOK : Native.hOK () = true := by
-  have h := simpleCheck
+  have h := CertificateChecks.KernelCo2Jc.simple_check
   simp only [Native.simpleOK, Bool.and_eq_true] at h
   exact h.1.1.2
 
 private theorem fixOK : Native.fixOK () = true := by
-  have h := simpleCheck
+  have h := CertificateChecks.KernelCo2Jc.simple_check
   simp only [Native.simpleOK, Bool.and_eq_true] at h
   exact h.1.2
 
 private theorem ncOK : Native.ncOK () = true := by
-  have h := simpleCheck
+  have h := CertificateChecks.KernelCo2Jc.simple_check
   simp only [Native.simpleOK, Bool.and_eq_true] at h
   exact h.2
 
@@ -272,25 +272,14 @@ private theorem dWord_flatMap (w : List Nat) (f : Nat → List Nat) :
   simp only [dWord]
   rw [List.flatMap_assoc]
 
-private theorem qWord_flatMap (w : List Nat) (f : Nat → List Nat) :
-    qWord (w.flatMap f) = (w.map fun l => qWord (f l)).prod := by
-  induction w with
-  | nil => simp [qWord]
-  | cons l w ih =>
-    rw [List.flatMap_cons, qWord_append, ih, List.map_cons, List.prod_cons]
-
-
-private theorem g1w_lt3 : ∀ k ∈ g1w, k < 3 := by decide
-
-private theorem g2w_lt3 : ∀ k ∈ g2w, k < 3 := by decide
 
 private theorem dWord_lt3 (w : List Nat) : ∀ k ∈ dWord w, k < 3 := by
   intro k hk
   simp only [dWord, List.mem_flatMap] at hk
   obtain ⟨l, _, hk⟩ := hk
   split at hk
-  · exact g1w_lt3 k hk
-  · exact g2w_lt3 k hk
+  · exact g1w_lt k hk
+  · exact g2w_lt k hk
 
 private theorem perfW_action {j i : Nat} (hj : j < 2) (hi : i < 10) :
     wordAct (dWord (Native.perfExp j)) (2 ^ i) = wordAct (dWord [j]) (2 ^ i) := by
@@ -1567,16 +1556,6 @@ private theorem stabilizer_normalizes_U (hD) {h : ↥⁅Qj, Qj⁆}
   change (h : MulAut ↥Jc) * (u : MulAut ↥Jc) * (h : MulAut ↥Jc)⁻¹ ∈ V hD
   exact closure_ab_normalizes_V hD _ hmem _ ((mem_V_iff (hD := hD)).2 hu)
 
-private theorem wordAct_lt {w : List Nat} (hw : ∀ k ∈ w, k < 3) {m : Nat} (hm : m < 1024) :
-    wordAct w m < 1024 := by
-  induction w with
-  | nil => simpa [wordAct] using hm
-  | cons k w ih =>
-    have hk : k < 3 := hw k List.mem_cons_self
-    have hw' : ∀ j ∈ w, j < 3 := fun j hj => hw j (List.mem_cons_of_mem _ hj)
-    rw [wordAct]
-    change Co2Smith.Native.glNJT k (wordAct w m) < 1024
-    exact glNJT_lt hk _
 private theorem g1G_ne_one (hD : ⁅Qj, Qj⁆ = Subgroup.closure {qWord g1w, qWord g2w}) :
     g1G hD ≠ 1 := by
   intro h
@@ -1586,7 +1565,7 @@ private theorem g1G_ne_one (hD : ⁅Qj, Qj⁆ = Subgroup.closure {qWord g1w, qWo
   have hfix : qWord g1w (jcA 2) = jcA 2 := by rw [hv]; rfl
   rw [qWord_jcA (by decide)] at hfix
   have hcoord : wordAct g1w 2 = 2 :=
-    (jcA_inj (wordAct_lt g1w_lt3 (by norm_num)) (by norm_num)).1 hfix
+    (jcA_inj (wordAct_lt g1w_lt (by norm_num)) (by norm_num)).1 hfix
   exact g1_nontrivial_basis hcoord
 
 private theorem nontrivial_G (hD : ⁅Qj, Qj⁆ = Subgroup.closure {qWord g1w, qWord g2w}) :
@@ -1631,7 +1610,7 @@ private theorem pretransitive_G
     change g ((h : MulAut ↥Jc) tA) = g s
     rw [hh]
   have htS : tA ∈ S := ⟨1, by simp⟩
-  obtain ⟨g, hgval⟩ := apply_mem_of_invariant h1 h2 hS hgQ htS
+  obtain ⟨g, hgval⟩ := apply_mem_of_invariant_aux h1 h2 hS hgQ htS
   refine ⟨g, ?_⟩
   apply Subtype.ext
   change (g : MulAut ↥Jc) tA = (x : ↥Jc)

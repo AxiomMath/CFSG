@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Primitive
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -106,9 +107,9 @@ theorem mem_of_isBlock_perp' (h₁₂ : P₁.Orth P₂) (hQ : (polarBilin Q).Non
       lineMk P₁.e P₁.e_ne_zero P₁.Q_e :=
     smul_lineMk_of_apply_eq_smul _ _ _ _ (c := 1) (by rw [one_smul]; exact hke)
   have he₂ : lineMk P₂.e P₂.e_ne_zero P₂.Q_e ∈ B := by
-    have := smul_mem_of_isBlock' hB hα hxB hgα
+    have := smul_mem_of_isBlock hB hα hxB hgα
     rwa [smul_lineMk_of_apply_eq_smul hx0 P₂.e_ne_zero hx P₂.Q_e (c := c₁) hgx] at this
-  have := inv_smul_mem_of_isBlock' hB hα he₂ hkα
+  have := inv_smul_mem_of_isBlock hB hα he₂ hkα
   have hky' : (⟨k, hk⟩ : elementaryGroup Q) • lineMk y hy0 hy =
       lineMk P₂.e P₂.e_ne_zero P₂.Q_e :=
     smul_lineMk_of_apply_eq_smul _ _ _ _ (c := c₂) hky
@@ -164,7 +165,7 @@ theorem eq_univ_of_isBlock_perp' (h₁₂ : P₁.Orth P₂) (hQ : (polarBilin Q)
     have hkα : (⟨k, hk⟩ : elementaryGroup Q) • lineMk P₁.e P₁.e_ne_zero P₁.Q_e =
         lineMk P₁.e P₁.e_ne_zero P₁.Q_e :=
       smul_lineMk_of_apply_eq_smul _ _ _ _ (c := 1) (by rw [one_smul]; exact hke)
-    have := smul_mem_of_isBlock' hB hα hzB hkα
+    have := smul_mem_of_isBlock hB hα hzB hkα
     rwa [smul_lineMk_of_apply_eq_smul hz0 hy0 hQz hy hkz] at this
 
 theorem isPreprimitive_singularLines_of_orth (h₁₂ : P₁.Orth P₂) (hQ : (polarBilin Q).Nondegenerate)
@@ -204,7 +205,7 @@ theorem isPreprimitive_singularLines_of_orth (h₁₂ : P₁.Orth P₂) (hQ : (p
       have hkα : (⟨k, hk⟩ : elementaryGroup Q) • lineMk P₁.e P₁.e_ne_zero P₁.Q_e =
           lineMk P₁.e P₁.e_ne_zero P₁.Q_e :=
         smul_lineMk_of_apply_eq_smul _ _ _ _ (c := 1) (by rw [one_smul]; exact hke)
-      have := smul_mem_of_isBlock' hB hα hbB hkα
+      have := smul_mem_of_isBlock hB hα hbB hkα
       rwa [smul_lineMk_of_apply_eq_smul hx0 hy0 hx hy hkx] at this
     have hf₁B := hmem P₁.f_ne_zero P₁.Q_f hef₁
     have hfeB := hmem hfe0 hQfe hefe

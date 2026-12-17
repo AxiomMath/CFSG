@@ -105,7 +105,7 @@ theorem comm_mem_range_conj_of_pow_psu [Finite K] (hq : 2 < p ^ f)
   obtain ⟨B, τ, hτ, rfl⟩ := exists_psuConj_psuField_of_pow hq hβ
   have h1 := psuConj_mul_psuField_mul (h := h) A B σ τ
   have h2 := psuConj_mul_psuField_mul (h := h) B A τ σ
-  rw [ringAut_comm_of_finite τ σ] at h2
+  rw [LocalAnalysis.GLTheoremA.commute_ringEquiv τ σ] at h2
   have e1 : psuConj h A * psuField h σ * (psuConj h B * psuField h τ) *
       (psuConj h A * psuField h σ)⁻¹ * (psuConj h B * psuField h τ)⁻¹ =
       (psuConj h A * psuField h σ * (psuConj h B * psuField h τ)) *

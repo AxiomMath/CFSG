@@ -273,7 +273,7 @@ theorem v2c_coreG3 {G : Type*} [Group G] {M : Type*} [CommGroup M] [Finite M]
     rw [hπ₁, QuotMod.ker_mk]
     exact inf_eq_right.2 hNZ
   have hrkZ : rk ↥Z = rk ↥Y₁ + rk ↥(V ⊔ P₁) := by
-    have h := B1More.card_map_mul_card_inf_ker Z π₁
+    have h := S143.card_map_mul_card_inf_ker_of_hom Z π₁
     rw [hmapZ, hinfZ] at h
     unfold rk
     simp only [Nat.padicValNat_def]

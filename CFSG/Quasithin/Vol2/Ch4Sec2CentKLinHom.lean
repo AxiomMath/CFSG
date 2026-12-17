@@ -6,6 +6,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.Quasithin.H13.Ch4.CentK
 open Matrix
 
 variable {F : Type} [Field F]
-
-private theorem transvection_mulVec_hom {i j : Fin 3} (hij : i ≠ j) (b : F) (v : Fin 3 → F) :
-    (Matrix.SpecialLinearGroup.transvection hij b : Matrix (Fin 3) (Fin 3) F).mulVec v =
-      v + Pi.single i (b * v j) := by
-  rw [Matrix.SpecialLinearGroup.transvection_coe, add_mulVec, one_mulVec, single_mulVec]
-  rfl
 
 private theorem exists_sl3_col_zero_hom {v : Fin 3 → F} (hv : v 0 ≠ 0) :
     ∃ k : Matrix.SpecialLinearGroup (Fin 3) F,

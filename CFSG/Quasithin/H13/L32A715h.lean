@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A715c
 public import CFSG.Quasithin.H13.L32A715d
 public import CFSG.Quasithin.H13.L32AC52c
 public import CFSG.Quasithin.H13.L32A715e
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -124,7 +125,7 @@ theorem irr_tdot : ∀ W : Subgroup (↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)),
   have hA : modO2Image (hz T V) (l1 T L V ⊔ pCoreOf 2 (oTwoUpper H)) =
       modO2Image (hz T V) (l1 T L V) :=
     modO2Image_sup_of_le_pCoreOf (hL1K.trans E.k_le_hz)
-      (by rw [pCoreOf_eq_inf_pCoreOf E.k_le_hz E.hz_le_normalizer_K]; exact inf_le_right)
+      (by rw [S152Y.pCoreOf_eq_inf_of_normalizer E.k_le_hz E.hz_le_normalizer_K]; exact inf_le_right)
   intro W hLW hWK hTW
   have h := irr_star E.k_le_hz hAK E.t_le_hz hTK hirrK W (by rw [hA]; exact hLW) hWK hTW
   rwa [hA] at h

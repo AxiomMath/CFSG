@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofTenOrders
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -278,20 +280,6 @@ namespace Data
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem sec3103_A₃_le_D (hd : d.Hyp) {S : Subgroup G} (hP : d.P ≤ S) (sa : d.Sec39a S)
-    (hFD : d.F ≤ d.D) : d.A₃ ≤ d.D := by
-  obtain ⟨-, -, -, -, -, -, -, h8, -⟩ := d.sec2_1_two hd.two_le
-  rw [h8]
-  refine sup_le (sup_le (hd.A₁_le_F.trans hFD) ?_) ?_
-  · intro x hx
-    have : x ∈ S ⊓ centralizer (d.I₂ : Set G) := ⟨hP hx.1, hx.2⟩
-    rw [← sa.cD₂] at this
-    exact this.1
-  · intro x hx
-    have : x ∈ S ⊓ centralizer (d.I₅ : Set G) := ⟨hP hx.1, hx.2⟩
-    rw [← sa.cD₅] at this
-    exact this.1
-
 theorem Hyp.sec3103_mem_F_of_fixed (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hDB : d.D ≤ d.B₆) (hFD : d.F ≤ d.D) (hA₃D : d.A₃ ≤ d.D) (htD : d.t ∉ d.D)
     {x : G} (hx : x ∈ d.D)
@@ -322,7 +310,7 @@ theorem Hyp.sec3103_mem_F_of_fixed (hGMS : GMSK.GMSUnitarySharpKRankOneStatement
     have hker1 : ψ ⟨x⁻¹ * (u * x * u⁻¹), hDB hfD⟩ = 1 := by
       have : (⟨x⁻¹ * (u * x * u⁻¹), hDB hfD⟩ : d.B₆) ∈ ψ.ker := by
         rw [hker]
-        exact Subgroup.mem_subgroupOf.2 (mem_sup_left hf)
+        exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left hf)
       exact this
     rw [hmul, map_mul, hker1, mul_one, ha] at heq
     have := QuotientGroup.eq.1 heq
@@ -521,7 +509,7 @@ theorem sec310Three_of_hyp (hp : d.CaseHyp) (k : d.Know93) (h1 : d.Sec3_10_one)
   have hSDV : S = d.D ⊔ d.V₁ := by
     rw [← hC₁]
     exact hc12.1
-  have hA₃D : d.A₃ ≤ d.D := sec3103_A₃_le_D hd hPS sa hFD
+  have hA₃D : d.A₃ ≤ d.D := sec39b_A₃_le_D hd hPS sa hFD
   have hDB : d.D ≤ d.B₆ := sa.B₆_eq ▸ le_sup_left
   have hYeq : (d.E ⊓ d.D) ⊔ d.F = d.F ⊔ (S ⊓ centralizer (d.I₅ : Set G)) := by
     rw [sup_comm]
@@ -536,11 +524,11 @@ theorem sec310Three_of_hyp (hp : d.CaseHyp) (k : d.Know93) (h1 : d.Sec3_10_one)
   have hYn : S ≤ normalizer (Y : Set G) := by
     rw [← hYeq]
     intro s hs
-    exact Common.mem_normalizer_sup (mem_normalizer_inf (hSE hs) (hSD hs)) (hSF hs)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_inf_of_mem (hSE hs) (hSD hs)) (hSF hs)
   have hIS : d.I ≤ normalizer (S : Set G) := by
     rw [hSDV]
     intro i hi
-    exact Common.mem_normalizer_sup (hd.s2a2_I_le_D hGMS hi) (hd.s4o_I_le_normalizer_V₁ hGMS hi)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hd.s2a2_I_le_D hGMS hi) (hd.s4o_I_le_normalizer_V₁ hGMS hi)
   have hI₅odd : Odd (Nat.card d.I₅) :=
     (Data.odd_card_I d).of_dvd_nat (Subgroup.card_dvd_of_le d.I₅_le_I)
   obtain ⟨hsolv, hcop⟩ := s4o_sc (H := d.I₅) hS2 hI₅odd
@@ -553,7 +541,7 @@ theorem sec310Three_of_hyp (hp : d.CaseHyp) (k : d.Know93) (h1 : d.Sec3_10_one)
       obtain ⟨c, hc, n, hn, hcn⟩ :=
         Common.exists_mem_inf_centralizer_mul_of_coprime hFS hSF hXS hXF hsolv hcop hx hfix
       rw [hcn]
-      exact mul_mem (mem_sup_right hc) (mem_sup_left hn)
+      exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hn)
     · intro hx'
       have hmul : ((d.F ⊔ (S ⊓ centralizer (d.I₅ : Set G)) : Subgroup G) : Set G) =
           (d.F : Set G) * ((S ⊓ centralizer (d.I₅ : Set G) : Subgroup G) : Set G) :=
@@ -629,7 +617,7 @@ theorem sec310Three_of_hyp (hp : d.CaseHyp) (k : d.Know93) (h1 : d.Sec3_10_one)
         _ = (2 ^ f) ^ 12 * (2 ^ f) ^ 12 := by ring
     exact Nat.mul_self_le_mul_self_iff.1 h5
   have hYcard : Nat.card Y = (2 ^ f) ^ 12 := by
-    have key := Common.card_sup_mul_card_inf_eq (A := d.F) (B := S ⊓ centralizer (d.I₅ : Set G))
+    have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.F) (B := S ⊓ centralizer (d.I₅ : Set G))
       (inf_le_left.trans hSF)
     have hFinf : d.F ⊓ (S ⊓ centralizer (d.I₅ : Set G)) = d.F ⊓ centralizer (d.I₅ : Set G) := by
       rw [← inf_assoc, inf_of_le_left hFS]

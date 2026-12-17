@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6Tw
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerBorel
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionTwistedE6
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -28,14 +29,14 @@ theorem exists_torus_conj_of_mem_ggTorus
     ∃ t ∈ ⨆ j, H j, ∀ z ∈ D.rootGroup (Pi.single i 1), h * z * h⁻¹ = t * z * t⁻¹ := by
   have hN : h ∈ Subgroup.normalizer (D.rootGroup (Pi.single i 1) : Set K) := by
     simp only [ggTorus, Subgroup.mem_iInf] at hh
-    exact hh _ (single_mem_roots i)
+    exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   obtain ⟨t, ht, u, hu, y, hy, rfl⟩ :=
     exists_eq_mul_mul_of_mem_borel hct hext i (PsiDiag.mem_borel_of_mem_ggTorus hct hext hh)
   refine ⟨t, ht, fun z hz => ?_⟩
   have hyz : y * z * y⁻¹ = z := by
     rw [hcomm y hy z hz, mul_inv_cancel_right]
   have htN : t ∈ Subgroup.normalizer (D.rootGroup (Pi.single i 1) : Set K) :=
-    iSup_le_normalizer_rootGroup hct (single_mem_roots i) ht
+    iSup_le_normalizer_rootGroup hct (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) ht
   have hsplit : t * u * y * z * (t * u * y)⁻¹ = t * (u * z * u⁻¹) * t⁻¹ := by
     rw [show t * u * y * z * (t * u * y)⁻¹ = t * (u * (y * z * y⁻¹) * u⁻¹) * t⁻¹ by group, hyz]
   have h1 : u * z * u⁻¹ ∈ D.rootGroup (Pi.single i 1) := by
@@ -53,10 +54,6 @@ theorem exists_torus_conj_of_mem_ggTorus
     calc u * z * u⁻¹ = z * (z⁻¹ * (u * z * u⁻¹)) := by group
       _ = z := by rw [h3, mul_one]
   rw [hsplit, huz]
-
-theorem orbitMap_rhoPerm (a : Fin (Tag.rank .E6)) : orbitMap (rhoPerm a) = orbitMap a := by
-  revert a
-  decide
 
 end Generic
 
@@ -92,27 +89,6 @@ open CFSG.LieType.Steinberg.Isogeny CFSG.LieType.Steinberg.Minuscule CFSG.LieTyp
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {k : Type} [Field k] [Finite k]
-
-theorem e6Isogeny_nt (a : Fin (Tag.rank .E6)) (s : kˣ) :
-    ((e6Isogeny k (e6Data_valid.nt k a s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
-      weylElt .E6 k a s := by
-  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
-  change ((e6Isogeny k (e6Data_valid.xm k (Pi.single a 1) s *
-    e6Data_valid.xm k (-Pi.single a 1) (-((s⁻¹ : kˣ) : k)) *
-      e6Data_valid.xm k (Pi.single a 1) s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) = _
-  rw [map_mul, map_mul, e6Isogeny_xm_single, e6Isogeny_xm_neg_single, eltElement_simpleRoot_E6,
-    eltElement_neg_simpleRoot_E6]
-  rfl
-
-theorem e6Isogeny_hm (a : Fin (Tag.rank .E6)) (s : kˣ) :
-    ((e6Isogeny k (e6Data_valid.hm k a s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
-      rootDiagUnit .E6 (fun j => s ^ Tag.cartan .E6 a j) := by
-  rw [← torusElt_eq_rootDiagUnit]
-  change ((e6Isogeny k (e6Data_valid.nt k a s * (e6Data_valid.nt k a 1)⁻¹) :
-    ↥(adjointGroup .E6 k)) : ModGL .E6 k) = _
-  rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, e6Isogeny_nt, e6Isogeny_nt,
-    weylElt_inv]
-  rfl
 
 variable (θ : k →+* k)
 
@@ -204,7 +180,7 @@ theorem rootDiagUnit_conj_eq_of_agree (j : Fin (Tag.rank .F4)) {γ : Fin (Tag.ra
     rw [hcdef, Pi.mul_apply, Pi.inv_apply, hbb a ha, mul_inv_cancel]
   have hb' : b' = c * b := by rw [hcdef, inv_mul_cancel_right]
   have ha₀ : orbitMap (firstNode j) = j := orbitMap_firstNode j
-  have ha₁ : orbitMap (rhoPerm (firstNode j)) = j := by rw [orbitMap_rhoPerm, ha₀]
+  have ha₁ : orbitMap (rhoPerm (firstNode j)) = j := by rw [CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.orbitMap_rhoPerm, ha₀]
   let S : Subgroup (e6Data_valid.minGroup k) := MonoidHom.eqLocus
     ((MulAut.conj (rootDiagUnit .E6 c)).toMonoidHom.comp
       ((adjointGroup .E6 k).subtype.comp (e6Isogeny k)))
@@ -279,7 +255,7 @@ theorem exists_diag_of_rankOne {G : Type*} [Group G] (ψ : fixedGroup k θ →* 
         ∀ z ∈ (twistedDatum k θ).rootGroup (Pi.single j 1),
           (c * g)⁻¹ * ψ z * (c * g) = ψ (t * z * t⁻¹) := by
     intro j
-    obtain ⟨h, hh, hz⟩ := hγ _ (single_mem_roots j)
+    obtain ⟨h, hh, hz⟩ := hγ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)
     obtain ⟨t, ht, htz⟩ := exists_twistedTorus_conj θ hθ j hh
     obtain ⟨bt, hbt, hπ⟩ := exists_compat_of_mem_iSup_hHat θ hθ ht
     exact ⟨t, ht, bt, hbt, hπ, fun z hzz => by rw [hz z hzz, htz z hzz]⟩
@@ -287,7 +263,7 @@ theorem exists_diag_of_rankOne {G : Type*} [Group G] (ψ : fixedGroup k θ →* 
   have hneg : ∀ j : Fin (Tag.rank .F4), ∀ z ∈ (twistedDatum k θ).rootGroup (-Pi.single j 1),
       (c * g)⁻¹ * ψ z * (c * g) = ψ (t j * z * (t j)⁻¹) := by
     intro j
-    obtain ⟨h, hh, hz⟩ := hγ _ (neg_single_mem_roots j)
+    obtain ⟨h, hh, hz⟩ := hγ _ (SeitzReduction.F4Pilot.neg_single_mem_roots j)
     have hcen : ∀ z ∈ (twistedDatum k θ).rootGroup (Pi.single j 1),
         ((c * g) * ψ (t j))⁻¹ * ψ z * ((c * g) * ψ (t j)) = ψ z := by
       intro z hzz
@@ -316,7 +292,7 @@ theorem exists_diag_of_rankOne {G : Type*} [Group G] (ψ : fixedGroup k θ →* 
   refine ⟨g, hg, fun a => bt (orbitMap a) a, fun i => ?_, fun j γ hγ' z hz =>
     ⟨t j * z * (t j)⁻¹, ?_, ?_⟩⟩
   · simp only
-    rw [orbitMap_rhoPerm]
+    rw [CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.orbitMap_rhoPerm]
     exact hbt _ i
   · rcases hγ' with rfl | rfl
     · exact hact j z hz

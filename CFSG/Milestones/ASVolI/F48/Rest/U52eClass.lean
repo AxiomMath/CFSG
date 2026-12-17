@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F48.Rest.U52eLie
+import Certificates.Kernel.U52.NormEGlue
 
 public section
 
@@ -162,7 +163,7 @@ theorem burnsideF48t_u52e_classify {K'' : Subgroup ↥burnsideF48t_u52Xh}
   ·
     exfalso
     have htB : (t : Equiv.Perm (Fin 462)) ∈ burnsideF48t_u52B' := burnsideF48t_u52e_mem_B htP htX
-    obtain ⟨k, hk, hkS, hk1⟩ := burnsideF48t_u52e_testB htB hpn hpsq hpnot
+    obtain ⟨k, hk, hkS, hk1⟩ := CertificateChecks.KernelU52.u52ne_testB htB hpn hpsq hpnot
     have hkX : k ∈ burnsideF48t_u52Xh := burnsideF48t_u52e_K'_le_Xh' hk
     have hw := (hmemK3 _).1 (K3.mul_mem htK3 (hK0K3 (show (⟨k, hkX⟩ : ↥burnsideF48t_u52Xh) ∈
       burnsideF48t_u52eK0 from hk)))

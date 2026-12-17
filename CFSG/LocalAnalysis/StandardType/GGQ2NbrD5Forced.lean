@@ -149,7 +149,7 @@ private theorem ggQ2NbF_line_real {G : Type} [Group G] [Finite G] {B Bs : Subgro
         t • M.model (Additive.ofMul (lup10d_fr_zb M κ z)) := by
       apply κ.injective
       rw [map_smul, lup10d_fr_zb_model M κ z, LinearEquiv.apply_symm_apply, ← ht]
-    rw [lup10d_fr_smul_model M (lup10d_fr_zb M κ z) t] at hmodel
+    rw [lup10aj_smul_model M (lup10d_fr_zb M κ z) t] at hmodel
     have hb_eq : b = lup10d_fr_zb M κ z ^ t.val :=
       Additive.ofMul.injective (M.model.injective hmodel)
     have hbG : (b : G) = ((lup10d_fr_zb M κ z : ↥Bs) : G) ^ t.val := by
@@ -168,7 +168,8 @@ theorem ggQ2Nbr_forced_reflection {G : Type} [Group G] [Finite G] {B Bs : Subgro
     (h5 : GGQTwoCentralizerInput) (hS : GGQTwoSetting 3 B Bs x L D J) (hI1 : GGQTwoI1 Bs D J)
     {y : G} {K : Subgroup G} (hnb : GGNbr 3 B x D J y K)
     (M : GGQTwoAmbModel 3 Bs y x K (L ⊔ K)) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hV : Submodule.span (ZMod 3)
       (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤)
     (hbas : M.toLin.Basis) (hJ3 : 3 ∣ Nat.card J)

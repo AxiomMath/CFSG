@@ -23,7 +23,7 @@ theorem ne_top_of_charTwo (hS : Setting G) {X : Subgroup G} (hc : CharTwo X) : X
   have : IsSimpleGroup G := hS.simple
   have hO : CFSG.Open.pCoreOf 2 (⊤ : Subgroup G) = ⊥ := by
     rw [CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_top_eq_pCore,
-      CFSG.CGT.PushingUp.pCore_eq_bot_of_isSimpleGroup hS.nonab]
+      CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hS.nonab]
   unfold CharTwo at hc
   rw [hO] at hc
   have hcent : Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ := by

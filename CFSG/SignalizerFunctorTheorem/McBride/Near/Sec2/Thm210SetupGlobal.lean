@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -104,7 +106,7 @@ theorem SemisimpleAction.isMulCommutative_fProd
 
 theorem SemisimpleAction.kProd_le_normalizer (h : SemisimpleAction p A G) :
     kProd A G ≤ Subgroup.normalizer (fProd A G : Set Γ) := by
-  refine le_normalizer_of_conj_mem fun g hg x hx => ?_
+  refine le_normalizer_of_forall_conj fun g hg x hx => ?_
   obtain ⟨hgG, hgc⟩ := h.mem_kProd_iff.mp hg
   obtain ⟨hxG, hxc⟩ := h.mem_fProd_iff.mp hx
   refine h.mem_fProd_iff.mpr ⟨mul_mem (mul_mem hgG hxG) (inv_mem hgG), fun J hJ => ?_⟩
@@ -175,7 +177,7 @@ theorem SemisimpleAction.le_fProd_of_nilpotent
   refine h.le_fittingSubgroupOf_kJ_of_nilpotent hJ (projIn_le J Y)
     (isNilpotent_projIn hG hJ hYG hY) ?_
   rw [← h.projIn_cenIn hJ]
-  exact le_normalizer_of_conj_mem (projIn_conj_mem hG hJ hD)
+  exact le_normalizer_of_forall_conj (projIn_conj_mem hG hJ hD)
 
 theorem SemisimpleAction.fittingSubgroupOf_eq_inf_fProd
     (h : SemisimpleAction p A G)
@@ -184,13 +186,13 @@ theorem SemisimpleAction.fittingSubgroupOf_eq_inf_fProd
   have hXK := h.le_kProd_of_solvable hXG hD hX
   refine le_antisymm (le_inf (Subgroup.map_subtype_le _) ?_) ?_
   · refine h.le_fProd_of_nilpotent ((Subgroup.map_subtype_le _).trans hXG)
-      (isNilpotent_fittingSubgroupOf X) fun d hd y hy => ?_
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent X) fun d hd y hy => ?_
     exact fittingSubgroupOf_conj_mem (hD hd) hy
   · have : IsMulCommutative (X ⊓ fProd A G : Subgroup Γ) := by
       have := h.isMulCommutative_fProd
       exact isMulCommutative_of_le inf_le_right
     refine le_fittingSubgroupOf_of_nilpotent inf_le_left ?_ inferInstance
-    refine le_normalizer_of_conj_mem fun x hx y hy => ?_
+    refine le_normalizer_of_forall_conj fun x hx y hy => ?_
     obtain ⟨hyX, hyF⟩ := Subgroup.mem_inf.mp hy
     exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hx hyX) (inv_mem hx),
       (Subgroup.mem_normalizer_iff.mp (h.kProd_le_normalizer (hXK hx)) y).mp hyF⟩
@@ -228,9 +230,9 @@ private theorem orbit_setup (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
       K.map (MulAut.conj a).toMonoidHom ∈
         {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom} := by
     rintro a ha _ ⟨b, hb, rfl⟩
-    exact ⟨a * b, mul_mem ha hb, map_conj_map_conj J b a⟩
+    exact ⟨a * b, mul_mem ha hb, Subgroup.map_conj_map_conj J b a⟩
   have hJ₁ : J ∈ {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom} :=
-    ⟨1, one_mem A, (map_conj_one J).symm⟩
+    ⟨1, one_mem A, (map_conj_one' J).symm⟩
   refine ⟨_, hG₁, ?_, hJ₁, projIn_centralizer_eq hG₁ hA₁ hJ₁,
     inf_centralizer_inf_sSup_eq_bot_of_transitive hG₁ hA₁ hJ₁ fun K hK => hK⟩
   rintro _ ⟨a, ha, rfl⟩
@@ -267,7 +269,7 @@ theorem SemisimpleAction.smear_inf_sSup (h : SemisimpleAction p A G) (hJ : J ∈
 
 theorem SemisimpleAction.cenIn_le_normalizer_smear (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
     cenIn G A ≤ Subgroup.normalizer (smear J A : Set Γ) :=
-  le_normalizer_of_conj_mem fun _ hd _ hy => h.conj_mem_smear hJ hd hy
+  le_normalizer_of_forall_conj fun _ hd _ hy => h.conj_mem_smear hJ hd hy
 
 omit [Finite Γ] in
 theorem SemisimpleAction.isSolvable_smear (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
@@ -281,7 +283,7 @@ theorem SemisimpleAction.fittingSubgroupOf_smear_le (h : SemisimpleAction p A G)
     CFSG.fittingSubgroupOf (smear J A) ≤ CFSG.fittingSubgroupOf (cenIn G A) := by
   refine le_fittingSubgroupOf_of_nilpotent
     ((Subgroup.map_subtype_le _).trans (h.smear_le_cenIn hJ))
-    (le_normalizer_of_conj_mem fun d hd y hy => ?_) (isNilpotent_fittingSubgroupOf _)
+    (le_normalizer_of_forall_conj fun d hd y hy => ?_) (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
   exact fittingSubgroupOf_conj_mem_of_mem_normalizer (h.cenIn_le_normalizer_smear hJ hd) hy
 
 theorem SemisimpleAction.fittingSubgroupOf_cenIn_le_projIn_smear (h : SemisimpleAction p A G)
@@ -334,10 +336,10 @@ theorem SemisimpleAction.fittingSubgroupOf_cenIn_le_projIn_smear (h : Semisimple
         Subgroup.mem_inf.mpr ⟨hND₁ x.2, h2⟩
       rw [h.smear_inf_sSup hJ] at h3
       exact Subtype.ext (Subgroup.mem_bot.mp h3)
-    have : Group.IsNilpotent cJ := isNilpotent_fittingSubgroupOf _
+    have : Group.IsNilpotent cJ := OddStandard.HigherRank.YamadaG23.litFit_nilpotent _
     exact isNilpotent_of_injective _ hinj
   have hNF : N ≤ CFSG.fittingSubgroupOf (smear J A) :=
-    le_fittingSubgroupOf_of_nilpotent hND₁ (le_normalizer_of_conj_mem hconj) hNnil
+    le_fittingSubgroupOf_of_nilpotent hND₁ (le_normalizer_of_forall_conj hconj) hNnil
   intro x hx
   have hxC : x ∈ cenIn J (norIn A J) := Subgroup.map_subtype_le _ hx
   rw [← h.projIn_smear hJ] at hxC
@@ -353,11 +355,11 @@ theorem SemisimpleAction.projIn_fittingSubgroupOf_smear_le (h : SemisimpleAction
   have hFG : CFSG.fittingSubgroupOf (smear J A) ≤ G :=
     ((Subgroup.map_subtype_le _).trans (h.smear_le_cenIn hJ)).trans inf_le_left
   refine le_fittingSubgroupOf_of_nilpotent ?_ ?_ (isNilpotent_projIn hG hJ hFG
-    (isNilpotent_fittingSubgroupOf _))
+    (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _))
   · rw [← h.projIn_smear hJ]
     exact projIn_mono J (Subgroup.map_subtype_le _)
   · rw [← h.projIn_smear hJ]
-    exact le_normalizer_of_conj_mem (projIn_conj_mem hG hJ fun y hy x hx =>
+    exact le_normalizer_of_forall_conj (projIn_conj_mem hG hJ fun y hy x hx =>
       fittingSubgroupOf_conj_mem hy hx)
 
 theorem SemisimpleAction.projIn_fittingSubgroupOf_smear (h : SemisimpleAction p A G)
@@ -449,11 +451,11 @@ theorem SemisimpleAction.projIn_fittingSubgroupOf_cenIn (h : SemisimpleAction p 
   have hFG : CFSG.fittingSubgroupOf (cenIn G A) ≤ G :=
     (Subgroup.map_subtype_le _).trans inf_le_left
   refine le_fittingSubgroupOf_of_nilpotent ?_ ?_
-    (isNilpotent_projIn hG hJ hFG (isNilpotent_fittingSubgroupOf _))
+    (isNilpotent_projIn hG hJ hFG (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _))
   · rw [← h.projIn_cenIn hJ]
     exact projIn_mono J (Subgroup.map_subtype_le _)
   · rw [← h.projIn_cenIn hJ]
-    exact le_normalizer_of_conj_mem (projIn_conj_mem hG hJ fun y hy x hx =>
+    exact le_normalizer_of_forall_conj (projIn_conj_mem hG hJ fun y hy x hx =>
       fittingSubgroupOf_conj_mem hy hx)
 
 theorem SemisimpleAction.cenIn_fittingSubgroupOf_eq
@@ -506,7 +508,7 @@ theorem SemisimpleAction.admits_mOf (h : SemisimpleAction p A G) : Admits A (mOf
   have hAG : A ≤ Subgroup.normalizer (G : Set Γ) := h.admits
   have hAP : A ≤ Subgroup.normalizer
       (cenIn G (CFSG.fittingSubgroupOf (cenIn G A)) : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+    refine le_normalizer_of_forall_conj fun a ha x hx => ?_
     obtain ⟨hxG, hxc⟩ := mem_cenIn_iff.mp hx
     refine mem_cenIn_iff.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hAG ha) x).mp hxG,
       Subgroup.mem_centralizer_iff.mpr fun f hf => ?_⟩
@@ -521,7 +523,7 @@ theorem SemisimpleAction.admits_mOf (h : SemisimpleAction p A G) : Admits A (mOf
       _ = a * x * (f * a⁻¹) := by group
       _ = a * x * (a⁻¹ * f) := by rw [← hc.inv_left.eq]
       _ = (a * x * a⁻¹) * f := by group
-  refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+  refine le_normalizer_of_forall_conj fun a ha x hx => ?_
   obtain ⟨hxG, hxN⟩ := mem_norIn_iff.mp hx
   exact mem_norIn_iff.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hAG ha) x).mp hxG,
     mul_mem (mul_mem (hAP ha) hxN) (inv_mem (hAP ha))⟩
@@ -534,7 +536,7 @@ theorem SemisimpleAction.admits_kProd
 theorem SemisimpleAction.admits_fProd
     (h : SemisimpleAction p A G) : Admits A (fProd A G) := by
   rw [← h.fittingSubgroupOf_kProd]
-  exact le_normalizer_of_conj_mem fun a ha x hx =>
+  exact le_normalizer_of_forall_conj fun a ha x hx =>
     fittingSubgroupOf_conj_mem_of_mem_normalizer (h.admits_kProd ha) hx
 
 end Finite

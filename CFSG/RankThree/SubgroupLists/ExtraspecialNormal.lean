@@ -12,6 +12,9 @@ public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,7 +31,7 @@ theorem commute_of_commute_of_eigenbasis {m : Matrix (Fin 3) (Fin 3) K} {u : Fin
   classical
   have hind : LinearIndependent K u :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' m) e he u fun j =>
-      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply, hu j]), hu0 j⟩
+      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hu j]), hu0 j⟩
   have hspan : Submodule.span K (Set.range u) = ⊤ :=
     hind.span_eq_top_of_card_eq_finrank (by simp)
   have hdiag : ∀ C : Matrix (Fin 3) (Fin 3) K, C * m = m * C → ∀ j, ∃ a : K,
@@ -56,7 +59,7 @@ theorem commute_of_commute_of_eigenbasis {m : Matrix (Fin 3) (Fin 3) K} {u : Fin
   intro j
   obtain ⟨a, ha⟩ := hdiag A hA j
   obtain ⟨b, hb⟩ := hdiag B hB j
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ha, hb, Matrix.mulVec_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ha, hb, Matrix.mulVec_smul,
     smul_smul, mul_comm a b]
 
 theorem isIrreducibleOn_zpowers_of_no_eigenvector {M : GL (Fin 3) K}
@@ -102,7 +105,7 @@ theorem isIrreducibleOn_zpowers_of_no_eigenvector {M : GL (Fin 3) K}
     let f : Module.End K (Fin 3 → K) :=
       Matrix.toLin' (M : Matrix (Fin 3) (Fin 3) K) - μ • LinearMap.id
     have hf : ∀ y, f y = (M : Matrix (Fin 3) (Fin 3) K) *ᵥ y - μ • y := fun y => by
-      simp [f, Matrix.toLin'_apply]
+      simp [f, Matrix.toLin'_apply']
     have hrange : LinearMap.range f ≤ W := by
       rintro _ ⟨y, rfl⟩
       have hy : y ∈ W ⊔ K ∙ u := hsup ▸ Submodule.mem_top
@@ -146,7 +149,7 @@ theorem commute_of_commute_of_conj_eq_smul [Finite K] {M P : GL (Fin 3) K} {ω :
       rintro rfl
       rw [zero_smul] at hμ
       apply hv0
-      rw [← gl_inv_mulVec_mulVec M v, hμ, Matrix.mulVec_zero]
+      rw [← inv_mulVec_mulVec M v, hμ, Matrix.mulVec_zero]
     let u : Fin 3 → Fin 3 → K := fun j =>
       (((P⁻¹ : GL (Fin 3) K) ^ (j : ℕ) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v
     have hu : ∀ j : ℕ, (M : Matrix (Fin 3) (Fin 3) K) *ᵥ
@@ -424,7 +427,7 @@ theorem centralizer_structure_gl3 {r : ℕ} [hr : Fact r.Prime] {R : Subgroup (G
         change (((z : R) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = _
         rw [← hy, commutatorHom_apply, hc]
     apply le_antisymm
-    · refine card_le_of_pow_eq_one_of_isCyclic fun z => ?_
+    · refine Quasithin.A1c.card_le_of_isCyclic_exponent fun z => ?_
       obtain ⟨y, hy⟩ := z.2
       obtain ⟨c, hc, hc3⟩ := hall y
       apply Subtype.ext

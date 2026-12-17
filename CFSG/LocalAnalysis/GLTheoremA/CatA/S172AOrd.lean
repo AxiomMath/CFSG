@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172V2
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.OutThree.Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -73,15 +74,8 @@ theorem card_of_isLnA_two_four (hb : CatDistinct.OrderBridge) {S : Type} [Group 
     rw [hq]
     decide
   · obtain ⟨e⟩ := he
-    rw [CFSG.LocalAnalysis.GLTheoremA.S172.card_of_equiv_alt (by norm_num) e]
+    rw [card_of_alt (by norm_num) e]
     decide
-
-theorem factorization_three_sixty : (60 : ℕ).factorization 3 = 1 := by
-  have h60 : (60 : ℕ) = 3 ^ 1 * 20 := by norm_num
-  rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
 
 theorem autThreePowInner_of_isLnA_two_four {S : Type} [Group S] [Finite S]
     (h : catalogIs S (isLnA 2 4)) (h3 : (Nat.card S).factorization 3 = 1) :

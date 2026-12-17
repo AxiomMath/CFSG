@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Malle.E27Lie.Outer.Transport
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPOmegaFixed
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,7 +11,6 @@ namespace CFSG.HardMathSupport.Malle.E27Lie
 
 open CFSG.RankThree.PartOne.KCOrthogonalSubfield
   CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
-open CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer (matrixLinearEquiv_scalar)
 
 section ThreeDvd
 
@@ -60,7 +61,7 @@ theorem three_dvd_card_of_perm {Q₀ : QuadraticForm k (Fin d → k)}
       have : matrixLinearEquiv x e = L e := by rw [← hxL]; rfl
       rw [this, hLv]
       simp [e]
-    simp only [matrixLinearEquiv_scalar, Pi.smul_apply] at h2
+    simp only [ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv, Pi.smul_apply] at h2
     rw [h3] at h2
     have h4 : e y = 0 := Pi.single_eq_of_ne (fun h => hy h.symm) _
     rw [h4] at h2
@@ -81,19 +82,6 @@ open CFSG.HardMathSupport.Lang.UnitaryAutomorphisms
 variable {K : Type} [Field K] [Finite K] {k : Subfield K} {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q Q' : QuadraticForm K (Fin d → K)} {σ : K ≃+* K} {p : ℕ}
 
-theorem isPerfect_of_simple_nonabelian {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hn : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h
-
 theorem exists_fixed_perfect_of_subfieldSetup (S : SubfieldSetup k Q₀ Q' σ p)
     {β : MulAut (matrixProjectiveDerived Q)}
     (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q')
@@ -105,7 +93,7 @@ theorem exists_fixed_perfect_of_subfieldSetup (S : SubfieldSetup k Q₀ Q' σ p)
   have hd : 0 < d := three_le_of_totallySingular k S.hT₀
   have hfa := matrixProjectiveConjugationHom_eq_fieldAutT S g' hl hr
   obtain ⟨hsimple, hnab⟩ := matrix_simple_nonabelian hd S.hnd₀ S.hT₀
-  have hperf := isPerfect_of_simple_nonabelian hsimple hnab
+  have hperf := EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hsimple hnab
   let J := subfieldDerivedImage k S.hext
   let D := J.map Θ.symm.toMonoidHom
   let eD : ↥D ≃* matrixProjectiveDerived Q₀ :=

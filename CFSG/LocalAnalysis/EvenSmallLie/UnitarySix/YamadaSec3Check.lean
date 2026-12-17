@@ -8,8 +8,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaSec3
 
 open CFSG.RankThree.Native
 
-theorem tabs_check : tabsCheck = true := Certificates.certificate3600.1
-
 theorem chS_ok : chS.ok = true := Certificates.certificate3600.2.1
 
 theorem chS_order : chS.order = 32768 := Certificates.certificate3600.2.2.1
@@ -91,61 +89,5 @@ theorem chT2_ok : chT2.ok = true :=
 theorem chT2_order : chT2.order = 64 :=
   Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
     |>.2.2.1
-
-theorem valid_check : validCheck = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.1
-
-theorem uNorm_check : uNormCheck = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.1
-
-theorem kNorm_check : kNormCheck = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.1
-
-theorem sNorm_check : sNormCheck = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.1
-
-theorem fix_check : fixCheck = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.1
-
-theorem sIntFix_check : sIntFix = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.1
-
-theorem labT1_check : labT1Check = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.1
-
-theorem t1K1_check : t1K1Check = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.1
-
-theorem sInt_check : ∀ x ∈ chS.grp, ∃ a, CFSG.Monster.B.Co2.Rep 693 a x ∧ sIntAt a = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem t2Int_check : ∀ x ∈ chT2.grp, ∃ a, CFSG.Monster.B.Co2.Rep 693 a x ∧ t2IntAt a = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem t1Int_check : ∀ x ∈ chT1.grp, ∃ a, CFSG.Monster.B.Co2.Rep 693 a x ∧ t1IntAt a = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem ka1_check : ∀ x ∈ chA1.grp, ∃ a, CFSG.Monster.B.Co2.Rep 693 a x ∧ ka1At a = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem ka2_check : ∀ x ∈ chA2.grp, ∃ a, CFSG.Monster.B.Co2.Rep 693 a x ∧ ka2At a = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem norm_check : ∀ x ∈ chK1.grp, ∃ a, CFSG.Monster.B.Co2.Rep 693 a x ∧ normAt a = true :=
-  Certificates.certificate3600.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    |>.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaSec3

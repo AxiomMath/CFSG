@@ -95,7 +95,7 @@ private theorem range_le_of_stable {K X : Type*} [Group K] [Group X]
     ⟨fun n hn g => by
       have := hH (φ g) ⟨g, rfl⟩ (φ n) hn
       simpa using this⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq (H.comap φ)
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (H.comap φ)
     with h | h
   · exfalso
     obtain ⟨a, ha, b, hb, hab⟩ := hnc

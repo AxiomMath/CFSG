@@ -25,7 +25,7 @@ theorem q8TwinRecogEx_of_thm1RTwinLiftSet
     have := hd.order
     rw [h1, orderOf_one] at this
     omega
-  rcases h (Nat.card Y) hB hTB Y (Nat.lt_succ_self _) R S t hd hq hg (oddCore_eq_bot_of_fstar hnab)
+  rcases h (Nat.card Y) hB hTB Y (Nat.lt_succ_self _) R S t hd hq hg (classicalInvolutionOddCore_eq_bot_of_fstar hnab)
       hΩ hA htw with h1 | h2 | h3
   · exact absurd h1 (not_tightInO2_of_fstar hnab ht1)
   · exact Or.inr (h2.exSpD4 hnab)
@@ -40,7 +40,7 @@ theorem q8TwinRecogExLie_of_thm1RTwinLiftSet
     have := hd.order
     rw [h1, orderOf_one] at this
     omega
-  rcases h (Nat.card Y) hB hTB Y (Nat.lt_succ_self _) R S t hd hq hg (oddCore_eq_bot_of_fstar hnab)
+  rcases h (Nat.card Y) hB hTB Y (Nat.lt_succ_self _) R S t hd hq hg (classicalInvolutionOddCore_eq_bot_of_fstar hnab)
       hΩ hA htw with h1 | h2 | h3
   · exact absurd h1 (not_tightInO2_of_fstar hnab ht1)
   · exact Or.inr (h2.exLie hnab)

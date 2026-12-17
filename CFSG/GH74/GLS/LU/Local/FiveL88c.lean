@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL85a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,7 +26,7 @@ theorem Cfg2.five_le_X2 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {A : Subg
   intro a ha
   have haCC := hAC a ha
   rw [c.b82.CC_X2] at haCC
-  obtain ⟨x, hx, k, hk, rfl⟩ := (mem_sup_of_commute (A := XB t X₁) (B := K₁)
+  obtain ⟨x, hx, k, hk, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁) (C := K₁)
     (fun a ha b hb => (c.hc.comm b hb a (c.X2_le_K2 ha)).symm)).mp haCC
   have hN : A ⊓ K₁ = ⊥ := by
     apply c.five_normal_in_K1 inf_le_right
@@ -62,7 +65,7 @@ theorem Cfg2.five_le_X2 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {A : Subg
     rw [← c.hc.cen₁]
     exact Subgroup.mem_map.mpr ⟨_, hmem, rfl⟩
   have hk1 : k = 1 := by
-    rcases mem_zpowers_of_sq_eq_one c.hs.z_sq hkz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.z_sq hkz with h | h
     · exact h
     · exfalso
       obtain ⟨n, hn⟩ := hA5 ⟨x * k, ha⟩

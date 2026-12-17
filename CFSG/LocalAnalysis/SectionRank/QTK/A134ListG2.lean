@@ -41,6 +41,7 @@ import CFSG.LocalAnalysis.SectionRank.QTK.A134ListSL2
 import CFSG.RankThree.Chevalley.OddRankOneExceptionalModel
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenLongCentralizer
 public import CFSG.LieType.Chevalley.RootCommutatorData
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem oddLocalWitness_G2 {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 ≤
     (hm : ChevalleyExceptionalModel S .G2 2 f) : OddLocalWitness S := by
   obtain ⟨-, hm⟩ := hm
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted hm
-  have : CharP K 2 := charP_two_of_natCard hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one hf
   have hcard : r ∣ Nat.card Kˣ := by
     rw [Nat.card_units, hK]

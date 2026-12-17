@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
 public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelSelector
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public noncomputable section
 
@@ -79,7 +82,7 @@ theorem outEl_s_mul_one_one (x : kˣ) :
 theorem outEl_pow_three_one_one (hk : Nat.card k = 4) (y : kˣ) :
     outEl y 1 1 ^ 3 = (outEl 1 1 1 : OutP k) := by
   rw [pow_succ, pow_two, outEl_mul, outEl_mul, ite_eq_left (by decide), ite_eq_left (by decide),
-    ← pow_two, ← pow_succ, units_pow_three hk]
+    ← pow_two, ← pow_succ, units_pow_three_of_card_four hk]
   rfl
 
 theorem outEl_graph_reach (hk : Nat.card k = 4) (x : kˣ) :
@@ -112,7 +115,7 @@ theorem card_noGraph (hk : Nat.card k = 4) : Nat.card (noGraph k) = 6 := by
         refine SemidirectProduct.ext rfl (Prod.ext rfl ?_)
         exact (MonoidHom.mem_ker.1 π.2).symm
       right_inv := fun _ => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, card_units_eq_three hk, Nat.card_eq_fintype_card]
+  rw [Nat.card_congr e, Nat.card_prod, nat_card_units_of_card_four hk, Nat.card_eq_fintype_card]
   rfl
 
 theorem even_linear_layer_extension_core [Finite Y] (hk : Nat.card k = 4)
@@ -179,7 +182,7 @@ theorem even_linear_layer_extension_core [Finite Y] (hk : Nat.card k = 4)
     intro y
     by_contra hy
     have hy2 : (φ y).right.2 = Multiplicative.ofAdd 1 := by
-      rcases zmod_two_cases (Multiplicative.toAdd (φ y).right.2) with h | h
+      rcases zmod2_cases (Multiplicative.toAdd (φ y).right.2) with h | h
       · refine absurd ?_ hy
         change (φ y).right.2 = 1
         rw [← ofAdd_toAdd ((φ y).right.2), h]
@@ -188,7 +191,7 @@ theorem even_linear_layer_extension_core [Finite Y] (hk : Nat.card k = 4)
     obtain ⟨y₁, x₁, hy₁⟩ : ∃ y₁ : Y, ∃ x₁ : kˣ, φ y₁ = outEl x₁ 0 1 := by
       have e := outEl_eta (φ y)
       rw [hy2, toAdd_ofAdd] at e
-      rcases zmod_two_cases (Multiplicative.toAdd (φ y).right.1) with h | h
+      rcases zmod2_cases (Multiplicative.toAdd (φ y).right.1) with h | h
       · exact ⟨y, (φ y).left, by rw [e, h]⟩
       · refine ⟨a * y, ((φ y).left)⁻¹, ?_⟩
         rw [map_mul, hφa, e, h, outEl_s_mul_one_one]
@@ -223,7 +226,7 @@ theorem even_linear_layer_extension_core [Finite Y] (hk : Nat.card k = 4)
     have hsq : φ t * φ t = 1 := by rw [← map_mul, ← pow_two, ht, map_one]
     rw [e, outEl_mul, ite_eq_left (by decide)] at hsq
     have hx2 : (φ t).left * (φ t).left = 1 := congrArg SemidirectProduct.left hsq
-    have hx3 := units_pow_three hk (φ t).left
+    have hx3 := units_pow_three_of_card_four hk (φ t).left
     have hx1 : (φ t).left = 1 := by
       calc (φ t).left = (φ t).left ^ 3 * ((φ t).left * (φ t).left)⁻¹ := by group
         _ = 1 := by rw [hx3, hx2, inv_one, one_mul]
@@ -259,7 +262,7 @@ theorem even_linear_layer_extension_core [Finite Y] (hk : Nat.card k = 4)
     have hφta : φ ((t * a) ^ 2) = outEl (Matrix.GeneralLinearGroup.det H) 0 0 := by
       rw [map_pow, map_mul, hφt, hφa, outEl_mul, ite_eq_right (by decide), inv_one, mul_one,
         pow_two, outEl_mul, ite_eq_left (by decide)]
-      have h3 := units_pow_three hk (Matrix.GeneralLinearGroup.det H)
+      have h3 := units_pow_three_of_card_four hk (Matrix.GeneralLinearGroup.det H)
       have e4 : Matrix.GeneralLinearGroup.det H * Matrix.GeneralLinearGroup.det H *
           (Matrix.GeneralLinearGroup.det H * Matrix.GeneralLinearGroup.det H) =
             Matrix.GeneralLinearGroup.det H := by

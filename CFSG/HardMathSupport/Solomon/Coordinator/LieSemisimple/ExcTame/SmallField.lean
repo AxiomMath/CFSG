@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmall
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame.Order216
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -222,7 +224,7 @@ theorem rationalComponent_inner_small_tame_of_prime (hp : p.Prime) (hW : RootAut
     ⁅C, C⁆ (Subgroup.commutator_le_self _ |>.trans le_rfl) hY
   have hperfD : ⁅⁅C, C⁆, ⁅C, C⁆⁆ = ⁅C, C⁆ := Subgroup.isPerfect_iff.1 hDQ.1
   rw [le_antisymm hf1 (hf2 hperfD)]
-  exact isQuasisimple_range_of_ker_le_center hDQ f hker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hDQ f hker
 
 end InnerPrime
 

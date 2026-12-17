@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76HallDihedralAut
 public import CFSG.Goldschmidt75.CorollaryB3
 public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -31,9 +33,9 @@ theorem zinv_conj (h : Hyp Ω S K R U t z) {x : G} (hx : IsZInv Ω x) :
     rw [hb, ha, rightConjugate_mul, hg₀, mul_inv_cancel_left]
   have hR₁ : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate R g₀) M := by
     rw [hMK]
-    exact isSylowOf_rightConjugate h.sylowR g₀
+    exact RankTwoSporadic.J2End.isSylowOf_conj h.sylowR g₀
   have hU₁ := h.rot.rightConjugate g₀
-  obtain ⟨m, -, hm⟩ := L26.IsSylowOf.exists_conj_mem hR₁ hT
+  obtain ⟨m, -, hm⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hR₁ hT
   have hTR : AschbacherTightEmbedding.rightConjugate T m =
       AschbacherTightEmbedding.rightConjugate R g₀ := by
     ext w
@@ -85,10 +87,10 @@ theorem zinv_of_mem_rPrime (h : Hyp Ω S K R U t z) {a : G} (ha : a ∈ h.rPrime
 theorem isSylowOf_rPrime
     (h : Hyp Ω S K R U t z) : IsSylowOf 2 h.rPrime (normalClosure (h.rPrime : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := exists_sylow_eq_of_isSylowOf_top h.sylow
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe h.sylow
   have hB3 := CFSG.Goldschmidt75.corollaryB3 P (by rw [hP]; exact h.rPrime_le)
     (by rw [hP]; exact h.stronglyClosed) h.pow_mem_centralizer
-  obtain ⟨Q, hQ, hRQ⟩ := Asc76.Sec4.exists_isSylowOf_le h.rot_rPrime.isPGroup
+  obtain ⟨Q, hQ, hRQ⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le h.rot_rPrime.isPGroup
     (subset_normalClosure : (h.rPrime : Set G) ⊆ normalClosure (h.rPrime : Set G))
   have e := hB3.2.2 Q hQ.le hQ.isPGroup hRQ
   rwa [e] at hQ
@@ -108,7 +110,7 @@ theorem z_mem_of_normal {Q : Subgroup G} [hQn : Q.Normal]
     inf_le_normalizer_inf (mem_inf.mpr ⟨by rw [normalizer_eq_top_iff.mpr hQn]; exact mem_top s,
       le_normalizer hs⟩)
   obtain ⟨⟨q, hq⟩, hq1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_center_ne_bot' hS2 inf_le_right hN hQS)
+    (inf_center_ne_bot hS2 inf_le_right hN hQS)
   have hq1' : q ≠ 1 := fun e => hq1 (Subtype.ext e)
   obtain ⟨⟨hqQ, hqS⟩, hqS', hqC⟩ := hq
   have hqR : q ∈ h.rPrime := by
@@ -155,7 +157,7 @@ theorem normal_of_eq (he : normalClosure (h.rPrime : Set G) = h.rPrime) : K.Norm
       have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       rw [e] at h2
       exact h.rPrime_le h2
-    have hrot := isRot_of (h.asm.conj_mem K h.mem g) (isSylowOf_rightConjugate h.sylowR g)
+    have hrot := isRot_of (h.asm.conj_mem K h.mem g) (RankTwoSporadic.J2End.isSylowOf_conj h.sylowR g)
       (h.rot.rightConjugate g)
     have h1 := le_sec4W hUgS hrot
     rw [h.weak] at h1

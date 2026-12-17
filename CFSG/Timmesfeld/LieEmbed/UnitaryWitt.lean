@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.LieEmbed.UnitaryForms
 public import CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -77,10 +79,6 @@ abbrev c6 (i : Fin 3) : Fin 6 := ⟨i.val, by omega⟩
 
 abbrev c6' (i : Fin 3) : Fin 6 := ⟨5 - i.val, by omega⟩
 
-theorem rev_ne_self_six' (k : Fin 6) : Fin.rev k ≠ k := by
-  revert k
-  decide
-
 set_option maxRecDepth 100000 in
 theorem weight_six_check : ∀ a b i : Fin 6, b ≠ Fin.rev a →
     weight 6 a - weight 6 b ≠ 2 • weight 6 i := by
@@ -93,7 +91,7 @@ theorem two_weight_six_check : ∀ a i : Fin 6, 2 • weight 6 a = 2 • weight 
 theorem isUTransGroup_rootGroup_long (hσ : ∀ c, σ (σ c) = c) (i : Fin 6) {γ : Fin (6 / 2) → ℤ}
     (hγ : toStd 6 γ = 2 • weight 6 i) :
     IsUTransGroup σ (Pi.single i 1) (Unitary.rootGroup σ hσ 6 γ) := by
-  have hi : i ≠ Fin.rev i := (rev_ne_self_six' i).symm
+  have hi : i ≠ Fin.rev i := (CFSG.rev_ne_self_six i).symm
   have heq : Unitary.rootGroup σ hσ 6 γ = (longRootHom σ hi).range := by
     apply le_antisymm
     · refine sup_le (sup_le ?_ ?_) ?_
@@ -104,7 +102,7 @@ theorem isUTransGroup_rootGroup_long (hσ : ∀ c, σ (σ c) = c) (i : Fin 6) {�
           obtain rfl := two_weight_six_check a i (hw.trans hγ)
           exact le_rfl
       · exact iSup_le fun _ => iSup_le fun k => iSup_le fun _ => iSup_le fun _ =>
-          iSup_le fun hk => absurd hk (rev_ne_self_six' k)
+          iSup_le fun hk => absurd hk (CFSG.rev_ne_self_six k)
     · exact le_sup_of_le_left (le_sup_of_le_right (le_iSup_of_le i (le_iSup_of_le hi
         (le_iSup_of_le hγ.symm le_rfl))))
   rw [heq]
@@ -124,22 +122,17 @@ section Witt
 
 variable {F : Type} [Field F] {n : ℕ}
 
-theorem antidiag_mul_apply (C : Matrix (Fin n) (Fin n) F) (x b : Fin n) :
-    ((antidiag n : Matrix (Fin n) (Fin n) F) * C) x b = C (Fin.rev x) b := by
-  simp only [antidiag, Matrix.mul_apply, Matrix.of_apply, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
 theorem conjTr_mul_antidiag_mul_apply (σ : F ≃+* F) (C : Matrix (Fin n) (Fin n) F) (a b : Fin n) :
     (conjTr σ C * (antidiag n : Matrix (Fin n) (Fin n) F) * C) a b =
       uForm σ (fun x => C x a) (fun x => C x b) := by
   rw [Matrix.mul_assoc, Matrix.mul_apply, uForm_eq]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [antidiag_mul_apply]
+  rw [HardMathSupport.Cooperstein.Coordinator.LieInput.antidiag_mul_apply]
   rfl
 
 theorem antidiag_mul_antidiag : (antidiag n : Matrix (Fin n) (Fin n) F) * antidiag n = 1 := by
   ext a b
-  rw [antidiag_mul_apply]
+  rw [HardMathSupport.Cooperstein.Coordinator.LieInput.antidiag_mul_apply]
   simp only [antidiag, Matrix.of_apply, Matrix.one_apply]
   by_cases h : a = b
   · subst h; simp
@@ -156,13 +149,6 @@ theorem hypMat_mulVec_single (P Q : Fin 3 → Fin 6 → F) (c : Fin 6) :
     hypMat P Q *ᵥ Pi.single c 1 = hypCol P Q c := by
   funext a
   simp [hypMat, mulVec, dotProduct, Pi.single_apply]
-
-theorem diagonal_mulVec_single (d : Fin n → F) (c : Fin n) :
-    Matrix.diagonal d *ᵥ Pi.single c 1 = d c • Pi.single c 1 := by
-  funext a
-  by_cases h : a = c
-  · subst h; simp [Matrix.mulVec_single]
-  · simp [Matrix.mulVec_single, h]
 
 variable [Finite F] {p f : ℕ} [hp : Fact p.Prime] [CharP F p]
 
@@ -241,10 +227,10 @@ theorem exists_su6_mulVec (hF : Nat.card F = (p ^ f) ^ 2) {P Q : Fin 3 → Fin 6
     omega
   refine ⟨⟨g0, hg0⟩, l, hl0, fun i => ⟨?_, ?_⟩⟩
   · change C' *ᵥ Pi.single (c6 i) 1 = _
-    rw [hC', ← mulVec_mulVec, diagonal_mulVec_single, mulVec_smul, hC, hypMat_mulVec_single,
+    rw [hC', ← mulVec_mulVec, singerU_diagonal_mulVec_single, mulVec_smul, hC, hypMat_mulVec_single,
       hd6, hcol]
   · change C' *ᵥ Pi.single (c6' i) 1 = _
-    rw [hC', ← mulVec_mulVec, diagonal_mulVec_single, mulVec_smul, hC, hypMat_mulVec_single,
+    rw [hC', ← mulVec_mulVec, singerU_diagonal_mulVec_single, mulVec_smul, hC, hypMat_mulVec_single,
       hd6', hcol']
 
 end Witt
@@ -273,9 +259,6 @@ theorem uForm_single_right (v : Fin n → F) (i : Fin n) :
 theorem uForm_single_self {i : Fin n} (hi : i ≠ Fin.rev i) :
     uForm σ (Pi.single i 1 : Fin n → F) (Pi.single i 1) = 0 := by
   simp [uForm_single_left, Ne.symm hi]
-
-theorem single_one_ne_zero (i : Fin n) : (Pi.single i 1 : Fin n → F) ≠ 0 := fun h => by
-  simpa using congrFun h i
 
 theorem IsUTransGroup.smul (hσ : ∀ c, σ (σ c) = c) {v : Fin n → F} {l : F} (hl : l ≠ 0)
     {X : Subgroup (SU σ n)} (h : IsUTransGroup σ v X) : IsUTransGroup σ (l • v) X :=

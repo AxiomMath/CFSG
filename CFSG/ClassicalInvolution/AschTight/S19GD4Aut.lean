@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19FAut
 public import CFSG.ClassicalInvolution.AschTight.S19GTrace
 public import CFSG.ClassicalInvolution.AschTight.S19GD4Inv
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -109,7 +110,7 @@ theorem eq_one_of_fixes_field_d4 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e)
     have hres := eq_of_fixes_conjSub (slLong _ hσ3) (slLong_injective hσ3) β
       (fixRestrict δ hδσ).toRingHom
       (fun A => twistedIncl_injective _ ((hβ _).trans (slLong_entrywise hσ3 δ hδσ A)))
-      (fun c hc => linAct_of_centralizes_long hσ3 hK1 (two_ne_zero_of_odd hoddF) hC₀ hgF hc)
+      (fun c hc => linAct_of_centralizes_long hσ3 hK1 (two_ne_zero_of_odd_card' hoddF) hC₀ hgF hc)
       g h hfix
     have hcF : Nat.card (fixedField (iterateFrobenius (GaloisField p (3 * e)) p e)) = p ^ e :=
       ModelFacts.card_fixedField_iterateFrobenius he
@@ -123,7 +124,7 @@ theorem eq_one_of_fixes_field_d4 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e)
     rw [ModelFacts.rankOne_short_eq_range hσ3] at hfix
     exact RingEquiv.ext (eq_of_fixes_conjSub (slShort _ hσ3) (slShort_injective hσ3) β
       δ.toRingHom (fun A => twistedIncl_injective _ ((hβ _).trans (slShort_entrywise hσ3 δ hδσ A)))
-      (fun c hc => linAct_of_centralizes_short hσ3 hK1 (two_ne_zero_of_odd hoddK) hC₀ hgF hc)
+      (fun c hc => linAct_of_centralizes_short hσ3 hK1 (two_ne_zero_of_odd_card' hoddK) hC₀ hgF hc)
       g h hfix)
 
 theorem exists_conj_of_fixes_d4 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e)

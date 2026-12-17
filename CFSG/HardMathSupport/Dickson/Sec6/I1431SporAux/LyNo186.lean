@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Order62
 public import CFSG.Sporadic.Schreier.LyR3EFusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,7 +19,7 @@ theorem noOrder186_JLy : NoOrder 186 ↥(CFSG.Sporadic.Ly.J lySeed) := by
   obtain ⟨x, hx⟩ := involution_centralizer_fusion_generator.2 t ht
   have hc : IsConj (lyz lySeed) t := isConj_iff.2 ⟨x, hx⟩
   have h2 := full_involution_centralizer.2
-  rw [card_centralizer_of_isConj hc, h2]
+  rw [fi_card_centralizer_of_isConj hc, h2]
   norm_num
 
 theorem noOrder186_Ly : NoOrder 186 NativeSporadic.Ly := fun g hg =>

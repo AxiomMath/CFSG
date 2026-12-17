@@ -75,7 +75,7 @@ theorem nestedAt_projectiveSpecialUnitary {K : Type*} [Field K] [Finite K] [Char
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
   have : Finite G := Finite.of_injective Subtype.val Subtype.coe_injective
   let U := hermitianUnipotentPSU J hJ
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   let S0 := unitaryCoverSylow J f hf hKcard hfixed hJ
   have hB := bender_projectiveSpecialUnitary_borel J f hf hKcard hfixed hJ
   obtain ⟨hSE, hZ2, -, hTcard⟩ := benderBorel_sylowCenter hB S0

@@ -6,28 +6,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.Quasithin.Background.HSecTransfer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1HardCoreCent
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.Quasithin.H13 CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem s16c11_v1_altCore_faithful {n : ℕ} (hn : 3 ≤ n) :
-    (altCoreModel n).Faithful := by
-  intro γ hγ
-  apply Subtype.ext
-  apply G64.symCore_faithful hn
-  intro m hm
-  exact hγ m hm
-
-private theorem s16c11_v1_card_two_mul {X Y : Type} [Group X] [Group Y] {n : ℕ}
-    (hn : 2 ≤ n) (hX : IsSym X n) (hY : UC22.IsAlt Y n) : Nat.card X = 2 * Nat.card Y := by
-  obtain ⟨eX⟩ := hX
-  obtain ⟨eY⟩ := hY
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_congr eX.toEquiv, Nat.card_congr eY.toEquiv,
-    two_mul_nat_card_alternatingGroup]
 
 private theorem s16c11_v1_normalizer_of_card_two_mul {W : Type} [CommGroup W] [Finite W]
     {L L₀ : Subgroup (MulAut W)} (hLL₀ : L ≤ L₀) (hcard : Nat.card ↥L₀ = 2 * Nat.card ↥L) :
@@ -93,7 +78,7 @@ theorem s16c11_v1_symCore_of_altCore {n : ℕ} (hn : 7 ≤ n) {J : Type} [CommGr
   classical
   obtain ⟨π, hπ⟩ := hR
   have hπinj : Function.Injective π :=
-    hπ.injective_of_faithful (s16c11_v1_altCore_faithful (by omega))
+    hπ.injective_of_faithful (A6.altCoreModel_faithful (by omega))
   let πe : ↥(alternatingGroup (Fin n)) ≃* ↥H :=
     MulEquiv.ofBijective π ⟨hπinj, hπ.1⟩
   obtain ⟨E, hE⟩ := G64.RealizesVia.exists_secEquiv (D := altCoreModel n) rfl hπ
@@ -109,7 +94,7 @@ theorem s16c11_v1_symCore_of_altCore {n : ℕ} (hn : 7 ≤ n) {J : Type} [CommGr
     change E' (((π γ : ↥H) : MulAut J) (E'.symm w)) =
       (G6.coreAct n (γ : Equiv.Perm (Fin n))) w
     rw [hEsub γ (E'.symm w), MulEquiv.apply_symm_apply]
-  have hcard : Nat.card ↥H₀ = 2 * Nat.card ↥H := s16c11_v1_card_two_mul (by omega) hS hA
+  have hcard : Nat.card ↥H₀ = 2 * Nat.card ↥H := s16e_card_eq_two_mul_of_isSym_isAlt (by omega) hS hA
   have hnorm : H₀ ≤ Subgroup.normalizer (H : Set (MulAut J)) :=
     s16c11_v1_normalizer_of_card_two_mul hHH₀ hcard
   have hconjH : ∀ g ∈ H₀, ∀ h ∈ H, g * h * g⁻¹ ∈ H := fun g hg h hh =>

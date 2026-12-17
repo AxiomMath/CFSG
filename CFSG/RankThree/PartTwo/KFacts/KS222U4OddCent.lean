@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS222U4OddBlock
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofStar
 import CFSG.RankThree.PartOne.KF.R7Levi
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -157,7 +160,7 @@ theorem nonempty_perfectResidual_fixed_swap {a b : Fin 4} (hab : a ≠ b) :
         _ = ζ * ζ⁻¹ := by rw [← h]
         _ = 1 := mul_inv_cancel ζ
     exact hζ.pow_ne_one_of_pos_of_lt (by norm_num) (by norm_num) hsq
-  obtain ⟨π, hπ0, hπ1⟩ := CFSG.RankThree.PartOne.KFU.exists_perm_pair
+  obtain ⟨π, hπ0, hπ1⟩ := exists_perm_pair
     (show (0 : Fin 4) ≠ 1 by decide) hab
   have hmap := C.mapL_inf_centralizer_fixed hπ0 hπ1 hω3 h1 h2
   have hD : ((C.torU (symAct 3 K π (d0 hω3)) : unitarySU 2 f K 4) : GL (Fin 4) K) =
@@ -170,7 +173,7 @@ theorem nonempty_perfectResidual_fixed_swap {a b : Fin 4} (hab : a ≠ b) :
     rfl
   have hconj := U4Lines.perfectResidual_conj (Y := unitarySU 2 f K 4)
     (permGL_mem_unitarySU C.hU π) (Subgroup.zpowers (diagU (dvecD0 ζ)))
-  rw [hz, Item222Proof.centralizer_zpowers_eq, Item222Proof.centralizer_zpowers_eq,
+  rw [hz, centralizer_zpowers', centralizer_zpowers',
     perfectResidual_centralizer_D0 C.hU C.hf2 h1 h2] at hconj
   obtain ⟨eSL⟩ := nonempty_blkSU2_mulEquiv C.hU
   have hZ : inSubgroup perfectResidual

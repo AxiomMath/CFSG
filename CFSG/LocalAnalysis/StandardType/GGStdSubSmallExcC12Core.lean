@@ -8,7 +8,6 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
@@ -41,13 +40,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -62,7 +59,6 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
@@ -73,6 +69,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -100,26 +98,11 @@ theorem commute_of_commutator_subgroupOf_eq_bot {L M X : Subgroup G} (hLX : L �
   have h2 := Subgroup.mem_centralizer_iff.1 h1 ⟨y, hMX hy⟩ (Subgroup.mem_subgroupOf.2 hy)
   exact (congrArg Subtype.val h2).symm
 
-theorem exists_ne_comm_of_isQuasisimple {D : Subgroup G} (hq : CFSG.IsQuasisimple D) :
-    ∃ x ∈ D, ∃ y ∈ D, x * y ≠ y * x := by
-  obtain ⟨-, -, u, v, huv⟩ := hq
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
-  refine ⟨u, u.2, v, v.2, fun h => huv ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext h)
-
 end Groups
 
 section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem torusElt_pow_eq (k : Fin τ.rank) (t : Kˣ) (n : ℕ) :
-    torusElt τ K k (t ^ n) = torusElt τ K k t ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, torusElt_one]
-  | succ n ih => rw [pow_succ, torusElt_mul, ih, pow_succ]
 
 theorem torusElt_mul_xUnit_ne (k : Fin τ.rank) {ζ : Kˣ} (hζ : ζ ^ 2 ≠ 1) :
     torusElt τ K k ζ * xUnit τ K k 1 ≠ xUnit τ K k 1 * torusElt τ K k ζ := by
@@ -147,7 +130,7 @@ theorem exists_torus_ne_comm {M : Type*} [CommGroup M] {χ : Multiplicative (Fin
     n * xUnit τ K k 1 * n⁻¹, rootSpan_mono (Set.singleton_subset_iff.2 hα)
       (canonicalRep_conj_mem_rootSpan_singleton w (isRoot_single τ k)
         (xUnit_mem_rootSpan_single k 1)), fun h => torusElt_mul_xUnit_ne k hζ2 ?_⟩
-  · rw [conj_pow, ← torusElt_pow_eq, hζp, torusElt_one, mul_one, mul_inv_cancel]
+  · rw [conj_pow, ← LocalAnalysis.RankThreeTheoremC.torusElt_pow_eq, hζp, torusElt_one, mul_one, mul_inv_cancel]
   · calc torusElt τ K k ζ * xUnit τ K k 1
         = n⁻¹ * (n * torusElt τ K k ζ * n⁻¹ * (n * xUnit τ K k 1 * n⁻¹)) * n := by group
       _ = n⁻¹ * (n * xUnit τ K k 1 * n⁻¹ * (n * torusElt τ K k ζ * n⁻¹)) * n := by rw [h]
@@ -186,7 +169,7 @@ theorem exists_eq_componentRootSpan (τ : Tag) {K : Type} [Field K] [Finite K] {
   have hcent : rootSpan τ K (rootCharKernel b) ≤ Subgroup.centralizer (D : Set (ModGL τ K)) := by
     rw [← hiSup]
     exact iSup_le fun i y hy => Subgroup.mem_centralizer_iff.2 fun x hx => hcomm i x hx y hy
-  obtain ⟨x, hx, y, hy, hxy⟩ := exists_ne_comm_of_isQuasisimple hq
+  obtain ⟨x, hx, y, hy, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hq
   exact hxy (Subgroup.mem_centralizer_iff.1 (hcent (hU hy)) x hx)
 
 end Centralizer
@@ -226,12 +209,6 @@ theorem nonCentralAt_of_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R ≃*
 
 section Torsion
 
-
-theorem rootDiagUnit_pow_eq {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ (b ^ n) = rootDiagUnit τ b ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, CFSG.LieType.Chevalley.rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, CFSG.LieType.Chevalley.rootDiagUnit_mul, ih, pow_succ]
 
 theorem nonCentralAt_torusPow (τ : Tag) {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     {ζ : Kˣ} (hζ2 : ζ ^ 2 ≠ 1) (hζp : ζ ^ p = 1) {V : Subgroup (adjointGroup τ K)}

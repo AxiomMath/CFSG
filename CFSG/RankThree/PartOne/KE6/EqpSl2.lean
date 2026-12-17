@@ -129,16 +129,6 @@ theorem single_mem_e6Xi {J : Set (Fin Tag.E6.rank)} {j : Fin Tag.E6.rank} :
 theorem iform_e6ε_e6ε' : CFSG.LieType.Steinberg.Adjoint.iform e6ε e6ε' = -1 := by
   decide +kernel
 
-theorem e6Delta_e6ε_add {J : Set (Fin Tag.E6.rank)}
-    (hJ : J = e6QpSupport 12 ∨ J = e6QpSupport 13) :
-    e6Delta J (e6ε + e6ε') = e6ε + e6ε' := by
-  have h : ∀ x y, e6Delta J (x + y) = e6Delta J x + e6Delta J y := by
-    intro x y
-    rcases hJ with rfl | rfl
-    · rw [e6Delta_qp, e6Delta_qp, e6Delta_qp, Matrix.mulVec_add]
-    · rw [e6Delta_qp, e6Delta_qp, e6Delta_qp, Matrix.mulVec_add]
-  rw [h, e6Delta_e6ε hJ, e6Delta_e6ε' hJ, add_comm]
-
 omit [IsAlgClosed Ω] in
 theorem eqp_sl2_a2 {K : Type} [Field K] [Finite K] [Algebra K Ω] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) {J : Set (Fin Tag.E6.rank)}
@@ -158,7 +148,7 @@ theorem eqp_sl2_a2 {K : Type} [Field K] [Finite K] [Algebra K Ω] {f : ℕ}
   rw [hconj]
   refine ⟨rootSL2_mem_rootSpan hγ₀ hmem hneg M, ?_⟩
   show e6Psi Ω J f (rootSL2 Tag.E6 Ω (e6ε + e6ε') M) = rootSL2 Tag.E6 Ω (e6ε + e6ε') M
-  rw [e6Psi_rootSL2 J f hγ₀, e6Delta_e6ε_add hJ, hM, eqp_map_frob_fixed hK]
+  rw [e6Psi_rootSL2 J f hγ₀, CFSG.RankThree.Lattice.e6Delta_γ₀ hJ, hM, eqp_map_frob_fixed hK]
 
 theorem eqp_sl2_psi {K : Type} [Field K] [Finite K] [Algebra K Ω] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) (m : Fin 15) {ι : Type} (Ξ : ι → Set (Fin Tag.E6.rank → ℤ))

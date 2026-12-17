@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55MN1
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -142,13 +145,6 @@ theorem eq_bot_of_normalized_by_sylow [IsSimpleGroup L]
 
 end Lemma
 
-theorem exists_sylow_of_isSylowOf_top {Y : Type*} [Group Y] [Finite Y] {R : Subgroup Y}
-    (hR : IsSylowOf 2 R ⊤) : ∃ S : Sylow 2 Y, (S : Subgroup Y) = R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := hR.card_eq
-  rw [Subgroup.card_top] at h
-  exact ⟨Sylow.ofCard R h, Sylow.coe_ofCard _ _⟩
-
 theorem mem_innSub_of_pow_coprime {Y : Type} [Group Y] {φ : MulAut Y} {n : ℕ} (hφ : φ ^ n = 1)
     (hcop : Nat.Coprime n (Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Y))) :
     φ ∈ innSub Y := by
@@ -175,16 +171,11 @@ theorem noN1_of_bender_inner {Y : Type} [Group Y] [Finite Y]
   obtain ⟨P, W, hP, hWp, hWne, hPW⟩ := pCfg_of_n1_of_mem_inner hZ hb h
   obtain ⟨hp, hp2, -⟩ := h
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowOf_top hP
+  obtain ⟨S, hS⟩ := GroupTheory.isSylowOf_top_exists hP
   refine hWne (eq_bot_of_normalized_by_sylow hB hq hk hL hcard hp2 S hWp ?_)
   intro s hs x hx
   rw [hS] at hs
   exact (Subgroup.mem_normalizer_iff.1 (hPW hs) x).1 hx
-
-theorem aut_mul_conj_mul_inv {Y : Type*} [Group Y] (b : MulAut Y) (y : Y) :
-    b * MulAut.conj y * b⁻¹ = MulAut.conj (b y) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 theorem noN1_of_bender_coprime {Y : Type} [Group Y] [Finite Y]
     (hL : CFSG.BenderSuzuki.IsBenderGroup Y) (hZ : center Y = ⊥) {p : ℕ} {b : MulAut Y}
@@ -202,7 +193,7 @@ theorem noN1_of_bender_coprime {Y : Type} [Group Y] [Finite Y]
     have hgen : MulAut.conj r * b * (MulAut.conj r)⁻¹ ∈ X := Subgroup.subset_closure ⟨r, hr, rfl⟩
     have hu : MulAut.conj r * b * (MulAut.conj r)⁻¹ * b⁻¹ ∈ X := X.mul_mem hgen (X.inv_mem hbX)
     have hueq : MulAut.conj r * b * (MulAut.conj r)⁻¹ * b⁻¹ = MulAut.conj (r * b r⁻¹) := by
-      have h1 := aut_mul_conj_mul_inv b r⁻¹
+      have h1 := Fischer.mul_conj_mul_inv b r⁻¹
       calc MulAut.conj r * b * (MulAut.conj r)⁻¹ * b⁻¹
           = MulAut.conj r * (b * MulAut.conj r⁻¹ * b⁻¹) := by rw [map_inv]; group
         _ = MulAut.conj r * MulAut.conj (b r⁻¹) := by rw [h1]
@@ -220,7 +211,7 @@ theorem noN1_of_bender_coprime {Y : Type} [Group Y] [Finite Y]
     rw [hn0, pow_zero, orderOf_eq_one_iff] at hn
     rw [map_inv] at hn
     exact (mul_inv_eq_one.1 hn).symm
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowOf_top hR
+  obtain ⟨S, hS⟩ := GroupTheory.isSylowOf_top_exists hR
   obtain ⟨c, -, -, hc⟩ := exists_eq_conj_of_forall_apply_eq hL S b fun x hx =>
     hfix x (hS ▸ hx)
   have hord : orderOf b = orderOf c := by

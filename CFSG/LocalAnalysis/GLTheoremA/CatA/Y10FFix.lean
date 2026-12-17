@@ -53,8 +53,32 @@ theorem glaPComponent_fixSubgroup_conjAut' [Finite G] {p : ℕ} (hp : p.Prime) (
     J ≤ K ∧ GLAPComponent p (fixSubgroup (conjAut' K y hy)) (J.subgroupOf K) := by
   have hJK : J ≤ K := hJ.1.trans inf_le_left
   refine ⟨hJK, ?_⟩
-  rw [← glaPComponent_map_iff hp K.subtype_injective, subgroupOf_map_subtype_of_le hJK,
+  rw [← glaPComponent_map_iff hp K.subtype_injective, map_subgroupOf_subtype hJK,
     map_fixSubgroup_conjAut']
   exact hJ
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F
+
+end
+
+namespace CFSG.StandardType
+
+public theorem q2cLI_map_ggAutFixedSubgroup {R R' : Type*} [Group R] [Group R']
+    (e : R ≃* R') (σ : MulAut R) :
+    (ggAutFixedSubgroup σ).map e.toMonoidHom =
+      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr e σ) := by
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup]
+    have hy' : σ y = y := (mem_ggAutFixedSubgroup σ y).mp hy
+    simp [MulAut.congr_apply, hy']
+  · intro hx
+    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup] at hx
+    have hx' : e (σ (e.symm x)) = x := by simpa [MulAut.congr_apply] using hx
+    refine ⟨e.symm x, ?_, by simp⟩
+    apply e.injective
+    rw [MulEquiv.apply_symm_apply]
+    exact hx'
+
+end CFSG.StandardType

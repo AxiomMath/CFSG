@@ -38,7 +38,7 @@ theorem s1715six_false_of_central (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
     (hCt : centralizer ((zpowers t : Subgroup G) : Set G) ≤ D.M) : False := by
   classical
   have hV : IsElemAbelian 2 V := h.isElemAbelian
-  have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D h.inCalV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.inCalV
   have htTmem : t ∈ D.T := hVT htV
   have ht_cClos : ∀ n : ℕ, t ∈ E3.cClos V n D.T := by
     intro n
@@ -69,7 +69,7 @@ theorem s1715six_false_of_central (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
   have hrk : 3 ≤ rk ↥V := by
     have hcard := Hyp125.eight_le_card_of_bot h
     have hpow : Nat.card ↥V = 2 ^ rk ↥V :=
-      card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+      card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
     rw [hpow] at hcard
     have h8 : 2 ^ 3 ≤ 2 ^ rk ↥V := by simpa using hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h8
@@ -120,7 +120,7 @@ theorem s1715six_false_of_central (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
           _ = t * (g⁻¹ * x * g) := by group
       have hmem : g⁻¹ * x * g ∈
           Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-        rw [CFSG.Walter.centralizer_zpowers_eq']
+        rw [centralizer_zpowers_om]
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact hconj
       exact hCt hmem
@@ -157,9 +157,9 @@ theorem s1715six_exists_central (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥ 
     calc g * x.val = g * x.val * g⁻¹ * (x.val)⁻¹ * x.val * g := by group
       _ = x.val * g := by rw [h1, one_mul]
   set Y : Subgroup G := V ⊓ centralizer (H : Set G) with hYdef
-  have hYT : Y ≤ D.T := inf_le_left.trans (uc22p22p_le_T_of_inCalV D h.inCalV)
+  have hYT : Y ≤ D.T := inf_le_left.trans (UC22.uc22p22na_le_T_of_inCalV D h.inCalV)
   have hTY : D.T ≤ normalizer (Y : Set G) :=
-    A1a.le_normalizer_inf (D.sylowM.le.trans hMV) (A1a.le_normalizer_centralizer hTH)
+    A1a.le_normalizer_inf (D.sylowM.le.trans hMV) (le_normalizer_centralizer_of hTH)
   have hYn : (Y.subgroupOf D.T).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYT).2 hTY
   have hxY : x.val ∈ Y := ⟨x.val_mem, Subgroup.mem_centralizer_iff.2 hcx⟩
@@ -198,14 +198,14 @@ theorem s1715six_fixV_eq_bot (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     D.sylowM.le.trans (TwelveTwentyThree.le_normalizer_conjClosure D.M L)
   obtain ⟨t, htV, ht1, htT, hHc⟩ := s1715six_exists_central D h hHM hTH hfix
   have hLc : L ≤ centralizer ((zpowers t : Subgroup G) : Set G) :=
-    (TwelveTwentyThree.le_conjClosure D.M L).trans hHc
+    (InS3.Campbell340.le_conjClosure_self D.M L).trans hHc
   have hTc : D.T ≤ centralizer ((zpowers t : Subgroup G) : Set G) :=
     Subgroup.le_centralizer_iff.2 (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_iff.2 htT))
   have hU' : UniqueMax D.M (L ⊔ D.T) :=
     uc22p22u_uniqueMax_mono D le_sup_left (sup_le hL.1.le D.sylowM.le) hUL
   have hNt : normalizer ((zpowers t : Subgroup G) : Set G) ≤ D.M :=
     uc22p22p_le_of_uniqueMax hU' ⟨_, Subgroup.zpowers_ne_bot.2 ht1,
-      (uc22p22e_isPGroup_of_elem hV).to_le (Subgroup.zpowers_le.2 htV), rfl⟩
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV).to_le (Subgroup.zpowers_le.2 htV), rfl⟩
       ((sup_le hLc hTc).trans (Subgroup.centralizer_le_normalizer _))
   have hCt : centralizer ((zpowers t : Subgroup G) : Set G) ≤ D.M :=
     (Subgroup.centralizer_le_normalizer _).trans hNt

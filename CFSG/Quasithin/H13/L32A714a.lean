@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -58,15 +61,6 @@ theorem exists_comm_ne_one : ∃ a b : X, ⁅a, b⁆ ≠ 1 := by
   apply center_ne_top h
   refine eq_top_iff.mpr fun x _ => Subgroup.mem_center_iff.mpr fun y => ?_
   exact (commutatorElement_eq_one_iff_mul_comm.mp (hno y x))
-
-omit h in
-theorem exists_comm_ne_one_of_not_mem {a : X} (ha : a ∉ Subgroup.center X) :
-    ∃ b : X, ⁅a, b⁆ ≠ 1 := by
-  by_contra hno
-  push Not at hno
-  apply ha
-  refine Subgroup.mem_center_iff.mpr fun y => ?_
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hno y)).symm
 
 theorem comm_mul_left (a c b : X) : ⁅a * c, b⁆ = ⁅a, b⁆ * ⁅c, b⁆ := by
   have e : ⁅a * c, b⁆ = a * ⁅c, b⁆ * a⁻¹ * ⁅a, b⁆ := by
@@ -167,20 +161,9 @@ variable (h : IsPOnePlusTwo 3 X)
 include h
 
 omit h in
-theorem apply_apply_of_mul_self {φ : MulAut X} (hφ : φ * φ = 1) (x : X) : φ (φ x) = x := by
-  rw [← MulAut.mul_apply, hφ, MulAut.one_apply]
-
-omit h in
-theorem map_mem_center (φ : MulAut X) {z : X} (hz : z ∈ Subgroup.center X) :
-    φ z ∈ Subgroup.center X := by
-  refine Subgroup.mem_center_iff.mpr fun g => ?_
-  obtain ⟨g', rfl⟩ := φ.surjective g
-  rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz g')]
-
-omit h in
 theorem symm_mem_center (φ : MulAut X) {z : X} (hz : z ∈ Subgroup.center X) :
     φ.symm z ∈ Subgroup.center X :=
-  map_mem_center φ.symm hz
+  mulAut_mem_center φ.symm hz
 
 theorem sup_eq_of_card_nine {W : Subgroup X} (hZW : Subgroup.center X ≤ W)
     (hW : Nat.card W = 9) {w : X} (hwW : w ∈ W) (hw : w ∉ Subgroup.center X) :
@@ -235,7 +218,7 @@ theorem mk_eq_one {u : X} (hu : u ∈ Subgroup.center X) : (u : X ⧸ Subgroup.c
 theorem decomp {φ : MulAut X} (hφ : φ * φ = 1) (x : X) :
     ∃ c i z : X, φ c * c⁻¹ ∈ Subgroup.center X ∧ φ i * i = 1 ∧ z ∈ Subgroup.center X ∧
       x = c * i * z := by
-  have hφx := apply_apply_of_mul_self hφ x
+  have hφx := apply_apply_of_mul_self_eq_one hφ x
   have hcomm : Commute (x : X ⧸ Subgroup.center X) ((φ x : X) : X ⧸ Subgroup.center X) :=
     quot_comm h _ _
   refine ⟨(x * φ x) ^ 2, x⁻¹ * φ x, ((x * φ x) ^ 2 * (x⁻¹ * φ x))⁻¹ * x, ?_, ?_, ?_, ?_⟩
@@ -272,7 +255,7 @@ theorem inverts_of_involution {φ : MulAut X} (hφ : φ * φ = 1)
     apply hx
     rw [mem_center_iff_mk, hx₀, map_mul, map_mul, hZ z₀ hz₀]
     simp only [QuotientGroup.mk_mul]
-    rw [mk_eq_one (map_mem_center φ hcZ), mk_eq_one hcZ, mk_eq_one hz₀]
+    rw [mk_eq_one (mulAut_mem_center φ hcZ), mk_eq_one hcZ, mk_eq_one hz₀]
     simp only [one_mul, mul_one]
     rw [← QuotientGroup.mk_mul, hi₀', QuotientGroup.mk_one]
   have hI : ∃ i₁ : X, φ i₁ * i₁ = 1 ∧ i₁ ∉ Subgroup.center X := by
@@ -286,13 +269,13 @@ theorem inverts_of_involution {φ : MulAut X} (hφ : φ * φ = 1)
     have hyZ : φ y * y⁻¹ ∈ Subgroup.center X := by
       rw [mem_center_iff_mk, hy, map_mul, map_mul, hZ z hz]
       simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, mul_inv_rev]
-      rw [mk_eq_one (map_mem_center φ hiZ), mk_eq_one hiZ, mk_eq_one hz]
+      rw [mk_eq_one (mulAut_mem_center φ hiZ), mk_eq_one hiZ, mk_eq_one hz]
       simp only [one_mul, mul_one, inv_one]
       rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
       exact mk_eq_one hc
     set w := φ y * y⁻¹ with hw
     have hφy : φ y = w * y := by rw [hw]; group
-    have h2 := apply_apply_of_mul_self hφ y
+    have h2 := apply_apply_of_mul_self_eq_one hφ y
     rw [hφy, map_mul, hZ w hyZ, hφy] at h2
     have hw1 : w * w = 1 := by
       have e : w * (w * y) * y⁻¹ = y * y⁻¹ := by rw [h2]
@@ -319,29 +302,6 @@ theorem inverts_of_involution {φ : MulAut X} (hφ : φ * φ = 1)
     comm_mul_left h, comm_mul_right h, comm_mul_right h,
     comm_eq_one_of_fix_inv h hZ hca hib', comm_eq_one_of_inv_fix h hZ hia' hcb, e1, e2]
   group
-
-omit h in
-theorem exists_pow_lt_three_of_zpow {Y : Type*} [Group Y] {g : Y} (hg : g ^ 3 = 1) (n : ℤ) :
-    ∃ k : ℕ, k < 3 ∧ g ^ n = g ^ k := by
-  refine ⟨(n % 3).toNat, by omega, ?_⟩
-  have h0 : 0 ≤ n % 3 := Int.emod_nonneg n (by norm_num)
-  have hg' : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hg]
-  have e : g ^ n = g ^ (3 * (n / 3) + ((n % 3).toNat : ℤ)) := by
-    congr 1
-    rw [Int.toNat_of_nonneg h0]
-    omega
-  rw [e, zpow_add, zpow_mul, hg', one_zpow, one_mul, zpow_natCast]
-
-omit h in
-theorem zpow_emod_three {Y : Type*} [Group Y] {g : Y} (hg : g ^ 3 = 1) (m : ℤ) :
-    g ^ m = g ^ (m % 3) := by
-  have hg' : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hg]
-  have e : g ^ m = g ^ (3 * (m / 3) + m % 3) := by
-    congr 1
-    omega
-  rw [e, zpow_add, zpow_mul, hg', one_zpow, one_mul]
 
 theorem eq_one_of_trivial {ψ : MulAut X} (hZ : ∀ z ∈ Subgroup.center X, ψ z = z)
     (htriv : ∀ x, ψ x * x⁻¹ ∈ Subgroup.center X) {m : ℕ} (hpow : ψ ^ (2 ^ m) = 1) : ψ = 1 := by
@@ -438,7 +398,7 @@ theorem not_invariant_of_order_four {ψ : MulAut X} (hZ : ∀ z ∈ Subgroup.cen
   have e : (((w : X) : X ⧸ Subgroup.center X) ^ n) ^ n * ((w : X) : X ⧸ Subgroup.center X) =
       ((w : X) : X ⧸ Subgroup.center X) ^ (n * n + 1) := by
     rw [← zpow_mul, zpow_add_one]
-  rw [e, zpow_emod_three h3] at hinv
+  rw [e, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three h3] at hinv
   have hmod : (n * n + 1) % 3 = 1 ∨ (n * n + 1) % 3 = 2 := by
     have : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
     rcases this with h0 | h0 | h0 <;> simp [Int.add_emod, Int.mul_emod, h0]
@@ -478,10 +438,10 @@ theorem fix_or_inv_center (φ : MulAut X) :
     (∀ z ∈ Subgroup.center X, φ z = z) ∨ (∀ z ∈ Subgroup.center X, φ z = z⁻¹) := by
   obtain ⟨z₀, hz₀, hne⟩ := exists_center_ne_one h
   have hZ := center_eq_zpowers h hz₀ hne
-  have h1 : φ z₀ ∈ Subgroup.zpowers z₀ := hZ ▸ map_mem_center φ hz₀
+  have h1 : φ z₀ ∈ Subgroup.zpowers z₀ := hZ ▸ mulAut_mem_center φ hz₀
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp h1
   have h3 : z₀ ^ 3 = 1 := pow_three_eq h z₀
-  rw [zpow_emod_three h3] at hj
+  rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three h3] at hj
   have hm : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
   rcases hm with hm | hm | hm
   · exfalso
@@ -527,14 +487,14 @@ theorem mem_fixMod {φ : MulAut X} {x : X} : x ∈ fixMod φ ↔ φ x * x⁻¹ �
 
 omit h in
 theorem center_le_fixMod (φ : MulAut X) : Subgroup.center X ≤ fixMod φ := fun _ hz =>
-  Subgroup.mul_mem _ (map_mem_center φ hz) (Subgroup.inv_mem _ hz)
+  Subgroup.mul_mem _ (mulAut_mem_center φ hz) (Subgroup.inv_mem _ hz)
 
 omit h in
 theorem map_mem_fixMod {φ : MulAut X} {x : X} (hx : x ∈ fixMod φ) : φ x ∈ fixMod φ := by
   rw [mem_fixMod] at hx ⊢
   have e : φ (φ x) * (φ x)⁻¹ = φ (φ x * x⁻¹) := by rw [map_mul, map_inv]
   rw [e]
-  exact map_mem_center φ hx
+  exact mulAut_mem_center φ hx
 
 omit h in
 theorem map_mem_of_inverts {φ : MulAut X} (hφ : ∀ x, φ x * x ∈ Subgroup.center X)
@@ -563,8 +523,8 @@ theorem fixMod_ne_of_involution {φ : MulAut X} (hφ : φ * φ = 1)
       have hcZ : c ∈ Subgroup.center X := hC ▸ (mem_fixMod.mpr hc)
       rw [mem_center_iff_mk, map_mul, map_mul]
       simp only [QuotientGroup.mk_mul]
-      rw [mk_eq_one (map_mem_center φ hcZ), mk_eq_one hcZ, mk_eq_one hz,
-        mk_eq_one (map_mem_center φ hz)]
+      rw [mk_eq_one (mulAut_mem_center φ hcZ), mk_eq_one hcZ, mk_eq_one hz,
+        mk_eq_one (mulAut_mem_center φ hz)]
       simp only [one_mul, mul_one]
       rw [← QuotientGroup.mk_mul, hi, QuotientGroup.mk_one]
     have ea : φ a = (φ a * a) * a⁻¹ := by group

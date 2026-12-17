@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137CompList
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SporTables
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 import CFSG.LocalAnalysis.GLTheoremA.PartI.RankTwoDownAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +26,7 @@ theorem not_isList93_of_spor_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     ¬ catalogIs (PSimple p I) (S9.isList93 p) := by
   have := hS
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ≤ 2 :=
     hOut S hS hnab name e
   by_cases hα1 : α = 1
@@ -43,12 +44,12 @@ theorem not_isList93_of_spor_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     obtain ⟨x, rfl⟩ := CFSG.HardMathSupport.Timmesfeld.Coordinator.le_inner_of_isPGroup
       hcop hαp (Subgroup.mem_zpowers α)
     have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-      CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+      conj_injective_of_center_bot hcen
     have hxo : orderOf x = p := by
       have : Fact p.Prime := ⟨hp⟩
       rw [← orderOf_injective _ hinj x]
       exact orderOf_eq_prime hα hα1
-    rw [CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs1415.fixSubgroup_conj] at hI
+    rw [u42_fix_conj] at hI
     exact hT S e x hxo I hI
 
 end CFSG.LocalAnalysis.GLTheoremA

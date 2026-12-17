@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2L2DefsB
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2L2A
 public import CFSG.ClassicalInvolution.Q3.TL4ExitDichL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -161,33 +162,9 @@ theorem triv_or_triv_mul {G : Type} [Group G] [Finite G] {Λ Q : Subgroup G} {w 
     rw [e1, e2] at h1
     exact mul_inv_mem_oddCoreOf hwdΛ hy h1
 
-theorem e_symm_a_two_eq {G : Type} [Group G] {L P : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution L z) (hPL : P ≤ L) (e : ↥P ≃* QuaternionGroup 2) :
-    ((e.symm (QuaternionGroup.a 2) : ↥P) : G) = z := by
-  have hsq : ((e.symm (QuaternionGroup.a 2) : ↥P) : G) *
-      (e.symm (QuaternionGroup.a 2) : G) = 1 := by
-    rw [← Subgroup.coe_mul, ← map_mul, show QuaternionGroup.a 2 * QuaternionGroup.a 2 =
-      (1 : QuaternionGroup 2) by decide, map_one, Subgroup.coe_one]
-  rcases hz.unique _ (hPL (e.symm _).2) hsq with h | h
-  · exfalso
-    have h1 : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h
-    rw [map_eq_one_iff _ e.symm.injective] at h1
-    exact absurd h1 (by decide)
-  · exact h
-
 theorem le_coreAt_of_isPGroup {G : Type} [Group G] {L Q : Subgroup G} {c : G} (hQL : Q ≤ L)
     (hQc : Q ≤ Subgroup.centralizer ({c} : Set G)) (hQ2 : IsPGroup 2 Q) : Q ≤ coreAt c L :=
   fun _ hx => Subgroup.subset_closure ⟨⟨hQL hx, hQc hx⟩, hQ2.to_le (Subgroup.zpowers_le.mpr hx)⟩
-
-theorem mem_centralizer_mul {G : Type} [Group G] {x a b : G}
-    (ha : x ∈ Subgroup.centralizer ({a} : Set G)) (hb : x ∈ Subgroup.centralizer ({b} : Set G)) :
-    x ∈ Subgroup.centralizer ({a * b} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at ha hb ⊢
-  calc x * (a * b) = x * a * b := by group
-    _ = a * x * b := by rw [ha]
-    _ = a * (x * b) := by group
-    _ = a * (b * x) := by rw [hb]
-    _ = a * b * x := by group
 
 theorem caseA1_mul {G : Type} [Group G] {t u w c : G} {R₀ T₀ : Subgroup G} (hw2 : w * w = 1)
     (hwt : w * t = t * w) (hwu : w * u = u * w) (hwE : w ∉ Subgroup.closure ({t, u} : Set G))
@@ -360,7 +337,7 @@ theorem exists_adapted (hL : TightLargeHypR 3 n Y R S t) {J : Subgroup Y}
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := id hJ
   obtain ⟨-, -, T', hT', hT'K, hT'N⟩ := Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ hK hJ.1 hJ
-  exact ⟨T', T, Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hT' hT'K,
+  exact ⟨T', T, Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hT' hT'K,
     fun x hx => S1916.normalizer_le_centralizer_of_isUniqueInvolution hu (hT'N hx),
     Q3CL.Sec7.isSylow2In_of_mem_RSet_of_le hΩ hT hJΩ hTJ, hTN⟩
 

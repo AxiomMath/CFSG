@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerData
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,7 +58,7 @@ theorem coord_zero {L₁ L₂ L₃ : Subgroup X} (h1 : q₁ ∈ L₁) (h2 : q₂
   have hz : ∀ v : Vec, qel q₁ q₂ q₃ v = 1 → v = 0 := fun v hv => qel_eq_one hq hv
   refine ⟨fun hv => ?_, fun hv => ?_, fun hv => ?_⟩
   · have hBC : gp q₂ b * gp q₃ c ∈ (L₂ ⊔ L₃) ⊓ L₁ := by
-      refine mem_inf.mpr ⟨mul_mem (mem_sup_left hB) (mem_sup_right hC), ?_⟩
+      refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left hB) (Subgroup.mem_sup_right hC), ?_⟩
       have e : gp q₂ b * gp q₃ c = (gp q₁ a)⁻¹ * qel q₁ q₂ q₃ (a, b, c) := by
         simp only [qel]; group
       rw [e]
@@ -64,7 +68,7 @@ theorem coord_zero {L₁ L₂ L₃ : Subgroup X} (h1 : q₁ ∈ L₁) (h2 : q₂
     simp only [Prod.mk_eq_zero] at h0
     exact ⟨h0.2.1, h0.2.2⟩
   · have hAC : gp q₁ a * gp q₃ c ∈ (L₁ ⊔ L₃) ⊓ L₂ := by
-      refine mem_inf.mpr ⟨mul_mem (mem_sup_left hA) (mem_sup_right hC), ?_⟩
+      refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left hA) (Subgroup.mem_sup_right hC), ?_⟩
       have e : gp q₁ a * gp q₃ c = (gp q₂ b)⁻¹ * qel q₁ q₂ q₃ (a, b, c) := by
         simp only [qel]; rw [hAB]; group
       rw [e]
@@ -74,7 +78,7 @@ theorem coord_zero {L₁ L₂ L₃ : Subgroup X} (h1 : q₁ ∈ L₁) (h2 : q₂
     simp only [Prod.mk_eq_zero] at h0
     exact ⟨h0.1, h0.2.2⟩
   · have hAB' : gp q₁ a * gp q₂ b ∈ (L₁ ⊔ L₂) ⊓ L₃ := by
-      refine mem_inf.mpr ⟨mul_mem (mem_sup_left hA) (mem_sup_right hB), ?_⟩
+      refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left hA) (Subgroup.mem_sup_right hB), ?_⟩
       have e : gp q₁ a * gp q₂ b = qel q₁ q₂ q₃ (a, b, c) * (gp q₃ c)⁻¹ := by
         simp only [qel]; group
       rw [e]
@@ -89,21 +93,6 @@ end Tri
 section Helpers
 
 variable {X : Type} [Group X]
-
-theorem le_centralizer_singleton {L : Subgroup X} {y : X} (hy : y ∈ centralizer (L : Set X)) :
-    L ≤ centralizer ({y} : Set X) := by
-  intro l hl
-  rw [mem_centralizer_singleton_iff]
-  exact mem_centralizer_iff.mp hy l hl
-
-theorem map_conj_map_conj (A : Subgroup X) (g k : X) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj k).toMonoidHom =
-      A.map (MulAut.conj (k * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 end Helpers
 
@@ -122,7 +111,7 @@ theorem not_le_centralizer {L : Subgroup X} (hL : IsComponentOf L ⊤) {q : X} (
   have h3 : 3 ∣ Nat.card L := by
     have := Subgroup.orderOf_dvd_natCard L hqL
     rwa [orderOf_eq_prime hq3 hq1] at this
-  exact not_isPSolvable_of_simple hsimple (component_not_comm hL) h3
+  exact AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple hsimple (component_not_comm hL) h3
     (CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le hd.solv hle)
 
 theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤)
@@ -132,27 +121,27 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
   have hfree := hd.free
   set L₂ : Subgroup X := L.map (MulAut.conj t).toMonoidHom with hL₂def
   set L₃ : Subgroup X := L₂.map (MulAut.conj t).toMonoidHom with hL₃def
-  have hL₂ : IsComponentOf L₂ ⊤ := isComponent_map_conj hL t
-  have hL₃ : IsComponentOf L₃ ⊤ := isComponent_map_conj hL₂ t
-  have h12 : L ≠ L₂ := fun h => htL (mem_normalizer_iff_map_conj.mpr h.symm)
+  have hL₂ : IsComponentOf L₂ ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hL t
+  have hL₃ : IsComponentOf L₃ ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hL₂ t
+  have h12 : L ≠ L₂ := fun h => htL (sz32b_mem_normalizer_iff_map.mpr h.symm)
   have h23 : L₂ ≠ L₃ := fun h => h12 (Subgroup.map_injective (MulAut.conj t).injective h)
   have h13 : L ≠ L₃ := by
     intro h
     apply h12
     have hc : t * t * t ∈ normalizer (L : Set X) := hd.Q_le_normalizer hL hd.t_cube_mem
-    have e1 : L.map (MulAut.conj (t * t * t)).toMonoidHom = L := mem_normalizer_iff_map_conj.mp hc
-    have e2 : L₃ = L.map (MulAut.conj (t * t)).toMonoidHom := map_conj_map_conj L t t
+    have e1 : L.map (MulAut.conj (t * t * t)).toMonoidHom = L := sz32b_mem_normalizer_iff_map.mp hc
+    have e2 : L₃ = L.map (MulAut.conj (t * t)).toMonoidHom := UniquenessCase.UC22.uc22p22d_map_conj_map_conj L t t
     calc L = L.map (MulAut.conj (t * t * t)).toMonoidHom := e1.symm
       _ = (L.map (MulAut.conj (t * t)).toMonoidHom).map (MulAut.conj t).toMonoidHom := by
-          rw [map_conj_map_conj, mul_assoc]
+          rw [UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_assoc]
       _ = L₃.map (MulAut.conj t).toMonoidHom := by rw [e2]
       _ = L.map (MulAut.conj t).toMonoidHom := by rw [← h]
-  have c12 := le_centralizer_of_ne hL hL₂ h12
-  have c13 := le_centralizer_of_ne hL hL₃ h13
-  have c21 := le_centralizer_of_ne hL₂ hL h12.symm
-  have c23 := le_centralizer_of_ne hL₂ hL₃ h23
-  have c31 := le_centralizer_of_ne hL₃ hL h13.symm
-  have c32 := le_centralizer_of_ne hL₃ hL₂ h23.symm
+  have c12 := GL83P3L28Cl.CompSetting.comp_le_centralizer hL hL₂ h12
+  have c13 := GL83P3L28Cl.CompSetting.comp_le_centralizer hL hL₃ h13
+  have c21 := GL83P3L28Cl.CompSetting.comp_le_centralizer hL₂ hL h12.symm
+  have c23 := GL83P3L28Cl.CompSetting.comp_le_centralizer hL₂ hL₃ h23
+  have c31 := GL83P3L28Cl.CompSetting.comp_le_centralizer hL₃ hL h13.symm
+  have c32 := GL83P3L28Cl.CompSetting.comp_le_centralizer hL₃ hL₂ h23.symm
   have i1 : (L₂ ⊔ L₃) ⊓ L = ⊥ := inf_eq_bot_of_le_centralizer hfree hL (sup_le c21 c31)
   have i2 : (L ⊔ L₃) ⊓ L₂ = ⊥ := inf_eq_bot_of_le_centralizer hfree hL₂ (sup_le c12 c32)
   have i3 : (L ⊔ L₂) ⊓ L₃ = ⊥ := inf_eq_bot_of_le_centralizer hfree hL₃ (sup_le c13 c23)
@@ -194,17 +183,17 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
     Subgroup.eq_of_le_of_card_ge (Tri.Q_le_of_mem hq₁Q hq₂Q hq₃Q)
       (by rw [tri.Q_card, hf.Q_card])
   have hcoord := Tri.coord_zero tri hq₁L hq₂L hq₃L i1 i2 i3
-  obtain ⟨⟨a, b, c⟩, hxv⟩ := Tri.exists_qel tri (hQq ▸ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)))
+  obtain ⟨⟨a, b, c⟩, hxv⟩ := Tri.exists_qel tri (hQq ▸ (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)))
   have hxne : ∀ {M₁ : Subgroup X} {q : X}, IsComponentOf M₁ ⊤ → q ∈ M₁ → q ^ 3 = 1 → q ≠ 1 →
       x ∉ centralizer (M₁ : Set X) := fun hM hq h3 h1 hx =>
-    hd.not_le_centralizer hM hq h3 h1 (le_centralizer_singleton hx)
+    hd.not_le_centralizer hM hq h3 h1 (le_centralizer_of_mem_centralizer hx)
   have ha : a ≠ 0 := by
     rintro rfl
     refine hxne hL hq₁L tri.x_pow hq₁1 ?_
     rw [← hxv]
     have hmem : qel q₁ q₂ q₃ (0, b, c) ∈ L₂ ⊔ L₃ := by
       simp only [qel, gp_zero, one_mul]
-      exact mul_mem (mem_sup_left (pow_mem hq₂L _)) (mem_sup_right (pow_mem hq₃L _))
+      exact mul_mem (Subgroup.mem_sup_left (pow_mem hq₂L _)) (Subgroup.mem_sup_right (pow_mem hq₃L _))
     exact sup_le c21 c31 hmem
   have hb : b ≠ 0 := by
     rintro rfl
@@ -212,7 +201,7 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
     rw [← hxv]
     have hmem : qel q₁ q₂ q₃ (a, 0, c) ∈ L ⊔ L₃ := by
       simp only [qel, gp_zero, mul_one]
-      exact mul_mem (mem_sup_left (pow_mem hq₁L _)) (mem_sup_right (pow_mem hq₃L _))
+      exact mul_mem (Subgroup.mem_sup_left (pow_mem hq₁L _)) (Subgroup.mem_sup_right (pow_mem hq₃L _))
     exact sup_le c12 c32 hmem
   have hc : c ≠ 0 := by
     rintro rfl
@@ -220,7 +209,7 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
     rw [← hxv]
     have hmem : qel q₁ q₂ q₃ (a, b, 0) ∈ L ⊔ L₂ := by
       simp only [qel, gp_zero, mul_one]
-      exact mul_mem (mem_sup_left (pow_mem hq₁L _)) (mem_sup_right (pow_mem hq₂L _))
+      exact mul_mem (Subgroup.mem_sup_left (pow_mem hq₁L _)) (Subgroup.mem_sup_right (pow_mem hq₂L _))
     exact sup_le c13 c23 hmem
   have hrot := Tri.conj_rot tri (t := t) rfl rfl hq₃t
   have he₂v : qel q₁ q₂ q₃ (c, a, b) = e₂ := by rw [← hrot, hxv, hf.t_x]
@@ -248,7 +237,7 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
   have hw : ρ * (e₂ * e₃) * ρ⁻¹ = e₃ ^ s * e₂ ^ (-s) := by
     rw [show ρ * (e₂ * e₃) * ρ⁻¹ = (ρ * e₂ * ρ⁻¹) * (ρ * e₃ * ρ⁻¹) by group, hf.ρ_e₂, hf.ρ_e₃]
   have hwQ : ρ * (e₂ * e₃) * ρ⁻¹ ∈ Qf x e₂ e₃ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.conj_mem_of_mem_normalizer hf.ρ_mem_normalizer (mul_mem CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₂_mem CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₃_mem)
+    CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.conj_mem_of_mem_normalizer hf.ρ_mem_normalizer (mul_mem Tri.e₂_mem Tri.e₃_mem)
   have he231 : e₂ * e₃ ≠ 1 := by
     intro h1
     have h2 : e₂ = e₃⁻¹ := eq_inv_of_mul_eq_one_left h1
@@ -263,15 +252,15 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
     rw [this, h1]; group
   have hQsup : Qf x e₂ e₃ ≤ L ⊔ L₂ ⊔ L₃ := by
     rw [← hQq]
-    exact Tri.Q_le_of_mem (mem_sup_left (mem_sup_left hq₁L)) (mem_sup_left (mem_sup_right hq₂L))
-      (mem_sup_right hq₃L)
+    exact Tri.Q_le_of_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq₁L)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hq₂L))
+      (Subgroup.mem_sup_right hq₃L)
   have hwL : ρ * (e₂ * e₃) * ρ⁻¹ ∈ L ∨ ρ * (e₂ * e₃) * ρ⁻¹ ∈ L₂ ∨
       ρ * (e₂ * e₃) * ρ⁻¹ ∈ L₃ := by
     have key : ∀ M₁ : Subgroup X, IsComponentOf M₁ ⊤ → e₂ * e₃ ∈ M₁ →
         ρ * (e₂ * e₃) * ρ⁻¹ ∈ L ∨ ρ * (e₂ * e₃) * ρ⁻¹ ∈ L₂ ∨ ρ * (e₂ * e₃) * ρ⁻¹ ∈ L₃ := by
       intro M₁ hM₁ hM₁m
       set M' : Subgroup X := M₁.map (MulAut.conj ρ).toMonoidHom with hM'def
-      have hM' : IsComponentOf M' ⊤ := isComponent_map_conj hM₁ ρ
+      have hM' : IsComponentOf M' ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hM₁ ρ
       have hwM' : ρ * (e₂ * e₃) * ρ⁻¹ ∈ M' := ⟨e₂ * e₃, hM₁m, rfl⟩
       by_cases e1 : M' = L
       · exact Or.inl (e1 ▸ hwM')
@@ -281,8 +270,8 @@ theorem t_mem_normalizer_of_component {L : Subgroup X} (hL : IsComponentOf L ⊤
       · exact Or.inr (Or.inr (e3 ▸ hwM'))
       exfalso
       have hsupC : L ⊔ L₂ ⊔ L₃ ≤ centralizer (M' : Set X) :=
-        sup_le (sup_le (le_centralizer_of_ne hL hM' (Ne.symm e1))
-          (le_centralizer_of_ne hL₂ hM' (Ne.symm e2))) (le_centralizer_of_ne hL₃ hM' (Ne.symm e3))
+        sup_le (sup_le (GL83P3L28Cl.CompSetting.comp_le_centralizer hL hM' (Ne.symm e1))
+          (GL83P3L28Cl.CompSetting.comp_le_centralizer hL₂ hM' (Ne.symm e2))) (GL83P3L28Cl.CompSetting.comp_le_centralizer hL₃ hM' (Ne.symm e3))
       have hbot := inf_eq_bot_of_le_centralizer hfree hM' hsupC
       have : ρ * (e₂ * e₃) * ρ⁻¹ ∈ (L ⊔ L₂ ⊔ L₃) ⊓ M' := mem_inf.mpr ⟨hQsup hwQ, hwM'⟩
       rw [hbot, mem_bot] at this

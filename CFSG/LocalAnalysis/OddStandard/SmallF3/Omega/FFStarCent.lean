@@ -15,12 +15,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-theorem ff_toProj_signChange_compl (fr : NFrame Q (Fin 6) 1) (K : Finset (Fin 6)) :
-    toProj Q (fr.signChange Kᶜ) = toProj Q (fr.signChange K) := by
-  rw [show Kᶜ = symmDiff Finset.univ K by ext i; simp [Finset.mem_symmDiff],
-    ← fr.signChange_mul, ← fr.piOrth_eq_signChange_univ, map_mul, toProj_piOrth, one_mul]
-
 theorem ff_simHasType_signChange (_hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
     {K : Finset (Fin 6)} (hK : K.card = 1 ∨ K.card = 3) :
     ∃ α : ℤˣ, SimHasType (projOrthToProjSim Q (toProj Q (fr.signChange K))) K.card α := by

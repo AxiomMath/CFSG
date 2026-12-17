@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K108BN
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.Milestones.ASVolI.I2
 import CFSG.Milestones.ASVolI.I2BNWeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem k_19_21_opp_of_splitBN {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   have hφU : ∀ a : ↥Eh, (U : Subgroup S).map (φ a).toMonoidHom = U := fun a => hEhU a a.2
   have hφB : ∀ (a : ↥Eh) (y : S), φ a y ∈ B' ↔ y ∈ B' := fun a y => by
     rw [← hNU]
-    exact CFSG.LieType.Ree.apply_mem_iff_of_map_eq
+    exact forall_iff_of_map_eq
       (by rw [Subgroup.map_equiv_normalizer_eq, hφU a]) y
   obtain ⟨g, hg, hfix⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.F10.k108big_exists_conj_fixed
     hW (Ne.symm hr2) U.isPGroup hUB' hNU.ge hBUH hmax' hEh φ hφB hφU

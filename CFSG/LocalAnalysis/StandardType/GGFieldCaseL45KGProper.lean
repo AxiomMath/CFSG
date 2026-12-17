@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGCentre
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticOmega
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -81,13 +85,13 @@ theorem five_le_twoLocalRank_of_fix [Finite G] (hKp : commutator K = ⊤)
     rintro a ⟨ha, -, haE⟩ b ⟨hb, hb3, hbE⟩
     refine commute_of_ggLAut_commute (θ := θ) hKp hZ3 hb hb3 (Subgroup.le_normalizer ha) ?_
     have hc : Commute (ggQuotHom θ ⟨a, ha⟩) (ggQuotHom θ ⟨b, hb⟩) :=
-      mul_comm_of_isElemAbelian hE haE hbE
+      Open.IsElemAbelian.comm hE haE hbE
     rw [hρS a ha, hρS b hb]
     exact (hc.map MulAut.conj).eq
   have hcommSx : ∀ a ∈ S, Commute x a := by
     rintro a ⟨ha, ha3, haE⟩
     refine commute_of_ggLAut_commute (θ := θ) hKp hZ3 ha ha3 hxN ?_
-    rw [hρS a ha, D4Rank.mulAut_mul_conj, hEφ _ haE]
+    rw [hρS a ha, aut_mul_conj, hEφ _ haE]
   have hcommSd : ∀ a ∈ S, Commute d a := fun a ha =>
     ((Subgroup.mem_centralizer_iff.mp hdK) a ha.1).symm
   have hcommT : ∀ a ∈ T, ∀ b ∈ T, Commute a b := by
@@ -112,7 +116,7 @@ theorem five_le_twoLocalRank_of_fix [Finite G] (hKp : commutator K = ⊤)
   have hAel : IsElemAbelian 3 A := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun a ha => pow_eq_one_of_mem_closure hcommT hpowT ha⟩
     show (a : G) * b = b * a
-    exact (commute_of_mem_closure hcommT a.2 b.2).eq
+    exact (commute_of_mem_closure_pairwise hcommT a.2 b.2).eq
   have hAN : A ≤ Subgroup.normalizer (K : Set G) := by
     rw [hA, Subgroup.closure_le]
     intro a ha
@@ -157,7 +161,7 @@ theorem five_le_twoLocalRank_of_fix [Finite G] (hKp : commutator K = ⊤)
     rw [hcE, Subgroup.card_map_of_injective hinj, hE27]
   have hφcomm : ∀ c ∈ cE, c * φ = φ * c := by
     rintro _ ⟨e, he, rfl⟩
-    rw [D4Rank.mulAut_mul_conj, hEφ e he]
+    rw [aut_mul_conj, hEφ e he]
   have hnorm : Subgroup.zpowers φ ≤ Subgroup.normalizer (cE : Set (MulAut R)) :=
     Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun c hc => hφcomm c hc))
@@ -268,7 +272,7 @@ theorem ggL45D4BstarProperInput_of_fixLocal (hraw : GGRawInnFieldInput)
   have hd3 : d ^ 3 = 1 := hcfg.d_pow
   have hd1 : d ≠ 1 := hcfg.d_ne
   have hxd : x * d = d * x :=
-    mul_comm_of_isElemAbelian hcfg.isElemAbelian hcfg.x_mem hcfg.d_mem.1
+    Open.IsElemAbelian.comm hcfg.isElemAbelian hcfg.x_mem hcfg.d_mem.1
   have hM1 := hgr G 3 B Bs x L D J hcfg.1.1 y K hcfg.2.2.2.2.2.1.2.2.1 hN _ hmk
   have hM3 := largeEvenMarking_and_labelAll (S := fun _ => True) (P' := GGRawInnField 3)
     (fun lab hl _ => hraw 3 hp (by norm_num) lab hl) (fun _ _ _ _ _ _ _ => trivial) hM1

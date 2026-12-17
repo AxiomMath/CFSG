@@ -11,7 +11,6 @@ public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -77,7 +76,7 @@ theorem corBA5_map (e : Y ≃* X) {t : Y}
   have htN' : t ∈ N' := ⟨e t, htN, by simp⟩
   have h60' : Nat.card (↥R' ⧸ N'.subgroupOf R') = 60 := (Nat.card_congr eQ.toEquiv).trans h60
   have hext' : IsExtraspecialPGroup 2 N' :=
-    CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv (e.symm.subgroupMap N) hext
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (e.symm.subgroupMap N) hext
   have := hA R' N' (map_mono hNR) hR'U hR't hR'n hR'p hN'n htN' hs' h60' hext'
   rwa [hN', card_map_of_injective e.symm.injective] at this
 
@@ -348,12 +347,12 @@ theorem false_of_list_A5 (hCE : CentralExtInput.{u}) (hIrr : S5.Irr S) (hNo : No
   have htN : tX ∈ NbarM S g t := by
     show (tX : S.O) ∈ Nbar S g t
     rw [htX]
-    exact self_mem_Nbar H ht
+    exact S5.mem_Nbar_self H ht
   have hs' := (quotEquivX haQ t (le_refl (RmodN S g t))).isSimpleGroup
   have h60' := (Nat.card_congr (quotEquivX haQ t (le_refl (RmodN S g t))).toEquiv).trans h60
   have hNM : Nbar S g t ≤ S.Mbar := fun x hx => Rbar_le_Mbar (Nbar_le_Rbar hx)
   have hext : IsExtraspecialPGroup 2 (NbarM S g t) :=
-    CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.subgroupOfEquivOfLe hNM).symm (timmesfeld_8_5 hNo hΩ D hA7)
   have hlt := hA _ _ hNR hRU hRt hRn hRp hNn htN hs' h60' hext
   have hcard : Nat.card (NbarM S g t) = 2 ^ (2 * S.width - 4 * D.m + 1) :=
@@ -410,7 +409,7 @@ theorem false_of_allBad_A5 (hCorB : TimmesfeldCorBInput) (hFacts : CorBListFacts
     refine le_antisymm (inf_le_right.trans
       (Nbar_le_zpowers_of_oddCore H ht ht1 D.isPGroup_Nbar hO3 hKN hKodd hUK)) ?_
     rw [zpowers_le]
-    exact ⟨ht, self_mem_Nbar H ht⟩
+    exact ⟨ht, S5.mem_Nbar_self H ht⟩
   ·
     have hU2 : IsPGroup 2 (normalClosure ({tX} : Set S.Mbar)) := fun u =>
       ⟨1, Subtype.ext (by

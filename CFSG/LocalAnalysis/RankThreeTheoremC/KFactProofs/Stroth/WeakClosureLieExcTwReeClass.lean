@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTwReeData
 public import CFSG.RankThree.PartOne.K128.ReeShape
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTwReeEngine
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -63,7 +64,7 @@ theorem ree_sylow_phi1 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Pri
   have hodd : Odd (p ^ (2 ^ (2 * a + 1) - 1).factorization p) :=
     (hp.odd_of_ne_two (by omega)).pow
   have hmM : ((p ^ (2 ^ (2 * a + 1) - 1).factorization p : ℕ) : ℤ) ∣ 2 ^ (2 * a + 1) - 1 := by
-    have := int_dvd_sub_one' hq1 (Nat.ordProj_dvd (2 ^ (2 * a + 1) - 1) p)
+    have := int_dvd_sub_one hq1 (Nat.ordProj_dvd (2 ^ (2 * a + 1) - 1) p)
     exact_mod_cast this
   obtain ⟨Φ, hΦ, hΦT, hΦF⟩ := torus_hom_m_phi1 (L := AlgebraicClosure K) D.isFrob hodd hmM
   obtain ⟨u₁, u₂, h₁, h₂, hu, hdet⟩ := reeOne_data a
@@ -133,7 +134,7 @@ theorem ree_sylow_phi4 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Pri
       exact (Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd hp).2 hnd)).dvd_of_dvd_mul_left
         h1
     have hmM : ((p ^ e : ℕ) : ℤ) ∣ 2 ^ (2 * a + 1) - 2 ^ (a + 1) + 1 := by
-      exact int_dvd_sub_add_one' hle hdiv |> fun h => by exact_mod_cast h
+      exact int_dvd_sub_add_one hle hdiv |> fun h => by exact_mod_cast h
     obtain ⟨Φ, hΦ, hΦT, hΦF⟩ := torus_hom_m_phi4m (L := AlgebraicClosure K) D.isFrob hodd hmM
     obtain ⟨u₁, u₂, h₁, h₂, hu, hdet⟩ := reeFourM_data a
     exact ree_sylow_of_torus D wPhi4m hp (by omega) hLE Φ hΦ hΦT hΦF hdet h₁ h₂ hu

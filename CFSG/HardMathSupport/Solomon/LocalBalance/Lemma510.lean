@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -137,7 +140,7 @@ theorem exists_isEkIn_of_index_le [Finite G] {B L : Subgroup G} (hB : IsElemAbel
   set A : Subgroup G := (A''.map F'.subtype).map B.subtype with hA
   have hAB : A ≤ B := Subgroup.map_subtype_le _
   refine ⟨A, ⟨hAB, ?_, ?_⟩, ?_⟩
-  · exact isElemAbelian_mono hB hAB
+  · exact LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB hAB
   · rw [hA, Subgroup.card_map_of_injective B.subtype_injective,
       Subgroup.card_map_of_injective F'.subtype_injective, hA'']
   · intro a ha
@@ -291,7 +294,7 @@ theorem map_pCore_le_pCore_of_isSubnormal' {H : Type*} [Group H] (p : ℕ) {X Y 
       apply le_sSup
       refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
       · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+        have hN := Holt.General.NoRelevant.normalizer_le_normalizer_map
           (CFSG.pCore p X) (hYN y.2)
         simpa using (Subgroup.mem_normalizer_iff.mp hN _).mp hl
       · exact (CFSG.pCore_isPGroup.map X.subtype).of_equiv (Subgroup.subgroupOfEquivOfLe hLY).symm
@@ -333,19 +336,6 @@ theorem oPrimePOf_le_of_glaPComponent [Finite G] {X K : Subgroup G} (hK : GLAPCo
   rw [h6] at h3
   exact ⟨Subgroup.inclusion hKX y', h3, rfl⟩
 
-theorem pCore_le_center {Y : Type*} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
-    (hq : CFSG.Open.IsQuasisimple Y) : CFSG.pCore p Y ≤ Subgroup.center Y := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
-      (CFSG.pCore p Y) with h | h
-  · exact h
-  · exfalso
-    have hpg : IsPGroup p (⊤ : Subgroup Y) := h ▸ CFSG.pCore_isPGroup (p := p) (G := Y)
-    have := (hpg.of_equiv Subgroup.topEquiv).isNilpotent
-    have : Group.IsPerfect Y := ⟨hq.1⟩
-    have : Nontrivial Y := CFSG.ComponentClassification.Quasisimple.nontrivial hq
-    exact Group.IsPerfect.not_isSolvable Y inferInstance
-
 theorem mem_GLAPPrimeCore_iff {K : Subgroup G} {p : ℕ} (z : ↥K) :
     z ∈ GLAPPrimeCore p ↥K ↔ (z : G) ∈ GLAPPrimeCoreOf p K := by
   constructor
@@ -360,7 +350,7 @@ theorem mem_oPrimePOf_of_mem_inf [Finite G] {X L J : Subgroup G} (hL : GLAPCompo
   have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hL
   obtain ⟨y', hy', hy'y⟩ := hyL
   have hcen : QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) y' ∈ Subgroup.center (barOf 3 L) :=
-    pCore_le_center hp hq hy'
+    GL83.I243.pCore_le_center hp hq hy'
   refine ⟨⟨y, hyJ⟩, ?_, rfl⟩
   show QuotientGroup.mk' (GLAPPrimeCore 3 ↥J) ⟨y, hyJ⟩ ∈ CFSG.pCore 3 (↥J ⧸ GLAPPrimeCore 3 ↥J)
   refine mem_pCore_of_forall_comm_aux hp fun w => ?_
@@ -390,38 +380,6 @@ theorem isSLThreeEps_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃*
   rcases h with ⟨K, hK, hf, hc, ⟨f⟩⟩ | ⟨K, hK, hf, q, hc, hq, hq8, ⟨f⟩⟩
   · exact Or.inl ⟨K, hK, hf, hc, ⟨e.symm.trans f⟩⟩
   · exact Or.inr ⟨K, hK, hf, q, hc, hq, hq8, ⟨e.symm.trans f⟩⟩
-
-theorem isExtremalType_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsExtremalType Y) : IsExtremalType Y' := by
-  rcases h with ⟨K, hK, hf, hc, ⟨f⟩⟩ | ⟨K, hK, hf, q, hc, hq, hq8, ⟨f⟩⟩
-  · exact Or.inl ⟨K, hK, hf, hc, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨K, hK, hf, q, hc, hq, hq8, ⟨e.symm.trans f⟩⟩
-
-theorem glaPComponent_of_normal_sub [Finite G] {p : ℕ} (hp : p.Prime) {Y M J : Subgroup G}
-    (hYM : Y ≤ M) (hn : (Y.subgroupOf M).Normal) (hJ : GLAPComponent p Y J) :
-    GLAPComponent p M J := by
-  obtain ⟨hJY, hsn, hcomp, hmin⟩ := hJ
-  have hJM : J ≤ M := hJY.trans hYM
-  have hsnM : IsSubnormal J M :=
-    isSubnormal_trans' hsn (IsSubnormal.step hYM hn (IsSubnormal.refl M))
-  refine ⟨hJM, hsnM, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · have := isSubnormal_barX (C := M) p hsnM
-    rwa [barX_self] at this
-  · have e : ↥(barX p Y J) ≃* ↥(barX p M J) :=
-      (quotEquivBarX hp hJY hsn).symm.trans (quotEquivBarX hp hJM hsnM)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hcomp.2.2
-  · intro J' hJ' hJ'sn heq
-    have hJ'J : J' ≤ J := hJ'.le
-    have hsnY : IsSubnormal J' Y := isSubnormal_of_le_of_le hJ'sn (hJ'J.trans hJY) hYM
-    have hcore : J ⊓ GLAPPrimeCoreOf p M ≤ GLAPPrimeCoreOf p Y := by
-      rw [glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsnM]
-      exact glaPPrimeCoreOf_le_of_isSubnormal p hsn
-    refine hmin J' hJ' hsnY ?_
-    show barX p Y J' = barX p Y J
-    refine le_antisymm (barX_mono p hJ'J) ?_
-    refine barX_le_of_forall (hJ'J.trans hJY) (fun k hk => ?_)
-    obtain ⟨j, hj, hjk⟩ := exists_of_barX_le (X := M) (le_of_eq heq.symm) hk (hJM hk)
-    exact ⟨j, hj, hcore ⟨J.mul_mem (J.inv_mem (hJ'J hj)) hk, hjk⟩⟩
 
 
 theorem commutator_mem_core {p : ℕ} {C : Subgroup G} {x y : G} (hx : x ∈ C) (hy : y ∈ C)
@@ -611,7 +569,7 @@ theorem eq_of_isSubnormal_of_quasisimple {Y : Type*} [Group Y] {Q J : Subgroup Y
       · subst hMQ
         have hHQ : H ≤ M := hHM
         have hnorm : (H.subgroupOf M).Normal := hn
-        rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ
+        rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ
           (H.subgroupOf M) with hc | hc
         · left
           intro h hh
@@ -637,19 +595,6 @@ theorem eq_of_isSubnormal_of_quasisimple {Y : Type*} [Group Y] {Q J : Subgroup Y
 
 
 
-theorem glaPComponent_ne_bot {G : Type*} [Group G] {p : ℕ} {X J : Subgroup G} (hJ : GLAPComponent p X J) :
-    J ≠ ⊥ := by
-  intro h
-  have hq := hJ.2.2.1.2.2
-  change CFSG.Open.IsQuasisimple ↥((J.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p X)))
-    at hq
-  rw [h, Subgroup.bot_subgroupOf, Subgroup.map_bot] at hq
-  exact (Subgroup.nontrivial_iff_ne_bot _).1
-    (CFSG.ComponentClassification.Quasisimple.nontrivial hq) rfl
-
-theorem normalizerMonoidHom_coe (L : Subgroup G) (γ : ↥(Subgroup.normalizer (L : Set G))) (l : ↥L) :
-    (L.normalizerMonoidHom γ l : G) = (γ : G) * l * (γ : G)⁻¹ := rfl
-
 theorem map_inf_centralizer_eq_fixSub [Finite G] {L : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (L : Set G)) (hx3 : x ^ 3 = 1) :
     ((L ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf L).map
@@ -673,7 +618,7 @@ theorem map_inf_centralizer_eq_fixSub [Finite G] {L : Subgroup G} {x : G}
       have h1 := (mem_GLAPPrimeCore_iff _).1 hy'
       have h2 : (l : G)⁻¹ * (x * l * x⁻¹) =
           ((((L.normalizerMonoidHom ⟨x, hx⟩ l)⁻¹ * l : ↥L) : G))⁻¹ := by
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_coe]
+        simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.nmh_coe]
         group
       rw [h2]
       exact (GLAPPrimeCoreOf 3 L).inv_mem h1
@@ -719,11 +664,6 @@ theorem isL3Type_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
     · obtain ⟨f⟩ := h; exact Or.inl ⟨e.symm.trans f⟩
     · obtain ⟨f⟩ := h; exact Or.inr ⟨e.symm.trans f⟩
 
-
-omit [Finite G] in
-theorem coprime_ker_subtype (L : Subgroup G) (A : Subgroup ↥L) :
-    Nat.Coprime 3 (Nat.card ↥(A ⊓ (L.subtype).ker)) := by
-  rw [Subgroup.ker_subtype, inf_bot_eq, Subgroup.card_bot]; exact Nat.coprime_one_right _
 
 theorem coprime_ker_mk (L : Subgroup G) (A : Subgroup ↥L) :
     Nat.Coprime 3 (Nat.card ↥(A ⊓ (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L)).ker)) := by
@@ -784,20 +724,13 @@ theorem liftEquiv_apply {L : Subgroup G} (J₁ : Subgroup ↥L) (j : ↥L) (hj :
   rfl
 
 
-omit [Finite G] in
-theorem barAut_pow_three {L : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (L : Set G))
-    (hx3 : x ^ 3 = 1) : (barAut 3 L ⟨x, hx⟩) ^ 3 = 1 := by
-  rw [← map_pow]
-  have : (⟨x, hx⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
-  rw [this, map_one]
-
 theorem amb_nontrivial (g : Gap510_Nontrivial) {X L : Subgroup G} (hL : GLAPComponent 3 X L)
     (hty : IsExtremalType (barOf 3 L) ∨ IsSLThreeEps (barOf 3 L)) {x : G}
     (hx : x ∈ Subgroup.normalizer (L : Set G)) (hx3 : x ^ 3 = 1)
     (hfld : IsFieldAutThree (barAut 3 L ⟨x, hx⟩)) :
     GLAPLayer 3 (L ⊓ Subgroup.centralizer ({x} : Set G)) ≠ ⊥ := by
   have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hL
-  have hne := g (barOf 3 L) hq hty _ (barAut_pow_three hx hx3) hfld
+  have hne := g (barOf 3 L) hq hty _ (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hx hx3) hfld
   obtain ⟨J, hJ⟩ : ∃ J : Subgroup (barOf 3 L), GLAPComponent 3 (fixSub (barAut 3 L ⟨x, hx⟩)) J := by
     by_contra hno
     push Not at hno
@@ -811,7 +744,7 @@ theorem amb_nontrivial (g : Gap510_Nontrivial) {X L : Subgroup G} (hL : GLAPComp
   intro hbot
   have : J₁.map L.subtype ≤ GLAPLayer 3 (L ⊓ Subgroup.centralizer ({x} : Set G)) := le_sSup hJc
   rw [hbot, le_bot_iff] at this
-  exact glaPComponent_ne_bot hJc this
+  exact LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJc this
 
 theorem amb_type (g : Gap510_Type) {X L : Subgroup G} (hL : GLAPComponent 3 X L)
     (hty : IsExtremalType (barOf 3 L) ∨ IsSLThreeEps (barOf 3 L)) {x : G}
@@ -821,7 +754,7 @@ theorem amb_type (g : Gap510_Type) {X L : Subgroup G} (hL : GLAPComponent 3 X L)
   have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hL
   obtain ⟨J₁, hJ₁, rfl⟩ := exists_comp_subgroupOf (inf_le_left : L ⊓ Subgroup.centralizer ({x} : Set G) ≤ L) hJ
   have hc := comp_map_fixSub hx hx3 hJ₁
-  have := g (barOf 3 L) hq hty _ (barAut_pow_three hx hx3) hfld _ hc
+  have := g (barOf 3 L) hq hty _ (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hx hx3) hfld _ hc
   exact isL3Type_of_mulEquiv (liftEquiv J₁).symm this
 
 
@@ -839,11 +772,11 @@ theorem amb_centre (g : Gap510_Centre) {X L : Subgroup G} (hL : GLAPComponent 3 
   obtain ⟨J₁, hJ₁, rfl⟩ := exists_comp_subgroupOf
     (inf_le_left : L ⊓ Subgroup.centralizer ({x} : Set G) ≤ L) hJ
   have hc := comp_map_fixSub hx hx3 hJ₁
-  obtain ⟨hZ1, hZ2⟩ := g (barOf 3 L) hq hty _ (barAut_pow_three hx hx3) hfld _ hc
+  obtain ⟨hZ1, hZ2⟩ := g (barOf 3 L) hq hty _ (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hx hx3) hfld _ hc
   refine ⟨?_, ?_⟩
   · rintro r hr ⟨y, hy, rfl⟩
     have hmem : QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) y ∈ Subgroup.center (barOf 3 L) :=
-      pCore_le_center hp hq hy
+      GL83.I243.pCore_le_center hp hq hy
     obtain ⟨j₁, hj₁, hjy⟩ := hZ1 hmem
     have hn : j₁⁻¹ * y ∈ GLAPPrimeCore 3 ↥L := by
       have := QuotientGroup.eq.1 (show QuotientGroup.mk j₁ = QuotientGroup.mk y from hjy)
@@ -884,7 +817,7 @@ theorem amb_inner (g : Gap510_Inner) {X K : Subgroup G} (hK : GLAPComponent 3 X 
   obtain ⟨J₁, hJ₁, rfl⟩ := exists_comp_subgroupOf
     (inf_le_left : K ⊓ Subgroup.centralizer ({b} : Set G) ≤ K) hJ
   have hc := comp_map_fixSub hb hb3 hJ₁
-  exact ⟨hb, g (barOf 3 K) hq hty _ (barAut_pow_three hb hb3) _ hc
+  exact ⟨hb, g (barOf 3 K) hq hty _ (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hb hb3) _ hc
     (isL3Type_of_mulEquiv (liftEquiv J₁) hJt)⟩
 
 end Lift
@@ -906,14 +839,14 @@ theorem eq_of_glaPComponent_inf_centralizer
   have hLnorm : (L.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).2 le_rfl
   have hLcomp : GLAPComponent 3 N L :=
-    glaPComponent_of_normal_sub hp hLN hLnorm (glaPComponent_of_le hp hL le_rfl hL.1)
+    l28b_T3_component_of_normal hp hLN hLnorm (glaPComponent_of_le hp hL le_rfl hL.1)
   have hsnLN : IsSubnormal L N := hLcomp.2.1
   have hxN' : x ∈ N := hxN
   set ψ : ↥N →* (↥N ⧸ GLAPPrimeCore 3 ↥N) := QuotientGroup.mk' (GLAPPrimeCore 3 ↥N) with hψ
   set K'' : Subgroup (↥N ⧸ GLAPPrimeCore 3 ↥N) := barX 3 N L with hK''
   set x' : ↥N ⧸ GLAPPrimeCore 3 ↥N := ψ ⟨x, hxN'⟩ with hx'
   have hq : CFSG.Open.IsQuasisimple ↥K'' := hLcomp.2.2.1.2.2
-  have hKg : CFSG.Open.IsKGroup ↥K'' := isKGroup_subgroup' (isKGroup_quotient' hNK _) K''
+  have hKg : CFSG.Open.IsKGroup ↥K'' := Open.IsKGroup.subgroup (Open.IsKGroup.quotient hNK _) K''
   have hKty : IsExtremalType ↥K'' ∨ IsSLThreeEps ↥K'' := by
     have e := quotEquivBarX hp hLN hsnLN
     rcases hty with h | h
@@ -943,9 +876,9 @@ theorem eq_of_glaPComponent_inf_centralizer
         inf_eq_left.2 hK
       rw [hĈ] at h₁ h₂
       rw [eq_of_isSubnormal_of_quasisimple hq h₁.2.1 (glaPComponent_perfect h₁)
-        (glaPComponent_ne_bot h₁),
+        (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot h₁),
         eq_of_isSubnormal_of_quasisimple hq h₂.2.1 (glaPComponent_perfect h₂)
-        (glaPComponent_ne_bot h₂)]
+        (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot h₂)]
     · have hx'p : K'' ≤ Subgroup.centralizer ({x' ^ 3} : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) := by
         rw [hx'3]
         intro k _
@@ -955,15 +888,15 @@ theorem eq_of_glaPComponent_inf_centralizer
         have : J₁ ≤ GLAPLayer 3 (K'' ⊓ Subgroup.centralizer ({x'} : Set (↥N ⧸ GLAPPrimeCore 3 ↥N))) :=
           le_sSup h₁
         rw [hbot, le_bot_iff] at this
-        exact glaPComponent_ne_bot h₁ this
+        exact LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot h₁ this
       · set Ĉ := K'' ⊓ Subgroup.centralizer ({x'} : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) with hĈ
         have hJQ : ∀ J₁ : Subgroup (↥N ⧸ GLAPPrimeCore 3 ↥N), GLAPComponent 3 Ĉ J₁ →
             J₁ = GLAPLayer 3 Ĉ := by
           intro J₁ h₁
           have hle : J₁ ≤ GLAPLayer 3 Ĉ := le_sSup h₁
           have hQC : GLAPLayer 3 Ĉ ≤ Ĉ := sSup_le fun A hA => hA.1
-          exact eq_of_isSubnormal_of_quasisimple hQ (isSubnormal_of_le_of_le h₁.2.1 hle hQC)
-            (glaPComponent_perfect h₁) (glaPComponent_ne_bot h₁)
+          exact eq_of_isSubnormal_of_quasisimple hQ (Quasithin.A3.subnormal_of_le_of_le h₁.2.1 hle hQC)
+            (glaPComponent_perfect h₁) (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot h₁)
         rw [hJQ J₁ h₁, hJQ J₂ h₂]
   set A : Subgroup ↥N := (L ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf N with hA
   have hLxN : L ⊓ Subgroup.centralizer ({x} : Set G) ≤ N := inf_le_left.trans hLN
@@ -1002,7 +935,7 @@ theorem type_of_ext_quot (h61 : Input6_1) {X L : Subgroup G}
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hL
   have hZeq : Subgroup.center (barOf 3 L) = CFSG.pCore 3 (barOf 3 L) := by
-    refine le_antisymm ?_ (pCore_le_center hp hq)
+    refine le_antisymm ?_ (GL83.I243.pCore_le_center hp hq)
     intro z hz
     refine mem_pCore_of_forall_comm_aux hp fun w => ?_
     exact (Subgroup.mem_center_iff.1 hz w)
@@ -1046,8 +979,8 @@ theorem glaPComponent_inf_centralizer {C L : Subgroup G} (hL : GLAPComponent 3 C
     refine Subgroup.mem_normalizer_fintype fun n hn => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 (hCN hg.1) n).1 hn.1
     · exact Cx.mul_mem (Cx.mul_mem hg.2 hn.2) (Cx.inv_mem hg.2)
-  exact glaPComponent_of_normal_sub hp (inf_le_inf_right _ hΛC) h2
-    (glaPComponent_of_normal_sub hp (inf_le_inf_right _ hLΛ) h1 hJ)
+  exact l28b_T3_component_of_normal hp (inf_le_inf_right _ hΛC) h2
+    (l28b_T3_component_of_normal hp (inf_le_inf_right _ hLΛ) h1 hJ)
 
 omit [Finite G] in
 theorem isCompLocallyBalanced_mono {p k : ℕ} {B D L : Subgroup G} (hDB : D ≤ B)
@@ -1112,7 +1045,7 @@ theorem part_i (h31 : Lemma31) (h59 : Lemma59) (h1910 : Input19_10) (h191 : Inpu
   ·
     have hBel : IsElemAbelian 3 B := hB.1.1
     set C : Subgroup G := Subgroup.centralizer ({b} : Set G) with hCdef
-    have hBC : B ≤ C := le_centralizer_of_mem hBel hb
+    have hBC : B ≤ C := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb
     have hCne : C ≠ ⊤ := centralizer_ne_top_of_simple hS.nonabelian hb1
     have hrk : GLATwoLocalRank 3 ↥C ≤ CFSG.Open.pRank 3 B :=
       (glaTwoLocalRank_subgroup_le hp C).trans (hS.rank_eq.le.trans (hS.le_pRank' hB1))
@@ -1122,7 +1055,7 @@ theorem part_i (h31 : Lemma31) (h59 : Lemma59) (h1910 : Input19_10) (h191 : Inpu
     have hDb : b ∈ Subgroup.centralizer (D : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact elemAbelian_comm hBel (hDB hd) hb
+      exact StandardType.a8nr_comm_of_mem hBel (hDB hd) hb
     obtain ⟨hnorm, hmain⟩ := h191 G hS.nonabelian hS.kProper 3 hp 2 (by norm_num) D hDel hDcard b
       hDb hb1 (hBel.2 b hb)
     have hX := hnorm L hLC
@@ -1165,7 +1098,7 @@ theorem part_iii (h56 : Lemma56) (h7 : Input7_L3Aut) {m : ℕ} (hS : GLStanding 
   have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hL.1
   have hBel' : IsElemAbelian 3 (B ⊓ Subgroup.normalizer (L : Set G)) := by
     rw [inf_eq_left.2 hBN]; exact hBel
-  have hE : IsElemAbelian 3 (autBar 3 B L) := isElemAbelian_map (isElemAbelian_subgroupOf hBel') _
+  have hE : IsElemAbelian 3 (autBar 3 B L) := SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hBel') _
   obtain ⟨F, hFE, hidx, hF⟩ := h7 (barOf 3 L) hq hty (autBar 3 B L) hE
   have hcard : Nat.card B = 3 ^ 4 := by
     have := hS.card_eq hB1
@@ -1200,8 +1133,8 @@ theorem part_iv (h53 : Lemma53) (h56 : Lemma56) (i183 : UniquenessMaximal.Input1
   have hty : IsExtremalType (barOf 3 L) ∨ IsSLThreeEps (barOf 3 L) := hi b hb hb1 L hL
   have hx3 : x ^ 3 = 1 := hBel.2 x hx
   have hb3 : b ^ 3 = 1 := hBel.2 b hb
-  have hxCb : x ∈ Cb := le_centralizer_of_mem hBel hb hx
-  have hbCx : b ∈ Cx := le_centralizer_of_mem hBel hx hb
+  have hxCb : x ∈ Cb := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb hx
+  have hbCx : b ∈ Cx := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hx hb
   obtain ⟨hxNL, hfa⟩ := hfld
   have hne := amb_nontrivial g1 hLC hty hxNL hx3 hfa
   obtain ⟨J, hJ⟩ : ∃ J : Subgroup G, GLAPComponent 3 (L ⊓ Cx) J := by
@@ -1216,7 +1149,7 @@ theorem part_iv (h53 : Lemma53) (h56 : Lemma56) (i183 : UniquenessMaximal.Input1
     intro htop
     have hnorm : L.Normal := Subgroup.normalizer_eq_top_iff.mp htop
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal L with h | h
-    · exact glaPComponent_ne_bot hLC h
+    · exact LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hLC h
     · apply hCbne
       rw [← top_le_iff, ← h]
       exact hLC.1
@@ -1248,7 +1181,7 @@ theorem part_iv (h53 : Lemma53) (h56 : Lemma56) (i183 : UniquenessMaximal.Input1
     obtain ⟨-, hZ2⟩ := amb_centre g3 hK htyK hbN hb3 hfieldK.2 hJK'
     rintro r ⟨hrB, hrO⟩
     have hrL : r ∈ L := by obtain ⟨y, -, rfl⟩ := hrO; exact y.2
-    have hrCx : r ∈ Cx := le_centralizer_of_mem hBel hx hrB
+    have hrCx : r ∈ Cx := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hx hrB
     have hr3 : r ^ 3 = 1 := hBel.2 r hrB
     obtain ⟨j, hjJ, n, hnD, hrjn⟩ := hZ1 r ⟨hrL, hrCx⟩ hrO
     set D : Subgroup G := GLAPPrimeCoreOf 3 L ⊓ Cx with hD
@@ -1306,3 +1239,22 @@ theorem lemma510_of_inputs (h53 : Lemma53) (h56 : Lemma56) (h59 : Lemma59) (h31 
   exact Lemma510Ns.part_iv h53 h56 i183 i145 g1 g2 g3 g4 hS hC hB hi hb hb1 hL hx hx1 hfld
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns
+set_option linter.unusedSectionVars false
+
+public theorem d4_fixSub_conj_eq_centralizer {T : Type*} [Group T] (u : T) :
+    fixSub (MulAut.conj u) = Subgroup.centralizer ({u} : Set T) := by
+  ext y
+  rw [mem_fixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
+  constructor
+  · intro h
+    exact (mul_inv_eq_iff_eq_mul.1 h).symm
+  · intro h
+    exact mul_inv_eq_iff_eq_mul.2 h.symm
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSzArith
 public import CFSG.Quasithin.EmptyFaithful.S146zQArith
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,7 +28,7 @@ theorem normal_of_isSz_of_not_mem_conjSetOf {D : Data G} {L L' J : Subgroup G}
   have hJM : J ≤ D.M := s13_le_of_mem_calC hJ
   have hJneL : J ≠ L := by
     intro h
-    exact hJL (by rw [h]; exact self_mem_conjSetOf D.M L)
+    exact hJL (by rw [h]; exact PartOne.Section8.mem_conjSetOf_self D.M L)
   have hJneL' : J ≠ L' := by
     intro h
     exact hJL (by rw [h]; exact c.hL'conj)
@@ -40,7 +41,7 @@ theorem normal_of_isSz_of_not_mem_conjSetOf {D : Data G} {L L' J : Subgroup G}
   suffices h : D.M ≤ Subgroup.normalizer (J : Set G) by
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hJM).2 h
   by_contra hnot
-  obtain ⟨y, hyM, hyN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hyM, hyN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   set K : Subgroup G := CFSG.Quasithin.conjSubgroup J y⁻¹ with hKdef
   have hKmap : K = J.map (MulAut.conj y).toMonoidHom := by
     rw [hKdef, CFSG.Quasithin.conjSubgroup]
@@ -63,7 +64,7 @@ theorem normal_of_isSz_of_not_mem_conjSetOf {D : Data G} {L L' J : Subgroup G}
     rw [hJeq, CFSG.Quasithin.conjSubgroup, hKm, uc22p22d_map_conj_map_conj]
   have hKneL : K ≠ L := by
     intro h
-    exact hKnotconj (by rw [h]; exact self_mem_conjSetOf D.M L)
+    exact hKnotconj (by rw [h]; exact PartOne.Section8.mem_conjSetOf_self D.M L)
   have hKneL' : K ≠ L' := by
     intro h
     exact hKnotconj (by rw [h]; exact c.hL'conj)
@@ -83,7 +84,7 @@ theorem normal_of_isSz_of_not_mem_conjSetOf {D : Data G} {L L' J : Subgroup G}
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
       exact hcomm a ha x hx)).trans_eq
-      (CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center hZA))
+      (inf_centralizer_eq_bot_of_center_eq_bot hZA))
   have hAge : 1 ≤ CFSG.Open.pRank 5 (barImage D.M J) :=
     s13_one_le_pRank_of_dvd (barImage D.M J) Nat.prime_five
       (by rw [← Nat.card_congr eJ.toEquiv]; exact h5bar)
@@ -114,7 +115,7 @@ theorem false_of_not_mem_conjSetOf {D : Data G} {V₀ V : Subgroup G} {L L' J : 
     (hJ : J ∈ calC D.M) (hJL : J ∉ conjSetOf D.M L) : False := by
   have hJneL : J ≠ L := by
     intro h
-    exact hJL (by rw [h]; exact self_mem_conjSetOf D.M L)
+    exact hJL (by rw [h]; exact PartOne.Section8.mem_conjSetOf_self D.M L)
   have hJneL' : J ≠ L' := by
     intro h
     exact hJL (by rw [h]; exact c.hL'conj)

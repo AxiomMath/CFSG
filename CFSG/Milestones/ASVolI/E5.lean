@@ -10,6 +10,9 @@ import CFSG.Quasithin.Background.RonanE52
 import CFSG.Quasithin.Background.RonanE53
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -108,8 +111,8 @@ private theorem e54_mem_gf {Q Q' : Type} [Group Q] [Group Q'] (ψ : Q ≃* Q') {
 private theorem e54_pRank_top {Q Q' : Type} [Group Q] [Group Q'] [Finite Q] [Finite Q']
     (ψ : Q ≃* Q') :
     CFSG.Open.pRank 2 (⊤ : Subgroup Q) = CFSG.Open.pRank 2 (⊤ : Subgroup Q') := by
-  rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank 2 (⊤ : Subgroup Q),
-    ← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank 2 (⊤ : Subgroup Q')]
+  rw [← SectionRank.pRank_coe_eq_openPRank 2 (⊤ : Subgroup Q),
+    ← SectionRank.pRank_coe_eq_openPRank 2 (⊤ : Subgroup Q')]
   exact CFSG.pRank_congr_of_mulEquiv
     ((Subgroup.topEquiv (G := Q)).trans (ψ.trans (Subgroup.topEquiv (G := Q')).symm)) 2
 
@@ -158,18 +161,11 @@ private theorem e55_card_pow {G : Type} [Group G] [Finite G] {E : Subgroup G}
   have : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x.1 x.2)⟩
   exact (IsPGroup.iff_card (p := 2)).mp this
 
-private theorem e55_card_le_two_pow {G : Type} [Group G] [Finite G] {E H : Subgroup G}
-    (hEH : E ≤ H) (hE : IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ CFSG.Open.pRank 2 H := by
-  obtain ⟨k, hk⟩ := e55_card_pow hE
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num)
-    (CFSG.SectionRank.le_pRank (by norm_num : 1 < 2) hEH hE hk)
-
 set_option linter.unusedVariables false in
 theorem as_E_5_5 : E_5_5 := by
   intro G _ _ _ Q V _ _ j hV hyp
   have hVea : IsElemAbelian 2 V :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hV (CFSG.Quasithin.B2F.isElemAbelian_omegaOneCenterOf Q)
+    Fan86.Sigma3.elem_mono hV (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q)
   have hVQ : ∀ v ∈ V, ∀ q ∈ Q, v * q = q * v := by
     intro v hv q hq
     have hvc : v ∈ centerOf Q := by
@@ -184,7 +180,7 @@ theorem as_E_5_5 : E_5_5 := by
   by_contra hAQ
   set Ab : Subgroup (G ⧸ Q) := A.map (QuotientGroup.mk' Q) with hAbdef
   have hAbea : IsElemAbelian 2 Ab :=
-    CFSG.Quasithin.E1.isElemAbelian_map' (QuotientGroup.mk' Q) hAea
+    SignalizerFunctorTheorem.Quadratic.lift_elem_map (QuotientGroup.mk' Q) hAea
   have hAbne : Ab ≠ ⊥ := by
     intro h
     apply hAQ
@@ -207,7 +203,7 @@ theorem as_E_5_5 : E_5_5 := by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       obtain ⟨a, ha, q, hq, rfl⟩ := hdec y hy
-      have hax : a * x = x * a := CFSG.Quasithin.B2F.isElemAbelian_comm hAea ha hxAQ.1
+      have hax : a * x = x * a := LocalAnalysis.RankThreeTheoremC.parity_comm hAea ha hxAQ.1
       have hxq : x * q = q * x := hVQ x hxV q hq
       calc a * q * x = a * (q * x) := by group
         _ = a * (x * q) := by rw [hxq]
@@ -232,13 +228,13 @@ theorem as_E_5_5 : E_5_5 := by
     rw [hρ, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk] at hyp'
   have hBea : IsElemAbelian 2 (V ⊔ (A ⊓ Q)) :=
-    B2F.isElemAbelian_sup_of_commute hVea (CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hAea)
+    B2F.isElemAbelian_sup_of_commute hVea (Fan86.Sigma3.elem_mono inf_le_left hAea)
       hcomm
   have hBle : Nat.card ↥(V ⊔ (A ⊓ Q)) ≤ 2 ^ CFSG.Open.pRank 2 (⊤ : Subgroup G) :=
-    e55_card_le_two_pow le_top hBea
+    VolI.E54.card_le_two_pow_pRank_of_le le_top hBea
   have hprod : Nat.card ↥(V ⊔ (A ⊓ Q)) * Nat.card ↥(V ⊓ (A ⊓ Q)) =
       Nat.card V * Nat.card ↥(A ⊓ Q) :=
-    B2F.card_sup_mul_card_inf_of_commute hcomm
+    card_sup_mul_card_inf_of_comm hcomm
   have hKpos : 0 < Nat.card ↥(A ⊓ Q) := Nat.card_pos
   have hVKle : Nat.card V ≤ 2 ^ ρ * 2 ^ j * Nat.card ↥(V ⊓ (A ⊓ Q)) := by
     have h1 : Nat.card V * Nat.card ↥(A ⊓ Q) ≤

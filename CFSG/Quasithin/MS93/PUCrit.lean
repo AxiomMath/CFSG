@@ -13,17 +13,12 @@ universe u
 
 variable {G : Type u} [Group G] {T M : Subgroup G} (hTM : T ≤ M)
 
-theorem PU.omegaOneCenterOf_le_centerOf (K : Subgroup G) :
-    omegaOneCenterOf K ≤ centerOf K := by
-  rw [omegaOneCenterOf, omegaOneOf, Subgroup.closure_le]
-  exact fun _ hx => hx.1
-
 include hTM in
 theorem PU.omegaOneCenterOf_le_pCoreOf (hO : pCoreOf 2 M ≤ T) (hC : CharTwo M) :
     omegaOneCenterOf T ≤ pCoreOf 2 M := by
   refine le_trans ?_ hC
   intro z hz
-  have hzc := PU.omegaOneCenterOf_le_centerOf T hz
+  have hzc := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz
   refine ⟨hTM hzc.1, Subgroup.mem_centralizer_iff.2 fun p hp => ?_⟩
   exact Subgroup.mem_centralizer_iff.1 hzc.2 p (hO hp)
 
@@ -79,7 +74,7 @@ theorem puAmalgam.critDist_pos [Finite G] (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
       le_iSup₂ (f := fun ρ (_ : ρ ∈ (puAmalgam hTM).treeGraph.neighborSet (baseA _)) =>
         ZH (puAmalgam hTM) ρ) (baseB _) (adj_baseA_baseB _)
     rw [hbot, le_bot_iff, puAmalgam.zh_baseB,
-      imM_eq_bot_iff hTM ((PU.omegaOneCenterOf_le T).trans hTM)] at hZH
+      imM_eq_bot_iff hTM ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T).trans hTM)] at hZH
     exact PU.omegaOneCenterOf_ne_bot hT hT1 hZH
   have h0 : 0 ∉ {n | ∃ α α' : Vtx (puAmalgam hTM), IsMVtx _ α ∧
       (puAmalgam hTM).treeGraph.dist α α' = n ∧ ¬ ZM _ α ≤ Qv _ α'} := by

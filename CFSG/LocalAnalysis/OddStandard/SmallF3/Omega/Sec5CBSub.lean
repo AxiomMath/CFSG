@@ -1,23 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CDVec
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Equiv
-
-theorem sec5cb_alt_two_trans {i j a b : Fin 6} (hij : i ≠ j) (hab : a ≠ b) :
-    ∃ σ ∈ alternatingGroup (Fin 6), σ i = a ∧ σ j = b := by
-  have h4 : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin 6)) (Fin 6) 4 := by
-    have h := alternatingGroup.isMultiplyPretransitive (Fin 6)
-    simpa using h
-  have h2 : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin 6)) (Fin 6) 2 :=
-    MulAction.isMultiplyPretransitive_of_le (G := alternatingGroup (Fin 6)) (α := Fin 6)
-      (m := 2) (n := 4) (by norm_num) (by simp)
-  obtain ⟨g, hg1, hg2⟩ := (MulAction.is_two_pretransitive_iff.mp h2) hij hab
-  exact ⟨g, g.2, hg1, hg2⟩
 
 theorem sec5cb_alt_trans (j k : Fin 6) : ∃ σ ∈ alternatingGroup (Fin 6), σ j = k := by
   obtain ⟨j', hj'⟩ : ∃ j' : Fin 6, j' ≠ j := by
@@ -28,7 +18,7 @@ theorem sec5cb_alt_trans (j k : Fin 6) : ∃ σ ∈ alternatingGroup (Fin 6), σ
     by_cases h : k = 0
     · exact ⟨1, by rw [h]; decide⟩
     · exact ⟨0, fun h0 => h h0.symm⟩
-  obtain ⟨σ, hσ, h1, -⟩ := sec5cb_alt_two_trans (Ne.symm hj') (Ne.symm hk')
+  obtain ⟨σ, hσ, h1, -⟩ := alt6_two_transitive (Ne.symm hj') (Ne.symm hk')
   exact ⟨σ, hσ, h1⟩
 
 theorem sec5cb_inv_all (W : AddSubmonoid (Fin 6 → ZMod 2))
@@ -67,7 +57,7 @@ theorem sec5cb_inv_ones_of_pair (W : AddSubmonoid (Fin 6 → ZMod 2))
   have hp : ∀ a b : Fin 6, a ≠ b →
       (Pi.single a 1 + Pi.single b 1 : Fin 6 → ZMod 2) ∈ W := by
     intro a b hab
-    obtain ⟨σ, hσ, h1, h2⟩ := sec5cb_alt_two_trans hij hab
+    obtain ⟨σ, hσ, h1, h2⟩ := alt6_two_transitive hij hab
     have := hW σ hσ _ h
     rwa [sec5c_permVec_add, sec5c_permVec_single, sec5c_permVec_single, h1, h2] at this
   rw [← sec5cb_pairs_sum]

@@ -55,7 +55,7 @@ theorem normCenEnumCheck_spec {n m size sizeE : ℕ} (hn : n < 2 ^ 32) {g gE : A
     have := hsub x hx
     rw [Array.any_eq_true'] at this
     obtain ⟨x', hx', hxx'⟩ := this
-    have heq : tp n x = tp n x' := (tblEq_iff_eq (hgens x hx) (hggens x' hx')).1 hxx'
+    have heq : tp n x = tp n x' := (KS.Tbl.tblEq_iff_eq (hgens x hx) (hggens x' hx')).1 hxx'
     rw [SetLike.mem_coe, heq]
     exact subset_closure ⟨x', hx', rfl⟩
   refine ⟨hle, ?_, ?_, ?_, ?_, ?_, hcTrep, ?_⟩
@@ -78,7 +78,7 @@ theorem normCenEnumCheck_spec {n m size sizeE : ℕ} (hn : n < 2 ^ 32) {g gE : A
         rw [Bool.and_eq_true] at h2
         obtain ⟨y', hy', hyy'⟩ := Array.any_eq_true'.1 h2.1
         obtain ⟨hy'rep, hy'mem⟩ := hEs.rep_mem hy'
-        have hq := (tblEq_iff_eq (Rep.compT (hggens x hx) hrep)
+        have hq := (KS.Tbl.tblEq_iff_eq (Rep.compT (hggens x hx) hrep)
           (Rep.compT hy'rep (hggens x hx))).1 hyy'
         have : tp n x * y * (tp n x)⁻¹ = tablePerm n y' := by
           rw [hq, mul_inv_cancel_right]
@@ -90,7 +90,7 @@ theorem normCenEnumCheck_spec {n m size sizeE : ℕ} (hn : n < 2 ^ 32) {g gE : A
         rw [Bool.and_eq_true] at h2
         obtain ⟨y'', hy'', hyy''⟩ := Array.any_eq_true'.1 h2.2
         obtain ⟨hy''rep, hy''mem⟩ := hEs.rep_mem hy''
-        have hq := (tblEq_iff_eq (Rep.compT hrep1 (hggens x hx))
+        have hq := (KS.Tbl.tblEq_iff_eq (Rep.compT hrep1 (hggens x hx))
           (Rep.compT (hggens x hx) hy''rep)).1 hyy''
         have h3 : y = tablePerm n y'' := by
           have : tp n x * y = tp n x * tablePerm n y'' := by
@@ -120,7 +120,7 @@ theorem normCenEnumCheck_spec {n m size sizeE : ℕ} (hn : n < 2 ^ 32) {g gE : A
     rw [hall, Bool.not_true, Bool.false_or, Array.any_eq_true'] at h2
     obtain ⟨y, hy, hTy⟩ := h2
     obtain ⟨hyrep, hymem⟩ := hEs.rep_mem hy
-    have := (tblEq_iff_eq hrep hyrep).1 hTy
+    have := (KS.Tbl.tblEq_iff_eq hrep hyrep).1 hTy
     rw [this]
     exact hymem
   ·
@@ -137,11 +137,11 @@ theorem normCenEnumCheck_spec {n m size sizeE : ℕ} (hn : n < 2 ^ 32) {g gE : A
     · left
       exact (tblEq_idT_iff hn hrep).1 h2
     · right
-      exact (tblEq_iff_eq hrep hcTrep).1 h2
+      exact (KS.Tbl.tblEq_iff_eq hrep hcTrep).1 h2
   ·
     obtain ⟨y, hy, hcy⟩ := Array.any_eq_true'.1 hcTE
     obtain ⟨hyrep, hymem⟩ := hEs.rep_mem hy
-    have := (tblEq_iff_eq hcTrep hyrep).1 hcy
+    have := (KS.Tbl.tblEq_iff_eq hcTrep hyrep).1 hcy
     rw [this]
     exact hymem
 

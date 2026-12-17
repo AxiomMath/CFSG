@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL3T54
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8YGamModel
 public import CFSG.ClassicalInvolution.Q3.Sec13AE5Model
 public import CFSG.ClassicalInvolution.Q3.TL3T37
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +67,7 @@ private theorem mkQ_embed_w0_eq_vbar (ι : Fin 4 ↪ Fin 5) :
 
 private theorem vbar_pairVec_mul_self {n : ℕ} (i j : Fin n) :
     TL4.vbar n (TL4.pairVec i j) * TL4.vbar n (TL4.pairVec i j) = 1 := by
-  rw [← TL4.vbar_add, TL4.add_self_vec, TL4.vbar_zero]
+  rw [← TL4.vbar_add, inv_add_self_fin, TL4.vbar_zero]
 
 private theorem a_eq_vbar_pairVec (p : Fin 5) (ι : Fin 4 ↪ Fin 5)
     (hι : ∀ y, y ∈ Set.range ι ↔ y ≠ p) (q r : Fin 5) (hqr : q ≠ r)
@@ -100,7 +103,7 @@ private theorem a_eq_vbar_pairVec (p : Fin 5) (ι : Fin 4 ↪ Fin 5)
         TC.Thin.indv ({ι 0, ι 1} : Finset (Fin 5))
       = TC.Thin.indv {q, r} + (TC.Thin.indv ({ι 0, ι 1} : Finset (Fin 5)) +
         TC.Thin.indv ({ι 0, ι 1} : Finset (Fin 5))) := by abel
-    _ = TC.Thin.indv {q, r} := by rw [TL4.add_self_vec, add_zero]
+    _ = TC.Thin.indv {q, r} := by rw [inv_add_self_fin, add_zero]
 
 
 private theorem pow_three_eq_one (s : AEQ 5) (hs : s ∈ (aeSub 5).map (mkQ 5))
@@ -238,7 +241,7 @@ private theorem sigma_facts (p : Fin 5) (ι : Fin 4 ↪ Fin 5)
     rw [← map_pow, hspow, map_one]
   have hσ1 : σ ≠ 1 := by
     intro h
-    have hss : s * s = 1 := TL4.mul_self_of_permBar_eq_one (by
+    have hss : s * s = 1 := Sec13.endH_mul_self_of_permBar (by
       show TL4.permBar 5 s = 1
       exact h)
     have : s = 1 := by
@@ -323,7 +326,7 @@ private theorem all_pairVec_mem (N : Subgroup (AEQ 5))
     (hxyn : TL4.vbar 5 (TL4.pairVec x y) ∈ N) :
     ∀ u v : Fin 5, u ≠ v → TL4.vbar 5 (TL4.pairVec u v) ∈ N := by
   intro u v huv
-  obtain ⟨g, hg1, hg2⟩ := CFSG.ClassicalInvolution.Q3.Sec13.A5.exists_two_trans x y u v hxy huv
+  obtain ⟨g, hg1, hg2⟩ := exists_two_trans x y u v hxy huv
   have hgA : mkQ 5 (Wr.ofPerm (g : Equiv.Perm (Fin 5))) ∈ (aeSub 5).map (mkQ 5) :=
     TC.Thin.mem_aeModel_ofPerm g.2
   have hconj := hNn _ hgA _ hxyn
@@ -624,11 +627,11 @@ theorem caseB_model_gen (p : Fin 5) (ι : Fin 4 ↪ Fin 5) (hι : ∀ y, y ∈ S
     have hτ2_mem : τ2 ∈ G := Subgroup.subset_closure (by simp)
     have hh_mem : h ∈ G := Subgroup.subset_closure (by simp)
     have hτ1A : τ1 ∈ alternatingGroup (Fin 5) :=
-      CFSG.ClassicalInvolution.Q3.AE.Block4.swap_mul_swap_mem hpι0 h01
+      swap_mul_swap_mem hpι0 h01
     have hτ2A : τ2 ∈ alternatingGroup (Fin 5) :=
-      CFSG.ClassicalInvolution.Q3.AE.Block4.swap_mul_swap_mem ht0 h01
+      swap_mul_swap_mem ht0 h01
     have hhA : h ∈ alternatingGroup (Fin 5) :=
-      CFSG.ClassicalInvolution.Q3.AE.Block4.swap_mul_swap_mem hqr h01
+      swap_mul_swap_mem hqr h01
     have hg1 : mkQ 5 (Wr.ofPerm τ1) ∈ H := by
       rw [hH, ha]
       refine Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
@@ -726,7 +729,7 @@ theorem caseB_model_gen (p : Fin 5) (ι : Fin 4 ↪ Fin 5) (hι : ∀ y, y ∈ S
     have hx_eq : mkQ 5 w = TL4.vbar 5 w.vec * mkQ 5 (Wr.ofPerm w.perm) := by
       rw [TL4.vbar, ← map_mul]
       congr 1
-      exact TL4.eq_ofVec_mul_ofPerm w
+      exact TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm w
     rw [hx_eq]
     exact H.mul_mem (hvbar_H w.vec hwvec) hwpermH
 

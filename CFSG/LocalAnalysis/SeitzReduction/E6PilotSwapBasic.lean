@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLiftLift
 import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,25 +17,6 @@ open scoped commutatorElement
 section Commute
 
 variable {G : Type*} [Group G]
-
-theorem swapExists_mul_of_mem_sup {A B : Subgroup G} (hAB : B ≤ centralizer (A : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b :=
-  CFSG.ComponentClassification.M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute
-    (fun a ha _ hb => mem_centralizer_iff.1 (hAB hb) a ha) hx
-
-theorem swapCommutatorElement_mul_left {x y z : G} (hz : Commute z y) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [hz.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem swapCommutatorElement_mul_right {x y z : G} (hz : Commute z x) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [hz.inv_right.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem swapCommutatorElement_mul_mul {a a' b b' : G} (h1 : Commute a b') (h2 : Commute a' b)
     (h3 : Commute a b) (h4 : Commute a' b') :
@@ -56,13 +40,13 @@ theorem swapCommutator_sup_le {A B : Subgroup G} (hAB : B ≤ centralizer (A : S
     ⁅A ⊔ B, A ⊔ B⁆ ≤ ⁅A, A⁆ ⊔ ⁅B, B⁆ := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := swapExists_mul_of_mem_sup hAB hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := swapExists_mul_of_mem_sup hAB hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB hx
+  obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB hy
   have hc : ∀ c ∈ A, ∀ d ∈ B, Commute c d := fun c hc d hd => mem_centralizer_iff.1 (hAB hd) c hc
   rw [swapCommutatorElement_mul_mul (hc a ha b' hb') (hc a' ha' b hb) (hc a ha b hb)
     (hc a' ha' b' hb')]
-  exact mul_mem (mem_sup_left (commutator_mem_commutator ha ha'))
-    (mem_sup_right (commutator_mem_commutator hb hb'))
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator ha ha'))
+    (Subgroup.mem_sup_right (commutator_mem_commutator hb hb'))
 
 theorem swapCommutator_eq_bot_of_le_centralizer {Z : Subgroup G}
     (hZ : Z ≤ centralizer (Z : Set G)) : ⁅Z, Z⁆ = ⊥ :=
@@ -124,8 +108,8 @@ theorem swapMem_centralizer_of_perfect {P Z : Subgroup G} (hP : ⁅P, P⁆ = P)
       have e : c * ⁅x, y⁆ * c⁻¹ = ⁅c * x * c⁻¹, c * y * c⁻¹⁆ := by
         simp only [commutatorElement_def]
         group
-      rw [e, hcx, hcy, swapCommutatorElement_mul_left (hzy'.mul_right hzz'),
-        swapCommutatorElement_mul_right hz'x]
+      rw [e, hcx, hcy, Quasithin.F112R.St84.commutatorElement_mul_left_of_commute (hzy'.mul_right hzz'),
+        Walter.commutatorElement_mul_right_of_commute hz'x]
     calc ⁅x, y⁆ * c = c * ⁅x, y⁆ * c⁻¹ * c := by rw [key]
       _ = c * ⁅x, y⁆ := by group
   rw [mem_centralizer_iff]
@@ -184,11 +168,11 @@ theorem swapLe_of_inf_le_centralizer {F F₂ F' : Subgroup G} (h₂ : F₂ ≤ c
         hc2 (commutator_mem_commutator (inv_mem hx) hc)⟩
   have hF'le : F' ≤ F ⊔ (F₂ ⊓ centralizer (F₂ : Set G)) := by
     intro c hc
-    obtain ⟨a, ha, b, hb, rfl⟩ := swapExists_mul_of_mem_sup h₂ (hF'M hc)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer h₂ (hF'M hc)
     have hb' : b ∈ centralizer (F₂ : Set G) := by
       have := mul_mem (inv_mem (hF₂c ha)) (hcen hc)
       rwa [inv_mul_cancel_left] at this
-    exact mul_mem (mem_sup_left ha) (mem_sup_right ⟨hb, hb'⟩)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ⟨hb, hb'⟩)
   refine swapPerfect_le_of_le_sup_central (inf_le_left.trans h₂) (fun z hz => ?_)
     (CFSG.Quasithin.A3.commutator_self_le F) hF' hF'le
   exact mem_centralizer_iff.2 fun w hw => (mem_centralizer_iff.1 hz.2 w hw.1)

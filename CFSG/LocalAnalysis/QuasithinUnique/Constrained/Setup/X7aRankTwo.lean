@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Sub
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Rank
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -298,7 +299,7 @@ theorem standard_transvection_rank_ge_two {f : ℕ} (hf : 2 ≤ f) (hF : Fintype
       Nat.card_congr (Equiv.subtypeEquivRight hfix)
     have hfin : Module.Finite (ZMod 2) Y := Module.Finite.of_finite
     have h1 := LinearMap.finrank_range_add_finrank_ker (σ (up2 1) - 1)
-    rw [hcard, hAcard, natCard_eq_two_pow_finrank Y, natCard_eq_two_pow_finrank (LinearMap.ker _),
+    rw [hcard, hAcard, Quasithin.H.SL3Rep.natCard_eq_two_pow Y, Quasithin.H.SL3Rep.natCard_eq_two_pow (LinearMap.ker _),
       ← h1, pow_add]
     exact Nat.mul_le_mul_right _ (by
       calc 2 ^ Module.finrank (ZMod 2) (LinearMap.range (σ (up2 1) - 1)) ≤ 2 ^ 1 :=

@@ -65,7 +65,7 @@ theorem classOne_transfer (h47 : Sec4.Inputs47ClassesD4)
   classical
   have hWM : W ≤ M := by
     rw [hWdef]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hWimg : imageModTheta M W =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M) := by
     rw [hWdef]
@@ -165,7 +165,7 @@ theorem classBOne_core (h45 : Sec4.Item4_5) (h47 : Sec4.Inputs47ClassesD4)
   have hIY : sec8I L a ≤ Y := le_sup_left.trans hIJ
   have hIL : sec8I L a ≤ L := by
     rw [hIdef]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hM1 := Hering88E.imageModTheta_sec8I_eq_perfectResidual kF87Cent_holds h hUn hI hY hIY hcN
     (isSimpleGroup_inSubgroup_perfectResidual_of_isoGTwoEven_one hG2)
   have hda : d ∈ Subgroup.centralizer ({a} : Set G) :=

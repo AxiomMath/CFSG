@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquare
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBConjugation
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalLinearFixedBranches
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFieldFixedPolarization
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -70,7 +72,7 @@ theorem two_le_finrank_of_ne_bot [FiniteDimensional K V] {U : Submodule K V} (hU
     (B : BilinForm K U) (hB : B.IsAlt) (hnd : B.Nondegenerate) :
     2 ≤ Module.finrank K U := by
   have hpos : 1 ≤ Module.finrank K U := Submodule.one_le_finrank_iff.mpr hU
-  obtain ⟨m, hm⟩ := even_finrank B hB hnd
+  obtain ⟨m, hm⟩ := even_finrank_of_alt_nondegenerate B hB hnd
   omega
 
 variable [Finite K]
@@ -170,10 +172,6 @@ omit [Finite K] [FiniteDimensional K V] in
     ext x
     rfl
 
-omit [FiniteDimensional K V] in
-theorem finite_of_odd_card {X : Type*} (hX : Odd (Nat.card X)) : Finite X :=
-  Nat.finite_of_card_ne_zero (fun h => by rw [h] at hX; exact Nat.not_odd_zero hX)
-
 omit [Finite K] in
 theorem nonsquare_positive_pComponent_quasisimple
     (B : BilinForm K V) (A : LinearMap.GeneralLinearGroup K V)
@@ -188,7 +186,7 @@ theorem nonsquare_positive_pComponent_quasisimple
     (p : ℕ) [Fact p.Prime] (L : Subgroup (symplecticOperatorCentralizer B A))
     (hL : CFSG.IsPComponent p L) : CFSG.IsQuasisimple L := by
   let : Field (scalarSquareField (A : Module.End K V)) := hF.toField
-  have := finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
     evaluationModule_finite (A : Module.End K V)
   exact pComponent_quasisimple_of_equiv p
@@ -215,7 +213,7 @@ theorem nonsquare_negative_pComponent_quasisimple (hodd : Odd (Nat.card K))
     (p : ℕ) [Fact p.Prime] (L : Subgroup (symplecticOperatorCentralizer B A))
     (hL : CFSG.IsPComponent p L) : CFSG.IsQuasisimple L := by
   let : Field (scalarSquareField (A : Module.End K V)) := hF.toField
-  have := finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
     evaluationModule_finite (A : Module.End K V)
   let sigma := RingEquiv.ofBijective bar (Function.Involutive.bijective hbarbar)

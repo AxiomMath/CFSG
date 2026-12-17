@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSeitzB1
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,7 +91,7 @@ theorem hasLabel_ktilde {p : ℕ} (hp : p.Prime) {W K : Subgroup G} (hK : GLAPCo
     (ktoBar_ker_central p K)
   have hq : CFSG.Open.IsQuasisimple (↥K ⧸ Vc p K) :=
     ⟨Group.IsPerfect.commutator_eq_top, (MulEquiv.isSimpleGroup_congr e).2 hqs.2⟩
-  exact CFSG.StandardType.ChevTwo.ys08_holds _ hq (isChevSimple_two_of_equiv e hchev)
+  exact CFSG.StandardType.ChevTwo.ys08_holds _ hq (FR.Res.chevSimple_of_equiv e hchev)
 
 omit [Finite G] in
 theorem mem_normalizer_T {M K : Subgroup G} {g : G} (hgM : g ∈ M)
@@ -139,15 +140,15 @@ theorem i2315bAt_of_seitzGen (h : SeitzGen) : I2315bAt G := by
   obtain ⟨E₁, hE₁⟩ := Sylow.exists_subgroup_card_pow_prime q hdvd
   obtain ⟨E, hEdef⟩ : ∃ E : Subgroup G, E = E₁.map E₀.subtype := ⟨_, rfl⟩
   have hEFo : E ≤ Fo := by rw [hEdef]; exact (map_subtype_le E₁).trans hE₀Fo
-  have hEel : IsElemAbelian q E := by rw [hEdef]; exact isElemAbelian_mono hE₀el (map_subtype_le E₁)
+  have hEel : IsElemAbelian q E := by rw [hEdef]; exact MovingAround.l1110_isElemAbelian_of_le hE₀el (map_subtype_le E₁)
   have hEc : Nat.card E = q ^ 3 := by rw [hEdef, card_map_subtype]; exact hE₁
   have hEW : E ≤ W := hEFo.trans hFoW
   have hEM : E ≤ M := by
     have h2 : 2 ≤ CFSG.Open.pRank q E :=
-      (by norm_num : 2 ≤ 3).trans (le_pRank_of_elem hq.one_lt le_rfl hEel hEc)
+      (by norm_num : 2 ≤ 3).trans (RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt le_rfl hEel hEc)
     have hsub : E ≤ E ⊔ (Fo ⊓ Subgroup.centralizer (E : Set G)) := le_sup_left
     have h3 : 3 ≤ CFSG.Open.pRank q (E ⊔ (Fo ⊓ Subgroup.centralizer (E : Set G))) :=
-      le_pRank_of_elem hq.one_lt hsub hEel hEc
+      RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt hsub hEel hEc
     have := hFoM E hEFo h2 h3
     intro e he
     exact this ⟨Subgroup.le_normalizer he, hEW he⟩
@@ -174,15 +175,15 @@ theorem i2315bAt_of_seitzGen (h : SeitzGen) : I2315bAt G := by
     set FG : Subgroup G := F.map W.subtype with hFG
     have hFGE : FG ≤ E := by
       have h1 : F.map W.subtype ≤ (E.subgroupOf W).map W.subtype := Subgroup.map_mono hFE
-      rwa [subgroupOf_map_subtype_of_le hEW] at h1
+      rwa [map_subgroupOf_subtype hEW] at h1
     have hFGFo : FG ≤ Fo := hFGE.trans hEFo
-    have hFGel : IsElemAbelian q FG := isElemAbelian_mono hEel hFGE
+    have hFGel : IsElemAbelian q FG := MovingAround.l1110_isElemAbelian_of_le hEel hFGE
     have hFGi : FG.relIndex E ≤ q := by
       have h1 : FG.relIndex ((E.subgroupOf W).map W.subtype) = F.relIndex (E.subgroupOf W) :=
         Subgroup.relIndex_map_map_of_injective F (E.subgroupOf W) W.subtype_injective
-      rw [subgroupOf_map_subtype_of_le hEW] at h1
+      rw [map_subgroupOf_subtype hEW] at h1
       rw [h1]; exact hFi
-    obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian hq hFGel
+    obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hq hFGel
     have hj2 : 2 ≤ j := by
       have hmul := card_mul_relIndex hFGE
       rw [hEc, hj] at hmul
@@ -194,17 +195,17 @@ theorem i2315bAt_of_seitzGen (h : SeitzGen) : I2315bAt G := by
         rw [← pow_succ]
         exact Nat.pow_lt_pow_right hq.one_lt (by omega)
       omega
-    have h2 : 2 ≤ CFSG.Open.pRank q FG := hj2.trans (le_pRank_of_elem hq.one_lt le_rfl hFGel hj)
+    have h2 : 2 ≤ CFSG.Open.pRank q FG := hj2.trans (RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt le_rfl hFGel hj)
     have hsub : E ≤ FG ⊔ (Fo ⊓ Subgroup.centralizer (FG : Set G)) := by
       refine le_trans ?_ le_sup_right
       intro e he
       refine ⟨hEFo he, Subgroup.mem_centralizer_iff.2 ?_⟩
       intro g hg
-      exact isElemAbelian_commute hEel (hFGE hg) he
+      exact RankThreeUC.S15.tiPair_comm hEel (hFGE hg) he
     have h3 : 3 ≤ CFSG.Open.pRank q (FG ⊔ (Fo ⊓ Subgroup.centralizer (FG : Set G))) :=
-      le_pRank_of_elem hq.one_lt hsub hEel hEc
+      RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt hsub hEel hEc
     have hFGM := hFoM FG hFGFo h2 h3
-    have hFp : IsPGroup q ↥F := isPGroup_of_isElemAbelian (isElemAbelian_mono hE'el hFE)
+    have hFp : IsPGroup q ↥F := RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hE'el hFE)
     obtain ⟨k₁, hk₁x, hk₁fix⟩ := exists_fixed_lift (Vc p K) (actW W K hWN) (map_Vc p W K hWN) hFp hVc x
       (fun f hf => mem_centFixAct.1 hx f hf)
     have hk₁M : (k₁ : G) ∈ M := by
@@ -230,9 +231,9 @@ theorem i2315bAt_of_seitzGen (h : SeitzGen) : I2315bAt G := by
         simpa using Subgroup.inv_mem _ hnT
       have := conj_mem_ttilde p (k₁⁻¹) hinvT hy
       simpa [QuotientGroup.mk_inv, mul_assoc] using this
-  have hcardW : Nat.card (E.subgroupOf W) ≤ q ^ 3 := (card_subgroupOf hEW).le.trans hEc.le
+  have hcardW : Nat.card (E.subgroupOf W) ≤ q ^ 3 := (toAConfig_aux_card hEW).le.trans hEc.le
   have hcardE : Nat.card ((E.subgroupOf W).map (actQ p W K hWN)) ≤ q ^ 3 :=
-    (card_map_le_of_finite (actQ p W K hWN) (E.subgroupOf W)).trans hcardW
+    (card_map_le' (actQ p W K hWN) (E.subgroupOf W)).trans hcardW
   have hcent := seitz_core h hlab hq hq2 (actQ p W K hWN) hE'el hcardE hT2 hTinv hnorm
   intro t ht
   have htK : t ∈ K := ht.2

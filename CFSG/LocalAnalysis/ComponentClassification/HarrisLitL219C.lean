@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL219B
 import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ theorem part_b2 (hz : orderOf z = 2) {L : Subgroup G} (hL : TwoComponents.IsTwoC
   have hQC : Q ≤ C := map_subtype_le _
   have hQodd : Odd (Nat.card ↥Q) := by
     rw [hQdef, Subgroup.card_map_of_injective C.subtype_injective]
-    exact odd_card_pPrimeCore _
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   refine le_antisymm (le_inf ?_ hQC) ?_
   ·
     have hMsub : M.IsSubnormal := CFSG.GroupTheory.isSubnormal_sup
@@ -49,10 +51,10 @@ theorem part_b2 (hz : orderOf z = 2) {L : Subgroup G} (hL : TwoComponents.IsTwoC
       rw [hCdef, inf_subgroupOf_right]
       exact hMsub.subgroupOf
     have hQn : (Q.subgroupOf C).Normal := by
-      rw [hQdef, map_subtype_subgroupOf]
+      rw [hQdef, subgroupOf_subtype_map]
       exact pPrimeCore_normal
     have hQH : (Q.subgroupOf H).IsSubnormal :=
-      CFSG.GroupTheory.isSubnormal_subgroupOf_trans hQC inf_le_right hQn.isSubnormal hCH
+      fj_isSubnormal_subgroupOf_trans hQC inf_le_right hQn.isSubnormal hCH
     set U := (Q.subgroupOf H).map (barMkCentralizer hz) with hUdef
     have hUsub : U.IsSubnormal := hQH.map (barMkCentralizer_surjective hz)
     have hUodd : Odd (Nat.card ↥U) :=

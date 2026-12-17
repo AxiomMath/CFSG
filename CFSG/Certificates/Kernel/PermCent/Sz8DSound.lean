@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.PermCent.Sz8DC
 public import CFSG.Certificates.Kernel.PermCent.KGrpCSound
 public import CFSG.GH74.KGroups.Checks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -62,24 +63,6 @@ theorem mem_centralizer_closure (L : Set Gp) (z : Gp) (h : ∀ c ∈ L, c * z = 
   have hle : Subgroup.closure L ≤ Subgroup.centralizer ({z} : Set Gp) :=
     (Subgroup.closure_le _).2 fun c hc => Subgroup.mem_centralizer_singleton_iff.2 (h c hc)
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hy)
-
-theorem mem_of_nodup_card (K : Subgroup Gp) [Finite K] (L : List Gp) (hL : L.Nodup)
-    (hsub : ∀ x ∈ L, x ∈ K) (hcard : Nat.card K ≤ L.length) : ∀ x ∈ K, x ∈ L := by
-  classical
-  intro x hx
-  by_contra hxL
-  have hnd : (x :: L).Nodup := List.nodup_cons.2 ⟨hxL, hL⟩
-  have hsub' : ((x :: L).toFinset : Set Gp) ⊆ (K : Set Gp) := by
-    intro y hy
-    rw [Finset.mem_coe, List.mem_toFinset, List.mem_cons] at hy
-    rcases hy with rfl | hy
-    · exact hx
-    · exact hsub y hy
-  have h1 := Set.ncard_le_ncard hsub' (Set.toFinite _)
-  rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd, ← Nat.card_coe_set_eq] at h1
-  simp only [List.length_cons] at h1
-  have : Nat.card (K : Set Gp) = Nat.card K := rfl
-  omega
 
 variable [Finite Gp]
 
@@ -265,13 +248,6 @@ theorem S_closure : QS.originalSubgroup = Subgroup.closure {g | g ∈ Lsy} := by
 
 theorem A_closure : QA.originalSubgroup = Subgroup.closure {g | g ∈ [pa, pb, sg0]} := by
   rw [QA, certificate_originalSubgroup]
-
-theorem P_le_A : QP.originalSubgroup ≤ QA.originalSubgroup := by
-  rw [QP_closure, A_closure, Subgroup.closure_le]
-  intro g hg
-  apply Subgroup.subset_closure
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-  rcases hg with rfl | rfl <;> simp
 
 theorem mem_syC {a : Pm} (ha : a ∈ Lsy) : cOf a ∈ syC := List.mem_map_of_mem ha
 
@@ -584,7 +560,7 @@ theorem hfin_of (hP : ValidSchreier QP) (hPc : QP.orderCertificate = 29120)
       exact ⟨s * pa, Subgroup.mul_mem _ (hSP hs) hpaP, by rw [Equiv.Perm.mul_apply, hpa', hsi]⟩
   have htrA : ∀ i, ∃ g ∈ QA.originalSubgroup, g cpt = i := fun i => by
     obtain ⟨g, hg, h⟩ := htr i
-    exact ⟨g, P_le_A hg, h⟩
+    exact ⟨g, CFSG.GH74.KGroups.Sz8.QP_le_QA hg, h⟩
   have hB : Nat.card ↥(QP.originalSubgroup ⊓ MulAction.stabilizer Pm cpt) = 448 := by
     have h0 := card_stab_mul _ cpt htr
     rw [Fintype.card_fin, card_group QP hP, hPc] at h0
@@ -641,7 +617,7 @@ theorem hfin_of (hP : ValidSchreier QP) (hPc : QP.orderCertificate = 29120)
     have hw : pa * pb * pa ∈ QA.originalSubgroup :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hpa hpb) hpa
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hw hsg) (Subgroup.inv_mem _ hw)
-  have hinv := inv_all κ hSB (inf_le_inf_right _ P_le_A) hS64 hB hA0 hN hNE hinvS htB hto h4t
+  have hinv := inv_all κ hSB (inf_le_inf_right _ CFSG.GH74.KGroups.Sz8.QP_le_QA) hS64 hB hA0 hN hNE hinvS htB hto h4t
     (Subgroup.mem_inf.2 ⟨hσA, mem_St.2 hσfix⟩) (fun h => hσP (Subgroup.mem_inf.1 h).1) h4σ
   obtain ⟨hM₁, hN₁⟩ := conj_of hc₁ hyE
   obtain ⟨hM₂, hN₂⟩ := conj_of hc₂ hyE

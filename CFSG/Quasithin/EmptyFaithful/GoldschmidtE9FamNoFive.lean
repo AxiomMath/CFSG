@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4RowLieA
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,7 +45,7 @@ theorem noFiveIndex_of_dichotomy {Γ : Type*} [Group Γ] [Finite Γ] {S₁ B : S
     exact hb0 (Nat.pow_eq_one.mp h1 |>.resolve_left (by norm_num))
   ·
     obtain ⟨k, hk⟩ := hS₁.2.1.exists_card_eq
-    have hmul := card_eq_relIndex_mul (S := S₁) (U := U) hU
+    have hmul := card_eq_relIndex_mul_card (S := S₁) (U := U) hU
     have h3 : 3 ∣ Nat.card U := by
       rw [← hg3]
       exact (Subgroup.orderOf_coe (⟨g, hgU⟩ : U)).symm ▸ orderOf_dvd_natCard (⟨g, hgU⟩ : U)
@@ -52,14 +53,6 @@ theorem noFiveIndex_of_dichotomy {Γ : Type*} [Group Γ] [Finite Γ] {S₁ B : S
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3 with h | h
     · exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
     · exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
-
-theorem pow_three_eq_one_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    ∀ x : K, x ≠ 0 → x ^ 3 = 1 := by
-  intro x hx
-  have h := pow_card_eq_one' (G := Kˣ) (x := Units.mk0 x hx)
-  rw [Nat.card_units, hK] at h
-  have h' := congrArg Units.val h
-  simpa using h'
 
 theorem center_eq_bot_of_simple_of_card {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
     {H : Subgroup X} {m : ℕ} (hH : Nat.card H = m) (hm1 : m ≠ 1) (hm : ¬ m.Prime) :

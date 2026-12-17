@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4.StepTools
 public import CFSG.LocalAnalysis.GLTheoremA.S4.PGroupCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -34,69 +37,6 @@ private theorem l49b_comm_conj {S : Set G} {g y : G} (hg : ∀ s ∈ S, s * g = 
     _ = g * y * (g⁻¹ * s) := by rw [h1]
     _ = g * y * g⁻¹ * s := by group
 
-omit [Finite G] in
-private theorem l49b_normalizer_centralizer {S : Set G} {c : G}
-    (hc : c ∈ Subgroup.centralizer S) :
-    c ∈ Subgroup.normalizer (Subgroup.centralizer S : Set G) := by
-  have hcS : ∀ s ∈ S, s * c = c * s := fun s hs => Subgroup.mem_centralizer_iff.1 hc s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  refine ⟨fun hx => l49b_comm_conj hcS hx, fun hx => ?_⟩
-  have h := l49b_comm_conj (l49b_comm_inv hcS) hx
-  rwa [show c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x by group] at h
-
-omit [Finite G] in
-private theorem l49b_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at hA hB ⊢
-  rw [gLBConj_inf, hA, hB]
-
-omit [Finite G] in
-private theorem l49b_centralizer_coe_sup (F Z : Subgroup G) :
-    Subgroup.centralizer ((F ⊔ Z : Subgroup G) : Set G) =
-      Subgroup.centralizer (F : Set G) ⊓ Subgroup.centralizer (Z : Set G) := by
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx
-    exact ⟨fun f hf => hx f (Subgroup.mem_sup_left hf),
-      fun z hz => hx z (Subgroup.mem_sup_right hz)⟩
-  · rintro ⟨h1, h2⟩ g hg
-    have hle : F ⊔ Z ≤ Subgroup.centralizer ({x} : Set G) :=
-      sup_le (fun f hf => Subgroup.mem_centralizer_singleton_iff.2 (h1 f hf))
-        (fun z hz => Subgroup.mem_centralizer_singleton_iff.2 (h2 z hz))
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
-
-omit [Finite G] in
-private theorem l49b_le_glaPPrimeCoreOf {p : ℕ} {N K : Subgroup G} (hNK : N ≤ K)
-    (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hcop : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p K := by
-  have hn : (N.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 hKN
-  have hcard : Nat.card (N.subgroupOf K) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv
-  have hle : N.subgroupOf K ≤ GLAPPrimeCore p ↥K := le_sSup ⟨hn, hcard ▸ hcop⟩
-  intro n hn'
-  exact ⟨⟨n, hNK hn'⟩, hle hn', rfl⟩
-
-omit [Finite G] in
-private theorem l49b_glaPComponent_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
-    L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quot.Subsingleton
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
 theorem glaPLayer_inf_centralizer_sup_ne_bot {p : ℕ} (hp : p.Prime) {C L A F Z : Subgroup G}
     (hL : GLAPComponent p C L) (hAC : A ≤ C) (hZC : Z ≤ C) (hZp : IsPGroup p Z)
     (hZA : ∀ a ∈ A, ∀ c ∈ Z, a * c = c * a) (hZF : ∀ f ∈ F, ∀ c ∈ Z, f * c = c * f)
@@ -127,14 +67,14 @@ theorem glaPLayer_inf_centralizer_sup_ne_bot {p : ℕ} (hp : p.Prime) {C L A F Z
       Subgroup.mem_centralizer_iff.2 fun f hf => hZF f hf c hc
     rw [hX, mem_normalizer_iff_gLBConj_eq, gLBConj_inf,
       mem_normalizer_iff_gLBConj_eq.1 (hZcomm c hc).1,
-      mem_normalizer_iff_gLBConj_eq.1 (l49b_normalizer_centralizer hcC)]
+      mem_normalizer_iff_gLBConj_eq.1 (S11.y10x_normalizer_centralizer_set hcC)]
   have hcop : ∀ K : Subgroup G, Nat.Coprime p (Nat.card ↥(O ⊓ K)) := fun K => by
     rw [Nat.Prime.coprime_iff_not_dvd hp]
     intro h
     exact not_dvd_card_glaPPrimeCoreOf hp C
       (h.trans (Subgroup.card_dvd_of_le (inf_le_left : O ⊓ K ≤ O)))
   have hXN : X ≤ Subgroup.normalizer ((O ⊓ X : Subgroup G) : Set G) := fun x hx =>
-    l49b_normalizer_inf (le_normalizer_glaPPrimeCoreOf p C (hXC hx)) (Subgroup.le_normalizer hx)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf p C (hXC hx)) (Subgroup.le_normalizer hx)
   have hOX : O ⊓ X ≤ GLAPPrimeCoreOf p X :=
     l49b_le_glaPPrimeCoreOf (inf_le_right : O ⊓ X ≤ X) hXN (hcop X)
   obtain ⟨D₀, hD₀⟩ : ∃ D₀ : Subgroup G, GLAPComponent p X D₀ := by
@@ -186,7 +126,7 @@ theorem glaPLayer_inf_centralizer_sup_ne_bot {p : ℕ} (hp : p.Prime) {C L A F Z
       rw [e]
       exact D₀.mul_mem hd ((Subgroup.mem_normalizer_iff.1 hcN d⁻¹).1 (D₀.inv_mem hd))
     have hD₀N : D₀ ≤ Subgroup.normalizer ((O ⊓ D₀ : Subgroup G) : Set G) := fun x hx =>
-      l49b_normalizer_inf (le_normalizer_glaPPrimeCoreOf p C (hXC (hD₀X hx)))
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf p C (hXC (hD₀X hx)))
         (Subgroup.le_normalizer hx)
     exact l49b_le_glaPPrimeCoreOf (inf_le_right : O ⊓ D₀ ≤ D₀) hD₀N (hcop D₀)
       (Subgroup.mem_inf.2 ⟨hdO, hdD⟩)
@@ -197,7 +137,7 @@ theorem glaPLayer_inf_centralizer_sup_ne_bot {p : ℕ} (hp : p.Prime) {C L A F Z
       (GLAPLayer p (D₀ ⊓ Subgroup.centralizer (Z : Set G))) :=
     glaPComponent_of_isSubnormal' hp hsub hD₁
   have hD₁ne : GLAPLayer p (D₀ ⊓ Subgroup.centralizer (Z : Set G)) ≠ ⊥ :=
-    l49b_glaPComponent_ne_bot hD₁
+    glaPComponent_ne_bot' hD₁
   have hXZ : GLAPLayer p (X ⊓ Subgroup.centralizer (Z : Set G)) ≠ ⊥ := by
     intro hbot
     apply hD₁ne
@@ -208,7 +148,7 @@ theorem glaPLayer_inf_centralizer_sup_ne_bot {p : ℕ} (hp : p.Prime) {C L A F Z
     exact le_bot_iff.1 hle
   have hcent : H ⊓ Subgroup.centralizer ((F ⊔ Z : Subgroup G) : Set G) =
       X ⊓ Subgroup.centralizer (Z : Set G) := by
-    rw [hX, l49b_centralizer_coe_sup, ← inf_assoc]
+    rw [hX, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, ← inf_assoc]
   rw [hcent]
   exact hXZ
 
@@ -234,9 +174,9 @@ theorem card_le_card_inf_sup {p : ℕ} {B B' L E : Subgroup G} (hB : IsElemAbeli
     (hdec : ∀ b ∈ B', ∃ u ∈ B ⊓ B', ∃ v ∈ B', CentMod p L v ∧ b = u * v) (hEB : E ≤ B) :
     Nat.card E ≤ Nat.card ((E ⊓ (B ⊓ B')) ⊔ (B' ⊓ centModSubgroup p L) : Subgroup G) := by
   have hcommB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_commute hB hx hy
+    RankThreeUC.S15.tiPair_comm hB hx hy
   have hcommB' : ∀ x ∈ B', ∀ y ∈ B', x * y = y * x := fun x hx y hy =>
-    isElemAbelian_commute hB' hx hy
+    RankThreeUC.S15.tiPair_comm hB' hx hy
   set A : Subgroup G := B ⊓ B' with hA
   set Z : Subgroup G := B' ⊓ centModSubgroup p L with hZ
   set F₀ : Subgroup G := E ⊓ A with hF₀
@@ -259,13 +199,13 @@ theorem card_le_card_inf_sup {p : ℕ} {B B' L E : Subgroup G} (hB : IsElemAbeli
     obtain ⟨u, hu, v, hv, hvL, rfl⟩ := hdec b hb
     exact Subgroup.mul_mem_sup hu (Subgroup.mem_inf.2 ⟨hv, centMod_iff.1 hvL⟩)
   have eq1 : Nat.card B' * Nat.card (A ⊓ Z : Subgroup G) = Nat.card A * Nat.card Z := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hZN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZN
     rwa [hBAZ] at h
   have eq2 : Nat.card (F₀ ⊔ Z : Subgroup G) * Nat.card (F₀ ⊓ Z : Subgroup G) =
       Nat.card F₀ * Nat.card Z :=
-    card_sup_mul_card_inf_of_le_normalizer hZN₀
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZN₀
   have eq3 : Nat.card (E ⊔ A : Subgroup G) * Nat.card F₀ = Nat.card E * Nat.card A :=
-    card_sup_mul_card_inf_of_le_normalizer hAN
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAN
   have le1 : Nat.card (E ⊔ A : Subgroup G) ≤ Nat.card B :=
     Subgroup.card_le_of_le (sup_le hEB hAB)
   have le2 : Nat.card (F₀ ⊓ Z : Subgroup G) ≤ Nat.card (A ⊓ Z : Subgroup G) :=

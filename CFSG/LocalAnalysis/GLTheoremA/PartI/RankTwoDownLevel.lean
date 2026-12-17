@@ -11,6 +11,10 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AFix
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -26,7 +30,7 @@ theorem rtd_isSimple_nonab_statedProj_two {F : Type} [Field F] [Finite F] (h4 : 
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
   refine ⟨e.symm.isSimpleGroup, ?_⟩
   have hq : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open
+    T263.DX.open_of_native
       (CFSG.RankThree.PartTwo.Sec4.Item462AltProof.KSLThree.isQuasisimple_specialLinear_two h4)
   obtain ⟨a, b, hab⟩ := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq
   refine ⟨e a, e b, fun h => hab (e.injective ?_)⟩
@@ -71,16 +75,6 @@ theorem rtd_kLevel_psl_two_le (F : Type) [Field F] [Finite F] (h3 : Nat.card F %
     (h4 : 4 ≤ Nat.card F) : kLevel 3 (StatedProj (StatedSL 2 F)) ≤ 2 :=
   rtd_kLevel_le_two (rtd_catalogIs_psl_two_k2 h4 h3)
 
-private theorem rtd_two_pow_mod_three_even {e : ℕ} (he : Even e) : 2 ^ e % 3 = 1 := by
-  obtain ⟨k, hk⟩ := he
-  rw [hk, ← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-private theorem rtd_two_pow_mod_three_odd {e : ℕ} (he : Odd e) : 2 ^ e % 3 = 2 := by
-  obtain ⟨k, hk⟩ := he
-  rw [hk, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 private theorem rtd_prime_eq_two_of_even_pow {p e : ℕ} (hp : p.Prime) (_he : 0 < e)
     (h : (p ^ e) % 2 = 0) : p = 2 := by
   have h2 : 2 ∣ p ^ e := Nat.dvd_of_mod_eq_zero h
@@ -107,7 +101,7 @@ theorem rtd_kLevel_psl_three_le (K : Type) [Field K] [Finite K] (hK : Nat.card K
     have hev : Even Q.exponent := by
       by_contra hodd
       rw [Nat.not_even_iff_odd] at hodd
-      have := rtd_two_pow_mod_three_odd hodd
+      have := two_pow_mod_three_odd hodd
       rw [TauCeti.PrimePower.card_def, hp2] at hQ3
       omega
     exact rtd_kLevel_le_two ⟨.lie ⟨.A 2 Q, hv⟩, Or.inl ⟨rfl, hp2, hev⟩, ⟨MulEquiv.refl _⟩⟩
@@ -137,9 +131,9 @@ theorem rtd_kLevel_psu_three_le (K : Type) [Field K] [Finite K] (q : ℕ)
     CFSG.Open.StatedSUFieldChange.statedSUEquiv φ 3 _
   have e : StatedProj (StatedSU 3 (Q.p ^ Q.exponent) K) ≃*
       (TauCeti.CFSGIndex.lie ⟨.twistedA 2 Q, hv⟩).Group :=
-    (((QuotientGroup.quotientMulEquivOfEq (center_statedSU_three_eq hKq h3)).symm.trans
+    (((QuotientGroup.quotientMulEquivOfEq (k3_center_statedSU_three_eq hKq h3)).symm.trans
       (QuotientGroup.congr _ _ e₃ (Subgroup.map_center_eq e₃))).trans
-      (QuotientGroup.quotientMulEquivOfEq (center_statedSU_three_eq hFq' h3))).trans
+      (QuotientGroup.quotientMulEquivOfEq (k3_center_statedSU_three_eq hFq' h3))).trans
       (CFSG.QuasithinUnique.SQTK.typeTwistedAGroupEquivStatedProj 2 Q hv).symm
   rw [kLevel_congr 3 e]
   split_ifs with h2
@@ -147,7 +141,7 @@ theorem rtd_kLevel_psu_three_le (K : Type) [Field K] [Finite K] (q : ℕ)
     have hodd : Odd Q.exponent := by
       by_contra hev
       rw [Nat.not_odd_iff_even] at hev
-      have := rtd_two_pow_mod_three_even hev
+      have := two_pow_mod_three_even hev
       rw [hp2] at hq
       omega
     have hgt : 1 < Q.exponent := by

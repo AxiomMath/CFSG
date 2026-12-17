@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZFin
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZCaseW
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +30,7 @@ theorem l32_zcentralW [Finite G] {X T L P W : Subgroup G} {u : G} (h : L32Ctx X 
     hCT ⟨hS'G.1 hzS.1, Subgroup.mem_centralizer_iff.2 hzC⟩
   have D : ZFacts L (pCoreOf 2 (L ⊔ S)) W u z :=
     ⟨le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ S)),
-      isPerfect_of_commutator_eq_gc (perfect_of_mem_cComp h.hL), hzN, hzC,
+      isPerfect_of_comm_eq_self (perfect_of_mem_cComp h.hL), hzN, hzC,
       h.hWO.trans (h.pCoreOf_le_sup hSX), fun n hn w hw =>
         (Subgroup.mem_centralizer_iff.1 (h.pCoreOf_sup_le_centralizer hSX hn) w hw).symm,
       h.hWL, h.huW⟩

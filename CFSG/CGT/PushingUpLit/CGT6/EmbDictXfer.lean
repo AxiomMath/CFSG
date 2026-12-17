@@ -68,7 +68,7 @@ theorem quotient_type
 theorem nonzero (h : shortC L₁ < shortU L₁) : shortC L₂ < shortU L₂ := by
   refine lt_of_le_of_ne shortC_le_shortU ?_
   intro heq
-  obtain ⟨x, hxU, hxC⟩ := IsConcreteLE.exists_of_lt h
+  obtain ⟨x, hxU, hxC⟩ := exists_mem_notMem_of_lt h
   have h1 : ((S.κ ⟨x, hxU⟩ : ↥(shortU L₂)) : L₂) ∈ shortU L₂ := (S.κ ⟨x, hxU⟩).2
   have h2 : ((S.κ ⟨x, hxU⟩ : ↥(shortU L₂)) : L₂) ∉ shortC L₂ := fun hc =>
     hxC ((S.mem_C ⟨x, hxU⟩).mp hc)

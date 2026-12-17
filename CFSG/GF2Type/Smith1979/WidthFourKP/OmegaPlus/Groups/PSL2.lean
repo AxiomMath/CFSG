@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
 public import CFSG.Quasithin.Background.F7TwoInvSeed
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4L27Inv
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -29,7 +31,7 @@ private theorem card_psl2GF_seven : Nat.card (PSL2GF 7 1) = 168 := by
 
 private theorem card_psl2GF_eight : Nat.card (PSL2GF 2 3) = 504 := by
   rw [show PSL2GF 2 3 = PSL(2, GaloisField 2 3) from rfl,
-    CFSG.Walter.psl2_even_card (f := 3) (by norm_num)]
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)]
   norm_num
 
 theorem isSimpleGroup_of_mulEquiv_psl27 (e : X ≃* PSL2GF 7 1) : IsSimpleGroup X := by
@@ -151,7 +153,7 @@ theorem eq_one_of_conj_fixed_psl28 (e : X ≃* PSL2GF 2 3) {τ : MulAut X} {x : 
   have hτ2' : MulAut.conj x * MulAut.conj x = 1 := by
     rwa [hτx] at hτ2
   have hx2 : x * x = 1 :=
-    CFSG.Quasithin.F7Two.mul_self_eq_one_of_conj_mul_self hZ hτ2'
+    mul_self_eq_one_of_conj hZ hτ2'
   have hx1 : x ≠ 1 := by
     rintro rfl
     exact hτ1 (by simp [hτx])

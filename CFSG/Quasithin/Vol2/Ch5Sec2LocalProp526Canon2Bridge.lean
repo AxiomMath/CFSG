@@ -70,7 +70,7 @@ theorem centerOf_le_centralizer_of_E6ExtC (hRL : RankOneListedFacts.{0}) {L1 L2 
     le_sup_left.trans (le_normalizer_pCoreOf 2 _)
   refine centerOf_le_centralizer_of_hyp111 hR hQS hOQ hLQ ?_
   refine le_centralizer_of_isL2Quot (n := f) (f := f) hf (by omega) hq1
-    (by rw [card_centerOf_eq, hsp.2.2])
+    (by rw [l32n_card_centerOf, hsp.2.2])
     (hLQ.trans (A4.normalizer_le_normalizer_centerOf _)) fun o ho => ?_
   rw [Subgroup.mem_centralizer_iff]
   intro c hc

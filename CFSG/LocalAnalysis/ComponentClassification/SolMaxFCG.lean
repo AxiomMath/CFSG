@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCC
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigCoverConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,7 +15,7 @@ open CFSG Subgroup Equiv
 variable {X : Type} [Group X]
 
 theorem two_dvd_card_support_of_pow_two_pow {α : Type*} [Fintype α] [DecidableEq α]
-    {σ : Perm α} {k : ℕ} (hσ : σ ^ 2 ^ k = 1) : 2 ∣ σ.support.card := by
+    {σ : Perm α} {k : ℕ} (hσ : σ ^ 2 ^ k = 1) : 2 ∣ σ.supportFinset.card := by
   rw [← Perm.sum_cycleType]
   apply Multiset.dvd_sum
   intro m hm
@@ -47,19 +50,6 @@ theorem inf_kernel_eq_of_sylow [Finite X] {E M : Subgroup X} {Q Sc : Subgroup X}
     exact Nat.pow_le_pow_right (by norm_num) hkle
   exact (Subgroup.eq_of_le_of_card_ge hQP hcard).symm
 
-theorem exists_orderOf_eq_two_of_ne_bot [Finite X] {P : Subgroup X} (hP : IsPGroup 2 P)
-    (hP1 : P ≠ ⊥) : ∃ w ∈ P, orderOf w = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hP1
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hk
-    exact (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne' hk
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 2 (show 2 ∣ Nat.card P by
-    rw [hk]; exact dvd_pow_self 2 hk0)
-  exact ⟨w, w.2, by rw [Subgroup.orderOf_coe, hw]⟩
-
 namespace Sig36
 
 variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
@@ -93,7 +83,7 @@ theorem inf_conj_eq_bot_of_mem (S : Sig36 X t J n e E D) (h33 : Sol78.BalanceLem
       mem_inf.mpr ⟨hyS, mem_inf.mpr ⟨hyH, hρ.mem_coreActionKernel _ h⟩⟩
     rwa [inf_kernel_eq_of_sylow hQK hQcard hQS hS2] at h1
   by_contra hne
-  obtain ⟨w, hw, hwo⟩ := exists_orderOf_eq_two_of_ne_bot (hQ2.to_le inf_le_left) hne
+  obtain ⟨w, hw, hwo⟩ := exists_orderOf_eq_two_of_isPGroup (hQ2.to_le inf_le_left) hne
   have hCw := hCQ w (mem_inf.mp hw).1 hwo
   exact S.false_of_conj_of_centralizer_le h33 h35 hT13 hML hSch hMH hMpc hHN hsup θ hρ
     (hQK.trans inf_le_left) (hQK.trans inf_le_right) hQ2 htQ (mem_inf.mp hw).2 hCw hyx hyH hy1
@@ -125,7 +115,7 @@ theorem six_le_card_support_of_commute (S : Sig36 X t J 9 e E D)
     {s a g : X} (hsS : s ∈ Sc) (hsQ : s ∉ Q) (ha : a ∈ Q) (hgs : g⁻¹ * a * g = s)
     (hs2 : s * s = 1) {y : X} (hyQ : y ∈ Q) (hys : y * s = s * y) (hy1 : y ≠ 1)
     (hyN : g * y * g⁻¹ ∈ normalizer (M : Set X)) :
-    6 ≤ (ρ ⟨g * y * g⁻¹, hyN⟩).support.card := by
+    6 ≤ (ρ ⟨g * y * g⁻¹, hyN⟩).supportFinset.card := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
@@ -161,7 +151,7 @@ theorem six_le_card_support_of_commute (S : Sig36 X t J 9 e E D)
     intro hρx
     have hxK : x ∈ UnbalancedLayer.coreActionKernel M := hρ.mem_coreActionKernel _ hρx
     have hy2 : IsPGroup 2 (zpowers y) := hQ2.to_le (zpowers_le.mpr hyQ)
-    obtain ⟨y₀, hy₀, hy₀o⟩ := exists_orderOf_eq_two_of_ne_bot hy2
+    obtain ⟨y₀, hy₀, hy₀o⟩ := exists_orderOf_eq_two_of_isPGroup hy2
       (fun h => hy1 (zpowers_eq_bot.mp h))
     have hy₀Q : y₀ ∈ Q := zpowers_le.mpr hyQ hy₀
     have hCy₀ := hCQ y₀ hy₀Q hy₀o
@@ -184,9 +174,9 @@ theorem six_le_card_support_of_commute (S : Sig36 X t J 9 e E D)
         _ = 1 := by rw [h1]; group
     set T : Subgroup X := zpowers a ⊔ zpowers x₀ with hTdef
     have hT2 : IsPGroup 2 T :=
-      (isPGroup_zpowers_of_mul_self ha2).to_sup_of_normal_right'
-        (isPGroup_zpowers_of_mul_self hx₀2)
-        (zpowers_le.mpr (mem_normalizer_zpowers_of_commute hx₀a))
+      (isPGroup_two_zpowers_of_mul_self ha2).to_sup_of_normal_right'
+        (isPGroup_two_zpowers_of_mul_self hx₀2)
+        (zpowers_le.mpr (mem_normalizer_zpowers_of_mul_eq_mul hx₀a))
     have hTK : T ≤ UnbalancedLayer.coreActionKernel M :=
       sup_le (zpowers_le.mpr haK) (zpowers_le.mpr hx₀K)
     set L := GSLit.fixedLayer M T with hLdef
@@ -194,10 +184,10 @@ theorem six_le_card_support_of_commute (S : Sig36 X t J 9 e E D)
     set Y := L.map (MulAut.conj g⁻¹).toMonoidHom with hYdef
     have hLx₀ : L ≤ centralizer ({x₀} : Set X) := fun l hl =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hLC hl) x₀
-        (mem_sup_right (mem_zpowers x₀))).symm)
+        (Subgroup.mem_sup_right (mem_zpowers x₀))).symm)
     have hYy₀ : Y ≤ centralizer ({y₀} : Set X) := by
       have h1 := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hLx₀
-      rwa [map_conj_centralizer_singleton, show g⁻¹ * x₀ * g⁻¹⁻¹ = y₀ by rw [hx₀def]; group]
+      rwa [map_centralizer_conj, show g⁻¹ * x₀ * g⁻¹⁻¹ = y₀ by rw [hx₀def]; group]
         at h1
     have hsa : (MulAut.conj g⁻¹).toMonoidHom a = s := by
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, hgs]
@@ -211,14 +201,14 @@ theorem six_le_card_support_of_commute (S : Sig36 X t J 9 e E D)
         exact hsH
       · rw [hy₀x]
         exact (hQK hy₀Q).1
-    have hsT : s ∈ T.map (MulAut.conj g⁻¹).toMonoidHom := ⟨a, mem_sup_left (mem_zpowers a), hsa⟩
+    have hsT : s ∈ T.map (MulAut.conj g⁻¹).toMonoidHom := ⟨a, Subgroup.mem_sup_left (mem_zpowers a), hsa⟩
     have hT1 : T ≠ ⊥ := fun h => ha1 (by
-      have h1 : a ∈ T := mem_sup_left (mem_zpowers a)
+      have h1 : a ∈ T := Subgroup.mem_sup_left (mem_zpowers a)
       rwa [h, mem_bot] at h1)
     exact S.false_of_cover_of_conj_fixedLayer h33 h35 hT13 hML hSch hMH hMpc hHN hsup θ hρ
       (sup_le (zpowers_le.mpr haH) (zpowers_le.mpr hx₀H)) hTK hT2 hT1 hTx hsT hs1 le_rfl
       (hYy₀.trans hCy₀) (sup_eq_left.mpr (map_subtype_le _))
-  have h5 : 5 ≤ (ρ ⟨x, hyN⟩).support.card := by
+  have h5 : 5 ≤ (ρ ⟨x, hyN⟩).supportFinset.card := by
     by_contra h4
     push Not at h4
     exact S.false_of_support_le_four_of_commute h33 h35 hT13 hML hSch hMH hMpc hJM hHN
@@ -235,7 +225,7 @@ theorem six_le_card_support_of_commute (S : Sig36 X t J 9 e E D)
     simpa using h1
   have hρk : ρ ⟨x, hyN⟩ ^ 2 ^ k = 1 := by rw [← map_pow, hxk, map_one]
   have hev := two_dvd_card_support_of_pow_two_pow hρk
-  have h6 : 6 ≤ (ρ ⟨x, hyN⟩).support.card := by omega
+  have h6 : 6 ≤ (ρ ⟨x, hyN⟩).supportFinset.card := by omega
   exact h6
 
 end Sig36

@@ -152,7 +152,7 @@ theorem exists_aligned_three {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Fini
       baseChangeGL (algebraMap K (AlgebraicClosure K)) (rootDiagUnit TwistTag.E6.tag (zetaVec (τ := Tag.E6) ζ hζ x)) =
         rootDiagUnit TwistTag.E6.tag (zetaVec (τ := Tag.E6) ζΩ hζΩ x) := by
     intro x
-    rw [baseChangeGL_rootDiagUnit (τ := TwistTag.E6.tag) (algebraMap K (AlgebraicClosure K)) (zetaVec (τ := Tag.E6) ζ hζ x)]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := TwistTag.E6.tag) (algebraMap K (AlgebraicClosure K)) (zetaVec (τ := Tag.E6) ζ hζ x)]
     congr 1
     funext i
     exact map_pow (Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom) ζ (x i).val

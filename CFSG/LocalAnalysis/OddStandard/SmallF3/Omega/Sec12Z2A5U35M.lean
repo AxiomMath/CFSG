@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5Iso
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherConjDescentForm
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherFourGroupTransport
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -35,12 +36,6 @@ private theorem u35_pow {E : Type} [Field E] {ι : Type} [Fintype ι] [Decidable
   | zero => simp
   | succ n ih =>
     rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ]; ring_nf
-
-private theorem u35_matrix_eq {ι : Type} [Fintype ι] [DecidableEq ι] {E : Type} [Field E]
-    {M N : Matrix ι ι E} (h : ∀ v, M *ᵥ v = N *ᵥ v) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [mulVec_single_one, col_apply] using this
 
 private theorem u35_main {E : Type} [Field E] {h : UnitaryFieldData 5 1 E}
     {A : GL (HypIndex 1 1) E} {σ : E ≃+* E}
@@ -114,7 +109,7 @@ private theorem u35_main {E : Type} [Field E] {h : UnitaryFieldData 5 1 E}
     have hg4 : g ^ 4 = 1 := by
       apply Subtype.ext
       apply Units.ext
-      apply u35_matrix_eq
+      apply gl_ext
       intro v
       rw [hmvn, hL4]
       simp
@@ -153,7 +148,7 @@ theorem psu35_fixed_order_four {E : Type} [Field E] {h : UnitaryFieldData 5 1 E}
     (_hBf : ∀ v w, (Bf v w : E) = hypForm h 1 1 v w) (hs : Bf.IsSymm) (hnd : Bf.Nondegenerate)
     (Φ : commutingUnitary (hypForm h 1 1)
         (semilinearMatrixMap h (A : Matrix (HypIndex 1 1) (HypIndex 1 1) E)) ≃*
-      LinearMap.BilinForm.isometryGroup Bf)
+      LinearMap.isometryGroup Bf)
     (hΦ : ∀ g w, (((Φ g : conjFixed h (semilinearMatrixMap h
         (A : Matrix (HypIndex 1 1) (HypIndex 1 1) E)) ≃ₗ[h.fixedField] conjFixed h
           (semilinearMatrixMap h (A : Matrix (HypIndex 1 1) (HypIndex 1 1) E))) w :
@@ -169,8 +164,8 @@ theorem psu35_fixed_order_four {E : Type} [Field E] {h : UnitaryFieldData 5 1 E}
   let : Fintype h.fixedField := Fintype.ofFinite _
   have hF : Fintype.card h.fixedField = 5 := by rw [← Nat.card_eq_fintype_card, hk]
   obtain ⟨b, y, hy, y0, y1, y2⟩ := exists_isometry_two_three hF hdim Bf hs hnd
-  have hyI : y ∈ LinearMap.BilinForm.isometryGroup Bf :=
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr hy
+  have hyI : y ∈ LinearMap.isometryGroup Bf :=
+    LinearMap.mem_isometryGroup_iff.mpr hy
   set g₁ := Φ.symm ⟨y, hyI⟩ with hg₁
   have hΦy : ∀ w : conjFixed h (semilinearMatrixMap h
       (A : Matrix (HypIndex 1 1) (HypIndex 1 1) E)),

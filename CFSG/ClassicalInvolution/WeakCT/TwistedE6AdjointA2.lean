@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryEmbed
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE6
+import CFSG.Shared.ClassicalInvolution.WeakCT.Sides
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem e6IsogenyT_comp_e6Rank1 (a : Fin (Tag.rank .E6)) :
     change ((e6IsogenyT k (e6Data_valid.xm k (Pi.single a 1) c) :
         adjointGroup TwistTag.E6.tag k) : ModGL TwistTag.E6.tag k) = _
     rw [coe_e6Isogeny_xm (IsRoot.basis a)]
-    rw [tv01_eq_uSL (F := k), rootSL2_uSL_eq]
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL (F := k), rootSL2_uSL_eq]
     rw [e6Sign_single_eq_one, one_mul]
     exact congrArg (pinnedX Tag.E6 k (Pi.single a 1))
       (by rw [pinnedSign_smul_single])
@@ -61,7 +63,7 @@ theorem e6IsogenyT_comp_e6Rank1 (a : Fin (Tag.rank .E6)) :
     change ((e6IsogenyT k (e6Data_valid.xm k (-Pi.single a 1) c) :
         adjointGroup TwistTag.E6.tag k) : ModGL TwistTag.E6.tag k) = _
     rw [coe_e6Isogeny_xm (IsRoot.neg (IsRoot.basis a))]
-    rw [tv10_eq_vSL (F := k)]
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL (F := k)]
     obtain ⟨ε, hε, hroot⟩ := exists_rootSL2_vSL_eq (K := k) (τ := Tag.E6)
       (β := Pi.single a 1) (IsRoot.basis a)
     rw [hroot]
@@ -108,7 +110,7 @@ private lemma e6rhoA2₁_comp_blk0 :
     change e6rhoA2₁ k
       (Matrix.SpecialLinearGroup.transvection (i := (0 : Fin 3)) (j := 1) (by decide) c) =
       rootSL2 Tag.E6 k (Pi.single 0 1) (tv 0 1 c)
-    rw [h, e6_base_01, hs1, one_mul, tv01_eq_uSL (F := k), rootSL2_uSL_eq]
+    rw [h, e6_base_01, hs1, one_mul, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL (F := k), rootSL2_uSL_eq]
     exact congrArg (pinnedX Tag.E6 k (Pi.single 0 1))
       (by rw [pinnedSign_smul_single])
   · change e6rhoA2₁ k (blk k 0 (tv 1 0 c)) =
@@ -137,7 +139,7 @@ private lemma e6rhoA2₁_comp_blk0 :
     change e6rhoA2₁ k
       (Matrix.SpecialLinearGroup.transvection (i := (1 : Fin 3)) (j := 0) (by decide) c) =
       rootSL2 Tag.E6 k (Pi.single 0 1) (tv 1 0 c)
-    rw [h, chainRoot_swap, e6_base_01, hs1, one_mul, tv10_eq_vSL (F := k)]
+    rw [h, chainRoot_swap, e6_base_01, hs1, one_mul, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL (F := k)]
     obtain ⟨ε, hε, hroot⟩ := exists_rootSL2_vSL_eq (K := k) (τ := Tag.E6)
       (β := Pi.single 0 1) (IsRoot.basis 0)
     rw [hroot]
@@ -178,7 +180,7 @@ private lemma e6rhoA2₁_comp_blk1 :
     change e6rhoA2₁ k
       (Matrix.SpecialLinearGroup.transvection (i := (1 : Fin 3)) (j := 2) (by decide) c) =
       rootSL2 Tag.E6 k (Pi.single 2 1) (tv 0 1 c)
-    rw [h, e6_base_12, hs1, one_mul, tv01_eq_uSL (F := k), rootSL2_uSL_eq]
+    rw [h, e6_base_12, hs1, one_mul, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL (F := k), rootSL2_uSL_eq]
     exact congrArg (pinnedX Tag.E6 k (Pi.single 2 1))
       (by rw [pinnedSign_smul_single])
   · change e6rhoA2₁ k (blk k 1 (tv 1 0 c)) =
@@ -207,7 +209,7 @@ private lemma e6rhoA2₁_comp_blk1 :
     change e6rhoA2₁ k
       (Matrix.SpecialLinearGroup.transvection (i := (2 : Fin 3)) (j := 1) (by decide) c) =
       rootSL2 Tag.E6 k (Pi.single 2 1) (tv 1 0 c)
-    rw [h, chainRoot_swap, e6_base_12, hs1, one_mul, tv10_eq_vSL (F := k)]
+    rw [h, chainRoot_swap, e6_base_12, hs1, one_mul, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL (F := k)]
     obtain ⟨ε, hε, hroot⟩ := exists_rootSL2_vSL_eq (K := k) (τ := Tag.E6)
       (β := Pi.single 2 1) (IsRoot.basis 2)
     rw [hroot]
@@ -248,7 +250,7 @@ theorem exists_e6Sl3_adjoint_frame :
     rw [hΨ1]
     exact e6IsogenyT_comp_e6Rank1 2
   have heq : (adjointGroup TwistTag.E6.tag k).subtype.comp ρ = e6rhoA2₁ k := by
-    refine hom_ext_sl3 ?_ ?_
+    refine Phan.PhanE.sl3_hom_ext ?_ ?_
     · exact hρM0.trans (e6rhoA2₁_comp_blk0).symm
     · exact hρM1.trans (e6rhoA2₁_comp_blk1).symm
   have hρinj : Function.Injective ρ := by

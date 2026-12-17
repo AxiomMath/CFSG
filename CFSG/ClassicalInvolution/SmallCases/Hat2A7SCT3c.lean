@@ -61,7 +61,7 @@ theorem false_of_core [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
       exact hs.hJ.2.1 (hs.noTwins J ⟨hs.hJ.1, z, hs.hz, h' ▸ hs.ht⟩)
     exact hzt ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right hs.ht.sq))
   have haS := zt_mem_sylow hs
-  obtain ⟨g, hgS, hgne⟩ := Asc77.T8R.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
+  obtain ⟨g, hgS, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
     (fun s hs' => by
       have := conj_zt_of_mem_sylow hs hC hs'
       calc s * (z * t) = (s * (z * t) * s⁻¹) * s := by group

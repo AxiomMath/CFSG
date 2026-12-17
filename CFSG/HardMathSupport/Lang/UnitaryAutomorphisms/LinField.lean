@@ -45,13 +45,13 @@ theorem hasFixedThreePair_fieldAut {ℓ : ℕ} [Finite K] [hℓ : Fact ℓ.Prime
     refine (map_rk1 (σ : K →+* K) _ _ _).trans ?_
     have e1 := pi_single_map_fixed σ i
     have e2 := pi_single_map_fixed σ j
-    simp only [RingEquiv.coe_toRingHom, e1, e2, map_one]
+    simp only [RingHom.coe_coe, e1, e2, map_one]
   · refine fixed_fieldAut_of_map_eq σ _ ?_
     rw [coe_rk1SL]
     refine (map_rk1 (σ : K →+* K) _ _ _).trans ?_
     have e1 := pi_single_map_fixed σ i
     have e2 := pi_single_map_fixed σ j
-    simp only [RingEquiv.coe_toRingHom, e1, e2, map_neg, map_ofNat]
+    simp only [RingHom.coe_coe, e1, e2, map_neg, map_ofNat]
   · exact Subtype.ext (by rw [Matrix.SpecialLinearGroup.coe_pow, coe_rk1SL, rk1_pow_char h1]; rfl)
   · exact Subtype.ext (by rw [Matrix.SpecialLinearGroup.coe_pow, coe_rk1SL, rk1_pow_char h2]; rfl)
   · exact Subtype.ext (by

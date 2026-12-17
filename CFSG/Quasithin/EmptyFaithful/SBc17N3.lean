@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17N2
 public import CFSG.Quasithin.EmptyFaithful.SBc17WOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -35,7 +36,7 @@ theorem false_of_outer_l2_block_shapeOne (h36 : A36ForSQTK) (S : Setting146 G T 
   have hkJ : k ∈ Subgroup.normalizer (J : Set G) := hKJ hkK
   refine hkn (mem_innerSub_of_commutator_two_proved hn hlin hB hkJ hW ?_ ?_)
   · intro b hb
-    exact SBc14.mem_normalizer_inf (hKG hb.2.1) (Subgroup.le_normalizer hb.1)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKG hb.2.1) (Subgroup.le_normalizer hb.1)
   · intro b hb
     have hbN : b ∈ Subgroup.normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := hKG hb.2.1
     refine ⟨?_, ?_⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -57,12 +59,6 @@ theorem sq_eq_one_of_pow_two_pow {F : Type} [Field F] (hsq : ¬ IsSquare (-1 : F
     · linear_combination h6
     · exact absurd ⟨t, by linear_combination -h6⟩ hsq
 
-theorem diag4_eq (a b c d : F) :
-    (!![a, 0, 0, 0; 0, b, 0, 0; 0, 0, c, 0; 0, 0, 0, d] : Matrix (Fin 4) (Fin 4) F) =
-      Matrix.diagonal ![a, b, c, d] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem coe_pow_diag (A : GL (Fin 4) F) {a b : F}
     (hM : (A : Matrix (Fin 4) (Fin 4) F) = !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b])
     (N : ℕ) : ((A ^ N : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
@@ -97,7 +93,7 @@ theorem diag_two_elem (h2 : (2 : F) ≠ 0) (hsq : ¬ IsSquare (-1 : F)) (A : GL 
     (hM : (A : Matrix (Fin 4) (Fin 4) F) = !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b])
     {k : ℕ} (hk : conjAut 4 F A ^ (2 ^ k) = 1) :
     conjAut 4 F A = 1 ∨ conjAut 4 F A = MulAut.conj zbar := by
-  have h4 := four_ne_zero h2
+  have h4 := four_ne_zero_of h2
   rw [← map_pow] at hk
   have hrel := exact_rel_conj h4 (A ^ (2 ^ k)) (r := u02 1) (by rw [hk]; rfl) (trace_u02 1)
   rw [coe_pow_diag A hM] at hrel

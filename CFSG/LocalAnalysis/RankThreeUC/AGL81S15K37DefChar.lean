@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Chev3Cover
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs273
 import CFSG.RankThree.PartOne.HNB.InnerAction
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Rest
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15K37Split
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,7 +18,6 @@ open CFSG.Open
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3 (autIm)
 open CFSG.RankThree.PartTwo.Sec4.Census (IsThreeCenterCover TripleCoverLie)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (K36OddDefChar CatGrp)
-open CFSG.RankThree.PartTwo.KFacts (congr_mulAutConj mul_mulAutConj_mul_inv)
 
 variable {X : Type} [Group X] [Finite X] {K E S : Subgroup X}
 
@@ -40,10 +42,10 @@ theorem exists_inner_of_l227 (h : K37Setting X K E S) (hZ : Subgroup.center ↥K
     ∃ e₀ ∈ E, e₀ ≠ 1 ∧ ∃ u : ↥K, u ^ 3 = 1 ∧
       ∀ y ∈ K, e₀ * y * e₀⁻¹ = (u : X) * y * (u : X)⁻¹ := by
   obtain ⟨hK, hAK⟩ := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs273.card_L227_and_aut eL
-  have hconj := CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have : (MulAut.conj : ↥K →* MulAut ↥K).range.Normal := ⟨fun n hn α => by
     obtain ⟨y, rfl⟩ := MonoidHom.mem_range.mp hn
-    exact MonoidHom.mem_range.mpr ⟨α y, (mul_mulAutConj_mul_inv α y).symm⟩⟩
+    exact MonoidHom.mem_range.mpr ⟨α y, (Fischer.mul_conj_mul_inv α y).symm⟩⟩
   have hidx : (MulAut.conj : ↥K →* MulAut ↥K).range.index = 6 := by
     have h0 := Subgroup.card_mul_index (MulAut.conj : ↥K →* MulAut ↥K).range
     rw [← Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv, hK, hAK] at h0

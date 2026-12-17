@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3AlphaA6
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3L34
 import CFSG.LocalAnalysis.WeakClosure81.W183K3Sup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -57,7 +59,7 @@ theorem br3_alpha_false (rows : Br3Rows) (h : Assumption131 Y Γ VA i)
           have hy₂ : ∀ l ∈ L₂, y * l = l * y := fun l hl =>
             ((Subgroup.mem_centralizer_iff.mp (hsupC hy)) l hl).symm
           obtain ⟨l₁, hl₁, l₂, hl₂, hy12⟩ :=
-            w183k3_exists_mul_of_mem_sup htwo.comm (htwo.cent y hyY hyc hy₂)
+            mem_sup_of_comm htwo.comm (htwo.cent y hyY hyc hy₂)
           have h1 : l₁ ∈ quasiCentre L₁ := by
             refine mem_quasiCentre.mpr ⟨hl₁, fun l hl => ?_⟩
             have e1 := hyc l hl

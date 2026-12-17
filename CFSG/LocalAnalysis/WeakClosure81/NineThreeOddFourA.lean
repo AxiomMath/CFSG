@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeOddFrame
 public import TauCeti.Algebra.Group.Subgroup.TwoTorsionClosure
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -12,44 +13,13 @@ open scoped Pointwise commutatorElement symmDiff
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {p m : ℕ} {π : Γ →* Equiv.Perm (ZMod p)} {D : Set Γ}
 
-private lemma nine3_zmodRefl_mul (c a : ZMod p) :
-    zmodRefl p c * zmodRefl p a * zmodRefl p c = zmodRefl p (2 * c - a) := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply]
-  ring
-
-private lemma nine3_zmodRefl_sq (c : ZMod p) : zmodRefl p c * zmodRefl p c = 1 := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply, Equiv.Perm.coe_one, id_eq]
-  ring
-
-private lemma nine3_zmodRefl_inv (c : ZMod p) : (zmodRefl p c)⁻¹ = zmodRefl p c := by
-  have h2 : zmodRefl p c * zmodRefl p c = 1 := nine3_zmodRefl_sq c
+public lemma nine3_zmodRefl_inv (c : ZMod p) : (zmodRefl p c)⁻¹ = zmodRefl p c := by
+  have h2 : zmodRefl p c * zmodRefl p c = 1 := nine3_zmodRefl_mul_self c
   calc (zmodRefl p c)⁻¹ = (zmodRefl p c)⁻¹ * 1 := (mul_one _).symm
     _ = (zmodRefl p c)⁻¹ * (zmodRefl p c * zmodRefl p c) := by rw [h2]
     _ = ((zmodRefl p c)⁻¹ * zmodRefl p c) * zmodRefl p c := by rw [mul_assoc]
     _ = 1 * zmodRefl p c := by rw [inv_mul_cancel]
     _ = zmodRefl p c := one_mul _
-
-private lemma nine3_two_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro hzero
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp hzero
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle hp.two_le)
-
-private lemma nine3_zmodRefl_ne_one (hp : p.Prime) (hp2 : p ≠ 2) (c : ZMod p) :
-    zmodRefl p c ≠ 1 := by
-  intro h
-  have h0 : (2 : ZMod p) * c = 0 := by
-    have := congrArg (fun e : Equiv.Perm (ZMod p) => e 0) h
-    simpa [zmodRefl, Equiv.subLeft] using this
-  have h1 : (2 : ZMod p) * c = 2 := by
-    have := congrArg (fun e : Equiv.Perm (ZMod p) => e 1) h
-    have h1' : (2 : ZMod p) * c - 1 = 1 := by simpa [zmodRefl, Equiv.subLeft] using this
-    calc (2 : ZMod p) * c = ((2 : ZMod p) * c - 1) + 1 := (sub_add_cancel _ _).symm
-      _ = 1 + 1 := by rw [h1']
-      _ = 2 := by norm_num
-  exact nine3_two_ne_zero hp hp2 (by rw [← h1, h0])
 
 omit [Finite Γ] in
 private lemma nine3_conj_fibre {m : ℕ} (h : Nine3OddFrame p m π D) {a c : ZMod p} {d e : Γ}
@@ -57,7 +27,7 @@ private lemma nine3_conj_fibre {m : ℕ} (h : Nine3OddFrame p m π D) {a c : ZMo
     e * d * e⁻¹ ∈ nine3FibreSet π D (2 * c - a) := by
   refine ⟨h.conj d hd e, ?_⟩
   rw [map_mul, map_mul, map_inv, hda, hec, nine3_zmodRefl_inv]
-  exact nine3_zmodRefl_mul c a
+  exact nine3_zmodRefl_conj c a
 
 omit [Finite Γ] in
 private lemma nine3_closure_commute {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p} {w d : Γ}
@@ -134,7 +104,7 @@ theorem nine3OddFrame_closure_two (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFr
         rwa [heq] at h
     have hu : u ≠ 0 := by
       simp only [u]
-      exact mul_ne_zero (nine3_two_ne_zero hp hp2) (sub_ne_zero.mpr (Ne.symm hrs))
+      exact mul_ne_zero (two_ne_zero_zmod hp hp2) (sub_ne_zero.mpr (Ne.symm hrs))
     have : NeZero p := ⟨hp.ne_zero⟩
     have hsurj : ∃ n : ℤ, r + n • u = c := by
       refine ⟨(((c - r) * u⁻¹).val : ℤ), ?_⟩
@@ -213,7 +183,7 @@ theorem nine3OddFrame_card_inf_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddF
       rw [← sq, ← Finset.prod_pow]
       exact Finset.prod_eq_one (fun i _ => hφ_sq' i)
     have hne' : (S ∆ T).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro hemp
       exact hne (Finset.symmDiff_eq_empty.mp hemp)
     set l : List Γ := (S ∆ T).toList.map (fun d : ↥F => (d : Γ)) with hl
@@ -223,7 +193,7 @@ theorem nine3OddFrame_card_inf_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddF
     have hl_ne : l ≠ [] := by
       rw [hl]
       intro hnil
-      exact Finset.nonempty_iff_ne_empty.mp hne'
+      exact Finset.ne_empty_iff_nonempty.mpr hne'
         (Finset.toList_eq_nil.mp (List.map_eq_nil_iff.mp hnil))
     have hl_mem : ∀ d ∈ l, d ∈ D ∧ π d = zmodRefl p c := by
       intro d hd
@@ -274,7 +244,7 @@ theorem nine3OddFrame_card_inf_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddF
           exact ⟨d, hd, by rw [hd.2, hx]⟩
       rw [himage, ← Subgroup.zpowers_eq_closure]
     rw [hrange_eq, Nat.card_zpowers]
-    exact orderOf_eq_prime (by rw [pow_two]; exact nine3_zmodRefl_sq c)
+    exact orderOf_eq_prime (by rw [pow_two]; exact nine3_zmodRefl_mul_self c)
       (nine3_zmodRefl_ne_one hp hp2 c)
   have hmain := Subgroup.card_ker_mul_card_range f
   rw [hker, hrange, hcardE] at hmain

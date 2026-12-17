@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStart
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -24,14 +27,11 @@ theorem inner_iff_mem_of_card_sylow (h : U3Start G L f t T)
   calc a * z * y * (a * z)⁻¹ = a * (z * y) * z⁻¹ * a⁻¹ := by group
     _ = a * y * a⁻¹ := by rw [← hzy]; group
 
-theorem finite_mulAut (L : Subgroup G) : Finite (MulAut L) :=
-  Finite.of_injective (fun φ : MulAut L => (φ : L → L)) DFunLike.coe_injective
-
 theorem exists_outHom_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) :
     ∃ φ : T →* Outer L, (∀ x : T, φ x = 1 ↔ (x : G) ∈ szT₁ L T ⊔ zpowers t) ∧
       IsCyclic φ.range := by
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set φ : T →* Outer L := (QuotientGroup.mk' (inner L)).comp
     (L.normalizerMonoidHom.comp (inclusion h.le_normalizer)) with hφ
@@ -72,7 +72,7 @@ theorem mul_mem_of_outer_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {x x' : G} (hx : x ∈ T)
     (hx' : x' ∈ T) (hx2 : x ^ 2 = 1) (hx'2 : x' ^ 2 = 1) (hxS : x ∉ szT₁ L T ⊔ zpowers t)
     (hx'S : x' ∉ szT₁ L T ⊔ zpowers t) : x * x' ∈ szT₁ L T ⊔ zpowers t := by
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨φ, hker, hcyc⟩ := h.exists_outHom_of_card_sylow hS2
   have hord : ∀ {y : G} (hy : y ∈ T), y ^ 2 = 1 → y ∉ szT₁ L T ⊔ zpowers t →
       orderOf (φ ⟨y, hy⟩) = 2 := by
@@ -81,7 +81,7 @@ theorem mul_mem_of_outer_of_card_sylow (h : U3Start G L f t T)
     rw [← map_pow]
     have : (⟨y, hy⟩ : T) ^ 2 = 1 := Subtype.ext (by simpa using hy2)
     rw [this, map_one]
-  have heq := CFSG.LocalAnalysis.eq_of_orderOf_eq_two_of_isCyclic_subgroup hcyc
+  have heq := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hcyc
     (⟨⟨x, hx⟩, rfl⟩ : φ ⟨x, hx⟩ ∈ φ.range) (⟨⟨x', hx'⟩, rfl⟩ : φ ⟨x', hx'⟩ ∈ φ.range)
     (hord hx hx2 hxS) (hord hx' hx'2 hx'S)
   have h1 : φ (⟨x, hx⟩ * ⟨x', hx'⟩) = 1 := by
@@ -101,7 +101,7 @@ theorem commutator_le_szT₁_of_card_sylow (h : U3Start G L f t T)
   have := h.isCyclic_quotient_of_card_sylow hS2
   have hle : N₁ ≤ M.comap (MonoidHom.id T) := fun x hx => by
     rw [comap_id, hMdef, mem_subgroupOf]
-    exact mem_sup_left (mem_subgroupOf.mp hx)
+    exact Subgroup.mem_sup_left (mem_subgroupOf.mp hx)
   set φ : T ⧸ N₁ →* T ⧸ M := QuotientGroup.map N₁ M (MonoidHom.id T) hle with hφ
   have hkerZ : φ.ker ≤ center (T ⧸ N₁) := by
     intro q hq

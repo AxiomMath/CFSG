@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.WreathThompson
 import all CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3KFactsA6
 public import CFSG.Fischer.Uniq.CompTau
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -93,17 +97,13 @@ theorem qel_add (a b : Vec) : qel x e₂ e₃ (a + b) = qel x e₂ e₃ a * qel 
   exact (mul3 (c₁ _ _).symm (c₂ _ _).symm (c₃ _ _).symm).symm
 
 omit [Finite X] h in
-theorem qel_zero : qel x e₂ e₃ 0 = 1 := by
-  simp [qel, gp_zero]
+theorem x_mem : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
 
 omit [Finite X] h in
-theorem x_mem : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
+theorem e₂_mem : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
 
 omit [Finite X] h in
-theorem e₂_mem : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-
-omit [Finite X] h in
-theorem e₃_mem : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+theorem e₃_mem : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
 
 omit [Finite X] h in
 theorem Q_le_of_mem {W : Subgroup X} (hx : x ∈ W) (h₂ : e₂ ∈ W) (h₃ : e₃ ∈ W) :
@@ -112,9 +112,9 @@ theorem Q_le_of_mem {W : Subgroup X} (hx : x ∈ W) (h₂ : e₂ ∈ W) (h₃ : 
 
 omit [Finite X] h in
 theorem qel_mem (v : Vec) : qel x e₂ e₃ v ∈ Qf x e₂ e₃ :=
-  mul_mem (mul_mem (mem_sup_left (pow_mem (mem_zpowers x) _))
-    (mem_sup_right (mem_sup_left (pow_mem (mem_zpowers e₂) _))))
-    (mem_sup_right (mem_sup_right (pow_mem (mem_zpowers e₃) _)))
+  mul_mem (mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers x) _))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_left (pow_mem (mem_zpowers e₂) _))))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_right (pow_mem (mem_zpowers e₃) _)))
 
 omit [Finite X] in
 theorem exists_qel {q : X} (hq : q ∈ Qf x e₂ e₃) : ∃ v : Vec, qel x e₂ e₃ v = q := by
@@ -135,7 +135,7 @@ theorem qel_eq_one {v : Vec} (hv : qel x e₂ e₃ v = 1) : v = 0 := by
   have hB : gp e₂ b ∈ zpowers e₂ := pow_mem (mem_zpowers e₂) _
   have hC : gp e₃ c ∈ zpowers e₃ := pow_mem (mem_zpowers e₃) _
   have hBC : gp e₂ b * gp e₃ c ∈ zpowers e₂ ⊔ zpowers e₃ :=
-    mul_mem (mem_sup_left hB) (mem_sup_right hC)
+    mul_mem (Subgroup.mem_sup_left hB) (Subgroup.mem_sup_right hC)
   have hxa : gp x a = (gp e₂ b * gp e₃ c)⁻¹ := by
     rw [mul_assoc] at hv
     exact eq_inv_of_mul_eq_one_left hv
@@ -168,7 +168,7 @@ theorem qel_inj {v w : Vec} (hvw : qel x e₂ e₃ v = qel x e₂ e₃ w) : v = 
 omit [Finite X] in
 theorem qel_mv_nat (v : Vec) (n : ℕ) : qel x e₂ e₃ (mv (n : ZMod 3) v) = qel x e₂ e₃ v ^ n := by
   induction n with
-  | zero => rw [Nat.cast_zero, mv_zero, qel_zero, pow_zero]
+  | zero => rw [Nat.cast_zero, mv_zero, Frame3.qel_zero, pow_zero]
   | succ n ih => rw [Nat.cast_succ, mv_add, mv_one, qel_add h, ih, pow_succ]
 
 omit [Finite X] in
@@ -198,14 +198,14 @@ omit [Finite X] in
 theorem qel_neg (v : Vec) : qel x e₂ e₃ (-v) = (qel x e₂ e₃ v)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
   have hv : ∀ w : Vec, -w + w = 0 := by decide
-  rw [← qel_add h, hv, qel_zero]
+  rw [← qel_add h, hv, Frame3.qel_zero]
 
 omit [Finite X] in
 theorem conj_rot {t : X} (htx : t * x * t⁻¹ = e₂) (hte₂ : t * e₂ * t⁻¹ = e₃)
     (hte₃ : t * e₃ * t⁻¹ = x) (a b c : ZMod 3) :
     t * qel x e₂ e₃ (a, b, c) * t⁻¹ = qel x e₂ e₃ (c, a, b) := by
   simp only [qel]
-  rw [conj_mul3, conj_gp, conj_gp, conj_gp, htx, hte₂, hte₃]
+  rw [fzrAux_conj3, conj_gp, conj_gp, conj_gp, htx, hte₂, hte₃]
   have hc : Commute (gp x c) (gp e₂ a * gp e₃ b) :=
     (Commute.pow_pow (show Commute x e₂ from h.comm_x₂) _ _).mul_right
       (Commute.pow_pow (show Commute x e₃ from h.comm_x₃) _ _)
@@ -225,23 +225,6 @@ theorem frame3 : Frame3 x e₂ e₃ t ρ s :=
   { x3 := h.x_pow, e₂3 := h.e₂_pow, e₃3 := h.e₃_pow, c₂ := h.comm_x₂, c₃ := h.comm_x₃,
     c₂₃ := h.comm_23, tx := h.t_x, te₂ := h.t_e₂, te₃ := h.t_e₃, ρx := h.ρ_x,
     ρe₂ := h.ρ_e₂, ρe₃ := h.ρ_e₃, s_cases := h.s_cases }
-
-omit [Finite X] h in
-theorem x_mem : x ∈ Qf x e₂ e₃ := Tri.x_mem
-
-omit [Finite X] h in
-theorem e₂_mem : e₂ ∈ Qf x e₂ e₃ := Tri.e₂_mem
-
-omit [Finite X] h in
-theorem e₃_mem : e₃ ∈ Qf x e₂ e₃ := Tri.e₃_mem
-
-omit [Finite X] h in
-theorem Q_le_of_mem {W : Subgroup X} (hx : x ∈ W) (h₂ : e₂ ∈ W) (h₃ : e₃ ∈ W) :
-    Qf x e₂ e₃ ≤ W :=
-  Tri.Q_le_of_mem hx h₂ h₃
-
-omit [Finite X] h in
-theorem qel_mem (v : Vec) : qel x e₂ e₃ v ∈ Qf x e₂ e₃ := Tri.qel_mem v
 
 theorem exists_qel {q : X} (hq : q ∈ Qf x e₂ e₃) : ∃ v : Vec, qel x e₂ e₃ v = q :=
   Tri.exists_qel h.toVITriple hq
@@ -341,10 +324,10 @@ theorem eq_bot_or_eq_of_invariant {W : Subgroup X} (hWQ : W ≤ Qf x e₂ e₃)
       refine Tri.mem_of_gp_mem h.e₃_pow hc ?_
       simpa [qel, gp_zero] using k3
   obtain ⟨hx, h₂, h₃⟩ := h.all_mem_of_one ht hone
-  exact le_antisymm hWQ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.Q_le_of_mem hx h₂ h₃)
+  exact le_antisymm hWQ (Tri.Q_le_of_mem hx h₂ h₃)
 
 theorem t_mem_normalizer : t ∈ normalizer ((Qf x e₂ e₃ : Subgroup X) : Set X) := by
-  apply GL83P3A6Core.mem_normalizer_of_map_le
+  apply mem_normalizer_of_map_le
   rw [Subgroup.map_sup, Subgroup.map_sup]
   refine sup_le ?_ (sup_le ?_ ?_)
   · rw [MonoidHom.map_zpowers]
@@ -361,7 +344,7 @@ theorem t_mem_normalizer : t ∈ normalizer ((Qf x e₂ e₃ : Subgroup X) : Set
     exact le_sup_left
 
 theorem ρ_mem_normalizer : ρ ∈ normalizer ((Qf x e₂ e₃ : Subgroup X) : Set X) := by
-  apply GL83P3A6Core.mem_normalizer_of_map_le
+  apply mem_normalizer_of_map_le
   rw [Subgroup.map_sup, Subgroup.map_sup]
   refine sup_le ?_ (sup_le ?_ ?_)
   · rw [MonoidHom.map_zpowers]
@@ -418,9 +401,9 @@ theorem inf_ne_bot {P S : Subgroup X} (hcent : ∀ g ∈ P, g * x = x * g → g 
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have e : g * x * g⁻¹ * x⁻¹ = g * (x * g⁻¹ * x⁻¹) := by group
       rw [e]
-      exact S.mul_mem hg ((mem_normalizer_iff.mp (hQS (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃))) g⁻¹).mp (S.inv_mem hg))
-    · exact (Qf x e₂ e₃).mul_mem ((mem_normalizer_iff.mp (hPQ (hSP hg)) x).mp (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)))
-        ((Qf x e₂ e₃).inv_mem (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)))
+      exact S.mul_mem hg ((mem_normalizer_iff.mp (hQS (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃))) g⁻¹).mp (S.inv_mem hg))
+    · exact (Qf x e₂ e₃).mul_mem ((mem_normalizer_iff.mp (hPQ (hSP hg)) x).mp (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)))
+        ((Qf x e₂ e₃).inv_mem (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)))
   rw [hbot, mem_bot] at hc
   have hgx : g * x = x * g := by
     have := congrArg (fun z => z * x * g) hc
@@ -443,11 +426,11 @@ theorem map_conj_zpowers (g : X) :
 theorem lines_ne : zpowers x ≠ zpowers e₂ ∧ zpowers x ≠ zpowers e₃ ∧ zpowers e₂ ≠ zpowers e₃ := by
   refine ⟨fun he => ?_, fun he => ?_, fun he => h.e₃_nmem (he ▸ mem_zpowers e₃)⟩
   · have h1 : e₂ ∈ (zpowers e₂ ⊔ zpowers e₃) ⊓ zpowers x :=
-      Subgroup.mem_inf.mpr ⟨mem_sup_left (mem_zpowers e₂), he ▸ mem_zpowers e₂⟩
+      Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_zpowers e₂), he ▸ mem_zpowers e₂⟩
     rw [h.ind_x, mem_bot] at h1
     exact h.e₂_ne h1
   · have h1 : e₃ ∈ (zpowers e₂ ⊔ zpowers e₃) ⊓ zpowers x :=
-      Subgroup.mem_inf.mpr ⟨mem_sup_right (mem_zpowers e₃), he ▸ mem_zpowers e₃⟩
+      Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers e₃), he ▸ mem_zpowers e₃⟩
     rw [h.ind_x, mem_bot] at h1
     exact h.e₃_ne h1
 
@@ -470,16 +453,16 @@ theorem conjLinesIn_eq_three
         have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
         rw [this, h1]; group
       rcases hlines g hgQ with hl | hl | hl
-      · exact Or.inl (zpowers_eq_of_mem h.x_pow h.x_ne hl hg1)
-      · exact Or.inr (Or.inl (zpowers_eq_of_mem h.e₂_pow h.e₂_ne hl hg1))
-      · exact Or.inr (Or.inr (zpowers_eq_of_mem h.e₃_pow h.e₃_ne hl hg1))
+      · exact Or.inl (uc611_zpowers_eq_of_mem h.x_pow h.x_ne hl hg1)
+      · exact Or.inr (Or.inl (uc611_zpowers_eq_of_mem h.e₂_pow h.e₂_ne hl hg1))
+      · exact Or.inr (Or.inr (uc611_zpowers_eq_of_mem h.e₃_pow h.e₃_ne hl hg1))
     · rintro (rfl | rfl | rfl)
-      · refine ⟨1, ?_, zpowers_le.mpr (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃))⟩
+      · refine ⟨1, ?_, zpowers_le.mpr (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃))⟩
         rw [CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.map_conj_zpowers 1]
         simp
-      · refine ⟨t, ?_, zpowers_le.mpr CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₂_mem⟩
+      · refine ⟨t, ?_, zpowers_le.mpr Tri.e₂_mem⟩
         rw [CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.map_conj_zpowers t, h.t_x]
-      · refine ⟨t * t, ?_, zpowers_le.mpr CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₃_mem⟩
+      · refine ⟨t * t, ?_, zpowers_le.mpr Tri.e₃_mem⟩
         rw [CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.map_conj_zpowers (t * t), h.e₃_eq]
   unfold conjLinesIn
   rw [hset]

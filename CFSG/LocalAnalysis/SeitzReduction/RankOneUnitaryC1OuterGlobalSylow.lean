@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGlobalSquare
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterMuOneTwo
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGlobalFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +44,7 @@ theorem muOneCent_exists_sq_of_mem (h : U3Start G L f t T)
     (mem_normalizer_iff.mp (hTN₁ hs) z).mp hz
   have hbN : zpowers b ≤ normalizer (szT₁ L T : Set G) := zpowers_le.mpr (hTN₁ hbT)
   rw [sup_comm] at hw
-  obtain ⟨a, ha, y, hy, hay⟩ := ncyc_exists_mul_of_mem_sup hbN hw
+  obtain ⟨a, ha, y, hy, hay⟩ := gmh_exists_mul_of_mem_sup hbN hw
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
   have hww : w * w = 1 := by rw [← sq, hw2]
   have e2 : b ^ k * y * b ^ k = y⁻¹ := by
@@ -61,7 +63,7 @@ theorem muOneCent_exists_sq_of_mem (h : U3Start G L f t T)
   obtain ⟨j, rfl⟩ : Even k := by
     by_contra hodd
     rw [Int.not_even_iff_odd] at hodd
-    exact hb2 (mem_sup_left (muOneCent_sq_mem_of_zpow_mem _ hbn hodd hb2k))
+    exact hb2 (Subgroup.mem_sup_left (muOneCent_sq_mem_of_zpow_mem _ hbn hodd hb2k))
   obtain ⟨D, -, hDN, hTD, hcent, hconj⟩ := h.exists_cartan_le_of_card_sylow hS2
   obtain ⟨nn, hnn, hnD⟩ := hconj (b ^ j) (zpow_mem hbT j)
   obtain ⟨c, hcdef⟩ : ∃ c, c = nn⁻¹ * b ^ j := ⟨_, rfl⟩
@@ -104,7 +106,7 @@ theorem muOneCent_exists_sq_of_mem (h : U3Start G L f t T)
     intro hc2
     apply hwS
     rw [show w = (c ^ 2 * w⁻¹)⁻¹ * c ^ 2 by group]
-    exact mul_mem (mem_sup_left (inv_mem hy₂)) hc2
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hy₂)) hc2
   obtain ⟨W, -, -, hWcard, -, -, -, hWiff⟩ := h.exists_W_of_card_sylow hS2 hc2T hc22 hc2S
   obtain ⟨z, hzdef⟩ : ∃ z, z = w * (c ^ 2)⁻¹ := ⟨_, rfl⟩
   have hz : z ∈ szT₁ L T := by
@@ -181,39 +183,39 @@ theorem U3C1OuterLevelData.muOneCent_false_of_sylow {G : Type}
         have := hcommT (commutator_mem_commutator hs (hM₀T hm))
         rwa [commutatorElement_def] at this
       rw [show s * m * s⁻¹ = (s * m * s⁻¹ * m⁻¹) * m by group]
-      exact mul_mem (mem_sup_left hcm) hm
+      exact mul_mem (Subgroup.mem_sup_left hcm) hm
     set Q := (szT₁ L T ⊔ zpowers b) ⊔ U₁ with hQdef
     have hMn' : ∀ s ∈ U ⊔ T, ∀ m ∈ Q, s * m * s⁻¹ ∈ Q := by
       intro s hs m hm
       rw [hPeq] at hs
-      obtain ⟨s₀, hs₀, u₀, hu₀, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hs
-      obtain ⟨m₀, hm₀, u₁, hu₁, rfl⟩ := ncyc_exists_mul_of_mem_sup hM₀N hm
+      obtain ⟨s₀, hs₀, u₀, hu₀, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hs
+      obtain ⟨m₀, hm₀, u₁, hu₁, rfl⟩ := gmh_exists_mul_of_mem_sup hM₀N hm
       have e : s₀ * u₀ * (m₀ * u₁) * (s₀ * u₀)⁻¹ =
           (s₀ * m₀ * s₀⁻¹) * (s₀ * ((m₀⁻¹ * u₀ * m₀) * u₁ * u₀⁻¹) * s₀⁻¹) := by group
       rw [e]
-      refine mul_mem (mem_sup_left (hM₀n s₀ hs₀ m₀ hm₀)) (mem_sup_right ?_)
+      refine mul_mem (Subgroup.mem_sup_left (hM₀n s₀ hs₀ m₀ hm₀)) (Subgroup.mem_sup_right ?_)
       have h1 : m₀⁻¹ * u₀ * m₀ ∈ U₁ := (mem_normalizer_iff''.mp (hM₀N hm₀) u₀).mp hu₀
       exact (mem_normalizer_iff.mp (hL.T_le hs₀) _).mp (mul_mem (mul_mem h1 hu₁) (inv_mem hu₀))
     have hQT : ∀ m ∈ Q, m ∈ T → m ∈ szT₁ L T ⊔ zpowers b := by
       intro m hm hmT
-      obtain ⟨m₀, hm₀, u, hu, hmu⟩ := ncyc_exists_mul_of_mem_sup hM₀N hm
+      obtain ⟨m₀, hm₀, u, hu, hmu⟩ := gmh_exists_mul_of_mem_sup hM₀N hm
       have huT : u ∈ T := by
         rw [show u = m₀⁻¹ * m by rw [← hmu]; group]
         exact mul_mem (inv_mem (hM₀T hm₀)) hmT
       rw [← hmu]
-      exact mul_mem hm₀ (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS hu huT))
+      exact mul_mem hm₀ (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS hu huT))
     have htM : t ∉ Q := fun htM => htb (hQT t htM htT)
     have hcov : ∀ s ∈ U ⊔ T, s ∈ Q ∨ t⁻¹ * s ∈ Q := by
       intro s hs
       rw [hPeq] at hs
-      obtain ⟨s₀, hs₀, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hs
+      obtain ⟨s₀, hs₀, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hs
       obtain ⟨k, hk⟩ := hbgen s₀ hs₀
       obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hk
       have hs₀' : s₀ = b ^ k * y * z := by rw [mul_assoc, hyz]; group
       have hby : b ^ k * y * u ∈ Q :=
-        mul_mem (mem_sup_left (mul_mem (mem_sup_right (zpow_mem (mem_zpowers b) k))
-          (mem_sup_left hy))) (mem_sup_right hu)
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+        mul_mem (Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers b) k))
+          (Subgroup.mem_sup_left hy))) (Subgroup.mem_sup_right hu)
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
       · left
         rw [hs₀', hz1, mul_one]
         exact hby
@@ -235,7 +237,7 @@ theorem U3C1OuterLevelData.muOneCent_false_of_sylow {G : Type}
     have hPidx : ¬ 2 ∣ (U ⊔ T).index := hSeq ▸ S.not_dvd_index
     have hG : IsSimpleGroup G := h.setting.1
     obtain ⟨a₀, b₀, hab⟩ : ∃ a b : G, a * b ≠ b * a := h.setting.2.1
-    have htP : t ∈ U ⊔ T := mem_sup_right htT
+    have htP : t ∈ U ⊔ T := Subgroup.mem_sup_right htT
     rcases CFSG.GH74.GLS.Bg.Thompson.thompson_transfer_1515 (p := 2) (P := U ⊔ T) (Q := Q)
         (u := t) hP2 hPidx hMn'
         ⟨t, htP, fun s hs => by
@@ -269,10 +271,10 @@ theorem U3C1OuterLevelData.muOneCent_false_of_sylow {G : Type}
       · exact hL.muOne_false_of_conj_mem_U₁ hS hc hμV hK hμ hcT h1
       · apply htM
         rw [show t = (c * t * c⁻¹ * t⁻¹)⁻¹ * (c * t * c⁻¹) by group]
-        exact mul_mem (mem_sup_right (inv_mem h1)) hxQ
+        exact mul_mem (Subgroup.mem_sup_right (inv_mem h1)) hxQ
       · have hwQ : w ∈ Q := by
           rw [show w = (c * t * c⁻¹ * w⁻¹)⁻¹ * (c * t * c⁻¹) by group]
-          exact mul_mem (mem_sup_right (inv_mem h1)) hxQ
+          exact mul_mem (Subgroup.mem_sup_right (inv_mem h1)) hxQ
         rcases hL.muOne_dichotomy hS hc hμV hK hμ hwT hw2 hwS with hcen | hinv
         · obtain ⟨c', -, hc'⟩ :=
             hL.muOneCent_exists_conj_eq hS hc hμV hK hμ hwT hw2 hwS hcen hcT h1
@@ -307,7 +309,7 @@ theorem u3C1OuterMuOneInput_of_norm
   have htT := (hS.start.start_of_card_sylow hS.card_sylow).1
   have hT₁U₁ : szT₁ L T ≤ U₁ := le_sup_left.trans hL.sup_le_U₁
   have hgT : ∀ s ∈ T, g * s * g⁻¹ ∈ U ⊔ T := fun s hs =>
-    (mem_normalizer_iff.mp hgN s).mp (mem_sup_right hs)
+    (mem_normalizer_iff.mp hgN s).mp (Subgroup.mem_sup_right hs)
   have htt : t * t = 1 := by rw [← sq, hS.start.sq_eq_one]
   have hx2 : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
     rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, htt, mul_one,
@@ -318,7 +320,7 @@ theorem u3C1OuterMuOneInput_of_norm
   · rcases hL.muOne_dichotomy hS hc hμV hK hμ hwT hw2 hwS with hcen | hinv
     · obtain ⟨c, hcT, hcx⟩ :=
         hL.muOneCent_exists_conj_eq hS hc hμV hK hμ hwT hw2 hwS hcen hgT h1
-      have hcS : c ∈ U ⊔ T := mem_sup_left (hL.U₁_le (hT₁U₁ hcT))
+      have hcS : c ∈ U ⊔ T := Subgroup.mem_sup_left (hL.U₁_le (hT₁U₁ hcT))
       have hcgN : c * g ∈ normalizer ((U ⊔ T : Subgroup G) : Set G) :=
         mul_mem (Subgroup.le_normalizer hcS) hgN
       have hcg : c * g * t * (c * g)⁻¹ = w := by

@@ -18,11 +18,6 @@ instance isElementaryAbelian_frattiniQuotient (r : ℕ) [Fact r.Prime] (Q : Type
     [Finite Q] [Fact (IsPGroup r Q)] : IsElementaryAbelian r (Q ⧸ frattini Q) :=
   isElementaryAbelian_quotient_frattini
 
-theorem map_frattini_mulEquiv {Q : Type*} [Group Q] (e : Q ≃* Q) :
-    (frattini Q).map (e : Q →* Q) = frattini Q := by
-  rw [← MulEquiv.toMonoidHom_eq_coe]
-  exact characteristic_iff_map_eq.mp inferInstance e
-
 @[expose] noncomputable def frattiniConj (Q : Subgroup G) [Q.Normal] :
     G →* MulAut (Q ⧸ frattini Q) where
   toFun g := QuotientGroup.congr (frattini Q) (frattini Q) (MulAut.conjNormal g)

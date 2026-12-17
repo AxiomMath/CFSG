@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveDiag
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcHigh.TwFive
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag CFSG.Open
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (D : Subgroup G) (P x : G) :
-    x ∈ D.map (MulAut.conj P).toMonoidHom ↔ P⁻¹ * x * P ∈ D := by
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hd
-  · intro hx
-    exact ⟨P⁻¹ * x * P, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem exists_le_prod_conj_diagP (h : UnitaryFieldData ℓ f K) (h5 : 5 ∣ ℓ ^ f + 1)
     (E : Subgroup (unitarySU ℓ f K 2 × unitarySU ℓ f K 6)) (hE : IsElemAbelian 5 E) :
@@ -59,18 +52,18 @@ theorem exists_conj_le_toral [Finite K] (h : UnitaryFieldData ℓ f K) (h5 : 5 �
     rw [hc]
     exact hBigcard
   refine ⟨(R.1 * P.1⁻¹, R.2 * P.2⁻¹), fun x hx => ?_⟩
-  rw [mem_map_conj_iff, hBigeq, hBig, Subgroup.mem_prod]
+  rw [ffTorus_mem_map_conj_iff, hBigeq, hBig, Subgroup.mem_prod]
   obtain ⟨hx1, hx2⟩ := Subgroup.mem_prod.1 (hR hx)
-  rw [mem_map_conj_iff] at hx1 hx2
+  rw [ffTorus_mem_map_conj_iff] at hx1 hx2
   refine ⟨?_, ?_⟩
-  · rw [mem_map_conj_iff]
+  · rw [ffTorus_mem_map_conj_iff]
     have e1 : P.1⁻¹ * ((R.1 * P.1⁻¹, R.2 * P.2⁻¹)⁻¹ * x * (R.1 * P.1⁻¹, R.2 * P.2⁻¹)).1 * P.1 =
         R.1⁻¹ * x.1 * R.1 := by
       simp only [Prod.fst_mul, Prod.fst_inv]
       group
     rw [e1]
     exact hx1
-  · rw [mem_map_conj_iff]
+  · rw [ffTorus_mem_map_conj_iff]
     have e2 : P.2⁻¹ * ((R.1 * P.1⁻¹, R.2 * P.2⁻¹)⁻¹ * x * (R.1 * P.1⁻¹, R.2 * P.2⁻¹)).2 * P.2 =
         R.2⁻¹ * x.2 * R.2 := by
       simp only [Prod.snd_mul, Prod.snd_inv]

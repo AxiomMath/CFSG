@@ -82,25 +82,11 @@ theorem g2_sq (l : Kˣ) :
   sq := g2_sq l
   nonsq := hl
 
-theorem rootSL2_mem_adjointGroup' (β : Fin Tag.G2.rank → ℤ) (A : SL2 K) :
-    rootSL2 .G2 K β A ∈ adjointGroup .G2 K := by
-  rw [rootSL2_apply]
-  exact mul_mem (mul_mem (pinnedWeyl_mem_adjointGroup β) (simpleRootSL2_mem_adjointGroup _ A))
-    (inv_mem (pinnedWeyl_mem_adjointGroup β))
-
-theorem rootDiagUnit_mem_adjointGroup_G2 (b : Fin Tag.G2.rank → Kˣ) :
-    rootDiagUnit .G2 b ∈ adjointGroup .G2 K := by
-  have h : torusGroup .G2 K ≤ adjointGroup .G2 K := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨⟨i, t⟩, rfl⟩
-    exact torusElt_mem_adjointGroup i t
-  exact h (rootDiagUnit_mem_torusGroup_G2 b)
-
 @[expose] def g2TwistedPair (l : Kˣ) (hl : ∀ p : K, (l : K) ≠ p * p) :
     TwistedPair K ↥(adjointGroup .G2 K) :=
   (g2TwistedPairModGL l hl).restrict (adjointGroup .G2 K)
-    (fun A => rootSL2_mem_adjointGroup' _ A) (fun A => rootSL2_mem_adjointGroup' _ A)
-    (rootDiagUnit_mem_adjointGroup_G2 _)
+    (fun A => Generic.rootSL2_mem_adjoint _ A) (fun A => Generic.rootSL2_mem_adjoint _ A)
+    (IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint _)
 
 end G2
 

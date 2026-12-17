@@ -10,6 +10,7 @@ public import Certificates.Data.CFSGNative.F4.T46Simple
 public import CFSG.Fischer.UnitaryAction
 public import Certificates.Data.CFSGNative.Fi22.Local
 public import Certificates.Data.Kernel.Fi22.Orb
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,11 +52,9 @@ theorem prodCoordC_codeOf (v : Fin 6 → F4) : prodCoordC (codeOf v) = (∏ k, v
   unfold prodCoordC
   rw [Fin.prod_univ_six, e0, e1, e2, e3, e4, e5, code_mul, code_mul, code_mul, code_mul, code_mul]
 
-private theorem code_ω_pow : ∀ i : Fin 3, (F4.ω ^ (i : ℕ)).code.val = i.val + 1 := by decide
-
 theorem ω_pow_iff {x : F4} (i : Fin 3) : x.code.val = i.val + 1 ↔ x = F4.ω ^ (i : ℕ) := by
   rw [← code_ω_pow i]
-  exact ⟨code_inj, fun h => by rw [h]⟩
+  exact ⟨Quasithin.H.L34Z.f4_eq_of_code, fun h => by rw [h]⟩
 
 theorem flagSet_rootFlags (i : Fin 3) : flagSet (rootFlags (i.val + 1)) = hypRoot i := by
   ext p
@@ -102,12 +101,12 @@ theorem hypOrbitFacts_of {R : Flags} {o : Array Flags × Array Nat × Array Nat}
   · interval_cases l
     · exact hi0
     · exact hi1
-  · have := (allIn_eq_true.1 hc) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 hc) k (Nat.zero_le _) hk
     rwa [beq_iff_eq] at this
-  · have := (allIn_eq_true.1 ht) k hk1 hk
+  · have := (KS.PK.mth_allIn_iff.1 ht) k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 hcl) k (Nat.zero_le _) hk)) l (Nat.zero_le _) hl
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hcl) k (Nat.zero_le _) hk)) l (Nat.zero_le _) hl
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     obtain ⟨⟨h1, h2⟩, h3⟩ := this
     exact ⟨_, by omega, h3⟩
@@ -161,7 +160,7 @@ theorem hypOrbit_subset_of_invariant
   obtain ⟨g', hg', rfl⟩ := hQ
   have : ⇑g' '' hypRoot i = ⇑(g' * g⁻¹) '' (⇑g '' hypRoot i) := by
     rw [image_mul, Set.image_image, Set.image_image]
-    simp [perm_inv_apply_self]
+    simp [pinv_apply_self]
   rw [this]
   exact key _ (by rw [← T46_eq_closure]; exact T46.mul_mem hg' (T46.inv_mem hg)) _ hO
 
@@ -172,12 +171,5 @@ theorem image_inv_image (g : Equiv.Perm (Fin 693)) (O : Set (Fin 693)) :
     ⇑g '' (⇑g⁻¹ '' O) = O := by
   rw [Set.image_image]
   simp
-
-theorem eq_of_length_le_one {α : Type*} {l : List α} (h : l.length ≤ 1) {a b : α} (ha : a ∈ l)
-    (hb : b ∈ l) : a = b := by
-  match l, h, ha, hb with
-  | [_], _, ha, hb => rw [List.mem_singleton.1 ha, List.mem_singleton.1 hb]
-  | [], _, ha, _ => exact absurd ha List.not_mem_nil
-  | _ :: _ :: _, h, _, _ => simp at h
 
 end CFSG.Fischer

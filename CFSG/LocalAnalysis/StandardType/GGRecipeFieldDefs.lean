@@ -79,19 +79,6 @@ theorem ggRawFieldConjInput_iff : GGRawFieldConjInput ↔ GGRawFieldConjInputExc
   · exact h' p hp hp2 lab hlab hD
   · exact h p hp hp2 lab hlab hD
 
-theorem ringEquiv_mul_comm_of_finite {K : Type*} [Field K] [Finite K] (σ τ : K ≃+* K) :
-    σ * τ = τ * σ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, -, n, hp, hK⟩ := FiniteField.card' K
-  have hK' : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hK]
-  have := (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic hp K hK').2
-  exact (IsCyclic.isMulCommutative (α := RingAut K)).is_comm.comm σ τ
-
-theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (r : G) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 section Criteria
 
 variable {R : Type} [Group R] {I F : Set (MulAut R)}

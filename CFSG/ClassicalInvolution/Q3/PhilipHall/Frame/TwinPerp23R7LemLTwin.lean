@@ -67,9 +67,9 @@ theorem p23_twin_pair (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z)
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
   have hP₀X : P₀ ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
+    F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
   have hP₀'X : P₀' ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
+    F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
   have htX : t ∈ rLayerSub (Om R) V := hP₀X (mem_sylow_of_isUniqueInvolution hΩ hK₀ hP₀ hz)
   have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
     hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)
@@ -88,3 +88,63 @@ theorem p23_twin_pair (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z)
 end Twin
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.L7
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+set_option linter.unusedSectionVars false
+variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y} {K' : Subgroup Y} {W : Subgroup Y} {u : Y} {e : Y} {g : Y} {V : Subgroup Y}
+
+public theorem p23_twin_pair_of_sylow (hc : P23Cfg n Y R S t K' W u e g) (hL1 : SecCoresTwoGroup (Om R) V)
+    {P₀ P₀' : Subgroup Y} (hP₀ : IsSylow2In P₀ (tightCore R)) (hP₀' : IsSylow2In P₀' K')
+    (hP₀C : P₀ ≤ Subgroup.centralizer (V : Set Y)) (hP₀'C : P₀' ≤ Subgroup.centralizer (V : Set Y)) :
+    secImage (rLayerSub (Om R) V) P₀ ∈ p23SecFamV R V ∧
+      secImage (rLayerSub (Om R) V) P₀' ∈ p23SecFamV R V ∧
+      secImage (rLayerSub (Om R) V) P₀' ≠ secImage (rLayerSub (Om R) V) P₀ ∧
+      (∃ zb : SecQuot (rLayerSub (Om R) V),
+        IsUniqueInvolution (secImage (rLayerSub (Om R) V) P₀) zb ∧
+          IsUniqueInvolution (secImage (rLayerSub (Om R) V) P₀') zb) ∧
+      (∀ J ∈ p23SecFamV R V, J ≠ secImage (rLayerSub (Om R) V) P₀ →
+        J ≤ Subgroup.normalizer ((secImage (rLayerSub (Om R) V) P₀ :
+          Subgroup (SecQuot (rLayerSub (Om R) V))) : Set (SecQuot (rLayerSub (Om R) V))) →
+          J = secImage (rLayerSub (Om R) V) P₀') ∧
+      (∀ J ∈ p23SecFamV R V, J ≠ secImage (rLayerSub (Om R) V) P₀' →
+        J ≤ Subgroup.normalizer ((secImage (rLayerSub (Om R) V) P₀' :
+          Subgroup (SecQuot (rLayerSub (Om R) V))) : Set (SecQuot (rLayerSub (Om R) V))) →
+          J = secImage (rLayerSub (Om R) V) P₀) := by
+  have hC := CoreData.of_S hc.std.perp.core
+  have hΩ : HypOmegaGen (Om R) := hC.hyp
+  have hK₀ : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
+  have hK'Ω : K' ∈ Om R := hc.std.hK'.1
+  have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
+  have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
+  have hP₀X : P₀ ≤ rLayerSub (Om R) V :=
+    F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
+  have hP₀'X : P₀' ≤ rLayerSub (Om R) V :=
+    F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
+  have htX : t ∈ rLayerSub (Om R) V := hP₀X (mem_sylow_of_isUniqueInvolution hΩ hK₀ hP₀ hz)
+  have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
+    hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)
+  have hperp' : KPerp (Om R) K' = {K', tightCore R} := by
+    rw [A7T22.kPerp_eq_of_twin hΩ hK₀ hc.std.hK', hperp, Set.pair_comm]
+  refine ⟨⟨P₀, mem_RSet_of_isSylow2In hK₀ hP₀, hP₀C, rfl⟩,
+    ⟨P₀', mem_RSet_of_isSylow2In hK'Ω hP₀', hP₀'C, rfl⟩, ?_,
+    ⟨QuotientGroup.mk' (classicalInvolutionOddCore ↥(rLayerSub (Om R) V)) ⟨t, htX⟩,
+      isUniqueInvolution_secImage hΩ hK₀ hP₀ hP₀X hz htX,
+      isUniqueInvolution_secImage hΩ hK'Ω hP₀' hP₀'X hz' htX⟩,
+    perp_lift hΩ hL1 hK₀ hK'Ω hP₀ hP₀' hP₀C hP₀'C hperp,
+    perp_lift hΩ hL1 hK'Ω hK₀ hP₀' hP₀ hP₀'C hP₀C hperp'⟩
+  exact secImage_ne_of_twin hΩ hK₀ hK'Ω hP₀ hP₀' hP₀X hP₀'X hz hz' hc.std.hne
+    (fun c hodd hcC => (hc.conjSub_eq_of_odd hcC hodd).1)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.L7

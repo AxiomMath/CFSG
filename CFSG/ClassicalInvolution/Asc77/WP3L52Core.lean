@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Comp
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,9 +31,6 @@ namespace Lemma52Proof
 section Counting
 
 variable {Q : Type} [Group Q]
-
-theorem isPGroup_two_of_sq {B : Subgroup Q} (hBsq : ∀ x ∈ B, x * x = 1) : IsPGroup 2 B :=
-  fun g => ⟨1, Subtype.ext (by simpa [sq] using hBsq g g.2)⟩
 
 theorem mem_or_mul_mem_of_card {B E : Subgroup Q} (hEB : E ≤ B) (hB : Nat.card B = 8)
     (hE : 4 ≤ Nat.card E) {y : Q} (hyB : y ∈ B) (hyE : y ∉ E) {x : Q} (hxB : x ∈ B) :

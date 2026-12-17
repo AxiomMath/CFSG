@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97Claim1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -110,16 +111,9 @@ section YData
 
 variable {m p : ℕ} {M D X W : Subgroup G}
 
-theorem not_dvd_card_of_isPGroup_two {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H) {q : ℕ}
-    (hq : q.Prime) (hq2 : q ≠ 2) : ¬ q ∣ Nat.card H := by
-  obtain ⟨n, hn⟩ := hH.exists_card_eq
-  rw [hn]
-  intro hdvd
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow hdvd))
-
 omit [Finite G] in
 theorem yGrp_le_M (hD : Prop95Hyp p M D) (h : Lemma97Chief p M D X W) : yGrp D W ≤ M :=
-  sup_le (gammaD_le_of_hyp hD) (commutator_le_of_le (gammaD_le_of_hyp hD) (chief_le_M h))
+  sup_le (gammaD_le_of_hyp hD) (commutator_le_M (gammaD_le_of_hyp hD) (chief_le_M h))
 
 omit [Finite G] in
 theorem gammaD_le_yGrp : gammaD D ≤ yGrp D W := le_sup_left
@@ -136,7 +130,7 @@ theorem tl_yGrp (hD : Prop95Hyp p M D) (h : Lemma97Chief p M D X W) :
     tl M (yGrp D W) = tl M (gammaD D) ⊔ ⁅tl M (gammaD D), tl M W⁆ := by
   have hΓM := gammaD_le_of_hyp hD
   unfold yGrp
-  rw [tl_sup hΓM (commutator_le_of_le hΓM (chief_le_M h)), tl_commutator hΓM (chief_le_M h)]
+  rw [tl_sup hΓM (commutator_le_M hΓM (chief_le_M h)), tl_commutator hΓM (chief_le_M h)]
 
 theorem isSylowTwoOf_gammaD_yGrp (hD : Prop95Hyp p M D) (h : Lemma97Chief p M D X W)
     (hab : ⁅W, W⁆ ≤ X) : CFSG.QuasithinUnique.IsSylowTwoOf (gammaD D) (yGrp D W) := by
@@ -164,7 +158,7 @@ theorem not_dvd_card_yGrp (hS : GLStanding G m p) (hD : Prop95Hyp p M D)
   refine not_dvd_card_of_tl (yGrp_le_M hD h) hS.prime hS.ne_two ?_
   rw [tl_yGrp hD h]
   refine QGroup.not_dvd_card_sup_commutator (tl_normal h.normalW) hS.prime ?_ ?_
-  · exact not_dvd_card_of_isPGroup_two (isPGroup_tl (isPGroup_gammaD D)) hS.prime hS.ne_two
+  · exact LieType.CentralExt.not_dvd_card_of_isPGroup_two (isPGroup_tl (isPGroup_gammaD D)) hS.prime hS.ne_two
   · have hWM : W ≤ M := (chief_le_M h)
     have h1 : Nat.card ↥(tl M W) ∣ Nat.card ↥(W.subgroupOf M) := Subgroup.card_map_dvd _ _
     have h2 : Nat.card ↥(W.subgroupOf M) = Nat.card ↥W :=

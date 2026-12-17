@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14331k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 
 public section
 
@@ -68,7 +69,7 @@ theorem caseI_K0_simple_F4 (h1434 : Lemma1434One_F4) (X : CaseI_F4 T L V g D e)
   set q : ↥K₀ ⧸ CFSG.Open.pCore 2 ↥K₀ ≃* ↥K₀G ⧸ CFSG.Open.pCore 2 ↥K₀G :=
     QuotientGroup.congr _ _ ι hιp with hq
   set r : ↥K₀G ⧸ CFSG.pCore 2 ↥K₀G ≃* ↥K₀G ⧸ CFSG.Open.pCore 2 ↥K₀G :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 _)
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 _)
     with hr
   rcases h1434 G T L C.hyp.hyp K₀G hf with h5 | h3
   · obtain ⟨e5⟩ := h5
@@ -77,7 +78,7 @@ theorem caseI_K0_simple_F4 (h1434 : Lemma1434One_F4) (X : CaseI_F4 T L V g D e)
     refine ⟨(MulEquiv.isSimpleGroup_congr e').mpr this, Or.inl ?_⟩
     rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
     rfl
-  · obtain ⟨eL⟩ := nonempty_equiv_SL32_of_lieModel h3
+  · obtain ⟨eL⟩ := LieModel.nonempty_mulEquiv_SL_three_two h3
     have e' := (q.trans r.symm).trans eL
     refine ⟨(MulEquiv.isSimpleGroup_congr (q.trans r.symm)).mpr
       (isSimpleGroup_of_lieModel_psl32 h3), Or.inr ?_⟩

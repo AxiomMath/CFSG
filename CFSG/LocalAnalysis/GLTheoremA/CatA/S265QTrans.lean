@@ -10,6 +10,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156Quot
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -68,7 +70,7 @@ theorem twoLocalRank_quot_le (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup A) [N.
   rintro j ⟨Eb, hEbK, hEb, hj⟩
   obtain ⟨T, E, hT, hT2, hE, hEcard, hEN⟩ := T263.lift_normalizing hp hp2 N hN hP hP2 hEb hEbK
   have h1 : j ≤ CFSG.Open.pRank p (Subgroup.normalizer (T : Set A)) :=
-    T263.le_pRank hEN hE (hEcard.trans hj)
+    RankThreeTheoremC.le_pRank_of_elemAbelian_card hEN hE (hEcard.trans hj)
   exact h1.trans (T263.pRank_normalizer_le hT hT2)
 
 end Quot
@@ -97,7 +99,7 @@ variable {A Q : Type} [Group A] [Group Q]
 
 theorem glaLayer_le_map_layer (C : Subgroup A) : GLALayer C ≤ (CFSG.layer ↥C).map C.subtype := by
   refine I142N.GLALayer_le_of fun J hJ => ?_
-  have h1 : IsComponentOf (J.subgroupOf C) ⊤ := S12.isComponentOf_top_subgroupOf hJ
+  have h1 : IsComponentOf (J.subgroupOf C) ⊤ := LieType.SemisimpleCentralizers.Held.isComponentOf_subgroupOf_top_of hJ
   have h2 : CFSG.IsComponent (J.subgroupOf C) := (CFSG.isComponent_iff_open _).2 h1
   have h3 := CFSG.LocalCores.component_le_layer h2
   calc J = (J.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hJ.1).symm
@@ -143,7 +145,7 @@ theorem maxc_of_cases (hp : p.Prime) (_hp2 : p ≠ 2) {N : Subgroup A} [N.Normal
   · right
     refine ⟨hle, fun E hE => ?_⟩
     obtain ⟨Et, hEtel, -, hEtcard⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_elemAbelian_lift N hN hE
-    have hcomm2 : IsPGroup 2 (⁅T, B⁆ : Subgroup A) := hT2.to_le (commutator_le_left_of_normalizes hBT)
+    have hcomm2 : IsPGroup 2 (⁅T, B⁆ : Subgroup A) := hT2.to_le (commutator_le_left_of_le_normalizer hBT)
     obtain ⟨k, hk⟩ := hcomm2.exists_card_eq
     have hk0 : k ≠ 0 := by
       intro h0
@@ -155,7 +157,7 @@ theorem maxc_of_cases (hp : p.Prime) (_hp2 : p ≠ 2) {N : Subgroup A} [N.Normal
       rw [hk] at h
       exact (dvd_pow_self 2 hk0).trans h
     obtain ⟨R, -, hR0, hR2, hER⟩ := exists_two_subgroup_of_even hp hN h2N
-      (isPGroup_of_isElemAbelian hEtel) (by
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEtel) (by
         intro a _
         rw [Subgroup.normalizer_eq_top_iff.2 inferInstance]
         exact Subgroup.mem_top a)
@@ -163,7 +165,7 @@ theorem maxc_of_cases (hp : p.Prime) (_hp2 : p ≠ 2) {N : Subgroup A} [N.Normal
     have hker : ¬ p ∣ Nat.card (QuotientGroup.mk' N).ker := by
       rw [QuotientGroup.ker_mk']
       exact hN
-    rw [S267.card_map_of_isPGroup hp (QuotientGroup.mk' N) hker (isPGroup_of_isElemAbelian hB), ← hEtcard]
+    rw [S267.card_map_of_isPGroup hp (QuotientGroup.mk' N) hker (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB), ← hEtcard]
     exact h1.trans hrank
   · left
     rw [← Subgroup.map_commutator]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUFrame
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompBlock
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -266,8 +267,8 @@ theorem commutator_comap_centralizer_le
   obtain ⟨c, hc, hcx⟩ := key x hx
   obtain ⟨c', hc', hcy⟩ := key y hy
   refine commute_of_conjN_eq (hD := hD.1) ?_
-  rw [map_commutatorElement, hcx, hcy, LinTorus.commutatorElement_mul_left_of_mem_center hc,
-    LinTorus.commutatorElement_mul_right_of_mem_center hc']
+  rw [map_commutatorElement, hcx, hcy, commutatorElement_central_mul_left hc,
+    comm_central_mul_right hc']
 
 theorem le_map_diagCentU (hker : ψ.ker ≤ Subgroup.center ↥(unitarySU 2 f K (m + 1)))
     (hδ : ∀ e ∈ S, (e, diagHom (m + 1) (δ e)) ∈ suPairs ψ) {J : Subgroup G}

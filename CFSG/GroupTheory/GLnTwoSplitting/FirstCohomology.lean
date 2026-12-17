@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,8 +14,8 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 
 theorem eq_zero_of_smul_add_smul_eq_zero {d d' : E} (hd : d ≠ 0) (hd' : d' ≠ 0) (hdd' : d ≠ d')
     {a b : ZMod 2} (h : a • d + b • d' = 0) : a = 0 ∧ b = 0 := by
-  rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · rw [zero_smul, zero_add, one_smul] at h
     exact absurd h hd'

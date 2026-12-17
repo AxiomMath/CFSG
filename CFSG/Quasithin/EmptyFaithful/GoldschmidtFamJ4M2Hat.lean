@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -37,33 +40,10 @@ theorem isHat_of_perfect_central {X S : Type} [Group X] [Finite X] [Group S]
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨e'.symm a, e'.symm b, fun h => hab (by simpa using congrArg e' h)⟩
 
-theorem le_center_of_perfect_of_card_three {X : Type*} [Group X] (hperf : commutator X = ⊤)
-    (W : Subgroup X) [W.Normal] (hW : Nat.card W = 3) : W ≤ Subgroup.center X := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsCyclic W := isCyclic_of_prime_card hW
-  have hcomm : ∀ f g : MulAut W, f * g = g * f := fun f g =>
-    (IsCyclic.mulAutMulEquiv W).injective (by simp only [map_mul, mul_comm])
-  let φ : X →* MulAut W := MulAut.conjNormal
-  have hker : commutator X ≤ φ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  intro w hw
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ φ.ker := hker (by rw [hperf]; exact Subgroup.mem_top g)
-  rw [MonoidHom.mem_ker] at hg
-  have h1 : g * w * g⁻¹ = w := by
-    have := congrArg (fun f : MulAut W => ((f ⟨w, hw⟩ : W) : X)) hg
-    simpa [φ, MulAut.conjNormal_apply] using this
-  calc g * w = g * w * g⁻¹ * g := by group
-    _ = w * g := by rw [h1]
-
 theorem isHat_of_quotient_of_normal_order_three {X S : Type} [Group X] [Finite X] [Group S]
     (hperf : commutator X = ⊤) (W : Subgroup X) [W.Normal] (hW : Nat.card W = 3)
     (e : X ⧸ W ≃* S) (hS : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) : IsHat X S :=
-  isHat_of_perfect_central hperf W (le_center_of_perfect_of_card_three hperf W hW) hW e hS hnab
+  isHat_of_perfect_central hperf W (le_center_of_normal_of_card_three hperf W hW) hW e hS hnab
 
 theorem eq_of_mem_cComp_of_simple {G : Type*} [Group G] [Finite G] {X N : Subgroup G}
     (hNX : N ≤ X) (_hNn : (N.subgroupOf X).Normal) (hNs : IsSimpleGroup ↥N)
@@ -85,28 +65,13 @@ theorem eq_of_mem_cComp_of_simple {G : Type*} [Group G] [Finite G] {X N : Subgro
 
 section IndexTwo
 
-private theorem commutatorElement_mem_of_index_two {K : Type*} [Group K] {H : Subgroup K}
-    (h : H.index = 2) (a b : K) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = (a * b) * (a⁻¹ * b⁻¹) by group]
-  simp only [Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff]
-
 variable {G : Type*} [Group G] [Finite G] {N M : Subgroup G}
-
-theorem index_subgroupOf_eq_two_of_card_eq_two_mul (hNM : N ≤ M)
-    (hcard : Nat.card M = 2 * Nat.card N) : (N.subgroupOf M).index = 2 := by
-  have h := Subgroup.relIndex_mul_card (H := N) (K := M)
-  rw [inf_of_le_left hNM, hcard] at h
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
-
-theorem normal_subgroupOf_of_card_eq_two_mul (hNM : N ≤ M)
-    (hcard : Nat.card M = 2 * Nat.card N) : (N.subgroupOf M).Normal :=
-  Subgroup.normal_of_index_eq_two (index_subgroupOf_eq_two_of_card_eq_two_mul hNM hcard)
 
 theorem commutatorElement_mem_of_card_eq_two_mul (hNM : N ≤ M)
     (hcard : Nat.card M = 2 * Nat.card N) : ∀ x ∈ M, ∀ y ∈ M, ⁅x, y⁆ ∈ N := fun x hx y hy =>
   Subgroup.mem_subgroupOf.1
-    (commutatorElement_mem_of_index_two
-      (index_subgroupOf_eq_two_of_card_eq_two_mul hNM hcard) ⟨x, hx⟩ ⟨y, hy⟩)
+    (RankThree.GF2n.Parrott.commutator_mem_of_index_two
+      (CGT.Stroth77.index_two_of_relIndex hNM hcard) ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem mem_or_mul_inv_mem_of_card_eq_two_mul (hNM : N ≤ M)
     (hcard : Nat.card M = 2 * Nat.card N) {t : G} (htM : t ∈ M) (htN : t ∉ N) :
@@ -115,7 +80,7 @@ theorem mem_or_mul_inv_mem_of_card_eq_two_mul (hNM : N ≤ M)
   by_cases hyN : y ∈ N
   · exact Or.inl hyN
   · refine Or.inr (Subgroup.mem_subgroupOf.1 ((Subgroup.mul_mem_iff_of_index_two
-      (index_subgroupOf_eq_two_of_card_eq_two_mul hNM hcard) (a := ⟨y, hy⟩)
+      (CGT.Stroth77.index_two_of_relIndex hNM hcard) (a := ⟨y, hy⟩)
       (b := (⟨t, htM⟩ : M)⁻¹)).2 ?_))
     simp only [inv_mem_iff, Subgroup.mem_subgroupOf]
     exact ⟨fun h => absurd h hyN, fun h => absurd h htN⟩

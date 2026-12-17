@@ -23,7 +23,7 @@ theorem HatMod.of_tripleA6Six (hsq : ∀ v : V, v ^ 2 = 1) {H : Subgroup (MulAut
     (h6 : TripleA6Six H ⊤ ⊥) : HatMod H := by
   have hcard := (LRed6.hat_conclusion h6).2
   obtain ⟨K, hK, hKf, Γ₀, -, -, hhat, -, π, hπ⟩ := h6
-  have hinj : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hH : IsHat ↥H ↥(alternatingGroup (Fin 6)) :=
     IsHat.of_mulEquiv (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) hhat
   exact ⟨hsq, hcard, hH.1.1, hH.2.1, hH.2.2⟩
@@ -123,10 +123,6 @@ theorem card_le_four {P : Subgroup (MulAut V)} (hPH : P ≤ H) (hP : IsPGroup 2 
     omega
   interval_cases k <;> simp_all
 
-omit hH in
-theorem isPGroup_of_isElemAbelian2 {E : Subgroup (MulAut V)} (hE : IsElemAbelian2 E) :
-    IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-
 theorem mem_of_comm_z {zH : ↥H} (hcen : Subgroup.center ↥H = Subgroup.zpowers zH)
     {x : MulAut V} (hxN : x ∈ Subgroup.normalizer (H : Set (MulAut V)))
     (hxz : x * zH = zH * x) : x ∈ H := by
@@ -198,7 +194,7 @@ theorem comm_z {zH : ↥H} (hcen : Subgroup.center ↥H = Subgroup.zpowers zH)
   have hE₀e : IsElemAbelian2 E₀ :=
     ⟨fun a ha b hb => hE.1 a (hE₀E ha) b (hE₀E hb), fun a ha => hE.2 a (hE₀E ha)⟩
   have hE₀4 : Nat.card E₀ ≤ 4 :=
-    hH.card_le_four hE₀H (isPGroup_of_isElemAbelian2 hE₀e) hE₀e.1
+    hH.card_le_four hE₀H (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hE₀e) hE₀e.1
   have hbt : ∀ b ∈ E, b ∉ E₀ → b * t ∈ E₀ := by
     intro b hb hb0
     have hbz : b * z = z * z * b := by
@@ -234,9 +230,9 @@ theorem comm_z {zH : ↥H} (hcen : Subgroup.center ↥H = Subgroup.zpowers zH)
     ext v
     constructor
     · intro hv
-      exact ⟨fun b hb => hv b (hE₀E hb), (HatA6.mem_fixV_zpowers_iff).2 (hv t htE)⟩
+      exact ⟨fun b hb => hv b (hE₀E hb), (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 (hv t htE)⟩
     · rintro ⟨hv0, hvt⟩ b hb
-      have hvt' : t v = v := (HatA6.mem_fixV_zpowers_iff).1 hvt
+      have hvt' : t v = v := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 hvt
       by_cases hb0 : b ∈ E₀
       · exact hv0 b hb0
       · have ht22 : t * t = 1 := by rw [← pow_two]; exact hE.2 t htE
@@ -267,7 +263,7 @@ theorem offender_basic {E : Subgroup (MulAut V)}
   obtain ⟨zH, hcen, h3, hfp⟩ := hH.exists_z
   have hEz := hH.comm_z hcen h3 hfp hEN hE hoff
   have hEH : E ≤ H := fun b hb => hH.mem_of_comm_z hcen (hEN hb) (hEz b hb)
-  have hE4 := hH.card_le_four hEH (isPGroup_of_isElemAbelian2 hE) hE.1
+  have hE4 := hH.card_le_four hEH (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hE) hE.1
   have h16 := hH.card_fixV_le h3 hfp hEz hE1
   have hV : Nat.card V = 64 := by rw [hH.card]; norm_num
   rw [hV] at hoff
@@ -276,27 +272,13 @@ theorem offender_basic {E : Subgroup (MulAut V)}
   · rcases this with h | h | h | h <;> rw [h] at hoff h16 <;> omega
   · rcases this with h | h | h | h <;> rw [h] at hoff h16 ⊢ <;> omega
 
-omit hH in
-theorem comm_mem_fixV_zpowers (hsq : ∀ v : V, v ^ 2 = 1) {e : MulAut V} (he : e ^ 2 = 1)
-    (v : V) : e v * v⁻¹ ∈ fixV (Subgroup.zpowers e) := by
-  have hinv : ∀ w : V, w⁻¹ = w := fun w =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hsq w)
-  have hee : e (e v) = v := by
-    rw [← MulAut.mul_apply, ← pow_two, he, MulAut.one_apply]
-  rw [HatA6.mem_fixV_zpowers_iff, map_mul, map_inv, hee, hinv (e v), hinv v, mul_comm]
-
-omit hH in
-theorem mem_commV_of_normalizes {E : Subgroup (MulAut V)} {s : MulAut V}
-    (hs : ∀ x ∈ E, s * x * s⁻¹ ∈ E) {m : V} (hm : m ∈ commV E) : s m ∈ commV E :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hs hm
-
 theorem fixV_zpowers_eq {zH : ↥H} (h3 : (zH : MulAut V) ^ 3 = 1)
     (hfp : ∀ v : V, (zH : MulAut V) v = v → v = 1) {E : Subgroup (MulAut V)}
     (hEz : ∀ b ∈ E, b * zH = zH * b) (hf : Nat.card (fixV E) = 16) {e : MulAut V} (he : e ∈ E)
     (he1 : e ≠ 1) : fixV (Subgroup.zpowers e) = fixV E := by
   have := hH.finite
   have hle : fixV E ≤ fixV (Subgroup.zpowers e) := fun v hv =>
-    (HatA6.mem_fixV_zpowers_iff).2 (hv e he)
+    (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 (hv e he)
   have hz : ∀ b ∈ Subgroup.zpowers e, b * zH = zH * b := by
     intro b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -314,7 +296,7 @@ theorem comm_mem_fixV {zH : ↥H} (h3 : (zH : MulAut V) ^ 3 = 1)
   · rw [he1, MulAut.one_apply, mul_inv_cancel]
     exact (fixV E).one_mem
   · rw [← hH.fixV_zpowers_eq h3 hfp hEz hf he he1]
-    exact comm_mem_fixV_zpowers hH.sq (hE.2 e he) v
+    exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.MultSpace.mul_inv_mem_fixV_zpowers_of_sq hH.sq (hE.2 e he) v
 
 theorem commV_le_fixV {zH : ↥H} (h3 : (zH : MulAut V) ^ 3 = 1)
     (hfp : ∀ v : V, (zH : MulAut V) v = v → v = 1) {E : Subgroup (MulAut V)}
@@ -341,7 +323,7 @@ theorem fixV_le_commV {E : Subgroup (MulAut V)} (hEH : E ≤ H) (hE : IsElemAbel
   set ℓ := commV E with hℓdef
   have hℓW : ℓ ≤ W := hH.commV_le_fixV h3 hfp hE hEz hf
   have hzℓ : ∀ m ∈ ℓ, z m ∈ ℓ := fun m hm =>
-    mem_commV_of_normalizes (fun x hx => by rw [← hEz x hx, mul_inv_cancel_right]; exact hx) hm
+    CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => by rw [← hEz x hx, mul_inv_cancel_right]; exact hx) hm
   have hℓ1 : ℓ ≠ ⊥ := by
     obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hE1
     have hx1' : (x : MulAut V) ≠ 1 := fun h => hx1 (Subtype.ext h)
@@ -387,7 +369,7 @@ theorem fixV_le_commV {E : Subgroup (MulAut V)} (hEH : E ≤ H) (hE : IsElemAbel
     (Subgroup.mem_normalizer_iff.mp (hSN hs) x).mp hx
   have hSp : IsPGroup 2 S := IsPGroup.of_card (n := 3) (by rw [hSc]; norm_num)
   obtain ⟨m, hmℓ, hm1, hmS⟩ := B1.exists_fixed_ne_one hH.sq hSp
-    (fun s hs m hm => mem_commV_of_normalizes (hSn s hs) hm) hℓ1
+    (fun s hs m hm => CGT.PushingUpLit.CGT6.commV_invariant_norm (hSn s hs) hm) hℓ1
   have hℓS : ℓ ≤ fixV S := by
     set F := fixV S ⊓ ℓ with hF
     have hzF : ∀ v ∈ F, z v ∈ F := by
@@ -432,7 +414,7 @@ theorem fixV_le_commV {E : Subgroup (MulAut V)} (hEH : E ≤ H) (hE : IsElemAbel
   have hWe₁ := hH.fixV_zpowers_eq h3 hfp hEz hf he₁E he₁1
   have hSW : ∀ s ∈ S, ∀ v : V, s v * v⁻¹ ∈ W := by
     intro s hs v
-    rw [hWdef, ← hWe₁, HatA6.mem_fixV_zpowers_iff]
+    rw [hWdef, ← hWe₁, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     have hd : e₁ v * v⁻¹ ∈ ℓ := Subgroup.subset_closure ⟨e₁, he₁E, v, rfl⟩
     have hsd : s (e₁ v * v⁻¹) = e₁ v * v⁻¹ := hℓS hd s hs
     have hse : e₁ (s v) = s (e₁ v) := (congrArg (fun y : MulAut V => y v) (he₁S s hs)).symm

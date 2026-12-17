@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7EFrame
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -172,7 +174,7 @@ theorem comm_gen (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z 
 
 theorem B_isElemAbelian (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z u e g) :
     IsElemAbelian 2 (Subgroup.closure ({u * e, u, z} : Set G)) := by
-  have hcomm := T7A.commutes_closure (comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (comm_gen hs hd)
   have hue : u * e = e * u := comm_e_of_mem_W hd hd.huW
   have hsq : ∀ a ∈ ({u * e, u, z} : Set G), a * a = 1 := by
     intro a ha
@@ -185,7 +187,7 @@ theorem B_isElemAbelian (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K 
     · exact hs.hz.sq
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq (comm_gen hs hd) x hx
+  exact sq_closure hsq (comm_gen hs hd) x hx
 
 theorem B_natCard (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z u e g) :
     Nat.card ↥(Subgroup.closure ({u * e, u, z} : Set G)) = 8 := by
@@ -228,7 +230,7 @@ theorem B_natCard (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z
   have hinf : Subgroup.closure ({u, z} : Set G) ⊓ Subgroup.zpowers e = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases T7A.eq_one_or_eq_of_mem_zpowers he2 hx.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two he2 hx.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
@@ -241,7 +243,7 @@ theorem B_natCard (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z
         · exact Subgroup.mem_sup_left hs.hz.mem
       rw [← h1]
       exact hle hx.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, he2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num

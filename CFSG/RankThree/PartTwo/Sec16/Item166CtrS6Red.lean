@@ -213,7 +213,7 @@ private theorem le_M_of_commutator_le (h : Sec17Std G A c L Y₀) {P : Subgroup 
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at hdec
   rw [← hdec]
   exact sup_le
-    (inf_le_right.trans (CFSG.RankThree.PartTwo.Sec16.CTrick.centralizer_le_normalizer_y0 h))
+    (inf_le_right.trans (HeadProof.centralizer_c_le_M h))
     hcomm
 
 private theorem exists_invariant_sylow_inf (h : Sec17Std G A c L Y₀) {T₁ : Subgroup G}

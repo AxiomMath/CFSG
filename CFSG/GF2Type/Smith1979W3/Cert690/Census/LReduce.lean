@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.A2
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Induction
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -120,17 +121,17 @@ noncomputable def l2OK_wit (h : l2OK (CertD minus) minus (b0Of minus) (CertL min
     simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at hx'
     rcases hx' with ⟨_, h0 | ht⟩
     · left
-      simpa [conjIdxOf, array_getElem!_eq_getElem hx] using h0
+      simpa [conjIdxOf, Sp43.getElem!_eq hx] using h0
     · right
-      simpa [conjIdxOf, array_getElem!_eq_getElem hx] using ht
+      simpa [conjIdxOf, Sp43.getElem!_eq hx] using ht
   · obtain ⟨x, hx, hval⟩ := hany0
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hval
     refine ⟨x, hx, ?_⟩
-    simpa [conjIdxOf, array_getElem!_eq_getElem hx] using hval.2
+    simpa [conjIdxOf, Sp43.getElem!_eq hx] using hval.2
   · obtain ⟨x, hx, hval⟩ := hanyi
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hval
     refine ⟨x, hx, ?_⟩
-    simpa [conjIdxOf, array_getElem!_eq_getElem hx] using hval.2
+    simpa [conjIdxOf, Sp43.getElem!_eq hx] using hval.2
 
 theorem lOK_mem_lt {b : ℕ} {L : Array ℕ}
     (h : lOK (CertD minus) minus b L = true) {i : ℕ} (hi : i ∈ L) :
@@ -142,7 +143,7 @@ theorem lOK_mem_lt {b : ℕ} {L : Array ℕ}
   obtain ⟨⟨⟨⟨⟨_, _⟩, _⟩, hall⟩, _⟩, _⟩ := h'
   obtain ⟨p, hp, hpi⟩ := exists_pos_of_mem hi
   have hlt := (hall p hp).1.1
-  rw [array_getElem!_eq_getElem hp] at hpi
+  rw [Sp43.getElem!_eq hp] at hpi
   rw [← hpi]
   exact hlt
 
@@ -311,19 +312,19 @@ noncomputable def l3OK_wit (h : l3OK (CertD minus) (b0Of minus) (CertL minus).Ll
       hVcover := ?_ }
   · intro z hz
     obtain ⟨p, hp, hpz⟩ := exists_pos_of_mem hz
-    rw [← hpz, array_getElem!_eq_getElem hp]
+    rw [← hpz, Sp43.getElem!_eq hp]
     exact hUall p hp
   · intro y hy
     obtain ⟨p, hp, hpy⟩ := exists_pos_of_mem hy
     have hcont := hVall p hp
     rw [Array.contains_iff_mem] at hcont
-    rw [← hpy, array_getElem!_eq_getElem hp]
+    rw [← hpy, Sp43.getElem!_eq hp]
     simpa [l3V, l3U] using hcont
   · intro y hy
     obtain ⟨p, hp, hpy⟩ := exists_pos_of_mem hy
     have hcont := hVcover p hp
     rw [Array.contains_iff_mem] at hcont
-    rw [← hpy, array_getElem!_eq_getElem hp]
+    rw [← hpy, Sp43.getElem!_eq hp]
     simpa [l3V, l3U] using hcont
 
 private theorem mem_l3U_left {j iu m : ℕ}
@@ -346,7 +347,7 @@ private theorem act_b0Of_of_mem_stabO (hD : GrpFacts minus (CertD minus)) {i : �
     {u : V₀ ≃ₗ[ZMod 2] V₀} (hi : i < (CertD minus).O.size)
     (hu : u ∈ stabO minus) (hueq : u = hD.elt i) :
     Code.act (CertD minus).O[i]! (b0Of minus) = b0Of minus := by
-  apply vec_injective_of_lt (Code.act_lt _ _) (b0Of_lt minus)
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) (b0Of_lt minus)
   have h := hu.2
   rw [hueq, hD.elt_vec hi (b0Of minus)] at h
   exact h
@@ -426,7 +427,7 @@ private theorem l3TaskValid_of_stabO (hD : GrpFacts minus (CertD minus)) {j iu :
         Code.mul ((CertD minus).O[x]!) ((CertD minus).O[iu]!)) = true := by
     rw [Array.all_eq_true]
     intro x hx
-    simpa [array_getElem!_eq_getElem hx] using hcommCode x hx
+    simpa [Sp43.getElem!_eq hx] using hcommCode x hx
   unfold l3TaskValid
   simp only [hj, hiu, hactu, hinv, hallcomm, hcontainsFalse, decide_true, Bool.true_and,
     beq_self_eq_true, Bool.not_false]

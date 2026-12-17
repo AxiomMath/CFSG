@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZRF.Unip
 public import CFSG.RankThree.PartOne.SEITZRF.LeviRatCoords
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -170,19 +171,6 @@ section Torus
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-omit [Finite K] in
-theorem eq_of_map_pow_two_pow_eq (β : K ≃+* K) (n : ℕ) {x : K} (h : β (x ^ 2 ^ n) = x ^ 2 ^ n) :
-    β x = x := by
-  rw [map_pow] at h
-  have hinj : Function.Injective (fun y : K => y ^ 2 ^ n) := by
-    have : CharP K 2 := ‹CharP K F4.prime›
-    intro y z hyz
-    have h' : (y - z) ^ 2 ^ n = 0 := by
-      rw [sub_pow_char_pow, sub_eq_zero]
-      exact hyz
-    exact sub_eq_zero.1 (pow_eq_zero_iff (pow_ne_zero n two_ne_zero) |>.1 h')
-  exact hinj h
-
 omit [Finite K] [CharP K F4.prime] in
 theorem coe_zpow_neg_two_pow (μ : Kˣ) (a : ℕ) :
     ((μ ^ (-(2 : ℤ) ^ a) : Kˣ) : K) = ((μ : K) ^ 2 ^ a)⁻¹ := by
@@ -194,18 +182,6 @@ theorem map_eq_self_of_zpow_neg (β : K ≃+* K) {μ : Kˣ}
     (h : β ((μ ^ (-(2 : ℤ) ^ a) : Kˣ) : K) = ((μ ^ (-(2 : ℤ) ^ a) : Kˣ) : K)) : β (μ : K) = μ := by
   rw [coe_zpow_neg_two_pow, map_inv₀] at h
   exact eq_of_map_pow_two_pow_eq β a (inv_injective h)
-
-omit [Finite K] [CharP K F4.prime] in
-theorem pairedTorusHom_mem_fixGL (β : K ≃+* K) {u : Kˣ} (hu : β u = u) (j l : Fin F4.tag.rank) :
-    pairedTorusHom a j l u ∈ fixGL K β := by
-  rw [mem_fixGL, pairedTorusHom_apply, map_mul, entrywise_torusElt, entrywise_torusElt]
-  have h1 : Units.map β.toRingHom.toMonoidHom u = u := Units.ext hu
-  have h2 : Units.map β.toRingHom.toMonoidHom (u ^ 2 ^ a) = u ^ 2 ^ a := by rw [map_pow, h1]
-  rw [h1, h2]
-
-theorem torusOne_mem_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) {u : Kˣ}
-    (hu : β u = u) : pairedTorusHom a (f4i 0) (f4i 3) u ∈ Rf K a β :=
-  ⟨reeFixedTorus_le_reeGamma' (rankOneTorusOne_le hK ⟨u, rfl⟩), pairedTorusHom_mem_fixGL β hu _ _⟩
 
 theorem torusTwo_mem_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) {u : Kˣ}
     (hu : β u = u) : pairedTorusHom a (f4i 1) (f4i 2) u ∈ Rf K a β :=
@@ -236,7 +212,7 @@ theorem torusTwo_conj_sylowA (hK : Nat.card K = 2 ^ (2 * a + 1))
     push_cast
     rw [show ((2 : ℤ) ^ (2 * a + 1)) = 2 * (2 ^ a) ^ 2 by ring]
     ring
-  rw [← rankOneTorusPair_right, sylowA, sylowA, sylowX, sylowX, sylowX, sylowX, weyl_conj_mul,
+  rw [← rankOneTorusPair_right, sylowA, sylowA, sylowX, sylowX, sylowX, sylowX, aux_conj_mul,
     torusPair_conj_pinnedX a (1, u) (sylowRoot_pos (r := 24) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX a (1, u) (sylowRoot_pos (r := 33) (by norm_num) (by norm_num)).1,
     w24, w33, largeReeSigma_mul]
@@ -247,21 +223,10 @@ section Cells
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-omit [Finite K] [CharP K F4.prime] in
-theorem nTwo_zero : nTwo K 0 = 1 := by
-  have h : F4.fixedRelElt (⟨0, by decide⟩ : Fin F4.fixedWeylOrder) = 1 := rfl
-  rw [nTwo, show kTwo 0 = ⟨0, by decide⟩ from rfl, h, canonicalRep_one]
-
 theorem largeReeA1Hom_uSL_eq (hK : Nat.card K = 2 ^ (2 * a + 1)) (c : K) :
     largeReeA1Hom K a (uSL c) = sylowA a K (c ^ 2 ^ a) := by
   rw [largeReeA1Hom_uSL, sylowA_eq, twoCoordG, nTwo_zero, one_mul, inv_one, mul_one,
     stdTwoG_eq_xUnit, largeReeSigma_pow hK]
-
-omit [Finite K] in
-theorem largeReeA1Hom_WSL_eq : largeReeA1Hom K a WSL = weylOne K := by
-  change largeReeA1Hom K a WSL =
-    canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨0, by decide⟩)
-  rw [largeReeA1Hom_WSL, canonicalRep_F4_fixedOrbitElement_zero]
 
 theorem rankOneGroupOne_cells (hK : Nat.card K = 2 ^ (2 * a + 1)) {r : ModGL F4.tag K}
     (hr : r ∈ rankOneGroupOne K a) :
@@ -397,7 +362,7 @@ theorem Y1_borel (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+
   have hσ : largeReeSigma a (μ : K) ≠ 0 :=
     (largeReeSigma_eq_zero_iff _).not.2 (Units.ne_zero μ)
   have hs' : β s = s := mul_left_cancel₀ hσ hs
-  exact mul_mem hT ((Unip.sylowA_mem_Rf_iff hK β s).2 hs')
+  exact mul_mem hT ((sylowA_mem_Rf_iff hK β s).2 hs')
 
 variable (a) in
 abbrev T1 (μ : Kˣ) : ModGL F4.tag K := pairedTorusHom a (f4i 0) (f4i 3) μ
@@ -443,7 +408,7 @@ theorem Y1_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
   have hT : T1 a μ ∈ Rf K a β := torusOne_mem_Rf hK β hμ
   have hs₂ : β s₂ = s₂ := by
     have hB : sylowB a K 1 0 ∈ Rf K a β :=
-      (Unip.sylowB_mem_Rf_iff hK β 1 0).2 ⟨map_one β, map_zero β⟩
+      (SzTwo.sylowB_mem_Rf_iff hK β 1 0).2 ⟨map_one β, map_zero β⟩
     have h1 := hmemH _ hB
     rw [sylowA_mul_sylowB_one_mul_inv hK] at h1
     have hV : sylowV a K 0 1 0 s₂ 0 s₂ 0 0 0 s₂ (s₂ * largeReeSigma a s₂) 0 =
@@ -455,7 +420,7 @@ theorem Y1_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
         sylowJ a K s₂ * sylowK a K (s₂ * largeReeSigma a s₂)) * (weylOne K)⁻¹ =
         sylowD a K 1 0 * sylowB a K s₂ 0 * sylowH a K s₂ 0 * sylowK a K s₂ *
           sylowJ a K (s₂ * largeReeSigma a s₂) := by
-      simp only [weyl_conj_mul, Unip.weylOne_conj_sylowB_full, Unip.weylOne_conj_sylowD_full,
+      simp only [aux_conj_mul, Unip.weylOne_conj_sylowB_full, Unip.weylOne_conj_sylowD_full,
         Unip.weylOne_conj_sylowF_full, weylOne_conj_sylowJ, weylOne_conj_sylowK]
     rw [hn1] at h1
     obtain ⟨w, hw, e1⟩ := exists_mul_sylowB_of_mem hK
@@ -470,7 +435,7 @@ theorem Y1_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
     have hT1 : T1 a μ * (sylowB a K s₂ 0 * w) * (T1 a μ)⁻¹ =
         sylowB a K (((μ ^ (-(2 : ℤ) ^ a) : Kˣ) : K) * s₂)
           (((μ ^ ((-1 : ℤ) - 2 ^ a) : Kˣ) : K) * 0) * (T1 a μ * w * (T1 a μ)⁻¹) := by
-      rw [weyl_conj_mul, torusOne_conj_sylowB_gen hK]
+      rw [aux_conj_mul, torusOne_conj_sylowB_gen hK]
     rw [e2, e1, hT1] at h1
     obtain ⟨c', w', hw', e⟩ := exists_conj_sylowB_mul hK hu (torus_conj_mem_V2 hTt hw)
       (((μ ^ (-(2 : ℤ) ^ a) : Kˣ) : K) * s₂) (((μ ^ ((-1 : ℤ) - 2 ^ a) : Kˣ) : K) * 0)
@@ -478,7 +443,7 @@ theorem Y1_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
     have h2 := (map_eq_self_of_B hK β hU h1 hw' rfl).1
     rw [map_mul, hW] at h2
     exact mul_left_cancel₀ (Units.ne_zero _) h2
-  have hA₂ : sylowA a K s₂ ∈ Rf K a β := (Unip.sylowA_mem_Rf_iff hK β s₂).2 hs₂
+  have hA₂ : sylowA a K s₂ ∈ Rf K a β := (sylowA_mem_Rf_iff hK β s₂).2 hs₂
   have huH : u ∈ H := by
     have e : u * T1 a μ * weylOne K * sylowA a K s₂ * (sylowA a K s₂)⁻¹ * (weylOne K)⁻¹ *
         (T1 a μ)⁻¹ = u := by group
@@ -488,7 +453,7 @@ theorem Y1_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
   obtain ⟨w, hw, hvw⟩ := exists_mul_sylowA_of_mem hK hv (one_mem _) s₁
   rw [mul_one] at hvw
   have hs₁ : β s₁ = s₁ := map_eq_self_of_A hK β hU huH hw (hudef.trans hvw)
-  exact mul_mem (mul_mem (mul_mem ((Unip.sylowA_mem_Rf_iff hK β s₁).2 hs₁) hT)
+  exact mul_mem (mul_mem (mul_mem ((sylowA_mem_Rf_iff hK β s₁).2 hs₁) hT)
     (weylOne_mem_Rf β)) hA₂
 
 end MainOne
@@ -528,7 +493,7 @@ theorem Y2_borel (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
     T2 a ν * sylowB a K b c ∈ Rf K a β := by
   have hvU : v ∈ F4.reeFixedPosUnipotent K a := V2_le hv
   have hTt : T2 a ν ∈ F4.reeFixedTorus K a := torusTwo_mem hK ν
-  have hA1 : sylowA a K 1 ∈ H := hRH ((Unip.sylowA_mem_Rf_iff hK β 1).2 (map_one β))
+  have hA1 : sylowA a K 1 ∈ H := hRH ((sylowA_mem_Rf_iff hK β 1).2 (map_one β))
   have hν : β (ν : K) = ν := by
     have h1 : (v * (T2 a ν * sylowB a K b c)) * sylowA a K 1 *
         (v * (T2 a ν * sylowB a K b c))⁻¹ ∈ H := H.mul_mem (H.mul_mem h hA1) (H.inv_mem h)
@@ -541,7 +506,7 @@ theorem Y2_borel (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
     rw [e₁] at h1
     have e₂ : T2 a ν * (sylowA a K 1 * w₁) * (T2 a ν)⁻¹ =
         sylowA a K (((ν⁻¹ : Kˣ) : K) ^ 2 ^ a * 1) * (T2 a ν * w₁ * (T2 a ν)⁻¹) := by
-      rw [weyl_conj_mul, torusTwo_conj_sylowA hK]
+      rw [aux_conj_mul, torusTwo_conj_sylowA hK]
     rw [e₂] at h1
     obtain ⟨w₂, hw₂, e₃⟩ := exists_conj_sylowA_mul hK hvU (torus_conj_mem_V1 hTt hw₁)
       (((ν⁻¹ : Kˣ) : K) ^ 2 ^ a * 1)
@@ -558,7 +523,7 @@ theorem Y2_borel (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
   obtain ⟨w, hw, hvw⟩ := exists_mul_sylowB_of_mem hK hv (one_mem _) b₁ c₁
   rw [mul_one] at hvw
   obtain ⟨hb₁, hc₁⟩ := map_eq_self_of_B hK β hU hx hw hvw
-  have hB₁R : sylowB a K b₁ c₁ ∈ Rf K a β := (Unip.sylowB_mem_Rf_iff hK β b₁ c₁).2 ⟨hb₁, hc₁⟩
+  have hB₁R : sylowB a K b₁ c₁ ∈ Rf K a β := (SzTwo.sylowB_mem_Rf_iff hK β b₁ c₁).2 ⟨hb₁, hc₁⟩
   have e : T2 a ν * sylowB a K b c = sylowB a K b₁ c₁ * T2 a ν := by
     rw [← hB₁]
     group
@@ -602,7 +567,7 @@ theorem Y2_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
     rw [e1] at h1
     have hT1 : T2 a ν * (sylowA a K j * w) * (T2 a ν)⁻¹ =
         sylowA a K (((ν⁻¹ : Kˣ) : K) ^ 2 ^ a * j) * (T2 a ν * w * (T2 a ν)⁻¹) := by
-      rw [weyl_conj_mul, torusTwo_conj_sylowA hK]
+      rw [aux_conj_mul, torusTwo_conj_sylowA hK]
     rw [hT1] at h1
     obtain ⟨w', hw', e'⟩ := exists_conj_sylowA_mul hK hu (torus_conj_mem_V1 hTt hw)
       (((ν⁻¹ : Kˣ) : K) ^ 2 ^ a * j)
@@ -623,7 +588,7 @@ theorem Y2_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
     have hF : sylowF a K 1 0 ∈ Rf K a β :=
       (Unip.sylowF_mem_Rf_iff hK β 1 0).2 ⟨map_one β, map_zero β⟩
     refine hAj (y := sylowF a K 1 0) hF ?_ hν
-    rw [sylowB_mul_sylowF_one_mul_inv, weyl_conj_mul, Unip.weylTwo_conj_sylowF_full,
+    rw [sylowB_mul_sylowF_one_mul_inv, aux_conj_mul, Unip.weylTwo_conj_sylowF_full,
       weylTwo_conj_sylowJ]
     exact ⟨_, Unip.sylowD_mem_complement_zero hK 1 0, 1, one_mem _, by rw [mul_one]⟩
   have hc' : β c' = c' := by
@@ -646,7 +611,7 @@ theorem Y2_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
           sylowF a K 1 0 * sylowD a K (largeReeSigma a b') (b' ^ 2 * largeReeSigma a b' + b' * c') *
             sylowH a K b' c' * sylowA a K (b' * largeReeSigma a b' + c') *
               sylowK a K (b' * largeReeSigma a b' + c') := by
-        simp only [weyl_conj_mul, Unip.weylTwo_conj_sylowD_full, Unip.weylTwo_conj_sylowF_full,
+        simp only [aux_conj_mul, Unip.weylTwo_conj_sylowD_full, Unip.weylTwo_conj_sylowF_full,
           Unip.weylTwo_conj_sylowH_full, weylTwo_conj_sylowJ, weylTwo_conj_sylowL]
       rw [hn2]
       exact ⟨_, mul_mem (mul_mem (Unip.sylowF_mem_complement_zero hK _ _)
@@ -654,7 +619,7 @@ theorem Y2_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
         Unip.sylowK_mem_complement_zero hK _, rfl⟩
     rw [map_add, map_mul, hb', map_largeReeSigma, hb'] at hj
     exact add_left_cancel hj
-  have hB' : sylowB a K b' c' ∈ Rf K a β := (Unip.sylowB_mem_Rf_iff hK β b' c').2 ⟨hb', hc'⟩
+  have hB' : sylowB a K b' c' ∈ Rf K a β := (SzTwo.sylowB_mem_Rf_iff hK β b' c').2 ⟨hb', hc'⟩
   have huH : u ∈ H := by
     have e : u * T2 a ν * weylTwo K * sylowB a K b' c' * (sylowB a K b' c')⁻¹ *
         (weylTwo K)⁻¹ * (T2 a ν)⁻¹ = u := by group
@@ -664,7 +629,7 @@ theorem Y2_bigcell (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
   obtain ⟨w, hw, hvw⟩ := exists_mul_sylowB_of_mem hK hv (one_mem _) b₁ c₁
   rw [mul_one] at hvw
   obtain ⟨hb₁, hc₁⟩ := map_eq_self_of_B hK β hU huH hw (hudef.trans hvw)
-  have hB₁R : sylowB a K b₁ c₁ ∈ Rf K a β := (Unip.sylowB_mem_Rf_iff hK β b₁ c₁).2 ⟨hb₁, hc₁⟩
+  have hB₁R : sylowB a K b₁ c₁ ∈ Rf K a β := (SzTwo.sylowB_mem_Rf_iff hK β b₁ c₁).2 ⟨hb₁, hc₁⟩
   have e : T2 a ν * sylowB a K b c = sylowB a K b₁ c₁ * T2 a ν := by
     rw [← hB₁]
     group

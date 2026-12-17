@@ -5,9 +5,13 @@ public import CFSG.Sporadic.SuzOddCore.Arrays
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
 import Batteries.Data.String.Lemmas
+import Std.Data.String.ToNat
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -15,38 +19,22 @@ namespace CFSG.KC.Mtx
 
 open CFSG.KS.Raw CFSG.KC.Enum CFSG.KS
 
-private theorem forIn_yield {L : List Char}
-    {f : Char → Option Bool × Bool → Id (ForInStep (Option Bool × Bool))}
-    (hf : ∀ c ∈ L, ∀ s, f c s = pure (.yield (none, true))) :
-    ∀ s, forIn L s f = pure (if L = [] then s else (none, true)) := by
-  induction L with
-  | nil => intro s; rfl
-  | cons c L ih =>
-    intro s
-    rw [List.forIn_cons, hf c List.mem_cons_self s]
-    change forIn L (none, true) f = _
-    rw [ih (fun c hc s => hf c (List.mem_cons_of_mem _ hc) s)]
-    simp
-
-private theorem digit_ne {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
-
 private theorem isNat_digits (ds : List Char) (hd : ∀ c ∈ ds, c.isDigit = true) :
-    (String.ofList ds).toSlice.isNat = !ds.isEmpty := by
-  unfold String.Slice.isNat
-  simp only [String.Slice.forIn_eq_forIn_toList, String.copy_toSlice, String.toList_ofList]
-  rw [forIn_yield]
-  · cases ds <;> rfl
-  · intro c hc s
-    simp [digit_ne (hd c hc), hd c hc]
+    (String.ofList ds).isNat = !ds.isEmpty := by
+  cases ds with
+  | nil =>
+    cases h : (String.ofList []).isNat
+    · rfl
+    · exact absurd (String.isNat_iff.mp h).1 (by simp)
+  | cons c L =>
+    simpa using String.isNat_of_isDigit (s := String.ofList (c :: L)) (by simp) (by simpa using hd)
 
 private theorem foldl_digits : ∀ (L : List Char) (acc : Nat), (∀ c ∈ L, c.isDigit = true) →
     L.foldl (fun n c => if c = '_' then n else n * 10 + (c.toNat - '0'.toNat)) acc =
       L.foldl (fun n c => n * 10 + (c.toNat - 48)) acc
   | [], _, _ => rfl
   | c :: L, acc, h => by
-    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (digit_ne (h c List.mem_cons_self))]
+    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (ne_underscore (h c List.mem_cons_self))]
     exact foldl_digits L _ fun c hc => h c (List.mem_cons_of_mem _ hc)
 
 private noncomputable def nOf (ds : List Char) : Nat :=
@@ -54,27 +42,22 @@ private noncomputable def nOf (ds : List Char) : Nat :=
 
 private theorem tokD (ds : List Char) (hd : ∀ c ∈ ds, c.isDigit = true) (hne : ds ≠ []) :
     (String.ofList ds).toNat? = some (nOf ds) := by
-  unfold String.toNat? String.Slice.toNat?
-  rw [isNat_digits ds hd]
   cases ds with
   | nil => exact absurd rfl hne
   | cons c L =>
-    simp only [List.isEmpty_cons, Bool.not_false, ↓reduceIte,
-      String.Slice.foldl_eq_foldl_toList, String.copy_toSlice, String.toList_ofList]
-    exact congrArg some (foldl_digits (c :: L) 0 hd)
+    have h : (String.ofList (c :: L)).isNat = true := by
+      simpa using isNat_digits (c :: L) hd
+    rw [String.toNat?_eq_some_ofDigitChars h]
+    simp only [String.toList_ofList]
+    rw [List.filter_eq_self.mpr (fun x hx => by simpa using ne_underscore (hd x hx)),
+      Nat.ofDigitChars_eq_foldl]
+    simp [nOf, Nat.mul_comm 10]
 
-private theorem toNat_eq {c d : Char} : c = d ↔ c.toNat = d.toNat := Char.toNat_inj.symm
+public theorem toNat_eq {c d : Char} : c = d ↔ c.toNat = d.toNat := Char.toNat_inj.symm
 
-private theorem nbeq (a b : Nat) : Nat.beq a b = decide (a = b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, decide_eq_true_iff])
-
-private theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (c && t || !c && e) := by
-  cases c <;> cases t <;> cases e <;> rfl
-
-private theorem wsB_eq (c : Char) : wsB c.toNat = c.isWhitespace := by
+public theorem wsB_eq (c : Char) : wsB c.toNat = c.isWhitespace := by
   unfold wsB Char.isWhitespace
-  simp only [bIf_eq, nbeq, toNat_eq]
+  simp only [boolRec_eqS, cen_beq, toNat_eq]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
@@ -83,35 +66,19 @@ private theorem wsB_eq (c : Char) : wsB c.toNat = c.isWhitespace := by
   by_cases a : c.toNat = 32 <;> by_cases b : c.toNat = 10 <;> by_cases d : c.toNat = 9 <;>
     by_cases f : c.toNat = 13 <;> simp [a, b, d, f]
 
-private theorem isDigit_iff (c : Char) : c.isDigit = true ↔ 48 ≤ c.toNat ∧ c.toNat ≤ 57 := by
-  unfold Char.isDigit
-  simp only [Bool.and_eq_true, decide_eq_true_eq, UInt32.le_iff_toNat_le]
-  rfl
-
 private theorem digV_eq (c : Char) :
     CFSG.KC.SurjK.digV c.toNat = if c.isDigit = true then c.toNat - 48 else 10 := by
   unfold CFSG.KC.SurjK.digV CFSG.KLie.CT.andB
   by_cases h : c.isDigit = true
   · have h' := (isDigit_iff c).1 h
-    rw [Nat.ble_eq_true_of_le h'.1, Nat.ble_eq_true_of_le h'.2, PackFld.iteT h]
+    rw [Nat.ble_eq_true_of_le h'.1, Nat.ble_eq_true_of_le h'.2, PF.iteT h]
     rfl
-  · rw [PackFld.iteF h]
+  · rw [PF.iteF h]
     cases e1 : Nat.ble 48 c.toNat
     · rfl
     · cases e2 : Nat.ble c.toNat 57
       · rfl
       · exact absurd ((isDigit_iff c).2 ⟨Nat.le_of_ble_eq_true e1, Nat.le_of_ble_eq_true e2⟩) h
-
-private theorem ws_not_digit {c : Char} (h : c.isDigit = true) : c.isWhitespace = false := by
-  have h' := (isDigit_iff c).1 h
-  rw [← wsB_eq]
-  unfold wsB
-  simp only [bIf_eq, nbeq]
-  have : ¬ c.toNat = 32 := by omega
-  have : ¬ c.toNat = 10 := by omega
-  have : ¬ c.toNat = 9 := by omega
-  have : ¬ c.toNat = 13 := by omega
-  simp [*]
 
 @[expose] noncomputable def runT (n : Nat) (tok : Nat → Nat → Bool) (cs : List Char) :
     Nat → Nat → Nat → Bool :=
@@ -150,7 +117,7 @@ private theorem mtx_run (n : Nat) (tok : Nat → Nat → Bool) :
       have e' := Nat.eq_of_beq_eq_true e
       refine ⟨by simp [toksOf], by simp [toksOf]; exact e',
         fun i hi => absurd hi (by simp [toksOf])⟩
-    · rw [PackFld.iteF hc] at h
+    · rw [PF.iteF hc] at h
       change bAnd(tok k (nOf cur), Nat.beq (Nat.succ k) (Nat.add n 4)) = true at h
       rw [bAnd_iff] at h
       have ht : toksOf [cur] = [cur] := by
@@ -175,7 +142,7 @@ private theorem mtx_run (n : Nat) (tok : Nat → Nat → Bool) :
     rw [PackFld.strictB_eqP, digV_eq, wsB_eq] at h
     rw [List.splitOnPPrepend_cons_eq_ite]
     by_cases hdg : ch.isDigit = true
-    · rw [PackFld.iteT hdg] at h
+    · rw [PF.iteT hdg] at h
       have hlt : Nat.blt (ch.toNat - 48) 10 = true := by
         have := (isDigit_iff ch).1 hdg
         exact Nat.blt_eq.mpr (by omega)
@@ -195,9 +162,9 @@ private theorem mtx_run (n : Nat) (tok : Nat → Nat → Bool) :
       rw [e1, ← e2] at h
       have := mtx_run n tok cs k (cur ++ [ch]) hd' h
       rw [List.reverse_append, List.reverse_singleton, List.singleton_append] at this
-      rw [ws_not_digit hdg]
+      rw [ws_false hdg]
       exact this
-    · rw [PackFld.iteF hdg] at h
+    · rw [PF.iteF hdg] at h
       have hlt : Nat.blt 10 10 = false := rfl
       rw [hlt] at h
       change bIf(ch.isWhitespace, bIf(Nat.beq (if cur = [] then 0 else 1) 1,
@@ -220,7 +187,7 @@ private theorem mtx_run (n : Nat) (tok : Nat → Nat → Bool) :
         have h' : runT n tok cs k (nOf []) (if ([] : List Char) = [] then 0 else 1) = true := h
         have := mtx_run n tok cs k [] (fun c hc => absurd hc List.not_mem_nil) h'
         simpa [toksOf] using this
-      · rw [PackFld.iteF hc] at h
+      · rw [PF.iteF hc] at h
         change bAnd(tok k (nOf cur), runT n tok cs (Nat.succ k) 0 0) = true at h
         rw [bAnd_iff] at h
         have h' : runT n tok cs (k + 1) (nOf []) (if ([] : List Char) = [] then 0 else 1) =
@@ -241,10 +208,6 @@ private theorem mtx_run (n : Nat) (tok : Nat → Nat → Bool) :
           · exact h.1
           · rw [List.getElem_cons_succ, show k + (i + 1) = k + 1 + i by omega]
             exact c i (by simpa using hi)
-
-theorem getD_of_lt {α : Type} {l : List α} {i : Nat} (d : α) (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
 
 theorem runT_sound {n : Nat} {tok : Nat → Nat → Bool} {cs : List Char}
     (h : runT n tok cs 0 0 0 = true) :

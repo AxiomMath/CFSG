@@ -9,6 +9,11 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4L443E17Trans
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +31,7 @@ theorem alt7_card (hle : eSub hv ≤ M) (α : ↥M →* ↥(alternatingGroup (Fi
     (hα : Function.Surjective α) (hker : α.ker = (eSub hv).subgroupOf M) :
     Nat.card M = 40320 := by
   have h := card_range_eq hle α hker
-  rw [MonoidHom.range_eq_top.mpr hα, Subgroup.card_top, A7.card_alt7, card_eSub] at h
+  rw [MonoidHom.range_eq_top.mpr hα, Subgroup.card_top, card_alt7, card_eSub] at h
   rw [← h]
   norm_num
 
@@ -157,16 +162,16 @@ theorem conclK_of_alt7 (hd : RefData (eSub hv) M) (α : ↥M →* ↥(alternatin
   let e := alt7QuotEquiv hd α hα hker
   have hq : CFSG.IsQuasisimple (↥M ⧸ CFSG.pCore 2 ↥M) :=
     CFSG.IsQuasisimple.of_mulEquiv e
-      (Hex.isQuasisimple_of_simple A7.alt7_simple A7.alt7_nonabelian)
+      (S126T2.isQuasisimple_of_simple_nc alt7_simple alt7_nonab)
   have hcardX : Nat.card (↥M ⧸ CFSG.pCore 2 ↥M) = 2520 := by
-    rw [Nat.card_congr e.toEquiv, A7.card_alt7]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   have hshape : Shape443 (↥M ⧸ CFSG.pCore 2 ↥M) :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e⟩))))
   have hcommV : IsMulCommutative ↥(eSub hv) :=
     IsMulCommutative.of_setLike_mul_comm fun x hx y hy => eSub_comm hv x y hx hy
   let : IsMulCommutative ↥(eSub hv) := hcommV
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub hv : Set G)) (eSub hv)) :=
-    isFFModule_of_le (autOn_mono' hd.norm) (alt7_isFFModule hd α hα hker)
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left hd.norm) (alt7_isFFModule hd α hα hker)
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFF⟩, ?_, ?_, ?_, ?_⟩⟩
   ·
     intro h3
@@ -181,7 +186,7 @@ theorem conclK_of_alt7 (hd : RefData (eSub hv) M) (α : ↥M →* ↥(alternatin
     norm_num at h1
   ·
     rintro ⟨-, hc, -⟩
-    rw [F420.center_eq_bot_of_mulEquiv' e (alternatingGroup.center_eq_bot (by norm_num))] at hc
+    rw [GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num))] at hc
     rw [Subgroup.card_bot] at hc
     norm_num at hc
   ·

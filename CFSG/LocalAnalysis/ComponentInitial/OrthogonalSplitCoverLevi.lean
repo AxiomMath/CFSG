@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.GroupBinaryPolar
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
+public import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem matrixEquiv_apply (M : GL (Fin r ⊕ Fin r) K) (v : Fin r ⊕ Fin r → 
 theorem toMatrix'_matrixEquiv (M : GL (Fin r ⊕ Fin r) K) :
     LinearMap.toMatrix' ((matrixEquiv r K M : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) :
       (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) = M :=
-  LinearMap.toMatrix'_toLin' _
+  Matrix.toMatrix'_mulVecLin _
 
 @[expose] noncomputable def leviGL : GL (Fin r) K →* GL (Fin r ⊕ Fin r) K where
   toFun A := ⟨blockDiagInv (A : Matrix (Fin r) (Fin r) K),
@@ -93,7 +94,7 @@ theorem levi_toGL_mem_orthElementaryGroup [CharP K 2] (hr : 3 ≤ r)
     (A : SpecialLinearGroup (Fin r) K) :
     levi r K (SpecialLinearGroup.toGL A) ∈ orthElementaryGroup (quadPlus r K) := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hr
+    ClassicalModels.specialLinear_isPerfect_of_three_le hr
   set R := ((levi r K).comp SpecialLinearGroup.toGL).range with hR
   have : Group.IsPerfect R := Group.IsPerfect.range _
   have hRO : R ≤ TauCeti.QuadraticMap.orthogonalGroup (quadPlus r K) := by
@@ -219,14 +220,6 @@ theorem eq_one_of_levi_eq_radical {A : GL (Fin r) K} {B : Matrix (Fin r) (Fin r)
   simp only [toMatrix'_levi, toMatrix'_radical, blockDiagInv, blockUnip, toAdd_ofAdd] at h'
   obtain ⟨h1, h2, -, -⟩ := Matrix.fromBlocks_inj.1 h'
   exact ⟨Units.ext h1, h2.symm⟩
-
-theorem det_eq_one_of_zmod_two (A : GL (Fin r) (ZMod 2)) :
-    (A : Matrix (Fin r) (Fin r) (ZMod 2)).det = 1 := by
-  have hu : IsUnit (A : Matrix (Fin r) (Fin r) (ZMod 2)).det := Matrix.isUnits_det_units A
-  generalize (A : Matrix (Fin r) (Fin r) (ZMod 2)).det = d at hu
-  fin_cases d
-  · exact absurd hu not_isUnit_zero
-  · rfl
 
 variable (r) in
 @[expose] def glToSL : GL (Fin r) (ZMod 2) →* SpecialLinearGroup (Fin r) (ZMod 2) where

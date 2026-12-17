@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -22,22 +24,6 @@ theorem exists_unique_pth_root {p : ℕ} {K : Type} [Field K] [Finite K] (hp : p
     apply (powCoprime hcop).injective
     rw [powCoprime_apply, hγ]
     exact ((powCoprime hcop).apply_symm_apply c).symm
-
-theorem aeval_pow_sub_C_eq_zero {n p : ℕ} {K : Type} [Field K] {a : GL (Fin n) K} {c : Kˣ}
-    (hap : a ^ p = GeneralLinearGroup.scalar (Fin n) c) :
-    Polynomial.aeval (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K))
-      (Polynomial.X ^ p - Polynomial.C (c : K)) = 0 := by
-  have hMp : (a : Matrix (Fin n) (Fin n) K) ^ p = algebraMap K (Matrix (Fin n) (Fin n) K) c := by
-    have h1 : ((a ^ p : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-        (a : Matrix (Fin n) (Fin n) K) ^ p := Units.val_pow_eq_pow_val _ _
-    rw [← h1, hap, GeneralLinearGroup.coe_scalar]
-    rfl
-  have hX : Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) =
-      Matrix.toLinAlgEquiv' (a : Matrix (Fin n) (Fin n) K) :=
-    (KCLinComm.toLinAlgEquiv'_eq_toLin' _).symm
-  rw [hX]
-  simp only [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
-  rw [← map_pow, hMp, AlgEquiv.commutes, sub_self]
 
 theorem dvd_pow_sub_C_of_block {n p : ℕ} {K : Type} [Field K] {a : GL (Fin n) K} {c : Kˣ}
     (hap : a ^ p = GeneralLinearGroup.scalar (Fin n) c)
@@ -191,7 +177,7 @@ theorem two_le_pRank_of_blocks {n p : ℕ} {K : Type} [Field K] [Finite K]
   have hσp₂ : σ₂ ^ p = 1 := by
     apply SpecialLinearGroup.toGL_injective
     rw [map_pow, hσ₂, ← map_pow, h₂, map_one, map_one]
-  refine two_le_pRank_of_two_elements hp (e₁ := proj n K σ₁) (e₂ := proj n K σ₂)
+  refine two_le_pRank_of_commute_independent hp (e₁ := proj n K σ₁) (e₂ := proj n K σ₂)
     (hσc.map (proj n K)) ?_ ?_ ?_
   · rw [← map_pow, hσp₁, map_one]
   · rw [← map_pow, hσp₂, map_one]

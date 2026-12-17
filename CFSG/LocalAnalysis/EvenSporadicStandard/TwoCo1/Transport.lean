@@ -11,14 +11,6 @@ open Subgroup CFSG.Open
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem pCoreOf_map_injective (φ : G →* G') (hφ : Function.Injective φ) (K : Subgroup G) :
-    pCoreOf 2 (K.map φ) = (pCoreOf 2 K).map φ := by
-  let e : K ≃* (K.map φ) := K.equivMapOfInjective φ hφ
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem centIn_map_injective (φ : G →* G') (hφ : Function.Injective φ) (L : Subgroup G) (y : G) :
     centIn (L.map φ) (φ y) = (centIn L y).map φ := by
   ext x'
@@ -62,7 +54,7 @@ theorem Co0Facts.map (φ : G →* G') (hφ : Function.Injective φ) (F : Co0Fact
     obtain ⟨y, -, rfl⟩ := hy'.1
     rw [invType_map φ hφ] at hy'
     obtain ⟨hzE, hEL, hcomm, hsq, hcard, hcent⟩ := F.pCore_typeC y hy'
-    rw [centIn_map_injective φ hφ, pCoreOf_map_injective φ hφ]
+    rw [centIn_map_injective φ hφ, ASVolI.burnsideB46_pCoreOf_map φ hφ]
     refine ⟨⟨z, hzE, rfl⟩, Subgroup.map_mono hEL, ?_, ?_, ?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul, hcomm a ha b hb]
@@ -79,7 +71,7 @@ theorem Co0Facts.map (φ : G →* G') (hφ : Function.Injective φ) (F : Co0Fact
     obtain ⟨y, -, rfl⟩ := hy'.1
     rw [invType_map φ hφ] at hy'
     obtain ⟨hcard, htrans⟩ := F.orbit_typeC y hy'
-    rw [centIn_map_injective φ hφ, pCoreOf_map_injective φ hφ]
+    rw [centIn_map_injective φ hφ, ASVolI.burnsideB46_pCoreOf_map φ hφ]
     refine ⟨?_, ?_⟩
     · have : {t : G' | t ∈ (pCoreOf 2 (centIn L y)).map φ ∧ InvType (L.map φ) (φ z) c₃ t} =
           φ '' {t : G | t ∈ pCoreOf 2 (centIn L y) ∧ InvType L z c₃ t} := by

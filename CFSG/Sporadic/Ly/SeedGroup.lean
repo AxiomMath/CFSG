@@ -43,7 +43,7 @@ theorem matS_bS (h : sB.det ≠ 0) : matS (bS h) = sB := rfl
 
 theorem closure_aS_bS (hA : sA.det ≠ 0) (hB : sB.det ≠ 0) :
     Subgroup.closure ({aS hA, bS hB} : Set JS) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     {g : GL (Fin 111) (ZMod 5) | (g : Matrix (Fin 111) (Fin 111) (ZMod 5)) = sA ∨
       (g : Matrix (Fin 111) (Fin 111) (ZMod 5)) = sB}
   convert h using 2

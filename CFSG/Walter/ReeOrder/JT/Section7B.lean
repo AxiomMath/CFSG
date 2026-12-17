@@ -4,6 +4,7 @@ public import CFSG.Walter.ReeOrder.JT.Section7A
 public import CFSG.Walter.ReeOrder.JT.PSL2Torus
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.Dihedral.OriginalSylowControl
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_normal_odd_of_kleinFour_sylow [Finite X] (V : Sylow 2 X)
     rw [hV.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hfac₁ : (Nat.card M₁).factorization 2 = 1 := by
-    rw [hM₁card, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hM₁card, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at hfac
     omega
   let S₁ : Sylow 2 M₁ := default
@@ -135,7 +136,7 @@ theorem exists_normal_odd_normalizer_of_mem_torus
     refine Odd.of_dvd_nat (Nat.odd_iff.mpr ?_) (Subgroup.orderOf_dvd_natCard C hxC)
     omega
   set N₀ := Subgroup.normalizer (Subgroup.zpowers x : Set G) with hN₀def
-  have htN : h.t ∈ N₀ := mem_normalizer_zpowers_of_commute (h.commute_of_mem_F hxF).symm
+  have htN : h.t ∈ N₀ := normalizer_zpowers_of_commute (h.commute_of_mem_F hxF).symm
   have hwN : w ∈ N₀ := by
     refine (conj_smul_eq_iff (K := Subgroup.zpowers x)).mp ?_
     change (Subgroup.zpowers x).map (MulAut.conj w).toMonoidHom = Subgroup.zpowers x
@@ -249,7 +250,7 @@ theorem lemma_7_4
     refine Odd.of_dvd_nat (Nat.odd_iff.mpr ?_) (Subgroup.orderOf_dvd_natCard C hxC)
     omega
   set N₀ := Subgroup.normalizer (Subgroup.zpowers x : Set G) with hN₀def
-  have htN : h.t ∈ N₀ := mem_normalizer_zpowers_of_commute (h.commute_of_mem_F hxF).symm
+  have htN : h.t ∈ N₀ := normalizer_zpowers_of_commute (h.commute_of_mem_F hxF).symm
   have hwN : w ∈ N₀ := by
     refine (conj_smul_eq_iff (K := Subgroup.zpowers x)).mp ?_
     change (Subgroup.zpowers x).map (MulAut.conj w).toMonoidHom = Subgroup.zpowers x
@@ -347,7 +348,7 @@ theorem lemma_7_4
   have hM'card : Nat.card M' = Nat.card M := Subgroup.card_map_of_injective N₀.subtype_injective
   have hVM' : V ≤ Subgroup.normalizer (M' : Set G) := by
     intro v hv
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨m, hm, rfl⟩ := hy
     exact ⟨⟨v, hVN hv⟩ * m * ⟨v, hVN hv⟩⁻¹, hMn.conj_mem m hm _, rfl⟩
   obtain ⟨P₀, ⟨hP₀M, hP₀3, hP₀max⟩, hP₀V⟩ := CFSG.DihedralBlueprint.normalized_exists_sylow 2 3
@@ -375,7 +376,7 @@ theorem lemma_7_4
   obtain ⟨⟨P₂, hP₂⟩, -⟩ := h.lemma_7_2 hp3 hHprimes (by rw [hHcard]; exact dvd_mul_right 4 _)
   have hVH : V ≤ H := le_sup_left
   have hfacH : (Nat.card H).factorization 2 = 2 := by
-    rw [hHcard, Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    rw [hHcard, Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by
         intro h2
@@ -430,7 +431,7 @@ theorem lemma_7_4
   intro h3
   apply hN₀3
   refine h3.trans (Subgroup.card_dvd_of_le fun y hy => ?_)
-  exact mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hy)
+  exact normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hy)
 
 end JTHyp
 

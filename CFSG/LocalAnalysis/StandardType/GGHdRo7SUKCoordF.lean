@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUKCoordE
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SULCoordModelB
+import CFSG.LocalAnalysis.StandardType.GGHdRo7SUKCoordH
 
 public section
 
@@ -70,7 +71,7 @@ theorem hdRo7SUKCoordAux_centralizer
   have hTu : Nat.card ↥T = p ^ (hdRo7SUKCoordAux_rowRank hrow - 1) :=
     hdRo7SUKCoordAux_torusLower hH hRig hrow
   have hupper : Nat.card ↥Bs ≤ p ^ (hdRo7SUKCoordAux_rowRank hrow) :=
-    hdRo7SUKCoordAux_rankUpper hH hRig hrow
+    hdRo7SUKCoordAux_rankUpper_viaJ hH hRig hrow
   have h7 : 7 ≤ hdRo7SUKCoordAux_rowRank hrow := (hdRo7SUKCoordAux_rowRank_spec hrow).2.1
   have hleC : Nat.card ↥(Bs ⊓ C) ≤ p := by
     have hpos : 0 < Nat.card ↥T := Nat.card_pos

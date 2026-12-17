@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.V4Gl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Sylow3
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -14,51 +20,6 @@ namespace Stellmacher.L3YC
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem eq_inv_of_mem_zpowers_order_three {y z : G} (hy3 : orderOf y = 3) (hz : z ∈ Subgroup.zpowers y)
-    (hz1 : z ≠ 1) (hzy : z ≠ y) : z = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hy : y ^ (3 : ℕ) = 1 := by rw [← hy3]; exact pow_orderOf_eq_one y
-  have hk : y ^ (k % (3 : ℕ)) = y ^ k := by
-    have := zpow_mod_orderOf y k
-    rwa [hy3] at this
-  have hk3 : k % (3 : ℕ) = 0 ∨ k % (3 : ℕ) = 1 ∨ k % (3 : ℕ) = 2 := by omega
-  rcases hk3 with h | h | h
-  · exact absurd (by rw [← hk, h, zpow_zero]) hz1
-  · exact absurd (by rw [← hk, h, zpow_one]) hzy
-  · rw [← hk, h]
-    have : y ^ (2 : ℤ) = y ^ (2 : ℕ) := by norm_cast
-    rw [this]
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ]; exact hy
-
-theorem pow_odd_inverts {n y : G} (h : n * y * n⁻¹ = y⁻¹) {m : ℕ} (hm : Odd m) :
-    n ^ m * y * (n ^ m)⁻¹ = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := hm
-  have h2 : n ^ 2 * y * (n ^ 2)⁻¹ = y := by
-    have : n ^ 2 * y * (n ^ 2)⁻¹ = n * (n * y * n⁻¹) * n⁻¹ := by rw [pow_two]; group
-    rw [this, h]
-    have : n * y⁻¹ * n⁻¹ = (n * y * n⁻¹)⁻¹ := by group
-    rw [this, h, inv_inv]
-  have h2' : Commute (n ^ 2) y := by
-    show n ^ 2 * y = y * n ^ 2
-    have := h2
-    calc n ^ 2 * y = n ^ 2 * y * (n ^ 2)⁻¹ * n ^ 2 := by group
-      _ = y * n ^ 2 := by rw [this]
-  have h3 : Commute (n ^ (2 * k)) y := by
-    rw [pow_mul]; exact h2'.pow_left k
-  have : n ^ (2 * k + 1) * y * (n ^ (2 * k + 1))⁻¹ = n ^ (2 * k) * (n * y * n⁻¹) * (n ^ (2 * k))⁻¹ := by
-    group
-  rw [this, h]
-  have h4 : Commute (n ^ (2 * k)) y⁻¹ := h3.inv_right
-  rw [h4.eq]
-  group
-
-theorem eq_one_of_pow_three_pow_two {a : G} (h3 : a ^ 3 = 1) {m : ℕ} (h2 : a ^ 2 ^ m = 1) : a = 1 := by
-  have := pow_gcd_eq_one.mpr ⟨h3, h2⟩
-  have hg : Nat.gcd 3 (2 ^ m) = 1 :=
-    Nat.Coprime.pow_right m (by norm_num)
-  rwa [hg, pow_one] at this
 
 end Helpers
 
@@ -102,7 +63,7 @@ theorem exists_inverting_pair {Y S M V : Subgroup G} (hV4 : Nat.card V = 4)
           have : (⟨y, hYV hy⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ orderOf y = 1 :=
             Subtype.ext (by simp)
           rw [this, map_one]
-        exact pow_three_eq_one_of_odd card_gl2 hodd h1
+        exact pow_three_eq_one_of_odd natCard_GL_two hodd h1
       show Φ ⟨y, hYV hy⟩ ∈ Subgroup.zpowers ρ
       rcases gl2_cube_mem ρ _ hρ3 hρ1 h3 with h | h | h
       · rw [h]; exact Subgroup.one_mem _
@@ -115,7 +76,7 @@ theorem exists_inverting_pair {Y S M V : Subgroup G} (hV4 : Nat.card V = 4)
     exact hg'
   have hr₀Y : r₀ * y₀ * r₀⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (hSY hr₀S) y₀).mp hy₀
   obtain ⟨c₁, hc₁Y, hc₁⟩ := exists_conj_order_three hY3 hr₀Y hy₀
-    (by rw [orderOf_conj_eq, hy₀3]) hy₀3
+    (by rw [Monster.GMS.orderOf_conj_aux, hy₀3]) hy₀3
   set n : G := c₁ * r₀ with hn
   have hnconj : n * y₀ * n⁻¹ = c₁ * (r₀ * y₀ * r₀⁻¹) * c₁⁻¹ := by rw [hn]; group
   have hnz : n * y₀ * n⁻¹ ∈ Subgroup.zpowers y₀ := by rw [hnconj]; exact hc₁
@@ -158,10 +119,10 @@ theorem exists_inverting_pair {Y S M V : Subgroup G} (hV4 : Nat.card V = 4)
       have : (⟨r₀, hr₀N⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ m = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val hm)
       rw [this, map_one]
-    have h1 : Φ ⟨r₀, hr₀N⟩ = 1 := eq_one_of_pow_three_pow_two hr₀3 hr₀2
+    have h1 : Φ ⟨r₀, hr₀N⟩ = 1 := eq_one_of_pow_three_of_pow_two hr₀3 hr₀2
     obtain ⟨v, hv, hmv⟩ := hr₀V
     exact hmv ((hΦ ⟨r₀, hr₀N⟩).mp h1 v hv)
-  have hinv : n * y₀ * n⁻¹ = y₀⁻¹ := eq_inv_of_mem_zpowers_order_three hy₀3 hnz hn1 hne
+  have hinv : n * y₀ * n⁻¹ = y₀⁻¹ := eq_inv_of_mem_zpowers hy₀3 hnz hn1 hne
   obtain ⟨e, m, hmodd, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos n).ne'
   set n₂ : G := n ^ m with hn₂
   have hn₂inv : n₂ * y₀ * n₂⁻¹ = y₀⁻¹ := pow_odd_inverts hinv hmodd
@@ -192,7 +153,7 @@ theorem exists_inverting_pair {Y S M V : Subgroup G} (hV4 : Nat.card V = 4)
     M.mul_mem (M.mul_mem (M.inv_mem hcM) (M.pow_mem hnM m)) hcM
   refine ⟨c⁻¹ * y₀ * c, Y.mul_mem (Y.mul_mem (Y.inv_mem hcY) hy₀) hcY, ?_, ?_,
     c⁻¹ * n₂ * c, ⟨h2, h3⟩, ?_⟩
-  · have := orderOf_conj_eq c⁻¹ y₀
+  · have := Monster.GMS.orderOf_conj_aux c⁻¹ y₀
     rw [inv_inv] at this
     rw [this, hy₀3]
   · by_contra hcon

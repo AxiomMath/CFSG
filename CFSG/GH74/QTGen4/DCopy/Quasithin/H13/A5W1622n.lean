@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5W1622n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622m
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

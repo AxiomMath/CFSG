@@ -125,8 +125,8 @@ theorem exists_seam_exch [CharP Fld 2] {m₁ : ℕ} (L₁ : SLPath M m₁) (L₂
     Dt₁ * SpecialLinearGroup.toGL (β X), Dt₂ * SpecialLinearGroup.toGL A₀₂,
     ?_, ?_, ?_⟩
   · intro b hb
-    exact hmbSP_stabV_mul (hmbSP_diag_stabV hdiag₁ (d₁.getD b 0))
-      (hmbSP_blockSL_stabV d₁ (β X) hβX b hb)
+    exact hmbSM_map_Vsub_mul (hmbSM_map_Vsub_diagonal hdiag₁ (d₁.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL d₁ (β X) hβX b hb)
   · intro c
     have htype : (hmbSP_chart hct hext L₁ L₂ hJ₁ hz₂ hz hcomm hR).e ''
         {j : ↥(insert z J₁) | (j : Fin D.rank) ∈ I} =

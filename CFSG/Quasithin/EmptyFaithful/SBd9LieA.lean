@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -157,7 +158,7 @@ theorem exists_corner_of_mem_centralizer {y : projectiveSL 3 K}
         proj 3 K (SpecialLinearGroup.transvection hlt.ne (1 : K)) := by
       rw [map_mul, map_mul, map_inv, ← h1]
       group
-    have h3 := proj_injOn_unitriangular 3 (conj_mem_unitriangular hM hT) hT h2
+    have h3 := proj_injOn_unitriangular 3 (H13.conj_mem_unitriangular_ch615 hM hT) hT h2
     have h4 : M * SpecialLinearGroup.transvection hlt.ne (1 : K) =
         SpecialLinearGroup.transvection hlt.ne (1 : K) * M := by
       calc M * SpecialLinearGroup.transvection hlt.ne (1 : K)
@@ -212,16 +213,11 @@ theorem exists_ne_one_of_mem_normalizer (hK : Nat.card K = 4) {t : projectiveSL 
     exact h1
   · rw [← map_mul, mul_corner hb h22 c, map_mul]
 
-theorem isSylowTwoOf_projUnitriangular :
-    IsSylowTwoOf (projUnitriangular 3 K) (⊤ : Subgroup (projectiveSL 3 K)) := by
-  obtain ⟨S, hS⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  exact hS ▸ isSylowTwoOf_top_of_sylow S
-
 theorem projectiveSL_solvable_overgroup_le_normalizer (hK4 : ∃ s : Finset K, s.card = 4) :
     ∀ Ū Y : Subgroup (projectiveSL 3 K), IsSylowTwoOf Ū ⊤ → Ū ≤ Y → Group.IsSolvable ↥Y →
       Y ≤ Subgroup.normalizer (Ū : Set (projectiveSL 3 K)) := by
   intro Ū Y hŪ hUY hY
-  refine SzN2.solvable_overgroup_le_normalizer_of_sylow isSylowTwoOf_projUnitriangular
+  refine SzN2.solvable_overgroup_le_normalizer_of_sylow Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU
     (fun Y' hY' hs => ?_) hŪ hUY hY
   rw [normalizer_projUnitriangular (K := K) (n := 3) 2]
   have hker : (proj 3 K).ker ≤ Y'.comap (proj 3 K) := fun x hx => by

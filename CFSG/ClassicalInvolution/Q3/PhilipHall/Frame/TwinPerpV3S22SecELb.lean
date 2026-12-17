@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4VtxE4All
 public import CFSG.ClassicalInvolution.Q3.TL4E3Norm
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ZB
 public import CFSG.ClassicalInvolution.Q3.TL4ExitDichX
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -20,21 +21,6 @@ section Quot
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
-theorem exists_conj_mem_sylow {G : Type} [Group G] [Finite G] (P : Sylow 2 G) {x : G} {k : ℕ}
-    (hx : x ^ 2 ^ k = 1) : ∃ g : G, g * x * g⁻¹ ∈ (P : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (Subgroup.zpowers x) := by
-    rintro ⟨s, hs⟩
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-    refine ⟨k, Subtype.ext ?_⟩
-    simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-  obtain ⟨Q, hQ⟩ := h2.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨g, ?_⟩
-  rw [← hg]
-  exact ⟨x, hQ (Subgroup.mem_zpowers x), by simp [MulAut.conj_apply]⟩
-
 theorem eq_one_of_quot_syl (hc : TightCls Y R S t) {γ : MulAut Y}
     (hγZ : ∀ x, QuotientGroup.mk' (Subgroup.center Y) (γ x) =
       QuotientGroup.mk' (Subgroup.center Y) x)
@@ -48,7 +34,7 @@ theorem eq_one_of_quot_syl (hc : TightCls Y R S t) {γ : MulAut Y}
       apply Subtype.ext
       have := congrArg Subtype.val hk
       simpa using this
-    obtain ⟨g, hg⟩ := exists_conj_mem_sylow S hk'
+    obtain ⟨g, hg⟩ := OddStandard.Solomon75.exists_conj_mem_sylow_of_pow S hk'
     set s : Y := ((g * ⟨y, hyR⟩ * g⁻¹ : R) : Y) with hs
     have hsS : s ∈ (S : Subgroup R).map R.subtype := ⟨_, hg, rfl⟩
     have hy : y = (g : Y)⁻¹ * s * (g : Y) := by
@@ -146,7 +132,7 @@ theorem concl163Syl_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hY : Nat.card Y < n)
     have h1 := TightDatum.center_genFittingFStar_le hm.datum hcb hE2b
     rw [hZb, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar _).subtype_injective).mp h1
-  obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hq hZF
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hq hZF
   have hlt : Nat.card (Y ⧸ Subgroup.center Y) < n :=
     lt_of_le_of_lt (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)) hY
   refine concl163Syl_of_quot hd hc hE2 ?_

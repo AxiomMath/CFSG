@@ -59,7 +59,7 @@ theorem center_eq_bot_of_endo {L : Subgroup (V ≃ₗ[ZMod 2] V)} [Nontrivial V]
   have hf := hcon _ (commute_of_mem_center hz) (fun h0 => by
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have := LinearMap.congr_fun h0 v
-    simp only [LinearEquiv.coe_coe, LinearMap.zero_apply, LinearEquiv.map_eq_zero_iff] at this
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.zero_apply, LinearEquiv.map_eq_zero_iff] at this
     exact hv this)
   apply Subtype.ext
   ext v

@@ -14,11 +14,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y54_phi_one_aux {c : Ctx5 G L} : f3phi c.s 1 = 1 := by
-  unfold f3phi
-  group
-
-private theorem y54_phi_inv_aux {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {y : G}
+public theorem y54_phi_inv_aux {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {y : G}
     (hy : y ∈ f4Y c.s) : f3phi c.s y⁻¹ = (f3phi c.s y)⁻¹ := by
   have hmul := y54_phi_mul hH y hy y⁻¹ ((f4Y c.s).inv_mem hy)
   have h : f3phi c.s y * f3phi c.s y⁻¹ = 1 := by

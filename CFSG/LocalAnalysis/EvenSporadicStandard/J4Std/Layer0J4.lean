@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.HypOne
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Layer0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +34,7 @@ theorem allInner_of_isSporadic
 theorem center_eq_bot_of_isSporadic {Y : Type} [Group Y]
     (h : IsSporadic Y .J4) : center Y = ⊥ := by
   obtain ⟨f⟩ := nonempty_mulEquiv_J h
-  exact @center_eq_bot_of_mulEquiv _ _ (Subgroup.toGroup J) _ f.symm center_J_eq_bot
+  exact @center_eq_bot_congr _ _ (Subgroup.toGroup J) _ f.symm Quasithin.H13.KGT3J4.center_J_eq_bot
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 

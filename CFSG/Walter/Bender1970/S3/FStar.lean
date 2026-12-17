@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_17i
 public import CFSG.Walter.Bender1970.S2.Subnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem isSubnormal_subgroupOf_of_le {K Y A : Subgroup G} (hKY : K ≤ Y) (hYA :
 
 theorem isSubnormal_subgroupOf_of_isNormalIn {A B : Subgroup G} (h : IsNormalIn A B) :
     (A.subgroupOf B).IsSubnormal :=
-  isSubnormal_subgroupOf_of_le_normalizer h.1 (le_normalizer_of_isNormalIn h)
+  isSubnormal_subgroupOf_of_le_normalizer h.1 (GorensteinWalter.le_normalizer_of_isNormalIn_local h)
 
 theorem isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting {S A : Subgroup G}
     (hSF : S ≤ generalizedFittingSubgroupOf A)
@@ -63,12 +65,12 @@ theorem fittingSubgroupOf_le_of_isSubnormal {A S : Subgroup G} (hSA : S ≤ A)
             x0 a0 hx0 ha0
         exact Subgroup.mem_map.mpr ⟨a0 * x0 * a0⁻¹, hconj, by simp [mul_assoc]⟩
       have hFnorm : IsNormalIn (CFSG.fittingSubgroupOf Ni) Nip :=
-        fstar_characteristic_subgroupOf_map_normal_in (F := Ni)
+        GorensteinWalter.characteristic_subgroupOf_map_normal_in (F := Ni)
           (K := CFSG.fittingSubgroup ↥Ni) inferInstance hNiNip
       have hFleF' : CFSG.fittingSubgroupOf Ni ≤ CFSG.fittingSubgroupOf Nip :=
         le_fittingSubgroupOf_of_isNormalIn_nilpotent
           (fun x hx => hNiNip.1 (Subgroup.map_subtype_le _ hx)) hFnorm
-          (CFSG.fittingSubgroupOf_isNilpotent Ni)
+          (OddStandard.HigherRank.YamadaG23.litFit_nilpotent Ni)
       exact (ih (Nat.le_of_succ_le hi)).trans hFleF'
   have htop : (f n).map A.subtype = A := by
     rw [hfn]
@@ -187,7 +189,7 @@ theorem isSubnormal_of_componentLayerOf_le {A Y : Subgroup G} (hEY : componentLa
   have hEF : componentLayerOf A ≤ F := le_sup_right
   have hX : ((Y ⊓ CFSG.fittingSubgroupOf A).subgroupOf F).IsSubnormal :=
     isSubnormal_subgroupOf_trans inf_le_right
-      (isSubnormal_of_nilpotent (CFSG.fittingSubgroupOf_isNilpotent A) _ inf_le_right)
+      (isSubnormal_of_nilpotent (OddStandard.HigherRank.YamadaG23.litFit_nilpotent A) _ inf_le_right)
       (isSubnormal_subgroupOf_of_isNormalIn (fittingSubgroupOf_isNormalIn_generalizedFitting A))
   have hE : ((componentLayerOf A).subgroupOf F).IsSubnormal :=
     isSubnormal_subgroupOf_of_isNormalIn (componentLayerOf_isNormalIn_generalizedFitting A)
@@ -207,7 +209,7 @@ theorem generalizedFittingSubgroupOf_eq_self_of_componentLayerOf_le {A Y : Subgr
       exact ⟨Y.mul_mem (Y.mul_mem hh hk.1) (Y.inv_mem hh),
         (fittingSubgroupOf_isNormalIn A).2 h (hYA hh) k hk.2⟩
     have hnil : Group.IsNilpotent (Y ⊓ CFSG.fittingSubgroupOf A : Subgroup G) :=
-      isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent A) inf_le_right
+      isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent A) inf_le_right
     exact (le_fittingSubgroupOf_of_isNormalIn_nilpotent hN.1 hN hnil).trans le_sup_left
   ·
     refine (sSup_le fun K hK => le_sSup (s := {E : Subgroup G | IsComponentOf E Y}) ?_).trans
@@ -245,7 +247,7 @@ theorem isSubnormal_subnormalHull {A W : Subgroup G} (hWF : W ≤ generalizedFit
   have hC :
       ((CFSG.fittingSubgroupOf A ⊓ Subgroup.centralizer (W : Set G)).subgroupOf F).IsSubnormal :=
     isSubnormal_subgroupOf_trans inf_le_left
-      (isSubnormal_of_nilpotent (CFSG.fittingSubgroupOf_isNilpotent A) _ inf_le_left)
+      (isSubnormal_of_nilpotent (OddStandard.HigherRank.YamadaG23.litFit_nilpotent A) _ inf_le_left)
       (isSubnormal_subgroupOf_of_isNormalIn (fittingSubgroupOf_isNormalIn_generalizedFitting A))
   rw [subnormalHull, Subgroup.subgroupOf_sup (sup_le hWF hEF) hCF,
     Subgroup.subgroupOf_sup hWF hEF]
@@ -270,11 +272,6 @@ theorem subnormalHull_le_sup_centralizer {A W : Subgroup G}
     (hWF.trans (generalizedFittingSubgroupOf_le A))
     (isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting hWF hW)))
     (inf_le_right.trans le_sup_right)
-
-omit [Finite G] in
-theorem sup_centralizer_le_normalizer (W : Subgroup G) :
-    W ⊔ Subgroup.centralizer (W : Set G) ≤ Subgroup.normalizer (W : Set G) :=
-  sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)
 
 theorem qCoreOf_inf_eq_bot_of_sup_centralizer_le (hsimple : IsSimpleGroup G) {A : Subgroup G}
     (hA : IsCoatom A) {V B : Subgroup G} (hVF : V ≤ generalizedFittingSubgroupOf A)

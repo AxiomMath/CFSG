@@ -57,7 +57,7 @@ theorem tightCentTwinLift_of_q8RecogEx {Ex : ∀ (Y : Type) [Group Y] [Finite Y]
   obtain ⟨y, hy⟩ := hy
   have B := q8Bridge_of_centTwin hd hc hE2 hQ hcZ hc1 hy
   have hle : Nat.card (Y ⧸ TA3.fstarCenter Y) ≤ n := by rw [← hn]; exact B.quot.card_lt.le
-  rcases q8TwinGood_of_recogEx h hx _ B.simple B.nonab (cit3Below_mono hle hA)
+  rcases q8TwinGood_of_recogEx h hx _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA)
       (tightBelow_mono hle hb) _ _ _ B.quot.datum B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty
       (isSubnormal_tightCore_map hd B.central B.two B.not_mem) B.quot.twin with hl | hg
   · exact good_of_hasLift_twin hd B.central B.two B.not_mem hl
@@ -68,7 +68,7 @@ theorem tightTwistAllTwin_of_q8RecogEx {Ex : ∀ (Y : Type) [Group Y] [Finite Y]
   intro hA hb Y _ _ hn R S t hd hc hE2 htw hall _ _
   have B := q8Bridge_of_twisted hd hc hE2 htw hall
   have hle : Nat.card (Y ⧸ genFittingFitting Y) ≤ n := by rw [← hn]; exact B.quot.card_lt.le
-  rcases q8TwinGood_of_recogEx h hx _ B.simple B.nonab (cit3Below_mono hle hA)
+  rcases q8TwinGood_of_recogEx h hx _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA)
       (tightBelow_mono hle hb) _ _ _ B.quot.datum B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty
       (isSubnormal_tightCore_map hd B.central B.two B.not_mem) B.quot.twin with hl | hg
   · exact good_of_hasLift_twin hd B.central B.two B.not_mem hl

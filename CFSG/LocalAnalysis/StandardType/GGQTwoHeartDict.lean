@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoHeartDefs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -192,17 +193,6 @@ private theorem ggQ2hD_rho_coroot {G : Type} [Group G] {Bs L : Subgroup G} {x : 
   rw [M.pairing (e i) (e j), hc i j]
   simp only [ggQ2hD_T, ggQ2hD_C3, Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
     Matrix.col_apply, Matrix.map_apply]
-
-private theorem ggQ2hD_eq_sum_single (y : Fin 6 → ZMod 3) :
-    y = ∑ j : Fin 6, y j • Pi.single j (1 : ZMod 3) := by
-  funext k
-  rw [Finset.sum_apply]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro b _ hb
-    rw [Pi.smul_apply, Pi.single_eq_of_ne (Ne.symm hb), smul_zero]
-  · intro hk
-    exact absurd (Finset.mem_univ k) hk
 
 private theorem ggQ2hD_range_rho_le {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (hB : M.ShapeB) (e : Fin 6 ≃ M.Λ)

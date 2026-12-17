@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aGLTwist
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aSelfDualRank
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -149,9 +150,9 @@ theorem exists_matrix_intertwiner {κ κ' : Type} [Fintype κ] [DecidableEq κ] 
     (hTc : ∀ h v, T ((R₁ h).mulVec v) = (R₂ h).mulVec (T v)) :
     ∃ M : Matrix κ' κ k, M ≠ 0 ∧ ∀ h, M * R₁ h = R₂ h * M := by
   refine ⟨LinearMap.toMatrix' T, fun h0 => hT ?_, fun h => ?_⟩
-  · rw [← Matrix.toLin'_toMatrix' T, h0, map_zero]
-  · refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+  · rw [← LinearMap.mulVecLin_toMatrix' T, h0, Matrix.mulVecLin_zero]
+  · refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec]
     exact hTc h v
 
@@ -349,7 +350,7 @@ theorem exists_twist_intertwiner (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
   obtain ⟨a, b, Wj, hWj, heq, hMtop⟩ := exists_galois_family hF hf ρ₀ hn hirr
   obtain ⟨a₁, b₁, π, hπ⟩ := exists_simple_quotient hF hf PF hn
   have hirrT := ((tensorRep_absolutely_irreducible_and_distinct F hF hf).1 a₁ b₁).1
-  have hnt : Nontrivial (TIdx f a₁ b₁ → F) := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hirrT).1
+  have hnt : Nontrivial (TIdx f a₁ b₁ → F) := ((SL2Modules.isIrreducible_iff _).mp hirrT).1
   obtain ⟨j₁, ⟨e₂⟩⟩ := exists_iso_of_surj_onto_irred hirrT π hπ Wj hWj hMtop
   obtain ⟨e₁⟩ := heq j₁
   have hlast := (tensorRep_absolutely_irreducible_and_distinct F hF hf).2 _ _ _ _
@@ -376,14 +377,14 @@ theorem exists_tau_intertwiner (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
   have hκ : Nonempty (TIdx f a b) := by
     by_contra hne
     have : IsEmpty (TIdx f a b) := not_nonempty_iff.mp hne
-    obtain ⟨x, y, hxy⟩ := (((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hirrT).1).exists_pair_ne
+    obtain ⟨x, y, hxy⟩ := (((SL2Modules.isIrreducible_iff _).mp hirrT).1).exists_pair_ne
     exact hxy (Subsingleton.elim x y)
   let Pm : Matrix (TIdx f a b) (Fin n) F := LinearMap.toMatrix' π.toLinearMap
   have hPmv : ∀ v, Pm.mulVec v = π v := fun v => LinearMap.toMatrix'_mulVec π.toLinearMap v
   have hPm : ∀ g, Pm * PF g = tensorRep (F := F) F a b g * Pm := by
     intro g
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       hPmv, hPmv]
     exact Representation.IntertwiningMap.isIntertwining _ _ π g v
   obtain ⟨S, hS⟩ : ∃ S : Matrix (Fin n) (TIdx f a b) F, Pm * S = 1 :=
@@ -519,7 +520,7 @@ theorem twist_equiv (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) {U : Type} [Add
       (ρ.comp ((slConjugation 3 F A).toMonoidHom.comp (frobPow F j))) ρ) := by
   classical
   have hfin : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  have hnt : Nontrivial U := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+  have hnt : Nontrivial U := ((SL2Modules.isIrreducible_iff ρ).mp hirr).1
   let n := Module.finrank (ZMod 2) U
   let bas : Module.Basis (Fin n) (ZMod 2) U := Module.finBasis (ZMod 2) U
   have hirr₀ := invariant_dichotomy ρ hirr bas
@@ -553,7 +554,7 @@ theorem tau_equiv (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) {U : Type} [AddCo
     (hirr : ρ.IsIrreducible) : Nonempty (Representation.Equiv (ρ.comp (tauSL F)) ρ.dual) := by
   classical
   have hfin : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  have hnt : Nontrivial U := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+  have hnt : Nontrivial U := ((SL2Modules.isIrreducible_iff ρ).mp hirr).1
   let n := Module.finrank (ZMod 2) U
   let bas : Module.Basis (Fin n) (ZMod 2) U := Module.finBasis (ZMod 2) U
   have hirr₀ := invariant_dichotomy ρ hirr bas

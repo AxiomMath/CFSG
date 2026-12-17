@@ -144,3 +144,17 @@ theorem coord_of_realizes {V : Type*} [CommGroup V] {D : FFModel} (hsec : ∀ m 
 end Realizes
 
 end CFSG.Quasithin.C124.YL
+
+end
+
+namespace CFSG.Quasithin.C124.YL.H6
+
+public theorem Z_le_liftFix_real {W : Type*} [CommGroup W] {Ls : Subgroup (MulAut W)} {U Z : Subgroup W}
+    {D : FFModel} {π : D.Gam →* ↥Ls} (h : D.RealizesVia Ls U Z π) {B : Subgroup (MulAut W)}
+    (hB : B ≤ Ls) : Z ≤ liftFix U Z B := by
+  obtain ⟨-, hZU, -, -, hZst, -⟩ := h
+  intro z hz
+  refine mem_liftFix.2 ⟨hZU hz, fun b hb => ?_⟩
+  exact Z.mul_mem (hZst ⟨b, hB hb⟩ z hz) (Z.inv_mem hz)
+
+end CFSG.Quasithin.C124.YL.H6

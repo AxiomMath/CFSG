@@ -39,7 +39,7 @@ theorem wTil_eq_top_of_case163_2 {D : Data G} {V₀ V L : Subgroup G} {hV : IsEl
       simp [wTil, lBar, Subgroup.mem_map]⟩ le_rfl
   · refine iSup₂_le fun X hX => ?_
     obtain ⟨g, hg, rfl⟩ := hX
-    have h2 := Asc81c.commSub_map_conj (lBar V₀ V hV L) g
+    have h2 := s15_Infra_commSub_top_map_conj (lBar V₀ V hV L) g
     rw [lBar_conj_eq_of_s15_eq_one h hg] at h2
     exact h2.symm.le
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.B2Thompson
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -40,7 +43,7 @@ theorem kerIn_le_H (h : MinParabolic H T M) : kerIn M H ≤ H :=
   kerIn_le.trans h.maximal.1.le
 
 theorem pCoreOf_le_kerIn (h : MinParabolic H T M) : pCoreOf 2 H ≤ kerIn M H :=
-  le_kerIn_of_le_normalizer ((pCoreOf_two_le_of_isSylowTwoOf h.isSylow).trans h.le)
+  le_kerIn_of_le_normalizer ((pCoreOf_le_of_isSylowTwoOf h.isSylow).trans h.le)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
 
 theorem pCoreOf_eq_pCoreOf_kerIn (h : MinParabolic H T M) :
@@ -95,7 +98,7 @@ theorem isSylowTwoOf_pCoreOf_kerIn (h : MinParabolic H T M) :
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans h.isSylow.1) hHN
       (hR.2.1)
   have h2 : pCoreOf 2 H ≤ T ⊓ kerIn M H :=
-    le_inf (pCoreOf_two_le_of_isSylowTwoOf h.isSylow) h.pCoreOf_le_kerIn
+    le_inf (pCoreOf_le_of_isSylowTwoOf h.isSylow) h.pCoreOf_le_kerIn
   have : T ⊓ kerIn M H = pCoreOf 2 H := le_antisymm h1 h2
   rwa [this] at hR
 
@@ -153,16 +156,6 @@ end MinParabolic
 
 namespace B6
 
-
-theorem isElemAbelian_iff {A : Subgroup G} :
-    IsElemAbelian 2 A ↔ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ ∀ a ∈ A, a ^ 2 = 1 := by
-  constructor
-  · intro h
-    refine ⟨fun a ha b hb => ?_, h.2⟩
-    have := h.1
-    exact setLike_mul_comm ha hb
-  · rintro ⟨hc, h2⟩
-    exact ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, h2⟩
 
 theorem isElemAbelian_conjSub {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
     IsElemAbelian 2 (conjSub g A) := by
@@ -224,31 +217,10 @@ theorem le_normalizer_thompsonJ (H : Subgroup G) :
 
 theorem thompsonJ_le (S : Subgroup G) : thompsonJ S ≤ S := iSup₂_le fun _ hA => hA.1
 
-theorem le_thompsonJ {S A : Subgroup G} (hA : IsMaxElemAbelian S A) : A ≤ thompsonJ S :=
-  le_iSup₂_of_le A hA le_rfl
-
-theorem thompsonJ_eq_of_le [Finite G] {S R : Subgroup G} (hJ : thompsonJ S ≤ R) (hRS : R ≤ S) :
-    thompsonJ R = thompsonJ S := by
-  obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian S
-  apply le_antisymm
-  · refine iSup₂_le fun B hB => ?_
-    have hB' : IsMaxElemAbelian S B := by
-      refine ⟨hB.1.trans hRS, hB.2.1, fun C hCS hC => ?_⟩
-      have h1 : Nat.card A₀ ≤ Nat.card B := hB.2.2 A₀ ((le_thompsonJ hA₀).trans hJ) hA₀.2.1
-      exact (hA₀.2.2 C hCS hC).trans h1
-    exact le_thompsonJ hB'
-  · refine iSup₂_le fun A hA => ?_
-    have hA' : IsMaxElemAbelian R A :=
-      ⟨(le_thompsonJ hA).trans hJ, hA.2.1, fun B hBR hB => hA.2.2 B (hBR.trans hRS) hB⟩
-    exact le_thompsonJ hA'
-
-theorem isPGroup_of_isElemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 A) : IsPGroup 2 A :=
-  CFSG.Open.IsElemAbelian.isPGroup hA
-
 theorem exists_conj_isMaxElemAbelian_of_sylow [Finite G] {H T A : Subgroup G}
     (hT : IsSylowTwoOf T H) (hA : IsMaxElemAbelian H A) :
     ∃ g ∈ H, IsMaxElemAbelian T (conjSub g A) := by
-  obtain ⟨S, hS, hAS⟩ := exists_isSylowTwoOf_ge (isPGroup_of_isElemAbelian hA.2.1) hA.1
+  obtain ⟨S, hS, hAS⟩ := exists_isSylowTwoOf_ge (G92.isPGroup_two_of_elem hA.2.1) hA.1
   obtain ⟨g, hg, hgS⟩ := isSylowTwoOf_exists_conj hS hT
   refine ⟨g, hg, ?_⟩
   refine ⟨?_, isElemAbelian_conjSub hA.2.1 g, fun B hBT hB => ?_⟩
@@ -260,7 +232,7 @@ theorem exists_conj_isMaxElemAbelian_of_sylow [Finite G] {H T A : Subgroup G}
 theorem isMaxElemAbelian_of_sylow [Finite G] {H T A : Subgroup G} (hT : IsSylowTwoOf T H)
     (hA : IsMaxElemAbelian T A) : IsMaxElemAbelian H A := by
   refine ⟨hA.1.trans hT.1, hA.2.1, fun B hBH hB => ?_⟩
-  obtain ⟨S, hS, hBS⟩ := exists_isSylowTwoOf_ge (isPGroup_of_isElemAbelian hB) hBH
+  obtain ⟨S, hS, hBS⟩ := exists_isSylowTwoOf_ge (G92.isPGroup_two_of_elem hB) hBH
   obtain ⟨g, hg, hgS⟩ := isSylowTwoOf_exists_conj hS hT
   have h1 : conjSub g B ≤ T := by
     rw [hgS]
@@ -284,33 +256,6 @@ theorem thompsonJ_le_of_sylow_of_le [Finite G] {H T L : Subgroup G} (hT : IsSylo
   rwa [← conjSub_mul, inv_mul_cancel, conjSub_one] at h2
 
 
-
-theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-  have key := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * v := by group
-
-theorem le_normalizer_centralizer {H V : Subgroup G} (hHV : H ≤ Subgroup.normalizer (V : Set G)) :
-    H ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_of_forall_mem (fun c hc => ?_) (fun c hc => ?_)
-  · exact conj_mem_centralizer_of_mem_normalizer (hHV hg) hc
-  · simpa using conj_mem_centralizer_of_mem_normalizer (hHV (H.inv_mem hg)) hc
-
-theorem thompsonJ_le_baum (S : Subgroup G) : thompsonJ S ≤ baum S := by
-  refine le_inf (thompsonJ_le S) ?_
-  rw [Subgroup.le_centralizer_iff]
-  intro x hx
-  have h1 : x ∈ centerOf (thompsonJ S) :=
-    (Subgroup.closure_le (k := {y | y ∈ centerOf (thompsonJ S) ∧ y ^ 2 = 1})
-      (centerOf (thompsonJ S))).mpr (fun _ hy => hy.1) hx
-  exact h1.2
 
 
 end B6
@@ -396,16 +341,6 @@ namespace MinParabolic
 
 variable [Finite G] {H T M : Subgroup G}
 
-theorem pCoreOf_le_centralizer {V : Subgroup G} (hV : IsTwoReducedIn H V) :
-    pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) := by
-  refine hV.2.2.2 _ (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H) fun d hd => ?_
-  obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have : d ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  rw [this]
-  exact Subgroup.one_mem _
-
 theorem not_twoResidual_le_centralizer {V : Subgroup G} (hV : IsTwoReducedIn H V)
     (hHV : ¬ H ≤ Subgroup.centralizer (V : Set G)) :
     ¬ twoResidual H ≤ Subgroup.centralizer (V : Set G) := fun hK =>
@@ -425,8 +360,8 @@ theorem inf_centralizer_le_kerIn (h : MinParabolic H T M) {V : Subgroup G}
 theorem inf_centralizer_eq_pCoreOf (h : MinParabolic H T M) {V : Subgroup G}
     (hV : IsTwoReducedIn H V) (hHV : ¬ H ≤ Subgroup.centralizer (V : Set G)) :
     T ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 H := by
-  refine le_antisymm ?_ (le_inf (pCoreOf_two_le_of_isSylowTwoOf h.isSylow)
-    (pCoreOf_le_centralizer hV))
+  refine le_antisymm ?_ (le_inf (pCoreOf_le_of_isSylowTwoOf h.isSylow)
+    (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV))
   exact le_pCoreOf_of_isPGroup_of_le_kerIn h (h.isSylow.2.1.to_le inf_le_left)
     ((inf_le_inf_right _ h.isSylow.1).trans (h.inf_centralizer_le_kerIn hV hHV))
 
@@ -441,19 +376,13 @@ namespace MinParabolic
 
 variable [Finite G] {H T M : Subgroup G}
 
-omit [Finite G] in
-theorem le_pCoreOf_of_isTwoReduced {V : Subgroup G} (hV : IsTwoReducedIn H V) :
-    V ≤ pCoreOf 2 H :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1
-    (isPGroup_of_isElemAbelian hV.2.2.1)
-
 theorem tfae_thompsonJ (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoReducedIn H V)
     (hHV : ¬ H ≤ Subgroup.centralizer (V : Set G)) :
     List.TFAE [⁅V, thompsonJ T⁆ = ⊥, thompsonJ T = thompsonJ (pCoreOf 2 H),
       baum T = baum (pCoreOf 2 H)] := by
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf h.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf h.isSylow
   have hinf := h.inf_centralizer_eq_pCoreOf hV hHV
-  have hVT : V ≤ T := (le_pCoreOf_of_isTwoReduced hV).trans hQT
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hV).trans hQT
   have hcomm : ⁅V, thompsonJ T⁆ = ⊥ ↔ thompsonJ T ≤ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
   have h1 : thompsonJ T ≤ Subgroup.centralizer (V : Set G) ↔ thompsonJ T ≤ pCoreOf 2 H := by
@@ -463,7 +392,7 @@ theorem tfae_thompsonJ (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoRedu
     rw [hcomm, h1]
     constructor
     · intro hh
-      exact (thompsonJ_eq_of_le hh hQT).symm
+      exact (GammaExtra.thompsonJ_eq_of_le hh hQT).symm
     · intro hh
       rw [hh]
       exact thompsonJ_le _
@@ -476,7 +405,7 @@ theorem tfae_thompsonJ (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoRedu
     intro hh
     rw [hcomm]
     have : thompsonJ T ≤ pCoreOf 2 H := by
-      calc thompsonJ T ≤ baum T := thompsonJ_le_baum T
+      calc thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
         _ = baum (pCoreOf 2 H) := hh
         _ ≤ pCoreOf 2 H := inf_le_left
     exact h1.mpr this
@@ -485,7 +414,7 @@ theorem tfae_thompsonJ (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoRedu
 theorem thompsonJ_eq_sup (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoReducedIn H V)
     (hJ : ⁅V, thompsonJ T⁆ ≠ ⊥) :
     thompsonJ H = twoResidual H ⊔ thompsonJ T := by
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf h.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf h.isSylow
   have hJT : thompsonJ T ≤ thompsonJ H := thompsonJ_le_of_sylow h.isSylow
   have hnotJ : ¬ thompsonJ H ≤ kerIn M H := by
     intro hle
@@ -493,7 +422,7 @@ theorem thompsonJ_eq_sup (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoRe
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       le_pCoreOf_of_isPGroup_of_le_kerIn h (h.isSylow.2.1.to_le (thompsonJ_le T)) (hJT.trans hle)
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    exact h1.trans (pCoreOf_le_centralizer hV)
+    exact h1.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV)
   have hKJ : twoResidual H ≤ thompsonJ H :=
     (h.le_kerIn_or_twoResidual_le (thompsonJ_le H) (le_normalizer_thompsonJ H)).resolve_left hnotJ
   apply le_antisymm
@@ -509,8 +438,8 @@ theorem thompsonJ_eq_sup (h : MinParabolic H T M) {V : Subgroup G} (hV : IsTwoRe
 theorem isFFModule_autOn_of_not_commutator_eq_bot (h : MinParabolic H T M) {V : Subgroup G}
     (hV : IsTwoReducedIn H V) (hJ : ⁅V, thompsonJ T⁆ ≠ ⊥) :
     @IsFFModule V (commGroupOfElemAbelian hV.2.2.1) (autOn H V) := by
-  have hVT : V ≤ T := (le_pCoreOf_of_isTwoReduced hV).trans
-    (pCoreOf_two_le_of_isSylowTwoOf h.isSylow)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hV).trans
+    (pCoreOf_le_of_isSylowTwoOf h.isSylow)
   have hnot : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set G) := fun hle =>
     hJ (by rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]; exact hle)
   obtain ⟨A, hA, hAV⟩ : ∃ A, IsMaxElemAbelian T A ∧ ¬ A ≤ Subgroup.centralizer (V : Set G) := by
@@ -523,3 +452,98 @@ theorem isFFModule_autOn_of_not_commutator_eq_bot (h : MinParabolic H T M) {V : 
 end MinParabolic
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SYMB
+open CFSG.Quasithin
+variable {Γ : Type} [Group Γ] [Finite Γ] {T : Subgroup Γ}
+
+omit [Finite Γ] in
+public theorem le_baum_of_member {A : Subgroup Γ} (hA : IsMaxElemAbelian T A) : A ≤ baum T :=
+  (B6.le_thompsonJ hA).trans (QuasithinUnique.C5.thompsonJ_le_baum' T)
+
+end CFSG.CGT.PushingUpLit.SYMB
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.Quasithin
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization
+variable {G : Type} [Group G]
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_thompsonJ_of_mem_normalizer {R : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (R : Set G)) :
+    g ∈ Subgroup.normalizer (thompsonJ R : Set G) := by
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
+  have h := B6.thompsonJ_conjSub R g
+  have hg' : R.map (MulAut.conj g).toMonoidHom = R := hg
+  change thompsonJ (R.map (MulAut.conj g).toMonoidHom) =
+    (thompsonJ R).map (MulAut.conj g).toMonoidHom at h
+  rw [hg'] at h
+  exact h.symm
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem normal_omegaOneCenterOf (X : Subgroup G) [X.Normal] : (omegaOneCenterOf X).Normal := by
+  refine ⟨fun n hn g => ?_⟩
+  change n ∈ Subgroup.closure {x | x ∈ centerOf X ∧ x ^ 2 = 1} at hn
+  change g * n * g⁻¹ ∈ Subgroup.closure {x | x ∈ centerOf X ∧ x ^ 2 = 1}
+  have hg : g ∈ Subgroup.normalizer (X : Set G) := by
+    rw [Subgroup.normalizer_eq_top]
+    exact Subgroup.mem_top g
+  induction hn using Subgroup.closure_induction with
+  | mem x hx =>
+    refine Subgroup.subset_closure ⟨⟨‹X.Normal›.conj_mem x hx.1.1 g,
+      conj_mem_centralizer_of_mem_normalizer hg hx.1.2⟩, ?_⟩
+    rw [conj_pow, hx.2, mul_one, mul_inv_cancel]
+  | one => simp
+  | mul x y _ _ ihx ihy => simpa [mul_assoc] using Subgroup.mul_mem _ ihx ihy
+  | inv x _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem thompsonJ_conjSub_eq_of_le614 {T : Subgroup G} {k : G}
+    (h : B6.conjSub k (thompsonJ T) ≤ T) : B6.conjSub k (thompsonJ T) = thompsonJ T := by
+  rw [← B6.thompsonJ_conjSub] at h ⊢
+  apply Subgroup.eq_of_le_of_card_ge
+  · refine iSup₂_le fun A hA => ?_
+    have hAT : A ≤ T := (B6.le_thompsonJ hA).trans h
+    refine B6.le_thompsonJ ⟨hAT, hA.2.1, fun B hBT hB => ?_⟩
+    have := hA.2.2 (B6.conjSub k B) ((B6.conjSub k).le_iff_le.mpr hBT)
+      (B6.isElemAbelian_conjSub hB k)
+    rwa [B6.card_conjSub] at this
+  · rw [B6.thompsonJ_conjSub, B6.card_conjSub]
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+open scoped Matrix
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.GH74.QTGen4.DSGen4.zs_le_normalizer_center {L X : Subgroup G} (hX : L ≤ Subgroup.normalizer (X : Set G)) :
+    L ≤ Subgroup.normalizer (centerOf X : Set G) := fun _ hl =>
+  Subgroup.inf_normalizer_le_normalizer_inf ⟨hX hl, mem_normalizer_centralizer_of_mem_normalizer (hX hl)⟩
+
+end CFSG.Quasithin.Vol2.Ch11.SecA

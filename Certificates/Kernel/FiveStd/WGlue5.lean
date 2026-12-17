@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.FiveStd.WGlue4
 public import Certificates.Data.Kernel.FiveStdKW5
+import CFSG.Init.Core
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.KC.FiveStdK CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five
 theorem conjLL_code (v : E) (L : List E) :
     (conjLL v L).map codeE = (L.map codeE).map (cjK (codeE v) (invK (codeE v))) := by
   unfold conjLL
-  simp only [List.map_map, Function.comp_def, conjI_inv, conj_code]
+  simp only [List.map_map, Function.comp_def, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq, conj_code]
 
 theorem prod3_code (A B C : List E) : (prod3 A B C).map codeE =
     (A.map codeE).flatMap fun x => (B.map codeE).flatMap fun h => (C.map codeE).map fun e => mulK (mulK x h) e := by
@@ -75,7 +76,7 @@ theorem wt_cls2 : (Nat.beq (cjK 415680 (invK 415680) 29501) 79090 &&
 theorem g2_of {tc gc g2c dc : Nat}
     (h : (Nat.beq (cjK tc (invK tc) gc) g2c && Nat.beq (cjK dc (invK dc) (RP.getD 2 0)) g2c) = true) :
     cjK tc (invK tc) gc = g2c := by
-  rw [Bool.and_eq_true, beq_iff_eq'] at h
+  rw [Bool.and_eq_true, CFSG.nat_beq_iff] at h
   exact h.1
 
 theorem tp0 : TPc 0 = (79003, 79503) := rfl

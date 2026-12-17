@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -22,7 +26,7 @@ theorem mem_solomonKStar_of_le_of_mem_kStarComponents {X B : Subgroup G}
   have hs2' : IsPGroup 2 (zpowers s) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs2, pow_one])
   have hcov := inf_centralizer_sup_oddCoreIn_eq hs2' (zpowers_le.mpr hsB)
-  rw [centralizer_zpowers_eq] at hcov
+  rw [centralizer_zpowers'] at hcov
   have hBq : IsQuasisimple (↥B ⧸ pPrimeCore 2 ↥B) :=
     isQuasisimple_quotient_of_isPComponent hB.1 hB.2
   obtain ⟨hJ2, hJL, hJsup, ⟨eJ⟩⟩ := cover_facts hBq inf_le_left hcov
@@ -31,7 +35,7 @@ theorem mem_solomonKStar_of_le_of_mem_kStarComponents {X B : Subgroup G}
   have hMJ : J = oddResidualIn (B ⊓ C) := by
     have hMle : J ≤ oddResidualIn (B ⊓ C) := hJL ▸ le_twoLayerIn_of_isTwoComponentIn hMY
     exact eq_of_le_of_le_isTwoComponentIn hMY hJ2 le_rfl hMle
-      (UnbalancedCorr.commutator_eq_of_isPComponent hMY.1 hMY.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMY.1 hMY.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar hJ.2)
   rw [← hMJ] at hJsup eJ
   have hYdef : twoLayerIn (B ⊓ C) = J := hJL.trans hMJ.symm
@@ -43,7 +47,7 @@ theorem mem_solomonKStar_of_le_of_mem_kStarComponents {X B : Subgroup G}
     · set W := oddCoreIn C ⊔ (oddCoreIn B ⊓ C) with hW
       have hWM : W ≤ normalizer (J : Set G) :=
         sup_le hOCM ((inf_le_inf_right _ (map_subtype_le _)).trans hMn)
-      have hWodd : Odd (Nat.card W) := odd_card_sup_of_le_normalizer
+      have hWodd : Odd (Nat.card W) := odd_card_sup
         (inf_le_right.trans (le_normalizer_oddCoreIn C))
         (Nat.coprime_two_left.mp (coprime_card_oddCoreIn C))
         (Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right
@@ -51,14 +55,14 @@ theorem mem_solomonKStar_of_le_of_mem_kStarComponents {X B : Subgroup G}
       have hYle : B ⊓ C ≤ J ⊔ W := by
         intro y hy
         have hyB : y ∈ oddCoreIn B ⊔ J := by rw [sup_comm, hJsup]; exact hy.1
-        obtain ⟨o, ho, m, hm, rfl⟩ := exists_mul_of_mem_sup_normalizer
+        obtain ⟨o, ho, m, hm, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
           (hJB.trans (le_normalizer_oddCoreIn B)) hyB
         have hmC : m ∈ C := (hMY.1 hm).2
         have hoC : o ∈ C := by
           have e : o = o * m * m⁻¹ := by group
           rw [e]
           exact mul_mem hy.2 (inv_mem hmC)
-        exact mul_mem (mem_sup_right (mem_sup_right ⟨ho, hoC⟩)) (mem_sup_left hm)
+        exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨ho, hoC⟩)) (Subgroup.mem_sup_left hm)
       have hle : oddCoreIn C ⊔ (B ⊓ C) ≤ J ⊔ W := sup_le (le_sup_left.trans le_sup_right) hYle
       rw [oddResidualIn, closure_le]
       rintro g ⟨hg, k, hk⟩
@@ -66,10 +70,10 @@ theorem mem_solomonKStar_of_le_of_mem_kStarComponents {X B : Subgroup G}
         (Subgroup.index_dvd_card _) (Nat.coprime_two_left.mpr hWodd)) (hle hg) hk
     · calc J = oddResidualIn (B ⊓ C) := hMJ
         _ ≤ oddResidualIn (oddCoreIn C ⊔ (B ⊓ C)) :=
-          closure_mono fun g hg => ⟨mem_sup_right hg.1, hg.2⟩
-  have hCU : centralizer ((zpowers s : Subgroup G) : Set G) = C := centralizer_zpowers_eq s
+          closure_mono fun g hg => ⟨Subgroup.mem_sup_right hg.1, hg.2⟩
+  have hCU : centralizer ((zpowers s : Subgroup G) : Set G) = C := centralizer_zpowers' s
   have hmemB : IsSolomonMember B := by
-    refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hB.1 hB.2, zpowers s,
+    refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hB.1 hB.2, zpowers s,
       zpowers_ne_bot_of_orderOf_eq_two hs2, hs2', zpowers_le.mpr hsB, ?_⟩
     rw [hCU, hres]
     exact hJ.1
@@ -161,7 +165,7 @@ theorem eq_of_le_of_mem_kStarComponents_centralizer (hq : QuasisimpleTwoPartInpu
     have hs2' : IsPGroup 2 (zpowers s) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs2, pow_one])
     have hcovM := inf_centralizer_sup_oddCoreIn_eq hs2' (zpowers_le.mpr hsM)
-    rw [centralizer_zpowers_eq] at hcovM
+    rw [centralizer_zpowers'] at hcovM
     obtain ⟨hR2, hRL, -, -⟩ := cover_facts (isQuasisimple_quotient_of_isPComponent hM.1.1 hM.1.2)
       inf_le_left hcovM
     have hJY : IsTwoComponentIn J (M ⊓ C) := isTwoComponentIn_of_le hJ.1 (le_inf hJM hJ.1.1)
@@ -170,11 +174,11 @@ theorem eq_of_le_of_mem_kStarComponents_centralizer (hq : QuasisimpleTwoPartInpu
       (le_inf hJ'M hJ'.1.1) inf_le_right
     have h1 : J = oddResidualIn (M ⊓ C) := eq_of_le_of_le_isTwoComponentIn hJY hR2 le_rfl
       (hRL ▸ le_twoLayerIn_of_isTwoComponentIn hJY)
-      (UnbalancedCorr.commutator_eq_of_isPComponent hJY.1 hJY.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJY.1 hJY.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar hJ.2)
     have h2 : J' = oddResidualIn (M ⊓ C) := eq_of_le_of_le_isTwoComponentIn hJ'Y hR2 le_rfl
       (hRL ▸ le_twoLayerIn_of_isTwoComponentIn hJ'Y)
-      (UnbalancedCorr.commutator_eq_of_isPComponent hJ'Y.1 hJ'Y.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ'Y.1 hJ'Y.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar hJ'.2)
     rw [h1, h2]
   subst hMM
@@ -188,7 +192,7 @@ theorem eq_of_le_of_mem_kStarComponents_centralizer (hq : QuasisimpleTwoPartInpu
       hsK hs2
     obtain ⟨M', hM', hK'M', hK'sup⟩ := hcov K' hK'N
     have hB'M' : B' = M' := eq_of_le_of_le_isTwoComponentIn hB' hM'.1 hK'B' hK'M'
-      (UnbalancedCorr.commutator_eq_of_isPComponent hK'N.1.1 hK'N.1.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK'N.1.1 hK'N.1.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar hK'N.2)
     exact ⟨P, hP.1, M', hM', hK'M', hK'sup, hB'M' ▸ hPB'⟩
   choose! P hP M' hM' hK'M' hK'sup hPM' using hpump
@@ -196,7 +200,7 @@ theorem eq_of_le_of_mem_kStarComponents_centralizer (hq : QuasisimpleTwoPartInpu
     intro K₁ hK₁ K₂ hK₂ heq
     have hMeq : M' K₁ = M' K₂ := eq_of_le_of_le_isTwoComponentIn (hM' K₁ hK₁).1 (hM' K₂ hK₂).1
       (hPM' K₁ hK₁) (heq ▸ hPM' K₂ hK₂)
-      (UnbalancedCorr.commutator_eq_of_isPComponent (hP K₁ hK₁).1.1 (hP K₁ hK₁).1.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn (hP K₁ hK₁).1.1 (hP K₁ hK₁).1.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar (hP K₁ hK₁).2)
     have h2 := hK'sup K₂ hK₂
     rw [← hMeq] at h2
@@ -206,7 +210,7 @@ theorem eq_of_le_of_mem_kStarComponents_centralizer (hq : QuasisimpleTwoPartInpu
     intro K' hK' Y hY hYM hPY
     have hMeq : M' K' = M := eq_of_le_of_le_isTwoComponentIn (hM' K' hK').1 hMK.1
       (hPM' K' hK') (hPY ▸ hYM)
-      (UnbalancedCorr.commutator_eq_of_isPComponent (hP K' hK').1.1 (hP K' hK').1.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn (hP K' hK').1.1 (hP K' hK').1.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar (hP K' hK').2)
     have h2 := hK'sup K' hK'
     rw [hMeq] at h2

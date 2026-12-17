@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveBarLinData
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBarBridge
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylPath
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleThree
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,22 +37,6 @@ abbrev nsBar_Idx {G : Type} [Group G] [Finite G] (p : ℕ) (B : Subgroup G) (x :
     (ι : Additive ↥Bs ≃+ V) : Submodule (ZMod p) V :=
   ggLinCom ((nsBar_A p B Bs x L D J ι : Subgroup (V ≃ₗ[ZMod p] V)) : Set (V ≃ₗ[ZMod p] V))
 
-private lemma nsBar_ggInducedSubgroup_mono {G : Type} [Group G] {H H' : Subgroup G} (Bs : Subgroup G)
-    (h : H ≤ H') : ggInducedSubgroup H Bs ≤ ggInducedSubgroup H' Bs := by
-  rintro φ ⟨g, hg, hgN, hφ⟩
-  exact ⟨g, h hg, hgN, hφ⟩
-
-private lemma nsBar_ggAInf_le_induced {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G)
-    (x : G) (L D J : Subgroup G) :
-    ggAInf p B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
-  simp only [ggAInf]
-  refine sup_le ?_ ?_
-  · rw [ggAutomizer_eq]
-    exact nsBar_ggInducedSubgroup_mono Bs le_top
-  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
-    rw [ggAutomizer_eq]
-    exact nsBar_ggInducedSubgroup_mono Bs le_top
-
 theorem nsBar_hfix {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (ι : Additive ↥Bs ≃+ V)
@@ -69,28 +54,8 @@ theorem nsBar_hnotr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B 
   intro _ h
   rw [nsBar_A, Subgroup.mem_map] at hg
   obtain ⟨φ, hφ, rfl⟩ := hg
-  exact hNT φ (nsBar_ggAInf_le_induced p B Bs x L D J hφ)
+  exact hNT φ (bar_ggAInf_le_induced p B Bs x L D J hφ)
     ((ggIsTransvection_iff_ggLin (p := p) ι φ).mpr h)
-
-theorem nsBar_hJr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {J : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
-    (ι : Additive ↥Bs ≃+ V) (hp2 : p ≠ 2)
-    (h : ∃ r ∈ ggAutomizer J Bs, ∃ r' ∈ ggAutomizer J Bs, GGIsReflection p r ∧
-      GGIsReflection p r' ∧ orderOf (r * r') = 3) :
-    ∃ r ∈ (ggAutomizer J Bs).map (ggLin (p := p) ι), GGLinRefl r := by
-  obtain ⟨r, hr, r', hr', hreflr, -, -⟩ := h
-  exact ⟨ggLin (p := p) ι r, Subgroup.mem_map_of_mem _ hr,
-    (ggIsReflection_iff_ggLinRefl (p := p) hp2 ι r).mp hreflr⟩
-
-private lemma nsBar_mul_comm_of_sq_eq_one {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have h' : (x * y) * (x * y) = 1 := by simpa [pow_two] using h
-  have h2 : y * x = x * y := by
-    calc y * x = (x * x) * (y * x) * (y * y) := by rw [hx, hy]; group
-      _ = x * ((x * y) * (x * y)) * y := by group
-      _ = x * 1 * y := by rw [h']
-      _ = x * y := by group
-  exact h2.symm
 
 theorem nsBar_three_le_finrank
     {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop} (hBase : NSBaseFrameInputOf T)
@@ -133,7 +98,7 @@ theorem nsBar_three_le_finrank
     exact (ggIsReflection_iff_ggLinRefl (p := p) hp2 ι (F (M.simple b))).mp
       (by simpa [F] using hrefl b)
   have hcomm_simple : M.simple a * M.simple b = M.simple b * M.simple a := by
-    refine nsBar_mul_comm_of_sq_eq_one ?_ ?_ ?_
+    refine vtri_comm_of_sq ?_ ?_ ?_
     · simpa [CoxeterMatrix.toCoxeterSystem_simple] using
         (CoxeterSystem.simple_mul_simple_self M.toCoxeterSystem a)
     · simpa [CoxeterMatrix.toCoxeterSystem_simple] using

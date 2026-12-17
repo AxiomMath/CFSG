@@ -37,8 +37,8 @@ theorem not_isCyclic_sup (hxo : orderOf x = 3) {K D : Subgroup X} (hxK : x ∉ K
       exact dvd_pow_self 3 (Nat.succ_ne_zero n)
   obtain ⟨d, hd⟩ := exists_prime_orderOf_dvd_card' (G := D) 3 h3D
   set C := D ⊔ zpowers x
-  have hdC : (d : X) ∈ C := mem_sup_left d.2
-  have hxC : x ∈ C := mem_sup_right (mem_zpowers x)
+  have hdC : (d : X) ∈ C := Subgroup.mem_sup_left d.2
+  have hxC : x ∈ C := Subgroup.mem_sup_right (mem_zpowers x)
   have heq : zpowers (⟨d, hdC⟩ : C) = zpowers (⟨x, hxC⟩ : C) := by
     refine (IsCyclic.subgroup_eq_iff_card_eq).mpr ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, Subgroup.orderOf_mk, Subgroup.orderOf_mk,

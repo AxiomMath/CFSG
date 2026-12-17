@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78T2.Data
 public import CFSG.CGT.PushingUpLit.A78Sp4.F410
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Reduced
 
 public section
 
@@ -13,16 +18,6 @@ open CFSG.CGT.PushingUpLit.A78Sp4 (cj ElemAb2 mul_mem_cj mul_mem_cj_iff mem_cj_i
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {x : G}
-    (h : ∀ y ∈ H, x * y * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : cj x H ≤ H := by
-    intro y hy
-    obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 hy
-    exact h w hw
-  have heq : cj x H = H := Subgroup.eq_of_le_of_card_ge hle
-    (by rw [CFSG.CGT.PushingUpLit.A78Sp4.card_cj])
-  exact mem_normalizer_of_cj heq
 
 section Heis
 
@@ -110,7 +105,7 @@ theorem T2Base.conj_Z (h : T2Base G V V₂ Z J T S M M₂ e) {s : G} (hs : s ∈
 
 theorem T2Base.S_le_normalizer_Z [Finite G] (h : T2Base G V V₂ Z J T S M M₂ e) :
     S ≤ Subgroup.normalizer (Z : Set G) := fun _ hs =>
-  mem_normalizer_of_conj_mem fun _ hx => h.conj_Z hs hx
+  mem_normalizer_of_forall_conj_mem fun _ hx => h.conj_Z hs hx
 
 theorem T2Base.isPGroup_S [Finite G] (h : T2Base G V V₂ Z J T S M M₂ e) : IsPGroup 2 S := by
   obtain ⟨Q, hQ⟩ := h.sylow
@@ -154,7 +149,7 @@ theorem T2Side.conj_mem_L (hs : T2Side G L V Z J T M e) {m x : G} (hm : m ∈ M)
 theorem T2Side.mem_normalizer_J [Finite G] (hs : T2Side G L V Z J T M e) {z₀ : G} (hz₀ : z₀ ∈ Z)
     (hz₀1 : z₀ ≠ 1) {m : G} (hm : m ∈ M) (hmZ : m ∈ Subgroup.normalizer (Z : Set G)) :
     m ∈ Subgroup.normalizer (J : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hz' : m * z₀ * m⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.1 hmZ z₀).1 hz₀
   have hz'1 : m * z₀ * m⁻¹ ≠ 1 := fun h1 => hz₀1 (by
     have : z₀ = m⁻¹ * (m * z₀ * m⁻¹) * m := by group
@@ -174,7 +169,7 @@ theorem exists_pow_four_ne {K : Type*} [Field K] [Finite K] (hK : 4 < Nat.card K
     Polynomial.X_pow_sub_X_ne_zero (by norm_num)
   have hdeg : (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).natDegree = 4 :=
     Polynomial.natDegree_X_pow_sub_X (by norm_num)
-  obtain ⟨τ, hτ⟩ := CFSG.CGT.PushingUpLit.A78Sp4.exists_avoid
+  obtain ⟨τ, hτ⟩ := exists_avoid
     (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).roots.toFinset (by
       calc _ ≤ (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).roots.card :=
             Multiset.toFinset_card_le _
@@ -187,7 +182,7 @@ theorem exists_pow_four_ne {K : Type*} [Field K] [Finite K] (hK : 4 < Nat.card K
 
 theorem sum_inv_ne_zero {K : Type*} [Field K] [CharP K 2] {τ : K} (hτ : τ ^ 4 ≠ τ) :
     τ ≠ 0 ∧ 1 + τ ≠ 0 ∧ 1 + τ⁻¹ + (1 + τ)⁻¹ ≠ 0 := by
-  have h2 : (2 : K) = 0 := CFSG.CGT.PushingUpLit.A78Sp4.charTwo_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hτ0 : τ ≠ 0 := by rintro rfl; simp at hτ
   have hτ1 : 1 + τ ≠ 0 := by
     intro h0
@@ -214,7 +209,7 @@ theorem T2Loc.torus_cases (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e)
       ∀ w ∈ W, x * w * x⁻¹ ∈ W) :
     W = Z ∨ W = V ∨ W = V₂ ∨ W = J := by
   have hinf := h.base.inf
-  have h2 : (2 : GaloisField 2 e) = 0 := CFSG.CGT.PushingUpLit.A78Sp4.charTwo_two_eq_zero
+  have h2 : (2 : GaloisField 2 e) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have htor : ∀ t : GaloisField 2 e, t ≠ 0 → ∀ w ∈ W,
       ∃ w' ∈ W, a w' = t⁻¹ * a w ∧ b w' = t ^ 2 * b w := by
     intro t ht w hw
@@ -243,7 +238,7 @@ theorem T2Loc.torus_cases (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e)
     have hav : a v = 0 := (hH.ker_a v hvJ).1 hv
     by_cases hbv : b v = 0
     · exact hZW (hH.mem_Z hinf hvJ hav hbv)
-    · obtain ⟨t, ht⟩ := CFSG.CGT.PushingUpLit.A78Sp4.exists_sq_eq (b v / b w₀)
+    · obtain ⟨t, ht⟩ := Timmesfeld.Transvection.RelBuild.exists_sq_eq (b v / b w₀)
       have ht0 : t ≠ 0 := by
         rintro rfl
         rw [zero_pow two_ne_zero] at ht

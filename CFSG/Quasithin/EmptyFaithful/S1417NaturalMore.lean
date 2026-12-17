@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Natural
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,8 +10,6 @@ namespace CFSG.Quasithin
 namespace S1417
 
 open Matrix
-
-theorem SL2_center : ∀ s : SL2, (∀ t : SL2, s * t = t * s) → s = 1 := by decide
 
 theorem SL2_cent_three : ∀ l x : SL2, x ^ 3 = 1 → x ≠ 1 → l * x = x * l →
     l = 1 ∨ l = x ∨ l = x⁻¹ := by decide
@@ -45,10 +44,6 @@ noncomputable def slToPerm : SL2 →* Equiv.Perm (Fin 3) where
 theorem slToPerm_injective : Function.Injective slToPerm := fun M N h =>
   permOf_injective M N fun i => congrArg (fun f : Equiv.Perm (Fin 3) => f i) h
 
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
 noncomputable def slEquivPerm : SL2 ≃* Equiv.Perm (Fin 3) :=
   MulEquiv.ofBijective slToPerm
     ⟨slToPerm_injective, (Function.Injective.bijective_of_nat_card_le slToPerm_injective
@@ -62,18 +57,6 @@ theorem nonempty_equiv_perm (hN : ActsAsNaturalL2 L U) :
     Nonempty (↥L ≃* Equiv.Perm (Fin 3)) := by
   obtain ⟨e, -, -⟩ := hN
   exact ⟨e.trans slEquivPerm⟩
-
-theorem eq_one_of_central (hN : ActsAsNaturalL2 L U) {l : MulAut W} (hl : l ∈ L)
-    (hc : ∀ l' ∈ L, l * l' = l' * l) : l = 1 := by
-  obtain ⟨e, -, -⟩ := hN
-  have h1 : e ⟨l, hl⟩ = 1 := by
-    refine SL2_center _ fun t => ?_
-    obtain ⟨l', hl'⟩ : ∃ l' : ↥L, e l' = t := ⟨e.symm t, by simp⟩
-    rw [← hl', ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (hc l' l'.2)
-  have h2 : (⟨l, hl⟩ : L) = 1 := e.injective (by rw [h1, map_one])
-  exact congrArg Subtype.val h2
 
 theorem apply_eq_of_commute (hN : ActsAsNaturalL2 L U) (hst : ∀ l ∈ L, ∀ u ∈ U, l u ∈ U)
     {g : MulAut W} (hg : g ∈ stabSub U) (hc : ∀ l ∈ L, g * l = l * g) :

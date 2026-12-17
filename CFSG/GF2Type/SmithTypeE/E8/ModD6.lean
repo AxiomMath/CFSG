@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate38840
 public import CFSG.Blueprint.ChevalleyRoots
+import CFSG.Certificates.Kernel.SmithE8MKSound
 
 public section
 
@@ -66,9 +67,6 @@ theorem e8mConfA_iff {A : Array (Fin (Tag.rank .E7) → ℤ)} (hA : ∀ k < 126,
     rw [hA m hm, h, hA a ha, hA b hb]
 
 
-theorem tabCheck_holds : e8mTabOK () = true :=
-  Certificates.certificate38840.1
-
 theorem raCheck_holds : e8mRACheck () = true :=
   Certificates.certificate38840.2.1
 
@@ -79,7 +77,7 @@ theorem tab_facts :
     (∀ k < 126, (e8mRootArr ())[k]! = e8mRoot k) ∧
       ∀ a < 126, ∀ b < 126,
         e8mCf (e8mConfTab (e8mRootArr ())) a b = e8mConfA (e8mRootArr ()) a b := by
-  have h := tabCheck_holds
+  have h := K.e8mTabOK_true
   unfold e8mTabOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h

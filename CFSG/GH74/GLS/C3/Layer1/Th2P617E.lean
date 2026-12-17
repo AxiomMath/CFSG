@@ -270,7 +270,7 @@ theorem centralizes_of_no_involution_outside {T R Q : Subgroup G} (hQT : Q ≤ T
     symm
     refine Subgroup.eq_of_le_of_card_ge ((zpowers_le).2 hxC) ?_
     rw [hC2, Nat.card_zpowers, hxo]
-  have hCmem : ∀ g ∈ C, g = 1 ∨ g = x := fun g hg => mem_zpowers_two hxo (hCx ▸ hg)
+  have hCmem : ∀ g ∈ C, g = 1 ∨ g = x := fun g hg => eq_one_or_eq_of_mem_zpowers_two hxo (hCx ▸ hg)
   set q' : G := t * q * t⁻¹ with hq'
   have hq'Q : q' ∈ Q := hQn t htT q hqQ
   have hcQ : q' * q ∈ Q := Q.mul_mem hq'Q hqQ

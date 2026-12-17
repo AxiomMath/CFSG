@@ -12,22 +12,6 @@ section Transport
 
 variable {G M : Type*} [Group G] [Group M]
 
-theorem gLAPPrimeCoreOf_map_of_injective (p : ℕ) (f : G →* M) (hf : Function.Injective f)
-    (S : Subgroup G) : GLAPPrimeCoreOf p (S.map f) = (GLAPPrimeCoreOf p S).map f := by
-  have hp := CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCore_map_iso p (S.equivMapOfInjective f hf)
-  have hcomp : (S.map f).subtype.comp (S.equivMapOfInjective f hf).toMonoidHom =
-      f.comp S.subtype := by
-    ext t
-    rfl
-  calc GLAPPrimeCoreOf p (S.map f)
-      = ((GLAPPrimeCore p ↥S).map (S.equivMapOfInjective f hf).toMonoidHom).map
-          (S.map f).subtype := by
-        rw [hp]; rfl
-    _ = (GLAPPrimeCore p ↥S).map ((S.map f).subtype.comp
-        (S.equivMapOfInjective f hf).toMonoidHom) := Subgroup.map_map _ _ _
-    _ = (GLAPPrimeCore p ↥S).map (f.comp S.subtype) := by rw [hcomp]
-    _ = (GLAPPrimeCoreOf p S).map f := (Subgroup.map_map _ _ _).symm
-
 theorem eq_bot_of_map_eq_bot {f : G →* M} (hf : Function.Injective f) {S : Subgroup G}
     (h : S.map f = ⊥) : S = ⊥ := by
   rw [eq_bot_iff]
@@ -43,34 +27,6 @@ section Conj
 
 variable {K : Type*} [Group K]
 
-theorem map_conj_eq_of_mem {M : Type*} [Group M] {H : Subgroup M} {g : M} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
-  · intro hy
-    refine ⟨g⁻¹ * y * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hy) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem map_conj_centralizer {M : Type*} [Group M] (g d : M) :
-    (Subgroup.centralizer ({d} : Set M)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * d * g⁻¹} : Set M) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc y * (g * d * g⁻¹) = g * ((g⁻¹ * y * g) * d) * g⁻¹ := by group
-      _ = g * (d * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = g * d * g⁻¹ * y := by group
-  · intro h
-    calc g⁻¹ * y * g * d = g⁻¹ * (y * (g * d * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * d * g⁻¹ * y) * g := by rw [h]
-      _ = d * (g⁻¹ * y * g) := by group
-
 theorem gLAPPrimeCoreOf_inf_centralizer_conj_iff {H : Subgroup (MulAut K)}
     (hH : innerAut K ≤ H) (c s : K) :
     GLAPPrimeCoreOf 3 (H ⊓ Subgroup.centralizer {MulAut.conj (c * s * c⁻¹)}) = ⊥ ↔
@@ -79,8 +35,8 @@ theorem gLAPPrimeCoreOf_inf_centralizer_conj_iff {H : Subgroup (MulAut K)}
   have hγH : γ ∈ H := hH ⟨c, rfl⟩
   have e1 : (H ⊓ Subgroup.centralizer {MulAut.conj s}).map (MulAut.conj γ).toMonoidHom =
       H ⊓ Subgroup.centralizer {MulAut.conj (c * s * c⁻¹)} := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj γ).injective, map_conj_eq_of_mem hγH,
-      map_conj_centralizer]
+    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj γ).injective, map_conj_self_of_mem hγH,
+      map_conj_cen]
     congr 3
     rw [map_mul, map_mul, map_inv]
   rw [← e1, gLAPPrimeCoreOf_map_of_injective 3 _ (MulAut.conj γ).injective]

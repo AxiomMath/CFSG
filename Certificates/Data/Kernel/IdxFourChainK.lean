@@ -119,3 +119,12 @@ end
 end CFSG.KC.IF4C
 
 end
+
+namespace CFSG.KC.IF4F
+open CFSG.KC.IF4C
+
+public theorem fld_zero (h : Nat) : fld h 0 = h &&& 4095 := by
+  change (h >>> 0) &&& 4095 = h &&& 4095
+  rw [Nat.shiftRight_zero]
+
+end CFSG.KC.IF4F

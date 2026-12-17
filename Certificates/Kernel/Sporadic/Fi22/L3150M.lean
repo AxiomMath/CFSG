@@ -4,7 +4,6 @@ module
 public import Certificates.Kernel.Sporadic.Fi22.Ext2073
 public import Certificates.Kernel.Sporadic.ON.Gen
 public import Certificates.Kernel.Misc.Perm.HexCmd
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheckBase
 import CFSG.Certificates.Kernel.Common.Harness
 
 public section

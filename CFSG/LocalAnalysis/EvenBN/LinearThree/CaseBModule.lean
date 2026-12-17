@@ -7,9 +7,7 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -25,7 +23,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -55,7 +52,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalS
 public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelCases
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergEvenBNRankTwoFrontier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionAlpha
@@ -77,7 +73,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -96,62 +91,38 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.BOrder
 public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate2323
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
 public import Certificates.Certificate3008
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -171,7 +142,14 @@ public import Certificates.Certificate9130
 public import Certificates.Certificate9201
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Certificate10017
 
 public section
 
@@ -298,7 +276,7 @@ theorem levQ_injective {q : ℕ} (w : WData d Vi q) {K : Type} [Field K] (D : Le
   have hB1 : ∀ v : Fin 2 → K, (B : Matrix (Fin 2) (Fin 2) K) *ᵥ v = v := by
     intro v
     have hc : D.lev B * D.ι (Multiplicative.ofAdd v) = D.ι (Multiplicative.ofAdd v) * D.lev B :=
-      comm_of_isElemAbelian w.elem (w.le_W h2) (w.le_W (D.ι_mem_W _))
+      RankThreeTheoremC.parity_comm w.elem (w.le_W h2) (w.le_W (D.ι_mem_W _))
     have h3 := D.lev_conj B (Multiplicative.ofAdd v)
     rw [hc, mul_inv_cancel_right, toAdd_ofAdd] at h3
     exact (Multiplicative.ofAdd.injective (D.ι_injective h3)).symm
@@ -472,7 +450,7 @@ theorem exists_sigma (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type} [Field K
     rw [map_mul, map_mul, ttil_inv w]
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ := by
     obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) (by omega)
-    exact Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+    exact Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
   have hcommE : ∀ B B', σE B * tc (σE B') = tc (σE B') * σE B := by
     intro B B'
     set y := tc (σE B') with hy
@@ -712,7 +690,7 @@ variable {q : ℕ}
 omit [Finite G] in
 scoped instance commGroupWN (w : WData d Vi q) : CommGroup w.WN :=
   { (inferInstance : Group w.WN) with
-    mul_comm := fun x y => Subtype.ext (Subtype.ext (comm_of_isElemAbelian w.elem
+    mul_comm := fun x y => Subtype.ext (Subtype.ext (RankThreeTheoremC.parity_comm w.elem
       (mem_subgroupOf.mp x.2) (mem_subgroupOf.mp y.2))) }
 
 omit [Finite G] in
@@ -748,7 +726,7 @@ omit [Finite G] in
     rw [MonoidHom.mem_ker]
     ext x
     rw [cW_actNB]
-    rw [comm_of_isElemAbelian w.elem (mem_subgroupOf.mp hy)
+    rw [RankThreeTheoremC.parity_comm w.elem (mem_subgroupOf.mp hy)
       (mem_subgroupOf.mp (Additive.toMul x).2), mul_inv_cancel_right]
     rfl)
 
@@ -1018,7 +996,7 @@ theorem exists_caseB_module (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type} [
     have hm : m ∈ S.fixY ⊔ S.fixX := hsup ▸ Submodule.mem_top
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hm
     rw [cW_add]
-    exact mul_mem (mem_sup_left ⟨a, ha, rfl⟩) (mem_sup_right ⟨b, hb, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨a, ha, rfl⟩) (Subgroup.mem_sup_right ⟨b, hb, rfl⟩)
   ·
     rw [card_toG, SwapData.natCard_submodule, hdim]
     change 2 ^ (2 * f) = (2 ^ f) ^ 2

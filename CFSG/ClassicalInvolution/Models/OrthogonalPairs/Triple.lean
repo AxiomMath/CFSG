@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Flip
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Pairs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -167,18 +168,6 @@ theorem theta_injective : Function.Injective (T.theta (K := K)) := by
 
 @[expose] def frame12 : Frame Q := ⟨T.b, T.c, T.bc⟩
 
-theorem blockMat_three_zero (A : Matrix (Fin 2) (Fin 2) K) :
-    CFSG.ClassicalInvolution.Phan.blockMat 3 0 A =
-      !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-
-theorem blockMat_three_one (A : Matrix (Fin 2) (Fin 2) K) :
-    CFSG.ClassicalInvolution.Phan.blockMat 3 1 A =
-      !![1, 0, 0; 0, A 0 0, A 0 1; 0, A 1 0, A 1 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-
 theorem Tmap_blockSL_zero (A : SL(2, K)) (z : (Fin 3 → K) × (Fin 3 → K)) :
     Tmap K (blockSL K 3 2 0 (by omega) A) z =
       (![(A : Matrix (Fin 2) (Fin 2) K) 0 0 * z.1 0 + (A : Matrix (Fin 2) (Fin 2) K) 0 1 * z.1 1,
@@ -197,7 +186,7 @@ theorem Tmap_blockSL_zero (A : SL(2, K)) (z : (Fin 3 → K) × (Fin 3 → K)) :
     simp only [Tmap, MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.prodMap_apply,
       Matrix.mulVecLin_apply]
     rw [hinv, coe_blockSL, coe_blockSL]
-  rw [h1, blockMat_three_zero, blockMat_three_zero]
+  rw [h1, ModelFacts.Orth15.ChainL.blockMat_three, ModelFacts.Orth15.ChainL.blockMat_three]
   ext i <;> fin_cases i
   all_goals simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.mulVec,
     dotProduct, Fin.sum_univ_three]
@@ -335,14 +324,11 @@ theorem theta_outerBlock (A : SL(2, K)) :
     Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail]
   module
 
-theorem coe_neg_one_sl2 : (((-1 : SL(2, K)) : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = -1 := by
-  simp [Matrix.SpecialLinearGroup.coe_neg]
-
 theorem blockSL_neg_one_mul :
     blockSL K 3 2 0 (by omega) (-1) * blockSL K 3 2 1 (by omega) (-1) = outerBlock K (-1) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_blockSL, coe_outerBlock,
-    blockMat_three_zero, blockMat_three_one, coe_neg_one_sl2]
+    ModelFacts.Orth15.ChainL.blockMat_three, blockMat_three_one, coe_neg_one_sl2]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 

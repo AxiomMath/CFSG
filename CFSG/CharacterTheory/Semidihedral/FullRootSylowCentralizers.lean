@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.PerfectLayerNormalization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,7 +117,7 @@ theorem full_coordinate_sylow_centralizer [Finite F]
         Set (Equiv.Perm (Omega F))) =
       (Q : Subgroup (coordinateG F)).map (coordinateG F).subtype := by
   obtain ⟨g, hg⟩ := coordinate_sylow_translation_image p Q
-  rw [hg, ← PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+  rw [hg, ← map_centralizer_of_equiv,
     full_translation_centralizer_eq]
 
 theorem original_odd_quotient_involution {G : Type u} [Group G] [Finite G]
@@ -228,14 +229,14 @@ theorem original_local_faithful_same_field_action
   have hcentral' : Subgroup.centralizer
       (CFSG.generalizedFitting (Gamma (e i)) : Set (Gamma (e i))) = ⊥ := by
     have h := congrArg (Subgroup.map a.toMonoidHom) hcentral
-    rw [PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+    rw [map_centralizer_of_equiv,
       PerfectLayerNormalization.isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
   obtain ⟨F, hfield, hfiniteF, A, rho', data⟩ := actual_simple_layer_matrix_data
-    n hn S0' f0' (PerfectLayerNormalization.isomorphism_transports_no_index_two e hG)
+    n hn S0' f0' (QuasiDihedralFusion.noIndexTwo_of_mulEquiv e hG)
     (e i) ((e.orderOf_eq i).trans hi)
-    (PerfectLayerNormalization.isomorphism_transports_nonabelian d hnonab) hcentral'
+    (exists_noncomm_of_mulEquiv' d hnonab) hcentral'
     (PerfectLayerNormalization.isomorphism_transports_noncyclic_sylows d 2 hnc)
     p f hp hpodd hf (PerfectLayerNormalization.original_psl_two_model_transport d p f hmodel)
   let : Field F := hfield

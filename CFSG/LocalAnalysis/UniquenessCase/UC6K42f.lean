@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K42e
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -110,7 +112,7 @@ theorem centralizer_le_center_uc6 {D Q : Subgroup G} (hcomm : ⁅D, Q⁆ = Q)
     have hA : c * (d * q * d⁻¹) * c⁻¹ = z * (d * q * d⁻¹) := mul_inv_eq_iff_eq_mul.1 hcu
     have hB : c * q * c⁻¹ = z * q := by rw [hz]; group
     have hC : z * (d * q * d⁻¹ * q⁻¹) = (d * q * d⁻¹ * q⁻¹) * z :=
-      ((mem_centerG_uc6.1 hzmem).2 _ hdq).symm
+      ((LyonsUnitaryFour.mem_map_center_iff.1 hzmem).2 _ hdq).symm
     have hconj : c * (d * q * d⁻¹ * q⁻¹) * c⁻¹ = d * q * d⁻¹ * q⁻¹ := by
       calc c * (d * q * d⁻¹ * q⁻¹) * c⁻¹
           = (c * (d * q * d⁻¹) * c⁻¹) * (c * q * c⁻¹)⁻¹ := by group
@@ -119,17 +121,7 @@ theorem centralizer_le_center_uc6 {D Q : Subgroup G} (hcomm : ⁅D, Q⁆ = Q)
         _ = (d * q * d⁻¹ * q⁻¹) * z * z⁻¹ := by rw [hC]
         _ = d * q * d⁻¹ * q⁻¹ := by group
     exact (mul_inv_eq_iff_eq_mul.1 hconj).symm
-  exact mem_centerG_uc6.2 ⟨hcQ, fun g hg => Subgroup.mem_centralizer_singleton_iff.1 (hgen hg)⟩
-
-theorem zpowers_eq_of_ne_one_uc6 {r : ℕ} (hr : r.Prime) {D : Subgroup G} (hD : Nat.card D = r)
-    {x : G} (hx : x ∈ D) (hx1 : x ≠ 1) : Subgroup.zpowers x = D := by
-  have hdvd : orderOf x ∣ r := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : ↥D)
-    rwa [Subgroup.orderOf_mk, hD] at this
-  have hord : orderOf x = r :=
-    ((Nat.dvd_prime hr).1 hdvd).resolve_left (fun h => hx1 (orderOf_eq_one_iff.1 h))
-  refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hx) ?_
-  rw [Nat.card_zpowers, hord, hD]
+  exact LyonsUnitaryFour.mem_map_center_iff.2 ⟨hcQ, fun g hg => Subgroup.mem_centralizer_singleton_iff.1 (hgen hg)⟩
 
 omit [Finite G] in
 theorem isExtraspecial_uc6 {Q : Subgroup G} (hcard : Nat.card (center ↥Q) = 2)
@@ -224,7 +216,7 @@ theorem structure2_uc6 {r : ℕ} (hr : r.Prime) {D Q : Subgroup G} (hD : Nat.car
     exact ((Nat.dvd_prime Nat.prime_two).1 hcard1).resolve_left hne
   refine ⟨hcard, ?_⟩
   intro x' hx' hx1 y hy hxy
-  have hDx : Subgroup.zpowers x' = D := zpowers_eq_of_ne_one_uc6 hr hD hx' hx1
+  have hDx : Subgroup.zpowers x' = D := zpowers_eq_of_card_prime hr hD hx' hx1
   apply centralizer_le_center_uc6 hcomm hcomm1 hDZ hy
   intro d hd
   rw [← hDx] at hd

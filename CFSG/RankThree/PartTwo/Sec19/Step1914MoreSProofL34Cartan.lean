@@ -15,6 +15,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec15.NoModNineTools
 import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -138,7 +140,7 @@ theorem exists_cartan_of_model {A L E : Subgroup G} {c x : G} (hF : L34Facts A L
       hLc l hl)
   have hnc : L.normalizerMonoidHom ⟨c, hcN⟩ = 1 := by
     ext l
-    rw [Sec4.normalizerMonoidHom_apply_coe, ← hLc l l.2, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hLc l l.2, mul_inv_cancel_right]
     rfl
   have hactc : act ⟨c, hcN⟩ = 1 := by
     rw [hactdef, MonoidHom.comp_apply, MonoidHom.comp_apply, hnc, map_one, map_one]
@@ -239,7 +241,7 @@ theorem exists_cartan_of_model {A L E : Subgroup G} {c x : G} (hF : L34Facts A L
   have hRsyl : CFSG.ABGLocalTools.IsSylowOf 3 R (⊤ : Subgroup (ProjGenLinGroup (Fin 3) K)) :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top
       (by rw [hR27, Subgroup.card_top, factorization_card_pgl_three_of_card_four hK4]; norm_num)
-  obtain ⟨n, -, hn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf (isSylowOf_stdSylow hK hq hK4) hRsyl
+  obtain ⟨n, -, hn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (isSylowOf_stdSylow hK hq hK4) hRsyl
   set T := (stdTorus K).map (MulAut.conj n).toMonoidHom with hTdef
   have hTR : T ≤ R := by
     rw [hn]
@@ -307,7 +309,7 @@ theorem exists_cartan_of_model {A L E : Subgroup G} {c x : G} (hF : L34Facts A L
     rw [hg]
     exact T.one_mem
   have hF'27 : Nat.card F' = 27 := by
-    have h1 := Step1914TriProof.card_map_mul_card_ker_subgroupOf ψ F'
+    have h1 := card_map_mul_card_ker_subgroupOf ψ F'
     rw [hF'T, hT9] at h1
     have h2 : Nat.card (ψ.ker.subgroupOf F') = 3 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerF').toEquiv, hker3]
@@ -337,7 +339,7 @@ theorem exists_cartan_of_model {A L E : Subgroup G} {c x : G} (hF : L34Facts A L
     Subgroup.mem_centralizer_singleton_iff.mp (hEAC (Subgroup.mem_sup_right hxA))
   set Q := Subgroup.zpowers (φ ⟨c, hcP⟩) ⊔ Subgroup.zpowers (φ ⟨x, hxP⟩) with hQdef
   have hQab : CFSG.Assembly.IsElemAbelian 3 Q :=
-    Sec13.isElemAbelian_zpowers_sup (by rw [← map_pow, hpow _ hc3, map_one])
+    Sec12.Hering129C.isElemAbelian_zpowers_sup_three (by rw [← map_pow, hpow _ hc3, map_one])
       (by rw [← map_pow, hpow _ hx3, map_one])
       (by rw [← map_mul, ← map_mul]; exact congrArg φ (Subtype.ext hxc.symm))
   have hφQ : ∀ g : P, φ g ∈ Q := by
@@ -364,7 +366,7 @@ theorem exists_cartan_of_model {A L E : Subgroup G} {c x : G} (hF : L34Facts A L
     rw [Sec13.zpowers_inf_eq_bot hc3 hcL, Subgroup.mem_bot] at hg
     exact Subtype.ext hg
   have hTab : CFSG.Assembly.IsElemAbelian 3 T :=
-    Sec13.isElemAbelian_map isElemAbelian_stdTorus (MulAut.conj n).toMonoidHom
+    Quasithin.H.ZTrans.isElemAbelian_map_hom isElemAbelian_stdTorus (MulAut.conj n).toMonoidHom
   have hcommT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := by
     have := hTab.1
     intro a ha b hb
@@ -496,7 +498,7 @@ theorem step1914MoreL34Cartan
   · obtain ⟨hx, π, p, f, K, _, hK, hq, e, y, -, hy3, hxy⟩ := hxT
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨e₀⟩⟩ :=
-      Sec13.exists_projImage_model (by norm_num : 1 ≤ 2) hF.isoLThreePi
+      L3Proof.exists_model_of_isoLThreePi (by norm_num : 1 ≤ 2) hF.isoLThreePi
     have hπ₀ : π₀ = true := by
       cases π₀
       · simp [ModThree] at hq₀

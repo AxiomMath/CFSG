@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -55,7 +57,7 @@ theorem e6InnerOneConjGen_of_core (hS : AGLEmbeddingD2.KFactSeitzRankTwo)
     (hPlane : E6InnerAll24Plane) : E6InnerOneConjGen := by
   intro K _ _ hK3 hK hK4 E hE hEc hEi hER
   classical
-  obtain ⟨ω, h3, h1⟩ := e6Line_exists_cube_root_unit hK
+  obtain ⟨ω, h3, h1⟩ := exists_prim_three hK
   obtain ⟨P, hPE, hPc, hP24⟩ := hPlane K hK3 hK hK4 E hE hEc hEi hER
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)

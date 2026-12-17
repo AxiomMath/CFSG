@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12Q
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -176,11 +178,6 @@ section Head
 variable {G : Type} [Group G] {V Z J Q : Subgroup G}
   (β : ↥V →* Multiplicative (Matrix (Fin 3) (Fin 3) F))
 
-theorem comm_mem_commutator {q a : G} (hq : q ∈ Q) (ha : a ∈ V) :
-    q * a * q⁻¹ * a⁻¹ ∈ ⁅V, Q⁆ := by
-  rw [Subgroup.commutator_comm, ← commutatorElement_def]
-  exact Subgroup.commutator_mem_commutator hq ha
-
 omit [CharP F 2] in
 include β in
 theorem mem_of_decomp (hβon : ∀ M : Matrix (Fin 3) (Fin 3) F, M.trace = 0 →
@@ -304,12 +301,6 @@ theorem g00_ne_zero_of_one {g : GL (Fin 3) F} (h20 : (g : Matrix (Fin 3) (Fin 3)
   rw [Matrix.det_fin_three, h, h20, h21, h10]
   ring
 
-omit [CharP F 2] in
-theorem eq_one_of_sq_of_cube {H : Type} [Group H] {y : H} (h2 : y ^ 2 = 1) (h3 : y ^ 3 = 1) :
-    y = 1 := by
-  have e : y = y ^ 3 * (y ^ 2)⁻¹ := by group
-  rw [e, h2, h3, inv_one, mul_one]
-
 section HeadP
 
 variable [Finite F] {G : Type} [Group G] {V Z J Q : Subgroup G}
@@ -342,7 +333,7 @@ theorem eq_of_head_Ptheta (hF : Nat.card F = 4) {j : Fin 2}
     rw [hqa _ rfl v w hvw, inv_toGL_tr3]
     rfl
   have hne : ∀ κ : F, κ = 1 → ProjGenLinGroup.mk g ^ 2 = 1 → False := fun _ _ h2 =>
-    hg1 (eq_one_of_sq_of_cube h2 hg3)
+    hg1 (stepA_eq_one_of_sq_cube h2 hg3)
   fin_cases j
   · obtain ⟨h10, h20⟩ := entries_of_normalizer_zero hF hgN
     obtain ⟨h12, h21, h11⟩ := block_of_mem_sc_zero hF hgsc h10 h20

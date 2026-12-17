@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Z2T
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -131,7 +132,7 @@ theorem exists_z2FrameAt (hL : TightLargeHypR 3 n Y R S t)
     have hdvd := orderOf_dvd_natCard (⟨x, hxk⟩ : ↥(classicalInvolutionOddCore ↥(linkLayer R t)))
     rw [Subgroup.orderOf_mk] at hdvd
     exact (CFSG.ComponentClassification.OddCore.odd_card ↥(linkLayer R t)).of_dvd_nat hdvd
-  have hZF := Z2T.center_eq_bot_of_simple hsimp hnab
+  have hZF := center_eq_bot_of_simple' hsimp hnab
   have hZX : Subgroup.center ↥(linkGrp R t) = ⊥ := by
     rw [eq_bot_iff]
     intro z hz

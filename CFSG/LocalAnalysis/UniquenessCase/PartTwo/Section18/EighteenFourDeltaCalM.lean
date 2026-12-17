@@ -52,7 +52,7 @@ theorem barSub_LKB_rank {D : Data G} {V₀ V L K : Subgroup G} (hK : A5Pair18 D 
   have hrankZ : CFSG.Open.pRank 5 (deltaCyclicR D) = 1 :=
     s13_pRank_of_card_prime (deltaCyclicR D) Nat.prime_five (deltaR_card hK.data)
   have hAleQ : barImage D.M (L ⊔ K) ≤ deltaCyclicQ D := by
-    rw [s13_barImage_sup hLle hKle]
+    rw [UC22.u4x_barImage_sup hLle hKle]
     exact sup_le (hK.data.barImage_le_pElementSubgroup hK.data.hyp.hL.1)
       (hK.data.barImage_le_pElementSubgroup hK.mem_calC)
   have hcommAZ : ∀ a ∈ barImage D.M (L ⊔ K), ∀ z ∈ deltaCyclicR D, a * z = z * a := by
@@ -75,7 +75,7 @@ theorem barSub_LKB_rank {D : Data G} {V₀ V L K : Subgroup G} (hK : A5Pair18 D 
       Nat.prime_five hcommAZ hdisjAZ
     omega
   have hXeq : barImage D.M X = barImage D.M (L ⊔ K) ⊔ deltaCyclicR D := by
-    rw [hXdef, s13_barImage_sup hLKle hBle, s13_barImage_sup hLle hKle, barImage_deltaB]
+    rw [hXdef, UC22.u4x_barImage_sup hLKle hBle, UC22.u4x_barImage_sup hLle hKle, barImage_deltaB]
   have h3X : 3 ≤ CFSG.Open.pRank 5 X := by
     have h := s13_pRank_barImage (p := 5) Nat.prime_five (by norm_num) hXM
     rw [hXeq] at h

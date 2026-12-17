@@ -22,6 +22,15 @@ import CFSG.RankThree.PartTwo.Sec14.Item143DescProofObs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.RankThree.PartTwo.Sec4.Item413Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Quasithin.Background.F7Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -51,23 +60,6 @@ theorem isE27_map_subtype {E₀ : Subgroup ↥C} (hE₀ : Late.IsE27 E₀) :
     Late.IsE27 (E₀.map C.subtype) :=
   ⟨CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 C.subtype E₀ hE₀.1,
     (Subgroup.card_map_of_injective C.subtype_injective).trans hE₀.2⟩
-
-theorem coe_mem_normalizer_map_subtype {E₀ : Subgroup ↥C} {g : ↥C}
-    (hg : g ∈ Subgroup.normalizer (E₀ : Set ↥C)) :
-    (g : Γ) ∈ Subgroup.normalizer ((E₀.map C.subtype : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨x₀, hx₀, rfl⟩
-    exact ⟨g * x₀ * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg x₀).mp hx₀, rfl⟩
-  · rintro ⟨y₀, hy₀, hy⟩
-    have hxC : x ∈ C := by
-      have h1 : (g : Γ) * x * (g : Γ)⁻¹ ∈ C := hy ▸ y₀.2
-      have h2 := C.mul_mem (C.mul_mem (C.inv_mem g.2) h1) g.2
-      simpa [mul_assoc] using h2
-    refine ⟨⟨x, hxC⟩, ?_, rfl⟩
-    have hy' : g * ⟨x, hxC⟩ * g⁻¹ = y₀ := Subtype.ext hy.symm
-    exact (Subgroup.mem_normalizer_iff.mp hg ⟨x, hxC⟩).mpr (hy' ▸ hy₀)
 
 theorem mem_normalizer_zpowers_of_coe {d g : ↥C}
     (hg : (g : Γ) ∈ Subgroup.normalizer (Subgroup.zpowers (d : Γ) : Set Γ)) :
@@ -221,7 +213,7 @@ theorem item4_25Fix_of_le_E (h425 : Sec4.Item4_25Fix) {Γ : Type} [Group Γ] [Fi
     · rw [hK'eq] at hE₀le
       exact map_subtype_le_sup_inf_centralizer hKC hE₀le
     · obtain ⟨g₀, hg₀E, hg₀d⟩ := Set.not_subset.mp hE₀N
-      exact ⟨g₀, g₀.2, coe_mem_normalizer_map_subtype hg₀E,
+      exact ⟨g₀, g₀.2, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg₀E,
         fun hg => hg₀d (mem_normalizer_zpowers_of_coe hg)⟩
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Sec4.IsExtOf.of_mulEquiv eK h7))))
 
@@ -282,7 +274,7 @@ theorem exists_lift_elemAbelian {X Y : Type*} [Group X] [Group Y] [Finite X] [Fi
     exact ⟨⟨u, hu, show φ u ∈ E by rw [hue]; exact e.2⟩, Subtype.ext hue⟩
   have hDW : D ≤ W := fun x hx => ⟨hDU hx, hDE ⟨x, hx, rfl⟩⟩
   obtain ⟨T, hDT⟩ := (hD.comap_of_injective W.subtype W.subtype_injective).exists_le_sylow
-  have hEp : IsPGroup p E := Sec5.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   have htop : ((T.mapSurjective hψ : Sylow p E) : Subgroup E) = ⊤ :=
     le_antisymm le_top ((T.mapSurjective hψ).maximal_isPGroup.2 (hEp.to_subgroup ⊤) le_top)
   set T' : Subgroup X := (T : Subgroup W).map W.subtype with hT'
@@ -375,7 +367,7 @@ theorem mem_normalizer_alpha_of_le {A Y R : Subgroup G} [(ker148 A Y).Normal]
     (Subgroup.mem_normalizer_iff.mp hoxr r).mp (Subgroup.mem_zpowers r)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hoxr'
   have hoα : QuotientGroup.mk' C o = 1 := (QuotientGroup.eq_one_iff o).mpr ho
-  refine mem_normalizer_of_conj_mem fun u hu => ?_
+  refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   refine Subgroup.mem_zpowers_iff.mpr ⟨k * m, ?_⟩
   have hconj : QuotientGroup.mk' C x * alpha148 A Y r hrA * (QuotientGroup.mk' C x)⁻¹ =
@@ -393,7 +385,7 @@ theorem card_le_nine_of_le_lb {A B Lb E : Subgroup G} {b d : G} (hc : IsLBConfig
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨φJ⟩ := Item148HJ.j2_of_isLBConfig hc
   have hZ : Subgroup.center (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv φJ
+    GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   set θ := aschbacherSolvableCore 3 ↥Lb with hθ
   set f : ↥Lb →* MulAut (↥Lb ⧸ θ) :=
@@ -415,14 +407,14 @@ theorem card_le_nine_of_le_lb {A B Lb E : Subgroup G} {b d : G} (hc : IsLBConfig
   have hcard : Nat.card (E'.map f) = Nat.card E' := card_map_eq_of_ker148 hinj
   have h9 := Sec10.Item1015Proof.card_le_nine_of_mulAut_J2 φJ (E'.map f)
     (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 f E'
-      (isElemAbelian_subgroupOf hE))
+      (LocalAnalysis.RankThreeTheoremC.glue618_isElemAbelian_subgroupOf hE))
   rw [hcard, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv] at h9
   exact h9
 
 theorem pRank_le_two_of_le_lb {A B Lb S : Subgroup G} {b d : G} (hc : IsLBConfig A B b d Lb)
     (hSL : S ≤ Lb) : CFSG.Open.pRank 3 S ≤ 2 := by
   obtain ⟨E, hES, hE, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three S
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three S
   have h9 := card_le_nine_of_le_lb hc (hES.trans hSL) hE
   rw [hEcard] at h9
   by_contra hlt
@@ -435,19 +427,10 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff' {H : Subgroup G} {x y : G} :
-    y ∈ conjugate H x ↔ x * y * x⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hy
-    refine ⟨x * y * x⁻¹, hy, ?_⟩
-    simp [mul_assoc]
-
 theorem mem_normalizer_conjugate_iff {H : Subgroup G} {x w : G} :
     w ∈ Subgroup.normalizer ((conjugate H x : Subgroup G) : Set G) ↔
       x * w * x⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
-  simp only [Subgroup.mem_normalizer_iff, mem_conjugate_iff']
+  simp only [Subgroup.mem_normalizer_iff, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hw z
     have h1 := hw (x⁻¹ * z * x)
@@ -501,7 +484,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
   let := ker148_normal hAY
   have hYA : Y ⊔ A = Y := sup_of_le_left hAY'
   have hYtop : Y ≠ ⊤ :=
-    centralizer_singleton_ne_top h.std.isSimpleGroup h.std.nonabelian h.ne_one
+    AGLEmbedding.centralizer_singleton_ne_top h.std.isSimpleGroup h.std.nonabelian h.ne_one
   have hYsc : Y ∈ scriptY A := ⟨hYtop, hAY⟩
   have hX' : X ∈ thetaComponentsIn Y := hX
   have hXY : X ≤ Y := le_of_mem_thetaComponentsIn hX'
@@ -554,8 +537,8 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
         Nat.prime_three C.subtype C.subtype_injective ⊤
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
       exact h1.trans hCle
-    · have hE := isE27_subgroupOf hAC (img148_isE27 hA)
-      refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3
+    · have hE := Ronan1422S.isE27_subgroupOf1422 hAC (img148_isE27 hA)
+      refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3
         Nat.prime_three ⊤) ⟨(img148 A Y A).subgroupOf C, le_top, hE.1, ?_⟩
       rw [hE.2]
       norm_num
@@ -569,7 +552,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
   rw [← hJeq] at htc
   have htcα := KFacts.KS14.isTripleCover_congr η htc
   have hKq' : IsQuasisimple (↥(img148 A Y J) ⧸ aschbacherSolvableCore 3 ↥(img148 A Y J)) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv η (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv η (Sec18.quasisimple_of_mem_thetaComponentsIn hYd)
   have : Group.IsPerfect ↥(img148 A Y J) := hKp
   have hKq : IsQuasisimple ↥(img148 A Y J) :=
     (CFSG.LocalCores.isQuasisimple_iff_of_surjective inferInstance
@@ -607,7 +590,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
   have hW' : ∀ g ∈ C, g ∈ Subgroup.normalizer (img148 A Y A : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) →
       g ∈ Subgroup.normalizer
         (Subgroup.zpowers (alpha148 A Y d hdA) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    fun g _ hg => mem_normalizer_alpha_of (isPGroup_three_of_pow148 hA3) hdA hW hg
+    fun g _ hg => mem_normalizer_alpha_of (isPGroup_three_of_pow_three hA3) hdA hW hg
   obtain ⟨ηX⟩ := nonempty_quotTheta_equiv_img148 (A := A) (Y := Y) hX' h3X
   rcases item4_25Fix_of_le_E h425 C hC4 hCr hCθ hAC hLC (img148_isE27 hA) hW' hXq hLn hKle hKq
       hKsub htcα.isExtOf hcent with h1 | ⟨⟨φ⟩⟩ | ⟨p, f, hSL⟩ |
@@ -679,13 +662,13 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
       have hcard := card_zpowers_sup haα3 (haαC' E) haE
       rw [hE27.2] at hcard
       have hSC : Subgroup.zpowers aα ⊔ E ≤ C := sup_le (Subgroup.zpowers_le.mpr haαCmem) hEC
-      have := Sec5.le_pRank_of_elemAbelian (k := 4) Nat.prime_three hSC hS
+      have := HardMathSupport.Solomon.Proving.le_pRank_of (k := 4) Nat.prime_three hSC hS
         (by rw [hcard]; norm_num)
       omega
     have haK : aα ∉ Kα := by
       intro haK
       have hEK : E ≤ Kα := hEle'.trans (sup_le (Subgroup.zpowers_le.mpr haK) le_rfl)
-      have := Sec5.le_pRank_of_elemAbelian (k := 3) Nat.prime_three hEK hE27.1
+      have := HardMathSupport.Solomon.Proving.le_pRank_of (k := 3) Nat.prime_three hEK hE27.1
         (by rw [hE27.2]; norm_num)
       omega
     have h9' : Nat.card ↥(E ⊓ Kα) = 9 := by
@@ -694,7 +677,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
       omega
     set E₉ := E ⊓ Kα with hE₉
     have h9 : Nat.card E₉ = 9 := h9'
-    have hE₉ab : CFSG.Open.IsElemAbelian 3 E₉ := isElemAbelian_of_le148 hE27.1 inf_le_left
+    have hE₉ab : CFSG.Open.IsElemAbelian 3 E₉ := Sec5.isElemAbelian_of_le hE27.1 inf_le_left
     have hdE₉ : dα ∈ E₉ := by
       by_contra hdE
       have hdc : dα ∈ Subgroup.centralizer (E₉ : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
@@ -703,7 +686,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
       have hcard := card_zpowers_sup hdα3 hdc hdE
       rw [h9] at hcard
       have hSK : Subgroup.zpowers dα ⊔ E₉ ≤ Kα := sup_le (Subgroup.zpowers_le.mpr hdαK) inf_le_right
-      have := Sec5.le_pRank_of_elemAbelian (k := 3) Nat.prime_three hSK hS (by rw [hcard]; norm_num)
+      have := HardMathSupport.Solomon.Proving.le_pRank_of (k := 3) Nat.prime_three hSK hS (by rw [hcard]; norm_num)
       omega
     set dM : ↥(Y ⊔ A) := ⟨d, Subgroup.mem_sup_right hdA⟩ with hdM
     have hdMJ : dM ∈ J.subgroupOf (Y ⊔ A) := hdJ
@@ -785,7 +768,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
     have had : a * d = d * a := congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, h.mem⟩ ⟨d, hdA⟩)
     have hbα : alpha148 A Y b hbA ∈ E := by
       have hbB' : b ∈ Subgroup.closure {d, a} := h.closure_d_a ▸ hbB
-      rw [closure_pair_eq_sup, sup_comm] at hbB'
+      rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_comm] at hbB'
       obtain ⟨i, j, hij⟩ := Sec4.exists_zpow_mul_of_mem_sup had hbB'
       have e1 : alpha148 A Y b hbA = aα ^ i * dα ^ j := by
         rw [haαdef, hdαdef, alpha148_eq_mk', alpha148_eq_mk', alpha148_eq_mk', ← map_zpow,
@@ -818,7 +801,7 @@ theorem false_of_m24 (h425 : Sec4.Item4_25Fix)
       intro y hy hy1
       rw [mk'_ker148_eq_one_iff] at hy1
       obtain ⟨k, hk⟩ := hRp ⟨(y : G), hy⟩
-      exact Subtype.ext (eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) hy1
+      exact Subtype.ext (eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) hy1
         (k := k) (by simpa using congrArg Subtype.val hk))
     have hRαE : img148 A Y R = E :=
       Subgroup.eq_of_le_of_card_ge hRαle (by rw [hE27.2, hRαcard])

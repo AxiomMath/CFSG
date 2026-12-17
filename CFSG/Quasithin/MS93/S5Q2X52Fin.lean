@@ -4,6 +4,10 @@ public import CFSG.Quasithin.MS93.S5Q2X52Six
 public import CFSG.Quasithin.MS93.S5Q2X52Eq
 public import CFSG.Quasithin.MS93.S5Q2X52Cent
 public import CFSG.Quasithin.MS93.S33Stmt5
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -41,27 +45,13 @@ theorem comm_mul_left_eq {x₁ x₂ y : G} (hx₁ : x₁ ∈ Xq M) (hx₂ : x₂
     rw [e]
     exact (Xq M).mul_mem hx₂
       ((Subgroup.mem_normalizer_iff.1 (le_normalizer_Xq M hy) _).1 ((Xq M).inv_mem hx₂))
-  have hc := S5.commute_of_mem_Xq h2 h1
+  have hc := S33.xq_comm h2 h1
   calc ⁅x₁ * x₂, y⁆ = x₁ * ⁅x₂, y⁆ * (y * x₁⁻¹ * y⁻¹) := by
         simp only [commutatorElement_def]; group
     _ = x₁ * (y * x₁⁻¹ * y⁻¹) * ⁅x₂, y⁆ := by rw [mul_assoc x₁, hc, ← mul_assoc]
     _ = ⁅x₁, y⁆ * ⁅x₂, y⁆ := by simp only [commutatorElement_def]; group
 
 variable {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
-
-omit [Finite G] [Fintype F] in
-theorem comm_mul_right_eq {g e y₁ : G} (hg : g * y₁ = y₁ * g) : ⁅g, e * y₁⁆ = ⁅g, e⁆ := by
-  have h0 : y₁ * g⁻¹ = g⁻¹ * y₁ := by
-    calc y₁ * g⁻¹ = g⁻¹ * (g * y₁) * g⁻¹ := by group
-      _ = g⁻¹ * (y₁ * g) * g⁻¹ := by rw [hg]
-      _ = g⁻¹ * y₁ := by group
-  have h1 : y₁ * g⁻¹ * y₁⁻¹ = g⁻¹ := by rw [h0]; group
-  calc ⁅g, e * y₁⁆ = g * e * (y₁ * g⁻¹ * y₁⁻¹) * e⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅g, e⁆ := by rw [h1, commutatorElement_def]
-
-theorem exists_ne_four : ∀ a b c d : Fin 6, ∃ i, i ≠ a ∧ i ≠ b ∧ i ≠ c ∧ i ≠ d := by
-  decide
 
 theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
     (hXL : ⁅Xq M, L⁆ ≤ Uq M T L) (hne : Xq M ≠ Uq M T L ⊔ Zq M L)
@@ -98,7 +88,7 @@ theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
   have hP1 : ∀ {g e y₁ : G}, g ∈ Xq M → e ∈ K → g * y₁ = y₁ * g →
       ⁅g, e * y₁⁆ ∈ ⁅Xq M, K⁆ := by
     intro g e y₁ hg he hgy
-    rw [comm_mul_right_eq hgy]
+    rw [OddStandard.SmallF3.Omega.commutatorElement_mul_right_central hgy]
     exact Subgroup.commutator_mem_commutator hg he
   have hKd : ∀ i, (∀ κ (hκ : κ ∈ K), (B5FinSp.theta c).symm (a ⟨κ, hKM hκ⟩) i = i) →
       d i ∈ Subgroup.centralizer (K : Set G) := by
@@ -144,7 +134,7 @@ theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
     have hk₀K' : k₀ ∈ K := Subgroup.mem_subgroupOf.1 hk₀K
     have hk₀σ : (B5FinSp.theta c).symm (a ⟨k₀, hk₀M⟩) = Equiv.swap a₀ b₀ := by
       rw [hk₀a, ← hθ, MulEquiv.symm_apply_apply]
-    obtain ⟨i₀, hi₀a, hi₀b, -, -⟩ := exists_ne_four a₀ b₀ a₀ b₀
+    obtain ⟨i₀, hi₀a, hi₀b, -, -⟩ := u62lb_phi_exists_fifth a₀ b₀ a₀ b₀
     have hdi₀ : d i₀ ∈ Subgroup.centralizer (K : Set G) := hKd i₀ fun κ hκ => by
       have hκE : a ⟨κ, hKM hκ⟩ ∈ S5.imSp a K :=
         ⟨⟨κ, hKM hκ⟩, Subgroup.mem_subgroupOf.2 hκ, rfl⟩
@@ -224,7 +214,7 @@ theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
       rw [hk₁a, ← hθ₁, MulEquiv.symm_apply_apply]
     have hk₂σ : (B5FinSp.theta c).symm (a ⟨k₂, hk₂M⟩) = Equiv.swap a₂ b₂ := by
       rw [hk₂a, ← hθ₂, MulEquiv.symm_apply_apply]
-    obtain ⟨i₀, hi₀a₁, hi₀b₁, hi₀a₂, hi₀b₂⟩ := exists_ne_four a₁ b₁ a₂ b₂
+    obtain ⟨i₀, hi₀a₁, hi₀b₁, hi₀a₂, hi₀b₂⟩ := u62lb_phi_exists_fifth a₁ b₁ a₂ b₂
     have hstab : (S5.imSp a K).map (B5FinSp.theta c).symm.toMonoidHom ≤
         MulAction.stabilizer (Equiv.Perm (Fin 6)) i₀ := by
       rw [hEw, Subgroup.map_sup]
@@ -265,13 +255,13 @@ theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
       hsw k₁ hk₁M a₁ b₁ a₂ hab₁ (fun h' => h12a h'.symm) (fun h' => h12c h'.symm) hk₁σ
     have hk₂d₁ : k₂ * d a₁ = d a₁ * k₂ :=
       hsw k₂ hk₂M a₂ b₂ a₁ hab₂ h12a h12b hk₂σ
-    have hdd : d a₁ * d a₂ = d a₂ * d a₁ := S5.commute_of_mem_Xq (hdX a₁).1 (hdX a₂).1
+    have hdd : d a₁ * d a₂ = d a₂ * d a₁ := S33.xq_comm (hdX a₁).1 (hdX a₂).1
     have hd₁i : (d a₁)⁻¹ = d a₁ := by
       rw [inv_eq_iff_mul_eq_one, ← sq]
-      exact S5Q2.sq_eq_one_of_mem_Xq (hdX a₁).1
+      exact S46.sq_eq_one_of_mem_Xq (hdX a₁).1
     have hd₂i : (d a₂)⁻¹ = d a₂ := by
       rw [inv_eq_iff_mul_eq_one, ← sq]
-      exact S5Q2.sq_eq_one_of_mem_Xq (hdX a₂).1
+      exact S46.sq_eq_one_of_mem_Xq (hdX a₂).1
     have hn₁ : d a₁ ∉ Subgroup.centralizer (K : Set G) := fun hm =>
       hk₁da (Subgroup.mem_centralizer_iff.1 hm k₁ hk₁K')
     have hn₂ : d a₂ ∉ Subgroup.centralizer (K : Set G) := fun hm =>
@@ -293,7 +283,7 @@ theorem commutator_le_of_central (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
       (by
         intro i j hij
         rw [hmemH]
-        have hsq : d a₂ * d a₂ = 1 := by rw [← sq]; exact S5Q2.sq_eq_one_of_mem_Xq (hdX a₂).1
+        have hsq : d a₂ * d a₂ = 1 := by rw [← sq]; exact S46.sq_eq_one_of_mem_Xq (hdX a₂).1
         have e3 : d a₂ * (d a₁ * d a₂) = d a₁ := by
           rw [hdd, ← mul_assoc, hsq, one_mul]
         have e4 : d a₂ * d a₁ * d a₂ = d a₁ := by rw [mul_assoc, e3]
@@ -482,12 +472,12 @@ theorem s33X52_holds : S33X52 := by
     rw [inf_comm (XM _ (baseA _)) (Qv _ μ), inf_comm (XM _ (baseA _)) (Subgroup.centralizer _)]
     exact h4
   set Y' := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY'
-  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv Y g).symm
+  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj Y g).symm
   have hY'T : Y' ≤ imM h.le T := by
     rw [← puAmalgam.qv_baseB, ← map_conj_le_map_conj_iff g, ← hYY, ← qv_smul, hgβ]
     exact hYT
   have hY'X : Y' ≤ Subgroup.centralizer (XM (puAmalgam h.le) μ : Set _) := by
-    rw [← map_conj_le_map_conj_iff g, ← hYY, ← PU.centralizer_map_mulEquiv, ← xm_smul, hgμ]
+    rw [← map_conj_le_map_conj_iff g, ← hYY, ← centralizer_map_mulEquiv_toMonoidHom, ← xm_smul, hgμ]
     exact hYX
   have hY'M : Y' ≤ imM h.le M := hY'T.trans (imM_mono h.le h.le)
   have hYK : ∀ y ∈ pre h.le Y', ∀ k ∈ pre h.le (XM (puAmalgam h.le) μ), y * k = k * y := by

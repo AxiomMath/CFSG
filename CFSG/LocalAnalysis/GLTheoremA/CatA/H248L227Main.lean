@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H248L227Abs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7CmpC
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_9_1
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -22,7 +25,7 @@ private theorem pPrimeCore_eq_bot {X : Type} [Group X] [Finite X] {q : ℕ} (hq 
     CFSG.pPrimeCore q ↥W = ⊥ := by
   have : Fact q.Prime := ⟨hq⟩
   set N := CFSG.pPrimeCore q ↥W with hNdef
-  have hN : (N.map W.subtype).Normal := i227rk_normal_map W N
+  have hN : (N.map W.subtype).Normal := normal_map_subtype_of_characteristic W N
   have hcop : Nat.Coprime q (Nat.card (N.map W.subtype)) := by
     rw [← Nat.card_congr (N.equivMapOfInjective W.subtype W.subtype_injective).toEquiv]
     exact CFSG.pPrimeCore_coprime_card
@@ -48,7 +51,7 @@ theorem quot_dichotomy {X : Type} [Group X] [Finite X] {q : ℕ} (hq : q.Prime) 
     · obtain ⟨h1, h2⟩ := coreIn_eq_top_of_rank_three hq W Q hQc h3
       exact Or.inr ⟨h1, Or.inr ⟨hnc, h2⟩⟩
     · left
-      have hVn : V.Normal := i227rk_normal_map W (CFSG.pCore q ↥W)
+      have hVn : V.Normal := normal_map_subtype_of_characteristic W (CFSG.pCore q ↥W)
       have hVp : IsPGroup q V :=
         (CFSG.pCore_isPGroup (p := q) (G := W)).of_equiv
           ((CFSG.pCore q ↥W).equivMapOfInjective W.subtype W.subtype_injective)

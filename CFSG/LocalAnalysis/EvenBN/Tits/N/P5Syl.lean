@@ -139,7 +139,7 @@ theorem exists_mul_centralizer_of_commutator_mem {Hs W : Subgroup Γ} {t k : Γ}
     (IsPGroup.to_sup_of_normal_right' hzp hsyl.2.1 hle) le_sup_right
   have hc₂W : c ^ e₂ ∈ W := by
     rw [← heq]
-    exact mem_sup_left (mem_zpowers _)
+    exact Subgroup.mem_sup_left (mem_zpowers _)
   have hc₂inv : (c ^ e₂)⁻¹ = c ^ e₂ :=
     inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hWab.2 _ hc₂W)
   obtain ⟨w₁, hw₁W, hw₁⟩ := hcomm _ hc₂W (by rw [hpow, hc₂inv])

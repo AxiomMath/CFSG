@@ -46,7 +46,7 @@ theorem exists_isometry_lift3 {fr' : OFrame Q₄} {α : spinGroup Q₄ ≃* spin
     ∃ w₀ : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃),
       (∀ v, Q₄ (w₀ v) = Q₄ v) ∧ ∀ y, θ₄ (α y) = w₀ * θ₄ y * w₀⁻¹ := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have cq := centralQuot3_plus (m := 4) le_rfl
@@ -171,7 +171,7 @@ theorem exists_lift_isometry3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
       (∀ y, α (α y) = y) := by
   classical
   have hn3 : 3 ≤ 4 := by norm_num
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hfin : Finite (spinGroup Q₄) :=

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.FullCoreLayer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityRank
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 public import CFSG.LocalAnalysis.RankFourTheoremC.FullCoreBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

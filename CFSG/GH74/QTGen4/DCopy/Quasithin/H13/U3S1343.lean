@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.U3S1343
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -28,7 +32,7 @@ theorem s134_comm_reduced_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 :
   have hcard : Nat.card (autOn L W) ≤ 6048 :=
     (card_autOn_le_card_quot hKW (s134_pCoreOf_le_centralizer S)).trans (card_le_of_qt13Five h5)
   obtain ⟨hn3, hn4⟩ := not_case1iii_iv (J := ffJ (autOn (L ⊔ T) W)) hcard
-  have hmap := map_commV_autOn hKW
+  have hmap := NQRigid.commV_autOn_map hKW
   have hVW : V ≤ W := S.irr.1
   rcases hcase.2 with h1i | h1ii | h1iii | h1iv
   · exact eq_of_irrPlus hKW h1i.1 hVW S.irr.2.2.1 S.irr.2.2.2.1 S.irr.2.1
@@ -43,9 +47,9 @@ theorem s134_comm_reduced_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 :
       exact this S.zV_mem_V
     have hmem : (⟨S.zV, hzW⟩ : ↥W) ∈ fixV (autOn L W) ⊓ commV (autOn L W) := by
       refine mem_inf.mpr ⟨mem_fixV.2 fun σ hσ => ?_, ?_⟩
-      · obtain ⟨⟨g, hgN⟩, hgL, rfl⟩ := Setup.mem_autOn_iff.1 hσ
+      · obtain ⟨⟨g, hgN⟩, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hσ
         apply Subtype.ext
-        rw [coe_conjAct_apply]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         exact S.conj_zV ⟨g, S.frame.L_le hgL⟩
       · have h1 : S.zV ∈ (commV (autOn L W)).map W.subtype := hmap ▸ hzWL
         obtain ⟨y, hy, hyv⟩ := h1
@@ -72,12 +76,12 @@ theorem s134_comm_VZ_le_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : A
     exact commutator_mono hWR le_rfl
   have hZW : Z ≤ W := le_conjClosure _ _
   have hZc : ∀ z ∈ Z, ∀ t ∈ T, t * z * t⁻¹ = z := fun z hz t ht => by
-    rw [mem_centralizer_iff.mp (s134_Z_le_center T hz).2 t ht, mul_inv_cancel_right]
+    rw [mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t ht, mul_inv_cancel_right]
   have hLTN : L ⊔ T ≤ normalizer (V : Set G) := sup_le S.frame.L_le S.frame.T_le
 
   have ha : ∀ x ∈ L ⊔ T, ∀ z ∈ Z, x * z * x⁻¹ * z⁻¹ ∈ V := by
     intro x hx z hz
-    obtain ⟨l, hl, t, ht, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer S.T_le_NL hx
+    obtain ⟨l, hl, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer S.T_le_NL hx
     have h1 : l * t * z * (l * t)⁻¹ * z⁻¹ = l * z * l⁻¹ * z⁻¹ := by
       calc l * t * z * (l * t)⁻¹ * z⁻¹ = l * (t * z * t⁻¹) * l⁻¹ * z⁻¹ := by group
         _ = l * z * l⁻¹ * z⁻¹ := by rw [hZc z hz t ht]
@@ -90,15 +94,15 @@ theorem s134_comm_VZ_le_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : A
     refine conjClosure_le fun x hx z hz => ?_
     have e : x * z * x⁻¹ = (x * z * x⁻¹ * z⁻¹) * z := by group
     rw [e, sup_comm]
-    exact mul_mem (mem_sup_left (ha x hx z hz)) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (ha x hx z hz)) (Subgroup.mem_sup_right hz)
   refine ⟨hb, ?_⟩
 
   have hZV : ∀ z ∈ Z, ∀ v ∈ V, z * v = v * z := fun z hz v hv =>
-    (mem_centralizer_iff.mp (s134_Z_le_center T hz).2 v (S.V_le_T hv)).symm
-  have hVZ : V ≤ normalizer (Z : Set G) := Vol2.Ch11.SecC.le_normalizer_of_commute hZV
+    (mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 v (S.V_le_T hv)).symm
+  have hVZ : V ≤ normalizer (Z : Set G) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hZV
   rw [commutator_le]
   intro w hw x hx
-  obtain ⟨z, hz, v, hv, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hVZ (hb hw)
+  obtain ⟨z, hz, v, hv, rfl⟩ := SBd8.mem_sup_of_le_normalizer hVZ (hb hw)
   have hxV : x * v⁻¹ * x⁻¹ ∈ V := (mem_normalizer_iff.mp (hLTN hx) v⁻¹).mp (inv_mem hv)
   have hzx : z * x * z⁻¹ * x⁻¹ ∈ V := by
     have : z * x * z⁻¹ * x⁻¹ = (x * z * x⁻¹ * z⁻¹)⁻¹ := by group
@@ -124,7 +128,7 @@ theorem s134_Z_eq_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317Sy
   have hredW : IsTwoReducedIn (L ⊔ T) W :=
     C1GN.isTwoReducedIn_VZ (s134_charTwo_of_inH S hInH) (s134_sylow_LT S)
   have hTZ : T ≤ centralizer (Z : Set G) := fun t ht => mem_centralizer_iff.mpr fun x hx =>
-    (mem_centralizer_iff.mp (s134_Z_le_center T hx).2 t ht).symm
+    (mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hx).2 t ht).symm
   have hdec := Vol2.Ch11.SecC.conjClosure_eq_commutator_sup
     (F7.isSylowTwoOf_odd_relIndex (s134_sylow_LT S)) hredW.2.2.1 hTZ
   refine le_antisymm (fun z hz => ?_) (sup_le inf_le_right inf_le_left)
@@ -136,13 +140,13 @@ theorem s134_Z_eq_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317Sy
     le_normalizer_iff_commutator_le_left.mp (le_normalizer_conjClosure _ _)
   have hBN : W ⊓ centralizer ((L ⊔ T : Subgroup G) : Set G) ≤
       normalizer ((⁅W, L ⊔ T⁆ : Subgroup G) : Set G) :=
-    Vol2.Ch11.SecC.le_normalizer_of_commute fun a ha b hb => hcomm a (hUW ha) b hb.1
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => hcomm a (hUW ha) b hb.1
   have hdec' : W = ⁅W, L ⊔ T⁆ ⊔ W ⊓ centralizer ((L ⊔ T : Subgroup G) : Set G) := hdec
   have hz' : z ∈ ⁅W, L ⊔ T⁆ ⊔ W ⊓ centralizer ((L ⊔ T : Subgroup G) : Set G) := by
     rw [← hdec']; exact hzW
-  obtain ⟨u, hu, c, hc', rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hBN hz'
+  obtain ⟨u, hu, c, hc', rfl⟩ := SBd8.mem_sup_of_le_normalizer hBN hz'
   obtain ⟨hcW, hcC⟩ := mem_inf.mp hc'
-  have hZV_T : Z ⊔ V ≤ T := sup_le (fun x hx => (s134_Z_le_center T hx).1) S.V_le_T
+  have hZV_T : Z ⊔ V ≤ T := sup_le (fun x hx => (SzF53B2.B2Base.zb_le_S T hx).1) S.V_le_T
   have hcZ : c ∈ Z := by
     refine mem_quasithinOmegaOneCenter_iff.2 ⟨hZV_T (hb hcW), ?_, hWab.2 c hcW⟩
     exact centralizer_le (show (T : Set G) ⊆ ((L ⊔ T : Subgroup G) : Set G) from
@@ -154,8 +158,8 @@ theorem s134_Z_eq_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317Sy
     have : u = (u * c) * c⁻¹ := by group
     rw [this]
     exact mul_mem hz (inv_mem hcZ)
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hc hu, huZ⟩))
-    (mem_sup_right (mem_inf.mpr ⟨hcZ, hcL⟩))
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hc hu, huZ⟩))
+    (Subgroup.mem_sup_right (mem_inf.mpr ⟨hcZ, hcL⟩))
 
 theorem s134_card_Z_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317Sylow)
     (h56 : AsB56) (S : A6.Setting134 G T L V)
@@ -169,7 +173,7 @@ theorem s134_card_Z_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317
   have hZLZ : ZL ≤ Z := inf_le_left
 
   have hZc : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
-    mem_centralizer_iff.mp (s134_Z_le_center T hb).2 a (s134_Z_le_center T ha).1
+    mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hb).2 a (SzF53B2.B2Base.zb_le_S T ha).1
   have : IsMulCommutative ↥Z := ⟨⟨fun a b => Subtype.ext (hZc a a.2 b b.2)⟩⟩
   have hN : (ZL.subgroupOf Z).Normal := normal_of_isMulCommutative _
 
@@ -213,12 +217,12 @@ theorem s134_L1_le_centralizer_Z_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) 
     intro a ha c hc
     have haZ : a ∈ quasithinOmegaOneCenter T := (mem_inf.1 ha).2
     have hcZ : c ∈ quasithinOmegaOneCenter T := (mem_inf.1 hc).1
-    exact mem_centralizer_iff.mp (s134_Z_le_center T hcZ).2 a (s134_Z_le_center T haZ).1
+    exact mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hcZ).2 a (SzF53B2.B2Base.zb_le_S T haZ).1
   rw [s134_Z_eq_F4 h1332 hC58 h317 h56 S hHM]
   rw [mem_centralizer_iff]
   intro y hy
-  obtain ⟨a, ha, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
-    (Vol2.Ch11.SecC.le_normalizer_of_commute hcomm) hy
+  obtain ⟨a, ha, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer
+    (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm) hy
   have h1 : a * x = x * a := (mem_centralizer_iff.mp hxC) a ha
   have h2 : x * c = c * x := (mem_centralizer_iff.mp (mem_inf.1 hc).2) x hxL
   calc a * c * x = a * (x * c) := by rw [mul_assoc, h2]

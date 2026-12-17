@@ -45,7 +45,7 @@ theorem ivk95_l216 :
 theorem ivk95_u34 :
     Ivk95Empty (fun X _ => LieModel X .PSU 3 2 2) := by
   refine ivk95_empty_of_cfg fun J _ _ hJ z hz => ?_
-  have hS := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  have hS := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   obtain ⟨e⟩ := (RankTwoShapes.statedClassicalModel_PSU_three_two_iff J 2 le_rfl).1 hS
   have hB : BenderType J 2 3 _ := .unitary 2 le_rfl e
   have hcard := bender_card_centralizer_involution hB hz.mul_self_eq_one hz.ne_one

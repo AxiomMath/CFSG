@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXG
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXD
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,7 +23,7 @@ variable {Y : Type} [Group Y] [Finite Y]
 omit [Finite Y] in
 theorem card_sup_mul_card_inf {N S : Subgroup Y} (hSN : S ≤ Subgroup.normalizer (N : Set Y)) :
     Nat.card ↥(S ⊔ N) * Nat.card ↥(N ⊓ S) = Nat.card ↥S * Nat.card ↥N := by
-  have h1 : N.relIndex (S ⊔ N) = N.relIndex S := A4.relIndex_sup_eq_of_le_normalizer' hSN
+  have h1 : N.relIndex (S ⊔ N) = N.relIndex S := relIndex_sup_of_le_normalizer_ctl hSN
   have h2 : N.relIndex (S ⊔ N) * Nat.card ↥(N ⊓ (S ⊔ N)) = Nat.card ↥(S ⊔ N) :=
     Subgroup.relIndex_mul_card _ _
   have h3 : N.relIndex S * Nat.card ↥(N ⊓ S) = Nat.card ↥S := Subgroup.relIndex_mul_card _ _
@@ -112,7 +115,7 @@ theorem single_prep {Ts Ms Ls Tls X : Subgroup Y} (h : SingleData Y Ts Ms Ls Tls
     rw [Subgroup.normalizer_eq_top_iff.2 hnormal]
     exact Subgroup.mem_top x
   have hMB : Ms ⊓ X = borel X Ts := by
-    rcases P31Grp.eq_or_eq_of_isCoatom_subgroupOf hcoat (le_inf hBM inf_le_left)
+    rcases eq_or_eq_of_isCoatom hcoat (le_inf hBM inf_le_left)
       (inf_le_right : Ms ⊓ X ≤ X) with h1 | h1
     · exact h1
     · exact absurd (inf_eq_right.1 h1) hKM
@@ -180,7 +183,7 @@ theorem single_prep {Ts Ms Ls Tls X : Subgroup Y} (h : SingleData Y Ts Ms Ls Tls
     have h2 := Subgroup.mem_normalizer_iff.1 (hXn r) x
     exact ⟨fun hx => ⟨h1.1 hx.1, h2.1 hx.2⟩, fun hx => ⟨h1.2 hx.1, h2.2 hx.2⟩⟩
   have hO2 : pCoreOf 2 Ls ⊓ X ≤ Ts ⊓ X := by
-    refine le_of_normal_sylow hSylB hBN ?_ (pCoreOf_isPGroup 2 Ls).to_inf_left
+    refine burnsideB610_le_of_isSylowTwoOf_normal hSylB hBN ?_ (pCoreOf_isPGroup 2 Ls).to_inf_left
     rw [← hMB]
     exact le_inf (inf_le_left.trans ((pCoreOf_le 2 Ls).trans hLM)) inf_le_right
   have hcU : y ∉ Ts ⊓ X := fun hh => hy1 (eq_one_of_pow_three hTs.2.1 hh.1 hy3)

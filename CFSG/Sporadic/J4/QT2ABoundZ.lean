@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.J4.QT2ARad
 public import CFSG.Sporadic.J4.QT2LocCntMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem card_le_Z3
     (hSy : ∀ s ∈ S, s * y * s⁻¹ ∈ Subgroup.zpowers y) : Nat.card S ≤ 2 ^ 15 := by
   obtain ⟨g, -, hg⟩ := QT2.exists_conj_eta_three_of_mem_zMasks QT2.mem_zMasks_1131
   have hCz : Nat.card Cz = 21799895040 := by
-    have h := card_centralizer_conj g (eta uJ 11 3)
+    have h := natCard_centralizer_conj g (eta uJ 11 3)
     rw [hg] at h
     rw [← hC]
     exact h

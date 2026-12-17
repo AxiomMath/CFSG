@@ -14,14 +14,6 @@ open Subgroup
 
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ}
 
-private lemma pCore_two_le_pPrimeCore_aux {H : Type*} [Group H] [Finite H] {q : ℕ}
-    [Fact q.Prime] (hq2 : q ≠ 2) : CFSG.pCore 2 H ≤ CFSG.pPrimeCore q H := by
-  have hcop : Nat.Coprime q (Nat.card (CFSG.pCore 2 H)) := by
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (G := H) (p := 2))
-    rw [hn]
-    exact ((Nat.coprime_primes Fact.out Nat.prime_two).2 hq2).pow_right n
-  exact le_sSup ⟨inferInstance, hcop⟩
-
 omit [Finite Y] in
 theorem pCore_two_quot_eq_bot : CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) = ⊥ := by
   set N : Subgroup Y := CFSG.pCore 2 Y
@@ -140,7 +132,7 @@ theorem nonempty_quot_pPrimeCore_quot_mulEquiv (hp : p.Prime) (hp2 : p ≠ 2) :
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨(QuotientGroup.quotientMulEquivOfEq (pPrimeCore_quot_pCore_two hp hp2)).trans ?_⟩
   exact QuotientGroup.quotientQuotientEquivQuotient (CFSG.pCore 2 Y) (CFSG.pPrimeCore p Y)
-    (pCore_two_le_pPrimeCore_aux hp2)
+    (Quasithin.A318.pCore_two_le_pPrimeCore hp2)
 
 theorem isSolvable_pPrimeCore_of_quot (hp : p.Prime) (hp2 : p ≠ 2)
     (h : Group.IsSolvable ↥(CFSG.pPrimeCore p (Y ⧸ CFSG.pCore 2 Y))) :
@@ -194,10 +186,5 @@ theorem closure_pElem_quot_eq_top (hp : p.Prime) (N : Subgroup Y) [N.Normal]
   have hmain : (⊤ : Subgroup (Y ⧸ N)) ≤ closure T :=
     hchain.le.trans (Subgroup.closure_mono himage)
   exact top_le_iff.mp hmain
-
-theorem nonempty_center_quot_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty ((A ⧸ center A) ≃* (B ⧸ center B)) :=
-  ⟨QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-    (Subgroup.map_center_eq e)⟩
 
 end CFSG.LocalAnalysis.RankThreeUC.AGL81C

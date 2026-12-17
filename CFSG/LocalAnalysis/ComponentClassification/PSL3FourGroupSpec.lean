@@ -70,7 +70,7 @@ theorem classOK_spec {T inv : Array Tab} {C : ClassData} {sizes : Array ℕ}
         conjTab n T[C.wit[k]!]! inv[C.wit[k]!]! T[C.reps[C.lab[k]!]!]! = T[k]!) ∧
       (∀ l < sizes.size, countBelow T.size (fun k => C.lab[k]! == l) = sizes[l]!) ∧
       0 < T.size ∧ T[0]! = idTab n ∧ C.lab[0]! = 0 := by
-  simp only [classOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allBelow_eq_true,
+  simp only [classOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.BfsReplay.allBelow_iff,
     and_assoc] at h
   obtain ⟨h1, -, h3, -, h5, h6, h7, h8, h9, h10⟩ := h
   exact ⟨h1, fun k hk a ha => h3 k hk a ha, h5, h6, h7, h8, h9, h10⟩
@@ -225,7 +225,7 @@ theorem derivedOK_spec {T inv D : Array Tab} {W : Array (ℕ × ℕ × ℕ × �
         W[a]!.2.2.2 < T.size ∧
         D[a]! = comp n (commTab n T[W[a]!.1]! T[W[a]!.2.1]! inv[W[a]!.1]! inv[W[a]!.2.1]!)
           (commTab n T[W[a]!.2.2.1]! T[W[a]!.2.2.2]! inv[W[a]!.2.2.1]! inv[W[a]!.2.2.2]!)) := by
-  simp only [derivedOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allBelow_eq_true,
+  simp only [derivedOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.BfsReplay.allBelow_iff,
     and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, -, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h8⟩

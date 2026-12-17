@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductDefs
 public import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -58,32 +60,17 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjSub_iff {A : Subgroup G} {g x : G} : x ∈ Aᵍ[g] ↔ g * x * g⁻¹ ∈ A :=
-  mem_map_conj_inv_iff
-
-theorem conjSub_conjSub (A : Subgroup G) (g h : G) : (Aᵍ[g])ᵍ[h] = Aᵍ[g * h] := by
-  ext x
-  simp only [mem_conjSub_iff]
-  rw [show g * (h * x * h⁻¹) * g⁻¹ = g * h * x * (g * h)⁻¹ by group]
-
-theorem conjSub_one (A : Subgroup G) : Aᵍ[(1 : G)] = A := by
-  ext x
-  simp
-
 theorem conjSub_le_of_mem {K A : Subgroup G} {g : G} (hg : g ∈ K) (hA : A ≤ K) : Aᵍ[g] ≤ K := by
   intro x hx
-  rw [mem_conjSub_iff] at hx
+  rw [mem_conjMap] at hx
   have h := mul_mem (mul_mem (inv_mem hg) (hA hx)) hg
   simpa [mul_assoc] using h
 
 theorem conjSub_eq_of_mem_normalizer {A : Subgroup G} {g : G} (hg : g ∈ normalizer (A : Set G)) :
     Aᵍ[g] = A := by
   ext x
-  rw [mem_conjSub_iff]
+  rw [mem_conjMap]
   exact (mem_normalizer_iff.1 hg x).symm
-
-theorem conjSub_mono {A B : Subgroup G} (h : A ≤ B) (g : G) : Aᵍ[g] ≤ Bᵍ[g] :=
-  Subgroup.map_mono h
 
 theorem conjSub_sup (A B : Subgroup G) (g : G) : (A ⊔ B)ᵍ[g] = Aᵍ[g] ⊔ Bᵍ[g] :=
   Subgroup.map_sup _ _ _
@@ -94,17 +81,9 @@ theorem commutator_conjSub (A B : Subgroup G) (g : G) : ⁅Aᵍ[g], Bᵍ[g]⁆ =
 theorem conjSub_bot (g : G) : (⊥ : Subgroup G)ᵍ[g] = ⊥ :=
   Subgroup.map_bot _
 
-theorem mem_normalizer_of_conjSub_eq {A : Subgroup G} {g : G} (h : Aᵍ[g] = A) :
-    g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  have := mem_conjSub_iff (A := A) (g := g) (x := x)
-  rw [h] at this
-  exact this
-
 theorem conjSub_sup_conjSub_self {g : G} (hg : g * g = 1) (B : Subgroup G) :
     (B ⊔ Bᵍ[g])ᵍ[g] = B ⊔ Bᵍ[g] := by
-  rw [conjSub_sup, conjSub_conjSub, hg, conjSub_one, sup_comm]
+  rw [conjSub_sup, conjg_conjg, hg, conjg_one, sup_comm]
 
 end Conj
 
@@ -123,7 +102,7 @@ theorem rangeSubgroup_conj {X A : Type*} [Group X] [AddGroup A] {x y : A → X}
     (hw : w * w = 1) (h : ∀ a, w * x a * w = y a) : (rangeSubgroup hx)ᵍ[w] = rangeSubgroup hy := by
   have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
   ext z
-  rw [mem_conjSub_iff, mem_rangeSubgroup, mem_rangeSubgroup]
+  rw [mem_conjMap, mem_rangeSubgroup, mem_rangeSubgroup]
   constructor
   · rintro ⟨a, ha⟩
     refine ⟨a, ?_⟩
@@ -242,14 +221,14 @@ omit [Finite G] in
 theorem v_mem_S_sup_conj : d.v ∈ d.S ⊔ d.Sᵍ[d.v] := by
   have h1 : d.x₂ 1 ∈ d.S := d.U₂_le_S (d.x₂_mem_U₂ 1)
   have h2 : d.v * d.x₂ 1 * d.v ∈ d.Sᵍ[d.v] := by
-    rw [mem_conjSub_iff, d.v_inv]
+    rw [mem_conjMap, d.v_inv]
     have : d.v * (d.v * d.x₂ 1 * d.v) * d.v = d.x₂ 1 := by
       calc d.v * (d.v * d.x₂ 1 * d.v) * d.v = (d.v * d.v) * d.x₂ 1 * (d.v * d.v) := by group
         _ = d.x₂ 1 := by rw [d.v_mul_self]; simp
     rw [this]
     exact h1
   have hv : d.x₂ 1 * (d.v * d.x₂ 1 * d.v) * d.x₂ 1 ∈ d.S ⊔ d.Sᵍ[d.v] :=
-    mul_mem (mul_mem (mem_sup_left h1) (mem_sup_right h2)) (mem_sup_left h1)
+    mul_mem (mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)) (Subgroup.mem_sup_left h1)
   rwa [v_eq_x₂_conj d] at hv
 
 omit [Finite G] in
@@ -261,11 +240,11 @@ theorem centralizer_V_eq_S_sup : centralizer (d.V : Set L) = d.S ⊔ d.Sᵍ[d.u]
       refine d.leviShort_le_of_U₁_le le_sup_left ?_
       rw [TrialityD4Data.leviShort, closure_le]
       rintro g (hg | hg)
-      · exact le_normalizer (mem_sup_left hg)
+      · exact le_normalizer (Subgroup.mem_sup_left hg)
       · rw [Set.mem_singleton_iff] at hg
         subst hg
-        exact mem_normalizer_of_conjSub_eq (conjSub_sup_conjSub_self d.u_mul_self _)
-    exact hN.trans (sup_le_sup d.U₁_le_S (conjSub_mono d.U₁_le_S _))
+        exact mem_normalizer_of_conjg_eq (conjSub_sup_conjSub_self d.u_mul_self _)
+    exact hN.trans (sup_le_sup d.U₁_le_S (conjg_mono d.U₁_le_S _))
   · exact sup_le d.S_le_centralizer_V
       (conjSub_le_of_mem d.u_mem_centralizer_V d.S_le_centralizer_V)
 
@@ -278,11 +257,11 @@ theorem leviLong_sup_M_eq : d.leviLong ⊔ d.M = d.S ⊔ d.Sᵍ[d.v] := by
   · refine sup_le ?_ (d.M_le_S.trans le_sup_left)
     rw [TrialityD4Data.leviLong, closure_le]
     rintro g (hg | hg)
-    · exact mem_sup_left (d.U₂_le_S hg)
+    · exact Subgroup.mem_sup_left (d.U₂_le_S hg)
     · rw [Set.mem_singleton_iff] at hg
       subst hg
       exact v_mem_S_sup_conj d
-  · exact sup_le hS (conjSub_le_of_mem (mem_sup_left d.v_mem_leviLong) hS)
+  · exact sup_le hS (conjSub_le_of_mem (Subgroup.mem_sup_left d.v_mem_leviLong) hS)
 
 omit [Finite G] in
 theorem cLV_eq : cLV d = d.S.map L.subtype ⊔ (d.S.map L.subtype)ᵍ[uG d] := by
@@ -303,10 +282,10 @@ theorem cLV_sup_lvM : cLV d ⊔ lvM d = L := by
         refine sup_le (d.S_le_centralizer_V.trans le_sup_left) ?_
         rw [closure_le]
         rintro g (rfl | hg)
-        · exact mem_sup_left d.u_mem_centralizer_V
+        · exact Subgroup.mem_sup_left d.u_mem_centralizer_V
         · rw [Set.mem_singleton_iff] at hg
           subst hg
-          exact mem_sup_right (mem_sup_left d.v_mem_leviLong)
+          exact Subgroup.mem_sup_right (Subgroup.mem_sup_left d.v_mem_leviLong)
   change (centralizer (d.V : Set L)).map L.subtype ⊔ (d.leviLong ⊔ d.M).map L.subtype = L
   rw [← Subgroup.map_sup, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
@@ -333,7 +312,7 @@ theorem leviLong_sup_M_perfect (hq : 4 ≤ q) :
   have hβ2 : ((β ^ 2 : (d.Γ₀)ˣ) : d.Γ₀) ≠ 1 :=
     fun h => hβ (d.units₀_eq_one_of_sq (Units.ext h))
   set hb := d.hA β with hhb
-  have hbK : hb ∈ K := mem_sup_left (d.hA_mem_leviLong β)
+  have hbK : hb ∈ K := Subgroup.mem_sup_left (d.hA_mem_leviLong β)
   have hcoe : ∀ l l' : (d.Γ₀)ˣ, ((l * l' : (d.Γ₀)ˣ) : d.Γ₀) = (l : d.Γ₀) * (l' : d.Γ₀) :=
     fun _ _ => rfl
   have hc₁ : ∀ a, hb * d.x₁ a * hb⁻¹ = d.x₁ (((β⁻¹ : (d.Γ₀)ˣ) : d.Γ₀) * a) := fun a => by
@@ -346,16 +325,16 @@ theorem leviLong_sup_M_perfect (hq : 4 ≤ q) :
   have hU₁ : d.U₁ ≤ ⁅K, K⁆ := by
     rintro _ ⟨a, rfl⟩
     exact mem_commutator_of_conj_eq d.x₁_add hbK
-      (fun h => hβi (Subtype.ext (by simpa using h))) hc₁ (mem_sup_right (d.x₁_mem_M _))
+      (fun h => hβi (Subtype.ext (by simpa using h))) hc₁ (Subgroup.mem_sup_right (d.x₁_mem_M _))
   have hU₃ : d.U₃ ≤ ⁅K, K⁆ := by
     rintro _ ⟨a, rfl⟩
     exact mem_commutator_of_conj_eq d.x₃_add hbK
       (fun h => hβ' (Subtype.ext (by simpa using h))) hc₃
-      (mem_sup_right (d.F_le_M (d.x₃_mem_F _)))
+      (Subgroup.mem_sup_right (d.F_le_M (d.x₃_mem_F _)))
   have hU₂ : d.U₂ ≤ ⁅K, K⁆ := by
     rintro _ ⟨a, rfl⟩
     exact mem_commutator_of_conj_eq d.x₂_add hbK hβ2 hc₂
-      (mem_sup_left (d.x₂_mem_leviLong _))
+      (Subgroup.mem_sup_left (d.x₂_mem_leviLong _))
   have hW : d.W ≤ ⁅K, K⁆ := by
     rw [← d.commutator_M_eq]
     exact commutator_mono le_sup_right le_sup_right
@@ -367,8 +346,8 @@ theorem leviLong_sup_M_perfect (hq : 4 ≤ q) :
     · rw [Set.mem_singleton_iff] at hg
       subst hg
       have hx : d.x₂ 1 ∈ ⁅K, K⁆ := hU₂ (d.x₂_mem_U₂ 1)
-      have hvK : d.v ∈ K := mem_sup_left d.v_mem_leviLong
-      have hx2K : d.x₂ 1 ∈ K := mem_sup_left (d.x₂_mem_leviLong 1)
+      have hvK : d.v ∈ K := Subgroup.mem_sup_left d.v_mem_leviLong
+      have hx2K : d.x₂ 1 ∈ K := Subgroup.mem_sup_left (d.x₂_mem_leviLong 1)
       have hc : ⁅d.v, d.x₂ 1⁆ ∈ ⁅K, K⁆ := commutator_mem_commutator hvK hx2K
       have h2 : d.v * d.x₂ 1 * d.v ∈ ⁅K, K⁆ := by
         have e : d.v * d.x₂ 1 * d.v = ⁅d.v, d.x₂ 1⁆ * d.x₂ 1 := by
@@ -449,10 +428,10 @@ theorem conj_eq_of_delta {A : Subgroup G} (hc : ⁅A, Aᵍ[t]⁆ = ⊥) (a : A) 
 theorem dg_conj {A : Subgroup G} (hc : ⁅A, Aᵍ[t]⁆ = ⊥) (a : A) (T : Subgroup G) :
     dg A hc (Tᵍ[(a : G)]) = (dg A hc T)ᵍ[(diagonalHom A t hc a : G)] := by
   ext y
-  rw [mem_conjSub_iff, mem_dg_iff, mem_dg_iff]
+  rw [mem_conjMap, mem_dg_iff, mem_dg_iff]
   constructor
   · rintro ⟨x, hxA, hxT, rfl⟩
-    rw [mem_conjSub_iff] at hxT
+    rw [mem_conjMap] at hxT
     refine ⟨a * x * a⁻¹, mul_mem (mul_mem a.2 hxA) (inv_mem a.2), hxT, ?_⟩
     have h : diagonalHom A t hc (a * ⟨x, hxA⟩ * a⁻¹) =
         diagonalHom A t hc a * diagonalHom A t hc ⟨x, hxA⟩ * (diagonalHom A t hc a)⁻¹ := by
@@ -460,7 +439,7 @@ theorem dg_conj {A : Subgroup G} (hc : ⁅A, Aᵍ[t]⁆ = ⊥) (a : A) (T : Subg
     exact h
   · rintro ⟨z, hzA, hzT, hz⟩
     refine ⟨(a : G)⁻¹ * z * a, mul_mem (mul_mem (inv_mem a.2) hzA) a.2, ?_, ?_⟩
-    · rw [mem_conjSub_iff]
+    · rw [mem_conjMap]
       have e : (a : G) * ((a : G)⁻¹ * z * a) * (a : G)⁻¹ = z := by group
       rw [e]
       exact hzT
@@ -523,7 +502,7 @@ theorem u_mem_cLV (d : TrialityD4Data L q) : uG d ∈ cLV d :=
 
 omit [Finite G] in
 theorem v_mem_lvM (d : TrialityD4Data L q) : vG d ∈ lvM d :=
-  ⟨d.v, mem_sup_left d.v_mem_leviLong, rfl⟩
+  ⟨d.v, Subgroup.mem_sup_left d.v_mem_leviLong, rfl⟩
 
 omit [Finite G] in
 theorem mem_hat_iff {T : Subgroup G} {y : G} :
@@ -619,15 +598,6 @@ theorem comm_sup_left_eq_bot {A A' B : Subgroup G} (h₁ : ⁅A, B⁆ = ⊥) (h�
     ⁅A ⊔ A', B⁆ = ⊥ := by
   rw [commutator_eq_bot_iff_le_centralizer] at h₁ h₂ ⊢
   exact sup_le h₁ h₂
-
-theorem comm_sup_right_eq_bot {A B B' : Subgroup G} (h₁ : ⁅A, B⁆ = ⊥) (h₂ : ⁅A, B'⁆ = ⊥) :
-    ⁅A, B ⊔ B'⁆ = ⊥ := by
-  rw [commutator_comm] at h₁ h₂ ⊢
-  exact comm_sup_left_eq_bot h₁ h₂
-
-theorem comm_sup_sup_eq_bot {A A' B B' : Subgroup G} (h₁ : ⁅A, B⁆ = ⊥) (h₂ : ⁅A, B'⁆ = ⊥)
-    (h₃ : ⁅A', B⁆ = ⊥) (h₄ : ⁅A', B'⁆ = ⊥) : ⁅A ⊔ A', B ⊔ B'⁆ = ⊥ :=
-  comm_sup_left_eq_bot (comm_sup_right_eq_bot h₁ h₂) (comm_sup_right_eq_bot h₃ h₄)
 
 end Comm
 
@@ -737,12 +707,12 @@ theorem I3_paths {d : TrialityD4Data L q} (X : DiagonalPair d t) (_htt : t * t =
         X.hat (d.U₁.map L.subtype) := by
       have h : (((((X.hat (d.U₁.map L.subtype))ᵍ[vG d])ᵍ[uG d])ᵍ[vG d])ᵍ[uG d])ᵍ[vG d] =
           X.hat (d.U₁.map L.subtype) := by rw [p1, p2, p3, p4, p5]
-      simpa only [ProductCommuteAux.conjSub_conjSub] using h
-    have h6 := ProductCommuteAux.conjSub_mono (A := (X.hat (d.U₁.map L.subtype)))
+      simpa only [conjg_conjg] using h
+    have h6 := conjg_mono (Q := (X.hat (d.U₁.map L.subtype)))
       (ProductCommuteAux.hat_le X _) (vG d * uG d * vG d * uG d * vG d)
     rw [h5] at h6
-    have h7 := ProductCommuteAux.conjSub_mono h6 (uG d)
-    rw [ProductCommuteAux.conjSub_conjSub] at h7
+    have h7 := conjg_mono h6 (uG d)
+    rw [conjg_conjg] at h7
     have e : vG d * uG d * vG d * uG d * vG d * uG d = (uG d * vG d) ^ 3 := by
       rw [hw]
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -751,23 +721,23 @@ theorem I3_paths {d : TrialityD4Data L q} (X : DiagonalPair d t) (_htt : t * t =
   · have hW : (X.hat (d.U₆.map L.subtype))ᵍ[uG d * vG d * uG d] = X.hat (d.U₂.map L.subtype) := by
       have h : (((X.hat (d.U₆.map L.subtype))ᵍ[uG d])ᵍ[vG d])ᵍ[uG d] =
           X.hat (d.U₂.map L.subtype) := by rw [q1, q2, q3]
-      simpa only [ProductCommuteAux.conjSub_conjSub] using h
+      simpa only [conjg_conjg] using h
     have huvu : (uG d * vG d * uG d) * (uG d * vG d * uG d) = 1 := by
       calc (uG d * vG d * uG d) * (uG d * vG d * uG d)
           = uG d * vG d * (uG d * uG d) * vG d * uG d := by group
         _ = uG d * (vG d * vG d) * uG d := by rw [hu, mul_one]; group
         _ = 1 := by rw [hv, mul_one, hu]
     have h1 : X.hat (d.U₆.map L.subtype) ≤ X.P₀ᵍ[uG d * vG d * uG d] := by
-      have h2 := ProductCommuteAux.conjSub_mono (ProductCommuteAux.hat_le X (d.U₂.map L.subtype))
+      have h2 := conjg_mono (ProductCommuteAux.hat_le X (d.U₂.map L.subtype))
         (uG d * vG d * uG d)
-      rw [← hW, ProductCommuteAux.conjSub_conjSub, huvu, ProductCommuteAux.conjSub_one] at h2
+      rw [← hW, conjg_conjg, huvu, conjg_one] at h2
       exact h2
-    have h3 := ProductCommuteAux.conjSub_mono h1 (vG d * uG d * vG d)
-    rw [ProductCommuteAux.conjSub_conjSub] at h3
+    have h3 := conjg_mono h1 (vG d * uG d * vG d)
+    rw [conjg_conjg] at h3
     have e : uG d * vG d * uG d * (vG d * uG d * vG d) = (uG d * vG d) ^ 3 := by
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     rw [e] at h3
-    simpa only [ProductCommuteAux.conjSub_conjSub] using h3
+    simpa only [conjg_conjg] using h3
 
 omit [Finite G] in
 theorem I4_factorizations {d : TrialityD4Data L q} (X : DiagonalPair d t) (htt : t * t = 1)
@@ -848,35 +818,35 @@ theorem I5_commute {d : TrialityD4Data L q} (X : DiagonalPair d t) (htt : t * t 
         ProductCommuteAux.lvM_eq d]
     exact ProductCommuteAux.eq_of_dg_eq X.injective₂ le_rfl (sup_le X.le₂ hPv) (e1.trans e2.symm)
   have hP₁ : ⁅X.P₀, X.P₀ᵍ[t]⁆ = ⊥ :=
-    ProductCommuteAux.comm_eq_bot_of_le X.le₁ (ProductCommuteAux.conjSub_mono X.le₁ t) X.comm₁
+    ProductCommuteAux.comm_eq_bot_of_le X.le₁ (conjg_mono X.le₁ t) X.comm₁
   have hP₂ : ⁅X.P₀, (X.P₀ᵍ[vG d])ᵍ[t]⁆ = ⊥ :=
-    ProductCommuteAux.comm_eq_bot_of_le X.le₂ (ProductCommuteAux.conjSub_mono hPv t) X.comm₂
+    ProductCommuteAux.comm_eq_bot_of_le X.le₂ (conjg_mono hPv t) X.comm₂
   have hP₃ : ⁅X.P₀ᵍ[uG d], X.P₀ᵍ[t]⁆ = ⊥ :=
-    ProductCommuteAux.comm_eq_bot_of_le hPu (ProductCommuteAux.conjSub_mono X.le₁ t) X.comm₁
+    ProductCommuteAux.comm_eq_bot_of_le hPu (conjg_mono X.le₁ t) X.comm₁
   have hwL : (uG d * vG d) ^ 3 ∈ L := Subgroup.pow_mem L (mul_mem d.u.2 d.v.2) 3
   have hwt : (uG d * vG d) ^ 3 * t = t * (uG d * vG d) ^ 3 := mem_centralizer_iff.1 htL _ hwL
   have hP₄ : ⁅X.P₀ᵍ[uG d], (X.P₀ᵍ[vG d])ᵍ[t]⁆ = ⊥ := by
     rw [hI4a, hI4b, ProductCommuteAux.conjSub_sup]
     have hM₀ : X.hat (d.M.map L.subtype) ≤ X.A₁ := (ProductCommuteAux.hat_le X _).trans X.le₁
     have hD₀ : X.hat (d.D.map L.subtype) ≤ X.A₁ := (ProductCommuteAux.hat_le X _).trans X.le₁
-    refine ProductCommuteAux.comm_sup_sup_eq_bot ?_ ?_ ?_ ?_
-    · exact ProductCommuteAux.comm_eq_bot_of_le hÛA (ProductCommuteAux.conjSub_mono hM₀ t)
+    refine commutator_sup_sup_eq_bot ?_ ?_ ?_ ?_
+    · exact ProductCommuteAux.comm_eq_bot_of_le hÛA (conjg_mono hM₀ t)
         X.comm₁
     · have h1 : (((((X.hat (d.U₆.map L.subtype))ᵍ[vG d])ᵍ[uG d])ᵍ[vG d])ᵍ[t]) ≤
           (X.P₀ᵍ[t])ᵍ[(uG d * vG d) ^ 3] := by
         have h2 : (X.P₀ᵍ[(uG d * vG d) ^ 3])ᵍ[t] = (X.P₀ᵍ[t])ᵍ[(uG d * vG d) ^ 3] := by
-          rw [ProductCommuteAux.conjSub_conjSub, ProductCommuteAux.conjSub_conjSub, hwt]
-        exact (ProductCommuteAux.conjSub_mono hŴ t).trans h2.le
+          rw [conjg_conjg, conjg_conjg, hwt]
+        exact (conjg_mono hŴ t).trans h2.le
       have h4 : ⁅X.P₀ᵍ[(uG d * vG d) ^ 3], (X.P₀ᵍ[t])ᵍ[(uG d * vG d) ^ 3]⁆ = ⊥ := by
         rw [ProductCommuteAux.commutator_conjSub, hP₁, ProductCommuteAux.conjSub_bot]
       exact ProductCommuteAux.comm_eq_bot_of_le hÛ₁ h1 h4
-    · exact ProductCommuteAux.comm_eq_bot_of_le hD₀ (ProductCommuteAux.conjSub_mono hM₀ t)
+    · exact ProductCommuteAux.comm_eq_bot_of_le hD₀ (conjg_mono hM₀ t)
         X.comm₁
     · exact ProductCommuteAux.comm_eq_bot_of_le ((ProductCommuteAux.hat_le X _).trans X.le₂)
-        (ProductCommuteAux.conjSub_mono hŴA t) X.comm₂
+        (conjg_mono hŴA t) X.comm₂
   have h2 : ⁅X.A₁, X.A₂ᵍ[t]⁆ = ⊥ := by
     rw [hA₁, hA₂, ProductCommuteAux.conjSub_sup]
-    exact ProductCommuteAux.comm_sup_sup_eq_bot hP₁ hP₂ hP₃ hP₄
+    exact commutator_sup_sup_eq_bot hP₁ hP₂ hP₃ hP₄
   refine ⟨h2, ?_⟩
   have h3 : ⁅X.A₁, X.A₂ᵍ[t]⁆ᵍ[t] = (⊥ : Subgroup G)ᵍ[t] := by rw [h2]
   rw [← ProductCommuteAux.commutator_conjSub, ProductCommuteAux.conjSub_bot,

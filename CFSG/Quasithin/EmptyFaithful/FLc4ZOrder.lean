@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.FLc3Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,27 +12,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
-
-theorem exists_mul_of_mem_sup_comm4 {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := (h a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)).symm }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -50,7 +30,7 @@ theorem input15129ZOrder_holds : Input15129ZOrder := by
   have hZ12 : ∀ z ∈ quasithinOmegaOneCenter T, ∃ a ∈ Z₁, ∃ b ∈ Z₂, z = a * b := by
     intro z hz
     have : z ∈ Z₁ ⊔ Z₂ := hS.vE_sup.2 hz
-    exact exists_mul_of_mem_sup_comm4 hcomm this
+    exact exists_mul_of_mem_sup_of_comm hcomm this
   choose a ha b hb hzab using hZ12
   choose u hu hcu using hF.decomp
   have hZ1cent : ∀ x ∈ Z₁, ∀ l ∈ L, l * x = x * l := fun x hx l hl =>

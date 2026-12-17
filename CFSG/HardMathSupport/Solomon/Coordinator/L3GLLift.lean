@@ -27,7 +27,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.GH74.Statements
 import CFSG.LieType.Simplicity.Classical
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -42,6 +41,9 @@ import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
 import CFSG.Quasithin.H13.StatementsL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -68,12 +70,12 @@ theorem l3gl_transport {Y P : Type*} [Group Y] [Group P] (e : Y ≃* P) {D H : S
   · rintro _ ⟨x, rfl⟩
     refine ⟨MulAut.conj (e.symm x), hH ⟨_, rfl⟩, ?_⟩
     change MulAut.congr e (MulAut.conj (e.symm x)) = MulAut.conj x
-    rw [CFSG.HardMathSupport.Timmesfeld.Balance.congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   · rw [localDeltaIn_map_mulEquiv]
     exact fun h => hne ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.congr e).injective).1 h)
   · rintro _ ⟨d, hd, rfl⟩
     change MulAut.congr e d * MulAut.conj (e y) = MulAut.conj (e y) * MulAut.congr e d
-    rw [← CFSG.HardMathSupport.Timmesfeld.Balance.congr_conj_apply, ← map_mul, ← map_mul, hy d hd]
+    rw [← congr_conj_eq, ← map_mul, ← map_mul, hy d hd]
 
 theorem l3gl_lift_L {Y : Type} [Group Y] {F : Type} [Field F] [Finite F]
     (θ : Y ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 3 F)) {D H : Subgroup (MulAut Y)} (hD : IsEkIn 3 2 ⊤ D)

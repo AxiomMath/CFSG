@@ -13,6 +13,7 @@ public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Quasithin.EmptyFaithful.F112HypW
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -27,7 +28,7 @@ private theorem eq_top_of_normal_odd_index_of_simple_quotient
     (hH2 : IsPGroup 2 H) (hsimple : IsSimpleGroup (L ⧸ H))
     (heven : Even (Nat.card (L ⧸ H)))
     {N : Subgroup L} (hN : N.Normal) (hodd : Odd N.index) : N = ⊤ := by
-  have hHN : H ≤ N := CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hodd hH2
+  have hHN : H ≤ N := ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hodd hH2
   have hNbar : (N.map (QuotientGroup.mk' H)).Normal :=
     hN.map (QuotientGroup.mk' H) (QuotientGroup.mk'_surjective H)
   have hker : (QuotientGroup.mk' H).ker ≤ N := by
@@ -71,7 +72,7 @@ theorem eq_top_of_normal_odd_index_of_isL2Quot {L : Type} [Group L] [Finite L] {
   have hsimple : IsSimpleGroup (oTwoQuot L) :=
     CFSG.CGT.Timmesfeld75.isSimpleGroup_of_psl2 hf e
   have heven : Even (Nat.card (oTwoQuot L)) := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by omega : f ≠ 0)]
+    rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega : f ≠ 0)]
     exact (Even.pow_of_ne_zero (by norm_num : Even 2) (by omega)).mul_right _
   intro N hN hodd
   exact eq_top_of_normal_odd_index_of_simple_quotient (pCore_isPGroup (G := L) (p := 2))
@@ -112,7 +113,7 @@ private theorem odd_index_comap {D : Type} [Group D] [Finite D]
     (K : Subgroup ↥M) (hK : K = (I.subgroupOf (Mbar ⊓ autStab P)).comap φ.toMonoidHom) :
     Odd K.index := by
   classical
-  have : Finite (MulAut D) := CFSG.Quasithin.H13.F431.finite_mulAut_of_finite
+  have : Finite (MulAut D) := ggIE_finite_mulAut
   have hIle : I ≤ Mbar ⊓ autStab P := by
     rw [hI]
     exact inf_le_inf hinn le_rfl
@@ -231,12 +232,12 @@ private theorem eq_inf_autStab_left {D : Type} [Group D] [Finite D] {G : Type} [
   have hI1normal : (I1.subgroupOf E.N1).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact ⟨(S1421QA18.normal_conj_range).conj_mem n.1 hn.1 g.1,
+    exact ⟨(conj_range_normal).conj_mem n.1 hn.1 g.1,
       (autStab E.P1).mul_mem ((autStab E.P1).mul_mem g.2.2 hn.2) ((autStab E.P1).inv_mem g.2.2)⟩
   have hI2normal : (I2.subgroupOf E.N2).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact ⟨(S1421QA18.normal_conj_range).conj_mem n.1 hn.1 g.1,
+    exact ⟨(conj_range_normal).conj_mem n.1 hn.1 g.1,
       (autStab E.P2).mul_mem ((autStab E.P2).mul_mem g.2.2 hn.2) ((autStab E.P2).inv_mem g.2.2)⟩
   have hK1normal : K1.Normal := hI1normal.comap E.phi1.toMonoidHom
   have hK2normal : K2.Normal := hI2normal.comap E.phi2.toMonoidHom
@@ -260,7 +261,7 @@ private theorem eq_inf_autStab_left {D : Type} [Group D] [Finite D] {G : Type} [
     (le_sup_right : S ≤ bigB L1 L2 S).trans (le_sup_right : bigB L1 L2 S ≤ M1)
   have hSK1 : S.subgroupOf M1 ≤ K1 :=
     letI : K1.Normal := hK1normal
-    CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hK1odd
+    ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hK1odd
       (hSyl1.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSleM1).symm)
   have hB1K1 : (borelOf L1 S).subgroupOf M1 ≤ K1 := by
     intro x hx
@@ -365,12 +366,12 @@ private theorem eq_inf_autStab_right {D : Type} [Group D] [Finite D] {G : Type} 
   have hI1normal : (I1.subgroupOf E.N1).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact ⟨(S1421QA18.normal_conj_range).conj_mem n.1 hn.1 g.1,
+    exact ⟨(conj_range_normal).conj_mem n.1 hn.1 g.1,
       (autStab E.P1).mul_mem ((autStab E.P1).mul_mem g.2.2 hn.2) ((autStab E.P1).inv_mem g.2.2)⟩
   have hI2normal : (I2.subgroupOf E.N2).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact ⟨(S1421QA18.normal_conj_range).conj_mem n.1 hn.1 g.1,
+    exact ⟨(conj_range_normal).conj_mem n.1 hn.1 g.1,
       (autStab E.P2).mul_mem ((autStab E.P2).mul_mem g.2.2 hn.2) ((autStab E.P2).inv_mem g.2.2)⟩
   have hK1normal : K1.Normal := hI1normal.comap E.phi1.toMonoidHom
   have hK2normal : K2.Normal := hI2normal.comap E.phi2.toMonoidHom
@@ -394,7 +395,7 @@ private theorem eq_inf_autStab_right {D : Type} [Group D] [Finite D] {G : Type} 
     (le_sup_right : S ≤ bigB L1 L2 S).trans (le_sup_right : bigB L1 L2 S ≤ M2)
   have hSK2 : S.subgroupOf M2 ≤ K2 :=
     letI : K2.Normal := hK2normal
-    CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hK2odd
+    ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hK2odd
       (hSyl2.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSleM2).symm)
   have hB2K2 : (borelOf L2 S).subgroupOf M2 ≤ K2 := by
     intro x hx

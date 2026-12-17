@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47Rank3
 import CFSG.RankThree.SubgroupLists.TwoRankPSUThree
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,7 +26,7 @@ theorem commutator_eq_bot_of_card_le_four {Γ : Type} [Group Γ] [Finite Γ] {V 
   have hsol : Group.IsSolvable (MulAut ↥V) :=
     CFSG.ComponentClassification.AS81.Qbar.isSolvable_mulAut_of_card_le_four hV
   have hrange : ψ.range = ⊥ := by
-    refine C41Pf.eq_bot_of_perfect_of_isSolvable ?_ ?_
+    refine AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable ?_ ?_
     · rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
       congr 1
       apply Subgroup.map_injective M₀.subtype_injective

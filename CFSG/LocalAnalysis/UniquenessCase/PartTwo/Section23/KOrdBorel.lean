@@ -13,7 +13,7 @@ open KOB
 theorem kOrdBorel_holds : KOrdBorel := by
   intro X _ _ m hm hX r hr hr3 hrm hrq S θ hθ hS
   have hr2 : r ≠ 2 := by omega
-  have hrq1 : ¬ r ∣ 2 ^ m - 1 := fun h => hrq (h.trans (two_pow_sub_one_dvd m))
+  have hrq1 : ¬ r ∣ 2 ^ m - 1 := fun h => hrq (h.trans (two_pow_sub_one_dvd_two_pow_two_mul_sub_one m))
   have hr2m : ¬ r ∣ 2 * m := by
     intro h
     rcases (Nat.Prime.dvd_mul hr).1 h with h2 | h2
@@ -30,9 +30,9 @@ theorem kOrdBorel_holds : KOrdBorel := by
   · exact kob_Sz hSz hr hr2 hrm hrq1 S hθ hS
   · exact kob_L2 hL2 hr hr2 hrm hrq1 S hθ hS
   · exact eq_one_of_bar hq
-      (fun σ T hσ hT => kob_U3 hU (center_quotient_eq_bot hq) hr hr2 hr6m hrq T hσ hT) S hθ hS
+      (fun σ T hσ hT => kob_U3 hU (GLTheoremA.Y10F.center_centerQuot_eq_bot hq) hr hr2 hr6m hrq T hσ hT) S hθ hS
   · exact eq_one_of_bar hq
-      (fun σ T hσ hT => kob_L3 hL (center_quotient_eq_bot hq) hr hr2 hr6m hrq1 T hσ hT) S hθ hS
+      (fun σ T hσ hT => kob_L3 hL (GLTheoremA.Y10F.center_centerQuot_eq_bot hq) hr hr2 hr6m hrq1 T hσ hT) S hθ hS
   · exact kob_Sp4 hSp4 hr hr2 hr2m hrq1 S hθ hS
   · exact kob_Omega hO (by omega) hr hr2 hr2m hrq S hθ hS
 

@@ -43,32 +43,19 @@ theorem kindG2_of_isCoord [Finite K] [CharP K 2] (hn : 2 ≤ n) (hK : Nat.card K
     {π : ↥⁅quasithinG2 K, quasithinG2 K⁆ →* ↥(autOn L V)} {f : ↥V → (Ix3 → K)}
     (hf : KGNat.IsCoord (G2Q8.lmG K) (autOn L V)
       ((Subgroup.centralizer (L : Set G)).subgroupOf V) π f) : KindG2 L V n := by
-  obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have hb : Function.Bijective π := by
     have h1 := (G2Q8.rhoG_bijective hf hc0 hc1).comp
-      (MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1)).bijective
+      (MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1)).bijective
     exact h1
   exact ⟨K, inferInstance, inferInstance, hK, ⟨(MulEquiv.ofBijective π hb).symm⟩⟩
 
 end Kinds
 
-theorem mem_centralizer_of_conjV_eq_one {x : G} (hxV : x ∈ Subgroup.normalizer (V : Set G))
-    (h : SecA.conjV V x hxV = 1) : x ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have h1 := congrArg (fun τ : MulAut ↥V => ((τ ⟨v, hv⟩ : ↥V) : G)) h
-  simp only [SecA.conjV_apply_coe, MulAut.one_apply] at h1
-  calc v * x = x * v * x⁻¹ * x := by rw [h1]
-    _ = x * v := by group
-
 variable [IsMulCommutative ↥V]
 
-theorem commV_autOn_top (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hVL : ⁅V, L⁆ = V) :
-    commV (autOn L V) = ⊤ := by
-  rw [Ch10.SecA.commV_autOn_eq hLV, hVL, Subgroup.subgroupOf_self]
-
 theorem cV_le_fixV : (Subgroup.centralizer (L : Set G)).subgroupOf V ≤ fixV (autOn L V) :=
-  fun z hz h hh => SecA.autOn_fixes_cV h hh z hz
+  fun z hz h hh => K7.fix_of_autOn h hh z hz
 
 theorem mem_centralizer_of_sl3 (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hVL : ⁅V, L⁆ = V)
     {π : ↥(StatedSL 3 K) →* ↥(autOn L V)} {f : ↥V → (Fin 3 → K)}
@@ -76,7 +63,7 @@ theorem mem_centralizer_of_sl3 (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hV
       ((Subgroup.centralizer (L : Set G)).subgroupOf V) π f)
     {x : G} (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (hx : ∀ v, f (SecA.conjV V x hxV v) = f v) : x ∈ Subgroup.centralizer (V : Set G) := by
-  refine mem_centralizer_of_conjV_eq_one hxV (KGNat.eq_one_of_commV (commV_autOn_top hLV hVL)
+  refine SecF.O3CX.mem_centralizer_of_conjV_eq_one hxV (KGNat.eq_one_of_commV (commV_autOn_top hLV hVL)
     (KGNat.commute_of_trivial_mod hf (fun _ hh => G2Q8.conjV_mul_conjV_inv_mem hxL hxV hh) hx)
     fun w => cV_le_fixV ((hf.ker _).mp ?_))
   rw [hf.map_mul_inv, hx, sub_self]
@@ -87,8 +74,8 @@ theorem mem_centralizer_of_sp4 (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hV
       ((Subgroup.centralizer (L : Set G)).subgroupOf V) π f)
     {x : G} (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (hx : ∀ v, f (SecA.conjV V x hxV v) = f v) : x ∈ Subgroup.centralizer (V : Set G) :=
-  mem_centralizer_of_conjV_eq_one hxV (K7.eq_one_of_modZ hf
-    (fun h hh z hz => SecA.autOn_fixes_cV h hh z hz) (commV_autOn_top hLV hVL)
+  SecF.O3CX.mem_centralizer_of_conjV_eq_one hxV (K7.eq_one_of_modZ hf
+    (fun h hh z hz => K7.fix_of_autOn h hh z hz) (commV_autOn_top hLV hVL)
     (fun _ hh => G2Q8.conjV_mul_conjV_inv_mem hxL hxV hh) hx)
 
 theorem mem_centralizer_of_g2 [CharP K 2] (hLV : L ≤ Subgroup.normalizer (V : Set G))
@@ -99,22 +86,17 @@ theorem mem_centralizer_of_g2 [CharP K 2] (hLV : L ≤ Subgroup.normalizer (V : 
     (hc1 : c₀ ≠ 1) {x : G} (hxV : x ∈ Subgroup.normalizer (V : Set G))
     (hxL : x ∈ Subgroup.normalizer (L : Set G)) (hx : ∀ v, f (SecA.conjV V x hxV v) = f v) :
     x ∈ Subgroup.centralizer (V : Set G) := by
-  refine mem_centralizer_of_conjV_eq_one hxV (KGNat.eq_one_of_commV (commV_autOn_top hLV hVL)
+  refine SecF.O3CX.mem_centralizer_of_conjV_eq_one hxV (KGNat.eq_one_of_commV (commV_autOn_top hLV hVL)
     (G2Q8.commute_of_trivial_modG hf hc0 hc1
       (fun _ hh => G2Q8.conjV_mul_conjV_inv_mem hxL hxV hh) hx)
     fun w => cV_le_fixV ((hf.ker _).mp ?_))
   rw [hf.map_mul_inv, hx, sub_self]
 
-omit [IsMulCommutative ↥V] in
-theorem mem_fixV_zpowers {W : Type*} [CommGroup W] {τ : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers τ) ↔ τ w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem inf_centralizer_subgroupOf {x : G} (hxV : x ∈ Subgroup.normalizer (V : Set G)) :
     (V ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf V =
       fixV (Subgroup.zpowers (SecA.conjV V x hxV)) := by
   ext v
-  rw [Subgroup.mem_subgroupOf, mem_fixV_zpowers, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
+  rw [Subgroup.mem_subgroupOf, mem_fixV_zpowers_iff_apply, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   constructor
   · rintro ⟨-, h⟩
     apply Subtype.ext

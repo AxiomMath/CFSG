@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71PSU3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_pow_eq_mul_inv_of_pow_form {C : Type*} [CommGroup C] [Finite C] [
   have hHcard : Nat.card (powMonoidHom n : C →* C).range = N / d :=
     IsCyclic.card_powMonoidHom_range C n
   have hmem : a * (f a)⁻¹ ∈ (powMonoidHom n : C →* C).range := by
-    refine mem_of_pow_card_eq_one_of_isCyclic (H := (powMonoidHom n : C →* C).range) ?_
+    refine mem_of_pow_card_eq_one (H := (powMonoidHom n : C →* C).range) ?_
     rw [hHcard]
     set t := a ^ (N / d) with ht
     have htd : t ^ d = 1 := by

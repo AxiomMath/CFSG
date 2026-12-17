@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOneAutomorphisms
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -15,33 +16,13 @@ universe u
 variable {G : Type u} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem normal_conjugation_kernel_eq_centralizer
-    (Q : Subgroup G) [Q.Normal] :
-    (MulAut.conjNormal : G →* MulAut Q).ker = Subgroup.centralizer (Q : Set G) := by
-  ext g
-  change MulAut.conjNormal g = 1 ↔ g ∈ Subgroup.centralizer (Q : Set G)
-  constructor
-  · intro hg
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro q hq
-    have hfixed := congrArg (fun f : MulAut Q => ((f ⟨q, hq⟩ : Q) : G)) hg
-    change g * q * g⁻¹ = q at hfixed
-    exact (mul_inv_eq_iff_eq_mul.mp hfixed).symm
-  · intro hg
-    apply MulEquiv.ext
-    intro q
-    apply Subtype.ext
-    change g * (q : G) * g⁻¹ = (q : G)
-    rw [← (Subgroup.mem_centralizer_iff.mp hg q q.property), mul_inv_cancel_right]
-
-omit [Finite G] in
 theorem solvable_of_self_centralizing_normal_subgroup
     (Q : Subgroup G) [Q.Normal] [Group.IsSolvable (MulAut Q)]
     (hcentralizer : Subgroup.centralizer (Q : Set G) ≤ Q) :
     Group.IsSolvable G := by
   let conjugation : G →* MulAut Q := MulAut.conjNormal
   have hkernelQ : conjugation.ker ≤ Q := by
-    rw [normal_conjugation_kernel_eq_centralizer]
+    rw [ker_conjNormal]
     exact hcentralizer
   let kernel := conjugation.ker
   let : Group.IsSolvable kernel := Group.isSolvable_of_comm (by
@@ -50,7 +31,7 @@ theorem solvable_of_self_centralizing_normal_subgroup
     have hb : (b : G) ∈ Subgroup.centralizer (Q : Set G) := by
       have := b.property
       change (b : G) ∈ (MulAut.conjNormal : G →* MulAut Q).ker at this
-      rwa [normal_conjugation_kernel_eq_centralizer] at this
+      rwa [ker_conjNormal] at this
     exact Subgroup.mem_centralizer_iff.mp hb (a : G) (hkernelQ a.property))
   apply Group.isSolvable_of_ker_le_range kernel.subtype conjugation
   rw [kernel.subtype_range]

@@ -132,9 +132,9 @@ theorem center3_of_pairData_cyclic3W
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => zcl_conj_mem (fun L hL => (conjAut_eq_map_conj q L) ▸ hperm q hqM L hL) hx
+    · exact fun hx => zcl_conj_mem (fun L hL => (B3.conjAut_eq_map_conj q L) ▸ hperm q hqM L hL) hx
     · intro hx
-      have := zcl_conj_mem (fun L hL => (conjAut_eq_map_conj q⁻¹ L) ▸
+      have := zcl_conj_mem (fun L hL => (B3.conjAut_eq_map_conj q⁻¹ L) ▸
         hperm q⁻¹ ((autI hU M).inv_mem hqM) L hL) hx
       simpa [mul_assoc] using this
   have hZW : zcl I ≤ autI hU W := by
@@ -173,7 +173,7 @@ theorem center3_of_pairData_cyclic3W
       intro x hx
       rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have hL' : L.map (MulAut.conj q).toMonoidHom ∈ I :=
-        (conjAut_eq_map_conj q L) ▸ hperm q hqM L hL
+        (B3.conjAut_eq_map_conj q L) ▸ hperm q hqM L hL
       have hL'out : ¬ r3 (L.map (MulAut.conj q).toMonoidHom) ≤ Q₂ := by
         intro hle'
         apply hLout

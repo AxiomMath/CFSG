@@ -93,18 +93,12 @@ theorem isLowerUni_longRootMatrix {i : Fin 4} (hi : Fin.rev i < i) (c : K) :
     simp only [longRootMatrix, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, ite_eq_right h2]
     simp
 
-theorem exists_norm_of_fixed (hK : Nat.card K = (2 ^ n) ^ 2) {x : K}
-    (hx : unitaryInvolution K 2 n x = x) : ∃ a : K, unitaryInvolution K 2 n a * a = x := by
-  by_cases h0 : x = 0
-  · exact ⟨0, by rw [h0, map_zero, zero_mul]⟩
-  · exact CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hK hx h0
-
 theorem upperU_sup_lowerU_eq_top (hK : Nat.card K = (2 ^ n) ^ 2) :
     UpperU K n ⊔ LowerU K n = ⊤ := by
   have hσ := unitaryInvolution_involutive hK
   refine eq_top_of_rootElements_le (σ := unitaryInvolution K 2 n) hσ
     ⟨1, one_ne_zero, ?_⟩ (fun x hx => CFSG.LieType.BorelTits.exists_add_unitaryInvolution_eq hK hx)
-    (fun x hx => exists_norm_of_fixed hK hx) (by norm_num) (UpperU K n ⊔ LowerU K n) ?_ ?_ ?_
+    (fun x hx => Cooperstein.Coordinator.LieInput.su_exists_norm_eq hK hx) (by norm_num) (UpperU K n ⊔ LowerU K n) ?_ ?_ ?_
   · rw [map_one]
     exact CharTwo.add_self_eq_zero 1
   · intro i j hij hi hj hji c

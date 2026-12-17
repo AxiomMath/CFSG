@@ -7,6 +7,7 @@ import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K331Basic
 public import CFSG.Quasithin.Vol2.KGFactSporLatInputs
+import Certificates.Kernel.M22Dc.O2
 
 public section
 
@@ -30,7 +31,7 @@ theorem k331Idx_m22
   obtain ⟨b⟩ := hbr
   intro L _ _ hs _ ⟨e⟩
   refine k331At_of_overgroups hs fun T Y hT hTY hY => ?_
-  rcases CFSG.Quasithin.H13.KGSporLat.m22_overgroups ⟨e.trans b.symm⟩ hT hTY with
+  rcases KD.M22Dc.m22K_overgroups ⟨e.trans b.symm⟩ hT hTY with
     h | ⟨m, hm, hc, -⟩
   · exact absurd h hY
   · simp only [CFSG.Quasithin.H13.KGSporLat.m22Mems, List.mem_cons, List.not_mem_nil,

@@ -18,7 +18,6 @@ public import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Competitor
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.LocalAnalysis.StronglyEmbedded.PSubgroups
@@ -87,7 +86,7 @@ theorem three_mem_piSet_of_subset_mul {A J : Subgroup G}
     have hae : a = o⁻¹ * (x : G) := by rw [← hoa]; group
     rw [hae]
     exact J.mul_mem (J.inv_mem hoJ) x.2
-  have hoP : (⟨o, hoJ⟩ : ↥J) ∈ CFSG.pCore 2 ↥J := (CFSG.mem_openPCoreOf_iff _).mp ho
+  have hoP : (⟨o, hoJ⟩ : ↥J) ∈ CFSG.pCore 2 ↥J := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ho
   have hmk : (QuotientGroup.mk (⟨a, haJ⟩ : ↥J) : Bar2 J) = QuotientGroup.mk x := by
     have hxe : x = ⟨o, hoJ⟩ * ⟨a, haJ⟩ := Subtype.ext hoa.symm
     rw [hxe, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr hoP, one_mul]
@@ -95,7 +94,7 @@ theorem three_mem_piSet_of_subset_mul {A J : Subgroup G}
     have h1 : (QuotientGroup.mk ((⟨a, haJ⟩ : ↥J) ^ 3) : Bar2 J) = 1 := by
       rw [QuotientGroup.mk_pow, hmk, ← hxb, pow_orderOf_eq_one]
     have h2 : (⟨a, haJ⟩ : ↥J) ^ 3 ∈ CFSG.pCore 2 ↥J := (QuotientGroup.eq_one_iff _).mp h1
-    have h3 := (CFSG.mem_openPCoreOf_iff ((⟨a, haJ⟩ : ↥J) ^ 3)).mpr h2
+    have h3 := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ((⟨a, haJ⟩ : ↥J) ^ 3)).mpr h2
     simpa using h3
   have hcop : Nat.Coprime (Nat.card A) (Nat.card (pCoreOf 2 J)) := by
     obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) J).exists_card_eq
@@ -122,7 +121,7 @@ theorem jzero_le_and_normal (M Dsub : Subgroup G) :
     S17.oUpperTwo (Opp 2 (Dsub ⊓ M)) ≤ Dsub ⊓ M ∧
       ((S17.oUpperTwo (Opp 2 (Dsub ⊓ M))).subgroupOf (Dsub ⊓ M)).Normal := by
   have hle : S17.oUpperTwo (Opp 2 (Dsub ⊓ M)) ≤ Dsub ⊓ M :=
-    (S17.oUpperTwo_le _).trans (close16_opp_le 2 _)
+    (S17.oUpperTwo_le _).trans (F09.opp_le_self 2 _)
   refine ⟨hle, (Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 fun g hg => ?_⟩
   rw [S17.oUpperTwo_eq_closure, ← CFSG.GroupTheory.oddOrderClosure_eq_closure]
   exact CFSG.GroupTheory.normalizer_le_normalizer_oddOrderClosure _
@@ -198,7 +197,7 @@ theorem le_M_and_normalizer_le_M {D : Data G} {A E Q : Subgroup G}
   have hE : E ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M :=
     h123 E hEA hEel (by rw [hEcard]; norm_num)
   have hQM : Q ≤ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hE hEQ hQ
   exact ⟨hQM, CFSG.LocalAnalysis.RankThreeUC.normalizer_le_of_mem_uniqueSet D.maxLocal
     ⟨hQM, fun g hg => hE.2 g (hEQ.trans hg)⟩⟩
@@ -236,13 +235,13 @@ theorem exists_sylow_normalizer_le_barOfInter (D : Data G) {V₀ V : Subgroup G}
   set π : ↥Dsub →* Bar2 Dsub := QuotientGroup.mk' (CFSG.pCore 2 ↥Dsub) with hπ
   have hπO : ∀ z : ↥Dsub, π z = 1 ↔ (z : G) ∈ O := by
     intro z
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← CFSG.mem_openPCoreOf_iff]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   have hWC : W ≤ normalizer (C : Set G) := by
     intro w hw
     refine hnorm_of_le ?_
     rintro y ⟨c, hc, rfl⟩
-    obtain ⟨hcW, hcc⟩ := mem_centOverO2_iff.mp hc
-    refine mem_centOverO2_iff.mpr ⟨?_, fun l hl => ?_⟩
+    obtain ⟨hcW, hcc⟩ := UC410.mem_centOverO2_iff_uc410.mp hc
+    refine UC410.mem_centOverO2_iff_uc410.mpr ⟨?_, fun l hl => ?_⟩
     · change w * c * w⁻¹ ∈ W
       exact W.mul_mem (W.mul_mem hw hcW) (W.inv_mem hw)
     · change w * c * w⁻¹ * l * (w * c * w⁻¹)⁻¹ * l⁻¹ ∈ O
@@ -265,7 +264,7 @@ theorem exists_sylow_normalizer_le_barOfInter (D : Data G) {V₀ V : Subgroup G}
   have hWDC : W ≤ Dsub ⊔ C := sup_le le_sup_left hEDC
   have hDC : Dsub ⊓ C ≤ O := by
     intro d hd
-    obtain ⟨-, hdc⟩ := mem_centOverO2_iff.mp hd.2
+    obtain ⟨-, hdc⟩ := UC410.mem_centOverO2_iff_uc410.mp hd.2
     have hcen : π ⟨d, hd.1⟩ ∈ center (Bar2 Dsub) := by
       rw [Subgroup.mem_center_iff]
       intro z
@@ -282,7 +281,7 @@ theorem exists_sylow_normalizer_le_barOfInter (D : Data G) {V₀ V : Subgroup G}
     obtain ⟨k, hk⟩ := (hO2.to_le hDC).exists_card_eq
     rw [hk]
     exact Nat.Coprime.pow_right k (by decide)
-  obtain ⟨Q, hQsyl, hEQ⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge
+  obtain ⟨Q, hQsyl, hEQ⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge
     (p := 3) (le_sup_right : E ≤ W) (CFSG.Open.IsElemAbelian.isPGroup hEel)
   obtain ⟨hQW, hQ3, -⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hQsyl
   obtain ⟨hQM, hNQM⟩ :=
@@ -342,7 +341,7 @@ theorem exists_sylow_normalizer_le_barOfInter (D : Data G) {V₀ V : Subgroup G}
           rw [heq]
           exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp hb).1 hO'
         have hxc : (x : G) * c * (x : G)⁻¹ ∈ Q ⊔ O := by
-          obtain ⟨-, hcc⟩ := mem_centOverO2_iff.mp (C.inv_mem hc.2)
+          obtain ⟨-, hcc⟩ := UC410.mem_centOverO2_iff_uc410.mp (C.inv_mem hc.2)
           have h1 := hcc (x : G) x.2
           have heq : (x : G) * c * (x : G)⁻¹ =
               c * (c⁻¹ * (x : G) * c⁻¹⁻¹ * (x : G)⁻¹) := by group
@@ -357,7 +356,7 @@ theorem exists_sylow_normalizer_le_barOfInter (D : Data G) {V₀ V : Subgroup G}
         exact Subgroup.mem_sup_right
           ((Subgroup.mem_normalizer_iff.mp (hWO (hDW x.2)) o).mp ho)
     have hxM : (x : G) ∈ D.M := by
-      have hfr := uc22p22t_frattini_sup (q := 3) (H := normalizer (K : Set G)) (K := K) (S := Q)
+      have hfr := RankThreeUC.AGL81C.frattini_le_sup_normalizer (q := 3) (H := normalizer (K : Set G)) (K := K) (S := Q)
         Subgroup.le_normalizer le_rfl (hQsyl.of_le le_sup_left (sup_le hQW (hOD.trans hDW)))
       have hK_M : K ≤ D.M := sup_le hQM h.hO2
       exact (sup_le hK_M (inf_le_right.trans hNQM)) (hfr hxK)

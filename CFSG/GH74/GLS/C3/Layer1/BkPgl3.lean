@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.BkPgl2
 public import CFSG.GH74.GLS.C3.Layer1.BkIv10
 public import CFSG.GH74.GLS.C3.Layer1.BkL92
 public import CFSG.GH74.GLS.C3.Layer1.BkPglStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +38,7 @@ theorem b_prop91_PGL_of
       exact Or.inl rfl
   have hsK : IsSimpleGroup (kBar K) := Back.isSimpleGroup_of_hasL2Model hKq
   have hnK : ∃ a b : kBar K, a * b ≠ b * a :=
-    Back.nonab_of_quasisimple (TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2)
+    PumpCalc.exists_noncomm_of_isQuasisimple' (TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2)
   obtain ⟨θ, hθ⟩ : ∃ θ : kBar K ≃* kBar L, ∀ k : ↥K,
       θ (QuotientGroup.mk k) = QuotientGroup.mk (Subgroup.inclusion hh.K_le_L k) :=
     ⟨(QuotientGroup.quotientMulEquivOfEq (Setup91.ker_toLBar hh).symm).trans
@@ -131,7 +134,7 @@ theorem b_prop91_PGL_of
     exact hne1 (hmax.2 _ (lt_of_le_of_ne hle1 hne))
   obtain ⟨hR, hcomm, hPQ⟩ := hh.R_eq hsL hnL
   have hQ4 : Nat.card ↥Q = 4 := by
-    rw [← card_conjugate' Q g]
+    rw [← Stage1.Thm3.Sec8.conjugate_card Q g]
     exact hV4
   have hx2 : orderOf x = 2 := hh.orderOf_x
   have hx1 : x ≠ 1 := by
@@ -199,7 +202,7 @@ theorem b_prop91_PGL_of
   obtain ⟨z, hzX, hzM, hzv, hρz⟩ :=
     exists_lift_commute hLM hLn hyM hy2 hsL hnL hnotL hvM hv2 hvX hz₀X hz₀M hcomm'
   have hzN : z ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_commute fun r hr => ?_
+    refine normalizer_of_commute fun r hr => ?_
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hr
     have : Commute z v := hzv
     exact (this.zpow_right m).eq

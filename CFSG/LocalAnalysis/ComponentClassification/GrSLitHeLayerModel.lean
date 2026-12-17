@@ -51,7 +51,7 @@ theorem commutator_rho0_range_le :
   exact mem_subgroupOf.mp hmem
 
 theorem oddCore_t0 : pPrimeCore 2 ↥(centralizerIn heP (heGenPerm 0)) = ⊥ := by
-  rw [HeldFix.pPrimeCore_two_eq_oddCore]
+  rw [ClassicalInvolution.pPrimeCore_two_eq_oddCore]
   exact heInner0_oddCore card_heP_cent0
 
 theorem layer_t0 :
@@ -71,13 +71,13 @@ theorem layer_t0 :
     exact fun h => hne (le_bot_iff.mp h)
   have huniq : ∀ J, IsPComponent 2 J → J = N := fun J hJ =>
     eq_of_isComponent rho0 hDs hDnab commutator_rho0_range_le card_rho0_ker hNc hNρ
-      (HeldFix.isComponent_of_isPComponent hO hJ)
+      (GSThmB.B5a.isComponent_of_isPComponent hO hJ)
   have hlayer : pLayer ↥(centralizerIn heP (heGenPerm 0)) 2 = N :=
     le_antisymm (sSup_le fun J hJ => (huniq J hJ).le) (le_sSup hNp)
   have hZ := HeldFix.fusionZStar_eq_center_of_isPComponent hO hNp
   have hT := HeldFix.isL34Type_of_isPComponent_centralizer_heA0 N hNp
   exact ⟨N, hNp, hne, hlayer, isPerfect_iff.mp hNq.1,
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ) hT, hNn, hNρ⟩
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ) hT, hNn, hNρ⟩
 
 theorem gsFixedLayer_t0 :
     gsFixedLayer heP (heGenPerm 0) ≠ ⊥ ∧
@@ -93,7 +93,7 @@ theorem gsFixedLayer_t0 :
   refine ⟨?_, ?_, ?_⟩
   · exact fun h => hne ((map_eq_bot_iff_of_injective N (subtype_injective _)).mp h)
   · rw [← map_commutator, hNperf]
-  · exact LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact Blueprint.LieModel.of_mulEquiv
       (Sol78.centerQuotCongr (N.equivMapOfInjective _ (subtype_injective _))) hT
 
 theorem gsFixedLayer_t1 :

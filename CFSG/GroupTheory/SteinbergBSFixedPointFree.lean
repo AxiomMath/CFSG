@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.FixedPointFree
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -60,13 +61,6 @@ theorem fixedPointFree_quotientCongr [Finite G] (hα : MonoidHom.FixedPointFree 
 section Sylow
 
 variable {p : ℕ}
-
-theorem smul_smul_sylow (α : MulAut G) (y : G) (P : Sylow p G) :
-    α • (y • P) = α y • (α • P) := by
-  rw [Sylow.smul_def, Sylow.smul_def (g := α y), ← mul_smul, ← mul_smul]
-  congr 1
-  refine MulEquiv.ext fun z => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem existsUnique_smul_sylow_eq [Finite G] [Fact p.Prime] (hα : MonoidHom.FixedPointFree α) :
     ∃! P : Sylow p G, α • P = P := by

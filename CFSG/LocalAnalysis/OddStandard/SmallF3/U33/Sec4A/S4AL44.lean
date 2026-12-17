@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AConcl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemFusB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL44A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,40 +13,16 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
-
 private lemma twoCore_sq_eq_one (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) {p : G} (hp : p ∈ twoCore t) : p * p = 1 := by
-  rcases mem_zpowers_eq_one_or_eq (t_mul_self h.hyp) (h43 ▸ hp) with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (S4B.p12a_hyp_t_sq h.hyp) (h43 ▸ hp) with h1 | h1
   · rw [h1]; simp
-  · rw [h1]; exact t_mul_self h.hyp
-
-private lemma twoCore_eq_one_or_t (h : Ctx t L S x₁ x₂ lam rho tau)
-    (h43 : twoCore t = zpowers t) {p : G} (hp : p ∈ twoCore t) : p = 1 ∨ p = t :=
-  mem_zpowers_eq_one_or_eq (t_mul_self h.hyp) (h43 ▸ hp)
+  · rw [h1]; exact S4B.p12a_hyp_t_sq h.hyp
 
 private lemma twoCore_commute_invCent (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) {p g : G} (hp : p ∈ twoCore t) (hg : g ∈ invCent t) :
     p * g = g * p := by
-  rcases twoCore_eq_one_or_t h h43 hp with h1 | h1
+  rcases twoCore_eq_one_or_eq_t h h43 hp with h1 | h1
   · rw [h1, one_mul, mul_one]
   · rw [h1]; exact (mem_invCent_iff.mp hg).symm
 
@@ -219,7 +196,7 @@ theorem lemma4_4_of (h : Ctx t L S x₁ x₂ lam rho tau) (h42 : 2 ∣ S.index)
       have htL : t ∈ L := by
         rw [← hg, hsq]
         exact Subgroup.mul_mem L hl hl
-      exact t_not_mem_L h.hyp htL
+      exact S4B.p12a_hyp_t_not_mem_L h.hyp htL
     obtain ⟨h', hh'inv, p, hp, hconj⟩ :=
       h.invol_outer g hg_inv hg_not_mem (by rw [hg]; exact h.hyp.mem_twoCore)
     have hp2 : p * p = 1 := twoCore_sq_eq_one h h43 hp

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NcycBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -39,13 +41,13 @@ theorem exists_gen_of_outer_involution (h : U3Start G L f t T)
   have hbN : (b : G) ∈ normalizer (szT₁ L T : Set G) := hTN₁ b.2
   have hzbN : zpowers (b : G) ≤ normalizer (szT₁ L T : Set G) := zpowers_le.mpr hbN
   rw [sup_comm] at htb
-  obtain ⟨bj, hbj, y₀, hy₀, hbt⟩ := ncyc_exists_mul_of_mem_sup hzbN htb
+  obtain ⟨bj, hbj, y₀, hy₀, hbt⟩ := gmh_exists_mul_of_mem_sup hzbN htb
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hbj
   have hcyc : ∃ b' ∈ T, ∀ s ∈ T, ∃ k : ℤ, (b' ^ k)⁻¹ * s ∈ szT₁ L T := by
     refine ⟨b, b.2, fun s hs => ?_⟩
     obtain ⟨k, hk⟩ := hbgen s hs
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hk
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
     · exact ⟨k, by rw [← hyz, mul_one]; exact hy⟩
     · refine ⟨k + j, ?_⟩
       have hs' : s = (b : G) ^ k * (y * ((b : G) ^ j * y₀)) := by
@@ -73,7 +75,7 @@ theorem card_le_of_isExtremalIn (h : U3Start G L f t T) {P : Subgroup G} {g : G}
       _ = g⁻¹ * (t * y) * g := by rw [hyt]
       _ = g⁻¹ * t * g * (g⁻¹ * y * g) := by group
   have hTgp : IsPGroup 2 Tg := h.isPGroup.map _
-  obtain ⟨c, -, hc⟩ := exists_conj_mem_of_isSylowOf hsyl hTgC hTgp
+  obtain ⟨c, -, hc⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hsyl hTgC hTgp
   have hle : T.map (MulAut.conj (g * c)⁻¹).toMonoidHom ≤
       P ⊓ centralizer ({g⁻¹ * t * g} : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
@@ -141,7 +143,7 @@ theorem pow_four_of_mem_mul (h : U3Start G L f t T)
   rw [e1, e2]
   have hpT : p₁ ^ k * p₂ ∈ szT₁ L T := mul_mem (zpow_mem hp₁ k) hp₂
   have hqU : q₁ ^ k * q₂ ∈ U := mul_mem (zpow_mem hq₁ k) hq₂
-  exact ncyc_pow_four_mul (hUc _ hpT _ hqU) (h.pow_four_eq_one_of_mem_sup hS2 (mem_sup_left hpT))
+  exact ncyc_pow_four_mul (hUc _ hpT _ hqU) (h.pow_four_eq_one_of_mem_sup hS2 (Subgroup.mem_sup_left hpT))
 
 theorem sup_le_normalizer_sup_szT₁ (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {U : Subgroup G}
@@ -152,14 +154,14 @@ theorem sup_le_normalizer_sup_szT₁ (h : U3Start G L f t T)
   have hPN : T ⊔ U ≤ normalizer (U : Set G) := sup_le hUT Subgroup.le_normalizer
   have key : ∀ p ∈ T ⊔ U, ∀ z ∈ szT₁ L T ⊔ U, p * z * p⁻¹ ∈ szT₁ L T ⊔ U := by
     intro p hp z hz
-    obtain ⟨s, hs, u₀, hu₀, rfl⟩ := ncyc_exists_mul_of_mem_sup hUT hp
-    obtain ⟨y, hy, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hT₁N hz
+    obtain ⟨s, hs, u₀, hu₀, rfl⟩ := gmh_exists_mul_of_mem_sup hUT hp
+    obtain ⟨y, hy, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hT₁N hz
     have h1 : u₀ * y * u₀⁻¹ = y := by rw [← hUc y hy u₀ hu₀, mul_inv_cancel_right]
     have e : s * u₀ * (y * u) * (s * u₀)⁻¹ =
         (s * (u₀ * y * u₀⁻¹) * s⁻¹) * (s * u₀ * u * (s * u₀)⁻¹) := by group
     rw [e, h1]
-    refine mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hTN₁ hs) y).mp hy)) (mem_sup_right ?_)
-    exact (mem_normalizer_iff.mp (hPN (mul_mem (mem_sup_left hs) (mem_sup_right hu₀))) u).mp hu
+    refine mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hTN₁ hs) y).mp hy)) (Subgroup.mem_sup_right ?_)
+    exact (mem_normalizer_iff.mp (hPN (mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right hu₀))) u).mp hu
   intro p hp
   exact mem_normalizer_of_forall_inv_mul_mul_mem fun z hz => by
     simpa using key p⁻¹ (inv_mem hp) z hz
@@ -333,7 +335,7 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
     rw [hxdef, sq, show g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g by group, ← sq,
       h.sq_eq_one]
     group
-  obtain ⟨s, hs, u, hu, hsu⟩ := ncyc_exists_mul_of_mem_sup hUT hxP
+  obtain ⟨s, hs, u, hu, hsu⟩ := gmh_exists_mul_of_mem_sup hUT hxP
   have hs2 : s ^ 2 ∈ szT₁ L T := by
     have e : s ^ 2 = (s * u) ^ 2 * (u⁻¹ * (s⁻¹ * u⁻¹ * s)) := by rw [sq, sq]; group
     have hU' : u⁻¹ * (s⁻¹ * u⁻¹ * s) ∈ U :=
@@ -348,7 +350,7 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
       (mem_inf.mpr ⟨hb₂, mem_centralizer_singleton_iff.mpr hc₂.symm⟩) hk
   by_cases hsS : s ∈ szT₁ L T ⊔ zpowers t
   · obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hsS
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     ·
       rw [hz1, mul_one] at hyz
       have hcx : ∀ u' ∈ U, x * u' = u' * x := by
@@ -359,7 +361,7 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
           _ = (y * u') * u := by group
           _ = (u' * y) * u := by rw [hUc y hy u' hu']
           _ = u' * (y * u) := by group
-      exact hZ8 a (mem_sup_right ha) a' (mem_sup_right ha') (hcx a ha) (hcx a' ha') hab
+      exact hZ8 a (Subgroup.mem_sup_right ha) a' (Subgroup.mem_sup_right ha') (hcx a ha) (hcx a' ha') hab
     ·
       rw [hz1] at hyz
       apply htM
@@ -369,7 +371,7 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
       exact mul_mem (inv_mem (mul_mem (hT₁M hy) (hUM htu))) hgM
   ·
     obtain ⟨v, hvT, hv2, hvS⟩ := hv
-    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (mem_sup_left hs2)
+    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (Subgroup.mem_sup_left hs2)
       (by rw [hv2]; exact one_mem _) hsS hvS
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hsv
     have hzT : z ∈ T := zpowers_le.mpr htT hz
@@ -379,7 +381,7 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
     have hwT : w ∈ T := mul_mem hzT hvT
     have hw2 : w ^ 2 = 1 := by
       have hz2 : z ^ 2 = 1 := by
-        rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+        rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
         · exact one_pow 2
         · exact h.sq_eq_one
       rw [hwdef, (show Commute z v from hzv).mul_pow, hz2, hv2, one_mul]
@@ -387,7 +389,7 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
       intro hwS'
       apply hvS
       rw [show v = z⁻¹ * w by rw [hwdef]; group]
-      exact mul_mem (mem_sup_right (inv_mem hz)) hwS'
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hz)) hwS'
     have hs_eq : s = y * w := by rw [hwdef, ← mul_assoc, hyz]; group
     set u₁ := w * u * w⁻¹ with hu₁def
     have hu₁ : u₁ ∈ U := (mem_normalizer_iff.mp (hUT hwT) u).mp hu
@@ -427,8 +429,8 @@ theorem false_of_extremal_ncyc (h : U3Start G L f t T)
         exact ncyc_conj_of_sign_pos hUc hUab hWT hWc hyW hu₁ hu' hyh (hWinv yh hyh) hyh2
       obtain ⟨y₁, hy₁, hc₁⟩ := hcent a ha
       obtain ⟨y₂, hy₂, hc₂⟩ := hcent a' ha'
-      refine hZ8 (y₁ * a) (mul_mem (mem_sup_left (hT₁T (hWT hy₁))) (mem_sup_right ha))
-        (y₂ * a') (mul_mem (mem_sup_left (hT₁T (hWT hy₂))) (mem_sup_right ha')) hc₁ hc₂
+      refine hZ8 (y₁ * a) (mul_mem (Subgroup.mem_sup_left (hT₁T (hWT hy₁))) (Subgroup.mem_sup_right ha))
+        (y₂ * a') (mul_mem (Subgroup.mem_sup_left (hT₁T (hWT hy₂))) (Subgroup.mem_sup_right ha')) hc₁ hc₂
         fun k => ?_
       rw [h.pow_four_of_mem_mul hS2 hUc (hWT hy₁) (hWT hy₂) ha ha' k,
         h.pow_four_of_mem_mul hS2 hUc (hWT hy₂) (hWT hy₁) ha' ha k]
@@ -473,38 +475,38 @@ theorem false_of_ncyc_sylow_stage (h : U3Start G L f t T)
       have := hcommT (commutator_mem_commutator hs (hM₀T hm))
       rwa [commutatorElement_def] at this
     rw [show s * m * s⁻¹ = (s * m * s⁻¹ * m⁻¹) * m by group]
-    exact mul_mem (mem_sup_left hc) hm
+    exact mul_mem (Subgroup.mem_sup_left hc) hm
   have hMn : ∀ s ∈ T ⊔ U, ∀ m ∈ (szT₁ L T ⊔ zpowers b) ⊔ U,
       s * m * s⁻¹ ∈ (szT₁ L T ⊔ zpowers b) ⊔ U := by
     intro s hs m hm
-    obtain ⟨s₀, hs₀, u₀, hu₀, rfl⟩ := ncyc_exists_mul_of_mem_sup hUT hs
-    obtain ⟨m₀, hm₀, u₁, hu₁, rfl⟩ := ncyc_exists_mul_of_mem_sup hM₀N hm
+    obtain ⟨s₀, hs₀, u₀, hu₀, rfl⟩ := gmh_exists_mul_of_mem_sup hUT hs
+    obtain ⟨m₀, hm₀, u₁, hu₁, rfl⟩ := gmh_exists_mul_of_mem_sup hM₀N hm
     have e : s₀ * u₀ * (m₀ * u₁) * (s₀ * u₀)⁻¹ =
         (s₀ * m₀ * s₀⁻¹) * (s₀ * ((m₀⁻¹ * u₀ * m₀) * u₁ * u₀⁻¹) * s₀⁻¹) := by group
     rw [e]
-    refine mul_mem (mem_sup_left (hM₀n s₀ hs₀ m₀ hm₀)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (hM₀n s₀ hs₀ m₀ hm₀)) (Subgroup.mem_sup_right ?_)
     have h1 : m₀⁻¹ * u₀ * m₀ ∈ U := (mem_normalizer_iff''.mp (hM₀N hm₀) u₀).mp hu₀
     exact (mem_normalizer_iff.mp (hUT hs₀) _).mp (mul_mem (mul_mem h1 hu₁) (inv_mem hu₀))
   have htM : t ∉ (szT₁ L T ⊔ zpowers b) ⊔ U := by
     intro htM
-    obtain ⟨m₀, hm₀, u, hu, hmu⟩ := ncyc_exists_mul_of_mem_sup hM₀N htM
+    obtain ⟨m₀, hm₀, u, hu, hmu⟩ := gmh_exists_mul_of_mem_sup hM₀N htM
     have huT : u ∈ T := by
       rw [show u = m₀⁻¹ * t by rw [← hmu]; group]
       exact mul_mem (inv_mem (hM₀T hm₀)) htT
     apply htb
     rw [← hmu]
-    exact mul_mem hm₀ (mem_sup_left (szA₁_le _ (hTU u huT hu)))
+    exact mul_mem hm₀ (Subgroup.mem_sup_left (szA₁_le _ (hTU u huT hu)))
   have hcov : ∀ s ∈ T ⊔ U, s ∈ (szT₁ L T ⊔ zpowers b) ⊔ U ∨
       t⁻¹ * s ∈ (szT₁ L T ⊔ zpowers b) ⊔ U := by
     intro s hs
-    obtain ⟨s₀, hs₀, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hUT hs
+    obtain ⟨s₀, hs₀, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hUT hs
     obtain ⟨k, hk⟩ := hbgen s₀ hs₀
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hk
     have hs₀' : s₀ = b ^ k * y * z := by rw [mul_assoc, hyz]; group
     have hby : b ^ k * y * u ∈ (szT₁ L T ⊔ zpowers b) ⊔ U :=
-      mul_mem (mem_sup_left (mul_mem (mem_sup_right (zpow_mem (mem_zpowers b) k))
-        (mem_sup_left hy))) (mem_sup_right hu)
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+      mul_mem (Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers b) k))
+        (Subgroup.mem_sup_left hy))) (Subgroup.mem_sup_right hu)
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · left
       rw [hs₀', hz1, mul_one]
       exact hby
@@ -528,11 +530,11 @@ theorem false_of_ncyc_sylow_stage (h : U3Start G L f t T)
   obtain ⟨a₀, b₀, hab⟩ : ∃ a b : G, a * b ≠ b * a := h.setting.2.1
   rcases CFSG.GH74.GLS.Bg.Thompson.thompson_transfer_1515 (p := 2) (P := T ⊔ U)
       (Q := (szT₁ L T ⊔ zpowers b) ⊔ U) (u := t) hP2 hPidx hMn
-      ⟨t, mem_sup_left htT, fun s hs => by
+      ⟨t, Subgroup.mem_sup_left htT, fun s hs => by
         rcases hcov s hs with h1 | h1
         · exact ⟨0, by simpa using h1⟩
         · exact ⟨1, by simpa using h1⟩⟩
-      (mem_sup_left htT) htM
+      (Subgroup.mem_sup_left htT) htM
       (fun g k _ => by
         rw [pow_mul, h.sq_eq_one, one_pow, mul_one, inv_mul_cancel]
         exact one_mem _)

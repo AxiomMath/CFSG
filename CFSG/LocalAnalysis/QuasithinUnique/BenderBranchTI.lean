@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -15,8 +18,8 @@ variable {G : Type} [Group G] [Finite G] {T M U : Subgroup G} {z : G}
 theorem card_U_eq (hd : UniqueFusionDatum T M U z) {L : Subgroup G}
     (hr : PairRecognition M U L) :
     Nat.card U = Nat.card ↥(U ⊓ L) * Nat.card ↥(U ⊓ Subgroup.centralizer (L : Set G)) := by
-  have := card_sup_of_commute_of_inf_eq_bot (H := U ⊓ L)
-    (K := U ⊓ Subgroup.centralizer (L : Set G))
+  have := reduce_card_sup (A := U ⊓ L)
+    (B := U ⊓ Subgroup.centralizer (L : Set G))
     (fun h hh k hk => mul_comm_of_mem hd hh.1 hk.1) hr.inf_eq
   rwa [hr.sup_eq] at this
 
@@ -24,7 +27,7 @@ theorem inf_ne_bot_of_card (hd : UniqueFusionDatum T M U z) {D₁ D₂ : Subgrou
     (h₂ : D₂ ≤ U) {a c : ℕ} (hU : Nat.card U = a * c) (hc₁ : Nat.card D₁ = c)
     (hc₂ : Nat.card D₂ = c) (hlarge : a < c) : D₁ ⊓ D₂ ≠ ⊥ := by
   intro hbot
-  have h1 := card_sup_of_commute_of_inf_eq_bot
+  have h1 := reduce_card_sup
     (fun x hx y hy => mul_comm_of_mem hd (h₁ hx) (h₂ hy)) hbot
   have h2 : Nat.card ↥(D₁ ⊔ D₂) ≤ Nat.card U := Subgroup.card_le_of_le (sup_le h₁ h₂)
   rw [h1, hc₁, hc₂, hU] at h2
@@ -33,13 +36,13 @@ theorem inf_ne_bot_of_card (hd : UniqueFusionDatum T M U z) {D₁ D₂ : Subgrou
 
 theorem inf_conjugate_eq (hd : UniqueFusionDatum T M U z) (L : Subgroup G) {g : G} (hg : g ∈ M) :
     U ⊓ CFSG.conjugate L g = CFSG.conjugate (U ⊓ L) g := by
-  rw [conjugate_inf, conjugate_U_eq hd hg]
+  rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, conjugate_U_eq hd hg]
 
 theorem inf_centralizer_conjugate_eq (hd : UniqueFusionDatum T M U z) (L : Subgroup G) {g : G}
     (hg : g ∈ M) :
     U ⊓ Subgroup.centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) =
       CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g := by
-  rw [conjugate_inf, conjugate_U_eq hd hg, conjugate_centralizer]
+  rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, conjugate_U_eq hd hg, ComponentClassification.GSLit.conjugate_centralizer]
 
 theorem eq_or_commute_of_inf_ne_bot (hrec : LocalComponentRecognition)
     (hemb : ComponentEmbeddingUnderInvolution) (hd : UniqueFusionDatum T M U z) {u₁ u₂ : G}
@@ -56,7 +59,7 @@ theorem exists_odd_prime_dvd_card_sub_one (hd : UniqueFusionDatum T M U z) {L : 
     (hr : PairRecognition M U L) :
     ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ Nat.card ↥(U ⊓ L) - 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 ↥(U ⊓ L) := (isPGroup_two hd).to_le inf_le_left
+  have hP : IsPGroup 2 ↥(U ⊓ L) := (UniqueFusionDatum.isPGroup_U hd).to_le inf_le_left
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hP
   have h4 := hr.card_ge
   have hn1 : n ≠ 0 := by
@@ -88,7 +91,7 @@ theorem card_sub_one_dvd_card_comp {L : Subgroup G} (hr : PairRecognition M U L)
 omit [Finite G] in
 theorem centerless_of_pairRecognition {L : Subgroup G} (hr : PairRecognition M U L) :
     ∀ x ∈ L, (∀ y ∈ L, y * x = x * y) → x = 1 := fun _ hx hc =>
-  eq_one_of_commute_of_simple hr.simple hr.nonabelian hx hc
+  linodd_eq_one_of_central hr.simple hr.nonabelian hx hc
 
 theorem ti_large (hrec : LocalComponentRecognition) (hemb : ComponentEmbeddingUnderInvolution)
     (hd : UniqueFusionDatum T M U z) {u : G} {L : Subgroup G}
@@ -122,9 +125,9 @@ theorem ti_large (hrec : LocalComponentRecognition) (hemb : ComponentEmbeddingUn
           rw [hCg]
           exact inf_le_inf_left _ inf_le_right
       _ = ⊥ := hr'.inf_eq
-  have hcard := card_sup_of_commute_of_inf_eq_bot
-    (H := U ⊓ CFSG.conjugate L g)
-    (K := (U ⊓ Subgroup.centralizer (L : Set G)) ⊓
+  have hcard := reduce_card_sup
+    (A := U ⊓ CFSG.conjugate L g)
+    (B := (U ⊓ Subgroup.centralizer (L : Set G)) ⊓
       CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g)
     (fun x hx y hy => mul_comm_of_mem hd hx.1 hy.1.1) hdisj
   have hle : (U ⊓ CFSG.conjugate L g) ⊔ ((U ⊓ Subgroup.centralizer (L : Set G)) ⊓
@@ -136,7 +139,7 @@ theorem ti_large (hrec : LocalComponentRecognition) (hemb : ComponentEmbeddingUn
       CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g) :=
     (Subgroup.one_lt_card_iff_ne_bot _).mpr hV
   have hAcard : Nat.card ↥(U ⊓ CFSG.conjugate L g) = Nat.card ↥(U ⊓ L) := by
-    rw [inf_conjugate_eq hd L hg, card_conjugate]
+    rw [inf_conjugate_eq hd L hg, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   rw [hAcard] at h2
   have hA4 := hr.card_ge
   have h3 := Nat.mul_le_mul_left (Nat.card ↥(U ⊓ L)) hVcard
@@ -159,10 +162,10 @@ theorem ti_dichotomy (hrec : LocalComponentRecognition)
   have hU := card_U_eq hd hr
   have hcg : Nat.card ↥(U ⊓ Subgroup.centralizer ((CFSG.conjugate L g : Subgroup G) : Set G)) =
       Nat.card ↥(U ⊓ Subgroup.centralizer (L : Set G)) := by
-    rw [inf_centralizer_conjugate_eq hd L hg, card_conjugate]
+    rw [inf_centralizer_conjugate_eq hd L hg, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have hcx : Nat.card ↥(U ⊓ Subgroup.centralizer ((CFSG.conjugate L x : Subgroup G) : Set G)) =
       Nat.card ↥(U ⊓ Subgroup.centralizer (L : Set G)) := by
-    rw [inf_centralizer_conjugate_eq hd L hx, card_conjugate]
+    rw [inf_centralizer_conjugate_eq hd L hx, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have n₁₂ := inf_ne_bot_of_card hd (inf_le_left : U ⊓ Subgroup.centralizer (L : Set G) ≤ U)
     (inf_le_left : U ⊓ Subgroup.centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) ≤ U)
     hU rfl hcg hlarge
@@ -181,16 +184,16 @@ theorem ti_dichotomy (hrec : LocalComponentRecognition)
     (eq_or_commute_of_inf_ne_bot hrec hemb hd h' hx' n₂₃).resolve_left fun e => hx2 e.symm
   obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_card_sub_one hd hr
   have hAg : Nat.card ↥(U ⊓ CFSG.conjugate L g) = Nat.card ↥(U ⊓ L) := by
-    rw [inf_conjugate_eq hd L hg, card_conjugate]
+    rw [inf_conjugate_eq hd L hg, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have hAx : Nat.card ↥(U ⊓ CFSG.conjugate L x) = Nat.card ↥(U ⊓ L) := by
-    rw [inf_conjugate_eq hd L hx, card_conjugate]
+    rw [inf_conjugate_eq hd L hx, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have hA1ne : U ⊓ L ≠ ⊥ := fun hbot => by
     have := hr.card_ge
     rw [hbot, Subgroup.card_bot] at this
     omega
   exact three_commuting_factors_obstruction hd.setting.qtke.2.2
     (centerless_of_pairRecognition hr) (centerless_of_pairRecognition hr') c₁₂ c₁₃ c₂₃
-    (inf_le_right : U ⊓ L ≤ L) hA1ne ((isPGroup_two hd).to_le inf_le_left) hp hp2
+    (inf_le_right : U ⊓ L ≤ L) hA1ne ((UniqueFusionDatum.isPGroup_U hd).to_le inf_le_left) hp hp2
     (hpd.trans (card_sub_one_dvd_card_N hr))
     (by rw [← hAg] at hpd; exact hpd.trans (card_sub_one_dvd_card_comp hr'))
     (by rw [← hAx] at hpd; exact hpd.trans (card_sub_one_dvd_card_comp hrx))
@@ -214,14 +217,14 @@ theorem ti_key (hrec : LocalComponentRecognition) (hemb : ComponentEmbeddingUnde
       CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g := by
     intro x hx
     have hgx : g * x ∈ M := M.mul_mem hg hx
-    rw [conjugate_inf, conjugate_conjugate, e1 x hx, e1 (g * x) hgx, e1 g hg]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, e1 x hx, e1 (g * x) hgx, e1 g hg]
     rcases hdich x hx with hx1 | hx1
     · have hgx1 : CFSG.conjugate L (g * x) = CFSG.conjugate L g := by
         rcases hdich (g * x) hgx with h1 | h1
         · exfalso
           apply hne
           apply (conjugate_inj (g := x)).mp
-          rw [conjugate_conjugate, h1, hx1]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hx1]
         · exact h1
       rw [hx1, hgx1]
     · have hgx1 : CFSG.conjugate L (g * x) = L := by
@@ -230,11 +233,11 @@ theorem ti_key (hrec : LocalComponentRecognition) (hemb : ComponentEmbeddingUnde
         · exfalso
           apply hne
           apply (conjugate_inj (g := x)).mp
-          rw [conjugate_conjugate, h1, hx1]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hx1]
       rw [hx1, hgx1, inf_comm]
   have hnormV : M ≤ Subgroup.normalizer (((U ⊓ Subgroup.centralizer (L : Set G)) ⊓
       CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g : Subgroup G) : Set G) :=
-    fun x hx => conjugate_eq_iff_mem_normalizer.mp (hVinv x hx)
+    fun x hx => OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (hVinv x hx)
   have hVU : (U ⊓ Subgroup.centralizer (L : Set G)) ⊓
       CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g ≤ U :=
     inf_le_left.trans inf_le_left
@@ -270,15 +273,15 @@ theorem UniqueFusionDatum.maximal_component_centralizer_TI {G : Type} [Group G] 
     · intro hgC
       have hC : CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g =
           U ⊓ Subgroup.centralizer (L : Set G) :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hgC
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hgC
       have hV : (U ⊓ Subgroup.centralizer (L : Set G)) ⊓
           CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) g ≠ ⊥ := by
         rw [hC, inf_idem]
         exact BenderBranch.inf_centralizer_ne_bot h
-      exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp
+      exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp
         (BenderBranch.ti_key hrec hemb hd h hg hV)
     · intro hgL
-      have hL : CFSG.conjugate L g = L := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hgL
-      exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp (by rw [hCg g hg, hL])
+      have hL : CFSG.conjugate L g = L := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hgL
+      exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (by rw [hCg g hg, hL])
 
 end CFSG.QuasithinUnique

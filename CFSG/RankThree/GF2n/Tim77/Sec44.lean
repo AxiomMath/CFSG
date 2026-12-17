@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Tim77.Sec43
 public import CFSG.RankThree.GF2n.Tim77.AutDich
 public import CFSG.RankThree.GF2n.Tim77.Sec31
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -28,7 +29,7 @@ theorem sec44w_not_commute_conj {R : Type} [Group R] {D : Set R}
     calc (ρ * a * ρ) * (ρ * a * ρ) = ρ * a * (ρ * ρ) * a * ρ := by group
       _ = ρ * (a * a) * ρ := by rw [hρρ, mul_one]; group
       _ = 1 := by rw [haa, mul_one, hρρ]
-  have h4 := (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one haa hvv).mp hc
+  have h4 := (commute_iff_sq_eq_one haa hvv).mp hc
   have h4' : (a * ρ) ^ 4 = 1 := by
     have e1 : a * (ρ * a * ρ) = (a * ρ) ^ 2 := by
       rw [sq]
@@ -180,7 +181,7 @@ theorem sec44w_conj_ne (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Ab
     conjSubgroup s Abar ≠ Abar := by
   intro heq
   apply hne'
-  have hsA : conjSubgroup s A = A := conjSubgroup_eq_self_iff.mpr (sec32a_s_facts h hs).1
+  have hsA : conjSubgroup s A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (sec32a_s_facts h hs).1
   rw [h.abar0_eq, sec41_conj_inf_normalizer, heq, hsA]
 
 theorem sec44w_nonsolv
@@ -204,7 +205,7 @@ theorem sec44w_nonsolv
       (Subgroup.mem_subgroupOf.mp hy))) hsolv
   obtain ⟨-, hB⟩ := qp_main hdat hns
   obtain ⟨φ, hφφ, hφ⟩ := sa_phi h hs
-  obtain ⟨a, haA, haN⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
+  obtain ⟨a, haA, haN⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
   have haY : a ∈ Section3.Y A Abar s := sa_A_le_Y haA
   have haD : a ∈ Section4.D A Abar s :=
     sec41_mem_D.mpr ⟨1, Subgroup.one_mem _, a, haA, haN, by simp⟩
@@ -234,7 +235,7 @@ theorem sec44w_nonsolv
     refine sa_field_contra h hs hne (h₀ := (h₀ : G)) h₀.2 hsh ?_
     intro hall
     apply sec44w_not_commute_conj (qp_setup hdat).oddT habar htD hnc
-    have hc := hall a haA ((h₀ : G) * a * (h₀ : G)⁻¹) (sec41_mem_conj haA)
+    have hc := hall a haA ((h₀ : G) * a * (h₀ : G)⁻¹) (Stroth80.endgE_conj_mem haA)
     have hc' : a' * (h₀ * a' * h₀⁻¹) = (h₀ * a' * h₀⁻¹) * a' :=
       Subtype.ext (by simpa using hc)
     have := congrArg (QuotientGroup.mk (s := (Section3.N A Abar s).subgroupOf
@@ -265,7 +266,7 @@ theorem sec44w_nonsolv
     have hcc : (c₀ : G) * c₀ = 1 := sec41_D_sq h.hyp.elemAbelian hc₀D
     have hc : (c₀ : G) ∈ conjSubgroup y A := by
       rw [hcy]
-      exact sec41_mem_conj ha''
+      exact Stroth80.endgE_conj_mem ha''
     have hc0 : (c₀ : G) ∉ conjSubgroup y (Section3.A0 A Abar) := by
       rw [hcy]
       exact sec41_not_mem_conj ha''0
@@ -312,7 +313,7 @@ theorem sec44w_of
     refine ⟨x, hx, hx1, ?_⟩
     by_contra hh
     exact hx' ⟨fun h2 => hh (Or.inl h2), fun h4 => hh (Or.inr h4)⟩
-  obtain ⟨x₀, hx₀, hx₀1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot h.setup.Lb_ne_bot
+  obtain ⟨x₀, hx₀, hx₀1⟩ := exists_ne_one_of_ne_bot h.setup.Lb_ne_bot
   obtain ⟨s, hsx, hsS, hsC, hne', hcomm, hs4⟩ :=
     tim77Sec31_holds G A Abar S₀ B h x₀ hx₀ hx₀1 b hb hb1 (hno x₀ hx₀ hx₀1).1
       (hno x₀ hx₀ hx₀1).2

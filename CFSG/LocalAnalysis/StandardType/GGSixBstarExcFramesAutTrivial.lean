@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCentralize
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesFixedField
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -123,7 +124,7 @@ theorem centralizes_of_induced_exists {G : Type} [Group G] (hk : ¬ p ∣ k)
   obtain ⟨Dg, x, σ, hDg, hkDg, hx, hσ, hαx⟩ := hNF α hαp
   have hBs' : IsElemAbelian p (Bs.comap ψ) := isElemAbelian_comap_frame ψ hψ hBs
   have hcard : p ^ m ≤ Nat.card (Bs.comap ψ) := by
-    rw [card_comap_of_le_range ψ hψ hBsR]
+    rw [ktw_card_comap ψ hψ hBsR]
     exact hBsc
   have hstable : ∀ b ∈ Bs.comap ψ, α b ∈ Bs.comap ψ := by
     intro b hb

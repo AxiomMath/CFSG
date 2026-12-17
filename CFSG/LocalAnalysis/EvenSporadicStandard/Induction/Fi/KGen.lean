@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Parts
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -37,7 +42,7 @@ theorem oddCentralExt_mulEquiv (h : IsOddCentralExt D X) (hO : CFSG.oddCore X = 
     Nonempty (X ≃* D) := by
   obtain ⟨-, π, hπs, hπc, hπo⟩ := h
   have hker : π.ker = ⊥ := by
-    have h1 : π.ker ≤ CFSG.oddCore X := le_oddCore_of_normal_odd inferInstance hπo
+    have h1 : π.ker ≤ CFSG.oddCore X := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance hπo
     rw [hO] at h1
     exact le_bot_iff.1 h1
   exact ⟨MulEquiv.ofBijective π ⟨(MonoidHom.ker_eq_bot_iff π).1 hker, hπs⟩⟩
@@ -68,14 +73,14 @@ theorem oddCentralExt_quot [Finite X] (hD : CFSG.oddCore D = ⊥) (h : IsOddCent
     rw [MonoidHom.mem_ker]
     have hn : (Subgroup.map π (CFSG.oddCore X)).Normal := Subgroup.Normal.map inferInstance π hπs
     have hodd : Odd (Nat.card (Subgroup.map π (CFSG.oddCore X))) :=
-      (odd_card_oddCore' X).of_dvd_nat
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X).of_dvd_nat
         (Subgroup.card_dvd_of_surjective (MonoidHom.subgroupMap_surjective π _))
-    have h1 := le_oddCore_of_normal_odd hn hodd
+    have h1 := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hn hodd
     rw [hD] at h1
     exact Subgroup.mem_bot.1 (h1 ⟨x, hx, rfl⟩)
   let ψ : X ⧸ CFSG.oddCore X →* D := QuotientGroup.lift (CFSG.oddCore X) π hOX
   have hψ : ∀ x : X, ψ (QuotientGroup.mk x) = π x := fun x => rfl
-  refine ⟨isQuasisimple_of_cover hq (QuotientGroup.mk' (CFSG.oddCore X))
+  refine ⟨LocalCores.isQuasisimple_of_surjective hq (QuotientGroup.mk' (CFSG.oddCore X))
     QuotientGroup.mk_surjective (by rw [QuotientGroup.ker_mk']; exact oddCore_le_center hq),
     ψ, ?_, ?_, ?_⟩
   · intro d
@@ -107,9 +112,9 @@ theorem fiLoc_of_oddCentralExt_quot {H : Type} [Group H] [Finite H] {n : ℕ}
     (hZ : Nat.card (center D) = 2) (hnc : ¬ IsMulCommutative D) (hn : n ≤ Nat.card D)
     {L K : Subgroup H} (hKL : K ≤ L) (hKq : CFSG.IsQuasisimple ↥K)
     (hK : IsOddCentralExt D (↥K ⧸ CFSG.oddCore ↥K)) : ∃ u : H, fiLoc n H L K u := by
-  obtain ⟨e⟩ := oddCentralExt_mulEquiv hK (oddCore_quotient_eq_bot (A := ↥K))
+  obtain ⟨e⟩ := oddCentralExt_mulEquiv hK (SeitzReduction.F4Pilot.oddCore_quotient_eq_bot (H := ↥K))
   have hZ2 : Nat.card (center (↥K ⧸ CFSG.oddCore ↥K)) = 2 := by
-    rw [card_center_of_mulEquiv' e]
+    rw [card_center_congr e]
     exact hZ
   have hnc' : ¬ IsMulCommutative (↥K ⧸ CFSG.oddCore ↥K) := by
     intro hcomm
@@ -197,7 +202,7 @@ theorem oddCover_top_of_simple {s : TauCeti.SporadicName} (hfin : Finite (Carrie
       obtain ⟨a, b, hab⟩ := hnc
       exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
   refine ⟨(fStarSimple_top (Carrier s) hnc).isQuasisimple, ?_, ?_⟩
-  · rw [card_center_of_mulEquiv' (Subgroup.topEquiv (G := Carrier s)), hZ, Subgroup.card_bot]
+  · rw [card_center_congr (Subgroup.topEquiv (G := Carrier s)), hZ, Subgroup.card_bot]
     exact odd_one
   · exact ⟨(quotientCenterEquiv' (Subgroup.topEquiv (G := Carrier s))).trans
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩
@@ -225,31 +230,6 @@ theorem involutionFixesElem_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : 
     rw [← map_mul, ← map_mul, hS3 x hx y hy]
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hS4
-
-theorem oddCore_eq_bot_of_center_two {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X)
-    (hZ : Nat.card (center X) = 2) (heven : Even (Nat.card (X ⧸ center X))) :
-    CFSG.oddCore X = ⊥ := by
-  refine le_bot_iff.1 (sSup_le fun M hM => ?_)
-  obtain ⟨hMn, hModd⟩ := hM
-  have hs : IsSimpleGroup (X ⧸ center X) := hq.2.1
-  have hMc : M ≤ center X := by
-    have hn : (M.map (QuotientGroup.mk' (center X))).Normal :=
-      hMn.map _ (QuotientGroup.mk'_surjective _)
-    rcases hn.eq_bot_or_eq_top with h | h
-    · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-      exact h
-    · exfalso
-      have hd : Nat.card (M.map (QuotientGroup.mk' (center X))) ∣ Nat.card M :=
-        Subgroup.card_map_dvd _ _
-      rw [h, Subgroup.card_top] at hd
-      exact (Nat.not_even_iff_odd.2 (hModd.of_dvd_nat hd)) heven
-  have hdvd : Nat.card M ∣ 2 := hZ ▸ Subgroup.card_dvd_of_le hMc
-  have h1 : Nat.card M = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact h
-    · rw [h] at hModd
-      exact absurd hModd (by decide)
-  exact le_of_eq (Subgroup.eq_bot_of_card_eq _ h1)
 
 theorem cover_pair_quotient {H : Type} [Group H] [Finite H] {s : TauCeti.SporadicName}
     {L K : Subgroup H} {u : H} {n : ℕ} (hcov : OddCover s L) (hQ : fiLoc n H L K u) :
@@ -289,7 +269,7 @@ theorem center_top_eq_bot_of_simple {G : Type} [Group G] [Finite G] (hs : IsSimp
     · exfalso
       obtain ⟨a, b, hab⟩ := hnc
       exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  have h1 := card_center_of_mulEquiv' (Subgroup.topEquiv (G := G))
+  have h1 := card_center_congr (Subgroup.topEquiv (G := G))
   rw [hZ, Subgroup.card_bot] at h1
   exact Subgroup.eq_bot_of_card_eq _ h1
 

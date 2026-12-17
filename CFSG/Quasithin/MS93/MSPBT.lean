@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.MSPRad
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFour
 
 variable {F : Type} [Field F]
-
-theorem two_dvd_card [Finite F] [CharP F 2] : 2 ∣ Nat.card F := by
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff F 2 _).1 (FiniteField.cast_card_eq_zero F)
 
 theorem exists_fixed_ne_zero [Finite F] [CharP F 2] {R : Subgroup (Sp4 F)} (hR : IsPGroup 2 R)
     {W : Submodule F (V4 F)} (hW : W ≠ ⊥) (hinv : ∀ r ∈ R, ∀ w ∈ W, mat r *ᵥ w ∈ W) :
@@ -32,7 +29,7 @@ theorem exists_fixed_ne_zero [Finite F] [CharP F 2] {R : Subgroup (Sp4 F)} (hR :
     rw [Module.natCard_eq_pow_finrank (K := F)]
     have hpos : 0 < Module.finrank F W :=
       Nat.pos_of_ne_zero fun h => hW (Submodule.finrank_eq_zero.1 h)
-    exact (two_dvd_card (F := F)).pow hpos.ne'
+    exact (two_dvd_card (K := F)).pow hpos.ne'
   have hfix2 : 2 ∣ Nat.card (MulAction.fixedPoints R W) :=
     (Nat.modEq_zero_iff_dvd.1 (hmod.symm.trans (Nat.modEq_zero_iff_dvd.2 hW2)))
   have h0 : (0 : W) ∈ MulAction.fixedPoints R W := fun r => Subtype.ext (by
@@ -297,7 +294,7 @@ theorem pCoreOf_of_sylow_le {Y : Subgroup (Sp4 F)} (T : Sylow 2 (Sp4 F))
     rw [hY', mem_map_conj, inv_inv]
     exact hT (hgT ▸ Subgroup.mem_map_of_mem _ hs)
   have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := by
-    rw [hY', map_conj_map_conj, mul_inv_cancel]
+    rw [hY', szz_map_conj_mul, mul_inv_cancel]
     ext x
     simp
   have hcore : pCoreOf 2 Y = (pCoreOf 2 Y').map (MulAut.conj g).toMonoidHom := by
@@ -349,3 +346,16 @@ theorem overgroups_borel {Y : Subgroup (Sp4 F)} (hB : borel F ≤ Y) :
     · exact Or.inr (Or.inl (h'.trans hP₁))
 
 end CFSG.Quasithin.MS93.MSP
+
+end
+
+namespace CFSG.Quasithin.MS93.S5
+open Matrix
+open MSP
+variable {F : Type} [Field F]
+
+public theorem map_conj_inv_map_conj (K : Subgroup (Sp4 F)) (φ : Sp4 F) :
+    (K.map (MulAut.conj φ).toMonoidHom).map (MulAut.conj φ⁻¹).toMonoidHom = K := by
+  rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
+
+end CFSG.Quasithin.MS93.S5

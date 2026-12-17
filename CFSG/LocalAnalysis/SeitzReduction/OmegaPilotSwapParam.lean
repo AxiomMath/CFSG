@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotBLift
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Kind
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,8 +19,8 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear (matrixProjectiveDerived)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   (coordinateQuadPlus coordinateQuadMinus)
-open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore OddSchurTrivial SwapComponentData
-  HasBLift oddCoreLift swapDiagHom swapDiagHom_injective range_swapDiagHom map_subtype_map_conj)
+open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore OddSchurTrivial SwapComponentData HasBLift
+  oddCoreLift swapDiagHom swapDiagHom_injective range_swapDiagHom)
 open CFSG.SeitzReduction.SeitzQ2 (SwapParam)
 
 section Case
@@ -98,8 +100,8 @@ theorem exists_swapParam_of_swapCase {t : G} (htC : t ∈ centralizer (L : Set G
     obtain ⟨h1, h2, -⟩ := hDq
     exact ⟨h1.commutator_eq_top, h2⟩
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv eD' hDqo
-  have hD'Z : center (D.subgroupOf H) = ⊥ := F4Pilot.center_eq_bot_congr eD' hZD
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD' hDqo
+  have hD'Z : center (D.subgroupOf H) = ⊥ := center_eq_bot_congr eD' hZD
   let eDb : D.subgroupOf H ≃* Db :=
     F4Pilot.mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H)
       (F4Pilot.inf_oddCore_eq_bot hD'q hD'Z)
@@ -147,7 +149,7 @@ theorem exists_swapParam_of_swapCase {t : G} (htC : t ∈ centralizer (L : Set G
     exact ⟨hx.1, hdH' hx⟩
   have hKct : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom =
       (Kh.map (MulAut.conj t').toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj Kh t').symm
+    (map_subtype_conj Kh t').symm
   have hc1 : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((Kh.map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]
@@ -194,7 +196,7 @@ theorem exists_swapParam_pairTorus (hset : SeitzSetting G L) {n f : ℕ} {K : Ty
       Kc.map (MulAut.conj
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)).toMonoidHom ≠ Kc) :
     ∃ P : SwapParam t D, Function.Injective P.Ψ ∧ P.Ψ.range = centralizerPerfectCore X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hLt, hD, hDq, hXo⟩ := bLift_inputs_pairTorus hset hKc hq hn k e htC ht hX hDe
   obtain ⟨-, -, -, -, -, -, hDXt, -, hZD, hDm, hOutD⟩ :=
@@ -226,7 +228,7 @@ theorem exists_swapParam_minusPairTorus (hset : SeitzSetting G L) {n f : ℕ} {K
       Kc.map (MulAut.conj
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)).toMonoidHom ≠ Kc) :
     ∃ P : SwapParam t D, Function.Injective P.Ψ ∧ P.Ψ.range = centralizerPerfectCore X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hLt, hD, hDq, hXo⟩ :=
     bLift_inputs_minusPairTorus hset hKc hq hn hirr k e htC ht hX hDe

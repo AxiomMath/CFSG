@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.CharSolvable
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.PushUp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -47,19 +49,6 @@ theorem D2L34BetaConf.isSylowTwoOf_top_of_isSylowTwoOf
   have := hc.amb3
   exact D2L34BetaConf3.isSylowTwoOf_top_of_isSylowTwoOf hFF hc.toConf3 hstr hOnly hU
 
-theorem card_eq_card_map_mul_card_inf_ker {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (Y : Subgroup A) : Nat.card Y = Nat.card (Y.map f) * Nat.card (Y ⊓ f.ker : Subgroup A) := by
-  have h := Subgroup.card_ker_mul_card_range (f.domRestrict Y)
-  have h1 : (f.domRestrict Y).ker = f.ker.subgroupOf Y := by
-    ext x; simp [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  have h2 : (f.domRestrict Y).range = Y.map f := by
-    ext x; simp [Subgroup.mem_map]
-  have h3 : Nat.card (f.ker.subgroupOf Y) = Nat.card (Y ⊓ f.ker : Subgroup A) := by
-    rw [← Subgroup.card_map_of_injective Y.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  rw [h1, h2, h3] at h
-  rw [← h, mul_comm]
-
 theorem card_sylow_eq_eight_mul_of_l34
     {d : TauCeti.ValidLieTypeIndex} (hd : IsL34Index d)
     {X : Type} [Group X] [Finite X] {K A T S : Subgroup X} (hKn : K.Normal)
@@ -94,7 +83,7 @@ theorem card_sylow_eq_eight_mul_of_l34
       rw [hPS, hPdef, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAK]
     rw [hmap, ← hNAdef] at h
     exact h
-  have hc2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := K) (B := NA) (fun x _ => hKN x)
   rw [sup_comm, hfr, Subgroup.card_top, inf_comm, hNK, hK20] at hc2
   have hX : Nat.card X = 280 * Nat.card NA := by
@@ -106,11 +95,11 @@ theorem card_sylow_eq_eight_mul_of_l34
   have hTc := (isSylowTwoOf_iff.mp hT).2.2
   unfold twoPart at hSc hTc
   rw [Subgroup.card_top, hX] at hSc
-  rw [hSc, hTc, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hSc, hTc, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
     pow_add]
   have h280 : (280 : ℕ).factorization 2 = 3 := by
     have h : (280:ℕ) = 2^3 * 35 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [h280]
@@ -131,7 +120,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.card_eq_eight
     rfl
   have hW₀HM : W₀ ≤ H ⊓ M := hW₀e ▸ le_inf (glbPrimeCore_le 3 H) hc.esc.primeCore_le
   have hHW₀ : H ≤ Subgroup.normalizer (W₀ : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype H W
+    le_normalizer_map_subtype' H W
   have hUW : IsSylowTwoOf (U ⊓ W₀) W₀ :=
     A4.isSylowTwoOf_inf_normal hU (hW₀HM.trans inf_le_left) hHW₀
   have hTW : IsSylowTwoOf (T ⊓ W₀) W₀ :=
@@ -141,7 +130,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.card_eq_eight
   have hcard : ∀ Y : Subgroup G, Y ≤ H →
       Nat.card Y = Nat.card ((Y.subgroupOf H).map π) * Nat.card (Y ⊓ W₀ : Subgroup G) := by
     intro Y hYH
-    have h1 := card_eq_card_map_mul_card_inf_ker π (Y.subgroupOf H)
+    have h1 := card_eq_card_map_mul_card_inf π (Y.subgroupOf H)
     rw [hπ, QuotientGroup.ker_mk'] at h1
     have h2 : Nat.card ↥(Y.subgroupOf H ⊓ W) = Nat.card (Y ⊓ W₀ : Subgroup G) := by
       rw [← Subgroup.card_map_of_injective H.subtype_injective,

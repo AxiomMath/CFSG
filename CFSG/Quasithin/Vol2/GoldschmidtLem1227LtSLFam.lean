@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtFinish
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtSL
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -207,11 +210,11 @@ theorem false_of_sl_model (h : LtHyp G T K Y) (hKH : K ≤ H)
         ∃ g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2), ∀ x, α x = g * x * g⁻¹) :
     False := by
   have hm3 : 3 ≤ m := by omega
-  have := sl_isSimple_of_card_two SL.card_zmod_two hm3
-  have hnonab := sl_nonabelian_of_card_two SL.card_zmod_two hm3
+  have := sl_isSimple_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two hm3
+  have hnonab := sl_nonabelian_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two hm3
   have hψ := psiΘ_surjective h φ Θ hΘ
   rcases hm with rfl | ⟨rfl, -⟩
-  · exact false_of_card_168 hKH hHK hmin hker hq h.hTK hlist hnonab card_sl_three_zmod_two
+  · exact false_of_card_168 hKH hHK hmin hker hq h.hTK hlist hnonab E9P2.FinL3.card_sl3
       (psiΘ h φ Θ) hψ (psiΘ_inner h φ hφs (hinv_of_hk h φ hk) Θ hΘ hin)
   · exact false_of_card_20160 hKH hHK hmin hker hq hfam hnonab (MulEquiv.refl _) (psiΘ h φ Θ) hψ
 

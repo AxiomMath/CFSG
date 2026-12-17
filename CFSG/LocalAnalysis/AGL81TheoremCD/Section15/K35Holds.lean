@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -26,10 +27,10 @@ theorem k35Good_of_isCatalogGroup {T : Type} [Group T] [Finite T] [IsSimpleGroup
       CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 3 Nat.prime_three (by norm_num)
         ((by norm_num : 3 ∣ 9).trans h9))
   · exact k35Good_of_lieModel hmodel
-  · obtain ⟨e'⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  · obtain ⟨e'⟩ := TCB.nonempty_carrier_mulEquiv_group s
     exact K35Good.of_mulEquiv (e.trans e') (k35Good_of_not_nine_dvd fun h9 =>
       CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-        CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s 3 Nat.prime_three (by norm_num)
+        TCB.nonempty_carrier_mulEquiv_group s 3 Nat.prime_three (by norm_num)
         ((by norm_num : 3 ∣ 9).trans h9))
 
 end K35

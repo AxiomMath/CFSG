@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRBridge
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -31,16 +32,8 @@ theorem isLThreeTwo_simple {X : Type} [Group X] (h : IsLThreeTwo X) : IsSimpleGr
   have : IsSimpleGroup (PSL2GF 7 1) := isSimpleGroup_psl2GF (by norm_num)
   exact MulEquiv.isSimpleGroup (e.trans e2)
 
-theorem isLThreeTwo_card_eq {X : Type} [Group X] (h : IsLThreeTwo X) : Nat.card X = 168 := by
-  obtain ⟨d, hd, ⟨e⟩⟩ := h
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have h1 := card_catGroup_linTwo (p := 7) (n := 1) (by norm_num) one_ne_zero
-    (isLinTwoIndex_seven_one hd)
-  rw [Nat.card_congr e.toEquiv]
-  simpa using h1
-
 theorem isLThreeTwo_three_dvd_card {X : Type} [Group X] (h : IsLThreeTwo X) : 3 ∣ Nat.card X := by
-  rw [isLThreeTwo_card_eq h]
+  rw [LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo h]
   norm_num
 
 theorem isLThreeTwo_quot_pCore_of_surj {Y₂ S : Type} [Group Y₂] [Finite Y₂] [Group S]

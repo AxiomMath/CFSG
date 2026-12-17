@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCNormPlaneAssembly
 public import CFSG.RankThree.PartOne.KC.OrthogonalDerivedCentralizer
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneAssembly
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneInvolution
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -295,7 +296,7 @@ theorem independent_orthogonal_norm_planes_split_four_local_layer_generation_ful
       obtain ⟨c', d', hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d') c')
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_eq_bot hcenterT
+    conj_injective_of_center_bot hcenterT
   have hρne : (QuotientGroup.mk (⟨reflect Q (φ₁ 1 : V) * reflect Q (φ₂ 1 : V), hgΩ⟩ :
       orthDerived Q) : ProjOrthDerived Q) ≠ 1 := by
     intro h1

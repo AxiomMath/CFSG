@@ -19,67 +19,8 @@ theorem f4_ringCommContained_simpleRoot
     (β : Root Tag.F4) (hβ : 0 < height β.1) (hne : β ≠ simpleRoot Tag.F4 i) :
     (rootOperatorFamily Tag.F4).RingCommContained R (simpleRoot Tag.F4 i) β :=
   RootOps.ringCommContained_of_checks R dataChecks_F4.valid dataChecks_F4.tab
-    CFSG.StandardType.F4ExplicitPos.Check68.f4_repsCheck_without68
-    CFSG.StandardType.F4ExplicitPos.Check68.f4_coverCheck_without68 i β hβ hne
-
-theorem exists_cartan_pos_w
-    {τ : Tag} {α : Fin τ.rank → ℤ} (hα : α ≠ 0) (hnn : ∀ j, 0 ≤ α j) :
-    ∃ i, 0 < α i ∧ 0 < ∑ j, τ.cartan i j * α j := by
-  by_contra hcon
-  push Not at hcon
-  have hd : ∀ i : Fin τ.rank, 0 < τ.symmetrizer i i := by
-    cases τ <;> intro i <;> fin_cases i <;> decide
-  have hsym : ∀ i j : Fin τ.rank, τ.symmetrizedCartan i j = τ.symmetrizer i i * τ.cartan i j := by
-    intro i j
-    cases τ <;> fin_cases i <;> fin_cases j <;> decide
-  set x : Fin τ.rank →₀ ℝ := Finsupp.equivFunOnFinite.symm fun j => (α j : ℝ)
-  have hx : x ≠ 0 := by
-    intro h
-    apply hα
-    funext j
-    have := congrArg (fun y : Fin τ.rank →₀ ℝ => y j) h
-    simpa [x] using this
-  have hxv : ∀ j, x j = (α j : ℝ) := fun j => by simp [x]
-  have hpos := (posDef_symmetrizedCartan τ).2 hx
-  rw [Finsupp.sum_fintype _ _ (fun i => by simp)] at hpos
-  simp only [hxv, star_trivial, Matrix.map_apply, hsym, Int.cast_mul] at hpos
-  have hin : ∀ i, (x.sum fun j xj => (α i : ℝ) * ((τ.symmetrizer i i : ℝ) *
-      (τ.cartan i j : ℝ)) * xj) =
-      ∑ j, (α i : ℝ) * ((τ.symmetrizer i i : ℝ) * (τ.cartan i j : ℝ)) * (α j : ℝ) := fun i => by
-    rw [Finsupp.sum_fintype _ _ (fun j => by simp)]
-    simp [hxv]
-  simp only [hin] at hpos
-  have hle : ∑ i, ∑ j, (α i : ℝ) * ((τ.symmetrizer i i : ℝ) * (τ.cartan i j : ℝ)) * (α j : ℝ) ≤
-      0 := by
-    refine Finset.sum_nonpos fun i _ => ?_
-    have : ∑ j, (α i : ℝ) * ((τ.symmetrizer i i : ℝ) * (τ.cartan i j : ℝ)) * (α j : ℝ) =
-        (α i : ℝ) * (τ.symmetrizer i i : ℝ) * ∑ j, (τ.cartan i j : ℝ) * (α j : ℝ) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      ring
-    rw [this]
-    rcases (hnn i).lt_or_eq with h | h
-    · have h1 : (0 : ℝ) < α i := by exact_mod_cast h
-      have h2 : (0 : ℝ) < τ.symmetrizer i i := by exact_mod_cast hd i
-      have h3 : ∑ j, (τ.cartan i j : ℝ) * (α j : ℝ) ≤ 0 := by
-        exact_mod_cast hcon i h
-      exact mul_nonpos_of_nonneg_of_nonpos (by positivity) h3
-    · rw [← h]
-      simp
-  linarith
-
-theorem exists_reflect_height_lt_w
-    {τ : Tag} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (hpos : 0 < height α) (hns : ∀ i, α ≠ Pi.single i 1) :
-    ∃ i, IsRoot τ (reflect τ i α) ∧ 0 < height (reflect τ i α) ∧
-      height (reflect τ i α) < height α := by
-  have hnn := (IsRoot.height_pos_iff hα).1 hpos
-  obtain ⟨i, -, hi⟩ := exists_cartan_pos_w hα.ne_zero hnn
-  refine ⟨i, .reflect i hα, height_reflect_pos hα hpos (hns i), ?_⟩
-  have : height (reflect τ i α) = height α - ∑ j, τ.cartan i j * α j := by
-    simp only [height, reflect, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_sub_distrib]
-    simp [Pi.single_apply]
-  omega
+    CertificateChecks.Batch68.f4_repsCheck
+    CertificateChecks.Batch68.f4_coverCheck i β hβ hne
 
 theorem f4_ringCommContained_pos
     (R : Type) [CommRing R] (α β : Root Tag.F4)
@@ -92,7 +33,7 @@ theorem f4_ringCommContained_pos
       exact f4_ringCommContained_simpleRoot R i β hβ (Ne.symm hne)
     push Not at hs
     have hns : ∀ i, α.1 ≠ Pi.single i 1 := fun i h => hs i (Subtype.ext h)
-    obtain ⟨i, hr, hrpos, hrlt⟩ := exists_reflect_height_lt_w α.2 hα hns
+    obtain ⟨i, hr, hrpos, hrlt⟩ := CFSG.LieType.Chevalley.exists_reflect_height_lt α.2 hα hns
     by_cases hb : β = simpleRoot Tag.F4 i
     · subst hb
       exact (f4_ringCommContained_simpleRoot R i α hα hne).symm
@@ -131,10 +72,6 @@ theorem f4_commutator_rootSubgroup_le
     rw [← rootSubgroup_eq_ringRootSubgroup R γ.2]
     exact le_iSup₂_of_le γ.1 ⟨γ.2, a, b, ha, hb, hγe⟩ le_rfl
   exact hle (hc x hx y hy)
-
-theorem f4_height_nsmul_add_nsmul (a b : ℕ) (α β : Fin Tag.F4.rank → ℤ) :
-    height (a • α + b • β) = a * height α + b * height β := by
-  simp [height, Finset.sum_add_distrib, Finset.mul_sum]
 
 theorem f4_bijOn_prod_pinnedX
     (R : Type) [CommRing R] {S : Set (Fin Tag.F4.rank → ℤ)}

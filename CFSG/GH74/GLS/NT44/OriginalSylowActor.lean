@@ -7,6 +7,9 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Transport
 import CFSG.GH74.GLS.NT44.SwappedDiagonal
 import CFSG.GH74.GLS.NT44.IntrinsicCore
 import CFSG.GH74.GLS.Bg.Pu5.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 set_option autoImplicit false
 
@@ -62,7 +65,7 @@ theorem exists_conjugate_mem_sylow_normalizing_not_mem_core
     group
   set z1 : G := g * z0 * g⁻¹ with hz1
   have hz1ord : orderOf z1 = 2 := by
-    rw [hz1, orderOf_conj_eq' g z0, hz0ord]
+    rw [hz1, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g z0, hz0ord]
   have hCycmap : cmap g Cy = Cx := by
     change Cy.map (MulAut.conj g).toMonoidHom = Cx
     rw [hCy, hCx]
@@ -105,7 +108,7 @@ theorem exists_conjugate_mem_sylow_normalizing_not_mem_core
     have hxCx : x ∈ Cx := by
       rw [hCx]
       exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-    have hz1Cx : z1 ∈ Cx := (CFSG.GH74.GLS.TwoThin.pLayerOf_le 2 Cx) hz1Layer
+    have hz1Cx : z1 ∈ Cx := (Stage2.Local.P27.pLayerOf_le_P27 2 Cx) hz1Layer
     exact Cx.mul_mem hxCx hz1Cx
   have hxz1ord : orderOf (x * z1) = 2 := by
     rw [← hconj_xz1.orderOf_eq, hx2]
@@ -184,7 +187,7 @@ theorem exists_conjugate_mem_sylow_normalizing_not_mem_core
         exact Subgroup.mem_centralizer_singleton_iff.mp hk')
   have hWz : Subgroup.zpowers x ≤ zStar Cx := Subgroup.zpowers_le.mpr hxZ
   have hW2 : IsPGroup 2 (Subgroup.zpowers x) :=
-    isPGroup_zpowers_of_pow_eq_one (exists_two_pow_eq_one_of_orderOf hx2)
+    CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers (two_power_of_orderOf hx2)
   have hWOp : Subgroup.zpowers x ≤ (CFSG.Op_p'p 2 ↥Cx).map Cx.subtype :=
     le_Op_p'p_of_le_zStar hW2 hWz
   have hxO22 : x ∈ O22 Cx := by

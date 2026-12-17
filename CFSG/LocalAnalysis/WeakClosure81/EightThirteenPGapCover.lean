@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShapes
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L3CartanThreeHolds
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

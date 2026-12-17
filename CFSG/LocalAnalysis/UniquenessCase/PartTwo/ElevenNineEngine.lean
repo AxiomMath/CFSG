@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineFrattini
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineEngineCore
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,53 +15,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 namespace ElevenNine
-
-theorem le_centralizer_of_perfect_of_card_le_four {X Z : Subgroup G} (hX : ⁅X, X⁆ = X)
-    (hXZ : X ≤ normalizer (Z : Set G)) (hZ : Nat.card Z ≤ 4) :
-    X ≤ centralizer (Z : Set G) := by
-  classical
-  set N := Subgroup.normalizer (Z : Set G) with hNdef
-  let ρ : N →* Equiv.Perm Z := (MulAut.toPerm Z).comp Z.normalizerMonoidHom
-  set X' : Subgroup N := X.subgroupOf N with hX'def
-  have hX'map : X'.map N.subtype = X := by
-    rw [hX'def, Subgroup.subgroupOf_map_subtype]
-    exact inf_eq_left.2 hXZ
-  have hX' : ⁅X', X'⁆ = X' := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_commutator, hX'map, hX]
-  set H := X'.map ρ with hHdef
-  have hH : ⁅H, H⁆ = H := by rw [hHdef, ← Subgroup.map_commutator, hX']
-  obtain ⟨n, hn⟩ := (Equiv.Perm.isSolvable (α := Z) hZ).solvable
-  have hle : ∀ k, H ≤ Subgroup.derivedSeries (Equiv.Perm Z) k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ← hH]
-      exact Subgroup.commutator_mono ih ih
-  have hbot : H = ⊥ := eq_bot_iff.2 (hn ▸ hle n)
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hρ : ρ ⟨x, hXZ hx⟩ = 1 := by
-    have h : ρ ⟨x, hXZ hx⟩ ∈ H := ⟨⟨x, hXZ hx⟩, hx, rfl⟩
-    rw [hbot] at h
-    exact h
-  have h1 : ρ ⟨x, hXZ hx⟩ ⟨z, hz⟩ = ⟨z, hz⟩ := by rw [hρ]; rfl
-  have h2 : x * z * x⁻¹ = z := by
-    have h3 : ((Z.normalizerMonoidHom ⟨x, hXZ hx⟩ ⟨z, hz⟩ : Z) : G) = z := congrArg Subtype.val h1
-    rwa [Subgroup.normalizerMonoidHom_apply_apply_coe] at h3
-  calc z * x = x * z * x⁻¹ * x := by rw [h2]
-    _ = x * z := by group
-
-omit [Finite G] in
-theorem conjClosure_le_of_le {M K W : Subgroup G} (hW : M ≤ normalizer (W : Set G))
-    (hKW : K ≤ W) : conjClosure M K ≤ W := by
-  refine iSup₂_le fun A hA => ?_
-  obtain ⟨g, hg, rfl⟩ := hA
-  rintro _ ⟨z, hz, rfl⟩
-  have := (mem_normalizer_iff.1 (hW hg) z).1 (hKW hz)
-  simpa [MulAut.conj_apply] using this
 
 theorem conjClosure_isPerfect {M K : Subgroup G} (hK : K ∈ calC M) :
     ⁅conjClosure M K, conjClosure M K⁆ = conjClosure M K := by
@@ -102,10 +56,10 @@ theorem le_centralizer_of_not_thin (D : Data G) (h869 : F08.R869 D) {V₀ : Subg
   subst hY
   rcases hcard with h4 | h8'
   · have hKc : K ≤ centralizer (V₀ : Set G) :=
-      le_centralizer_of_perfect_of_card_le_four hK.2.1 (hKM.trans hV₀n) h4
-    exact conjClosure_le_of_le hMC hKc
+      le_centralizer_of_perfect hK.2.1 (hKM.trans hV₀n) h4
+    exact UC22.uc22p22v_conjClosure_le hMC hKc
   · by_cases hKW : K ≤ centralizer (V₀ : Set G)
-    · exact conjClosure_le_of_le hMC hKW
+    · exact UC22.uc22p22v_conjClosure_le hMC hKW
     · exfalso
       obtain ⟨hYM, hMY, hprod⟩ :=
         uc22p22u_conjClosure_isProd (M := D.M) (X := D.M) (K := K) le_rfl Subgroup.le_normalizer hK

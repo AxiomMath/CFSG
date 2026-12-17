@@ -26,7 +26,7 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
     rw [show bMin H M - (bMin H M - 1) = 1 by omega, P.p_one]
   isGeodesic := by
     have h1 := (P.isGeodesic.reverse).mono (m := bMin H M - 1) (by omega)
-    have h2 := h1.cons (a := μ) (by simpa [P.p_b] using mem_nbrs_comm hμ) (by
+    have h2 := h1.cons (a := μ) (by simpa [P.p_b] using S42B1.nbrs_symm hμ) (by
       show dist μ (P.p (bMin H M - (bMin H M - 1))) = _
       rw [show bMin H M - (bMin H M - 1) = 1 by omega, P.p_one, hd]
       omega)
@@ -91,10 +91,10 @@ theorem false_of_five (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Clai
   have h32 : P.p 3 ∈ nbrs (P.p 2) := P.isGeodesic.mem_nbrs_succ (i := 2) (by omega)
   have h34 : P.p 3 ∈ nbrs (P.p 4) := by
     have := P.isGeodesic.mem_nbrs_succ (i := 3) (by omega)
-    exact mem_nbrs_comm this
+    exact S42B1.nbrs_symm this
   have h12 : P.p 1 ∈ nbrs (P.p 2) := by
     have := P.isGeodesic.mem_nbrs_succ (i := 1) (by omega)
-    exact mem_nbrs_comm this
+    exact S42B1.nbrs_symm this
   have h54 : P.p 5 ∈ nbrs (P.p 4) := P.isGeodesic.mem_nbrs_succ (i := 4) (by omega)
   rw [P.p_one] at h12
   have hα'5 : P.p 5 = α' := by rw [← hb]; exact P.p_b
@@ -120,8 +120,8 @@ theorem false_of_five (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Clai
     omega
   obtain ⟨hN, θ, βm, hθs, hθk, hsd⟩ := C.exists_secData hvγ
   have hCV : F53B3.Cv γ ≤ Vn γ := inf_le_left
-  have hD2 := C.card_map_edge hvγ (mem_nbrs_comm h32) hθk
-  have hD4 := C.card_map_edge hvγ (mem_nbrs_comm h34) hθk
+  have hD2 := C.card_map_edge hvγ (S42B1.nbrs_symm h32) hθk
+  have hD4 := C.card_map_edge hvγ (S42B1.nbrs_symm h34) hθk
   obtain ⟨q₂, hq₂, -⟩ := exists_fix_trans_of_card_eight _ hD2
   obtain ⟨q₄, hq₄, -⟩ := exists_fix_trans_of_card_eight _ hD4
   have himg : ∀ ν : Geo H M, γ ∈ nbrs ν → vtype ν = true → Nat.card (Iv ν) = 8 →
@@ -133,7 +133,7 @@ theorem false_of_five (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Clai
     have hIV : Iv ν ≤ Vn γ := Iv_le_Vn hγν
     set Ibar := ((Iv ν).subgroupOf (Vn γ)).map (QuotientGroup.mk' ((F53B3.Cv γ).subgroupOf (Vn γ)))
     set Y := Ibar.comap βm
-    have hDν := C.card_map_edge hvγ (mem_nbrs_comm hγν) hθk
+    have hDν := C.card_map_edge hvγ (S42B1.nbrs_symm hγν) hθk
     have hYcard : Nat.card Y = 4 := by
       have hYmap : Y.map βm = Ibar := Subgroup.map_comap_eq_self_of_surjective hsd.surj _
       have h1 : Nat.card Y = Nat.card Ibar := by
@@ -212,7 +212,7 @@ theorem false_of_five (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Clai
     rw [hkey] at h1
     have hZI : Zv γ ≤ Iv (P.p 4) :=
       (C.Zv_le_Zv_of_mem_nbrs hv4 h34).trans
-        (le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hε))
+        (le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hε))
     have hx'I : (x' : G) ∈ Iv (P.p 4) := Subgroup.mem_subgroupOf.mp hx'
     have e : x = (x * (x' : G)⁻¹) * x' := by group
     rw [e]
@@ -220,7 +220,7 @@ theorem false_of_five (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Clai
   apply (h5 C).2.2
   have hZβ2 : Zv β ≤ Iv (P.p 2) :=
     (C.Zv_le_Zv_of_mem_nbrs hv2 h12).trans
-      (le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hε))
+      (le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hε))
   exact (hZβ2.trans hII).trans (Iv_le_Vn h54)
 
 end Ctx

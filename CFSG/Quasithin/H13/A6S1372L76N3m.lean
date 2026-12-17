@@ -132,7 +132,7 @@ theorem nonempty_natReal {Y : Subgroup (MulAut W)} {F : Type} [Field F] [Finite 
     Nonempty (NatReal Y) := by
   obtain ⟨π', hπ'⟩ := A6L76O.realizesVia_zmod hF hπ
   obtain ⟨hs, -, β, hβs, hβk, hβe0⟩ := A6L76Z.natRealizes_clean hπ'
-  exact ⟨⟨π', β, hs, FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ', hβs, hβk,
+  exact ⟨⟨π', β, hs, FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ', hβs, hβk,
     fun γ u hu => hβe0 γ u hu⟩⟩
 
 @[expose] def incY {Y : Subgroup (MulAut W)} :

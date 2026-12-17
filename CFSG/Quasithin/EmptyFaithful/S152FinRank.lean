@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152FinSmall
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -28,16 +30,13 @@ theorem card_Wr : Nat.card Wr = 72 := by
   rw [h1, h2]
   norm_num
 
-theorem multZMod2_cases (q : Multiplicative (ZMod 2)) : q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  revert q; decide
-
 def xWr : Wr := ⟨fun q => if q = 1 then Equiv.swap 0 1 else 1, Multiplicative.ofAdd 1⟩
 
 theorem xWr_sq : xWr ^ 2 = ⟨fun _ => Equiv.swap 0 1, 1⟩ := by
   rw [pow_two]
   apply RegularWreathProduct.ext
   · funext q
-    rcases multZMod2_cases q with rfl | rfl
+    rcases zmodTwo_cases q with rfl | rfl
     · simp [xWr, RegularWreathProduct.mul_left]
     · simp [xWr, RegularWreathProduct.mul_left]
   · show Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd (1 : ZMod 2) = 1
@@ -120,7 +119,7 @@ theorem relIndex_centralizer_le_two {M V D : Subgroup G}
     (Subgroup.centralizer (V : Set G)).relIndex D ≤ 2 := by
   have hDN : D ≤ Subgroup.normalizer (V : Set G) := hD.trans hMV
   have hle : autOn D V ≤ autOn M V := autOn_le_autOn V hD
-  have h1 := card_autOn_eq_relIndex hDN
+  have h1 := AutOn.card_autOn_eq_relIndex hDN
   have hab := isElemAbelian2_autOn hV hDab hDN
   have hE : Nat.card ((autOn D V).subgroupOf (autOn M V)) ≤ 2 := by
     refine card_le_two_of_isSmallGroup152 hsmall ?_ ?_

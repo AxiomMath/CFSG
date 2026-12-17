@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bCov
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBClPSL
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBCover
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 

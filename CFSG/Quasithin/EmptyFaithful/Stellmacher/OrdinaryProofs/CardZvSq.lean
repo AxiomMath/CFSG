@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvEdgeCent
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS3L30
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,13 +20,13 @@ theorem edge_image_card_two {H M S : Subgroup G} (hA : F53Amalgam H M S) {α β 
     (hker : ∀ x : ↥(stab α), ψ x = 1 ↔ (x : G) ∈ Qv α) (hβ : β ∈ nbrs α) :
     Nat.card (((stab α ⊓ stab β).subgroupOf (stab α)).map ψ) = 2 := by
   set E' := (stab α ⊓ stab β).subgroupOf (stab α) with hE'
-  have hkerE : ψ.ker ≤ E' := fun x hx => Qv_le_edge hA hβ ((hker x).mp hx)
+  have hkerE : ψ.ker ≤ E' := fun x hx => F53.Qv_le_inf hA hβ ((hker x).mp hx)
   have h2 : Nat.card (E'.map ψ) ≤ 2 :=
     perm3_card_le_two_of_isPGroup _ (isPGroup_map_subgroupOf ψ (sylow_stab_inf_left hA hβ).2.1)
   have hidx : (E'.map ψ).index = E'.index := Subgroup.index_map_eq E' hs hkerE
   have hodd : ¬ 2 ∣ E'.index := (sylow_stab_inf_left hA hβ).2.2
   have h6 := (E'.map ψ).card_mul_index
-  rw [card_perm3] at h6
+  rw [card_perm_three] at h6
   rw [hidx] at h6
   have hpos : 0 < Nat.card (E'.map ψ) := Nat.card_pos
   have h12 : Nat.card (E'.map ψ) = 1 ∨ Nat.card (E'.map ψ) = 2 := by omega
@@ -42,7 +43,7 @@ theorem mem_edge_of_map_mem {H M S : Subgroup G} (hA : F53Amalgam H M S) {α β 
   have hy' : (y : G) ∈ stab α ⊓ stab β := Subgroup.mem_subgroupOf.mp hy
   have h1 : ψ (y⁻¹ * x) = 1 := by rw [map_mul, map_inv, hxy, inv_mul_cancel]
   have h2 : ((y⁻¹ * x : ↥(stab α)) : G) ∈ stab α ⊓ stab β :=
-    Qv_le_edge hA hβ ((hker _).mp h1)
+    F53.Qv_le_inf hA hβ ((hker _).mp h1)
   have h3 : (x : G) = (y : G) * ((y⁻¹ * x : ↥(stab α)) : G) := by simp
   rw [h3]
   exact (stab α ⊓ stab β).mul_mem hy' h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Three
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -95,8 +96,8 @@ theorem w4Lem12_8_of (hD : W4Lem6_3Swap) : W4Lem12_8 := by
   have hm : rkIdx (fixV (Subgroup.zpowers (h⁻¹ * t * h⁻¹⁻¹))) < dMinDeg ↥L := hmin' ▸ hd
   have hLU : ¬ commSub (I₀.map h⁻¹.toMonoidHom) L ≤ fixV H := by
     have h2 := not_commSub_le_map_conj hL hH hgY hXI₀
-    rwa [CFSG.Quasithin.B19.map_conj_map_conj, inv_mul_cancel,
-      CFSG.Quasithin.Asc81c.Pf.map_conj_one] at h2
+    rwa [Asc81c.Pf.map_conj_map_conj, inv_mul_cancel,
+      map_conj_one_mulAut] at h2
   have htU : ¬ commSub (I₀.map h⁻¹.toMonoidHom) (Subgroup.zpowers (h⁻¹ * t * h⁻¹⁻¹)) ≤
       fixV H := by
     have h2 := not_commSub_le_map_conj hL hH hgY htI₀

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Alpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +74,7 @@ theorem alphaOf_eq_bot_of_layers_rigid (L : Subgroup G) [L.Normal] (B : Subgroup
       exact L.mul_mem (Subgroup.Normal.conj_mem b hbL g) (L.inv_mem hbL)
     have hcM : ⁅g, b⁆ ∈ involutionOddCore a ⊓ L := ⟨hcN, hcL⟩
     have hcb : ⁅g, b⁆ * b = b * ⁅g, b⁆ :=
-      comm_of_commutator_eq_bot (hB a ha ha1 _ hMle hMnorm hModd) hcM hb
+      commute_of_commutator_eq_bot (hB a ha ha1 _ hMle hMnorm hModd) hcM hb
     have e1 : ⁅g, b⁆ * b = g * b * g⁻¹ := by
       simp only [commutatorElement_def]; group
     have e2 : (g * b * g⁻¹) * (g * b * g⁻¹) = 1 := by
@@ -128,41 +132,13 @@ theorem alphaOf_eq_bot_of_layers_rigid (L : Subgroup G) [L.Normal] (B : Subgroup
       Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
     have h4 : ⁅P, involutionOddCore a⁆ = ⊥ :=
       eq_bot_iff.mpr ((Subgroup.commutator_mono hPperf le_rfl).trans h3.le)
-    exact (comm_of_commutator_eq_bot h4 hp hxa).symm
+    exact (commute_of_commutator_eq_bot h4 hp hxa).symm
 
 end Rigid
 
 section Klein
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem klein_mem_closure {x y : X} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
-    {b : X} (hb : b ∈ Subgroup.closure ({x, y} : Set X)) :
-    b = 1 ∨ b = x ∨ b = y ∨ b = x * y := by
-  have h1 : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
-  have h2 : y * (x * y) = x := by rw [← mul_assoc, ← hxy, mul_assoc, hy, mul_one]
-  have h3 : x * y * x = y := by rw [hxy, mul_assoc, hx, mul_one]
-  have h4 : x * y * y = x := by rw [mul_assoc, hy, mul_one]
-  have h5 : x * y * (x * y) = 1 := by rw [mul_assoc, h2, hx]
-  have h6 : y * x = x * y := hxy.symm
-  induction hb using Subgroup.closure_induction with
-  | mem b hb =>
-    rcases hb with rfl | hb
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hb
-      subst hb
-      exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul b₁ b₂ _ _ ih₁ ih₂ =>
-    rcases ih₁ with rfl | rfl | rfl | rfl <;> rcases ih₂ with rfl | rfl | rfl | rfl <;>
-      simp [hx, hy, h1, h2, h3, h4, h5, h6]
-  | inv b _ ih =>
-    rcases ih with rfl | rfl | rfl | rfl
-    · simp
-    · rw [inv_eq_of_mul_eq_one_right hx]; simp
-    · rw [inv_eq_of_mul_eq_one_right hy]; simp
-    · rw [inv_eq_of_mul_eq_one_right h5]; simp
 
 structure LayerData (L B : Subgroup X) (a : X) (P : Subgroup X) : Prop where
   le : P ≤ L ⊓ Subgroup.centralizer ({a} : Set X)
@@ -200,7 +176,7 @@ theorem LayerData.commutator_B_eq_bot (h : LayerData L B a P) {N : Subgroup X}
       intro y hy
       rw [Set.mem_singleton_iff] at hy
       subst hy
-      exact comm_of_commutator_eq_bot hNP hn hp
+      exact commute_of_commutator_eq_bot hNP hn hp
   have := hle (h.cover hb)
   rw [Subgroup.mem_centralizer_iff] at this
   exact this n rfl
@@ -215,7 +191,7 @@ theorem alphaOf_klein_of_three_layers (L : Subgroup X) [L.Normal] {b₁ b₂ : X
       (∀ p ∈ P₃, x * p = p * x) → x = 1) :
     alphaOf (Subgroup.closure ({b₁, b₂} : Set X)) = ⊥ := by
   set B : Subgroup X := Subgroup.closure ({b₁, b₂} : Set X) with hB
-  have hBmem := fun {b : X} (hb : b ∈ B) => klein_mem_closure h1 h2 h12 hb
+  have hBmem := fun {b : X} (hb : b ∈ B) => mem_closure_pair_of_comm h1 h2 h12 hb
   have hB2 : ∀ b ∈ B, b * b = 1 := by
     intro b hb
     rcases hBmem hb with rfl | rfl | rfl | rfl
@@ -340,10 +316,6 @@ end Transport
 
 section SLayer
 
-theorem isQuasisimple_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.IsQuasisimple G) : CFSG.IsQuasisimple H :=
-  hG.of_mulEquiv e.symm
-
 variable {S : Type} [Group S]
 
 structure SLayer (a : S) (Q : Subgroup S) : Prop where
@@ -385,7 +357,7 @@ theorem SLayer.map (h : SLayer a Q) (τ : S ≃* S) : SLayer (τ a) (Q.map τ.to
     · rintro K ⟨H, hH, rfl⟩
       obtain ⟨hHQ, hHq, hHn⟩ := h𝓗 H hH
       refine ⟨Subgroup.map_mono hHQ, ?_, ?_⟩
-      · exact isQuasisimple_of_equiv (Subgroup.equivMapOfInjective H τ.toMonoidHom τ.injective)
+      · exact LocalCores.isQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective H τ.toMonoidHom τ.injective)
           hHq
       · rintro _ ⟨p, hp, rfl⟩ _ ⟨h', hh', rfl⟩
         exact ⟨p * h' * p⁻¹, hHn p hp h' hh', by simp⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126b
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126f
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,20 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Q
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_range_le {W : Type*} [Group W] [Finite W] (φ : W →* W) (D : Subgroup W) :
-    Nat.card φ.range ≤ D.index * Nat.card (D.map φ) := by
-  have h1 := (D.map φ.rangeRestrict).card_mul_index
-  have h2 : (D.map φ.rangeRestrict).index ≤ D.index :=
-    Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
-      (Subgroup.index_map_dvd D φ.rangeRestrict_surjective)
-  have h3 : Nat.card (D.map φ.rangeRestrict) = Nat.card (D.map φ) := by
-    rw [← Subgroup.card_map_of_injective φ.range.subtype_injective, Subgroup.map_map,
-      MonoidHom.subtype_comp_rangeRestrict]
-  calc Nat.card φ.range = Nat.card (D.map φ.rangeRestrict) * (D.map φ.rangeRestrict).index :=
-        h1.symm
-    _ ≤ Nat.card (D.map φ) * D.index := Nat.mul_le_mul h3.le h2
-    _ = D.index * Nat.card (D.map φ) := mul_comm _ _
 
 theorem card_tilde_le (V₁ A : Subgroup G) (U : Subgroup (SecQuot (N1 V₁) V₁)) :
     Nat.card ((tildeOf V₁ A).subgroupOf U) ≤ Nat.card A := by
@@ -140,7 +127,7 @@ theorem false_of_case3 (F : Frame126 T L V) (hH : Hyp126 G T L V)
       have hU : conjSub (g : G)⁻¹ (F8.Uγ F.V5 H (g : G)) = conjClosure F.V5 H := by
         rw [F8.Uγ, conjSub_conjSub_inv]
       rw [← hU, conjSub_commutator, hcomm]
-    obtain ⟨b, hbB, hbQ⟩ := IsConcreteLE.not_le_iff_exists.1 hBQ
+    obtain ⟨b, hbB, hbQ⟩ := not_le_iff_exists_mem_notMem.1 hBQ
     have hb := hBH hbB
     have hle : cm (thetaH h ⟨b, hb⟩) ≤
         (tildeOf F.V1 (conjSub (g : G)⁻¹ F.V1)).subgroupOf (UT F.V1 F.V5 H) := by
@@ -151,7 +138,7 @@ theorem false_of_case3 (F : Frame126 T L V) (hH : Hyp126 G T L V)
       exact thetaH_mul_inv_mem h hb huN hc w hu
     have hcm2 : Nat.card (cm (thetaH h ⟨b, hb⟩)) ≤ 2 :=
       (Subgroup.card_le_of_le hle).trans ((card_tilde_le _ _ _).trans
-        ((card_conjSub _ _).trans h.card_V₁).le)
+        ((Loc442Q.card_conjSub_eq _ _).trans h.card_V₁).le)
     have h1 := hne1 b hb hbQ
     have h0 : Nat.card (cm (thetaH h ⟨b, hb⟩)) ≠ 0 := Nat.card_pos.ne'
     have h2 := hnt (QuotientGroup.mk ⟨b, hb⟩)
@@ -168,7 +155,7 @@ theorem false_of_case3 (F : Frame126 T L V) (hH : Hyp126 G T L V)
     unfold mIdx at hpos
     rw [h1, Nat.padicValNat_def, multiplicity_one_right] at hpos
     exact lt_irrefl 0 hpos
-  obtain ⟨b, hbU, hbD⟩ := IsConcreteLE.not_le_iff_exists.1 hDU
+  obtain ⟨b, hbU, hbD⟩ := not_le_iff_exists_mem_notMem.1 hDU
   have hbH : b ∈ H := h98.Uγ_le_H sk hbU
   have hbQ : b ∉ pCoreOf 2 H := fun hq => hbD (by
     rw [h98.Dγ_eq_inf_pCoreOf sk]
@@ -180,19 +167,19 @@ theorem false_of_case3 (F : Frame126 T L V) (hH : Hyp126 G T L V)
     rw [hR1c, inf_comm] at h2
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)
   have hQc : conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-    conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
   have hmU : (F8.Dγ F.V5 F.V1 H (k : G)).relIndex (F8.Uγ F.V5 H (k : G)) ≤ 4 := by
-    rw [h98.Dγ_eq_inf_pCoreOf sk, Subgroup.inf_relIndex_left, ← F9.relIndex_conjSub c, hQc,
+    rw [h98.Dγ_eq_inf_pCoreOf sk, Subgroup.inf_relIndex_left, ← F6.GoldAmLab6.relIndex_conjSub_eq c, hQc,
       ← hrelR1]
     exact Subgroup.relIndex_le_of_le_right hcU (by rw [hrelR1]; norm_num)
   have hm : mIdx (F8.Uγ F.V5 H (k : G)) (F8.Dγ F.V5 F.V1 H (k : G)) ≤ 2 := by
-    rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian h98.isElemAbelian_Uγ)] at hmU
+    rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h98.isElemAbelian_Uγ)] at hmU
     by_contra hc
     have : 2 ^ 3 ≤ 2 ^ mIdx (F8.Uγ F.V5 H (k : G)) (F8.Dγ F.V5 F.V1 H (k : G)) :=
       Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   have hmH : (F8.DH F.V5 F.V1 H (k : G)).relIndex (conjClosure F.V5 H) ≤ 4 := by
-    rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian h98.F911_3)]
+    rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h98.F911_3)]
     calc 2 ^ mIdx (conjClosure F.V5 H) (F8.DH F.V5 F.V1 H (k : G)) ≤ 2 ^ 2 :=
           Nat.pow_le_pow_right (by norm_num) (hle.trans hm)
       _ = 4 := by norm_num
@@ -224,7 +211,7 @@ theorem false_of_case3 (F : Frame126 T L V) (hH : Hyp126 G T L V)
       rw [MonoidHom.range_eq_map]
       rfl
     rw [hcm_eq]
-    calc Nat.card (cmHom f).range ≤ D.index * Nat.card (D.map (cmHom f)) := card_range_le _ D
+    calc Nat.card (cmHom f).range ≤ D.index * Nat.card (D.map (cmHom f)) := card_range_le_index_mul _ D
       _ ≤ 4 * 2 := Nat.mul_le_mul hDi hcmA
       _ = 8 := by norm_num
   set c' : ↥H := ⟨c, hcH⟩

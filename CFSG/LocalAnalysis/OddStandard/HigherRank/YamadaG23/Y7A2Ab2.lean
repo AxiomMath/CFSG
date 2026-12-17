@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ConjBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2Ab1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -42,19 +46,6 @@ theorem y7a_fpf_I {I F W : Subgroup G} {t k : G}
   exact hker x hx (commutatorElement_eq_one_iff_mul_comm.mp (hfix _ hw h3))
 
 omit [Finite G] in
-private lemma y7a_zpowers_sq {x v : G} (hx : x * x = 1) (hv : v ∈ zpowers x) :
-    v = 1 ∨ v = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    have hn : n = 2 * (n / 2) := by omega
-    rw [hn, zpow_mul, hx2, one_zpow]
-  · right
-    have hn : n = 2 * (n / 2) + 1 := by omega
-    rw [hn, zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
 private lemma y7a_conj_inv_mem {W : Subgroup G} {k : G} (hk3 : k ^ 3 = 1)
     (hkW : ∀ w ∈ W, k * w * k⁻¹ ∈ W) : ∀ w ∈ W, k⁻¹ * w * k ∈ W := by
   intro w hw
@@ -88,8 +79,8 @@ theorem y7a_fpf_B {B F W : Subgroup G} {k f₀ : G}
   have hFelts : ∀ f ∈ F, ∃ w ∈ W, f = w ∨ f = w * f₀ := by
     intro f hf
     rw [hF] at hf
-    obtain ⟨w, hw, v, hv, rfl⟩ := y7a_sup_elems hWf₀ f hf
-    rcases y7a_zpowers_sq hf₀sq hv with rfl | rfl
+    obtain ⟨w, hw, v, hv, rfl⟩ := keyRR_mem_sup_of_comm hWf₀ f hf
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hf₀sq hv with rfl | rfl
     · exact ⟨w, hw, Or.inl (mul_one w)⟩
     · exact ⟨w, hw, Or.inr rfl⟩
   obtain ⟨w₀, hw₀, hg⟩ : ∃ w₀ ∈ W, k * f₀ * k⁻¹ = w₀ * f₀ := by
@@ -137,15 +128,6 @@ theorem y7a_fpf_B {B F W : Subgroup G} {k f₀ : G}
       _ = w * (f₀ * b) := by rw [hbf₀]
       _ = (w * f₀) * b := by rw [mul_assoc]
 
-omit [Finite G] in
-private lemma y7a_relIndex_two_mul_mem {H K : Subgroup G} (hidx : H.relIndex K = 2) {a b : G}
-    (haK : a ∈ K) (hbK : b ∈ K) (haH : a ∉ H) (hbH : b ∉ H) : a * b ∈ H := by
-  have h2 : (H.subgroupOf K).index = 2 := hidx
-  have key := Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf K) h2
-    (a := ⟨a, haK⟩) (b := ⟨b, hbK⟩)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at key
-  exact key.mpr ⟨fun h => absurd h haH, fun h => absurd h hbH⟩
-
 theorem y7a_B_gen {B F E : Subgroup G} {k : G}
     (hcB : Nat.card ↥B = 32) (hcF : Nat.card ↥F = 8) (hFB : F ≤ B) (hEB : E ≤ B)
     (hEF : ¬ E ≤ F) (hFn : ∀ b ∈ B, ∀ f ∈ F, b * f * b⁻¹ ∈ F)
@@ -158,7 +140,7 @@ theorem y7a_B_gen {B F E : Subgroup G} {k : G}
     obtain ⟨y, hy, rfl⟩ := mem_conjSub.mp hx
     exact hkB y (hEB hy)
   have hle : F ⊔ E ⊔ conjSub k E ≤ B := sup_le (sup_le hFB hEB) hEk
-  obtain ⟨e₀, he₀E, he₀F⟩ := IsConcreteLE.not_le_iff_exists.mp hEF
+  obtain ⟨e₀, he₀E, he₀F⟩ := not_le_iff_exists_mem_notMem.mp hEF
   have he₀B' : e₀ ∈ F ⊔ E ⊔ conjSub k E :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_right he₀E)
   have he₁B' : k * e₀ * k⁻¹ ∈ F ⊔ E ⊔ conjSub k E :=
@@ -190,7 +172,7 @@ theorem y7a_B_gen {B F E : Subgroup G} {k : G}
       have h := Subgroup.relIndex_mul_card (H := F) (K := F ⊔ E ⊔ conjSub k E)
       rw [inf_of_le_left hFB', hcF, h16] at h
       omega
-    have hprod := y7a_relIndex_two_mul_mem hidx (Subgroup.inv_mem _ he₀B') he₁B'
+    have hprod := index_two_mul_mem hidx (Subgroup.inv_mem _ he₀B') he₁B'
       (fun h => he₀F (by simpa using Subgroup.inv_mem _ h)) he₁F
     apply he₀F
     apply hfpf e₀ (hEB he₀E)

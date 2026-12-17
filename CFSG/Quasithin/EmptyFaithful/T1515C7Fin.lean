@@ -34,7 +34,7 @@ theorem exists_seven7Data {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     rw [hV]
     exact le_normalizer_VZ T M
   have hTM : T ≤ M := hM.1.1.2
-  have hsyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 hq.sylow hTM
+  have hsyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hq.sylow hTM
   have h7' := h7
   obtain ⟨hcardV, hP1, ⟨tt, htt2, hinv, hA₀⟩, hirr⟩ := h7'
   have hAM : mBar0 T Mc M ≤ autOn M (V154 T Mc M) := by
@@ -87,9 +87,9 @@ theorem exists_setting_seven {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T 
       omega
   have hVT : V154 T Mc M ≤ T := by
     rw [hV]
-    exact (isTwoReducedIn_VZ hq hM.1.1).2
+    exact (s14118_isTwoReducedIn hq hM.1.1).2
   have hJC : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
-    le_inf (thompsonJ_le_self151 T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
+    le_inf (S152Fin.thompsonJ_le_left T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hrank : 1 < CFSG.Open.pRank 2 T :=
     one_lt_pRank_of_card hVe hVT (by have := h7.card_eq; omega)
   have hJR : thompsonJ T = thompsonJ (T ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam6
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFamE9
 import CFSG.RankThree.PartTwo.Sec4.Ronan148HRow425U4
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.GH74.GLS.C3.Layer1.St1Thm4
 
 public section
 
@@ -21,28 +23,6 @@ section Gen
 variable {Q Lb : Type} [Group Q] [Finite Q] [Group Lb] {c a : Q} {I X : Subgroup Q}
   {f : ↥I →* Lb}
 
-theorem center_eq_bot_of_simple_of_isQuasisimple {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hq : CFSG.IsQuasisimple S) : Subgroup.center S = ⊥ := by
-  rcases hS.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a', b', hab⟩ := hq.2.2
-    induction a' using QuotientGroup.induction_on with
-    | H x =>
-      induction b' using QuotientGroup.induction_on with
-      | H y =>
-        apply hab
-        have hx : x ∈ Subgroup.center S := by rw [h]; trivial
-        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (Subgroup.mem_center_iff.mp hx y).symm]
-
-theorem isSimpleGroup_projSL_two_gf2 {m : ℕ} (hm : 2 ≤ m) :
-    IsSimpleGroup (projSL 2 (GaloisField 2 m)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (GaloisField 2 m) = 2 ^ m := GaloisField.card 2 m (by omega)
-  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  exact CFSG.PGLModel.isSimpleGroup_projSL_of_two_le (GaloisField 2 m) le_rfl
-    (Or.inr (by rw [hcard]; omega)) (Or.inr (by rw [hcard]; omega))
-
 theorem census_false_of_projSU_four_even (hD : Census129 c a I X f) {n : ℕ} (hn : 0 < n)
     (he : Even n) (e : Q ≃* projSU 4 2 n) : False := by
   have hn2 : 2 ≤ n := by
@@ -60,9 +40,9 @@ theorem census_false_of_projSU_four_even (hD : Census129 c a I X f) {n : ℕ} (h
   set J := inSubgroup perfectResidual C with hJdef
   have hJs : IsSimpleGroup J := by
     rcases hJ with ⟨⟨eJ⟩⟩ | ⟨⟨eJ⟩⟩
-    · have := isSimpleGroup_projSL_two_gf2 hn2
+    · have := Sec21.isSimpleGroup_projSL_two hn2
       exact eJ.isSimpleGroup
-    · have := isSimpleGroup_projSL_two_gf2 (m := 2 * n) (by omega)
+    · have := Sec21.isSimpleGroup_projSL_two (m := 2 * n) (by omega)
       exact eJ.isSimpleGroup
   have hperf : ⁅I, I⁆ = I := Subgroup.isPerfect_iff.mp hD.isPerfect
   have hIJ : I ≤ J := le_inSubgroup_perfectResidual_of_isPerfect hD.le_centralizer hD.isPerfect
@@ -98,12 +78,12 @@ theorem census_false_of_projSU_four_odd (hD : Census129 c a I X f) {n : ℕ} (hn
     ⟨Nat.prime_two, hn, by norm_num, by simp⟩
   have := CFSG.PGLModel.isSimpleGroup_projSU_of_admissible hadm
   have : IsSimpleGroup Q := e.isSimpleGroup
-  have hZ : Subgroup.center Q = ⊥ := center_eq_bot_of_simple_of_isQuasisimple ‹_› hD.quasisimple
+  have hZ : Subgroup.center Q = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple ‹_› hD.quasisimple
   have hK : Nat.card (GaloisField 2 (2 * n)) = (2 ^ n) ^ 2 := by
     rw [GaloisField.card 2 (2 * n) (by omega), ← pow_mul, mul_comm]
   have hU : UnitaryFieldData 2 n (GaloisField 2 (2 * n)) :=
     ⟨Nat.prime_two, hn, GaloisField.card 2 (2 * n) (by omega)⟩
-  have hpq : 3 ∣ 2 ^ n + 1 := Sec4.Ronan148H.three_dvd_two_pow_add_one ho
+  have hpq : 3 ∣ 2 ^ n + 1 := CFSG.three_dvd_two_pow_add_one ho
   obtain ⟨eS⟩ := Sec4.Ronan148H.nonempty_quotCenter_mulEquiv hZ e
   set A : Subgroup Q := Subgroup.zpowers a ⊔ Subgroup.zpowers c with hA
   have hAel : CFSG.Assembly.IsElemAbelian 3 A := census_abar_isElemAbelian hD

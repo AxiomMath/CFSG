@@ -11,7 +11,7 @@ open CFSG.ClassicalInvolution.Phan (blockMat blockSel blockSel_apply blockSel_tr
   blockMat_mul blockMat_one det_blockMat conjTr_blockMat blockMat_apply blockMat_injective blockGL
   coe_blockGL)
 open CFSG.RankThree.PartTwo.Sec4 (conjTr_conjTr_of_invol det_conjTr)
-open CFSG.RankThree.PartTwo.CTU6 (antidiag_transpose conjTr_antidiag coe_inv_eq_of_mul_eq_one)
+open CFSG.RankThree.PartTwo.CTU6 (coe_inv_eq_of_mul_eq_one)
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
@@ -33,7 +33,7 @@ theorem blockMat_isometry_eight (σ : F ≃+* F) {A : Matrix (Fin 6) (Fin 6) F}
   have h2 : (blockSel F 8 6 1)ᵀ * (antidiag 8 : Matrix (Fin 8) (Fin 8) F) =
       (antidiag 6 : Matrix (Fin 6) (Fin 6) F) * (blockSel F 8 6 1)ᵀ := by
     have := congrArg transpose h1
-    rwa [transpose_mul, transpose_mul, antidiag_transpose, antidiag_transpose] at this
+    rwa [transpose_mul, transpose_mul, StandardType.ClassicalPosition.bmDPU_anti_symm, StandardType.ClassicalPosition.bmDPU_anti_symm] at this
   unfold blockMat
   set L := blockSel F 8 6 1
   set J := (antidiag 8 : Matrix (Fin 8) (Fin 8) F)
@@ -164,7 +164,7 @@ theorem embSL4Mat_one : embSL4Mat σ (1 : SL(4, F)) = 1 := by
 theorem embSL4Mat_isometry (hσ : ∀ c, σ (σ c) = c) (M : SL(4, F)) :
     conjTr σ (embSL4Mat σ M) * antidiag 8 * embSL4Mat σ M = antidiag 8 := by
   have hJ := antidiag_mul_self (F := F) 4
-  have hJt := conjTr_antidiag (F := F) σ 4
+  have hJt := LocalAnalysis.UniquenessCase.UCK.Insp.conjTr_antidiag (K := F) σ 4
   set J := (antidiag 4 : Matrix (Fin 4) (Fin 4) F)
   set Mi := ((M⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F)
   have hMi : Mi * (M : Matrix (Fin 4) (Fin 4) F) = 1 := by

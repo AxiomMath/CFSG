@@ -37,7 +37,7 @@ theorem rckRetE6_holds
   obtain ⟨hkind, h6, hn⟩ := hshape
   have hτ := rckA4_tag h6
   have hinner := rckA4_twistInner hkind h6 hn
-  have hpL := rckA4_cast_ne_zero hp hp2
+  have hpL := rck_natCast_ne_zero_GGL hp hp2
   have hτsl : SimplyLacedTag τ := by
     rcases hτ with h' | h' | h' <;> simp [SimplyLacedTag, h']
   obtain ⟨β, hβroot, hΨβ, hnon, hedge, -⟩ := rckE6_labelled hτ S hp hpL hTp i h6 hn

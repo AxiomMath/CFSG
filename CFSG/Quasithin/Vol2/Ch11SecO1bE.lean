@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK7F
 public import CFSG.Quasithin.Vol2.Ch11SecO1bB
 public import CFSG.Quasithin.Vol2.KGNatSL3Line
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -104,7 +105,7 @@ theorem comm_mem_V1_sp4 (hS : SecD.NatSetting11 G T L I n) (hK : Nat.card K = 2 
   change f (_ * _) ∈ gmapSp g (spLine K)
   have hx := (mem_V3_sp4_iff hS hK hf hg hV₃ v).mp hv
   obtain ⟨h1, h2, h3⟩ := KA.pCore_mulVec hK4 hN hx
-  rw [hf.map_mul_inv, hrN, mem_gmapSp, Matrix.mulVec_sub, KA.gconj_mulVec_sp, mat_inv_mulVec]
+  rw [hf.map_mul_inv, hrN, mem_gmapSp, Matrix.mulVec_sub, C11P9B.mat_conj_mulVec, mat_inv_mulVec]
   refine ⟨?_, ?_, ?_⟩
   · rw [Pi.sub_apply, h1, sub_self]
   · rw [Pi.sub_apply, h2, hx, sub_self]
@@ -127,7 +128,7 @@ theorem comm_mem_V1_of_fix (hS : SecD.NatSetting11 G T L I n) (hK : Nat.card K =
     exact hx)
   rw [← Subgroup.mem_subgroupOf, mem_V1_sp4 hS hK hf hg hV₁]
   change f (_ * _) ∈ gmapSp g (spLine K)
-  rw [hf.map_mul_inv, hrN, mem_gmapSp, Matrix.mulVec_sub, KA.gconj_mulVec_sp, mat_inv_mulVec,
+  rw [hf.map_mul_inv, hrN, mem_gmapSp, Matrix.mulVec_sub, C11P9B.mat_conj_mulVec, mat_inv_mulVec,
     hc, SecB.K7.trv_mulVec, add_sub_cancel_left]
   exact (spLine K).smul_mem _ ⟨rfl, rfl, rfl⟩
 

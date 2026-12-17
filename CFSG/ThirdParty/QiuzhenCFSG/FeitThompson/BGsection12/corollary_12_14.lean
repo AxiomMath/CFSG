@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.theorem_12_13
+import CFSG.Mathlib.GroupTheory.Complement
 
 namespace CFSG
 end CFSG
@@ -15,20 +16,6 @@ open scoped Pointwise commutatorElement IsMulCommutative
 section Section12
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_unique_overgroups_eq_of_contains_maximal_local
-    {H M : Subgroup G} (hH : H ∈ section9UniqueSubgroups G)
-    (hM : M ∈ section9MaximalSubgroups G) (hHM : H ≤ M) :
-    section9MaximalSubgroupsContaining H = {M} := by
-  classical
-  rcases hH with ⟨_hHproper, N, hNuniq⟩
-  have hMcont : M ∈ section9MaximalSubgroupsContaining H := ⟨hM, hHM⟩
-  have hMN : M = N := by
-    have hsingle : M ∈ ({N} : Set (Subgroup G)) := by
-      simpa [hNuniq] using hMcont
-    simpa using hsingle
-  simpa [hMN] using hNuniq
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_primeOrderSubgroupsIn_isPGroup
@@ -81,95 +68,8 @@ private theorem CFSG.section12_exists_sylow_containing_pSubgroup
     simpa [Subgroup.mem_subgroupOf] using hx
   exact Subgroup.mem_map.mpr ⟨⟨x, hXleK hx⟩, hXS hxXsub, rfl⟩
 
-private theorem CFSG.section12_primeRank_le_primeRank_of_normal_hall_ambient_local
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    {p : Nat.Primes} (hpσ : p ∈ section10SigmaPrimes M) :
-    primeRank p.val M ≤ primeRank p.val (section10Msigma M) := by
-  classical
-  rw [primeRank]
-  refine csSup_le ?_ ?_
-  · exact ⟨0, ⊥, IsPGroup.of_bot (p := p.val) (G := M), inferInstance, Nat.zero_le _⟩
-  · intro n hn
-    rcases hn with ⟨B, hBp, hBcomm, hnB⟩
-    have hB_le_sigmaSub : B ≤ section10MsigmaSubgroup M :=
-      section12_pSubgroup_le_normal_hall_of_prime_mem
-        (H := section10MsigmaSubgroup M) (A := B)
-        (theorem_10_2_b (M := M) hM).2 hpσ hBp
-    let Bamb : Subgroup G := B.map M.subtype
-    have hBamb_le_sigma : Bamb ≤ section10Msigma M := by
-      intro x hx
-      rcases Subgroup.mem_map.mp hx with ⟨b, hbB, rfl⟩
-      exact Subgroup.mem_map.mpr ⟨b, hB_le_sigmaSub hbB, rfl⟩
-    let Bσ : Subgroup (section10Msigma M) := Bamb.subgroupOf (section10Msigma M)
-    have hBσ_p : IsPGroup p.val Bσ := by
-      let eBamb : B ≃* Bamb :=
-        Subgroup.equivMapOfInjective (f := M.subtype) B M.subtype_injective
-      let eBσ : Bσ ≃* Bamb := Subgroup.subgroupOfEquivOfLe hBamb_le_sigma
-      exact hBp.of_equiv (eBamb.trans eBσ.symm)
-    have hBσ_comm : IsMulCommutative Bσ := by
-      let : IsMulCommutative B := hBcomm
-      let eBamb : B ≃* Bamb :=
-        Subgroup.equivMapOfInjective (f := M.subtype) B M.subtype_injective
-      let eBσ : Bσ ≃* Bamb := Subgroup.subgroupOfEquivOfLe hBamb_le_sigma
-      let e : B ≃* Bσ := eBamb.trans eBσ.symm
-      exact
-        { is_comm := ⟨fun x y => by
-            have hcomm :
-                e.symm x * e.symm y = e.symm y * e.symm x :=
-              (IsMulCommutative.is_comm (M := B)).comm (e.symm x) (e.symm y)
-            simpa using congrArg e hcomm⟩ }
-    have hgen_le : generatorRank B ≤ generatorRank Bσ := by
-      let eBamb : B ≃* Bamb :=
-        Subgroup.equivMapOfInjective (f := M.subtype) B M.subtype_injective
-      let eBσ : Bσ ≃* Bamb := Subgroup.subgroupOfEquivOfLe hBamb_le_sigma
-      rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-      exact (Group.rank_congr (eBamb.trans eBσ.symm)).le
-    have hmem :
-        generatorRank B ∈
-          {m : ℕ | ∃ A : Subgroup (section10Msigma M),
-            IsPGroup p.val A ∧ IsMulCommutative A ∧ m ≤ generatorRank A} :=
-      ⟨Bσ, hBσ_p, hBσ_comm, hgen_le⟩
-    exact hnB.trans <| by
-      refine le_csSup ?_ hmem
-      refine ⟨Nat.card (section10Msigma M), ?_⟩
-      intro m hm
-      rcases hm with ⟨A, _hAp, _hAcomm, hmA⟩
-      exact hmA.trans <|
-        (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-
-private theorem CFSG.section12_primeRank_le_groupRank_msigma_sylow_ambient_local
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    {p : Nat.Primes} (hpσ : p ∈ section10SigmaPrimes M)
-    (P : Sylow p.val (section10Msigma M)) :
-    primeRank p.val M ≤
-      groupRank (section10AmbientSylowSubgroup (section10Msigma M) P) := by
-  classical
-  have h1 : primeRank p.val M ≤ primeRank p.val (section10Msigma M) :=
-    section12_primeRank_le_primeRank_of_normal_hall_ambient_local hM hpσ
-  have h2 :
-      primeRank p.val (section10Msigma M) ≤
-        groupRank (P : Subgroup (section10Msigma M)) :=
-    section10_primeRank_le_groupRank_sylow (G := section10Msigma M) P
-  let e : (P : Subgroup (section10Msigma M)) ≃*
-      section10AmbientSylowSubgroup (section10Msigma M) P :=
-    Subgroup.equivMapOfInjective (f := (section10Msigma M).subtype)
-      (P : Subgroup (section10Msigma M)) (section10Msigma M).subtype_injective
-  have h3 :
-    groupRank (P : Subgroup (section10Msigma M)) ≤
-        groupRank (section10AmbientSylowSubgroup (section10Msigma M) P) :=
-    groupRank_le_of_equiv e.symm
-  exact h1.trans (h2.trans h3)
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_ambientSylowSubgroup_smul_local
-    {M : Subgroup G} {p : Nat.Primes}
-    (P : Sylow p.val M) (m : M) :
-    section10AmbientSylowSubgroup M (m • P) =
-      (section10AmbientSylowSubgroup M P).conjBy (m : G) := by
-  exact section10AmbientSylowSubgroup_smul P m
-
 omit [IsMinCE G] in
-private theorem CFSG.section12_conjBy_inv_local (H : Subgroup G) (g : G) :
+public theorem CFSG.section12_conjBy_inv_local (H : Subgroup G) (g : G) :
     (H.conjBy g).conjBy g⁻¹ = H := by
   rw [section8_conjBy_conjBy]
   simpa using section8_conjBy_one H
@@ -178,38 +78,6 @@ omit [IsMinCE G] in
 private theorem CFSG.section12_conjBy_inv'_local (H : Subgroup G) (g : G) :
     (H.conjBy g⁻¹).conjBy g = H := by
   simpa using section12_conjBy_inv_local (G := G) H g⁻¹
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_top_conjBy_local (g : G) :
-    (⊤ : Subgroup G).conjBy g = ⊤ := by
-  ext x
-  constructor
-  · intro _hx
-    simp
-  · intro _hx
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    refine ⟨g⁻¹ * x * g, by simp, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_le_conjBy_inv_of_conjBy_le_local
-    {H K : Subgroup G} {g : G} (hHK : H.conjBy g ≤ K) :
-    H ≤ K.conjBy g⁻¹ := by
-  intro x hx
-  rw [Subgroup.conjBy, Subgroup.mem_map]
-  refine ⟨g * x * g⁻¹, ?_, ?_⟩
-  · apply hHK
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  · simp [mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_maximal_conjBy_local
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (g : G) :
-    M.conjBy g ∈ section9MaximalSubgroups G := by
-  have h_map : M.conjBy g = Subgroup.map ((MulAut.conj g : G ≃* G) : G →* G) M := rfl
-  rw [h_map]
-  exact ((MulAut.conj g : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
 
 omit [IsMinCE G] in
 private theorem CFSG.section12_unique_conjBy_local
@@ -226,15 +94,15 @@ private theorem CFSG.section12_unique_conjBy_local
       calc
         H = (H.conjBy g).conjBy g⁻¹ := (section12_conjBy_inv_local (G := G) H g).symm
         _ = (⊤ : Subgroup G).conjBy g⁻¹ := by rw [htop]
-        _ = ⊤ := section12_top_conjBy_local (G := G) g⁻¹
+        _ = ⊤ := CFSG.section9_c93_top_conjBy (G := G) g⁻¹
     exact hHproper hHtop
   · ext N
     constructor
     · intro hN
       have hNinv_max : N.conjBy g⁻¹ ∈ section9MaximalSubgroups G :=
-        section12_maximal_conjBy_local (G := G) hN.1 g⁻¹
+        CFSG.section10_maximal_conjBy (G := G) hN.1 g⁻¹
       have hH_le_Ninv : H ≤ N.conjBy g⁻¹ :=
-        section12_le_conjBy_inv_of_conjBy_le_local (G := G) hN.2
+        CFSG.section9_c93_le_conjBy_inv_of_conjBy_le (G := G) hN.2
       have hNinv_cont : N.conjBy g⁻¹ ∈ section9MaximalSubgroupsContaining H :=
         ⟨hNinv_max, hH_le_Ninv⟩
       have hNinv_eq : N.conjBy g⁻¹ = M := by
@@ -249,47 +117,8 @@ private theorem CFSG.section12_unique_conjBy_local
     · intro hN
       have hN_eq : N = M.conjBy g := by simpa using hN
       subst N
-      refine ⟨section12_maximal_conjBy_local (G := G) hMcont.1 g, ?_⟩
+      refine ⟨CFSG.section10_maximal_conjBy (G := G) hMcont.1 g, ?_⟩
       exact Subgroup.map_mono hMcont.2
-
-omit [IsMinCE G] in
-private theorem CFSG.section12_inf_eq_bot_of_pSubgroup_and_pPrime_card_local
-    {p : ℕ} [Fact p.Prime] {H K : Subgroup G}
-    (hHp : IsPGroup p H) (hKcop : Nat.Coprime p (Nat.card K)) :
-    H ⊓ K = ⊥ := by
-  rcases hHp.exists_card_eq with ⟨n, hn⟩
-  have hcop : Nat.Coprime (Nat.card H) (Nat.card K) := by
-    rw [hn]
-    exact Nat.Coprime.pow_left n hKcop
-  exact (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
-
-omit [IsMinCE G] in
-private theorem CFSG.section12_sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement_local
-    {p : ℕ} [Fact p.Prime]
-    (hcomp : HasNormalPComplement p G) (S : Sylow p G) :
-    (S : Subgroup G).map (QuotientGroup.mk' (pPrimeCore p G)) = ⊤ := by
-  classical
-  let N : Subgroup G := pPrimeCore p G
-  let q : G →* G ⧸ N := QuotientGroup.mk' N
-  let Q := G ⧸ N
-  have hQp : IsPGroup p Q :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) (H := G) hcomp
-  let Tmap : Sylow p Q := S.mapSurjective (f := q) (QuotientGroup.mk'_surjective N)
-  have htop_p : IsPGroup p (⊤ : Subgroup Q) := by
-    simpa using hQp.to_subgroup (⊤ : Subgroup Q)
-  let Ttop : Sylow p Q :=
-    IsPGroup.toSylow (G := Q) (p := p) htop_p (by
-      simpa using (Fact.out : Nat.Prime p).not_dvd_one)
-  have hTtop_normal : (Ttop : Subgroup Q).Normal := by
-    have hTtop_eq : (Ttop : Subgroup Q) = ⊤ := by
-      dsimp [Ttop]
-    rw [hTtop_eq]
-    infer_instance
-  have : Unique (Sylow p Q) := Sylow.unique_of_normal Ttop hTtop_normal
-  have hSylow_eq : Tmap = Ttop := Subsingleton.elim _ _
-  change (Tmap : Subgroup Q) = ⊤
-  simpa [Tmap, Ttop, IsPGroup.toSylow_coe, q, N, Q] using
-    congrArg (fun P : Sylow p Q => (P : Subgroup Q)) hSylow_eq
 
 omit [IsMinCE G] in
 private noncomputable def CFSG.section12_quotientPPrimeCoreEquivSylowOfHasNormalPComplement_local
@@ -301,7 +130,7 @@ private noncomputable def CFSG.section12_quotientPPrimeCoreEquivSylowOfHasNormal
   let q : G →* G ⧸ N := QuotientGroup.mk' N
   have hSmap_top : (S : Subgroup G).map q = ⊤ := by
     simpa [q, N] using
-      section12_sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement_local
+      BenderSuzuki.External.sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement
         (G := G) (p := p) hcomp S
   let qS : (S : Subgroup G) →* (S : Subgroup G).map q :=
     q.subgroupMap (S : Subgroup G)
@@ -313,7 +142,7 @@ private noncomputable def CFSG.section12_quotientPPrimeCoreEquivSylowOfHasNormal
   have hN_cop : Nat.Coprime p (Nat.card N) := by
     simpa [N] using pPrimeCore_coprime_card (p := p) (G := G)
   have hS_inf_N : (S : Subgroup G) ⊓ N = ⊥ :=
-    section12_inf_eq_bot_of_pSubgroup_and_pPrime_card_local
+    CFSG.inf_eq_bot_of_isPGroup_and_coprime_card
       (G := G) (p := p) S.isPGroup hN_cop
   have hqS_ker : qS.ker = ⊥ := by
     have hker : qS.ker = N.subgroupOf (S : Subgroup G) := by
@@ -355,82 +184,6 @@ private theorem CFSG.section12_sylow_isComplement_pPrimeCore_of_hasNormalPComple
   simpa [N] using Subgroup.isComplement'_of_coprime hcard_mul hcop
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_quotient_mk_injective_on_complement_local
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) {x y : K}
-    (hxy : (QuotientGroup.mk' N (x : R) : R ⧸ N) = QuotientGroup.mk' N (y : R)) :
-    x = y := by
-  have hdiv : (x : R) * (y : R)⁻¹ ∈ N := by
-    rw [← QuotientGroup.eq_one_iff (N := N)]
-    simpa [map_mul, map_inv] using
-      congrArg (fun q => q * (QuotientGroup.mk' N (y : R))⁻¹) hxy
-  have hxyK : (x : R) * (y : R)⁻¹ ∈ K :=
-    K.mul_mem x.property (K.inv_mem y.property)
-  have htop : ((x : R) * (y : R)⁻¹ : R) = 1 :=
-    Subgroup.disjoint_def.mp hcomp.disjoint hxyK hdiv
-  exact Subtype.ext (mul_inv_eq_one.mp htop)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_quotient_equiv_complement_apply_local
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) (x : K) :
-    hcomp.QuotientMulEquiv (QuotientGroup.mk' N (x : R)) = x := by
-  apply section12_quotient_mk_injective_on_complement_local hcomp
-  rw [Subgroup.IsComplement'.QuotientMulEquiv_apply]
-  exact Subgroup.IsComplement.quotientGroupMk_leftQuotientEquiv hcomp _
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_map_derived_quotient_local
-    {R : Type*} [Group R] {N : Subgroup R} [N.Normal] :
-    (derivedSubgroup R).map (QuotientGroup.mk' N) = derivedSubgroup (R ⧸ N) := by
-  change (Subgroup.derivedSeries R 1).map (QuotientGroup.mk' N) = Subgroup.derivedSeries (R ⧸ N) 1
-  exact Subgroup.map_derivedSeries_eq (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) 1
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_map_derived_mulEquiv_local
-    {R S : Type*} [Group R] [Group S] (e : R ≃* S) :
-    (derivedSubgroup R).map e.toMonoidHom = derivedSubgroup S := by
-  change (Subgroup.derivedSeries R 1).map e.toMonoidHom = Subgroup.derivedSeries S 1
-  exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_complement_inf_derived_eq_local
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) :
-    K ⊓ derivedSubgroup R = (derivedSubgroup K).map K.subtype := by
-  apply le_antisymm
-  · intro x hx
-    have hxK : x ∈ K := hx.1
-    have hxder : x ∈ derivedSubgroup R := hx.2
-    let q : R →* R ⧸ N := QuotientGroup.mk' N
-    have hxq_der : q x ∈ derivedSubgroup (R ⧸ N) := by
-      have hxmap : q x ∈ (derivedSubgroup R).map q := Subgroup.mem_map_of_mem q hxder
-      change QuotientGroup.mk' N x ∈ derivedSubgroup (R ⧸ N)
-      change QuotientGroup.mk' N x ∈ (derivedSubgroup R).map (QuotientGroup.mk' N) at hxmap
-      rw [section12_map_derived_quotient_local (R := R) (N := N)] at hxmap
-      exact hxmap
-    let e : R ⧸ N ≃* K := hcomp.QuotientMulEquiv
-    have hex_der : e (q x) ∈ derivedSubgroup K := by
-      have hxmap : e (q x) ∈ (derivedSubgroup (R ⧸ N)).map e.toMonoidHom :=
-        Subgroup.mem_map_of_mem e.toMonoidHom hxq_der
-      change hcomp.QuotientMulEquiv ((QuotientGroup.mk' N) x) ∈ derivedSubgroup K
-      change hcomp.QuotientMulEquiv ((QuotientGroup.mk' N) x) ∈
-        (derivedSubgroup (R ⧸ N)).map hcomp.QuotientMulEquiv.toMonoidHom at hxmap
-      rw [section12_map_derived_mulEquiv_local
-          (R := R ⧸ N) (S := K) hcomp.QuotientMulEquiv] at hxmap
-      exact hxmap
-    have heqx : e (q x) = ⟨x, hxK⟩ :=
-      section12_quotient_equiv_complement_apply_local hcomp ⟨x, hxK⟩
-    refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-    simpa [heqx] using hex_der
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    constructor
-    · exact (y : K).property
-    · exact (Subgroup.map_derivedSeries_le_derivedSeries K.subtype 1)
-        (Subgroup.mem_map_of_mem K.subtype hy)
-
-omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_subgroupCentralizerIn_subgroupOf_eq_local
     {P X : Subgroup G} (hXP : X ≤ P) :
     (subgroupCentralizerIn P X).subgroupOf P =
@@ -469,38 +222,6 @@ private noncomputable def CFSG.section12_centralizerSubgroupOfEquivSubgroupCentr
       (by
         intro x hx
         exact hx.1))
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_ambientDerivedSubgroup_eq_bot_of_isMulCommutative_local
-    {P : Subgroup G} (hcomm : IsMulCommutative P) :
-    ambientDerivedSubgroup P = ⊥ := by
-  classical
-  have : IsMulCommutative P := hcomm
-  have htop_cent :
-      (⊤ : Subgroup P) ≤ Subgroup.centralizer ((⊤ : Subgroup P) : Set P) := by
-    intro x _hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _hy
-    exact (setLike_mul_comm
-      (s := (⊤ : Subgroup P)) (by simp) (by simp)).symm
-  have hcomm_bot : ⁅(⊤ : Subgroup P), (⊤ : Subgroup P)⁆ = ⊥ :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer).2 htop_cent
-  have hder_bot : derivedSubgroup P = ⊥ := by
-    change Subgroup.derivedSeries P 1 = ⊥
-    rw [Subgroup.derivedSeries_one]
-    exact hcomm_bot
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    have hybot : y ∈ (⊥ : Subgroup P) := by
-      rw [← hder_bot]
-      exact hy
-    have hy_one : y = 1 := Subgroup.mem_bot.mp hybot
-    simpa using congrArg (fun z : P => (z : G)) hy_one
-  · intro hx
-    subst x
-    exact Subgroup.one_mem _
 
 
 omit [Finite G] [IsMinCE G] in
@@ -646,7 +367,7 @@ private theorem CFSG.section12_derived_le_center_of_mulEquiv_local
   have hxpre : e.symm x ∈ derivedSubgroup R := by
     have hxmap : e.symm x ∈ (derivedSubgroup S).map e.symm.toMonoidHom :=
       Subgroup.mem_map_of_mem e.symm.toMonoidHom hx
-    rw [section12_map_derived_mulEquiv_local (R := S) (S := R) e.symm] at hxmap
+    rw [CFSG.section12_map_derived_mulEquiv (R := S) (S := R) e.symm] at hxmap
     exact hxmap
   have hcenter_pre : e.symm x ∈ Subgroup.center R := hder hxpre
   rw [Subgroup.mem_center_iff]
@@ -678,153 +399,6 @@ private theorem CFSG.section12_hasNormalPComplement_msigma_ambient_local
     hasNormalPComplement_of_equiv p e hcomp
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_sylow_le_normal_hall_of_mem_local
-    {H : Type*} [Group H] [Finite H] {π : Set Nat.Primes} {S : Subgroup H}
-    [S.Normal] (hSHall : IsHallSubgroup π S) {p : Nat.Primes} (hpπ : p ∈ π)
-    (P : Sylow p.val H) :
-    (P : Subgroup H) ≤ S := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let PS : Sylow p.val S := Classical.choice (Sylow.nonempty (p := p.val) (G := S))
-  let Psub : Subgroup H := (PS : Subgroup S).map S.subtype
-  have hPsub_p : IsPGroup p.val Psub := by
-    exact IsPGroup.map (p := p.val) (H := (PS : Subgroup S)) PS.isPGroup S.subtype
-  have hp_not_S_index : ¬ p.val ∣ S.index := by
-    intro hp_dvd
-    exact (hSHall.p_in_pi_of_p_dvd_index p hp_dvd) hpπ
-  have hp_not_Psub_index : ¬ p.val ∣ Psub.index := by
-    intro hp_dvd
-    have hidx : Psub.index = (PS : Subgroup S).index * S.index := by
-      simpa [Psub] using (Subgroup.index_map_subtype (H := S) (K := (PS : Subgroup S)))
-    have hp_prod : p.val ∣ (PS : Subgroup S).index * S.index := by
-      simpa [hidx] using hp_dvd
-    rcases p.property.dvd_or_dvd hp_prod with hp_PS | hp_S
-    · exact PS.not_dvd_index hp_PS
-    · exact hp_not_S_index hp_S
-  let Q : Sylow p.val H := hPsub_p.toSylow hp_not_Psub_index
-  have hQ_le_S : (Q : Subgroup H) ≤ S := by
-    intro x hx
-    have hxPsub : x ∈ Psub := by
-      simpa [Q, IsPGroup.toSylow_coe] using hx
-    rcases Subgroup.mem_map.mp hxPsub with ⟨y, _hy, rfl⟩
-    exact y.property
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H Q P
-  have hgQ_le_S : ((g • Q : Sylow p.val H) : Subgroup H) ≤ S := by
-    intro x hx
-    rw [Sylow.coe_subgroup_smul] at hx
-    have hx' : g⁻¹ * x * g ∈ (Q : Subgroup H) := by
-      simpa [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-        MulAut.conj_apply, mul_assoc] using hx
-    have hxS' : g⁻¹ * x * g ∈ S := hQ_le_S hx'
-    simpa [mul_assoc] using ((inferInstance : S.Normal).conj_mem (g⁻¹ * x * g) hxS' g)
-  simpa [hg] using hgQ_le_S
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_exists_pSubgroup_gt_le_normalizer_of_lt_pgroup_local
-    {S X : Subgroup G} {p : ℕ} [Fact p.Prime]
-    (hSp : IsPGroup p S) (hXS : X < S) :
-    ∃ Y : Subgroup G,
-      X < Y ∧ Y ≤ S ∧ Y ≤ Subgroup.normalizer (X : Set G) ∧ IsPGroup p Y := by
-  classical
-  have hX_le_S : X ≤ S := hXS.le
-  let XS : Subgroup S := X.subgroupOf S
-  have hXS_lt_top : XS < ⊤ := by
-    refine ⟨le_top, ?_⟩
-    intro htop
-    have hS_le_X : S ≤ X := by
-      intro x hxS
-      let xS : S := ⟨x, hxS⟩
-      have hxXS : xS ∈ XS := htop (by simp)
-      simpa [XS, Subgroup.mem_subgroupOf, xS] using hxXS
-    exact hXS.ne (le_antisymm hX_le_S hS_le_X)
-  have hnc : NormalizerCondition S := by
-    let : Group.IsNilpotent S := IsPGroup.isNilpotent (p := p) (G := S) hSp
-    exact Group.normalizerCondition_of_isNilpotent (G := S)
-  let NS : Subgroup S := Subgroup.normalizer (XS : Set S)
-  have hXS_lt_NS : XS < NS := by
-    simpa [NS] using hnc XS hXS_lt_top
-  let Y : Subgroup G := NS.map S.subtype
-  have hX_le_Y : X ≤ Y := by
-    intro x hx
-    have hxS : x ∈ S := hX_le_S hx
-    let xS : S := ⟨x, hxS⟩
-    have hxXS : xS ∈ XS := by
-      simpa [XS, Subgroup.mem_subgroupOf, xS] using hx
-    have hxNS : xS ∈ NS := Subgroup.le_normalizer hxXS
-    exact Subgroup.mem_map_of_mem S.subtype hxNS
-  have hY_not_le_X : ¬ Y ≤ X := by
-    intro hYX
-    apply hXS_lt_NS.not_ge
-    intro y hyNS
-    have hyY : (y : G) ∈ Y := Subgroup.mem_map_of_mem S.subtype hyNS
-    have hyX : (y : G) ∈ X := hYX hyY
-    simpa [XS, Subgroup.mem_subgroupOf] using hyX
-  have hY_le_S : Y ≤ S := by
-    intro y hy
-    rcases Subgroup.mem_map.mp hy with ⟨yS, _hyNS, rfl⟩
-    exact yS.property
-  have hY_le_normX : Y ≤ Subgroup.normalizer (X : Set G) := by
-    intro y hy
-    rcases Subgroup.mem_map.mp hy with ⟨yS, hyNS, rfl⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro z
-    have hyNorm := Subgroup.mem_normalizer_iff.mp hyNS
-    constructor
-    · intro hzX
-      have hzS : z ∈ S := hX_le_S hzX
-      let zS : S := ⟨z, hzS⟩
-      have hzXS : zS ∈ XS := by
-        simpa [XS, Subgroup.mem_subgroupOf, zS] using hzX
-      have hzImage : yS * zS * yS⁻¹ ∈ XS := (hyNorm zS).1 hzXS
-      simpa [XS, Subgroup.mem_subgroupOf, zS, mul_assoc] using hzImage
-    · intro hzConjX
-      have hzConjS : (yS : G) * z * (yS : G)⁻¹ ∈ S := hX_le_S hzConjX
-      have hzS : z ∈ S := by
-        have hyS : (yS : G) ∈ S := yS.property
-        have hyinvS : (yS : G)⁻¹ ∈ S := S.inv_mem hyS
-        have hz' : (yS : G)⁻¹ * ((yS : G) * z * (yS : G)⁻¹) * (yS : G) ∈ S :=
-          S.mul_mem (S.mul_mem hyinvS hzConjS) hyS
-        simpa [mul_assoc] using hz'
-      let zS : S := ⟨z, hzS⟩
-      have hzConjXS : yS * zS * yS⁻¹ ∈ XS := by
-        simpa [XS, Subgroup.mem_subgroupOf, zS, mul_assoc] using hzConjX
-      have hzXS : zS ∈ XS := (hyNorm zS).2 hzConjXS
-      simpa [XS, Subgroup.mem_subgroupOf, zS] using hzXS
-  have hYp : IsPGroup p Y := by
-    have hNSp : IsPGroup p NS := hSp.to_subgroup NS
-    simpa [Y] using IsPGroup.map (p := p) (H := NS) hNSp S.subtype
-  exact ⟨Y, ⟨hX_le_Y, hY_not_le_X⟩, hY_le_S, hY_le_normX, hYp⟩
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_sylow_ambient_not_lt_pSubgroup_le_local
-    {M Y : Subgroup G} {p : Nat.Primes} (P : Sylow p.val M)
-    (hPGY : section10AmbientSylowSubgroup M P < Y)
-    (hYM : Y ≤ M) (hYp : IsPGroup p.val Y) :
-    False := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let YM : Subgroup M := Y.subgroupOf M
-  have hYMp : IsPGroup p.val YM :=
-    hYp.of_equiv (Subgroup.subgroupOfEquivOfLe (H := Y) (K := M) hYM).symm
-  have hP_le_YM : (P : Subgroup M) ≤ YM := by
-    intro y hyP
-    change (y : G) ∈ Y
-    apply hPGY.le
-    exact Subgroup.mem_map_of_mem M.subtype hyP
-  have hYM_eq : YM = (P : Subgroup M) :=
-    le_antisymm (P.maximal_isPGroup.2 hYMp hP_le_YM) hP_le_YM
-  have hY_le_PG : Y ≤ section10AmbientSylowSubgroup M P := by
-    intro y hyY
-    have hyM : y ∈ M := hYM hyY
-    let yM : M := ⟨y, hyM⟩
-    have hyYM : yM ∈ YM := by
-      simpa [YM, Subgroup.mem_subgroupOf, yM] using hyY
-    have hyP : yM ∈ (P : Subgroup M) := by
-      simpa [hYM_eq] using hyYM
-    exact Subgroup.mem_map_of_mem M.subtype hyP
-  exact hPGY.not_ge hY_le_PG
-
-omit [IsMinCE G] in
 private theorem CFSG.section12_sigma_ambient_sylow_eq_of_le_sylow_local
     {M : Subgroup G} {p : Nat.Primes}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -840,7 +414,7 @@ private theorem CFSG.section12_sigma_ambient_sylow_eq_of_le_sylow_local
     refine ⟨by simpa [PG] using hPGS, ?_⟩
     intro hS_le_PG
     exact hne (le_antisymm hS_le_PG (by simpa [PG] using hPGS))
-  rcases section12_exists_pSubgroup_gt_le_normalizer_of_lt_pgroup_local
+  rcases CFSG.section10_exists_pSubgroup_gt_le_normalizer_of_lt_pgroup
       (G := G) (S := (S : Subgroup G)) (X := PG) (p := p.val)
       S.isPGroup hPG_lt_S with
     ⟨Y, hPGY, _hYS, hYnorm, hYp⟩
@@ -876,7 +450,7 @@ private theorem CFSG.section12_sigma_ambient_sylow_eq_of_le_sylow_local
       simpa [hconj_eq, PG] using hPG_le_M
     exact theorem_10_1_d (G := G) hM hpσ P hconj_le_M
   have hYM : Y ≤ M := hYnorm.trans hnorm_le_M
-  exact section12_sylow_ambient_not_lt_pSubgroup_le_local
+  exact CFSG.section10_sylow_ambient_not_lt_pSubgroup_le
     (G := G) P (by simpa [PG] using hPGY) hYM hYp
 
 omit [IsMinCE G] in
@@ -895,7 +469,7 @@ private theorem CFSG.section12_le_ambientDerived_sylow_of_le_ambientDerived_of_h
   have hInter :
       (S : Subgroup K) ⊓ derivedSubgroup K =
         (derivedSubgroup (S : Subgroup K)).map (S : Subgroup K).subtype :=
-    section12_complement_inf_derived_eq_local
+    CFSG.section12_complement_inf_derived_eq
       (R := K) (K := (S : Subgroup K)) (N := pPrimeCore p.val K) hScomp
   intro x hx
   have hxPamb : x ∈ Pamb := hXleS hx
@@ -981,7 +555,7 @@ private theorem CFSG.section12_corollary_12_14_derived_chosen_core
   have hPamb_nonab : ¬ IsMulCommutative Pamb := by
     intro hcomm
     have hder_bot : ambientDerivedSubgroup Pamb = ⊥ :=
-      section12_ambientDerivedSubgroup_eq_bot_of_isMulCommutative_local
+      CFSG.section15_ambientDerived_eq_bot_of_isMulCommutative
         (G := G) hcomm
     have hX_le_bot : X ≤ ⊥ := by
       intro x hx
@@ -1016,7 +590,7 @@ private theorem CFSG.section12_corollary_12_14_derived_chosen_core
           U ≤ M := by
     by_cases hCrank_le_two : groupRank C ≤ 2
     · have hXsub_card : Nat.card Xsub = p.val := by
-        simpa [Xsub] using (natCard_subgroupOf_eq X Pamb hXleP).trans hX.2
+        simpa [Xsub] using (CFSG.rankThree_card_subgroupOf_eq X Pamb hXleP).trans hX.2
       let Csub : Subgroup Pamb := Subgroup.centralizer (Xsub : Set Pamb)
       have hCsub_rank_le_two : groupRank Csub ≤ 2 := by
         let e : Csub ≃* C := by
@@ -1071,7 +645,7 @@ private theorem CFSG.section12_corollary_12_14_derived_chosen_core
         IsPGroup.exists_le_sylow (G := M) (p := p.val) hPsubM_p
       let PMamb : Subgroup G := section10AmbientSylowSubgroup M PM
       have hPM_le_sigmaSub : (PM : Subgroup M) ≤ section10MsigmaSubgroup M :=
-        section12_sylow_le_normal_hall_of_mem_local
+        CFSG.section10_sylow_le_normal_hall_of_mem
           (H := M) (π := section10SigmaPrimes M)
           (S := section10MsigmaSubgroup M) (theorem_10_2_b (G := G) hM).2 hp PM
       have hPMamb_le_sigma : PMamb ≤ section10Msigma M := by
@@ -1207,7 +781,7 @@ private theorem CFSG.section12_corollary_12_14_derived_core
       Pamb =
         (section10AmbientSylowSubgroup (section10Msigma M) P₀).conjBy (m : G) := by
     simpa [Pamb, hm] using
-      section12_ambientSylowSubgroup_smul_local
+      CFSG.section10AmbientSylowSubgroup_smul
         (G := G) (M := section10Msigma M) (p := p) P₀ m
   have hPamb_unique : Pamb ∈ section9UniqueSubgroups G := by
     rw [hPamb_conj]
@@ -1253,7 +827,7 @@ private theorem CFSG.section12_corollary_12_14_core
       have hle :
           primeRank p.val M ≤ groupRank Pamb := by
         simpa [Pamb] using
-          section12_primeRank_le_groupRank_msigma_sylow_ambient_local
+          CFSG.section12_primeRank_le_groupRank_msigma_sylow_ambient_pre
             (G := G) (M := M) hM hp P
       exact lt_of_lt_of_le (by omega : 1 < primeRank p.val M) hle
     have hPamb_unique : Pamb ∈ section9UniqueSubgroups G :=
@@ -1303,7 +877,7 @@ private theorem CFSG.section12_corollary_12_14_core
     · exact hbeta_core hpβ
     · exact section12_corollary_12_14_derived_core
         (G := G) (M := M) (X := X) (p := p) P hM hp hX hXder
-        (lemma_10_8_c (G := G) hM hpM hpβ).2.1
+        (CFSG.section10_normalPComplements_of_not_mem_beta (G := G) hM hpM hpβ).2.1
 
 /-- Corollary 12.14. -/
 public theorem CFSG.corollary_12_14
@@ -1322,7 +896,7 @@ public theorem CFSG.corollary_12_14
     ⟨hPamb_unique, hPamb_le_M, hU⟩
   have hPamb_single :
       section9MaximalSubgroupsContaining Pamb = {M} :=
-    section12_unique_overgroups_eq_of_contains_maximal_local
+    CFSG.section9_unique_overgroups_eq_of_contains_maximal
       (G := G) (H := Pamb) (M := M) hPamb_unique hM hPamb_le_M
   rcases hU with ⟨U, hU_unique, hU_le_CX, _hU_le_M⟩
   have hCX_proper : Subgroup.centralizer (X : Set G) ≠ ⊤ := by
@@ -1330,22 +904,22 @@ public theorem CFSG.corollary_12_14
     have htop_le_norm :
         (⊤ : Subgroup G) ≤ Subgroup.normalizer (X : Set G) := by
       simpa [hCXtop] using (centralizer_le_normalizer X)
-    exact section12_normalizer_ne_top_of_ne_bot_ne_top
-      (section12_primeOrder_ne_bot hX) (section12_primeOrder_ne_top hX)
+    exact CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
+      (section12_primeOrder_ne_bot hX) (CFSG.section12_primeOrder_ne_top_pre hX)
       (top_le_iff.mp htop_le_norm)
   have hU_single :
       section9MaximalSubgroupsContaining U = {M} :=
-    section12_unique_overgroups_eq_of_contains_maximal_local
+    CFSG.section9_unique_overgroups_eq_of_contains_maximal
       (G := G) (H := U) (M := M) hU_unique hM _hU_le_M
   have hCX_le_M : Subgroup.centralizer (X : Set G) ≤ M :=
-    section12_le_unique_maximal_of_le (G := G)
+    CFSG.section9_c92_le_unique_maximal_of_le (G := G)
       (Y := U) (X := Subgroup.centralizer (X : Set G)) (M := M)
       hU_le_CX hCX_proper hU_single
   have hCX_unique : Subgroup.centralizer (X : Set G) ∈ section9UniqueSubgroups G :=
     section9_unique_of_le hU_le_CX hCX_proper hU_unique
   have hCX_single :
       section9MaximalSubgroupsContaining (Subgroup.centralizer (X : Set G)) = {M} :=
-    section12_unique_overgroups_eq_of_contains_maximal_local
+    CFSG.section9_unique_overgroups_eq_of_contains_maximal
       (G := G) (H := Subgroup.centralizer (X : Set G)) (M := M)
       hCX_unique hM hCX_le_M
   exact ⟨hCX_single, by simpa [Pamb] using hPamb_single⟩

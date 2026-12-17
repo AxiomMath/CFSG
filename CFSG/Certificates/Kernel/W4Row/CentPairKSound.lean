@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.W4Row.CentPairK
 public import Certificates.Data.W4RowJ2Cent
 public import CFSG.Certificates.Kernel.W4Row.E25KSound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 

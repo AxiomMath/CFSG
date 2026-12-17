@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ3
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A19
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,28 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) := by
-  have key : ∀ h : G, h ∈ Subgroup.normalizer (Q : Set G) →
-      ∀ c ∈ Subgroup.centralizer (Q : Set G), h * c * h⁻¹ ∈ Subgroup.centralizer (Q : Set G) := by
-    intro h hh c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro q hq
-    have hq' : h⁻¹ * q * h ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hh) q).mp hq
-      simpa using this
-    have h1 := hc _ hq'
-    calc q * (h * c * h⁻¹) = h * ((h⁻¹ * q * h) * c) * h⁻¹ := by group
-      _ = h * (c * (h⁻¹ * q * h)) * h⁻¹ := by rw [h1]
-      _ = h * c * h⁻¹ * q := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using this
 
 theorem exists_D (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13)
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I)
@@ -51,7 +34,7 @@ theorem exists_D (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
   have hTK := C10E4.T1_le_normalizer_of_isLi h37 h38 hyp hK
   have hQT : pCoreOf 2 J ≤ Ch10.T1 T L :=
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hJ) hsyl)).trans inf_le_left
+      (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hJ) hsyl)).trans inf_le_left
   have hQK := hQT.trans hTK
   have hWel := C10E4.isElemAbelian_conjClosure hKs hKJ hQK hUQ
   have hQ2 : IsPGroup 2 (pCoreOf 2 J) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J
@@ -89,7 +72,7 @@ theorem exists_D (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
       have := hgEJ g⁻¹ hg' _ hx
       simpa [mul_assoc] using this
     have hgN : (g : G) ∈ Subgroup.normalizer (C2 : Set G) :=
-      Subgroup.inf_normalizer_le_normalizer_inf ⟨hgEJn, mem_normalizer_centralizer (hJQ g.2)⟩
+      Subgroup.inf_normalizer_le_normalizer_inf ⟨hgEJn, mem_normalizer_centralizer_of_mem_normalizer (hJQ g.2)⟩
     rw [Subgroup.mem_normalizer_iff]
     intro x
     refine ⟨fun hx => A37.conj_mem_oddCoreOf hgN hx, fun hx => ?_⟩
@@ -140,14 +123,14 @@ theorem exists_D (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
   have hzD0 : z ∈ Subgroup.normalizer (D0 : Set G) := hnorm ⟨z, hzJ⟩ hzE
   have hD0odd : Odd (Nat.card D0) := A37.odd_card_oddCoreOf C2
   have hD0C2 : D0 ≤ C2 := A37.oddCoreOf_le C2
-  have hDD0 := commutator_zpowers_le hzD0
+  have hDD0 := commutator_zpowers_le_self hzD0
   have hD0Q : D0 ⊓ pCoreOf 2 J = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx0, hxQ⟩
     have h1 : orderOf x ∣ Nat.card D0 := by
       have := orderOf_dvd_natCard (⟨x, hx0⟩ : ↥D0)
       rwa [Subgroup.orderOf_mk] at this
-    exact Subgroup.mem_bot.mpr (C10E4.eq_one_of_pow_odd hQ2 hxQ hD0odd
+    exact Subgroup.mem_bot.mpr (eq_one_of_pow_odd_of_isPGroup hQ2 hxQ hD0odd
       (orderOf_dvd_iff_pow_eq_one.mp h1))
   have hD03 : ¬ 3 ∣ Nat.card D0 := by
     set ψ0 : ↥D0 →* ↥(⊤ : Subgroup (↥J ⧸ CFSG.pCore 2 ↥J)) :=
@@ -176,7 +159,7 @@ theorem exists_D (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
       apply hE1
       rw [← hEE, eq_bot_iff, Subgroup.commutator_le]
       intro e he y hy
-      rcases eq_one_or_eq_of_mem_zpowers'
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self
           (by rw [← map_mul]; exact (by
             have : (⟨z, hzJ⟩ : ↥J) * ⟨z, hzJ⟩ = 1 := Subtype.ext hz2
             rw [this, map_one])) hy with h | h
@@ -199,7 +182,7 @@ theorem exists_D (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       have hc : Commute k z := Subgroup.mem_centralizer_iff.mp hzC k hk
       exact (hc.zpow_right n).eq.symm
-    exact SecA.le_normalizer_commutator (Subgroup.zpowers_le.mpr hkD0)
+    exact A5.le_normalizer_commutator (Subgroup.zpowers_le.mpr hkD0)
       (Subgroup.zpowers_le.mpr hkz) (Subgroup.mem_zpowers k)
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F

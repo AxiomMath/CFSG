@@ -16,7 +16,7 @@ variable {F : Type} [Field F]
 theorem pinnedX_commute_of_iform_eq_zero_F4 {α β : Fin (Tag.rank .F4) → ℤ} (hα : IsRoot .F4 α)
     (hβ : IsRoot .F4 β) (hl : iform β β = 4) (h : iform α β = 0) (a b : F) :
     pinnedX .F4 F α a * pinnedX .F4 F β b = pinnedX .F4 F β b * pinnedX .F4 F α a := by
-  have hα2 := iform_self_isRoot_F4 hα
+  have hα2 := LieType.SeitzGeneration.ExcHighThree.f4_iform_self hα
   have hne : α ≠ β := fun e => by subst e; omega
   have hne' : α ≠ -β := fun e => by
     have h1 : iform (-β) β = -4 := by
@@ -26,7 +26,7 @@ theorem pinnedX_commute_of_iform_eq_zero_F4 {α β : Fin (Tag.rank .F4) → ℤ}
     omega
   have hnot : ∀ a b : ℕ, 0 < a → 0 < b → ¬ IsRoot .F4 (a • α + b • β) := by
     intro a b ha hb hr
-    have h1 := iform_self_isRoot_F4 hr
+    have h1 := LieType.SeitzGeneration.ExcHighThree.f4_iform_self hr
     rw [iform_nsmul_add_nsmul, hl, h] at h1
     have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
     have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
@@ -200,7 +200,7 @@ theorem rootTorusSL2_thetaF4 (c : Fˣ) :
     rw [rootDiag_rootVec _ (isRoot_single .F4 i), hs]
   rw [h2] at h1
   have hne : rootVec .F4 F (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .F4 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .F4 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective F hne h1
   have h4 : 2 * iform thetaF4 (Pi.single i 1) / iform thetaF4 thetaF4 =

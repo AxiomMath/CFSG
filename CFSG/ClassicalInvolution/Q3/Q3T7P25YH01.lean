@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.ClassicalInvolution.Q3.Q3ZAdjMain
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -28,7 +29,7 @@ noncomputable def slMapEquivThree {R S : Type} [CommRing R] [CommRing S] (r : R 
 
 theorem sl2PerfectAut3 (P : Subgroup (MulAut SL(2, GaloisField 3 1))) (hP : ⁅P, P⁆ = P) :
     2 * Nat.card P ≤ Nat.card SL(2, GaloisField 3 1) := by
-  obtain ⟨r⟩ := Q3Z.nonempty_ringEquiv_galoisField_three
+  obtain ⟨r⟩ := nonempty_ringEquiv_galoisField_three
   let Φ : SL(2, ZMod 3) ≃* SL(2, GaloisField 3 1) := slMapEquivThree r
   have hc : Nat.card (MulAut SL(2, GaloisField 3 1)) = 24 := by
     rw [← sl2Three_card_mulAut]

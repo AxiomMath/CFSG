@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis.OffenderFix
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8Reduction
 public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.E7Arith
 public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.E7Numerics
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 
@@ -42,37 +44,6 @@ end Survivors
 
 section Main
 
-
-theorem survivor_numerics {n δ m c e : ℕ} (hδ : 1 ≤ δ) (hnδ : n ∣ δ) (hcm : c ≤ m)
-    (hoff : 2 ^ (δ * m) ≤ e * 2 ^ (δ * c)) (hs : e * (2 ^ n) ^ c < (2 ^ n) ^ m) : False := by
-  obtain ⟨r, rfl⟩ := hnδ
-  have hr : 1 ≤ r := by
-    rcases Nat.eq_zero_or_pos r with h0 | h0
-    · subst h0; simp at hδ
-    · exact h0
-  have h1 : 2 ^ (n * r * m) = 2 ^ (n * r * (m - c)) * 2 ^ (n * r * c) := by
-    rw [← pow_add]
-    congr 1
-    rw [← Nat.mul_add]
-    congr 1
-    omega
-  rw [h1] at hoff
-  have h2 : 2 ^ (n * r * (m - c)) ≤ e :=
-    Nat.le_of_mul_le_mul_right hoff (by positivity)
-  have h3 : 2 ^ (n * (m - c)) ≤ 2 ^ (n * r * (m - c)) := by
-    apply Nat.pow_le_pow_right (by norm_num)
-    calc n * (m - c) = n * 1 * (m - c) := by ring
-      _ ≤ n * r * (m - c) := by gcongr
-  have h4 : (2 ^ n) ^ m = 2 ^ (n * (m - c)) * (2 ^ n) ^ c := by
-    rw [← pow_mul, ← pow_mul, ← pow_add]
-    congr 1
-    rw [← Nat.mul_add]
-    congr 1
-    omega
-  rw [h4] at hs
-  have h5 : 2 ^ (n * (m - c)) * (2 ^ n) ^ c ≤ e * (2 ^ n) ^ c :=
-    Nat.mul_le_mul_right _ (h3.trans h2)
-  omega
 
 set_option maxHeartbeats 1600000 in
 set_option synthInstance.maxHeartbeats 400000 in

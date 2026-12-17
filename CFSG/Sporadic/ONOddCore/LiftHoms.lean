@@ -2,6 +2,10 @@ module
 
 public import CFSG.Sporadic.ONOddCore.LiftCands
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.OddCore.ON2123T
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -114,8 +118,8 @@ theorem liftPairGens_size (hA : Array (Array ℕ)) (e : LiftEntry) : (liftPairGe
   rfl
 
 theorem hA_get_size {i : ℕ} (hi : i < 3) : (wordArrs Data.MWords)[i]!.size = N := by
-  rw [wordArrs, pwords_eq,
-    getElem!_map' _ _ (by rw [show Data.MWords.size = 3 by decide]; exact hi)]
+  rw [wordArrs, KS.PW.pwords_eq,
+    getElem!_map_of_lt _ _ (by rw [show Data.MWords.size = 3 by decide]; exact hi)]
   exact pword_size _ _ _ _
 
 theorem lift_step
@@ -160,7 +164,7 @@ theorem pairRel_inj_P
 
 theorem lifts_length_list :
     localCert.records.map (fun r => r.lifts.length) = [4, 0, 0, 4, 0, 0, 0, 0, 0, 4, 4, 0] := by
-  have h := local_form_cert
+  have h := CertificateChecks.KernelSpor.ON2123.facts2123_proved
   simp only [localFormOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 

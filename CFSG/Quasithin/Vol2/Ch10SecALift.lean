@@ -85,3 +85,38 @@ theorem exists_beta_of_realizesVia_nat {V : Type*} [CommGroup V] {H : Subgroup (
     exact congrArg e h2
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
+open SecA
+variable {F : Type} [Field F]
+
+public theorem unipSL_mul_unipSL (a b : F) : unipSL a * unipSL b = unipSL (a + b) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [coe_unipSL, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
+end CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+open scoped MatrixGroups
+open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL)
+
+public theorem upper_conj_unipSL_ch615 {F : Type} [Field F] {A : SL(2, F)}
+    (hA : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (b : F) :
+    A * unipSL b * A⁻¹ = unipSL ((A : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b) := by
+  have hdet : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
+    have := A.2
+    rw [Matrix.det_fin_two, hA, mul_zero, sub_zero] at this
+    exact this
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [coe_unipSL, Matrix.mul_apply, Fin.sum_univ_two, Matrix.SpecialLinearGroup.coe_inv,
+      Matrix.adjugate_fin_two, hA]
+  all_goals first
+    | linear_combination hdet
+    | ring
+
+end CFSG.Quasithin.H13

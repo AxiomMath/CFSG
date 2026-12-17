@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,31 +73,21 @@ theorem le_of_forall_inf_centralizer_hyperplane_le {E V W : Subgroup G}
   rw [← hgen] at hx'
   exact hle' hx'
 
-omit [Finite G] in
-theorem le_oddCoreIn_of_odd_normal {K N : Subgroup G} (hNK : N ≤ K)
-    (hKN : K ≤ normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreIn K := by
-  have hnormal : (N.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hNK).mpr hKN
-  have hodd' : Odd (Nat.card (N.subgroupOf K)) := by
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hNK).toEquiv]
-  have hle := le_assemblyOddCore hnormal hodd'
-  intro x hx
-  exact ⟨⟨x, hNK hx⟩, hle hx, rfl⟩
-
 theorem mem_oddCoreIn_of_mem_sup_of_odd {K R : Subgroup G} (hRK : R ≤ K) (hR : IsPGroup 2 R)
     {x : G} (hx : x ∈ oddCoreIn K ⊔ R) (hxo : Odd (orderOf x)) : x ∈ oddCoreIn K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := oddCoreIn K with hO
-  have hxK : x ∈ K := sup_le (oddCoreIn_le K) hRK hx
+  have hxK : x ∈ K := sup_le (Asc76X.oddCoreIn_le K) hRK hx
   have hOodd : Odd (Nat.card O) := odd_card_oddCoreIn K
   set H := O ⊔ zpowers x with hH
   have hxN : zpowers x ≤ normalizer (O : Set G) := zpowers_le.mpr (le_normalizer_oddCoreIn K hxK)
-  have hcardH := card_sup_mul_card_inf hxN
+  have hcardH := card_sup_mul_card_inf_ch62 hxN
   have hHodd : Odd (Nat.card H) := by
     have h1 : Nat.card H ∣ Nat.card O * Nat.card (zpowers x) := ⟨_, hcardH.symm⟩
     rw [Nat.card_zpowers] at h1
     exact (hOodd.mul hxo).of_dvd_nat h1
   have hRN : R ≤ normalizer (O : Set G) := hRK.trans (le_normalizer_oddCoreIn K)
-  have hcardOR := card_sup_mul_card_inf hRN
+  have hcardOR := card_sup_mul_card_inf_ch62 hRN
   rw [oddCoreIn_inf_eq_bot hR, card_bot, mul_one] at hcardOR
   have hHle : H ≤ O ⊔ R := sup_le le_sup_left (zpowers_le.mpr hx)
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hR
@@ -113,7 +107,7 @@ theorem mem_oddCoreIn_of_mem_sup_of_odd {K R : Subgroup G} (hRK : R ≤ K) (hR :
       exact absurd hkodd (by simp [parity_simps])
   rw [hk1, mul_one] at hk
   have hHO : H = O := (eq_of_le_of_card_ge le_sup_left hk.le).symm
-  have : x ∈ H := mem_sup_right (mem_zpowers x)
+  have : x ∈ H := Subgroup.mem_sup_right (mem_zpowers x)
   rwa [hHO] at this
 
 theorem mem_oddCoreIn_of_twoElements {K R : Subgroup G} (hR : IsSylowOf 2 R K)
@@ -123,7 +117,7 @@ theorem mem_oddCoreIn_of_twoElements {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hcR : ∀ ρ ∈ R, c * ρ * c⁻¹ * ρ⁻¹ ∈ oddCoreIn K) : c ∈ oddCoreIn K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := oddCoreIn K with hO
-  have hOK : O ≤ K := oddCoreIn_le K
+  have hOK : O ≤ K := Asc76X.oddCoreIn_le K
   have hRK : R ≤ K := hR.le
   have hconjO : ∀ k ∈ K, ∀ o ∈ O, k * o * k⁻¹ ∈ O := fun k hk o ho =>
     (mem_normalizer_iff.mp (le_normalizer_oddCoreIn K hk) o).mp ho
@@ -180,7 +174,7 @@ theorem mem_oddCoreIn_of_twoElements {K R : Subgroup G} (hR : IsSylowOf 2 R K)
       rw [e2]
       exact O.mul_mem (O.mul_mem (hconjO k hk o ho) (hk' ρ₂ hρ₂)) (O.inv_mem ho)
     intro x hx
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨k, hk, rfl⟩
     exact hle x hx k hk
   have hRCs : IsSylowOf 2 R C := hR.of_le hRC hCK
@@ -224,7 +218,7 @@ theorem mem_oddCoreIn_of_twoElements {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     exact h4
   have hQO : Q.map C.subtype ≤ O := by
     refine le_oddCoreIn_of_odd_normal ((map_subtype_le Q).trans hCK) (fun x hx => ?_) ?_
-    · exact mem_normalizer_of_map_conj_eq (map_conj_map_subtype_of_characteristic Q (hCn hx))
+    · exact mem_normalizer_of_map_conj_eq_self (map_conj_map_subtype_of_characteristic Q (hCn hx))
     · rw [card_map_of_injective C.subtype_injective]
       exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hQ2)
   exact hQO ⟨_, hcQ, rfl⟩

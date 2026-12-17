@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Q
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23H
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -67,7 +68,7 @@ theorem stmt5_2_8_Q_of_F4
   set π : ↥K' →* Equiv.Perm (Fin 7) := (alternatingGroup (Fin 7)).subtype.comp α with hπ
   have hker : π.ker = W.subgroupOf K' := by
     rw [hπ, MonoidHom.ker_comp_of_injective _ _ (Subgroup.subtype_injective _), hαker,
-      CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore, hWdef, pCoreOf, ← Subgroup.comap_subtype,
+      GH74.QTGen4.Recog.G23.open_pCore_eq, hWdef, pCoreOf, ← Subgroup.comap_subtype,
       Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _)]
   have hrange : π.range = alternatingGroup (Fin 7) := by
     rw [hπ, MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hα, ← MonoidHom.range_eq_map,
@@ -101,14 +102,14 @@ theorem stmt5_2_8_Q_of_F4
     norm_num
   have hcardW : Nat.card W = 16 := by rw [hWQ, hcardQ]
   have hUW : blockU K' = W :=
-    Subgroup.eq_of_le_of_card_ge (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh)
+    Subgroup.eq_of_le_of_card_ge (Ch4.G2Ru.blockU_le_blockQ hsh)
       (by rw [hcardW, hcardU'])
   have hWab : IsElemAbelian 2 W := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
     · have ha' : (a : G) ∈ blockU K' := by rw [hUW]; exact a.2
       have hb' : (b : G) ∈ blockU K' := by rw [hUW]; exact b.2
       exact CFSG.QuasithinUnique.C1.blockU_comm hsh a ha' b
-        (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh hb')
+        (Ch4.G2Ru.blockU_le_blockQ hsh hb')
     · have hx' : x ∈ blockU K' := by rw [hUW]; exact hx
       exact CFSG.QuasithinUnique.C1.blockU_sq hsh x hx'
   refine ⟨hWab, hcardW, ?_⟩
@@ -164,7 +165,7 @@ theorem stmt5_2_8_Q_of_F4
   have hcardK' : Nat.card K' = 2520 * 16 := by
     have h1 := card_eq_card_modO2_mul K'
     have h2 : Nat.card (↥K' ⧸ CFSG.pCore 2 ↥K') = 2520 := by
-      rw [← card_alternatingGroup_seven]
+      rw [← card_alt7]
       exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hαker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
     have hW16 : Nat.card ↥(pCoreOf 2 K') = 16 := hcardW

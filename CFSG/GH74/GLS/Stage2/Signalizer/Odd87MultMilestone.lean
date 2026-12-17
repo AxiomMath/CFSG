@@ -24,12 +24,6 @@ theorem eq_bot_of_two_group_of_dvd {Z : Type} [Group Z] [Finite Z] (h2 : IsPGrou
       exact this.trans hd
     exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h2m)
 
-theorem card_generic_exceptional' (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) :=
-  CFSG.SectionRank.QTK.CoverB.card_generic_exceptional t n p f
-
 theorem card_center_dvd_table (hGA : CFSG.Open.GriessAllModelsStatement)
     {L : Type} [Group L] [Finite L] (hL : CFSG.IsQuasisimple L) {t : StatedLieTag} {n p f : ℕ}
     (hm : Models.LieModel (L ⧸ center L) t n p f)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeKey
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,8 +14,6 @@ open CFSG.Assembly TableBExc.Three
 namespace TableBExcTwoFusion
 
 variable {n : ℕ} {π : Equiv.Perm (Fin n)} {hπ : π ^ 3 = 1}
-
-theorem zmod3_eq_one_or_two : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = 2 := by decide
 
 theorem zmod3_eq_mul : ∀ a b : ZMod 3, a ≠ 0 → b ≠ 0 →
     b = ((1 : ℕ) : ZMod 3) * a ∨ b = ((2 : ℕ) : ZMod 3) * a := by decide
@@ -205,7 +206,7 @@ theorem card_mul_fixAllCard_lt_or_single {T B₁ B₅ m : ℕ}
           rw [toAdd_pow, toAdd_ofAdd, toAdd_ofAdd, nsmul_single, h1]
           rfl
       have hg3 : g ^ 3 = 1 := by
-        rw [hg, ← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+        rw [hg, ← map_pow, pow_eq_one_zmod, map_one]
       refine ⟨i, hcardA, ?_, ?_⟩
       · refine le_trans (fixAllCard_le ρ F hyA) ?_
         rcases hyg with h | h

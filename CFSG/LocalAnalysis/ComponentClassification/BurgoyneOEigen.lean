@@ -2,14 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLNormal
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthNormal
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.Burgoyne.O
 
 open Matrix CFSG Subgroup
-open CFSG.ComponentClassification.Burgoyne.PSL (OrthNF exists_frame exists_orth_normal_form
-  isCompl_ker_of_sq_one)
+open CFSG.ComponentClassification.Burgoyne.PSL (OrthNF exists_frame exists_orth_normal_form)
 
 variable {K : Type} [Field K] {d : ℕ}
 
@@ -25,16 +25,16 @@ abbrev eigM (A : Matrix (Fin d) (Fin d) K) : Submodule K (Fin d → K) :=
 
 theorem mem_eigP {A : Matrix (Fin d) (Fin d) K} {v : Fin d → K} : v ∈ eigP A ↔ A *ᵥ v = v := by
   rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
-    Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem mem_eigM {A : Matrix (Fin d) (Fin d) K} {v : Fin d → K} : v ∈ eigM A ↔ A *ᵥ v = -v := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, Matrix.toLin'_apply,
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     add_eq_zero_iff_eq_neg]
 
 theorem isCompl_eig (h2 : (2 : K) ≠ 0) {A : Matrix (Fin d) (Fin d) K} (hA2 : A * A = 1) :
     IsCompl (eigP A) (eigM A) := by
-  refine isCompl_ker_of_sq_one h2 ?_
-  rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hA2, Matrix.toLin'_one]
+  refine isCompl_ker_sq_one h2 ?_
+  rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hA2, Matrix.mulVecLin_one]
   rfl
 
 theorem finrank_eig_add (h2 : (2 : K) ≠ 0) {A : Matrix (Fin d) (Fin d) K} (hA2 : A * A = 1) :

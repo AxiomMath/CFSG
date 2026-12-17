@@ -31,7 +31,7 @@ theorem comm_apply {σ g : Perm Ω} (h : g * σ = σ * g) (x : Ω) : g (σ x) = 
 
 theorem cycle_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ : Perm Ω} (hσ : σ ^ p = 1)
     {c : Perm Ω} (hc : c ∈ σ.cycleFactorsFinset) : c ^ p = 1 ∧ sign c = 1 := by
-  have hcard : c.support.card = p :=
+  have hcard : c.supportFinset.card = p :=
     I1420.IsSubnormalQuotient.card_support_cycle hp hσ ⟨c, hc⟩
   have hcyc : c.IsCycle := (mem_cycleFactorsFinset_iff.1 hc).1
   refine ⟨?_, ?_⟩
@@ -106,7 +106,7 @@ theorem fix_of_mem_primeCore {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ : Perm
   subst hv1
   rw [← huv, kerParam_apply]
   have hx' : σ.cycleOf x ∈ σ.cycleFactorsFinset := by
-    rw [cycleOf_mem_cycleFactorsFinset_iff, Perm.mem_support]; exact hx
+    rw [cycleOf_mem_cycleFactorsFinset_iff, Perm.mem_supportFinset_iff]; exact hx
   simp only [hx', dite_true]
   rfl
 

@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourPrinted
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourNine
 public import CFSG.CGT.Timmesfeld75.StrongClosureCentral
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -39,7 +43,7 @@ theorem eq_one_of_central_SL2 {Q : Type*} [Group Q] {F : Type} [Field F] [CharP 
     rw [← map_mul, ← map_mul, hq q']
   obtain ⟨r, hr, hrq⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
   have hr2 : r ^ 2 = 1 := by simpa using hr
-  have hr1 : r = 1 := eq_one_of_pow_two_pow_eq_one (k := 1) (by simpa using hr2)
+  have hr1 : r = 1 := sk_eq_one_of_pow_two_pow (k := 1) (by simpa using hr2)
   subst hr1
   have : φ q = 1 :=
     Subtype.ext (by rw [Matrix.SpecialLinearGroup.coe_one]; exact hrq.symm.trans (map_one _))
@@ -54,7 +58,7 @@ theorem EightCtx.quasisimple_of_SL {Y R : Subgroup G} {T : Sylow 2 G} (h : Eight
     obtain ⟨φ, -⟩ := hnat
     have hcard : Nat.card (↥Y ⧸ pCore 2 ↥Y) =
         Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) := Nat.card_congr φ.toEquiv
-    rw [hcard, card_SL2_eq, GaloisField.card 2 n (by omega)] at hp
+    rw [hcard, card_specialLinearGroup_two, GaloisField.card 2 n (by omega)] at hp
     have h2 : 2 ≤ 2 ^ n := by
       calc 2 = 2 ^ 1 := (pow_one 2).symm
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -87,11 +91,11 @@ theorem eight_sl_Y_le {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightCt
     rw [hπr]
     exact K.one_mem
   have hOY : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   let Qm : Subgroup (↥Y ⧸ pCore 2 ↥Y) := (Kt.subgroupOf Y).map (QuotientGroup.mk' (pCore 2 ↥Y))
   have hQmn : Qm.Normal :=
     Subgroup.Normal.map (Subgroup.Normal.subgroupOf hKtn Y) _ (QuotientGroup.mk'_surjective _)
-  rcases isSubnormal_le_center_or_eq_top_of_quasisimple hq hQmn.isSubnormal with hc | htop
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hq hQmn.isSubnormal with hc | htop
   · exfalso
     obtain ⟨y, hy, r, hr, hyr⟩ := Subgroup.mem_sup_of_normal_right.mp (hJY hxJ)
     have hxKt : x ∈ Kt := hJK (Subgroup.mem_map_of_mem _ hxJ)
@@ -119,36 +123,6 @@ theorem eight_sl_Y_le {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightCt
     rw [this]
     exact Kt.mul_mem hy'Kt (hRKt hR1)
 
-theorem card_sl2_gf2_eq_six :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 6 := by
-  let _ : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [Fintype.card_eq_nat_card, GaloisField.card 2 1 one_ne_zero, pow_one]
-  rw [Matrix.card_SL_field 2, hq, Fin.prod_univ_two]
-  decide
-
-theorem not_isPerfect_of_card_eq_six {Q : Type*} [Group Q] (h : Nat.card Q = 6) :
-    ¬ Group.IsPerfect Q := by
-  intro hperf
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Q) 3 (by rw [h]; norm_num)
-  have hN : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hx]
-  have hidx : (Subgroup.zpowers x).index = 2 := by
-    have := Subgroup.card_mul_index (Subgroup.zpowers x)
-    rw [hN, h] at this
-    omega
-  have hle : commutator Q ≤ Subgroup.zpowers x := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have key : ⁅a, b⁆ = a * b * (a⁻¹ * b⁻¹) := by simp [commutatorElement_def, mul_assoc]
-    rw [key, Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff, inv_mem_iff]
-  have htop : Subgroup.zpowers x = ⊤ := top_le_iff.mp (hperf.commutator_eq_top ▸ hle)
-  have hcard := congrArg (fun H : Subgroup Q => Nat.card H) htop
-  simp only [Subgroup.card_top, hN, h] at hcard
-  omega
-
 theorem EightCtx.two_le_of_SL {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n : ℕ}
     (hn : 1 ≤ n) (hnat : IsNaturalSLTwoModule ↥Y n) : 2 ≤ n := by
   by_contra hlt
@@ -157,7 +131,7 @@ theorem EightCtx.two_le_of_SL {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y
   have hq := h.quasisimple_of_SL le_rfl hnat
   obtain ⟨φ, -⟩ := hnat
   have hc : Nat.card (↥Y ⧸ pCore 2 ↥Y) = 6 :=
-    (Nat.card_congr φ.toEquiv).trans card_sl2_gf2_eq_six
+    (Nat.card_congr φ.toEquiv).trans card_specialLinear_two_galoisField_one
   exact not_isPerfect_of_card_eq_six hc hq.1
 
 theorem card_psl2_two_pow {K' : Type} [Field K'] [Finite K'] {f : ℕ} (hf1 : 1 ≤ f)
@@ -173,21 +147,5 @@ theorem card_psl2_two_pow {K' : Type} [Field K'] [Finite K'] {f : ℕ} (hf1 : 1 
   have hg : Nat.gcd 2 (2 ^ f - 1) = 1 := Nat.coprime_two_left.mpr hodd
   rw [hg]
   simp [Finset.Icc_self]
-
-theorem card_map_central_odd_eq {K : Type*} [Group K] [Finite K] {T : Subgroup K}
-    (hT : CFSG.Open.IsElemAbelian 2 T) (Z : Subgroup K) [Z.Normal] (hZodd : Odd (Nat.card Z)) :
-    Nat.card (T.map (QuotientGroup.mk' Z)) = Nat.card T := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun t : T => (⟨QuotientGroup.mk' Z t, Subgroup.mem_map_of_mem _ t.2⟩ :
-      T.map (QuotientGroup.mk' Z))) ⟨?_, ?_⟩)
-  · intro a b hab
-    have h1 : QuotientGroup.mk' Z (a : K) = QuotientGroup.mk' Z (b : K) := congrArg Subtype.val hab
-    have h2 : (a : K)⁻¹ * b ∈ Z := QuotientGroup.eq.mp h1
-    have h3 : (a : K)⁻¹ * b ∈ T := T.mul_mem (T.inv_mem a.2) b.2
-    have h4 := CFSG.CGT.Timmesfeld75.eq_one_of_mem_of_odd_card hT hZodd h3 h2
-    exact Subtype.ext (inv_mul_eq_one.mp h4)
-  · rintro ⟨_, t, ht, rfl⟩
-    exact ⟨⟨t, ht⟩, rfl⟩
 
 end CFSG.CGT.PushingUpLit.CGT6

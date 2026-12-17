@@ -2,8 +2,9 @@ module
 
 public import CFSG.Sporadic.Co1Block.Cent
 public import CFSG.Sporadic.Co1Block.Co1Equiv
-public import Certificates.Certificate129070
 public import CFSG.Sporadic.Co1.Module.InvSpec
+import Certificates.Kernel.Co1B.C129070
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1F0Check
 
 public section
 
@@ -28,7 +29,7 @@ theorem f0_facts :
       s₁ * (iotaA : GL24) * s₁⁻¹ = b ∧ s₁ * b * s₁⁻¹ = (iotaA : GL24) ∧
       s₂ * b * s₂⁻¹ = (iotaA : GL24) * b ∧ s₂ * ((iotaA : GL24) * b) * s₂⁻¹ = b ∧
       (GA ⊓ Subgroup.centralizer {(iotaA : GL24)}) ⊔ (GA ⊓ Subgroup.centralizer {b}) = GA := by
-  have hc := Certificates.certificate129070
+  have hc := CertificateChecks.KernelCo1B.C129070.c129070
   unfold f0Check at hc
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne, ne_eq] at hc
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hD1, hD2⟩, hidx⟩, hIB⟩, hS1⟩, hS2⟩, hcA⟩, hcB⟩, hab⟩, hbb⟩, hvb⟩,

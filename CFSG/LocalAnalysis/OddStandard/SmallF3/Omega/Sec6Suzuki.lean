@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.GH74.GLS.C3.Layer1.St1RigTwoGrp
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

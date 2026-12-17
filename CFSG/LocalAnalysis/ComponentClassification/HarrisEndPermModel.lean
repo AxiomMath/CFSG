@@ -4,6 +4,8 @@ public import CFSG.Sporadic.HeldB.FixedTransport
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -27,13 +29,13 @@ theorem nonempty_permAutModel (θ : Y ≃* P) (hPR : P ≤ R) (e : R ≃* MulAut
     Nonempty (PermAutModel Y P R) := by
   refine ⟨⟨θ, (MulAut.congr θ).trans e.symm, fun y => ?_, fun τ y => ?_⟩⟩
   · have h1 : MulAut.congr θ (MulAut.conj y) = e ⟨θ y, hPR (θ y).2⟩ := by
-      rw [Sporadic.HeldB.congr_conj]
+      rw [congr_conj_eq]
       ext s
       rw [he]
       simp [MulAut.conj_apply]
     simp only [MulEquiv.trans_apply, h1, MulEquiv.symm_apply_apply]
   · have h := he (((MulAut.congr θ).trans e.symm) τ) (θ y)
-    rw [MulEquiv.trans_apply, MulEquiv.apply_symm_apply, Sporadic.HeldB.congr_apply',
+    rw [MulEquiv.trans_apply, MulEquiv.apply_symm_apply, congr_apply',
       MulEquiv.symm_apply_apply] at h
     exact h
 
@@ -83,31 +85,6 @@ theorem nonempty_fixedPoints_equiv (τ : MulAut Y) :
   exact ⟨((fixedPoints τ).equivMapOfInjective f hinj).trans (MulEquiv.subgroupCongr hmap)⟩
 
 end PermAutModel
-
-theorem map_conj_centralizer_inf_of_normalizer {M : Type*} [Group M] {H : Subgroup M} {c : M}
-    (hc : c ∈ normalizer (H : Set M)) (y : M) :
-    (centralizer {c * y * c⁻¹} ⊓ H).map (MulAut.conj c⁻¹).toMonoidHom = centralizer {y} ⊓ H := by
-  ext z
-  rw [mem_map, mem_inf, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [mem_inf, mem_centralizer_singleton_iff] at hg
-    obtain ⟨hgc, hg⟩ := hg
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    refine ⟨?_, ?_⟩
-    · calc c⁻¹ * g * c * y = c⁻¹ * (g * (c * y * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * y * c⁻¹) * g) * c := by rw [hgc]
-        _ = y * (c⁻¹ * g * c) := by group
-    · have h1 := (mem_normalizer_iff.mp (inv_mem hc) g).mp hg
-      rwa [inv_inv] at h1
-  · rintro ⟨hzy, hz⟩
-    refine ⟨c * z * c⁻¹, mem_inf.mpr ⟨?_, (mem_normalizer_iff.mp hc z).mp hz⟩, ?_⟩
-    · rw [mem_centralizer_singleton_iff]
-      calc c * z * c⁻¹ * (c * y * c⁻¹) = c * (z * y) * c⁻¹ := by group
-        _ = c * (y * z) * c⁻¹ := by rw [hzy]
-        _ = c * y * c⁻¹ * (c * z * c⁻¹) := by group
-    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
 
 theorem nonempty_centralizer_conj_equiv' {x r c : Equiv.Perm (Fin n)}
     (hc : c ∈ normalizer (P : Set (Equiv.Perm (Fin n)))) (hx : x = c * r * c⁻¹) :

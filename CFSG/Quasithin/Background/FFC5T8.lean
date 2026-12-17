@@ -39,7 +39,7 @@ theorem NatQuot3.card_eq {L : Subgroup (MulAut V)} {U Z : Subgroup V} (D : NatQu
 theorem perfect_of_equiv_sl3 {X : Subgroup (MulAut V)} (e : ↥X ≃* ↥(StatedSL 3 (ZMod 2))) :
     ⁅X, X⁆ = X := by
   have hp : Group.IsPerfect SL3F2 :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) (n := 3) (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 3) (le_refl 3)
   have h1 : Group.IsPerfect ↥(StatedSL 3 (ZMod 2)) :=
     Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toMonoidHom)
       (specialLinearGroupEquivStatedSL 3 (ZMod 2)).surjective
@@ -167,7 +167,7 @@ theorem hT_of_top
       commV (autSub G₂ (fixV G₁)) ⊔ fixV (autSub G₂ (fixV G₁))) :
     fixV G₁ = commV G₂ ⊔ fixV G := by
   have := congrArg (Subgroup.map (fixV G₁).subtype) hT₀
-  rw [map_top_eq, Subgroup.map_sup, map_fixV_eq h] at this
+  rw [SplitTransport.map_top_eq, Subgroup.map_sup, map_fixV_eq h] at this
   refine le_antisymm ?_ (sup_le h.commV_le (B1.fixV_le_fixV h.G₁_le))
   rw [this]
   exact sup_le_sup_right (map_commV_le h) _

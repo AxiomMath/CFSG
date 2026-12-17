@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Count
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Local
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -266,7 +267,7 @@ theorem lemma32RankTwoKernelInput_of_central (hP : R12.QuasisimpleRankTwoCentral
   have hker1 : Nat.card ↥(π.ker ⊓ T') = 1 := by
     rw [QuotientGroup.ker_mk', ← eq_bot_iff_card, eq_bot_iff]
     rintro y ⟨hyO, hyT⟩
-    exact mem_bot.mpr (eq_one_of_mem_of_isPGroup hT'p hOcop hyT hyO)
+    exact mem_bot.mpr (eq_one_of_mem_two_and_coprime hT'p hOcop hyT hyO)
   have hmapcard : Nat.card ↥(T'.map π) = Nat.card T' := by
     have h := relIndex_mul_card π.ker T'
     rw [hker1, mul_one, relIndex_ker] at h

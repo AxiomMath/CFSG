@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public noncomputable section
 
@@ -158,12 +161,12 @@ theorem qElt_injective : Function.Injective (qElt (k := k)) := by
 
 theorem card_qSub (hk : Nat.card k = 4) : Nat.card (qSub (k := k)) = 27 := by
   rw [← SetLike.coe_sort_coe, coe_qSub, Nat.card_range_of_injective qElt_injective,
-    Nat.card_prod, Nat.card_prod, LinearThreeFourOuter.card_units_eq_three hk, Nat.card_fin]
+    Nat.card_prod, Nat.card_prod, nat_card_units_of_card_four hk, Nat.card_fin]
 
 theorem qElt_pow_three (hk : Nat.card k = 4) (x : (kˣ × kˣ) × Fin 3) : qElt x ^ 3 = 1 := by
   obtain ⟨p, i⟩ := x
-  have hp3 : p ^ 3 = 1 := Prod.ext (LinearThreeFourOuter.units_pow_three hk _)
-    (LinearThreeFourOuter.units_pow_three hk _)
+  have hp3 : p ^ 3 = 1 := Prod.ext (units_pow_three_of_card_four hk _)
+    (units_pow_three_of_card_four hk _)
   fin_cases i
   · simp [qElt, ← map_pow, hp3]
   · simp only [qElt, pow_one, pow_three, mul_assoc, rSL_mul_dHom_mul, rSL_mul_rSL_mul_rSL,
@@ -200,7 +203,7 @@ theorem card_scalars (hk : Nat.card k = 4) : Nat.card (scalars 3 k) = 3 := by
       obtain ⟨c, hc⟩ := dHom_eq_of_mem_scalars hg
       exact ⟨c, hc⟩
     · rintro ⟨c, rfl⟩
-      have hc := LinearThreeFourOuter.units_pow_three hk c
+      have hc := units_pow_three_of_card_four hk c
       refine mem_scalars.mpr ⟨c, hc, ?_⟩
       rw [coe_dHom, scalar_apply]
       congr 1
@@ -218,7 +221,7 @@ theorem card_scalars (hk : Nat.card k = 4) : Nat.card (scalars 3 k) = 3 := by
     simp [coe_dHom, diagonal] at this
     exact Units.ext this
   rw [← SetLike.coe_sort_coe, hset, Nat.card_range_of_injective hinj,
-    LinearThreeFourOuter.card_units_eq_three hk]
+    nat_card_units_of_card_four hk]
 
 theorem card_map_proj_qSub (hk : Nat.card k = 4) :
     Nat.card ((qSub (k := k)).map (proj 3 k)) = 9 := by
@@ -318,7 +321,7 @@ theorem bM_mul_map_transpose (hσ : ∀ a, σ a = a ^ 2) (hk : Nat.card k = 4) (
   have := LinearFieldFour.charP_two_of_card_eq_four hk
   have h := LinearFieldFour.omega_mul_omega hk hω0 hω1
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have h4 := LinearFieldFour.pow_four_eq_self hk ω
+  have h4 := four_pow_four hk ω
   ext i j
   fin_cases i <;> fin_cases j <;> simp [bM, jM, Matrix.mul_apply, Fin.sum_univ_three, hσ]
   · linear_combination h2
@@ -419,3 +422,34 @@ theorem linear_three_four_graph_field_fixed_nine {k : Type*} [Field k] (hk : Nat
     rw [hβ]
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.D42
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem dHom_mem_upperTriangular (p : Fˣ × Fˣ) :
+    LinearThreeFourFixedNine.dHom p ∈ upperTriangular 3 F := by
+  intro i j hij
+  rw [LinearThreeFourFixedNine.coe_dHom, diagonal_apply_ne _ (ne_of_gt hij)]
+
+end CFSG.Quasithin.H13.D42
+
+namespace CFSG.Quasithin.H13.D42
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem dHom_injective : Function.Injective (LinearThreeFourFixedNine.dHom (k := F)) := by
+  intro p q h
+  have h0 := congrArg
+    (fun A : SpecialLinearGroup (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 0 0) h
+  have h1 := congrArg
+    (fun A : SpecialLinearGroup (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 1 1) h
+  simp only [LinearThreeFourFixedNine.coe_dHom, diagonal_apply_eq] at h0 h1
+  exact Prod.ext (Units.ext (by simpa using h0)) (Units.ext (by simpa using h1))
+
+end CFSG.Quasithin.H13.D42

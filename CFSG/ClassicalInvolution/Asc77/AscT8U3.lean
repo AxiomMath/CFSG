@@ -116,7 +116,7 @@ theorem fuzzyFrameOn_of_triFrame {M : Fin 3 → Subgroup G} {x : Fin 3 → G} {R
   have hc02 := hF.comm hp hΩ 0 2
   have hc12 := hF.comm hp hΩ 1 2
   refine ⟨M, x, fun i => ⟨hF.mem i, isClassicalMember_of_twin hΩ (hF.mem i) (hF.inv i)⟩, ?_,
-    T8T.isElemAbelian_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) hc01 hc02 hc12,
+    ConnectedA2.isElemAbelian_closure_triple (hF.sq 0) (hF.sq 1) (hF.sq 2) hc01 hc02 hc12,
     T8T.natCard_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) hc01 hc02 hc12 (hF.ne_one 0)
       (hF.ne_one 1) (hF.x_ne hnt (i := 0) (j := 1) (by decide)) (hF.ne_one 2) hind,
     fun i => hF.le_trivialOnQuot hp hq hΩ hnt i⟩

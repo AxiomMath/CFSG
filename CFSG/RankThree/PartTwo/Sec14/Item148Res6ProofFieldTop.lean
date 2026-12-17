@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofImgLe
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofPGL
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -60,7 +61,7 @@ theorem mem_of_dvd_three_mul_card {K H : Subgroup Γ} (hKH : K ≤ H)
     (hxH : x ∈ H) (hx3 : ¬ 3 ∣ orderOf x) : x ∈ K := by
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (K : Set Γ) :=
     (Subgroup.zpowers_le.mpr hxH).trans hHN
-  have hprod := Sec6.card_sup_mul_card_inf hxN
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hxN
   have hsup : Nat.card (Subgroup.zpowers x ⊔ K : Subgroup Γ) ∣ 3 * Nat.card K :=
     (Subgroup.card_dvd_of_le (sup_le (Subgroup.zpowers_le.mpr hxH) hKH)).trans hH
   set i := Nat.card (Subgroup.zpowers x ⊓ K : Subgroup Γ) with hi
@@ -99,7 +100,7 @@ theorem step148RankImgGeFieldTopDich_of (hKF : KF148SubfieldOver) :
   have hKY : K ≤ Y := hKYC.trans inf_le_left
   have hKM : K ≤ Y ⊔ A := hKY.trans le_sup_left
   have hKe : K ≤ Subgroup.centralizer {e} := hKYC.trans inf_le_right
-  have hKX : K ≤ deltaZero A (lB A) Y := hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 hKY)
+  have hKX : K ≤ deltaZero A (lB A) Y := hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono hKY)
   have : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hP.2.2.2.2.2.1
   have hKp : Group.IsPerfect ↥(img148 A Y K) := isPerfect_img148 hKM
   obtain ⟨n, hn, hKn, hJn, hkind⟩ := hF
@@ -123,7 +124,7 @@ theorem step148RankImgGeFieldTopDich_of (hKF : KF148SubfieldOver) :
       hKs hKn (img148_mono hKX) hXJ with h | ⟨hN, hdvd⟩
   · exact Or.inl h.ge
   · right
-    refine Item148Res4.img148_deltaZero_le fun R hR => ?_
+    refine HJRes2.img148_deltaZero_le_of fun R hR => ?_
     intro x hx
     have hxX : x ∈ img148 A Y (deltaZero A (lB A) Y) :=
       img148_mono (le_deltaZero hR.1 hR.2) hx

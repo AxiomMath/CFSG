@@ -50,11 +50,11 @@ theorem semilinearAction_injective (K : Type u) [Field K] [Finite K] :
     simpa only [map_mul, Equiv.Perm.mul_apply, pglAction_projectiveLine, hx,
       map_one, Equiv.Perm.one_apply] using h
   have hInfinity := hfix (psl2ProjectiveInfinity K)
-    (fieldAut_projectiveLine_infinity K hKcard g.right)
+    (GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_infinity K hKcard g.right)
   have h0 := hfix (psl2ProjectiveZero K) (by
-    simpa using fieldAut_projectiveLine_affine K hKcard g.right 0)
+    simpa using GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_affine K hKcard g.right 0)
   have h1 := hfix (psl2ProjectiveOne K) (by
-    simpa [psl2ProjectiveOne] using fieldAut_projectiveLine_affine K hKcard g.right 1)
+    simpa [psl2ProjectiveOne] using GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_affine K hKcard g.right 1)
   obtain ⟨a, _ha, hunique⟩ := existsUnique_pgl2_normalizes_projective_triple K
     (1 : Equiv.Perm (PSL2ProjectiveLine K))
   have hgleft : g.left = 1 :=
@@ -124,3 +124,22 @@ theorem outer_solvable_of_equiv {G : Type v} [Group G]
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section12.L227
+open CFSG.GorensteinWalter (PSL2 PGL2 psl2FieldAut pgl2FieldAut)
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (pglAction semilinearAction)
+open Subgroup
+variable {F : Type} [Field F]
+
+public theorem exists_eq_pglAction_mul [Finite F] (a : MulAut (PSL2 F)) :
+    ∃ (g : PGL2 F) (σ : F ≃+* F), a = pglAction F g * psl2FieldAut F σ := by
+  obtain ⟨x, rfl⟩ :=
+    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_surjective F a
+  refine ⟨x.left, x.right, ?_⟩
+  conv_lhs => rw [← SemidirectProduct.inl_left_mul_inr_right x]
+  rw [map_mul, CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_inl,
+    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_inr]
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section12.L227

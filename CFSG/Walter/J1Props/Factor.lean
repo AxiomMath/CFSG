@@ -4,6 +4,10 @@ public import CFSG.Walter.J1Props.Orbit
 public import CFSG.Walter.J1Props.Transfer
 public import CFSG.Assembly.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,16 +15,12 @@ namespace CFSG.Walter.J1Props
 
 open CFSG.Walter.J1Recog CFSG.Open Word
 
-theorem eq_self_of_pow_odd {Q : Type*} [Group Q] {a : Q} (ha : a * a = 1) (k : ℕ) :
-    a ^ (2 * k + 1) = a := by
-  rw [pow_succ, pow_mul, pow_two, ha, one_pow, one_mul]
-
 theorem eq_one_of_rels {Q : Type*} [Group Q] {a b c : Q} (ha : a * a = 1) (hb : b * b = 1)
     (hc : c * c = 1) (hab : a * b = b * a) (h5 : (c * a) ^ 5 = 1) (h3 : (c * b) ^ 3 = 1)
     (h5' : (c * a * b) ^ 5 = 1) (h : a = 1 ∨ b = 1 ∨ a * b = 1 ∨ c * b = 1 ∨ c * a = 1) :
     a = 1 ∧ b = 1 ∧ c = 1 := by
-  have p5 : ∀ x : Q, x * x = 1 → x ^ 5 = x := fun x hx => eq_self_of_pow_odd hx 2
-  have p3 : ∀ x : Q, x * x = 1 → x ^ 3 = x := fun x hx => eq_self_of_pow_odd hx 1
+  have p5 : ∀ x : Q, x * x = 1 → x ^ 5 = x := fun x hx => zpw_odd hx 2
+  have p3 : ∀ x : Q, x * x = 1 → x ^ 3 = x := fun x hx => zpw_odd hx 1
   rcases h with h | h | h | h | h
   · subst h
     rw [mul_one, p5 c hc] at h5
@@ -157,7 +157,7 @@ theorem tJ_mul_self : tJ * tJ = 1 := by
   simp only [← elt_append, elt_eq_one_iff]
   decide +kernel
 
-theorem orderOf_tJ : orderOf tJ = 2 := J1.orderOf_eq_two_iff.mpr ⟨tJ_mul_self, ne_one_F.2.2.2.2.2⟩
+theorem orderOf_tJ : orderOf tJ = 2 := orderOf_two_iff.mpr ⟨tJ_mul_self, ne_one_F.2.2.2.2.2⟩
 
 theorem mem_F : xJ ∈ FJ ∧ x'J ∈ FJ ∧ uJ ∈ FJ :=
   ⟨Subgroup.subset_closure (by simp), Subgroup.subset_closure (by simp),
@@ -219,10 +219,10 @@ theorem F_perfect : commutator FJ = ⊤ := by
   have kc : Group.Abelianization.of c * Group.Abelianization.of c = 1 := by rw [← map_mul, hc, map_one]
   have k3 : (Group.Abelianization.of c * Group.Abelianization.of b) ^ 3 = 1 := by
     rw [← map_mul, ← map_pow, hcb, map_one]
-  rwa [mul_pow, eq_self_of_pow_odd kc 1, eq_self_of_pow_odd kb 1] at k3
+  rwa [mul_pow, zpw_odd kc 1, zpw_odd kb 1] at k3
 
 theorem F_index_ne_two (H : Subgroup FJ) (_ : H.Normal) : H.index ≠ 2 :=
-  index_ne_of_perfect F_perfect H Nat.prime_two
+  index_ne_prime_of_commutator_eq_top F_perfect H Nat.prime_two
 
 theorem tJ_not_mem_F : tJ ∉ FJ := by
   intro htF
@@ -246,7 +246,7 @@ theorem tJ_not_mem_F : tJ ∉ FJ := by
 theorem zpowers_tJ_le_normalizer :
     Subgroup.zpowers tJ ≤ Subgroup.normalizer (FJ : Set walterJ1) := by
   rw [Subgroup.zpowers_le]
-  refine J1.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [← Subgroup.mem_centralizer_singleton_iff.mp (F_le_centralizer hx), mul_inv_cancel_right]
   exact hx
 

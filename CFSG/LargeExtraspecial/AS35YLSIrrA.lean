@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YLSBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -21,7 +24,7 @@ theorem span_pair_eq_YL [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V
   have hli : LinearIndependent (ZMod 2) ![u, v] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases zmod2_cases_YL s with rfl | rfl <;> rcases zmod2_cases_YL t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · simp at hst
       exact absurd hst hv0
@@ -30,7 +33,7 @@ theorem span_pair_eq_YL [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V
     · simp only [one_smul] at hst
       have h' : u = v := by
         have h := congrArg (· + v) hst
-        simpa only [add_assoc, add_self_YL, add_zero, zero_add] using h
+        simpa only [add_assoc, f2_add_self, add_zero, zero_add] using h
       exact absurd h' huv
   refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
   · rw [Submodule.span_le]
@@ -213,9 +216,9 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
     apply hne
     rcases hd' w₀ hw₀W with h1 | h1 <;> rcases he' w₀ hw₀W with h2 | h2
     · simp only [h1, h2]
-    · simp only [h1, h2, map_add, hdb, heb, add_comm, add_self_add_YL]
-    · simp only [h1, h2, map_add, hda, hea, add_comm, add_self_add_YL]
-    · simp only [h1, h2, map_add, hda, hdb, hea, heb, add_left_comm, add_comm, add_self_add_YL]
+    · simp only [h1, h2, map_add, hdb, heb, add_comm, add_self_add]
+    · simp only [h1, h2, map_add, hda, hea, add_comm, add_self_add]
+    · simp only [h1, h2, map_add, hda, hdb, hea, heb, add_left_comm, add_comm, add_self_add]
   ·
     refine ⟨d, subset_closure hd, e * d * e, mul_mem (mul_mem (subset_closure he)
       (subset_closure hd)) (subset_closure he), a, haW, ha0, hd', fun w hw => ?_,
@@ -231,13 +234,13 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
       · refine ⟨v₂, hv₂W, h1, ?_⟩
         simp only [mul_apply_eq_comp]
         simp only [h1, hw, map_add, hdb, hea, heb, add_left_comm, add_comm,
-          add_self_add_YL]
+          add_self_add]
       · refine ⟨v₂ + b, W.add_mem hv₂W hbW, ?_, ?_⟩
-        · simp only [h1, map_add, hdb, add_left_comm, add_comm, add_self_add_YL,
+        · simp only [h1, map_add, hdb, add_left_comm, add_comm, add_self_add,
             ]
         · simp only [mul_apply_eq_comp]
           simp only [h1, hw, map_add, hea, heb, add_comm,
-            add_self_add_YL]
+            add_self_add]
   ·
     refine ⟨e, subset_closure he, d * e * d, mul_mem (mul_mem (subset_closure hd)
       (subset_closure he)) (subset_closure hd), b, hbW, hb0, he', fun w hw => ?_,
@@ -253,20 +256,20 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
       · refine ⟨v₁, hv₁W, h1, ?_⟩
         simp only [mul_apply_eq_comp]
         simp only [h1, hw, map_add, hda, hdb, hea, add_left_comm, add_comm,
-          add_self_add_YL]
+          add_self_add]
       · refine ⟨v₁ + a, W.add_mem hv₁W haW, ?_, ?_⟩
         · simp only [h1, map_add, hea, add_left_comm, add_comm, 
-            add_self_YL, add_zero]
+            f2_add_self, add_zero]
         · simp only [mul_apply_eq_comp]
           simp only [h1, hw, map_add, hda, hdb, add_left_comm, add_comm,
-            add_self_add_YL]
+            add_self_add]
   ·
     exfalso
     have hbraid : ∀ y ∈ W, d (e (d y)) = e (d (e y)) := by
       intro y hy
       rcases hd' y hy with h1 | h1 <;> rcases he' y hy with h2 | h2 <;>
       simp only [h1, h2, map_add, hda, hdb, hea, heb, add_left_comm, add_comm,
-        add_self_add_YL]
+        add_self_add]
     have h3 : ∀ w ∈ W, d (e (d (e (d (e w))))) = w := by
       intro w hw
       have hy : e (d (e w)) ∈ W := hW e he _ (hW d hd _ (hW e he w hw))
@@ -289,7 +292,7 @@ theorem map_inv_YL {D : Set (V ≃ₗ[ZMod 2] V)} {x : V ≃ₗ[ZMod 2] V}
     ∀ d ∈ D, ∀ w ∈ W.map (x : V →ₗ[ZMod 2] V), d w ∈ W.map (x : V →ₗ[ZMod 2] V) := by
   rintro d hd _ ⟨w, hw, rfl⟩
   refine ⟨(x⁻¹ * d * x) w, hW _ (hxD d hd) w hw, ?_⟩
-  simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
+  simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
   exact x.apply_symm_apply _
 
 theorem point_map_YL {t x : V ≃ₗ[ZMod 2] V} (hxt : x * t = t * x) {W : Submodule (ZMod 2) V}
@@ -297,12 +300,12 @@ theorem point_map_YL {t x : V ≃ₗ[ZMod 2] V} (hxt : x * t = t * x) {W : Submo
     x p ∈ W.map (x : V →ₗ[ZMod 2] V) ⊓ commSpace t ∧
       ∀ v ∈ W.map (x : V →ₗ[ZMod 2] V) ⊓ commSpace t, v = 0 ∨ v = x p := by
   refine ⟨⟨⟨p, (Submodule.mem_inf.mp hp).1, rfl⟩,
-    map_mem_commSpace_of_commute_YL hxt (Submodule.mem_inf.mp hp).2⟩, ?_⟩
+    DW.apply_mem_commSpace_of_commute hxt (Submodule.mem_inf.mp hp).2⟩, ?_⟩
   rintro v ⟨⟨u, hu, rfl⟩, hv⟩
   have hxinv : x⁻¹ * t = t * x⁻¹ := (Commute.inv_left (show Commute x t from hxt)).eq
   have hut : u ∈ commSpace t := by
-    have := map_mem_commSpace_of_commute_YL hxinv hv
-    simpa [LinearEquiv.coe_coe] using this
+    have := DW.apply_mem_commSpace_of_commute hxinv hv
+    simpa [LinearEquiv.coe_toLinearMap] using this
   rcases huniq u ⟨hu, hut⟩ with rfl | rfl
   · left
     simp

@@ -96,7 +96,7 @@ theorem lie_or_spor {L : Type} [Group L] {p : ℕ} (hLK : CFSG.IsKGroup L)
       ∃ name : TauCeti.SporadicName, IsSporType name (L ⧸ Subgroup.center L) := by
   have hK : CFSG.Open.IsKGroup L := CFSG.KCore.KGroupAllSimple.kGroupNonab hLK
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hLq.2
-  have hnab := CFSG.HardMathSupport.Solomon.Coordinator.exists_noncomm_of_isQuasisimple hLq
+  have hnab := RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hLq
   have hcat : CFSG.Open.IsCatalogGroup (L ⧸ Subgroup.center L) :=
     CFSG.Open.IsKGroup.isCatalogGroup_of_surjective hK ⊤ hnab
       ((QuotientGroup.mk' (Subgroup.center L)).comp (⊤ : Subgroup L).subtype)
@@ -118,27 +118,12 @@ section FirstParagraph
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
-omit [Finite X] in
-theorem exists_glaPComponent_of_ne_bot {Y : Subgroup X} (h : GLAPLayer p Y ≠ ⊥) :
-    ∃ J : Subgroup X, GLAPComponent p Y J := by
-  by_contra hne
-  push Not at hne
-  exact h (sSup_eq_bot.2 fun J hJ => absurd hJ (hne J))
-
-omit [Finite X] in
-theorem glaPLayer_ne_bot_of_glaPComponent {Y J : Subgroup X} (hJ : GLAPComponent p Y J) :
-    GLAPLayer p Y ≠ ⊥ := by
-  intro h
-  have hle : J ≤ GLAPLayer p Y := le_sSup hJ
-  rw [h, le_bot_iff] at hle
-  exact CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hJ hle
-
 theorem two_le_pRank_of_card_le (hp : p.Prime) {B E : Subgroup X} (hB : IsElemAbelian p B)
     (hEB : E ≤ B) (hB4 : 4 ≤ CFSG.Open.pRank p B) (hcard : Nat.card B ≤ p ^ 2 * Nat.card E) :
     2 ≤ CFSG.Open.pRank p E := by
   have hEel : IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hB hEB
-  have h1 := Inputs27.card_eq_pow_pRank hp hB
-  have h2 := Inputs27.card_eq_pow_pRank hp hEel
+  have h1 := Claims1116.card_eq_pow_pRank' hp hB
+  have h2 := Claims1116.card_eq_pow_pRank' hp hEel
   rw [h1, h2, ← pow_add] at hcard
   have h3 := (Nat.pow_le_pow_iff_right hp.one_lt).1 hcard
   omega
@@ -305,9 +290,9 @@ theorem exists_inner_of_spor (hp : p.Prime) (hp2 : p ≠ 2)
     ∃ k ∈ L, k⁻¹ * b ∈ Subgroup.centralizer (L : Set X) := by
   obtain ⟨name, ⟨f⟩⟩ := hS
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hLq.2
-  have hnab := CFSG.HardMathSupport.Solomon.Coordinator.exists_noncomm_of_isQuasisimple hLq
+  have hnab := RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hLq
   have hcen : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut (↥L ⧸ Subgroup.center ↥L) inferInstance hnab name ⟨f⟩
   set ψ := CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥L
     (L.normalizerMonoidHom ⟨b, hbN⟩) with hψ
@@ -331,7 +316,7 @@ theorem card_le_of_outer (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨idx, ⟨f⟩, -⟩ := hLie
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hLq.2
   have : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hLq.1
-  have hnab := CFSG.HardMathSupport.Solomon.Coordinator.exists_noncomm_of_isQuasisimple hLq
+  have hnab := RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hLq
   let ψ : ↥E →* MulAut (↥L ⧸ Subgroup.center ↥L) :=
     (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥L).comp
       (L.normalizerMonoidHom.comp (Subgroup.inclusion hEN))
@@ -382,7 +367,7 @@ theorem card_le_of_outer (hp : p.Prime) (hp2 : p ≠ 2)
       show (a : MulAut (↥L ⧸ Subgroup.center ↥L)) * b = b * a
       rw [← ha', ← hb', ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (Inputs27.elem_mul_comm hE a'.2 b'.2)
+      exact Subtype.ext (RankThreeUC.S15.tiPair_comm hE a'.2 b'.2)
     · obtain ⟨e, rfl⟩ := hz
       rw [← map_pow]
       have : e ^ p = 1 := Subtype.ext (by simpa using hE.2 (e : X) e.2)

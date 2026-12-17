@@ -103,7 +103,7 @@ theorem classical_D6_or_signedB6_of_orth_label
     have hind := omegaTwoAutInduced_minus_of_three_le (n := b) (by omega)
     have hq := CFSG.LieType.Universal.Spin.coe_quadMinus (n := b + 1) (K := ZMod 2) 1 1
     have hnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite (b + 1)
-      (ZMod 2) hirr_one_one
+      (ZMod 2) omHirrZ
     have hι : Fintype.card (Fin (b + 1 - 1) ⊕ Fin (b + 1 - 1) ⊕ Fin 2) = 2 * (b + 1) := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -116,7 +116,7 @@ theorem classical_D6_or_signedB6_of_orth_label
       rw [hsC]
       intro h
       exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (n := b + 1) (by omega)
-        hirr_one_one (hsign.mpr h)
+        omHirrZ (hsign.mpr h)
     exfalso
     rcases hn with rfl | rfl
     · have hs6 : s = 6 := by omega

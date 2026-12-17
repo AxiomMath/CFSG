@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelSimilitude
 public import CFSG.RankThree.GF2n.Stroth80.Defs
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem stroth_globalModel [Finite G] {M Q Z : Subgroup G}
     have hmV := hh.M_le_normalizer hm
     have hmQ := hh.M_le_normalizer_Q hm
     have hQF : ∀ x ∈ Tim79.classGroup Z Q D.γ, m * x * m⁻¹ ∈ Tim79.classGroup Z Q D.γ := by
-      rw [hcl]; exact fun x hx => (Tim79.mem_iff_conj_of_normalizer hmQ x).mp hx
+      rw [hcl]; exact fun x hx => (conclC_conj_mem hmQ x).mp hx
     have hQF' : ∀ x ∈ Tim79.classGroup Z Q D.γ, m⁻¹ * x * m ∈ Tim79.classGroup Z Q D.γ := by
       rw [hcl]; exact fun x hx => (Tim79.mem_iff_conj_inv_of_normalizer hmQ x).mp hx
     obtain ⟨T, hT1, hT2, hT3⟩ :=

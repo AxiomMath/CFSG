@@ -11,11 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-private theorem s16n9b_case4_perm_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
 theorem s16n9b_case4_perm_normal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {I : Type} [Fintype I]
     [DecidableEq I] (hI : 4 ≤ Fintype.card I) {N : Subgroup (Equiv.Perm I)} (hN : N.Normal)
     (hNp : IsPGroup p ↥N) : N = ⊥ := by
@@ -129,14 +124,14 @@ theorem s16n9b_case4_perm_E (hT : ∀ t : T, t ^ 2 = 1) {I : Type} [Fintype I]
   have hcycle : (ρ ⟨g0, hg0E⟩).IsCycle :=
     Equiv.Perm.isCycle_of_prime_order'' (α := I)
       (by rw [hI]; norm_num) (by rw [hI]; exact horder)
-  have hsupport : (ρ ⟨g0, hg0E⟩).support = Finset.univ := by
+  have hsupport : (ρ ⟨g0, hg0E⟩).supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcycle.orderOf, horder, hI]
   have hmoved : ∀ x : I, (ρ ⟨g0, hg0E⟩) x ≠ x := by
     intro x hx
-    have hxmem : x ∈ (ρ ⟨g0, hg0E⟩).support := by
+    have hxmem : x ∈ (ρ ⟨g0, hg0E⟩).supportFinset := by
       rw [hsupport]; exact Finset.mem_univ x
-    exact (Equiv.Perm.mem_support.mp hxmem) hx
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hxmem) hx
   have horbit : ∀ x j : I, ∃ n : ℕ, ((ρ ⟨g0, hg0E⟩) ^ n) x = j :=
     fun x j => hcycle.exists_pow_eq (hmoved x) (hmoved j)
   let e : I ≃ Fin 3 := Fintype.equivFinOfCardEq hI
@@ -245,7 +240,7 @@ theorem s16n9b_case4_perm_E (hT : ∀ t : T, t ^ 2 = 1) {I : Type} [Fintype I]
     exact (Nat.card_congr (Subgroup.equivMapOfInjective ρ.ker E.subtype
       (by intro a b hab; exact Subtype.ext hab))).symm
   have hYrk : rk ↥(Y i₀) = dParam 3 := by
-    rw [s16n9b_case4_perm_dParam_three, hrk i₀]
+    rw [s16n9b_dParam_three, hrk i₀]
   have hindex := s16n9b_case4_aut_index_le (p := 3) (Or.inl rfl) hT hYrk hF3 hFY3
   rw [hFcent] at hindex
   rw [Subgroup.card_bot, mul_one] at hindex

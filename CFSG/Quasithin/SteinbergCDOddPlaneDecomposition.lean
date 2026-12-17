@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.SteinbergBQCyclicFiveSupport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -45,7 +48,7 @@ theorem sum_pow_apply_of_fixed (hp : Odd p) {g : LinearMap.GeneralLinearGroup (Z
   rw [add_smul, mul_smul, one_smul]
   have h2 : (2 : ℕ) • v = 0 := by
     rw [two_nsmul]
-    exact CFSG.LinearAlgebra.zmod2_vec_add_self v
+    exact f2_add_self v
   rw [smul_comm, h2, smul_zero, zero_add]
 
 theorem pow_apply_of_fixed {g : LinearMap.GeneralLinearGroup (ZMod 2) V} {w : V}
@@ -60,7 +63,7 @@ theorem sum_pow_apply_eq_zero [FiniteDimensional (ZMod 2) V]
     (hu : u ∈ commSpan (zpowers d)) :
     ∑ k ∈ Finset.range p,
       ((d ^ k : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) u = 0 := by
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   set S : V →ₗ[ZMod 2] V := ∑ k ∈ Finset.range p,
     ((d ^ k : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) with hS
   have hSapp : ∀ v, S v = ∑ k ∈ Finset.range p,
@@ -102,24 +105,6 @@ theorem map_mem_commSpan_of_mem_normalizer {Q : Subgroup (LinearMap.GeneralLinea
   | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
   | smul c a _ ha => rw [map_smul]; exact Submodule.smul_mem _ c ha
 
-theorem mem_normalizer_of_commute {G : Type*} [Group G] {Q : Subgroup G} {g : G}
-    (hg : ∀ x ∈ Q, g * x = x * g) : g ∈ normalizer (Q : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [hg x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := hg _ hx
-    have h2 : g * x * g⁻¹ = x := by
-      have h3 : g * (g * x * g⁻¹) = g * x := by
-        rw [h1]
-        group
-      exact mul_left_cancel h3
-    rw [← h2]
-    exact hx
-
 theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp2 : p ≠ 2)
     {z y : LinearMap.GeneralLinearGroup (ZMod 2) V} (hz : z ^ p = 1) (hz1 : z ≠ 1)
     (hyz : y * z = z * y) (hyc : ∀ c ∈ zpowers z, (y * c) ^ p = 1)
@@ -131,7 +116,7 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
         Submodule (ZMod 2) V) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have hodd : Odd p := hp.odd_of_ne_two hp2
   set Z := zpowers z with hZ
   set U := commSpan Z with hU
@@ -154,7 +139,7 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
   have hUN : ∀ g ∈ normalizer (Z : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)), ∀ u ∈ U,
       (g : V →ₗ[ZMod 2] V) u ∈ U := fun g hg u hu => map_mem_commSpan_of_mem_normalizer hg hu
   have hycN : ∀ c ∈ Z, y * c ∈ normalizer (Z : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)) :=
-    fun c hc => mem_normalizer_of_commute fun x hx => by
+    fun c hc => mem_normalizer_of_commutes fun x hx => by
       rw [mul_assoc, hZZ c hc x hx, ← mul_assoc, hyZ x hx, mul_assoc]
   set F : Z → Submodule (ZMod 2) V := fun c =>
     U ⊓ LinearMap.ker (((y * c : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) - 1)
@@ -237,7 +222,7 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
         rw [add_smul, mul_smul, one_smul]
         have h2 : (2 : ℕ) • u = 0 := by
           rw [two_nsmul]
-          exact CFSG.LinearAlgebra.zmod2_vec_add_self u
+          exact f2_add_self u
         rw [smul_comm, h2, smul_zero, zero_add]
       · have hcop : (Nat.card Z).Coprime k := by
           rw [hZcard]

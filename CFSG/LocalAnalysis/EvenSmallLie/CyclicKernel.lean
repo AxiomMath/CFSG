@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionKern
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -102,7 +108,7 @@ theorem false_of_forall_card_le_two [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
   have hHN : H ≤ N := centralizer_le_normalizer_of_standard hL htC ht2
   have hS₀cyc : IsCyclic S₀ := isCyclic_of_surjective _ (MonoidHom.subgroupMap_surjective _ _)
   have hS₀ab : ∀ a ∈ S₀, ∀ b ∈ S₀, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isCyclic hS₀cyc ha hb
+    cyc_comm hS₀cyc ha hb
   set M := centralizer ({s} : Set G) with hMdef
   have hLM : L ≤ M := fun l hl =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hsC l hl)
@@ -121,7 +127,7 @@ theorem false_of_forall_card_le_two [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
       rw [← hCH]
       exact ⟨conj_mem_centralizer_of_mem_normalizer (hHN hh) hsC,
         mem_centralizer_singleton_iff.mpr ((hc1.mul_left hc2).mul_left hc1.inv_left)⟩
-    rcases eq_or_eq_inv_of_orderOf_eq_four hS₀cyc hsS₀ hmem hs4
+    rcases eq_or_inv_of_cyc hS₀cyc hsS₀ hmem hs4
       (by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hs4]) with h1 | h1
     · left
       rw [hMdef, mem_centralizer_singleton_iff]
@@ -135,7 +141,7 @@ theorem false_of_forall_card_le_two [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
     · apply hyt
       have hyS : g * t * g⁻¹ ∈ S₀ :=
         hCH ▸ ⟨conj_mem_centralizer_of_mem_normalizer hg htC, hyH⟩
-      exact eq_of_orderOf_eq_two_of_isCyclic hS₀cyc hyS htS₀
+      exact LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hS₀cyc hyS htS₀
         (by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, ht2]) ht2
     · have hg' : g⁻¹ ∉ N := fun h => hg (by simpa using inv_mem h)
       have hsg : orderOf (g⁻¹ * s * g) = 4 := by
@@ -163,8 +169,8 @@ theorem false_of_forall_card_le_two [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
     by_contra hyt
     exact key y (hMH hyM) hy hyt hyM
   have hindex : M.relIndex H ≤ 2 := by
-    refine (LocalAnalysis.ComponentInitial.Finkelstein1977.normal_index_le_two_of_mul_mem
-      (H := M.subgroupOf H) fun a b ha hb => ?_).2
+    refine (normal_index_le_two_of_mul_mem
+      (C₀ := M.subgroupOf H) fun a b ha hb => ?_).2
     rw [mem_subgroupOf] at ha hb ⊢
     have ha' := (hdich a a.2).resolve_left ha
     have hb' := (hdich b b.2).resolve_left hb

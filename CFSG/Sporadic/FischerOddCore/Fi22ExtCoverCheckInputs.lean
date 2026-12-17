@@ -1,14 +1,14 @@
 
 module
 
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckBase
 public import Certificates.Data.CFSGNative.FischerOddCore.Checks
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckBase
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverRecords
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverRecords
 public meta import CFSG.Sporadic.FischerOddCore.Fi24R2Data
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Data
+public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
+public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
 
 public section
 

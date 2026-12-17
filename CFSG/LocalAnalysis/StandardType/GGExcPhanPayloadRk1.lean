@@ -53,18 +53,10 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 import CFSG.LocalAnalysis.StandardType.GGResidualRk1SUTwo
 import CFSG.LocalAnalysis.StandardType.ExcPay.TwE6
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrEnnolaLabel
@@ -109,13 +101,13 @@ theorem exists_label_of_isCentralQuotientOf_exc {t : StatedLieTag}
     rintro M rfl; exact h0
   obtain ⟨hq, hm⟩ := key _ heq
   have hperf : commutator (lieUniversal t 0 2 f Nat.prime_two).K = ⊤ := hq.1
-  obtain ⟨e⟩ := nonempty_centerQuotEquiv_aux (Group.isPerfect_def.mpr hperf) θ hθ hker
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (Group.isPerfect_def.mpr hperf) θ hθ hker
   obtain ⟨lab, hlab, hhas, R, _, I, F, θ', hP⟩ :=
     largeEvenMarking_exists_hasLabel
       (CFSG.StandardType.largeEvenMarking_of_lieModel_centerQuot hperf hm)
   obtain ⟨h1, -, -, h3⟩ := hP
   obtain ⟨-, -, hdeg⟩ := markTag_exc_aux ht h1
-  exact ⟨lab, hlab, ggHasLabel_congr_aux hhas e, h1, by rw [← hdeg]; exact h3⟩
+  exact ⟨lab, hlab, LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hhas e, h1, by rw [← hdeg]; exact h3⟩
 
 section Payload
 

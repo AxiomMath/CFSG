@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Quasithin.Background.FLc2VModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,18 +14,6 @@ namespace CFSG.Quasithin.FLc
 open Matrix CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
-
-theorem card_mul_card_le_inf [Finite V] (U₀ C : Subgroup V) :
-    Nat.card U₀ * Nat.card C ≤ Nat.card V * Nat.card ↥(C ⊓ U₀) := by
-  have h1 : C.relIndex U₀ * Nat.card ↥(C ⊓ U₀) = Nat.card U₀ := Subgroup.relIndex_mul_card C U₀
-  have h2 : C.relIndex U₀ ∣ C.index := Subgroup.relIndex_dvd_index_of_normal C U₀
-  have h3 : Nat.card C * C.index = Nat.card V := Subgroup.card_mul_index C
-  have hpos : 0 < C.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have h4 : C.relIndex U₀ ≤ C.index := Nat.le_of_dvd hpos h2
-  calc Nat.card U₀ * Nat.card C = C.relIndex U₀ * Nat.card ↥(C ⊓ U₀) * Nat.card C := by rw [h1]
-    _ ≤ C.index * Nat.card ↥(C ⊓ U₀) * Nat.card C := by gcongr
-    _ = (Nat.card C * C.index) * Nat.card ↥(C ⊓ U₀) := by ring
-    _ = Nat.card V * Nat.card ↥(C ⊓ U₀) := by rw [h3]
 
 namespace VModel
 
@@ -72,7 +61,7 @@ theorem card_fix_transfer {n : ℕ} {ρ : SLt n →* MulAut V} {U' Z' : Subgroup
     Nat.card X * Nat.card (fixV (A.map ρ)) ≤
       Nat.card V * Nat.card {x : X | ∀ g ∈ A, act g x = x} := by
   have : Finite X := Finite.of_surjective D.β D.surj
-  have h0 := card_mul_card_le_inf U' (fixV (A.map ρ))
+  have h0 := card_mul_le_card_mul_inf U' (fixV (A.map ρ))
   have h1 := D.card_inf_le A
   have h2 := D.card_U'
   have hK : 0 < Nat.card D.β.ker := Nat.card_pos
@@ -144,7 +133,7 @@ theorem card_fix_transfer₂ {n : ℕ} {ρ : SLt n →* MulAut V} {U₁ Z₁ U�
   have hle : Nat.card ↥(C ⊓ Ψ.range) ≤ Nat.card ↥(C ⊓ U₁) * Nat.card ↥(C ⊓ U₂) := by
     rw [← Nat.card_prod]
     exact Nat.card_le_card_of_surjective _ hsurj
-  have h0 := card_mul_card_le_inf Ψ.range C
+  have h0 := card_mul_le_card_mul_inf Ψ.range C
   have h1 := D₁.card_inf_le A
   have h2 := D₂.card_inf_le A
   have h1' : Nat.card ↥(C ⊓ U₁) ≤ Nat.card D₁.β.ker * Nat.card {x : X₁ | ∀ g ∈ A, act₁ g x = x} := h1

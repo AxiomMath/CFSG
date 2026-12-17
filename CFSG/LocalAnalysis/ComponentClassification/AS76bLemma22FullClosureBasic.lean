@@ -4,6 +4,10 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22Basic
 public import CFSG.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -31,30 +35,14 @@ theorem commutatorElement_mul_mul {a b z w : G} (hzb : Commute z b) (hzw : Commu
           rw [commutatorElement_def]
           group
 
-theorem aschbacherThm5OddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    aschbacherThm5OddCore X = CFSG.pPrimeCore 2 X := by
-  unfold aschbacherThm5OddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  exact and_congr_right fun _ => Nat.coprime_two_left.symm
-
-theorem odd_card_aschbacherThm5OddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (aschbacherThm5OddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [aschbacherThm5OddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem aschbacherThm5OddCore_characteristic (X : Type*) [Group X] :
     (aschbacherThm5OddCore X).Characteristic := by
-  rw [aschbacherThm5OddCore_eq_pPrimeCore]
+  rw [GH74.GLS.PU3.Thm5.oddCore_eq]
   infer_instance
-
-theorem core_le (D : Subgroup G) : aschbacherThm5Core D ≤ D :=
-  map_subtype_le _
 
 theorem odd_card_core [Finite G] (D : Subgroup G) : Odd (Nat.card (aschbacherThm5Core D)) := by
   rw [aschbacherThm5Core, card_map_of_injective (subtype_injective _)]
-  exact odd_card_aschbacherThm5OddCore _
+  exact AschbacherTheorem5.oddCore_odd _
 
 theorem normalizer_le_normalizer_core (D : Subgroup G) :
     normalizer (D : Set G) ≤ normalizer (aschbacherThm5Core D : Set G) := by
@@ -115,7 +103,7 @@ theorem normalizer_centralizer :
 theorem mem_conj_of_pow_eq_one {x : G} (hx : x ∈ centralizer (L : Set G)) {k : ℕ}
     (hk : x ^ 2 ^ k = 1) : x ∈ conj L g := by
   obtain ⟨m, hm, hr⟩ := Lemma22.exists_conj_mem_of_isSylowOf hS.sylow_centralizer hx
-    (isPGroup_zpowers_of_pow_eq_one hk)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk)
   have h := (mem_normalizer_iff.mp (hS.le_normalizer hm) _).mp (hS.le_conj hr)
   simpa [mul_assoc] using h
 
@@ -213,7 +201,7 @@ theorem sup_le_normalizer_conj : L ⊔ conj L g ≤ normalizer (conj L g : Set G
 
 theorem normalizer_le_normalizer_sup :
     normalizer (L : Set G) ≤ normalizer ((L ⊔ conj L g : Subgroup G) : Set G) :=
-  le_normalizer_sup le_rfl hS.normalizer_le_normalizer_conj
+  le_normalizer_sup' le_rfl hS.normalizer_le_normalizer_conj
 
 theorem mem_normalizer_sup : g ∈ normalizer ((L ⊔ conj L g : Subgroup G) : Set G) := by
   rw [← conj_eq_self_iff, conj, Subgroup.map_sup]
@@ -237,7 +225,7 @@ theorem conj_eq_or_eq {h : G} (hh : h ∈ normalizer ((L ⊔ conj L g : Subgroup
   · right
     have hLC : L ≤ centralizer (M : Set G) := fun l hl =>
       mem_centralizer_of_mem hMq (hMD.trans hS.sup_le_normalizer) h1
-        (hDM (mem_sup_left hl)) hl
+        (hDM (Subgroup.mem_sup_left hl)) hl
     have hMH : M ≤ centralizer (L : Set G) := le_centralizer_iff.mp hLC
     exact eq_of_le_of_card_ge (hS.le_conj_of_le_centralizer hMq hMH)
       (by rw [hM, card_conj, card_conj])
@@ -320,7 +308,7 @@ theorem mem_normalizer_sup_of_conj_le {y : G}
   set B := conj L y with hBdef
   have hBq : CFSG.Open.IsQuasisimple ↥B := isQuasisimple_conj hS.quasisimple y
   have hBL : B ≤ normalizer (L : Set G) :=
-    hS.le_normalizer_of_le_normalizer_sup (commutator_self_eq hBq) hy
+    hS.le_normalizer_of_le_normalizer_sup (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hBq) hy
   have hBA : B ≤ normalizer (conj L g : Set G) := hS.normalizer_conj_eq ▸ hBL
   have hBH : B ≤ normalizer (centralizer (L : Set G) : Set G) := hS.normalizer_centralizer ▸ hBL
   by_cases h1 : B ≤ centralizer (L : Set G)

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.ASIrr
 public import CFSG.Quasithin.MS93.ASIrrHeart
 public import CFSG.Quasithin.MS93.SkConcl
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,9 +53,9 @@ theorem inf_centralizer_eq_pCoreOf {M T L : Subgroup G} (h : PUHyp M T L) (hVX :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_antisymm ?_ ?_
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer
-        (le_normalizer_centralizer (h.L_le.trans (le_normalizer_Vq h.le_normalizer)))) ?_
-    refine isPGroup_of_odd_eq_one fun k hk hodd => ?_
+      (le_normalizer_inf' Subgroup.le_normalizer
+        (le_normalizer_centralizer_of_le_normalizer (h.L_le.trans (le_normalizer_Vq h.le_normalizer)))) ?_
+    refine isPGroup_two_of_forall_odd fun k hk hodd => ?_
     exact eq_one_of_odd_of_commute h.charTwo h.L_le hk.1 hodd fun v hv =>
       (Subgroup.mem_centralizer_iff.mp hk.2 v hv).symm
   · refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) fun o ho => ?_
@@ -60,18 +63,14 @@ theorem inf_centralizer_eq_pCoreOf {M T L : Subgroup G} (h : PUHyp M T L) (hVX :
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact (Subgroup.mem_centralizer_iff.mp
-      (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ (hVX hv))) o hoQ).symm
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := CFSG.openPCoreOf_subgroupOf 2 L
+      (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hVX hv))) o hoQ).symm
 
 noncomputable def quotEquivAutI {M T L : Subgroup G} (h : PUHyp M T L) (hVX : Vq M L ≤ Xq M)
     (hV : IsElemAbelian 2 (Vq M L)) : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* ↥(autI hV L) := by
   have hLN : L ≤ Subgroup.normalizer (Vq M L : Set G) :=
     h.L_le.trans (le_normalizer_Vq h.le_normalizer)
   have hker : (convHom hV L hLN).ker = CFSG.pCore 2 ↥L := by
-    rw [ker_convHom, inf_centralizer_eq_pCoreOf h hVX, pCoreOf_subgroupOf]
+    rw [ker_convHom, inf_centralizer_eq_pCoreOf h hVX, subgroupOf_pCoreOf_eq]
   exact (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     ((QuotientGroup.quotientKerEquivRange (convHom hV L hLN)).trans
       (MulEquiv.subgroupCongr (range_convHom hV L hLN)))

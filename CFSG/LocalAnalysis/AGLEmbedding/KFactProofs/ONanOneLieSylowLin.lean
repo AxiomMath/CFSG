@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowCore
 public import CFSG.LocalAnalysis.AGLEmbedding.GenericTargetFacts
 public import CFSG.GH74.GLS.IVK.L2.BorelSylow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallGammaCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -47,7 +49,7 @@ theorem card_sylow_linTwo {L : Type} [Group L] [Finite L] {p n : ℕ} [Fact p.Pr
     have := (CharP.cast_eq_zero_iff (GaloisField p n) p 2).1 h1
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 this)
   obtain ⟨Q, hQ⟩ := L2Borel.exists_sylow_unipotent (F := GaloisField p n) hF
-  obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.KFactProofs.SmallGamma.exists_equiv_map_eq e U Q
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U Q
   have hU : (U : Subgroup L).map e'.toMonoidHom = unipotent (GaloisField p n) := he'.trans hQ
   obtain ⟨h1, h3⟩ := card_psl2_unipotent h2
   refine ⟨?_, ?_⟩

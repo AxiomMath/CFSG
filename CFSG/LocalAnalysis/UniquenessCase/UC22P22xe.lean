@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge4
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -179,7 +180,7 @@ theorem bsub_commutator (hV : M ≤ normalizer (V : Set G)) (e : ↥V ≃* Multi
     rw [Subgroup.commutator_le]
     intro w hw y hy
     rw [commutatorElement_def]
-    have h1 : y * w⁻¹ * y⁻¹ ∈ V := uc22br_gt_conj_mem hV (hX hy) (V.inv_mem (hW hw))
+    have h1 : y * w⁻¹ * y⁻¹ ∈ V := conj_mem_of_normalizes hV (hX hy) (V.inv_mem (hW hw))
     have := V.mul_mem (hW hw) h1
     simpa [mul_assoc] using this
   refine ⟨hle, le_antisymm ?_ ?_⟩

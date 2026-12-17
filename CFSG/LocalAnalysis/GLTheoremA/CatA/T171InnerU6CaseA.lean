@@ -7,6 +7,8 @@ import CFSG.GroupTheory.CentralizerSup
 import CFSG.GroupTheory.TwoReflections
 import CFSG.GroupTheory.SteinbergCBFTSCN
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,12 +36,12 @@ theorem stepCaseACard_holds : StepCaseACard := by
   have hKqC : CFSG.IsQuasisimple ↥K :=
     ((CFSG.Foundations.SteinbergCA.quasisimple_iff ↥K).2.2.1).mpr hKq
   obtain ⟨a₀, ha₀, b₀, hb₀, hab₀⟩ :=
-    CFSG.ClassicalInvolution.Balance.LocalBalance.exists_noncomm_of_isQuasisimple hKqC
+    GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hKqC
   have hnonab : ∃ u v : ↥K, u * v ≠ v * u :=
     ⟨⟨a₀, ha₀⟩, ⟨b₀, hb₀⟩, fun h =>
       hab₀ (congrArg (fun t : ↥K => (t : Ω)) h)⟩
   have hcenterK : Subgroup.center ↥K = ⊥ :=
-    CFSG.Quasithin.SteinbergCF.center_eq_bot_of_simple hnonab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have hx_cL : x ∈ Subgroup.centralizer (L : Set Ω) :=
     (hcfg.cent x hcfg.mem).mpr (Subgroup.mem_zpowers x)
   obtain ⟨z, hz2, hz1, A9, hA9ea, hA9card, hA9z⟩ := hE9 (Y := ↥K) hcat

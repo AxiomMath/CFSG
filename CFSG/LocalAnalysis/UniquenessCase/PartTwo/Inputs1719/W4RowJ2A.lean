@@ -48,7 +48,7 @@ private theorem j2A_nat_card_eq_sixteen
     (hA : A ∈ E3.aSet 4 Y) : Nat.card A = 16 := by
   have hle : Nat.card A ≤ 2 ^ 4 :=
     j2A_card_image_le_sixteen ψL.hom ψL.inj (hA.1.trans le_sup_right) hA.2.2.1
-  have hApg : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hApg : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA.2.2.1
   have hcardpow : Nat.card A = 2 ^ E3.mQuot A ⊥ := by
     rw [← E3.relIndex_eq_two_pow hApg ⊥, Subgroup.relIndex_bot_left]
   have hm4 : 4 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA

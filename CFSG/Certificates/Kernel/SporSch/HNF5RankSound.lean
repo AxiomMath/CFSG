@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.HNF5ModSound
 public import CFSG.Sporadic.HNSchreier.RankCheckInputs
 public import Mathlib.Data.List.GetD
 import CFSG.Certificates.Kernel.SporSch.HNF5Lane
+import CFSG.Init.Prelude
 
 public section
 
@@ -21,7 +22,7 @@ theorem subId5_sound {T X : Nat → Nat} (hT : Canon5 T) (h : ∀ i < 133, X i =
   rw [rows5_get _ i.isLt j.isLt, h i i.isLt]
   unfold subRow5
   have hs : ∀ (y : Nat) (k : Nat → Nat), strictN y k = k y := fun y _ => by cases y <;> rfl
-  rw [hs, LyM.nIf_eqL]
+  rw [hs, nIf_eq]
   have hl : ∀ k < 133, lane5 (T i.val) k < 5 := fun k hk => F5Lane.canon5_lane (hT i i.isLt) hk
   by_cases h0 : Nat.beq (lane5 (T i.val) i.val) 0 = true
   · rw [ite_eq_left h0]
@@ -79,7 +80,7 @@ theorem diag5_sound {X : Nat → Nat} {r : Nat} (h : ∀ i < 133, X i = diagRow5
   refine congrArg Array.ofFn (funext fun i => congrArg Array.ofFn (funext fun j => ?_))
   rw [h i i.isLt]
   unfold diagRow5
-  rw [LyM.nIf_eqL]
+  rw [nIf_eq]
   by_cases hr : i.val < r
   · rw [ite_eq_left (Eq.mpr Nat.blt_eq hr), F5Lane.lane5_idRow5]
     by_cases hij : i.val = j.val
@@ -95,9 +96,6 @@ theorem diag5_sound {X : Nat → Nat} {r : Nat} (h : ∀ i < 133, X i = diagRow5
     OP o == 1 && L o == lt (w.getD (w.length - 1) 0) &&
     (List.range (w.length - 1)).all fun u => OP (o + u + 1) == 0 &&
       L (o + u + 1) == lt (w.getD (w.length - 2 - u) 0) && R (o + u + 1) == o + u
-
-theorem mword_one (S Si : Array (Array (Array Nat))) (l : Int) :
-    mword S Si [l] = mulM 5 133 (mletter S Si l) (idM 133) := rfl
 
 theorem chain5_eq {MT OP L R : Nat → Nat} {n : Nat}
     (hall : ∀ k < n, ∀ b < 7, entryOK2 MT OP L R k b = true)

@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator.FixedPair
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicTwE6
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutG2
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -12,36 +14,6 @@ namespace CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator
 
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneration
   CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator
-
-theorem mem_zpowers_of_pow_three {G : Type*} [Group G] [Finite G] [IsCyclic G] {σ δ : G}
-    (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) (hδ3 : δ ^ 3 = 1) : δ ∈ Subgroup.zpowers σ := by
-  classical
-  have := Fintype.ofFinite G
-  have hle := IsCyclic.card_pow_eq_one_le (α := G) (n := 3) (by norm_num)
-  have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ1
-  by_contra hδ
-  set S : Finset G := Finset.univ.filter fun a : G => a ^ 3 = 1 with hS
-  have hsub : insert δ ((Finset.range 3).image (σ ^ ·)) ⊆ S := by
-    intro x hx
-    rw [Finset.mem_insert, Finset.mem_image] at hx
-    rw [hS, Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases hx with rfl | ⟨k, -, rfl⟩
-    · exact hδ3
-    · rw [← pow_mul, mul_comm, pow_mul, hσ3, one_pow]
-  have hinj : Set.InjOn (σ ^ ·) (Finset.range 3 : Set ℕ) := by
-    intro i hi j hj hij
-    have hi' : i < orderOf σ := by rw [hord]; exact Finset.mem_range.1 hi
-    have hj' : j < orderOf σ := by rw [hord]; exact Finset.mem_range.1 hj
-    exact pow_injOn_Iio_orderOf hi' hj' hij
-  have hnot : δ ∉ (Finset.range 3).image (σ ^ ·) := by
-    rw [Finset.mem_image]
-    rintro ⟨k, -, rfl⟩
-    exact hδ (Subgroup.npow_mem_zpowers σ k)
-  have hcard : (insert δ ((Finset.range 3).image (σ ^ ·))).card = 4 := by
-    rw [Finset.card_insert_of_notMem hnot, Finset.card_image_of_injOn hinj, Finset.card_range]
-  have := Finset.card_le_card hsub
-  omega
 
 theorem int_independent_of_nat {G : Type*} [Group G] {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (h : ∀ i j : ℕ, a ^ i * b ^ j = 1 → 3 ∣ i ∧ 3 ∣ j) :
@@ -81,7 +53,7 @@ theorem fixedThreePair {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (hσ : �
     ∃ a b : graphFixedRootGroup TwistTag.D4 K σ.toRingHom, Commute a b ∧ a ^ 3 = 1 ∧ b ^ 3 = 1 ∧
       (∀ i j : ℤ, a ^ i * b ^ j = 1 → (3 : ℤ) ∣ i ∧ (3 : ℤ) ∣ j) ∧
       fieldActor σ σ a = a ∧ fieldActor σ σ b = b := by
-  have hσ3 : ∀ c, σ (σ (σ c)) = c := fun c => by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have hσ3 : ∀ c, σ (σ (σ c)) = c := fun c => by rw [← iter_three, hσ]; rfl
   obtain ⟨ι, η, hι, hη, hcomm⟩ :=
     CFSG.RankThree.Chevalley.triality_D4_commuting_faithful_extension_and_fixed_SL2
       (fixSubfield σ) (fixSubfieldRestrict σ σ) (fixSubfieldRestrict_pow_eq_one σ hσ)
@@ -137,8 +109,8 @@ theorem false_of_outer_three_of_normalForm {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
   have : Finite (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := Subtype.finite
   have hinj : Function.Injective (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    conj_injective_of_center_eq_bot hZ
-  obtain ⟨ψ, hψE, hψ⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
+  obtain ⟨ψ, hψE, hψ⟩ := not_le_iff_exists_mem_notMem.1 hout
   obtain ⟨⟨g, δ⟩, hψgδ, -⟩ := hNF ψ
   simp only at hψgδ
   have hfX : fieldActor (t := TwistTag.D4) σ δ ∈
@@ -160,7 +132,7 @@ theorem false_of_outer_three_of_normalForm {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
   have hσ1 : σ ≠ 1 := ne_one_of_card_cube (Nat.one_lt_pow (by omega) hℓ.one_lt) hK σ hσ
   have := hcyc
   have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcardAut]; omega)
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (mem_zpowers_of_pow_three hσ3 hσ1 hδ3)
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (mem_zpowers_of_pow_three_ch615 hσ3 hσ1 hδ3)
   obtain ⟨a, b, hab, ha, hb, hind, hfa, hfb⟩ := fixedThreePair σ hσ3
   have hδ_eq : fieldActor (t := TwistTag.D4) σ δ = fieldActor (t := TwistTag.D4) σ σ ^ k := by
     rw [← hk]

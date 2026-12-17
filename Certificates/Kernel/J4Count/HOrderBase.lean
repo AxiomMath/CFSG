@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Q.Mat
 public import CFSG.Assembly.Defs
 public import CFSG.Sporadic.Schreier.J4SNoCompData
 public import CFSG.Sporadic.Schreier.J4SOrderBase
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 @[expose] public section
 

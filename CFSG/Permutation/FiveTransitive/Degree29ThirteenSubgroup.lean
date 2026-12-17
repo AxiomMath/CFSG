@@ -25,12 +25,12 @@ theorem order_thirteen_cycle_type
   obtain ⟨k, hk⟩ := Equiv.Perm.cycleType_prime_order hgprime
   have hsum := g.sum_cycleType
   rw [hk, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id, hgorder] at hsum
-  have hle : g.support.card ≤ 29 := hcard ▸ Finset.card_le_univ g.support
+  have hle : g.supportFinset.card ≤ 29 := hcard ▸ Finset.card_le_univ g.supportFinset
   have hne : g ≠ 1 := by intro h; simp [h] at hgorder
   have hmin := HighDegreeManningSupport.degree_le_two_mul_support
     P (by omega) h5 hnotAlt u.prop hne
   rw [hcard] at hmin
-  have hkTwo : k + 1 = 2 := by change 29 ≤ 2 * g.support.card at hmin; omega
+  have hkTwo : k + 1 = 2 := by change 29 ≤ 2 * g.supportFinset.card at hmin; omega
   change g.cycleType = _
   rw [hk, hgorder, hkTwo]
   norm_num

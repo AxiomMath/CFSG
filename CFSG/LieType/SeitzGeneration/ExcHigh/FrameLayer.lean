@@ -1,27 +1,13 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.CubePlanes
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration.ExcHigh
 
 open CFSG.Open CFSG.HardMathSupport.Lang.AnisoE6 TauCeti
-
-theorem card_sup_eq_mul_of_commute_disjoint {G : Type*} [Group G] {A F : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ f ∈ F, a * f = f * a) (hd : Disjoint A F) :
-    Nat.card ↥(A ⊔ F) = Nat.card A * Nat.card F := by
-  have comm : ∀ (a : A) (f : F), Commute (A.subtype a) (F.subtype f) :=
-    fun a f => hc a a.2 f f.2
-  have hinj : Function.Injective ((A.subtype).noncommCoprod (F.subtype) comm) := by
-    refine (MonoidHom.noncommCoprod_injective A.subtype F.subtype comm).2
-      ⟨Subgroup.subtype_injective A, Subgroup.subtype_injective F, ?_⟩
-    simpa [Subgroup.range_subtype] using hd
-  have hrange : ((A.subtype).noncommCoprod (F.subtype) comm).range = A ⊔ F := by
-    rw [MonoidHom.noncommCoprod_range A.subtype F.subtype comm]
-    simp [Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem cl_eq_top_of_closing {G : Type*} [Group G] {E X P : Subgroup G} (hX : X ≤ cl E)
     (hP : P ≤ cl E)
@@ -48,7 +34,7 @@ theorem frame_factor_le_cl {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
   have hcD : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
     hcomm a (hzV ha) b hb
   have hDc : Nat.card D = p ^ 3 := by
-    rw [hD, card_sup_eq_mul_of_commute_disjoint hcD hdz, hzx, hV₂c]
+    rw [hD, RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcD hdz, hzx, hV₂c]
     ring
   have hDV : D ≤ V := sup_le (hzV.trans hV₁V) hV₂V
   have hDi : D.relIndex V = p := by
@@ -79,7 +65,7 @@ theorem planeGen_of_oneV {d : ValidLieTypeIndex} {p m : ℕ} (hp : p.Prime)
   obtain ⟨E', hE'el, hE'c, hE'map⟩ := exists_map_conj_eq hinj hin hE hEc
   obtain ⟨V, hVel, hVc, hVall⟩ := hV
   obtain ⟨T, V0, -, hconj, hV0T, hV0tor, hV0el, hV0c⟩ := hS.exists_torus
-  obtain ⟨g, hg⟩ := hconj E' (isPGroup_of_isElemAbelian hE'el)
+  obtain ⟨g, hg⟩ := hconj E' (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE'el)
   set V' : Subgroup (Cat d) := V0.map (MulAut.conj g).toMonoidHom with hV'def
   have hV'el : IsElemAbelian p V' :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hV0el _
@@ -140,7 +126,7 @@ theorem le_hyperClosure_of_levi {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
       exact Nat.eq_of_mul_eq_mul_left hp0 this
     have hdF : Disjoint A F := hdisj.mono_right hFB
     have hcard : Nat.card ↥(A ⊔ F) = p ^ 3 := by
-      rw [card_sup_eq_mul_of_commute_disjoint (fun a ha f hf => hAB a ha f (hFB hf)) hdF,
+      rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (fun a ha f hf => hAB a ha f (hFB hf)) hdF,
         hAc, hFc]
       ring
     have h2 := Subgroup.relIndex_mul_card (A ⊔ F) V

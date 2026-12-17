@@ -46,7 +46,7 @@ theorem leaf_planes_td4_3 {𝓕 : Set (Subgroup (spinGroup 𝔔))}
       (∀ x ∈ hypPlane π', g₀ x = (-ε) • x) ∧ (∀ x ∈ hypPlane ρ', g₀ x = ε • x) := by
   classical
   have h2 : (2 : 𝔽) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Invertible (2 : 𝔽) := invertibleOfNonzero h2
   have hirr := minusCoeffs_irr 3 1
   have hQ' : (polarBilin 𝔔).Nondegenerate :=
@@ -96,7 +96,7 @@ theorem adapted_frame_td4_3 {𝓕 : Set (Subgroup (spinGroup 𝔔))}
         g₀ y = ε • y := by
   classical
   have h2 : (2 : 𝔽) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Invertible (2 : 𝔽) := invertibleOfNonzero h2
   have hirr := minusCoeffs_irr 3 1
   have hQ : (quadMinus 4 𝔽 (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).Nondegenerate :=
@@ -189,7 +189,7 @@ theorem class_spin_td4a_3 {𝓕 : Set (Subgroup (spinGroup 𝔔))}
         g₀ y = ε • y := by
   classical
   have h2 : (2 : 𝔽) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Invertible (2 : 𝔽) := invertibleOfNonzero h2
   have hdim8 : Module.finrank 𝔽 𝕍 = 8 := by
     rw [finrank_minus 3 1 4 (by omega)]

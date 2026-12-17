@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporOrd
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 
 public section
 
@@ -8,15 +9,10 @@ namespace CFSG.ComponentClassification.GS82PumpInputs.PCSpor
 
 open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.CatLeaf HarrisLit.T1.SporRow
 
-theorem sporOrder_eq_sporOrd' (s : TauCeti.SporadicName) :
-    GSThmB.QPUSpor.sporOrder s = AGLEmbedding.sporOrd s := by
-  cases s <;> norm_num [GSThmB.QPUSpor.sporOrder, GSThmB.QPUSpor.sporFactors,
-    AGLEmbedding.sporOrd]
-
 theorem not_cTypeOrder_sporOrd (s : TauCeti.SporadicName) :
     ¬ CTypeOrder (AGLEmbedding.sporOrd s) := by
   rintro (hO | ⟨n, -, hn⟩ | h)
-  · rw [← sporOrder_eq_sporOrd'] at hO
+  · rw [← CatFC.sporOrder_eq_sporOrd] at hO
     exact not_oddLieOrder_sporOrder s hO
   · cases s <;> exact factorial_div_two_ne (N := 45) (by decide) (by decide) n hn.symm
   · cases s <;> simp [AGLEmbedding.sporOrd] at h

@@ -99,7 +99,7 @@ include h11 hE16 hF hL hodd
 theorem F_inf_sec2P_inf_le {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S A R E F) :
     F ⊓ (sec2P E ⊓ sec2S A R E F) ≤ E := by
   rcases le_or_le_of_isElemAbelian h11 hE16 hF hL hodd hx hxS inf_le_right
-    (AS76b.IsElemAbelian.mono hF.elemF inf_le_left) with h | h
+    (IsElemAbelian.mono hF.elemF inf_le_left) with h | h
   · exact h
   · exfalso
     have hEF : E ⊓ F ≤ E ⊓ F ⊓ A := fun y hy => by
@@ -220,7 +220,7 @@ theorem sec2P_le_conjSetStab_sec2Fam_symm {x : G} (hx : x ∈ sec2P F)
   have hPF := sec2P_le_conjSetStab_sec2Fam h11 hE16 hF hL hodd hx hxS
   refine Sec2.le_conjSetStab fun p hp V hV => ?_
   have hVpl : V ∈ {V | V ∈ planes E F ∧ V ≤ sec2S A R E F} := hU ▸ Or.inr hV
-  have h1 := (hPl (mem_sup_left hp) V).mp hVpl
+  have h1 := (hPl (Subgroup.mem_sup_left hp) V).mp hVpl
   rw [hU] at h1
   rcases h1 with h1 | h1
   · exfalso
@@ -253,11 +253,11 @@ theorem conjSet_F_sec2H_eq {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S A R E
   · by_contra hno
     have hfix : ∀ y ∈ sec2P F, rightConjugate (sec2F0 A E x) y = sec2F0 A E x := by
       intro y hy
-      rcases (hH𝓕 (mem_sup_right hy) _).mp (Set.mem_insert _ _) with h1 | ⟨p, hp, h1⟩
+      rcases (hH𝓕 (Subgroup.mem_sup_right hy) _).mp (Set.mem_insert _ _) with h1 | ⟨p, hp, h1⟩
       · exact h1
       · exfalso
         apply hno
-        refine ⟨p * y⁻¹, mul_mem (mem_sup_left hp) (inv_mem (mem_sup_right hy)), ?_⟩
+        refine ⟨p * y⁻¹, mul_mem (Subgroup.mem_sup_left hp) (inv_mem (Subgroup.mem_sup_right hy)), ?_⟩
         rw [← rightConjugate_mul, ← h1, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
     have hle : conjClosure (E ⊓ A) (sec2P F) ≤ sec2F0 A E x := iSup_le fun y => by
       rw [← hfix y y.2]
@@ -266,7 +266,7 @@ theorem conjSet_F_sec2H_eq {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S A R E
     have h64 := card_le_of_le hle
     rw [card_sec2F0 h11 hE16 hF hL hodd hx hxS] at h64
     omega
-  · exact ⟨p, mem_sup_left hp, rfl⟩
+  · exact ⟨p, Subgroup.mem_sup_left hp, rfl⟩
 
 theorem conjSet_E_sec2H_eq {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S A R E F) {h : G}
     (hh : h ∈ sec2P E) (hhS : h ∉ sec2S A R E F)
@@ -282,7 +282,7 @@ theorem F_not_le_sec2P_of_frame : ¬ F ≤ sec2P E := by
   obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
   have h1 : sec2P E ⊓ normalizer (R : Set G) = E :=
     sec2P_inf_normalizer_eq hD hT (mem_of_mem_centralizer_of_frame hF hL hodd)
-      (isPGroup_two_of_isElemAbelian hF.elemE)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
   have hFR : F ≤ normalizer (R : Set G) := fun f hf => centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r hr =>
       congrArg Subtype.val (hF.elemF.1.is_comm.comm ⟨r, hF.R_le_F hr⟩ ⟨f, hf⟩))
@@ -415,7 +415,7 @@ theorem conjSet_E_sec2H_eq_insert {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2
   have hEx : rightConjugate E x ∈ 𝓔 \ {E} := by
     refine ⟨Or.inr ⟨x, hx, rfl⟩, fun hxE => hxS ?_⟩
     have h1 : x ∈ (sec2P F ⊔ sec2S A R F E) ⊓ normalizer (E : Set G) :=
-      ⟨mem_sup_left hx, (rightConjugate_eq_self_iff E x).mp hxE⟩
+      ⟨Subgroup.mem_sup_left hx, (rightConjugate_eq_self_iff E x).mp hxE⟩
     rw [sec2P_sup_sec2S_inf_normalizer h11 hE16 hF.symm hL hodd, hSc] at h1
     exact h1
   rw [← heq] at hEx
@@ -438,7 +438,7 @@ theorem inf_F_eq_of_mem_sec2Fam {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S 
   · exact sec2F0_inf_F_eq h11 hE16 hF hL hodd hx hxS
   · have hpC : p ∉ centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F) := fun hpC =>
       hVF ((rightConjugate_eq_self_iff F p).mpr
-        (sec2S_le_normalizer h11 hE16 hF hL hodd (mem_sup_right hpC)))
+        (sec2S_le_normalizer h11 hE16 hF hL hodd (Subgroup.mem_sup_right hpC)))
     rw [inf_comm]
     exact (sec2S_eq_sup_rightConjugate h11 hE16 hF hL hodd hp hpC).1
 

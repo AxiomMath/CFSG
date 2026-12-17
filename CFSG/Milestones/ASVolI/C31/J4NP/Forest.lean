@@ -1,27 +1,13 @@
 module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.ASVolI
 
 variable {G : Type*} [Group G]
-
-theorem burnsideJ4NP_centralizer_sup_zpowers (A : Subgroup G) (y : G) :
-    Subgroup.centralizer ((A ⊔ Subgroup.zpowers y : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer {y} := by
-  refine le_antisymm (le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
-    (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr
-      (Subgroup.mem_sup_right (Subgroup.mem_zpowers y))))) fun x hx => ?_
-  obtain ⟨hA, hy⟩ := Subgroup.mem_inf.mp hx
-  have hle : A ⊔ Subgroup.zpowers y ≤ Subgroup.centralizer {x} :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_iff.mp hA a ha))
-      (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_singleton_iff.mp hy).symm))
-  exact Subgroup.mem_centralizer_iff.mpr fun z hz =>
-    Subgroup.mem_centralizer_singleton_iff.mp (hle hz)
 
 theorem burnsideJ4NP_sup_zpowers_eq_of_inv_mul_mem {A : Subgroup G} {c x : G}
     (hx : c⁻¹ * x ∈ A) : A ⊔ Subgroup.zpowers x = A ⊔ Subgroup.zpowers c := by
@@ -36,7 +22,7 @@ theorem burnsideJ4NP_sup_zpowers_eq_of_inv_mul_mem {A : Subgroup G} {c x : G}
 theorem burnsideJ4NP_sup_zpowers_eq_map_conj {A : Subgroup G} {n p x : G}
     (hn : n ∈ Subgroup.normalizer (A : Set G)) (hx : (n * p * n⁻¹)⁻¹ * x ∈ A) :
     A ⊔ Subgroup.zpowers x = (A ⊔ Subgroup.zpowers p).map (MulAut.conj n).toMonoidHom := by
-  rw [Subgroup.map_sup, MonoidHom.map_zpowers, burnsideJ4NP_map_conj_eq_iff.mpr hn]
+  rw [Subgroup.map_sup, MonoidHom.map_zpowers, map_conjHom_eq_iff_mem_normalizer.mpr hn]
   exact burnsideJ4NP_sup_zpowers_eq_of_inv_mul_mem hx
 
 theorem burnsideJ4NP_forest {A N : Subgroup G} {roots : Set G} {F : ℕ → G} {par : ℕ → ℕ}
@@ -51,9 +37,9 @@ theorem burnsideJ4NP_forest {A N : Subgroup G} {roots : Set G} {F : ℕ → G} {
   | _ i ih =>
     intro hi
     rcases hF i hi with hr | ⟨hp, hl, he⟩
-    · exact ⟨F i, hr, 1, N.one_mem, (burnsideJ4NP_map_conj_eq_iff.mpr (Subgroup.one_mem _)).symm⟩
+    · exact ⟨F i, hr, 1, N.one_mem, (map_conjHom_eq_iff_mem_normalizer.mpr (Subgroup.one_mem _)).symm⟩
     · obtain ⟨r, hr, n, hn, hpe⟩ := ih (par i) hp (hp.trans hi)
-      exact ⟨r, hr, lab i * n, N.mul_mem hl hn, by rw [he, hpe, burnsideJ4NP_map_conj_map_conj]⟩
+      exact ⟨r, hr, lab i * n, N.mul_mem hl hn, by rw [he, hpe, szz_map_conj_mul]⟩
 
 theorem burnsideJ4NP_forest_cosets {A N : Subgroup G}
     (hN : N ≤ Subgroup.normalizer (A : Set G)) {roots : Set G} {F : ℕ → G} {par : ℕ → ℕ}

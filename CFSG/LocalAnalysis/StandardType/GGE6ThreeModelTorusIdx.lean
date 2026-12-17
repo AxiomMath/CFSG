@@ -55,12 +55,6 @@ private theorem zpow_pow_eq_one_of_pow_eq_one {G : Type} [CommGroup G] {s : G} {
   rw [show a * (N : ℤ) = (N : ℤ) * a by ring]
   rw [zpow_mul, zpow_natCast, hs, one_zpow]
 
-private theorem rootDiagUnit_zpow {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ)
-    (n : ℤ) : rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
-  rcases n with m | m
-  · rw [Int.ofNat_eq_natCast, zpow_natCast, zpow_natCast, rootDiagUnit_pow]
-  · rw [zpow_negSucc, zpow_negSucc, rootDiagUnit_pow, rootDiagUnit_inv]
-
 private theorem rootDiagUnit_list_prod (L : List (Fin Tag.E6.rank → Ωˣ)) :
     rootDiagUnit Tag.E6 L.prod = (L.map (rootDiagUnit Tag.E6)).prod := by
   induction L with

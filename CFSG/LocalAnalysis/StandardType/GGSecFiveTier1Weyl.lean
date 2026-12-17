@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1Defs
 public import CFSG.Timmesfeld.RankTwo.LevisSpin
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -33,9 +34,10 @@ private theorem edgeD_ne {n : ℕ} {i j : Fin n} (h : edgeD n i j) : i ≠ j := 
   rcases h with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
 
 private theorem cartanD_eq_zero_of_not_edgeD {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (hij : i ≠ j)
-    (h1 : ¬ edgeD n i j) (h2 : ¬ edgeD n j i) : CartanMatrix.D n i j = 0 := by
+    (h1 : ¬ edgeD n i j) (h2 : ¬ edgeD n j i) :
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = 0 := by
   simp only [edgeD] at h1 h2
-  simp only [CartanMatrix.D, Matrix.of_apply, ite_eq_right hij, ite_eq_right (by omega : ¬ n ≤ 2)]
+  simp only [D_apply', ite_eq_right (fun h => hij (Fin.ext h)), ite_eq_right (by omega : ¬ n ≤ 2)]
   rw [ite_eq_right (show ¬ ((i : ℕ) + 1 = (j : ℕ) ∧ (j : ℕ) + 2 < n) from by
         rintro ⟨hij1, hlt⟩
         exact h1 (Or.inl ⟨hij1, by omega⟩)),
@@ -52,10 +54,10 @@ private theorem cartanD_eq_zero_of_not_edgeD {n : ℕ} (hn : 4 ≤ n) {i j : Fin
         · exact h2 (Or.inr ⟨hj3, hi1⟩))]
 
 private theorem cartanD_ne_zero_of_edgeD {n : ℕ} (hn : 4 ≤ n) {i j : Fin n}
-    (h : edgeD n i j) : CartanMatrix.D n i j ≠ 0 := by
+    (h : edgeD n i j) : (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j ≠ 0 := by
   have hij : i ≠ j := edgeD_ne h
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [ite_eq_right hij, ite_eq_right (by omega : ¬ n ≤ 2)]
+  simp only [D_apply']
+  rw [ite_eq_right (fun h => hij (Fin.ext h)), ite_eq_right (by omega : ¬ n ≤ 2)]
   rcases h with ⟨hi1, hjlt⟩ | ⟨hi3, hj1⟩
   · by_cases hlt2 : (j : ℕ) + 2 < n
     · rw [ite_eq_left (show (i : ℕ) + 1 = (j : ℕ) ∧ (j : ℕ) + 2 < n from ⟨hi1, hlt2⟩)]
@@ -75,12 +77,13 @@ private theorem cartanD_ne_zero_of_edgeD {n : ℕ} (hn : 4 ≤ n) {i j : Fin n}
 theorem ggCoxeterMatrixD_eq_two {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) (hij : i ≠ j)
     (h1 : ¬ edgeD n i j) (h2 : ¬ edgeD n j i) : ggCoxeterMatrixD n i j = 2 := by
   rw [ggCoxeterMatrixD_apply, ite_eq_right hij,
-    ite_eq_left (cartanD_eq_zero_of_not_edgeD hn hij h1 h2)]
+    ite_eq_left (show CartanMatrix.D n i.rev j.rev = 0 from
+      cartanD_eq_zero_of_not_edgeD hn hij h1 h2)]
 
 theorem ggCoxeterMatrixD_eq_three {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) (h : edgeD n i j) :
     ggCoxeterMatrixD n i j = 3 := by
   rw [ggCoxeterMatrixD_apply, ite_eq_right (edgeD_ne h),
-    ite_eq_right (cartanD_ne_zero_of_edgeD hn h)]
+    ite_eq_right (show ¬ CartanMatrix.D n i.rev j.rev = 0 from cartanD_ne_zero_of_edgeD hn h)]
 
 theorem GGIsWeylMatrixAD.isWeylMatrix {ι : Type} {M : CoxeterMatrix ι}
     (h : GGIsWeylMatrixAD M) : GGIsWeylMatrix M := by

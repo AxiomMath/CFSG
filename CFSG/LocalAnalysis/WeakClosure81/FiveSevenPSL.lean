@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.PSL2Natural.Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open CFSG.Holt Equiv
 open scoped LinearAlgebra.Projectivization
-
-theorem b5_FiveSevenPSL_card_ne {Ω : Type*} [Finite Ω] (a : Ω) :
-    Nat.card {x : Ω // x ≠ a} = Nat.card Ω - 1 := by
-  classical
-  have := Fintype.ofFinite Ω
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact Set.card_ne_eq a
 
 theorem exists_isNaturalPSL2_ge_of_regular {Δ : Type*} [Finite Δ] {m : ℕ} (hm : m ≠ 0)
     (hcard : Nat.card Δ = 2 ^ m + 1) {A : Subgroup (Perm Δ)} (hA : IsElemAbelian 2 A) {α : Δ}
@@ -49,9 +44,9 @@ theorem exists_isNaturalPSL2_ge_of_regular {Δ : Type*} [Finite Δ] {m : ℕ} (h
       (fun a : ↥A => (⟨(a : Perm Δ) β₀, hmemA a⟩ : {y : Δ // y ≠ α}))
       ⟨hinjA, hsurjA⟩
   have hAcard : Nat.card ↥A = 2 ^ m := by
-    rw [Nat.card_congr oA, b5_FiveSevenPSL_card_ne α, hcard, Nat.add_sub_cancel]
+    rw [Nat.card_congr oA, natCard_ne α, hcard, Nat.add_sub_cancel]
   obtain ⟨eA⟩ : Nonempty (↥A ≃* Multiplicative (Fin m → ZMod 2)) :=
-    CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥A)
+    nonempty_mulEquiv_of_elementary (p := 2) (W := ↥A)
       (fun a b => hA.1.is_comm.comm a b)
       (fun a => Subtype.ext (by simpa using hA.2 a a.2)) hAcard
   let F := GaloisField 2 m
@@ -81,7 +76,7 @@ theorem exists_isNaturalPSL2_ge_of_regular {Δ : Type*} [Finite Δ] {m : ℕ} (h
   have hUcard : Nat.card ↥U₀ = 2 ^ m :=
     hK₀.card_unipotentRadical_eq_two_pow hm (a := a₀)
   obtain ⟨eU⟩ : Nonempty (↥U₀ ≃* Multiplicative (Fin m → ZMod 2)) :=
-    CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥U₀)
+    nonempty_mulEquiv_of_elementary (p := 2) (W := ↥U₀)
       hUcomm hUpow hUcard
   let θ : ↥U₀ ≃* ↥A := eU.trans eA.symm
   have hmemU : ∀ u : ↥U₀, u • b₀ ≠ a₀ := by

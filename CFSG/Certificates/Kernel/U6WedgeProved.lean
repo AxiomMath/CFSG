@@ -5,6 +5,10 @@ public import CFSG.Certificates.Kernel.U6LinSound
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDWedgeData
 public import Certificates.Data.Kernel.U6.WedgeK
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,24 +16,6 @@ namespace CFSG.KC.U6F2
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar (toMat bmul bIsId xorFold xorFold_succ testBit_rowMul)
-
-private theorem bmul_row_bitW {n k i j : ℕ} (A B : Array ℕ) (hi : i < n) :
-    ((bmul n k A B).getD i 0).testBit j =
-      xorFold k fun l => (A.getD i 0).testBit l && (B.getD l 0).testBit j := by
-  simp only [bmul, Array.getD_eq_getD_getElem?, Array.getElem?_ofFn, hi, ↓reduceDIte,
-    Option.getD_some]
-  rw [testBit_rowMul]
-  simp only [Array.getD_eq_getD_getElem?]
-
-private theorem getD_toListW (A : Array ℕ) (t : ℕ) : A.toList.getD t 0 = A.getD t 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, Array.getD_eq_getD_getElem?]
-
-private theorem xorFold_congrW {k : ℕ} {f g : ℕ → Bool} (h : ∀ l < k, f l = g l) :
-    xorFold k f = xorFold k g := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [xorFold_succ, xorFold_succ, ih (fun l hl => h l (by omega)), h k (by omega)]
 
 theorem bIsId_bmul_of_idRowsK_proved {N P : ℕ} {Q R : Array ℕ} {RL : List ℕ}
     (hR : R.toList = RL) (hP : RL.length = P)
@@ -41,30 +27,10 @@ theorem bIsId_bmul_of_idRowsK_proved {N P : ℕ} {Q R : Array ℕ} {RL : List �
   have := hb i hi j hj
   have hx0 : ∀ g : ℕ → Bool, xorFold ([] : List ℕ).length g = false := fun _ => rfl
   rw [hx0, Bool.false_xor, hP] at this
-  rw [bmul_row_bitW _ _ hi, ← this]
-  apply xorFold_congrW
+  rw [bmul_row_bit _ _ hi, ← this]
+  apply O8.xorFold_congr'
   intro l _
-  rw [getD_toListW, ← hR, getD_toListW]
-
-private theorem xorFold_succW' (f : ℕ → Bool) : ∀ k,
-    xorFold (k + 1) f = (f 0 ^^ xorFold k fun t => f (t + 1))
-  | 0 => by simp [xorFold]
-  | k + 1 => by
-    rw [xorFold_succ, xorFold_succW' f k, xorFold_succ]
-    cases f 0 <;> cases xorFold k (fun t => f (t + 1)) <;> cases f (k + 1) <;> rfl
-
-private theorem xorFold_falseW : ∀ k, xorFold k (fun _ => false) = false
-  | 0 => rfl
-  | k + 1 => by rw [xorFold_succ, xorFold_falseW k]; rfl
-
-private theorem bit_eqW (X i : ℕ) : bit X i = X.testBit i := by
-  have e : bit X i = Nat.beq ((X >>> i) % 2) 1 := by
-    change Nat.beq ((X >>> i) &&& 1) 1 = _
-    rw [Nat.and_one_is_mod]
-  have h2 : X.testBit i = decide ((X >>> i) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rw [e, h2]
-  rcases Nat.mod_two_eq_zero_or_one (X >>> i) with h | h <;> rw [h] <;> rfl
+  rw [toList_getD, ← hR, toList_getD]
 
 private noncomputable def rzAux (B : List ℕ) : ℕ → ℕ → ℕ :=
   List.rec (motive := fun _ => Nat → Nat → Nat) (fun _ acc => acc)
@@ -83,10 +49,10 @@ private theorem testBit_rzAux (q : ℕ) : ∀ (B : List ℕ) (a acc : ℕ),
       rw [e]
       have : (xorFold (b :: B).length fun t => (0 : ℕ).testBit t && ((b :: B).getD t 0).testBit q) =
           xorFold (b :: B).length (fun _ => false) := by
-        apply xorFold_congrW
+        apply O8.xorFold_congr'
         intro l _
         simp
-      rw [this, xorFold_falseW]
+      rw [this, O8.WordPf.xf_false]
       simp
     · have hb : Nat.beq a 0 = false := by
         cases e : Nat.beq a 0
@@ -97,10 +63,10 @@ private theorem testBit_rzAux (q : ℕ) : ∀ (B : List ℕ) (a acc : ℕ),
         change Bool.rec (motive := fun _ => ℕ) (strictN _ _) acc (Nat.beq a 0) = _
         rw [hb]
         change strictN _ _ = _
-        rw [strictN_eq]
+        rw [KS.Ord.strictN_eqO]
         rfl
-      rw [e, testBit_rzAux q B, List.length_cons, xorFold_succW']
-      simp only [Nat.testBit_shiftRight, List.getD_cons_succ, List.getD_cons_zero, bit_eqW]
+      rw [e, testBit_rzAux q B, List.length_cons, xorFold_succ']
+      simp only [Nat.testBit_shiftRight, List.getD_cons_succ, List.getD_cons_zero, F2Mat.bit_eq_testBit]
       have e2 : ∀ t, a.testBit (1 + t) = a.testBit (t + 1) := fun t => by rw [Nat.add_comm]
       simp only [e2]
       cases a.testBit 0
@@ -108,16 +74,6 @@ private theorem testBit_rzAux (q : ℕ) : ∀ (B : List ℕ) (a acc : ℕ),
       · change ((acc ^^^ b).testBit q ^^ _) = _
         rw [Nat.testBit_xor]
         simp
-
-private theorem testBit_fgetW (X i w p : ℕ) :
-    (fget X i w).testBit p = (decide (p < w) && X.testBit (i * w + p)) := by
-  change ((X >>> (i * w)) &&& maskN w).testBit p = _
-  have e : maskN w = 2 ^ w - 1 := by
-    rw [maskN]
-    change Nat.sub (1 <<< w) 1 = _
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-    rfl
-  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
 
 theorem bIsId_bmul_of_blocks_proved {k P : ℕ} {Q R : Array ℕ} {RL : List ℕ} (hR : R.toList = RL)
     (hP : RL.length = P) (h : ∀ c < k, blockRowsK (64 * k) c Q.toList RL = true) :
@@ -133,23 +89,21 @@ theorem bIsId_bmul_of_blocks_proved {k P : ℕ} {Q R : Array ℕ} {RL : List ℕ
   have hbit := congrArg (fun x => x.testBit (j % 64)) hrow
   have e1 : rowMulZ (getLD 0 Q.toList i) (RL.map fun r => fget r (j / 64) 64) =
       rzAux (RL.map fun r => fget r (j / 64) 64) (getLD 0 Q.toList i) 0 := rfl
-  rw [e1, testBit_rzAux, testBit_fgetW, hj'] at hbit
+  rw [e1, testBit_rzAux, GMS.S17.testBit_fget, hj'] at hbit
   have e2 : pw2 i = 2 ^ i := Nat.one_shiftLeft i
   rw [e2, Nat.testBit_two_pow] at hbit
   simp only [Nat.zero_testBit, Bool.false_xor, List.length_map, hq, decide_true,
     Bool.true_and] at hbit
-  rw [bmul_row_bitW _ _ (by omega), ← hP, ← hbit]
-  apply xorFold_congrW
+  rw [bmul_row_bit _ _ (by omega), ← hP, ← hbit]
+  apply O8.xorFold_congr'
   intro l hl
-  rw [getLD_eq_getD, getD_toListW Q i, ← hR]
+  rw [getLD_eq_getD, toList_getD Q i, ← hR]
   have hl' : l < R.size := by
     rw [← hR] at hl
     simpa using hl
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, Array.getElem?_toList,
-    Array.getElem?_eq_getElem hl', Option.map_some, Option.getD_some, testBit_fgetW, hj']
+    Array.getElem?_eq_getElem hl', Option.map_some, Option.getD_some, GMS.S17.testBit_fget, hj']
   simp [hq, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hl']
-
-private theorem pw2_eqW (w : ℕ) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
 
 private theorem rzAux_cons (b : ℕ) (B : List ℕ) {a : ℕ} (acc : ℕ) (ha : a ≠ 0) :
     rzAux (b :: B) a acc =
@@ -161,7 +115,7 @@ private theorem rzAux_cons (b : ℕ) (B : List ℕ) {a : ℕ} (acc : ℕ) (ha : 
   change Bool.rec (motive := fun _ => ℕ) (strictN _ _) acc (Nat.beq a 0) = _
   rw [hb]
   change strictN _ _ = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   rfl
 
 private theorem rzAux_zero (B : List ℕ) (acc : ℕ) : rzAux B 0 acc = acc := by
@@ -176,7 +130,7 @@ private theorem rzAux_skip (b : ℕ) (B' : List ℕ) :
       rintro rfl
       simp at h1
     have hb : bit s 0 = true := by
-      rw [bit_eqW, Nat.testBit_zero]
+      rw [F2Mat.bit_eq_testBit, Nat.testBit_zero]
       simpa using h1
     rw [List.nil_append, rzAux_cons b B' acc hs0, hb]
     rfl
@@ -195,7 +149,7 @@ private theorem rzAux_skip (b : ℕ) (B' : List ℕ) :
       rw [Nat.zero_mod] at hs
       exact absurd hs.symm (by positivity)
     have hb : bit s 0 = false := by
-      rw [bit_eqW, Nat.testBit_zero]
+      rw [F2Mat.bit_eq_testBit, Nat.testBit_zero]
       simp [h2]
     have hs' : (s >>> 1) % 2 ^ (P.length + 1) = 2 ^ P.length := by
       rw [Nat.shiftRight_one, ← Nat.mod_mul_right_div_self, hs]
@@ -236,7 +190,7 @@ private theorem rzAux_of_wgRowK : ∀ (G : List ℕ) (s : ℕ) (B : List ℕ) (a
     rw [wgStrictB_eq, wgStrictB_eq] at h3
     have hs : s % 2 ^ (P.length + 1) = 2 ^ P.length := by
       have e1 := Nat.eq_of_beq_eq_true h1
-      rw [maskN, pw2_eqW, pw2_eqW] at e1
+      rw [maskN, pw2_eqU, pw2_eqU] at e1
       change s &&& (2 ^ (e + 1) - 1) = 2 ^ e at e1
       rw [Nat.and_two_pow_sub_one_eq_mod] at e1
       rw [hP]
@@ -292,12 +246,12 @@ theorem bIsId_bmul_of_rows_proved {N P : ℕ} {Q R : Array ℕ} {RL : List ℕ} 
   intro i hi j hj
   have hbit := congrArg (fun x => x.testBit j) (h i hi)
   have e1 : rowMulZ (Q.toList.getD i 0) RL = rzAux RL (Q.toList.getD i 0) 0 := rfl
-  rw [e1, testBit_rzAux, pw2_eqW, Nat.testBit_two_pow] at hbit
+  rw [e1, testBit_rzAux, pw2_eqU, Nat.testBit_two_pow] at hbit
   simp only [Nat.zero_testBit, Bool.false_xor] at hbit
-  rw [bmul_row_bitW _ _ hi, ← hP, ← hbit]
-  apply xorFold_congrW
+  rw [bmul_row_bit _ _ hi, ← hP, ← hbit]
+  apply O8.xorFold_congr'
   intro l _
-  rw [getD_toListW Q i, ← hR, getD_toListW]
+  rw [toList_getD Q i, ← hR, toList_getD]
 
 open CFSG.EvenSmallLie.UnitarySix.YamadaD (wedgeEq wedgeEqP eCol eRow WRow WCol)
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar (bz matBits testBit_bitsOf toMat_apply)
@@ -369,24 +323,9 @@ private theorem digits3_lt {n a b c : ℕ} (ha : a < n) (hb : b < n) (hc : c < n
     exact Nat.mul_le_mul_left _ hc
   omega
 
-private theorem testBit_orN_anyW (f : ℕ → ℕ) (p : ℕ) : ∀ n,
-    (orN n f).testBit p = (List.range n).any fun i => (f i).testBit p
-  | 0 => by
-    have e : orN 0 f = 0 := rfl
-    rw [e]
-    simp
-  | n + 1 => by
-    have e : orN (n + 1) f = f n ||| orN n f := rfl
-    rw [e, Nat.testBit_or, testBit_orN_anyW f p n, List.range_succ, List.any_append]
-    simp [Bool.or_comm]
-
-private theorem testBit_nIfW (c : Bool) (x y t : ℕ) :
-    (Bool.rec (motive := fun _ => ℕ) y x c).testBit t = (if c then x.testBit t else y.testBit t) := by
-  cases c <;> rfl
-
 private theorem bit_packMW {n a b : ℕ} (A : Array ℕ) (ha : a < n) (hb : b < n) :
     bit (packM n A) (n * a + b) = (A.getD a 0).testBit b := by
-  rw [bit_eqW, testBit_packM]
+  rw [F2Mat.bit_eq_testBit, testBit_packM]
   have h1 : n * a + b < n * n := by
     have : n * a + n ≤ n * n := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ ha
     omega
@@ -404,19 +343,19 @@ private theorem testBit_wEqA {n i j r c : ℕ} (A : Array ℕ) (hi : i < n) (hj 
       (bit (packM n A) (Nat.add (Nat.mul n k) i))).testBit c =
       (decide (c < n * (n * n)) && (decide (c % n = r) &&
         ((A.getD (c / (n * n)) 0).testBit i && (A.getD (c / n % n) 0).testBit j))) := by
-  rw [testBit_orN_anyW]
+  rw [testBit_orN_any]
   apply Bool.eq_iff_iff.2
-  simp only [List.any_eq_true, List.mem_range, testBit_nIfW, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [List.any_eq_true, List.mem_range, testBit_nIfF, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · rintro ⟨k, hk, h⟩
     split at h
     · rename_i hbk
-      rw [testBit_orN_anyW] at h
-      simp only [List.any_eq_true, List.mem_range, testBit_nIfW] at h
+      rw [testBit_orN_any] at h
+      simp only [List.any_eq_true, List.mem_range, testBit_nIfF] at h
       obtain ⟨l, hl, h⟩ := h
       split at h
       · rename_i hbl
-        rw [pw2_eqW, Nat.testBit_two_pow] at h
+        rw [pw2_eqU, Nat.testBit_two_pow] at h
         have hc : r + n * l + n * n * k = c := by simpa [Nat.add_assoc] using h
         subst hc
         have hlt := digits3_lt hr hl hk
@@ -434,13 +373,13 @@ private theorem testBit_wEqA {n i j r c : ℕ} (A : Array ℕ) (hi : i < n) (hj 
     have hbk : bit (packM n A) (Nat.add (Nat.mul n (c / (n * n))) i) = true := by
       rw [Nat.mul_eq, Nat.add_eq, bit_packMW A d4 hi]
       exact hbi
-    rw [hbk, ite_eq_left rfl, testBit_orN_anyW]
-    simp only [List.any_eq_true, List.mem_range, testBit_nIfW]
+    rw [hbk, ite_eq_left rfl, testBit_orN_any]
+    simp only [List.any_eq_true, List.mem_range, testBit_nIfF]
     refine ⟨c / n % n, d3, ?_⟩
     have hbl : bit (packM n A) (Nat.add (Nat.mul n (c / n % n)) j) = true := by
       rw [Nat.mul_eq, Nat.add_eq, bit_packMW A d3 hj]
       exact hbj
-    rw [hbl, ite_eq_left rfl, pw2_eqW, Nat.testBit_two_pow]
+    rw [hbl, ite_eq_left rfl, pw2_eqU, Nat.testBit_two_pow]
     simp only [decide_eq_true_eq, Nat.add_eq, Nat.mul_eq]
     rw [← hcr] at *
     omega
@@ -451,14 +390,14 @@ private theorem testBit_wEqB {n i j r c : ℕ} (A : Array ℕ) (hi : i < n) (hj 
         (bit (packM n A) (Nat.add (Nat.mul n r) s))).testBit c =
       (decide (c < n * (n * n)) && (decide (c / (n * n) = i ∧ c / n % n = j) &&
         (A.getD r 0).testBit (c % n))) := by
-  rw [testBit_orN_anyW]
+  rw [testBit_orN_any]
   apply Bool.eq_iff_iff.2
-  simp only [List.any_eq_true, List.mem_range, testBit_nIfW, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [List.any_eq_true, List.mem_range, testBit_nIfF, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · rintro ⟨s, hs, h⟩
     split at h
     · rename_i hbs
-      rw [pw2_eqW, Nat.testBit_two_pow] at h
+      rw [pw2_eqU, Nat.testBit_two_pow] at h
       have hc : s + n * j + n * n * i = c := by simpa [Nat.add_assoc] using h
       subst hc
       have hlt := digits3_lt hs hj hi
@@ -474,7 +413,7 @@ private theorem testBit_wEqB {n i j r c : ℕ} (A : Array ℕ) (hi : i < n) (hj 
     have hbs : bit (packM n A) (Nat.add (Nat.mul n r) (c % n)) = true := by
       rw [Nat.mul_eq, Nat.add_eq, bit_packMW A hr d2]
       exact hb
-    rw [hbs, ite_eq_left rfl, pw2_eqW, Nat.testBit_two_pow]
+    rw [hbs, ite_eq_left rfl, pw2_eqU, Nat.testBit_two_pow]
     simp only [decide_eq_true_eq, Nat.add_eq, Nat.mul_eq]
     rw [← hci, ← hcj]
     omega
@@ -485,7 +424,7 @@ private theorem testBit_wAlt {n k l s c : ℕ} (hk : k < n) (hl : l < n) (hs : s
         ((decide (c / (n * n) = k) && decide (c / n % n = l)) ||
           (decide (c / (n * n) = l) && decide (c / n % n = k))))) := by
   change (pw2 (s + (n * l + n * n * k)) ||| pw2 (s + (n * k + n * n * l))).testBit c = _
-  rw [Nat.testBit_or, pw2_eqW, pw2_eqW, Nat.testBit_two_pow, Nat.testBit_two_pow]
+  rw [Nat.testBit_or, pw2_eqU, pw2_eqU, Nat.testBit_two_pow, Nat.testBit_two_pow]
   apply Bool.eq_iff_iff.2
   simp only [Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true]
   constructor
@@ -526,25 +465,18 @@ private theorem alt_beq (p : Prop) [Decidable p] :
     ((if p then (1 : ZMod 2) else 0) == 1) = decide p := by
   by_cases hp : p <;> simp [hp]
 
-private theorem blt_tW {a b : ℕ} (h : a < b) : Nat.blt a b = true := by simpa using h
-
-private theorem blt_fW {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (by simpa using e) h
-
 private theorem wRowK_inl {n m ρ : ℕ} (GP : List ℕ) (hr : ρ < m * (n * (n * n))) :
     wRowK n m GP ρ = wEqRow n (getLD 0 GP (ρ / (n * (n * n)))) (ρ % (n * (n * n)) / (n * n))
       (ρ % (n * (n * n)) / n % n) (ρ % (n * (n * n)) % n) := by
   unfold wRowK
-  simp only [Nat.mul_eq, blt_tW hr]
+  simp only [Nat.mul_eq, blt_t hr]
   rfl
 
 private theorem wRowK_inr {n m ρ : ℕ} (GP : List ℕ) (hr : ¬ ρ < m * (n * (n * n))) :
     wRowK n m GP ρ = wAltRow n ((ρ - m * (n * (n * n))) / (n * n))
       ((ρ - m * (n * (n * n))) / n % n) ((ρ - m * (n * (n * n))) % n) := by
   unfold wRowK
-  simp only [Nat.mul_eq, blt_fW hr]
+  simp only [Nat.mul_eq, blt_false hr]
   rfl
 
 theorem wedgeR_toList_proved{n m : ℕ} (G : Fin m → Array ℕ) {GP : List ℕ}

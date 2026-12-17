@@ -4,6 +4,10 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -11,17 +15,11 @@ namespace CFSG.Quasithin.Z4e
 
 open CFSG.BenderSuzuki.MatrixGroups CFSG.Glauberman.Dickson
 
-theorem exists_card_eq_two_pow {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem card_eq_sixty_or_two_pow_of_simple_subgroup {F : Type}
     [Field F] [Finite F] [CharP F 2] (H : Subgroup (PSL2MatrixGroup F)) [IsSimpleGroup H]
     (hnc : ∃ a b : H, a * b ≠ b * a) :
     Nat.card H = 60 ∨ ∃ m : ℕ, 1 ≤ m ∧ Nat.card H = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-  obtain ⟨f, hf1, hf⟩ := exists_card_eq_two_pow (K := F)
+  obtain ⟨f, hf1, hf⟩ := spFlag_card_eq_two_pow (K := F)
   have hcomm : ¬ ∀ a b : H, a * b = b * a := fun h => by
     obtain ⟨a, b, hab⟩ := hnc
     exact hab (h a b)
@@ -35,7 +33,7 @@ theorem card_eq_sixty_or_two_pow_of_simple_subgroup {F : Type}
     exact absurd (fun a b => IsMulCommutative.is_comm.comm a b) hcomm
   ·
     have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact absurd (Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective) hsolv
   ·
     have := alternatingGroup.isSolvable (α := Fin 4) (by simp)
@@ -67,7 +65,7 @@ theorem card_eq_sixty_or_two_pow_of_simple_subgroup {F : Type}
       omega
     right
     exact ⟨m, Nat.one_le_iff_ne_zero.mpr hm0,
-      (Nat.card_congr e.toEquiv).trans (CFSG.Walter.psl2_even_card hm0)⟩
+      (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm0)⟩
   ·
     have hm0 : m ≠ 0 := by
       rintro rfl

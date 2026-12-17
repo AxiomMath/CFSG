@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Mat
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -69,7 +73,7 @@ theorem scalar_or_smul_of_comm (h2 : (2 : K) ≠ 0) {B : Matrix (Fin 2) (Fin 2) 
     refine ⟨(-(4 * A.det))⁻¹ * (B * N).trace, ?_⟩
     rw [mul_smul, ← h5, smul_smul, inv_mul_cancel₀ hc, one_smul]
   · left
-    have h6 := mul_self_eq B
+    have h6 := cayley_hamilton_two B
     rw [ha] at h6
     have h7 : B.trace • B = (a + B.det) • (1 : Matrix (Fin 2) (Fin 2) K) := by
       rw [add_smul, h6]
@@ -84,37 +88,13 @@ section PGL
 open Matrix.ProjGenLinGroup
 open scoped MatrixGroups
 
-theorem det_ne_zero_of_GL (g : GL (Fin 2) K) : (g : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := by
-  rw [← Matrix.GeneralLinearGroup.val_det_apply]
-  exact Units.ne_zero _
-
-theorem scalar_val (u : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 2) u : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      (u : K) • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-theorem mk_eq_one_iff {g : GL (Fin 2) K} :
-    mk g = 1 ↔ ∃ a : K, (g : Matrix (Fin 2) (Fin 2) K) = a • 1 := by
-  rw [mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  constructor
-  · rintro ⟨u, rfl⟩
-    exact ⟨u, scalar_val u⟩
-  · rintro ⟨a, ha⟩
-    have ha0 : a ≠ 0 := by
-      rintro rfl
-      apply det_ne_zero_of_GL g
-      rw [ha, zero_smul, Matrix.det_zero]
-    refine ⟨Units.mk0 a ha0, ?_⟩
-    apply Units.ext
-    rw [scalar_val, ha, Units.val_mk0]
-
 theorem mk_eq_mk_of_smul {g₁ g₂ : GL (Fin 2) K} {s : K} (hs : s ≠ 0)
     (h : (g₁ : Matrix (Fin 2) (Fin 2) K) = s • (g₂ : Matrix (Fin 2) (Fin 2) K)) :
     mk g₁ = mk g₂ := by
   rw [mk_eq_mk_iff]
   refine ⟨(Units.mk0 s hs)⁻¹, ?_⟩
   apply Units.ext
-  rw [Units.val_mul, scalar_val, h, Matrix.mul_smul, Matrix.mul_one, smul_smul,
+  rw [Units.val_mul, coe_scalar_eq_smul_one, h, Matrix.mul_smul, Matrix.mul_one, smul_smul,
     Units.val_inv_eq_inv_val, Units.val_mk0, inv_mul_cancel₀ hs, one_smul]
 
 theorem not_scalar_of_sq {C : GL (Fin 2) K} (hc2 : mk C ^ 2 ≠ 1) :
@@ -150,7 +130,7 @@ theorem pgl2_mul_self_of_inv (h2 : (2 : K) ≠ 0) {c w : PGL(2, K)} (hc2 : c ^ 2
   have hrel : (C : Matrix (Fin 2) (Fin 2) K) * (W : Matrix (Fin 2) (Fin 2) K) *
       (C : Matrix (Fin 2) (Fin 2) K) = ((u⁻¹ : Kˣ) : K) • (W : Matrix (Fin 2) (Fin 2) K) := by
     have := congrArg Units.val hGL
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, scalar_val, Matrix.smul_mul,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq_smul_one, Matrix.smul_mul,
       Matrix.one_mul] at this
     exact this
   obtain ⟨a, ha⟩ := mul_self_scalar_of_rel hA2 hA4 h2 (det_ne_zero_of_GL W) hrel
@@ -171,7 +151,7 @@ theorem pgl2_eq_of_comm (h2 : (2 : K) ≠ 0) {c b : PGL(2, K)} (hc2 : c ^ 2 ≠ 
   have hcomm : (B : Matrix (Fin 2) (Fin 2) K) * (C : Matrix (Fin 2) (Fin 2) K) =
       ((u⁻¹ : Kˣ) : K) • ((C : Matrix (Fin 2) (Fin 2) K) * (B : Matrix (Fin 2) (Fin 2) K)) := by
     have := congrArg Units.val hGL
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, scalar_val, Matrix.mul_smul,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq_smul_one, Matrix.mul_smul,
       Matrix.mul_one] at this
     exact this
   have hBB : ∃ a : K, (B : Matrix (Fin 2) (Fin 2) K) * (B : Matrix (Fin 2) (Fin 2) K) =

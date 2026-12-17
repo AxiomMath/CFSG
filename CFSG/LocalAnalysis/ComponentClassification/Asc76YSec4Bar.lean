@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ theorem cInN_normal (W : Subgroup G) : (cInN W).Normal := by
   refine ⟨fun c hc g => ?_⟩
   rw [mem_subgroupOf] at hc ⊢
   simp only [coe_mul, coe_inv]
-  exact conj_mem_centralizer g.2 hc
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer g.2 hc
 
 instance (W : Subgroup G) : (cInN W).Normal := cInN_normal W
 
@@ -60,7 +61,7 @@ theorem DBar.conj_mem (hΩ : Assumption41 Ω) {W : Subgroup G} {d : NBar W} (hd 
     have : y = n * ((n : G)⁻¹ * y * n) * (n : G)⁻¹ := by group
     rw [this]
     exact mul_mem (mul_mem n.2 (hTW hy)) (inv_mem n.2)
-  refine ⟨_, hΩ.conj_mem J hJ (n : G)⁻¹, _, _, isSylowOf_rightConjugate hT _,
+  refine ⟨_, hΩ.conj_mem J hJ (n : G)⁻¹, _, _, AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hT _,
     hV.rightConjugate _, hTn, n * t * n⁻¹, ?_, ?_, ?_⟩
   · rw [mem_rightConjugate_iff, inv_inv]
     simpa [mul_assoc] using htT
@@ -106,7 +107,7 @@ theorem DBar.orderOf_mul_le_three (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
     have h1 : (r : G) * s ∈ centralizer ((sec4W Ω S) : Set G) := by
       have : (r : G) * s = ((r : G) * o * (r : G)⁻¹) * ((r : G) * r') := by rw [hseq]; group
       rw [this]
-      exact mul_mem (conj_mem_centralizer (hRW hrR) hoC)
+      exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hRW hrR) hoC)
         (hWC (hUW (hU.mul_mem_of_not_mem hrR hr' hrU hr'U)))
     exact hle 1 one_pos (by norm_num) (by rwa [pow_one])
   by_cases hA : T ≤ normalizer (K : Set G)

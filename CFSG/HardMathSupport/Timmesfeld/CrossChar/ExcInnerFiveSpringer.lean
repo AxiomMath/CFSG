@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtTwE6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidAssembly
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangG2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairE6
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -93,13 +96,13 @@ theorem springer_exists_lang_untw (hF : FrobeniusOnRoots) {τ : Tag} (d : ℕ)
     rw [hcard]
     exact (Nat.pow_right_injective hp.two_le hordN).le
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨by rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
         exact FiniteField.isPrimePow_card K, hK0⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   exact ⟨Fr, hFr, g0, hg0C, hg0, S, hSD, hsyl, hequiv⟩
 
 theorem springer_exists_lang_untw_of_blocks (hF : FrobeniusOnRoots) {τ : Tag} (d : ℕ)
@@ -239,7 +242,7 @@ theorem springer_exists_lang_twE6 (hF : FrobeniusOnRoots) {ℓ f : ℕ} (hℓ : 
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨hℓ.isPrimePow.pow (by omega), (CharP.cast_eq_zero_iff L ℓ _).2 (dvd_pow_self ℓ (by omega))⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   exact ⟨Fr, hFr, g0, hg0C, hg0, S, hSD, hsyl, hequiv⟩
 
 theorem springer_exists_lang_twE6_of_blocks (hF : FrobeniusOnRoots) {ℓ f : ℕ} (hℓ : ℓ.Prime)
@@ -265,7 +268,7 @@ theorem springer_exists_lang_twE6_of_blocks (hF : FrobeniusOnRoots) {ℓ f : ℕ
       (∃ S₀ : Sylow p S.Γ, (S₀ : Subgroup S.Γ) ≤ S.D.torus.subgroupOf S.Γ) ∧
       Nonempty (twistedE6RootGroup K σ ≃* S.Γ) := by
   have he0 : e ≠ 0 := he ▸ orderOf_natCast_ne_zero hp hpq
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hn : ¬ p ∣ n := by
     rcases hnd with rfl | hn
     · exact not_dvd_of_orderOf hp hpq he
@@ -382,7 +385,7 @@ theorem innerPlaneBalanceAt_twistedE6_one_of_lang (hcp : LangComponentPieces) :
       hK σ hσ hp hp7 hpK he'
   have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K
   have hq2 : 2 ≤ q.p ^ q.exponent := Nat.one_lt_pow q.exponent_pos.ne' q.prime_p.one_lt
-  have hpq1 : p ∣ q.p ^ q.exponent - 1 := dvd_sub_one_of_orderOf_eq_one (by omega) he'
+  have hpq1 : p ∣ q.p ^ q.exponent - 1 := dvd_sub_one_of_orderOf_eq_one' (by omega) he'
   have hq8 : 8 ≤ q.p ^ q.exponent := by
     have := Nat.le_of_dvd (by omega) hpq1
     omega
@@ -446,7 +449,7 @@ theorem innerPlaneBalanceAt_twistedE6_two_of_lang (hcp : LangComponentPieces) :
     · norm_num at hp
     · norm_num at hp
   have hrig := setupRigid_twistedE6_neg q.prime_p q.exponent_pos hK hσ hFr
-    twE6PhiTwoWeyl_smul_neg hg0C hg0 (by omega) hq8 (by omega) hpq1 S hSD
+    StandardType.ExcFrames.twE6PhiTwoWeyl_smul_neg' hg0C hg0 (by omega) hq8 (by omega) hpq1 S hSD
   have hC : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
     CFSG.LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot

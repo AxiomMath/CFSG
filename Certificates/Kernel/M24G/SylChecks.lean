@@ -6,6 +6,8 @@ public import Certificates.Kernel.M24G.SextData
 public import Certificates.Kernel.M24G.TSData
 public import Certificates.Kernel.M24G.ReplayChunk
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 set_option maxRecDepth 400000
 
@@ -116,15 +118,8 @@ theorem bitQ_eq (M x : Nat) : bitQ M x = M.testBit x := by
   · rw [decide_eq_false h]
     exact Bool.eq_false_iff.mpr fun e => h (Nat.eq_of_beq_eq_true e)
 
-theorem beqQ (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [beq_self_eq_true, Nat.beq_refl]
-  · rw [beq_eq_false_iff_ne.mpr h]
-    exact (Bool.eq_false_iff.mpr fun e => h (Nat.eq_of_beq_eq_true e)).symm
-
 theorem bneQ (a b : Nat) : (a != b) = !Nat.beq a b := by
-  rw [bne, beqQ]
+  rw [bne, NatBuckets.beqN]
 
 theorem listBeq_eqQ (l m : List Nat) : (l == m) = ReplayQ.listBeqQ l m := by
   rw [Bool.eq_iff_iff, beq_iff_eq, ReplayQ.listBeqQ_iff]
@@ -135,7 +130,7 @@ theorem listBeq_eqQ (l m : List Nat) : (l == m) = ReplayQ.listBeqQ l m := by
 
 theorem contains_eq_memQ (x : Nat) : ∀ l : List Nat, l.contains x = memQ x l
   | [] => rfl
-  | a :: l => by rw [List.contains_cons, memQ, beqQ, contains_eq_memQ x l]
+  | a :: l => by rw [List.contains_cons, memQ, NatBuckets.beqN, contains_eq_memQ x l]
 
 @[expose] def insQ (a : Nat) : List Nat → List Nat
   | [] => [a]
@@ -308,7 +303,7 @@ theorem sylRow_eq_Q : sylRow = rowQ := by
 theorem sylSpanOn_eq_Q : sylSpanOn = fun K => Native.allLt 2048 (spanVQ K) := by
   have hm : sylMove = moveQ := by
     funext v
-    simp only [sylMove, moveQ, beqQ, toddActF_eq_Q, toddQ_eq_T]
+    simp only [sylMove, moveQ, NatBuckets.beqN, toddActF_eq_Q, toddQ_eq_T]
   funext K
   unfold sylSpanOn
   congr 1
@@ -423,9 +418,6 @@ theorem pairwise_of_ltChainQ : ∀ L : List Nat, ltChainQ L = true → L.Pairwis
 @[expose] def span3 (a b c : Nat) : List Nat :=
   [0, a, b, a ^^^ b, c, a ^^^ c, b ^^^ c, a ^^^ b ^^^ c]
 
-theorem xor_left_commS (a b c : Nat) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
-
 theorem xor_cancel_leftS (a b : Nat) : a ^^^ (a ^^^ b) = b := by
   rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
 
@@ -434,7 +426,7 @@ theorem span3_closed {a b c x y : Nat} (hx : x ∈ span3 a b c) (hy : y ∈ span
   simp only [span3, List.mem_cons, List.not_mem_nil, or_false] at hx hy ⊢
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [Nat.xor_comm, xor_left_commS, xor_cancel_leftS, Nat.xor_self, Nat.xor_zero,
+    simp only [Nat.xor_comm, ck_xlc, xor_cancel_leftS, Nat.xor_self, Nat.xor_zero,
       true_or, or_true]
 
 @[expose] def closedM (M : Nat) : List Nat → Bool

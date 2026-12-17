@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallM2
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Quasithin.Background.B1MoreElevenD
 
 public section
 
@@ -9,7 +11,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.CGT.PushingUpLit.SolKNA.R4 CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmall
-open CFSG.ClassicalInvolution.Nobq (eq_one_or_eq_of_natCard_eq_two)
 
 abbrev TLGrpEquiv (F F' : Type*) [Group F] [Group F'] : Type _ := F ≃* F'
 
@@ -28,7 +29,7 @@ theorem TwinPairAt.map {F G : Type} [Group F] [Group G] (ψ : F ≃* G) {z : F}
   obtain ⟨X₁, X₂, u₁, u₂, hz, hs₁, hs₂, hn₁, hn₂, hu₁, hu₂, ho₁, ho₂, hq₁, hq₂, hne⟩ := h
   have hc : (Subgroup.centralizer ({z} : Set F)).map ψ.toMonoidHom =
       Subgroup.centralizer ({ψ z} : Set G) := by
-    simpa using map_centralizer_mulEquiv ψ.symm (ψ z)
+    simpa using f4lm_map_centralizer ψ.symm (ψ z)
   have hsolv : ∀ X : Subgroup F, Group.IsSolvable ↥X → Group.IsSolvable ↥(X.map ψ.toMonoidHom) :=
     fun X hX => by
       have := hX
@@ -70,7 +71,7 @@ theorem not_twinPair_of_quasi {F G : Type} [Group F] [Group G] [Finite G] (e : T
   obtain ⟨X₁, X₂, u₁, u₂, -, hs₁, -, hn₁, -, hu₁, -, ho₁, -, hq₁, -, -⟩ := hG'
   set C₀ := Subgroup.centralizer ({z₀} : Set G) with hC₀
   have hqC : CFSG.IsQuasisimple ↥C₀ :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e₀.symm (isQuasisimple_of_open hq)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e₀.symm (Quasithin.B1Red.isQuasisimple_of_open hq)
   have hcomm := commute_of_solvable_subnormal (CFSG.Open.IsSubnormal.refl C₀) hqC hn₁ hs₁
   have hu₁C : u₁ ∈ C₀ := hn₁.le hu₁
   have hz₀C : z₀ ∈ C₀ := Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -93,7 +94,7 @@ theorem not_twinPair_of_quasi {F G : Type} [Group F] [Group G] [Finite G] (e : T
     omega
   have hz1' : (⟨⟨z₀, hz₀C⟩, hcentZ⟩ : Subgroup.center ↥C₀) ≠ 1 := fun h1 => hz1 (by
     simpa using congrArg (fun w : Subgroup.center ↥C₀ => ((w : ↥C₀) : G)) h1)
-  rcases eq_one_or_eq_of_natCard_eq_two hZcard hz1' ⟨_, hcentU⟩ with h1 | h1
+  rcases two_elems_of_card_two hZcard hz1' ⟨_, hcentU⟩ with h1 | h1
   · have : u₁ = 1 := by simpa using congrArg (fun w : Subgroup.center ↥C₀ => ((w : ↥C₀) : G)) h1
     rw [this, orderOf_one] at ho₁
     omega

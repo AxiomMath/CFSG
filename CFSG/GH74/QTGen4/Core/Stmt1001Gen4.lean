@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.Quasithin.H13.LocDblCComp
 public import CFSG.GH74.QTGen4.OrderOverH
 public import CFSG.GH74.QTGen4.Core.CommutingSections
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,16 +71,6 @@ theorem pCore_le_solvRad_subgroupOf {G : Type} [Group G] [Finite G] (K : Subgrou
   intro x hx
   rw [Subgroup.mem_subgroupOf]
   exact hle ⟨x, hx, rfl⟩
-
-theorem center_eq_bot_of_simple {A : Type*} [Group A] [IsSimpleGroup A]
-    (hnonab : ∃ a b : A, a * b ≠ b * a) : Subgroup.center A = ⊥ := by
-  have : (Subgroup.center A).Normal := (Subgroup.center A).normal_of_characteristic
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center A) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have ha : a ∈ Subgroup.center A := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem inv_mul_comm_mem_solvRad {G : Type} [Group G] [Finite G] {H K L M : Subgroup G}
     (hKH : K ≤ H) (hLK : L ≤ K) (hMK : M ≤ K) (hcomm : ⁅M, L⁆ ≤ CFSG.Quasithin.solvRad H) {x y : G}
@@ -209,7 +201,7 @@ theorem ne_conjSub_of_not_mem_normalizer {G : Type} [Group G] {L : Subgroup G} {
 theorem false_of_commuting {X : Type} [Group X] [Finite X] {A B : Subgroup X}
     [IsSimpleGroup ↥A] (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hnA : ∃ a b : ↥A, a * b ≠ b * a)
     (hX : Nat.card X ∣ 20160) (hcard : Nat.card ↥B = Nat.card ↥A) : False := by
-  have hZ : Subgroup.center ↥A = ⊥ := center_eq_bot_of_simple hnA
+  have hZ : Subgroup.center ↥A = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnA
   have hdA : Nat.card ↥A ∣ 20160 := (Subgroup.card_subgroup_dvd_card A).trans hX
   rcases five_or_seven_dvd_card_of_simple hnA hdA with h5 | h7
   · have hsq := sq_dvd_card_of_commute hAB hZ (by norm_num : Nat.Prime 5) h5
@@ -248,7 +240,7 @@ theorem stmt10_0_1_gen4 :
   have hMne : CFSG.Quasithin.conjSub t L ≠ L := ne_conjSub_of_not_mem_normalizer htN
   have hcomm : ⁅CFSG.Quasithin.conjSub t L, L⁆ ≤
       CFSG.Quasithin.solvRad (L ⊔ (S : Subgroup G)) :=
-    CFSG.Quasithin.commutator_le_solvRad_of_ne hM0 hL0 hMne
+    LocalAnalysis.UniquenessCase.UC22.uc22p20e_comm_le_solvRad hM0 hL0 hMne
   set H₀ : Subgroup G := L ⊔ (S : Subgroup G) with hH₀
   set M : Subgroup G := CFSG.Quasithin.conjSub t L with hMdef
   set K : Subgroup G := L ⊔ M with hKdef

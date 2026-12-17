@@ -19,11 +19,9 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstructi
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -37,7 +35,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -52,6 +49,9 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -66,16 +66,12 @@ namespace GSz8Mult
 local notation "𝔽" => BinaryGaloisField (2 * 1 + 1)
 local notation "Sz8" => SuzukiMatrixGroup 1
 
-theorem card_field : Nat.card 𝔽 = 8 := by
-  rw [GaloisField.card 2 (2 * 1 + 1) (by norm_num)]
-  norm_num
-
 theorem two_eq_zero : (2 : 𝔽) = 0 := CharTwo.two_eq_zero
 
 theorem pow_eight (a : 𝔽) : a ^ 8 = a := by
   have : Fintype 𝔽 := Fintype.ofFinite 𝔽
   have h := FiniteField.pow_card a
-  rwa [← Nat.card_eq_fintype_card, card_field] at h
+  rwa [← Nat.card_eq_fintype_card, CFSG.ProperTwoGeneratedCore.Lemma37.card_binaryGaloisField_three] at h
 
 theorem pow_seven {a : 𝔽} (ha : a ≠ 0) : a ^ 7 = 1 := by
   have h := pow_eight a
@@ -92,7 +88,7 @@ theorem exists_ne_zero_ne_one : ∃ b : 𝔽, b ≠ 0 ∧ b ≠ 1 := by
     · simp [hx]
     · simp [h x hx]
   have hle := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, card_field] at hle
+  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, CFSG.ProperTwoGeneratedCore.Lemma37.card_binaryGaloisField_three] at hle
   have h2 := Finset.card_le_two (a := (0 : 𝔽)) (b := 1)
   omega
 
@@ -160,35 +156,6 @@ section Commutators
 
 variable {K : Type*} [Group K]
 
-theorem commutatorElement_mul_right_of_mem_center {u w w' : K}
-    (h : ⁅u, w'⁆ ∈ Subgroup.center K) : ⁅u, w * w'⁆ = ⁅u, w⁆ * ⁅u, w'⁆ := by
-  obtain ⟨c, hcd⟩ : ∃ c, c = ⁅u, w'⁆ := ⟨_, rfl⟩
-  rw [← hcd] at h ⊢
-  have hc := Subgroup.mem_center_iff.mp h
-  calc ⁅u, w * w'⁆ = u * w * u⁻¹ * c * w⁻¹ := by
-        rw [hcd, commutatorElement_def, commutatorElement_def]; group
-    _ = c * (u * w * u⁻¹) * w⁻¹ := by rw [hc (u * w * u⁻¹)]
-    _ = c * ⁅u, w⁆ := by rw [commutatorElement_def]; group
-    _ = ⁅u, w⁆ * c := (hc _).symm
-
-theorem commutatorElement_mul_right_central {x y z : K} (hz : z ∈ Subgroup.center K) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have hc := Subgroup.mem_center_iff.mp hz
-  calc ⁅x, y * z⁆ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by rw [commutatorElement_def]; group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [← hc x⁻¹]
-    _ = ⁅x, y⁆ := by rw [commutatorElement_def]; group
-
-theorem commutatorElement_mul_left_of_commute {u v w : K} (h : v * w = w * v) :
-    ⁅u * v, w⁆ = ⁅u, w⁆ := by
-  calc ⁅u * v, w⁆ = u * (v * w) * v⁻¹ * u⁻¹ * w⁻¹ := by rw [commutatorElement_def]; group
-    _ = u * (w * v) * v⁻¹ * u⁻¹ * w⁻¹ := by rw [h]
-    _ = ⁅u, w⁆ := by rw [commutatorElement_def]; group
-
-theorem commutatorElement_conj (t x y : K) :
-    ⁅t * x * t⁻¹, t * y * t⁻¹⁆ = t * ⁅x, y⁆ * t⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
 end Commutators
 
 section Pairing
@@ -221,7 +188,7 @@ theorem pair_spec {x y : K} {a b c : 𝔽} (hx : π x = root a b) (hy : π y = r
     (hker _).mp (by rw [map_mul, map_inv, hw, hy, inv_mul_cancel])
   have hvw : (u⁻¹ * x) * w = w * (u⁻¹ * x) := hA _ _ ⟨b, hv⟩ ⟨c, hw⟩
   calc ⁅x, y⁆ = ⁅u * (u⁻¹ * x), w * (w⁻¹ * y)⁆ := by rw [mul_inv_cancel_left, mul_inv_cancel_left]
-    _ = ⁅u * (u⁻¹ * x), w⁆ := commutatorElement_mul_right_central hz
+    _ = ⁅u * (u⁻¹ * x), w⁆ := StandardType.TwoLocalAt.commutatorElement_mul_center_right hz
     _ = ⁅u, w⁆ := commutatorElement_mul_left_of_commute hvw
     _ = pair hπ a c := rfl
 
@@ -307,7 +274,7 @@ theorem card_center_le_four [Finite K]
       map_mul' := fun s t => pair_add hπ hker hA 1 s.toAdd t.toAdd }
   have hφ : ∀ s : 𝔽, φ (Multiplicative.ofAdd s) = pair hπ 1 s := fun _ => rfl
   have hcard : Nat.card φ.ker * Nat.card φ.range = 8 := by
-    rw [← Subgroup.index_ker, Subgroup.card_mul_index, ← card_field]
+    rw [← Subgroup.index_ker, Subgroup.card_mul_index, ← CFSG.ProperTwoGeneratedCore.Lemma37.card_binaryGaloisField_three]
     exact Nat.card_congr Multiplicative.toAdd
   have hker2 : 2 ≤ Nat.card φ.ker := by
     refine (Subgroup.one_lt_card_iff_ne_bot _).mpr fun hbot => ?_

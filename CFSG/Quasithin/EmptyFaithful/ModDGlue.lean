@@ -20,7 +20,6 @@ public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -33,7 +32,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -43,13 +41,10 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -72,11 +67,11 @@ public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -156,7 +151,7 @@ theorem exists_psi {K : Type} [Group K] [Finite K] (hQ : IsPSU 3 3 1 (K ⧸ CFSG
   let e : (K ⧸ CFSG.pCore 2 K) ≃* U33G := e1.trans e2.symm
   let ψ₀ : K →* U33G := e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 K))
   have hψ₀s : Function.Surjective ψ₀ := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have : Finite U33G := (CFSG.Quasithin.u33Pres_finite_card_le).1
+  have : Finite U33G := (CertificateChecks.KernelMiscCoset.C8081.card_le).1
   let P' : Sylow 2 U33G := P.mapSurjective hψ₀s
   let Q : Sylow 2 U33G := u33_syl.1.toSylow u33_syl.2
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq U33G P' Q
@@ -257,7 +252,7 @@ theorem g22_bound {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {u : G} {
   have hI₂I : I₂ ≤ I := c.gen ▸ le_sup_right
   have hTI₂ : T ⊓ I ≤ I₂ := c.le_I₂
   have hKI : K ≤ I := hK.le
-  have hWU : wOf1469 K = blockU K := ModB.wOf1469_eq_blockU_of_short hshort
+  have hWU : wOf1469 K = blockU K := Gold14610.wOf1469_eq_blockU hshort
   have hVW : VZ T M ≤ blockU K := hWU ▸ hK.v_le_w
   have hI1M : i1Of1469 T M I ≤ M := by
     refine sup_le ?_ (inf_le_left.trans hTM)
@@ -324,7 +319,7 @@ theorem g22_bound {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {u : G} {
   have hsqU : ∀ w : ↥(blockU K), w ^ 2 = 1 := fun w => Subtype.ext (hshort.2.2.1.2 w w.2)
   have hcomm : IsMulCommutative ↥(blockU K) :=
     IsMulCommutative.of_comm fun a b => Subtype.ext
-      (C1.blockU_comm hshort a.1 a.2 b.1 (C1.blockU_le_blockQ hshort b.2))
+      (C1.blockU_comm hshort a.1 a.2 b.1 (H13.Ch4.G2Ru.blockU_le_blockQ hshort b.2))
   have hsq : ∀ a : ↥(blockU K), a * a = 1 := fun a => by rw [← pow_two]; exact hsqU a
   have hZU : blockZ K ≤ blockU K := inf_le_left
   let Z' : Subgroup ↥(blockU K) := (blockZ K).subgroupOf (blockU K)

@@ -89,7 +89,7 @@ theorem exists_puTrans_mul (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)}
   obtain ⟨l, hl, t, ht, hlt⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
   refine ⟨g₀ * (puAmalgam h.le).ofA l * g₀⁻¹, ?_, g₀ * (puAmalgam h.le).ofA t * g₀⁻¹, ?_, ?_⟩
   · have hlL : (puAmalgam h.le).ofA l ∈ puTrans h.le L (baseA _) := by
-      rw [puTrans_L_baseA h]
+      rw [S5.puTrans_L_baseA h]
       exact ⟨l, hl, rfl⟩
     exact (Subgroup.mem_normalizer_iff.1 (stab_le_normalizer_puTrans h.le hLn _ hg₀) _).1 hlL
   · rw [hQδ]
@@ -104,7 +104,7 @@ theorem exists_puTrans_smul (h : PUHyp M T L) {γ ε ε' : Vtx (puAmalgam h.le)}
     (hγε' : (puAmalgam h.le).treeGraph.Adj γ ε') : ∃ l ∈ puTrans h.le L γ, l • ε = ε' := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hγ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hγ
   have h1 : (puAmalgam h.le).treeGraph.Adj (baseA _) (g⁻¹ • ε) := by
     have := (adj_smul _ g⁻¹ _ _).2 hγε
     rwa [inv_smul_smul] at this
@@ -138,7 +138,7 @@ theorem uSub_inf_bSub_le_qv (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le
     have h1 := isMVtx_iff_of_adj _ hγε
     have h2 := isMVtx_iff_of_adj _ hερ
     tauto
-  have htρ : IsMVtx _ (t • ρ) := (isMVtx_smul _ t ρ).2 hρ
+  have htρ : IsMVtx _ (t • ρ) := (PU.isMVtx_smul _ t ρ).2 hρ
   have hadj : (puAmalgam h.le).treeGraph.Adj ε' (t • ρ) := by
     rw [← htε]
     exact (adj_smul _ t _ _).2 hερ
@@ -186,11 +186,11 @@ theorem stab_le_normalizer_of_uSub_le_bSub (h : PUHyp M T L)
       Subgroup.normalizer ((ZM _ δ ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) : Set _) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hδ : IsMVtx _ δ := by
     have := isMVtx_iff_of_adj _ hβδ
-    have hβ := not_isMVtx_baseB (puAmalgam h.le)
+    have hβ := PU.not_isMVtx_baseB (puAmalgam h.le)
     tauto
   have hZX : ZM _ δ ⊔ XM _ (baseA (puAmalgam h.le)) =
       S5.uSub h.le L δ ⊔ XM _ (baseA (puAmalgam h.le)) := by
@@ -209,7 +209,7 @@ theorem stab_le_normalizer_of_uSub_le_bSub (h : PUHyp M T L)
     intro u hu l' hl'
     exact Subgroup.mem_sup_right ((zm_le_xm _ hyp hb0 hα)
       (commutator_mem_zm_of_mem_bSub h hb hα (hU hu) hl'))
-  · exact le_normalizer_sup ((qv_le_stab_of_adj _ hβδ).trans (stab_le_normalizer_zm _ _))
+  · exact A1a.le_normalizer_sup ((qv_le_stab_of_adj _ hβδ).trans (stab_le_normalizer_zm _ _))
       ((qv_le_stab_of_isMVtx _ hyp hα hαβ).trans (stab_le_normalizer_xm _ _)) ht
 
 theorem exists_uSub_not_le_bSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)) :
@@ -219,7 +219,7 @@ theorem exists_uSub_not_le_bSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam 
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   have hb2 := two_le_critDist _ hyp hb0
-  obtain ⟨α', hc, -⟩ := exists_isCritical_geo _ hyp hb0 (isMVtx_baseA (puAmalgam h.le))
+  obtain ⟨α', hc, -⟩ := exists_isCritical_geo _ hyp hb0 (PU.isMVtx_baseA (puAmalgam h.le))
     (adj_baseA_baseB (puAmalgam h.le))
   have hcr := ms22_iii _ hyp hb0 hC hc
   have hd : (puAmalgam h.le).treeGraph.dist α' (baseA _) = critDist (puAmalgam h.le) := hcr.2.1

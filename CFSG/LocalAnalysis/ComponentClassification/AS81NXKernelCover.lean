@@ -4,6 +4,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.Alternating.Multipliers.Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,26 +50,6 @@ theorem mem_of_mul_mem {S T O : Subgroup G} (hT : IsPGroup 2 T) (hO : Odd (Nat.c
   rwa [mul_inv_cancel_right] at h2
 
 omit [Finite G] in
-theorem eq_one_of_pow_two_pow {O : Subgroup G} (hO : Odd (Nat.card O)) {o : G} (ho : o ∈ O)
-    {k : ℕ} (hk : o ^ 2 ^ k = 1) : o = 1 := by
-  have hodd : Odd (orderOf o) := hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O ho)
-  have h3 : orderOf o ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h3
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · rw [hj] at hodd
-    exact absurd (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero j⟩) (Nat.not_even_iff_odd.mpr hodd)
-
-omit [Finite G] in
-theorem inf_eq_bot_of_two_odd {T O : Subgroup G} (hT : IsPGroup 2 T) (hO : Odd (Nat.card O)) :
-    T ⊓ O = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨k, hk⟩ := hT ⟨x, hx.1⟩
-  exact (mem_bot).mpr (eq_one_of_pow_two_pow hO hx.2 (by simpa using congrArg Subtype.val hk))
-
-omit [Finite G] in
 theorem eq_one_of_mul_pow {W O : Subgroup G} (hinf : W ⊓ O = ⊥) (hO : Odd (Nat.card O)) {w o : G}
     (hw : w ∈ W) (ho : o ∈ O) (hc : Commute w o) {k : ℕ} (hk : (w * o) ^ 2 ^ k = 1) : o = 1 := by
   rw [hc.mul_pow] at hk
@@ -69,23 +59,9 @@ theorem eq_one_of_mul_pow {W O : Subgroup G} (hinf : W ⊓ O = ⊥) (hO : Odd (N
     rw [h1]
     exact W.inv_mem (W.pow_mem hw _)
   rw [hinf, mem_bot] at h2
-  exact eq_one_of_pow_two_pow hO ho h2
+  exact eq_one_of_mem_odd_of_pow hO ho h2
 
 end Coprime
-
-theorem exists_mul_of_mem_sup {T O : Subgroup G} (hTO : T ≤ centralizer (O : Set G)) {x : G}
-    (hx : x ∈ T ⊔ O) : ∃ t ∈ T, ∃ o ∈ O, x = t * o ∧ t * o = o * t := by
-  have hN : T ≤ normalizer (O : Set G) := hTO.trans (Subgroup.centralizer_le_normalizer _)
-  have hx' : x ∈ ((T ⊔ O : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_left_le_normalizer_right T O hN] at hx'
-  obtain ⟨t, ht, o, ho, rfl⟩ := hx'
-  exact ⟨t, ht, o, ho, rfl, (mem_centralizer_iff.mp (hTO ht) o ho).symm⟩
-
-theorem le_normalizer_sup {N A B : Subgroup G} (hA : N ≤ normalizer (A : Set G))
-    (hB : N ≤ normalizer (B : Set G)) : N ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, mem_normalizer_iff_map_conj_eq.mp (hA hn),
-    mem_normalizer_iff_map_conj_eq.mp (hB hn)]
 
 section Coprime'
 
@@ -95,9 +71,9 @@ theorem inf_sup_eq_sup_inf {S T O : Subgroup G} (hT : IsPGroup 2 T) (hO : Odd (N
     (hTO : T ≤ centralizer (O : Set G)) : S ⊓ (T ⊔ O) = (S ⊓ T) ⊔ (S ⊓ O) := by
   refine le_antisymm (fun x hx => ?_)
     (sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right))
-  obtain ⟨t, ht, o, ho, rfl, hc⟩ := exists_mul_of_mem_sup hTO hx.2
+  obtain ⟨t, ht, o, ho, rfl, hc⟩ := mem_sup_iff_of_le_centralizer hTO hx.2
   obtain ⟨htS, hoS⟩ := mem_of_mul_mem hT hO ht ho hc hx.1
-  exact mul_mem (mem_sup_left ⟨htS, ht⟩) (mem_sup_right ⟨hoS, ho⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨htS, ht⟩) (Subgroup.mem_sup_right ⟨hoS, ho⟩)
 
 theorem sup_inf_eq_bot {P T O : Subgroup G} (hT : IsPGroup 2 T) (hO : Odd (Nat.card O))
     (hTO : T ≤ centralizer (O : Set G)) (hPT : P ≤ normalizer (T : Set G)) (hPO : P ⊓ O = ⊥) :
@@ -129,27 +105,6 @@ theorem oUpper_le_of_forall_mul {H W O : Subgroup G} (hWO : W ≤ centralizer (O
 
 end Coprime'
 
-theorem commutator_sup_le {K C : Subgroup G} (hKC : K ≤ normalizer (C : Set G)) :
-    ⁅K ⊔ C, K ⊔ C⁆ ≤ ⁅K, K⁆ ⊔ C := by
-  have hconj : ∀ k ∈ K, ∀ c ∈ C, k * c * k⁻¹ ∈ C := fun k hk c hc =>
-    (mem_normalizer_iff.mp (hKC hk) c).mp hc
-  rw [commutator_le]
-  intro a ha b hb
-  have ha' : a ∈ ((K ⊔ C : Subgroup G) : Set G) := ha
-  have hb' : b ∈ ((K ⊔ C : Subgroup G) : Set G) := hb
-  rw [coe_mul_of_left_le_normalizer_right K C hKC] at ha' hb'
-  obtain ⟨k₁, hk₁, c₁, hc₁, rfl⟩ := ha'
-  obtain ⟨k₂, hk₂, c₂, hc₂, rfl⟩ := hb'
-  have e : ⁅k₁ * c₁, k₂ * c₂⁆ = ⁅k₁, k₂⁆ * ((k₂ * k₁ * k₂⁻¹) * c₁ * (k₂ * k₁ * k₂⁻¹)⁻¹) *
-      ((k₂ * k₁) * (c₂ * c₁⁻¹) * (k₂ * k₁)⁻¹) * (k₂ * c₂⁻¹ * k₂⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  refine mul_mem (mul_mem (mul_mem (mem_sup_left (commutator_mem_commutator hk₁ hk₂)) ?_) ?_) ?_
-  · exact mem_sup_right (hconj _ (K.mul_mem (K.mul_mem hk₂ hk₁) (K.inv_mem hk₂)) _ hc₁)
-  · exact mem_sup_right (hconj _ (K.mul_mem hk₂ hk₁) _ (C.mul_mem hc₂ (C.inv_mem hc₁)))
-  · exact mem_sup_right (hconj _ hk₂ _ (C.inv_mem hc₂))
-
 theorem derivedSeriesOf_sup_eq {D C L : Subgroup G} (hDC : D ⊔ C = L) (hperf : ⁅L, L⁆ ⊔ C = L)
     (hLC : L ≤ normalizer (C : Set G)) (n : ℕ) : derivedSeriesOf D n ⊔ C = L := by
   induction n with
@@ -162,7 +117,7 @@ theorem derivedSeriesOf_sup_eq {D C L : Subgroup G} (hDC : D ⊔ C = L) (hperf :
     calc L = ⁅L, L⁆ ⊔ C := hperf.symm
       _ = ⁅derivedSeriesOf D n ⊔ C, derivedSeriesOf D n ⊔ C⁆ ⊔ C := by rw [ih]
       _ ≤ (⁅derivedSeriesOf D n, derivedSeriesOf D n⁆ ⊔ C) ⊔ C :=
-          sup_le_sup_right (commutator_sup_le hle) _
+          sup_le_sup_right (H13.commutator_sup_sup_le hle) _
       _ = ⁅derivedSeriesOf D n, derivedSeriesOf D n⁆ ⊔ C := by rw [sup_assoc, sup_idem]
 
 theorem perfectCore_sup_eq [Finite G] {D C L : Subgroup G} (hDC : D ⊔ C = L)
@@ -211,32 +166,6 @@ theorem card_eq_card_mul_card_map {Q : Type*} [Group Q] (M : Subgroup Q) [M.Norm
   rw [hker, hrange, Nat.card_congr (subgroupOfEquivOfLe hMH).toEquiv] at h1
   exact h1.symm
 
-theorem card_subgroupOf (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup G) := by
-  rw [← subgroupOf_map_subtype, card_map_of_injective K.subtype_injective]
-
-theorem le_normalizer_of_conj_mem {N M : Subgroup G} (h : ∀ n ∈ N, ∀ m ∈ M, n * m * n⁻¹ ∈ M) :
-    N ≤ normalizer (M : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro m
-  refine ⟨h n hn m, fun hm => ?_⟩
-  have := h n⁻¹ (N.inv_mem hn) _ hm
-  rwa [show n⁻¹ * (n * m * n⁻¹) * n⁻¹⁻¹ = m by group] at this
-
-theorem conj_mem_centralizer_of_mem_normalizer {O : Subgroup G} {n x : G}
-    (hn : n ∈ normalizer (O : Set G)) (hx : x ∈ centralizer (O : Set G)) :
-    n * x * n⁻¹ ∈ centralizer (O : Set G) := by
-  rw [mem_centralizer_iff] at hx ⊢
-  intro o ho
-  have ho' : n⁻¹ * o * n ∈ O := by
-    have := (mem_normalizer_iff.mp (inv_mem hn) o).mp ho
-    rwa [inv_inv] at this
-  have h := hx _ ho'
-  calc o * (n * x * n⁻¹) = n * ((n⁻¹ * o * n) * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * o * n)) * n⁻¹ := by rw [h]
-    _ = n * x * n⁻¹ * o := by group
-
 section Schur
 
 variable [Finite G]
@@ -257,7 +186,7 @@ theorem inf_eq_bot_of_perfect
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := T ⊔ O with hC
   have hPN : P ≤ N := hPL.trans hLN
-  have hNC : N ≤ normalizer (C : Set G) := le_normalizer_sup hNT hNO
+  have hNC : N ≤ normalizer (C : Set G) := H13.Ch4.CentK.le_normalizer_sup_centKU5 hNT hNO
   have hPCn : P ≤ normalizer (C : Set G) := hPN.trans hNC
   have hLmul : ∀ x ∈ L, ∃ p ∈ P, ∃ c ∈ C, x = p * c := by
     intro x hx
@@ -280,7 +209,7 @@ theorem inf_eq_bot_of_perfect
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
     rw [hρA]
-    exact (hK _).mpr (hCK (mem_sup_left (mem_subgroupOf.mp ht)))
+    exact (hK _).mpr (hCK (Subgroup.mem_sup_left (mem_subgroupOf.mp ht)))
   let e : Ω ≃ Fin 6 := Fintype.equivFinOfCardEq (by rw [← Nat.card_eq_fintype_card, hΩ])
   let q : ↥P ⧸ T.subgroupOf P →* alternatingGroup (Fin 6) :=
     (Equiv.altCongrHom e).toMonoidHom.comp (QuotientGroup.lift (T.subgroupOf P) ρA hTker)
@@ -310,7 +239,7 @@ theorem inf_eq_bot_of_perfect
     refine mem_center_of_perfect fun a => ?_
     obtain ⟨p₁, rfl⟩ := QuotientGroup.mk_surjective a
     have hy : ((p₁ * p * p₁⁻¹ * p⁻¹ : ↥P) : G) ∈ C := hcent _ (hPL p₁.2) _ hpK
-    obtain ⟨t, ht, o, ho, hto, hc⟩ := exists_mul_of_mem_sup hTO hy
+    obtain ⟨t, ht, o, ho, hto, hc⟩ := mem_sup_iff_of_le_centralizer hTO hy
     have hmem := mem_of_mul_mem hT2 hOodd ht ho hc
       (by rw [← hto]; exact (p₁ * p * p₁⁻¹ * p⁻¹).2)
     have hc' : t⁻¹ * o = o * t⁻¹ := (show Commute t o from hc).inv_left.eq
@@ -343,9 +272,9 @@ theorem inf_eq_bot_of_perfect
       rw [← hpp', MonoidHom.mem_ker, QuotientGroup.mk'_apply]
       exact (hqK p').mpr (mem_subgroupOf.mp hp')
   have hTK : T.subgroupOf P ≤ K.subgroupOf P := fun t ht =>
-    mem_subgroupOf.mpr (hCK (mem_sup_left (mem_subgroupOf.mp ht)))
+    mem_subgroupOf.mpr (hCK (Subgroup.mem_sup_left (mem_subgroupOf.mp ht)))
   have h1 := card_eq_card_mul_card_map (T.subgroupOf P) hTK
-  rw [← hkerq, card_subgroupOf, card_subgroupOf] at h1
+  rw [← hkerq, natCard_subgroupOf_eq_inf, natCard_subgroupOf_eq_inf] at h1
   have hKL : K ≤ L := fun k hk => (hL ⟨k, hKN hk⟩).mpr (by rw [(hK _).mpr hk]; exact one_mem _)
   have hKsup : C ⊔ (K ⊓ P) = K := by
     refine le_antisymm (sup_le hCK inf_le_left) fun k hk => ?_
@@ -354,8 +283,8 @@ theorem inf_eq_bot_of_perfect
       have := K.mul_mem hk (K.inv_mem (hCK hc))
       rwa [mul_inv_cancel_right] at this
     rw [sup_comm]
-    exact mul_mem (mem_sup_left ⟨hpK, hp⟩) (mem_sup_right hc)
-  have h2 := card_sup_mul_card_inf (H := C) (R := K ⊓ P) (inf_le_right.trans hPCn)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hpK, hp⟩) (Subgroup.mem_sup_right hc)
+  have h2 := card_sup_mul_card_inf_ch62 (A := C) (C := K ⊓ P) (inf_le_right.trans hPCn)
   rw [hKsup, show C ⊓ (K ⊓ P) = C ⊓ P by rw [← inf_assoc, inf_eq_left.mpr hCK]] at h2
   have h3 := Subgroup.relIndex_mul_card (H := C) (K := K)
   rw [inf_eq_left.mpr hCK, hK3] at h3
@@ -364,12 +293,12 @@ theorem inf_eq_bot_of_perfect
   have hON : O ⊓ P ≤ normalizer ((T ⊓ P : Subgroup G) : Set G) := fun o ho =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx =>
       (mem_centralizer_iff.mp (hTO hx.1) o ho.1).symm)
-  have h4 := card_sup_mul_card_inf (H := T ⊓ P) (R := O ⊓ P) hON
+  have h4 := card_sup_mul_card_inf_ch62 (A := T ⊓ P) (C := O ⊓ P) hON
   have hTOP : (T ⊓ P) ⊓ (O ⊓ P) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     have h := mem_inf.mpr ⟨hx.1.1, hx.2.1⟩
-    rwa [inf_eq_bot_of_two_odd hT2 hOodd] at h
+    rwa [inf_eq_bot_of_isPGroup_two hT2 hOodd] at h
   rw [← hCP, hTOP, card_bot, mul_one] at h4
   have hCpos : 0 < Nat.card C := Nat.card_pos
   have hTPpos : 0 < Nat.card (T ⊓ P : Subgroup G) := Nat.card_pos
@@ -418,11 +347,11 @@ theorem oUpper_inf_eq_bot [Finite G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := T ⊔ O with hC
   set D := N ⊓ centralizer (O : Set G) with hD
-  have hNC : N ≤ normalizer (C : Set G) := le_normalizer_sup hNT hNO
+  have hNC : N ≤ normalizer (C : Set G) := H13.Ch4.CentK.le_normalizer_sup_centKU5 hNT hNO
   have hCL : C ≤ L := le_sup_right.trans hperf.le
   have hDconj : ∀ n ∈ N, ∀ x ∈ D, n * x * n⁻¹ ∈ D := fun n hn x hx =>
     ⟨N.mul_mem (N.mul_mem hn hx.1) (N.inv_mem hn),
-      conj_mem_centralizer_of_mem_normalizer (hNO hn) hx.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hNO hn) hx.2⟩
   have hLconj : ∀ n ∈ N, ∀ x ∈ L, n * x * n⁻¹ ∈ L := by
     intro n hn x hx
     have hxN := hLN hx
@@ -431,7 +360,7 @@ theorem oUpper_inf_eq_bot [Finite G]
         ⟨n, hn⟩ * ⟨x, hxN⟩ * ⟨n, hn⟩⁻¹ := rfl
     rw [e1, map_mul, map_mul, map_inv]
     exact (alternatingGroup.normal (α := Ω)).conj_mem _ ((hL ⟨x, hxN⟩).mp hx) _
-  have hD₀n : N ≤ normalizer ((D ⊓ L : Subgroup G) : Set G) := le_normalizer_of_conj_mem
+  have hD₀n : N ≤ normalizer ((D ⊓ L : Subgroup G) : Set G) := le_normalizer_of_conj
     fun n hn x hx => ⟨hDconj n hn x hx.1, hLconj n hn x hx.2⟩
   have hD₀C : (D ⊓ L) ⊔ C = L := by
     refine le_antisymm (sup_le inf_le_right hCL) fun l hl => ?_
@@ -441,7 +370,7 @@ theorem oUpper_inf_eq_bot [Finite G]
     have hxL : x ∈ L := by
       have := L.mul_mem hl (L.inv_mem (hCL hc))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_left ⟨hx, hxL⟩) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hx, hxL⟩) (Subgroup.mem_sup_right hc)
   set P := perfectCore (D ⊓ L) with hP
   have hPC : P ⊔ C = L := perfectCore_sup_eq hD₀C hperf (hLN.trans hNC)
   have hPperf : ⁅P, P⁆ = P := perfectCore_perfect _
@@ -455,7 +384,7 @@ theorem oUpper_inf_eq_bot [Finite G]
   have hPTO : (P ⊔ T) ⊓ O = ⊥ := sup_inf_eq_bot hT2 hOodd hTO (hPN.trans hNT) hPOb
   have hPTc : P ⊔ T ≤ centralizer (O : Set G) := sup_le hPO hTO
   have hPTL : P ⊔ T ≤ L := sup_le hPL (le_sup_left.trans hCL)
-  have hPTnN : N ≤ normalizer ((P ⊔ T : Subgroup G) : Set G) := le_normalizer_sup hNP hNT
+  have hPTnN : N ≤ normalizer ((P ⊔ T : Subgroup G) : Set G) := H13.Ch4.CentK.le_normalizer_sup_centKU5 hNP hNT
   have hLmul : ∀ x ∈ L, ∃ y ∈ P ⊔ T, ∃ o ∈ O, x = y * o := by
     intro x hx
     have hx' : x ∈ (((P ⊔ T) ⊔ O : Subgroup G) : Set G) := by
@@ -498,7 +427,7 @@ theorem oUpper_inf_eq_bot [Finite G]
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨y, hy, k, rfl⟩ := hWmul x hx.1
-    have hxK : y * (d ^ m) ^ k ∈ K := hCK (mem_sup_right hx.2)
+    have hxK : y * (d ^ m) ^ k ∈ K := hCK (Subgroup.mem_sup_right hx.2)
     have hyL := hPTL hy
     have hsign : Equiv.Perm.sign (ρ ⟨y * (d ^ m) ^ k, hKN hxK⟩) = 1 := by
       rw [(hK _).mpr hxK, map_one]
@@ -520,7 +449,7 @@ theorem oUpper_inf_eq_bot [Finite G]
     rcases Int.units_eq_one_or (Equiv.Perm.sign (ρ ⟨n, hn⟩)) with h | h
     · obtain ⟨y, hy, o, ho, rfl⟩ :=
         hLmul n ((hL ⟨n, hn⟩).mpr (Equiv.Perm.mem_alternatingGroup.mpr h))
-      exact ⟨y, mem_sup_left hy, o, ho, rfl⟩
+      exact ⟨y, Subgroup.mem_sup_left hy, o, ho, rfl⟩
     · have hnd : n * (d ^ m)⁻¹ ∈ L := by
         refine (hL ⟨n * (d ^ m)⁻¹, mul_mem hn (inv_mem hd₂N)⟩).mpr
           (Equiv.Perm.mem_alternatingGroup.mpr ?_)
@@ -529,7 +458,7 @@ theorem oUpper_inf_eq_bot [Finite G]
         rw [e1, map_mul, map_inv, map_mul, map_inv, h, hd₂odd, mul_inv_cancel]
       obtain ⟨y, hy, o, ho, hyo⟩ := hLmul _ hnd
       have hc : d ^ m * o = o * d ^ m := (mem_centralizer_iff.mp hd₂O o ho).symm
-      refine ⟨y * d ^ m, mul_mem (mem_sup_left hy) (mem_sup_right (mem_zpowers _)), o, ho, ?_⟩
+      refine ⟨y * d ^ m, mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (mem_zpowers _)), o, ho, ?_⟩
       calc n = n * (d ^ m)⁻¹ * d ^ m := by group
         _ = y * o * d ^ m := by rw [hyo]
         _ = y * (d ^ m * o) := by rw [mul_assoc, ← hc]

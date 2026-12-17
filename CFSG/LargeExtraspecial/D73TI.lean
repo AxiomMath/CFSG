@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWTransQ
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -60,10 +61,6 @@ theorem isTI_of_transitive {G : Type*} [Group G] {T : Subgroup G} {z : G}
     exact mul_mem (mul_mem hn' (hM hc)) (inv_mem hn)
   rw [conjSubgroup_inv_eq_of_mem_normalizer hg, inf_idem]
 
-private theorem card_conjSubgroup {G : Type*} [Group G] (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 private theorem conjSubgroup_inv_eq_of_conj_mem {G : Type*} [Group G] [Finite G]
     {T : Subgroup G}
     (hti : ∀ g : G, T ⊓ conjSubgroup g⁻¹ T = ⊥ ∨ T ⊓ conjSubgroup g⁻¹ T = T) {s h : G}
@@ -73,18 +70,18 @@ private theorem conjSubgroup_inv_eq_of_conj_mem {G : Type*} [Group G] [Finite G]
   · rw [h0, mem_bot] at hmem
     exact absurd hmem hs1
   · exact (Subgroup.eq_of_le_of_card_ge (inf_eq_left.mp h0)
-      (card_conjSubgroup h⁻¹ T).le).symm
+      (RankThree.GF2n.Stroth80.natCard_conjSubgroup h⁻¹ T).le).symm
 
 private theorem inv_eq_self_of_mem {G : Type*} [Group G] {T : Subgroup G}
     [IsElementaryAbelian 2 T] {u : G} (hu : u ∈ T) : u⁻¹ = u :=
-  inv_eq_of_mul_eq_one_right (DW.MaxEA.mul_self_of_mem hu)
+  inv_eq_of_mul_eq_one_right (QuasithinUnique.Setup.X7Sec.sq_of_mem hu)
 
 theorem weaklyClosed_of_isTI {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     [IsElementaryAbelian 2 T] (hC : centralizer (T : Set G) = T)
     (hti : ∀ g : G, T ⊓ conjSubgroup g⁻¹ T = ⊥ ∨ T ⊓ conjSubgroup g⁻¹ T = T) :
     ∀ g : G, conjSubgroup g⁻¹ T ≤ normalizer (T : Set G) → conjSubgroup g⁻¹ T = T := by
   intro g hXN
-  have hcard := card_conjSubgroup g⁻¹ T
+  have hcard := RankThree.GF2n.Stroth80.natCard_conjSubgroup g⁻¹ T
   rcases hti g with hTX | hTX
   swap
   · exact (Subgroup.eq_of_le_of_card_ge (inf_eq_left.mp hTX) hcard.le).symm
@@ -146,7 +143,7 @@ theorem weaklyClosed_of_isTI {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     · subst hx1
       group
     have hxx : x * x = 1 := by
-      have h1 := DW.MaxEA.mul_self_of_mem (mem_conjSubgroup_inv.mp hx)
+      have h1 := QuasithinUnique.Setup.X7Sec.sq_of_mem (mem_conjSubgroup_inv.mp hx)
       calc x * x = g⁻¹ * (g * x * g⁻¹ * (g * x * g⁻¹)) * g := by group
         _ = 1 := by rw [h1]; group
     have haT : x * t * x⁻¹ ∈ T := (mem_normalizer_iff.mp (hXN hx) t).mp htT

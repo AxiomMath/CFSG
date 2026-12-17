@@ -2,13 +2,14 @@ module
 
 public import Certificates.Data.Kernel.SmithEKR
 public import CFSG.Certificates.Kernel.SmithEK.MSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
 namespace CFSG.SmithE.K
 
 open CFSG.SmithE CFSG.F4.Native
-open CFSG.SmithL6.Kernel (get0 getA getD_of_lt getD_of_ge)
 
 theorem dRowK_cons (a m b : Nat) (P M : List Nat) :
     dRowK a m (b :: P) M = (dEntK (m &&& M.headD 0) (cntK 693 (a &&& b)) && dRowK a m P M.tail) :=
@@ -36,9 +37,6 @@ theorem atLeastK_eq : ∀ (k n : Nat), atLeastK k n = atLeast k n
 
 theorem dTailsK_succ (n : Nat) (P M : List Nat) :
     dTailsK (n + 1) P M = (dRowK (P.headD 0) (M.headD 0) P M && dTailsK n P.tail M.tail) := rfl
-
-theorem headD_drop (l : List Nat) (k : Nat) : (l.drop k).headD 0 = l.getD k 0 := by
-  rw [← getD_zero, getD_drop, Nat.add_zero]
 
 theorem dTailsK_sound : ∀ (n : Nat) (P M : List Nat), dTailsK n P M = true → ∀ k < n,
     dRowK (P.getD k 0) (M.getD k 0) (P.drop k) (M.drop k) = true
@@ -111,11 +109,11 @@ theorem foldl_xor_testBit (f : Nat → Bool) (v : Nat → Nat) (u : Nat) : ∀ (
 
 theorem getD_map_of_lt (l : List Nat) (f : Nat → Nat) {s : Nat} (hs : s < l.length) :
     (l.map f).getD s 0 = f (l.getD s 0) := by
-  rw [getD_of_lt (by rw [List.length_map]; exact hs), List.getElem_map, getD_of_lt hs]
+  rw [KC.U6Three.getD_lt (by rw [List.length_map]; exact hs), List.getElem_map, KC.U6Three.getD_lt hs]
 
 theorem getD_lt_891 {l : List Nat} {s : Nat} (h : l.all (· < 891) = true) (hs : s < l.length) :
     l.getD s 0 < 891 := by
-  rw [getD_of_lt hs]
+  rw [KC.U6Three.getD_lt hs]
   exact of_decide_eq_true (List.all_eq_true.mp h _ (List.getElem_mem hs))
 
 theorem rankOK_of {pts P : List Nat} (hpts : uPts () = pts.toArray) (hlen : pts.length = 693)
@@ -149,8 +147,8 @@ theorem rankOK_of {pts P : List Nat} (hpts : uPts () = pts.toArray) (hlen : pts.
     have hr : rr.toList.getD s 0 < 891 := getD_lt_891 h4 (by omega)
     have hc : cc.toList.getD t 0 < 891 := getD_lt_891 h5 (by omega)
     dsimp only
-    rw [getD_map_of_lt _ _ (by omega), getD_map_of_lt _ _ (by omega), get0 rr s, get0 cc t,
-      get0 inv t]
+    rw [getD_map_of_lt _ _ (by omega), getD_map_of_lt _ _ (by omega), get!_nat rr s, get!_nat cc t,
+      get!_nat inv t]
     unfold relB
     rw [distB_eq, meetCard_eq hpts hlen hP hr hc]
   rw [e2, h6s, Nat.testBit_two_pow]
@@ -171,7 +169,7 @@ theorem chkRank_of {pts P : List Nat} (hpts : uPts () = pts.toArray) (hlen : pts
   rw [List.all_eq_true]
   intro r hr6
   have hw := List.all_eq_true.mp hall r hr6
-  rw [get0 rankRels r, getA rankRows r, getA rankCols r, getA rankInv r]
+  rw [get!_nat rankRels r, arr_get! rankRows r, arr_get! rankCols r, arr_get! rankInv r]
   exact rankOK_of hpts hlen hP hw
 
 theorem chkSpanW_of {W : List Nat} (hW : ∀ i < 891, wtArr[i]! = W.getD i 0)
@@ -192,7 +190,7 @@ theorem chkSpanW_of {W : List Nat} (hW : ∀ i < 891, wtArr[i]! = W.getD i 0)
   rw [em]
   rw [List.all_eq_true] at h4 ⊢
   intro m hm
-  rw [get0 spanCoef m]
+  rw [get!_nat spanCoef m]
   exact h4 m hm
 
 end CFSG.SmithE.K

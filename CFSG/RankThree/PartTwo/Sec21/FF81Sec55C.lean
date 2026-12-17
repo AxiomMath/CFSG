@@ -109,14 +109,14 @@ omit hgH in
 theorem FF81Sec5.conj_mem_cenS_hyp {w : List (Fin 3)} {r : Fin 13} (hw : S55.Carries w r r)
     {v : G} (hv : v ∈ CenS (S55.hyp h5.εA r)) :
     (S55.wel g w)⁻¹ * v * S55.wel g w ∈ CenS (S55.hyp h5.εA r) := by
-  rw [← h5.conjBy_hyp hg hw, conjBy_cenS] at hv
-  exact mem_conjBy_iff.mp hv
+  rw [← h5.conjBy_hyp hg hw, FF79.l14_conjBy_cenS] at hv
+  exact StandardType.GGFF.mem_conjBy.mp hv
 
 theorem FF81Sec5.le_cen_of_conj {w : List (Fin 3)} {x : Fin 3 → ZMod 3} {v : G}
     (hv : Op 2 (Cen s₀) ⊓ Cen (h5.εA x) ≤ Cen ((S55.wel g w)⁻¹ * v * S55.wel g w)) :
     Op 2 (Cen s₀) ⊓ Cen (h5.εA (S55.actA w x)) ≤ Cen v := fun y hy => by
   rw [h5.S_inf_cen_act hgH hg] at hy
-  have h1 := hv (mem_conjBy_iff.mp hy)
+  have h1 := hv (StandardType.GGFF.mem_conjBy.mp hy)
   rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
   exact comm_of_conj_comm _ _ _ h1
 
@@ -166,7 +166,7 @@ theorem FF81Sec5.not_case_eight (hS : Nat.card (Op 2 (Cen s₀)) = 2 ^ 7)
     rw [h5.εA_b] at hy
     exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp this y hy)
   have hconj : ∀ w : List (Fin 3), Nat.card ↥(Op 2 (Cen s₀) ⊓ Cen (h5.εA (S55.actA w ![1, 0, 0]))) = 8 :=
-    fun w => by rw [h5.S_inf_cen_act hgH hg, card_conjBy, h5.εA_b, hR]
+    fun w => by rw [h5.S_inf_cen_act hgH hg, L41.card_conjBy, h5.εA_b, hR]
   have hl2 : S55.lv 8 2 = S55.actA [0, 2] ![1, 0, 0] := by decide
   have hl3 : S55.lv 8 3 = S55.actA [2] ![1, 0, 0] := by decide
   have hl0 : h5.εA (S55.lv 8 0) = b₁ * (b₂ * b₃) := by
@@ -303,7 +303,7 @@ theorem FF81Sec5.not_case_thirtytwo (hS : Nat.card (Op 2 (Cen s₀)) = 2 ^ 9)
   have hl3 : S55.lv 2 3 = S55.actA [1] ![1, 0, 0] := by decide
   have hl1 : h5.εA (S55.lv 2 1) = b := by rw [show S55.lv 2 1 = ![1, 0, 0] by decide, h5.εA_b]
   have hb₁c : Nat.card ↥(Op 2 (Cen s₀) ⊓ Cen (h5.εA (S55.actA [1] ![1, 0, 0]))) = 32 := by
-    rw [h5.S_inf_cen_act hgH hg, card_conjBy, h5.εA_b, hR]
+    rw [h5.S_inf_cen_act hgH hg, L41.card_conjBy, h5.εA_b, hR]
   have hwiel := S55.card_mul_pow_three h5.coordA 2 (h5.hyp_le_nor_S 2) hc hs
   rw [Fin.prod_univ_four, hl1, hl3, hb₁c, hR, hS, hW2] at hwiel
   have hs0 := two_le_card_of_mem h5.hs₀ (Subgroup.mem_inf.mpr ⟨mem_op_two_self h5.hs₀,

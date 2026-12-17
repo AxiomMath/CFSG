@@ -544,7 +544,7 @@ theorem nine3OddFrame_four_equiv {π : Γ →* Equiv.Perm (ZMod 3)} {D : Set Γ}
         rw [← sq, ← Finset.prod_pow]
         exact Finset.prod_eq_one (fun i _ => hφ_sq' i)
       have hne' : (S ∆ T).Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
+        rw [← Finset.ne_empty_iff_nonempty]
         intro hemp
         exact hne (Finset.symmDiff_eq_empty.mp hemp)
       set l : List Γ := (S ∆ T).toList.map (fun d : ↥F => (d : Γ)) with hl
@@ -554,7 +554,7 @@ theorem nine3OddFrame_four_equiv {π : Γ →* Equiv.Perm (ZMod 3)} {D : Set Γ}
       have hl_ne : l ≠ [] := by
         rw [hl]
         intro hnil
-        exact Finset.nonempty_iff_ne_empty.mp hne'
+        exact Finset.ne_empty_iff_nonempty.mpr hne'
           (Finset.toList_eq_nil.mp (List.map_eq_nil_iff.mp hnil))
       have hl_mem : ∀ d ∈ l, d ∈ D ∧ π d = zmodRefl 3 c := by
         intro d hd

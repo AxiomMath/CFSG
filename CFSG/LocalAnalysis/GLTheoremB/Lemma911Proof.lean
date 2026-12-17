@@ -76,7 +76,7 @@ theorem lemma911_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
   set C := Subgroup.centralizer ({b} : Set G) with hC
   set X := alphaOf p M ⊓ C with hX
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hSt hB hM
-  have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hb
+  have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hb
   have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top hSt hb1
   have hXC : X ≤ C := inf_le_right
   set H₀ := M ⊓ C with hH₀
@@ -88,7 +88,7 @@ theorem lemma911_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
       mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer hg.2)]
   have hBX : B ≤ Subgroup.normalizer (X : Set G) := fun x hx => hH₀X ⟨hBM hx, hBC hx⟩
   have hJH₀ : IsSubnormal J H₀ :=
-    isSubnormal_trans' hJX.2.1 (IsSubnormal.step hXH₀
+    GLTheoremA.I142N.isSubnormal_trans' hJX.2.1 (IsSubnormal.step hXH₀
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH₀).2 hH₀X) (IsSubnormal.refl H₀))
   obtain ⟨S, hS2, hBS, hSJ, hJS⟩ := hS G m p hSt B M hB hM hp3 b hb hb1 J hJX
   set Js := bConjJoin B J with hJs
@@ -98,7 +98,7 @@ theorem lemma911_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
   set π := QuotientGroup.mk' (GLAPPrimeCore p ↥C) with hπ
   have hQcore : GLAPPrimeCore p (↥C ⧸ GLAPPrimeCore p ↥C) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hQ : CFSG.Open.IsKGroup (↥C ⧸ GLAPPrimeCore p ↥C) :=
-    isKGroup_quotient' (isKGroup_of_isKProper hSt.kProper hCtop) _
+    Open.IsKGroup.quotient (isKGroup_of_isKProper hSt.kProper hCtop) _
   have hOut : ∀ K : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C), IsComponentOf K ⊤ →
       Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥K) :=
     fun K hK => outer_solvable_of_component hSch hQ hK
@@ -166,8 +166,8 @@ theorem lemma911_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
     have hLM : L ≤ M := (le_sSup ⟨hL, hbal⟩ : L ≤ lambdaOf p B b).trans hlam
     exact barX_mono p (le_inf hLM hL.1)
   have hJbar : IsSubnormal (barX p C J) ⊤ :=
-    isSubnormal_trans'
-      (isSubnormal_of_le_of_le (isSubnormal_barX p hJH₀)
+    GLTheoremA.I142N.isSubnormal_trans'
+      (Quasithin.A3.subnormal_of_le_of_le (isSubnormal_barX p hJH₀)
         ((barX_mono p (le_bConjJoin B J)).trans hYΛ) hΛ')
       (isSubnormal_iSup_components _ (fun K hK => hK.1))
   set P : Subgroup G := ((barX p C J).comap π).map C.subtype with hP
@@ -186,7 +186,7 @@ theorem lemma911_of_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemm
     rw [Subgroup.coe_subtype, this]
     exact M.mul_mem hc'M hK0M
   have hJC : IsSubnormal J C :=
-    isSubnormal_trans' (isSubnormal_of_le_of_le hJH₀ hJP hPH₀) hPC
+    GLTheoremA.I142N.isSubnormal_trans' (Quasithin.A3.subnormal_of_le_of_le hJH₀ hJP hPH₀) hPC
   exact isTwoPrimeComp_of_le hJX hXC hJC
 
 theorem prop98_of_inputs_S (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (hS : Lemma911S)

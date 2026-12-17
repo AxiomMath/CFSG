@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneLinear
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneTransfer
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNonsplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -45,7 +46,7 @@ theorem largeEvenLabelAll_frame_linear {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hn : 1 ≤ n := hlab.1
   intro Q hQ
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   have : Nonempty K := ⟨0⟩
   have hpK0 : (p : K) ≠ 0 := fun hzero =>
     hp2 (((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp
@@ -63,13 +64,13 @@ theorem largeEvenLabelAll_frame_linear {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   let e := TypeA.recipeEquiv (l + 1) K
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin (l + 1)) K)) = ⊥ := by
     have h1 := Subgroup.map_center_eq e
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := l + 1) (k := K)
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := l + 1) (K := K)
       (by omega)] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _
       (f := (e : LargeEvenProj (LargeEvenSLGroup (Fin (l + 1)) K) →*
         projectiveSL (l + 1) K)) e.injective).mp h1
   refine ⟨K, inferInstance, inferInstance, hK, hQ', 0, ?_, ?_⟩
-  · exact TypeA.ggTorusLift_of_mulEquiv e
+  · exact TableBF4.ggTorusLift_of_mulEquiv e
       (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (d := l + 1) (by omega)))
   · exact ggTorusFrame_of_frameEltSC (r := 0) hp hp2 hZ
       (fun φ hφ hφp => NbrInnerMore.ggOutdiagPrime_linear hp hpK' (by omega) φ hφ hφp)

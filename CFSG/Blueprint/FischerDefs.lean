@@ -87,3 +87,28 @@ instance carrierGroup (k : Fin 3) : Group (Carrier k) := by
       Subgroup.zpowers d ≤ Subgroup.centralizer (L : Set (Carrier k)))
 
 end CFSG.Blueprint.Fischer
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem cn_M11_ord4 :
+    ∃ g ∈ Blueprint.NativeSporadic.M11, orderOf g = 4 := by
+  refine ⟨List.formPerm [0, 3, 2, 7] * List.formPerm [1, 4, 5, 8],
+    Subgroup.subset_closure (by simp), ?_⟩
+  rw [orderOf_eq_iff (by norm_num)]
+  refine ⟨by decide, ?_⟩
+  intro m hm hm0
+  interval_cases m <;> decide
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.Fischer.Classification.LocalR3
+open CFSG.Blueprint.Fischer
+variable {G : Type} [Group G] {D : Set G}
+
+public theorem mem_localClass_symm {d f₀ : G} (hd : d ∈ D) (h : f₀ ∈ LocalClass D d) :
+    d ∈ LocalClass D f₀ :=
+  ⟨hd, h.2.1.symm, h.2.2.symm⟩
+
+end CFSG.Fischer.Classification.LocalR3

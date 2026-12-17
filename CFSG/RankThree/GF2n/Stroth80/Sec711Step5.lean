@@ -20,10 +20,10 @@ theorem n12Lemma5_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement) 
   have hs5 : t ∈ LB M Q B := hs.toSec5.mem
   have hRt : Rt M (LB M Q B) (r * t * r⁻¹) = Rt M (LB M Q B) t := by
     rw [← conjSubgroup_Rt_eq hrM t]
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr.mem)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr.mem)
   have hVt : Vt M (LB M Q B) B Z (r * t * r⁻¹) = Vt M (LB M Q B) B Z t := by
     rw [← conjSubgroup_Vt_eq hrM (hc.conj_Z_eq hrM) t]
-    exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs5 hr.mem)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs5 hr.mem)
   have hsL : r * t * r⁻¹ ∈ LB M Q (conjSubgroup r B) := by
     rw [hc.LB_conj hrM, mem_conjSubgroup, show r⁻¹ * (r * t * r⁻¹) * r = t by group]
     exact hs5

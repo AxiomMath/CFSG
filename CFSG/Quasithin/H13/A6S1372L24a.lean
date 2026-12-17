@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372Aut
 public import CFSG.Quasithin.EmptyFaithful.S153WJFin
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -164,16 +165,10 @@ theorem relIndex_le_four [Finite G] (hKP : K ≤ Subgroup.normalizer (P : Set G)
   rw [hidx]
   exact h4
 
-theorem mul_self_eq_fin_two {F : Type} [Field F] (M : Matrix (Fin 2) (Fin 2) F) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 theorem eq_zero_of_mulVec_eq {F : Type} [Field F] [CharP F 2] {M : Matrix (Fin 2) (Fin 2) F}
     (hdet : M.det = 1) (h3 : M * M * M = 1) (h1 : M ≠ 1) {v : Fin 2 → F}
     (hv : M.mulVec v = v) : v = 0 := by
-  have hCH := mul_self_eq_fin_two M
+  have hCH := fin_two_mul_self M
   rw [hdet, one_smul] at hCH
   have h2v : (M * M).mulVec v = v := by rw [← Matrix.mulVec_mulVec, hv, hv]
   rw [hCH, Matrix.sub_mulVec, Matrix.smul_mulVec, hv, Matrix.one_mulVec] at h2v

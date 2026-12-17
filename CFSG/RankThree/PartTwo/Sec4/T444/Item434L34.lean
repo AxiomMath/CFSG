@@ -24,9 +24,6 @@ public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -39,7 +36,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolutio
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -60,20 +56,10 @@ public import CFSG.Sporadic.Bridge.Fi23Surj
 public import CFSG.Sporadic.Bridge.J4SurjInputs
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.J4
-public import CFSG.Sporadic.J4Base
-public import CFSG.Sporadic.M23.M23Group
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.ON.ActionBase
-public import CFSG.Sporadic.ON.CertificateBase
 public import CFSG.Sporadic.ON.ChainBase
 public import CFSG.Sporadic.ON.LinesBase
 public import CFSG.Sporadic.ON.PrimitiveBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.HeExact
-public import CFSG.Sporadic.Presentation.J4
-public import CFSG.Sporadic.Presentation.M23
-public import CFSG.Sporadic.Presentation.M24Exact
-public import CFSG.Sporadic.Presentation.ONan
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
@@ -82,20 +68,10 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -104,28 +80,40 @@ public import Certificates.Certificate3063
 public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate8033
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
 public import Certificates.Certificate8171
 public import Certificates.Certificate9209
-public import Certificates.Certificate9210
-public import Certificates.Certificate9211
 public import Certificates.Certificate9212
 public import Certificates.Certificate9214
 public import Certificates.Certificate9215
-public import Certificates.Certificate9216
-public import Certificates.Certificate9217
-public import Certificates.Certificate9217Base
 public import Certificates.Certificate9218
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import CFSG.RankThree.PartTwo.Sec4.Item47
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.Sporadic.J3
+public import CFSG.Sporadic.McL.Simple
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public import Certificates.Certificate9127
+public import Certificates.Data.CFSGNative.Bridge.ONGPL
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -151,7 +139,7 @@ theorem card_le_nine_of_mulEquiv {X : Type} [Group X] (ψ : X ≃* projectiveSL 
     {W : Subgroup (MulAut X)} (hW : CFSG.Assembly.IsElemAbelian 3 W) [Finite W] :
     Nat.card W ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have : Finite (MulAut (projectiveSL 3 (GaloisField 2 2))) :=
     Nat.finite_of_card_ne_zero (by rw [KFacts.L34.card_mulAut hk]; norm_num)
   set φ : MulAut X →* MulAut (projectiveSL 3 (GaloisField 2 2)) :=
@@ -175,7 +163,7 @@ theorem card_le_nine_of_mulEquiv {X : Type} [Group X] (ψ : X ≃* projectiveSL 
         apply Subtype.ext
         change φ x ^ 3 = 1
         rw [← map_pow, hW.2 x hx, map_one] }
-  have hle := CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num) hW'ea
+  have hle := GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hW'ea
     (k := n) (by rw [hW'card, hn])
   rw [KFacts.L34.pRank_three_mulAut hk] at hle
   rw [hn]
@@ -220,7 +208,7 @@ theorem barConj_eq_conj (ψ : layer G ⧸ Subgroup.center (layer G) ≃* project
     {l : layer G} (hgl : layerConj G g = MulAut.conj l) :
     barConj G ψ g = MulAut.conj (ψ (l : layer G ⧸ Subgroup.center (layer G))) := by
   change MulAut.congr ψ (KFacts.centerDescend (layer G) (layerConj G g)) = _
-  rw [hgl, KFacts.centerDescend_conj, KFacts.congr_mulAutConj]
+  rw [hgl, KFacts.centerDescend_conj, congr_mulAutConj]
 
 theorem compAction_eq_layerConj {g : G} (hg : g ∈ Subgroup.normalizer (layer G : Set G)) :
     compAction (layer G) ⟨g, hg⟩ = layerConj G g := by
@@ -251,26 +239,6 @@ end Bar
 section Heis
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_ker_mul_card_range {X Y : Type*} [Group X] [Group Y] (f : X →* Y) :
-    Nat.card f.ker * Nat.card f.range = Nat.card X := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem inf_subgroupOf' (H K X : Subgroup G) :
-    (H ⊓ K).subgroupOf X = H.subgroupOf X ⊓ K.subgroupOf X := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 theorem isHeisSLThreeFour_sup {A L : Subgroup G} [L.Normal]
     (hAel : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Nat.card A = 27)
@@ -308,7 +276,7 @@ theorem isHeisSLThreeFour_sup {A L : Subgroup G} [L.Normal]
       exact ⟨h', h⟩
     · rintro ⟨h', h⟩
       exact ⟨⟨Subgroup.mem_sup_right h', h⟩, h'⟩
-  have hcardAL := card_sup_mul_card_inf A L
+  have hcardAL := card_sup_mul_card_inf_of_normal A L
   rw [hAL3, hA27] at hcardAL
   have hcommUL : ∀ x ∈ U, ∀ y ∈ L, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp hx.2 y hy).symm
@@ -419,7 +387,7 @@ theorem nonempty_slEquiv {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
   have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
   have hc : Fintype.card K = Fintype.card (GaloisField 2 2) := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
-      KFacts.L34.card_galoisField_two_two]
+      card_galoisField_two_two]
   exact ⟨slCongr (FiniteField.ringEquivOfCardEq hc)⟩
 
 noncomputable def quotCenterEquiv {S : Type} [Group S] {K : Type} [Field K]
@@ -583,10 +551,10 @@ theorem two_le_pRank_mulAut_quotient (h : Ctx434Core G A M Q) :
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
         Subtype.ext (by rw [SubgroupClass.coe_pow, hEe.2 a a.2, OneMemClass.coe_one]) }
   rcases h.card_layerStar with h9 | ⟨h27, -⟩
-  · exact CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num) hEea (k := 2)
+  · exact GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hEea (k := 2)
       (by rw [hEcard, h9]; norm_num)
   · exact (by norm_num : 2 ≤ 3).trans
-      (CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num) hEea (k := 3)
+      (GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hEea (k := 3)
         (by rw [hEcard, h27]; norm_num))
 
 theorem false_of_pRank_mulAut_le_one (h : Ctx434Core G A M Q) {X : Type} [Group X]
@@ -635,7 +603,7 @@ theorem concl434_of_isL34_of_center_eq_bot
   obtain ⟨hAL, hCL⟩ := hdir
   set ψ : layer G ⧸ Subgroup.center (layer G) ≃* projectiveSL 3 (GaloisField 2 2) :=
     e.trans (KFacts.L34.projSLEquivProjectiveSL 3 _) with hψ
-  obtain ⟨hQ2, hQg⟩ := h.card_eq_two_and_isGraphField hinn h9 KFacts.L34.card_galoisField_two_two ψ
+  obtain ⟨hQ2, hQg⟩ := h.card_eq_two_and_isGraphField hinn h9 card_galoisField_two_two ψ
   refine ⟨Or.inl ⟨?_⟩, hQ2, fun q hq hq1 => ?_⟩
   ·
     have hcomm : ∀ {c l : G}, c ∈ C → l ∈ layer G → Commute c l := fun hc hl =>
@@ -687,14 +655,14 @@ theorem concl434_of_isL34_of_center_ne_bot
   obtain ⟨K, _, _, ⟨hK, ⟨ψ₀⟩⟩ | ⟨hK, ⟨ψ₀⟩⟩⟩ := Census.coverSLThree46 (layer G) h.isQuasisimple
     h.isPGroup_center_layer hZ 2 2 (by norm_num) (Or.inl rfl) (Or.inl ⟨by norm_num, ⟨e⟩⟩)
   swap
-  · exact absurd (KFacts.center_eq_bot_of_mulEquiv ψ₀
+  · exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv ψ₀
       (KFacts.center_statedSU_three_eq_bot (p := 2) (f := 2) (by norm_num) hK (by norm_num))) hZ
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   set ψ : layer G ≃* Matrix.SpecialLinearGroup (Fin 3) K := ψ₀.trans (statedSLEquiv 3 K) with hψ
   have hZ3 : Nat.card (Subgroup.center (layer G)) = 3 := by
     rw [card_center_congr ψ, KFacts.L34.card_center_specialLinearGroup hK4]
   have hZ3G : Nat.card (layer G ⊓ Subgroup.centralizer (layer G : Set G) : Subgroup G) = 3 := by
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center,
+    rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective (layer G).subtype_injective, hZ3]
   obtain ⟨hQ2, hQg⟩ := h.card_eq_two_and_isGraphField hinn h9 hK4 (quotCenterEquiv ψ)
   set E : Subgroup (layer G) := h.layerStar.comap (MulAut.conj : layer G →* MulAut (layer G))
@@ -727,7 +695,7 @@ theorem concl434_of_isL34_of_center_ne_bot
     have hrange : f.range = h.layerStar := by
       rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
       exact Subgroup.map_comap_eq_self hinn
-    have h1 := card_ker_mul_card_range f
+    have h1 := Subgroup.card_ker_mul_card_range f
     rw [hker, hrange, h9, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZE).toEquiv, hZ3] at h1
     omega
   have hEheis : IsHeisThree E := by
@@ -749,7 +717,7 @@ theorem concl434_of_isL34_of_center_ne_bot
         rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
         exact proj_eq_one_iff
       have hrange : f'.range = E' := by rw [hf', MonoidHom.range_comp, Subgroup.range_subtype]
-      have h1 := card_ker_mul_card_range f'
+      have h1 := Subgroup.card_ker_mul_card_range f'
       rw [hker, hrange, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hscal).toEquiv,
         CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine.card_scalars hK4,
         hV₀card] at h1
@@ -828,7 +796,7 @@ theorem concl434_of_isL34_of_center_ne_bot
       exact hZ
     have hAZ := inf_ne_bot_of_gamma_le h.isE27 h.gamma_le h.pRank_eq hZGp hZGne
     have hZGC : ZG ≤ Subgroup.centralizer (layer G : Set G) := by
-      rw [hZG, ← CFSG.GroupTheory.inf_centralizer_eq_map_center]
+      rw [hZG, ← inf_centralizer_self_eq]
       exact inf_le_right
     have hAZC : A ⊓ ZG ≤ C := inf_le_inf_left _ hZGC
     have h3 : 3 ≤ Nat.card (A ⊓ ZG : Subgroup G) := by

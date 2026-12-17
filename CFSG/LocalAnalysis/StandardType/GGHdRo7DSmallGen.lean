@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -47,8 +49,6 @@ private lemma hdRo7DSmGenAux_dB_one_add_apply {n : ℕ} (i j : Fin (n + 1)) (v :
     dB 1 (dE n i + dE n j) v = v i + v j := by
   rw [hdRo7DSmGenAux_dB_one_add, hdRo7DSmGenAux_dB_one_dE, hdRo7DSmGenAux_dB_one_dE]
 
-private lemma hdRo7DSmGenAux_two_mul_two : (2 : ZMod 3) * 2 = 1 := by decide
-
 private lemma hdRo7DSmGenAux_dB_one_sub_self {n : ℕ} {i j : Fin (n + 1)} (hij : i ≠ j) :
     dB 1 (dE n i - dE n j) (dE n i - dE n j) = 2 := by
   rw [hdRo7DSmGenAux_dB_one_sub_apply]
@@ -70,10 +70,6 @@ private lemma hdRo7DSmGenAux_ext {n : ℕ} {f g : DGL n}
   apply LinearEquiv.ext
   intro v
   exact congrArg (fun (l : DV n →ₗ[ZMod 3] DV n) => l v) h'
-
-private lemma hdRo7DSmGenAux_eq_of_dRefl {n : ℕ} {ρ : ZMod 3} {r s : DGL n} {h : DV n}
-    (hr : DRefl ρ r h) (hs : DRefl ρ s h) : r = s :=
-  LinearEquiv.ext fun v => by rw [hr.2 v, hs.2 v]
 
 private lemma hdRo7DSmGenAux_dActL_dE {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (c : Fin (n + 1) → ZMod 3) (hc : ∀ i, c i = 1 ∨ c i = -1) (k : Fin (n + 1)) :
@@ -345,7 +341,7 @@ private lemma hdRo7DSmGenAux_perm_mem {n : ℕ} (hn : 2 ≤ n) (G : Subgroup (DG
       omega
     have heq : r = dActL (Equiv.swap (i.castSucc : Fin (m + 1)).succ
         (i.succ : Fin (m + 1)).succ) (fun _ => 1) (fun _ => Or.inl rfl) :=
-      hdRo7DSmGenAux_eq_of_dRefl hr (hdRo7DSmGenAux_dRefl_sub hij)
+      dRefl_unique hr (hdRo7DSmGenAux_dRefl_sub hij)
     show hdRo7DSmGenAux_permHom (m + 1) (Equiv.swap i.castSucc i.succ) ∈ G
     rw [hdRo7DSmGenAux_permHom_swap]
     rw [← heq]
@@ -398,24 +394,6 @@ private lemma hdRo7DSmGenAux_conj_sgn {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
   · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
   · rw [ite_eq_right (fun hh => h (hiff.mp hh)), ite_eq_right h]
 
-private lemma hdRo7DSmGenAux_exists_perm_pair {m : ℕ} (a b x y : Fin m)
-    (hab : a ≠ b) (hxy : x ≠ y) : ∃ σ : Equiv.Perm (Fin m), σ a = x ∧ σ b = y := by
-  by_cases hxa : x = a
-  · have hay : a ≠ y := fun h => hxy (by rw [hxa, h])
-    refine ⟨Equiv.swap b y, ?_, ?_⟩
-    · rw [hxa, Equiv.swap_apply_of_ne_of_ne hab hay]
-    · exact Equiv.swap_apply_left b y
-  · refine ⟨Equiv.swap (Equiv.swap a x b) y * Equiv.swap a x, ?_, ?_⟩
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-      refine Equiv.swap_apply_of_ne_of_ne ?_ hxy
-      by_cases hxb : x = b
-      · rw [hxb, Equiv.swap_apply_right]
-        exact Ne.symm hab
-      · rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hab) (Ne.symm hxb)]
-        exact hxb
-    · rw [Equiv.Perm.mul_apply]
-      exact Equiv.swap_apply_left _ _
-
 private lemma hdRo7DSmGenAux_conj_pair {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (a b : Fin (n + 1)) :
     dActL σ (fun _ => 1) (fun _ => Or.inl rfl) *
@@ -451,11 +429,11 @@ private lemma hdRo7DSmGenAux_pair_mem {n : ℕ} (hn : 2 ≤ n) (G : Subgroup (DG
       omega
     have hr' : r = dActL (Equiv.swap ((⟨n - 2, by omega⟩ : Fin n).succ)
         ((⟨n - 1, by omega⟩ : Fin n).succ)) (fun _ => 1) (fun _ => Or.inl rfl) :=
-      hdRo7DSmGenAux_eq_of_dRefl hr (hdRo7DSmGenAux_dRefl_sub hij)
+      dRefl_unique hr (hdRo7DSmGenAux_dRefl_sub hij)
     have hs' : s = dActL (Equiv.swap ((⟨n - 2, by omega⟩ : Fin n).succ)
         ((⟨n - 1, by omega⟩ : Fin n).succ))
         (hdRo7DSmGenAux_pairSign _ _) (hdRo7DSmGenAux_pairSign_val _ _) :=
-      hdRo7DSmGenAux_eq_of_dRefl hs (hdRo7DSmGenAux_dRefl_add hij)
+      dRefl_unique hs (hdRo7DSmGenAux_dRefl_add hij)
     rw [← hdRo7DSmGenAux_pair_prod hij]
     rw [← hs', ← hr']
     exact Subgroup.mul_mem _ hsG hrG

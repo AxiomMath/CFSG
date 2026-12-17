@@ -19,6 +19,9 @@ import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Inner
 import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Split
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OrthBlocksComp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -566,7 +569,7 @@ theorem ggCommonJRowOmMinusNonsplit_dense {K : Type} [Field K] [Finite K] {p m f
   have hE1ab : IsElemAbelian p E₁ := by
     change IsElemAbelian p (E₀.map e.toMonoidHom)
     exact hE0ab.map e.toMonoidHom
-  have hE1sc := CFSG.StandardType.selfCent_map_mulEquiv e hsc0
+  have hE1sc := selfCent_map_mulEquiv e hsc0
   have hne1 : ∃ b ∈ E₁, b ≠ 1 := by
     refine ⟨e b₀, Subgroup.mem_map_of_mem e.toMonoidHom hb₀,
       fun h => hb₀1 (e.injective (by simpa using h))⟩
@@ -662,7 +665,7 @@ theorem ggCommonJRowOmMinusNonsplit_dense {K : Type} [Field K] [Finite K] {p m f
       (Subgroup.centralizer ({Δ.τΩ hAΩ g₀} : Set ↥(orthDerived Q))) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ
       e.toMonoidHom e.injective
-    rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e (τ g)] at h
+    rw [Walter.map_centralizer_singleton_mulEquiv e (τ g)] at h
     rwa [hτg] at h
   have hW : ∃ v : LargeEvenMinusIdx m → K, v ≠ 0 ∧ ∀ a ∈ E₁.map (orthDerived Q).subtype,
       a v = v :=

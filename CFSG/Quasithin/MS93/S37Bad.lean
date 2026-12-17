@@ -367,8 +367,8 @@ theorem rho_Dt_eq_one (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
     rw [hE]
     exact hX
   obtain ⟨u', hu'K, hu', hρ⟩ := (C.mem_rhoIm).1 hm
-  have hdQt : d ∈ Qt M θ := tImage_mono' θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hd
-  have hu'Qt : u' ∈ Qt M θ := tImage_mono' θ (C.Uq_le_pCore) hu'
+  have hdQt : d ∈ Qt M θ := S36.tImage_mono θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hd
+  have hu'Qt : u' ∈ Qt M θ := S36.tImage_mono θ (C.Uq_le_pCore) hu'
   have hx₀K : u'⁻¹ * d ∈ L ⊔ pCoreOf 2 M := (L ⊔ pCoreOf 2 M).mul_mem
     ((L ⊔ pCoreOf 2 M).inv_mem hu'K) hdK
   have hx₀Q : u'⁻¹ * d ∈ pCoreOf 2 M := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGB36Final
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrSmallRankExc
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrSmallRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSmall
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,28 +12,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ltqNc_three_dvd_two_pow (n : ℕ) :
-    3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hne : 2 ^ n % 3 ≠ 0 := by
-    intro h0
-    have hd : 3 ∣ 2 ^ n := Nat.dvd_iff_mod_eq_zero.mpr h0
-    have hd2 : 3 ∣ 2 := Nat.prime_three.dvd_of_dvd_pow hd
-    have := Nat.le_of_dvd (by norm_num) hd2
-    omega
-  have hlt : 2 ^ n % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  have hcase : 2 ^ n % 3 = 1 ∨ 2 ^ n % 3 = 2 := by omega
-  rcases hcase with hc | hc
-  · left
-    refine ⟨2 ^ n / 3, ?_⟩
-    have h := Nat.div_add_mod (2 ^ n) 3
-    omega
-  · right
-    refine ⟨2 ^ n / 3 + 1, ?_⟩
-    have h := Nat.div_add_mod (2 ^ n) 3
-    omega
-
-private theorem ltqNc_labelIso_tag_eq {lab lab' : LargeEvenLabel} (h : GGLabelIso lab lab')
+public theorem ltqNc_labelIso_tag_eq {lab lab' : LargeEvenLabel} (h : GGLabelIso lab lab')
     (ht : lab.tag = .triD4 ∨ lab.tag = .G2 ∨ lab.tag = .twB2 ∨ lab.tag = .twF4 ∨
       lab.tag = .B2der ∨ lab.tag = .G2der ∨ lab.tag = .twF4der) : lab'.tag = lab.tag := by
   rcases h with h | h | h | h | h | h | h | h
@@ -91,10 +71,10 @@ private theorem ltqNc_twF4der_labelAll :
       rw [h] at hd
       norm_num at hd
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK2
-  have hI := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanF4)
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanF4)
     (LargeEvenTwF4H 0 K)
   refine TableBExcSmallRest.card_lt_of_subset_inn
-    (TableBExcSmallRest.center_eq_bot_of_mulEquiv e
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e
       CFSG.Sporadic.Schreier.Tits.titsD_center)
     (fun A hA => TableBExcSmallRest.card_lt_of_mulEquiv e (fun E hE =>
       NbrInnerNine.card_lt_of_not_pow_dvd (p := 3) (k := 4) Nat.prime_three (fun h => ?_) hE)
@@ -160,7 +140,7 @@ private theorem ltqNc_false_of_bound
   GGTablePKnownRK fun p n labJ labX => GGRegimeB36J p n labJ labX ∧
     (labX.tag = .A ∨ labX.tag = .twA ∨ labX.tag = .B ∨ labX.tag = .C ∨ labX.tag = .D ∨ labX.tag = .twD)
 
-private theorem ltqNc_big_three {X : Type} [Group X] [Finite X] {p n : ℕ}
+public theorem ltqNc_big_three {X : Type} [Group X] [Finite X] {p n : ℕ}
     {A Ab : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
     (hd : GGTPNDatumB p n (fun _ _ => True) A Ab σ J) : p ^ 3 ≤ Nat.card A := by
   obtain ⟨-, hflat, hAb3, -, -, -, -, -⟩ := hd.1
@@ -196,7 +176,7 @@ theorem ggTablePKnownRK_b36J_nonClassical :
       (ltqNc_big_three hd) hΛX hhX
       (fun lab' _ hiso => ⟨by
         rw [ltqNc_labelIso_tag_eq hiso htagX, h],
-        ltqNc_three_dvd_two_pow lab'.n⟩)
+        ltqS1_three_dvd lab'.n⟩)
   · exact ltqNc_false_of_bound (p := 3) (k := 3) (S := fun lab => lab.tag = .G2)
       (ggInndiag_pRank_le_two_G2 (X := X) Nat.prime_three (by norm_num)) hd
       (ltqNc_big_three hd) hΛX hhX
@@ -213,7 +193,7 @@ theorem ggTablePKnownRK_b36J_nonClassical :
       (ltqNc_big_three hd) hΛX hhX
       (fun lab' _ hiso => ⟨by
         rw [ltqNc_labelIso_tag_eq hiso htagX, h],
-        ltqNc_three_dvd_two_pow lab'.n⟩)
+        ltqS1_three_dvd lab'.n⟩)
   · exact ltqNc_false_of_bound (p := 3) (k := 3) (S := fun lab => lab.tag = .B2der)
       (ggInndiag_pRank_le_two_B2der (X := X) Nat.prime_three (by norm_num)) hd
       (ltqNc_big_three hd) hΛX hhX

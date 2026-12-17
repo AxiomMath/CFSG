@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P4Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -54,14 +56,14 @@ theorem exists_normalizer_of_inner (h : FooteSec4 G L) (d : P4Data L M T S P t z
     rw [← mul_assoc, h1, mul_assoc, d.hwc p (d.P_le_S hp), mul_assoc]
   have hP' : IsSylowOf 2 (conjugate P g₁) (centralizer ({t} : Set G)) := by
     refine isSylowOf_of_card (fun x hx => ?_) ?_
-    · have hx' := mem_conjugate_iff.mp hx
+    · have hx' := SolAltLit.mem_conjugate_iff_conj.mp hx
       rw [mem_centralizer_singleton_iff]
       have h1 := hqwc _ hx'
       rw [← hg₁t] at h1
       calc x * t = g₁⁻¹ * ((g₁ * x * g₁⁻¹) * (g₁ * t * g₁⁻¹)) * g₁ := by group
         _ = g₁⁻¹ * ((g₁ * t * g₁⁻¹) * (g₁ * x * g₁⁻¹)) * g₁ := by rw [h1]
         _ = t * x := by group
-    · rw [card_conjugate_eq_card, d.c.hPsyl.card_eq]
+    · rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, d.c.hPsyl.card_eq]
   obtain ⟨k, hk, hkP⟩ := d.c.hPsyl.exists_mem_conj hP'
   have hkt : k * t * k⁻¹ = t := by
     rw [mem_centralizer_singleton_iff.mp hk, mul_inv_cancel_right]
@@ -69,7 +71,7 @@ theorem exists_normalizer_of_inner (h : FooteSec4 G L) (d : P4Data L M T S P t z
   · rw [mem_normalizer_iff]
     intro x
     have h1 := hkP (k * x * k⁻¹)
-    rw [mem_conjugate_iff, show k⁻¹ * (k * x * k⁻¹) * k = x by group] at h1
+    rw [SolAltLit.mem_conjugate_iff_conj, show k⁻¹ * (k * x * k⁻¹) * k = x by group] at h1
     rw [show g₁ * k * x * (g₁ * k)⁻¹ = g₁ * (k * x * k⁻¹) * g₁⁻¹ by group]
     exact h1.symm
   · rw [show g₁ * k * t * (g₁ * k)⁻¹ = g₁ * (k * t * k⁻¹) * g₁⁻¹ by group, hkt, hg₁t]
@@ -157,7 +159,7 @@ theorem false_of_normalizer (h : FooteSec4 G L) (hOut : FooteL2OutAbelian)
   have hgP' : ∀ u ∈ ⁅P, P⁆, g * u * g⁻¹ ∈ ⁅P, P⁆ := by
     intro u hu
     have h1 : (⁅P, P⁆).map (MulAut.conj g).toMonoidHom = ⁅P, P⁆ := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hgP]
+      rw [Subgroup.map_commutator, map_conj_eq_self hgP]
     rw [← h1]
     exact ⟨u, hu, rfl⟩
   have hQ₀P' : ∀ u ∈ Q₀, u ∈ ⁅P, P⁆ → u = 1 := by
@@ -200,7 +202,7 @@ theorem false_of_normalizer (h : FooteSec4 G L) (hOut : FooteL2OutAbelian)
   have hyQ : y ∈ T ⊓ centralizer ({t} : Set G) := by
     rw [← d.c.hQP]
     have hpN : p ∈ normalizer ((P ⊓ coreActionKernel (footeF L t) : Subgroup G) : Set G) :=
-      mem_normalizer_inf' (le_normalizer hpP)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hpP)
         (mem_normalizer_coreActionKernel (d.P_le_normalizer h hpP))
     have h1 : p * x₀⁻¹ * p⁻¹ ∈ P ⊓ coreActionKernel (footeF L t) :=
       (mem_normalizer_iff.mp hpN _).mp (by rw [d.c.hQP]; exact inv_mem hx₀Q)

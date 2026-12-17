@@ -16,21 +16,6 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)} {βL : Additive ↥Bs ≃+ DVec m} {ω : F0ˣ}
   {a b c : Fin m} {α : MulAut ↥Bs} {g : G} {b' : ↥Bs}
 
-private theorem qtwoDB44_s5_conj_injective {H : Type} [Group H]
-    (hZ : Subgroup.center H = ⊥) :
-    Function.Injective (MulAut.conj : H →* MulAut H) := by
-  intro u v huv
-  have hc : v⁻¹ * u ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro n
-    have h1 := congrArg (fun φ : MulAut H => φ n) huv
-    simp only [MulAut.conj_apply] at h1
-    calc n * (v⁻¹ * u) = v⁻¹ * (v * n * v⁻¹) * u := by group
-      _ = v⁻¹ * (u * n * u⁻¹) * u := by rw [← h1]
-      _ = (v⁻¹ * u) * n := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
 omit [Finite G] in
 theorem qtwoDB44_torus_of {N : Subgroup G} (hBsN : Bs ≤ Subgroup.normalizer (N : Set G))
     (hZ : Subgroup.center ↥N = ⊥)
@@ -58,7 +43,7 @@ theorem qtwoDB44_torus_of {N : Subgroup G} (hBsN : Bs ≤ Subgroup.normalizer (N
           τ (Multiplicative.ofAdd (βL (Additive.ofMul s))) * n) := by
   classical
   have hconj_inj : Function.Injective (MulAut.conj : ↥N →* MulAut ↥N) :=
-    qtwoDB44_s5_conj_injective hZ
+    conj_inj_of_center_bot hZ
   let inn : ↥N ≃* (MulAut.conj : ↥N →* MulAut ↥N).range :=
     MonoidHom.ofInjective hconj_inj
   let σ : ↥Bs →* ↥N :=

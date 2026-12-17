@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcG2
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcE2
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcG2Sing
 public import CFSG.Quasithin.EmptyFaithful.R3c18Q
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -61,7 +63,7 @@ theorem false_of_kF135Hyp_G2_E2 {S : Type} [Group S] [Finite S] {p : ℕ}
   have hpq₀ : ¬ p ∣ 2 ^ m := fun hd =>
     hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd))
   have hd : p ∣ Nat.card K ^ 2 - 1 := by
-    rw [hK, sq_sub_one_eq_mul hq1]
+    rw [hK, outerResidual_sq_sub_one hq1]
     exact hplus.mul_left _
   have hshS := CFSG.RankThree.PartOne.K1214.SylowShape.of_mulEquiv f
     (CFSG.RankThree.PartOne.K128.sylowShape_G2 K hp hp5 hK2 (by omega) hd)
@@ -81,7 +83,7 @@ theorem false_of_kF135Hyp_G2_E2 {S : Type} [Group S] [Finite S] {p : ℕ}
   set k := fixSubfield σ with hk
   have hpk : p ∣ Nat.card k + 1 := by
     rw [hkcard]
-    apply CFSG.Quasithin.R3c18.dvd_add_one_of_dvd_pow_add_one hp
+    apply dvd_succ_of_dvd_pow_succ hp
     rw [← hKq₀, hK]
     exact hplus
   have hJ := CFSG.ComponentClassification.UnbalancedCatalog.entrywiseFixedGroup_eq_fixedFieldImage σ

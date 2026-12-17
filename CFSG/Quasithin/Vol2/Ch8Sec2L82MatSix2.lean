@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatOrd3
 public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatSix
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822M22
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822M22FSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,7 +29,7 @@ theorem six6i_core_m22f2
       F ≤ Subgroup.centralizer (V : Set G) := by
   intro F hFM hFN hcop hset
   let : CommGroup ↥V := commGroupOfElemAbelian hV
-  have : Finite (MulAut ↥V) := finite_mulAut ↥V
+  have : Finite (MulAut ↥V) := finite_mulAut_of_finite ↥V
   set K : Subgroup G := M ⊓ Subgroup.normalizer (V : Set G) with hKdef
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := inf_le_right
   have hTK : T ≤ K := le_inf hTM hTN

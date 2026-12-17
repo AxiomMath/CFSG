@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairRee
 import CFSG.RankThree.PartTwo.Sec8.Item84KFacts4ProofPGL3
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofD4Even
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,13 +74,13 @@ theorem sq_eq_one_of_mem_residual_of_not_std {m : ℕ} {K : Type} [Field K] [Fin
   rcases Nat.even_or_odd m with hev | hodd
   · obtain ⟨K', _, _, hK', ⟨e⟩⟩ :=
       kF89D4SecondCentEven_holds m hev hm K σ hK hσ τ hτ3 hτin hstd
-    have : CharP K' 2 := ringChar.of_eq (Item8KFacts3.ringChar_eq_two_of_card hK')
+    have : CharP K' 2 := ringChar.of_eq (exc_ringChar_two hK')
     exact sq_eq_one_of_autFix_mulEquiv e hτx hτw h2 hw3 hw1 hxw
   · rcases inputs47ClassesD4_of_lang kF82D4LangCoset_holds kF82D4SecondCent_holds m hodd K σ hK
       hσ τ hτ3 hτin with hs | ⟨-, -, -, -, -, -, K', _, _, hK', ⟨e⟩⟩
     · exact absurd hs hstd
     · have hK'2 : Nat.card K' = 2 ^ (m * 2) := by rw [hK', ← pow_mul]
-      have : CharP K' 2 := ringChar.of_eq (Item8KFacts3.ringChar_eq_two_of_card hK'2)
+      have : CharP K' 2 := ringChar.of_eq (exc_ringChar_two hK'2)
       exact sq_eq_one_of_autFix_mulEquiv e hτx hτw h2 hw3 hw1 hxw
 
 theorem kF84D4OuterSU3_of (hStd : KF84D4OuterSU3Std) : Item8KFacts3.KF84D4OuterSU3 := by

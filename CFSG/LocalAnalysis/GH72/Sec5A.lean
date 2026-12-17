@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.GH72.MaxInvariant
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoprime
 public import CFSG.LocalAnalysis.GH72.Sec5Tools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -18,18 +24,10 @@ section Sup
 
 variable {G : Type*} [Group G]
 
-theorem relIndex_sup_of_le_normalizer {H K : Subgroup G} (hHK : H ≤ normalizer (K : Set G)) :
-    K.relIndex (H ⊔ K) = K.relIndex H := by
-  have := normal_subgroupOf_sup_of_le_normalizer hHK
-  have h := relIndex_sup_right (H.subgroupOf (H ⊔ K)) (K.subgroupOf (H ⊔ K))
-  rw [← subgroupOf_sup le_sup_left le_sup_right, subgroupOf_self, relIndex_top_right,
-    relIndex_subgroupOf le_sup_left] at h
-  exact h
-
 theorem card_sup_eq_relIndex_mul_card {H K : Subgroup G} (hHK : H ≤ normalizer (K : Set G)) :
     Nat.card (H ⊔ K : Subgroup G) = K.relIndex H * Nat.card K := by
   have h := relIndex_mul_card K (H ⊔ K)
-  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_of_le_normalizer hHK] at h
+  rw [inf_eq_left.mpr le_sup_right, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hHK] at h
   exact h.symm
 
 theorem odd_card_sup_of_le_normalizer {H K : Subgroup G} (hHK : H ≤ normalizer (K : Set G))
@@ -37,50 +35,11 @@ theorem odd_card_sup_of_le_normalizer {H K : Subgroup G} (hHK : H ≤ normalizer
   rw [card_sup_eq_relIndex_mul_card hHK]
   exact (hH.of_dvd_nat (relIndex_dvd_card K H)).mul hK
 
-theorem relIndex_sup_left_of_le_normalizer [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ normalizer (K : Set G)) : H.relIndex (H ⊔ K) = H.relIndex K := by
-  have h1 := relIndex_mul_card H (H ⊔ K)
-  have h2 := relIndex_mul_card K H
-  have h3 := relIndex_mul_card H K
-  rw [inf_eq_left.mpr le_sup_left, card_sup_eq_relIndex_mul_card hHK] at h1
-  rw [inf_comm] at h2
-  have hpos : 0 < K.relIndex H * Nat.card (H ⊓ K : Subgroup G) := by
-    rw [h2]
-    exact Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc H.relIndex (H ⊔ K) * (K.relIndex H * Nat.card (H ⊓ K : Subgroup G))
-      = H.relIndex (H ⊔ K) * Nat.card H := by rw [h2]
-    _ = K.relIndex H * Nat.card K := h1
-    _ = H.relIndex K * (K.relIndex H * Nat.card (H ⊓ K : Subgroup G)) := by
-        rw [← h3]
-        ring
-
 end Sup
 
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-theorem isSylowOf_of_not_dvd_relIndex {T J K : Subgroup G} (hT : IsSylowOf p T J) (hJK : J ≤ K)
-    (hp : ¬ p ∣ J.relIndex K) : IsSylowOf p T K := by
-  rw [isSylowOf_iff] at hT ⊢
-  obtain ⟨hTJ, hTp, hdvd⟩ := hT
-  refine ⟨hTJ.trans hJK, hTp, fun h => ?_⟩
-  rw [← relIndex_mul_relIndex T J K hTJ hJK] at h
-  exact ((Nat.Prime.dvd_mul Fact.out).mp h).elim hdvd hp
-
-theorem eq_of_inf_normalizer_le {P Q : Subgroup G} (hQ : IsPGroup p Q) (hPQ : P ≤ Q)
-    (h : Q ⊓ normalizer (P : Set G) ≤ P) : P = Q := by
-  by_contra hne
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hU : P.subgroupOf Q < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    rw [subgroupOf_eq_top] at htop
-    exact hne (le_antisymm hPQ htop)
-  obtain ⟨y, hy, hyU⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hU)
-  rw [← subgroupOf_normalizer_eq hPQ, mem_subgroupOf] at hy
-  exact hyU (mem_subgroupOf.mpr (h ⟨y.2, hy⟩))
 
 end Sylow
 
@@ -119,10 +78,6 @@ theorem covers_of_inf_le {H H' K₀ OK : Subgroup G} (h : Covers H K₀ OK) (hle
   unfold Covers at h ⊢
   exact h.trans (sup_le_sup_right (le_inf hle inf_le_right) _)
 
-theorem covers_mono {H H' K₀ OK : Subgroup G} (h : Covers H K₀ OK) (hHH' : H ≤ H') :
-    Covers H' K₀ OK :=
-  covers_of_inf_le h (inf_le_left.trans hHH')
-
 theorem commutator_le_of_normal {H L Q J : Subgroup G} (hLH : L ≤ H)
     (hL : (L.subgroupOf H).Normal) (hQH : Q ≤ H) (hJL : J ≤ L) : ⁅Q, J⁆ ≤ L := by
   rw [commutator_le]
@@ -137,7 +92,7 @@ theorem commutator_le_O {K Q J : Subgroup G} (hQ : Q ≤ O K) (hJ : J ≤ K) : �
   intro a ha b hb
   rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
   exact mul_mem (hQ ha)
-    ((mem_normalizer_iff.mp (le_normalizer_O K (hJ hb)) _).mp (inv_mem (hQ ha)))
+    ((mem_normalizer_iff.mp (G4c.le_normalizer_O K (hJ hb)) _).mp (inv_mem (hQ ha)))
 
 theorem eq_or_eq_of_isSimpleGroup_of_le_sup {K K₀ OK J N : Subgroup G} {T : Type*} [Group T]
     [IsSimpleGroup T] (f : K₀ →* T) (hf : Function.Surjective f)
@@ -148,7 +103,7 @@ theorem eq_or_eq_of_isSimpleGroup_of_le_sup {K K₀ OK J N : Subgroup G} {T : Ty
   have hn : (((N ⊓ J).subgroupOf K₀).map f).Normal :=
     normal_map_subgroupOf_of_le_normalizer f hJmap (inf_le_right.trans hJK₀)
       (fun j hj => inf_normalizer_le_normalizer_inf ⟨hJN hj, le_normalizer hj⟩)
-  have hJOK : J ≤ normalizer (O K : Set G) := hJK.trans (le_normalizer_O K)
+  have hJOK : J ≤ normalizer (O K : Set G) := hJK.trans (G4c.le_normalizer_O K)
   have := hn
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (((N ⊓ J).subgroupOf K₀).map f) with h | h
   · left
@@ -220,11 +175,11 @@ theorem le_O_of_odd_of_le_sup {H K₀ OK J E : Subgroup G} {L : Type*} [Group L]
   set T : Subgroup G := (E ⊔ O H) ⊓ J with hT
   have hTK : T ≤ K₀ := inf_le_right.trans hJK
   have hTodd : Odd (Nat.card T) :=
-    (odd_card_sup_of_le_normalizer (hEH.trans (le_normalizer_O H)) hEodd
+    (odd_card_sup_of_le_normalizer (hEH.trans (G4c.le_normalizer_O H)) hEodd
       (card_O_odd H)).of_dvd_nat (card_dvd_of_le inf_le_left)
   have hJT : J ≤ normalizer (T : Set G) := fun j hj =>
     inf_normalizer_le_normalizer_inf
-      ⟨inf_normalizer_le_normalizer_sup E (O H) ⟨hJE hj, le_normalizer_O H (hJH hj)⟩,
+      ⟨inf_normalizer_le_normalizer_sup E (O H) ⟨hJE hj, G4c.le_normalizer_O H (hJH hj)⟩,
         le_normalizer hj⟩
   have hTn : ((T.subgroupOf K₀).map f).Normal :=
     normal_map_subgroupOf_of_le_normalizer f
@@ -233,7 +188,7 @@ theorem le_O_of_odd_of_le_sup {H K₀ OK J E : Subgroup G} {L : Type*} [Group L]
     refine Odd.of_dvd_nat ?_ (card_map_dvd _ f)
     rwa [Nat.card_congr (subgroupOfEquivOfLe hTK).toEquiv]
   have hbot : (T.subgroupOf K₀).map f = ⊥ :=
-    le_bot_iff.mp ((le_oddCore_of_normal hTn hTodd').trans hL.le)
+    le_bot_iff.mp ((ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hTn hTodd').trans hL.le)
   have hTO : T ≤ O H := by
     intro t ht
     have ht' : (⟨t, hTK ht⟩ : K₀) ∈ f.ker := (Subgroup.map_eq_bot_iff _).mp hbot ht
@@ -241,7 +196,7 @@ theorem le_O_of_odd_of_le_sup {H K₀ OK J E : Subgroup G} {L : Type*} [Group L]
     exact hint ⟨ht.2, ht'⟩
   intro e he
   have he' : e ∈ ((J ⊔ O H : Subgroup G) : Set G) := hE he
-  rw [coe_mul_of_left_le_normalizer_right _ _ (hJH.trans (le_normalizer_O H))] at he'
+  rw [coe_mul_of_left_le_normalizer_right _ _ (hJH.trans (G4c.le_normalizer_O H))] at he'
   obtain ⟨j, hj, o, ho, rfl⟩ := he'
   have hjT : j ∈ T := by
     refine ⟨?_, hj⟩
@@ -266,11 +221,11 @@ theorem pConstrainedWrt_of_commutator_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hZQn : Z ≤ normalizer (Q : Set G) := hZA.trans hAQ
   have hRQ : ⁅Q, Z⁆ ≤ Q := le_normalizer_iff_commutator_le_left.mp hZQn
   have hAR : A ≤ normalizer ((⁅Q, Z⁆ : Subgroup G) : Set G) :=
-    ComponentClassification.FooteLit.le_normalizer_commutator_of_le_normalizers hAQ hAZ
-  have hAO : A ≤ normalizer (O H : Set G) := hAH.trans (le_normalizer_O H)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hAQ hAZ
+  have hAO : A ≤ normalizer (O H : Set G) := hAH.trans (G4c.le_normalizer_O H)
   have hO2 : ¬ 2 ∣ Nat.card (O H) := fun h =>
     Nat.not_even_iff_odd.mpr (card_O_odd H) (even_iff_two_dvd.mpr h)
-  obtain ⟨P, hP, hRP, hAP⟩ := ABGTheoremB.exists_isSylowOf_normalized_ge_of_coprime
+  obtain ⟨P, hP, hRP, hAP⟩ := ABGLocalTools.exists_invariant_isSylowOf_ge_of_coprime
     Nat.prime_two hp hA hAO hO2 hle (hQ.to_le hRQ) hAR
   refine ⟨P, hP, hAP, fun hZP => hZQ ?_⟩
   have hdouble : ⁅⁅Q, Z⁆, Z⁆ = ⊥ := by

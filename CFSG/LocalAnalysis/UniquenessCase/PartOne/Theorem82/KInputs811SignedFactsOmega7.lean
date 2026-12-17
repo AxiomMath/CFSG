@@ -15,11 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts
 open CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocal
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelTransport (ModelK6rRank ModelK7Dvd)
 
-private theorem ringChar_ne_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0) : ringChar K ≠ 2 := by
-  intro h
-  have : CharP K 2 := ringChar.of_eq h
-  exact h2 (CharP.cast_eq_zero K 2)
-
 theorem omega7K6cFacts_holds : Omega7K6cFacts := by
   intro K _ _ h2 h3
   obtain ⟨F⟩ := Frame.nonempty (ringChar_ne_two h2) h3

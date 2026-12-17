@@ -33,7 +33,7 @@ theorem nsbModuleStructure_of (hN31 : NotC31)
     have hcardK : Nat.card (ModO2 K) = Nat.card ↥(autOn K (uBig I K)) := Nat.card_congr e.toEquiv
     have hnn : n' = n := by
       rcases hn' with rfl | rfl
-      · rw [card_statedSL_four_zmod1527d] at hcard
+      · rw [StatedAPI.card_statedSL_four_zmod_two] at hcard
         rcases hnm with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
         · rfl
         · exfalso
@@ -46,7 +46,7 @@ theorem nsbModuleStructure_of (hN31 : NotC31)
           rw [hcardK, hcard] at h
           revert h
           decide
-      · rw [card_statedSL_five_zmod1527d] at hcard
+      · rw [StatedAPI.card_statedSL_five_zmod_two] at hcard
         rcases hnm with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
         · exfalso
           have h := card_of_isPSL_two1522 4 hpsl

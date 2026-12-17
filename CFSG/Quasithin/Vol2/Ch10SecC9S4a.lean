@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.Vol2.Ch10SecC10
 public import CFSG.Quasithin.Vol2.Ch10SecC9Comp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -123,7 +126,7 @@ theorem oddCoreIn_eq_bot (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     ((SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)) hwW
   have hw1 : w ≠ 1 := fun h => hwV1 (h ▸ Subgroup.one_mem _)
   have hw2 : w ^ 2 = 1 := (SecA.isElemAbelian_fsuVM hyp).2 w hwV
-  have hH := pCoreOf_centralizer_ne_bot hw1 hw2
+  have hH := H13.kzPCoreCentralizerNeBot_kz3 hw1 hw2
   have hSQ := InternalSec.sqtkGroup_of_localSQTK hK hH
   have hJH : J ≤ Subgroup.centralizer ({w} : Set G) := le_of_mem_cComp hJ
   have hVL : fsuVM T L I ≤ Subgroup.normalizer (L : Set G) :=
@@ -132,7 +135,7 @@ theorem oddCoreIn_eq_bot (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     rw [fsuUL, Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer hVL
   have hV1el : IsElemAbelian 2 (fsuUL T L I) :=
-    B2F.isElemAbelian_mono (commutator_le_left_of_le_normalizer hLN) (SecA.isElemAbelian_fsuVM hyp)
+    Fan86.Sigma3.elem_mono (commutator_le_left_of_le_normalizer hLN) (SecA.isElemAbelian_fsuVM hyp)
   have hrank : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (pCoreOf p J) ≤ 2 := by
     intro p hp hp2
     have : Fact p.Prime := ⟨hp⟩
@@ -141,8 +144,8 @@ theorem oddCoreIn_eq_bot (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     exact (CFSG.SectionRank.pRank_mono hp.one_lt
       ((CFSG.LieType.BorelTits.pCoreOf_le p J).trans hJH)).trans h1
   have hVc : fsuUL T L I ≤ Subgroup.centralizer (fusionOddCoreOf J : Set G) :=
-    a126_one hLJ (opResidual_eq_of_perfect (commutator_self_of_local hyp.fsu.faithful.1))
-      (hV1L.trans hLJ) (isPGroup_two_of_isElemAbelian hV1el) (commutator_fsuUL_eq hyp) hrank
+    a126_one hLJ (opResidual_eq_of_perfect (SecA.perfect_L hyp.fsu.faithful.1))
+      (hV1L.trans hLJ) (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV1el) (commutator_fsuUL_eq hyp) hrank
       (frattiniIn_eq_bot_of_isElemAbelian hV1el)
   have hOM : oddCoreIn J ≤ fsuM T L := by
     intro y hy

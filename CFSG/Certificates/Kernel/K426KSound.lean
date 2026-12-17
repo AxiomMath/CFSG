@@ -15,13 +15,10 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Mathieu
   CFSG.RankThree.PartTwo.KFacts.K426
 open CFSG.Monster.B.Co2 (allLt_iff)
 
-private theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem memIdxK_spec {N : ℕ} {T S : ℕ → ℕ} {x : ℕ} (h : memIdxK N T S x = true) :
     ∃ j < N, x = T j := by
   unfold memIdxK at h
-  rw [strictB_eq'] at h
+  rw [Raw.strictB_eq] at h
   generalize idxK N T S x = j at h
   cases hj : Nat.blt j N
   · rw [hj] at h
@@ -96,7 +93,7 @@ theorem ptailIdxK_le {LR TR : ℕ → ℕ} {BP X : ℕ} {XP : ℕ → ℕ} {rels
       !(relOKK w (mask w) BP XP rels i acc (rpt w (mask w) R k)) ||
         ptailK n w LR TR BP X XP rels NE EP f (Nat.succ i)
           (pcomp n w (mask w) acc (TR (Nat.add (roff n (Nat.mul n w) R) k)))) = true
-    rw [strictB_eq', Orb.allN_iff] at h ⊢
+    rw [Raw.strictB_eq, Orb.allN_iff] at h ⊢
     intro k hk
     have hk' := h k hk
     rw [Bool.or_eq_true] at hk' ⊢
@@ -196,9 +193,9 @@ theorem derivedLeOK_of {M ND ngC ngD : ℕ} {gC gD : Array (Array ℕ)} {ps : Li
     have pk := hGCp k hk
     have pl := hGCp l hl
     rw [hgC.2 k hk, hgC.2 l hl, commutatorA, inv_unpack pk, inv_unpack pl,
-      comp_unpack' hw pk pl, comp_unpack' hw (permB_pinvS hw pk) (permB_pinvS hw pl),
-      comp_unpack' hw (permB_pcomp hw pk pl) (permB_pcomp hw (permB_pinvS hw pk)
-        (permB_pinvS hw pl))]
+      comp_unpack' hw pk pl, comp_unpack' hw (Wit3.permB_inv hw pk) (Wit3.permB_inv hw pl),
+      comp_unpack' hw (Wit3.permB_mul hw pk pl) (Wit3.permB_mul hw (Wit3.permB_inv hw pk)
+        (Wit3.permB_inv hw pl))]
     exact any_of_memIdxK hw hND hTD hTDp (Orb.allN_iff.1 (h2 k hk) l hl)
 
 end Codes

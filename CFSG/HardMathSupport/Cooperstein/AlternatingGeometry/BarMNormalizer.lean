@@ -10,9 +10,6 @@ open CFSG.AGLEmbedding
 
 variable {G : Type} [Group G]
 
-theorem barM_mono {M X Y : Subgroup G} (h : X ≤ Y) : barM M X ≤ barM M Y :=
-  Subgroup.map_mono (Subgroup.comap_mono h)
-
 theorem mem_barM {M Y : Subgroup G} (b : ↥M ⧸ CFSG.pCore 2 ↥M) :
     b ∈ barM M Y ↔ ∃ m : ↥M, (m : G) ∈ Y ∧
       (QuotientGroup.mk m : ↥M ⧸ CFSG.pCore 2 ↥M) = b := by
@@ -86,7 +83,7 @@ theorem barM_normalizer_inf {X S L : Subgroup G} (hSX : S ≤ X)
 theorem barM_inf {X S L : Subgroup G} (hO2 : ∀ x : ↥X, x ∈ CFSG.pCore 2 ↥X → (x : G) ∈ S) :
     barM X (S ⊓ L) = barM X S ⊓ barM X L := by
   apply le_antisymm
-  · exact le_inf (barM_mono inf_le_left) (barM_mono inf_le_right)
+  · exact le_inf (AGLEmbedding.barM_mono inf_le_left) (AGLEmbedding.barM_mono inf_le_right)
   · intro b hb
     obtain ⟨hbS, hbL⟩ := Subgroup.mem_inf.1 hb
     obtain ⟨s, hs, hsb⟩ := (mem_barM _).1 hbS
@@ -103,18 +100,6 @@ theorem barM_inf {X S L : Subgroup G} (hO2 : ∀ x : ↥X, x ∈ CFSG.pCore 2 �
 theorem isPGroup_pCoreOf (H : Subgroup G) : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) := by
   unfold CFSG.Open.pCoreOf
   exact CFSG.pCore_isPGroup.map _
-
-theorem le_pCoreOf_of_normalized {K A : Subgroup G} (hAK : A ≤ K)
-    (hnorm : ∀ k ∈ K, ∀ a ∈ A, k * a * k⁻¹ ∈ A) (hp : IsPGroup 2 A) :
-    A ≤ CFSG.Open.pCoreOf 2 K := by
-  unfold CFSG.Open.pCoreOf
-  intro a ha
-  have hN : (A.subgroupOf K).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    exact hnorm g g.2 n hn
-  have hP : IsPGroup 2 (A.subgroupOf K) := hp.comap_subtype
-  have hle : A.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨hN, hP⟩
-  exact ⟨⟨a, hAK ha⟩, hle ha, rfl⟩
 
 theorem pCore_le_of_isTwoRadicalIn [Finite G] {X S : Subgroup G}
     (h : CFSG.Quasithin.IsTwoRadicalIn X S) :
@@ -144,7 +129,7 @@ theorem pCore_le_of_isTwoRadicalIn [Finite G] {X S : Subgroup G}
   have hA : Q ⊓ Subgroup.normalizer (S : Set G) ≤ S := by
     have h1 : Q ⊓ Subgroup.normalizer (S : Set G) ≤
         CFSG.Open.pCoreOf 2 (X ⊓ Subgroup.normalizer (S : Set G)) :=
-      le_pCoreOf_of_normalized (inf_le_inf_right _ hQX)
+      OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (inf_le_inf_right _ hQX)
         (fun k hk a ha => by
           obtain ⟨hk1, hk2⟩ := Subgroup.mem_inf.1 hk
           obtain ⟨ha1, ha2⟩ := Subgroup.mem_inf.1 ha
@@ -162,7 +147,7 @@ theorem pCore_le_of_isTwoRadicalIn [Finite G] {X S : Subgroup G}
     have hH : S.subgroupOf T < ⊤ := by
       rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
       exact hTS
-    obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
+    obtain ⟨y, hyN, hyH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
     have hyS : ∀ s : G, s ∈ S ↔ (y : G) * s * (y : G)⁻¹ ∈ S := by
       intro s
       have hSle : S ≤ T := le_sup_left

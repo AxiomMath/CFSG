@@ -42,10 +42,10 @@ theorem le_normalizer_ker (h : SymJoin G T V φ ψ E) (hVn : G ≤ Subgroup.norm
 theorem ker_le_pCore (S : SymSetting G T V n φ ψ T') (h : SymJoin G T V φ ψ E)
     (hKV : E ⊓ Subgroup.centralizer (V : Set Γ) ≤ V) :
     E ⊓ Subgroup.centralizer (V : Set Γ) ≤ pCoreOf 2 (E) := by
-  have hVpc : V ≤ pCoreOf 2 G := S.vQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hVpc : V ≤ pCoreOf 2 G := S.vQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hK2 : IsPGroup 2 ↥(E ⊓ Subgroup.centralizer (V : Set Γ)) :=
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G).to_le (hKV.trans hVpc)
-  exact le_pCoreOf_of_normalizes inf_le_left (le_normalizer_ker h S.data.normal) hK2
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left (le_normalizer_ker h S.data.normal) hK2
 
 theorem pCore_le_ker (S : SymSetting G T V n φ ψ T') (h : SymJoin G T V φ ψ E) (h5 : 5 ≤ n) :
     pCoreOf 2 (E) ≤ E ⊓ Subgroup.centralizer (V : Set Γ) := by

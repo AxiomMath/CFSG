@@ -19,13 +19,6 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.Ma
   CFSG.Quasithin.H.ModChk CFSG.Quasithin.H.Coc CFSG.Quasithin.H.FixSyl CFSG.Quasithin.H.LU24
   CFSG.Monster.Code CFSG.ASVolI.AppH CFSG.Quasithin.H156
 
-private theorem bvec_255_apply (i : Fin 24) :
-    bvec 24 255 i = if (i : ℕ) < 8 then 1 else 0 := by
-  have htb : (255 : ℕ).testBit (i : ℕ) = decide ((i : ℕ) < 8) := by
-    rw [show (255 : ℕ) = 2 ^ 8 - 1 by norm_num, Nat.testBit_two_pow_sub_one]
-  simp only [bvec, htb]
-  by_cases hi : (i : ℕ) < 8 <;> simp [hi]
-
 theorem actM_liftCCols_three : actM liftCCols 3 = 255 := by
   rfl
 
@@ -51,15 +44,15 @@ theorem mem_octStab_of_fixes_three (γ : ↥AutPerm)
   have hcC : c ∈ C := by rw [hc]; exact liftC_mem _
   have hc₂C : c₂ ∈ C := by
     rw [hc₂]
-    have hmem : Multiplicative.ofAdd c ∈ golayC := (mem_golayC_iff _).2 (by simpa using hcC)
-    exact (mem_golayC_iff _).1 ((preserves_code γ.2).1 _ hmem)
+    have hmem : Multiplicative.ofAdd c ∈ golayC := (H158N.mem_golay_iff' _).2 (by simpa using hcC)
+    exact (H158N.mem_golay_iff' _).1 ((preserves_code γ.2).1 _ hmem)
   have hsub : c₂ - c ∈ C := C.sub_mem hc₂C hcC
   have hker : κC (c₂ - c) = 0 := by
     rw [map_sub, h2]
     exact sub_self _
   have hcz : ∀ j : Fin 24, c j ≠ 0 ↔ (j : ℕ) < 8 := by
     intro j
-    rw [hcb, bvec_255_apply]
+    rw [hcb, EvenSporadicStandard.TwoCo1.Co0Cls.bvec_oct]
     by_cases hj : (j : ℕ) < 8 <;> simp [hj]
   have hcc : c₂ = c := by
     rcases (κC_eq_zero_iff hsub).1 hker with h0 | hΩ

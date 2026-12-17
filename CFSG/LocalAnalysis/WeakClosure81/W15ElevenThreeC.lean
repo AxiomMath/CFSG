@@ -12,26 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_centralizer_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ normalizer (B : Set G)) : A ≤ normalizer (centralizer (B : Set G) : Set G) := by
-  have key : ∀ a ∈ A, ∀ x ∈ centralizer (B : Set G),
-      a * x * a⁻¹ ∈ centralizer (B : Set G) := by
-    intro a ha x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : a⁻¹ * w * a ∈ B := by
-      simpa using (Subgroup.mem_normalizer_iff.1 (h (A.inv_mem ha)) w).1 hw
-    have hc := Subgroup.mem_centralizer_iff.1 hx _ hw'
-    calc w * (a * x * a⁻¹) = a * ((a⁻¹ * w * a) * x) * a⁻¹ := by group
-      _ = a * (x * (a⁻¹ * w * a)) * a⁻¹ := by rw [hc]
-      _ = a * x * a⁻¹ * w := by group
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key a ha x, fun hx => ?_⟩
-  simpa [mul_assoc] using key a⁻¹ (A.inv_mem ha) _ hx
-
 theorem conj_mem_elemCenterIn_of_mem_normalizer (p : ℕ) [Fact p.Prime] {T : Subgroup G} {g : G}
     (hg : g ∈ normalizer (T : Set G)) {z : G} (hz : z ∈ elemCenterIn p T) :
     g * z * g⁻¹ ∈ elemCenterIn p T := by

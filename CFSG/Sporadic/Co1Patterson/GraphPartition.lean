@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GraphCover
+import Certificates.Kernel.Co1P.C21151
 
 public section
 
@@ -28,7 +29,7 @@ theorem suborbCheck5_parts :
     fibreOK gensKe eRows (repRows 4) 2048 (treeT fib4Masks) = true ∧
     fibreOK gensKe eRows (repRows 8) 24576 (treeT fib8Masks) = true ∧
     fibreOK gensKz zRows (repRows 5) 16384 (treeT fib5Masks) = true := by
-  have h := suborb_check5
+  have h := CertificateChecks.KernelCo1P.suborb5
   unfold suborbCheck5 at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h

@@ -39,13 +39,6 @@ theorem exists_commutator_pinnedX_of_sum {α β γ : Fin TwistTag.D4.tag.rank �
   refine ⟨(commConst TwistTag.D4.tag α β (1, 1) : K), ?_, fun c d => hf K c d⟩
   rcases hε with h | h <;> simp [h]
 
-theorem commute_pinnedX_of_not_isRoot_add {α β : Fin TwistTag.D4.tag.rank → ℤ}
-    (hα : IsRoot TwistTag.D4.tag α) (hβ : IsRoot TwistTag.D4.tag β) (hne : α ≠ β) (hne' : α ≠ -β)
-    (hn : ¬ IsRoot TwistTag.D4.tag (α + β)) (c d : K) :
-    Commute (pinnedX TwistTag.D4.tag K α c) (pinnedX TwistTag.D4.tag K β d) :=
-  (simply_laced_root_commutator_unit TwistTag.D4.tag (Or.inl rfl) hα hβ hne hne').2 hn K _
-    (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨d, rfl⟩)
-
 end D4Comm
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3

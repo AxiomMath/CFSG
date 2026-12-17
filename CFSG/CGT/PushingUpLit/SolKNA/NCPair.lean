@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.StrongClosure
 public import CFSG.RankThree.GF2n.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

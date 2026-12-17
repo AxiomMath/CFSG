@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146S3
 public import CFSG.Quasithin.EmptyFaithful.S1414Group
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.EmptyFaithful.T1531In66a
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -30,7 +32,7 @@ theorem relIndex_sup_eq_three' {A P : Subgroup G} (hPA : P ≤ Subgroup.normaliz
   rw [inf_eq_left.mpr le_sup_right] at h1
   have h2 := Subgroup.relIndex_mul_card (A ⊓ P) A
   rw [inf_eq_left.mpr inf_le_left] at h2
-  have h3' := S143.card_sup_mul_card_inf_of_le_normalizer hPA
+  have h3' := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPA
   have hP0 : 0 < Nat.card P := Nat.card_pos
   have hAP0 : 0 < Nat.card ↥(A ⊓ P) := Nat.card_pos
   have heq : P.relIndex (A ⊔ P) = (A ⊓ P).relIndex A := by
@@ -58,15 +60,6 @@ theorem relIndex_sup_eq_three' {A P : Subgroup G} (hPA : P ≤ Subgroup.normaliz
     omega
   · exact h
 
-theorem normalCore_eq_pCore' {A : Type*} [Group A] [Finite A] {P : Subgroup A} (hP : IsPGroup 2 P)
-    (hidx : ¬ 2 ∣ P.index) : P.normalCore = Open.pCore 2 A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · exact le_pCore 2 (Subgroup.normalCore_normal P) (hP.to_le (Subgroup.normalCore_le P))
-  · have hN : (Open.pCore 2 A).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-    rw [Subgroup.normal_le_normalCore]
-    exact (CFSG.LieType.BorelTits.pCore_isPGroup 2).le_sylow_of_normal (hP.toSylow hidx)
-
 theorem nonempty_quotient_pCore_of_relIndex_eq_three' {P K : Subgroup G}
     (hsyl : IsSylowTwoOf P K) (h3 : P.relIndex K = 3)
     (hN : ¬ K ≤ Subgroup.normalizer (P : Set G)) :
@@ -86,19 +79,14 @@ theorem nonempty_quotient_pCore_of_relIndex_eq_three' {P K : Subgroup G}
     have hnorm : (P.subgroupOf K).Normal := heq ▸ Subgroup.normalCore_normal _
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hsyl.1).mp hnorm
   · have hcore : (P.subgroupOf K).normalCore = Open.pCore 2 ↥K :=
-      normalCore_eq_pCore' (A4.isPGroup_subgroupOf_of_le hsyl.1 hsyl.2.1) hsyl.2.2
+      EmptyFaithfulMultiple.normalCore_eq_pCore (A4.isPGroup_subgroupOf_of_le hsyl.1 hsyl.2.1) hsyl.2.2
     exact ⟨(QuotientGroup.quotientMulEquivOfEq hcore.symm).trans e⟩
-
-omit [Finite G] in
-theorem conjSubgroup_sup' (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g :=
-  Subgroup.map_sup _ _ _
 
 theorem isPGroup_conjSubgroup' {A : Subgroup G} (hA : IsPGroup 2 A) (g : G) :
     IsPGroup 2 (conjSubgroup A g) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hA
-  exact IsPGroup.of_card (n := n) (by rw [E3.card_conjSubgroup, hn])
+  exact IsPGroup.of_card (n := n) (by rw [S153E.card_conjSubgroup153, hn])
 
 theorem isSylowTwoOf_conjSubgroup' {P H : Subgroup G} (h : IsSylowTwoOf P H) (g : G) :
     IsSylowTwoOf (conjSubgroup P g) (conjSubgroup H g) := by
@@ -213,10 +201,10 @@ theorem sylow_of_inM_153 (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂
   have hTEG1 : TE153 T E ≤ G1_153 T Mc M E s := le_sup_right
   have hTEG0 : TE153 T E ≤ G0_153 T Mc M E s := hTEG1.trans le_sup_left
   have hTEM₀ : TE153 T E ≤ M₀ := hTEG0.trans hM₀.2
-  obtain ⟨S₀, hS₀, hTES₀⟩ := exists_isSylowTwoOf_ge' hTEM₀ hTEp
+  obtain ⟨S₀, hS₀, hTES₀⟩ := C2Push.exists_isSylowTwoOf_ge_of_isPGroup hTEM₀ hTEp
   have hlt : TE153 T E < S₀ :=
     lt_of_le_of_ne hTES₀ (fun h => hns (by rw [h]; exact hS₀))
-  obtain ⟨x, hxS₀, hxTE, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hS₀.2.1 hlt
+  obtain ⟨x, hxS₀, hxTE, hxN⟩ := exists_mem_normalizer_of_lt hS₀.2.1 hlt
   have hxM : x ∈ M := normalizer_TE_le c L r67 hxN
   set T₁ : Subgroup G := TE153 T E ⊔ Subgroup.zpowers x with hT₁
   have hT₁S₀ : T₁ ≤ S₀ := sup_le hTES₀ (Subgroup.zpowers_le.2 hxS₀)
@@ -393,7 +381,7 @@ theorem G1_eq_conj (r66 : Res15366B T Mc M V₁ V₂ E) (gl : GoldLine153 T V₁
     G1_153 T Mc M E s = conjSubgroup (YE153 Mc M E ⊔ TE153 T E) s := by
   have hTEs : conjSubgroup (TE153 T E) s = TE153 T E :=
     conjSubgroup_eq_iff_mem_normalizer.2 (T_le_normalizer_TE r66 gl.s_mem.1)
-  rw [conjSubgroup_sup', hTEs]
+  rw [LocalAnalysis.WeakClosure81.nineThree_conj_sup, hTEs]
 
 theorem isSylowTwoOf_TE_G1 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T M V₁ V₂ E)
     (r66 : Res15366B T Mc M V₁ V₂ E) (gl : GoldLine153 T V₁ E s) :
@@ -464,7 +452,7 @@ theorem triple_153 (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
     have := L.card_eq
     rw [le_bot_iff.mp hE, Subgroup.card_bot] at this
     omega
-  obtain ⟨M₀, hM₀, hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M₀, hM₀, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (pCoreOf 2 (G0_153 T Mc M E s) : Set G))
     ⟨pCoreOf 2 (G0_153 T Mc M E s), hne, pCoreOf_isPGroup 2 _, rfl⟩
   have hInM : InM (G0_153 T Mc M E s) M₀ := ⟨hM₀, (le_normalizer_pCoreOf 2 _).trans hle⟩

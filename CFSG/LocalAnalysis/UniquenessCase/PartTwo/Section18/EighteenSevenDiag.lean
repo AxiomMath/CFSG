@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwenty
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21j
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupAlmostSimple
 public import CFSG.LocalAnalysis.WeakClosure81.InFSqComponents
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -368,7 +369,7 @@ theorem fstar_imageBar2_of_normal {H K T : Subgroup G}
         intro y
         exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hzc (y : Bar2 H) y.2)
       have hc : Subgroup.center ↥C = ⊥ :=
-        CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hnabC
+        HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabC
       rw [hc] at hz'
       exact congrArg Subtype.val (Subgroup.mem_bot.mp hz')
     have hinj : Function.Injective
@@ -390,9 +391,9 @@ theorem fstar_imageBar2_of_normal {H K T : Subgroup G}
       Subgroup.normal_centralizer
     have hle : Subgroup.centralizer (C : Set (Bar2 H)) ≤
         pCoreOf 2 (⊤ : Subgroup (Bar2 H)) :=
-      CFSG.ClassicalGroups.PCoreSection.le_pCoreOf le_top
+      ASVolI.ChH.le_pCoreOf_of_isPGroup_normal le_top
         (fun x _ y hy => hnorm.conj_mem y hy x) h2
-    rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq, pCore_two_bar2_eq_bot] at hle
+    rw [ASVolI.burnsideB2d_pCoreOf_top, s13_pCore_bar_eq_bot] at hle
     exact le_bot_iff.mp hle
   have hFstar : Fstar (⊤ : Subgroup (Bar2 H)) = C := by
     refine CFSG.LocalAnalysis.WeakClosure81.fstar_eq_of_isSimpleGroup_of_centralizer_eq_bot
@@ -447,7 +448,7 @@ theorem inFSq_conjClosure_sup_of_components {D : Data G} {L : Subgroup G}
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr (hHM.trans hXNM)
   have hLXnorm : (L.subgroupOf X).Normal :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.component_normal_in_conjClosure hL
-  have hLX : L ≤ X := TwelveTwentyThree.le_conjClosure D.M L
+  have hLX : L ≤ X := InS3.Campbell340.le_conjClosure_self D.M L
   have hLH : L ≤ H := hLX.trans hXH
   have hLsub : CFSG.Open.IsSubnormal L H :=
     CFSG.Open.IsSubnormal.trans

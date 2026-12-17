@@ -11,17 +11,6 @@ namespace CFSG.FeitThompson
 
 open scoped commutatorElement
 
-theorem commutator_eq_closure_conjugates {G : Type*} [Group G] (A B : Subgroup G) :
-    ⁅A, B⁆ = Subgroup.closure {g | ∃ a ∈ A, ∃ b ∈ B, a⁻¹ * b⁻¹ * a * b = g} := by
-  rw [Subgroup.commutator_def]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, by group⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, by group⟩
-
 theorem isNilpotent_iff_exists_normal_central_series (X : Type*) [Group X] :
     Group.IsNilpotent X ↔ ∃ (r : ℕ) (S : ℕ → Subgroup X), S 0 = ⊥ ∧ S r = ⊤ ∧
       (∀ i, S i ≤ S (i + 1)) ∧ (∀ i, (S i).Normal) ∧

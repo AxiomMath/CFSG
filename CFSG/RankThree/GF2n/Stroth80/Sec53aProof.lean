@@ -83,8 +83,8 @@ theorem Ctx.img_vone_smul (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc 
       (AddSubgroup.mem_sup_right (hVK c v hv))
   intro c e he
   have hinf := quadModel_img_inf M₀ (S := (Q ⊓ QB B) ⊔ V) (T := (Q ⊓ QB C) ⊔ V)
-    (sec39_Z_le_Vt.trans (le_sup_right : V ≤ (Q ⊓ QB B) ⊔ V))
-    (sec39_Z_le_Vt.trans (le_sup_right : V ≤ (Q ⊓ QB C) ⊔ V))
+    (aux_Z_le_Vt.trans (le_sup_right : V ≤ (Q ⊓ QB B) ⊔ V))
+    (aux_Z_le_Vt.trans (le_sup_right : V ≤ (Q ⊓ QB C) ⊔ V))
     (sup_le hA1Q hVQ) (sup_le hA2Q hVQ)
   rw [Vone, hinf] at he ⊢
   exact ⟨hS1 c e he.1, hS2 c e he.2⟩

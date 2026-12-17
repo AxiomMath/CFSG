@@ -4,31 +4,13 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bActor
 public import CFSG.Quasithin.Background.C124FStar
+import CFSG.Shared.Open.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531
 
 open CFSG.Quasithin CFSG.HardMathSupport.Cooperstein.Coordinator CFSG.HardMathSupport.Meierfrankenfeld
-
-theorem isCatalogGroup_centerQuotient' {X : Type*} [Group X]
-    (hX : CFSG.Open.IsKGroup X) {K : Subgroup X} (hK : CFSG.IsQuasisimple ↥K) :
-    CFSG.Open.IsCatalogGroup (↥K ⧸ Subgroup.center ↥K) := by
-  have heq : ((Subgroup.center ↥K).map K.subtype).subgroupOf K = Subgroup.center ↥K :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-  have hle : (Subgroup.center ↥K).map K.subtype ≤ K := Subgroup.map_subtype_le _
-  have hnorm : (((Subgroup.center ↥K).map K.subtype).subgroupOf K).Normal := by
-    rw [heq]; infer_instance
-  let e0 : ↥K ⧸ ((Subgroup.center ↥K).map K.subtype).subgroupOf K ≃* ↥K ⧸ Subgroup.center ↥K :=
-    QuotientGroup.quotientMulEquivOfEq heq
-  have hsimple : IsSimpleGroup (↥K ⧸ ((Subgroup.center ↥K).map K.subtype).subgroupOf K) :=
-    haveI := hK.2.1
-    e0.isSimpleGroup
-  have hnab : ∃ a b : ↥K ⧸ ((Subgroup.center ↥K).map K.subtype).subgroupOf K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hK.2.2
-    exact ⟨e0.symm a, e0.symm b, fun h => hab (by simpa using congrArg e0 h)⟩
-  obtain ⟨i, ⟨e⟩⟩ := hX K ((Subgroup.center ↥K).map K.subtype) hle hsimple hnab
-  exact ⟨i, ⟨e0.symm.trans e⟩⟩
 
 theorem ffConclusion_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     (h : FFConclusion Y) : FFConclusion Y' := by
@@ -77,7 +59,7 @@ theorem ffConclusion_of_component (hFF : FFModuleTheorem) (X : Type) [Group X] [
   obtain ⟨V, _, _, f, E, hV, hf0, hirr, hEN, hE0, hEel, -, hoff⟩ :=
     GeneralFF.componentSectionProp X W ρ hρ hO2 A hAel hAbest K hKc hKA
   have hKq : CFSG.IsQuasisimple ↥K := ((CFSG.isComponent_iff_open K).mpr hKc).1
-  obtain ⟨hLq, ⟨e⟩⟩ := CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hKq f hf0
+  obtain ⟨hLq, ⟨e⟩⟩ := QuasithinUnique.Setup.Family.quasisimple_range_centerQuotientEquiv hKq f hf0
   set L := f.range with hL
   set H : Subgroup (MulAut V) := L ⊔ E with hH
   have hLH : L ≤ H := le_sup_left
@@ -125,7 +107,7 @@ theorem ffConclusion_of_component (hFF : FFModuleTheorem) (X : Type) [Group X] [
     exact hNorm2 N hNn hN2
   have hF : CFSG.Open.quasithinGenFitting H = L := by
     refine C124.quasithinGenFitting_eq_of_two_group_quot hLH (fun y hy l hl =>
-      (Subgroup.mem_normalizer_iff.mp (hHN hy) l).mp hl) (.inl (B1Red.isQuasisimple_to_open hLq))
+      (Subgroup.mem_normalizer_iff.mp (hHN hy) l).mp hl) (.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq))
       (fun y hy => ?_) hpCoreOf
     have hmem : y ∈ ((L ⊔ E : Subgroup (MulAut V)) : Set (MulAut V)) := hy
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L E hEN] at hmem

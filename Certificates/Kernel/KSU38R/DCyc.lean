@@ -75,9 +75,6 @@ theorem eMul_lt8 (x y : ℕ) : fk8.eMul x y < fk8.p * fk8.p := by
   unfold FK.eMul
   exact FK.pack_lt (fk8_sound.add_lt _ _) (fk8_sound.add_lt _ _)
 
-theorem mEq_refl (A : M3 ℕ) : mEq A A = true := by
-  simp only [mEq, Nat.beq_refl, Bool.and_self]
-
 theorem commModN_of (A B : M3 ℕ) (h : commModD A B = true) : commModN A B = true := by
   obtain ⟨n, hn, he⟩ := List.any_eq_true.1 h
   refine List.any_eq_true.2 ⟨n, hn, ?_⟩
@@ -93,11 +90,11 @@ theorem commModN_of (A B : M3 ℕ) (h : commModD A B = true) : commModN A B = tr
       (i l6 (eMul_lt8 _ _) (congrArg M3.a20 e)) (i l7 (eMul_lt8 _ _) (congrArg M3.a21 e))
       (i l8 (eMul_lt8 _ _) (congrArg M3.a22 e))
   rw [hX]
-  exact mEq_refl _
+  exact CFSG.KC.F4T.mEq_self _
 
 theorem proptoD_of (A B : M3 ℕ) (h : proptoN A B = true) : proptoD A B = true := by
   obtain ⟨n, hn, he⟩ := List.any_eq_true.1 h
-  exact List.any_eq_true.2 ⟨n, hn, decide_eq_true (congrArg toQ (FK.mEq_sound he))⟩
+  exact List.any_eq_true.2 ⟨n, hn, decide_eq_true (congrArg toQ (CFSG.KC.F4T.mEq_eq he))⟩
 
 theorem m3_mul_assoc (a b c : M3 Q8) : a * b * c = a * (b * c) := by
   simp only [M3.mul_def, M3.mk.injEq]
@@ -137,7 +134,7 @@ theorem ncommN_sound {A B : M3 ℕ} (h : ncommN A B = true) : commModD A B = fal
   · rfl
   · exfalso
     obtain ⟨n, hn64, he⟩ := List.any_eq_true.1 (commModN_of A B e)
-    have hd := congrArg (fun M => (toQ M).det) (FK.mEq_sound he)
+    have hd := congrArg (fun M => (toQ M).det) (CFSG.KC.F4T.mEq_eq he)
     simp only [toQ_mMul, toQ_mSmul, m3_det_mul, m3_det_smul] at hd
     have hab : (toQ A).det * (toQ B).det ≠ 0 := mul_ne_zero (toQ_det_ne hA) (toQ_det_ne hB)
     have hc : FK.dec fk8 GF8.ofNat' n ^ 3 = 1 := by
@@ -265,10 +262,10 @@ theorem dN_of (h : dN2 = true) : dN = true := by
   have h1 := dCheckOneN_of _ h
   have hde : toQ (matN [1, 0, 0, 0, 1, 0, 0, 0, 8]) * toQ (matN [1, 0, 0, 0, 1, 0, 0, 0, 8]) =
       toQ (matN [1, 0, 0, 0, 1, 0, 0, 0, 9]) :=
-    (toQ_mMul _ _).symm.trans (congrArg toQ (FK.mEq_sound (by decide +kernel)))
+    (toQ_mMul _ _).symm.trans (congrArg toQ (CFSG.KC.F4T.mEq_eq (by decide +kernel)))
   have hed : toQ (matN [1, 0, 0, 0, 1, 0, 0, 0, 9]) * toQ (matN [1, 0, 0, 0, 1, 0, 0, 0, 9]) =
       toQ (matN [1, 0, 0, 0, 1, 0, 0, 0, 8]) :=
-    (toQ_mMul _ _).symm.trans (congrArg toQ (FK.mEq_sound (by decide +kernel)))
+    (toQ_mMul _ _).symm.trans (congrArg toQ (CFSG.KC.F4T.mEq_eq (by decide +kernel)))
   have h2 := dCheckOne_sq hde hed (by rw [dCheckOne_eq]; exact h1)
   rw [dCheckOne_eq] at h2
   unfold dN

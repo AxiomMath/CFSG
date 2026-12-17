@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.RonanH44Sig
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 public import CFSG.Quasithin.Background.HFL3Par
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -56,7 +58,7 @@ theorem mul_conjM_eq_one (hK : Nat.card K = (2 ^ n) ^ 2) {A : GL (Fin 3) K}
     rw [hd', hcA, Matrix.smul_mul, hAi] at h1
     have h2 := congrFun (congrFun h1 0) 0
     simpa [conjM] using h2
-  have hd1 : d = 1 := eq_one_of_sq_eq_one (by rw [hdb] at hdd; exact hdd)
+  have hd1 : d = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [hdb] at hdd; exact hdd)
   rw [hd1, one_smul] at hd'
   exact hd'
 

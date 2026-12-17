@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MElem
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MFacts
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3Inputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_2
 
 public section
 
@@ -42,23 +45,23 @@ include S
 
 theorem coprimeX : Nat.Coprime 3 (Nat.card X) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := m42_Opp_coprime 3 (Cen e ⊓ Cen β)
+  have := L14.Opp_coprime 3 (Cen e ⊓ Cen β)
   rwa [S.Xe] at this
 
 theorem X_le_e : X ≤ Cen e ⊓ Cen β := by
-  have := m42_Opp_le 3 (Cen e ⊓ Cen β)
+  have := L14.Opp_le 3 (Cen e ⊓ Cen β)
   rwa [S.Xe] at this
 
 theorem X_le_f : X ≤ Cen f ⊓ Cen β := by
-  have := m42_Opp_le 3 (Cen f ⊓ Cen β)
+  have := L14.Opp_le 3 (Cen f ⊓ Cen β)
   rwa [S.Xf] at this
 
 theorem Λ_le : Λ ≤ H ⊓ Cen e := by
-  have := m42_Lay_le (H ⊓ Cen e)
+  have := lay_le (H ⊓ Cen e)
   rwa [← S.Λdef] at this
 
 theorem Δ_le : Δ ≤ H ⊓ Cen f := by
-  have := m42_Lay_le (H ⊓ Cen f)
+  have := lay_le (H ⊓ Cen f)
   rwa [← S.Δdef] at this
 
 theorem Λ_le_Y : Λ ≤ Cen e ⊓ Cen β := fun _x hx =>
@@ -76,8 +79,8 @@ theorem norm_H {g : G} (hg : g ∈ Cen β) : ∀ m, m ∈ H ↔ g * m * g⁻¹ �
 theorem fwd_HCen {x g : G} (hg : g ∈ Cen β) (hgx : g ∈ Cen x) {m : G} (hm : m ∈ H ⊓ Cen x) :
     g * m * g⁻¹ ∈ H ⊓ Cen x := by
   refine ⟨S.Hnorm g hg m hm.1, m42_mem_cen ?_⟩
-  have hxg : Commute x g := m42_cen_comm hgx
-  have hxm : Commute x m := m42_cen_comm hm.2
+  have hxg : Commute x g := cen_comm hgx
+  have hxm : Commute x m := cen_comm hm.2
   exact ((hxg.mul_right hxm).mul_right hxg.inv_right).eq
 
 theorem norm_HCen {x g : G} (hg : g ∈ Cen β) (hgx : g ∈ Cen x) :
@@ -128,19 +131,19 @@ theorem comm_ΔX : ∀ d ∈ Δ, ∀ x ∈ X, d * x = x * d := by
 theorem H0_cen_le_X {z : G} (hz : z ∈ Opp 3 H) (hzf : z ∈ Cen f) : z ∈ X := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hN : Opp 3 H ⊓ Cen f ≤ Opp 3 (Cen f ⊓ Cen β) := by
-    refine m42_le_Opp (p := 3) (fun n hn => ⟨hn.2, S.cenβ (m42_Opp_le 3 H hn.1)⟩) ?_ ?_
+    refine m42_le_Opp (p := 3) (fun n hn => ⟨hn.2, S.cenβ (L14.Opp_le 3 H hn.1)⟩) ?_ ?_
     · intro h hh n hn
       refine ⟨m42_Opp_conj_mem_of_normalizes (S.norm_H hh.2) hn.1, m42_mem_cen ?_⟩
-      have hc : Commute f h := m42_cen_comm hh.1
-      have hc2 : Commute f n := m42_cen_comm hn.2
+      have hc : Commute f h := cen_comm hh.1
+      have hc2 : Commute f n := cen_comm hn.2
       exact ((hc.mul_right hc2).mul_right hc.inv_right).eq
-    · exact (m42_Opp_coprime 3 H).coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
+    · exact (L14.Opp_coprime 3 H).coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
   rw [← S.Xf]
   exact hN ⟨hz, hzf⟩
 
 theorem H0_le_cenΛ (hN : FF79LemmaN) : Opp 3 H ≤ CenS Λ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine hN G (Opp 3 H) Λ f (S.kgn _ (m42_Opp_le 3 H)) S.Λiso ?_ (m42_Opp_coprime 3 H)
+  refine hN G (Opp 3 H) Λ f (S.kgn _ (L14.Opp_le 3 H)) S.Λiso ?_ (L14.Opp_coprime 3 H)
     S.f_Λ S.ord_f ?_
   · intro l hl
     exact m42_Opp_normalizes 3 H (S.Λ_le hl).1
@@ -149,7 +152,7 @@ theorem H0_le_cenΛ (hN : FF79LemmaN) : Opp 3 H ≤ CenS Λ := by
     exact m42_mem_cenS fun l hl => S.comm_ΛX l hl z hzX
 
 theorem H0_le_X (hN : FF79LemmaN) : Opp 3 H ≤ X := fun _z hz =>
-  S.H0_cen_le_X hz (m42_mem_cen (m42_cenS_comm (S.H0_le_cenΛ hN hz) S.f_Λ))
+  S.H0_cen_le_X hz (m42_mem_cen (FF81.S36.t₀_comm (S.H0_le_cenΛ hN hz) S.f_Λ))
 
 theorem comm_Δ_H0 (hN : FF79LemmaN) : ∀ d ∈ Δ, ∀ z ∈ Opp 3 H, d * z = z * d :=
   fun d hd z hz => S.comm_ΔX d hd z (S.H0_le_X hN hz)
@@ -170,7 +173,7 @@ theorem no_conj : ¬ ∃ g ∈ H, conjBy g (Subgroup.zpowers e) = Subgroup.zpowe
   have hmem : g * e * g⁻¹ ∈ Subgroup.zpowers f := by
     rw [← h1]; exact Subgroup.mem_zpowers _
   have hcen : Cen (g * e * g⁻¹) = Cen f :=
-    m42_cen_eq_of_mem_zpowers (by rw [m42_orderOf_conj, S.ord_e]) S.ord_f hmem
+    m42_cen_eq_of_mem_zpowers (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, S.ord_e]) S.ord_f hmem
   have hL := m42_Lay_map (MulAut.conj g) (H ⊓ Cen e)
   rw [m42_map_HCen hg e, hcen, ← S.Λdef, ← S.Δdef] at hL
   have hc : Nat.card (Λ.map (MulAut.conj g).toMonoidHom) = Nat.card Λ :=
@@ -215,7 +218,7 @@ theorem Δ_sup_H0 (hQ : FF84.LemmaQ) :
   have hg : (g : G) ∈ H ⊓ Cen f := hHC ▸ g.2
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   rw [S.Δdef] at hn ⊢
-  exact m42_Lay_conj_mem hg hn
+  exact lay_conj_mem hg hn
 
 end M42Sit
 

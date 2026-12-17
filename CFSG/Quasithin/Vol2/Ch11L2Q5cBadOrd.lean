@@ -3,18 +3,15 @@ module
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cF4Ord
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cSzFF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
-
-theorem ordA_two_eq_formula (q : ℕ) :
-    ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold ordA
-  rw [show 2 * (2 + 1) / 2 = 3 by rfl, show Finset.Icc 2 (2 + 1) = {2, 3} by rfl,
-    Finset.prod_pair (by norm_num)]
 
 theorem lt_ordA_two {k : ℕ} (hk : 3 ≤ k) : 20160 < ordA 2 (2 ^ k) := by
   rw [ordA_two_eq_formula]
@@ -77,7 +74,7 @@ theorem ordA_one_ne_ordA_two {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) :
     (profile_ordA (n := 1) le_rfl hn).two
   obtain ⟨r', hr', h2⟩ : ∃ r, Odd r ∧ ordA 2 (2 ^ k) = 2 ^ (k * 3) * r :=
     (profile_ordA (n := 2) (by norm_num) (by omega)).two
-  have hN : n * 1 = k * 3 := eq_of_two_pow_mul_odd hr hr' (h1.symm.trans (heq.trans h2))
+  have hN : n * 1 = k * 3 := eq_of_pow_mul_odd hr hr' (h1.symm.trans (heq.trans h2))
   have hn3 : n = 3 * k := by omega
   obtain ⟨p, hp⟩ := exists_isPrimitivePrimeDivisor (k := n * 2) (by omega) (by omega)
   have hp1 : p ∣ ordA 1 (2 ^ n) := prim_dvd_ordA (m := 1) (i := 2) hn le_rfl le_rfl hp
@@ -95,7 +92,7 @@ theorem ordA_one_ne_ordSuzuki {n f : ℕ} (hn : 1 ≤ n) (hf : Odd f) :
   obtain ⟨a, rfl⟩ := hf
   apply not_three_dvd_ordSuzuki_odd a
   rw [← heq, ordA_one_two_pow_eq hn]
-  exact Dvd.dvd.mul_left (three_dvd_two_pow_sq_sub_one n) _
+  exact Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
 
 theorem not_a312Out_of_isPSL3 {Y : Type} [Group Y] {k : ℕ}
     (hk : 3 ≤ k) (hY : IsPSL 3 2 k Y) : ¬ A312Out Y := by
@@ -114,10 +111,10 @@ theorem not_a312Out_of_isPSL3 {Y : Type} [Group Y] {k : ℕ}
     exact not_three_dvd_ordSuzuki_odd a (hcf ▸ three_dvd_card_isPSL3 hY)
   · exact false_of_isPSL3_of_card (by omega) hY hp hp2 h
   · rw [hc, hr', show (443520 : ℕ) = 2 ^ 7 * 3465 by norm_num] at h
-    have := eq_of_two_pow_mul_odd hr ⟨1732, by norm_num⟩ h
+    have := eq_of_pow_mul_odd hr ⟨1732, by norm_num⟩ h
     omega
   · rw [hc, hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num] at h
-    have := eq_of_two_pow_mul_odd hr ⟨119542, by norm_num⟩ h
+    have := eq_of_pow_mul_odd hr ⟨119542, by norm_num⟩ h
     omega
 
 theorem not_a312Out_of_isPSp4 {Y : Type} [Group Y] {k : ℕ}
@@ -136,10 +133,10 @@ theorem not_a312Out_of_isPSp4 {Y : Type} [Group Y] {k : ℕ}
     exact ordSuzuki_ne_ordBC_two hodd (by omega) (hcf.symm.trans hc)
   · exact false_of_isPSp4_of_card hk hY hp hp2 h
   · rw [hc, hr', show (443520 : ℕ) = 2 ^ 7 * 3465 by norm_num] at h
-    have := eq_of_two_pow_mul_odd hr ⟨1732, by norm_num⟩ h
+    have := eq_of_pow_mul_odd hr ⟨1732, by norm_num⟩ h
     omega
   · rw [hc, hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num] at h
-    have := eq_of_two_pow_mul_odd hr ⟨119542, by norm_num⟩ h
+    have := eq_of_pow_mul_odd hr ⟨119542, by norm_num⟩ h
     omega
 
 theorem card_l2BadType_ne_m24 {Y : Type} [Group Y] {k : ℕ}
@@ -147,11 +144,11 @@ theorem card_l2BadType_ne_m24 {Y : Type} [Group Y] {k : ℕ}
   have h239 : Odd 239085 := ⟨119542, by norm_num⟩
   rcases hY with h | h | h | h
   · intro he
-    exact not_three_dvd_card_isSz h (by rw [he]; norm_num)
+    exact H13.A6.SzCase.not_three_dvd_of_isSz h (by rw [he]; norm_num)
   · obtain ⟨r, hr, hr'⟩ := exists_odd_ordTwistedA_two (k := k) (by omega)
     rw [card_isPSU3 h, hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num]
     intro he
-    have := eq_of_two_pow_mul_odd hr h239 he
+    have := eq_of_pow_mul_odd hr h239 he
     omega
   · have hc : Nat.card Y = ordA 2 (2 ^ k) :=
       (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
@@ -159,7 +156,7 @@ theorem card_l2BadType_ne_m24 {Y : Type} [Group Y] {k : ℕ}
       (profile_ordA (n := 2) (by norm_num) (by omega)).two
     rw [hc, hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num]
     intro he
-    have := eq_of_two_pow_mul_odd hr h239 he
+    have := eq_of_pow_mul_odd hr h239 he
     omega
   · have hc : Nat.card Y = ordBC 2 (2 ^ k) :=
       (CFSG.Timmesfeld.card_statedClassicalModel_two (isPSp4_of_isSp4Prime hk h)).2.2.1 rfl
@@ -167,7 +164,7 @@ theorem card_l2BadType_ne_m24 {Y : Type} [Group Y] {k : ℕ}
       (profile_ordBC (n := 2) (by omega)).two
     rw [hc, hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num]
     intro he
-    have := eq_of_two_pow_mul_odd hr h239 he
+    have := eq_of_pow_mul_odd hr h239 he
     omega
 
 theorem card_l2BadType_ne_psl2 {Y : Type} [Group Y] {k m : ℕ}
@@ -191,11 +188,11 @@ theorem ordTwistedF4_ne_m24 {f : ℕ} (hf : 1 ≤ f) : ordTwistedF4 (2 ^ f) ≠ 
   obtain ⟨r, hr, hr'⟩ := (profile_ordTwistedF4 hf).two
   rw [hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num]
   intro he
-  have := eq_of_two_pow_mul_odd hr ⟨119542, by norm_num⟩ he
+  have := eq_of_pow_mul_odd hr ⟨119542, by norm_num⟩ he
   omega
 
 theorem not_ordA_one_dvd_m23 {m : ℕ} (hm : 2 ≤ m) : ¬ ordA 1 (2 ^ (2 * m)) ∣ 10200960 := by
-  rw [ordA_one_two_pow_eq (n := 2 * m) (by omega),
+  rw [ordA_one_two_pow_eq (f := 2 * m) (by omega),
     show (10200960 : ℕ) = 2 ^ 7 * 79695 by norm_num]
   intro h
   have h2 : 2 ^ (2 * m) ∣ 2 ^ 7 * 79695 := (dvd_mul_right _ _).trans h

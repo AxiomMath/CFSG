@@ -107,12 +107,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
 
-theorem conjD_one {L V : Subgroup G} {n : ℕ} (D : NatL2Data L V n) (w : Fin 2 → D.K) :
-    D.conj 1 w = w := by
-  change Additive.ofMul (D.E (conjAct V 1 (D.E.symm (Additive.toMul w)))) = w
-  rw [map_one, MulAut.one_apply, MulEquiv.apply_symm_apply]
-  rfl
-
 theorem conjD_mul_inv {L V : Subgroup G} {n : ℕ} (D : NatL2Data L V n)
     (g : Subgroup.normalizer (V : Set G)) (w : Fin 2 → D.K) :
     D.conj g (D.conj g⁻¹ w) = w := by
@@ -143,7 +137,7 @@ theorem mem_centralizer_of_conj_triv {L V : Subgroup G} {n : ℕ} (D : NatL2Data
   rw [hc] at key
   have h1 := D.E.injective (Multiplicative.toAdd.injective key)
   have h2 := congrArg (fun x : ↥V => (x : G)) h1
-  simp only [conjAct_apply_coe'] at h2
+  simp only [AutOn.coe_conjAct_apply] at h2
   calc (v : G) * (c : G) = ((c : G) * v * (c : G)⁻¹) * c := by rw [← h2]
     _ = c * v := by group
 
@@ -235,7 +229,7 @@ theorem comm_mem_kuV2_of_V (h : KuHyp G T M H P z) {r : G} (hr : r ∈ kuR T M)
     (h.fixed_vec_ne w0 hw0)
   let u : ↥(pCoreOf 2 M) := conjAct (pCoreOf 2 M) ⟨r, hrN⟩ v * v⁻¹
   have hu : (u : G) = r * (v : G) * r⁻¹ * (v : G)⁻¹ := by
-    simp [u, conjAct_apply_coe', mul_assoc]
+    simp [u, AutOn.coe_conjAct_apply, mul_assoc]
   have hE : Multiplicative.toAdd (h.mNat.data.E u) =
       (A : Matrix (Fin 2) (Fin 2) h.mNat.data.K).mulVec x - x := by
     have h1 := h.mNat.data.conj_apply ⟨r, hrN⟩ v

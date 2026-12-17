@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallO8mPerp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallO8mCurtis
 import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareSpinMinus
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -61,7 +64,7 @@ theorem mul_conj_eq {G : Type*} [Group G] (ρ : Representation (ZMod 2) G W)
     rw [← mul_apply_eq_comp, ha]
     rfl
   ext w
-  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap]
   rw [heq, haa, map_mul, mul_apply_eq_comp]
 
 @[expose] noncomputable def repEquiv {G : Type*} [Group G] (ρ : Representation (ZMod 2) G W)
@@ -402,12 +405,6 @@ theorem longL'_eq_range :
     · exact Subgroup.mem_sup_right ⟨.ofAdd a,
         ((minusFrame 4 b c).longSL2_lowerSL2 zero_ne_one' true true a).symm⟩
 
-theorem center_eq_bot_of_ne {A : Type*} [Group A] [IsSimpleGroup A] {x y : A}
-    (hxy : x * y ≠ y * x) : Subgroup.center A = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center A) with h | h
-  · exact h
-  · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top x) y).symm hxy
-
 theorem upperSL2_mul_lowerSL2_ne [CharP K 2] :
     upperSL2 (1 : K) * lowerSL2 1 ≠ lowerSL2 1 * upperSL2 1 := by
   intro h
@@ -582,7 +579,7 @@ theorem eq_one_of_fix {r : Vm 4 K ≃ₗ[K] Vm 4 K}
   rw [show (Pi.single x a : Vm 4 K) = a • Pi.single x 1 by
     funext y
     by_cases h : y = x <;> simp [h]]
-  simp only [LinearEquiv.coe_coe, map_smul, FunLike.coe_one_eq_id, id_eq]
+  simp only [LinearEquiv.coe_toLinearMap, map_smul, FunLike.coe_one_eq_id, id_eq]
   congr 1
   rcases x with m | m | t
   · exact hf m true
@@ -654,19 +651,19 @@ theorem eq_one_of_commute_rep {G W : Type*} [Group G] [AddCommGroup W] [Module (
     rw [map_sub, haa]
     rw [show w - a w - (a w - w) = (w + w) - (a w + a w) by abel, hadd, hadd, sub_zero]
   rcases hirr (LinearMap.ker (a.toLinearMap - 1)) (fun g w hw => by
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
       one_apply_eq_self] at hw ⊢
     rw [hc, ← map_sub, hw, map_zero]) with h | h
   · ext w
     have hmem : a w - w ∈ LinearMap.ker (a.toLinearMap - 1) := by
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
         one_apply_eq_self]
       exact hφ w
     rw [h, Submodule.mem_bot] at hmem
     exact sub_eq_zero.mp hmem
   · ext w
     have hmem : w ∈ LinearMap.ker (a.toLinearMap - 1) := h ▸ Submodule.mem_top
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
       one_apply_eq_self] at hmem
     exact sub_eq_zero.mp hmem
 

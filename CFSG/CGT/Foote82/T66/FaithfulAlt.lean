@@ -5,6 +5,9 @@ import CFSG.HardMathSupport.Cooperstein.Coordinator.AltCocycle
 import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 import CFSG.RankThree.PartTwo.Sec19.SimsItem316SmallModels
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 
@@ -16,15 +19,6 @@ open CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo CFSG.QuasithinUnique Eq
 open CFSG.HardMathSupport.Cooperstein.Coordinator
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 open CFSG.LocalAnalysis.ComponentInitial
-
-private theorem zmod2_add_self' (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
-private theorem zmod2_eq_add_add' (a b : ZMod 2) : a = b + (a + b) := by
-  revert a b; decide
-
-private theorem perm_inv_apply_self' {α : Type*} (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
 
 theorem alt_hom_eq_one {α : Type*} [Fintype α] [DecidableEq α]
     (ψ : alternatingGroup α →* Multiplicative (ZMod 2)) (g : alternatingGroup α) : ψ g = 1 := by
@@ -70,9 +64,9 @@ theorem cocycle_apply_fixed_eq_zero' {N : ℕ} {k j : Fin N}
       simp only [map_mul, Subgroup.coe_mul]
       rw [hd _ (SetLike.coe_mem _) (hfix g k hks) _ (SetLike.coe_mem _) (hfix g' k hks), hfix' g]
       rfl
-  have hsupp : σ.support ⊆ s := by
+  have hsupp : σ.supportFinset ⊆ s := by
     intro i hi
-    rw [Perm.mem_support] at hi
+    rw [Perm.mem_supportFinset_iff] at hi
     simp only [hs, Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun h => hi (by rw [h]; exact hσk), fun h => hi (by rw [h]; exact hσj)⟩
   obtain ⟨g, hg⟩ := (alternatingGroup.mem_range_ofSubtype_iff s ⟨σ, hσ⟩).2 hsupp
@@ -96,9 +90,9 @@ theorem exists_cobound_stab {N : ℕ} (hN : 5 ≤ N) (k : Fin N)
     have htA : a⁻¹ * b ∈ alternatingGroup (Fin N) := mul_mem (inv_mem ha) hb
     have hak' : a⁻¹ k = k := by rw [Perm.inv_eq_iff_eq, hak]
     have htk : (a⁻¹ * b) k = k := by rw [Perm.mul_apply, hbk, hak']
-    have htj : (a⁻¹ * b) j = j := by rw [Perm.mul_apply, ← hab, perm_inv_apply_self']
+    have htj : (a⁻¹ * b) j = j := by rw [Perm.mul_apply, ← hab, pinv_apply_self]
     have h := hd a ha hak (a⁻¹ * b) htA htk (b j)
-    rw [mul_inv_cancel_left, ← hab, perm_inv_apply_self',
+    rw [mul_inv_cancel_left, ← hab, pinv_apply_self,
       cocycle_apply_fixed_eq_zero' d hd htA htk htj, add_zero] at h
     rw [← hab]
     exact h
@@ -114,7 +108,7 @@ theorem exists_cobound_stab {N : ℕ} (hN : 5 ≤ N) (k : Fin N)
   refine ⟨x, fun g hg hgk i => ?_⟩
   have hgk' : g⁻¹ k = k := by rw [Perm.inv_eq_iff_eq, hgk]
   by_cases hik : i = k
-  · rw [hik, hgk', cocycle_apply_fixed_eq_zero' d hd hg hgk hgk, zmod2_add_self']
+  · rw [hik, hgk', cocycle_apply_fixed_eq_zero' d hd hg hgk hgk, two_add_self]
   obtain ⟨a, ha, hak, haj⟩ := exists_alt_fix_apply_eq hN hj hik
   have hb : g⁻¹ * a ∈ alternatingGroup (Fin N) := mul_mem (inv_mem hg) ha
   have hbk : (g⁻¹ * a) k = k := by rw [Perm.mul_apply, hak, hgk']
@@ -125,7 +119,7 @@ theorem exists_cobound_stab {N : ℕ} (hN : 5 ≤ N) (k : Fin N)
   rw [Perm.mul_apply, haj] at h2
   rw [haj] at h1
   rw [h2, h1, h3]
-  exact zmod2_eq_add_add' _ _
+  exact zmod2_cancel _ _
 
 private theorem exists_altHeart_cobound {N : ℕ} (k : Fin N) (x : Fin N → ZMod 2) :
     ∃ m : altHeart N, ∀ g : Perm (Fin N), g k = k → ∀ i,
@@ -150,14 +144,14 @@ private theorem exists_altHeart_cobound {N : ℕ} (k : Fin N) (x : Fin N → ZMo
       rw [h, Perm.inv_eq_iff_eq, hgk]
   have hzk : z k = t := by
     show x k + x k + (if k = k then t else 0) = t
-    rw [ite_eq_left rfl, zmod2_add_self', zero_add]
+    rw [ite_eq_left rfl, two_add_self, zero_add]
   have hzj : ∀ j, j ≠ k → z j = x j + x k := fun j hj => by
     show x j + x k + (if j = k then t else 0) = x j + x k
     rw [ite_eq_right hj, add_zero]
   show z (g⁻¹ i) - z k + (z i - z k) = x (g⁻¹ i) + x i
   by_cases hik : i = k
   · have hik' : g⁻¹ i = k := hgi.2 hik
-    rw [hik', hik, sub_self, add_zero, zmod2_add_self']
+    rw [hik', hik, sub_self, add_zero, two_add_self]
   · have hik' : g⁻¹ i ≠ k := fun h => hik (hgi.1 h)
     rw [hzj _ hik', hzj _ hik, hzk]
     have h2 : ∀ a b c u : ZMod 2, a + c - u + (b + c - u) = a + b := by decide
@@ -190,11 +184,11 @@ theorem stab_le_commutator {N : ℕ} (hN : 6 ≤ N) (k : Fin N) :
   have hcomm : commutator (alternatingGroup s) = ⊤ := commutator_alternatingGroup_eq_top hcard
   intro σ hσ
   have hσk : (σ : Perm (Fin N)) k = k := hσ
-  have hsupp : (σ : Perm (Fin N)).support ⊆ s := by
+  have hsupp : (σ : Perm (Fin N)).supportFinset ⊆ s := by
     intro i hi
     rw [hs, Finset.mem_compl, Finset.mem_singleton]
     rintro rfl
-    exact (Perm.mem_support.1 hi) hσk
+    exact (Perm.mem_supportFinset_iff.1 hi) hσk
   have hσr := (alternatingGroup.mem_range_ofSubtype_iff s σ).2 hsupp
   rw [MonoidHom.range_eq_map, ← hcomm, commutator_def, Subgroup.map_commutator] at hσr
   have hle : (⊤ : Subgroup (alternatingGroup s)).map (alternatingGroup.ofSubtype s) ≤ S := by
@@ -371,21 +365,5 @@ theorem faithfulTildeV_of_alt [Finite V] {L : Subgroup (GLV V)}
   have hmem : (⟨ℓ, hℓ⟩ : ↥L) ∈ α.ker := MonoidHom.mem_ker.2 (Subtype.ext hσ)
   rw [hbot] at hmem
   exact congrArg Subtype.val ((Subgroup.mem_bot).1 hmem)
-
-theorem isAltNaturalModule_of_omegaPlus_three {L : Subgroup (GLV V)}
-    (h : IsOmegaPlusModule L 3) : IsAltNaturalModule L 8 := by
-  obtain ⟨φ, ψ, hψ⟩ := CFSG.RankThree.PartTwo.Sec19.SimsItem316Small.omegaPlusTwo_three_model
-  obtain ⟨α, hα, β, hβ, hβk, hR⟩ := h
-  refine ⟨(φ : ↥(omegaPlusTwo 3) →* alternatingGroup (Fin 8)).comp α, φ.surjective.comp hα,
-    ψ.toAddMonoidHom.comp β, ψ.surjective.comp hβ, ?_, fun ℓ w w' hw x hx => ?_⟩
-  · rw [← hβk]
-    ext w
-    simp only [AddMonoidHom.mem_ker, AddMonoidHom.coe_comp, Function.comp_apply,
-      AddEquiv.coe_toAddMonoidHom, AddEquiv.map_eq_zero_iff]
-  · have h1 := hR ℓ w w' hw
-    simp only [AddMonoidHom.coe_comp, Function.comp_apply, AddEquiv.coe_toAddMonoidHom,
-      MonoidHom.coe_comp, _root_.MonoidHom.coe_ofClass] at hx ⊢
-    rw [h1]
-    exact hψ (α ℓ) (β w) x hx
 
 end CFSG.CGT.Foote82.L13Aux

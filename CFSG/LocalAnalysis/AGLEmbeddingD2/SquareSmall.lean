@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeG2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -84,7 +85,7 @@ theorem isCyclic_of_isPGroup_three_sl2' {F : Type} [Field F] [Finite F] [CharP F
         omega
       omega
     have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 6 := by
-      rw [card_sl2, Nat.card_eq_fintype_card, hf, hf1]
+      rw [card_specialLinearGroup_two, Nat.card_eq_fintype_card, hf, hf1]
       norm_num
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hP
     have hdvd : 3 ^ k ∣ 6 := hk ▸ hcard ▸ Subgroup.card_subgroup_dvd_card P

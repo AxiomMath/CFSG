@@ -4,7 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAM2
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AR2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAD
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAG
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abT2e
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -61,14 +63,14 @@ theorem conj_mem_centralizer {R' : Subgroup X} {g c : X} (hgR : ∀ τ ∈ R', g
 
 theorem S₁_le_normalizer_C : H.G.D₁.S₁ ≤ normalizer (centralizer (H.R : Set X) : Set X) := by
   intro s hs
-  refine mem_normalizer_of_conj_le fun c hc => ?_
+  refine od_mem_normalizer_of_conj_subset fun c hc => ?_
   refine conj_mem_centralizer (fun τ hτ => ?_) hc
   have := H.conj_mem_R_of_mem_S₁ (inv_mem hs) hτ
   rwa [inv_inv] at this
 
 theorem centralizer_R_le : centralizer (H.R : Set X) ≤ normalizer (S.E S.y : Set X) := by
   intro c hc
-  refine mem_normalizer_of_conj_le fun e he => ?_
+  refine od_mem_normalizer_of_conj_subset fun e he => ?_
   rw [(mem_centralizer_iff.mp hc e (H.E₁_le_R he)).symm, mul_inv_cancel_right]
   exact he
 
@@ -140,7 +142,7 @@ theorem conj_S₁_le_K₁ : H.G.D₁.S₁.map (MulAut.conj D.g₁).toMonoidHom �
   simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
     MulAut.conj_apply]
   have hT : ∀ a : MA, MA.inT1 a = true → D.g₁ * H.ι a * D.g₁⁻¹ ∈ H.K₁ := fun a ha => by
-    rw [D.g₁_conj ha]; exact mem_sup_right (H.ι_mem_S₁ _)
+    rw [D.g₁_conj ha]; exact Subgroup.mem_sup_right (H.ι_mem_S₁ _)
   simp only [MA.gens, List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · have hC : (H.ι (MA.condWit (cOne D.e)))⁻¹ * (D.g₁ * H.ι MA.w₂ * D.g₁⁻¹) ∈
@@ -150,7 +152,7 @@ theorem conj_S₁_le_K₁ : H.G.D₁.S₁.map (MulAut.conj D.g₁).toMonoidHom �
       exact D.g₁w₂_conj ha
     rw [show D.g₁ * H.ι MA.w₂ * D.g₁⁻¹ = H.ι (MA.condWit (cOne D.e)) *
       ((H.ι (MA.condWit (cOne D.e)))⁻¹ * (D.g₁ * H.ι MA.w₂ * D.g₁⁻¹)) by group]
-    exact mul_mem (mem_sup_right (H.ι_mem_S₁ _)) (mem_sup_left hC)
+    exact mul_mem (Subgroup.mem_sup_right (H.ι_mem_S₁ _)) (Subgroup.mem_sup_left hC)
   all_goals exact hT _ (by decide +kernel)
 
 structure PD (D : H.DC) where
@@ -170,7 +172,7 @@ theorem nonempty_PD : Nonempty D.PD := by
   have hcR : ∀ τ ∈ H.R, (c * D.g₁) * τ * (c * D.g₁)⁻¹ ∈ H.R := fun τ hτ => by
     rw [hT τ hτ]; exact hgR τ hτ
   refine ⟨⟨(c * D.g₁) ^ m, pow_mem hN m, fun τ hτ => ?_, a, hpow⟩⟩
-  rw [(conj_pow_eq_of_conj_eq hT hcR m τ hτ).1, pow_odd_of_sq D.g₁_mul_g₁ hm]
+  rw [(conj_pow_eq_of_conj_eq hT hcR m τ hτ).1, pow_odd_of_mul_self D.g₁_mul_g₁ hm]
 
 end DC
 

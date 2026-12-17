@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 import CFSG.Dihedral.Glauberman.DicksonMaxStructure
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
@@ -18,6 +17,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -35,7 +36,7 @@ variable {F : Type} [Field F]
 private theorem borelSL_mul_eq_one (A : borelSL F) :
     ((A : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 *
       ((A : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-  have h := det_entries (A : SL(2, F))
+  have h := det_two (A : SL(2, F))
   rwa [(mem_borelSL_iff _).mp A.2, mul_zero, sub_zero] at h
 
 private def borelSLDiag : borelSL F →* Fˣ where
@@ -45,7 +46,7 @@ private def borelSLDiag : borelSL F →* Fˣ where
     simp
   map_mul' A B := by
     ext
-    simp [mul_apply_SL, (mem_borelSL_iff _).mp B.2]
+    simp [sl_mul_apply, (mem_borelSL_iff _).mp B.2]
 
 private theorem borelSLDiag_ker_comm (A B : (borelSLDiag (F := F)).ker) : A * B = B * A := by
   have hd (C : (borelSLDiag (F := F)).ker) :
@@ -61,8 +62,8 @@ private theorem borelSLDiag_ker_comm (A B : (borelSLDiag (F := F)).ker) : A * B 
     (mem_borelSL_iff _).mp (C : borelSL F).2
   apply Subtype.ext
   apply Subtype.ext
-  apply SL_ext <;>
-    simp [mul_apply_SL, hd A, hd B, hd' A, hd' B, hl A, hl B, add_comm]
+  apply SL_ext_entries <;>
+    simp [sl_mul_apply, hd A, hd B, hd' A, hd' B, hl A, hl B, add_comm]
 
 theorem isSolvable_borelSL : Group.IsSolvable (borelSL F) := by
   have : Group.IsSolvable (borelSLDiag (F := F)).ker :=
@@ -88,7 +89,7 @@ theorem isSolvable_normalizer_sylow_psl2GF {p n : ℕ} [Fact p.Prime] (hp2 : p �
     ext x
     rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map, hU]
     rfl
-  rw [hgU, normalizer_map_conj, normalizer_unipotent_eq_borel hF]
+  rw [hgU, burnsideJ4NP_normalizer_map_conj, normalizer_unipotent_eq_borel hF]
   have := isSolvable_borel_psl2 (F := GaloisField p n)
   exact Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective _ _)
 

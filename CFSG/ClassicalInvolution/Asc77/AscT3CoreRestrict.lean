@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sub
 public import CFSG.ClassicalInvolution.Asc77.AscT3Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,7 +43,7 @@ theorem map_pairNormalizers_subgroupOf_le {Y K J : Subgroup G} (hKY : K ≤ Y) (
     (zK zJ : Y) :
     (pairNormalizers (K.subgroupOf Y) (J.subgroupOf Y) zK zJ).map Y.subtype ≤
       pairNormalizers K J (zK : G) (zJ : G) := by
-  have hZ := map_closure_pair_subtype zK zJ
+  have hZ := map_closure_pair zK zJ
   have hZY : Subgroup.closure ({(zK : G), (zJ : G)} : Set G) ≤ Y := by
     rw [← hZ]
     exact Subgroup.map_subtype_le _
@@ -60,7 +61,7 @@ theorem map_pairNormalizers_subgroupOf_le {Y K J : Subgroup G} (hKY : K ≤ Y) (
     have hxN : x' ∈ Subgroup.normalizer
         (((Subgroup.closure ({(zK : G), (zJ : G)} : Set G) : Subgroup G).subgroupOf Y :
           Subgroup Y) : Set Y) := by
-      rw [← hZ, subgroupOf_map_subtype']
+      rw [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
       exact hx''.2
     exact (mem_normalizer_subgroupOf_iff hZY).mpr hxN
   unfold pairNormalizers
@@ -91,3 +92,36 @@ theorem aViol_restrict [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {Y K
   exact hv.no_conj _ hmem hconj
 
 end CFSG.ClassicalInvolution.Asc77.T3Core
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem le_oddCoreOf_sup_of_isSylow2In [Finite G] {P R : Subgroup G}
+    (h2 : IsPGroup 2 (↥P ⧸ classicalInvolutionOddCore ↥P)) (hR : IsSylow2In R P) :
+    P ≤ oddCoreOf P ⊔ R := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h1 : (oddCoreOf P ⊔ R).relIndex P ∣ R.relIndex P :=
+    Subgroup.relIndex_dvd_of_le_left P le_sup_right
+  have h2' : (oddCoreOf P ⊔ R).relIndex P ∣ (oddCoreOf P).relIndex P :=
+    Subgroup.relIndex_dvd_of_le_left P le_sup_left
+  have hodd : ¬ 2 ∣ R.relIndex P := Sylow.not_dvd_index (Asc77.T3.sylowOfIsSylow2In hR)
+  obtain ⟨n, hn⟩ := h2.exists_card_eq
+  have hidx : (oddCoreOf P).relIndex P = 2 ^ n := by
+    rw [← hn, ← Subgroup.index_eq_card]
+    unfold Subgroup.relIndex oddCoreOf
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
+  rw [hidx] at h2'
+  have hcop : Nat.Coprime ((oddCoreOf P ⊔ R).relIndex P) (2 ^ n) :=
+    Nat.Coprime.pow_right n (Nat.coprime_comm.mp
+      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr fun h => hodd (h.trans h1)))
+  exact Subgroup.relIndex_eq_one.mp (Nat.Coprime.eq_one_of_dvd hcop h2')
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataSemilinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataQuotient
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactBlock
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,7 +31,7 @@ theorem commutator_statedOmega_quadPlus_two [Finite F] [CharP F 2] (hF : 4 ≤ N
   have hSL := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F hF
   have : Group.IsPerfect
       (Matrix.SpecialLinearGroup (Fin 2) F × Matrix.SpecialLinearGroup (Fin 2) F) :=
-    CFSG.Quasithin.G11.P3Ortho.Om4.isPerfect_prod hSL hSL
+    s16c167_frame_isPerfect_prod hSL hSL
   have hΩ : Group.IsPerfect (StatedOmega (StatedQuadPlus 2 F)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   exact Subgroup.isPerfect_iff.1 hΩ

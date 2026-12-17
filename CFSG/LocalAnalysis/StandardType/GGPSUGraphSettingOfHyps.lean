@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPSUGraphLayer0
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -23,14 +24,6 @@ private lemma psuC0_sigma_map {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP
   Matrix.ext fun i j => by
     rw [Matrix.map_apply, Matrix.map_apply]
     exact congrFun (psuC0_sigma_apply h) (M i j)
-
-private lemma psuC0_coe_scalar_mul {n : ℕ} {K : Type} [Field K] (c : Kˣ) (B : GL (Fin n) K) :
-    ((GeneralLinearGroup.scalar (Fin n) c * B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (c : K) • (B : Matrix (Fin n) (Fin n) K) := by
-  rw [Units.val_mul, GeneralLinearGroup.coe_scalar]
-  ext i j
-  simp [Matrix.mul_apply, Matrix.smul_apply, Matrix.scalar_apply, Matrix.diagonal_apply,
-    Finset.sum_ite_eq]
 
 private lemma psuC0_theta_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (h : UnitaryFieldData 2 f K) (X : primeFormUnitary h (psuJ n K)) (x : AutPSU.XJ h n) :
@@ -217,7 +210,7 @@ private lemma psuC0_thetaB {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 
   obtain ⟨c, hc⟩ := psuC0_ker h hn hAB
   refine ⟨c, ?_⟩
   rw [psuC0_theta_eq h (X : GL (Fin n) K) (B : GL (Fin n) K)]
-  rw [← hAval, hc, psuC0_coe_scalar_mul]
+  rw [← hAval, hc, scalarGL_mul_coe]
 
 private lemma psuC0_fix {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (h : UnitaryFieldData 2 f K) (hn : 4 ≤ n) (i β : MulAut (AutPSU.PJ h n))
@@ -232,7 +225,7 @@ private lemma psuC0_fix {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
   have hcGL : (x : GL (Fin n) K) * (B : GL (Fin n) K) =
       GeneralLinearGroup.scalar (Fin n) c * ((B : GL (Fin n) K) * (x : GL (Fin n) K)) := by
     refine Units.ext ?_
-    rw [psuC0_coe_scalar_mul, Units.val_mul]
+    rw [scalarGL_mul_coe, Units.val_mul]
     exact hc
   have hBeq : (B : GL (Fin n) K) * (x : GL (Fin n) K) * (B : GL (Fin n) K)⁻¹ =
       GeneralLinearGroup.scalar (Fin n) c⁻¹ * (x : GL (Fin n) K) := by
@@ -290,7 +283,7 @@ private lemma psuC0_fix {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
       _ = GeneralLinearGroup.scalar (Fin n) d⁻¹ * (x : GL (Fin n) K) := by
             simpa [map_inv] using (commute_scalar d⁻¹ (x : GL (Fin n) K)).eq
   refine ⟨d⁻¹, ?_⟩
-  rw [psuC0_theta_eq h (X : GL (Fin n) K) (x : GL (Fin n) K), h3, psuC0_coe_scalar_mul]
+  rw [psuC0_theta_eq h (X : GL (Fin n) K) (x : GL (Fin n) K), h3, scalarGL_mul_coe]
 
 private lemma psuC0_not_all {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (h : UnitaryFieldData 2 f K) (hn : 4 ≤ n) (i : MulAut (AutPSU.PJ h n))
@@ -313,7 +306,7 @@ private lemma psuC0_not_all {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K
       refine Units.ext ?_
       have h1 := hd
       rw [psuC0_theta_eq h (X : GL (Fin n) K) (x : GL (Fin n) K),
-        ← psuC0_coe_scalar_mul d (x : GL (Fin n) K)] at h1
+        ← scalarGL_mul_coe d (x : GL (Fin n) K)] at h1
       exact h1
     have hscal_mem : GeneralLinearGroup.scalar (Fin n) d ∈ AutPSU.XJ h n := by
       have hz : ((θe * x⁻¹ : AutPSU.XJ h n) : GL (Fin n) K) =

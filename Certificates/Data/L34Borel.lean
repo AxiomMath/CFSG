@@ -121,3 +121,29 @@ open CFSG.PSL3Four.Native
     (allBelow 6 fun j => sylOK idxS ES j) && coverScan ES Es idxs && normScan ES Es idxs
 
 end Certificates.L34Borel
+
+end
+
+namespace CertificateChecks.KernelLC.L34Bo
+open CFSG.PSL3Four.Native
+open Certificates.L34Borel
+set_option maxRecDepth 100000
+
+public theorem idxs_get {j : Nat} (hj : j < 6) :
+    (((Array.range 6).map fun j => (sylEnum j).tabs).map indexOf)[j]! =
+      indexOf (sylEnum j).tabs := by
+  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, Array.getElem_map,
+    Array.getElem_range]
+
+end CertificateChecks.KernelLC.L34Bo
+
+namespace CertificateChecks.KernelLC.L34Bo
+open CFSG.PSL3Four.Native
+open Certificates.L34Borel
+set_option maxRecDepth 100000
+
+public theorem Es_get {j : Nat} (hj : j < 6) :
+    ((Array.range 6).map fun j => (sylEnum j).tabs)[j]! = (sylEnum j).tabs := by
+  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, Array.getElem_range]
+
+end CertificateChecks.KernelLC.L34Bo

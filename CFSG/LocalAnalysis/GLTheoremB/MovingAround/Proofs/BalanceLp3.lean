@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceLp2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceFromYS3
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceLp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -206,14 +209,6 @@ section CharTwo
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {p : ℕ}
 
-theorem odd_card_sub_one_two : Odd (Nat.card F - 1) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  obtain ⟨k, hk⟩ : ∃ k, (n : ℕ) = k + 1 := ⟨n - 1, by have := n.pos; omega⟩
-  rw [hk, pow_succ]
-  exact ⟨2 ^ k - 1, by have := Nat.one_le_two_pow (n := k); omega⟩
-
 theorem exists_odd_conjAut_pow_eq_one_two (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.card F - 1)
     {A B : GL (Fin p) F} {ω : Fˣ} (hω : IsPrimitiveRoot ω p)
     (hAB : A * B * A⁻¹ * B⁻¹ = GeneralLinearGroup.scalar (Fin p) ω) {μ b : Fˣ}
@@ -229,7 +224,7 @@ theorem exists_odd_conjAut_pow_eq_one_two (hp : p.Prime) (hp2 : p ≠ 2) (hpF : 
       have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpF
       rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
       exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-    have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpQ
+    have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpQ
     have hQs : Nat.card F = p * ((Nat.card F - 1) / p) + 1 := by
       rw [Nat.mul_div_cancel' hpF]
       omega
@@ -249,7 +244,7 @@ theorem exists_odd_conjAut_pow_eq_one_two (hp : p.Prime) (hp2 : p ≠ 2) (hpF : 
       have h1 : v ^ (Nat.card F - 1) * v = 1 * v := by
         rw [← pow_succ, Nat.sub_add_cancel hQ1, hvQ, one_mul]
       exact mul_right_cancel h1
-    exact ⟨Nat.card F - 1, odd_card_sub_one_two, by rw [hv1, map_one]⟩
+    exact ⟨Nat.card F - 1, odd_card_sub_one, by rw [hv1, map_one]⟩
   · exact exists_odd_conjAut_pow_eq_one hp hp2 hpF hω hAB hμ hb hζ hv
 
 theorem commute_conjAut_two (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.card F - 1)
@@ -401,7 +396,7 @@ theorem heis_data (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.card F - 1)
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpF
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpQ
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpQ
   obtain ⟨z, hz⟩ := CFSG.HardMathSupport.Timmesfeld.LocalTwo.Heis.exists_comm_scalar hn hcomm
   have hzrel : A * B * A⁻¹ * B⁻¹ = GeneralLinearGroup.scalar (Fin p) z := by
     rw [hz]
@@ -480,7 +475,7 @@ theorem card_filter_pow_eq_le (hp0 : 0 < p) (μ : Fˣ) [Fintype Fˣ] [DecidableE
 theorem three_mul_le_card [CharP F 2] (hpF : p ∣ Nat.card F - 1) (hQp : Nat.card F - 1 ≠ p) :
     3 * p ≤ Nat.card F - 1 := by
   obtain ⟨j, hj⟩ := hpF
-  have hodd : Odd (Nat.card F - 1) := odd_card_sub_one_two
+  have hodd : Odd (Nat.card F - 1) := odd_card_sub_one
   rw [hj] at hodd hQp ⊢
   have hjodd : Odd j := (Nat.odd_mul.1 hodd).2
   have hj1 : j ≠ 1 := fun h => hQp (by rw [h, mul_one])
@@ -517,7 +512,7 @@ theorem eq_one_of_mem_delta_theta0 [CharP F 2] (hp : p.Prime) (hp2 : p ≠ 2) (h
       exact commutator_central_mul (fun g => GeneralLinearGroup.scalar_commute l g)
         (fun g => GeneralLinearGroup.scalar_commute m g)
     rw [hzrel, theta0_scalar] at h1
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.glScalar_injective hp0 h1
+    have h2 := scalar_injective_fin hp0 h1
     simpa using congrArg Units.val h2
   have hM : (A : Matrix (Fin p) (Fin p) F) ^ p = Matrix.scalar (Fin p) (μ : F) := by
     have := congrArg Units.val hμ
@@ -655,7 +650,7 @@ theorem false_of_mem_delta_theta1 [CharP F 2] (hp : p.Prime) (hp2 : p ≠ 2) (hp
         exact commutator_central_mul (fun g => GeneralLinearGroup.scalar_commute l g)
           (fun g => GeneralLinearGroup.scalar_commute m g)
       rw [hzrel, theta1_scalar] at h1
-      have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.glScalar_injective hp0 h1
+      have h2 := scalar_injective_fin hp0 h1
       have h3 := congrArg Units.val h2
       simp only [Units.coe_map, _root_.MonoidHom.coe_ofClass] at h3
       rw [map_units_inv] at h3
@@ -902,7 +897,7 @@ theorem unitary_balanced {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
     hΔ (le_bot_iff.1 ((BalanceFromYS.localDeltaTwoIn_le_localDeltaIn hp hp2 H D).trans h0.le))
   by_cases h8 : p = 3 ∧ ℓ ^ f = 8
   · obtain ⟨rfl, h8'⟩ := h8
-    obtain ⟨hl2, hf3⟩ := CFSG.HardMathSupport.Solomon.Coordinator.w3_pp_eq_eight h.prime h8'
+    obtain ⟨hl2, hf3⟩ := prime_pow_eq_eight h.prime h8'
     exact hΔ' (CFSG.HardMathSupport.Solomon.Coordinator.u38_isLocallyBalancedAbs' h hl2 hf3 D hD hDc H hH hDH)
   have hDl : D ≤ primeFormD h (idGram K p) := by
     by_contra hDl
@@ -1166,7 +1161,7 @@ theorem char_two_of_chev {m : ℕ} (hp : (m + 1).Prime) (hp2 : m + 1 ≠ 2) {S :
             (by rw [← TauCeti.PrimePower.card_def]; exact h3)
           have hY3 : CFSG.Blueprint.LieModel S .PSU (0 + 1 + 1 + 1) q'.p q'.exponent :=
             CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-              (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+              (Quasithin.B69K.OddCovers.lieModel_of_stated
                 (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA (0 + 1 + 1) q' hv' e'))
           rw [hq3, hq1] at hY3
           have h3Q := CFSG.ComponentClassification.GS82PumpInputs.oddLieCharUnique_holds S .PSL (m + 1) Q.p
@@ -1264,7 +1259,7 @@ theorem input19_16_twoLp_holds : BalanceFromYS.Input19_16_twoLp := by
     refine ⟨u, ⟨hord, ?_⟩, hΔu⟩
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hZ : IsPGroup 3 (Subgroup.center Y) :=
-      CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_center_of_core_eq_bot hp hO
+      HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
     have hucomm : ∀ b ∈ B', u * b = b * u := by
       intro b hb
       by_cases hb1 : b = 1

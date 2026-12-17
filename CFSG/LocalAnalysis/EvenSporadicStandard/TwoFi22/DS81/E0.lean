@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJMain
-public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqCert
 public import CFSG.Sporadic.Fi23.StarKernel
+import Certificates.Kernel.Fi23Sq.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqReduce
 
 public section
 
@@ -30,8 +31,22 @@ theorem Cd_sq :
     rfl
   · exfalso
     have h2 : ((a ^ 2 : Cd) : J) = d := hk'.symm.trans h
-    apply sqStatement_d.1 (a : J)
+    apply CertificateChecks.KernelFi23Sq.sqStatement24650.1 (a : J)
     rw [← sq]
     simpa [Subgroup.coe_pow] using h2
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.FrameCd
+open Subgroup
+open CFSG.Sporadic.Fi23
+open FrameJ
+open CFSG.EvenSporadicStandard.Wong77.Module
+set_option linter.unusedSectionVars false
+
+public theorem fjQ_mem : ∀ i : Fin 23, fjQ i ∈ E0 := fun i =>
+  Subgroup.mem_subgroupOf.2 ⟨eVec i, fjHom_eVec i⟩
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.FrameCd

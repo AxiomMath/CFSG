@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbApi
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,31 +11,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUp CFSG.Open Equiv
 
 variable {V : Type} [CommGroup V] {Y X : Subgroup (MulAut V)} {t : MulAut V} {m : ℕ}
-
-private theorem cbtf_exists_perm {n : ℕ} (hn : 7 ≤ n) {F : Finset (Fin n)} (hF : F.card ≤ 3)
-    {i j : Fin n} (hi : i ∉ F) (hj : j ∉ F) :
-    ∃ σ : alternatingGroup (Fin n), (∀ f ∈ F, (σ : Equiv.Perm (Fin n)) f = f) ∧
-      (σ : Equiv.Perm (Fin n)) i = j := by
-  classical
-  by_cases hij : i = j
-  · exact ⟨1, fun f _ => rfl, hij⟩
-  have hcard : 1 < (insert i (insert j F))ᶜ.card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    have h1 := Finset.card_insert_le i (insert j F)
-    have h2 := Finset.card_insert_le j F
-    omega
-  obtain ⟨l, hl, n', hn', hln⟩ := Finset.one_lt_card.mp hcard
-  simp only [Finset.mem_compl, Finset.mem_insert, not_or] at hl hn'
-  refine ⟨⟨Equiv.swap i j * Equiv.swap l n', ?_⟩, fun f hf => ?_, ?_⟩
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, hij, hln]
-  · have hfi : f ≠ i := fun h => hi (h ▸ hf)
-    have hfj : f ≠ j := fun h => hj (h ▸ hf)
-    have hfl : f ≠ l := fun h => hl.2.2 (h ▸ hf)
-    have hfn : f ≠ n' := fun h => hn'.2.2 (h ▸ hf)
-    show (Equiv.swap i j) ((Equiv.swap l n') f) = f
-    rw [Equiv.swap_apply_of_ne_of_ne hfl hfn, Equiv.swap_apply_of_ne_of_ne hfi hfj]
-  · show (Equiv.swap i j) ((Equiv.swap l n') i) = j
-    rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hl.1) (Ne.symm hn'.1), Equiv.swap_apply_left]
 
 private abbrev cbtfCrd {n : ℕ} (c : ↥(G6.coreMod n)) (i : Fin n) : ZMod 2 :=
   Multiplicative.toAdd (c : G6.PermMod n) i
@@ -100,7 +76,7 @@ private theorem cbtf_const (D : CbData Y t m X) {β : ↥(commV X) →* ↥(G6.c
         (x : MulAut V) (e : V) = (e : V))
     {i j : Fin (m + 2)} (hi : i ∉ F) (hj : j ∉ F) :
     cbtfCrd (β e) i = cbtfCrd (β e) j := by
-  obtain ⟨σ, hσF, hσ⟩ := cbtf_exists_perm (by omega : 7 ≤ m + 2) hF hi hj
+  obtain ⟨σ, hσF, hσ⟩ := cbtExists_alt_perm (by omega : 7 ≤ m + 2) hF hi hj
   let x : ↥X := D.θ.symm σ
   have hx : D.θ x = σ := D.θ.apply_symm_apply σ
   have h1 := hβ x e j

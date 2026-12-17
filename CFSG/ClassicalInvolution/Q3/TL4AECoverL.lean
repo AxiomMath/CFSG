@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverJ
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -15,22 +16,10 @@ variable {A : Type*} [CommGroup A] {k : ℕ} (u : Fin k → A)
 theorem sv_zero : sv u 0 = 1 := by
   simp [sv]
 
-theorem pow_val_add {x : A} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  fin_cases a <;> fin_cases b
-  · show x ^ 0 = x ^ 0 * x ^ 0
-    rw [pow_zero, one_mul]
-  · show x ^ 1 = x ^ 0 * x ^ 1
-    rw [pow_zero, one_mul]
-  · show x ^ 1 = x ^ 1 * x ^ 0
-    rw [pow_zero, mul_one]
-  · show x ^ 0 = x ^ 1 * x ^ 1
-    rw [pow_zero, pow_one, hx]
-
 theorem sv_add (hu : ∀ p, u p * u p = 1) (v w : Fin k → ZMod 2) :
     sv u (v + w) = sv u v * sv u w := by
   rw [sv, sv, sv, ← Finset.prod_mul_distrib]
-  exact Finset.prod_congr rfl fun p _ => pow_val_add (hu p) (v p) (w p)
+  exact Finset.prod_congr rfl fun p _ => CGT.Stroth77.pow_val_add_of_sq (hu p) (v p) (w p)
 
 theorem map_sv (c : A →* A) (σ : Equiv.Perm (Fin k)) (hc : ∀ p, c (u p) = u (σ p))
     (v : Fin k → ZMod 2) : c (sv u v) = sv u fun q => v (σ.symm q) := by
@@ -50,7 +39,7 @@ theorem f_prod_eq (f : A →* AEQ k) (hf : ∀ p, f (u p) = ePt k p) (v : Fin k 
     rfl
   | insert a S ha ih =>
     rw [Finset.prod_insert ha, map_mul, ih, map_pow, hf, ePt, mkQ_ofVec_pow, ← map_mul,
-      ← ofVec_add]
+      ← Mdl117.ofVec_add]
     congr 2
     funext i
     rw [Pi.add_apply, Pi.smul_apply, Pi.single_apply, nsmul_eq_mul]

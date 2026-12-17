@@ -372,7 +372,7 @@ theorem frames_of_single_class [Nontrivial V] (hodd : Odd (Nat.card F)) (hQ : Q.
   have hQ' : (polarBilin Q).Nondegenerate := QuadraticMap.nondegenerate_polar_iff.mpr hQ
   have himg : ∀ y : spinGroup Q, (Generic.conjSub y R₀).map (spinAction Q) =
       fr₀.La.range.map (MulAut.conj (spinAction Q y)).toMonoidHom := fun y => by
-    rw [Generic.conjSub, map_conj_map, hR₀]
+    rw [Generic.conjSub, k330c_map_conj_map, hR₀]
   refine ⟨fun R hR => ?_, fun fr => ?_⟩
   · obtain ⟨y, rfl⟩ := hsingle R hR
     have hθ : spinAction Q y ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=

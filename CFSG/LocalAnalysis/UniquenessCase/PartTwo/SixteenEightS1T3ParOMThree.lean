@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParOMDef
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusData
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Bridge
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_3
 
 public section
 
@@ -15,45 +18,10 @@ open CFSG.AGLEmbedding.LeviBlock CFSG.LocalAnalysis.ComponentInitial
   CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
 open scoped Pointwise
 
-private theorem s16t3_gl_two_card {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 2) :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 2) K) = 6 := by
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, hK]
-  norm_num
-
-private theorem s16t3_resLevi_two_card {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 2) :
-    Nat.card (((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K)) ≃ₗ[K]
-      ((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K))) = 6 := by
-  rw [show Nat.card (((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K)) ≃ₗ[K]
-        ((Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K))) =
-      Nat.card ((Fin 2 → K) ≃ₗ[K] (Fin 2 → K)) from
-    Nat.card_congr (LinearEquiv.autCongr (LinearEquiv.uniqueProd (R := K)
-      (M := Fin 2 → K) (M₂ := Fin 0 ⊕ Fin 0 → K))).toEquiv,
-    show Nat.card ((Fin 2 → K) ≃ₗ[K] (Fin 2 → K)) =
-      Nat.card (LinearMap.GeneralLinearGroup K (Fin 2 → K)) from
-    Nat.card_congr
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv K (Fin 2 → K)).symm.toEquiv,
-    show Nat.card (LinearMap.GeneralLinearGroup K (Fin 2 → K)) =
-      Nat.card (Matrix.GeneralLinearGroup (Fin 2) K) from
-    Nat.card_congr (Matrix.GeneralLinearGroup.toLin (n := Fin 2) (R := K)).toEquiv.symm,
-    s16t3_gl_two_card hK]
-
 private theorem s16t3_pow_six_of_card_dvd_six {G : Type*} [Group G] (hG : Nat.card G ∣ 6)
     (g : G) : g ^ 6 = 1 := by
   rw [← orderOf_dvd_iff_pow_eq_one]
   exact (orderOf_dvd_natCard g).trans hG
-
-private theorem s16t3_pow_three_of_pow_six {G : Type*} [Group G] (h6 : ∀ g : G, g ^ 6 = 1) :
-    ∀ g : G, ∀ k : ℕ, g ^ 3 ^ k = 1 → g ^ 3 = 1 := by
-  intro g k hk
-  have hdk : orderOf g ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hd6 : orderOf g ∣ 6 := orderOf_dvd_of_pow_eq_one (h6 g)
-  have hcop : Nat.Coprime (orderOf g) 2 := by
-    have h32 : Nat.Coprime (3 : ℕ) 2 := by decide
-    exact (h32.pow_left k).coprime_dvd_left hdk
-  have hd3 : orderOf g ∣ 3 := hcop.dvd_of_dvd_mul_left (by simpa using hd6)
-  rwa [← orderOf_dvd_iff_pow_eq_one]
 
 private theorem s16t3_orthLeviGroup_two_card_dvd_six {K : Type} [Field K] [Fintype K]
     (hK : Fintype.card K = 2) (d : Fin 2 → ℕ) (hd0 : d 0 = 0) (hd1 : d 1 = 2)
@@ -65,14 +33,14 @@ private theorem s16t3_orthLeviGroup_two_card_dvd_six {K : Type} [Field K] [Finty
     rw [show d ((0 : Fin 1).succ) - d ((0 : Fin 1).castSucc) = 2 by
       rw [show ((0 : Fin 1).succ) = (1 : Fin 2) from rfl,
         show ((0 : Fin 1).castSucc) = (0 : Fin 2) from rfl, hd1, hd0]]
-    rw [s16t3_gl_two_card hK]
+    rw [s16t3_gl_card_two hK]
   · obtain rfl : u = () := Subsingleton.elim u ()
     change Nat.card (((Fin (2 - d (Fin.last 1)) ⊕ Fin (2 - d (Fin.last 1)) → K) ×
       (Fin 2 → K)) ≃ₗ[K] ((Fin (2 - d (Fin.last 1)) ⊕ Fin (2 - d (Fin.last 1)) → K) ×
         (Fin 2 → K))) ∣ 6
     rw [show 2 - d (Fin.last 1) = 0 by
       rw [show Fin.last 1 = (1 : Fin 2) from rfl, hd1]]
-    rw [s16t3_resLevi_two_card hK]
+    rw [s16t3_resLevi_card hK]
 
 theorem s16t3_minus_census_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     S16t3MinusCensus K 2 := by
@@ -142,7 +110,7 @@ theorem s16t3_minus_census_two {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     omega
   have hfac : (25920 : ℕ).factorization 2 = 6 := by
     rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 405), add_zero]
   refine ⟨?_, ?_⟩

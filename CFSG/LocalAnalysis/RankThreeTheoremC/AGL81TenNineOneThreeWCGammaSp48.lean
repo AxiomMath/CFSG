@@ -9,6 +9,7 @@ public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCDispatch
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCSp48Syl
 public import CFSG.Models.Blueprint
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem kFactTenNineWCGammaSp48 :
   have hKc : Nat.card K = 3 ^ 4 * 13045760 := by
     rcases CFSG.Models.lieModel_B 2 q hv e with hL | hL
     · rw [hqp, hqe] at hL
-      have hM := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num)
+      have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num)
         (CFSG.Models.LieModel.toBlueprint (by decide) hL)
       rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hM).2.2.1 rfl]
       decide

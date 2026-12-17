@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,12 +12,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_commutator_eq_bot {X Y : Subgroup G} (h : ⁅X, Y⁆ = ⊥) {x y : G} (hx : x ∈ X)
-    (hy : y ∈ Y) : x * y = y * x := by
-  have hc : ⁅x, y⁆ ∈ ⁅X, Y⁆ := commutator_mem_commutator hx hy
-  rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hc
 
 theorem eq_one_of_conj_eq_mul_fixed {A : Subgroup G} {p : ℕ} (hpA : ¬ p ∣ Nat.card A)
     (hp : p.Prime) {q x δ : G} (hδA : δ ∈ A) (hq : q ^ p = 1) (hδq : q * δ * q⁻¹ = δ)
@@ -45,13 +41,6 @@ theorem pow_eq_one_of_mem_of_card_eq {Q : Subgroup G} {p : ℕ} (hQ : Nat.card Q
   rw [hQ] at h
   exact congrArg Subtype.val h
 
-theorem eq_zpowers_of_card_eq_prime {Q : Subgroup G} {p : ℕ} (hp : p.Prime)
-    (hQ : Nat.card Q = p) {x : G} (hx : x ∈ Q) (hx1 : x ≠ 1) : zpowers x = Q := by
-  have : Finite Q := Nat.finite_of_card_ne_zero (hQ ▸ hp.ne_zero)
-  have : Fact p.Prime := ⟨hp⟩
-  refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hx) ?_
-  rw [Nat.card_zpowers, orderOf_eq_prime (pow_eq_one_of_mem_of_card_eq hQ hx) hx1, hQ]
-
 theorem inf_centralizer_eq_of_ne_of_ne {p : ℕ} (hp : p.Prime) {A P P₁ P₂ A₁ A₂ : Subgroup G}
     (hpA : ¬ p ∣ Nat.card A) (hPsup : P₁ ⊔ P₂ = P) (hPcomm : ⁅P₁, P₂⁆ = ⊥)
     (hP₁ : Nat.card P₁ = p) (hP₂ : Nat.card P₂ = p)
@@ -77,8 +66,8 @@ theorem inf_centralizer_eq_of_ne_of_ne {p : ℕ} (hp : p.Prime) {A P P₁ P₂ A
   have hqP : q ∈ (P₁ : Set G) * (P₂ : Set G) := hPmul ▸ hQP hqQ
   obtain ⟨q₁, hq₁, q₂, hq₂, hq⟩ := hqP
   have hq : q₁ * q₂ = q := hq
-  have hq₁P : q₁ ∈ P := hPsup ▸ mem_sup_left hq₁
-  have hq₂P : q₂ ∈ P := hPsup ▸ mem_sup_right hq₂
+  have hq₁P : q₁ ∈ P := hPsup ▸ Subgroup.mem_sup_left hq₁
+  have hq₂P : q₂ ∈ P := hPsup ▸ Subgroup.mem_sup_right hq₂
   have hq₂1 : q₂ ≠ 1 := by
     rintro rfl
     rw [mul_one] at hq

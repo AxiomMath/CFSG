@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpARadicalCom
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightDerData
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -117,7 +118,7 @@ variable [CharP K 2] (hK : Nat.card K = 2)
 @[expose] noncomputable def sp8dEquiv : ZMod 2 ≃+* K :=
   RingEquiv.ofBijective (ZMod.castHom (dvd_refl 2) K)
     ⟨(ZMod.castHom (dvd_refl 2) K).injective, fun x => by
-      rcases eq_zero_or_eq_one_of_natCard_two hK x with rfl | rfl
+      rcases eq_zero_or_eq_one_of_card hK x with rfl | rfl
       · exact ⟨0, map_zero _⟩
       · exact ⟨1, map_one _⟩⟩
 

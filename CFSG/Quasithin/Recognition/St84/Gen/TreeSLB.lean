@@ -65,15 +65,6 @@ theorem f112slMB_le_Nbeta {L1 L2 S : Subgroup H} :
   le_inf f112slMB_le_E (f112saMB_le_range L1 L2 S)
 
 omit [Finite H] in
-theorem f112sl_bigB_le_normalizer_oTwoRes {L1 L2 S : Subgroup H}
-    (hF : F112HypW L1 L2 S) :
-    bigB L1 L2 S ≤ Subgroup.normalizer (oTwoRes L2 : Set H) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  show conjSub b (oTwoRes L2) = oTwoRes L2
-  rw [conjSub_oTwoRes, F1.conjSub_eq_of_mem_normalizer (f112sa_bigB_le_normalizer_L2 hF hb)]
-
-omit [Finite H] in
 private theorem f112sl_ofB_range_le_normalizer_MB {L1 L2 S : Subgroup H}
     (hF : F112HypW L1 L2 S) :
     (f112Gold L1 L2 S).ofB.range ≤
@@ -81,7 +72,7 @@ private theorem f112sl_ofB_range_le_normalizer_MB {L1 L2 S : Subgroup H}
   intro g hg
   obtain ⟨p, rfl⟩ := hg
   have hP2_normO2 : f112P2 L1 L2 S ≤ Subgroup.normalizer (oTwoRes L2 : Set H) :=
-    sup_le (le_normalizer_oTwoRes L2) (f112sl_bigB_le_normalizer_oTwoRes hF)
+    sup_le (le_normalizer_oTwoRes L2) (f112sa_bigB_le_normalizer_oTwoRes_right hF)
   have hconj : ∀ q : ↥(f112P2 L1 L2 S), ∀ x ∈ f112saMB L1 L2 S,
       (f112Gold L1 L2 S).ofB q * x * ((f112Gold L1 L2 S).ofB q)⁻¹ ∈
         f112saMB L1 L2 S := by
@@ -194,7 +185,7 @@ theorem f112slMB_trans {L1 L2 S : Subgroup H} {n : ℕ}
   obtain ⟨p, rfl⟩ := (adj_baseB_iff X a).1 ha
   obtain ⟨p', rfl⟩ := (adj_baseB_iff X b).1 hb
   have hB_normO2 : bigB L1 L2 S ≤ Subgroup.normalizer (oTwoRes L2 : Set H) :=
-    f112sl_bigB_le_normalizer_oTwoRes hF
+    f112sa_bigB_le_normalizer_oTwoRes_right hF
   have hP2_normO2 : f112P2 L1 L2 S ≤ Subgroup.normalizer (oTwoRes L2 : Set H) :=
     sup_le (le_normalizer_oTwoRes L2) hB_normO2
   have hQleB : pCoreOf 2 L2 ≤ bigB L1 L2 S := by
@@ -307,7 +298,7 @@ theorem f112sl_localL2_baseB {L1 L2 S : Subgroup H} {n : ℕ}
   · rw [hstab]
     intro y hy
     rw [Subgroup.mem_subgroupOf]
-    have hpc := pCoreOf_subgroupOf_map
+    have hpc := StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf
       (K := f112EOdd L1 L2 S ⊓ (f112Gold L1 L2 S).ofB.range) (E := E) inf_le_left
     have hmem : (y : X.Universal) ∈
         (pCoreOf 2 ((f112EOdd L1 L2 S ⊓

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.PartThree.Nine.SixGH
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree
 
 public section
 
@@ -408,7 +409,7 @@ theorem exists_mem_normalizer_conj_eq (h : NineSixSetting hC T S U) (φ : U ≃*
   have hc := Subgroup.card_ker_mul_card_range c
   rw [hkerc, h.centralizer_eq_sylow_map, hTcard, hN] at hc
   have htop : c.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by
-    rw [CFSG.ProperTwoGeneratedCore.ExceptionalEight.card_mulAut_eq_168 h.card]
+    rw [BenderSuzuki.ii1Hering31_mulAut_card_eq_168 h.card]
     omega)
   obtain ⟨m, hm⟩ := (MonoidHom.range_eq_top.mp htop) φ
   exact ⟨m, m.2, fun x => congrArg Subtype.val (DFunLike.congr_fun hm x)⟩

@@ -73,7 +73,7 @@ theorem exists_fixedPSL_orderOf_eq (hK : Nat.card K = 81) {τ : K ≃+* K} (hτ2
     (hτ : τ ≠ 1) (x₀ : ProjGenLinGroup (Fin 2) (fixedField K τ)) :
     ∃ x : fixedPSL 2 K τ, orderOf x = orderOf x₀ := by
   have hoddK : Odd (Nat.card K) := by rw [hK]; decide
-  have hodd := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hoddK
+  have hodd := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hoddK
   let e1 := fixedPSLEquivT 2 K τ
   let e2 := subfieldPGLEquivFixed (Fin 2) K τ
   let ι : fixedPSL 2 K τ →* ProjGenLinGroup (Fin 2) (fixedField K τ) :=
@@ -183,7 +183,7 @@ theorem nonsplit_hasOrder8 (hK3 : Nat.card K = 3) (A : GL (Fin 4) K)
   have hR := transpose_inv_of_transpose_eq A hA
   obtain ⟨w, P, hw, hRP⟩ := exists_coords hK3 A⁻¹ hR hno
   have hodd : Odd (Nat.card K) := by rw [hK3]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hodd'
   have h3 : (3 : K) = 0 := by
     have : CharP K 3 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic

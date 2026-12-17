@@ -4,6 +4,7 @@ public import Certificates.Kernel.L34Tw.Checks
 public import Certificates.Kernel.LocalComp.L34Para.Final
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRAFacts
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -21,13 +22,11 @@ open CFSG.KLie.CT (andB orB notB)
 @[expose] def Rp (x : Nat) (g : Equiv.Perm (Fin 42)) : Prop :=
   canonK 42 6 (mask 6) (42 * 6) x = true ∧ TabRep (unpack 42 6 x) g
 
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem Rp.mul {x y : Nat} {g h : Equiv.Perm (Fin 42)} (hx : Rp x g) (hy : Rp y h) :
     Rp (mulK x y) (g * h) := by
   refine ⟨canonK_pcomp hx.1 hy.1, ?_⟩
   unfold mulK
-  rw [← comp_unpack' hx.1 hy.1]
+  rw [← CFSG.KD.LQT.HO.comp_unp hx.1 hy.1]
   exact hx.2.comp hy.2
 
 theorem Rp.beq_iff {x y : Nat} {g h : Equiv.Perm (Fin 42)} (hx : Rp x g) (hy : Rp y h) :
@@ -43,7 +42,7 @@ theorem Rp.beq_iff {x y : Nat} {g h : Equiv.Perm (Fin 42)} (hx : Rp x g) (hy : R
 theorem rp_id : Rp CFSG.KC.L34Tw.idK 1 := by
   refine ⟨canon_pidn hsz42, ?_⟩
   unfold CFSG.KC.L34Tw.idK
-  rw [← idTab_unpack' hsz42]
+  rw [← PEnum.idTab_unpack hsz42]
   exact TabRep.idTab
 
 theorem Rp.inv2 {x : Nat} {g : Equiv.Perm (Fin 42)} (hx : Rp x g) :
@@ -68,14 +67,14 @@ theorem rpT {q : Nat} (hq : q < 64) : ∃ g ∈ T0, Rp (L34PT.T q) g := by
     rw [getElem!_pos _ q (by rw [size_pts]; exact hq)]
     exact Array.getElem_mem_toList _
   obtain ⟨g, hg, hr⟩ := enumT.sound _ hm
-  rw [pts_get' hq] at hr
+  rw [CFSG.KC.L34Inv.pts_get' hq] at hr
   exact ⟨g, hg, rT.2.2.1 q hq, hr⟩
 
 theorem rpT' {g : Equiv.Perm (Fin 42)} (hg : g ∈ T0) : ∃ q < 64, Rp (L34PT.T q) g := by
   obtain ⟨t, ht, hr⟩ := enumT.complete g hg
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
   rw [size_pts] at hi
-  rw [pts_get' hi] at hr
+  rw [CFSG.KC.L34Inv.pts_get' hi] at hr
   exact ⟨i, hi, rT.2.2.1 i hi, hr⟩
 
 theorem Rp.mem_T0 {x : Nat} {g : Equiv.Perm (Fin 42)} (hx : Rp x g) (h : memT L34PT.T x = true) :
@@ -98,16 +97,10 @@ theorem norm_ok : inv2K (L34R.G 4) = true ∧ inv2K (L34R.G 5) = true ∧
       memT L34PT.T (mulK (mulK (L34R.G 5) (L34PT.G i)) (L34R.G 5)) = true := by
   have h := ch33101_norm
   unfold CFSG.KC.L34Tw.normK at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  exact ⟨h1, h2, h3, fun i hi => andB_iff.1 (allN' h i hi)⟩
-
-theorem g₅_sq : g₅ * g₅ = 1 := rp₅.inv2.1 norm_ok.1
-
-theorem g₆_sq : g₆ * g₆ = 1 := rp₆.inv2.1 norm_ok.2.1
-
-theorem g₅g₆_comm : g₅ * g₆ = g₆ * g₅ := (rp₅.comm rp₆).1 norm_ok.2.2.1
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  exact ⟨h1, h2, h3, fun i hi => CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.allN_spec h i hi)⟩
 
 theorem conj_mem_of {h : Equiv.Perm (Fin 42)} (hh : h * h = 1)
     (hg : ∀ i < 4, h * wordPerm (wT₀.getD i []) * h ∈ T0) {x : Equiv.Perm (Fin 42)}
@@ -128,10 +121,10 @@ theorem conj_mem_of {h : Equiv.Perm (Fin 42)} (hh : h * h = 1)
   rwa [hinv] at this
 
 theorem conj_g₅_mem {x : Equiv.Perm (Fin 42)} (hx : x ∈ T0) : g₅ * x * g₅ ∈ T0 :=
-  conj_mem_of g₅_sq (fun i hi => ((rp₅.mul (rpG hi)).mul rp₅).mem_T0 (norm_ok.2.2.2 i hi).1) hx
+  conj_mem_of CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅ (fun i hi => ((rp₅.mul (rpG hi)).mul rp₅).mem_T0 (norm_ok.2.2.2 i hi).1) hx
 
 theorem conj_g₆_mem {x : Equiv.Perm (Fin 42)} (hx : x ∈ T0) : g₆ * x * g₆ ∈ T0 :=
-  conj_mem_of g₆_sq (fun i hi => ((rp₆.mul (rpG hi)).mul rp₆).mem_T0 (norm_ok.2.2.2 i hi).2) hx
+  conj_mem_of CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆ (fun i hi => ((rp₆.mul (rpG hi)).mul rp₆).mem_T0 (norm_ok.2.2.2 i hi).2) hx
 
 theorem idx_facts : ∀ q < 64, Nat.blt q 64 = true ∧ Nat.land q 63 = q ∧
     Nat.blt (64 + q) 64 = false ∧ Nat.land (64 + q) 63 = q := by
@@ -142,8 +135,8 @@ theorem klein_of_rec {x : Nat} {s : Equiv.Perm (Fin 42)} (hx : Rp x s) {r : Nat}
       e₂ * e₂ = 1 ∧ e₁ ≠ 1 ∧ e₂ ≠ 1 ∧ e₂ ≠ e₁ ∧ e₁ * e₂ = e₂ * e₁ ∧ e₁ * s = s * e₁ ∧
       e₂ * s = s * e₂ := by
   unfold kleinK at h
-  obtain ⟨hr, h⟩ := andB_iff.1 h
-  rw [sB, sB] at h
+  obtain ⟨hr, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have hr' : r < 4096 := Nat.le_of_ble_eq_true hr
   have ha : Nat.land r 63 < 64 := Nat.and_lt_two_pow (n := 6) r (by decide)
   have hb : Nat.shiftRight r 6 < 64 := by
@@ -152,25 +145,25 @@ theorem klein_of_rec {x : Nat} {s : Equiv.Perm (Fin 42)} (hx : Rp x s) {r : Nat}
     omega
   obtain ⟨e₁, m₁, r₁⟩ := rpT ha
   obtain ⟨e₂, m₂, r₂⟩ := rpT hb
-  obtain ⟨i₁, h⟩ := andB_iff.1 h
-  obtain ⟨i₂, h⟩ := andB_iff.1 h
-  obtain ⟨n₁, h⟩ := andB_iff.1 h
-  obtain ⟨n₂, h⟩ := andB_iff.1 h
-  obtain ⟨n₁₂, h⟩ := andB_iff.1 h
-  obtain ⟨c₁₂, h⟩ := andB_iff.1 h
-  obtain ⟨c₁, c₂⟩ := andB_iff.1 h
+  obtain ⟨i₁, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨i₂, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨n₁, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨n₂, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨n₁₂, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨c₁₂, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨c₁, c₂⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   refine ⟨e₁, e₂, m₁, m₂, r₁.inv2.1 i₁, r₂.inv2.1 i₂, ?_, ?_, ?_, (r₁.comm r₂).1 c₁₂,
     (r₁.comm hx).1 c₁, (r₂.comm hx).1 c₂⟩
   · intro e
-    rw [notB_iff] at n₁
+    rw [CFSG.KC.U45.notB45] at n₁
     rw [(r₁.beq_iff rp_id).2 e] at n₁
     exact absurd n₁ (by decide)
   · intro e
-    rw [notB_iff] at n₂
+    rw [CFSG.KC.U45.notB45] at n₂
     rw [(r₂.beq_iff rp_id).2 e] at n₂
     exact absurd n₂ (by decide)
   · intro e
-    rw [notB_iff] at n₁₂
+    rw [CFSG.KC.U45.notB45] at n₁₂
     rw [(r₁.beq_iff r₂).2 e.symm] at n₁₂
     exact absurd n₁₂ (by decide)
 
@@ -180,37 +173,37 @@ theorem klein_of_inv {h t : Equiv.Perm (Fin 42)} (hh : h = g₅ ∨ h = g₆) (h
       e₂ * (h * t) = h * t * e₂ := by
   obtain ⟨q, hq, rq⟩ := rpT' ht
   obtain ⟨b₁, l₁, b₂, l₂⟩ := idx_facts q hq
-  have hk := allN' ch33201_klein
+  have hk := CFSG.KS.allN_spec ch33201_klein
   rcases hh with rfl | rfl
   · have h' := hk q (by omega)
-    simp only [b₁, l₁, sB] at h'
+    simp only [b₁, l₁, CFSG.KS.PF.strictB_eqP] at h'
     have hx := rp₅.mul rq
-    rw [orB_iff, notB_iff, hx.inv2.2 hs] at h'
+    rw [CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hx.inv2.2 hs] at h'
     exact klein_of_rec hx (h'.resolve_left (by decide))
   · have h' := hk (64 + q) (by omega)
-    simp only [b₂, l₂, sB] at h'
+    simp only [b₂, l₂, CFSG.KS.PF.strictB_eqP] at h'
     have hx := rp₆.mul rq
-    rw [orB_iff, notB_iff, hx.inv2.2 hs] at h'
+    rw [CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hx.inv2.2 hs] at h'
     exact klein_of_rec hx (h'.resolve_left (by decide))
 
 theorem exists_t : ∃ u ∈ T0, g₅ * u * (g₅ * u) = 1 ∧ g₅ * (g₅ * u) = g₅ * u * g₅ ∧
     g₅ * g₆ * (g₅ * u) = g₅ * u * (g₅ * g₆) ∧ g₅ * u ≠ g₅ := by
   have h := ch33209_t
   unfold tK at h
-  obtain ⟨hq, h⟩ := andB_iff.1 h
-  rw [sB] at h
+  obtain ⟨hq, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨u, hu, ru⟩ := rpT (Nat.le_of_ble_eq_true hq)
   have hx := rp₅.mul ru
-  obtain ⟨i, h⟩ := andB_iff.1 h
-  obtain ⟨c₅, h⟩ := andB_iff.1 h
-  obtain ⟨c₅₆, n⟩ := andB_iff.1 h
+  obtain ⟨i, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨c₅, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨c₅₆, n⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   refine ⟨u, hu, hx.inv2.1 i, (rp₅.comm hx).1 c₅, ((rp₅.mul rp₆).comm hx).1 c₅₆, fun e => ?_⟩
-  rw [notB_iff, (hx.beq_iff rp₅).2 e] at n
+  rw [CFSG.KC.U45.notB45, (hx.beq_iff rp₅).2 e] at n
   exact absurd n (by decide)
 
 open CFSG.ComponentClassification.GrSLit.L34Tw in
 theorem raHyp : RAHyp :=
-  ⟨g₅_sq, g₆_sq, g₅g₆_comm, fun _ hx => conj_g₅_mem hx, fun _ hx => conj_g₆_mem hx⟩
+  ⟨CFSG.ComponentClassification.PSL3Four.g₅_mul_g₅, CFSG.ComponentClassification.PSL3Four.g₆_mul_g₆, CFSG.OddStandard.ChengHeld.H3.g₅_g₆, fun _ hx => conj_g₅_mem hx, fun _ hx => conj_g₆_mem hx⟩
 
 section Facts
 

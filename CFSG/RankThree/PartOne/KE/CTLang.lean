@@ -33,12 +33,9 @@ theorem mem_twistedTorus {n : ModGL τ L} {Fr : L →+* L} {x : ModGL τ L} :
       x ∈ torusGroup τ L ∧ n * Units.map (entrywiseHom Fr) x * n⁻¹ = x :=
   Iff.rfl
 
-theorem torusGroup_le_adjointGroup' : torusGroup τ L ≤ adjointGroup τ L :=
-  (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
-
 theorem twistedTorusOf_le_adjointGroup (n : ModGL τ L) (Φ : ModGL τ L →* ModGL τ L) :
     twistedTorusOf n Φ ≤ adjointGroup τ L :=
-  inf_le_left.trans torusGroup_le_adjointGroup'
+  inf_le_left.trans LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
 
 end Twisted
 
@@ -335,7 +332,7 @@ theorem torus_of_commuting_regular (K : Type) [Field K] [Finite K] [Algebra K L]
   classical
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hxH
   have hxC : rootDiagUnit τ a ∈ adjointGroup τ L :=
-    torusGroup_le_adjointGroup' hxH
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hxH
   obtain ⟨Sy, hSy⟩ := CFSG.LieType.Chevalley.exists_finset_descent hy
   obtain ⟨Sx, hSx⟩ := CFSG.LieType.Chevalley.exists_finset_descent hxC
   obtain ⟨M, hMf, hSM, hKM⟩ := exists_finite_subfield_of_finset (K := K) (L := L)
@@ -361,7 +358,7 @@ theorem torus_of_commuting_regular (K : Type) [Field K] [Finite K] [Algebra K L]
     exact Units.ext rfl
   have hxMa : xM = rootDiagUnit τ a' := by
     apply hMinj
-    rw [hxMe, baseChangeGL_rootDiagUnit, ha']
+    rw [hxMe, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha']
   have hxMT : xM ∈ torusGroup τ M :=
     CFSG.RankThree.Classical2.mem_torusGroup_of_baseChangeGL_mem M.subtype hxM
       (by rw [hxMe]; exact hxH)
@@ -396,7 +393,7 @@ theorem torus_of_commuting_regular (K : Type) [Field K] [Finite K] [Algebra K L]
     intro b hb α hα hbα
     have h1 : (fun i => Units.map M.subtype.toMonoidHom (b i)) = a := by
       apply rootDiagUnit_injective (τ := τ)
-      rw [← baseChangeGL_rootDiagUnit, ← hb, hxMe]
+      rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← hb, hxMe]
     refine hreg a rfl α hα ?_
     rw [← h1, rootChar_map_tuple, hbα, map_one]
   have hcent := hcent M hpM hxMT hxMp hregM
@@ -412,3 +409,71 @@ theorem torus_of_commuting_regular (K : Type) [Field K] [Finite K] [Algebra K L]
 end Regular
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.StandardType.ExcNons
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+
+public theorem ggKGNa_torus_commute
+    {τ : Tag} {L : Type} [Field L] (n : ModGL τ L) (Φ : ModGL τ L →* ModGL τ L)
+    {h h' : ModGL τ L} (hh : h ∈ twistedTorusOf n Φ) (hh' : h' ∈ twistedTorusOf n Φ) :
+    Commute h h' := by
+  have h1 : h ∈ torusGroup τ L := (mem_twistedTorusOf.1 hh).1
+  have h2 : h' ∈ torusGroup τ L := (mem_twistedTorusOf.1 hh').1
+  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
+    (torusGroup_le_diagonalGroup h2)
+
+end CFSG.StandardType.ExcNons
+
+namespace CFSG.StandardType.ExcTwE6Split
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+open scoped Matrix Polynomial
+
+public theorem ggKGTz_torus_commute
+    {L : Type} [Field L] (n : ModGL TwistTag.E6.tag L)
+    (Φ : ModGL TwistTag.E6.tag L →* ModGL TwistTag.E6.tag L)
+    {h h' : ModGL TwistTag.E6.tag L} (hh : h ∈ twistedTorusOf n Φ)
+    (hh' : h' ∈ twistedTorusOf n Φ) : Commute h h' := by
+  have h1 : h ∈ torusGroup TwistTag.E6.tag L := (mem_twistedTorusOf.1 hh).1
+  have h2 : h' ∈ torusGroup TwistTag.E6.tag L := (mem_twistedTorusOf.1 hh').1
+  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
+    (torusGroup_le_diagonalGroup h2)
+
+end CFSG.StandardType.ExcTwE6Split
+
+namespace CFSG.StandardType.ExcE6Split
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+
+public theorem ggKGSz_torus_commute
+    {L : Type} [Field L] (n : ModGL .E6 L) (Φ : ModGL .E6 L →* ModGL .E6 L)
+    {h h' : ModGL .E6 L} (hh : h ∈ twistedTorusOf n Φ) (hh' : h' ∈ twistedTorusOf n Φ) :
+    Commute h h' := by
+  have h1 : h ∈ torusGroup .E6 L := (mem_twistedTorusOf.1 hh).1
+  have h2 : h' ∈ torusGroup .E6 L := (mem_twistedTorusOf.1 hh').1
+  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
+    (torusGroup_le_diagonalGroup h2)
+
+end CFSG.StandardType.ExcE6Split
+
+namespace CFSG.StandardType.ExcFrames
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem rootDiagUnit_mem_adjointGroup {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
+    (a : Fin τ.rank → Lˣ) : rootDiagUnit τ a ∈ adjointGroup τ L :=
+  LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup a)
+
+end CFSG.StandardType.ExcFrames

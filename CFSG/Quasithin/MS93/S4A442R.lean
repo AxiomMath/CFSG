@@ -31,14 +31,14 @@ theorem isStraightUpTo_moveB (h : Hyp20 X) (hb : 4 ≤ critDist X) {α α' : Vtx
   have hgα : g • α = α := (mem_stab X).mp hg
   have hkl : k • (g • geo X α α' 2) = g • geo X α α' 2 := (mem_stab X).mp hk
   have hal : X.treeGraph.dist α (g • geo X α α' 2) = 2 := by
-    have := dist_smul X g α (geo X α α' 2)
+    have := PU.dist_smul X g α (geo X α α' 2)
     rwa [hgα, dist_geo X (by omega)] at this
   have hkal : X.treeGraph.dist (k • α) (g • geo X α α' 2) = 2 := by
-    have := dist_smul X k α (g • geo X α α' 2)
+    have := PU.dist_smul X k α (g • geo X α α' 2)
     rwa [hkl, hal] at this
   have hα4 : X.treeGraph.dist α (geo X α' α 4) = critDist X - 4 := by
     rw [tdist_comm, dist_geo_right X (by omega), hd']
-  have hM : IsMVtx X (k • α) := (isMVtx_smul X k α).mpr hc.1
+  have hM : IsMVtx X (k • α) := (PU.isMVtx_smul X k α).mpr hc.1
   have hge : critDist X ≤ X.treeGraph.dist (k • α) (geo X α' α 4) := by
     by_contra hlt
     exact hkQ (zm_le_qv_of_dist_lt X hM (by omega))
@@ -115,9 +115,9 @@ theorem exists_isStraight_of_disj (h : Hyp20 X) (hb : 4 < critDist X)
       push Not at hall
       exact hA (iSup₂_le fun g hg => by rw [← zm_smul]; exact hall g hg)
     have hν : IsMVtx X (g • geo X α α' 2) :=
-      (isMVtx_smul X g _).mpr (isMVtx_geo_two X h (by omega) hc)
+      (PU.isMVtx_smul X g _).mpr (isMVtx_geo_two X h (by omega) hc)
     have hdν : X.treeGraph.dist α (g • geo X α α' 2) = 2 := by
-      have := dist_smul X g α (geo X α α' 2)
+      have := PU.dist_smul X g α (geo X α α' 2)
       rwa [(mem_stab X).mp hg, dist_geo X (by omega)] at this
     obtain ⟨hc', -, -⟩ := isCritical_move X (by omega) hc hν hdν hgQ
     exact hmax _ (Nat.lt_succ_self _) (by omega)

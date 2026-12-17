@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixPointGenAux
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixPointInputs
 public import CFSG.Certificates.CosetTablePresented
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -23,7 +24,7 @@ theorem qTwoSixGen_block0123_le {K : Type} [Field K] [Finite K] [CharP K 2] (hK 
   have hB : qTwoSixGen_J123.card = 3 := by decide
   have hAB : (qTwoSixGen_J012 ∪ qTwoSixGen_J123).card = 4 := by decide
   have hunion : qTwoSixGen_J012 ∪ qTwoSixGen_J123 = qTwoSixGen_J0123 := by decide
-  have hsup := coordBlockSU_sup_three hK (A := qTwoSixGen_J012) (B := qTwoSixGen_J123) hA hB hAB
+  have hsup := qTwoS34_sup_eq hK (A := qTwoSixGen_J012) (B := qTwoSixGen_J123) hA hB hAB
   rw [hunion] at hsup
   rw [← hsup]
   exact sup_le (qTwoSixGen_block012_le hK) (qTwoSixGen_block123_le hK)
@@ -173,7 +174,7 @@ theorem qTwoSixGen_chart5_lower {K : Type} [Field K] [Finite K] [CharP K 2] (hK 
     have hB : qTwoSixGen_J123.card = 3 := by decide
     have hAB : (qTwoSixGen_J012 ∪ qTwoSixGen_J123).card = 4 := by decide
     have hunion : qTwoSixGen_J012 ∪ qTwoSixGen_J123 = qTwoSixGen_J0123 := by decide
-    have hsup := coordBlockSU_sup_three hK (A := qTwoSixGen_J012) (B := qTwoSixGen_J123) hA hB hAB
+    have hsup := qTwoS34_sup_eq hK (A := qTwoSixGen_J012) (B := qTwoSixGen_J123) hA hB hAB
     rw [hunion] at hsup
     rw [← hsup]
     exact sup_le h012 h123

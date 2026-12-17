@@ -20,16 +20,16 @@ namespace CertificateChecks.Batch17002
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit CFSG.CosetTable CFSG.Open commutatorElement
 
-private theorem cmat_u33ImgL_0 (i : Fin 5) : cmat (u33ImgL i) = u33Mats i := by
+public theorem cmat_u33ImgL_0 (i : Fin 5) : cmat (u33ImgL i) = u33Mats i := by
   rw [u33ImgL, cmat_wordEval _ _ cmat_ab]
   revert i
   decide +kernel
 
-private theorem u33Mats_mul_inv_1 (i : Fin 5) : u33Mats i * u33MatsInv i = 1 ∧ u33MatsInv i * u33Mats i = 1 := by
+public theorem u33Mats_mul_inv_1 (i : Fin 5) : u33Mats i * u33MatsInv i = 1 ∧ u33MatsInv i * u33Mats i = 1 := by
   revert i
   decide +kernel
 
-private theorem u33Mats_rels_2 : ∀ w ∈ u33PresRels,
+public theorem u33Mats_rels_2 : ∀ w ∈ u33PresRels,
     (w.map fun x : Fin 5 × Bool => cond x.2 (u33Mats x.1) (u33MatsInv x.1)).prod = 1 := by
   decide +kernel
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.Quasithin.H13.L32A767n
 public import CFSG.Quasithin.H13.L32A768b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,7 +82,7 @@ theorem inf_centralizer_eq_bot {I : Subgroup G} (hKI : kz T V ≤ I) (hIH : ¬ I
 theorem comm_mem_zpowers {z : G} (hgen : ∀ c ∈ fsuV1 T V, c = 1 ∨ c = z) {e w : G}
     (he : e ∈ V) (hw : w ∈ pCoreOf 2 (kz T V)) :
     e * w * e⁻¹ * w⁻¹ ∈ Subgroup.zpowers z := by
-  have h1 := C.comm_Q (pCoreOf_kz_le hw) ((le_conjClosure V _ : V ≤ fsuU T V) he)
+  have h1 := C.comm_Q (pCoreOf_kz_le_QH hw) ((le_conjClosure V _ : V ≤ fsuU T V) he)
   have h2 : e * w * e⁻¹ * w⁻¹ ∈ fsuV1 T V := by
     have := inv_mem h1
     rwa [show (w * e * w⁻¹ * e⁻¹)⁻¹ = e * w * e⁻¹ * w⁻¹ by group] at this
@@ -118,9 +119,9 @@ theorem nonempty_quot_alt5 :
     Nonempty (↥(kz T V) ⧸ CFSG.pCore 2 ↥(kz T V) ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨-, π, -, hπs, hπk, -⟩ := isL24Section_u0 C.hyp C.hMod C.h63
   have := isSimpleGroup_sl24
-  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty card_sl24
+  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty CFSG.Quasithin.H13.L32A.card_SL_two_F4
   have hk : π.ker = CFSG.pCore 2 ↥(kz T V) := by
-    rw [hπk, pCoreOf_subgroupOf_self]
+    rw [hπk, subgroupOf_pCoreOf_eq]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     ((QuotientGroup.quotientKerEquivOfSurjective π hπs).trans e)⟩
 

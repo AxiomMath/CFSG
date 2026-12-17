@@ -27,7 +27,7 @@ theorem unitaryRootCenterHom_apply [CharP K 2] (J : HermitianForm 3 K)
 theorem unitaryRootCenterHom_injective [CharP K 2] (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :
     Function.Injective (unitaryRootCenterHom J hJ) :=
-  ((CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ).comp
+  ((BenderSuzuki.Converse.hUPSU_injective J hJ).comp
     Subtype.val_injective).comp
     (unitaryCoverZeroFirstEquiv J).symm.injective
 
@@ -124,7 +124,7 @@ theorem unitary_hasFieldScalarStructure [Finite K] (J : HermitianForm 3 K) (f : 
   · rintro _ ⟨w, rfl⟩ x
     rw [unitaryRootCenterHom_apply, mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul]
     congr 1
-    exact (coord_mul_comm_of_fst_eq_zero J
+    exact (UnitaryRootAutomorphism.mul_comm_of_fst_eq_zero J
       (((unitaryCoverZeroFirstEquiv J).symm (Multiplicative.ofAdd x)).2) w).symm
   · rintro _ ⟨k, rfl⟩
     exact ⟨Units.mk0 (unitaryTorusScalar J k) (unitaryTorusScalar_ne_zero J k),

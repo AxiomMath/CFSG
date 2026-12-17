@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SimpleCfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,11 +63,6 @@ theorem mem_centralizer_of_conjAct_eq_one {X : Type*} [Group X] {K : Subgroup X}
       _ = k * g := by rw [show g * k * g⁻¹ = k from h1]
   exact h2.symm
 
-theorem map_commutator_le {G H : Type*} [Group G] [Group H] (f : G →* H) :
-    (commutator G).map f ≤ commutator H := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, _root_.commutator_def]
-  exact Subgroup.commutator_mono le_top le_top
-
 theorem map_conjAct_le_derived {X : Type*} [Group X] {K Q : Subgroup X} [K.Normal]
     (h : Q.map (MulAut.conjNormal : X →* MulAut ↥K) ≤ commutator (MulAut ↥K)) :
     Q.map (conjAct K) ≤ commutator (MulAut (↥K ⧸ Subgroup.center ↥K)) := by
@@ -74,7 +70,7 @@ theorem map_conjAct_le_derived {X : Type*} [Group X] {K Q : Subgroup X} [K.Norma
       (Q.map (MulAut.conjNormal : X →* MulAut ↥K)).map (autQuot ↥K) := by
     rw [Subgroup.map_map]; rfl
   rw [h2]
-  exact (Subgroup.map_mono h).trans (map_commutator_le _)
+  exact (Subgroup.map_mono h).trans (feomegm_aux_map_commutator_subgroup_le _)
 
 section InjOn
 
@@ -93,9 +89,6 @@ theorem injective_subgroupMap (hinj : Set.InjOn ρ Q) : Function.Injective (ρ.s
 @[expose] noncomputable def mapEquivOfInjOn (hinj : Set.InjOn ρ Q) : ↥Q ≃* ↥(Q.map ρ) :=
   MulEquiv.ofBijective (ρ.subgroupMap Q)
     ⟨injective_subgroupMap hinj, MonoidHom.subgroupMap_surjective ρ Q⟩
-
-theorem card_map_of_injOn (hinj : Set.InjOn ρ Q) : Nat.card ↥(Q.map ρ) = Nat.card ↥Q :=
-  (Nat.card_congr (mapEquivOfInjOn hinj).toEquiv).symm
 
 theorem center_map_of_injOn (hinj : Set.InjOn ρ Q) :
     (Subgroup.center ↥(Q.map ρ)).map (Q.map ρ).subtype =
@@ -293,15 +286,6 @@ theorem map_zpowers_equivImgQ (hJK : J ≤ K) (h : J ⊓ (Subgroup.center ↥K).
 
 end ImgQ
 
-theorem isSL3EpsOver_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {q : ℕ}
-    (h : IsSL3EpsOver Y q) : IsSL3EpsOver Y' q := by
-  obtain ⟨hty, h3⟩ := h
-  refine ⟨?_, ?_⟩
-  · rcases hty with ⟨F, hF, hfin, hc, ⟨e'⟩⟩ | ⟨F, hF, hfin, hc, ⟨e'⟩⟩
-    · exact Or.inl ⟨F, hF, hfin, hc, ⟨e.symm.trans e'⟩⟩
-    · exact Or.inr ⟨F, hF, hfin, hc, ⟨e.symm.trans e'⟩⟩
-  · rwa [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-
 theorem exists_barEquiv {A B : Type} [Group A] [Group B] [Finite A] [Finite B] (e : A ≃* B) :
     ∃ f : (A ⧸ GLAPPrimeCore 3 A) ≃* (B ⧸ GLAPPrimeCore 3 B),
       ∀ a : A, f (QuotientGroup.mk a) = QuotientGroup.mk (e a) := by
@@ -446,7 +430,7 @@ theorem I1433Cfg.exists_sCfg (c : I1433Cfg K Q₁ Q J t q) :
       (GLAPLayer 3 (K ⊓ Subgroup.centralizer ({z} : Set X)) : Set X) := by
     have := c.setup.centralizes
     have hZz' : (Subgroup.center ↥Q).map Q.subtype = Subgroup.zpowers z := hZz
-    rw [hZz', centralizer_zpowers_eq z] at this
+    rw [hZz', centralizer_zpowers' z] at this
     exact this
   obtain ⟨hcomp', hcent⟩ := comp_and_centralizes hzK hcomp hQ
   obtain ⟨hsl3, hzctr', hord⟩ := transport_bar (equivImgQ hJK hJinf)
@@ -454,7 +438,7 @@ theorem I1433Cfg.exists_sCfg (c : I1433Cfg K Q₁ Q J t q) :
   refine ⟨QuotientGroup.mk ⟨z, hzK⟩, Q.map (conjAct K), imgQ K J, ?_⟩
   exact
     { derived := map_conjAct_le_derived c.map_le_derived
-      card := (card_map_of_injOn hinjOn).trans c.setup.orderQ
+      card := (ComponentClassification.GrSLit.L34Sec5S.card_map_of_injOn hinjOn).trans c.setup.orderQ
       exponent := exponent_map c.setup.exponentQ
       nonabelian := by
         refine exists_noncomm_map hinjOn ?_

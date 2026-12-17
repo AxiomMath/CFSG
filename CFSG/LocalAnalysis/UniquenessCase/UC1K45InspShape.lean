@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K45InspGrp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupConj
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transfer
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,13 +19,9 @@ theorem alt5_pow_fifteen :
     ∀ σ : alternatingGroup (Fin 5), σ ^ 15 = 1 → σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
   decide +kernel
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem alt5_orderOf_odd (σ : alternatingGroup (Fin 5)) (h : Odd (orderOf σ)) :
     orderOf σ = 1 ∨ orderOf σ = 3 ∨ orderOf σ = 5 := by
-  have h60 : orderOf σ ∣ 60 := card_alt5 ▸ orderOf_dvd_natCard σ
+  have h60 : orderOf σ ∣ 60 := card_alternatingGroup_fin_five ▸ orderOf_dvd_natCard σ
   have hc : Nat.Coprime (orderOf σ) 4 := by
     simpa using (Nat.coprime_two_right.2 h).pow_right 2
   have h15 : orderOf σ ∣ 15 :=
@@ -71,7 +68,7 @@ theorem not_z3E9A5Mod2_of_odd_card {H : Type} [Group H] [Finite H] {Y : Subgroup
   · exact h3 (hQ ▸ hc)
   · exact h9 (hQ ▸ hc)
   · have h60 : Nat.card (↥Y ⧸ N) = 60 := by
-      rw [Nat.card_congr e.toEquiv, card_alt5]
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     rw [← hQ, h60] at hodd
     exact absurd hodd (by decide)
 

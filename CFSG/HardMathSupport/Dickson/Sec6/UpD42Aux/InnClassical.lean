@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxSymplectic
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxUnitary
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.Assembly
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -81,21 +83,21 @@ theorem not_upD42Pumpup_conj_symplectic {S : Type} [Group S] [Finite S]
   have := hs
   obtain ⟨r, hr, -, -, ⟨eP⟩⟩ := exists_mulEquiv_statedProj_of_isSymplecticIdx hd
   obtain ⟨e⟩ := he
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let e' : S ≃* StatedProj (StatedSp r ↥d.fixedField) := e.trans eP.symm
   have hK : Nat.card ↥d.fixedField = 2 ^ d.fieldExponent := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
       TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
     change d.1.characteristic ^ d.fieldExponent = 2 ^ d.fieldExponent
     rw [hc]
-  have hx3 : x ^ 3 = 1 := CFSG.mulAutConj_injective_of_center_eq_bot
-    (up34_center_eq_bot_of_simple hnab) (by rw [map_pow, map_one]; exact hx.1)
+  have hx3 : x ^ 3 = 1 := conj_injective_of_center_bot
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) (by rw [map_pow, map_one]; exact hx.1)
   obtain ⟨y, hy, hy3⟩ := exists_proj_eq_pow_eq_one_sp (r := r) (K := ↥d.fixedField)
     (by omega) Nat.prime_three (by norm_num)
     (by rw [← map_pow, hx3, map_one] : (e' x) ^ 3 = 1)
   obtain ⟨hlayer, hno⟩ := layer_componentsNoD4_conj_statedSp (by omega)
     d.fieldExponent_pos hK y hy3
-  rw [hy, ← CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj e' x] at hlayer hno
+  rw [hy, ← congr_mulAutConj e' x] at hlayer hno
   exact not_upD42Pumpup_of_componentsNoD4
     (perfectInLayer_of_congr e' (MulAut.conj x) hlayer) (ComponentsNoD4.of_congr e' hno) hx
 

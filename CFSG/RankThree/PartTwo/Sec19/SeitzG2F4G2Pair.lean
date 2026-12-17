@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.SEITZ2.G2F2Entry
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Cases
 public import CFSG.RankThree.PartOne.SEITZ2.G2Outer
 public import CFSG.RankThree.PartOne.SEITZ6.G2Big
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem subfieldPairG2Big_odd [Finite K] [CharP K 2]
     mem_rat_of_entrywise_fixed σ (xp_entrywise_fixed σ hq ((mem_fixSubfield σ).1 hc))
   have hRent : ∀ x : adjointGroup .G2 K, EntriesIn k x → x ∈ R := fun x hx =>
     mem_rat_of_entrywise_fixed σ (entriesIn_entrywise_fixed σ hx)
-  have hg : ¬ EntriesIn k g := fun hg => hne (map_conj_eq_self (hRent g hg))
+  have hg : ¬ EntriesIn k g := fun hg => hne (map_conj_self_of_mem (hRent g hg))
   obtain ⟨r, hr, r', hr', hbad⟩ := exists_bad_entry k hk4 hR g hg
   set H : Subgroup (adjointGroup .G2 K) :=
     Subgroup.closure ((R : Set (adjointGroup .G2 K)) ∪
@@ -88,7 +89,7 @@ theorem subfieldPairG2F2_three [Finite K] [CharP K 2]
     mem_rat_of_entrywise_fixed σ (xp_entrywise_fixed σ hq ((mem_fixSubfield σ).1 hc))
   have hRent : ∀ x : adjointGroup .G2 K, EntriesIn k x → x ∈ R := fun x hx =>
     mem_rat_of_entrywise_fixed σ (entriesIn_entrywise_fixed σ hx)
-  have hg : ¬ EntriesIn k g := fun hg => hne (map_conj_eq_self (hRent g hg))
+  have hg : ¬ EntriesIn k g := fun hg => hne (map_conj_self_of_mem (hRent g hg))
   obtain ⟨r, hr, r', hr', hbad⟩ := exists_bad_entry_f2 k hR g hg
   set H : Subgroup (adjointGroup .G2 K) :=
     Subgroup.closure ((R : Set (adjointGroup .G2 K)) ∪

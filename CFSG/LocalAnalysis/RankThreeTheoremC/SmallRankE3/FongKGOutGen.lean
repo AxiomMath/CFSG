@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofRed
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.NoKlein
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongOut
 open CFSG.RankThree.PartTwo.Sec21.Item224KFactsProof
 open CFSG.RankThree.PartOne.OutStructure
 open CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311
-
-theorem isCyclic_of_comparable_finite {G : Type*} [Group G] [Finite G]
-    (h : ∀ a b : G, a ∈ Subgroup.zpowers b ∨ b ∈ Subgroup.zpowers a) : IsCyclic G := by
-  have : Nonempty G := ⟨1⟩
-  obtain ⟨g, hg⟩ := Finite.exists_max (fun x : G => orderOf x)
-  refine isCyclic_iff_exists_zpowers_eq_top.mpr ⟨g, ?_⟩
-  rw [Subgroup.eq_top_iff']
-  intro x
-  rcases h x g with hx | hx
-  · exact hx
-  · have hle : orderOf x ≤ orderOf g := hg x
-    have hsub : Subgroup.zpowers g ≤ Subgroup.zpowers x := Subgroup.zpowers_le.mpr hx
-    have hcard : Nat.card (Subgroup.zpowers x) ≤ Nat.card (Subgroup.zpowers g) := by
-      rw [Nat.card_zpowers, Nat.card_zpowers]
-      exact hle
-    have heq : Subgroup.zpowers g = Subgroup.zpowers x :=
-      Subgroup.eq_of_le_of_card_ge hsub hcard
-    rw [heq]
-    exact Subgroup.mem_zpowers x
 
 theorem card_dvd_outer_of_inf_eq_bot {X : Type*} [Group X] [Finite X]
     {P : Subgroup (MulAut X)} (hPI : P ⊓ (MulAut.conj : X →* MulAut X).range = ⊥) :

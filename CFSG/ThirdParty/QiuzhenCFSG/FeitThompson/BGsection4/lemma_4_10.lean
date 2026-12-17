@@ -43,15 +43,6 @@ public theorem CFSG.natCard_omega₁_cyclic_quotient_eq_prime
       rw [hcardG]
       exact Nat.gcd_eq_right_iff_dvd.mpr (dvd_pow_self p (Nat.pos_iff_ne_zero.mp hn_pos))
 
-public theorem CFSG.omega₁_map_subtype_le
-    {G : Type*} [Group G] {p : ℕ} (H : Subgroup G) :
-    (omega₁ (G := H) (p := p)).map H.subtype ≤ omega₁ (G := G) (p := p) := by
-  rw [omega₁, omega, MonoidHom.map_closure]
-  refine (Subgroup.closure_le (K := omega₁ (G := G) (p := p))).2 ?_
-  rintro _ ⟨x, hx, rfl⟩
-  refine Subgroup.subset_closure ?_
-  simpa [pow_one] using congrArg H.subtype hx
-
 public theorem CFSG.omega₁_map_subtype_le_map_subtype_of_le
     {G : Type*} [Group G] {p : ℕ} {H K : Subgroup G} (hHK : H ≤ K) :
     (omega₁ (G := H) (p := p)).map H.subtype ≤
@@ -68,7 +59,7 @@ public theorem CFSG.omega₁_map_subtype_le_map_subtype_of_le
   exact Subgroup.mem_map_of_mem K.subtype hxΩK
 
 
-private theorem CFSG.omega₁_le_map_subtype_of_forall_pow_eq_one_mem
+public theorem CFSG.omega₁_le_map_subtype_of_forall_pow_eq_one_mem
     {G : Type*} [Group G] {p : ℕ} (H : Subgroup G)
     (hmem : ∀ x : G, x ^ p = 1 → x ∈ H) :
     omega₁ (G := G) (p := p) ≤ (omega₁ (G := H) (p := p)).map H.subtype := by
@@ -88,7 +79,7 @@ public theorem CFSG.omega₁_preimage_eq_map_omega₁
     (hOmegaR_le_T : omega₁ (G := R) (p := p) ≤ T) :
     (omega₁ (G := T) (p := p)).map T.subtype = omega₁ (G := R) (p := p) := by
   apply le_antisymm
-  · exact omega₁_map_subtype_le T
+  · exact CFSG.omega₁_subgroup_map_le_global T
   · exact omega₁_le_map_subtype_of_forall_pow_eq_one_mem T (fun x hx => hOmegaR_le_T <| by
       exact Subgroup.subset_closure (by simpa [pow_one] using hx))
 
@@ -150,7 +141,7 @@ public theorem CFSG.lemma_4_10 {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact 
         (card_quotient_subgroupOf_comap_eq (f := q) (hf := QuotientGroup.mk'_surjective S)
           (H := Tbar)).trans hTbar_card
   have hS_subT_card : Nat.card (S.subgroupOf T) = Nat.card S := by
-    exact natCard_subgroupOf_eq S T hS_le_T
+    exact CFSG.rankThree_card_subgroupOf_eq S T hS_le_T
   have hT_not_cyclic : ¬ IsCyclic T := by
     intro hTcyc
     have hOmegaT_card : Nat.card (omega₁ (G := T) (p := p)) = p := by

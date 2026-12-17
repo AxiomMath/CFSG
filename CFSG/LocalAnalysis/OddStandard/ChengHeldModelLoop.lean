@@ -6,6 +6,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -171,13 +172,6 @@ structure BfsInv {α : Type} (N : ℕ) (fs : List α) (step : α → ℕ → ℕ
   done : ∀ i, i < s.2.2 → ∀ f ∈ fs, step f (s.2.1[i]!) ∈ s.2.1.toList
   reach : ∀ P : ℕ → Prop, P x0 → (∀ f ∈ fs, ∀ y, P y → P (step f y)) → ∀ z ∈ s.2.1.toList, P z
 
-theorem getElem!_replicate_false (N z : ℕ) : (Array.replicate N false)[z]! = false := by
-  by_cases hz : z < N
-  · rw [getElem!_pos _ _ (by simpa using hz)]
-    simp
-  · rw [getElem!_neg _ _ (by simpa using hz)]
-    rfl
-
 theorem bfsInv_init {α : Type} {N : ℕ} {fs : List α} {step : α → ℕ → ℕ} {x0 : ℕ} (hx0 : x0 < N) :
     BfsInv N fs step x0 ((Array.replicate N false).set! x0 true, #[x0], 0) := by
   refine ⟨by simp, fun z => ?_, by simp, by simpa using hx0, by simp, by simp,
@@ -186,7 +180,7 @@ theorem bfsInv_init {α : Type} {N : ℕ} {fs : List α} {step : α → ℕ → 
     · subst hz
       rw [Array.getElem!_set!_self _ _ _ (by simpa using hx0)]
       simp
-    · rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hz), getElem!_replicate_false]
+    · rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hz), replicate_false_get]
       simp [hz]
   · simp only [List.mem_singleton] at hz
     rw [hz]

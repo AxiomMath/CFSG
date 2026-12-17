@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigPairIndep
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigWCard
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigARed
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigAIrr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoTransport
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,10 +20,6 @@ open CFSG CFSG.Assembly Matrix TestLin
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
-
-private theorem ggQ2s08at_zmod3_eq_one_or_neg_one :
-    ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by
-  decide
 
 private theorem ggQ2s08at_isRefl_linRefl {n : ℕ} {g : Vn n ≃ₗ[ZMod 3] Vn n}
     (hg : IsRefl g) : GGLinRefl g := by
@@ -35,36 +35,6 @@ private theorem ggQ2s08at_isRefl_linRefl {n : ℕ} {g : Vn n ≃ₗ[ZMod 3] Vn n
   · intro v
     change g v = v - (a ⬝ᵥ v) • c
     exact hgv v
-
-private theorem ggQ2s08at_linRefl_conj {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V')
-    {T : V ≃ₗ[ZMod 3] V} (h : GGLinRefl T) : GGLinRefl (ggLinConj κ T) := by
-  rw [ggDepA_linRefl_iff (p := 3) (by norm_num : (3 : ℕ) ≠ 2)] at h ⊢
-  obtain ⟨c, f, hcf, hT⟩ := h
-  refine ⟨κ c, f.comp κ.symm.toLinearMap, ?_, fun v => ?_⟩
-  · change f (κ.symm (κ c)) = 2
-    rw [LinearEquiv.symm_apply_apply]
-    exact hcf
-  · rw [ggLinConj_apply, hT (κ.symm v)]
-    change κ (κ.symm v - f (κ.symm v) • c) = v - f (κ.symm v) • κ c
-    simp only [map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-private lemma ggQ2s08at_mem_span_map {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V') (y : V) (v : V') :
-    v ∈ Submodule.span (ZMod 3) {κ y} ↔ κ.symm v ∈ Submodule.span (ZMod 3) {y} := by
-  have hmap : (Submodule.span (ZMod 3) {y}).map κ.toLinearMap =
-      Submodule.span (ZMod 3) {κ y} := by
-    rw [Submodule.map_span]
-    simp
-  rw [← hmap, Submodule.mem_map]
-  constructor
-  · rintro ⟨z, hz, hzv⟩
-    have hzv' : κ.symm v = z := by
-      rw [← hzv]
-      exact LinearEquiv.symm_apply_apply κ z
-    simpa [hzv'] using hz
-  · intro hv
-    exact ⟨κ.symm v, hv, by simp⟩
 
 private theorem ggQ2s08at_xV_ne_zero {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (hA : M.ShapeA) : M.xV ≠ 0 := by
@@ -127,15 +97,6 @@ private theorem ggQ2s08at_A_adj (m : ℕ) {i j : Fin m} (hij : i ≠ j)
     CoxeterMatrix.A m i j = 3 := by
   simp only [CoxeterMatrix.A, Matrix.of_apply]
   rw [ite_eq_right hij, ite_eq_left h]
-
-private theorem ggQ2s08at_cartan_of_coxeter_three {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) {i j : M.Λ} (hij : i ≠ j) (h : M.coxeter i j = 3) :
-    M.cartan i j = -1 := by
-  rcases M.isCartan.2 i j hij with ⟨h2, -, -⟩ | ⟨-, h1, -⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · rw [h] at h2; norm_num at h2
-  · exact h1
-  · rw [h] at h4; norm_num at h4
-  · rw [h] at h6; norm_num at h6
 
 theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDatum 3 Bs L x)
     (hA : M.ShapeA) {lab : LargeEvenLabel} (hlab : GGQ2S08BigLabel lab)
@@ -469,9 +430,9 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
     have hcox10 : M.coxeter (e k1) (e k0) = 3 := by
       rw [he, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply, hA10]
     have hcaret01 : M.cartan (e k0) (e k1) = -1 :=
-      ggQ2s08at_cartan_of_coxeter_three M (fun hh => hk01 (e.injective hh)) hcox01
+      ggQ2s08pi_cartan_of_coxeter_three M (fun hh => hk01 (e.injective hh)) hcox01
     have hcaret10 : M.cartan (e k1) (e k0) = -1 :=
-      ggQ2s08at_cartan_of_coxeter_three M (fun hh => hk01 (e.injective hh).symm) hcox10
+      ggQ2s08pi_cartan_of_coxeter_three M (fun hh => hk01 (e.injective hh).symm) hcox10
     have hα01 : M.root (e k0) (M.coroot (e k1)) = 2 := by
       rw [M.pairing (e k0) (e k1), hcaret01]; decide
     have hα10 : M.root (e k1) (M.coroot (e k0)) = 2 := by
@@ -541,7 +502,7 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
     · exfalso
       have hzero : g x₀ = 0 := by rw [hc, h0, zero_smul]
       exact hx0ne (g.injective (by rw [hzero, map_zero]))
-    · rcases ggQ2s08at_zmod3_eq_one_or_neg_one c h0 with h1 | h1
+    · rcases omm_sign_eq c h0 with h1 | h1
       · left; exact hc.trans (by rw [h1]; simp)
       · right; exact hc.trans (by rw [h1]; exact neg_one_smul (ZMod 3) x₀)
   have hxmove : ¬ ∀ a ∈ R, ∀ u ∈ Submodule.span (ZMod 3) {x₀},
@@ -614,7 +575,7 @@ theorem ggQ2s08_bigA_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
         · obtain ⟨haR, cc, hcc0, hccx⟩ := ha
           refine hT.stab_mem a (hRA haR) ?_
           change a x₀ = x₀ ∨ a x₀ = -x₀
-          rcases ggQ2s08at_zmod3_eq_one_or_neg_one cc hcc0 with h1 | h1
+          rcases omm_sign_eq cc hcc0 with h1 | h1
           · left; rw [hccx, h1, one_smul]
           · right; rw [hccx, h1, neg_one_smul]
       exact hle (by rw [hM0]; exact htR)

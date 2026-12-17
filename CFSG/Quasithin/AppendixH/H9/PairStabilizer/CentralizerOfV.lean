@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.PairStabilizer.LeviEmbedding
+import CFSG.Shared.Quasithin.AppendixH.H9.SylowModel
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.ASVolI.ChH.AutPair
 
 variable {m : ℕ}
 
-theorem pairVec_ez_mul_pairVec_ez :
-    pairVec (ez m) 0 * pairVec 0 (ez m) = pairVec (ez m) (ez m) := by
-  rw [pairVec_mul]; simp
-
-theorem mem_centSub_zpowers_iff {V : Type*} [CommGroup V] {g : MulAut V} {v : V} :
-    g ∈ centSub (Subgroup.zpowers v) ↔ g v = v := by
-  rw [mem_centSub]
-  constructor
-  · intro h; exact h v (Subgroup.mem_zpowers v)
-  · intro h u hu
-    rw [Subgroup.mem_zpowers_iff] at hu
-    obtain ⟨k, rfl⟩ := hu
-    rw [map_zpow, h]
-
 theorem mem_centSub_zpowers_sup_iff {V : Type*} [CommGroup V] {g : MulAut V} {v w : V} :
     g ∈ centSub (Subgroup.zpowers v ⊔ Subgroup.zpowers w) ↔ g v = v ∧ g w = w := by
   constructor
@@ -33,8 +20,8 @@ theorem mem_centSub_zpowers_sup_iff {V : Type*} [CommGroup V] {g : MulAut V} {v 
     exact ⟨(mem_centSub.1 h) v (Subgroup.mem_sup_left (Subgroup.mem_zpowers v)),
       (mem_centSub.1 h) w (Subgroup.mem_sup_right (Subgroup.mem_zpowers w))⟩
   · rintro ⟨hv, hw⟩
-    have h1 : g ∈ centSub (Subgroup.zpowers v) := mem_centSub_zpowers_iff.2 hv
-    have h2 : g ∈ centSub (Subgroup.zpowers w) := mem_centSub_zpowers_iff.2 hw
+    have h1 : g ∈ centSub (Subgroup.zpowers v) := H.Coc24.mem_centSub_zpowers.2 hv
+    have h2 : g ∈ centSub (Subgroup.zpowers w) := H.Coc24.mem_centSub_zpowers.2 hw
     rw [mem_centSub]
     intro u hu
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.mp hu
@@ -64,26 +51,16 @@ theorem leviAct_pairVec_zero_ez (B : GL (Fin m) (ZMod 2)) :
     leviAct m B (pairVec 0 (ez m)) = pairVec 0 (ez m) := by
   rw [leviAct_apply, pairActN_pairVec, Matrix.mulVec_zero, dualGLn_levi, levi_mulVec_ez]
 
-theorem swapN_pairVec_self {n : ℕ} (a : Fin n → ZMod 2) :
-    swapN n (pairVec a a) = pairVec a a := by
-  rw [swapN_pairVec]
-
-theorem exists_levi_of_pairActN_fix {A : GL (Fin (m + 1)) (ZMod 2)}
-    (h : pairActN (m + 1) A (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m)) :
-    ∃ B : GL (Fin m) (ZMod 2), A = levi m B := by
-  rw [pairActN_pairVec, pairVec_inj] at h
-  exact exists_eq_levi h.1 h.2
-
 theorem Lg_inf_centSub_eq_range :
     Lg (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) (ez m))) = (leviAct m).range := by
   ext g
   constructor
   · rintro ⟨hL, hfix⟩
     obtain ⟨A, rfl⟩ := mem_Lg_iff.1 hL
-    obtain ⟨B, rfl⟩ := exists_levi_of_pairActN_fix (mem_centSub_zpowers_iff.1 hfix)
+    obtain ⟨B, rfl⟩ := AutPair.exists_levi_of_pairActN_fix (H.Coc24.mem_centSub_zpowers.1 hfix)
     exact ⟨B, rfl⟩
   · rintro ⟨B, rfl⟩
-    exact ⟨leviAct_mem_Lg B, mem_centSub_zpowers_iff.2 (leviAct_pairVec_self B)⟩
+    exact ⟨leviAct_mem_Lg B, H.Coc24.mem_centSub_zpowers.2 (leviAct_pairVec_self B)⟩
 
 theorem mem_Mv_iff {g : MulAut (PairN (m + 1))} :
     g ∈ Mg (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) (ez m))) ↔
@@ -92,24 +69,24 @@ theorem mem_Mv_iff {g : MulAut (PairN (m + 1))} :
   refine Subgroup.mem_inf.trans ?_
   constructor
   · rintro ⟨hMg, hfix⟩
-    have hfix' : g (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m) := mem_centSub_zpowers_iff.1 hfix
+    have hfix' : g (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m) := H.Coc24.mem_centSub_zpowers.1 hfix
     rcases mem_Mg_iff.1 hMg with hL | ⟨A, rfl⟩
     · obtain ⟨A, rfl⟩ := mem_Lg_iff.1 hL
-      obtain ⟨B, rfl⟩ := exists_levi_of_pairActN_fix hfix'
+      obtain ⟨B, rfl⟩ := AutPair.exists_levi_of_pairActN_fix hfix'
       exact Or.inl ⟨B, rfl⟩
     · have h2 : pairActN (m + 1) A (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m) := by
         have : (pairActN (m + 1) A * swapN (m + 1)) (pairVec (ez m) (ez m)) =
             pairActN (m + 1) A (pairVec (ez m) (ez m)) := by
-          rw [MulAut.mul_apply, swapN_pairVec_self]
+          rw [MulAut.mul_apply, AutPair.swapN_pairVec_self]
         rw [← this]; exact hfix'
-      obtain ⟨B, rfl⟩ := exists_levi_of_pairActN_fix h2
+      obtain ⟨B, rfl⟩ := AutPair.exists_levi_of_pairActN_fix h2
       exact Or.inr ⟨B, rfl⟩
   · rintro (⟨B, rfl⟩ | ⟨B, rfl⟩)
     · exact ⟨mem_Mg_iff.2 (Or.inl (leviAct_mem_Lg B)),
-        mem_centSub_zpowers_iff.2 (leviAct_pairVec_self B)⟩
-    · refine ⟨mem_Mg_iff.2 (Or.inr ⟨levi m B, rfl⟩), mem_centSub_zpowers_iff.2 ?_⟩
+        H.Coc24.mem_centSub_zpowers.2 (leviAct_pairVec_self B)⟩
+    · refine ⟨mem_Mg_iff.2 (Or.inr ⟨levi m B, rfl⟩), H.Coc24.mem_centSub_zpowers.2 ?_⟩
       change leviAct m B (swapN (m + 1) (pairVec (ez m) (ez m))) = pairVec (ez m) (ez m)
-      rw [swapN_pairVec_self]
+      rw [AutPair.swapN_pairVec_self]
       exact leviAct_pairVec_self B
 
 theorem swapN_mul_leviAct (X : GL (Fin m) (ZMod 2)) :
@@ -143,11 +120,11 @@ theorem tInv_apply_v2 : tInv m (pairVec 0 (ez m)) = pairVec (ez m) 0 := by
   rw [tInv, MulAut.mul_apply, swapN_pairVec, leviAct_pairVec_ez_zero]
 
 theorem tInv_apply_v : tInv m (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m) := by
-  rw [tInv, MulAut.mul_apply, swapN_pairVec_self, leviAct_pairVec_self]
+  rw [tInv, MulAut.mul_apply, AutPair.swapN_pairVec_self, leviAct_pairVec_self]
 
 theorem tInv_mem_Mv :
     tInv m ∈ Mg (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) (ez m))) := by
-  exact ⟨tInv_mem_Mg, mem_centSub_zpowers_iff.2 tInv_apply_v⟩
+  exact ⟨tInv_mem_Mg, H.Coc24.mem_centSub_zpowers.2 tInv_apply_v⟩
 
 theorem tInv_mul_leviAct_mul_inv (B : GL (Fin m) (ZMod 2)) :
     tInv m * leviAct m B * (tInv m)⁻¹ = leviAct m (revGL m * dualGLn m B * revGL m) := by

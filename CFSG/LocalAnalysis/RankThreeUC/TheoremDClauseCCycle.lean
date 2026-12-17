@@ -15,15 +15,6 @@ namespace BlockData
 variable {X : Subgroup (MulAut W)} {I : Finset (Subgroup (MulAut W))}
 
 omit [Finite W] in
-private theorem conjAut_cube {g : MulAut W} (hg3 : g ^ 3 = 1) (L : Subgroup (MulAut W)) :
-    B1.conjAut g (B1.conjAut g (B1.conjAut g L)) = L := by
-  have h : g * g * g = 1 := by rw [← pow_three']; exact hg3
-  ext x
-  simp only [B1.mem_conjAut]
-  have e : g⁻¹ * (g⁻¹ * (g⁻¹ * x * g) * g) * g = (g * g * g)⁻¹ * x * (g * g * g) := by group
-  rw [e, h, inv_one, one_mul, mul_one]
-
-omit [Finite W] in
 private theorem exists_three_blocks (hI : BlockData X I) {g : MulAut W} (hg : g ∈ X)
     (hg3 : g ^ 3 = 1) {L₀ : Subgroup (MulAut W)} (hL₀ : L₀ ∈ I)
     (hmove : B1.conjAut g L₀ ≠ L₀) :

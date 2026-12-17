@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 set_option maxRecDepth 100000
 
@@ -61,9 +62,6 @@ theorem he_tb : (tab 8330 (CFSG.Sporadic.He.b : CFSG.Sporadic.He.J)).toArray = h
     simp [heTb, CFSG.Sporadic.He.orb]
   rw [this, Array.toArray_toList]
 
-theorem he_card : Nat.card CFSG.Sporadic.He.J = 2 ^ 10 * 3935925 := by
-  rw [CFSG.Sporadic.He.card_J]; norm_num
-
 @[expose] noncomputable def heSg : List CFSG.Sporadic.He.J :=
   heQp.map fun p => (slpElts CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg).getD p.1 1
 
@@ -73,9 +71,9 @@ theorem he_sGens : genTabs 8330 heSg = heSTabsC ∧
       (tab 8330 (CFSG.Sporadic.He.b : CFSG.Sporadic.He.J)).toArray heProg) heQp
       170 249 253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10 := by
     rw [he_ta, he_tb]
-    exact he_cert
+    exact LQT.C4141.cert
   have := sGens_of_baseCertS (n := 8330) heB he_base_lt he_base_property CFSG.Sporadic.He.a
-    CFSG.Sporadic.He.b heProg he_valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1
+    CFSG.Sporadic.He.b heProg LQT.C4141.valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1
     heEnum.2.2 10 hc
   refine ⟨?_, this.2⟩
   rw [heSg, this.1, he_ta, he_tb]
@@ -90,14 +88,6 @@ theorem heSg_eq : heSg = [E 197, E 207, E 226, E 247] := by
 @[expose] noncomputable def sl : List CFSG.Sporadic.He.J :=
   [E 197, E 207, E 226, E 247, E 256, E 262, E 263, E 266]
 
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
-
 theorem tab_node {j : ℕ} (hj : j < heProg.length + 2) :
     (tab 8330 ((slpElts CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg).getD j 1)).toArray =
       heSLP[j]! := by
@@ -106,10 +96,10 @@ theorem tab_node {j : ℕ} (hj : j < heProg.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using he_valid)
+      interval_cases i <;> simp) (by simpa using LQT.C4141.valid)
   have hs : j < (heProg.foldl slpStepA
       #[(tab 8330 CFSG.Sporadic.He.a).toArray, (tab 8330 CFSG.Sporadic.He.b).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : heProg.foldl slpStepA
@@ -189,7 +179,7 @@ theorem htake : sl.take 4 = heSg := by
 
 theorem hinvL : ∀ i < 4, ∀ p < 8330, L (Nat.add 6 i) (L (Nat.add 2 i) p) = p := by
   intro i hi p hp
-  exact beq_iff_eq.1 (all_range (all_range invs i hi) p hp)
+  exact beq_iff_eq.1 (CFSG.all_range (CFSG.all_range invs i hi) p hp)
 
 theorem hS : ∀ x ∈ sl, x ∈ Subgroup.closure {x | x ∈ sl.take C.ng} := by
   intro x hx

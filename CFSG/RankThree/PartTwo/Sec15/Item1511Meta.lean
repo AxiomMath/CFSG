@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,8 +48,8 @@ theorem exists_mem_inf_not_mem_zpowers_of_card {F L : Subgroup G} {c : G}
     (hcL : c ∉ L) : ∃ f ∈ F, f ∈ L ∧ f ∉ Subgroup.zpowers c := by
   have hcN' : Subgroup.zpowers c ≤ Subgroup.normalizer (L : Set G) :=
     Subgroup.zpowers_le.mpr hcN
-  have h1 := Sec6.card_sup_mul_card_inf hFN
-  have h2 := Sec6.card_sup_mul_card_inf hcN'
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFN
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcN'
   have hdisj : Subgroup.zpowers c ⊓ L = ⊥ := by
     rw [inf_comm]
     exact Sec4.Census.inf_zpowers_eq_bot_of_not_mem Nat.prime_three hc3 hcL
@@ -95,7 +97,7 @@ theorem sec15R_of_le {A F L : Subgroup G} {c : G} (h : Sec15R G A c L) (hset : I
   have hcF : c ∈ F := mem_of_mem_partTwoF hF hc3' hFC
   have hcΩ : Subgroup.zpowers c ∈ omegaA F := by
     rw [hΩ]
-    exact ⟨1, one_mem _, (Late.map_conj_one _).symm⟩
+    exact ⟨1, one_mem _, (LieType.Steinberg.map_conj_one _).symm⟩
   have hAE : A ∈ partTwoE G := h.toSec13Data.mem_partTwoE
   have hstep : A ∈ partTwoE G ∧ F ∈ partTwoE G ∧ graphRel A F :=
     ⟨hAE, hFE', Subgroup.zpowers c, h.zpowers_mem_omegaA, Subgroup.zpowers_le.mpr hcF⟩
@@ -123,20 +125,20 @@ theorem sec15R_of_le {A F L : Subgroup G} {c : G} (h : Sec15R G A c L) (hset : I
     have hzx : Subgroup.zpowers c' = Subgroup.zpowers (x * c * x⁻¹) := by
       rw [hxc, MonoidHom.map_zpowers]
       rfl
-    have hL'x : L' ∈ lA F (x * c * x⁻¹) := lA_eq_of_zpowers_eq hzx ▸ hL'
+    have hL'x : L' ∈ lA F (x * c * x⁻¹) := Sec13.lA_congr hzx ▸ hL'
     have hL'0 : L'.map (MulAut.conj x⁻¹).toMonoidHom ∈ lA F c := by
       exact (map_conj_mem_lA_iff (A := F) (L := L'.map (MulAut.conj x⁻¹).toMonoidHom) (c := c)
-        hx).mp (by rwa [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one])
+        hx).mp (by rwa [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one])
     have hL'eq : L' = L.map (MulAut.conj x).toMonoidHom := by
       have h0 := huniqF _ hL'0
-      rw [← h0, Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+      rw [← h0, Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
     subst hL'eq
     refine ⟨?_, fun K hK h3 => ?_⟩
     ·
       set e := thetaQuotEquiv (MulAut.conj x) L
       rcases htypes with ⟨⟨φ⟩⟩ | h1 | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
       · exact Or.inl ⟨e.symm.trans φ⟩
-      · exact Or.inr (Or.inl (isLThreePi_of_mulEquiv e.symm h1))
+      · exact Or.inr (Or.inl (Sec14.isLThreePi_of_mulEquiv148 e.symm h1))
       · exact Or.inr (Or.inr (Or.inl ⟨e.symm.trans φ⟩))
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans φ⟩)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans φ⟩)))
@@ -144,7 +146,7 @@ theorem sec15R_of_le {A F L : Subgroup G} {c : G} (h : Sec15R G A c L) (hset : I
       have hT : thetaComponentsAt 3 c' = thetaComponentsAt 3 (x * c * x⁻¹) := by
         have hC : Subgroup.centralizer ({c'} : Set G) =
             Subgroup.centralizer ({x * c * x⁻¹} : Set G) :=
-          centralizer_singleton_eq_of_zpowers_eq hzx
+          centralizer_eq_of_zpowers_eq hzx
         have key : ∀ C₁ C₂ : Subgroup G, C₁ = C₂ →
             (fun L : Subgroup ↥C₁ => L.map C₁.subtype) '' thetaComponents 3 ↥C₁ =
               (fun L : Subgroup ↥C₂ => L.map C₂.subtype) '' thetaComponents 3 ↥C₂ := by
@@ -160,7 +162,7 @@ theorem sec15R_of_le {A F L : Subgroup G} {c : G} (h : Sec15R G A c L) (hset : I
       have h3' : 3 ∣ Nat.card (K.map (MulAut.conj x⁻¹).toMonoidHom) := by
         rwa [Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective]
       have hK1 := huniq _ hK0 h3'
-      rw [← hK1, Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+      rw [← hK1, Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   have hR : HypR F := by
     refine ⟨fun B hB => h.hypR.1 B ⟨hB.1, ?_⟩, hch⟩
     exact Relation.ReflTransGen.trans (Relation.ReflTransGen.single hstep) hB.2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Main
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,10 +12,6 @@ open Subgroup
 section Gen
 
 variable {G : Type} [Group G] {t : G}
-
-theorem conj_conj_of_mul_self_eq_one (htt : t * t = 1) (x : G) : t * (t * x * t⁻¹) * t⁻¹ = x := by
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
-    _ = x := by rw [htt]; group
 
 end Gen
 
@@ -47,7 +44,7 @@ theorem CaseB.Factors.exists_diag (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentr
   have htt : t * t = 1 := c.t_mul_self
   have hσ' : t * σ * t⁻¹ = σ := by rw [← hσt]; group
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    mem_sup_of_forall_comm (O := M₁) (E := M₂) hc (F.ninf_eq ▸ hσ)
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := M₁) (C := M₂) hc (F.ninf_eq ▸ hσ)
   have ha' : t * a * t⁻¹ ∈ M₂ := F.swap₁ a ha
   have hb' : t * b * t⁻¹ ∈ M₁ := F.swap₂ b hb
   have h1 : (t * b * t⁻¹) * (t * a * t⁻¹) = a * b := by
@@ -69,7 +66,7 @@ theorem CaseB.Factors.exists_diag (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentr
     rw [hzdef]
     exact ⟨F.swap₂ z₀ hz₀.2, F.swap₁ z₀ hz₀.1⟩
   have hb_eq : b = (t * a * t⁻¹) * z := by
-    calc b = t * (t * b * t⁻¹) * t⁻¹ := (conj_conj_of_mul_self_eq_one htt b).symm
+    calc b = t * (t * b * t⁻¹) * t⁻¹ := (conj_conj_eq_of_mul_self htt b).symm
       _ = t * (a * z₀) * t⁻¹ := by rw [hz₀def]; group
       _ = (t * a * t⁻¹) * z := by rw [hzdef]; group
   have hσ_eq : σ = a * (t * a * t⁻¹) * z := by
@@ -81,7 +78,7 @@ theorem CaseB.Factors.exists_diag (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentr
       rw [hσ_eq]
       calc t * (a * (t * a * t⁻¹) * z) * t⁻¹
           = (t * a * t⁻¹) * (t * (t * a * t⁻¹) * t⁻¹) * (t * z * t⁻¹) := by group
-        _ = (t * a * t⁻¹) * a * (t * z * t⁻¹) := by rw [conj_conj_of_mul_self_eq_one htt a]
+        _ = (t * a * t⁻¹) * a * (t * z * t⁻¹) := by rw [conj_conj_eq_of_mul_self htt a]
     have e2 : (t * a * t⁻¹) * a = a * (t * a * t⁻¹) := (hc a ha _ ha').symm
     have e3 : (a * (t * a * t⁻¹)) * z = (a * (t * a * t⁻¹)) * (t * z * t⁻¹) := by
       calc (a * (t * a * t⁻¹)) * z = σ := hσ_eq.symm
@@ -100,7 +97,7 @@ theorem CaseB.Factors.exists_diag (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentr
     rw [hwdef, ← pow_add, show k + 1 + (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hzpow,
       one_mul]
   have hwt : t * w * t⁻¹ = w := by rw [hwdef, ← conj_pow, hzt]
-  have ha'N : t * a * t⁻¹ ∈ c.Ninf := by rw [F.ninf_eq]; exact mem_sup_right ha'
+  have ha'N : t * a * t⁻¹ ∈ c.Ninf := by rw [F.ninf_eq]; exact Subgroup.mem_sup_right ha'
   have hwc : w * (t * a * t⁻¹) = (t * a * t⁻¹) * w := F.inf_central hZ hw ha'N
   refine ⟨a * w, M₁.mul_mem ha hw.1, ?_⟩
   have e4 : t * (a * w) * t⁻¹ = (t * a * t⁻¹) * w := by

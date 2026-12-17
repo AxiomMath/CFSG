@@ -20,14 +20,12 @@ public import Certificates.Certificate1020
 public import Certificates.Certificate1022
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import CFSG.Sporadic.ThSchreier.Max3Action
 public import CFSG.Sporadic.Th.Plane
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
-public import Certificates.Certificate10091Base
-public import Certificates.Certificate1020Base
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Monster.B.Cbar.FourGroupSpin_2
 
 public section
 
@@ -54,19 +52,12 @@ theorem tauB_mul_xmat_mul_inv : tauB * xmat * tauB⁻¹ = rhoEquiv (zQ * wQ) := 
   have h := triality_four_group_spin_identification.2.2.2.2.2.1
   rw [← h, xmatTau]
 
-theorem mem_Gvis_of_comm_xmat {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gmat) (h : g * xmat = xmat * g) :
-    g ∈ Gvis := by
-  have : g ∈ Gmat ⊓ Subgroup.centralizer {xmat} :=
-    ⟨hg, Subgroup.mem_centralizer_singleton_iff.2 h⟩
-  rw [Gmat_inf_centralizer_xmat] at this
-  exact this
-
 theorem tau_conj_mem_Gvis {E : SpaceB ≃ₗ[ℚ] SpaceB} (hE : E ∈ Gvis)
     (hW : E * rhoEquiv wQ = rhoEquiv wQ * E) : tauB * E * tauB⁻¹ ∈ Gvis := by
   have hxτ : xmat = tauB * rhoEquiv wQ * tauB⁻¹ := by
     rw [← tauB_inv_mul_xmat_mul]
     group
-  refine mem_Gvis_of_comm_xmat (mul_mem (mul_mem tauB_mem_Gmat (Hmat_le_Gmat hE))
+  refine YGroups.Y443.Overgroup.mem_Gvis_of_mem_Gmat_of_comm (mul_mem (mul_mem tauB_mem_Gmat (Hmat_le_Gmat hE))
     (inv_mem tauB_mem_Gmat)) ?_
   calc tauB * E * tauB⁻¹ * xmat = tauB * (E * rhoEquiv wQ) * tauB⁻¹ := by rw [hxτ]; group
     _ = tauB * (rhoEquiv wQ * E) * tauB⁻¹ := by rw [hW]
@@ -87,24 +78,13 @@ theorem tau_sq_conj_mem_Gvis {E : SpaceB ≃ₗ[ℚ] SpaceB} (hE : E ∈ Gvis)
   have hxτ : xmat = tauB ^ 2 * rhoEquiv (zQ * wQ) * (tauB ^ 2)⁻¹ := by
     rw [← tauB_mul_xmat_mul_inv, tauB_pow_two_eq_inv]
     group
-  refine mem_Gvis_of_comm_xmat (mul_mem (mul_mem (pow_mem tauB_mem_Gmat 2) (Hmat_le_Gmat hE))
+  refine YGroups.Y443.Overgroup.mem_Gvis_of_mem_Gmat_of_comm (mul_mem (mul_mem (pow_mem tauB_mem_Gmat 2) (Hmat_le_Gmat hE))
     (inv_mem (pow_mem tauB_mem_Gmat 2))) ?_
   calc tauB ^ 2 * E * (tauB ^ 2)⁻¹ * xmat = tauB ^ 2 * (E * rhoEquiv (zQ * wQ)) * (tauB ^ 2)⁻¹ := by
         rw [hxτ]; group
     _ = tauB ^ 2 * (rhoEquiv (zQ * wQ) * E) * (tauB ^ 2)⁻¹ := by rw [hzw]
     _ = xmat * (tauB ^ 2 * E * (tauB ^ 2)⁻¹) := by rw [hxτ]; group
 
-
-theorem pauliQ_omega : pauliQ (false, 63, 0) = wQ := by
-  rw [pauliQ, wQ, XQ_eq]
-  congr 1
-  refine SpinCoord.ext rfl ?_ ?_
-  · rw [toSC_a, pauli_a, ← ΩC_eq_toC]
-  · rw [toSC_δ, pauli_d, ΩC_eq_toC, thetaD_toC]
-    rfl
-
-theorem conj_mul_mul_mul {G : Type*} [Group G] (a b c w : G) :
-    a * b * c * w * (a * b * c)⁻¹ = a * (b * (c * w * c⁻¹) * b⁻¹) * a⁻¹ := by group
 
 theorem comm_wQ_of
     (i : ℕ) (q₁ q₂ : Model.Pauli)
@@ -116,7 +96,7 @@ theorem comm_wQ_of
   have hq : conjQ (rhoPair (pauliQ q₁)) (conjQ (cosetPair i) (conjQ (rhoPair (pauliQ q₂)) wQ)) =
       wQ := by
     have s1 : conjQ (rhoPair (pauliQ q₂)) wQ = pauliQ (Model.conjPauliN q₂ (false, 63, 0)) := by
-      rw [← pauliQ_omega]
+      rw [← TwoA.Sp8.pauliQ_omega]
       exact conjQ_rhoPair_toQ q₂ _
     have s2 := conjQ_cosetPair i (Model.conjPauliN q₂ (false, 63, 0))
     have s3 := conjQ_rhoPair_toQ q₁ (alphaN i (Model.conjPauliN q₂ (false, 63, 0)))
@@ -127,7 +107,7 @@ theorem comm_wQ_of
         (conjQ (cosetPair i) (conjQ (rhoPair (pauliQ q₂)) wQ)) =
         pauliQ (Model.conjPauliN q₁ (alphaN i (Model.conjPauliN q₂ (false, 63, 0)))) :=
       (congrArg (conjQ (rhoPair (pauliQ q₁))) h1).trans s3
-    exact h2.trans ((congrArg pauliQ h).trans pauliQ_omega)
+    exact h2.trans ((congrArg pauliQ h).trans TwoA.Sp8.pauliQ_omega)
   have e2 := thetaEquiv_conj_rhoEquiv (rhoPair (pauliQ q₂)) wQ
   have e1 := thetaEquiv_conj_rhoEquiv (cosetPair i) (conjQ (rhoPair (pauliQ q₂)) wQ)
   have e0 := thetaEquiv_conj_rhoEquiv (rhoPair (pauliQ q₁))
@@ -210,12 +190,9 @@ theorem eq_of_check_word
   have h := checkRigid_sound hc k hk
   rw [hw, h, wordLin_rho]
 
-theorem rhoEquiv_one' : rhoEquiv (1 : Q) = 1 :=
-  (congrArg thetaEquiv (map_one rhoPair)).trans thetaEquiv_one
-
 theorem rhoEquiv_pauliQ_zero : rhoEquiv (pauliQ (false, 0, 0)) = 1 := by
   rw [pauliQ_false_zero]
-  exact rhoEquiv_one'
+  exact Short.rhoEquiv_one
 
 theorem comm_cosetRep
     (i : ℕ) (h : alphaN i (false, 63, 0) = (false, 63, 0)) :
@@ -334,12 +311,6 @@ theorem trialityTargets_involutions :
       by rw [qP_self_mul]; exact qP_zero_zero_of_even (by decide)⟩
   · exact ⟨qP_ne_one (by norm_num) (by norm_num) (by norm_num) (Or.inl (by norm_num)),
       by rw [qP_self_mul]; exact qP_zero_zero_of_even (by decide)⟩
-
-theorem tauData_witnesses :
-    tauData.map (fun w => (w.cosetIndex, w.sourceQ, w.trialityPower, w.target)) =
-      [(1, 0, 2, (0, 3, 60)), (1, 63, 2, (1, 60, 60)), (1, 196668, 1, (1, 3, 48)),
-        (2, 734, 1, (1, 734, 0))] :=
-  Certificates.certificate6024.2.2.2.2.2.2.2.2
 
 theorem visible_involution_triality_witnesses :
     tauB ^ 2 * (cosetRep 1 : SpaceB ≃ₗ[ℚ] SpaceB) * (tauB ^ 2)⁻¹ = rhoEquiv (qP 0 3 60) ∧

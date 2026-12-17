@@ -93,16 +93,6 @@ theorem solvable_normal_abelian_card_le {C : Type*} [Group C] [Finite C] {L : Ty
     obtain ⟨hab, hcard⟩ := abelian_card_involutions_le_four (φ.comp f) (hφ.comp hf)
     exact ⟨fun v hv w hw => congrArg Subtype.val (hab ⟨v, hv⟩ ⟨w, hw⟩), hcard⟩
 
-theorem not_isCyclic_of_exponent_sq {P : Type*} [Group P] [Finite P] {p : ℕ} (hp : p.Prime)
-    (hpow : ∀ u : P, u ^ p = 1) (hcard : Nat.card P = p ^ 2) : ¬ IsCyclic P := by
-  intro hc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := P)
-  have h1 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one (hpow g)
-  rw [hg, hcard] at h1
-  have h2 : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos h1
-  have h3 := hp.two_le
-  nlinarith
-
 theorem plane_comap_conj {C : Type*} [Group C] [Finite C]
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {p : ℕ} (hp : p.Prime)
     {A : Subgroup (MulAut C)} (hA : IsElementaryAbelian p A) (hcard : Nat.card A = p ^ 2)

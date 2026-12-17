@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHJ
 import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -131,11 +132,11 @@ theorem exists_conj_eq_sup_of_le_yb148
         rw [h]
     exact (Subgroup.eq_of_le_of_card_ge hE'FL (by rw [h9, hE'9])).symm
   have hgLb : Lb.map (MulAut.conj g⁻¹).toMonoidHom = Lb :=
-    Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (Lb.inv_mem hgL))
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (Lb.inv_mem hgL))
   have hALb : (A ⊓ Lb).map (MulAut.conj g⁻¹).toMonoidHom = E' := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective, hgLb, ← hFA, hFL]
   have hE'o : E'.map (MulAut.conj o⁻¹).toMonoidHom = E := by
-    rw [hE'def, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+    rw [hE'def, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hbo : (Subgroup.zpowers b).map (MulAut.conj o⁻¹).toMonoidHom = Subgroup.zpowers b := by
     rw [MonoidHom.map_zpowers]
     congr 1

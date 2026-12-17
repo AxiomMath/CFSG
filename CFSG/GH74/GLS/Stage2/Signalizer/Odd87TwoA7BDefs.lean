@@ -14,20 +14,6 @@ open CFSG CFSG.ComponentClassification Subgroup
   ∀ S : Subgroup ↥(FixedCommutingProduct.fixedSubgroup (MulAut.conj z)),
     CFSG.IsPComponent 2 S → CFSG.IsQuasisimple ↥S
 
-theorem fixedSubgroup_conj_eq_centralizer_gen {X : Type*} [Group X] (z : X) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj z) = Subgroup.centralizer {z} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change MulAut.conj z x = x ↔ x * z = z * x
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc x * z = (z * x * z⁻¹) * z := by rw [h]
-      _ = z * x := by group
-  · intro h
-    calc z * x * z⁻¹ = (x * z) * z⁻¹ := by rw [h]
-      _ = x := by group
-
 theorem orderOf_conj_eq_two {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) {z : X}
     (hz : orderOf z = 2) : orderOf (MulAut.conj z : MulAut X) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

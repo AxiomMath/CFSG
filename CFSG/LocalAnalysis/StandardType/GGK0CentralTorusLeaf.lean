@@ -124,35 +124,21 @@ private theorem k0Saturated_frob (A : K0LangMark Omega lab p R I phi) :
     have : w = (m : ℤ) • v := A.frobLinear.injective hwv
     rwa [this] at hw
 
-private theorem k0RootChar_mul {τ : Tag} {K : Type} [Field K]
-    (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-private theorem k0RootChar_inv {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
-private theorem k0RootChar_one {τ : Tag} {K : Type} [Field K] (v : Fin τ.rank → ℤ) :
-    rootChar (1 : Fin τ.rank → Kˣ) v = 1 := by
-  simp [rootChar]
-
 private noncomputable def k0CentralTorus (A : K0LangMark Omega lab p R I phi) :
     Subgroup (ModGL A.tau Omega) where
   carrier := {g | ∃ b : Fin A.tau.rank → Omegaˣ, rootDiagUnit A.tau b = g ∧
     ∀ v ∈ k0Saturated A, rootChar b v = 1}
-  one_mem' := ⟨1, rootDiagUnit_one, by intro v _; exact k0RootChar_one v⟩
+  one_mem' := ⟨1, rootDiagUnit_one, by intro v _; exact RankThree.PartOne.KE.CTTorus.rootChar_one v⟩
   mul_mem' := by
     rintro g h ⟨b, rfl, hb⟩ ⟨c, rfl, hc⟩
     refine ⟨b * c, rootDiagUnit_mul b c, ?_⟩
     intro v hv
-    rw [k0RootChar_mul, hb v hv, hc v hv, one_mul]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hb v hv, hc v hv, one_mul]
   inv_mem' := by
     rintro g ⟨b, rfl, hb⟩
     refine ⟨b⁻¹, rootDiagUnit_inv b, ?_⟩
     intro v hv
-    rw [k0RootChar_inv, hb v hv, inv_one]
+    rw [HardMathSupport.C14Torus.rootChar_inv_left, hb v hv, inv_one]
 
 omit [CharP Omega 2] in
 private theorem k0CentralTorus_mem (A : K0LangMark Omega lab p R I phi)
@@ -171,7 +157,7 @@ private theorem k0Step_exists_aux {τ : Tag} {L : Type} [Field L]
       (fun i => Units.map Fr.toMonoidHom (b i)), ?_⟩
     rw [show D.step (rootDiagUnit τ b) = D.n * D.Φ (rootDiagUnit τ b) * D.n⁻¹ by
       simp [LangDatum.step, MulAut.conj_apply]]
-    rw [hΦ, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+    rw [hΦ, RankThree.PartOne.KE.qplus_map_rootDiagUnit]
     simp only [one_mul, inv_one, mul_one, hn]
     exact (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.canonicalRep_conj_rootDiagUnit w
       (fun i => Units.map Fr.toMonoidHom (b i))).symm
@@ -180,7 +166,7 @@ private theorem k0Step_exists_aux {τ : Tag} {L : Type} [Field L]
       (fun i => Units.map Fr.toMonoidHom (b (t.perm.symm i))), ?_⟩
     rw [show D.step (rootDiagUnit t.tag b) = D.n * D.Φ (rootDiagUnit t.tag b) * D.n⁻¹ by
       simp [LangDatum.step, MulAut.conj_apply]]
-    rw [hΦ, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+    rw [hΦ, RankThree.PartOne.KE.qplus_map_rootDiagUnit]
     rw [hn]
     simp only [diagramAt]
     rw [show diagramMap t L * rootDiagUnit t.tag
@@ -280,9 +266,9 @@ private theorem k0TorusStep_char
       rootChar (k0TorusStep A b) (A.frobLinear (v i • Pi.single i 1)) =
         (rootChar b (v i • Pi.single i 1)) ^ A.setup.D.q := by
     intro i
-    rw [LinearEquiv.map_smul, rootChar_zsmul, rootChar_zsmul,
+    rw [LinearEquiv.map_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       A.frob_roots _ (isRoot_single A.tau i),
-      k0TorusStep_char_root A b (isRoot_single A.tau i), rootChar_single]
+      k0TorusStep_char_root A b (isRoot_single A.tau i), RankThree.PartOne.KE.CTTorus.rootChar_single]
     rw [← zpow_natCast (b i) A.setup.D.q]
     exact k0Zpow_comm (b i) (A.setup.D.q) (v i)
   rw [hv, map_sum, rootChar_sum, rootChar_sum]

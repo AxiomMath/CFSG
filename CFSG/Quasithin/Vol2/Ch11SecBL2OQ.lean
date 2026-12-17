@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OMain
 public import CFSG.Quasithin.Background.A3Structure36BCaseAux
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OA312
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,7 +83,7 @@ theorem false_of_a312Nonquasi
     have hker : CFSG.oddCore ↥Lb ≤ τ.ker := fun x hx => by
       rw [MonoidHom.mem_ker, hτ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
         (QuotientGroup.eq_one_iff x).mpr hx, map_one]
-    have hτB := surjective_comp_subtype_of_sup_eq_top τ hτs hsup hker
+    have hτB := surjective_comp_subtype_of_sup τ hτs hsup hker
     exact false_of_surjective_SL2 hk hY hKq ψ hψ hp hp2
       ((τ.comp (Bb.subgroupOf Lb).subtype).comp
         ((Subgroup.subgroupOfEquivOfLe hBL).symm.toMonoidHom.comp σ))
@@ -99,7 +100,7 @@ theorem false_of_a312Nonquasi
     have hker : N ≤ τ.ker := fun x hx => by
       rw [MonoidHom.mem_ker, hτ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
         (QuotientGroup.eq_one_iff x).mpr hx, map_one]
-    have hτB := surjective_comp_subtype_of_sup_eq_top τ hτs hsup hker
+    have hτB := surjective_comp_subtype_of_sup τ hτs hsup hker
     exact false_of_surjective_SL2 hk hY hKq ψ hψ Nat.prime_five (by norm_num)
       ((τ.comp (Bb.subgroupOf (Bb ⊔ (CFSG.oddCore ↥Lb).map Lb.subtype)).subtype).comp
         ((Subgroup.subgroupOfEquivOfLe
@@ -137,11 +138,11 @@ theorem isQuasisimple_overgroup
       exact CFSG.pCore_normal
     have hn : (CFSG.pCore 2 ↥K).Normal := CFSG.pCore_normal
     have hKq' : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
-      A36B.isQuasisimple_of_mulEquiv
+      LocalCores.isQuasisimple_of_mulEquiv
         (QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)).symm
         (A3.isQuasisimple_iff_open.mpr hKq)
-    exact A36B.isQuasisimple_of_mulEquiv e₂ hKq'
-  · exact A36B.isQuasisimple_of_mulEquiv e₁.symm hq.1
+    exact LocalCores.isQuasisimple_of_mulEquiv e₂ hKq'
+  · exact LocalCores.isQuasisimple_of_mulEquiv e₁.symm hq.1
   · exact (false_of_a312Nonquasi hk hY hKq ψ hψ hBL σ hσs hnon).elim
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

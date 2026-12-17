@@ -23,33 +23,4 @@ theorem j2AutCore_card_center {J : Type} [Group J] [Finite J]
   rw [hcardJ] at hprime
   norm_num at hprime
 
-theorem mulAut_mul_conj_mul_inv {J : Type} [Group J] (s : MulAut J) (y : J) :
-    s * MulAut.conj y * s⁻¹ = MulAut.conj (s y) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem mulAut_conj_injective_of_center_eq_bot {J : Type} [Group J] (h : center J = ⊥) :
-    Function.Injective (MulAut.conj : J →* MulAut J) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hc : a ∈ center J := by
-    rw [mem_center_iff]
-    intro g
-    have := congrArg (fun σ : MulAut J => σ g) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * a = a * g * a⁻¹ * a := by rw [this]
-      _ = a * g := by group
-  rw [h, mem_bot] at hc
-  exact hc
-
-theorem exists_orderOf_eq_two_of_isPGroup {G : Type} [Group G] [Finite G] (hG : IsPGroup 2 G)
-    [Nontrivial G] : ∃ g : G, orderOf g = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hG.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    have : Nat.card G ≠ 1 := Finite.one_lt_card.ne'
-    exact this (by simpa using hn)
-  exact exists_prime_orderOf_dvd_card' 2 (hn ▸ dvd_pow_self 2 hn0)
-
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs

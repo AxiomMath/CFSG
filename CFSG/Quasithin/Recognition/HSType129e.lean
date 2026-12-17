@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Recognition.HSTypeS5Rec
 public import CFSG.Quasithin.Recognition.HSType129b
 public import CFSG.Quasithin.Recognition.HSType129c
 public import CFSG.Quasithin.Recognition.HSTypeL12h
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -111,7 +114,7 @@ theorem cenQuot_s4_or_s5
   obtain ⟨u, huZ, hu1, huz, huu⟩ := h.exists_mem_ZQ_ne
   have hwz : u ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hu1 h1
     · exact huz h1
   have huD : u ∈ D := Subgroup.mem_sup_left huZ
@@ -196,7 +199,7 @@ theorem cenQuot_s4_or_s5
     · rw [h.card_centralizer_H_three hxH hx3]
       have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (D : Set G) :=
         (Subgroup.zpowers_le).mpr hxD
-      have := card_sup_mul_card_inf_of_le_normalizer hXN
+      have := card_sup_mul_card_inf_of_normalizes hXN
       rw [hXD, Subgroup.card_bot, mul_one, Nat.card_zpowers, hx3, h.card_hsD hdH hdK hd2] at this
       omega
   have hcen : Subgroup.centralizer ({q zc} : Set (cenQuot x)) = (Dbar : Subgroup (cenQuot x)) := by

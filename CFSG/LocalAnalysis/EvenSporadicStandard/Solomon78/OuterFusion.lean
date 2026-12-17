@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterCentral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Closing
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -97,10 +102,6 @@ theorem AutCenterCondExc.of_mulEquiv_card {Y Y' : Type} [Group Y] [Group Y'] (e 
 
 variable {G : Type} [Group G] [Finite G] {L K : Subgroup G} {t u : G}
 
-omit [Finite G] in
-theorem normalizerMonoidHom_coe {g : G} (hg : g ∈ normalizer (L : Set G)) (x : L) :
-    ((L.normalizerMonoidHom ⟨g, hg⟩ x : L) : G) = g * x * g⁻¹ := rfl
-
 theorem exists_fusion_pair (hStd : StdHyp G L)
     (hS : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)
     (h : SolomonHyp G L K t u) {t' : G} (ht' : t' ∈ fusedSet u t) {c : G}
@@ -116,7 +117,7 @@ theorem exists_fusion_pair (hStd : StdHyp G L)
   have ht2 := h.t_order
   have htt := mul_self_eq_one_of_orderOf_eq_two ht2
   have huu := mul_self_eq_one_of_orderOf_eq_two h.u_order
-  have hZ : center L = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have htL : t ∉ L := not_mem_of_center_eq_bot h.t_mem ht2 hZ
   have hCt := centralizer_eq_zpowers_of_hyp38 hStd hS h
   have hCu := centralizer_u_le_centralizer_t hStd hS h
@@ -176,13 +177,13 @@ theorem exists_fusion_pair (hStd : StdHyp G L)
     intro y hy
     have h1 : u₁ * (y : G) * u₁⁻¹ = y := by
       have := congrArg Subtype.val hy
-      rwa [hν, normalizerMonoidHom_coe] at this
+      rwa [hν, coe_normalizerMonoidHom_apply] at this
     have h2 : (y : G) * u₁ = u₁ * y := by
       calc (y : G) * u₁ = (u₁ * y * u₁⁻¹) * u₁ := by rw [h1]
         _ = u₁ * y := by group
     have h3 := hcent y h2
     apply Subtype.ext
-    rw [hσ, normalizerMonoidHom_coe]
+    rw [hσ, coe_normalizerMonoidHom_apply]
     calc t₂ * (y : G) * t₂⁻¹ = (y : G) * t₂ * t₂⁻¹ := by rw [h3]
       _ = y := by group
   have hmemC : ∀ g : G, (∀ y : L, g * (y : G) * g⁻¹ = (y : G)) → g ∈ centralizer (L : Set G) := by
@@ -193,18 +194,18 @@ theorem exists_fusion_pair (hStd : StdHyp G L)
       _ = g * y := by group
   have hnotone : t₂ ≠ 1 := by
     intro e
-    apply ne_one_of_orderOf_eq_two ht2
+    apply OddStandard.Solomon75.sca_ne_one ht2
     have h1 : c⁻¹ * t * c = 1 := ht₂.symm.trans e
     have h2 : t = c * (c⁻¹ * t * c) * c⁻¹ := by group
     rw [h2, h1]
     group
   refine ⟨u₁, hu₁N, ν, σ, hu₁, hu₁₂, hu₁t, rfl, fun y => ?_, hνν, hσσ, hνσ, hfix, ?_, ?_⟩
-  · rw [hσ, normalizerMonoidHom_coe, ht₂]
+  · rw [hσ, coe_normalizerMonoidHom_apply, ht₂]
   · intro h1
     have h2 : t₂ ∈ centralizer (L : Set G) := by
       refine hmemC t₂ fun y => ?_
       have e1 : ((σ y : L) : G) = (((1 : MulAut L) y : L) : G) := by rw [h1]
-      rw [hσ, normalizerMonoidHom_coe] at e1
+      rw [hσ, coe_normalizerMonoidHom_apply] at e1
       exact e1
     rw [hCt] at h2
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h2
@@ -220,7 +221,7 @@ theorem exists_fusion_pair (hStd : StdHyp G L)
     have h2 : u₁⁻¹ * t₂ ∈ centralizer (L : Set G) := by
       refine hmemC _ fun y => ?_
       have e1 : ((σ y : L) : G) = ((ν y : L) : G) := by rw [h1]
-      rw [hσ, hν, normalizerMonoidHom_coe, normalizerMonoidHom_coe] at e1
+      rw [hσ, hν, coe_normalizerMonoidHom_apply, coe_normalizerMonoidHom_apply] at e1
       calc u₁⁻¹ * t₂ * (y : G) * (u₁⁻¹ * t₂)⁻¹ = u₁⁻¹ * (t₂ * (y : G) * t₂⁻¹) * u₁ := by group
         _ = u₁⁻¹ * (u₁ * (y : G) * u₁⁻¹) * u₁ := by rw [e1]
         _ = y := by group

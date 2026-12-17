@@ -5,6 +5,11 @@ public import CFSG.HardMathSupport.Malle.Coordinator.MaxCaseTwo
 public import CFSG.HardMathSupport.Malle.Coordinator.OuterFiveCoprime
 public import CFSG.HardMathSupport.Malle.Coordinator.FixedPointCount
 public import CFSG.HardMathSupport.Malle.Coordinator.SylowTest
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -28,25 +33,6 @@ theorem card_dvd_of_pow_eq_one [Finite G] {K H : Subgroup G} (hHK : H ≤ K) {E 
   have h1 := Nat.dvd_gcd hqE hqQ
   rw [hEQ.gcd_eq_one] at h1
   exact hq.one_lt.ne' (Nat.dvd_one.mp h1)
-
-theorem card_subgroupOf_of_le {H L : Subgroup G} (h : H ≤ L) :
-    Nat.card (H.subgroupOf L) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem card_centralizer_subtype (K : Subgroup G) (w : K) :
-    Nat.card (Subgroup.centralizer ({w} : Set K)) =
-      Nat.card (K ⊓ Subgroup.centralizer ({(w : G)} : Set G) : Subgroup G) := by
-  have h : (Subgroup.centralizer ({w} : Set K)).map K.subtype =
-      K ⊓ Subgroup.centralizer ({(w : G)} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, hy.map K.subtype⟩
-    · rintro ⟨hxK, hx⟩
-      exact ⟨⟨x, hxK⟩, Commute.of_map K.subtype_injective hx, rfl⟩
-  rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
 
 section Core
 
@@ -163,7 +149,7 @@ theorem caseTwo_core (D : OuterFiveData P Z φ)
     have h25 : ∃ k : ℕ, ((m⁻¹ * p * m : M) : G) ^ (5 ^ k) = 1 := by
       refine ⟨2, ?_⟩
       have : ((m⁻¹ * p * m : M) : G) = (m : G)⁻¹ * p * m := by simp
-      rw [this, inv_conj_pow, show (5 : ℕ) ^ 2 = 25 by norm_num, D.exp _ hp]
+      rw [this, Wreathed.BrauerWong.inv_conj_pow, show (5 : ℕ) ^ 2 = 25 by norm_num, D.exp _ hp]
       group
     have hmem := mem_of_pElement_of_not_dvd hP5 hPM hidx hmM hm h25
     have hmN : (m : G) ∉ Subgroup.normalizer (P : Set G) := by
@@ -185,7 +171,7 @@ theorem caseTwo_core (D : OuterFiveData P Z φ)
     exact Subtype.ext hti
   have hfc := card_modEq_fixedPoints_of_free (H := M) (X := Sylow 5 M) α
     (MulAction.toPermHom (MulAut M) (Sylow 5 M) α)
-    (fun h x => mulAut_smul_smul α h x) hf5 (P.subgroupOf M) (Z.subgroupOf M)
+    (fun h x => smul_smul_sylow α h x) hf5 (P.subgroupOf M) (Z.subgroupOf M)
     (fun a ha b hb => Subtype.ext (D.comm _ ha _ hb))
     (fun p hp => by
       rw [Subgroup.mem_subgroupOf] at hp ⊢
@@ -219,14 +205,14 @@ theorem caseTwo_core (D : OuterFiveData P Z φ)
     (fun z hz => by
       rw [Subgroup.mem_subgroupOf] at hz
       exact Subtype.ext (by simpa using D.pow_five _ hz))
-    (by rw [card_subgroupOf_of_le hPM, card_subgroupOf_of_le (D.le.trans hPM), hPZ])
+    (by rw [natCard_subgroupOf hPM, natCard_subgroupOf (D.le.trans hPM), hPZ])
     P'
     (fun p hp => by
       rw [Sylow.smul_eq_iff_mem_normalizer]
       exact Subgroup.le_normalizer (show p ∈ P.subgroupOf M from hp))
     (D.conjAut_smul_sylow_eq hφM P' rfl)
     hfree
-  rw [card_subgroupOf_of_le (D.le.trans hPM), card_subgroupOf_of_le hPM, hZcard] at hfc
+  rw [natCard_subgroupOf (D.le.trans hPM), natCard_subgroupOf hPM, hZcard] at hfc
   have hfixcard : Nat.card {x : Sylow 5 M // MulAction.toPermHom (MulAut M) (Sylow 5 M) α x = x} =
       d := rfl
   rw [hfixcard] at hfc
@@ -309,17 +295,17 @@ theorem caseTwo_core (D : OuterFiveData P Z φ)
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
       rcases hp with rfl | rfl | rfl | rfl <;> norm_num [reeF4Order]
     have hpM : p ∣ Nat.card (M.subgroupOf K) := by
-      rw [card_subgroupOf_of_le hMK, hMcard]
+      rw [natCard_subgroupOf hMK, hMcard]
       exact Dvd.dvd.mul_left hpn _
     have hX : ∀ w : K, orderOf w = p →
         Nat.card (Subgroup.centralizer ({w} : Set K)) ∣ cyclicCentralizerBound p := by
       intro w hw
-      rw [card_centralizer_subtype]
+      rw [card_centralizer_subgroup]
       exact hTor p hp w w.2 (by rw [Subgroup.orderOf_coe]; exact hw)
     obtain ⟨c, r, m, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ :=
       exists_sylow_test (Γ := K) (M.subgroupOf K) hpM hpK hX
     rw [hKcard] at h4 h5
-    rw [card_subgroupOf_of_le hMK, hMcard] at h8 h9
+    rw [natCard_subgroupOf hMK, hMcard] at h8 h9
     exact ⟨c, r, m, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
   rcases hSieve n d hn1 hn2 hd1 hdn h25' h3125' hL5 hSy with h1 | hodd
   · have hle : M ≤ N := Subgroup.relIndex_eq_one.mp h1

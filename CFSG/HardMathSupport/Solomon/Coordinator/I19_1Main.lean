@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Aut
 public import CFSG.HardMathSupport.Timmesfeld.Proving.MapGLAPPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.L
   CFSG.HardMathSupport.Timmesfeld.Balance
 
 open scoped commutatorElement
-
-theorem h1Stmt_zero : H1Stmt.{0} := by
-  intro X Z _ _ _ φ hφ p hp Q hQ
-  exact CFSG.HardMathSupport.Timmesfeld.Proving.map_glaPPrimeCoreOf_centralizer_le φ hφ hp hQ
 
 section General
 
@@ -34,20 +32,11 @@ theorem conj_mem_centralizer_singleton {g b x : G} (hg : g * b = b * g)
     _ = (b * g) * x * g⁻¹ := by rw [hg]
     _ = b * (g * x * g⁻¹) := by group
 
-omit [Finite G] in
-theorem mem_normalizer_inf {A C : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : g ∈ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  show x ∈ A ⊓ C ↔ g * x * g⁻¹ ∈ A ⊓ C
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 hA x,
-    Subgroup.mem_normalizer_iff.1 hC x]
-
 theorem le_normalizer_delta_inf {B D : Subgroup G} (hB : IsElemAbelian p B) (hDB : D ≤ B) {b : G}
     (hb : ∀ g ∈ B, g * b = b * g) :
     B ≤ Subgroup.normalizer ((GLADelta p D ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) :
       Set G) := fun g hg =>
-  mem_normalizer_inf (le_normalizer_gLADelta hB hDB hg)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_gLADelta hB hDB hg)
     (Subgroup.mem_normalizer_fintype fun x (hx : x ∈ Subgroup.centralizer ({b} : Set G)) =>
       conj_mem_centralizer_singleton (hb g hg) hx)
 
@@ -64,10 +53,6 @@ theorem mem_normalizer_commutator {T B : Subgroup G} {g : G} (hgB : g ∈ B)
     exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.1 hgT t).1 ht)
       (B.mul_mem (B.mul_mem hgB hβ) (B.inv_mem hgB))
   exact Subgroup.mem_normalizer_fintype fun n (hn : n ∈ (⁅T, B⁆ : Subgroup G)) => key hn
-
-omit [Finite G] in
-theorem elemAbelian_commute {B : Subgroup G} (hB : IsElemAbelian p B) {a b : G} (ha : a ∈ B)
-    (hb : b ∈ B) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hB ha hb
 
 omit [Finite G] in
 theorem ne_bot_of_card {D : Subgroup G} {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k)
@@ -130,7 +115,7 @@ theorem commutator_le_of_isCompLocallyBalanced (hp : p.Prime) {B : Subgroup G}
     (hbB : b ∈ B) {L : Subgroup G} (hL : GLAPComponent p (Subgroup.centralizer ({b} : Set G)) L)
     (hbal : IsCompLocallyBalanced p k B L) :
     ⁅L, GLADelta p D ⊓ Subgroup.centralizer ({b} : Set G)⁆ ≤ GLAPPrimeCoreOf p L := by
-  have hBb : ∀ g ∈ B, g * b = b * g := fun g hg => elemAbelian_commute hB hg hbB
+  have hBb : ∀ g ∈ B, g * b = b * g := fun g hg => LocalAnalysis.RankThreeUC.S15.tiPair_comm hB hg hbB
   have hDX : D ≤ Subgroup.centralizer ({b} : Set G) := fun g hg =>
     Subgroup.mem_centralizer_singleton_iff.2 (hBb g (hD.1 hg))
   have h : InDelta p (Subgroup.centralizer ({b} : Set G)) D
@@ -173,7 +158,7 @@ theorem delta2At_conclusions (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian
                 (((delta2At p B D b ⊔ L).subgroupOf (Subgroup.normalizer (L : Set G))).map
                   (barAut p L))
                 ((D.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L))) := by
-  have hBb : ∀ g ∈ B, g * b = b * g := fun g hg => elemAbelian_commute hB hg hbB
+  have hBb : ∀ g ∈ B, g * b = b * g := fun g hg => LocalAnalysis.RankThreeUC.S15.tiPair_comm hB hg hbB
   have hBX : B ≤ Subgroup.centralizer ({b} : Set G) := fun g hg =>
     Subgroup.mem_centralizer_singleton_iff.2 (hBb g hg)
   have hD1 := ne_bot_of_card hp hk hD.2.2
@@ -181,7 +166,7 @@ theorem delta2At_conclusions (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian
   have hTX : GLADelta p D ⊓ Subgroup.centralizer ({b} : Set G) ≤ Subgroup.centralizer ({b} : Set G) :=
     inf_le_right
   have hWX : delta2At p B D b ≤ Subgroup.centralizer ({b} : Set G) :=
-    commutator_le_of_le' hTX hBX
+    Subgroup.commutator_le_of_le hTX hBX
   have hIW : InDelta p (Subgroup.centralizer ({b} : Set G)) D (delta2At p B D b) :=
     InDelta.of_le_gLADelta hp hDX hD.2.1 hD1 hWX (delta2At_le_gLADelta hB hD.1 b)
   have hIT : InDelta p (Subgroup.centralizer ({b} : Set G)) D
@@ -203,7 +188,7 @@ theorem delta2At_conclusions (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian
     rw [inf_eq_left.2 hBN]
   have hE : IsEkIn p k (autBar p B L)
       ((D.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L)) := by
-    refine ⟨?_, isElemAbelian_map (isElemAbelian_subgroupOf hD.2.1) _,
+    refine ⟨?_, SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hD.2.1) _,
       (card_map_barAut hDN hker).trans hD.2.2⟩
     rw [hA]
     rintro _ ⟨x, hx, rfl⟩

@@ -103,7 +103,7 @@ theorem hyp_fixed_masks : ∀ h < 32, 1 ≤ h → FixedOK h (hypFix.getD h []) :
     (f := fun h => bIf(Nat.blt 0 h, HypK.fixGensB (hypFix.getD h []) (HypK.genTab.getD h []), true))
     (by decide +kernel)
   intro h hh h1
-  exact HypK.fixed_of_gens (hG h hh) (HypK.bIf_tt (hc h hh (by omega)) (Nat.blt_eq.mpr h1))
+  exact HypK.fixed_of_gens (hG h hh) (CertificateChecks.KernelO8.bImp (hc h hh (by omega)) (Nat.blt_eq.mpr h1))
 
 @[expose] def mS (l : List ℕ) : Subgroup W10 := maskSub 10 l
 
@@ -139,8 +139,6 @@ theorem nq2_faithful_mask : ∀ u < 32, u ≠ 0 → ∃ m < 2 ^ 10, act10 (nq2Ar
 
 theorem nq2Elt_xor (u v : Fin 32) : nq2Elt (xor32 u v) = nq2Elt u * nq2Elt v :=
   Subtype.ext (nq2Perm_mul u v).symm
-
-theorem nq2Elt_zero_eq : nq2Elt 0 = 1 := Subtype.ext nq2Perm_zero
 
 theorem Rc_ne_one_of_ne_zero {u : Fin 32} (hu : u ≠ 0) : Rc (nq2Elt u) ≠ 1 := by
   intro h
@@ -206,7 +204,7 @@ theorem rk_fixV_A {A : Subgroup P24} {h : Fin 32} (h0 : h ≠ 0)
 
 theorem mS_eq_top_of_len {l : List ℕ} (hl : ∀ a ∈ l, a < 2 ^ 10)
     (hnd : (combos l).Nodup) (hlen : l.length = 10) : mS l = ⊤ :=
-  Subgroup.eq_top_of_card_eq _ (by rw [card_mS hl hnd, hlen, chc_card_W10])
+  Subgroup.eq_top_of_card_eq _ (by rw [card_mS hl hnd, hlen, CFSG.Quasithin.RonanH163.ch_card_W10])
 
 theorem fixV_le_xiV {G : Subgroup (MulAut W10)} {g : MulAut W10} (hg : g ∈ G) (hg1 : g ≠ 1) :
     fixV (Subgroup.zpowers g) ≤ xiV G := by

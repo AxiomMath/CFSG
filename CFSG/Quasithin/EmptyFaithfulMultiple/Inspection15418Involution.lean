@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418IndexTwo
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem oddCoreIn_ne_bot_of_hasOddNormal [Finite X] {H : Subgroup X} (h : HasOdd
 
 theorem hasOddNormal_of_oddCoreIn_ne_bot [Finite X] {H : Subgroup X} (h : oddCoreIn H ≠ ⊥) :
     HasOddNormal H :=
-  ⟨oddCoreIn H, oddCoreIn_le H, le_normalizer_oddCoreIn H, odd_card_oddCoreIn H, h⟩
+  ⟨oddCoreIn H, E3.oddCoreIn_le H, E3.le_normalizer_oddCoreIn H, odd_card_oddCoreIn H, h⟩
 
 theorem HasOddNormal.of_map_equiv {X' : Type*} [Group X'] (e : X ≃* X') {H : Subgroup X}
     (h : HasOddNormal (H.map e.toMonoidHom)) : HasOddNormal H := by
@@ -88,19 +89,6 @@ theorem HasOddNormal.map_subtype {M : Subgroup X} {H : Subgroup ↥M} (h : HasOd
   · intro h
     apply hne
     exact (Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective).mp h
-
-theorem map_centralizer_singleton {X' : Type*} [Group X'] (e : X ≃* X') (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set X') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := h.map e.toMonoidHom
-    simpa using this
-  · intro h
-    simpa using h.map e.symm.toMonoidHom
 
 theorem inf_centralizer_eq_map (M : Subgroup X) (x : ↥M) :
     M ⊓ Subgroup.centralizer ({(x : X)} : Set X) =
@@ -241,7 +229,7 @@ theorem hasOddNormal_alternating_seven {σ : Equiv.Perm (Fin 7)}
   refine ⟨Subgroup.zpowers y, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.zpowers_le]
     exact ⟨hyA', Subgroup.mem_centralizer_singleton_iff.mpr hyσ⟩
-  · refine le_normalizer_of_forall fun h hh z hz => ?_
+  · refine le_normalizer_of_forall_conj fun h hh z hz => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     have hhσ : h * σ = σ * h := Subgroup.mem_centralizer_singleton_iff.mp hh.2
     have hh' : (g⁻¹ * h * g) * s7x = s7x * (g⁻¹ * h * g) := by
@@ -289,7 +277,7 @@ theorem involution_perm_seven {D : Type} [Group D] [Finite D] (e : D ≃* Equiv.
   refine oddCoreIn_ne_bot_of_hasOddNormal (HasOddNormal.of_map_equiv e ?_)
   have hMe : M.map e.toMonoidHom = alternatingGroup (Fin 7) :=
     eq_alternating_of_isComponent (CFSG.LocalCores.isComponent_map_mulEquiv e hM)
-  rw [Subgroup.map_inf_eq _ _ _ e.injective, hMe, map_centralizer_singleton]
+  rw [Subgroup.map_inf_eq _ _ _ e.injective, hMe, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
   have hxA : e x ∈ alternatingGroup (Fin 7) := hMe ▸ ⟨x, hxM, rfl⟩
   refine hasOddNormal_alternating_seven hxA (by rw [← map_pow, hx2, map_one]) ?_
   rw [Ne, map_eq_one_iff e e.injective]
@@ -304,7 +292,7 @@ theorem involution_hatSym_seven {D : Type} [Group D] [Finite D] (h : F6.IsHatSym
     rfl
   have hq : CFSG.IsQuasisimple ↥(Equiv.Perm.sign.comp φ).ker := by
     rw [hker]
-    exact isQuasisimple_of_open hhat.1
+    exact ClassicalInvolution.ModelFacts.native_isQuasisimple hhat.1
   have hMN : M = (alternatingGroup (Fin 7)).comap φ := by
     rw [eq_of_isComponent_of_ker units_int_comm _ hq hM, hker]
   set N := (alternatingGroup (Fin 7)).comap φ with hN
@@ -358,12 +346,12 @@ theorem involution_l2FieldExt (hPSL : InvolutionCentralizerPSL2) {p : ℕ} (hp :
   have hMe : M.map e.toMonoidHom = L :=
     eq_psl_of_isComponent hp K hK (CFSG.LocalCores.isComponent_map_mulEquiv e hM)
   have hxL : e x ∈ L := hMe ▸ ⟨x, hxM, rfl⟩
-  rw [Subgroup.map_inf_eq _ _ _ e.injective, hMe, map_centralizer_singleton]
+  rw [Subgroup.map_inf_eq _ _ _ e.injective, hMe, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
   set x₁ : ↥L := ⟨e x, hxL⟩ with hx₁
   have hx₁' : ((x₁ : ↥(F6.PSigmaL2 K))) = e x := rfl
   rw [← hx₁', inf_centralizer_eq_map L x₁]
   refine HasOddNormal.map_subtype (HasOddNormal.of_map_equiv (pslEquivPSigma K).symm ?_)
-  rw [map_centralizer_singleton]
+  rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
   refine hasOddNormal_of_oddCoreIn_ne_bot (hPSL p hp h5 K hK _ ?_ ?_)
   · rw [← map_pow]
     have : x₁ ^ 2 = 1 := Subtype.ext (by

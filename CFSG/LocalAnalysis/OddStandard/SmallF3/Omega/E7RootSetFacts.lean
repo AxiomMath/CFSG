@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.OmegaSevenMax.Checker
+import CFSG.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -56,18 +57,6 @@ theorem encV_decV {c : ℕ} (hc : c < 2187) : encV (decV c) = c := by
 
 theorem decV_injOn {c d : ℕ} (hc : c < 2187) (hd : d < 2187) (h : decV c = decV d) : c = d := by
   rw [← encV_decV hc, ← encV_decV hd, h]
-
-theorem testBit_foldl (L : List ℕ) (acc c : ℕ) :
-    (L.foldl (fun a d => a ||| (1 <<< d)) acc).testBit c = (acc.testBit c || decide (c ∈ L)) := by
-  induction L generalizing acc with
-  | nil => simp
-  | cons d t ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
-    by_cases h1 : d = c
-    · subst h1
-      simp
-    · have h2 : ¬ c = d := fun h => h1 h.symm
-      simp [h1, h2]
 
 theorem testBit_bitsOf (L : List ℕ) (c : ℕ) : (bitsOf L).testBit c = decide (c ∈ L) := by
   unfold bitsOf

@@ -112,7 +112,7 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_linear_nine_two
       (GGSL9V ≃ₗ[ZMod 2] GGSL9V) →* MulAut (GGSL9V ≃ₗ[ZMod 2] GGSL9V))
   have hconjinj : Function.Injective (MulAut.conj :
       (GGSL9V ≃ₗ[ZMod 2] GGSL9V) →* MulAut (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_ggSL9_eq_bot
+    conj_injective_of_center_bot center_ggSL9_eq_bot
   have hE0map : E0.map (MulAut.conj :
       (GGSL9V ≃ₗ[ZMod 2] GGSL9V) →* MulAut (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) = E' :=
     Subgroup.map_comap_eq_self hE'range

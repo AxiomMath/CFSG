@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralModel
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46e
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public noncomputable section
 
@@ -9,29 +12,13 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup
 
-theorem exists_mem_normalizer_not_mem {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P R : Subgroup G} (hR : IsPGroup p R) (hPR : P < R) :
-    ∃ x ∈ R, x ∉ P ∧ x ∈ normalizer (P : Set G) := by
-  have hIPlt : P.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => not_le_of_gt hPR fun x hx => ?_
-    have : (⟨x, hx⟩ : ↥R) ∈ P.subgroupOf R := by rw [htop]; exact mem_top _
-    exact this
-  have := hR.isNilpotent
-  have hlt := Group.normalizerCondition_of_isNilpotent (P.subgroupOf R) hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot hx, ?_⟩
-  have hxsub : x ∈ (normalizer (P : Set G)).subgroupOf R := by
-    rw [subgroupOf_normalizer_eq hPR.le]
-    exact hxN
-  exact hxsub
-
 theorem eq_of_forall_isConj {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {P R : Subgroup G} (hR : IsPGroup p R) (hPR : P ≤ R) {t : G}
     (hC : R ⊓ centralizer {t} ≤ P)
     (hconj : ∀ x ∈ R, x ∈ normalizer (P : Set G) → ∃ y ∈ P, y * t * y⁻¹ = x * t * x⁻¹) :
     P = R := by
   by_contra hne
-  obtain ⟨x, hxR, hxP, hxN⟩ := exists_mem_normalizer_not_mem hR (lt_of_le_of_ne hPR hne)
+  obtain ⟨x, hxR, hxP, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hR (lt_of_le_of_ne hPR hne)
   obtain ⟨y, hyP, hy⟩ := hconj x hxR hxN
   have h1 : y⁻¹ * x ∈ R ⊓ centralizer {t} := by
     refine ⟨R.mul_mem (R.inv_mem (hPR hyP)) hxR, mem_centralizer_singleton_iff.mpr ?_⟩
@@ -41,22 +28,6 @@ theorem eq_of_forall_isConj {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.P
   apply hxP
   have := P.mul_mem hyP (hC h1)
   rwa [mul_inv_cancel_left] at this
-
-theorem mul_comm_of_mem_closure_pair {G : Type*} [Group G] {a b x y : G} (hab : a * b = b * a)
-    (hx : x ∈ closure {a, b}) (hy : y ∈ closure {a, b}) : x * y = y * x := by
-  have h1 : closure ({a, b} : Set G) ≤ centralizer ({a, b} : Set G) := by
-    rw [closure_le]
-    rintro g (rfl | rfl) <;> rw [SetLike.mem_coe, mem_centralizer_iff] <;>
-      rintro h (rfl | rfl)
-    · rfl
-    · exact hab.symm
-    · exact hab
-    · rfl
-  have h2 : closure ({a, b} : Set G) ≤ centralizer ({x} : Set G) := by
-    rw [closure_le]
-    intro g hg
-    exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (h1 hx) g hg)
-  exact (mem_centralizer_singleton_iff.mp (h2 hy)).symm
 
 open CFSG.Semidihedral in
 theorem sd_r_mul_s_ne {n : ℕ} (hn : 4 ≤ n) :

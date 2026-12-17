@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Weak
 public import CFSG.GroupTheory.TwoWeightData
 public import Certificates.Data.GH74.Ivk8Two
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -24,8 +25,8 @@ theorem allDistinct_nodup {l : List Table} {lp : List (Equiv.Perm (Fin n))}
   | @cons t g ts gs hab hr ih =>
     simp only [allDistinct, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at hd
     refine List.nodup_cons.2 ⟨fun hg => ?_, ih hd.2⟩
-    obtain ⟨s, hs, hrs⟩ := exists_of_mem_right_forall₂ hr hg
-    have := (tblEq_eq_iff hab hrs).2 rfl
+    obtain ⟨s, hs, hrs⟩ := exists_mem_of_forall₂ hr hg
+    have := (KS.Tbl.tblEq_iff_eq hab hrs).2 rfl
     rw [hd.1 s hs] at this
     exact Bool.false_ne_true this
 
@@ -86,11 +87,11 @@ theorem two_spec (hn : n < 2 ^ 32) {gT : List Table} {gG : List (Equiv.Perm (Fin
   have hyN : y ∈ N := evalCodes_mem N hgN wy
   have R : ∀ r ∈ dataRels, evalCodes [a, u₁, u₂, u₃, x, y] r.1 =
       evalCodes [a, u₁, u₂, u₃, x, y] r.2 := fun r hr =>
-    (tblEq_eq_iff (rep_evalT hn hrep hrepi r.1) (rep_evalT hn hrep hrepi r.2)).1 (hrels r hr)
+    (KS.Tbl.tblEq_iff_eq (rep_evalT hn hrep hrepi r.1) (rep_evalT hn hrep hrepi r.2)).1 (hrels r hr)
   have hane : a ≠ 1 := by
     intro h1
     have h2 : tblEq n (ts.headD (idT n)) (idT n) = true :=
-      (tblEq_eq_iff (by simpa [hts, twoTables] using ra) (Rep.idT hn)).2 h1
+      (KS.Tbl.tblEq_iff_eq (by simpa [hts, twoTables] using ra) (Rep.idT hn)).2 h1
     rw [h2] at hne1
     exact absurd hne1 (by decide)
   refine ⟨a, u₁, u₂, u₃, x, y, haN, hu₁N, hu₂N, hu₃N, hxN, hyN, hane, rfl, ?_, ?_⟩
@@ -170,8 +171,8 @@ theorem central_spec (hn : n < 2 ^ 32) {gT : List Table} {gG : List (Equiv.Perm 
   have hgI := forall₂_inv_of_invOK hgT hginv
   have hw := rep_evalT hn hgT hgI w
   intro g hg
-  obtain ⟨s, hs, hrs⟩ := exists_of_mem_right_forall₂ hgT hg
-  exact (tblEq_eq_iff (hw.compT hrs) (hrs.compT hw)).1 (hc s hs)
+  obtain ⟨s, hs, hrs⟩ := exists_mem_of_forall₂ hgT hg
+  exact (KS.Tbl.tblEq_iff_eq (hw.compT hrs) (hrs.compT hw)).1 (hc s hs)
 
 end Spec
 

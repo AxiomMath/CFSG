@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +59,7 @@ theorem centralizer_u_le_centralizer_t (hStd : StdHyp G L)
   have ht2 := h.t_order
   have hne : x * t * x⁻¹ ≠ 1 := by
     intro e
-    apply ne_one_of_orderOf_eq_two ht2
+    apply OddStandard.Solomon75.sca_ne_one ht2
     have : x * t * x⁻¹ = 1 := e
     simpa using this
   rcases zpow_eq_one_or_self_of_orderOf_eq_two ht2 k with h1 | h1

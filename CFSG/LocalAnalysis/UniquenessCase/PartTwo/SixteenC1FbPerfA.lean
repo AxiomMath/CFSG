@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Kernel
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -9,24 +10,12 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
-private theorem s16c1_commutator_eq_top_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hc : ⁅a, b⁆ ∈ commutator S := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hab hc
-  · exact h
-
 private theorem s16c1_commutator_quotient_eq_top {X : Type} [Group X] (N : Subgroup X)
     [N.Normal] (hA : UC22.IsAlt (X ⧸ N) 5) : commutator (X ⧸ N) = ⊤ := by
   obtain ⟨e⟩ := hA
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (X ⧸ N) := e.isSimpleGroup
-  refine s16c1_commutator_eq_top_of_simple ?_
+  refine commutator_eq_top_of_nonabelian ?_
   obtain ⟨a, b, hab⟩ :=
     (by decide : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a)
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩

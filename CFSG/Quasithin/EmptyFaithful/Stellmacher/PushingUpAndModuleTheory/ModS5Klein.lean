@@ -47,7 +47,7 @@ theorem le_syl_cases {B : Subgroup (Perm (Fin 5))} (hle : B ≤ S5Syl) (hexp : �
     refine ⟨x, hxB, hx1', heq, ?_⟩
     rw [heq]; exact hz
   right
-  obtain ⟨y, hyB, hyx⟩ := IsConcreteLE.not_le_iff_exists.mp hB2
+  obtain ⟨y, hyB, hyx⟩ := not_le_iff_exists_mem_notMem.mp hB2
   have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
   have hxy : x ≠ y := fun h => hyx (h ▸ Subgroup.mem_zpowers x)
   have hxyB : x * y ∈ B := B.mul_mem hxB hyB

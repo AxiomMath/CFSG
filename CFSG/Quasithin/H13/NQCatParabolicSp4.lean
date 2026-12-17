@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQCatParabolicSL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFourSylow
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -292,7 +294,7 @@ theorem le_borelSubgroup_of_isSolvable [Finite K] [CharP K 2]
       rw [Fin.rev_rev]
       exact sup_le hU ((Subgroup.closure_le _).2 (Set.singleton_subset_iff.mpr hk))
     have hpc : perfectCore (Q2 K (Fin.rev k)) ≤ A :=
-      ((perfectCore_le_commutator _).trans (commutator_Q2_le _)).trans hH
+      ((QuasithinUnique.Vol2Native.A312L.perfectCore_le_commutator' _).trans (commutator_Q2_le _)).trans hH
     exact not_isSolvable_perfectCore hK4 _
       (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hpc)
         (Subgroup.inclusion_injective hpc))

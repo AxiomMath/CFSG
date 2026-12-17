@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNTwoAClassAux
 import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -23,7 +24,7 @@ theorem ReducedNongeneration.normal_of_two_components (h : ReducedNongeneration 
   have key : ∀ L : Subgroup Y, IsComponentOf L ⊤ →
       (∀ x ∈ Y₀, L.map (MulAut.conj x).toMonoidHom ≤ L) → L.Normal := fun L hL hY₀ =>
     Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (htop.trans (sup_le
-      (fun x hx => mem_normalizer_of_conj_map_le (hY₀ x hx))
+      (fun x hx => CFSG.mem_normalizer_of_map_conj_le (hY₀ x hx))
       (CFSG.LocalCores.layer_le_normalizer ((CFSG.isComponent_iff_open L).mpr hL)))))
   have hconj : ∀ {L : Subgroup Y}, IsComponentOf L ⊤ → ∀ x : Y,
       L.map (MulAut.conj x).toMonoidHom = L₁ ∨ L.map (MulAut.conj x).toMonoidHom = L₂ :=
@@ -76,7 +77,7 @@ theorem ReducedNongeneration.centralizer_le_of_not_le (h : ReducedNongeneration 
   have hn₂ : n * t₂ * n⁻¹ ∈ Subgroup.zpowers t₂ :=
     conj_mem_zpowers_of_isCyclic (T := (Rb : Subgroup Y) ⊓ L₂) rfl ht₂
       ((Subgroup.mem_normalizer_iff.mp hn t₂).mp ht₂)
-  have hnY₀ : n ∈ Y₀ := hNQ (mem_normalizer_sup_zpowers
+  have hnY₀ : n ∈ Y₀ := hNQ (RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup
     (by rw [hn₁]; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers t₁))
     (Subgroup.mem_sup_right hn₂))
   exact Y₀.mul_mem hnY₀ (hL₂ hl)

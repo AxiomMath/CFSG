@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.LiftGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -23,17 +25,6 @@ structure TriData {Y : Type} [Group Y] (L₁ L₂ L₃ : Subgroup Y) (g : Y) : P
   o₂ : ∃ t ∈ L₂, orderOf t = 3 ∧ ∃ l ∈ L₂, l * t ≠ t * l
   o₃ : ∃ t ∈ L₃, orderOf t = 3 ∧ ∃ l ∈ L₃, l * t ≠ t * l
 
-theorem eb_reorder {M : Type*} [Monoid M] {A B C A' B' C' : M}
-    (hBA : B * A' = A' * B) (hCA : C * A' = A' * C) (hCB : C * B' = B' * C) :
-    A * B * C * (A' * B' * C') = A * A' * (B * B') * (C * C') := by
-  calc A * B * C * (A' * B' * C') = A * (B * (C * A')) * B' * C' := by simp only [mul_assoc]
-    _ = A * (B * (A' * C)) * B' * C' := by rw [hCA]
-    _ = A * ((B * A') * C) * B' * C' := by simp only [mul_assoc]
-    _ = A * ((A' * B) * C) * B' * C' := by rw [hBA]
-    _ = A * A' * (B * (C * B')) * C' := by simp only [mul_assoc]
-    _ = A * A' * (B * (B' * C)) * C' := by rw [hCB]
-    _ = A * A' * (B * B') * (C * C') := by simp only [mul_assoc]
-
 theorem eb_pow_mul {W : Type*} [Group W] {a b c : W} (hab : a * b = b * a)
     (hac : a * c = c * a) (hbc : b * c = c * b) (i j k i' j' k' : ℕ) :
     a ^ i * b ^ j * c ^ k * (a ^ i' * b ^ j' * c ^ k') =
@@ -41,7 +32,7 @@ theorem eb_pow_mul {W : Type*} [Group W] {a b c : W} (hab : a * b = b * a)
   have hab' : Commute a b := hab
   have hac' : Commute a c := hac
   have hbc' : Commute b c := hbc
-  rw [eb_reorder (hab'.symm.pow_pow j i').eq (hac'.symm.pow_pow k i').eq
+  rw [mul_three_comm (hab'.symm.pow_pow j i').eq (hac'.symm.pow_pow k i').eq
       (hbc'.symm.pow_pow k j').eq, pow_add, pow_add, pow_add]
 
 theorem mem_closure_three_commute {W : Type*} [Group W] [Finite W] {a b c : W} (hab : a * b = b * a)
@@ -213,22 +204,6 @@ theorem exists_T {Y : Type} [Group Y] [Finite Y] {L₁ L₂ L₃ : Subgroup Y} {
       eb_pow_eq_one_right hord₃ hlt₃ ((g13.pow_left i).mul_left (g23.pow_left j))
         (by rw [← hx]; exact cx₃)
     simp [hx, hi, hj, hk]
-
-theorem ed_comm_left {Y : Type} [Group Y] (a b z : Y) (h : z * b = b * z) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h, mul_inv_cancel_right]
-
-theorem ed_comm_right {Y : Type} [Group Y] (a b w : Y) (h : w * a = a * w) :
-    ⁅a, b * w⁆ = ⁅a, b⁆ := by
-  have h2 : w * a⁻¹ = a⁻¹ * w := by
-    calc w * a⁻¹ = a⁻¹ * (a * w) * a⁻¹ := by group
-      _ = a⁻¹ * (w * a) * a⁻¹ := by rw [h]
-      _ = a⁻¹ * w := by group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * w) * a⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h2, mul_inv_cancel_right]
 
 theorem ed_comm_central {Y : Type} [Group Y] {L : Subgroup Y} {a b z w : Y} (ha : a ∈ L)
     (hb : b ∈ L) (_hz : z ∈ L) (hw : w ∈ L) (hzc : ∀ g ∈ L, g * z = z * g)

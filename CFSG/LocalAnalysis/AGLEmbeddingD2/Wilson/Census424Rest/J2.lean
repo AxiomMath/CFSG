@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.Quasisimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS219.J2
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem nonempty_centralizer_equiv_of_isCentral218
     rw [hxw, h, map_one, mul_one, mul_inv_cancel]
   have hmapC : (centralizer ({e'.symm (zJ ^ n)} : Set X)).map e'.toMonoidHom =
       centralizer ({zJ} : Set GJ) := by
-    rw [Proving.centralizer_map_mulEquiv_wilson, MulEquiv.apply_symm_apply,
+    rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply,
       centralizer_zpow_eq hzn]
   exact ⟨(MulEquiv.subgroupCongr (congrArg (fun y : X => centralizer ({y} : Set X)) hxw)).trans
       ((centralizerConjEquiv g _).trans
@@ -54,7 +55,7 @@ theorem census424_of_j2
   intro D c d K h
   exfalso
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hDP⟩ := (Sec5.isPGroup_of_isElemAbelian h.maximal.prop).exists_le_sylow
+  obtain ⟨P, hDP⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.maximal.prop).exists_le_sylow
   obtain ⟨-, -, -, h4, -⟩ := Sporadic.rank3II_4_15 X ⟨e⟩ P _ rfl _ rfl
   by_cases hcZ : c ∈ (P : Subgroup X) ⊓ centralizer ((P : Subgroup X) : Set X)
   ·

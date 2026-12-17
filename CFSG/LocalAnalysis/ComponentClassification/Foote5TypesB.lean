@@ -49,22 +49,6 @@ theorem dihedral_conj_eq_mul {m : ℕ} (hm : 2 ≤ m) {d : DihedralGroup (2 ^ m)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem three_le_card_of_ne {X : Type*} [Group X] [Finite X] {K : Subgroup X} {a b : X} (ha : a ∈ K)
-    (hb : b ∈ K) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : 3 ≤ Nat.card K := by
-  classical
-  set F : Finset X := {1, a, b} with hF
-  have hFc : F.card = 3 := Finset.card_eq_three.mpr ⟨1, a, b, ha1.symm, hb1.symm, hab, rfl⟩
-  have hmem : ∀ x ∈ F, x ∈ K := by
-    intro x hx
-    rw [hF, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact one_mem K
-    · exact ha
-    · exact hb
-  have h1 := Nat.card_le_card_of_injective (fun x : F => (⟨x, hmem x x.2⟩ : K))
-    fun x y hxy => Subtype.ext (by simpa using hxy)
-  rwa [Nat.card_eq_finsetCard, hFc] at h1
-
 namespace Sec5
 
 variable {L₀ L Q S T : Subgroup G} {z t : G} (h : Sec5 G L₀ L Q S T z t)

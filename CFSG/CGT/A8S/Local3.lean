@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.A8S.LocalStmt
 public import CFSG.CGT.A8S.NaturalSL3
 import CFSG.CGT.M24S.Local
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -33,16 +34,6 @@ structure LocalFacts3 (T H : Subgroup G) : Prop where
     oddCoreOf (Subgroup.centralizer (T : Set G))
   sylow : ∃ S : Sylow 2 G, T ≤ (S : Subgroup G) ∧ (S : Subgroup G) ≤ H ∧ ∃ z₀ ∈ T, z₀ ≠ 1 ∧
     ∀ x ∈ (S : Subgroup G), ((∀ y ∈ (S : Subgroup G), x * y = y * x) ↔ (x = 1 ∨ x = z₀))
-
-private theorem factorization_two_eq_six {m : ℕ} (hm : Odd m) :
-    (1344 * m).factorization 2 = 6 := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact Nat.not_odd_zero hm
-  have h21 : ¬ 2 ∣ 21 * m := (Odd.mul (by decide) hm).not_two_dvd_nat
-  rw [show 1344 * m = 2 ^ 6 * (21 * m) by ring,
-    Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd h21, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.prime_two.factorization_self]
-  rfl
 
 theorem card_sylow_of_naturalSL3 [Finite G] (hTH : T ≤ H) (hN : NaturalSL T H 3 1)
     (hodd : Odd H.index) (S : Sylow 2 G) : Nat.card S = 2 ^ 6 := by

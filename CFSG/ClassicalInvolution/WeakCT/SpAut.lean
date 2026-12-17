@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
 public import CFSG.ClassicalInvolution.WeakCT.SpModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -232,7 +233,7 @@ theorem aut_sl2_shape [Finite F] (hK : 4 ≤ Nat.card F) (α : SL(2, F) ≃* SL(
       (∀ A, α A = diagConj2 a b (fieldAutSL ψ 2 A)) ∨
         (∀ A, α A = diagConj2 a b (invTransposeSL 2 (fieldAutSL ψ 2 A))) := by
   obtain ⟨G, ψ, hG⟩ := CFSG.ClassicalInvolution.Phan.exists_toGL_eq_conj_map α
-  obtain ⟨s₀, hs₀⟩ := exists_unit_sq_ne_one hK
+  obtain ⟨s₀, hs₀⟩ := exists_unit_sq_ne_one_fin hK
   obtain ⟨t, ht⟩ : α (torusHom F s₀) ∈ diagTorus2 F := hα ⟨_, ⟨s₀, rfl⟩, rfl⟩
   have hGd := hG (torusHom F s₀)
   rw [← ht, map_torusHom] at hGd

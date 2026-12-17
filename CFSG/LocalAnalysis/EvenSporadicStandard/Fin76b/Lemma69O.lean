@@ -50,10 +50,10 @@ theorem X_props {u : G} (hu : u ∈ XSet S E z) : u ∈ S ⊔ E ∧ u * u = 1 �
       _ = 1 := by rw [h1]; group
   · exact h.conf.cfg.conj_z_ne_t g
 
-theorem z_mem_X : z ∈ XSet S E z := ⟨mem_sup_left h.zS, 1, by group⟩
+theorem z_mem_X : z ∈ XSet S E z := ⟨Subgroup.mem_sup_left h.zS, 1, by group⟩
 
 theorem zt_mem_X {α : G} (hα : AlphaSpec S z t α) : z * t ∈ XSet S E z := by
-  refine ⟨mul_mem (mem_sup_left h.zS) (mem_sup_right h.t_mem_E), α, ?_⟩
+  refine ⟨mul_mem (Subgroup.mem_sup_left h.zS) (Subgroup.mem_sup_right h.t_mem_E), α, ?_⟩
   exact (h.alpha_conj_z hα).symm
 
 theorem alpha_not_X {α : G} (hα : AlphaSpec S z t α) : α ∉ XSet S E z := by
@@ -87,7 +87,7 @@ theorem ZE_sub_X : blk z (E2 E t) ⊆ XSet S E z := by
   have he₀' : e₀ ∈ E2 E t := ⟨he₀E, he₀2, he₀1, he₀t⟩
   rintro u ⟨e, he, rfl⟩
   obtain ⟨w, hw, hwe⟩ := h.W_orbit_two he₀E he₀2 he₀1 he₀t he.1 he.2.1 he.2.2.1 he.2.2.2
-  refine ⟨mul_mem (mem_sup_left h.zS) (mem_sup_right he.1), w * g, ?_⟩
+  refine ⟨mul_mem (Subgroup.mem_sup_left h.zS) (Subgroup.mem_sup_right he.1), w * g, ?_⟩
   have hwz : w * z = z * w := (h.conf.cfg.z_comm_of_mem_A hw.1)
   show z * e = _
   calc z * e = z * (w * e₀ * w⁻¹) := by rw [hwe]
@@ -309,7 +309,7 @@ theorem Xi_reg {α : G} {u : G} (hu : u ∈ XiSet S E α) :
 theorem Xi_props {α : G} (hα : AlphaSpec S z t α) {u : G} (hu : u ∈ XiSet S E α) :
     u ∈ S ⊔ E ∧ u * u = 1 ∧ u ≠ 1 ∧ u ≠ t := by
   obtain ⟨m, hm, rfl⟩ := hu
-  refine ⟨(mem_normalizer_iff.1 hm α).1 (mem_sup_left hα.mem), ?_, ?_, ?_⟩
+  refine ⟨(mem_normalizer_iff.1 hm α).1 (Subgroup.mem_sup_left hα.mem), ?_, ?_, ?_⟩
   · calc m * α * m⁻¹ * (m * α * m⁻¹) = m * (α * α) * m⁻¹ := by group
       _ = 1 := by rw [hα.sq]; group
   · intro h1
@@ -475,7 +475,7 @@ theorem orbit_eq_X : {u : G | ∃ m ∈ normalizer ((S ⊔ E : Subgroup G) : Set
   ext u
   constructor
   · rintro ⟨m, hm, rfl⟩
-    exact ⟨(mem_normalizer_iff.1 hm z).1 (mem_sup_left h.zS), m, rfl⟩
+    exact ⟨(mem_normalizer_iff.1 hm z).1 (Subgroup.mem_sup_left h.zS), m, rfl⟩
   · intro hu
     exact h.X_orb hu
 
@@ -485,8 +485,8 @@ theorem CMz_eq : normalizer ((S ⊔ E : Subgroup G) : Set G) ⊓ centralizer ({z
   · rintro m ⟨hm, hmc⟩
     obtain ⟨w, hw, hmw⟩ := h.cent_z_mem_M hm (mem_centralizer_singleton_iff.1 hmc)
     rcases hmw with rfl | rfl
-    · exact mem_sup_left hw
-    · exact mul_mem (mem_sup_left hw) (mem_sup_right (mem_zpowers z))
+    · exact Subgroup.mem_sup_left hw
+    · exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (mem_zpowers z))
   · refine sup_le ?_ ?_
     · intro w hw
       exact ⟨h.W_mem_M hw, mem_centralizer_singleton_iff.2 (h.conf.cfg.z_comm_of_mem_A hw.1)⟩

@@ -133,7 +133,7 @@ theorem G2_exceptional_coset_involution_conj
         (algebraMap K L).comp (frobenius K ReeTag.G2.prime) := RingHom.ext fun c => by
       simp only [RingHom.comp_apply, iterateFrobenius_def, frobenius_def, pow_one, map_pow]
       rfl
-    rw [hFrKc, units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [hFrKc, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hσ]
   have hFrnι : ∀ (n : ℕ) (u : adjointGroup Tag.G2 K), (Fr ^ n) (ι u) = ι ((FrK ^ n) u) := by
     intro n

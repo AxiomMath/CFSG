@@ -3,19 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnit63Cfg
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnit63ActDesc
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnit63Mod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType.U63TB
 
 open CFSG CFSG.Assembly CFSG.StandardType TableB NbrInnerRest
-
-theorem eq_one_of_two_pow_of_exp {G : Type*} [Group G] {z : G} {p k : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hz : z ^ p = 1) (hk : z ^ 2 ^ k = 1) : z = 1 := by
-  have hcop : Nat.Coprime p (2 ^ k) :=
-    Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
-  have := pow_gcd_eq_one.mpr ⟨hz, hk⟩
-  rwa [hcop.gcd_eq_one, pow_one] at this
 
 section Square
 
@@ -40,13 +35,13 @@ theorem pow_eq_one_of_sq_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Bs Hc
     calc (m * h * m⁻¹) * x ^ j = (m * h * m⁻¹) * (m * x ^ j * m⁻¹) := by rw [hmxj]
       _ = m * (h * x ^ j) * m⁻¹ := by group
   have hay : (m * h * m⁻¹) * x ^ j = x ^ j * (m * h * m⁻¹) :=
-    mul_comm_of_isElemAbelian hBs (hHBs hmh) hxjBs
+    Open.IsElemAbelian.comm hBs (hHBs hmh) hxjBs
   have h1 : (m * h * m⁻¹) * (x ^ j * x ^ j) = h⁻¹ :=
     calc (m * h * m⁻¹) * (x ^ j * x ^ j) = ((m * h * m⁻¹) * x ^ j) * x ^ j := by group
       _ = ((x ^ j)⁻¹ * h⁻¹) * x ^ j := by rw [ha']
       _ = (x ^ j)⁻¹ * (h⁻¹ * x ^ j) := by group
       _ = (x ^ j)⁻¹ * (x ^ j * h⁻¹) := by
-        rw [mul_comm_of_isElemAbelian hBs (Bs.inv_mem (hHBs hhH)) hxjBs]
+        rw [Open.IsElemAbelian.comm hBs (Bs.inv_mem (hHBs hhH)) hxjBs]
       _ = h⁻¹ := by group
   have h2 : x ^ j * x ^ j = (m * h * m⁻¹)⁻¹ * h⁻¹ := eq_inv_mul_of_mul_eq h1
   have h3 : x ^ j * x ^ j ∈ Hc ⊓ Subgroup.zpowers x := by
@@ -226,7 +221,7 @@ theorem ggTableBAction_of_cardW {p r : ℕ} {B Bs : Subgroup G} {x : G} {L D J :
   ·
     have hHcBs : Hc ≤ Bs := hHcB₂.trans hB₂Bs
     have hxHc : ∀ h ∈ Hc, x * h = h * x := fun h hh =>
-      mul_comm_of_isElemAbelian hBs hxBs (hHcBs hh)
+      Open.IsElemAbelian.comm hBs hxBs (hHcBs hh)
     have hnx : ∀ n ∈ L ⊓ Subgroup.normalizer (Bs : Set G), n * x = x * n := fun n hn =>
       (Subgroup.mem_centralizer_iff.mp (hLx (Subgroup.mem_inf.mp hn).1) x rfl).symm
     let Z : Subgroup G :=
@@ -376,7 +371,7 @@ theorem ggTableBAction_of_cardW {p r : ℕ} {B Bs : Subgroup G} {x : G} {L D J :
     intro φ hφH hφmul hφN
     have hHcBs : Hc ≤ Bs := hHcB₂.trans hB₂Bs
     have hxHc : ∀ h ∈ Hc, x * h = h * x := fun h hh =>
-      mul_comm_of_isElemAbelian hBs hxBs (hHcBs hh)
+      Open.IsElemAbelian.comm hBs hxBs (hHcBs hh)
     have hH1 : ∀ h (hh : h ∈ Hc), γ ⟨h, hHcBs hh⟩ = 1 → h = 1 := by
       intro h hh h1
       have h2 : h ∈ Hc ⊓ Subgroup.zpowers x := ⟨hh, (hker _).mp h1⟩

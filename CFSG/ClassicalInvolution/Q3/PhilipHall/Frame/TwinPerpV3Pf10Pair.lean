@@ -45,7 +45,7 @@ theorem exists_classicalMember_of_oddQuot3 (hNodd : Odd (Nat.card ↥N)) {t : H}
   have htP : t ∈ P := Subgroup.mem_comap.mpr hL.mem
   have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have htK : t ∈ K := ⟨htP, htC⟩
-  have hLC : L ≤ Subgroup.centralizer ({π t} : Set (H ⧸ N)) := isSubnormal_le' hL.subnormal
+  have hLC : L ≤ Subgroup.centralizer ({π t} : Set (H ⧸ N)) := IsSubnormal.le hL.subnormal
   have hCbar : Subgroup.centralizer ({π t} : Set (H ⧸ N)) = C.map π :=
     OddQ.centralizer_mk_eq hNodd ht2
   have hKL : ∀ k : K, π (k : H) ∈ L := fun k => Subgroup.mem_comap.mp k.2.1
@@ -78,9 +78,9 @@ theorem exists_classicalMember_of_oddQuot3 (hNodd : Odd (Nat.card ↥N)) {t : H}
     rw [hπ, QuotientGroup.mk'_apply, h1, QuotientGroup.mk_one, orderOf_one] at this
     omega
   refine ⟨K, ⟨ht2', htK, ?_, ?_⟩, fun k hk => Subgroup.mem_comap.mp hk.1, ?_, ?_⟩
-  · have h1 := isSubnormal_comap' π hL.subnormal
+  · have h1 := IsSubnormal.comap π hL.subnormal
     rw [hCbar] at h1
-    have h2 := isSubnormal_inf h1 C
+    have h2 := IsSubnormal.inf h1 C
     have h3 : (C.map π).comap π ⊓ C = C := by
       rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk']
       exact inf_eq_right.mpr le_sup_left
@@ -238,7 +238,7 @@ theorem liftPair_of_twins (hΩ : HypOmegaGen Ω) (hc2' : IsPGroup 2 (Subgroup.zp
       (secAut_fix_secImg hΩ hc2' hJ'2 hxc hxJ')
   have hH : IsSubnormal (coreHull Ω c) ⊤ := by
     have := normal_coreHull hΩ hc2'
-    exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   obtain ⟨M₁, hM₁, hM₁a, hM₁b, hM₁c⟩ :=
     exists_sectionMember_of_lift3 hH (t := ⟨t, htC⟩) htH hsq' hL₁
   obtain ⟨M₂, hM₂, hM₂a, hM₂b, hM₂c⟩ :=

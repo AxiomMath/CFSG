@@ -13,8 +13,6 @@ open Equiv
 
 variable {K : Type*} [Field K]
 
-theorem perm_fix2 : ∀ σ : Perm (Fin 3), σ 2 = 2 → σ = 1 ∨ σ = swap 0 1 := by decide
-
 theorem perm_zero_two : ∀ σ : Perm (Fin 3), σ 0 = 2 →
     (σ⁻¹ 0 = 2 ∧ σ⁻¹ 1 = 1) ∨ (σ⁻¹ 0 = 1 ∧ σ⁻¹ 1 = 2) := by decide
 
@@ -106,13 +104,6 @@ theorem IsRefl.eigen_minus (h2 : (2 : K) ≠ 0) {g : GL (Fin 3) K} {r φ : Fin 3
   calc v = (2 : K)⁻¹ • ((2 : K) • v) := by rw [smul_smul, inv_mul_cancel₀ h2, one_smul]
     _ = (2 : K)⁻¹ • ((φ ⬝ᵥ v) • r) := by rw [h3]
     _ = ((φ ⬝ᵥ v) / 2) • r := by rw [smul_smul, div_eq_inv_mul]
-
-theorem neg_one_ne_one (h2 : (2 : K) ≠ 0) : (-1 : Kˣ) ≠ 1 := by
-  intro h
-  apply h2
-  have := congrArg Units.val h
-  simp only [Units.val_neg, Units.val_one] at this
-  linear_combination -this
 
 theorem aU_inv (i j : Fin 3) (r : Kˣ) : (fun m => (aU i j r m)⁻¹) = aU i j r⁻¹ := by
   funext m

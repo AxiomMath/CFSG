@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.B4L3Two
 public import CFSG.Quasithin.Vol2.Ch1Residual
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -16,35 +21,6 @@ open CFSG.Open CFSG.Quasithin.H13
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_SL_two_ne {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 < n)
-    (hK : Nat.card K = 2 ^ n) : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) ≠ 168 := by
-  have := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Fin.prod_univ_two]
-  rw [Nat.card_eq_fintype_card] at hK
-  rw [hK]
-  simp only [Fin.val_zero, pow_zero, Fin.val_one, pow_one]
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have hq : 4 ≤ 2 ^ (m + 2) := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (m + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  set q := 2 ^ (m + 2) with hqdef
-  have hsq : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, pow_two]
-  have hpos : 0 < q - 1 := by omega
-  rw [hsq, ← mul_assoc, Nat.mul_div_cancel _ hpos]
-  rcases Nat.eq_zero_or_pos m with hm | hm
-  · subst hm
-    norm_num [hqdef]
-  · have hq8 : 8 ≤ q := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ (m + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h1 : 63 ≤ q ^ 2 - 1 := by
-      have : 64 ≤ q ^ 2 := by nlinarith
-      omega
-    intro h
-    have : 63 * 8 ≤ (q ^ 2 - 1) * q := Nat.mul_le_mul h1 hq8
-    omega
 
 theorem fsuUL_inf_le_fsuCVM {T L I : Subgroup G} (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     (h38 : QuasithinUnique.Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I)
@@ -71,8 +47,8 @@ theorem case3_of {T L I : Subgroup G} (hyp : Hyp10 G T L I) (h1012 : Stmt10_1_2)
   obtain ⟨n, hn1, ⟨K, _, _, hK, ⟨e⟩⟩, -⟩ := hc1
   obtain ⟨f⟩ := hL
   have hcard := Nat.card_congr (e.symm.trans f).toEquiv
-  rw [card_SL_three_two] at hcard
-  exact card_SL_two_ne hn1 hK hcard
+  rw [E9P2.FinL3.card_sl3] at hcard
+  exact card_sl_two_ne hn1 hK hcard
 
 theorem commutator_fsuUL_eq {T L I : Subgroup G} (hyp : Hyp10 G T L I) :
     ⁅fsuUL T L I, L⁆ = fsuUL T L I :=
@@ -83,7 +59,7 @@ theorem commutator_fsuUL_eq {T L I : Subgroup G} (hyp : Hyp10 G T L I) :
 omit [Finite G] in
 theorem le_normalizer_fsuUL (T L I : Subgroup G) :
     L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-  SecA.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
+  A5.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
     Subgroup.le_normalizer
 
 omit [Finite G] in
@@ -112,7 +88,7 @@ theorem fixV_autOn_fsuUL {T L I : Subgroup G} (h37 : QuasithinUnique.Vol2Native.
     rw [SecA.fsuL0_eq_sup h37 h38 hyp ht htn]
     exact mem_centralizer_sup hvL (hV1 v.2)
   · intro hv g hg
-    obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
     apply Subtype.ext
     change (x : G) * v * (x : G)⁻¹ = v
     have hc := Subgroup.mem_centralizer_iff.mp hv x (SecA.le_fsuL0 T L hxL)

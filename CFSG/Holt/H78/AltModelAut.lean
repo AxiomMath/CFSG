@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.H78.AltModelSylow
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,22 +14,6 @@ section Aut
 
 variable {Δ : Type*} [Fintype Δ] [DecidableEq Δ]
 
-private theorem map_permCongrHom_alternatingGroup {Δ' : Type*} [Fintype Δ'] [DecidableEq Δ']
-    (e : Δ ≃ Δ') :
-    (alternatingGroup Δ).map (permCongrHom e : Perm Δ →* Perm Δ') = alternatingGroup Δ' := by
-  ext g
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨f, hf, rfl⟩
-    rw [mem_alternatingGroup] at hf ⊢
-    exact (sign_permCongr e f).trans hf
-  · intro hg
-    refine ⟨e.symm.permCongr g, ?_, ?_⟩
-    · rw [mem_alternatingGroup] at hg ⊢
-      exact (sign_permCongr e.symm g).trans hg
-    · ext x
-      simp [permCongrHom, permCongr_apply]
-
 theorem exists_perm_conj_eq_of_mulAut_alternatingGroup (h5 : 5 ≤ Fintype.card Δ)
     (h6 : Fintype.card Δ ≠ 6) (φ : MulAut (alternatingGroup Δ)) :
     ∃ σ : Perm Δ, ∀ a : alternatingGroup Δ,
@@ -37,7 +22,7 @@ theorem exists_perm_conj_eq_of_mulAut_alternatingGroup (h5 : 5 ≤ Fintype.card 
   let e : Δ ≃ Fin n := Fintype.equivFin Δ
   let Φ : Perm Δ ≃* Perm (Fin n) := permCongrHom e
   let ψ : alternatingGroup Δ ≃* alternatingGroup (Fin n) :=
-    (Φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_permCongrHom_alternatingGroup e))
+    (Φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_alternatingGroup_permCongrHom e))
   have hψ : ∀ a, ((ψ a : alternatingGroup (Fin n)) : Perm (Fin n)) = Φ a := fun a => rfl
   obtain ⟨σ', hσ'⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n
     h5 h6).2 (ψ.symm.trans (φ.trans ψ))

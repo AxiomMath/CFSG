@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeSpBlockLayer
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.FixedFreeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -43,7 +45,7 @@ theorem even_finrank_comSp_of_order_three
     norm_num
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) hf
   rw [hcard, hfix] at hmod
-  exact CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.even_of_two_pow_modEq_one hmod
+  exact CFSG.even_of_two_pow_modEq_one hmod
 
 theorem finrank_comSp_le_two_of_coordinate
     (A : Subgroup (SpV n ≃ₗ[ZMod 2] SpV n)) [Fintype A]
@@ -102,7 +104,7 @@ theorem finrank_comSp_le_two_of_coordinate
       (Finset.mem_univ D0)
     rw [← h2, h, add_comm]
   have hdim_all := finrank_eq_fixed_add_nonzeroBlock A hAe
-  rw [CFSG.LocalAnalysis.GLTheoremA.CatB.finrank_sp] at hdim_all
+  rw [finrank_sp] at hdim_all
   have hfD0 : f D0 = 2 := hD0
   rw [hsum_split, hfD0] at hdim_all
   have hdimK : Module.finrank (ZMod 2) K = 2 * n - 2 := by
@@ -125,7 +127,7 @@ theorem finrank_comSp_le_two_of_coordinate
   have h := LinearMap.finrank_range_add_finrank_ker
     (ds (y : SpV n ≃ₗ[ZMod 2] SpV n))
   have hk := Submodule.finrank_mono hKker
-  rw [CFSG.LocalAnalysis.GLTheoremA.CatB.finrank_sp] at h
+  rw [finrank_sp] at h
   change Module.finrank (ZMod 2) (comSp (y : SpV n ≃ₗ[ZMod 2] SpV n)) ≤ 2
   have hrange : Module.finrank (ZMod 2) (LinearMap.range
       (ds (y : SpV n ≃ₗ[ZMod 2] SpV n))) =

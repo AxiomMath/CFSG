@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83S2Sigma
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -94,7 +96,7 @@ theorem exists_lift (hCF1 : CFSec8Simple) {y : MulAut (d.L ⧸ pPrimeCore 2 d.L)
     rw [← hya, mul_inv_cancel_right, inv_mul_cancel]
   have hu := d.mem_oddCore_of_oddBarAction hCF1 hs₀L hu1
   have haN : h.a ∈ normalizer (((pPrimeCore 2 d.L).map d.L.subtype : Subgroup X) : Set X) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic d.L (pPrimeCore 2 d.L)
+    normalizer_le_normalizer_map_characteristic d.L (pPrimeCore 2 d.L)
       d.a_mem_normalizer_L
   obtain ⟨n, hn, hfix⟩ :=
     Eight.exists_conj_fixed_mul d.odd_card_oddCore_L (Six.a_mul_a_self h) haN hu
@@ -113,12 +115,12 @@ theorem conj_mem_TX {s : X} (hs : s ∈ normalizer (d.L : Set X))
     Subgroup.inf_normalizer_le_normalizer_inf (Subgroup.mem_inf.mpr ⟨hs, le_normalizer hsa⟩)
   have h1 : conjugate d.CLa s⁻¹ = d.CLa := by
     ext x
-    rw [mem_conjugate_iff, inv_inv, mem_normalizer_iff.mp hN (s⁻¹ * x * s),
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, mem_normalizer_iff.mp hN (s⁻¹ * x * s),
       show s * (s⁻¹ * x * s) * s⁻¹ = x by group]
   have h2 : conjugate d.TX s⁻¹ = d.TX := by
     rw [S2Data.TX, Six.conjugate_layerIn, h1]
   have h3 : s * t * s⁻¹ ∈ conjugate d.TX s⁻¹ := by
-    rw [mem_conjugate_iff, show s⁻¹ * (s * t * s⁻¹) * s⁻¹⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show s⁻¹ * (s * t * s⁻¹) * s⁻¹⁻¹ = t by group]
     exact ht
   rwa [h2] at h3
 
@@ -144,7 +146,7 @@ theorem sigmaA_lift_cases {Lφ : Subgroup (MulAut (h.J ⧸ pPrimeCore 2 h.J))}
     have hy' : (y : X) ∈ d.TX := hy
     obtain ⟨hxT, hxO⟩ := Subgroup.mem_inf.mp hx'
     have hyN : (y : X) ∈ normalizer (OL : Set X) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic d.L (pPrimeCore 2 d.L)
+      normalizer_le_normalizer_map_characteristic d.L (pPrimeCore 2 d.L)
         (le_normalizer (d.TX_le_L hy'))
     show (y : X) * x * (y : X)⁻¹ ∈ d.TX ⊓ OL
     exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hy' hxT) (inv_mem hy'),

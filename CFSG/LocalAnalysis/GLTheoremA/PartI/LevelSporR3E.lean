@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartOne.KS.RuFiveCentralizers
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Multi
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveHSMcL
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporShape
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Open.GLADefs
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -22,7 +27,7 @@ theorem LevelOK.of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [Gr
     (σ : Q ≃* Q') {k : Q} (h : LevelOK p k) : LevelOK p (σ k) := by
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   rw [kLevel_congr (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective))]
@@ -67,9 +72,9 @@ theorem kdSporRow_of_levelOK {name : TauCeti.SporadicName} {p : ℕ} {Q : Type} 
     have := LevelOK.of_mulEquiv hp b (h _ hk)
     rw [MulEquiv.apply_symm_apply] at this
     exact this I hI
-  exact ⟨fun h2 => downLe_of_centralizers hncG hout hp hp2 (kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
+  exact ⟨fun h2 => downLe_of_centralizers hncG hout hp hp2 (i1412L_kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
       hc,
-    fun h3 => downLe_of_centralizers hncG hout hp hp2 (kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
+    fun h3 => downLe_of_centralizers hncG hout hp hp2 (i1412L_kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).trans (by norm_num)⟩
 
 theorem zpowers_subtype_eq {G : Type*} [Group G] {P : Subgroup G} {a b : ↥P}
@@ -91,7 +96,7 @@ theorem levelOK_of_lines {n p : ℕ} (hp : p.Prime) {P Q : Subgroup (Equiv.Perm 
   intro k hk
   have hko : orderOf (k : Equiv.Perm (Fin n)) = p := by rw [Subgroup.orderOf_coe]; exact hk
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQ k.2 hko
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ k.2 hko
   set t := g⁻¹ * (k : Equiv.Perm (Fin n)) * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : Equiv.Perm (Fin n) ≃* Equiv.Perm (Fin n)).orderOf_eq k
@@ -124,14 +129,14 @@ theorem kdSporRow_Ru_five
     ⟨hC1, hC1c⟩, ⟨hAC, hAn, -, hAcard, -, -, hAc⟩,
     ⟨hDs, ⟨g1, hg1, h1, hh1, hgh⟩, hDcard, hDP, hDcent, -⟩⟩ :=
     R3E_Ru_full_five_centralizer_structures
-  have hc : Nat.card ↥ruP = 145926144000 := card_ruP'
+  have hc : Nat.card ↥ruP = 145926144000 := Sporadic.RuSchreier.card_ruP
   have hfin : Finite ↥ruP := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have e : CFSG.Blueprint.NativeSporadic.Ru ≃* ↥ruP := ruEquivP
   have hs : IsSimpleGroup ↥ruP :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Ru.isSimpleGroup_Ru e.symm
   have hpr : ¬ (Nat.card ↥ruP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥ruP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥ruP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥ruP _ hfin hs hpr
   have b : ↥ruP ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group := e.symm.trans (hbr .Ru).some
   have hlines := CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlinesSet
   have hmemQ : ∀ j, ruFiveLine j ∈ ruFiveQ := by
@@ -146,7 +151,7 @@ theorem kdSporRow_Ru_five
       (Or.inl ?_) fun _ _ h => h.elim
     refine CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_map_injective ruP.subtype
       ruP.subtype_injective ?_
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype']
+    rw [map_centralizer_subtype']
     show CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 5
       (Subgroup.centralizer {ruFiveLine 0} ⊓ ruP)
     rw [← hC0]
@@ -162,7 +167,7 @@ theorem kdSporRow_Ru_five
         (ruFiveC1.inv_mem hc)
     have hDfin : Finite ↥ruFiveD1 := Finite.of_injective (Subgroup.inclusion hDP)
       (Subgroup.inclusion_injective hDP)
-    obtain ⟨fA⟩ := @CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty ↥ruFiveD1 _ hDfin hDs
+    obtain ⟨fA⟩ := @QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty ↥ruFiveD1 _ hDfin hDs
       hDcard
     refine levelOK_of_shapeRkAt (Good := fun T _ => kLevel 5 T ≤ 2) (Rk := fun _ _ => True)
       Nat.prime_five ?_ fun _ _ h => h
@@ -181,7 +186,7 @@ theorem kdSporRow_Ru_five
       exact ruFiveD1.mul_mem h2 hl
     · show Nat.card ↥(Subgroup.centralizer {ruFiveLine 1} ⊓ ruP) = Nat.card ↥ruFiveD1 * 5 ^ 1
       rw [← hC1, hC1c, hDcard]; norm_num
-    · refine (kLevel_le_one_of_chev (Or.inr ⟨TauCeti.CFSGIndex.alternating 5 (by norm_num),
+    · refine (i1412L_kLevel_le_one (Or.inr ⟨TauCeti.CFSGIndex.alternating 5 (by norm_num),
         Or.inl ⟨rfl, Or.inr rfl⟩, ⟨fA.trans (MulEquiv.refl _)⟩⟩)).trans (by norm_num)
   have hline : ∀ j, LevelOK 5 (⟨ruFiveLine j, hmem j⟩ : ↥ruP) := by
     intro j
@@ -234,7 +239,7 @@ theorem levelOK_of_pgroup_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm 
     (Or.inl ?_) fun _ _ h => h.elim
   refine CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_map_injective P.subtype
     P.subtype_injective ?_
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype']
+  rw [map_centralizer_subtype']
   have hCP : Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ P ≤ C := by
     rw [hC]
     exact inf_le_inf_left _ hPR
@@ -265,7 +270,7 @@ theorem levelOK_of_derived_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm
     have := congrArg (fun z => ((eL z : ↥D) : Equiv.Perm (Fin n))) he
     simpa using this
   have hLq : CFSG.Open.IsQuasisimple ↥L :=
-    CFSG.HardMathSupport.Dickson.I271.isQuasisimpleOpen_of_simple_nonab hLnab
+    UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hLnab
   have hDC : D ≤ C := by
     rw [hD, Subgroup.commutator_le]
     intro a ha c hc
@@ -300,7 +305,7 @@ theorem levelOK_of_derived_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm
   have hcoreQ : GLAPPrimeCore p ↥Cq = ⊥ := by
     let e1 : ↥Cq ≃* ↥(Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ P) :=
       (Cq.equivMapOfInjective P.subtype P.subtype_injective).trans
-        (MulEquiv.subgroupCongr (CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' P k))
+        (MulEquiv.subgroupCongr (map_centralizer_subtype' P k))
     have h0 := (CFSG.HardMathSupport.Dickson.I271.glaPPrimeCoreOf_eq_bot_iff_glaPPrimeCore p _).1
       hcore
     rw [← glaPPrimeCore_map_iso p e1.symm, h0, Subgroup.map_bot]
@@ -322,11 +327,11 @@ theorem levelOK_of_derived_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p ↥L) with h | h
     · exact h
     · exfalso
-      have hcop := GL83.PiGen.coprime_card_glaPPrimeCore hp ↥L
+      have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp ↥L
       rw [h, Subgroup.card_top, Nat.card_congr eL.toEquiv] at hcop
       exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpD
   have hZL : Subgroup.center ↥L = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hLnab
+    center_eq_bot_of_nonabelian hLnab
   intro I hI
   have hIL : I = L :=
     CFSG.HardMathSupport.Dickson.I271.eq_of_glaPComponent_of_normal_quasisimple hp hLC hLn hLq
@@ -345,8 +350,8 @@ theorem levelOK_conj (hp : p.Prime) (hR : ∀ r ∈ R, ∀ q ∈ P, r * q * r⁻
 
 theorem kLevel_five_le_of_card_sixty {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (h : Nat.card T = 60) : kLevel 5 T ≤ 2 := by
-  obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
-  exact (kLevel_le_one_of_chev (Or.inr ⟨TauCeti.CFSGIndex.alternating 5 (by norm_num),
+  obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
+  exact (i1412L_kLevel_le_one (Or.inr ⟨TauCeti.CFSGIndex.alternating 5 (by norm_num),
     Or.inl ⟨rfl, Or.inr rfl⟩, ⟨fA.trans (MulEquiv.refl _)⟩⟩)).trans (by norm_num)
 
 section RowHS5
@@ -370,7 +375,7 @@ theorem kdSporRow_HS_five
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HS.isSimpleGroup_HS e.symm
   have hpr : ¬ (Nat.card ↥hs100P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥hs100P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥hs100P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥hs100P _ hfin hs hpr
   have b : ↥hs100P ≃* (TauCeti.CFSGIndex.sporadic .HS).Group := e.symm.trans (hbr .HS).some
   have hlines := CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (hs100FiveLine j) ≤ hs100FiveQ ∧

@@ -9,8 +9,8 @@ namespace CFSG.RankThree.PartOne.TCX.G2
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley CFSG.RankThree.PartOne
-open CFSG.RankThree.PartOne.KFU (g2Tuple g2Tuple_ia g2Tuple_ir rootDiagUnit_mem_adjointGroup_g2
-  rootDiagUnit_mem_torusGroup_g2 exists_isPrimitiveRoot_of_dvd_card_sub_one)
+open CFSG.RankThree.PartOne.KFU (g2Tuple g2Tuple_ia g2Tuple_ir
+  exists_isPrimitiveRoot_of_dvd_card_sub_one)
 
 open CFSG.RankThree.PartOne.TCX
 open CFSG.ComponentClassification.UnbalancedCatalog (g2ia g2ir)
@@ -58,9 +58,9 @@ theorem g2_plane_split {K : Type} [Field K] [Finite K] {p f₀ : ℕ} (hp : p.Pr
   have ha₂ia : a₂ g2ia = 1 := g2Tuple_ia _ _
   have ha₂ir : a₂ g2ir = ζ := g2Tuple_ir _ _
   have hfin : ∀ i : Fin Tag.G2.rank, i = g2ia ∨ i = g2ir := CFSG.RankThree.Chevalley.fin_G2_cases
-  set u₁ : adjointGroup Tag.G2 K := ⟨rootDiagUnit Tag.G2 a₁, rootDiagUnit_mem_adjointGroup_g2 a₁⟩
+  set u₁ : adjointGroup Tag.G2 K := ⟨rootDiagUnit Tag.G2 a₁, GH74.GLS.IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint a₁⟩
     with hu₁
-  set u₂ : adjointGroup Tag.G2 K := ⟨rootDiagUnit Tag.G2 a₂, rootDiagUnit_mem_adjointGroup_g2 a₂⟩
+  set u₂ : adjointGroup Tag.G2 K := ⟨rootDiagUnit Tag.G2 a₂, GH74.GLS.IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint a₂⟩
     with hu₂
   have hinj0 : Function.Injective (rootDiagUnitHom Tag.G2 K) := rootDiagUnit_injective
   have hcoe : ∀ a, rootDiagUnitHom Tag.G2 K a = rootDiagUnit Tag.G2 a := fun a => rfl
@@ -136,7 +136,7 @@ theorem g2_plane_split {K : Type} [Field K] [Finite K] {p f₀ : ℕ} (hp : p.Pr
     rcases hfin i with rfl | rfl
     · rw [ha₂ia, hσ1]
     · rw [ha₂ir, hζσ]
-  exact plane_of_torus_pair hp σ (by decide) (rootDiagUnit_mem_torusGroup_g2 a₁)
-    (rootDiagUnit_mem_torusGroup_g2 a₂) hind hcomm hao hbo hfu₁ hfu₂
+  exact plane_of_torus_pair hp σ (by decide) (Chevalley.rootDiagUnit_mem_torusGroup_G2 a₁)
+    (Chevalley.rootDiagUnit_mem_torusGroup_G2 a₂) hind hcomm hao hbo hfu₁ hfu₂
 
 end CFSG.RankThree.PartOne.TCX.G2

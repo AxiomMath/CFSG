@@ -29,7 +29,7 @@ theorem m6Main : M6Main := by
 
 theorem u4InnAt_u6two : U4InnAt S9.isU6two := by
   intro S _ _ hcat
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := U62RankSound.lieIndex_isU6two hcat
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_u6two hcat
   obtain ⟨e'⟩ := bridge_u6two_stated hv hq e
   exact U4InnModel.of_mulEquiv e' (u4InnModel_S6_of m6Main)
 

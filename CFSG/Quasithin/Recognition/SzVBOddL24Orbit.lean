@@ -32,7 +32,7 @@ theorem orbit_of_comm [Finite G] {P S V : Subgroup G} {z : G}
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ↥P →* MulAut ↥W,
       ∀ (x : ↥P) (a : ↥W), ((ρ x a : ↥W) : G) = x * a * (x : G)⁻¹ :=
     ⟨(conjAct W).comp (Subgroup.inclusion hPN),
-      fun x a => OddAux.conjAct_coe W (Subgroup.inclusion hPN x) a⟩
+      fun x a => AutOn.coe_conjAct_apply W (Subgroup.inclusion hPN x) a⟩
   obtain ⟨tW, htW⟩ : ∃ tW : ConjSet P V → ↥W, ∀ a, ((tW a : ↥W) : G) = t a :=
     ⟨fun a => ⟨t a, ht.t_mem a⟩, fun a => rfl⟩
   obtain ⟨zW, hzW⟩ : ∃ zW : ↥W, (zW : G) = z := ⟨⟨z, ht.z_mem⟩, rfl⟩

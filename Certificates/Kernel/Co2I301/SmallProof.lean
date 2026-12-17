@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 public import CFSG.Certificates.Kernel.LocalQTCovTPrim
 public import CFSG.Certificates.Kernel.Spor.RawSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,8 +22,8 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Co2M CFSG.KS.MatRep CFSG.KS.Co2I30
   CFSG.Monster.B.Fischer CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Sporadic.Co2Cert
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T CFSG.HardMathSupport.Dickson.I271.Co2Cent
   CFSG.Sporadic.Schreier.Co3.Native CFSG.RankThree.PartTwo.Sec4.Item434SporE81
-open CertificateChecks.KernelSporSch.Co2M (PV V_get V_size good isInvA_rep aT aRep cmpP invP powP
-  rep_cmp rep_inv rep_pow eqA_of_mat ne_of_mat zP zRep)
+open CertificateChecks.KernelSporSch.Co2M (PV V_get good isInvA_rep aT aRep cmpP invP powP rep_cmp
+  rep_inv rep_pow eqA_of_mat ne_of_mat zP zRep)
 
 @[expose] noncomputable def mP (k : ℕ) : ℕ × ℕ := (M k, MI k)
 
@@ -117,7 +118,7 @@ theorem rep_mP {k : ℕ} (hk : k < 10) :
 
 theorem rep_id : Rep 22 co2PackedVecs (idA 2300) (I22, I22).1 (I22, I22).2 := by
   have h := rep_idA good
-  rw [V_size, ← I22_eq] at h
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok, ← I22_eq] at h
   exact h
 
 theorem rep_posWord {gs : Array (Array ℕ)} {T : List (ℕ × ℕ)}
@@ -311,9 +312,9 @@ theorem chainK0 : caseChainOK2P 2300 (k0Arrs ()) k0Base k0Words (i301K1 ()) (i30
     K0.hNS K0.hs
   rw [wK0] at h
   have e1 : eqA 2300 (k0Arrs ())[0]! (i301K1 ()) = true :=
-    CertificateChecks.KernelSporSch.Co2M.eqA_self _ _
+    CFSG.KC.B0SuzK.eqA_self _ _
   have e2 : eqA 2300 (k0Arrs ())[1]! (i301K2 ()) = true :=
-    CertificateChecks.KernelSporSch.Co2M.eqA_self _ _
+    CFSG.KC.B0SuzK.eqA_self _ _
   unfold caseChainOK2P
   rw [h, e1, e2]
   rfl
@@ -384,7 +385,7 @@ theorem small_check : smallCheck () = true := by
     have h := allN_spec b27_ok t ht
     rcases Nat.eq_zero_or_pos t with rfl | hpos
     · rfl
-    · have h0 : Nat.beq t 0 = false := beq_false (by omega)
+    · have h0 : Nat.beq t 0 = false := CFSG.nbeqF (by omega)
       rw [h0, Bool.false_or] at h
       rw [ne_of_moves (rep_cmp (rep_pow rD (t % 3)) (rep_cmp (rep_pow rB2 (t / 3 % 3))
         (rep_pow rB3 (t / 9)))) h]
@@ -396,7 +397,7 @@ theorem small_check : smallCheck () = true := by
     have h := allN_spec pow_ok t ht
     by_cases h3 : t % 3 = 0
     · simp [h3]
-    · have h0 : Nat.beq (t % 3) 0 = false := beq_false h3
+    · have h0 : Nat.beq (t % 3) 0 = false := CFSG.nbeqF h3
       rw [h0, Bool.false_or] at h
       have e : (dzElts (i301D ()) CFSG.Sporadic.Co2Schreier.zArr)[t]! =
           compA 2300 (powArr 2300 (i301D ()) (t % 3))
@@ -410,7 +411,7 @@ theorem small_check : smallCheck () = true := by
       (i301K2 ())[o6.getD j 0]! == o6.getD (sigma2.getD j 0) 0) = true := by
     rw [CFSG.Monster.B.Co2.allLt_iff, k1_eq, k2_eq]
     intro j hj
-    rw [Orb.unpack_get (o6_ok.1 j hj), Orb.unpack_get (o6_ok.1 j hj)]
+    rw [SporSch.unpack_getT (o6_ok.1 j hj), SporSch.unpack_getT (o6_ok.1 j hj)]
     exact o6_ok.2 j hj
   have c_L1 := siftL_sound c5 l5
   have c_L2 := siftL_sound c6 l6

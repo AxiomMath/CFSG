@@ -7,6 +7,8 @@ public import CFSG.Quasithin.H13.NQCoreSChainSylow
 public import CFSG.Quasithin.H13.NQRigidAsmSubgroupOf
 public import CFSG.Quasithin.H13.NQRigidAsmTransport
 public import CFSG.Quasithin.SteinbergCDPermutableIntersection
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -154,7 +156,7 @@ theorem sylow_normalized_prime_residual_normal_component_exclusion
       ((US : Subgroup ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K))) : Set
         ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K))) * AS := by
     rw [hUS, Sylow.coe_mapSurjective, hAS]
-    exact map_mul_comm_of_mul_comm (coreCenterQuot K) hPQKK
+    exact GroupTheory.map_permutes_map (coreCenterQuot K) hPQKK
   have hCC := sylow_normalized_prime_residual_characteristic_normalizers_and_core_control hTPC hCNC
     hS
   set R := pCoreOf 2 (X ⊔ T) with hRdef
@@ -190,7 +192,7 @@ theorem sylow_normalized_prime_residual_normal_component_exclusion
     rw [hQ']
     intro hc
     exact sc_image_not_isCyclic hS
-      ((isCyclic_congr (imageEquivSubgroupOf hXH hTH hTN)).mp hc)
+      ((MulEquiv.isCyclic (imageEquivSubgroupOf hXH hTH hTN)).mp hc)
   rcases hQTE _ hSnab hScat hSsqt p hp hp5 US AS hASp hASnc hAU with
     ⟨ℓ, hℓ, hℓ5, hSm⟩ | ⟨f, -, hSm⟩ | ⟨f, hf, hSm⟩ | (⟨f, hf, hSm⟩ | ⟨f, hf, hSm⟩) |
       (⟨a, ha, hSm⟩ | hSm) | ⟨⟨ψ₀⟩, -⟩

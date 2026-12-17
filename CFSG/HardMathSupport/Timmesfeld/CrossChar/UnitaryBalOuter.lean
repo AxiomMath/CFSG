@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalPlane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryDiag
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryFamily
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 
 public section
@@ -149,11 +152,6 @@ theorem smul_matrix_cancel {m : ℕ} [NeZero m] {M : Matrix (Fin m) (Fin m) K} (
     exact one_ne_zero this
 
 
-theorem scalar_coe_eq_smul_one {m : ℕ} (d : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin m) d : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) =
-      (d : K) • (1 : Matrix (Fin m) (Fin m) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem pow_three_eq_one_of_conj {A Y : GL (Fin 3) K} {d a : Kˣ}
     (hA3 : A ^ 3 = GeneralLinearGroup.scalar (Fin 3) a)
     (hYA : Y * A * Y⁻¹ = A * GeneralLinearGroup.scalar (Fin 3) d) : d ^ 3 = 1 := by
@@ -170,7 +168,7 @@ theorem pow_three_eq_one_of_conj {A Y : GL (Fin 3) K} {d a : Kˣ}
     exact (mul_eq_left.mp this.symm)
   have h4 : GeneralLinearGroup.scalar (Fin 3) (d ^ 3) = GeneralLinearGroup.scalar (Fin 3) 1 := by
     rw [h3, map_one]
-  exact glScalar_injective (by norm_num) h4
+  exact scalar_injective_fin (by norm_num) h4
 
 
 end Field
@@ -199,10 +197,10 @@ theorem eq_one_of_commute_heisenberg (h : UnitaryFieldData 2 3 K)
   have hτc : τ (c : K) = c := by
     have hmA : idAct' h 3 hn hne Ψ ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
         (dA : K) • ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
-      rw [hdA, scalar_coe_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
+      rw [hdA, val_scalar_gl, Matrix.mul_smul, Matrix.mul_one]
     have hmB : idAct' h 3 hn hne Ψ ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
         (dB : K) • ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
-      rw [hdB, scalar_coe_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
+      rw [hdB, val_scalar_gl, Matrix.mul_smul, Matrix.mul_one]
     have hmc : idAct' h 3 hn hne Ψ ((c : K) • (1 : Matrix (Fin 3) (Fin 3) K)) =
         (τ (c : K)) • (1 : Matrix (Fin 3) (Fin 3) K) := by
       rw [idAct'_psi_apply]
@@ -220,7 +218,7 @@ theorem eq_one_of_commute_heisenberg (h : UnitaryFieldData 2 3 K)
           ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
             ((c : K) • (1 : Matrix (Fin 3) (Fin 3) K)) := by
       have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) hAB
-      simp only [Units.val_mul, scalar_coe_eq_smul_one] at this
+      simp only [Units.val_mul, val_scalar_gl] at this
       exact this
     have hφ := congrArg (idAct' h 3 hn hne Ψ) hAB'
     rw [map_mul, map_mul, map_mul, hmA, hmB, hmc] at hφ
@@ -307,7 +305,7 @@ theorem cube_eq_one_of_commutator {A B : GL (Fin 3) K} {a c : Kˣ}
   rw [ha, GeneralLinearGroup.scalar_commute a B, mul_assoc, mul_inv_cancel, mul_one] at h1
   have h2 : GeneralLinearGroup.scalar (Fin 3) (c ^ 3) = (1 : GL (Fin 3) K) :=
     mul_eq_left.mp h1.symm
-  exact glScalar_injective (by norm_num) (h2.trans (map_one _).symm)
+  exact scalar_injective_fin (by norm_num) (h2.trans (map_one _).symm)
 
 theorem diagUnitaryBalanceOuter_holds : DiagUnitaryBalanceOuter := by
   classical
@@ -332,7 +330,7 @@ theorem diagUnitaryBalanceOuter_holds : DiagUnitaryBalanceOuter := by
   subst hf
   have hq3 : 3 < 2 ^ 3 := by norm_num
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨E, hED, hEl, hE, hEcard⟩ := exists_plane_of_hom_cyclic hp
     (primeFormD h (idGram K 3)) hD hcard
     ((primeFormFieldFactor h hC hn hq).comp D.subtype) fun y hy => by

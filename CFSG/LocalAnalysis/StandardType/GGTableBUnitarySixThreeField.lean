@@ -40,13 +40,13 @@ theorem layer_eq_of_derived_le {H D : Subgroup G} (hD : CFSG.IsQuasisimple D) (h
     exact hle ⟨d, hd, rfl⟩
   have hcompD : IsComponentOf D H := by
     refine ⟨hDH, IsSubnormal.step hDH ?_ (IsSubnormal.refl H),
-      (TableBSymp.isQuasisimple_iff _).mpr hD⟩
+      (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hD⟩
     rw [Subgroup.normal_subgroupOf_iff hDH]
     intro d g hd hg
     exact hconj g hg d hd
   have hle : ∀ K' : Subgroup G, IsComponentOf K' H → K' ≤ D := by
     intro K' hK'
-    have hK'q : CFSG.IsQuasisimple K' := (TableBSymp.isQuasisimple_iff _).mp hK'.2.2
+    have hK'q : CFSG.IsQuasisimple K' := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK'.2.2
     have hK'perf : ⁅K', K'⁆ = K' := Subgroup.isPerfect_iff.1 hK'q.1
     calc K' = ⁅⁅K', K'⁆, ⁅K', K'⁆⁆ := by rw [hK'perf, hK'perf]
       _ ≤ ⁅⁅H, H⁆, ⁅H, H⁆⁆ :=
@@ -242,7 +242,7 @@ theorem fieldTypeEndNodeInput_holds : FieldTypeEndNodeInput := by
       exact hdj
     rw [zpow_natCast, hYa, e, map_mul, TableB.projConj_of_scalar _ ⟨d, rfl⟩, one_mul, map_pow]
   · intro hmem j hj
-    exact apply_eq_of_mem_zpowers hmem (mem_ggFix.mp (hDH hj))
+    exact LocalAnalysis.GLTheoremA.FP.fix_of_mem_zpowers hmem (mem_ggFix.mp (hDH hj))
 
 end TableBU63
 

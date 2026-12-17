@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.Block
 public import CFSG.CGT.PushingUpLit.SolK.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -75,7 +77,7 @@ theorem pCore_le_shortU (hL : IsShortGroup L) {a : L} (ha : orderOf a = 3)
   have hUn : (shortU L).Normal := by
     unfold shortU
     infer_instance
-  have hUY : shortU L ≤ CFSG.pCore 2 L := shortU_le_pCore
+  have hUY : shortU L ≤ CFSG.pCore 2 L := SOLT.NatBlock.shortU_le_pCore
   set N : Subgroup L := shortU L ⊔ Subgroup.zpowers a with hN
   have hmemN : ∀ n ∈ N, ∃ u ∈ shortU L, ∃ i : ℤ, n = u * a ^ i := by
     intro n hn
@@ -226,7 +228,7 @@ theorem fixed_eq_one_three (hL : IsShortGroup L) {a : L} (ha : orderOf a = 3)
       have hcm : cm (x * x') = cm x * ρ x (cm x') := by
         refine Subtype.ext ?_
         show ⁅y₀, x * x'⁆ = ⁅y₀, x⁆ * ((ρ x (cm x') : ↥(CFSG.pCore 2 L)) : L)
-        rw [hρ, commutator_mul_right]
+        rw [hρ, cmE_mul_right]
       show ((nrm (cm (x * x')) : ↥(CFSG.pCore 2 L)) : L) =
         ((nrm (cm x) : ↥(CFSG.pCore 2 L)) : L) * ((nrm (cm x') : ↥(CFSG.pCore 2 L)) : L)
       rw [hcm, map_mul, hnrmx]
@@ -256,11 +258,6 @@ theorem fixed_eq_one_three (hL : IsShortGroup L) {a : L} (ha : orderOf a = 3)
   exact congrArg Subtype.val h1
 
 
-theorem card_coreMod_three_eq : Nat.card (coreMod 3) = 4 := by
-  show Nat.card {x : PermMod 3 // ∑ i, Multiplicative.toAdd x i = 0} = 4
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem three_block_structure (hL : IsShortGroup L) (hnat : IsNaturalAltModule L 1) :
     ∃ a : L, orderOf a = 3 ∧
       (∀ x : L, ∃ y ∈ CFSG.pCore 2 L, ∃ j : ℕ, x = y * a ^ j) ∧
@@ -276,7 +273,7 @@ theorem three_block_structure (hL : IsShortGroup L) (hnat : IsNaturalAltModule L
     decide
   obtain ⟨a, ha, hdec⟩ := exists_order_three h3
   have hYU : CFSG.pCore 2 L ≤ shortU L := pCore_le_shortU hL ha hdec
-  have hUY : shortU L ≤ CFSG.pCore 2 L := shortU_le_pCore
+  have hUY : shortU L ≤ CFSG.pCore 2 L := SOLT.NatBlock.shortU_le_pCore
   have hab : ∀ y ∈ CFSG.pCore 2 L, ∀ y' ∈ CFSG.pCore 2 L, y * y' = y' * y :=
     fun y hy y' hy' => shortU_comm_pCore hL (hYU hy) hy'
   have hsq : ∀ y ∈ CFSG.pCore 2 L, y * y = 1 := fun y hy => by
@@ -300,7 +297,7 @@ theorem three_block_structure (hL : IsShortGroup L) (hnat : IsNaturalAltModule L
     exact ⟨u, Subtype.ext hu⟩
   have hcardU : Nat.card ↥(shortU L) = 4 := by
     rw [Nat.card_congr (Equiv.ofBijective β0 hβ0)]
-    exact card_coreMod_three_eq
+    exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
   have hYUeq : CFSG.pCore 2 L = shortU L := le_antisymm hYU hUY
   rw [hYUeq]
   exact hcardU
@@ -323,7 +320,7 @@ theorem three_block_ambient (hX : IsShortGroup ↥X) (hnat : IsNaturalAltModule 
   have ha3 : a ^ 3 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
   have hmem : ∀ {y : G}, y ∈ pCoreOf 2 X ↔ ∃ y' ∈ CFSG.pCore 2 ↥X, (y' : G) = y := by
     intro y
-    rw [pCoreOf_eq_map 2 X, Subgroup.mem_map]
+    rw [openPCoreOf_eq_map_pCore 2 X, Subgroup.mem_map]
     rfl
   refine ⟨(a : G), a.2, by rw [← Subgroup.coe_pow, ha3]; rfl, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
@@ -340,7 +337,7 @@ theorem three_block_ambient (hX : IsShortGroup ↥X) (hnat : IsNaturalAltModule 
     obtain ⟨z, hz, rfl⟩ := hmem.1 hy
     have := congrArg Subtype.val (hsq z hz)
     simpa using this
-  · rw [pCoreOf_eq_map 2 X, Subgroup.card_map_of_injective X.subtype_injective]
+  · rw [openPCoreOf_eq_map_pCore 2 X, Subgroup.card_map_of_injective X.subtype_injective]
     exact hcard
   · intro y hy hay
     obtain ⟨z, hz, rfl⟩ := hmem.1 hy

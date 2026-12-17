@@ -5,6 +5,8 @@ import all CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldCe
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFull
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -168,12 +170,6 @@ theorem exists_pow_two_pow_ne_self {F : Type*} [Field F] {a : ℕ} (ha : 1 ≤ a
     exact hall c
   exact pow_ne_one_of_lt_orderOf (by omega) (by omega) hga
 
-theorem sl2_trace_conj {F : Type*} [Field F] (P M : SL(2, F)) :
-    Matrix.trace ((P * M * P⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
-      Matrix.trace (M : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.trace_mul_comm,
-    ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_left]
-
 theorem fieldInvolutionOn_nonInnerOn {G : Type*} [Group G] {L : Subgroup G} {v : G} {a : ℕ}
     (ha : 1 ≤ a) (hv : FieldInvolutionOn L v a) : NonInnerOn L v := by
   obtain ⟨F, _, hF, φ, hφ⟩ := hv
@@ -195,7 +191,7 @@ theorem fieldInvolutionOn_nonInnerOn {G : Type*} [Group G] {L : Subgroup G} {v :
   have hx : φ x = M := φ.apply_symm_apply M
   have hy : φ y = φ gL * M * (φ gL)⁻¹ := by
     simp only [y, map_mul, map_inv, hx]
-  have htrace := sl2_trace_conj (φ gL) M
+  have htrace := trace_conj_sl2 (φ gL) M
   rw [← hy, Matrix.trace_fin_two, Matrix.trace_fin_two, hent 0 0, hent 1 1, hx] at htrace
   have h0 : (0 : F) ^ 2 ^ a = 0 := zero_pow (by positivity)
   simpa [M, h0] using htrace

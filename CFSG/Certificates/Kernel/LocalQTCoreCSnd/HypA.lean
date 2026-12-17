@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.Core
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.Hyp
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -47,7 +48,7 @@ theorem mem_normalizer_of_gens {n : ℕ} {B : List (Perm (Fin n))} (h : EFacts B
     show (MulAut.conj g) b ∈ Subgroup.closure {b | b ∈ B}
     rw [MulAut.conj_apply, this]
     exact (mem_closure_iff_lst h e').2 he'
-  exact mem_normalizer_of_conj_le fun x hx => hle hx
+  exact mem_normalizer_of_forall fun x hx => hle hx
 
 theorem hypAC_snd {n : ℕ} (gs : List (Perm (Fin n))) {G : List ℕ} (hG : gs.map codeP = G)
     (c : ECert) (C : List Lvl) (W : List (List (List ℕ)))

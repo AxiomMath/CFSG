@@ -152,12 +152,6 @@ theorem eq_of_semilinear {T : (Ix3 → K) → (Ix3 → K)} {σ σ' : K → K} {x
   exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hx₀)
 
 omit [Field K] [CharP K 2] in
-theorem two_lt_card {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) : 2 < Nat.card K := by
-  rw [hK]
-  calc 2 < 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
-omit [Field K] [CharP K 2] in
 theorem mul_self_of_elemAbelian {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) {a : MulAut W}
     (ha : a ∈ A) : a * a = 1 := by
   rw [← sq]
@@ -236,7 +230,7 @@ theorem exists_semiMap (hf : IsCoord (lmG K) H ⊥ π f) {τ : MulAut W}
     (hτ : τ ∈ Subgroup.normalizer (H : Set (MulAut W))) :
     ∃ (c : K) (γ : ↥(cayleyGroup K)) (σ : K ≃+* K), c ≠ 0 ∧
       ∀ w, f (τ w) = semiMap c γ σ (f w) := by
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card hK hn)
+  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card_of_card_eq_two_pow hK hn)
   have hτ' : τ⁻¹ ∈ Subgroup.normalizer (H : Set (MulAut W)) := Subgroup.inv_mem _ hτ
   obtain ⟨c, γ, σ, hc, h⟩ := exists_smul_frob_of_normalizes hf hc0 hc1 hK hn τ
     (fun z hz => by rw [Subgroup.mem_bot.mp hz, map_one]; exact Subgroup.one_mem _)
@@ -250,7 +244,7 @@ theorem exists_semiMap (hf : IsCoord (lmG K) H ⊥ π f) {τ : MulAut W}
 theorem mem_of_semiMap_trivial (hf : IsCoord (lmG K) H ⊥ π f) {τ : MulAut W}
     (hτ2 : τ * τ = 1) {c : K} {γ : ↥(cayleyGroup K)} {σ : K ≃+* K}
     (hrep : ∀ w, f (τ w) = semiMap c γ σ (f w)) (hσ : ∀ k, σ k = k) : τ ∈ H := by
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card hK hn)
+  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card_of_card_eq_two_pow hK hn)
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hfrob : ∀ x, frobQ (σ : K →+* K) x = x := fun x => funext fun j => hσ (x j)
   have hT : ∀ x, semiMap c γ σ x = c • g2Act γ x := fun x => by rw [semiMap_apply, hfrob]
@@ -322,7 +316,7 @@ theorem card_le_two_mul_card_inf [Finite W] (hf : IsCoord (lmG K) H ⊥ π f)
   by_cases hAH : A ≤ H
   · rw [inf_eq_left.mpr hAH]
     omega
-  · obtain ⟨a, ha, haH⟩ := IsConcreteLE.not_le_iff_exists.mp hAH
+  · obtain ⟨a, ha, haH⟩ := not_le_iff_exists_mem_notMem.mp hAH
     let φ : A → Bool × ↥(A ⊓ H) := fun b =>
       if hb : (b : MulAut W) ∈ H then (true, ⟨b, b.2, hb⟩)
       else (false, ⟨a * b, A.mul_mem ha b.2, mul_mem_of_not_mem hK hn hf hAN hA ha b.2 haH hb⟩)
@@ -340,7 +334,7 @@ theorem card_fixV_sq_le [Finite W] (hf : IsCoord (lmG K) H ⊥ π f) {A : Subgro
     (hAN : A ≤ Subgroup.normalizer (H : Set (MulAut W))) (hA : IsElemAbelian2 A)
     {a : MulAut W} (ha : a ∈ A) (haH : a ∉ H) :
     Nat.card (fixV A) ^ 2 ≤ Nat.card (fixV (A ⊓ H)) := by
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card hK hn)
+  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card_of_card_eq_two_pow hK hn)
   obtain ⟨c, γ, σ, hc, hr⟩ := exists_semiMap hK hn hf (hAN ha)
   have ha2 := mul_self_of_elemAbelian hA ha
   obtain ⟨θ, hθ⟩ := exists_sigma_ne hK hn hf ha2 haH hr
@@ -378,7 +372,7 @@ theorem card_mul_card_fixV_lt [Finite W] (hf : IsCoord (lmG K) H ⊥ π f)
     {A : Subgroup (MulAut W)} (hAN : A ≤ Subgroup.normalizer (H : Set (MulAut W)))
     (hA : IsElemAbelian2 A) (hAH : ¬ A ≤ H) :
     Nat.card A * Nat.card (fixV A) < Nat.card K ^ 6 := by
-  obtain ⟨a, ha, haH⟩ := IsConcreteLE.not_le_iff_exists.mp hAH
+  obtain ⟨a, ha, haH⟩ := not_le_iff_exists_mem_notMem.mp hAH
   have hA0 : IsElemAbelian2 (A ⊓ H) :=
     ⟨fun x hx y hy => hA.1 x (Subgroup.mem_inf.mp hx).1 y (Subgroup.mem_inf.mp hy).1,
       fun x hx => hA.2 x (Subgroup.mem_inf.mp hx).1⟩
@@ -386,7 +380,7 @@ theorem card_mul_card_fixV_lt [Finite W] (hf : IsCoord (lmG K) H ⊥ π f)
   have h2 := card_le_two_mul_card_inf hK hn hf hAN hA
   have hsq := card_fixV_sq_le hK hn hf hAN hA ha haH
   have hq4 : 4 < Nat.card K ^ 3 := by
-    have := two_lt_card hK hn
+    have := two_lt_card_of_card_eq_two_pow hK hn
     calc 4 < 3 ^ 3 := by norm_num
       _ ≤ Nat.card K ^ 3 := Nat.pow_le_pow_left (by omega) 3
   have key : (Nat.card A * Nat.card (fixV A)) ^ 2 < (Nat.card K ^ 6) ^ 2 := by
@@ -398,7 +392,7 @@ theorem card_mul_card_fixV_lt [Finite W] (hf : IsCoord (lmG K) H ⊥ π f)
       _ ≤ 4 * Nat.card K ^ 3 * Nat.card K ^ 6 := Nat.mul_le_mul (Nat.mul_le_mul_left 4 h3) h6
       _ < Nat.card K ^ 3 * Nat.card K ^ 3 * Nat.card K ^ 6 := by
           have hpos : 0 < Nat.card K ^ 3 * Nat.card K ^ 6 := by
-            have := two_lt_card hK hn
+            have := two_lt_card_of_card_eq_two_pow hK hn
             positivity
           nlinarith
       _ = (Nat.card K ^ 6) ^ 2 := by ring

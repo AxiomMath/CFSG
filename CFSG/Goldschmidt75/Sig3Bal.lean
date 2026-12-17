@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Goldschmidt75.Sig32
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,23 +42,17 @@ variable {G : Type} [Group G]
 theorem le_normalizer_thetaOne {N V : Subgroup G} {t : G} (hNt : N ≤ centralizer ({t} : Set G))
     (hNV : N ≤ centralizer (V : Set G)) :
     N ≤ normalizer ((thetaOne V t : Subgroup G) : Set G) :=
-  le_normalizer_sup (le_normalizer_commutator (hNt.trans (centralizer_le_normalizer_oddCent t))
+  Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (hNt.trans (centralizer_le_normalizer_oddCent t))
       (hNV.trans (centralizer_le_normalizer _)))
-    (le_normalizer_inf_of_le (hNV.trans (centralizer_le_normalizer_oddCentSub V))
+    (Quasithin.St84.Setup.s46sp4q_le_normalizer_inf (hNV.trans (centralizer_le_normalizer_oddCentSub V))
       (hNt.trans (centralizer_le_normalizer_oddCent t)))
 
 theorem le_normalizer_theta {N V₁ V₂ : Subgroup G} {t : G} (hNt : N ≤ centralizer ({t} : Set G))
     (hN₁ : N ≤ centralizer (V₁ : Set G)) (hN₂ : N ≤ centralizer (V₂ : Set G)) :
     N ≤ normalizer ((theta V₁ V₂ t : Subgroup G) : Set G) :=
-  le_normalizer_inf_of_le (le_normalizer_thetaOne hNt hN₁) (le_normalizer_thetaOne hNt hN₂)
+  Quasithin.St84.Setup.s46sp4q_le_normalizer_inf (le_normalizer_thetaOne hNt hN₁) (le_normalizer_thetaOne hNt hN₂)
 
 variable [Finite G]
-
-theorem le_commutator_sup_inf {V X : Subgroup G} (hV : IsPGroup 2 V)
-    (hVN : V ≤ normalizer (X : Set G)) (hX : Odd (Nat.card X)) :
-    X ≤ ⁅X, V⁆ ⊔ (X ⊓ centralizer (V : Set G)) :=
-  (CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2 Nat.prime_two V X
-    hV hVN (Nat.coprime_two_left.mpr hX)).ge
 
 variable {S₁ S₂ V₁ V₂ : Subgroup G}
 
@@ -80,11 +77,11 @@ theorem theta_inf_le (hp : FourPair S₁ S₂ V₁ V₂) (hsep : CoreSep S₁ S�
   have hXodd : Odd (Nat.card X) :=
     Odd.of_dvd_nat (Balance.odd_card_oddCoreOf _) (card_dvd_of_le hXO)
   have hEN : V₁ ⊔ V₂ ≤ normalizer (X : Set G) :=
-    le_normalizer_inf_of_le (hp.le_normalizer_theta ht) (hEL.trans le_normalizer)
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf (hp.le_normalizer_theta ht) (hEL.trans le_normalizer)
   have hfac₁ : X ≤ ⁅X, V₁⁆ ⊔ (X ⊓ centralizer (V₁ : Set G)) :=
-    le_commutator_sup_inf hp.isPGroup_left (le_sup_left.trans hEN) hXodd
+    ComponentClassification.FooteLit.le_commutator_sup_inf_centralizer hp.isPGroup_left (le_sup_left.trans hEN) hXodd
   have hfac₂ : X ≤ ⁅X, V₂⁆ ⊔ (X ⊓ centralizer (V₂ : Set G)) :=
-    le_commutator_sup_inf hp.isPGroup_right (le_sup_right.trans hEN) hXodd
+    ComponentClassification.FooteLit.le_commutator_sup_inf_centralizer hp.isPGroup_right (le_sup_right.trans hEN) hXodd
   have hC₁ : X ⊓ centralizer (V₁ : Set G) ≤ oddCentSub V₁ :=
     (inf_le_inf_right _ (inf_le_left.trans inf_le_left)).trans (thetaOne_inf_le hp hsep ht ht1)
   have hC₂ : X ⊓ centralizer (V₂ : Set G) ≤ oddCentSub V₂ :=

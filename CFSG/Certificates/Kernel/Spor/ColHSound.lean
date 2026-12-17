@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.Spor.ColH
 public import CFSG.Certificates.Kernel.YModel.NetSem
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -11,17 +15,6 @@ namespace CFSG.KS.ColH
 
 open CFSG.KC.Enum CFSG.KC.MonsterConv.Perm CFSG.KC.Benes
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore.Native
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
-
-theorem testBit_lor (a b i : Nat) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) :=
-  Nat.testBit_or a b i
 
 theorem lane16_eq (c j : Nat) : lane16 c j = c / 2 ^ (16 * j) % 2 ^ 16 := by
   unfold lane16
@@ -45,7 +38,7 @@ theorem testBit_recOr (F o : Nat → Nat) : ∀ n q,
     change (Nat.lor (Nat.rec (motive := fun _ => Nat) 0
       (fun u acc => Nat.lor acc (Nat.shiftLeft (F u) (o u))) n) (Nat.shiftLeft (F n) (o n))).testBit
         q = _
-    rw [testBit_lor, testBit_recOr F o n q]
+    rw [tb_lor, testBit_recOr F o n q]
     change (_ || (F n <<< o n).testBit q) = _
     rw [Nat.testBit_shiftLeft]
     apply Bool.eq_iff_iff.2
@@ -175,7 +168,7 @@ theorem expP_eq (kL P : Nat) : expP kL P = Nat.lor
 theorem testBit_expP {kL P : Nat} {u r : Nat} (hu : u < kL + 4) (hr : r < 2 ^ (kL + 4)) :
     (expP kL P).testBit (2 ^ (kL + 4) * u + r) =
       if u < 4 then r.testBit u else P.testBit (16 * (r / 16) + (u - 4)) := by
-  rw [expP_eq, testBit_lor]
+  rw [expP_eq, tb_lor]
   have hB : ∀ v < kL, (Nat.mul (Nat.land (Nat.shiftRight P v) (repU 16 (2 ^ kL))) 65535).testBit r =
       P.testBit (16 * (r / 16) + v) := by
     intro v _
@@ -231,7 +224,7 @@ theorem pin_spec {kL N P : Nat} (hkL : kL ≤ 16) (h : pinK kL N P = true) :
       benesPerm (kL + 4) N r = 16 * (lane16 P (r / 16) % 2 ^ kL) + r % 16 := by
   unfold pinK at h
   beta_reduce at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have hv : StagesValid (kL + 4) N := stagesValid_of_netValid h1
   refine ⟨hv, fun r hr => ?_⟩
@@ -288,7 +281,7 @@ theorem colSlK_spec {k N w m G : Nat} {C : Nat → Nat} {lo : Nat} : ∀ {len : 
     have h' : strictB (Nat.add lo len) (fun i => bAnd(
         Nat.beq (netApply k (Nat.shiftLeft (nat_lit 1) k) (nat_lit 1) N (C (pg w m G i))) (C i),
         colSlK k N w m G C lo len)) = true := h
-    rw [strictB_eq, bAnd_eq, Bool.and_eq_true] at h'
+    rw [PackFld.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h'
     rcases Nat.lt_or_ge i (lo + len) with hi | hi
     · exact colSlK_spec h'.2 i h1 hi
     · have e : i = lo + len := by omega
@@ -425,7 +418,7 @@ theorem ln_vecK_lt (M c q : Nat) : ln (vecK M c) q < 2 ^ 16 := by
 
 theorem hgoK_succ (M : Nat) (C : Nat → Nat) (L rem i h : Nat) :
     hgoK M C L (rem + 1) i h = hgoK M C L rem (i + 1) (stepH M C L i h) :=
-  strictN_eq (stepH M C L i h) (fun h' => hgoK M C L rem (i + 1) h')
+  QMdlK.strictN_q (stepH M C L i h) (fun h' => hgoK M C L rem (i + 1) h')
 
 theorem hgoK_last (M : Nat) (C : Nat → Nat) (L : Nat) : ∀ rem i h,
     hgoK M C L (rem + 1) i h = stepH M C L (i + rem) (hgoK M C L rem i h)
@@ -516,7 +509,7 @@ theorem hkey_colT {M n : Nat} (C : Nat → Nat) {j : Nat} (hj : j < 8 * M) :
     laneH M (hashColK M n C) j = (hkey n (colT n C j)).toNat := by
   have h := hashColK_lanes (M := M) (n := n) C n (Nat.le_refl n)
   have e : hashColK M n C = hgoK M C (lowK M) n 0 (offK M) :=
-    strictN_eq (lowK M) (fun L => hgoK M C L n 0 (offK M))
+    QMdlK.strictN_q (lowK M) (fun L => hgoK M C L n 0 (offK M))
   have h2 : ln (hgoK M C (lowK M) n 0 (offK M)) (qf M j) = (hkey n (colT n C j)).toNat :=
     h.2 j hj
   have hs := h.1 (qf M j)
@@ -529,31 +522,16 @@ theorem hkey_colT {M n : Nat} (C : Nat → Nat) {j : Nat} (hj : j < 8 * M) :
 
 theorem laneH_inj {M H cnt HS HSI : Nat} (h : allN cnt (hsortK M H cnt HS HSI) = true) :
     ∀ a < cnt, ∀ b < cnt, laneH M H a = laneH M H b → a = b := by
-  refine CFSG.KS.MulH.inj_of_sortH (T := laneH M H) (S := lane16 HS) (SI := lane16 HSI)
+  refine inj_of_sort (T := laneH M H) (S := lane16 HS) (SI := lane16 HSI)
     fun i hi => ?_
   have h' := CFSG.KS.allN_spec h i hi
   unfold hsortK at h'
-  rw [strictB_eq, bAnd_eq, bAnd_eq, bIf_eq] at h'
+  rw [PackFld.strictB_eqP, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Raw.Orb.bIf_eq] at h'
   simp only [Bool.and_eq_true] at h'
   obtain ⟨h1, h2, h3⟩ := h'
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, fun hc => ?_⟩
   rw [ite_eq_left (Nat.blt_eq.mpr hc)] at h3
   exact Nat.blt_eq.mp h3
-
-theorem surj_of_inj {n : Nat} {f : Nat → Nat} (hf : ∀ i < n, f i < n)
-    (hinj : ∀ a < n, ∀ b < n, f a = f b → a = b) : ∀ j < n, ∃ i < n, f i = j := by
-  classical
-  have himg : (Finset.range n).image f = Finset.range n := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-      exact Finset.mem_range.2 (hf i (Finset.mem_range.1 hi))
-    · rw [Finset.card_image_of_injOn fun a ha b hb e =>
-        hinj a (Finset.mem_range.1 ha) b (Finset.mem_range.1 hb) e]
-  intro j hj
-  have : j ∈ (Finset.range n).image f := by rw [himg]; exact Finset.mem_range.2 hj
-  obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-  exact ⟨i, Finset.mem_range.1 hi, e⟩
 
 theorem idxK_spec {cnt PAR LAB POS : Nat} {PI : Nat → Nat} {i : Nat}
     (h : idxK cnt PAR LAB POS PI i = true) :
@@ -566,42 +544,42 @@ theorem idxK_spec {cnt PAR LAB POS : Nat} {PI : Nat → Nat} {i : Nat}
       (lane16 POS (2 * i + l) = 0 ∨ ¬ CFSG.KS.BfsReplay.LexLt i l
         (lane16 PAR (lane16 POS (2 * i + l))) (lane16 LAB (lane16 POS (2 * i + l))))) := by
   unfold idxK at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hA, hB⟩ := h
   refine ⟨fun h0 => ?_, fun h0 => ?_, fun l hl => ?_⟩
   · subst h0
-    rw [bIf_eq, ite_eq_left (Nat.beq_refl 0), Bool.and_eq_true] at hA
+    rw [Raw.Orb.bIf_eq, ite_eq_left (Nat.beq_refl 0), Bool.and_eq_true] at hA
     exact ⟨Nat.eq_of_beq_eq_true hA.1, Nat.eq_of_beq_eq_true hA.2⟩
-  · rw [bIf_eq, ite_eq_right (by rw [Nat.beq_eq]; omega)] at hA
+  · rw [Raw.Orb.bIf_eq, ite_eq_right (by rw [Nat.beq_eq]; omega)] at hA
     simp only [Bool.and_eq_true] at hA
     obtain ⟨a1, a2, a3, a4⟩ := hA
     refine ⟨Nat.blt_eq.mp a1, Nat.blt_eq.mp a2, Nat.eq_of_beq_eq_true a3, fun hc => ?_⟩
-    rw [bIf_eq, ite_eq_left (Nat.blt_eq.mpr hc), bIf_eq] at a4
+    rw [Raw.Orb.bIf_eq, ite_eq_left (Nat.blt_eq.mpr hc), Raw.Orb.bIf_eq] at a4
     unfold CFSG.KS.BfsReplay.LexLt
     by_cases h5 : Nat.blt (lane16 PAR i) (lane16 PAR (Nat.succ i)) = true
     · exact Or.inl (Nat.blt_eq.mp h5)
     · rw [ite_eq_right h5, Bool.and_eq_true] at a4
       exact Or.inr ⟨Nat.eq_of_beq_eq_true a4.1, Nat.blt_eq.mp a4.2⟩
   · have hb := CFSG.KS.allN_spec hB l hl
-    rw [strictB_eq] at hb
+    rw [PackFld.strictB_eqP] at hb
     simp only [Bool.and_eq_true] at hb
     have e2 : Nat.add (Nat.mul 2 i) l = 2 * i + l := rfl
     rw [e2] at hb
     obtain ⟨b1, b2, b3⟩ := hb
     refine ⟨Nat.blt_eq.mp b1, Nat.eq_of_beq_eq_true b2, ?_⟩
-    rw [bIf_eq] at b3
+    rw [Raw.Orb.bIf_eq] at b3
     generalize lane16 POS (2 * i + l) = q at b3 ⊢
     by_cases h0 : Nat.beq q 0 = true
     · exact Or.inl (Nat.eq_of_beq_eq_true h0)
     · right
-      rw [ite_eq_right h0, bIf_eq] at b3
+      rw [ite_eq_right h0, Raw.Orb.bIf_eq] at b3
       unfold CFSG.KS.BfsReplay.LexLt
       generalize lane16 PAR q = p at b3 ⊢
       generalize lane16 LAB q = b at b3 ⊢
       by_cases h1 : Nat.blt i p = true
       · rw [ite_eq_left h1] at b3
         exact absurd b3 (by decide)
-      · rw [ite_eq_right h1, bIf_eq] at b3
+      · rw [ite_eq_right h1, Raw.Orb.bIf_eq] at b3
         have h1' : ¬ i < p := fun hlt => h1 (Nat.blt_eq.mpr hlt)
         by_cases h2 : Nat.beq i p = true
         · rw [ite_eq_left h2] at b3

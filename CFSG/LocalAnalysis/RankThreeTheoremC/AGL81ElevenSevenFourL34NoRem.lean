@@ -24,17 +24,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace NoRem
 
 omit [Finite G] in
-theorem pCoreOf_map_conj (K : Subgroup G) (g : G) :
-    pCoreOf 2 (K.map (MulAut.conj g).toMonoidHom) =
-      (pCoreOf 2 K).map (MulAut.conj g).toMonoidHom := by
-  set f := (MulAut.conj g).toMonoidHom
-  set e : ↥K ≃* ↥(K.map f) := K.equivMapOfInjective f (MulAut.conj g).injective
-  have h := CFSG.pCore_map_iso 2 e
-  show (CFSG.pCore 2 ↥(K.map f)).map (K.map f).subtype = ((CFSG.pCore 2 ↥K).map K.subtype).map f
-  rw [← h, map_map, map_map]
-  rfl
-
-omit [Finite G] in
 theorem shape_map_conj {X I : Subgroup G}
     (hb : pCoreOf 2 I = pCoreOf 2 X ∧ IsSymThreeOrSUThreeTwo (↥I ⧸ CFSG.pCore 2 ↥I)) {g : G}
     (hg : g ∈ normalizer (X : Set G)) :
@@ -43,7 +32,7 @@ theorem shape_map_conj {X I : Subgroup G}
         CFSG.pCore 2 ↥(I.map (MulAut.conj g).toMonoidHom)) := by
   have hX : X.map (MulAut.conj g).toMonoidHom = X := mem_normalizer_iff_map_conj_eq.mp hg
   refine ⟨?_, ?_⟩
-  · rw [pCoreOf_map_conj, hb.1, ← pCoreOf_map_conj, hX]
+  · rw [EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj, hb.1, ← EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj, hX]
   · exact IsSymThreeOrSUThreeTwo.of_mulEquiv
       (CFSG.HardMathSupport.Cooperstein.Proving.quotientPCoreMulEquiv 2
         (I.equivMapOfInjective _ (MulAut.conj g).injective)) hb.2
@@ -130,7 +119,7 @@ theorem two_le_pRank_of_commuting_mod' {Y N C₂ : Subgroup G} (hN : IsPGroup 2 
     have hxC : u ^ k ∈ C₂ ⊔ N := by
       have : u ^ k = (u ^ k * n) * n⁻¹ := by group
       rw [this]
-      exact (C₂ ⊔ N).mul_mem hw₂ ((C₂ ⊔ N).inv_mem (mem_sup_right hn))
+      exact (C₂ ⊔ N).mul_mem hw₂ ((C₂ ⊔ N).inv_mem (Subgroup.mem_sup_right hn))
     rw [← zpow_mod_orderOf, hu] at hxC ⊢
     have h0 : 0 ≤ k % ((3 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
     have h3 : k % ((3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos _ (by norm_num)

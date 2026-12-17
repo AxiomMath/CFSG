@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTU
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotToralCentralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -71,19 +72,6 @@ theorem pinnedX_mem_commutator_of_conj {P : Subgroup (adjointGroup .F4 K)}
     ring
   rw [e]
   exact commutator_mem_commutator hh (hγP d)
-
-theorem exists_ne_zero_ne_one_of_three_le_card [Finite K] (hq : 3 ≤ Nat.card K) :
-    ∃ c₀ : K, c₀ ≠ 0 ∧ c₀ ≠ 1 := by
-  by_contra hcon'
-  have hcon : ∀ x : K, x ≠ 0 → x = 1 := fun x hx => by_contra fun h => hcon' ⟨x, hx, h⟩
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : K) else 0) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨false, by simp [hx]⟩
-    · exact ⟨true, by simp [hcon x hx]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hle
-  omega
 
 
 theorem pinnedX_mem_commutator_of_direction [CharP K 2] {w : Kˣ} (hw : w ≠ 1)
@@ -235,7 +223,7 @@ theorem commutator_centralizer_zT [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
       (⟨pinnedX .F4 K γ c, pinnedX_mem_adjointGroup γ c⟩ : adjointGroup .F4 K) ∈ C := by
     intro γ hγ c
     rw [hCdef, ← hsup]
-    exact mem_sup_right (pinnedX_mem_C3Levi hγ c)
+    exact Subgroup.mem_sup_right (pinnedX_mem_C3Levi hγ c)
   have hpos := fun {γ} (hγ : IsRoot .F4 γ) (hγp : 0 < height γ) (c : K) =>
     pinnedX_mem_commutator_of_pos hc₀0 hc₀1 hU (fun a h47 _ => hT a h47) hγ hγp c
   obtain ⟨hp1, hp2, hp3, -, -⟩ := f4_torus_directions_perp
@@ -301,7 +289,7 @@ theorem commutator_centralizer_zTU [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K
       (⟨pinnedX .F4 K γ c, pinnedX_mem_adjointGroup γ c⟩ : adjointGroup .F4 K) ∈ C := by
     intro γ hγ c
     rw [hCdef, ← hsup]
-    refine mem_sup_right ?_
+    refine Subgroup.mem_sup_right ?_
     exact mem_subgroupOf.2 (le_iSup₂ (f := fun γ (_ : γ ∈ b2LeviRoots) => rootSubgroup .F4 K γ)
       γ hγ (subset_closure ⟨c, rfl⟩))
   have hpos := fun {γ} (hγ : IsRoot .F4 γ) (hγp : 0 < height γ) (c : K) =>

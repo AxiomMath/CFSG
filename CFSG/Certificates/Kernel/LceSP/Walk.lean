@@ -9,6 +9,10 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
 
 public section
 
@@ -16,28 +20,23 @@ namespace CFSG.Certificates.LceP
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop
 
-theorem land_lit (x k m : ℕ) (hm : m = 2 ^ k - 1) : Nat.land x m = x % 2 ^ k := by
-  subst hm
-  exact Nat.and_two_pow_sub_one_eq_mod x k
-
-theorem land8 (x : ℕ) : Nat.land x 255 = x % 256 := land_lit x 8 255 (by norm_num)
 theorem land20 (x : ℕ) : Nat.land x 1048575 = x % 1048576 := land_lit x 20 1048575 (by norm_num)
 theorem land28 (x : ℕ) : Nat.land x 268435455 = x % 268435456 :=
   land_lit x 28 268435455 (by norm_num)
 theorem land32 (x : ℕ) : Nat.land x 4294967295 = x % 4294967296 :=
   land_lit x 32 4294967295 (by norm_num)
-theorem shr20 (x : ℕ) : Nat.shiftRight x 20 = x / 1048576 := shr_eq x 20
-theorem shr28 (x : ℕ) : Nat.shiftRight x 28 = x / 268435456 := shr_eq x 28
-theorem shr48 (x : ℕ) : Nat.shiftRight x 48 = x / 281474976710656 := shr_eq x 48
+theorem shr20 (x : ℕ) : Nat.shiftRight x 20 = x / 1048576 := sh_div x 20
+theorem shr28 (x : ℕ) : Nat.shiftRight x 28 = x / 268435456 := sh_div x 28
+theorem shr48 (x : ℕ) : Nat.shiftRight x 48 = x / 281474976710656 := sh_div x 48
 theorem lor20 {a : ℕ} (b : ℕ) (ha : a < 1048576) :
-    Nat.lor a (Nat.shiftLeft b 20) = a + b * 1048576 := lor_shl (k := 20) ha
+    Nat.lor a (Nat.shiftLeft b 20) = a + b * 1048576 := lor_shl (o := 20) ha
 theorem lor32 {a : ℕ} (b : ℕ) (ha : a < 4294967296) :
-    Nat.lor a (Nat.shiftLeft b 32) = a + b * 4294967296 := lor_shl (k := 32) ha
+    Nat.lor a (Nat.shiftLeft b 32) = a + b * 4294967296 := lor_shl (o := 32) ha
 
 theorem fx_eq (R : ℕ) : fx R = R % 1048576 := land20 R
 theorem fc_eq (R : ℕ) : fc R = R / 1048576 % 256 := by
   unfold fc
-  rw [land8, shr20]
+  rw [land_255, shr20]
 theorem fy_eq (R : ℕ) : fy R = R / 268435456 % 1048576 := by
   unfold fy
   rw [land20, shr28]
@@ -57,7 +56,7 @@ theorem fc_lt (R : ℕ) : fc R < 256 := by rw [fc_eq]; omega
 
 theorem fct_lt (blk : ℕ → ℕ) (h : ℕ) : fct blk h < 2 ^ 56 := by
   unfold fct
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   unfold rget
   change _ &&& (2 ^ 56 - 1) < _
   rw [Nat.and_two_pow_sub_one_eq_mod]
@@ -73,7 +72,7 @@ theorem fic_lt (blk : ℕ → ℕ) (h : ℕ) : fic (fct blk h) < 256 := by
 theorem recOK_spec {INV nC R : ℕ} (h : recOK INV nC R = true) :
     fx R < nC ∧ fy R < nC ∧ fic R = inv16 INV (fc R) := by
   unfold recOK at h
-  simp only [andB_iff, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 theorem lv_fic {G : Type*} [Group G] (gen : ℕ → G) {INV INV8 L nC : ℕ} (blk : ℕ → ℕ) {h : ℕ}
@@ -101,12 +100,12 @@ theorem lv_fic {G : Type*} [Group G] (gen : ℕ → G) {INV INV8 L nC : ℕ} (bl
 theorem sF_eq (R st : ℕ) : sF R st =
     if st % 268435456 = fxc R then fy R + st / 268435456 * 1048576 else 0 := by
   unfold sF
-  simp only [brec_eq, Nat.beq_eq, land28, shr28, lor20 _ (fy_lt R)]
+  simp only [bool_rec_eq, Nat.beq_eq, land28, shr28, lor20 _ (fy_lt R)]
 
 theorem sB_eq (R st : ℕ) : sB R st =
     if st % 268435456 = fyic R then fx R + st / 268435456 * 1048576 else 0 := by
   unfold sB
-  simp only [brec_eq, Nat.beq_eq, land28, shr28, lor20 _ (fx_lt R)]
+  simp only [bool_rec_eq, Nat.beq_eq, land28, shr28, lor20 _ (fx_lt R)]
 
 section Walk
 
@@ -172,7 +171,7 @@ theorem WI_sF {rep : ℕ → G} {s W ft : ℕ} {a : G} {p st R : ℕ} (hI : WI g
         rw [← div256_succ]
         omega
       refine ⟨fy R, fy_lt R, by rw [h3]; ring, WI_move gen H hX ?_⟩
-      rw [wLet_eq, h2, h1]
+      rw [Co1D.wLet_eq, h2, h1]
       exact hb
   · exact Or.inl rfl
 
@@ -194,7 +193,7 @@ theorem WI_sB {rep : ℕ → G} {s W ft : ℕ} {a : G} {p st R : ℕ} (hI : WI g
         rw [← div256_succ]
         omega
       refine ⟨fx R, fx_lt R, by rw [h3]; ring, WI_move gen H hX (Or.inl ⟨hp, ?_⟩)⟩
-      rw [wLet_eq, h2, h1, hl]
+      rw [Co1D.wLet_eq, h2, h1, hl]
       have : rep (fy R) * (lv gen (fc R))⁻¹ * (rep (fx R))⁻¹ = (el gen rep R)⁻¹ := by
         unfold el
         group
@@ -209,11 +208,11 @@ theorem WI_ref {blk : ℕ → ℕ} {rep : ℕ → G} {s W ft : ℕ} {a : G} {p s
     (hI : WI gen H rep s W ft a p st) (hp : p ≠ ft) (hrefs : RefsOK gen H blk rep i) :
     WI gen H rep s W ft a (p + 1) (refStep blk i e st) := by
   unfold refStep
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hh
   · rw [Nat.blt_eq] at hh
-    simp only [strictN_eq]
-    rw [brec_eq]
+    simp only [KS.Ord.strictN_eqO]
+    rw [bool_rec_eq]
     obtain ⟨h1, h2⟩ := hrefs _ hh
     split_ifs
     · exact WI_sB gen H hI hp h1 h2
@@ -232,7 +231,7 @@ theorem walkGo_spec {blk : ℕ → ℕ} {rep : ℕ → G} {s W ft : ℕ} {i Ri n
       (walkGo blk i Ri ft n k (Nat.shiftRight J 32) (refStep blk i (Nat.land J 4294967295) st))
       (walkGo blk i Ri ft n k J (sF Ri st)) (Nat.beq (Nat.sub n (Nat.succ k)) ft))
     have e : n - k = n - (k + 1) + 1 := by omega
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with hp
     · rw [Nat.beq_eq] at hp
       apply walkGo_spec hrefs k (by omega)
@@ -250,7 +249,7 @@ theorem walkOK_sound {blk : ℕ → ℕ} {rep : ℕ → G} {INV nC i R w fs ft J
     (h3 : wKind w = 3 → bv gen (wWord w) (wLen w) ∈ H) :
     recOK INV nC R = true ∧ el gen rep R ∈ H := by
   unfold walkOK at h
-  simp only [andB_iff, orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
+  simp only [Co1D.andB_iff, Co1D.orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
   obtain ⟨hrec, hft, hkind, hwalk⟩ := h
   refine ⟨hrec, ?_⟩
   have h0 : WI gen H rep fs (wWord w) ft (el gen rep R) (wLen w - wLen w)
@@ -284,3 +283,65 @@ end Walk
 end CFSG.Certificates.LceP
 
 end
+
+namespace CFSG.Certificates.LabZ
+open CFSG.KC
+
+public theorem bwd_arith {R st cur W p : ℕ} (hcur : cur < 1048576)
+    (hst : st = cur + 1048576 * (W / 256 ^ p)) (hm : st % 268435456 = fyic R)
+    (hic : fic R < 256) :
+    cur = fy R ∧ wLet W p = fic R ∧
+      fx R + st / 268435456 * 1048576 = fx R + 1048576 * (W / 256 ^ (p + 1)) := by
+  rw [LceP.fyic_eq] at hm
+  have hfy := LceP.fy_lt R
+  have h3 : st / 268435456 = W / 256 ^ (p + 1) := by
+    rw [← LceP.div256_succ]
+    omega
+  refine ⟨by omega, ?_, by rw [h3]; ring⟩
+  rw [Co1D.wLet_eq]
+  omega
+
+end CFSG.Certificates.LabZ
+
+namespace CFSG.Certificates.LabZ
+open CFSG.KC
+
+public theorem fwd_arith {R st cur W p : ℕ} (hcur : cur < 1048576)
+    (hst : st = cur + 1048576 * (W / 256 ^ p)) (hm : st % 268435456 = fxc R) :
+    cur = fx R ∧ wLet W p = fc R ∧
+      fy R + st / 268435456 * 1048576 = fy R + 1048576 * (W / 256 ^ (p + 1)) := by
+  rw [LceP.fxc_eq] at hm
+  have hfx := LceP.fx_lt R
+  have hfc := LceP.fc_lt R
+  have h3 : st / 268435456 = W / 256 ^ (p + 1) := by
+    rw [← LceP.div256_succ]
+    omega
+  refine ⟨by omega, ?_, by rw [h3]; ring⟩
+  rw [Co1D.wLet_eq]
+  omega
+
+end CFSG.Certificates.LabZ
+
+namespace CFSG.Certificates.Co2Kill
+open CFSG.KC
+
+public theorem sB_cases (R st : ℕ) :
+    sB R st = 0 ∨ (st % 268435456 = fyic R ∧ sB R st = fx R + st / 268435456 * 1048576) := by
+  rw [LceP.sB_eq]
+  split_ifs with h
+  · exact Or.inr ⟨h, rfl⟩
+  · exact Or.inl rfl
+
+end CFSG.Certificates.Co2Kill
+
+namespace CFSG.Certificates.Co2Kill
+open CFSG.KC
+
+public theorem sF_cases (R st : ℕ) :
+    sF R st = 0 ∨ (st % 268435456 = fxc R ∧ sF R st = fy R + st / 268435456 * 1048576) := by
+  rw [LceP.sF_eq]
+  split_ifs with h
+  · exact Or.inr ⟨h, rfl⟩
+  · exact Or.inl rfl
+
+end CFSG.Certificates.Co2Kill

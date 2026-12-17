@@ -123,11 +123,6 @@ theorem coe_d4Theta (Fr : Ω →+* Ω) (e : ℕ) (g : subsystemGroup Tag.E6 Ω d
   ∃ u : WeylGroup Tag.D4, ∀ β, IsRoot Tag.D4 β →
     w • d4Lat β = d4Lat (u • permLattice (d4RhoPerm ^ e) β)
 
-theorem rootSL2_single_apply (τ : Tag) (i : Fin τ.rank) (A : SL2 Ω) :
-    rootSL2 τ Ω (Pi.single i 1) A = simpleRootSL2 τ Ω i A := by
-  rw [rootSL2_apply, pinnedData_single]
-  simp [pinnedWeyl, pinnedData_single]
-
 theorem exists_conj_xUnit_yUnit_of_monomial {a : ModGL Tag.E6 Ω}
     (ha : a ∈ monomialSubgroup Tag.E6 Ω) {i : Fin Tag.E6.rank}
     (hi : weylQuotientHom Tag.E6 Ω ⟨a, ha⟩ • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) =
@@ -151,29 +146,6 @@ theorem exists_conj_xUnit_yUnit_of_monomial {a : ModGL Tag.E6 Ω}
 theorem e6Pair_neg (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ℤ) :
     e6Pair i (-v) = -e6Pair i v := by
   simp [e6Pair, Finset.sum_neg_distrib]
-
-theorem torusRootChar_list_prod_D4 (t : Fin Tag.D4.rank → Ωˣ) (k : Fin Tag.D4.rank) :
-    torusRootChar (((List.finRange Tag.D4.rank).map fun j => torusElt Tag.D4 Ω j (t j)).prod)
-      (Pi.single k 1) = ((t 0 ^ Tag.D4.cartan 0 k * t 1 ^ Tag.D4.cartan 1 k *
-        t 2 ^ Tag.D4.cartan 2 k * t 3 ^ Tag.D4.cartan 3 k : Ωˣ) : Ω) := by
-  have hd : ∀ (i : Fin Tag.D4.rank) (u : Ωˣ), torusElt Tag.D4 Ω i u ∈ diagonalGroup :=
-    fun i u => torusGroup_le_diagonalGroup (torusElt_mem_torusGroup i u)
-  have hl : ((List.finRange Tag.D4.rank).map fun j => torusElt Tag.D4 Ω j (t j)).prod =
-      torusElt Tag.D4 Ω 0 (t 0) * (torusElt Tag.D4 Ω 1 (t 1) *
-        (torusElt Tag.D4 Ω 2 (t 2) * torusElt Tag.D4 Ω 3 (t 3))) := by
-    have hf : List.finRange Tag.D4.rank = [0, 1, 2, 3] := by decide
-    rw [hf]
-    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  have hs : ∀ (i : Fin Tag.D4.rank) (u : Ωˣ), torusRootChar (torusElt Tag.D4 Ω i u)
-      (Pi.single k 1) = ((u ^ Tag.D4.cartan i k : Ωˣ) : Ω) := fun i u => by
-    rw [torusRootChar_torusElt i u (isRoot_single _ k)]
-    congr 2
-    rw [Finset.sum_eq_single k (fun j _ hj => by rw [Pi.single_eq_of_ne hj, mul_zero])
-      (fun h => absurd (Finset.mem_univ k) h), Pi.single_eq_same, mul_one]
-  rw [hl, torusRootChar_mul (hd _ _) (mul_mem (hd _ _) (mul_mem (hd _ _) (hd _ _))),
-    torusRootChar_mul (hd _ _) (mul_mem (hd _ _) (hd _ _)), torusRootChar_mul (hd _ _) (hd _ _),
-    hs, hs, hs, hs]
-  simp only [Units.val_mul, mul_assoc]
 
 theorem exists_d4TorusHom_scalars [IsAlgClosed Ω] (s : Fin Tag.D4.rank → Ωˣ) :
     ∃ t : Fin 4 → Ωˣ, ∀ (k : Fin Tag.D4.rank) (c : Ω),

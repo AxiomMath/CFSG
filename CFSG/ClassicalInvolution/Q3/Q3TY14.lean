@@ -245,7 +245,7 @@ theorem exists_twin_inv_four3
   have hV : 7 ≤ Module.finrank (GaloisField 3 1) (Vm 4 (GaloisField 3 1)) := by
     rw [finrank_minus 3 1 4 (by omega)]
     omega
-  obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame3 odd_gf3
+  obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame3 Quasithin.Ch3E213M.OLB.odd_card_gf3
     (range_spinAction_quadMinus (by norm_num) hirr) (centerScalar_quadMinus (by norm_num) hirr)
     hV (fun F₁ F₂ h => hproj_minus hirr (by norm_num) F₁ F₂ h) (cq.map_inj hR hR')
     (cq.map_mem R hR) (cq.map_mem R' hR') (hY.central R hR) (hY.central R' hR') hne hx hcx hx1 hx'

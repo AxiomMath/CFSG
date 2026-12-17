@@ -3,33 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocIdx2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Common
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Hyp
 
 open Subgroup CFSG.EvenSporadicStandard.Solomon78
-
-theorem commutator_le_of_index_two {H : Type*} [Group H] {N : Subgroup H} (h : N.index = 2) :
-    commutator H ≤ N := by
-  have hN : N.Normal := Subgroup.normal_of_index_eq_two h
-  have hc : Nat.card (H ⧸ N) = 2 := h
-  have : Finite (H ⧸ N) := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  have : IsMulCommutative (H ⧸ N) := isMulCommutative_of_card_le_four' (by omega)
-  have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
-  rwa [QuotientGroup.ker_mk'] at this
-
-theorem orderOf_eq_of_isConj_baby {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  have := MulEquiv.orderOf_eq (MulAut.conj c) a
-  rw [MulAut.conj_apply] at this
-  exact this.symm
-
-theorem openQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
 
 @[expose] def comapMulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') (E : Subgroup H') :
     ↥(E.comap e.toMonoidHom) ≃* ↥E where
@@ -48,8 +30,8 @@ theorem isIdx2Cover_comap_mulEquiv {H H' : Type} [Group H] [Group H'] {E : Subgr
   refine ⟨Subgroup.Normal.comap h.normal _, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.index_comap_of_surjective _ e.surjective]
     exact h.index_eq
-  · exact openQuasisimple_of_mulEquiv (comapMulEquiv e E).symm h.quasisimple
-  · rw [card_center_of_mulEquiv' (comapMulEquiv e E)]
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (comapMulEquiv e E).symm h.quasisimple
+  · rw [card_center_congr (comapMulEquiv e E)]
     exact h.card_center
   · intro x hx
     have hx' : e x ∈ centralizer (E : Set H') := by

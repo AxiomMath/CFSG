@@ -157,7 +157,7 @@ theorem exists_conj_mem_innAutDerived_CQ (σ : L ≃+* L) {Q : ℕ} (hσ : ∀ c
     exact hCQmap
   have hφ₂t : frobGL σ₂ t = t * t := by
     obtain ⟨l, hl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (unionTorus_le_torusGroup ht)
-    rw [hl, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit,
+    rw [hl, RankThree.PartOne.KE.qplus_map_rootDiagUnit,
       ← rootDiagUnit_mul]
     congr 1
     funext j

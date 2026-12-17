@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -18,24 +20,6 @@ theorem isSimpleGroup_sl2 {n : ℕ} (hn : 2 ≤ n) :
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
   exact (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := GaloisField 2 n)).symm.isSimpleGroup
-
-theorem card_sl2 {n : ℕ} (hn : n ≠ 0) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  rw [← Nat.card_congr (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := GaloisField 2 n)).toEquiv]
-  exact CFSG.Walter.psl2_even_card hn
-
-theorem factorization_two_pow_mul_odd (n : ℕ) {m : ℕ} (hm : Odd m) :
-    (2 ^ n * m).factorization 2 = n := by
-  have hm0 : m ≠ 0 := fun h => by simp [h] at hm
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply, Nat.Prime.factorization_pow
-    Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hm)
-      (even_iff_two_dvd.mpr h)), add_zero]
-
-theorem odd_four_pow_sub_one {n : ℕ} (hn : n ≠ 0) : Odd ((2 ^ n) ^ 2 - 1) := by
-  have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  rw [Nat.odd_sub this]
-  simp [Nat.even_pow, hn]
 
 theorem map_eq_prod_of_perfect {H E S : Type*} [Group H] [CommGroup E] [Group S]
     [IsSimpleGroup S] (f : H →* E × S) (hf : Function.Surjective f) {N : Subgroup H}
@@ -128,15 +112,15 @@ theorem commutator_oUpperTwoPrime_eq {C : Subgroup G} (hs : IsSemisimpleQ C) :
       exact ho'
     have hDsub : D'.subgroupOf C = ⁅L.subgroupOf C, L.subgroupOf C⁆ := by
       apply map_injective C.subtype_injective
-      rw [Subgroup.map_commutator, map_subtype_subgroupOf_of_le hLC,
-        map_subtype_subgroupOf_of_le (hDL.trans hLC)]
+      rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLC,
+        Subgroup.map_subgroupOf_eq_of_le (hDL.trans hLC)]
     have hDtop : (D'.subgroupOf C).map π = ⊤ := by
       rw [hDsub, Subgroup.map_commutator, hLtop, hperf]
     intro c hc
     have hcm : π ⟨c, hc⟩ ∈ (D'.subgroupOf C).map π := hDtop ▸ mem_top _
     rw [← mem_comap, comap_map_eq, QuotientGroup.ker_mk'] at hcm
     have h2 := mem_map_of_mem C.subtype hcm
-    rw [Subgroup.map_sup, map_subtype_subgroupOf_of_le (hDL.trans hLC)] at h2
+    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le (hDL.trans hLC)] at h2
     exact h2
   have hDN : L ≤ normalizer (D' : Set G) := by
     intro l hl
@@ -217,11 +201,6 @@ theorem factorization_two_eq_of_dvd {m d : ℕ} (hm : m ≠ 0) (hd : d ≠ 0)
   refine le_antisymm ?_ ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hm).mp h1)
   exact (Nat.factorization_le_iff_dvd hm hd).mpr h2 2
 
-omit [Finite H] in
-theorem oUpperTwoPrime_mono {X Z : Subgroup H} (h : X ≤ Z) :
-    oUpperTwoPrime X ≤ oUpperTwoPrime Z :=
-  closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem odd_card_oddCoreIn_subgroupOf (Y V : Subgroup H) :
     Odd (Nat.card ((oddCoreIn Y).subgroupOf V)) := by
   have h1 : Nat.card ((oddCoreIn Y).subgroupOf V) ∣ Nat.card (oddCoreIn Y) := by
@@ -254,16 +233,16 @@ theorem factorization_eq_of_surjective {Y T : Subgroup H} (hTY : T ⊓ Y = ⊥)
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card, Fintype.card_pi]
     simp
   have hVfac : (Nat.card (oUpperTwoPrime (Y ⊔ T))).factorization 2 = 2 * n := by
-    rw [hVcard, Nat.card_prod, hEcard, card_sl2 hn,
+    rw [hVcard, Nat.card_prod, hEcard, Quasithin.SzPS8.card_sl2_gf hn,
       show 2 ^ n * (2 ^ n * ((2 ^ n) ^ 2 - 1)) * Nat.card φ.ker =
         2 ^ (2 * n) * (((2 ^ n) ^ 2 - 1) * Nat.card φ.ker) by ring]
-    exact factorization_two_pow_mul_odd _ ((odd_four_pow_sub_one hn).mul hkerodd)
+    exact two_val_pow_mul_odd _ ((odd_sq_sub_one hn).mul hkerodd)
   have hVeq : (Nat.card (oUpperTwoPrime (Y ⊔ T))).factorization 2 =
       (Nat.card (Y ⊔ T : Subgroup H)).factorization 2 :=
     factorization_two_eq_of_dvd Nat.card_pos.ne' Nat.card_pos.ne'
       (hP.card_eq ▸ card_dvd_of_le hPV) (card_dvd_of_le (oUpperTwoPrime_le _))
   rw [hVfac, hYT, hTcard, Nat.factorization_mul Nat.card_pos.ne' (by positivity),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at hVeq
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at hVeq
   omega
 
 theorem range_comp_inclusion_eq_prod {Y C T : Subgroup H} (hCY : NormalIn C Y)

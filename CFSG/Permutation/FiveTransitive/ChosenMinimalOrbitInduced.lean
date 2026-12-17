@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.OyamaMinimalOrbitChoice
 public import CFSG.Permutation.FiveTransitive.FixedNormalizerImage
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 

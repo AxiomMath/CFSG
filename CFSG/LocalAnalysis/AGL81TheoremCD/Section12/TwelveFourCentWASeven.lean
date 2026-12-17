@@ -53,15 +53,6 @@ theorem exists_orderOf_three_not_mem_centralizer_of_alternating_seven {M L : Sub
       simpa using this
     exact hu₀ hcontra
 
-private theorem not_dvd_card_pCoreOf_two {M : Subgroup G} {d : ℕ}
-    (hd : d.Prime) (hd2 : d ≠ 2) :
-    ¬ d ∣ Nat.card (pCoreOf 2 M) := by
-  obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) M).exists_card_eq
-  rw [hk]
-  intro hdiv
-  have hdvd2 : d ∣ 2 := hd.dvd_of_dvd_pow hdiv
-  exact hd2 ((Nat.prime_dvd_prime_iff_eq hd Nat.prime_two).mp hdvd2)
-
 omit [Finite G] in
 private theorem commutator_le_pCoreOf_two_of_barM_le_centralizer
     {M L B W : Subgroup G} (hL : IsTwoPrimeComponent M L) (hBM : B ≤ M) (hWL : W ≤ L)
@@ -105,8 +96,8 @@ theorem exists_map_conj_le_centralizer_of_barM_le_centralizer {M L B W : Subgrou
     @CFSG.GroupTheory.exists_map_conj_le_centralizer_of_commutator_le G _ _ d 3
       ⟨hd⟩ ⟨by norm_num⟩ (pCoreOf 2 M) B W
       (hBM.trans hSN) (hWM.trans hSN) hB hW
-      (not_dvd_card_pCoreOf_two hd (by omega))
-      (not_dvd_card_pCoreOf_two (by norm_num) (by norm_num))
+      (GLTheoremB.Prop95Iv.fam_not_dvd_pCoreOf hd (by omega))
+      (GLTheoremB.Prop95Iv.fam_not_dvd_pCoreOf (by norm_num) (by norm_num))
       (commutator_le_pCoreOf_two_of_barM_le_centralizer hL hBM hWL hBL)
   exact ⟨u, CFSG.LieType.BorelTits.pCoreOf_le (r := 2) M huS, hu⟩
 

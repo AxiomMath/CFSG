@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBODiag
 public import CFSG.LieType.Universal.SpinOmega.Center
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointReindexCovarianceBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataSemilinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -21,11 +22,6 @@ open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] {d : ℕ}
-
-theorem mulVec_inv_mulVec (S : GL (Fin d) K) (y : Fin d → K) :
-    (S : Matrix (Fin d) (Fin d) K) *ᵥ (((S⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ y) =
-      y := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
 
@@ -51,9 +47,9 @@ theorem conj_eq_of_mulVec (e : σ ≃ Fin d) (S₁ S₂ : GL (Fin d) K) {M : Mat
     (S₂ : Matrix (Fin d) (Fin d) K) * ((S₁ : Matrix (Fin d) (Fin d) K) * Matrix.reindex e e M *
       ((S₁⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)) *
         ((S₂⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = N := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   simp only [← Matrix.mulVec_mulVec]
   rw [reindex_mulVec]
   set z := (reindexVectorEquiv e).symm (((S₁⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ

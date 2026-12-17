@@ -3,28 +3,14 @@ module
 public import Mathlib.Algebra.Group.Pi.Units
 public import Mathlib.NumberTheory.Multiplicity
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.CyclicSylowGL
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.AbelianSylowGL
 
 open CFSG.AGLEmbeddingD2.CyclicSylowGL
-
-theorem isMulCommutative_of_isPGroup_of_not_dvd_index {G : Type*} [Group G] [Finite G] {r : ℕ}
-    [Fact r.Prime] (S : Subgroup G) [IsMulCommutative S] (hS : ¬ r ∣ S.index) {P : Subgroup G}
-    (hP : IsPGroup r P) : IsMulCommutative P := by
-  obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow r S))
-  have hQ : ¬ r ∣ (Q.map S.subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    exact Nat.Prime.not_dvd_mul Fact.out Q.not_dvd_index hS
-  let R₀ : Sylow r G := (Q.isPGroup.map S.subtype).toSylow hQ
-  have hR₀ : IsMulCommutative (R₀ : Subgroup G) :=
-    isMulCommutative_anti (t := S) (Subgroup.map_subtype_le _)
-  obtain ⟨R, hPR⟩ := hP.exists_le_sylow
-  have hR : IsMulCommutative (R : Subgroup G) :=
-    haveI := hR₀
-    (R₀.equiv R).surjective.isMulCommutative
-  exact isMulCommutative_anti hPR
 
 theorem dvd_pow_sub_one_iff {q r d : ℕ} (hq : 0 < q) (hd1 : 1 ≤ d) (hd : r ∣ q ^ d - 1)
     (hmin : ∀ j, 1 ≤ j → j < d → ¬ r ∣ q ^ j - 1) (j : ℕ) : r ∣ q ^ j - 1 ↔ d ∣ j := by
@@ -93,7 +79,7 @@ theorem padicValNat_card_GL {k : Type*} [Field k] [Fintype k] {r : ℕ} [hr : Fa
     have hne : q ^ (m - (i : ℕ)) - 1 ≠ 0 :=
       (Nat.sub_pos_of_lt (Nat.one_lt_pow (by omega) hq)).ne'
     simp only [Nat.padicValNat_def]
-    rw [pow_sub_pow_eq hi, Nat.multiplicity_mul (by positivity) hne,
+    rw [pow_sub_pow_eq_mul hi, Nat.multiplicity_mul (by positivity) hne,
       multiplicity_eq_zero_of_not_dvd (fun h => h0 (hr.out.dvd_of_dvd_pow h)), zero_add]
   rw [Matrix.card_GL_field, padicValNat_finset_prod _ _ hnz,
     Finset.sum_congr rfl fun i _ => hterm i,
@@ -173,7 +159,7 @@ theorem isMulCommutative_of_isPGroup_five_GL_two_pow_of_odd {k : Type*} [Field k
     {f m : ℕ} (hf : Odd f) (hk : Fintype.card k = 2 ^ f) (hm : m < 20)
     (P : Subgroup (GL (Fin m) k)) (hP : IsPGroup 5 P) : IsMulCommutative P := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine isMulCommutative_of_isPGroup_GL (r := 5) (d := 4) ⟨2, rfl⟩ (hk ▸ not_five_dvd_two_pow f) ?_
+  refine isMulCommutative_of_isPGroup_GL (r := 5) (d := 4) ⟨2, rfl⟩ (hk ▸ CFSG.not_five_dvd_two_pow f) ?_
     (fun j hj1 hj4 => ?_) (by omega) P hP
   · rw [five_dvd_pow_sub_one_iff hk]
     omega
@@ -185,7 +171,7 @@ theorem isMulCommutative_of_isPGroup_five_GL_two_pow_of_mod_four_eq_two {k : Typ
     [Fintype k] {f m : ℕ} (hf : f % 4 = 2) (hk : Fintype.card k = 2 ^ f) (hm : m < 10)
     (P : Subgroup (GL (Fin m) k)) (hP : IsPGroup 5 P) : IsMulCommutative P := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine isMulCommutative_of_isPGroup_GL (r := 5) (d := 2) ⟨2, rfl⟩ (hk ▸ not_five_dvd_two_pow f) ?_
+  refine isMulCommutative_of_isPGroup_GL (r := 5) (d := 2) ⟨2, rfl⟩ (hk ▸ CFSG.not_five_dvd_two_pow f) ?_
     (fun j hj1 hj2 => ?_) (by omega) P hP
   · rw [five_dvd_pow_sub_one_iff hk]
     omega
@@ -197,7 +183,7 @@ theorem isMulCommutative_of_isPGroup_five_GL_two_pow_of_four_dvd {k : Type*} [Fi
     [Fintype k] {f m : ℕ} (hf : 4 ∣ f) (hk : Fintype.card k = 2 ^ f) (hm : m < 5)
     (P : Subgroup (GL (Fin m) k)) (hP : IsPGroup 5 P) : IsMulCommutative P := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine isMulCommutative_of_isPGroup_GL (r := 5) (d := 1) ⟨2, rfl⟩ (hk ▸ not_five_dvd_two_pow f) ?_
+  refine isMulCommutative_of_isPGroup_GL (r := 5) (d := 1) ⟨2, rfl⟩ (hk ▸ CFSG.not_five_dvd_two_pow f) ?_
     (fun j hj1 hj2 => absurd hj2 (by omega)) (by omega) P hP
   rw [five_dvd_pow_sub_one_iff hk]
   omega

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CyclingAbelianQuotientOddControl
 public import CFSG.CharacterTheory.Wreathed.LocalizedFixedPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,12 +17,6 @@ open CFSG.Wreathed.LocalizedFixedPoints
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem map_conj_map_subtype (K : Subgroup G) (P : Subgroup K) (c : K) :
-    (P.map (MulAut.conj c).toMonoidHom).map K.subtype =
-      (P.map K.subtype).map (MulAut.conj (c : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem map_subtype_smul_sylow {ell : ℕ} (K : Subgroup G) (P : Sylow ell K) (c : K) :
     ((c • P : Sylow ell K) : Subgroup K).map K.subtype =
@@ -49,39 +45,6 @@ theorem exists_mul_mem_normalizer_sylow [Finite G] {ell : ℕ} [Fact ell.Prime]
   congr 1
   ext k
   simp [mul_assoc]
-
-theorem exists_invariant_sylow_containing [Finite G] {ell : ℕ} (hell : ell.Prime)
-    (V K W : Subgroup G) (hV2 : IsPGroup 2 V) (hKodd : Odd (Nat.card K))
-    (hVK : V ≤ Subgroup.normalizer (K : Set G)) (hWK : W ≤ K) (hWp : IsPGroup ell W)
-    (hVW : V ≤ Subgroup.normalizer (W : Set G)) :
-    ∃ Q : Sylow ell K, W ≤ (Q : Subgroup K).map K.subtype ∧
-      V ≤ Subgroup.normalizer (((Q : Subgroup K).map K.subtype : Subgroup G) : Set G) := by
-  let _action := conjugationAction V K hVK
-  obtain ⟨Q, hWQ, hQInv⟩ := invariant_sylow_containing 2 ell Nat.prime_two hell
-    hV2 hKodd.coprime_two_left (W.subgroupOf K) (hWp.comap_subtype)
-    (normalized_subgroup_invariant_subgroup V K W hVK hVW)
-  refine ⟨Q, ?_, ?_⟩
-  · have h := Subgroup.map_mono (f := K.subtype) hWQ
-    rwa [Subgroup.map_subgroupOf_eq_of_le hWK] at h
-  · apply invariant_subgroup_map_normalized V K hVK (Q : Subgroup K)
-    change ∀ a : V, ∀ z ∈ (Q : Subgroup K), a • z ∈ (Q : Subgroup K)
-    intro a z hz
-    have himage := Subgroup.smul_mem_pointwise_smul z a (Q : Subgroup K) hz
-    rw [← Sylow.pointwise_smul_def, hQInv] at himage
-    exact himage
-
-theorem exists_mem_normalizer_not_mem [Finite G] {ell : ℕ} [Fact ell.Prime] {Q U : Subgroup G}
-    (hQ : IsPGroup ell Q) (hUQ : U ≤ Q) (hQU : ¬ Q ≤ U) :
-    ∃ z ∈ Q, z ∈ Subgroup.normalizer (U : Set G) ∧ z ∉ U := by
-  have hlt : U.subgroupOf Q < ⊤ :=
-    lt_top_iff_ne_top.mpr fun h => hQU (Subgroup.subgroupOf_eq_top.mp h)
-  have h := CFSG.LocalAnalysis.ComponentInitial.p_group_normalizer_condition hQ hlt
-  obtain ⟨z, hzN, hzU⟩ := IsConcreteLE.exists_of_lt h
-  have hcomap : (Subgroup.normalizer (U : Set G)).comap Q.subtype =
-      Subgroup.normalizer (U.subgroupOf Q : Set Q) :=
-    Subgroup.comap_normalizer_eq_of_le_range (hUQ.trans_eq Q.range_subtype.symm)
-  rw [← hcomap] at hzN
-  exact ⟨z, z.2, hzN, hzU⟩
 
 theorem le_normalizer_map_pPrimeCore (H : Subgroup G) :
     H ≤ Subgroup.normalizer (((CFSG.pPrimeCore 2 H).map H.subtype : Subgroup G) : Set G) :=
@@ -213,7 +176,7 @@ theorem false_of_intermediate_fixed_subgroup [Finite G] {ell : ℕ} (hell : ell.
     omega
   have hT2 : IsPGroup 2 T :=
     IsPGroup.of_card (n := 2) (by rw [IsKleinFour.card_four]; norm_num)
-  obtain ⟨x₀, hx₀Q, hx₀H, hx₀PD⟩ := exists_mem_normalizer_not_mem hQp hPDQ hQPD
+  obtain ⟨x₀, hx₀Q, hx₀H, hx₀PD⟩ := exists_mem_normalizer_of_not_le hQp hPDQ hQPD
   have hPDaD : PDa ≤ D := Subgroup.map_subtype_le _
   have hAH : A ≤ H := Subgroup.centralizer_le_normalizer _
   have hTA : T ≤ A :=
@@ -294,7 +257,7 @@ theorem false_of_intermediate_fixed_subgroup [Finite G] {ell : ℕ} (hell : ell.
     intro f hf
     exact (hvcomm f ⟨hFW hf, hFx hf⟩).eq.symm
   have hlocv := hloc (Subgroup.zpowers v) (Subgroup.zpowers_le.mpr hvK)
-    (hWp.to_le (Subgroup.zpowers_le.mpr hvW)) (mem_normalizer_zpowers_of_inv hvinv)
+    (hWp.to_le (Subgroup.zpowers_le.mpr hvW)) (GroupTheory.mem_normalizer_zpowers_of_inv hvinv)
   exact hvC (hlocv (Subgroup.mem_zpowers v))
 
 end CFSG.Wreathed.StationaryScalarCoverage

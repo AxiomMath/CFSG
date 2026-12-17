@@ -48,14 +48,14 @@ public theorem secondCase_a7_H_inter_M_relIndex_eq_three
   have hTleH : T ≤ c.H := by
     rw [c.H_eq_centralizer]
     exact hSMcent
-  have hUnormalH : IsNormalIn c.U c.H := centralizerSetup_U_isNormalIn_H c
+  have hUnormalH : IsNormalIn c.U c.H := U_isNormalIn_H c
   have hUleH : c.U ≤ c.H := hUnormalH.1
   have hTnormU : T ≤ Subgroup.normalizer (c.U : Set G) :=
-    hTleH.trans (le_normalizer_of_isNormalIn hUnormalH)
+    hTleH.trans (le_normalizer_of_isNormalIn_local hUnormalH)
   have hSnormU : (c.S : Subgroup G) ≤
       Subgroup.normalizer (c.U : Set G) :=
     (centralizerSetup_S_le_H c).trans
-      (le_normalizer_of_isNormalIn hUnormalH)
+      (le_normalizer_of_isNormalIn_local hUnormalH)
   have hUp : IsPGroup 3 c.U :=
     secondCase_a7_U_isPGroup_three hmin c w d hA7 hmodel
   have hTp : IsPGroup 2 T := SM.isPGroup.map w.M.subtype
@@ -95,7 +95,7 @@ public theorem secondCase_a7_H_inter_M_relIndex_eq_three
   let C0 : Subgroup c.H := C.subgroupOf c.H
   have hU0normal : U0.Normal := by
     exact Subgroup.normal_subgroupOf_of_le_normalizer
-      (le_normalizer_of_isNormalIn hUnormalH)
+      (le_normalizer_of_isNormalIn_local hUnormalH)
   have hsubSup : (c.U ⊔ C).subgroupOf c.H = ⊤ := by
     rw [hUCeqH]
     exact Subgroup.subgroupOf_self c.H

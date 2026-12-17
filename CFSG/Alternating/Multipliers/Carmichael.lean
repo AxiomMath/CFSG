@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Multipliers.CoverWords
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem finite_closure_of_carmichael {G : Type*} [Group G] :
       | mul_left x hx g _ ih => exact hstep x hx g ih
       | inv_mul_cancel x hx g _ ih =>
         obtain ⟨j, rfl⟩ := hx
-        rw [inv_eq_sq_of_pow_three (ha j), sq, mul_assoc]
+        rw [inv_eq_sq (ha j), sq, mul_assoc]
         exact hstep _ ⟨j, rfl⟩ _ (hstep _ ⟨j, rfl⟩ g ih)
     let f : (Fin 3 ⊕ Fin m) × H → closure (Set.range a) := fun p =>
       ⟨carmichaelRep a' b p.1 * p.2, mul_mem (hrep _) (hHle p.2.2)⟩
@@ -104,7 +105,7 @@ theorem of_carmichael (m : ℕ) :
     · rw [← mk_sq (PresentedGroup.of : Fin m → PresentedGroup (wordSet (carmichaelWords m)))]
       refine hl _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨i, List.mem_finRange i, ?_⟩))
       exact List.mem_map_of_mem (List.mem_filter.mpr ⟨List.mem_finRange j, by simpa using h⟩)
-    · refine sq_mul_comm_eq_one ?_
+    · refine sq_swap_eq_one ?_
       rw [← mk_sq (PresentedGroup.of : Fin m → PresentedGroup (wordSet (carmichaelWords m)))]
       refine hl _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨j, List.mem_finRange j, ?_⟩))
       exact List.mem_map_of_mem (List.mem_filter.mpr ⟨List.mem_finRange i, by simpa using h⟩)

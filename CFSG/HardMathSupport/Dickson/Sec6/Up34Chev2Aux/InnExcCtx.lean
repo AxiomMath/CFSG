@@ -96,22 +96,6 @@ end Untwist
 
 section Norm
 
-theorem iterHom_eq_self_of_fixed {G : Type*} [Group G] {F : G →* G} {y : G} (hy : F y = y)
-    (n : ℕ) : iterHom F n y = y := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [iterHom_succ, ih, hy]
-
-theorem norm_eq_pow_of_fixed {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
-    (P : CycFamily F s) (y : P.S 0) (hy : F (y : G) = y) : P.norm y = (y : G) ^ s := by
-  classical
-  unfold CycFamily.norm CycFamily.mu
-  rw [MonoidHom.comp_apply, Subgroup.noncommPiCoprod_apply]
-  refine (Finset.noncommProd_eq_pow_card _ _ _ (y : G) ?_).trans ?_
-  · intro k _
-    simp [CycFamily.coe_diag_apply, iterHom_eq_self_of_fixed hy]
-  · simp [ZMod.card]
-
 end Norm
 
 section PowMem

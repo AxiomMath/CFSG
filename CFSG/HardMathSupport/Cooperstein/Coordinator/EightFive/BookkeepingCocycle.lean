@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.HeartFix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,14 +19,14 @@ variable {n : ℕ}
 
 theorem mk_pairEW_self (k : Fin n) : (pairEW k k : altHeart n) = 0 := by
   have h : pairEW k k = 0 := Subtype.ext <| funext fun p => by
-    rw [pairEW_apply, zmod2_add_self]
+    rw [pairEW_apply, two_add_self]
     rfl
   rw [h, QuotientAddGroup.mk_zero]
 
 theorem altHeart_add_self (y : altHeart n) : y + y = 0 := by
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
   rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 := Subtype.ext (funext fun i => zmod2_add_self _)
+  have : x + x = 0 := Subtype.ext (funext fun i => two_add_self _)
   rw [this, QuotientAddGroup.mk_zero]
 
 theorem exists_altHeartCoord_eq (k : Fin n) (w : Fin n → ZMod 2) (hk : w k = 0)
@@ -36,7 +39,7 @@ theorem exists_altHeartCoord_eq (k : Fin n) (w : Fin n → ZMod 2) (hk : w k = 0
     rw [altHeartCoord_mk]
     simp [hk]
   · have hodd : Odd n := hw.resolve_right hs
-    have hs1 : ∑ i, w i = 1 := (zmod_two_cases _).resolve_left hs
+    have hs1 : ∑ i, w i = 1 := (zmod2_cases _).resolve_left hs
     have hn1 : ((n : ℕ) : ZMod 2) = 1 := (ZMod.natCast_eq_one_iff_odd).2 hodd
     have hmem : w + allOnes n ∈ evenWeight n := by
       rw [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply]
@@ -73,7 +76,7 @@ theorem altCocycle_cases (hn : 7 ≤ n) (k : Fin n) (c : Perm (Fin n) → altHea
           rw [ZMod.natCast_eq_one_iff_odd]
           obtain ⟨m, hm⟩ := he
           exact ⟨m - 1, by omega⟩
-        rw [h1, one_mul, hb, ite_eq_left he, zmod2_add_self]
+        rw [h1, one_mul, hb, ite_eq_left he, two_add_self]
       · exact Or.inl ho
     obtain ⟨z₀, hz₀⟩ := exists_altHeartCoord_eq k (fun i => if i = k then 0 else x i + b)
       (ite_eq_left rfl) hpar
@@ -83,8 +86,8 @@ theorem altCocycle_cases (hn : 7 ≤ n) (k : Fin n) (c : Perm (Fin n) → altHea
     rw [hxi]
     by_cases hik : i = k
     · have hgi : g⁻¹ i = k := by rw [hik, Perm.inv_eq_iff_eq, hgk]
-      rw [hgi, hik, sub_self, zmod2_add_self]
-    · have hgi : g⁻¹ i ≠ k := fun h => hik (by rw [← perm_apply_inv_apply g i, h, hgk])
+      rw [hgi, hik, sub_self, two_add_self]
+    · have hgi : g⁻¹ i ≠ k := fun h => hik (by rw [← CFSG.perm_apply_inv_self g i, h, hgk])
       simp only [ite_eq_right hgi, ite_eq_right hik]
       exact zmod2_add_eq_sub_add _ _ _
   set c' : Perm (Fin n) → altHeart n := fun g => c g - (altAct g z₀ - z₀) with hc'
@@ -103,7 +106,7 @@ theorem altCocycle_cases (hn : 7 ≤ n) (k : Fin n) (c : Perm (Fin n) → altHea
       c' g = c' g' := by
     intro g hg g' hg' hgg'
     have hs : g⁻¹ * g' ∈ alternatingGroup (Fin n) := mul_mem (inv_mem hg) hg'
-    have hsk : (g⁻¹ * g') k = k := by rw [Perm.mul_apply, ← hgg', perm_inv_apply_apply]
+    have hsk : (g⁻¹ * g') k = k := by rw [Perm.mul_apply, ← hgg', ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     have h := hc'c g hg (g⁻¹ * g') hs
     rw [mul_inv_cancel_left, hc'k _ hs hsk, map_zero, add_zero] at h
     exact h.symm

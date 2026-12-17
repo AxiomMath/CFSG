@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Rank
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.OrbitBound
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.GenAlt
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -15,10 +17,6 @@ open Equiv Equiv.Perm MulAction GL83.CompFam CFSG.Open
 section Transport
 
 variable {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-
-omit [Finite X] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {V A : Subgroup X} (hV : IsElemAbelian p V) :
-    IsElemAbelian p (V.subgroupOf A) := CFSG.Open.IsElemAbelian.subgroupOf hV A
 
 omit [Finite X] in
 theorem exists_klein_elem_in_component {p n : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p) (hn : 4 ≤ n)
@@ -43,8 +41,8 @@ theorem exists_klein_elem_in_component {p n : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p
     apply hV0
     have := congrArg (Subgroup.map (alternatingGroup (Fin n)).subtype) h
     rwa [Subgroup.map_subgroupOf_eq_of_le hVA, Subgroup.map_bot] at this
-  · exact CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hV2) ψ
-  · exact CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hEel) ψ
+  · exact CFSG.SectionRank.isElemAbelian_map (CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK.isElemAbelian_subgroupOf_of_le hV2) ψ
+  · exact CFSG.SectionRank.isElemAbelian_map (CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK.isElemAbelian_subgroupOf_of_le hEel) ψ
   · refine (Subgroup.map_mono ?_).trans (Subgroup.le_normalizer_map ψ)
     intro g hg
     refine Subgroup.mem_normalizer_fintype fun m hm => ?_
@@ -96,18 +94,6 @@ theorem card_stab_eq_mul {B K : Subgroup X} [Group.IsPerfect K] {n : ℕ} (hn : 
   rw [← h1, h2]
 
 omit [Fact p.Prime] [Finite X] in
-theorem inf_centralizer_eq_bot_of_center_eq_bot {K : Subgroup X} (hZ : Subgroup.center K = ⊥) :
-    K ⊓ Subgroup.centralizer (K : Set X) = ⊥ := by
-  refine eq_bot_iff.2 fun x hx => ?_
-  obtain ⟨hxK, hxc⟩ := hx
-  have : (⟨x, hxK⟩ : K) ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hxc g g.2)
-  rw [hZ, Subgroup.mem_bot] at this
-  exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
-
-omit [Fact p.Prime] [Finite X] in
 theorem exists_mulEquiv_of_center_eq_bot {K : Subgroup X} {n : ℕ} (hZ : Subgroup.center K = ⊥)
     (e : K ⧸ Subgroup.center K ≃* alternatingGroup (Fin n)) :
     Nonempty (K ≃* alternatingGroup (Fin n)) := by
@@ -136,16 +122,16 @@ theorem orbit_card_le (hp3 : 3 ≤ p) {B K : Subgroup X} {k n : ℕ} (hk : 1 ≤
   set π := permHom (stab_le_normalizer B K) hn5 hn6 e with hπ
   set R := π.range with hR
   have hAB : stab B K ≤ B := inf_le_left
-  have hAel : IsElemAbelian p (stab B K) := elem_mono hB hAB
+  have hAel : IsElemAbelian p (stab B K) := IsElemAbelian.mono hB hAB
   have hRel : IsElemAbelian p R := isElemAbelian_range hAel π
-  have hRpg : IsPGroup p R := isPGroup_of_elem hRel
+  have hRpg : IsPGroup p R := IsElemAbelian.isPGroup hRel
   obtain ⟨r, hr⟩ := exists_card_eq_pow hRel
   have hdiv : Fintype.card (Fin n) / p = k := by
     rw [Fintype.card_fin, hnk]
     exact Nat.div_eq_of_lt_le (by nlinarith) (by nlinarith)
   have hRk : Nat.card R ≤ p ^ k := by
     have h := CFSG.AGLEmbedding.card_le_pow_div_of_commute (p := p) R
-      (fun x hx y hy => elem_comm hRel hx hy) hRpg
+      (fun x hx y hy => IsElemAbelian.comm hRel hx hy) hRpg
     rwa [hdiv] at h
   by_cases hk1 : k = 1
   · subst hk1
@@ -166,7 +152,7 @@ theorem orbit_card_le (hp3 : 3 ≤ p) {B K : Subgroup X} {k n : ℕ} (hk : 1 ≤
     obtain ⟨φ⟩ := exists_mulEquiv_of_center_eq_bot hZ e
     obtain ⟨V, E₀, hVK, hEK, hV0, hV2, hEel, hEV, hE₀⟩ :=
       exists_klein_elem_in_component (K := K) hp3 (by omega : 4 ≤ n) φ
-    have hcount := card_conj_family_le hB hK (inf_centralizer_eq_bot_of_center_eq_bot hZ) hVK hEK
+    have hcount := card_conj_family_le hB hK (CFSG.inf_centralizer_eq_bot_of_center_eq_bot hZ) hVK hEK
       hV0 hV2 hEel hEV
     have h1 : p ^ GLATwoLocalRank p X ≤ Nat.card B := by
       rw [card_eq_pow_pRank hB]

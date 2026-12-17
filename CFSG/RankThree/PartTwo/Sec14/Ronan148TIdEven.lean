@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenL3
 import CFSG.RankThree.PartTwo.Sec14.Ronan148TOddModel
 import CFSG.RankThree.PartTwo.Sec14.Ronan148KN6
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -62,7 +64,7 @@ theorem even_ident (hIrr : EvenSL3Irred) {X : Type} [Group X] [Finite X]
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hF.finite
-  have hperf : Group.IsPerfect ↥K₀ := isPerfect_of_simple hKs hnab
+  have hperf : Group.IsPerfect ↥K₀ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hKs hnab
   have hK1 : K₀ ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot K₀).mp hKs.toNontrivial
   obtain ⟨D, hDp, hirr, hDH, hDK, hKD⟩ := exists_irred_lift hF φ hy₁ hy₂ hy₁3 hy₂3 hζ1 hζ hact
     hP9 hinv hperf hK1
@@ -162,7 +164,7 @@ theorem even_ident (hIrr : EvenSL3Irred) {X : Type} [Group X] [Finite X]
       change (h : GL (Fin 3) F) * z = z * h
       rw [← hc]
       exact (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar c (h : GL (Fin 3) F)).eq
-    have h3 := pow_three_eq_one_of_mem_center_slPi hF hq hzc
+    have h3 := Sec4.pow_three_eq_one_of_mem_center hF hq hzc
     apply Subtype.ext
     have h4 := congrArg Subtype.val h3
     rw [Subgroup.coe_pow, Subgroup.coe_one] at h4 ⊢
@@ -188,6 +190,6 @@ theorem even_ident (hIrr : EvenSL3Irred) {X : Type} [Group X] [Finite X]
     · exact ⟨f, hf1, hc, hq⟩
   rcases hIrr F e he hFc hq3 D hDdet hDq hDZ3 hirr hcomm' hprim with h | ⟨f', hf', -, h⟩
   · exact Or.inl (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ψ h)
-  · exact Or.inr ⟨f', hf', Ronan148K.isLThreeEpsAt_of_mulEquiv ψ h⟩
+  · exact Or.inr ⟨f', hf', Main148.isLThreeEpsAt_congr148 ψ h⟩
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148T

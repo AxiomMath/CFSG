@@ -22,31 +22,6 @@ theorem centralizer_QC : ∀ x : MB, (∀ y : MB, inQC y = true → x * y = y * 
 
 end MB
 
-theorem exists_mem_normalizer_of_lt {X : Type} [Group X] [Finite X] {P R : Subgroup X}
-    (hR : IsPGroup 2 R) (hPR : P < R) : ∃ w ∈ R, w ∉ P ∧ w ∈ normalizer (P : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hlt : P.subgroupOf R < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => ?_
-    obtain ⟨w, hwR, hwP⟩ := IsConcreteLE.exists_of_lt hPR
-    have : (⟨w, hwR⟩ : R) ∈ P.subgroupOf R := by rw [htop]; exact mem_top _
-    exact hwP this
-  have : Group.IsNilpotent R := hR.isNilpotent
-  obtain ⟨w, hwN, hwP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨w, w.2, hwP, ?_⟩
-  rw [mem_normalizer_iff]
-  intro g
-  by_cases hgR : g ∈ R
-  · have := (mem_normalizer_iff.mp hwN) ⟨g, hgR⟩
-    simpa only [mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using this
-  · constructor
-    · intro hg; exact absurd (hPR.le hg) hgR
-    · intro hg
-      have h1 : (w : X) * g * (w : X)⁻¹ ∈ R := hPR.le hg
-      have h2 := mul_mem (mul_mem (inv_mem w.2) h1) w.2
-      rw [show (w : X)⁻¹ * ((w : X) * g * (w : X)⁻¹) * (w : X) = g by group] at h2
-      exact absurd h2 hgR
-
 theorem four_mul_zmod4 : ∀ x : ZMod 4, 2 * (x + x) = 0 := by decide
 
 theorem zmod4_aux₀ : ∀ w v : ZMod 4, -w = v + v + w → 2 * v = 0 → w + w = 0 := by decide
@@ -250,7 +225,7 @@ theorem mem_S₁_of_normalizes {p : X} (hp : p ∈ Y.P) (hN : p ∈ normalizer (
     sup_le A.D₁.S₁_le (zpowers_le.mpr hN)
   have := A.D₁.S₁_maximal _ hR le_sup_left hle
   rw [← this]
-  exact mem_sup_right (mem_zpowers p)
+  exact Subgroup.mem_sup_right (mem_zpowers p)
 
 @[expose] noncomputable def Q : Subgroup X := Y.P ⊓ centralizer (A.AA : Set X)
 

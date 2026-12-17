@@ -129,7 +129,7 @@ theorem DBar.exists_hom_perm_three (H : Sec4Hyp Ω) {S : Subgroup G} (hS : IsSyl
       have h1 : d⁻¹ * f ∈ φ.ker := by
         rw [MonoidHom.mem_ker, map_mul, map_inv, hcon f hf, inv_mul_cancel]
       rw [← mul_inv_cancel_left d f]
-      exact mul_mem (mem_sup_left (mem_zpowers d)) (mem_sup_right h1)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers d)) (Subgroup.mem_sup_right h1)
     have h2 : ∀ x : X, φ x = 1 ∨ φ x = φ d := by
       intro x
       have hx := hle (mem_top x)

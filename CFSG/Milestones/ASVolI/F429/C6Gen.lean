@@ -35,16 +35,13 @@ theorem burnsideF429_thompsonJ_eq {S T R : Subgroup G} (hST : S ≤ T) (hRS : R 
   unfold thompsonJ
   simp only [burnsideF429_isMaxElemAbelian_iff hST hRS hR hT]
 
-theorem burnsideF429_thompsonJ_le (S : Subgroup G) : thompsonJ S ≤ S :=
-  iSup₂_le fun _ hA => hA.1
-
 theorem burnsideF429_le_omegaOneCenterOf {S R W : Subgroup G} (hR : IsMaxElemAbelian S R)
     (hWR : W ≤ R) (hWc : W ≤ Subgroup.centralizer (S : Set G)) (hW2 : ∀ w ∈ W, w ^ 2 = 1) :
     W ≤ omegaOneCenterOf (thompsonJ S) := by
   intro w hw
   refine Subgroup.subset_closure ⟨⟨?_, ?_⟩, hW2 w hw⟩
   · exact (le_iSup₂ (f := fun (A : Subgroup G) (_ : IsMaxElemAbelian S A) => A) R hR) (hWR hw)
-  · exact Subgroup.centralizer_le (burnsideF429_thompsonJ_le S) (hWc hw)
+  · exact Subgroup.centralizer_le (B6.thompsonJ_le S) (hWc hw)
 
 theorem burnsideF429_thompsonJ_eq_glauberman (S : Subgroup G) :
     thompsonJ S = CFSG.SignalizerFunctorTheorem.Glauberman.thompsonJ 2 S := by
@@ -61,7 +58,7 @@ theorem burnsideF429_le_omegaOneCenterOf' [Finite G] {S W : Subgroup G} (hWS : W
   refine Subgroup.subset_closure ⟨⟨?_, ?_⟩, hW2 w hw⟩
   · rw [burnsideF429_thompsonJ_eq_glauberman]
     exact CFSG.SignalizerFunctorTheorem.Glauberman.omegaCenter_le_thompsonJ 2 S (hWO hw)
-  · exact Subgroup.centralizer_le (burnsideF429_thompsonJ_le S) (hWc hw)
+  · exact Subgroup.centralizer_le (B6.thompsonJ_le S) (hWc hw)
 
 theorem burnsideF429_baum_eq {S T : Subgroup G} (hST : S ≤ T) (hJ : thompsonJ T = thompsonJ S)
     (hC : T ⊓ Subgroup.centralizer (omegaOneCenterOf (thompsonJ S) : Set G) ≤ S) :

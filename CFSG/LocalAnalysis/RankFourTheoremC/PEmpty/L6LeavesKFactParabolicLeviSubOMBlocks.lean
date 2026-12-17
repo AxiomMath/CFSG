@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOMRank
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusBlocks
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -12,15 +14,6 @@ namespace KPLeviSub
 open CFSG.Open Subgroup CFSG.AGLEmbedding.LeviBlock CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail CFSG.LieType.Universal.Spin
   CFSG.GroupTheory.WeirSylow
-
-theorem orthMinus_add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · refine ⟨q - 1, ?_⟩
-    obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
-    refine Nat.sub_eq_of_eq_add ?_
-    ring
 
 section GLBlocks
 
@@ -98,7 +91,7 @@ theorem orthMinus_res_block_data {f m : ℕ} (hK : Nat.card K = 2 ^ f)
     rcases (Nat.Prime.dvd_mul hp).1 hdvd with h2 | h2
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2
       omega
-    · exact hpq (h2.trans (orthMinus_add_one_dvd_sq_sub_one _))
+    · exact hpq (h2.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _))
   · have hf : 1 ≤ f := by
       rcases Nat.eq_zero_or_pos f with rfl | h
       · have := Finite.one_lt_card (α := K)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S9UPerf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,18 +22,6 @@ theorem eq_bot_of_perfect_of_le_center {K : Subgroup X} (hK : ⁅K, K⁆ = K)
     exact Subgroup.mem_bot.mpr
       (commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp (hc hx) y).symm)
   exact eq_bot_iff.mpr (hK.symm.le.trans h)
-
-theorem commutatorElement_mul_central_mul_central {x y c d : X} (hc : c ∈ Subgroup.center X)
-    (hd : d ∈ Subgroup.center X) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' : ∀ g, c * g = g * c := fun g => (Subgroup.mem_center_iff.mp hc g).symm
-  have hd' : ∀ g, d * g = g * d := fun g => (Subgroup.mem_center_iff.mp hd g).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * c * (y * d) * (x * c)⁻¹ * (y * d)⁻¹
-      = x * (y * d * c) * (c⁻¹ * x⁻¹) * (d⁻¹ * y⁻¹) := by
-        rw [mul_inv_rev, mul_inv_rev, mul_assoc x c (y * d), hc' (y * d)]
-    _ = x * y * (d * x⁻¹) * d⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * d) * d⁻¹ * y⁻¹ := by rw [hd' x⁻¹]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem exists_mul_mem_ker {Q : Type*} [Group Q] (π : X →* Q) {J K : Subgroup X}
     (hJK : K.map π ≤ J.map π) {x : X} (hx : x ∈ K) : ∃ j ∈ J, ∃ c ∈ π.ker, x = j * c := by
@@ -73,7 +62,7 @@ theorem perfCore_of_map {X Q : Type} [Group X] [Finite X] [Group Q] [Finite Q] (
           (Subgroup.commutator_le.mpr fun x hx y hy => ?_)
         obtain ⟨j, hj, c, hc, rfl⟩ := exists_mul_mem_ker π (hmap.trans heq.symm).le hx
         obtain ⟨j', hj', c', hc', rfl⟩ := exists_mul_mem_ker π (hmap.trans heq.symm).le hy
-        rw [commutatorElement_mul_central_mul_central (hker hc) (hker hc')]
+        rw [commutatorElement_mul_center (hker hc) (hker hc')]
         exact hJperf.le (Subgroup.commutator_mem_commutator hj hj')
       exact hJK.not_ge hle
   · refine le_antisymm (sup_le (perfectCore_le M) hBM) fun x hx => ?_

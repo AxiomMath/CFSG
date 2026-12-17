@@ -90,13 +90,6 @@ theorem mem_sup_zpowers_iff {B : Subgroup G} {c : G} (h : ∀ β ∈ B, Commute 
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hβ)
       (Subgroup.mem_sup_right (zpow_mem (mem_zpowers c) j))
 
-theorem zpow_eq_one_or_self {c : G} (hc : c * c = 1) (j : ℤ) : c ^ j = 1 ∨ c ^ j = c := by
-  rcases Int.even_or_odd' j with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hc, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hc, one_zpow, one_mul, zpow_one]
-
 end Sup
 
 end CFSG.EvenSporadicStandard.HSStd

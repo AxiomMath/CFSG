@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.F4Exc.TypeBound
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4ModTwist
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 set_option linter.unusedSectionVars false
 

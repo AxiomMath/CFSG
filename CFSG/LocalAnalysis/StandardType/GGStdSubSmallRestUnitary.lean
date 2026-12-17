@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestLift
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperUnitary
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +37,7 @@ theorem exists_mem_of_pair (hp : p.Prime) (hpK : p ∣ Nat.card K - 1)
     refine eq_of_agree (hW1 _ a.2) (hW1 _ b.2) (hWst _ a.2) (hWst _ b.2) hst hsc fun i hi => ?_
     exact congrArg Subtype.val (congrFun hab ⟨i, hi⟩)
   have hcardF : Nat.card (F → rootsOfUnity p K) = p ^ (d - 2) := by
-    rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_finsetCard,
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_finsetCard,
       card_freeSet hct]
   have hbij := hf.bijective_of_nat_card_le (hcardF ▸ hcard)
   obtain ⟨⟨σ, hσW⟩, hσ⟩ := hbij.2 fun i => ⟨v i, hv i⟩
@@ -53,7 +57,7 @@ theorem card_le_of_pair (hp : p.Prime) (hpK : p ∣ Nat.card K - 1)
     refine eq_of_agree (hW1 _ a.2) (hW1 _ b.2) (hWst _ a.2) (hWst _ b.2) hst hsc fun i hi => ?_
     exact congrArg Subtype.val (congrFun hab ⟨i, hi⟩)
   have hcardF : Nat.card (F → rootsOfUnity p K) = p ^ (d - 2) := by
-    rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_finsetCard,
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_finsetCard,
       card_freeSet hct]
   rw [← hcardF]
   exact Nat.card_le_card_of_injective f hf
@@ -238,7 +242,7 @@ theorem ggStdSubNormEltData_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 2 ≤ n) 
     rwa [Finset.card_pair hst] at h2
   set D := (blockSU S).map π with hD
   have hDq : CFSG.IsQuasisimple D :=
-    (TableBSymp.isQuasisimple_iff _).mp
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       (SURepair.isQuasisimple_map_blockSU_of_two_le h hn hker hS2)
   have hDC : D ≤ Subgroup.centralizer ({π x} : Set (LargeEvenProj (unitarySU 2 n K d))) := by
     rintro _ ⟨y, hy, rfl⟩
@@ -264,7 +268,7 @@ theorem ggStdSubNormEltData_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 2 ≤ n) 
     have h1 : π (swapSU h s t) ∈ U := ⟨_, Subgroup.mem_zpowers _, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     exact h1
-  have hU2 : IsPGroup 2 U := (isPGroup_two_zpowers (swapSU_sq h s t)).map π
+  have hU2 : IsPGroup 2 U := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (swapSU_sq h s t)).map π
   have hAU : ∀ b ∈ A.map π, ∀ u ∈ U, b * u * b⁻¹ ∈ U := by
     rintro _ ⟨y, hy, rfl⟩ _ ⟨u, hu, rfl⟩
     obtain ⟨σ', hσ'⟩ := hdiag y hy
@@ -426,7 +430,7 @@ theorem ggStdSubNormEltData_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 2 ≤ n) 
   have hytv : (yt : GL (Fin d) K) = diagHom d τ := rfl
   have hytS : yt ∈ blockSU S := isBlockOn_diagHom fun k hk => by
     rw [(hnotS k).mp hk, hτc']
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one (by omega) hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one (by omega) hpq
   refine ⟨π yt, ⟨yt, hytS, rfl⟩, ?_, ?_, ?_, π (swapSU h c e),
     ⟨_, isBlockOn_permGL_swap hcS heS, rfl⟩, ?_⟩
   · rw [← map_pow]
@@ -501,7 +505,7 @@ theorem ggStdSubNormEltData_of_mulEquiv {p : ℕ} (e : R ≃* R') {A : Subgroup 
   · intro c hc d hd
     rw [hmap] at hd ⊢
     rw [map_mul, map_mul, map_inv]
-    exact hDn (e c) (StdSubSp.apply_mem_centralizer_singleton e hc) (e d) hd
+    exact hDn (e c) (map_mem_centralizer e hc) (e d) hd
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (D.equivMapOfInjective _ e.symm.injective) hDq
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective]

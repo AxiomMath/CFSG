@@ -73,17 +73,4 @@ theorem three_le_nontrivCount_chain {Ls : Subgroup (X ⧸ gnC T)} (hperf : commu
 
 end Dictionary
 
-theorem ne_bot_of_isComponentOf {Y : Type*} [Group Y] {L : Subgroup Y}
-    (hL : CFSG.Open.IsComponentOf L ⊤) : L ≠ ⊥ := by
-  intro h
-  have hs : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.2.2.2
-  subst h
-  have : Nontrivial (↥(⊥ : Subgroup Y) ⧸ Subgroup.center ↥(⊥ : Subgroup Y)) := hs.toNontrivial
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne
-    (↥(⊥ : Subgroup Y) ⧸ Subgroup.center ↥(⊥ : Subgroup Y))
-  induction x using QuotientGroup.induction_on with
-  | _ a =>
-    induction y using QuotientGroup.induction_on with
-    | _ b => exact hxy (congrArg QuotientGroup.mk (Subsingleton.elim a b))
-
 end CFSG.LocalAnalysis.RankThreeUC.S15

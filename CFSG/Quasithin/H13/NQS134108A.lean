@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.H13.NQS13410Asm4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -91,7 +94,7 @@ theorem a6_overgroups {Y : Subgroup (Perm (Fin 6))} (hY : a6D ≤ Y)
   · have h2 := a6P2_le_of hYA hY h1
     by_cases h3 : Y ≤ a6P2
     · exact Or.inr (Or.inr (Or.inl (le_antisymm h3 h2)))
-    · obtain ⟨s, hsY, hsP⟩ := IsConcreteLE.not_le_iff_exists.1 h3
+    · obtain ⟨s, hsY, hsP⟩ := not_le_iff_exists_mem_notMem.1 h3
       exact Or.inr (Or.inr (Or.inr (le_antisymm hYA (alt6_le_of_overgroup24 card_a6P2
         a6P2_le_alt h2 hsY (Perm.mem_alternatingGroup.1 (hYA hsY)) hsP))))
 
@@ -108,7 +111,7 @@ include D
 
 theorem mem_parOf {Y : Subgroup Γ} {g : ↥(normalizer (U : Set G))} (hgK : (g : G) ∈ K)
     (hgY : ρ g ∈ Y) : (g : G) ∈ D.parOf Y :=
-  mem_sup_left (mem_inf.2 ⟨⟨g, hgY, rfl⟩, hgK⟩)
+  Subgroup.mem_sup_left (mem_inf.2 ⟨⟨g, hgY, rfl⟩, hgK⟩)
 
 theorem T_le_parOf (Y : Subgroup Γ) : T ≤ D.parOf Y := le_sup_right
 
@@ -124,7 +127,7 @@ theorem le_parOf_img' {X : Subgroup G} (hTX : T ≤ X) (hXKT : X ≤ K ⊔ T) :
   obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_le_sup D.TK hTX hXKT hx
   have hkU : k ∈ normalizer (U : Set G) := D.KU (mem_inf.1 hk).2
   exact mul_mem (D.mem_parOf (g := ⟨k, hkU⟩) (mem_inf.1 hk).2 (D.mem_img' hk))
-    (mem_sup_right ht)
+    (Subgroup.mem_sup_right ht)
 
 theorem parOf_img'_le {X : Subgroup G} (hTX : T ≤ X) : D.parOf (D.img' X) ≤ X := by
   refine sup_le ?_ hTX
@@ -188,7 +191,7 @@ theorem relIndex_parOf [Finite G] {B Y : Subgroup Γ} (hTU : T ≤ normalizer (U
     obtain ⟨⟨a', -, rfl⟩, -⟩ := ha
     exact a'.2
   have hTA : T ≤ normalizer (A : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun t ht a ha => ?_
+    refine CFSG.le_normalizer_of_conj fun t ht a ha => ?_
     obtain ⟨⟨a', ha'Y, rfl⟩, haK⟩ := ha
     have htU := hTU ht
     refine mem_inf.2 ⟨⟨⟨t, htU⟩ * a' * ⟨t, htU⟩⁻¹, ?_, rfl⟩,
@@ -196,7 +199,7 @@ theorem relIndex_parOf [Finite G] {B Y : Subgroup Γ} (hTU : T ≤ normalizer (U
     show ρ (⟨t, htU⟩ * a' * ⟨t, htU⟩⁻¹) ∈ Y
     rw [map_mul, map_mul, map_inv]
     exact hTY ⟨t, htU⟩ ht _ ha'Y
-  have hsup : T.relIndex (D.parOf Y) = (A ⊓ T).relIndex A := U3.relIndex_sup_eq hTA
+  have hsup : T.relIndex (D.parOf Y) = (A ⊓ T).relIndex A := burnsideF429_relIndex_sup hTA
   rw [hsup]
   set f : ↥A →* Γ := ρ.comp (Subgroup.inclusion hAU) with hf
   have hrange : f.range = Y := by
@@ -264,7 +267,7 @@ theorem img'_parOf_le {B Y : Subgroup Γ} (hTU : T ≤ normalizer (U : Set G))
     D.img' (D.parOf Y) ≤ Y := by
   set A := (Y.comap ρ).map (normalizer (U : Set G)).subtype ⊓ K with hA
   have hTA : T ≤ normalizer (A : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun t ht a ha => ?_
+    refine CFSG.le_normalizer_of_conj fun t ht a ha => ?_
     obtain ⟨⟨a', ha'Y, rfl⟩, haK⟩ := ha
     have htU := hTU ht
     refine mem_inf.2 ⟨⟨⟨t, htU⟩ * a' * ⟨t, htU⟩⁻¹, ?_, rfl⟩,
@@ -274,7 +277,7 @@ theorem img'_parOf_le {B Y : Subgroup Γ} (hTU : T ≤ normalizer (U : Set G))
     exact hTY ⟨t, htU⟩ ht _ ha'Y
   rintro _ ⟨g, hg, rfl⟩
   obtain ⟨hgX, hgK⟩ := mem_inf.1 (mem_subgroupOf.1 hg)
-  obtain ⟨a, haA, t, ht, hat⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTA hgX
+  obtain ⟨a, haA, t, ht, hat⟩ := SBd8.mem_sup_of_le_normalizer hTA hgX
   obtain ⟨⟨a', ha'Y, rfl⟩, haK⟩ := haA
   have hat' : (g : G) = (a' : G) * t := hat
   have haK' : (a' : G) ∈ K := haK

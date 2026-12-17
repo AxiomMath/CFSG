@@ -56,26 +56,4 @@ theorem frattini_le_of_comm_pow {p : ℕ} [Fact p.Prime] {P : Type*} [Group P] [
   · exact (commutator_le.2 fun a _ b _ => hc a b : ⁅(⊤ : Subgroup P), ⊤⁆ ≤ N) hx
   · exact hpow y
 
-theorem relIndex_zpowers_dvd {p : ℕ} {P : Type*} [Group P] (F : Subgroup P) [F.Normal]
-    (c : P) (hc : c ^ p ∈ F) : F.relIndex (Subgroup.zpowers c) ∣ p := by
-  let N : Subgroup (Subgroup.zpowers c) := F.subgroupOf (Subgroup.zpowers c)
-  let g : Subgroup.zpowers c := ⟨c, Subgroup.mem_zpowers c⟩
-  have hgen : ∀ y : Subgroup.zpowers c ⧸ N,
-      y ∈ Subgroup.zpowers (QuotientGroup.mk g : Subgroup.zpowers c ⧸ N) := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx
-    refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_zpow]
-    exact congrArg QuotientGroup.mk (Subtype.ext (by simpa [g] using hk))
-  have h1 : Nat.card (Subgroup.zpowers c ⧸ N) =
-      orderOf (QuotientGroup.mk g : Subgroup.zpowers c ⧸ N) :=
-    (orderOf_eq_card_of_forall_mem_zpowers hgen).symm
-  have h2 : (QuotientGroup.mk g : Subgroup.zpowers c ⧸ N) ^ p = 1 := by
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hc
-  change Nat.card (Subgroup.zpowers c ⧸ N) ∣ p
-  rw [h1]
-  exact orderOf_dvd_of_pow_eq_one h2
-
 end CFSG.GroupTheory

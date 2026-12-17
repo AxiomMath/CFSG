@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.ChevalleyLargeRootCentralizerFaithful
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -85,7 +86,7 @@ theorem even_E6_canonical_graph_full_pointwise_centralizer
   have hηN : ∀ n ∈ ((Γ.subgroupOf C).map MulAut.conj : Subgroup (MulAut C)), n * η = η * n := by
     rintro _ ⟨j, hj, rfl⟩
     have h1 : η * MulAut.conj j * η⁻¹ = MulAut.conj j := by
-      rw [mulAut_mul_conj_mul_inv, hΓfix j (Subgroup.mem_subgroupOf.1 hj)]
+      rw [Fischer.mul_conj_mul_inv, hΓfix j (Subgroup.mem_subgroupOf.1 hj)]
     calc MulAut.conj j * η = η * MulAut.conj j * η⁻¹ * η := by rw [h1]
       _ = η * MulAut.conj j := by group
   refine le_antisymm (fun β hβ => ?_) (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2
@@ -98,7 +99,7 @@ theorem even_E6_canonical_graph_full_pointwise_centralizer
       ⟨j, Subgroup.mem_subgroupOf.2 hj, rfl⟩
     have h1 : MulAut.conj j * β = β * MulAut.conj j := Subgroup.mem_centralizer_iff.1 hβN _ hn
     have h2 : MulAut.conj (β j) = MulAut.conj j := by
-      rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     exact hinj h2
   obtain ⟨-, hNF2, hNF3⟩ :=
     ordinary_E_exact_automorphism_normal_form TwistTag.E6.tag (Or.inl rfl) k
@@ -160,7 +161,7 @@ theorem even_E6_canonical_graph_full_pointwise_centralizer
   set L := AlgebraicClosure k
   set ι : k →+* L := algebraMap k L
   have hxL : baseChangeGL ι x ∈ adjointGroup TwistTag.E6.tag L := by
-    rw [hx, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup ι g.2)
       (exceptional_Lang_adjoint_diagonal_lift _ L _).1
   have hz1 : z = 1 := by

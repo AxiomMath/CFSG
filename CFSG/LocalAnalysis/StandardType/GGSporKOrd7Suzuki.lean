@@ -118,7 +118,7 @@ theorem ord7Param_twistedB2 {f : ℕ} (h7 : ¬ 7 ∣ f) :
   have hfac : (Nat.card (MulAut (suzukiGroup a K))).factorization 7 = (Nat.card
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer (suzukiGroup a K))).factorization 7 +
       (Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K))).factorization 7 := by
-    rw [hcardAut, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply]
+    rw [hcardAut, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply]
   have hOutFac : (Nat.card
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer (suzukiGroup a K))).factorization 7 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd h7Out

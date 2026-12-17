@@ -171,8 +171,8 @@ theorem card_fixAddSubgroup_dvd (g : GL (Fin 8) (ZMod 2)) :
 theorem card_modEq_card_fixed {α : Type*} [Fintype α] [DecidableEq α] (σ : Equiv.Perm α)
     {p : ℕ} [Fact p.Prime] (hσ : σ ^ p = 1) :
     Fintype.card α ≡ Fintype.card {a : α // σ a = a} [MOD p] := by
-  have h := Equiv.Perm.card_compl_support_modEq (n := 1) (p := p) (σ := σ) (by simpa using hσ)
-  have e : Fintype.card {a : α // σ a = a} = (σ.supportᶜ).card := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (n := 1) (p := p) (σ := σ) (by simpa using hσ)
+  have e : Fintype.card {a : α // σ a = a} = (σ.supportFinsetᶜ).card := by
     rw [Fintype.card_subtype]
     congr 1
     ext a

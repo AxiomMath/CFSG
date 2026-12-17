@@ -3,10 +3,10 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.FrameEnum
 public import CFSG.GF2Type.Smith1979.GammaU.Enum
 public import CFSG.GF2Type.Smith1979.GammaU.CensusDefs
-public import Certificates.Certificate16966
 import Certificates.Kernel.GammaU.BaseBridge
 public import CFSG.GF2Type.Smith1979.GammaU.NativeBridge
 public import CFSG.GF2Type.Smith1979.GammaU.StepA2
+public import CFSG.GF2Type.Smith1979.GammaU.FrameLemma
 
 public section
 
@@ -57,33 +57,9 @@ theorem inSub_genGrp {gens : List (Array ℕ)} (hg : ∀ g ∈ gens, Realizable 
 
 theorem compOf_eq (c : ℕ) : compOf c = subsetProducts (ResPair.compGens c) := rfl
 
-theorem mem_foldl_subsetProducts (gens : List (Array ℕ)) :
-    ∀ acc : List (Array ℕ), ∀ x ∈ acc,
-      x ∈ gens.foldl (fun acc g => acc ++ acc.map (mulR g)) acc := by
-  induction gens with
-  | nil => exact fun acc x hx => hx
-  | cons g gs ih => exact fun acc x hx => ih _ x (List.mem_append_left _ hx)
-
-theorem mulR_idR_mem_subsetProducts {gens : List (Array ℕ)} {g : Array ℕ} (hg : g ∈ gens) :
-    mulR g idR ∈ subsetProducts gens := by
-  unfold subsetProducts
-  suffices h : ∀ (gens : List (Array ℕ)) (acc : List (Array ℕ)), idR ∈ acc → g ∈ gens →
-      mulR g idR ∈ gens.foldl (fun acc g => acc ++ acc.map (mulR g)) acc from
-    h gens [idR] (List.mem_singleton_self _) hg
-  intro gens
-  induction gens with
-  | nil => exact fun _ _ hg => by simp at hg
-  | cons g' gs ih =>
-    intro acc hacc hg
-    rw [List.foldl_cons]
-    rcases List.mem_cons.1 hg with rfl | hg
-    · exact mem_foldl_subsetProducts gs _ _
-        (List.mem_append_right _ (List.mem_map.2 ⟨idR, hacc, rfl⟩))
-    · exact ih _ (List.mem_append_left _ hacc) hg
-
 theorem rowsSet_subsetProducts {gens : List (Array ℕ)} {g : Array ℕ} (hg : g ∈ gens)
     {l : V12 ≃ₗ[ZMod 2] V12} (hl : ∀ y, l y = linOfRows g y) : RowsSet (subsetProducts gens) l :=
-  ⟨mulR g idR, mulR_idR_mem_subsetProducts hg, fun y => by rw [hl, linOfRows_mulR, linOfRows_idR]⟩
+  ⟨mulR g idR, CFSG.KD.GUBB.gen_mem_sp hg, fun y => by rw [hl, linOfRows_mulR, linOfRows_idR]⟩
 
 theorem self_mem_orbitOf (gens : List (Array ℕ)) (p : ℕ) : p ∈ orbitOf gens p :=
   mem_bfsClosure id _ 4096 [p] _ [] p (by simp)

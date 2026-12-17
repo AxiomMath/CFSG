@@ -35,9 +35,9 @@ theorem card_modEq_one_of_fpf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
       show (MulAut.toPerm G (MulAut.conj g)) ^ p = 1
       rw [← map_pow, ← map_pow, hgp, map_one, map_one]
     simp [hfp]
-  have hfixed : σ.supportᶜ = {(⟨1, V.one_mem⟩ : ↥V)} := by
+  have hfixed : σ.supportFinsetᶜ = {(⟨1, V.one_mem⟩ : ↥V)} := by
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hx
       have h1 : g * (x : G) * g⁻¹ = x := by
@@ -48,7 +48,7 @@ theorem card_modEq_one_of_fpf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
       subst hx
       apply Subtype.ext
       simp [σ, hf]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) hσp'
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) hσp'
   rw [hfixed, Finset.card_singleton, ← Nat.card_eq_fintype_card] at hmod
   exact hmod.symm
 

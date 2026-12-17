@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerConditions
 public import CFSG.LocalAnalysis.SignalizerFunctor.SimplePrimePowerConjugacyClass
 public import CFSG.LocalAnalysis.SignalizerFunctor.ConjugacyClassIndices
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,7 +24,7 @@ theorem simple_two_prime_order_solvable
   let sylow : Sylow prime GroupType := Classical.choice inferInstance
   let : Nontrivial sylow := (Subgroup.nontrivial_iff_ne_bot _).mpr (sylow.ne_bot_of_dvd_card divides)
   have center_large := sylow.isPGroup.bot_lt_center
-  obtain ⟨centralElement, central, central_ne⟩ := IsConcreteLE.exists_of_lt center_large
+  obtain ⟨centralElement, central, central_ne⟩ := exists_mem_notMem_of_lt center_large
   have central_ne_one : (centralElement : GroupType) ≠ 1 := by
     intro equal
     apply central_ne
@@ -119,3 +121,21 @@ theorem two_prime_order_solvable
       exact simple_two_prime_order_solvable TargetType firstPrime secondPrime first_prime second_prime target_supported
 
 end CFSG.SignalizerFunctor.Helpers
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res
+
+public theorem isSolvable_gl_two_three :
+    Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) := by
+  have hcard : Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) = 48 := by
+    rw [Matrix.card_GL_field]
+    simp [Fin.prod_univ_two, ZMod.card]
+  exact CFSG.SignalizerFunctor.Helpers.two_prime_order_solvable _ 2 3 Nat.prime_two
+    Nat.prime_three fun r hr hdvd => by
+      rw [hcard, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num] at hdvd
+      rcases (Nat.Prime.dvd_mul hr).mp hdvd with h | h
+      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h))
+      · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.TransferFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -92,11 +94,11 @@ theorem z_not_fourth : ¬ ∃ g : G, g * g * (g * g) = z := by
   obtain ⟨a, ha, c, hc, hac⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (zpowers_le.2 h.z_cent) (h.sq_mem_sup hgz)
   have hcz : c * a = a * c := by
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl
     · simp
     · exact (h.z_comm_of_mem_A ha).symm
   have hcc : c * c = 1 := by
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl
     · simp
     · exact h.z_sq
   have h4 : g * g * (g * g) = a * a := by
@@ -174,7 +176,7 @@ theorem mem_T_of_two_group {x : G} (hx : x ∈ centralizer ({z} : Set G)) {Q : S
     hQ.to_le (sup_le hTQ (zpowers_le.2 hxQ))
   have hle : T ⊔ zpowers x ≤ centralizer ({z} : Set G) :=
     sup_le h.T_le (zpowers_le.2 hx)
-  exact h.T_max _ hle hP le_sup_left (mem_sup_right (mem_zpowers x))
+  exact h.T_max _ hle hP le_sup_left (Subgroup.mem_sup_right (mem_zpowers x))
 
 include h in
 theorem normalizer_fixes_of_sylow [Finite G] (hT : ¬ 2 ∣ T.index) {x : G}
@@ -316,7 +318,7 @@ theorem fused_eq [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b
     rw [h2]; exact hmem
   have hQ : IsPGroup 2 (T ⊔ zpowers z' : Subgroup G) := h.T_pgroup.to_sup_of_normal_right' hpg hTn
   have hz'T : z' ∈ T :=
-    h.mem_T_of_two_group hz'H hQ le_sup_left (mem_sup_right (mem_zpowers z'))
+    h.mem_T_of_two_group hz'H hQ le_sup_left (Subgroup.mem_sup_right (mem_zpowers z'))
   rcases h.center_T z' hz'T (fun x hx => hcomm x hx) with e | e | e | e
   · exact absurd e hz'1
   · exact absurd e hne
@@ -347,7 +349,7 @@ theorem exists_swap [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b �
       exact mem_subgroupOf.1 this
     have : Group.IsNilpotent (Q : Subgroup G) := Q.isPGroup.isNilpotent
     have hnc : NormalizerCondition (Q : Subgroup G) := Group.normalizerCondition_of_isNilpotent
-    obtain ⟨y, hyN, hyn⟩ := IsConcreteLE.exists_of_lt (hnc TQ hTQne)
+    obtain ⟨y, hyN, hyn⟩ := exists_mem_notMem_of_lt (hnc TQ hTQne)
     have hxN : (y : G) ∈ normalizer (T : Set G) := by
       have : y ∈ (normalizer (T : Set G)).subgroupOf (Q : Subgroup G) := by
         rw [Subgroup.subgroupOf_normalizer_eq hQ]; exact hyN

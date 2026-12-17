@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Field2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -27,7 +29,7 @@ theorem ivk93_shape2 {J : Type} [Group J] [Finite J] {x : J} {q₁ q₂ : ℕ} {
   by_cases h3 : Nat.card F₂ = 3
   · exfalso
     have hsolv : Group.IsSolvable ↥S.I₂ := by
-      have := GHInv.isSolvable_sl2_of_card_three h3
+      have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three h3
       exact Group.isSolvable_of_isSolvable_injective (f := S.e₂.toMonoidHom) S.e₂.injective
     exact hne ((Ivk93Exc.pComponent_eq_I₁_of_solvable_I₂ S hq₁ hsolv h.comp₁.2).trans
       (Ivk93Exc.pComponent_eq_I₁_of_solvable_I₂ S hq₁ hsolv h.comp₂.2).symm)
@@ -67,7 +69,7 @@ theorem ivk93_g22 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     exact (hp.odd_of_ne_two hp2).pow
   by_cases h3 : Nat.card F = 3
   · exfalso
-    have := GHInv.isSolvable_sl2_of_card_three h3
+    have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three h3
     have hs₁ : Group.IsSolvable ↥S.I₁ :=
       Group.isSolvable_of_isSolvable_injective (f := S.e₁.toMonoidHom) S.e₁.injective
     have hs₂ : Group.IsSolvable ↥S.I₂ :=
@@ -95,7 +97,7 @@ theorem ivk93_d42 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → Ivk93D42 
   obtain ⟨F₁, F₂, hF₁, hF₂, hFin₁, hFin₂, S, hc₁, hc₂, -⟩ :=
     GHInv.exists_shape_D4 hp hp2 hJ' x h.ord
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
-  have hn3 : 3 ≤ p ^ f := three_le_pow hp hp2 hf
+  have hn3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
   have hodd₁ : Odd (Nat.card F₁) := by
     rw [hc₁]
     exact hodd.pow

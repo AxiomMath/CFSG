@@ -1,10 +1,12 @@
 module
 
 public import CFSG.LargeExtraspecial.O62Check
-public import Certificates.Certificate10001
 public meta import CFSG.LargeExtraspecial.O62Check
 public meta import CFSG.Fischer.Uniq.CompTau
 public meta import CFSG.LieType.BorelTits.CompleteFlag
+import Certificates.Kernel.Misc.O62.Facts
+public import CFSG.Fischer.Uniq.CompTau
+public import CFSG.LieType.BorelTits.CompleteFlag
 
 public section
 
@@ -13,22 +15,22 @@ namespace CFSG.LargeExtraspecial.O62
 open Check
 
 theorem checkSylow_plus_ok : checkSylow false = true :=
-  Certificates.certificate10001.1
+  KD.Misc.O62.facts.1
 
 theorem checkSylow_minus_ok : checkSylow true = true :=
-  Certificates.certificate10001.2.1
+  KD.Misc.O62.facts.2.1
 
 theorem checkRank_plus_ok : checkRank false = true :=
-  Certificates.certificate10001.2.2.1
+  KD.Misc.O62.facts.2.2.1
 
 theorem checkRank_minus_ok : checkRank true = true :=
-  Certificates.certificate10001.2.2.2.1
+  KD.Misc.O62.facts.2.2.2.1
 
 theorem checkWC_plus_ok : checkWC false = true :=
-  Certificates.certificate10001.2.2.2.2.1
+  KD.Misc.O62.facts.2.2.2.2.1
 
 theorem checkWC_minus_ok : checkWC true = true :=
-  Certificates.certificate10001.2.2.2.2.2
+  KD.Misc.O62.facts.2.2.2.2.2
 
 theorem Check.checkSylow_eq_true : ∀ minus, checkSylow minus = true
   | false => checkSylow_plus_ok

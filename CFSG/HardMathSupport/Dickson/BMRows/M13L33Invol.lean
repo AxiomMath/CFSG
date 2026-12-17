@@ -93,8 +93,6 @@ theorem wordPerm_apply (w : List ℕ) (i : Fin 13) : wordPerm w i = evalTab w i 
     rw [h1, Equiv.Perm.mul_apply, ih, genL_apply]
     rfl
 
-theorem pa_sq : pa * pa = 1 := by decide +kernel
-
 theorem pa_ne_one : pa ≠ 1 := by decide +kernel
 
 theorem centPerms_length : centPerms.length = 48 := by decide +kernel
@@ -213,7 +211,7 @@ theorem exists_involution_cent_ge {K : Type} [Group K]
     exact h.map ε.symm
   refine ⟨ε.symm ua, ?_, ?_, ?_⟩
   · rw [← map_mul]
-    have : ua * ua = 1 := Subtype.ext pa_sq
+    have : ua * ua = 1 := Subtype.ext CFSG.HardMathSupport.Dickson.BMRows.M13L33.pa_mul_self
     rw [this, map_one]
   · intro h
     have : ua = 1 := by simpa using congrArg ε h

@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTWTwA5Datum
 public import CFSG.LocalAnalysis.StandardType.GGLargeRowCard
 public import CFSG.LocalAnalysis.StandardType.GGRCWeylCard
 public import CFSG.Mathlib.GroupTheory.PermCenter
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -65,14 +67,14 @@ theorem ggWeylTypeData_of_isWeylMatrix
       ggCoxeterB_center n hn2⟩))
   · exact key e hD (Or.inr (Or.inr (Or.inl ⟨hn4, OrthF3.card_coxeterD_eq n hn4,
       by rw [ggCoxeterD_center n hn4]⟩)))
-  · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, l05nQW_ord_coxeterE6,
+  · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, OrthF3.ct_od2_card_coxeterE6,
       ggCoxeterE6_center⟩))))
-  · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, l05nQW_ord_coxeterE7,
+  · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, OrthF3.ct_od2_card_coxeterE7,
       ggCoxeterE7_center⟩)))))
-  · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, l05nQW_ord_coxeterE8,
+  · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, OrthF3.ct_od2_card_coxeterE8,
       ggCoxeterE8_center⟩))))))
   · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl,
-      l04fFRC_ord_card_coxeterF4, ggCoxeterF4_center⟩)))))))
+      OrthF3.ct_oj_card_coxeterF4, ggCoxeterF4_center⟩)))))))
   · exact key e hE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl,
       l04fFRC_card_coxeterG2, ggCoxeterG2_center⟩)))))))
 

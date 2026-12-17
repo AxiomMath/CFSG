@@ -19,7 +19,7 @@ theorem exists_rep_pair_of_omegaNbr (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω
     (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) :
     ∃ g : G, ∃ ρ σ : Rep Ω W, ρ.K = conjSub g K ∧ σ.K = conjSub g J := by
   obtain ⟨hJΩ, -, R', hR'Ω, hR'J, hR'N⟩ := hJ
-  have hR'syl : IsSylow2In R' J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hP.hyp hJΩ hR'Ω hR'J
+  have hR'syl : IsSylow2In R' J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hP.hyp hJΩ hR'Ω hR'J
   obtain ⟨R, hRK, hRn⟩ := Asc77.T3.exists_sylow_normalized hR'syl.2.1 hR'N
   have hRR' : IsPGroup 2 ↥(R' ⊔ R) :=
     hR'syl.2.1.to_sup_of_normal_right' hRK.2.1 (fun w hw => mem_normalizer_iff_conjSub_eq.mpr

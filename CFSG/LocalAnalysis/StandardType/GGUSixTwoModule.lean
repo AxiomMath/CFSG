@@ -19,7 +19,7 @@ theorem twenty_le_finrank_of_injective (hK : Nat.card K = 4) {V : Type*} [AddCom
     (ρ : LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) →* (V ≃ₗ[ZMod 2] V))
     (hρ : Function.Injective ρ) : 20 ≤ Module.finrank (ZMod 2) V := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  obtain ⟨ω, hω⟩ := exists_root_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   exact MainProof.twenty_le_finrank_of_faithful ρ hK hω hρ
 
 theorem finrank_eq_twenty_of_finrank_fixed_threeA (hK : Nat.card K = 4) {ω : K}

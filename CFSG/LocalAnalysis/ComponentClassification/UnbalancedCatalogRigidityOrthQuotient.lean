@@ -134,7 +134,7 @@ include hev hep
 
 theorem map_vPerp_of_fix : (vPerp Q v).map (e : (Fin d → K) →ₗ[K] (Fin d → K)) = vPerp Q v := by
   ext x
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, mem_vPerp]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, mem_vPerp]
   constructor
   · rintro ⟨y, hy, rfl⟩
     rw [← hev, hep, hy]
@@ -152,7 +152,7 @@ theorem map_vLine_of_fix :
     (vLine Q v).map (perpEquivOfFix hev hep : vPerp Q v →ₗ[K] vPerp Q v) = vLine Q v := by
   ext x
   simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.subtype_apply,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy

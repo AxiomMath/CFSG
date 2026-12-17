@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A3OddFacts
 public import CFSG.Milestones.ASVolI.A2OddAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,7 +22,7 @@ theorem burnsideAut_d42_conj_inner
     finite_graph_field_parameter_fields TwistTag.D4 Nat.prime_two hf K hK
   have hσσ' : σ' = σ := RingEquiv.ext fun c => by rw [hσ', hσ]
   rw [hσσ'] at hσ'ord
-  have : CharP K 2 := burnsideA26_charP_two (n := 3 * 1) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3 * 1) (by rw [hK, ← pow_mul, mul_comm])
   have hK2 : ringChar K = 2 := ringChar.eq K 2
   obtain ⟨-, hNF, ⟨Θ, hΘ, -, hΘker, -⟩, hcyc, hcardAut, -, hZC, -⟩ :=
     even_triality_exact_automorphism_normal_form hf K hK σ hσ
@@ -131,7 +132,7 @@ theorem burnsideAut_d42_conj_inner
   have h2 := congrArg (MulAut.congr e.symm) h1
   rw [congr_mulAutConj] at h2
   rw [← h2]
-  exact (burnsideA26_congr_symm_congr e _).symm
+  exact (congr_symm_congr e _).symm
 
 theorem burnsideAut_d42_mem
     {G : Type} [Group G] {L T B : Subgroup G} (h : CFSG.Quasithin.A315Hyp L T B)

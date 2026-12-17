@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KFCL.Core
 public import CFSG.RankThree.PartOne.KFR4.B3Comb
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -401,19 +403,6 @@ theorem block_ne_bot (hp : p.Prime) (ρ : Root) : D.block ρ ≠ ⊥ := by
   rw [vecp_idx] at this
   exact one_ne_zero this
 
-theorem map_conj_eq_of_mem_normalizer {w : Γ} (hw : w ∈ Subgroup.normalizer (T : Set Γ)) :
-    T.map (MulAut.conj w).toMonoidHom = T := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hw x).1 hx
-  · intro hy
-    have hyy : w * (w⁻¹ * y * w) * w⁻¹ = y := by group
-    refine ⟨w⁻¹ * y * w, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.1 hw (w⁻¹ * y * w)).2 (by rw [hyy]; exact hy)
-    · show w * (w⁻¹ * y * w) * w⁻¹ = y
-      exact hyy
-
 theorem exists_map_eq (hp : p.Prime) (hp5 : 5 ≤ p) {φ : Γ ≃* Γ} (hφ : T.map φ.toMonoidHom = T)
     (i : Root) : ∃ j : Root, (D.block i).map φ.toMonoidHom = D.block j ∧
       (hypS D.c i).map φ.toMonoidHom = hypS D.c j := by
@@ -426,7 +415,7 @@ theorem exists_map_eq (hp : p.Prime) (hp5 : 5 ≤ p) {φ : Γ ≃* Γ} (hφ : T.
   have hcomm : ⁅Subgroup.centralizer (((hypS D.c i).map φ.toMonoidHom : Subgroup Γ) : Set Γ),
       Subgroup.centralizer (((hypS D.c i).map φ.toMonoidHom : Subgroup Γ) : Set Γ)⁆ =
         (D.block i).map φ.toMonoidHom := by
-    rw [← map_centralizer_equiv, ← Subgroup.map_commutator, D.derived_hyp hp hp5 i]
+    rw [← map_centralizer_of_equiv, ← Subgroup.map_commutator, D.derived_hyp hp hp5 i]
   have hder := D.derived_le _ hle (Or.inl hidx)
   rw [hcomm] at hder
   have hex : ∃ j : Root, (hypS D.c i).map φ.toMonoidHom ≤ hypS D.c j := by
@@ -457,7 +446,7 @@ theorem exists_map_eq (hp : p.Prime) (hp5 : 5 ≤ p) {φ : Γ ≃* Γ} (hφ : T.
   block_le := D.block_cent
   block_simple := D.block_simple
   derived_le := D.derived_le
-  weyl w hw i := D.exists_map_eq hp hp5 (map_conj_eq_of_mem_normalizer hw) i
+  weyl w hw i := D.exists_map_eq hp hp5 (map_conj_eq_of_mem_normalizer' hw) i
 
 theorem gen_aux (hp : p.Prime) (hp5 : 5 ≤ p) (J : Set Root)
     (hJ : (D.rootData hp hp5).WStable J)

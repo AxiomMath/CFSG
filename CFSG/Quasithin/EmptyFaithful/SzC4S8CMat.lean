@@ -101,16 +101,6 @@ theorem natCard_mult (hF : Fintype.card F = 2) (k : ℕ) :
   simp only [Fintype.card_fun, Fintype.card_fin, hF]
   exact (pow_mul 2 3 k).symm
 
-theorem add_self (hF : Fintype.card F = 2) (a : F) : a + a = 0 := by
-  have h1 : ∀ b : ZMod 2, b + b = 0 := by decide
-  exact (S1567.toZMod2 hF).injective (by simpa using h1 (S1567.toZMod2 hF a))
-
-theorem mul_self_eq_one (hF : Fintype.card F = 2) {k : ℕ} {ι : Type}
-    (y : Multiplicative (Fin k → ι → F)) : y * y = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i j
-  simpa using add_self hF (Multiplicative.toAdd y i j)
-
 end Transport
 
 end CFSG.Quasithin.SzC4S8C

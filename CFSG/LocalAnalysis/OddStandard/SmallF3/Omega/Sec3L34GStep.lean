@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GPocketP
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GDiag
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GT
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTrans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem sec3_pocket_level_step {G : Type} [Group G] [Finite G] (hKA : Asc82FactP
   obtain ⟨J, hJX, hJF, hyJ, hJ4⟩ := hKA G X hD.inFStar y K hD.involution_y
     (l34g_sl23PocketIn_of_data hD) v hv (l34g_normalizes_of_data hD hvx hvy) hvK hvc
   have hJ : IsComponentIn J (centralizer ({x, v} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact sec63P_isComponentIn_of_subnormal hD.component.1 hD.component.2.2 hJX
   have hJcx : J ≤ centralizer ({x} : Set G) := (hJX.le.trans inf_le_left).trans hD.component.1
   obtain ⟨D, hDv, hJD⟩ := hLB x v hx hv hxv J hJ
@@ -41,7 +42,7 @@ theorem sec3_pocket_level_step {G : Type} [Group G] [Finite G] (hKA : Asc82FactP
       rwa [hDx, sup_idem] at this
     have hJD' : IsComponentIn J (D ⊓ centralizer ({x} : Set G)) := by
       refine hJ.mono (le_inf hJle hJcx) ?_
-      rw [centralizer_pair_eq_inf]
+      rw [l5_centralizer_pair]
       exact (inf_le_inf_right _ hDv.1).trans (inf_comm _ _).le
     obtain ⟨-, B, hB⟩ := hKB G D hDF x hx (sec63P_conjugate_eq_iff.mp hDx) J hJD' y hyJ hJ4
     exact ⟨B, l34g_pocketData_of_pocketIn hv hDv hDF hD.involution_y hB⟩
@@ -55,7 +56,7 @@ theorem sec3_pocket_level_step {G : Type} [Group G] [Finite G] (hKA : Asc82FactP
       sup_le hDv.1 hDxv.1
     have hJW : IsComponentIn J ((D ⊔ CFSG.conjugate D x) ⊓ centralizer ({x} : Set G)) := by
       refine hJ.mono (le_inf hJD hJcx) ?_
-      rw [centralizer_pair_eq_inf]
+      rw [l5_centralizer_pair]
       exact (inf_le_inf_right _ hsupC).trans (inf_comm _ _).le
     have hdiag := l34g_diag_eq hx hDv.isQuasisimple hcomm hJD hJW
     obtain ⟨u₁, hu₁D, hy, hu₁⟩ := sec3_pocket_diag_transport hx hxv hDv hDF hDx hdiag hJ4

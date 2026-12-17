@@ -28,6 +28,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySp
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGNbrLSideRSCore
 public import CFSG.LocalAnalysis.StandardType.GGNbrLSideRSExcDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 

@@ -12,7 +12,7 @@ open scoped Pointwise
 local notation "𝕄₄" => Matrix (Fin 4) (Fin 4) (ZMod 2)
 
 theorem card_G4 : Nat.card G4 = 20160 := by
-  have hdet : ∀ g : GL (Fin 4) (ZMod 2), (g : 𝕄₄).det = 1 := det_eq_one_GL4
+  have hdet : ∀ g : GL (Fin 4) (ZMod 2), (g : 𝕄₄).det = 1 := S153G93D.CovL42.det_eq_one_of_unit
   let e : G4 ≃ GL (Fin 4) (ZMod 2) :=
     { toFun := Matrix.SpecialLinearGroup.toGL
       invFun := fun g => ⟨g, hdet g⟩

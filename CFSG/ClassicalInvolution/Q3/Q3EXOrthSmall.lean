@@ -129,8 +129,8 @@ theorem oddTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaOdd 3 3 1)
     (hR' : R' ∈ fundamentalSubgroups .POmegaOdd (oddDatum 3 𝔽₃))
     (htw : IsFundTwin (fundamentalSubgroups .POmegaOdd (oddDatum 3 𝔽₃)) R R')
     (hfixR : ∀ r ∈ R, σ (ψ r) = ψ r) : ∀ r ∈ R', σ (ψ r) = ψ r := by
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hn3 : 3 ≤ 3 := le_refl 3
   have hC := central3_odd hadm
   have hQ := nondegenerate_polarBilin_quadOdd 3 𝔽₃ h2
@@ -148,7 +148,7 @@ theorem oddTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaOdd 3 3 1)
     exact hcop x (hψker hx) (by rw [h33])
   obtain ⟨α, g, hαψ, hα⟩ :=
     ModelFacts.OrthAut.exists_isConj_lift_odd (p := 3) (f := 1) (by norm_num) hn3 le_rfl
-      (by rw [natCard_galoisField_three]; norm_num) ψ hψker σ hσ2 hσr
+      (by rw [Q3Z.natCard_galoisField_three]; norm_num) ψ hψker σ hσ2 hσr
   have : Group.IsPerfect (spinGroup (quadOdd 3 𝔽₃)) := isPerfect_spinGroup_quadOdd h2 hn3
   have hα2 : ∀ y, α (α y) = y := by
     have key := ModelFacts.OrthAut.eq_of_inv_mul_mem_center
@@ -189,10 +189,10 @@ theorem minusTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaMinus 4 3 1)
     (htw : IsFundTwin
       (fundamentalSubgroups .POmegaMinus (minusDatum 4 (minusCoeffs_irr 3 1))) R R')
     (hfixR : ∀ r ∈ R, σ (ψ r) = ψ r) : ∀ r ∈ R', σ (ψ r) = ψ r := by
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hn4 : 4 ≤ 4 := le_refl 4
-  have h4 : 2 ≤ Nat.card 𝔽₃ := by rw [natCard_galoisField_three]; norm_num
+  have h4 : 2 ≤ Nat.card 𝔽₃ := by rw [Q3Z.natCard_galoisField_three]; norm_num
   have hirr := minusCoeffs_irr 3 1
   have hC := central3_minus hadm
   have hQ := nondegenerate_polarBilin_quadMinus_of_finite 4 𝔽₃ hirr
@@ -212,7 +212,7 @@ theorem minusTwinFixed3_spin (hadm : StatedLieAdmissible .POmegaMinus 4 3 1)
     exact hcop x (hψker hx) (by rw [h33])
   obtain ⟨α, g, hαψ, hα⟩ :=
     ModelFacts.OrthAut.exists_isConj_lift_minus (p := 3) (f := 1) (by norm_num) hn4 le_rfl
-      (by rw [natCard_galoisField_three]; norm_num) hirr ψ hψker σ hσ2 hσr
+      (by rw [Q3Z.natCard_galoisField_three]; norm_num) hirr ψ hψker σ hσ2 hσr
   have : Group.IsPerfect (spinGroup (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
     isPerfect_spinGroup_quadMinus hn4 hirr
   have hα2 : ∀ y, α (α y) = y := by
@@ -285,8 +285,8 @@ theorem shapePiece3_odd_small (h3 : OddThreeFreeInput) :
   have hY := yData3_odd (le_refl 3) hadm
   have : Finite (spinGroup (quadOdd 3 (GaloisField 3 1))) := EX.finite_spin_odd hadm
   have hC := EX.central3_odd hadm
-  have hodd := odd_natCard_galoisField_three
-  have hQ := nondegenerate_polarBilin_quadOdd 3 (GaloisField 3 1) two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hQ := nondegenerate_polarBilin_quadOdd 3 (GaloisField 3 1) two_ne_zero_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField 3 1) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card]
     simp
@@ -307,8 +307,8 @@ theorem shapePiece3_minus_small (h3 : OddThreeFreeInput) :
   have : Finite (spinGroup (quadMinus 4 (GaloisField 3 1) (minusCoeffs 3 1).1
     (minusCoeffs 3 1).2)) := EX.finite_spin_minus hadm
   have hC := EX.central3_minus hadm
-  have hodd := odd_natCard_galoisField_three
-  have h4 : 2 ≤ Nat.card (GaloisField 3 1) := by rw [natCard_galoisField_three]; norm_num
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h4 : 2 ≤ Nat.card (GaloisField 3 1) := by rw [Q3Z.natCard_galoisField_three]; norm_num
   have hT : FundTwinsExist
       (fundamentalSubgroups .POmegaMinus (minusDatum 4 (minusCoeffs_irr 3 1))) :=
     EX.FundTwinsExist.of_central3 hC (fun L hL => exists_isFundTwin_fundSet hodd hL)

@@ -38,7 +38,7 @@ theorem opp_cenS_le {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b 
   obtain ⟨a, ha, u, hu, j, hj, rfl⟩ := hy'
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   have huC : u ∈ Cen b := Subgroup.map_subtype_le _ hu
-  have hub : b ^ i * u = u * b ^ i := ((show Commute b u from s43_cen_comm huC).zpow_left i).eq
+  have hub : b ^ i * u = u * b ^ i := ((show Commute b u from cen_comm huC).zpow_left i).eq
   have huj : u * j = j * u :=
     (Subgroup.mem_centralizer_iff.mp (S.X_le_cenS hX hu) j hj).symm
   have hz : b ^ i * j ∈ Opp 3 (CenS B) := by
@@ -46,7 +46,7 @@ theorem opp_cenS_le {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b 
     rw [this]; exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hXY hu)) hy
   have hzC : b ^ i * j ∈ CenS B := Subgroup.map_subtype_le _ hz
   have hbc : ∀ x ∈ B, Commute (b ^ i) x := fun x hx =>
-    ((show Commute b x from s43_Bcomm h4 b hbB x hx).zpow_left i)
+    ((show Commute b x from br_Bcomm h4 b hbB x hx).zpow_left i)
   have hjc : ∀ x ∈ B, j * x = x * j := by
     intro x hx
     have h1 : Commute (b ^ i * j) x := (Subgroup.mem_centralizer_iff.mp hzC x hx).symm
@@ -85,8 +85,8 @@ theorem opp_cenS_le {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b 
       · rw [Subgroup.mem_centralizer_singleton_iff]; exact (hwy b₂ hb₂B hb₂J).symm
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hh')
   rw [hcent, hQ] at hwQ
-  obtain ⟨u₁, hu₁, u₂, hu₂, hw⟩ := s43_mem_sup_of_comm
-    (A := Subgroup.zpowers (e ⟨b₁, hb₁J⟩)) (H := Subgroup.zpowers (e ⟨b₂, hb₂J⟩))
+  obtain ⟨u₁, hu₁, u₂, hu₂, hw⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
+    (B := Subgroup.zpowers (e ⟨b₁, hb₁J⟩)) (C := Subgroup.zpowers (e ⟨b₂, hb₂J⟩))
     (fun a ha h hh => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh

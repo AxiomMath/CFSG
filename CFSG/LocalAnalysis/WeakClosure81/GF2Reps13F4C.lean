@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4A
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FourClausesA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs13Stmts4
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.SylowModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,10 +68,6 @@ theorem blockMat_one : blockMat (0 : Fin m → ZMod 2) 1 = 1 := by
     simp [Matrix.one_apply, Fin.succ_ne_zero, (Fin.succ_ne_zero _).symm]
 
 
-theorem add_self_vec (v : Fin m → ZMod 2) : v + v = 0 := by
-  ext i
-  simp [CharTwo.add_self_eq_zero]
-
 theorem blockMat_mulVec_zero (r : Fin m → ZMod 2) (B : Matrix (Fin m) (Fin m) (ZMod 2))
     (v : Fin (m + 1) → ZMod 2) :
     (blockMat r B *ᵥ v) 0 = v 0 + r ⬝ᵥ (fun j => v j.succ) := by
@@ -85,10 +83,10 @@ theorem blockMat_mulVec_succ (r : Fin m → ZMod 2) (B : Matrix (Fin m) (Fin m) 
   inv := blockMat (r ᵥ* ((B⁻¹ : GL (Fin m) (ZMod 2)) : Matrix (Fin m) (Fin m) (ZMod 2)))
     ((B⁻¹ : GL (Fin m) (ZMod 2)) : Matrix (Fin m) (Fin m) (ZMod 2))
   val_inv := by
-    rw [blockMat_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, add_self_vec, blockMat_one]
+    rw [blockMat_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, inv_add_self_fin, blockMat_one]
   inv_val := by
     rw [blockMat_mul, Matrix.vecMul_vecMul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Matrix.vecMul_one, add_self_vec, blockMat_one]
+      Matrix.vecMul_one, inv_add_self_fin, blockMat_one]
 
 theorem blockGL_val (r : Fin m → ZMod 2) (B : GL (Fin m) (ZMod 2)) :
     ((blockGL r B : GL (Fin (m + 1)) (ZMod 2)) : Matrix (Fin (m + 1)) (Fin (m + 1)) (ZMod 2)) =

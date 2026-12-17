@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.SMod20Basic
 public import CFSG.LargeExtraspecial.S14SMGBits
 public import Certificates.Certificate21265
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -10,32 +11,9 @@ namespace CFSG.LargeExtraspecial.S14.SMK
 
 open CFSG.SmithE CFSG.LargeExtraspecial.SMod20
 
-theorem c8PtsCheck_holds : chkC8Pts = true :=
-  Certificates.certificate21265.1
-
-theorem c8FixCheck_holds : chkC8Fix = true :=
-  Certificates.certificate21265.2.1
-
-theorem c8RestrCheck_holds : chkC8Restr = true :=
-  Certificates.certificate21265.2.2.1
-
-theorem c8IrrCheck_holds : chkC8Irr = true :=
-  Certificates.certificate21265.2.2.2.1
-
-theorem rigidCheck_holds : chkRigid = true :=
-  Certificates.certificate21265.2.2.2.2
-
-theorem decode_code (v : V) : decode (SMG.code v) = v := by
-  funext m
-  rw [decode_apply, SMG.testBit_code]
-  simp only [m.2, ↓reduceDIte]
-  generalize v m = a
-  revert a
-  decide
-
 theorem applyCols_tvCols_lt {k : Nat} (hk : k < 693) (c : Nat) :
     applyCols (tvCols k) c < 2 ^ 20 :=
-  SMG.applyCols_lt (fun m hm => (tvInv_parts hk m (by rwa [size_tvCols] at hm)).1) c
+  SMG.applyCols_lt (fun m hm => (tvInv_parts hk m (by rwa [SMG.size_tvCols] at hm)).1) c
 
 theorem tvEquiv_decode_eq_iff {k c : Nat} (hk : k < 693)
     (hc : c < 2 ^ 20) : tvEquiv k (decode c) = decode c ↔ applyCols (tvCols k) c = c := by
@@ -69,29 +47,29 @@ theorem decode_mem_C8_iff {c : Nat} (hc : c < 2 ^ 20) : decode c ∈ C8 ↔ c < 
 
 theorem mem_C8_iff (v : V) :
     v ∈ C8 ↔ tvEquiv 0 v = v ∧ tvEquiv 1 v = v := by
-  have h := c8FixCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkC8Fix_eq
   simp only [chkC8Fix, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hc := SMG.code_lt v
-  rw [← decode_code v, decode_mem_C8_iff hc, tvEquiv_decode_eq_iff (by norm_num) hc,
+  rw [← GF2Type.SmithTypeE.L6.decode_code v, decode_mem_C8_iff hc, tvEquiv_decode_eq_iff (by norm_num) hc,
     tvEquiv_decode_eq_iff (by norm_num) hc]
   have e := h _ hc
   constructor
   · intro hlt
     have : (applyCols (tvCols 0) (SMG.code v) == SMG.code v &&
         applyCols (tvCols 1) (SMG.code v) == SMG.code v) = true := by
-      rw [← tvArr_get (by norm_num : 0 < 693), ← tvArr_get (by norm_num : 1 < 693), e]
+      rw [← CFSG.SmithE.K.tvArr_get (by norm_num : 0 < 693), ← CFSG.SmithE.K.tvArr_get (by norm_num : 1 < 693), e]
       exact decide_eq_true hlt
     simpa using this
   · rintro ⟨h0, h1⟩
     have : decide (SMG.code v < 256) = true := by
-      rw [← e, tvArr_get (by norm_num : 0 < 693), tvArr_get (by norm_num : 1 < 693), h0, h1]
+      rw [← e, CFSG.SmithE.K.tvArr_get (by norm_num : 0 < 693), CFSG.SmithE.K.tvArr_get (by norm_num : 1 < 693), h0, h1]
       simp
     simpa using this
 
 theorem commute_of_commuteB {a b : Nat} (ha : a < 693)
     (hb : b < 693) (h : commuteB tvArr[a]! tvArr[b]! = true) :
     Commute (tvEquiv a) (tvEquiv b) := by
-  rw [tvArr_get ha, tvArr_get hb] at h
+  rw [CFSG.SmithE.K.tvArr_get ha, CFSG.SmithE.K.tvArr_get hb] at h
   simp only [commuteB, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   show tvEquiv a * tvEquiv b = tvEquiv b * tvEquiv a
   apply linearEquiv_ext_single
@@ -101,7 +79,7 @@ theorem commute_of_commuteB {a b : Nat} (ha : a < 693)
 
 theorem commuteB_of_commute {a b : Nat} (ha : a < 693)
     (hb : b < 693) (h : Commute (tvEquiv a) (tvEquiv b)) : commuteB tvArr[a]! tvArr[b]! = true := by
-  rw [tvArr_get ha, tvArr_get hb]
+  rw [CFSG.SmithE.K.tvArr_get ha, CFSG.SmithE.K.tvArr_get hb]
   simp only [commuteB, List.all_eq_true, List.mem_range, beq_iff_eq]
   intro m hm
   have e := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (Pi.single ⟨m, hm⟩ 1)) h.eq
@@ -112,13 +90,13 @@ theorem commuteB_of_commute {a b : Nat} (ha : a < 693)
 theorem commute_c8Pts {r : Nat}
     (hr : r ∈ c8Pts) :
     r < 693 ∧ Commute (tvEquiv r) (tvEquiv 0) ∧ Commute (tvEquiv r) (tvEquiv 1) := by
-  have h := c8PtsCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkC8Pts_eq
   simp only [chkC8Pts, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', decide_eq_true_eq] at h
   obtain ⟨⟨hr0, h0⟩, h1⟩ := h.2 r hr
   exact ⟨hr0, commute_of_commuteB hr0 (by norm_num) h0, commute_of_commuteB hr0 (by norm_num) h1⟩
 
 theorem c8Pts_size : c8Pts.size = 45 := by
-  have h := c8PtsCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkC8Pts_eq
   simp only [chkC8Pts, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
 
@@ -129,7 +107,7 @@ theorem eq_of_restr {s r : Nat}
     (hs : s < 693) (hs0 : Commute (tvEquiv s) (tvEquiv 0))
     (hs1 : Commute (tvEquiv s) (tvEquiv 1)) (hr : r ∈ c8Pts)
     (h : ∀ v ∈ C8, tvEquiv s v = tvEquiv r v) : s = r := by
-  have hc := c8RestrCheck_holds
+  have hc := CertificateChecks.KernelSmithEK.chkC8Restr_eq
   simp only [chkC8Restr, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
     Bool.and_eq_false_iff, Array.all_eq_true', beq_iff_eq] at hc
   have hr693 := (commute_c8Pts hr).1
@@ -147,8 +125,8 @@ theorem eq_of_restr {s r : Nat}
         (by omega))).mpr (Nat.pow_lt_pow_right (by norm_num) hb |>.trans_le (by norm_num))
       have e := h _ hv
       rw [tvEquiv_decode hs, tvEquiv_decode hr693, SMG.applyCols_two_pow _ (by
-        rw [size_tvCols]; omega), SMG.applyCols_two_pow _ (by rw [size_tvCols]; omega)] at e
-      rw [tvArr_get hs, tvArr_get hr693, beq_iff_eq]
+        rw [SMG.size_tvCols]; omega), SMG.applyCols_two_pow _ (by rw [SMG.size_tvCols]; omega)] at e
+      rw [CFSG.SmithE.K.tvArr_get hs, CFSG.SmithE.K.tvArr_get hr693, beq_iff_eq]
       exact eq_of_decode_eq (tvInv_parts hs b (by omega)).1 (tvInv_parts hr693 b (by omega)).1 e
     · exact h2
 
@@ -164,7 +142,7 @@ theorem decode_c8Step_mem
   have hr := c8Pts_get_mem hs
   have hr693 := (commute_c8Pts hr).1
   have hy : decode (applyCols tvArr[c8Pts[s / 2]!]! x) ∈ N := by
-    rw [tvArr_get hr693, ← tvEquiv_decode hr693]
+    rw [CFSG.SmithE.K.tvArr_get hr693, ← tvEquiv_decode hr693]
     exact hN _ hr _ hx
   unfold c8Step
   split_ifs
@@ -191,7 +169,7 @@ theorem eq_sum_single (v : V) : v = ∑ m : Fin 20, v m • Pi.single m (1 : ZMo
 theorem c8_irreducible
     (N : Submodule (ZMod 2) V) (hN8 : N ≤ C8) (hN : ∀ r ∈ c8Pts, ∀ v ∈ N, tvEquiv r v ∈ N) :
     N = ⊥ ∨ N = C8 := by
-  have h := c8IrrCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkC8Irr_eq
   simp only [chkC8Irr, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, beq_iff_eq,
     List.all_eq_true, List.mem_range, Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, -⟩, hback⟩, hfwd⟩ := h
@@ -200,7 +178,7 @@ theorem c8_irreducible
   right
   obtain ⟨v, hvN, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
   set d := SMG.code v with hd
-  have hvd : decode d = v := decode_code v
+  have hvd : decode d = v := GF2Type.SmithTypeE.L6.decode_code v
   have hdC8 : decode d ∈ C8 := by rw [hvd]; exact hN8 hvN
   have hdN : decode d ∈ N := by rw [hvd]; exact hvN
   have hd256 : d < 256 := (decode_mem_C8_iff (SMG.code_lt v)).mp hdC8
@@ -232,12 +210,12 @@ theorem rigW_def (e : Nat) : rigW e = applyCols tvArr[0]! e ^^^ e := rfl
 
 theorem rigW_lt {e : Nat} (he : e < 2 ^ 20) :
     rigW e < 2 ^ 20 := by
-  rw [rigW_def, tvArr_get (by norm_num)]
+  rw [rigW_def, CFSG.SmithE.K.tvArr_get (by norm_num)]
   exact Nat.xor_lt_two_pow (applyCols_tvCols_lt (by norm_num) _) he
 
 theorem decode_rigW (e : Nat) :
     decode (rigW e) = tvEquiv 0 (decode e) + decode e := by
-  rw [rigW_def, decode_xor, tvArr_get (by norm_num), tvEquiv_decode (by norm_num)]
+  rw [rigW_def, decode_xor, CFSG.SmithE.K.tvArr_get (by norm_num), tvEquiv_decode (by norm_num)]
 
 theorem commute_apply {A B : V ≃ₗ[ZMod 2] V} (h : Commute A B) (v : V) : A (B v) = B (A v) := by
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) h.eq
@@ -254,13 +232,13 @@ theorem fix_tvWordApply {A : V ≃ₗ[ZMod 2] V} {w : List Nat}
       simp only [tvWordApply, List.foldl_cons]
     rw [e]
     refine ih (fun r' h => hw r' (List.mem_cons_of_mem _ h)) ?_
-    rw [tvArr_get hr, ← tvEquiv_decode hr, commute_apply hrA, hx]
+    rw [CFSG.SmithE.K.tvArr_get hr, ← tvEquiv_decode hr, commute_apply hrA, hx]
 
 theorem eq_one_of_commute
     (A : V ≃ₗ[ZMod 2] V) (hA : ∀ r ∈ c8Pts, Commute A (tvEquiv r))
     (hA0 : Commute A (tvEquiv 0)) (hA1 : Commute A (tvEquiv 1))
     (hfix : ∀ v ∈ C8, A v = v) : A = 1 := by
-  have h := rigidCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkRigid_eq
   simp only [chkRigid, Bool.and_eq_true, bne_iff_ne, ne_eq, List.all_eq_true, beq_iff_eq,
     List.mem_range, Bool.or_eq_true, Bool.not_eq_true', Array.contains_iff_mem, beq_iff_eq,
     Array.all_eq_true'] at h
@@ -273,7 +251,7 @@ theorem eq_one_of_commute
     · subst h1; exact ⟨by norm_num, hA1⟩
   have hAw0 : A (decode (rigW rigE0)) = decode (rigW rigE0) := by
     set c := SMG.code (A (decode rigE0)) with hc
-    have hcA : decode c = A (decode rigE0) := decode_code _
+    have hcA : decode c = A (decode rigE0) := GF2Type.SmithTypeE.L6.decode_code _
     have hc20 : c < 2 ^ 20 := SMG.code_lt _
     have hx20 : rigW c < 2 ^ 20 := rigW_lt hc20
     have hAw : A (decode (rigW rigE0)) = decode (rigW c) := by
@@ -282,8 +260,8 @@ theorem eq_one_of_commute
       intro s hs
       obtain ⟨hsP, hsw⟩ := hS s hs
       have hs693 := (commute_c8Pts hsP).1
-      rw [tvArr_get hs693, ← tvEquiv_decode_eq_iff hs693 hx20, ← hAw, ← commute_apply (hA s hsP)]
-      rw [tvArr_get hs693] at hsw
+      rw [CFSG.SmithE.K.tvArr_get hs693, ← tvEquiv_decode_eq_iff hs693 hx20, ← hAw, ← commute_apply (hA s hsP)]
+      rw [CFSG.SmithE.K.tvArr_get hs693] at hsw
       rw [(tvEquiv_decode_eq_iff hs693 (rigW_lt rigE0_lt)).mpr hsw]
     rcases hfixS c hc20 with (h1 | h1) | h1
     · exfalso

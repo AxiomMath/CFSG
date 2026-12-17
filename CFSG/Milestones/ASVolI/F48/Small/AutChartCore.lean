@@ -3,14 +3,14 @@ module
 public import CFSG.Milestones.ASVolI.F48.Id
 public import CFSG.GH74.KGroups.Generic6
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP1Emb
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Quasithin CFSG.Quasithin.H13.F431.U42Aut
-open CFSG.Quasithin.H13.F431.U42 (Y P45 Xs Xs_eq card_Xs lieModel_Y
-  isSimpleGroup_of_lieModel_PSU_four_two)
+open CFSG.Quasithin.H13.F431.U42 (Y P45 Xs Xs_eq card_Xs lieModel_Y)
 open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 QP45 exists_model)
 
 theorem burnsideF48s_autc_self_of_lie {X : Type} [Group X] [IsSimpleGroup X] {p : ℕ}
@@ -198,14 +198,14 @@ theorem burnsideF48s_autc_ext_equiv {E : Type} [Group E] [Finite E] {Gp : Subgro
     exact card_Xs
   have hcE : Nat.card E = 51840 := by
     have h1 : Nat.card E ≤ Nat.card Ah := Nat.card_le_card_of_injective ρ hρinj
-    rw [card_A] at h1
+    rw [RankThree.GF2n.Parrott.card_QA45] at h1
     have h2 := Subgroup.card_mul_index Gp
     rw [hcGp] at h2
     have h3 : Gp.index ≠ 1 := fun h => hGp (Subgroup.index_eq_one.1 h)
     have h4 : Gp.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     omega
   have hρbij : Function.Bijective ρ :=
-    hρinj.bijective_of_nat_card_le (le_of_eq (by rw [card_A, hcE]))
+    hρinj.bijective_of_nat_card_le (le_of_eq (by rw [RankThree.GF2n.Parrott.card_QA45, hcE]))
   refine ⟨MulEquiv.ofBijective ρ hρbij,
     (MulEquiv.subgroupCongr (Xs_eq.trans hMP.symm)).trans M.e.symm, fun y => ?_⟩
   apply Subtype.ext
@@ -228,7 +228,7 @@ theorem burnsideF48s_autc_chart_of {p : ℕ} [Fact p.Prime] {B P₁ P₂ : Subgr
     ∃ θ : Ah ≃* E, M₁ ⊓ M₂ = Bhat.map θ.toMonoidHom ∧
       ((M₁ = Phat₁.map θ.toMonoidHom ∧ M₂ = Phat₂.map θ.toMonoidHom) ∨
         (M₁ = Phat₂.map θ.toMonoidHom ∧ M₂ = Phat₁.map θ.toMonoidHom)) := by
-  have : IsSimpleGroup Y := isSimpleGroup_of_lieModel_PSU_four_two lieModel_Y
+  have : IsSimpleGroup Y := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four lieModel_Y
   obtain ⟨ρ, ε₀, hε₀⟩ := burnsideF48s_autc_ext_equiv e hcent hGp
   obtain ⟨g, hε⟩ := burnsideF48s_autc_identify ε₀ hX hP
   set ε : Y ≃* ↥Gp := ε₀.trans (MulAut.conj g) with hεdef

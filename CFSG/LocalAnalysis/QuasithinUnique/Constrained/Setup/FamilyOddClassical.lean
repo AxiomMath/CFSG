@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SectionRank.Induction
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.Adapters.LinearFieldTransport
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
 
 public section
 
@@ -36,11 +38,6 @@ open CFSG.Quasithin CFSG.SectionRank CFSG.Blueprint CFSG.Assembly.LowTwoRank
       ∀ B : Subgroup (MulAut W), B ≤ Subgroup.normalizer (Lb : Set (MulAut W)) → B ≠ ⊥ →
         IsElemAbelian2 B → Nat.card B * Nat.card (fixV B) < Nat.card W
 
-theorem statedClassicalModel_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {t : StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel G t n p f) :
-    StatedClassicalModel G' t n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
 theorem equiv_projectiveSL_of_model {S : Type} [Group S] {p : ℕ} [Fact p.Prime]
     (h : StatedClassicalModel S .PSL 2 p 1) : Nonempty (S ≃* projectiveSL 2 (ZMod p)) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
@@ -53,66 +50,6 @@ theorem equiv_projectiveSL_of_model {S : Type} [Group S] {p : ℕ} [Fact p.Prime
     (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv φ (Fin 2))).trans
     (p2Equiv (ZMod p)).symm)⟩
 
-theorem equiv_SL3_two_of_model_seven {S : Type} [Group S]
-    (h : StatedClassicalModel S .PSL 2 7 1) :
-    Nonempty (S ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
-
-theorem sectionData_of_irrSection {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v * v = 1)
-    {L A : Subgroup (MulAut V)} (hLq : CFSG.IsQuasisimple ↥L)
-    (hAN : A ≤ Subgroup.normalizer (L : Set (MulAut V))) (S : X1.IrrSection V L A) :
-    ∃ (W : Type) (_ : CommGroup W) (_ : Finite W) (Lb Ab : Subgroup (MulAut W)),
-      (∀ w : W, w * w = 1) ∧ CFSG.IsQuasisimple ↥Lb ∧ X1.IsIrrOn Lb ∧ Nonempty (CQ Lb ≃* CQ L) ∧
-      Ab ≤ Subgroup.normalizer (Lb : Set (MulAut W)) ∧ Ab ≠ ⊥ ∧ IsElemAbelian2 Ab ∧
-      IsQuadratic Ab ∧ Nat.card W ≤ Nat.card Ab * Nat.card (fixV Ab) := by
-  set ρ : ↥L →* MulAut S.W := S.τW.comp (Subgroup.inclusion le_sup_left) with hρ
-  refine ⟨S.W, S.commGroup, S.finite, ρ.range, (S.τW.comp (Subgroup.inclusion le_sup_right)).range,
-    ?_, S.lbar_quasisimple, ?_, ?_, ?_, S.abar_ne_bot, S.abar_elem, S.abar_quadratic,
-    S.abar_offender⟩
-  · intro w
-    obtain ⟨v, rfl⟩ := S.π_surjective w
-    rw [← map_mul]
-    have : v * v = 1 := Subtype.ext (hV v)
-    rw [this, map_one]
-  · refine ⟨S.nontrivial, fun U hU => S.irreducible U fun x hx u hu => ?_⟩
-    exact hU (S.τW x) ⟨⟨x, hx⟩, congrArg S.τW (Subtype.ext rfl)⟩ u hu
-  · have hsurj : Function.Surjective ρ.rangeRestrict := ρ.rangeRestrict_surjective
-    have hφ : ∃ k, ρ.rangeRestrict k ≠ 1 := by
-      obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 S.lbar_ne_bot
-      obtain ⟨k, hk⟩ := hsurj a
-      exact ⟨k, hk ▸ ha⟩
-    have hker := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hLq hφ
-    exact ⟨(CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hLq hsurj hker).symm⟩
-  · have key : ∀ a : ↥(L ⊔ A), (a : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) →
-        ∀ y ∈ ρ.range, S.τW a * y * (S.τW a)⁻¹ ∈ ρ.range := by
-      rintro a ha _ ⟨l, rfl⟩
-      have hl : (a : MulAut V) * (l : MulAut V) * (a : MulAut V)⁻¹ ∈ L :=
-        (Subgroup.mem_normalizer_iff.1 ha l).1 l.2
-      refine ⟨⟨_, hl⟩, ?_⟩
-      have h1 : Subgroup.inclusion (le_sup_left : L ≤ L ⊔ A)
-          ⟨(a : MulAut V) * (l : MulAut V) * (a : MulAut V)⁻¹, hl⟩ =
-          a * Subgroup.inclusion (le_sup_left : L ≤ L ⊔ A) l * a⁻¹ := Subtype.ext rfl
-      rw [hρ, MonoidHom.comp_apply, h1, map_mul, map_mul, map_inv]
-      rfl
-    rintro _ ⟨a, rfl⟩
-    have haN : ((Subgroup.inclusion (le_sup_right : A ≤ L ⊔ A) a : ↥(L ⊔ A)) : MulAut V) ∈
-        Subgroup.normalizer (L : Set (MulAut V)) := hAN a.2
-    have haN' : (((Subgroup.inclusion (le_sup_right : A ≤ L ⊔ A) a)⁻¹ : ↥(L ⊔ A)) : MulAut V) ∈
-        Subgroup.normalizer (L : Set (MulAut V)) := (Subgroup.normalizer _).inv_mem haN
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      exact key _ haN y hy
-    · intro hy
-      have := key _ haN' _ hy
-      rw [map_inv] at this
-      simpa [mul_assoc] using this
-
-theorem isSQTKCat_of_le_aux {G : Type} [Group G] [Finite G] {H L : Subgroup G} (hLH : L ≤ H)
-    (hH : IsSQTKCat ↥H) : IsSQTKCat ↥L :=
-  CFSG.SectionRank.IsSQTKCat.of_le hLH hH
-
 theorem oddClassicalSmall
     (hcat : CatalogStepHyp) (hlayer : ActorLayerProp)
     (hTrans : X1.ComponentTransferProp) (hSec : X1.IrreducibleSectionProp)
@@ -124,7 +61,7 @@ theorem oddClassicalSmall
   have hLH : L ≤ H := hL.1
   have hAL : ActorLayer V H T M := hlayer V H T M E hFF hns
   have hZodd : Odd (Nat.card (Subgroup.center ↥L)) := hAL.odd_card_center hL
-  have hSQTK_L : IsSQTKCat ↥L := isSQTKCat_of_le_aux hLH hSQTK
+  have hSQTK_L : IsSQTKCat ↥L := IsSQTKCat.of_le hLH hSQTK
   have hstep : CatalogStepConclusion ↥L := hcat ↥L hLq hSQTK_L hZodd
   have hSQT_S : CFSG.IsStronglyQuasithin (CQ L) := hstep.2 (Subgroup.center ↥L) le_rfl
   have hsqt : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.pRank q (⊤ : Subgroup (CQ L)) ≤ 2 := by
@@ -149,9 +86,9 @@ theorem oddClassicalSmall
   have hAL_ne : ⁅L, A⁆ ≠ ⊥ := by rw [hAcomm]; exact hLne
   obtain ⟨hAN, -, ⟨S⟩⟩ := hSec V hFF.elementary H L A hL hbest hAL_ne
   obtain ⟨W, _, _, Lb, Ab, hW1, hq, hirr, ⟨ψ⟩, hn, hne, hel, hquad, hoff⟩ :=
-    sectionData_of_irrSection hFF.elementary hLq hAN S
+    X1.exists_section_data hFF.elementary hLq hAN S
   have hperf : Group.IsPerfect ↥Lb := hq.1
-  have hmodb : StatedClassicalModel (CQ Lb) t n p f := statedClassicalModel_of_mulEquiv ψ.symm hmod
+  have hmodb : StatedClassicalModel (CQ Lb) t n p f := Open.StatedAPI.statedClassicalModel_of_mulEquiv ψ.symm hmod
   have hbig : ∀ q : ℕ, q ≠ 2 → q ≠ 3 → q.Prime → 5 ≤ q := by
     intro q hq2 hq3 hqp
     have h2 := hqp.two_le
@@ -176,7 +113,7 @@ theorem oddClassicalSmall
         · exact Or.inl ⟨rfl, rfl, rfl, rfl⟩
         · norm_num at hp
         · exfalso
-          obtain ⟨e⟩ := equiv_SL3_two_of_model_seven hmod
+          obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven hmod
           exact (hA78 V H T M E hFF hns L hL).2 3 le_rfl ⟨e⟩
         all_goals norm_num at hp
     ·

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TALinFrame
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -85,14 +86,6 @@ theorem exists_lift_of_diag_three (S : LinSetting p q₀ d k K ψ E) {P : GL (Fi
   have := congrArg Subtype.val (congrFun hy i)
   exact this
 
-theorem exists_not_mem_of_card {n : ℕ} (T : Finset (Fin n)) (hT : T.card < n) : ∃ x, x ∉ T := by
-  by_contra h
-  push Not at h
-  have : (Finset.univ : Finset (Fin n)) ⊆ T := fun x _ => h x
-  have := Finset.card_le_card this
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  omega
-
 theorem commute_of_comm_scalar (S : LinSetting p q₀ d k K ψ E) {g : GL (Fin d) k}
     (hg : ∀ x, S.IsLift x → g * x * g⁻¹ * x⁻¹ ∈ LargeEvenScalars (Fin d) k) {x : GL (Fin d) k}
     (hx : S.IsLift x) : g * x = x * g := by
@@ -165,7 +158,7 @@ theorem commute_of_comm_scalar (S : LinSetting p q₀ d k K ψ E) {g : GL (Fin d
         by_cases hi : i = a
         · subst hi; rw [Pi.mulSingle_eq_same (M := fun _ => kˣ), hω.pow_eq_one]
         · rw [Pi.mulSingle_eq_of_ne (M := fun _ => kˣ) hi, one_pow]
-      obtain ⟨b₂, hb₂⟩ := exists_not_mem_of_card ({a, b} : Finset (Fin d)) (by
+      obtain ⟨b₂, hb₂⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin d)) (by
         have := Finset.card_le_two (a := a) (b := b); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb₂
       have h1 : (Pi.mulSingle a ω : Fin d → kˣ) a = ω :=
@@ -179,10 +172,10 @@ theorem commute_of_comm_scalar (S : LinSetting p q₀ d k K ψ E) {g : GL (Fin d
       rw [Pi.mulSingle_eq_of_ne (M := fun _ => kˣ) hne] at ha'
       exact hω1 ha'.symm
     ·
-      obtain ⟨e, he⟩ := exists_not_mem_of_card ({a, b} : Finset (Fin d)) (by
+      obtain ⟨e, he⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin d)) (by
         have := Finset.card_le_two (a := a) (b := b); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he
-      obtain ⟨b₂, hb₂⟩ := exists_not_mem_of_card ({a, b, e} : Finset (Fin d)) (by
+      obtain ⟨b₂, hb₂⟩ := exists_notMem_of_card_lt ({a, b, e} : Finset (Fin d)) (by
         have := Finset.card_le_three (a := a) (b := b) (c := e); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb₂
       set s := NbrLangTypeA.torusVec a e ω with hs

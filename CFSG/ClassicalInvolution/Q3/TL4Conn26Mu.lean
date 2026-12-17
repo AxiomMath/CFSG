@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn278ANMu
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Quot
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Tri
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent2Quot
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -17,14 +20,12 @@ open CFSG.ClassicalInvolution.Disconnected (DEdgeless)
 
 variable {H : Type} [Group H] [Finite H] {Φ : Set (Subgroup H)}
 
-theorem z2_eq_of_ne_one : ∀ x y : Multiplicative (ZMod 2), x ≠ 1 → y ≠ 1 → x = y := by decide
-
 theorem exists_commuting_sylow_pair_gen (hΦ : HypOmegaGen Φ) {K J : Subgroup H} (hK : K ∈ Φ)
     (hJ : J ∈ omegaNbr Φ K) :
     ∃ (R T : Subgroup H) (S : Sylow 2 H), IsSylow2In R K ∧ IsSylow2In T J ∧
       R ≤ (S : Subgroup H) ∧ T ≤ (S : Subgroup H) ∧ Commutes R T := by
   obtain ⟨hJΦ, hne, T, hT, hTJ, hTN⟩ := hJ
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ hJΦ hT hTJ
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ hJΦ hT hTJ
   obtain ⟨R, hRK, hRfix⟩ := exists_sylow_normalized hTsyl.2.1 hTN
   have hRn : T ≤ Subgroup.normalizer (R : Set H) := fun w hw =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix w hw)
@@ -55,14 +56,14 @@ theorem dEdgeless_of_muIsoZ2_gen (hP : Q3CL.PartIHypG Φ) {W' : Subgroup H}
     let ρ : Rep Φ (conjSub g W') := ⟨K, R, r₀, hK, hRD, hRsyl, hr₀, hr₀W⟩
     let σ : Rep Φ (conjSub g W') := ⟨J, T, t₀, hJ.1, hTD, hTsyl, ht₀, ht₀W⟩
     have hne : T8.repElt ρ ≠ T8.repElt σ := fun e =>
-      hJ.2.1 ((repElt_eq_iff_gen c ρ σ).mp e).symm
+      hJ.2.1 ((Q3T8.Asc77.T8.repElt_eq_iff c ρ σ).mp e).symm
     obtain ⟨φ⟩ := hZ
     let e2 := (muGroupConjEquivGen hΦ g W').symm.trans φ
     have h1 : e2 (T8.repElt ρ) ≠ 1 := fun h =>
       muDelta_ne_one hgW (T8.repElt_mem ρ) (e2.injective (by rw [h, map_one]))
     have h2 : e2 (T8.repElt σ) ≠ 1 := fun h =>
       muDelta_ne_one hgW (T8.repElt_mem σ) (e2.injective (by rw [h, map_one]))
-    exact hne (e2.injective (z2_eq_of_ne_one _ _ h1 h2))
+    exact hne (e2.injective (eq_of_ne_one _ _ h1 h2))
   intro K hK J hJ hadj
   rcases hadj with h | h
   · exact key K hK J h
@@ -76,7 +77,7 @@ theorem muIsoZ2_of_unique_member_gen (hP : Q3CL.PartIHypG Φ) {W : Subgroup H}
   have hall : ∀ d ∈ muDelta Φ W, d = T8.repElt ρ₀ := by
     intro d hd
     obtain ⟨ρ, rfl⟩ := T8.exists_rep_of_mem_muDelta hd
-    exact (repElt_eq_iff_gen c ρ ρ₀).mpr (by rw [h ρ, h ρ₀])
+    exact (Q3T8.Asc77.T8.repElt_eq_iff c ρ ρ₀).mpr (by rw [h ρ, h ρ₀])
   have h2 : T8.repElt ρ₀ * T8.repElt ρ₀ = 1 :=
     Q3T8.Asc77.Thompson.muDelta_mul_self hP.hyp hW (T8.repElt_mem _)
   have h1 : T8.repElt ρ₀ ≠ 1 := muDelta_ne_one hW (T8.repElt_mem _)
@@ -97,7 +98,7 @@ theorem eq_image_of_mem_USet_le_sylow_gen {Λ : Set (Subgroup H)} (hΛ : HypOmeg
   set N := classicalInvolutionOddCore H with hNdef
   have hN : Odd (Nat.card N) := CFSG.ComponentClassification.OddCore.odd_card H
   obtain ⟨J, hJ, rfl⟩ := hM
-  obtain ⟨U, hU, hUJ, hUmap⟩ := Q3T7.exists_lift_USet3 hΦ hN hJ hUb hUbM
+  obtain ⟨U, hU, hUJ, hUmap⟩ := C25J.exists_lift_USet_gen hΦ hN hJ hUb hUbM
   have hUSN : U ≤ (S : Subgroup H) ⊔ N := by
     intro u hu
     have h1 : QuotientGroup.mk' N u ∈ (S : Subgroup H).map (QuotientGroup.mk' N) :=
@@ -153,21 +154,5 @@ theorem exists_muIsoZ2_of_sylow_gen {Λ : Set (Subgroup H)} (hΛ : HypOmegaGen �
     hcard
   have hV := hη.1 h611
   exact eq_image_of_mem_USet_le_sylow_gen hΛ hΦ S J₀ hK1 ρ.hK hV.1 inf_le_left (hS' ▸ hV.2)
-
-theorem exists_rep_of_involution_mem_gen {W : Subgroup H} (c : Q3CL.Thompson.Ctx Φ W)
-    (hcl : Q3CL.ClassicalClause Φ) {J : Subgroup H} (hJ : J ∈ Φ) {t : H}
-    (ht : IsUniqueInvolution J t) (htW : t ∈ W) : ∃ ρ : Rep Φ W, ρ.K = J := by
-  have hW2 : IsPGroup 2 W := isPGroup_of_mem_WSet c.hW
-  have hWC : W ≤ Subgroup.centralizer ({t} : Set H) := fun w hw =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (c.comm_W w hw t htW)
-  obtain ⟨T, hT, hWT⟩ := IsSylow2In.exists_ge hW2 hWC
-  have hR : IsSylow2In (T ⊓ J) J :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (hcl.isSubnormal_of_uniqueInvolution hJ ht)
-  obtain ⟨S, hTS⟩ := hT.2.1.exists_le_sylow
-  have hRD : T ⊓ J ∈ DSet Φ W :=
-    Q3CL.Thompson.mem_DSet_of_le_sylow c.hΩ c.hW (hWT.trans hTS) (mem_RSet_of_isSylow2In hJ hR)
-      (inf_le_left.trans hTS)
-  obtain ⟨r₀, hr₀, hr₀W⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D c.hΩ c.hW hRD
-  exact ⟨⟨J, T ⊓ J, r₀, hJ, hRD, hR, hr₀, hr₀W⟩, rfl⟩
 
 end CFSG.ClassicalInvolution.Q3.TL4

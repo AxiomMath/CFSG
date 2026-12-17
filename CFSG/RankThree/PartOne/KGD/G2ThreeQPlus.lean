@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KGD.G2Abstract
 public import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusLocalCore
 public import CFSG.LieType.Ree.ExceptionalAutomorphismData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem solvable_normal_qplus (K : Type) [Field K] [Finite K]
       Subgroup.range_subtype]
   have hmapF : (centralizer ({x} : Set (adjointGroup .G2 K))).map F =
       conjEntrywiseImage K g ⊓ centralizer {rootDiagUnit .G2 a} := by
-    rw [map_centralizer_singleton_of_injective F hF x, hFrange, ← ha]
+    rw [map_centralizer_single F hF x, hFrange, ← ha]
   have hTa : rootDiagUnit .G2 a ∈ torusGroup .G2 K₂ ⊓ conjEntrywiseImage K g := ha ▸ hFT
   have hao : orderOf (rootDiagUnit .G2 a) = p := by
     rw [ha, orderOf_injective F hF, hxp]

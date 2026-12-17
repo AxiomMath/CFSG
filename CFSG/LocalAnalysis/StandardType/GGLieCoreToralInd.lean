@@ -33,7 +33,7 @@ open CFSG.Open (IsElemAbelian)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 open CFSG.HardMathSupport.Timmesfeld.Torality (familyChar kernelRoots_familyChar
   mem_familyStabilizerSubgroup)
-open CFSG.HardMathSupport.Timmesfeld.CrossChar (conj_pow_eq_one' rootDiagUnit_pow')
+open CFSG.HardMathSupport.Timmesfeld.CrossChar (conj_pow_eq_one')
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest3
   (exists_conj_le_monomial_familyCentralizer_bar
     exists_conj_mem_torusGroup_of_mem_monomial_familyCentralizer)
@@ -57,7 +57,7 @@ private theorem lieInd_exists_family
     exists_rootDiagUnit_eq_of_mem_torusGroup (hCS y.1 y.2)
   refine ⟨aS, haS, fun y j => ?_⟩
   have h : rootDiagUnit τ (aS y ^ p) = rootDiagUnit τ 1 := by
-    rw [rootDiagUnit_pow', rootDiagUnit_one, ← haS y, conj_pow_eq_one' C (hexp _ y.1.2)]
+    rw [SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← haS y, conj_pow_eq_one' C (hexp _ y.1.2)]
   simpa using congrFun (rootDiagUnit_injective h) j
 
 private theorem lieInd_exists_conj_mem_torusGroup

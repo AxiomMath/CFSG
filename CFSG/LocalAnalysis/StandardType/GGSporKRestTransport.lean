@@ -108,7 +108,7 @@ theorem SporKRestFi22Exc.of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K â
   have hCtrl : SporKRestControls (E'.comap e.toMonoidHom) (Y'.comap e.toMonoidHom) :=
     ggSporKRestL11s_controls_comap e hCtrl'
   have hcomp : IsComponentOf (C'.comap e.toMonoidHom) (Y'.comap e.toMonoidHom) := by
-    have hc := isComponentOf_map_mulEquiv' e.symm hcomp'
+    have hc := gk1_isComponentOf_map_mulEquiv e.symm hcomp'
     rw [ggSporKRestL11s_comap_eq_map_symm e C', ggSporKRestL11s_comap_eq_map_symm e Y']
     exact hc
   have hLie : LieModel

@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.FOCD.PRank
 public import CFSG.RankThree.PartOne.FOCD.ExcFinite
 import CFSG.RankThree.PartOne.K128.G2Syl
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -15,7 +16,6 @@ namespace CFSG.RankThree.PartOne.FOCD
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.FOC
-open CFSG.QuasithinUnique.Id2519 (isSimpleGroup_adjointGroup_g2)
 
 open TauCeti (PrimePower)
 
@@ -61,7 +61,7 @@ theorem innerCompN_G2_even (hp : p.Prime) (hp5 : 5 ≤ p) (hK : Nat.card K = 2 ^
     rw [hK]
     calc 3 ≤ 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have := isSimpleGroup_adjointGroup_g2 hk3
+  have := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk3
   exact innerCompN_of_rank hp (pRankLeTwo_G2_even hp hp5 hK (by omega))
     fun b hb1 hbp E hE => compGoodAt_G2_even hp hp5 hK (by omega) b hb1 hbp E hE
 

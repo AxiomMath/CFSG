@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Transport
 import CFSG.GH74.Orders.LieType
 import CFSG.LieType.Simplicity.Classical
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,37 +14,16 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 open CFSG.Open (StatedLieTag ordA ordTwistedA ordBC ordD ordTwistedD)
 
-private theorem exists_noncomm_of_simple_of_four_dvd {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup G] (h : 2 ^ 2 ∣ Nat.card G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative G := ⟨⟨fun a b => hcon a b⟩⟩
-  have hprime : (Nat.card G).Prime := Group.is_simple_iff_prime_card.mp inferInstance
-  have hpd : 2 ∣ Nat.card G := (dvd_pow_self 2 (by norm_num)).trans h
-  rcases (Nat.dvd_prime hprime).1 hpd with h1 | h1
-  · exact one_lt_two.ne' h1
-  · rw [← h1] at h
-    have h2 := Nat.le_of_dvd (by norm_num : 0 < 2) h
-    omega
-
-private theorem center_eq_bot_of_simple' {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (mem_center_iff.mp (h ▸ mem_top b) a)
-
 private theorem simple_centerless_of_lieModel {Y : Type} [Group Y] {t : StatedLieTag}
     {n p f : ℕ} (hn : n ≠ 0) (h : LieModel Y t n p f) (h4 : 4 ∣ Nat.card Y) :
     IsSimpleGroup Y ∧ center Y = ⊥ := by
   obtain ⟨hfin, -, hsimp⟩ :=
     CFSG.LieType.Simplicity.fam_classical_converse Y
-      ⟨t, n, p, f, GH74.statedClassicalModel_of_lieModel hn h⟩
+      ⟨t, n, p, f, LieModel.statedClassicalModel_of_ne_zero hn h⟩
   have : Finite Y := hfin
   have : IsSimpleGroup Y := hsimp
   refine ⟨hsimp, ?_⟩
-  exact center_eq_bot_of_simple'
+  exact center_eq_bot_of_nonabelian
     (exists_noncomm_of_simple_of_four_dvd (by simpa using h4))
 
 theorem l34g_simpleFStar_of_mulEquiv {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z)
@@ -81,21 +61,21 @@ theorem l34g_simple_of_simpleFStar {Y : Type} [Group Y] [Finite Y] (h : SimpleFS
     · have hcard : Nat.card Y = ordBC 3 (3 ^ 1) :=
         (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Y) (t := .POmegaOdd)
           (n := 3) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := Y) (t := .POmegaOdd) (n := 3) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := Y) (t := .POmegaOdd) (n := 3) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.1 rfl
       have h4 : 4 ∣ Nat.card Y := by rw [hcard]; decide
       exact simple_centerless_of_lieModel (hn := by norm_num) h h4
     · have hcard : Nat.card Y = ordD 4 (3 ^ 1) :=
         (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Y) (t := .POmegaPlus)
           (n := 4) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := Y) (t := .POmegaPlus) (n := 4) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := Y) (t := .POmegaPlus) (n := 4) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.2.1 rfl
       have h4 : 4 ∣ Nat.card Y := by rw [hcard]; decide
       exact simple_centerless_of_lieModel (hn := by norm_num) h h4
     · have hcard : Nat.card Y = ordTwistedD 4 (3 ^ 1) :=
         (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Y) (t := .POmegaMinus)
           (n := 4) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := Y) (t := .POmegaMinus) (n := 4) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := Y) (t := .POmegaMinus) (n := 4) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.2.2 rfl
       have h4 : 4 ∣ Nat.card Y := by rw [hcard]; decide
       exact simple_centerless_of_lieModel (hn := by norm_num) h h4

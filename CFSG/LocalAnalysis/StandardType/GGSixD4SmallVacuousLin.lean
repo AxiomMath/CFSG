@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmMain
 public import CFSG.LieType.BorelTits.Flag
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -91,9 +93,6 @@ theorem pr_apply_of_mem [Fact p.Prime] (F : Frame Q p A r) (i : Fin r) {u : V}
     (hu : u ∈ F.U i) : pr F i u = u := by
   rw [pr_apply, nrm_eq_zero F i hu, add_zero]
 
-theorem add_self_charTwo [CharP K 2] (u : V) : u + u = 0 := by
-  rw [← two_smul K u, CharTwo.two_eq_zero, zero_smul]
-
 theorem two_mul_nsmul_charTwo [CharP K 2] (u : V) (n : ℕ) : (2 * n) • u = 0 := by
   induction n with
   | zero => simp
@@ -172,7 +171,7 @@ theorem iSup_eq_top (F : Frame Q p A r) (hV : finrank K V ≤ 8) (hr : 4 ≤ r) 
 
 theorem finrank_piece_eq_two (F : Frame Q p A r) (hV : finrank K V ≤ 8) (hr : 4 ≤ r) (i : Fin r) :
     finrank K (F.U i) = 2 := by
-  obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1, h2, h3⟩ := exists_three_ne hr i
+  obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1, h2, h3⟩ := exists_three_ne_of_four_le hr i
   have h := finrank_four_le F (Ne.symm h1) (Ne.symm h2) (Ne.symm h3) h12 h13 h23
   have h8 := Submodule.finrank_le (F.U i ⊔ F.U i₁ ⊔ F.U i₂ ⊔ F.U i₃)
   have := F.two_le_finrank i

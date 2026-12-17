@@ -191,17 +191,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.La
 open CFSG.Quasithin.H.L3Nine (HMod)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem isElemAbelian_comap_of_injective {M N : Type*} [Group M] [Group N] {f : M →* N}
-    (hf : Function.Injective f) {E : Subgroup N} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    CFSG.Open.IsElemAbelian 2 (E.comap f) := by
-  obtain ⟨hc, hx⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx' => hf (by rw [map_pow, map_one]; exact hx _ hx')⟩
-  apply Subtype.ext
-  apply hf
-  have h1 := hc.is_comm.comm ⟨f a, a.2⟩ ⟨f b, b.2⟩
-  have h2 := congrArg Subtype.val h1
-  simpa [map_mul] using h2
-
 theorem mem_normalizer_of_qhatOf_le_two
     {V : Type} [CommGroup V]
     [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (hHyp : B4Hyp G L)
@@ -260,7 +249,7 @@ theorem mem_normalizer_of_qhatOf_le_two
     rw [inv_inv] at h1
     exact h1.symm
   have hQS' : Q.comap e' ≤ S.comap e' := Subgroup.comap_mono hQS
-  have hQ' : CFSG.Open.IsElemAbelian 2 (Q.comap e') := isElemAbelian_comap_of_injective he'i hQ
+  have hQ' : CFSG.Open.IsElemAbelian 2 (Q.comap e') := ASVolI.burnsideF429_isElemAbelian_comap he'i hQ
   have hQc' : Nat.card (Q.comap e') = 16 := by
     rw [← hQc]
     conv_rhs => rw [← hmapcomap Q hQL]

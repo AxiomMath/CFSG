@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpModel
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -96,11 +100,6 @@ theorem fieldAutR_eq_one_of_mem [CharP K 2] [NeZero m] {σ : K ≃+* K}
     ⟨⟨y, hy⟩, σ, rfl⟩
   exact Subgroup.mem_bot.mp ((AutPSp.inn_inf_compl (n := m) (K := K)).le hmem)
 
-theorem mulAut_mul_conj {G : Type*} [Group G] (ψ : MulAut G) (y : G) :
-    ψ * MulAut.conj y = MulAut.conj (ψ y) * ψ := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem exists_conj_mul_fieldAutR_pow (s : LargeEvenProj (LargeEvenSpGroup K m)) (σ : K ≃+* K)
     (n : ℕ) : ∃ s' : LargeEvenProj (LargeEvenSpGroup K m),
       (MulAut.conj s * fieldAutR m σ) ^ n = MulAut.conj s' * fieldAutR m (σ ^ n) := by
@@ -111,7 +110,7 @@ theorem exists_conj_mul_fieldAutR_pow (s : LargeEvenProj (LargeEvenSpGroup K m))
     refine ⟨s' * fieldAutR m (σ ^ n) s, ?_⟩
     rw [pow_succ (MulAut.conj s * fieldAutR m σ) n, hs', pow_succ σ n, fieldAutR_mul, map_mul,
       mul_assoc (MulAut.conj s'), ← mul_assoc (fieldAutR m (σ ^ n)) (MulAut.conj s),
-      mulAut_mul_conj]
+      aut_mul_conj]
     simp only [mul_assoc]
 
 section Aut
@@ -206,7 +205,7 @@ theorem eq_of_pairedUnits_eq [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2) (hζo : o
       exact mul_inv_cancel t
     have h4 := congrArg Multiplicative.toAdd ((zmodPowHom_eq_one_iff hζ hζo).mp h3)
     simp only [toAdd_ofAdd, toAdd_one] at h4
-    exact SpCoord.coord_two_ne_zero hp hp2 h4
+    exact two_ne_zero_zmod hp hp2 h4
   rcases x with a | a <;> rcases y with b | b
   · by_cases hba : b = a
     · rw [hba]
@@ -297,7 +296,7 @@ theorem ggInnerDiagBound_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Pri
   intro Eb Eh hEbI hEbA hr h3 hle hEhA _ _
   have : NeZero m := ⟨by omega⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hinj := mulAut_conj_injective (center_spProj_eq_bot (K := K) (m := m))
+  have hinj := conj_injective_of_center_bot (center_spProj_eq_bot (K := K) (m := m))
   set E : Subgroup (LargeEvenProj (LargeEvenSpGroup K m)) := Eb.comap MulAut.conj with hEdef
   have hEab : IsElemAbelian p E := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hinj ?_)⟩⟩, fun e he => hinj ?_⟩
@@ -319,7 +318,7 @@ theorem ggInnerDiagBound_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Pri
     exact h3
   have hEm : Nat.card E ≤ p ^ m := card_le_of_isElemAbelian_spProj hp hp2 hpq hEab
   have hm3 : 3 ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).mp (h3E.trans hEm)
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpq
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq
   have hζ : ζ ^ p = 1 := by
     rw [← hζo]
     exact pow_orderOf_eq_one ζ

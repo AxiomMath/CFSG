@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77WBridgeSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem card_inf_X : Nat.card ↥(Sy ⊓ X) = 2 ^ 9 := by
   rw [(S.isSylowOf_inf_X hSy).card_eq, S.card_X]
   have hO : 0 < Nat.card O := Nat.card_pos
   have hodd : ¬ 2 ∣ Nat.card O := S.O_odd.not_two_dvd_nat
-  rw [Nat.factorization_mul hO.ne' (pow_ne_zero 9 two_ne_zero), Finsupp.add_apply,
+  rw [Nat.factorization_mul hO.ne' (pow_ne_zero 9 two_ne_zero), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, zero_add]
 
@@ -76,7 +77,7 @@ theorem exists_cent_t : ∀ s ∈ Sy, ∃ y ∈ Sy ⊓ X, y⁻¹ * s ∈ central
   have hyN : y ∈ normalizer ((W ⊔ zpowers t : Subgroup G) : Set G) :=
     S.X_le (Subgroup.mem_inf.mp hy).2
   have he : y * t * y⁻¹ ∈ W ⊔ zpowers t :=
-    (Subgroup.mem_normalizer_iff.mp hyN t).mp (mem_sup_right (mem_zpowers t))
+    (Subgroup.mem_normalizer_iff.mp hyN t).mp (Subgroup.mem_sup_right (mem_zpowers t))
   have h1 : y * t * y⁻¹ = t * w := by
     rw [← hpt]
     calc y * t * y⁻¹ = (o * (y * t * y⁻¹)) * o⁻¹ := by
@@ -104,7 +105,7 @@ theorem isSylowOf_inf_Wt : IsSylowOf 2 (Sy ⊓ Wt) Wt := by
 theorem card_inf_Wt : Nat.card ↥(Sy ⊓ Wt) = 2 ^ 8 := by
   rw [(S.isSylowOf_inf_Wt hSy hWt).card_eq, hWt.card,
     Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero 8 two_ne_zero),
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply, Finsupp.single_eq_same,
+    Nat.Prime.factorization_pow Nat.prime_two, add_apply, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd S.O_odd.not_two_dvd_nat, zero_add]
 
 omit hWt in
@@ -114,7 +115,7 @@ theorem disjoint_O_inf_Wt : Disjoint O (Sy ⊓ Wt) :=
 theorem elem_inf_Wt : IsElemAbelian 2 (Sy ⊓ Wt) := by
   have hd : ∀ {x : G}, x ∈ O → x ∈ Sy ⊓ Wt → x = 1 :=
     Subgroup.disjoint_def.mp (S.disjoint_O_inf_Wt hSy)
-  refine L34.isElemAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
   · have h1 : x * y * x⁻¹ * y⁻¹ = 1 :=
       hd (hWt.comm x (Subgroup.mem_inf.mp hx).2 y (Subgroup.mem_inf.mp hy).2)
         (mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy))
@@ -241,9 +242,9 @@ theorem card_fix_inf_Wt (F : ActionFacts A W) :
   intro s hs hsW₂
   have hSyN : Sy ≤ normalizer ((W ⊔ zpowers t : Subgroup G) : Set G) := hSy.le
   have hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    L34.comm_of_isElemAbelian S.W_elem ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm S.W_elem ha hb
   have hW₂ab : ∀ a ∈ Sy ⊓ Wt, ∀ b ∈ Sy ⊓ Wt, a * b = b * a := fun a ha b hb =>
-    L34.comm_of_isElemAbelian (S.elem_inf_Wt hSy hWt) ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm (S.elem_inf_Wt hSy hWt) ha hb
   have hWW₂ : W ≤ Sy ⊓ Wt := S.W_le_inf_Wt hSy hWt
   obtain ⟨y, hy, hx⟩ := S.exists_cent_t hSy s hs
   obtain ⟨x, hxdef⟩ : ∃ x, x = y⁻¹ * s := ⟨_, rfl⟩
@@ -345,11 +346,11 @@ theorem relIndex_centralizer_le_four (F : ActionFacts A W) :
       exact (mul_inv_eq_iff_eq_mul.mp (S.X_cent y hy.2 w hw)).symm
     have hs : y⁻¹ * b ∈ E' :=
       ⟨⟨Sy.mul_mem (Sy.inv_mem hy.1) (hB hb), hyb⟩,
-        mul_mem (mem_sup_right (inv_mem hyK)) (mem_sup_left hb)⟩
+        mul_mem (Subgroup.mem_sup_right (inv_mem hyK)) (Subgroup.mem_sup_left hb)⟩
     have hb' : b = y * (y⁻¹ * b) := by group
     rw [hb']
-    exact mul_mem (mem_sup_right hyK) (mem_sup_left hs)
-  exact (relIndex_le_of_le_sup (hE'W.trans (normalizer_le_normalizer_centralizer_W W)) hBE).trans
+    exact mul_mem (Subgroup.mem_sup_right hyK) (Subgroup.mem_sup_left hs)
+  exact (relIndex_le_of_le_sup (hE'W.trans (normalizer_le_normalizer_CE W)) hBE).trans
     hrel
 
 theorem relIndex_inf_Wt (F : ActionFacts A W) :

@@ -26,7 +26,7 @@ theorem burnsideF429a_congr_one {ι : Type} [Fintype ι] [DecidableEq ι]
     rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', dotProduct_mulVec, ← mulVec_transpose,
       hM, dotProduct_comm]⟩
   have hBnd : (Matrix.toBilin' M).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero hdet)
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero hdet)
   obtain ⟨v, hv⟩ := halt
   obtain ⟨b, hb⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.exists_orthonormal_basis_of_charTwo hsq
@@ -56,7 +56,7 @@ theorem burnsideF429a_congr_hyp {M : Matrix Ix Ix F} (hdet : M.det ≠ 0)
     rw [Matrix.toBilin'_apply']
     exact halt v
   have hBnd : (Matrix.toBilin' M).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero hdet)
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero hdet)
   obtain ⟨m, b, hd, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis _ hBalt hBnd
   have hm : m = 2 := by
@@ -149,18 +149,6 @@ theorem burnsideF429a_U4_orderOf_barEquiv : orderOf (barEquiv h) = 2 := by
     apply hc
     rw [← barEquiv_apply, h1]
     rfl
-
-theorem burnsideF429a_U4_exists_trace_one : ∃ θ : K, θ + h.bar θ = 1 := by
-  have := h.charP
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  have hd : c + h.bar c ≠ 0 := by
-    intro h0
-    apply hc
-    have e : h.bar c = -c := eq_neg_of_add_eq_zero_right h0
-    rw [e, CharTwo.neg_eq]
-  have hdb : h.bar (c + h.bar c) = c + h.bar c := by rw [map_add, h.bar_bar, add_comm]
-  refine ⟨c / (c + h.bar c), ?_⟩
-  rw [map_div₀, hdb, ← add_div, div_self hd]
 
 theorem burnsideF429a_U4_ref {θ : K} (hθ : θ + h.bar θ = 1) :
     (((1 : Matrix Ix Ix K) + single ie1 if1 θ).map h.bar)ᵀ *

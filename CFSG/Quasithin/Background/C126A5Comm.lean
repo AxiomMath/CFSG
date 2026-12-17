@@ -12,15 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.C1 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_evenWeight_three : Nat.card (Multiplicative (evenWeight 3)) = 4 := by
-  have h1 : Nat.card (evenWeight 3) = Nat.card {x : Fin 3 → ZMod 2 // ∑ i, x i = 0} :=
-    Nat.card_congr (Equiv.refl _)
-  have h2 : Nat.card {x : Fin 3 → ZMod 2 // ∑ i, x i = 0} = 4 := by
-    rw [Nat.card_eq_fintype_card]
-    decide
-  rw [← h2, ← h1]
-  exact Nat.card_congr (Equiv.refl _)
-
 theorem norm_comm_eq_one {x q : G} (hx : x ^ 3 = 1) :
     (x * (x * (x * q * x⁻¹ * q⁻¹) * x⁻¹) * x⁻¹) * (x * (x * q * x⁻¹ * q⁻¹) * x⁻¹) *
       (x * q * x⁻¹ * q⁻¹) = 1 := by
@@ -106,7 +97,7 @@ theorem blockU_le' (Y : Subgroup G) : blockU Y ≤ Y := by
   unfold blockU
   rw [Subgroup.commutator_le]
   intro a ha b hb
-  have ha' : a ∈ Y := blockQ_le Y ha
+  have ha' : a ∈ Y := Setup.Campbell.blockQ_le_self Y ha
   exact Y.mul_mem (Y.mul_mem (Y.mul_mem ha' hb) (Y.inv_mem ha')) (Y.inv_mem hb)
 
 theorem ncard_commutators_le {Y : Subgroup G} {x : G} (hx : x ∈ Y) (hA3 : IsAltType Y 3) :
@@ -140,7 +131,7 @@ theorem ncard_commutators_le {Y : Subgroup G} {x : G} (hx : x ∈ Y) (hA3 : IsAl
   calc _ ≤ (g '' Set.univ).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
     _ ≤ (Set.univ : Set (Multiplicative (evenWeight 3))).ncard :=
         Set.ncard_image_le (Set.toFinite _)
-    _ = 4 := by rw [Set.ncard_univ, card_evenWeight_three]
+    _ = 4 := by rw [Set.ncard_univ, C116Two.alt3_card_mult]
 
 theorem exists_comm_V {Y Q V : Subgroup G} {x : G} (hY : IsShort2 Y) (hA3 : IsAltType Y 3)
     (hx : x ∈ Y) (hx3 : orderOf x = 3) (hQY : ∀ q ∈ Q, ∀ y ∈ Y, q * y * q⁻¹ ∈ Y)

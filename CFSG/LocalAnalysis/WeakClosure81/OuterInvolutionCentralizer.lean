@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem sigmaFacts_of_fixed_perfect_model
     (le_inf hLnorm Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hcommnorm : Subgroup.centralizer ({b} : Set G) ≤
       Subgroup.normalizer ((⁅C, C⁆ : Subgroup G) : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _
+    normalizes_commutator_pair _
       C C hCnorm hCnorm
   have hNGnorm : Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (NG : Set G) := by
     rw [hNG_eq_comm]

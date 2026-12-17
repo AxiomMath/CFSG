@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S2SpB1
 public import CFSG.LargeExtraspecial.S2SpC
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -215,7 +216,7 @@ theorem mapsRad_polar_eq_zero (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nonde
   have hne' : a' ≠ b' := by
     rintro rfl
     exact hne (eq_of_mapsRad hf hnd hF haF hbF ha0 hb0 h1 h2)
-  refine ⟨hne', (zmod2_eq_zero_or_eq_one _).resolve_right fun h => ?_⟩
+  refine ⟨hne', (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right fun h => ?_⟩
   have := (hα.mapsRad_inf_eq_bot_iff h1 h2).mpr
     ((spRadFix_inf_eq_bot_iff hf hnd ha'F hb'F ha'0 hb'0 hne').mpr h)
   rw [spRadFix_inf_eq_bot_iff hf hnd haF hbF ha0 hb0 hne, hab] at this

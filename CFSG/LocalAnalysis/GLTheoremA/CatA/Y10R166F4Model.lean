@@ -16,6 +16,7 @@ public import CFSG.Assembly.LargeEvenGLABridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.SplitCore
 public import CFSG.Assembly.OpenBridges
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ section Certs
 
 theorem hasLabel_c3Levi {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     (_hn : 1 ≤ n) : HasLabel ↥(C3Levi F) (· = ⟨.B, 3, n⟩) := by
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hmodel : CFSG.Blueprint.LieModel ↥(C3Levi F) .PSp 3 2 n := lieModel_C3Levi hF
   have hSC : StatedClassicalModel ↥(C3Levi F) .PSp 3 2 n :=
     hmodel.statedClassicalModel (by decide : StatedLieTag.PSp ∈ classicalTags)
@@ -38,7 +39,7 @@ theorem hasLabel_c3Levi {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card
   let eZ : ↥(C3Levi F) ⧸ Subgroup.center ↥(C3Levi F) ≃* ↥(C3Levi F) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact hasLabel_of_statedClassicalModel_PSp (isQuasisimple_C3Levi (K := F))
-    (CFSG.CGT.Timmesfeld75.statedClassicalModel_of_mulEquiv eZ.symm hSC)
+    (StatedAPI.statedClassicalModel_of_mulEquiv eZ.symm hSC)
 
 theorem hasLabel_adjointGroup_F4 {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) :

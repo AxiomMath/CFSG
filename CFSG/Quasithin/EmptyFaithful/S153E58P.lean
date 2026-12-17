@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F9Dual
 public import CFSG.Quasithin.EmptyFaithful.S153E57F
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,26 +18,6 @@ open S153E57
 section Pairing
 
 variable {G : Type} [Group G]
-
-open scoped Classical in
-theorem ite_mul_of_card_two {Z : Subgroup G} (hZ : Nat.card ↥Z = 2) {a b : G} (ha : a ∈ Z) (hb : b ∈ Z) :
-    (if a * b = 1 then (0 : ZMod 2) else 1) = (if a = 1 then 0 else 1) + (if b = 1 then 0 else 1) := by
-  by_cases ha1 : a = 1
-  · simp [ha1]
-  by_cases hb1 : b = 1
-  · simp [hb1]
-  have hab : a = b := by
-    obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥Z)).1 hZ
-    have h1 : (⟨a, ha⟩ : ↥Z) = y := hy _ (fun h => ha1 (congrArg Subtype.val h))
-    have h2 : (⟨b, hb⟩ : ↥Z) = y := hy _ (fun h => hb1 (congrArg Subtype.val h))
-    exact congrArg Subtype.val (h1.trans h2.symm)
-  have hsq : a * a = 1 := by
-    have h := pow_card_eq_one' (G := ↥Z) (x := ⟨a, ha⟩)
-    rw [hZ, pow_two] at h
-    exact congrArg Subtype.val h
-  rw [← hab]
-  simp [ha1, hsq]
-  decide
 
 open scoped Classical in
 theorem ite_congr_eq {c c' : G} (h : c = c') :
@@ -76,17 +57,6 @@ theorem comm153_mul_right (cx : Ctx15350 T Mc M V₁ V₂ t) {x u₁ u₂ : G} (
   unfold comm153
   simp only [commutatorElement_def]
   exact (ite_congr_eq e).trans (ite_mul_of_card_two (Z_card cx) m₁ m₂)
-
-omit [Finite G] in
-theorem comm153_symm (u v : G) : comm153 u v = comm153 v u := by
-  unfold comm153
-  have h : ⁅u, v⁆ = 1 ↔ ⁅v, u⁆ = 1 := by
-    rw [← commutatorElement_inv, inv_eq_one]
-  by_cases hc : ⁅u, v⁆ = 1
-  · have h' : ⁅v, u⁆ = 1 := h.1 hc
-    simp [hc, h']
-  · have h' : ¬ ⁅v, u⁆ = 1 := fun h' => hc (h.2 h')
-    simp [hc, h']
 
 theorem comm153_conj (cx : Ctx15350 T Mc M V₁ V₂ t) {k u v : G} (hk : k ∈ Mc) (hu : u ∈ UH153 T M V₁ Mc)
     (hv : v ∈ UH153 T M V₁ Mc) : comm153 (k * u * k⁻¹) (k * v * k⁻¹) = comm153 u v := by
@@ -175,7 +145,7 @@ theorem bilU_symm (cx : Ctx15350 T Mc M V₁ V₂ t)
   obtain ⟨u, rfl⟩ := piU_surjective cx a
   obtain ⟨v, rfl⟩ := piU_surjective cx b
   rw [bilU_piU, bilU_piU]
-  exact comm153_symm _ _
+  exact S153E56p.comm153_symm _ _
 
 theorem bilU_inv (cx : Ctx15350 T Mc M V₁ V₂ t) {h : MulAut ↥(tildeOf (quasithinOmegaOneCenter T)
     (UH153 T M V₁ Mc))} (hh : h ∈ HStar153 T M V₁ Mc)

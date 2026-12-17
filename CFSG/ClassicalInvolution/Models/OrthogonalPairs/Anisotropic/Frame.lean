@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Root
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Generation
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+import CFSG.Mathlib.Algebra.Algebra.Field
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
 
 public section
 
@@ -14,15 +16,6 @@ open scoped MatrixGroups
 
 variable {K K' V : Type} [Field K] [Field K'] [Algebra K K'] {σ : K' ≃+* K'} [AddCommGroup V]
   [Module K V] {Q : QuadraticForm K V}
-
-theorem Aniso.two_ne_zero_of (h2 : (2 : K) ≠ 0) : (2 : K') ≠ 0 := by
-  intro h
-  apply h2
-  apply (algebraMap K K').injective
-  rw [map_ofNat, h, map_zero]
-
-theorem Aniso.sigma_inv_two (σ : K' ≃+* K') : σ ((2 : K')⁻¹) = (2 : K')⁻¹ := by
-  rw [map_inv₀, map_ofNat]
 
 namespace QuadExt
 
@@ -74,21 +67,21 @@ theorem hyp_polar_e₁_f₁ :
   apply (algebraMap K K').injective
   have h := D.polar_incl_smul E.isUnitary.invol 1 (2 : K')⁻¹ P.a P.b
   rw [one_smul] at h
-  rw [h, P.herm_ab, map_one σ, one_mul, mul_one, Aniso.sigma_inv_two,
+  rw [h, P.herm_ab, map_one σ, one_mul, mul_one, map_inv_two,
     map_one (algebraMap K K')]
-  have h2' : (2 : K') ≠ 0 := Aniso.two_ne_zero_of h2
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of h2
   field_simp
   norm_num
 
 theorem hyp_polar_e₂_f₂ :
     polar Q (D.incl (E.tau • P.a)) (D.incl ((-(2 * E.tau)⁻¹) • P.b)) = 1 := by
   apply (algebraMap K K').injective
-  have h2' : (2 : K') ≠ 0 := Aniso.two_ne_zero_of h2
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of h2
   have hτ := E.tau_ne_zero
   have e : σ E.tau * (-(2 * E.tau)⁻¹) * herm σ P.a P.b = (2 : K')⁻¹ := by
     rw [P.herm_ab, E.sigma_tau]
     field_simp
-  rw [D.polar_incl_smul E.isUnitary.invol, e, Aniso.sigma_inv_two, map_one (algebraMap K K')]
+  rw [D.polar_incl_smul E.isUnitary.invol, e, map_inv_two, map_one (algebraMap K K')]
   field_simp
   norm_num
 
@@ -102,7 +95,7 @@ theorem hyp_polar_e₁_e₂ : polar Q (D.incl P.a) (D.incl (E.tau • P.a)) = 0 
 theorem hyp_polar_e₁_f₂ :
     polar Q (D.incl P.a) (D.incl ((-(2 * E.tau)⁻¹) • P.b)) = 0 := by
   apply (algebraMap K K').injective
-  have h2' : (2 : K') ≠ 0 := Aniso.two_ne_zero_of h2
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of h2
   have hτ := E.tau_ne_zero
   have h := D.polar_incl_smul E.isUnitary.invol 1 (-(2 * E.tau)⁻¹) P.a P.b
   rw [one_smul] at h
@@ -115,8 +108,8 @@ omit h2 in
 theorem hyp_polar_f₁_e₂ :
     polar Q (D.incl ((2 : K')⁻¹ • P.b)) (D.incl (E.tau • P.a)) = 0 := by
   apply (algebraMap K K').injective
-  rw [D.polar_incl_smul E.isUnitary.invol, P.herm_ba E.isUnitary.invol, Aniso.sigma_inv_two,
-    mul_one, map_mul, Aniso.sigma_inv_two, E.sigma_tau, map_zero]
+  rw [D.polar_incl_smul E.isUnitary.invol, P.herm_ba E.isUnitary.invol, map_inv_two,
+    mul_one, map_mul, map_inv_two, E.sigma_tau, map_zero]
   ring
 
 omit h2 in
@@ -161,7 +154,7 @@ theorem trace_zero_f (h2 : (2 : K) ≠ 0) (c : K) :
         σ (algebraMap K K' c * (-(2 * E.tau)⁻¹)) * (2 : K')⁻¹) +
       σ (σ ((2 : K')⁻¹) * (algebraMap K K' c * (-(2 * E.tau)⁻¹)) -
         σ (algebraMap K K' c * (-(2 * E.tau)⁻¹)) * (2 : K')⁻¹) = 0 := by
-  have h2' : (2 : K') ≠ 0 := Aniso.two_ne_zero_of h2
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of h2
   have hτ := E.tau_ne_zero
   simp only [map_sub, map_mul, map_neg, map_inv₀, map_ofNat, E.fix, E.sigma_tau]
   field_simp
@@ -169,7 +162,7 @@ theorem trace_zero_f (h2 : (2 : K) ≠ 0) (c : K) :
 
 theorem exists_eq_e {x : K'} (h2 : (2 : K) ≠ 0) (hx : x + σ x = 0) :
     ∃ c : K, x = σ E.tau * algebraMap K K' c - σ (algebraMap K K' c) * E.tau := by
-  have h2' : (2 : K') ≠ 0 := Aniso.two_ne_zero_of h2
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of h2
   have hτ := E.tau_ne_zero
   have hσx : σ x = -x := by linear_combination hx
   have hr : σ (-x / (2 * E.tau)) = -x / (2 * E.tau) := by
@@ -184,7 +177,7 @@ theorem exists_eq_e {x : K'} (h2 : (2 : K) ≠ 0) (hx : x + σ x = 0) :
 theorem exists_eq_f {x : K'} (h2 : (2 : K) ≠ 0) (hx : x + σ x = 0) :
     ∃ c : K, x = σ ((2 : K')⁻¹) * (algebraMap K K' c * (-(2 * E.tau)⁻¹)) -
         σ (algebraMap K K' c * (-(2 * E.tau)⁻¹)) * (2 : K')⁻¹ := by
-  have h2' : (2 : K') ≠ 0 := Aniso.two_ne_zero_of h2
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of h2
   have hτ := E.tau_ne_zero
   have hσx : σ x = -x := by linear_combination hx
   have hr : σ (-x * (2 * E.tau)) = -x * (2 * E.tau) := by

@@ -66,7 +66,7 @@ theorem layer_criterion {X M : Subgroup G} {y : G}
   have hJnorm : ∀ h ∈ H, ∀ j ∈ J, h * j * h⁻¹ ∈ J := by
     intro h hh j hj
     have hN : h ∈ Subgroup.normalizer (GLAPLayer 3 H : Set G) :=
-      mem_normalizer_glaPLayer (p := 3) (Subgroup.le_normalizer hh)
+      HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (p := 3) (Subgroup.le_normalizer hh)
     have hj' : j ∈ GLAPLayer 3 H := hJl' ▸ hj
     rw [← hJl']
     exact (Subgroup.mem_normalizer_iff.1 hN j).1 hj'

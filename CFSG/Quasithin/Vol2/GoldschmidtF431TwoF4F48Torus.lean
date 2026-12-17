@@ -17,23 +17,10 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem torusPair_conj_sylowVec (hK : Nat.card K = 2 ^ (2 * a + 1)) (t : Kˣ × Kˣ)
-    (x : Fin 12 → K) :
-    torusPair a t * sylowVec a K x * (torusPair a t)⁻¹ =
-      sylowVec a K fun n => (rootChar K a (Idx.ofCoord n) t : K) * x n := by
-  have e : ∀ τ p₁ p₂ p₃ p₄ p₅ p₆ p₇ p₈ p₉ p₁₀ p₁₁ p₁₂ : ModGL F4.tag K,
-      τ * (p₁ * p₂ * p₃ * p₄ * p₅ * p₆ * p₇ * p₈ * p₉ * p₁₀ * p₁₁ * p₁₂) * τ⁻¹ =
-        (τ * p₁ * τ⁻¹) * (τ * p₂ * τ⁻¹) * (τ * p₃ * τ⁻¹) * (τ * p₄ * τ⁻¹) * (τ * p₅ * τ⁻¹) *
-          (τ * p₆ * τ⁻¹) * (τ * p₇ * τ⁻¹) * (τ * p₈ * τ⁻¹) * (τ * p₉ * τ⁻¹) * (τ * p₁₀ * τ⁻¹) *
-          (τ * p₁₁ * τ⁻¹) * (τ * p₁₂ * τ⁻¹) := fun _ _ _ _ _ _ _ _ _ _ _ _ _ => by group
-  rw [sylowVec_eq_prod_rootElt hK, sylowVec_eq_prod_rootElt hK, e]
-  simp only [torusPair_conj_rootElt hK]
-  rfl
-
 theorem coord_eq_zero_of_conj_eq (hK : Nat.card K = 2 ^ (2 * a + 1)) (t : Kˣ × Kˣ)
     {x : Fin 12 → K} (h : torusPair a t * sylowVec a K x * (torusPair a t)⁻¹ = sylowVec a K x)
     (n : Fin 12) (hn : rootChar K a (Idx.ofCoord n) t ≠ 1) : x n = 0 := by
-  rw [torusPair_conj_sylowVec hK] at h
+  rw [LocalAnalysis.EvenBN.TwoF4.torusPair_conj_sylowVec hK] at h
   have hx := congrFun ((bijOn_sylowVec hK).injOn trivial trivial h) n
   have h1 : ((rootChar K a (Idx.ofCoord n) t : Kˣ) : K) ≠ 1 := fun h1 => hn (Units.ext h1)
   have h2 : ((rootChar K a (Idx.ofCoord n) t : K) - 1) * x n = 0 := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxA4
 public import CFSG.Quasithin.H13.A5S1327s
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -66,7 +70,7 @@ theorem A4Data.of_fpf {W : Subgroup G} {c : G} (hW4 : Nat.card W = 4)
   refine ⟨le_sup_left, hW4, hsq, hcomm, Subgroup.mem_sup_right (Subgroup.mem_zpowers c), hc3, hcN,
     hfp, rfl, ?_, ?_⟩
   ·
-    have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hcN'
+    have h1 := relIndex_sup_of_le_normalizer_ctl hcN'
     have h2 : W.relIndex (Subgroup.zpowers c) = 3 := by
       rw [Subgroup.relIndex, show W.subgroupOf (Subgroup.zpowers c) = ⊥ from ?_,
         Subgroup.index_bot, Nat.card_zpowers, hc3]
@@ -134,7 +138,7 @@ theorem conj_mem_blk {K : Subgroup (MulAut (IntMod U hU))} {x : G}
   obtain ⟨hgU, hgK⟩ := mem_blk.1 hg
   have hxg : x * g * x⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hx g).mp hgU
   refine mem_blk.2 ⟨hxg, ?_⟩
-  rw [← commV_map_conjAut]
+  rw [← AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut]
   refine ⟨IntMod.mk hU ⟨g, hgU⟩, hgK, ?_⟩
   apply IntMod.val_injective
   show (convI hU ⟨x, hx⟩ (IntMod.mk hU ⟨g, hgU⟩)).val = x * g * x⁻¹
@@ -168,11 +172,11 @@ variable {G : Type} [Group G] [Finite G] {U : Subgroup G} {hU : IsElemAbelian 2 
 omit [Finite G] in
 theorem conjAut_K1 (B : TwoBlocks hU H T K₁ K₂) {φ : MulAut (IntMod U hU)} (hφ : φ ∈ K₁ ⊔ K₂) :
     B1.conjAut φ K₁ = K₁ := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute B.comm hφ
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm B.comm hφ
   have hk₂K : B1.conjAut k₂ K₁ = K₁ :=
-    S1417.conjAut_eq_iff_mem_normalizer.2 (Subgroup.centralizer_le_normalizer _
+    A6.A6Tv.conjAut_eq_iff.2 (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.2 fun x hx => B.comm x hx k₂ hk₂))
-  rw [S1417.conjAut_mul, hk₂K, S1417.conjAut_eq_of_mem hk₁]
+  rw [A6.A6Tv.conjAut_mul', hk₂K, S1417.conjAut_eq_of_mem hk₁]
 
 variable (B : TwoBlocks hU H T K₁ K₂)
 include B
@@ -257,7 +261,7 @@ theorem mem_sup_zpowers_iff {W : Subgroup G} {c : G} (hcN : c ∈ Subgroup.norma
 omit [Finite G] in
 theorem mem_normalizer_blk {c : G} (hcN : c ∈ Subgroup.normalizer (U : Set G))
     (hcK : convI hU ⟨c, hcN⟩ ∈ K₁) : c ∈ Subgroup.normalizer (blk hU K₁ : Set G) := by
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
   · have := conj_mem_blk hcN hx
     rwa [S1417.conjAut_eq_of_mem hcK] at this
   · have hcN' : c⁻¹ ∈ Subgroup.normalizer (U : Set G) := Subgroup.inv_mem _ hcN
@@ -285,7 +289,7 @@ theorem a4Data {c₁ : G} (hc₁N : c₁ ∈ Subgroup.normalizer (U : Set G)) (h
     rintro rfl
     exact hc₁1 ((convI_eq_one_iff hU _).2 (Subgroup.one_mem _))
   refine A4Data.of_fpf ?_ (fun w hw => hU.2 w (blk_le K₁ hw))
-    (fun u hu v hv => B2F.isElemAbelian_comm hU (blk_le K₁ hu) (blk_le K₁ hv))
+    (fun u hu v hv => LocalAnalysis.RankThreeTheoremC.parity_comm hU (blk_le K₁ hu) (blk_le K₁ hv))
     (orderOf_eq_prime hc₁3 hc1) (mem_normalizer_blk hc₁N hc₁K) ?_
   · rw [card_blk]
     exact (S1417.card_of_actsAsNaturalL2 B.nat₁).2
@@ -387,7 +391,7 @@ theorem convI_mem_of_mem_blockX {c₁ : G} (hc₁N : c₁ ∈ Subgroup.normalize
   have hwN : w ∈ Subgroup.normalizer (U : Set G) := Subgroup.le_normalizer (blk_le K₁ hw)
   have hw1 : convI hU ⟨w, hwN⟩ = 1 :=
     (convI_eq_one_iff hU _).2 (Subgroup.mem_centralizer_iff.2 fun v hv =>
-      (B2F.isElemAbelian_comm hU hv (blk_le K₁ hw)))
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hU hv (blk_le K₁ hw)))
   rw [show (⟨w * c₁ ^ k, hgN⟩ : ↥(Subgroup.normalizer (U : Set G))) =
     ⟨w, hwN⟩ * ⟨c₁, hc₁N⟩ ^ k from rfl, map_mul, map_zpow, hw1, one_mul]
   exact K₁.zpow_mem hc₁K k
@@ -419,7 +423,7 @@ theorem blockX_le_twoResidual (hUH : U ≤ H) {c₁ : G} (hc₁L : c₁ ∈ twoR
     hUH.trans (le_normalizer_twoResidual H)
   have hle : commV K₁ ≤ commV (autI hU (twoResidual H)) := by
     rw [← commV_zpowers_eq B.nat₁ hc₁K hφ3 hc₁1]
-    exact commV_mono' ((Subgroup.zpowers_le).2 (convI_mem_autI hU hc₁L hc₁N))
+    exact Mat.commV_mono_mat ((Subgroup.zpowers_le).2 (convI_mem_autI hU hc₁L hc₁N))
   exact (Subgroup.map_mono hle).trans (blk_autI_le hUN)
 
 omit [Finite G] in

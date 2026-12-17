@@ -6,6 +6,7 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Adapters.StatedPSLTwoNine
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineFiveFamilies
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -66,12 +67,6 @@ theorem false_of_threeNineHyp_of_orders {a c q s : ℕ} (h : ThreeNineHyp K E D 
   have h1 := hkey _ (Nat.mem_divisors.mpr ⟨hidx, (pow_pos (by norm_num) a).ne'⟩) hm3 hmd
   exact hY (Subgroup.index_eq_one.mp h1)
 
-private theorem center_eq_bot_of_simple_of_not_prime {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : Subgroup.center G = ⊥ :=
-  TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative fun hc => by
-    have := hc
-    exact h (Group.is_simple_iff_prime_card.mp inferInstance)
-
 theorem false_of_threeNineHyp_L33 (h : ThreeNineHyp K E D X₁ 3 d)
     (hK : IsPSLType 3 (ZMod 3) ↥K) : False := by
   obtain ⟨e⟩ := hK
@@ -80,9 +75,9 @@ theorem false_of_threeNineHyp_L33 (h : ThreeNineHyp K E D X₁ 3 d)
       inferInstance, by simp,
       ⟨e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 (ZMod 3))⟩⟩
   have hcard : Nat.card ↥K = 5616 := StatedAPI.card_of_statedClassicalModel_psl_three_three hm
-  have : IsSimpleGroup ↥K := StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+  have : IsSimpleGroup ↥K := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
   have hZ : Subgroup.center ↥K = ⊥ :=
-    center_eq_bot_of_simple_of_not_prime (by rw [hcard]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcard]; norm_num)
   have hOut : Nat.card (Outer ↥K) ∣ 2 ^ 1 := by
     have := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (Or.inl rfl) le_rfl Nat.prime_three le_rfl hm).1
@@ -93,9 +88,9 @@ theorem false_of_threeNineHyp_L33 (h : ThreeNineHyp K E D X₁ 3 d)
 theorem false_of_threeNineHyp_U33 (h : ThreeNineHyp K E D X₁ 3 d)
     (hK : StatedClassicalModel ↥K .PSU 3 3 1) : False := by
   have hcard : Nat.card ↥K = 6048 := StatedAPI.card_of_statedClassicalModel_psu_three_three hK
-  have : IsSimpleGroup ↥K := StatedAPI.isSimpleGroup_of_statedClassicalModel hK
+  have : IsSimpleGroup ↥K := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hK
   have hZ : Subgroup.center ↥K = ⊥ :=
-    center_eq_bot_of_simple_of_not_prime (by rw [hcard]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcard]; norm_num)
   have hOut : Nat.card (Outer ↥K) ∣ 2 ^ 1 := by
     have := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (Or.inr rfl) le_rfl Nat.prime_three le_rfl hK).1

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QX7S
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Split
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CentData
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -99,9 +101,9 @@ theorem centModel_e7_t4
       decide
     obtain ⟨y, hy, hyj⟩ := hmem
     have h := hχb y hy
-    rwa [hyj, rootChar_piSingle_eq_coord] at h
+    rwa [hyj, RankThree.PartOne.KE.CTTorus.rootChar_single] at h
   refine ⟨KernelComponent χ, fun ψ => (componentRootSpan K χ ψ).subgroupOf
-      (toralCentralizer .E7 K c), hS, fun ψ => Burgoyne.even_card_of_isQuasisimple (hS ψ).1,
+      (toralCentralizer .E7 K c), hS, fun ψ => GH74.GLS.Prop27.even_card_of_quasisimple (hS ψ).1,
     fun g h hg hh => ?_, fun g h hg hh hg2 hh2 hg1 hh1 => ?_⟩
   · obtain ⟨b, hb, -⟩ := hdiag g hg
     obtain ⟨b', hb', -⟩ := hdiag h hh
@@ -169,9 +171,9 @@ theorem centModel_e7_t7
       congrArg Subtype.val (hcent _ (SRE7.simpleRootSL2_mem_e7LeviE6 K k (uSL 1)))
     have h2 := congrArg (baseChangeGL (algebraMap K L)) h1
     rw [map_mul, map_mul, RankThree.Chevalley.baseChangeGL_simpleRootSL2, map_uSL, map_one, hb,
-      ← TwE7.rootSL2_single] at h2
+      ← RankThree.PartOne.KD4T.rootSL2_single_apply'] at h2
     have h3 := TwE7.rootChar_eq_one_of_commute (isRoot_single _ _) h2
-    rwa [rootChar_piSingle_eq_coord] at h3
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h3
   have hval2 : ∀ x : H, x * x = 1 →
       baseChangeGL (algebraMap K L) ((x : adjointGroup .E7 K) : ModGL .E7 K) *
         baseChangeGL (algebraMap K L) ((x : adjointGroup .E7 K) : ModGL .E7 K) = 1 :=
@@ -184,7 +186,7 @@ theorem centModel_e7_t7
     fun x hx h1 => hx (Subtype.ext (Subtype.ext
       (baseChangeGL_injective (algebraMap K L) (h1.trans (map_one _).symm))))
   refine ⟨Unit, fun _ => (e7LeviE6 K).subgroupOf H, fun _ => hQ,
-    fun _ => Burgoyne.even_card_of_isQuasisimple hQ.1, fun g h hg hh => ?_,
+    fun _ => GH74.GLS.Prop27.even_card_of_quasisimple hQ.1, fun g h hg hh => ?_,
     fun g h hg hh hg2 hh2 hg1 hh1 => ?_⟩
   · obtain ⟨b, hb, -⟩ := hdiag g (hg ())
     obtain ⟨b', hb', -⟩ := hdiag h (hh ())

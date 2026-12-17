@@ -9,22 +9,6 @@ public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Item434SporHN
 
-theorem isElemAbelian_closure_of_comm {Y : Type*} [Group Y] {S : Set Y}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, Commute x y) (h3 : ∀ x ∈ S, x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.closure S) := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hc x hx y hy
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h3 x hx
-  | one => exact one_pow 3
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := by
-      have := hcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-      exact congrArg Subtype.val this
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
 theorem exists_e81_of_e27_le {G : Type*} [Group G] [Finite G] {Q R D : Subgroup G} {z : G}
     (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) (hzQ : z ∈ Q) (hzc : ∀ q ∈ Q, q * z = z * q)
     (hDe : CFSG.Assembly.IsElemAbelian 3 D) (hD81 : 81 ≤ Nat.card D)
@@ -86,7 +70,7 @@ theorem exists_e81_of_e27_le {G : Type*} [Group G] [Finite G] {Q R D : Subgroup 
       · rw [Set.mem_singleton_iff.mp hx]
         exact hzQ
     have hEe : CFSG.Assembly.IsElemAbelian 3 (Subgroup.closure ((P : Set G) ∪ {z})) := by
-      refine isElemAbelian_closure_of_comm ?_ ?_
+      refine Item434SporE81.isElemAbelian_closure_of_comm ?_ ?_
       · rintro x hx y (hy | hy)
         · rcases hx with hx | hx
           · exact hPab x hx y hy

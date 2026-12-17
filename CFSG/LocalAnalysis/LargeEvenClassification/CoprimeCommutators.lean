@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.InvariantKernel
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeFixedPoints
 public import CFSG.LocalAnalysis.LargeEvenClassification.Delta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -91,17 +92,6 @@ theorem coprime_normalized_factorization {Ambient : Type groupUniverse} [Group A
     rw [← hambientEquality]
     exact Subgroup.mul_mem _ hfixedMem hcommutatorMem
   · exact sup_le inf_le_left (commutator_le_of_normalized Invariant Acting hnormalizes)
-
-theorem normalizes_commutator_pair {Ambient : Type groupUniverse} [Group Ambient]
-    (Normalizers First Second : Subgroup Ambient)
-    (hfirst : Normalizers ≤ Subgroup.normalizer (First : Set Ambient))
-    (hsecond : Normalizers ≤ Subgroup.normalizer (Second : Set Ambient)) :
-    Normalizers ≤ Subgroup.normalizer ((⁅First, Second⁆ : Subgroup Ambient) : Set Ambient) := by
-  intro conjugator hconjugator
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hfirst hconjugator),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hsecond hconjugator)]
 
 theorem coprime_normalized_commutator_idempotent {Ambient : Type groupUniverse} [Group Ambient]
     [Finite Ambient] {prime : ℕ} (hprime : prime.Prime) (Acting Invariant : Subgroup Ambient)

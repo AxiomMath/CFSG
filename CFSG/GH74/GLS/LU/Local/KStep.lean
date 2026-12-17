@@ -7,6 +7,10 @@ public import CFSG.GH74.GLS.IVK.Statements.Sec9
 public import CFSG.GH74.GLS.LU.Local.Core2
 public import CFSG.GH74.GLS.LU.Local.L3Facts
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Cited
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -317,14 +321,6 @@ theorem isCyclic_of_injective_of_cyclic_sylow {S D : Type*} [Group S] [Group D] 
   exact isCyclic_of_injective g.rangeRestrict (by
     intro a b hab; apply hg; exact congrArg Subtype.val hab)
 
-theorem isSimpleGroup_of_center_bot {X : Type*} [Group X] {L : Subgroup X}
-    (hL : CFSG.IsQuasisimple L) (hc : Subgroup.center ↥L = ⊥) : IsSimpleGroup ↥L := by
-  obtain ⟨-, hs, -⟩ := hL
-  let e : (↥L ⧸ Subgroup.center ↥L) ≃* ↥L :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have := hs
-  exact e.symm.isSimpleGroup
-
 theorem KComp.cyclic_sylow_bar (h : KComp Y s K)
     (hcyc : ∀ T : Sylow 2 ↥(centralizer (K : Set Y)), IsCyclic ↥T) :
     ∀ P : Sylow 2 ↥(centralizer ((K.map (barMk Y) : Subgroup (barQ Y)) : Set (barQ Y))),
@@ -376,14 +372,14 @@ theorem isFourSubgroup_zpowers_sup {J : Type} [Group J] [Finite J] {a b : J} (ha
     have e2 := eq_of_mem_zpowers_of_orderOf_two hb hx2 hxb
     exact hab (e1.symm.trans e2)
   have hcard : Nat.card ↥(zpowers a ⊔ zpowers b) = 4 := by
-    have := card_sup_mul_card_inf_of_commute hcomm
+    have := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, ha, hb] at this
     exact this
   refine ⟨?_, hcard⟩
   have hel : ∀ x ∈ zpowers a ⊔ zpowers b, ∀ y ∈ zpowers a ⊔ zpowers b, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := mem_sup_of_commute hcomm hx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := mem_sup_of_commute hcomm hy
+    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
+    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
     have hha : h₁ * h₂ = h₂ * h₁ := by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh₁
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh₂
@@ -402,7 +398,7 @@ theorem isFourSubgroup_zpowers_sup {J : Type} [Group J] [Finite J] {a b : J} (ha
       _ = h₂ * k₂ * (h₁ * k₁) := by group
   have hel2 : ∀ x ∈ zpowers a ⊔ zpowers b, x * x = 1 := by
     intro x hx
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := mem_sup_of_commute hcomm hx
+    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     calc h₁ * k₁ * (h₁ * k₁) = (h₁ * h₁) * (k₁ * k₁) := by
           rw [mul_assoc, ← mul_assoc k₁, ← hcomm h₁ hh₁ k₁ hk₁]; group
       _ = 1 := by rw [hsq h₁ hh₁, hsq' k₁ hk₁, one_mul]
@@ -532,7 +528,7 @@ theorem mem_zpowers_sup_iff {s s' : Y} (hs : orderOf s = 2) (hs' : orderOf s' = 
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_zpow (show Commute s s' from hc) m n).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hv
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
   have key : ∀ {t : Y}, orderOf t = 2 → ∀ x ∈ zpowers t, x = 1 ∨ x = t := by
     intro t ht x hx
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx

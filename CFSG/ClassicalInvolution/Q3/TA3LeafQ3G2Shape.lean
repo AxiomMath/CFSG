@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Mat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,44 +13,20 @@ open scoped MatrixGroups
 
 variable {X : Type} [Group X] {F₁ F₂ : Type} [Field F₁] [Field F₂] (Sh : Shape X F₁ F₂)
 
-theorem mem_sup_or (c : X) : c ∈ Sh.I₁ ⊔ Sh.I₂ ∨ c * Sh.t ∈ Sh.I₁ ⊔ Sh.I₂ := by
-  have := Sh.normal₁
-  have := Sh.normal₂
-  have hc : c ∈ ((Sh.I₁ ⊔ Sh.I₂ ⊔ Subgroup.zpowers Sh.t : Subgroup X) : Set X) := by
-    rw [Sh.gen]; exact Subgroup.mem_top c
-  rw [Subgroup.normal_mul] at hc
-  obtain ⟨h, hh, u, hu, hc'⟩ := hc
-  have hc'' : h * u = c := hc'
-  rcases mem_zpowers_of_sq Sh.t_sq hu with rfl | rfl
-  · left; rwa [← hc'', mul_one]
-  · right; rwa [← hc'', mul_assoc, Sh.t_sq, mul_one]
-
-theorem eq_one_or_eq_z_of_commute {a : X} (ha : a ∈ Sh.I₁) (h : ∀ x ∈ Sh.I₁, a * x = x * a) :
-    a = 1 ∨ a = Sh.z := by
-  have hcen : Sh.e₁ ⟨a, ha⟩ ∈ Subgroup.center SL(2, F₁) := by
-    rw [Subgroup.mem_center_iff]
-    intro A
-    obtain ⟨x, rfl⟩ := Sh.e₁.surjective A
-    rw [← map_mul, ← map_mul]
-    exact congrArg Sh.e₁ (Subtype.ext (h x x.2).symm)
-  rcases eq_one_or_neg_one_of_mem_center hcen with h1 | h1
-  · exact Or.inl (congrArg Subtype.val (Sh.e₁.injective (h1.trans (map_one _).symm)))
-  · exact Or.inr (congrArg Subtype.val (Sh.e₁.injective (h1.trans Sh.e₁_z.symm)))
-
 theorem mem_I₂_of_commute {c : X} (hc : ∀ a ∈ Sh.I₁, c * a = a * c) : c ∈ Sh.I₂ := by
-  rcases mem_sup_or Sh c with h | h
-  · obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute Sh.comm h
+  rcases GH74.Generic.BProg.B2.GenLocG2OuterShape.mem_E_or Sh c with h | h
+  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' Sh.comm h
     have ha' : ∀ x ∈ Sh.I₁, a * x = x * a := fun x hx => by
       have h1 := hc x hx
       have h2 := Sh.comm x hx b hb
       calc a * x = a * b * x * b⁻¹ := by rw [mul_assoc a b x, ← h2]; group
         _ = x * (a * b) * b⁻¹ := by rw [h1]
         _ = x * a := by group
-    rcases eq_one_or_eq_z_of_commute Sh ha ha' with rfl | rfl
+    rcases Shape.eq_one_or_eq_z_of_central₁ Sh ha ha' with rfl | rfl
     · rwa [one_mul]
     · exact mul_mem Sh.z_mem₂ hb
   · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute Sh.comm h
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' Sh.comm h
     have hcC : c ∈ Subgroup.centralizer (Sh.I₁ : Set X) :=
       Subgroup.mem_centralizer_iff.mpr fun x hx => (hc x hx).symm
     have hbC : b ∈ Subgroup.centralizer (Sh.I₁ : Set X) :=
@@ -124,8 +101,8 @@ theorem not_commute_ij (h3 : (3 : F₂) = 0) (h2 : (2 : F₂) ≠ 0) {a b c : X}
 theorem mem_I₁_of_commute_ij (h3 : (3 : F₂) = 0) (h2 : (2 : F₂) ≠ 0) {c : X}
     (hi : c * (Sh.e₂.symm (SL3.i₀ F₂) : X) = (Sh.e₂.symm (SL3.i₀ F₂) : X) * c)
     (hj : c * (Sh.e₂.symm (SL3.j₀ h3) : X) = (Sh.e₂.symm (SL3.j₀ h3) : X) * c) : c ∈ Sh.I₁ := by
-  rcases mem_sup_or Sh c with h | h
-  · obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute Sh.comm h
+  rcases GH74.Generic.BProg.B2.GenLocG2OuterShape.mem_E_or Sh c with h | h
+  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' Sh.comm h
     have hb' : ∀ q ∈ Sh.I₂, a * b * q = q * (a * b) → b * q = q * b := fun q hq hq' => by
       calc b * q = a⁻¹ * (a * b * q) := by group
         _ = a⁻¹ * (q * (a * b)) := by rw [hq']
@@ -139,7 +116,7 @@ theorem mem_I₁_of_commute_ij (h3 : (3 : F₂) = 0) (h2 : (2 : F₂) ≠ 0) {c 
       rw [this]
       exact mul_mem ha Sh.z_mem₁
   · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute Sh.comm h
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' Sh.comm h
     exact not_commute_ij Sh h3 h2 ha hb hab hi hj
 
 end CFSG.ClassicalInvolution.Q3.TA3.Q3Sh

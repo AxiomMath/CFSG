@@ -3,35 +3,14 @@ module
 public import CFSG.GroupTheory.BinaryFixedFreeRank
 public import CFSG.Quasithin.Background.InvolutionQuadratic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AInsNoInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.D2Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
-
-private lemma s1611e3_commute_zpowers {V : Type} [CommGroup V] {g i : MulAut V}
-    (hgi : g * i = i * g) {y : MulAut V} (hy : y ∈ Subgroup.zpowers i) :
-    g * y = y * g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (show Commute g i from hgi).zpow_right n
-
-private lemma s1611e3_apply_commSub_zpowers_mem {V : Type} [CommGroup V] {g i : MulAut V}
-    (hgi : g * i = i * g) {w : V}
-    (hw : w ∈ commSub (⊤ : Subgroup V) (Subgroup.zpowers i)) :
-    g w ∈ commSub (⊤ : Subgroup V) (Subgroup.zpowers i) := by
-  refine Subgroup.closure_induction (p := fun c _ =>
-      g c ∈ commSub (⊤ : Subgroup V) (Subgroup.zpowers i)) ?_ ?_ ?_ ?_ hw
-  · rintro _ ⟨y, hy, u, -, rfl⟩
-    have hyg : g * y = y * g := s1611e3_commute_zpowers hgi hy
-    have h1 : g (y u) = y (g u) := by rw [← MulAut.mul_apply, hyg, MulAut.mul_apply]
-    rw [map_mul, map_inv, h1]
-    exact Subgroup.subset_closure ⟨y, hy, g u, Subgroup.mem_top _, rfl⟩
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro a b _ _ ha hb
-    rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha
-    rw [map_inv]; exact Subgroup.inv_mem _ ha
 
 theorem s1611e3_comm_of_normalizes_of_odd {V : Type} [CommGroup V] [Finite V]
     (h2 : ∀ v : V, v ^ 2 = 1) (hodd : Odd (rk V)) {z t : MulAut V} (hz : orderOf z = 7)
@@ -79,13 +58,13 @@ theorem s1611e3_three_le_rkIdx_of_normalizes {V : Type} [CommGroup V] [Finite V]
       apply ht_ne_one
       ext w
       have hw : w ∈ fixV (Subgroup.zpowers t) := hle (Subgroup.mem_top w)
-      rwa [mem_fixV_zpowers_iff] at hw
+      rwa [Quasithin.mem_fixV_zpowers_iff_apply] at hw
     have hrkpos : 0 < rk ↥(commSub (⊤ : Subgroup V) (Subgroup.zpowers t)) :=
       Nat.pos_of_ne_zero (fun h0 => hne ((rk_eq_zero_iff h2).mp h0))
     have hfixx : fixV (Subgroup.zpowers z) = ⊥ := by
       rw [Subgroup.eq_bot_iff_forall]
       intro v hv
-      rw [mem_fixV_zpowers_iff] at hv
+      rw [Quasithin.mem_fixV_zpowers_iff_apply] at hv
       exact hfix v hv
     have hfixU : commSub (⊤ : Subgroup V) (Subgroup.zpowers t) ⊓
         fixV (Subgroup.zpowers z) = ⊥ := by
@@ -100,10 +79,10 @@ theorem s1611e3_three_le_rkIdx_of_normalizes {V : Type} [CommGroup V] [Finite V]
         (fun w hw => by simpa using hw)
         (fun a ha w hw => by
           rw [MulAut.mul_apply]
-          exact ha (z w) (s1611e3_apply_commSub_zpowers_mem hzt_comm (w := w) hw))
+          exact ha (z w) (s16h_apply_commSub_zpowers_mem hzt_comm (w := w) hw))
         (fun a ha w hw => by
           rw [MulAut.mul_apply]
-          exact ha (z⁻¹ w) (s1611e3_apply_commSub_zpowers_mem hzi_comm (w := w) hw))
+          exact ha (z⁻¹ w) (s16h_apply_commSub_zpowers_mem hzi_comm (w := w) hw))
         n) w hw
     have horder2 : orderOf (2 : ZMod 7) = 3 := by
       have h1 : (2 : ZMod 7) ^ 3 = 1 := by decide
@@ -142,7 +121,7 @@ theorem s1611e3_three_le_rkIdx_of_normalizes {V : Type} [CommGroup V] [Finite V]
     have hdisj : fixV (Subgroup.zpowers t) ⊓ fixV (Subgroup.zpowers j) = ⊥ := by
       rw [Subgroup.eq_bot_iff_forall]
       intro v hv
-      rw [Subgroup.mem_inf, mem_fixV_zpowers_iff, mem_fixV_zpowers_iff] at hv
+      rw [Subgroup.mem_inf, Quasithin.mem_fixV_zpowers_iff_apply, Quasithin.mem_fixV_zpowers_iff_apply] at hv
       obtain ⟨hvt, hvj⟩ := hv
       have hzv : z v = v := by
         have h1 : (j * t) v = v := by rw [MulAut.mul_apply, hvt, hvj]

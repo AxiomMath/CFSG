@@ -1,13 +1,18 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.SevenFacts
-public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.All
-public import CFSG.Certificates.Kernel.BabyMonster.SevenRk.All
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4Pair
 public import Certificates.Kernel.BabyMonster.SevenGen
 public import Certificates.Kernel.BabyMonster.ChainN
 public import Certificates.Kernel.BabyMonster.FiveA.RankLin
+public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.Check0
+public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.Check1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.RkAl
+public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.RkT1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.RkT12
+public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.Wf
+public import CFSG.Certificates.Kernel.BabyMonster.SevenRk.RkY
 
 public section
 
@@ -127,7 +132,7 @@ theorem g_t1_comm {Z : MatB} (hm1 : Commute (stripMat Seven.m1) Z)
     (hm2 : Commute (stripMat Seven.m2) Z) :
     Commute (stripMat Seven.g) Z ∧ Commute (stripMat Seven.t1) Z := by
   have hm2i : Commute (stripMat Seven.m2i) Z :=
-    comm_inv (p1one Seven.wf_m2 Seven.wf_m2i (by bm_strips CFSG.KC.BM.Seven.c_m2i 69)) hm2
+    comm_inv (E35.oneA Seven.wf_m2 Seven.wf_m2i (by bm_strips CFSG.KC.BM.Seven.c_m2i 69)) hm2
   have h41 := c1 Seven.r41 Seven.wf_m1 Seven.wf_m2i (by bm_strips CFSG.KC.BM.Seven.c_r41 69)
     hm1 hm2i
   have h45 := c1 Seven.r45 Seven.wf_r41 Seven.wf_m2i (by bm_strips CFSG.KC.BM.Seven.c_r45 69)
@@ -158,7 +163,7 @@ theorem g_t1_comm {Z : MatB} (hm1 : Commute (stripMat Seven.m1) Z)
     (by simp [Seven.wf_r41, Seven.wf_r46, Seven.wf_r42, Seven.wf_r45, Seven.wf_m1]) Seven.wf_r26
     (by bm_strips CFSG.KC.BM.Seven.c_h 69) h26 (by simp [h41, h46, h42, h45, hm1])
   have hhi : Commute (stripMat Seven.hi) Z :=
-    comm_inv (p1one Seven.wf_h Seven.wf_hi (by bm_strips CFSG.KC.BM.Seven.c_hi 69)) hh
+    comm_inv (E35.oneA Seven.wf_h Seven.wf_hi (by bm_strips CFSG.KC.BM.Seven.c_hi 69)) hh
   refine ⟨hg, ?_⟩
   exact comm_of (Ws := [Seven.z, Seven.h]) Seven.t1 (by simp [Seven.wf_z, Seven.wf_h])
     Seven.wf_hi (by bm_strips CFSG.KC.BM.Seven.c_t1 69) hhi (by simp [hz, hh])
@@ -199,7 +204,7 @@ theorem al_comm : Commute (stripMat Seven.g) (stripMat Seven.al) ∧
     Commute (stripMat Seven.y) (stripMat Seven.al) ∧
     Commute (stripMat Seven.t1) (stripMat Seven.al) := by
   have hm1 : Commute (stripMat Seven.m1) (stripMat Seven.al) :=
-    (q11 Seven.wf_al Seven.wf_m1 Seven.wf_m1 Seven.wf_al
+    (Fi23Mem.conj1 Seven.wf_al Seven.wf_m1 Seven.wf_m1 Seven.wf_al
       (by bm_strips2_4 CFSG.KC.BM.SevenElem.cm_alm1 69)).symm
   have hm2 : Commute (stripMat Seven.m2) (stripMat Seven.al) := by
     rw [al_eq]
@@ -212,10 +217,10 @@ theorem al_comm : Commute (stripMat Seven.g) (stripMat Seven.al) ∧
 theorem e_cube : stripMat Seven.e3 ^ 3 = 1 := by
   rw [← pow3, p1 SevenElem.e2 Seven.wf_e3 Seven.wf_e3
     (by bm_strips4 CFSG.KC.BM.SevenElem.c_e2 69)]
-  exact p1one SevenElem.wf_e2 Seven.wf_e3 (by bm_strips4 CFSG.KC.BM.SevenElem.ord_e 69)
+  exact E35.oneA SevenElem.wf_e2 Seven.wf_e3 (by bm_strips4 CFSG.KC.BM.SevenElem.ord_e 69)
 
 theorem t1_sq : stripMat Seven.t1 * stripMat Seven.t1 = 1 :=
-  p1one Seven.wf_t1 Seven.wf_t1 (by bm_strips4 CFSG.KC.BM.SevenElem.inv_t1 69)
+  E35.oneA Seven.wf_t1 Seven.wf_t1 (by bm_strips4 CFSG.KC.BM.SevenElem.inv_t1 69)
 
 theorem et1_comm : Commute (stripMat Seven.t1) (stripMat Seven.e3) := by
   change stripMat Seven.t1 * stripMat Seven.e3 = stripMat Seven.e3 * stripMat Seven.t1
@@ -274,7 +279,7 @@ theorem fact17101 : CFSG.KC.BM.SevenFacts.Fact17101 := by
     rw [← p1 SevenElem.cc Seven.wf_r43 Seven.wf_r40 (by bm_strips4 CFSG.KC.BM.SevenElem.c_cc 69),
       r43_eq, r40_eq]
     simp only [mul_assoc]
-  refine ⟨sevenWords, p1one Seven.wf_al Seven.wf_al (by bm_strips4 CFSG.KC.BM.SevenElem.inv_al 69),
+  refine ⟨sevenWords, E35.oneA Seven.wf_al Seven.wf_al (by bm_strips4 CFSG.KC.BM.SevenElem.inv_al 69),
     ne_one_of_rank rank_al (by norm_num), rank_al, hx_al.symm.eq, hy_al.symm.eq, hx7,
     notId_sound Seven.wf_x CFSG.KC.BM.SevenGen.ne_x1, y_pow_five,
     notId_sound Seven.wf_y SevenElem.ne_y, hy_x.symm.eq, t1_sq, rank_t1, ht_x.eq, ht_al.eq,

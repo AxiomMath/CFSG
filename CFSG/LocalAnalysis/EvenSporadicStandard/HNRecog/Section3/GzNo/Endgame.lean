@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.QzRank
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Symm
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.EndgameA
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,8 +52,8 @@ theorem gzNo_endgame (hC : CSideFacts) {G : Type} [Group G] [Finite G] {a z : G}
     intro d hd
     exact Subgroup.mem_inf.mpr
       ⟨(Subgroup.mem_inf.mp hd).1, gzNo_Qz_le (x * z₁) (Subgroup.mem_inf.mp hd).2⟩
-  have hcount := gzNo_card_mul_le (K := G)
-    (H := Qz z ⊓ Qz x) (L := Qz z ⊓ Qz (x * z₁)) (D := Qz z ⊓ Gx x) hSle hS'le
+  have hcount := gzNo_card_mul_le (G := G)
+    (A := Qz z ⊓ Qz x) (B := Qz z ⊓ Qz (x * z₁)) (Z := Qz z ⊓ Gx x) hSle hS'le
   have hT8 : 8 ≤ Nat.card ↥((Qz z ⊓ Qz x) ⊓ (Qz z ⊓ Qz (x * z₁))) := by
     rw [hx.card_inter, hxz₁.card_inter, hx.card_cent] at hcount
     norm_num at hcount

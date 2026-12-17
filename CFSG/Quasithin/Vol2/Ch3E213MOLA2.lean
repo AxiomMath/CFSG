@@ -40,7 +40,7 @@ theorem false_of_twistU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hf : 1 �
   have hαα := ModelFacts.UnitaryAut.lift_comp_self_eq_id hker hvv hα
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f K :=
     ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   set Gm := (G : Matrix (Fin 3) (Fin 3) K) with hGm
   set Gi := ((G⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hGidef
   have hGi : Gi * Gm = 1 := Units.inv_mul G

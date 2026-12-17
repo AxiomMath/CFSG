@@ -64,7 +64,7 @@ theorem jLemma (h215 : Lemma215Stmt) (h26 : Lemma26Input) (hnab : ∃ a b : G, a
   have hQne : (⨆ j, ⨅ i, normIn (Ts j) (Ts i)) ≠ ⊥ := fun h =>
     hne i₀ (le_bot_iff.1 (h ▸ le_iSup (fun j => ⨅ i, normIn (Ts j) (Ts i)) i₀))
   have hO : CFSG.pCore 2 ↥R ≠ ⊥ :=
-    pCore_ne_bot_of_normalizes hQR (isPGroup_two_of_isElemAbelian hQ) (hR ▸ hQn) hQne
+    pCore_ne_bot_of_normalizes hQR (Quasithin.G92.isPGroup_two_of_elem hQ) (hR ▸ hQn) hQne
   obtain ⟨hsimple, hlist, hhyp, htrans, -⟩ := jCore hind h215 (isWC_subgroupOf hT R hTR) hcl hroot'
     h4 (card_quot_pCore_lt hO)
   refine ⟨hsimple, hlist, hhyp, h26.apply hhyp, htrans, fun w hw i => ?_⟩

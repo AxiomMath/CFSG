@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWOne
 import CFSG.LocalAnalysis.SeitzReduction.Endgame
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,34 +15,19 @@ open Subgroup
 
 variable {G : Type*} [Group G] {V : Subgroup G} {t : G}
 
-theorem mem_normalizer_of_forall_commute (htV : ∀ v ∈ V, v * t = t * v) :
-    t ∈ normalizer (V : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← htV h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have h1 : t⁻¹ * (t * h * t⁻¹) * t = t * h * t⁻¹ := by
-      rw [mul_assoc, htV _ hh, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [show t⁻¹ * (t * h * t⁻¹) * t = h by group] at h1
-    rw [h1]
-    exact hh
-
 theorem mem_sup_zpowers_iff (ht : t * t = 1) (htN : t ∈ normalizer (V : Set G)) {g : G} :
     g ∈ V ⊔ zpowers t ↔ g ∈ V ∨ g * t ∈ V := by
-  refine ⟨mem_or_mul_mem_of_mem_sup_zpowers ht htN, ?_⟩
+  refine ⟨diag_mem_sup_zpowers ht htN, ?_⟩
   rintro (h | h)
-  · exact mem_sup_left h
+  · exact Subgroup.mem_sup_left h
   · have he : g = g * t * t⁻¹ := by group
     rw [he]
-    exact (V ⊔ zpowers t).mul_mem (mem_sup_left h)
-      ((V ⊔ zpowers t).inv_mem (mem_sup_right (mem_zpowers t)))
+    exact (V ⊔ zpowers t).mul_mem (Subgroup.mem_sup_left h)
+      ((V ⊔ zpowers t).inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
 
 theorem sup_zpowers_mul_self (hV : ∀ v ∈ V, v * v = 1) (ht : t * t = 1)
     (htV : ∀ v ∈ V, v * t = t * v) {u : G} (hu : u ∈ V ⊔ zpowers t) : u * u = 1 := by
-  rcases (mem_sup_zpowers_iff ht (mem_normalizer_of_forall_commute htV)).1 hu with h | h
+  rcases (mem_sup_zpowers_iff ht (mem_normalizer_of_commute_all htV)).1 hu with h | h
   · exact hV u h
   · have he : u = u * t * t⁻¹ := by group
     have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
@@ -52,13 +40,13 @@ theorem sup_zpowers_mul_self (hV : ∀ v ∈ V, v * v = 1) (ht : t * t = 1)
 theorem sup_zpowers_mul_comm (hV : ∀ v ∈ V, v * v = 1) (ht : t * t = 1)
     (htV : ∀ v ∈ V, v * t = t * v) {u u' : G} (hu : u ∈ V ⊔ zpowers t)
     (hu' : u' ∈ V ⊔ zpowers t) : u * u' = u' * u :=
-  mul_comm_of_forall_mul_self_eq_one (W := V ⊔ zpowers t)
+  comm_of_sq (A := V ⊔ zpowers t)
     (fun _ hw => sup_zpowers_mul_self hV ht htV hw) hu hu'
 
 theorem mul_mem_iff_of_mem_sup_zpowers (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t * v)
     {u u' : G} (hu : u ∈ V ⊔ zpowers t) (hu' : u' ∈ V ⊔ zpowers t) :
     u * u' ∈ V ↔ (u ∈ V ↔ u' ∈ V) := by
-  have htN := mem_normalizer_of_forall_commute htV
+  have htN := mem_normalizer_of_commute_all htV
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   by_cases h1 : u ∈ V
   · rw [iff_true_left h1]
@@ -78,32 +66,16 @@ theorem mul_mem_iff_of_mem_sup_zpowers (ht : t * t = 1) (htV : ∀ v ∈ V, v * 
       rw [he]
       exact V.mul_mem h1t h2t'
 
-theorem card_sup_zpowers_eq [Finite G] (ht : t * t = 1) (htN : t ∈ normalizer (V : Set G))
-    (htV : t ∉ V) : Nat.card (V ⊔ zpowers t : Subgroup G) = 2 * Nat.card V := by
-  have hle : V ≤ V ⊔ zpowers t := le_sup_left
-  have hidx : (V.subgroupOf (V ⊔ zpowers t)).index = 2 := by
-    rw [index_eq_two_iff]
-    refine ⟨⟨t, mem_sup_right (mem_zpowers t)⟩, fun b => ?_⟩
-    rw [mem_subgroupOf, mem_subgroupOf, coe_mul]
-    rcases mem_or_mul_mem_of_mem_sup_zpowers ht htN b.2 with h | h
-    · refine Or.inr ⟨h, fun hbt => htV ?_⟩
-      simpa using V.mul_mem (V.inv_mem h) hbt
-    · refine Or.inl ⟨h, fun hb => htV ?_⟩
-      simpa using V.mul_mem (V.inv_mem hb) h
-  have h := card_mul_index (V.subgroupOf (V ⊔ zpowers t))
-  rw [hidx, Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv] at h
-  rw [← h, mul_comm]
-
 theorem normalizer_sup_zpowers_le_normalizer (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t * v)
     (hconj : ∀ v ∈ V, ∃ g : G, g⁻¹ * t * g = t * v)
     (hnot : ∀ g : G, ∀ v ∈ V, g⁻¹ * t * g ≠ v) :
     normalizer ((V ⊔ zpowers t : Subgroup G) : Set G) ≤ normalizer (V : Set G) := by
-  have htN := mem_normalizer_of_forall_commute htV
+  have htN := mem_normalizer_of_commute_all htV
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have key : ∀ g ∈ normalizer ((V ⊔ zpowers t : Subgroup G) : Set G), ∀ v ∈ V,
       g * v * g⁻¹ ∈ V := by
     intro g hg v hv
-    have hU : g * v * g⁻¹ ∈ V ⊔ zpowers t := (mem_normalizer_iff.1 hg v).1 (mem_sup_left hv)
+    have hU : g * v * g⁻¹ ∈ V ⊔ zpowers t := (mem_normalizer_iff.1 hg v).1 (Subgroup.mem_sup_left hv)
     rcases (mem_sup_zpowers_iff ht htN).1 hU with h | h
     · exact h
     · exfalso
@@ -130,21 +102,17 @@ theorem mem_seitzRadX {x : G} :
       x ∈ normalizer ((V ⊔ zpowers t : Subgroup G) : Set G) :=
   Subgroup.mem_inf
 
-theorem conj_eq_of_mem_centralizer {x : G} (hx : x ∈ centralizer (V : Set G)) {v : G}
-    (hv : v ∈ V) : x * v * x⁻¹ = v := by
-  rw [← mem_centralizer_iff.1 hx v hv, mul_inv_cancel_right]
-
 theorem tcomm_mem_of_mem_seitzRadX (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t * v)
     (htnV : t ∉ V) {x : G} (hx : x ∈ seitzRadX V t) : t * x * t⁻¹ * x⁻¹ ∈ V := by
   obtain ⟨hxC, hxN⟩ := mem_seitzRadX.1 hx
-  have htN := mem_normalizer_of_forall_commute htV
+  have htN := mem_normalizer_of_commute_all htV
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hU : x * t * x⁻¹ ∈ V ⊔ zpowers t :=
-    (mem_normalizer_iff.1 hxN t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hxN t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   rcases (mem_sup_zpowers_iff ht htN).1 hU with h | h
   · exfalso
     apply htnV
-    have h1 := conj_eq_of_mem_centralizer (inv_mem hxC) h
+    have h1 := pg1_cen_le (inv_mem hxC) h
     rw [show x⁻¹ * (x * t * x⁻¹) * x⁻¹⁻¹ = t by group] at h1
     rw [h1]
     exact h
@@ -161,7 +129,7 @@ theorem conj_eq_mul_tcomm (ht : t * t = 1) (x : G) :
 theorem tcomm_mul_of_mem_seitzRadX (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t * v)
     (htnV : t ∉ V) {x y : G} (hx : x ∈ seitzRadX V t) (hy : y ∈ seitzRadX V t) :
     t * (x * y) * t⁻¹ * (x * y)⁻¹ = (t * x * t⁻¹ * x⁻¹) * (t * y * t⁻¹ * y⁻¹) := by
-  have h := conj_eq_of_mem_centralizer (mem_seitzRadX.1 hx).1
+  have h := pg1_cen_le (mem_seitzRadX.1 hx).1
     (tcomm_mem_of_mem_seitzRadX ht htV htnV hy)
   calc t * (x * y) * t⁻¹ * (x * y)⁻¹ =
       (t * x * t⁻¹ * x⁻¹) * (x * (t * y * t⁻¹ * y⁻¹) * x⁻¹) := by group
@@ -183,7 +151,7 @@ theorem coe_seitzTcommHom_apply (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t *
 theorem mem_normalizer_sup_zpowers (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t * v) {l : G}
     (hlV : l ∈ normalizer (V : Set G)) (hlt : l * t = t * l) :
     l ∈ normalizer ((V ⊔ zpowers t : Subgroup G) : Set G) := by
-  have htN := mem_normalizer_of_forall_commute htV
+  have htN := mem_normalizer_of_commute_all htV
   rw [mem_normalizer_iff]
   intro h
   have hlt' : l⁻¹ * t = t * l⁻¹ := by
@@ -195,25 +163,13 @@ theorem mem_normalizer_sup_zpowers (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = 
   rw [mem_sup_zpowers_iff ht htN, mem_sup_zpowers_iff ht htN, e, ← mem_normalizer_iff.1 hlV h,
     ← mem_normalizer_iff.1 hlV (h * t)]
 
-theorem conj_mem_centralizer_of_mem_normalizer {l y : G} (hl : l ∈ normalizer (V : Set G))
-    (hy : y ∈ centralizer (V : Set G)) : l * y * l⁻¹ ∈ centralizer (V : Set G) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have hk : l⁻¹ * h * l ∈ V := by
-    have := (mem_normalizer_iff.1 (inv_mem hl) h).1 hh
-    rwa [inv_inv] at this
-  have hyk : (l⁻¹ * h * l) * y = y * (l⁻¹ * h * l) := mem_centralizer_iff.1 hy _ hk
-  have e1 : h * (l * y * l⁻¹) = l * ((l⁻¹ * h * l) * y) * l⁻¹ := by group
-  have e2 : (l * y * l⁻¹) * h = l * (y * (l⁻¹ * h * l)) * l⁻¹ := by group
-  rw [e1, e2, hyk]
-
 theorem exists_conj_eq_mul_of_mem_normalizer (ht : t * t = 1) (htV : ∀ v ∈ V, v * t = t * v)
     (hnot : ∀ g : G, ∀ v ∈ V, g⁻¹ * t * g ≠ v) {g : G}
     (hg : g ∈ normalizer ((V ⊔ zpowers t : Subgroup G) : Set G)) :
     ∃ v ∈ V, g * t * g⁻¹ = t * v := by
-  have htN := mem_normalizer_of_forall_commute htV
+  have htN := mem_normalizer_of_commute_all htV
   have hU : g * t * g⁻¹ ∈ V ⊔ zpowers t :=
-    (mem_normalizer_iff.1 hg t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   rcases (mem_sup_zpowers_iff ht htN).1 hU with h | h
   · exact (hnot g⁻¹ _ h (by group)).elim
   · refine ⟨g * t * g⁻¹ * t, h, ?_⟩
@@ -285,7 +241,7 @@ theorem seitzRadX_inf_centralizer_eq (hV : ∀ v ∈ V, v * v = 1) (ht : t * t =
   · intro u hu
     refine Subgroup.mem_inf.2 ⟨mem_seitzRadX.2 ⟨mem_centralizer_iff.2 fun v hv => ?_, ?_⟩,
       mem_centralizer_singleton_iff.2 ?_⟩
-    · exact sup_zpowers_mul_comm hV ht htV (mem_sup_left hv) hu
+    · exact sup_zpowers_mul_comm hV ht htV (Subgroup.mem_sup_left hv) hu
     · rw [mem_normalizer_iff]
       intro h
       constructor
@@ -294,7 +250,7 @@ theorem seitzRadX_inf_centralizer_eq (hV : ∀ v ∈ V, v * v = 1) (ht : t * t =
       · intro hh
         have := mul_mem (mul_mem (inv_mem hu) hh) hu
         rwa [show u⁻¹ * (u * h * u⁻¹) * u = h by group] at this
-    · exact sup_zpowers_mul_comm hV ht htV hu (mem_sup_right (mem_zpowers t))
+    · exact sup_zpowers_mul_comm hV ht htV hu (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem card_seitzRadX [Finite G] (hV : ∀ v ∈ V, v * v = 1) (ht : t * t = 1)
     (htV : ∀ v ∈ V, v * t = t * v) (htnV : t ∉ V)
@@ -362,7 +318,7 @@ theorem mul_self_mem_and_commutator_mem_of_mem_seitzRadX [Finite G] (hV : ∀ v 
   set X := seitzRadX V t with hXdef
   set U := V ⊔ zpowers t with hUdef
   have hVc : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hV hv hw
+    comm_of_sq hV hv hw
   have hXU : X ⊓ centralizer ({t} : Set G) = U := seitzRadX_inf_centralizer_eq hV ht htV hker
   have hUX : U ≤ X := by rw [← hXU]; exact inf_le_left
   have hVU : V ≤ U := le_sup_left
@@ -382,12 +338,12 @@ theorem mul_self_mem_and_commutator_mem_of_mem_seitzRadX [Finite G] (hV : ∀ v 
     rw [hmulU hxU (inv_mem hu), inv_mem_iff]
     constructor
     · intro h
-      have := conj_eq_of_mem_centralizer (inv_mem (mem_seitzRadX.1 hx).1) h
+      have := pg1_cen_le (inv_mem (mem_seitzRadX.1 hx).1) h
       rw [show x⁻¹ * (x * u * x⁻¹) * x⁻¹⁻¹ = u by group] at this
       rw [this]
       exact h
     · intro h
-      rw [conj_eq_of_mem_centralizer (mem_seitzRadX.1 hx).1 h]
+      rw [pg1_cen_le (mem_seitzRadX.1 hx).1 h]
       exact h
   have H2 : ∀ x ∈ X, x * x ∈ U := fun x hx => hkerU _ (mul_mem hx hx) (by
     rw [hψmul hx hx, hV _ (hψ hx)])

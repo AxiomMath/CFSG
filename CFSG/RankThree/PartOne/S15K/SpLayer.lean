@@ -29,7 +29,7 @@ theorem sp_not_dvd_mult {ℓ f p : ℕ} {x : StatedSp 3 K} (hp : p.Prime) (hp5 :
     have hm : primaryMultiplicity (spEnd x) (a : K[X]) =
         Module.finrank K (primaryComponent (spEnd x) (X - 1)) := by
       rw [hX, show (X - 1 : K[X]) = X - C 1 by rw [C_1]]
-      exact primaryMultiplicity_X_sub_C_eq _ _
+      exact KCUnitaryScalar.primaryMultiplicity_X_sub_C _ _
     have hle := primaryMultiplicity_le_finrank hsq a
     have hpos := KCUnitaryModel.primaryMultiplicity_pos hsq a
     simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin] at hle
@@ -125,7 +125,7 @@ theorem spBlockGSp_conjAut_inj [NeZero r] [Finite K] [CharP K 2]
   have h2 : proj r K ⟨u, hS⟩ = 1 := hinj (h1'.trans (h1.trans (map_one _).symm))
   have h4 : (proj r K).ker = ⊥ :=
     (SymplecticHigher.ker_proj).trans
-      (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot r)
+      (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot r)
   have h3 : (⟨u, hS⟩ : StatedSp r K) ∈ (proj r K).ker := h2
   rw [h4, Subgroup.mem_bot] at h3
   apply Subtype.ext

@@ -8,6 +8,7 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKDefs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -69,16 +70,6 @@ theorem false_of_benderBorel {q k : ℕ} (hB : fusionBenderBorel X q k) {U Y : S
   exact hYns (Group.isSolvable_of_isSolvable_injective
     (f := (Subgroup.inclusion (hY.trans hNU) : ↥Y →* ↥N)) (Subgroup.inclusion_injective _))
 
-theorem exists_fusionBenderBorel_of_fusionIsBenderGroup (h : fusionIsBenderGroup X) :
-    ∃ q k : ℕ, fusionBenderBorel X q k := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv _ e.toEquiv
-    exact ⟨_, _, (bender_psl2_borel_full f hf).map_mulEquiv e.symm⟩
-  · have : Finite (PSU3 2 f) := Finite.of_equiv _ e.toEquiv
-    exact ⟨_, _, (bender_psu3_borel_full f hf).map_mulEquiv e.symm⟩
-  · have : Finite (Sz a) := Finite.of_equiv _ e.toEquiv
-    exact ⟨_, _, (bender_suzuki_borel_full a ha).map_mulEquiv e.symm⟩
-
 end Abstract
 
 section Config
@@ -92,19 +83,19 @@ theorem ExamConfig.false_of_bender (h : ExamConfig K B B' P R m) {q k : ℕ}
 
 theorem examExcludes_evenL2 : ExamExcludes FamEvenL2 := by
   intro G _ _ K B B' P R m h ⟨f, hf, hmodel⟩
-  obtain ⟨q, k, hB⟩ := exists_fusionBenderBorel_of_fusionIsBenderGroup
+  obtain ⟨q, k, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel
     (K1.fusionIsBenderGroup_of_stated_psl_two hf hmodel)
   exact h.false_of_bender hB
 
 theorem examExcludes_evenU3 : ExamExcludes FamEvenU3 := by
   intro G _ _ K B B' P R m h ⟨f, hf, hmodel⟩
-  obtain ⟨q, k, hB⟩ := exists_fusionBenderBorel_of_fusionIsBenderGroup
+  obtain ⟨q, k, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel
     (K1.fusionIsBenderGroup_of_stated_psu_three hf hmodel)
   exact h.false_of_bender hB
 
 theorem examExcludes_sz : ExamExcludes FamSz := by
   rintro G _ _ K B B' P R m h ⟨f, -, -, hmodel⟩
-  obtain ⟨q, k, hB⟩ := exists_fusionBenderBorel_of_fusionIsBenderGroup
+  obtain ⟨q, k, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel
     (K1.fusionIsBenderGroup_of_suzukiModel hmodel)
   exact h.false_of_bender hB
 

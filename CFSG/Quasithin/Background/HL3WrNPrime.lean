@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HL3WrNorm
 public import CFSG.Quasithin.Background.HA7
 public import CFSG.Quasithin.Background.HSL3NPrime
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,7 +19,7 @@ open scoped Matrix Pointwise
 
 theorem card_SL32 : Nat.card ↥SL32 = 168 := by
   rw [← Nat.card_congr (SL3Pair.slEquiv (ZMod 2)).toEquiv]
-  exact SL3One.card_SL_two (K := ZMod 2) (by simp)
+  exact card_sl_three (K := ZMod 2) (by simp)
 
 theorem card_img : Nat.card img = 168 ^ 2 := by
   rw [img, ← Nat.card_congr (MonoidHom.ofInjective rho_injective).toEquiv, Nat.card_prod,
@@ -95,7 +97,7 @@ theorem card_of_isSylowIn {G : Type*} [Group G] [Finite G] {S H : Subgroup G}
     Nat.card S = 2 ^ a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [hS.card_eq, hH, Nat.factorization_mul (by positivity) (by rintro rfl; simp at hm),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)),
     add_zero]
@@ -152,7 +154,7 @@ theorem eq_top_of_dvd {Q : Subgroup ↥SL32} (h : 56 ∣ Nat.card Q) : Q = ⊤ :
     rw [card_SL32]
     calc (Q.index).factorial ≤ (3 : ℕ).factorial := Nat.factorial_le hi
       _ < 168 := by decide
-  exact Subgroup.index_eq_one.mp (A7.index_eq_one_of_simple Q hfac)
+  exact Subgroup.index_eq_one.mp (index_eq_one_of_simple Q hfac)
 
 theorem false_of_orderOf_fst {R P B : Subgroup (↥SL32 × ↥SL32)} (hPR : P ≤ R)
     (hP2 : IsPGroup 2 P) (hP : Nat.card P = 64) (hBR : B ≤ R)

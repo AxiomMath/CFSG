@@ -18,7 +18,7 @@ theorem alternatingGroup_le_of_nontrivial_support_le_seven
     (h5 : ∀ a b : Fin 5 → X, Function.Injective a → Function.Injective b →
       ∃ g : P, ∀ i, g • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
-    (hgNe : g ≠ 1) (hgsupport : g.support.card ≤ 7) :
+    (hgNe : g ≠ 1) (hgsupport : g.supportFinset.card ≤ 7) :
     alternatingGroup X ≤ P := by
   classical
   let Z : Subgroup (Equiv.Perm X) :=
@@ -48,21 +48,21 @@ theorem alternatingGroup_le_of_nontrivial_support_le_seven
     intro hw
     rw [hw, orderOf_one] at hworder
     exact hq.ne_one hworder.symm
-  have hwsupport : w.support.card ≤ 7 := by
+  have hwsupport : w.supportFinset.card ≤ 7 := by
     calc
-      w.support.card ≤ g.support.card := by
-        change (v : Equiv.Perm X).support.card ≤
-          g.support.card
+      w.supportFinset.card ≤ g.supportFinset.card := by
+        change (v : Equiv.Perm X).supportFinset.card ≤
+          g.supportFinset.card
         rw [← hz]
         exact Finset.card_le_card
-          (Equiv.Perm.support_zpow_le g z)
+          (Equiv.Perm.supportFinset_zpow_subset g z)
       _ ≤ 7 := hgsupport
-  by_cases hsmall : w.support.card ≤ 5
+  by_cases hsmall : w.supportFinset.card ≤ 5
   · exact
       Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
         X P h5 (by omega) hwP hwNe hsmall
-  rcases (show w.support.card = 6 ∨
-      w.support.card = 7 by omega) with hsix | hseven
+  rcases (show w.supportFinset.card = 6 ∨
+      w.supportFinset.card = 7 by omega) with hsix | hseven
   · exact alternatingGroup_le_of_prime_order_support_six
       X P hcard h5 hwP hq hworder hsix
   · have hwprime : (orderOf w).Prime := by

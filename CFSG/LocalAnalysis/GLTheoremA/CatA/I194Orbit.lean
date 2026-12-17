@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Inputs61
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Red
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
 
 public section
 
@@ -19,35 +20,6 @@ section Helpers
 theorem le_glaPPrimeCore_of_normal {H : Type*} [Group H] {p : ℕ} {K : Subgroup H}
     (hn : K.Normal) (hc : Nat.Coprime p (Nat.card K)) : K ≤ GLAPPrimeCore p H :=
   le_sSup ⟨hn, hc⟩
-
-theorem le_glaPPrimeCoreOf {G : Type*} [Group G] {p : ℕ} {K T : Subgroup G} (hTK : T ≤ K)
-    (hn : ∀ g ∈ K, ∀ t ∈ T, g * t * g⁻¹ ∈ T) (hc : Nat.Coprime p (Nat.card T)) :
-    T ≤ GLAPPrimeCoreOf p K := by
-  have hT' : (T.subgroupOf K).Normal := ⟨fun n hn' g => by
-    rw [Subgroup.mem_subgroupOf] at hn' ⊢
-    exact hn g g.2 n hn'⟩
-  have hc' : Nat.Coprime p (Nat.card (T.subgroupOf K)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTK).toEquiv]
-    exact hc
-  have hle : T.subgroupOf K ≤ GLAPPrimeCore p K := le_glaPPrimeCore_of_normal hT' hc'
-  intro t ht
-  exact Subgroup.mem_map.2 ⟨⟨t, hTK ht⟩, hle (Subgroup.mem_subgroupOf.2 ht), rfl⟩
-
-theorem glaPPrimeCore_eq_bot_of_subnormal {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y]
-    [Finite Y] (hO : GLAPPrimeCore p Y = ⊥) {J : Subgroup Y} (hJ : IsSubnormal J ⊤) :
-    GLAPPrimeCore p ↥J = ⊥ := by
-  have htop : GLAPPrimeCore p ↥(⊤ : Subgroup Y) = ⊥ := by
-    have h := CFSG.HardMathSupport.Timmesfeld.Balance.map_gLAPPrimeCore_mulEquiv p
-      (Subgroup.topEquiv (G := Y))
-    rw [hO] at h
-    exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.topEquiv (G := Y)).injective).1 h
-  have hGtop : GLAPPrimeCoreOf p (⊤ : Subgroup Y) = ⊥ := by
-    unfold GLAPPrimeCoreOf
-    rw [htop, Subgroup.map_bot]
-  have hGJ : GLAPPrimeCoreOf p J = ⊥ := by
-    rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hJ, hGtop, inf_bot_eq]
-  unfold GLAPPrimeCoreOf at hGJ
-  exact (Subgroup.map_eq_bot_iff_of_injective _ J.subtype_injective).1 hGJ
 
 theorem isPGroup_of_le_elemAbelian {p : ℕ} {Y : Type} [Group Y] {B : Subgroup Y}
     (hB : IsElemAbelian p B) {H : Subgroup Y} (hH : H ≤ B) : IsPGroup p ↥H := fun g => by
@@ -67,21 +39,6 @@ theorem conj_mem_iSup_of_normalizes {Y : Type} [Group Y] {ι : Sort*} (K : ι �
     have e : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
     rw [e]
     exact (⨆ i, K i : Subgroup Y).mul_mem hy hz
-
-theorem mem_normalizer_iSup {Y : Type} [Group Y] {ι : Sort*} (K : ι → Subgroup Y) {g : Y}
-    (hg : ∀ i, g ∈ Subgroup.normalizer (K i : Set Y)) :
-    g ∈ Subgroup.normalizer ((⨆ i, K i : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact conj_mem_iSup_of_normalizes K hg h hh
-  · intro hh
-    have hg' : ∀ i, g⁻¹ ∈ Subgroup.normalizer (K i : Set Y) :=
-      fun i => (Subgroup.normalizer (K i : Set Y)).inv_mem (hg i)
-    have h3 := conj_mem_iSup_of_normalizes K hg' _ hh
-    have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-    rwa [e] at h3
 
 @[expose] noncomputable def restrictJ {Y : Type} [Group Y] (p : ℕ) (J L : Subgroup Y) :
     ↥(Subgroup.normalizer (L : Set Y) ⊓ Subgroup.normalizer (J : Set Y)) →*
@@ -171,8 +128,8 @@ theorem h1_image_mem {X Z : Type} [Group X] [Finite X] [Group Z] {φ : X →* Z}
     (hTn : ∀ g ∈ Subgroup.centralizer (Q : Set X), ∀ t ∈ T, g * t * g⁻¹ ∈ T)
     (hTp : Nat.Coprime p (Nat.card T)) {t : X} (ht : t ∈ T) :
     φ t ∈ GLAPPrimeCoreOf p (Subgroup.centralizer ((Q.map φ : Subgroup Z) : Set Z)) := by
-  have h1 := CFSG.HardMathSupport.Solomon.Coordinator.h1Stmt_holds φ hφ hp hQ
-  have hT := le_glaPPrimeCoreOf hTC hTn hTp ht
+  have h1 := HardMathSupport.Solomon.Coordinator.h1Stmt_zero φ hφ hp hQ
+  have hT := HardMathSupport.Timmesfeld.Proving.le_GLAPPrimeCoreOf_of_normal hTC hTn hTp ht
   exact h1 (Subgroup.mem_map.2 ⟨t, hT, rfl⟩)
 
 theorem isPGroup_subgroupOf_of_pow {Y : Type} [Group Y] {p : ℕ} {A : Subgroup Y}
@@ -193,13 +150,6 @@ theorem restrictJ_eq_one_of_actL {Y : Type} [Group Y] {p : ℕ} {J L : Subgroup 
   have h2 := congrArg (fun f : MulAut ↥L => ((f ⟨y, hJL hy⟩ : ↥L) : Y)) h1
   simpa [coe_normalizerConjHom_apply] using h2
 
-theorem glaPPrimeCoreOf_le_self {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) :
-    GLAPPrimeCoreOf p H ≤ H := by
-  rintro x hx
-  have hx' : x ∈ (GLAPPrimeCore p ↥H).map H.subtype := hx
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 hx'
-  exact y.2
-
 theorem normalizerConjHom_comm_of_central {Y : Type} [Group Y] {L : Subgroup Y} {a x : Y}
     (ha : a ∈ Subgroup.normalizer (L : Set Y)) (hx : x ∈ Subgroup.normalizer (L : Set Y))
     (hc : a * x * a⁻¹ * x⁻¹ ∈ Subgroup.centralizer (L : Set Y)) :
@@ -216,13 +166,6 @@ theorem normalizerConjHom_comm_of_central {Y : Type} [Group Y] {L : Subgroup Y} 
   calc a * (x * (l : Y) * x⁻¹) * a⁻¹
       = c * (x * (a * (l : Y) * a⁻¹) * x⁻¹) * c⁻¹ := by rw [hcdef]; group
     _ = (x * (a * (l : Y) * a⁻¹) * x⁻¹) := by rw [hcm]; group
-
-theorem innerAut_normal_of (K : Type) [Group K] : (innerAut K).Normal := by
-  constructor
-  rintro _ ⟨g, rfl⟩ β
-  refine ⟨β g, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem normalizerConjHom_comm_of_mul_comm {Y : Type} [Group Y] {L : Subgroup Y} {a x : Y}
     (ha : a ∈ Subgroup.normalizer (L : Set Y)) (hx : x ∈ Subgroup.normalizer (L : Set Y))
@@ -267,13 +210,13 @@ theorem orbit_centralizes {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prim
     have hKo : IsComponentOf K ⊤ := (isComponent_iff_open K).1 hK
     exact lstar_claim hO _ A hApg rfl K hKo ht
   have hJO : GLAPPrimeCore p ↥J = ⊥ :=
-    glaPPrimeCore_eq_bot_of_subnormal hp hO ((isComponent_iff_open J).1 hJ).2.1
+    MovingAround.Prop126b.primeCore_sub_eq_bot hp hO ((isComponent_iff_open J).1 hJ).2.1
   set L := orbitLayer A J with hLdef
   have hJL : J ≤ L := le_orbitLayer_self A J
   have hAN : ∀ a ∈ A, a ∈ Subgroup.normalizer (L : Set Y) := fun a ha =>
     mem_normalizer_orbitLayer_of_mem ha
   have hWN : ∀ t ∈ W, t ∈ Subgroup.normalizer (L : Set Y) := fun t ht =>
-    mem_normalizer_iSup (fun b : A => conjJ (b : Y) J)
+    MovingAround.Claims126b.mem_normalizer_iSup (fun b : A => conjJ (b : Y) J)
       (fun b => hWlstar _ (isComponent_conjJ hJ (b : Y)) t ht)
   set N := Subgroup.normalizer (L : Set Y) with hNdef
   set Q : Subgroup N := A.subgroupOf N with hQdef
@@ -395,7 +338,7 @@ theorem orbit_centralizes {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prim
     obtain ⟨aa, haa, rfl⟩ := Subgroup.mem_map.1 hd
     exact (hFcomm c hc aa (Subgroup.mem_subgroupOf.1 haa)).symm
   set HH : Subgroup (MulAut (barOf p J)) := CC.map ψ ⊔ innerAut (barOf p J) with hHH
-  have : (innerAut (barOf p J)).Normal := innerAut_normal_of _
+  have : (innerAut (barOf p J)).Normal := ys03_innerAut_normal _
   have hDH : AJ'.map ψ ≤ HH := (Subgroup.map_mono hAJCC).trans le_sup_left
   have hDN : AJ'.map ψ ≤ Subgroup.normalizer (HH : Set (MulAut (barOf p J))) :=
     hDH.trans Subgroup.le_normalizer
@@ -441,7 +384,7 @@ theorem orbit_centralizes {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prim
     obtain ⟨x, hx, hxψ⟩ := hFlift ⟨(x' : Y), hJNN _ x'.2⟩ x'.2 hzC'
     refine Subgroup.mem_map.2 ⟨c * x, CC.mul_mem hc hx, ?_⟩
     rw [map_mul, hxψ, hψjj]
-  have hMCz : GLAPPrimeCoreOf p Cz ≤ Cz := glaPPrimeCoreOf_le_self p Cz
+  have hMCz : GLAPPrimeCoreOf p Cz ≤ Cz := ProjectivePlane.GLAPPrimeCoreOf_le p Cz
   have hPP_CC : PP ≤ CC := fun n hn => hMCz (Subgroup.mem_comap.1 hn)
   have hPPsub : PP.map ψ ≤ HH ⊓ Subgroup.centralizer ((AJ'.map ψ : Subgroup _) :
       Set (MulAut (barOf p J))) := by
@@ -480,7 +423,7 @@ theorem orbit_centralizes {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prim
     have h1 : Nat.Coprime p p := Nat.Coprime.coprime_dvd_left hdiv1 hcop
     exact hp.one_lt.ne' ((Nat.coprime_self p).1 h1)
   have hbot : PP.map ψ ≤ ⊥ := by
-    have := le_glaPPrimeCoreOf hPPsub hPP_norm hPP_card
+    have := HardMathSupport.Timmesfeld.Proving.le_GLAPPrimeCoreOf_of_normal hPPsub hPP_norm hPP_card
     rw [hcore] at this
     exact this
   have hwJ : w ∈ Subgroup.normalizer (J : Set Y) := hWlstar J hJ w hw

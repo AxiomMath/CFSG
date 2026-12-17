@@ -177,7 +177,7 @@ private lemma pRank_three_quotient_eq_one
   let π : Y →* (Y ⧸ center Y) := QuotientGroup.mk' (center Y)
   have hsurj : Function.Surjective ⇑π := QuotientGroup.mk'_surjective (center Y)
   have h1 : 1 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Y ⧸ center Y)) :=
-    CFSG.one_le_pRank_of_dvd_card Nat.prime_three (by simpa using h3Ybar)
+    PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_three (by simpa using h3Ybar)
   have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (Y ⧸ center Y)) ≤ 1 := by
     have hker : ¬ 3 ∣ Nat.card ↥(MonoidHom.ker π) := by
       rwa [QuotientGroup.ker_mk']

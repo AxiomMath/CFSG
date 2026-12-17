@@ -151,7 +151,7 @@ theorem exists_barImage_eq {L P : Subgroup G} (_hPL : P ≤ L) {s : ℕ} (_hs : 
   refine ⟨barPreimage L Y ⊓ P, inf_le_right, le_antisymm ?_ ?_⟩
   · calc barImage L (barPreimage L Y ⊓ P) ≤ barImage L (barPreimage L Y) :=
           barImage_mono inf_le_left
-      _ = Y := barImage_barPreimage L Y
+      _ = Y := PartTwo.s13_barImage_barPreimage L Y
   · intro y hy
     obtain ⟨p, hpP, hpπ⟩ := uc22p21c_mem_barImage.1 (hY hy)
     refine uc22p21c_mem_barImage.2 ⟨p, ?_, hpπ⟩

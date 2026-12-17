@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelThree
 public import CFSG.LocalAnalysis.EvenBN.U5.PrelimModules
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -26,11 +27,6 @@ theorem lins2a_map_conj_inv_le {A B : Subgroup G} {x : G}
   show x⁻¹ * (x * b * x⁻¹) * x⁻¹⁻¹ ∈ B
   rw [show x⁻¹ * (x * b * x⁻¹) * x⁻¹⁻¹ = b by group]
   exact hb
-
-omit [Finite G] in
-theorem lins2a_card_map_conj (A : Subgroup G) (x : G) :
-    Nat.card (A.map (MulAut.conj x).toMonoidHom) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj x).injective
 
 omit [Finite G] in
 theorem lins2a_map_conj_sq {A : Subgroup G} (hA : ∀ a ∈ A, a * a = 1) (x : G) :
@@ -73,7 +69,7 @@ theorem lin_card_le_of_sq_N₂ (_hd : d.Hyp) {X : Subgroup G} (hX : X ≤ d.N₂
   have hT : IsSylowOf 2 ((Q : Subgroup d.N₂).map d.N₂.subtype) d.N₂ := ⟨Q, rfl⟩
   have hXT : X ≤ (Q : Subgroup d.N₂).map d.N₂.subtype :=
     fun x hx => ⟨⟨x, hX hx⟩, hQ hx, rfl⟩
-  obtain ⟨g, -, hg⟩ := CFSG.LocalAnalysis.EvenBN.U5.Prelim.exists_conj_of_isSylowOf
+  obtain ⟨g, -, hg⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj
     d.isSylowOf_N₂_inf_P.2 hT
   have hX' : X ≤ d.CPI₂.map (MulAut.conj g).toMonoidHom := hXT.trans hg.le
   have hle : X.map (MulAut.conj g⁻¹).toMonoidHom ≤ d.CPI₂ := lins2a_map_conj_inv_le hX'
@@ -82,7 +78,7 @@ theorem lin_card_le_of_sq_N₂ (_hd : d.Hyp) {X : Subgroup G} (hX : X ≤ d.N₂
     intro y hy
     exact Subgroup.subset_closure ⟨hle hy, lins2a_map_conj_sq hX2 g⁻¹ y hy⟩
   calc Nat.card X = Nat.card (X.map (MulAut.conj g⁻¹).toMonoidHom) :=
-        (lins2a_card_map_conj X g⁻¹).symm
+        (card_map_mulAutConj X g⁻¹).symm
     _ ≤ Nat.card d.CPI₆ := Subgroup.card_le_of_le hle6
     _ = 2 ^ f := d.card_CPI₆
 
@@ -106,7 +102,7 @@ theorem lin_exists_z₅ (hd : d.Hyp) :
       rwa [d.N₅_eq] at hzN
   have hle := lin_card_le_of_sq_N₂ hd (lins2a_map_conj_inv_le hC5)
     (lins2a_map_conj_sq hsq d.r⁻¹)
-  rw [lins2a_card_map_conj, hcard] at hle
+  rw [card_map_mulAutConj, hcard] at hle
   exact absurd hle (not_le.2 (lins2a_lt_pow_three (lt_of_lt_of_le (by norm_num) h4)))
 
 end Data

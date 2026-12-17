@@ -17,19 +17,6 @@ open CFSG.StandardType.ExcFramesHalf (IsToralSubgroup)
 
 open scoped commutatorElement
 
-private theorem ggLieA3Br_mem_center_of_commutators {A : Type} [Group A]
-    (hperf : commutator A = ⊤) {N : Subgroup A} (hN : N ≤ Subgroup.center A) {x : A}
-    (hx : ∀ z, ⁅x, z⁆ ∈ N) : x ∈ Subgroup.center A := by
-  have : Group.IsPerfect A := ⟨hperf⟩
-  have hstep : x ∈ Subgroup.upperCentralSeriesStep (Subgroup.center A) := fun z => hN (hx z)
-  have h2 : Subgroup.upperCentralSeries A 2 = Subgroup.center A :=
-    Group.IsPerfect.upperCentralSeries_eq_center A (by norm_num)
-  refine h2 ▸ ?_
-  rw [Subgroup.mem_upperCentralSeries_succ_iff]
-  intro z
-  rw [Subgroup.upperCentralSeries_one]
-  exact hstep z
-
 private noncomputable def ggLieA3Br_range_quotCenter_equiv {A B : Type} [Group A] [Group B]
     (f : A →* B) (hperf : commutator A = ⊤) (hker : f.ker ≤ Subgroup.center A) :
     f.range ⧸ Subgroup.center f.range ≃* A ⧸ Subgroup.center A := by
@@ -40,7 +27,7 @@ private noncomputable def ggLieA3Br_range_quotCenter_equiv {A B : Type} [Group A
     rw [MonoidHom.mem_ker]
     constructor
     · intro ha
-      refine ggLieA3Br_mem_center_of_commutators hperf hker (fun z => ?_)
+      refine rckExc_mem_center_of_commutators hperf hker (fun z => ?_)
       have hza : f.rangeRestrict a ∈ Subgroup.center f.range :=
         (QuotientGroup.eq_one_iff _).mp ha
       have hcomm : f.rangeRestrict z * f.rangeRestrict a =

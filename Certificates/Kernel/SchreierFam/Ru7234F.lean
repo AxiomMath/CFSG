@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Spor.BaseExt
 public import CFSG.Certificates.Kernel.Spor.StrongOfFold
 public import CFSG.Quasithin.Vol2.KGFactC31RuGens
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzCent
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -18,14 +20,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.RuInsp CFSG.KC.Misc.M
   CFSG.Certificates CFSG.Certificates.Native CertificateChecks.KernelRuInsp CFSG.Quasithin.KGC31
 
 noncomputable abbrev U (p : Nat) : Array Nat := unpack 4060 12 p
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem getD_toArray_map {α β : Type} [Inhabited β] (f : α → β) (L : List α) (d : α) {j : Nat}
-    (hj : j < L.length) : (L.map f).toArray[j]! = f (L.getD j d) := by
-  rw [getElem!_pos _ j (by simpa using hj), List.getD_eq_getElem _ _ hj]
-  simp
 
 theorem cn_facts : (∀ j < 5, cn (S j) = true ∧ cn (SI j) = true) ∧ (∀ j < 12, cn (BB j) = true) ∧
     (∀ j < 10, cn (UU j) = true) ∧ cn (TT 0) = true ∧ (∀ k < 64, cn (SP k) = true) ∧
@@ -46,10 +40,8 @@ theorem cnSP {k : Nat} (hk : k < 64) : cn (SP k) = true := cn_facts.2.2.2.2.1 k 
 
 theorem uid : U ID = idA 4060 := idK_sound cn_facts.2.2.2.2.2.2.1
 
-theorem m64S_size : m64S.size = 5 := by simp [m64S, strongM64W]
-
 theorem m64S_get {j : Nat} (hj : j < 5) : m64S[j]! = U (S j) := by
-  rw [m64S, getD_toArray_map wA strongM64W [] (by simpa [strongM64W] using hj)]
+  rw [m64S, CFSG.map_toArray_get wA strongM64W [] (by simpa [strongM64W] using hj)]
   exact wA_eq (allN_spec kS j hj)
 
 theorem m64S_inv {j : Nat} (hj : j < 5) : ruInv m64S[j]! = U (SI j) := by
@@ -75,7 +67,7 @@ theorem b64A_eq : b64A = BL.map U := by
 theorem u33A_size : u33A.size = 5 := by simp [u33A, u33W]
 
 theorem u33A_get {j : Nat} (hj : j < 5) : u33A[j]! = U (UU j) := by
-  rw [u33A, getD_toArray_map wA u33W [] (by simpa [u33W] using hj)]
+  rw [u33A, CFSG.map_toArray_get wA u33W [] (by simpa [u33W] using hj)]
   have := allN_spec kU j hj
   rw [bAnd_iff] at this
   exact wA_eq this.1
@@ -108,7 +100,7 @@ theorem inA_of {x k : Nat} (hk : k < 64) (hx : cn x = true) (h : Nat.beq x (SP k
 theorem binds_of {PS : Nat → Nat} {nb BP : Nat} {base : Array Nat} (hS : ∀ j < 5, PS j = S j)
     (hbs : base.size = nb) (hb : ∀ t < nb, base[t]! = pg 12 (mask 12) BP t) :
     Binds 4060 12 PS 5 nb BP m64S base :=
-  ⟨by norm_num, by norm_num, by norm_num, m64S_size, fun j hj => by rw [hS j hj]; exact m64S_get hj,
+  ⟨by norm_num, by norm_num, by norm_num, Ru.m64S_size, fun j hj => by rw [hS j hj]; exact m64S_get hj,
     hbs, hb⟩
 
 theorem bindsS : Binds 4060 12 Ru7234S.S 5 2 Ru7234S.BP m64S #[0, 1] := by
@@ -125,7 +117,7 @@ theorem bindsX : Binds 4060 12 Ru7234X.S 5 4 Ru7234X.BP m64S #[0, 1, 2, 3] := by
 theorem perm_m64S {j : Nat} (hj : j < 5) :
     permOfArr 4060 m64S[j]! = wG (strongM64W.getD j []) := by
   have e : m64S[j]! = wA (strongM64W.getD j []) :=
-    getD_toArray_map wA strongM64W [] (by simpa [strongM64W] using hj)
+    CFSG.map_toArray_get wA strongM64W [] (by simpa [strongM64W] using hj)
   refine Rep.unique (rep_permOfArr (m64S_isInv hj)).1 ?_
   rw [e]
   exact rep_wA (by interval_cases j <;> decide)
@@ -135,7 +127,7 @@ theorem closure_le_ruP :
       ruP := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨j, hj, rfl⟩
-  rw [m64S_size] at hj
+  rw [Ru.m64S_size] at hj
   rw [perm_m64S hj]
   exact wG_mem _
 
@@ -167,7 +159,7 @@ theorem chainX :
 
 theorem sepS :
     Sep 4060 m64S #[0, 1] := by
-  refine sep_of_ext (by norm_num) (k := 5) (by rw [m64S_size]) (by norm_num)
+  refine sep_of_ext (by norm_num) (k := 5) (by rw [Ru.m64S_size]) (by norm_num)
     (base := finL [0, 1]) (ext := finL [0, 1, 2, 3]) (baseArr := #[0, 1])
     (extArr := #[0, 1, 2, 3]) (by decide) rfl rfl (by decide) chainX
     (fun i hi1 hi2 => ?_) sepX
@@ -202,7 +194,7 @@ theorem orbits : (rawOrbitSizes 4060 m64S (arrBase m64B)).prod = 387072 := by
 theorem mem_m64S {s : Array Nat} (hs : s ∈ m64S.toList) : ∃ j < 5, m64S[j]! = s := by
   obtain ⟨j, hj, e⟩ := List.mem_iff_getElem.1 hs
   have hj' : j < m64S.size := by simpa using hj
-  refine ⟨j, m64S_size ▸ hj', ?_⟩
+  refine ⟨j, Ru.m64S_size ▸ hj', ?_⟩
   rw [getElem!_pos m64S j hj']
   simpa using e
 
@@ -231,7 +223,7 @@ theorem norms : (m64S.toList.all fun s => normsA s (ruInv s) b64A sp64) = true :
   exact inA_of (Nat.blt_eq.mp hk.1) (canonK_pcomp c1 (cnSI hj)) hk.2
 
 noncomputable abbrev m64Ch : RawSchreierDatum 4060 :=
-  arrChain (by norm_num) m64S 5 (by rw [m64S_size]) m64B (by decide) noDer5
+  arrChain (by norm_num) m64S 5 (by rw [Ru.m64S_size]) m64B (by decide) noDer5
 
 theorem chainArr :
     ChainArrays m64Ch (arrO m64S 5) m64S (arrBase m64B) noDer5 :=
@@ -241,7 +233,7 @@ theorem sift_of_word
     {w : List Int} {r : Nat}
     (h : wordEqK 4060 12 (mask 12) ID S SI 5 w r = true) : m64Sift (U r) = true := by
   have hS : m64S.size = 5 ∧ ∀ j < 5, m64S[j]! = unpack 4060 12 (S j) :=
-    ⟨m64S_size, fun j hj => m64S_get hj⟩
+    ⟨Ru.m64S_size, fun j hj => m64S_get hj⟩
   obtain ⟨e, hl⟩ := wordEqK_sound hS kP h
   have hrep : Rep 4060 (wordA 4060 m64S (rawInvs 4060 m64S) w)
       (Quiver.SchreierGraph.evalWord (fun h : Fin 5 => permOfArr 4060 m64S[(h : Nat)]!)
@@ -249,7 +241,7 @@ theorem sift_of_word
     rep_wordA (gs := fun h => permOfArr 4060 m64S[h]!)
       (fun h hh => (rep_permOfArr (m64S_isInv hh)).1)
       (fun h hh => by
-        rw [rawInvs_get (by rw [m64S_size]; exact hh)]
+        rw [Orb.rawInvs_get (by rw [Ru.m64S_size]; exact hh)]
         exact (rep_permOfArr (m64S_isInv hh)).2) w hl
   rw [e] at hrep
   refine (siftA_iff_mem_originalSubgroup chainArr (by norm_num) chain hrep).2 ?_
@@ -352,13 +344,13 @@ theorem ins : ((List.range 5).all fun j =>
 theorem conj_of {i k : Nat} (h : conjOK i k = true) (hk : k < 64) :
     (conjT64W.any fun w => eqA 4060 (cjA (wM w) (ruInv (wM w)) t64A) (U (SP k))) = true := by
   unfold conjOK at h
-  simp only [strictB_app, bAnd_iff] at h
+  simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   obtain ⟨hi, hw, hwi, hp, hc, hci, he⟩ := h
   have hi' : i < conjT64W.length := by
     have := Nat.blt_eq.mp hi
     simpa [conjT64W] using this
   have hS : m64S.size = 5 ∧ ∀ j < 5, m64S[j]! = unpack 4060 12 (S j) :=
-    ⟨m64S_size, fun j hj => m64S_get hj⟩
+    ⟨Ru.m64S_size, fun j hj => m64S_get hj⟩
   rw [List.any_eq_true]
   refine ⟨conjT64W.getD i [], by rw [List.getD_eq_getElem _ _ hi']; exact List.getElem_mem hi',
     ?_⟩

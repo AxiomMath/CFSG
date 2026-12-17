@@ -41,3 +41,26 @@ theorem bindsJ : Binds 1755 11 TitsJ.S 9 4 TitsJ.BP titsJArrs (baseArr 1755 tits
 end CertificateChecks.KernelSpor.Tits2268
 
 end
+
+namespace CertificateChecks.Batch27013
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem sizeK : Nat.beq (rcnt (TitsJ.LR 0) * rcnt (TitsJ.LR 1) * rcnt (TitsJ.LR 2) *
+    rcnt (TitsJ.LR 3)) 512 = true := by quickRfl
+
+end CertificateChecks.Batch27013
+
+namespace CertificateChecks.KernelMisc.TitsJT
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSporSch.T614.canJ614 : allN 4 (fun k => canonK 1755 11 (mask 11) (1755 * 11) (TitsJ.S k)) = true := by
+  quickRfl
+
+end CertificateChecks.KernelMisc.TitsJT

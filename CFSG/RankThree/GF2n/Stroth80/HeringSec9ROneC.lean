@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9RThree
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -104,7 +105,7 @@ theorem rt_eq_of_sl_two (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     exact h1.symm
   have hYnorm : Y ≤ Subgroup.normalizer ((hc.CN x : Subgroup G) : Set G) := fun y hy =>
     Subgroup.mem_normalizer_fintype fun k hk => hc.CN_conj_mem hxL (hYR hy) hk
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hYnorm
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hYnorm
   rw [hNYQ, hYcardG] at hprod
   have hRYN : hc.CN x ⊔ Y = Rt M (LB M Q B) x := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hNR hYR) ?_
@@ -259,7 +260,7 @@ theorem uniq_of_caseI (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
       hY'N
     have h3 : Y.relIndex (Rt M (LB M Q B) x) = Y.relIndex (LB M Q B ⊓ X) := by
       rw [hR]
-      exact relIndex_sup_right_of_le_normalizer hEY
+      exact Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hEY
     obtain ⟨k, hk⟩ := relIndex_two_pow_of_isPGroup Y (hL2.to_le (inf_le_left :
       LB M Q B ⊓ X ≤ LB M Q B))
     rw [h1, h3, hk] at h2
@@ -313,7 +314,7 @@ theorem caseI_norm {t : G} {X Y : Subgroup G} (hsplit : Split95 M Q Z B t X Y) {
       rwa [commutatorElement_inv] at this
   intro r hr
   rw [hR] at hr
-  exact conjSubgroup_eq_self_iff.mpr ((sup_le hEY Subgroup.le_normalizer : _ ≤ _) hr)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((sup_le hEY Subgroup.le_normalizer : _ ≤ _) hr)
 
 end HS9
 

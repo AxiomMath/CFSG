@@ -6,6 +6,7 @@ import CFSG.GroupTheory.SteinbergBKLinearFixedVector
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddInv
 import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,8 +25,8 @@ theorem apply_eq_neg_of_mk_eq {Γ k V : Type*} {F : Type} [Group Γ] [CommRing k
     rw [← mul_inv_cancel_left a b, map_mul, h1, mul_one]
   have hz : ∀ y : Γ ⧸ ρ.ker, e.symm (-1) * y = y * e.symm (-1) := fun y => e.injective (by
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact (Subgroup.mem_center_iff.mp CFSG.PSL2Table.neg_one_mem_center (e y)).symm)
-  have hne : ρ t ≠ 1 := fun h => CFSG.PSL2Table.neg_one_ne_one_SL h2 (by
+    exact (Subgroup.mem_center_iff.mp neg_one_mem_center (e y)).symm)
+  have hne : ρ t ≠ 1 := fun h => neg_one_ne_one_sl2 h2 (by
     have h1 : (t : Γ ⧸ ρ.ker) = 1 := (QuotientGroup.eq_one_iff t).mpr (MonoidHom.mem_ker.mpr h)
     rw [ht] at h1
     simpa using congrArg e h1)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoBstar
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem sgnL_pow_mul (hζ : ζ ^ 3 = 1) (hσζ : ∀ u, σ (ζ * u) = ζ ^ 2 * �
     have h1 : ζ ^ (2 * a.val) * ζ ^ a.val = 1 := by
       rw [← pow_add, show 2 * a.val + a.val = 3 * a.val by ring, pow_mul, hζ, one_pow]
     have h2 : ζ ^ (-a).val * ζ ^ a.val = 1 := by
-      rw [← CoordSL.pow_val_add hζ, neg_add_cancel, ZMod.val_zero, pow_zero]
+      rw [← pow_val_add_of_pow_eq_one hζ, neg_add_cancel, ZMod.val_zero, pow_zero]
     exact mul_right_cancel₀ (pow_ne_zero _ hne) (h1.trans h2.symm)
 
 end Signs
@@ -172,3 +173,15 @@ end Swap
 end ChoiceTwo
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.FrameRoute
+open CFSG.StandardType
+open CFSG.StandardType.ChoiceTwo
+
+public lemma sgnZ_xor (a b : Bool) (x : ZMod 3) :
+    sgnZ a (sgnZ b x) = sgnZ (Bool.xor a b) x := by
+  cases a <;> cases b <;> simp [sgnZ, Bool.xor]
+
+end CFSG.StandardType.FrameRoute

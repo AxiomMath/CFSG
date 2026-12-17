@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwF4
 import CFSG.RankThree.PartOne.K133H.G2Plane
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,31 +29,12 @@ private theorem degCountTw_le_three {e : ℕ} (he : 3 ≤ e) :
   · omega
   · exact hlt (by decide)
 
-private theorem w5I_three_le_orderOf_of_ne {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hc1 : orderOf ((2 : ZMod p) ^ f) ≠ 1) (hc2 : orderOf ((2 : ZMod p) ^ f) ≠ 2) :
-    3 ≤ orderOf ((2 : ZMod p) ^ f) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : (2 : ZMod p) ≠ 0 := by
-    intro h0
-    have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h0
-    rw [ZMod.natCast_eq_zero_iff] at this
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
-  have h0 : (2 : ZMod p) ^ f ≠ 0 := pow_ne_zero f h2
-  have hfin : orderOf ((2 : ZMod p) ^ f) ≠ 0 := by
-    have : orderOf ((2 : ZMod p) ^ f) ∣ p - 1 :=
-      orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one h0)
-    intro h
-    rw [h, zero_dvd_iff] at this
-    have := hp.two_le
-    omega
-  omega
-
 theorem upper_twE6_gen
     {ψ : (ggU .twistedE6 n f).K →* X} (h : GGTCHyp .twistedE6 n f ψ p G₀ B D J L x)
     (hc1 : orderOf ((2 : ZMod p) ^ f) ≠ 1) (hc2 : orderOf ((2 : ZMod p) ^ f) ≠ 2) :
     Nat.card B ≤ p ^ 3 := by
   have hp := h.prime
-  have hc := w5I_three_le_orderOf_of_ne hp h.ne_two hc1 hc2
+  have hc := three_le_orderOf_of_ne hp h.ne_two hc1 hc2
   obtain ⟨⟨d, hv⟩, hn, ⟨e⟩⟩ :=
     CFSG.RankThree.PartOne.Mult.exists_index_of_chevalley
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll Nat.prime_two (by decide)

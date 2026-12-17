@@ -72,7 +72,7 @@ theorem weylFiveInner_of_model_POmegaPlus_four {X : Type} [Group X] {p f : ℕ}
           exists_normal_form_of_pow_eq_one (K := K) (α := α) (p := 31)
             (by norm_num) (by norm_num) (by norm_num) (hExp α hα)
         have hnf : fieldPart (exactNormalAut Tag.D4 K a σ 0) = σ := by
-          simpa [d4Graph_zero] using fieldPart_normalForm (K := K) a σ 0
+          simpa [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f] using fieldPart_normalForm (K := K) a σ 0
         have hf : fieldPart α = σ := by
           rw [hαeq, map_mul, fieldPart_conj, hnf, one_mul]
         have hfield1 : fieldPart α = 1 := by

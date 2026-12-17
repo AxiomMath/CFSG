@@ -125,13 +125,6 @@ theorem bV_inl (j : Fin 4) : bV F₁ F₃ a b (Sum.inl j) = F₁.incl (mVec a b 
 
 theorem bV_inr (j : Fin 4) : bV F₁ F₃ a b (Sum.inr j) = F₃.incl (mVec a b j) := rfl
 
-theorem swapLa_incl (F₀ : OFrame Q) (A : SL(2, F)) (Y : Matrix (Fin 2) (Fin 2) F) :
-    F₀.swap.La A (F₀.incl Y) = F₀.incl (Y * sigmaLin (A : Matrix (Fin 2) (Fin 2) F)) := by
-  rw [Frame.La_swap_apply, Frame.embLin_apply, Frame.coords_incl, ← map_add]
-  simp only [LinearMap.mulRight_apply]
-  congr 1
-  abel
-
 theorem swapLa₃_inl (horth : ∀ X Y, polar Q (F₁.incl X) (F₃.incl Y) = 0) (A : SL(2, F))
     (j : Fin 4) :
     F₃.swap.La A (bV F₁ F₃ a b (Sum.inl j)) = bV F₁ F₃ a b (Sum.inl j) := by
@@ -151,7 +144,7 @@ theorem uB_inl (horth : ∀ X Y, polar Q (F₁.incl X) (F₃.incl Y) = 0) (j : F
 
 theorem uB_inr (j : Fin 4) :
     uB F₃ (bV F₁ F₃ a b (Sum.inr j)) = sgnB F j • bV F₁ F₃ a b (Sum.inr j) := by
-  rw [uB, mul_apply_eq_comp, bV_inr, swapLa_incl, Frame.La_apply_incl, ← map_smul]
+  rw [uB, mul_apply_eq_comp, bV_inr, LieType.HighestRoot.swap_La_incl, Frame.La_apply_incl, ← map_smul]
   congr 1
   have : ((slB F : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = mB := rfl
   rw [this, sigmaLin_mB, ← mul_assoc]

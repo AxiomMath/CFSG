@@ -61,8 +61,8 @@ theorem threeTranspD_of_pair (hpair : KF134Pair) (hRow1 : KF123Row 1) (h107 : In
     ThreeTranspD p E := by
   intro s hs t ht
   by_cases hcomm : s * t = t * s
-  · have hs2 : s * s = 1 := RefFacts.mul_self_eq_one hs.1
-    have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+  · have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hs.1
+    have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
     have h2 : (s * t) ^ 2 = 1 := by
       rw [Commute.mul_pow hcomm, pow_two s, hs2, pow_two t, ht2, one_mul]
     exact (orderOf_le_of_pow_eq_one (by norm_num) h2).trans (by norm_num)

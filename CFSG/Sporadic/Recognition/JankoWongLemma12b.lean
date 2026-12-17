@@ -4,17 +4,13 @@ public import CFSG.Sporadic.Recognition.JankoWongLemma13
 public import CFSG.Sporadic.Recognition.JankoWongPSL
 public import CFSG.Sporadic.Recognition.JankoWongQuotient
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.Sporadic.Recognition.JankoWong
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74 CFSG.GH74.GLS
-
-theorem le_oddCore_of_normal_odd {Q : Type*} [Group Q] (N : Subgroup Q) (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.oddCore Q := by
-  unfold CFSG.oddCore
-  exact le_sSup ⟨hN, hodd⟩
 
 @[expose] def conjEquiv {M : Type*} [Group M] (K : Subgroup M) (n : M)
     (hn : ∀ y ∈ K, n * y * n⁻¹ ∈ K) (hn' : ∀ y ∈ K, n⁻¹ * y * n ∈ K) : K ≃* K where
@@ -34,8 +30,8 @@ theorem oddCore_conj_mem {M : Type*} [Group M] [Finite M] (K : Subgroup M) (n : 
     Subgroup.Normal.map inferInstance _ e.surjective
   have hodd : Odd (Nat.card ((CFSG.oddCore K).map e.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective e.injective]
-    exact CFSG.ABGDGroups.odd_card_oddCore K
-  have hle := le_oddCore_of_normal_odd _ hN hodd
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K
+  have hle := BrauerSuzuki.Helpers.normal_odd_le_oddCore _ hN hodd
   exact ⟨e o, hle ⟨o, ho, rfl⟩, rfl⟩
 
 namespace Setup
@@ -66,7 +62,7 @@ theorem oddCore_Cg_map : (CFSG.oddCore ↥c.Cg).map c.Cg.subtype = c.OG := by
         have := c.conj_mem_Cg (c.Ng.inv_mem hn) hy
         simpa using this) y hy
     · rw [Subgroup.card_map_of_injective c.Cg.subtype_injective]
-      exact CFSG.ABGDGroups.odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   · intro y hy
     have hyC : y ∈ c.Cg := c.OG_le_Cg hy
     refine ⟨⟨y, hyC⟩, ?_, rfl⟩
@@ -76,7 +72,7 @@ theorem oddCore_Cg_map : (CFSG.oddCore ↥c.Cg).map c.Cg.subtype = c.OG := by
     have hodd : Odd (Nat.card (c.OG.subgroupOf c.Cg)) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe c.OG_le_Cg).toEquiv]
       exact c.odd_card_OG
-    exact le_oddCore_of_normal_odd _ hn hodd (Subgroup.mem_subgroupOf.mpr hy)
+    exact BrauerSuzuki.Helpers.normal_odd_le_oddCore _ hn hodd (Subgroup.mem_subgroupOf.mpr hy)
 
 theorem card_oddCore_Cg : Nat.card (CFSG.oddCore ↥c.Cg) = Nat.card c.OG := by
   rw [← c.oddCore_Cg_map, Subgroup.card_map_of_injective c.Cg.subtype_injective]
@@ -122,7 +118,7 @@ theorem card_oddCore_inf_centralizer_zC (h81 : Nat.card c.OG = 81) :
   exact (c.card_CO_z_t h81).1
 
 theorem card_centralizer_zC : Nat.card (centralizer ({c.zC} : Set ↥c.Cg)) = 36 := by
-  rw [card_centralizer_subtype c.zC]
+  rw [card_centralizer_singleton c.zC]
   exact S.card_inf_centralizer_involution c.x_cube c.x_type (z_sq (S := S))
     (z_ne_one' (S := S)) c.z_comm_s
 
@@ -147,7 +143,7 @@ theorem card_Cg_of_not_hasNormalPComplement
       orderOf_dvd_natCard _
     have hord : orderOf c.zC = 2 := orderOf_eq_prime hz2 c.zC_ne_one
     rw [Subgroup.orderOf_mk, hord] at h1
-    have hodd : Odd (Nat.card (CFSG.oddCore ↥c.Cg)) := CFSG.ABGDGroups.odd_card_oddCore _
+    have hodd : Odd (Nat.card (CFSG.oddCore ↥c.Cg)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h1)
   have hcu : Nat.card (centralizer ({(QuotientGroup.mk c.zC :
       ↥c.Cg ⧸ CFSG.oddCore ↥c.Cg)} : Set (↥c.Cg ⧸ CFSG.oddCore ↥c.Cg))) = 4 := by

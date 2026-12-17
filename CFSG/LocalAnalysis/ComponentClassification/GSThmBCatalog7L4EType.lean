@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L3Main
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ESplit
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ theorem eq_card_of_psl2 {X : Type} [Group X] {N : Subgroup X} [N.Normal] (hN : N
     {F₀ : Type} [Field F₀] [Finite F₀] (hF₀ : Odd (Nat.card F₀))
     (eX : X ≃* GorensteinWalter.PSL2 F₀) : p ^ g = Nat.card F₀ := by
   obtain ⟨-, F', _, _, hF', ⟨eF'⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hXm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hXm
   have hQodd : Odd (p ^ g) := (hp.odd_of_ne_two hp2).pow
   have h1 : Nat.card (X ⧸ N) = p ^ g * ((p ^ g) ^ 2 - 1) / 2 := by
     rw [Nat.card_congr (eF'.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F').symm).toEquiv,
@@ -28,10 +29,10 @@ theorem eq_card_of_psl2 {X : Type} [Group X] {N : Subgroup X} [N.Normal] (hN : N
   have h3 : Nat.card X = Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) / 2 := by
     rw [Nat.card_congr eX.toEquiv, Catalog7Std.card_psl2_of_odd hF₀ rfl]
   have h4 : p ^ g * ((p ^ g) ^ 2 - 1) = Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) := by
-    have ha := Catalog7Std.two_dvd_mul_sq_sub (p ^ g)
-    have hb := Catalog7Std.two_dvd_mul_sq_sub (Nat.card F₀)
+    have ha := two_dvd_cubeSub (p ^ g)
+    have hb := two_dvd_cubeSub (Nat.card F₀)
     omega
-  exact Catalog7Std.eq_of_mul_sq_sub_eq (Nat.one_le_pow _ _ hp.pos) Nat.card_pos h4
+  exact eq_of_mul_sq_sub_one_eq (Nat.one_le_pow _ _ hp.pos) Nat.card_pos h4
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -72,7 +73,7 @@ theorem psl4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
   have : Finite (projectiveSL 4 k) := Finite.of_equiv _ φ.toEquiv
   set C := centralizer ({x} : Set H) with hCdef
   obtain ⟨-, F', _, _, hF', ⟨eF'⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hXm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hXm
   have hQodd : Odd (p ^ g) := (hp.odd_of_ne_two hp2).pow
   let eB : X ⧸ pPrimeCore 2 X ≃* GorensteinWalter.PSL2 F' :=
     eF'.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F').symm
@@ -85,7 +86,7 @@ theorem psl4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
         (by norm_num) α hα1 hα2 2 Nat.prime_two L' hL'
   have hcore : pPrimeCore 2 X = center X := by
     apply le_antisymm
-    · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hXq (pPrimeCore 2 X)
+    · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hXq (pPrimeCore 2 X)
         with h | h
       · exact h
       · exfalso
@@ -113,11 +114,11 @@ theorem psl4_component_type (hC : centralizer (generalizedFitting H : Set H) = �
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)
   let eZ : X ⧸ center X ≃* X ⧸ pPrimeCore 2 X := QuotientGroup.quotientMulEquivOfEq hcore.symm
   have hXmZ : Blueprint.LieModel (X ⧸ center X) .PSL 2 p g :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hXm
+    Blueprint.LieModel.of_mulEquiv eZ.symm hXm
   have hsrc : StatedClassicalModel (X ⧸ center X) .PSL 2 p g ∨
       Nonempty (X ⧸ center X ≃* alternatingGroup (Fin 7)) ∨
       StatedClassicalModel (X ⧸ center X) .PSL 3 2 2 :=
-    Or.inl (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hXmZ)
+    Or.inl (HarrisLit.T1.F3FG.lieModel_classical (by decide) hXmZ)
   have hXC : CFSG.Assembly.IsComponentOf X C := by
     have hsub : (X.subgroupOf C).IsSubnormal := hX.choose_spec.2.1
     have hq : CFSG.IsQuasisimple (X.subgroupOf C) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.InducedAux
 import CFSG.LocalAnalysis.GLTheoremB.I2810.OmegaAux
 import CFSG.LocalAnalysis.GLTheoremB.I2810.Blocks
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -18,7 +19,7 @@ theorem indHom_toBar_eq (h : Setup28 W K S) {a : X} (haS : a ∈ S) (k : ↥K)
     (hak : a * (k : X) * a⁻¹ ∈ K) :
     InducedAux.indHom W K S h.hN ⟨a, haS⟩ (toBar W K k) = toBar W K ⟨a * k * a⁻¹, hak⟩ :=
   Subtype.ext ((InducedAux.indHom_toBar S h.hN ⟨a, haS⟩ k).trans
-    (InducedAux.toBar_coe (W := W) ⟨a * k * a⁻¹, hak⟩).symm)
+    (A5Ind.toBar_coe (W := W) ⟨a * k * a⁻¹, hak⟩).symm)
 
 omit [Finite X] in
 theorem theta_ne_one {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → ZMod 2) → ZMod 2)
@@ -63,7 +64,7 @@ theorem concl_of_model {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → ZM
     have hnc : ¬ θb.ker ≤ Subgroup.center ↥(bar W K) := by
       rw [hZ]; intro hle; exact hker (le_bot_iff.mp hle)
     have htop : θb.ker = ⊤ :=
-      InducedAux.eq_top_of_quasisimple_normal hR.quasi.1.commutator_eq_top hR.quasi.2.1 _ hnc
+      eq_top_of_not_le_center hR.quasi.1.commutator_eq_top hR.quasi.2.1 _ hnc
     refine theta_ne_one Q sf θ hiso fun k => ?_
     rw [← hθbk]
     exact MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top _)

@@ -9,11 +9,6 @@ namespace CFSG.StandardType.QTwo
 open CFSG.StandardType CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary
   CFSG.LieType.BorelTits Matrix
 
-private theorem qTwoFrontQ_invol_conjTr_smul {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ} (c : F)
-    (M : Matrix (Fin n) (Fin n) F) : conjTr σ (c • M) = σ c • conjTr σ M := by
-  ext i j
-  simp [conjTr]
-
 private theorem qTwoFrontQ_invol_not_scalar {K : Type} [Field K] {n : ℕ}
     {N : Matrix (Fin n) (Fin n) K} (hN2 : N * N = 0) (hN0 : N ≠ 0) {a : K} (ha : a ≠ 0)
     (c : K) : (1 : Matrix (Fin n) (Fin n) K) + a • N ≠ Matrix.diagonal (fun _ => c) := by

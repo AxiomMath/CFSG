@@ -104,7 +104,7 @@ theorem asc82Lemma511CSL_of (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36) (h37 : A
   have hrt' : r * t = t * r := Subgroup.mem_centralizer_singleton_iff.mp hrt
   have hxt' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp (c.sylow.1 hx.1)
   have hrN : r ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 c.toSec3SettingLB r hrt)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 c.toSec3SettingLB r hrt)
   have hxB : ∀ b ∈ B, x * b = b * x := fun b hb =>
     (Subgroup.mem_centralizer_iff.mp hx.2 b (c.B_le hb).1).symm
   have hx' : r * x * r⁻¹ ∈ S ⊓ centralizer (L : Set G) := by

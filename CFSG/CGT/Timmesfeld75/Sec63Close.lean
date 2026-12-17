@@ -82,7 +82,7 @@ theorem sec63_core (h215 : Lemma215Stmt) (h26 : Lemma26Input) (hA : Sec63A6) {G 
     have h3 := normIn_conj r T₁ T
     rw [h1, h2] at h3
     have h4 := cfg.card_normIn_lt
-    rw [h3, card_conjSubgroup, hc.card_normIn_swap] at h4
+    rw [h3, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hc.card_normIn_swap] at h4
     exact lt_irrefl _ h4
 
 end CFSG.CGT.Timmesfeld75

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
 public import CFSG.LinearAlgebra.CoprimeActions.CoprimePGroupFixedCoset
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -9,22 +10,17 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering611
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem fmul_pow_pow {a c : G} (hac : Commute a c) (n k n' k' : ℕ) :
-    (a ^ n * c ^ k) * (a ^ n' * c ^ k') = a ^ (n + n') * c ^ (k + k') := by
-  rw [pow_add, pow_add, (hac.symm.pow_pow k n').mul_mul_mul_comm]
-
 private def fsub {a c : G} (hac : a * c = c * a) (ha3 : a ^ 3 = 1) (hc3 : c ^ 3 = 1) :
     Subgroup G where
   carrier := {f | ∃ n k : ℕ, f = a ^ n * c ^ k}
   mul_mem' := by
     rintro _ _ ⟨n, k, rfl⟩ ⟨n', k', rfl⟩
-    exact ⟨n + n', k + k', fmul_pow_pow hac n k n' k'⟩
+    exact ⟨n + n', k + k', pow_pair_mul hac n k n' k'⟩
   one_mem' := ⟨0, 0, by simp⟩
   inv_mem' := by
     rintro _ ⟨n, k, rfl⟩
     refine ⟨2 * n, 2 * k, inv_eq_of_mul_eq_one_right ?_⟩
-    rw [fmul_pow_pow hac, show n + 2 * n = 3 * n by ring, show k + 2 * k = 3 * k by ring,
+    rw [pow_pair_mul hac, show n + 2 * n = 3 * n by ring, show k + 2 * k = 3 * k by ring,
       pow_mul, pow_mul, ha3, hc3, one_pow, one_pow, one_mul]
 
 omit [Finite G] in

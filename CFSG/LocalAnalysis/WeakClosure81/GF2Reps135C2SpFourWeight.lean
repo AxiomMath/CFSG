@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
 import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -22,19 +24,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Open
 open CFSG.LinearAlgebra.CoprimeActions.CharacterWeightSpaceIndependence
-
-private lemma spFW_odd_card_sub_one {K : Type} [Field K] [Finite K] [CharP K 2] :
-    Odd (Nat.card K - 1) := by
-  let F : Fintype K := Fintype.ofFinite K
-  have hmod : F.card % 2 = 0 :=
-    @FiniteField.even_card_of_char_two K _ F (ringChar.eq K 2)
-  have heven : Even (Nat.card K) := by
-    rw [@Nat.card_eq_fintype_card K F]
-    exact even_iff_two_dvd.mpr (Nat.dvd_iff_mod_eq_zero.mpr hmod)
-  have hle : 1 ≤ Nat.card K := by
-    rw [@Nat.card_eq_fintype_card K F]
-    exact (@Fintype.card_pos_iff K F).mpr ⟨(0 : K)⟩
-  exact Nat.Even.sub_odd hle heven (by norm_num : Odd 1)
 
 private lemma spFW_mcast {K : Type} [Field K] [Finite K] [CharP K 2] :
     ((Nat.card K - 1 : ℕ) : ℤ) = (Nat.card K : ℤ) - 1 := by
@@ -88,7 +77,7 @@ private lemma spFW_four_data {K : Type} [Field K] [Finite K] [CharP K 2] {n : �
       (∀ i j, uZ i ≠ omqSignedAct π s (uZ j)) := by
   classical
   let m : ℕ := Nat.card K - 1
-  have hm : Odd m := spFW_odd_card_sub_one
+  have hm : Odd m := odd_card_sub_one
   let z : Fin n := ⟨0, by omega⟩
   let o : Fin n := ⟨1, by omega⟩
   have hzo : z ≠ o := by simp [z, o]
@@ -222,7 +211,7 @@ theorem four_le_finrank_range_sub_one_of_weight {K : Type} [Field K] [Finite K] 
       (fun i => spTorusChar ι (spAct π s (spAct (σ i) (t i) e)))
       hinj hmove wVec hwnz hwv hTv
   rw [hxw] at h4
-  rw [CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one ρ g y] at h4
+  rw [finrank_range_rep_conj_sub_one ρ g y] at h4
   exact h4
 
 end CFSG.LocalAnalysis.WeakClosure81

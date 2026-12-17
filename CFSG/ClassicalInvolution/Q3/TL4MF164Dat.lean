@@ -2,14 +2,14 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.ClassicalInvolution.Q3.TL4InductDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TL4.MF164
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.Blueprint
-
-theorem q8_pow_four : ∀ x : QuaternionGroup 2, x ^ 4 = 1 := by decide
 
 theorem pow_four_of_pow_eight {X : Type} [Group X] [Finite X] {R : Subgroup X} {S : Sylow 2 R}
     (eS : (S : Subgroup R) ≃* QuaternionGroup 2) {r : X} (hr : r ∈ R) (h8 : r ^ 8 = 1) :
@@ -25,7 +25,7 @@ theorem pow_four_of_pow_eight {X : Type} [Group X] [Finite X] {R : Subgroup X} {
   have hmem : r' ∈ ((g • S : Sylow 2 R) : Subgroup R) := hP (Subgroup.mem_zpowers r')
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hmem
   set t : (S : Subgroup R) := ⟨_, hmem⟩
-  have ht : t ^ 4 = 1 := eS.injective (by rw [map_pow, q8_pow_four, map_one])
+  have ht : t ^ 4 = 1 := eS.injective (by rw [map_pow, quaternion_pow_four, map_one])
   have ht' := congrArg (fun x : (S : Subgroup R) => (x : R)) ht
   simp only [t, Subgroup.coe_pow, MulAut.smul_def, MulAut.conj_inv_apply, Subgroup.coe_one] at ht'
   have h4 : r' ^ 4 = 1 := by
@@ -51,7 +51,7 @@ theorem exists_fstar_equiv_psl2 {X : Type} [Group X] (hs : IsSimpleGroup ↥(gen
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ^ f ∧
       Nonempty (↥(genFittingFStar X) ≃* GorensteinWalter.PSL2 F) := by
   obtain ⟨F, _, _, hF, ⟨e₀⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   refine ⟨F, inferInstance, inferInstance, hF, ⟨?_⟩⟩
   let e₁ : LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 2 F ≃* GorensteinWalter.PSL2 F :=
     QuotientGroup.quotientMulEquivOfEq

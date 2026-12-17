@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailNotUnitaryBase
 public import CFSG.RankThree.GF2n.Stroth80.Sec7OutSolvableExtra
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailSimpleFactors
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -74,7 +77,7 @@ theorem notUnitary_abstract (hLevi : UnitarySixLeviStatement)
   have : IsSimpleGroup (StatedProj (StatedSL 4 K₀)) := hsimp4
   have : Finite (StatedProj (StatedSL 4 K₀)) := Finite.of_equiv _ eRN.toEquiv
   have hperf4 : Group.IsPerfect (StatedProj (StatedSL 4 K₀)) :=
-    isPerfect_of_simple_nonabelian hnab4
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab4
   have hperfRN : commutator (↥R ⧸ N.subgroupOf R) = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := eRN.symm.toMonoidHom) eRN.symm.surjective
       (G := StatedProj (StatedSL 4 K₀))).commutator_eq_top
@@ -128,7 +131,7 @@ theorem notUnitary_abstract (hLevi : UnitarySixLeviStatement)
   have hEP : E ≤ P := fun g hg => hNP g (hEU hg) fun a ha =>
     ⟨E.mul_mem (E.mul_mem hg ha.1) (E.inv_mem hg),
       (Subgroup.mem_normalizer_iff.mp (hNn g (hRK (hER hg))) a).mp ha.2⟩
-  have hnot2 : ¬ IsPGroup 2 (StatedProj (StatedSL 4 K₀)) := nonab_simple_not_isPGroup_two hnab4
+  have hnot2 : ¬ IsPGroup 2 (StatedProj (StatedSL 4 K₀)) := LocalAnalysis.WeakClosure81.kbr_not_isPGroup_of_simple hnab4
   have hEO : E ⊓ O = E ⊓ N := by
     apply le_antisymm
     · intro x hx

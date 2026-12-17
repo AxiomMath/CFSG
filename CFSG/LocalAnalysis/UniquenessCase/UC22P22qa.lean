@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qw
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22n
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Grp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Open.FusionDefs_2
 
 public section
 
@@ -77,8 +80,8 @@ theorem uc22p22q_center_le_thompson (P : Subgroup G) :
     exact (hc.zpow_right n).eq
   have hB : IsMulCommutative (A ⊔ zpowers (z : G) : Subgroup G) := by
     refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-    obtain ⟨x₁, hx₁, y₁, hy₁, h₁⟩ := exists_mul_of_mem_sup_of_commute hcomm a.2
-    obtain ⟨x₂, hx₂, y₂, hy₂, h₂⟩ := exists_mul_of_mem_sup_of_commute hcomm b.2
+    obtain ⟨x₁, hx₁, y₁, hy₁, h₁⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm a.2
+    obtain ⟨x₂, hx₂, y₂, hy₂, h₂⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm b.2
     have hxx : x₁ * x₂ = x₂ * x₁ := hAmem.2.is_comm.comm ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ |> congrArg Subtype.val
     have hyy : y₁ * y₂ = y₂ * y₁ := by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy₁
@@ -99,15 +102,9 @@ theorem uc22p22q_center_le_thompson (P : Subgroup G) :
     Subgroup.eq_of_le_of_card_ge le_sup_left hle
   have hzA : (z : G) ∈ A := by
     rw [hAB]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   exact CFSG.le_ambientMaxCardThompson hfam hzA
 
-
-omit [Finite G] in
-theorem uc22p22q_isSylowOf_of_fusion {p : ℕ} [Fact p.Prime] {S H : Subgroup G}
-    (h : fusionIsSylowIn p S H) : IsSylowOf p S H := by
-  obtain ⟨P, hP⟩ := (fusionIsSylowIn_iff.1 h).2
-  exact ⟨P, by rw [hP]; exact Subgroup.map_subgroupOf_eq_of_le h.1⟩
 
 theorem uc22p22q_exists_Q {M P V : Subgroup G} (hP3 : IsPGroup 3 P) (hPM : P ≤ M)
     (hVM : M ≤ normalizer (V : Set G)) (hVMle : V ≤ M) (hV2 : IsPGroup 2 V) :
@@ -131,7 +128,7 @@ theorem uc22p22q_exists_Q {M P V : Subgroup G} (hP3 : IsPGroup 3 P) (hPM : P ≤
         Nat.prime_three M)
   obtain ⟨S, hS, hVS, hPS⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     (r := 3) (q := 2) Nat.prime_three Nat.prime_two hP3 hcop hPN hV3 hV2 (hPM.trans hVM)
-  exact ⟨S, uc22p22q_isSylowOf_of_fusion hS, hPS, hVS⟩
+  exact ⟨S, RankThreeTheoremC.GL83P3A6Syl.isSylowOf_of_fusion hS, hPS, hVS⟩
 
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6
@@ -163,7 +160,7 @@ theorem uc22p22q_r111_of (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 D) (
   obtain ⟨hshape, -, -, h5, -⟩ := h611 hq P hP
   obtain ⟨e⟩ := hshape
   obtain ⟨Q, hQ, hPQ, hVQ⟩ := UC6.uc22p22q_exists_Q hP.isPGroup hP.le hV.2.2.1
-    hV.2.1 (uc22p22e_isPGroup_of_elem hV.2.2.2)
+    hV.2.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2)
   have hPV : P ≤ normalizer (V : Set G) := hP.le.trans hV.2.2.1
   have hcent := h5 Q hQ hPQ V hVQ hV.2.2.2.1 hPV
   obtain ⟨B, hB, hBp, hBc⟩ := uc22p22q_wreath_Z2 e

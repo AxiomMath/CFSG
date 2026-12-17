@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BaerSuzuki.FinalTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,61 +16,6 @@ variable {X : Type*} [Group X]
 @[expose] def IsRootTypeTI (V : Subgroup X) : Prop :=
   IsTI V ∧ ∀ g : X, V ⊓ Subgroup.normalizer (conjSubgroup g V : Set X) ≠ ⊥ →
     ∀ a ∈ V, ∀ b ∈ conjSubgroup g V, a * b = b * a
-
-theorem mem_closure_pair_involutions {u w : X} (hu : u * u = 1) (hw : w * w = 1) {x : X}
-    (hx : x ∈ Subgroup.closure ({u, w} : Set X)) :
-    ∃ k : ℤ, x = (u * w) ^ k ∨ x = (u * w) ^ k * u := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_left hw
-  have hconj : ∀ b : ℤ, u * (u * w) ^ b = (u * w) ^ (-b) * u := by
-    intro b
-    have h1 : u * (u * w) * u⁻¹ = (u * w)⁻¹ := by
-      rw [huinv, mul_inv_rev, huinv, hwinv, ← mul_assoc, hu, one_mul]
-    have h2 : u * (u * w) ^ b * u⁻¹ = (u * w) ^ (-b) := by
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h1, inv_zpow']
-    calc u * (u * w) ^ b = u * (u * w) ^ b * u⁻¹ * u := by group
-      _ = (u * w) ^ (-b) * u := by rw [h2]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg_one, mul_inv_rev, huinv, hwinv, mul_assoc, hu, mul_one]
-  | one => exact ⟨0, Or.inl (by simp)⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha | ha⟩ := hy <;> obtain ⟨b, hb | hb⟩ := hz <;> subst ha <;> subst hb
-    · exact ⟨a + b, Or.inl (zpow_add _ _ _).symm⟩
-    · exact ⟨a + b, Or.inr (by rw [zpow_add, mul_assoc])⟩
-    · refine ⟨a - b, Or.inr ?_⟩
-      rw [mul_assoc, hconj, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-    · refine ⟨a - b, Or.inl ?_⟩
-      rw [mul_assoc, ← mul_assoc u, hconj, mul_assoc, hu, mul_one, ← zpow_add, sub_eq_add_neg]
-  | inv y _ hy =>
-    obtain ⟨a, ha | ha⟩ := hy <;> subst ha
-    · exact ⟨-a, Or.inl (zpow_neg _ _).symm⟩
-    · refine ⟨a, Or.inr ?_⟩
-      rw [mul_inv_rev, huinv, ← zpow_neg, hconj, neg_neg]
-
-theorem isPGroup_closure_pair_involutions {u w : X} (hu : u * u = 1) (hw : w * w = 1) {n : ℕ}
-    (huw : (u * w) ^ 2 ^ n = 1) : IsPGroup 2 (Subgroup.closure ({u, w} : Set X)) := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_left hw
-  intro x
-  refine ⟨n + 1, Subtype.ext ?_⟩
-  obtain ⟨k, hk | hk⟩ := mem_closure_pair_involutions hu hw x.2
-  · simp only [Subgroup.coe_pow, hk, Subgroup.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_succ, pow_mul, huw,
-      one_pow, one_zpow]
-  · simp only [Subgroup.coe_pow, hk, Subgroup.coe_one]
-    have h2 : ((u * w) ^ k * u) ^ 2 = 1 := by
-      have h1 : u * (u * w) * u⁻¹ = (u * w)⁻¹ := by
-        rw [huinv, mul_inv_rev, huinv, hwinv, ← mul_assoc, hu, one_mul]
-      have h3 : u * (u * w) ^ k * u⁻¹ = (u * w) ^ (-k) := by
-        rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h1, inv_zpow']
-      calc ((u * w) ^ k * u) ^ 2 = (u * w) ^ k * (u * (u * w) ^ k * u⁻¹) := by
-            rw [sq, huinv]; group
-        _ = 1 := by rw [h3, ← zpow_add, add_neg_cancel, zpow_zero]
-    rw [pow_succ', pow_mul, h2, one_pow]
 
 theorem orderOf_eq_of_orderOf_sq {z : X} {k : ℕ} (hk : 1 ≤ k) (h : orderOf (z ^ 2) = 2 ^ k) :
     orderOf z = 2 ^ (k + 1) := by
@@ -95,13 +42,6 @@ theorem orderOf_eq_of_orderOf_sq {z : X} {k : ℕ} (hk : 1 ≤ k) (h : orderOf (
     rw [hg, Nat.div_one] at h
     rw [h] at ho
     exact absurd ho (by rw [Nat.not_odd_iff_even]; exact (Nat.even_pow.mpr ⟨even_two, by omega⟩))
-
-theorem conjSubgroup_eq_of_inf_ne_bot [Finite X] {V : Subgroup X} (hV : IsTI V) {g h : X}
-    (hne : conjSubgroup g V ⊓ conjSubgroup h V ≠ ⊥) : conjSubgroup g V = conjSubgroup h V := by
-  have e : conjSubgroup h V = conjSubgroup (h * g⁻¹) (conjSubgroup g V) := by
-    rw [← conjSubgroup_mul, inv_mul_cancel_right]
-  rw [e] at hne ⊢
-  exact (conjSubgroup_eq_of_isTI (isTI_conjSubgroup hV g) hne).symm
 
 theorem commute_of_isRootTypeTI {V : Subgroup X} (hV : IsRootTypeTI V) {g h : X}
     (hne : conjSubgroup g V ⊓ Subgroup.normalizer (conjSubgroup h V : Set X) ≠ ⊥) :
@@ -147,10 +87,6 @@ theorem orderOf_sq_of_orderOf_eq {z : X} {m : ℕ} (hm : 1 ≤ m) (h : orderOf z
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   rw [pow_succ, Nat.mul_div_cancel _ (by norm_num), Nat.add_sub_cancel]
 
-theorem orderOf_mul_comm' (x y : X) : orderOf (x * y) = orderOf (y * x) := by
-  have : x * y = x * (y * x) * x⁻¹ := by group
-  rw [this, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 variable [Finite X]
 
 theorem tim78_2_13 {V : Subgroup X} (hV : Assembly.IsElemAbelian 2 V) (hroot : IsRootTypeTI V) :
@@ -177,14 +113,14 @@ theorem tim78_2_13 {V : Subgroup X} (hV : Assembly.IsElemAbelian 2 V) (hroot : I
   have hinf : ∀ g h : X, conjSubgroup g V ≠ conjSubgroup h V →
       conjSubgroup g V ⊓ conjSubgroup h V = ⊥ := fun g h hne => by
     by_contra h'
-    exact hne (conjSubgroup_eq_of_inf_ne_bot hTI h')
+    exact hne (Tim77.conjSubgroup_eq_of_inf_ne_bot hTI h')
   have hnorm : ∀ g h : X, ∀ x ∈ conjSubgroup g V, x ≠ 1 →
       conjSubgroup x (conjSubgroup h V) = conjSubgroup h V →
       ∀ a ∈ conjSubgroup g V, ∀ b ∈ conjSubgroup h V, a * b = b * a := by
     intro g h x hx hx1 heq
     refine commute_of_isRootTypeTI hroot fun hbot => ?_
     have : x ∈ conjSubgroup g V ⊓ Subgroup.normalizer (conjSubgroup h V : Set X) :=
-      ⟨hx, conjSubgroup_eq_self_iff.mp heq⟩
+      ⟨hx, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact hx1 this
   have hcomm_of : ∀ g h : X, ∀ x ∈ conjSubgroup g V, x ≠ 1 → ∀ y ∈ conjSubgroup h V, y ≠ 1 →
@@ -192,7 +128,7 @@ theorem tim78_2_13 {V : Subgroup X} (hV : Assembly.IsElemAbelian 2 V) (hroot : I
     intro g h x hx hx1 y hy hy1 hxy
     refine hnorm g h x hx hx1 ?_
     rw [← conjSubgroup_mul]
-    refine conjSubgroup_eq_of_inf_ne_bot hTI fun hbot => hy1 ?_
+    refine Tim77.conjSubgroup_eq_of_inf_ne_bot hTI fun hbot => hy1 ?_
     have hmem : y ∈ conjSubgroup (x * h) V ⊓ conjSubgroup h V := by
       refine Subgroup.mem_inf.mpr ⟨?_, hy⟩
       rw [conjSubgroup_mul, mem_conjSubgroup]
@@ -210,7 +146,7 @@ theorem tim78_2_13 {V : Subgroup X} (hV : Assembly.IsElemAbelian 2 V) (hroot : I
     have e : conjSubgroup g (V ⊓ Q) = conjSubgroup g V ⊓ Q := by
       rw [conjSubgroup_inf]
       congr 1
-      refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_iff.mpr fun y => ?_)
+      refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_iff.mpr fun y => ?_)
       exact ⟨fun hy => hQn.conj_mem y hy g, fun hy => by
         have := hQn.conj_mem _ hy g⁻¹
         simpa [mul_assoc] using this⟩
@@ -322,7 +258,7 @@ theorem tim78_2_13 {V : Subgroup X} (hV : Assembly.IsElemAbelian 2 V) (hroot : I
     have hββ' : orderOf (β * (x * β * x⁻¹)) = 2 ^ (m - 1) := by
       rw [hinv g x hx, show β * (x * β * x) = (β * x) ^ 2 by rw [sq]; group]
       refine orderOf_sq_of_orderOf_eq (by omega) ?_
-      rw [orderOf_mul_comm']
+      rw [burnsideF4n_orderOf_mul_comm]
       exact hxβ x hx hx1
     have hIH := ih (m - 1) (by omega) h (x * h) hBx.symm
       ⟨β, hβ, hβ1, x * β * x⁻¹, hβ', hβ'1, hββ'⟩
@@ -339,7 +275,7 @@ theorem tim78_2_13 {V : Subgroup X} (hV : Assembly.IsElemAbelian 2 V) (hroot : I
     rw [hinv g x hx, show y * (x * y * x) = (y * x) ^ 2 by rw [sq]; group] at h1
     have := orderOf_eq_of_orderOf_sq (by omega) h1
     rw [Nat.sub_add_cancel (by omega)] at this
-    rw [orderOf_mul_comm']
+    rw [burnsideF4n_orderOf_mul_comm]
     exact this
   intro v hv
   by_cases hv1 : v = 1

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RingTheory.Trace.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -64,11 +65,6 @@ section Trace
 
 variable [Fact (Irreducible g)]
 
-theorem X_sq_add_X_add_one_ne_zero' : (X ^ 2 + X + 1 : F[X]) ≠ 0 := by
-  intro h
-  have := congrArg (fun p : F[X] => p.coeff 0) h
-  simp at this
-
 theorem root_sq_eq (hg : g = X ^ 2 + X + 1) :
     AdjoinRoot.root g ^ 2 = -AdjoinRoot.root g - 1 := by
   have h := AdjoinRoot.eval₂_root g
@@ -85,7 +81,7 @@ theorem root_pow_three (hg : g = X ^ 2 + X + 1) : AdjoinRoot.root g ^ 3 = 1 := b
 
 theorem finrank_adjoinRoot (hg : g = X ^ 2 + X + 1) :
     Module.finrank F (AdjoinRoot g) = 2 := by
-  have hg0 : g ≠ 0 := hg ▸ X_sq_add_X_add_one_ne_zero'
+  have hg0 : g ≠ 0 := hg ▸ quad_ne_zero'
   rw [(AdjoinRoot.powerBasis hg0).finrank, AdjoinRoot.powerBasis_dim, hg]
   compute_degree!
 
@@ -96,7 +92,7 @@ theorem trace_one_adjoinRoot (hg : g = X ^ 2 + X + 1) :
 
 theorem trace_root_adjoinRoot (hg : g = X ^ 2 + X + 1) :
     Algebra.trace F (AdjoinRoot g) (AdjoinRoot.root g) = -1 := by
-  have hg0 : g ≠ 0 := hg ▸ X_sq_add_X_add_one_ne_zero'
+  have hg0 : g ≠ 0 := hg ▸ quad_ne_zero'
   have hmon : g.Monic := by
     rw [hg]
     monicity!

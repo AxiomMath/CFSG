@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQTermNoncyclicAction
 public import CFSG.Quasithin.H13.NQCatJ4Line
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -67,7 +68,7 @@ theorem not_normalized_line
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPX : P ≤ X := hP.le
   have hLN : normalizer (L : Set G) ≤ normalizer (X : Set G) :=
-    NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc
+    normalizer_le_normalizer_of_characteristic hXL hXc
   have hTN : T ≤ normalizer (X : Set G) := (h.t_le.trans h.eq_normalizer.le).trans hLN
   have hLX : L ≤ normalizer (X : Set G) := le_normalizer.trans hLN
   have hTtop : IsSylowOf 2 T ⊤ := by
@@ -78,7 +79,7 @@ theorem not_normalized_line
   have hmemA : ∀ x : X, (x : G) ∈ AX ↔ x ∈ CFSG.pCore 2 X := fun x =>
     mem_map_iff_mem (subtype_injective X)
   have hNAX : normalizer (X : Set G) ≤ normalizer (AX : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set G), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hAXT : AX ≤ T := by

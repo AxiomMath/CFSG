@@ -120,7 +120,7 @@ theorem rank_kron_free (A A' : Matrix α α K) (hA : A * A' = 1) (U : Matrix β 
     rw [hext] at h6
     simpa [hb] using h6
   have hrank : Module.finrank K (X → α → K) ≤ D.rank := by
-    rw [Matrix.rank]
+    rw [← Matrix.finrank_range_mulVecLin]
     calc Module.finrank K (X → α → K) = Module.finrank K (LinearMap.range Φ) :=
           (LinearMap.finrank_range_of_inj hinj).symm
       _ ≤ Module.finrank K (LinearMap.range D.mulVecLin) :=
@@ -203,7 +203,7 @@ theorem rank_kron_free_one (A A' : Matrix α α K) (hA : A * A' = 1) (U : Matrix
       exact Subtype.ext (by simpa using this)
     exact Prod.ext hy1 hy2
   have hrank : Module.finrank K ((α → K) × C) ≤ D.rank := by
-    rw [Matrix.rank]
+    rw [← Matrix.finrank_range_mulVecLin]
     calc Module.finrank K ((α → K) × C) = Module.finrank K (LinearMap.range Φ) :=
           (LinearMap.finrank_range_of_inj hinj).symm
       _ ≤ Module.finrank K (LinearMap.range D.mulVecLin) :=
@@ -212,7 +212,7 @@ theorem rank_kron_free_one (A A' : Matrix α α K) (hA : A * A' = 1) (U : Matrix
       Module.finrank K (α → K) := Submodule.finrank_add_eq_of_isCompl hC
   have hC2 := LinearMap.finrank_range_add_finrank_ker (A - 1).mulVecLin
   have hdim : Module.finrank K ((α → K) × C) = Fintype.card α + (A - 1).rank := by
-    rw [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Matrix.rank]
+    rw [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, ← Matrix.finrank_range_mulVecLin]
     have : Module.finrank K C = Module.finrank K (LinearMap.range (A - 1).mulVecLin) := by
       rw [Module.finrank_fintype_fun_eq_card] at hC1 hC2
       omega

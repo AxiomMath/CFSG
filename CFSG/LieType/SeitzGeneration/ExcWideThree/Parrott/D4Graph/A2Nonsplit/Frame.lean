@@ -86,15 +86,10 @@ theorem frameK₃_apply (A : SL2 K) : frameK₃ K A = d4Graph K 1 (frameK₁ K A
 
 theorem frameK₂_apply (A : SL2 K) : frameK₂ K A = d4Graph K 1 (frameK₃ K A) := rfl
 
-theorem d4Graph_one_pow_three : d4Graph K 1 ^ 3 = 1 := by
-  rw [pow_succ, pow_two, ← CFSG.LieType.SeitzGeneration.ExcWideThree.d4Graph_add,
-    ← CFSG.LieType.SeitzGeneration.ExcWideThree.d4Graph_add,
-    CFSG.LieType.SeitzGeneration.ExcWideThree.d4Graph_three]
-
 theorem d4Graph_one_three (x : ↥(adjointGroup Tag.D4 K)) :
     d4Graph K 1 (d4Graph K 1 (d4Graph K 1 x)) = x := by
   have h := congrArg (fun φ : MulAut ↥(adjointGroup Tag.D4 K) => φ x)
-    (d4Graph_one_pow_three (K := K))
+    (LocalAnalysis.GLTheoremA.KD264Lie.d4Graph_one_pow_three (K := K))
   simpa [pow_succ, MulAut.mul_apply] using h
 
 theorem d4Graph_one_frameK₂ (A : SL2 K) : d4Graph K 1 (frameK₂ K A) = frameK₁ K A :=

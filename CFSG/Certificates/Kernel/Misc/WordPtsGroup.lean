@@ -78,25 +78,11 @@ theorem prod_selW (gs : List (Equiv.Perm (Fin n))) {B : List (List ℤ)} {k : �
   rw [List.getD_eq_getElem _ _ i.2]
   rfl
 
-theorem getD_mem {B : List (List ℤ)} {i : ℕ} (hi : i < B.length) : B.getD i [] ∈ B := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
 theorem eElt_mem_of {H : Subgroup (Equiv.Perm (Fin n))} {k : ℕ} {v : Fin k → Equiv.Perm (Fin n)}
     (hv : ∀ i, v i ∈ H) (c : Fin k → ZMod 2) : eElt v c ∈ H :=
   H.list_prod_mem fun x hx => by
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
     exact H.pow_mem (hv i) _
-
-theorem allN_ct : ∀ {m : ℕ} {f : ℕ → Bool}, CFSG.KLie.CT.allN m f = true → ∀ i < m, f i = true
-  | 0, _, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | m + 1, f, h, i, hi => by
-    change CFSG.KLie.CT.andB (f m) (CFSG.KLie.CT.allN m f) = true at h
-    cases hf : f m <;> rw [hf] at h
-    · exact absurd h Bool.false_ne_true
-    · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
-      · exact allN_ct h i hi
-      · exact hf
 
 variable {w : ℕ} {G GI : ℕ → ℕ} {gs : List (Equiv.Perm (Fin n))}
   {H : Subgroup (Equiv.Perm (Fin n))} {bs : List ℕ}

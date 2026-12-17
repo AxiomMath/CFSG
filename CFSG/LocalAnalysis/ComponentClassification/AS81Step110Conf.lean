@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step110Setup
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,15 +90,6 @@ theorem tim77I_le_tim77B : tim77I Q h ≤ tim77B Q h := fun _ hi => ⟨hi.1, le_
 
 theorem tim77I_le_tim77D : tim77I Q h ≤ tim77D Q h := fun _ hi => ⟨hi.2, le_normalizer hi.1⟩
 
-theorem comm_tim77B_tim77D {b d : H} (hb : b ∈ tim77B Q h) (hd : d ∈ tim77D Q h) :
-    b * d * b⁻¹ * d⁻¹ ∈ tim77I Q h := by
-  refine ⟨?_, ?_⟩
-  · have : d * b⁻¹ * d⁻¹ ∈ Q := (mem_normalizer_iff.mp hd.2 _).mp (Q.inv_mem hb.1)
-    have h := Q.mul_mem hb.1 this
-    simpa [mul_assoc] using h
-  · have h1 : b * d * b⁻¹ ∈ rightConjugate Q h := (mem_normalizer_iff.mp hb.2 d).mp hd.1
-    exact (rightConjugate Q h).mul_mem h1 ((rightConjugate Q h).inv_mem hd.1)
-
 end Tim77Basic
 
 section Conf
@@ -174,18 +166,6 @@ section I12
 
 variable {K : Type} [Group K] [Finite K] {z : K} {X T : Subgroup K} {g : K}
 
-omit [Finite K] in
-theorem isElemAbelian_zpowers_of_mul_self {i : K} (hi : i * i = 1) :
-    IsElemAbelian 2 (zpowers i) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := mem_zpowers_iff.mp a.2
-    obtain ⟨n, hn⟩ := mem_zpowers_iff.mp b.2
-    simp only [Subgroup.coe_mul, ← hm, ← hn]
-    exact ((Commute.refl i).zpow_zpow m n).eq
-  · obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-    simp [sq, hi]
-
 theorem two_le_pRank_of_mul_self {H : Subgroup K} {i : K} (hz : orderOf z = 2)
     (hzc : ∀ k : K, k * z = z * k) (hi : i * i = 1) (hiz : i ∉ zpowers z) (hiH : i ∈ H)
     (hzH : z ∈ H) : 2 ≤ Open.pRank 2 H := by
@@ -193,8 +173,8 @@ theorem two_le_pRank_of_mul_self {H : Subgroup K} {i : K} (hz : orderOf z = 2)
   have hz2 : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   have hi1 : i ≠ 1 := fun h => hiz (h ▸ one_mem _)
   have hoi : orderOf i = 2 := orderOf_eq_prime (by rw [sq, hi]) hi1
-  have hE := isElemAbelian_sup_of_le_centralizer (isElemAbelian_zpowers_of_mul_self hi)
-    (isElemAbelian_zpowers_of_mul_self hz2) (by
+  have hE := isElemAbelian_sup_of_le_centralizer (QuasithinUnique.A5.zpowers_isElemAbelian hi)
+    (QuasithinUnique.A5.zpowers_isElemAbelian hz2) (by
       rw [zpowers_le]
       exact mem_centralizer_iff.mpr fun y hy => by
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
@@ -202,10 +182,10 @@ theorem two_le_pRank_of_mul_self {H : Subgroup K} {i : K} (hz : orderOf z = 2)
   have hinf : zpowers i ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     intro c ⟨hci, hcz⟩
-    rcases (ExtraIn.mem_zpowers_iff_of_order hoi).mp hci with h | h
+    rcases (mem_zpowers_iff_of_order hoi).mp hci with h | h
     · exact (mem_bot).mpr h
     · exact absurd (h ▸ hcz) hiz
-  have hcard := card_sup_mul_card_inf (H := zpowers i) (R := zpowers z)
+  have hcard := card_sup_mul_card_inf_ch62 (A := zpowers i) (C := zpowers z)
     ((zpowers_le.mpr (mem_centralizer_iff.mpr fun y hy => by
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
         exact ((Commute.zpow_left (show Commute i z from hzc i) n)).eq)).trans
@@ -239,7 +219,7 @@ include hc
 theorem mul_self_eq_z {i : K} (hi : i ∈ tim77I X g) (hiz : i ∉ zpowers z) : i * i = z := by
   have h := hc.extra.sq_mem hi.1
   rw [sq] at h
-  rcases (ExtraIn.mem_zpowers_iff_of_order hc.extra.order).mp h with h1 | h1
+  rcases (mem_zpowers_iff_of_order hc.extra.order).mp h with h1 | h1
   · exact absurd (hc.uniq i hi h1) hiz
   · exact h1
 
@@ -287,12 +267,12 @@ theorem cases_I :
   by_cases h1 : tim77I X g ≤ zpowers z
   · exact Or.inl h1
   right
-  obtain ⟨a, ha, haz⟩ := IsConcreteLE.not_le_iff_exists.mp h1
+  obtain ⟨a, ha, haz⟩ := not_le_iff_exists_mem_notMem.mp h1
   have haa := hc.mul_self_eq_z ha haz
   by_cases h2 : tim77I X g ≤ zpowers a
   · exact Or.inl ⟨a, ha, haa, le_antisymm h2 (zpowers_le.mpr ha)⟩
   right
-  obtain ⟨b, hb, hba⟩ := IsConcreteLE.not_le_iff_exists.mp h2
+  obtain ⟨b, hb, hba⟩ := not_le_iff_exists_mem_notMem.mp h2
   have hbz : b ∉ zpowers z := fun h => hba ((zpowers_le.mpr (by
     rw [← haa]; exact mul_mem (mem_zpowers a) (mem_zpowers a))) h)
   have hza : z ∈ zpowers a := by rw [← haa]; exact mul_mem (mem_zpowers a) (mem_zpowers a)
@@ -352,7 +332,7 @@ theorem center_I_le (h8 : Nat.card (tim77I X g) = 8) {c : K} (hcI : c ∈ tim77I
     have h3 := congrArg (fun H : Subgroup K => Nat.card H) h
     simp only [Nat.card_zpowers, hc.orderOf_eq_four hcI hcz, h8] at h3
     norm_num at h3
-  obtain ⟨j, hj, hjc⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨j, hj, hjc⟩ := exists_mem_notMem_of_lt hlt
   have hjz : j ∉ zpowers z := fun h => by
     apply hjc
     have hzc : z ∈ zpowers c := by
@@ -377,13 +357,13 @@ theorem exists_gens (h8 : Nat.card (tim77I X g) = 8) :
     have h3 := congrArg (fun H : Subgroup K => Nat.card H) h
     simp only [Nat.card_zpowers, hc.extra.order, h8] at h3
     norm_num at h3
-  obtain ⟨a, ha, haz⟩ := IsConcreteLE.exists_of_lt hlt1
+  obtain ⟨a, ha, haz⟩ := exists_mem_notMem_of_lt hlt1
   have hlt2 : zpowers a < tim77I X g := by
     refine lt_of_le_of_ne (zpowers_le.mpr ha) fun h => ?_
     have h3 := congrArg (fun H : Subgroup K => Nat.card H) h
     simp only [Nat.card_zpowers, hc.orderOf_eq_four ha haz, h8] at h3
     norm_num at h3
-  obtain ⟨b, hb, hba⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨b, hb, hba⟩ := exists_mem_notMem_of_lt hlt2
   refine ⟨a, ha, b, hb, ?_⟩
   have hle : zpowers a ⊔ zpowers b ≤ tim77I X g := sup_le (zpowers_le.mpr ha) (zpowers_le.mpr hb)
   have hlt3 : zpowers a < zpowers a ⊔ zpowers b :=

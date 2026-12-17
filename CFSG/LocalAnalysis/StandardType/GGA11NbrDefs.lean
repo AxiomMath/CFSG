@@ -223,3 +223,87 @@ theorem a11NbrInput'_of_pieces
 end CFSG.StandardType.A11
 
 end
+
+namespace CFSG.StandardType.A11
+
+public lemma a11br_fpow_single {G : Type} [Group G] (f : Fin 4 → G) (i : Fin 4) :
+    fPow f (Pi.single i 1) = f i := by
+  have hval0 : (0 : ZMod 7).val = 0 := by decide
+  have hval1 : (1 : ZMod 7).val = 1 := by decide
+  fin_cases i <;> simp [fPow, hval0, hval1]
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rf_fPow_ell {G : Type} [Group G] (f : Fin 4 → G) (c : ZMod 7) :
+    fPow f ![1, 1, 1, c] = ell f c := by
+  have h1 : (1 : ZMod 7).val = 1 := ZMod.val_one'' (by norm_num)
+  simp [fPow, ell, h1]
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rf_fPow_one {G : Type} [Group G] (f : Fin 4 → G) :
+    fPow f ![1, 1, 1, 1] = f 0 * f 1 * f 2 * f 3 := by
+  have h1 : (1 : ZMod 7).val = 1 := ZMod.val_one'' (by norm_num)
+  simp [fPow, h1]
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public lemma a11br_fpow_zero {G : Type} [Group G] (f : Fin 4 → G) :
+    fPow f 0 = 1 := by
+  simp [fPow]
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public lemma a11nl_fPow_mem {G : Type} [Group G] (f : Fin 4 → G) (w : Fin 4 → ZMod 7) :
+    fPow f w ∈ Subgroup.closure (Set.range f) := by
+  unfold fPow
+  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _
+    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 0)) _)
+    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 1)) _))
+    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 2)) _))
+    (Subgroup.pow_mem _ (Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self 3)) _)
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public lemma a11nl_fPow_add {G : Type} [Group G] (f : Fin 4 → G)
+    (hfcomm : ∀ i j, f i * f j = f j * f i) (hford : ∀ i, orderOf (f i) = 7)
+    (u v : Fin 4 → ZMod 7) : fPow f (u + v) = fPow f u * fPow f v := by
+  let Bs := Subgroup.closure (Set.range f)
+  have : IsMulCommutative ↥Bs := Subgroup.isMulCommutative_closure (k := Set.range f) (by
+    intro a ha b hb _
+    rcases ha with ⟨i, rfl⟩
+    rcases hb with ⟨j, rfl⟩
+    exact hfcomm i j)
+  let : CommGroup ↥Bs := IsMulCommutative.instCommGroup
+  have hFG : ∀ w : Fin 4 → ZMod 7,
+      ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (w i).val : ↥Bs) : G) = fPow f w := by
+    intro w
+    rw [Fin.prod_univ_four]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_pow]
+    rfl
+  have hfinal : (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ ((u + v) i).val : ↥Bs) =
+      (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (u i).val) *
+      (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (v i).val) := by
+    rw [← Finset.prod_mul_distrib (s := Finset.univ)]
+    apply Finset.prod_congr rfl
+    intro i _
+    rw [Pi.add_apply, ← pow_add]
+    rw [pow_eq_pow_iff_modEq, Subgroup.orderOf_mk, hford i, ← ZMod.natCast_eq_natCast_iff]
+    push_cast
+    rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
+  calc fPow f (u + v) = ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ ((u + v) i).val : ↥Bs) : G) := (hFG (u + v)).symm
+    _ = ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (u i).val) * (∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (v i).val) : ↥Bs) := by rw [hfinal]
+    _ = ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (u i).val : ↥Bs) : G) * ((∏ i : Fin 4, (⟨f i, Subgroup.subset_closure (k := Set.range f) (Set.mem_range_self i)⟩ : ↥Bs) ^ (v i).val : ↥Bs) : G) := Subgroup.coe_mul ..
+    _ = fPow f u * fPow f v := by rw [hFG u, hFG v]
+
+end CFSG.StandardType.A11

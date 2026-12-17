@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D12
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D10
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -89,7 +92,7 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
     htV ht1 htt (le_top : T₀ ≤ ⊤) hA2 inf_le_right (fun a _ => le_normalizer (mem_top a))
   have hP : IsPGroup 2 (A ⊔ Ts : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hA2 hTs.isPGroup hATs
-  obtain ⟨S₂, hS₂, hPS₂⟩ := exists_isSylowOf_le hP (le_top : A ⊔ Ts ≤ ⊤)
+  obtain ⟨S₂, hS₂, hPS₂⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP (le_top : A ⊔ Ts ≤ ⊤)
   have hM₂ := hM.of_sylow hS₂
   set W₂ := sec4W Ω S₂ with hW₂def
   have hAN₂ : A ≤ normalizer (W₂ : Set G) :=
@@ -100,7 +103,7 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
   have hJD₂ : J ∈ omegaD Ω W₂ := ⟨hJ, Ts, hTs, hTsW₂⟩
   have hX₂ := sSup_dStarComp_ne_top_of_not_conn hΩ hM.single hdis hJ
   have hCeq₂ := hM₂.dStarComp_eq_omegaD hJD₂ hX₂
-  obtain ⟨k, -, hk⟩ := L26.IsSylowOf.exists_conj_mem hS hS₂
+  obtain ⟨k, -, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hS hS₂
   have hW₂eq : W₂ = AschbacherTightEmbedding.rightConjugate W k⁻¹ := by
     have hS₂eq : S₂ = AschbacherTightEmbedding.rightConjugate S k⁻¹ := by
       ext x
@@ -123,7 +126,7 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
       hxnot
   have hconjW₂ : ∀ x ∈ W, IsZInv Ω x →
       k⁻¹⁻¹ * x * k⁻¹ ∈ W₂ ∧ IsZInv Ω (k⁻¹⁻¹ * x * k⁻¹) := fun x hx hxZ =>
-    ⟨hW₂eq ▸ conj_mem_rightConjugate hx k⁻¹, hxZ.conj hΩ k⁻¹⟩
+    ⟨hW₂eq ▸ AschbacherTheorem3.conj_mem_rightConjugate hx k⁻¹, hxZ.conj hΩ k⁻¹⟩
   obtain ⟨t', ht'W₂, ht'Z, htt'⟩ : ∃ t', t' ∈ W₂ ∧ IsZInv Ω t' ∧ t ≠ t' := by
     by_cases h : t = k⁻¹⁻¹ * a * k⁻¹
     · refine ⟨_, (hconjW₂ b hbW hbZ).1, (hconjW₂ b hbW hbZ).2, ?_⟩
@@ -162,11 +165,11 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
     rwa [mul_inv_cancel_right] at this)
   set K' := AschbacherTightEmbedding.rightConjugate K c with hK'def
   have hK' : K' ∈ Ω := hΩ.conj_mem K hK c
-  have hR' := isSylowOf_rightConjugate hR c
+  have hR' := FourEight.isSylowOf_rightConjugate' hR c
   have hU' := hU.rightConjugate c
   have hzuU' : a * u ∈ AschbacherTightEmbedding.rightConjugate U c := by
     rw [← hc]
-    exact conj_mem_rightConjugate hzU c
+    exact AschbacherTheorem3.conj_mem_rightConjugate hzU c
   have hzu1 : a * u ≠ 1 := by
     rw [← hc]
     intro h
@@ -192,7 +195,7 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
     calc a * u * t' = a * u * t' * (a * u)⁻¹ * (a * u) := by group
       _ = t' * (a * u) := by rw [h1]
   have hzuP : IsPGroup 2 (zpowers (a * u)) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hzuzu)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hzuzu)
   obtain ⟨T', V', hT', hV', ht'V', hT'W, hzuT'⟩ := exists_isSylowOf_rot_mem_normalized hΩ hJ'
     hT'₁ hV'₁ ht'V'₁ ht'1 ht't' hT'₁W hzuP ((zpowers_le).mpr hzut')
     ((zpowers_le).mpr (le_normalizer hzuN))
@@ -233,8 +236,8 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
     calc s⁻¹ * a * s * (s⁻¹ * a * s) = s⁻¹ * (a * a) * s := by group
       _ = 1 := by rw [hzz]; group
   obtain ⟨T₃, -, hT₃, -, -, hT₃W, -⟩ := exists_isSylowOf_le_normalizer_of_mem hΩ hS
-    (hΩ.conj_mem K hK s) (isSylowOf_rightConjugate hR s) (hU.rightConjugate s)
-    (conj_mem_rightConjugate hzU s) hzs1 hzszs hzsW
+    (hΩ.conj_mem K hK s) (FourEight.isSylowOf_rightConjugate' hR s) (hU.rightConjugate s)
+    (AschbacherTheorem3.conj_mem_rightConjugate hzU s) hzs1 hzszs hzsW
   have hKs : AschbacherTightEmbedding.rightConjugate K s ∈ dStarComp Ω K := by
     rw [dStarComp_eq_of_mem hKC, hCeq]
     exact ⟨hΩ.conj_mem K hK s, T₃, hT₃, hT₃W⟩
@@ -251,7 +254,7 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
   have hsB := hM.mem_normalizer_sup_oddCoreIn hX (sSup_members_eq hK₀.1) hD hsX hsD
   have hWX := sec4W_le_of_omegaD_le hΩ hS hD
   have hs2 : IsPGroup 2 (zpowers s) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hss)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hss)
   obtain ⟨o, ho, hos⟩ := exists_conj_mem_normalizer_of_mem_normalizer_sup hW2 hWX hs2 hsB
   set X := sSup (dStarComp Ω K₀) with hXdef
   set s'' := o * s * o⁻¹ with hs''def
@@ -281,7 +284,7 @@ theorem MinCounter.false_of_two_mem_sec4W (h22 : Asc76Lemma22) {S : Subgroup G}
     rw [e]
     exact mul_mem (mul_mem hc₃ hc₂) (inv_mem ho)
   have hbot : W ⊓ oddCoreIn X = ⊥ :=
-    eq_bot_of_isPGroup_of_odd (hW2.to_le inf_le_left)
+    eq_bot_of_two_group_odd (hW2.to_le inf_le_left)
       ((odd_card_oddCoreIn X).of_dvd_nat (card_dvd_of_le inf_le_right))
   rw [hbot, mem_bot] at hpq
   have hqp : s''⁻¹ * a * s'' = a * (t * t') := by

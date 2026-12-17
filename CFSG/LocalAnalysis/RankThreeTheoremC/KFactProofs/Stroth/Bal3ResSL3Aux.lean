@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3ResPhi
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Elem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG.Open Subgroup
 section Helpers
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem card_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {S H R : Subgroup X}
-    (hS : CFSG.ABGLocalTools.IsSylowOf p S H) (hRH : R ≤ H) (hR : IsPGroup p R) :
-    Nat.card R ≤ Nat.card S := by
-  rw [hS.card_eq]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hR
-  have hdvd : p ^ k ∣ Nat.card H := hk ▸ Subgroup.card_dvd_of_le hRH
-  have hle : k ≤ (Nat.card H).factorization p :=
-    ((Fact.out : p.Prime).pow_dvd_iff_le_factorization Nat.card_pos.ne').1 hdvd
-  rw [hk]
-  exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos hle
 
 theorem three_le_pRank_of_le {K E : Subgroup X} (hEK : E ≤ K) (hE : IsElemAbelian 3 E)
     (hc : Nat.card E = 3 ^ 3) : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup K) := by
@@ -193,46 +184,13 @@ section Ambient
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem card_sup_mul_card_inf_of_commute' (L R : Subgroup X)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup X) * Nat.card (L ⊓ R : Subgroup X) = Nat.card L * Nat.card R := by
-  let μ : L × R →* X := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : X) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup X) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : X), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : X)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
-
 theorem mem_elem_of_pRank {P E : Subgroup X} {z : X} (hEP : E ≤ P) (hE : IsElemAbelian 3 E)
     (hEc : Nat.card E = 3 ^ 3) (hrk : CFSG.Open.pRank 3 P = 3) (hzP : z ∈ P)
     (hzo : orderOf z = 3) (hzc : ∀ y ∈ E, y * z = z * y) : z ∈ E := by
   by_contra hzE
   have hp3 : (3 : ℕ).Prime := Nat.prime_three
   have hzp : z ^ 3 = 1 := hzo ▸ pow_orderOf_eq_one z
-  have hZe : IsElemAbelian 3 (zpowers z) := CFSG.AGLEmbedding.isElemAbelian_zpowers hzp
+  have hZe : IsElemAbelian 3 (zpowers z) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp
   have hcomm : ∀ a ∈ E, ∀ b ∈ zpowers z, a * b = b * a := by
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -241,7 +199,7 @@ theorem mem_elem_of_pRank {P E : Subgroup X} {z : X} (hEP : E ≤ P) (hE : IsEle
   have hinf : E ⊓ zpowers z = ⊥ := by
     rw [inf_comm]
     exact zpowers_inf_eq_bot_of_notMem hp3 hzo hzE
-  have hcard := card_sup_mul_card_inf_of_commute' E (zpowers z) hcomm
+  have hcard := jm_card_sup_mul_card_inf E (zpowers z) hcomm
   rw [hinf, Subgroup.card_bot, hEc, Nat.card_zpowers, hzo] at hcard
   have hc4 : Nat.card (E ⊔ zpowers z : Subgroup X) = 3 ^ 4 := by
     norm_num at hcard ⊢
@@ -286,7 +244,7 @@ theorem false_of_conj_plane {D B : Subgroup X} {g : X}
     calc d * (g⁻¹ * b * g) = g⁻¹ * ((g * d * g⁻¹) * b) * g := by group
       _ = g⁻¹ * (b * (g * d * g⁻¹)) * g := by rw [hcomm]
       _ = g⁻¹ * b * g * d := by group
-  have := card_le_of_isSylowOf hS hSC hSp
+  have := EvenBN.TwoF4.card_le_of_isSylowOf hS hSC hSp
   rw [hScard, hDc] at this
   omega
 

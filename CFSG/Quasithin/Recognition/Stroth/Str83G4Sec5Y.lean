@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4Sec5A
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Sec5B
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4C23
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4C22
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem str83G4_q2_le_normalizer_conjugate_x
     (le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) ((le_sup_right : S ≤ bigB L1 L2 S)
       (str83G4_q2_le_s hfr hq'))
   refine Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  rw [CFSG.mem_conjugate_iff, CFSG.mem_conjugate_iff,
+  rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff', ComponentClassification.LiteratureLocal.mem_conjugate_iff',
     show d.w * (q * x * q⁻¹) * d.w⁻¹ =
       (d.w * q * d.w⁻¹) * (d.w * x * d.w⁻¹) * (d.w * q * d.w⁻¹)⁻¹ by group]
   exact Subgroup.mem_normalizer_iff.mp (le_normalizer_str83X L1 L2 S hq'P) _
@@ -77,10 +78,10 @@ theorem str83G4_w_mem_normalizer_y_inf_centralizer
   have hw2P : (d.w * d.w)⁻¹ ∈ P1 L1 L2 S := (le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S)
     ((le_sup_right : S ≤ bigB L1 L2 S) (str83G4_q2_le_s hfr ((Q2 L1 L2 S).inv_mem hw2)))
   have hXXw : ∀ x ∈ X, d.w⁻¹ * x * d.w ∈ Xw := fun x hx => by
-    rw [hXwdef, CFSG.mem_conjugate_iff]
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     rwa [show d.w * (d.w⁻¹ * x * d.w) * d.w⁻¹ = x by group]
   have hXwX : ∀ t ∈ Xw, d.w⁻¹ * t * d.w ∈ X := fun t ht => by
-    rw [hXwdef, CFSG.mem_conjugate_iff] at ht
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at ht
     have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_str83X L1 L2 S hw2P) _).mp ht
     rwa [show (d.w * d.w)⁻¹ * (d.w * t * d.w⁻¹) * (d.w * d.w)⁻¹⁻¹ = d.w⁻¹ * t * d.w by group] at h
   have hfwd : ∀ y ∈ Y0, d.w * y * d.w⁻¹ ∈ Y0 := by
@@ -142,11 +143,11 @@ theorem str83G4_commutator_mem_x_inf_of_mem_y_inf_centralizer
     intro i hi
     obtain ⟨hiX, hiXw⟩ := Subgroup.mem_inf.mp hi
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · rw [hXwdef, CFSG.mem_conjugate_iff] at hiXw
+    · rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hiXw
       have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_str83X L1 L2 S hw2P) _).mp hiXw
       rwa [show (d.w * d.w)⁻¹ * (d.w * i * d.w⁻¹) * (d.w * d.w)⁻¹⁻¹ = d.w⁻¹ * i * d.w by
         group] at h
-    · rw [hXwdef, CFSG.mem_conjugate_iff]
+    · rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       rwa [show d.w * (d.w⁻¹ * i * d.w) * d.w⁻¹ = i by group]
   have hwY0 := str83G4_w_mem_normalizer_y_inf_centralizer hfr d
   let K : Subgroup G :=
@@ -193,7 +194,7 @@ theorem str83G4_commutator_mem_x_inf_of_mem_y_inf_centralizer
     intro x hx
     have hxH : x ∈ d.D1 ⊔ d.D2 := by rw [← hW]; exact Subgroup.mem_sup_right hx
     refine (hKmem x).mpr ⟨hxH, fun y hy => ?_⟩
-    rw [CFSG.mem_conjugate_iff] at hx
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx
     have hy' : d.w * y * d.w⁻¹ ∈ Y0 := (Subgroup.mem_normalizer_iff.mp hwY0 y).mp hy
     have h := hwI _ (((hKmem _).mp (hD1K hx)).2 _ hy')
     rwa [show d.w⁻¹ * (d.w * x * d.w⁻¹ * (d.w * y * d.w⁻¹) * (d.w * x * d.w⁻¹)⁻¹ *
@@ -252,7 +253,7 @@ theorem str83G4_commutator_y_mem_centralizer
   intro y₁ hy₁ y₂ hy₂ g hg
   have hYn := str83G4_isNormalIn_y hfr
   refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
-  rw [SetLike.mem_coe, CFSG.mem_conjugate_iff] at ht
+  rw [SetLike.mem_coe, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at ht
   have h := str83G4_commutator_y_commute hfr d hX hB (hYn.2 g hg y₁ hy₁) (hYn.2 g hg y₂ hy₂) ht
   have e1 : (g * y₁ * g⁻¹) * (g * y₂ * g⁻¹) * (g * y₁ * g⁻¹)⁻¹ * (g * y₂ * g⁻¹)⁻¹ *
       (g * t * g⁻¹) = g * ((y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * t) * g⁻¹ := by group
@@ -348,7 +349,7 @@ theorem str83G4_commutator_y_q1_le
   ·
     exfalso
     apply str83G4_not_twoResidual_le_centralizerMod_y_q1 hfr' d hX
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     intro g hg
     have hgL : g ∈ L1 ⊔ S := oTwoUpper_le _ hg
     have hgN : g ∈ Subgroup.normalizer (Y : Set G) := by

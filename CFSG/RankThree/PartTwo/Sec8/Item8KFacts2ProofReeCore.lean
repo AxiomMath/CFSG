@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentPSU3
 public import CFSG.RankThree.PartTwo.Sec8.Item82Res2ProofSLThree
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -104,25 +107,6 @@ section Map
 
 variable {M N : Type*} [Group M] [Group N]
 
-theorem map_centralizer_singleton (e : M ≃* N) (z : M) :
-    (Subgroup.centralizer ({z} : Set M)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set N) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa using hx.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
-theorem card_centralizer_singleton_eq (e : M ≃* N) (z : M) :
-    Nat.card (Subgroup.centralizer ({z} : Set M)) =
-      Nat.card (Subgroup.centralizer ({e z} : Set N)) := by
-  rw [← map_centralizer_singleton e z,
-    Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
-
 end Map
 
 theorem card_center_statedSU_three {f : ℕ} (hf : Odd f) (hf2 : 2 ≤ f) {F : Type} [Field F]
@@ -191,7 +175,7 @@ theorem exists_fixed_pow_four_of_ree {M : Type} [Group M] [Finite M] {k : ℕ} (
   obtain ⟨ι⟩ := centralizer_mulEquiv_unitarySU k K hK (e z) hez
   have hcardC : Nat.card (Subgroup.centralizer ({z} : Set M)) =
       Nat.card (unitarySU 2 (2 * k + 1) (GaloisField 2 (2 * (2 * k + 1))) 3) := by
-    rw [card_centralizer_singleton_eq e z]
+    rw [card_centralizer_congr e z]
     exact Nat.card_congr ι.toEquiv
   have hK'' : UnitaryFieldData 2 (2 * k + 1) (GaloisField 2 (2 * (2 * k + 1))) :=
     ⟨Nat.prime_two, by omega, GaloisField.card 2 _ (by omega)⟩
@@ -201,7 +185,7 @@ theorem exists_fixed_pow_four_of_ree {M : Type} [Group M] [Finite M] {k : ℕ} (
     exact (hzc s hs).symm
   have hSC : S = Subgroup.centralizer ({z} : Set M) := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [hcardC, hcardS, KFacts.card_unitarySU_three hU, KFacts.card_unitarySU_three hK'']
+    rw [hcardC, hcardS, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK'']
   have hzF : z ∈ Sec4.autFix α := hαz
   set zF : Sec4.autFix α := ⟨z, hzF⟩
   have hφz : orderOf (φ zF) = 3 := by
@@ -212,7 +196,7 @@ theorem exists_fixed_pow_four_of_ree {M : Type} [Group M] [Finite M] {k : ℕ} (
     ⟨Nat.prime_two, by omega, GaloisField.card 2 _ (by omega)⟩
   set CF := Subgroup.centralizer ({zF} : Set (Sec4.autFix α)) with hCF
   have hCFmap : CF.map φ.toMonoidHom = Subgroup.centralizer ({φ zF} : Set _) :=
-    map_centralizer_singleton φ zF
+    map_centralizer_singleton_eq φ zF
   set ιF : CF ≃* unitarySU 2 (2 * b + 1) (GaloisField 2 (2 * (2 * b + 1))) 3 :=
     ((CF.equivMapOfInjective φ.toMonoidHom φ.injective).trans
       (MulEquiv.subgroupCongr hCFmap)).trans ι' with hιF

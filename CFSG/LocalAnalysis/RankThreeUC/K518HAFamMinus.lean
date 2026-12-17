@@ -35,12 +35,12 @@ private theorem spinMinus_node_sl2
     have : CharP (ShortField b c) 2 :=
       charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
     have h4 : 4 ≤ Nat.card (ShortField b c) := by
-      rw [SpinMinusClosed.card_shortField]
+      rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
       have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ Nat.card F ^ 2 := Nat.pow_le_pow_left h2 2
     obtain ⟨φ, hx, hy⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
-    have hS := sl2_isSimpleGroup (k := ShortField b c) h4
+    have hS := Quasithin.H.Om4.sl2_isSimple (K := ShortField b c) h4
     have hx0 : (shortRels n hirr k).x 0 = 1 := RankOneRels.x_zero _
     have hinj : Function.Injective φ := by
       rw [← MonoidHom.ker_eq_bot_iff]
@@ -70,8 +70,8 @@ private theorem spinMinus_node_sl2
         exact hle (Sp.mem_closure_sl2 A)
     refine ⟨ShortField b c, inferInstance, inferInstance, inferInstance,
       sl2_equiv_rankOne_of_range hinj hr, ?_⟩
-    rw [SpinMinusClosed.card_shortField]
-    exact sub_one_dvd_sq_sub_one _
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
+    exact UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _
 
 end SpinMinus
 

@@ -192,21 +192,6 @@ theorem benderType_psl2 {n : ℕ} (hn : 2 ≤ n) (hk : Nat.card k = 2 ^ n) :
   BenderType.linear n hn (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv
     (CFSG.ClassicalModels.finiteFieldEquivGaloisField k 2 n (by omega) hk) (Fin 2))
 
-omit [Finite k] in
-theorem center_sl2_eq_bot [CharP k 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by
-      linear_combination hr + (1 - r) * (CharTwo.two_eq_zero : (2 : k) = 0)
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 end PSL
 
 end CFSG.Quasithin.Ch3E213M.G41

@@ -84,7 +84,7 @@ theorem exceptional_Lang_quadratic_field_coset_conjugacy
       (baseChangeGL (algebraMap K (AlgebraicClosure K)) u) =
         baseChangeGL (algebraMap K (AlgebraicClosure K)) (Units.map (entrywiseHom δ) u) := by
     intro τ u
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFeι]
   have hFeFe : ∀ {τ : Tag} (g : ModGL τ (AlgebraicClosure K)), Units.map (entrywiseHom Fe)
       (Units.map (entrywiseHom Fe) g) = Units.map (entrywiseHom (Fe.comp Fe)) g := by

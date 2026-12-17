@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.GroupTheory.BinaryFixedFreeRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Schur
 public import CFSG.LocalAnalysis.SteinbergCESmallAbelianFreeKernel
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -17,23 +18,8 @@ variable {W : Type} [CommGroup W]
 private theorem s168e3_cyc_mul_sq {G : Type*} [Group G] (a : G) : a * a ^ 2 = a ^ 3 := by
   rw [← pow_succ']
 
-private theorem s168e3_cyc_card_GL_four :
-    Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  norm_num [Fin.prod_univ_succ]
-
 private theorem s168e3_cyc_not_three_cube_dvd_20160 : ¬ 3 ^ 3 ∣ 20160 := by
   norm_num
-
-private theorem s168e3_cyc_mem_fixV_zpowers {y : MulAut W} {w : W}
-    (h : y w = w) : w ∈ fixV (Subgroup.zpowers y) := by
-  rw [mem_fixV]
-  intro g hg
-  have hle : Subgroup.zpowers y ≤ MulAction.stabilizer (MulAut W) w := by
-    rw [Subgroup.zpowers_le]
-    exact (MulAction.mem_stabilizer_iff).mpr (by rw [MulAut.smul_def]; exact h)
-  have := (MulAction.mem_stabilizer_iff).mp (hle hg)
-  rwa [MulAut.smul_def] at this
 
 private theorem s168e3_cyc_pow_fix_eq {a : MulAut W} {n : ℕ}
     (hn0 : n ≠ 0) (hn3 : n < 3) (ha : a ^ 3 = 1) {w : W}
@@ -46,20 +32,6 @@ private theorem s168e3_cyc_pow_fix_eq {a : MulAut W} {n : ℕ}
       _ = (a ^ 3) w := by rw [s168e3_cyc_mul_sq]
       _ = w := by rw [ha, MulAut.one_apply]
 
-private theorem s168e3_cyc_fixV_zpowers_mem {a b : MulAut W}
-    (hcomm : a * b = b * a) (n : ℤ) {w : W} (hw : w ∈ fixV (Subgroup.zpowers b)) :
-    (a ^ n) w ∈ fixV (Subgroup.zpowers b) := by
-  have hc : Commute a b := hcomm
-  rw [mem_fixV] at hw ⊢
-  intro z hz
-  rw [Subgroup.mem_zpowers_iff] at hz
-  obtain ⟨m, rfl⟩ := hz
-  have hcab : Commute (a ^ n) (b ^ m) := (hc.zpow_left n).zpow_right m
-  calc (b ^ m) ((a ^ n) w) = ((b ^ m) * (a ^ n)) w := (MulAut.mul_apply ..).symm
-    _ = ((a ^ n) * (b ^ m)) w := by rw [hcab.eq.symm]
-    _ = (a ^ n) ((b ^ m) w) := MulAut.mul_apply ..
-    _ = (a ^ n) w := by rw [hw (b ^ m) (Subgroup.mem_zpowers_iff.mpr ⟨m, rfl⟩)]
-
 private def s168e3_cyc_commHom (y : MulAut W) : W →* W where
   toFun w := y w * w⁻¹
   map_one' := by simp
@@ -67,7 +39,7 @@ private def s168e3_cyc_commHom (y : MulAut W) : W →* W where
     simp only [map_mul, mul_inv_rev]
     ac_rfl
 
-private theorem s168e3_cyc_commSub_zpowers_mem {a b : MulAut W}
+public theorem s168e3_cyc_commSub_zpowers_mem {a b : MulAut W}
     (hcomm : a * b = b * a) (n : ℤ) {u : W} (hu : u ∈ commSub ⊤ (Subgroup.zpowers b)) :
     (a ^ n) u ∈ commSub ⊤ (Subgroup.zpowers b) := by
   have hc : Commute a b := hcomm
@@ -78,7 +50,7 @@ private theorem s168e3_cyc_commSub_zpowers_mem {a b : MulAut W}
     exact congrArg Subgroup.zpowers hcn
   have hEq : (commSub ⊤ (Subgroup.zpowers b)).map (a ^ n).toMonoidHom =
       commSub ⊤ (Subgroup.zpowers b) := by
-    rw [← Asc81c.commSub_map_conj, hmap]
+    rw [← s15_Infra_commSub_top_map_conj, hmap]
   have hmem : (a ^ n) u ∈ (commSub ⊤ (Subgroup.zpowers b)).map (a ^ n).toMonoidHom :=
     ⟨u, hu, rfl⟩
   rwa [hEq] at hmem
@@ -97,7 +69,7 @@ theorem s168e3_cyc3_sylow [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.ca
       CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
         (q := 2) (V := W) (d := 4) (fun a b => mul_comm a b) hW hcard
     have h3 : 3 ^ 3 ∣ Nat.card (GL (Fin 4) (ZMod 2)) := hd.trans (h1.trans h2)
-    rw [s168e3_cyc_card_GL_four] at h3
+    rw [card_GL_four_two] at h3
     exact s168e3_cyc_not_three_cube_dvd_20160 h3
   obtain ⟨E₀, hE₀A, hE₀el, hE₀card⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) A
   have hpRank : CFSG.Open.pRank 3 A = 2 := by
@@ -190,7 +162,7 @@ theorem s168e3_cyc3_frame [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.ca
       have hne' : (h : MulAut W) ≠ 1 := fun hc => hne (Subtype.ext hc)
       have hfix' : (h : MulAut W) y = y := hfix
       have hmem : y ∈ fixV (Subgroup.zpowers (h : MulAut W)) :=
-        s168e3_cyc_mem_fixV_zpowers hfix'
+        TwelveNineteen.mem_fixV_zpowers_of hfix'
       rw [hno' (h : MulAut W) h.2 hne'] at hmem
       exact hy (Subgroup.mem_bot.mp hmem)
     have hdvd : Nat.card ↥E ∣ Nat.card Y :=
@@ -216,9 +188,9 @@ theorem s168e3_cyc3_frame [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.ca
       · exact h
     rw [this]; norm_num
   have hZbot : Z₁ ⊓ Z₂ = ⊥ := by
-    simpa [Z₁, Z₂] using Asc81c.fixV_inf_commSub_eq_bot' hW hy₁odd
+    simpa [Z₁, Z₂] using EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hy₁odd
   have hZtop : Z₁ ⊔ Z₂ = ⊤ := by
-    simpa [Z₁, Z₂] using Asc81c.fixV_sup_commSub_eq_top' hW hy₁odd
+    simpa [Z₁, Z₂] using EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hy₁odd
   have hZcard : Nat.card ↥Z₁ * Nat.card ↥Z₂ = Nat.card W := by
     simpa [Z₁, Z₂] using Asc81c.card_fixV_mul_card_commSub hW hy₁odd
   have hZ₁ne : Z₁ ≠ ⊥ := by
@@ -326,7 +298,7 @@ theorem s168e3_cyc3_frame [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.ca
       exact h ⟨z, hz, hzne⟩
     have hy₁z : y₁ z = z := by rw [he z hzZ₂, he0, pow_zero, MulAut.one_apply]
     have hzZ₁ : z ∈ Z₁ := by
-      have : z ∈ fixV (Subgroup.zpowers y₁) := s168e3_cyc_mem_fixV_zpowers hy₁z
+      have : z ∈ fixV (Subgroup.zpowers y₁) := TwelveNineteen.mem_fixV_zpowers_of hy₁z
       simpa [Z₁] using this
     have hmem : z ∈ Z₁ ⊓ Z₂ := ⟨hzZ₁, hzZ₂⟩
     rw [hZbot, Subgroup.mem_bot] at hmem
@@ -382,13 +354,13 @@ theorem s168e3_cyc3_frame [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.ca
       have hcancel : (x ^ e) z₁ * z₂ = z₁ * z₂ := by rw [← hmul, hy₂w]
       have hxez₁ : (x ^ e) z₁ = z₁ := mul_right_cancel hcancel
       have hz₁bot : z₁ ∈ fixV (Subgroup.zpowers x) :=
-        s168e3_cyc_mem_fixV_zpowers (s168e3_cyc_pow_fix_eq he0 he3 hx3 hxez₁)
+        TwelveNineteen.mem_fixV_zpowers_of (s168e3_cyc_pow_fix_eq he0 he3 hx3 hxez₁)
       rw [hfixx] at hz₁bot
       have hz₁one : z₁ = 1 := Subgroup.mem_bot.mp hz₁bot
       rw [hz₁one, one_mul]
       exact hz₂
     · intro z hz
-      exact s168e3_cyc_mem_fixV_zpowers (hy₂fixZ₂ z hz)
+      exact TwelveNineteen.mem_fixV_zpowers_of (hy₂fixZ₂ z hz)
   have hy₂odd : Odd (Nat.card ↥(Subgroup.zpowers y₂)) := by
     rw [Nat.card_zpowers]
     have hdvd : orderOf y₂ ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hy₂3
@@ -402,7 +374,7 @@ theorem s168e3_cyc3_frame [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.ca
     intro z hz hz1
     have hy₂z : y₂ z = z := mul_inv_eq_one.mp (show y₂ z * z⁻¹ = 1 from hz1)
     have hzZ₂ : z ∈ Z₂ := by
-      have : z ∈ fixV (Subgroup.zpowers y₂) := s168e3_cyc_mem_fixV_zpowers hy₂z
+      have : z ∈ fixV (Subgroup.zpowers y₂) := TwelveNineteen.mem_fixV_zpowers_of hy₂z
       rwa [hy₂fixV] at this
     have hmem : z ∈ Z₁ ⊓ Z₂ := ⟨hz, hzZ₂⟩
     rwa [hZbot, Subgroup.mem_bot] at hmem

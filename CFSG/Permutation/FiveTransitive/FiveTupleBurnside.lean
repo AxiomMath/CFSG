@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.OrbitBounds
 public import Mathlib.CategoryTheory.Action.Concrete
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

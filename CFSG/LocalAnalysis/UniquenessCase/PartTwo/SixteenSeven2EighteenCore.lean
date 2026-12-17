@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCoreA
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -28,9 +29,9 @@ private theorem s16c167_eighteen_pair {W J₁ J₂ B C : Subgroup G} {u : G}
       (E3.mQuot J₁ (J₁ ⊓ B) = 0 ↔ J₁ ≤ B) ∧
       (E3.mQuot J₂ (J₂ ⊓ B) = 0 ↔ J₂ ≤ B) := by
   have hJ₁p : IsPGroup 2 ↥J₁ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hJ₁ hW)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hJ₁ hW)
   have hJ₂p : IsPGroup 2 ↥J₂ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hJ₂ hW)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hJ₂ hW)
   have hBleW : B ≤ W := by rw [hBW]; exact inf_le_left
   have hBW' : B = W ⊓ C := by
     apply le_antisymm

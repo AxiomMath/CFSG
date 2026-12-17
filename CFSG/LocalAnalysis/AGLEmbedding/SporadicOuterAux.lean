@@ -18,6 +18,8 @@ public import CFSG.RankThree.PartOne.SPOR.OuterB
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.Sporadic.Bridge.Y443Relabel
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -32,17 +34,6 @@ theorem card_outer_dvd_two_of_le_two {G : Type*} [Group G] [Finite G]
   · rw [h1]
     exact one_dvd 2
   · rw [h2]
-
-theorem card_outer_dvd_two_of_eq {G : Type*} [Group G]
-    (h : Nat.card (Outer G) = 1 ∨ Nat.card (Outer G) = 2) : Nat.card (Outer G) ∣ 2 := by
-  rcases h with h | h <;> rw [h]
-  exact one_dvd 2
-
-theorem not_dvd_card_outer_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Nat.card (Outer G) ∣ 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ Nat.card (Outer H) := by
-  rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-  exact fun hd => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hd.trans h))
 
 
 theorem card_outer_carrier_dvd_two (hM : IsSimpleGroup CFSG.Open.MonsterY443Derived)
@@ -97,7 +88,7 @@ theorem card_outer_carrier_dvd_two (hM : IsSimpleGroup CFSG.Open.MonsterY443Deri
       (.inl CFSG.RankThree.PartOne.CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1)
   | Fi22 =>
     exact card_outer_dvd_two_of_eq (G := NativeSporadic.Fi22)
-      (.inr CFSG.RankThree.PartOne.card_outer_fi22_carrier)
+      (.inr ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22)
   | Fi23 =>
     exact card_outer_dvd_two_of_eq (G := NativeSporadic.Fi23)
       (.inl CFSG.Sporadic.FischerOddCore.card_outer_fi23)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PlaneChainGroups
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS4cAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -29,17 +32,13 @@ theorem coordCoroot_apply (t : ℕ) (e : V t) (i k : Fin t) :
     coordCoroot t e i k = if k = i then e i else 0 := by
   rw [coordCoroot, Pi.single_apply]
 
-private theorem pcd_sq_all : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
-
-private theorem pcd_sq {x : ZMod 3} (hx : x ≠ 0) : x * x = 1 := pcd_sq_all x hx
-
 private theorem pcd_pairing_coord {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠ 0) :
     coordRoot t e i (coordCoroot t e j) = if i = j then 1 else 0 := by
   rw [coordRoot_apply, coordCoroot_apply]
   by_cases h : i = j
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl]
-    exact pcd_sq hi
+    exact sign_sq hi
   · rw [ite_eq_right h, ite_eq_right h, mul_zero]
 
 private theorem pcd_pairA {t : ℕ} {e : V t} {a b p q : Fin t}
@@ -218,37 +217,38 @@ theorem chainB_pairing {t m : ℕ} {e : V t} {c : Fin (m + 1) → Fin t} (hc : F
       norm_num
 
 private theorem pcd_cartanD_castSucc {m : ℕ} (κ μ : Fin (m + 1)) :
-    CartanMatrix.D (m + 2) κ.castSucc μ.castSucc = CartanMatrix.A (m + 1) κ μ := by
+    (CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev κ.castSucc μ.castSucc =
+      CartanMatrix.A (m + 1) κ μ := by
   have hκ := κ.isLt
   have hμ := μ.isLt
-  simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, Fin.ext_iff, Fin.val_castSucc]
+  simp only [D_apply', CartanMatrix.A, Matrix.of_apply, Fin.ext_iff, Fin.val_castSucc]
   split_ifs <;> omega
 
 private theorem pcd_cartanD_castSucc_last {m : ℕ} (κ : Fin (m + 1)) :
-    CartanMatrix.D (m + 2) κ.castSucc (Fin.last (m + 1)) =
+    (CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev κ.castSucc (Fin.last (m + 1)) =
       if κ.val + 1 = m then -1 else 0 := by
   have hκ := κ.isLt
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_castSucc, Fin.val_last,
+  simp only [D_apply', Fin.val_castSucc, Fin.val_last,
     or_true, and_true]
   split_ifs <;> omega
 
 private theorem pcd_cartanD_last_castSucc {m : ℕ} (κ : Fin (m + 1)) :
-    CartanMatrix.D (m + 2) (Fin.last (m + 1)) κ.castSucc =
+    (CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev (Fin.last (m + 1)) κ.castSucc =
       if κ.val + 1 = m then -1 else 0 := by
   have hκ := κ.isLt
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_castSucc, Fin.val_last,
+  simp only [D_apply', Fin.val_castSucc, Fin.val_last,
     or_true, and_true]
   split_ifs <;> omega
 
 private theorem pcd_cartanD_castSucc_last_F {m : ℕ} (κ : Fin (m + 1)) :
-    (CartanMatrix.D (m + 2) κ.castSucc (Fin.last (m + 1)) : F) =
+    ((CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev κ.castSucc (Fin.last (m + 1)) : F) =
       if κ.val + 1 = m then -1 else 0 := by
   rw [pcd_cartanD_castSucc_last]
   push_cast
   ring
 
 private theorem pcd_cartanD_last_castSucc_F {m : ℕ} (κ : Fin (m + 1)) :
-    (CartanMatrix.D (m + 2) (Fin.last (m + 1)) κ.castSucc : F) =
+    ((CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev (Fin.last (m + 1)) κ.castSucc : F) =
       if κ.val + 1 = m then -1 else 0 := by
   rw [pcd_cartanD_last_castSucc]
   push_cast
@@ -256,7 +256,8 @@ private theorem pcd_cartanD_last_castSucc_F {m : ℕ} (κ : Fin (m + 1)) :
 
 theorem chainD_pairing {t m : ℕ} {e : V t} {c : Fin (m + 2) → Fin t} (hc : Function.Injective c)
     (he : ∀ κ, e (c κ) ≠ 0) (κ μ : Fin (m + 2)) :
-    chainRootD t e c κ (chainCorootD t e c μ) = (CartanMatrix.D (m + 2) κ μ : F) := by
+    chainRootD t e c κ (chainCorootD t e c μ) =
+      ((CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev κ μ : F) := by
   rcases Fin.eq_castSucc_or_eq_last κ with ⟨κ', rfl⟩ | rfl
   · rcases Fin.eq_castSucc_or_eq_last μ with ⟨μ', rfl⟩ | rfl
     · simp only [chainRootD, chainCorootD, Fin.lastCases_castSucc]
@@ -316,7 +317,7 @@ theorem chainD_pairing {t m : ℕ} {e : V t} {c : Fin (m + 2) → Fin t} (hc : F
         pcd_pairing_coord (j := c (Fin.last (m + 1))) (he (Fin.last m).castSucc),
         pcd_pairing_coord (j := c ((Fin.last m).castSucc)) (he (Fin.last (m + 1))),
         pcd_pairing_coord (j := c (Fin.last (m + 1))) (he (Fin.last (m + 1))),
-        CartanMatrix.D_diag]
+        Matrix.submatrix_apply, CartanMatrix.D_diag]
       have hpl : ((Fin.last m).castSucc : Fin (m + 2)) ≠ Fin.last (m + 1) := by
         simp [Fin.ext_iff]
       simp only [hc.eq_iff, ite_eq_right (fun hh : ((Fin.last m).castSucc : Fin (m + 2)) =
@@ -332,8 +333,8 @@ private theorem pcd_reflection_swapTwist {t : ℕ} {e : V t} {a b : Fin t} (ha :
     subst hab
     simp only [sub_self, LinearMap.zero_apply] at h
     exact absurd h (by decide)
-  have hs : e a * e a = 1 := pcd_sq ha
-  have ht : e b * e b = 1 := pcd_sq hb
+  have hs : e a * e a = 1 := sign_sq ha
+  have ht : e b * e b = 1 := sign_sq hb
   apply LinearEquiv.ext
   intro v
   funext k
@@ -364,7 +365,7 @@ private theorem pcd_reflection_swapTwist {t : ℕ} {e : V t} {a b : Fin t} (ha :
 private theorem pcd_reflection_neg {t : ℕ} {e : V t} {l : Fin t} (hl : e l ≠ 0)
     (h : coordRoot t e l (2 • coordCoroot t e l) = 2) :
     Module.reflection h = negEquiv t l := by
-  have hs : e l * e l = 1 := pcd_sq hl
+  have hs : e l * e l = 1 := sign_sq hl
   apply LinearEquiv.ext
   intro v
   funext k
@@ -382,8 +383,8 @@ private theorem pcd_reflection_fork {t : ℕ} {e : V t} {p l : Fin t} (hp : e p 
     (hl : e l ≠ 0) (hpl : p ≠ l)
     (h : (coordRoot t e p + coordRoot t e l) (coordCoroot t e p + coordCoroot t e l) = 2) :
     Module.reflection h = forkTwist t e p l := by
-  have hs : e p * e p = 1 := pcd_sq hp
-  have ht : e l * e l = 1 := pcd_sq hl
+  have hs : e p * e p = 1 := sign_sq hp
+  have ht : e l * e l = 1 := sign_sq hl
   apply LinearEquiv.ext
   intro v
   funext k
@@ -592,72 +593,76 @@ theorem cartanB_last_leaf (m : ℕ) :
     simp only [CartanMatrix.B, Matrix.of_apply, Fin.ext_iff, Fin.val_last] at hyA
     split_ifs at hyA <;> omega
 
-theorem cartanD_zero_leaf (m : ℕ) : ∃! x, x ≠ 0 ∧ CartanMatrix.D (m + 4) 0 x ≠ 0 := by
+theorem cartanD_zero_leaf (m : ℕ) :
+    ∃! x, x ≠ 0 ∧ (CartanMatrix.D (m + 4)).submatrix Fin.rev Fin.rev 0 x ≠ 0 := by
   refine ⟨1, ⟨?_, ?_⟩, ?_⟩
   · simp
-  · simp only [CartanMatrix.D, Matrix.of_apply, Fin.val_zero, Fin.val_one]
+  · simp only [D_apply', Fin.val_zero, Fin.val_one]
     split_ifs <;> simp_all
   · rintro y ⟨hy0, hyA⟩
     simp only [Fin.ext_iff, Fin.val_one]
     have hy0' : y.val ≠ 0 := by simpa only [ne_eq, Fin.ext_iff, Fin.val_zero] using hy0
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_zero] at hyA
+    simp only [D_apply', Fin.val_zero] at hyA
     split_ifs at hyA <;> simp_all
 
 theorem cartanD_last_leaf (m : ℕ) :
-    ∃! x, x ≠ Fin.last (m + 2) ∧ CartanMatrix.D (m + 3) (Fin.last (m + 2)) x ≠ 0 := by
+    ∃! x, x ≠ Fin.last (m + 2) ∧ (CartanMatrix.D (m + 3)).submatrix Fin.rev Fin.rev
+        (Fin.last (m + 2)) x ≠ 0 := by
   refine ⟨⟨m, by omega⟩, ⟨?_, ?_⟩, ?_⟩
   · simp only [ne_eq, Fin.ext_iff, Fin.val_last]
     omega
-  · simp only [CartanMatrix.D, Matrix.of_apply, Fin.val_last, or_true]
+  · simp only [D_apply', Fin.val_last, or_true]
     split_ifs <;> simp_all
   · rintro y ⟨hy, hyA⟩
     simp only [Fin.ext_iff]
     have hy' : y.val ≠ m + 2 := by
       simpa only [ne_eq, Fin.ext_iff, Fin.val_last] using hy
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_last, or_true] at hyA
+    simp only [D_apply', Fin.val_last, or_true] at hyA
     split_ifs at hyA <;> omega
 
 theorem cartanD_penult_leaf (m : ℕ) :
     ∃! x, x ≠ (Fin.last (m + 1)).castSucc ∧
-      CartanMatrix.D (m + 3) (Fin.last (m + 1)).castSucc x ≠ 0 := by
+      (CartanMatrix.D (m + 3)).submatrix Fin.rev Fin.rev (Fin.last (m + 1)).castSucc x ≠ 0 := by
   refine ⟨⟨m, by omega⟩, ⟨?_, ?_⟩, ?_⟩
   · simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last]
     omega
-  · simp only [CartanMatrix.D, Matrix.of_apply, Fin.val_castSucc, Fin.val_last,
+  · simp only [D_apply', Fin.val_castSucc, Fin.val_last,
       true_or]
     split_ifs <;> simp_all
   · rintro y ⟨hy, hyA⟩
     simp only [Fin.ext_iff]
     have hy' : y.val ≠ m + 1 := by
       simpa only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_last] using hy
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_castSucc, Fin.val_last,
+    simp only [D_apply', Fin.val_castSucc, Fin.val_last,
       true_or] at hyA
     split_ifs at hyA <;> omega
 
 theorem chainB_linearIndependent {t m : ℕ} {e : V t} {c : Fin (m + 1) → Fin t}
     (hc : Function.Injective c) (he : ∀ κ, e (c κ) ≠ 0) :
     LinearIndependent F (chainCorootB t e c) := by
-  refine linearIndependent_of_det_ne_zero (chainCorootB t e c) (chainRootB t e c) ?_
+  refine alg_linearIndependent_of_det_ne_zero (chainCorootB t e c) (chainRootB t e c) ?_
   have hmat : (Matrix.of fun i j => chainRootB t e c i (chainCorootB t e c j)) =
       (CartanMatrix.B (m + 1)).map (Int.castRingHom F) := by
     ext i j
     rw [Matrix.of_apply, Matrix.map_apply, chainB_pairing hc he]
     rfl
   rw [hmat, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
-    CFSG.StandardType.LevTwo.levTwoS4c_det_B (Nat.succ_pos m)]
+    CartanMatrix.B_det (Nat.succ_pos m)]
   decide
 
 theorem chainD_linearIndependent {t m : ℕ} {e : V t} {c : Fin (m + 2) → Fin t}
     (hc : Function.Injective c) (he : ∀ κ, e (c κ) ≠ 0) :
     LinearIndependent F (chainCorootD t e c) := by
-  refine linearIndependent_of_det_ne_zero (chainCorootD t e c) (chainRootD t e c) ?_
+  refine alg_linearIndependent_of_det_ne_zero (chainCorootD t e c) (chainRootD t e c) ?_
   have hmat : (Matrix.of fun i j => chainRootD t e c i (chainCorootD t e c j)) =
-      (CartanMatrix.D (m + 2)).map (Int.castRingHom F) := by
+      ((CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev).map (Int.castRingHom F) := by
     ext i j
     rw [Matrix.of_apply, Matrix.map_apply, chainD_pairing hc he]
     rfl
   rw [hmat, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
-    CFSG.StandardType.LevTwo.levTwoS4c_det_D (by omega : 2 ≤ m + 2)]
+    show (CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev =
+      (CartanMatrix.D (m + 2)).submatrix Fin.revPerm Fin.revPerm from rfl,
+    Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega : 2 ≤ m + 2)]
   decide
 
 end

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146yB1Res
 public import CFSG.Quasithin.Background.A3Structure312Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,20 +17,6 @@ namespace CFSG.Quasithin
     (∀ b ∈ Subgroup.normalizer (S : Set Y), β b = b) → β = 1
 
 section Sylow
-
-theorem exists_sylow_of_isSylowTwoOf_top {Y : Type} [Group Y] {S : Subgroup Y}
-    (hS : IsSylowTwoOf S ⊤) : ∃ Q : Sylow 2 Y, (Q : Subgroup Y) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ¬ 2 ∣ S.index := (K1.isSylowTwoOf_top_iff.mp hS).2
-  exact ⟨hS.2.1.toSylow hidx, rfl⟩
-
-theorem exists_conj_of_isSylowTwoOf_top {Y : Type} [Group Y] [Finite Y] {U T : Subgroup Y}
-    (hU : IsSylowTwoOf U ⊤) (hT : IsSylowTwoOf T ⊤) :
-    ∃ g : Y, U.map (MulAut.conj g).toMonoidHom = T := by
-  obtain ⟨P, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hU
-  obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y P Q
-  exact ⟨g, congrArg (fun P : Sylow 2 Y => (P : Subgroup Y)) hg⟩
 
 theorem mem_sylow_of_involution_commute {Y : Type} [Group Y] [Finite Y] (Q : Sylow 2 Y) {x : Y}
     (hx : x * x = 1) (hc : ∀ s ∈ (Q : Subgroup Y), x * s = s * x) : x ∈ (Q : Subgroup Y) := by
@@ -80,12 +67,6 @@ end Transport
 
 section Glue
 
-theorem isSylowTwoOf_top_subgroupOf' {Γ : Type} [Group Γ] {X S : Subgroup Γ} (hS : IsSylowTwoOf S X) :
-    IsSylowTwoOf (S.subgroupOf X) (⊤ : Subgroup ↥X) := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-  exact hS.2.2
-
 theorem borelAutFree_of_rigid
     (hrig : ∀ (Y : Type) [Group Y] [Finite Y] (n : ℕ),
       (E2.IsBenderOf n Y ∨ (2 ≤ n ∧ (IsPSL 3 2 n Y ∨ E2.IsSp4Prime n Y))) → BorelRigid Y) :
@@ -106,7 +87,7 @@ theorem borelAutFree_of_rigid
   have hβB : ∀ b ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X), β b = b := by
     intro b hb
     have hb' : (b : Γ) ∈ Subgroup.normalizer ((S.subgroupOf X).map X.subtype : Set Γ) :=
-      (A312.mem_normalizer_map_subtype_iff X (S.subgroupOf X) b).mp hb
+      (mem_normalizer_subtype_iff X (S.subgroupOf X) b).mp hb
     rw [Subgroup.map_subgroupOf_eq_of_le hS.1] at hb'
     apply Subtype.ext
     rw [hβ]
@@ -127,7 +108,7 @@ theorem core_of_sylow_conj {Y : Type} [Group Y] [Finite Y] {S₀ : Subgroup Y} (
     (hcore : ∀ x : Y, x * x = 1 → (∀ b ∈ Subgroup.normalizer (S₀ : Set Y), x * b = b * x) → x = 1)
     {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) {x : Y} (hx : x * x = 1)
     (hc : ∀ b ∈ Subgroup.normalizer (S : Set Y), x * b = b * x) : x = 1 := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top h₀ hS
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h₀ hS
   have hN : Subgroup.normalizer (S : Set Y) =
       (Subgroup.normalizer (S₀ : Set Y)).map (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.map_equiv_normalizer_eq, hg]

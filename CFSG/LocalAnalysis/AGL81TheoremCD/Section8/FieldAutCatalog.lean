@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.OutThree.Main
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 import CFSG.Quasithin.Background.A318PL3Inst
 import CFSG.RankThree.PartTwo.Sec12.Hering129KYb
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem fixedData_of_catalog
         exact hq ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
           (Nat.prime_three.dvd_of_dvd_pow h')).symm
       exact fixedData_of_mulEquiv_psl2
-        (CFSG.RankThree.PartTwo.Sec12.Hering129KYb.three_ne_zero_of_not_dvd h3)
+        (three_ne_zero_of_not_dvd_card h3)
         (e'.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm)
         α hα hout
     ·
@@ -60,7 +63,7 @@ theorem fixedData_of_catalog
   ·
     obtain ⟨e⟩ := he
     obtain ⟨g, hg⟩ := OutThree.autThreePowInner_of_alt_five e α 1 fun x => by
-      rw [pow_one, ← OutThree.mulAut_pow_apply, hα]
+      rw [pow_one, ← om_mulAut_pow_apply, hα]
       rfl
     exact (hout ⟨g, MulEquiv.ext fun x => (hg x).symm⟩).elim
 

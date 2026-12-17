@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7BLocal23
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSetup23
 public import CFSG.ClassicalInvolution.Asc77.AscT7BChain23
 public import CFSG.ClassicalInvolution.Asc77.AscT7BThmE23
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -82,7 +82,7 @@ theorem exists_conj_mem_commutator
   have hx : IsConj S.z (g * S.z * g⁻¹) := isConj_iff.mpr ⟨g, rfl⟩
   have hz'Q : g⁻¹ * S.z * g ∉ S.QG := SMF.conj_z_not_mem_QG S hxQ
   set x := g * S.z * g⁻¹ with hxdef
-  have hxx : x * x = 1 := SmithQ.mul_self_eq_one_of_isConj S hx
+  have hxx : x * x = 1 := Setting.mul_self_of_isConj S hx
   have hxi : x⁻¹ = x := SME.inv_eq_of_isConj S hx
   have hx2 : x ^ 2 = 1 := by rw [sq, hxx]
   obtain ⟨k, hk, hA⟩ := h4 x hx hxM hxQ
@@ -124,16 +124,16 @@ theorem exists_conj_mem_commutator
   have hz'M : g⁻¹ * S.z * g ∈ S.M := (SME.mem_M_conj_iff S g S.z).mpr hzx
   have hd'M : g⁻¹ * d * g ∈ S.M := (SME.mem_M_conj_iff S g d).mpr hxd.symm
   by_cases hd'Q : g⁻¹ * d * g ∈ S.QG
-  · exact ⟨d, hdc, hdQ, hdJ, hxd, (SME.mem_Qa_iff S g d).mpr hd'Q⟩
+  · exact ⟨d, hdc, hdQ, hdJ, hxd, (Quasithin.H13.AS91.mem_Qa_iff_conj S g d).mpr hd'Q⟩
   · have hdz' : Commute d S.z := S.z_comm_QG hdQ
     have hconj : g⁻¹ * (d * S.z) * g = g⁻¹ * d * g * (g⁻¹ * S.z * g) := by group
-    have key := mul_mem_QG hM S hw hU (SmithGraph.isConj_conj hdc g)
-      (SmithGraph.isConj_conj (IsConj.refl S.z) g) hd'M hz'M hd'Q hz'Q
+    have key := mul_mem_QG hM S hw hU (starHom_isConj_conj hdc g)
+      (starHom_isConj_conj (IsConj.refl S.z) g) hd'M hz'M hd'Q hz'Q
       ((SmithGraph.commute_conj_iff g d S.z).mpr hdz')
-      (by rw [← hconj]; exact SmithGraph.isConj_conj hdzc g)
+      (by rw [← hconj]; exact starHom_isConj_conj hdzc g)
     refine ⟨d * S.z, hdzc, S.QG.mul_mem hdQ S.z_mem_QG, mul_mem hdJ hz,
       hxd.mul_right hzx.symm, ?_⟩
-    rw [SME.mem_Qa_iff, hconj]
+    rw [Quasithin.H13.AS91.mem_Qa_iff_conj, hconj]
     exact key
 
 end SMI

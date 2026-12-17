@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -38,7 +39,7 @@ theorem high_two_rank_simple_section_small_rank_central_cover {G : Type u} [Grou
       have := congrArg iso h
       simpa using this
     obtain ⟨U, hU, hUcard⟩ := hS
-    obtain ⟨hU', hUcard'⟩ := RankThree.Coprime.isElementaryAbelian_map_mulEquiv iso.symm hU
+    obtain ⟨hU', hUcard'⟩ := PartOne.isElementaryAbelian_map_of_mulEquiv iso.symm hU
     exact RankThree.Coprime.high_two_rank_simple_odd_kernel_centralization m hYp hYe φ.ker hnil
       hodd hsimple hnonab ⟨_, hU', hUcard'.trans hUcard⟩
   obtain ⟨K, -, hKmin⟩ := Finite.exists_le_minimal (p := fun K : Subgroup H => K.map π = ⊤)
@@ -63,7 +64,7 @@ theorem high_two_rank_simple_section_small_rank_central_cover {G : Type u} [Grou
     obtain ⟨y', hy', hyy⟩ := h2 y.2
     rwa [show y' = y from Subtype.ext hyy] at hy'
   obtain ⟨hKperf, hCn, hCnil, hCsyl, -, -, -, -, -⟩ := SectionRank.minimal_semisimple_cover
-    (RankThree.Coprime.layer_eq_top_of_isQuasisimple hSq) πK hπKs hmin
+    (WholeGroup.layer_eq_top_of_isQuasisimple hSq) πK hπKs hmin
   set C : Subgroup K := (center S).comap πK with hC
   have hCker : πK.ker = C := by rw [hC, hSZ, MonoidHom.comap_bot]
   set T : Sylow 2 C := default with hT

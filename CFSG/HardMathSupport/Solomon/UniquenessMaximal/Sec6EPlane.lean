@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_4
 
 public section
 
@@ -143,23 +145,17 @@ theorem plane_card_aut (hM : Nat.card M = 9) : Nat.card (M ≃ₗ[ZMod 3] M) = 4
   rw [Nat.card_congr (rho hM).toEquiv, Matrix.card_GL_field]
   simp [Fin.prod_univ_two]
 
-private theorem q8_words : ∀ g : QuaternionGroup 2,
-    ∃ i : Fin 4, ∃ j : Fin 2, g = (a 1) ^ (i : ℕ) * (xa 0) ^ (j : ℕ) := by decide
-
-private theorem q8_rel1 : (a 1 : QuaternionGroup 2) ^ 4 = 1 := by decide
-private theorem q8_rel2 : (a 1 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide
 private theorem q8_rel3 : (xa 0 : QuaternionGroup 2) ^ 2 = (a 1) ^ 2 := by decide
-private theorem q8_rel4 : (xa 0 : QuaternionGroup 2) * a 1 = (a 1) ^ 3 * xa 0 := by decide
 
 private theorem q8rel_of_inj (hM : Nat.card M = 9) (f : QuaternionGroup 2 →* (M ≃ₗ[ZMod 3] M))
     (hf : Function.Injective f) : Q8rel (mat hM (f (a 1))) (mat hM (f (xa 0))) := by
   have hFinj : Function.Injective ((matHom hM).comp f) := fun x y h => hf (mat_injective hM h)
   show Q8rel (((matHom hM).comp f) (a 1)) (((matHom hM).comp f) (xa 0))
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← map_pow, q8_rel1, map_one]
+  · rw [← map_pow, q8_a1_pow4, map_one]
   · intro h
     rw [← map_pow, ← map_one ((matHom hM).comp f)] at h
-    exact q8_rel2 (hFinj h)
+    exact q8_a1_sq_ne (hFinj h)
   · rw [← map_pow, ← map_pow, q8_rel3]
   · rw [← map_mul, ← map_pow, ← map_mul, q8_rel4]
 
@@ -169,7 +165,7 @@ private theorem mat_mem_Sq (hM : Nat.card M = 9) (f : QuaternionGroup 2 →* (M 
     (q : M ≃ₗ[ZMod 3] M) (hq : q ∈ f.range) :
     mat hM q ∈ Sq (mat hM (f (a 1))) (mat hM (f (xa 0))) := by
   obtain ⟨x, rfl⟩ := hq
-  obtain ⟨i, j, rfl⟩ := q8_words x
+  obtain ⟨i, j, rfl⟩ := q8_gen x
   simp only [Sq, Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨(i, j), by simp only [map_mul, map_pow, mat_mul, mat_pow]⟩
 
@@ -257,7 +253,7 @@ private theorem range_le (hM : Nat.card M = 9) (f f' : QuaternionGroup 2 →* (M
     obtain ⟨q, hq, hqN⟩ := exists_range hM f _ (q8_e4 _ _ hrel _ h4 (h3 ▸ h2))
     exact (mat_injective hM hqN) ▸ hq
   rintro _ ⟨x, rfl⟩
-  obtain ⟨i, j, rfl⟩ := q8_words x
+  obtain ⟨i, j, rfl⟩ := q8_gen x
   rw [map_mul, map_pow, map_pow]
   exact mul_mem (pow_mem e1 _) (pow_mem e2 _)
 
@@ -270,16 +266,6 @@ end Q8
 
 private theorem finite_aut (hM : Nat.card M = 9) : Finite (M ≃ₗ[ZMod 3] M) :=
   Nat.finite_of_card_ne_zero (by rw [plane_card_aut hM]; norm_num)
-
-private theorem zpow_cases {G : Type*} [Group G] (u : G) (hu : u ^ 3 = 1) (k : ℤ) :
-    u ^ k = 1 ∨ u ^ k = u ∨ u ^ k = u ^ 2 := by
-  have h3 : u ^ (3 : ℤ) = 1 := by exact_mod_cast hu
-  have hk : u ^ k = u ^ (k % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3, _root_.zpow_add, _root_.zpow_mul, h3, _root_.one_zpow, one_mul]
-  rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h | h | h
-  · left; rw [hk, h]; simp
-  · right; left; rw [hk, h]; simp
-  · right; right; rw [hk, h]; simp [zpow_ofNat]
 
 theorem plane_three_card (hM : Nat.card M = 9) (U : Subgroup (M ≃ₗ[ZMod 3] M))
     (hU : IsPGroup 3 U) : Nat.card U ∣ 3 := by

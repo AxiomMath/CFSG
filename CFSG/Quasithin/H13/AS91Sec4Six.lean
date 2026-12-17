@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.AS91Sec4SixE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem card_le_of_comm {A : Subgroup G} (hAT : A ≤ D.T)
       rw [(h.setting.ρ_eq_one_iff _).mpr hx, map_one]
   have hcardA : Nat.card A = Nat.card (A ⊓ h.setting.QG : Subgroup G) * Nat.card f.range := by
     have h1 := Subgroup.card_mul_index f.ker
-    rw [Subgroup.index_ker, hker, card_subgroupOf_eq] at h1
+    rw [Subgroup.index_ker, hker, card_subgroupOf_eq_inf] at h1
     exact h1.symm
   have hYX : A ⊓ h.setting.QG ≤ h.setting.clPre (h.setting.clSub (A ⊓ h.setting.QG)) :=
     h.setting.le_clPre_clSub inf_le_right
@@ -181,7 +182,7 @@ theorem QE_eq : h.setting.QG ⊔ D.E = pre h.setting (Two.ebGrp.comap D.Φo) := 
     have hq : (s : G)⁻¹ * x ∈ h.setting.QG := (h.setting.ρ_eq_one_iff _).mp h1
     have e : x = s * ((s : G)⁻¹ * x) := by group
     rw [e]
-    exact mul_mem (mem_sup_right hsE) (mem_sup_left hq)
+    exact mul_mem (Subgroup.mem_sup_right hsE) (Subgroup.mem_sup_left hq)
 
 theorem card_QE : Nat.card (h.setting.QG ⊔ D.E : Subgroup G) = 2 ^ 17 := by
   have hle : Two.ebGrp ≤ Two.nGrp := Two.ebGrp_le_pGrp.trans Two.pGrp_le_nGrp

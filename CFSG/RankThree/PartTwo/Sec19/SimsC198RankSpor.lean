@@ -4,6 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsC198List
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagGriess
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowG2Outer
 public import CFSG.Models.PGLOrders
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -81,10 +88,6 @@ private theorem not_isoLThreePi_of_card_spor {X : Type} [Group X] {N : ℕ}
     · exact (lt_card_su_of_ge hB (not_lt.mp hqB) (by norm_num)
         (Nat.gcd_le_left _ (by norm_num))).ne
 
-private theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
-  decide
-
 private theorem ordG2_three : CFSG.Open.ordG2 (3 ^ 1) = 4245696 := by
   unfold CFSG.Open.ordG2
   norm_num
@@ -109,7 +112,7 @@ private theorem false_of_item43 {X : Type} [Group X] [Finite X] (h : RankHyp X) 
   · have := hp
     exact not_isoLThreePi_of_card_spor hN hNs p e hL
   · obtain ⟨e⟩ := e
-    have h6 : N = 360 := hN.symm.trans ((Nat.card_congr e.toEquiv).trans card_alt_six)
+    have h6 : N = 360 := hN.symm.trans ((Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
     omega
   · obtain ⟨e⟩ := e
     have h7 : N = 2520 := hN.symm.trans ((Nat.card_congr e.toEquiv).trans
@@ -136,7 +139,7 @@ private theorem false_of_item43 {X : Type} [Group X] [Finite X] (h : RankHyp X) 
     omega
   · obtain ⟨e⟩ := e
     have hO : N = 460815505920 := hN.symm.trans
-      ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON)
+      ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq)
     omega
 
 private theorem false_of_spor {X : Type} [Group X] [Finite X] (h : RankHyp X) {G : Type}
@@ -159,29 +162,29 @@ theorem false_of_rankHyp_spor {X : Type} [Group X] [Finite X] (h : RankHyp X)
   have : Finite (Sec4.Spor s) := Finite.of_equiv _ e.toEquiv
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Ly_elementary_three_rank_four
-    exact false_of_spor h e ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.Ly.card_Ly)
+    obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.ly_elem
+    exact false_of_spor h e ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.Ly.card_Ly')
       (Or.inl rfl) (four_le_pRank_spor hE hc b)
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Suz_elementary_three_rank_four
+    obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.suz_elem
     exact false_of_spor h e ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.Suz.card_Suz)
       (Or.inr (Or.inl rfl)) (four_le_pRank_spor hE hc b)
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co3.nonempty_mulEquiv
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Co3_elementary_three_rank_four
+    obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.co3_elem
     exact false_of_spor h e ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.Co3.card_Co3)
       (Or.inr (Or.inr (Or.inl rfl))) (four_le_pRank_spor hE hc b)
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co2.nonempty_mulEquiv
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Co2_elementary_three_rank_four
+    obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.co2_elem
     exact false_of_spor h e ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.Co2.card_Co2)
       (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) (four_le_pRank_spor hE hc b)
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.HN_elementary_three_rank_four
+    obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.hn_elem
     exact false_of_spor h e ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.HN.card_HN)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (four_le_pRank_spor hE hc b)
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
-    obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Th_elementary_three_rank_four
+    obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.th_elem
     exact false_of_spor h e
-      ((Nat.card_congr b.toEquiv).symm.trans CFSG.RankThree.PartOne.CTP.card_Th)
+      ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.Th.card_nativeTh_kernel)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))) (four_le_pRank_spor hE hc b)
 
 end Certificates

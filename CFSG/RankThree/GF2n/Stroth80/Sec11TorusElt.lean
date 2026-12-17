@@ -38,12 +38,6 @@ theorem exists_pow_lt_eq (hc : Ctx M Q Z B) {c : fr.Kˣ} (hc0 : orderOf c = Nat.
   obtain ⟨k, hk, hku⟩ := Finset.mem_image.mp hu
   exact ⟨k, hc0 ▸ Finset.mem_range.mp hk, hku⟩
 
-private theorem pow_diagElt {K : Type*} [Field K] (c : Kˣ) (n : ℕ) :
-    Timmesfeld.ARS.NaturalModule.diagElt c ^ n = Timmesfeld.ARS.NaturalModule.diagElt (c ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, Timmesfeld.ARS.NaturalModule.diagElt_one]
-  | succ n ih => rw [pow_succ, ih, Timmesfeld.ARS.NaturalModule.diagElt_mul_diagElt, pow_succ]
-
 private theorem eq_one_of_diagElt_eq_one {K : Type*} [Field K] {c : Kˣ}
     (h : Timmesfeld.ARS.NaturalModule.diagElt c = 1) : c = 1 := by
   apply Units.ext

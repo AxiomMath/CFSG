@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3FTwo
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3VFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem eq_of_abelian_of_relIndex_eq_two {G : Type*} [Group G] [Finite G]
     (hZ : 2 * Nat.card Z < Nat.card F) (hAD : A ≤ D) (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hAcard : Nat.card A = Nat.card F) : A = F := by
   by_contra hne
-  obtain ⟨a, haA, haF⟩ := IsConcreteLE.not_le_iff_exists.1 fun hle =>
+  obtain ⟨a, haA, haF⟩ := not_le_iff_exists_mem_notMem.1 fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hAcard]))
   have hidx' : (F.subgroupOf D).index = 2 := hidx
   have htinv : t⁻¹ ∉ F := fun h' => htF (by simpa using inv_mem h')
@@ -109,7 +110,7 @@ theorem Hyp.Ft_inf_centralizer_t (hd : d.Hyp) :
   have htC : d.t ∈ centralizer ({d.t} : Set G) := mem_centralizer_singleton_iff.2 rfl
   have hA₁C : d.A₁ ≤ centralizer ({d.t} : Set G) :=
     ((d.A₁_le_A₃.trans d.A₃_le_P).trans d.P_le_L).trans hd.L_le_centralizer
-  refine le_antisymm (fun x hx => ?_) (le_inf (sup_le (zpowers_le.2 (mem_sup_right
+  refine le_antisymm (fun x hx => ?_) (le_inf (sup_le (zpowers_le.2 (Subgroup.mem_sup_right
     (mem_zpowers _))) (hd.A₁_le_F.trans le_sup_left)) (sup_le (zpowers_le.2 htC) hA₁C))
   obtain ⟨hxD, hxt⟩ := Subgroup.mem_inf.1 hx
   rw [← hd.B₅_inf_centralizer_A₃] at hxD
@@ -125,7 +126,7 @@ theorem Hyp.card_Ft (hd : d.Hyp) : Nat.card (d.F ⊔ zpowers d.t : Subgroup G) =
   rw [card_eq_of_crossed_onto hd.t_mul_t (hDB.trans hd.two_core_B₅.1)
     (fun x hx => hc.crossed_mem x (d.B₅_le (hDB hx))) (fun _ hy => by
       obtain ⟨x, hx, hxt⟩ := hd.exists_F_cr_eq hy
-      exact ⟨x, mem_sup_left hx, hxt⟩), hd.Ft_inf_centralizer_t, hd.card_B₁, d.card_A₁]
+      exact ⟨x, Subgroup.mem_sup_left hx, hxt⟩), hd.Ft_inf_centralizer_t, hd.card_B₁, d.card_A₁]
   ring
 
 theorem Hyp.eq_F_of_abelian (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
@@ -136,7 +137,7 @@ theorem Hyp.eq_F_of_abelian (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     rw [inf_eq_left.2 le_sup_left, hd.card_F hGMS, hd.card_Ft] at e
     exact Nat.eq_of_mul_eq_mul_right (by positivity) e
   have h4 := hd.four_le
-  refine eq_of_abelian_of_relIndex_eq_two hidx (hd.F_comm hGMS) (mem_sup_right (mem_zpowers _))
+  refine eq_of_abelian_of_relIndex_eq_two hidx (hd.F_comm hGMS) (Subgroup.mem_sup_right (mem_zpowers _))
     (hd.t_not_mem_F hGMS) (hd.F_inf_centralizer_t hGMS).le ?_ hA hAc
     (by rw [hAcard, hd.card_F hGMS])
   rw [d.card_A₁, hd.card_F hGMS]
@@ -148,8 +149,8 @@ theorem Hyp.eq_F_of_abelian (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
 theorem Hyp.normalizer_B₁_le_normalizer_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) : normalizer (d.B₁ : Set G) ≤ normalizer (d.F : Set G) := by
   intro g hg
-  refine mem_normalizer_of_map_conj_eq (hd.eq_F_of_abelian hGMS ?_ ?_ ?_)
-  · rw [← map_conj_eq_of_mem_normalizer (hd.normalizer_B₁_le_normalizer_Ft hg)]
+  refine SymplecticFourStandard.SixG.mem_normalizer_of_map_eq (hd.eq_F_of_abelian hGMS ?_ ?_ ?_)
+  · rw [← map_conj_eq_of_mem_normalizer' (hd.normalizer_B₁_le_normalizer_Ft hg)]
     exact map_mono le_sup_left
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hd.F_comm hGMS x hx y hy]
@@ -201,8 +202,22 @@ theorem Hyp.sec3_4 (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     hd.F_le_normalizer_B₁, hd.normalizer_B₁_le_normalizer_F hGMS, hd.B₅_eq_F_sup_B₃,
     hd.F_inf_B₃ hGMS, hd.isElementaryAbelian_F hGMS, hd.card_F hGMS, hd.exists_crossedHom_F hGMS⟩
   obtain ⟨x, hx, c, hc, rfl⟩ := hd.exists_F_mul hGMS hg
-  exact mul_mem (mem_sup_left hx) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hc)
 
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.U5.Data.s39a1_N₂_le_M₂ (d : Data G h) : d.N₂ ≤ d.M₂ := fun n hn =>
+  ⟨⟨n, d.N₂_le_centralizer_I₂ hn⟩, Subgroup.subset_normalClosure (by exact hn), rfl⟩
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

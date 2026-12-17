@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.LocalQTM24Snd.Tr
 public import CFSG.Certificates.Kernel.LocalQTM24Snd.TrHash
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Invo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cert
+import CFSG.Init.Core
 
 public section
 
@@ -21,7 +22,7 @@ private theorem aux_isety_eqL_iff : ∀ (l m : List ℕ),
   | _ :: _, [] => by simp only [reduceCtorEq, iff_false]; exact Bool.false_ne_true
   | x :: t, y :: u => by
     change CFSG.KC.Ord.andB (Nat.beq x y) (CFSG.KC.LQT.Syl.eqL t u) = true ↔ _
-    rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.beq_iff, aux_isety_eqL_iff t u, List.cons.injEq]
+    rw [CFSG.KC.LQT.P.andB_iff, beq_eq_true, aux_isety_eqL_iff t u, List.cons.injEq]
 
 private theorem aux_isety_anyLs_iff (l : List (List ℕ)) (f : List ℕ → Bool) :
     CFSG.KC.LQT.M24.anyLs l f = true ↔ ∃ x ∈ l, f x = true := by
@@ -158,9 +159,9 @@ private theorem aux_isety_cases (hn : n ≤ 32) (x₀ σ : Perm (Fin n)) (Els : 
   have g2 := getK_map_pow (n := n) (CFSG.KC.LQT.P.code x₀) 2 (by norm_num)
   have g3 := getK_map_pow (n := n) (CFSG.KC.LQT.P.code x₀) 3 (by norm_num)
   have g4 := getK_map_pow (n := n) (CFSG.KC.LQT.P.code x₀) 4 (by norm_num)
-  simp only [g1, g2, g3, g4, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.orB_iff,
+  simp only [g1, g2, g3, g4, Misc.E6Std.letB_eq', CFSG.KC.LQT.P.orB_iff,
     CFSG.KC.LQT.P.notB_iff, CFSG.KC.LQT.P.code_pow hn, CFSG.KC.LQT.P.code_mul hn,
-    CFSG.KC.LQT.P.code_one, CFSG.KC.LQT.P.comm_code hn, CFSG.KC.LQT.P.beq_iff,
+    CFSG.KC.LQT.P.code_one, CFSG.KC.LQT.P.comm_code hn, beq_eq_true,
     CFSG.KC.LQT.P.code_eq_iff hn] at h
   rcases h with h | h | h | h | h | h
   · exact Or.inl ((aux_isety_anyLs_iff _ _).1 h)

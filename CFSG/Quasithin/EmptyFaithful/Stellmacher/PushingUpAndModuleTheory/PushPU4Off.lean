@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPU4Sec
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreNat
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPU4Tab
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,14 +14,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem fixSecIn_le (A L N : Subgroup G) : fixSecIn A L N ≤ N :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
 theorem eq_of_le_of_relIndex_le [Finite G] {K F Z : Subgroup G} (hle : K ≤ F) (hFZ : F ≤ Z)
     (h : K.relIndex Z ≤ F.relIndex Z) : K = F := by
   have h1 := Subgroup.relIndex_mul_relIndex K F Z hle hFZ
-  have hpos := relIndex_pos F Z
-  have hpos' := relIndex_pos K F
+  have hpos := relIndex_pos_of_finite F Z
+  have hpos' := relIndex_pos_of_finite K F
   have : K.relIndex F = 1 := by
     by_contra hne
     have : 2 ≤ K.relIndex F := by omega
@@ -90,7 +88,7 @@ theorem offender_image (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ) {A : S
   set B := (A.subgroupOf X).map θ with hB
   have hAX : A ≤ X := hA.1.trans h.le_self
   have hne : B ≠ ⊥ := by
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     intro hB0
     have hmem : θ ⟨a, hAX haA⟩ ∈ B := ⟨⟨a, hAX haA⟩, Subgroup.mem_subgroupOf.mpr haA, rfl⟩
     rw [hB0, Subgroup.mem_bot] at hmem
@@ -110,7 +108,7 @@ theorem offender_image (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ) {A : S
   have hn : (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z = (A ⊓ pCoreOf 2 X).relIndex A := by
     rw [← hm]; omega
   refine ⟨hBT, h01, hn, ?_⟩
-  refine eq_of_le_of_relIndex_le ?_ (fixSecIn_le _ _ _) ?_
+  refine eq_of_le_of_relIndex_le ?_ (F53.Stellmacher.S43.Even.EvenMod.fixSecIn_le _ _ _) ?_
   · intro z hz
     refine Subgroup.subset_closure ⟨hz.1, fun a ha => ?_⟩
     have hc : a * z = z * a := Subgroup.mem_centralizer_iff.mp hz.2 a ha
@@ -120,14 +118,10 @@ theorem offender_image (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ) {A : S
   · rw [hF.relIndex_fix A hAX, hn]
     exact (hm.symm.trans hBidx).le
 
-omit [Finite G] in
-theorem le_thompsonJ_of_isMax' {S A : Subgroup G} (hA : IsMaxElemAbelian S A) : A ≤ thompsonJ S :=
-  le_iSup₂_of_le A hA le_rfl
-
 theorem image_thompsonJ (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ)
     (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X) :
     ((thompsonJ S).subgroupOf X).map θ = S5That := by
-  have hJS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hJS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hJX : thompsonJ S ≤ X := hJS.trans h.le_self
   apply le_antisymm
   ·
@@ -152,7 +146,7 @@ theorem image_thompsonJ (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ)
     obtain ⟨-, h01, -, -⟩ := offender_image h hF hA₀ hA₀Q
     have hmono : (A₀.subgroupOf X).map θ ≤ ((thompsonJ S).subgroupOf X).map θ :=
       Subgroup.map_mono fun x hx =>
-        Subgroup.mem_subgroupOf.mpr (le_thompsonJ_of_isMax' hA₀ (Subgroup.mem_subgroupOf.mp hx))
+        Subgroup.mem_subgroupOf.mpr (CGT.PushingUpLit.T2K.le_thompsonJ' hA₀ (Subgroup.mem_subgroupOf.mp hx))
     obtain ⟨s, hsS, hs⟩ : ∃ s ∈ S.subgroupOf X, θ s = S5g := by
       have : S5g ∈ (S5Syl : Subgroup (Perm (Fin 5))) := by
         rw [mem_S5Syl_iff]; unfold S5g; decide +kernel
@@ -192,7 +186,7 @@ theorem centralizer_thompsonJ (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ)
     Z ⊓ Subgroup.centralizer (thompsonJ S : Set G) =
         fixSecIn (thompsonJ S) Z₀ Z ∧
       (Z ⊓ Subgroup.centralizer (thompsonJ S : Set G)).relIndex Z = 4 := by
-  have hJX : thompsonJ S ≤ X := (thompsonJ_le_self S).trans h.le_self
+  have hJX : thompsonJ S ≤ X := (Setup.Campbell.thompsonJ_le_self' S).trans h.le_self
   have hle : Z ⊓ Subgroup.centralizer (thompsonJ S : Set G) ≤
       fixSecIn (thompsonJ S) Z₀ Z := by
     intro z hz
@@ -213,7 +207,7 @@ theorem centralizer_thompsonJ (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ)
       · exact (Subgroup.mem_centralizer_iff.mp (h.core_le_centralizer (hAQ ha)) z hzZ).symm
       · obtain ⟨-, -, -, hAeq⟩ := offender_image h hF hA hAQ
         have hzA : z ∈ fixSecIn A Z₀ Z :=
-          (hF.mem_fix _ z).mpr ⟨hzZ, fun a' ha' => hzJ a' (le_thompsonJ_of_isMax' hA ha')⟩
+          (hF.mem_fix _ z).mpr ⟨hzZ, fun a' ha' => hzJ a' (CGT.PushingUpLit.T2K.le_thompsonJ' hA ha')⟩
         rw [← hAeq] at hzA
         exact Subgroup.mem_centralizer_iff.mp hzA.2 a ha
     refine Subgroup.mem_centralizer_iff.mpr fun a ha => ?_
@@ -235,7 +229,7 @@ theorem exists_generated (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ)
     (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X) :
     ∃ g ∈ pResidualOf 2 X,
       pResidualOf 2 X ≤ (thompsonJ S ⊔ cj g (thompsonJ S)) ⊔ pCoreOf 2 X := by
-  have hJX : thompsonJ S ≤ X := (thompsonJ_le_self S).trans h.le_self
+  have hJX : thompsonJ S ≤ X := (Setup.Campbell.thompsonJ_le_self' S).trans h.le_self
   obtain ⟨x, hx⟩ := hF.surj pu4G
   obtain ⟨g₀, hg₀L, hg₀X, hθg⟩ := exists_mem_residual_of_odd (le_refl X) θ x.2
     (σ := pu4G) hx (m := 3) (by decide) pu4G_pow_three
@@ -300,7 +294,7 @@ theorem centralizer_residual_le (hF : OrthFacts X S Z Z₀ θ) (hZ₀Z : Z₀ �
     have := Z₀.mul_mem ((Subgroup.mem_normalizer_iff.mp (hF.norm haX) z₀).mp hz₀) (Z₀.inv_mem hz₀)
     simpa [mul_assoc] using this
   have hEq : Z₀ = fixSecIn (Subgroup.zpowers l) Z₀ Z :=
-    eq_of_le_of_relIndex_le hZ₀F (fixSecIn_le _ _ _) (by rw [hF.relIndex_Z0, hF16])
+    eq_of_le_of_relIndex_le hZ₀F (F53.Stellmacher.S43.Even.EvenMod.fixSecIn_le _ _ _) (by rw [hF.relIndex_Z0, hF16])
   intro z hz
   rw [hEq]
   refine (hF.mem_fix _ z).mpr ⟨hz.1, fun a ha => ?_⟩

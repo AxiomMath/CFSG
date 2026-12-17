@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent2
 public import CFSG.Quasithin.EmptyFaithful.S153QPB3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,7 +28,7 @@ theorem mem_innerSub_of_c27SL3 (hC27 : ASC27Statement G) {H R M J Kz : Subgroup 
   have hcJ : CharTwo J := charTwo_of_mem_cComp hH hJc
   have h1 := (hC27 H R M J V hyp hJc hq hcJ hJM hR rfl).1
   have hkV : k ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_V hk hkR
-  have hJV : J ≤ Subgroup.normalizer (V : Set G) := le_normalizer_V J R
+  have hJV : J ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup J R
   have hD : J ⊓ Subgroup.centralizer (V : Set G) ≤ oTwoZIn J := inf_centralizer_le_oTwoZIn h1.2.1
   obtain ⟨⟨n, F, _, _, -, hcard, ⟨e⟩⟩, hmax, -⟩ := hg
   have : CharP F 2 := charP_two_of_card_eq_pow hcard
@@ -37,7 +38,7 @@ theorem mem_innerSub_of_c27SL3 (hC27 : ASC27Statement G) {H R M J Kz : Subgroup 
   refine mem_innerSub_of_autOn_sl3 (B := M ⊓ J) (W := Kz ⊓ J) hJV hq hD hk hkV hk5 e' hmax hW ?_ ?_
   · intro b hb w hw
     have hbN : b ∈ Subgroup.normalizer ((Kz ⊓ J : Subgroup G) : Set G) :=
-      SBc14.mem_normalizer_inf (hKG hb.1) (Subgroup.le_normalizer hb.2)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKG hb.1) (Subgroup.le_normalizer hb.2)
     exact (Subgroup.mem_normalizer_iff.mp hbN w).mp hw
   · intro b hb
     have hbN : b ∈ Subgroup.normalizer (Kz : Set G) := hKG hb.1

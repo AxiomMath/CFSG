@@ -245,9 +245,9 @@ theorem exists_torusFramePackage
       rwa [hcancel] at h'
     have hJw : IsComponentOf (J'.map (MulAut.conj c).toMonoidHom)
         (Subgroup.centralizer {w}) := by
-      have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv
+      have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map
         (MulAut.conj c) hJ'
-      rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton (MulAut.conj c) x] at h
+      rwa [Walter.map_centralizer_singleton_mulEquiv (MulAut.conj c) x] at h
     have hJwA : CFSG.Assembly.IsComponentOf (J'.map (MulAut.conj c).toMonoidHom)
         (Subgroup.centralizer {w}) := CFSG.Assembly.isComponentOf_iff_open.mpr hJw
     obtain ⟨y, hyJw, hyT, hyord⟩ :=
@@ -346,8 +346,8 @@ theorem ggTwE6TorusFramePackage_of_mulEquiv {p : ℕ} [NeZero p] {R R' : Type} [
     have hJ'x : IsComponentOf J' (Subgroup.centralizer {e x}) := hJ'
     let J : Subgroup R := J'.map e.symm.toMonoidHom
     have hJ : IsComponentOf J (Subgroup.centralizer {x}) := by
-      have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e.symm hJ'x
-      rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e.symm (e x),
+      have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e.symm hJ'x
+      rwa [Walter.map_centralizer_singleton_mulEquiv e.symm (e x),
         e.symm_apply_apply] at h
     obtain ⟨s, hsJ, hsT, hsord⟩ := hcomp x hx hx1 J hJ
     refine ⟨e s, ?_, ⟨s, hsT, rfl⟩, ?_⟩

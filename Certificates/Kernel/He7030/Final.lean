@@ -6,13 +6,13 @@ public import CFSG.Quasithin.H13.OverSylowDc
 import CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListMain
 public import Certificates.Data.DcRows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.KD.He7030
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat CFSG.Quasithin.H13.LocDbl CFSG.KD.HeDc
-open CFSG.QuasithinUnique.Vol2Native.A312L (exists_conj_of_isSylowTwoOf)
 open CFSG.Blueprint.NativeSporadic (Carrier)
 
 theorem sq_138240 : ((138240 : ℕ).primeFactors.filter fun r => r ^ 2 ∣ 138240).card ≤ 2 := by
@@ -29,7 +29,7 @@ theorem oddIndexBound_of_sylow {Γ : Type} [Group Γ] [Finite Γ] {S : Subgroup 
     OddIndexBound Γ [138240, 138240, 21504] := by
   intro Y hY hne
   obtain ⟨R, hR, hRY⟩ := exists_isSylowTwoOf_le_of_odd_index hY
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hS hR
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hS hR
   set e : Γ ≃* Γ := MulAut.conj g with he
   have hY' : Y.map e.symm.toMonoidHom ≠ ⊤ := by
     intro htop
@@ -37,7 +37,7 @@ theorem oddIndexBound_of_sylow {Γ : Type} [Group Γ] [Finite Γ] {S : Subgroup 
     have := congrArg (Subgroup.map e.toMonoidHom) htop
     rwa [map_map_symm_self, Subgroup.map_top_of_surjective _ e.surjective] at this
   have hSY : S ≤ Y.map e.symm.toMonoidHom := by
-    rw [← map_symm_map_self e S]
+    rw [← OddStandard.Solomon75.map_symm_map_mulEquiv e S]
     refine Subgroup.map_mono ?_
     rw [show S.map e.toMonoidHom = R from hg]
     exact hRY

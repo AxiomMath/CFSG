@@ -48,9 +48,9 @@ theorem stroth311Conj_of_theoremX (h34 : Stroth34Statement) (hX : Classify.Theor
       ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) := by
     obtain ⟨K₁, _, _, hK₁, m₁', hm₁', φ₁, -, -, hsec⟩ := hSymp
     have hcardV := card_eq_of_sectionAct
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec
     have hcardM := M₀.card_eq (hc.Vt_le_Q t)
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
     have hfin : Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) =
         Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z t) hS) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun v => mem_imgSub.symm)

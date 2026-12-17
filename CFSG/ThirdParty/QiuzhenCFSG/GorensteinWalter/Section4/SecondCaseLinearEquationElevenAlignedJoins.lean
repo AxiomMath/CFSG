@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -46,105 +48,14 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-/-- `|K ⊔ B| = |K|·|B|` when `B` normalizes `K` and `K ∩ B = 1`. -/
-private lemma natCard_sup_of_disjoint {G : Type u} [Group G] [Finite G]
-    (K B : Subgroup G)
-    (hBleN : B ≤ Subgroup.normalizer (K : Set G))
-    (hKB : K ⊓ B = ⊥) :
-    Nat.card (↥(K ⊔ B)) = Nat.card (↥K) * Nat.card (↥B) := by
-  classical
-  let f : ↥K × ↥B → ↥(K ⊔ B) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), by
-      have hcoe : (↑(K ⊔ B) : Set G) = (K : Set G) * (B : Set G) :=
-        Subgroup.coe_mul_of_right_le_normalizer_left K B hBleN
-      change (p.1 : G) * (p.2 : G) ∈ (↑(K ⊔ B) : Set G)
-      rw [hcoe]
-      exact ⟨(p.1 : G), p.1.2, (p.2 : G), p.2.2, rfl⟩⟩
-  have hinj : Function.Injective f := by
-    intro p q h
-    have hval : (p.1 : G) * (p.2 : G) = (q.1 : G) * (q.2 : G) := congrArg Subtype.val h
-    have hK : (q.1 : G)⁻¹ * (p.1 : G) ∈ K := K.mul_mem (K.inv_mem q.1.2) p.1.2
-    have hB : (q.2 : G) * (p.2 : G)⁻¹ ∈ B := B.mul_mem q.2.2 (B.inv_mem p.2.2)
-    have hEq : (q.1 : G)⁻¹ * (p.1 : G) = (q.2 : G) * (p.2 : G)⁻¹ := by
-      calc
-        (q.1 : G)⁻¹ * (p.1 : G)
-            = (q.1 : G)⁻¹ * ((p.1 : G) * (p.2 : G)) * (p.2 : G)⁻¹ := by group
-        _ = (q.1 : G)⁻¹ * ((q.1 : G) * (q.2 : G)) * (p.2 : G)⁻¹ := by rw [hval]
-        _ = (q.2 : G) * (p.2 : G)⁻¹ := by group
-    have hbot : (q.1 : G)⁻¹ * (p.1 : G) = 1 := by
-      have hmem : (q.1 : G)⁻¹ * (p.1 : G) ∈ K ⊓ B := ⟨hK, by rwa [hEq]⟩
-      rw [hKB] at hmem
-      exact Subgroup.mem_bot.mp hmem
-    apply Prod.ext
-    · apply Subtype.ext
-      calc
-        (p.1 : G) = (q.1 : G) * ((q.1 : G)⁻¹ * (p.1 : G)) := by group
-        _ = (q.1 : G) := by rw [hbot]; simp
-    · apply Subtype.ext
-      calc
-        (p.2 : G) = ((q.2 : G) * (p.2 : G)⁻¹)⁻¹ * (q.2 : G) := by group
-        _ = ((q.1 : G)⁻¹ * (p.1 : G))⁻¹ * (q.2 : G) := by rw [hEq]
-        _ = (q.2 : G) := by rw [hbot]; simp
-  have hsurj : Function.Surjective f := by
-    intro x
-    have hx : (x : G) ∈ (K : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left K B hBleN]
-      exact x.2
-    rcases hx with ⟨a, haK, b, hbB, hxab⟩
-    refine ⟨(⟨a, haK⟩, ⟨b, hbB⟩), ?_⟩
-    apply Subtype.ext
-    exact hxab
-  have hbij : Function.Bijective f := ⟨hinj, hsurj⟩
-  have hc : Nat.card (↥K × ↥B) = Nat.card (↥(K ⊔ B)) :=
-    Nat.card_congr (Equiv.ofBijective f hbij)
-  calc
-    Nat.card (↥(K ⊔ B)) = Nat.card (↥K × ↥B) := hc.symm
-    _ = Nat.card (↥K) * Nat.card (↥B) := by simp
-
-/-- Conjugation preserves cardinality. -/
-private lemma card_conjugate
-    {G : Type u} [Group G] [Finite G] {H : Subgroup G} (g : G) :
-    Nat.card (conjugateSubgroup H g) = Nat.card H := by
-  change Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (K := H)
-    (MulAut.conj g).injective
-
 /-- Conjugating a join conjugates both summands. -/
-private lemma sup_conjugate
+public lemma sup_conjugate
     {G : Type u} [Group G] {A B : Subgroup G} (g : G) :
     conjugateSubgroup (A ⊔ B) g =
       conjugateSubgroup A g ⊔ conjugateSubgroup B g := by
   change (A ⊔ B).map (MulAut.conj g).toMonoidHom =
     A.map (MulAut.conj g).toMonoidHom ⊔ B.map (MulAut.conj g).toMonoidHom
   exact Subgroup.map_sup A B (MulAut.conj g).toMonoidHom
-
-/-- `H^1 = H`. -/
-private lemma conjugate_one {G : Type u} [Group G] {H : Subgroup G} :
-    conjugateSubgroup H (1 : G) = H := by
-  change H.map (MulAut.conj (1 : G)).toMonoidHom = H
-  have hcid : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [hcid, Subgroup.map_id]
-
-/-- `(H^a)^b = H^(b·a)`. -/
-private lemma conjugate_conjugate
-    {G : Type u} [Group G] {H : Subgroup G} (a b : G) :
-    conjugateSubgroup (conjugateSubgroup H a) b = conjugateSubgroup H (b * a) := by
-  change (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-    H.map (MulAut.conj (b * a)).toMonoidHom
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-/-- Conjugation is monotone. -/
-private lemma conjugate_mono
-    {G : Type u} [Group G] {H K : Subgroup G} (h : H ≤ K) (g : G) :
-    conjugateSubgroup H g ≤ conjugateSubgroup K g := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-  exact Subgroup.mem_map.mpr ⟨y, h hy, rfl⟩
 
 /-- `A ∩ K = P0`: the intersection of the rank-two subgroup with the
 inverted subgroup is the `P0`-part. -/
@@ -186,60 +97,9 @@ private lemma A_inter_K_eq_P0
       rw [hA]
       exact (le_sup_right : P0 ≤ P ⊔ P0) hp0, hK0leK (hP0leK0 hp0)⟩
 
-/-- `Y ∩ K = 1` for an order-`p` subgroup `Y ≤ A` with `Y ≠ P0`. -/
-private lemma inter_K_eq_bot_of_le_A_of_ne_P0
-    {G : Type u} [Group G] [Finite G]
-    {K P0 A Y : Subgroup G} {p : ℕ}
-    (hA_inter_K : A ⊓ K = P0) (hYleA : Y ≤ A) (hYneP0 : Y ≠ P0)
-    (hYcard : Nat.card Y = p) (hP0card : Nat.card P0 = p) (hp : p.Prime) :
-    Y ⊓ K = ⊥ := by
-  apply le_bot_iff.mp
-  intro y hy
-  have hyP0 : y ∈ P0 := by
-    have hyAK : y ∈ A ⊓ K := ⟨hYleA hy.1, hy.2⟩
-    rwa [hA_inter_K] at hyAK
-  have hYinterP0 : Y ⊓ P0 = ⊥ := by
-    have hYne : Y ≠ ⊥ := by
-      intro hbot
-      have hc : Nat.card Y = 1 := by rw [hbot]; simp
-      have hp2 : 2 ≤ p := hp.two_le
-      omega
-    apply le_bot_iff.mp
-    intro y hyYP0
-    by_cases hy1 : y = 1
-    · rw [hy1]
-      exact Subgroup.mem_bot.mpr rfl
-    · exfalso
-      have hdiv : Nat.card (↥(Y ⊓ P0)) ∣ p := by
-        simpa [hYcard] using (Subgroup.card_dvd_of_le (inf_le_left : Y ⊓ P0 ≤ Y))
-      have hne1 : Nat.card (↥(Y ⊓ P0)) ≠ 1 := by
-        intro h1
-        have hbot : Y ⊓ P0 = ⊥ := (Subgroup.eq_bot_iff_card (H := Y ⊓ P0)).mpr h1
-        have hmem : y ∈ Y ⊓ P0 := ⟨hyYP0.1, hyYP0.2⟩
-        have hmem' : y ∈ (⊥ : Subgroup G) := by rwa [hbot] at hmem
-        exact hy1 (Subgroup.mem_bot.mp hmem')
-      rcases (Nat.dvd_prime hp).mp hdiv with h1 | hp'
-      · exact hne1 h1
-      · have hEq : Y ⊓ P0 = Y := by
-          apply Subgroup.eq_of_le_of_card_ge inf_le_left (le_of_eq _)
-          rw [hYcard]
-          exact hp'.symm
-        have hYleP0 : Y ≤ P0 := by
-          intro y hy
-          have hy' : y ∈ Y ⊓ P0 := by rwa [← hEq] at hy
-          exact hy'.2
-        have hYeq : Y = P0 := by
-          apply Subgroup.eq_of_le_of_card_ge hYleP0 (le_of_eq _)
-          rw [hYcard]
-          exact hP0card
-        exact hYneP0 hYeq
-  have hyYP0 : y ∈ Y ⊓ P0 := ⟨hy.1, hyP0⟩
-  have hbot : y ∈ (⊥ : Subgroup G) := by rwa [hYinterP0] at hyYP0
-  exact Subgroup.mem_bot.mp hbot
-
 /-- A conjugate of a subgroup centralizing `K` centralizes the conjugate of
 `K`. -/
-private lemma centralizer_conjugate_le_of_le
+public lemma centralizer_conjugate_le_of_le
     {G : Type u} [Group G] {H K : Subgroup G} (g : G)
     (h : H ≤ Subgroup.centralizer (K : Set G)) :
     conjugateSubgroup H g ≤
@@ -339,14 +199,14 @@ public theorem secondCase_equation11_aligned_join_identities
   have hXcard : Nat.card X = p := by
     rw [hX, card_conjugate, hPcard]
   have hXinterK : X ⊓ K = ⊥ :=
-    inter_K_eq_bot_of_le_A_of_ne_P0 hA_inter_K hXleA hXneP0 hXcard hP0card hp
+    inter_eq_bot_of_le_A_of_ne_P0 hA_inter_K hXleA hXneP0 hXcard hP0card hp
   -- `A^{g⁻¹} = A`, `P^{g⁻¹} ≤ A`, `|P^{g⁻¹}| = p`
   have hAg' : conjugateSubgroup A g⁻¹ = A := by
     have h1 : conjugateSubgroup (conjugateSubgroup A g) g⁻¹ = A := by
       calc
         conjugateSubgroup (conjugateSubgroup A g) g⁻¹ =
-            conjugateSubgroup A (g⁻¹ * g) := conjugate_conjugate (H := A) g g⁻¹
-        _ = A := by simp [conjugate_one]
+            conjugateSubgroup A (g⁻¹ * g) := conj_conj_cf (H := A) g g⁻¹
+        _ = A := by simp [conj_one_cf]
     rwa [hAg] at h1
   have hPg1leA : conjugateSubgroup P g⁻¹ ≤ A := by
     calc
@@ -359,7 +219,7 @@ public theorem secondCase_equation11_aligned_join_identities
   have hPg1card : Nat.card (conjugateSubgroup P g⁻¹) = p := by
     rw [card_conjugate, hPcard]
   have hPg1interK : conjugateSubgroup P g⁻¹ ⊓ K = ⊥ :=
-    inter_K_eq_bot_of_le_A_of_ne_P0 hA_inter_K hPg1leA hPg1neP0 hPg1card hP0card hp
+    inter_eq_bot_of_le_A_of_ne_P0 hA_inter_K hPg1leA hPg1neP0 hPg1card hP0card hp
   -- `|X ⊔ K| = p·|K| = |P ⊔ K|`, and `X ⊔ K ≤ P ⊔ K`
   have hXleNK : X ≤ Subgroup.normalizer (K : Set G) :=
     hXleCK.trans (Subgroup.centralizer_le_normalizer (K : Set G))
@@ -369,13 +229,13 @@ public theorem secondCase_equation11_aligned_join_identities
     calc
       Nat.card (↥(X ⊔ K)) = Nat.card (↥X) * Nat.card (↥K) := by
         rw [sup_comm, mul_comm]
-        exact natCard_sup_of_disjoint K X hXleNK (by simpa [inf_comm] using hXinterK)
+        exact CFSG.natCard_sup_of_disjoint K X hXleNK (by simpa [inf_comm] using hXinterK)
       _ = p * Nat.card (↥K) := by rw [hXcard]
   have hcardPK : Nat.card (↥(P ⊔ K)) = p * Nat.card (↥K) := by
     calc
       Nat.card (↥(P ⊔ K)) = Nat.card (↥P) * Nat.card (↥K) := by
         rw [sup_comm, mul_comm]
-        exact natCard_sup_of_disjoint K P hPleNK (by simpa [inf_comm] using hPinterK)
+        exact CFSG.natCard_sup_of_disjoint K P hPleNK (by simpa [inf_comm] using hPinterK)
       _ = p * Nat.card (↥K) := by rw [hPcard]
   have hXK_le_PK : X ⊔ K ≤ P ⊔ K := by
     exact sup_le
@@ -399,7 +259,7 @@ public theorem secondCase_equation11_aligned_join_identities
       Nat.card (↥(conjugateSubgroup P g⁻¹ ⊔ K)) =
           Nat.card (↥(conjugateSubgroup P g⁻¹)) * Nat.card (↥K) := by
             rw [sup_comm, mul_comm]
-            exact natCard_sup_of_disjoint K (conjugateSubgroup P g⁻¹) hPg1leNK
+            exact CFSG.natCard_sup_of_disjoint K (conjugateSubgroup P g⁻¹) hPg1leNK
               (by simpa [inf_comm] using hPg1interK)
       _ = p * Nat.card (↥K) := by rw [hPg1card]
   have hPg1K_le_PK : conjugateSubgroup P g⁻¹ ⊔ K ≤ P ⊔ K := by
@@ -430,8 +290,8 @@ public theorem secondCase_equation11_aligned_join_identities
           have hPg : conjugateSubgroup (conjugateSubgroup P g⁻¹) g = P := by
             calc
               conjugateSubgroup (conjugateSubgroup P g⁻¹) g = conjugateSubgroup P (g * g⁻¹) :=
-                conjugate_conjugate (H := P) g⁻¹ g
-              _ = P := by simp [conjugate_one]
+                conj_conj_cf (H := P) g⁻¹ g
+              _ = P := by simp [conj_one_cf]
           rw [hPg]
     rw [hX]
     exact h1.trans (le_of_eq h2)
@@ -505,7 +365,7 @@ public theorem secondCase_equation11_aligned_join_identities
       Nat.card (↥(X ⊔ conjugateSubgroup K g)) =
           Nat.card (↥X) * Nat.card (↥(conjugateSubgroup K g)) := by
             rw [sup_comm, mul_comm]
-            exact natCard_sup_of_disjoint (conjugateSubgroup K g) X hXleNKg
+            exact CFSG.natCard_sup_of_disjoint (conjugateSubgroup K g) X hXleNKg
               (by simpa [inf_comm] using hXinterKg)
       _ = p * Nat.card (↥K) := by rw [hXcard, card_conjugate]
   have hcardPKg : Nat.card (↥(P ⊔ conjugateSubgroup K g)) =
@@ -514,7 +374,7 @@ public theorem secondCase_equation11_aligned_join_identities
       Nat.card (↥(P ⊔ conjugateSubgroup K g)) =
           Nat.card (↥P) * Nat.card (↥(conjugateSubgroup K g)) := by
             rw [sup_comm, mul_comm]
-            exact natCard_sup_of_disjoint (conjugateSubgroup K g) P hPleNKg
+            exact CFSG.natCard_sup_of_disjoint (conjugateSubgroup K g) P hPleNKg
               (by simpa [inf_comm] using hPinterKg)
       _ = p * Nat.card (↥K) := by rw [hPcard, card_conjugate]
   have hXKg_le_PKg : X ⊔ conjugateSubgroup K g ≤ P ⊔ conjugateSubgroup K g := by

@@ -131,7 +131,7 @@ theorem stOrderBody_unitary [CharP K 2] (hd : 3 ≤ d) {j : ℕ} (hj : 1 ≤ j)
     have hk : Nat.card (fixF σ) = (2 ^ j') ^ 2 := by
       rw [card_fixF.trans he, hee', pow_mul']
     have : CharP (fixF σ) 2 :=
-      CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * j')
+      HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * j')
         (by rw [hk, ← pow_mul, mul_comm])
     rw [card_fixed_eq_of_iff σ _ (LargeEvenSUGroup (Fin d) (fixF σ) (2 ^ j'))
       (su_map_subtype_iff (j := j) (j' := j') (r := orderOf σ) (by rw [hjj', mul_comm]) hσ σ hk),

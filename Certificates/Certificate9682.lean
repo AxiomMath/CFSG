@@ -6,7 +6,6 @@ public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
 public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12HeisData
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12ThreeCentralZ2
-import CFSG.Foundations
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.Extremal
@@ -26,7 +25,14 @@ import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Sec19.Item194Used
 import CFSG.RankThree.PartTwo.Sec19.Step1915W
 import CFSG.RankThree.PartTwo.Sec19.Step1917ProofDefs
-import Certificates.Certificate2201
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 
 public section
 
@@ -36,7 +42,7 @@ namespace CertificateChecks.Batch9682
 
 open CFSG.AGLEmbedding.KFactProofs.M12Cover
 
-private theorem e9_check : m12E9Facts = true := by
+public theorem e9_check : m12E9Facts = true := by
   decide +kernel
 
 end CertificateChecks.Batch9682
@@ -44,9 +50,5 @@ end CertificateChecks.Batch9682
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.AGLEmbedding.KFactProofs.M12Cover in
-theorem certificate9682 : m12E9Facts = true := by
-  exact CertificateChecks.Batch9682.e9_check
 
 end Certificates

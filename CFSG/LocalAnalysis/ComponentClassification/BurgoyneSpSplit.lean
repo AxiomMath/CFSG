@@ -199,7 +199,7 @@ theorem skewSplit_oddCore [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
       (conjAut_proj _) (by rintro _ ⟨x, rfl⟩; exact leviSL_mem_spCent x)
       (fun f hf q hq' => conj_mem_leviSL_range h2 hf hq') (isQuasisimple_map_conjProjH hinj hq)
       hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   have key : ∀ i j : Fin r, i ≠ j → τ = 1 ∧
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) * levN i j =
         levN i j * ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := by

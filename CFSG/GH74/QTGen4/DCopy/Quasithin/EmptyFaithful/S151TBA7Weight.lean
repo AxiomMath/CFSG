@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151TBA7Weight
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Background.C2Seven
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem input15120A7Weight_of_c27_F4
       (QuotientGroup.quotientKerEquivOfSurjective α hα.1)
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   have hs : IsSimpleGroup (LStar L) := hQ.isSimpleGroup
-  have hcen : Subgroup.center (LStar L) = ⊥ := center_eq_bot_of_simple hs hq
+  have hcen : Subgroup.center (LStar L) = ⊥ := H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hD : ListD' L := Or.inl ⟨((QuotientGroup.quotientMulEquivOfEq hcen).trans
     QuotientGroup.quotientBot).trans hQ⟩
   have hN := g1_le_normalizer h37 h38 hc hcomp hD
@@ -74,7 +76,7 @@ theorem input15120A7Weight_of_c27_F4
   · rcases hAS with ⟨-, α6, hα6⟩ | hsp4
     · exact (false_of_alt_six_seven hα6 hα).elim
     · exact (listD'_false_of_sp4 hq hsp4 hD).elim
-  · have h6048 := CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three hg.2.1
+  · have h6048 := StatedAPI.card_of_statedClassicalModel_psu_three_three hg.2.1
     rw [hcard7] at h6048
     exact absurd h6048 (by norm_num)
   · obtain ⟨ψ₀, hψ₀, hO2, hker⟩ := exists_epi_autOn hRN h1

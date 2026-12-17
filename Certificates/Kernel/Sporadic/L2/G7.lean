@@ -2,6 +2,11 @@
 module
 
 public import Certificates.Kernel.Sporadic.L2.G6
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -21,7 +26,7 @@ theorem qE_get {j x : Nat} (hj : j < 128) (hx : x < 1782) : (qElts[j]!)[x]! = qE
   unfold qElts
   rw [getElem!_pos _ j (by rw [Array.size_ofFn]; exact hj), Array.getElem_ofFn]
   simp only
-  rw [CFSG.Monster.B.Co2.compA_get hx]
+  rw [OddCore.compA_get hx]
   have hq : qProds[j / 2]! = qProd (j / 2) := by
     unfold qProds
     rw [getElem!_pos _ (j / 2) (by rw [Array.size_ofFn]; omega), Array.getElem_ofFn]
@@ -29,12 +34,12 @@ theorem qE_get {j x : Nat} (hj : j < 128) (hx : x < 1782) : (qElts[j]!)[x]! = qE
   unfold qEK tPow
   rw [show Nat.div j 2 = j / 2 from rfl, show Nat.mod j 2 = j % 2 from rfl]
   rcases Nat.mod_two_eq_zero_or_one j with h | h
-  · rw [h, Q3AG.nIf_eq]
+  · rw [h, CFSG.KC.SlpM.chk_nIf]
     simp only [show ((0 : Nat) == 1) = false from rfl, Bool.false_eq_true, ite_false,
       show Nat.beq 0 1 = false from rfl]
     rw [CFSG.PSL3Four.Native.idTab, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
     exact SuzWF.qProd_get hx
-  · rw [h, Q3AG.nIf_eq]
+  · rw [h, CFSG.KC.SlpM.chk_nIf]
     simp only [show ((1 : Nat) == 1) = true from rfl, ite_true,
       show Nat.beq 1 1 = true from rfl]
     have ht : tTab[x]! = pgk T1 x := by
@@ -49,18 +54,10 @@ theorem fp_qE {j : Nat} (hj : j < 128) : fp qElts[j]! = fQ j := by
     qE_get hj (by norm_num), qE_get hj (by norm_num), qE_get hj (by norm_num)]
   rfl
 
-theorem allLt_eq {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) : allLt n f = allN n g := by
-  apply Bool.eq_iff_iff.2
-  constructor
-  · intro h1
-    exact CFSG.KS.Raw.allN_of_forall fun i hi => (h i hi) ▸ allLt_spec h1 hi
-  · intro h2
-    exact allLt_iff.2 fun i hi => (h i hi).symm ▸ allN_get h2 hi
-
 theorem eqA_qE {y j : Nat} (hy : y < 2835) (hj : j < 128) : eqA 1782 aPts[y]! qElts[j]! = eqQ y j := by
   unfold eqA eqQ
-  refine allLt_eq fun x hx => ?_
-  rw [(pA (hvA vtxOK) hy).1, CFSG.KC.HeFixK.unpack_getElem! hx, qE_get hj hx, Q3AG.beqN]
+  refine KernelU6.Sec3.allLt_congrN fun x hx => ?_
+  rw [(pA (hvA vtxOK) hy).1, CFSG.KC.HeFixK.unpack_getElem! hx, qE_get hj hx, CFSG.KC.NatBuckets.beqN]
 
 theorem getD_absent (L : List (Nat × Nat)) (m : Std.HashMap Nat Nat) {k d : Nat}
     (h : ∀ p ∈ L, p.1 ≠ k) : (L.foldl (fun m p => m.insert p.1 p.2) m).getD k d = m.getD k d := by
@@ -83,10 +80,10 @@ theorem sort_parts : (∀ a b, a < b → b < 2835 → fA (ordA a) < fA (ordA b))
     ∀ i < 2835, posA i < 2835 ∧ ordA (posA i) = i := by
   have h := kSortA
   unfold sortK at h
-  rw [band] at h
+  rw [CFSG.KS.bAnd_iff] at h
   refine ⟨sort_mono h.1, fun i hi => ?_⟩
-  have := allN_get h.2 hi
-  rw [sB, band, nblt, nbeq] at this
+  have := CertificateChecks.KernelSpor.Q3AG.allN_get h.2 hi
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at this
   exact this
 
 theorem absent_of_gap {f m : Nat} (hm : m ≤ 2835) (h1 : m = 0 ∨ fA (ordA (m - 1)) < f)
@@ -121,24 +118,24 @@ theorem ex_of_occK {y : Nat} (h : occK 0 y = true) : ∃ k < 36, nbK 0 k = y := 
   rw [Bool.not_eq_true', Bool.eq_false_iff] at h
   apply h
   refine CFSG.KS.Raw.allN_of_forall fun k hk => ?_
-  rw [Q3AG.nbeq_false (fun e => hno ⟨k, hk, e⟩)]
+  rw [CFSG.KC.SlpM.chk_beq_false (fun e => hno ⟨k, hk, e⟩)]
   rfl
 
 theorem n0_of_adj {y : Nat} (h : adjK 0 y = true) : ∃ k < 36, nbK 0 k = y := by
   have k0 := kNbP
   unfold nbPK at k0
-  rw [band, band, band] at k0
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at k0
   by_cases hy : y < 2997
-  · have h1 := not_or_of (allN_get k0.2.2.2 hy)
+  · have h1 := CFSG.spk_imp (CertificateChecks.KernelSpor.Q3AG.allN_get k0.2.2.2 hy)
     rw [h] at h1
     exact ex_of_occK h1
   · unfold adjK at h
-    rw [band, bif_true] at h
+    rw [CFSG.KS.bAnd_iff, CFSG.bif_iff] at h
     apply ex_of_occK
     cases ho : occK 0 y
     · have := h.2.2 ho
       unfold occK at this
-      rw [nblt_f (show ¬ y < 2835 by omega)] at this
+      rw [CFSG.blt_false (show ¬ y < 2835 by omega)] at this
       exact absurd this Bool.false_ne_true
     · rfl
 
@@ -147,7 +144,7 @@ theorem groupK_parts : pc (TK 0 0) (TK 0 1) = TK 0 2 ∧ commK2 (L2A 342) T1 = t
     adjK 680 2852 = true := by
   have h := kGroup
   unfold groupK at h
-  rw [band, band, sB, band, band, nbeq, nbeq, nbeq] at h
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true, CFSG.beq_eq_true] at h
   exact h
 
 theorem w0_eq : w0Arr = wPts[0]! := by
@@ -173,13 +170,13 @@ theorem groupOK_true : groupOK = true := by
     obtain ⟨k, hk, hyk⟩ := n0_of_adj (by rw [← adjB_eq]; exact ha)
     have h := nb0All k hk
     unfold nb0Q at h
-    rw [sB, hyk] at h
+    rw [CFSG.KS.PF.strictB_eqP, hyk] at h
     simp only [Bool.not_true, Bool.false_or]
     by_cases hlt : y < 2835
     · rw [ite_eq_left hlt]
-      rw [show Nat.blt y 2835 = true from nblt.2 hlt, band] at h
+      rw [show Nat.blt y 2835 = true from CFSG.blt_eq_true.2 hlt, CFSG.KS.bAnd_iff] at h
       obtain ⟨h1, h2⟩ := h
-      refine Bool.and_eq_true_iff.2 ⟨by rw [bne_eq]; exact h1, ?_⟩
+      refine Bool.and_eq_true_iff.2 ⟨by rw [CFSG.bne_nbeq]; exact h1, ?_⟩
       rw [List.any_eq_true]
       by_contra hno
       rw [Bool.not_eq_true', Bool.eq_false_iff] at h2
@@ -189,7 +186,7 @@ theorem groupOK_true : groupOK = true := by
       · rfl
       · exact absurd ⟨j, List.mem_range.2 hj, by rw [eqA_qE hlt hj]; exact hb⟩ hno
     · rw [ite_eq_right hlt]
-      rw [nblt_f hlt] at h
+      rw [CFSG.blt_false hlt] at h
       have hj : y - 2835 < 162 := by omega
       rw [commA_P2 pT1 (pW hw hj)]
       exact h
@@ -198,24 +195,24 @@ theorem groupOK_true : groupOK = true := by
     allLt_iff.2 fun j hj => by
       have h := slices (len := 16) (k := 8) (by norm_num) (by norm_num) qAll j hj
       unfold qChk at h
-      rw [sB, sB] at h
+      rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
       simp only
       rw [fp_qE hj]
       generalize bsA (fQ j) 13 0 2835 = m at h
-      rw [bif_true] at h
+      rw [CFSG.bif_iff] at h
       by_cases hf : m < 2835 ∧ fA (ordA m) = fQ j
-      · have h' := h.1 (by rw [band, nblt, nbeq]; exact hf)
-        rw [sB, band, nblt] at h'
+      · have h' := h.1 (by rw [CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true]; exact hf)
+        rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.blt_eq_true] at h'
         obtain ⟨hi, hc⟩ := h'
         rw [← hf.2, aIdx_get hv kSortA hi]
-        rw [bif_true] at hc
+        rw [CFSG.bif_iff] at hc
         cases hq : bAnd(Bool.not (Nat.beq (ordA m) 0), eqQ (ordA m) j)
         · by_cases h0 : ordA m = 0
           · simp [h0]
           · have : eqQ (ordA m) j = false := by
               rw [Bool.eq_false_iff]
               intro hne
-              rw [Q3AG.nbeq_false h0, hne] at hq
+              rw [CFSG.KC.SlpM.chk_beq_false h0, hne] at hq
               exact Bool.false_ne_true hq.symm
             rw [eqA_qE hi hj, this]
             simp
@@ -225,31 +222,31 @@ theorem groupOK_true : groupOK = true := by
       · have h' := h.2 (by
           cases hb : bAnd(Nat.blt m 2835, Nat.beq (fA (ordA m)) (fQ j))
           · rfl
-          · rw [band, nblt, nbeq] at hb
+          · rw [CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at hb
             exact absurd hb hf)
-        rw [band, band, nble, bif_true, bif_true] at h'
+        rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.ble_gl, CFSG.bif_iff, CFSG.bif_iff] at h'
         obtain ⟨hm, h1, h2⟩ := h'
         have g1' : m = 0 ∨ fA (ordA (m - 1)) < fQ j := by
           by_cases h0 : m = 0
           · exact Or.inl h0
-          · have := h1.2 (Q3AG.nbeq_false h0)
-            rw [nblt, Nat.pred_eq_sub_one] at this
+          · have := h1.2 (CFSG.KC.SlpM.chk_beq_false h0)
+            rw [CFSG.blt_eq_true, Nat.pred_eq_sub_one] at this
             exact Or.inr this
         have g2' : m = 2835 ∨ fQ j < fA (ordA m) := by
           by_cases h0 : m = 2835
           · exact Or.inl h0
-          · exact Or.inr (nblt.1 (h2.2 (Q3AG.nbeq_false h0)))
+          · exact Or.inr (CFSG.blt_eq_true.1 (h2.2 (CFSG.KC.SlpM.chk_beq_false h0)))
         have hab := absent_of_gap hm g1' g2'
         rw [aIdx_absent hab]
         simp
   have W : (allLt 162 fun j => !commA t1Arr wPts[j]! || adjB nbr 0 (2835 + j)) = true :=
     allLt_iff.2 fun j hj => by
       have h := slices (len := 16) (k := 11) (by norm_num) (by norm_num) wcAll j hj
-      rw [show Nat.blt j 162 = true from nblt.2 hj] at h
+      rw [show Nat.blt j 162 = true from CFSG.blt_eq_true.2 hj] at h
       change bIf(commK2 T1 (TK j 0), adjK 0 (Nat.add 2835 j), true) = true at h
       rw [commA_P2 pT1 (pW hw hj), adjB_eq]
-      exact not_or_of h
-  have hp1 := p1_eq
+      exact CFSG.spk_imp h
+  have hp1 := CertificateChecks.KernelSpor.SuzWF.p1_eq
   have hB : P bArr (pc T1 (L2A 342)) := by
     unfold bArr
     rw [hp1]

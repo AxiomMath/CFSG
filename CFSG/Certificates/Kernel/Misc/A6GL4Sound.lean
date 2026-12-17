@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Misc.A6GL4
 public import Certificates.Data.Asc82NormA6
 public import CFSG.Certificates.Kernel.Misc.GL4LatSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Core
 
 public section
 
@@ -38,7 +40,7 @@ theorem mul_enc (a b : GL4) : mul4F (enc4 a) (enc4 b) = enc4 (a * b) :=
 theorem relB_iff (x y : GL4) :
     relB (enc4 x) (enc4 y) = true ↔ Certificates.Asc82NormA6.Rel x y := by
   unfold relB Certificates.Asc82NormA6.Rel
-  simp only [pow4F_enc, mul_enc, andB_iff, beq_iff, enc4_eq_id4]
+  simp only [pow4F_enc, mul_enc, andB_iff, beq_eq_true, enc4_eq_id4]
 
 @[expose] def vb (k : Fin 6) : Fin 4 → ZMod 2 := fun r => ((beta k / 2 ^ (r : ℕ) % 2 : ℕ) : ZMod 2)
 
@@ -100,14 +102,10 @@ theorem vb_shift : ∀ j : Fin 6, j ≠ 5 → ∃ k : Fin 6, ∀ m : Fin 6, vb m
   unfold vb beta
   decide
 
-theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem zmod2_four : ∀ a0 a1 a2 a3 a4 a5 : ZMod 2, a0 + a1 + a2 + a3 + a4 + a5 = 0 →
     a0 + a5 + (a1 + a5) + (a2 + a5) + (a3 + a5) = a4 + a5 := by decide
 
 theorem zmod2_three : ∀ a b c : ZMod 2, a + b = a + c + (b + c) := by decide
-
-theorem zmod2_swap : ∀ a b c : ZMod 2, a = b + c → b = a + c := by decide
 
 theorem col_mulVec (p : Equiv.Perm (Fin 6)) (i : Fin 4) :
     rho p *ᵥ vb (emb i) = vb (p (emb i)) + vb (p 5) := by
@@ -138,7 +136,7 @@ theorem rho_mulVec (p : Equiv.Perm (Fin 6)) : ∀ k : Fin 6,
   · change rho p *ᵥ vb 5 = vb (p 5) + vb (p 5)
     rw [vb_five, Matrix.mulVec_zero]
     funext r
-    exact (zmod2_add_self _).symm
+    exact (two_add_self _).symm
 
 theorem rho_mul' (p q : Equiv.Perm (Fin 6)) : rho (p * q) = rho p * rho q := by
   ext r i
@@ -161,7 +159,7 @@ theorem rho_ker' (p : Equiv.Perm (Fin 6)) (h : rho p = 1) : p = 1 := by
     have e := rho_mulVec p k
     rw [h, Matrix.one_mulVec] at e
     funext r
-    exact zmod2_swap _ _ _ (congrFun e r)
+    exact zmod_two_swap _ _ _ (congrFun e r)
   have h5 : p 5 = 5 := by
     by_contra hne
     obtain ⟨k, hk⟩ := vb_shift (p 5) hne
@@ -197,19 +195,19 @@ theorem yAt_sound {Y : ℕ} (hE : ExactList enc4 ⊤ 20160 EA)
   obtain ⟨k, hk, hyk⟩ := hE.2.1 y (Subgroup.mem_top y)
   have h' := h k hk
   unfold yAt at h'
-  rw [letB_eq, ← hyk] at h'
+  rw [E6Std.letB_eq', ← hyk] at h'
   rcases orB_iff.1 h' with h1 | h'
-  · exact absurd (enc4_eq_id4.1 (beq_iff.1 h1)) hy1
+  · exact absurd (enc4_eq_id4.1 (beq_eq_true.1 h1)) hy1
   rcases orB_iff.1 h' with h1 | h'
-  · exact absurd (beq_iff.2 (pow4F_eq_id4.2 hy5)) (notB_iff.1 h1)
+  · exact absurd (beq_eq_true.2 (pow4F_eq_id4.2 hy5)) (notB_iff.1 h1)
   unfold yWit at h'
-  rw [letB_eq] at h'
+  rw [E6Std.letB_eq'] at h'
   obtain ⟨hw, e⟩ := andB_iff.1 h'
   have hw' := Nat.blt_eq.mp hw
   obtain ⟨g, -, hg⟩ := hE.1 _ hw'
   refine ⟨g, ?_⟩
   rw [← mul_enc, ← mul_enc, hI _ hw' g hg, hg]
-  exact beq_iff.1 e
+  exact beq_eq_true.1 e
 
 theorem xAt_sound {Y : ℕ} {K : Subgroup GL4} (hE : ExactList enc4 ⊤ 20160 EA)
     (hI : ∀ k < 20160, ∀ g : GL4, enc4 g = EA k → enc4 g⁻¹ = EAI k)
@@ -219,15 +217,15 @@ theorem xAt_sound {Y : ℕ} {K : Subgroup GL4} (hE : ExactList enc4 ⊤ 20160 EA
   obtain ⟨k, hk, hxk⟩ := hE.2.1 x (Subgroup.mem_top x)
   have h' := h k hk
   unfold xAt at h'
-  rw [letB_eq, ← hxk] at h'
+  rw [E6Std.letB_eq', ← hxk] at h'
   rcases orB_iff.1 h' with h1 | h'
-  · exact absurd (enc4_eq_id4.1 (beq_iff.1 h1)) hx1
+  · exact absurd (enc4_eq_id4.1 (beq_eq_true.1 h1)) hx1
   rcases orB_iff.1 h' with h1 | h'
-  · exact absurd (beq_iff.2 (pow4F_eq_id4.2 hxy.1)) (notB_iff.1 h1)
+  · exact absurd (beq_eq_true.2 (pow4F_eq_id4.2 hxy.1)) (notB_iff.1 h1)
   rcases orB_iff.1 h' with h1 | h'
   · exact absurd (by rw [← hy]; exact (relB_iff x y).2 hxy) (notB_iff.1 h1)
   unfold xWit at h'
-  rw [letB_eq, letB_eq, letB_eq] at h'
+  rw [E6Std.letB_eq', E6Std.letB_eq', E6Std.letB_eq'] at h'
   obtain ⟨hc, h'⟩ := andB_iff.1 h'
   obtain ⟨hi, h'⟩ := andB_iff.1 h'
   obtain ⟨hj, h'⟩ := andB_iff.1 h'
@@ -239,13 +237,13 @@ theorem xAt_sound {Y : ℕ} {K : Subgroup GL4} (hE : ExactList enc4 ⊤ 20160 EA
   · obtain ⟨a, ha, e⟩ := hK.1 _ (Nat.blt_eq.mp hi)
     have : enc4 (c⁻¹ * x * c) = enc4 a := by
       rw [← mul_enc, ← mul_enc, hci, hcc, e]
-      exact beq_iff.1 e1
+      exact beq_eq_true.1 e1
     rw [gl4_enc.inj this]
     exact ha
   · obtain ⟨b, hb, e⟩ := hK.1 _ (Nat.blt_eq.mp hj)
     have : enc4 (c⁻¹ * y * c) = enc4 b := by
       rw [← mul_enc, ← mul_enc, hci, hcc, e, hy]
-      exact beq_iff.1 e2
+      exact beq_eq_true.1 e2
     rw [gl4_enc.inj this]
     exact hb
 
@@ -270,7 +268,7 @@ theorem djB_sound {X Y n : ℕ} {K : Subgroup GL4} (hK : ExactList enc4 K 360 HE
     exact enc4_inv_of_invW hw
   have hd := (allN_iff _ _).1 ((allN_iff _ _).1 h2 l hl) k hk
   unfold djAt at hd
-  rw [letB_eq, letB_eq] at hd
+  rw [E6Std.letB_eq', E6Std.letB_eq'] at hd
   obtain ⟨ek, eki⟩ := hck k (hk.trans hl)
   obtain ⟨el, eli⟩ := hck l hl
   have hm : enc4 ((uW R l)⁻¹ * uW R k) =

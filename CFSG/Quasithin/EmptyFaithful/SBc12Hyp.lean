@@ -23,7 +23,7 @@ theorem hypE28_of_hstar (hs : Setting152 T Mc M) (h19 : Lemma1519Concl T Mc M)
   have hVT : V154 T Mc M ≤ T := S152N.V154_le_T hs
   have hNV : Subgroup.normalizer (V154 T Mc M : Set G) = M := S152N.normalizer_V154_eq hs
   have hel : IsElemAbelian 2 (V154 T Mc M) := S152N.isElemAbelian_V154 hs
-  have hp2 : IsPGroup 2 (V154 T Mc M) := B2F.isPGroup_of_isElemAbelian hel
+  have hp2 : IsPGroup 2 (V154 T Mc M) := G92.isPGroup_two_of_elem hel
   have hmin : MinParabolic H T (H ⊓ M) := by
     let S : Sylow 2 G := hs.qtfe.sylow.1.toSylow hs.qtfe.sylow.2
     exact ⟨S152N.isSylowTwoOf_hStar hs hH, hH.not_le_normalizer h19.seven_normalizer,

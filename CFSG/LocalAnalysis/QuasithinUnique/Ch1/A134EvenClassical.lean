@@ -5,17 +5,14 @@ public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Linear
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Torus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
 namespace CFSG.QuasithinUnique.Vol2Native.EvenWit
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.SectionRank CFSG.SectionRank.ClassicalEven Matrix
-
-theorem two_le_pRank_of_gens {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {x y : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : Commute x y) (hx1 : x ≠ 1)
-    (hy1 : ∀ n : ℕ, x ^ n ≠ y) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) :=
-  CFSG.SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 hy1
 
 theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] {H : Subgroup (GL ι K)} {p : ℕ} [hp : Fact p.Prime] {x y : GL ι K}
@@ -52,7 +49,7 @@ theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : T
     have h1 : (x * y)⁻¹ * (y * x) = (GeneralLinearGroup.scalar ι u)⁻¹ := by
       rw [hcxy, _root_.mul_inv_rev, hcen, mul_assoc, inv_mul_cancel, mul_one]
     rw [h1, map_inv]
-  refine two_le_pRank_of_gens (hpow x hxH hx) (hpow y hyH hy) hcomm (fun h => hx1 ?_)
+  refine SectionRank.two_le_pRank_top_of_commute (hpow x hxH hx) (hpow y hyH hy) hcomm (fun h => hx1 ?_)
     (fun n h => ?_)
   · have := hmem _ _ (h.trans (map_one π).symm)
     simpa using this
@@ -213,14 +210,6 @@ theorem two_le_pRank_three_of_cubic {K : Type} [Field K] [Finite K] {ζ : Kˣ}
   exact le_pRank (by norm_num) le_top ((isElementaryAbelian_iff_isElemAbelian 3 E).1 hE)
     (k := 2) (by rw [hcard]; norm_num)
 
-theorem two_pow_even_mod (k : ℕ) : 2 ^ (2 * k) % 3 = 1 := by
-  rw [pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_odd_mod (k : ℕ) : 2 ^ (2 * k + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem exists_two_le_pRank_psl_three_even {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 ≤ f)
     (hm : StatedClassicalModel S .PSL 3 2 f) :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 ≤ CFSG.pRank r S := by
@@ -230,7 +219,7 @@ theorem exists_two_le_pRank_psl_three_even {S : Type} [Group S] [Finite S] {f : 
   ·
     have h3 : 3 ∣ Nat.card Kˣ := by
       rw [hKu]
-      have := two_pow_even_mod k
+      have := two_pow_two_mul_mod_three k
       rw [← hk] at this
       have : 0 < 2 ^ f := by positivity
       omega
@@ -244,7 +233,7 @@ theorem exists_two_le_pRank_psl_three_even {S : Type} [Group S] [Finite S] {f : 
     have h8 : 8 ≤ 2 ^ f := by
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hmod : 2 ^ f % 3 = 2 := by rw [hk]; exact two_pow_odd_mod k
+    have hmod : 2 ^ f % 3 = 2 := by rw [hk]; exact two_pow_odd_mod_three k
     have hodd : (2 ^ f - 1) % 2 = 1 := by
       have : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
       omega
@@ -277,7 +266,7 @@ theorem exists_two_le_pRank_psu_three_even {S : Type} [Group S] [Finite S] {f : 
     have h4 : 4 ≤ 2 ^ f := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-    have hmod : 2 ^ f % 3 = 1 := by rw [hk]; exact two_pow_even_mod k
+    have hmod : 2 ^ f % 3 = 1 := by rw [hk]; exact two_pow_two_mul_mod_three k
     have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
     have hr : (2 ^ f + 1).minFac.Prime := Nat.minFac_prime (by omega)
     have hr2 : (2 ^ f + 1).minFac ≠ 2 := fun h => by
@@ -299,7 +288,7 @@ theorem exists_two_le_pRank_psu_three_even {S : Type} [Group S] [Finite S] {f : 
       (torusDiag_mem_SU hq0 (prod_torusVec ζ _ _) (by rw [torusVec_pow, hζq, torusVec_one]))
       (torusDiag_mem_SU hq0 (prod_torusVec ζ _ _) (by rw [torusVec_pow, hζq, torusVec_one]))
   ·
-    have hmod : 2 ^ f % 3 = 2 := by rw [hk]; exact two_pow_odd_mod k
+    have hmod : 2 ^ f % 3 = 2 := by rw [hk]; exact two_pow_odd_mod_three k
     have h3 : 3 ∣ 2 ^ f + 1 := by omega
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
@@ -316,3 +305,36 @@ theorem exists_two_le_pRank_psu_three_even {S : Type} [Group S] [Finite S] {f : 
       fin_cases i <;> simp [hζq, inv_pow]
 
 end CFSG.QuasithinUnique.Vol2Native.EvenWit
+
+end
+
+namespace CFSG.QuasithinUnique.Vol2Native
+
+public theorem two_le_pRank_of_square_witness {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
+    {x y : G} (hx : x ^ r = 1) (hy : y ^ r = 1) (hxy : x * y = y * x)
+    (hcard : Nat.card (Subgroup.closure ({x, y} : Set G)) = r ^ 2) :
+    2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
+  have : Fact r.Prime := ⟨hr⟩
+  have hr2 := hr.two_le
+  have hcyc : ∀ z : G, z ^ r = 1 → Nat.card (Subgroup.zpowers z) ≤ r := fun z hz => by
+    rw [Nat.card_zpowers]
+    exact Nat.le_of_dvd hr.pos (orderOf_dvd_of_pow_eq_one hz)
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy ?_ fun n hn => ?_
+  · rintro rfl
+    have hle : Subgroup.closure ({1, y} : Set G) ≤ Subgroup.zpowers y := by
+      rw [Subgroup.closure_le]
+      rintro _ (rfl | rfl)
+      · exact one_mem _
+      · exact Subgroup.mem_zpowers _
+    have := Subgroup.card_le_of_le hle
+    nlinarith [hcyc y hy]
+  · have hle : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.zpowers x := by
+      rw [Subgroup.closure_le]
+      rintro _ (rfl | rfl)
+      · exact Subgroup.mem_zpowers _
+      · rw [← hn]
+        exact Subgroup.npow_mem_zpowers x n
+    have := Subgroup.card_le_of_le hle
+    nlinarith [hcyc x hx]
+
+end CFSG.QuasithinUnique.Vol2Native

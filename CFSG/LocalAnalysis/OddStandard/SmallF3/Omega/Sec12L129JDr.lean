@@ -35,13 +35,13 @@ theorem sec12D_struct (hbd : Sec10BData t L S) :
       (∀ v, IsEvenVec v → φ (permVec ρ v) = φ (permVec τ v)) → ρ = τ := by
     intro ρ τ h
     refine permVec_injective_five fun v hv => ?_
-    exact hinj _ _ (isEvenVec_permVec ρ hv) (isEvenVec_permVec τ hv) (h v hv)
+    exact hinj _ _ (permVec_even ρ hv) (permVec_even τ hv) (h v hv)
   have hσmul : ∀ y y' : ↥(secM t S L ⊓ L), σ (y * y') = σ y * σ y' := by
     intro y y'
     apply huniq
     intro v hv
-    rw [permVec_mul]
-    have hy := hσact y (permVec (σ y') v) (isEvenVec_permVec (σ y') hv)
+    rw [sec4F_permVec_mul]
+    have hy := hσact y (permVec (σ y') v) (permVec_even (σ y') hv)
     have hy' := hσact y' v hv
     have hyy' := hσact (y * y') v hv
     rw [Subgroup.coe_mul] at hyy'

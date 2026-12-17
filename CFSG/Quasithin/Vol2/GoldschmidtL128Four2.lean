@@ -6,6 +6,8 @@ public import CFSG.Quasithin.SteinbergBSNoncentralHyperplane
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
 public import CFSG.Quasithin.Background.G2SL3Setting
 public import CFSG.Quasithin.Vol2.Ch11SecD551C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -29,7 +31,7 @@ theorem isSimpleGroup_of_binaryNaturalSL {W : Type*} [CommGroup W] {H : Subgroup
     rw [← Nat.card_eq_fintype_card, hK, ZMod.card]
     norm_num
   let σ : K ≃+* ZMod 2 := FiniteField.ringEquivOfCardEq hFcard
-  have : IsSimpleGroup SL(3, ZMod 2) := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+  have : IsSimpleGroup SL(3, ZMod 2) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact ((MulEquiv.ofBijective π hπb).symm.trans
     ((statedSLEquiv' 3 K).trans (slMapEquiv σ))).isSimpleGroup
 
@@ -72,7 +74,7 @@ theorem isNaturalSL3Module_of_realizes [IsMulCommutative ↥V]
       · intro ha
         have := congrArg (fun x : ↥(autOn L V) => (x : MulAut ↥V)) ha
         simp only [hc, Subgroup.coe_one] at this
-        exact mem_centralizer_of_conjV_eq_one _ this
+        exact SecF.O3CX.mem_centralizer_of_conjV_eq_one _ this
       · intro haC
         apply Subtype.ext
         rw [hc]
@@ -156,7 +158,7 @@ theorem isNaturalSL3Module_of_realizes [IsMulCommutative ↥V]
     intro x hx
     by_cases hx1 : x = 1
     · exact Or.inl hx1
-    · exact Or.inr (SteinbergBS.eq_of_card_le_two hV₁2.le hx hy hx1 hy1)
+    · exact Or.inr (eq_of_mem_of_card_le_two hV₁2.le hx hy hx1 hy1)
   have hw0 : Multiplicative.toAdd (ψ ⟨y, hyV⟩) ≠ 0 := by
     intro h0
     have : ψ ⟨y, hyV⟩ = 1 := by rw [← ofAdd_toAdd (ψ ⟨y, hyV⟩), h0, ofAdd_zero]

@@ -5,6 +5,9 @@ public import CFSG.Timmesfeld.Bridge.OddTranspDefs
 public import CFSG.Timmesfeld.Bridge.Asc72Unitary
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,33 +35,18 @@ theorem mul_self_eq_one_of_mem_closure {S : Set K} (hS : ∀ a ∈ S, ∀ b ∈ 
       _ = 1 := by rw [iha, ihb, one_mul]
   | inv a ha iha => rw [← mul_inv_rev, iha, inv_one]
 
-theorem isPGroup_two_of_mul_self {H : Subgroup K} (h : ∀ g ∈ H, g * g = 1) : IsPGroup 2 H := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa [pow_two] using h g g.2
-
 theorem eq_one_of_mem_center (hO2 : ∀ N : Subgroup K, N.Normal → IsPGroup 2 N → N = ⊥) {z : K}
     (hz : z ∈ Subgroup.center K) (hz2 : z * z = 1) : z = 1 := by
   have hle : Subgroup.zpowers z ≤ Subgroup.center K := Subgroup.zpowers_le.mpr hz
   have hN : (Subgroup.zpowers z).Normal := Subgroup.normal_of_le_center hle
   have hP : IsPGroup 2 (Subgroup.zpowers z) := by
-    refine isPGroup_two_of_mul_self fun g hg => ?_
+    refine isPGroup_of_mul_self fun g hg => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz2, one_zpow]
   have h := hO2 _ hN hP
   have hzz : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
   rw [h, Subgroup.mem_bot] at hzz
   exact hzz
-
-theorem mem_center_of_commute_gen {S : Set K} (hS : Subgroup.closure S = ⊤) {g : K}
-    (h : ∀ s ∈ S, Commute g s) : g ∈ Subgroup.center K := by
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {g} := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (h s hs).eq.symm
-  rw [hS] at hle
-  exact Subgroup.mem_center_iff.mpr fun k =>
-    Subgroup.mem_centralizer_singleton_iff.mp (hle (Subgroup.mem_top k))
 
 theorem zStar_eq_center (hO2 : ∀ N : Subgroup K, N.Normal → IsPGroup 2 N → N = ⊥) :
     zStar K = Subgroup.center K := by
@@ -75,22 +63,6 @@ theorem zStar_eq_center (hO2 : ∀ N : Subgroup K, N.Normal → IsPGroup 2 N →
   · intro h k
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective _ k
     rw [← map_mul, ← map_mul, h k]
-
-theorem odd_card_center [Finite K] (hO2 : ∀ N : Subgroup K, N.Normal → IsPGroup 2 N → N = ⊥) :
-    Odd (Nat.card (Subgroup.center K)) := by
-  by_contra h
-  rw [Nat.not_odd_iff_even] at h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center K) 2
-    (even_iff_two_dvd.mp h)
-  have hzK : orderOf (z : K) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  have hz2 : (z : K) * z = 1 := by
-    rw [← pow_two, ← hzK, pow_orderOf_eq_one]
-  have hz1 : (z : K) ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hzK
-    exact absurd hzK (by norm_num)
-  exact hz1 (eq_one_of_mem_center hO2 z.2 hz2)
 
 theorem isBenderGroup_of_mulEquiv' {K' : Type*} [Group K'] (e : K ≃* K')
     (h : CFSG.BenderSuzuki.IsBenderGroup K) : CFSG.BenderSuzuki.IsBenderGroup K' := by
@@ -186,7 +158,7 @@ theorem false_of_psu3 [Finite K] (hD : IsOddTransp D) {d x : K} (hd : d ∈ D) (
   set mk := QuotientGroup.mk' (Subgroup.center K)
   have hB : CFSG.BenderSuzuki.IsBenderGroup (K ⧸ Subgroup.center K) := .isPSU3 n hn e
   have hAp : IsPGroup 2 ((Subgroup.closure (rootSet D d)).map mk) :=
-    (isPGroup_two_of_mul_self fun g hg => mul_self_eq_one_of_mem_closure_rootSet hD hd hg).map mk
+    (isPGroup_of_mul_self fun g hg => mul_self_eq_one_of_mem_closure_rootSet hD hd hg).map mk
   obtain ⟨Q, hQ⟩ := hAp.exists_le_sylow
   have hEZ : ∀ a ∈ rootSet D d,
       mk a ∈ ((Subgroup.center (Q : Subgroup (K ⧸ Subgroup.center K))).map
@@ -277,7 +249,7 @@ theorem mul_mem_of_mem_rootSet [Finite K] (hS : Setup K D)
     have hle : Q ⊓ Qx ≤ Subgroup.center K := fun z hz =>
       Subgroup.mem_center_iff.mpr fun g => (hZc z hz g (hgen ▸ Subgroup.mem_top g)).eq.symm
     exact hO2 _ (Subgroup.normal_of_le_center hle)
-      (isPGroup_two_of_mul_self fun g hg => hQ2 g hg.1)
+      (isPGroup_of_mul_self fun g hg => hQ2 g hg.1)
   have hQQx : ∀ q ∈ Q, ∀ q' ∈ Qx, Commute q q' := by
     intro q hq q' hq'
     have h1 := hcomm (Subgroup.commutator_mem_commutator hq hq')
@@ -298,7 +270,7 @@ theorem mul_mem_of_mem_rootSet [Finite K] (hS : Setup K D)
       · exact hQx2 u hu
   have hsupN : (Q ⊔ Qx).Normal :=
     ⟨fun n hn g => hnorm g (hgen ▸ Subgroup.mem_top g) n hn⟩
-  have hsupbot := hO2 _ hsupN (isPGroup_two_of_mul_self hsup2)
+  have hsupbot := hO2 _ hsupN (isPGroup_of_mul_self hsup2)
   have hQbot : Q = ⊥ := le_bot_iff.mp (le_sup_left.trans hsupbot.le)
   by_contra habD
   have hmem : a * b ∈ Q := Subgroup.subset_closure ⟨a, ha, b, hb, habD, rfl⟩
@@ -360,7 +332,7 @@ theorem rootGen_core (h16 : OddTranspZStar) (h18 : CommonNeighbourStmt) {K : Typ
     have hB := isBenderGroup_of_mulEquiv'
       (QuotientGroup.quotientMulEquivOfEq (zStar_eq_center hO2))
       (h16 K D hD hS.normal hS.gen hD2 hdisc)
-    have hodd := odd_card_center hO2
+    have hodd := CGT.Timmesfeld75.odd_card_center hO2
     rcases hB with ⟨n, hn, e⟩ | ⟨n, hn, e⟩ | ⟨n, hn, e⟩
     · exact Or.inl ⟨n, hn, ⟨(mulEquivOfCenterEqBot (center_eq_bot_of_psl2 hperf hodd e)).trans e⟩⟩
     · exact Or.inr (Or.inl ⟨n, hn,

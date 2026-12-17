@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseBasic
 public import CFSG.LocalAnalysis.OddStandard.Seitz77U
-public import CFSG.LocalAnalysis.OddStandard.Seitz77UElem
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -34,8 +34,8 @@ theorem exists_yh {W' : Subgroup G} (hW'S₀ : W' ≤ S₀) (hW'ab : IsElemAbeli
     ∃ (Y : Subgroup G) (yh : F → G), Y ≤ W' ∧ (∀ b, yh b ∈ Y) ∧ (∀ b, κ (yh b) = b) ∧
       ∀ b b', yh b * yh b' = yh (b + b') := by
   obtain ⟨Y, hYW', hYK, hdec⟩ := exists_complement_of_elem (K := W ⊓ W') (W' := W')
-    (fun x hx y hy => comm_of_isElemAbelian_two hW'ab hx hy)
-    (fun x hx => mul_self_of_isElemAbelian_two hW'ab hx)
+    (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hW'ab hx hy)
+    (fun x hx => IsElemAbelian.mul_self_eq_one hW'ab hx)
   have hinj : ∀ y ∈ Y, ∀ y' ∈ Y, κ y = κ y' → y = y' := by
     intro y hy y' hy' h
     have hyS : y ∈ S₀ := hW'S₀ (hYW' hy)

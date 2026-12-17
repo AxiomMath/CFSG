@@ -30,6 +30,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -48,7 +51,7 @@ variable {G : Type u} [Group G]
 theorem factorization_natCard_eq_of_coe_eq_mul [Finite G] {p : ℕ} {T D J : Subgroup G}
     (hT : (T : Set G) = (D : Set G) * (J : Set G)) (hpD : ¬ p ∣ Nat.card ↥D) :
     (Nat.card ↥T).factorization p = (Nat.card ↥J).factorization p := by
-  have key := natCard_mul_mul_natCard_inf D J
+  have key := card_setMul_mul_card_inf D J
   rw [← hT] at key
   have hTcard : Nat.card ↑(T : Set G) = Nat.card ↥T := rfl
   rw [hTcard] at key
@@ -60,8 +63,8 @@ theorem factorization_natCard_eq_of_coe_eq_mul [Finite G] {p : ℕ} {T D J : Sub
   have h1 : (Nat.card ↥T * Nat.card ↥(D ⊓ J)).factorization p
       = (Nat.card ↥D * Nat.card ↥J).factorization p := by rw [key]
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Finsupp.add_apply, hz1, hz2, add_zero, zero_add] at h1
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    add_apply, hz1, hz2, add_zero, zero_add] at h1
   exact h1
 
 theorem elementaryAbelianPRank_le_of_factorization_eq [Finite G] {p : ℕ} (hp : p.Prime)
@@ -101,7 +104,7 @@ theorem exists_conj_le_sigmaCore [Finite G] {M : Subgroup G} {q : ℕ} (hq : q.P
     have hmul : Nat.card ↥(sigmaCore M) * (sigmaCore M).index = Nat.card G :=
       Subgroup.card_mul_index _
     rw [← hmul, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
   obtain ⟨g, hg⟩ := exists_le_conj_smul_of_isPGroup (hQcard.trans (by rw [hfac])) hYq
   refine ⟨g, hg.trans ?_⟩
   rw [sigmaCore_conj_smul]
@@ -184,7 +187,7 @@ theorem elementaryAbelianPRank_inf_normalizer_le_one [Finite G]
   refine elementaryAbelianPRank_inf_normalizer_le_one_of_le_sigmaCore h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ hG
     (E := MulAut.conj g • E) (isCoatom_conj_smul hM g) hL ?_ ?_ hp ?_ hpβ hq ?_ hYL hY hYq hYS
   ·
-    exact fun h => hnc g⁻¹ (by rw [← h, conjSubgroup_eq, inv_inv, coe_conj_smul_eq_map])
+    exact fun h => hnc g⁻¹ (by rw [← h, conjSubgroup_eq, inv_inv, conj_smul_eq_map_conj])
   · rw [sigmaCore_conj_smul]
     exact isInternalSemidirectProduct_conj_smul hE g
   · rwa [natCard_conj_smul]

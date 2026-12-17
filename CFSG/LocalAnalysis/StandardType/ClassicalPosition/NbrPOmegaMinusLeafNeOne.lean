@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -47,7 +48,7 @@ private lemma nbrpmmx_glBlockCentralizer_le {n f : ℕ}
   refine Subgroup.mem_comap.mpr ⟨Subgroup.mem_centralizer_iff.mpr ?_, hufix⟩
   intro s hs
   have hsA : (s : Mx n f) ∈ AdS f S := Algebra.subset_adjoin ⟨s, hs, rfl⟩
-  obtain ⟨c, hc⟩ := mul_e_eq_smul he hdeg _ hsA
+  obtain ⟨c, hc⟩ := nbrpomx_mul_e_eq_smul he hdeg _ hsA
   have hse : (s : Mx n f) * e = e * (s : Mx n f) :=
     (adjoin_comm hS (s : Mx n f) hsA e he.1).eq
   apply Units.ext
@@ -104,9 +105,9 @@ theorem nbrpmmx_ne_one {X : Type} [Group X] (n f : ℕ) (ψ : UK n f →* X)
   have hK'blockS : IsComponentOf K' ⁅BlkC n f S ε, BlkC n f S ε⁆ :=
     hG_eq.symm ▸ hK'block
   have : Finite (UK n f) :=
-    Finite.of_injective (ρm n f) (nbrpom_spinMatrix_injective n f)
+    Finite.of_injective (ρm n f) (bmstm_hinj n f)
   have hJK'' : J' = K' :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJ'ε hK'blockS hJK'
+    QTwo.plh_eq_of_isComponentOf_of_le hJ'ε hK'blockS hJK'
   have hKJ : K = J :=
     ((hJ'map.symm.trans (congrArg (Subgroup.map ψ) hJK'')).trans hK'map).symm
   exact hKne hKJ

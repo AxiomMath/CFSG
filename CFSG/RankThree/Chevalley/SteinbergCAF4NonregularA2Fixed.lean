@@ -192,7 +192,7 @@ theorem exists_A2_root_permuting
   have hθ : ∀ z : Q, ∃ hσ : baseChangeGL F (z : ModGL Tag.F4 Ω) ∈ Q,
       θQ z = v * ψQ ⟨_, hσ⟩ * v⁻¹ := fun z => by
     refine ⟨baseChangeGL_mem_subsystemGroup F z.2, Subtype.ext ?_⟩
-    rw [hθQ, twistedEntrywise_apply, units_map_entrywiseHom_eq_baseChangeGL_self]
+    rw [hθQ, twistedEntrywise_apply, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     change m * baseChangeGL F (z : ModGL Tag.F4 Ω) * m⁻¹ =
       (v : ModGL Tag.F4 Ω) * (m' * baseChangeGL F (z : ModGL Tag.F4 Ω) * m'⁻¹) *
         (v : ModGL Tag.F4 Ω)⁻¹

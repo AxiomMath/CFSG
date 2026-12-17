@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +33,7 @@ theorem le_of_mem_scriptQPiStar {A L : Subgroup G} {c : G} (h : Sec15R G A c L)
   have hTU2 : IsPGroup 2 (T ⊔ U : Subgroup G) := IsPGroup.to_sup_of_normal_right' hT2' hU2 hTU
   have hAT : A ≤ Subgroup.normalizer (T : Set G) := hTq.1.2.2
   have hATU : A ≤ Subgroup.normalizer ((T ⊔ U : Subgroup G) : Set G) :=
-    le_normalizer_sup hAT hAU
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAT hAU
   have hTUH : T ⊔ U ≤ H := sup_le hTH hUH
   have h3' : ¬ 3 ∣ Nat.card (T ⊔ U : Subgroup G) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hTU2
@@ -52,21 +53,6 @@ theorem le_of_mem_scriptQPiStar {A L : Subgroup G} {c : G} (h : Sec15R G A c L)
   rw [← heq]
   exact le_sup_right
 
-theorem conj_injective_of_center_trivial {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz : g * z * g⁻¹ = z := by
-      have := congrArg (fun φ : MulAut Q => φ z) hg
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-    calc z * g = g * z * g⁻¹ * g := by rw [hz]
-      _ = g * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 theorem center_eq_bot_of_mulEquiv_M22
     {Q : Type*} [Group Q]
     (φ : Q ≃* CFSG.Blueprint.NativeSporadic.M22) : Subgroup.center Q = ⊥ := by
@@ -77,21 +63,9 @@ theorem center_eq_bot_of_mulEquiv_M22
     intro m
     obtain ⟨g, rfl⟩ := φ.surjective m
     rw [← map_mul, ← map_mul, hz g]
-  rw [CFSG.Sporadic.Schreier.m22_center_eq_bot', Subgroup.mem_bot] at hz'
+  rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot] at hz'
   rw [Subgroup.mem_bot]
   exact φ.injective (hz'.trans φ.map_one.symm)
-
-theorem thetaQuotMulAut_normalizerMonoidHom_of_mem {L : Subgroup G} {a : G} (haL : a ∈ L)
-    (haN : a ∈ Subgroup.normalizer (L : Set G)) :
-    Sec4.thetaQuotMulAut ↥L (L.normalizerMonoidHom ⟨a, haN⟩) =
-      MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨a, haL⟩) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    rw [Sec4.thetaQuotMulAut_mk, MulAut.conj_apply, QuotientGroup.mk'_apply,
-      ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    exact congrArg (fun y : ↥L => (y : ↥L ⧸ aschbacherSolvableCore 3 ↥L))
-      (Subtype.ext (Sec4.normalizerMonoidHom_apply_coe haN x))
 
 end Proof1515
 
@@ -124,13 +98,13 @@ theorem ks15M22GenImage_of
   set N := Subgroup.normalizer (L : Set G) with hN
   set ψ : N →* MulAut (↥L ⧸ θ) := (Sec4.thetaQuotMulAut ↥L).comp L.normalizerMonoidHom with hψ
   have hψL : ∀ (a : G) (haL : a ∈ L) (haN : a ∈ N), ψ ⟨a, haN⟩ = MulAut.conj (π ⟨a, haL⟩) :=
-    fun _ haL haN => thetaQuotMulAut_normalizerMonoidHom_of_mem haL haN
+    fun _ haL haN => Sec16.Proof1615EF.act_inner haL haN
   have hψπ : ∀ (t : G) (htN : t ∈ N) (x : ↥L),
       ψ ⟨t, htN⟩ (π x) = π (L.normalizerMonoidHom ⟨t, htN⟩ x) := fun _ _ _ => rfl
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
   have hHL : H ≤ N := Sec16.normalizer_zpowers_le_normalizer_L h h3L
   have hLH : L ≤ H := (le_centralizer_of_mem_thetaComponentsAt h.mem_lA.1).trans
-    (centralizer_singleton_le_normalizer_zpowers c)
+    (ggCentralizer_le_normalizer_zpowers c)
   obtain ⟨⟨hTq, hTH⟩, hT2⟩ := hT.prop
   have hTN : T ≤ N := hTH.trans hHL
   have hT2' : IsPGroup 2 T := (isPiSubgroup_piOf_iff Nat.prime_two T).mp hT2
@@ -161,7 +135,7 @@ theorem ks15M22GenImage_of
     exact Subgroup.le_normalizer_map ψ (Subgroup.mem_map_of_mem ψ (hTnorm a haA haN))
   have hPinn : P ≤ (MulAut.conj : ↥L ⧸ θ →* MulAut (↥L ⧸ θ)).range :=
     KFacts.KP4.m22_aut_threePrime_le_range ⟨φL⟩ hB9 hP3 hPB
-  have hinj := conj_injective_of_center_trivial (center_eq_bot_of_mulEquiv_M22 φL)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_of_mulEquiv_M22 φL)
   set Pb := P.comap (MulAut.conj : ↥L ⧸ θ →* MulAut (↥L ⧸ θ)) with hPb
   have hPb2 : IsPGroup 2 Pb := hP2.comap_of_injective _ hinj
   have hPbB : B ≤ Subgroup.normalizer (Pb : Set (↥L ⧸ θ)) :=
@@ -193,7 +167,7 @@ theorem ks15M22GenImage_of
       n ∈ Subgroup.normalizer (Rb : Set (↥L ⧸ θ)) → ψ ⟨t, htN⟩ = MulAut.conj n →
         ∀ x ∈ R, t * x * t⁻¹ ∈ R := by
     rintro t htN n hn hψt _ ⟨x, hx, rfl⟩
-    refine ⟨L.normalizerMonoidHom ⟨t, htN⟩ x, ?_, Sec4.normalizerMonoidHom_apply_coe htN x⟩
+    refine ⟨L.normalizerMonoidHom ⟨t, htN⟩ x, ?_, StandardType.GGRootNorm.coe_normalizerMonoidHom htN x⟩
     change π (L.normalizerMonoidHom ⟨t, htN⟩ x) ∈ Rb
     have h1 : π (L.normalizerMonoidHom ⟨t, htN⟩ x) = n * π x * n⁻¹ := by
       rw [← hψπ t htN x, hψt, MulAut.conj_apply]
@@ -230,7 +204,7 @@ theorem ks15M22GenImage_of
           congrArg Subtype.val (hAab.is_comm.comm (⟨a, ha⟩ : ↥A) ⟨b, hbA⟩)
         rw [hψπ a (hAN ha) b]
         exact congrArg π (Subtype.ext (by
-          rw [Sec4.normalizerMonoidHom_apply_coe, hcomm, mul_inv_cancel_right]))
+          rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcomm, mul_inv_cancel_right]))
       obtain ⟨n, hnB, hn⟩ := KFacts.KP4.m22_aut_fix_eq_conj ⟨φL⟩ hB9 hfix
       exact hconjR a (hAN ha) n (hBR hnB) hn
     intro a ha

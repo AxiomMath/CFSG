@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11c.CentralWitness
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.RankThree.PartOne.KF.ClsBasic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -49,7 +51,7 @@ theorem exists_elemAbelian_rank_four_in_preimage {Y X : Type*} [Group Y] [Finite
     exact Subtype.ext (Subgroup.mem_center_iff.1 (hZ hxk) w)
   have e := QuotientGroup.quotientKerEquivOfSurjective ψ hψs
   have hel : IsElementaryAbelian p (S ⧸ ψ.ker) :=
-    isElementaryAbelian_of_mulEquiv_lift e.symm hU
+    IsElementaryAbelian.of_mulEquiv e.symm hU
   have hcard : Nat.card (S ⧸ ψ.ker) = p ^ k := by rw [Nat.card_congr e.toEquiv]; exact hUcard
   have hrank4 : 4 ≤ pRank p S := by
     by_contra hlt

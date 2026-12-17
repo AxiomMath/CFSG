@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResIPumpLineAux
 public import CFSG.LocalAnalysis.StandardType.GGPZWeylType
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SevenBlock
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -49,7 +50,7 @@ theorem transport {G G' : Type} [Group G] [Group G'] {p : ℕ} [Fact p.Prime]
     rw [ggLin_mulEquiv_congr e ι (r j)]
     exact hform j w
   · intro j
-    exact (F4AutRefl.ggIsReflection_congr_iff e (r j)).mpr (hrefl j)
+    exact (ggIsReflection_congr_iff e (r j)).mpr (hrefl j)
   · exact hpair
   · exact hind
   · calc

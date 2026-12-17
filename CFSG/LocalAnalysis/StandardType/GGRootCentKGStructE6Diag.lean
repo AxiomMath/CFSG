@@ -5,6 +5,8 @@ public import CFSG.LieType.Chevalley.ExactNormalFormE
 import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcConj
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergRoot
 import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,7 +30,7 @@ theorem mem_innDiag_iff {δ : MulAut (adjointGroup .E6 K)} :
     δ ∈ innDiag K ↔ ∃ (g : adjointGroup .E6 K) (a : Fin Tag.E6.rank → Kˣ),
       δ = MulAut.conj g * rootDiagAutHom .E6 K a := by
   have : (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   change δ ∈ (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range ⊔
     (rootDiagAutHom .E6 K).range ↔ _
   rw [Subgroup.mem_sup_of_normal_left]
@@ -104,7 +106,7 @@ theorem exists_mem_innDiag_conj {G : Type} [Group G]
     exact Subgroup.mem_sup_right ⟨a, rfl⟩
   · have hδ : MulAut.congr Θ ((rootDiagAutHom .E6 K a)⁻¹ *
         MulAut.conj (Θ.symm g')⁻¹) = (κ ⟨y, hyN⟩)⁻¹ := by
-      rw [map_mul, map_inv, AutSt.congr_conj, map_inv, MulEquiv.apply_symm_apply, hκeq,
+      rw [map_mul, map_inv, congr_conj_eq, map_inv, MulEquiv.apply_symm_apply, hκeq,
         map_inv]
       group
     have hκcoe : ∀ (m : Subgroup.normalizer (ψ.range : Set G)) (x : ψ.range),

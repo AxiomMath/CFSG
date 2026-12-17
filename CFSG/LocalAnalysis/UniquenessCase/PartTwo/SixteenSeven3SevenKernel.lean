@@ -11,27 +11,13 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W] {M L : Subgroup (MulAut W)} {Z : Subgroup W}
 
-omit [Finite W] in
-private theorem s16c167_mem_stabSub_of_map_eq {Y : Subgroup W} {g : MulAut W}
-    (hmap : Y.map g.toMonoidHom = Y) : g ∈ stabSub Y := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : g u ∈ Y.map g.toMonoidHom := by rw [hmap]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := g.injective hwu
-    exact this ▸ hw
-  · intro hu
-    rw [← hmap]
-    exact Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-
 theorem SevenCfg.eq_one_of_stab (h : SevenCfg M L Z) {x : MulAut W} (hxM : x ∈ M)
     (hx2 : x * x = 1) (hxY : ∀ Y ∈ conjSubs M Z, Y.map x.toMonoidHom = Y) : x = 1 := by
   refine h.eq_one_of_fix_all fun Y hY y hy => ?_
   have hxN : x ∈ normalizer (L : Set (MulAut W)) := h.le_normalizer hxM
-  have hxst : x ∈ stabSub Y := s16c167_mem_stabSub_of_map_eq (hxY Y hY)
+  have hxst : x ∈ stabSub Y := s16e_twoO_mem_stabSub (hxY Y hY)
   obtain ⟨l₀, hl₀, y₀, hy₀, hly₀⟩ := h.exists_ne_of_mem hY
-  have hl₀st : l₀ ∈ stabSub Y := s16c167_mem_stabSub_of_map_eq (h.map_eq_of_mem hl₀ hY)
+  have hl₀st : l₀ ∈ stabSub Y := s16e_twoO_mem_stabSub (h.map_eq_of_mem hl₀ hY)
   have hcard : Nat.card ↥Y = 8 := h.card_of_mem hY
   have hsq : ∀ u : ↥Y, u * u = 1 := fun u => Subtype.ext (h.sq (u : W))
   let r : MulAut ↥Y := resHom Y ⟨x, hxst⟩

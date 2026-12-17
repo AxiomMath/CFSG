@@ -61,10 +61,6 @@ theorem HasLiftableTriple.of_relations (y : Fin 3 → G) (hy3 : ∀ i, y i * y i
 
 end Relations
 
-theorem primePower_eq_three {q : TauCeti.PrimePower} (h : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 :=
-  (Nat.Prime.pow_eq_iff Nat.prime_three).mp (by rw [← TauCeti.PrimePower.card_def]; exact h)
-
 section Module
 
 variable {X : Type} [Group X] {p : ℕ} (D : ModuleSpec X p)

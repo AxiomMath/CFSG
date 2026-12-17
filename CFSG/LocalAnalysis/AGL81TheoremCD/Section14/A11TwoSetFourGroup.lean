@@ -50,7 +50,7 @@ private theorem a0_comm_c0 : Commute a0 c0 := show a0 * c0 = c0 * a0 by decide
 private theorem b0_comm_c0 : Commute b0 c0 := show b0 * c0 = c0 * b0 by decide
 
 private theorem a0_disj_b0 : (a0 : Perm (Fin 11)).Disjoint b0 := by
-  rw [Equiv.Perm.disjoint_iff_disjoint_support]; decide
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]; decide
 
 private theorem zpowers_disjoint_a0_b0 :
     Subgroup.zpowers a0 ⊓ Subgroup.zpowers b0 = ⊥ := by
@@ -87,30 +87,30 @@ private theorem card_sup_ab : Nat.card ↥(Subgroup.zpowers a0 ⊔ Subgroup.zpow
 
 private theorem mem_sup_ab_support {x : A11}
     (hx : x ∈ Subgroup.zpowers a0 ⊔ Subgroup.zpowers b0) :
-    (x : Perm (Fin 11)).support ≤ ({0, 1, 2, 3, 4, 5} : Finset (Fin 11)) := by
+    (x : Perm (Fin 11)).supportFinset ≤ ({0, 1, 2, 3, 4, 5} : Finset (Fin 11)) := by
   obtain ⟨u, hu, v, hv, rfl⟩ := (CFSG.mem_sup_of_commute commute_zp_a0_b0).mp hx
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
   calc
-    (((a0 ^ m * b0 ^ n : A11) : Perm (Fin 11))).support
-        ≤ ((a0 ^ m : A11) : Perm (Fin 11)).support ⊔
-          ((b0 ^ n : A11) : Perm (Fin 11)).support :=
-      Equiv.Perm.support_mul_le _ _
+    (((a0 ^ m * b0 ^ n : A11) : Perm (Fin 11))).supportFinset
+        ≤ ((a0 ^ m : A11) : Perm (Fin 11)).supportFinset ⊔
+          ((b0 ^ n : A11) : Perm (Fin 11)).supportFinset :=
+      Equiv.Perm.supportFinset_mul_subset _ _
     _ ≤ ({0, 1, 2} : Finset (Fin 11)) ⊔ ({3, 4, 5} : Finset (Fin 11)) := by
       apply sup_le_sup
-      · calc ((a0 ^ m : A11) : Perm (Fin 11)).support ≤ (a0 : Perm (Fin 11)).support := by
-              simpa using Equiv.Perm.support_zpow_le (a0 : Perm (Fin 11)) m
+      · calc ((a0 ^ m : A11) : Perm (Fin 11)).supportFinset ≤ (a0 : Perm (Fin 11)).supportFinset := by
+              simpa using Equiv.Perm.supportFinset_zpow_subset (a0 : Perm (Fin 11)) m
           _ = ({0, 1, 2} : Finset (Fin 11)) := by decide
-      · calc ((b0 ^ n : A11) : Perm (Fin 11)).support ≤ (b0 : Perm (Fin 11)).support := by
-              simpa using Equiv.Perm.support_zpow_le (b0 : Perm (Fin 11)) n
+      · calc ((b0 ^ n : A11) : Perm (Fin 11)).supportFinset ≤ (b0 : Perm (Fin 11)).supportFinset := by
+              simpa using Equiv.Perm.supportFinset_zpow_subset (b0 : Perm (Fin 11)) n
           _ = ({3, 4, 5} : Finset (Fin 11)) := by decide
     _ = ({0, 1, 2, 3, 4, 5} : Finset (Fin 11)) := by decide
 
 private theorem mem_zp_c0_support {x : A11} (hx : x ∈ Subgroup.zpowers c0) :
-    (x : Perm (Fin 11)).support ≤ ({6, 7, 8} : Finset (Fin 11)) := by
+    (x : Perm (Fin 11)).supportFinset ≤ ({6, 7, 8} : Finset (Fin 11)) := by
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  calc ((c0 ^ m : A11) : Perm (Fin 11)).support ≤ (c0 : Perm (Fin 11)).support := by
-        simpa using Equiv.Perm.support_zpow_le (c0 : Perm (Fin 11)) m
+  calc ((c0 ^ m : A11) : Perm (Fin 11)).supportFinset ≤ (c0 : Perm (Fin 11)).supportFinset := by
+        simpa using Equiv.Perm.supportFinset_zpow_subset (c0 : Perm (Fin 11)) m
     _ = ({6, 7, 8} : Finset (Fin 11)) := by decide
 
 private theorem disjoint_sup_ab_c0 :
@@ -122,10 +122,10 @@ private theorem disjoint_sup_ab_c0 :
   by_contra hxne
   have hsuppab := mem_sup_ab_support hxab
   have hsuppc := mem_zp_c0_support hxc
-  have hnecard : ((x : Perm (Fin 11)).support.card ≠ 0) := by
+  have hnecard : ((x : Perm (Fin 11)).supportFinset.card ≠ 0) := by
     intro h0
     apply hxne
-    exact Subtype.ext (Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h0))
+    exact Subtype.ext (Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h0))
   obtain ⟨y, hy⟩ := Finset.card_ne_zero.mp hnecard
   exact (by decide : ∀ a : Fin 11,
     a ∈ ({0, 1, 2, 3, 4, 5} : Finset (Fin 11)) →
@@ -185,11 +185,11 @@ private theorem card_closure_abc :
 private theorem isElemAbelian_abc :
     CFSG.Open.IsElemAbelian 3 (Subgroup.closure ({s0, a0, c0} : Set A11)) := by
   have hA : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers a0) :=
-    CFSG.Open.isElemAbelian_zpowers (by decide : a0 ^ 3 = 1)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by decide : a0 ^ 3 = 1)
   have hB : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers b0) :=
-    CFSG.Open.isElemAbelian_zpowers (by decide : b0 ^ 3 = 1)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by decide : b0 ^ 3 = 1)
   have hC : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers c0) :=
-    CFSG.Open.isElemAbelian_zpowers (by decide : c0 ^ 3 = 1)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by decide : c0 ^ 3 = 1)
   have hAB : CFSG.Open.IsElemAbelian 3
       (Subgroup.zpowers a0 ⊔ Subgroup.zpowers b0) :=
     hA.sup_of_commute hB (fun x hx y hy => (commute_zp_a0_b0 x hx y hy).eq)
@@ -224,10 +224,10 @@ private abbrev f (i j k : Fin 3) : A11 :=
   a0 ^ (i : ℕ) * b0 ^ (j : ℕ) * c0 ^ (k : ℕ)
 
 private theorem support_triple_check :
-    ∀ i j k i' j' k' : Fin 3, ((f i j k : A11) : Perm (Fin 11)).support.card = 6 →
-      ((f i' j' k' : Perm (Fin 11)).support.card ≠ 6 ∨
-       ((f i j k * f i' j' k' : A11) : Perm (Fin 11)).support.card ≠ 6 ∨
-       (((f i j k) ^ 2 * f i' j' k' : A11) : Perm (Fin 11)).support.card ≠ 6) := by
+    ∀ i j k i' j' k' : Fin 3, ((f i j k : A11) : Perm (Fin 11)).supportFinset.card = 6 →
+      ((f i' j' k' : Perm (Fin 11)).supportFinset.card ≠ 6 ∨
+       ((f i j k * f i' j' k' : A11) : Perm (Fin 11)).supportFinset.card ≠ 6 ∨
+       (((f i j k) ^ 2 * f i' j' k' : A11) : Perm (Fin 11)).supportFinset.card ≠ 6) := by
   decide
 
 private theorem ne_one_and_mul_ne_one_of_not_mem_zpowers {y1 y2 : A11}
@@ -258,7 +258,7 @@ private theorem ne_one_and_mul_ne_one_of_not_mem_zpowers {y1 y2 : A11}
 
 private theorem standard_subgroup_bound :
     ∀ Y : Subgroup A11, Y ≤ Subgroup.closure ({s0, a0, c0} : Set A11) →
-      (∀ y ∈ Y, y ≠ 1 → (y : Perm (Fin 11)).support.card = 6) → Nat.card ↥Y ≤ 3 := by
+      (∀ y ∈ Y, y ≠ 1 → (y : Perm (Fin 11)).supportFinset.card = 6) → Nat.card ↥Y ≤ 3 := by
   intro Y hYle hYsupp
   by_contra hle
   have hdvd : Nat.card ↥Y ∣ 27 := by
@@ -289,23 +289,23 @@ private theorem standard_subgroup_bound :
     have hcardle : Nat.card ↥Y ≤ Nat.card ↥(Subgroup.zpowers y1) :=
       Nat.card_le_card_of_injective (Subgroup.inclusion hleY) (Subgroup.inclusion_injective hleY)
     omega
-  obtain ⟨y2, hy2Y, hy2not⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
-  have hy1supp : ((y1 : A11) : Perm (Fin 11)).support.card = 6 := hYsupp y1 hy1Y hy1ne
+  obtain ⟨y2, hy2Y, hy2not⟩ := not_le_iff_exists_mem_notMem.mp hnotle
+  have hy1supp : ((y1 : A11) : Perm (Fin 11)).supportFinset.card = 6 := hYsupp y1 hy1Y hy1ne
   obtain ⟨i, j, k, hijk⟩ := (mem_closure_iff_fin y1).mp hy1J
   obtain ⟨i', j', k', hi'j'k'⟩ := (mem_closure_iff_fin y2).mp (hYle hy2Y)
-  have hpre : ((f i j k : A11) : Perm (Fin 11)).support.card = 6 := by
+  have hpre : ((f i j k : A11) : Perm (Fin 11)).supportFinset.card = 6 := by
     rw [show f i j k = y1 from hijk.symm]
     exact hy1supp
   have hcheck := support_triple_check i j k i' j' k' hpre
   obtain ⟨hy2ne, hy12ne, hy1sq2ne⟩ :=
     ne_one_and_mul_ne_one_of_not_mem_zpowers hy2not
-  have h2supp : ((f i' j' k' : A11) : Perm (Fin 11)).support.card = 6 := by
+  have h2supp : ((f i' j' k' : A11) : Perm (Fin 11)).supportFinset.card = 6 := by
     rw [show f i' j' k' = y2 from hi'j'k'.symm]
     exact hYsupp y2 hy2Y hy2ne
-  have h12supp : ((f i j k * f i' j' k' : A11) : Perm (Fin 11)).support.card = 6 := by
+  have h12supp : ((f i j k * f i' j' k' : A11) : Perm (Fin 11)).supportFinset.card = 6 := by
     rw [show f i j k = y1 from hijk.symm, show f i' j' k' = y2 from hi'j'k'.symm]
     exact hYsupp (y1 * y2) (Y.mul_mem hy1Y hy2Y) hy12ne
-  have h1sq2supp : (((f i j k) ^ 2 * f i' j' k' : A11) : Perm (Fin 11)).support.card = 6 := by
+  have h1sq2supp : (((f i j k) ^ 2 * f i' j' k' : A11) : Perm (Fin 11)).supportFinset.card = 6 := by
     rw [show f i j k = y1 from hijk.symm, show f i' j' k' = y2 from hi'j'k'.symm]
     exact hYsupp (y1 ^ 2 * y2) (Y.mul_mem (Y.pow_mem hy1Y 2) hy2Y) hy1sq2ne
   rcases hcheck with h | h | h
@@ -355,9 +355,9 @@ private theorem conj_mem_stab {g x : A11} (hg : g ∈ a11TwoSetStab 9 10)
   simpa [MulAut.conj_apply, inv_inv] using h
 
 private theorem card_support_conj_a11 (g x : A11) :
-    ((MulAut.conj g x : A11) : Perm (Fin 11)).support.card =
-      (x : Perm (Fin 11)).support.card := by
-  have h := Equiv.Perm.card_support_conj (σ := (g : Perm (Fin 11)))
+    ((MulAut.conj g x : A11) : Perm (Fin 11)).supportFinset.card =
+      (x : Perm (Fin 11)).supportFinset.card := by
+  have h := Equiv.Perm.card_supportFinset_conj (σ := (g : Perm (Fin 11)))
     (τ := (x : Perm (Fin 11)))
   simp [MulAut.conj_apply]
 
@@ -368,9 +368,9 @@ private theorem conj_c1c3_data {g σ c1 c3 : A11}
     (hc3 : c3 = MulAut.conj g⁻¹ c0) :
     c1 ∈ a11TwoSetStab 9 10 ∧ c3 ∈ a11TwoSetStab 9 10 ∧
     orderOf c1 = 3 ∧ orderOf c3 = 3 ∧
-    (c1 : Perm (Fin 11)).support.card = 3 ∧
-    (c3 : Perm (Fin 11)).support.card = 3 ∧
-    ((σ * c3 : A11) : Perm (Fin 11)).support.card = 9 ∧
+    (c1 : Perm (Fin 11)).supportFinset.card = 3 ∧
+    (c3 : Perm (Fin 11)).supportFinset.card = 3 ∧
+    ((σ * c3 : A11) : Perm (Fin 11)).supportFinset.card = 9 ∧
     Commute σ c1 ∧ Commute σ c3 ∧ Commute c1 c3 := by
   subst c1
   subst c3
@@ -384,16 +384,16 @@ private theorem conj_c1c3_data {g σ c1 c3 : A11}
   have hc3ord : orderOf (MulAut.conj g⁻¹ c0) = 3 := by
     rw [MulEquiv.orderOf_eq]
     exact c0_ord
-  have hc1supp : ((MulAut.conj g⁻¹ a0 : A11) : Perm (Fin 11)).support.card = 3 := by
+  have hc1supp : ((MulAut.conj g⁻¹ a0 : A11) : Perm (Fin 11)).supportFinset.card = 3 := by
     rw [card_support_conj_a11]
     decide
-  have hc3supp : ((MulAut.conj g⁻¹ c0 : A11) : Perm (Fin 11)).support.card = 3 := by
+  have hc3supp : ((MulAut.conj g⁻¹ c0 : A11) : Perm (Fin 11)).supportFinset.card = 3 := by
     rw [card_support_conj_a11]
     decide
   have hσc3 : σ * MulAut.conj g⁻¹ c0 = MulAut.conj g⁻¹ (s0 * c0) := by
     rw [hσeq, ← map_mul]
   have hσc3supp :
-      ((σ * MulAut.conj g⁻¹ c0 : A11) : Perm (Fin 11)).support.card = 9 := by
+      ((σ * MulAut.conj g⁻¹ c0 : A11) : Perm (Fin 11)).supportFinset.card = 9 := by
     rw [hσc3, card_support_conj_a11]
     decide
   have hcommσc1 : Commute σ (MulAut.conj g⁻¹ a0) := by
@@ -450,7 +450,7 @@ private theorem conj_subgroup_bound {g σ : A11}
         (MulAut.conj g⁻¹).toMonoidHom) :
     ∀ Y : Subgroup A11,
       Y ≤ Subgroup.closure ({σ, MulAut.conj g⁻¹ a0, MulAut.conj g⁻¹ c0} : Set A11) →
-      (∀ y ∈ Y, y ≠ 1 → (y : Perm (Fin 11)).support.card = 6) →
+      (∀ y ∈ Y, y ≠ 1 → (y : Perm (Fin 11)).supportFinset.card = 6) →
         Nat.card ↥Y ≤ 3 := by
   intro Y hY hYsupp
   let Y0 : Subgroup A11 := Y.comap (MulAut.conj g⁻¹).toMonoidHom
@@ -464,7 +464,7 @@ private theorem conj_subgroup_bound {g σ : A11}
     obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp hφxJ
     have hyx : y = x := (MulAut.conj g⁻¹).injective hyeq
     rwa [hyx] at hy
-  have hY0supp : ∀ y ∈ Y0, y ≠ 1 → (y : Perm (Fin 11)).support.card = 6 := by
+  have hY0supp : ∀ y ∈ Y0, y ≠ 1 → (y : Perm (Fin 11)).supportFinset.card = 6 := by
     intro y hy hyne
     have hφyY : MulAut.conj g⁻¹ y ∈ Y := hy
     have hφy_ne : MulAut.conj g⁻¹ y ≠ 1 := by
@@ -533,18 +533,18 @@ private theorem conj_v_data {g σ v1 v2 c1 c3 : A11}
 
 theorem exists_fourGroup_of_card_support_eq_six {σ : alternatingGroup (Fin 11)}
     (hσS : σ ∈ a11TwoSetStab 9 10) (hσ : orderOf σ = 3)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 6) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 6) :
     ∃ c₁ c₃ v₁ v₂ : alternatingGroup (Fin 11),
       c₁ ∈ a11TwoSetStab 9 10 ∧ c₃ ∈ a11TwoSetStab 9 10 ∧
       orderOf c₁ = 3 ∧ orderOf c₃ = 3 ∧
-      (c₁ : Equiv.Perm (Fin 11)).support.card = 3 ∧
-      (c₃ : Equiv.Perm (Fin 11)).support.card = 3 ∧
-      ((σ * c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9 ∧
+      (c₁ : Equiv.Perm (Fin 11)).supportFinset.card = 3 ∧
+      (c₃ : Equiv.Perm (Fin 11)).supportFinset.card = 3 ∧
+      ((σ * c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9 ∧
       Commute σ c₁ ∧ Commute σ c₃ ∧ Commute c₁ c₃ ∧
       Nat.card ↥(Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11)))) = 27 ∧
       (∀ Y : Subgroup (alternatingGroup (Fin 11)),
         Y ≤ Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11))) →
-        (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).support.card = 6) → Nat.card ↥Y ≤ 3) ∧
+        (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).supportFinset.card = 6) → Nat.card ↥Y ≤ 3) ∧
       v₁ ∈ a11TwoSetStab 9 10 ⊓ Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))) ∧
       v₂ ∈ a11TwoSetStab 9 10 ⊓ Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))) ∧
       v₁ * c₁ * v₁⁻¹ = c₁ ∧ v₁ * c₃ * v₁⁻¹ = c₃⁻¹ ∧

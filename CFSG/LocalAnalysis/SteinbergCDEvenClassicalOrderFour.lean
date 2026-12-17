@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergCDEvenOrderFourTools
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem exists_orderOf_eq_four_statedSp (h2 : (2 : k) = 0) (hr : 2 ≤ r) :
     simp only [GeneralLinearGroup.coe_scalar, hg2, fromBlocks_apply₁₂] at h1
     rw [spX_apply h01] at h1
     simp at h1
-  exact ⟨g, orderOf_eq_four hg4 fun h => hnot (h ▸ one_mem _), orderOf_mk_eq_four hg4 hnot⟩
+  exact ⟨g, OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hg4 fun h => hnot (h ▸ one_mem _), orderOf_mk_eq_four hg4 hnot⟩
 
 end Symplectic
 
@@ -170,7 +172,7 @@ theorem exists_orderOf_eq_four_orthogonal [CharP k 2] [FiniteDimensional k V]
       (orthElementaryMap Q (P 1).e (P 2).f x) := fun x => by
     have h1 := LinearMap.congr_fun hg₁' (g₂ x)
     have h2' := LinearMap.congr_fun hg₂' x
-    simp only [LinearEquiv.coe_coe] at h1 h2'
+    simp only [LinearEquiv.coe_toLinearMap] at h1 h2'
     rw [mul_apply_eq_comp, h1, h2']
   have hg2 : ∀ x, (g ^ 2) x = orthElementaryMap Q (P 0).e (P 2).f x := fun x => by
     rw [pow_two, mul_apply_eq_comp, hg, hg, elementary_comp_sq h12 h13 h23]
@@ -196,7 +198,7 @@ theorem exists_orderOf_eq_four_orthogonal [CharP k 2] [FiniteDimensional k V]
     have h1 := (P 2).polar_ef
     rw [hf, polar_zero_right] at h1
     exact zero_ne_one h1
-  refine ⟨g, hE ▸ hgE, orderOf_eq_four hg4 hg2'⟩
+  refine ⟨g, hE ▸ hgE, OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hg4 hg2'⟩
 
 end Orthogonal
 

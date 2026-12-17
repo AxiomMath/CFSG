@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section165GapFinal
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -33,43 +34,6 @@ theorem mem_of_orderOf_two_of_odd_relIndex {G₁ M : Subgroup G} (hle : G₁ ≤
   have : q ⟨m, hm⟩ = 1 := orderOf_eq_one_iff.1 hone
   have hmem : (⟨m, hm⟩ : M) ∈ G₁.subgroupOf M := (QuotientGroup.eq_one_iff _).1 this
   exact hmem
-
-theorem isSolvable_normalizer_sylow [Finite G] (S : Sylow 2 G) :
-    Group.IsSolvable (normalizer ((S : Subgroup G) : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set M : Subgroup G := normalizer ((S : Subgroup G) : Set G) with hM
-  have hle : (S : Subgroup G) ≤ M := Subgroup.le_normalizer
-  have hnorm : ((S : Subgroup G).subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 le_rfl
-  have hp : IsPGroup 2 ↥((S : Subgroup G).subgroupOf M) :=
-    S.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
-  have hSsolv : Group.IsSolvable ↥((S : Subgroup G).subgroupOf M) := by
-    have hnil := hp.isNilpotent
-    exact inferInstance
-  have hqodd : Odd (Nat.card (M ⧸ (S : Subgroup G).subgroupOf M)) := by
-    rw [← Subgroup.index_eq_card]
-    have hcard : Nat.card M = ((S : Subgroup G).subgroupOf M).index *
-        Nat.card ↥((S : Subgroup G).subgroupOf M) := (Subgroup.index_mul_card _).symm
-    have hcardS : Nat.card ↥((S : Subgroup G).subgroupOf M) = Nat.card ↥(S : Subgroup G) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-    rw [hcardS, Sylow.card_eq_multiplicity] at hcard
-    by_contra hnodd
-    have h2 : 2 ∣ ((S : Subgroup G).subgroupOf M).index := by
-      rcases Nat.even_or_odd ((S : Subgroup G).subgroupOf M).index with h | h
-      · exact even_iff_two_dvd.1 h
-      · exact absurd h hnodd
-    have hdvd : 2 ^ ((Nat.card G).factorization 2 + 1) ∣ Nat.card M := by
-      rw [hcard, pow_succ, mul_comm (2 ^ (Nat.card G).factorization 2) 2]
-      rcases h2 with ⟨k, hk⟩
-      rw [hk]
-      exact ⟨k, by ring⟩
-    exact Nat.pow_succ_factorization_not_dvd (Nat.card_pos (α := G)).ne' Nat.prime_two
-      (hdvd.trans (Subgroup.card_subgroup_dvd_card M))
-  have hqsolv : Group.IsSolvable (M ⧸ (S : Subgroup G).subgroupOf M) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hqodd
-  exact Group.isSolvable_of_ker_le_range ((S : Subgroup G).subgroupOf M).subtype
-    (QuotientGroup.mk' ((S : Subgroup G).subgroupOf M)) (by
-      rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 theorem eq_top_of_zd
     [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)

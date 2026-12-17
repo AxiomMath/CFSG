@@ -15,6 +15,7 @@ meta import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData
 meta import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData3
 meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaLyData
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Data.List.Basic
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -72,9 +73,6 @@ open CFSG.KC.OpsLayK CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.AlphaLy CFSG.SectionRank.Native
   CFSG.RankThree.Asc83Table.Native
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.LQT.strictB y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def regsAfter (c : CFSG.KC.LQT.Lay) (prog : List Op) (R : List Nat) :
     List Nat :=
   prog.foldl (fun R o => R.set (Op.tgt o) (stepV c R o)) R
@@ -84,7 +82,7 @@ theorem runC_regsAfter (c : CFSG.KC.LQT.Lay) : ∀ (prog : List Op) (R : List Na
   | [], _, _ => rfl
   | o :: prog, R, k => by
     change CFSG.KC.LQT.strictB (stepV c R o) (fun v => runC c prog (R.set (Op.tgt o) v) k) = _
-    rw [strictB_eq']
+    rw [CFSG.KC.LQT.SecS.strictB_eq]
     exact runC_regsAfter c prog _ k
 
 theorem eqL_eq : ∀ {a b : List Nat}, eqL a b = true → a = b
@@ -117,20 +115,6 @@ theorem regsAfter_of_chunks {c : CFSG.KC.LQT.Lay} {prog : List Op} {k m : Nat}
   rw [← List.take_of_length_le hm]
   exact key m le_rfl
 
-theorem all_of_groups {α : Type} {p : α → Bool} {fs : List α} {k m : Nat}
-    (hm : fs.length ≤ m * k) (h : ∀ i < m, ((fs.drop (i * k)).take k).all p = true) :
-    fs.all p = true := by
-  have key : ∀ j ≤ m, (fs.take (j * k)).all p = true := by
-    intro j
-    induction j with
-    | zero => intro _; simp
-    | succ j ih =>
-      intro hj
-      rw [Nat.succ_mul, List.take_add, List.all_append, ih (by omega), h j (by omega)]
-      rfl
-  rw [← List.take_of_length_le hm]
-  exact key m le_rfl
-
 theorem mcertL_of_snaps {c : CFSG.KC.LQT.Lay} {A B : Nat} {C : MCert} {S : Nat → List Nat}
     {k m kf mf : Nat} (hprog : progOK C.nregs C.prog = true)
     (h0 : eqL (S 0) (initR c A B C.nregs) = true) (hm : C.prog.length ≤ m * k)
@@ -139,13 +123,10 @@ theorem mcertL_of_snaps {c : CFSG.KC.LQT.Lay} {A B : Nat} {C : MCert} {S : Nat �
     mcertL c A B C = true := by
   unfold mcertL
   rw [hprog, Bool.true_and, runC_regsAfter, ← eqL_eq h0, regsAfter_of_chunks hm hch]
-  exact all_of_groups hmf hf
+  exact CFSG.all_of_groups hmf hf
 
 @[expose] noncomputable def fa31 (i : Nat) : Bool :=
   factsL lay (initR lay A B 2) 2 ly_31_claims.baseFacts 1 i
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem evalWL_onto (c : CFSG.KC.LQT.Lay) (R : List Nat) :
     ∀ w : Word, evalWL c R w = evalOnto c R w c.ONE
@@ -153,13 +134,8 @@ theorem evalWL_onto (c : CFSG.KC.LQT.Lay) (R : List Nat) :
   | (r, e) :: w => by
     have ih := evalWL_onto c R w
     unfold evalOnto at ih ⊢
-    rw [List.foldr_cons, strictN_eq', ← ih]
+    rw [List.foldr_cons, CFSG.KS.Ord.strictN_eqO, ← ih]
     rfl
-
-theorem evalOnto_app (c : CFSG.KC.LQT.Lay) (R : List Nat) (u w : Word) (X : Nat) :
-    evalOnto c R (u ++ w) X = evalOnto c R u (evalOnto c R w X) := by
-  unfold evalOnto
-  rw [List.foldr_append]
 
 theorem factL_eq_segs {c : CFSG.KC.LQT.Lay} {R : List Nat} {n : Nat} {u w : Word} {k m : Nat}
     {W : Nat → Nat} (hok : (wordOK n u && wordOK n w) = true) (hlen : w.length ≤ m * k)
@@ -178,7 +154,7 @@ theorem factL_eq_segs {c : CFSG.KC.LQT.Lay} {R : List Nat} {n : Nat} {u w : Word
       have e : w.drop ((m - (j + 1)) * k) =
           (w.drop ((m - (j + 1)) * k)).take k ++ w.drop ((m - j) * k) := by
         rw [← hi, Nat.succ_mul, ← List.drop_drop, List.take_append_drop]
-      rw [e, evalOnto_app, ih (by omega)]
+      rw [e, CFSG.KC.OpsLayK.evalOnto_append, ih (by omega)]
       have := hs (m - (j + 1)) (by omega)
       unfold wsegL at this
       rw [hi] at this

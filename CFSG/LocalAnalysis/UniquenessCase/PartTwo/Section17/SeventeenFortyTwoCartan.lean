@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 public import CFSG.GroupTheory.CartanComplement
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -47,7 +48,7 @@ theorem oinf_le_normalizer_inf_sylow {D : Data G} {L : Subgroup G} (hL : L ∈ c
       group
     have hmem : (⟨a * b * a⁻¹ * b⁻¹, hmemL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L :=
       (QuotientGroup.eq_one_iff _).mp h1
-    exact (CFSG.mem_openPCoreOf_iff (⟨a * b * a⁻¹ * b⁻¹, hmemL⟩ : ↥L)).2 hmem
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨a * b * a⁻¹ * b⁻¹, hmemL⟩ : ↥L)).2 hmem
   intro z hz
   rw [Subgroup.mem_normalizer_iff]
   intro w

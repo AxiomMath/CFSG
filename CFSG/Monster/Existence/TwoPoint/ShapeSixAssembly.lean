@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Existence.TwoPoint.ShapeSixMain
 public import CFSG.Monster.Existence.TwoPoint.ShapeSixLift
 public import CFSG.Monster.Existence.TwoPoint.ShapeSixPair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.Monster.Existence
 open CFSG.Monster.GMS CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Blueprint.NativeSporadic
   CFSG.Monster.Generated CFSG.Monster.Griess CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
 open scoped commutatorElement
-
-theorem shapeSix_tGriess_ne_one : tGriess ≠ 1 := by
-  intro h
-  have := orderOf_tGriess
-  rw [h, orderOf_one] at this
-  norm_num at this
 
 theorem shapeSix_sq_ne_one
     (hG : Gmat = AutO) (hT3 : BabyTableIII) {b z u : MGriess}
@@ -46,7 +41,7 @@ theorem shapeSix_sq_ne_one
     rw [hπs] at h'
     exact hne1 h'
   have hs2 : orderOf ((x * y : cent tGriess) : MGriess) = 2 :=
-    orderOf_eq_two_of_mul_self hs hs1
+    orderOf_eq_two' hs hs1
   have hcov := isBabyCover_natCover hG
   have hφs : coverMap (natCover hG) ((x * y : cent tGriess) : MGriess) = phiShat (c * e) := by
     rw [coverMap_apply (x * y).2, natCover_apply, hπs]
@@ -59,7 +54,7 @@ theorem shapeSix_sq_ne_one
       _ = (c * c) * (e * e) := by group
       _ = 1 := by rw [hcc, hee, one_mul]
   have hcent : Nat.card ↥(Subgroup.centralizer ({phiShat (c * e)} : Set B)) = babyCentOrder 3 := by
-    have h1 := @map_centralizer_singleton Shat B _ Units.instGroup phiShat (c * e)
+    have h1 := @Walter.map_centralizer_singleton_mulEquiv Shat B _ Units.instGroup phiShat (c * e)
     have h2 : Nat.card ↥(Subgroup.centralizer ({phiShat (c * e)} : Set B)) =
         Nat.card ↥(Subgroup.centralizer ({c * e} : Set Shat)) := by
       rw [← h1]
@@ -133,13 +128,9 @@ theorem exists_shapeSix_of_pair
     refine (orderOf_eq_prime_pow (p := 2) (n := 1) ?_ ?_ :
       orderOf ((x : MGriess) * y) = 2 ^ (1 + 1))
     · rw [pow_one, h4]
-      exact shapeSix_tGriess_ne_one
+      exact tGriess_ne_one
     · rw [show 2 ^ (1 + 1) = 2 * 2 from rfl, pow_mul, h4, sq, tGriess_mul_self]
   exact exists_base_rep_fourB hxconj hmem hshape
-
-theorem shapeSix_commutator_le {H : Type*} [Group H] (R : Subgroup H) : ⁅R, R⁆ ≤ R :=
-  Subgroup.commutator_le.2 fun _ hg _ hh =>
-    R.mul_mem (R.mul_mem (R.mul_mem hg hh) (R.inv_mem hg)) (R.inv_mem hh)
 
 theorem exists_shapeSix_of_product_data
     (hcard : Nat.card MGriess = CFSG.Open.monsterOrder)
@@ -156,7 +147,7 @@ theorem exists_shapeSix_of_product_data
       Nonempty (↥F' ≃* ↥(adjointGroup Tag.F4 (ZMod 2)))) :
     ∃ y, y ∈ tableVIISet tGriess xGriess tGriess .four_B ∧
       TwoPointShape (cent2 tGriess y) 6 := by
-  have hFC : F ≤ C := hF ▸ (shapeSix_commutator_le R).trans hRC
+  have hFC : F ≤ C := hF ▸ (Subgroup.commutator_le_self R).trans hRC
   have hRcard : Nat.card ↥R = 4 * Nat.card ↥F := by
     have h1 : Nat.card ↥(R.subgroupOf C) * (R.subgroupOf C).index = Nat.card ↥C :=
       Subgroup.card_mul_index _

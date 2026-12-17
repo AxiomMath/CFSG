@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512H
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515C
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -15,81 +17,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.O
 variable {X : Type} [Group X] [Finite X]
 
 section CentreLemmas
-
-theorem not_dvd_centre_barO2_of_row1512_aux0 {P : Type*} [Group P]
-    (h : commutator (P ⧸ Subgroup.center P) = ⊤) :
-    Subgroup.center (P ⧸ Subgroup.center P) = ⊥ := by
-  set Z := Subgroup.center P with hZ
-  set π : P →* P ⧸ Z := QuotientGroup.mk' Z with hπ
-  set N : Subgroup P := (Subgroup.center (P ⧸ Z)).comap π with hN
-  have hNZ : ⁅N, (⊤ : Subgroup P)⁆ ≤ Z := by
-    rw [Subgroup.commutator_le]
-    intro n hn g _
-    rw [← QuotientGroup.ker_mk' Z, MonoidHom.mem_ker, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact ((Subgroup.mem_center_iff.1 hn) (π g)).symm
-  have h1 : ⁅⁅N, (⊤ : Subgroup P)⁆, (⊤ : Subgroup P)⁆ = ⊥ := by
-    refine le_bot_iff.1 ((Subgroup.commutator_mono hNZ le_rfl).trans ?_)
-    exact (Subgroup.commutator_eq_bot_iff_le_centralizer.2 (by
-      rw [Subgroup.coe_top, Subgroup.centralizer_univ])).le
-  have h2 : ⁅⁅(⊤ : Subgroup P), (⊤ : Subgroup P)⁆, N⁆ = ⊥ :=
-    Subgroup.commutator_commutator_eq_bot_of_rotate
-      (by rw [Subgroup.commutator_comm (⊤ : Subgroup P) N]; exact h1) h1
-  have hcomm : ∀ c ∈ commutator P, ∀ x ∈ N, c * x = x * c := by
-    intro c hc x hx
-    have := (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h2) hc
-    exact ((Subgroup.mem_centralizer_iff.1 this) x hx).symm
-  have hdec : ∀ y : P, ∃ c ∈ commutator P, ∃ z ∈ Z, y = c * z := by
-    intro y
-    have hmem : π y ∈ (commutator P).map π := by
-      have : (commutator P).map π = commutator (P ⧸ Z) := by
-        rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective π
-          (QuotientGroup.mk'_surjective Z), ← _root_.commutator_def]
-      rw [this, h]
-      exact Subgroup.mem_top _
-    obtain ⟨c, hc, hcy⟩ := hmem
-    have h3 : π (c⁻¹ * y) = 1 := by rw [map_mul, map_inv, hcy, inv_mul_cancel]
-    exact ⟨c, hc, c⁻¹ * y, (QuotientGroup.eq_one_iff _).1 h3, by group⟩
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective g
-  have hxN : x ∈ N := hg
-  have hxZ : x ∈ Z := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨c, hc, z, hz, rfl⟩ := hdec y
-    calc c * z * x = c * (z * x) := mul_assoc _ _ _
-      _ = c * (x * z) := by rw [(Subgroup.mem_center_iff.1 hz) x]
-      _ = (c * x) * z := (mul_assoc _ _ _).symm
-      _ = (x * c) * z := by rw [hcomm c hc x hxN]
-      _ = x * (c * z) := mul_assoc _ _ _
-  exact (QuotientGroup.eq_one_iff x).2 hxZ
-
-theorem not_dvd_centre_barO2_of_row1512_aux1 {S : Type} [Group S] (hS : commutator S = ⊤)
-    {d : TauCeti.ValidLieTypeIndex} (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) :
-    Subgroup.center S = ⊥ := by
-  have : Group.IsPerfect S := ⟨hS⟩
-  have : Group.IsPerfect (TauCeti.CFSGIndex.lie d).Group :=
-    Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have hG : commutator (TauCeti.CFSGIndex.lie d).Group = ⊤ := Group.IsPerfect.commutator_eq_top
-  have hc : Subgroup.center (TauCeti.CFSGIndex.lie d).Group = ⊥ :=
-    not_dvd_centre_barO2_of_row1512_aux0
-      (P := ↥(commutator ↥(TauCeti.fixedSubgroup d.steinberg))) hG
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center (TauCeti.CFSGIndex.lie d).Group := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨s, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz s]
-  rw [hc, Subgroup.mem_bot] at hz'
-  exact e.injective (by simpa using hz')
-
-theorem not_dvd_centre_barO2_of_row1512_aux2 {S : Type} [Group S] (hS : commutator S = ⊤)
-    {d : TauCeti.ValidLieTypeIndex} (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) :
-    Nonempty ((S ⧸ Subgroup.center S) ≃* (TauCeti.CFSGIndex.lie d).Group) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq (not_dvd_centre_barO2_of_row1512_aux1 hS e)).trans
-    (QuotientGroup.quotientBot.trans e)⟩
 
 theorem not_dvd_centre_barO2_of_row1512_aux3 (hKSMAlt : KSMAlt) {K : Type} [Group K] [Finite K]
     (hK : CFSG.Open.IsQuasisimple K) (hodd : Odd (Nat.card (Subgroup.center K))) {n : ℕ}
@@ -103,13 +30,6 @@ theorem not_dvd_centre_barO2_of_row1512_aux3 (hKSMAlt : KSMAlt) {K : Type} [Grou
   · have h1 := h8 (by omega)
     rw [h1] at hpz
     exact hp.one_lt.ne' (Nat.dvd_one.1 hpz)
-
-theorem not_dvd_centre_barO2_of_row1512_aux4 {S : Type} [Group S] (hS : commutator S = ⊤)
-    {f : TauCeti.PrimePower → TauCeti.LieTypeIndex} {c : ℕ → Prop} (h : IsLieIdxOver S f c) :
-    ∃ (Q : TauCeti.PrimePower) (d : TauCeti.ValidLieTypeIndex), Q.p = 2 ∧ c Q.card ∧ d.1 = f Q ∧
-      Nonempty ((S ⧸ Subgroup.center S) ≃* (TauCeti.CFSGIndex.lie d).Group) := by
-  obtain ⟨Q, hQ2, hc, d, hd, ⟨e⟩⟩ := h
-  exact ⟨Q, d, hQ2, hc, hd, not_dvd_centre_barO2_of_row1512_aux2 hS e⟩
 
 theorem not_dvd_centre_barO2_of_row1512_aux5 {S : Type} [Group S] {n : ℕ} (hn : 2 ≤ n)
     (e : S ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 n)) :
@@ -134,7 +54,7 @@ theorem not_dvd_centre_barO2_of_row1512_aux5 {S : Type} [Group S] {n : ℕ} (hn 
     · omega
     · omega
     · omega
-  obtain ⟨-, K, hF, hfin, hK, ⟨eK⟩⟩ := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv
+  obtain ⟨-, K, hF, hfin, hK, ⟨eK⟩⟩ := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.A 2 Q, hv⟩).Group)
   exact ⟨⟨_, hv⟩, Q, rfl, rfl, rfl, ⟨eP.trans
     ((CFSG.ClassicalModels.statedLinearModelEquivGaloisPSL K 3 2 n (by omega) hK).symm.trans
@@ -158,7 +78,7 @@ theorem not_dvd_centre_barO2_of_row1512_aux6 {S : Type} [Group S]
       TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
     refine ⟨⟨le_rfl, fun _ => by omega⟩, ?_⟩
     rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> omega
-  obtain ⟨-, K, hF, hfin, hK, ⟨eK⟩⟩ := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv
+  obtain ⟨-, K, hF, hfin, hK, ⟨eK⟩⟩ := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group)
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = Fintype.card (ZMod 7) := by
@@ -209,7 +129,7 @@ theorem not_dvd_centre_barO2_of_row1512 (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4) (hKS
       IsLieIdxOver ↥Ls f c → (∀ Q : TauCeti.PrimePower, Q.p = 2 → c Q.card → In1512 (f Q)) →
       (∀ Q Q' : TauCeti.PrimePower, f Q ≠ .twistedA 4 Q') →
       ¬ p ∣ Nat.card (Subgroup.center ↥(barO2 L)) := fun h hin hne => by
-    obtain ⟨Q, d, hQ2, hc, hd, e⟩ := not_dvd_centre_barO2_of_row1512_aux4 hS h
+    obtain ⟨Q, d, hQ2, hc, hd, e⟩ := centre_barO2_eq_bot_of_pRank_three_aux_over hS h
     exact lie (by rw [hd]; exact hin Q hQ2 hc) (fun Q' h' => (hne Q Q' (hd.symm.trans h')).elim) e
   rcases hlist with h | h | h | h | h | h | h | h | h | h | h | h | h | h
   · exact alt (by norm_num) h.2.2
@@ -217,7 +137,7 @@ theorem not_dvd_centre_barO2_of_row1512 (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4) (hKS
   · exact altS (by norm_num) h
   · rcases h with h | ⟨-, d, ⟨q, hq3, hd⟩, ⟨e⟩⟩
     · exact lieIdx h (fun Q hQ _ => hQ) (fun Q Q' h' => by cases h')
-    · obtain ⟨e'⟩ := not_dvd_centre_barO2_of_row1512_aux2 hS e
+    · obtain ⟨e'⟩ := centre_barO2_eq_bot_of_pRank_three_aux_quotEquiv hS e
       have h1 := hKSMOdd.2 ↥(barO2 L) hK d ⟨q, hq3, hd⟩ ⟨eQ.trans e'⟩ hodd
       rw [h1]
       exact fun h => hp.one_lt.ne' (Nat.dvd_one.1 h)
@@ -242,7 +162,7 @@ theorem not_dvd_centre_barO2_of_row1512 (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4) (hKS
   · exact lieIdx h (fun Q _ hc => hc) (fun Q Q' h' => by cases h')
   · exact lieIdx h (fun Q _ hc => hc) (fun Q Q' h' => by cases h')
   · exact lieIdx h (fun Q _ hc => hc) (fun Q Q' h' => by cases h')
-  · obtain ⟨Q, d, hQ2, hc, hd, e⟩ := not_dvd_centre_barO2_of_row1512_aux4 hS h
+  · obtain ⟨Q, d, hQ2, hc, hd, e⟩ := centre_barO2_eq_bot_of_pRank_three_aux_over hS h
     exact lie (by rw [hd]; exact hc) (fun Q' _ => hU5 h) e
 
 theorem outTwoGroup_of_isAltSixCoverThree (hKOut : KOut) {S : Type} [Group S] [Finite S]

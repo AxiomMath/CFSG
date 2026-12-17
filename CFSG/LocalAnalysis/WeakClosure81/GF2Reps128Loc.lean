@@ -15,24 +15,6 @@ theorem dMinDeg_le_dMinDeg_map {G G' : Type} [Group G] [Group G'] [Finite G'] (f
   have : Nontrivial ↥(X.map f) := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
   exact CFSG.LocalAnalysis.UniquenessCase.UC22.dMinDeg_le_of_surjective (f.subgroupMap X) (f.subgroupMap_surjective X)
 
-theorem not_commute_of_isQuasisimple {G : Type*} [Group G] {K : Subgroup G}
-    (hK : CFSG.Open.IsQuasisimple ↥K) : ¬ ∀ a ∈ K, ∀ b ∈ K, a * b = b * a := by
-  intro h
-  have hc : Subgroup.center ↥K = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (h _ y.2 _ x.2)
-  obtain ⟨a, b, hab⟩ := hK.2.toNontrivial.exists_pair_ne
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b =>
-      rw [QuotientGroup.eq, hc]
-      trivial
-
 variable {V : Type} [CommGroup V] [Finite V]
 
 theorem dMinDeg_le_rk_of_not_le_fixV (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}

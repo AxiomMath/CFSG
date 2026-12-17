@@ -68,7 +68,7 @@ theorem inf_centralizer_eq_bot_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h
     intro y
     rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp
       (Subgroup.le_normalizer ht) y, Subgroup.mem_normalizer_iff.mp h2 y]
-  apply inf_omegaOneCenter_ne_bot_of_normal h.sylow.1 inf_le_left hN hne
+  apply A5.exists_omegaOneCenter_of_normal h.sylow.1 inf_le_left hN hne
   rw [eq_bot_iff, ← h.omegaOneCenter_inf_centralizer_eq_bot_F4 h331 h432 h615]
   rintro x ⟨⟨-, hxC⟩, hxZ⟩
   exact ⟨hxZ, hxC⟩
@@ -94,7 +94,7 @@ theorem eq_commutator_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : 
     apply h.module.2.2
     have hJO : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← h.centralizer_eq]
-      exact le_inf (GammaExtra.thompsonJ_le fun A hA => hA.1) (hJV.trans inf_le_right)
+      exact le_inf (Setup.Campbell.thompsonJ_le_of_forall fun A hA => hA.1) (hJV.trans inf_le_right)
     have hLO : L ≤ pCoreOf 2 (L ⊔ T) := by
       have h1 : ⁅L, thompsonJ T⁆ ≤ pCoreOf 2 (L ⊔ T) :=
         (Subgroup.commutator_mono le_rfl hJO).trans

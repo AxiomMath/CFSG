@@ -26,8 +26,8 @@ theorem glaPComponent_eq_of_glaPLayer {p : ℕ} {X L : Subgroup G}
   have hmap : S.map (barX p X L).subtype = barX p X K :=
     Subgroup.map_subgroupOf_eq_of_le hbar
   have hsub : IsSubnormal S ⊤ := by
-    have h := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_comap' (barX p X L).subtype
-      (isSubnormal_of_le_of_le hK.2.2.1.2.1 hbar le_top)
+    have h := IsSubnormal.comap (barX p X L).subtype
+      (Quasithin.A3.subnormal_of_le_of_le hK.2.2.1.2.1 hbar le_top)
     rwa [show (barX p X L).comap (barX p X L).subtype = ⊤ from by ext; simp] at h
   have : Group.IsPerfect ↥(barX p X K) :=
     Subgroup.isPerfect_iff.mpr (barX_perfect_of_glaPComponent hK)

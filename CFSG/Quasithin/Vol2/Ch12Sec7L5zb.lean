@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5za
 public import CFSG.Quasithin.Background.C124AsmPre
 public import CFSG.Quasithin.Background.B1More13A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,13 +29,6 @@ theorem odd_index_map {A B : Type*} [Group A] [Group B] (f : A →* B) {K : Subg
       exact ⟨a, ha, congrArg Subtype.val he⟩
   rw [e]
   exact Odd.of_dvd_nat hK (Subgroup.index_map_dvd _ f.rangeRestrict_surjective)
-
-theorem map_map_conj {A B : Type*} [Group A] [Group B] (f : A →* B) (K : Subgroup A) (h : A) :
-    (K.map (MulAut.conj h).toMonoidHom).map f = (K.map f).map (MulAut.conj (f h)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
 
 namespace MulHyp
 
@@ -75,7 +72,7 @@ theorem exists_cComp_map_eq (hM : MulHyp ρ.range Δ₀ Δ)
     have h2 := A3.subnormal_comap ρ h1
     have h3 := A3.subnormal_inf_right h2 (Subgroup.le_comap_map ρ L')
     rw [inf_comm] at h3
-    exact A3.subnormal_trans h3 (subnormal_of_mem_cComp hL')
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' h3 (subnormal_of_mem_cComp hL')
   have hmap0 : L₀.map ρ = G₁ := by
     refine le_antisymm ((Subgroup.map_mono inf_le_right).trans (Subgroup.map_comap_le _ _))
       fun g hg => ?_
@@ -107,11 +104,11 @@ theorem le_ncard_conj (hM : MulHyp ρ.range Δ₀ Δ) {L' : Subgroup A} {i : Fin
     intro j
     obtain ⟨g, hg, -, hgG⟩ := hM.exists_conj i j
     obtain ⟨h, rfl⟩ := hg
-    exact ⟨h, by rw [map_map_conj, hL, hgG]⟩
+    exact ⟨h, by rw [Timmesfeld.RankOne.map_map_conj, hL, hgG]⟩
   choose hh hhh using hconj
   have hmemc : ∀ j, (L'.map (MulAut.conj (hh j)).toMonoidHom).map f ∈
       conjSubgroupsBy f.range (L'.map f) := fun j =>
-    ⟨f (hh j), ⟨hh j, rfl⟩, map_map_conj f L' (hh j)⟩
+    ⟨f (hh j), ⟨hh j, rfl⟩, Timmesfeld.RankOne.map_map_conj f L' (hh j)⟩
   have hinj : Function.Injective fun j : Fin n =>
       (⟨_, hmemc j⟩ : ↥(conjSubgroupsBy f.range (L'.map f))) := by
     intro j k hjk
@@ -140,7 +137,7 @@ include s
 
 theorem H_le_N (h1222 : Stmt12_2_2) :
     H714 T L V z ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-  (s.H_le_Gz h1222).trans (centralizer_le_normalizer_zpowers z)
+  (s.H_le_Gz h1222).trans (ggCentralizer_le_normalizer_zpowers z)
 
 omit [Finite G] s in
 theorem T_le_H : T ≤ H714 T L V z := le_sup_right.trans le_sup_right
@@ -302,7 +299,7 @@ theorem Hs_eq_top
   have hV : ∀ v : ↥(Ut T L V z), v ^ 2 = 1 := fun v =>
     Subtype.ext ((s.elemAbelian_Ut h1222).2 _ v.2)
   let _ : Module (ZMod 2) (Additive ↥(Ut T L V z)) :=
-    AddCommGroup.zmodModule (n := 2) (two_nsmul_eq_zero hV)
+    AddCommGroup.zmodModule (n := 2) (burnsideB4h_two_smul hV)
   obtain ⟨n, hn, Δ, h0, hM⟩ := s.exists_mulHyp h1222 hU
   rw [← s.range_rho h1222] at hM
   have h2 := s.card_le_two h1222 h37 h38 h39 hM hn

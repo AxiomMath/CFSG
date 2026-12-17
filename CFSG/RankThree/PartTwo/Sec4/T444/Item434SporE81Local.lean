@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Check
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Gen
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -37,10 +38,6 @@ theorem wordPerm_mem {n : ℕ} {gs : Array (Array ℕ)} {S : Subgroup (Equiv.Per
     obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hx
     exact hS l (hw l hl)
 
-theorem getElem!_map' {α β : Type*} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β)
-    {k : ℕ} (hk : k < A.size) : (A.map f)[k]! = f A[k]! := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_map, getElem!_pos A k hk]
-
 theorem letters_of_all {ws : Array (List ℕ)} {m : ℕ}
     (h : ws.all (fun w => w.all fun l => decide (l < m)) = true) :
     ∀ k < ws.size, ∀ l ∈ ws[k]!, l < m := by
@@ -53,7 +50,7 @@ theorem letters_of_all {ws : Array (List ℕ)} {m : ℕ}
 theorem mapWord_rep {n : ℕ} {gs : Array (Array ℕ)} (hv : ∀ l < gs.size, validA n gs[l]! = true)
     {ws : Array (List ℕ)} (hw : ∀ k < ws.size, ∀ l ∈ ws[k]!, l < gs.size) {k : ℕ}
     (hk : k < ws.size) : Rep n (ws.map (posWord n gs))[k]! (wordPerm n gs ws[k]!) := by
-  rw [getElem!_map' ws _ hk]
+  rw [getElem!_map_arr ws _ hk]
   exact rep_posWord hv _ (hw k hk)
 
 theorem dPair_facts {n : ℕ} {qg : Array (Array ℕ)}

@@ -68,7 +68,7 @@ theorem normalizer_le_of_stronglyEmbedded {G : Type*} [Group G] [Finite G] {M U 
     (hM : fusionStronglyEmbedded M) (hU : IsPGroup 2 U) (hU1 : U ≠ ⊥) (hUM : U ≤ M) :
     normalizer (U : Set G) ≤ M := by
   intro g hg
-  refine mem_of_le_inf_conjugate hM hU hU1 fun u hu => ⟨hUM hu, mem_conjugate_iff.2 ?_⟩
+  refine mem_of_le_inf_conjugate hM hU hU1 fun u hu => ⟨hUM hu, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
   exact hUM ((mem_normalizer_iff.1 hg u).1 hu)
 
 theorem relIndex_eq_card_of_complement {G : Type*} [Group G] {U T B : Subgroup G}
@@ -130,15 +130,15 @@ theorem benderData_psl2 {n : ℕ} (hcard : Nat.card k = 2 ^ n) :
     have : MulAction.IsPreprimitive (PSL2MatrixGroup k) (ℙ k (Fin 2 → k)) :=
       MulAction.isPreprimitive_of_is_two_pretransitive (psl2_projectiveLine_two_pretransitive k)
     have : Nontrivial (ℙ k (Fin 2 → k)) :=
-      ⟨⟨_, _, LinearModel.infinity_ne_zero (K := k)⟩⟩
+      ⟨⟨_, _, QuasithinUnique.Setup.SL2Modules.infinity_ne_zero (k := k)⟩⟩
     exact MulAction.IsPreprimitive.isCoatom_stabilizer_of_isPreprimitive (PSL2MatrixGroup k)
       (psl2ProjectiveInfinity k)
   centralizer_isPGroup := by
-    have : CharP k 2 := LinearModel.charP_two_of_card hcard
+    have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
     exact fun g hg => CFSG.Walter.psl2_centralizer_isPGroup_of_charTwo hg
   sq_comm := fun u hu _ v hv => (LinearModel.rootGroup_commute hu hv).eq
   relIndex := by
-    have : CharP k 2 := LinearModel.charP_two_of_card hcard
+    have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
     rw [psl2_normalizer_rootGroup, relIndex_eq_card_of_complement psl2UpperUnipotent_le_borel
       LinearModel.torus_le_borel (LinearModel.torus_le_borel.trans
         (psl2_normalizer_rootGroup (k := k)).ge) LinearModel.rootGroup_inf_torus

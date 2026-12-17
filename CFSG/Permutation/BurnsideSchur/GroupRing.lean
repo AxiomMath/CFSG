@@ -47,7 +47,7 @@ theorem coeff_ofSet_pow_char (p : ℕ) [Fact p.Prime] [CharP R p] (S : Set C) (c
     charP_of_injective_ringHom (f := singleZeroRingHom)
       (fun a b h => by simpa using congrArg (fun x => x.coeff 0) h) p
   rw [ofSet, sum_pow_char, Set.ncard_eq_toFinset_card', ← Set.filter_mem_univ_eq_toFinset,
-    Finset.card_filter, Nat.cast_sum, coeff_sum, Finsupp.finsetSum_apply]
+    Finset.card_filter, Nat.cast_sum, coeff_sum, sum_apply]
   refine Fintype.sum_congr _ _ fun x => ?_
   by_cases hx : x ∈ S <;> by_cases hpx : p • x = c <;>
     simp [single_pow, hx, hpx, (Fact.out : p.Prime).ne_zero]

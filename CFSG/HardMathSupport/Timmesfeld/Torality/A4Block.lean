@@ -126,7 +126,7 @@ theorem mono_of_transv {G : Type*} [Group G] (ρ : G →* ModGL τ L) (hρ : Fun
   have hrel : (X l * Y (-m) * X l) * X l = Y (-m) * (X l * Y (-m) * X l) := by
     apply hρ
     have h1 := congrArg (rootSL2 τ L α) (WSL_mul_uSL_one (K := L))
-    rw [WSL_eq_uSL_vSL_uSL' (K := L)] at h1
+    rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL (L := L)] at h1
     simp only [map_mul, hRu, hRv, mul_one, mul_neg] at h1
     simp only [map_mul]
     exact h1
@@ -142,7 +142,7 @@ theorem mono_of_transv {G : Type*} [Group G] (ρ : G →* ModGL τ L) (hρ : Fun
       rw [hRv]
       congr 2
       simp [hc, hm_eq, hl0]
-    rw [map_mul, map_mul, e1, e2, rootWeylSL2, ← map_mul, ← map_mul, ← nSL_eq_uSL_vSL_uSL]
+    rw [map_mul, map_mul, e1, e2, rootWeylSL2, ← map_mul, ← map_mul, ← Seitz.G2Anisotropic.UnitaryEmbedding.nSL_eq_uvu]
   obtain ⟨h, hq⟩ := (exceptional_Lang_root_rank_one_torus_transport τ L hα).2.2.1 c
   refine ⟨by rw [hw]; exact h, ?_⟩
   have e : (⟨ρ (X 1 * Y (-1) * X 1), by rw [hw]; exact h⟩ : monomialSubgroup τ L) =
@@ -152,15 +152,6 @@ theorem mono_of_transv {G : Type*} [Group G] (ρ : G →* ModGL τ L) (hρ : Fun
 
 end Core
 
-
-theorem natCast_ne_zero_of_ringChar_ne {L : Type} [Field L] {p : ℕ} (hp : p.Prime)
-    (h : ringChar L ≠ p) : (p : L) ≠ 0 := by
-  intro h0
-  have h1 : ringChar L ∣ p := (CharP.cast_eq_zero_iff L (ringChar L) p).1 h0
-  rcases CharP.char_is_prime_or_zero L (ringChar L) with hq | hq
-  · exact h ((Nat.prime_dvd_prime_iff_eq hq hp).1 h1)
-  · rw [hq] at h1
-    exact absurd (Nat.eq_zero_of_zero_dvd h1) hp.ne_zero
 
 section Frame
 

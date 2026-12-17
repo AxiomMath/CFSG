@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.Bridge.RootStructQCore
 public import CFSG.Timmesfeld.Bridge.RootStructQOrbit
 public import CFSG.Timmesfeld.Bridge.RootStructQD
 public import CFSG.Timmesfeld.Bridge.RootStructUpper
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,12 +77,6 @@ theorem conj_mem_nCoreZ_of_commute [Finite G] (hclass : ∃ d₀ : G, D = {g | I
   conj_mem_nCoreZ hclass hD hd (by rw [hg.eq, mul_inv_cancel_right]; exact mem_rootSet_self hd)
     hx
 
-theorem not_commute_of_orderOf_mul_eq_four {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h4 : orderOf (x * y) = 4) : ¬ Commute x y := fun h => by
-  have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hx hy).1 h)
-  rw [h4] at this
-  norm_num at this
-
 theorem commute_mul_of_sq_eq {a b f : G} (ha : a * a = 1) (hb : b * b = 1) (hf : f * f = 1)
     (h : (a * f) ^ 2 = (b * f) ^ 2) : Commute f (b * a) := by
   have h1 : b * a * f * a * f = f * b * f := by
@@ -116,11 +112,11 @@ theorem exists_opposite_of_not_mem_rootSet (hclass : ∃ d₀ : G, D = {g | IsCo
         refine ⟨g⁻¹ * y * g, ⟨by simpa using conj_mem_of_isClass hclass g⁻¹ hy, ?_, ?_⟩,
           by group⟩
         · rwa [← Commute.conj_iff g, show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-        · rwa [← orderOf_conj_eq g,
+        · rwa [← Monster.GMS.orderOf_conj_aux g,
             show g * (d * (g⁻¹ * y * g)) * g⁻¹ = g * d * g⁻¹ * y by group]
       · rintro ⟨x, ⟨hx, hnx, hox⟩, rfl⟩
         refine ⟨conj_mem_of_isClass hclass g hx, by rwa [Commute.conj_iff], ?_⟩
-        rwa [show g * d * g⁻¹ * (g * x * g⁻¹) = g * (d * x) * g⁻¹ by group, orderOf_conj_eq]
+        rwa [show g * d * g⁻¹ * (g * x * g⁻¹) = g * (d * x) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     have hinj : Function.Injective (fun x => g * x * g⁻¹) := fun x y hxy => by simpa using hxy
     have heq : A (g * d * g⁻¹) = A d := Set.eq_of_subset_of_ncard_le hsub
       (by rw [himage, Set.ncard_image_of_injective _ hinj]) (Set.toFinite _)
@@ -193,7 +189,7 @@ theorem exists_mem_rootSet_sq_eq_left (hclass : ∃ d₀ : G, D = {g | IsConj d�
     have h4' : orderOf (s' * f) = 4 :=
       orderOf_mul_eq_four_of_mem_rootSet hD hs hf hs' (mem_rootSet_self hf) h4
     have hfs' : ¬ Commute f s' := fun h =>
-      not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hs'.1) hf2 h4' h.symm
+      Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hs'.1) hf2 h4' h.symm
     rw [mul_sq_eq_mul_sq_comm (hD.mul_self_eq_one hs'.1) hf2 h4']
     exact sq_mem_rootSet_of_mem_nCoreZ_two hclass hD hOD hd hf hfZ hs'.1 hs'Q hfs'
   have hinj : Set.InjOn (fun s' => (s' * f) ^ 2) (rootSet D s) := by
@@ -202,7 +198,7 @@ theorem exists_mem_rootSet_sq_eq_left (hclass : ∃ d₀ : G, D = {g | IsConj d�
     have hcomm := commute_mul_of_sq_eq (hD.mul_self_eq_one hs'.1) (hD.mul_self_eq_one hs''.1)
       hf2 heq
     have hmem : s'' * s' ∈ rootSet D s := hc s hs s'' hs'' s' hs' (Ne.symm hne)
-    exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hs) hf2 h4
+    exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hs) hf2 h4
       ((hmem.2 f hf).1 hcomm.symm)
   have hsub : (fun s' => (s' * f) ^ 2) '' rootSet D s ⊆ rootSet D d := by
     rintro _ ⟨s', hs', rfl⟩
@@ -315,7 +311,7 @@ theorem exists_mem_rootSet_sq_eq_right (hclass : ∃ d₀ : G, D = {g | IsConj d
     intro f' hf'
     have hf'Z := mem_nCoreZ_two_of_mem_rootSet hclass hD hc hOD hd hf hfZ hfd hf'
     have hf's : ¬ Commute f' s := fun h =>
-      not_commute_of_orderOf_mul_eq_four hs2 (hD.mul_self_eq_one hf'.1) (h4f f' hf') h.symm
+      Moufang.not_commute_of_orderOf_eq_four hs2 (hD.mul_self_eq_one hf'.1) (h4f f' hf') h.symm
     rw [mul_sq_eq_mul_sq_comm hs2 (hD.mul_self_eq_one hf'.1) (h4f f' hf')]
     exact sq_mem_rootSet_of_mem_nCoreZ_two hclass hD hOD hd hf'.1 hf'Z hs hsQ hf's
   have hinj : Set.InjOn (fun f' => (s * f') ^ 2) (rootSet D f) := by
@@ -327,7 +323,7 @@ theorem exists_mem_rootSet_sq_eq_right (hclass : ∃ d₀ : G, D = {g | IsConj d
     have hcomm := commute_mul_of_sq_eq (hD.mul_self_eq_one hf'.1) (hD.mul_self_eq_one hf''.1)
       hs2 heq
     have hmem : f'' * f' ∈ rootSet D f := hc f hf f'' hf'' f' hf' (Ne.symm hne)
-    exact not_commute_of_orderOf_mul_eq_four hs2 hf2 h4 ((hmem.2 s hs).1 hcomm.symm).symm
+    exact Moufang.not_commute_of_orderOf_eq_four hs2 hf2 h4 ((hmem.2 s hs).1 hcomm.symm).symm
   have hsub : (fun f' => (s * f') ^ 2) '' rootSet D f ⊆ rootSet D d := by
     rintro _ ⟨f', hf', rfl⟩
     exact hmaps f' hf'
@@ -426,7 +422,7 @@ theorem exists_orderOf_eq_three_of_collinear (hclass : ∃ d₀ : G, D = {g | Is
   have h3 := pow_three_eq_one_of_four_group ha2 hx2 hp2 hup.symm hap hwv hzu haQp hodd
   have hax : ¬ Commute a x := by
     intro h
-    have hsq : (a * x) ^ 2 = 1 := (commute_iff_mul_sq_eq_one ha2 hx2).1 h
+    have hsq : (a * x) ^ 2 = 1 := (commute_iff_sq_eq_one ha2 hx2).1 h
     have h1 : a * x = 1 := by
       have e : (a * x) ^ 3 = (a * x) ^ 2 * (a * x) := pow_succ _ 2
       rw [h3, hsq, one_mul] at e

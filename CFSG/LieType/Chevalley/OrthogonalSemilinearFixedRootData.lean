@@ -67,18 +67,6 @@ theorem lexLeast_le {O : Set (Fin τ.rank → ℤ)} (hfin : O.Finite) (hne : O.N
   rw [lexLeast, dite_eq_left_of_eq_true (eq_true ⟨hfin, hne⟩), toLex_ofLex]
   exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ ((Set.Finite.mem_toFinset hfin).2 hβ))
 
-theorem commute_rootReflection_of_iform_eq_zero
-    {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (hγ : IsRoot τ γ) (h : iform β γ = 0) :
-    Commute (rootReflection β) (rootReflection γ) := by
-  have h1 : rootReflection β • γ = γ := rootReflection_smul_of_iform_eq_zero hβ h
-  have h2 := rootReflection_smul_root (rootReflection β) hγ
-  rw [h1, rootReflection_inv hβ] at h2
-  calc rootReflection β * rootReflection γ =
-        rootReflection β * rootReflection γ * rootReflection β * rootReflection β := by
-          rw [mul_assoc _ (rootReflection β), rootReflection_mul_self hβ, mul_one]
-    _ = rootReflection γ * rootReflection β := by rw [← h2]
-
 theorem setReflection_eq_list_prod
     {O : Set (Fin τ.rank → ℤ)} (hfin : O.Finite)
     (hcomm : O.Pairwise fun β γ => Commute (rootReflection β) (rootReflection γ))
@@ -482,7 +470,7 @@ theorem finite_thetaOrbit
 theorem pairwise_commute_thetaOrbit
     {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots D.χ) :
     (thetaOrbit D.θ α).Pairwise fun β γ => Commute (rootReflection β) (rootReflection γ) :=
-  fun β hβ γ hγ hne => commute_rootReflection_of_iform_eq_zero
+  fun β hβ γ hγ hne => rootReflection_commute
     (D.thetaOrbit_subset_kernelRoots hα hβ).1 (D.thetaOrbit_subset_kernelRoots hα hγ).1
     (D.orbit_orthogonal α hα β hβ γ hγ hne)
 
@@ -523,3 +511,36 @@ theorem card_orbitField
 end OrthogonalSemilinearFixedRootDatum
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
+
+public theorem finite_entrywise_fixed {N : ℕ} (hN : 0 < N) :
+    {g : ModGL τ k | Units.map (entrywiseHom (iterateFrobenius k p₀ N)) g = g}.Finite := by
+  have hK : Finite (frobeniusFixedField k p₀ N) := Nat.finite_of_card_ne_zero (by
+    rw [card_frobeniusFixedField hN]
+    exact pow_ne_zero _ (Fact.out : p₀.Prime).ne_zero)
+  set φ : ModGL τ k → Label τ → Label τ → k :=
+    fun g a b => (g : Module.End k (RootModule τ k)) (Finsupp.single b 1) a with hφ
+  have hinj : Function.Injective φ := by
+    intro g g' h
+    apply Units.ext
+    exact Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a =>
+      congrFun (congrFun h a) b)
+  have hrange : φ '' {g | Units.map (entrywiseHom (iterateFrobenius k p₀ N)) g = g} ⊆
+      Set.range (fun f : Label τ → Label τ → frobeniusFixedField k p₀ N =>
+        fun a b => (f a b : k)) := by
+    rintro _ ⟨g, hg, rfl⟩
+    refine ⟨fun a b => ⟨φ g a b, ?_⟩, rfl⟩
+    rw [mem_frobeniusFixedField]
+    have h1 := congrArg (fun g : ModGL τ k =>
+      (g : Module.End k (RootModule τ k)) (Finsupp.single b 1) a) hg
+    simp only [Units.coe_map, entrywiseHom, MonoidHom.coe_mk, OneHom.coe_mk, entrywise_single,
+      Finsupp.mapRange_apply, iterateFrobenius_def] at h1
+    exact h1
+  exact Set.Finite.of_finite_image ((Set.finite_range _).subset hrange) hinj.injOn
+
+end CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum

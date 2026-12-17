@@ -45,3 +45,28 @@ abbrev nodeCoker {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p) (ε q : �
 end CFSG.StandardType.E6Centralizer1585
 
 end
+
+namespace CFSG.StandardType.E6Centralizer1585
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+
+public lemma ltrv4c2_defect_le_nodeSub {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
+    (ε q : ℤ) : nodeDefect row ε q ≤ nodeSub row ε q :=
+  fun v hv => Submodule.mem_sup.mpr ⟨0, zero_mem _, v, hv, by simp⟩
+
+end CFSG.StandardType.E6Centralizer1585
+
+namespace CFSG.StandardType.E6Centralizer1585
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+
+public lemma ltrv4c2_zero_le_nodeSub {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
+    (ε q : ℤ) : zeroNodeLattice row ≤ nodeSub row ε q :=
+  fun v hv => Submodule.mem_sup.mpr
+    ⟨v, Submodule.mem_sup.mpr ⟨0, zero_mem _, v, hv, by simp⟩, 0, zero_mem _, by simp⟩
+
+end CFSG.StandardType.E6Centralizer1585

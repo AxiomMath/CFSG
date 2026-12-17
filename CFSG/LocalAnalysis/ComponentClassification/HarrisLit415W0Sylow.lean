@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415W0
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -53,36 +54,10 @@ theorem map_K₁_of_comm (h : IsProd E K₁ K₂ s) (hE : E.Normal) {z₁ g : G}
     rw [h.inf_eq, mem_bot] at h4
     exact hz₁1 h4
 
-omit [Finite G] in
-theorem mem_normalizer_iff_map (K : Subgroup G) (g : G) :
-    g ∈ normalizer (K : Set G) ↔ K.map (MulAut.conj g).toMonoidHom = K := by
-  constructor
-  · intro hg
-    rw [mem_normalizer_iff] at hg
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (hg y).mp hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, (hg _).mpr (by simpa [mul_assoc] using hx), ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
-  · intro hK
-    rw [mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [← hK]
-      exact ⟨y, hy, rfl⟩
-    · intro hy
-      rw [← hK] at hy
-      obtain ⟨k, hk, hky⟩ := hy
-      have : k = y := (MulAut.conj g).injective hky
-      rwa [← this]
-
 theorem normalizer_normal (h : IsProd E K₁ K₂ s) (hE : E.Normal) :
     (normalizer (K₁ : Set G)).Normal := by
   refine ⟨fun n hn g => ?_⟩
-  rw [mem_normalizer_iff_map] at hn ⊢
+  rw [mem_normalizer_iff_map_eq] at hn ⊢
   have hn₂ := h.map_K₂_of_map_K₁ hE hn
   have hcomp3 : (MulAut.conj (g * n * g⁻¹)).toMonoidHom = (MulAut.conj g).toMonoidHom.comp
       ((MulAut.conj n).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom) := by
@@ -133,20 +108,20 @@ theorem isSylowOf_W₀_of {X : Type} [Group X] [Finite X] {β t z₁ : X}
   set N := normalizer (Kb₁ : Set (MBar β)) with hNdef
   have hN : N.Normal := hprod.normalizer_normal hE
   have hCN : centralizer {zb₁} ≤ N := fun g hg =>
-    (L415.IsProd.mem_normalizer_iff_map _ _).mpr
+    (mem_normalizer_iff_map_eq _ _).mpr
       (hprod.map_K₁_of_comm hE hzbK hzb1 (mem_centralizer_singleton_iff.mp hg))
   have hbar : barOf M (W ⊓ centralizer {z₁}) = barOf M W ⊓ N := by
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
       have hx' : (x : X) ∈ W ⊓ centralizer {z₁} := hx
       refine mem_inf.mpr ⟨⟨x, hx'.1, rfl⟩, ?_⟩
-      exact (L415.IsProd.mem_normalizer_iff_map _ _).mpr
+      exact (mem_normalizer_iff_map_eq _ _).mpr
         ((hcomm x hx'.1 x.2).mp (mem_centralizer_singleton_iff.mp hx'.2))
     · intro y hy
       obtain ⟨⟨x, hxW, rfl⟩, hxN⟩ := mem_inf.mp hy
       have hxW' : (x : X) ∈ W := hxW
       refine ⟨x, mem_inf.mpr ⟨hxW', mem_centralizer_singleton_iff.mpr ((hcomm x hxW' x.2).mpr
-        ((L415.IsProd.mem_normalizer_iff_map _ _).mp hxN))⟩, rfl⟩
+        ((mem_normalizer_iff_map_eq _ _).mp hxN))⟩, rfl⟩
   have hSylN : IsSylowOf 2 (barOf M W ⊓ N) N :=
     (isSylowOf_barOf hW).inf_of_le_normalizer le_top fun g _ => by
       rw [mem_normalizer_iff]
@@ -171,7 +146,7 @@ theorem isSylowOf_W₀_of {X : Type} [Group X] [Finite X] {β t z₁ : X}
   have hW₀le : W ⊓ centralizer {z₁} ≤ centralizer {z₁} ⊓ M := fun x hx =>
     mem_inf.mpr ⟨(mem_inf.mp hx).2, hWM (mem_inf.mp hx).1⟩
   have hW₀p : IsPGroup 2 ↥(W ⊓ centralizer {z₁}) := hWp.to_le inf_le_left
-  obtain ⟨P, hP, hW₀P⟩ := exists_isSylowOf_ge hW₀p hW₀le
+  obtain ⟨P, hP, hW₀P⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hW₀p hW₀le
   have hPM : P ≤ M := hP.le.trans inf_le_right
   have hPbar := isSylowOf_barOf_centralizer hz₁M hz₁2 hP
   have hcard : Nat.card P = Nat.card ↥(W ⊓ centralizer {z₁}) := by

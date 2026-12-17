@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.Defs
 public import CFSG.GroupTheory.FusionFamilyControl
 import CFSG.GroupTheory.SylowIntersectionControl.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.GroupTheory
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-private lemma map_conj_eq_self_of_mem {K : Subgroup G} {g : G} (hg : g ∈ K) :
-    K.map (MulAut.conj g).toMonoidHom = K :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-
-private lemma map_conj_map_conj {R : Subgroup G} {a b : G} :
-    (R.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      R.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-private lemma map_conj_one (S : Subgroup G) :
-    S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  simp [MulAut.one_def]
 
 private lemma mem_map_conj_inv_iff {S : Subgroup G} {a g : G} :
     a ∈ S.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * a * g⁻¹ ∈ S := by
@@ -43,7 +27,7 @@ private lemma isSylowOf_map_conj_of_mem [Finite G] [Fact p.Prime] {K S : Subgrou
     (hS : IsSylowOf p S K) {g : G} (hg : g ∈ K) :
     IsSylowOf p (S.map (MulAut.conj g).toMonoidHom) K := by
   have h := isSylowOf_map_conj hS g
-  rwa [map_conj_eq_self_of_mem (K := K) hg] at h
+  rwa [map_conj_self_of_mem (H := K) hg] at h
 
 private lemma sylowMembers_map_conj [Finite G] [Fact p.Prime] {𝓕 : Set (Subgroup G)}
     {K : Subgroup G} (h𝓕 : IsNormalSetIn 𝓕 K) {g : G} (hg : g ∈ K) {R X : Subgroup G}
@@ -77,8 +61,8 @@ private lemma sylowConjLink_of_fusionChainStep [Finite G] [Fact p.Prime]
   have hvK : v ∈ K := by rw [hv]; exact K.mul_mem hzK huK
   set X : Subgroup G := Y.map (MulAut.conj v⁻¹).toMonoidHom with hXdef
   have hXeq : X = Y.map (MulAut.conj u⁻¹).toMonoidHom := by
-    rw [hXdef, hv, show (z * u)⁻¹ = u⁻¹ * z⁻¹ by group, ← map_conj_map_conj]
-    rw [map_conj_eq_self_of_mem (Y.inv_mem hz)]
+    rw [hXdef, hv, show (z * u)⁻¹ = u⁻¹ * z⁻¹ by group, ← map_conj_map_conj_quo]
+    rw [map_conj_self_of_mem (Y.inv_mem hz)]
   have hSylU : IsSylowOf p (S.map (MulAut.conj u⁻¹).toMonoidHom) K :=
     isSylowOf_map_conj_of_mem hS (K.inv_mem huK)
   have hSylV : IsSylowOf p (S.map (MulAut.conj v⁻¹).toMonoidHom) K :=
@@ -112,7 +96,7 @@ private lemma sylowConjLink_of_fusionChainStep [Finite G] [Fact p.Prime]
     group
   have hright : S.map (MulAut.conj v⁻¹).toMonoidHom =
       (S.map (MulAut.conj u⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-    rw [map_conj_map_conj]
+    rw [map_conj_map_conj_quo]
     rw [show x * u⁻¹ = v⁻¹ by rw [hxdef, hv]; group]
   exact ⟨hSylU, hSylV, X, hXmemU, hXmemV, hDle, x, hxX, hright⟩
 
@@ -133,7 +117,7 @@ private lemma fusionChain_reflTransGen_sylowConjLink [Finite G] [Fact p.Prime]
     · intro a ha
       simpa using ha.1
     · have h1 : S.map (MulAut.conj (1 : G)⁻¹).toMonoidHom = S := by
-        rw [show (1 : G)⁻¹ = 1 by simp, map_conj_one]
+        rw [show (1 : G)⁻¹ = 1 by simp, map_conj_one']
       rw [h1]
   · intro b c hprev hstep ih
     obtain ⟨hbK, hinv, hlink⟩ := ih
@@ -154,7 +138,7 @@ theorem exists_fusionChain_of_reflTransGen [Finite G] [Fact p.Prime] {𝓕 : Set
         Relation.ReflTransGen (FusionChainStep p 𝓕 S (D : Set G)) 1 g ∧
           R.map (MulAut.conj g).toMonoidHom = S) ?_ ?_ h
     · refine ⟨1, K.one_mem, Relation.ReflTransGen.refl, ?_⟩
-      exact map_conj_one S
+      exact map_conj_one' S
     · intro R R' hprev hlink ih
       obtain ⟨g, hgK, hgchain, hgmap⟩ := ih
       obtain ⟨hR, hR', X, hXmem, hXmem', hD, x, hxX, hXeq⟩ := hlink
@@ -190,7 +174,7 @@ theorem exists_fusionChain_of_reflTransGen [Finite G] [Fact p.Prime] {𝓕 : Set
         exact ⟨hgrS, hgrY⟩
       refine ⟨g * x⁻¹, K.mul_mem hgK (K.inv_mem hxK),
         Relation.ReflTransGen.tail hgchain hstep, ?_⟩
-      rw [hXeq, map_conj_map_conj]
+      rw [hXeq, map_conj_map_conj_quo]
       rw [show (g * x⁻¹) * x = g by group, hgmap]
   obtain ⟨g, hgK, hgchain, hmap⟩ := hmain
   exact ⟨g, hgK, hgchain, hmap.symm⟩
@@ -229,7 +213,7 @@ private lemma stronglyControlsFusion_of_controlsSylowIntersections [Finite G] [F
       calc S.map (MulAut.conj (g * k⁻¹)).toMonoidHom
           = (S.map (MulAut.conj k⁻¹).toMonoidHom).map
               (MulAut.conj g).toMonoidHom := by
-            rw [map_conj_map_conj]
+            rw [map_conj_map_conj_quo]
         _ = T.map (MulAut.conj g).toMonoidHom := by rw [hTdef]
         _ = S := hgmap.symm
     have hkg : k * g⁻¹ ∈ normalizer (S : Set G) := by
@@ -256,9 +240,9 @@ private lemma controlsSylowIntersections_of_stronglyControlsFusion [Finite G] [F
   have hTmap : T = S.map (MulAut.conj k⁻¹).toMonoidHom := by
     have h := congrArg (fun R : Subgroup G =>
       R.map (MulAut.conj k⁻¹).toMonoidHom) hkST
-    rw [map_conj_map_conj] at h
+    rw [map_conj_map_conj_quo] at h
     rw [show k⁻¹ * k = 1 by group] at h
-    rw [map_conj_one T] at h
+    rw [map_conj_one' T] at h
     exact h.symm
   let A : Set G := (S ⊓ T : Subgroup G)
   have hAS : A ⊆ S := fun _ ha => ha.1
@@ -283,7 +267,7 @@ private lemma controlsSylowIntersections_of_stronglyControlsFusion [Finite G] [F
             congrArg (fun y => S.map (MulAut.conj y).toMonoidHom) hw_eq
       _ = (S.map (MulAut.conj (k * w⁻¹)).toMonoidHom).map
             (MulAut.conj k⁻¹).toMonoidHom := by
-          rw [map_conj_map_conj]
+          rw [map_conj_map_conj_quo]
       _ = S.map (MulAut.conj k⁻¹).toMonoidHom := by rw [hmapn]
       _ = T := by rw [hTmap]
   rwa [hwT] at hlink

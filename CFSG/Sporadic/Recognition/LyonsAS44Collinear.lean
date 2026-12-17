@@ -14,24 +14,33 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Statements
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Sporadic.Recognition.CoverTransferWords
 public import CFSG.Sporadic.Recognition.McLASThreeCount
 public import CFSG.Sporadic.Recognition.McLMultiplierMatrix
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -95,9 +104,9 @@ theorem NormFacts.not_mem_closure (hN : NormFacts K y A Y) (hY3 : ∀ i, Y i ^ 3
       (injective_vec3 (by decide) (Ne.symm hc0) (Ne.symm hc1)) h
   have hex : ∀ c : Fin 10, ∃ p : Fin 3 × Fin 3, Y c = Y 0 ^ (p.1 : ℕ) * Y 1 ^ (p.2 : ℕ) := by
     intro c
-    obtain ⟨a, b, hab⟩ := exists_zpow_mul_of_mem_closure_pair (hcomm 0 1) (hall c)
-    obtain ⟨i₁, hi₁⟩ := exists_fin_pow_of_pow_three (hY3 0) a
-    obtain ⟨i₂, hi₂⟩ := exists_fin_pow_of_pow_three (hY3 1) b
+    obtain ⟨a, b, hab⟩ := StandardType.mem_closure_pair_zpow_mul (hcomm 0 1) (hall c)
+    obtain ⟨i₁, hi₁⟩ := zpow_eq_pow_fin (hY3 0) a
+    obtain ⟨i₂, hi₂⟩ := zpow_eq_pow_fin (hY3 1) b
     exact ⟨(i₁, i₂), by rw [hab, hi₁, hi₂]⟩
   choose φ hφ using hex
   have hinj : Function.Injective φ := by
@@ -159,7 +168,7 @@ theorem NormFacts.not_isConj_mul (hN : NormFacts K y A Y) {z : K} (hzA : z ∈ A
       rw [hyz]
       exact Subgroup.mul_mem _ hyzi (Subgroup.inv_mem _ hzi)
     obtain ⟨a, ha⟩ := mem_zpowers_iff.1 hyi
-    obtain ⟨k, hk⟩ := exists_fin_pow_of_pow_three (hY3 i) a
+    obtain ⟨k, hk⟩ := zpow_eq_pow_fin (hY3 i) a
     have hy : y = Y i ^ (k : ℕ) := by rw [← ha, hk]
     fin_cases k
     · exact hy1 (by simpa using hy)

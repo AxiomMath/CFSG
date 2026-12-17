@@ -10,6 +10,8 @@ import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgUnitaryBlock
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxUnitary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -44,13 +46,6 @@ section Orders
 
 open Matrix
 
-theorem u9_le_nine_of_pow_two_dvd {k : ℕ} (h : 2 ^ k ∣ 5515776) : k ≤ 9 := by
-  rw [show (5515776 : ℕ) = 2 ^ 9 * 10773 by norm_num] at h
-  have h512 : 2 ^ k ∣ 2 ^ 9 :=
-    Nat.Coprime.dvd_of_dvd_mul_right
-      (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (by norm_num : Odd 10773))) h
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp h512
-
 theorem u9_card_centerQuotient_SL_gen {E : Type} [Field E] [Finite E] {m e : ℕ} (hm : 2 ≤ m)
     (he : 1 ≤ e) (hE : Nat.card E = 2 ^ e) {T : Type*} [Group T]
     (g : SpecialLinearGroup (Fin m) E →* T) (hg : Function.Surjective g)
@@ -62,7 +57,7 @@ theorem u9_card_centerQuotient_SL_gen {E : Type} [Field E] [Finite E] {m e : ℕ
   have hdvd := KD264Lie.pow_dvd_card_centerQuotient_of_surjective_specialLinear (E := E) (m := m)
     (e := e) (by omega) he hE g hg hker hperf
   rw [hN] at hdvd
-  have hle := u9_le_nine_of_pow_two_dvd hdvd
+  have hle := KD264Lie.le_nine_of_pow_two_dvd_5515776 hdvd
   have htri : 1 ≤ m * (m - 1) / 2 := by
     rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
     calc 1 * 2 = 2 * 1 := by norm_num
@@ -101,7 +96,7 @@ theorem u9_card_centerQuotient_statedSU {E : Type} [Field E] [Finite E] {m k : �
   have hchar : CharP E 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := k) hE
   have := hchar
   have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 k E :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hE hk
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hE hk
   have hQ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := E) (p := 2)
     (f := k) hE hm hne
   have hZ : Nat.card (Subgroup.center ↥(StatedSU m (2 ^ k) E)) = Nat.gcd m (2 ^ k + 1) := by
@@ -132,7 +127,7 @@ theorem u9_eq_of_card_centerQuotient_statedSU {E : Type} [Field E] [Finite E] {m
       exact dvd_mul_right _ _
     exact Nat.Coprime.dvd_of_dvd_mul_right
       (Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)) h1
-  have hle := u9_le_nine_of_pow_two_dvd hdvd
+  have hle := KD264Lie.le_nine_of_pow_two_dvd_5515776 hdvd
   have h3 : 3 ≤ m * (m - 1) / 2 := by
     rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
     calc 3 * 2 = 3 * 2 := rfl
@@ -181,7 +176,7 @@ theorem u9_card_centerQuotient_Sp_ne {K : Type} [Field K] [Finite K] {s n : ℕ}
   have hdvd : 2 ^ (n * s ^ 2) ∣ 5515776 := by
     rw [hP, pow_mul]
     exact dvd_mul_right _ _
-  have hle := u9_le_nine_of_pow_two_dvd hdvd
+  have hle := KD264Lie.le_nine_of_pow_two_dvd_5515776 hdvd
   have hs9 : s ^ 2 ≤ 9 := le_trans (Nat.le_mul_of_pos_left _ hn1) hle
   have hs3 : s ≤ 3 := by nlinarith
   have hn2 : n ≤ 2 := by
@@ -210,7 +205,7 @@ theorem u9_card_centerQuotient_orthDerived_ne {K : Type} [Field K] [Finite K] [C
   have hm : Module.finrank K V = 2 * (k - 1 + 1) := by omega
   have h1 := CFSG.HardMathSupport.Dickson.Bal207.OrthFix.factorization_two_card_orthDerived hQ hT
     hm hK
-  rw [hsplit, CFSG.HardMathSupport.Dickson.Bal207.OrthFix.factorization_two_su38] at h1
+  rw [hsplit, uni_factorization_su38] at h1
   have he : Even (n * ((k - 1) * (k - 1 + 1))) := (Nat.even_mul_succ_self (k - 1)).mul_left n
   rw [← h1] at he
   exact (by decide : ¬ Even 9) he
@@ -331,34 +326,12 @@ open Polynomial Module CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.K
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp
   CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem u9_fixSubgroup_congr {S P : Type} [Group S] [Group P] (e : S ≃* P) (β : MulAut S) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* P) := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    show e.symm y ∈ fixSubgroup β
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup] at hy ⊢
-    have h1 := congrArg e.symm hy
-    simpa [MulAut.congr_apply] using h1
-  · rintro ⟨s, hs, rfl⟩
-    have hs' : s ∈ fixSubgroup β := hs
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup] at hs' ⊢
-    simp [MulAut.congr_apply, hs']
-
 theorem u9_card_centerQuotient_map {S P : Type} [Group S] [Group P] (e : S ≃* P)
     (T : Subgroup S) :
     Nat.card (↥(T.map (e : S →* P)) ⧸ Subgroup.center ↥(T.map (e : S →* P))) =
       Nat.card (↥T ⧸ Subgroup.center ↥T) := by
   let ε : ↥T ≃* ↥(T.map (e : S →* P)) := T.equivMapOfInjective (e : S →* P) e.injective
   exact (Nat.card_congr (QuotientGroup.congr _ _ ε (Subgroup.map_center_eq ε)).toEquiv).symm
-
-theorem u9_fixSubgroup_conj {G : Type} [Group G] (a : G) :
-    fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set G) := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 theorem u9_dim_eq_nine {n : ℕ} {K : Type} [Field K] [Finite K] {A : GL (Fin n) K} {c : Kˣ}
     (hA : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) c) {a : K[X]}
@@ -373,7 +346,7 @@ theorem u9_dim_eq_nine {n : ℕ} {K : Type} [Field K] [Finite K] {A : GL (Fin n)
     LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) with hxdef
   have hx3 : aeval x (X ^ 3 - C (c : K)) = 0 := by
     have h1 : x = Matrix.toLin' (A : Matrix (Fin n) (Fin n) K) := rfl
-    rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val,
+    rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val,
       hA]
     ext v i
     by_cases hi : i = v <;> simp [hi]
@@ -418,7 +391,7 @@ theorem noU38Comp_unit : NoU38Comp u9UnitIdx := by
     have hβ'3 : MulAut.congr e β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
     have hT' : CFSG.Open.IsComponentOf (T.map (e : S →* primeFormP h (idGram K (r0 + 1))))
         (fixSubgroup (MulAut.congr e β)) := by
-      rw [u9_fixSubgroup_congr]
+      rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
       exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hT
     have hN' : Nat.card (↥(T.map (e : S →* primeFormP h (idGram K (r0 + 1)))) ⧸
         Subgroup.center ↥(T.map (e : S →* primeFormP h (idGram K (r0 + 1))))) = 5515776 := by
@@ -483,11 +456,6 @@ private theorem u9NoCover_of_card_lt {X : Type} [Group X] [Finite X]
     Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective (Subgroup.center T))
   omega
 
-private theorem u9_commutator_eq_top_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hX : commutator X = ⊤) : commutator Y = ⊤ := by
-  have : Group.IsPerfect X := Group.isPerfect_def.mpr hX
-  exact (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective).commutator_eq_top
-
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp in
 private theorem u9NoCover_of_orthFactorOver {n : ℕ} (hn0 : 1 ≤ n) (hn1 : n ≠ 1) (hn3 : n ≠ 3)
     {X : Type} [Group X] (h : OrthFactorOver 2 (2 ^ n) X) (hperf : commutator X = ⊤) :
@@ -499,24 +467,24 @@ private theorem u9NoCover_of_orthFactorOver {n : ℕ} (hn0 : 1 ≤ n) (hn1 : n �
   · refine u9NoCover_of_mulEquiv e fun T _ g hg hker => ?_
     exact u9_card_centerQuotient_SL_gen hm (Nat.mul_pos hn0 hj)
       (by rw [Nat.card_eq_fintype_card, hcard, ← pow_mul]) g hg hker
-      (u9_commutator_eq_top_of_mulEquiv e hperf)
+      (t112m_commutator_eq_top_of_mulEquiv e hperf)
   · have hq'2 : q' = 2 ^ (n * j) := by rw [hq', pow_mul]
     subst hq'2
     refine u9NoCover_of_mulEquiv e fun T _ g hg hker hN => ?_
     obtain ⟨-, h3⟩ := u9_eq_of_card_centerQuotient_statedSU hm (Nat.mul_pos hn0 hj)
       (by rw [Nat.card_eq_fintype_card, hcard]) hne g hg hker
-      (u9_commutator_eq_top_of_mulEquiv e hperf) hN
+      (t112m_commutator_eq_top_of_mulEquiv e hperf) hN
     rcases (Nat.dvd_prime Nat.prime_three).1 ⟨j, h3.symm⟩ with h | h
     · exact hn1 h
     · exact hn3 h
   · have : CharP K' 2 := ringChar.of_eq hchar
     refine u9NoCover_of_mulEquiv e fun T _ g hg hker => ?_
     exact u9_card_centerQuotient_Sp_ne hs hK (fun h => hn1 h.2) g hg hker
-      (u9_commutator_eq_top_of_mulEquiv e hperf)
+      (t112m_commutator_eq_top_of_mulEquiv e hperf)
   · have : CharP K' 2 := ringChar.of_eq hchar
     refine u9NoCover_of_mulEquiv e fun T _ g hg hker => ?_
     exact u9_card_centerQuotient_orthDerived_ne hQ hd hT hK g hg hker
-      (u9_commutator_eq_top_of_mulEquiv e hperf)
+      (t112m_commutator_eq_top_of_mulEquiv e hperf)
 
 end NoCover
 
@@ -578,7 +546,7 @@ private theorem u9_good_gl {r : ℕ} {K : Type} [Field K] {E : Type} [Field E] [
   have := Fintype.ofFinite E
   have hm : 2 ≤ m := by
     by_contra hlt
-    have := isSolvable_gl_of_le_one (E := E) (not_le.1 hlt |> Nat.lt_succ_iff.1)
+    have := lieSEightSp_isSolvable_gl_of_le_one (E := E) (not_le.1 hlt |> Nat.lt_succ_iff.1)
     exact not_isSolvable_of_isQuasisimple_commutator hQ
       (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
   have h4' : 4 ≤ Fintype.card E := by rwa [Fintype.card_eq_nat_card]
@@ -586,7 +554,7 @@ private theorem u9_good_gl {r : ℕ} {K : Type} [Field K] {E : Type} [Field E] [
   let θ : Matrix.SpecialLinearGroup (Fin m) E →* Matrix.GeneralLinearGroup (Fin m) E :=
     Matrix.SpecialLinearGroup.toGL
   have hθ : θ.range = commutator (Matrix.GeneralLinearGroup (Fin m) E) := by
-    refine range_eq_commutator_of_perfect θ hX.perfect
+    refine lieSEightSp_range_eq_commutator_of_perfect θ hX.perfect
       (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin m) E →* Eˣ) fun g hg => ?_
     rw [MonoidHom.mem_ker] at hg
     have hdet : (g : Matrix (Fin m) (Fin m) E).det = 1 := by
@@ -824,7 +792,7 @@ theorem u9_orth_comp_card_ne {t : StatedLieTag} (ht : t = .POmegaPlus ∨ t = .P
       simp [MulAut.congr_apply, MulAut.conj_apply]
     have hJ' : IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
         (Subgroup.centralizer ({CFSG.RankThree.PartOne.piOrth Q x} : Set (ProjOrthDerived Q))) := by
-      rw [hxa, ← u9_fixSubgroup_conj, ← hcongr, u9_fixSubgroup_congr]
+      rw [hxa, ← u42_fix_conj, ← hcongr, HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
       exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
     have hN' : Nat.card (↥(J.map (e : G →* ProjOrthDerived Q)) ⧸
         Subgroup.center ↥(J.map (e : G →* ProjOrthDerived Q))) = 5515776 := by

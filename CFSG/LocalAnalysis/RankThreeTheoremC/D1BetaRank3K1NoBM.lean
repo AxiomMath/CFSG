@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaRank3
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaRank3K1L34
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaRank3K1Out
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaRank3K1Spor
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,7 +23,7 @@ theorem kFactSmallAutRank_of_noBM (h1 : StronglyEmbeddedRankTwoKFactNoBM)
       ¬ p ∣ Nat.card (Outer (TauCeti.CFSGIndex.sporadic s).Group)) :
     KFactSmallAutRank := by
   intro K _ _ hs hnab hcat p hp hp2 T hnc hGLB hrk
-  have hZ := center_eq_bot_of_isSimpleGroup_of_nonabelian hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   have hrk2 : Open.pRank p (T : Subgroup K) = 2 :=
     le_antisymm hrk (two_le_pRank_of_not_isCyclic hp hp2 T.isPGroup hnc)
   have hOut : ¬ p ∣ Nat.card (Outer K) → Open.pRank p (⊤ : Subgroup (MulAut K)) ≤ 2 :=

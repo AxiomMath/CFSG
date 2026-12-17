@@ -85,7 +85,7 @@ theorem exists_unitary_perm_of_odd_orbit {a : Fin Tag.E6.rank → Lˣ}
       · rw [hΨ] at hγ
         obtain ⟨x, y, hxy, rfl⟩ := hγ
         rw [hπ x y hxy, hwσ]
-    obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ := Up34Exc.RD.glue_of_check2 Up34Exc.RD.noG2_E6 73
+    obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ := Up34Exc.RD.glue_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73
       Up34Exc.RD.okE6 (by norm_num) Up34Exc.RD.rdCheck2_E6 a ha i hi6
     have ha1 : ∃ j, a j ≠ 1 := by
       by_contra hcon

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSource
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -120,12 +123,6 @@ theorem card_cube_le_card_symmetricMatrices [Finite k] (hr : 2 ≤ r) :
     and_true, and_false, ite_true, ite_false, add_zero, zero_add] at h00 h11 h01
   rw [h00, h11, h01]
 
-theorem eq_of_two_pow_mul_odd {a b m m' : ℕ} (hm : Odd m) (hm' : Odd m')
-    (h : 2 ^ a * m = 2 ^ b * m') : a = b := by
-  have h1 : a ≤ b := UnbalancingLocal.two_pow_dvd_of_dvd_mul_odd hm' (h ▸ dvd_mul_right _ _)
-  have h2 : b ≤ a := UnbalancingLocal.two_pow_dvd_of_dvd_mul_odd hm (h.symm ▸ dvd_mul_right _ _)
-  omega
-
 theorem card_statedSp_eq_two_pow_mul_odd [Finite k] {g : ℕ} (hk : Nat.card k = 2 ^ g)
     (hg : 1 ≤ g) (hr : 1 ≤ r) :
     ∃ m, Odd m ∧ Nat.card (StatedSp r k) = 2 ^ (g * r ^ 2) * m := by
@@ -230,15 +227,15 @@ theorem small_standard_source_even_simple_symplectic_parameters_stated {X : Type
       exact UnbalancingLocal.cubeSub_ne_of_between (a := 2) (N := 12) (by norm_num) (by norm_num)
         (by norm_num) _ hXq.symm
     · norm_num at hXq
-      have h5 := UnbalancingLocal.eq_of_cubeSub_eq (b := 5) Nat.card_pos (by norm_num)
+      have h5 := eq_of_mul_sq_sub_one_eq (b := 5) Nat.card_pos (by norm_num)
         (by rw [← hXq]; norm_num)
       rw [hK'] at h5
       obtain ⟨hp5, hf1⟩ := UnbalancingLocal.prime_pow_inj hp Nat.prime_five hf le_rfl
         (h5.trans (pow_one 5).symm)
       exact ⟨rfl, rfl, hp5, hf1⟩
   · have h7 : Nat.card X = 2520 :=
-      (Nat.card_congr e7.toEquiv).trans UnbalancingLocal.card_alternating_seven
-    have h3 : g * r ^ 2 = 3 := eq_of_two_pow_mul_odd hmodd (by decide : Odd 315)
+      (Nat.card_congr e7.toEquiv).trans card_alt7
+    have h3 : g * r ^ 2 = 3 := eq_of_pow_mul_odd hmodd (by decide : Odd 315)
       (by rw [← hXcard, h7]; norm_num)
     have hr1 : r = 1 := by
       by_contra hr1
@@ -255,7 +252,7 @@ theorem small_standard_source_even_simple_symplectic_parameters_stated {X : Type
   · obtain ⟨-, K₃, _, _, hK₃, ⟨χ⟩⟩ := h322
     have h20160 : Nat.card X = 20160 := (Nat.card_congr χ.toEquiv).trans
       (UnbalancingLocal.card_psl_three_four K₃ (by rw [hK₃]; norm_num))
-    have h6 : g * r ^ 2 = 6 := eq_of_two_pow_mul_odd hmodd (by decide : Odd 315)
+    have h6 : g * r ^ 2 = 6 := eq_of_pow_mul_odd hmodd (by decide : Odd 315)
       (by rw [← hXcard, h20160]; norm_num)
     have hr1 : r = 1 := by
       rcases (show r = 1 ∨ r = 2 ∨ 3 ≤ r by omega) with h | h | h

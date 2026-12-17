@@ -105,7 +105,7 @@ theorem tw_exists_lang_datum_threeA2 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
   rw [← ha₀] at hc
   have hd : baseChangeGL (algebraMap K (AlgebraicClosure K))
       (rootDiagUnit Tag.E6 (e6LineChar ω)) = rootDiagUnit Tag.E6 a₀ := by
-    rw [baseChangeGL_rootDiagUnit, ha₀]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha₀]
   obtain ⟨w, hwM, hwc⟩ := toralRootGroup_lang_twq p f hf a₀ _ hc
   have hwC := mem_toralCentralizer.1 (toralRootGroup_le a₀ hwM)
   have hwd : w⁻¹ * rootDiagUnit Tag.E6 a₀ * w = rootDiagUnit Tag.E6 a₀ := by
@@ -190,7 +190,7 @@ theorem tw_exists_conj_threeA2 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
   have hc0R : gx * t * gx⁻¹ ∈
       CFSG.Blueprint.twistedFixedGroup TwistTag.E6 (AlgebraicClosure K) Fr := by
     refine (mem_twistedFixedGroup_iff_twistHom TwistTag.E6 (AlgebraicClosure K) Fr).2
-      ⟨mul_mem (mul_mem hgxC (CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' htT))
+      ⟨mul_mem (mul_mem hgxC (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup htT))
         (inv_mem hgxC), ?_⟩
     rw [map_mul, map_mul, map_inv, hFx, hFt]
     group
@@ -199,7 +199,7 @@ theorem tw_exists_conj_threeA2 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
         (rootDiagUnit TwistTag.E6.tag (e6LineChar ω)) =
       baseChangeGL (algebraMap K (AlgebraicClosure K))
         (rootDiagUnit TwistTag.E6.tag (e6LineChar ω)) * t := by
-    rw [hb, baseChangeGL_rootDiagUnit (τ := TwistTag.E6.tag) _ (e6LineChar ω),
+    rw [hb, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := TwistTag.E6.tag) _ (e6LineChar ω),
       ← CFSG.LieType.Chevalley.rootDiagUnit_mul, ← CFSG.LieType.Chevalley.rootDiagUnit_mul,
       mul_comm]
   generalize baseChangeGL (algebraMap K (AlgebraicClosure K))

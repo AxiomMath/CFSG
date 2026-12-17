@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinateRegular
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalRealization
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -93,7 +95,7 @@ theorem derived_simple_even [Finite k] [CharP k 2] [FiniteDimensional k W] {n : 
       rw [QuadraticMap.map_add Q₀, P₁.Q_e, P₁.Q_f, P₁.polar_ef, zero_add, zero_add]
     have h1 := map_of_mem hgO (P₁.e + P₁.f)
     rw [hc, QuadraticMap.map_smul, hv, smul_eq_mul, mul_one] at h1
-    have hc1 : c = 1 := UnitaryHigher.eq_one_of_mul_self_eq_one_of_charTwo h1
+    have hc1 : c = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h1
     rw [Subgroup.mem_bot]
     apply Subtype.ext
     apply LinearEquiv.ext

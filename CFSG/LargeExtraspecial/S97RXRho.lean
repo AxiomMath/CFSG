@@ -105,6 +105,6 @@ theorem Pair111.cl_ne {k' : G} (P : Pair111 S g A h k k') :
   have h1 : S.cl (k' * S.z * k'⁻¹) ∈ S.clSub A := he ▸ S.cl_mem_clSub P.mem P.memQ
   have h2 : S.cl (k' * S.z * k'⁻¹) ∈ S.clSub (A.map (MulAut.conj h).toMonoidHom) :=
     S.cl_mem_clSub P.mem' P.memQ'
-  exact cl_conj_z_ne_zero S P.memQ' P.ne' (P.eq_zero_of_mem_clSub h1 h2)
+  exact Setting.cl_conj_z_ne_zero S P.memQ' P.ne' (P.eq_zero_of_mem_clSub h1 h2)
 
 end CFSG.LargeExtraspecial.S11

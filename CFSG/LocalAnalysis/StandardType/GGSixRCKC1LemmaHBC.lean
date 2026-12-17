@@ -18,23 +18,19 @@ private theorem rckHBC_longRoot_mem_roots {K : Type*} [Group K] (Δ : UniversalR
   obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := hγ
   exact weylAction_mem_roots Δ.isFiniteType w hγ₀
 
-private theorem rckHBC_mat_elt {n : ℕ} {F : Type} [Field F] (r : RootSubgroupIndex n) (c : F) :
-    mat n F (elt r c) = 1 + c • E F r :=
-  mat_elt r c
-
-private theorem rckHBC_commute_elt {n : ℕ} {F : Type} [Field F] (r : RootSubgroupIndex n)
+public theorem rckHBC_commute_elt {n : ℕ} {F : Type} [Field F] (r : RootSubgroupIndex n)
     {c₀ : F} (hc₀ : c₀ ≠ 0) {k : StatedSp n F} (h : Commute k (elt r c₀)) (c : F) :
     Commute k (elt r c) := by
   have hm0 : Commute (mat n F k) (mat n F (elt r c₀)) := h.map (mat n F)
   have hm : Commute (mat n F k) (1 + c₀ • E F r) := by
-    rwa [rckHBC_mat_elt] at hm0
+    rwa [SpExtras.mat_elt] at hm0
   have hmat : Commute (mat n F k) (1 + c • E F r) :=
     commute_one_add_smul_of_ne_zero hc₀ hm c
   have hmat' : Commute (mat n F k) (mat n F (elt r c)) := by
-    rwa [← rckHBC_mat_elt] at hmat
+    rwa [← SpExtras.mat_elt] at hmat
   exact Commute.of_map mat_injective hmat'
 
-private theorem rckHBC_rootGroup_cent {n : ℕ} {F : Type} [Field F] {β : Fin n → ℤ}
+public theorem rckHBC_rootGroup_cent {n : ℕ} {F : Type} [Field F] {β : Fin n → ℤ}
     (hβ : β ∈ roots (isFiniteType_cartanC n) ∅) :
     ∀ x ∈ rootGroup n F β, x ≠ 1 →
       Subgroup.centralizer {x} ≤

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -33,9 +35,6 @@ theorem sum_Icc_le {a b B : ℕ} (e : ℕ → ℕ) (h : ∀ i ∈ Finset.Icc a b
     ∑ i ∈ Finset.Icc a b, e i ≤ (b + 1 - a) * B := by
   have := Finset.sum_le_card_nsmul (Finset.Icc a b) e B h
   rwa [Nat.card_Icc, smul_eq_mul] at this
-
-theorem two_mul_choose (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) :=
-  Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self n)
 
 theorem cofactor_psl_lt {Q n : ℕ} (hQ : 2 ≤ Q) (hn : 2 ≤ n) :
     ∏ i ∈ Finset.Icc 2 n, (Q ^ i - 1) < Q ^ (3 * (n * (n - 1) / 2)) := by
@@ -186,9 +185,6 @@ theorem two_mul_pow_eight_lt {q : ℕ} (hq : 5 ≤ q) :
     exact Nat.mul_le_mul_right _ h2
   nlinarith
 
-theorem ordProj_eq_one {s n : ℕ} (h : ¬ s ∣ n) : s ^ n.factorization s = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd h, pow_zero]
-
 theorem ordProj_sp4_le {q s : ℕ} (hq : 2 ≤ q) (hs : s.Prime) (hs2 : s ≠ 2) (hsq : ¬ s ∣ q) :
     s ^ (q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1))).factorization s ≤ (q + 1) ^ 2 := by
   have e2 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
@@ -282,9 +278,9 @@ theorem char_eq_of_card_psp (hO : LieOrderFormulasInput) {X : Type} [Group X]
     have := two_mul_pow_eight_lt h5
     omega
   have hfac : (Nat.card X * 2).factorization r = (Nat.card X).factorization r := by
-    rw [Nat.factorization_mul hX0 two_ne_zero, Finsupp.add_apply,
+    rw [Nat.factorization_mul hX0 two_ne_zero, add_apply,
       Nat.Prime.factorization Nat.prime_two, Finsupp.single_apply, ite_eq_right_iff.mpr
-        (fun h => absurd h.symm hr2), add_zero]
+        (fun h => absurd h hr2), add_zero]
   have hrq : ¬ r ∣ p ^ f := fun h => hrp ((Nat.prime_dvd_prime_iff_eq hr hp).mp
     (hr.dvd_of_dvd_pow h))
   have hle := ordProj_sp4_le (q := p ^ f) (by omega) hr hr2 hrq

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22SecELc
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeMax
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.Blueprint
 section Abstract
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem sup_centralizer_eq_top_of_mulEquiv (e : X ≃* Y) {a b : X}
-    (h : Subgroup.centralizer ({e a} : Set Y) ⊔ Subgroup.centralizer ({e b} : Set Y) = ⊤) :
-    Subgroup.centralizer ({a} : Set X) ⊔ Subgroup.centralizer ({b} : Set X) = ⊤ := by
-  have := congrArg (Subgroup.map e.symm.toMonoidHom) h
-  rw [Subgroup.map_sup, CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e.symm (e a),
-    CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e.symm (e b), MulEquiv.symm_apply_apply,
-    MulEquiv.symm_apply_apply] at this
-  rw [this]
-  exact Subgroup.map_top_of_surjective _ e.symm.surjective
 
 theorem sup_centralizer_eq_top_of_coatom [IsSimpleGroup X]
     (hmax : ∀ z : X, z * z = 1 → z ≠ 1 → IsCoatom (Subgroup.centralizer ({z} : Set X)))
@@ -91,7 +82,7 @@ theorem lie3U3_pairGen {Y : Type} [Group Y] (hl : LieModel Y .PSU 3 3 1) {a b : 
   obtain ⟨hp, hf, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.Generic.lieModel_psu_data hl
   have h : LocalAnalysis.ComponentInitial.UnitaryFieldData 3 1 K :=
     ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  refine sup_centralizer_eq_top_of_mulEquiv e₀ ?_
+  refine LocalAnalysis.WeakClosure81.centralizer_sup_eq_top_of_mulEquiv e₀ ?_
   exact E3C269G.sup_centralizer_eq_top_psu3 h (by norm_num)
     (by rw [MulEquiv.orderOf_eq]; exact hao) (by rw [MulEquiv.orderOf_eq]; exact hbo)
     (by rw [← map_mul, ← map_mul, hab]) (fun h' => hba (e₀.injective h').symm)
@@ -161,7 +152,7 @@ theorem lie3D4_pairGen {Y : Type} [Group Y] [Finite Y] (hl : LieModel Y .trialit
   have hs : IsSimpleGroup Y := (CFSG.LieType.Catalog.lieModel_finite_simple Y _ _ _ _ hl).2.2
   have hch : (StatedLieTag.trialityD4) ∈ chevalleyExceptionalTags := by decide
   have hadm : StatedLieAdmissible .trialityD4 0 3 1 :=
-    (CFSG.ClassicalInvolution.Upgrade.chevalleyExceptionalModel_of_lieModel hch hl).1
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hch hl).1
   obtain ⟨ψ, hψs, hψk⟩ := CFSG.ClassicalInvolution.Upgrade.lieModelCentralCover .trialityD4 0 3 1
     hp (by norm_num) trivial hadm Y hl
   have hZ := center_modelUniv_d4_three hp
@@ -169,7 +160,7 @@ theorem lie3D4_pairGen {Y : Type} [Group Y] [Finite Y] (hl : LieModel Y .trialit
     rw [← MonoidHom.ker_eq_bot_iff]
     exact le_bot_iff.mp (hψk.trans hZ.le)
   let e : (modelUniv .trialityD4 0 3 1 hp).K ≃* Y := MulEquiv.ofBijective ψ ⟨hψi, hψs⟩
-  refine sup_centralizer_eq_top_of_mulEquiv e.symm ?_
+  refine LocalAnalysis.WeakClosure81.centralizer_sup_eq_top_of_mulEquiv e.symm ?_
   exact G2D4Models.sup_centralizer_eq_top_model_td4 (p := 3) (by norm_num) hadm
     (u := e.symm a) (v := e.symm b) (by rw [← map_mul, ha2, map_one]) (by rw [← map_mul, hb2, map_one])
     (fun h => ha1 (e.symm.injective (h.trans (map_one e.symm).symm)))

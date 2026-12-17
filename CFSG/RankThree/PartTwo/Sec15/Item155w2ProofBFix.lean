@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
 public import CFSG.RankThree.PartTwo.Sec15.Item155R2ProofCases
 public import CFSG.RankThree.PartTwo.Sec15.Item155wProofDefs
 public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,7 +48,7 @@ omit [Finite G] in
 theorem le_normalizer_inSubgroup_perfectResidual_of {H B : Subgroup G}
     (hHB : H ≤ Subgroup.normalizer (B : Set G)) :
     H ≤ Subgroup.normalizer (inSubgroup perfectResidual B : Set G) :=
-  hHB.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+  hHB.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 end Proof155w2
 
@@ -91,12 +92,12 @@ theorem step155BSubn2W_of {A : Subgroup G} {c : G} {L : Subgroup G}
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
   have hRB : R ≤ Subgroup.normalizer (B : Set G) := by
     rw [hBeq]
-    exact le_normalizer_oPrimeResidualOf (Late.le_normalizer_inf ((hRY.trans hYM).trans hMI₀)
+    exact le_normalizer_oPrimeResidualOf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((hRY.trans hYM).trans hMI₀)
       ((hRY.trans hYX).trans hNC))
   have hI₀X := hI h X K Y M T P hC hmax hab hE hW1 hbl
   have hI₀B : I₀ ≤ Subgroup.normalizer (B : Set G) := by
     rw [hBeq]
-    exact le_normalizer_oPrimeResidualOf (Late.le_normalizer_inf Subgroup.le_normalizer
+    exact le_normalizer_oPrimeResidualOf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hI₀X.trans hNC))
   have hBI₀ : B ≤ I₀ := by
     rw [hBeq]
@@ -114,8 +115,8 @@ theorem step155BSubn2W_of {A : Subgroup G} {c : G} {L : Subgroup G}
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hOW).mpr hWO).isSubnormal
   have hWI₀s : (W.subgroupOf I₀).IsSubnormal :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hWI₀).mpr hI₀W).isSubnormal
-  exact isSubnormal_subgroupOf_trans148 (hOW.trans hWI₀) hI₀M
-    (isSubnormal_subgroupOf_trans148 hOW hWI₀ hOWs hWI₀s) hI₀n.isSubnormal
+  exact isSubnormal_subgroupOf_trans' (hOW.trans hWI₀) hI₀M
+    (isSubnormal_subgroupOf_trans' hOW hWI₀ hOWs hWI₀s) hI₀n.isSubnormal
 
 theorem step155BSubn2WR_of (h149 : Sec16.Item149S14) (hI : Step155INormX2WR) :
     ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L : Subgroup G),

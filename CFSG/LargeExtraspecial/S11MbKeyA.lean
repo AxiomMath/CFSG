@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S11ThreeA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,14 +18,6 @@ universe u_G
 
 variable {G : Type u_G} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem Lbar_apply_cl (H : Hyp4 S g) {s : S.O} (hs : s ∈ S.Lbar g) :
-    (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) := by
-  have h : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar g) := by
-    rw [H.fixSub_eq]
-    exact Submodule.mem_span_singleton_self _
-  rw [mem_fixSub] at h
-  exact h s hs
-
 theorem Lbar_sub_mem_clSub (H : Hyp4 S g) (C : Cons311 S g) {s : S.O} (hs : s ∈ S.Lbar g)
     {x : S.Qt} (hx : polar S.q (S.cl (g * S.z * g⁻¹)) x = 0) :
     (s : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x ∈ S.clSub (S.QG ⊓ S.Qa g) := by
@@ -33,7 +27,7 @@ theorem Lbar_sub_mem_clSub (H : Hyp4 S g) (C : Cons311 S g) {s : S.O} (hs : s �
 
 theorem Hyp.not_isTypeA_of_mem_Lbar (hy : Hyp S g) {s : S.O} (hs : s ∈ S.Lbar g)
     (hs1 : s ≠ 1) : ¬ IsTypeA S.q (s : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
-  obtain ⟨x, hx, rfl⟩ := (S4.mem_Lbar S).mp hs
+  obtain ⟨x, hx, rfl⟩ := (Setting.mem_Lbar_iff S).mp hs
   exact hy.noA2' x ((L0_le_La S g) hx) fun h => hs1 ((S.ρ_eq_one_iff x).mpr h)
 
 theorem finrank_inf_fixSpace_add_one (H : Hyp4 S g) (C : Cons311 S g) {s : S.O}
@@ -82,7 +76,7 @@ theorem finrank_inf_fixSpace_inf_le (H : Hyp4 S g) (C : Cons311 S g) {s₁ s₂ 
       (s : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p + S.cl (g * S.z * g⁻¹) := by
     intro s hs p hp hsp
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (Lbar_apply_sub_mem_span' H.conj_mem hp hs)
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, eq_comm, sub_eq_zero] at hc
       exact absurd hc hsp
     · rw [one_smul] at hc
@@ -97,7 +91,7 @@ theorem finrank_inf_fixSpace_inf_le (H : Hyp4 S g) (C : Cons311 S g) {s₁ s₂ 
     · have hp₂ : (s₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ≠ p := fun h => by
         have hp₂ : p ∈ F₁ := hF ▸ (⟨hp, mem_fixSpace.mpr h⟩ : p ∈ F₂)
         exact hp₁ (mem_fixSpace.mp hp₂.2)
-      rw [hcl s₂ hs₂ p hp hp₂, map_add, hcl s₁ hs₁ p hp hp₁, ha₁, add_assoc, vec_add_self,
+      rw [hcl s₂ hs₂ p hp hp₂, map_add, hcl s₁ hs₁ p hp hp₁, ha₁, add_assoc, f2_add_self,
         add_zero]
   have h := C.faithful _ (mul_mem hs₁ hs₂) hfix
   apply h12

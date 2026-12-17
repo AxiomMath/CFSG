@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Generation
 public import CFSG.ClassicalInvolution.Q3.Q3WARow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem centralizingMembers_eq_of_twin3 (hΩ : InClass3 Ω) {L T : Subgroup G} {
     intro N hN
     by_cases hNT : N = T
     · subst hNT
-      exact ⟨hTmem.1, isSubnormal_le hT.subnormal⟩
+      exact ⟨hTmem.1, Open.IsSubnormal.le hT.subnormal⟩
     · exact mem_centralizingMembers_of_commutes hN.1 hT.mem (hTcomm N hN hNT).symm
   obtain ⟨g, hg⟩ := hLT
   have hzg : IsClassicalMember3 T (g * zL * g⁻¹) := by
@@ -84,7 +85,7 @@ theorem false_of_all_a1_3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x
       exact hk
     · exact hrest i hi
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, isSubnormal_le h.cls.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, Open.IsSubnormal.le h.cls.subnormal⟩
   have htwin : ∀ L ∈ centralizingMembers (conjClass3 K) {z}, ∀ w : G,
       IsClassicalMember3 L w →
       centralizingMembers (conjClass3 K) {w} = centralizingMembers (conjClass3 K) {z} := by
@@ -108,7 +109,7 @@ theorem false_of_all_a1_3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle (Subgroup.mem_top g))
-  rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hzc
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hzc
   have h2 := h.cls.orderOf_eq_two
   rw [hzc, orderOf_one] at h2
   omega

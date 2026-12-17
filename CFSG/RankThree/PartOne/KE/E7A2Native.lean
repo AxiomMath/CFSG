@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E7A2NativeModule
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -206,11 +208,6 @@ theorem a2PosRoot_eq (m : Fin 3) : a2PosRoot m = chainRoot chain13 (a2PosRow m) 
 
 theorem a2PosRow_lt_col : ∀ m : Fin 3, a2PosRow m < a2PosCol m := by decide
 
-theorem a2_one_add_mul_one_add {A S : Matrix (Fin 3) (Fin 3) K} (h : A * S = 0) :
-    (1 + A) * (1 + S) = 1 + (A + S) := by
-  rw [add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, h, add_zero]
-  abel
-
 theorem a2_single_mul_single_eq_zero {p q r s : Fin 3} (h : q ≠ r) (a b : K) :
     (single p q a : Matrix (Fin 3) (Fin 3) K) * single r s b = 0 :=
   single_mul_single_of_ne a p q r h b
@@ -343,7 +340,7 @@ theorem a2Rep_injective : Function.Injective (a2Rep K) := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_of_isRoot (K := K) w (isRoot_a2Weight j)
     have h0 := borel_apply_a2Vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← rootVec_a2Weight, hne, ← hj', rootVec_a2Weight, Finsupp.smul_apply,
+    rw [← hn j, ← rootVec_a2Weight, hne, ← hj', rootVec_a2Weight, smul_apply,
       a2Vec_apply, ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_a2Weight hw (smul_a2Weight_eq_of_not_lt hw hprec)
@@ -375,12 +372,6 @@ theorem baseChangeGL_mem_a2Group {L : Type} [Field L] (σ : K →+* L) {g : ModG
   | one => rw [map_one]; exact one_mem _
   | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
   | inv x _ hx => rw [map_inv]; exact inv_mem hx
-
-theorem a2_map_single {L : Type} [Field L] (σ : K →+* L) (p q : Fin 3) (c : K) :
-    (single p q c : Matrix (Fin 3) (Fin 3) K).map σ = single p q (σ c) := by
-  ext a b
-  simp only [Matrix.map_apply, Matrix.single_apply]
-  split_ifs <;> simp
 
 theorem a2Mat_baseChangeGL {L : Type} [Field L] (σ : K →+* L) {g : ModGL Tag.E7 K}
     (hg : g ∈ subsystemGroup Tag.E7 K support13) :

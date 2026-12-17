@@ -31,7 +31,7 @@ theorem ker_pGroupN (hS : Q8Section X Φ) (I : AEIdent Φ n) : IsPGroup 2 I.φ.k
   let e : ↥(pSpan Φ) ≃* X := (MulEquiv.subgroupCongr hgen).trans Subgroup.topEquiv
   have hodd : classicalInvolutionOddCore ↥(pSpan Φ) = ⊥ :=
     classicalInvolutionOddCore_eq_bot_of_mulEquiv e.symm hS.oddFree
-  exact (Vtx.isPGroup_center_of_oddFree hodd).to_le I.ker_le
+  exact (Generic.isPGroup_center_of_corefree hodd).to_le I.ker_le
 
 theorem members_twoN (hn : 5 ≤ n) (hS : Q8Section X Φ) (I : AEIdent Φ n) : ∀ L ∈ Φ, IsPGroup 2 L := by
   intro L hL x

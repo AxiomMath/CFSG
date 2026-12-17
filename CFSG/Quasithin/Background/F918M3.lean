@@ -98,7 +98,7 @@ theorem d29_further_small (hV : ∀ v : V, v ^ 2 = 1) {G A : Subgroup (MulAut V)
         have h1 := (hS.map_eq_of_swap hg hgI).1
         have h2 := (hS.map_eq_of_swap (G.inv_mem haG)
           (fun h => haI (by simpa using (stabSub I).inv_mem h))).2
-        rw [mem_stabSub_iff_map_eq, map_mul_aut', h1, h2]
+        rw [StabLat.mem_stabSub_iff_map, map_mul_aut', h1, h2]
       have hn : a⁻¹ * g ∈ G ⊓ stabSub I := ⟨G.mul_mem (G.inv_mem haG) hg, hn2⟩
       have : g s = a ((a⁻¹ * g) s) := by simp
       rw [this]

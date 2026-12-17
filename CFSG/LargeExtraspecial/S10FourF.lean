@@ -28,7 +28,7 @@ theorem coe_orbV' (X : Hyp10 S g t) {k : S.M} (hk : S.ρ k ∈ Rbar S g t) :
 
 theorem orbV_ne_zero' (X : Hyp10 S g t) {k : S.M} (hk : S.ρ k ∈ Rbar S g t) :
     orbV X.haQ X.ht hk ≠ 0 := fun h =>
-  cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
+  Setting.cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
     ((coe_orbV' X hk).symm.trans (congrArg Subtype.val h))
 
 theorem ρ_cl_conj_mul (X : Hyp10 S g t) (m h : S.M) :

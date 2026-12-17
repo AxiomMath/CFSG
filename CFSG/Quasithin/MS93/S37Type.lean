@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S37T1
 public import CFSG.Quasithin.MS93.MSPBT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -54,7 +56,7 @@ theorem rho_surjective : Function.Surjective C.rho := fun g => by
   exact ⟨⟨l, Subgroup.mem_sup_left l.2⟩, by rw [C.rho_of_mem_L l.2]; exact hl⟩
 
 theorem le_normalizer_sup : M ≤ Subgroup.normalizer ((L ⊔ pCoreOf 2 M : Subgroup G) : Set G) :=
-  (le_inf C.h.le_normalizer (le_normalizer_pCoreOf M)).trans
+  (le_inf C.h.le_normalizer (AGLEmbeddingD2.le_normalizer_twoCore M)).trans
     (Subgroup.inf_normalizer_le_normalizer_sup L (pCoreOf 2 M))
 
 theorem exists_type (hodd : IsOddRadical M T) :
@@ -70,7 +72,7 @@ theorem exists_type (hodd : IsOddRadical M T) :
   have hNM : N ≤ M := inf_le_left
   have hNnN : N ≤ Subgroup.normalizer (N : Set G) := Subgroup.le_normalizer
   have hNnK : N ≤ Subgroup.normalizer ((N ⊓ K : Subgroup G) : Set G) :=
-    le_normalizer_inf hNnN (hNM.trans hMK)
+    le_normalizer_inf' hNnN (hNM.trans hMK)
   have hTN : T ≤ N := le_inf C.h.le Subgroup.le_normalizer
   have hP₀ : pCoreOf 2 (N ⊓ K) ≤ T1 M T L := by
     set P₀ := pCoreOf 2 (N ⊓ K) with hP₀def
@@ -267,26 +269,15 @@ theorem T0bar_conjG (g : Sp4 F) :
     rw [C.rho1_conjG g t]
     simp
 
-omit C [Finite G] [Fintype F] in
-theorem map_conj_inv_map_conj (X : Subgroup (Sp4 F)) (g : Sp4 F) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  conv_rhs => rw [← Subgroup.map_id X]
-  congr 1
-  refine MonoidHom.ext fun x => ?_
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  group
-
 theorem exists_std (hodd : IsOddRadical M T) :
     ∃ C' : Cfg M T L F, C'.T0bar = sylS F ∨ C'.T0bar = Q₁ F ∨ C'.T0bar = Q₂ F ∨ C'.T0bar = ⊥ := by
   obtain ⟨g, hg⟩ := C.exists_type hodd
   refine ⟨C.conjG g, ?_⟩
   rw [C.T0bar_conjG]
   rcases hg with h | h | h | h <;> rw [h]
-  · exact Or.inl (map_conj_inv_map_conj _ g)
-  · exact Or.inr (Or.inl (map_conj_inv_map_conj _ g))
-  · exact Or.inr (Or.inr (Or.inl (map_conj_inv_map_conj _ g)))
+  · exact Or.inl (S5.map_conj_inv_map_conj _ g)
+  · exact Or.inr (Or.inl (S5.map_conj_inv_map_conj _ g))
+  · exact Or.inr (Or.inr (Or.inl (S5.map_conj_inv_map_conj _ g)))
   · exact Or.inr (Or.inr (Or.inr (Subgroup.map_bot _)))
 
 end Cfg

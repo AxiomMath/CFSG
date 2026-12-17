@@ -52,7 +52,6 @@ public import Certificates.Certificate72
 public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
-public import CFSG.Foundations
 public import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.Quasithin.Background.Basic
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual

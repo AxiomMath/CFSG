@@ -114,9 +114,6 @@ section Families
 
 open CFSG.GH74.GLS.Stage2.Final.ModelSp
 
-theorem blk4_entry (X Y : Matrix (Fin 2) (Fin 2) F) (a b : Fin 4) :
-    blk4 X Y a b = fromBlocks X 0 0 Y (e4.symm a) (e4.symm b) := rfl
-
 theorem blk4_J_zero_one : (blk4 (J2m F) (J2m F)) 0 1 = 1 := by
   rw [blk4_entry]
   have h0 : e4.symm (0 : Fin 4) = Sum.inl 0 := rfl

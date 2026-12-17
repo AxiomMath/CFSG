@@ -29,15 +29,6 @@ private lemma lt_pow_log2_succ (v : ℕ) : v < 2 ^ (Nat.log2 v + 1) := by
 private lemma lamList_length : lamList.length = 16 := by
   simp [lamList]
 
-private lemma emb_zero : emb 0 = 0 := by
-  simpa [emb] using colsAct_zero embCols
-
-private lemma emb_xor (z z' : ℕ) : emb (z ^^^ z') = emb z ^^^ emb z' := by
-  simpa [emb] using colsAct_xor embCols z z'
-
-private lemma emb_lt (z : ℕ) : emb z < 2 ^ 9 :=
-  colsAct_lt (cs := embCols) (w := 9) (by decide) z
-
 private lemma aMat_getElem! (dat : Data) {κ : ℕ} (hκ : κ < 1024) :
     (aMat dat)[κ]! = colsOf 16 (actK dat.aCols κ) := by
   rw [aMat, List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getElem?_map,

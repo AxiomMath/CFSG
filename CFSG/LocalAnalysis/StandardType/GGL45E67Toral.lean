@@ -9,6 +9,9 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcAbs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -102,7 +105,7 @@ private theorem e67_finite_mulAut {K : Type} [Group K] [Finite K] {R : Type} [Gr
     Finite.of_surjective (QuotientGroup.mk' (Subgroup.center K))
       (QuotientGroup.mk'_surjective _)
   have : Finite R := Finite.of_equiv _ θ.toEquiv
-  exact CFSG.StandardType.TableBSymp.finite_mulAut (R := R)
+  exact finite_mulAut_82 (G := R)
 
 private theorem e67Bridge_facts {τ : Tag} {L : Type} [Field L]
     {H : Subgroup (ModGL τ L)} (hH : H ≤ adjointGroup τ L)
@@ -352,16 +355,6 @@ private theorem e67_contradiction {R : Type} [Group R] (T : Set (MulAut R))
   have h : 3 ^ 8 ≤ 3 * (3 ^ 4 * 9) := hLow.trans (Nat.mul_le_mul_left 3 hTle)
   norm_num at h
 
-private theorem e67_not_three_dvd_card (K₀ : Type) [Field K₀] [Finite K₀] [CharP K₀ 2] :
-    ¬ 3 ∣ Nat.card K₀ := by
-  intro h3
-  have := Fintype.ofFinite K₀
-  obtain ⟨n, -, hn⟩ := FiniteField.card K₀ 2
-  have hcard : Nat.card K₀ = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  rw [hcard] at h3
-  have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  norm_num at h32
-
 private theorem e67_e6_false
     (hB2 : GGL45E6NonToralThreeCent) {K₀ : Type} [Field K₀] [Finite K₀] [CharP K₀ 2]
     {H : Subgroup (ModGL .E6 (AlgebraicClosure K₀))}
@@ -378,7 +371,7 @@ private theorem e67_e6_false
   have hKG' := hKG
   obtain ⟨-, -, hEelem, -, -, hInd, -, -, -, -⟩ := hKG
   obtain ⟨hÊcard, hÊadj, hÊea⟩ := e67Bridge_facts hH Θ hΘ hI θ hK hEelem hInd
-  have hnot3 : ¬ 3 ∣ Nat.card K₀ := e67_not_three_dvd_card K₀
+  have hnot3 : ¬ 3 ∣ Nat.card K₀ := evenSp4_three_not_dvd_card K₀
   have hlt : Nat.card (e67Bridge Θ θ E) < 3 ^ 5 := by
     by_contra h
     push Not at h
@@ -414,7 +407,7 @@ private theorem e67_e7_false
     (hnt : ¬ IsToralSubgroup .E7 (AlgebraicClosure K₀) (e67Bridge Θ θ E)) : False := by
   obtain ⟨-, -, hEelem, -, -, hInd, -, -, -, -⟩ := hKG
   obtain ⟨hÊcard, hÊadj, hÊea⟩ := e67Bridge_facts hH Θ hΘ hI θ hK hEelem hInd
-  have hnot3 : ¬ 3 ∣ Nat.card K₀ := e67_not_three_dvd_card K₀
+  have hnot3 : ¬ 3 ∣ Nat.card K₀ := evenSp4_three_not_dvd_card K₀
   have hÊ7 : 3 ^ 6 ≤ Nat.card (e67Bridge Θ θ E) := by rw [hÊcard]; exact hE7
   exact hnt (bigElemAbelianToralBar_E7_three (K := K₀) hnot3 _
     hÊadj (fun x hx y hy => hÊea.comm hx hy) hÊea.2 hÊ7)

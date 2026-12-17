@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S3.LyB2Block
 public import CFSG.GH74.Generic.S3.V1InnerLib
 public import CFSG.GH74.Generic.S3.L3FRankGen4
 public import CFSG.GH74.KGroups.L3EpsUniInv
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -15,7 +17,6 @@ open CFSG.GH74.KGroups.L3Eps (tInv tInv_mul_self tInv_ne_one blockEmb blockEmb_i
   exists_projectiveSL_equiv commutator_mem_blockSub)
 open CFSG.GH74.KGroups.L3Eps.Uni (dU IsCover levS levU exists_cover_of_equiv theta_dU_sq theta_dU_ne_one
   levS_commutator_mem)
-open CFSG.GH74.Generic.S3.L3Ord (classical_clause)
 open scoped commutatorElement MatrixGroups
 
 theorem blockData_of_sl2_embedding {L : Type} [Group L]
@@ -56,10 +57,10 @@ theorem sl2_embedding_of_lin {p f : ℕ} {K : Type} [Group K]
   intro s hs2 hs1
   obtain ⟨F, hFf, hFfin, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hX
   have hoddF : Odd (Nat.card F) := hF ▸ hodd
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hoddF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hoddF
   have hex2 : e s * e s = 1 := by rw [← map_mul, hs2, map_one]
   have hex1 : e s ≠ 1 := fun h => hs1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := singleInv_projectiveSL h2 (e s) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
+  obtain ⟨g, hg⟩ := BProg.B3.LocBalL3Lin.singleInv_proj h2 (e s) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
   let e' : K ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
   have he' : e' s = tInv := by
     show MulAut.conj g (e s) = tInv
@@ -114,8 +115,8 @@ theorem blockData_of_l3 {K : Type} [Group K] {p f : ℕ} (hp : p.Prime) (hp2 : p
     (hmodel : LieModel K .PSL 3 p f ∨ LieModel K .PSU 3 p f) : BlockData K := by
   apply blockData_of_sl2_embedding
   rcases hmodel with h | h
-  · exact sl2_embedding_of_lin (classical_clause (by decide) h)
+  · exact sl2_embedding_of_lin (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
       ((hp.odd_of_ne_two hp2).pow : Odd (p ^ f))
-  · exact sl2_embedding_of_uni hp hp2 (classical_clause (by decide) h)
+  · exact sl2_embedding_of_uni hp hp2 (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
 
 end CFSG.GH74.Generic.S3

@@ -4,9 +4,10 @@ module
 public import CFSG.Monster.B.Fischer.Fi22OuterBase
 import all CFSG.Monster.B.Fischer.Fi22OuterBase
 
-public import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public import CFSG.Fischer.F4
 import all CFSG.Fischer.F4
+import Certificates.Kernel.Sporadic.Fi22.F1Outer
+public import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
 
 public noncomputable section
 
@@ -16,15 +17,15 @@ open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Fischer
 
 theorem rep_fi22OuterPerm3510 {L : ℕ} (hL : L < 151) :
     Rep 3510 (fi22OuterArr3510 L) (fi22OuterPerm3510 L) :=
-  (rep_permOfArr (fi22Outer_check.2.2.2.1 L hL)).1
+  (rep_permOfArr (CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.1 L hL)).1
 
 theorem rep_fi22OuterPerm693 {L : ℕ} (hL : L < 104) :
     Rep 693 (fi22OuterArr693 L) (fi22OuterPerm693 L) :=
-  (rep_permOfArr (fi22Outer_check.2.2.2.2.1 L hL)).1
+  (rep_permOfArr (CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.2.1 L hL)).1
 
 theorem rep_fi22OuterPerm256 {L : ℕ} (hL : L < 16) :
     Rep 256 (fi22OuterArr256 L) (fi22OuterPerm256 L) :=
-  (rep_permOfArr (fi22Outer_check.2.2.2.2.2.1 L hL)).1
+  (rep_permOfArr (CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.2.2.1 L hL)).1
 
 theorem AT_Fi22_outer_certificate_data :
     (∀ L < 151, Rep 3510 (fi22OuterArr3510 L) (fi22OuterPerm3510 L)) ∧
@@ -67,7 +68,7 @@ theorem AT_Fi22_outer_certificate_data :
       "f1fe012bdfafe82807a5c76a7a4decfb86f2b269c34ddbb42662493ddb62918d",
       "906e38055bc5d0f5f08be82a4d98fe15cda1695ea088b70201daf5ba3e919dfe") := by
   obtain ⟨-, -, -, -, -, -, hM, hT, hW, hWs, -, -, hU, hV, w1, w2, w3, w4, w5, w6, w7⟩ :=
-    fi22Outer_check
+    CertificateChecks.KernelSpor.Fi22F1O.facts3038
   refine ⟨fun L hL => rep_fi22OuterPerm3510 hL, fun L hL => rep_fi22OuterPerm693 hL,
     fun L hL => rep_fi22OuterPerm256 hL, rfl, ?_, ?_, rfl, ?_, ?_, rfl, ?_, ?_, rfl, ?_, ?_, rfl,
     ?_, ?_, rfl, ?_, ?_, rfl, ?_, ?_, w1, w2, w3, w4, w5, w6, w7, ?_, ?_, hM, hT, hWs, hW, rfl,

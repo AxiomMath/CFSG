@@ -93,7 +93,7 @@ theorem exists_baseChangeGL_eq_of_frob_fixed_E7 {g : ModGL .E7 (FiniteField.Exte
     (FiniteField.Extension.frob K 2 2).toRingEquiv with hφ
   have h1 : g ∈ entrywiseFixedGroup .E7 φ :=
     mem_entrywiseFixedGroup.2 ⟨hg, by
-      rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]; exact hσg⟩
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]; exact hσg⟩
   rw [entrywiseFixedGroup_eq_fixedFieldImage_of_ringChar_two (Or.inr (Or.inr (Or.inr
     (Or.inl rfl)))) (ringChar.eq _ 2) φ, fixedFieldImage,
     map_adjointGroup_baseChangeGL_eq_of_range_eq (fixSubfield φ).subtype

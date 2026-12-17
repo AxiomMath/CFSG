@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch7Lem741Odd
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsD
 public import CFSG.Quasithin.Background.HL3NineM
 public import CFSG.Quasithin.Vol2.Ch8Sec2D1Inputs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -96,7 +97,7 @@ theorem stmt7_5_6_two_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
     exact_mod_cast hw
   have hAN : A ≤ Subgroup.normalizer (fsuV T I : Set G) := inf_le_right
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono inf_le_left (isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono inf_le_left (isElemAbelian_conjSubgroup hV g)
   have hAe2 : IsElemAbelian2 (autI hV A) := isElemAbelian2_autI hV hAel hAN
   have hbs : b < sParam hV := by omega
   have hA2' : autI hV A ∈ aSet (sParam hV - b) (autI hV ⊤) := e3_10_two hV hbs hg.1
@@ -130,7 +131,7 @@ theorem stmt7_5_6_two_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
       conjSubgroup_mono_left _ inf_le_right
     rwa [conjSubgroup_normalizer, hVg, conjSubgroup_conj_inv] at h1
   have hDsel : IsElemAbelian 2 Ds :=
-    B2F.isElemAbelian_mono (conjSubgroup_mono_left _ inf_le_left)
+    Fan86.Sigma3.elem_mono (conjSubgroup_mono_left _ inf_le_left)
       (isElemAbelian_conjSubgroup hV g⁻¹)
   have hDsC : Ds ⊓ Subgroup.centralizer (fsuV T I : Set G) =
       conjSubgroup (fsuV T I ⊓ Subgroup.centralizer (Vg : Set G)) g⁻¹ := by

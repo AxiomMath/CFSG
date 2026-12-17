@@ -97,10 +97,6 @@ theorem mem_modO2Image_iff {H A : Subgroup G} {x : ↥H ⧸ CFSG.pCore 2 ↥H} :
     fun ⟨a, ha, h⟩ => ⟨a, Subgroup.mem_subgroupOf.mpr ha, h⟩⟩
 
 omit [Finite G] in
-theorem modO2Image_mono {H A B : Subgroup G} (h : A ≤ B) : modO2Image H A ≤ modO2Image H B :=
-  Subgroup.map_mono fun x hx => (h hx : (x : G) ∈ B)
-
-omit [Finite G] in
 theorem modO2Image_sup_of_le_pCoreOf {H A Q : Subgroup G} (hAH : A ≤ H)
     (hQH : Q ≤ pCoreOf 2 H) : modO2Image H (A ⊔ Q) = modO2Image H A := by
   have hQ : modO2Image H Q = ⊥ := by
@@ -273,7 +269,7 @@ theorem lemma14_7_15_two (h331 : Stmt3_3_1) (hThm : Thm14_5_3) (h1222 : Stmt12_2
     intro W hZW hW
     have hA : modO2Image H (l1 T L V ⊔ pCoreOf 2 (oTwoUpper H)) = L1s :=
       modO2Image_sup_of_le_pCoreOf hL1H
-        (by rw [pCoreOf_eq_inf_pCoreOf hKH (le_normalizer_oTwoUpper H)]; exact inf_le_right)
+        (by rw [S152Y.pCoreOf_eq_inf_of_normalizer hKH (le_normalizer_oTwoUpper H)]; exact inf_le_right)
     have hKs : modO2Image H (oTwoUpper H) = X := modO2Image_oTwoUpper H
     have hTK : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
       hTH.trans (le_normalizer_oTwoUpper H)

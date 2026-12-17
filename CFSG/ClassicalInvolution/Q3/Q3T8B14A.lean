@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8E4Gen
 public import CFSG.ClassicalInvolution.Q3.Q3NMDiag
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -46,15 +47,8 @@ end Ring
 section SL4
 
 open CFSG.ClassicalInvolution.Asc77.T8W (negTwo coe_negTwo sl4_graph_case twin_std_y'
-  shape_block0_zero sq_scalar_of_commute mapMatrix_refl')
+  shape_block0_zero sq_scalar_of_commute)
 open CFSG.ClassicalInvolution.Models (longRootSet)
-
-theorem fin3_sq_eq_one {a : 𝔽₃} (ha : a ≠ 0) : a * a = 1 := by
-  have hcard : Nat.card 𝔽₃ = 3 := by simpa using GaloisField.card 3 1 one_ne_zero
-  have : Fintype 𝔽₃ := Fintype.ofFinite _
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [← Nat.card_eq_fintype_card, hcard] at h
-  simpa [pow_two] using h
 
 theorem conjSLAut_toGL (g : SL(4, 𝔽₃)) :
     Q3NM.conjSLAut (Matrix.SpecialLinearGroup.toGL g) = MulAut.conj g :=
@@ -139,7 +133,7 @@ theorem sl4_class_std3 {Y : Type} [Group Y] (ψ : SL(4, 𝔽₃) →* Y)
             (x : Matrix (Fin 4) (Fin 4) 𝔽₃) *
               ((g⁻¹ : GL (Fin 4) 𝔽₃) : Matrix (Fin 4) (Fin 4) 𝔽₃)) *
                 ((g⁻¹ : GL (Fin 4) 𝔽₃) : Matrix (Fin 4) (Fin 4) 𝔽₃) := by
-        rw [h1, h2', mapMatrix_refl', mapMatrix_refl']
+        rw [h1, h2', mapMatrix_refl_four, mapMatrix_refl_four]
       rw [hα2 x] at h3
       exact sq_comm_of_inv hGiG h3
     obtain ⟨c, hc⟩ := sq_scalar_of_commute ((g : Matrix (Fin 4) (Fin 4) 𝔽₃) *
@@ -161,7 +155,7 @@ theorem sl4_class_std3 {Y : Type} [Group Y] (ψ : SL(4, 𝔽₃) →* Y)
     · rw [← hlift]
       congr 1
       apply Subtype.ext
-      rw [hmat' x, mapMatrix_refl']
+      rw [hmat' x, mapMatrix_refl_four]
       rfl
     · rw [hG, coe_negTwo]
       ext i j

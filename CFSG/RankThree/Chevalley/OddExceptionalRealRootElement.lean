@@ -28,13 +28,6 @@ theorem exists_real_of_injective_subgroup {G S : Type*} [Group G] [Group S] {C :
     (by rw [Subgroup.orderOf_mk, hx]) (by rw [Subgroup.orderOf_mk, hz]) (Subtype.ext hxz)
     (Subtype.ext hb)
 
-theorem two_ne_zero_of_charP {K : Type*} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
-    (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h')
-
 section Elements
 
 variable {τ : Tag} {K : Type} [Field K]

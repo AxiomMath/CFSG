@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLFlagKernel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,21 +16,6 @@ open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 namespace EvenLinearSL
-
-theorem odd_orderOf_of_mem_oddCore {X : Type*} [Group X] [Finite X] {x : X}
-    (hx : x ∈ CFSG.oddCore X) : Odd (orderOf x) := by
-  have h := Subgroup.orderOf_dvd_natCard (CFSG.oddCore X) hx
-  exact EvenCatalog.odd_card_oddCore.of_dvd_nat h
-
-theorem eq_one_of_odd_orderOf {G : Type*} [Group G] {x : G} (hodd : Odd (orderOf x)) {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · rw [hj, pow_succ] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (even_two.mul_left _))
 
 theorem oddCore_eq_bot_of_twoSubgroup {G : Type*} [Group G] {X R : Subgroup G} [Finite X]
     (hRX : R ≤ X) (hR : IsPGroup 2 R)
@@ -51,7 +41,7 @@ theorem oddCore_eq_bot_of_twoSubgroup {G : Type*} [Group G] {X R : Subgroup G} [
       simpa [hc, hrX, mul_assoc] using h2
     have hodd : Odd (orderOf (c : G)) := by
       rw [Subgroup.orderOf_coe]
-      exact odd_orderOf_of_mem_oddCore hcQ
+      exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hcQ
     obtain ⟨k, hk⟩ := hR ⟨c, hcR⟩
     have hk' : (c : G) ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
@@ -64,7 +54,7 @@ theorem oddCore_eq_bot_of_twoSubgroup {G : Type*} [Group G] {X R : Subgroup G} [
   obtain ⟨k, hk⟩ := hcent q hq hcomm
   have hodd : Odd (orderOf (q : G)) := by
     rw [Subgroup.orderOf_coe]
-    exact odd_orderOf_of_mem_oddCore hq
+    exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hq
   exact Subtype.ext (eq_one_of_odd_orderOf hodd hk)
 
 variable {K : Type*} [Field K] {n : ℕ}
@@ -94,9 +84,6 @@ theorem mem_semilinearAutGroup_of_odd [Finite K] (hn : 3 ≤ n) {x : MulAut (pro
       pow_orderOf_eq_one, one_mul]
   rw [h1]
   exact pow_mem (mul_self_mem_semilinearAutGroup hn x) _
-
-theorem finite_mulAut' (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun e : MulAut G => (e : G → G)) fun _ _ h => MulEquiv.ext (congrFun h)
 
 theorem units_eq_one_of_mul_self [CharP K 2] {c : Kˣ} (hc : c * c = 1) : c = 1 := by
   have h2 : (c : K) ^ 4 = 1 := by
@@ -166,7 +153,7 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hK
   have : NeZero n := ⟨by omega⟩
-  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut' _
+  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_of_finite _
   obtain ⟨s, hst, hss, hs1⟩ := exists_involution_rep hn htI ht
   set N := (s : Matrix (Fin n) (Fin n) K) - 1 with hNdef
   have hNN : N * N = 0 := sub_one_mul_sub_one_eq_zero hss
@@ -187,7 +174,7 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
     apply hN0
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, hall v, map_zero, LinearMap.zero_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hall v, map_zero, LinearMap.zero_apply]
   have hW : W ≠ ⊥ := by
     intro h
     apply hv₁
@@ -206,15 +193,15 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
     intro u hu
     obtain ⟨hu1, -, hu3⟩ := hu
     have huN : (u : Matrix (Fin n) (Fin n) K) * N = N := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec]
       have h := hu1 (N *ᵥ v) ⟨v, rfl⟩
       rwa [sub_mulVec, one_mulVec, sub_eq_zero] at h
     have hNu : N * (u : Matrix (Fin n) (Fin n) K) = N := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec,
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec,
         mulVec_eq_add_sub_one (u : Matrix (Fin n) (Fin n) K) v, mulVec_add]
       have h : N *ᵥ (((u : Matrix (Fin n) (Fin n) K) - 1) *ᵥ v) = 0 := hu3 v
       rw [h, add_zero]
@@ -272,7 +259,7 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
       calc (A : Matrix (Fin n) (Fin n) K) * (s : Matrix (Fin n) (Fin n) K).map φ
           = (A : Matrix (Fin n) (Fin n) K) * (s : Matrix (Fin n) (Fin n) K).map φ *
             (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A) := by
-            rw [inv_mul_self_val, Matrix.mul_one]
+            rw [unit_inv_mul, Matrix.mul_one]
         _ = (A : Matrix (Fin n) (Fin n) K) * (s : Matrix (Fin n) (Fin n) K).map φ *
             ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A := by
             simp only [Matrix.mul_assoc]
@@ -295,7 +282,7 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
   · intro q hq r hr
     have hqodd : Odd (orderOf (q : MulAut (projectiveSL n K))) := by
       rw [Subgroup.orderOf_coe]
-      exact odd_orderOf_of_mem_oddCore hq
+      exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hq
     obtain ⟨A, φ, hAφ⟩ := mem_semilinearAutGroup_iff.mp (mem_semilinearAutGroup_of_odd hn hqodd)
     have hqt : (q : MulAut (projectiveSL n K)) * t = t * q :=
       mem_centralizer_singleton_iff.mp (mem_inf.mp q.2).2
@@ -304,7 +291,7 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
   · intro q hq hcomm
     have hqodd : Odd (orderOf (q : MulAut (projectiveSL n K))) := by
       rw [Subgroup.orderOf_coe]
-      exact odd_orderOf_of_mem_oddCore hq
+      exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hq
     have hqC : (q : MulAut (projectiveSL n K)) ∈ semilinearAutGroup n K ⊓
         centralizer ((flagKernelInner W L hWL).range : Set (MulAut (projectiveSL n K))) :=
       mem_inf.mpr ⟨mem_semilinearAutGroup_of_odd hn hqodd,

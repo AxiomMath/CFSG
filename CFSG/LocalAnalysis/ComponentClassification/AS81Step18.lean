@@ -65,10 +65,4 @@ theorem center_eq_bot_of_autModel {X₀ W : Type*} [Group X₀] [Group W] {X : S
     exact (mem_bot).mpr (Subtype.ext this)
   rw [← map_center_eq e, hX, Subgroup.map_bot]
 
-omit [Finite G] in
-theorem commutator_eq_top_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : commutator X = ⊤) : commutator Y = ⊤ := by
-  have : Group.IsPerfect X := (Group.isPerfect_def).2 h
-  exact (Group.isPerfect_def).1 (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
-
 end CFSG.ComponentClassification.AS81

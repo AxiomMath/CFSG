@@ -509,3 +509,35 @@ public instance instCoeOutTheorem_7_10_hypothesisSource
   coe h := h.to_source
 
 end CFSG.Section7
+
+end
+
+namespace CFSG.Section7
+universe u
+
+public theorem dadeProjectionOn_CFon_pf72
+    {G : Type u} [Group G] [Finite G]
+    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
+    (h : Section2.Hypothesis2 A L H) (hAL : ∀ a ∈ A, a ∈ L)
+    (χ : Section1.ClassFunction G) (hχclass : Section1.IsClassFunction χ) :
+    Section2.CFOn L A (dadeProjectionOn A L H χ) := by
+  constructor
+  · intro x a
+    have hxAiff : ((x * a * x⁻¹ : L) : G) ∈ A ↔ (a : G) ∈ A := by
+      have hxAiff' := h.L_le_normalizer x.2 (a : G)
+      change (↑x * ↑a * (↑x)⁻¹ : G) ∈ A ↔ (↑a : G) ∈ A at hxAiff'
+      exact hxAiff'
+    by_cases ha : (a : G) ∈ A
+    · have hxa : ((x * a * x⁻¹ : L) : G) ∈ A := hxAiff.2 ha
+      have hxa' : (↑x * ↑a * (↑x)⁻¹ : G) ∈ A := by
+        simpa using hxa
+      simp [dadeProjectionOn, hxa', ha, dadeProjection]
+      exact Section2.dadeAveragingFunction_isClassFunction_on_A A L H h hAL χ hχclass a ha x
+    · have hxa : ((x * a * x⁻¹ : L) : G) ∉ A := fun hmem => ha (hxAiff.1 hmem)
+      have hxa' : (↑x * ↑a * (↑x)⁻¹ : G) ∉ A := by
+        simpa using hxa
+      simp [dadeProjectionOn, hxa', ha]
+  · intro a ha
+    simp [dadeProjectionOn, ha]
+
+end CFSG.Section7

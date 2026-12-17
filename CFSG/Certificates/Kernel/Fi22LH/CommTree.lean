@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.Fi22LH.Loops
 import CFSG.Certificates.Kernel.Fi22LH.OrbSets
 import CFSG.Certificates.Kernel.Fi22LH.TreeSpec
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -22,18 +25,18 @@ theorem commK_spec {R X : Nat → Nat} {lb cq : Nat} (hc : commK R X lb cq = tru
       (List.range 351).foldl (fun n h => if h < n then (List.range 351).foldl
         (fun m j => commHit X lb cq (R (fd (X h) 30 4095)) h j m) n else 0) 1 = 351 := by
   unfold commK at hc
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hc
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hc
   obtain ⟨h1, h2, h3, h4⟩ := hc
   refine ⟨h1, h2, fun j hj => ?_, ?_⟩
   · have := allN_iff.1 h3 j hj
-    rw [strictB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
+    rw [KC.C690.gcSB, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
     exact this
-  · simp only [foldUp_eq, nIf_eq, Nat.blt_eq, strictN_eq] at h4
+  · simp only [foldUp_eq, KC.SlpM.chk_nIf, Nat.blt_eq, QMdlK.strictN_q] at h4
     exact h4
 
 theorem commHit_zero (X : Nat → Nat) (lb cq r h j : Nat) : commHit X lb cq r h j 0 = 0 := by
   unfold commHit
-  rw [beq_true rfl]
+  rw [beq_t rfl]
 
 theorem commHit_spec {X : Nat → Nat} {lb cq r h j n : Nat} (hne : commHit X lb cq r h j n ≠ 0) :
     (ent r (ent lb j) ≠ ent lb j ∧ commHit X lb cq r h j n = n) ∨
@@ -46,7 +49,7 @@ theorem commHit_spec {X : Nat → Nat} {lb cq r h j n : Nat} (hne : commHit X lb
           (if fd (X n) 30 4095 = ent lb j ∧ fd (X n) 42 511 = h then n + 1 else 0) else 0)
       else n := by
     unfold commHit
-    simp only [nIf_eq, strictN_eq, Nat.beq_eq, Nat.blt_eq, bAnd_eq, Bool.and_eq_true]
+    simp only [KC.SlpM.chk_nIf, QMdlK.strictN_q, Nat.beq_eq, Nat.blt_eq, KC.C690.gcBA, Bool.and_eq_true]
     rfl
   rw [e] at hne ⊢
   split_ifs at hne ⊢ with h1 h2 h3 h4 h5

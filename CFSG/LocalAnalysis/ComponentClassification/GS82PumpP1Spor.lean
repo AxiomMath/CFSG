@@ -13,8 +13,9 @@ public import CFSG.Sporadic.HNOddCore.HN
 public import CFSG.Sporadic.Schreier.LyOddCoreFree
 public import CFSG.Sporadic.ThSchreier.NodeGFExclusion
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1Defs
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.Milestones.FAM_M_simplicity
 
 public section
 
@@ -26,7 +27,7 @@ theorem chevOddSporadicClause_holds
     : ChevOddSporadicClause := by
   intro S _ _ hS hna ⟨s, ⟨e⟩⟩ σ P h r hr hr2 ⟨τ, n, f, hL⟩ hnot
   have : IsSimpleGroup S := hS
-  have hMcard := Open.Thm.monster_y443_derived_card
+  have hMcard := CFSG.Milestones.fam_m_finiteness
   have hO := oddLieOrder_of_lieModel hr hr2 hL
   cases s
   case J3 => exact ⟨⟨e⟩, SporSmall.lieModel_of_j3 e h hr2 hL hnot⟩

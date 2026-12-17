@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.SteinbergCDOddPlaneDecomposition
 public import CFSG.Quasithin.SteinbergCDOddPlaneTools
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -134,7 +136,7 @@ theorem twelve_le_finrank_commSpan_zpowers [FiniteDimensional (ZMod 2) V] (hp : 
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have : Finite V := Module.finite_of_finite (ZMod 2)
   obtain ⟨z, hzP, hz1, hzc, hzord, hcent, hcomm⟩ := exists_center_generator hp hP hPab
   have hz : z ^ p = 1 := hPexp z hzP
@@ -151,7 +153,7 @@ theorem twelve_le_finrank_commSpan_zpowers [FiniteDimensional (ZMod 2) V] (hp : 
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hc
     exact (Commute.zpow_right (hzc g hg) n).eq
   have hPN : ∀ g ∈ P, g ∈ normalizer (Z : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)) :=
-    fun g hg => mem_normalizer_of_commute fun c hc => hPZ g hg c hc
+    fun g hg => mem_normalizer_of_commutes fun c hc => hPZ g hg c hc
   have hUP : ∀ g ∈ P, ∀ u ∈ U, (g : V →ₗ[ZMod 2] V) u ∈ U := fun g hg u hu =>
     map_mem_commSpan_of_mem_normalizer (hPN g hg) hu
   have hU0 : U ≠ ⊥ := by

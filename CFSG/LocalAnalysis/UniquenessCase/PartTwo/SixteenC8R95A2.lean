@@ -102,7 +102,7 @@ private theorem r95c_mem_uniqueSet {D : Data G} {Y H D₃ T A : Subgroup G}
       simp [MulAut.conj_apply, mul_assoc]
     rw [hcomp, Subgroup.map_id]
   rw [← key]
-  exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.conj_mem_uniqueSet hDU (hTM (T.inv_mem hl))
+  exact uc22s13a_conj_mem_uniqueSet hDU (hTM (T.inv_mem hl))
 
 private theorem r95c_calNOf_ne {D : Data G} {H S : Subgroup G} (hH : H ≠ ⊤)
     (hHM : ¬ H ≤ D.M) (hSH : S ≤ H) : calNOf S ≠ {D.M} := by
@@ -197,7 +197,7 @@ private theorem r95c_quot_pPrimeCore_equiv {X Λ : Type*} [Group X] [Finite X] [
     Nonempty ((X ⧸ CFSG.pPrimeCore 3 X) ≃* Λ) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : φ.ker ≤ CFSG.pPrimeCore 3 X :=
-    CFSG.le_pPrimeCore_of_normal_coprime (MonoidHom.normal_ker φ) hker
+    ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker φ) hker
   have h2 : CFSG.pPrimeCore 3 X ≤ φ.ker := by
     have : ((CFSG.pPrimeCore 3 X).map φ).Normal :=
       (CFSG.pPrimeCore_normal (p := 3) (G := X)).map φ hφ

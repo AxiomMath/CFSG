@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.A78Sp4.CentralU
 public import CFSG.CGT.PushingUpLit.A78Sp4.Z1
 public import CFSG.CGT.PushingUpLit.A78Sp4.CL
 public import CFSG.CGT.PushingUpLit.A78Sp4.Prop2Loc
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 

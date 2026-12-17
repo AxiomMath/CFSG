@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Prim8b
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10N8
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem aeBlocks8_of_prim : AEBlocks8' := by
       have hs : mkQ 8 (ofVec (pairVec a c')) ∈ Hn 8 := ⟨_, ofVec_pairVec_mem a c', rfl⟩
       have hsα : ∑ i, pairVec a c' (emb α hα i) = 0 := by
         rw [sum_pairVec_emb, ite_eq_left haα, ite_eq_left hc'α]
-        exact zmod_two_add_self _
+        exact zmod2_add_self _
       have hsβ : ∑ i, pairVec a c' (emb β hβ i) = 1 := by
         rw [sum_pairVec_emb, ite_eq_right haβ, ite_eq_left hc'β]
         simp
@@ -108,7 +109,5 @@ theorem aeBlocks8_of_prim : AEBlocks8' := by
     · by_cases hβc : β = αᶜ
       · exact ⟨β, hβ, c, Or.inr hβc, rfl⟩
       · exact absurd (hex β (claim1 β hβ hβc ⟨c, hM⟩) hβα) hβc
-
-theorem aeBlocks8' : AEBlocks8' := aeBlocks8_of_prim
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10

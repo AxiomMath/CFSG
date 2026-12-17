@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
 public import CFSG.GH74.GLS.Balance.CompSwap
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -16,25 +20,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem sec63P_commutator_mul_central {g h z z' : G} (_hzg : z * g = g * z)
-    (hzh : z * h = h * z) (hz'g : z' * g = g * z') (_hz'h : z' * h = h * z')
-    (hzz' : z * z' = z' * z) :
-    ⁅g * z, h * z'⁆ = ⁅g, h⁆ := by
-  have hz'g' : z' * g⁻¹ = g⁻¹ * z' := by
-    calc z' * g⁻¹ = g⁻¹ * (g * z') * g⁻¹ := by group
-      _ = g⁻¹ * (z' * g) * g⁻¹ := by rw [← hz'g]
-      _ = g⁻¹ * z' := by group
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  calc g * z * (h * z') * (z⁻¹ * g⁻¹) * (z'⁻¹ * h⁻¹)
-      = g * (z * h) * z' * z⁻¹ * g⁻¹ * z'⁻¹ * h⁻¹ := by group
-    _ = g * (h * z) * z' * z⁻¹ * g⁻¹ * z'⁻¹ * h⁻¹ := by rw [hzh]
-    _ = g * h * (z * z') * z⁻¹ * g⁻¹ * z'⁻¹ * h⁻¹ := by group
-    _ = g * h * (z' * z) * z⁻¹ * g⁻¹ * z'⁻¹ * h⁻¹ := by rw [hzz']
-    _ = g * h * z' * g⁻¹ * z'⁻¹ * h⁻¹ := by group
-    _ = g * h * (z' * g⁻¹) * z'⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * z') * z'⁻¹ * h⁻¹ := by rw [hz'g']
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
 private theorem sec63P_exists_diag_decomp {u : G} (hu : orderOf u = 2) {J : Subgroup G}
     (hcomm : ∀ a ∈ J, ∀ d ∈ CFSG.conjugate J u, a * d = d * a) (φ : J →* G)
     (hφ : ∀ k : J, φ k = (k : G) * (u * k * u⁻¹))
@@ -42,14 +27,14 @@ private theorem sec63P_exists_diag_decomp {u : G} (hu : orderOf u = 2) {J : Subg
     ∃ a : J, ∃ z ∈ J ⊓ CFSG.conjugate J u,
       c = φ a * z ∧ (∀ a' : J, z * φ a' = φ a' * z) ∧
       (∀ z' ∈ J ⊓ CFSG.conjugate J u, z * z' = z' * z) := by
-  obtain ⟨a₁, ha₁, a₂, ha₂, hc_eq⟩ := sec63P_mem_sup_of_comm hcomm hcJ
-  have hb : u * a₂ * u⁻¹ ∈ J := sec63P_mem_conjugate_iff.mp ha₂
+  obtain ⟨a₁, ha₁, a₂, ha₂, hc_eq⟩ := exists_mul_of_mem_sup_of_comm hcomm hcJ
+  have hb : u * a₂ * u⁻¹ ∈ J := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha₂
   let b : G := u * a₂ * u⁻¹
   have hb' : b ∈ J := hb
   have hub : u * b * u⁻¹ = a₂ := by
     dsimp [b]
     calc u * (u * a₂ * u⁻¹) * u⁻¹ = (u * u) * a₂ * (u * u)⁻¹ := by group
-      _ = a₂ := by rw [sec63P_mul_self hu]; group
+      _ = a₂ := by rw [mul_self_eq_one_of_orderOf_eq_two hu]; group
   let p : G := u * a₁ * u⁻¹
   have hp : p ∈ CFSG.conjugate J u := sec63P_conj_mem_conjugate hu ha₁
   have huc : u * c * u⁻¹ = c := by
@@ -109,7 +94,7 @@ theorem sec63_diag_full [Finite G] {u : G} {J W : Subgroup G} (hu : orderOf u = 
   obtain ⟨φ, hφ⟩ := CFSG.GH74.GLS.Balance.Comp.exists_diagHom hc
   have hker : φ.ker ≤ center J := CFSG.GH74.GLS.Balance.Comp.diagHom_ker_le_center hc hφ
   have hcen : ∀ k : J, φ k ∈ centralizer ({u} : Set G) :=
-    CFSG.GH74.GLS.Balance.Comp.diagHom_mem_centralizer (sec63P_mul_self hu) hc hφ
+    CFSG.GH74.GLS.Balance.Comp.diagHom_mem_centralizer (mul_self_eq_one_of_orderOf_eq_two hu) hc hφ
   have hDq : IsQuasisimple φ.range :=
     CFSG.LocalCores.isQuasisimple_of_surjective hJ φ.rangeRestrict
       φ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
@@ -125,7 +110,7 @@ theorem sec63_diag_full [Finite G] {u : G} {J W : Subgroup G} (hu : orderOf u = 
       obtain ⟨a', z', hz', hcz', hz'φ, hzz'⟩ :=
         sec63P_exists_diag_decomp hu hcomm φ hφ (hWJ hc'W) (hW.1 hc'W)
       rw [hcz, hcz']
-      rw [sec63P_commutator_mul_central (hzφ a) (hzφ a') (hz'φ a) (hz'φ a') (hzz z' hz')]
+      rw [y10xF_comm_central (hzφ a) (hzφ a') (hz'φ a) (hz'φ a') (hzz z' hz')]
       exact ⟨⁅a, a'⁆, by simp only [commutatorElement_def, map_mul, map_inv]⟩
     have hperf : ⁅W, W⁆ = W := Subgroup.isPerfect_iff.mp hW.isQuasisimple.1
     rw [← hperf]

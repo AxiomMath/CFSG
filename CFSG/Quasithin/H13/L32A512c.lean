@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.L32A511Gold
 public import CFSG.Quasithin.H13.L32A512P
 public import CFSG.Quasithin.H13.L32A512a
 public import CFSG.Quasithin.H13.L32A513a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -15,13 +17,6 @@ open scoped Pointwise commutatorElement
 
 theorem s3_inv : ∀ a b : Equiv.Perm (Fin 3), a ^ 2 = 1 → a ≠ 1 → b ^ 3 = 1 →
     a * b * a⁻¹ = b⁻¹ := by decide
-
-theorem eq_of_mem_of_card_eq_two {M : Type*} [Group M] {S : Subgroup M} (hS : Nat.card S = 2)
-    {a b : M} (ha : a ∈ S) (hb : b ∈ S) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨s, -, hs⟩ := (Nat.card_eq_two_iff' (1 : ↥S)).mp hS
-  have e1 : (⟨a, ha⟩ : ↥S) = s := hs _ fun h => ha1 (congrArg Subtype.val h)
-  have e2 : (⟨b, hb⟩ : ↥S) = s := hs _ fun h => hb1 (congrArg Subtype.val h)
-  exact congrArg Subtype.val (e1.trans e2.symm)
 
 theorem pCore_quotient_pPrimeCore_eq_bot {D : Type*} [Group D] [Finite D] {p : ℕ}
     (hp : p.Prime) (hp3 : p ≠ 3) : Open.pCore p (D ⧸ CFSG.pPrimeCore 3 D) = ⊥ := by
@@ -132,12 +127,6 @@ end K
 section Aut
 
 variable {V : Type*} [CommGroup V] [Finite V]
-
-theorem rk_commV_zpowers_conj (g a : MulAut V) :
-    rk (commV (Subgroup.zpowers (g * a * g⁻¹))) = rk (commV (Subgroup.zpowers a)) := by
-  rw [← rkIdx_fixV_zpowers, ← rkIdx_fixV_zpowers, fixV_zpowers_conj]
-  unfold rkIdx
-  exact congrArg (padicValNat 2) (Subgroup.index_map_equiv (fixV (Subgroup.zpowers a)) g)
 
 theorem cube_of_involutions (hV : ∀ v : V, v ^ 2 = 1) {S : Subgroup (MulAut V)}
     (hT : ∀ u ∈ S, ∀ w ∈ S, u ^ 2 = 1 → w ^ 2 = 1 → u ≠ 1 → w ≠ 1 → u * w = w * u → u = w)
@@ -285,7 +274,7 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
     · exact h
   have hcard4 : Nat.card W ≤ 4 * Nat.card ↥(W ⊓ Subgroup.centralizer (A : Set G)) :=
     C.card_le_four_mul hQ hAT hA hmax hA2
-  obtain ⟨t₀, ht₀A, ht₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+  obtain ⟨t₀, ht₀A, ht₀C⟩ := not_le_iff_exists_mem_notMem.mp hAC
   have ht₀2 : t₀ ^ 2 = 1 := hA.2 t₀ ht₀A
   have ht₀T : t₀ ∈ T := hAT ht₀A
   set σt := ψ ⟨t₀, hTH ht₀T⟩ with hσt
@@ -367,7 +356,7 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
       u * w = w * u → u = w := by
     intro u hu w hw hu2 hw2 hu1 hw1 huw
     have hKe : IsElemAbelian 2 (Subgroup.closure ({u, w} : Set (MulAut (IntMod W hWe)))) := by
-      refine B2F.isElemAbelian_closure ?_ ?_
+      refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
       · rintro p (rfl | rfl) q (rfl | rfl)
         · rfl
         · exact huw
@@ -382,7 +371,7 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
       · exact hu
       · exact hw
     obtain ⟨g, -, hg⟩ :=
-      exists_conj_le_of_isSylowTwoOf hSyl hKH (B2F.isPGroup_of_isElemAbelian hKe)
+      exists_conj_le_of_isSylowTwoOf hSyl hKH (G92.isPGroup_two_of_elem hKe)
     have hmem : ∀ p ∈ ({u, w} : Set (MulAut (IntMod W hWe))), g * p * g⁻¹ ∈ autI hWe T := by
       intro p hp
       refine hg (mem_cjSub.mpr ?_)
@@ -393,7 +382,7 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
       apply hp
       calc p = g⁻¹ * (g * p * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group
-    have := eq_of_mem_of_card_eq_two hT2 (hmem u (Set.mem_insert u _))
+    have := LieType.Multipliers.L34Upper.eq_of_card_two hT2 (hmem u (Set.mem_insert u _))
       (hmem w (Set.mem_insert_of_mem u rfl)) (hne u hu1) (hne w hw1)
     exact mul_left_cancel (mul_right_cancel this)
   have hr : Open.pRank 3 (⊤ : Subgroup ↥H) ≤ 2 :=
@@ -472,7 +461,7 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
     · rw [h1]
       exact Commute.one_left c
     · have hmemT : ψ ⟨t', hTH ht'⟩ ∈ autI hWe T := convI_mem_autI hWe ht' (hHW (hTH ht'))
-      rw [eq_of_mem_of_card_eq_two hT2 hmemT hσtT h1 hσt1]
+      rw [LieType.Multipliers.L34Upper.eq_of_card_two hT2 hmemT hσtT h1 hσt1]
       exact hct.symm
   have hHZ : H ≤ Zc := sup_le (sup_le hXZ hYZ) hTZ
   have hcent : ∀ h : ↥H, c * ψ h = ψ h * c := by

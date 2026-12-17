@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81JBasis
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -223,7 +224,7 @@ theorem X_v1_mem_span {v₀ : V} {ξ : Kˣ →* Kˣ} (S : Setup A v₀ ξ) (t : 
     intro J hJ0 hJ1
     obtain ⟨d, hd03, hd, hne⟩ := Tprime_sep S.hξ1 J.2 hJ0 hJ1
     have h1 := hcoord d hd w J
-    rw [hw_eig d hd hd03, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+    rw [hw_eig d hd hd03, map_smul, _root_.smul_apply, smul_eq_mul] at h1
     have hne' : ((ξ (∏ i ∈ J.1, d i) : Kˣ) : K) ≠ ((ξ (∏ i ∈ I1, d i) : Kˣ) : K) :=
       fun h => hne (Units.ext h)
     have hmul : (((ξ (∏ i ∈ I1, d i) : Kˣ) : K) - ((ξ (∏ i ∈ J.1, d i) : Kˣ) : K)) *
@@ -341,7 +342,7 @@ theorem beta_scale {v₀ : V} {ξ : Kˣ →* Kˣ} (S : Setup A v₀ ξ) {β : K 
   linear_combination (-((ξ c : Kˣ) : K)) * hscal - β (((c : Kˣ) : K) ^ 2 * t) * hinv
 
 omit [CharP K 2] in
-private theorem rkB2_unip_sq [CharP K 2] {W : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K}
+public theorem rkB2_unip_sq [CharP K 2] {W : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K}
     (hg : g ∈ UnipGL K W) : g * g = 1 := by
   apply Units.ext
   rw [Units.val_mul, Units.val_one]
@@ -414,12 +415,6 @@ private theorem rkC_transv_congr {a b c d : Fin 6} (hab : a ≠ b) (hcd : c ≠ 
     (h1 : a = c) (h2 : b = d) : transvGL K a b hab t = transvGL K c d hcd t := by
   subst h1 h2
   rfl
-
-omit [CharP K 2] in
-private theorem rkC_det_mul {g h : GL (Fin 6) K}
-    (hg : (g : Matrix (Fin 6) (Fin 6) K).det = 1) (hh : (h : Matrix (Fin 6) (Fin 6) K).det = 1) :
-    ((g * h : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 := by
-  rw [Units.val_mul, Matrix.det_mul, hg, hh, one_mul]
 
 theorem rank_one [Finite K] {v₀ : V} {ξ : Kˣ →* Kˣ} (S : Setup A v₀ ξ) :
     ∃ (g : K ≃+* K) (lam : K), lam ≠ 0 ∧ (∀ c : Kˣ, ((ξ c : Kˣ) : K) = g c) ∧

@@ -5,6 +5,7 @@ import CFSG.Dihedral.Glauberman.DicksonMaxTables
 import Mathlib.Algebra.CharP.CharAndCard
 import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,15 +31,6 @@ end General
 section Nine
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem three_eq_zero_of_card_nine (hF : Nat.card F = 9) : (3 : F) = 0 := by
-  let : Fintype F := Fintype.ofFinite F
-  have hcardF : Fintype.card F = 3 ^ 2 := by
-    rw [← Nat.card_eq_fintype_card, hF]
-    norm_num
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let : CharP F 3 := charP_of_card_eq_prime_pow hcardF
-  exact_mod_cast CharP.cast_eq_zero F 3
 
 theorem exists_sq_eq_add_one_of_card_nine (hF : Nat.card F = 9) : ∃ θ : F, θ ^ 2 = θ + 1 := by
   let : Fintype F := Fintype.ofFinite F
@@ -80,7 +72,7 @@ theorem nonempty_mulEquiv_alternatingGroup_six_of_index_six
 theorem nonempty_mulEquiv_alternatingGroup_six_of_card_nine {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 9) :
     Nonempty (PSL2 F ≃* alternatingGroup (Fin 6)) := by
-  have h3 := PSLNineStep.three_eq_zero_of_card_nine hF
+  have h3 := three_eq_zero_of_card_nine hF
   obtain ⟨θ, hθ⟩ := PSLNineStep.exists_sq_eq_add_one_of_card_nine hF
   have h2 : (2 : F) ≠ 0 := by
     intro h2

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.OrderFormula
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualLayerDegreeProductSupport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -108,11 +110,6 @@ theorem centered_sylow_le_centralizer {n : ℕ} (hn : 4 ≤ n) {S : Sylow 2 G}
   rw [← hcent, ← centered_z_eq hn e']
   exact h2
 
-theorem isConj_orderOf_eq {H : Type*} [Group H] {x y : H} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
-
 @[expose] noncomputable def centeredReflection {n : ℕ} (hn : 4 ≤ n) {S : Sylow 2 G}
     (e' : SemidihedralGroup n ≃* (S : Subgroup G)) {t : G}
     (hcent : (e' (r n) : G) ^ (modulus n / 2) = t) : C t :=
@@ -153,7 +150,7 @@ theorem isConj_centered_involution_iff {n : ℕ} (hn : 4 ≤ n) (S0 : Sylow 2 G)
     right
     have hx2 : orderOf x = 2 := by
       rw [← Subgroup.orderOf_coe]
-      exact (isConj_orderOf_eq hx).trans ht2
+      exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).trans ht2
     have hpx : IsPGroup 2 (Subgroup.zpowers x) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2]; norm_num)
     obtain ⟨y, hxy⟩ :=
@@ -167,7 +164,7 @@ theorem isConj_centered_involution_iff {n : ℕ} (hn : 4 ≤ n) (S0 : Sylow 2 G)
       apply Subtype.ext
       rw [hφ, ha, MulEquiv.apply_symm_apply]
     have ha2 : orderOf a = 2 := by
-      rw [← orderOf_injective φ hφinj a, hφa, ← isConj_orderOf_eq hxy, hx2]
+      rw [← orderOf_injective φ hφinj a, hφa, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy, hx2]
     rcases (involution_iff n (by omega) a).mp ha2 with hz | ⟨j, hj⟩
     · exfalso
       apply hxt

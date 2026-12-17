@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLFlagKernel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -13,29 +15,16 @@ open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem eq_one_of_mul_self_charTwo [CharP K 2] {c : K} (h : c * c = 1) : c = 1 := by
-  have h2 : (c - 1) * (c - 1) = 0 := by
-    linear_combination h + (1 - c) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
-
 theorem sl_mul_mulVec (g h : SpecialLinearGroup (Fin n) K) (v : Fin n → K) :
     ((g * h : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v =
       (g : Matrix (Fin n) (Fin n) K) *ᵥ ((h : Matrix (Fin n) (Fin n) K) *ᵥ v) := by
   rw [Matrix.SpecialLinearGroup.coe_mul, mulVec_mulVec]
 
-theorem sl_mulVec_inv_mulVec (g : SpecialLinearGroup (Fin n) K) (v : Fin n → K) :
-    (g : Matrix (Fin n) (Fin n) K) *ᵥ (((g⁻¹ : SpecialLinearGroup (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) *ᵥ v) = v := by
-  rw [← sl_mul_mulVec, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, one_mulVec]
-
-theorem sl_inv_mulVec_mulVec (g : SpecialLinearGroup (Fin n) K) (v : Fin n → K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((g : Matrix (Fin n) (Fin n) K) *ᵥ v) = v := by
-  rw [← sl_mul_mulVec, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, one_mulVec]
-
 theorem matrix_eq_of_mulVec {M M' : Matrix (Fin n) (Fin n) K} (h : ∀ v, M *ᵥ v = M' *ᵥ v) :
     M = M' :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by rw [toLin'_apply, toLin'_apply, h v])
+  Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h v])
+
 
 theorem exists_sl_lift [Finite K] [CharP K 2] (t : projectiveSL n K) (ht : t * t = 1) :
     ∃ s : SpecialLinearGroup (Fin n) K, proj n K s = t ∧ s * s = 1 := by

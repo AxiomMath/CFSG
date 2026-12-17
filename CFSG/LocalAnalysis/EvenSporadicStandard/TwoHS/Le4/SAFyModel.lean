@@ -22,12 +22,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 
 @[expose] def fyLe : HSCover := wordVal hsGens fyLWord
 
-theorem wordVal_append' (u v : List ℕ) :
-    wordVal hsGens (u ++ v) = wordVal hsGens u * wordVal hsGens v := by
-  simp [wordVal, List.map_append, List.prod_append]
-
-theorem wordVal_nil' : wordVal hsGens ([] : List ℕ) = 1 := by simp [wordVal]
-
 theorem fyRWord_letters : ∀ l ∈ fyRWord, 1 ≤ l ∧ l ≤ 6 := by decide
 
 theorem fyAWord_letters : ∀ l ∈ fyAWord, 1 ≤ l ∧ l ≤ 6 := by decide
@@ -52,13 +46,13 @@ section Facts
 theorem HSCtx.fy_eq (hΛ : HSCtx) {u v : List ℕ} (hu : ∀ l ∈ u, 1 ≤ l ∧ l ≤ 6)
     (hv : ∀ l ∈ v, 1 ≤ l ∧ l ≤ 6) (h : fyEq u v = true) :
     wordVal hsGens u = wordVal hsGens v :=
-  hΛ.rho_injective ((tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).1 h)
+  hΛ.rho_injective ((KS.Tbl.tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).1 h)
 
 theorem HSCtx.fy_ne (_hΛ : HSCtx) {u v : List ℕ} (hu : ∀ l ∈ u, 1 ≤ l ∧ l ≤ 6)
     (hv : ∀ l ∈ v, 1 ≤ l ∧ l ≤ 6) (h : fyEq u v = false) :
     wordVal hsGens u ≠ wordVal hsGens v := by
   intro e
-  have := (tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).2
+  have := (KS.Tbl.tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).2
     (congrArg harRhoHom e)
   rw [fyEq] at h
   rw [h] at this
@@ -74,7 +68,7 @@ theorem HSCtx.fy_facts (hΛ : HSCtx) :
     fyAe * hΛ.sigma fyAe = 1 ∧ fyAe * hΛ.sigma fyRe = fyRe * fyAe ∧
     fyCe 0 ≠ fyCe 1 ∧ fyCe 2 ≠ fyCe 0 ∧ fyCe 2 ≠ fyCe 0 * tL ∧
     fyLe * fyAe = fyAe * hΛ.sigma (fyCe 0) * tL * hΛ.sigma fyLe := by
-  have h := (Certificates.certificate26791 : fyOK = true)
+  have h := (Certificates.fyOK_true : fyOK = true)
   simp only [fyOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
   have hs : ∀ {w : List ℕ}, (∀ l ∈ w, 1 ≤ l ∧ l ≤ 6) → hΛ.sigma (wordVal hsGens w) =
@@ -94,7 +88,7 @@ theorem HSCtx.fy_facts (hΛ : HSCtx) :
   have hL := fyLWord_letters
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have := hΛ.fy_eq (happ (happ hR hR) hR) hnil h1
-    simp only [wordVal_append', wordVal_nil'] at this
+    simp only [wordVal_append_mz, wordVal_nil_mz] at this
     show wordVal hsGens fyRWord ^ 3 = 1
     rw [pow_succ, pow_two]
     exact this
@@ -107,41 +101,41 @@ theorem HSCtx.fy_facts (hΛ : HSCtx) :
     have hc := fyC_letters i
     refine ⟨?_, ?_, ?_⟩
     · have := hΛ.fy_eq (happ hc hc) htW e1
-      simpa [wordVal_append', fyCe, tL] using this
+      simpa [wordVal_append_mz, fyCe, tL] using this
     · have := hΛ.fy_eq (happ hc hR) (happ hR hc) e2
-      simpa [wordVal_append', fyCe, fyRe] using this
+      simpa [wordVal_append_mz, fyCe, fyRe] using this
     · have := hΛ.fy_eq (happ hc hA) (happ (happ htW hA) (hsl hc)) e3
-      simp only [wordVal_append'] at this
+      simp only [wordVal_append_mz] at this
       rw [← hs hc] at this
       exact this
   · intro i hi
     have hc := fyC_letters i
     have hc' := fyC_letters (i + 1)
     have := hΛ.fy_eq (happ (happ hc hc') hc) (happ (happ hc' hc) hc') (h4 i hi)
-    simpa [wordVal_append', fyCe, mul_assoc] using this
+    simpa [wordVal_append_mz, fyCe, mul_assoc] using this
   · have := hΛ.fy_eq (happ (fyC_letters 0) (fyC_letters 2))
       (happ (fyC_letters 2) (fyC_letters 0)) h5
-    simpa [wordVal_append', fyCe] using this
+    simpa [wordVal_append_mz, fyCe] using this
   · have := hΛ.fy_eq (happ (fyC_letters 0) (fyC_letters 3))
       (happ (fyC_letters 3) (fyC_letters 0)) h6
-    simpa [wordVal_append', fyCe] using this
+    simpa [wordVal_append_mz, fyCe] using this
   · have := hΛ.fy_eq (happ (fyC_letters 1) (fyC_letters 3))
       (happ (fyC_letters 3) (fyC_letters 1)) h7
-    simpa [wordVal_append', fyCe] using this
+    simpa [wordVal_append_mz, fyCe] using this
   · have := hΛ.fy_eq (happ hA (hsl hA)) hnil h8
-    simp only [wordVal_append', wordVal_nil'] at this
+    simp only [wordVal_append_mz, wordVal_nil_mz] at this
     rw [← hs hA] at this
     exact this
   · have := hΛ.fy_eq (happ hA (hsl hR)) (happ hR hA) h9
-    simp only [wordVal_append'] at this
+    simp only [wordVal_append_mz] at this
     rw [← hs hR] at this
     exact this
   · exact hΛ.fy_ne (fyC_letters 0) (fyC_letters 1) (by simpa using h10)
   · exact hΛ.fy_ne (fyC_letters 2) (fyC_letters 0) (by simpa using h11)
   · have := hΛ.fy_ne (fyC_letters 2) (happ (fyC_letters 0) htW) (by simpa using h12)
-    simpa [wordVal_append', fyCe, tL] using this
+    simpa [wordVal_append_mz, fyCe, tL] using this
   · have := hΛ.fy_eq (happ hL hA) (happ (happ (happ hA (hsl (fyC_letters 0))) htW) (hsl hL)) h13
-    simp only [wordVal_append'] at this
+    simp only [wordVal_append_mz] at this
     rw [← hs (fyC_letters 0), ← hs hL] at this
     exact this
 

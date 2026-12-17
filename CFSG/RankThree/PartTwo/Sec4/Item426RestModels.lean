@@ -18,6 +18,8 @@ import CFSG.Sporadic.HS
 import CFSG.Sporadic.He
 import CFSG.Sporadic.Ru
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -100,7 +102,7 @@ theorem false_of_alternating (_hX : IsQuasisimple X) (hZ : Subgroup.center X ≠
     have h3 : n.factorial ≤ 6 := by
       interval_cases n <;> decide
     omega
-  · exact hZ (center_eq_bot_of_mulEquiv e
+  · exact hZ (GorensteinWalter.center_eq_bot_of_mulEquiv e
       (alternatingGroup.center_eq_bot (by simpa using hn)))
 
 theorem false_of_chevalleyExceptional (hX : IsQuasisimple X) (hZ : Subgroup.center X ≠ ⊥)

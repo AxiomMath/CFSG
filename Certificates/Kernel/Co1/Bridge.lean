@@ -5,6 +5,7 @@ import Certificates.Kernel.Co1.Tables1
 import Certificates.Kernel.Co1.Tables2
 import Certificates.Kernel.Co1.Dce
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.Data.Set.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem co1 : Finite TauCeti.SporadicName.Co1.Group ∧
   have u1 := s1
   have u2 := s2
   unfold Tab at u1 u2
-  rw [img_eq _ (nat_lit 7) (nat_lit 14) (fun x => by change x < 7 ↔ 2 * x < 14; omega)] at u1
+  rw [CFSG.img_eq _ (nat_lit 7) (nat_lit 14) (fun x => by change x < 7 ↔ 2 * x < 14; omega)] at u1
   rw [closure_g0] at u1
   rw [h2_eq] at u2
   have hf := h2_card.1

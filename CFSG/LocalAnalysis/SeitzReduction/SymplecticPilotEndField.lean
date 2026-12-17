@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHsyl
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizePieces
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,9 +39,9 @@ theorem fieldSp_eq_one_of_mem_range_conj (hn : 1 ≤ n) {ρ : F ≃+* F}
 
 theorem exists_frobenius_pow (ρ : F ≃+* F) {φ : F ≃+* F} (hφ : ∀ c, φ c = c ^ 2) :
     ∃ m : ℕ, ρ = φ ^ m := by
-  obtain ⟨m, hm⟩ := F4Pilot.exists_pow_eq_of_charTwo ρ
+  obtain ⟨m, hm⟩ := exists_frob_pow ρ
   exact ⟨m, RingEquiv.ext fun c => by
-    rw [hm, CFSG.ComponentClassification.UnbalancedCatalog.SpChain.ringAut_pow_apply_of_sq hφ]⟩
+    rw [hm, ringAut_pow_apply_of_sq hφ]⟩
 
 end Aut
 
@@ -73,7 +76,7 @@ theorem exists_normal_index_two_of_spField (hn : 3 ≤ n) {ψ : StatedSp n F →
     ∃ N : Subgroup G, N.Normal ∧ N.index = 2 := by
   set e : G₀ ≃* StatedSp n F :=
     ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm with he
-  obtain ⟨φ, hφ⟩ := F4Pilot.exists_ringEquiv_eq_sq_of_charTwo (K := F)
+  obtain ⟨φ, hφ⟩ := exists_frobenius_equiv (K := F)
   set C : Subgroup (MulAut (StatedSp n F)) := zpowers (fieldSp n F φ) with hC
   have hker : Odd (Nat.card (normalizerMulAut e).ker) := by
     rw [EPilot.card_ker_normalizerMulAut]
@@ -149,7 +152,7 @@ theorem false_of_spFieldRow (hset : SeitzSetting G L) (hK : 4 ≤ Nat.card K) (h
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have : IsSimpleGroup G := hset.1
   have : NeZero n := ⟨by omega⟩
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   have hσ1 : σ ≠ 1 := fun h => by
     rw [h, orderOf_one] at hσ

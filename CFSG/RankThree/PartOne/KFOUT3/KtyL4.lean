@@ -3,6 +3,9 @@ module
 import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisModule
 public import CFSG.RankThree.PartOne.KF.R8Group
 public import CFSG.RankThree.PartOne.KFOUT3.KtyAt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -47,7 +50,7 @@ theorem span_one_of_not_mem_range {b : Qext K} (hb : b ∉ Set.range (algebraMap
 theorem not_mem_range_of_root (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1)
     {b : Qext K} (hb : b ^ p = 1) (hb1 : b ≠ 1) :
     b ∉ Set.range (algebraMap K (Qext K)) := fun h =>
-  hb1 (eq_one_of_mem_range hp (not_dvd_pred hp hp2 hpq) hb h)
+  hb1 (eq_one_of_mem_range hp (not_dvd_card_sub_one hp hp2 hpq) hb h)
 
 theorem smul_of_commute {M : Type*} [AddCommGroup M] [Module K M] [Module (Qext K) M]
     [IsScalarTower K (Qext K) M] (f : M →ₗ[K] M) {b : Qext K}
@@ -282,15 +285,6 @@ section Big
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
 
-theorem sl2_card' (F : Type) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  let := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem det_restrict (A : Matrix.SpecialLinearGroup (Fin 2) (Qext K)) :
     LinearEquiv.det ((Matrix.SpecialLinearGroup.toLin' A).restrictScalars K :
       QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) = 1 := by
@@ -299,7 +293,7 @@ theorem det_restrict (A : Matrix.SpecialLinearGroup (Fin 2) (Qext K)) :
   have h1 : (((Matrix.SpecialLinearGroup.toLin' A).restrictScalars K :
       QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) : QV K (Fin 2) →ₗ[K] QV K (Fin 2)) =
       (Matrix.toLin' (A : Matrix (Fin 2) (Fin 2) (Qext K))).restrictScalars K := rfl
-  rw [h1, LinearMap.det_restrictScalars, LinearMap.det_toLin', Matrix.SpecialLinearGroup.det_coe,
+  rw [h1, LinearMap.det_restrictScalars, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.SpecialLinearGroup.det_coe,
     map_one]
   rfl
 
@@ -321,7 +315,7 @@ theorem rho_apply (A : Matrix.SpecialLinearGroup (Fin 2) (Qext K)) (v : QV K (Fi
     ((rhoL4 A : ↥(M8 K)) : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) v =
       Matrix.mulVec (A : Matrix (Fin 2) (Fin 2) (Qext K)) v := by
   show Matrix.toLin' (A : Matrix (Fin 2) (Fin 2) (Qext K)) v = _
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem rho_injective : Function.Injective (rhoL4 (K := K)) := by
   intro A B h
@@ -404,7 +398,7 @@ theorem conj_rho_mem_range (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card 
   set F : QV K (Fin 2) →ₗ[Qext K] QV K (Fin 2) :=
     X ∘ₗ (Matrix.toLin' (A : Matrix (Fin 2) (Fin 2) (Qext K))) ∘ₗ X' with hF
   have hdetF : LinearMap.det F = 1 := by
-    rw [hF, LinearMap.det_comp, LinearMap.det_comp, LinearMap.det_toLin',
+    rw [hF, LinearMap.det_comp, LinearMap.det_comp, Matrix.toLin'_apply', Matrix.det_mulVecLin,
       Matrix.SpecialLinearGroup.det_coe, one_mul, ← LinearMap.det_comp, hXX', LinearMap.det_id]
   have hdet : (LinearMap.toMatrix' F).det = 1 := by
     rw [LinearMap.det_toMatrix']
@@ -421,13 +415,13 @@ theorem conj_rho_mem_range (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card 
   show ((rhoL4 A'' : ↥(M8 K)) : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) v =
     (x : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) (((rhoL4 A : ↥(M8 K)) :
       QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) ((x⁻¹ : ↥(M8 K)).1 v))
-  rw [h1, rho_apply A ((x⁻¹ : ↥(M8 K)).1 v), ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [h1, rho_apply A ((x⁻¹ : ↥(M8 K)).1 v), ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 theorem card_sl2_qext :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) (Qext K)) =
       Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) := by
-  rw [sl2_card', FiniteField.natCard_extension K 2 2, ← pow_mul]
+  rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, FiniteField.natCard_extension K 2 2, ← pow_mul]
 
 theorem dvd_pow_four_sub_one {q : ℕ} (h : p ∣ q + 1) : p ∣ q ^ 4 - 1 := by
   have h1 : q ^ 2 - 1 = (q + 1) * (q - 1) := by

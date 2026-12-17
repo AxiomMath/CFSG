@@ -2,9 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYHsSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveAut
-public import Certificates.Certificate27265
-public import Certificates.Certificate117041
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0Spec
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import Certificates.Kernel.Misc.Perm.HS100.NbrGlue
+import Certificates.Kernel.Misc.Perm.HS100.S0Glue
+import Certificates.Kernel.Misc.Perm.HS100.X3Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpHSCliqueData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,20 +93,15 @@ theorem adjA_of_orderOf_two {a b : Array ℕ} {g h : Equiv.Perm (Fin 100)} (ra :
   have h1 : eqA 100 (compA 100 a b) (idA 100) = true := by simpa using hcon
   exact hne ((eqA_iff rab rep_idA).1 h1)
 
-theorem getElem!_mem_toList (A : Array (Array ℕ)) {i : ℕ} (hi : i < A.size) :
-    A[i]! ∈ A.toList := by
-  rw [getElem!_pos A i hi]
-  exact Array.mem_toList_iff.2 (Array.getElem_mem hi)
-
 theorem mem_nbrL_of_conj {x : Array ℕ} {c : ArrCert}
     (hc : arrCertOK (fun k a => conjA 100 Zassenhaus.PartA.S0.pGens[k]! a)
       Zassenhaus.PartA.S0.pGens.size (validA 100) (keyA 100 Zassenhaus.PartA.S0.keys) x c = true)
     (hsub : ∀ a ∈ c.pts.toList, a ∈ invPtsL) {y g : Equiv.Perm (Fin 100)} (hg : g ∈ hs100P)
     (hy3 : orderOf y = 3) (hu : X3 * y = g * permOfArr 100 x * g⁻¹) :
     ∃ b ∈ nbrL, Rep 100 b y := by
-  have f := x3Facts_of_check Certificates.certificate27261
+  have f := x3Facts_of_check CertificateChecks.KernelMisc.HS100.X3.x3OK_true
   have hgs := (Zassenhaus.PartA.S0.basic_spec
-    (Zassenhaus.PartA.S0.s0_parts Certificates.certificate117041).1).1
+    (Zassenhaus.PartA.S0.s0_parts CertificateChecks.KernelMisc.HS100.S0.s0OK_true).1).1
   have hcl : g ∈ Subgroup.closure (permsA 100 Zassenhaus.PartA.S0.pGens) := by
     rw [Zassenhaus.PartA.S0.closure_pGens]
     exact hg
@@ -122,7 +123,7 @@ theorem mem_nbrL_of_conj {x : Array ℕ} {c : ArrCert}
     hxy ▸ rep_compA (rep_compA rx rx) ra
   refine ⟨_, ?_, rb⟩
   simp only [nbrL, List.mem_filter, List.mem_map]
-  refine ⟨⟨_, hsub _ (getElem!_mem_toList _ hi), rfl⟩, ?_⟩
+  refine ⟨⟨_, hsub _ (ComponentClassification.SolMax.SwapP2.ExactFin.getElem!_mem_toList _ hi), rfl⟩, ?_⟩
   have hy' : y * (y * y) = 1 := by
     calc y * (y * y) = y ^ 3 := (pow_three y).symm
       _ = 1 := hy
@@ -130,8 +131,8 @@ theorem mem_nbrL_of_conj {x : Array ℕ} {c : ArrCert}
 
 theorem exists_nbrL {y : Equiv.Perm (Fin 100)} (hy : y ∈ hs100R) (hy3 : orderOf y = 3)
     (hp : orderOf (X3 * y) = 2) : ∃ b ∈ nbrL, Rep 100 b y := by
-  have f := x3Facts_of_check Certificates.certificate27261
-  obtain ⟨hb, hc, -, hk, -⟩ := Zassenhaus.PartA.S0.s0_parts Certificates.certificate117041
+  have f := x3Facts_of_check CertificateChecks.KernelMisc.HS100.X3.x3OK_true
+  obtain ⟨hb, hc, -, hk, -⟩ := Zassenhaus.PartA.S0.s0_parts CertificateChecks.KernelMisc.HS100.S0.s0OK_true
   obtain ⟨-, -, hZP, hZ2, hZ1, -, -, -, hX, -⟩ := Zassenhaus.PartA.S0.basic_spec hb
   obtain ⟨cZ, cU, -⟩ := Zassenhaus.PartA.S0.classes_spec hb hc
   have hc' := hc
@@ -163,7 +164,7 @@ theorem exists_nbrL {y : Equiv.Perm (Fin 100)} (hy : y ∈ hs100R) (hy3 : orderO
     have hZo : orderOf Z' = 2 :=
       (Subgroup.orderOf_mk _ _).trans (orderOf_eq_prime (by rw [pow_two]; exact hZ2) hZ1)
     have hcZ : Nat.card ↥(centralizer ({Z'} : Set ↥hs100P)) = 7680 := by
-      rw [Zassenhaus.PartA.S0.s0_card_cent_subtype]
+      rw [card_centralizer_subgroup]
       exact cZ
     exact key Zassenhaus.PartA.S0.z0 Zassenhaus.PartA.S0.zOrbit Z' rfl hz (fun a ha => List.mem_append_left _ ha)
       (Zassenhaus.isConj_of_card_centralizer_eq_hs hY u Z' huo hZo (h.trans hcZ.symm))
@@ -172,7 +173,7 @@ theorem exists_nbrL {y : Equiv.Perm (Fin 100)} (hy : y ∈ hs100R) (hy3 : orderO
     have hUo : orderOf U' = 2 :=
       (Subgroup.orderOf_mk _ _).trans (Zassenhaus.PartA.S0.u_order hb hk)
     have hcU : Nat.card ↥(centralizer ({U'} : Set ↥hs100P)) = 2880 := by
-      rw [Zassenhaus.PartA.S0.s0_card_cent_subtype]
+      rw [card_centralizer_subgroup]
       exact cU
     exact key Zassenhaus.PartA.S0.u0 Zassenhaus.PartA.S0.uOrbit U' rfl hu (fun a ha => List.mem_append_right _ ha)
       (Zassenhaus.isConj_of_card_centralizer_eq_hs hY u U' huo hUo (h.trans hcU.symm))
@@ -184,12 +185,12 @@ theorem fixed_of_clique
     (p2 : orderOf (X3 * y2) = 2) (p3 : orderOf (X3 * y3) = 2) (q12 : orderOf (y1 * y2) = 2)
     (q13 : orderOf (y1 * y3) = 2) (q23 : orderOf (y2 * y3) = 2) :
     ∃ i : Fin 100, (X3 * y1) i = i := by
-  have f := x3Facts_of_check Certificates.certificate27261
+  have f := x3Facts_of_check CertificateChecks.KernelMisc.HS100.X3.x3OK_true
   have rx : Rep 100 x3 X3 := rep_of_validA f.valid
   obtain ⟨b1, hbn, rb⟩ := exists_nbrL h1 o1 p1
   obtain ⟨b2, hcn, rc⟩ := exists_nbrL h2 o2 p2
   obtain ⟨b3, hdn, rd⟩ := exists_nbrL h3 o3 p3
-  rcases (cliqueOK_parts Certificates.certificate27265).2.2 _ hbn with hfix | hcl
+  rcases (cliqueOK_parts CertificateChecks.KernelMisc.HS100.Nbr.cliqueOK_true).2.2 _ hbn with hfix | hcl
   · simp only [fixedA, List.any_eq_true, List.mem_range, beq_iff_eq] at hfix
     obtain ⟨j, hj, hjfix⟩ := hfix
     have rxb : Rep 100 (compA 100 x3 b1) (X3 * y1) := rep_compA rx rb
@@ -225,7 +226,7 @@ theorem card_centralizer_eq_of_fixed
       have := congrArg Subtype.val hcu
       rw [← show ((c * u * c⁻¹ : ↥hs100P) : Equiv.Perm (Fin 100)) = Zassenhaus.HSFive.U0 from this]
       simp [Equiv.Perm.mul_apply, hi]
-    obtain ⟨hvalid, hnofix, -⟩ := cliqueOK_parts Certificates.certificate27265
+    obtain ⟨hvalid, hnofix, -⟩ := cliqueOK_parts CertificateChecks.KernelMisc.HS100.Nbr.cliqueOK_true
     have rU : Rep 100 Zassenhaus.HSFive.u0 Zassenhaus.HSFive.U0 := rep_of_validA hvalid
     have hlt := ((c : Equiv.Perm (Fin 100)) i).2
     have h1 := rU.apply hlt
@@ -233,23 +234,6 @@ theorem card_centralizer_eq_of_fixed
     have h2 : (Zassenhaus.HSFive.U0 ((c : Equiv.Perm (Fin 100)) i) : ℕ) =
         ((c : Equiv.Perm (Fin 100)) i : ℕ) := congrArg Fin.val hfixU
     exact hnofix _ hlt (by rw [h1]; exact h2)
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
-
-theorem card_centralizer_mulEquiv_PH {A B : Type*} [Group A] [Group B] (ε : A ≃* B) (a : A) :
-    Nat.card ↥(centralizer ({a} : Set A)) = Nat.card ↥(centralizer ({ε a} : Set B)) := by
-  have hmap : (centralizer ({a} : Set A)).map ε.toMonoidHom = centralizer ({ε a} : Set B) := by
-    ext y
-    simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      simpa using hx.map ε
-    · intro hy
-      refine ⟨ε.symm y, ?_, by simp⟩
-      simpa using hy.map ε.symm
-  rw [← hmap]
-  exact Nat.card_congr (ε.subgroupMap _).toEquiv
 
 theorem card_centralizer_four_clique
     {Y : Type} [Group Y] (hY : IsSporadic Y .HS)
@@ -259,7 +243,7 @@ theorem card_centralizer_four_clique
     (p23 : orderOf (y2 * y3) = 2) : Nat.card ↥(centralizer ({y0 * y1} : Set Y)) = 7680 := by
   obtain ⟨e₀⟩ := hY
   let ε : Y ≃* ↥hs100P := (e₀ : Y ≃* NativeSporadic.HS).trans hs100Equiv
-  have f := x3Facts_of_check Certificates.certificate27261
+  have f := x3Facts_of_check CertificateChecks.KernelMisc.HS100.X3.x3OK_true
   have hL : IsSporadic ↥hs100P .HS := ⟨hs100Equiv.symm⟩
   have hX3P : X3 ∈ hs100P := mem_hs100P_of_order_three f.mem f.order
   set X3P : ↥hs100P := ⟨X3, hX3P⟩ with hX3P'
@@ -311,39 +295,39 @@ theorem card_centralizer_four_clique
     exact h
   have key := fixed_of_clique (y1 := (w1 : Equiv.Perm (Fin 100)))
     (y2 := (w2 : Equiv.Perm (Fin 100))) (y3 := (w3 : Equiv.Perm (Fin 100))) (hR w1) (hR w2) (hR w3)
-    (hord _ _ (by rw [hw1, orderOf_conj_eq]; exact hz1))
-    (hord _ _ (by rw [hw2, orderOf_conj_eq]; exact hz2))
-    (hord _ _ (by rw [hw3, orderOf_conj_eq]; exact hz3))
+    (hord _ _ (by rw [hw1, Monster.GMS.orderOf_conj_aux]; exact hz1))
+    (hord _ _ (by rw [hw2, Monster.GMS.orderOf_conj_aux]; exact hz2))
+    (hord _ _ (by rw [hw3, Monster.GMS.orderOf_conj_aux]; exact hz3))
     (by
       have := hord _ _ (show orderOf (X3P * w1) = 2 by
-        rw [hw1, hprod, orderOf_conj_eq]; exact q01)
+        rw [hw1, hprod, Monster.GMS.orderOf_conj_aux]; exact q01)
       simpa using this)
     (by
       have := hord _ _ (show orderOf (X3P * w2) = 2 by
-        rw [hw2, hprod, orderOf_conj_eq]; exact q02)
+        rw [hw2, hprod, Monster.GMS.orderOf_conj_aux]; exact q02)
       simpa using this)
     (by
       have := hord _ _ (show orderOf (X3P * w3) = 2 by
-        rw [hw3, hprod, orderOf_conj_eq]; exact q03)
+        rw [hw3, hprod, Monster.GMS.orderOf_conj_aux]; exact q03)
       simpa using this)
     (by
       have := hord _ _ (show orderOf (w1 * w2) = 2 by
-        rw [hw1, hw2, hprodw, orderOf_conj_eq]; exact q12)
+        rw [hw1, hw2, hprodw, Monster.GMS.orderOf_conj_aux]; exact q12)
       simpa using this)
     (by
       have := hord _ _ (show orderOf (w1 * w3) = 2 by
-        rw [hw1, hw3, hprodw, orderOf_conj_eq]; exact q13)
+        rw [hw1, hw3, hprodw, Monster.GMS.orderOf_conj_aux]; exact q13)
       simpa using this)
     (by
       have := hord _ _ (show orderOf (w2 * w3) = 2 by
-        rw [hw2, hw3, hprodw, orderOf_conj_eq]; exact q23)
+        rw [hw2, hw3, hprodw, Monster.GMS.orderOf_conj_aux]; exact q23)
       simpa using this)
   have hcent : Nat.card ↥(centralizer ({X3P * w1} : Set ↥hs100P)) = 7680 := by
     refine card_centralizer_eq_of_fixed (u := X3P * w1) ?_ ?_
-    · rw [hw1, hprod, orderOf_conj_eq]; exact q01
+    · rw [hw1, hprod, Monster.GMS.orderOf_conj_aux]; exact q01
     · simpa using key
   have hconj : IsConj (z0 * z1) (X3P * w1) := isConj_iff.2 ⟨c, by rw [hw1, hprod]⟩
-  rw [card_centralizer_mulEquiv_PH ε (y0 * y1), map_mul,
-    Zassenhaus.card_centralizer_eq_of_isConj hconj, hcent]
+  rw [card_centralizer_congr ε (y0 * y1), map_mul,
+    FeitThompson.natCard_centralizer_eq_of_isConj hconj, hcent]
 
 end CFSG.EvenSporadicStandard.HSStd.PumpHS

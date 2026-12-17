@@ -2,7 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Solomon73.YamakiTables
 public import CFSG.ClassicalInvolution.Q3.E64Ker.Model
-public import Certificates.Certificate550831
+public import Certificates.Kernel.Misc.YamakiAut.Final
 
 public section
 
@@ -271,7 +271,7 @@ section Hom
 
 theorem e64IsoCheck_holds :
     autOK (enumN ()) (gN ()) (e64Hs ()) (buildF (enumN ()) (e64Hs ())) = true :=
-  Certificates.certificate550831
+  CFSG.KD.YamakiAut.e64IsoCheck_holds
 
 theorem exists_hom_N0 :
     ∃ φ : ↥N0 →* Wr 7, Function.Injective φ ∧ ∀ x, φ x ∈ aeSubOver l32 := by

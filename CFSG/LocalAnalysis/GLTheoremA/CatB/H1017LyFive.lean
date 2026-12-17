@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Ly
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -120,7 +121,7 @@ theorem card_le_of_involution_data_pk {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     have hle : E ≤ F := hcon
     have := Subgroup.card_le_of_le hle
     omega
-  have hfe : ∀ f ∈ F, f * e = e * f := fun f hf => comm_of_elemAbelian hE (hFE hf) heE
+  have hfe : ∀ f ∈ F, f * e = e * f := fun f hf => RankThreeUC.S15.tiPair_comm hE (hFE hf) heE
   set v : X := e * u * e⁻¹ with hvdef
   have hvR : v ∈ R := (Subgroup.le_normalizer_iff.mp hER) e heE u huV.1
   have hvC : v ∈ Subgroup.centralizer (F : Set X) := by
@@ -236,11 +237,11 @@ theorem ly_involution_data_five {K : Type} [Group K] [Finite K] (hK : IsSporadic
     intro F hFC hF
     have hF' : IsElemAbelian 5 (F.subgroupOf C) := by
       refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-      · exact comm_of_elemAbelian hF a.2 b.2
+      · exact RankThreeUC.S15.tiPair_comm hF a.2 b.2
       · exact hF.2 _ hx
     have hinj := injective_of_center_two_five hZ φ hker hF'
     refine ⟨isElemAbelian_range_five _ (fun a b => Subtype.ext (Subtype.ext
-      (comm_of_elemAbelian hF a.2 b.2))) (fun a => Subtype.ext (Subtype.ext (hF.2 _ a.2))), ?_⟩
+      (RankThreeUC.S15.tiPair_comm hF a.2 b.2))) (fun a => Subtype.ext (Subtype.ext (hF.2 _ a.2))), ?_⟩
     rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFC).toEquiv
   refine ⟨fun F hFC hF => ?_, fun F hFC hF hF25 u hu hufF hut => ?_⟩
@@ -303,9 +304,9 @@ theorem twoRankLe_five_ly : TwoRankLe 5 .Ly 2 := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Ly
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Ly
   have hK : IsSporadic K .Ly := ⟨e.trans b.symm⟩
-  refine CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le (by norm_num)
+  refine twoLocalRank_le_of_elemAbelian_bound (by norm_num)
     fun R E hR hR2 hEN hE => ?_
   exact card_le_of_involution_data_pk (by norm_num) (by norm_num) 2
     (fun t ht => (ly_involution_data_five hK ht).1)

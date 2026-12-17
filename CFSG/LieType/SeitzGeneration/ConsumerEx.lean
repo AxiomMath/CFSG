@@ -21,22 +21,6 @@ namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Open CFSG.AGLEmbeddingD2 CFSG.AGLEmbedding
 
-theorem isElemAbelian_comap_inj {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  obtain ⟨⟨hc⟩, hx⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx' => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have := hc.comm ⟨f (a : G), a.2⟩ ⟨f (b : G), b.2⟩
-    have h := congrArg Subtype.val this
-    change f ((a : G) * b) = f ((b : G) * a)
-    rw [map_mul, map_mul]
-    exact h
-  · apply hf
-    rw [map_pow, map_one]
-    exact hx _ hx'
-
 theorem glbCore_eq_top_of_seitzEx (hS : KFactSeitzRankTwoInnerEx) {K : Type} [Group K] [Finite K]
     (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) (d : TauCeti.ValidLieTypeIndex)
     (e : K ≃* CatGroup d) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpd : p ≠ d.1.characteristic)
@@ -69,7 +53,7 @@ theorem glbCore_eq_top_of_seitzEx (hS : KFactSeitzRankTwoInnerEx) {K : Type} [Gr
     rw [mulAut_congr_conj e, MulEquiv.apply_symm_apply]
   set E₁ : Subgroup K := E'.comap ψ with hE₁
   have hmap : E₁.map ψ = E' := Subgroup.map_comap_eq_self hrange
-  have hE₁el : IsElemAbelian p E₁ := isElemAbelian_comap_inj ψ hψ hE'el
+  have hE₁el : IsElemAbelian p E₁ := StandardType.ExcFrames.isElemAbelian_comap_frame ψ hψ hE'el
   have hclos : Subgroup.closure {c : CatGroup d | ∃ ε ∈ E₁.map ψ, ε ≠ 1 ∧ ε c = c} = ⊤ := by
     rw [hmap]
     exact hE'gen
@@ -95,7 +79,7 @@ theorem glbCore_eq_top_of_seitzEx (hS : KFactSeitzRankTwoInnerEx) {K : Type} [Gr
     intro k _
     obtain ⟨k', hk', hk'e⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_top (e k)))
     exact e.injective hk'e ▸ hk'
-  exact glbCore_eq_top_of_mulEquiv hp (MulEquiv.refl K) (isPGroup_of_isElemAbelian hE₁el) hcore T
+  exact glbCore_eq_top_of_mulEquiv hp (MulEquiv.refl K) (IsElemAbelian.isPGroup hE₁el) hcore T
 
 section OffCharGen
 

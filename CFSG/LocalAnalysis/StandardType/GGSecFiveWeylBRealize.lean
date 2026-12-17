@@ -220,13 +220,13 @@ theorem exists_spLeviW_sgnOn (hn : 1 ≤ n) (S : Finset (Fin (n + 1))) (hS : ∀
       · simp [hca, hcS]
       · simp [hca, hcS]
 
-theorem exists_spLeviW_perm : ∀ (k : ℕ) (π : Equiv.Perm (Fin (n + 1))), π.support.card ≤ k →
+theorem exists_spLeviW_perm : ∀ (k : ℕ) (π : Equiv.Perm (Fin (n + 1))), π.supportFinset.card ≤ k →
     π 0 = 0 → ∃ v ∈ spLeviWeyl n, SpRealizes (n + 1) v π 1 := by
   intro k
   induction k with
   | zero =>
     intro π hπ _
-    have : π = 1 := Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp (by omega))
+    have : π = 1 := Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp (by omega))
     subst this
     exact ⟨1, one_mem _, spRealizes_one⟩
   | succ k ih =>
@@ -240,7 +240,7 @@ theorem exists_spLeviW_perm : ∀ (k : ℕ) (π : Equiv.Perm (Fin (n + 1))), π.
       exact h1 (Equiv.ext hne)
     have hx0 : x ≠ 0 := fun e => hx (by rw [e, h0])
     have hπx0 : π x ≠ 0 := fun e => hx0 (π.injective (e.trans h0.symm))
-    have hcard := Equiv.Perm.card_support_swap_mul hx
+    have hcard := Equiv.Perm.card_supportFinset_swap_mul hx
     have h0' : (Equiv.swap x (π x) * π) 0 = 0 := by
       rw [Equiv.Perm.mul_apply, h0, Equiv.swap_apply_of_ne_of_ne hx0.symm hπx0.symm]
     obtain ⟨v, hv, hvr⟩ := ih _ (by omega) h0'
@@ -259,7 +259,7 @@ theorem exists_spLeviW_perm : ∀ (k : ℕ) (π : Equiv.Perm (Fin (n + 1))), π.
 theorem exists_spLeviW_of_fix (hn : 1 ≤ n) {π : Equiv.Perm (Fin (n + 1))} {s : Fin (n + 1) → ℤ}
     (hs : SpIsSign s) (hπ : π 0 = 0) (hs0 : s 0 = 1) :
     ∃ v ∈ spLeviWeyl n, SpRealizes (n + 1) v π s := by
-  obtain ⟨u, hu, hur⟩ := exists_spLeviW_perm π.support.card π le_rfl hπ
+  obtain ⟨u, hu, hur⟩ := exists_spLeviW_perm π.supportFinset.card π le_rfl hπ
   let S : Finset (Fin (n + 1)) := Finset.univ.filter fun a => s a = -1
   have hS : ∀ a ∈ S, 1 ≤ a.val := by
     intro a ha
@@ -344,3 +344,49 @@ theorem spLevi_decomp (hn : 1 ≤ n) {w : (coxeterMatrix (isFiniteType_cartanC (
     exact hv
 
 end Levi
+
+end CFSG.StandardType
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.StandardType
+
+public theorem ompOrb_prod_spSgnOn {n : ℕ} (T : Finset (Fin n)) :
+    ∏ a, spSgnOn T a = (-1 : ℤ) ^ T.card := by
+  rw [show (∏ a, spSgnOn T a) = ∏ a, (if a ∈ T then (-1 : ℤ) else 1) from
+    Finset.prod_congr rfl (fun a _ => rfl)]
+  rw [Fintype.prod_ite_mem, Finset.prod_const]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.StandardType
+open scoped BigOperators
+
+public theorem ompInv_prod_spSgn {n : ℕ} (i : Fin n) :
+    ∏ a : Fin n, spSgn i a = -1 := by
+  simp [spSgn]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.StandardType
+
+public theorem ompOrb_prod_spSgnOn_eq_one {n : ℕ} {T : Finset (Fin n)} (hT : Even T.card) :
+    ∏ a, spSgnOn T a = 1 := by
+  rw [ompOrb_prod_spSgnOn, hT.neg_one_pow]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.StandardType
+
+public lemma c2slomqsg_spIsSign_ite {n : ℕ} (p : Fin n) {v : ℤ} (hv : v = 1 ∨ v = -1) :
+    SpIsSign (fun d : Fin n => if d = p then v else 1) := by
+  intro d
+  change (if d = p then v else 1) = 1 ∨ (if d = p then v else 1) = -1
+  by_cases h : d = p
+  · rw [ite_eq_left h]; exact hv
+  · rw [ite_eq_right h]; exact Or.inl rfl
+
+end CFSG.LocalAnalysis.WeakClosure81

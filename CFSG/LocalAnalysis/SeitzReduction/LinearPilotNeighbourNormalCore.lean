@@ -7,6 +7,7 @@ import CFSG.Walter.AStar.Subnormal
 import CFSG.LieType.Steinberg.CentralExt.SUThree
 public import CFSG.Open.QuasithinDefs
 import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,19 +46,6 @@ theorem odd_card_of_card_le_two_of_sup_zpowers {C : Subgroup Y} {s : Y} (hs : or
   rw [hUc] at hle
   norm_num at hle
 
-omit [Finite Y] in
-theorem mul_mul_inv_mem_centralizer_of_mem_normalizer {Kc : Subgroup Y} {s a : Y}
-    (hs : s ∈ normalizer (Kc : Set Y)) (ha : a ∈ centralizer (Kc : Set Y)) :
-    s * a * s⁻¹ ∈ centralizer (Kc : Set Y) := by
-  rw [mem_centralizer_iff] at ha ⊢
-  intro k hk
-  have hk' : s⁻¹ * k * s⁻¹⁻¹ ∈ Kc := (mem_normalizer_iff.mp (inv_mem hs) k).mp hk
-  rw [inv_inv] at hk'
-  have h := ha _ hk'
-  calc k * (s * a * s⁻¹) = s * ((s⁻¹ * k * s) * a) * s⁻¹ := by group
-    _ = s * (a * (s⁻¹ * k * s)) * s⁻¹ := by rw [h]
-    _ = s * a * s⁻¹ * k := by group
-
 theorem odd_card_centralizer_of_le {Kc D : Subgroup Y} (hDK : D ≤ Kc) {s : Y}
     (hs : orderOf s = 2) (hsD : s ∈ centralizer (D : Set Y)) (hsN : s ∈ normalizer (Kc : Set Y))
     (hsC : s ∉ centralizer (Kc : Set Y))
@@ -66,8 +54,8 @@ theorem odd_card_centralizer_of_le {Kc D : Subgroup Y} (hDK : D ≤ Kc) {s : Y}
   have hsNC : s ∈ normalizer (centralizer (Kc : Set Y) : Set Y) := by
     rw [mem_normalizer_iff]
     intro a
-    refine ⟨fun ha => mul_mul_inv_mem_centralizer_of_mem_normalizer hsN ha, fun ha => ?_⟩
-    have h := mul_mul_inv_mem_centralizer_of_mem_normalizer (inv_mem hsN) ha
+    refine ⟨fun ha => conj_mem_centralizer_of_mem_normalizer hsN ha, fun ha => ?_⟩
+    have h := conj_mem_centralizer_of_mem_normalizer (inv_mem hsN) ha
     rwa [inv_inv, ← mul_assoc, ← mul_assoc, inv_mul_cancel, one_mul, mul_assoc, inv_mul_cancel,
       mul_one] at h
   have hCD : centralizer (Kc : Set Y) ⊔ zpowers s ≤ centralizer (D : Set Y) :=

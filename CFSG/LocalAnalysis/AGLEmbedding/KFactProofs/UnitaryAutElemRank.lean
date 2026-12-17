@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutSemilinear
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutGalois
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 

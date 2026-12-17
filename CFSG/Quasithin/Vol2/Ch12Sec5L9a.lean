@@ -12,6 +12,9 @@ public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,16 +52,6 @@ theorem card_of_isSylowTwoOf {S H : Subgroup G} (hS : QuasithinUnique.IsSylowTwo
       Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd)
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hc.dvd_of_dvd_mul_left hd)
   rw [show k = a by omega]
-
-theorem card_eq_of_isSylowTwoOf {S S' H : Subgroup G} (hS : QuasithinUnique.IsSylowTwoOf S H)
-    (hS' : QuasithinUnique.IsSylowTwoOf S' H) : Nat.card S = Nat.card S' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hS.2.1.exists_card_eq
-  have h1 : S.relIndex H * Nat.card S = Nat.card H := by
-    have := Subgroup.relIndex_mul_card (H := S) (K := H)
-    rwa [inf_of_le_left hS.1] at this
-  rw [hk, card_of_isSylowTwoOf hS' (a := k) (m := S.relIndex H) (by rw [← h1, hk, mul_comm])
-    hS.2.2]
 
 omit [Finite G] in
 theorem card_sub (F : Frame125 T L V) (S : Finset (Fin 10))
@@ -113,28 +106,17 @@ theorem card_stab_w1' (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T
   rw [Nat.card_congr e.toEquiv, h2, h3] at h1
   omega
 
-omit [Finite G] in
-theorem map_conj_eq {X : Type*} [Group X] {H : Subgroup X} {c : X} (hc : c ∈ H) :
-    H.map (MulAut.conj c).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact H.mul_mem (H.mul_mem hc hy) (H.inv_mem hc)
-  · intro hx
-    refine ⟨c⁻¹ * x * c, H.mul_mem (H.mul_mem (H.inv_mem hc) hx) hc, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem card_stab (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V) (w : ↥V)
     (hw : ∃ l ∈ L, l * (w : G) * l⁻¹ = F.v1') :
     Nat.card ↥(autOn L V ⊓ MulAction.stabilizer (MulAut ↥V) w) = 2 ^ 8 * 45 := by
   obtain ⟨l, hlL, hlw⟩ := hw
   have hf := S125Ex.Facts125.of h1222 hH
   set c : MulAut ↥V := conjAct V ⟨l, hf.normalizes hlL⟩ with hcdef
-  have hcL : c ∈ autOn L V := mem_autOn_iff_exists.mpr ⟨l, hf.normalizes hlL, hlL, rfl⟩
+  have hcL : c ∈ autOn L V := FLc.mem_autOn_iff.mpr ⟨l, hf.normalizes hlL, hlL, rfl⟩
   have hcw : c • w = F.w1' := Subtype.ext hlw
   have h1 : autOn L V ⊓ MulAction.stabilizer (MulAut ↥V) F.w1' =
       (autOn L V ⊓ MulAction.stabilizer (MulAut ↥V) w).map (MulAut.conj c).toMonoidHom := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective, map_conj_eq hcL,
+    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective, map_conj_self_of_mem hcL,
       ← MulAction.stabilizer_smul_eq_stabilizer_map_conj, hcw]
   rw [← card_stab_w1' h1222 F hH, h1,
     Subgroup.card_map_of_injective (MulAut.conj c).injective]
@@ -145,7 +127,7 @@ theorem card_autOn_T (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
   have hf := S125Ex.Facts125.of h1222 hH
   have hS : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     SzN19.isSylowTwoOf_inf_of_normalizes
-      (isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right) le_sup_left
       hH.hyp.normalizes le_rfl
   have h10 := S125ZV.card_autOn_sylow F hS hf.normalizes
   have hle : autOn (T ⊓ L) V ≤ autOn T V := A4.autOn_mono inf_le_left
@@ -164,20 +146,6 @@ theorem card_autOn_T (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
     exact Subgroup.card_le_of_le hle
   have : 10 ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).1 h10k
   rw [hk, show k = 10 by omega]
-
-omit [Finite G] in
-theorem eq_zpowers {P : Subgroup G} (hP : Nat.card P = 2) {w : G} (hwP : w ∈ P) (hw1 : w ≠ 1) :
-    P = Subgroup.zpowers w := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hfin : Finite P := Nat.finite_of_card_ne_zero (by rw [hP]; norm_num)
-  have hw2 : w ^ 2 = 1 := by
-    have h := pow_card_eq_one' (G := ↥P) (x := ⟨w, hwP⟩)
-    rw [hP] at h
-    exact congrArg Subtype.val h
-  have ho : orderOf w = 2 := orderOf_eq_prime hw2 hw1
-  symm
-  refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le (G := G)).2 hwP) ?_
-  rw [hP, Nat.card_zpowers, ho]
 
 omit [Finite G] in
 theorem mem_centralizer_iff_of_eq_zpowers {P : Subgroup G} {w : G} (hP : P = Subgroup.zpowers w)
@@ -213,7 +181,7 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
       hf.normalizes
   have hP1 : P ≠ ⊥ := fun h => by rw [h, Subgroup.card_bot] at hP2; norm_num at hP2
   obtain ⟨w, hwP, hw1⟩ := (Subgroup.bot_or_exists_ne_one P).resolve_left hP1
-  have hPz := eq_zpowers hP2 hwP hw1
+  have hPz := eq_zpowers_of_card_two hP2 hwP hw1
   have hCw := mem_centralizer_iff_of_eq_zpowers hPz
   set wV : ↥V := ⟨w, hPV hwP⟩ with hwV
   have hwl : ∃ l ∈ L, l * (wV : G) * l⁻¹ = F.v1' := by
@@ -224,7 +192,7 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
       have hlw1 : l * w * l⁻¹ ≠ 1 := fun h => hw1 (by
         calc w = l⁻¹ * (l * w * l⁻¹) * l := by group
           _ = 1 := by rw [h]; group)
-      have hV1 := eq_zpowers (card_V1 F) hlw hlw1
+      have hV1 := eq_zpowers_of_card_two (card_V1 F) hlw hlw1
       rw [hPz, hV1]
       ext x
       change x ∈ (Subgroup.zpowers (l * w * l⁻¹)).map (MulAut.conj l⁻¹).toMonoidHom ↔ _
@@ -239,17 +207,17 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     ext a
     constructor
     · intro ha
-      obtain ⟨n, hnN, hn, rfl⟩ := mem_autOn_iff_exists.mp ha
-      refine ⟨mem_autOn_iff_exists.mpr ⟨n, hnN, hn.1, rfl⟩, MulAction.mem_stabilizer_iff.2 ?_⟩
+      obtain ⟨n, hnN, hn, rfl⟩ := FLc.mem_autOn_iff.mp ha
+      refine ⟨FLc.mem_autOn_iff.mpr ⟨n, hnN, hn.1, rfl⟩, MulAction.mem_stabilizer_iff.2 ?_⟩
       apply Subtype.ext
       change n * w * n⁻¹ = w
       rw [← (hCw n).1 hn.2]
       group
     · rintro ⟨ha, hst⟩
-      obtain ⟨n, hnN, hnM, rfl⟩ := mem_autOn_iff_exists.mp ha
+      obtain ⟨n, hnN, hnM, rfl⟩ := FLc.mem_autOn_iff.mp ha
       have hst' := MulAction.mem_stabilizer_iff.1 hst
       have h1 : n * w * n⁻¹ = w := congrArg Subtype.val hst'
-      refine mem_autOn_iff_exists.mpr ⟨n, hnN, ⟨hnM, (hCw n).2 ?_⟩, rfl⟩
+      refine FLc.mem_autOn_iff.mpr ⟨n, hnN, ⟨hnM, (hCw n).2 ?_⟩, rfl⟩
       calc w * n = n * w * n⁻¹ * n := by rw [h1]
         _ = n * w := by group
   have hcard_img : Nat.card (autOn (M ⊓ Subgroup.centralizer (P : Set G)) V) = 2 ^ 8 * 45 := by
@@ -263,8 +231,8 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hCVP : Subgroup.centralizer (V : Set G) ≤ Subgroup.centralizer (P : Set G) :=
     Subgroup.centralizer_le hPV
   have hrel : (T ⊓ Subgroup.centralizer (P : Set G)).relIndex T = 4 := by
-    have hA := card_autOn_eq_relIndex hT1N
-    have hB := card_autOn_eq_relIndex hf.T_le
+    have hA := AutOn.card_autOn_eq_relIndex hT1N
+    have hB := AutOn.card_autOn_eq_relIndex hf.T_le
     rw [hT1card] at hA
     rw [card_autOn_T h1222 F hH] at hB
     have hinf : T ⊓ Subgroup.centralizer (P : Set G) ⊓ Subgroup.centralizer (V : Set G) =
@@ -313,12 +281,12 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
       _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
       _ = x * y := by group
   have hTgS : QuasithinUnique.IsSylowTwoOf Tg (Subgroup.centralizer (P : Set G)) := by
-    refine isSylowTwoOf_of_quasithinIsSylowTwo ⟨hyp.sylow.1.map _, ?_⟩ hTgC
+    refine isSylowTwoOf_of_isSylowTwo ⟨hyp.sylow.1.map _, ?_⟩ hTgC
     have hidx : Tg.index = T.index :=
       Subgroup.index_map_of_bijective (MulAut.conj g⁻¹).bijective T
     rw [hidx]
     exact hyp.sylow.2
-  have hc1 := card_eq_of_isSylowTwoOf hSylC hTgS
+  have hc1 := AGLEmbeddingD2.Tits.MsidePrelim.card_eq_of_isSylowTwoOf hSylC hTgS
   have hc2 : Nat.card Tg = Nat.card T :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hc3 := Subgroup.relIndex_mul_card (H := T ⊓ Subgroup.centralizer (P : Set G)) (K := T)

@@ -2,12 +2,14 @@ module
 
 public import CFSG.LargeExtraspecial.S8A5A
 public import CFSG.LargeExtraspecial.S8CorBApply
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -58,7 +60,7 @@ theorem Std.Q_resCV (D : Std H C ht ht1 hVQ) (y : CMt S t) (v : Vt S g t) :
     intro u w
     rw [map_add, QuadraticMap.map_add D.Q (e u) (e w), QuadraticMap.map_add D.Q u w, hpolβ,
       hpolβ, he, beta_resCV]
-    linear_combination zmod2_add_self (beta H C ht ht1 hVQ u w)
+    linear_combination Quasithin.G11.g12_add_self (beta H C ht ht1 hVQ u w)
   obtain ⟨k, hk⟩ := MonoidHom.mem_range.mp (mem_CMt.mp y.2).1
   have hkt : S.ρ k * t = t * S.ρ k := by rw [hk]; exact (mem_CMt.mp y.2).2
   have hδr : ∀ (r : Rbar S g t) (w : Vt S g t),
@@ -86,7 +88,7 @@ theorem Std.Q_resCV (D : Std H C ht ht1 hVQ) (y : CMt S t) (v : Vt S g t) :
     exact congrArg Subtype.val (hfix ⟨l, Lbar_le_Rbar ht hl⟩)
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (fixSpaceOf_LmodN_le H ht hwL)
   have hw0 : w₀ = 0 := by
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [← hc, zero_smul]
     · exfalso
       rw [one_smul] at hc
@@ -181,9 +183,9 @@ theorem finrank_WV_le_two_mul_finrank_commWV_of_pair (D : Std H C ht ht1 hVQ)
   have hsplit : X ⊓ Vt S g t ⊔ X' ⊓ Vt S g t = Vt S g t := by
     refine le_antisymm (sup_le inf_le_right inf_le_right) fun v hv => ?_
     set y : Vt S g t := ⟨v, hv⟩ with hy
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ c y) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ c y) with h0 | h1
     · exact Submodule.mem_sup_left (hmemX y h0)
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ c' y) with h0' | h1'
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ c' y) with h0' | h1'
     · exact Submodule.mem_sup_right (hmemX' y h0')
     have hc0 : c ≠ 0 := by
       rintro h
@@ -240,11 +242,11 @@ theorem step1_fix_Vt_A5 (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
   have hQα' : D.Q α' = 0 := by rw [hα', he, D.Q_resCV]; exact hQα
   have hα'orb : α' ∈ orbitOf (RmodN S g t) (aV ht) := (D.hsing α' hα'0).mp hQα'
   have hβ1 : beta H C ht ht1 hVQ α α' = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ α α') with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ α α') with h0 | h1
     · exfalso
       have hli : LinearIndependent (ZMod 2) ![α, α'] := by
         refine (LinearIndependent.pair_iff' hα0).mpr fun a ha => ?_
-        rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
         · rw [zero_smul] at ha; exact hα'0 ha.symm
         · rw [one_smul] at ha; exact hτα ha.symm
       have hT : ∀ w ∈ Submodule.span (ZMod 2) {α, α'}, D.Q w = 0 := by

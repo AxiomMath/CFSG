@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameVertex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,10 +51,6 @@ theorem exists_twinSylow_normalized_gen (hΩ : HypOmegaGen Ω) {K K' : Subgroup 
     Q3.Q3CP.l67Gen G Ω hΩ S R hRset R' hR'set hRS hR'S hRR', hRfix,
     fun a ha => hR'fix a (Subgroup.mem_sup_left ha), hQ2⟩
 
-theorem sq_eq_one_of_natCard_le_two_tgt {A : Subgroup G} (h : Nat.card A ≤ 2) {w : G}
-    (hw : w ∈ A) : w * w = 1 :=
-  CFSG.ClassicalInvolution.Asc77.sq_eq_one_of_natCard_le_two h hw
-
 
 theorem exists_sylow_frame_gen (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u t : G}
     (hd : TwinFrameData Ω K K' z u J t) (htK : t ∈ centralizerModOdd ⊤ K)
@@ -72,7 +69,7 @@ theorem exists_sylow_frame_gen (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u
     Sec6Gen.le_normalizer_of_twin hΩ hK'Ω hK hne hzK' hz
   have hB := TwinFrame.isElemAbelian_of_frameData hΩ hd
   have hA2 : IsPGroup 2 (Subgroup.closure ({z, u, t} : Set G)) :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 _ hB
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 _ hB
   have huN : u ∈ Subgroup.normalizer (K : Set G) :=
     (sup_le (Subgroup.le_normalizer) hK'N) hd.hu
   have huN' : u ∈ Subgroup.normalizer (K' : Set G) :=
@@ -108,7 +105,7 @@ theorem exists_sylow_frame_gen (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u
       hRR'.2.2 (Q ⊓ (K ⊔ K')) inf_le_right hQ2.to_inf_left hle
     rw [← h1]
     exact ⟨(le_sup_left.trans le_sup_left : Subgroup.closure ({z, u, t} : Set G) ≤ Q) huA, hd.hu⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm huRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm huRR'
   have hcent : ∀ {L R₀ : Subgroup G}, IsSylow2In R₀ L → t ∈ centralizerModOdd ⊤ L →
       (∀ a ∈ Subgroup.closure ({z, u, t} : Set G), conjSub a R₀ = R₀) →
         ∀ r ∈ R₀, r * t = t * r := by
@@ -146,7 +143,7 @@ theorem exists_sylow_frame_gen (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u
   have hcard : Nat.card ↥(R ⊓ R') ≤ 2 :=
     Sec6Gen.card_le_two_of_le_inf hΩ hK hK'Ω hne.symm (hRsyl.2.1.to_le inf_le_left)
       (inf_le_left.trans hRsyl.1) (inf_le_right.trans hR'syl.1)
-  have hww : (x * x) * (x * x) = 1 := sq_eq_one_of_natCard_le_two_tgt hcard hw
+  have hww : (x * x) * (x * x) = 1 := sq_eq_one_of_natCard_le_two hcard hw
   have hyy : y * y = x * x := by
     have : (y * y) = (x * x)⁻¹ := eq_inv_of_mul_eq_one_right hxy2
     rw [this]

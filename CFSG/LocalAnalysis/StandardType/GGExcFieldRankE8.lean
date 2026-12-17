@@ -29,6 +29,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoRank
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE8FiveConjClass
 public import CFSG.LieType.SeitzGeneration.ExcRankVacuous
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -46,7 +48,7 @@ theorem ggE8FiveFourRankLE :
   · obtain ⟨A, hAel, hAcard⟩ := exists_elemAbelian_E8_four K Nat.prime_five he
     have hA4 : 5 ^ 4 ≤ Nat.card A := by rw [hAcard]
     obtain ⟨c, hc⟩ := CFSG.StandardType.NoOffE8Five.exists_conj_map_eq_E8_five
-      (by simpa [pow_two] using dvd_sq_add_one_of_orderOf_eq_four Nat.prime_five he)
+      (by simpa [pow_two] using dvd_sq_add_one_of_orderOf Nat.prime_five he)
       hE hAel hE4 hA4
     have hEq : Nat.card E = 5 ^ 4 := by
       calc Nat.card E = Nat.card (E.map (MulAut.conj c).toMonoidHom) :=
@@ -55,14 +57,6 @@ theorem ggE8FiveFourRankLE :
         _ = 5 ^ 4 := hAcard
     omega
   · omega
-
-private theorem excToralRankInput_E8_of_dvd {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1) :
-    GGExcToralRankInput .E8 K p := by
-  by_cases hp3 : p = 3
-  · subst hp3
-    exact TableBExc.Three.ggExcToralRankInput_E8_three hpq
-  · exact ggExcToralRankInput_E8_of_ne_three hp hp2 hp3 hpq
 
 theorem rankLE_E8 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2)
@@ -141,7 +135,7 @@ theorem rankLE_E8 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
         rcases eq_of_three_le_degCount_E8 hcnt3 with he1 | he2 | he3 | he4 | he6
         ·
           have hpq1 : p ∣ Nat.card K - 1 := by
-            have h := (dvd_pow_sub_one_iff_orderOf (d := 1) hq he).2 (by
+            have h := (LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf (d := 1) hq he).2 (by
               simp [he1])
             simpa using h
           have hT := excToralRankInput_E8_of_dvd (K := K) hp hp2 hpq1
@@ -153,7 +147,7 @@ theorem rankLE_E8 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
           simpa using hcard
         ·
           have hpq2 : p ∣ Nat.card K ^ 2 - 1 := by
-            have h := (dvd_pow_sub_one_iff_orderOf (d := 2) hq he).2 (by
+            have h := (LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf (d := 2) hq he).2 (by
               simp [he2])
             simpa using h
           let L := GaloisField 2 (2 * (n : ℕ))
@@ -262,12 +256,12 @@ theorem exists_E8 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   by_cases h0 : degCount .E8 e = 0
   ·
-    refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+    refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
     rw [h0]
     simp
   · by_cases h1 : degCount .E8 e = 1
     ·
-      refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+      refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
       rw [h1]
       simp
     · by_cases h2 : degCount .E8 e = 2

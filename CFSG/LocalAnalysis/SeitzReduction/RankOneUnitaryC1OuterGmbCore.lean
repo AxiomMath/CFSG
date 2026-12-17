@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -63,18 +64,10 @@ theorem gmbKlein_card {u v : G} {hu : u * u = 1} {hv : v * v = 1} {huv : u * v =
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
     exact ⟨hu1.symm, hv1.symm, h1⟩
 
-theorem gmb_commute_of_mul_self {Q : Subgroup G} (hQ : ∀ x ∈ Q, x * x = 1) {x y : G}
-    (hx : x ∈ Q) (hy : y ∈ Q) : x * y = y * x := by
-  have hxy := hQ _ (Q.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hQ x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hQ y hy)
-  have : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-  rw [this, mul_inv_rev, hx', hy']
-
 theorem gmb_mem_four [Finite G] {Q : Subgroup G} (h4 : Nat.card Q = 4)
     (hQ : ∀ x ∈ Q, x * x = 1) {x y : G} (hx : x ∈ Q) (hy : y ∈ Q) (hx1 : x ≠ 1) (hy1 : y ≠ 1)
     (hxy : x ≠ y) {w : G} (hw : w ∈ Q) : w = 1 ∨ w = x ∨ w = y ∨ w = x * y := by
-  have hle : gmbKlein x y (hQ x hx) (hQ y hy) (gmb_commute_of_mul_self hQ hx hy) ≤ Q := by
+  have hle : gmbKlein x y (hQ x hx) (hQ y hy) (comm_of_sq hQ hx hy) ≤ Q := by
     intro z hz
     rcases mem_gmbKlein.mp hz with rfl | rfl | rfl | rfl
     · exact Q.one_mem
@@ -97,20 +90,6 @@ structure GmbTorus (Q H : Subgroup G) : Prop where
   comm : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a
   fixed : ∀ x ∈ Q, (∀ h ∈ H, h * x * h⁻¹ = x) → x = 1
   irred : ∀ Y : Subgroup G, Y ≤ Q → (∀ h ∈ H, ∀ y ∈ Y, h * y * h⁻¹ ∈ Y) → Y = ⊥ ∨ Y = Q
-
-theorem gmb_mem_normalizer_of_conj [Finite G] {S : Subgroup G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have hinj : Function.Injective (fun x : S => (⟨g * x * g⁻¹, h x x.2⟩ : S)) := by
-    intro a b hab
-    have hab' : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel hab'))
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hinj) ⟨g * y * g⁻¹, hy⟩
-  have hx' : g * (x : G) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hx
-  rw [← mul_left_cancel (mul_right_cancel hx')]
-  exact x.2
 
 theorem GmbTorus.map {G' : Type*} [Group G'] {Q H : Subgroup G} (hH : GmbTorus Q H)
     (φ : G →* G') (hφ : Function.Injective φ) : GmbTorus (Q.map φ) (H.map φ) where

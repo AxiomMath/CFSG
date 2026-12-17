@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221A8Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221PiK
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,14 +16,6 @@ variable {G : Type*} [Group G]
 section Main
 
 variable [Finite G]
-
-theorem card_twoPart_A8 : (20160 : ℕ).factorization 2 = 6 := by
-  have h6 : 6 ≤ (20160 : ℕ).factorization 2 :=
-    (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by norm_num)).mp (by norm_num)
-  have h7 : ¬ 7 ≤ (20160 : ℕ).factorization 2 := fun h =>
-    absurd ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by norm_num)).mpr h)
-      (by norm_num)
-  omega
 
 theorem card_image_sylow {K D : Subgroup G} (hDK : D ≤ K) (hD2 : IsPGroup 2 D)
     (hDi : ¬ 2 ∣ (D.subgroupOf K).index) (e : OTwoQuot K ≃* alternatingGroup (Fin 8)) :
@@ -42,7 +35,7 @@ theorem card_image_sylow {K D : Subgroup G} (hDK : D ≤ K) (hD2 : IsPGroup 2 D)
     have h3 : Nat.card ↥(SD.mapSurjective hπ).toSubgroup =
         Nat.card ((D.subgroupOf K).map (e.toMonoidHom.comp
           (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥K)))) := rfl
-    rw [← h3, h1, card_A8, card_twoPart_A8]
+    rw [← h3, h1, card_A8, factorization_twenty_thousand_two]
     norm_num
   exact h2
 

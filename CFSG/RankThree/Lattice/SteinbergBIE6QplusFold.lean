@@ -51,20 +51,6 @@ theorem e6Delta_qp_zsmul (c : ℤ) (x : Fin Tag.E6.rank → ℤ) :
     e6Delta (e6QpSupport m) (c • x) = c • e6Delta (e6QpSupport m) x := by
   rw [e6Delta_qp, e6Delta_qp, Matrix.mulVec_smul]
 
-theorem iform_permLattice_e6Rho (x y : Fin Tag.E6.rank → ℤ) :
-    iform (permLattice e6Rho x) (permLattice e6Rho y) = iform x y := by
-  have hB : ∀ i j, Tag.E6.symmetrizedCartan (e6Rho i) (e6Rho j) =
-      Tag.E6.symmetrizedCartan i j := fun i j => by
-    rw [symmetrizedCartan_E6]
-    exact TwistTag.cartan_perm TwistTag.E6 i j
-  simp only [iform, permLattice, Function.comp_apply]
-  rw [← Equiv.sum_comp e6Rho (fun i => ∑ j, x (e6Rho.symm i) * Tag.E6.symmetrizedCartan i j *
-    y (e6Rho.symm j))]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Equiv.sum_comp e6Rho (fun j => x (e6Rho.symm (e6Rho i)) *
-    Tag.E6.symmetrizedCartan (e6Rho i) j * y (e6Rho.symm j))]
-  simp [hB]
-
 theorem iform_e6Delta (J : Set (Fin Tag.E6.rank)) (x y : Fin Tag.E6.rank → ℤ) :
     iform (e6Delta J x) (e6Delta J y) = iform x y := by
   rw [e6Delta, e6Delta, ← neg_one_smul ℤ (e6Longest J • permLattice e6Rho x),
@@ -128,7 +114,7 @@ theorem e6Delta_eq_permLattice {x : Fin Tag.E6.rank → ℤ}
 
 theorem cartan_symm_E6 (a b : Fin Tag.E6.rank) : Tag.E6.cartan b a = Tag.E6.cartan a b := by
   have h := symmetrizedCartan_symm Tag.E6 a b
-  rw [symmetrizedCartan_E6] at h
+  rw [ClassicalInvolution.Q3.e6_symmetrizedCartan] at h
   exact h.symm
 
 theorem iform_single_single_E6' (a b : Fin Tag.E6.rank) :
@@ -382,7 +368,7 @@ theorem setReflection_e6SimpleOrbit {i₀ j : Fin Tag.E6.rank} (hi₀ : i₀ ∈
       fun e => hπ (single_one_inj e).symm
     have hcomm : Commute (rootReflection (Pi.single j 1 : Fin Tag.E6.rank → ℤ))
         (rootReflection (Pi.single (e6QpPerm m j) 1)) :=
-      commute_rootReflection_of_iform_eq_zero (isRoot_single _ _) (isRoot_single _ _)
+      LieType.Chevalley.rootReflection_commute (isRoot_single _ _) (isRoot_single _ _)
         (by rw [iform_single_single_E6']; exact hc)
     rw [setReflection_eq_list_prod ((Set.finite_singleton _).insert _)
       (Set.pairwise_pair.2 fun _ => ⟨hcomm, hcomm.symm⟩)
@@ -709,7 +695,7 @@ theorem e6Delta_mem_e6Xi {γ : Fin Tag.E6.rank → ℤ} (hγ : γ ∈ e6Xi (e6Qp
 include hi₀ in
 theorem height_e6Delta_of_mem_e6Xi {γ : Fin Tag.E6.rank → ℤ}
     (hγ : γ ∈ e6Xi (e6QpSupport m) i₀) : height (e6Delta (e6QpSupport m) γ) = height γ := by
-  rw [e6Delta_eq_permLattice m (support_of_mem_e6Xi m hi₀ hγ), height_permLattice]
+  rw [e6Delta_eq_permLattice m (support_of_mem_e6Xi m hi₀ hγ), ToralSign.height_permLattice]
 
 include hi₀ in
 theorem mem_e6XiPos {γ : Fin Tag.E6.rank → ℤ} :
@@ -1268,7 +1254,7 @@ theorem exists_smul_e6Orbit_eq {γ : Fin Tag.E6.rank → ℤ} (hγ : γ ∈ e6Xi
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [← sum_cartan_mul_eq_iform, Finset.mul_sum]
           refine Finset.sum_congr rfl fun l _ => ?_
-          rw [symmetrizedCartan_E6]
+          rw [ClassicalInvolution.Q3.e6_symmetrizedCartan]
           ring
         obtain ⟨k, hk⟩ : ∃ k, 0 < q k * iform (Pi.single k 1) q := by
           by_contra! h

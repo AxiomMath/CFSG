@@ -87,3 +87,20 @@ theorem sum_comb_bvec {M : Type*} [AddCommMonoid M] (n : ℕ) (F : (Fin n → ZM
     abel
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.KC.BvecLoop
+open CFSG.Monster.Code
+
+public theorem bvec_inj {n x y : ℕ} (hx : x < 2 ^ n) (hy : y < 2 ^ n) (h : bvec n x = bvec n y) :
+    x = y := by
+  refine Nat.eq_of_testBit_eq fun i => ?_
+  by_cases hi : i < n
+  · have e := congrFun h ⟨i, hi⟩
+    simp only [bvec] at e
+    cases hx' : x.testBit i <;> cases hy' : y.testBit i <;> simp_all
+  · have hn : 2 ^ n ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (not_lt.1 hi)
+    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx hn), Nat.testBit_lt_two_pow (lt_of_lt_of_le hy hn)]
+
+end CFSG.KC.BvecLoop

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,13 +17,6 @@ variable {G : Type} [Group G] {O : Subgroup G → Subgroup G}
 @[expose] def Em (O : Subgroup G → Subgroup G) (z : G) (K₁ K₂ : Subgroup G) : Subgroup G :=
   secCent (K₁ ⊔ K₂) (O (K₁ ⊔ K₂)) ⊓ centralizer ({z} : Set G)
 
-theorem mem_normalizer_comp {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G)) :
-    (∀ x ∈ X, g * x * g⁻¹ ∈ X) ∧ ∀ x ∈ X, g⁻¹ * x * g ∈ X := by
-  rw [Subgroup.mem_normalizer_iff] at hg
-  refine ⟨fun x hx => (hg x).1 hx, fun x hx => ?_⟩
-  rw [hg]
-  simpa [mul_assoc] using hx
-
 theorem cj_eq_iff_normalizer {X : Subgroup G} {g : G} :
     cj X g = X ↔ g ∈ normalizer (X : Set G) := by
   constructor
@@ -33,7 +28,7 @@ theorem cj_eq_iff_normalizer {X : Subgroup G} {g : G} :
       have h2 : g⁻¹ * x * g ∈ cj X g := by simpa using this
       rwa [h] at h2
   · intro hg
-    obtain ⟨h1, h2⟩ := mem_normalizer_comp hg
+    obtain ⟨h1, h2⟩ := normalizer_conj_mem hg
     ext x
     rw [mem_cj]
     constructor
@@ -79,16 +74,16 @@ theorem P_inf_OK (h : M4 O FA SD z S K₁ K₂) : Pm S K₁ K₂ ⊓ O (K₁ ⊔
   exact Nat.Coprime.pow_left a (Nat.coprime_two_left.2 h.coreK.odd)
 
 theorem z_mem_P (h : M4 O FA SD z S K₁ K₂) : z ∈ Pm S K₁ K₂ :=
-  ⟨h.z_mem_S, mem_sup_left (h.z_mem_comp (Or.inl rfl))⟩
+  ⟨h.z_mem_S, Subgroup.mem_sup_left (h.z_mem_comp (Or.inl rfl))⟩
 
 theorem z_mem_secCent (h : M4 O FA SD z S K₁ K₂) : z ∈ secCent (K₁ ⊔ K₂) (O (K₁ ⊔ K₂)) := by
-  have hC := z_mem_centralizer (z := z)
+  have hC := t_mem_C (t := z)
   refine ⟨mem_normalizer_of_both (fun x hx => h.C_norm_K hC hx) (fun x hx => h.C_norm_K' hC hx),
     mem_normalizer_of_both (fun x hx => h.C_norm_OK hC hx) (fun x hx => ?_), ?_⟩
   · have := h.C_norm_OK (inv_mem hC) hx
     simpa using this
   · intro k hk
-    have hkz : k * z = z * k := centralizer_comm (h.K_le_C hk)
+    have hkz : k * z = z * k := commute_t_of_mem_C (h.K_le_C hk)
     have : ⁅k, z⁆ = 1 := by
       simp only [commutatorElement_def]
       rw [hkz]; group
@@ -145,7 +140,7 @@ theorem Q_cj_comp (h : M4 O FA SD z S K₁ K₂) {q : G} (hq : q ∈ Qm O S K₁
       have : a⁻¹ ∈ cj K₂ q := by rw [h2]; exact inv_mem ha
       rw [ha'def]
       exact mem_cj.1 this
-    have hcm : ⁅a, q⁆ ∈ O (K₁ ⊔ K₂) := hq.2.2.2 a (mem_sup_left ha)
+    have hcm : ⁅a, q⁆ ∈ O (K₁ ⊔ K₂) := hq.2.2.2 a (Subgroup.mem_sup_left ha)
     obtain ⟨o, hodef⟩ : ∃ o, o = a * a' := ⟨_, rfl⟩
     have ho : o ∈ O (K₁ ⊔ K₂) := by
       have e : ⁅a, q⁆ = o := by simp only [commutatorElement_def, hodef, ha'def]; group
@@ -157,7 +152,7 @@ theorem Q_cj_comp (h : M4 O FA SD z S K₁ K₂) {q : G} (hq : q ∈ Qm O S K₁
       rw [hao]
       simp only [commutatorElement_def]; group
     have hb' : b * o⁻¹ * b⁻¹ ∈ O (K₁ ⊔ K₂) :=
-      h.coreK.normal b (mem_sup_left hb) _ (inv_mem ho)
+      h.coreK.normal b (Subgroup.mem_sup_left hb) _ (inv_mem ho)
     have hOK : ⁅a, b⁆ ∈ O (K₁ ⊔ K₂) := by
       rw [e2]
       exact mul_mem (mul_mem (mul_mem ho h1) (inv_mem ho)) (mul_mem ho hb')
@@ -170,7 +165,7 @@ omit [Finite G] in
 theorem Q_mem_secCent_comp (h : M4 O FA SD z S K₁ K₂) {q : G} (hq : q ∈ Qm O S K₁ K₂)
     {K : Subgroup G} (hK : K = K₁ ∨ K = K₂) : q ∈ secCent K (O K) := by
   have hn : q ∈ normalizer (K : Set G) := cj_eq_iff_normalizer.1 (h.Q_cj_comp hq hK)
-  obtain ⟨hq1, hq2⟩ := mem_normalizer_comp hn
+  obtain ⟨hq1, hq2⟩ := normalizer_conj_mem hn
   refine ⟨hn, mem_normalizer_of_both (fun x hx => ((h.core K hK).conj_mem hq1 hq2 hx))
     (fun x hx => ?_), ?_⟩
   · have := (h.core K hK).conj_mem (c := q⁻¹) (by simpa using hq2) (by simpa using hq1) hx

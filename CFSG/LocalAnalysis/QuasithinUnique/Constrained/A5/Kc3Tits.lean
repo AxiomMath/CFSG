@@ -5,21 +5,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
 public import CFSG.LieType.BorelTits.Tits
 public import Certificates.Certificate3950
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3CoverBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
 namespace CFSG.QuasithinUnique.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta5
-
-theorem not_isSolvable_alt5 :
-    ¬ Group.IsSolvable ↥(alternatingGroup (Fin 5)) := by
-  intro hs
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcomm := (IsSimpleGroup.comm_iff_isSolvable.2 hs) a0' b0'
-  have : (a0 * b0 : Equiv.Perm (Fin 5)) = b0 * a0 := congrArg Subtype.val hcomm
-  revert this
-  exact Certificates.certificate3950
 
 theorem kc3ForS_tits
     : Kc3ForS Kc3Tits := by
@@ -73,7 +65,7 @@ theorem kc3ForS_tits
   have hLsolv' : Group.IsSolvable ↥L :=
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe hLK).symm.toMonoidHom) (MulEquiv.injective _)
-  exact not_isSolvable_alt5 (Group.isSolvable_of_surjective hα)
+  exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hα)
 
 theorem kc3For_tits
     : Kc3For Kc3Tits := kc3For_of_simple isoInv_tits kc3ForS_tits

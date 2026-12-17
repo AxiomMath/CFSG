@@ -393,7 +393,7 @@ private lemma i167CLin_stable_complement_aux1 {F : Type} [Field F] [Finite F] (h
     have : Fintype F := Fintype.ofFinite F
     refine charP_of_card_eq_prime (p := 2) ?_
     rw [Fintype.card_eq_nat_card]; exact hF
-  obtain ⟨k, hk⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow
     (G := V ≃ₗ[F] V) Nat.prime_three hH
   rw [hk, Nat.cast_pow]
   have h3 : ((3 : ℕ) : F) = 1 := by

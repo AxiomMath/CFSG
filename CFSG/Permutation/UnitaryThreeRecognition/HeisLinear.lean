@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.RingTheory.LittleWedderburn
+import Mathlib.Algebra.Ring.GeomSum
 
 public section
 

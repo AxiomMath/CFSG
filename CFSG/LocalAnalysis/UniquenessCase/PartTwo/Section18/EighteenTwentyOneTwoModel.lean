@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16RankD
 import CFSG.LieType.Universal.Unitary.SiegelRadical
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4ModelTv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -142,12 +143,6 @@ private theorem transvection_T3J3 (hσ : IsUnitaryInvolution σ) {E B : Subgroup
       Nat.card F ^ Module.finrank F ↥(commSp (Subgroup.zpowers a)) :=
     Module.natCard_eq_pow_finrank
   rw [hc, hc1, pow_one, hF2]
-
-private theorem exists_ne_one_T3J3 {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (h : 2 ≤ Nat.card ↥K) : ∃ a ∈ K, a ≠ 1 := by
-  have hnt : Nontrivial ↥K := Finite.one_lt_card_iff_nontrivial.1 (by omega)
-  obtain ⟨⟨a, ha⟩, hne⟩ := exists_ne (1 : ↥K)
-  exact ⟨a, ha, fun h1 => hne (Subtype.ext h1)⟩
 
 theorem exists_two_transvections_of_card_ge (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) = 0)
     {E : Subgroup (SUid σ 4)} (hE2 : ∀ a ∈ E, a * a = 1)

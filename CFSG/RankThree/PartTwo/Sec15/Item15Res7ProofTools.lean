@@ -30,7 +30,7 @@ theorem map_inf_centralizer_eq_inf {X W : Subgroup G} {d : G} (hWX : W ≤ X)
   set θ := aschbacherSolvableCore 3 ↥X with hθ
   set π := QuotientGroup.mk' θ with hπ
   set θX := inSubgroup (aschbacherSolvableCore 3) X with hθX
-  obtain ⟨-, hθ3⟩ := Sec6.theta_solvable_and_not_dvd X
+  obtain ⟨-, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X
   have hWθ : W ≤ Subgroup.normalizer (θX : Set G) := hWX.trans (Sec6.le_normalizer_theta X)
   have hZW : Subgroup.zpowers d ≤ Subgroup.normalizer (W : Set G) := Subgroup.zpowers_le.mpr hdW
   have hZX : Subgroup.zpowers d ≤ X := Subgroup.zpowers_le.mpr hdX
@@ -122,28 +122,6 @@ theorem map_inf_centralizer_eq_inf {X W : Subgroup G} {d : G} (hWX : W ≤ X)
     rw [hte', Subgroup.coe_mul, Subgroup.coe_inv]
   rw [he]
   exact ht
-
-omit [Finite G] in
-theorem pCore_two_eq_ker {K M : Type*} [Group K] [Group M] (ρ : K →* M)
-    (hρ : Function.Surjective ρ) (hker : IsPGroup 2 ρ.ker) (hM : CFSG.pCore 2 M = ⊥) :
-    CFSG.pCore 2 K = ρ.ker := by
-  apply le_antisymm
-  · intro x hx
-    have hnorm : ((CFSG.pCore 2 K).map ρ).Normal :=
-      Subgroup.Normal.map inferInstance ρ hρ
-    have hp : IsPGroup 2 ((CFSG.pCore 2 K).map ρ) := CFSG.pCore_isPGroup.map ρ
-    have hle : (CFSG.pCore 2 K).map ρ ≤ CFSG.pCore 2 M := le_sSup ⟨hnorm, hp⟩
-    rw [hM] at hle
-    have : ρ x ∈ (CFSG.pCore 2 K).map ρ := ⟨x, hx, rfl⟩
-    simpa using hle this
-  · exact le_sSup ⟨inferInstance, hker⟩
-
-omit [Finite G] in
-theorem nonempty_quot_pCore_two_equiv {K M : Type*} [Group K] [Group M] (ρ : K →* M)
-    (hρ : Function.Surjective ρ) (hker : IsPGroup 2 ρ.ker) (hM : CFSG.pCore 2 M = ⊥) :
-    Nonempty (K ⧸ CFSG.pCore 2 K ≃* M) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq (pCore_two_eq_ker ρ hρ hker hM)).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ρ hρ)⟩
 
 omit [Finite G] in
 theorem map_subtype_subgroupOf_map {K L : Subgroup G} (hKL : K ≤ L) {Q : Type*} [Group Q]

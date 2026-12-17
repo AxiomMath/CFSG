@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzPS8PLift
 public import CFSG.Quasithin.EmptyFaithful.SzPS8S6Class
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Excl2Defs
 public import CFSG.Quasithin.Background.P4InspSpEmbed
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -105,7 +106,7 @@ theorem centralizer_trivial_of_alt_five (S : Subgroup (Perm (Fin 6)))
   have h1 : σ * x * σ⁻¹ = 1 := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hσ
     rcases hσ with h | h | h | h | h | h
-    · rw [h, card_alternatingGroup_six] at hcard
+    · rw [h, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcard
       omega
     · rw [h, card_top_six] at hcard
       omega

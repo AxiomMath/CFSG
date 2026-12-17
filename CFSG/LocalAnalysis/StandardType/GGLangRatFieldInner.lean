@@ -51,17 +51,13 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc
 import CFSG.LocalAnalysis.StandardType.GGCompFieldLieModel
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Lie
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TwE6
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
@@ -98,6 +94,7 @@ import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -119,10 +116,6 @@ private def langRatFI_Recog (p Q : ℕ) (C : Type) [Group C] : Prop :=
     LieModel (C ⧸ Subgroup.center C) t n p f ∧ p ^ f = Q ∧
       t ≠ .twistedB2 ∧ t ≠ .twistedF4 ∧ t ≠ .Tits
 
-private theorem langRatFI_open_isQuasisimple {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-
 private theorem langRatFI_recog_of_range {p Q : ℕ} {X G : Type} [Group X] [Group G]
     (h : langRatFI_Recog p Q X) (Ψ : X →* G) (hker : Ψ.ker ≤ Subgroup.center X)
     {H : Subgroup G} (hrange : Ψ.range = H) : langRatFI_Recog p Q ↥H := by
@@ -139,7 +132,7 @@ private theorem langRatFI_recog_of_range {p Q : ℕ} {X G : Type} [Group X] [Gro
     exact congrArg Subtype.val hx
   obtain ⟨t, n, f, hmodel, hpow, ht⟩ := h.2
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv h.1 g hg hgk
-  exact ⟨commutator_eq_top_of_surjective_innerRecog h.1 g hg,
+  exact ⟨orth_commutator_eq_top_of_surjective h.1 g hg,
     ⟨t, n, f, LieModel.of_mulEquiv e hmodel, hpow, ht⟩⟩
 
 private theorem langRatFI_innerRecogOver_D {τ : Tag}
@@ -472,8 +465,8 @@ theorem langRatField_inner
       (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hτ with rfl | rfl
   · have hstrong := langRatFI_inner_nonA_E7 S hp hpL hT hTp i hnA hinner
     obtain ⟨t, n, f, hmodel, hpow, ht⟩ := hstrong.2
@@ -481,13 +474,13 @@ theorem langRatField_inner
     rw [hchar] at hmodel hpow
     rw [← hpow]
     exact ggCompFieldAt_of_lieModel (X := rationalComponent S.ρ S.Γ (rootCharHom a) i)
-      (langRatFI_open_isQuasisimple hq) hmodel ⟨ht.1, ht.2.1, ht.2.2⟩
+      (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq) hmodel ⟨ht.1, ht.2.1, ht.2.2⟩
   · have hstrong := langRatFI_inner_nonA_E8 S hp hpL hT hTp i hnA hinner
     obtain ⟨t, n, f, hmodel, hpow, ht⟩ := hstrong.2
     have hchar : ringChar L = 2 := ringChar.eq L 2
     rw [hchar] at hmodel hpow
     rw [← hpow]
     exact ggCompFieldAt_of_lieModel (X := rationalComponent S.ρ S.Γ (rootCharHom a) i)
-      (langRatFI_open_isQuasisimple hq) hmodel ⟨ht.1, ht.2.1, ht.2.2⟩
+      (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq) hmodel ⟨ht.1, ht.2.1, ht.2.2⟩
 
 end CFSG.StandardType.LangRat

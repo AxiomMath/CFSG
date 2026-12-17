@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsOmeg
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K43Ext
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -31,33 +32,13 @@ private theorem two_pow_mul_ne {m : ℕ} (hm : 1 ≤ m) :
   have h3 : 1 < 2 ^ (2 * m) := Nat.one_lt_two_pow (by omega)
   exact (Nat.mul_lt_mul_of_lt_of_le h1 (Nat.sub_le_sub_right h2 1) (by omega)).ne
 
-theorem isL2_two_mul_of_isOmegaMinus_four {X : Type} [Group X] {m : ℕ} (hm : 1 ≤ m)
-    (hO : IsOmegaMinus X 4 m) : IsL2 X (2 * m) := by
-  obtain ⟨-, K, hKfield, hKfin, b, c, hKcard, hirr, he⟩ := hO
-  let : Field K := hKfield
-  let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
-  obtain ⟨e⟩ := he
-  let P : HypPair (quadMinus 2 K b c) := minusPair K b c (⟨0, by norm_num⟩ : Fin 1)
-  have hv₀ : quadMinus 2 K b c (P.e + P.f) ≠ 0 := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.map_add_eq_one_of_hypPair P]
-    exact one_ne_zero
-  have hbot := CFSG.SectionRank.EvenCover.statedScalars_subgroupOf_statedOmega_eq_bot
-    (Q := quadMinus 2 K b c) (Q₀ := StatedQuadMinus 2 K b c)
-    (CFSG.LieType.Universal.Spin.coe_quadMinus 2 K b c) ⟨P.e + P.f, hv₀⟩
-  let eΩ : StatedProj (StatedOmega (StatedQuadMinus 2 K b c)) ≃*
-      StatedOmega (StatedQuadMinus 2 K b c) :=
-    (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22d_isL2_of_omegaMinus4 hm hKcard b c
-    hirr (e.trans eΩ)
-
 theorem not_isOmegaMinus_four_of_isL2 {X : Type} [Group X] {m : ℕ}
     (hO : IsOmegaMinus X 4 m) (hL : IsL2 X m) : False := by
   have hm : 1 ≤ m := hL.admissible.2.1
-  have hL2 := isL2_two_mul_of_isOmegaMinus_four hm hO
+  have hL2 := KOB.isL2_of_isOmegaMinus_four hm hO
   have hcard_small : Nat.card X = 2 ^ m * (2 ^ (2 * m) - 1) := by
     rw [hL.card_eq_lieOrd (by norm_num : 2 ≠ 0)]
-    have h := CFSG.RankThree.PartOne.KFU.ordA_one_two_pow hm
+    have h := Quasithin.Vol2.Ch11.SecB.ordA_one_two_pow_eq hm
     have hpow : (2 ^ m) ^ 2 = 2 ^ (2 * m) := by
       conv_lhs => rw [← pow_mul]
       congr 1
@@ -66,7 +47,7 @@ theorem not_isOmegaMinus_four_of_isL2 {X : Type} [Group X] {m : ℕ}
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h
   have hcard_big : Nat.card X = 2 ^ (2 * m) * (2 ^ (4 * m) - 1) := by
     rw [hL2.card_eq_lieOrd (by norm_num : 2 ≠ 0)]
-    have h := CFSG.RankThree.PartOne.KFU.ordA_one_two_pow (by omega : 1 ≤ 2 * m)
+    have h := Quasithin.Vol2.Ch11.SecB.ordA_one_two_pow_eq (by omega : 1 ≤ 2 * m)
     have hpow : (2 ^ (2 * m)) ^ 2 = 2 ^ (4 * m) := by
       conv_lhs => rw [← pow_mul]
       congr 1

@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.Quasithin.Background.F7
 public import CFSG.Quasithin.EmptyFaithful.SzF53MDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,17 +18,6 @@ namespace F53.Stellmacher.S42B1
 open Equiv
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_pow_odd_of_isPGroup {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q)
-    {m : ℕ} (hm : Odd m) (hxm : x ^ m = 1) : x = 1 := by
-  obtain ⟨e, he⟩ := hQ ⟨x, hx⟩
-  have h2 : x ^ (2 ^ e) = 1 := by
-    simpa using congrArg Subtype.val he
-  have hcop : Nat.Coprime (2 ^ e) m := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hm)
-  have h1 : orderOf x ∣ Nat.gcd (2 ^ e) m :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hxm)
-  rw [hcop] at h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
 
 theorem mem_of_pow_odd_mem {Q K : Subgroup G} (hQ : IsPGroup 2 Q) {q : G} (hq : q ∈ Q)
     {m : ℕ} (hm : Odd m) (hqm : q ^ m ∈ K) : q ∈ K := by
@@ -98,7 +88,7 @@ theorem centralizes_of_comm_mod {P N : Subgroup G} (hP : IsPGroup 2 P) (hNP : N 
 theorem le_centralizer_conjSub {N Q : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (N : Set G)) (h : N ≤ Subgroup.centralizer (Q : Set G)) :
     N ≤ Subgroup.centralizer ((conjSub g Q : Subgroup G) : Set G) :=
-  calc N = conjSub g N := (conjSub_eq_of_mem_normalizer hg).symm
+  calc N = conjSub g N := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' hg).symm
     _ ≤ conjSub g (Subgroup.centralizer (Q : Set G)) := conjSub_mono g h
     _ = Subgroup.centralizer ((conjSub g Q : Subgroup G) : Set G) := (conjSub_centralizer g Q).symm
 
@@ -111,7 +101,7 @@ theorem exists_double_transposition_of_normal {P N : Subgroup (Perm (Fin 5))}
     (hN : N ≠ ⊥) : ∃ z ∈ N, z ≠ 1 ∧ z ^ 2 = 1 ∧ Perm.sign z = 1 := by
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := 3) (by rw [hP]; norm_num)
   obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (F53B3.O1.inf_centralizer_ne_bot_of_normalized hP2 hNP hn hN)
+    (inf_centralizer_ne_bot_of_le hP2 hNP hn hN)
   obtain ⟨hzN, hzC⟩ := Subgroup.mem_inf.mp hz
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
   have hzP : z ∈ P := hNP hzN

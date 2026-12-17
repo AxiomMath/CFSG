@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassV
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,23 +20,6 @@ open scoped commutatorElement Pointwise
 section AbstractComm
 
 variable {X : Type} [Group X] {L₁ L₂ : Subgroup X} {z' : X}
-
-theorem mem_pair_mul (hz2 : z' * z' = 1) {a b : X} (ha : a = 1 ∨ a = z') (hb : b = 1 ∨ b = z') :
-    a * b = 1 ∨ a * b = z' := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-  · left
-    simp
-  · right
-    simp
-  · right
-    simp
-  · left
-    exact hz2
-
-theorem mem_pair_sq (hz2 : z' * z' = 1) {a : X} (ha : a = 1 ∨ a = z') : a * a = 1 := by
-  rcases ha with rfl | rfl
-  · simp
-  · exact hz2
 
 theorem mem_pair_comm (hzc : ∀ g : X, g * z' = z' * g) {a : X} (ha : a = 1 ∨ a = z') (g : X) :
     g * a = a * g := by
@@ -92,7 +79,7 @@ theorem conj_fix_of_swap (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
     (hwu : w' * u' * w'⁻¹ = u' ∨ w' * u' * w'⁻¹ = u' * z') (htw : t' * w' = w' * t') :
     w' * u' * w'⁻¹ = u' := by
   obtain ⟨a₁, ha₁, a₂, ha₂, hu'⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hu
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hu
   have hc_of : ∀ s : X, (s * u' * s⁻¹ = u' ∨ s * u' * s⁻¹ = u' * z') →
       ∃ c, (c = 1 ∨ c = z') ∧ s * u' * s⁻¹ = u' * c := by
     intro s h
@@ -171,10 +158,6 @@ end AbstractComm
 
 section AbstractPGL
 
-theorem card_statedSL_two_main (F : Type) [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
 open CFSG.GorensteinWalter
 
 variable {X : Type} [Group X] [Finite X]
@@ -196,7 +179,7 @@ theorem pglOver_involution_facts {L : Subgroup X} {y : X} {r : ℕ} (hodd : Odd 
     omega
   obtain ⟨F', iF', fF', hF'r, ⟨e⟩⟩ := hL
   have hcardL : Nat.card ↥L = r * (r ^ 2 - 1) := by
-    rw [Nat.card_congr e.toEquiv, card_statedSL_two_main, hF'r]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_two, hF'r]
   have hcardPGL : Nat.card (PGL2 F) = r * (r ^ 2 - 1) := by
     rw [pgl2_card_formula, hFr]
   have hcardZ : Nat.card ↥(Z.subgroupOf A) = 2 := by
@@ -248,7 +231,7 @@ theorem card_center_imgBar (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂) {K
     rw [← map_mul]
     have : (⟨z, mem_centralizer_singleton_iff.2 rfl⟩ : ↥(Cz z)) *
         ⟨z, mem_centralizer_singleton_iff.2 rfl⟩ = 1 :=
-      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hs.orderOf_z)
+      Subtype.ext (mul_self_of_orderOf_eq_two hs.orderOf_z)
     rw [this, map_one]
   have h1 : Nat.card ↥((center ↥(imgBar z K)).map (imgBar z K).subtype) =
       Nat.card ↥(center ↥(imgBar z K)) :=
@@ -284,7 +267,7 @@ theorem w_comm_u (hII : II4_4_4_center) (hcfg : Cfg7 G z S K₁ K₂ t u q)
   have hz2b : piC z ⟨z, hzC⟩ * piC z ⟨z, hzC⟩ = 1 := by
     rw [← map_mul]
     have : (⟨z, hzC⟩ : ↥(Cz z)) * ⟨z, hzC⟩ = 1 :=
-      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hs.orderOf_z)
+      Subtype.ext (mul_self_of_orderOf_eq_two hs.orderOf_z)
     rw [this, map_one]
   have hzcb : ∀ g : CentralizerBar z, g * piC z ⟨z, hzC⟩ = piC z ⟨z, hzC⟩ * g := fun g =>
     Subgroup.mem_center_iff.1 (toBar_z_mem_center z) g
@@ -297,7 +280,7 @@ theorem w_comm_u (hII : II4_4_4_center) (hcfg : Cfg7 G z S K₁ K₂ t u q)
       intro g
       exact Subtype.ext (imgBar_comm4 hII hs g.1 g.2 x hx2)
     rw [hcenter] at hxc
-    exact eq_one_or_eq_of_mem_zpowers_sq hz2b hxc
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hz2b hxc
   have hu : piC z ⟨u, huC⟩ ∈ imgBar z K₁ ⊔ imgBar z K₂ := by
     rw [← map_K12 hII hs]
     exact ⟨⟨u, huC⟩, huK, rfl⟩
@@ -305,11 +288,11 @@ theorem w_comm_u (hII : II4_4_4_center) (hcfg : Cfg7 G z S K₁ K₂ t u q)
   have ht₁ : ∀ a ∈ imgBar z K₁, piC z ⟨t, htC⟩ * a * (piC z ⟨t, htC⟩)⁻¹ ∈ imgBar z K₂ := by
     intro a ha
     have : a ∈ conjugate (imgBar z K₂) (toBar z ⟨t, htC⟩) := by rw [hsw2]; exact ha
-    exact mem_conjugate_iff.1 this
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
   have ht₂ : ∀ b ∈ imgBar z K₂, piC z ⟨t, htC⟩ * b * (piC z ⟨t, htC⟩)⁻¹ ∈ imgBar z K₁ := by
     intro b hb
     have : b ∈ conjugate (imgBar z K₁) (toBar z ⟨t, htC⟩) := by rw [hsw1]; exact hb
-    exact mem_conjugate_iff.1 this
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
   have hnorm_bar : ∀ {s : G} (hsS : s ∈ S),
       piC z ⟨s, hSC hsS⟩ * piC z ⟨u, huC⟩ * (piC z ⟨s, hSC hsS⟩)⁻¹ = piC z ⟨u, huC⟩ ∨
       piC z ⟨s, hSC hsS⟩ * piC z ⟨u, huC⟩ * (piC z ⟨s, hSC hsS⟩)⁻¹ =
@@ -399,7 +382,7 @@ theorem good_conj (hII : II4_4_4_center) (hcfg : Cfg7 G z S K₁ K₂ t u q)
   have hw' := hw
   obtain ⟨hwS, hwo, htw, -, hS1, hint, hf⟩ := hw
   have hwo2 : orderOf w = 2 := hwo.resolve_left hw1
-  have hw2 : w * w = 1 := mul_self_eq_one_of_orderOf_eq_two hwo2
+  have hw2 : w * w = 1 := mul_self_of_orderOf_eq_two hwo2
   have hyN₁ : y ∈ normalizer (K₁ : Set G) :=
     mem_normalizer_of_bar hII hs hA12 hyC (hfacts K₁ (Or.inl rfl)).1
   have hy1 : y ∈ CFSG.GH74.GLS.Stage1.Thm3.Sec5.S1 S K₁ := ⟨hyS, hyN₁⟩
@@ -411,7 +394,7 @@ theorem good_conj (hII : II4_4_4_center) (hcfg : Cfg7 G z S K₁ K₂ t u q)
     rw [← hmul]
     exact hy1
   obtain ⟨p, hp, a, ha, hpa⟩ := Set.mem_mul.1 hy'
-  rcases eq_one_or_eq_of_mem_zpowers_sq hw2 ha with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 ha with h | h
   ·
     exfalso
     rw [h] at hpa
@@ -425,7 +408,7 @@ theorem good_conj (hII : II4_4_4_center) (hcfg : Cfg7 G z S K₁ K₂ t u q)
       rw [← map_K12 hII hs]
       exact ⟨⟨y, hyC⟩, hyK, rfl⟩
     obtain ⟨a₁, ha₁, a₂, ha₂, hya⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' (imgBar_comm4 hII hs) hybar
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (imgBar_comm4 hII hs) hybar
     have ha₂C : a₂ ∈ centralizer ((imgBar z K₁ : Subgroup (CentralizerBar z)) :
         Set (CentralizerBar z)) :=
       Subgroup.mem_centralizer_iff.2 fun l hl => imgBar_comm4 hII hs l hl a₂ ha₂
@@ -471,7 +454,7 @@ theorem l4nfGood_proved (hII : II4_4_4_center) (h41 : Prop4_1) (h72 : Prop7_2)
       rwa [hY] at this
     exact w7_ne_one hII h41 hT hw hs hLB hcfg.ch.t_mem ht2 hSP
   have hwo2 : orderOf w₇ = 2 := hwo.resolve_left hw71
-  have hw2 : w₇ * w₇ = 1 := mul_self_eq_one_of_orderOf_eq_two hwo2
+  have hw2 : w₇ * w₇ = 1 := mul_self_of_orderOf_eq_two hwo2
   have hwC : w₇ ∈ Cz z := hSC hwS
   have hwN₁ : w₇ ∈ normalizer (K₁ : Set G) := by
     have : w₇ ∈ CFSG.GH74.GLS.Stage1.Thm3.Sec5.S1 S K₁ := by

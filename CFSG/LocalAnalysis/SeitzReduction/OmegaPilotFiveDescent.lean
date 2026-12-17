@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutDescent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -30,10 +34,10 @@ theorem exists_conj_eq_fieldAutT_of_component_of_mem_image {σ : K ≃+* K} (hσ
     (hDm : LieModel D .POmegaPlus n 2 g) :
     ∃ ψ : MulAut (matrixProjectiveDerived (coordinateQuadPlus n K)),
       ψ * β * ψ⁻¹ = fieldAutT (coordinateQuadPlus n K) σ (coordinateQuadPlus_fieldMap n σ) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n K (by omega)
   have hE := commutator_coordinateQuadPlus n K (by omega)
-  have hDp := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp := GH74.E2.isPComponent_two_of_component hD
   have hβ2 : orderOf β = 2 := orderOf_eq_prime (by rw [pow_two]; exact hβ) hβ1
   obtain ⟨-, -, -, huniq, F, hF, hker, -, hinv⟩ :=
     evenOrthogonalRealization_of_regular hf hK (by omega : 1 ≤ 2 * n) _ hQ hT hE
@@ -53,8 +57,8 @@ theorem exists_conj_eq_fieldAutT_of_component_of_mem_image {σ : K ≃+* K} (hσ
       (statedClassicalModel_coordinatePlus (n := n) hf hK (by omega))
     have heq : fixedSubgroup β = centralizer ({z} : Set _) := by
       rw [← hz]
-      exact fixedSubgroup_mulAut_conj_eq z
-    exact hfree z hz2 _ (CatLeaf.isComponent_map_mulEquiv (MulEquiv.subgroupCongr heq) hD)
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
+    exact hfree z hz2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' (MulEquiv.subgroupCongr heq) hD)
   rcases hright with hσ1 | ⟨hord, huniqσ, -⟩
   ·
     exfalso
@@ -78,7 +82,7 @@ theorem exists_conj_eq_fieldAutT_of_component_of_mem_image {σ : K ≃+* K} (hσ
     · obtain ⟨Φ⟩ := hΦ
       exact false_of_component_of_statedSp hK hf (by omega : 3 ≤ n - 1)
         ((MulEquiv.subgroupCongr heq).trans Φ) hD hDm
-    · exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch _
+    · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch _
         (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2
           (MulEquiv.subgroupCongr heq) hDp)
   have hσS : σ = S.val.right := huniqσ σ hσ
@@ -104,7 +108,7 @@ theorem exists_conj_eq_fieldAutT_of_component_of_mem_image {σ : K ≃+* K} (hσ
   ·
     exfalso
     obtain ⟨g', hg', hk'⟩ :=
-      F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := descentField S.val.right)
+      spFlag_card_eq_two_pow (K := descentField S.val.right)
     obtain ⟨eP⟩ := nonempty_mulEquiv_pairDescentDerived hf hK (by omega) hQ hT hE hβim hβ2 hinn
       hS hSβ hσ1 hDp
     have hreg := regular_coordinateQuadMinus n (descentField S.val.right) β' γ' (by omega) hroot
@@ -120,7 +124,7 @@ theorem exists_conj_eq_fieldAutT_of_component_of_mem_image {σ : K ≃+* K} (hσ
         ⟨(coordinateMinusWitnessEquiv _ (by omega) β' γ' (MulEquiv.refl _)).symm⟩⟩
     obtain ⟨htt, -, -⟩ := OmegaPilot.lieModel_POmega_two_unique_classicalOrSuzuki_of_card_eq
       (Or.inl rfl) hDm (Or.inl (by decide))
-      (LieType.CurtisTits.lieModel_of_mulEquiv (eP.trans eM).symm hmM) rfl
+      (LieModel.of_mulEquiv (eP.trans eM).symm hmM) rfl
     exact absurd htt (by decide)
 
 theorem exists_conj_eq_fieldAutT_of_component_four {σ : K ≃+* K} (hσ : orderOf σ = 2)
@@ -129,7 +133,7 @@ theorem exists_conj_eq_fieldAutT_of_component_four {σ : K ≃+* K} (hσ : order
     (hDm : LieModel D .POmegaPlus 4 2 g) :
     ∃ ψ : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)),
       ψ * β * ψ⁻¹ = fieldAutT (coordinateQuadPlus 4 K) σ (coordinateQuadPlus_fieldMap 4 σ) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hst : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 K))) .POmegaPlus 4 2
       f := ⟨⟨Nat.prime_two, hf, le_rfl⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨γ, hγ⟩ := ((even_orthogonal_involutions_conjugate_into_semilinear_image _ .POmegaPlus
@@ -148,7 +152,7 @@ theorem exists_conj_eq_fieldAutT_of_component_four {σ : K ≃+* K} (hσ : order
       (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc'))
   obtain ⟨ψ, hψ⟩ := exists_conj_eq_fieldAutT_of_component_of_mem_image hσ le_rfl hγ hβ' hβ'1
     (CFSG.LocalCores.isComponent_map_mulEquiv eF hD)
-    (LieType.CurtisTits.lieModel_of_mulEquiv (D.equivMapOfInjective _ eF.injective) hDm)
+    (LieModel.of_mulEquiv (D.equivMapOfInjective _ eF.injective) hDm)
   refine ⟨ψ * γ⁻¹, ?_⟩
   rw [← hψ]
   group

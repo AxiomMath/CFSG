@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.CentQLift
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownPerm
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
 import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.LocalAnalysis.GLTheoremA.AltDown
 open scoped commutatorElement
-
-theorem cq_commute_coe {α : Type*} [Fintype α] [DecidableEq α] {g h : alternatingGroup α}
-    (hgh : Commute g h) : Commute (g : Equiv.Perm α) (h : Equiv.Perm α) :=
-  congrArg Subtype.val hgh.eq
 
 theorem false_of_perfect_card_dvd {P : Type*} [Group P] [Finite P] [Nontrivial P]
     [Group.IsPerfect P] {N : ℕ} (hN : N = 5 ∨ N = 6 ∨ N = 7 ∨ N = 18 ∨ N = 30 ∨ N = 36)
@@ -48,35 +46,6 @@ theorem false_of_perfect_card_dvd {P : Type*} [Group P] [Finite P] [Nontrivial P
         Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hyz])
   exact Group.IsPerfect.not_isSolvable P hsolv
 
-theorem cq_cycleType_of_prime_order {n : ℕ} (σ : Equiv.Perm (Fin n)) {p : ℕ} (hp : p.Prime)
-    (hσ : orderOf σ = p) : ∃ k : ℕ, σ.cycleType = Multiset.replicate k p ∧ k * p ≤ n := by
-  have hall : ∀ c ∈ σ.cycleType, c = p := fun c hc => by
-    have h1 : c ∣ p := by
-      have h := Multiset.dvd_lcm hc
-      rwa [Equiv.Perm.lcm_cycleType, hσ] at h
-    rcases (Nat.dvd_prime hp).1 h1 with h | h
-    · have := Equiv.Perm.two_le_of_mem_cycleType hc
-      omega
-    · exact h
-  obtain ⟨k, hk⟩ : ∃ k, σ.cycleType = Multiset.replicate k p :=
-    ⟨σ.cycleType.card, Multiset.eq_replicate.2 ⟨rfl, hall⟩⟩
-  refine ⟨k, hk, ?_⟩
-  have hsum := Equiv.Perm.sum_cycleType_le σ
-  rw [hk, Multiset.sum_replicate, Fintype.card_fin, smul_eq_mul] at hsum
-  exact hsum
-
-theorem cq_card_centralizer_dvd_alt {n : ℕ} (t : alternatingGroup (Fin n)) :
-    Nat.card (Subgroup.centralizer {t}) ∣
-      Nat.card (Subgroup.centralizer {((t : alternatingGroup (Fin n)) : Equiv.Perm (Fin n))}) := by
-  rw [← Subgroup.card_map_of_injective (f := (alternatingGroup (Fin n)).subtype)
-    (fun a b h => Subtype.ext h)]
-  apply Subgroup.card_dvd_of_le
-  rintro _ ⟨x, hx, rfl⟩
-  have hx' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.1 hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h := congrArg (fun y : alternatingGroup (Fin n) => (y : Equiv.Perm (Fin n))) hx'
-  exact h
-
 theorem cq_card_centralizer_replicate {n q k : ℕ} (σ : Equiv.Perm (Fin n)) (hk1 : 1 ≤ k)
     (hk : σ.cycleType = Multiset.replicate k q) :
     Nat.card (Subgroup.centralizer ({σ} : Set (Equiv.Perm (Fin n)))) =
@@ -95,9 +64,9 @@ theorem centCompQuasi_alt_eight_three_cycle {x : alternatingGroup (Fin 8)}
   have hfac : σ.cycleFactorsFinset = {σ} := hcyc.cycleFactorsFinset_eq_singleton
   have hJC : J ≤ Subgroup.centralizer {x} := hJ.1
   have hcomm : ∀ a ∈ J, Commute (a : Equiv.Perm (Fin 8)) σ := fun a ha =>
-    cq_commute_coe (Subgroup.mem_centralizer_singleton_iff.1 (hJC ha))
+    commute_coe (Subgroup.mem_centralizer_singleton_iff.1 (hJC ha))
   have hJperf : ⁅J, J⁆ = J := glaPComponent_perfect hJ
-  have hJF : J ≤ (alternatingGroup.ofSubtype σ.supportᶜ).range := by
+  have hJF : J ≤ (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range := by
     calc J = ⁅J, J⁆ := hJperf.symm
       _ ≤ _ := by
         refine Subgroup.commutator_le.2 fun a ha b hb => ?_
@@ -107,23 +76,23 @@ theorem centCompQuasi_alt_eight_three_cycle {x : alternatingGroup (Fin 8)}
           (fun c hc => by rw [hfac, Finset.mem_singleton] at hc; rw [hc]; exact hcomm a ha)
           (fun c hc => by rw [hfac, Finset.mem_singleton] at hc; rw [hc]; exact hcomm b hb) hu
         simpa [commutatorElement_def] using h
-  have hFC : (alternatingGroup.ofSubtype σ.supportᶜ).range ≤ Subgroup.centralizer {x} :=
+  have hFC : (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range ≤ Subgroup.centralizer {x} :=
     fun k hk => Subgroup.mem_centralizer_singleton_iff.2
       (Subtype.ext (commute_of_mem_range_ofSubtype_compl hk).eq)
-  have hcard5 : (σ.supportᶜ).card = 5 := by
-    have h1 : σ.support.card = 3 := by rw [← Equiv.Perm.sum_cycleType, hσ]; rfl
+  have hcard5 : (σ.supportFinsetᶜ).card = 5 := by
+    have h1 : σ.supportFinset.card = 3 := by rw [← Equiv.Perm.sum_cycleType, hσ]; rfl
     rw [Finset.card_compl, h1]
     simp
-  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv σ.supportᶜ 5 hcard5
+  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv σ.supportFinsetᶜ 5 hcard5
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype σ.supportᶜ).range := e.isSimpleGroup
-  have hJeq : J = (alternatingGroup.ofSubtype σ.supportᶜ).range :=
+  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype σ.supportFinsetᶜ).range := e.isSimpleGroup
+  have hJeq : J = (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range :=
     eq_of_isSubnormal_of_isSimpleGroup (glaPComponent_of_le hr hJ hJF hFC).2.1
       (cq_glaPComponent_ne_bot hJ)
   subst hJeq
-  have : Nontrivial ↥(alternatingGroup.ofSubtype σ.supportᶜ).range :=
+  have : Nontrivial ↥(alternatingGroup.ofSubtype σ.supportFinsetᶜ).range :=
     (Subgroup.nontrivial_iff_ne_bot _).2 (cq_glaPComponent_ne_bot hJ)
-  have : Group.IsPerfect ↥(alternatingGroup.ofSubtype σ.supportᶜ).range :=
+  have : Group.IsPerfect ↥(alternatingGroup.ofSubtype σ.supportFinsetᶜ).range :=
     Subgroup.isPerfect_iff.2 hJperf
   refine b3Lie_isQuasisimple_of_simple ?_
   by_contra hcomm'
@@ -138,7 +107,7 @@ theorem centCompQuasi_alt (n : ℕ) (hn : n = 5 ∨ n = 6 ∨ n = 8) {q : ℕ} (
   have hσ1 : (x : Equiv.Perm (Fin n)) ≠ 1 := fun h => hx1 (Subtype.ext h)
   have : Fact q.Prime := ⟨hq⟩
   have hord : orderOf (x : Equiv.Perm (Fin n)) = q := orderOf_eq_prime hσq hσ1
-  obtain ⟨k, hk, hkn⟩ := cq_cycleType_of_prime_order (x : Equiv.Perm (Fin n)) hq hord
+  obtain ⟨k, hk, hkn⟩ := cycleType_of_prime_order (x : Equiv.Perm (Fin n)) hq hord
   have hk1 : 1 ≤ k := by
     rcases Nat.eq_zero_or_pos k with h0 | h0
     · exfalso
@@ -153,7 +122,7 @@ theorem centCompQuasi_alt (n : ℕ) (hn : n = 5 ∨ n = 6 ∨ n = 8) {q : ℕ} (
     have hJC : J ≤ Subgroup.centralizer {x} := hJ.1
     have hdiv : Nat.card J ∣ (n - k * q).factorial * q ^ k * k.factorial := by
       rw [← cq_card_centralizer_replicate (x : Equiv.Perm (Fin n)) hk1 hk]
-      exact (Subgroup.card_dvd_of_le hJC).trans (cq_card_centralizer_dvd_alt x)
+      exact (Subgroup.card_dvd_of_le hJC).trans (card_centralizer_dvd_alt x)
     have : Nontrivial ↥J := (Subgroup.nontrivial_iff_ne_bot J).2 (cq_glaPComponent_ne_bot hJ)
     have : Group.IsPerfect ↥J := Subgroup.isPerfect_iff.2 (glaPComponent_perfect hJ)
     have hq3 : 3 ≤ q := by

@@ -40,7 +40,7 @@ theorem trace_smallReeTorusElt
     intro b
     rw [smallReeTorusElt, Units.val_mul, mul_apply_eq_comp,
       RankThree.Chevalley.torusElt_single, map_smul, RankThree.Chevalley.torusElt_single,
-      smul_smul, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+      smul_smul, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   have hinl : ∀ j : Fin Tag.G2.rank,
       ((smallReeTorusElt a K s : (Module.End K (RootModule Tag.G2 K))ˣ) :
         Module.End K (RootModule Tag.G2 K)) (Finsupp.single (Sum.inl j) 1) (Sum.inl j) = 1 := by
@@ -60,7 +60,7 @@ theorem trace_smallReeTorusElt
     congr 2
     push_cast
     ring
-  rw [trace_rootModule_eq_sum, Fintype.sum_sum_type]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToral.trace_eq_sum_coord, Fintype.sum_sum_type]
   simp only [hinl, hinr]
   rw [← Equiv.sum_comp g2CertRootEquiv]
   refine congrArg₂ (· + ·) ?_ (Finset.sum_congr rfl fun k _ => ?_)

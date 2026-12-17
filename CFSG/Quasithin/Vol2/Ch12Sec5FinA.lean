@@ -222,7 +222,7 @@ theorem pRank_three_le_one {G₁ L₁ : Subgroup G} (hL₁G₁ : L₁ ≤ G₁)
   have hNn : G₁ ≤ Subgroup.normalizer (N : Set G) := by
     have hchar : (CFSG.Open.pCore 2 ↥L₁).Characteristic := by
       infer_instance
-    exact hN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact hN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore 2 ↥L₁))
   set N' : Subgroup ↥G₁ := N.subgroupOf G₁ with hN'
   have hN'n : N'.Normal :=

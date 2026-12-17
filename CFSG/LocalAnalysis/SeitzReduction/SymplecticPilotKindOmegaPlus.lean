@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalGen
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCTRoot
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeField
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -234,8 +235,8 @@ theorem sp2mKindType_omegaPlus_of_pieces [Finite G] {f : ℕ} (hm : 2 ≤ m)
   obtain ⟨Ψ, -, hcen, hmodel⟩ := OmegaPilot.exists_weakCT_spinPlus_of_pieces_two_pow
     (n := m + 3) (by omega) (by omega : 1 ≤ f) hKc hK4 U hG₀ hcomm hpair
   have hZ : center (spGlobal e) = ⊥ := by
-    rw [hcen, OmegaPilot.center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+    rw [hcen, q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
 
 end Recognition

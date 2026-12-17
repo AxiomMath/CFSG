@@ -7,6 +7,9 @@ public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -103,24 +106,6 @@ theorem testBit_pk {w : ℕ} {m : List ℕ} (h : ∀ x ∈ m, x < 2 ^ w) (i : �
   rw [← fld_pk h i, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.add_comm]
   simp [hk]
 
-theorem blt_land (x p : ℕ) : Nat.blt 0 (Nat.land x (Nat.shiftLeft 1 p)) = x.testBit p := by
-  change Nat.blt 0 (x &&& (1 <<< p)) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-  cases hb : x.testBit p
-  · have h0 : x &&& 2 ^ p = 0 := Nat.eq_of_testBit_eq fun j => by
-      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases hj : p = j
-      · subst hj
-        simp [hb]
-      · simp [hj]
-    rw [h0]
-    rfl
-  · have hne : x &&& 2 ^ p ≠ 0 := fun h0 => by
-      have := congrArg (fun z => z.testBit p) h0
-      simp only [Nat.testBit_and, Nat.testBit_two_pow_self, hb, Nat.zero_testBit] at this
-      exact absurd this (by decide)
-    exact Nat.blt_eq.mpr (Nat.pos_of_ne_zero hne)
-
 @[expose] noncomputable def xr (b : ℕ → Bool) (g : ℕ → ℕ) (n : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
     (fun k acc => Bool.rec (motive := fun _ => Nat) acc (Nat.xor acc (g k)) (b k)) n
@@ -162,20 +147,13 @@ theorem canon2_iff {m : List ℕ} : canon2 m = true ↔ m.length = 14 ∧ ∀ x 
 theorem canon3_iff {m : List ℕ} : canon3 m = true ↔ m.length = 9 ∧ ∀ x ∈ m, x < 9 := by
   simp [canon3]
 
-theorem getD_lt {m : List ℕ} {B : ℕ} (hB : 0 < B) (h : ∀ x ∈ m, x < B) (k : ℕ) :
-    m.getD k 0 < B := by
-  rw [List.getD_eq_getElem?_getD]
-  cases hk : m[k]? with
-  | none => exact hB
-  | some x => exact h x (List.mem_of_getElem? hk)
-
 theorem row2_rows2 {m n : List ℕ} (hm : ∀ x ∈ m, x < 2 ^ 14) (hn : ∀ x ∈ n, x < 2 ^ 14)
     (i : ℕ) : row2 (rows2 m) (rows2 n) i = rowMul (m.getD i 0) n := by
   change xr (fun k => Nat.blt 0 (Nat.land (rows2 m) (Nat.shiftLeft 1 (Nat.add (Nat.mul 14 i) k))))
     (fun k => fldN (rows2 n) (Nat.mul 14 k) 14) 14 = _
   rw [rowMul, ← xr_eq]
   refine xr_congr (fun k hk => ?_) (fun k _ => ?_)
-  · rw [blt_land]
+  · rw [CoPair.blt_land_shiftLeft]
     exact testBit_pk hm i hk
   · rw [fldN_eq]
     exact fld_pk hn k
@@ -187,15 +165,8 @@ theorem rowMul_lt {n : List ℕ} (hn : ∀ x ∈ n, x < 2 ^ 14) (r : ℕ) : rowM
   | cons k l ih =>
     rw [List.foldr_cons]
     split
-    · exact Nat.xor_lt_two_pow (getD_lt (Nat.two_pow_pos 14) hn k) ih
+    · exact Nat.xor_lt_two_pow (cg_getD_lt (Nat.two_pow_pos 14) hn k) ih
     · exact ih
-
-theorem map_range_getD {m : List ℕ} {n : ℕ} (h : m.length = n) :
-    (List.range n).map (m.getD · 0) = m := by
-  subst h
-  refine List.ext_getElem (by simp) fun i hi _ => ?_
-  simp only [List.getElem_map, List.getElem_range]
-  rw [List.getD_eq_getElem _ _ (by simpa using hi)]
 
 theorem m2_rows2 {m n : List ℕ} (hm : canon2 m = true) (hn : canon2 n = true) :
     m2 (rows2 m) (rows2 n) = rows2 (mul2 m n) := by
@@ -203,7 +174,7 @@ theorem m2_rows2 {m n : List ℕ} (hm : canon2 m = true) (hn : canon2 n = true) 
   obtain ⟨_, hnb⟩ := canon2_iff.1 hn
   rw [m2_eq, bld_eq, rows2_eq, mul2]
   congr 1
-  conv_rhs => rw [← map_range_getD hml, List.map_map]
+  conv_rhs => rw [← map_getD_eq hml, List.map_map]
   exact List.map_congr_left fun i _ => row2_rows2 hmb hnb i
 
 theorem canon2_mul2 {m n : List ℕ} (hm : canon2 m = true) (hn : canon2 n = true) :

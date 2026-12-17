@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.KGLiePair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -12,37 +16,6 @@ open scoped Matrix
 section Field4
 
 variable {K : Type} [Field K]
-
-theorem exists_omega [Finite K] (hK : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨ω, hω0, hω1⟩ : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-    by_contra h
-    push Not at h
-    have hle : Nat.card K ≤ Nat.card Bool :=
-      Nat.card_le_card_of_surjective (fun b : Bool => if b then (1 : K) else 0) (by
-        intro c
-        by_cases hc : c = 0
-        · exact ⟨false, by simp [hc]⟩
-        · exact ⟨true, by simp [h c hc]⟩)
-    rw [hK, Nat.card_eq_fintype_card, Fintype.card_bool] at hle
-    omega
-  refine ⟨ω, ?_⟩
-  have h3 : ω ^ 3 = 1 := by
-    have := FiniteField.pow_card_sub_one_eq_one ω hω0
-    rwa [← Nat.card_eq_fintype_card, hK] at this
-  have hm : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.1 hm with h | h
-  · exact absurd (sub_eq_zero.1 h) hω1
-  · exact h
-
-theorem sq_root_omega {ω : K} (h : ω ^ 2 + ω + 1 = 0) : (ω ^ 2) ^ 2 + ω ^ 2 + 1 = 0 := by
-  linear_combination (ω ^ 2 - ω + 1) * h
-
-theorem charP_two_of_card_four [Finite K] (hK : Nat.card K = 4) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 2) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
 
 theorem transvection_mulVec {n : Type} [Fintype n] [DecidableEq n] (i j : n) (c : K)
     (x : n → K) : Matrix.transvection i j c *ᵥ x = x + Pi.single i (c * x j) := by
@@ -59,7 +32,7 @@ theorem exists_pairTrace_sl3 [Finite K] (hK : Nat.card K = 4) (u₀ : Fin 3 → 
     (φ : (Fin 3 → K) →ₗ[K] K) (hu : u₀ ≠ 0) (hφ : φ ≠ 0) (hφu : φ u₀ = 0) :
     ∃ γ : ↥(StatedSL 3 K), pairTrace φ u₀ γ ^ 2 + pairTrace φ u₀ γ + 1 = 0 := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   set f : Fin 3 → K := fun i => φ (fun j => if i = j then 1 else 0) with hf
   have hφx : ∀ x : Fin 3 → K, φ x = ∑ i, x i * f i := by
@@ -92,7 +65,7 @@ theorem exists_pairTrace_sl3 [Finite K] (hK : Nat.card K = 4) (u₀ : Fin 3 → 
       rw [hφu] at hφ'
       exact mul_ne_zero hj₀ hi₀ hφ'.symm
     · exact mul_ne_zero hj₀ hi₀ (hcon i₀ j₀ hk)
-  obtain ⟨ω, hω⟩ := exists_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   set d := u₀ j * f i with hd'
   set c := ω * d⁻¹ with hc
   have hcd : c * d = ω := by rw [hc, mul_assoc, inv_mul_cancel₀ hd, mul_one]

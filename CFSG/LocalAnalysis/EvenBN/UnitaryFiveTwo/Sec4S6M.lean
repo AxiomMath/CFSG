@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S1C
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6KProd
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5KTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -34,16 +37,6 @@ variable {G : Type} [Group G] [Finite G] {d : Data G}
     have h1 := (mem_normalizer_iff.1 (inv_mem haN) _).1 (ha m hm)
     rw [inv_inv] at h1
     exact inv_mem h1
-
-theorem mem_normalizer_inf' {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro y
-  have h1 := hA y
-  have h2 := hB y
-  simp only [Subgroup.mem_inf] at h1 h2 ⊢
-  exact and_congr h1 h2
 
 theorem X₂sub_le_K₃sub' : X₂sub ≤ K₃sub := X₂sub_le_K₂sub.trans K₂sub_le_K₃sub
 
@@ -79,7 +72,7 @@ theorem Data.Hyp.e₁_mem_NHA₁ : d.e₁ ∈ normalizer (d.A₁ : Set G) ⊓ d.
 include h in
 theorem Data.Hyp.e₁_mem_XW : d.e₁ ∈ d.XW := by
   rw [h.sec4_11_1.1]
-  exact mem_sup_left h.e₁_mem_NHA₁
+  exact Subgroup.mem_sup_left h.e₁_mem_NHA₁
 
 include h in
 theorem Data.Hyp.e₁_conj_mem_D₁ {u : G} (hu : u ∈ d.D₁) : d.e₁ * u * d.e₁⁻¹ ∈ d.D₁ :=
@@ -89,7 +82,7 @@ include h in
 theorem Data.Hyp.e₁_conj_mem_W {w : G} (hw : w ∈ d.W) : d.e₁ * w * d.e₁⁻¹ ∈ d.W := by
   have h1 : d.e₁ ∈ normalizer ((d.withT d.W : Subgroup G) : Set G) := by
     rw [h.sec4_9.2.2.1]
-    exact mem_sup_left h.e₁_mem_NHA₁
+    exact Subgroup.mem_sup_left h.e₁_mem_NHA₁
   exact (mem_normalizer_iff.1 (h.sec4_9.2.2.2.1 h1) w).1 hw
 
 include h in
@@ -98,7 +91,7 @@ theorem Data.Hyp.mem_AW_of_comm_e₁ {c : G} (hc : c ∈ d.D₁) (he : d.e₁ * 
   have hθ : c * d.t * c⁻¹ * d.t ∈ d.A₁ ⊔ d.W := h.sec4_11_2.1 c hc
   have hcomAW : ∀ a ∈ d.A₁, ∀ w ∈ d.W, a * w = w * a := fun a ha w hw =>
     mem_centralizer_iff.1 (d.W_le_centralizer hw) a (d.A₁_le_S ha)
-  obtain ⟨a, ha, w, hw, hθaw⟩ := KProd.exists_mul_of_mem_sup_of_comm hcomAW hθ
+  obtain ⟨a, ha, w, hw, hθaw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomAW hθ
   have heq := h.sec4_11_2.2.2.2.2.1 d.e₁ h.e₁_mem_NHA₁ c
   have hcc : d.e₁ * c * d.e₁⁻¹ = c := by rw [he]; group
   rw [hcc, hθaw] at heq
@@ -139,7 +132,7 @@ theorem Data.Hyp.mem_K_of_comm_e₂ {c : G} (hcAW : c ∈ d.A₁ ⊔ d.W)
     (he : d.e₂ * c = c * d.e₂) (hYK : d.Y ≤ d.K) (hK₃ : d.K₃ ≤ d.K) : c ∈ d.K := by
   have hcomAW : ∀ a ∈ d.A₁, ∀ w ∈ d.W, a * w = w * a := fun a ha w hw =>
     mem_centralizer_iff.1 (d.W_le_centralizer hw) a (d.A₁_le_S ha)
-  obtain ⟨a, ha, w, hw, rfl⟩ := KProd.exists_mul_of_mem_sup_of_comm hcomAW hcAW
+  obtain ⟨a, ha, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomAW hcAW
   have hwe : w * d.e₂ = d.e₂ * w := h.Y_comm_e₂ (d.W_le_Y hw)
   have hae : d.e₂ * a = a * d.e₂ := by
     have h1 : d.e₂ * (a * w) = (a * w) * d.e₂ := he
@@ -194,9 +187,9 @@ theorem Data.Hyp.M_le_K (hYK : d.Y ≤ d.K) (hK₃ : d.K₃ ≤ d.K) :
       ((centralizer ({d.e₂} : Set G)).inv_mem he₁C)
   have hSM : zpowers d.e₁ ≤ normalizer (M : Set G) := zpowers_le.2 he₁M
   have hSN : zpowers d.e₁ ≤ normalizer ((M ⊓ d.K : Subgroup G) : Set G) := fun s hs =>
-    mem_normalizer_inf' (hSM hs) (hS hs).1
+    mem_normalizer_inf_of_mem (hSM hs) (hS hs).1
   have hMN : M ≤ normalizer ((M ⊓ d.K : Subgroup G) : Set G) := fun m hm =>
-    mem_normalizer_inf' (le_normalizer hm) (hMK m hm)
+    mem_normalizer_inf_of_mem (le_normalizer hm) (hMK m hm)
   have hMcard : Nat.card M ∣ 2 ^ 14 := by
     have := Subgroup.card_dvd_of_le (inf_le_left : M ≤ d.D₁)
     rwa [h.card_D₁] at this

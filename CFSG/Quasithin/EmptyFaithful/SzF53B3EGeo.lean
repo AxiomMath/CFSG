@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzF53B3Defs
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3EAlg
 public import CFSG.Quasithin.EmptyFaithful.SzF53A1
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasE
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_three_element {H : Subgroup G}
     ι.toMonoidHom.comp (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H))
   have hπ : Function.Surjective π := ι.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker : π.ker = (pCoreOf 2 H).subgroupOf H := by
-    rw [S152Fin.pCoreOf_subgroupOf]
+    rw [subgroupOf_pCoreOf_eq]
     ext y
     simp only [MonoidHom.mem_ker, π, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       QuotientGroup.mk'_apply, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
@@ -51,7 +52,7 @@ theorem cSecIn_eq_pCoreOf {H C V : Subgroup G}
   obtain ⟨-, θ, -, hθs, hθk, -⟩ := hNat
   have h1 : ((cSecIn H C V).subgroupOf H).index = 120 := by
     rw [← hθk, Subgroup.index_ker, θ.range_eq_top_of_surjective hθs, Subgroup.card_top,
-      S152Fin.card_Perm_five]
+      card_perm_five]
   have h2 := SzF53A1.index_pCoreOf_eq hq
   have hle : (pCoreOf 2 H).subgroupOf H ≤ (cSecIn H C V).subgroupOf H := fun x hx => hQle hx
   have hrel := Subgroup.relIndex_mul_index hle
@@ -102,7 +103,7 @@ theorem VertexFacts.of_geometry {H M S : Subgroup G} (hB : B3Facts H M S) (hBl :
   · rw [← hQ]; exact hVQ
   · intro h hh v hv
     exact (Subgroup.mem_normalizer_iff.mp (hnormV hh) v).mp hv
-  · exact fun x hx y hy => isElemAbelian_comm (hBl.elemAbelian_vn β) hx hy
+  · exact fun x hx y hy => StandardType.a8nr_comm_of_mem (hBl.elemAbelian_vn β) hx hy
   · intro z hz
     have := isElemAbelian_pow_eq_one (isElemAbelian_Zv hA β) hz
     rw [← sq]

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExclG
 public import CFSG.Quasithin.EmptyFaithful.S151S4D
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -126,7 +127,7 @@ theorem not_c126Third_of_typeB {L S : Subgroup G} (hB : ListB15120' L)
       ⟨α, hαs, hαk, -⟩
   ·
     have hcardN : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hcard
-    have : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hcardN
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcardN
     obtain ⟨hpsl, -⟩ := levi_modO2 hn hcardN α hαs (hpg.to_le hαk.le)
     exact rankTwoNotA38Type_holds G L hB (Or.inl ⟨n, hpsl⟩)
   ·
@@ -162,7 +163,7 @@ theorem not_c126Third_of_typeB {L S : Subgroup G} (hB : ListB15120' L)
     have hgk : g.ker = α.ker := by
       ext x
       simp [g, MonoidHom.mem_ker]
-    have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := by rw [A5Model.card_gf4]; norm_num
+    have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := by rw [card_galoisField_two_two]; norm_num
     have hker : IsPGroup 2 g.ker := by
       rw [hgk]
       exact hpg.to_le hαk.le

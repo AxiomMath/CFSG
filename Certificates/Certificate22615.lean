@@ -4,6 +4,7 @@ public import Certificates.Kernel.SporSch.HeT.C22615
 public import Certificates.Kernel.SporSch.HeT.Facts2115
 public import Certificates.Kernel.SporSch.HeT.Facts2118
 public import CFSG.Certificates.Kernel.SporSch.SporXElemSound
+import Certificates.Kernel.SporSch.PairHe.Check2223
 
 public section
 
@@ -22,11 +23,11 @@ theorem bs_lt : ∀ b ∈ bsP, b < 8330 := by decide
 
 theorem repS {k : Nat} (hk : k < 2) : RepF 8330 (pm (HeC.S k)) (heGenPerm k) := by
   have h := rep_heGen hk
-  rw [CertificateChecks.KernelSporSch.HeO16.gen_eq k hk] at h
+  rw [KernelSporSch.PHeCheck.gen_eq k hk] at h
   exact repF_of_rep h
 
 theorem repT1 : RepF 8330 (pm T1) heT1P := by
-  have h := CertificateChecks.KernelSporSch.HeF15.rep_heT1'
+  have h := CFSG.Sporadic.HeldB.rep_heT1
   rw [CertificateChecks.KernelSporSch.HeF15.T1_eq.1] at h
   exact repF_of_rep h
 
@@ -108,14 +109,5 @@ end CertificateChecks.Batch22615
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Sporadic.HeldB Subgroup in
-theorem certificate22615 :
-    (∃ E : Subgroup (Equiv.Perm (Fin 8330)), E ≤ heP ⊓ centralizer {heGenPerm 0} ∧
-      (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧ 2 ^ 4 ≤ Nat.card E) ∧
-    (∃ E : Subgroup (Equiv.Perm (Fin 8330)), E ≤ heP ⊓ centralizer {heT1P} ∧
-      (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧ 2 ^ 4 ≤ Nat.card E) ∧
-    (∃ E : Subgroup (Equiv.Perm (Fin 8330)), E ≤ heP ⊓ centralizer {heAutU} ∧
-      (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧ 2 ^ 3 ≤ Nat.card E) := CertificateChecks.Batch22615.elem_all
 
 end Certificates

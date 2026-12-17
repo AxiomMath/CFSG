@@ -2,7 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.Components
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 
 public section
 

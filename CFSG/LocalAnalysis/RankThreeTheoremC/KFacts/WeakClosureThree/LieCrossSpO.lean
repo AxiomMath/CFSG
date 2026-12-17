@@ -5,6 +5,7 @@ import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossPSL
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Cycle
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.LieDispatch
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 

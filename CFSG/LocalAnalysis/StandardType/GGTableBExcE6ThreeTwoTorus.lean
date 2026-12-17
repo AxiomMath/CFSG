@@ -23,23 +23,6 @@ section SL2Two
 
 variable {K : Type} [Field K]
 
-theorem coe_uvSL (h2 : (2 : K) = 0) :
-    ((uSL (1 : K) * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 1] := by
-  have h11 : (1 : K) + 1 = 0 := by rw [one_add_one_eq_two, h2]
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  simp only [uSL, vSL, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h11]
-
-theorem uvSL_pow_three (h2 : (2 : K) = 0) : (uSL (1 : K) * vSL 1) ^ 3 = 1 := by
-  have h11 : (1 : K) + 1 = 0 := by rw [one_add_one_eq_two, h2]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_uvSL h2, Matrix.SpecialLinearGroup.coe_one,
-    pow_succ, pow_succ, pow_one]
-  simp only [Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h11]
-
 theorem uvSL_mul_n_mul (h2 : (2 : K) = 0) :
     (uSL (1 : K) * vSL 1) * (uSL 1 * vSL 1 * uSL 1) * (uSL 1 * vSL 1) =
       uSL 1 * vSL 1 * uSL 1 := by
@@ -93,13 +76,6 @@ theorem isRootB_add_bE6 : ∀ i j : Fin 4, i ≠ j →
         RootOps.isRootB .E6 (-bE6 i + -bE6 j) = false := by
   decide +kernel
 
-theorem not_isRoot_of_isRootB
-    {v : Fin Tag.E6.rank → ℤ} (h : RootOps.isRootB .E6 v = false) :
-    ¬ IsRoot .E6 v := fun hv => by
-  rw [← RootOps.isRootB_iff] at hv
-  rw [hv] at h
-  exact Bool.noConfusion h
-
 theorem wordProd_bE6_three :
     (coxeterSystem .E6).wordProd [3, 1, 2, 3] • (-(Pi.single 4 1 : Fin Tag.E6.rank → ℤ)) =
       -bE6 3 := by
@@ -151,7 +127,7 @@ theorem coe_nE6Two_eq (h2 : (2 : K) = 0) (i : Fin 4) :
 
 theorem uE6Two_pow_three (h2 : (2 : K) = 0) (i : Fin 4) : (uE6Two (K := K) i) ^ 3 = 1 :=
   Subtype.ext (by
-    rw [Subgroup.coe_pow, coe_uE6Two_eq h2, ← map_pow, uvSL_pow_three h2, map_one]
+    rw [Subgroup.coe_pow, coe_uE6Two_eq h2, ← map_pow, E6GraphRootSL2.uSL_mul_vSL_pow_three h2, map_one]
     rfl)
 
 theorem nE6Two_conj_self (h2 : (2 : K) = 0) (i : Fin 4) :
@@ -169,13 +145,13 @@ theorem commute_pinnedX_bE6 {i j : Fin 4} (hij : i ≠ j) (c d : K) :
   obtain ⟨h1, h2, h3, h4⟩ := iform_bE6 i j hij
   obtain ⟨r1, r2, r3, r4⟩ := isRootB_add_bE6 i j hij
   exact ⟨pinnedX_commute_of_iform_eq_zero K (isRoot_bE6 i) (isRoot_bE6 j) h1
-      (not_isRoot_of_isRootB r1) c d,
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB r1) c d,
     pinnedX_commute_of_iform_eq_zero K (isRoot_bE6 i) (isRoot_neg_bE6 j) h2
-      (not_isRoot_of_isRootB r2) c d,
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB r2) c d,
     pinnedX_commute_of_iform_eq_zero K (isRoot_neg_bE6 i) (isRoot_bE6 j) h3
-      (not_isRoot_of_isRootB r3) c d,
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB r3) c d,
     pinnedX_commute_of_iform_eq_zero K (isRoot_neg_bE6 i) (isRoot_neg_bE6 j) h4
-      (not_isRoot_of_isRootB r4) c d⟩
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB r4) c d⟩
 
 theorem uE6Two_comm {i j : Fin 4} (hij : i ≠ j) :
     uE6Two (K := K) i * uE6Two j = uE6Two j * uE6Two i := by
@@ -423,7 +399,7 @@ theorem ggTorusLift_adjoint_E6_two [Finite K] [CharP K 2] :
   refine ggTorusLift_of_reflections_of_injOn Nat.prime_three (by norm_num) (torusE6Two h2)
     reflFunE6Two reflFunE6Two_single nE6Two (nE6Two_conj_torus h2) (W := ⊤) ?_
     (fun w _ hw => torusE6Two_injective h2 (hw.trans (map_one _).symm)) hU hU2 hTU
-  rw [Subgroup.card_top, card_multiplicative_fin_zmod (p := 3) 4]
+  rw [Subgroup.card_top, SectionRank.OddCover.card_multiplicative_zmod (r := 3) 4]
 
 theorem ggTorusLift_E6_two [Finite K] [CharP K 2] : GGTorusLift 3 4 (RecipeGroup .E6 K) :=
   TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv .E6 K) ggTorusLift_adjoint_E6_two

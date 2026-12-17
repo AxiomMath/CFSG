@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec1Fusion
 public import CFSG.RankThree.GF2n.Stroth80.FrobClause
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -109,65 +110,6 @@ theorem SemilinAct.conj {N Y : Subgroup G} (h : SemilinAct N Y) (g : G) :
 end SemilinAct
 
 section CardSq
-
-theorem card_le_sq_card_centralizer [Finite G] {Z : Subgroup G} {x : G}
-    (hZc : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) (hZ2 : ∀ z ∈ Z, z * z = 1) (hx2 : x * x = 1)
-    (hxN : ∀ z ∈ Z, x * z * x⁻¹ ∈ Z) :
-    Nat.card Z ≤ Nat.card ↥(Z ⊓ Subgroup.centralizer ({x} : Set G)) ^ 2 := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  let φ : G → G := fun z => x * z * x⁻¹ * z⁻¹
-  have hφZ : ∀ a ∈ Z, φ a ∈ Z := fun a ha => Z.mul_mem (hxN a ha) (Z.inv_mem ha)
-  have hφmul : ∀ a ∈ Z, ∀ b ∈ Z, φ (a * b) = φ a * φ b := by
-    intro a ha b hb
-    have h := hZc _ (Z.mul_mem (hxN b hb) (Z.inv_mem hb)) _ (Z.inv_mem ha)
-    show x * (a * b) * x⁻¹ * (a * b)⁻¹ = (x * a * x⁻¹ * a⁻¹) * (x * b * x⁻¹ * b⁻¹)
-    calc x * (a * b) * x⁻¹ * (a * b)⁻¹
-        = (x * a * x⁻¹) * (((x * b * x⁻¹) * b⁻¹) * a⁻¹) := by group
-      _ = (x * a * x⁻¹) * (a⁻¹ * ((x * b * x⁻¹) * b⁻¹)) := by rw [h]
-      _ = (x * a * x⁻¹ * a⁻¹) * (x * b * x⁻¹ * b⁻¹) := by group
-  let f : ↥Z →* ↥Z := MonoidHom.mk' (fun z => ⟨φ z, hφZ z z.2⟩)
-    (fun a b => Subtype.ext (hφmul a a.2 b b.2))
-  have hcard : Nat.card ↥Z = Nat.card ↥f.ker * Nat.card ↥f.range := by
-    rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-  have hker : ∀ z : ↥Z, z ∈ f.ker → (z : G) ∈ Z ⊓ Subgroup.centralizer ({x} : Set G) := by
-    intro z hz
-    refine ⟨z.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have h1 : φ z = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hz)
-    have h2 : x * z * x⁻¹ = z := by
-      have : x * z * x⁻¹ * z⁻¹ = 1 := h1
-      exact mul_inv_eq_one.mp this
-    have := mul_inv_eq_iff_eq_mul.mp h2
-    exact this.symm
-  have hrange : ∀ w : ↥Z, w ∈ f.range → (w : G) ∈ Z ⊓ Subgroup.centralizer ({x} : Set G) := by
-    rintro w ⟨z, rfl⟩
-    refine ⟨(f z).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have hw2 : φ z * φ z = 1 := hZ2 _ (hφZ z z.2)
-    have e : x * φ z * x⁻¹ = (φ z)⁻¹ := by
-      simp only [φ]
-      rw [hxinv]
-      have e3 : (x * (z : G) * x * (z : G)⁻¹)⁻¹ = (z : G) * x⁻¹ * (z : G)⁻¹ * x⁻¹ := by group
-      rw [e3, hxinv]
-      calc x * (x * ↑z * x * (↑z)⁻¹) * x = (x * x) * ↑z * x * (↑z)⁻¹ * x := by group
-        _ = (z : G) * x * (z : G)⁻¹ * x := by rw [hx2, one_mul]
-    have e2 : (φ z)⁻¹ = φ z := inv_eq_of_mul_eq_one_right hw2
-    rw [e2] at e
-    exact (mul_inv_eq_iff_eq_mul.mp e).symm
-  have h1 : Nat.card ↥f.ker ≤ Nat.card ↥(Z ⊓ Subgroup.centralizer ({x} : Set G)) := by
-    refine Nat.card_le_card_of_injective (fun z => ⟨(z.1 : G), hker z.1 z.2⟩) ?_
-    intro a b hab
-    have h := congrArg Subtype.val hab
-    apply Subtype.ext
-    apply Subtype.ext
-    exact h
-  have h2 : Nat.card ↥f.range ≤ Nat.card ↥(Z ⊓ Subgroup.centralizer ({x} : Set G)) := by
-    refine Nat.card_le_card_of_injective (fun w => ⟨(w.1 : G), hrange w.1 w.2⟩) ?_
-    intro a b hab
-    have h := congrArg Subtype.val hab
-    apply Subtype.ext
-    apply Subtype.ext
-    exact h
-  rw [hcard, sq]
-  exact Nat.mul_le_mul h1 h2
 
 end CardSq
 
@@ -279,7 +221,7 @@ theorem semilin_cover [Finite G] {N Y C : Subgroup G} (hS : SemilinAct N Y)
   by_cases hall : C ≤ Subgroup.centralizer (Y : Set G)
   · rw [inf_eq_left.mpr hall]
     omega
-  · obtain ⟨c₁, hc₁C, hc₁⟩ := IsConcreteLE.not_le_iff_exists.mp hall
+  · obtain ⟨c₁, hc₁C, hc₁⟩ := not_le_iff_exists_mem_notMem.mp hall
     have hcov : ∀ c ∈ C, c ∉ Subgroup.centralizer (Y : Set G) →
         c₁⁻¹ * c ∈ Subgroup.centralizer (Y : Set G) := by
       intro c hc hcn
@@ -438,7 +380,7 @@ theorem smith_1_12_of_gt4 (hs : Sit M Q Z X x) (h4 : 4 < Nat.card Z) :
   have hXM : ∀ w ∈ X, w ∈ M := hs.X_le_M_of_centralizes (hCZ hz₀C) hz₀' hz₀X
   have hcover2 := semilin_cover (semilinAct_Z H) hZ2 (fun w hw => hXM w hw) hs.X_sq hs.X_comm
   have hXcard : Nat.card X = Nat.card Z := by
-    rw [hg]; exact card_conjSubgroup g Z
+    rw [hg]; exact Stroth80.natCard_conjSubgroup g Z
   obtain ⟨⟨x₀, hx₀⟩, hx₀1⟩ : ∃ z : ↥(X ⊓ Subgroup.centralizer (Z : Set G)), z ≠ 1 := by
     by_contra hcon
     push Not at hcon

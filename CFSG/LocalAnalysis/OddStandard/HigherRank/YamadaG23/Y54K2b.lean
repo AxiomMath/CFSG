@@ -77,7 +77,7 @@ theorem y54_K_inf_X0 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     have hkH : k ∈ c.s.H := hkX0.1
     have hkcentV : k ∈ centralizer (cen c.s.fr.B : Set G) :=
       Subgroup.mem_centralizer_iff.mpr
-        (fun v hv => hkX0.2 v (y54_V_le_F hH hv))
+        (fun v hv => hkX0.2 v (y5_V_le_F hH hv))
     have hkC2 : k ∈ c.s.C₂ := y54_M2_le_C2 c hH hkK.1
     have hkP : k ∈ f3P c.s := by
       have hmem : k ∈ c.s.C₂ ⊓ f3X0 c.s := ⟨hkC2, ⟨hkH, hkcentV⟩⟩

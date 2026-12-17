@@ -18,8 +18,6 @@ open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.
 @[expose] noncomputable def e4Lets (k : Nat) (W : List (List Nat)) : Bool :=
   W.all fun w => allL (fun c => Nat.blt c k) w
 
-theorem ch550106sz : szOK 360 9 = true := by quickRfl
-
 theorem ch550106pm : bAnd(allN 6 (fun k => permB 360 9 (g0K k)), bAnd(allN 6 (fun k => permB 360 9 (g1K k)),
     bAnd(allN 6 (fun k => permB 360 9 (g2K k)), bAnd(allN 4 (fun k => permB 360 9 (g3K k)),
     bAnd(permB 360 9 C, bAnd(permB 360 9 (mainK 0), bAnd(permB 360 9 e4U, permB 360 9 om0V))))))) =

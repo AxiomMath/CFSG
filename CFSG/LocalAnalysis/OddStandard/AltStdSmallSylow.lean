@@ -59,17 +59,17 @@ theorem sign_eq_neg_one_pow_of_mul_self {c : Perm α} (hc2 : c * c = 1) :
 
 theorem support_card_eq_eight_of_comm_sym (hn8 : 8 ≤ Fintype.card α) (hn9 : Fintype.card α ≤ 9)
     {P : Subgroup (Perm α)} (hP : 2 ^ 7 ∣ Nat.card P) {c : Perm α} (hc2 : c * c = 1)
-    (hc1 : c ≠ 1) (hPc : ∀ p ∈ P, p * c = c * p) : c.support.card = 8 := by
+    (hc1 : c ≠ 1) (hPc : ∀ p ∈ P, p * c = c * p) : c.supportFinset.card = 8 := by
   have hle : P ≤ centralizer ({c} : Set (Perm α)) :=
     fun p hp => mem_centralizer_singleton_iff.2 (hPc p hp)
   have h1 := Subgroup.card_dvd_of_le hle
   rw [AltStdSec.nat_card_centralizer_of_mul_self hc2] at h1
   have hdvd := hP.trans h1
   have hs := AltStdSec.card_support_eq_two_mul_card_cycleType hc2
-  have hsl : c.support.card ≤ Fintype.card α := Finset.card_le_univ _
+  have hsl : c.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
   have hk0 : Multiset.card c.cycleType ≠ 0 := by
     intro h0
-    rw [h0, mul_zero, Finset.card_eq_zero, support_eq_empty_iff] at hs
+    rw [h0, mul_zero, Finset.card_eq_zero, supportFinset_eq_empty_iff] at hs
     exact hc1 hs
   rw [hs]
   obtain ⟨k, hk⟩ : ∃ k, Multiset.card c.cycleType = k := ⟨_, rfl⟩

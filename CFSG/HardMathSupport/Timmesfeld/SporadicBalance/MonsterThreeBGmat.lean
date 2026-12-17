@@ -25,8 +25,4 @@ theorem m3bEqs_all :
     agreeAll_drop_split m3bEqs 0 8 (Certificates.certificate136220) t1
   simpa using t0
 
-theorem m3bMoves_all :
-    m3bMoves.all (fun w => EdgeNoncomm.moveCheck w (aV ())) = true :=
-  Certificates.certificate136224
-
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF

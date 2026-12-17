@@ -312,7 +312,7 @@ theorem am2_a3_exc_twE6_false
         intro e he
         exact Subgroup.mem_center_iff.mp z.2 e
       obtain ⟨hEab, hEcard⟩ :=
-        isElemAbelian_sup_zpowers_of_card Nat.prime_three hE h4 hzX hzE hzcomm
+        LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hE h4 hzX hzE hzcomm
       have hzN : Subgroup.zpowers (z : X) ≤ Subgroup.normalizer (U : Set X) := by
         rw [Subgroup.zpowers_le]
         apply Subgroup.centralizer_le_normalizer
@@ -329,42 +329,6 @@ theorem am2_a3_exc_twE6_false
       have h4le : 4 ≤ LargeEvenTwoLocalRank 3 X :=
         le_twoLocalRank_of_normalizes Nat.prime_three hU hU2 hE hEU h4
       omega
-
-private theorem am2r_iso_A_of_tag_A {labJ l : LargeEvenLabel} (htag : labJ.tag = .A)
-    (h : GGLabelIso labJ l) (hl : l.tag = .A) : labJ = l := by
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h
-  · exact h
-  · rcases h.1 with hB | hC
-    · exact absurd (hB ▸ htag) (by simp)
-    · exact absurd (hC ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exact absurd (h.2 ▸ hl) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ hl) (by simp)
-
-private theorem am2r_not_iso_A {labJ l : LargeEvenLabel} (htag : labJ.tag = .A)
-    (hr : 3 ≤ labJ.rank) (h : GGLabelIso labJ l) (hl : l.tag ≠ .A)
-    (h4 : l.tag ≠ .D ∨ l.rank ≠ 3) : False := by
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h
-  · exact hl (h ▸ htag)
-  · rcases h.1 with hB | hC
-    · exact absurd (hB ▸ htag) (by simp)
-    · exact absurd (hC ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · rcases h4 with hD | hr3
-    · exact hD (by rw [h.2])
-    · exact hr3 (by rw [h.2])
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exact absurd (h.1 ▸ htag) (by simp)
-  · exfalso
-    have hrk := congrArg LargeEvenLabel.rank h.2
-    simp at hrk
-    omega
 
 theorem ggAm2RA_holds :
     GGTablePKnownR fun p n labJ labX => GGRegimeAm2 p n labJ labX ∧ GGKacRA labX p := by
@@ -390,7 +354,7 @@ theorem ggAm2RA_holds :
             (↥J ⧸ Subgroup.center ↥J) := by simpa [htA] using hJ'
         have hiso : GGLabelIso labJ (⟨.A, a - 1, labX.n⟩ : LargeEvenLabel) :=
           hrig labJ _ _ hΛJ hΛl hhJ hJl
-        have heq := am2r_iso_A_of_tag_A htagJ hiso rfl
+        have heq := ltqSl_iso_A_of_tag_A htagJ hiso rfl
         have hnX1 : labX.n = 1 := by
           have hn := congrArg LargeEvenLabel.n heq
           simp at hn
@@ -405,12 +369,12 @@ theorem ggAm2RA_holds :
           simpa [htT] using hΛ'
         have hJl : GGHasLabel (⟨.twA, a - 1, labX.n⟩ : LargeEvenLabel)
             (↥J ⧸ Subgroup.center ↥J) := by simpa [htT] using hJ'
-        exact (am2r_not_iso_A htagJ hrankJ (hrig labJ _ _ hΛJ hΛl hhJ hJl)
+        exact (ltqSl_not_iso_A htagJ hrankJ (hrig labJ _ _ hΛJ hΛl hhJ hJl)
           (by simp) (Or.inl (by simp))).elim
     ·
       have hiso : GGLabelIso labJ (⟨.A, 1, labX.n⟩ : LargeEvenLabel) :=
         hrig labJ _ _ hΛJ hΛ' hhJ hJ'
-      have heq := am2r_iso_A_of_tag_A htagJ hiso rfl
+      have heq := ltqSl_iso_A_of_tag_A htagJ hiso rfl
       have hrk := congrArg LargeEvenLabel.rank heq
       simp at hrk
       omega
@@ -423,7 +387,7 @@ theorem ggAm2RA_holds :
       have hiso : GGLabelIso labJ
           (⟨.A, (labX.rank + 1) / 3 - 1, 3 * labX.n⟩ : LargeEvenLabel) :=
         hrig labJ _ _ hΛJ hΛl hhJ hJl
-      have heq := am2r_iso_A_of_tag_A htagJ hiso rfl
+      have heq := ltqSl_iso_A_of_tag_A htagJ hiso rfl
       have hn := congrArg LargeEvenLabel.n heq
       simp at hn
       have hnX1 : 1 ≤ labX.n := by simpa using hΛX.1
@@ -432,7 +396,7 @@ theorem ggAm2RA_holds :
           (⟨.twA, (labX.rank + 1) / 3 - 1, 3 * labX.n⟩ : LargeEvenLabel) := hΛ'
       have hJl : GGHasLabel (⟨.twA, (labX.rank + 1) / 3 - 1, 3 * labX.n⟩ : LargeEvenLabel)
           (↥J ⧸ Subgroup.center ↥J) := hJ'
-      exact (am2r_not_iso_A htagJ hrankJ (hrig labJ _ _ hΛJ hΛl hhJ hJl)
+      exact (ltqSl_not_iso_A htagJ hrankJ (hrig labJ _ _ hΛJ hΛl hhJ hJl)
         (by simp) (Or.inl (by simp))).elim
 
 end CFSG.StandardType

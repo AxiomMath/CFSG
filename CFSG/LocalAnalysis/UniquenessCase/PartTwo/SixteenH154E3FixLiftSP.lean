@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Std
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2LnLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165Bar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154UThree
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -37,10 +38,10 @@ theorem s16h_e3_uniqueMax_of_fixed_three (D : Data G) (S : s16h_Std D) {V₀ V L
   by_cases hw0 : w ∈ V₀
   · obtain ⟨E, hEM, hEea, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3) Nat.prime_three
-        (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+        (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
     have hMn : D.M ≤ normalizer (V₀ : Set G) := h.hyp16.hyp125.pairFacts.le_normalizer₀
     have hS : ((V₀ : Set G) \ {1}).ncard ≤ 3 := by
-      have h4 : Nat.card V₀ ≤ 4 := s16c34_card_v0_le_four D h.hyp16
+      have h4 : Nat.card V₀ ≤ 4 := c23_card_v0_le_four D h.hyp16
       have h5 : (V₀ : Set G).ncard = Nat.card V₀ := (Nat.card_coe_set_eq (V₀ : Set G)).symm
       have h6 : ((V₀ : Set G) \ {1}).ncard = (V₀ : Set G).ncard - 1 :=
         Set.ncard_sdiff_singleton_of_mem V₀.one_mem

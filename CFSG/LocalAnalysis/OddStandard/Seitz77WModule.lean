@@ -143,8 +143,6 @@ theorem cUp_omega_basisE (j : Fin 4) : cUp F4.ω (basisE j) = ∑ i, lowB i j �
 
 theorem one_add_one : (1 : F4) + 1 = 0 := by decide
 
-theorem omega_add_omega : F4.ω + F4.ω = 0 := by decide
-
 theorem three_indep : ![(1 : F4), 0] ≠ (0 : F4V) ∧ ![F4.ω, 0] ≠ (0 : F4V) ∧
     ![(0 : F4), 1] ≠ (0 : F4V) ∧ (![(1 : F4), 0] + ![F4.ω, 0] : F4V) ≠ 0 ∧
     (![(1 : F4), 0] + ![(0 : F4), 1] : F4V) ≠ 0 ∧ (![F4.ω, 0] + ![(0 : F4), 1] : F4V) ≠ 0 ∧

@@ -24,7 +24,7 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-private theorem CFSG.section10_isNilpotent_of_hasNormalPComplements
+public theorem CFSG.section10_isNilpotent_of_hasNormalPComplements
     {H : Type*} [Group H] [Finite H]
     (hcomp : ∀ p : Nat.Primes, p.val ∣ Nat.card H → HasNormalPComplement p.val H) :
     Group.IsNilpotent H := by
@@ -87,31 +87,6 @@ private theorem CFSG.section10_isNilpotent_of_hasNormalPComplements
     rw [hPbot]
     infer_instance
 
-private theorem CFSG.section10_hasNormalPComplement_quotient_of_le_pPrimeCore
-    {H : Type*} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
-    {p : ℕ} [Fact p.Prime]
-    (hN_le_core : N ≤ pPrimeCore p H) (hcomp : HasNormalPComplement p H) :
-    HasNormalPComplement p (H ⧸ N) := by
-  classical
-  let q : H →* H ⧸ N := QuotientGroup.mk' N
-  let C : Subgroup (H ⧸ N) := (pPrimeCore p H).map q
-  have hCnormal : C.Normal :=
-    Subgroup.Normal.map (inferInstance : (pPrimeCore p H).Normal) q
-      (QuotientGroup.mk'_surjective N)
-  have hCcop : Nat.Coprime p (Nat.card C) := by
-    exact Nat.Coprime.of_dvd_right
-      (Subgroup.card_map_dvd (H := pPrimeCore p H) q)
-      (pPrimeCore_coprime_card (G := H) (p := p))
-  have hquot_core_p : IsPGroup p (H ⧸ pPrimeCore p H) :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
-      (p := p) (H := H) hcomp
-  have hquot_p : IsPGroup p ((H ⧸ N) ⧸ C) := by
-    let e : (H ⧸ N) ⧸ C ≃* H ⧸ pPrimeCore p H :=
-      QuotientGroup.quotientQuotientEquivQuotient
-        (N := N) (M := pPrimeCore p H) hN_le_core
-    exact hquot_core_p.of_equiv e.symm
-  exact ⟨C, hCnormal, hCcop, hquot_p⟩
-
 private theorem CFSG.section10_quotient_mbeta_hasNormalPComplement
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
     {K : Subgroup M} (hNleK : section10MbetaSubgroup M ≤ K)
@@ -155,7 +130,7 @@ private theorem CFSG.section10_quotient_mbeta_hasNormalPComplement
   have hNsub_le_core : Nsub ≤ pPrimeCore p.val K :=
     section10_subgroup_le_pPrimeCore_of_hasNormalPComplement_of_not_dvd
       (H := K) (p := p.val) (B := Nsub) hcompK hp_not_dvd_Nsub
-  exact section10_hasNormalPComplement_quotient_of_le_pPrimeCore
+  exact BenderSuzuki.External.hkt_hasNormalPComplement_quotient_of_le_pPrimeCore
     (H := K) (N := Nsub) (p := p.val) hNsub_le_core hcompK
 
 public theorem CFSG.section10_quotient_mbeta_nilpotent_of_le_derived

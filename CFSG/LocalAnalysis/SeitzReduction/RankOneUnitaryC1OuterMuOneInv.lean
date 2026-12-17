@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryFreeBound
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterMuOneCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -50,7 +53,7 @@ theorem muOne_mem_sup_of_commute_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G)
   have hA₁V₁ : szA₁ (szT₁ L T) ≤ outerV₁ L T U₁ := fun a ha =>
     mem_outerV₁.mpr ⟨hT₁U₁ (szA₁_le _ ha), (mem_szA₁.mp ha).2⟩
   rw [hlam] at hcU
-  obtain ⟨y, hy, z, hz, rfl⟩ := ncyc_exists_mul_of_mem_sup hV₁N hcU
+  obtain ⟨y, hy, z, hz, rfl⟩ := gmh_exists_mul_of_mem_sup hV₁N hcU
   obtain ⟨hzU, hzC⟩ := mem_outerV₁.mp hz
   set a := y * z * w * (y * z)⁻¹ * w⁻¹ with ha
   have haA : a ∈ szA₁ (szT₁ L T) := hcw
@@ -102,7 +105,7 @@ theorem muOne_mem_sup_of_commute_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G)
     nth_rewrite 2 [e4]
     exact mul_inv_cancel _
   have hzTV := hL.muOne_mem_sup_of_comm_t_mem_szA₁ hS hzU (hS.conf.omega _ hσz hσ2)
-  obtain ⟨y₁, hy₁, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hzTV
+  obtain ⟨y₁, hy₁, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hzTV
   have hy₁A : y₁ ∈ szA₁ (szT₁ L T) := by
     refine mem_szA₁.mpr ⟨hy₁, mem_centralizer_iff.mpr fun y₀ hy₀ => ?_⟩
     have hz₀ := mem_centralizer_iff.mp hzC y₀ hy₀
@@ -114,7 +117,7 @@ theorem muOne_mem_sup_of_commute_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G)
       _ = z * (r⁻¹ * y₀) := by rw [(Commute.inv_right hr₀).eq]
       _ = z * r⁻¹ * y₀ := by group
   have hzV : z ∈ V := by rw [← hyr]; exact mul_mem (hS.conf.le hy₁A) hr
-  exact mul_mem (mem_sup_left hyW) (mem_sup_right hzV)
+  exact mul_mem (Subgroup.mem_sup_left hyW) (Subgroup.mem_sup_right hzV)
 
 theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     (hK : Fintype.card K = 2 ^ f) (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w) {w : G}
@@ -146,7 +149,7 @@ theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     calc g * s * g⁻¹ * x = g * (s * t) * g⁻¹ := by rw [hxdef]; group
       _ = g * (t * s) * g⁻¹ := by rw [hst]
       _ = x * (g * s * g⁻¹) := by rw [hxdef]; group
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := U₁) (B := T) hL.T_le
   have hU₁T : U₁ ⊓ T = szT₁ L T :=
     le_antisymm (fun z hz => hL.muOne_mem_T₁_of_mem_T hS (mem_inf.mp hz).1 (mem_inf.mp hz).2)
@@ -186,7 +189,7 @@ theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
   have hKC : U₁ ⊓ Kg ≤ C := fun k hk => mem_inf.mpr ⟨(mem_inf.mp hk).1,
     mem_centralizer_singleton_iff.mpr (hKx k (mem_inf.mp hk).2)⟩
   have hWN : W ≤ normalizer (V : Set G) := hWT₁.trans (hL.muOne_T₁_le_normalizer hS)
-  have hprod2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := V) (B := W) hWN
   rw [hS.conf.card, hWcard] at hprod2
   have hVW : 2 ^ f ≤ Nat.card (V ⊓ W : Subgroup G) := by
@@ -204,8 +207,8 @@ theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
   have hCeq : C = W ⊔ V := eq_of_le_of_card_ge hCW (hWVcard.trans hCcard)
   have hMab : ∀ a ∈ W ⊔ V, ∀ b ∈ W ⊔ V, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup hWN ha
-    obtain ⟨y', hy', r', hr', rfl⟩ := ncyc_exists_mul_of_mem_sup hWN hb
+    obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup hWN ha
+    obtain ⟨y', hy', r', hr', rfl⟩ := gmh_exists_mul_of_mem_sup hWN hb
     have c1 := hL.muOne_T₁_comm hS (hWT₁ hy) hr'
     have c2 := hL.muOne_T₁_comm hS (hWT₁ hy') hr
     have c3 := hWab y hy y' hy'
@@ -226,7 +229,7 @@ theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
         exact Commute.mul_pow (hMab a a.2 b b.2) 2) }
   have hsqA : ∀ m ∈ M, m ^ 2 ∈ szA₁ (szT₁ L T) := by
     intro m hm
-    obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup hWN hm
+    obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup hWN hm
     rw [Commute.mul_pow (hL.muOne_T₁_comm hS (hWT₁ hy) hr) 2]
     exact mul_mem (hsqT y (hWT₁ hy)) (hL.muOne_sq_mem_szA₁_of_mem_V hS hr)
   have hrange : Nat.card sqM.range ≤ 2 ^ f := by
@@ -266,7 +269,7 @@ theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     have hwU : w ∈ U₁ := by
       rw [show w = (x * w⁻¹)⁻¹ * x by group]
       exact mul_mem (inv_mem hx) hxU
-    exact mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS hwU hwT)
+    exact Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS hwU hwT)
   have htt : t * t = 1 := by rw [← sq, hS.start.sq_eq_one]
   have hxx : x * x = 1 := by
     rw [hxdef, show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, htt, mul_one,
@@ -285,13 +288,13 @@ theorem muOne_false_of_conj_mem_inv (hμV : ¬ U₁ ≤ centralizer (V : Set G))
   have hBsq : ∀ b ∈ B, b ^ 2 = 1 := by
     intro b hb
     rw [hBdef, sup_comm] at hb
-    obtain ⟨a, ha, e, he, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
+    obtain ⟨a, ha, e, he, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
     have hex := mem_centralizer_singleton_iff.mp (hEC he)
     have hae : a * e = e * a := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
       exact (Commute.zpow_left (Commute.symm hex) k).eq
     rw [Commute.mul_pow hae 2, (hEmem e he).2, mul_one]
-    rcases mem_zpowers_involution_eq_one_or_eq hx2' ha with rfl | rfl
+    rcases mem_zpowers_of_sq hx2' ha with rfl | rfl
     · exact one_pow 2
     · exact hx2'
   set B' : Subgroup G := B.map (MulAut.conj g⁻¹).toMonoidHom with hB'def

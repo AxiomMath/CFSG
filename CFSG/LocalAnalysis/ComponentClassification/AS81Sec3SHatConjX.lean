@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatK
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step39OddA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -15,33 +19,6 @@ open Subgroup CFSG.RankThree.OrthogonalInvolutions CFSG.Open
 namespace Sec3ConjX
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_eq_mul {S P : Subgroup G} (hP : P ≤ normalizer (S : Set G)) (hSP : S ⊓ P = ⊥) :
-    Nat.card ↥(S ⊔ P) = Nat.card S * Nat.card P := by
-  let f : ↥S × ↥P → ↥(S ⊔ P) := fun sp =>
-    ⟨(sp.1 : G) * sp.2, mul_mem (mem_sup_left sp.1.2) (mem_sup_right sp.2.2)⟩
-  have hf : Function.Bijective f := by
-    refine ⟨fun a b hab => ?_, fun k => ?_⟩
-    · have h1 : (a.1 : G) * a.2 = b.1 * b.2 := congrArg Subtype.val hab
-      have h2 : (b.1 : G)⁻¹ * a.1 = b.2 * (a.2 : G)⁻¹ := by
-        calc (b.1 : G)⁻¹ * a.1 = (b.1 : G)⁻¹ * (a.1 * a.2) * (a.2 : G)⁻¹ := by group
-          _ = (b.1 : G)⁻¹ * (b.1 * b.2) * (a.2 : G)⁻¹ := by rw [h1]
-          _ = b.2 * (a.2 : G)⁻¹ := by group
-      have h3 : (b.1 : G)⁻¹ * a.1 ∈ S ⊓ P :=
-        mem_inf.mpr ⟨mul_mem (inv_mem b.1.2) a.1.2, h2 ▸ mul_mem b.2.2 (inv_mem a.2.2)⟩
-      rw [hSP, mem_bot] at h3
-      have e1 : (a.1 : G) = b.1 := by
-        calc (a.1 : G) = b.1 * ((b.1 : G)⁻¹ * a.1) := by group
-          _ = b.1 := by rw [h3, mul_one]
-      have e2 : (a.2 : G) = b.2 := by
-        rw [e1] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
-    · have hk : (k : G) ∈ ((S ⊔ P : Subgroup G) : Set G) := k.2
-      rw [coe_mul_of_right_le_normalizer_left _ _ hP] at hk
-      obtain ⟨s, hs, p, hp, hsp⟩ := hk
-      exact ⟨(⟨s, hs⟩, ⟨p, hp⟩), Subtype.ext hsp⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 end Sec3ConjX
 
@@ -86,7 +63,7 @@ theorem exists_conj_x
     mem_centralizer_iff.mpr fun d hd => H.comm_of_mem_Zs hd hc⟩
   have hUS : U' ≤ S := H.U_le_SHat hQF
   have hkU : k ∈ normalizer (U' : Set G) := by
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨u, hu, rfl⟩
     show k * u * k⁻¹ ∈ U'
     have h1 := hZU (hk u (hUS hu))
@@ -148,8 +125,8 @@ theorem exists_conj_x
   have hcx : Nat.card (zpowers x) = 3 := by rw [Nat.card_zpowers, hx3]
   have hcsx : Nat.card (zpowers (s₀ * x)) = 3 := by rw [Nat.card_zpowers, hsx3]
   have hKc : Nat.card K = 2 ^ a * 3 := by
-    rw [hK, card_sup_eq_mul hPN (hcop hcx), ha, hcx]
-  have hsxK : s₀ * x ∈ K := mul_mem (mem_sup_left hs₀) (mem_sup_right (mem_zpowers x))
+    rw [hK, inv_card_sup hPN (hcop hcx), ha, hcx]
+  have hsxK : s₀ * x ∈ K := mul_mem (Subgroup.mem_sup_left hs₀) (Subgroup.mem_sup_right (mem_zpowers x))
   have hsyl : ∀ {P : Subgroup G}, P ≤ K → Nat.card P = 3 →
       CFSG.ABGLocalTools.IsSylowOf 3 P K := by
     intro P hPK hP

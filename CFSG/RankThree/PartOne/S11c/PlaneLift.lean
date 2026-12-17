@@ -3,28 +3,13 @@ module
 public import CFSG.RankThree.PartOne.S11c.CentralLift
 public import CFSG.RankThree.PartOne.S11.CatalogLeaves
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartOne
 
 open CFSG
-
-theorem conj_injective_of_center_bot {T : Type*} [Group T] (h : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  intro g g' hgg
-  have hc : g'⁻¹ * g ∈ Subgroup.center T := Subgroup.mem_center_iff.2 fun x => by
-    have h1 := congrArg (fun α : MulAut T => α x) hgg
-    simp only [MulAut.conj_apply] at h1
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = g'⁻¹ * g * x := by group
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
-theorem isElementaryAbelian_of_mulEquiv_lift {p : ℕ} {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : IsElementaryAbelian p G) : IsElementaryAbelian p H :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e h
 
 theorem planeCentralizes_of_central_lift {T : Type} [Group T] [Finite T]
     (hZ : Subgroup.center T = ⊥) {p : ℕ} {E : Subgroup (MulAut T)} {U : Subgroup T}
@@ -46,7 +31,7 @@ theorem planeCentralizes_of_central_lift {T : Type} [Group T] [Finite T]
   let eEE' : E' ≃* E :=
     (Subgroup.equivMapOfInjective E' MulAut.conj hinj).trans (MulEquiv.subgroupCongr hE'map)
   have hE'el : IsElementaryAbelian p E' :=
-    isElementaryAbelian_of_mulEquiv_lift eEE'.symm hplane.elementary
+    IsElementaryAbelian.of_mulEquiv eEE'.symm hplane.elementary
   have hE'card : Nat.card E' = p ^ 2 := by
     rw [Nat.card_congr eEE'.toEquiv]
     exact hplane.card
@@ -58,7 +43,7 @@ theorem planeCentralizes_of_central_lift {T : Type} [Group T] [Finite T]
   have eF : F' ≃* E' :=
     (MonoidHom.ofInjective hF'inj).trans (MulEquiv.subgroupCongr (by
       rw [MonoidHom.range_comp, Subgroup.range_subtype, hF'map]))
-  have hF'el : IsElementaryAbelian p F' := isElementaryAbelian_of_mulEquiv_lift eF.symm hE'el
+  have hF'el : IsElementaryAbelian p F' := IsElementaryAbelian.of_mulEquiv eF.symm hE'el
   have hF'card : Nat.card F' = p ^ 2 := by
     rw [Nat.card_congr eF.toEquiv]
     exact hE'card

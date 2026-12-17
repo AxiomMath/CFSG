@@ -42,7 +42,7 @@ theorem eq_of_maximal_alternating {n : ℕ} {G H E V : Subgroup (Perm (Fin n))}
       simpa using H.mul_mem h2 hτH
   by_cases hGA' : G ≤ A
   · exact le_antisymm (fun g hg => hGAH g hg (hGA' hg)) hHG
-  rw [IsConcreteLE.not_le_iff_exists] at hGA'
+  rw [not_le_iff_exists_mem_notMem] at hGA'
   obtain ⟨g₀, hg₀G, hg₀A⟩ := hGA'
   have hG2' : IsPGroup 2 (G.subgroupOf C) := hG2.comap_subtype
   obtain ⟨S, hGS⟩ := hG2'.exists_le_sylow

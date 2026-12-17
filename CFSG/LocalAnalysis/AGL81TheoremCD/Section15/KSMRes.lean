@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -18,7 +21,7 @@ theorem KSMRes_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSMRes := b
   rcases hpar with ⟨hdA, hoddn⟩ | ⟨hdT, hevenn⟩
   · subst hdA
     obtain ⟨e⟩ := e
-    have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hQ2] at hm
     have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (l + 1) 2 Q.exponent :=
       ⟨hm.1, Or.inl hm⟩
@@ -33,7 +36,7 @@ theorem KSMRes_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSMRes := b
     have h3d : 3 ∣ Nat.gcd (l + 1) (2 ^ Q.exponent - 1) := h3z.trans hz
     have h3s : 3 ∣ 2 ^ Q.exponent - 1 := h3d.trans (Nat.gcd_dvd_right _ _)
     have h3g : 3 ∣ Nat.gcd 3 (2 ^ Q.exponent - 1) := Nat.dvd_gcd (dvd_refl 3) h3s
-    rw [ksm_gcd_three_two_pow_odd hoddn] at h3g
+    rw [gcd_three_two_pow_sub_one hoddn] at h3g
     exact Nat.Prime.not_dvd_one Nat.prime_three h3g
   · subst hdT
     obtain ⟨e⟩ := e
@@ -50,7 +53,7 @@ theorem KSMRes_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : KSMRes := b
         rw [mul_one]) hk hodd
     intro h3z
     have h3d : 3 ∣ Nat.gcd (l + 1) (2 ^ Q.exponent + 1) := h3z.trans hz
-    exact CFSG.StandardType.UnitaryCenter.not_three_dvd_two_pow_add_one_of_even hevenn
+    exact not_three_dvd_two_pow_add_one_of_even hevenn
       (h3d.trans (Nat.gcd_dvd_right _ _))
 
 section CertifiedKSMRes

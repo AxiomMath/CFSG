@@ -101,7 +101,7 @@ theorem s16g_exists_fixing_space {ι : Type} [Fintype ι] [DecidableEq ι] {K : 
       ∃ e : ↥E, ∃ u ∈ (⊤ : Submodule K (ι → K)), ρ e u ≠ u := by
     refine ⟨fun _ _ _ => Submodule.mem_top, ?_⟩
     have hcard_gt : 1 < Nat.card ↥E := by
-      calc 1 < p ^ 3 := one_lt_pow' hp.one_lt (by norm_num : (3 : ℕ) ≠ 0)
+      calc 1 < p ^ 3 := one_lt_pow hp.one_lt (by norm_num : (3 : ℕ) ≠ 0)
         _ ≤ Nat.card ↥E := hcard
     have : Nontrivial ↥E := Finite.one_lt_card_iff_nontrivial.mp hcard_gt
     obtain ⟨e, he⟩ := exists_ne (1 : ↥E)

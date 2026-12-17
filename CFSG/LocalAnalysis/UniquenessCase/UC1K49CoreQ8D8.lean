@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -51,7 +55,7 @@ lemma q8d8MulHom_surjective (hcomm : ∀ q ∈ Q, ∀ d ∈ D, q * d = d * q)
   intro n
   have hNle : N ≤ Q ⊔ D := by rw [← hsup]
   obtain ⟨q, hq, d, hd, hqd⟩ :=
-    CFSG.GH74.Uniqueness.SU.SU5.mem_sup_of_commute hcomm (hNle n.2)
+    mem_sup_of_comm hcomm (hNle n.2)
   exact ⟨(⟨q, hq⟩, ⟨d, hd⟩), Subtype.ext hqd⟩
 
 omit [Finite G] in
@@ -62,7 +66,7 @@ lemma q8d8MulHom_ker_card (hcomm : ∀ q ∈ Q, ∀ d ∈ D, q * d = d * q)
     (q8d8MulHom_surjective hcomm hsup)
   have hdom : Nat.card (↥Q × ↥D) = 64 := by
     rw [Nat.card_prod, Nat.card_congr eQ.toEquiv, Nat.card_congr eD.toEquiv,
-      CFSG.GH74.Uniqueness.SU.SU5.card_q8, CFSG.GH74.Uniqueness.SU.SU5.card_d8]
+      card_quaternion_two, card_dihedral_four]
   rw [hdom, hNcard] at h1
   omega
 

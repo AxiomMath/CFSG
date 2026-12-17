@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSL3M
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLInner
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSL3X
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLTools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,7 +38,7 @@ theorem exists_scalar_of_trivial (hk : Nat.card k = 3) (hn : 0 < n) {Ψ : SL(n, 
       rw [hzt, (show Commute z t from (mem_center_iff.mp hzc t).symm).mul_pow, ht3,
         mul_one] at h1
       exact h1
-    rw [hzt, eq_one_of_mul_self (center_mul_self hk hzc) (by decide) h3, one_mul]
+    rw [hzt, eq_one_of_sq_of_odd (center_mul_self hk hzc) (by decide) h3, one_mul]
   have hcomm : ∀ (i j : Fin n), i ≠ j →
       D.val * single i j (1 : k) = single i j (1 : k) * D.val := by
     intro i j hij
@@ -82,7 +85,7 @@ theorem slConjugation_eq_of_commute (hk : Nat.card k = 3) {Ψ : SL(n, k) →* X}
   have hzm : z ^ m = 1 := by
     have := congrArg (· * s⁻¹) h2
     simpa using this.symm
-  rw [hzs, eq_one_of_mul_self (center_mul_self hk hzc) hm hzm, one_mul]
+  rw [hzs, eq_one_of_sq_of_odd (center_mul_self hk hzc) hm hzm, one_mul]
 
 theorem exists_odd_lift (hk : Nat.card k = 3) (hn : 0 < n) {Ψ : SL(n, k) →* X}
     (hker : Ψ.ker ≤ center SL(n, k)) {r : X} {B₁ : GL (Fin n) k}
@@ -124,7 +127,7 @@ theorem commute_three (hk : Nat.card k = 3) (hn : 3 ≤ n)
     (hRc : ∀ s, innerDiagonalAction n k A s = s → Odd (orderOf s) → ∀ r ∈ R,
       MulAut.conj s * r * (MulAut.conj s)⁻¹ ∈ R) :
     ∀ r₁ ∈ R, ∀ r₂ ∈ R, r₁ * r₂ = r₂ * r₁ := by
-  have h2 := two_ne_zero_of_card hk
+  have h2 := two_ne_zero_of_card_three hk
   set x₁ : GL (Fin n) k := GeneralLinearGroup.scalar (Fin n) μ⁻¹ * A with hx₁
   have hsc : ∀ c d : kˣ, GeneralLinearGroup.scalar (Fin n) c *
       GeneralLinearGroup.scalar (Fin n) d = GeneralLinearGroup.scalar (Fin n) (c * d) :=

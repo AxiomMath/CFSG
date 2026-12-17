@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CK
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CG
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,16 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB
 namespace C11AmS
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique SecA
-
-theorem card_eq_card_map_mul {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
-    {A : Subgroup X} (hA : f.ker ≤ A) : Nat.card A = Nat.card (A.map f) * Nat.card f.ker := by
-  set g := f.comp A.subtype with hg
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hg, MonoidHom.range_comp,
-    Subgroup.range_subtype] at h1
-  have h2 : (f.comp A.subtype).ker = f.ker.subgroupOf A := rfl
-  rw [h2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv] at h1
-  exact h1
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -58,8 +50,8 @@ theorem card_normalizer_sylow_le {X S : Subgroup G} {F : Type} [Field F] [Fintyp
   have hkN : α.ker ≤ N' := hkS.trans hS'N'
   have hNP : N'.map α ≤ Subgroup.normalizer (P : Set _) :=
     (Subgroup.map_mono hN'N).trans (Subgroup.le_normalizer_map α)
-  have e1 := card_eq_card_map_mul α hkN
-  have e2 := card_eq_card_map_mul α hkS
+  have e1 := card_eq_card_map_mul_card_ker α hkN
+  have e2 := card_eq_card_map_mul_card_ker α hkS
   have e3 : Nat.card ↥(X ⊓ Subgroup.normalizer (S : Set G)) = Nat.card N' :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
   have e4 : Nat.card S = Nat.card S' :=
@@ -96,7 +88,7 @@ theorem inf_normalizer_eq_sup {X S : Subgroup G} {n : ℕ} (hX : IsLin2Type X n)
       apply orderOf_dvd_of_pow_eq_one
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one,
         one_zpow]
-    exact eq_one_of_mem_of_odd hS.2.1 hx.2 (hodd.of_dvd_nat hdvd)
+    exact F53Push.eq_one_of_odd_of_mem hS.2.1 hx.2 (hodd.of_dvd_nat hdvd)
   have hc := C5.card_sup_mul_card_inf_of_le_normalizer hbS
   rw [hinf, Subgroup.card_bot, mul_one, sup_comm, Nat.card_zpowers, hbo] at hc
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
@@ -118,13 +110,6 @@ theorem open_isQuasisimple_of_sl3 {X : Type} [Group X] {n : ℕ}
   exact ⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩
 
 omit [Finite G] in
-theorem commutator_self_of_quasisimple {L : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥L) :
-    ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hq.1
-  rwa [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-
-omit [Finite G] in
 theorem commutator_eq_bot_of_quasisimple {L B : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥L)
     (hLB : L ≤ Subgroup.normalizer (B : Set G)) (hBL : B ≤ Subgroup.normalizer (L : Set G))
     (hne : ¬ L ≤ B) : ⁅B, L⁆ = ⊥ := by
@@ -143,7 +128,7 @@ theorem commutator_eq_bot_of_quasisimple {L B : Subgroup G} (hq : CFSG.Open.IsQu
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hLB l.2) r).mp hr.1,
       L.mul_mem (L.mul_mem l.2 hr.2) (L.inv_mem l.2)⟩⟩
-  rcases normal_eq_top_or_le_center hq hRn with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hRn with h | h
   · exfalso
     apply hne
     intro l hl
@@ -159,7 +144,7 @@ theorem commutator_eq_bot_of_quasisimple {L B : Subgroup G} (hq : CFSG.Open.IsQu
     have h1 : ⁅⁅B, L⁆, L⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hZ
     have h2 : ⁅⁅L, B⁆, L⁆ = ⊥ := by rw [Subgroup.commutator_comm L B]; exact h1
     have h3 : ⁅⁅L, L⁆, B⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
-    rw [commutator_self_of_quasisimple hq] at h3
+    rw [L246C127.MAbs.comm_eq_self hq] at h3
     rw [Subgroup.commutator_comm]
     exact h3
 

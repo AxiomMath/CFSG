@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQ
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRLift
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -80,7 +81,7 @@ theorem k324Simple_data {S : Type} [Group S] [Finite S] (_hS : IsSimpleGroup S) 
       by_contra hle
       push Not at hle
       have heq : zpowers s = zpowers s ⊔ zpowers (y : S) := eq_of_le_of_card_ge le_sup_left hle
-      have hmem : (y : S) ∈ zpowers s ⊔ zpowers (y : S) := mem_sup_right (mem_zpowers _)
+      have hmem : (y : S) ∈ zpowers s ⊔ zpowers (y : S) := Subgroup.mem_sup_right (mem_zpowers _)
       rw [← heq] at hmem
       exact hyns hmem
     rw [Nat.card_zpowers, hso, hk] at hlt
@@ -126,7 +127,7 @@ theorem sporNoAltDown5_six_J2
   obtain ⟨⟨hQP, -, -, -, hsyl⟩, ⟨hlines, -⟩, hC, hsmall, hbig⟩ :=
     R3E_J2_full_five_centralizer_structure
   refine sporNoAltDown_of_lines Nat.prime_five (by omega)
-    ((hBr .J2).some.symm.trans j2PermEquiv) j2P_le_j2R hQP hsyl hlines (B := 300) (fun i => ?_)
+    ((hBr .J2).some.symm.trans j2PermEquiv) GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hQP hsyl hlines (B := 300) (fun i => ?_)
     (by decide)
   rw [inf_comm, ← (hC i).1]
   by_cases hi : i.val = 0 ∨ i.val = 1 ∨ i.val = 4
@@ -163,7 +164,7 @@ theorem k324Simple_spor
     (h125 : ¬ 125 ∣ Nat.card S) (h25 : 25 ∣ Nat.card S) {s : S} (hso : orderOf s = 5)
     {Y : Subgroup S} (hYc : GLAPComponent 5 (centralizer ({s} : Set S)) Y)
     (hYP : Nonempty (PSimple 5 Y ≃* alternatingGroup (Fin 6))) : False := by
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr := TCB.nonempty_carrier_mulEquiv_group
   have hcard : Nat.card S = CFSG.ComponentClassification.GSThmB.QPUSpor.sporOrder name := by
     rw [Nat.card_congr e.toEquiv, ← Nat.card_congr (hbr name).some.toEquiv,
       CFSG.ComponentClassification.CatFC.card_carrier_eq_sporOrder_all]

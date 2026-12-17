@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51uE
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecQuot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameSec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinVtxSecOddFree
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -58,7 +61,7 @@ theorem u_not_mem_closure_zt (hΩ : HypOmegaGen Ω) (hd : TwinFrameData Ω K K' 
   have hnt := Hat2A7S.twinFrame_t_not_mem_closure hΩ hd
   have hzcl : z ∈ Subgroup.closure ({z, u} : Set G) := Subgroup.subset_closure (by simp)
   have hucl : u ∈ Subgroup.closure ({z, u} : Set G) := Subgroup.subset_closure (by simp)
-  rcases ChainFrame.mem_closure_four hz2 ht2 hzt hu with h | h | h | h
+  rcases mem_closure_pair_of_comm hz2 ht2 hzt hu with h | h | h | h
   · exact hd.hu1 h
   · exact hd.huz h
   · exact hnt (h ▸ hucl)
@@ -99,7 +102,7 @@ theorem ucoset_facts (hΩ : HypOmegaGen Ω) (hd : TwinFrameData Ω K K' z u J t)
         have := hd.comm_zu
         calc z * u * t = u * z * t := by rw [this]
           _ = u * (z * t) := by group
-      · have hsq : (z * t) * (z * t) = 1 := mul_involution_of_commute hz2 ht2 hzt
+      · have hsq : (z * t) * (z * t) = 1 := mul_self_of_commute hz2 ht2 hzt
         have := hd.comm_zu
         rw [hc]
         calc u = u * ((z * t) * (z * t)) := by rw [hsq, mul_one]
@@ -140,20 +143,6 @@ section Unique
 variable {G : Type} [Group G] [Finite G]
 
 open scoped MatrixGroups in
-theorem sl23_involution : ∀ x : SL(2, ZMod 3), x * x = 1 → x = 1 ∨ x = -1 := by decide
-
-theorem eq_one_of_mem_oddCore_sq {X : Type} [Group X] [Finite X] {y : X}
-    (hy : y ∈ classicalInvolutionOddCore X) (h : y * y = 1) : y = 1 := by
-  have hd := Subgroup.orderOf_dvd_natCard _ hy
-  have h2 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · exfalso
-    rw [h1] at hd
-    exact (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card X))
-      (even_iff_two_dvd.mpr hd)
-
-open scoped MatrixGroups in
 theorem isUniqueInvolution_of_sectionMember3 {Y K : Subgroup G} {z : G}
     (h : Q3NL.IsSectionMember3 Y K z) : IsUniqueInvolution K z := by
   have hz2 : z * z = 1 := by
@@ -166,7 +155,7 @@ theorem isUniqueInvolution_of_sectionMember3 {Y K : Subgroup G} {z : G}
     rw [e, orderOf_one] at this
     omega
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) :=
-    (isSubnormal_le h.subnormal).trans inf_le_left
+    (IsSubnormal.le h.subnormal).trans inf_le_left
   have hzc : ∀ k ∈ K, k * z = z * k := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mp (hKz hk)
   refine ⟨h.mem, hz1, hz2, fun y hy hy2 => ?_⟩
@@ -182,15 +171,15 @@ theorem isUniqueInvolution_of_sectionMember3 {Y K : Subgroup G} {z : G}
   set zK : ↥K := ⟨z, h.mem⟩ with hzK
   have hzK2 : zK * zK = 1 := Subtype.ext hz2
   have hφz : φ zK = -1 := by
-    rcases sl23_involution (φ zK) (by rw [← map_mul, hzK2, map_one]) with h1 | h1
+    rcases eq_of_mul_self (φ zK) (by rw [← map_mul, hzK2, map_one]) with h1 | h1
     · exfalso
-      exact hz1 (congrArg Subtype.val (eq_one_of_mem_oddCore_sq (hker _ h1) hzK2))
+      exact hz1 (congrArg Subtype.val (ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq (hker _ h1) hzK2))
     · exact h1
   set yK : ↥K := ⟨y, hy⟩ with hyK
   have hyK2 : yK * yK = 1 := Subtype.ext hy2
-  rcases sl23_involution (φ yK) (by rw [← map_mul, hyK2, map_one]) with h1 | h1
+  rcases eq_of_mul_self (φ yK) (by rw [← map_mul, hyK2, map_one]) with h1 | h1
   · left
-    exact congrArg Subtype.val (eq_one_of_mem_oddCore_sq (hker _ h1) hyK2)
+    exact congrArg Subtype.val (ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq (hker _ h1) hyK2)
   · right
     have hyz : yK * zK = zK * yK := Subtype.ext (hzc y hy)
     have h3 : φ (yK * zK) = 1 := by rw [map_mul, h1, hφz]; simp
@@ -199,7 +188,7 @@ theorem isUniqueInvolution_of_sectionMember3 {Y K : Subgroup G} {z : G}
         _ = yK * (yK * zK) * zK := by rw [← hyz]
         _ = (yK * yK) * (zK * zK) := by group
         _ = 1 := by rw [hyK2, hzK2, one_mul]
-    have h5 := eq_one_of_mem_oddCore_sq (hker _ h3) h4
+    have h5 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq (hker _ h3) h4
     have h6 : y * z = 1 := congrArg Subtype.val h5
     have h7 : y = z⁻¹ := eq_inv_of_mul_eq_one_left h6
     rw [h7, inv_eq_of_mul_eq_one_right hz2]

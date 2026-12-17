@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.M12.HypModel
 public import CFSG.GH74.M12.HypAsc
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +45,7 @@ theorem card_of_tauC
         rintro ⟨t, ht⟩
         obtain ⟨x, hx⟩ := tauC_real t (hsub t ht)
         refine ⟨⟨x, (hP x).2 (by rw [hx]; exact ht)⟩, Subtype.ext hx⟩⟩
-  rw [Nat.card_congr e, card_mem_list L hL]
+  rw [Nat.card_congr e, nat_card_mem_list L hL]
 
 theorem card_CJ :
     Nat.card ↥CJ = 192 := by
@@ -143,7 +146,7 @@ theorem pCore_CJ :
       Subgroup.Normal.map h1 e3.toMonoidHom e3.surjective
     have hNp : IsPGroup 2 (((pCore 2 ↥CJ).map (QuotientGroup.mk' Qsub)).map e3.toMonoidHom) :=
       (hK2.map (QuotientGroup.mk' Qsub)).map e3.toMonoidHom
-    have hbot := eq_bot_of_normal_isPGroup_perm_three
+    have hbot := normal_isPGroup_perm_three_eq_bot
       (((pCore 2 ↥CJ).map (QuotientGroup.mk' Qsub)).map e3.toMonoidHom) hNp
     have hmem : e3 (QuotientGroup.mk' Qsub k) ∈
         ((pCore 2 ↥CJ).map (QuotientGroup.mk' Qsub)).map e3.toMonoidHom :=
@@ -200,7 +203,7 @@ theorem card_center_Qsub : Nat.card ↥(center ↥Qsub) = 2 := by
         · exact ⟨⟨1, Subgroup.one_mem _⟩, Subtype.ext (tauC_one)⟩
         · obtain ⟨y, hy⟩ := tauQ_real JT JT_mem_QT
           exact ⟨⟨y, mem_center_Qsub.2 (Or.inr hy)⟩, Subtype.ext hy⟩⟩
-  rw [Nat.card_congr e, card_mem_list [tid, JT] (by simp [tid_ne_JT])]
+  rw [Nat.card_congr e, nat_card_mem_list [tid, JT] (by simp [tid_ne_JT])]
   rfl
 
 theorem isElementaryAbelian_Qsub :
@@ -283,21 +286,8 @@ theorem q8T_mem : ∀ g : QuaternionGroup 2, q8T x1T y1T g ∈ Q1T := by decide 
 
 theorem q8T_surj : ∀ t ∈ Q1T, ∃ g : QuaternionGroup 2, q8T x1T y1T g = t := by decide +kernel
 
-theorem q8_a1_pow4 : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 4 = 1 := by decide +kernel
-
-theorem q8_a1_sq_ne : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide +kernel
-
 theorem q8_xa0_sq : (QuaternionGroup.xa 0 : QuaternionGroup 2) * QuaternionGroup.xa 0 =
     (QuaternionGroup.a 1) ^ 2 := by decide +kernel
-
-theorem q8_xa0_a1 : (QuaternionGroup.xa 0 : QuaternionGroup 2) * QuaternionGroup.a 1 =
-    (QuaternionGroup.a 1) ^ 3 * QuaternionGroup.xa 0 := by decide +kernel
-
-theorem q8_gen : ∀ g : QuaternionGroup 2, ∃ i < 4, ∃ j < 2,
-    g = (QuaternionGroup.a 1) ^ i * (QuaternionGroup.xa 0) ^ j := by decide +kernel
-
-theorem card_q8 : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem eq_of_q8_gens {K L : Subgroup ↥CJ} (iso : ↥K ≃* QuaternionGroup 2)
     (hL : Nat.card ↥L = 8)
@@ -305,7 +295,7 @@ theorem eq_of_q8_gens {K L : Subgroup ↥CJ} (iso : ↥K ≃* QuaternionGroup 2)
     (hy : ((iso.symm (QuaternionGroup.xa 0) : ↥K) : ↥CJ) ∈ L) : K = L := by
   have hle : K ≤ L := by
     intro k hk
-    obtain ⟨i, -, j, -, hg⟩ := q8_gen (iso ⟨k, hk⟩)
+    obtain ⟨i, -, j, -, hg⟩ := Q8_gen (iso ⟨k, hk⟩)
     have h1 : (⟨k, hk⟩ : ↥K) =
         iso.symm ((QuaternionGroup.a 1) ^ i * (QuaternionGroup.xa 0) ^ j) := by
       rw [← hg]; simp
@@ -316,7 +306,7 @@ theorem eq_of_q8_gens {K L : Subgroup ↥CJ} (iso : ↥K ≃* QuaternionGroup 2)
       simpa only [Subgroup.coe_mul, Subgroup.coe_pow] using this
     rw [hk']
     exact mul_mem (pow_mem hx i) (pow_mem hy j)
-  have hK : Nat.card ↥K = 8 := by rw [Nat.card_congr iso.toEquiv, card_q8]
+  have hK : Nat.card ↥K = 8 := by rw [Nat.card_congr iso.toEquiv, card_quaternion_two]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hL, hK])
 
 theorem q8_normal_CJ
@@ -345,7 +335,7 @@ theorem q8_normal_CJ
     rw [← map_mul, q8_xa0_sq, map_pow]
   have hyx : φ (QuaternionGroup.xa 0) * φ (QuaternionGroup.a 1) =
       φ (QuaternionGroup.a 1) ^ 3 * φ (QuaternionGroup.xa 0) := by
-    rw [← map_mul, q8_xa0_a1, map_mul, map_pow]
+    rw [← map_mul, HardMathSupport.Solomon.UniquenessMaximal.Sec6E.q8_rel4, map_mul, map_pow]
   have h4 : tpow (tauC (φ (QuaternionGroup.a 1))) 4 = tid := by
     rw [← tauC_pow, hx4, tauC_one]
   have h2 : tpow (tauC (φ (QuaternionGroup.a 1))) 2 ≠ tid := by
@@ -359,7 +349,7 @@ theorem q8_normal_CJ
   have hyx' : tmul (tauC (φ (QuaternionGroup.xa 0))) (tauC (φ (QuaternionGroup.a 1))) =
       tmul (tpow (tauC (φ (QuaternionGroup.a 1))) 3) (tauC (φ (QuaternionGroup.xa 0))) := by
     rw [← tauC_mul, hyx, tauC_mul, tauC_pow]
-  rcases Q8_classification _ (hφQ _) _ (hφQ _) h4 h2 hyy' hyx' with ⟨hx1, hy1⟩ | ⟨hx1, hy1⟩
+  rcases CFSG.GH74.M12.Hyp.hyp_core_checks_8 _ (hφQ _) _ (hφQ _) h4 h2 hyy' hyx' with ⟨hx1, hy1⟩ | ⟨hx1, hy1⟩
   · have hx1' : ((iso.symm (QuaternionGroup.a 1) : ↥K) : ↥CJ) ∈ Q1sub := by
       rw [← hφ]; exact hx1
     have hy1' : ((iso.symm (QuaternionGroup.xa 0) : ↥K) : ↥CJ) ∈ Q1sub := by

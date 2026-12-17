@@ -53,7 +53,6 @@ import CFSG.LocalAnalysis.SeitzReduction.E8PilotSwapLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassical
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryNormal
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallJ
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -105,7 +104,6 @@ import CFSG.Quasithin.Vol2.KGFactC31RuRef
 import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 import CFSG.RankThree.PartOne.Q1327T.Defs
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115
 import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -136,12 +134,12 @@ import CFSG.Timmesfeld.Bridge.RootSetsThird
 import CFSG.Timmesfeld.Exceptional.CaseTwo
 import Certificates.Certificate14953
 import Certificates.Certificate41501
-import Certificates.Certificate7233Base
 import Certificates.Certificate8137
 import Certificates.Certificate8138
 import Certificates.Certificate8140
 import Certificates.Certificate8141
 import Certificates.Certificate8166
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -222,7 +220,7 @@ theorem uc22s213_pRank_mulAut_sl3Four {X : Type} [Group X] [Finite X]
   have : Group.IsPerfect X := Group.isPerfect_def.mpr h.1.1.1
   refine (HardMathSupport.Timmesfeld.Tables.Multiplier.pRank_mulAut_le hp).trans ?_
   obtain ⟨K, hK, hKf, hKc, ⟨eK⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h.1.2
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h.1.2
   have hk : Nat.card K = 4 := by rw [hKc]; norm_num
   refine CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd hp ?_
   rw [Nat.card_congr (MulAut.congr eK).toEquiv, CFSG.RankThree.PartTwo.KFacts.L34.card_mulAut hk]
@@ -238,7 +236,7 @@ theorem uc22s213_typeFacts_sl3Four
   refine ⟨h.2.le, fun S => ?_, fun _ hp hp2 hp3 => uc22s213_pRank_mulAut_sl3Four h hp hp2 hp3,
     (PartOne.Section8.pRank_three_eq_two_of_isSL3Four h).ge⟩
   have := (PartOne.Section8.isExtraspecial_sylow_three_of_isSL3Four_of_certificates h
-    (uc22s206o_isSylowOf_top S)).1
+    (SeitzReduction.RankOne.gmi_isSylowOf_top S)).1
   exact CFSG.IsExtraspecial.center_order_p 3 _
 
 theorem uc22s213_typeFacts_of_five

@@ -9,6 +9,8 @@ import CFSG.RankThree.LocalRank.PrimeComplementCentralizesNormal
 import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,24 +24,6 @@ open scoped commutatorElement
 namespace KS163TwoPowProof
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_map_le {S : Subgroup G} {g : G}
-    (h : S.map (MulAut.conj g).toMonoidHom ≤ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  have heq : S.map (MulAut.conj g).toMonoidHom = S := Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      have h2 : g * y = g * x := mul_right_cancel hyx
-      exact mul_left_cancel h2
-    rwa [← this]
 
 theorem le_pCoreOf_sup_of_commutator {Y R : Subgroup G} (hR2 : IsPGroup 2 R)
     (hRY : R ≤ Subgroup.normalizer (Y : Set G))

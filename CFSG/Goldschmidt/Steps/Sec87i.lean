@@ -8,6 +8,10 @@ import CFSG.Goldschmidt.Steps.Sec87c
 import CFSG.Goldschmidt.Steps.Sec87g
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -83,7 +87,7 @@ theorem card_eq_exponent_sq (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       Monoid.exponent (⁅(S : Subgroup G), (S : Subgroup G)⁆ : Subgroup G) ^ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set D := ⁅(S : Subgroup G), (S : Subgroup G)⁆ with hD
-  have hDS : D ≤ S := commutator_self_le _
+  have hDS : D ≤ S := sd_commutator_self_le _
   have hDp : IsPGroup 2 D := S.isPGroup.to_le hDS
   have hDab : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hab.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -118,7 +122,7 @@ theorem card_eq_exponent_sq (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   have hxA : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
     Subgroup.inv_mem _ (normalizer_le_normalizer hset hxS)
   have hxC : x⁻¹ ∉ Subgroup.centralizer (A : Set G) := fun h => hxa (by
-    have := conj_eq_of_mem_centralizer h ha
+    have := pg1_cen_le h ha
     simpa using this)
   have hσ := (conj_conj_eq_mul hset h4 hxA hxC ha ha1).2
   simp only [inv_inv] at hσ
@@ -126,7 +130,7 @@ theorem card_eq_exponent_sq (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     rw [← hσ]
     group
   obtain ⟨g₁, hg₁D, hg₁⟩ : ∃ g₁ ∈ D, g₁ ^ (2 ^ n) = a := by
-    rcases mem_four hset.elem h4 ha hxaA hwA ha1 (by simpa using conj_ne_one (n := x⁻¹) ha1)
+    rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 ha hxaA hwA ha1 (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1)
       (Ne.symm hxa) with h | h | h | h
     · exact absurd h hg
     · exact ⟨g, hgD, h⟩
@@ -144,11 +148,11 @@ theorem card_eq_exponent_sq (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   have hord₁ : orderOf g₁ = 2 ^ (n + 1) :=
     orderOf_eq_prime_pow (by rw [hg₁]; exact ha1) (hexpD g₁ hg₁D)
   have hord₂ : orderOf g₂ = 2 ^ (n + 1) :=
-    orderOf_eq_prime_pow (by rw [hg₂pow]; simpa using conj_ne_one (n := x⁻¹) ha1)
+    orderOf_eq_prime_pow (by rw [hg₂pow]; simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1)
       (hexpD g₂ hg₂D)
   have hz2 : Nat.card (Subgroup.zpowers a) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (hset.elem.2 a ha) ha1]
-  have hxa1 : x⁻¹ * a * x ≠ 1 := by simpa using conj_ne_one (n := x⁻¹) ha1
+  have hxa1 : x⁻¹ * a * x ≠ 1 := by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1
   have hz2' : Nat.card (Subgroup.zpowers (x⁻¹ * a * x)) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (hset.elem.2 _ hxaA) hxa1]
   have hbot : Subgroup.zpowers g₁ ⊓ Subgroup.zpowers g₂ = ⊥ := by
@@ -156,10 +160,10 @@ theorem card_eq_exponent_sq (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       (fun t ht ht2 => ?_) (fun t ht ht2 => ?_) (Ne.symm hxa)
     · have := mem_zpowers_pow_of_sq_eq_one hord₁ ht ht2
       rw [hg₁] at this
-      exact mem_two hz2 (Subgroup.mem_zpowers a) ha1 this
+      exact CFSG.eq_one_or_eq_of_card_eq_two hz2 (Subgroup.mem_zpowers a) ha1 this
     · have := mem_zpowers_pow_of_sq_eq_one hord₂ ht ht2
       rw [hg₂pow] at this
-      exact mem_two hz2' (Subgroup.mem_zpowers _) hxa1 this
+      exact CFSG.eq_one_or_eq_of_card_eq_two hz2' (Subgroup.mem_zpowers _) hxa1 this
   have hlow := card_mul_card_le (Subgroup.zpowers_le.mpr hg₁D) (Subgroup.zpowers_le.mpr hg₂D)
     hbot
   rw [Nat.card_zpowers, Nat.card_zpowers, hord₁, hord₂] at hlow

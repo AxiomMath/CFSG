@@ -20,9 +20,14 @@ public import CFSG.LieType.Chevalley.SignKernelComponentPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Basic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,13 +52,13 @@ theorem exists_sylow_eq_of_center_le [Finite G] {z : G} {T' : Subgroup G}
   refine ⟨S, ?_⟩
   have key : ∀ u ∈ (S : Subgroup G), (∀ t ∈ T', u * t * u⁻¹ ∈ T') → u ∈ T' := by
     intro u huS hu
-    have huN : u ∈ normalizer (T' : Set G) := AS76b.mem_normalizer_of_map_conj_le (by
+    have huN : u ∈ normalizer (T' : Set G) := mem_normalizer_of_map_le (by
       rintro _ ⟨t, ht, rfl⟩
       exact hu t ht)
     have hzZ : z ∈ centerIn T' :=
       ⟨hzT, mem_centralizer_iff.mpr fun t ht => mem_centralizer_singleton_iff.mp (hT'.le ht)⟩
     have h1 := hZ ((mem_normalizer_iff.mp (mem_normalizer_centerIn huN) z).mp hzZ)
-    have huz : u * z * u⁻¹ = z := eq_of_mem_zpowers hz2 h1 (by
+    have huz : u * z * u⁻¹ = z := OddTranspositions.PartFour.ListFive.eq_of_mem_zpowers_of_ne_one hz2 h1 (by
       intro h
       have hz1 : z ≠ 1 := by
         intro h'
@@ -70,7 +75,7 @@ theorem exists_sylow_eq_of_center_le [Finite G] {z : G} {T' : Subgroup G}
       S.isPGroup.to_le (sup_le hTS (zpowers_le.mpr huS))
     have heq := hT'.eq_of_le le_sup_left (sup_le hT'.le (zpowers_le.mpr huC)) hX2
     rw [← heq]
-    exact mem_sup_right (mem_zpowers u)
+    exact Subgroup.mem_sup_right (mem_zpowers u)
   have : Group.IsNilpotent ↥(S : Subgroup G) := S.isPGroup.isNilpotent
   have hnc := (normalizerCondition_iff_only_full_group_self_normalizing.mp
     Group.normalizerCondition_of_isNilpotent) (T'.subgroupOf S) ?_
@@ -106,59 +111,6 @@ theorem map_eq_bot_of_isPGroup {H K : Type*} [Group H] [Group K] [Finite K] [IsS
       · exact h'
     obtain ⟨a, b, hab⟩ := hK
     exact hab (mem_center_iff.mp (hcen ▸ mem_top b) a)
-
-theorem center_quotient_center_eq_bot {H : Type*} [Group H]
-    (hp : commutator (H ⧸ center H) = ⊤) : center (H ⧸ center H) = ⊥ := by
-  rw [eq_bot_iff]
-  intro k hk
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective k
-  rw [mem_bot, QuotientGroup.eq_one_iff]
-  have hc : ∀ h : H, x * h * x⁻¹ * h⁻¹ ∈ center H := fun h => by
-    have h1 := mem_center_iff.mp hk (h : H ⧸ center H)
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h1
-    have : x * h * x⁻¹ * h⁻¹ = (h * x) * ((h * x)⁻¹ * (x * h)) * (h * x)⁻¹ := by group
-    rw [this]
-    exact (inferInstance : (center H).Normal).conj_mem _ h1 _
-  let f : H →* center H :=
-    { toFun := fun h => ⟨x * h * x⁻¹ * h⁻¹, hc h⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun h k => Subtype.ext (by
-        show x * (h * k) * x⁻¹ * (h * k)⁻¹ = x * h * x⁻¹ * h⁻¹ * (x * k * x⁻¹ * k⁻¹)
-        have hck := mem_center_iff.mp (hc k) h⁻¹
-        calc x * (h * k) * x⁻¹ * (h * k)⁻¹ = x * h * x⁻¹ * ((x * k * x⁻¹ * k⁻¹) * h⁻¹) := by
-              group
-          _ = x * h * x⁻¹ * (h⁻¹ * (x * k * x⁻¹ * k⁻¹)) := by rw [hck]
-          _ = x * h * x⁻¹ * h⁻¹ * (x * k * x⁻¹ * k⁻¹) := by group) }
-  have hcomm : commutator H ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  have hcen : center H ≤ f.ker := fun c hc' => by
-    rw [MonoidHom.mem_ker]
-    apply Subtype.ext
-    show x * c * x⁻¹ * c⁻¹ = 1
-    rw [mem_center_iff.mp hc' x]
-    group
-  have hsup : commutator H ⊔ center H = ⊤ := by
-    rw [eq_top_iff]
-    intro h _
-    have hm : (h : H ⧸ center H) ∈ (commutator H).map (QuotientGroup.mk' (center H)) := by
-      rw [_root_.commutator_def, map_commutator,
-        map_top_of_surjective _ (QuotientGroup.mk'_surjective _), ← _root_.commutator_def, hp]
-      exact mem_top _
-    obtain ⟨c, hcC, hch⟩ := hm
-    have : c⁻¹ * h ∈ center H := by
-      rw [← QuotientGroup.eq]
-      exact hch
-    have e : h = c * (c⁻¹ * h) := by group
-    rw [e]
-    exact mul_mem (mem_sup_left hcC) (mem_sup_right this)
-  have hker : f.ker = ⊤ := eq_top_iff.mpr (hsup ▸ sup_le hcomm hcen)
-  rw [mem_center_iff]
-  intro g
-  have hg : f g = 1 := MonoidHom.mem_ker.mp (hker ▸ mem_top g)
-  have h2 : x * g * x⁻¹ * g⁻¹ = 1 := congrArg Subtype.val hg
-  have : x * g = g * x := by
-    calc x * g = (x * g * x⁻¹ * g⁻¹) * g * x := by group
-      _ = g * x := by rw [h2, one_mul]
-  exact this.symm
 
 theorem sec3B_le {A A₁ : Subgroup G} (h : A₁ ≤ A) (x : G) :
     sec3B A₁ x ≤ normalClosure (A : Set G) := by
@@ -206,7 +158,7 @@ theorem isSylowOf_zpowers [Finite G] {Q Q₀ : Subgroup G} {z : G}
   have hPle : P ≤ zpowers z := by
     rw [← hcen]
     intro p hp
-    exact ⟨hWeq ▸ (mem_sup_left hp : p ∈ P ⊔ Q₀), hPQ₀ hp⟩
+    exact ⟨hWeq ▸ (Subgroup.mem_sup_left hp : p ∈ P ⊔ Q₀), hPQ₀ hp⟩
   have h2 : IsPGroup 2 (zpowers z) := by
     apply IsPGroup.of_card (n := 1)
     rw [Nat.card_zpowers, hz, pow_one]
@@ -231,7 +183,7 @@ theorem centralizer_le_of_isSylowOf [Finite G] {Q₁ : Subgroup G} {z : G} (hzQ 
     exact Nat.two_dvd_ne_zero.mp h
   have hL := eq_sup_oddCoreIn_of_central hsyl.isPGroup hsyl.le hNc hodd
   have hnorm := Asc75T4.normalIn_of_le_normalizer hLC
-    (hN.trans fun n hn => mem_normalizer_centralizer hn)
+    (hN.trans fun n hn => mem_normalizer_centralizer_of_mem_normalizer hn)
   have hOL : AS76b.oddCoreIn (centralizer (Q₁ : Set G)) = ⊥ :=
     le_bot_iff.mp (hO ▸ Asc75T4.oddCoreIn_le_of_normalIn hnorm)
   rw [hL, hOL, sup_bot_eq]
@@ -298,7 +250,7 @@ theorem pattersonCo1Hyp_of [Finite G] {X Q₁ : Subgroup G} {z : G} (hΩ : Omega
     exact (mem_normalizer_iff.mp hcN _).mp hq⟩
   let e : (Q₁.comap ι) ≃* Q₁ :=
     (Subgroup.equivMapOfInjective _ ι hι).trans (MulEquiv.subgroupCongr hmap)
-  have hext' := LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e.symm hext
+  have hext' := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm hext
   have hcen' : centralizer ((Q₁.comap ι : Subgroup _) : Set _) ≤ Q₁.comap ι := by
     intro c hc
     show ι c ∈ Q₁
@@ -343,8 +295,8 @@ theorem pattersonCo1Hyp_of [Finite G] {X Q₁ : Subgroup G} {z : G} (hΩ : Omega
 theorem center_eq_bot_of_model {A : Type} [Group A] (hA : commutator A = ⊤)
     (h : ChevalleyExceptionalModel A .G2 2 2) : center A = ⊥ := by
   obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := h
-  have hc := center_quotient_center_eq_bot (commutator_eq_top_of_mulEquiv e hA)
-  rw [← LargeExtraspecial.map_center_of_mulEquiv e] at hc
+  have hc := center_quotient_center_eq_bot_of_commutator_eq_top (commutator_eq_top_of_mulEquiv e hA)
+  rw [← center_map_mulEquiv e] at hc
   exact (map_eq_bot_iff_of_injective _ e.injective).mp hc
 
 end Sec3
@@ -415,7 +367,7 @@ theorem stepAS81_of'
     omega
   have hS₁ : Sec3Pre G A (AS76b.layerCentralizer A (zpowers x)) R x :=
     ⟨hBase, (AS76b.layerCentralizer_le A _).trans inf_le_left, hc.quasisimple, hc.levi, hR,
-      hL32 G A hBase.hyp31 R hR, Sec3.four_le_card_of_isSylowOf hR hBase.hyp.rank, hT, hZ1, hne,
+      hL32 G A hBase.hyp31 R hR, RankTwoExceptional.four_le_card_of_isSylowOf hR hBase.hyp.rank, hT, hZ1, hne,
       hx3, hxc, ih, rfl, ⟨_, g₀, T₀, hc⟩, hco⟩
   generalize AS76b.layerCentralizer A (zpowers x) = A₁ at hS₁ hne hxc
   obtain ⟨hBc, hBp, hBs⟩ := h31 G A A₁ R x hS₁
@@ -444,14 +396,14 @@ theorem stepAS81_of'
     (fun w hw => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hzcenQ.2 w hw))
   have hzc : z ∈ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) :=
     mem_centralizer_iff.mpr fun w hw => mem_centralizer_singleton_iff.mp (hQ₁C hw)
-  have hzQ₁ : z ∈ Q₀ ⊔ Q := mem_sup_right hzQ
+  have hzQ₁ : z ∈ Q₀ ⊔ Q := Subgroup.mem_sup_right hzQ
   have hcenQ₁ : centerIn (Q₀ ⊔ Q) = zpowers z := Sec3.centerIn_eq_zpowers hext ⟨hzQ₁, hzc⟩ hz1
   have hNC1 : normalizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤ centralizer ({z} : Set G) := by
     intro n hn
     have h1 := (mem_normalizer_iff.mp (Sec3.mem_normalizer_centerIn hn) z).mp
       (by rw [hcenQ₁]; exact mem_zpowers z)
     rw [hcenQ₁] at h1
-    have h2 : n * z * n⁻¹ = z := Sec3.eq_of_mem_zpowers hz2 h1 (by
+    have h2 : n * z * n⁻¹ = z := OddTranspositions.PartFour.ListFive.eq_of_mem_zpowers_of_ne_one hz2 h1 (by
       intro h
       apply hz1
       calc z = n⁻¹ * (n * z * n⁻¹) * n := by group
@@ -565,7 +517,7 @@ theorem stepAS81_of'
   have hP := Sec3.pattersonCo1Hyp_of hΩ hXs hXnc hz2 hzX hCX hNC hext hcard hcen hφ hker
   obtain ⟨n, hnA₁, hnQ, hne⟩ := Sec3.exists_conj_mem_Q hSz hz1
   exact ⟨⟨z, hzX⟩, hP, Sec3.notWeaklyClosed_of hzX hNC hext.1 (le_normalClosure (hFr.le hnA₁))
-    (mem_sup_right hnQ) hne hP, Sec3.co1TwoBData_of hSz hz1 hzX⟩
+    (Subgroup.mem_sup_right hnQ) hne hP, Sec3.co1TwoBData_of hSz hz1 hzX⟩
 
 end CFSG.ComponentClassification.AS81
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OILe
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -97,7 +99,7 @@ theorem outer_cent_L4 (F : Type) [Field F] [Fintype F] {p f : ℕ} (hp : p.Prime
       exact ⟨conjAut 4 F (rowOHom δ ψ g), ⟨g, rfl⟩, rfl⟩
     obtain ⟨j, hj, hje⟩ := hmem
     have hc : Commute ψ' (MulAut.conj j) := by
-      have h1 : ψ' * MulAut.conj j * ψ'⁻¹ = MulAut.conj (ψ' j) := CSL.mul_conj_mul_inv ψ' j
+      have h1 : ψ' * MulAut.conj j * ψ'⁻¹ = MulAut.conj (ψ' j) := Fischer.mul_conj_mul_inv ψ' j
       rw [hψ j hj] at h1
       calc ψ' * MulAut.conj j = ψ' * MulAut.conj j * ψ'⁻¹ * ψ' := by group
         _ = MulAut.conj j * ψ' := by rw [h1]

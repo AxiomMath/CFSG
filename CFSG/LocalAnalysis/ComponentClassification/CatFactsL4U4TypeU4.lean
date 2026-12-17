@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4ConjU4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TypeL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4U4Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -56,11 +57,11 @@ theorem sq_eq_neg_one_of_comm_orderOf_U4 (hp2 : p ≠ 2)
       ← map_mul, ← map_mul, hg, hX, huv]
   obtain ⟨l, -, hAA, -, hl2, -⟩ := unitary_four_core h hp2 X g hXo hs hs2 hsq hgo hcomm
   rw [hl2] at hAA
-  refine Matrix.toLin'.injective (LinearMap.ext fun w => ?_)
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun w => ?_)
   have h1 := congrArg (fun T : Module.End K (Fin 4 → K) => T w) hAA
   simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self] at h1
   rw [toSesq_apply, toSesq_apply, Matrix.mulVec_mulVec] at h1
-  rw [Matrix.toLin'_apply, h1, Matrix.toLin'_apply, Matrix.neg_mulVec, Matrix.one_mulVec,
+  rw [Matrix.mulVecLin_apply, h1, Matrix.mulVecLin_apply, Matrix.neg_mulVec, Matrix.one_mulVec,
     neg_one_smul]
 
 include h in
@@ -89,7 +90,7 @@ theorem sq_neg_one_structure (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
   set Asq := toSesq h 4 A with hAdef
   set M := ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) with hM
   have hAv : ∀ v, unitaryOp Asq v = M *ᵥ v := fun v => toSesq_apply h 4 A v
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hAA : unitaryOp Asq * unitaryOp Asq = -1 := by
     refine LinearMap.ext fun v => ?_
     rw [mul_apply_eq_comp, hAv, hAv, Matrix.mulVec_mulVec, hA, LinearMap.neg_apply,
@@ -159,7 +160,7 @@ theorem exists_lift_sq_eq_neg_one_of_perfect_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 
     ∃ X : ClassicalGroups.UnitaryFlag.unitarySU p f K 4, QuotientGroup.mk X = z ∧
       ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * (X : GL (Fin 4) K) = -1 := by
   classical
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set Z := (StatedScalars (Fin 4) K).subgroupOf (StatedSU 4 (p ^ f) K) with hZ
   set π : ClassicalGroups.UnitaryFlag.unitarySU p f K 4 →* StatedProj (StatedSU 4 (p ^ f) K) :=
     QuotientGroup.mk' Z with hπ
@@ -277,10 +278,10 @@ theorem exists_lift_sq_eq_neg_one_of_perfect_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 
       apply hz1
       rw [this, hφ, MonoidHom.comp_apply, Subgroup.coe_subtype, hπ, QuotientGroup.mk'_apply,
         QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      exact ⟨-1, scalar_neg_one_eq 4⟩
+      exact ⟨-1, GH74.L5U5.scalar_neg_one_eq 4⟩
   · refine ⟨X, rfl, ?_⟩
     have h3 : ((X : GL (Fin 4) K)) ^ 2 = -1 := by
-      rw [← Subgroup.coe_pow, ← hc, hc1, scalar_neg_one_eq]
+      rw [← Subgroup.coe_pow, ← hc, hc1, GH74.L5U5.scalar_neg_one_eq]
     have := congrArg (fun A : GL (Fin 4) K => (A : Matrix (Fin 4) (Fin 4) K)) h3
     simpa [sq] using this
 

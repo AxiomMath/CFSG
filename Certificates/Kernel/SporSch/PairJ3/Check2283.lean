@@ -51,19 +51,19 @@ theorem scanW_card (w : P3) {Z ZI : Nat → Nat} {V : Nat → Nat} (hZ : RepF 61
       (V (Nat.add (Nat.mul g 4) r)) = true) (h19 : sumN 52 V = 19) :
     Nat.card {x : P3 // IsConj tK x ∧ Qc x (x⁻¹ * w)} = 19 := by
   classical
-  have hs := chunk_sum 52 512 (scanJAt 13 PJ3T.NR PJ3T.NR PJ3T.LT PJ3T.PT PJ3Cn.bs PJ3T.c
+  have hs := PHSCount.chunk_sum 52 512 (scanJAt 13 PJ3T.NR PJ3T.NR PJ3T.LT PJ3T.PT PJ3Cn.bs PJ3T.c
     PJ3Cl.X Z ZI) V fun q hq => by
       have := Nat.eq_of_beq_eq_true (hV (q / 4) (by omega) (q % 4) (Nat.mod_lt _ (by norm_num)))
       rw [split44] at this
       exact this
-  rw [h19, sumN_finset] at hs
+  rw [h19, PJ2Facts.sumN_eq_sum] at hs
   have hs2 : ∑ i ∈ Finset.range (52 * 512), (if i < 26163 ∧
       orderOf (xE i * (w : Equiv.Perm (Fin 6156))) = 3 ∧
       orderOf ((w : Equiv.Perm (Fin 6156)) * xE i * (w : Equiv.Perm (Fin 6156))⁻¹ * xE i) = 9 ∧
       orderOf ((w : Equiv.Perm (Fin 6156)) ^ 3 * xE i * w) = 17 then 1 else 0) = 19 := by
     rw [← hs]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [scanJAt_eq (bs := PJ3Cn.bs) (c := PJ3T.c) (i := i) (X := PJ3Cl.X) tc hH hbs hZ hZI w.2 (fun hi => (inv_rec (lt_of_lt_of_eq hi cSz)).1)
+    rw [scanJAt_eq (bs := PJ3Cn.bs) (c := PJ3T.c) (i := i) (X := PJ3Cl.X) tc hH CFSG.Sporadic.Schreier.j3_bs_lt hZ hZI w.2 (fun hi => (inv_rec (lt_of_lt_of_eq hi cSz)).1)
       (fun hi => xE_mem (lt_of_lt_of_eq hi cSz)), cSz]
   rw [← Finset.card_filter] at hs2
   set FA := Finset.filter (fun i => orderOf (xE i * (w : Equiv.Perm (Fin 6156))) = 3 ∧

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestBasic
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYF3Exact
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 open scoped Pointwise
 
@@ -64,18 +67,11 @@ theorem e6rn_conj_n2_e6RepOne :
     (fun _ => 1)]
   simp [E6Pilot.e6RepFrame, e6rn_w2_yA1, e6rn_w2_yA4]
 
-private theorem e6rn_map_subgroupOf_conj {G : Type*} [Group G] {H A : Subgroup G} (hH : H ≤ A)
-    (g : A) :
-    (H.subgroupOf A).map (MulAut.conj g).toMonoidHom =
-      (H.map (MulAut.conj (g : G)).toMonoidHom).subgroupOf A := by
-  change (MulAut.conj g) • (H.subgroupOf A) = (MulAut.conj (g : G) • H).subgroupOf A
-  rw [Subgroup.conj_smul_subgroupOf hH g]
-
 theorem e6rn_yRadical_map_eq_qE :
     (E6Pilot.yRadical F2).map (MulAut.conj e6rn_n2).toMonoidHom = qE := by
   have hstd : ∀ α ∈ E6Pilot.yRadicalRoots, IsRoot .E6 α := fun α hα => hα.1
   rw [E6Pilot.yRadical, qE,
-    e6rn_map_subgroupOf_conj (E6Pilot.rootSpan_le_adjointGroup_E6 E6Pilot.yRadicalRoots) e6rn_n2]
+    e6rf_map_subgroupOf_conj (RankThree.Lattice.e6RootSpan_le_adjointGroup E6Pilot.yRadicalRoots) e6rn_n2]
   congr 1
   rw [show (e6rn_n2 : ModGL .E6 F2) = canonicalRep (coxeterSystem .E6) F2 e6rn_w2 from rfl,
     (canonical_weyl_root_transport .E6 F2).1 e6rn_w2 E6Pilot.yRadicalRoots hstd,
@@ -232,15 +228,6 @@ private abbrev e6rn_rd : Fin Tag.E6.rank → ℤ := a5Root (blk 0 0) (blk 2 1)
 private abbrev e6rn_m1 : Fin Tag.E6.rank → ℤ := a5Root (blk 0 0) (blk 0 1)
 private abbrev e6rn_m2 : Fin Tag.E6.rank → ℤ := a5Root (blk 0 1) (blk 0 0)
 
-private theorem e6rn_xr_mul_self
-    (β : Fin Tag.E6.rank → ℤ) : xr β * xr β = 1 := by
-  apply Subtype.ext
-  change pinnedX .E6 F2 β 1 * pinnedX .E6 F2 β 1 = (1 : ModGL .E6 F2)
-  rw [← pinnedX_add]
-  have h2 : (1 : F2) + 1 = 0 := by
-    rw [show (1 : F2) + 1 = (2 : F2) by norm_num, CharTwo.two_eq_zero]
-  rw [h2, pinnedX_zero]
-
 private theorem e6rn_xr_commute_of_iform
     {γ δ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ)
     (hδ : IsRoot .E6 δ) (h : 0 ≤ iform γ δ) : xr γ * xr δ = xr δ * xr γ := by
@@ -254,13 +241,6 @@ private theorem e6rn_xr_conj_of_iform
   apply Subtype.ext
   exact classD4_conj_pinnedX E6Pilot.e6_simplyLaced (R := F2) CharTwo.two_eq_zero hγ hδ h hε
 
-private theorem e6rn_mem_normalizer_subgroupOf {G : Type*} [Group G] {K A : Subgroup G} {g : A}
-    (h : (g : G) ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer (K.subgroupOf A : Set A) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro x
-  simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using h (x : G)
-
 private theorem e6rn_ne_of_level_zero_pos {μ ν : Fin Tag.E6.rank → ℤ}
     (hμ : iform μ lamE = 0) (hν : 0 < iform ν lamE) : μ ≠ ν := by
   intro h
@@ -271,7 +251,7 @@ private theorem e6rn_ne_neg_of_level_zero_pos {μ ν : Fin Tag.E6.rank → ℤ}
     (hμ : iform μ lamE = 0) (hν : 0 < iform ν lamE) : μ ≠ -ν := by
   intro h
   have h' := hμ
-  rw [h, iform_neg_left] at h'
+  rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h'
   omega
 
 private theorem e6rn_xr_level0_mem_normalizer_rootSpan
@@ -302,7 +282,7 @@ private theorem e6rn_xr_level0_mem_normalizer_rootSpan
   have h2 : (xr μ : ModGL .E6 F2)⁻¹ = (xr μ : ModGL .E6 F2) := by
     change (pinnedX .E6 F2 μ 1)⁻¹ = pinnedX .E6 F2 μ 1
     rw [pinnedX_neg, CharTwo.neg_eq (1 : F2)]
-  refine E6Pilot.mem_normalizer_closure_of_conj (g := (xr μ : ModGL .E6 F2)) ?_ ?_
+  refine mem_normalizer_closure_of_conj (π := (xr μ : ModGL .E6 F2)) ?_ ?_
   · exact key
   · intro s hs
     simpa [h2] using key s hs
@@ -311,7 +291,7 @@ private theorem e6rn_xr_level0_mem_normalizer_qE
     {μ : Fin Tag.E6.rank → ℤ}
     (hμ : IsRoot .E6 μ) (hμ0 : iform μ lamE = 0) :
     xr μ ∈ Subgroup.normalizer (qE : Set EC) :=
-  e6rn_mem_normalizer_subgroupOf (K := rootSpan .E6 F2 qRoots) (A := adjointGroup .E6 F2)
+  ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem (M := rootSpan .E6 F2 qRoots) (C := adjointGroup .E6 F2)
     (g := xr μ) (e6rn_xr_level0_mem_normalizer_rootSpan hμ hμ0)
 
 theorem e6rn_cOmegaE_zero_mem_normalizer_qE :
@@ -325,20 +305,13 @@ theorem e6rn_cOmegaE_zero_mem_normalizer_qE :
   exact Subgroup.mul_mem _ (e6rn_xr_level0_mem_normalizer_qE hm1 hm10)
     (e6rn_xr_level0_mem_normalizer_qE hm2 hm20)
 
-private theorem e6rn_mul_self_of_commute {G : Type*} [Group G] {a b : G} (h : a * b = b * a)
-    (ha : a * a = 1) (hb : b * b = 1) : (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [← h]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, mul_one]
-
 private theorem e6rn_rOne_sq :
     rOne 0 2 * rOne 0 2 = 1 := by
   have ha := isRoot_a5Root (show (0:Fin 6) ≠ 4 by decide)
   have hb := isRoot_a5Root (show (1:Fin 6) ≠ 5 by decide)
   have hcomm : xr e6rn_ra * xr e6rn_rb = xr e6rn_rb * xr e6rn_ra :=
     e6rn_xr_commute_of_iform ha hb (by decide +kernel)
-  exact e6rn_mul_self_of_commute hcomm (e6rn_xr_mul_self _) (e6rn_xr_mul_self _)
+  exact z4j_mul_sq_of_comm hcomm (e6iq_xr_mul_self _) (e6iq_xr_mul_self _)
 
 private theorem e6rn_rOmega_sq :
     rOmega 0 2 * rOmega 0 2 = 1 := by
@@ -348,7 +321,7 @@ private theorem e6rn_rOmega_sq :
   have hdc : xr e6rn_rd * xr e6rn_rc = xr e6rn_rc * xr e6rn_rd :=
     e6rn_xr_commute_of_iform hrd hrc (by decide +kernel)
   have ha : (xr e6rn_rd * xr e6rn_rc) * (xr e6rn_rd * xr e6rn_rc) = 1 :=
-    e6rn_mul_self_of_commute hdc (e6rn_xr_mul_self _) (e6rn_xr_mul_self _)
+    z4j_mul_sq_of_comm hdc (e6iq_xr_mul_self _) (e6iq_xr_mul_self _)
   have hdrb : xr e6rn_rd * xr e6rn_rb = xr e6rn_rb * xr e6rn_rd :=
     e6rn_xr_commute_of_iform hrd hrb (by decide +kernel)
   have hcrb : xr e6rn_rc * xr e6rn_rb = xr e6rn_rb * xr e6rn_rc :=
@@ -360,7 +333,7 @@ private theorem e6rn_rOmega_sq :
       _ = (xr e6rn_rb * xr e6rn_rd) * xr e6rn_rc := by rw [hdrb]
       _ = xr e6rn_rb * (xr e6rn_rd * xr e6rn_rc) := by group
   change (xr e6rn_rd * xr e6rn_rc * xr e6rn_rb) * (xr e6rn_rd * xr e6rn_rc * xr e6rn_rb) = 1
-  exact e6rn_mul_self_of_commute hcomm ha (e6rn_xr_mul_self _)
+  exact z4j_mul_sq_of_comm hcomm ha (e6iq_xr_mul_self _)
 
 private theorem e6rn_rOmega_rOne :
     rOmega 0 2 * rOne 0 2 = rOne 0 2 * rOmega 0 2 := by
@@ -393,7 +366,7 @@ private theorem e6rn_rOmega_rOne :
   have hXrb : ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) * xr e6rn_rb =
       xr e6rn_rb * ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) := by
     calc ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) * xr e6rn_rb
-        = xr e6rn_rd * xr e6rn_rc := by rw [mul_assoc, e6rn_xr_mul_self, mul_one]
+        = xr e6rn_rd * xr e6rn_rc := by rw [mul_assoc, e6iq_xr_mul_self, mul_one]
       _ = xr e6rn_rb * ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) := by
         rw [show xr e6rn_rb * ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) =
             xr e6rn_rd * xr e6rn_rc by
@@ -405,7 +378,7 @@ private theorem e6rn_rOmega_rOne :
             _ = xr e6rn_rd * xr e6rn_rc := by
               rw [show xr e6rn_rd * (xr e6rn_rc * xr e6rn_rb) * xr e6rn_rb =
                   xr e6rn_rd * (xr e6rn_rc * (xr e6rn_rb * xr e6rn_rb)) by group,
-                e6rn_xr_mul_self, mul_one]]
+                e6iq_xr_mul_self, mul_one]]
   calc ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) * (xr e6rn_ra * xr e6rn_rb)
       = ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) * xr e6rn_ra * xr e6rn_rb := by group
     _ = xr e6rn_ra * ((xr e6rn_rd * xr e6rn_rc) * xr e6rn_rb) * xr e6rn_rb := by rw [hXra]
@@ -416,7 +389,7 @@ private theorem e6rn_rOmega_rOne :
 private theorem e6rn_rOneMul_sq :
     (rOne 0 2 * rOmega 0 2) * (rOne 0 2 * rOmega 0 2) = 1 := by
   rw [show rOne 0 2 * rOmega 0 2 = rOmega 0 2 * rOne 0 2 from e6rn_rOmega_rOne.symm]
-  exact e6rn_mul_self_of_commute e6rn_rOmega_rOne e6rn_rOmega_sq e6rn_rOne_sq
+  exact z4j_mul_sq_of_comm e6rn_rOmega_rOne e6rn_rOmega_sq e6rn_rOne_sq
 
 private theorem e6rn_rE_cases
     {r : EC} (hr : r ∈ rE) :
@@ -516,7 +489,7 @@ theorem e6rn_delta_conj_rOne :
       = xr e6rn_ra * (xr e6rn_rc * xr e6rn_ra) * xr e6rn_rd * xr e6rn_rb := by group
     _ = xr e6rn_ra * (xr e6rn_ra * xr e6rn_rc) * xr e6rn_rd * xr e6rn_rb := by rw [hcra]
     _ = (xr e6rn_ra * xr e6rn_ra) * (xr e6rn_rc * xr e6rn_rd * xr e6rn_rb) := by group
-    _ = xr e6rn_rc * xr e6rn_rd * xr e6rn_rb := by rw [e6rn_xr_mul_self, one_mul]
+    _ = xr e6rn_rc * xr e6rn_rd * xr e6rn_rb := by rw [e6iq_xr_mul_self, one_mul]
     _ = xr e6rn_rd * xr e6rn_rc * xr e6rn_rb := by rw [hcrd]
 
 theorem e6rn_delta_conj_rOmega :
@@ -593,7 +566,7 @@ theorem e6rn_delta_conj_rOmega :
       have hA : xr e6rn_rd * xr e6rn_rb * xr e6rn_rd = xr e6rn_rb := by
         rw [show xr e6rn_rd * xr e6rn_rb * xr e6rn_rd =
             (xr e6rn_rd * xr e6rn_rb) * xr e6rn_rd by group,
-          hrb'.symm, mul_assoc, e6rn_xr_mul_self, mul_one]
+          hrb'.symm, mul_assoc, e6iq_xr_mul_self, mul_one]
       have hL : xr e6rn_rd * xr e6rn_rb * xr e6rn_rd * xr e6rn_ra * xr e6rn_rc *
           xr e6rn_rd * xr e6rn_rb = xr e6rn_ra * xr e6rn_rd * xr e6rn_rc := by
         rw [show xr e6rn_rd * xr e6rn_rb * xr e6rn_rd * xr e6rn_ra * xr e6rn_rc *
@@ -611,7 +584,7 @@ theorem e6rn_delta_conj_rOmega :
           hrb']
         rw [show xr e6rn_ra * xr e6rn_rc * (xr e6rn_rd * xr e6rn_rb) * xr e6rn_rb =
             xr e6rn_ra * (xr e6rn_rc * xr e6rn_rd) * (xr e6rn_rb * xr e6rn_rb) by group,
-          e6rn_xr_mul_self, mul_one, hac]
+          e6iq_xr_mul_self, mul_one, hac]
         group
       have hR : xr e6rn_ra * (xr e6rn_rb * (xr e6rn_rd * (xr e6rn_rc * xr e6rn_rb))) =
           xr e6rn_ra * xr e6rn_rd * xr e6rn_rc := by
@@ -623,7 +596,7 @@ theorem e6rn_delta_conj_rOmega :
           hrc']
         rw [show xr e6rn_ra * xr e6rn_rd * (xr e6rn_rc * xr e6rn_rb) * xr e6rn_rb =
             xr e6rn_ra * xr e6rn_rd * xr e6rn_rc * (xr e6rn_rb * xr e6rn_rb) by group,
-          e6rn_xr_mul_self, mul_one]
+          e6iq_xr_mul_self, mul_one]
       rw [show (xr e6rn_ra * xr e6rn_rb) * (xr e6rn_rd * xr e6rn_rc * xr e6rn_rb) =
           xr e6rn_ra * (xr e6rn_rb * (xr e6rn_rd * (xr e6rn_rc * xr e6rn_rb))) by group]
       rw [hR]

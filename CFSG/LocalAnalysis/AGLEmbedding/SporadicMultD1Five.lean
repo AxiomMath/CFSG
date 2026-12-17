@@ -10,6 +10,9 @@ import CFSG.RankThree.PartOne.K133B.NC5Cover
 import CFSG.RankThree.PartOne.Mult.Alternating
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAlphaFiveUni
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -29,7 +32,7 @@ theorem cover_five_classical_of_multD1 (hGA : GriessMultipliersAllModels)
       ∃ n ℓ f : ℕ, StatedClassicalModel (K ⧸ Subgroup.center K) .PSU n ℓ f ∧ p ∣ n ∧
         p ∣ ℓ ^ f + 1 := by
   obtain ⟨i, ⟨e⟩⟩ := hcat
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have hpZ : p ∣ Nat.card (Subgroup.center K) := dvd_card_center_of_isPGroup hp hZ hZp
   cases i with
   | cyclic r hr =>
@@ -62,7 +65,7 @@ theorem cover_five_classical_of_multD1 (hGA : GriessMultipliersAllModels)
       obtain ⟨hpn, hpq⟩ := hidx
       refine Or.inl ⟨r + 1, q.p, q.exponent, ?_, hpn, ?_⟩
       · obtain ⟨hadm, hcl | ⟨h0, -⟩⟩ :=
-          CFSG.RankThree.PartTwo.Sec4.Census.lieModel_typeA r q hv
+          HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv
         · obtain ⟨hadm', rest⟩ := hcl
           obtain ⟨k, hkf, hkfin, hk, ⟨e'⟩⟩ := rest
           exact ⟨hadm', k, hkf, hkfin, hk, ⟨e.trans e'⟩⟩
@@ -125,7 +128,7 @@ theorem kFactAlphaFive_of_multD1
   intro K _ _ hq hcat p hp hp5 hZne hZp _ T
   refine Or.inr (Or.inr ?_)
   have hperf : commutator K = ⊤ := hq.1
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open_five hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have hpZ : p ∣ Nat.card (Subgroup.center K) := dvd_card_center_of_isPGroup hp hZne hZp
   obtain ⟨i, ⟨e⟩⟩ := hcat
   cases i with
@@ -159,7 +162,7 @@ theorem kFactAlphaFive_of_multD1
     cases d
     case A r q =>
       obtain ⟨hpr, hpq⟩ := hPC
-      have hmod := (lieModel_typeA r q hv).2.resolve_right
+      have hmod := (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv).2.resolve_right
         (fun h => absurd h.1 (Nat.succ_ne_zero r))
       obtain ⟨-, F, _, _, hF, ⟨e'⟩⟩ := hmod
       have hn : 5 ≤ r + 1 := hp5.trans (Nat.le_of_dvd (Nat.succ_pos r) hpr)

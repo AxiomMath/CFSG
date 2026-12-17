@@ -100,7 +100,7 @@ theorem isSpForm_comp {Q : QuadraticForm K (Fin 2 ⊕ Fin 2 → K)} (hQ : IsSpFo
     (γ : ↥(StatedSp 2 K)) : IsSpForm (Q.comp (linEquiv γ).toLinearMap) := fun x y => by
   have h := hQ (mat 2 K γ *ᵥ x) (mat 2 K γ *ᵥ y)
   simp only [polar] at h
-  simp only [polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, linEquiv_apply, mulVec_add]
+  simp only [polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, linEquiv_apply, mulVec_add]
   rw [h]
   exact KGNat.spB_mat γ x y
 
@@ -120,7 +120,7 @@ theorem qOf_comp (hK : Nat.card K = 4) (γ : ↥(StatedSp 2 K)) (c : Fin 2 ⊕ F
     (qOf c).comp (linEquiv γ⁻¹).toLinearMap = qOf (mat 2 K γ *ᵥ c + bm hK γ) := by
   refine QuadraticMap.ext fun x => ?_
   have h := congrArg (fun Q : QuadraticForm K (Fin 2 ⊕ Fin 2 → K) => Q x) (bm_spec hK γ)
-  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, linEquiv_apply] at h ⊢
+  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, linEquiv_apply] at h ⊢
   rw [qOf_apply, h, qOf_apply, qOf_apply, spB_inv, spB_add_left, CharTwo.add_sq]
   ring
 
@@ -133,7 +133,7 @@ theorem bm_mul (hK : Nat.card K = 4) (γ δ : ↥(StatedSp 2 K)) :
   apply qOf_injective
   rw [← bm_spec, add_comm, ← qOf_comp, ← bm_spec]
   refine QuadraticMap.ext fun x => ?_
-  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, linEquiv_apply]
+  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, linEquiv_apply]
   rw [_root_.mul_inv_rev, map_mul, mulVec_mulVec]
 
 theorem trv_mul_self (y : Fin 2 ⊕ Fin 2 → K) (t : K) : K7.trv y t * K7.trv y t = 1 := by
@@ -148,7 +148,7 @@ theorem bm_trv (hK : Nat.card K = 4) (y : Fin 2 ⊕ Fin 2 → K) (t : K) :
   apply qOf_injective
   rw [← bm_spec, inv_eq_of_mul_eq_one_right (trv_mul_self y t)]
   refine QuadraticMap.ext fun x => ?_
-  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, linEquiv_apply]
+  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, linEquiv_apply]
   rw [qOf_trv isSpForm_quadPlus, qOf_apply, K7.bil_smul_left, K7.bil_comm y x, mul_pow]
   have e1 : (quadPlus 2 K y ^ 2) ^ 2 = quadPlus 2 K y := by
     rw [← pow_mul]

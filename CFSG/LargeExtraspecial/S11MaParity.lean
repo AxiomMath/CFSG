@@ -89,13 +89,13 @@ theorem Conf.odd_width_add_finrank (hy : Hyp S g) (K : Conf S g t τ u) :
   have hbc : k * S.z * k⁻¹ ≠ j * S.z * j⁻¹ := by
     rw [hj]
     intro h
-    apply conj_z_ne_one S g
+    apply Setting.s12_conj_z_ne_one S g
     calc g * S.z * g⁻¹ = g * S.z * g⁻¹ * (k * S.z * k⁻¹) * (k * S.z * k⁻¹)⁻¹ := by group
       _ = 1 := by rw [← h, mul_inv_cancel]
   have hac : g * S.z * g⁻¹ ≠ j * S.z * j⁻¹ := by
     rw [hj]
     intro h
-    apply conj_z_ne_one S k
+    apply Setting.s12_conj_z_ne_one S k
     calc k * S.z * k⁻¹ = (g * S.z * g⁻¹)⁻¹ * (g * S.z * g⁻¹ * (k * S.z * k⁻¹)) := by group
       _ = 1 := by rw [← h, inv_mul_cancel]
   have r1 := K.key_relation hy haE hkE hab

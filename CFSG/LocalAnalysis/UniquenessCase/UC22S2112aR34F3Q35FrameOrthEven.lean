@@ -20,15 +20,10 @@ import CFSG.ClassicalInvolution.Orders.OrthogonalNeg
 import CFSG.LieType.Universal.SpinOmega.Range
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutationFrattini
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F3Q35OrthFour
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
@@ -49,6 +44,9 @@ import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RRes
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -64,12 +62,6 @@ section EvenOrthHelpers
 open CFSG.LieType.Universal.Spin CFSG.ClassicalInvolution.Models.OrthogonalPairs QuadraticMap
 open scoped MatrixGroups
 
-private theorem commutator_pow_eq_one_of_commute' {G : Type} [Group G] {g u : G} {p : ℕ}
-    (hz : Commute (g * u * g⁻¹ * u⁻¹) u) (hu : u ^ p = 1) : (g * u * g⁻¹ * u⁻¹) ^ p = 1 := by
-  have h1 : g * u * g⁻¹ = (g * u * g⁻¹ * u⁻¹) * u := by group
-  have h2 : (g * u * g⁻¹) ^ p = 1 := by rw [conj_pow, hu, mul_one, mul_inv_cancel]
-  rwa [h1, hz.mul_pow, hu, mul_one] at h2
-
 private theorem commute_map_of_pow_eq_one_of_scalars {K X F V : Type} [Group K] [Group X]
     [Field F] [AddCommGroup V] [Module F V] [Nontrivial V] {p : ℕ} [Fact p.Prime] [CharP F p]
     {ψ : K →* X} (hker : ψ.ker ≤ center K) {θ : K →* (V ≃ₗ[F] V)}
@@ -82,7 +74,7 @@ private theorem commute_map_of_pow_eq_one_of_scalars {K X F V : Type} [Group K] 
     group
   have hzc := hker hzy
   have hzpow : (g * y * g⁻¹ * y⁻¹) ^ p = 1 :=
-    commutator_pow_eq_one_of_commute' (Subgroup.mem_center_iff.mp hzc y).symm hyp
+    commutator_pow_eq_one_of_commute (Subgroup.mem_center_iff.mp hzc y).symm hyp
   obtain ⟨c, hcz⟩ := CFSG.ClassicalGroups.Orthogonal.mem_scalars.mp (hθZ _ hzc)
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   have hpow : ∀ k : ℕ, (θ (g * y * g⁻¹ * y⁻¹) ^ k) v = c ^ k • v := by
@@ -197,8 +189,8 @@ private theorem factorization_two_eq_three_of_eq {N k : ℕ} (hN : N = 2 ^ 3 * k
   have hk0 : k ≠ 0 := by
     rintro rfl
     exact hk (dvd_zero 2)
-  rw [Nat.factorization_mul (by norm_num) hk0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [Nat.factorization_mul (by norm_num) hk0, add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hk]
   rfl
 

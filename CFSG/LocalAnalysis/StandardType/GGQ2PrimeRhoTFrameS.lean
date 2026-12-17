@@ -4,47 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeRhoTKer
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeRhoTFrameCoord
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeRhoTFrameKer
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeRhoTInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.Models CFSG.Assembly CFSG.StandardType CFSG.Fischer
-
-theorem rhoTFrame_rho_of_mem
-    {G : Type} [Group G] {L : Subgroup G} {e : (L ⧸ center L) ≃* T46}
-    {ρ : normalizer (L : Set G) →* Equiv.Perm (Fin 693)} (hρ : RhoTSpec e ρ) {l : G}
-    (hl : l ∈ L) :
-    ρ ⟨l, L.le_normalizer hl⟩ = (e (QuotientGroup.mk ⟨l, hl⟩) : Equiv.Perm (Fin 693)) := by
-  set u := ρ ⟨l, L.le_normalizer hl⟩ with hu
-  set v : Equiv.Perm (Fin 693) := (e (QuotientGroup.mk ⟨l, hl⟩) : Equiv.Perm (Fin 693)) with hv
-  have hcent : v⁻¹ * u ∈ centralizer (T46 : Set (Equiv.Perm (Fin 693))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    obtain ⟨q, hq⟩ := e.surjective ⟨t, ht⟩
-    obtain ⟨l', rfl⟩ := QuotientGroup.mk_surjective q
-    have ht' : (e (QuotientGroup.mk l') : Equiv.Perm (Fin 693)) = t := congrArg Subtype.val hq
-    have hl' : l * (l' : G) * l⁻¹ ∈ L := L.mul_mem (L.mul_mem hl l'.2) (L.inv_mem hl)
-    have h1 := hρ.conj ⟨l, L.le_normalizer hl⟩ l' hl'
-    have h2 : v * (e (QuotientGroup.mk l') : Equiv.Perm (Fin 693)) * v⁻¹ =
-        (e (QuotientGroup.mk (⟨l * l' * l⁻¹, hl'⟩ : L)) : Equiv.Perm (Fin 693)) := by
-      have e1 : (⟨l * (l' : G) * l⁻¹, hl'⟩ : L) = ⟨l, hl⟩ * l' * ⟨l, hl⟩⁻¹ := Subtype.ext rfl
-      rw [e1, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, map_mul, map_mul,
-        map_inv]
-      rfl
-    have h3 : u * t * u⁻¹ = v * t * v⁻¹ := by rw [← ht']; exact h1.trans h2.symm
-    calc t * (v⁻¹ * u) = v⁻¹ * (v * t * v⁻¹) * u := by group
-      _ = v⁻¹ * (u * t * u⁻¹) * u := by rw [h3]
-      _ = v⁻¹ * u * t := by group
-  have hbot : v⁻¹ * u ∈ (⊥ : Subgroup (Equiv.Perm (Fin 693))) := by
-    rw [← CFSG.EvenSmallLie.UnitarySix.YamadaHAut.centralizer_T46]
-    exact hcent
-  exact (inv_mul_eq_one.1 (Subgroup.mem_bot.1 hbot)).symm
-
-private theorem rhoTFrame_mem_zpowers_Bs {G : Type} [Group G] {Bs : Subgroup G} {x : G}
-    (hx : x ∈ Bs) {c : Bs} (hc : (c : G) ∈ zpowers x) : c ∈ zpowers (⟨x, hx⟩ : Bs) := by
-  obtain ⟨t, ht⟩ := Subgroup.mem_zpowers_iff.1 hc
-  exact ⟨t, Subtype.ext (by simpa using ht)⟩
 
 theorem rhoTFrame_exists_s
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
@@ -71,7 +37,7 @@ theorem rhoTFrame_exists_s
     by_cases hσ : σ m = m
     · obtain ⟨l, hlL, hlN, hlc⟩ := rhoTFrame_exists_lift h hσ
       have hT : ρ ⟨l, L.le_normalizer hlL⟩ ∈ piSU.range := by
-        rw [range_piSU, rhoTFrame_rho_of_mem hρ hlL]
+        rw [range_piSU, rhoTInner_rho_of_mem hρ hlL]
         exact (e _).2
       obtain ⟨s, hs⟩ := hT
       exact ⟨s, l, fun _ => ⟨hlL, hlN, hlc, hs⟩⟩
@@ -117,7 +83,7 @@ theorem rhoTFrame_exists_s
       simpa only [map_mul, map_inv] using h1
     have h3 : ρB (φ b * (φ' b)⁻¹) = 1 := by
       rw [map_mul, map_inv, h2, mul_inv_cancel]
-    exact rhoTFrame_mem_zpowers_Bs h.coords.x_mem
+    exact mem_zpowers_subtype h.coords.x_mem
       ((rhoT_eq_one_iff_mem_zpowers h hρ (φ b * (φ' b)⁻¹).2).1 h3)
 
 end CFSG.GGQ2Prime

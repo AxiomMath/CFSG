@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpComp
 import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpPull
 import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpTorus
 public import CFSG.Assembly.LargeEvenDefs
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_single_and_eq_spFixedFactor (hK : Nat.card K = 2) (hζo : IsPrimi
   obtain ⟨hDB, -, hDcard, hxD, -, hJcomp, -⟩ := hpre
   have hx3 : F.tor c ^ 3 = 1 := F.tor_pow_three hζo.pow_eq_one c
   have hT3 : spEnd (F.tor c) ^ 3 = 1 := by
-    rw [← ChoiceTwo.spEnd_pow, hx3, ChoiceTwo.spEnd_one]
+    rw [← WitSpNs.spEnd_pow, hx3, ChoiceTwo.spEnd_one]
   have blocks : SpPrimaryBlocks 2 1 3 (F.tor c) (proj n K (F.tor c)) :=
     F.blocks_tor hK hζo hc
   obtain ⟨h, hh, hLO⟩ := SevSpNs.exists_le_spSupported blocks hLx
@@ -122,7 +123,7 @@ theorem exists_single_and_eq_spFixedFactor (hK : Nat.card K = 2) (hζo : IsPrimi
           rw [Subgroup.mem_centralizer_singleton_iff]
           exact commute_of_commute_mul hK (F.tor_pow_three hζo.pow_eq_one _) hm1 hm2 hg' hgm
         · intro g hg
-          rw [hDeq, mem_centralizer_closure_pair]
+          rw [hDeq, Semidihedral.Principal.FieldFactorOneFixedCore.mem_centralizer_closure_pair_iff]
           constructor
           · have h₁ : spSupported (F.tor (cκ κ)) {phi3 K} ≤
                 Subgroup.centralizer ({F.tor c} : Set (StatedSp n K)) :=

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Transport
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -113,7 +114,7 @@ private theorem exists_conj_of_barImage_eq_of_card_three {L X Y : Subgroup G}
   have hYdvd := not_dvd_index_subgroupOf_of_card_three hYH hYc hcardH
   let P : Sylow 3 ↥(X ⊔ pCoreOf 2 L) := hXsub3.toSylow hXdvd
   let Q : Sylow 3 ↥(X ⊔ pCoreOf 2 L) := hYsub3.toSylow hYdvd
-  obtain ⟨h, hh⟩ := CFSG.BenderSuzuki.External.huppert_I_7_5_sylow_subgroups_conjugate P Q
+  obtain ⟨h, hh⟩ := sylow_eq_map_conj P Q
   have hP : (P : Subgroup ↥(X ⊔ pCoreOf 2 L)) = X.subgroupOf (X ⊔ pCoreOf 2 L) :=
     IsPGroup.toSylow_coe hXsub3 hXdvd
   have hQ : (Q : Subgroup ↥(X ⊔ pCoreOf 2 L)) = Y.subgroupOf (X ⊔ pCoreOf 2 L) :=

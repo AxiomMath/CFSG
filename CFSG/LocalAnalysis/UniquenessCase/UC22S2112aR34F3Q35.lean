@@ -14,6 +14,8 @@ import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Aut
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F3Q35Frame
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F3Q35FrameOrthEven
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F3Q35FrameExc
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -60,7 +62,7 @@ theorem uc22f3q35_card_dvd_of_mem_funSet (hKc : KFunCount) {X : Type} [Group X] 
       CFSG.ClassicalInvolution.RouteD.G2D4.center_modelUniv_g2d4_eq_bot hp2' (Or.inr rfl) n' he
     have hinj : Function.Injective ψ :=
       (MonoidHom.ker_eq_bot_iff ψ).1 (le_bot_iff.1 (hker.trans hZK.le))
-    have hLK := CFSG.Timmesfeld.lieModel_of_center_eq_bot hZK
+    have hLK := ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZK
       (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero .trialityD4 n' p' e hp' hfund hadm').2
     have hX' : LieModel X .trialityD4 n' p' e :=
       LieModel.of_mulEquiv (MulEquiv.ofBijective ψ ⟨hinj, hsurj⟩) hLK
@@ -114,7 +116,7 @@ theorem s21_12aFR34F3Q35_of_kFacts {D : Data G} {Ch : Choice2011 G}
   obtain ⟨hpσ, hMs⟩ := uc22s2112r34_sig_of_le_pRank hσ hL hp hp2 h4
   have hBN : c.B0 ≤ normalizer (L : Set G) :=
     h5 hH { c with B := c.B0, hB := c.hB0, hle := le_rfl } L hL
-  obtain ⟨r, hr, hr5, hrd⟩ := CFSG.exists_prime_five_le_dvd_two_pow_sub_one
+  obtain ⟨r, hr, hr5, hrd⟩ := uc22p22c_exists_prime_ge_five
     (uc22p20g_hn3_of uc22p20g_excFacts D Ch h207 hH c)
   have hrB : r ∈ piSet c.B0 := by
     rw [c.hpi]
@@ -158,7 +160,7 @@ theorem s21_12aFR34F3Q35_of_kFacts {D : Data G} {Ch : Choice2011 G}
   obtain ⟨P, ψ, hψ, hperm⟩ := uc22s2112r34_exists_innerHom_permutes hZ (hRB.trans hBN)
     (fun x hx => uc22s2112r34_inner_of_mem hKF1 hKF7 hH c hL hp hp2 hadm hX hA1 hRee hpσ hMs hpN
       hBN hfaith hr hr5 hrg hrN hRB hRr hx)
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT
   have hinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro x hx

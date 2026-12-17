@@ -24,20 +24,6 @@ theorem genProp_of_mulEquiv {J J' : Type} [Group J] [Group J'] (e : J ≃* J') (
   rw [GenLocBasic.gammaAct_map_equiv e α α' hc, h A α hA,
     Subgroup.map_top_of_surjective _ e.surjective]
 
-theorem gammaAct_eq_top_of_conj {J : Type} [Group J] {A : Type} [Group A] (α : A →* MulAut J)
-    (β : MulAut J) (h : gammaAct ((MulAut.conj β).toMonoidHom.comp α) = ⊤) : gammaAct α = ⊤ := by
-  let α' : A →* MulAut J := (MulAut.conj β).toMonoidHom.comp α
-  have hc : ∀ a x, α' a (β x) = β (α a x) := by
-    intro a x
-    change (β * α a * β⁻¹) (β x) = β (α a x)
-    simp
-  have h2 := GenLocBasic.gammaAct_map_equiv (β : J ≃* J) α α' hc
-  have h4 : (gammaAct α).map (β : J ≃* J).toMonoidHom = ⊤ := h2.symm.trans h
-  have h5 := Subgroup.comap_map_eq_self_of_injective (f := (β : J ≃* J).toMonoidHom)
-    (β : J ≃* J).injective (gammaAct α)
-  rw [h4, Subgroup.comap_top] at h5
-  exact h5.symm
-
 end GenLocL3Lin
 
 section L32
@@ -84,7 +70,7 @@ section PSL3
 theorem genProp_psl3_lin
     {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h11 : 11 ≤ p ^ f) (hJ : LieModel J .PSL 3 p f) : GenProp J := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hJ
   let ψ : J ≃* LinearFlag.projectiveSL 3 F :=
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL

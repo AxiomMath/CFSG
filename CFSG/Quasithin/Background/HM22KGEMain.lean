@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.HM22Recog
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGFacts26
 public import CFSG.Quasithin.Background.HM22InvConj
 public import CFSG.Quasithin.Background.HM22KGEData
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +22,7 @@ theorem exists_involution_of_conj {K : Type} [Group K] (hZ : Nat.card ↥(Subgro
     {α : MulAut K} (hα2 : α * α = 1) (hα1 : α ≠ 1) {k₁ : K} (hk₁ : α = MulAut.conj k₁) :
     orderOf (k₁ ^ 3) = 2 ∧ α = MulAut.conj (k₁ ^ 3) := by
   have hc2 : k₁ ^ 2 ∈ Subgroup.center K := by
-    rw [← ker_conj_eq_center, MonoidHom.mem_ker, map_pow, ← hk₁, pow_two, hα2]
+    rw [← conj_ker_eq_center, MonoidHom.mem_ker, map_pow, ← hk₁, pow_two, hα2]
   have h3 : (k₁ ^ 2) ^ 3 = 1 := by
     have := pow_card_eq_one' (G := ↥(Subgroup.center K)) (x := ⟨k₁ ^ 2, hc2⟩)
     rw [hZ] at this
@@ -156,12 +159,12 @@ theorem factM22Twelve12626_holds :
   let e₁ : ↥K ≃* ↥σ.range := MonoidHom.ofInjective hσ
   have he₁ : ∀ k : ↥K, ((e₁ k : ↥σ.range) : MulAut W) = ρ k := fun _ => rfl
   have hL : IsHat ↥σ.range (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    isHat_of_mulEquiv' e₁ hK
+    H12Pf.isHat_of_mulEquiv e₁ hK
   obtain ⟨f₀⟩ := HM22.nonempty_mulEquiv_hatM22Γ₀ hK
   set f : ↥H12Cert.G ≃* ↥K := hatEquivG'.symm.trans f₀
   set z₁ : ↥K := (f zGU)⁻¹ with hz₁def
   have hz₁c : z₁ ∈ Subgroup.center ↥K :=
-    Subgroup.inv_mem _ (mem_center_of_mulEquiv f zGU_mem_center)
+    Subgroup.inv_mem _ (mem_center_map f zGU_mem_center)
   have hz₁1 : z₁ ≠ 1 := by
     intro h
     apply zGU_ne_one
@@ -173,7 +176,7 @@ theorem factM22Twelve12626_holds :
     rw [hK.2.1] at this
     exact congrArg Subtype.val this
   set zL : ↥σ.range := e₁ z₁
-  have hzLc : zL ∈ Subgroup.center ↥σ.range := mem_center_of_mulEquiv e₁ hz₁c
+  have hzLc : zL ∈ Subgroup.center ↥σ.range := mem_center_map e₁ hz₁c
   set zW : MulAut W := (zL : MulAut W) with hzWdef
   have hzW : zW = ρ z₁ := rfl
   have hz3 : ∀ w, zW (zW (zW w)) = w := fun w => by
@@ -373,7 +376,7 @@ theorem factM22Twelve12626_holds :
     have hfaith := faithful_kerSum hW2 hL hzLc hU
     set eU := autSubEquivOfFaithful hLU hfaith
     have hLU' : IsHat ↥(autSub σ.range U) (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-      isHat_of_mulEquiv' eU hL
+      H12Pf.isHat_of_mulEquiv eU hL
     have hV : ∀ v : ↥U, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hW2 v)
     obtain ⟨ψ, θ, hψθ⟩ := exists_model_of_isHat hV hU12 hLU'
     let σU : ↥K →* MulAut ↥U := (autSub σ.range U).subtype.comp (eU.toMonoidHom.comp e₁.toMonoidHom)

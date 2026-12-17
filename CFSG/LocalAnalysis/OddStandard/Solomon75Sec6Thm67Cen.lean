@@ -5,6 +5,15 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Restrict
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Lemma51B
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracPiece
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6CtrlDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Recognition.McLASInvolutions
 
 public section
 
@@ -46,7 +55,7 @@ private theorem t67Facts_of
     · exact Sec6L51B.isDoubleCoverOfAlt_centralizer_McL e c hc
     · exact Sec6L51B.isDoubleCoverOfAlt_centralizer_Ly e c hc
   · rcases h with ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
-    · exact Sec6L51B.isConj_of_equiv_McL e a b ha hb
+    · exact Sec6Gen45.isConj_of_equiv_McL e a b ha hb
     · exact Sec6L51B.isConj_of_equiv_Ly e a b ha hb
   · rcases h with ⟨-, he⟩ | ⟨-, he⟩
     · exact hgenM Q he
@@ -57,35 +66,12 @@ section Thm67
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {t : X}
 
 omit [Finite X] in
-private theorem t67_isPCompIn {H L : Subgroup X} (h : Sec6KComp X n H L) : IsPCompIn 2 H L := by
-  rcases h with ⟨⟨u, hu⟩, -⟩ | ⟨hM, -⟩
-  · exact hu.2.2.1
-  · exact hM.1
-
-omit [Finite X] in
 private theorem t67_le_of_sec6KComp {H L : Subgroup X} (h : Sec6KComp X n H L) : L ≤ H :=
-  (t67_isPCompIn h).1
-
-private theorem t67_twoGenQuasi {H L : Subgroup X} (h : Sec6KComp X n H L) : IsTwoGenQuasi ↥L :=
-  (isTwoGenQuasi_subgroupOf_iff (t67_isPCompIn h).1).1
-    (isPComponent_two_iff.1 (t67_isPCompIn h).2).2
+  (ctl_isPCompIn h).1
 
 private theorem t67_subnormal {H L : Subgroup X} (h : Sec6KComp X n H L) :
     (L.subgroupOf H).IsSubnormal :=
-  (isPComponent_two_iff.1 (t67_isPCompIn h).2).1
-
-omit [Finite X] in
-private theorem t67_le_K {H L : Subgroup X} (h : Sec6KComp X n H L) : L ≤ Sec6K X n H :=
-  le_sSup (s := {L | Sec6KComp X n H L}) h
-
-omit [Finite X] in
-private theorem t67_le_M {H M : Subgroup X} (h : Sec6MComp X n H M) : M ≤ Sec6M X n H :=
-  le_sSup (s := {M | Sec6MComp X n H M}) h
-
-omit [Finite X] in
-private theorem t67_le_A {H A : Subgroup X} (h : Sec5Comp X n H A) : A ≤ K0 X n H := by
-  rw [K0_eq_sSup_sec5Comp]
-  exact le_sSup (s := {A | Sec5Comp X n H A}) h
+  (isPComponent_two_iff.1 (ctl_isPCompIn h).2).1
 
 omit [Finite X] in
 private theorem t67_A_le_K (H : Subgroup X) : K0 X n H ≤ Sec6K X n H := by
@@ -99,33 +85,10 @@ private theorem t67_mem_centralizer_iff {H : Subgroup X} {z : X} :
   exact ⟨fun h a ha => mem_centralizer_singleton_iff.2 (h a ha),
     fun h a ha => mem_centralizer_singleton_iff.1 (h ha)⟩
 
-private theorem t67_comm_mem {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
-    (hJ : IsPCompIn 2 H J) (hne : M ≠ J) {m j : X} (hm : m ∈ M) (hj : j ∈ J) :
-    ⁅m, j⁆ ∈ pPrimeCoreOf 2 M := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hne' : M.subgroupOf H ≠ J.subgroupOf H := by
-    intro h
-    apply hne
-    rw [Subgroup.subgroupOf_inj, inf_of_le_left hM.1, inf_of_le_left hJ.1] at h
-    exact h
-  obtain ⟨-, -, hcore, -⟩ :=
-    (distinct_p_components_core_commutation 2 Nat.prime_two _ _ hM.2 hJ.2).2 hne'
-  have hc : ⁅(⟨m, hM.1 hm⟩ : ↥H), (⟨j, hJ.1 hj⟩ : ↥H)⁆ ∈
-      (pPrimeCore 2 ↥(M.subgroupOf H)).map (M.subgroupOf H).subtype :=
-    (hcore.trans inf_le_left) (Subgroup.commutator_mem_commutator hm hj)
-  obtain ⟨y, hy, hyeq⟩ := hc
-  let e : ↥(M.subgroupOf H) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hM.1
-  have hey : e y ∈ pPrimeCore 2 ↥M := by
-    rw [← pPrimeCore_map_iso 2 e]
-    exact ⟨y, hy, rfl⟩
-  refine ⟨e y, hey, ?_⟩
-  change ((y : ↥H) : X) = ⁅m, j⁆
-  exact congrArg Subtype.val hyeq
-
 private theorem t67_commute {H M J : Subgroup X} (hM : IsPCompIn 2 H M) (hJ : IsPCompIn 2 H J)
     (hne : M ≠ J) (hO : pPrimeCoreOf 2 M = ⊥) {m j : X} (hm : m ∈ M) (hj : j ∈ J) :
     m * j = j * m := by
-  have h := t67_comm_mem hM hJ hne hm hj
+  have h := ctl_commutatorElement_mem hM hJ hne hm hj
   rw [hO, mem_bot] at h
   exact commutatorElement_eq_one_iff_mul_comm.1 h
 
@@ -134,18 +97,9 @@ private theorem t67_le_centralizer {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
     J ≤ centralizer (M : Set X) :=
   fun _ hj => mem_centralizer_iff.2 fun _ hm => t67_commute hM hJ hne hO hm hj
 
-omit [Finite X] in
-private theorem t67_subnormal_mono {L D D' : Subgroup X} (hDD' : D ≤ D')
-    (h : (L.subgroupOf D').IsSubnormal) : (L.subgroupOf D).IsSubnormal := by
-  have h1 : L.subgroupOf D = (L.subgroupOf D').comap (Subgroup.inclusion hDD') := by
-    ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.coe_inclusion]
-  rw [h1]
-  exact h.comap _
-
 private theorem t67_odd_eq_bot {H L : Subgroup X} (h : Sec6KComp X n H L)
     (hO : oddCoreOf H = ⊥) : pPrimeCoreOf 2 L = ⊥ :=
-  le_bot_iff.1 (hO ▸ pPrimeCoreOf_le_oddCoreOf (t67_isPCompIn h).1 (t67_subnormal h))
+  le_bot_iff.1 (hO ▸ pPrimeCoreOf_le_oddCoreOf (ctl_isPCompIn h).1 (t67_subnormal h))
 
 private theorem t67_oTwo_eq {L : Subgroup X} (hq : IsTwoGenQuasi ↥L) : oTwoPrimeOf L = L :=
   oTwoPrimeOf_eq_self_of_primeResidual hq.1
@@ -155,10 +109,6 @@ private theorem t67_piece_eq {L : Subgroup X} {y : X} (hq : IsTwoGenQuasi ↥L)
   unfold sec6Piece
   rw [inf_of_le_left hy]
   exact t67_oTwo_eq hq
-
-omit [Finite X] in
-private theorem t67_piece_le {L : Subgroup X} {y : X} : sec6Piece L y ≤ L :=
-  (oTwoPrimeOf_le _).trans inf_le_left
 
 omit [Finite X] in
 private theorem t67_exists_noncomm {L : Subgroup X} (hq : IsTwoGenQuasi ↥L) :
@@ -225,18 +175,15 @@ private theorem t67_not_top_le_cen (hS : Sec6Setting X n t) : ¬ (⊤ : Subgroup
   rw [hct, orderOf_one] at h2
   exact absurd h2 (by norm_num)
 
-omit [Finite X] in
-private theorem t67_zStar_le (H : Subgroup X) : zStar H ≤ H := inf_le_left
-
 private theorem t67_oddL (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) {L : Subgroup X}
     (hL : Sec6KComp X n (cen t) L) : pPrimeCoreOf 2 L = ⊥ :=
-  le_bot_iff.1 (hodd ▸ pPrimeCoreOf_le_oddCoreOf (t67_le_K hL)
-    (t67_subnormal_mono (t67_K_le (cen t)) (t67_subnormal hL)))
+  le_bot_iff.1 (hodd ▸ pPrimeCoreOf_le_oddCoreOf (restr_le_sec6K hL)
+    (isSubnormal_subgroupOf_mono (t67_K_le (cen t)) (t67_subnormal hL)))
 
 private theorem t67_Kt_cen (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) {L L' : Subgroup X}
     (hL : Sec6KComp X n (cen t) L) (hL' : Sec6KComp X n (cen t) L') (hne : L ≠ L') :
     L' ≤ centralizer (L : Set X) :=
-  t67_le_centralizer (t67_isPCompIn hL) (t67_isPCompIn hL') hne (t67_oddL hodd hL)
+  t67_le_centralizer (ctl_isPCompIn hL) (ctl_isPCompIn hL') hne (t67_oddL hodd hL)
 
 private theorem t67_Mt_le_cen_At (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) :
     Sec6M X n (cen t) ≤ centralizer (K0 X n (cen t) : Set X) := by
@@ -253,7 +200,7 @@ private theorem t67_oddA (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) :
     pPrimeCoreOf 2 (K0 X n (cen t)) = ⊥ := by
   have h : oddCoreOf (K0 X n (cen t)) ≤ oddCoreOf (Sec6K X n (cen t)) :=
     le_oddCoreOf_of_normalized ((oddCoreOf_le _).trans (t67_A_le_K _))
-      ((t67_K_le _).trans ((K0_cen_normal n t).trans (normalizer_le_normalizer_pPrimeCoreOf _)))
+      ((t67_K_le _).trans ((K0_cen_normal n t).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)))
       (odd_card_oddCoreOf _)
   rw [hodd] at h
   exact le_bot_iff.1 h
@@ -275,17 +222,13 @@ private theorem t67_zStar_le_Q (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X 
   intro z hz
   have hzc := t67_zStar_le_cen hT hodd hz
   refine mem_inf.2 ⟨?_, mem_QOf_iff.2 ⟨centralizer_le_normalizer _ hzc, fun k hk => ?_⟩⟩
-  · exact ((t67_zStar_le _).trans ((t67_A_le_K _).trans (t67_K_le _))) hz
+  · exact ((Sec6Fus.zStar_le _).trans ((t67_A_le_K _).trans (t67_K_le _))) hz
   · rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_iff.1 hzc k hk)]
     exact one_mem _
 
 private theorem t67_base_le_MQ (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) :
     Sec6Base X n t ≤ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) :=
   sup_le le_sup_left (le_sup_of_le_right (t67_zStar_le_Q hT hodd))
-
-omit [Finite X] in
-private theorem t67_base_le_K : Sec6Base X n t ≤ Sec6K X n (cen t) :=
-  sup_le (t67_M_le_K _) ((t67_zStar_le _).trans (t67_A_le_K _))
 
 private theorem t67_base_le_cen_A (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) :
     Sec6Base X n t ≤ centralizer (K0 X n (cen t) : Set X) := by
@@ -295,7 +238,7 @@ private theorem t67_base_le_cen_A (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K
 
 private theorem t67_oddK_le (x : X) : oddCoreOf (Sec6K X n (cen x)) ≤ oddCoreOf (cen x) :=
   le_oddCoreOf_of_normalized ((oddCoreOf_le _).trans (t67_K_le _))
-    ((Sec6K_cen_normal n x).trans (normalizer_le_normalizer_pPrimeCoreOf _))
+    ((Sec6K_cen_normal n x).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _))
     (odd_card_oddCoreOf _)
 
 private theorem t67_K_le_of_Q (h61 : Sec6L61 X n t) {z : X} (hzQ : z ∈ Sec6Q X n (cen t))
@@ -321,20 +264,6 @@ private theorem t67_VE_le {E W : Subgroup X}
   iSup_le fun y => iSup_le fun hy => iSup_le fun hy2 => h y hy hy2
 
 omit [Finite X] in
-private theorem t67_map_map_symm (φ : X ≃* X) (K : Subgroup X) :
-    (K.map φ.symm.toMonoidHom).map φ.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id X := by ext x; simp
-  rw [this, Subgroup.map_id]
-
-omit [Finite X] in
-private theorem t67_map_symm_map (φ : X ≃* X) (K : Subgroup X) :
-    (K.map φ.toMonoidHom).map φ.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id X := by ext x; simp
-  rw [this, Subgroup.map_id]
-
-omit [Finite X] in
 private theorem t67VE_map_le (φ : X ≃* X) (E : Subgroup X) :
     (t67VE n E).map φ.toMonoidHom ≤ t67VE n (E.map φ.toMonoidHom) := by
   unfold t67VE
@@ -351,48 +280,19 @@ private theorem t67VE_map (φ : X ≃* X) (E : Subgroup X) :
   refine le_antisymm (t67VE_map_le φ E) ?_
   have h := Subgroup.map_mono (f := φ.toMonoidHom)
       (t67VE_map_le (n := n) φ.symm (E.map φ.toMonoidHom))
-  rwa [t67_map_map_symm, t67_map_symm_map] at h
+  rwa [map_map_symm_self, map_symm_map_mulEquiv] at h
 
 omit [Finite X] in
 private theorem t67_le_normalizer_of_VE {E V H : Subgroup X} (hH : H ≤ normalizer (E : Set X))
     (hE : t67VE n E = V) : H ≤ normalizer (V : Set X) := by
   intro g hg
-  apply mem_normalizer_of_map_conj_eq
+  apply Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
   rw [← hE, t67VE_map, map_conj_eq_of_mem_normalizer (hH hg)]
-
-omit [Finite X] in
-private theorem t67_normalizer_le_normalizer_Z (K : Subgroup X) :
-    normalizer (K : Set X) ≤ normalizer ((K ⊓ centralizer (K : Set X) : Subgroup X) : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff] at hg ⊢
-  intro h
-  rw [mem_inf, mem_inf, ← hg h]
-  refine and_congr_right fun _ => ?_
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hc k hk
-    have hk' : g⁻¹ * k * g ∈ K :=
-      (hg (g⁻¹ * k * g)).2 (by rwa [show g * (g⁻¹ * k * g) * g⁻¹ = k by group])
-    have := hc _ hk'
-    calc k * (g * h * g⁻¹) = g * ((g⁻¹ * k * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * k * g)) * g⁻¹ := by rw [this]
-      _ = g * h * g⁻¹ * k := by group
-  · intro hc k hk
-    have hk' : g * k * g⁻¹ ∈ K := (hg k).1 hk
-    have := hc _ hk'
-    have e1 : k * h = g⁻¹ * ((g * k * g⁻¹) * (g * h * g⁻¹)) * g := by group
-    have e2 : h * k = g⁻¹ * ((g * h * g⁻¹) * (g * k * g⁻¹)) * g := by group
-    rw [e1, e2, this]
-
-omit [Finite X] in
-private theorem t67_pPrimeCore_eq_bot {L : Subgroup X} (h : pPrimeCoreOf 2 L = ⊥) :
-    pPrimeCore 2 ↥L = ⊥ :=
-  (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).1 h
 
 omit [Finite X] in
 private theorem t67_quotEquiv {L : Subgroup X} (h : pPrimeCoreOf 2 L = ⊥) :
     Nonempty (↥L ⧸ pPrimeCore 2 ↥L ≃* ↥L) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq (t67_pPrimeCore_eq_bot h)).trans QuotientGroup.quotientBot⟩
+  ⟨(QuotientGroup.quotientMulEquivOfEq (Th2.P72c.pPrimeCore_eq_bot_of_pPrimeCoreOf_eq_bot h)).trans QuotientGroup.quotientBot⟩
 
 omit [Finite X] in
 private theorem t67_type_M {H M : Subgroup X} (hM : Sec6MComp X n H M)
@@ -404,16 +304,7 @@ omit [Finite X] in
 private theorem t67_dc_A {H A : Subgroup X} (hA : Sec5Comp X n H A) (hO : pPrimeCoreOf 2 A = ⊥) :
     IsDoubleCoverOfAlt ↥A n := by
   obtain ⟨e⟩ := t67_quotEquiv hO
-  exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr e hA.2
-
-private theorem t67_card_dc {K : Type} [Group K] [Finite K] {m : ℕ} (hm : 2 ≤ m)
-    (h : IsDoubleCoverOfAlt K m) : Nat.card K = m.factorial := by
-  obtain ⟨-, hc, ⟨e⟩⟩ := h
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center K)
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin, hc] at h1
-  rw [h1]
-  exact Nat.div_mul_cancel (Nat.dvd_factorial (by norm_num) hm)
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e hA.2
 
 private theorem t67_two_le (hT : Sec6T67Facts n) : 2 ≤ n := by
   rcases hT.deg with rfl | rfl <;> norm_num
@@ -439,7 +330,7 @@ private theorem t67_center_eq_bot (hT : Sec6T67Facts n) {Q : Type} [Group Q] (hQ
 private theorem t67_Z_eq_bot (hT : Sec6T67Facts n) {H M : Subgroup X} (hM : Sec6MComp X n H M)
     (hO : pPrimeCoreOf 2 M = ⊥) : M ⊓ centralizer (M : Set X) = ⊥ := by
   have hty := t67_type_M hM hO
-  obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (t67_twoGenQuasi (Or.inr hM))
+  obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (cn_isTwoGenQuasi (Or.inr hM))
   have hc := t67_center_eq_bot hT hty ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
   refine le_bot_iff.1 fun x hx => ?_
   have hxc : (⟨x, hx.1⟩ : ↥M) ∈ center ↥M := mem_center_iff.2 fun g =>
@@ -477,11 +368,6 @@ private theorem t67_sq_of_decomp {L : Subgroup X} (hZ : L ⊓ centralizer (L : S
   exact h2
 
 omit [Finite X] in
-private theorem t67_sq_eq_one {y : X} (hy2 : orderOf y = 2) : y ^ 2 = 1 := by
-  rw [← hy2]
-  exact pow_orderOf_eq_one y
-
-omit [Finite X] in
 private theorem t67_map_cen_le {M : Subgroup X} {w : X} (hw : w ∈ M) :
     (centralizer ({⟨w, hw⟩} : Set ↥M)).map M.subtype ≤ M ⊓ cen w := by
   rintro _ ⟨y, hy, rfl⟩
@@ -497,11 +383,11 @@ private theorem t67_piece_inv (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n
   have hZ := t67_Z_eq_bot hT hM hO
   have hty := t67_type_M hM hO
   obtain ⟨m, hm, d, hd, hmd⟩ := t67_decomp hodd (Or.inr hM) hy
-  have hm2 := t67_sq_of_decomp hZ hm hd hmd (t67_sq_eq_one hy2)
+  have hm2 := t67_sq_of_decomp hZ hm hd hmd (Sec6Fus.sq_eq_one_of_orderOf hy2)
   obtain ⟨w, hwM, hw2, hkey⟩ : ∃ w ∈ M, orderOf w = 2 ∧ ∀ u ∈ M, u * w = w * u → u * y = y * u := by
     by_cases hm1 : m = 1
     · obtain ⟨w, hwM, hw2⟩ :=
-        Sec6L51B.exists_involution_of_isTwoGenQuasi (t67_twoGenQuasi (Or.inr hM))
+        ctl_exists_involution (cn_isTwoGenQuasi (Or.inr hM))
       refine ⟨w, hwM, hw2, fun u hu _ => ?_⟩
       rw [← hmd, hm1, one_mul]
       exact mem_centralizer_iff.1 hd u hu
@@ -537,7 +423,7 @@ private theorem t67_piece_inv (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n
   have hpiece : ∀ z ∈ M, z * w = w * z → z ^ 2 = 1 → z ∈ sec6Piece M y := fun z hz hzw hz2 =>
     mem_oTwoPrimeOf ⟨hz, mem_centralizer_singleton_iff.2 (hkey z hz hzw)⟩ 1 (by simpa using hz2)
   refine ⟨w, (u : ↥M), hwM, (u : ↥M).2, hw2, orderOf_eq_prime hu2' hu1, hne, huc'.symm,
-    hpiece w hwM rfl (t67_sq_eq_one hw2), hpiece _ (u : ↥M).2 huc' hu2'⟩
+    hpiece w hwM rfl (Sec6Fus.sq_eq_one_of_orderOf hw2), hpiece _ (u : ↥M).2 huc' hu2'⟩
 
 omit [Finite X] in
 private theorem t67_cenM_dc (hT : Sec6T67Facts n) {H M : Subgroup X} (hM : Sec6MComp X n H M)
@@ -549,7 +435,7 @@ private theorem t67_cenM_dc (hT : Sec6T67Facts n) {H M : Subgroup X} (hM : Sec6M
     rintro x ⟨hxM, hxw⟩
     exact ⟨⟨x, hxM⟩, mem_centralizer_singleton_iff.2
       (Subtype.ext (mem_centralizer_singleton_iff.1 hxw)), rfl⟩
-  exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
     ((Subgroup.equivMapOfInjective _ M.subtype M.subtype_injective).trans
       (MulEquiv.subgroupCongr heq)) hdc
 
@@ -558,12 +444,12 @@ private theorem t67_cenM_le_K (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
     {w : X} (hwM : w ∈ M) (hw2 : orderOf w = 2) : M ⊓ cen w ≤ Sec6K X n (cen w) := by
   have hO := t67_oddL hodd (Or.inr hM)
   have hdc := t67_cenM_dc hT hM hO hwM hw2
-  have hpr := primeResidual_two_eq_top_of_isDoubleCoverOfAlt (t67_four_le hT) hdc
+  have hpr := bc_primeResidual_top (t67_four_le hT) hdc
   have hpc : sec6Piece M w = M ⊓ cen w := oTwoPrimeOf_eq_self_of_primeResidual hpr
-  have hwMQ : w ∈ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) := Subgroup.mem_sup_left (t67_le_M hM hwM)
+  have hwMQ : w ∈ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) := Subgroup.mem_sup_left (restr_le_sec6M hM hwM)
   obtain ⟨F, hF, hPF⟩ := hC.land w hwMQ hw2 M (Or.inr hM)
   rw [← hpc]
-  exact hPF.trans (t67_le_K hF)
+  exact hPF.trans (restr_le_sec6K hF)
 
 private theorem t67_gen (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
     (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) {M : Subgroup X} (hM : Sec6MComp X n (cen t) M)
@@ -579,11 +465,6 @@ private theorem t67_gen (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
   rw [← hmap]
   exact sup_le_sup ((t67_map_cen_le hw).trans (t67_cenM_le_K hT hC hodd hM hw hw2))
     ((t67_map_cen_le hw').trans (t67_cenM_le_K hT hC hodd hM hw' hw2'))
-
-omit [Finite X] in
-private theorem t67_le_V {w : X} (hwM : w ∈ Sec6M X n (cen t)) (hw2 : orderOf w = 2) :
-    Sec6K X n (cen w) ≤ sec6V X n t :=
-  le_iSup_of_le w (le_iSup_of_le hwM (le_iSup_of_le hw2 le_rfl))
 
 private theorem t67_inf_AM (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥)
     {A M : Subgroup X} (hA : Sec5Comp X n (cen t) A) (hM : Sec6MComp X n (cen t) M) :
@@ -603,7 +484,7 @@ private theorem t67_center_inv (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) {A :
   have hdc := t67_dc_A hA (t67_oddL hodd (Or.inl hA))
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥A)) 2 (by rw [hdc.2.1])
   refine ⟨((x : ↥A) : X), (x : ↥A).2, by rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx], ?_⟩
-  have hzAt : ((x : ↥A) : X) ∈ K0 X n (cen t) := t67_le_A hA (x : ↥A).2
+  have hzAt : ((x : ↥A) : X) ∈ K0 X n (cen t) := sca_le_K0 hA (x : ↥A).2
   have hcomm : K0 X n (cen t) ≤ cen ((x : ↥A) : X) := by
     rw [K0_eq_sSup_sec5Comp]
     refine sSup_le fun A' hA' => ?_
@@ -617,7 +498,7 @@ private theorem t67_center_inv (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) {A :
         (mem_centralizer_iff.1 (t67_Kt_cen hodd (Or.inl hA) (Or.inl hA') (Ne.symm h) hk) _
           (x : ↥A).2).symm
   refine Subgroup.mem_inf.2 ⟨hzAt, Subgroup.le_normalizer hzAt,
-    normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer hzAt), fun k hk => ?_⟩
+    RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (Subgroup.le_normalizer hzAt), fun k hk => ?_⟩
   rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_singleton_iff.1 (hcomm hk))]
   exact one_mem _
 
@@ -627,12 +508,12 @@ private theorem t67_le_M_of_cent (hK : Sec6Lemma51 X n) {y w : X} {F : Subgroup 
   have hwc : w ∈ centralizer (F : Set X) := t67_mem_centralizer_iff.2 hFw
   have hgL : w ∈ centralizerSection F (pPrimeCoreOf 2 F) := by
     refine ⟨centralizer_le_normalizer _ hwc,
-      normalizer_le_normalizer_pPrimeCoreOf _ (centralizer_le_normalizer _ hwc), fun k hk => ?_⟩
+      RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (centralizer_le_normalizer _ hwc), fun k hk => ?_⟩
     rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_singleton_iff.1 (hFw hk))]
     exact one_mem _
-  have hres := sec6MComp_restrict hF (t67_sq_eq_one hw2) hgL
-  rw [inf_of_le_left hFw, t67_oTwo_eq (t67_twoGenQuasi (Or.inr hF))] at hres
-  exact (t67_le_M hres).trans (hK.sub w hw2 _ inf_le_right).2
+  have hres := sec6MComp_restrict hF (Sec6Fus.sq_eq_one_of_orderOf hw2) hgL
+  rw [inf_of_le_left hFw, t67_oTwo_eq (cn_isTwoGenQuasi (Or.inr hF))] at hres
+  exact (restr_le_sec6M hres).trans (hK.sub w hw2 _ inf_le_right).2
 
 private theorem t67_pump_inf (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥)
     (ht2 : orderOf t = 2) {y : X} {F A : Subgroup X} (hF : Sec6MComp X n (cen y) F)
@@ -670,7 +551,7 @@ private theorem t67_pump_inf (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n 
           _ = f * t * a := h
           _ = f * (t * a) := by group
       exact mul_left_cancel this
-  have ht2' : t * t = 1 := by rw [← sq]; exact t67_sq_eq_one ht2
+  have ht2' : t * t = 1 := by rw [← sq]; exact Sec6Fus.sq_eq_one_of_orderOf ht2
   have hff : f * f ∈ F ⊓ centralizer (F : Set X) := by
     refine Subgroup.mem_inf.2 ⟨mul_mem hf hf, ?_⟩
     have hcc : (f * t) * (f * t) ∈ centralizer (F : Set X) :=
@@ -693,9 +574,9 @@ private theorem t67_pump_inf (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n 
     exact one_mem _
   have hf2 : orderOf f = 2 := orderOf_eq_prime (by rw [sq]; exact hff) hf1
   have hcard1 : Nat.card ↥(F ⊓ cen f) = n.factorial :=
-    t67_card_dc (t67_two_le hT) (t67_cenM_dc hT hF hOF hf hf2)
+    natCard_eq_factorial_of_isDoubleCoverOfAlt (t67_two_le hT) (t67_cenM_dc hT hF hOF hf hf2)
   have hcard2 : Nat.card ↥A = n.factorial :=
-    t67_card_dc (t67_two_le hT) (t67_dc_A hA (t67_oddL hodd (Or.inl hA)))
+    natCard_eq_factorial_of_isDoubleCoverOfAlt (t67_two_le hT) (t67_dc_A hA (t67_oddL hodd (Or.inl hA)))
   have hAle : A ≤ F ⊓ cen t := le_inf hAF (t67_le_of_sec6KComp (Or.inl hA))
   refine (Subgroup.eq_of_le_of_card_ge hAle ?_).symm
   rw [heq, hcard1, hcard2]
@@ -708,7 +589,7 @@ private theorem t67_no_pump (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK :
     (hnc : ¬ CentModOdd F t) {f : X} (hf : f ∈ F) (hcf : CentModOdd F (f * t)) : False := by
   have hOy : oddCoreOf (cen y) = ⊥ := h65 y hy hy2
   have hOF : pPrimeCoreOf 2 F = ⊥ := t67_odd_eq_bot (Or.inr hFM) hOy
-  have hyK : y ∈ Sec6K X n (cen t) := t67_base_le_K hy
+  have hyK : y ∈ Sec6K X n (cen t) := ec_base_le_K hy
   have hyMQ := t67_base_le_MQ hT hodd hy
   have hyA : K0 X n (cen t) ≤ cen y := t67_mem_centralizer_iff.1 (t67_base_le_cen_A hT hodd hy)
   have hFy : F ≤ cen y := t67_le_of_sec6KComp (Or.inr hFM)
@@ -726,12 +607,12 @@ private theorem t67_no_pump (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK :
         (hKw.trans (t67_K_le _)))
   have hcomm : ∀ F' : Subgroup X, Sec6KComp X n (cen y) F' → F' ≠ F → ∀ w ∈ F', F ≤ cen w :=
     fun F' hF' hne w hw a ha => mem_centralizer_singleton_iff.2
-      ((mem_centralizer_iff.1 (t67_le_centralizer (t67_isPCompIn hF') (t67_isPCompIn (Or.inr hFM))
+      ((mem_centralizer_iff.1 (t67_le_centralizer (ctl_isPCompIn hF') (ctl_isPCompIn (Or.inr hFM))
         hne (t67_odd_eq_bot hF' hOy) ha) w hw).symm)
   rcases hL with hLA | hLM
   ·
-    have hLy : L ≤ cen y := (t67_le_A hLA).trans hyA
-    have hpL : sec6Piece L y = L := t67_piece_eq (t67_twoGenQuasi (Or.inl hLA)) hLy
+    have hLy : L ≤ cen y := (sca_le_K0 hLA).trans hyA
+    have hpL : sec6Piece L y = L := t67_piece_eq (cn_isTwoGenQuasi (Or.inl hLA)) hLy
     have hLF : L ≤ F := hpL ▸ hPL
     have hFt := t67_pump_inf hT hodd hS.choice.inv hFM hOF hnc hf hcf hLA hLF
     obtain ⟨M, hM⟩ := hS.choice.hasM
@@ -745,11 +626,11 @@ private theorem t67_no_pump (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK :
       rw [t67_inf_AM hT hodd hLA hM, mem_bot] at h1
       rw [h1, orderOf_one] at hw2
       exact absurd hw2 (by norm_num)
-    · exact finM w hw2 (t67_le_M hM hwM) (hcomm F'' hF'' hFF w (hPF'' hwP))
+    · exact finM w hw2 (restr_le_sec6M hM hwM) (hcomm F'' hF'' hFF w (hPF'' hwP))
   · by_cases hA : ∃ A, Sec5Comp X n (cen t) A
     · obtain ⟨A, hA⟩ := hA
-      have hAy : A ≤ cen y := (t67_le_A hA).trans hyA
-      have hpA : sec6Piece A y = A := t67_piece_eq (t67_twoGenQuasi (Or.inl hA)) hAy
+      have hAy : A ≤ cen y := (sca_le_K0 hA).trans hyA
+      have hpA : sec6Piece A y = A := t67_piece_eq (cn_isTwoGenQuasi (Or.inl hA)) hAy
       obtain ⟨F', hF', hPF'⟩ := hC.land y hyMQ hy2 A (Or.inl hA)
       rw [hpA] at hPF'
       by_cases hFF : F' = F
@@ -770,7 +651,7 @@ private theorem t67_no_pump (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK :
       have hyM : y ∈ Sec6M X n (cen t) := by
         have h := hy
         unfold Sec6Base at h
-        rwa [hK0, le_bot_iff.1 (t67_zStar_le ⊥), sup_bot_eq] at h
+        rwa [hK0, le_bot_iff.1 (Sec6Fus.zStar_le ⊥), sup_bot_eq] at h
       exact finM y hy2 hyM hFy
 
 private theorem t67_pu (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK : Sec6Lemma51 X n)
@@ -795,24 +676,15 @@ private theorem t67_K_le_of_pu (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (h
     Sec6K X n (cen y) ≤ Sec6K X n (cen t) := by
   refine sSup_le fun F hF => ?_
   obtain ⟨L, hL, rfl⟩ := t67_pu hT hS hK h61 hC h65 hodd hy hy2 hVy hF
-  exact t67_piece_le.trans (t67_le_K hL)
-
-omit [Finite X] in
-private theorem t67_mem_normalizer_inf {A B : Subgroup X} {g : X}
-    (hA : g ∈ normalizer (A : Set X)) (hB : g ∈ normalizer (B : Set X)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [Subgroup.mem_inf] at hA hB ⊢
-  rw [hA h, hB h]
+  exact sca_piece_le.trans (restr_le_sec6K hL)
 
 private theorem t67_oddN_inf {V : Subgroup X} (hOV : oddCoreOf V = ⊥) :
     oddCoreOf (normalizer (V : Set X)) ⊓ V = ⊥ := by
   have hVN : V ≤ normalizer (V : Set X) := Subgroup.le_normalizer
   have hle : oddCoreOf (normalizer (V : Set X)) ⊓ V ≤ oddCoreOf V := by
-    refine le_oddCoreOf_of_normalized inf_le_right (fun v hv => t67_mem_normalizer_inf ?_
+    refine le_oddCoreOf_of_normalized inf_le_right (fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_
       (Subgroup.le_normalizer hv)) ?_
-    · exact normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer (hVN hv))
+    · exact RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (Subgroup.le_normalizer (hVN hv))
     · exact Odd.of_dvd_nat (odd_card_oddCoreOf _) (Subgroup.card_dvd_of_le inf_le_left)
   rw [hOV] at hle
   exact le_bot_iff.1 hle
@@ -825,7 +697,7 @@ private theorem t67_oddN_le_cen {V : Subgroup X} (hOV : oddCoreOf V = ⊥) :
   have hvN : v ∈ normalizer (V : Set X) := Subgroup.le_normalizer hv
   have hoN : o ∈ normalizer (V : Set X) := oddCoreOf_le _ ho
   have h1 : ⁅o, v⁆ ∈ oddCoreOf (normalizer (V : Set X)) := by
-    have h := (mem_normalizer_iff.1 (normalizer_le_normalizer_pPrimeCoreOf _
+    have h := (mem_normalizer_iff.1 (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _
       (Subgroup.le_normalizer hvN)) o⁻¹).1 (inv_mem ho)
     have h' : v * o⁻¹ * v⁻¹ ∈ oddCoreOf (normalizer (V : Set X)) := h
     have e : ⁅o, v⁆ = o * (v * o⁻¹ * v⁻¹) := by rw [commutatorElement_def]; group
@@ -906,27 +778,27 @@ private theorem t67_KN (hII : Sec6CtrlNAt X n t (normalizer (sec6V X n t : Set X
   obtain ⟨L, hL, hLF⟩ := hII.piece F hF
   have hON := t67_oddN_le_cen hOV
   have hOF : pPrimeCoreOf 2 F ≤ oddCoreOf (normalizer (sec6V X n t : Set X)) :=
-    pPrimeCoreOf_le_oddCoreOf (t67_isPCompIn hF).1 (t67_subnormal hF)
+    pPrimeCoreOf_le_oddCoreOf (ctl_isPCompIn hF).1 (t67_subnormal hF)
   have hFn : F ≤ normalizer (pPrimeCoreOf 2 F : Set X) := fun f hf =>
-    mem_normalizer_pPrimeCoreOf_of_mem hf
-  have hq := t67_twoGenQuasi hF
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hf
+  have hq := cn_isTwoGenQuasi hF
   have hcV : ∀ o ∈ pPrimeCoreOf 2 F, ∀ v ∈ sec6V X n t, o * v = v * o := fun o ho v hv =>
     (mem_centralizer_iff.1 (hON (hOF ho)) v hv).symm
   refine ⟨L, hL, ?_⟩
   rcases hII.dich L F hL hF hLF with heq | ⟨hFM, hLA, hnc, f, hf, hcf⟩
   · left
     exact le_antisymm (t67_le_of_mul (t67_oTwo_eq hq) heq.le (hLF.trans hFn)
-      (odd_card_oddCoreOf F) fun o ho d hd => hcV o ho d (hKV (t67_le_K hL hd))) hLF
+      (odd_card_oddCoreOf F) fun o ho d hd => hcV o ho d (hKV (restr_le_sec6K hL hd))) hLF
   · right
     refine ⟨hFM, hLA, hLF, hnc, ?_⟩
     have hFV : F ≤ normalizer ((F ⊓ sec6V X n t : Subgroup X) : Set X) := fun g hg =>
-      t67_mem_normalizer_inf (Subgroup.le_normalizer hg) ((t67_le_of_sec6KComp hF) hg)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) ((t67_le_of_sec6KComp hF) hg)
     rcases t67_normal_cover hq inf_le_left hFV with hcov | hcen
     · exact (t67_le_of_mul (t67_oTwo_eq hq) hcov (inf_le_left.trans hFn) (odd_card_oddCoreOf F)
         fun o ho d hd => hcV o ho d hd.2).trans inf_le_right
     · exfalso
-      obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (t67_twoGenQuasi hL)
-      have hLV : L ≤ sec6V X n t := (t67_le_K hL).trans hKV
+      obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (cn_isTwoGenQuasi hL)
+      have hLV : L ≤ sec6V X n t := (restr_le_sec6K hL).trans hKV
       have h1 := hcen a (Subgroup.mem_inf.2 ⟨hLF ha, hLV ha⟩) b (hLF hb)
       have h2 : ⁅a, b⁆ ∈ sec6V X n t := by
         rw [commutatorElement_def]
@@ -952,7 +824,7 @@ private theorem t67_KC_le_base (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X 
     rwa [mul_inv_cancel_right] at this
   have haZ : a ∈ zStar (K0 X n (cen t)) := by
     refine Subgroup.mem_inf.2 ⟨ha, Subgroup.le_normalizer ha,
-      normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer ha), fun k' hk' => ?_⟩
+      RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (Subgroup.le_normalizer ha), fun k' hk' => ?_⟩
     rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_iff.1 hac k' hk')]
     exact one_mem _
   exact mul_mem (Subgroup.mem_sup_right haZ) (Subgroup.mem_sup_left hm)
@@ -964,8 +836,8 @@ private theorem t67_A_le_Kx (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
   rw [K0_eq_sSup_sec5Comp]
   refine sSup_le fun A hA => ?_
   obtain ⟨F, hF, hPF⟩ := hC.land x (t67_base_le_MQ hT hodd hx) hx2 A (Or.inl hA)
-  rw [t67_piece_eq (t67_twoGenQuasi (Or.inl hA)) ((t67_le_A hA).trans hxA)] at hPF
-  exact hPF.trans (t67_le_K hF)
+  rw [t67_piece_eq (cn_isTwoGenQuasi (Or.inl hA)) ((sca_le_K0 hA).trans hxA)] at hPF
+  exact hPF.trans (restr_le_sec6K hF)
 
 private theorem t67_cen_le_V1 (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK : Sec6Lemma51 X n)
     (h61 : Sec6L61 X n t) (hC : Sec6CtrlAt X n t) (h65 : Sec6L65 X n t)
@@ -990,7 +862,7 @@ private theorem t67_cen_le_V1 (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hK
     have hwB : w ∈ Sec6Base X n t := t67_KC_le_base hT hodd (Subgroup.mem_inf.2 ⟨hKx hw1, hwC⟩)
     exact t67_K_le_of_pu hT hS hK h61 hC h65 hodd hwB hw2 (hVy w)
   exact t67_le_normalizer_of_VE ((Sec6K_cen_normal n x).trans
-    (t67_normalizer_le_normalizer_Z _)) hVE
+    (normalizer_le_normalizer_inf_centralizer _)) hVE
 
 private theorem t67_R_le_base (hT : Sec6T67Facts n)
     (hII : Sec6CtrlNAt X n t (normalizer (sec6V X n t : Set X)))
@@ -1029,8 +901,8 @@ private theorem t67_R_le_base (hT : Sec6T67Facts n)
         refine le_oddCoreOf_of_normalized ((oddCoreOf_le _).trans (hA'A.trans (t67_A_le_K _)))
           (fun c hc => ?_) (odd_card_oddCoreOf _)
         have hcN : c ∈ normalizer (sec6V X n t : Set X) := Subgroup.le_normalizer (hKV hc)
-        exact normalizer_le_normalizer_pPrimeCoreOf _
-          (mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hcN)))
+        exact RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _
+          (Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hcN)))
       rw [hodd] at h
       exact le_bot_iff.1 h
     have hzc : ∀ k ∈ K0 X n (normalizer (sec6V X n t : Set X)), k * z = z * k := fun k hk => by
@@ -1042,7 +914,7 @@ private theorem t67_R_le_base (hT : Sec6T67Facts n)
       refine sSup_le fun A hA => ?_
       by_cases hAN : Sec5Comp X n (normalizer (sec6V X n t : Set X)) A
       · intro a ha
-        exact mem_centralizer_singleton_iff.2 (hzc a (t67_le_A hAN ha))
+        exact mem_centralizer_singleton_iff.2 (hzc a (sca_le_K0 hAN ha))
       · have hle : K0 X n (normalizer (sec6V X n t : Set X)) ≤ centralizer (A : Set X) := by
           rw [K0_eq_sSup_sec5Comp]
           refine sSup_le fun F hF => t67_Kt_cen hodd (Or.inl hA)
@@ -1053,17 +925,12 @@ private theorem t67_R_le_base (hT : Sec6T67Facts n)
         exact mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (hle hzA') a ha)
     have hzAt : z ∈ K0 X n (cen t) := hA'A hzA'
     refine Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨hzAt, Subgroup.le_normalizer hzAt,
-      normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer hzAt), fun k hk => ?_⟩)
+      RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (Subgroup.le_normalizer hzAt), fun k hk => ?_⟩)
     rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_singleton_iff.1 (hzC hk))]
     exact one_mem _
   ·
     refine sSup_le fun F hF => le_sup_of_le_left ?_
-    exact t67_le_M ((hKN F (Or.inr hF)).2 hF)
-
-omit [Finite X] in
-private theorem t67_ne_one_of_orderOf {x : X} (hx : orderOf x = 2) : x ≠ 1 := fun h => by
-  rw [h, orderOf_one] at hx
-  exact absurd hx (by norm_num)
+    exact restr_le_sec6M ((hKN F (Or.inr hF)).2 hF)
 
 omit [Finite X] in
 private theorem t67_comm_central {g c h d : X} (_hcg : Commute c g) (hch : Commute c h)
@@ -1077,14 +944,6 @@ private theorem t67_comm_central {g c h d : X} (_hcg : Commute c g) (hch : Commu
   group
 
 omit [Finite X] in
-private theorem t67b_eq_one_of_sq {O : Subgroup X} (hO : Odd (Nat.card O)) {c : X} (hc : c ∈ O)
-    (h2 : c ^ 2 = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have h3 : Nat.Coprime (orderOf c) 2 :=
-    Nat.Coprime.coprime_dvd_left (Subgroup.orderOf_dvd_natCard O hc) (Nat.coprime_two_right.2 hO)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd h3 h1)
-
-omit [Finite X] in
 private theorem t67b_comm_of_mod {O : Subgroup X} (hO : Odd (Nat.card O)) {a w : X}
     (hw2 : w ^ 2 = 1) (hc : ⁅a, w⁆ ∈ O) (hcw : ⁅a, w⁆ * w = w * ⁅a, w⁆) : a * w = w * a := by
   have h1 : a * w * a⁻¹ = ⁅a, w⁆ * w := by rw [commutatorElement_def]; group
@@ -1092,7 +951,7 @@ private theorem t67b_comm_of_mod {O : Subgroup X} (hO : Odd (Nat.card O)) {a w :
     rw [sq, show a * w * a⁻¹ * (a * w * a⁻¹) = a * (w * w) * a⁻¹ by group, ← sq, hw2, mul_one,
       mul_inv_cancel]
   rw [h1, (show Commute ⁅a, w⁆ w from hcw).mul_pow 2, hw2, mul_one] at h2
-  exact commutatorElement_eq_one_iff_mul_comm.1 (t67b_eq_one_of_sq hO hc h2)
+  exact commutatorElement_eq_one_iff_mul_comm.1 (ch214_eq_one_of_sq hO hc h2)
 
 private theorem t67b_perfect {L : Subgroup X} (hq : IsTwoGenQuasi ↥L)
     (hOc : pPrimeCoreOf 2 L ≤ centralizer (L : Set X)) : ⁅L, L⁆ = L := by
@@ -1121,7 +980,7 @@ private theorem t67b_perfect {L : Subgroup X} (hq : IsTwoGenQuasi ↥L)
     rw [hl']
     exact mul_mem (Subgroup.mem_sup_right hcX) (Subgroup.mem_sup_left ⟨_, hk, rfl⟩)
   exact t67_le_of_mul (t67_oTwo_eq hq) hcov
-    (hle.trans fun g hg => mem_normalizer_pPrimeCoreOf_of_mem hg) (odd_card_oddCoreOf L)
+    (hle.trans fun g hg => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hg) (odd_card_oddCoreOf L)
     fun o ho d hd => (mem_centralizer_iff.1 (hOc ho) d (hle hd)).symm
 
 omit [Finite X] in
@@ -1163,17 +1022,17 @@ private theorem t67b_cent {G Z : Subgroup X} {o : X} (hperf : ⁅G, G⁆ = G)
 private theorem t67b_comm_L {L L' : Subgroup X} (hL : Sec6KComp X n (cen t) L)
     (hL' : Sec6KComp X n (cen t) L') (hne : L ≠ L')
     (hOc : pPrimeCoreOf 2 L ≤ centralizer (L : Set X)) : L' ≤ centralizer (L : Set X) := by
-  have hperf := t67b_perfect (t67_twoGenQuasi hL) hOc
+  have hperf := t67b_perfect (cn_isTwoGenQuasi hL) hOc
   intro l' hl'
   refine t67b_cent hperf hOc (Subgroup.map_subtype_le _) fun g hg => ?_
   rw [← commutatorElement_inv]
-  exact inv_mem (t67_comm_mem (t67_isPCompIn hL) (t67_isPCompIn hL') hne hg hl')
+  exact inv_mem (ctl_commutatorElement_mem (ctl_isPCompIn hL) (ctl_isPCompIn hL') hne hg hl')
 
 private theorem t67b_Z_le_odd (hT : Sec6T67Facts n) {H L : Subgroup X} (hM : Sec6MComp X n H L) :
     L ⊓ centralizer (L : Set X) ≤ pPrimeCoreOf 2 L := by
   intro x hx
   obtain ⟨hxL, hxc⟩ := Subgroup.mem_inf.1 hx
-  have hq := t67_twoGenQuasi (Or.inr hM)
+  have hq := cn_isTwoGenQuasi (Or.inr hM)
   have hcf := hT.cf _ hq.2 hM.1.2.1
   have hxZ : QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨x, hxL⟩ ∈ center (↥L ⧸ pPrimeCore 2 ↥L) := by
     rw [mem_center_iff]
@@ -1210,10 +1069,10 @@ private theorem t67b_lift2 {L : Subgroup X} (q : ↥L ⧸ pPrimeCore 2 ↥L) {k 
 
 private theorem t67b_no5 (hA0 : K0 X n (cen t) = ⊥) {L : Subgroup X}
     (hL : Sec5Comp X n (cen t) L) : False := by
-  have hLb : L = ⊥ := le_bot_iff.1 (hA0 ▸ t67_le_A hL)
-  obtain ⟨v, hv, hv2⟩ := Sec6L51B.exists_involution_of_isTwoGenQuasi (t67_twoGenQuasi (Or.inl hL))
+  have hLb : L = ⊥ := le_bot_iff.1 (hA0 ▸ sca_le_K0 hL)
+  obtain ⟨v, hv, hv2⟩ := ctl_exists_involution (cn_isTwoGenQuasi (Or.inl hL))
   rw [hLb, mem_bot] at hv
-  exact t67_ne_one_of_orderOf hv2 hv
+  exact sca_ne_one hv2 hv
 
 omit [Finite X] in
 private theorem t67b_KM (hA0 : K0 X n (cen t) = ⊥) : Sec6K X n (cen t) = Sec6M X n (cen t) := by
@@ -1224,9 +1083,9 @@ private theorem t67b_Oc
     {L : Subgroup X} (hL : Sec6KComp X n (cen t) L) :
     pPrimeCoreOf 2 L ≤ centralizer (L : Set X) := by
   have h1 : pPrimeCoreOf 2 L ≤ oddCoreOf (Sec6K X n (cen t)) :=
-    pPrimeCoreOf_le_oddCoreOf (t67_le_K hL)
-        (t67_subnormal_mono (t67_K_le (cen t)) (t67_subnormal hL))
-  exact (h1.trans hOZ).trans (Subgroup.centralizer_le (t67_le_K hL))
+    pPrimeCoreOf_le_oddCoreOf (restr_le_sec6K hL)
+        (isSubnormal_subgroupOf_mono (t67_K_le (cen t)) (t67_subnormal hL))
+  exact (h1.trans hOZ).trans (Subgroup.centralizer_le (restr_le_sec6K hL))
 
 private theorem t67b_decomp (hT : Sec6T67Facts n) (_hA0 : K0 X n (cen t) = ⊥)
     (hOZ : oddCoreOf (Sec6K X n (cen t)) ≤ centralizer (Sec6K X n (cen t) : Set X))
@@ -1274,38 +1133,18 @@ private theorem t67b_not_mem_odd {L : Subgroup X} {v : X} (hv2 : orderOf v = 2) 
   rw [hv2] at this
   exact (Nat.not_even_iff_odd.2 (odd_card_oddCoreOf L)) (even_iff_two_dvd.2 this)
 
-private theorem t67b_orderOf_mk {L : Subgroup X} {v : X} (hv : v ∈ L) (hv2 : orderOf v = 2) :
-    orderOf (QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨v, hv⟩) = 2 := by
-  refine orderOf_eq_prime ?_ fun h => ?_
-  · rw [← map_pow]
-    have : (⟨v, hv⟩ : ↥L) ^ 2 = 1 := Subtype.ext (by simpa using t67_sq_eq_one hv2)
-    rw [this, map_one]
-  · rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at h
-    exact t67b_not_mem_odd hv2 ⟨_, h, rfl⟩
-
-omit [Finite X] in
-private theorem t67b_comm_mem_odd {L : Subgroup X} {a v : ↥L}
-    (h : QuotientGroup.mk' (pPrimeCore 2 ↥L) a * QuotientGroup.mk' (pPrimeCore 2 ↥L) v =
-      QuotientGroup.mk' (pPrimeCore 2 ↥L) v * QuotientGroup.mk' (pPrimeCore 2 ↥L) a) :
-    ⁅(a : X), (v : X)⁆ ∈ pPrimeCoreOf 2 L := by
-  have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥L) ⁅a, v⁆ = 1 := by
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact h
-  rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at h1
-  exact ⟨_, h1, rfl⟩
-
 private theorem t67b_piece_inv (hT : Sec6T67Facts n) (hA0 : K0 X n (cen t) = ⊥)
     (hOZ : oddCoreOf (Sec6K X n (cen t)) ≤ centralizer (Sec6K X n (cen t) : Set X))
     {L : Subgroup X} (hM : Sec6MComp X n (cen t) L) {y : X} (hy : y ∈ Sec6K X n (cen t))
     (hy2 : orderOf y = 2) :
     ∃ w w' : X, w ∈ L ∧ w' ∈ L ∧ orderOf w = 2 ∧ orderOf w' = 2 ∧ w ≠ w' ∧ w * w' = w' * w ∧
       w ∈ sec6Piece L y ∧ w' ∈ sec6Piece L y := by
-  obtain ⟨m, hm, d, hd, hmd, hm2⟩ := t67b_decomp hT hA0 hOZ hM hy (t67_sq_eq_one hy2)
+  obtain ⟨m, hm, d, hd, hmd, hm2⟩ := t67b_decomp hT hA0 hOZ hM hy (Sec6Fus.sq_eq_one_of_orderOf hy2)
   have hOc := t67b_Oc hOZ (Or.inr hM)
   obtain ⟨w, hwM, hw2, hkey⟩ : ∃ w ∈ L, orderOf w = 2 ∧ ∀ u ∈ L, u * w = w * u → u * y = y * u := by
     by_cases hm1 : m = 1
     · obtain ⟨w, hwM, hw2⟩ :=
-        Sec6L51B.exists_involution_of_isTwoGenQuasi (t67_twoGenQuasi (Or.inr hM))
+        ctl_exists_involution (cn_isTwoGenQuasi (Or.inr hM))
       refine ⟨w, hwM, hw2, fun u hu _ => ?_⟩
       rw [← hmd, hm1, one_mul]
       exact mem_centralizer_iff.1 hd u hu
@@ -1317,7 +1156,7 @@ private theorem t67b_piece_inv (hT : Sec6T67Facts n) (hA0 : K0 X n (cen t) = ⊥
         _ = m * (u * d) := by group
         _ = m * (d * u) := by rw [hud]
         _ = (m * d) * u := by group
-  have hπw := t67b_orderOf_mk hwM hw2
+  have hπw := cn_orderOf_mk hwM hw2
   obtain ⟨u, hu2, hunc⟩ := t67_exists_noncentral hT (hT.cen _ hM.2 _ hπw)
   have hu2' : (u : ↥L ⧸ pPrimeCore 2 ↥L) ^ (2 ^ 1) = 1 := by
     rw [pow_one]
@@ -1327,9 +1166,9 @@ private theorem t67b_piece_inv (hT : Sec6T67Facts n) (hA0 : K0 X n (cen t) = ⊥
       QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨w, hwM⟩ * (u : ↥L ⧸ pPrimeCore 2 ↥L) :=
     mem_centralizer_singleton_iff.1 u.2
   have hcO : ⁅(a : X), w⁆ ∈ pPrimeCoreOf 2 L :=
-    t67b_comm_mem_odd (a := a) (v := ⟨w, hwM⟩) (by rw [hπa]; exact huw)
+    Stage2.Signalizer.L52Two.commutator_mem_O_of_mk_comm (x := a) (y := ⟨w, hwM⟩) (by rw [hπa]; exact huw)
   have hac : (a : X) * w = w * (a : X) :=
-    t67b_comm_of_mod (odd_card_oddCoreOf L) (t67_sq_eq_one hw2) hcO
+    t67b_comm_of_mod (odd_card_oddCoreOf L) (Sec6Fus.sq_eq_one_of_orderOf hw2) hcO
       (mem_centralizer_iff.1 (hOc hcO) w hwM).symm
   have ha2' : (a : X) ^ 2 = 1 := by
     have := congrArg Subtype.val ha2
@@ -1356,7 +1195,7 @@ private theorem t67b_piece_inv (hT : Sec6T67Facts n) (hA0 : K0 X n (cen t) = ⊥
   have hpiece : ∀ z ∈ L, z * w = w * z → z ^ 2 = 1 → z ∈ sec6Piece L y := fun z hz hzw hz2 =>
     mem_oTwoPrimeOf ⟨hz, mem_centralizer_singleton_iff.2 (hkey z hz hzw)⟩ 1 (by simpa using hz2)
   exact ⟨w, (a : X), hwM, a.2, hw2, orderOf_eq_prime ha2' ha1, hne, hac.symm,
-    hpiece w hwM rfl (t67_sq_eq_one hw2), hpiece _ a.2 hac ha2'⟩
+    hpiece w hwM rfl (Sec6Fus.sq_eq_one_of_orderOf hw2), hpiece _ a.2 hac ha2'⟩
 
 private theorem t67b_gen (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
     (hOZ : oddCoreOf (Sec6K X n (cen t)) ≤ centralizer (Sec6K X n (cen t) : Set X))
@@ -1364,7 +1203,7 @@ private theorem t67b_gen (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
     (hw2 : orderOf w = 2) (hw2' : orderOf w' = 2) (hne : w ≠ w') (hc : w * w' = w' * w) :
     L ≤ Sec6K X n (cen w) ⊔ Sec6K X n (cen w') := by
   have hOc := t67b_Oc hOZ (Or.inr hM)
-  have hq := t67_twoGenQuasi (Or.inr hM)
+  have hq := cn_isTwoGenQuasi (Or.inr hM)
   have hperf := t67b_perfect hq hOc
   have hQ : IsSec6MType n (↥L ⧸ pPrimeCore 2 ↥L) := hM.2
   have hπne : QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨w, hw⟩ ≠
@@ -1375,7 +1214,7 @@ private theorem t67b_gen (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
     have hcw : Commute w⁻¹ w' := (show Commute w w' from hc).inv_left
     have h3 : orderOf (w⁻¹ * w') = 2 := by
       refine orderOf_eq_prime ?_ fun h4 => hne ?_
-      · rw [hcw.mul_pow, inv_pow, t67_sq_eq_one hw2, t67_sq_eq_one hw2', inv_one, one_mul]
+      · rw [hcw.mul_pow, inv_pow, Sec6Fus.sq_eq_one_of_orderOf hw2, Sec6Fus.sq_eq_one_of_orderOf hw2', inv_one, one_mul]
       · rw [inv_mul_eq_one] at h4
         exact h4
     exact t67b_not_mem_odd h3 h2
@@ -1386,33 +1225,33 @@ private theorem t67b_gen (hT : Sec6T67Facts n) (hC : Sec6CtrlAt X n t)
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hc
-  have hg := hT.gen _ hQ _ _ (t67b_orderOf_mk hw hw2) (t67b_orderOf_mk hw' hw2') hπne hπc
+  have hg := hT.gen _ hQ _ _ (cn_orderOf_mk hw hw2) (cn_orderOf_mk hw' hw2') hπne hπc
   set H := (L ⊓ Sec6K X n (cen w)) ⊔ (L ⊓ Sec6K X n (cen w')) with hH
   have hHL : H ≤ L := sup_le inf_le_left inf_le_left
   have hCle : ∀ v (hv : v ∈ L), orderOf v = 2 → L ⊓ Sec6K X n (cen v) ≤ H →
       centralizer ({QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨v, hv⟩} : Set (↥L ⧸ pPrimeCore 2 ↥L)) ≤
         (H.subgroupOf L).map (QuotientGroup.mk' (pPrimeCore 2 ↥L)) := by
     intro v hv hv2 hvH
-    have hdc := hT.cen _ hQ _ (t67b_orderOf_mk hv hv2)
-    have hpr := primeResidual_two_eq_top_of_isDoubleCoverOfAlt (t67_four_le hT) hdc
+    have hdc := hT.cen _ hQ _ (cn_orderOf_mk hv hv2)
+    have hpr := bc_primeResidual_top (t67_four_le hT) hdc
     rw [← oTwoPrimeOf_eq_self_of_primeResidual hpr]
     refine (Subgroup.closure_le _).2 ?_
     rintro q ⟨hqC, k, hqk⟩
     obtain ⟨a, hπa, hak⟩ := t67b_lift2 q hqk
     have hcO : ⁅(a : X), v⁆ ∈ pPrimeCoreOf 2 L :=
-      t67b_comm_mem_odd (a := a) (v := ⟨v, hv⟩)
+      Stage2.Signalizer.L52Two.commutator_mem_O_of_mk_comm (x := a) (y := ⟨v, hv⟩)
         (by rw [hπa]; exact mem_centralizer_singleton_iff.1 hqC)
     have hav : (a : X) * v = v * (a : X) :=
-      t67b_comm_of_mod (odd_card_oddCoreOf L) (t67_sq_eq_one hv2) hcO
+      t67b_comm_of_mod (odd_card_oddCoreOf L) (Sec6Fus.sq_eq_one_of_orderOf hv2) hcO
         (mem_centralizer_iff.1 (hOc hcO) v hv).symm
     have hak' : (a : X) ^ (2 ^ k) = 1 := by
       have := congrArg Subtype.val hak
       simpa using this
     have haP : (a : X) ∈ sec6Piece L v :=
       mem_oTwoPrimeOf (Subgroup.mem_inf.2 ⟨a.2, mem_centralizer_singleton_iff.2 hav⟩) k hak'
-    obtain ⟨F, hF, hPF⟩ := hC.land v (Subgroup.mem_sup_left (t67_le_M hM hv)) hv2 L (Or.inr hM)
+    obtain ⟨F, hF, hPF⟩ := hC.land v (Subgroup.mem_sup_left (restr_le_sec6M hM hv)) hv2 L (Or.inr hM)
     have haK : (a : X) ∈ L ⊓ Sec6K X n (cen v) :=
-      Subgroup.mem_inf.2 ⟨a.2, t67_le_K hF (hPF haP)⟩
+      Subgroup.mem_inf.2 ⟨a.2, restr_le_sec6K hF (hPF haP)⟩
     exact ⟨a, Subgroup.mem_subgroupOf.2 (hvH haK), hπa⟩
   have htop : (H.subgroupOf L).map (QuotientGroup.mk' (pPrimeCore 2 ↥L)) = ⊤ := by
     refine eq_top_iff.2 ?_
@@ -1459,13 +1298,6 @@ private theorem t67_Z_eq_bot' (hT : Sec6T67Facts n) {M : Subgroup X} (hty : IsSe
   rw [hc, mem_bot] at hxc
   exact mem_bot.2 (congrArg Subtype.val hxc)
 
-omit [Finite X] in
-private theorem t67_commutator_eq {A : Subgroup X} (h : Group.IsPerfect ↥A) : ⁅A, A⁆ = A := by
-  have h1 := h.commutator_eq_top
-  rw [_root_.commutator_def] at h1
-  have h2 := congrArg (Subgroup.map A.subtype) h1
-  rwa [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h2
-
 private theorem t67_zStar_le_cenM (hT : Sec6T67Facts n) (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) :
     zStar (K0 X n (cen t)) ≤ centralizer (Sec6M X n (cen t) : Set X) := fun _ hz =>
   t67_mem_centralizer_iff.2 ((t67_M_le_K _).trans
@@ -1500,20 +1332,20 @@ private theorem t67_v2_normal_M0 (hMc : M0 ≤ centralizer (Sec6M X n (cen t) : 
 private theorem t67_K_le_V (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hC : Sec6CtrlAt X n t)
     (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥) : Sec6K X n (cen t) ≤ sec6V X n t := by
   obtain ⟨M, hM⟩ := hS.choice.hasM
-  obtain ⟨y, hyM, hy2⟩ := Sec6L51B.exists_involution_of_isTwoGenQuasi (t67_twoGenQuasi (Or.inr hM))
-  have hyMt : y ∈ Sec6M X n (cen t) := t67_le_M hM hyM
+  obtain ⟨y, hyM, hy2⟩ := ctl_exists_involution (cn_isTwoGenQuasi (Or.inr hM))
+  have hyMt : y ∈ Sec6M X n (cen t) := restr_le_sec6M hM hyM
   have hyB : y ∈ Sec6Base X n t := Subgroup.mem_sup_left hyMt
   rw [sec6K_eq]
   refine sup_le ((t67_A_le_Kx hT hC hodd hyB hy2).trans (t67_le_V hyMt hy2)) ?_
   unfold Sec6M
   refine sSup_le fun M' hM' => ?_
   obtain ⟨w, hwM, hw2⟩ :=
-    Sec6L51B.exists_involution_of_isTwoGenQuasi (t67_twoGenQuasi (Or.inr hM'))
-  have hwMt : w ∈ Sec6M X n (cen t) := t67_le_M hM' hwM
+    ctl_exists_involution (cn_isTwoGenQuasi (Or.inr hM'))
+  have hwMt : w ∈ Sec6M X n (cen t) := restr_le_sec6M hM' hwM
   obtain ⟨a, b, haM, hbM, ha2, hb2, hab, hc, -, -⟩ :=
     t67_piece_inv hT hodd hM' (t67_M_le_K _ hwMt) hw2
   exact (t67_gen hT hC hodd hM' haM hbM ha2 hb2 hab hc).trans
-    (sup_le (t67_le_V (t67_le_M hM' haM) ha2) (t67_le_V (t67_le_M hM' hbM) hb2))
+    (sup_le (t67_le_V (restr_le_sec6M hM' haM) ha2) (t67_le_V (restr_le_sec6M hM' hbM) hb2))
 
 private theorem t67_v2_A_le (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hC : Sec6CtrlAt X n t)
     (hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥)
@@ -1522,11 +1354,11 @@ private theorem t67_v2_A_le (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hC :
   have hKV := t67_K_le_V hT hS hC hodd
   rw [K0_eq_sSup_sec5Comp]
   refine sSup_le fun A hA => ?_
-  have hAV : A ≤ M0 ⊔ Sec6M X n (cen t) := hVeq ▸ (t67_le_A hA).trans ((t67_A_le_K _).trans hKV)
+  have hAV : A ≤ M0 ⊔ Sec6M X n (cen t) := hVeq ▸ (sca_le_K0 hA).trans ((t67_A_le_K _).trans hKV)
   have hAc : A ≤ centralizer (Sec6M X n (cen t) : Set X) :=
-    (t67_le_A hA).trans (le_centralizer_iff.1 (t67_Mt_le_cen_At hT hodd))
+    (sca_le_K0 hA).trans (le_centralizer_iff.1 (t67_Mt_le_cen_At hT hodd))
   have hperf := (t67_dc_A hA (t67_oddL hodd (Or.inl hA))).1.1
-  rw [← t67_commutator_eq hperf, Subgroup.commutator_le]
+  rw [← commutator_eq_self_of_perfect hperf, Subgroup.commutator_le]
   intro a ha b hb
   obtain ⟨a0, ha0, a1, ha1, rfl⟩ := t67_v2_decomp hMc (hAV ha)
   obtain ⟨b0, hb0, b1, hb1, rfl⟩ := t67_v2_decomp hMc (hAV hb)
@@ -1558,15 +1390,15 @@ private theorem t67_v2_odd (hT : Sec6T67Facts n) (hS : Sec6Setting X n t) (hC : 
       apply hA
       rw [K0_eq_sSup_sec5Comp]
       exact sSup_eq_bot.2 fun A h => absurd ⟨A, h⟩ hno
-    obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (t67_twoGenQuasi (Or.inl hA'))
-    have hAM := (t67_le_A hA').trans (t67_v2_A_le hT hS hC hodd hMc hVeq)
+    obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (cn_isTwoGenQuasi (Or.inl hA'))
+    have hAM := (sca_le_K0 hA').trans (t67_v2_A_le hT hS hC hodd hMc hVeq)
     exact ⟨a, hAM ha, b, hAM hb, hab⟩
   have hZ := t67_Z_eq_bot' hT hM0 hnc
   have := hT.simple _ hM0
   have hVM0 : sec6V X n t ≤ normalizer (M0 : Set X) := hVeq ▸ t67_v2_normal_M0 hMc
   have hM0V : M0 ≤ sec6V X n t := hVeq ▸ le_sup_left
   have hVO : sec6V X n t ≤ normalizer (oddCoreOf (sec6V X n t) : Set X) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hOM0 : oddCoreOf (sec6V X n t) ⊓ M0 = ⊥ := by
     have hn : ((oddCoreOf (sec6V X n t) ⊓ M0).subgroupOf M0).Normal := by
       refine ⟨fun a ha g => ?_⟩
@@ -1627,7 +1459,7 @@ private theorem t67_cen_dc (hT : Sec6T67Facts n) {M : Subgroup X} (hty : IsSec6M
     rintro x ⟨hxM, hxw⟩
     exact ⟨⟨x, hxM⟩, mem_centralizer_singleton_iff.2
       (Subtype.ext (mem_centralizer_singleton_iff.1 hxw)), rfl⟩
-  exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
     ((Subgroup.equivMapOfInjective _ M.subtype M.subtype_injective).trans
       (MulEquiv.subgroupCongr heq)) hdc
 
@@ -1652,14 +1484,6 @@ private theorem t67_cen_center (hT : Sec6T67Facts n) {M : Subgroup X} (hty : IsS
       exact absurd hw2 (by norm_num)
     exact congrArg (fun u : ↥(center ↥(M ⊓ cen w)) => ((u : ↥(M ⊓ cen w)) : X))
       ((huniq z' hz1).trans (huniq w' hw1).symm)
-
-private theorem t67_card_type {Q Q' : Type} [Group Q] [Group Q'] (h : IsSec6MType n Q)
-    (h' : IsSec6MType n Q') : Nat.card Q = Nat.card Q' := by
-  rcases h with ⟨hn, ⟨e⟩⟩ | ⟨hn, ⟨e⟩⟩ <;> rcases h' with ⟨hn', ⟨e'⟩⟩ | ⟨hn', ⟨e'⟩⟩
-  · exact Nat.card_congr (e.trans e'.symm).toEquiv
-  · omega
-  · omega
-  · exact Nat.card_congr (e.trans e'.symm).toEquiv
 
 omit [Finite X] in
 private theorem t67_exists_A (hA : K0 X n (cen t) ≠ ⊥) : ∃ A, Sec5Comp X n (cen t) A := by
@@ -1703,8 +1527,8 @@ private theorem t67_v2_t_mem : t ∈ M0 := t67_v2_A_le hT hS hC hodd hMc hVeq (h
 include hT hS hC hodd hA hMc hVeq in
 private theorem t67_v2_Z (hM0 : IsSec6MType n ↥M0) : M0 ⊓ centralizer (M0 : Set X) = ⊥ := by
   obtain ⟨A, hA'⟩ := t67_exists_A hA
-  obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (t67_twoGenQuasi (Or.inl hA'))
-  have hAM := (t67_le_A hA').trans (t67_v2_A_le hT hS hC hodd hMc hVeq)
+  obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (cn_isTwoGenQuasi (Or.inl hA'))
+  have hAM := (sca_le_K0 hA').trans (t67_v2_A_le hT hS hC hodd hMc hVeq)
   exact t67_Z_eq_bot' hT hM0 ⟨a, hAM ha, b, hAM hb, hab⟩
 
 include hT hS hC hodd hA hMc hVeq hM0 in
@@ -1715,13 +1539,13 @@ private theorem t67_v2_zStar {z : X} (hz : z ∈ zStar (K0 X n (cen t))) : z = 1
   have hle : K0 X n (cen t) ≤ M0 ⊓ cen t :=
     le_inf hAM0 ((t67_A_le_K _).trans (t67_K_le _))
   have hcardA : Nat.card ↥A = n.factorial :=
-    t67_card_dc (t67_two_le hT) (t67_dc_A hA' (t67_oddL hodd (Or.inl hA')))
+    natCard_eq_factorial_of_isDoubleCoverOfAlt (t67_two_le hT) (t67_dc_A hA' (t67_oddL hodd (Or.inl hA')))
   have hcardC : Nat.card ↥(M0 ⊓ cen t) = n.factorial :=
-    t67_card_dc (t67_two_le hT) (t67_cen_dc hT hM0 htM0 hS.choice.inv)
+    natCard_eq_factorial_of_isDoubleCoverOfAlt (t67_two_le hT) (t67_cen_dc hT hM0 htM0 hS.choice.inv)
   have hAeq : A = M0 ⊓ cen t :=
-    Subgroup.eq_of_le_of_card_ge ((t67_le_A hA').trans hle) (by rw [hcardA, hcardC])
-  have hAt : K0 X n (cen t) = M0 ⊓ cen t := le_antisymm hle (hAeq ▸ t67_le_A hA')
-  have hzA := t67_zStar_le _ hz
+    Subgroup.eq_of_le_of_card_ge ((sca_le_K0 hA').trans hle) (by rw [hcardA, hcardC])
+  have hAt : K0 X n (cen t) = M0 ⊓ cen t := le_antisymm hle (hAeq ▸ sca_le_K0 hA')
+  have hzA := Sec6Fus.zStar_le _ hz
   have hzc : K0 X n (cen t) ≤ cen z :=
     (t67_A_le_K _).trans (t67_mem_centralizer_iff.1 (t67_zStar_le_cen hT hodd hz))
   rw [hAt] at hzA hzc
@@ -1793,12 +1617,12 @@ private theorem t67_v2_exists_M0 : ∃ y0, orderOf y0 = 2 ∧ Sec6MComp X n (cen
     have : t ∈ M0 ⊓ centralizer (M0 : Set X) :=
       Subgroup.mem_inf.2 ⟨htM0, t67_mem_centralizer_iff.2 hM0t⟩
     rw [hZ, mem_bot] at this
-    exact t67_ne_one_of_orderOf hS.choice.inv this
+    exact sca_ne_one hS.choice.inv this
   obtain ⟨y0, hy0, hy02, hnot⟩ := hex
   have hy0B : y0 ∈ Sec6Base X n t := Subgroup.mem_sup_left hy0
   have hOy := h65 y0 hy0B hy02
   have hy0MQ := t67_base_le_MQ hT hodd hy0B
-  have hy0K : y0 ∈ Sec6K X n (cen t) := t67_base_le_K hy0B
+  have hy0K : y0 ∈ Sec6K X n (cen t) := ec_base_le_K hy0B
   obtain ⟨F, hF, hFn⟩ : ∃ F, Sec6KComp X n (cen y0) F ∧ ¬ F ≤ Sec6K X n (cen t) := by
     by_contra hno
     push Not at hno
@@ -1808,19 +1632,19 @@ private theorem t67_v2_exists_M0 : ∃ y0, orderOf y0 = 2 ∧ Sec6MComp X n (cen
   · exfalso
     apply hFn
     rw [heq, show oddCoreOf F = ⊥ from t67_odd_eq_bot hF hOy, bot_sup_eq]
-    exact t67_piece_le.trans (t67_le_K hL)
+    exact sca_piece_le.trans (restr_le_sec6K hL)
   · refine ⟨y0, hy02, ?_⟩
     have hOF : pPrimeCoreOf 2 F = ⊥ := t67_odd_eq_bot (Or.inr hFM) hOy
     have hFV : F ≤ M0 ⊔ Sec6M X n (cen t) :=
-      hVeq ▸ (t67_le_K (Or.inr hFM)).trans (t67_le_V hy0 hy02)
+      hVeq ▸ (restr_le_sec6K (Or.inr hFM)).trans (t67_le_V hy0 hy02)
     have hdisj := t67_v2_pump_disj hT hMc hFM hOF hFV hnc
     have := hT.simple _ (t67_type_M hFM hOF)
     rcases hL with hLA | hLM
     ·
-      have hLy : L ≤ cen y0 := (t67_le_A hLA).trans
+      have hLy : L ≤ cen y0 := (sca_le_K0 hLA).trans
         (t67_mem_centralizer_iff.1 (t67_base_le_cen_A hT hodd hy0B))
-      have hLF : L ≤ F := (t67_piece_eq (t67_twoGenQuasi (Or.inl hLA)) hLy) ▸ hPL
-      have hLM0 : L ≤ M0 := (t67_le_A hLA).trans (t67_v2_A_le hT hS hC hodd hMc hVeq)
+      have hLF : L ≤ F := (t67_piece_eq (cn_isTwoGenQuasi (Or.inl hLA)) hLy) ▸ hPL
+      have hLM0 : L ≤ M0 := (sca_le_K0 hLA).trans (t67_v2_A_le hT hS hC hodd hMc hVeq)
       have hn : (M0.subgroupOf F).Normal := by
         refine ⟨fun a ha g => ?_⟩
         rw [Subgroup.mem_subgroupOf] at ha ⊢
@@ -1829,20 +1653,20 @@ private theorem t67_v2_exists_M0 : ∃ y0, orderOf y0 = 2 ∧ Sec6MComp X n (cen
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M0.subgroupOf F) with h | h
       · exfalso
         obtain ⟨v, hvL, hv2⟩ :=
-          Sec6L51B.exists_involution_of_isTwoGenQuasi (t67_twoGenQuasi (Or.inl hLA))
+          ctl_exists_involution (cn_isTwoGenQuasi (Or.inl hLA))
         have := (Subgroup.subgroupOf_eq_bot.1 h).le_bot
           (show v ∈ M0 ⊓ F from Subgroup.mem_inf.2 ⟨hLM0 hvL, hLF hvL⟩)
-        exact t67_ne_one_of_orderOf hv2 this
+        exact sca_ne_one hv2 this
       · rw [Subgroup.subgroupOf_eq_top] at h
         have hcard : Nat.card ↥M0 ≤ Nat.card ↥F :=
-          (t67_card_type hM0 (t67_type_M hFM hOF)).le
+          (cn_card_eq_of_type hM0 (t67_type_M hFM hOF)).le
         have hFeq : F = M0 := Subgroup.eq_of_le_of_card_ge h hcard
         exact hFeq ▸ hFM
     · exfalso
       obtain ⟨w, -, hwL, -, hw2, -, -, -, hwP, -⟩ := t67_piece_inv hT hodd hLM hy0K hy02
       have := hdisj.le_bot (show w ∈ Sec6M X n (cen t) ⊓ F from
-        Subgroup.mem_inf.2 ⟨t67_le_M hLM hwL, hPL hwP⟩)
-      exact t67_ne_one_of_orderOf hw2 this
+        Subgroup.mem_inf.2 ⟨restr_le_sec6M hLM hwL, hPL hwP⟩)
+      exact sca_ne_one hw2 this
 
 include hT hS hK hC h65 hodd hA hM0 hMc hVeq in
 private theorem t67_v2_M0_le {w : X} (hw : w ∈ Sec6M X n (cen t)) (hw2 : orderOf w = 2) :
@@ -1865,23 +1689,23 @@ private theorem t67_v2_Ay {y : X} (hy : y ∈ Sec6M X n (cen t)) (hy2 : orderOf 
       exact heq
     rcases hL with hLA | hLM
     · exfalso
-      have hLy : L ≤ cen y := (t67_le_A hLA).trans
+      have hLy : L ≤ cen y := (sca_le_K0 hLA).trans
         (t67_mem_centralizer_iff.1 (t67_base_le_cen_A hT hodd hyB))
-      rw [t67_piece_eq (t67_twoGenQuasi (Or.inl hLA)) hLy] at hFP
+      rw [t67_piece_eq (cn_isTwoGenQuasi (Or.inl hLA)) hLy] at hFP
       rw [hFP] at hF
-      have hLMy : L ≤ Sec6M X n (cen y) := ((t67_le_A hLA).trans
+      have hLMy : L ≤ Sec6M X n (cen y) := ((sca_le_K0 hLA).trans
         (t67_v2_A_le hT hS hC hodd hMc hVeq)).trans
             (t67_v2_M0_le hT hS hK hC h65 hodd hA hM0 hMc hVeq hy hy2)
       have hcen : Sec6M X n (cen y) ≤ centralizer (L : Set X) := by
         unfold Sec6M
-        refine sSup_le fun G hG => t67_le_centralizer (t67_isPCompIn (Or.inl hF))
-          (t67_isPCompIn (Or.inr hG)) ?_ (t67_odd_eq_bot (Or.inl hF) hOy)
+        refine sSup_le fun G hG => t67_le_centralizer (ctl_isPCompIn (Or.inl hF))
+          (ctl_isPCompIn (Or.inr hG)) ?_ (t67_odd_eq_bot (Or.inl hF) hOy)
         rintro rfl
         exact t67_not_sec5_of_M hT hF hG
-      obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (t67_twoGenQuasi (Or.inl hF))
+      obtain ⟨a, ha, b, hb, hab⟩ := t67_exists_noncomm (cn_isTwoGenQuasi (Or.inl hF))
       exact hab (mem_centralizer_iff.1 (hcen (hLMy hb)) a ha)
     · rw [hFP]
-      exact t67_piece_le.trans (t67_le_M hLM)
+      exact sca_piece_le.trans (restr_le_sec6M hLM)
   · exact (t67_not_sec5_of_M hT hF hFM).elim
 
 include hT hS hK hC h65 hodd hA hM0 hMM hMc hVeq in
@@ -1909,7 +1733,7 @@ private theorem t67_v2_exists_noncen {y : X} (hy : y ∈ Sec6M X n (cen t)) (hy2
     have htV : t ∈ sec6V X n t := hVeq ▸ Subgroup.mem_sup_left htM0
     have : t ∈ M0 ⊓ Sec6M X n (cen t) := Subgroup.mem_inf.2 ⟨htM0, h ▸ htV⟩
     rw [hMM, mem_bot] at this
-    exact t67_ne_one_of_orderOf hS.choice.inv this
+    exact sca_ne_one hS.choice.inv this
   have h4 := Subgroup.card_lt_of_lt hlt
   omega
 
@@ -1921,7 +1745,7 @@ private theorem t67_v2_piece_A {y : X} (hy : y ∈ Sec6M X n (cen t)) (hy2 : ord
   have hyB : y ∈ Sec6Base X n t := Subgroup.mem_sup_left hy
   have hOy := h65 y hyB hy2
   have hyMQ := t67_base_le_MQ hT hodd hyB
-  have hyK := t67_base_le_K hyB
+  have hyK := ec_base_le_K hyB
   obtain ⟨F, hF, hPF⟩ := hC.land y hyMQ hy2 M (Or.inr hM)
   obtain ⟨w, -, hwM, -, hw2, -, -, -, hwP, -⟩ := t67_piece_inv hT hodd hM hyK hy2
   rcases (hC.dich y hyMQ hy2 M F (Or.inr hM) hF hPF).2 with heq | ⟨hFM, hnc, -, -, -⟩
@@ -1930,34 +1754,34 @@ private theorem t67_v2_piece_A {y : X} (hy : y ∈ Sec6M X n (cen t)) (hy2 : ord
       exact heq
     rcases hF with hFA | hFM
     · rw [← hFP]
-      exact t67_le_A hFA
+      exact sca_le_K0 hFA
     · exfalso
       apply hMy
       have hOF := t67_odd_eq_bot (Or.inr hFM) hOy
       have hOM := t67_oddL hodd (Or.inr hM)
-      have hFle : F ≤ M := hFP ▸ t67_piece_le
+      have hFle : F ≤ M := hFP ▸ sca_piece_le
       have hFeq : F = M := Subgroup.eq_of_le_of_card_ge hFle
-        (t67_card_type (t67_type_M hM hOM) (t67_type_M hFM hOF)).le
+        (cn_card_eq_of_type (t67_type_M hM hOM) (t67_type_M hFM hOF)).le
       rw [← hFeq]
       exact t67_le_of_sec6KComp (Or.inr hFM)
   · exfalso
     have hOF := t67_odd_eq_bot (Or.inr hFM) hOy
     have hFV : F ≤ M0 ⊔ Sec6M X n (cen t) :=
-      hVeq ▸ (t67_le_K (Or.inr hFM)).trans (t67_le_V hy hy2)
+      hVeq ▸ (restr_le_sec6K (Or.inr hFM)).trans (t67_le_V hy hy2)
     have hdisj := t67_v2_pump_disj hT hMc hFM hOF hFV hnc
     have := hdisj.le_bot (show w ∈ Sec6M X n (cen t) ⊓ F from
-      Subgroup.mem_inf.2 ⟨t67_le_M hM hwM, hPF hwP⟩)
-    exact t67_ne_one_of_orderOf hw2 this
+      Subgroup.mem_inf.2 ⟨restr_le_sec6M hM hwM, hPF hwP⟩)
+    exact sca_ne_one hw2 this
 
 include hT hS hK hC h65 hodd hA hM0 hMM hMc hVeq in
 private theorem t67_v2_cen_le_M {y : X} (hy : y ∈ Sec6M X n (cen t)) (hy2 : orderOf y = 2) :
     cen y ≤ normalizer (sec6V X n t : Set X) := by
-  have hyK := t67_base_le_K (Subgroup.mem_sup_left hy : y ∈ Sec6Base X n t)
+  have hyK := ec_base_le_K (Subgroup.mem_sup_left hy : y ∈ Sec6Base X n t)
   obtain ⟨M1, hM1, hM1y⟩ := t67_v2_exists_noncen hT hS hK hC h65 hodd hA hM0 hMM hMc hVeq hy hy2
   obtain ⟨w1, -, hw1M, -, hw12, -, -, -, hw1P, -⟩ := t67_piece_inv hT hodd hM1 hyK hy2
   have hw1A : w1 ∈ K0 X n (cen y) :=
     t67_v2_piece_A hT hC h65 hodd hMc hVeq hy hy2 hM1 hM1y hw1P
-  have hw1Mt : w1 ∈ Sec6M X n (cen t) := t67_le_M hM1 hw1M
+  have hw1Mt : w1 ∈ Sec6M X n (cen t) := restr_le_sec6M hM1 hw1M
   have hVE : t67VE n (K0 X n (cen y)) = sec6V X n t := by
     refine le_antisymm (t67_VE_le fun w hw hw2 => t67_le_V
       (t67_v2_Ay hT hS hK hC h65 hodd hA hM0 hMc hVeq hy hy2 hw) hw2) ?_
@@ -1981,10 +1805,10 @@ private theorem t67_v2_cen_le_M {y : X} (hy : y ∈ Sec6M X n (cen t)) (hy2 : or
 
 include hT hS hC hodd hA hMc hVeq in
 omit hT hC hodd hMc hVeq in
-private theorem t67_v2_t_zStar : t ∈ zStar (K0 X n (cen t)) := by
+public theorem t67_v2_t_zStar : t ∈ zStar (K0 X n (cen t)) := by
   have htA := hS.central hA
   refine Subgroup.mem_inf.2 ⟨htA, Subgroup.le_normalizer htA,
-    normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer htA), fun k hk => ?_⟩
+    RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (Subgroup.le_normalizer htA), fun k hk => ?_⟩
   have hkt : k ∈ cen t := ((t67_A_le_K _).trans (t67_K_le _)) hk
   rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_singleton_iff.1 hkt)]
   exact one_mem _
@@ -1999,14 +1823,14 @@ private theorem t67_v2_cen_le_mt {m : X} (hm : m ∈ Sec6M X n (cen t)) (hm2 : o
     mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right htZ)
   have hy2 : orderOf (m * t) = 2 := by
     refine orderOf_eq_prime ?_ fun h => ?_
-    · rw [(show Commute m t from hmt).mul_pow, t67_sq_eq_one hm2, t67_sq_eq_one hS.choice.inv,
+    · rw [(show Commute m t from hmt).mul_pow, Sec6Fus.sq_eq_one_of_orderOf hm2, Sec6Fus.sq_eq_one_of_orderOf hS.choice.inv,
         one_mul]
     · have htm : t = m⁻¹ := eq_inv_of_mul_eq_one_right h
       have htMt : m⁻¹ ∈ Sec6M X n (cen t) := inv_mem hm
       rw [← htm] at htMt
       have : t ∈ M0 ⊓ Sec6M X n (cen t) := Subgroup.mem_inf.2 ⟨htM0, htMt⟩
       rw [hMM, mem_bot] at this
-      exact t67_ne_one_of_orderOf hS.choice.inv this
+      exact sca_ne_one hS.choice.inv this
   have hVy := t67_v2_hV hT hS hC hodd hA hMM hMc hVeq hm
   have hKy := t67_K_le_of_pu hT hS hK h61 hC h65 hodd hyB hy2 hVy
   have hAy := t67_A_le_Kx hT hC hodd hyB hy2
@@ -2015,7 +1839,7 @@ private theorem t67_v2_cen_le_mt {m : X} (hm : m ∈ Sec6M X n (cen t)) (hm2 : o
   obtain ⟨M, hM, hMm⟩ := t67_v2_exists_noncen hT hS hK hC h65 hodd hA hM0 hMM hMc hVeq hm hm2
   obtain ⟨m0, hm0M, d, hd, hm0d⟩ := t67_decomp hodd (Or.inr hM) (t67_M_le_K _ hm)
   have hZM := t67_Z_eq_bot hT hM (t67_oddL hodd (Or.inr hM))
-  have hm02 := t67_sq_of_decomp hZM hm0M hd hm0d (t67_sq_eq_one hm2)
+  have hm02 := t67_sq_of_decomp hZM hm0M hd hm0d (Sec6Fus.sq_eq_one_of_orderOf hm2)
   have hm01 : m0 ≠ 1 := fun h => hMm (by
     rw [← hm0d, h, one_mul]
     exact t67_mem_centralizer_iff.1 hd)
@@ -2062,7 +1886,7 @@ private theorem t67_v2_cen_le_mt {m : X} (hm : m ∈ Sec6M X n (cen t)) (hm2 : o
     · have hm0P : m0 ∈ sec6Piece M (m * t) :=
         mem_oTwoPrimeOf (Subgroup.mem_inf.2 ⟨hm0M, hm0y⟩) 1 (by simpa using hm02)
       obtain ⟨F, hF, hPF⟩ := hC.land (m * t) (t67_base_le_MQ hT hodd hyB) hy2 M (Or.inr hM)
-      exact t67_le_K hF (hPF hm0P)
+      exact restr_le_sec6K hF (hPF hm0P)
     · rw [t67_mem_centralizer_iff]
       refine sSup_le fun F hF => ?_
       obtain ⟨L, hL, rfl⟩ := t67_pu hT hS hK h61 hC h65 hodd hyB hy2 hVy hF
@@ -2071,10 +1895,10 @@ private theorem t67_v2_cen_le_mt {m : X} (hm : m ∈ Sec6M X n (cen t)) (hm2 : o
       · subst hLM
         obtain ⟨hxL, hxy⟩ := Subgroup.mem_inf.1 ((oTwoPrimeOf_le _) hx)
         exact mem_centralizer_singleton_iff.2 (hMc0 x hxL (mem_centralizer_singleton_iff.1 hxy))
-      · have hxL : x ∈ L := t67_piece_le hx
+      · have hxL : x ∈ L := sca_piece_le hx
         exact mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1
           (t67_Kt_cen hodd (Or.inr hM) hL (Ne.symm hLM) hxL) m0 hm0M).symm)
-  have hm0Mt : m0 ∈ Sec6M X n (cen t) := t67_le_M hM hm0M
+  have hm0Mt : m0 ∈ Sec6M X n (cen t) := restr_le_sec6M hM hm0M
   have hVE : t67VE n (Sec6K X n (cen (m * t)) ⊓ centralizer (Sec6K X n (cen (m * t)) : Set X)) =
       sec6V X n t := by
     refine le_antisymm (t67_VE_le fun w hw hw2 => ?_) ?_
@@ -2090,7 +1914,7 @@ private theorem t67_v2_cen_le_mt {m : X} (hm : m ∈ Sec6M X n (cen t)) (hm2 : o
       exact (t67_v2_M0_le hT hS hK hC h65 hodd hA hM0 hMc hVeq hm0Mt hm0o).trans
         ((t67_M_le_K _).trans (t67_le_VE hm0W hm0o))
   exact t67_le_normalizer_of_VE ((Sec6K_cen_normal n (m * t)).trans
-    (t67_normalizer_le_normalizer_Z _)) hVE
+    (normalizer_le_normalizer_inf_centralizer _)) hVE
 
 include hT hS hK h61 hC h65 hodd hA hM0 hMM hMc hVeq in
 private theorem t67_v2_main (hII : Sec6CtrlNAt X n t (normalizer (sec6V X n t : Set X))) {x : X}
@@ -2102,17 +1926,17 @@ private theorem t67_v2_main (hII : Sec6CtrlNAt X n t (normalizer (sec6V X n t : 
     intro F hF
     obtain ⟨L, hL, hFL | ⟨-, -, -, -, hFV⟩⟩ := t67_KN hII hOV hKV hF
     · rw [hFL]
-      exact (t67_le_K hL).trans hKV
+      exact (restr_le_sec6K hL).trans hKV
     · exact hFV
   have hRV : Sec6R X n (normalizer (sec6V X n t : Set X)) ≤ sec6V X n t := by
-    refine sup_le ((t67_zStar_le _).trans ?_) (sSup_le fun F h => hFV F (Or.inr h))
+    refine sup_le ((Sec6Fus.zStar_le _).trans ?_) (sSup_le fun F h => hFV F (Or.inr h))
     rw [K0_eq_sSup_sec5Comp]
     exact sSup_le fun F h => hFV F (Or.inl h)
   have htM0 := t67_v2_t_mem hT hS hC hodd hA hMc hVeq
   obtain ⟨a, ha, b, hb, rfl⟩ := t67_v2_decomp hMc (hVeq ▸ hRV hx)
   have hba : b * a = a * b := mem_centralizer_iff.1 (hMc ha) b hb
   have ha2b2 : a ^ 2 = 1 ∧ b ^ 2 = 1 := by
-    have h1 := t67_sq_eq_one hx2
+    have h1 := Sec6Fus.sq_eq_one_of_orderOf hx2
     rw [(show Commute a b from hba.symm).mul_pow] at h1
     have h2 : a ^ 2 = (b ^ 2)⁻¹ := eq_inv_of_mul_eq_one_left h1
     have h3 : a ^ 2 ∈ M0 ⊓ Sec6M X n (cen t) := by
@@ -2192,9 +2016,9 @@ theorem sec6Thm67_ne_top (hS : Sec6Setting X n t)
 private theorem t67_oddN_inf_le (V : Subgroup X) :
     oddCoreOf (normalizer (V : Set X)) ⊓ V ≤ oddCoreOf V := by
   have hVN : V ≤ normalizer (V : Set X) := Subgroup.le_normalizer
-  refine le_oddCoreOf_of_normalized inf_le_right (fun v hv => t67_mem_normalizer_inf ?_
+  refine le_oddCoreOf_of_normalized inf_le_right (fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_
     (Subgroup.le_normalizer hv)) ?_
-  · exact normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer (hVN hv))
+  · exact RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _ (Subgroup.le_normalizer (hVN hv))
   · exact Odd.of_dvd_nat (odd_card_oddCoreOf _) (Subgroup.card_dvd_of_le inf_le_left)
 
 omit [Finite X] in
@@ -2204,7 +2028,7 @@ private theorem t67_comm_mem_oddN_inf {V : Subgroup X} {o v : X}
   have hvN : v ∈ normalizer (V : Set X) := Subgroup.le_normalizer hv
   have hoN : o ∈ normalizer (V : Set X) := oddCoreOf_le _ ho
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-  · have h := (mem_normalizer_iff.1 (normalizer_le_normalizer_pPrimeCoreOf _
+  · have h := (mem_normalizer_iff.1 (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _
       (Subgroup.le_normalizer hvN)) o⁻¹).1 (inv_mem ho)
     have h' : v * o⁻¹ * v⁻¹ ∈ oddCoreOf (normalizer (V : Set X)) := h
     have e : ⁅o, v⁆ = o * (v * o⁻¹ * v⁻¹) := by rw [commutatorElement_def]; group
@@ -2212,15 +2036,6 @@ private theorem t67_comm_mem_oddN_inf {V : Subgroup X} {o v : X}
     exact mul_mem ho h'
   · rw [commutatorElement_def]
     exact mul_mem ((mem_normalizer_iff.1 hoN v).1 hv) (inv_mem hv)
-
-private theorem t67_t_zStar (hS : Sec6Setting X n t) (hA : K0 X n (cen t) ≠ ⊥) :
-    t ∈ zStar (K0 X n (cen t)) := by
-  have htA := hS.central hA
-  refine Subgroup.mem_inf.2 ⟨htA, Subgroup.le_normalizer htA,
-    normalizer_le_normalizer_pPrimeCoreOf _ (Subgroup.le_normalizer htA), fun k hk => ?_⟩
-  have hkt : k ∈ cen t := ((t67_A_le_K _).trans (t67_K_le _)) hk
-  rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_singleton_iff.1 hkt)]
-  exact one_mem _
 
 private theorem t67b_main (hT : Sec6T67Facts n) (_hS : Sec6Setting X n t) (hC : Sec6CtrlAt X n t)
     (h65 : Sec6L65 X n t) (hA0 : K0 X n (cen t) = ⊥)
@@ -2247,16 +2062,16 @@ private theorem t67b_main (hT : Sec6T67Facts n) (_hS : Sec6Setting X n t) (hC : 
         have hLM : Sec6MComp X n (cen t) L := hL.resolve_left fun h => t67b_no5 hA0 h
         rcases (hC.dich y hyMQ hy2 L F hL hF hPL).2 with heq | ⟨hFM, hnc, -, -, -⟩
         · rw [heq, show oddCoreOf F = ⊥ from t67_odd_eq_bot hF hOy, bot_sup_eq]
-          exact t67_piece_le.trans (t67_le_M hLM)
+          exact sca_piece_le.trans (restr_le_sec6M hLM)
         · exfalso
           have hOF := t67_odd_eq_bot (Or.inr hFM) hOy
           have hFV : F ≤ M0 ⊔ Sec6M X n (cen t) :=
-            hVeq ▸ (t67_le_K (Or.inr hFM)).trans (t67_le_V hy hy2)
+            hVeq ▸ (restr_le_sec6K (Or.inr hFM)).trans (t67_le_V hy hy2)
           have hdisj := t67_v2_pump_disj hT hMc hFM hOF hFV hnc
           obtain ⟨w, -, hwL, -, hw2, -, -, -, hwP, -⟩ :=
             t67b_piece_inv hT hA0 hOZ hLM (t67_M_le_K _ hy) hy2
-          exact t67_ne_one_of_orderOf hw2 (hdisj.le_bot
-            (Subgroup.mem_inf.2 ⟨t67_le_M hLM hwL, hPL hwP⟩))
+          exact sca_ne_one hw2 (hdisj.le_bot
+            (Subgroup.mem_inf.2 ⟨restr_le_sec6M hLM hwL, hPL hwP⟩))
       have hVM : sec6V X n t ≤ Sec6M X n (cen t) :=
         iSup_le fun y => iSup_le fun hy => iSup_le fun hy2 => hKy y hy hy2
       have hM0b : M0 ≤ ⊥ := by
@@ -2274,8 +2089,8 @@ private theorem t67b_main (hT : Sec6T67Facts n) (_hS : Sec6Setting X n t) (hC : 
     · rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
     · refine sSup_le fun L hL => ?_
-      rw [← t67b_perfect (t67_twoGenQuasi (Or.inr hL)) (t67b_Oc hOZ (Or.inr hL))]
-      exact Subgroup.commutator_mono (t67_le_M hL) (t67_le_M hL)
+      rw [← t67b_perfect (cn_isTwoGenQuasi (Or.inr hL)) (t67b_Oc hOZ (Or.inr hL))]
+      exact Subgroup.commutator_mono (restr_le_sec6M hL) (restr_le_sec6M hL)
   have hOVc : oddCoreOf (sec6V X n t) ≤ centralizer (sec6V X n t : Set X) := hV1 ▸ hOZ
   have hON : oddCoreOf (normalizer (sec6V X n t : Set X)) ≤
       centralizer (sec6V X n t : Set X) := fun o ho =>
@@ -2289,12 +2104,12 @@ private theorem t67b_main (hT : Sec6T67Facts n) (_hS : Sec6Setting X n t) (hC : 
     rcases hII.dich L F hL hF hLF with heq | ⟨-, hLA, -⟩
     · refine ⟨L, hLM, le_antisymm ?_ hLF⟩
       have hOF : pPrimeCoreOf 2 F ≤ oddCoreOf (normalizer (sec6V X n t : Set X)) :=
-        pPrimeCoreOf_le_oddCoreOf (t67_isPCompIn hF).1 (t67_subnormal hF)
+        pPrimeCoreOf_le_oddCoreOf (ctl_isPCompIn hF).1 (t67_subnormal hF)
       have hLV : L ≤ sec6V X n t := by
         rw [hV1]
-        exact t67_le_K hL
-      exact t67_le_of_mul (t67_oTwo_eq (t67_twoGenQuasi hF)) heq.le
-        (hLF.trans fun f hf => mem_normalizer_pPrimeCoreOf_of_mem hf) (odd_card_oddCoreOf F)
+        exact restr_le_sec6K hL
+      exact t67_le_of_mul (t67_oTwo_eq (cn_isTwoGenQuasi hF)) heq.le
+        (hLF.trans fun f hf => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hf) (odd_card_oddCoreOf F)
         fun o ho d hd => (mem_centralizer_iff.1 (hON (hOF ho)) d (hLV hd)).symm
     · exact (t67b_no5 hA0 hLA).elim
   have hRM : Sec6R X n (normalizer (sec6V X n t : Set X)) ≤ Sec6M X n (cen t) := by
@@ -2305,9 +2120,9 @@ private theorem t67b_main (hT : Sec6T67Facts n) (_hS : Sec6Setting X n t) (hC : 
       exact (t67_not_sec5_of_M hT hF hLM).elim
     refine sup_le ?_ (sSup_le fun F hF => ?_)
     · rw [hA'0]
-      exact (t67_zStar_le ⊥).trans bot_le
+      exact (Sec6Fus.zStar_le ⊥).trans bot_le
     · obtain ⟨L, hLM, rfl⟩ := hKN F (Or.inr hF)
-      exact t67_le_M hLM
+      exact restr_le_sec6M hLM
   have hxM : x ∈ Sec6M X n (cen t) := hRM hx
   have hVE : t67VE n (Sec6K X n (cen x)) = sec6V X n t := by
     refine le_antisymm (t67_VE_le fun w hw hw2 => t67_le_V ?_ hw2) ?_
@@ -2319,7 +2134,7 @@ private theorem t67b_main (hT : Sec6T67Facts n) (_hS : Sec6Setting X n t) (hC : 
         t67b_piece_inv hT hA0 hOZ hL (t67_M_le_K _ hxM) hx2
       obtain ⟨F, hF, hPF⟩ := hC.land x (Subgroup.mem_sup_left hxM) hx2 L (Or.inr hL)
       exact (t67b_gen hT hC hOZ hL hwL hw'L hw2 hw2' hne hc).trans
-        (sup_le (t67_le_VE (t67_le_K hF (hPF hwP)) hw2) (t67_le_VE (t67_le_K hF (hPF hw'P)) hw2'))
+        (sup_le (t67_le_VE (restr_le_sec6K hF (hPF hwP)) hw2) (t67_le_VE (restr_le_sec6K hF (hPF hw'P)) hw2'))
   exact t67_le_normalizer_of_VE (Sec6K_cen_normal n x) hVE
 
 theorem sec6Thm67Cen_ofV
@@ -2344,7 +2159,7 @@ theorem sec6Thm67Cen_ofV
   refine ⟨sec6Thm67_ne_top hS hV, fun x hx hx2 => ?_⟩
   by_cases hA : K0 X n (cen t) = ⊥
   · exact t67b_main hT hS hC h65 hA (hOZ hA) hV hII hx hx2
-  · have htZ := t67_t_zStar hS hA
+  · have htZ := t67_v2_t_zStar hS hA
     have hodd : oddCoreOf (Sec6K X n (cen t)) = ⊥ := le_bot_iff.1 ((t67_oddK_le t).trans
       (le_of_eq (h65 t (Subgroup.mem_sup_right htZ) hS.choice.inv)))
     rcases hV with hV1 | ⟨M0, hM0, hMM, hMc, hVeq⟩

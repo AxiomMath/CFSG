@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.Member
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,16 +14,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction
 open scoped MatrixGroups
 
 variable {F : Type*} [Field F] {G : Type*} [Group G]
-
-theorem comm_of_sq_eq_one {E : Subgroup G} (hE : ∀ x ∈ E, x * x = 1) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := by
-  have h1 := hE (x * y) (E.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hE x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hE y hy)
-  have hxyi : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h1
-  calc x * y = (x * y)⁻¹ := hxyi.symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hxi, hyi]
 
 @[expose] def WeakPairingAdj (E K L : Subgroup G) : Prop :=
   ∃ z, IsCentralInvolution L z ∧ z ∉ axisSub E K
@@ -149,7 +142,7 @@ variable {Ω : Set (Subgroup G)} {E : Subgroup G} {S : Set (Subgroup G)}
 
 include Fr
 
-theorem finite : Finite F := finite_of_odd_card Fr.odd
+theorem finite : Finite F := card_odd_finite Fr.odd
 
 theorem subset : S ⊆ Ω := by
   rw [Fr.eq_sigma]
@@ -183,7 +176,7 @@ theorem mem_of_central [Finite G] {K : Subgroup G} (hK : K ∈ S) {z : G}
   exact hz₀E
 
 theorem comm {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  comm_of_sq_eq_one Fr.elem hx hy
+  comm_of_sq Fr.elem hx hy
 
 theorem mem_axisSub_of_central [Finite G] {K : Subgroup G} (hK : K ∈ S) {z : G}
     (hz : IsCentralInvolution K z) : z ∈ axisSub E K :=
@@ -222,3 +215,25 @@ theorem exists_ne [Finite G] : ∃ K ∈ S, ∃ L ∈ S, K ≠ L := by
 end WeakPreFrame
 
 end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.TWT4
+open CFSG.ClassicalInvolution.Generic
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem le_normalizer_iSup_of_forall {Φ : Set (Subgroup G)} {S : Subgroup G}
+    (h : ∀ c ∈ S, ∀ N ∈ Φ, conjSub c N ∈ Φ) :
+    S ≤ Subgroup.normalizer ((⨆ N ∈ Φ, N : Subgroup G) : Set G) := by
+  refine le_normalizer_of_conj fun c hc y hy => ?_
+  have hle : conjSub c (⨆ N ∈ Φ, N : Subgroup G) ≤ (⨆ N ∈ Φ, N : Subgroup G) := by
+    unfold conjSub
+    rw [Subgroup.map_le_iff_le_comap]
+    refine iSup₂_le fun L hL l hl => ?_
+    have : conjSub c L ≤ (⨆ N ∈ Φ, N : Subgroup G) :=
+      le_iSup₂_of_le (conjSub c L) (h c hc L hL) le_rfl
+    exact this (conj_mem_conjSub hl)
+  exact hle (conj_mem_conjSub hy)
+
+end CFSG.ClassicalInvolution.RouteD.TWT4

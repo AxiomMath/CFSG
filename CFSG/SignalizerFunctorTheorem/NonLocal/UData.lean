@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Engine
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -109,7 +112,7 @@ theorem coe_subfieldSU_perm {π : Equiv.Perm (Fin n)} (hπ : Equiv.Perm.sign π 
   change ((unitaryPermGL π : GL (Fin n) k) : Matrix (Fin n) (Fin n) k).map k.subtype = _
   rw [coe_unitaryPermGL]
   ext a b
-  rw [Matrix.map_apply, permMatrix_apply', permMatrix_apply']
+  rw [Matrix.map_apply, permMatrix_apply, permMatrix_apply]
   split_ifs <;> simp
 
 theorem unitary_irreducible (hn : 3 ≤ n) (W : Submodule K (Fin n → K))
@@ -209,7 +212,7 @@ theorem unitary_irreducible (hn : 3 ≤ n) (W : Submodule K (Fin n → K))
     intro b
     by_cases hab : b = a
     · rw [hab]; exact ha
-    · obtain ⟨c, hca, hcb⟩ := exists_fin_ne_ne hn a b
+    · obtain ⟨c, hca, hcb⟩ := exists_ne_ne hn a b
       let σ : Equiv.Perm (Fin n) := Equiv.swap b a * Equiv.swap a c
       have hσ : Equiv.Perm.sign σ = 1 := by
         simp [σ, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab, Equiv.Perm.sign_swap (Ne.symm hca)]
@@ -254,22 +257,6 @@ end PairDiag
 
 
 section Centralizer
-
-theorem commutator_central_mul_left {G : Type*} [Group G] {z : G} (hz : ∀ g, g * z = z * g)
-    (a b : G) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc z * a * b * (a⁻¹ * z⁻¹) * b⁻¹ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = (a * b * a⁻¹) * z * z⁻¹ * b⁻¹ := by rw [← hz (a * b * a⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutator_central_mul_right {G : Type*} [Group G] {z : G} (hz : ∀ g, g * z = z * g)
-    (a b : G) : ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc a * (z * b) * a⁻¹ * (b⁻¹ * z⁻¹) = (a * z) * b * a⁻¹ * b⁻¹ * z⁻¹ := by group
-    _ = (z * a) * b * a⁻¹ * b⁻¹ * z⁻¹ := by rw [hz a]
-    _ = z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * z * z⁻¹ := by rw [← hz (a * b * a⁻¹ * b⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem commute_commutator_of_central {G : Type*} [Group G] (Zc : Subgroup G)
     (hZ : Zc ≤ Subgroup.center G) (x a b : G) (ha : x * a * x⁻¹ * a⁻¹ ∈ Zc)
@@ -341,7 +328,7 @@ theorem unitary_centralizer_eq_one (hn : 3 ≤ n) (hq₀ : ¬(n = 3 ∧ ℓ ^ e 
   have hu2' : ((u⁻¹ : kˣ) : K) ≠ (u : K) := fun hh => hu2 (Units.ext (Subtype.ext hh))
   have hMdiag : ∀ a i : Fin n, i ≠ a → M i a = 0 := by
     intro a i hia
-    obtain ⟨b, hba, -⟩ := exists_fin_ne_ne hn a a
+    obtain ⟨b, hba, -⟩ := exists_ne_ne hn a a
     obtain ⟨hnorm, hprod⟩ := pairDiag_norm_prod h₀ hu1 a b
     have hc := hcomm ⟨unitaryDiagGL (Pi.mulSingle a u * Pi.mulSingle b u⁻¹),
       unitaryDiagGL_mem_gramSU h₀ hnorm hprod⟩
@@ -363,7 +350,7 @@ theorem unitary_centralizer_eq_one (hn : 3 ≤ n) (hq₀ : ¬(n = 3 ∧ ℓ ^ e 
     intro a b
     by_cases hab : a = b
     · rw [hab]
-    · obtain ⟨c, hca, hcb⟩ := exists_fin_ne_ne hn a b
+    · obtain ⟨c, hca, hcb⟩ := exists_ne_ne hn a b
       let σ : Equiv.Perm (Fin n) := Equiv.swap a b * Equiv.swap b c
       have hσ : Equiv.Perm.sign σ = 1 := by
         simp [σ, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab, Equiv.Perm.sign_swap hcb.symm]
@@ -375,7 +362,7 @@ theorem unitary_centralizer_eq_one (hn : 3 ≤ n) (hq₀ : ¬(n = 3 ∧ ℓ ^ e 
       rw [Matrix.mul_apply, Matrix.mul_apply] at h1
       have hL : ∑ j, M a j * (σ.permMatrix K) j b = M a a := by
         rw [Finset.sum_eq_single a]
-        · rw [permMatrix_apply', hσa]
+        · rw [permMatrix_apply, hσa]
           simp
         · intro j _ hj
           rw [hMdiag j a (Ne.symm hj), zero_mul]
@@ -383,10 +370,10 @@ theorem unitary_centralizer_eq_one (hn : 3 ≤ n) (hq₀ : ¬(n = 3 ∧ ℓ ^ e 
           exact absurd (Finset.mem_univ a) ha
       have hR : ∑ j, (σ.permMatrix K) a j * M j b = M b b := by
         rw [Finset.sum_eq_single b]
-        · rw [permMatrix_apply', hσa]
+        · rw [permMatrix_apply, hσa]
           simp
         · intro j _ hj
-          rw [permMatrix_apply', hσa]
+          rw [permMatrix_apply, hσa]
           simp [Ne.symm hj]
         · intro hb
           exact absurd (Finset.mem_univ b) hb

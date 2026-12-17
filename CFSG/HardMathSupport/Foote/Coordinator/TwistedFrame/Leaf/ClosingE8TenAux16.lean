@@ -40,7 +40,7 @@ theorem core_commute_gen {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic X�
   obtain ⟨p, hpP, β, hβ, hw, hnf⟩ := exists_normalForm τ K (hHG hgH)
   have hBH : conjSub p (rootSubgroup τ K β) ≤ H := by
     rw [← hnf]
-    exact conjSub_le_of_mem_of_le hgH hUθH
+    exact EqTopAux.conjSub_le_of_mem_of_le' hgH hUθH
   rw [hnf] at hgX ⊢
   have noM : ¬ ∃ m ∈ H, m ∈ Qθ τ K ∧ heisCoord τ K m ∉ VS (X₁ ⊔ X₂) := by
     rintro ⟨m, hm, hmQ, hmS⟩
@@ -97,7 +97,7 @@ theorem exists_M_element_gen {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic
         have e : conjSub g (Uθ τ K) = conjSub x (conjSub (x⁻¹ * g) (Uθ τ K)) := by
           rw [← conjSub_mul, mul_inv_cancel_left]
         rw [e]
-        exact conjSub_le_of_mem_of_le (hX₁X hx) hle
+        exact EqTopAux.conjSub_le_of_mem_of_le' (hX₁X hx) hle
       have ha : x⁻¹ * y * x ∈ Uθ τ K := mem_conjSub_iff.1 hy
       have hb' : x⁻¹ * b * x ∈ conjSub (x⁻¹ * g) (Uθ τ K) := by
         rw [mem_conjSub_iff]

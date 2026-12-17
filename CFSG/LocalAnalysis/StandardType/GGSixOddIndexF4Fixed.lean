@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,29 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section General
 
 variable {G : Type*} [Group G]
-
-theorem ggF4_mem_normalizer_closure {S : Set G} {g : G} (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) : g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have key : ∀ k : G, (∀ x ∈ S, k * x * k⁻¹ ∈ S) →
-      ∀ h ∈ Subgroup.closure S, k * h * k⁻¹ ∈ Subgroup.closure S := by
-    intro k hk h hh
-    have hle : Subgroup.closure S ≤
-        (Subgroup.closure S).comap (MulAut.conj k).toMonoidHom := by
-      rw [Subgroup.closure_le]
-      intro x hx
-      exact Subgroup.subset_closure (hk x hx)
-    exact hle hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact key g h1 h
-  · intro hh
-    have h2' : ∀ x ∈ S, g⁻¹ * x * g⁻¹⁻¹ ∈ S := by
-      intro x hx
-      rw [inv_inv]
-      exact h2 x hx
-    have := key g⁻¹ h2' _ hh
-    simpa [mul_assoc] using this
 
 theorem ggF4_commutator_mem_of_sq_mem {P W : Subgroup G} (hPW : P ≤ Subgroup.normalizer (W : Set G))
     (hsq : ∀ x ∈ P, x ^ 2 ∈ W) {x y : G} (hx : x ∈ P) (hy : y ∈ P) :
@@ -108,7 +88,7 @@ theorem ggF4_le_normalizer_closure_sq (P : Subgroup G) :
   intro g hg
   have hsq : ∀ a y : G, a * y ^ 2 * a⁻¹ = (a * y * a⁻¹) ^ 2 := fun a y => by
     rw [conj_pow]
-  apply ggF4_mem_normalizer_closure
+  apply mem_normalizer_closure_of
   · rintro _ ⟨y, hy, rfl⟩
     exact ⟨g * y * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg y).mp hy, (hsq g y).symm⟩
   · rintro _ ⟨y, hy, rfl⟩
@@ -174,7 +154,7 @@ theorem ggF4_centralizes_of_chiefFactor [Finite G] {Y : Subgroup G} {e : G}
         = (e * v * e⁻¹ * v⁻¹) ^ orderOf e * v * v⁻¹ := by group
       _ = v * v⁻¹ := by rw [← h]
       _ = 1 := mul_inv_cancel v
-  have hc1 : e * v * e⁻¹ * v⁻¹ = 1 := ggSix_eq_one_of_mem_of_odd (hP.to_le hP'P) hc
+  have hc1 : e * v * e⁻¹ * v⁻¹ = 1 := eq_one_of_odd_of_mem (hP.to_le hP'P) hc
     (Odd.of_dvd_nat he (orderOf_dvd_of_pow_eq_one hcm))
   have hve : v * e = e * v := by
     calc v * e = (e * v * e⁻¹ * v⁻¹)⁻¹ * (e * v) := by group
@@ -191,7 +171,7 @@ theorem ggF4_centralizes_of_chiefFactor [Finite G] {Y : Subgroup G} {e : G}
   have hYW : Y ≤ Subgroup.normalizer (W : Set G) := by
     intro y hy
     have hvy := hfix v hvP hve y hy
-    apply ggF4_mem_normalizer_closure
+    apply mem_normalizer_closure_of
     · rintro x (hx | hx)
       · exact Or.inl ((Subgroup.mem_normalizer_iff.mp (hYP' hy) x).mp hx)
       · right

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bL2
 public import CFSG.Quasithin.Background.G2SL2
 public import CFSG.Quasithin.EmptyFaithful.S151S4A
 public import CFSG.Quasithin.Background.HStandard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -81,7 +82,7 @@ theorem Bsub_smul_mem_line0 (K : Type) [Field K] {A : SL2 K} (hA : A ∈ Bsub K)
     MulDistribMulAction.compHom (SL2Model.Wm K) SL2Model.natAct
   rw [mem_line0] at hx ⊢
   change (Multiplicative.toAdd (SL2Model.natAct A x)) 1 = 0
-  rw [SL2Model.natAct_apply, toAdd_ofAdd, SL2Model.smul_eq_mulVec']
+  rw [SL2Model.natAct_apply, toAdd_ofAdd, slTwoAct_def]
   rw [mem_Bsub] at hA
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hA, hx]
 
@@ -416,7 +417,7 @@ theorem natAct_eq_matAut (K : Type) [Field K]
       CFSG.Quasithin.H.matAut
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K B) := by
   ext x
-  simp [SL2Model.natAct_apply, CFSG.Quasithin.H.matAut, SL2Model.smul_eq_mulVec',
+  simp [SL2Model.natAct_apply, CFSG.Quasithin.H.matAut, CFSG.slTwoAct_def,
     CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe]
 
 theorem natImage_statedSL_eq_statedSLNatImage (K : Type) [Field K] :

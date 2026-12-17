@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -42,12 +43,6 @@ private theorem mem_kSub {A H : Subgroup (MulAut W)} {w : W} :
     w ∈ kSub A H ↔ w ∈ fixV H ∧ normHom A w = 1 := by
   rw [kSub, Subgroup.mem_inf, MonoidHom.mem_ker]
 
-omit [Finite W] in
-private theorem pow_odd_eq_self (hW : ∀ w : W, w * w = 1) {n : ℕ} (hn : Odd n) (w : W) :
-    w ^ n = w := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, sq, hW, one_pow, one_mul]
-
 private theorem odd_card_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {B : Subgroup (MulAut W)} (hB : ∀ b ∈ B, b ^ p = 1) : Odd (Nat.card B) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -56,21 +51,6 @@ private theorem odd_card_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hpB
   rw [hn]
   exact (hp.odd_of_ne_two hp2).pow
-
-omit [Finite W] in
-private theorem mem_fixV_zpowers_of {c : MulAut W} {v : W} (h : c v = v) :
-    v ∈ fixV (zpowers c) := by
-  have hs : zpowers c ≤ MulAction.stabilizer (MulAut W) v :=
-    zpowers_le.2 (by rw [MulAction.mem_stabilizer_iff]; exact h)
-  rw [mem_fixV]
-  intro x hx
-  have := hs hx
-  rwa [MulAction.mem_stabilizer_iff] at this
-
-omit [Finite W] in
-private theorem comm_of_mem {p : ℕ} {A : Subgroup (MulAut W)} (hA : IsElemAbelian p A)
-    {a b : MulAut W} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  exact congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem normHom_mem_fixV (B : Subgroup (MulAut W)) (w : W) : normHom B w ∈ fixV B := by
   classical
@@ -175,33 +155,7 @@ theorem normHom_eq_normHom_zpowers (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p
     (hC : C.relIndex B = p) {b : MulAut W} (hb : b ∈ B) (hbC : b ∉ C) {w : W}
     (hw : w ∈ fixV C) : normHom B w = normHom (zpowers b) w := by
   rw [normHom_eq_comp hp hB hCB hC hb hbC w, normHom_of_mem_fixV C hw,
-    pow_odd_eq_self hW (odd_card_of_pow_eq_one hp hp2 fun c hc => hB.2 c (hCB hc)) w]
-
-omit [Finite W] in
-private theorem card_sup_of_inf_eq_bot {K U : Subgroup W} (h : K ⊓ U = ⊥) :
-    Nat.card (K ⊔ U : Subgroup W) = Nat.card K * Nat.card U := by
-  have hmem : ∀ z : K × U, (z.1 : W) * z.2 ∈ K ⊔ U := fun z =>
-    (K ⊔ U).mul_mem (mem_sup_left z.1.2) (mem_sup_right z.2.2)
-  let f : K × U → (K ⊔ U : Subgroup W) := fun z => ⟨(z.1 : W) * z.2, hmem z⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨k, u⟩ ⟨k', u'⟩ hku
-    have h' : (k : W) * u = k' * u' := congrArg Subtype.val hku
-    have hk : (k' : W)⁻¹ * k ∈ K ⊓ U := by
-      refine ⟨K.mul_mem (K.inv_mem k'.2) k.2, ?_⟩
-      have e : (k' : W)⁻¹ * k = u' * (u : W)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h', mul_inv_cancel_right]
-      rw [e]
-      exact U.mul_mem u'.2 (U.inv_mem u.2)
-    rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hk
-    have hkk : k = k' := Subtype.ext hk.symm
-    subst hkk
-    exact Prod.ext rfl (Subtype.ext (mul_left_cancel h'))
-  have hsurj : Function.Surjective f := by
-    rintro ⟨x, hx⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hx
-    exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
+    pow_odd_eq_self_W hW (odd_card_of_pow_eq_one hp hp2 fun c hc => hB.2 c (hCB hc)) w]
 
 theorem card_iSup_kSub (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {A : Subgroup (MulAut W)} (hA : IsElemAbelian p A) (𝓗 : Finset (Subgroup (MulAut W)))
@@ -215,7 +169,7 @@ theorem card_iSup_kSub (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp2
       h𝓗 H (Finset.mem_insert_of_mem hH)
     obtain ⟨hH₀A, hH₀p⟩ := h𝓗 H₀ (Finset.mem_insert_self H₀ 𝓗')
     rw [Finset.iSup_insert, Finset.prod_insert hH₀, ← ih h𝓗']
-    refine card_sup_of_inf_eq_bot ?_
+    refine cbs_card_sup_of_inf_eq_bot ?_
     have hker : (⨆ H ∈ 𝓗', kSub A H) ≤ (normHom H₀).ker := by
       refine iSup₂_le fun H hH => ?_
       obtain ⟨hHA, hHp⟩ := h𝓗' H hH
@@ -233,7 +187,7 @@ theorem card_iSup_kSub (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp2
       have hcA : c ∈ A := hHA hcH
       have hcN : c ∈ normalizer (H₀ : Set (MulAut W)) :=
         Subgroup.centralizer_le_normalizer _
-          (Subgroup.mem_centralizer_iff.2 fun h hh => comm_of_mem hA (hH₀A hh) hcA)
+          (Subgroup.mem_centralizer_iff.2 fun h hh => Inputs1719.SevenFour.h74_comm hA (hH₀A hh) hcA)
       intro w hw
       obtain ⟨hwH, hwA⟩ := mem_kSub.1 hw
       rw [MonoidHom.mem_ker]
@@ -243,7 +197,7 @@ theorem card_iSup_kSub (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp2
       have hcodd : Odd (Nat.card (zpowers c)) :=
         odd_card_of_pow_eq_one hp hp2 fun x hx => hA.2 x (zpowers_le.2 hcA hx)
       calc normHom H₀ w = normHom H₀ w ^ Nat.card (zpowers c) :=
-            (pow_odd_eq_self hW hcodd _).symm
+            (pow_odd_eq_self_W hW hcodd _).symm
         _ = normHom (zpowers c) (normHom H₀ w) := (normHom_of_mem_fixV _ hv).symm
         _ = normHom A w := (normHom_eq_comp hp hA hH₀A hH₀p hcA hcH₀ w).symm
         _ = 1 := hwA
@@ -252,7 +206,7 @@ theorem card_iSup_kSub (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp2
     have h1 : normHom H₀ w = 1 := MonoidHom.mem_ker.1 (hker hwU)
     have hH₀odd : Odd (Nat.card H₀) :=
       odd_card_of_pow_eq_one hp hp2 fun x hx => hA.2 x (hH₀A hx)
-    rw [normHom_of_mem_fixV H₀ (mem_kSub.1 hw₀).1, pow_odd_eq_self hW hH₀odd] at h1
+    rw [normHom_of_mem_fixV H₀ (mem_kSub.1 hw₀).1, pow_odd_eq_self_W hW hH₀odd] at h1
     exact Subgroup.mem_bot.2 h1
 
 theorem iSup_kSub_inf_fixV_eq_bot (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime)
@@ -272,7 +226,7 @@ theorem iSup_kSub_inf_fixV_eq_bot (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.
   have h1 : normHom (zpowers a) w = 1 := MonoidHom.mem_ker.1 (hker hwU)
   have haodd : Odd (Nat.card (zpowers a)) :=
     odd_card_of_pow_eq_one hp hp2 fun x hx => hA.2 x (zpowers_le.2 ha hx)
-  rw [normHom_of_mem_fixV _ hwa, pow_odd_eq_self hW haodd] at h1
+  rw [normHom_of_mem_fixV _ hwa, pow_odd_eq_self_W hW haodd] at h1
   exact Subgroup.mem_bot.2 h1
 
 theorem prod_card_kSub_le_index (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime)
@@ -310,7 +264,7 @@ theorem card_kSub_modEq (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp
     refine mem_kSub.2 ⟨?_, ?_⟩
     · rw [mem_fixV]
       intro h hh
-      have hc : h * a = a * h := comm_of_mem hA (hH hh) haA
+      have hc : h * a = a * h := Inputs1719.SevenFour.h74_comm hA (hH hh) haA
       have := congrArg (fun g : MulAut W => g w) hc
       simp only [MulAut.mul_apply] at this
       rw [this, mem_fixV.1 hwH h hh]
@@ -343,7 +297,7 @@ theorem card_kSub_modEq (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp
       obtain ⟨hzH, hzA⟩ := mem_kSub.1 z.2
       have hza' : (z : W) ∈ fixV (zpowers a) := mem_fixV_zpowers_of hza
       rw [normHom_eq_normHom_zpowers hW hp hp2 hA hH hHA haA haH hzH,
-        normHom_of_mem_fixV _ hza', pow_odd_eq_self hW haodd] at hzA
+        normHom_of_mem_fixV _ hza', pow_odd_eq_self_W hW haodd] at hzA
       exact hzA
     exact Subtype.ext (Subtype.ext ((hone x).trans (hone y).symm))
   rw [hfix] at h
@@ -440,7 +394,7 @@ theorem deltaSet_nonempty (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (
     have hvH : normHom A w ∈ fixV H := fun h hh => hvA h (hHA hh)
     have hmem : w * (normHom A w)⁻¹ ∈ kSub A H := by
       refine mem_kSub.2 ⟨(fixV H).mul_mem hw ((fixV H).inv_mem hvH), ?_⟩
-      rw [map_mul, map_inv, normHom_of_mem_fixV A hvA, pow_odd_eq_self hW hAodd, mul_inv_cancel]
+      rw [map_mul, map_inv, normHom_of_mem_fixV A hvA, pow_odd_eq_self_W hW hAodd, mul_inv_cancel]
     rw [hK H hHA hHp, Subgroup.mem_bot, mul_inv_eq_one] at hmem
     rw [hmem]
     exact hvA

@@ -42,13 +42,8 @@ theorem d2IndexCase3_of_cases {i : TauCeti.CFSGIndex} {Pp : ℕ → Prop}
   · exact h₁ hS hD1 M hM ha hb p hp hpp P A H R hMP hesc hmax Rbar K hRbar hK he
   · exact h₂ hS hD1 M hM ha hb p hp hpp P A H R hMP hesc hmax Rbar K hRbar hK he
 
-theorem d2AlmostSimple_false_of_cyclic {X : Type*} [Group X] [Finite X] {p : ℕ} {R : Sylow p X}
-    {A X₀ K : Subgroup X} (h : D2AlmostSimple p X R A X₀ K) (q : ℕ) (hq : q.Prime)
-    (e : K ≃* (TauCeti.CFSGIndex.cyclic q hq).Group) : False :=
-  h.false_of_cyclic q hq e
-
 theorem d2IndexCase3_cyclic (q : ℕ) (hq : q.Prime) : D2IndexCase3 G (.cyclic q hq) :=
-  fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hK ⟨e⟩ => d2AlmostSimple_false_of_cyclic hK q hq e
+  fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hK ⟨e⟩ => D2AlmostSimple.false_of_cyclic hK q hq e
 
 @[expose] def D2AltCase3 (G : Type) [Group G] [Finite G] : Prop :=
   ∀ (n : ℕ) (hn : 5 ≤ n), D2IndexCase3 G (.alternating n hn)

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL310
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -85,7 +89,7 @@ theorem commutator_oddTwoCoreIn_le_of_normalizes {C S Y : Subgroup G} (hSC : S �
         exact mul_mem (inv_mem hbB) (hBn.conj_mem _ hbB _)
       obtain ⟨n, hn⟩ := pCore_isPGroup (p := 2) (G := ↥C ⧸ pPrimeCore 2 ↥C) ⟨_, hzB⟩
       have h1 : π (c⁻¹ * d⁻¹ * c * d) = 1 :=
-        GrSLit.Sol25.eq_one_of_mem_odd_of_pow hY'odd (mem_map_of_mem _ hz) (n := n)
+        eq_one_of_two_elem hY'odd (mem_map_of_mem _ hz) (a := n)
           (congrArg Subtype.val hn)
       rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
       calc π d * π c = π d * π c * ((π c)⁻¹ * (π d)⁻¹ * π c * π d) := by rw [h1, mul_one]
@@ -129,7 +133,7 @@ theorem twoLayerIn_centralizer_le_of_forall_or {V X : Subgroup G} (hV : IsKleinF
       v ∈ coreActionKernel J ∨ J ≤ X) :
     twoLayerIn (centralizer ({s} : Set G)) ≤ X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hV hvV hv1
+  have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hvV hv1
   have hsv : s ∈ centralizer ({v} : Set G) :=
     mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp (hVs hvV)).symm
   have hbal : twoLayerIn (centralizer ({v} : Set G) ⊓ centralizer ({s} : Set G)) ≤
@@ -137,7 +141,7 @@ theorem twoLayerIn_centralizer_le_of_forall_or {V X : Subgroup G} (hV : IsKleinF
     have h := GrSLit.pLayer_inf_centralizer_le (Y := centralizer ({v} : Set G))
       (A := zpowers s) (zpowers_le.mpr hsv)
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs2, pow_one]))
-    rw [centralizer_zpowers_eq] at h
+    rw [centralizer_zpowers'] at h
     exact h
   refine twoLayerIn_le_of_forall fun J hJ => ?_
   rcases h J hJ with hvJ | hJX
@@ -148,7 +152,7 @@ theorem twoLayerIn_centralizer_le_of_forall_or {V X : Subgroup G} (hV : IsKleinF
   have hsupY : (J ⊓ centralizer ({v} : Set G)) ⊔ oddCoreIn J = J := by
     have h := inf_centralizer_sup_oddCoreIn_eq
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv2, pow_one])) (zpowers_le.mpr hvJ)
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   obtain ⟨hR2, -, hRsup, -⟩ := cover_facts hJq inf_le_left hsupY
   have hYC : J ⊓ centralizer ({v} : Set G) ≤
       centralizer ({v} : Set G) ⊓ centralizer ({s} : Set G) :=
@@ -157,7 +161,7 @@ theorem twoLayerIn_centralizer_le_of_forall_or {V X : Subgroup G} (hV : IsKleinF
       (centralizer ({v} : Set G) ⊓ centralizer ({s} : Set G))).IsSubnormal := by
     have h0 : (J.subgroupOf (centralizer ({s} : Set G))).IsSubnormal :=
       ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J _ hJ.1).mp hJ.2).1
-    have h1 := isSubnormal_subgroupOf_of_le
+    have h1 := isSubnormal_subgroupOf_mono
       (inf_le_right : centralizer ({v} : Set G) ⊓ centralizer ({s} : Set G) ≤ _) h0
     convert h1 using 1
     ext x
@@ -168,7 +172,7 @@ theorem twoLayerIn_centralizer_le_of_forall_or {V X : Subgroup G} (hV : IsKleinF
     ⟨hR2.1.trans hYC, GrSLit.isPComponent_subgroupOf_of_isSubnormal hR2.1 hYC hsub hR2.2⟩
   calc J = oddResidualIn (J ⊓ centralizer ({v} : Set G)) ⊔ oddCoreIn J := hRsup.symm
     _ ≤ X := sup_le ((le_twoLayerIn_of_isTwoComponentIn hRC).trans (hbal.trans hLv))
-        ((oddCoreIn_le_of_isTwoComponentIn hJ).trans hOX)
+        ((FooteLit.oddCoreIn_le_of_isTwoComponentIn hJ).trans hOX)
 
 theorem twoLayerIn_centralizer_le_of_mem_B (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -191,7 +195,7 @@ theorem twoLayerIn_centralizer_le_of_mem_B (hq : QuasisimpleTwoPartInput)
   have hP := conjClosure_le_of_isKleinFour hq hR1 hG hN hK' hK hne.symm hbQ hb2 hE hEK
     (hEB.trans hBb)
   have hVY := le_pump_of_isPGroup hK' hbQ hb2 (isPGroup_of_isKleinFour hV) (le_inf hVK' hVb)
-  obtain ⟨v, hvV, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
+  obtain ⟨v, hvV, hv1⟩ := exists_ne_one_of_isKleinFour hV
   refine twoLayerIn_centralizer_le_of_forall_or hV hvV hv1
     (twoLayerIn_centralizer_le_of_mem_V hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB hEK
       hKW hvV hv1) hb2 hVb hOX fun J hJ => ?_
@@ -209,7 +213,7 @@ theorem twoLayerIn_centralizer_V_le (hq : QuasisimpleTwoPartInput)
     (hB : CFSG.Open.IsElemAbelian 2 B) (hB8 : Nat.card B = 8) (hE : IsKleinFour E)
     (hEB : E ≤ B) (hEK : E ≤ K) (hKW : K ≤ normalizer (wGroup B V : Set G)) :
     twoLayerIn (centralizer (V : Set G)) ≤ normalizer (wGroup B V : Set G) := by
-  obtain ⟨v, hvV, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
+  obtain ⟨v, hvV, hv1⟩ := exists_ne_one_of_isKleinFour hV
   have hVc := comm_of_isKleinFour hV
   have hVv : V ≤ centralizer ({v} : Set G) := fun w hw =>
     mem_centralizer_singleton_iff.mpr (hVc w hw v hvV)
@@ -268,7 +272,7 @@ theorem inf_centralizer_le_oddCoreIn_of_mem_B (hq : QuasisimpleTwoPartInput)
     Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn H)
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp hXcop
   have hBX : B ≤ normalizer (X : Set G) := fun x hx =>
-    mem_normalizer_inf (le_normalizer_oddCoreIn H (hBH hx)) (le_normalizer (hBb hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H (hBH hx)) (le_normalizer (hBb hx))
   have hLb := twoLayerIn_centralizer_le_of_mem_B hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8
     hE hEB hEK hKW hK'W hbB hb1
   refine le_oddCoreIn_of_commutator_le inf_le_right hXodd ?_ fun M hM =>
@@ -288,12 +292,12 @@ theorem inf_centralizer_le_oddCoreIn_of_mem_B (hq : QuasisimpleTwoPartInput)
   have hVS : V ≤ centralizer (S : Set G) := fun v hv => mem_centralizer_iff.mpr fun s hs =>
     ((mem_centralizer_iff.mp (hBV (hSB hs))) v hv).symm
   have hVY : V ≤ normalizer ((X ⊓ centralizer (S : Set G) : Subgroup G) : Set G) := fun v hv =>
-    mem_normalizer_inf (mem_normalizer_inf (le_normalizer_oddCoreIn H (hVH hv))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H (hVH hv))
       (le_normalizer (hVb hv))) (le_normalizer (hVS hv))
   have hYcop : Nat.Coprime 2 (Nat.card (X ⊓ centralizer (S : Set G) : Subgroup G)) :=
     Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) hXcop
   rw [← CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 1
-    Nat.prime_two V _ (isElemAbelian_of_isKleinFour hV) (by rw [hV.card_four]; norm_num) hVY
+    Nat.prime_two V _ (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV) (by rw [hV.card_four]; norm_num) hVY
     hYcop]
   refine iSup₂_le fun T hT => ?_
   obtain ⟨hTV, hTcard⟩ := hT
@@ -321,7 +325,7 @@ theorem inf_centralizer_le_oddCoreIn_of_mem_B (hq : QuasisimpleTwoPartInput)
     have hgH : g ∈ H := le_normalizer_wGroup_of_mem_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ
       hBV hB hE hEB hEK hSK hSB (hTV t.2) ht1 (Subgroup.centralizer_le_normalizer _ hgS)
       (centralizer_le (Set.singleton_subset_iff.mpr t.2) hgT)
-    exact mem_normalizer_inf (mem_normalizer_inf (mem_normalizer_inf
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (le_normalizer_oddCoreIn H hgH) (le_normalizer hgb)) (le_normalizer hgS)) (le_normalizer hgT)
   have hPQ := commutator_oddTwoCoreIn_le_of_normalizes hSTC hST2
     ((inf_le_left.trans inf_le_left).trans inf_le_right) hZodd hZS hNZ
@@ -342,14 +346,14 @@ theorem inf_centralizer_V_le_oddCoreIn (hq : QuasisimpleTwoPartInput)
   set H := normalizer (wGroup B V : Set G)
   set CV := centralizer (V : Set G)
   set X := oddCoreIn H ⊓ CV with hX
-  obtain ⟨v, hvV, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
+  obtain ⟨v, hvV, hv1⟩ := exists_ne_one_of_isKleinFour hV
   have hBH : B ≤ H := fun x hx =>
     le_normalizer_wGroup (le_normalizer hx) (Subgroup.centralizer_le_normalizer _ (hBV hx))
   have hXcop : Nat.Coprime 2 (Nat.card X) :=
     Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn H)
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp hXcop
   have hBX : B ≤ normalizer (X : Set G) := fun x hx =>
-    mem_normalizer_inf (le_normalizer_oddCoreIn H (hBH hx)) (le_normalizer (hBV hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H (hBH hx)) (le_normalizer (hBV hx))
   have hLV := twoLayerIn_centralizer_V_le hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
     hEK hKW
   refine le_oddCoreIn_of_commutator_le inf_le_right hXodd ?_ fun M hM =>
@@ -375,7 +379,7 @@ theorem inf_centralizer_V_le_oddCoreIn (hq : QuasisimpleTwoPartInput)
     have hgH : g ∈ H := le_normalizer_wGroup_of_mem_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ
       hBV hB hE hEB hEK hSK hSB hvV hv1 (Subgroup.centralizer_le_normalizer _ hgS)
       (centralizer_le (Set.singleton_subset_iff.mpr hvV) hgV)
-    exact mem_normalizer_inf (mem_normalizer_inf (le_normalizer_oddCoreIn H hgH)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H hgH)
       (le_normalizer hgV)) (le_normalizer hgS)
   have hPQ := commutator_oddTwoCoreIn_le_of_normalizes (hSB.trans hBV)
     (isPGroup_of_isKleinFour hSK) (inf_le_left.trans inf_le_right) hZodd (fun z hz => hz.2) hNZ
@@ -416,7 +420,7 @@ theorem oddCoreIn_inf_centralizer_eq_theta (hq : QuasisimpleTwoPartInput)
     hEK hKW
   have hVH : V ≤ H := hVK'.trans hK'W
   have hVX : V ≤ normalizer (X : Set G) := fun v hv =>
-    mem_normalizer_inf (le_normalizer_oddCoreIn H (hVH hv)) (le_normalizer (hVb hv))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H (hVH hv)) (le_normalizer (hVb hv))
   have hXcop : Nat.Coprime 2 (Nat.card X) :=
     Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn H)
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2

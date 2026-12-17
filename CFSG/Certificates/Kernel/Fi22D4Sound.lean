@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Fi22.D4Set
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -9,22 +12,6 @@ namespace CFSG.KC.Fi22D4
 
 open CFSG.KC.Enum CFSG.KS
 open CFSG.KC.BfsPin (allN_intro)
-
-theorem pg_eq (w P i : Nat) : pg w (mask w) P i = P / 2 ^ (w * i) % 2 ^ w := by
-  change Nat.land (Nat.shiftRight P (w * i)) (Nat.sub (1 <<< w) 1) = _
-  rw [Nat.shiftLeft_eq, one_mul]
-  change (P >>> (w * i)) &&& (2 ^ w - 1) = _
-  rw [Nat.shiftRight_eq_div_pow]
-  exact Nat.and_two_pow_sub_one_eq_mod _ _
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := cast Nat.blt_eq h
-
-theorem blt_of_lt {a b : Nat} (h : a < b) : Nat.blt a b = true := cast Nat.blt_eq.symm h
-
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem packL_cons (a : Nat) (t : List Nat) : packL (a :: t) = a + packL t * 4096 := by
   change a + (packL t <<< 12) = _
@@ -35,14 +22,14 @@ theorem f12_packL : ∀ (l : List Nat), (∀ a ∈ l, a < 4096) →
   | [], _, k, hk => absurd hk (by simp)
   | a :: t, h, 0, _ => by
     have ha : a < 4096 := h a (by simp)
-    rw [f12, pg_eq, packL_cons]
+    rw [f12, PEnumR.pg_div, packL_cons]
     simp only [Nat.mul_zero, pow_zero, Nat.div_one, List.getElem_cons_zero]
     rw [show (2 : Nat) ^ 12 = 4096 by norm_num, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt ha]
   | a :: t, h, k + 1, hk => by
     have ha : a < 4096 := h a (by simp)
     have ih := f12_packL t (fun b hb => h b (by simp [hb])) k (by simpa using hk)
-    rw [f12, pg_eq] at ih
-    rw [f12, pg_eq, packL_cons, List.getElem_cons_succ, ← ih]
+    rw [f12, PEnumR.pg_div] at ih
+    rw [f12, PEnumR.pg_div, packL_cons, List.getElem_cons_succ, ← ih]
     congr 1
     rw [show 12 * (k + 1) = 12 + 12 * k by ring, pow_add, ← Nat.div_div_eq_div_mul,
       show (2 : Nat) ^ 12 = 4096 by norm_num, Nat.add_mul_div_right _ _ (by norm_num),
@@ -78,7 +65,7 @@ theorem outK_spec {O Q T : Nat} (h : outK O Q T = true) :
   by_contra hne
   push Not at hne
   have hall : allN 360 (fun k => Nat.blt (f9 Q (f12 T (f12 O k))) 360) = true :=
-    allN_intro fun k hk => blt_of_lt (hne k hk)
+    allN_intro fun k hk => blt_t (hne k hk)
   rw [hall] at h
   exact Bool.false_ne_true h
 
@@ -95,10 +82,10 @@ theorem faithK_spec {O X Y : Nat} (h : faithK O X Y = true) {i j : Nat} (hi : i 
   have h1 := allN_spec (allN_spec h i hi) j hj
   have h0 : bAnd(Nat.beq i 0, Nat.beq j 0) = false := by
     rcases hij with hi0 | hj0
-    · rw [show Nat.beq i 0 = false from beq_false_of_ne hi0]
+    · rw [show Nat.beq i 0 = false from nbeqF hi0]
     · cases Nat.beq i 0
       · rfl
-      · exact beq_false_of_ne hj0
+      · exact nbeqF hj0
   change bIf(bAnd(Nat.beq i 0, Nat.beq j 0), true,
       bIf(allN 360 (fun k => Nat.beq (itK X i (itK Y j (f12 O k))) (f12 O k)), false, true)) =
     true at h1

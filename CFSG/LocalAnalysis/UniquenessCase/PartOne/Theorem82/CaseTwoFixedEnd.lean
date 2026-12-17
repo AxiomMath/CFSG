@@ -13,6 +13,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.Fixed
 import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CComponents
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
+import CFSG.Init.Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -191,8 +194,8 @@ private theorem false_of_two_pElements (c : Ctx812E G) {p : ℕ}
     CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.zpowers_inf_eq_bot hpp ha_pow haind
   have hR_elem : CFSG.Open.IsElemAbelian p R :=
     CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers ha_pow)
-      (CFSG.Open.isElemAbelian_zpowers hb_pow) hcomm_ab
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha_pow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb_pow) hcomm_ab
   have hcardR : Nat.card ↥R = p ^ 2 := by
     obtain ⟨hcard, -⟩ :=
       CFSG.GroupTheory.card_sup_mul_card_inf_of_commute
@@ -286,10 +289,6 @@ theorem pRank_inf_centralizer_AA_le_one (c : Ctx812 G) {p : ℕ}
   refine (CFSG.SectionRank.pRank_mono (c.sig_prime p hp).1.one_lt ?_).trans hbound
   exact inf_le_inf_left c.S.M (Subgroup.centralizer_le (fun x hx => hE_le_AA hx))
 
-private theorem exists_complement (k : Fin 3) : ∃ i j : Fin 3, i ≠ j ∧ i ≠ k ∧ j ≠ k := by
-  revert k
-  decide
-
 end Ctx812
 
 namespace Ctx812E
@@ -335,7 +334,7 @@ theorem false_of_pElement_centralizer_AA_of_ne (c : Ctx812E G) {p : ℕ}
   by_cases hu : u ∈ Subgroup.zpowers e
   ·
     have hup : IsPGroup p (Subgroup.zpowers u) :=
-      (CFSG.Open.isElemAbelian_zpowers hu_pow).isPGroup
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu_pow).isPGroup
     obtain ⟨v, hvLf2, hvord, hvu⟩ :=
       exists_commute_of_isPGroup_normalizes hup (Subgroup.zpowers_le.mpr (heN k') hu)
         (hp_dvd_Lf k' hk')
@@ -346,7 +345,7 @@ theorem false_of_pElement_centralizer_AA_of_ne (c : Ctx812E G) {p : ℕ}
       have hvLf0 : v ∈ d.Lf k := Subgroup.zpowers_le.mpr huLf0 hv
       have hv1 : v = 1 :=
         eq_one_of_isPGroup_of_mem_inf_Lf d hp2 (i := k) (j := k') hkk'
-          hvLf0 hvLf2 ((CFSG.Open.isElemAbelian_zpowers hv_pow).isPGroup) hk
+          hvLf0 hvLf2 ((Quasithin.isElemAbelian_zpowers_of_pow_eq_one hv_pow).isPGroup) hk
       rw [hv1, orderOf_one] at hvord
       omega
     have haind : u ∉ Subgroup.zpowers v := by
@@ -357,13 +356,13 @@ theorem false_of_pElement_centralizer_AA_of_ne (c : Ctx812E G) {p : ℕ}
       exact hvu_not (hEq.symm ▸ Subgroup.mem_zpowers v)
     have huAA : u ∈ Subgroup.centralizer (d.AA : Set G) :=
       Subgroup.zpowers_le.mpr heA hu
-    obtain ⟨i, j, hij, hik, hjk⟩ := Ctx812.exists_complement k'
+    obtain ⟨i, j, hij, hik, hjk⟩ := exists_complement k'
     exact false_of_two_pElements c hp h76 d hdM hP hAA_le huM hvM huord hvord
       hvu.symm haind huAA hij hik hjk hvLf2
   ·
     obtain ⟨e', he'Z, he'ord⟩ : ∃ e' ∈ Subgroup.zpowers e, orderOf e' = p := by
       have hne : Subgroup.zpowers e ≠ ⊥ := Subgroup.zpowers_eq_bot.not.mpr he
-      exact CFSG.Quasithin.exists_orderOf_eq_of_isPGroup_ne_bot hep hne
+      exact rcn_exists_orderOf_eq hep hne
     have he'M : e' ∈ c.S.M := Subgroup.zpowers_le.mpr heM he'Z
     have he'AA : e' ∈ Subgroup.centralizer (d.AA : Set G) :=
       Subgroup.zpowers_le.mpr heA he'Z
@@ -378,7 +377,7 @@ theorem false_of_pElement_centralizer_AA_of_ne (c : Ctx812E G) {p : ℕ}
         refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr h) ?_
         rw [Nat.card_zpowers, Nat.card_zpowers, he'ord, huord]
       exact hu (Subgroup.zpowers_le.mpr he'Z (hEq ▸ Subgroup.mem_zpowers u))
-    obtain ⟨i, j, hij, hik, hjk⟩ := Ctx812.exists_complement k
+    obtain ⟨i, j, hij, hik, hjk⟩ := exists_complement k
     exact false_of_two_pElements c hp h76 d hdM hP hAA_le he'M huM he'ord huord
       he'u.eq haind he'AA hij hik hjk huLf0
 

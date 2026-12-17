@@ -192,3 +192,27 @@ theorem LieSystem3.congr {X X' : Type} [Group X] [Group X'] {Φ : Set (Subgroup 
   exact ⟨ι, hι, ⟨D.congr e⟩⟩
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3W
+
+public theorem eq_top_of_mem_fund_sl23 {c : CompData} (hc : c = CompData.sl23) {R : Subgroup c.G}
+    (hR : R ∈ c.fund) : R = ⊤ := by
+  subst hc
+  exact hR
+
+end CFSG.ClassicalInvolution.Q3.Q3W
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinIdent
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+set_option linter.unusedSectionVars false
+variable {ι : Type} {X : Type} [Group X] {Φ : Set (Subgroup X)}
+
+public theorem exists_le_range (D : LieSystemData3 ι X Φ) {K : Subgroup X} (hK : K ∈ Φ) :
+    ∃ i, K ≤ (D.hom i).range := by
+  obtain ⟨i, R, -, rfl⟩ := D.fundamental K hK
+  exact ⟨i, Subgroup.map_le_range _ _⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinIdent

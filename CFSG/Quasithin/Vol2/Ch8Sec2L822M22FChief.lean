@@ -98,11 +98,6 @@ theorem normalA_subgroupOf_m22f (S : OrdThreeAct_m22f V X y) {M : Subgroup G} (h
     exact h _ ha
 
 omit [Finite G] in
-theorem conjAct_apply_m22f (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = (g : G) * (v : G) * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
-
-omit [Finite G] in
 theorem chiefStep_translate_m22f (S : OrdThreeAct_m22f V X y) {L N : Subgroup G}
     (h : IsChiefStep X V L N) :
     @ChiefStepA_m22f ↥V (commGroupOfElemAbelian S.hV) (sigmaA_m22f S) (L.subgroupOf V) (N.subgroupOf V) := by

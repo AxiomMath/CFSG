@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14411b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneAbsInst
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -146,7 +147,7 @@ theorem exists_ctx_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4)
     (h4 : Case1442Four T V V₂ g D) :
     ∃ e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2), Ctx_F4 G T L V V₂ g D e := by
   obtain ⟨e₀, hiso, hW8, -⟩ := h4
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   have hZ2 : Nat.card ↥(centerOf (fsuU T V)) = 2 := by

@@ -7,24 +7,19 @@ public import CFSG.Sporadic.HNOddCore.InvRow
 public import CFSG.Sporadic.HNOddCore.Alt12
 public import CFSG.Sporadic.HNOddCore.OrbitX
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.SCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
@@ -58,17 +53,17 @@ theorem hF1 :
 
 theorem fix_t1 :
     ∀ x : X, cR • x = x ↔ ∃ k : Fin InvData.f1Arr.size, hF1.pt k = x :=
-  fix_iff_listed prep_cRec row1_parts.1 hF1
+  fix_iff_listed CertificateChecks.KernelSporSch.HNCTab.prep_cRec' row1_parts.1 hF1
 
 theorem card_fix_t1 :
     Nat.card {x : X // cR • x = x} = 1156 := by
-  rw [card_fix_listed prep_cRec row1_parts.1, data_parts.1]
+  rw [card_fix_listed CertificateChecks.KernelSporSch.HNCTab.prep_cRec' row1_parts.1, data_parts.1]
 
 theorem nat_c1G
     {j : ℕ} (hj : j < 9) :
     PRep 12 (natArr InvData.c1Nat[j]!) (thetaJ ⟨c1G j, c1G_mem_HJ j⟩ : Perm (Fin 12)) := by
   have := (c1_spec.2 j (by rw [row1_parts.2.2.2.1]; exact hj)).2
-  rw [← thetaJ_hWordH] at this
+  rw [← CFSG.Sporadic.HNSchreier.thetaJ_hWord] at this
   exact this
 
 theorem prep_c1G

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmall
 public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,16 +17,6 @@ open scoped commutatorElement
 variable {d p : ℕ} {K : Type} [Field K]
 
 section Blocks
-
-theorem coordBlockSL_inf_scalars_of_not_mem {S : Finset (Fin d)} {k₀ : Fin d} (hk₀ : k₀ ∉ S)
-    {s : SpecialLinearGroup (Fin d) K} (hs : s ∈ coordBlockSL K S) (hz : s ∈ scalars d K) :
-    s = 1 := by
-  obtain ⟨c, -, hc⟩ := mem_scalars.mp hz
-  have h1 := mem_coordBlockSL_iff.mp hs k₀ k₀ (Or.inl hk₀)
-  rw [ite_eq_left rfl, hc, scalar_apply, diagonal_apply_eq] at h1
-  ext i j
-  rw [hc, h1, map_one]
-  rfl
 
 variable {D : GL (Fin d) K} {t : Fin d → K}
 
@@ -140,7 +133,7 @@ theorem layer_coordBlockSL_map_le (h4 : 4 ≤ Nat.card K) {L' : Type} [Group L']
     apply ha1
     ext l
     obtain ⟨s, rfl⟩ := hφs l
-    rw [haD, slConjugation_eq_self_of_const hD (fun k => (hS k).mp (hcon k)) (diag_ne_zero hD i)]
+    rw [haD, slConjugation_eq_self_of_const hD (fun k => (hS k).mp (hcon k)) (ne_zero_of_diagonal hD i)]
     rfl
   set J₀ := coordBlockSL K S with hJ₀
   set J₁ := J₀.map φ with hJ₁
@@ -218,7 +211,7 @@ theorem ggStdSubTwoTorus_of_model [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2)
     obtain ⟨s₂, z₂, rfl, hz₂, hs₂⟩ := hFdesc f₂ hf₂
     refine ⟨⁅s₁, s₂⁆, ?_, by rw [map_commutatorElement]⟩
     change CatalogueBHigherLinearAction.slConjugation d K D ⁅s₁, s₂⁆ = ⁅s₁, s₂⁆
-    rw [map_commutatorElement, hs₁, hs₂, commutatorElement_mul_central hz₁ hz₂]
+    rw [map_commutatorElement, hs₁, hs₂, CFSG.commutatorElement_mul_center hz₁ hz₂]
   obtain ⟨i, j, hij, htij⟩ : ∃ i j, i ≠ j ∧ t i = t j := by
     by_contra hcon
     have ht : Function.Injective t := by
@@ -275,7 +268,7 @@ theorem ggStdSubTwoTorus_of_model [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hbot, Subgroup.mem_bot] at hmem
     obtain ⟨c, -, hc⟩ := mem_scalars.mp (hφker _ hmem)
     have h1 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M i j) hc
-    simp [CFSG.LinearGroups.coe_transvection, hij] at h1
+    simp [hij] at h1
   have hU2 : IsPGroup 2 U := by
     refine IsPGroup.map (fun y => ⟨1, ?_⟩) φ
     obtain ⟨y, c, hc⟩ := y
@@ -366,7 +359,7 @@ theorem ggStdSubTwoTorus_of_model [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2)
     rw [conj_transvection_of_diagonal hD₀mat hij, hτi, hτj] at h3
     have h4 := congrArg (fun g : SpecialLinearGroup (Fin d) K => (g : Matrix (Fin d) (Fin d) K) i j)
       h3
-    simp [CFSG.LinearGroups.coe_transvection, hij] at h4
+    simp at h4
     have hζ2 : ζ ^ 2 = 1 := by
       rw [sq]
       exact h4
@@ -507,7 +500,7 @@ theorem recipeLinear_stdSubTwoTorus {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N 
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -519,13 +512,13 @@ theorem recipeLinear_stdSubTwoTorus {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N 
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggStdSubTwoTorus_of_mulEquiv (recipeEquiv d K) hI
         (ggStdSubTwoTorus_small hp hpK (by omega) hd3 hpd' 0)⟩
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
       ggStdSubTwoTorus_of_mulEquiv (recipeEquiv d K) hI
         (ggStdSubTwoTorus_coprime hp hp2 hpK hd4 hpd' h4 hsec _)⟩
@@ -546,7 +539,7 @@ theorem recipeLinear_stdSubTwoTorus_dvd (htor : GGPGLToralityInput) {d N p : ℕ
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -560,7 +553,7 @@ theorem recipeLinear_stdSubTwoTorus_dvd (htor : GGPGLToralityInput) {d N p : ℕ
     congr_recipeEquiv_mem hφ
   rcases (show d = 3 ∨ d = 4 ∨ 5 ≤ d by omega) with h3 | h4' | h5
   · subst h3
-    exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv 3 K)
+    exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv 3 K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL (by norm_num))),
       ggStdSubTwoTorus_of_mulEquiv (recipeEquiv 3 K) hI
         (ggStdSubTwoTorus_small_of_torality hp hpK (by norm_num) le_rfl htor' 0)⟩
@@ -569,7 +562,7 @@ theorem recipeLinear_stdSubTwoTorus_dvd (htor : GGPGLToralityInput) {d N p : ℕ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact hpd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
   · have hsec : SLHasSections d K := slHasSections_of_five_le h5
-    exact ⟨d - 2, ggTorusLift_of_mulEquiv (recipeEquiv d K) (ggTorusLift_sub_two hp hpK hd hsec),
+    exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K) (ggTorusLift_sub_two hp hpK hd hsec),
       ggStdSubTwoTorus_of_mulEquiv (recipeEquiv d K) hI
         (ggStdSubTwoTorus_of_torality hp hp2 hpK h5 h4 hsec htor')⟩
 
@@ -645,7 +638,7 @@ theorem largeEvenLabelAll_stdSubTwoTorus_typeA {p : ℕ} (hp : p.Prime) {lab : L
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine recipeLinear_stdSubTwoTorus hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -654,7 +647,7 @@ theorem largeEvenLabelAll_stdSubTwoTorus_typeA {p : ℕ} (hp : p.Prime) {lab : L
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine recipeLinear_stdSubTwoTorus hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

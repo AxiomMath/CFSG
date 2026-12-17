@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.Dict
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,9 +33,9 @@ theorem S5Hyp.commutator_le_of_map (h : S5Hyp Φ K Q) [Q.Normal] {L M : Subgroup
       oddCoreOf (L.map (QuotientGroup.mk' Q)) ⊓ oddCoreOf (M.map (QuotientGroup.mk' Q))) :
     ⁅L, M⁆ ≤ oddCoreOf L ⊓ oddCoreOf M := by
   have hLM : L ≤ Subgroup.normalizer (M : Set G) := h.le_normalizer_of_map hM
-    (T3.le_normalizer_of_commutator_le' (hc.trans (inf_le_right.trans (oddCoreOf_le_self _))))
+    (late_le_normalizer_of_comm_le (hc.trans (inf_le_right.trans (oddCoreOf_le_self _))))
   have hML : M ≤ Subgroup.normalizer (L : Set G) := h.le_normalizer_of_map hL
-    (T3.le_normalizer_of_commutator_le' (by
+    (late_le_normalizer_of_comm_le (by
       rw [Subgroup.commutator_comm]
       exact hc.trans (inf_le_left.trans (oddCoreOf_le_self _))))
   rw [Subgroup.commutator_le]
@@ -112,7 +113,7 @@ theorem S5Hyp.aStar_eq_vStar (h : S5Hyp Φ K Q) [Q.Normal]
         exact h.map_mem_aStar hMA
       have hc := hcomm _ (map_mem_quotFamily hJΦ) hJb _ hMb
       have hJM : J ≤ Subgroup.normalizer (M : Set G) := h.le_normalizer_of_map hM.1
-        (T3.le_normalizer_of_commutator_le' (hc.trans (inf_le_right.trans (oddCoreOf_le_self _))))
+        (late_le_normalizer_of_comm_le (hc.trans (inf_le_right.trans (oddCoreOf_le_self _))))
       obtain ⟨T, hT, -⟩ := IsSylow2In.exists_ge (T := ⊥) (P := J) IsPGroup.of_bot bot_le
       refine ⟨hJΦ, fun he => hJA ?_, T, mem_RSet_of_isSylow2In hJΦ hT, hT.1, hT.1.trans hJM⟩
       rw [he]
@@ -157,7 +158,7 @@ theorem S5Hyp.normal_omegaGen_aStar (h : S5Hyp Φ K Q) [Q.Normal]
       have hlM : ∀ M ∈ aStar Φ K, conjSub l M = M := by
         intro M hM
         have hc := hcomm L hL (by rwa [← heqG]) M (by rwa [← heqG])
-        exact mem_normalizer_iff_conjSub_eq.mp (T3.le_normalizer_of_commutator_le'
+        exact mem_normalizer_iff_conjSub_eq.mp (late_le_normalizer_of_comm_le
           (hc.trans (inf_le_right.trans (oddCoreOf_le_self _))) hl)
       rw [mem_normalizer_iff_conjSub_eq]
       show (⨆ M ∈ aStar Φ K, M).map (MulAut.conj l).toMonoidHom = ⨆ M ∈ aStar Φ K, M

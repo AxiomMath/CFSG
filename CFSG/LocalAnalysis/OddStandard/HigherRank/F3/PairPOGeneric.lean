@@ -26,7 +26,7 @@ theorem hasPOmegaMember_of_cover_block {H Q : Type} [Group H] [Group Q] [Finite 
     exact hX.isPGroup_center.map _
   obtain ⟨n, hn, hm⟩ := hX.shape
   have hshape : CFSG.Blueprint.LieModel (↥(Jh.map α) ⧸ center ↥(Jh.map α)) .POmegaPlus n 3 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hX.quasisimple hρs hker) hm
   have hu2 : orderOf (α c) = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

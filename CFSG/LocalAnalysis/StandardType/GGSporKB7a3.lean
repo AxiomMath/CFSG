@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMPreds
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly
 open scoped commutatorElement
-
-private theorem gk3_commutator_central_mul {G : Type*} [Group G] {a b u v : G} (hua : Commute u a)
-    (hub : Commute u b) (hva : Commute v a) (hvb : Commute v b) (huv : Commute u v) :
-    (u * a) * (v * b) * (u * a)⁻¹ * (v * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hX : Commute u (a * v * b * a⁻¹) :=
-    ((hua.mul_right huv).mul_right hub).mul_right hua.inv_right
-  have hw : Commute v (a * b * a⁻¹ * b⁻¹) :=
-    ((hva.mul_right hvb).mul_right hva.inv_right).mul_right hvb.inv_right
-  calc (u * a) * (v * b) * (u * a)⁻¹ * (v * b)⁻¹
-      = u * (a * v * b * a⁻¹) * u⁻¹ * b⁻¹ * v⁻¹ := by group
-    _ = (a * v * b * a⁻¹) * b⁻¹ * v⁻¹ := by rw [hX.mul_inv_cancel]
-    _ = (v * a) * b * a⁻¹ * b⁻¹ * v⁻¹ := by rw [hva.symm.eq]
-    _ = v * (a * b * a⁻¹ * b⁻¹) * v⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := hw.mul_inv_cancel
 
 private theorem gk3_le_of_not_central {W : Type} [Group W] {J N : Subgroup W}
     (hq : CFSG.Assembly.IsQuasisimple ↥J)
@@ -69,7 +56,7 @@ private theorem gk3_le_of_not_central {W : Type} [Group W] {J N : Subgroup W}
       have key : ⁅g₁, g₂⁆ = ⁅m₁, m₂⁆ := by
         rw [commutatorElement_def, commutatorElement_def]
         conv_lhs => rw [hg₁, hg₂]
-        exact gk3_commutator_central_mul (hz₁c m₁).symm (hz₁c m₂).symm (hz₂c m₁).symm (hz₂c m₂).symm
+        exact comm_adjust (hz₁c m₁).symm (hz₁c m₂).symm (hz₂c m₁).symm (hz₂c m₂).symm
           (hz₁c _).symm
       rw [key]
       exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)
@@ -102,7 +89,7 @@ private theorem gk3_centralizes_of_central {W : Type} [Group W] {J N : Subgroup 
     have hvb : Commute ((y * (b : W) * y⁻¹) * (b : W)⁻¹) b := hc _ hzb b b.2
     have huv : Commute ((y * (a : W) * y⁻¹) * (a : W)⁻¹) ((y * (b : W) * y⁻¹) * (b : W)⁻¹) :=
       hc _ hza _ hzb.2
-    have key := gk3_commutator_central_mul hua hub hva hvb huv
+    have key := comm_adjust hua hub hva hvb huv
     have hya : ((y * (a : W) * y⁻¹) * (a : W)⁻¹) * (a : W) = y * (a : W) * y⁻¹ := by group
     have hyb : ((y * (b : W) * y⁻¹) * (b : W)⁻¹) * (b : W) = y * (b : W) * y⁻¹ := by group
     rw [hya, hyb] at key

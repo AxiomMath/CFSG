@@ -140,19 +140,6 @@ open scoped IsMulCommutative
 
 namespace Wr326
 
-theorem mem_conjugate_iff {G : Type} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    simp [mul_assoc]
-
-theorem card_conjugate {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card ↥(CFSG.conjugate H g) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 end Wr326
 
 theorem eq_fsuV_of_row711L3Wreath {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
@@ -245,9 +232,9 @@ theorem isTISetUnder_of_inf_centralizer_eq_bot {G : Type} [Group G] [Finite G]
       intro l' hl' x hx
       have hgl' : g * l' * g⁻¹ ∈ fsuL0 T L := (Subgroup.mem_normalizer_iff.mp hg l').mp hl'
       have hx1 : x ∈ I := hx.1
-      have hx2 : g * x * g⁻¹ ∈ I := Wr326.mem_conjugate_iff.mp hx.2
+      have hx2 : g * x * g⁻¹ ∈ I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx.2
       refine ⟨(Subgroup.mem_normalizer_iff.mp (hL0I hl') x).mp hx1,
-        Wr326.mem_conjugate_iff.mpr ?_⟩
+        ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
       have e : g * (l' * x * l'⁻¹) * g⁻¹ =
           (g * l' * g⁻¹) * (g * x * g⁻¹) * (g * l' * g⁻¹)⁻¹ := by group
       rw [e]
@@ -265,10 +252,10 @@ theorem isTISetUnder_of_inf_centralizer_eq_bot {G : Type} [Group G] [Finite G]
     have hJc : J ≤ CFSG.conjugate I g := inf_le_right
     have hle : I ≤ CFSG.conjugate I g := h1 ▸ hJc
     have heq : CFSG.conjugate I g = I :=
-      (Subgroup.eq_of_le_of_card_ge hle (by rw [Wr326.card_conjugate])).symm
+      (Subgroup.eq_of_le_of_card_ge hle (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])).symm
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← Wr326.mem_conjugate_iff (H := I) (g := g), heq]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := I) (g := g), heq]
 
 theorem isTISetUnder_fsuV_of_row711L3Wreath {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
     (hfsu : FSU G T L I) [IsMulCommutative ↥(fsuV T I)] (hrow : Row711L3Wreath T L I) :

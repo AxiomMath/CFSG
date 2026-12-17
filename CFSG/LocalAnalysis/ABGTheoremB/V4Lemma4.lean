@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Lemma3
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Lemma4Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,23 +15,9 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem subgroupOf_le_normalizer' {B A C : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (C : Set G)) :
-    A.subgroupOf B ≤ Subgroup.normalizer ((C.subgroupOf B : Subgroup B) : Set B) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (h ha) b
-
 section Quotient
 
 variable {B M : Subgroup G} [(M.subgroupOf B).Normal]
-
-theorem mk'_eq_one_iff {g : G} (hg : g ∈ B) :
-    QuotientGroup.mk' (M.subgroupOf B) ⟨g, hg⟩ = 1 ↔ g ∈ M := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem mk'_eq_mk'_iff {g h : G} (hg : g ∈ B) (hh : h ∈ B) :
     QuotientGroup.mk' (M.subgroupOf B) ⟨g, hg⟩ = QuotientGroup.mk' (M.subgroupOf B) ⟨h, hh⟩ ↔
@@ -115,7 +104,7 @@ theorem map_subgroupOf_le_normalizer {A C : Subgroup G}
     (A.subgroupOf B).map (QuotientGroup.mk' (M.subgroupOf B)) ≤
       Subgroup.normalizer ((C.subgroupOf B).map (QuotientGroup.mk' (M.subgroupOf B)) :
         Set (↥B ⧸ M.subgroupOf B)) :=
-  (Subgroup.map_mono (subgroupOf_le_normalizer' hAC)).trans (Subgroup.le_normalizer_map _)
+  (Subgroup.map_mono (le_normalizer_subgroupOf hAC)).trans (Subgroup.le_normalizer_map _)
 
 end Quotient
 
@@ -146,16 +135,16 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
   have hTD := σ.T_le_D hσ
   have hTR : σ.T ≤ Subgroup.normalizer (R : Set G) := hTD.trans hDR
   have hTY : σ.T ≤ Subgroup.normalizer (Y : Set G) := hTD.trans hDY
-  have hRodd : Odd (Nat.card R) := Omnibus.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hRp
+  have hRodd : Odd (Nat.card R) := odd_card_of_pgroup_ne_two hσ.p_prime hσ.p_ne_two hRp
   have hYodd : Odd (Nat.card Y) := odd_card_of_le le_sup_left hYW
   have hKdvd : Nat.card K ∣ Nat.card R * Nat.card Y := card_sup_dvd_of_mul_comm hRY
   have hKodd : Odd (Nat.card K) := (hRodd.mul hYodd).of_dvd_nat hKdvd
   have hTK : σ.T ≤ Subgroup.normalizer (K : Set G) :=
     (le_inf hTR hTY).trans (normalizer_inf_normalizer_le_normalizer_sup R Y)
-  have hKOp : K ≤ Subgroup.normalizer (Op : Set G) := DataConstruction.le_normalizer_pCoreIn _ _
+  have hKOp : K ≤ Subgroup.normalizer (Op : Set G) := Conjugacy.le_normalizer_pCoreIn _ _
   have hTOp : σ.T ≤ Subgroup.normalizer (Op : Set G) :=
     hTK.trans (DataConstruction.normalizer_le_normalizer_pCoreIn _ _)
-  have hOpp : IsPGroup σ.p Op := DataConstruction.isPGroup_pCoreIn _ _
+  have hOpp : IsPGroup σ.p Op := Conjugacy.isPGroup_pCoreIn _ _
   have hYOp : Y ⊓ Op = ⊥ := by
     apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hYr
@@ -217,7 +206,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
     set Q : Subgroup G := K ⊓ (P'.comap π).map B.subtype with hQ
     have hQp : IsPGroup σ.p Q := by
       rintro ⟨g, hgK, ⟨b, hb, rfl⟩⟩
-      obtain ⟨a, ha⟩ := (DataConstruction.isPGroup_pCoreIn σ.p Kb) ⟨π b, hb⟩
+      obtain ⟨a, ha⟩ := (Conjugacy.isPGroup_pCoreIn σ.p Kb) ⟨π b, hb⟩
       have h1 : π (b ^ σ.p ^ a) = 1 := by
         have := congrArg Subtype.val ha
         simpa using this
@@ -237,7 +226,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
         refine ⟨K.mul_mem (K.mul_mem hk hgK) (K.inv_mem hk), ⟨⟨k, hKB hk⟩ * b * ⟨k, hKB hk⟩⁻¹,
           ?_, rfl⟩⟩
         have hkb : π ⟨k, hKB hk⟩ ∈ Kb := mk'_mem_map_subgroupOf hk (hKB hk)
-        have hn := DataConstruction.le_normalizer_pCoreIn σ.p Kb hkb
+        have hn := Conjugacy.le_normalizer_pCoreIn σ.p Kb hkb
         show π (⟨k, hKB hk⟩ * b * ⟨k, hKB hk⟩⁻¹) ∈ P'
         rw [map_mul, map_mul, map_inv]
         exact (Subgroup.mem_normalizer_iff.mp hn _).mp hb
@@ -246,21 +235,21 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       · intro h
         have := key k⁻¹ (K.inv_mem hk) _ h
         simpa [mul_assoc] using this
-    have hQOp : Q ≤ Op := DataConstruction.le_pCoreIn inf_le_left hKQ hQp
+    have hQOp : Q ≤ Op := Conjugacy.le_pCoreIn inf_le_left hKQ hQp
     rw [eq_bot_iff]
     intro γ hγ
     have hγK : γ ∈ Kb := pCoreIn_le σ.p Kb hγ
     obtain ⟨k, hk, rfl⟩ := (mem_map_subgroupOf_iff hKB).mp hγK
     have hkQ : k ∈ Q := ⟨hk, ⟨⟨k, hKB hk⟩, hγ, rfl⟩⟩
-    rw [Subgroup.mem_bot, mk'_eq_one_iff]
+    rw [Subgroup.mem_bot, Quasithin.H13.S3320.mk_eq_one_iff]
     exact hQOp hkQ
   have hYbK : Yb ≤ Kb :=
     Subgroup.map_mono fun y hy => show (y : G) ∈ K from (le_sup_right : Y ≤ K) hy
   have hZY : Z ≤ Yb := by
-    have hZr : IsPGroup r Z := DataConstruction.isPGroup_pCoreIn r Kb
+    have hZr : IsPGroup r Z := Conjugacy.isPGroup_pCoreIn r Kb
     have hYbr : IsPGroup r Yb := hYr.comap_subtype.map _
     have hYbZ : Yb ≤ Subgroup.normalizer (Z : Set (↥B ⧸ Op.subgroupOf B)) :=
-      hYbK.trans (DataConstruction.le_normalizer_pCoreIn r Kb)
+      hYbK.trans (Conjugacy.le_normalizer_pCoreIn r Kb)
     have hsup := IsPGroup.to_sup_of_normal_left' hZr hYbr hYbZ
     have hsupK : Z ⊔ Yb ≤ Kb := sup_le (pCoreIn_le r Kb) hYbK
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hsup
@@ -296,7 +285,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
     obtain ⟨k, hk⟩ := hpel u hu
     have h := eq_one_of_conj_eq_inv_of_centralizes hKbsolv hprimes hOpb hKbodd
       (mk'_mem_map_subgroupOf ((le_sup_left : R ≤ K) hu) (hRB hu)) hk (s := π ⟨s, hTB hs⟩) ?_ ?_
-    · exact (mk'_eq_one_iff (hRB hu)).mp h
+    · exact (Quasithin.H13.S3320.mk_eq_one_iff (hRB hu)).mp h
     · intro z hz
       obtain ⟨y, hy, rfl⟩ := (mem_map_subgroupOf_iff hYB).mp (hZY hz)
       rw [← map_inv, ← map_mul, ← map_mul]
@@ -341,7 +330,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
           (Subgroup.zpowers_le).mpr (hTR σ.x_mem_T)
         have hSY : Subgroup.zpowers σ.x ≤ Subgroup.normalizer (Y : Set G) :=
           (Subgroup.zpowers_le).mpr (hTY σ.x_mem_T)
-        have hKcoe : (K : Set G) = (R : Set G) * Y := Omnibus.coe_sup_of_mul_comm hRY
+        have hKcoe : (K : Set G) = (R : Set G) * Y := coe_sup_of_mul_comm hRY
         have hdec := centralizer_mul_of_mul_eq hKodd hS2 le_sup_left le_sup_right hSR hSY hKcoe
         have hcz : Subgroup.centralizer (Subgroup.zpowers σ.x : Set G) = σ.N := by
           rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -387,7 +376,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
         intro h
         have h2 : orderOf σ.x₂ ∣ Nat.card Op := Subgroup.orderOf_dvd_natCard Op h
         rw [hσ.x₂_order] at h2
-        exact (Nat.not_even_iff_odd.mpr (Omnibus.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two
+        exact (Nat.not_even_iff_odd.mpr (odd_card_of_pgroup_ne_two hσ.p_prime hσ.p_ne_two
           hOpp)) (even_iff_two_dvd.mpr h2)
       have hs2 : orderOf (π ⟨σ.x₂, hx₂B⟩) = 2 := by
         apply orderOf_eq_prime
@@ -397,7 +386,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
             rw [← hσ.x₂_order, pow_orderOf_eq_one])
           rw [this, map_one]
         · intro h
-          exact hx₂O ((mk'_eq_one_iff hx₂B).mp h)
+          exact hx₂O ((Quasithin.H13.S3320.mk_eq_one_iff hx₂B).mp h)
       have hAinv : ∀ a ∈ Ab, π ⟨σ.x₂, hx₂B⟩ * a * (π ⟨σ.x₂, hx₂B⟩)⁻¹ = a⁻¹ := by
         intro γ hγ
         obtain ⟨a, ha, rfl⟩ := (mem_map_subgroupOf_iff hAB).mp hγ
@@ -435,7 +424,7 @@ theorem lemmaV44 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       have h := eq_one_of_conj_eq_inv_of_permutable hpr hKbsolv hprimes hOpb hKbodd hR₁bK hR₁bp
         hAbr hR₁Ab hs2 (hsK σ.x₂_mem_T) hAinv hZinv hZA
         (mk'_mem_map_subgroupOf huR₁ (hRB hu.1)) hsu
-      exact (mk'_eq_one_iff (hRB hu.1)).mp h
+      exact (Quasithin.H13.S3320.mk_eq_one_iff (hRB hu.1)).mp h
     ·
       push Not at hY0
       have hx₂Y : ∀ y ∈ Y, σ.x₂ * y * σ.x₂⁻¹ = y := by

@@ -145,12 +145,12 @@ theorem normal_twoGroup_eq_bot (hO : Odd (Nat.card O)) {z : Y} (hz : z * z = 1) 
   have hV2 : Nat.card V ≤ 2 := by
     rw [hb] at h1 ⊢
     exact arith_two_pow b _ h1 h2
-  have hζV : ζ ∈ V := mem_sup_right (mem_zpowers ζ)
+  have hζV : ζ ∈ V := Subgroup.mem_sup_right (mem_zpowers ζ)
   have hzp2 : Nat.card (zpowers ζ) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (by rwa [sq]) hζ1]
   have hVeq : V = zpowers ζ :=
     (eq_of_le_of_card_ge (zpowers_le.2 hζV) (by rw [hzp2]; exact hV2)).symm
-  have hwV : w ∈ zpowers ζ := hVeq ▸ mem_sup_left hwU
+  have hwV : w ∈ zpowers ζ := hVeq ▸ Subgroup.mem_sup_left hwU
   have hwζ : w = ζ := by
     rcases CResH4.eq_one_or_eq_of_mem_zpowers hζ2 hζ1 hwV with h | h
     · exact absurd h hw1'

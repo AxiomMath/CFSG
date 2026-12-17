@@ -44,9 +44,9 @@ theorem rank1_conj (h : C5.Rank1 B Q U W q) {g : G} (hg : g ∈ normalizer (B : 
       U_comm := h.conj_comm g }
   · have := conjSubgroup_mono h.Q_le_B g
     rwa [conjSubgroup_eq_self hg] at this
-  · have := relIndex_conjSubgroup Q B g
+  · have := E3.relIndex_conjSubgroup Q B g
     rwa [conjSubgroup_eq_self hg, h.idx_Q] at this
-  · have := relIndex_conjSubgroup W U g
+  · have := E3.relIndex_conjSubgroup W U g
     rwa [h.idx_W] at this
   · intro y hy hyQ u hu
     rw [mem_conjSubgroup_iff] at hu
@@ -67,7 +67,7 @@ theorem rank1_conj (h : C5.Rank1 B Q U W q) {g : G} (hg : g ∈ normalizer (B : 
       · intro hc
         rw [hc]
     rw [mem_conjSubgroup_iff, key, hconj]
-  · have := conjSubgroup_commutator U B g
+  · have := E3.conjSubgroup_commutator U B g
     rw [conjSubgroup_eq_self hg, h.comm_UB] at this
     exact this.symm
 
@@ -93,7 +93,7 @@ theorem conj (h : Loc B L U Q W q) {g : G} (hg : g ∈ normalizer (B : Set G)) :
       hLQ := ?_
       hUL := conjSubgroup_mono h.hUL g
       hcommZ := ?_ }
-  · rw [← conjSubgroup_centralizer, ← conjSubgroup_inf, relIndex_conjSubgroup]
+  · rw [← conjSubgroup_centralizer, ← conjSubgroup_inf, E3.relIndex_conjSubgroup]
     exact h.hZ
   · intro y hy hy1 hy2
     have hy' : g * y * g⁻¹ ∈ normalizer (B : Set G) :=

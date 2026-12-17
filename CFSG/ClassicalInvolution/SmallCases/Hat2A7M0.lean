@@ -76,13 +76,6 @@ namespace P25
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem exists_orderOf_eq_four_of_mem_RSet [Finite G] (hΩ : HypOmegaGen Ω) {R : Subgroup G}
-    (hR : R ∈ RSet Ω) : ∃ u ∈ R, orderOf u = 4 := by
-  obtain ⟨k, -, ⟨e⟩⟩ := Sec6Gen.isQuatSub_of_mem_RSet hΩ hR
-  have : NeZero (2 ^ k) := ⟨by positivity⟩
-  refine ⟨((e.symm (QuaternionGroup.xa 0) : ↥R) : G), (e.symm _).2, ?_⟩
-  rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, QuaternionGroup.orderOf_xa]
-
 end P25
 
 end CFSG.ClassicalInvolution.Hat2A7M

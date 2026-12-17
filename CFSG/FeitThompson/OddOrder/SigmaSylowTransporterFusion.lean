@@ -3,6 +3,9 @@ module
 public import CFSG.FeitThompson.Definitions.SigmaPrimesAndSigmaCore
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -56,7 +59,7 @@ theorem map_conj_inv_le_iff_mem (hp : p ∈ sigmaPrimes M) {P : Subgroup G} (hPM
     (hPcard : Nat.card P = p ^ (Nat.card M).factorization p) {g : G} :
     P.map (MulAut.conj g⁻¹ : G →* G) ≤ M ↔ g ∈ M := by
   refine ⟨mem_of_map_conj_inv_le hp hPM hPcard, fun hg => ?_⟩
-  rw [← map_conj_eq_self (M.inv_mem hg)]
+  rw [← map_conj_eq_self_of_mem_k (M.inv_mem hg)]
   exact Subgroup.map_mono hPM
 
 theorem mem_of_sylow_map_conj_inv_le (hp : p ∈ sigmaPrimes M) (S : Sylow p M) {g : G}

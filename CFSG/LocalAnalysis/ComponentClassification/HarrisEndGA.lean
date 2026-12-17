@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndGADefs
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassicalSmall
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem griessMultipliersOdd_holds :
   have hp3 : 3 ≤ p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
   have hpf : p ≤ p ^ f := Nat.le_self_pow (by omega) p
   have h3 : p ^ f = 3 := by omega
-  obtain ⟨rfl, rfl⟩ := GriessClassical.GriessExceptionalPow.eq_three_one_of_pow_eq_three hp
+  obtain ⟨rfl, rfl⟩ := prime_pow_eq_three hp
     (by omega) h3
   by_cases h6 : 6 ≤ n
   · exact GriessClassical.griess_classical_of_large .PSU hmodel

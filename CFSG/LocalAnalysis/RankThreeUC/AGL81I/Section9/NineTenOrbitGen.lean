@@ -55,7 +55,7 @@ theorem three_components (h72 : KFactOmegaNotCentral) (h : NineSettingGen G M p 
       CFSG.pCore p (StarGroup p H) = ⊥ := by
   have : Fact p.Prime := ⟨h.prime⟩
   classical
-  obtain ⟨q, hqQ, hqN⟩ := IsConcreteLE.not_le_iff_exists.mp hQN
+  obtain ⟨q, hqQ, hqN⟩ := not_le_iff_exists_mem_notMem.mp hQN
   rw [mem_compNormalizer_iff] at hqN
   push Not at hqN
   obtain ⟨C, hCcomp, hqC⟩ := hqN
@@ -72,7 +72,7 @@ theorem three_components (h72 : KFactOmegaNotCentral) (h : NineSettingGen G M p 
     rw [Finset.card_image_of_injective _ hfinj, Finset.card_univ, Fintype.card_fin]
   have hp_le_three : p ≤ 3 := by
     have hle := h.add_card_le_three h72 hH2 hp (A := ⊥) (a := 0)
-      (CFSG.SectionRank.isElemAbelian_bot p) (by simp) (Finset.univ.image f)
+      (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p) (by simp) (Finset.univ.image f)
       (fun D hD => by
         obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hD
         exact ⟨hfcomp i, bot_le⟩)
@@ -95,7 +95,7 @@ theorem three_components (h72 : KFactOmegaNotCentral) (h : NineSettingGen G M p 
       have hcard4 : (insert D (Finset.univ.image f)).card = 4 := by
         rw [Finset.card_insert_of_notMem hDnotmem, hcard]
       have hle := h.add_card_le_three h72 hH2 hp (A := ⊥) (a := 0)
-        (CFSG.SectionRank.isElemAbelian_bot 3) (by simp) (insert D (Finset.univ.image f))
+        (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3) (by simp) (insert D (Finset.univ.image f))
         (fun E hE => by
           rcases Finset.mem_insert.mp hE with rfl | hE'
           · exact ⟨hD, bot_le⟩
@@ -135,7 +135,7 @@ theorem three_components (h72 : KFactOmegaNotCentral) (h : NineSettingGen G M p 
       omega
     · obtain ⟨e, heD, hord, hnce⟩ := h.exists_noncentral h72 hD
       have hep : e ^ 3 = 1 := by simpa [hord] using pow_orderOf_eq_one e
-      have hEab : IsElemAbelian 3 (Subgroup.zpowers e) := isElemAbelian_zpowers hep
+      have hEab : IsElemAbelian 3 (Subgroup.zpowers e) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep
       have hEcard : Nat.card (Subgroup.zpowers e) = 3 ^ 1 := by
         rw [Nat.card_zpowers, hord, pow_one]
       exact CFSG.SectionRank.le_pRank (show 1 < 3 by norm_num)
@@ -164,7 +164,7 @@ theorem three_components (h72 : KFactOmegaNotCentral) (h : NineSettingGen G M p 
     have hz0ord : orderOf z0 = 3 := (Subgroup.orderOf_coe z).trans hz
     let A : Subgroup (StarGroup 3 H) := Subgroup.zpowers z0
     have hAab : IsElemAbelian 3 A :=
-      isElemAbelian_zpowers (by simpa [hz0ord] using pow_orderOf_eq_one z0)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hz0ord] using pow_orderOf_eq_one z0)
     have hAcard : Nat.card A = 3 ^ 1 := by rw [Nat.card_zpowers, hz0ord, pow_one]
     have hAle : A ≤ CFSG.pCore 3 (StarGroup 3 H) := Subgroup.zpowers_le.mpr z.2
     have hs : ∀ D ∈ Finset.univ.image f, CFSG.IsComponent D ∧

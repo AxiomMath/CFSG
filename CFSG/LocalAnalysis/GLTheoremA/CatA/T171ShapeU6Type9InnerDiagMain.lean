@@ -156,7 +156,7 @@ theorem u6Type9LayerInner_diag [Finite K] (h : UnitaryFieldData 2 n K)
       rw [blockRes_conj_eq hNdiag hu_block, blockRes_conj_eq hGdiag hu_block, hG_eq]
       have hzmat : (AN : Matrix (Fin S.card) (Fin S.card) K) =
           (z : K) • ((hh : GL (Fin S.card) K) : Matrix (Fin S.card) (Fin S.card) K) := by
-        rw [hANeq, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul]
+        rw [hANeq, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
       have hzinv : (((AN)⁻¹ : GL (Fin S.card) K) : Matrix (Fin S.card) (Fin S.card) K) =
           (z : K)⁻¹ • (((hh)⁻¹ : GL (Fin S.card) K) : Matrix (Fin S.card) (Fin S.card) K) := by
         have h2 : (AN)⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin S.card) z⁻¹ * hh⁻¹ := by
@@ -166,7 +166,7 @@ theorem u6Type9LayerInner_diag [Finite K] (h : UnitaryFieldData 2 n K)
             _ = hh⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin S.card) z⁻¹ := by rw [map_inv]
             _ = Matrix.GeneralLinearGroup.scalar (Fin S.card) z⁻¹ * hh⁻¹ :=
                 (commute_scalar z⁻¹ hh⁻¹).eq
-        rw [h2, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul,
+        rw [h2, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat,
           Units.val_inv_eq_inv_val]
       rw [hzmat, hzinv, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
         mul_inv_cancel₀ z.ne_zero, one_smul]

@@ -10,6 +10,7 @@ public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Schreier.M11Data
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -123,11 +124,6 @@ theorem mm1_get (i : Nat) (hi : i < 13) : co3MM1Gens[i]! = unpack 276 9 (GMM i) 
       Array.getElem_append]
     simp [hM, Nat.not_lt.mpr h]
 
-theorem extract_get {S : Array (Array Nat)} {k j : Nat} (hj : j < k) (hk : k ≤ S.size) :
-    (S.extract 0 k)[j]! = S[j]! := by
-  rw [getElem!_pos (S.extract 0 k) j (by simp; omega), getElem!_pos S j (by omega)]
-  simp
-
 theorem count_eq : countProducts 12 co3D0Test (levelTables m12Certificate) (idT 12) = 2 := by
   have h := mCntC_sound (gA := m12gA) (gB := m12gB) (words := m12Words) (hn := by decide)
     (bv := #v[0, 1, 2, 3, 4]) (hbs := by decide) (sub := 1) (K := 5) (D := Co3KD)
@@ -154,7 +150,7 @@ theorem facts : (rawChainOK 276 (co3JointArrs.extract 0 co3JointGenCount) co3Joi
   · refine coversK_sound ⟨?_, mm1_get⟩ ⟨?_, fun j hj => ?_⟩ covers_ok
     · simp [co3MM1Gens, Co3M.binds.2.2.2.1, Co3M1.binds.2.2.2.1]
     · simp [Co3J.binds.2.2.2.1]
-    · rw [extract_get hj (by rw [Co3J.binds.2.2.2.1]; omega)]
+    · rw [CFSG.extract_get hj (by rw [Co3J.binds.2.2.2.1]; omega)]
       exact Co3J.arr_eq j (by omega)
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec d0_sifts k hk)
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2

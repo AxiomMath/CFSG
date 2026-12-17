@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatA314LieGlue
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -53,6 +54,6 @@ theorem lieP_g2
   refine (lieP_perfectCore_of_equiv e ?_).mono (eq_two_of_card_eq_four hK)
   exact lieP_perfectCore_parabolic hU₀ G2_residualOvergroupsAt
     (fun j => lieP_perfectCore_G2 hK hf j) (isParabolic2_top_map_equiv e hpa)
-    (CFSG.QuasithinUnique.A5.G3.map_ne_top_of_equiv e hna)
+    (map_ne_top_equiv e hna)
 
 end CFSG.Quasithin.H13.NQCat.A314D

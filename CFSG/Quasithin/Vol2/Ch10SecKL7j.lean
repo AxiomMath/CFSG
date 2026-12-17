@@ -103,7 +103,7 @@ theorem eq_one_of_two {a b c : MulAut W} (ha : a ∈ L₁) (hb : b ∈ L₂) (hc
     rw [← hxz]
     group
   have h1 := rkIdx_fixV_mul_le hW (a * b * c) (z * (a * b * c)⁻¹ * z⁻¹)
-  rw [← hy, rkIdx_fixV_conj, rkIdx_fixV_inv] at h1
+  rw [← hy, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.rkIdx_fixV_zpowers_conj, rkIdx_fixV_inv] at h1
   omega
 
 theorem classify {x : MulAut W} (hx : x ∈ Mb) (hx1 : x ≠ 1)

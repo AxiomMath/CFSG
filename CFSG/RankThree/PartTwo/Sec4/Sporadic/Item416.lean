@@ -14,7 +14,6 @@ attribute [local irreducible] dotProduct
 
 open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4 Subgroup
 open CFSG.RankThree.Native.ONTriple
-open CFSG.RankThree.PartOne.Torsion37 (isExtraspecialPGroup_of_mulEquiv center_map_mulEquiv)
 open scoped Pointwise
 
 section Embedding

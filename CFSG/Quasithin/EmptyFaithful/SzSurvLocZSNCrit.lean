@@ -2,24 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.Quasithin.SzSurvLoc
 
 variable {G : Type*} [Group G]
-
-theorem inv_mul_mem_of_relIndex_two {Q S : Subgroup G} (h2 : Q.relIndex S = 2) {g h : G}
-    (hg : g ∈ S) (hh : h ∈ S) (hgQ : g ∉ Q) (hhQ : h ∉ Q) : h⁻¹ * g ∈ Q := by
-  have h2' : (Q.subgroupOf S).index = 2 := h2
-  have key : (⟨h, hh⟩ : ↥S)⁻¹ * ⟨g, hg⟩ ∈ Q.subgroupOf S := by
-    rw [Subgroup.mul_mem_iff_of_index_two h2']
-    constructor
-    · intro h1
-      exact absurd (inv_mem_iff.mp (Subgroup.mem_subgroupOf.mp h1)) hhQ
-    · intro h1
-      exact absurd (Subgroup.mem_subgroupOf.mp h1) hgQ
-  exact Subgroup.mem_subgroupOf.mp key
 
 theorem commutator_mem_of_critical_pair {S Q A Zs : Subgroup G}
     (hQ2 : Q.relIndex S = 2) (hAQ : ∀ q ∈ Q, ∀ a ∈ A, q * a = a * q) {k : G}

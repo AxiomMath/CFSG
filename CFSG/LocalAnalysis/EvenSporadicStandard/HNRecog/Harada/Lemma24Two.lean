@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24PUniq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Bridge
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G} {a : G}
-
-private lemma coordElt_injective {ι : Elem2 6 →* G} (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
 
 theorem card_two_subgroup_le [Finite G] {t z z₁ : G} (h : Setting24 ι a) (hD3 : HData3 G t z z₁)
     (_ht : coordElt ι tv = t) (hat : a ∈ centralizer ({t} : Set G)) (ha3 : orderOf a = 3)

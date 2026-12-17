@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizerQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public noncomputable section
 
@@ -88,7 +91,7 @@ theorem centralizer_inf_eq {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512) (h
   have hAL : 𝒜 ≤ L := pullSub_le φ _
   have hAC₂ : 𝒜 ≤ C₂ := hC₂R ▸ inf_le_left
   have hC₂Y : C₂ ≤ centralizer (C₂ : Set G) := fun c hc =>
-    mem_centralizer_iff.2 fun c' hc' => mul_comm_of_isElementaryAbelian hC₂e hc' hc
+    mem_centralizer_iff.2 fun c' hc' => Sporadic.LySchreier.ea_comm hC₂e hc' hc
   apply le_antisymm
   · rintro y ⟨hyY, hyz⟩
     have hyH : y ∈ L ⊔ zpowers z := by
@@ -107,7 +110,7 @@ theorem centralizer_inf_eq {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512) (h
         _ = l * (a * t) * t⁻¹ := by rw [h2]
         _ = l * a := by group
     rw [hAC] at hlA
-    rcases eq_one_or_eq_of_mem_zpowers hz ht with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with h | h
     · rwa [h, mul_one]
     · exfalso
       rw [h] at hyY
@@ -130,9 +133,9 @@ theorem mem_of_inv_conj_mul_mem {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 51
       (BinarySymThreeOrbit.layerSub θ₂ BinarySymThreeOrbit.altSym : Set G))
     {y : G} (hy : y ∈ centralizer (C₂ : Set G)) (hyz : (z * y * z⁻¹)⁻¹ * y ∈ C₂) : y ∈ C₂ := by
   have hAC₂ : 𝒜 ≤ C₂ := hC₂R ▸ inf_le_left
-  have hzN : z ∈ 𝒩 := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ 𝒩 := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hC₂Y : C₂ ≤ centralizer (C₂ : Set G) := fun c hc =>
-    mem_centralizer_iff.2 fun c' hc' => mul_comm_of_isElementaryAbelian hC₂e hc' hc
+    mem_centralizer_iff.2 fun c' hc' => Sporadic.LySchreier.ea_comm hC₂e hc' hc
   set u := (z * y * z⁻¹)⁻¹ * y with hu
   have hyu : y * u * y⁻¹ = u := by
     rw [mul_inv_eq_iff_eq_mul]
@@ -172,16 +175,16 @@ theorem centralizer_structure {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512)
   classical
   intro Y K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzN : z ∈ 𝒩 := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ 𝒩 := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hzX : z ∈ normalizer (C₂ : Set G) := by
     rw [mem_normalizer_iff]
     intro c
     refine ⟨hC₂N z hzN c, fun hc => ?_⟩
     have h1 := hC₂N z⁻¹ (inv_mem hzN) _ hc
     rwa [show z⁻¹ * (z * c * z⁻¹) * z⁻¹⁻¹ = c by group] at h1
-  have hz2 := z_mul_self hz
+  have hz2 := mul_self_eq_one_of_orderOf_eq_two hz
   have hC₂Y : C₂ ≤ Y := fun c hc =>
-    mem_centralizer_iff.2 fun c' hc' => mul_comm_of_isElementaryAbelian hC₂e hc' hc
+    mem_centralizer_iff.2 fun c' hc' => Sporadic.LySchreier.ea_comm hC₂e hc' hc
   have hYn : ∀ g ∈ normalizer (C₂ : Set G), ∀ y ∈ Y, g * y * g⁻¹ ∈ Y := by
     intro g hg y hy
     rw [mem_centralizer_iff]
@@ -264,7 +267,7 @@ theorem centralizer_structure {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512)
       rw [hxm, mul_inv_cancel_right] at h1
       exact (mul_eq_right.1 h1.symm)
     have hc1 : c = 1 :=
-      eq_one_of_mul_self_of_pow_odd hQodd (mul_self_of_isElementaryAbelian hC₂e hcC) hcm
+      eq_one_of_mul_self_of_pow_odd hQodd (Sporadic.LySchreier.ea_sq hC₂e hcC) hcm
     have h1 : x * y * x⁻¹ * y⁻¹ = 1 := hc1
     calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
       _ = y * x := by rw [h1, one_mul]
@@ -296,7 +299,7 @@ theorem centralizer_structure {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512)
   have hcardY : Nat.card Y = m * 512 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (C₂.subgroupOf Y),
       Nat.card_congr (subgroupOfEquivOfLe hC₂Y).toEquiv, hC₂c]
-  have hodd := OddNormalCore.odd_card_oddCore Y
+  have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
   have hleK₀ : CFSG.oddCore Y ≤ K₀ := by
     intro k hk
     have h1 : orderOf k ∣ Nat.card (CFSG.oddCore Y) := by
@@ -318,7 +321,7 @@ theorem centralizer_structure {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512)
     rw [eq_bot_iff]
     rintro x ⟨hxC, hxK⟩
     obtain ⟨-, hxm⟩ := hmemK.1 hxK
-    exact eq_one_of_mul_self_of_pow_odd hQodd (mul_self_of_isElementaryAbelian hC₂e hxC) hxm
+    exact eq_one_of_mul_self_of_pow_odd hQodd (Sporadic.LySchreier.ea_sq hC₂e hxC) hxm
   have hKn : ∀ g ∈ normalizer (C₂ : Set G), ∀ k ∈ K, g * k * g⁻¹ ∈ K := by
     intro g hg k hk
     obtain ⟨hkY, hkm⟩ := hmemK.1 hk
@@ -336,9 +339,9 @@ theorem centralizer_structure {C₂ : Subgroup G} (hC₂c : Nat.card C₂ = 512)
       rw [← _root_.zpow_add, ← hAB, zpow_one]
     have hym2 : (y ^ m) ^ 2 = 1 := by
       rw [sq]
-      exact mul_self_of_isElementaryAbelian hC₂e (hpowC y hy)
+      exact Sporadic.LySchreier.ea_sq hC₂e (hpowC y hy)
     rw [hy1]
-    refine mul_mem (mem_sup_right (hmemK.2 ⟨zpow_mem hy _, ?_⟩)) (mem_sup_left ?_)
+    refine mul_mem (Subgroup.mem_sup_right (hmemK.2 ⟨zpow_mem hy _, ?_⟩)) (Subgroup.mem_sup_left ?_)
     · rw [← zpow_natCast, ← _root_.zpow_mul, show (512 : ℤ) * A * (m : ℤ) =
         (m : ℤ) * (2 * (256 * A)) by ring, _root_.zpow_mul, zpow_natCast, _root_.zpow_mul,
         show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, hym2, _root_.one_zpow]

@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.Sec12.Item125Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_isSylowOf_le {P K : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 3 P) :
-    ∃ Q : Subgroup G, IsSylowOf 3 Q K ∧ P ≤ Q := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 noncomputable def thetaPreimage (L T : Subgroup G) : Subgroup G :=
   (((T.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 L))).comap
@@ -73,7 +66,7 @@ theorem eq_of_isPGroup_le_thetaPreimage {L T S : Subgroup G} (hTL : T ≤ L) (hT
 
 theorem isSylowOf_of_le_thetaPreimage {L T C : Subgroup G} (hTL : T ≤ L) (hT3 : IsPGroup 3 T)
     (hTC : T ≤ C) (hCY : C ≤ thetaPreimage L T) : IsSylowOf 3 T C := by
-  obtain ⟨Q, hQ, hTQ⟩ := exists_isSylowOf_le hTC hT3
+  obtain ⟨Q, hQ, hTQ⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hTC hT3
   rwa [eq_of_isPGroup_le_thetaPreimage hTL hT3 hQ.isPGroup hTQ (hQ.le.trans hCY)] at hQ
 
 theorem conj_mem_thetaPreimage {L T : Subgroup G} {x : G}
@@ -106,7 +99,7 @@ theorem commute_of_mem_normalizer {L T : Subgroup G} (hT3 : IsPGroup 3 T) (hTL :
   have h2 : t⁻¹ * (x * t * x⁻¹) ∈ T :=
     T.mul_mem (T.inv_mem ht) ((Subgroup.mem_normalizer_iff.mp hxT t).mp ht)
   have h3 : t⁻¹ * (x * t * x⁻¹) ∈ (⊥ : Subgroup G) := by
-    rw [← inf_inSubgroup_theta_eq_bot hT3 (L := L)]
+    rw [← Sec6.Res611E81.inf_theta_eq_bot hT3 (L := L)]
     exact ⟨h2, h1⟩
   rw [Subgroup.mem_bot] at h3
   calc x * t = t * (t⁻¹ * (x * t * x⁻¹)) * x := by group
@@ -122,8 +115,8 @@ theorem exists_conj_commute {L B T : Subgroup G} (hB3 : IsPGroup 3 B)
   set W := Y ⊔ B with hW
   have hWY : W ≤ Subgroup.normalizer (Y : Set G) := sup_le Subgroup.le_normalizer hBY
   have hTW : T ≤ W := (le_thetaPreimage hTL).trans le_sup_left
-  obtain ⟨R, hR, hTR⟩ := exists_isSylowOf_le hTW hT3
-  obtain ⟨R₁, hR₁, hBR₁⟩ := exists_isSylowOf_le (le_sup_right : B ≤ W) hB3
+  obtain ⟨R, hR, hTR⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hTW hT3
+  obtain ⟨R₁, hR₁, hBR₁⟩ := Sec14.Ronan148D.exists_isSylowOf_ge (le_sup_right : B ≤ W) hB3
   obtain ⟨g, hgW, hg⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hR hR₁
   have hRY : R ⊓ Y = T :=
     eq_of_isPGroup_le_thetaPreimage hTL hT3 hR.isPGroup.to_inf_left
@@ -257,7 +250,7 @@ theorem exists_moving (h45 : Sec4.Item4_5) {A L : Subgroup G} {c : G}
   have hAWH : A ≤ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
     Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hx,
-      mem_normalizer_zpowers_of_commute (hcommA x hx c h.mem_A)⟩
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcommA x hx c h.mem_A)⟩
   have hPA : P ⊔ A = P := hP.eq_of_le le_sup_left (sup_le hP.le hAWH)
     (hP.isPGroup.to_sup_of_normal_right' hA3 hPW)
   have hAP : A ≤ P := hPA ▸ le_sup_right
@@ -469,7 +462,7 @@ theorem sec12StdBar_sup {A L : Subgroup G} {c : G} (h : Sec12StdBar G A c L)
   have hx₂3 : IsPGroup 3 (Subgroup.zpowers x₂) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hx₂)
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  obtain ⟨P', hP', hxP'⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hx₂WH) hx₂3
+  obtain ⟨P', hP', hxP'⟩ := Sec14.Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hx₂WH) hx₂3
   refine
     { toPartTwoStanding := h.toPartTwoStanding
       partTwoF_eq := h.partTwoF_eq

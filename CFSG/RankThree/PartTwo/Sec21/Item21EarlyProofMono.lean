@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec21.Item21Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -197,7 +200,7 @@ theorem isTransvectionOn_of_mem_starOf [Finite G] (h45 : Sec4.Item4_5) {A E U L 
     (fun x => Subtype.ext (by simpa using hAe.2 x x.2)) (by rw [hA27]; norm_num)
     (fun h => by rw [h, orderOf_one] at hw3; omega)
     (by rw [← hw3, pow_orderOf_eq_one]) (fun h => hc1 (congrArg Subtype.val h))
-    (Item2131One.apply_eq_of_mem_starOf hcA hLC hwL) ?_
+    (Item2113Res2Proof.apply_eq_of_mem_starOf hcA hLC hwL) ?_
   rw [eq_bot_iff]
   rintro x ⟨hxw, hxc⟩
   rw [Subgroup.mem_bot]
@@ -229,13 +232,6 @@ theorem not_mem_of_center_lBar_eq_bot [Finite G] {L : Subgroup G} {c : G} (hc3 :
   have h := orderOf_dvd_natCard (⟨x, hxZ⟩ : aschbacherSolvableCore 3 L)
   rwa [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hc3] at h
 
-theorem center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hX
-    exact (hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)).elim
-
 theorem exists_ne_comm_lBar [Finite G] {L : Subgroup G} {c : G}
     (hLc : L ∈ thetaComponentsAt 3 c) : ∃ a b : lBar L, a * b ≠ b * a := by
   obtain ⟨-, -, a, b, hab⟩ := Sec6.isQuasisimple_of_mem_thetaComponentsAt hLc
@@ -253,11 +249,7 @@ theorem not_mem_of_lBar_equiv_projSL [Finite G] {L : Subgroup G} {c : G} (hc3 : 
     exact (Sec4.projSLEquivProjectiveSL 3 F).isSimpleGroup
   have : IsSimpleGroup (lBar L) := e.isSimpleGroup
   exact not_mem_of_center_lBar_eq_bot hc3 (Sec6.le_centralizer_of_mem_thetaComponentsAt hLc)
-    (center_eq_bot_of_isSimpleGroup (exists_ne_comm_lBar hLc))
-
-theorem orderOf_cycle_three : orderOf (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime (by decide) (by decide)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_ne_comm_lBar hLc))
 
 end Item21EarlyProof
 

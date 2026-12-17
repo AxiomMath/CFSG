@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,15 +45,7 @@ namespace CFSG.ComponentClassification.CentralCover
 
 open Subgroup
 
-theorem zmod_two_cases (e : ZMod 2) : e = 0 ∨ e = 1 := by
-  revert e
-  decide
-
 @[simp] theorem zmod_two_val_one : (1 : ZMod 2).val = 1 := rfl
-
-theorem zmod_two_add_self (e : ZMod 2) : e + e = 0 := CharTwo.add_self_eq_zero e
-
-theorem zmod_two_two : (2 : ZMod 2) = 0 := rfl
 
 @[expose] def coboundary {Q : Type*} [Mul Q] (b : Q → ZMod 2) (x y : Q) : ZMod 2 :=
   b x + b y + b (x * y)
@@ -160,7 +153,7 @@ theorem mem_center_of_snd_eq_one {x : CocycleExtension f} (hx : x.snd = 1) :
   exact mk_one_mem_center x.fst
 
 theorem mk_one_pow_val (e : ZMod 2) : (⟨1, 1⟩ : CocycleExtension f) ^ e.val = ⟨e, 1⟩ := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rfl
   · exact pow_one _
 
@@ -197,12 +190,12 @@ theorem card_eq [Finite Q] : Nat.card (CocycleExtension f) = 2 * Nat.card Q := b
   left_inv x := by
     ext
     · change x.fst + η x.snd + η x.snd = x.fst
-      rw [add_assoc, zmod_two_add_self, add_zero]
+      rw [add_assoc, two_add_self, add_zero]
     · rfl
   right_inv x := by
     ext
     · change x.fst + η x.snd + η x.snd = x.fst
-      rw [add_assoc, zmod_two_add_self, add_zero]
+      rw [add_assoc, two_add_self, add_zero]
     · rfl
   map_mul' x y := by
     ext
@@ -219,7 +212,7 @@ theorem card_eq [Finite Q] : Nat.card (CocycleExtension f) = 2 * Nat.card Q := b
 theorem mulEquiv_eq_mk_one_one {A : Type*} [Group A] (Φ : A ≃* CocycleExtension f) {a : A}
     (ha : a ≠ 1) (hΦ : (Φ a).snd = 1) : Φ a = ⟨1, 1⟩ := by
   ext
-  · rcases zmod_two_cases (Φ a).fst with h | h
+  · rcases zmod2_cases (Φ a).fst with h | h
     · refine absurd ?_ ha
       apply Φ.injective
       rw [map_one]
@@ -286,7 +279,7 @@ theorem commute (x : E) : z * x = x * z :=
   ((Subgroup.mem_center_iff.1 hπ.mem_center) x).symm
 
 theorem pow_val_add (a b : ZMod 2) : z ^ (a + b).val = z ^ a.val * z ^ b.val := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · simp
   · simp
   · simp
@@ -296,7 +289,7 @@ theorem pow_val_add (a b : ZMod 2) : z ^ (a + b).val = z ^ a.val * z ^ b.val := 
 theorem pow_val_injective : Function.Injective fun a : ZMod 2 => z ^ a.val := by
   intro a b h
   have h' : z ^ a.val = z ^ b.val := h
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · rfl
   · rw [ZMod.val_zero, zmod_two_val_one, pow_zero, pow_one] at h'
     exact absurd h'.symm hπ.ne_one
@@ -414,20 +407,20 @@ theorem exists_mulEquiv_of_section (u : Q → E) (hu : ∀ g, π (u g) = g) (F :
       hπ.binCoord_eq (by rw [hπw])
     ext
     · change c _ + η (π _) = w.fst
-      rw [hcw, hπw, add_assoc, zmod_two_add_self, add_zero]
+      rw [hcw, hπw, add_assoc, two_add_self, add_zero]
     · exact hπw
   have hu1 : u 1 = z ^ (η 1).val := by
     have h := hF 1 1
-    rw [F.map_one_left, coboundary_apply, mul_one, zero_add, zmod_two_add_self, zero_add] at h
+    rw [F.map_one_left, coboundary_apply, mul_one, zero_add, two_add_self, zero_add] at h
     exact mul_right_cancel h
   refine ⟨MulEquiv.ofBijective Ψ₀ ⟨hinj, hsurj⟩, fun x => rfl, ?_, fun g => ?_⟩
   · have hz : c z = 1 + η 1 := by
       apply hπ.binCoord_eq
-      rw [hπ.map_z, hu1, ← hπ.pow_val_add, add_assoc, zmod_two_add_self, add_zero]
+      rw [hπ.map_z, hu1, ← hπ.pow_val_add, add_assoc, two_add_self, add_zero]
       exact (pow_one z).symm
     ext
     · change c z + η (π z) = 1
-      rw [hz, hπ.map_z, add_assoc, zmod_two_add_self, add_zero]
+      rw [hz, hπ.map_z, add_assoc, two_add_self, add_zero]
     · exact hπ.map_z
   · ext
     · change c (u g) + η (π (u g)) = η g
@@ -497,7 +490,7 @@ theorem exists_comap_mulEquiv {E G : Type*} [Group E] [Group G] {π : E →* G}
     refine ⟨⟨_, hmem⟩, ?_⟩
     refine CocycleExtension.ext ?_ ?_
     · change (Ψ (Ψ.symm _)).fst + μ ⟨π (Ψ.symm _), hmem⟩ = w.fst
-      rw [hπw, MulEquiv.apply_symm_apply, add_assoc, zmod_two_add_self, add_zero]
+      rw [hπw, MulEquiv.apply_symm_apply, add_assoc, two_add_self, add_zero]
     · exact hπw
   exact ⟨MulEquiv.ofBijective ι₀ ⟨hinj, hsurj⟩, fun x => rfl⟩
 

@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 public import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Naturality
 import CFSG.RankThree.PartTwo.KFacts.K74Bloom
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -66,33 +71,12 @@ theorem autIn_normalizer_eq (A : Subgroup G) :
   exact ⟨fun ⟨h, hN, _, hσ⟩ => ⟨h, hN, Subgroup.mem_top _, hσ⟩,
     fun ⟨h, hN, _, hσ⟩ => ⟨h, hN, hN, hσ⟩⟩
 
-omit [Finite G] in
-theorem autIn_mono {K H B : Subgroup G} (hKH : K ≤ H) : Sec4.autIn K B ≤ Sec4.autIn H B := by
-  intro σ hσ
-  obtain ⟨h, hN, hK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
-  exact Sec4.mem_autIn_iff.mpr ⟨h, hN, hKH hK, rfl⟩
-
 theorem ne_bot_of_mulEquiv {M : Type*} [Group M] {H : Subgroup M} {T : Type*} [Group T]
     (e : H ≃* T) (hT : Nat.card T ≠ 1) : H ≠ ⊥ := by
   rintro rfl
   apply hT
   rw [← Nat.card_congr e.toEquiv]
   exact Subgroup.card_bot
-
-theorem card_multiplicative_zmod (n : ℕ) [NeZero n] :
-    Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
-theorem card_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem card_quaternion_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-theorem card_SL_two_three : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 := by
-  rw [Matrix.card_SL_field, ZMod.card]
-  simp [Fin.prod_univ_two]
 
 theorem autIn_ne_bot_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
     (hSLC : SLTwoCenter) {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) (hcL : c ∉ L) :
@@ -102,15 +86,15 @@ theorem autIn_ne_bot_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
   · obtain ⟨e⟩ := he
     exact ne_bot_of_mulEquiv e (by rw [card_quaternion_two]; norm_num)
   · obtain ⟨e⟩ := he
-    exact ne_bot_of_mulEquiv e (by rw [card_SL_two_three]; norm_num)
+    exact ne_bot_of_mulEquiv e (by rw [sl23_card]; norm_num)
   · obtain ⟨e⟩ := he
-    exact ne_bot_of_mulEquiv e (by rw [card_multiplicative_zmod]; norm_num)
+    exact ne_bot_of_mulEquiv e (by rw [f2_card_mult_zmod]; norm_num)
   · obtain ⟨e⟩ := he
     exact ne_bot_of_mulEquiv e (by rw [card_quaternion_two]; norm_num)
   · obtain ⟨e⟩ := he
-    exact ne_bot_of_mulEquiv e (by rw [card_perm_fin_three]; norm_num)
+    exact ne_bot_of_mulEquiv e (by rw [card_perm_three]; norm_num)
   · obtain ⟨e⟩ := he
-    exact ne_bot_of_mulEquiv e (by rw [card_multiplicative_zmod]; norm_num)
+    exact ne_bot_of_mulEquiv e (by rw [f2_card_mult_zmod]; norm_num)
   · exact absurd h hcL
 
 theorem not_mem_of_hyp (h131 : Item131) (hspor : SporadicModels131) (hSLC : SLTwoCenter)
@@ -290,12 +274,12 @@ theorem not_mem_plane_of_mem_omegaA (h131 : Item131) (hspor : SporadicModels131)
   ·
     obtain ⟨ψ⟩ := hstar
     have hne : Sec4.autIn L' A ≠ ⊥ :=
-      ne_bot_of_mulEquiv ψ (by rw [card_multiplicative_zmod]; norm_num)
+      ne_bot_of_mulEquiv ψ (by rw [f2_card_mult_zmod]; norm_num)
     obtain ⟨d, hdA, hdL', hd1⟩ := exists_mem_inf_of_autIn_ne_bot hL'.2.1 hne
     have hdB : d ∈ B := hAL'B ⟨hdA, hdL'⟩
     have hdc' : d ∉ Subgroup.zpowers c' := by
       intro h
-      rcases eq_of_mem_zpowers_of_pow_three hc'3 h with h | h | h
+      rcases mem_zpowers_cube hc'3 h with h | h | h
       · exact hd1 h
       · exact hc'L' (h ▸ hdL')
       · apply hc'L'
@@ -395,7 +379,7 @@ theorem case_three_132 (h131 : Item131) (hspor : SporadicModels131) (hSLC : SLTw
   have hdc : d ∉ Subgroup.zpowers c := by
     intro h
     have hc3 : c ^ 3 = 1 := hAe.2 c hD.mem_A
-    rcases eq_of_mem_zpowers_of_pow_three hc3 h with h | h | h
+    rcases mem_zpowers_cube hc3 h with h | h | h
     · exact hd1 h
     · exact hcL (h ▸ hdL)
     · apply hcL
@@ -563,9 +547,9 @@ theorem case_one_132 (h131 : Item131) (hspor : SporadicModels131) (hSLC : SLTwoC
     · exact ⟨hprod, Or.inl hL3.1⟩
     · exact ⟨hprod, Or.inr (Or.inl hA7.1)⟩
     · exact ⟨hprod, Or.inr (Or.inr hM22.1)⟩
-    · rw [Nat.card_congr e.toEquiv, card_perm_fin_three] at h4
+    · rw [Nat.card_congr e.toEquiv, card_perm_three] at h4
       norm_num at h4
-    · rw [Nat.card_congr e.toEquiv, card_multiplicative_zmod] at h4
+    · rw [Nat.card_congr e.toEquiv, f2_card_mult_zmod] at h4
       norm_num at h4
     · exact absurd h hcL
   refine ⟨hWB, by rw [hO3]; exact hTe, by rw [hO3, hT9],

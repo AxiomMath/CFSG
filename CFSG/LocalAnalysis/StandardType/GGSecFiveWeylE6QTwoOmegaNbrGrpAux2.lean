@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaNbrGrpAux
 public import CFSG.GroupTheory.InvertingElements
 public import CFSG.Quasithin.Background.A318PC7
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -188,7 +189,7 @@ theorem E6QTwo.eq_of_isPGroup_normalizes_isCyclic_three {X : Type} [Group X] [Fi
     have hodd : Odd (orderOf n) := by
       rw [hk']
       exact Odd.pow (n := k) (by norm_num)
-    have h2 := CFSG.GroupTheory.pow_odd_inverts h hodd (m := orderOf n)
+    have h2 := pow_odd_inverts h hodd (m := orderOf n)
     rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one] at h2
     have hy2 : y ^ 2 = 1 := by
       rw [pow_two]

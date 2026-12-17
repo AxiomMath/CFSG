@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.Timmesfeld.Orders.Distinct
 import all CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -37,7 +38,7 @@ theorem profile_card_SU3 {g : ℕ} (hg : 1 ≤ g) :
   have h2 : Odd ((2 ^ g) ^ 3 + 1) := odd_pow_add_one hg (by norm_num)
   refine Profile.of_eq (r := ((2 ^ g) ^ 2 - 1) * ((2 ^ g) ^ 3 + 1))
     (by rw [mul_comm 3 g, pow_mul]; ring) (h1.mul h2) (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_add_one_iff hp hk]
+  rw [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_add_one_iff hp hk]
   constructor
   · rintro (h | h)
     · exact ⟨2, by simp, Or.inl ⟨even_two, h⟩⟩
@@ -111,7 +112,7 @@ theorem unitarySig_of_isoSUThree {g : ℕ} (hg : 1 ≤ g) (h : IsoSUThree X (2 ^
     have hU : UnitaryFieldData 2 g K := ⟨Nat.prime_two, hg, by rw [hK, ← pow_mul, mul_comm]⟩
     refine profile_of_eq (profile_card_SU3 hg) ?_
     rw [Nat.card_congr e.toEquiv]
-    exact KFacts.card_unitarySU_three hU
+    exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU
   top := zU_two_six hg
 
 theorem sigU_of_unitarySig {p : ℕ} (h : UnitarySig X (3 * p)) : SigU X p where

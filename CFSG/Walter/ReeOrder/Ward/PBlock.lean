@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.Ward.FSCount
 public import CFSG.Walter.ReeOrder.Ward.Formula
 public import CFSG.Walter.ReeOrder.Ward.Values
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -338,7 +339,7 @@ theorem F8 : ((q : ℂ) + e) * (Nat.card (Subgroup.centralizer ({S.J} : Set G)) 
     rw [Finset.sum_congr rfl fun χ _ => hpt χ, Finset.sum_congr rfl fun χ _ => hpt χ]
     exact D.sum_NE_z (fun χ => χ S.J ^ 2 / deg χ)
   rw [hη, hη', hN] at h
-  have hclass := card_conjClass_mul_card_centralizer S.J
+  have hclass := card_conjClass_carrier_mul_card_centralizer S.J
   have hC0 : (Nat.card (Subgroup.centralizer ({S.J} : Set G)) : ℂ) ≠ 0 := by
     exact_mod_cast Nat.card_pos.ne'
   have hG0 : (Nat.card G : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'

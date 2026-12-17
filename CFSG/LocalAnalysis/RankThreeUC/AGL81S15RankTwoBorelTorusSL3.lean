@@ -38,7 +38,7 @@ theorem hasBorelTorus_specialLinear_three {F : Type} [Field F] [Finite F] [CharP
       exact ha
     have heU : e ∈ LinearFlag.upperTriangular 3 F :=
       CFSG.diagTorus_le_upperTriangular (hE_diag he)
-    exact CFSG.Quasithin.SteinbergBI.commutator_mem_unitriangular haU heU
+    exact Quasithin.H13.L32A.C.SkPf.comm_mem_unitriangular haU heU
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
 

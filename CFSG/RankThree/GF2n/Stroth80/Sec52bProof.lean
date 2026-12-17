@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec52aProof
 public import CFSG.RankThree.GF2n.Stroth80.Sec52Orders
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CV
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -17,12 +19,12 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 theorem sec52b_conj_Vt_of_mem_Rt (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n t)
     {g : G} (hg : g ∈ Rt M (LB M Q B) t) :
     conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-  conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hg)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hg)
 
 theorem sec52b_conj_Wt_of_mem_Rt (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n t)
     {g : G} (hg : g ∈ Rt M (LB M Q B) t) :
     conjSubgroup g (Wt Q (Vt M (LB M Q B) B Z t)) = Wt Q (Vt M (LB M Q B) B Z t) := by
-  rw [conjSubgroup_eq_self_iff]
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
   · exact conj_mem_Wt (hc.hyp.Q_normal.2 (hc.Rt_le_M t hg))
       (hc.Rt_normalizes_Vt hs.mem hg) hw
@@ -39,7 +41,7 @@ theorem sec52b_card_QB_inf_Vt_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Se
   have h : conjSubgroup g (QB B ⊓ Vt M (LB M Q B) B Z t) =
       QB (conjSubgroup g B) ⊓ Vt M (LB M Q B) B Z t := by
     rw [QB_conj, conjSubgroup_inf, sec52b_conj_Vt_of_mem_Rt hc hs hg]
-  rw [← h, card_conjSubgroup]
+  rw [← h, natCard_conjSubgroup]
 
 theorem sec52b_card_QB_inf_Wt_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n t)
     {g : G} (hg : g ∈ Rt M (LB M Q B) t) :
@@ -48,7 +50,7 @@ theorem sec52b_card_QB_inf_Wt_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Se
   have h : conjSubgroup g (QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) =
       QB (conjSubgroup g B) ⊓ Wt Q (Vt M (LB M Q B) B Z t) := by
     rw [QB_conj, conjSubgroup_inf, sec52b_conj_Wt_of_mem_Rt hc hs hg]
-  rw [← h, card_conjSubgroup]
+  rw [← h, natCard_conjSubgroup]
 
 omit [Finite G] in
 theorem sec52b_prod_conj {W X Y : Subgroup G} {g : G} (hW : conjSubgroup g W = W)
@@ -203,14 +205,6 @@ theorem sec52b_polar_eichler_ne_zero {K : Type} [Field K] [CharP K 2] {V : Type}
     rw [CharTwo.neg_eq]
   rw [hcalc]
   exact mul_ne_zero hQw (pow_ne_zero 2 hcu)
-
-theorem sec52b_GL_mulVec_inv {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-    (a : GL ι K) (x : ι → K) :
-    (a : Matrix ι ι K) *ᵥ (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec]
-  have h : (a : Matrix ι ι K) * ((a⁻¹ : GL ι K) : Matrix ι ι K) = 1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  rw [h, Matrix.one_mulVec]
 
 omit [Finite G] in
 theorem sec52b_c2_core {K : Type} [Field K] [Finite K] [CharP K 2] {ι : Type} [Fintype ι]
@@ -422,8 +416,8 @@ theorem stroth52b_of_c2 (h52a : Stroth52aStatement) (h34 : Stroth34Statement)
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hWQ : W ≤ Q := inf_le_left
-  have hVW : V ≤ W := sec7ctr_Vt_le_Wt h34 hc hs
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hVW : V ≤ W := HS6.Vt_le_Wt h34 hc hs
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hcommQ : ∀ a ∈ Q, ∀ b ∈ Q, ⁅a, b⁆ ∈ Z := fun a ha b hb =>
     hc.hyp.toHyp79.comm_mem_V ha hb
   obtain ⟨m, hm, hVcard, hVQB⟩ := Ctx.card_Vt_inf_QB_of_omegaNat h34 hRoot hc hs hom
@@ -494,7 +488,7 @@ theorem stroth52b_of_c2 (h52a : Stroth52aStatement) (h34 : Stroth34Statement)
     have hWy : conjSubgroup y W = W := sec52b_conj_Wt_of_mem_Rt hc hs hyR
     have heq : QB (conjSubgroup y C) ⊓ W = conjSubgroup y (QB C ⊓ W) := by
       rw [QB_conj, conjSubgroup_inf, hWy]
-    rw [heq, card_conjSubgroup, hX_Cc]
+    rw [heq, natCard_conjSubgroup, hX_Cc]
   have hX'_z : Nat.card ↥(QB (conjSubgroup z B) ⊓ W) = Nat.card Z ^ n := by
     rw [sec52b_card_QB_inf_Wt_conj hc hs hzR]
     exact hX_Bc
@@ -509,7 +503,7 @@ theorem stroth52b_of_c2 (h52a : Stroth52aStatement) (h34 : Stroth34Statement)
     have hyR : y ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hyL
     have heq : QB (conjSubgroup y C) ⊓ V = conjSubgroup y (QB C ⊓ V) := by
       rw [QB_conj, conjSubgroup_inf, sec52b_conj_Vt_of_mem_Rt hc hs hyR]
-    rw [heq, card_conjSubgroup]
+    rw [heq, natCard_conjSubgroup]
     exact hXV_C'
   have hXV_z : Nat.card ↥((QB (conjSubgroup z B) ⊓ W) ⊓ V) = Nat.card Z ^ (2 * m) := by
     rw [show QB (conjSubgroup z B) ⊓ W ⊓ V = QB (conjSubgroup z B) ⊓ V by
@@ -584,7 +578,7 @@ theorem stroth52b_of_c2 (h52a : Stroth52aStatement) (h34 : Stroth34Statement)
       have hrN : r ∈ Subgroup.normalizer ((Rt M (LB M Q B) t) : Set G) :=
         Subgroup.le_normalizer hr
       have hconjRt : conjSubgroup r (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
-        conjSubgroup_eq_self_iff.mpr hrN
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hrN
       calc conjSubgroup r (LB M Q B) ≤ conjSubgroup r (Rt M (LB M Q B) t) :=
             Subgroup.map_mono (le_Rt (M := M) (LB M Q B) ht)
         _ = Rt M (LB M Q B) t := hconjRt
@@ -620,7 +614,7 @@ theorem stroth52b_of_c2 (h52a : Stroth52aStatement) (h34 : Stroth34Statement)
     exact ⟨a, by rw [hA₁def]; exact Subgroup.mem_sup_left ha,
       b, by rw [hA₂def]; exact Subgroup.mem_sup_left hb, rfl⟩
   have hmapY : conjSubgroup y A₂ = D := by
-    rw [hA₂def, hDdef, conjSubgroup_sup', conjSubgroup_inf,
+    rw [hA₂def, hDdef, Tim77.conjSubgroup_sup_t77, conjSubgroup_inf,
       sec52b_conj_Wt_of_mem_Rt hc hs hyR, sec52b_conj_Vt_of_mem_Rt hc hs hyR, hCdef,
       ← QB_conj]
   have hfixedB : ∀ x ∈ W, (∀ l ∈ L, ⁅l, x⁆ ∈ V) → x ∈ A₁ :=
@@ -639,7 +633,7 @@ theorem stroth52b_of_c2 (h52a : Stroth52aStatement) (h34 : Stroth34Statement)
     rw [e]
     exact A₁.mul_mem ((by rw [hA₁def]; exact Subgroup.mem_sup_right (hZV hz))) ha
   have hmapZ : conjSubgroup z A₁ = D' := by
-    rw [hA₁def, hD'def, conjSubgroup_sup', conjSubgroup_inf,
+    rw [hA₁def, hD'def, Tim77.conjSubgroup_sup_t77, conjSubgroup_inf,
       sec52b_conj_Wt_of_mem_Rt hc hs hzR, sec52b_conj_Vt_of_mem_Rt hc hs hzR,
       ← QB_conj]
   have hfixedC : ∀ x ∈ W, (∀ l ∈ L', ⁅l, x⁆ ∈ V) → x ∈ A₂ :=

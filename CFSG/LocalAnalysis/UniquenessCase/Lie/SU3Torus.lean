@@ -191,9 +191,9 @@ theorem uc22pwsu3_normalizer_sup_eq_top (hnorm : ∀ x, σ x = x → ∃ a, σ a
   intro g _
   have hN := uc22pwsu3_levelTorus_le_normalizer hσ
   rcases uc22pwsu3_bruhat hσ hnorm htop hζ g with ⟨h, hh, u, hu, rfl⟩ | ⟨u, hu, h, hh, v, hv, rfl⟩
-  · exact mul_mem (mem_sup_left (hN hh)) (mem_sup_left (le_normalizer hu))
-  · exact mul_mem (mul_mem (mul_mem (mem_sup_left (le_normalizer hu))
-      (mem_sup_right (mem_zpowers _))) (mem_sup_left (hN hh))) (mem_sup_left (le_normalizer hv))
+  · exact mul_mem (Subgroup.mem_sup_left (hN hh)) (Subgroup.mem_sup_left (le_normalizer hu))
+  · exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left (le_normalizer hu))
+      (Subgroup.mem_sup_right (mem_zpowers _))) (Subgroup.mem_sup_left (hN hh))) (Subgroup.mem_sup_left (le_normalizer hv))
 
 omit [CharP F 2] in
 theorem uc22pwsu3_diagonal_fin_three (a b c : F) :

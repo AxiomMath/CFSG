@@ -56,7 +56,7 @@ theorem image_orbitUnion_of_longest_E6 {w₀ : WeylGroup TwistTag.E6.tag}
     (J : Set (Fin TwistTag.E6.foldedTag.rank)) :
     δ '' TwistTag.E6.orbitUnion J = TwistTag.E6.orbitUnion J := by
   have hrev : ReversesSigns CFSG.RankThree.Chevalley.e6HRReflProd := fun α _ hα => by
-    rw [CFSG.RankThree.Chevalley.e6HRReflProd_smul, height_neg, height_permLattice]
+    rw [CFSG.RankThree.Chevalley.e6HRReflProd_smul, height_neg, ToralSign.height_permLattice]
     omega
   have hw : w₀ = CFSG.RankThree.Chevalley.e6HRReflProd :=
     (reversesSigns_of_forall_length_le hmax).eq hrev
@@ -201,7 +201,7 @@ theorem ggOppositeRadicalUniversalAt_twistedE6 : GGOppositeRadicalUniversalAt .t
     exact (congrArg Subtype.val hu).symm
   have hC₀ : IsSimpleGroup
       ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) σ.toRingHom) :=
-    GGOppRadExc.isSimpleGroup_of_isQuasisimple
+    Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center
       (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hU hπ hπ1)
       (center_graphFixedRootGroup_eq_bot σ.surjective)
   have hσ2 : σ ^ TwistTag.E6.order = 1 := by

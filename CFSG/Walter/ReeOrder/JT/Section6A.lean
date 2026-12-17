@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.Walter.ReeOrder.JT.Section4G
 public import CFSG.Walter.ReeOrder.JT.Section4I
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -79,7 +81,7 @@ theorem odd_cases_F (hp : h.p ≠ 2) {H : Subgroup G} (hHF : H ≤ h.F)
     · left
       refine ⟨⊥, bot_le, fun x _ => ?_, IsPGroup.of_bot, 0, z, by simp, Nat.zero_le _,
         by rw [← hH'card, hcard, pow_zero, one_mul], hz, by simp⟩
-      exact mem_normalizer_of_conj_mem fun y hy => by
+      exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
         rw [Subgroup.mem_bot] at hy ⊢
         rw [hy, mul_one, mul_inv_cancel]
     · right
@@ -95,7 +97,7 @@ theorem odd_cases_F (hp : h.p ≠ 2) {H : Subgroup G} (hHF : H ≤ h.F)
     rw [← hH'card, Nat.card_congr e.toEquiv, card_perm_four] at hodd
     exact absurd hodd (by decide)
   · exfalso
-    rw [← hH'card, Nat.card_congr e.toEquiv, card_alternatingGroup_five] at hodd
+    rw [← hH'card, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hodd
     exact absurd hodd (by decide)
   ·
     left
@@ -118,7 +120,7 @@ theorem odd_cases_F (hp : h.p ≠ 2) {H : Subgroup G} (hHF : H ≤ h.F)
       exact this
     refine ⟨N, hNH, fun x hx => ?_, hNp, m, t, hNcard, hmf hNH hNp hNcard,
       by rw [← hH'card, hH'eq], by rw [← hgcd', ← JTHyp.q_eq]; exact htq, htm⟩
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨n, hn, rfl⟩ := hy
     refine ⟨⟨x, hx⟩ * n * ⟨x, hx⟩⁻¹, hN₀n.conj_mem n hn ⟨x, hx⟩, ?_⟩
     simp

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsSpDiag
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpModelLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Am
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -41,11 +42,6 @@ theorem SplitFacts.symm {P : Type} [Group P] {N₁ N₂ : Subgroup P} (h : Split
 section Sp
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
-
-theorem exists_sq_eq' (a : F) : ∃ r : F, r * r = a := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) a
-  exact ⟨r, hr.symm⟩
 
 theorem pCoreOf_inf_sp (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
     Subgroup.normalizer (radA1 F : Set (antiSp F)) ⊓ Subgroup.normalizer (radA2 F : Set (antiSp F))
@@ -88,7 +84,7 @@ theorem splitFacts_sp (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
     have hb : b ≠ 0 := fun h => h2 ⟨c, by rw [h]⟩
     have hc' : c' ≠ 0 := fun h => h1' ⟨b', by rw [h]⟩
     have hb' : b' ≠ 0 := fun h => h2' ⟨c', by rw [h]⟩
-    obtain ⟨r, hr⟩ := exists_sq_eq' (c' / c)
+    obtain ⟨r, hr⟩ := exists_sq_eq_of_charTwo (c' / c)
     have hr0 : r ≠ 0 := by
       rintro rfl
       exact div_ne_zero hc' hc (by rw [← hr, mul_zero])

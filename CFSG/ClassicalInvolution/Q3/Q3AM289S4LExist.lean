@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AM289S4LCfg
 import CFSG.ClassicalGroups.Orthogonal.Represents
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,7 +17,7 @@ variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm
 
 theorem exists_isON (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegenerate) :
     ∀ n : ℕ, n + 1 ≤ Module.finrank F V → ∃ w : Fin n → V, IsON Q w := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   intro n
   induction n with
   | zero => exact fun _ => ⟨Fin.elim0, ⟨fun i => i.elim0, fun i => i.elim0⟩⟩

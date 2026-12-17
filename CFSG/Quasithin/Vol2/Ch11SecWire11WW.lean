@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecWire11L
 public import CFSG.Quasithin.Vol2.Ch11SecE42
 public import CFSG.Quasithin.Vol2.Ch11SecWire11FW
 public import CFSG.Quasithin.Vol2.Ch11SecWire11G
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 

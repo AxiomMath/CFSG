@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2A6
 public import CFSG.LieType.Multipliers.U43Action
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,14 +31,14 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 theorem a6InnerOddLie_of_small (h : A6InnerLieSmall) : A6InnerOddLie := by
   rintro S _ _ _ hodd z hz ⟨e⟩
   have h2 := Nat.card_congr e.toEquiv
-  rw [Nat.card_prod, natCard_multiplicative_zmod_two, alt6_card] at h2
+  rw [Nat.card_prod, card_multiplicative_zmod_two, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
   obtain ⟨D, hDn, hD⟩ := exists_normal_alt6_of_prod e
   exact h S hodd z hz (by omega) D hDn hD
 
 theorem a6OuterLie_of_small (h : A6OuterLieSmall) : A6OuterLie := by
   rintro S _ _ _ hL σ hσ hout ⟨e⟩
   have h2 := Nat.card_congr e.toEquiv
-  rw [alt6_card] at h2
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
   have eD : ↥(⊤ : Subgroup ↥(fixedSubgroup σ)) ≃* alternatingGroup (Fin 6) :=
     Subgroup.topEquiv.trans e
   have hn := h S hL σ hσ hout (by omega) ⊤ inferInstance ⟨eD⟩

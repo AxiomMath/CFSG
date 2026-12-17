@@ -85,3 +85,132 @@ variable [Finite G]
 end Lemma31
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
+
+public theorem oPrimePOf_le {G : Type*} [Group G] (p : ℕ) (M : Subgroup G) : oPrimePOf p M ≤ M :=
+  Subgroup.map_subtype_le _
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem g2_oPrimePOf_le (X : Subgroup G) : oPrimePOf 3 X ≤ X := Subgroup.map_subtype_le _
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510iiNs
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem GLAPPrimeCoreOf_le_oPrimePOf (L : Subgroup G) : GLAPPrimeCoreOf 3 L ≤ oPrimePOf 3 L := by
+  rintro _ ⟨y, hy, rfl⟩
+  refine ⟨y, ?_, rfl⟩
+  show QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) y ∈ CFSG.pCore 3 _
+  have h1 : QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) y = 1 := (QuotientGroup.eq_one_iff y).2 hy
+  rw [h1]
+  exact one_mem _
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510iiNs
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isHatON_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
+    (h : IsHatON X) : IsHatON Y := by
+  obtain ⟨hc, hcard, ⟨f⟩⟩ := h
+  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
+    Subgroup.map_center_eq e
+  refine ⟨?_, ?_, ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
+  · have h1 := congrArg (Subgroup.map e.toMonoidHom) hc
+    rw [commutator, Subgroup.map_commutator,
+      Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
+    rw [commutator]
+    exact h1
+  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
+
+end CFSG.HardMathSupport.Solomon.LocalBalance
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns
+open CFSG.Open
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {G : Type*} [Group G]
+
+public theorem conj_pow_mem_of_mem_oPrimePOf [Finite G] {p : ℕ} (hp : p.Prime) {X : Subgroup G} {s : G}
+    (hs : s ∈ oPrimePOf p X) : ∃ n : ℕ, s ^ (p ^ n) ∈ GLAPPrimeCoreOf p X := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨t, ht, rfl⟩ := hs
+  have hpg : IsPGroup p (CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)) := CFSG.pCore_isPGroup
+  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hpg ⟨_, ht⟩
+  refine ⟨k, t ^ (p ^ k), ?_, rfl⟩
+  have h1 : orderOf (QuotientGroup.mk' (GLAPPrimeCore p ↥X) t) = p ^ k := by
+    have := Subgroup.orderOf_coe (⟨_, ht⟩ : CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X))
+    rw [hk] at this
+    exact this
+  have h2 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) t ^ (p ^ k) = 1 := by
+    rw [← h1]; exact pow_orderOf_eq_one _
+  rw [← map_pow] at h2
+  exact (QuotientGroup.eq_one_iff _).1 h2
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns
+open CFSG.Open
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {G : Type*} [Group G]
+
+public theorem conj_le_oPrimePOf_of_pow_mem [Finite G] {p : ℕ} (hp : p.Prime) {H S N₀ : Subgroup G}
+    (hSH : S ≤ H) (hS : (S.subgroupOf H).Normal) (hNH : N₀ ≤ H) (hN : (N₀.subgroupOf H).Normal)
+    (hcop : Nat.Coprime p (Nat.card N₀)) (hpow : ∀ s ∈ S, ∃ n : ℕ, s ^ (p ^ n) ∈ N₀) :
+    S ≤ oPrimePOf p H := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hcop' : Nat.Coprime p (Nat.card (N₀.subgroupOf H)) := by
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
+    exact hcop
+  have hN0 : N₀.subgroupOf H ≤ GLAPPrimeCore p ↥H := le_sSup ⟨hN, hcop'⟩
+  set π := QuotientGroup.mk' (GLAPPrimeCore p ↥H) with hπ
+  set Sb : Subgroup (↥H ⧸ GLAPPrimeCore p ↥H) := (S.subgroupOf H).map π with hSb
+  have hSbn : Sb.Normal := hS.map π (QuotientGroup.mk'_surjective _)
+  have hSbp : IsPGroup p Sb := by
+    rw [IsPGroup.iff_orderOf]
+    rintro ⟨_, ⟨s, hs, rfl⟩⟩
+    obtain ⟨n, hn⟩ := hpow (s : G) (Subgroup.mem_subgroupOf.1 hs)
+    have h1 : π s ^ (p ^ n) = 1 := by
+      rw [← map_pow]
+      apply (QuotientGroup.eq_one_iff _).2
+      apply hN0
+      exact Subgroup.mem_subgroupOf.2 (by simpa using hn)
+    have h2 : orderOf (⟨π s, ⟨s, hs, rfl⟩⟩ : Sb) ∣ p ^ n := by
+      rw [← Subgroup.orderOf_coe]
+      exact orderOf_dvd_of_pow_eq_one h1
+    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 h2
+    exact ⟨k, hk⟩
+  have hle : Sb ≤ CFSG.pCore p (↥H ⧸ GLAPPrimeCore p ↥H) :=
+    le_sSup ⟨hSbn, hSbp⟩
+  intro s hs
+  refine ⟨⟨s, hSH hs⟩, ?_, rfl⟩
+  exact hle ⟨⟨s, hSH hs⟩, Subgroup.mem_subgroupOf.2 hs, rfl⟩
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55Ns
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem t3_oPrimePOf_normal (p : ℕ) (X : Subgroup G) :
+    ((oPrimePOf p X).subgroupOf X).Normal := by
+  have h : (oPrimePOf p X).subgroupOf X = oPrimeP p ↥X :=
+    Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
+  rw [h]
+  infer_instance
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55Ns

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFEH196Card
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS03Chev
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123c
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Inputs61
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple catalogIs onLie isL2 ambiguousC
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround (Lemma123.autQ Lemma123.autQ_injective
   Lemma123.autQ_conj)
 open CFSG.HardMathSupport.Timmesfeld.Coordinator (map_glaPPrimeCoreOf_of_injective)
-
-theorem centralizer_zpowers_eq {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem map_autQ_innerAut (Y : Type*) [Group Y] :
     (innerAut Y).map (Lemma123.autQ Y) = innerAut (Y ⧸ Subgroup.center Y) := by
@@ -55,17 +52,6 @@ theorem coreFree_of_autQ {Y : Type*} [Group Y] (hY : commutator Y = ⊤) (p : �
   rw [hmap, h] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ hφ).1 h1
 
-theorem nonabelian_centerQuot {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
-    ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := nonabelian_innerAut hK
-  obtain ⟨x, hx⟩ := a.2
-  obtain ⟨y, hy⟩ := b.2
-  refine ⟨(x : K ⧸ Subgroup.center K), (y : K ⧸ Subgroup.center K), fun h => hab ?_⟩
-  apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy]
-  apply Lemma123.autQ_injective hK.1
-  rw [map_mul, map_mul, Lemma123.autQ_conj, Lemma123.autQ_conj, ← map_mul, ← map_mul, h]
-
 
 theorem coreFree_cyc_simple {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [Finite S]
     (hS : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) (hChev : IsChevSimple p S)
@@ -96,7 +82,7 @@ theorem coreFree_cyc_quasi {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [
     (hexc : ¬ (p = 3 ∧ catalogIs (K ⧸ Subgroup.center K) (onLie (isL2 27)) ∧ g ∉ innerAut K)) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({g} : Set (MulAut K))) = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   by_cases hg1 : g = 1
   · subst hg1
     have hHC : H ⊓ Subgroup.centralizer ({1} : Set (MulAut K)) = H := by
@@ -106,9 +92,9 @@ theorem coreFree_cyc_quasi {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [
     exact GLAPPrimeCoreOf_eq_bot_of_innerAut hK hch (I196ChevCard_holds p) hH
   have hgord : orderOf g = p := orderOf_eq_prime hgp hg1
   have hφ : Function.Injective (Lemma123.autQ K) := Lemma123.autQ_injective hK.1
-  rw [← centralizer_zpowers_eq]
+  rw [← centralizer_zpowers_om]
   refine coreFree_of_autQ hK.1 p H (Subgroup.zpowers g) ?_
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq]
+  rw [MonoidHom.map_zpowers, centralizer_zpowers_om]
   have hxord : orderOf (Lemma123.autQ K g) = p := by rw [orderOf_injective _ hφ g, hgord]
   have hH' : innerAut (K ⧸ Subgroup.center K) ≤ H.map (Lemma123.autQ K) := by
     rw [← map_autQ_innerAut]
@@ -116,7 +102,7 @@ theorem coreFree_cyc_quasi {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [
   have hxH' : Lemma123.autQ K g ∈
       Subgroup.normalizer ((H.map (Lemma123.autQ K) : Subgroup _) : Set (MulAut _)) :=
     Subgroup.le_normalizer_map _ ⟨g, hgH, rfl⟩
-  refine coreFree_cyc_simple hp hp2 hK.2 (nonabelian_centerQuot hK) hch hxord hH' hxH' ?_
+  refine coreFree_cyc_simple hp hp2 hK.2 (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hK) hch hxord hH' hxH' ?_
   rintro ⟨h3, hL, hxI⟩
   refine hexc ⟨h3, hL, fun hgI => hxI ?_⟩
   rw [← map_autQ_innerAut]
@@ -128,7 +114,7 @@ theorem isCoreFreeLocalType_of_card_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     (hL : p = 3 → catalogIs (K ⧸ Subgroup.center K) (onLie (isL2 27)) → A ≤ innerAut K) :
     IsCoreFreeLocalType p A := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   intro D hDA H hH hDN
   by_cases hD : D = ⊥
   · subst hD
@@ -145,7 +131,7 @@ theorem isCoreFreeLocalType_of_card_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hgD) ?_).symm
     rw [Nat.card_zpowers, hgord]
     exact (Subgroup.card_le_of_le hDA).trans hcard
-  rw [hDeq, centralizer_zpowers_eq]
+  rw [hDeq, centralizer_zpowers_om]
   refine coreFree_cyc_quasi hp hp2 hK hch hgp hH (hDN hgD) ?_
   rintro ⟨h3, h27, hgI⟩
   exact hgI (hL h3 h27 (hDA hgD))

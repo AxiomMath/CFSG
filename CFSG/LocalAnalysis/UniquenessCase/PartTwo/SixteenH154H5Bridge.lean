@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Quot
 public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.Quasithin.Background.B1MoreElevenF
 public import CFSG.Quasithin.Background.A1cModuleUnits
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,64 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16h_finite_mulAut {X : Type*} [Mul X] [Finite X] : Finite (MulAut X) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut X => (f : X → X))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-private theorem s16h_H5_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-private theorem s16h_le_stabSub_commSub_fixV {L : Subgroup (MulAut W)} :
-    normalizer (L : Set (MulAut W)) ≤ stabSub (commSub ⊤ L ⊓ fixV L) := by
-  intro x hx
-  have hxnorm : ∀ l ∈ L, x * l * x⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp hx l).mp hl
-  have hxinvnorm : ∀ l ∈ L, x⁻¹ * l * (x⁻¹)⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hx) l).mp hl
-  have hxZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x u) = x ((x⁻¹ * l * x) u) := by simp [MulAut.mul_apply]
-      _ = x u := by rw [mem_fixV.mp hu.2 (x⁻¹ * l * x) (by simpa using hxinvnorm l hl)]
-  have hxinvZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x⁻¹ u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxinvnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x⁻¹ u) = x⁻¹ ((x * l * x⁻¹) u) := by simp [MulAut.mul_apply]
-      _ = x⁻¹ u := by rw [mem_fixV.mp hu.2 (x * l * x⁻¹) (hxnorm l hl)]
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by have := hxinvZ (x u) hu; simpa using this, hxZ u⟩
-
-private theorem s16h_le_stabSub_of_stableUnder {K : Subgroup (MulAut W)} {V : Subgroup W}
-    (h : StableUnder K V) : K ≤ stabSub V := by
-  intro k hk
-  rw [mem_stabSub]
-  intro v
-  exact ⟨fun hv => by
-      have h1 := h (k⁻¹) (K.inv_mem hk) (k v) hv
-      simpa using h1,
-    fun hv => h k hk v hv⟩
 
 private theorem s16h_centralizer_le_stabSub_fixV {X : Subgroup (MulAut W)}
     (U : Subgroup W) (_hXU : X ≤ stabSub U) :
@@ -115,10 +58,10 @@ theorem s16h_H5_bridge_cent_cyclic_odd [Finite W] {A L : Subgroup (MulAut W)} {t
   obtain ⟨hcomm, hIrr⟩ := hirr
   rw [IsIrrOn] at hIrr
   obtain ⟨hZU, hstU, hstZ, hirrCond⟩ := hIrr
-  have hLU : L ≤ stabSub U := s16h_le_stabSub_of_stableUnder hstU
-  have hLZ : L ≤ stabSub Z := s16h_le_stabSub_of_stableUnder hstZ
+  have hLU : L ≤ stabSub U := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hstU
+  have hLZ : L ≤ stabSub Z := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hstZ
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (Subgroup.mem_inf.mp (hE he)).2
-  have hEU : E ≤ stabSub U := fun e he => s16h_H5_commSub_stab (L := L) (hEN he)
+  have hEU : E ≤ stabSub U := fun e he => s16h_zresGroup_commSub_stab (L := L) (hEN he)
   have hEZ : E ≤ stabSub Z := fun e he => s16h_le_stabSub_commSub_fixV (L := L) (hEN he)
   set CL : Subgroup (MulAut ↥U) :=
     Subgroup.centralizer (autSub L U : Set (MulAut ↥U)) with hCL
@@ -150,7 +93,7 @@ theorem s16h_H5_bridge_cent_cyclic_odd [Finite W] {A L : Subgroup (MulAut W)} {t
   let : Field α := hisfield.toField
   have : CharP α 2 := hcharE
   have : Fintype α := Fintype.ofFinite _
-  have : Finite (MulAut (Sec U Z)) := s16h_finite_mulAut
+  have : Finite (MulAut (Sec U Z)) := s16h_e3A_finite_mulAut
   have hcycΓ : IsCyclic Γ :=
     XMod.isCyclic_of_injective_eqvEnd hsimple (XMod.toEqvEnd ↥Λ (Sec U Z))
       (XMod.toEqvEnd_injective (A := ↥Λ) (P := Sec U Z))

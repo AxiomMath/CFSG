@@ -2,20 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC
 
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
-
-theorem e16_tags_mul_pred_two {n : ℕ} (h : 2 ≤ n) : 2 ≤ n * (n - 1) := by
-  have := Nat.mul_le_mul h (show 1 ≤ n - 1 by omega)
-  omega
-
-theorem e16_tags_mul_pred_six {n : ℕ} (h : 3 ≤ n) : 6 ≤ n * (n - 1) := by
-  have := Nat.mul_le_mul h (show 2 ≤ n - 1 by omega)
-  omega
 
 theorem e16_tags_mul_pred_twelve {n : ℕ} (h : 4 ≤ n) : 12 ≤ n * (n - 1) := by
   have := Nat.mul_le_mul h (show 3 ≤ n - 1 by omega)
@@ -37,7 +30,7 @@ theorem e16_sylowExp_pos {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmis
     omega
   case PSU =>
     obtain ⟨hn, -⟩ := h
-    have := e16_tags_mul_pred_six hn
+    have := two_le_mul_sub_one hn
     show 1 ≤ n * (n - 1) / 2
     omega
   case PSp =>
@@ -73,13 +66,13 @@ theorem e16_sylowExp_mul_eq_one {t : StatedLieTag} {n p f : ℕ}
     have he' : n * (n - 1) / 2 = 1 := he
     refine ⟨rfl, ?_, hf⟩
     by_contra hne
-    have h6 := e16_tags_mul_pred_six (show 3 ≤ n by omega)
+    have h6 := two_le_mul_sub_one (show 3 ≤ n by omega)
     omega
   case PSU =>
     obtain ⟨hn, -⟩ := hrest
     have he' : n * (n - 1) / 2 = 1 := he
     exfalso
-    have h6 := e16_tags_mul_pred_six hn
+    have h6 := two_le_mul_sub_one hn
     omega
   case PSp =>
     obtain ⟨hn, -⟩ := hrest

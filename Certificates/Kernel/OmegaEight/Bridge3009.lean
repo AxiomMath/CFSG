@@ -6,6 +6,9 @@ public import Certificates.Kernel.OmegaEight.Arr3009K
 public import Certificates.Kernel.LocalComp.Weyl3185
 public import CFSG.Certificates.Kernel.Child3Sound
 public import CFSG.Certificates.Kernel.Spor.SiftEq
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -16,15 +19,13 @@ namespace CertificateChecks.KernelO8
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.OmegaEight
   CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.KC.BfsPin (compA_unpack invCand_unpack canonK_pcomp eqA_unpack)
-open CFSG.KLC.E8 (strictB_eq')
-open CFSG.KC.Misc.PairCount (unpack_get)
 
 theorem omegaChain_k : omegaChainCheck = true := by
   unfold omegaChainCheck
   rw [Bool.and_eq_true, wordsOf_eq]
   refine ⟨rawChainK_sound (chunks := 4) chainOmP.1 chainOmP.2.1 chainOmP.2.2.1 chainOmP.2.2.2.1
     chainOmP.2.2.2.2, ?_⟩
-  rw [rawOrbitSizesK_sound chainOmP.1 (perm_of_head chainOmP.2.1) chainOmP.2.2.1]
+  rw [rawOrbitSizesK_sound chainOmP.1 (CFSG.KC.O8.perm_head chainOmP.2.1) chainOmP.2.2.1]
   decide +kernel
 
 theorem bindsAQ : Binds 360 9 AQ.S 18 7 AQ.BP autS ((autBase.map Fin.val).toArray) := by
@@ -35,7 +36,7 @@ theorem autChain_k : autChainCheck = true := by
   unfold autChainCheck
   rw [Bool.and_eq_true, wordsOf_eq]
   refine ⟨rawChainK_sound (chunks := 4) bindsAQ AQ.head AQ.hl (by decide) AQ.hs, ?_⟩
-  rw [rawOrbitSizesK_sound bindsAQ (perm_of_head AQ.head) AQ.hl]
+  rw [rawOrbitSizesK_sound bindsAQ (CFSG.KC.O8.perm_head AQ.head) AQ.hl]
   decide +kernel
 
 theorem omega1Chain_k : omega1ChainCheck = true := by
@@ -54,14 +55,14 @@ theorem sylowChain_k : sylowChainCheck = true := by
   unfold sylowChainCheck
   rw [Bool.and_eq_true, wordsOf_eq]
   refine ⟨rawChainK_sound (chunks := 4) bindsSY SY.head SY.hl (by decide) SY.hs, ?_⟩
-  rw [rawOrbitSizesK_sound bindsSY (perm_of_head SY.head) SY.hl]
+  rw [rawOrbitSizesK_sound bindsSY (CFSG.KC.O8.perm_head SY.head) SY.hl]
   decide +kernel
 
 theorem gen_get {j : Nat} (hj : j < 10) : genArrs[j]! = unpack 360 9 (AP.S j) := genAP.2 j hj
 
 theorem omegaS_get {j : Nat} (hj : j < 17) : omegaS[j]! = unpack 360 9 (OmP.S j) := omegaS_bind.2 j hj
 
-theorem at9_eq {P p : Nat} (hp : p < 360) : (unpack 360 9 P)[p]! = at9 P p := unpack_get hp
+theorem at9_eq {P p : Nat} (hp : p < 360) : (unpack 360 9 P)[p]! = at9 P p := SporSch.unpack_getT hp
 
 theorem eqA_pc {p q : Nat} (hp : cn p = true) (hq : cn q = true) :
     eqA 360 (unpack 360 9 p) (unpack 360 9 q) = Nat.beq p q := eqA_unpack hp hq
@@ -118,7 +119,7 @@ theorem decide_beq_of {a b : Nat}
 
 theorem mainArrs_get {i : Nat} (hi : i < 5) (h : lettersK 8 (mainWords.getD i []) = true) :
     mainArrs.getD i #[] = unpack 360 9 (mainK i) := by
-  rw [mainArrs, getD_map_of_lt sylowW [] #[] (by simp [mainWords]; omega), sylowW_eq h]
+  rw [mainArrs, CFSG.getD_map_of_lt sylowW [] #[] (by simp [mainWords]; omega), sylowW_eq h]
   rfl
 
 theorem main_ok {i : Nat} (hi : i < 5) :
@@ -129,7 +130,7 @@ theorem main_ok {i : Nat} (hi : i < 5) :
 
 theorem conjArrs_get {j : Nat} (hj : j < 38) (h : lettersK 18 (conjWords.getD j []) = true) :
     conjArrs.getD j #[] = unpack 360 9 (wA (conjWords.getD j [])) := by
-  rw [conjArrs, getD_map_of_lt autW [] #[] (by simp [conjWords]; omega), autW_eq h]
+  rw [conjArrs, CFSG.getD_map_of_lt autW [] #[] (by simp [conjWords]; omega), autW_eq h]
 
 theorem structure_k : structureCheck = true := by
   have hC := kStrC
@@ -168,7 +169,7 @@ theorem stab_k : CFSG.EvenSmallLie.OmegaEight.stabCheck = true := by
     have h := allN_spec kStab2 p hp
     rw [List.any_eq_true] at h ⊢
     obtain ⟨j, hj, hne⟩ := h
-    have hj17 := of_blt ((bAnd_iff _ _).1 (List.all_eq_true.1 kStab1 j hj)).1
+    have hj17 := CFSG.lt_of_blt ((bAnd_iff _ _).1 (List.all_eq_true.1 kStab1 j hj)).1
     refine ⟨j, hj, ?_⟩
     rw [omegaS_get hj17, at9_eq (p := p + 1) (by omega)]
     exact bne_of hne
@@ -214,18 +215,18 @@ theorem sylowReps_k : sylowRepsLitCheck = true := by
     obtain ⟨hcn, hpm, hsq, hne, hsift, ht5, hconj⟩ := h
     obtain ⟨e, -⟩ := rep_ok hj
     have hg := allN_spec (rgJ_ok j hj) 0 (by norm_num)
-    rw [ble_true (Nat.zero_le _)] at hg
+    rw [CFSG.ble_true (Nat.zero_le _)] at hg
     unfold rgOK at hg
     simp only [bAnd_iff] at hg
     obtain ⟨hl1, -, hc1, hc2, hc3, -⟩ := hg
-    obtain ⟨em, hmc, -⟩ := main_ok (of_blt ht5)
+    obtain ⟨em, hmc, -⟩ := main_ok (CFSG.lt_of_blt ht5)
     have hG : Nat.shiftRight (wS (repWords.getD j [])) (360 * 9) = 0 := by
       unfold cn canonK at hcn
       simp only [bAnd_iff] at hcn
       exact Nat.eq_of_beq_eq_true hcn.2.1
     rw [e, conjArrs_get hj hl1, em, conjArr_cj hc1 hc2 hc3 hmc,
       eqA_pc (cn_cj hc1 hc2 hmc) hcn, Nat.eq_of_beq_eq_true hconj, Nat.beq_refl, Bool.and_true,
-      siftK_eq chainOmP.1 (perm_of_head chainOmP.2.1) chainOmP.2.2.1 rfl hG
+      siftK_eq chainOmP.1 (CFSG.KC.O8.perm_head chainOmP.2.1) chainOmP.2.2.1 rfl hG
         (range_of_permOK hpm)]
     have h3 : decide (repTypes.getD j 0 < 3) = Nat.blt (repTypes.getD j 0) 3 := by
       rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.blt_eq]
@@ -253,7 +254,7 @@ theorem fg_k : fgCheck = true := by
   intro i hi
   rw [List.mem_range] at hi
   have h := allN_spec kFg i hi
-  simp only [bAnd_iff, strictB_eq'] at h
+  simp only [bAnd_iff, CFSG.KC.C690.gcSB] at h
   obtain ⟨hl, hc, hci, hp, hsq, hne⟩ := h
   obtain ⟨em, hmc, -⟩ := main_ok (by omega : i + 3 < 5)
   simp only
@@ -269,7 +270,7 @@ theorem odd_k : oddCheck = true := by
   intro i hi
   rw [List.mem_range] at hi
   have h := allN_spec kOdd i hi
-  simp only [bAnd_iff, strictB_eq'] at h
+  simp only [bAnd_iff, CFSG.KC.C690.gcSB] at h
   obtain ⟨hl1, hl2, hu, hv, hou, hov, hcu, hcv, hpow⟩ := h
   obtain ⟨em, hmc, -⟩ := main_ok (by omega : i < 5)
   have hpar : ∀ k < 3, (oddData.getD k ([], [], 0, 0, 0)).2.2.2.1 % 2 = 1 ∧
@@ -299,7 +300,7 @@ theorem invs_k : invsCheck = true := by
       have hl : conjArrs.length = 38 := by simp [conjArrs, conjWords]
       have hj' : j < 38 := hl ▸ hj
       have hg := allN_spec (rgJ_ok j hj') 0 (by norm_num)
-      rw [ble_true (Nat.zero_le _)] at hg
+      rw [CFSG.ble_true (Nat.zero_le _)] at hg
       unfold rgOK at hg
       simp only [bAnd_iff] at hg
       rw [← List.getD_eq_getElem _ #[] hj, conjArrs_get hj' hg.1]

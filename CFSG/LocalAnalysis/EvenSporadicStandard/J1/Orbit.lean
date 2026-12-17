@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.GroupAction.Period
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -85,13 +86,6 @@ theorem orbit_of_prime_order {E : Type*} [Group E] [Finite E] (hE : Nat.card E =
     have : j + 6 * i + i = j + 7 * i := by omega
     rw [this, pow_add, pow_mul, h7, one_pow, mul_one]
 
-private theorem comm_of_sq_eq_one {G : Type*} [Group G] (h : ∀ x : G, x * x = 1) (x y : G) :
-    x * y = y * x := by
-  have hinv : ∀ z : G, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (h z)
-  calc x * y = (x * y)⁻¹ := (hinv _).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinv x, hinv y]
-
 theorem exponent_two_of_orbit {E : Type*} [Group E] [Finite E] (hE : Nat.card E = 8)
     (σ : MulAut E) (hσ : orderOf σ = 7) : ∀ x : E, x * x = 1 := by
   obtain ⟨-, htrans⟩ := orbit_of_prime_order hE σ hσ
@@ -112,7 +106,7 @@ theorem exponent_two_of_orbit {E : Type*} [Group E] [Finite E] (hE : Nat.card E 
 
 theorem comm_of_orbit {E : Type*} [Group E] [Finite E] (hE : Nat.card E = 8)
     (σ : MulAut E) (hσ : orderOf σ = 7) : ∀ x y : E, x * y = y * x :=
-  comm_of_sq_eq_one (exponent_two_of_orbit hE σ hσ)
+  Quasithin.SzN31.comm_of_sq_eq_one (exponent_two_of_orbit hE σ hσ)
 
 private theorem exists_independent_triple {Q : Type*} [Group Q] [Finite Q]
     (hQ : Nat.card Q = 8) (h2 : ∀ x : Q, x * x = 1) :
@@ -121,7 +115,7 @@ private theorem exists_independent_triple {Q : Type*} [Group Q] [Finite Q]
   classical
   have : Fintype Q := Fintype.ofFinite Q
   have hcard : Fintype.card Q = 8 := by rw [← Nat.card_eq_fintype_card, hQ]
-  have hcomm := comm_of_sq_eq_one h2
+  have hcomm := Quasithin.SzN31.comm_of_sq_eq_one h2
   have hinv : ∀ z : Q, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (h2 z)
   have hfresh : ∀ s : Finset Q, s.card < 8 → ∃ x : Q, x ∉ s := by
     intro s hs
@@ -318,7 +312,7 @@ theorem abelian_of_central_extension {U : Type*} [Group U] [Finite U] (hU : Nat.
       · rcases hZ _ (hsq x) with h | h
         · exact h
         · exact absurd h (hex x hx)
-    exact ⟨comm_of_sq_eq_one hsq1, hsq1⟩
+    exact ⟨Quasithin.SzN31.comm_of_sq_eq_one hsq1, hsq1⟩
 
 private theorem mem_sq_of_sigma_fixed_comm {A : Type*} [CommGroup A] (σ : MulAut A)
     (hσ : σ ^ 7 = 1) (hfree : ∀ a : A, σ a = a → a = 1) {a : A}

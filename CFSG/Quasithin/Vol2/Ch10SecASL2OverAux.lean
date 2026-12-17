@@ -1,35 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecASL2Over
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecA
 
-theorem le_of_two_pow_dvd {a b c : ℕ} (hc : Odd c) (h : 2 ^ a ∣ 2 ^ b * c) : a ≤ b := by
-  have hcop : Nat.Coprime (2 ^ a) c := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hc)
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp (hcop.dvd_of_dvd_mul_right h)
-
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_normal_subgroupOf {S X : Subgroup G} (hSX : S ≤ X)
-    (h : (S.subgroupOf X).Normal) : X ≤ Subgroup.normalizer (S : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    have h1 := h.conj_mem ⟨s, hSX hs⟩ (by rw [Subgroup.mem_subgroupOf]; exact hs) ⟨x, hx⟩
-    rw [Subgroup.mem_subgroupOf] at h1
-    exact h1
-  · intro hs
-    have hsX : s ∈ X := by
-      have := X.mul_mem (X.mul_mem (X.inv_mem hx) (hSX hs)) hx
-      simpa [mul_assoc] using this
-    have h1 := h.conj_mem ⟨x * s * x⁻¹, hSX hs⟩ (by rw [Subgroup.mem_subgroupOf]; exact hs)
-      ⟨x⁻¹, X.inv_mem hx⟩
-    rw [Subgroup.mem_subgroupOf] at h1
-    simpa [mul_assoc] using h1
 
 theorem normal_of_mulEquiv_alt4 {Q : Type} [Group Q] [Finite Q]
     (e : Q ≃* ↥(alternatingGroup (Fin 4))) {S : Subgroup Q} (hS : Nat.card S = 4) : S.Normal := by
@@ -39,7 +17,7 @@ theorem normal_of_mulEquiv_alt4 {Q : Type} [Group Q] [Finite Q]
       rw [← hS]
       exact pow_card_eq_one'
     have h4' : s ^ 4 = 1 := by simpa using congrArg Subtype.val h4
-    have := alt4_sq (e s) (by rw [← map_pow, h4', map_one])
+    have := a4_no_four (e s) (by rw [← map_pow, h4', map_one])
     rw [← map_pow] at this
     exact e.injective (this.trans (map_one e).symm)
   have hQ : Set.ncard {q : Q | q ^ 2 = 1} = 4 := by

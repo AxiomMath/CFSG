@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphRed
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,35 +17,6 @@ open scoped MatrixGroups commutatorElement
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 variable {F : Type} [Field F]
-
-theorem fl3g_ringEquiv_eq_one_of_card_three [Finite F] (hF3 : Nat.card F = 3) (σ : F ≃+* F) :
-    σ = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP F 3 := fl3g_charP_of_dvd_card (by rw [hF3])
-  let f : ZMod 3 →+* F := ZMod.castHom (dvd_refl 3) F
-  have hinj : Function.Injective f := f.injective
-  have hbij : Function.Bijective f := hinj.bijective_of_nat_card_le (by rw [Nat.card_zmod, hF3])
-  ext x
-  obtain ⟨y, rfl⟩ := hbij.2 x
-  have : σ.toRingHom.comp f = f := RingHom.ext_zmod _ _
-  exact congrArg (fun g : ZMod 3 →+* F => g y) this
-
-theorem fl3g_scalars_eq_bot_of_card_three [Finite F] (hF3 : Nat.card F = 3) : scalars 3 F = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP F 3 := fl3g_charP_of_dvd_card (by rw [hF3])
-  refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
-  obtain ⟨c, hc, hgc⟩ := mem_scalars.1 hg
-  have h1 : ((c : F)) ^ 3 = 1 := by
-    have := congrArg (fun u : Fˣ => (u : F)) hc
-    simpa using this
-  have h2 : ((c : F) - 1) ^ 3 = 0 := by
-    rw [sub_pow_char, h1]; simp
-  have h3 : (c : F) = 1 := by
-    have := pow_eq_zero_iff (by norm_num : (3 : ℕ) ≠ 0) |>.1 h2
-    linear_combination this
-  apply Subtype.ext
-  rw [hgc, h3]
-  simp
 
 
 section Sylow
@@ -103,7 +79,7 @@ theorem fl3_three_sylow_false [Finite F] (hF3 : Nat.card F = 3) (e : ↥K ≃* p
       first | rfl | omega
   have htop : normalizer ((P : Subgroup K) : Set K) = ⊤ := Subgroup.index_eq_one.1 hone
   have hnorm : (P : Subgroup K).Normal := Subgroup.normalizer_eq_top_iff.1 htop
-  have := isSimpleGroup_projectiveSL_three F
+  have := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
   have : IsSimpleGroup K := e.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P : Subgroup K) with h | h
   · rw [h, Subgroup.card_bot] at hPc
@@ -147,7 +123,7 @@ theorem fl3_graph_false_three [Finite F] (hF3 : Nat.card F = 3) {φ : MulAut ↥
     (hJ : ∀ j : ↥K, φ j = j → (j : A) ∈ normalizer (X : Set A)) {Ω : Subgroup SL(3, F)}
     (hΩ : FL3GraphThree Asym⁻¹ Ω) : False := by
   classical
-  have hZ : scalars 3 F = ⊥ := fl3g_scalars_eq_bot_of_card_three hF3
+  have hZ : scalars 3 F = ⊥ := Quasithin.F420.scalars_three_eq_bot hF3
   have hnorm : ∀ k ∈ subgroupOfEquiv e (Ω.map (proj 3 F)),
       (k : A) ∈ normalizer ((X ⊓ K : Subgroup A) : Set A) := fun k hk =>
     mem_normalizer_inf_of_normal (hJ k (phi_fixes_of_isometry e hφ hΩ.isometry hk))
@@ -176,7 +152,7 @@ theorem fl3_graph_false_three [Finite F] (hF3 : Nat.card F = 3) {φ : MulAut ↥
       exact this (y : A)
   exact fl3g_false_of_X0_bot e hφ hp2 hX hX1 hfaith hJ hΩ.isometry
     (fun A σ h => semiSL_fix_of_center_bot A σ hZ h) hΩ.comm
-    (fun σ _ => fl3g_ringEquiv_eq_one_of_card_three hF3 σ) hX0
+    (fun σ _ => ringEquiv_eq_one hF3 σ) hX0
 
 end Three
 

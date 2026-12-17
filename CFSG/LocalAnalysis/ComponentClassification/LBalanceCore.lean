@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceCoreOrbit
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreFreeTwoLayer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -45,7 +46,7 @@ theorem pComponent_centralizer_le_layer {p : ℕ} [Fact p.Prime] (hO : pPrimeCor
   have hLF : ⁅L, fittingSubgroup H⁆ = ⊥ := le_bot_iff.mp (hLP ▸ commutator_mono le_rfl hFP)
   have hLZ : L ≤ centralizer (Z : Set H) := commutator_eq_bot_iff_le_centralizer.mp
     (le_bot_iff.mp (hLF ▸ commutator_mono le_rfl
-      UnbalancedLayer.center_layer_le_fittingSubgroup))
+      WholeGroup.center_layer_le_fittingSubgroup))
   set U := UnbalancedLayer.displacementSubgroup Z x
   have hCU := UnbalancedLayer.centralizer_inf_le_displacementSubgroup Z x
   have hLCC : L ≤ centralizer (Z : Set H) ⊓ centralizer ({x} : Set H) := le_inf hLZ hLC

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1411Chain
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec15.Item15Tools
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -37,7 +38,7 @@ theorem sup_mem_scriptQ_of_item146 (hA : IsE27 A) (h146 : Item146 A LB) {U D : S
     (hUD : U ≤ Subgroup.normalizer (D : Set G)) : U ⊔ D ∈ scriptQ A LB := by
   have hZ : U ⊔ D ∈ invariantPiSubgroups ⊤ A (piCompl 3) :=
     ⟨le_top, isPiSubgroup_piCompl_sup hU.1.2.1 hD.1.2.1 hUD,
-      le_normalizer_sup hU.1.2.2 hD.1.2.2⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hU.1.2.2 hD.1.2.2⟩
   have hΔ := delta_mem_scriptQ hA h146 hZ
   have heq : delta A LB (U ⊔ D) = U ⊔ D :=
     le_antisymm (delta_le _) (sup_le (le_delta hU le_sup_left) (le_delta hD le_sup_right))
@@ -148,7 +149,7 @@ theorem inf_centralizer_mem_scriptQPiStar (hA : IsE27 A) (h146 : Item146 A LB)
   have hSY : S ≤ Y := hS.prop.1.2
   have hsplit := inf_centralizer_sup_eq_self hYD hY hDS hSY
   refine ⟨⟨⟨mem_scriptQ_of_le hS.prop.1.1 inf_le_left
-      (le_normalizer_inf hS.prop.1.1.1.2.2 hAC), inf_le_inf_right _ hSY⟩,
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS.prop.1.1.1.2.2 hAC), inf_le_inf_right _ hSY⟩,
     (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
       ((isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop).to_le inf_le_left)⟩, fun U hU hSU => ?_⟩
   have hUY : U ≤ Y := hU.1.2.trans inf_le_left
@@ -196,7 +197,7 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
   have hS₀Y : S₀ ≤ Y := hS₀.prop.1.2
   have hT₀Y : T₀ ≤ Y := hT₀.prop.1.2
   have hAD : A ≤ Subgroup.normalizer ((S₀ ⊓ T₀ : Subgroup G) : Set G) :=
-    le_normalizer_inf (hAinv S₀ hS₀.prop) (hAinv T₀ hT₀.prop)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAinv S₀ hS₀.prop) (hAinv T₀ hT₀.prop)
   have hD𝒬 : S₀ ⊓ T₀ ∈ scriptQPi A LB Y (piOf 2) :=
     mem_scriptQPi_of_le hS₀.prop inf_le_left hAD
   have hDS : ¬ S₀ ≤ S₀ ⊓ T₀ := fun h => hST₀ (by
@@ -216,7 +217,7 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
     obtain ⟨a, haA, ha1, hSa, hTa, hYa⟩ := hgood
     have hAYa : A ≤ Subgroup.normalizer
         ((Y ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf hY.2 (hAC a haA)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.2 (hAC a haA)
     by_cases hYeq : (Y ⊓ Subgroup.centralizer ({a} : Set G)) ⊔ (S₀ ⊓ T₀) = Y
     ·
       have hlt : Y ⊓ Subgroup.centralizer ({a} : Set G) < Y :=
@@ -228,7 +229,7 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
       have hwV : w ∈ V := (Subgroup.mem_inf.mp hw).1
       have hwY : w ∈ Y := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hw).2).1
       have hDw : (S₀ ⊓ T₀).map (MulAut.conj w).toMonoidHom = S₀ ⊓ T₀ :=
-        Late.map_conj_eq_of_mem_normalizer (hYD hwY)
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hYD hwY)
       apply hST₀
       refine ⟨w, Subgroup.mem_inf.mpr ⟨hwV, hwY⟩, ?_⟩
       calc T₀ = (T₀ ⊓ Subgroup.centralizer ({a} : Set G)) ⊔ (S₀ ⊓ T₀) :=
@@ -243,7 +244,7 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
       have hY'le : (Y ⊓ Subgroup.centralizer ({a} : Set G)) ⊔ (S₀ ⊓ T₀) ≤ Y :=
         sup_le inf_le_left (inf_le_left.trans hS₀Y)
       have hloc := isLocallyTransitive_of_transOn hY'le
-        (hIH _ (hYsub _ hY'le (le_normalizer_sup hAYa hAD)) (lt_of_le_of_ne hY'le hYeq))
+        (hIH _ (hYsub _ hY'le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAYa hAD)) (lt_of_le_of_ne hY'le hYeq))
       have grow : ∀ X : Subgroup G, Maximal (· ∈ scriptQPi A LB Y (piOf 2)) X →
           S₀ ⊓ T₀ ≤ X → ¬ X ⊓ Subgroup.centralizer {a} ≤ S₀ ⊓ T₀ →
           (X ⊓ Subgroup.centralizer ({a} : Set G)) ⊔ (S₀ ⊓ T₀) ∈ scriptQPi A LB Y (piOf 2) ∧
@@ -255,8 +256,8 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
         intro X hX hDX hXa
         have hRX : (X ⊓ Subgroup.centralizer ({a} : Set G)) ⊔ (S₀ ⊓ T₀) ≤ X :=
           sup_le inf_le_left hDX
-        refine ⟨mem_scriptQPi_of_le hX.prop hRX (le_normalizer_sup
-            (le_normalizer_inf (hAinv X hX.prop) (hAC a haA)) hAD), hRX,
+        refine ⟨mem_scriptQPi_of_le hX.prop hRX (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
+            (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAinv X hX.prop) (hAC a haA)) hAD), hRX,
           sup_le_sup_right (inf_le_inf_right _ hX.prop.1.2) _,
           Subgroup.card_lt_of_lt (lt_of_le_of_ne le_sup_right fun h => hXa ?_)⟩
         rw [h]
@@ -267,7 +268,7 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
   ·
     have hY'le : Y ⊓ Subgroup.normalizer ((S₀ ⊓ T₀ : Subgroup G) : Set G) ≤ Y := inf_le_left
     have hloc := isLocallyTransitive_of_transOn hY'le
-      (hIH _ (hYsub _ hY'le (le_normalizer_inf hY.2 (hAD.trans Subgroup.le_normalizer)))
+      (hIH _ (hYsub _ hY'le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.2 (hAD.trans Subgroup.le_normalizer)))
         (inf_lt_left.mpr hYD))
     have grow : ∀ X : Subgroup G, Maximal (· ∈ scriptQPi A LB Y (piOf 2)) X →
         S₀ ⊓ T₀ ≤ X → ¬ X ≤ S₀ ⊓ T₀ →
@@ -283,7 +284,7 @@ theorem transOn_of_residual (hA : IsE27 A) (hnat : IsNaturalFamily A LB)
       obtain ⟨x, hxX, hxD, hxN⟩ := Late.exists_mem_normalizer_not_mem_of_lt (hp X hX.prop)
         (lt_of_le_of_ne hDX fun h => hXD h.ge)
       refine ⟨mem_scriptQPi_of_le hX.prop inf_le_left
-          (le_normalizer_inf (hAinv X hX.prop) (hAD.trans Subgroup.le_normalizer)), inf_le_left,
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAinv X hX.prop) (hAD.trans Subgroup.le_normalizer)), inf_le_left,
         inf_le_inf_right _ hX.prop.1.2,
         Subgroup.card_lt_of_lt (lt_of_le_of_ne (le_inf hDX Subgroup.le_normalizer) ?_)⟩
       intro heq

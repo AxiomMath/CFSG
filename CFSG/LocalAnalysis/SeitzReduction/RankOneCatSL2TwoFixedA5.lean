@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
 public import CFSG.Timmesfeld.Bridge.Asc72ZAlt
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,26 +52,10 @@ theorem normalizer_le_centralizer_of_card_le_two {G : Type*} [Group G] [Finite G
       exact Set.ncard_le_ncard hsub (Set.toFinite _)
     omega
 
-theorem map_centralizer_singleton_eq_inf {S : Type*} [Group S] (C : Subgroup S) (a : C) :
-    (centralizer {a} : Subgroup C).map C.subtype = C ⊓ centralizer {(a : S)} := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine mem_inf.2 ⟨y.2, ?_⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff]
-    exact congrArg Subtype.val hy
-  · intro hx
-    obtain ⟨hxC, hxa⟩ := mem_inf.1 hx
-    refine ⟨⟨x, hxC⟩, ?_, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hxa
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact Subtype.ext hxa
-
 @[expose] noncomputable def centralizerSingletonInfEquiv {S : Type*} [Group S] (C : Subgroup S)
     (a : C) : (centralizer {a} : Subgroup C) ≃* ↥(C ⊓ centralizer {(a : S)}) :=
   ((centralizer {a} : Subgroup C).equivMapOfInjective C.subtype C.subtype_injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq_inf C a))
+    (MulEquiv.subgroupCongr (map_subtype_centralizer C a))
 
 theorem card_centralizer_le_two_of_oddCore {C : Type*} [Group C] [Finite C] {D : Subgroup C}
     [D.Normal]
@@ -206,7 +191,7 @@ theorem false_of_fixed_A5_component {S : Type} [Group S] [Finite S]
   have hVK : ¬ V ≤ K' := fun h => by
     have := Subgroup.card_le_of_le h
     omega
-  obtain ⟨v, hvV, hvK⟩ := IsConcreteLE.not_le_iff_exists.mp hVK
+  obtain ⟨v, hvV, hvK⟩ := not_le_iff_exists_mem_notMem.mp hVK
   have hv1 : v ≠ 1 := fun h => hvK (h ▸ one_mem _)
   have hv2 : v ^ 2 = 1 := elemPow_eq_one_of_isElementaryAbelian v hvV
   have hvo : orderOf v = 2 := orderOf_eq_prime hv2 hv1

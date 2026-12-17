@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Common
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] [Finite G] {a z : G}
-
-omit [Finite G] in
-private theorem fiveE_orderOf_mul_two {u t : G} (hu : orderOf u = 2) (ht : orderOf t = 2)
-    (hcomm : u * t = t * u) (hne : u * t ≠ 1) : orderOf (u * t) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine orderOf_eq_prime ?_ hne
-  have hu2 : u ^ 2 = 1 := by rw [← pow_orderOf_eq_one, hu]
-  have ht2 : t ^ 2 = 1 := by rw [← pow_orderOf_eq_one, ht]
-  calc (u * t) ^ 2 = u ^ 2 * t ^ 2 := (show Commute u t from hcomm).mul_pow 2
-    _ = 1 := by rw [hu2, ht2, one_mul]
 
 omit [Finite G] in
 private theorem fiveE_tab5Set_subset (i : Fin 5) :

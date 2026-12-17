@@ -9,8 +9,6 @@ public import CFSG.LocalAnalysis.StandardType.GGR4JMeetNoL34
 public import CFSG.LocalAnalysis.StandardType.GGR4JMeetDecomp
 public import CFSG.LocalAnalysis.StandardType.GGR4Lemma47c
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 
 public section
 
@@ -47,7 +45,7 @@ theorem ggR4JMeet_of_inputs
   obtain ⟨hJL, z, hz1, hz3, hJlayer, hJcomp, hEz, hEab, hE4⟩ :=
     ggR4Meet_data hCfg hCard hZL hInnL
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hInnAll.1
+    ggInnerDiagOn_le_normalizer hInnAll.1
   have : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hperf
   rcases hrow with hF4L | ⟨hE6L, h3⟩ | ⟨hT6L, h3⟩
   · exact ggR4Meet_of_rank hJL hE4

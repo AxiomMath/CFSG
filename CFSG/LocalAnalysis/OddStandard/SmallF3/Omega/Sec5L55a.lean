@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Facts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -21,7 +23,7 @@ theorem sec5_case_central [Finite G] (h52a : Asc82Lemma52a) {t : G} {L : Subgrou
     (hne : g⁻¹ * t * g ≠ t) (hc : g⁻¹ * t * g ∈ centralizer (L : Set G)) : False := by
   set s : G := g⁻¹ * t * g with hsdef
   have hs2 : orderOf s = 2 := by
-    simpa [hsdef, orderOf_conjugate_eq] using h.involution
+    simpa [hsdef, GF2Type.CenterFour.orderOf_conj_eq'] using h.involution
   have hs1 : s * s = 1 := by
     rw [← pow_two, ← hs2, pow_orderOf_eq_one]
   have htC : t ∈ centralizer (L : Set G) := sec4_t_mem_centralizer h.toSec3Setting
@@ -38,7 +40,7 @@ theorem sec5_case_inner [Finite G] (h37 : Asc82Lemma37) (h52a : Asc82Lemma52a)
     ∃ h' : G, h'⁻¹ * t * h' = t * z := by
   set s : G := g⁻¹ * t * g with hsdef
   have hs2 : orderOf s = 2 := by
-    simpa [hsdef, orderOf_conjugate_eq] using h.involution
+    simpa [hsdef, GF2Type.CenterFour.orderOf_conj_eq'] using h.involution
   have hsL : s ∈ L := sec5_inner_decomp h52a h52b tab h.toSec5Setting hs2 hsC hk
   have htZ : t ∈ centerIn L := sec5_t_mem_centerIn h52b h.toSec5Setting
   rcases tab.inv_classes G L h.toSec5Setting.isOm6Z2 t htZ h.involution z h.pocket s hsL hs2 hne
@@ -67,7 +69,7 @@ theorem sec5_case_cover [Finite G] (h36 : Asc82Lemma36) (h52a : Asc82Lemma52a)
     ∃ h' : G, h'⁻¹ * t * h' = t * z := by
   set s : G := g⁻¹ * t * g with hsdef
   have hs2 : orderOf s = 2 := by
-    simpa [hsdef, orderOf_conjugate_eq] using h.involution
+    simpa [hsdef, GF2Type.CenterFour.orderOf_conj_eq'] using h.involution
   have hOm : IsOm6Z2 L := h.toSec5Setting.isOm6Z2
   have hsN : s ∈ normalizer (L : Set G) := sec4_mem_normalizer h36 h.toSec3SettingLB s hsC
   obtain ⟨u, huX, hu2, huP, hsu⟩ := tab.cover_i4 G L hOm s hs2 hsN hk

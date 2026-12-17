@@ -18,14 +18,6 @@ private theorem l04fHL1A_iso_A5 {o : LargeEvenLabel} {f : ℕ}
   · rcases hBC with hB | hB <;> cases hB
   all_goals cases h2
 
-private theorem l04fHL1A_iso_twA5 {o : LargeEvenLabel} {f : ℕ}
-    (h : GGLabelIso o (⟨.twA, 5, f⟩ : LargeEvenLabel)) : o = ⟨.twA, 5, f⟩ := by
-  rcases h with h | ⟨-, hBC, -, -⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ |
-    ⟨h2, -⟩
-  · exact h
-  · rcases hBC with hB | hB <;> cases hB
-  all_goals cases h2
-
 private theorem l04fHL1A_iso_twD4 {o : LargeEvenLabel} {f : ℕ}
     (h : GGLabelIso o (⟨.twD, 4, f⟩ : LargeEvenLabel)) : o = ⟨.twD, 4, f⟩ := by
   rcases h with h | ⟨-, hBC, -, -⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ | ⟨-, h2⟩ |
@@ -55,7 +47,7 @@ theorem ggPumpTwJLab_rigid
       intro h
       norm_num at h
     exact Or.inr (Or.inl
-      ⟨l04fHL1A_iso_twA5 (ggLabelRigidInput_holds o _ Y ho hl₀ hY htwA), hdiv⟩)
+      ⟨ftl_eq_of_ggLabelIso_twA5 (ggLabelRigidInput_holds o _ Y ho hl₀ hY htwA), hdiv⟩)
   ·
     have hf : 1 ≤ f := by
       dsimp only [GGHasLabel, CFSG.StandardType.LargeEvenRawDatum,

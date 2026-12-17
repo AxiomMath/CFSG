@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11c.SporadicFiveFixed
 public import CFSG.RankThree.PartOne.S11c.SporadicPlaneTh
 public import CFSG.RankThree.PartOne.KS.Suz
 public import CFSG.Sporadic.Schreier.J4SOuter
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -37,7 +38,7 @@ theorem not_sq_dvd_card_mulAut_J4_five
     {T : Type} [Group T] [Finite T]
     [IsSimpleGroup T] (hnab : ∃ a b : T, a * b ≠ b * a)
     (e : T ≃* CFSG.Blueprint.NativeSporadic.J4) : ¬ 5 ^ 2 ∣ Nat.card (MulAut T) := by
-  have hc : center T = ⊥ := center_eq_bot_of_simple hnab
+  have hc : center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   rw [card_mulAut_eq_mul_card_outer hc]
   have hout : ¬ 5 ∣ Nat.card (Outer T) := fun hd => by
     rcases (R3E_J4_outer_automorphism_group_no_large_primes ⟨e⟩).1 5 Nat.prime_five hd with h | h
@@ -59,7 +60,7 @@ theorem noFiveFixedPSU3_Suz :
     NoFiveFixedPSU3 (Carrier .Suz) := by
   obtain ⟨⟨-, -, -, -, hQsyl⟩, ⟨hlines, -⟩, hCD, hgood, hbad⟩ :=
     R3E_Suz_full_five_centralizer_structures
-  refine noFiveFixedPSU3_of_model_card suz_autModel suz_card_le suzEquivM ?_
+  refine noFiveFixedPSU3_of_model_card HardMathSupport.Dickson.LocalTwoBalance.suz_autModel suz_card_le suzEquivM ?_
   refine card_ne_of_lines_cent Nat.prime_five suzM_le_suzT hQsyl hlines (fun j => ?_)
   refine ⟨j, ⟨1, suzT.one_mem, by simp⟩, fun R2 hle => ?_⟩
   have hC : suzFiveC j = centralizer ({suzFiveLine j} : Set (Equiv.Perm (Fin 1782))) ⊓ suzT :=

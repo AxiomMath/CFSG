@@ -2,7 +2,6 @@ module
 
 public import CFSG.Monster.Existence.InvolutionClasses
 public import CFSG.Monster.Existence.TwoPoint.GammaExclAlg
-public import CFSG.Monster.Existence.TwoPoint.GammaExclTwoBLeaf
 public import CFSG.Monster.Existence.TwoPoint.GammaExclLeaf1
 public import CFSG.Monster.Existence.TwoPoint.GammaExclLeaf2
 public import CFSG.Monster.Existence.TwoPoint.GammaExclLeaf3
@@ -14,6 +13,7 @@ public import CFSG.Monster.Existence.TwoPoint.GammaExclLeaf8
 public import CFSG.Monster.Existence.TwoPoint.GammaExclLeaf9
 public import CFSG.Monster.Existence.TwoPoint.GammaExclCheck
 public import CFSG.Monster.Existence.TwoPoint.GammaExclTwoBCheck
+import Certificates.Kernel.KDenseP.TwoPoint.Gx
 
 public section
 
@@ -67,7 +67,7 @@ theorem xHat_nine : xHat 9 = gammaZero * gxT 9 := by
 
 theorem isConj_xGriess_xHat_nine :
     IsConj xGriess (xHat 9) :=
-  gxTwoBCheck_sound gxTwoBCheck_ok
+  gxTwoBCheck_sound CertificateChecks.KernelKDenseP.TwoPoint.c6072
 
 theorem not_isConj_tGriess_xHat_nine :
     ¬ IsConj tGriess (xHat 9) := fun h =>

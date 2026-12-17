@@ -20,6 +20,10 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Norm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -97,7 +101,7 @@ theorem prep_of_rep {X : ℕ} {g : Equiv.Perm (Fin 6156)}
   intro q hq
   have e := h q hq
   rw [CFSG.KS.MulH.ap_tabT _ (hX q)] at e
-  rw [← CFSG.KS.Raw.Orb.unpack_get hq, e]
+  rw [← SporSch.unpack_getT hq, e]
   simp [CFSG.Sporadic.Th.idx, hq]
 
 theorem prep_gen {l : ℕ}
@@ -211,19 +215,6 @@ theorem res_word {K : Subgroup (Equiv.Perm (Fin 6156))} (hK : K ≤ resStab o)
       rw [ρ_mul (res_gen _).1 (hK hw), (res_gen _).2, hρw]
     · refine ⟨mul_mem (inv_mem (hG _)) hw, ?_⟩
       rw [sGi, ρ_mul (inv_mem (res_gen _).1) (hK hw), ρ_inv (res_gen _).1, (res_gen _).2, hρw]
-
-theorem prime_dvd_1920 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 1920) : p = 3 ∨ p = 5 := by
-  have e : (1920 : ℕ) = 2 ^ 7 * (3 * 5) := by norm_num
-  rw [e] at h
-  rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h)) hp2
-  · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h)
-    · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h)
-
-theorem ordV_certificate_base {n : ℕ} (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n)))
-    (words : List (List ℤ)) {k : ℕ} (base : Vector (Fin n) k) (hbase : base.toList.Nodup)
-    (Sc : List (VP n)) : ordV Sc (certificate hn gens words base hbase).base = ordV Sc base := rfl
 
 @[expose] noncomputable def Q : CFSG.Certificates.RawSchreierDatum 80 :=
   certificate (by decide) ((j3Kw.map (evV j3Sig)).map pkp) j3Words #v[0, 2] (by decide)
@@ -499,7 +490,7 @@ theorem j3_noP
     intro x hx
     exact hKP (hXK x hx).1
   have hHc : ∀ h ∈ closure S, h * T = T * h ∧ h * X₂ = X₂ * h := fun h hh =>
-    ⟨comm_of_mem_closure hcommS h hh _ hTS, comm_of_mem_closure hcommS h hh _ hX₂S⟩
+    ⟨GroupTheory.TwoWeights.closure_comm hcommS h hh _ hTS, GroupTheory.TwoWeights.closure_comm hcommS h hh _ hX₂S⟩
   have hKmem : ∀ x ∈ j3P, x * T = T * x → x ∈ K := by
     intro x hx hxr
     rw [hCr, mem_inf, mem_centralizer_singleton_iff]

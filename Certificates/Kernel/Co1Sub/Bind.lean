@@ -16,16 +16,13 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Fi23 CFSG.Sporadic.Th CFSG.Sporadic.Co1
 open CFSG.Sporadic.Co1.Native (co1Data)
 open CFSG.Sporadic.SmallF2.Native (VecData)
 
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 noncomputable abbrev φJ : J (co1Data ()) →* GL (Fin 24) (ZMod 2) := (J (co1Data ())).subtype
 
 noncomputable abbrev auxG (i : ℕ) : J (co1Data ()) := slpG (genG (co1Data ())) (aux ()) i
 
 theorem txt_parts : AuxT.chars = wordsC aW ∧ nonemptyK aW = true ∧ aM.length = 301 := by
   have h := ch120801_txt
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenL_eq_length] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenL_eq_length] at h
   exact ⟨charsEq_sound h.1, h.2.1, h.2.2⟩
 
 theorem aW_length : aW.length = 301 := by
@@ -49,7 +46,7 @@ theorem det_ne_of_mul {X Y : Matrix (Fin 24) (Fin 24) (ZMod 2)} (h : X * Y = 1) 
 theorem seed_parts : G.length = 2 ∧ MatP 24 (G.getD 0 0) = mA (co1Data ()) ∧
     MatP 24 (G.getD 1 0) = mB (co1Data ()) := by
   have h := ch120801_seed
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenL_eq_length,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenL_eq_length,
     getL_zero_eq, getL_zero_eq] at h
   exact ⟨h.1, CFSG.KD.SporCov.MatP_seedA (D := co1Data ()) SeedA.eq h.2.1,
     CFSG.KD.SporCov.MatP_seedB (D := co1Data ()) SeedB.eq h.2.2⟩
@@ -188,7 +185,7 @@ theorem eq_of_MatP {g h : J (co1Data ())} {M : ℕ} (hg : MatP 24 M = matOf φJ 
 
 theorem eq_top_of_hI (K : Subgroup (J (co1Data ()))) (hK : ∀ i ∈ hI, auxG i ∈ K) : K = ⊤ := by
   have h := ch120801_gAB
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
     lenL_eq_length, getL_zero_eq, getL_zero_eq, getL_zero_eq, getL_zero_eq] at h
   obtain ⟨hl, h36, h37⟩ := h
   have hgl : gW.length = 38 := by rw [← (slpK_spec ch120801_gw).1, hl]

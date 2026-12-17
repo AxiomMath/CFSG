@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,12 +33,8 @@ instance a6Factor_normal : a6Factor.Normal :=
   right_inv a := rfl
   map_mul' x y := rfl
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem card_a6Factor : Nat.card a6Factor = 360 := by
-  rw [Nat.card_congr a6FactorEquiv.toEquiv, card_alternatingGroup_six]
+  rw [Nat.card_congr a6FactorEquiv.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem card_z2s6 : Nat.card Z2S6 = 1440 := by
   rw [Nat.card_prod, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 6)),

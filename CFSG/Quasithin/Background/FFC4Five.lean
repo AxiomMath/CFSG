@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FFC4Zmod
 public import CFSG.Quasithin.Background.FFC4Real
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -19,23 +20,6 @@ theorem allOnes_zpow_five (k : ℤ) :
   congr 1
   funext i
   simp
-
-theorem natKer_five : Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx1
-  rw [allOnes_zpow_five] at hx2 ⊢
-  have h1 : (∑ _i : Fin 5, (k : ZMod 2)) = 0 := hx2
-  have h2 : (k : ZMod 2) = 0 := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h1
-    have h5 : ((5 : ℕ) : ZMod 2) = 1 := by decide
-    rwa [h5, one_mul] at h1
-  rw [h2]
-  exact Subgroup.one_mem _
-
-theorem symDn_ker_five : (FFModel.symDn 5).ker = ⊥ := natKer_five
-
-theorem altDn_ker_five : (FFModel.altDn 5).ker = ⊥ := natKer_five
 
 theorem card_coreMod_five : Nat.card ↥(G6.coreMod 5) = 16 := by
   have h : Nat.card ↥(G6.coreMod 5) = Nat.card {f : Fin 5 → ZMod 2 // ∑ i, f i = 0} :=
@@ -186,10 +170,6 @@ section Alt5
 
 variable {W : Type} [CommGroup W]
 
-theorem card_alt_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem lift_props {H : Subgroup (MulAut W)} {π : ↥(alternatingGroup (Fin 5)) →* ↥H}
     (hinj : Function.Injective π) {a : MulAut W} (σ : ↥(alternatingGroup (Fin 5)))
     (hσ : ((π σ : ↥H) : MulAut W) = a) (h1 : a ≠ 1) (h2 : a ^ 2 = 1) :
@@ -229,9 +209,9 @@ theorem false_of_alt5 [Finite W] {H : Subgroup (MulAut W)} {U Z : Subgroup W} (h
     (hne : H ≠ ⊥) (hα : U ⊔ fixV H = ⊤) (hUZ : U ⊓ fixV H = Z) (h : AlternatingNatural H U Z 5) :
     False := by
   obtain ⟨π, hπ⟩ := h
-  have hinj : Function.Injective π := injective_of_faithful_sec (altDn_faithful (by norm_num)) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful (by norm_num)) hπ
   have hπs : Function.Surjective π := hπ.1
-  obtain ⟨q, hqs, hqr, hqk, hqe⟩ := exists_modelHom altDn_ker_five hπ hα hUZ
+  obtain ⟨q, hqs, hqr, hqk, hqe⟩ := exists_modelHom H13.altDn5_ker_828 hπ hα hUZ
   have hker : q.ker = fixV H := by
     ext w
     exact hqk w
@@ -264,12 +244,12 @@ theorem false_of_alt5 [Finite W] {H : Subgroup (MulAut W)} {U Z : Subgroup W} (h
     obtain ⟨σ, hσ⟩ := hπs ⟨a, hAH ha⟩
     exact ⟨σ, congrArg Subtype.val hσ⟩
   have hbot := hoff ⊥ bot_le
-  rw [B1.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hbot
+  rw [S146zU.UF0.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hbot
   have hA4 : Nat.card A ≤ 4 := by
     have hpg : IsPGroup 2 ↥A := fun g => ⟨1, Subtype.ext (by simpa using hsq g g.2)⟩
     obtain ⟨m, hm⟩ := hpg.exists_card_eq
     have hH60 : Nat.card ↥H = 60 := by
-      rw [← card_alt_five]
+      rw [← card_alternatingGroup_fin_five]
       exact (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπs⟩)).symm
     have hdvd : 2 ^ m ∣ 60 := by
       rw [← hm, ← hH60]
@@ -311,7 +291,7 @@ theorem false_of_alt5 [Finite W] {H : Subgroup (MulAut W)} {U Z : Subgroup W} (h
     have h2 : orderOf (x : MulAut W) ≤ 2 :=
       Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one (hsq x x.2))
     omega
-  obtain ⟨y, hyA, hy⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨y, hyA, hy⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hy1 : y ≠ 1 := fun h => hy (h ▸ Subgroup.one_mem _)
   have hyx : (x : MulAut W) ≠ y := fun h => hy (h ▸ Subgroup.mem_zpowers _)
   obtain ⟨τ, hτ⟩ := hlift y hyA
@@ -346,3 +326,27 @@ end Alt5
 end FFC
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem s16h_nat_card {L : Subgroup (MulAut W)} {J : Subgroup W}
+    (hJ : AlternatingNatural L J ⊥ 5) : Nat.card ↥J = 16 := by
+  obtain ⟨π, hπ⟩ := hJ
+  obtain ⟨f, hfs, hfk, -⟩ := CFSG.Quasithin.FFC.RealizesVia.secMap
+    (D := FFModel.altDn 5) H13.altDn5_ker_828 hπ
+  have hinj : Function.Injective f := by
+    rw [injective_iff_map_eq_one]
+    intro u hu
+    exact Subtype.ext (Subgroup.mem_bot.1 ((hfk u).1 hu))
+  have hcard : Nat.card ↥J = Nat.card ↥(FFModel.altDn 5).sec :=
+    Nat.card_congr (Equiv.ofBijective f ⟨hinj, hfs⟩)
+  rw [hcard]
+  exact CFSG.Quasithin.FFC.card_coreMod_five
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

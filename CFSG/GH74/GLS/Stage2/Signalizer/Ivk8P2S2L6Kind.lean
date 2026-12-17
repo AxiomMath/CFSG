@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2L6Gen
 public import CFSG.GH74.GLS.Stage2.Local.Prop28Basic
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs18
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -42,7 +43,7 @@ theorem WBar_le_zpowers_of_pair {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar 
     · rw [hP.prod.1, ← hP.fitting]
       exact zBar_mem_generalizedFitting z
     · intro y _
-      exact zBar_central z y
+      exact Stage1.Main.zbar_central z y
   intro w hw
   have hwL : w ∈ L₁ ⊔ L₂ := by
     rw [hP.prod.1, ← hP.fitting]
@@ -81,7 +82,7 @@ theorem WBar_le_zpowers_of_cover {n : ℕ} (hz : orderOf z = 2)
     exact (mem_centralizer_iff.1 (hWc (Subgroup.mem_top g)) w hw).symm
   have hzc : zBar z ∈ center (CentralizerBar z) := by
     rw [Subgroup.mem_center_iff]
-    exact zBar_central z
+    exact Stage1.Main.zbar_central z
   exact (zpowers_le.2 (zBar_mem_barOf z)) (mem_zpowers_of_card_two h.2.1 hzc (zBar_ne_one hz) hwc)
 
 theorem images_of_pair {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
@@ -89,13 +90,13 @@ theorem images_of_pair {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     ∀ K : Subgroup (CentralizerBar z), IsComponent K →
       ∃ J : Subgroup ↥(Cen z), IsComponent J ∧ J.map (toBar z) = K := by
   obtain ⟨J, hJ⟩ := hE
-  have hK₀ : IsComponent (J.map (toBar z)) := isComponent_map_pPrimeCore hJ
+  have hK₀ : IsComponent (J.map (toBar z)) := Final.Thm6.L20.isComponent_map_bar hJ
   obtain ⟨s, -, ht, h12, h21⟩ := hP.swap
   have hJ' : IsComponent (conjugate J ⟨s, ht⟩) :=
     CFSG.LocalCores.isComponent_map_mulEquiv _ hJ
   have himg : (conjugate J ⟨s, ht⟩).map (toBar z) =
       conjugate (J.map (toBar z)) (toBar z ⟨s, ht⟩) :=
-    CFSG.ComponentClassification.UnbalancedLayer.map_conjugate _ _ _
+    Quasithin.H13.NQRigid.map_conjugate_hom _ _ _
   intro K hK
   have hKm : K = L₁ ∨ K = L₂ := by
     have : K ∈ ({L₁, L₂} : Set (Subgroup (CentralizerBar z))) := hP.comps ▸ hK
@@ -116,7 +117,7 @@ theorem images_of_cover {n : ℕ} (h : IsDoubleCoverOfAlt (CentralizerBar z) n)
     ∀ K : Subgroup (CentralizerBar z), IsComponent K →
       ∃ J : Subgroup ↥(Cen z), IsComponent J ∧ J.map (toBar z) = K := by
   obtain ⟨J, hJ⟩ := hE
-  have hK₀ : IsComponent (J.map (toBar z)) := isComponent_map_pPrimeCore hJ
+  have hK₀ : IsComponent (J.map (toBar z)) := Final.Thm6.L20.isComponent_map_bar hJ
   intro K hK
   refine ⟨J, hJ, ?_⟩
   rw [Prop28.isComponent_eq_top_of_isQuasisimple h.1 hK₀,
@@ -155,7 +156,7 @@ theorem false_of_cover {n : ℕ} (ctx : Stage2Ctx G z k S) (hF : Fail17 G z k S 
 
 theorem false_of_m12 (h : Stage1M12 G z S) (hE : Em (Cen z) ≠ ⊥) : False := by
   obtain ⟨J, hJ⟩ := exists_component_of_Em_ne_bot hE
-  exact no_component_of_m12 h _ (isComponent_map_pPrimeCore hJ)
+  exact no_component_of_m12 h _ (Final.Thm6.L20.isComponent_map_bar hJ)
 
 end Kinds
 

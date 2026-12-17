@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofThreeFive
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofSp62
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofA9
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -27,7 +29,7 @@ theorem isSimpleGroup_projSp_three_two : IsSimpleGroup (projSp 3 (GaloisField 2 
     (StatedSp 3 (GaloisField 2 1))).symm.isSimpleGroup
 
 theorem l2Order228_projSp_three_two : L2Order228 (projSp 3 (GaloisField 2 1)) := by
-  have hcard := Item223CensusResProof.card_projSp_three_two
+  have hcard := PGLModel.card_projSp_three_two
   have : Finite (projSp 3 (GaloisField 2 1)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact l2Order228_of_card (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
@@ -43,9 +45,9 @@ theorem census228Sp62_of (h : Census228Sp62Data) : Census228Sp62 := by
   have := isSimpleGroup_projSp_three_two
   have hS : IsSimpleGroup Y := e.isSimpleGroup
   have hcard : Nat.card Y = 1451520 := by
-    rw [Nat.card_congr e.toEquiv, Item223CensusResProof.card_projSp_three_two]
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSp_three_two]
   have hZ : Subgroup.center Y = ⊥ :=
-    Item223CensusProof.center_eq_bot_of_isSimpleGroup (by rw [hcard]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcard]; norm_num)
   have hZ1 : Nat.card (Subgroup.center Y) ∣ 3 := by
     rw [hZ, Subgroup.card_bot]
     exact one_dvd 3

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -211,22 +212,10 @@ section Conj
 
 variable {P}
 
-theorem map_conj_eq_of_mem_normalizer {g : E} (hg : g ∈ Subgroup.normalizer (P : Set E)) :
-    P.map (MulAut.conj g).toMonoidHom = P := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-    simpa using this
-
 theorem conj_mem_γ_of_normalizer {g : E} (hg : g ∈ Subgroup.normalizer (P : Set E)) {i : ℕ}
     {x : E} (hx : x ∈ γ P i) : g * x * g⁻¹ ∈ γ P i := by
   have h := Subgroup.map_lowerCentralSeries P (MulAut.conj g).toMonoidHom i
-  rw [map_conj_eq_of_mem_normalizer hg] at h
+  rw [map_conj_eq_of_mem_normalizer' hg] at h
   change x ∈ P.lowerCentralSeries i at hx
   change g * x * g⁻¹ ∈ P.lowerCentralSeries i
   rw [← h]

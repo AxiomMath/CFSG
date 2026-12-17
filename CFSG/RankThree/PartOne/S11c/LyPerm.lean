@@ -146,7 +146,7 @@ theorem card_fixed_eq_three_or_seven {u : Perm (Fin 11)} (hu2 : u ^ 2 = 1) (hu1 
     exact Multiset.card_eq_zero.mp h0
   have hm5 : 2 * m ≤ 11 := by
     rw [← hsum, sum_cycleType]
-    have := Finset.card_le_univ u.support
+    have := Finset.card_le_univ u.supportFinset
     simpa using this
   have hfix : (fixF u).card = 11 - 2 * m := by
     have h1 := card_fixedPoints u

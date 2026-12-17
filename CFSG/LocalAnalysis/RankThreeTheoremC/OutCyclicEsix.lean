@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.MB3.OddOutExceptional
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicNine
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -15,12 +16,6 @@ section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torusElt_pow_eq (i : Fin τ.rank) (ζ : Kˣ) (n : ℕ) :
-    torusElt τ K i (ζ ^ n) = (torusElt τ K i ζ) ^ n := by
-  induction n with
-  | zero => simp [torusElt_one]
-  | succ n ih => rw [pow_succ, torusElt_mul, ih, pow_succ]
-
 theorem rootVec_single_ne (i : Fin τ.rank) (c : K)
     (h : c • rootVec τ K (Pi.single i 1) = rootVec τ K (Pi.single i 1)) : c = 1 := by
   have hr : IsRoot τ (Pi.single i 1) := isRoot_single τ i
@@ -30,14 +25,6 @@ theorem rootVec_single_ne (i : Fin τ.rank) (c : K)
   have := congrArg (fun v => v (Sum.inr ⟨Pi.single i 1, hr⟩)) h
   simpa using this
 
-theorem sum_cartan_single (i j : Fin τ.rank) :
-    ∑ k, τ.cartan i k * (Pi.single j (1 : ℤ) : Fin τ.rank → ℤ) k = τ.cartan i j := by
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro k _ hk
-    simp [hk]
-  · simp
-
 theorem torusElt_mul_apply_single (i j k : Fin τ.rank) (a b : ℕ) (ζ : Kˣ) :
     ((torusElt τ K i (ζ ^ a) * torusElt τ K j (ζ ^ b) : (Module.End K (RootModule τ K))ˣ) :
         Module.End K (RootModule τ K)) (rootVec τ K (Pi.single k 1)) =
@@ -45,7 +32,7 @@ theorem torusElt_mul_apply_single (i j k : Fin τ.rank) (a b : ℕ) (ζ : Kˣ) :
         rootVec τ K (Pi.single k 1) := by
   have hr : IsRoot τ (Pi.single k (1 : ℤ)) := isRoot_single τ k
   rw [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec j (ζ ^ b) hr, map_smul,
-    torusElt_rootVec i (ζ ^ a) hr, smul_smul, sum_cartan_single, sum_cartan_single]
+    torusElt_rootVec i (ζ ^ a) hr, smul_smul, CFSG.LieType.Chevalley.sum_cartan_mul_pi_single, CFSG.LieType.Chevalley.sum_cartan_mul_pi_single]
   congr 1
   rw [mul_comm]
   simp

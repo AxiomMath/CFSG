@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 import CFSG.RankThree.PartOne.MB3.OddOutLinear
 import CFSG.RankThree.PartOne.SPOR.I613Even
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -54,7 +55,7 @@ theorem pGoodOut_of_isClassicalTwoOrG2 {S : Type} [Group S] [Finite S] {p : ℕ}
     obtain ⟨d', hv⟩ := d
     have hd' : d' = .A 1 q := hd
     subst hd'
-    have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     have h7 : q.p = 7 ∧ q.exponent = 1 :=
       (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).1 (by simpa using hq)
     have hp2 : q.p ≠ 2 := by omega

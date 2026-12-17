@@ -17,10 +17,6 @@ open CFSG.Assembly.RankThreeEven (projImage)
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem ofAdd_one_ne_one : Multiplicative.ofAdd (1 : ZMod 3) ≠ 1 := by decide
-
-theorem ofAdd_one_pow_three : Multiplicative.ofAdd (1 : ZMod 3) ^ 3 = 1 := by decide
-
 theorem mem_sup_of_autIn_cyclic {A L : Subgroup H} {a b c : H}
     (hA : CFSG.Open.IsElemAbelian 3 A) (hA27 : Nat.card A = 27) (haA : a ∈ A)
     (haC : a ∈ Subgroup.centralizer (L : Set H)) (ha3 : orderOf a = 3)
@@ -44,7 +40,7 @@ theorem mem_sup_of_autIn_cyclic {A L : Subgroup H} {a b c : H}
     exact ofAdd_one_ne_one this
   have hσ3 : σ ^ 3 = 1 := φ.injective (by
     rw [map_pow φ, hσ, MulEquiv.apply_symm_apply, φ.map_one]
-    exact ofAdd_one_pow_three)
+    exact StandardType.twd_ofAdd_one_cube)
   obtain ⟨w, hwN, hwL, hwσ⟩ := mem_autIn_iff.mp σ.2
   have hw3 : ∀ x ∈ A, w ^ 3 * x * (w ^ 3)⁻¹ = x := by
     intro x hx
@@ -54,7 +50,7 @@ theorem mem_sup_of_autIn_cyclic {A L : Subgroup H} {a b c : H}
     simp only [MulAut.one_apply] at h2
     have e : (⟨w, hwN⟩ ^ 3 : Subgroup.normalizer (A : Set H)) =
         ⟨w ^ 3, Subgroup.pow_mem _ hwN 3⟩ := Subtype.ext (by simp)
-    rw [e, normalizerMonoidHom_apply_coe] at h2
+    rw [e, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     exact h2
   obtain ⟨x₀, hx₀⟩ : ∃ x : A, w * (x : H) * w⁻¹ ≠ x := by
     by_contra hcon
@@ -63,7 +59,7 @@ theorem mem_sup_of_autIn_cyclic {A L : Subgroup H} {a b c : H}
     apply Subtype.ext
     rw [← hwσ, Subgroup.coe_one]
     refine MulEquiv.ext fun x => Subtype.ext ?_
-    rw [normalizerMonoidHom_apply_coe, MulAut.one_apply]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
     exact hcon x
   have hfix : ∀ x : H, orderOf x = 3 → w * x * w⁻¹ ∈ Subgroup.zpowers x →
       w ^ 3 * x * (w ^ 3)⁻¹ = x → w * x * w⁻¹ = x := by

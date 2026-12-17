@@ -12,9 +12,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem F95gens_conjAct_apply {X : Subgroup G} (n : Subgroup.normalizer (X : Set G)) (u : X) :
-    ((conjAct X n u : X) : G) = (n : G) * (u : G) * (n : G)⁻¹ := rfl
-
 theorem F95gens_conjAct_eq_one {X : Subgroup G} (n : Subgroup.normalizer (X : Set G)) :
     conjAct X n = 1 ↔ ∀ u : X, (n : G) * (u : G) = (u : G) * (n : G) := by
   constructor

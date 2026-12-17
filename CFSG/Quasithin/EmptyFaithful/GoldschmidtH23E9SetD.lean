@@ -51,7 +51,7 @@ theorem exists_e9Data {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM
     rfl
   have hVT : V154 T Mc M ≤ T := by
     rw [hVZ]
-    exact (isTwoReducedIn_VZ hq hM.1.1).2
+    exact (s14118_isTwoReducedIn hq hM.1.1).2
   have hZV : quasithinOmegaOneCenter T ≤ V154 T Mc M := by
     rw [hVZ]
     exact le_conjClosure _ _
@@ -59,10 +59,10 @@ theorem exists_e9Data {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM
     intro z hz
     refine ⟨hZV hz, Subgroup.mem_centralizer_iff.mpr fun j hj => ?_⟩
     have hjT : j ∈ T := Setting1516.thompsonJi_le_self1516 T 1 hj
-    have hzc := (quasithinOmegaOneCenter_le_center T hz).2
+    have hzc := (SzF53B2.B2Base.zb_le_S T hz).2
     exact Subgroup.mem_centralizer_iff.mp hzc j hjT
   have hJC : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
-    le_inf (thompsonJ_le_self151 T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
+    le_inf (S152Fin.thompsonJ_le_left T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hrank : 1 < CFSG.Open.pRank 2 T :=
     one_lt_pRank_of_card hVe hVT (by have := h5.card_eq; omega)
   have hJR : thompsonJ T = thompsonJ (T ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) := by

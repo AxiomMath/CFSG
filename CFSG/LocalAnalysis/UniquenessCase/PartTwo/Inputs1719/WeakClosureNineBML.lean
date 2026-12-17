@@ -130,9 +130,9 @@ theorem eq_one_of_commute {g : P16} (h1 : ∀ x ∈ L01, g * x = x * g)
     have := congrArg (fun p : P16 => p k) (hc x hx)
     simpa using this
   have hab : a1 * b2 ∈ L01 ⊔ L02 :=
-    mul_mem (mem_sup_left (subset_closure (by simp))) (mem_sup_right (subset_closure (by simp)))
+    mul_mem (Subgroup.mem_sup_left (subset_closure (by simp))) (Subgroup.mem_sup_right (subset_closure (by simp)))
   have hba : a2 * b1 ∈ L01 ⊔ L02 :=
-    mul_mem (mem_sup_right (subset_closure (by simp))) (mem_sup_left (subset_closure (by simp)))
+    mul_mem (Subgroup.mem_sup_right (subset_closure (by simp))) (Subgroup.mem_sup_left (subset_closure (by simp)))
   have h7 : g 7 = 7 := fix_a1b2 _ (by rw [← happ _ hab, a1b2_seven])
   have h15 : g 15 = 15 := fix_a2b1 _ (by rw [← happ _ hba, a2b1_fifteen])
   ext k
@@ -145,14 +145,14 @@ theorem eq_one_of_commute {g : P16} (h1 : ∀ x ∈ L01, g * x = x * g)
       apply Fin.ext
       rw [← hck]
       exact (codeN_getD w 7).symm
-    rw [← hk', happ w (mem_sup_left hw), h7]
+    rw [← hk', happ w (Subgroup.mem_sup_left hw), h7]
   · obtain ⟨c, hc, hck⟩ := l2_trans k k.2 (by omega)
     obtain ⟨w, hw, rfl⟩ := l2_desc.surj c hc
     have hk' : w 15 = k := by
       apply Fin.ext
       rw [← hck]
       exact (codeN_getD w 15).symm
-    rw [← hk', happ w (mem_sup_right hw), h15]
+    rw [← hk', happ w (Subgroup.mem_sup_right hw), h15]
 
 theorem fixLo_of_commute {g : P16} (hg : ∀ k : Fin 16, k.val < 8 → (g k).val < 8)
     (h1 : ∀ x ∈ L01, g * x = x * g) : g ∈ fixLoP := by

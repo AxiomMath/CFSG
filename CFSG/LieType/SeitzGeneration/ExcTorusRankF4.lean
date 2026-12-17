@@ -4,6 +4,9 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusRank
 public import CFSG.LieType.SeitzGeneration.ExcTorusF4One
 public import CFSG.LieType.SeitzGeneration.ExcTorusF4Two
 public import CFSG.LieType.SeitzGeneration.ExcPlaneF4Rest
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -72,11 +75,11 @@ theorem rankLE1_F4 (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     · obtain ⟨-, -, hcyc⟩ := F4_eight_cyclic_sylow cyclic_torus_prime_centralizers_F4 K hp hp3 hpm
       obtain ⟨T, -, -, -, -, hQ, -⟩ := hcyc
       exact rankLE1_of_elemAbelian_cyclic hp
-        (fun F hF => hQ F (isPGroup_of_isElemAbelian hF)) F hF
+        (fun F hF => hQ F (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF)) F hF
     · obtain ⟨-, -, hcyc⟩ := F4_twelve_cyclic_sylow cyclic_torus_prime_centralizers_F4 K hp hp3 hpm
       obtain ⟨T, -, -, -, -, hQ, -⟩ := hcyc
       exact rankLE1_of_elemAbelian_cyclic hp
-        (fun F hF => hQ F (isPGroup_of_isElemAbelian hF)) F hF
+        (fun F hF => hQ F (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF)) F hF
   · intro F hF
     have h1 : p ^ (Nat.card (adjointGroup Tag.F4 K)).factorization p = 1 := by
       rw [Nat.factorization_eq_zero_of_not_dvd hdvd, pow_zero]

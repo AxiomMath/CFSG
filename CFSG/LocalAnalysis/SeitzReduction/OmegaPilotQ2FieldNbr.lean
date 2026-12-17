@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverExists
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2Minus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrBridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrStd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem nonempty_centralizerPerfectCore_mulEquiv_of_fieldRow {L : Subgroup G} {t
     exact ht
   have hs2' : orderOf s = 2 := orderOf_mk_oddCore ht'
   have hs2 : s ^ 2 = 1 := hs2' ▸ pow_orderOf_eq_one s
-  have hDperf : ⁅Db, Db⁆ = Db := SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2
+  have hDperf : ⁅Db, Db⁆ = Db := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2
   have hD1 : Db ≠ ⊥ := ne_bot_of_isQuasisimple hcomp.2.2
   obtain ⟨Kc, hKc, hK⟩ := hN
   obtain ⟨r, hr, hrK⟩ := neighbourRowOmega_of_alternative hKc hK
@@ -104,7 +106,7 @@ theorem nonempty_centralizerPerfectCore_mulEquiv_anisoTorus_two (hset : SeitzSet
     (F : Type) [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 4) :
     Nonempty (centralizerPerfectCore (modelToG e (anisoTorus (K := K) (by omega) b c)) ≃*
       matrixProjectiveDerived (coordinateQuadPlus (n - 1) F)) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, htX, -, -, -, -, -, hZ⟩ := neighbour_data_anisoTorus (by omega) hirr e htC rfl rfl
   obtain ⟨hLt, hD, hDq, hXo⟩ := bLift_inputs_anisoTorus hset.standardSetting.standard htC ht hKt
@@ -140,7 +142,7 @@ theorem nonempty_centralizerPerfectCore_mulEquiv_plusAnisoTorus_two (hset : Seit
     Nonempty (centralizerPerfectCore (modelToG (e.trans (plusAnisoProjEquiv m hirr).symm)
         (plusAnisoTorus m hirr)) ≃* matrixProjectiveDerived (coordinateQuadPlus (m + 1) F)) := by
   set e' := e.trans (plusAnisoProjEquiv m hirr).symm with he'
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, htX, -, -, -, -, -, hZ⟩ := neighbour_data_plusAnisoTorus (by omega) hirr e' htC rfl rfl
   obtain ⟨hLt, hD, hDq, hXo⟩ := bLift_inputs_plusAnisoTorus hset.standardSetting.standard htC ht

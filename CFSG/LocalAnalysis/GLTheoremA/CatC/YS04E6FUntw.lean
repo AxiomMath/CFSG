@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04E6FBruhat
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterDescentE
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OutStep
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04E6FGen
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +38,7 @@ theorem eq_of_comm (T : K ≃+* K) {g : adjointGroup Tag.E6 K} {a : Fin Tag.E6.r
     calc (MulAut.conj g * rootDiagAut Tag.E6 K a) * Ts
         = Ts * (MulAut.conj g * rootDiagAut Tag.E6 K a) := hcomm
       _ = (Ts * MulAut.conj g) * rootDiagAut Tag.E6 K a := by rw [mul_assoc]
-      _ = (MulAut.conj (Ts g) * Ts) * rootDiagAut Tag.E6 K a := by rw [mulAut_mul_conj]
+      _ = (MulAut.conj (Ts g) * Ts) * rootDiagAut Tag.E6 K a := by rw [aut_mul_conj]
       _ = MulAut.conj (Ts g) * (Ts * rootDiagAut Tag.E6 K a) := by rw [mul_assoc]
       _ = MulAut.conj (Ts g) * (rootDiagAut Tag.E6 K (twU T a) * Ts) := by
             rw [hTs, entrywiseAdjointAut_mul_rootDiagAut]

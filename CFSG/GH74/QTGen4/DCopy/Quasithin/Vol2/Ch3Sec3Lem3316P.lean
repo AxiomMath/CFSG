@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3316E
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316P
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 namespace CFSG.Quasithin.H13
@@ -45,11 +46,11 @@ theorem sp4_config_F4
     A4.isSylowTwoOf_inf_normal h.toSetup331.isSylowTwoOf le_sup_left
       (sup_le Subgroup.le_normalizer hTL)
   have hFn : Nat.card F = 2 ^ 2 := by rw [Nat.card_eq_fintype_card, hF]; norm_num
-  have : CharP F 2 := SzN15.charP_two_of_card hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hF4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF]⟩
   have hF4' : 4 ≤ Nat.card F := by rw [hFn]; norm_num
   obtain ⟨hVc, m, hmod⟩ := sp4_module h h38 h39 h51 h10 hTL hK e
-  have hgood := goodCoatom_sp4 hML hLV (Setup.isSylowTwoOf_autOn hS₀ hLV) hmod
+  have hgood := goodCoatom_sp4 hML hLV (AutOn.isSylowTwoOf_autOn hS₀ hLV) hmod
   have hlie : IsSL3Quot L ∨ IsSp4Quot L :=
     Or.inr ⟨F, inferInstance, inferInstance, hF,
       ⟨(QuotientGroup.quotientMulEquivOfEq hαk.symm).trans
@@ -62,7 +63,7 @@ theorem sp4_config_F4
   have hU₁ : IsSylowTwoOf (((T ⊓ L).subgroupOf L).map α) ⊤ := by
     have h1 := L3312.isSylowTwoOf_map_range α hP₀
     rwa [MonoidHom.range_eq_top.mpr hαs] at h1
-  have hU₀ : IsSylowTwoOf (unipotent 2 F) ⊤ := SzN2.isSylowTwoOf_unipotent
+  have hU₀ : IsSylowTwoOf (unipotent 2 F) ⊤ := LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top
   obtain ⟨k, -, hk⟩ := (Setup.X6.isSylowTwoOf_iff_isSylowOf.1 hU₁).exists_mem_conj
     (Setup.X6.isSylowTwoOf_iff_isSylowOf.1 hU₀)
   set α₂ : ↥L →* ↥(StatedSp 2 F) := (MulAut.conj k).toMonoidHom.comp α with hα₂def

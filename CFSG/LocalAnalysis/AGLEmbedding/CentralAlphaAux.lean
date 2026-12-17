@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.PreuniquenessRankFour.Helpers
 
 variable {G : Type*} [Group G]
-
-theorem normal_map_center {K : Subgroup G} (hKn : K.Normal) :
-    ((Subgroup.center K).map K.subtype).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨y, hy, rfl⟩ := hn
-  refine ⟨⟨g * y * g⁻¹, hKn.conj_mem y y.2 g⟩, Subgroup.mem_center_iff.mpr fun k => ?_, rfl⟩
-  have hk : g⁻¹ * (k : G) * g ∈ K := by simpa using hKn.conj_mem k k.2 g⁻¹
-  have hyk : g⁻¹ * (k : G) * g * y = y * (g⁻¹ * k * g) :=
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨_, hk⟩)
-  apply Subtype.ext
-  show (k : G) * (g * y * g⁻¹) = g * y * g⁻¹ * k
-  calc (k : G) * (g * y * g⁻¹) = g * (g⁻¹ * k * g * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by rw [hyk]
-    _ = g * y * g⁻¹ * k := by group
 
 theorem center_ne_bot_of_mem {p : ℕ} (hp : p.Prime) {z : G} (hz : z ∈ Subgroup.center G)
     (hzp : orderOf z = p) {K : Subgroup G} (hzK : z ∈ K) : Subgroup.center K ≠ ⊥ := by
@@ -41,14 +28,6 @@ theorem mem_zpowers_of_orderOf_eq_of_isCyclic [Finite G] {Z : Subgroup G} [IsCyc
       rw [Nat.card_zpowers, Nat.card_zpowers, Subgroup.orderOf_mk, Subgroup.orderOf_mk, hcz])
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (heq ▸ Subgroup.mem_zpowers (⟨c, hc⟩ : Z))
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem normal_range_mulAutConj (G : Type*) [Group G] :
-    (MulAut.conj : G →* MulAut G).range.Normal := by
-  refine ⟨fun a ha σ => ?_⟩
-  obtain ⟨g, rfl⟩ := ha
-  refine ⟨σ g, ?_⟩
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 theorem exists_pow_mem_of_mem_sup {p : ℕ} {I S : Subgroup G} [I.Normal] (hS : IsPGroup p S)
     {a : G} (ha : a ∈ I ⊔ S) : ∃ k : ℕ, a ^ p ^ k ∈ I := by
@@ -82,7 +61,7 @@ theorem comap_range_conj_le {K : Subgroup G} [K.Normal] {H : Subgroup G} (hKH : 
     (MulAut.conj : K →* MulAut K).range.comap (MulAut.conjNormal (H := K)) ≤ H := by
   rintro x ⟨k, hk⟩
   have hxk : x * (k : G)⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-    rw [← ker_conjNormal_eq_centralizer, MonoidHom.mem_ker, map_mul, map_inv,
+    rw [← ker_conjNormal, MonoidHom.mem_ker, map_mul, map_inv,
       MulAut.conjNormal_val, hk, mul_inv_cancel]
   simpa using H.mul_mem (hCH hxk) (hKH k.2)
 

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.St84.J2LocalData
 public import CFSG.Quasithin.Recognition.J2RecSplit
 public import CFSG.GroupTheory.FixedPointFreeCommutator
 public import CFSG.Quasithin.Background.G64NatSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -113,7 +114,7 @@ theorem f112sa_twist_right {L1 L2 S : Subgroup H}
       exact ⟨hT.QA_eq ▸ hvQ, hvC⟩
     have hv1 : d * z * d⁻¹ ≠ 1 := fun h => hz1 (conj_eq_one_iff.mp h)
     have hvz : d * z * d⁻¹ = z :=
-      (G64.eq_one_or_eq_of_card_two hZT2 hzZ hz1 hvZ).resolve_left hv1
+      (eq_one_or_eq_of_card_two hZT2 hzZ hz1 hvZ).resolve_left hv1
     exact hz1 (hfree z hzQS (by
       calc z * d = d * z * d⁻¹ * d := by rw [hvz]
         _ = d * z := by group))

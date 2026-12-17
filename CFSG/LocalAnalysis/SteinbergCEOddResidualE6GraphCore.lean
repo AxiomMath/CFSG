@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.AlgebraicGroups.E6RationalGraphCoset
 public import CFSG.LocalAnalysis.SteinbergCAOddResidualOrderFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -74,7 +76,7 @@ theorem simpleRootSL2_e4_mem
         (negUnipotent TwistTag.E6.tag K ⊓ graphCentralizer TwistTag.E6.tag K A) := by
     rw [range_simpleRootSL2, Subgroup.closure_le]
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · refine Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨xUnit_mem_posUnipotent e4 c,
+    · refine Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent e4 c,
         Subgroup.mem_inf.2 ⟨xUnit_mem_adjointGroup e4 c, ?_⟩⟩)
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hcomm _ (xUnit_e4_commute_diagramMap c) (xUnit_e4_commute_signDiag c)
@@ -83,15 +85,6 @@ theorem simpleRootSL2_e4_mem
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hcomm _ (yUnit_e4_commute_diagramMap c) (yUnit_e4_commute_signDiag c)
   exact h ⟨s, rfl⟩
-
-theorem map_conj_map_conj {G : Type*} [Group G] (L : Subgroup G) (u w : G) :
-    (L.map (MulAut.conj w).toMonoidHom).map (MulAut.conj u).toMonoidHom =
-      L.map (MulAut.conj (u * w)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 abbrev graphRational (k : Type) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (e ε : ℕ) :
     Subgroup (ModGL TwistTag.E6.tag k) :=
@@ -207,7 +200,7 @@ theorem exists_conj_eq_rationalRootGroup
       · obtain ⟨v, -, hv⟩ := hD1 hA
         have : Finite J := (hfinJ 1 (by simp)).1
         have h4 := (isPComponent_subgroupOf_map_conj_iff v hv r hr _).1 h3
-        rw [map_conj_map_conj] at h4
+        rw [szz_map_conj_mul] at h4
         exact ⟨v * y, h4⟩
   have : (S.subgroupOf J₀).Normal := hSn
   have : Group.IsSolvable (J₀ ⧸ S.subgroupOf J₀) := Group.isSolvable_of_comm fun a b => hab a b
@@ -217,12 +210,6 @@ theorem exists_conj_eq_rationalRootGroup
   refine ⟨AK, c, hAKform, ?_⟩
   rw [Subgroup.subgroupOf_inj, inf_eq_left.2 hc.1, inf_eq_left.2 hSle] at heq
   exact heq
-
-theorem neg_one_ne_one_SL2 {K : Type} [Field K] (hK : ringChar K ≠ 2) : (-1 : SL2 K) ≠ 1 :=
-  fun h => by
-    have h1 := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-    simp at h1
-    exact Ring.neg_one_ne_one_of_char_ne_two hK h1
 
 @[expose] def e4RootSL2
     (k : Type) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] [PerfectRing k p]
@@ -287,7 +274,7 @@ theorem E6_graph_coset_fixed_no_normal_even_SL2
   refine SteinbergCA.false_of_mulEquiv_SL2_of_hom ((e₁.trans e₂).symm.trans eS) hp
     (e4RootSL2 k p e) (fun s => hc ▸ e4RootSL2_mem_rationalRootGroup k p e hAK s) ?_ ?_
   · rw [← map_one (e4RootSL2 k p e)]
-    exact fun h => neg_one_ne_one_SL2 (ringChar_fixSubfield_ne_two hk _) (hinj h)
+    exact fun h => ComponentClassification.ExcSelector.neg_one_ne_one_sl2 (ringChar_fixSubfield_ne_two hk _) (hinj h)
   · rw [← map_one (e4RootSL2 k p e)]
     exact fun h => SteinbergCA.uSL_one_ne_one_and_ne_neg_one.1 (hinj h)
 

@@ -238,7 +238,7 @@ theorem isExtraspecialPGroup_Esub (hn : 2 ≤ S.width) {u v : G} (hu : u ∈ S.Q
   have hz'2 : orderOf z' = 2 := by rw [hz', Subgroup.orderOf_mk]; exact S.orderOf_z
   have hmemZ : ∀ x : E, x ∈ zpowers z' ↔ (x : G) = 1 ∨ (x : G) = S.z := by
     intro x
-    rw [mem_zpowers_iff_of_mul_self (by
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq (by
       apply Subtype.ext
       change S.z * S.z = 1
       exact S.z_mul_z)]
@@ -310,8 +310,8 @@ theorem sup_Esub {u v : G} (hu : u ∈ S.QG) (hv : v ∈ S.QG) (huv : u * v ≠ 
         exact inv_mem (one_mem _)
       · rw [h]
         exact inv_mem (mem_zpowers u)
-    have := mul_mem (mem_sup_right he : y * c ∈ zpowers u ⊔ S.Esub u v)
-      (mem_sup_left hc' : c⁻¹ ∈ zpowers u ⊔ S.Esub u v)
+    have := mul_mem (Subgroup.mem_sup_right he : y * c ∈ zpowers u ⊔ S.Esub u v)
+      (Subgroup.mem_sup_left hc' : c⁻¹ ∈ zpowers u ⊔ S.Esub u v)
     rwa [mul_inv_cancel_right] at this
 
 omit [Finite G] in
@@ -320,7 +320,7 @@ theorem zpowers_inf_Esub {u v : G} (huu : u * u = 1) (huv : u * v ≠ v * u) :
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxu, hxE⟩ := mem_inf.mp hx
-  rw [mem_zpowers_iff_of_mul_self huu] at hxu
+  rw [SectionRank.mem_zpowers_iff_eq_or_of_sq huu] at hxu
   rcases hxu with rfl | rfl
   · exact one_mem _
   · exact absurd ((S.mem_Esub).mp hxE).2.2 huv

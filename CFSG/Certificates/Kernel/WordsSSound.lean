@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.WordsS
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordSound
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Omega.Constraint
 
 public section
 
@@ -86,7 +90,7 @@ theorem pk3_sound {d N : Nat} (hN : N = d * d) {A : List Nat} (hA : A.length ≤
     · simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
       exact Or.inl (by omega)
   · funext i j
-    have hidx : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+    have hidx : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
     unfold mat3 toMatL
     rw [hb, hb, ite_eq_left hidx, ite_eq_right (by omega), Nat.add_sub_cancel_left, plane3_testBit,
       plane3_testBit]
@@ -171,15 +175,6 @@ theorem foldl_code_lt (p : Nat) : ∀ (A : List Nat), (∀ x ∈ A, x < p) →
     rw [Nat.add_mul, Nat.one_mul] at this
     nlinarith
 
-theorem div_mod_aux {x y a b q : Nat} (ha : a < q) (hb : b < q) (h : x * q + a = y * q + b) :
-    x = y ∧ a = b := by
-  rcases lt_trichotomy x y with hxy | rfl | hxy
-  · have : (x + 1) * q ≤ y * q := Nat.mul_le_mul_right q hxy
-    nlinarith
-  · exact ⟨rfl, by omega⟩
-  · have : (y + 1) * q ≤ x * q := Nat.mul_le_mul_right q hxy
-    nlinarith
-
 theorem codeL_inj (p : Nat) : ∀ (A B : List Nat), A.length = B.length → (∀ x ∈ A, x < p) →
     (∀ x ∈ B, x < p) → codeL p A = codeL p B → A = B
   | [], [], _, _, _, _ => rfl
@@ -191,18 +186,9 @@ theorem codeL_inj (p : Nat) : ∀ (A B : List Nat), A.length = B.length → (∀
     have hcB := foldl_code_lt p B fun z hz => hB z (List.mem_cons_of_mem _ hz)
     rw [← hl'] at hcB
     simp only [Nat.zero_mul, Nat.zero_add] at h
-    obtain ⟨rfl, hc⟩ := div_mod_aux hcA hcB h
+    obtain ⟨rfl, hc⟩ := KC.Co2R3.Snd.slot_eq hcA hcB h
     rw [codeL_inj p A B hl' (fun z hz => hA z (List.mem_cons_of_mem _ hz))
       (fun z hz => hB z (List.mem_cons_of_mem _ hz)) hc]
-
-theorem exists_of_forall₂ {α β : Type} {R : α → β → Prop} :
-    ∀ {l1 : List α} {l2 : List β}, List.Forall₂ R l1 l2 → ∀ a ∈ l1, ∃ b ∈ l2, R a b
-  | [], [], List.Forall₂.nil, _, ha => by simp at ha
-  | a :: l1, b :: l2, List.Forall₂.cons hab hr, a', ha' => by
-    rcases List.mem_cons.1 ha' with rfl | ha'
-    · exact ⟨b, List.mem_cons_self, hab⟩
-    · obtain ⟨b', hb', h⟩ := exists_of_forall₂ hr a' ha'
-      exact ⟨b', List.mem_cons_of_mem _ hb', h⟩
 
 theorem nodup_of_forall₂ {α β : Type} {R : α → β → Prop}
     (hR : ∀ a b b', R a b → R a b' → b = b') :
@@ -211,7 +197,7 @@ theorem nodup_of_forall₂ {α β : Type} {R : α → β → Prop}
   | a :: l1, b :: l2, List.Forall₂.cons hab hr, hnd => by
     rw [List.nodup_cons] at hnd ⊢
     refine ⟨fun ha => ?_, nodup_of_forall₂ hR hr hnd.2⟩
-    obtain ⟨b', hb', hab'⟩ := exists_of_forall₂ hr a ha
+    obtain ⟨b', hb', hab'⟩ := fa_left hr a ha
     exact hnd.1 (hR a b' b hab' hab ▸ hb')
 
 theorem nodup_codes_of_wordsS {d f N LO RM CI ONE UP : Nat} {key : Nat → Nat}

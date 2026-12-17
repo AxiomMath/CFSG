@@ -73,7 +73,7 @@ theorem t1_prod : ∏ i ∈ Finset.range 7, (t1Tl i).length = 21504 := by
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   simp only [Finset.prod_range_succ, Finset.prod_range_zero, t1Tl, t1Ts, List.getD_cons_zero,
-    List.getD_cons_succ, ← lenS_eq, Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1,
+    List.getD_cons_succ, ← CFSG.KC.OrbRow.cent_lenS, Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1,
     Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4,
     Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6]
   rfl
@@ -88,7 +88,7 @@ theorem t1_gens :
   obtain ⟨⟨h0', h1'⟩, hl'⟩ := hg
   have h0 : t1G.getD 0 0 = PC5 := by rw [← getS_eq]; exact Nat.eq_of_beq_eq_true h0'
   have h1 : t1G.getD 1 0 = PC10 := by rw [← getS_eq]; exact Nat.eq_of_beq_eq_true h1'
-  have hl : t1G.length = 2 := by rw [← lenS_eq]; exact Nat.eq_of_beq_eq_true hl'
+  have hl : t1G.length = 2 := by rw [← CFSG.KC.OrbRow.cent_lenS]; exact Nat.eq_of_beq_eq_true hl'
   have hmem : ∀ j < 3, j < 2 → hsL.getD j 1 ∈ centralizerIn heP heT1P := by
     intro j hj hj2
     have hjm : hsL.getD j 1 ∈ hsL := by
@@ -186,7 +186,7 @@ theorem a0_prod : ∏ i ∈ Finset.range 8, (a0Tl i).length = 161280 := by
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   simp only [Finset.prod_range_succ, Finset.prod_range_zero, a0Tl, a0Ts, List.getD_cons_zero,
-    List.getD_cons_succ, ← lenS_eq, Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1,
+    List.getD_cons_succ, ← CFSG.KC.OrbRow.cent_lenS, Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1,
     Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4,
     Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6, Nat.eq_of_beq_eq_true h7]
   rfl
@@ -215,7 +215,7 @@ theorem comm_of_commK {p q : ℕ} {g a : Equiv.Perm (Fin 8330)}
   have h1 := prep_pcomp (by norm_num) hp hq
   have h2 := prep_pcomp (by norm_num) hq hp
   rw [he] at h1
-  exact prep_unique h1 h2
+  exact Suz27216.suzPrep_eq h1 h2
 
 theorem a0_gens :
     ∀ q < (a0Gs 0).length, ∃ g ∈ centralizerIn heP (heGenPerm 0),
@@ -223,7 +223,7 @@ theorem a0_gens :
   have hw := ch7222w
   simp only [Bool.and_eq_true] at hw
   obtain ⟨⟨hw0, hw1⟩, hl'⟩ := hw
-  have hl : a0G.length = 2 := by rw [← lenS_eq]; exact Nat.eq_of_beq_eq_true hl'
+  have hl : a0G.length = 2 := by rw [← CFSG.KC.OrbRow.cent_lenS]; exact Nat.eq_of_beq_eq_true hl'
   have hcm := ch7222cm
   simp only [Bool.and_eq_true] at hcm
   have hca := commAllK_sound hcm.1

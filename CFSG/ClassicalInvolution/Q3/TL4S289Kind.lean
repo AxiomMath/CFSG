@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T13
 public import CFSG.ClassicalInvolution.Q3.TL3T16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem commute_of_normal_comm [Finite X] {C N : Subgroup X} (hC : IsComponent C
 theorem e8_not_isComponent [Finite X] (h : ∃ E : Subgroup X, TC.Thin.E8Struct ⊤ E)
     {C : Subgroup X} (hC : IsComponent C) : False := by
   obtain ⟨E, hE⟩ := h
-  have hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => TC.Thin.comm_of_sq hE.sq hx hy
+  have hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => four_comm hE.sq hx hy
   have hEn : E.Normal := ⟨fun e he g => hE.normal g (Subgroup.mem_top g) e he⟩
   apply not_le_of_comm hC hab
   intro c hc

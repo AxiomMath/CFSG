@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SymThreeCentralExt
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 import CFSG.Mathlib.GroupTheory.PermCenter
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 set_option linter.style.haveILetI false
 
@@ -57,31 +58,12 @@ private theorem DSdDAux_section_symThree {Q : Type} [Group Q] [Finite Q]
   refine ⟨T.subtype.comp e.symm.toMonoidHom, fun g => ?_⟩
   exact e.apply_symm_apply g
 
-private theorem DSdDAux_center_sl2 {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h : (r - 1) ^ 2 = 0 := by
-    linear_combination hr + (1 - r) * (CharP.cast_eq_zero K 2)
-  have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
-  refine Subtype.ext ?_
-  rw [← hrA, hr1, map_one]
-  rfl
-
-private theorem DSdDAux_sl2_equiv_perm {K : Type} [Field K] [Finite K] [CharP K 2]
-    (hK : Nat.card K = 2) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* Equiv.Perm (Fin 3)) := by
-  obtain ⟨f⟩ := CFSG.BenderSuzuki.External.huppert_II_6_14_a_psl2_card_two hK
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq (DSdDAux_center_sl2 (K := K))).trans
-    QuotientGroup.quotientBot).symm.trans f⟩
-
 private theorem DSdDAux_section_sl2_two {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) {E : Type} [Group E] [Finite E]
     {π : E →* Matrix.SpecialLinearGroup (Fin 2) K} (hπ : Function.Surjective π)
     (hcen : π.ker ≤ Subgroup.center E) (hodd : Odd (Nat.card π.ker)) :
     ∃ σ : Matrix.SpecialLinearGroup (Fin 2) K →* E, ∀ g, π (σ g) = g := by
-  obtain ⟨e⟩ := DSdDAux_sl2_equiv_perm hK
+  obtain ⟨e⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two hK
   let f : E →* Equiv.Perm (Fin 3) := e.toMonoidHom.comp π
   have hf : Function.Surjective f := e.surjective.comp hπ
   have hker : f.ker = π.ker := by
@@ -290,7 +272,7 @@ private theorem DSdDAux_innerAction {G : Type} [Group G] [Finite G] {Bs X : Subg
       exact (mul_left_cancel h).symm
     rw [haz, h1]
     exact (Subgroup.center ↥X).inv_mem hc'
-  have hg1 := hdRo7SULCoordAux_modCenter_eq_one hperf a hZ
+  have hg1 := mulAut_eq_one_of_central_diff hperf a hZ
   have hy1 : g * y * g⁻¹ = y := by
     have h := congrArg (fun f : MulAut ↥X => (f yL : G)) hg1
     simp only [MulAut.one_apply] at h

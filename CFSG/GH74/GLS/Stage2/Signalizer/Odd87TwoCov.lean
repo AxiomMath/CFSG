@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
 public import CFSG.GH74.GLS.Stage2.Local.P27.QIdArith
 public import CFSG.LieType.Steinberg.CentralExt.PSLSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,25 +14,6 @@ open scoped MatrixGroups
 open Matrix
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem card_sz8 {Y : Type} [Group Y]
-    (h : LieModel Y .twistedB2 0 2 3) : Nat.card Y = 29120 := by
-  rcases h with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, hS⟩
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := hS
-    have ha1 : a = 1 := by omega
-    subst ha1
-    have hK' : Nat.card K = 2 ^ (2 * 1 + 1) := hK
-    rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK']
-    norm_num
-
-theorem card_l34 {Y : Type} [Group Y]
-    (h : LieModel Y .PSL 3 2 2) : Nat.card Y = 20160 := by
-  obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.ComponentClassification.PSL3Four.card_S
 
 
 theorem not_isL2_of_card (N : ℕ) (hN : ∀ r : ℕ, r ≤ 60 → r * (r ^ 2 - 1) / 2 ≠ N)
@@ -51,10 +33,6 @@ theorem not_isL2_of_card (N : ℕ) (hN : ∀ r : ℕ, r ≤ 60 → r * (r ^ 2 - 
       omega
     omega
 
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem not_kindFactorAll_aux (N : ℕ) (hN : ∀ r : ℕ, r ≤ 60 → r * (r ^ 2 - 1) / 2 ≠ N)
     (hN' : N < 60 * (60 ^ 2 - 1) / 2) (h7 : ¬ N ∣ 2520) (k : Kind) {Y : Type} [Group Y]
     (hY : Nat.card Y = N) (hmc : (k = Kind.mcl ∨ k = Kind.ly) → ¬ KindFactorAll k Y) :
@@ -67,14 +45,14 @@ theorem not_kindFactorAll_aux (N : ℕ) (hN : ∀ r : ℕ, r ≤ 60 → r * (r ^
     rintro (hL | hS)
     · exact not_isL2_of_card N hN hN' hY hL
     · have := hS.card_dvd
-      rw [hY, card_alt_seven] at this
+      rw [hY, card_alt7] at this
       exact h7 this
   | mcl => exact hmc (Or.inl rfl)
   | ly => exact hmc (Or.inr rfl)
 
 theorem not_kindFactorAll_sz8 (k : Kind) {Y : Type} [Group Y]
     (h : LieModel Y .twistedB2 0 2 3) : ¬ KindFactorAll k Y := by
-  have hc := card_sz8 h
+  have hc := ComponentClassification.FooteLit.KG.card_of_lieModel_sz8 h
   refine not_kindFactorAll_aux 29120 (by decide) (by norm_num) (by decide) k hc ?_
   intro hk hKF
   have := KindFactorAll.card_dvd hKF hk
@@ -84,7 +62,7 @@ theorem not_kindFactorAll_sz8 (k : Kind) {Y : Type} [Group Y]
 
 theorem not_kindFactorAll_l34 (hMin : MinIndexL34) (k : Kind)
     {Y : Type} [Group Y] [Finite Y] (h : LieModel Y .PSL 3 2 2) : ¬ KindFactorAll k Y := by
-  have hc := card_l34 h
+  have hc := ComponentClassification.SolMax.FiveCat.card_L3_4 h
   have : Nontrivial Y := by
     rw [← Finite.one_lt_card_iff_nontrivial]
     rw [hc]

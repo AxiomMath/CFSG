@@ -5,6 +5,7 @@ import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.RankThree.PartOne.F106.FiveG2
 public import CFSG.RankThree.PartOne.F106.FiveRee
 public import CFSG.RankThree.PartOne.F106.FiveTri
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -51,11 +52,6 @@ theorem exp_of_isElementaryAbelian {T : Type} [Group T] {q : ℕ} {E : Subgroup 
     (hE : IsElementaryAbelian q E) : ∀ x ∈ E, x ^ q = 1 :=
   fun x hx => elemPow_eq_one_of_isElementaryAbelian (p := q) (A := E) x hx
 
-theorem five_le_of_prime_ne {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) : 5 ≤ q := by
-  have h2 := hq.two_le
-  by_contra hlt
-  interval_cases q <;> first | omega | (exfalso; norm_num at hq)
-
 theorem false_G2_of_card
     {X : Type} [Group X] [Finite X] {f : ℕ} (hmod : ChevalleyExceptionalModel X .G2 2 f)
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Y : Subgroup X} (hexp : ∀ y ∈ Y, y ^ q = 1)
@@ -65,7 +61,7 @@ theorem false_G2_of_card
     have hb := card_le_G2_three hmod hexp
     omega
   · obtain ⟨E', hE', hcard'⟩ := exists_sub_card_pow_three_of_card hq hexp h4
-    exact false_G2_prime hmod hq (five_le_of_prime_ne hq hq2 hq3) hE' hcard'
+    exact false_G2_prime hmod hq (Nat.Prime.five_le_of_ne_two_of_ne_three hq hq2 hq3) hE' hcard'
 
 theorem false_triality_of_card
     {X : Type} [Group X] [Finite X] {f : ℕ} (hmod : ChevalleyExceptionalModel X .trialityD4 2 f)
@@ -76,7 +72,7 @@ theorem false_triality_of_card
     have hb := card_le_triality_three hmod hexp
     omega
   · obtain ⟨E', hE', hcard'⟩ := exists_sub_card_pow_three_of_card hq hexp h4
-    exact Q1327C.false_of_pow_three_triality_five hmod hq (five_le_of_prime_ne hq hq2 hq3) hE'
+    exact Q1327C.false_of_pow_three_triality_five hmod hq (Nat.Prime.five_le_of_ne_two_of_ne_three hq hq2 hq3) hE'
       hcard'
 
 theorem false_ree_of_card
@@ -88,7 +84,7 @@ theorem false_ree_of_card
     have hb := card_le_ree_three hmod hexp
     omega
   · obtain ⟨E', hE', hcard'⟩ := exists_sub_card_pow_three_of_card hq hexp h4
-    exact Q1327C.false_of_pow_three_ree_five hmod hq (five_le_of_prime_ne hq hq2 hq3) hE' hcard'
+    exact Q1327C.false_of_pow_three_ree_five hmod hq (Nat.Prime.five_le_of_ne_two_of_ne_three hq hq2 hq3) hE' hcard'
 
 theorem false_G2_qd32
     {X : Type} [Group X] [Finite X] {f : ℕ} (hmod : ChevalleyExceptionalModel X .G2 2 f)
@@ -115,11 +111,11 @@ theorem false_suzuki_qd32 {T : Type} [Group T] {f : ℕ} (hmod : SuzukiModel T 2
     (hq : q.Prime) (hq2 : q ≠ 2) {E R : Subgroup T} (hE : IsElementaryAbelian q E)
     (h : InducesQD32 E R) : False := by
   obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := hmod
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let ψ : T →* GL (Fin 4) K := (suzukiGroup a K).subtype.comp e.toMonoidHom
   have hψ : Function.Injective ψ := Subtype.val_injective.comp e.injective
   obtain ⟨φ, hφs, hφc⟩ := h.hom
-  exact false_of_qd32_embedding_gl ψ hψ hq (natCast_ne_zero_of_prime_ne_two hq hq2)
+  exact false_of_qd32_embedding_gl ψ hψ hq (natCast_ne_zero_of_odd hq hq2)
     (by simp) hE h.normalizes φ hφs hφc
 
 theorem prime_mem_of_dvd_tits {q : ℕ} (hq : q.Prime) (h : q ∣ 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13) :

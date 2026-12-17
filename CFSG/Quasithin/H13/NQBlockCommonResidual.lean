@@ -6,20 +6,13 @@ public import CFSG.Quasithin.H13.NQBlockSinglePrime
 public import CFSG.Quasithin.H13.NQBlockCentralRadical
 public import CFSG.Quasithin.H13.NQBlockEscapingComponent
 public import CFSG.Quasithin.H13.NQBlockRadicalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.Quasithin.H13.NQBlock
 
 open Subgroup
-
-theorem isSylowOf_map' {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : CFSG.ABGLocalTools.IsSylowOf p P K) (f : X →* Y) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 theorem bar_residual_facts
     {E : Type*} [Group E] [Finite E] {Lb Kb Nb Sb : Subgroup E}
@@ -106,7 +99,7 @@ theorem bar_residual_facts
   have hZ : (center Kb).map Kb.subtype = Sb := by
     rw [← map_center_eq e, map_map, hcomp', ← map_map, hZJ, hS'map]
   have hO : (CFSG.pCore 2 Kb).map Kb.subtype = Sb := by
-    rw [← CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e, map_map, hcomp, ← map_map, ← hSO,
+    rw [← pCore_map_iso 2 e, map_map, hcomp, ← map_map, ← hSO,
       hS'map]
   refine ⟨hcardS, CFSG.LocalCores.isQuasisimple_of_mulEquiv e hJq, ?_, ?_, hZ, hO, ?_, hsL⟩
   · have h := congrArg (Subgroup.map Lb.subtype) hFJ
@@ -279,7 +272,7 @@ theorem radical_Sylow_normalizer_residual_is_common_simple_two_core_supplement
       K.map (QuotientGroup.mk' ((CFSG.pCore 2 L).map L.subtype)) := by
     rw [← map_commutator, h12]
   have hKRL : K ≤ normalizer ((R ⊓ L : Subgroup B) : Set B) := fun k hk =>
-    mem_normalizer_inf (h14 hk) (by rw [normalizer_eq_top_iff.mpr inferInstance]; exact mem_top k)
+    mem_normalizer_inf_of_mem (h14 hk) (by rw [normalizer_eq_top_iff.mpr inferInstance]; exact mem_top k)
   have hKbS : K.map (QuotientGroup.mk' ((CFSG.pCore 2 L).map L.subtype)) ≤
       normalizer (((R ⊓ L).map (QuotientGroup.mk' ((CFSG.pCore 2 L).map L.subtype)) :
         Subgroup (B ⧸ (CFSG.pCore 2 L).map L.subtype)) :
@@ -300,7 +293,7 @@ theorem radical_Sylow_normalizer_residual_is_common_simple_two_core_supplement
   have hO2KT : (CFSG.pCore 2 K).map K.subtype ≤ (T : Subgroup B) := by
     refine le_of_isSylowOf_of_normalizes ((CFSG.pCore_isPGroup).map _)
       ((map_subtype_le _).trans le_sup_left) (sup_le (fun k hk => ?_) (fun t ht => ?_))
-      ((isSylowOf_top T).of_le le_sup_right le_top)
+      ((SeitzReduction.RankOne.gmi_isSylowOf_top T).of_le le_sup_right le_top)
     · exact mem_normalizer_map_of_characteristic (CFSG.pCore 2 K) (le_normalizer hk)
     · exact mem_normalizer_map_of_characteristic (CFSG.pCore 2 K) (hTK ht)
   have hKNR : K ⊓ N ≤ R := by

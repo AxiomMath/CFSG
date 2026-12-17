@@ -4,6 +4,8 @@ public import CFSG.OddTranspositions.PartFour.RootGroupBender
 import CFSG.Timmesfeld.Bridge.Asc72Bender
 import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,10 +22,6 @@ private theorem rankOneBender_orderOf_eq_two_of_mem {s : X} (hs : orderOf s = 2)
   rw [hE] at hy
   change IsConj s y at hy
   exact (IsConj.orderOf_eq hy).symm.trans hs
-
-private theorem rankOneBender_mul_self_eq_one_of_orderOf_eq_two {y : X}
-    (hy : orderOf y = 2) : y * y = 1 := by
-  rw [← pow_two, ← hy, pow_orderOf_eq_one]
 
 variable [Finite X]
 
@@ -44,7 +42,7 @@ private theorem rankOneBender_sq_eq_one_of_mem_insert_Vmem {s : X} (hs : orderOf
     y * y = 1 := by
   rcases hy with rfl | hy
   · simp
-  · exact rankOneBender_mul_self_eq_one_of_orderOf_eq_two
+  · exact mul_self_eq_one_of_orderOf_eq_two
       (rankOneBender_orderOf_eq_two_of_mem hs hE (mem_Vmem.mp hy).1)
 
 private theorem rankOneBender_coe_eq_center_map (hX : IsBenderGroup X) {s : X}
@@ -193,10 +191,10 @@ private theorem rankOneBender_not_commute_of_mem_class {s : X} (hs : orderOf s =
     (hx₀E : x₀ ∈ E) (hy₀E : y₀ ∈ E) (hord : orderOf (x₀ * y₀) = 2 ^ n + 1) :
     ¬ Commute x₀ y₀ := by
   have hx : x₀ * x₀ = 1 :=
-    rankOneBender_mul_self_eq_one_of_orderOf_eq_two
+    mul_self_eq_one_of_orderOf_eq_two
       (rankOneBender_orderOf_eq_two_of_mem hs hE hx₀E)
   have hy : y₀ * y₀ = 1 :=
-    rankOneBender_mul_self_eq_one_of_orderOf_eq_two
+    mul_self_eq_one_of_orderOf_eq_two
       (rankOneBender_orderOf_eq_two_of_mem hs hE hy₀E)
   intro hc
   have hsq : (x₀ * y₀) ^ 2 = 1 := by

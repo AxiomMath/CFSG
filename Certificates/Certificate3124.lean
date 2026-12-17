@@ -61,7 +61,7 @@ theorem certificate3124 : (∀ (k : Fin 17) (i : Fin 693),
          if (p : ℕ) ∈ o14PlOrb[0]! then (0, 21) else (6, 15))
     ∧ (∀ p < 891, ¬ (p ∈ o14PlOrb[0]! ∧ p ∈ o14PlOrb[1]!)) := by
   exact ⟨CertificateChecks.Batch3124.singGenArr_eq_0, CertificateChecks.Batch3124.singTree_ok_1, CertificateChecks.Batch3124.natTree_ok_2,
-    CertificateChecks.Batch3124.singSchreier_ok_3, CertificateChecks.Batch3124.natSchreier_ok_4, CertificateChecks.Batch3124.singCert_ok0_5,
+    CertificateChecks.Orb14.schS, CertificateChecks.Orb14.schN, CertificateChecks.Batch3124.singCert_ok0_5,
     CertificateChecks.Batch3124.singCert_ok1_6, CertificateChecks.Batch3124.natCert_ok0_7, CertificateChecks.Batch3124.natCert_ok1_8, CertificateChecks.Batch3124.singCov_9,
     CertificateChecks.Batch3124.natCov_10, CertificateChecks.Batch3124.singPart_spec_11, CertificateChecks.Batch3124.natPart_spec_12,
     CertificateChecks.Batch3124.card_singPart_13, CertificateChecks.Batch3124.card_natPart_14, CertificateChecks.Batch3124.incid_check_15,

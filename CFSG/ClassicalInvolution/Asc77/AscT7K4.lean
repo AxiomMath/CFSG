@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinT
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 public import CFSG.ClassicalInvolution.Asc77.AscT7S22Z
 public import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,7 +41,7 @@ theorem hyp51At_of_twin_inner (hres : TwinSmallInner p) (hex : G2D4VertexExcl p 
     isPGroup_zpowers_of_sq_eq_one (by simpa only [pow_two] using hB.2 c hcB)
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hcK
   have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnonab hc1
+    not_subset_center_of_ne_one hnonab hc1
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     DeltaClosure.comm_of_mem_elemAbelian hB hx hy
   refine FrameVertex.hyp51At_of_witness_alpha hp hq hΩ.conjInvariant hΩ.classical
@@ -178,8 +179,8 @@ theorem hyp51At_of_twin_vertex_z {K₀ : Subgroup G} (hst : AscStand p f Ω K₀
   have hc₁ : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ hKΩ hzK
   have hc₂ : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
   have hz1 : z ≠ 1 := hzK.ne_one
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hc₁
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hc₂
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₁
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₂
   have hxC : x * y ∈ Subgroup.centralizer ({z} : Set G) :=
     (Subgroup.centralizer ({z} : Set G)).mul_mem (hKz hxK) (hK'z hyK')
   have he₁C : e₁ ∈ Subgroup.centralizer ({z} : Set G) :=

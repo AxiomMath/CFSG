@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerModels
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -18,13 +19,13 @@ open LinearMap (BilinForm)
 
 theorem CentralModel.of_mulEquiv {ℓ : ℕ} {t : StatedLieTag} {n f : ℕ} {L M : Type} [Group L]
     [Group M] (e : L ≃* M) (h : CentralModel ℓ t n f M) : CentralModel ℓ t n f L :=
-  ⟨h.1, LieType.CurtisTits.lieModel_of_mulEquiv
+  ⟨h.1, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) h.2⟩
 
 theorem CentralModel.of_centerQuotient_equiv {ℓ : ℕ} {t : StatedLieTag} {n f : ℕ} {L M : Type}
     [Group L] [Group M] (e : L ⧸ center L ≃* M ⧸ center M) (h : CentralModel ℓ t n f M) :
     CentralModel ℓ t n f L :=
-  ⟨h.1, LieType.CurtisTits.lieModel_of_mulEquiv e.symm h.2⟩
+  ⟨h.1, Blueprint.LieModel.of_mulEquiv e.symm h.2⟩
 
 theorem centralModel_of_component_equiv {ℓ : ℕ} {t : StatedLieTag} {n f : ℕ} {G H : Type}
     [Group G] [Group H] (e : G ≃* H)
@@ -50,7 +51,7 @@ theorem centralModel_statedSp_component {k : Type} [Field k] [Finite k] {ℓ j m
     (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hj : 1 ≤ j) (hk : Nat.card k = ℓ ^ j) (hm : 2 ≤ m)
     {L : Subgroup (StatedSp m k)} (hL : IsComponent L) : CentralModel ℓ .PSp m j L := by
   have hadm := OddInner.admissible_PSp hℓ hℓ2 hj hm
-  obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple
+  obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple
     (LieType.Universal.Symplectic.isQuasisimple_of_admissible m k hadm hk) hL
   exact (centralModel_statedSp hadm hk).of_mulEquiv Subgroup.topEquiv
 
@@ -83,7 +84,7 @@ theorem centralModel_unitary_component {E W : Type} [Field E] [Finite E] [AddCom
     (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1) (hsig : ∀ z, sigma z = z ^ (ℓ ^ e))
     {L : Subgroup (CatalogueBUnitaryIsometry.isometryGroup h)} (hL : IsComponent L) :
     CentralModel ℓ .PSU (Module.finrank E W) e L := by
-  have hq3 := OddInner.three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hadm : StatedLieAdmissible .PSU (Module.finrank E W) ℓ e :=
     ⟨hℓ, he, hW, fun h' => by have := (Prod.mk.inj h').2; omega⟩
   obtain ⟨eX⟩ := OddClassSelector.nonempty_quotient_psu hℓ hℓ2 he hE hW h hsym hnd hsigma
@@ -112,14 +113,14 @@ theorem eq_top_of_isComponent_sesqUnitaryGroup {k W : Type} [Field k] [Finite k]
           LieType.HighestRoot.isSolvable_of_mulEquiv (hk.trans h3) eS.symm
         have : Group.IsSolvable (LocalAnalysis.ComponentInitial.sesqUnitaryGroup B) :=
           Group.isSolvable_of_isSolvable_injective (f := e'.toMonoidHom) e'.injective
-        exact OddInner.not_isComponent_of_isSolvable N hN
-      · have hq5 := OddInner.five_le_pow hℓ hℓ2 hj h3
+        exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable N hN
+      · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 hj h3
         have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl
           (Or.inr (by rw [hk]; omega)) (Or.inr (by rw [hk]; exact h3))
         exact LocalCores.isQuasisimple_of_mulEquiv eS hSL
     · exact LieType.Universal.Symplectic.isQuasisimple_of_admissible m k
         (OddInner.admissible_PSp hℓ hℓ2 hj hm2) hk
-  exact OddClassSelector.eq_top_of_isComponent_of_quasisimple
+  exact OddSelector.eq_top_of_isComponent_quasisimple
     (LocalCores.isQuasisimple_of_mulEquiv e'.symm hq) hN
 
 end CFSG.ComponentClassification.CatLeafProof.X10Sp

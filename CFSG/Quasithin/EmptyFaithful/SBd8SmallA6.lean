@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd8Trio
 public import CFSG.Quasithin.Background.GoldschmidtS146RLatSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,23 +15,6 @@ namespace SBd8
 section A6
 
 open CFSG.QuasithinUnique.Borel252.A6
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G)) (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have key : ∀ z : G, z ∈ Subgroup.normalizer (H : Set G) → z ∈ Subgroup.normalizer (K : Set G) →
-      ∀ y ∈ H ⊔ K, z * y * z⁻¹ ∈ H ⊔ K := by
-    intro z hzH hzK
-    have hle : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj z).toMonoidHom :=
-      sup_le (fun y hy => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hzH y).mp hy))
-        (fun y hy => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hzK y).mp hy))
-    exact fun y hy => hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key x hH hK y, fun hy => ?_⟩
-  have := key x⁻¹ ((Subgroup.normalizer (H : Set G)).inv_mem hH)
-    ((Subgroup.normalizer (K : Set G)).inv_mem hK) _ hy
-  simpa [mul_assoc] using this
 
 theorem normalizer_D0_subgroupOf :
     Subgroup.normalizer ((D0.subgroupOf A6s : Subgroup ↥A6s) : Set ↥A6s) = D0.subgroupOf A6s := by
@@ -47,7 +31,7 @@ theorem Sa_ne_Sb : Sa ≠ Sb := by
     have hNb : x ∈ Subgroup.normalizer (VB : Set P6) := (norm_VB x hxA).2 (h ▸ hx)
     have hND : x ∈ Subgroup.normalizer (D0 : Set P6) := by
       rw [← sup_VA_VB]
-      exact mem_normalizer_sup hNa hNb
+      exact mem_normalizer_sup' hNa hNb
     exact (norm_D0 x hxA).1 hND
   have h1 : Nat.card Sa ≤ Nat.card D0 := Subgroup.card_le_of_le hle
   rw [CFSG.Quasithin.GoldS146R.card_Sa, card_D0] at h1

@@ -10,25 +10,6 @@ open Subgroup
 
 namespace CFSG.EvenSporadicStandard.TwoHS.GH312
 
-private lemma conj_mem_iff {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    convert hy using 1
-    group
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-private lemma conjugate_one {G : Type*} [Group G] (H : Subgroup G) :
-    CFSG.conjugate H 1 = H := by
-  rw [CFSG.conjugate]
-  simp only [inv_one, map_one]
-  exact Subgroup.map_id H
-
 private lemma map_aut_eq_iff_map_inv_eq {G : Type*} [Group G] (H : Subgroup G)
     (e : MulAut G) :
     H.map e.toMonoidHom = H ↔ H.map (e⁻¹).toMonoidHom = H := by
@@ -55,27 +36,6 @@ private lemma mem_normalizer_iff_conjugate_eq {G : Type*} [Group G] {H : Subgrou
     ext x; simp
   rw [hsymm]
   exact map_aut_eq_iff_map_inv_eq H (MulAut.conj g)
-
-private lemma conjugate_conjugate {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    CFSG.conjugate (CFSG.conjugate H g) h = CFSG.conjugate H (g * h) := by
-  ext x
-  rw [conj_mem_iff, conj_mem_iff, conj_mem_iff]
-  constructor <;> intro hx
-  · convert hx using 1
-    group
-  · convert hx using 1
-    group
-
-private lemma mem_centralizer_singleton_iff_conj {G : Type*} [Group G] {u x : G} :
-    x ∈ Subgroup.centralizer ({u} : Set G) ↔ MulAut.conj u x = x := by
-  rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc u * x * u⁻¹ = (x * u) * u⁻¹ := by rw [h]
-      _ = x := by group
-  · intro h
-    calc x * u = (u * x * u⁻¹) * u := by rw [h]
-      _ = u * x := by group
 
 private lemma mul_conj_mem_centralizer {G : Type*} [Group G] {u t : G} (hu : u * u = 1)
     (hc : MulAut.conj u⁻¹ t * t = t * MulAut.conj u⁻¹ t) :
@@ -232,15 +192,15 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
     have hT1norm : CFSG.conjugate T₁ u = T₁ := (hperm u).resolve_right hswap
     have hT2norm : CFSG.conjugate T₂ u = T₂ := by
       have hcg : CFSG.conjugate T₂ u = CFSG.conjugate T₁ (g₀ * u) := by
-        rw [← hg₀, conjugate_conjugate]
+        rw [← hg₀, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       rw [hcg]
       rcases hperm (g₀ * u) with h | h
       · exfalso
         have h2 : CFSG.conjugate T₂ u = T₁ := by rw [hcg, h]
         have h3 : CFSG.conjugate T₁ u = T₂ := by
           calc CFSG.conjugate T₁ u = CFSG.conjugate (CFSG.conjugate T₂ u) u := by rw [← h2]
-            _ = CFSG.conjugate T₂ (u * u) := by rw [conjugate_conjugate]
-            _ = T₂ := by rw [hu]; exact conjugate_one T₂
+            _ = CFSG.conjugate T₂ (u * u) := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+            _ = T₂ := by rw [hu]; exact ComponentClassification.LiteratureLocal.conjugate_one' T₂
         exact hne (hT1norm.symm.trans h3)
       · exact h
     by_cases hT1C : T₁ ≤ C
@@ -324,7 +284,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
           obtain ⟨c, hc_swap⟩ := hsplit
           have hc_swapT2 : CFSG.conjugate T₂ c = T₁ := by
             have h1 : CFSG.conjugate T₂ c = CFSG.conjugate T₁ (c * c) := by
-              rw [← hc_swap, conjugate_conjugate]
+              rw [← hc_swap, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
             rw [h1]
             rcases hperm (c * c) with h | h
             · exact h
@@ -332,21 +292,21 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
               have h2 : CFSG.conjugate T₂ c = T₂ := by rw [h1, h]
               have h3 : CFSG.conjugate T₂ c⁻¹ = T₁ := by
                 have hh : CFSG.conjugate (CFSG.conjugate T₁ c) c⁻¹ = T₁ := by
-                  rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+                  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
                 rwa [hc_swap] at hh
               have h4 : CFSG.conjugate T₂ c⁻¹ = T₂ := by
                 have hh : CFSG.conjugate (CFSG.conjugate T₂ c) c⁻¹ = T₂ := by
-                  rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+                  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
                 rwa [h2] at hh
               exact hne (h3.symm.trans h4)
           have hc_swap_inv : CFSG.conjugate T₁ c⁻¹ = T₂ := by
             have hh : CFSG.conjugate (CFSG.conjugate T₂ c) c⁻¹ = T₂ := by
-              rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+              rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
             rwa [hc_swapT2] at hh
           have hpermT2 : ∀ y : X, CFSG.conjugate T₂ y = T₁ ∨ CFSG.conjugate T₂ y = T₂ := by
             intro y
             have hcy : CFSG.conjugate T₂ y = CFSG.conjugate T₁ (g₀ * y) := by
-              rw [← hg₀, conjugate_conjugate]
+              rw [← hg₀, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
             rw [hcy]
             exact hperm (g₀ * y)
           have hconjA_elem : ∀ g : ↥C, ∀ a ∈ A,
@@ -357,7 +317,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
             have hx : ((MulAut.conj g) a : X) = (g : X) * (a : X) * (g : X)⁻¹ := by
               simp [MulAut.conj_apply]
             have hmem : ((MulAut.conj g) a : X) ∈ CFSG.conjugate T₁ ((g : X)⁻¹) := by
-              rw [conj_mem_iff, hx]
+              rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, hx]
               convert haT1 using 1
               group
             rcases hperm ((g : X)⁻¹) with h | h <;> rw [h] at hmem
@@ -371,7 +331,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
             have hx : ((MulAut.conj g) b : X) = (g : X) * (b : X) * (g : X)⁻¹ := by
               simp [MulAut.conj_apply]
             have hmem : ((MulAut.conj g) b : X) ∈ CFSG.conjugate T₂ ((g : X)⁻¹) := by
-              rw [conj_mem_iff, hx]
+              rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, hx]
               convert hbT2 using 1
               group
             rcases hpermT2 ((g : X)⁻¹) with h | h <;> rw [h] at hmem
@@ -402,7 +362,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
               have hx : ((MulAut.conj c) a : X) = (c : X) * (a : X) * (c : X)⁻¹ := by
                 simp [MulAut.conj_apply]
               have hmem : ((MulAut.conj c) a : X) ∈ CFSG.conjugate T₁ c⁻¹ := by
-                rw [conj_mem_iff, hx]
+                rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, hx]
                 convert haT1 using 1
                 group
               rw [hc_swap_inv] at hmem
@@ -413,7 +373,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
               have hxT1 : (x : X) ∈ CFSG.conjugate T₁ c⁻¹ := by
                 rw [hc_swap_inv]; exact hxT2
               have hin : (c : X)⁻¹ * (x : X) * (c : X) ∈ T₁ := by
-                simpa using (conj_mem_iff.mp hxT1)
+                simpa using (ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hxT1)
               have hinC : (c : X)⁻¹ * (x : X) * (c : X) ∈ C :=
                 C.mul_mem (C.mul_mem (C.inv_mem c.2) x.2) c.2
               refine ⟨⟨(c : X)⁻¹ * (x : X) * (c : X), hinC⟩, ?_, ?_⟩
@@ -428,9 +388,9 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
             have hx : ((MulAut.conj c) b : X) = (c : X) * (b : X) * (c : X)⁻¹ := by
               simp [MulAut.conj_apply]
             have hc_swapT2_inv : CFSG.conjugate T₂ c⁻¹ = T₁ := by
-              rw [← hc_swap, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+              rw [← hc_swap, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
             have hmem : ((MulAut.conj c) b : X) ∈ CFSG.conjugate T₂ c⁻¹ := by
-              rw [conj_mem_iff, hx]
+              rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, hx]
               convert hbT2 using 1
               group
             rw [hc_swapT2_inv] at hmem
@@ -730,7 +690,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
             intro c hc
             rw [mem_normalizer_iff_conjugate_eq]
             have hcg : CFSG.conjugate T₂ c = CFSG.conjugate T₁ (g₀ * c) := by
-              rw [← hg₀, conjugate_conjugate]
+              rw [← hg₀, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
             rw [hcg]
             rcases hperm (g₀ * c) with h | h
             · exfalso
@@ -738,8 +698,8 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_two_components
               have h3 : CFSG.conjugate T₁ c⁻¹ = T₂ := by
                 calc CFSG.conjugate T₁ c⁻¹ = CFSG.conjugate (CFSG.conjugate T₂ c) c⁻¹ := by
                       rw [← h2]
-                  _ = CFSG.conjugate T₂ (c * c⁻¹) := by rw [conjugate_conjugate]
-                  _ = T₂ := by rw [mul_inv_cancel]; exact conjugate_one T₂
+                  _ = CFSG.conjugate T₂ (c * c⁻¹) := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+                  _ = T₂ := by rw [mul_inv_cancel]; exact ComponentClassification.LiteratureLocal.conjugate_one' T₂
               have h4 : CFSG.conjugate T₁ c⁻¹ = T₁ := by
                 have := hno (⟨c⁻¹, C.inv_mem hc⟩ : ↥C)
                 simpa using this

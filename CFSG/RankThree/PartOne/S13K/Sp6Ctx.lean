@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.KF.ToralQuot
 public import CFSG.RankThree.PartOne.S12.Facts
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem card_multiplier_psp_three {f : ℕ} (hf : 2 ≤ f) :
       Blueprint.Multiplier.exceptional .PSp 3 2 f) = 1 := by
   have hcop : Nat.Coprime 2 (2 ^ f - 1) := by
     rw [Nat.coprime_two_left]
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := f) (n := 1)
+    simpa using odd_pow_sub_one_two_pow (n := f) (j := 1)
       (by omega) le_rfl
   have hgen : Blueprint.Multiplier.genericOrders .PSp 3 2 f = (1, 1) := by
     change (Nat.gcd 2 (2 ^ f - 1), 1) = (1, 1)

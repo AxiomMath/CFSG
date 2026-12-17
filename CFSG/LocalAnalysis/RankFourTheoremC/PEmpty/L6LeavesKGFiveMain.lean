@@ -20,19 +20,6 @@ theorem pre_img_eq [(D.subgroupOf H).Normal] {U : Subgroup G} (hDU : D ≤ U) (h
   rw [KGC.mem_pre_img hDU]
   exact ⟨fun h => h.1, fun h => ⟨h, hUH h⟩⟩
 
-theorem relIndex_sup_eq {L S : Subgroup G} (hS : S ≤ normalizer (L : Set G)) :
-    S.relIndex (L ⊔ S) = S.relIndex L := by
-  set X : Subgroup G := L ⊔ S with hX
-  have hLX : L ≤ X := le_sup_left
-  have hSX : S ≤ X := le_sup_right
-  have hN : (L.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hLX).mpr (sup_le Subgroup.le_normalizer hS)
-  have h1 := CFSG.ABGLocalTools.relIndex_sup_eq_relIndex_of_normal (L.subgroupOf X)
-    (S.subgroupOf X)
-  rw [← Subgroup.subgroupOf_sup hLX hSX, ← hX, Subgroup.subgroupOf_self,
-    Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hLX] at h1
-  exact h1
-
 theorem isSylowOf_sup (d : KGC.KGData p H D S B L M z) [hDn : (D.subgroupOf H).Normal]
     (hsyl : CFSG.ABGLocalTools.IsSylowOf 2 (KGC.img H D S ⊓ KGC.img H D L) (KGC.img H D L)) :
     CFSG.ABGLocalTools.IsSylowOf 2 S (L ⊔ S) := by
@@ -40,7 +27,7 @@ theorem isSylowOf_sup (d : KGC.KGData p H D S B L M z) [hDn : (D.subgroupOf H).N
   rw [CFSG.ABGLocalTools.isSylowOf_iff] at hsyl ⊢
   obtain ⟨-, -, hodd⟩ := hsyl
   refine ⟨le_sup_right, d.S_two, ?_⟩
-  have h1 : S.relIndex (L ⊔ S) = S.relIndex L := relIndex_sup_eq (S_le_normalizer d)
+  have h1 : S.relIndex (L ⊔ S) = S.relIndex L := Quasithin.Vol2.Ch10.SecE.relIndex_sup_eq_relIndex (S_le_normalizer d)
   have h2 : S.relIndex L = (KGC.img H D S).relIndex (KGC.img H D L) := by
     have := KGC.relIndex_pre (H := H) (D := D) (N := KGC.img H D S) (Y := KGC.img H D L)
     rwa [pre_img_eq d.D_lt_S.le d.S_le_H, pre_img_eq d.L_sec.1 d.L_le_H] at this

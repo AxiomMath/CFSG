@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
 import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

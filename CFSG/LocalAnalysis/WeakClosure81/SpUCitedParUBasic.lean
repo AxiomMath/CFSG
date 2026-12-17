@@ -16,12 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 
 variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ}
 
-private theorem spUCited_norm_mul_mem_traceZero (h : UnitaryFieldData p f K) (μ : K) {c : K}
-    (hc : c ∈ h.traceZero) : h.norm μ * c ∈ h.traceZero := by
-  rw [UnitaryFieldData.mem_traceZero, UnitaryFieldData.trace] at hc ⊢
-  rw [map_mul, (UnitaryFieldData.mem_fixedField h).mp (h.norm_mem_fixedField μ), ← mul_add, hc,
-    mul_zero]
-
 private theorem spUCited_exists_hypForm_eq_one (h : UnitaryFieldData p f K)
     {v : HypIndex r ε → K} (hv0 : v ≠ 0) : ∃ x, hypForm h r ε v x = 1 := by
   obtain ⟨y, hy⟩ : ∃ y, hypForm h r ε v y ≠ 0 := by
@@ -37,10 +31,9 @@ private theorem spUCited_exists_mem_hypSU_hermTransvection (h : UnitaryFieldData
         hermTransvection (hypForm h r ε) v c := by
   set T := hermTransvection (hypForm h r ε) v c
   set M : Matrix (HypIndex r ε) (HypIndex r ε) K := LinearMap.toMatrix' T
-  have hMT : mulVecLin M = T := by
-    rw [← Matrix.toLin'_apply', Matrix.toLin'_toMatrix']
+  have hMT : mulVecLin M = T := LinearMap.mulVecLin_toMatrix' T
   have hdet : M.det = 1 := by
-    rw [← LinearMap.det_toLin', Matrix.toLin'_toMatrix']
+    rw [← Matrix.det_mulVecLin, hMT]
     exact det_hermTransvection _ hv c
   let A : GL (HypIndex r ε) K :=
     GeneralLinearGroup.mkOfDetNeZero M (by rw [hdet]; exact one_ne_zero)
@@ -170,14 +163,14 @@ theorem uCitedRoot_smul (h : UnitaryFieldData p f K) {v : HypIndex r ε → K}
   · rw [uCitedRoot, Subgroup.closure_le]
     rintro x ⟨c, hc, hxc⟩
     exact Subgroup.subset_closure
-      ⟨h.norm μ * c, spUCited_norm_mul_mem_traceZero h μ hc, by rw [hxc, htrans c hc μ]⟩
+      ⟨h.norm μ * c, UnitaryHigher.norm_mul_mem_traceZero h μ hc, by rw [hxc, htrans c hc μ]⟩
   · rw [uCitedRoot, Subgroup.closure_le]
     rintro x ⟨c, hc, hxc⟩
     refine Subgroup.subset_closure ⟨(h.norm μ)⁻¹ * c, ?_, ?_⟩
     · rw [← norm_inv_eq h μ]
-      exact spUCited_norm_mul_mem_traceZero h μ⁻¹ hc
+      exact UnitaryHigher.norm_mul_mem_traceZero h μ⁻¹ hc
     · rw [hxc, htrans ((h.norm μ)⁻¹ * c)
-        (by rw [← norm_inv_eq h μ]; exact spUCited_norm_mul_mem_traceZero h μ⁻¹ hc) μ,
+        (by rw [← norm_inv_eq h μ]; exact UnitaryHigher.norm_mul_mem_traceZero h μ⁻¹ hc) μ,
         ← mul_assoc, mul_inv_cancel₀ hNμ, one_mul]
 
 theorem exists_smul_of_uCitedRoot_eq (h : UnitaryFieldData p f K) {v w : HypIndex r ε → K}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.KStep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

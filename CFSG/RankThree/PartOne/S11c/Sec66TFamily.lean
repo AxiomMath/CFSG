@@ -4,25 +4,20 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartOne.S11c.Sec66TDefs
 public import CFSG.RankThree.PartOne.S11c.Sec66TGroup
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartOne.Sec66T
 
 open CFSG Subgroup CFSG.Blueprint
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.RankThreeCoreUniqueness.Helpers (finite_perfectResidual_isPerfect)
 
 section Transport
 
 variable {G G' : Type} [Group G] [Group G']
-
-theorem congr_conj (e : G ≃* G') (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  apply MulEquiv.ext
-  intro x
-  change e (g * e.symm x * g⁻¹) = e g * x * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
 
 theorem fixSub_congr (e : G ≃* G') (α : MulAut G) :
     fixSub (MulAut.congr e α) = (fixSub α).map e.toMonoidHom := by
@@ -45,53 +40,22 @@ noncomputable def fixSubEquiv (e : G ≃* G') (α : MulAut G) :
   (Subgroup.equivMapOfInjective (fixSub α) e.toMonoidHom e.injective).trans
     (MulEquiv.subgroupCongr (fixSub_congr e α).symm)
 
-theorem orderOf_congr (e : G ≃* G') (α : MulAut G) : orderOf (MulAut.congr e α) = orderOf α :=
-  MulEquiv.orderOf_eq (MulAut.congr e) α
-
 theorem mem_innerAut_congr (e : G ≃* G') (α : MulAut G) :
     MulAut.congr e α ∈ innerAut G' ↔ α ∈ innerAut G := by
   constructor
   · rintro ⟨q, hq⟩
     refine ⟨e.symm q, ?_⟩
     apply (MulAut.congr e).injective
-    rw [congr_conj, e.apply_symm_apply]
+    rw [congr_conj', e.apply_symm_apply]
     exact hq
   · rintro ⟨q, rfl⟩
-    exact ⟨e q, (congr_conj e q).symm⟩
-
-theorem congr_self_eq (ψ α : MulAut G) : MulAut.congr (ψ : G ≃* G) α = ψ * α * ψ⁻¹ := rfl
+    exact ⟨e q, (congr_conj' e q).symm⟩
 
 end Transport
 
 section Models
 
 variable {T : Type} [Group T]
-
-theorem isPerfect_of_simple_nonabelian {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Group.IsPerfect X := by
-  have hn : (commutator X).Normal := inferInstance
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h1 : a * b * a⁻¹ * b⁻¹ ∈ commutator X := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    have h2 : a * b * a⁻¹ * b⁻¹ = 1 := h1
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h2, one_mul]
-  · exact ⟨h⟩
-
-theorem center_eq_bot_of_simple' {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have ha : a ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top a
-    exact ((Subgroup.mem_center_iff.mp ha) b).symm
 
 theorem inSubgroup_perfectResidual_eq_of_normal {X : Type*} [Group X] [Finite X]
     {W N : Subgroup X} (hNW : N ≤ W) (hN : (N.subgroupOf W).Normal) (hperf : Group.IsPerfect ↥N)
@@ -120,7 +84,7 @@ theorem lieModel_fixRes_of_normal [Finite T] {α : MulAut T} {N : Subgroup T}
     (hX : LieModel X t n 2 f) :
     LieModel (↥(fixRes α) ⧸ Subgroup.center ↥(fixRes α)) t n 2 f := by
   have h : fixRes α = N := inSubgroup_perfectResidual_eq_of_normal hNW hN hperf hsolv
-  exact lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     (((centerQuotientCongr (MulEquiv.subgroupCongr h)).trans e).symm) hX
 
 theorem lieModel_fixRes_of_simple [Finite T] {α : MulAut T} {X : Type} [Group X] [IsSimpleGroup X]
@@ -131,8 +95,8 @@ theorem lieModel_fixRes_of_simple [Finite T] {α : MulAut T} {X : Type} [Group X
   have hnab' : ∃ a b : ↥(fixSub α), a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  have hperf : Group.IsPerfect ↥(fixSub α) := isPerfect_of_simple_nonabelian hnab'
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_simple' hnab
+  have hperf : Group.IsPerfect ↥(fixSub α) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab'
+  have hZ : Subgroup.center X = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hN : ((fixSub α).subgroupOf (fixSub α)).Normal := by
     rw [Subgroup.subgroupOf_self]
     exact Subgroup.normal_top

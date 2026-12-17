@@ -11,6 +11,8 @@ public import Certificates.Kernel.Co1M.Cen10037
 public import CFSG.Certificates.Kernel.Co1M.GmsPathSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.Co1M.GmsPathSound
 
 public section
 
@@ -27,32 +29,17 @@ theorem basis37 : CFSG.KC.GmsPath.basisK QP PM PI MX MY = true := by quickRfl
 
 theorem qRows_rows : ∀ j < 24, qRows[j]?.getD 0 = rowF 24 QP j := by decide +kernel
 
-theorem strictB_eq37 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem sorted37 : ∀ i, i + 1 < 98280 →
     lk CertificateChecks.KernelVec.Co1.S 32 i < lk CertificateChecks.KernelVec.Co1.S 32 (i + 1) := by
   intro i hi
   have hn : (CFSG.Sporadic.Co1.Native.co1Data ()).n = 98280 := rfl
   have h := cmHsort i (by rw [hn]; omega)
   unfold sortAt at h
-  rw [strictB_eq37] at h
-  simp only [andB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.blt_eq, hn] at h
+  rw [CFSG.KC.SurjK.Pf.strictB_m] at h
+  simp only [andB_eq, CFSG.KC.HeAutK.oB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.blt_eq, hn] at h
   rcases h.2.2.2 with h' | h'
   · omega
   · exact h'
-
-theorem countBelow_card (p : Nat → Bool) (n acc : Nat) :
-    countBelow p n acc = acc + ((range n).filter fun i => p i = true).card := by
-  induction n generalizing acc with
-  | zero => simp [countBelow]
-  | succ n ih =>
-    rw [countBelow, ih, Finset.range_add_one, Finset.filter_insert]
-    by_cases hp : p n = true
-    · simp only [hp, ↓reduceIte]
-      rw [Finset.card_insert_of_notMem (by simp)]
-      omega
-    · simp [hp]
 
 theorem lab_eq (w : Nat) :
     (tyLabN qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w == 1) =
@@ -80,7 +67,7 @@ theorem pat4_eq (v : Nat) :
 theorem count37 :
     countBelow (pat4 qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 2 4)
       16777216 0 = 1995840 := by
-  rw [countBelow_card, Nat.zero_add]
+  rw [CFSG.Sporadic.Co1.Module.countBelow_eq, Nat.zero_add]
   have h := count_of_checks basis37 (lk CertificateChecks.KernelVec.Co1.S 32) (n := 98280)
     (b := 17) (C := 103356) (by norm_num) (by norm_num) sorted37 cen37All
   have e : (16777216 : Nat) = 2 ^ 24 := by norm_num
@@ -93,20 +80,10 @@ theorem count37 :
   rw [e, hf]
   omega
 
-theorem unpackR_get (M j : Nat) (hj : j < 24) :
-    (CFSG.KC.Co1F2.unpackR 24 M)[j]?.getD 0 = rowF 24 M j := by
-  simp only [CFSG.KC.Co1F2.unpackR, Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some]
-  change M / 2 ^ (24 * j) % 2 ^ 24 = (M >>> (j * 24)) &&& (1 <<< 24 - 1)
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
-    Nat.mul_comm j 24]
-
 theorem getElem_three (a b c l : Nat) (hl : l < 3) :
     ([a, b, c].map (CFSG.KC.Co1F2.unpackR 24)).toArray[l]! =
       CFSG.KC.Co1F2.unpackR 24 (CFSG.KC.Co1F2.getL 0 [a, b, c] l) := by
   rcases (by omega : l = 0 ∨ l = 1 ∨ l = 2) with rfl | rfl | rfl <;> rfl
-
-theorem vec_unpack (M v : Nat) : vecMulN 24 (CFSG.KC.Co1F2.unpackR 24 M) v = vmF 24 M v :=
-  vecMulN_eq_vmF (fun j hj => unpackR_get M j hj) v
 
 theorem applyPath_eq (path : List Nat) (hp : ∀ l ∈ path, l < 3) (v : Nat) :
     applyPath ([CT0, CT1, CT2].map (CFSG.KC.Co1F2.unpackR 24)).toArray path v =
@@ -132,11 +109,6 @@ theorem c10037_neg :
     (!CFSG.KC.GmsPath.basisK QP (PM ^^^ 2) PI MX MY && !CFSG.KC.GmsPath.basisK QP PM PI (MX ^^^ 1) MY &&
       !Nat.beq (sumS 19968 256 cen37) 417) = true := by
   quickRfl
-
-open Certificates in
-open CFSG.Monster.GMS.S365 in
-theorem c10037 :
-    pathCheck = true := c10037_path
 
 end CertificateChecks.KernelCo1M
 

@@ -83,7 +83,7 @@ theorem inf_I9_le_pCoreOf {L X H : Subgroup G} (hXL : X ≤ L) (hcov : L = X ⊔
       (Subgroup.mem_subgroupOf.2 hy.2 : (⟨y, hy.1⟩ : ↥X) ∈ (I9 H).subgroupOf X)
     rw [h, Subgroup.mem_bot, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
       QuotientGroup.ker_mk'] at h1
-    exact (CFSG.mem_openPCoreOf_iff _).2 h1
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).2 h1
   · exfalso
     have h1 : Nat.card (Bar2 L) ∣ Nat.card ((I9 H).subgroupOf X) := by
       rw [← Subgroup.card_top (G := Bar2 L), ← h]

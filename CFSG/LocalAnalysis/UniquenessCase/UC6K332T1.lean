@@ -5,12 +5,31 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E1
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import Certificates.Kernel.Sporadic.Fi22.C3151
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588D1
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S9
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Kernel.Sporadic.Fi22.C2068
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -46,60 +65,22 @@ namespace Hyp3
 variable {G : Type} [Group G] [Finite G] {S Z : Subgroup G}
 
 theorem pow_eq_one (h : Hyp3 G S Z) {z : G} (hz : z ∈ Z) : z ^ 3 = 1 :=
-  N588A.pow_eq_one_of_card h.card hz
+  pow_eq_one_of_card h.card hz
 
 theorem conjugate_eq_of_mem (h : Hyp3 G S Z) {s : G} (hs : s ∈ S) :
     CFSG.conjugate Z s = Z := by
   apply h.wc s
   intro x hx
-  rw [N588A.mem_conjugate_iff] at hx
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   have hxS : s * x * s⁻¹ ∈ S := h.le hx
   have e : x = s⁻¹ * (s * x * s⁻¹) * s := by group
   rw [e]
   exact S.mul_mem (S.mul_mem (S.inv_mem hs) hxS) hs
 
-theorem le_centralizer_of_normal_of_card (hSp : IsPGroup 3 S) (hZS : Z ≤ S)
-    (hN : S ≤ Subgroup.normalizer (Z : Set G)) (hcard : Nat.card Z = 3) :
-    Z ≤ Subgroup.centralizer (S : Set G) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Group.IsNilpotent S := hSp.isNilpotent
-  have hZcard : Nat.card (Z.subgroupOf S) = 3 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZS).toEquiv, hcard]
-  have hnormal : (Z.subgroupOf S).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hN
-  have hne : Z.subgroupOf S ≠ ⊥ := by
-    intro hbot
-    have h1 := hZcard
-    rw [hbot, Subgroup.card_bot] at h1
-    omega
-  set H : Subgroup ↥S := Z.subgroupOf S ⊓ Subgroup.center ↥S with hH
-  have hinter : H ≠ ⊥ := by
-    rw [hH]
-    exact Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  have hdvd : Nat.card H ∣ 3 := by
-    rw [hH, ← hZcard]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  have hne1 : Nat.card H ≠ 1 := fun h1 => hinter ((Subgroup.card_eq_one).mp h1)
-  have hcardinf : Nat.card H = Nat.card (Z.subgroupOf S) := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd h hne1
-    · rw [h, hZcard]
-  have heq : H = Z.subgroupOf S := by
-    rw [hH]
-    exact Subgroup.eq_of_le_of_card_ge inf_le_left (le_of_eq hcardinf.symm)
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hz' : (⟨z, hZS hz⟩ : S) ∈ Z.subgroupOf S := Subgroup.mem_subgroupOf.mpr hz
-  have hzc : (⟨z, hZS hz⟩ : S) ∈ Subgroup.center ↥S := by
-    have hmem : (⟨z, hZS hz⟩ : S) ∈ H := by rw [heq]; exact hz'
-    rw [hH] at hmem
-    exact hmem.2
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hzc ⟨y, hy⟩)
-
 theorem comm (h : Hyp3 G S Z) {z : G} (hz : z ∈ Z) {y : G} (hy : y ∈ S) : z * y = y * z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hSp : IsPGroup 3 S := by
-    obtain ⟨P, hP⟩ := N588A.exists_sylow_of_isSylowOf_top h.sylow
+    obtain ⟨P, hP⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top h.sylow
     exact hP ▸ P.isPGroup
   have hN : S ≤ Subgroup.normalizer (Z : Set G) := by
     intro s hs
@@ -108,9 +89,9 @@ theorem comm (h : Hyp3 G S Z) {z : G} (hz : z ∈ Z) {y : G} (hy : y ∈ S) : z 
     constructor
     · intro hx
       have hx' : x ∈ CFSG.conjugate Z s := by rw [h.conjugate_eq_of_mem hs]; exact hx
-      exact N588A.mem_conjugate_iff.mp hx'
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx'
     · intro hx
-      have hx' : x ∈ CFSG.conjugate Z s := N588A.mem_conjugate_iff.mpr hx
+      have hx' : x ∈ CFSG.conjugate Z s := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr hx
       rwa [h.conjugate_eq_of_mem hs] at hx'
   exact (Subgroup.mem_centralizer_iff.mp
     (le_centralizer_of_normal_of_card hSp h.le hN h.card hz) y hy).symm
@@ -152,14 +133,14 @@ theorem pRank_le_three (h : Hyp3 G S Z) (H : Subgroup G) : CFSG.Open.pRank 3 H �
 
 theorem pRank_top_le_three (h : Hyp3 G S Z) (J : Subgroup G) :
     CFSG.Open.pRank 3 (⊤ : Subgroup J) ≤ 3 := by
-  rw [← N588A.pRank_map_subtype (by norm_num) J, ← MonoidHom.range_eq_map,
+  rw [← RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype (by norm_num) J, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype]
   exact h.pRank_le_three J
 
 theorem quotient (h : Hyp3 G S Z) (N : Subgroup G) [N.Normal]
     (hN : Nat.Coprime 3 (Nat.card N)) :
     Hyp3 (G ⧸ N) (S.map (QuotientGroup.mk' N)) (Z.map (QuotientGroup.mk' N)) := by
-  obtain ⟨P, hPS⟩ := N588A.exists_sylow_of_isSylowOf_top h.sylow
+  obtain ⟨P, hPS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top h.sylow
   have hSp : IsPGroup 3 S := hPS ▸ P.isPGroup
   have hSN : S ⊓ N = ⊥ := N588A.inf_eq_bot_of_coprime hSp hN
   have hker : ∀ x ∈ S, QuotientGroup.mk' N x = 1 → x = 1 := fun x hx h1 => by
@@ -167,7 +148,7 @@ theorem quotient (h : Hyp3 G S Z) (N : Subgroup G) [N.Normal]
     have hx' : x ∈ S ⊓ N := ⟨hx, hxN⟩
     rwa [hSN, Subgroup.mem_bot] at hx'
   refine ⟨h.isKGroup.quotient N, ?_, ?_, ?_, Subgroup.map_mono h.le, ?_, ?_⟩
-  · have hs := N588A.isSylowOf_top_of_sylow
+  · have hs := PartOne.Section8.k335exs_isSylowOf_top
       (P.mapSurjective (QuotientGroup.mk'_surjective N))
     rwa [Sylow.coe_mapSurjective, hPS] at hs
   · rintro _ ⟨x, hx, rfl⟩ hxp _ ⟨y, hy, rfl⟩ hyp
@@ -188,25 +169,25 @@ theorem quotient (h : Hyp3 G S Z) (N : Subgroup G) [N.Normal]
       intro x hx
       have hfx : QuotientGroup.mk' N x ∈ S.map (QuotientGroup.mk' N) := by
         apply hgbar
-        rw [N588A.mem_conjugate_iff, ← map_inv, ← map_mul, ← map_mul]
-        exact Subgroup.mem_map_of_mem _ (N588A.mem_conjugate_iff.mp hx)
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ← map_inv, ← map_mul, ← map_mul]
+        exact Subgroup.mem_map_of_mem _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
       have hx' : x ∈ (S.map (QuotientGroup.mk' N)).comap (QuotientGroup.mk' N) := hfx
       rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at hx'
     have hSSN : IsSylowOf 3 S (S ⊔ N) := h.sylow.of_le le_sup_left le_top
-    obtain ⟨Q, hQ, hZgQ⟩ := N588A.exists_isSylowOf_ge_of_le hle (h.isPGroup.map _)
+    obtain ⟨Q, hQ, hZgQ⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hle (h.isPGroup.map _)
     obtain ⟨k, hk, hkQ⟩ := hSSN.exists_mem_conj hQ
     have h1 : CFSG.conjugate Z (g * k) = Z := by
       apply h.wc
       intro x hx
-      rw [N588A.mem_conjugate_iff] at hx
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
       have hx' : k * x * k⁻¹ ∈ CFSG.conjugate Z g := by
-        rw [N588A.mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
       have hS := (hkQ _).mp (hZgQ hx')
       simpa [mul_assoc] using hS
     have h2 : CFSG.conjugate Z g = CFSG.conjugate Z k⁻¹ := by
       have e := congrArg (fun H => CFSG.conjugate H k⁻¹) h1
-      simpa only [N588A.conjugate_conjugate, mul_inv_cancel_right] using e
+      simpa only [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_right] using e
     have hk' : k ∈ ((S ⊔ N : Subgroup G) : Set G) := hk
     rw [Subgroup.mul_normal] at hk'
     obtain ⟨s, hs, n, hn, rfl⟩ := hk'
@@ -226,16 +207,16 @@ theorem concl_of_quotient (h : Hyp3 G S Z)
   rw [← hq]
   apply N588A.pRank_le_pRank_map (by norm_num)
   intro E _ hE x hx h1
-  have hEN := N588A.inf_eq_bot_of_coprime (N588A.isPGroup_of_isElemAbelian hE) hNc
+  have hEN := N588A.inf_eq_bot_of_coprime (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hNc
   have hx' : x ∈ E ⊓ CFSG.pPrimeCore 3 G := ⟨hx, (QuotientGroup.eq_one_iff x).mp h1⟩
   rwa [hEN, Subgroup.mem_bot] at hx'
 
 theorem normal_of_le_normal_isPGroup (h : Hyp3 G S Z) {P : Subgroup G} [P.Normal]
     (hP : IsPGroup 3 P) (hZP : Z ≤ P) : Z.Normal := by
-  obtain ⟨Q, hQS⟩ := N588A.exists_sylow_of_isSylowOf_top h.sylow
+  obtain ⟨Q, hQS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top h.sylow
   have hPS : P ≤ S := hQS ▸ hP.le_sylow_of_normal Q
   refine N588A.normal_of_conjugate_eq fun g => h.wc g fun x hx => hPS ?_
-  have hx' := hZP (N588A.mem_conjugate_iff.mp hx)
+  have hx' := hZP (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
   have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
   rw [e]
   have := (inferInstance : P.Normal).conj_mem _ hx' g⁻¹
@@ -253,7 +234,7 @@ theorem exists_component (h : Hyp3 G S Z) (hcore : CFSG.pPrimeCore 3 G = ⊥)
   by_contra hall
   push Not at hall
   have hF : CFSG.fittingSubgroup G = CFSG.pCore 3 G := CFSG.Fitting_eq_pcore G 3 hcore
-  obtain ⟨Q, hQS⟩ := N588A.exists_sylow_of_isSylowOf_top h.sylow
+  obtain ⟨Q, hQS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top h.sylow
   have : (CFSG.pCore 3 G).Normal := CFSG.pCore_normal
   have hPS : CFSG.pCore 3 G ≤ S := hQS ▸ CFSG.pCore_isPGroup.le_sylow_of_normal Q
   have hZF : Z ≤ Subgroup.centralizer (CFSG.fittingSubgroup G : Set G) := by
@@ -269,7 +250,7 @@ theorem exists_component (h : Hyp3 G S Z) (hcore : CFSG.pPrimeCore 3 G = ⊥)
     rw [Subgroup.le_centralizer_iff, CFSG.generalizedFitting.eq_sup]
     exact sup_le ((Subgroup.le_centralizer_iff).mp hZF) ((Subgroup.le_centralizer_iff).mp hZE)
   have hZP : Z ≤ CFSG.pCore 3 G :=
-    hF ▸ hZFs.trans (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup G)
+    hF ▸ hZFs.trans (Quasithin.G8.centralizer_generalizedFitting_le_fitting G)
   exact hZ (h.normal_of_le_normal_isPGroup CFSG.pCore_isPGroup hZP)
 
 theorem le_normalizer_of_isComponent (h : Hyp3 G S Z) (hcore : CFSG.pPrimeCore 3 G = ⊥)
@@ -339,14 +320,6 @@ theorem center_eq_bot (hM3 : UCK.KMult3Ab) (h : Hyp3 G S Z) (hcore : CFSG.pPrime
   apply Subtype.ext
   exact h.omega _ (Subgroup.mem_subgroupOf.mp hx) (by simpa using congrArg Subtype.val hx3) _
     (Subgroup.mem_subgroupOf.mp hy) (by simpa using congrArg Subtype.val hy3)
-
-omit [Finite G] in
-theorem exists_ne_of_isComponent {J : Subgroup G} (hJ : CFSG.IsComponent J) :
-    ∃ a b : J, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hJ.1.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun e => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, e])⟩
 
 end Hyp3
 

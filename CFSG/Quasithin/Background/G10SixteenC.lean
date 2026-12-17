@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G10SixteenB
 public import CFSG.Quasithin.Background.G10FifteenIso
 public import CFSG.Quasithin.Background.G10FifteenNondegD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,7 +117,7 @@ theorem two_le_finrank_raU_of_A5 [Finite V] {a l : GLV V} {I : Submodule (ZMod 2
   have hv : ∀ u : ↥I, a (u : V) - (u : V) ∈ raU a I := fun u => ⟨(u : V), u.2, rfl⟩
   have hvw : ∀ (u w : ↥I), (w : V) = l (u : V) → a (u : V) - (u : V) = ((w + u : ↥I) : V) := by
     intro u w hw
-    have hneg : -(u : V) = (u : V) := neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 _)
+    have hneg : -(u : V) = (u : V) := neg_eq_of_add_eq_zero_left (add_self_V _)
     rw [hal _ u.2, sub_eq_add_neg, hneg]
     show l (u : V) + (u : V) = (w : V) + (u : V)
     rw [hw]
@@ -246,7 +248,7 @@ theorem not_III {a : GLV V} (ha : a ∈ X) (ha1 : a ≠ 1)
     by_contra hcon
     push Not at hcon
     apply ha1
-    refine eq_one_of_centralizes_compl hc hcon ?_
+    refine eq_one_of_fixes_isCompl hc hcon ?_
     intro u hu
     obtain ⟨w, hw, rfl⟩ := hu
     show a (x w) = x w

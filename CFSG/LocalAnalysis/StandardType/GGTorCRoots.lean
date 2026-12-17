@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTorusScalar
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinPlaneTorusDefs
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -86,17 +87,6 @@ theorem corC_apply_of_not_lt_eq {n m : ℕ} (k : Fin n) (h : ¬ k.val + 1 < n)
   · rw [Pi.mulSingle_eq_of_ne h1]
     simp [h1]
 
-theorem eq_one_of_sq_eq_one_of_odd {m : ℕ} (hm : Odd m)
-    {z : Multiplicative (ZMod m)} (hz : z ^ 2 = 1) : z = 1 := by
-  let y : ZMod m := Multiplicative.toAdd z
-  have hy : (2 : ZMod m) * y = 0 := by
-    have h := congrArg Multiplicative.toAdd hz
-    simpa [y, pow_two, two_mul] using h
-  have hunit : IsUnit (2 : ZMod m) :=
-    (ZMod.isUnit_iff_coprime 2 m).mpr (Nat.coprime_two_left.mpr hm)
-  have hy0 : y = 0 := (hunit.mul_right_eq_zero).mp hy
-  simpa [y] using congrArg Multiplicative.ofAdd hy0
-
 theorem rootC_corC {n m : ℕ} (k : Fin n) (z : Multiplicative (ZMod m)) :
     rootC n m (corC n m k z) = corTuple (CartanMatrix.C n).transpose k z := by
   funext j
@@ -162,7 +152,7 @@ theorem rootC_injective {n m : ℕ} (hm : Odd m) : Function.Injective (rootC n m
   · have hlast : c (Fin.last n) = 1 := by
       have h := congrFun hc (Fin.last n)
       rw [rootC_apply_of_not_lt c (Fin.last n) (by simp)] at h
-      simpa using eq_one_of_sq_eq_one_of_odd hm h
+      simpa using eq_one_zmod_of_sq_eq_one_odd hm h
     have hstep : ∀ (j : Fin (n + 1)) (hj : j.val + 1 < n + 1),
         c j = c ⟨j.val + 1, hj⟩ := by
       intro j hj

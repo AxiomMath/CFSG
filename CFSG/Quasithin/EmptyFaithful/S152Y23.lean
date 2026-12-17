@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Y19
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +48,7 @@ theorem isCyclic_of_centralizing {B : Type} [Group B] [Finite B]
   obtain ⟨hEA, hcard⟩ := exists_elemAbelian_sup_zpowers (p := 3) hF'ea hy
     (fun e he => hc e (hF'le he)) (fun hh => hyS (hF'le hh))
   have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup B) :=
-    le_pRank Nat.prime_three le_top hEA (k := 3) (by rw [hcard, hF'card]; norm_num)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_top hEA (k := 3) (by rw [hcard, hF'card]; norm_num)
   omega
 
 end Generic
@@ -229,7 +232,7 @@ theorem sylow_structure (h : Data T Mc M)
     have hj' : ((x : ↥M) : G) ^ 3 ^ j = 1 := congrArg Subtype.val hj
     have hodd : Odd (orderOf ((x : ↥M) : G)) :=
       Odd.of_dvd_nat (Odd.pow (by decide : Odd 3)) (orderOf_dvd_of_pow_eq_one hj')
-    have h1 : ((x : ↥M) : G) = 1 := eq_one_of_odd_of_two_power hodd hk'
+    have h1 : ((x : ↥M) : G) = 1 := eq_one_of_odd_orderOf hodd hk'
     rw [Subgroup.mem_bot]
     exact Subtype.ext (Subtype.ext h1)
   have hφrange : φ.range = Pm := by

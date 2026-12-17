@@ -491,3 +491,17 @@ end Main
 end SubdivCubic
 
 end CFSG.Quasithin.Fan86.Tutte
+
+end
+
+namespace CFSG.Quasithin.F112Crit
+
+public theorem exists_ne_nbr {V : Type} {Γ : SimpleGraph V} {Δ : Set V} {sm : V → Prop}
+    (h : Fan86.Tutte.SubdivCubic Γ Δ sm) {e a : V} (he : e ∈ Δ) (hesm : ¬ sm e) (ha : a ∈ Δ)
+    (hea : Γ.Adj e a) : ∃ b, b ∈ Δ ∧ Γ.Adj e b ∧ b ≠ a := by
+  obtain ⟨y₁, y₂, hne, hy⟩ := h.two e he hesm
+  rcases (hy a).1 ⟨ha, hea⟩ with rfl | rfl
+  · exact ⟨y₂, ((hy y₂).2 (Or.inr rfl)).1, ((hy y₂).2 (Or.inr rfl)).2, hne.symm⟩
+  · exact ⟨y₁, ((hy y₁).2 (Or.inl rfl)).1, ((hy y₁).2 (Or.inl rfl)).2, hne⟩
+
+end CFSG.Quasithin.F112Crit

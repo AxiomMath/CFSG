@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLo
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -93,7 +94,7 @@ theorem exists_dt_mem_of_component {n : ℕ} (hn : 7 ≤ n)
       exact ⟨⟨⟨y, hyA⟩, (hmemF ⟨y, hyA⟩).mpr hcomm⟩, Subtype.ext rfl⟩
   let e₁ : F ≃* R := (MonoidHom.ofInjective hι).trans (MulEquiv.subgroupCongr hrange)
   set L₀ := P.subgroupOf F with hL₀def
-  have hP' : IsPComponent 2 L₀ := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+  have hP' : IsPComponent 2 L₀ := GH74.E2.isPComponent_two_of_component
     ((LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hP.1).1 hP)
   have hL₁ : IsPComponent 2 (L₀.map e₁.toMonoidHom) :=
     LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 e₁ hP'

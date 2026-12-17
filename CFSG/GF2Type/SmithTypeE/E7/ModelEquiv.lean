@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.E7.ClsMain
 public import CFSG.GF2Type.SmithTypeE.E7.IdNoKc
 public import CFSG.GF2Type.SmithTypeE.E7.IdGramPhi
 public import CFSG.GF2Type.SmithTypeE.E7.OuterSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_model_equiv_of_setting [IsSimpleGroup G] (I : Inputs10)
       rw [e, hcomp, h, gammaSwap_UFix_Wp]
     · exfalso
       have h1 : X = (UFix Cc).map (MulAut.conj c⁻¹).toMonoidHom := by
-        have e := map_conj_mul_gen X c⁻¹ c
+        have e := map_conj_mul_eq X c⁻¹ c
         rw [inv_mul_cancel, map_conj_one, h] at e
         exact e
       exact not_conj_Kc I hTI hw ψ₀ haQ hne c⁻¹ (by rw [← hL, ← hX]; exact h1)

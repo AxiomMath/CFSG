@@ -35,21 +35,16 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -63,12 +58,6 @@ open CFSG.Monster.B.Fischer CFSG.Monster.B.TwoA CFSG.Monster.B.Classical.Mog22
 open CFSG.Monster.B.E6.FixedE6 CFSG.Monster.B.E6.FixedE6Root CFSG.Monster.B.E6.StdF4
   CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Std.FieldExtension
 open scoped Matrix IsMulCommutative
-
-theorem commute_conj_iff' {G : Type*} [Group G] (g a b : G) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) ↔ Commute a b := by
-  rw [commute_iff_eq, commute_iff_eq,
-    show g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ by group,
-    show g * b * g⁻¹ * (g * a * g⁻¹) = g * (b * a) * g⁻¹ by group, mul_left_inj, mul_right_inj]
 
 variable {S V : Type*} [Group S] {act : S →* Equiv.Perm V} {lab : V → S} {Y : Set V}
 

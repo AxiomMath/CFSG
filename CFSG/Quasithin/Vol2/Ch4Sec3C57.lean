@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C57Lin
 public import CFSG.Quasithin.Vol2.Ch4Sec3C57A5c
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem Setup.lemmaC57 {H M₀ R K : Subgroup G} (h : Setup H M₀ R K) :
 
 theorem oTwoUpper_sup_eq_of_short {L T : Subgroup G} (hL : IsShort2 L) (hT : IsPGroup 2 T)
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) : oTwoUpper (L ⊔ T) = L := by
-  refine le_antisymm (oTwoUpper_le_of_pow_mem fun _ hx => C1.exists_pow_mem_of_mem_sup hT hTN hx)
+  refine le_antisymm (oTwoUpper_le_of_pow_mem fun _ hx => exists_pow_mem hT hTN hx)
     ((?_ : L ≤ oTwoUpper L).trans (oTwoUpper_mono le_sup_left))
   have hKL : oTwoUpper L ≤ L := oTwoUpper_le L
   have hn : ((oTwoUpper L).subgroupOf L).Normal :=

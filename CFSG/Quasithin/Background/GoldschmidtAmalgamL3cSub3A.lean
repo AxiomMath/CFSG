@@ -4,6 +4,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cAutSub
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cY
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,10 +22,6 @@ namespace GoldAmL3c
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 
-theorem perm3_conj_inv : ∀ a b : Equiv.Perm (Fin 3), a ≠ 1 → a * a = 1 → b ≠ 1 →
-    b * b * b = 1 → a * b * a⁻¹ * b = 1 := by
-  decide
-
 theorem conj_inv_mem_of_vertex [Finite D] {H T : Subgroup D} (hv : Vertex H T) {w t : D}
     (hw : orderOf w = 3) (hwH : w ∈ H) (htT : t ∈ T) (htQ : t ∉ pCoreOf 2 H) :
     t * w * t⁻¹ * w ∈ pCoreOf 2 H := by
@@ -33,7 +32,7 @@ theorem conj_inv_mem_of_vertex [Finite D] {H T : Subgroup D} (hv : Vertex H T) {
     rwa [hw, pow_three'] at this
   have hsq : t * t ∈ pCoreOf 2 H := by
     have := GoldAmN.sq_mem_of_relIndex_two hv.pCoreOf_le
-      (le_normalizer_of_relIndex_two' hv.pCoreOf_le hv.relIndex_pCoreOf_T)
+      (le_normalizer_of_relIndex_two hv.pCoreOf_le hv.relIndex_pCoreOf_T)
       hv.relIndex_pCoreOf_T htT
     simpa [pow_two] using this
   have hwQ : w ∉ pCoreOf 2 H := fun h => hv.not_mem_of_orderOf hw (hv.pCoreOf_le h)
@@ -45,7 +44,7 @@ theorem conj_inv_mem_of_vertex [Finite D] {H T : Subgroup D} (hv : Vertex H T) {
   have h4 : π ⟨w, hwH⟩ * π ⟨w, hwH⟩ * π ⟨w, hwH⟩ = 1 := by
     rw [← map_mul, ← map_mul]
     exact (hπk _).mpr (by simpa using hw3 ▸ (pCoreOf 2 H).one_mem)
-  have key := perm3_conj_inv _ _ h1 h2 h3 h4
+  have key := CFSG.perm3_conj_inv _ _ h1 h2 h3 h4
   have hmemH : t * w * t⁻¹ * w ∈ H :=
     H.mul_mem (H.mul_mem (H.mul_mem htH hwH) (H.inv_mem htH)) hwH
   refine (hπk ⟨t * w * t⁻¹ * w, hmemH⟩).mp ?_
@@ -100,8 +99,8 @@ theorem Gen3.exists_yDat (hU : Nat.card (conjClosure V B) = 8) {y : D} (hyA : y 
     calc y * (y * (y * a₁ * y⁻¹) * y⁻¹) * y⁻¹ = (y * y * y) * a₁ * (y * y * y)⁻¹ := by group
       _ = a₁ := by rw [hcube]; group
   have ha₁Q : a₁ ∈ pCoreOf 2 A := g.hyp.conjClosure_le_pCoreOf_left g.a₁_mem_U
-  have he₁Q : e₁ ∈ pCoreOf 2 A := by rw [he₁]; exact conj_mem_pCoreOf_left hyA ha₁Q
-  have he₂Q : e₂ ∈ pCoreOf 2 A := by rw [he₂]; exact conj_mem_pCoreOf_left hyA he₁Q
+  have he₁Q : e₁ ∈ pCoreOf 2 A := by rw [he₁]; exact LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two hyA ha₁Q
+  have he₂Q : e₂ ∈ pCoreOf 2 A := by rw [he₂]; exact LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two hyA he₁Q
   have h11 : a₁ * a₁ = 1 := g.a₁_sq
   have h22 : e₁ * e₁ = 1 := by
     rw [he₁]
@@ -217,7 +216,7 @@ theorem Gen3.exists_yDat (hU : Nat.card (conjClosure V B) = 8) {y : D} (hyA : y 
     sup_le (Subgroup.zpowers_le.mpr ((pCoreOf 2 A).mul_mem ha₁Q he₁Q))
       (Subgroup.zpowers_le.mpr ((pCoreOf 2 A).mul_mem he₁Q he₂Q))
   have hnorm : A ≤ Subgroup.normalizer (Y : Set D) := by
-    refine le_normalizer_of_conj_mem fun h hh w hw => ?_
+    refine le_normalizer_of_forall_conj fun h hh w hw => ?_
     have hle : Y ≤ Y.comap (MulAut.conj h).toMonoidHom := by
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
       · show (MulAut.conj h) (a₁ * e₁) ∈ Y

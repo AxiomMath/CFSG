@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesDeltaGroup
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesDeltaKD
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesDeltaPx
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622SingleDelta
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 
 public section
 
@@ -23,8 +24,8 @@ theorem s622DeltaNPC_of_kd291a3 (h : KD291a3) : S622DeltaNPC := by
   have : Fact p.Prime := ⟨hprime⟩
   have hPX : (P : Subgroup A) ≤ X := hpl.sylow_le
   have hBP : zpowers x ⊔ zpowers z ≤ (P : Subgroup A) := hpl.plane.isIsolatedPlane.1
-  have hxX : x ∈ X := hPX (hBP (mem_sup_left (mem_zpowers x)))
-  have hzX : z ∈ X := hPX (hBP (mem_sup_right (mem_zpowers z)))
+  have hxX : x ∈ X := hPX (hBP (Subgroup.mem_sup_left (mem_zpowers x)))
+  have hzX : z ∈ X := hPX (hBP (Subgroup.mem_sup_right (mem_zpowers z)))
   have hPxX : L6Delta.Pxc (P : Subgroup A) x ≤ X := fun y hy => hPX (L6Delta.mem_Pxc.mp hy).1
   have hK : CFSG.HasNormalPComplement p ↥(centralizer ({(⟨x, hxX⟩ : X)} : Set X)) :=
     h ↥X p (P.subtype hPX) ⟨x, hxX⟩ ⟨z, hzX⟩ (plane63_of_plane65 hpl hxX hzX) L hL hLu

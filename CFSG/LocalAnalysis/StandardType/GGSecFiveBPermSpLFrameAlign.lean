@@ -5,6 +5,9 @@ public import Mathlib.Data.ZMod.Basic
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestPerm
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -82,17 +85,6 @@ private theorem lfa_approx_sum {p n : ℕ} {ι : Type*} (s : Finset ι)
     exact lfa_approx_add (h a (Finset.mem_insert_self a s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-private theorem lfa_exists_ne_ne {n : ℕ} (hn : 3 ≤ n) (a b : Fin n) :
-    ∃ k : Fin n, k ≠ a ∧ k ≠ b := by
-  have hcard : ({a, b} : Finset (Fin n)).card ≤ 2 := by
-    simpa using Finset.card_insert_le a ({b} : Finset (Fin n))
-  have hpos : 0 < ({a, b} : Finset (Fin n))ᶜ.card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    omega
-  obtain ⟨k, hk⟩ := Finset.card_pos.mp hpos
-  rw [Finset.mem_compl] at hk
-  exact ⟨k, fun h => hk (by simp [h]), fun h => hk (by simp [h])⟩
-
 private def lfa_e {p n : ℕ} (i : Fin n) : Fin n → ZMod p := Pi.single i 1
 
 private theorem lfa_e_self {p n : ℕ} (i : Fin n) : lfa_e (p := p) i i = 1 := by
@@ -111,7 +103,7 @@ private theorem lfa_e_comp_symm {p n : ℕ} (a : Fin n) (τ : Equiv.Perm (Fin n)
 private theorem lfa_e_approx_e {p n : ℕ} [Fact p.Prime] (hn : 3 ≤ n) {a b : Fin n}
     (h : lfa_approx (lfa_e (p := p) a) (lfa_e (p := p) b)) : a = b := by
   obtain ⟨s, hs⟩ := h
-  obtain ⟨k, hka, hkb⟩ := lfa_exists_ne_ne hn a b
+  obtain ⟨k, hka, hkb⟩ := exists_ne_ne hn a b
   have hs0 : s = 0 := by
     have hk := hs k
     rw [lfa_e_ne hka, lfa_e_ne hkb, zero_add] at hk
@@ -127,7 +119,7 @@ private theorem lfa_e_approx_e {p n : ℕ} [Fact p.Prime] (hn : 3 ≤ n) {a b : 
 private theorem lfa_not_approx_e_zero {p n : ℕ} [Fact p.Prime] (hn : 3 ≤ n) (a : Fin n) :
     ¬ lfa_approx (lfa_e (p := p) a) 0 := by
   rintro ⟨s, hs⟩
-  obtain ⟨k, hka, -⟩ := lfa_exists_ne_ne hn a a
+  obtain ⟨k, hka, -⟩ := exists_ne_ne hn a a
   have h1 : (1 : ZMod p) = s := by
     have ha := hs a
     rw [lfa_e_self, Pi.zero_apply, zero_add] at ha
@@ -143,7 +135,7 @@ private theorem lfa_not_approx_sub_e_zero {p n : ℕ} [Fact p.Prime] (hn : 3 ≤
     {a b : Fin n} (hab : a ≠ b) :
     ¬ lfa_approx (lfa_e (p := p) b - lfa_e (p := p) a) 0 := by
   rintro ⟨s, hs⟩
-  obtain ⟨k, hka, hkb⟩ := lfa_exists_ne_ne hn a b
+  obtain ⟨k, hka, hkb⟩ := exists_ne_ne hn a b
   have hk0 : s = 0 := by
     have hk := hs k
     rw [Pi.sub_apply, lfa_e_ne hkb, lfa_e_ne hka, sub_zero, Pi.zero_apply,
@@ -153,24 +145,6 @@ private theorem lfa_not_approx_sub_e_zero {p n : ℕ} [Fact p.Prime] (hn : 3 ≤
   rw [Pi.sub_apply, lfa_e_self, lfa_e_ne (Ne.symm hab), sub_zero, Pi.zero_apply, hk0,
     zero_add] at hb
   exact one_ne_zero hb
-
-private theorem lfa_map_zsmul {p n : ℕ} [Fact p.Prime]
-    (M : (Fin n → ZMod p) →+ (Fin n → ZMod p)) (c : ZMod p) (x : Fin n → ZMod p) :
-    M (c • x) = c • M x := by
-  have hc : (c.val : ZMod p) = c := ZMod.natCast_zmod_val c
-  calc M (c • x) = M ((c.val : ZMod p) • x) := by rw [hc]
-    _ = M ((c.val : ℕ) • x) := by rw [Nat.cast_smul_eq_nsmul (ZMod p) c.val x]
-    _ = (c.val : ℕ) • M x := map_nsmul M c.val x
-    _ = (c.val : ZMod p) • M x := by rw [Nat.cast_smul_eq_nsmul (ZMod p) c.val (M x)]
-    _ = c • M x := by rw [hc]
-
-private theorem lfa_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hp : p.Prime := Fact.out
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) ((ZMod.natCast_eq_zero_iff 2 p).mp h)
-  have hge : 2 ≤ p := hp.two_le
-  exact hp2 (by omega)
 
 private theorem lfa_smul_e {p n : ℕ} (c : ZMod p) (i : Fin n) :
     c • lfa_e (p := p) i = Pi.single i c := by
@@ -383,7 +357,7 @@ private theorem lfa_Φ_swap {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 3 �
         rw [smul_smul, smul_smul, mul_comm lam' lam]
         exact sub_self _
       rw [hR] at hsub
-      simpa only [map_sub, lfa_map_zsmul] using hsub
+      simpa only [map_sub, addMonoidHom_smul] using hsub
     have h4 : lfa_approx
         (lam' • (lfa_e (p := p) b - lfa_e (p := p) a)
           - lam • (lfa_e (p := p) d - lfa_e (p := p) c)) 0 :=
@@ -421,7 +395,7 @@ private theorem lfa_Φ_swap {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 3 �
       have hsum : (2 : ZMod p) * lam' = 0 := by
         rw [two_mul]
         exact neg_eq_iff_add_eq_zero.mp h
-      exact (mul_eq_zero.mp hsum).resolve_left (lfa_two_ne_zero hp2)
+      exact (mul_eq_zero.mp hsum).resolve_left (two_ne_zero_of_ne_two hp2)
     have hs0 : s = 0 := by rw [← hsb, hlam'0]
     have hlam0 : lam = 0 := by rw [hsc, hs0]
     have hMzero : lfa_approx (M (lfa_e (p := p) b - lfa_e (p := p) a)) 0 := by
@@ -557,7 +531,7 @@ private theorem lfa_N_scalar {p n : ℕ} [Fact p.Prime] (hn : 3 ≤ n)
       lfa_approx (N (u i • lfa_e (p := p) i))
         (u i • (c • lfa_e (p := p) i)) := by
     intro i _
-    rw [lfa_map_zsmul]
+    rw [addMonoidHom_smul]
     exact lfa_approx_smul (u i) (h_e i)
   have hsumapprox : lfa_approx (∑ i, N (u i • lfa_e (p := p) i))
       (∑ i, u i • (c • lfa_e (p := p) i)) :=

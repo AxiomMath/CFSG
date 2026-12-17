@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefDefs
+import CFSG.Batteries.Data.List.Basic
 
 @[expose] public section
 
@@ -78,7 +79,7 @@ theorem forall_of_all {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)} {bs : List
     {P : Equiv.Perm (Fin 4060) → Prop} (hp : ∀ t g, Rep 4060 t g → p t = true → P g)
     (h : bs.all p = true) : ∀ i, P (v i) := by
   intro i
-  obtain ⟨b, hb, hbi⟩ := exists_left_of_forall₂ hbs (List.mem_ofFn.mpr ⟨i, rfl⟩)
+  obtain ⟨b, hb, hbi⟩ := exists_mem_of_forall₂ hbs (List.mem_ofFn.mpr ⟨i, rfl⟩)
   exact hp b _ hbi (List.all_eq_true.mp h b hb)
 
 theorem mem_normalizer_of_normsA {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)}

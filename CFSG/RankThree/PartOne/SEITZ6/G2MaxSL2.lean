@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,17 +32,9 @@ theorem card_Uup [Finite F] : Nat.card (Uup F) = Nat.card F := by
   rw [← Nat.card_congr (MonoidHom.ofInjective (uHom_injective (F := F))).toEquiv]
   exact Nat.card_congr Multiplicative.toAdd
 
-theorem isSimpleGroup_SL2 [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
-    IsSimpleGroup (SpecialLinearGroup (Fin 2) F) := by
-  have hs : IsSimpleGroup (PSL2MatrixGroup F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  have hbij : Function.Bijective (mkPSL F) :=
-    ⟨mkPSL_injective, QuotientGroup.mk'_surjective _⟩
-  exact (MulEquiv.ofBijective (mkPSL F) hbij).isSimpleGroup
-
 theorem normalClosure_Uup [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
     Subgroup.normalClosure ((Uup F : Subgroup _) : Set (SpecialLinearGroup (Fin 2) F)) = ⊤ := by
-  have := isSimpleGroup_SL2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   rcases (Subgroup.normalClosure_normal (s := ((Uup F : Subgroup _) :
       Set (SpecialLinearGroup (Fin 2) F)))).eq_bot_or_eq_top with h | h
   · exfalso

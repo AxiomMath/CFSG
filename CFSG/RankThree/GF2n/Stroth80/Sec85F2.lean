@@ -72,8 +72,8 @@ theorem sec8_DR (h51 : Stroth51Statement) (hA : Sec8AExistsStatement) (h54 : Str
   have hNnorm : ∀ g ∈ R, ∀ y ∈ N, g * y * g⁻¹ ∈ N := by
     intro g hg y hy
     refine mem_CN_conj_of_normalizes hc (hRM hg) ?_ ?_ hy
-    · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-    · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
   let D : Subgroup G :=
     { carrier := {y | y ∈ M ∧ ∀ c ∈ N, ⁅y, c⁆ ∈ Q}
       mul_mem' := by
@@ -152,7 +152,7 @@ theorem step85F2_holds (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   set X := NormH0 M Z Z0 with hXdef
   have hRM : R ≤ M := hc.Rt_le_M t
   have hLR : LB M Q B ≤ R := le_Rt (M := M) (LB M Q B) ht
-  have hQN : Q ≤ N := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ N := endgO_Q_le_CN hc ht
   have hNR : N ≤ R := fun y hy => (Ctx.mem_CN.1 hy).1
   have hRX : R ≤ X := sec8_Rt_le_NormH0 hc hZ0
   have hXH : X ≤ H0 M Z := fun x hx => hx.1
@@ -161,9 +161,9 @@ theorem step85F2_holds (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   have hXRN : ∀ g ∈ X, conjSubgroup g R = R ∧ conjSubgroup g (Vt M (LB M Q B) B Z t) =
       Vt M (LB M Q B) B Z t := fun g hg => sec8_normalizes_of_zt hZt h51 hA hc hs hZ0 hg
   have hXR : ∀ g ∈ X, ∀ y ∈ R, g * y * g⁻¹ ∈ R := fun g hg y hy =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp (hXRN g hg).1) y).mp hy
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hXRN g hg).1) y).mp hy
   have hXN : ∀ g ∈ X, ∀ y ∈ N, g * y * g⁻¹ ∈ N := fun g hg y hy =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
       (conjSubgroup_CN_eq hc (hXM hg) (hXRN g hg).1 (hXRN g hg).2)) y).mp hy
   have hRn : ((bar M Q R).subgroupOf (bar M Q X)).Normal := sec712_bar_normal hXR
   have hNn : ((bar M Q N).subgroupOf (bar M Q X)).Normal := sec712_bar_normal hXN

@@ -86,9 +86,9 @@ theorem Gw_pData (h : Ctx T M g A t d x) (hf : LocalFacts T d x) :
   · have := oddCore_Gw h
     rw [oddCoreIn_eq_map] at this
     exact (Subgroup.map_eq_bot_iff_of_injective _ (Gw d x).subtype_injective).mp this
-  · exact (mem_pCore_iff _).mpr (hf.wp1.w_mem_P (Subgroup.mem_zpowers (wOfX d x)))
+  · exact (szN4_mem_pCore_iff _).mpr (hf.wp1.w_mem_P (Subgroup.mem_zpowers (wOfX d x)))
   · have := hf.wp1.card_P
-    rw [pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective (Gw d x).subtype_injective] at this
+    rw [S153M.pCoreTwo_pCoreOf_eq, Subgroup.card_map_of_injective (Gw d x).subtype_injective] at this
     exact this
 
 theorem three_components_Gw (h : Ctx T M g A t d x) (hf : LocalFacts T d x) {L₁ L₂ L₃ : Subgroup G}
@@ -109,7 +109,7 @@ theorem three_components_Gw (h : Ctx T M g A t d x) (hf : LocalFacts T d x) {L�
   · rw [card_subgroupOf_Gw inf_le_right, (hf.wp0).card_Tw]; norm_num
   · intro hmem
     have : (((⟨u0Of d x, h.u0_mem_Gw⟩ : ↥(Gw d x)) * ⟨u0Of d x, h.u0_mem_Gw⟩ : ↥(Gw d x)) : G) ∈
-        pCoreOf 2 (Gw d x) := (mem_pCore_iff _).mp hmem
+        pCoreOf 2 (Gw d x) := (szN4_mem_pCore_iff _).mp hmem
     exact hf.wp1.z_not_mem_P (by simpa [h.u0_sq] using this)
 
 end V

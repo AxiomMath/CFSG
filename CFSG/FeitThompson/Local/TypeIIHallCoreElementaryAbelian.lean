@@ -10,6 +10,10 @@ import CFSG.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
 import CFSG.FeitThompson.Foundations.NormalNilpotentInFitting
 import CFSG.FeitThompson.Foundations.FittingCharacteristicNilpotent
 import CFSG.FeitThompson.Local.NormalComplementDerivedIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 namespace CFSG.FeitThompson
 
@@ -36,20 +40,6 @@ private theorem disjoint_subgroupOf (M : Subgroup G) (h : Disjoint A B) :
     disjoint_iff.1 h]
   simp
 
-private theorem subgroupOf_ne_bot (hAM : A ≤ M) (hA : A ≠ ⊥) : A.subgroupOf M ≠ ⊥ := by
-  rw [Ne, Subgroup.subgroupOf_eq_bot]
-  exact fun h => hA (by simpa [inf_eq_left.2 hAM] using h.eq_bot)
-
-private theorem commutator_subgroupOf (hAM : A ≤ M) (hBM : B ≤ M) :
-    ⁅A.subgroupOf M, B.subgroupOf M⁆ = (⁅A, B⁆ : Subgroup G).subgroupOf M := by
-  have h : (⁅A.subgroupOf M, B.subgroupOf M⁆).map M.subtype = (⁅A, B⁆ : Subgroup G) := by
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hAM,
-      Subgroup.map_subgroupOf_eq_of_le hBM]
-  have h2 := Subgroup.comap_map_eq_self_of_injective M.subtype_injective
-    (⁅A.subgroupOf M, B.subgroupOf M⁆)
-  rw [h] at h2
-  exact h2.symm
-
 private theorem centralizer_singleton_subgroupOf (b : M) :
     (Subgroup.centralizer {(b : G)}).subgroupOf M = Subgroup.centralizer {b} := by
   ext x
@@ -66,10 +56,6 @@ private theorem le_normalizer_subgroupOf (h : B ≤ Subgroup.normalizer (A : Set
 private theorem isNilpotent_subgroupOf (hAM : A ≤ M) [Group.IsNilpotent A] :
     Group.IsNilpotent (A.subgroupOf M) :=
   Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAM).symm
-
-private theorem isCyclic_subgroupOf (hAM : A ≤ M) (h : IsCyclic A) :
-    IsCyclic (A.subgroupOf M) :=
-  isCyclic_of_surjective _ (Subgroup.subgroupOfEquivOfLe hAM).symm.surjective
 
 private theorem hallCore_subgroupOf (M : Subgroup G) :
     ((hallCore M).map M.subtype).subgroupOf M = hallCore M :=
@@ -179,7 +165,7 @@ theorem IsWitnessedPConfiguration.isPTypeConfig
       ← Subgroup.subgroupOf_sup (Subgroup.map_subtype_le _) hc.le_M_E, hc.sup_hallCore_E]
   disjoint_H_U := by
     rw [← hallCore_subgroupOf M]; exact disjoint_subgroupOf M hc.disjoint_hallCore_E
-  ne_bot_U := subgroupOf_ne_bot hc.le_M_E hU
+  ne_bot_U := subgroupOf_ne_bot_of_ne_bot hc.le_M_E hU
   isNilpotent_U := have := hc.isNilpotent_E; isNilpotent_subgroupOf hc.le_M_E
   prime_natCard_B := by rwa [natCard_subgroupOf hc.le_M_W₁]
   hall_B := by
@@ -188,11 +174,11 @@ theorem IsWitnessedPConfiguration.isPTypeConfig
   le_normalizer_U := le_normalizer_subgroupOf hc.le_normalizer_E
   ne_bot_H := hc.hallCore_ne_bot'
   commutator_J_le_F := by
-    rw [commutator_subgroupOf (Subgroup.commutator_le_self M) (Subgroup.commutator_le_self M),
+    rw [rcs_commutator_subgroupOf (Subgroup.commutator_le_self M) (Subgroup.commutator_le_self M),
       ← fittingRaw_subgroupOf M]
     exact Subgroup.subgroupOf_mono M hc.commutator_commutator_le_fittingRaw
-  isCyclic_W2 := isCyclic_subgroupOf hc.le_M_W₂ hc.isCyclic_W₂
-  ne_bot_W2 := subgroupOf_ne_bot hc.le_M_W₂ hc.ne_bot_W₂
+  isCyclic_W2 := GorensteinWalter.isCyclic_subgroupOf hc.le_M_W₂ hc.isCyclic_W₂
+  ne_bot_W2 := subgroupOf_ne_bot_of_ne_bot hc.le_M_W₂ hc.ne_bot_W₂
   le_H_W2 := by
     rw [← hallCore_subgroupOf M]; exact Subgroup.subgroupOf_mono M hc.le_hallCore_W₂
   inf_centralizer_eq_W2 := by

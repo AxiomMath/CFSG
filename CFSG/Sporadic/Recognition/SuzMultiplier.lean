@@ -2,7 +2,6 @@ module
 
 public import CFSG.Sporadic.Recognition.SuzMultiplierTables
 public import CFSG.Sporadic.Recognition.CoverTransfer
-public import CFSG.Sporadic.Presentation.Suz
 public import CFSG.Sporadic.SuzOddCore.SmallModel
 public import CFSG.Certificates.Kernel.CosetJ.GenSub
 public import CFSG.Sporadic.Recognition.SuzMultiplierIndex
@@ -10,6 +9,9 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Suzuki
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.SuzOddCore.SmallChain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Bounds.Bridge
+public import Certificates.Certificate9130
 
 public section
 
@@ -23,7 +25,7 @@ open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.Sporadic.Presentation.Suz CFS
 theorem card_PG_R0_le :
     Finite (PG gcS R0) ∧ Nat.card (PG gcS R0) ≤ 448345497600 := by
   have h : Finite TauCeti.SporadicName.Suz.presentation.Group ∧
-      Nat.card TauCeti.SporadicName.Suz.presentation.Group ≤ 448345497600 := finite_card_le
+      Nat.card TauCeti.SporadicName.Suz.presentation.Group ≤ 448345497600 := CertificateChecks.KernelBounds.suz
   rwa [TauCeti.GroupPresentation.Group, CFSG.Sporadic.Presentation.relatorSet_eq] at h
 
 theorem isPresentation_suzGen
@@ -32,7 +34,7 @@ theorem isPresentation_suzGen
   obtain ⟨hfin, hle⟩ := card_PG_R0_le
   have : Finite (PresentedGroup (wordSet R0)) := hfin
   exact IsPresentation.of_card_le (lift_suzGen_R0 hTab) (closure_suzGen hTab) (by
-    rw [suzM_card_chain]; exact hle)
+    rw [CFSG.Sporadic.SuzOddCore.suzM_card]; exact hle)
 
 abbrev SuzCover : Type := PresentedCover (wordSet R0) suzCommW
 
@@ -249,7 +251,7 @@ theorem card_griessHopfMultiplier_eq_card_ker (hTab : suzTabCheck = true) :
 theorem card_suzCover (hTab : suzTabCheck = true) :
     Nat.card SuzCover = 448345497600 * Nat.card (griessHopfMultiplier suzM) := by
   rw [card_presentedCover (isPresentation_suzGen hTab) suzCommW_mem_commutator
-    (lift_suzCommW hTab), suzM_card_chain]
+    (lift_suzCommW hTab), CFSG.Sporadic.SuzOddCore.suzM_card]
 
 theorem card_griessHopfMultiplier_M (hTab : suzTabCheck = true) (hRho0 : suzRho0Check = true)
     (hL0 : SuzIndexP1)
@@ -370,7 +372,7 @@ theorem card_ker_eq_three_of_doubleCover (hTab : suzTabCheck = true)
   have hcardL : Nat.card L = 896690995200 := by
     rw [q.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hq).toEquiv,
-      suzM_card_chain, hker, Nat.card_zpowers, ht]
+      CFSG.Sporadic.SuzOddCore.suzM_card, hker, Nat.card_zpowers, ht]
   have hP : Nat.card SuzCover = Nat.card φ.ker * Nat.card L := by
     rw [φ.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hφ).toEquiv, mul_comm]

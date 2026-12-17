@@ -17,6 +17,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbel
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27IndexTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27QuotientIndex
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27TwoResidualBranch
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -50,35 +53,12 @@ open scoped Pointwise commutatorElement
 
 /-! ## Solvability glue (sorry-free) -/
 
-/-- Solvability is preserved by extensions: if a normal subgroup and the
-quotient are solvable, so is the group. -/
-public theorem isSolvable_of_normal_solvable_quotient_solvable
-    {G : Type u} [Group G] (N : Subgroup G) [N.Normal]
-    (hN : Group.IsSolvable N) (hQ : Group.IsSolvable (G ⧸ N)) :
-    Group.IsSolvable G := by
-  let : Group.IsSolvable N := hN
-  let : Group.IsSolvable (G ⧸ N) := hQ
-  refine Group.isSolvable_of_ker_le_range N.subtype (QuotientGroup.mk' N) ?_
-  intro x hx
-  rw [QuotientGroup.ker_mk'] at hx
-  exact ⟨⟨x, hx⟩, rfl⟩
-
 /-- A finite `p`-group is solvable. -/
 public theorem isSolvable_of_isPGroup
     {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (h : IsPGroup p G) : Group.IsSolvable G :=
   letI : Group.IsNilpotent G := IsPGroup.isNilpotent h
   inferInstance
-
-/-- The Fitting subgroup of a subgroup is nilpotent (as an ambient
-subgroup). -/
-public theorem fittingSubgroupOf_isNilpotent
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
-    Group.IsNilpotent (↥(fittingSubgroupOf H)) := by
-  change Group.IsNilpotent (↥((fittingSubgroup (↥H)).map H.subtype))
-  have : Group.IsNilpotent (fittingSubgroup (↥H)) := by infer_instance
-  exact Group.nilpotent_of_mulEquiv
-    (Subgroup.equivMapOfInjective (fittingSubgroup (↥H)) H.subtype H.subtype_injective)
 
 /-- `O^p(P) ≤ K` whenever `P` is a Sylow `p`-subgroup and `K ◁ G` has
 `p`-power index. -/
@@ -154,22 +134,6 @@ public theorem pResidualOf_sylow_le_pResidualOf_top
   exact Subgroup.mem_map.mpr ⟨xTop, hxSInf, rfl⟩
 
 /-! ## The Bender `F*`-centralizer fact -/
-
-/-- The classical Bender fact (proved in `Bender1970_18`):
-`C_G(F*(G)) ⊓ F*(G) ≤ F(G)`.  The paper route for Lemma 2.7 uses this
-together with `E(M) = 1` and the D-group classification; the full
-`C_G(F(M)) ≤ F(M)` plus `IsSolvable M` step is a separate gap that needs
-the minimal-counterexample context (see the task card).  The previous
-registered bridge `isSolvable_of_DGroup_of_componentLayer_eq_bot` was
-DELETED: the statement is false in general (`F* = F` does not imply
-solvable; e.g. a faithful semidirect product `F₅³ ⋊ A₅` has dihedral
-Sylow-2, trivial layer, `F* = F`, and is not solvable). -/
-public theorem centralizer_generalizedFitting_intersection_le_fittingSubgroup
-    {G : Type u} [Group G] [Finite G] :
-    let X := generalizedFittingSubgroupOf (⊤ : Subgroup G)
-    let C := Subgroup.centralizer (X : Set G)
-    C ⊓ X ≤ fittingSubgroupOf (⊤ : Subgroup G) :=
-  centralizer_generalizedFitting_intersection_le_fittingSubgroupOf (G := G)
 
 /-! ## Normal subgroups of order divisible by four -/
 
@@ -346,106 +310,6 @@ public theorem t_mem_M_of_centralizerStructure
   have htNX : c.t ∈ Subgroup.normalizer (X : Set G) :=
     (Subgroup.centralizer_le_normalizer (X : Set G)) htCX
   exact hNXleM htNX
-
-public theorem unique_involution_of_cyclic_two_group {A : Type*} [Group A] [Finite A]
-    (hcyc : IsCyclic A) {m : ℕ} (hm : 1 ≤ m)
-    (hcard : Nat.card A = 2 ^ m) :
-    ∀ x y : A, x ≠ 1 → x ^ 2 = 1 → y ≠ 1 → y ^ 2 = 1 → x = y := by
-  classical
-  let : IsCyclic A := hcyc
-  rcases IsCyclic.exists_monoid_generator (α := A) with ⟨g, hg⟩
-  have hord : orderOf g = 2 ^ m := by
-    rw [← hcard]
-    apply orderOf_eq_card_of_forall_mem_zpowers
-    intro x
-    rcases hg x with ⟨k, rfl⟩
-    exact ⟨k, zpow_natCast g k⟩
-  have hmm : m - 1 + 1 = m := Nat.sub_add_cancel hm
-  have h2m : 2 * 2 ^ (m - 1) = 2 ^ m := by
-    calc
-      2 * 2 ^ (m - 1) = 2 ^ (m - 1) * 2 := by rw [Nat.mul_comm]
-      _ = 2 ^ (m - 1 + 1) := by exact (pow_succ 2 (m - 1)).symm
-      _ = 2 ^ m := by rw [hmm]
-  have hgpow : g ^ (2 ^ m) = 1 := by
-    exact (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 ^ m)).1 (by simp [hord])
-  have h2h : (g ^ (2 ^ (m - 1))) ^ 2 = 1 := by
-    calc
-      (g ^ (2 ^ (m - 1))) ^ 2 = g ^ (2 ^ (m - 1) * 2) := by
-        exact (pow_mul g (2 ^ (m - 1)) 2).symm
-      _ = g ^ (2 * 2 ^ (m - 1)) := by rw [Nat.mul_comm]
-      _ = g ^ (2 ^ m) := by rw [h2m]
-      _ = 1 := hgpow
-  have h_pow_odd : ∀ k : ℕ, (g ^ (2 ^ (m - 1))) ^ (2 * k + 1) = g ^ (2 ^ (m - 1)) := by
-    intro k
-    calc
-      (g ^ (2 ^ (m - 1))) ^ (2 * k + 1) =
-          (g ^ (2 ^ (m - 1))) ^ (2 * k) * g ^ (2 ^ (m - 1)) := by
-        exact pow_succ (g ^ (2 ^ (m - 1))) (2 * k)
-      _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k * g ^ (2 ^ (m - 1)) := by
-        exact congrArg (fun z : A => z * g ^ (2 ^ (m - 1)))
-          (pow_mul (g ^ (2 ^ (m - 1))) 2 k)
-      _ = 1 ^ k * g ^ (2 ^ (m - 1)) := by rw [h2h]
-      _ = g ^ (2 ^ (m - 1)) := by simp
-  intro x y hx1 hx2 hy1 hy2
-  rcases hg x with ⟨a, rfl⟩
-  rcases hg y with ⟨b, rfl⟩
-  have hxa : orderOf g ∣ 2 * a := by
-    apply (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 * a)).2
-    simpa [pow_mul, Nat.mul_comm] using hx2
-  have hya : orderOf g ∣ 2 * b := by
-    apply (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 * b)).2
-    simpa [pow_mul, Nat.mul_comm] using hy2
-  have hdiv_a : 2 ^ (m - 1) ∣ a := by
-    rw [hord] at hxa
-    rw [← h2m] at hxa
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hxa
-  have hdiv_b : 2 ^ (m - 1) ∣ b := by
-    rw [hord] at hya
-    rw [← h2m] at hya
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hya
-  rcases hdiv_a with ⟨a', rfl⟩
-  rcases hdiv_b with ⟨b', rfl⟩
-  have hx_ne : (g ^ (2 ^ (m - 1))) ^ a' ≠ 1 := by
-    simpa [pow_mul] using hx1
-  have hy_ne : (g ^ (2 ^ (m - 1))) ^ b' ≠ 1 := by
-    simpa [pow_mul] using hy1
-  have hodd_a : Odd a' := by
-    rcases Nat.even_or_odd a' with he | ho
-    · exfalso
-      rcases he with ⟨k, rfl⟩
-      have hkk : (g ^ (2 ^ (m - 1))) ^ (k + k) = 1 := by
-        calc
-          (g ^ (2 ^ (m - 1))) ^ (k + k) = (g ^ (2 ^ (m - 1))) ^ (2 * k) := by
-            rw [Nat.two_mul]
-          _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k := by
-            exact pow_mul (g ^ (2 ^ (m - 1))) 2 k
-          _ = 1 ^ k := by rw [h2h]
-          _ = 1 := by simp
-      exact hx_ne hkk
-    · exact ho
-  have hodd_b : Odd b' := by
-    rcases Nat.even_or_odd b' with he | ho
-    · exfalso
-      rcases he with ⟨k, rfl⟩
-      have hkk : (g ^ (2 ^ (m - 1))) ^ (k + k) = 1 := by
-        calc
-          (g ^ (2 ^ (m - 1))) ^ (k + k) = (g ^ (2 ^ (m - 1))) ^ (2 * k) := by
-            rw [Nat.two_mul]
-          _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k := by
-            exact pow_mul (g ^ (2 ^ (m - 1))) 2 k
-          _ = 1 ^ k := by rw [h2h]
-          _ = 1 := by simp
-      exact hy_ne hkk
-    · exact ho
-  rcases hodd_a with ⟨ka, rfl⟩
-  rcases hodd_b with ⟨kb, rfl⟩
-  calc
-    g ^ (2 ^ (m - 1) * (2 * ka + 1)) = (g ^ (2 ^ (m - 1))) ^ (2 * ka + 1) := by
-      exact pow_mul g (2 ^ (m - 1)) (2 * ka + 1)
-    _ = g ^ (2 ^ (m - 1)) := h_pow_odd ka
-    _ = (g ^ (2 ^ (m - 1))) ^ (2 * kb + 1) := (h_pow_odd kb).symm
-    _ = g ^ (2 ^ (m - 1) * (2 * kb + 1)) := by
-      exact (pow_mul g (2 ^ (m - 1)) (2 * kb + 1)).symm
 
 /-- Every subgroup of `DihedralGroup (2 ^ m)` of order at least `4` contains
 the central rotation `r (2 ^ (m - 1))`. -/
@@ -1427,105 +1291,6 @@ returned as an exact gap in the task card.
 
 /-! ## Bender 1.1(iv) transfer (with coprimality) -/
 
-/-- Bender's coprime-action transfer 1.1(iv), normal case: if the `p`-group
-`P` acts on the `p'`-group `K` (here: coprime orders plus solvability of
-`K`), centralizes a normal subgroup `K₁ ⊴ K`, and `C_K(K₁) ≤ K₁`, then
-`P` centralizes `K`.
-
-Proof (no Fitting subgroup needed): the three-subgroups lemma gives
-`[K,P] ≤ K ⊓ C_G(K₁) ≤ K₁`, hence `P` centralizes `[K,P]`, i.e.
-`commutatorAction₂ = ⊥`; the coprime-action identity
-`[K,P] = [K,P,P]` (`commutatorAction₂_eq_commutatorAction_of_coprime`)
-then forces `[K,P] = ⊥`.
-
-The statement without coprimality is false (in `S₃`, `K = K₁ = C₃`,
-`P = K₁`), and coprimality of orders alone without the action being a
-`p`-group on a `p'`-group is also insufficient: `P = C₃` acting unipotently
-on `K = C₃²` has `[K,P] = C_K(P) ≠ 1` while `[K,P,P] = 1`.  Hence the
-hypotheses `Nat.Coprime (Nat.card P) (Nat.card K)` and `IsSolvable K` are
-kept (drift recorded in the task card; the applications have `K = O₂'(N)`
-of odd order, solvable by Feit--Thompson). -/
-public theorem centralizes_of_normal_selfCentralizing_coprime
-    {G : Type u} [Group G] [Finite G]
-    (P K K₁ : Subgroup G)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G))
-    (hK1_le_K : K₁ ≤ K)
-    (hK1N : (K₁.subgroupOf K).Normal)
-    (hPK₁ : P ≤ Subgroup.centralizer (K₁ : Set G))
-    (hself : K ⊓ Subgroup.centralizer (K₁ : Set G) ≤ K₁)
-    (hcop : Nat.Coprime (Nat.card P) (Nat.card K))
-    (hsolv : Group.IsSolvable K) :
-    P ≤ Subgroup.centralizer (K : Set G) := by
-  classical
-  have h1 : ⁅⁅P, K₁⁆, K⁆ = ⊥ := by
-    have hPK1_bot : ⁅P, K₁⁆ = ⊥ :=
-      (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hPK₁
-    simp [hPK1_bot]
-  have hK1K_le : ⁅K₁, K⁆ ≤ K₁ := by
-    exact (Subgroup.le_normalizer_iff_commutator_le_left (H := K) (K := K₁)).1
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hK1_le_K).1 hK1N)
-  have hK1P_bot : ⁅K₁, P⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm]
-    exact (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hPK₁
-  have h2 : ⁅⁅K₁, K⁆, P⁆ = ⊥ := by
-    apply le_bot_iff.mp
-    exact (Subgroup.commutator_mono hK1K_le le_rfl).trans (by simp [hK1P_bot])
-  have hKPK1_bot : ⁅⁅K, P⁆, K₁⁆ = ⊥ :=
-    Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := K) (H₂ := P) (H₃ := K₁) h1 h2
-  have hKP_le_K : ⁅K, P⁆ ≤ K := (Subgroup.le_normalizer_iff_commutator_le_left).1 hPK
-  have hKP_cent : ⁅K, P⁆ ≤ Subgroup.centralizer (K₁ : Set G) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hKPK1_bot
-  have hKP_le_K1 : ⁅K, P⁆ ≤ K₁ := (le_inf hKP_le_K hKP_cent).trans hself
-  have hKPP_bot : ⁅⁅K, P⁆, P⁆ = ⊥ := by
-    apply le_bot_iff.mp
-    exact (Subgroup.commutator_mono hKP_le_K1 le_rfl).trans (by simp [hK1P_bot])
-  let : P.Normalizes K := ⟨hPK⟩
-  let : MulDistribMulAction (↥P) (↥K) :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer P K hPK
-  let C : Subgroup (↥K) := commutatorAction (A := ↥P) (G := ↥K)
-  have hCmap : C.map K.subtype = ⁅K, P⁆ := by
-    simpa [C] using (commutatorAction_subgroup_conj_map_eq_commutator K P hPK)
-  have hcomm₂_map_le :
-      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype ≤ ⁅⁅K, P⁆, P⁆ := by
-    let S : Set (↥K) := {x : ↥K | ∃ a : ↥P, ∃ g : ↥K, g ∈ C ∧ x = g⁻¹ * (a • g)}
-    calc
-      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype = (Subgroup.closure S).map K.subtype := by
-        rfl
-      _ = Subgroup.closure (K.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := K.subtype) S)
-      _ ≤ ⁅⁅K, P⁆, P⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅K, P⁆, P⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, g, hgC, rfl⟩
-        have hgKP : (g : G) ∈ ⁅K, P⁆ := by
-          rw [← hCmap]
-          exact Subgroup.mem_map_of_mem K.subtype hgC
-        have hgen : ⁅((g : ↥K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, P⁆, P⁆ :=
-          Subgroup.commutator_mem_commutator (H₁ := ⁅K, P⁆) (H₂ := P)
-            (Subgroup.inv_mem (H := ⁅K, P⁆) hgKP) a.2
-        simpa [commutatorElement_def,
-          Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, mul_assoc] using hgen
-  have hcomm₂_bot : commutatorAction₂ (A := ↥P) (G := ↥K) = ⊥ := by
-    apply (Subgroup.map_eq_bot_iff_of_injective
-      (H := commutatorAction₂ (A := ↥P) (G := ↥K)) (f := K.subtype) K.subtype_injective).1
-    exact le_antisymm (hcomm₂_map_le.trans (by simp [hKPP_bot])) bot_le
-  have htriv : ActsTrivially (A := ↥P) (G := ↥K) :=
-    actsTrivially_of_commutatorAction₂_eq_bot_of_solvable_coprime
-      (G := ↥K) (A := ↥P) hsolv hcop hcomm₂_bot
-  intro p hp
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  let a : ↥P := ⟨p, hp⟩
-  let kK : ↥K := ⟨k, hk⟩
-  have htrivK : a • kK = kK := htriv a kK
-  have hsmulK : ↑(a • kK) = p * k * p⁻¹ := by
-    simp [a, kK]
-  have hconj : p * k * p⁻¹ = k :=
-    hsmulK.trans (congrArg Subtype.val htrivK)
-  calc
-    k * p = (p * k * p⁻¹) * p := by rw [hconj]
-    _ = p * k := by group
-
 public theorem centralizes_of_subnormal_selfCentralizing_coprime
     {G : Type u} [Group G] [Finite G]
     (P K K₁ : Subgroup G)
@@ -1571,7 +1336,7 @@ public theorem centralizes_of_subnormal_selfCentralizing_coprime
                 _ = y⁻¹ * (h : G) * y := by rw [← hx']; rw [Subgroup.subtype_apply]
                 _ = (((⟨y, hy⟩ : ↥K')⁻¹ * h * (⟨y, hy⟩ : ↥K') : ↥K') : G) := by rfl
             exact Subgroup.mem_map.mpr ⟨⟨y, hy⟩⁻¹ * h * ⟨y, hy⟩, hh', hxeq.symm⟩
-        exact centralizes_of_normal_selfCentralizing_coprime P K' (H'.map K'.subtype)
+        exact centralizes_of_normal_selfCentralizing_coprime_local P K' (H'.map K'.subtype)
           hPK' hmap_le hNnorm hPH hself' hcop' hsolv'
       · let H₀ : Subgroup (↥K') := H'
         let N0 : Subgroup (↥K') := Subgroup.normalClosure (H' : Set (↥K'))
@@ -1808,7 +1573,7 @@ public theorem centralizes_of_subnormal_selfCentralizing_coprime
             (Subgroup.centralizer_le (show (H'.map K'.subtype : Set G) ⊆ (N : Set G) from
               hHmap_le_N)) hxCent
           exact hHmap_le_N (hself' ⟨hxK', hxCentH⟩)
-        exact centralizes_of_normal_selfCentralizing_coprime P K' N
+        exact centralizes_of_normal_selfCentralizing_coprime_local P K' N
           hPK' hN_le_K' hN_normal hPKN_concl hselfN hcop' hsolv'
   exact hmain (Nat.card (↥K)) K rfl hPK (K₁.subgroupOf K) hsub
     (by rw [Subgroup.map_subgroupOf_eq_of_le hK1_le_K]; exact hPK₁)
@@ -1996,7 +1761,7 @@ public theorem odd_order_subgroup_le_U_of_H_eq_SU
   have hX2 : IsPGroup 2 ↥(X'.map q) := IsPGroup.to_subgroup hf (X'.map q)
   have hcopX' : Nat.Coprime 2 (Nat.card ↥(X'.map q)) := by
     have hdvd : Nat.card ↥(X'.map q) ∣ Nat.card X := by
-      exact (Subgroup.card_map_dvd X' q).trans (by rw [natCard_subgroupOf_eq X c.H hXH])
+      exact (Subgroup.card_map_dvd X' q).trans (by rw [rankThree_card_subgroupOf_eq X c.H hXH])
     exact Nat.Coprime.of_dvd_right hdvd hXodd
   have hX'map_bot : X'.map q = ⊥ :=
     section8_eq_bot_of_isPGroup_of_coprime (H := X'.map q) hX2 hcopX'

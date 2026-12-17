@@ -34,7 +34,8 @@ theorem ggRC_monomial_refl_shape {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {V : 
   have hcoeff_key : ∀ i, (if σ (σ i) = i then c i * c (σ i) else 0) = 1 := by
     intro i
     have h := congrArg (fun v => b.repr v i) (key i)
-    simpa [map_smul, Module.Basis.repr_self_apply, smul_eq_mul, Finsupp.single_apply] using h
+    simpa [map_smul, Module.Basis.repr_self_apply, smul_eq_mul, Finsupp.single_apply, eq_comm]
+      using h
   have hσ2 : ∀ i, σ (σ i) = i := by
     intro i
     by_cases hii : σ (σ i) = i
@@ -81,7 +82,7 @@ theorem ggRC_monomial_refl_shape {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {V : 
         c m • Finsupp.single (σ m) (1 : ZMod p) - Finsupp.single m 1 := by
       simp only [hu m, map_sub, map_smul, Module.Basis.repr_self]
     rw [hrepr]
-    simp [Finsupp.single_apply, smul_eq_mul]
+    simp [Finsupp.single_apply, smul_eq_mul, eq_comm]
   have hrel_of : ∀ (m t : Fin n) (a : ZMod p), a • u k = u m →
       b.repr (u m) t = a * b.repr (u k) t := by
     intro m t a ha

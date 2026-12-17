@@ -194,7 +194,7 @@ theorem Conf.rho_conj_commute (hy : Hyp S g) (hCE : CentralExtInput.{u_G}) {ℓ 
     (hℓ : ℓ ∈ Nbar S g t) :
     ℓ * S.ρ ⟨h' * S.z * h'⁻¹, K.conj_mem_M hh' hy⟩ =
       S.ρ ⟨h' * S.z * h'⁻¹, K.conj_mem_M hh' hy⟩ * ℓ := by
-  obtain ⟨x0, hx0, rfl⟩ := (S4.mem_Lbar S).mp (K.timmesfeld_11_5 hy hCE hℓ)
+  obtain ⟨x0, hx0, rfl⟩ := (Setting.mem_Lbar_iff S).mp (K.timmesfeld_11_5 hy hCE hℓ)
   have hc : Commute (S.z * h' * S.z⁻¹ * h'⁻¹) x0 :=
     K.dual_commutator_commute_of_mem hy hh' (mem_inf.mpr ⟨(mem_inf.mp hx0).1, x0.2⟩)
   have hz : Commute S.z (x0 : G) := (S.z_comm x0.2).symm

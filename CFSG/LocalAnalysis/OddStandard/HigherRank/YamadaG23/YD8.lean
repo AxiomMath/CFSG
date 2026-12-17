@@ -174,7 +174,7 @@ private theorem d8_subset_Q_or_Q' {C : Subgroup G} {t d : G} (hC : C = closure {
   by_contra h
   push Not at h
   obtain ⟨hnotQ, hnotQ'⟩ := h
-  rw [IsConcreteLE.not_le_iff_exists] at hnotQ hnotQ'
+  rw [not_le_iff_exists_mem_notMem] at hnotQ hnotQ'
   obtain ⟨w, hwE, hwQ⟩ := hnotQ
   obtain ⟨v, hvE, hvQ'⟩ := hnotQ'
   have hw2 : w ^ 2 = 1 := hE2.2 w hwE

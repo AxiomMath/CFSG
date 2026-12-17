@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back112Kfacts
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma15a
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,23 +10,10 @@ namespace CFSG.GH74.GLS.C3.Layer1.Bk
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GorensteinWalter
 
-theorem subsingleton_ringEquiv_of_card_prime {F : Type} [Field F] [Finite F] {p : ℕ}
-    [Fact p.Prime] (h : Nat.card F = p) : Subsingleton (F ≃+* F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hc : Fintype.card F = p := by rw [← Nat.card_eq_fintype_card]; exact h
-  let eK : ZMod p ≃+* F := ZMod.ringEquivOfPrime F (Fact.out) hc
-  refine ⟨fun σ τ => ?_⟩
-  have h1 : σ.toRingHom.comp eK.toRingHom = τ.toRingHom.comp eK.toRingHom :=
-    RingHom.ext_zmod _ _
-  ext a
-  obtain ⟨n, rfl⟩ := eK.surjective a
-  have := congrArg (fun f : ZMod p →+* F => f n) h1
-  simpa using this
-
 theorem mem_innDiagSub_of_card_prime {F : Type} [Field F] [Finite F] {K : Type} [Group K]
     (e : K ≃* L2 F) {p : ℕ} [Fact p.Prime] (h : Nat.card F = p) (ρ : MulAut K) :
     ρ ∈ innDiagSub e := by
-  have : Subsingleton (F ≃+* F) := subsingleton_ringEquiv_of_card_prime h
+  have : Subsingleton (F ≃+* F) := Quasithin.Background.Harris.KFact2d.subsingleton_ringEquiv_of_card h
   have hbot : fieldAutSub e = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 ?_
     rintro _ ⟨σ, rfl⟩
@@ -56,12 +44,6 @@ theorem two_mul_card_of_hasL2Model_eq {H : Type} [Group H] {q : ℕ} (hq : Odd q
 theorem card_eq_of_hasL2Model_seven {H : Type} [Group H] (h : HasL2Model H (fun r => r = 7)) :
     Nat.card H = 168 := by
   have := two_mul_card_of_hasL2Model_eq (by decide : Odd 7) h
-  norm_num at this
-  omega
-
-theorem card_eq_of_hasL2Model_five {H : Type} [Group H] (h : HasL2Model H (fun r => r = 5)) :
-    Nat.card H = 60 := by
-  have := two_mul_card_of_hasL2Model_eq (by decide : Odd 5) h
   norm_num at this
   omega
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16FourPlane
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Outer
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Four
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -23,7 +25,7 @@ theorem inf_center_le_commutator (c : L34Cover A) (hA : commutator A = ⊤) (T :
     (T : Subgroup A) ⊓ center A ≤ ⁅(T : Subgroup A), M⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set p := QuotientGroup.mk' N with hpdef
   obtain ⟨π', hsurj', hker', hTb⟩ := exists_std_cover c T
   have hCZ' : π'.ker ≤ center (A ⧸ N) := hker' ▸ c.ker_le_center
@@ -163,7 +165,7 @@ theorem exists_subgroup_offPoints (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
       Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>
         hE z (hsupE a ha b hb hz) y (hsupE c hc d hd hy))
     have hcard4 : 4 ≤ Nat.card ↥((a ⊔ b) ⊓ (c ⊔ d)) := by
-      have h := card_sup_mul_card_inf hN
+      have h := card_sup_mul_card_inf_ch62 hN
       rw [hsup16 a ha b hb hab, hsup16 c hc d hd hcd] at h
       have h1 : Nat.card ↥(a ⊔ b ⊔ (c ⊔ d)) ≤ 64 :=
         hE64 ▸ Subgroup.card_le_of_le (sup_le (hsupE a ha b hb) (hsupE c hc d hd))
@@ -328,7 +330,7 @@ theorem exists_subgroup_offPoints (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
       Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>
         hE z (hsupE c₁ hc₁ d₁ hd₁ hz) y (hsupE c₂ hc₂ d₂ hd₂ hy))
     have h64 : Nat.card ↥((c₁ ⊔ d₁) ⊔ (c₂ ⊔ d₂)) = 64 := by
-      have h := card_sup_mul_card_inf hN
+      have h := card_sup_mul_card_inf_ch62 hN
       rw [hint, hsup16 c₁ hc₁ d₁ hd₁ hcd₁, hsup16 c₂ hc₂ d₂ hd₂ hcd₂, hcard Q hQ] at h
       omega
     have hsup : Q ⊔ (Z₁ ⊔ Z₂) = (c₁ ⊔ d₁) ⊔ (c₂ ⊔ d₂) := by
@@ -341,7 +343,7 @@ theorem exists_subgroup_offPoints (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     have hN' : Z₁ ⊔ Z₂ ≤ normalizer (Q : Set G) := fun y hy =>
       Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>
         hE z (hle Q hQ hz) y (sup_le hZ₁E hZ₂E hy))
-    have h := card_sup_mul_card_inf hN'
+    have h := card_sup_mul_card_inf_ch62 hN'
     rw [hsup, h64, hcard Q hQ, hZ16] at h
     have h1 : Nat.card ↥(Q ⊓ (Z₁ ⊔ Z₂)) = 1 := by omega
     exact Subgroup.card_eq_one.mp h1
@@ -372,7 +374,7 @@ theorem le_sup_of_inf_ne_bot {d : L34E16Cert}
     (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A)) {P Q : Subgroup G}
     (hP : P ∈ pointsIn R E) (hQ : Q ∈ pointsIn R E) (hQR : Q ≠ R) (hPQ : P ⊓ (R ⊔ Q) ≠ ⊥) :
     P ≤ R ⊔ Q := by
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   by_cases hPR : P = R
@@ -387,7 +389,7 @@ theorem le_sup_of_inf_ne_bot {d : L34E16Cert}
     apply hPQ
     have hle := inf_rightConjugate_le h11 hF hL ha hb hab
     rw [haQ, hbP] at hle
-    have h1 : P ⊓ (R ⊔ Q) ≤ R ⊓ P := fun x hx => ⟨hle ⟨hx.2, mem_sup_right hx.1⟩, hx.1⟩
+    have h1 : P ⊓ (R ⊔ Q) ≤ R ⊓ P := fun x hx => ⟨hle ⟨hx.2, Subgroup.mem_sup_right hx.1⟩, hx.1⟩
     rw [inf_eq_bot_of_mem_pointsIn hKte hF.sylowR hcommE (self_mem_pointsIn hF.R_le_E) hP
       (Ne.symm hPR)] at h1
     exact le_bot_iff.mp h1
@@ -398,7 +400,7 @@ theorem exists_offPoints_of_card_four {d : L34E16Cert}
     (h4 : Nat.card (pointsIn R (E ⊓ F)) = 4) :
     ∃ K : Subgroup G, Nat.card K = 16 ∧
       ∀ e : G, e ∈ K ↔ e ∈ E ∧ ∀ Q ∈ pointsIn R E, e ∈ Q → e = 1 := by
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hplane := isAffinePlane_points_of_card_four hE16 h11 hF hL h4
@@ -439,7 +441,7 @@ theorem exists_offPoints_of_card_four {d : L34E16Cert}
     have hP' : rightConjugate P (n : G)⁻¹ ∈ pointsIn R E :=
       rightConjugate_mem_pointsIn hP ((normalizer (E : Set G)).inv_mem n.2)
     have hsup : rightConjugate (a ⊔ b) (n : G)⁻¹ = R ⊔ rightConjugate R g := by
-      rw [rightConjugate_sup', hna', hnb']
+      rw [rightConjugate_sup, hna', hnb']
     have hne : rightConjugate P (n : G)⁻¹ ⊓ (R ⊔ rightConjugate R g) ≠ ⊥ := by
       rw [← hsup, ← AschbacherTheorem3.rightConjugate_inf]
       intro h
@@ -502,7 +504,7 @@ theorem card_pointsIn_inf_ne_four {d : L34E16Cert}
     rw [Subgroup.commutator_le]
     intro t ht e he
     have he' : e ∈ K ⊔ R := hKRE ▸ he.1
-    obtain ⟨k, hk, r, hr, rfl⟩ := exists_mul_of_mem_sup hcommE hKE hF.R_le_E he'
+    obtain ⟨k, hk, r, hr, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hcommE hKE hF.R_le_E he'
     have htr : t * r = r * t := (mem_centralizer_iff.mp (hRA hr) t (hT.le ht))
     rw [commutatorElement_def]
     have hrt : r * t⁻¹ = t⁻¹ * r := by
@@ -528,14 +530,14 @@ theorem card_pointsIn_inf_ne_four {d : L34E16Cert}
     obtain ⟨y, hy, hyz⟩ := hzT
     rwa [show y = ⟨z, hzA⟩ from Subtype.ext hyz] at hy
   have hMT : (E ⊓ A).subgroupOf A ≤ T' := fun x hx => by
-    have : (x : G) ∈ T := ⟨mem_sup_left (mem_subgroupOf.mp hx).1, x.2⟩
+    have : (x : G) ∈ T := ⟨Subgroup.mem_sup_left (mem_subgroupOf.mp hx).1, x.2⟩
     rw [← hT'] at this
     obtain ⟨y, hy, hyx⟩ := this
     rwa [show y = x from Subtype.ext hyx] at hy
   have hcardM : Nat.card ((E ⊓ A).subgroupOf A) = 16 * Nat.card c.π.ker := by
     rw [← hcardEA]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  have hzc := inf_center_le_commutator c hstd.1.1 T' hMT (isElemAbelian_subgroupOf hEAe A) hcardM
+  have hzc := inf_center_le_commutator c hstd.1.1 T' hMT (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hEAe A) hcardM
     hzT'
   have hzc' : z ∈ ⁅T, E ⊓ A⁆ := by
     have h1 : A.subtype ⟨z, hzA⟩ ∈ ⁅(T' : Subgroup ↥A), (E ⊓ A).subgroupOf A⁆.map A.subtype :=

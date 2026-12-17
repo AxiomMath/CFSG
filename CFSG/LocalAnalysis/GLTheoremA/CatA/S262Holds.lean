@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodE8
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodTwE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LiePL
 public import CFSG.HardMathSupport.Solomon.Coordinator.I713
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 

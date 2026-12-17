@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c9Two
 public import CFSG.Quasithin.EmptyFaithful.SBd9Sym
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -55,12 +58,12 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     exact hk
   have hperf : Group.IsPerfect ↥L := c.c33.quasisimple.1
   have hZ1 : centerOf L = ⊥ := by
-    have h0 := CFSG.Quasithin.R3c3.center_eq_bot_of_simple_perfect hLs hperf
+    have h0 := w183_center_eq_bot_of_simple_perfect hLs hperf
     rw [eq_bot_iff]
     intro x hx
     have hxL : x ∈ L := hx.1
     have : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L :=
-      SBc2.mem_centerOf_iff_center.mp hx
+      C35Pf.mem_centerOf_iff.mp hx
     rw [h0] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subgroup.mem_bot.mp this))
   set YL : Subgroup G := oTwoUpper (Yp ⊓ L) with hYLdef
@@ -197,7 +200,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
       have h1 : Sgp153 T V₁ ≤
           Subgroup.normalizer ((Yp ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
         fun s hs => Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨hSYp hs, B2F.le_normalizer_centralizer hSL hs⟩
+          ⟨hSYp hs, B6.le_normalizer_centralizer hSL hs⟩
       exact h1.trans (normalizer_le_normalizer_oTwoUpper _)
     have hV₁YC : V₁ ≤ Subgroup.normalizer (YC : Set G) := fun v hv => hSYC (hVS (hh.decomp.le₁ hv))
     have hV₂YC : V₂ ≤ Subgroup.normalizer (YC : Set G) := fun v hv => hSYC (hVS (hh.decomp.le₂ hv))
@@ -245,7 +248,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
       have h1 : Sgp153 T V₁ ≤
           Subgroup.normalizer ((Yp ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
         fun s hs => Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨hSYp hs, B2F.le_normalizer_centralizer hSL hs⟩
+          ⟨hSYp hs, B6.le_normalizer_centralizer hSL hs⟩
       exact h1.trans (normalizer_le_normalizer_oTwoUpper _)
     have hVYC₂ : V₂ ≤ Subgroup.normalizer (YC : Set G) := fun v hv =>
       hSYC (hVS (hh.decomp.le₂ hv))
@@ -274,7 +277,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
         have hy' : y ∈ ((YL ⊔ YC : Subgroup G) : Set G) := by
           rw [← hY]
           exact hy
-        rw [Subgroup.coe_mul_of_left_le_normalizer_right YL YC (le_normalizer_of_commute' hcomm)]
+        rw [Subgroup.coe_mul_of_left_le_normalizer_right YL YC (CFSG.q_normalizes_of_comm hcomm)]
           at hy'
         obtain ⟨a, ha, b, hb, rfl⟩ := hy'
         calc a * b * v = a * (b * v) := by group
@@ -299,7 +302,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     have hKn : (K.subgroupOf YL).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKYL).mpr fun x hx =>
         Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨Subgroup.le_normalizer hx, B2F.le_normalizer_centralizer hYLVN hx⟩
+          ⟨Subgroup.le_normalizer hx, B6.le_normalizer_centralizer hYLVN hx⟩
     have hK3 : ¬ 3 ∣ Nat.card ↥K := by
       intro h3
       apply hYLV
@@ -326,7 +329,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
       have hxmem : x ∈ ((YL ⊔ YC : Subgroup G) : Set G) := by
         rw [← hY]
         exact hxYp
-      rw [Subgroup.coe_mul_of_left_le_normalizer_right YL YC (le_normalizer_of_commute' hcomm)]
+      rw [Subgroup.coe_mul_of_left_le_normalizer_right YL YC (CFSG.q_normalizes_of_comm hcomm)]
         at hxmem
       obtain ⟨a, ha, b, hb, rfl⟩ := hxmem
       have hbC : b ∈ Subgroup.centralizer (VZ T M : Set G) := by
@@ -376,7 +379,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     have hWeq : W = YC := le_antisymm hWYC hYCW
     have hYK : Y153 Mc M ≤ Subgroup.normalizer (K₁ : Set G) := fun g hg =>
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hY₁ hg⟩
+        ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hY₁ hg⟩
     have hYYp : Y153 Mc M ≤ Subgroup.normalizer (Yp : Set G) := by
       rw [hYp2]
       exact hYK.trans (normalizer_le_normalizer_oTwoUpper K₁)
@@ -384,7 +387,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     have hYK₃ : Y153 Mc M ≤
         Subgroup.normalizer ((Yp ⊓ Subgroup.centralizer (VZ T M : Set G) : Subgroup G) : Set G) :=
       fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hYYp hg, B2F.le_normalizer_centralizer hYV hg⟩
+        ⟨hYYp hg, B6.le_normalizer_centralizer hYV hg⟩
     have hYW : Y153 Mc M ≤ Subgroup.normalizer (W : Set G) :=
       hYK₃.trans (normalizer_le_normalizer_oTwoUpper _)
     have hSW : Sgp153 T V₁ ≤ Subgroup.normalizer (W : Set G) := by
@@ -393,7 +396,7 @@ theorem u34_structure (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
       have h1 : Sgp153 T V₁ ≤
           Subgroup.normalizer ((Yp ⊓ Subgroup.centralizer (VZ T M : Set G) : Subgroup G) : Set G) :=
         fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨hSYp hg, B2F.le_normalizer_centralizer hSV hg⟩
+          ⟨hSYp hg, B6.le_normalizer_centralizer hSV hg⟩
       exact h1.trans (normalizer_le_normalizer_oTwoUpper _)
     have hchar : CharTwo W := by
       obtain ⟨S', hS'⟩ := hh.hyp.qtfe.exists_sylow
@@ -455,12 +458,12 @@ theorem u34_borel (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
   have hYpM : Yp ≤ M := hh.Yp_le_Y153.trans (Y153_le Mc M)
   have hperf : Group.IsPerfect ↥L := c.c33.quasisimple.1
   have hZ1 : centerOf L = ⊥ := by
-    have h0 := CFSG.Quasithin.R3c3.center_eq_bot_of_simple_perfect hLs hperf
+    have h0 := w183_center_eq_bot_of_simple_perfect hLs hperf
     rw [eq_bot_iff]
     intro x hx
     have hxL : x ∈ L := hx.1
     have : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L :=
-      SBc2.mem_centerOf_iff_center.mp hx
+      C35Pf.mem_centerOf_iff.mp hx
     rw [h0] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subgroup.mem_bot.mp this))
   set YL : Subgroup G := oTwoUpper (Yp ⊓ L) with hYLdef
@@ -491,7 +494,7 @@ theorem u34_borel (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
   have hXL : Yp ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G) := sup_le hYpN hSL
   have hBX : Yp ⊔ Sgp153 T V₁ ≤
       Subgroup.normalizer ((L ⊓ Subgroup.normalizer (Q : Set G) : Subgroup G) : Set G) :=
-    SBc2.le_normalizer_borel hXL hXQ
+    le_normalizer_borel hXL hXQ
   have hcentQ := bender_cent_le hBender hQsyl
   have hChar : CharTwo (L ⊓ Subgroup.normalizer (Q : Set G)) :=
     R3c8.charTwo_borel_of_cent hQsyl fun x hx hc => hcentQ x hx fun p hp => by
@@ -548,7 +551,7 @@ theorem input15340U34_of_rest (h113 : StageLemma14113) (hlist : Lemma115_3_List)
   rcases halt with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
   · exact kRest G T Mc M V₁ V₂ Yp I L t c hL0 hr hU hLs hY h3L h3C hE9 hnot hYY hB hBM hQV h1 h2 h3 h4
   ·
-    have hS := sgp153_swap c.hyp.hyp c.hyp.decomp
+    have hS := Hyp153.Sgp153_eq_inf_normalizer_V₂ c.hyp.hyp c.hyp.decomp
     have c' := ctxComp2_swap c hYY
     have hL0' : L = conjClosure L (Sgp153 T V₂) := by rw [hS]; exact hL0
     rw [← hS] at hB hBM hQV

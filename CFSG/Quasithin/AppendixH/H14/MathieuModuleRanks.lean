@@ -140,7 +140,7 @@ theorem rkIdx_fixV_involutions :
   rcases hd with rfl | rfl | rfl
   · refine ⟨?_, fun h => absurd h (by norm_num)⟩
     intro z hz hz2 hzc
-    obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+    obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' a b hab
     have hx22 : τ⁻¹ * z * τ ∈ M22g 0 1 := (mem_M22g_iff_conj hτ hτ0 hτ1 z).1 hz
     have hx2 : orderOf (τ⁻¹ * z * τ) = 2 := by rw [orderOf_conj_inv_mul τ z, hz2]
     obtain ⟨σ₀, hσ₀mem, hσ₀arr, hσ₀2⟩ := exists_m22Involution
@@ -186,7 +186,7 @@ theorem rkIdx_fixV_outer_involutions (a b : Fin 24) (hab : a ≠ b) (isCode : Bo
       ((∃ O : Finset (Fin 24), IsOctad O ∧ ¬ (a ∈ O ∧ b ∈ O) ∧ ∀ x, x ∈ O ↔ i x = x) →
         rkIdx (fixV (rImg ρ (Subgroup.zpowers i))) = 3) := by
   intro i hi hin hi2
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' a b hab
   have hx_plus : τ⁻¹ * i * τ ∈ mog22plus := (mem_M2ab_iff_conj hab hτ hτ0 hτ1 i).1 hi
   have hx_n22 : τ⁻¹ * i * τ ∉ mog22 :=
     fun hh => hin ((mem_M22g_iff_conj hτ hτ0 hτ1 i).2 hh)

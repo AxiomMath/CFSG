@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M3Co1Rho
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Three
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -26,7 +27,7 @@ section Card
 
 private theorem card_range : Nat.card rho.range = 27 := by
   have hd := Subgroup.card_range_dvd rho
-  rw [Co1T.card_Qg] at hd
+  rw [CertificateChecks.KernelCo1ThreeK.card_QgK] at hd
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd
   have hk3 : k ≤ 3 := by
     have h := card_rho_range_le
@@ -45,7 +46,7 @@ private theorem ker_rho : rho.ker = (ElemThree.E.subgroupOf GA).subgroupOf Co1T.
   refine Subgroup.eq_of_le_of_card_ge (fun x hx => MonoidHom.mem_ker.2 (rho_eq_one
     (Subgroup.mem_subgroupOf.1 (Subgroup.mem_subgroupOf.1 hx)))) ?_
   have h := Subgroup.card_ker_mul_card_range rho
-  rw [card_range, Co1T.card_Qg] at h
+  rw [card_range, CertificateChecks.KernelCo1ThreeK.card_QgK] at h
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe EG_le_Qg).toEquiv, card_EG]
   norm_num at h ⊢
   omega

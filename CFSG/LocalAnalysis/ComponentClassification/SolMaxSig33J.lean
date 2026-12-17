@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33I
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,17 +14,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
-
-theorem inf_pPrimeCore_le [Finite X] {J K : Subgroup X} (hKJ : K ≤ J) :
-    K ⊓ (pPrimeCore 2 ↥J).map J.subtype ≤ (pPrimeCore 2 ↥K).map K.subtype := by
-  refine le_pPrimeCore_map inf_le_left ?_ ?_
-  · intro g hg
-    exact inf_mem_normalizer' (le_normalizer hg) (le_normalizer_pPrimeCore (le_normalizer
-      (hKJ hg)))
-  · have h5 : Nat.card ↥(K ⊓ (pPrimeCore 2 ↥J).map J.subtype) ∣
-        Nat.card ↥((pPrimeCore 2 ↥J).map J.subtype) := card_dvd_of_le inf_le_right
-    rw [card_map_of_injective J.subtype_injective] at h5
-    exact Nat.Coprime.coprime_dvd_right h5 pPrimeCore_coprime_card
 
 theorem mem_coreActionKernel_of_le [Finite X] {J K : Subgroup X} (hKJ : K ≤ J) {u : X}
     (hu : u ∈ UnbalancedLayer.coreActionKernel J) (huK : u ∈ normalizer (K : Set X)) :
@@ -33,7 +26,7 @@ theorem mem_coreActionKernel_of_le [Finite X] {J K : Subgroup X} (hKJ : K ≤ J)
   have h2 : x⁻¹ * u⁻¹ * x * u ∈ K := by
     have h4 := mul_mem (inv_mem hx) h3
     simpa [mul_assoc] using h4
-  exact inf_pPrimeCore_le hKJ ⟨h2, h1⟩
+  exact GSThmB.inf_oddCore_le hKJ ⟨h2, h1⟩
 
 theorem mem_coreActionKernel_of_commute [Finite X] {J K : Subgroup X} {n : ℕ}
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)) (hKJ : K ≤ J) {g : X} (hg : g ∈ J)
@@ -63,7 +56,7 @@ theorem mem_coreActionKernel_of_commute [Finite X] {J K : Subgroup X} {n : ℕ}
         _ = 1 := by group
     rw [map_eq_one_iff _ θ.injective, QuotientGroup.eq_one_iff] at hz
     exact ⟨z, hz, rfl⟩
-  exact inf_pPrimeCore_le hKJ ⟨h2, hJ⟩
+  exact GSThmB.inf_oddCore_le hKJ ⟨h2, hJ⟩
 
 theorem exists_pump_data (hPump : Sol78.AlternatingPumpUpInput)
     (hN1 : TwoGroupAltCoverExclusion) [Finite X] [IsSimpleGroup X]
@@ -91,9 +84,9 @@ theorem exists_pump_data (hPump : Sol78.AlternatingPumpUpInput)
     rw [h, orderOf_one] at hc
     omega
   have hc2 : c * c = 1 := by rw [← sq, ← hc, pow_orderOf_eq_one]
-  have hCne : centralizer ({c} : Set X) ≠ ⊤ := centralizer_ne_top_of_ne_one hnab hc1
+  have hCne : centralizer ({c} : Set X) ≠ ⊤ := centralizer_ne_top hnab hc1
   have hK : SectionRank.IsKGroupCat ↥(centralizer ({c} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top hKP hCne
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hCne
   have hTY : Jc ≤ centralizer ({c} : Set X) ⊓ centralizer ({t} : Set X) := by
     rw [inf_comm]
     exact hJcC
@@ -109,11 +102,11 @@ theorem exists_pump_data (hPump : Sol78.AlternatingPumpUpInput)
     rintro r hr hr9 ⟨eM⟩
     have hT : zpowers c ≠ ⊥ := fun h => hc1 (zpowers_eq_bot.mp h)
     have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = centralizer ({c} : Set X) :=
-      centralizer_zpowers_eq' c
+      centralizer_zpowers' c
     have hMC' : M ≤ centralizer ((zpowers c : Subgroup X) : Set X) := by rw [hCc']; exact hMY
     have hMpc' : IsPComponent 2 (M.subgroupOf (centralizer ((zpowers c : Subgroup X) :
         Set X))) := by rw [hCc']; exact hMpc
-    have hZ := hN1 X hnab hKP hunb hnU (zpowers c) r M hT (isPGroup_zpowers_of_mul_self hc2) hr
+    have hZ := hN1 X hnab hKP hunb hnU (zpowers c) r M hT (isPGroup_two_zpowers_of_mul_self hc2) hr
       hr9 hMC' hMpc' ⟨eM⟩
     have eM' : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r) :=
       (QuotientGroup.quotientMulEquivOfEq hZ).symm.trans eM
@@ -125,19 +118,6 @@ theorem exists_pump_data (hPump : Sol78.AlternatingPumpUpInput)
   · omega
   · obtain ⟨hθ, hkn⟩ := hexact k hkodd hk heM
     exact ⟨M, k, hMY, hMpc, hJcM, hkodd, le_rfl, hkn, hθ, Or.inl rfl⟩
-
-theorem map_conj_map_conj_of_mul_self {t : X} (htt : t * t = 1) (M : Subgroup X) :
-    (M.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = M := by
-  rw [Subgroup.map_map]
-  have h1 : (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom = MonoidHom.id X := by
-    ext z
-    simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-      MulAut.conj_apply, MonoidHom.id_apply]
-    have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-    rw [htinv]
-    calc t * (t * z * t) * t = (t * t) * z * (t * t) := by group
-      _ = z := by rw [htt]; group
-  rw [h1, Subgroup.map_id]
 
 theorem pump_data_conj [Finite X] {c t : X} (htt : t * t = 1)
     (htc : t ∈ centralizer ({c} : Set X)) {M Jc : Subgroup X}
@@ -159,7 +139,7 @@ theorem pump_data_conj [Finite X] {c t : X} (htt : t * t = 1)
         IsPComponent 2 (Jc.subgroupOf (M.map (MulAut.conj t).toMonoidHom ⊓
           centralizer ({t} : Set X))))) := by
   obtain ⟨hMtC, hMtpc⟩ := isPComponent_conj hMC hMpc htc
-  have hMtt := map_conj_map_conj_of_mul_self htt M
+  have hMtt := map_conj_conj_of_sq htt M
   obtain ⟨θM⟩ := hθ
   let φ : ↥M ≃* ↥(M.map (MulAut.conj t).toMonoidHom) :=
     M.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective

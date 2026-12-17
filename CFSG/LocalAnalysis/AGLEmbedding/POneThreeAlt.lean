@@ -106,7 +106,7 @@ theorem kFactP1ThreeAlt : KFactP1ThreeAlt := by
     exact congrArg Subtype.val h1
   have hnot := not_le_of_le_sup_centralizer h hnc hCp hRK
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have h3 := h.three_le_pRank
   by_cases hZ : Subgroup.center K = ⊥

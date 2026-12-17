@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,18 +15,6 @@ open Subgroup CFSG.ABGLocalTools
 section GmhConjGeneral
 
 variable {G : Type*} [Group G]
-
-theorem gmh_mem_map_conj_iff {D : Subgroup G} {c x : G} :
-    x ∈ D.map (MulAut.conj c⁻¹).toMonoidHom ↔ c * x * c⁻¹ ∈ D := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [show c * (c⁻¹ * y * c⁻¹⁻¹) * c⁻¹ = y by group]
-    exact hy
-  · intro hx
-    refine ⟨c * x * c⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem gmh_exists_commute_conj_eq {D A : Subgroup G} {v d : G} (hv2 : v ^ 2 = 1)
     (hvD : ∀ x ∈ D, v * x * v⁻¹ ∈ D) (hDodd : Odd (Nat.card D)) (hd : d ∈ D)
@@ -81,21 +71,21 @@ theorem U3C1Cartan.gmh_conj {G : Type} [Group G] {L T D : Subgroup G} {d : G}
   have hcL : c ∈ L := szT₁_le_right L T hc
   have hcT : c ∈ T := szT₁_le_left L T hc
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [gmh_mem_map_conj_iff, show c * (c⁻¹ * d * c) * c⁻¹ = d by group]
+  · rw [mem_conjMap, show c * (c⁻¹ * d * c) * c⁻¹ = d by group]
     exact hC.mem
   · intro x hx
-    rw [gmh_mem_map_conj_iff] at hx
+    rw [mem_conjMap] at hx
     rw [show x = c⁻¹ * (c * x * c⁻¹) * c by group]
     exact mul_mem (mul_mem (inv_mem hcL) (hC.le hx)) hcL
   · intro x hx
-    rw [gmh_mem_map_conj_iff] at hx
+    rw [mem_conjMap] at hx
     have hcN : c ∈ normalizer (szT₁ L T : Set G) := Subgroup.le_normalizer hc
     rw [show x = c⁻¹ * (c * x * c⁻¹) * c by group]
     exact mul_mem (mul_mem (inv_mem hcN) (hC.le_normalizer hx)) hcN
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxT, hxD⟩ := mem_inf.mp hx
-    rw [gmh_mem_map_conj_iff] at hxD
+    rw [mem_conjMap] at hxD
     have h1 : c * x * c⁻¹ ∈ szT₁ L T ⊓ D :=
       mem_inf.mpr ⟨mul_mem (mul_mem hc hxT) (inv_mem hc), hxD⟩
     rw [hC.inf_eq, mem_bot] at h1
@@ -119,7 +109,7 @@ theorem U3C1Cartan.gmh_conj {G : Type} [Group G] {L T D : Subgroup G} {d : G}
   · intro s hs
     obtain ⟨n₀, hn₀, hn₀D⟩ := hC.conj (c * s * c⁻¹) (mul_mem (mul_mem hcT hs) (inv_mem hcT))
     refine ⟨c⁻¹ * n₀ * c, mul_mem (mul_mem (inv_mem hc) hn₀) hc, fun x hx => ?_⟩
-    rw [gmh_mem_map_conj_iff] at hx ⊢
+    rw [mem_conjMap] at hx ⊢
     rw [show c * ((c⁻¹ * n₀ * c)⁻¹ * s * x * ((c⁻¹ * n₀ * c)⁻¹ * s)⁻¹) * c⁻¹ =
       (n₀⁻¹ * (c * s * c⁻¹)) * (c * x * c⁻¹) * (n₀⁻¹ * (c * s * c⁻¹))⁻¹ by group]
     exact hn₀D _ hx
@@ -136,7 +126,7 @@ theorem U3Start.gmh_eq_one_of_conj_eq {G : Type} [Group G] [Finite G] {L : Subgr
     rw [hA₁card]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
-  obtain ⟨b₁, hb₁, b₂, hb₂, h1, h2', h12⟩ := exists_two_ne_one h2
+  obtain ⟨b₁, hb₁, b₂, hb₂, h1, h2', h12⟩ := exists_two_ne_one_of_two_lt h2
   obtain ⟨b', hb', hb'1, hbb'⟩ : ∃ b' ∈ szA₁ (szT₁ L T), b' ≠ 1 ∧ b' ≠ b := by
     by_cases hb₁b : b₁ = b
     · exact ⟨b₂, hb₂, h2', fun e => h12 (hb₁b.trans e.symm)⟩
@@ -165,7 +155,7 @@ theorem gmh_conj {c : G} (hc : c ∈ szT₁ L T) :
   have hDconj : ∀ {K : Subgroup G}, D ≤ normalizer (K : Set G) → c ∈ normalizer (K : Set G) →
       D.map (MulAut.conj c⁻¹).toMonoidHom ≤ normalizer (K : Set G) := by
     intro K hDK hcK x hx
-    rw [gmh_mem_map_conj_iff] at hx
+    rw [mem_conjMap] at hx
     rw [show x = c⁻¹ * (c * x * c⁻¹) * c by group]
     exact mul_mem (mul_mem (inv_mem hcK) (hDK hx)) hcK
   exact { hW with
@@ -242,7 +232,7 @@ theorem gmh_exists_normalizes : ∃ c ∈ szT₁ L T,
   obtain ⟨c, hc, hcv⟩ := h.muOneCent_exists_conj_of_mem_W hS2 hv'T hW.tw_sq hW.tw_not_mem
     hW'card hW'iff hnW
   refine ⟨c, hc, fun x hx => ?_⟩
-  rw [gmh_mem_map_conj_iff] at hx ⊢
+  rw [mem_conjMap] at hx ⊢
   rw [show c * ((t * w) * x * (t * w)⁻¹) * c⁻¹ =
     (c * (t * w) * c⁻¹) * (c * x * c⁻¹) * (c * (t * w) * c⁻¹)⁻¹ by group, hcv]
   exact hnD _ hx

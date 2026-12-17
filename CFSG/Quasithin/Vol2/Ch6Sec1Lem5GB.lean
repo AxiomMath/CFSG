@@ -203,17 +203,6 @@ theorem hout_of_isHat_ch615 (hh : IsHat ↥F ↥(alternatingGroup (Fin 6))) :
   exact exists_eq_conj_of_outer_ch615 (h1.of_injective _ (centerQuotient_outer_injective ↥F))
 
 omit [Finite Γ] in
-theorem mem_map_center_iff_ch615 {g : Γ} :
-    g ∈ (Subgroup.center ↥F).map F.subtype ↔ g ∈ F ∧ ∀ x ∈ F, g * x = x * g := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun x hx => ?_⟩
-    have := congrArg Subtype.val ((Subgroup.mem_center_iff.mp hc) ⟨x, hx⟩)
-    exact this.symm
-  · rintro ⟨hg, h⟩
-    exact ⟨⟨g, hg⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2).symm, rfl⟩
-
-omit [Finite Γ] in
 theorem exists_quot_hat_ch615 (hh : IsHat ↥F ↥(alternatingGroup (Fin 6))) :
     ∃ φ : ↥F →* ↥(alternatingGroup (Fin 6)), Function.Surjective φ ∧
       ∀ x : ↥F, φ x = 1 ↔ x ∈ Subgroup.center ↥F := by
@@ -232,7 +221,7 @@ theorem exists_mul_center_of_normalizes_ch615 (hh : IsHat ↥F ↥(alternatingGr
   set S₀ := (S.subgroupOf F).map φ with hS₀def
   set R₀ := (R.subgroupOf F).map φ with hR₀def
   have hS₀ : IsSylowTwoOf S₀ ⊤ := by
-    have := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS φ
+    have := A38c7.isSylowTwoOf_map_hom_range hS φ
     rwa [MonoidHom.range_eq_top.mpr hφs] at this
   have hSR₀ : S₀ ≤ R₀ := Subgroup.map_mono fun x hx => Subgroup.mem_subgroupOf.mpr
     (hSR (Subgroup.mem_subgroupOf.mp hx))
@@ -321,7 +310,7 @@ theorem false_of_case1_hat_fix_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H 
     (fun p hp hp2 x hx y hy hxp hyp hxy hx1 =>
       c.mem_zpowers_of_autI_borelL_prime_ch615 hU hp hp2 hx hy hxp hyp hxy hx1) hDc
   obtain ⟨w, hwF, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU)
-    hfix fun t ht w hw => mem_fixV_of_conj_ch615 (hTF ht) hw
+    hfix fun t ht w hw => fixV_apply_mem_of_mem_normalizer (hTF ht) hw
   exact c.false_of_fix_ch615 h432 hU hD hw1 hwT (fun k hk => hwF k (hKF hk)) hdD hd1
     (hwF d hdF)
 

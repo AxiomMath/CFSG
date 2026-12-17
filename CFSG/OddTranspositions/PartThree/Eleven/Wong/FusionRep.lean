@@ -82,7 +82,7 @@ private theorem conj_vecE_of_rows {g : G} {m : Matrix (Fin 4) (Fin 4) (ZMod 2)}
         (D.vecE_add_four _ _ _ _).symm
     _ = D.vecE (a ᵥ* m) := by rw [hv]
 
-private theorem commute_of_mem_E {x y : G} (hx : x ∈ D.E) (hy : y ∈ D.E) :
+public theorem commute_of_mem_E {x y : G} (hx : x ∈ D.E) (hy : y ∈ D.E) :
     Commute x y := by
   have hx2 : x ^ 2 = 1 := D.sq_eq_one_of_mem_E hx
   have hy2 : y ^ 2 = 1 := D.sq_eq_one_of_mem_E hy

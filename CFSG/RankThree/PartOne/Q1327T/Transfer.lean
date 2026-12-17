@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S15K.SL2Model
 public import CFSG.RankThree.PartOne.S12.Equivariance
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.Q1327T.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -145,8 +146,8 @@ theorem row8Conf_of_data {p g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg2 : 2 ≤
     obtain ⟨f, hf, rfl⟩ := Subgroup.mem_map.1 hy
     have hfE : (f : G) ∈ E := hF₃GE ⟨f, hf, rfl⟩
     rw [hE] at hfE
-    obtain ⟨s, hs, u, hu, hfsu⟩ := exists_mul_of_mem_sup_of_commute
-      (K := Subgroup.zpowers a) (L := P) (fun k hk l hl => by
+    obtain ⟨s, hs, u, hu, hfsu⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+      (V := Subgroup.zpowers a) (R := P) (fun k hk l hl => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
         exact ((Commute.zpow_left (haN l (hPN hl)) m)).eq) hfE
     have hsN : s ∈ N := by
@@ -204,7 +205,7 @@ theorem row8Conf_of_data {p g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg2 : 2 ≤
     let eKK : ↥K' ≃* ↥(K'.map π) :=
       MulEquiv.ofBijective (π.subgroupMap K') ⟨hinjK, π.subgroupMap_surjective K'⟩
     have hKmodel' : StatedClassicalModel ↥(K'.map π) .PSL 2 2 g :=
-      Equivariance.statedClassicalModel_of_mulEquiv
+      Open.StatedAPI.statedClassicalModel_of_mulEquiv
         ((Subgroup.subgroupOfEquivOfLe hKN).symm.trans eKK) hKmodel
     refine ⟨π c₀', Subgroup.mem_map_of_mem _ hc₀Pn, ?_, K'.map π, π x', ?_, ?_, hKmodel',
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hxK), ?_, ?_⟩

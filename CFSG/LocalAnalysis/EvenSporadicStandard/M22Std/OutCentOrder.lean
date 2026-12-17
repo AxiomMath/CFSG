@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutRest4
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem OuterSituation.card_centralizer_z
   have hdisj : Disjoint A (zpowers z) := by
     rw [Subgroup.disjoint_def]
     intro a haA haz
-    rcases mem_zpowers_involution hz2 haz with h1 | h1
+    rcases zpowers_cases hz2 haz with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ haA) hzA
   have hz2' : Nat.card (zpowers z) = 2 := by

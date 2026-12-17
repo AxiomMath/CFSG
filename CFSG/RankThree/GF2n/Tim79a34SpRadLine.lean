@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Tim79a34SpRad
 import CFSG.LinearAlgebra.SpanUnionExtraction
 import CFSG.Timmesfeld.LocalTwoSubgroups.CoprimeActionBounds
 public import CFSG.Timmesfeld.Transvection.AssembleRel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -114,7 +115,7 @@ theorem spForm_eq_zero_of_param {a u : Fin n ⊕ Fin n → F} {g : StatedSp n F}
     have hgg : g * g = 1 := by
       refine eq_of_mat_mulVec_eq fun x => ?_
       rw [mat_mul_mulVec_of_param hu hu hgx hgx, map_one, Matrix.one_mulVec,
-        vec_add_self, spForm_self, CharTwo.add_self_eq_zero]
+        add_self_vec, spForm_self, CharTwo.add_self_eq_zero]
       simp
     have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hgg
     exact ⟨(spRad a).inv_mem hg, μ, c, by rw [hinv]; exact hgx⟩
@@ -368,7 +369,7 @@ variable {n : ℕ} {F : Type} [Field F] [CharP F 2]
     have hgg : g * g = 1 := by
       refine eq_of_mat_mulVec_eq fun x => ?_
       rw [mat_mul_mulVec_of_param hu hu hgx hgx, map_one, Matrix.one_mulVec,
-        vec_add_self, spForm_self, CharTwo.add_self_eq_zero]
+        add_self_vec, spForm_self, CharTwo.add_self_eq_zero]
       simp
     have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hgg
     exact ⟨(spRad a).inv_mem hg, u, huU, c, by rw [hinv]; exact hgx⟩

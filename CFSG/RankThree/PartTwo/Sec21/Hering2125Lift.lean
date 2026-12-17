@@ -27,7 +27,7 @@ theorem lift_pCore_of_lift {H : Type} [Group H] [Finite H] (Θ : Subgroup H) [Θ
   have hR2 : IsPGroup 2 R := (CFSG.pCore_isPGroup (p := 2) (G := M)).map M.subtype
   have hMR : M ≤ Subgroup.normalizer (R : Set (H ⧸ Θ)) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 M))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 M))
   have hCM : ∀ h ∈ C, π h ∈ M := by
     intro h hh
     rw [hM, Subgroup.mem_centralizer_iff]
@@ -83,7 +83,7 @@ theorem lift_pCore_of_lift {H : Type} [Group H] [Finite H] (Θ : Subgroup H) [Θ
   have hNT : N ≤ T := Subgroup.map_subtype_le _
   have hN2 : IsPGroup 2 N := S₂.isPGroup.map T.subtype
   have hCN : C ≤ Subgroup.normalizer (N : Set H) :=
-    hCT.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hCT.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (S₂ : Subgroup T))
   have hNP : N ≤ inSubgroup (CFSG.pCore 2) C :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hNT.trans hTC) hCN hN2

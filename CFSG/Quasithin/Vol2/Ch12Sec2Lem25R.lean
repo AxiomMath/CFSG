@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25P
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.E9TwoGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -131,16 +133,9 @@ theorem a7a_ne_one : a7a ≠ 1 := by decide
 
 theorem a7b_ne_one : a7b ≠ 1 := by decide
 
-theorem two_pow_mod_three (x : ℕ) : 2 ^ x % 3 = if x % 2 = 0 then 1 else 2 := by
-  induction x with
-  | zero => rfl
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod, ih]
-    split_ifs with h1 h2 h2 <;> omega
-
 theorem mod_two_eq_of_modEq {x y : ℕ} (h : 2 ^ x ≡ 2 ^ y [MOD 3]) : x % 2 = y % 2 := by
   unfold Nat.ModEq at h
-  rw [two_pow_mod_three, two_pow_mod_three] at h
+  rw [tc_two_pow_mod_three, tc_two_pow_mod_three] at h
   split_ifs at h <;> omega
 
 variable {G : Type} [Group G]
@@ -421,7 +416,7 @@ theorem false_of_alt_seven [Finite G] {K R Y : Subgroup G}
     rw [← hfe] at h16
     omega
   have hcN : χ ck ∈ Subgroup.normalizer (Yb : Set A7) := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨y₁, hy₁, rfl⟩ := hz
     refine ⟨ck * y₁ * ck⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
     show c * (y₁ : G) * c⁻¹ ∈ Y

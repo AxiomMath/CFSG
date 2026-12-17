@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.AmbientTwistedFrobeniusFixedNormalizer
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -10,21 +11,6 @@ namespace CFSG.TauCetiBridge.Twisted
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TauCeti
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mul_of_mem_center {G : Type*} [Group G] (a b : G) {z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-  have h2 : ∀ g, w * g * w⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hw g, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [h1]; group
-    _ = ⁅a, b⁆ := by rw [h2, commutatorElement_def]
-
-theorem map_subtype_commutator {G : Type*} [Group G] (H : Subgroup G) :
-    (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 variable {t : TwistTag} {L : Type} [Field L] {Fr : L →+* L} {G : Type} [Group G]
 
@@ -64,7 +50,7 @@ theorem commutator_le_map :
   rw [map_commutatorElement]
   have e₁ : F g₁ = g₁ * (g₁⁻¹ * F g₁) := by group
   have e₂ : F g₂ = g₂ * (g₂⁻¹ * F g₂) := by group
-  rw [e₁, e₂, commutatorElement_mul_mul_of_mem_center _ _ (h.inv_mul_mem_center hr₁)
+  rw [e₁, e₂, comm_mul_central _ _ (h.inv_mul_mem_center hr₁)
     (h.inv_mul_mem_center hr₂)]
 
 theorem map_commutator_fixedSubgroup
@@ -86,7 +72,7 @@ theorem map_commutator_fixedSubgroup
       ↥⁅twistedFixedGroup t L Fr, twistedFixedGroup t L Fr⁆ :=
   ((π.comp (fixedSubgroup F).subtype).comp (commutator ↥(fixedSubgroup F)).subtype).codRestrict _
     fun x => by
-      rw [← h.map_commutator_fixedSubgroup hperf, ← map_subtype_commutator]
+      rw [← h.map_commutator_fixedSubgroup hperf, ← Subgroup.map_subtype_commutator]
       exact ⟨((x : ↥(fixedSubgroup F)) : G), ⟨x, x.2, rfl⟩, rfl⟩
 
 theorem coe_derivedMap
@@ -103,7 +89,7 @@ theorem derivedMap_surjective
         ⁅twistedFixedGroup t L Fr, twistedFixedGroup t L Fr⁆) :
     Function.Surjective (h.derivedMap hperf) := by
   rintro ⟨y, hy⟩
-  rw [← h.map_commutator_fixedSubgroup hperf, ← map_subtype_commutator, Subgroup.map_map] at hy
+  rw [← h.map_commutator_fixedSubgroup hperf, ← Subgroup.map_subtype_commutator, Subgroup.map_map] at hy
   obtain ⟨x, hx, rfl⟩ := hy
   exact ⟨⟨x, hx⟩, rfl⟩
 

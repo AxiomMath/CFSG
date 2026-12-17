@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Ord
 public import CFSG.GH74.Generic.S45.LQData
 public import CFSG.GH74.Generic.S45.LOddPSU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,18 +13,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 
-theorem conj_injective_of_center_eq_bot {K : Type} [Group K] (hZ : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center K := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut K => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
 theorem exists_conj_component {K : Type} [Group K] (hZ : center K = ⊥) (z : MulAut K)
     {B : Subgroup K} (hBle : B ≤ fixedSubgroup K z)
     (hB : CFSG.IsComponent (B.subgroupOf (fixedSubgroup K z))) :
@@ -30,7 +20,7 @@ theorem exists_conj_component {K : Type} [Group K] (hZ : center K = ⊥) (z : Mu
       CFSG.Assembly.IsComponentOf L' (inner K ⊓ Subgroup.centralizer ({z} : Set (MulAut K))) ∧
         Nonempty (↥B ≃* ↥L') := by
   classical
-  have hι := conj_injective_of_center_eq_bot hZ
+  have hι := conj_inj_of_center_bot hZ
   let ι : K →* MulAut K := MulAut.conj
   let D : Subgroup (MulAut K) := inner K ⊓ Subgroup.centralizer ({z} : Set (MulAut K))
   have hconj : ∀ s : K, z * MulAut.conj s * z⁻¹ = MulAut.conj (z s) := fun s => by
@@ -63,7 +53,7 @@ theorem exists_conj_component {K : Type} [Group K] (hZ : center K = ⊥) (z : Mu
   have hfn : f.range.Normal := by
     rw [MonoidHom.range_eq_top_of_surjective f hfs]
     infer_instance
-  have hsubD := CFSG.GH74.Generic.S45.LAlt.isSubnormal_map_of_normal_range f hfn hB.2
+  have hsubD := isSubnormal_map_of_normal_range f hfn hB.2
   let L' : Subgroup (MulAut K) := B.map ι
   have hL'D : L' ≤ D := by
     rintro _ ⟨l, hl, rfl⟩
@@ -85,14 +75,6 @@ theorem exists_conj_component {K : Type} [Group K] (hZ : center K = ⊥) (z : Mu
   refine ⟨L', ?_, ⟨eLb⟩⟩
   rw [CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL'D]
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e2.symm hB.1, by rw [← heq]; exact hsubD⟩
-
-theorem center_eq_bot_of_simple_of_nonab {K : Type} [Group K] (hs : IsSimpleGroup K)
-    (hnab : ∃ a b : K, a * b ≠ b * a) : center K = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
 
 end CFSG.GH74.GLS.IVK.Proofs2
 
@@ -117,7 +99,7 @@ theorem Ivk714Hyp.exists_inner_component {K : Type} [Group K] [Finite K] (hZ : c
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBle).1 hB
   obtain ⟨L, hL, ⟨e⟩⟩ := exists_conj_component hZ z hBle hBn
   refine ⟨L, hL.1.trans inf_le_left,
-    CFSG.GH74.Generic.S45.isComponentOf_of_normal_inf' (inner_normal K) hL, ?_, ?_⟩
+    LocalAnalysis.ComponentInitial.isComponentOf_of_normal_inf (inner_normal K) hL, ?_, ?_⟩
   · exact ⟨(CFSG.ComponentClassification.ExcSelector.centralQuotientCongr e).symm.trans hq⟩
   · have hc : (center ↥B).map e.toMonoidHom = center ↥L := Subgroup.map_center_eq e
     rw [← hc, Subgroup.card_map_of_injective e.injective]

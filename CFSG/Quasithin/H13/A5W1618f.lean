@@ -26,6 +26,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecAFacts
 public import CFSG.Quasithin.Vol2.Ch10SecAFactsOrth
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.Quasithin.Vol2.Ch6Vocab
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,19 +49,6 @@ theorem le_twoResidual_of_perfect {K X : Subgroup G} (hK : ⁅K, K⁆ = K) (hKX 
     exact ⟨k, K.pow_mem hx _, hk⟩
   rw [← heq]
   exact inf_le_right
-
-theorem isSolvable_of_isAltType_three {L : Subgroup G} (h : IsAltType L 3) :
-    Group.IsSolvable ↥L := by
-  obtain ⟨α, hαs, hαk, -⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h3 : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
-  have hA : Group.IsSolvable ↥(alternatingGroup (Fin 3)) := inferInstance
-  have hO : Group.IsSolvable ↥(CFSG.pCore 2 ↥L) := by
-    have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥L) :=
-      (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).isNilpotent
-    infer_instance
-  refine Group.isSolvable_of_ker_le_range (CFSG.pCore 2 ↥L).subtype α ?_
-  rw [hαk, Subgroup.range_subtype]
 
 namespace Setting
 
@@ -97,7 +85,7 @@ theorem isChi0Block_of_minParabolic (h126 : TheoremC126)
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (S.elemAbelian_V.2 _ S.v12_mem_V) S.v12_ne_one
-    exact le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
   have hO : pCoreOf 2 (K₀ ⊔ S.Tv) ≠ ⊥ := fun h =>
     S.v12_ne_one (by rw [h, Subgroup.mem_bot] at hvO; exact hvO)
   have hSQ : IsSQTKTC (K₀ ⊔ S.Tv) :=
@@ -132,7 +120,7 @@ theorem isChi0Block_of_minParabolic (h126 : TheoremC126)
     have hK₀p : ⁅K₀, K₀⁆ = K₀ := perfect_of_mem_cComp hK₀
     have hres_le : twoResidual (K₀ ⊔ S.Tv) ≤ K₀ :=
       twoResidual_le_of_isTwoQuotient le_sup_left (sup_le Subgroup.le_normalizer hTK)
-        fun y hy => C1.exists_pow_mem_of_mem_sup hTv2 hTK hy
+        fun y hy => exists_pow_mem hTv2 hTK hy
     have hres_eq : twoResidual (K₀ ⊔ S.Tv) = K₀ :=
       le_antisymm hres_le (le_twoResidual_of_perfect hK₀p le_sup_left)
     have hns : ¬ Group.IsSolvable ↥K₀ := not_isSolvable_of_mem_cComp hK₀

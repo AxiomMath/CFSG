@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Q3GAlt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4JHat
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,7 +30,7 @@ private theorem false_of_isSimpleGroup_le {G : Type} [Group G] [Finite G] {α : 
   have hTC : T ≤ C := hTM.trans hMC
   have hCO : C ≤ normalizer (oddCoreIn C : Set G) :=
     le_normalizer.trans
-      (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic C (pPrimeCore 2 C))
+      (normalizer_le_normalizer_map_characteristic C (pPrimeCore 2 C))
   have := hM
   have : IsSimpleGroup ↥(M.subgroupOf C) := (subgroupOfEquivOfLe hMC).isSimpleGroup
   have hN := hsub.subgroupOf (K := M.subgroupOf C)
@@ -34,7 +39,7 @@ private theorem false_of_isSimpleGroup_le {G : Type} [Group G] [Finite G] {α : 
     have h1 : (⟨⟨t, hTC htT⟩, hTM htT⟩ : ↥(M.subgroupOf C)) ∈
         ((T ⊔ oddCoreIn C).subgroupOf C).subgroupOf (M.subgroupOf C) := by
       rw [mem_subgroupOf, mem_subgroupOf]
-      exact mem_sup_left htT
+      exact Subgroup.mem_sup_left htT
     rw [hbot, mem_bot] at h1
     exact congrArg (fun y : ↥(M.subgroupOf C) => ((y : C) : G)) h1
   · have h1 : (⟨⟨x, hMC hxM⟩, hxM⟩ : ↥(M.subgroupOf C)) ∈
@@ -157,7 +162,7 @@ theorem l43FixedA6Input_holds : L43FixedA6Input := by
         exact hv1 hvT'
     have hz2 : z ^ 2 = 1 := by
       have h1 : MulAut.conj (z ^ 2) = 1 := by rw [map_pow, hz, hα'2]
-      rw [CatFactsL4U4.conj_eq_one_iff_mem_center, hZ, mem_bot] at h1
+      rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hZ, mem_bot] at h1
       exact h1
     have := isCyclic_centralizer hF4 hU
     by_cases hz1 : z = 1
@@ -166,13 +171,13 @@ theorem l43FixedA6Input_holds : L43FixedA6Input := by
       rw [← hα', ← hz, hz1, map_one, map_one]
     · right
       have hzk : z = proj 4 F k₀ := congrArg Subtype.val
-        (CatFactsL4U4.eq_of_sq_eq_one_of_isCyclic
-          (a := (⟨z, hzC⟩ : centralizer (T' : Set (projectiveSL 4 F))))
-          (b := ⟨proj 4 F k₀, hkC⟩) (Subtype.ext (by simpa using hz2))
+        (CFSG.eq_of_sq_eq_one_of_isCyclic
+          (x := (⟨z, hzC⟩ : centralizer (T' : Set (projectiveSL 4 F))))
+          (y := ⟨proj 4 F k₀, hkC⟩) (Subtype.ext (by simpa using hz2))
           (Subtype.ext (by simpa using hk2)) (fun h => hz1 (congrArg Subtype.val h))
           (fun h => hk1 (congrArg Subtype.val h)))
       apply (MulAut.congr e').injective
-      rw [← hα', ← hz, hzk, ← he', congr_conj']
+      rw [← hα', ← hz, hzk, ← he', congr_conj_eq]
   ·
     exfalso
     have hfixA : ∀ y ∈ T', (conjAut 4 F A * dualAut 4 F) y = y := fun y hy => by

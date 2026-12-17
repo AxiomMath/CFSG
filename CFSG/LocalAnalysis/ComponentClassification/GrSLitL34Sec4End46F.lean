@@ -43,7 +43,7 @@ theorem conj_mem_zStarIn_of_le_sup {J M : Subgroup G}
   have hinv : a * u * a⁻¹ = u⁻¹ := by
     rw [hu, mul_inv_rev, inv_inv, ha₁i, hai, ← mul_assoc a a a₁, haa, one_mul]
   obtain ⟨r, hr⟩ : Odd (orderOf u) :=
-    (odd_card_map_pPrimeCore M).of_dvd_nat ((oddIn M).orderOf_dvd_natCard huO)
+    (UnbalancedGS.odd_card_map_pPrimeCore_two M).of_dvd_nat ((oddIn M).orderOf_dvd_natCard huO)
   set v : G := u ^ (r + 1) with hv
   have hvv : v * v = u := by
     rw [hv, ← pow_add, show r + 1 + (r + 1) = orderOf u + 1 by omega, pow_succ,

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.DicksonPerfectPSL2
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,7 +20,7 @@ theorem psl2_eq_top_of_orderOf_six {F : Type} [Field F] [Finite F] {p f : ℕ} [
     (hnq2 : p ^ f + 1 ≤ 6 * n) (hx : ∃ x ∈ H, orderOf x = n) : H = ⊤ := by
   obtain ⟨x, hxH, hxn⟩ := hx
   have hp := (Fact.out : p.Prime)
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hcop : Nat.Coprime n p := by
     have h1 : Nat.Coprime (p ^ f + 1) p := by
       refine Nat.Coprime.symm (hp.coprime_iff_not_dvd.mpr fun hd => ?_)

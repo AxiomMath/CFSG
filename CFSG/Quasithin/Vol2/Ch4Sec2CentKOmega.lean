@@ -72,12 +72,12 @@ theorem omega_inf_centralizer_le (c : Conf4212 G T M L I H K) (h37 : A37ForSQTK)
     have e : (k * g * k⁻¹ * g⁻¹)⁻¹ = ⁅g, k⁆ := by simp only [commutatorElement_def]; group
     rwa [e] at h2'
   have hZzKK : ⁅Zz, K⁆ = ⁅⁅Zz, K⁆, K⁆ :=
-    commutator_eq_commutator_commutator_of_perfect' hperf hZzN
+    CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hZzN
   have hZzQ : ⁅Zz, K⁆ ≤ Q := by
     rw [hZzKK]
     exact (Subgroup.commutator_mono hZzK le_rfl).trans (Subgroup.commutator_mono hOO le_rfl)
   set A := omegaOneCenterOf (pCoreOf 2 (K ⊔ R))
-  have hAO : A ≤ pCoreOf 2 (K ⊔ R) := omegaOneCenterOf_le _
+  have hAO : A ≤ pCoreOf 2 (K ⊔ R) := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hAQ : ⁅A, K⁆ ≤ Q := Subgroup.commutator_mono hAO le_rfl
   have hfp' : ∀ v : Fin 3 → F, (∀ l : ↥K, (l : G) ∈ LH →
       ((α' l : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec v = v) → v = 0 := by
@@ -95,7 +95,7 @@ theorem omega_inf_centralizer_le (c : Conf4212 G T M L I H K) (h37 : A37ForSQTK)
     intro a ha
     have h1 : a ∈ α.ker := ha
     rw [hαm.2] at h1
-    exact hzO a (hOS ((mem_pCoreOf_iff' a).mpr h1))
+    exact hzO a (hOS ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h1))
   have hxK : ∀ g ∈ K, z⁻¹ * (g * z * g⁻¹) ∈ Q := by
     intro g hg
     apply hZzQ

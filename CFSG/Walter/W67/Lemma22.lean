@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.W67.Lemma21
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,20 +88,20 @@ theorem normalizer_S_inf_H :
       h.H ⊓ Subgroup.normalizer (fr.T : Set G) := by
   apply le_antisymm
   · rintro x ⟨hxN, hxH⟩
-    refine ⟨hxH, JT.mem_normalizer_of_conj_mem fun t ht => ?_⟩
+    refine ⟨hxH, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun t ht => ?_⟩
     exact ⟨(Subgroup.mem_normalizer_iff.mp hxN t).mp ht.1, h.conj_mem_K hxH ht.2⟩
   · rintro x ⟨hxH, hxN⟩
-    refine ⟨JT.mem_normalizer_of_conj_mem fun s hs => ?_, hxH⟩
+    refine ⟨CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun s hs => ?_, hxH⟩
     rw [← fr.zpowers_J_sup_T] at hs ⊢
     have hTN : Subgroup.zpowers h.J ≤ Subgroup.normalizer (fr.T : Set G) := by
       rw [Subgroup.zpowers_le]
-      exact JT.mem_normalizer_of_conj_mem fun y hy => by
+      exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
         rw [← h.commute_J (h.K_le_H hy.2), mul_inv_cancel_right]
         exact hy
     rw [sup_comm] at hs ⊢
     obtain ⟨t, ht, j, hj, rfl⟩ := (mem_sup_iff_of_le_normalizer hTN).mp hs
     have hj' : x * j * x⁻¹ = j := by
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
       · group
       · rw [h.commute_J hxH, mul_inv_cancel_right]
     have : x * (t * j) * x⁻¹ = (x * t * x⁻¹) * (x * j * x⁻¹) := by group

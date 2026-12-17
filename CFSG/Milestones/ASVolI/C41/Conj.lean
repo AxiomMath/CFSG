@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C41.Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,10 +38,6 @@ theorem burnsideC41b_conjCoord_spec {W : Subgroup G} (e : ↥W ≃* Multiplicati
     rw [h1, huv]
   rw [h2]
 
-theorem burnsideC41b_conj_mem {W : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (W : Set G)) (u : ↥W) : g * (u : G) * g⁻¹ ∈ W :=
-  (Subgroup.mem_normalizer_iff.mp hg u).mp u.2
-
 theorem burnsideC41b_conjCoord_add {W : Subgroup G} (e : ↥W ≃* Multiplicative (Fin 3 → F))
     {g : G} (hg : g ∈ Subgroup.normalizer (W : Set G)) (v w : Fin 3 → F) :
     burnsideC41b_conjCoord e g (v + w) =
@@ -50,9 +47,9 @@ theorem burnsideC41b_conjCoord_add {W : Subgroup G} (e : ↥W ≃* Multiplicativ
   have hsum : Multiplicative.toAdd (e u₁) + Multiplicative.toAdd (e u₂) =
       Multiplicative.toAdd (e (u₁ * u₂)) := by rw [map_mul, toAdd_mul]
   rw [hsum,
-    burnsideC41b_conjCoord_spec e (u₁ * u₂) ⟨_, burnsideC41b_conj_mem hg (u₁ * u₂)⟩ rfl,
-    burnsideC41b_conjCoord_spec e u₁ ⟨_, burnsideC41b_conj_mem hg u₁⟩ rfl,
-    burnsideC41b_conjCoord_spec e u₂ ⟨_, burnsideC41b_conj_mem hg u₂⟩ rfl, ← toAdd_mul,
+    burnsideC41b_conjCoord_spec e (u₁ * u₂) ⟨_, mem_normalizer_conj hg (u₁ * u₂)⟩ rfl,
+    burnsideC41b_conjCoord_spec e u₁ ⟨_, mem_normalizer_conj hg u₁⟩ rfl,
+    burnsideC41b_conjCoord_spec e u₂ ⟨_, mem_normalizer_conj hg u₂⟩ rfl, ← toAdd_mul,
     ← map_mul]
   congr 2
   apply Subtype.ext
@@ -65,10 +62,10 @@ theorem burnsideC41b_conjCoord_mul {W : Subgroup G} (e : ↥W ≃* Multiplicativ
     burnsideC41b_conjCoord e (g * h) v =
       burnsideC41b_conjCoord e g (burnsideC41b_conjCoord e h v) := by
   obtain ⟨u, rfl⟩ := burnsideC41b_exists_coord e v
-  set u' : ↥W := ⟨_, burnsideC41b_conj_mem hh u⟩ with hu'
+  set u' : ↥W := ⟨_, mem_normalizer_conj hh u⟩ with hu'
   rw [burnsideC41b_conjCoord_spec e u u' rfl,
-    burnsideC41b_conjCoord_spec e u' ⟨_, burnsideC41b_conj_mem hg u'⟩ rfl,
-    burnsideC41b_conjCoord_spec e u ⟨_, burnsideC41b_conj_mem (Subgroup.mul_mem _ hg hh) u⟩ rfl]
+    burnsideC41b_conjCoord_spec e u' ⟨_, mem_normalizer_conj hg u'⟩ rfl,
+    burnsideC41b_conjCoord_spec e u ⟨_, mem_normalizer_conj (Subgroup.mul_mem _ hg hh) u⟩ rfl]
   congr 2
   apply Subtype.ext
   simp only [hu']
@@ -96,8 +93,8 @@ theorem burnsideC41b_mem_centralizer_of_conjCoord {W : Subgroup G}
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   have h1 := h (Multiplicative.toAdd (e ⟨x, hx⟩))
-  rw [burnsideC41b_conjCoord_spec e ⟨x, hx⟩ ⟨_, burnsideC41b_conj_mem hg ⟨x, hx⟩⟩ rfl] at h1
-  have h2 : (⟨g * x * g⁻¹, burnsideC41b_conj_mem hg ⟨x, hx⟩⟩ : ↥W) = ⟨x, hx⟩ :=
+  rw [burnsideC41b_conjCoord_spec e ⟨x, hx⟩ ⟨_, mem_normalizer_conj hg ⟨x, hx⟩⟩ rfl] at h1
+  have h2 : (⟨g * x * g⁻¹, mem_normalizer_conj hg ⟨x, hx⟩⟩ : ↥W) = ⟨x, hx⟩ :=
     e.injective (Multiplicative.toAdd.injective h1)
   have h3 : g * x * g⁻¹ = x := congrArg Subtype.val h2
   calc x * g = g * x * g⁻¹ * g := by rw [h3]
@@ -116,9 +113,9 @@ theorem burnsideC41b_conjCoord_equivariant {K W : Subgroup G}
         Matrix (Fin 3) (Fin 3) F).mulVec (burnsideC41b_conjCoord e g v) := by
   obtain ⟨u, rfl⟩ := burnsideC41b_exists_coord e v
   set k' : ↥K := ⟨g * k * g⁻¹, (Subgroup.mem_normalizer_iff.mp hgK k).mp k.2⟩ with hk'
-  set ku : ↥W := ⟨_, burnsideC41b_conj_mem (hKW k.2) u⟩ with hku
-  set gu : ↥W := ⟨_, burnsideC41b_conj_mem hgW u⟩ with hgu
-  set gku : ↥W := ⟨_, burnsideC41b_conj_mem hgW ku⟩ with hgku
+  set ku : ↥W := ⟨_, mem_normalizer_conj (hKW k.2) u⟩ with hku
+  set gu : ↥W := ⟨_, mem_normalizer_conj hgW u⟩ with hgu
+  set gku : ↥W := ⟨_, mem_normalizer_conj hgW ku⟩ with hgku
   rw [← hβeq k u ku rfl, burnsideC41b_conjCoord_spec e ku gku rfl,
     burnsideC41b_conjCoord_spec e u gu rfl]
   refine hβeq k' gu gku ?_

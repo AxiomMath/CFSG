@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixPointRadicalCoordinates
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -43,15 +44,11 @@ theorem eq_one_of_comm_GL_two {t : GL (Fin 2) (ZMod 2)} (hX : glX * t = t * glX)
   rw [Matrix.det_fin_two_of] at hdet
   exact zmod_two_comm_XY _ _ _ _ hX' hY' hdet
 
-theorem card_GL_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_two]
-  norm_num
-
 theorem eq_bot_of_normal_GL_two {N : Subgroup (GL (Fin 2) (ZMod 2))} (hN : N.Normal)
     (h2 : IsPGroup 2 N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := h2.exists_card_eq
-  have hdvd : Nat.card N ∣ 6 := card_GL_two ▸ Subgroup.card_subgroup_dvd_card N
+  have hdvd : Nat.card N ∣ 6 := natCard_GL_two ▸ Subgroup.card_subgroup_dvd_card N
   rw [hk] at hdvd
   have hk1 : k ≤ 1 := by
     by_contra h
@@ -215,7 +212,7 @@ theorem ker_blkHom : blkHom.ker = lagrangianT0.subgroupOf vecStabGL := by
 theorem card_vecStabGL : Nat.card vecStabGL = 24 := by
   have h1 := Subgroup.card_mul_index blkHom.ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 blkHom_surjective, Subgroup.card_top,
-    card_GL_two] at h1
+    natCard_GL_two] at h1
   have h3 : Nat.card blkHom.ker = 4 := by
     rw [ker_blkHom, ← card_lagrangianT0]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe lagrangianT0_le_vecStabGL).toEquiv

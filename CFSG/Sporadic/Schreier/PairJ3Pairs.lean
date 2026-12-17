@@ -26,6 +26,7 @@ public meta import CFSG.Sporadic.Schreier.PairF2Sep
 public meta import Certificates.Data.CFSGNative.J3.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public import Certificates.Data.CFSGNative.J3.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem AT_J3_Schreier :
     isSimpleGroup_of_mulEquiv_perm CFSG.Sporadic.J3.fam_j3_simplicity.2.2 j3PermEquiv
   have : Finite Blueprint.NativeSporadic.J3 := CFSG.Sporadic.J3.fam_j3_simplicity.1
   have hgen : Subgroup.closure ({j3a, j3b} : Set j3P) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   have ha' : orderOf j3a = 2 := by rw [← Subgroup.orderOf_coe]; exact ha
   have hb' : orderOf j3b = 3 := by rw [← Subgroup.orderOf_coe]; exact hb
   have hab' : orderOf (j3a * j3b) = 19 := by rw [← Subgroup.orderOf_coe]; exact hab

@@ -6,6 +6,9 @@ public import CFSG.Quasithin.MS93.Burnside.D468Base
 public import CFSG.Quasithin.MS93.Burnside.Sp4HDesc
 public import CFSG.Quasithin.MS93.MS93FrontierDeep
 public import CFSG.Quasithin.MS93.S4XKey
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,29 +17,6 @@ namespace CFSG.Quasithin.MS93
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin.Fan86.Univ
 open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
-
-theorem burnsideMS93R_not_le_of_isSum {G : Type} [Group G] {A V Z : Subgroup G} {ι : Type}
-    [Fintype ι] [DecidableEq ι] [Nonempty ι] {F : Type} [Field F]
-    {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)} {α : ↥A →* ↥Γ} {dual : Bool} {k : ℕ}
-    (hk : 0 < k) (h : IsSumOfNaturalModulesVia A V Z α dual k) : ¬ V ≤ Z := by
-  intro hVZ
-  obtain ⟨-, -, β, hβ, hker, -⟩ := h
-  obtain ⟨v, hv⟩ := hβ (Multiplicative.ofAdd (fun _ _ => (1 : F)))
-  have hv1 : v ∈ β.ker := by
-    rw [hker]
-    exact Subgroup.mem_subgroupOf.mpr (hVZ v.2)
-  rw [MonoidHom.mem_ker] at hv1
-  rw [hv1] at hv
-  have h01 := congrArg
-    (fun y : Multiplicative (Fin k → ι → F) => Multiplicative.toAdd y ⟨0, hk⟩
-      (Classical.arbitrary ι)) hv
-  simp at h01
-
-theorem burnsideMS93R_card_of_isE2 {V : Type} [Group V] {m : ℕ} (h : IsE2 m V) :
-    Nat.card V = 2 ^ m := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  simp
 
 section Main
 
@@ -60,7 +40,7 @@ theorem burnsideMS93R_four_lt_and_sl3U
       rcases h36a with hVU | hD
       · have hcomm : ∀ x ∈ Vq M K, ∀ y ∈ Vq M K, x * y = y * x := by
           rw [hVU]
-          exact isMulCommutative_subgroup_iff.mp h.isElemAbelian_Uq.1
+          exact wsup_isMulCommutative_iff.mp h.isElemAbelian_Uq.1
         have hc : CFSG.Quasithin.centerOf (Vq M K) = Vq M K :=
           inf_eq_left.mpr fun x hx =>
             Subgroup.mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
@@ -69,7 +49,7 @@ theorem burnsideMS93R_four_lt_and_sl3U
       · rw [hD.1]
         exact bot_le
     rw [hV] at hle
-    exact burnsideMS93R_not_le_of_isSum one_pos hΦ hle
+    exact H13.A5.C45.not_le_of_isSum one_pos hΦ hle
   have hb2' : 2 < critDist (puAmalgam h.le) := by omega
   have hSL : IsSL3U M T K := by
     rcases s38_of_g2 s38G2_holds G M T K h hb2' with hSL | hSp
@@ -90,11 +70,11 @@ theorem burnsideMS93R_four_lt_and_sl3U
       rw [hZ]
       exact le_sup_left
     have hKY : K ≤ Subgroup.normalizer (c134CQ G₀ K : Set G) := by
-      refine le_normalizer_inf ?_ (le_normalizer_centralizer Subgroup.le_normalizer)
+      refine le_normalizer_inf' ?_ (le_normalizer_centralizer_of_le_normalizer Subgroup.le_normalizer)
       rw [← hV]
       exact h.L_le.trans (le_normalizer_Vq h.le_normalizer)
     rcases eq_or_eq_of_natural hα' statedSL3_transitive hZnat bot_le hYW hKY with hY | hY
-    · have hc := burnsideMS93R_card_of_isE2 hE
+    · have hc := H13.Ch4.L4314Row.card_isE2 hE
       rw [hY, Subgroup.card_bot] at hc
       have hn := one_le_of_card_eq_two_pow hF
       have : 2 ≤ 2 ^ (2 * n) :=
@@ -104,7 +84,7 @@ theorem burnsideMS93R_four_lt_and_sl3U
     · have hbot : ⁅CFSG.Quasithin.centerOf (c134Q G₀ K), K⁆ ≤ ⊥ := by
         rw [← hY, le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]
         exact inf_le_right
-      exact burnsideMS93R_not_le_of_isSum one_pos hU hbot
+      exact H13.A5.C45.not_le_of_isSum one_pos hU hbot
   exact ⟨by omega, hSL⟩
 
 theorem burnsideMS93R_four_lt_and_full

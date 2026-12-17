@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCFrame
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCPairs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,12 +50,6 @@ end Frame
 
 section Torus
 
-theorem conj_mul_toMonoidHom {G : Type*} [Group G] (g h : G) :
-    (MulAut.conj (g * h)).toMonoidHom =
-      (MulAut.conj g).toMonoidHom.comp (MulAut.conj h).toMonoidHom := by
-  ext x
-  simp [mul_assoc]
-
 theorem exists_mulAut_comp_eq {f β : SL(2, K) →* Q} (hf : Function.Injective f)
     (hβ : Function.Injective β) (hrange : f.range = β.range) :
     ∃ α : MulAut SL(2, K), f.comp α.toMonoidHom = β := by
@@ -91,17 +86,6 @@ theorem exists_mulAut_comp_eq {f β : SL(2, K) →* Q} (hf : Function.Injective 
   ext x
   exact ha x
 
-theorem mem_center_of_conj_mem_center {G : Type*} [Group G] {g x : G}
-    (h : g * x * g⁻¹ ∈ Subgroup.center G) : x ∈ Subgroup.center G := by
-  have h1 := Subgroup.mem_center_iff.1 h g
-  have h2 : g * x * g⁻¹ = x := by
-    apply mul_left_cancel (a := g)
-    calc g * (g * x * g⁻¹) = g * (g * x * g⁻¹) * g * g⁻¹ := by group
-      _ = g * x * g⁻¹ * g * g * g⁻¹ := by rw [h1]
-      _ = g * x := by group
-  rw [← h2]
-  exact h
-
 theorem injective_comp_conj_longBlock (hm : 2 ≤ m) (ψ : StatedSp m K →* Q)
     (hψ : ψ.ker ≤ Subgroup.center (StatedSp m K)) (g : StatedSp m K) (k : Fin m) :
     Function.Injective ((ψ.comp (MulAut.conj g).toMonoidHom).comp (longBlock K m k)) := by
@@ -111,7 +95,7 @@ theorem injective_comp_conj_longBlock (hm : 2 ≤ m) (ψ : StatedSp m K →* Q)
     apply hψ
     simpa using hA
   have hcent : longBlock K m k A ∈ Subgroup.center (StatedSp m K) :=
-    mem_center_of_conj_mem_center hker
+    mem_center_of_conj hker
   have hj : ∃ j : Fin m, j ≠ k := by
     by_cases hk : k.val = 0
     · exact ⟨⟨1, by omega⟩, fun h => by
@@ -190,7 +174,7 @@ theorem exists_adapted_model [Finite K] (hm : 2 ≤ m) (h2 : (2 : K) ≠ 0)
         rw [hcomp, ← Subgroup.map_map]
         by_cases hjk : j = k
         · subst hjk
-          rw [map_conj_eq_of_mem (H := (longBlock K m j).range) ⟨c, rfl⟩]
+          rw [Quasithin.H13.L14411.map_conj_of_mem (S := (longBlock K m j).range) ⟨c, rfl⟩]
           exact hg j
         · rw [map_conj_eq_of_forall_commute (longBlock K m j).range (w := longBlock K m k c)]
           · exact hg j

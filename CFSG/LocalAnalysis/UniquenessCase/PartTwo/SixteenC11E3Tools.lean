@@ -125,7 +125,7 @@ theorem s1611e3_normalizer_le_of_two_rank {D : Data G} (h : S1611e3Std D)
       exact lt_of_le_of_lt ((H.rk_le_pRank hE.1 hE.2.2.1).trans h2) (by norm_num)
     have hfix0 : fixV (⊥ : Subgroup (MulAut (Vtil V₀ V hV))) = fixV E :=
       hE.2.2.2 ⊥ bot_le hmq
-    have hfix : fixV E = ⊤ := by rw [← hfix0, B1.fixV_bot]
+    have hfix : fixV E = ⊤ := by rw [← hfix0, S146zU.UF0.fixV_bot]
     exact fun _ => hne (B1.eq_bot_of_fixV_eq_top hfix)
   exact s1611e3_normalizer_le_of_dimD h hc hTI hm3 hD1 hD2 hp
 

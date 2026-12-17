@@ -33,7 +33,7 @@ theorem Zv1_mk (hN : G₂ ≤ Subgroup.normalizer ((Subgroup.zpowers z : Subgrou
   rw [Subgroup.mem_subgroupOf] at h1
   have h2 : (g : G)⁻¹ * g' ∈ G₂ := by simpa [mul_assoc] using G₂.inv_mem h1
   have e : (g' : G) = g * ((g : G)⁻¹ * g') := by group
-  rw [e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hN h2)]
+  rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN h2)]
 
 theorem Zv1_smul (hN : G₂ ≤ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G))
     (g : G₀) (y : G₀ ⧸ G₂.subgroupOf G₀) :

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514G
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCTypes
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitReduction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -32,13 +34,13 @@ theorem alternating_equiv_of_unbalancing
   obtain ⟨hb, -, -, hMb, hMc, -, -⟩ := gsUnbalancingTriple_iff.mp hUM
   obtain ⟨e7⟩ := h7
   have hc7 : Nat.card (↥M ⧸ Open.fusionZStar ↥M) = 2520 := by
-    rw [Nat.card_congr e7.toEquiv, GSThmB.card_alternatingGroup_seven]
+    rw [Nat.card_congr e7.toEquiv, card_alt7]
   rcases hTB X hnonab hK hz hU b y M hUM with ⟨n, hodd, hn, he⟩ |
       (h7' | ⟨p, f, hp, hp2, -, -, hL⟩) | (hHe | h34)
   · exact absurd ⟨b, M, n, hb, hodd, hn, hMb, hMc, he⟩ (hSA X hnonab hK hz hU)
   · exact h7'
   · exfalso
-    have hs := FooteLit.isSimpleGroup_of_lieModel_psl_two hL
+    have hs := Blueprint.LieModel.isSimpleGroup_psl_two hL
     have hcard := GSThmB.card_of_lieModel_psl_two hp2 hL
     have hZ := GrSLit.fusionZStar_eq_pPrimeCore_of_simple hs (fusionZStar_ne_top (by omega))
     rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv, hcard] at hc7

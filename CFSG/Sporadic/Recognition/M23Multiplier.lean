@@ -28,7 +28,7 @@ theorem isPresentation_m23Gen (hTab : m23TabCheck = true)
     (h₁ : subsetCheckCC m23Rels5 [] c₁ 7920 = true) :
     IsPresentation m23Gen (wordSet m23Rels) :=
   isPresentation_of_chain (lift_m23Gen_rels hTab) (closure_m23Gen hTab) h₂ h₁
-    (by rw [card_m23])
+    (by rw [CFSG.Sporadic.Schreier.m23_card])
 
 theorem lift_m23CommW (hTab : m23TabCheck = true) (i : Fin 6) :
     FreeGroup.lift m23Gen (m23CommW i) = m23Gen i :=
@@ -48,7 +48,7 @@ theorem card_griessHopfMultiplier_M23 (hTab : m23TabCheck = true)
     Nat.card (griessHopfMultiplier CFSG.Blueprint.NativeSporadic.M23) = 1 :=
   card_griessHopfMultiplier_eq_one_of_chains (cw := m23CommWord) (lift_m23Gen_rels hTab)
     (closure_m23Gen hTab) (fun i => m23CommW_mem_commutator i) (fun i => lift_m23CommW hTab i)
-    h₂ h₁ h₄ h₃ (by rw [card_m23]) (by rw [card_m23])
+    h₂ h₁ h₄ h₃ (by rw [CFSG.Sporadic.Schreier.m23_card]) (by rw [CFSG.Sporadic.Schreier.m23_card])
 
 theorem card_ker_eq_one (hTab : m23TabCheck = true)
     {c₂ c₁ c₄ c₃ k : ℕ} (h₂ : subsetCheckCC m23Rels [0, 1, 2, 3, 4] c₂ 1288 = true)

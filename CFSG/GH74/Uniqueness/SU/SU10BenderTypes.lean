@@ -51,7 +51,7 @@ theorem bender_types (T : Sylow 2 X) {K₁ : Subgroup X} [K₁.Normal]
         exact IsPGroup.of_card (n := 0) (by simp)
       · have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact htt) ht1
         exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2]; simp)
-    obtain ⟨c, -, hc⟩ := exists_conj_le (isSylowIn_top T) (le_top : zpowers t ≤ ⊤) hzp
+    obtain ⟨c, -, hc⟩ := exists_conj_le (SU4.sylow_isSylowIn_top T) (le_top : zpowers t ≤ ⊤) hzp
     have htc : c⁻¹ * t * c ∈ (T : Subgroup X) := by
       obtain ⟨p, hp, hpt⟩ := hc (Subgroup.mem_zpowers t)
       have h1 : c * p * c⁻¹ = t := hpt

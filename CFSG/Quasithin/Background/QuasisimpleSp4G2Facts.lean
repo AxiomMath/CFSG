@@ -33,7 +33,7 @@ theorem isCyclic_outer_of_isPSp4 {X : Type} [Group X] {n : ℕ} (h : IsPSp4 2 n 
   obtain ⟨-, K, hKfield, hKfinite, hKcard, ⟨e⟩⟩ := h
   let := hKfield
   let := hKfinite
-  have hKchar : CharP K 2 := CFSG.SectionRank.charP_two_of_card hKcard
+  have hKchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let := hKchar
   have : IsCyclic (Outer (CFSG.Open.StatedProj (CFSG.Open.StatedSp 2 K))) :=
     CFSG.Quasithin.H13.NQCat.LieThompson.Sp4.isCyclic_outer_projSp (F := K)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.InspKOmegaCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

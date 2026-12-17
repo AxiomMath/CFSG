@@ -83,7 +83,7 @@ theorem exists_isModelPhi [IsSimpleGroup G] (I : Inputs10) (hw : S.width = 16)
   refine ext_wtV fun i => ?_
   have hsymm : φ.symm (wtV i.val) = xcl S ψ g i.val := by
     rw [← hφ i, LinearEquiv.symm_apply_apply]
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, Phi_apply, hsymm,
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, Phi_apply, hsymm,
     xcl_smul I hw ψ hψ haQ hne m i, hφ, rhoMod_wtV]
 
 end Phi

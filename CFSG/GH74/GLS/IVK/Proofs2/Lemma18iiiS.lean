@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Polynomial.GroupRingAction
 
 public section
 
@@ -16,12 +17,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 namespace Lemma18iii
 
 open Polynomial
-
-theorem exists_eval_ne_zero_fin {F : Type} [Field F] [Finite F] (f : F[X]) (hf : f ≠ 0)
-    (h : f.natDegree < Nat.card F) : ∃ s : F, f.eval s ≠ 0 := by
-  apply Polynomial.exists_eval_ne_zero_of_natDegree_lt_card f hf
-  rw [← Nat.cast_card]
-  exact_mod_cast h
 
 theorem exists_E {F : Type} [Field F] [Finite F] (d : F) (h : 7 < Nat.card F) :
     ∃ s : F, s ≠ 0 ∧ s ^ 2 - d ≠ 0 ∧ s ^ 4 - d * s ^ 2 + 4 ≠ 0 := by

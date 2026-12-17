@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S8CBFSect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -123,28 +125,10 @@ variable {G : Type*} [Group G]
     (∀ c ∈ H ⊓ centralizer ({τ} : Set G), ∀ q ∈ Q, c * q * c⁻¹ ∈ Q) ∧ IsPGroup 2 Q ∧
     ∀ P : Subgroup G, P ≤ H ⊓ centralizer ({τ} : Set G) → IsPGroup 2 P → ⁅P, P⁆ ≤ Q
 
-theorem inf_centralizer_conj_eq_map (H : Subgroup G) {g : G} (hg : g ∈ H) (t : G) :
-    H ⊓ centralizer ({g * t * g⁻¹} : Set G) =
-      (H ⊓ centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [mem_inf, mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨hx, hxt⟩
-    refine ⟨g⁻¹ * x * g, ⟨H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩, by group⟩
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hxt]
-      _ = t * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, ⟨hy, hyt⟩, rfl⟩
-    refine ⟨H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg), ?_⟩
-    calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-      _ = g * (t * y) * g⁻¹ := by rw [hyt]
-      _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
-
 theorem RelNormalTwoDatum.conj {H : Subgroup G} {t g : G} (hg : g ∈ H)
     (h : RelNormalTwoDatum H t) : RelNormalTwoDatum H (g * t * g⁻¹) := by
   obtain ⟨Q, hQC, hQn, hQ2, hPQ⟩ := h
-  rw [RelNormalTwoDatum, inf_centralizer_conj_eq_map H hg t]
+  rw [RelNormalTwoDatum, inf_centralizer_conj_eq H hg t]
   refine ⟨Q.map (MulAut.conj g).toMonoidHom, map_mono hQC, ?_, hQ2.map _, fun P hP hP2 => ?_⟩
   · rintro _ ⟨c, hc, rfl⟩ _ ⟨q, hq, rfl⟩
     refine ⟨c * q * c⁻¹, hQn c hc q hq, ?_⟩
@@ -201,13 +185,6 @@ theorem normalizes_of_mul_eq {C Q L : Subgroup G}
   rw [this]
   exact Q.mul_mem (Q.mul_mem hq₀ hlq) (Q.inv_mem hq₀)
 
-theorem normal_subgroupOf_of_normalizes {C Q : Subgroup G}
-    (hQn : ∀ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ Q) : (Q.subgroupOf C).Normal := by
-  constructor
-  intro q hq c
-  rw [mem_subgroupOf] at hq ⊢
-  simpa using hQn c c.2 q hq
-
 theorem exists_mulEquiv_quotient_of_mul_eq {C Q L : Subgroup G} [(Q.subgroupOf C).Normal]
     (hC : (C : Set G) = (Q : Set G) * (L : Set G)) (hLC : L ≤ C)
     (hQn : ∀ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ Q) (hQL : Q ⊓ L = ⊥) :
@@ -242,7 +219,7 @@ theorem commutator_le_of_mul_eq {C Q L P : Subgroup G}
     (hQn : ∀ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ Q) (hQL : Q ⊓ L = ⊥)
     (hL : ∀ A : Subgroup G, A ≤ L → IsPGroup 2 A → ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hPC : P ≤ C) (hP2 : IsPGroup 2 P) : ⁅P, P⁆ ≤ Q := by
-  have := normal_subgroupOf_of_normalizes hQn
+  have := subgroupOf_normal_of_conj hQn
   obtain ⟨e, -⟩ := exists_mulEquiv_quotient_of_mul_eq hC hLC hQn hQL
   rw [commutator_le]
   intro a ha b hb

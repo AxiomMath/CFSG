@@ -6,6 +6,8 @@ import CFSG.RankThree.SubgroupLists.SL3Involutions
 import CFSG.GH74.GLS.IVK.L2.Lemma12
 import CFSG.GH74.Generic.Context
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -282,7 +284,7 @@ theorem u3_elemAbelian_le_eight (hp : p ≠ 2) (E : Subgroup (MulAut (hypPSU h 1
         exact congrArg Subtype.val (hE.toIsMulCommutative.is_comm.comm a b))
     omega
   have hrange : Nat.card φ.range ≤ 2 := by
-    have := CFSG.GH74.GLS.IVK.ringAut_isCyclic K
+    have := isCyclic_ringEquiv K
     have : IsCyclic φ.range := Subgroup.isCyclic _
     have h1 : Monoid.exponent φ.range ∣ 2 := by
       rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]

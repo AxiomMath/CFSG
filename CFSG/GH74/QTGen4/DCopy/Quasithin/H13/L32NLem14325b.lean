@@ -7,6 +7,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NThm14326
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NThm144Big
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneModel
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_ctx14325_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h
     (h12813 : Lemma12_8_13_F4) {T L V : Subgroup G} (h : Hyp14310One G T L V)
     (hne : centerOf (L ⊔ T) ⊓ fsuU T V ≠ ⊥) :
     ∃ (V₂ : Subgroup G) (g : G) (D : HatModelU (fsuU T V)), Ctx14325 G T L V V₂ g D := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have h1283 := lemma12_8_3_F4 h12213
   have h1284 := lemma12_8_4_F4 h1222 h37 h38 h39
@@ -60,7 +61,7 @@ theorem exists_ctx14325_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h
 
   have hcent : Subgroup.centralizer (vH T L V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     have hZ2 : IsPGroup 2 ↥(zL T L V) := hU2.to_le (inf_le_left.trans inf_le_right)
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (L := Subgroup.normalizer (zL T L V : Set G)) ⟨zL T L V, hZne, hZ2, rfl⟩
     have hLTN : L ⊔ T ≤ Subgroup.normalizer (zL T L V : Set G) := by
       intro x hx

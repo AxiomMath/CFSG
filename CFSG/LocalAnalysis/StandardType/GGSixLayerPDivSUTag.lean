@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSU
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -63,12 +65,12 @@ theorem dvd_card_of_isComponentOf_su_of_mem_suPairs_field [Finite G]
     exact hpe.1
   have hpK : p ∣ Nat.card F - 1 := by
     rw [hF]
-    exact dvd_sq_sub_one hpq
+    exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq
   obtain ⟨β, S, ⟨hSC, hSn, hSq, hder, -⟩, hdvd⟩ := exists_coreFamily_su_pDiv h hodd hnorm hpK
   obtain ⟨c, rfl⟩ := exists_eq_map_of_isComponentOf ψ₁ hker₁ (LayerFacts.map_ggSUCent_le hEA)
     (LayerFacts.normal_map_ggSUCent hker₁) (LayerFacts.commutator_le_map_ggSUCent hker₁) S hSC
     hSn hSq hder hK
-  exact dvd_card_map_of_perfect ψ₁ hker₁ (LayerFacts.ggCommutator_eq_of_isQuasisimple (hSq c)) hp
+  exact dvd_card_map_of_perfect ψ₁ hker₁ (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq c)) hp
     (hdvd c)
 
 theorem dvd_card_of_isComponentOf_su_of_mem_suPairs [Finite G] {f m : ℕ} (hf : 1 ≤ f)
@@ -153,7 +155,7 @@ theorem dvd_card_of_isComponentOf_su [Finite G] {f m : ℕ} (hf : 1 ≤ f) (hn :
   have hker₁ : ψ₁.ker ≤ Subgroup.center ↥(unitarySU 2 f (GaloisField 2 (2 * f)) (m + 1)) :=
     SUTorus.ker_comp_symm_le hker Φ
   set E := Subgroup.zpowers y with hEdef
-  have hE : IsPGroup p E := ggIsPGroup_zpowers_of_pow_eq_one hy
+  have hE : IsPGroup p E := isPGroup_zpowers_four hy
   obtain ⟨A, hA, hAc⟩ := suInnerDiagConj hF hn G ψ hker y hdiag
   have hpair : (y⁻¹, P * A * P⁻¹) ∈ SUTorus.suPairs ψ₁ :=
     SUTorus.mem_suPairs_transfer P hP hSU hA fun u => by
@@ -166,7 +168,7 @@ theorem dvd_card_of_isComponentOf_su [Finite G] {f m : ℕ} (hf : 1 ≤ f) (hn :
     intro e he
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact ⟨(P * A * P⁻¹)⁻¹ ^ k, (SUTorus.suPairs ψ₁).zpow_mem hpair' k⟩
-  rw [← ggCentralizer_zpowers_eq, ← hr₁] at hK
+  rw [← centralizer_zpowers', ← hr₁] at hK
   exact dvd_card_of_isComponentOf_su_of_mem_suPairs hf hn hker₁ hp hp2 hpq hE hEA hK
 
 end LayerPDiv

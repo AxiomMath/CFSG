@@ -108,7 +108,7 @@ theorem order96_global_orderThree_extremal_data
       (v : fixingSubgroup P s)
       (hvorder : orderOf v = 3) :
       ((((v : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 18) :=
+          Equiv.Perm X).supportFinset.card = 18) :=
     order_three_mem_five_stabilizer_support_eq_eighteen_of_card_eq_ninety_six
       X P hcard h5 hnotAlt s hs hHcard v hvorder
   have hcount :=
@@ -136,7 +136,7 @@ theorem order96_global_orderThree_extremal_data
         Subgroup.orderOf_coe _
       _ = 3 := hwOrderH
   have hwSupport :
-      (wP : Equiv.Perm X).support.card = 18 := by
+      (wP : Equiv.Perm X).supportFinset.card = 18 := by
     simpa only [wP, wH, H] using
       hSupport (wH : fixingSubgroup P s) hwOrderH
   let u : OrderPrimeSupportElements X P 3 18 :=

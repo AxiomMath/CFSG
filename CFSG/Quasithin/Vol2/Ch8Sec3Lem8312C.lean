@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8312A
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8312B
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8310D
 public import CFSG.Quasithin.Background.G2Relaxed
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,12 +24,7 @@ variable {G : Type} [Group G]
 
 theorem factorization_3600_three : (3600 : ℕ).factorization 3 = 2 := by
   rw [show (3600 : ℕ) = 3 ^ 2 * 400 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-theorem factorization_60_three : (60 : ℕ).factorization 3 = 1 := by
-  rw [show (60 : ℕ) = 3 ^ 1 * 20 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem qPi_mem_image_of_mem_sup {G₁ K : Subgroup G} (hKG : K ≤ G₁) {x : G}
@@ -83,7 +84,7 @@ theorem exists_mem_sup_not_mem [Finite G] {G₁ K K' P : Subgroup G}
   have hN₂c : Nat.card ↥N₂ = 60 := (Nat.card_congr (e₂.symm.trans eK').toEquiv).trans h60
   obtain ⟨hcomm, hdisj⟩ := q_pair_comm_disjoint hK hK' hne hs₁ h12 h21
   have hN12c : Nat.card ↥(N₁ ⊔ N₂) = 3600 := by
-    rw [SBc15.card_sup_eq_mul_of_commute hcomm (disjoint_iff.mpr hdisj), hN₁c, hN₂c]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm (disjoint_iff.mpr hdisj), hN₁c, hN₂c]
   set φ : ↥P →* OTwoQuot G₁ := (qPi G₁).comp (Subgroup.inclusion hPG) with hφ
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
@@ -98,18 +99,18 @@ theorem exists_mem_sup_not_mem [Finite G] {G₁ K K' P : Subgroup G}
     rw [← hPhr, ← hPc]
     exact (Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv).symm
   have hPhle : Ph ≤ N₁ ⊔ N₂ := by
-    rw [hN₁, hN₂, ← q_image_sup hKG hK'G]
-    exact Ch8310.image_mono hPK
+    rw [hN₁, hN₂, ← imageOTwoQuot_sup hKG hK'G]
+    exact imageOTwoQuot_mono hPK
   have hsyl : IsSylowIn 3 Ph (N₁ ⊔ N₂) := by
     refine isSylowIn_of_card_eq hPhle ?_
     rw [hPhc, hN12c, factorization_3600_three]
     norm_num
   have hN1n : (N₁.subgroupOf (N₁ ⊔ N₂)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer (Ch8310.le_normalizer_of_comm hcomm))
+      (sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm))
   have hsyl1 := hsyl.inf_normal le_sup_left hN1n
   have hc1 : Nat.card ↥(Ph ⊓ N₁) = 3 := by
-    rw [hsyl1.card_eq, hN₁c, factorization_60_three, pow_one]
+    rw [hsyl1.card_eq, hN₁c, factorization_three_sixty, pow_one]
   obtain ⟨y, hy, hy1⟩ : ∃ y ∈ Ph ⊓ N₁, y ≠ 1 := by
     by_contra h
     push Not at h
@@ -165,7 +166,7 @@ theorem eq_or_eq_of_simple {K Q S : Subgroup G} (hs : IsSimpleGroup (↥K ⧸ CF
     obtain ⟨n, hn, hnk⟩ := this
     have h2 : n⁻¹ * ⟨k, hk⟩ ∈ CFSG.pCore 2 ↥K := QuotientGroup.eq.mp hnk
     have h3 : ((n⁻¹ * ⟨k, hk⟩ : ↥K) : G) ∈ pCoreOf 2 K := by
-      rw [← Vol2.Ch10.SecA.subgroupOf_pCoreOf] at h2
+      rw [← subgroupOf_pCoreOf_eq] at h2
       exact h2
     have h4 := S.mul_mem (Subgroup.mem_subgroupOf.mp hn).1 (hQS (hOQ h3))
     simpa using h4
@@ -238,7 +239,7 @@ theorem stmt8_3_12_of
     conjClosure_le fun h hh x hx =>
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hh (hXGz hx)) (Subgroup.inv_mem _ hh)
   have hTGz : IsSylowTwoOf T (Subgroup.centralizer ({z} : Set G)) :=
-    Ch837.isSylowTwoOf_of_le hyp.fsu.sylow hTz
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTz
   have hzO : Subgroup.zpowers z ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) :=
     Ch837.zpowers_le_pCoreOf hz2 (Subgroup.mem_centralizer_singleton_iff.mpr rfl) le_rfl
   have hPGz : pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) ≠ ⊥ := fun h => by
@@ -270,7 +271,7 @@ theorem stmt8_3_12_of
   have hUQ : U ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hUGz hGzU
     (hyp.fsu.sylow.1.to_le hUT)
   have hNz : Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) =
-      Subgroup.centralizer ({z} : Set G) := Ch8313.normalizer_zpowers_eq hz2
+      Subgroup.centralizer ({z} : Set G) := normalizer_zpowers_eq hz2
   have hQU : ∀ q ∈ Q, ∀ u ∈ U, dl q u ∈ Subgroup.zpowers z := by
     intro q hq u hu
     have hqN : q ∈ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
@@ -303,14 +304,14 @@ theorem stmt8_3_12_of
     conjSub_mem_cComp_of_mem hKc (Subgroup.inv_mem _ hsGz)
   have hne : K ≠ K' := fun h => hsN (by
     have h1 : conjByElt s⁻¹ K = K := hK'eq.trans h.symm
-    simpa using (Subgroup.normalizer (K : Set G)).inv_mem (A38.map_conj_eq_iff.mp h1))
+    simpa using (Subgroup.normalizer (K : Set G)).inv_mem (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1))
   have hKz' : ch83Kz T L z = K ⊔ K' := hKz
   have hKGz : K ≤ Subgroup.centralizer ({z} : Set G) := le_of_mem_cComp hKc
   have hK'Gz : K' ≤ Subgroup.centralizer ({z} : Set G) := le_of_mem_cComp hK'c
   have hcommKK' := (Vol2Native.lemma_1_2_1_two hKl h37 hPGz hKc hK'c hne).1
-  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := Ch837.le_normalizer_of_commutator_le
+  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_le_self
     (hcommKK'.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K)))
-  have hKNK' : K ≤ Subgroup.normalizer (K' : Set G) := Ch837.le_normalizer_of_commutator_le
+  have hKNK' : K ≤ Subgroup.normalizer (K' : Set G) := le_normalizer_of_commutator_le_self
     (by
       rw [Subgroup.commutator_comm]
       exact hcommKK'.trans (inf_le_right.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K')))
@@ -328,13 +329,13 @@ theorem stmt8_3_12_of
   have hc21 := dl_mem_of_mem_sup' hQGz hK'Gz hKGz hGzQ h21
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) := hKGz.trans hGzQ
   have hK'Q : K' ≤ Subgroup.normalizer (Q : Set G) := hK'Gz.trans hGzQ
-  obtain ⟨eA⟩ := Ch8310.a5_of_sl24 hF
+  obtain ⟨eA⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hF
   obtain ⟨eKK'⟩ := Ch837.nonempty_quot_conjugate_equiv K s
   have eK : OTwoQuot K ≃* alternatingGroup (Fin 5) :=
-    (QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥K).symm).trans
+    (QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K).symm).trans
       (eF.trans eA)
   have eK' : OTwoQuot K' ≃* alternatingGroup (Fin 5) :=
-    (QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥K').symm).trans
+    (QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K').symm).trans
       (eKK'.symm.trans (eF.trans eA))
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsK : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := (eF.trans eA).isSimpleGroup
@@ -374,7 +375,7 @@ theorem stmt8_3_12_of
     rw [e]
     exact hmemK _ (Subgroup.mul_mem _ hy (Subgroup.inv_mem _ hsGz))
   obtain ⟨-, -, hXi, -, P, hP, hPc, -⟩ := Ch837.xi_data h37 h38 h326 hyp hV hrow hN hz2 hzV
-  have hPe : IsElemAbelian 3 P := Ch8310.isElemAbelian_of_isXi hXi hP hPc
+  have hPe : IsElemAbelian 3 P := S15223.isElemAbelian_of_isXi_sylow hXi hP hPc
   have hP3 : IsPGroup 3 P := hP.isPGroup
   have hPX : P ≤ ch83X T L z := hP.le
   have hPKK : P ≤ K ⊔ K' := hPX.trans (hXKz.trans hKz'.le)
@@ -435,11 +436,11 @@ theorem stmt8_3_12_of
       rw [eq_inv_of_mul_eq_one_left h3]
       exact Q.inv_mem haa'
     have hK1 : conjByElt v K = K := (hmemK v hvGz).resolve_right hnotswap
-    refine ⟨A38.map_conj_eq_iff.mp hK1, ?_⟩
+    refine ⟨LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hK1, ?_⟩
     rcases hmemK' v hvGz with h | h
     · exfalso
       exact hne (Subgroup.map_injective (MulAut.conj v).injective (hK1.trans h.symm))
-    · exact A38.map_conj_eq_iff.mp h
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h
   have hnsup : ∀ {A B : Subgroup G} {g : G}, g ∈ Subgroup.normalizer (A : Set G) →
       g ∈ Subgroup.normalizer (B : Set G) →
         g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
@@ -543,7 +544,7 @@ theorem stmt8_3_12_of
       have e : dl a' u = a' * (u * a'⁻¹ * u⁻¹) := by simp only [dl]; group
       rw [e]
       exact Subgroup.mul_mem _ ha'.1 h2
-    have hcm := B2F.isElemAbelian_comm hV hb'.1 h1
+    have hcm := LocalAnalysis.RankThreeTheoremC.parity_comm hV hb'.1 h1
     have e : dl b' (dl a' u) = 1 := by
       simp only [dl] at hcm ⊢
       rw [hcm]

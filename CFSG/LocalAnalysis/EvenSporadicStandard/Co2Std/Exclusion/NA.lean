@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.WHyp
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -34,7 +37,7 @@ theorem card_sup_zpowers_of_mem_normalizer {H : Subgroup G} {z : G}
     have hZ : (y2 : G) * (y1 : G)⁻¹ ∈ zpowers z := mul_mem y2.2 (inv_mem y1.2)
     have hZ' : (h2 : G)⁻¹ * (h1 : G) ∈ zpowers z := by rw [hmem]; exact hZ
     have hone : (h2 : G)⁻¹ * (h1 : G) = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers hz2 hZ' with h | h
+      rcases zpowers_cases hz2 hZ' with h | h
       · exact h
       · exact absurd (h ▸ hH) hzH
     have hhval : (h1 : G) = (h2 : G) := by
@@ -67,27 +70,12 @@ theorem relIndex_eq_two_of_card_eq {H K : Subgroup G} (hHK : H ≤ K) {n : ℕ}
   rw [inf_eq_left.mpr hHK, hH, hK, pow_succ, mul_comm (2 ^ n) 2] at h
   exact Nat.eq_of_mul_eq_mul_right (by positivity) h
 
-theorem exists_conj_le_sylow_of_isPGroup {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p X) {V : Subgroup X} (hV : IsPGroup p V) :
-    ∃ x : X, ∀ v ∈ V, x * v * x⁻¹ ∈ (S : Subgroup X) := by
-  obtain ⟨Q, hVQ⟩ := hV.exists_le_sylow
-  have : Finite (Sylow p X) := Sylow.finite_of_finiteIndex Q
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq X Q S
-  refine ⟨x, fun v hv => ?_⟩
-  have hxQ : v ∈ (Q : Subgroup X) := hVQ hv
-  have hmem : (MulAut.conj x) • v ∈ (MulAut.conj x) • (Q : Subgroup X) :=
-    Subgroup.smul_mem_pointwise_smul v (MulAut.conj x) Q hxQ
-  have hQeq : (MulAut.conj x) • (Q : Subgroup X) = (S : Subgroup X) := by
-    rw [← Sylow.coe_subgroup_smul, hx]
-  rw [hQeq] at hmem
-  simpa [MulAut.conj_apply] using hmem
-
 theorem WHyp.elemAb (h : WHyp G L A T z t W W₁ W₂) : IsElementaryAbelian 2 ↥W := by
   have hw := h.w.elemAb
   rwa [h.sup_eq] at hw
 
 theorem WHyp.z_mem_normalizer (h : WHyp G L A T z t W W₁ W₂) : z ∈ normalizer (W : Set G) :=
-  h.e3.M_le (h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z))).1
+  h.e3.M_le (h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z))).1
 
 theorem WHyp.le_normalizer (h : WHyp G L A T z t W W₁ W₂) :
     L ⊓ normalizer (A : Set G) ≤ normalizer (W : Set G) :=
@@ -97,7 +85,7 @@ theorem WHyp.R₀_eq (h : WHyp G L A T z t W W₁ W₂) : R₀ A z = W ⊔ zpowe
   have hle : W ⊔ zpowers z ≤ R₀ A z := by
     refine sup_le h.e3.le_R₀ ?_
     rw [zpowers_le]
-    exact h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z))
+    exact h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z))
   have hcard : Nat.card ↥(W ⊔ zpowers z) = 2 ^ 21 := by
     rw [card_sup_zpowers_of_mem_normalizer h.z_mem_normalizer h.hyp.z_sq h.e3.z_not_mem,
       h.e3.card]
@@ -127,7 +115,7 @@ theorem WHyp.mul_mem_A_of_mul_self (h : WHyp G L A T z t W W₁ W₂) {r : G} (h
     exact hr
   rw [Set.mem_mul] at hr'
   obtain ⟨w, hwW, b, hb, hwb⟩ := hr'
-  rcases eq_one_or_eq_of_mem_zpowers h.hyp.z_sq hb with hb1 | hbz
+  rcases zpowers_cases h.hyp.z_sq hb with hb1 | hbz
   · exfalso
     exact hrW (by rw [← hwb, hb1, mul_one]; exact hwW)
   · have hrwz : r = w * z := by rw [← hwb, hbz]
@@ -190,14 +178,14 @@ theorem WHyp.eq_of_le_R₀ (h : WHyp G L A T z t W W₁ W₂) {Y : Subgroup G} (
     omega
   have hYrel : Y.relIndex (R₀ A z) = 2 :=
     relIndex_eq_two_of_card_eq hY hcard h.e2.card_R₀
-  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z))
+  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z))
   have hzx : ∀ x ∈ Y ⊓ W, z * x = x * z := by
     intro x hx
     have hxY : x ∈ Y := hx.1
     have hxW : x ∈ W := hx.2
     by_cases hzY : z ∈ Y
     · exact (hcomm x hxY z hzY).symm
-    · rw [_root_.IsConcreteLE.le_iff] at hWnotle
+    · rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hWnotle
       push Not at hWnotle
       obtain ⟨w, hwW, hwY⟩ := hWnotle
       have hwR : w ∈ R₀ A z := h.e3.le_R₀ hwW
@@ -310,7 +298,7 @@ private theorem conj_z_mul_mem_A (h : WHyp G L A T z t W W₁ W₂) {n : G}
     (hn : n ∈ normalizer (R₀ A z : Set G)) :
     z * (n * z * n⁻¹) ∈ A := by
   obtain ⟨hconjR, hnotW⟩ := conj_mem_R₀_and_not_mem_W h hn
-  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z))
+  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z))
   have hcR : n * z * n⁻¹ ∈ R₀ A z := hconjR z hzR
   have hcW : n * z * n⁻¹ ∉ W := hnotW z hzR h.e3.z_not_mem
   have hc2 : (n * z * n⁻¹) * (n * z * n⁻¹) = 1 := by
@@ -322,7 +310,7 @@ private theorem conj_za_mul_mem_A (h : WHyp G L A T z t W W₁ W₂) {n : G}
     (hn : n ∈ normalizer (R₀ A z : Set G)) {a : G} (ha : a ∈ A) :
     z * (n * (z * a) * n⁻¹) ∈ A := by
   obtain ⟨hconjR, hnotW⟩ := conj_mem_R₀_and_not_mem_W h hn
-  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z))
+  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z))
   have hzaR : z * a ∈ R₀ A z := mul_mem hzR (h.e3.le_R₀ (h.e3.A_le ha))
   have hzaW : z * a ∉ W := by
     intro hmem
@@ -368,7 +356,7 @@ private theorem map_conj_mem_B_of_mem_normalizer (h : WHyp G L A T z t W W₁ W�
     have hEq : n * z * n⁻¹ = z * (z * (n * z * n⁻¹)) := by
       rw [← mul_assoc, h.hyp.z_sq, one_mul]
     rw [hEq]
-    exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hzc)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hzc)
   have hzA : z ∈ normalizer (A : Set G) :=
     Subgroup.centralizer_le_normalizer (A : Set G)
       (h.hyp.zpowers_le_centralizer_A (mem_zpowers z))
@@ -385,7 +373,7 @@ private theorem map_conj_mem_B_of_mem_normalizer (h : WHyp G L A T z t W W₁ W�
     exact (B A z).zpow_mem hnzB k
   have hbEq : n * b * n⁻¹ = (n * a * n⁻¹) * (n * y * n⁻¹) := by rw [← hay]; group
   rw [hbEq]
-  exact mul_mem (mem_sup_left (hnA a ha)) hnyB
+  exact mul_mem (Subgroup.mem_sup_left (hnA a ha)) hnyB
 
 theorem WHyp.normalizer_R₀_le (h : WHyp G L A T z t W W₁ W₂) :
     normalizer (R₀ A z : Set G) ≤ M A z := by
@@ -517,7 +505,7 @@ theorem WHyp.eq_of_le_centralizer (h : WHyp G L A T z t W W₁ W₂) {P : Subgro
       _ = c * (p * w0) * c⁻¹ := by rw [hcomm]
       _ = (c * p * c⁻¹) * (c * w0 * c⁻¹) := by group
   have hzC : z ∈ centralizer (W : Set G) :=
-    hR₀C (h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z)))
+    hR₀C (h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z)))
   have hWA : W ≤ A := by
     intro w hw
     exact (h.mem_A_iff hw).mpr (mem_centralizer_iff.1 hzC w hw).symm
@@ -554,7 +542,7 @@ theorem Hyp.card_le_of_le_L (h : Hyp G L A T z t) {U : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUp : IsPGroup 2 (U.subgroupOf L) :=
     (hU.isPGroup 2 ↥U).of_equiv (Subgroup.subgroupOfEquivOfLe hUL).symm
-  obtain ⟨l, hl⟩ := exists_conj_le_sylow_of_isPGroup (sylowT h) hUp
+  obtain ⟨l, hl⟩ := exists_conj_le (sylowT h) hUp
   have hVT : ∀ x ∈ U.map (MulAut.conj (l : G)).toMonoidHom, x ∈ T := by
     rintro x ⟨u, hu, rfl⟩
     have hmem := hl ⟨u, hUL hu⟩ (by simpa [Subgroup.mem_subgroupOf] using hu)
@@ -581,7 +569,7 @@ theorem Hyp.exists_conj_eq_A (h : Hyp G L A T z t) {U : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUp : IsPGroup 2 (U.subgroupOf L) :=
     (hU.isPGroup 2 ↥U).of_equiv (Subgroup.subgroupOfEquivOfLe hUL).symm
-  obtain ⟨l, hl⟩ := exists_conj_le_sylow_of_isPGroup (sylowT h) hUp
+  obtain ⟨l, hl⟩ := exists_conj_le (sylowT h) hUp
   refine ⟨(l : G), l.2, fun x => ?_⟩
   set V : Subgroup G := U.map (MulAut.conj (l : G)).toMonoidHom with hVdef
   have hVT : V ≤ T := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ZBOdd
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField
 
 public section
 

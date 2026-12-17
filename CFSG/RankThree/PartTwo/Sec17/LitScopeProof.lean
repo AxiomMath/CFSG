@@ -129,12 +129,12 @@ theorem rank3II_17_7_of_B_one {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
         pPrimeCoreOf 3 (Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G)) with hWdef
       have hcA : c ∈ A := h.c_mem
       have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-        centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+        ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
           (h.commute_of_mem ha hcA))
       have hOQ : pPrimeCoreOf 3 (Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G)) ∈
           scriptQ A (lB A) := pPrimeCoreOf_centralizer_hyperplane_mem_scriptQ hA hB
       have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
-        le_normalizer_inf (le_normalizer_commutator hAV hAc) hOQ.1.2.2
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_commutator_of hAV hAc) hOQ.1.2.2
       have hWV : W ≤ V :=
         inf_le_left.trans (Subgroup.le_normalizer_iff_commutator_le_left.mp
           (Subgroup.zpowers_le.mpr (hAV hcA)))
@@ -142,7 +142,7 @@ theorem rank3II_17_7_of_B_one {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
       refine hget W hWV hW fun hWA => hU ?_
       have hWC : W ≤ Subgroup.centralizer (A : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp hWA
-      have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+      have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
       have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers c)) (Nat.card V) := by
         obtain ⟨k, hk⟩ := hV2.exists_card_eq
         rw [h.toSec13Data.card_zpowers, hk]

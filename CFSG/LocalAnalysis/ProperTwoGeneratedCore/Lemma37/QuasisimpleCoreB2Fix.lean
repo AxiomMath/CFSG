@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB2Swap
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -149,11 +153,11 @@ theorem le_normalizer_of_caseB2Normalized [Finite G] (hc : PartC T Q P e u) (hT 
   set S₀ := S ⊓ Subgroup.normalizer (T : Set G) with hS₀
   have hlt : S₀ < S := lt_of_le_of_ne inf_le_left (fun h => hSN (h ▸ inf_le_right))
   obtain ⟨E, hS₀E, -, hES⟩ :=
-    CFSG.DisconnectedInvolutionGraph.Helpers.pgroup_strict_normalizer_extension 2 S₀ S hS hlt
-  obtain ⟨m, hmE, hmS₀⟩ := IsConcreteLE.exists_of_lt hS₀E
+    exists_pgroup_lt_normalizer 2 S₀ S hS hlt
+  obtain ⟨m, hmE, hmS₀⟩ := exists_mem_notMem_of_lt hS₀E
   have hmN : m ∈ Subgroup.normalizer (S₀ : Set G) := (hES hmE).2
   apply hmS₀
-  refine ⟨(hES hmE).1, mem_normalizer_of_conj_mem fun t ht => ?_⟩
+  refine ⟨(hES hmE).1, mem_normalizer_of_forall fun t ht => ?_⟩
   by_contra hmt
   set W := T.map (QuotientGroup.mk' Z) with hWdef
   set X := (x : G ⧸ Z) with hXdef
@@ -189,7 +193,7 @@ theorem le_normalizer_of_caseB2Normalized [Finite G] (hc : PartC T Q P e u) (hT 
   have hw₀ : X⁻¹ * a₀ ∈ W := (hA a₀ ha₀A).resolve_left ha₀W
   have hXW : ∀ w ∈ W, X * w * X⁻¹ ∈ W := by
     rintro _ ⟨t, ht, rfl⟩
-    exact ⟨x * t * x⁻¹, conj_mem_self_of_mem_normalizer hxN t ht,
+    exact ⟨x * t * x⁻¹, StandardType.TablePThreeKG.uniShapeR_normalizes_of_mem_normalizer hxN t ht,
       by simp [hXdef, QuotientGroup.mk_mul, QuotientGroup.mk_inv]⟩
   have hidx : W.relIndex A ∣ 2 := by
     rw [Subgroup.relIndex_dvd_two_iff]

@@ -116,7 +116,7 @@ theorem permutationFixedBasisReduction_add {ring residue group source target : T
   intro column
   ext row
   simp only [MonoidAlgebra.basis_apply, permutationFixedBasisReduction_coeff,
-    LinearMap.add_apply, MonoidAlgebra.coeff_add, Finsupp.add_apply, map_add]
+    LinearMap.add_apply, MonoidAlgebra.coeff_add, add_apply, map_add]
 
 theorem permutationFixedBasisReduction_smul {ring residue group source target : Type*}
     [CommRing ring] [CommRing residue] [Group group]
@@ -129,7 +129,7 @@ theorem permutationFixedBasisReduction_smul {ring residue group source target : 
   intro column
   ext row
   simp only [MonoidAlgebra.basis_apply, permutationFixedBasisReduction_coeff,
-    LinearMap.smul_apply, MonoidAlgebra.coeff_smul, Finsupp.smul_apply, smul_eq_mul, map_mul]
+    LinearMap.smul_apply, MonoidAlgebra.coeff_smul, smul_apply, smul_eq_mul, map_mul]
 
 theorem permutationFixedBasisReduction_identity {ring residue group points : Type*}
     [CommRing ring] [CommRing residue] [Group group] [MulAction group points] [Fintype points]

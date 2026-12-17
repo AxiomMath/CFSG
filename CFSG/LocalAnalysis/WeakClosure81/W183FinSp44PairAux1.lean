@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,40 +12,11 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Bar2)
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem w183finSp44Pair_map_symm_map (σ : G ≃* H) (A : Subgroup G) :
-    (A.map σ.toMonoidHom).map σ.symm.toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  have h : σ.symm.toMonoidHom.comp σ.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-theorem w183finSp44Pair_map_map_symm (σ : G ≃* H) (A : Subgroup H) :
-    (A.map σ.symm.toMonoidHom).map σ.toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  have h : σ.toMonoidHom.comp σ.symm.toMonoidHom = MonoidHom.id H := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
 theorem w183finSp44Pair_mOfG_map (σ : G ≃* H) {A B : Subgroup G} (_hBA : B ≤ A) :
     mOfG (A.map σ.toMonoidHom) (B.map σ.toMonoidHom) = mOfG A B := by
   change Nat.log 2 ((B.map σ.toMonoidHom).relIndex (A.map σ.toMonoidHom)) =
     Nat.log 2 (B.relIndex A)
   rw [Subgroup.relIndex_map_map_of_injective B A σ.injective]
-
-theorem w183finSp44Pair_conj_map (σ : G ≃* H) (A : Subgroup G) (y : G) :
-    (A.map σ.toMonoidHom).map (MulAut.conj (σ y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map σ.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext a
-  simp [MulAut.conj_apply]
-
-theorem w183finSp44Pair_normalizer_map (σ : G ≃* H) (B : Subgroup G) :
-    Subgroup.normalizer (((B.map σ.toMonoidHom : Subgroup H)) : Set H) =
-      (Subgroup.normalizer (B : Set G)).map σ.toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq B σ).symm
 
 theorem w183finSp44Pair_inf_normalizer_map (σ : G ≃* H) (A B : Subgroup G) :
     A.map σ.toMonoidHom ⊓
@@ -119,7 +91,7 @@ theorem w183finSp44Pair_pairQuotOK_iff (σ : G ≃* H) (X : Subgroup G) (k₁ k�
 
 private theorem w183finSp44Pair_pairViolation_map_mp (σ : G ≃* H) (A : Subgroup G) (y : G) :
     PairViolation (A.map σ.toMonoidHom) (σ y) → PairViolation A y := by
-  have hconj := w183finSp44Pair_conj_map σ A y
+  have hconj := conj_map σ A y
   have hnormA := w183finSp44Pair_normalizer_map σ A
   have hnormAy := w183finSp44Pair_normalizer_map σ (A.map (MulAut.conj y).toMonoidHom)
   have hinf1 : A.map σ.toMonoidHom ⊓ Subgroup.normalizer
@@ -171,7 +143,7 @@ theorem w183finSp44Pair_pairViolation_map (σ : G ≃* H) (A : Subgroup G) (y : 
     PairViolation (A.map σ.toMonoidHom) (σ y) ↔ PairViolation A y := by
   refine ⟨w183finSp44Pair_pairViolation_map_mp σ A y, fun h => ?_⟩
   have hmap : (A.map σ.toMonoidHom).map σ.symm.toMonoidHom = A :=
-    w183finSp44Pair_map_symm_map σ A
+    map_symm_map_equiv σ A
   refine w183finSp44Pair_pairViolation_map_mp σ.symm (A.map σ.toMonoidHom) (σ y) ?_
   rwa [hmap, MulEquiv.symm_apply_apply]
 
@@ -196,7 +168,7 @@ theorem w183finSp44Pair_autConj_map {M M' : Type} [Group M] [Group M']
     (σ : MulAut M ≃* MulAut M') (p : MulAut M) (A : Subgroup (MulAut M)) :
     autConj (σ p) (A.map σ.toMonoidHom) = (autConj p A).map σ.toMonoidHom := by
   simp only [autConj]
-  exact w183finSp44Pair_conj_map σ A p
+  exact conj_map σ A p
 
 theorem w183finSp44Pair_autConj_iSup_map {M M' : Type} [Group M] [Group M']
     (σ : MulAut M ≃* MulAut M') (S T : Subgroup (MulAut M)) :
@@ -264,7 +236,7 @@ theorem w183finSp44Pair_br2TwoRadicals_map {M M' : Type} [Group M] [Group M']
   · intro E hES hEel
     have hE'S : E.map σ.symm.toMonoidHom ≤ S := by
       have hm := Subgroup.map_mono (f := σ.symm.toMonoidHom) hES
-      rwa [w183finSp44Pair_map_symm_map σ S] at hm
+      rwa [map_symm_map_equiv σ S] at hm
     have hEel' : IsElemAbelian 2 (E.map σ.symm.toMonoidHom) :=
       (w183finSp44Pair_isElemAbelian_map σ.symm E).mpr hEel
     rcases h9 (E.map σ.symm.toMonoidHom) hE'S hEel' with hQ₁ | hQ₂
@@ -277,7 +249,7 @@ theorem w183finSp44Pair_br2TwoRadicals_map {M M' : Type} [Group M] [Group M']
   · intro E hE
     have hE₀ : E.map σ.symm.toMonoidHom ≤ Q₁ := by
       have hm := Subgroup.map_mono (f := σ.symm.toMonoidHom) hE
-      rwa [w183finSp44Pair_map_symm_map σ Q₁] at hm
+      rwa [map_symm_map_equiv σ Q₁] at hm
     have hgoal := h10 (E.map σ.symm.toMonoidHom) hE₀
     have hEeq : E = (E.map σ.symm.toMonoidHom).map σ.toMonoidHom :=
       (w183finSp44Pair_map_map_symm σ E).symm
@@ -291,7 +263,7 @@ theorem w183finSp44Pair_br2TwoRadicals_map {M M' : Type} [Group M] [Group M']
   · intro E hE
     have hE₀ : E.map σ.symm.toMonoidHom ≤ Q₂ := by
       have hm := Subgroup.map_mono (f := σ.symm.toMonoidHom) hE
-      rwa [w183finSp44Pair_map_symm_map σ Q₂] at hm
+      rwa [map_symm_map_equiv σ Q₂] at hm
     have hgoal := h11 (E.map σ.symm.toMonoidHom) hE₀
     have hEeq : E = (E.map σ.symm.toMonoidHom).map σ.toMonoidHom :=
       (w183finSp44Pair_map_map_symm σ E).symm
@@ -313,7 +285,7 @@ theorem w183finSp44Pair_br2TwoRadicals_map {M M' : Type} [Group M] [Group M']
     let E₀ := E.map σ.symm.toMonoidHom
     have hE₀ : E₀ ≤ Q₁ := by
       have hm := Subgroup.map_mono (f := σ.symm.toMonoidHom) hE
-      rwa [w183finSp44Pair_map_symm_map σ Q₁] at hm
+      rwa [map_symm_map_equiv σ Q₁] at hm
     have h8E₀ : 8 ≤ Nat.card E₀ := by
       rw [Subgroup.card_map_of_injective σ.symm.injective]
       exact h8E
@@ -333,7 +305,7 @@ theorem w183finSp44Pair_br2TwoRadicals_map {M M' : Type} [Group M] [Group M']
     let E₀ := E.map σ.symm.toMonoidHom
     have hE₀ : E₀ ≤ Q₂ := by
       have hm := Subgroup.map_mono (f := σ.symm.toMonoidHom) hE
-      rwa [w183finSp44Pair_map_symm_map σ Q₂] at hm
+      rwa [map_symm_map_equiv σ Q₂] at hm
     have h8E₀ : 8 ≤ Nat.card E₀ := by
       rw [Subgroup.card_map_of_injective σ.symm.injective]
       exact h8E

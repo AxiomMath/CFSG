@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L46EDefs
 public import CFSG.GH74.GLS.IVK.L2.BorelMatrices
 public import CFSG.GH74.GLS.IVK.L2.BorelSylow
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -25,14 +26,6 @@ theorem l46e_mk_unip_inj {F : Type} [Field F] {s t : F} (h : mk (unip s) = mk (u
     have h2 : (2 : F) = 0 := by linear_combination h00
     linear_combination (-1 : F) * h01 + s * h2
 
-theorem l46e_psl2FieldAut_mk_unip {F : Type} [Field F] (σ : F ≃+* F) (t : F) :
-    psl2FieldAut F σ (mk (unip t)) = mk (unip (σ t)) := by
-  show psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center _) (unip t)) = _
-  rw [psl2RingEquiv_mk]
-  congr 1
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_unip]
-
 theorem l46e_aut_fix_unipotent {F : Type} [Field F] [Finite F] (α : MulAut (PSL2 F))
     (hα : ∀ x ∈ unipotent F, α x = x) : ∃ s : F, α = MulAut.conj (mk (unip s)) := by
   obtain ⟨γ, hγ⟩ := semilinearAction_surjective F α
@@ -46,7 +39,7 @@ theorem l46e_aut_fix_unipotent {F : Type} [Field F] [Finite F] (α : MulAut (PSL
     have h := hα (mk (unip 1)) (mk_unip_mem_unipotent 1)
     rw [hαeq] at h
     have h2 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL h
-    rw [toPGL_pglAction, l46e_psl2FieldAut_mk_unip, map_one] at h2
+    rw [toPGL_pglAction, IVK.L2Borel.psl2FieldAut_mk_unip, map_one] at h2
     rw [mul_inv_eq_iff_eq_mul] at h2
     exact h2
   obtain ⟨s, hs⟩ := exists_eq_toPGL_of_commute one_ne_zero h1
@@ -56,7 +49,7 @@ theorem l46e_aut_fix_unipotent {F : Type} [Field F] [Finite F] (α : MulAut (PSL
     apply RingEquiv.ext
     intro t
     have h := hα (mk (unip t)) (mk_unip_mem_unipotent t)
-    rw [hαeq, hconj, l46e_psl2FieldAut_mk_unip, MulAut.conj_apply,
+    rw [hαeq, hconj, IVK.L2Borel.psl2FieldAut_mk_unip, MulAut.conj_apply,
       unipotent_mul_comm (mk_unip_mem_unipotent s) (mk_unip_mem_unipotent _),
       mul_inv_cancel_right] at h
     exact l46e_mk_unip_inj h

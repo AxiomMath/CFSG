@@ -29,7 +29,7 @@ theorem trace_apply_of_expression {τ : Tag} {K : Type} [Field K] (η : MulAut (
     rw [hexpr x]
     simp only [mul_inv_rev, mul_assoc]
   rw [e1, Units.val_mul, Units.val_mul, LinearMap.trace_conj,
-    units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
   rfl
 
 theorem ringEquiv_eq_one_of_fixes_root_SL2_traces {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)

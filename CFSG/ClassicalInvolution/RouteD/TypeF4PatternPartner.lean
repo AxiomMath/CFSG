@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternShape
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofPSp
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -95,7 +96,7 @@ theorem not_subset_center_mul_f4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hMFZ : Gaps
     have h1 := commutes_locImg_of_commutes (x := z) (Ω := Ω) hc
     rw [hj₀img, hLimg] at h1
     have h3 := commutes_of_commutes_map d.ψ hker (Subgroup.isPerfect_iff.mpr
-      (le_antisymm (commutator_self_le _) hperf2)) h1
+      (le_antisymm (Subgroup.commutator_le_self _) hperf2)) h1
     have : ⁅planeGroup (stdPlane F 3 (Fin.last 2)), planeGroup (Submodule.span F {u, w})⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro a ha
@@ -139,7 +140,7 @@ theorem exists_f4_twin_partner (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hMFZ : Gaps.F
   have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, le_centralizer_of_isClassicalMember hz⟩
   have hKvis : K ∈ centralizingMembers Ω {z * w₀, z} := by
     rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-    exact ⟨hKz, le_centralizer_of_commutes hKj₀ hw₀.mem⟩
+    exact ⟨hKz, Q3.Q3W.le_centralizer_of_commutes3 hKj₀ hw₀.mem⟩
   have hKx : K ∈ centralizingMembers Ω {z * w₀} := (mem_centralizingMembers_pair.mp hKvis).1
   have hj₀vis : j₀ ∈ centralizingMembers Ω {z * w₀, z} := by
     rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]

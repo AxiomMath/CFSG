@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycD
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WCycA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -123,7 +125,7 @@ theorem center3_of_factorization_cyclic3W
       ((S : Subgroup ↥(ffC M T)).map (ffC M T).subtype) (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective)).mp hS
   have hDN : W ≤ Subgroup.normalizer ((W ⊓ ffC M T : Subgroup G) : Set G) := fun w hw =>
-    mem_normalizer_inf_of_mem_normalizers (Subgroup.le_normalizer hw) (hCnM (hWM hw))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hw) (hCnM (hWM hw))
   exact center3_of_cyclic_normal_mul ctx hR9 hWM hWp hWidx inf_le_left hDN hDc hW₂W
     (hW₂B.trans hBN) hC₂ hC₂2 hN₂ hWfac
 
@@ -146,7 +148,7 @@ theorem center3_of_thompson_cyclic3W
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hJ1 : thompsonJ T ≠ ⊥ := Setup.thompsonJ_ne_bot hT.2.1 hT1
   have hJ2 : IsPGroup 2 (thompsonJ T) := hT.2.1.to_le (B6.thompsonJ_le T)
   obtain ⟨-, hfac⟩ := CFSG.Quasithin.B2_7_of_le_factor hMV hT hJ

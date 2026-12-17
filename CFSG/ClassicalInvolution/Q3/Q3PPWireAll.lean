@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3PPWire
 public import CFSG.ClassicalInvolution.Q3.Q3PPEdgeWire
 public import CFSG.ClassicalInvolution.Q3.Q3PPEdgeShape
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundPSU3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_lieSystem_z₁ (hR : RouteD3Setup K z) (hnab : ∃ a b : G, a * b
   have hnc : ¬ ({z₁} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hmem : z₁ ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    exact Q3W.not_subset_center_of_ne_one hnab h.cls₁.ne_one (Set.singleton_subset_iff.mpr hmem)
+    exact not_subset_center_of_ne_one hnab h.cls₁.ne_one (Set.singleton_subset_iff.mpr hmem)
   exact hR.ih {z₁} hnc
 
 theorem mfComp_of_third [Finite ι] (hR : RouteD3Setup K z) (hnab : ∃ a b : G, a * b ≠ b * a)
@@ -90,7 +91,7 @@ theorem alphaCore_edge_eq_bot_of_noTriple (hOA : OddAutLayerRigidHyp) (hR : Rout
   · by_cases ht : TwinFreeAt (conjClass3 K) K₁ z₁ ∧ TwinFreeAt (conjClass3 K) K₂ z₂
     · obtain ⟨ι, hι, ⟨D⟩⟩ := h.exists_lieSystem_z₁ hR hnab
       have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
-      obtain ⟨i, hi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₂, hK₂, rfl⟩)
+      obtain ⟨i, hi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₂, hK₂, rfl⟩)
       exact h.alphaCore_edge_eq_bot_of_oddCoreIn_layer_eq_bot hR
         (h.oddCoreIn_layer_prod_eq_bot_of_kinds hOA hR hnab hN hXN ht.1 ht.2 D hi hG2 hTD4)
     · exact hTwin hXN ht

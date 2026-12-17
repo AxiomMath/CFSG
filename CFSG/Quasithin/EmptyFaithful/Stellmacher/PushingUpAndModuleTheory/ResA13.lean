@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA12
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA9
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -81,7 +82,7 @@ theorem data (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
   have hψq8 : ψ ⟨q, hqX⟩ ^ 8 = 1 := by
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) U ⟨q, hqR⟩
     have hk' : q ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    refine pow_eight_of_two_pow_perm5 (k := k) ?_
+    refine pow_eight_of_pow (k := k) ?_
     rw [← map_pow]
     have : (⟨q, hqX⟩ : ↥(stab δ)) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')
     rw [this, map_one]

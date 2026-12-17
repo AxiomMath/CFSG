@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327i
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327h
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_d_mem_M_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     S.lemma_13_2_4_two_b (S.thompsonJ_not_le_centralizer_F4 h5172 hH hHZ)
   have hjT : j ∈ T := thompsonJ_le_self T hjJ
   have hOR : pCoreOf 2 (S.H0 H) ≤ S.R1 := S.pCoreOf_H0_le_R1 hTH hjT hjN hj
-  have hOT : pCoreOf 2 (S.H0 H) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylI
+  have hOT : pCoreOf 2 (S.H0 H) ≤ T := F53Push.pCoreOf_le_of_sylow hsylI
 
   have hO2W : ∀ k ∈ oTwoUpper W, (∃ b : ℕ, k ^ 2 ^ b = 1) →
       k ∈ pCoreOf 2 (S.H0 H) := by
@@ -261,11 +262,11 @@ theorem false_of_T_inf_L_le_F4 (h432 : Stmt4_3_2_F4) {H : Subgroup G}
   have hlie : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 2 := by
     obtain ⟨φ, hφ, hker⟩ := S.a5
     have hker' : φ.ker = CFSG.pCore 2 ↥L := by
-      rw [hker, CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore]
-    exact lieModel_of_alternating_five ((QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
+      rw [hker, GH74.QTGen4.Recog.G23.open_pCore_eq]
+    exact OddStandard.Seitz77.lieModel_of_alt ((QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ))
   have hOT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH)
   have hinf : pCoreOf 2 H ⊓ L = T ⊓ L :=
     le_antisymm (inf_le_inf_right L hOT) (le_inf hTL inf_le_right)
   have hsyl : IsSylowTwoOf (pCoreOf 2 H ⊓ L) L := hinf ▸ S.sylow_inf_L

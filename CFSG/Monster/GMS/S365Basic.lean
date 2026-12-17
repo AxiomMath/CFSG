@@ -3,6 +3,10 @@ module
 public import CFSG.Monster.GMS.Facts.Interfaces
 public import CFSG.Monster.GMS.Facts.Section36
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -123,15 +127,6 @@ section Count
 
 variable {G : Type*} [Group G]
 
-open Classical in
-theorem twoBCount_eq_ite (z₀ x y t : G) :
-    twoBCount z₀ x y t = (if IsConj z₀ t then 1 else 0) + (if IsConj z₀ (t * x) then 1 else 0) +
-      (if IsConj z₀ (t * y) then 1 else 0) + (if IsConj z₀ (t * x * y) then 1 else 0) := by
-  unfold twoBCount
-  by_cases h0 : IsConj z₀ t <;> by_cases h1 : IsConj z₀ (t * x) <;>
-    by_cases h2 : IsConj z₀ (t * y) <;> by_cases h3 : IsConj z₀ (t * x * y) <;>
-    simp [h0, h1, h2, h3, -isConj_iff]
-
 theorem twoBCount_eq_of_mem_cosetSet {z₀ x y t w : G} (h : IsKlein x y)
     (hw : w ∈ cosetSet x y t) : twoBCount z₀ x y w = twoBCount z₀ x y t := by
   obtain ⟨hx, hy, hxy⟩ := h
@@ -159,18 +154,6 @@ end Count
 section Basic
 
 variable {G : Type*} [Group G] {a x y : G}
-
-theorem mul_mul_self_eq_one {u v : G} (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u) :
-    u * v * (u * v) = 1 := by
-  calc u * v * (u * v) = u * (v * u) * v := by group
-    _ = u * (u * v) * v := by rw [← huv]
-    _ = 1 := by rw [← mul_assoc, hu, one_mul, hv]
-
-theorem sq_of_isConj_a (ha : orderOf a = 2) {v : G} (hv : IsConj a v) : v * v = 1 :=
-  mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hv).symm.trans ha)
-
-theorem ne_one_of_isConj_a (ha : orderOf a = 2) {v : G} (hv : IsConj a v) : v ≠ 1 :=
-  ne_one_of_orderOf ((orderOf_eq_of_isConj hv).symm.trans ha)
 
 theorem isKlein_of_isLineTriple (ha : orderOf a = 2) (h : IsLineTriple a x y) : IsKlein x y :=
   ⟨sq_of_isConj_a ha h.1, sq_of_isConj_a ha h.2.1,
@@ -352,7 +335,7 @@ theorem exists_twoB_mem_cosetSet
         _ = t * x * y := by rw [hxt]
   refine ⟨e, ?_, hcos⟩
   rcases s31_five I.sls I.tableV I.leech hG I.leechInv
-    (orderOf_eq_two_of_mul_self (hsq e heE) he1) with h | h
+    (orderOf_eq_two' (hsq e heE) he1) with h | h
   · exact absurd h heA
   · exact h
 
@@ -367,7 +350,7 @@ theorem isConj_mul_iff
   · intro hnot
     by_contra hB
     have hww : w * w = 1 :=
-      mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hw).symm.trans hG.2.1)
+      mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hw).symm.trans hG.2.1)
     have hcc : c * c = 1 := sq_of_isConj_a hG.1.1 hc
     have hwc2 : w * c * (w * c) = 1 := mul_mul_self_eq_one hww hcc hcomm.symm
     have hwc1 : w * c ≠ 1 := by
@@ -377,7 +360,7 @@ theorem isConj_mul_iff
       rw [h2] at hw
       exact hG.not_isConj (hc.trans hw.symm)
     rcases s31_five I.sls I.tableV I.leech hG I.leechInv
-      (orderOf_eq_two_of_mul_self hwc2 hwc1) with hA | hB'
+      (orderOf_eq_two' hwc2 hwc1) with hA | hB'
     · exact hnot (mem_leechQ_of_isConj_mul I.sls I.tableV I.leech hG hc hw hcomm
         (by rw [hcomm]; exact hA))
     · exact hB hB'

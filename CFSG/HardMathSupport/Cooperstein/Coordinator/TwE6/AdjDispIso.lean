@@ -22,16 +22,6 @@ variable {Ĝ G : Type*} [Group Ĝ] [Group G] {B : Type*} {M : CoxeterMatrix B} {
   [Group W] {cs : CoxeterSystem M W} {p : ℕ} [Finite Ĝ] [Finite G] [Fact p.Prime]
   {D : CurtisDatum G cs p} {π : Ĝ →* G} (C : CentralCoverData D π p)
 
-theorem heckeT_datum_comp {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
-    (ρ : Representation k G V) (s : B) (v : V) :
-    C.datum.heckeT (ρ.comp π) s v = D.heckeT ρ s v := by
-  have := Fintype.ofFinite (D.X s)
-  have : Fintype ↥(C.datum.X s) := Fintype.ofFinite _
-  rw [CurtisDatum.heckeT_apply, CurtisDatum.heckeT_apply]
-  refine Fintype.sum_equiv (show ↥(C.datum.X s) ≃ ↥(D.X s) from C.lXEquiv s) _ _ fun x => ?_
-  show ρ (π ((x : Ĝ) * C.nhat s)) v = ρ ((π x : G) * D.n s) v
-  rw [map_mul, C.hn]
-
 end Generic
 
 theorem isSimpleRep_comp_of_surjective {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
@@ -61,7 +51,7 @@ theorem isCoverType_comp {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
   · rw [CurtisDatum.mem_fixU]
     intro x hx
     exact ((twistedE6Datum hf hK σ hσ).mem_fixU _).1 h1 _ hx.1
-  · rw [heckeT_datum_comp (twistedE6CoverData hf hK σ hσ)]
+  · rw [CurtisE6.heckeT_cover_comp (twistedE6CoverData hf hK σ hσ)]
     refine (h4 a).trans ?_
     refine and_congr (forall_congr' fun u => ?_) Iff.rfl
     show χ (hC TwistTag.E6 K σ a u) = 1 ↔ χ (coverHom hf hK σ hσ (hatH hf hK σ hσ a u)) = 1

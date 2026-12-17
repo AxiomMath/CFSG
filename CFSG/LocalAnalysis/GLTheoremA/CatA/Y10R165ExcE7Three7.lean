@@ -46,7 +46,7 @@ theorem e7T3W_transpose_mulVec_A : e7T3W.transpose *ᵥ e7T3AVec = -e7T3DVec := 
 theorem e7T3W_transpose_mulVec_D : e7T3W.transpose *ᵥ e7T3DVec = e7T3AVec - e7T3DVec := by
   decide +kernel
 
-private theorem map_mulVec_intCast {p : ℕ} (M : Matrix (Fin Tag.E7.rank) (Fin Tag.E7.rank) ℤ)
+public theorem map_mulVec_intCast {p : ℕ} (M : Matrix (Fin Tag.E7.rank) (Fin Tag.E7.rank) ℤ)
     (v : Fin Tag.E7.rank → ℤ) :
     (fun i => ((M *ᵥ v) i : ZMod p)) =
       (M.map (Int.cast : ℤ → ZMod p)) *ᵥ (fun i => (v i : ZMod p)) := by

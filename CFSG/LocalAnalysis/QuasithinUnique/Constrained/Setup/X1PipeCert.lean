@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Coset
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -172,7 +173,7 @@ theorem slp_actsOn_aux (C : CosetCert R a b N) (prog : List (ℕ × ℕ)) :
       rw [hTs] at hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | hi
       · simp only [eltStep, slpStepA]
-        rw [getD_push_lt E _ 1 (by omega), getElem!_push_lt' T _ hi]
+        rw [getD_push_of_lt E _ 1 (by omega), arr_getElem!_push_lt T _ hi]
         exact hT i hi
       · subst hi
         simp only [eltStep, slpStepA]
@@ -180,7 +181,7 @@ theorem slp_actsOn_aux (C : CosetCert R a b N) (prog : List (ℕ × ℕ)) :
             E.getD p.1 1 * E.getD p.2 1 := by
           rw [← hE]; exact getD_push_self E _ 1
         have e2 : (T.push (compArr T[p.1]! T[p.2]!))[T.size]! = compArr T[p.1]! T[p.2]! :=
-          getElem!_push_self' T _
+          KS.PK.push_getElem!_eq T _
         rw [e1, e2]
         exact ⟨actsOn_comp C (hT p.1 hp.1).1 (hT p.2 hp.2).1 (hT p.2 hp.2).2,
           by simpa [compArr] using (hT p.2 hp.2).2⟩

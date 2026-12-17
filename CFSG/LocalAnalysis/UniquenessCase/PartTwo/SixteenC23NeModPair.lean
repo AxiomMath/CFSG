@@ -202,7 +202,7 @@ theorem c23ne_modPair_of_ns {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbe
     rw [hb, Subgroup.card_bot] at hc
     omega
   exact
-  { exp2 := s15_Infra_vtil_sq_eq_one (c23neY V K₁ K₂) V hV
+  { exp2 := s15_LP_vtil_sq_eq_one (c23neY V K₁ K₂) V hV
     blk₁ := hblk₁
     blk₂ := by rw [← hblk₂.fix]; exact hblk₂
     sup := c23ne_pBlock_sup h

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartTwo.Sec11.Item113
 
 public section
 
@@ -31,73 +33,6 @@ open scoped commutatorElement
 namespace Item211Res3Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_normalizer_of_isPGroup (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) {b : G}
-    (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1) {S : Subgroup G} (hS : IsPGroup 3 S)
-    (hSC : S ≤ Subgroup.centralizer ({b} : Set G)) :
-    ∀ Y ∈ thetaComponentsAt 3 b, S ≤ Subgroup.normalizer (Y : Set G) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set C := Subgroup.centralizer ({b} : Set G) with hCdef
-  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hb1)
-  have hS' : IsPGroup 3 (S.subgroupOf C) := hS.comap_subtype
-  have hbC : b ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have hcore : CFSG.pCore 3 C ≠ ⊥ := by
-    set b' : C := ⟨b, hbC⟩
-    have hb'3 : orderOf b' = 3 := by
-      rw [Subgroup.orderOf_mk]
-      exact orderOf_eq_prime hb3 hb1
-    have hZn : (Subgroup.zpowers b').Normal := by
-      constructor
-      intro n hn g
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-      have hgb : g * b' = b' * g := Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2)
-      have : g * b' ^ k * g⁻¹ = b' ^ k := by
-        rw [(Commute.zpow_right hgb k).eq, mul_assoc, mul_inv_cancel, mul_one]
-      rw [this]
-      exact Subgroup.zpow_mem_zpowers b' k
-    have hZ3 : IsPGroup 3 (Subgroup.zpowers b') :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb'3, pow_one])
-    have hZle : Subgroup.zpowers b' ≤ CFSG.pCore 3 C := le_sSup ⟨hZn, hZ3⟩
-    intro hbot
-    have hb'1 : b' = 1 := by
-      have := hZle (Subgroup.mem_zpowers b')
-      rwa [hbot, Subgroup.mem_bot] at this
-    exact hb1 (congrArg Subtype.val hb'1)
-  intro Y hY
-  obtain ⟨Y', hY', rfl⟩ := hY
-  have hN := Sec6.item45_of_item4_5 h45 C hC4 (S.subgroupOf C) hS' (Or.inl hcore) Y' hY'
-  intro a ha
-  have haN : (⟨a, hSC ha⟩ : C) ∈ Subgroup.normalizer (Y' : Set C) :=
-    hN (Subgroup.mem_subgroupOf.mpr ha)
-  rw [Subgroup.mem_normalizer_iff] at haN ⊢
-  intro x
-  constructor
-  · rintro ⟨x', hx', rfl⟩
-    exact ⟨_, (haN x').mp hx', rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : (y : G) = a * x * a⁻¹ := hyx
-    have hxC : x ∈ C := by
-      have hx' : x = a⁻¹ * (y : G) * a := by
-        rw [hyx']
-        group
-      rw [hx']
-      exact C.mul_mem (C.mul_mem (C.inv_mem (hSC ha)) y.2) (hSC ha)
-    refine ⟨⟨x, hxC⟩, (haN ⟨x, hxC⟩).mpr ?_, rfl⟩
-    have : (⟨a, hSC ha⟩ : C) * ⟨x, hxC⟩ * (⟨a, hSC ha⟩ : C)⁻¹ = y := Subtype.ext hyx'.symm
-    rw [this]
-    exact hy
-
-theorem mem_thetaQuotCentralizer_of_le_centralizer {Y : Subgroup G} {b : G}
-    (hYC : Y ≤ Subgroup.centralizer ({b} : Set G)) :
-    b ∈ Sec4.thetaQuotCentralizer Y := by
-  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨?_, fun l hl => ?_⟩
-  · refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hYC hy)
-  · have hbl : b * l = l * b := (Subgroup.mem_centralizer_singleton_iff.mp (hYC hl)).symm
-    rw [hbl, mul_inv_cancel_right, inv_mul_cancel]
-    exact Subgroup.one_mem _
 
 theorem barImage_eq_bot_of_le {Y X : Subgroup G} (hX : X ≤ Sec4.thetaQuotCentralizer Y) :
     Item211Res2Proof.barImage Y X = ⊥ := by
@@ -165,7 +100,7 @@ theorem item2130LocalChoice_of (h45 : Sec4.Item4_5) (h214 : Item214)
     Sec6.le_centralizer_of_mem_thetaComponentsAt hYb
   have h3n : ∀ S : Subgroup G, IsPGroup 3 S → S ≤ Subgroup.centralizer ({b} : Set G) →
       S ≤ Subgroup.normalizer (Y : Set G) := fun S hS hSC =>
-    le_normalizer_of_isPGroup h45 hG hb3 hb1 hS hSC Y hYb
+    Sec11.le_normalizer_of_isPGroup_of_le_centralizer h45 hG hb3 hb1 hS hSC Y hYb
   have hQ : ∀ b' ∈ A ⊓ L, ∃ w, w ∈ Subgroup.normalizer (Y : Set G) ∧
       w ∈ Subgroup.normalizer (A : Set G) ∧ (∀ x ∈ A ⊓ L, w * x * w⁻¹ = x) ∧
         w * c * w⁻¹ = c * b' := by
@@ -173,7 +108,7 @@ theorem item2130LocalChoice_of (h45 : Sec4.Item4_5) (h214 : Item214)
     have hBe : ∀ x ∈ A ⊓ L, x ^ 3 = 1 := fun x hx => hAe.2 x hx.1
     obtain ⟨w, hwW, hwB, hwc⟩ := hcfg.full b' hb'
     obtain ⟨k, hk3, hkc⟩ := exists_pow_conj_of_isPGroup hBe hb' hwB hwc
-    have hwkB := pow_conj_eq_of_conj_eq hwB k
+    have hwkB := opx3_pow_cent hwB k
     have hle : Subgroup.zpowers (w ^ k) ≤ Subgroup.centralizer ({b} : Set G) := by
       rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
       have h1 := hwkB b hbB
@@ -181,7 +116,7 @@ theorem item2130LocalChoice_of (h45 : Sec4.Item4_5) (h214 : Item214)
         _ = b * w ^ k := by rw [h1]
     exact ⟨w ^ k, h3n _ hk3 hle (Subgroup.mem_zpowers _), Subgroup.pow_mem _ hwW k, hwkB, hkc⟩
   set D := A ⊓ Sec4.thetaQuotCentralizer Y with hD
-  have hbD : b ∈ D := ⟨hbA, mem_thetaQuotCentralizer_of_le_centralizer hYC⟩
+  have hbD : b ∈ D := ⟨hbA, Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer hYC⟩
   have hAD : ¬ A ≤ D := by
     intro hle
     obtain ⟨E', hE', hE'A, hYE'⟩ := mem_lZeroUnion_iff.mp hY0

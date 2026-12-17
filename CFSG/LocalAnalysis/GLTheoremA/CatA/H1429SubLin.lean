@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubCore
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.LinearTwo
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_fixModel_psl_ge3 {S : Type} [Group S] [Finite S] {n f : ℕ} (hn 
   set β' : MulAut (projectiveSL n K) := MulAut.congr θ' β with hβ'def
   have hβ'ord : orderOf β' = 3 := by rw [hβ'def, MulEquiv.orderOf_eq]; exact hβ
   have hβ'out : β' ∉ innerAut (projectiveSL n K) := fun hin =>
-    hout ((congr_mem_range_conj_iff θ' β).1 hin)
+    hout ((congr_mem_range_iff θ' β).1 hin)
   have hβ'p : β' ^ 3 = 1 := hβ'ord ▸ pow_orderOf_eq_one β'
   obtain ⟨τ, h', hτ, hβeq⟩ := exists_conj_fieldAut_of_outer hn hp hp2 hf hK hβ'p hβ'out
   set a : MulAut (projectiveSL n K) := fieldAut n K τ with ha_def
@@ -116,7 +117,7 @@ theorem exists_fixModel_psl_two {S : Type} [Group S] [Finite S] {f : ℕ}
   set β' : MulAut (projectiveSL 2 K) := MulAut.congr θ' β with hβ'def
   have hβ'ord : orderOf β' = 3 := by rw [hβ'def, MulEquiv.orderOf_eq]; exact hβ
   have hβ'out : β' ∉ innerAut (projectiveSL 2 K) := fun hin =>
-    hout ((congr_mem_range_conj_iff θ' β).1 hin)
+    hout ((congr_mem_range_iff θ' β).1 hin)
   obtain ⟨τ, h', hτ, hβeq⟩ := exists_conj_fieldAut_of_outer_two hp hf hK hβ'ord hβ'out
   set a : MulAut (projectiveSL 2 K) := fieldAut 2 K τ with ha_def
   set k : Subfield K := semilinearFixedSubfield τ with hk_def

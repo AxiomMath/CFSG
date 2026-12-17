@@ -247,7 +247,7 @@ theorem exists_eq_of_preserves [Finite F] [CharP F 2] (hn : 3 ≤ n)
     rw [← hA₀, ← hA₀, hT2]
   set Amat : Matrix (Fin n) (Fin n) F := LinearMap.toMatrix' A₀ with hAmat
   have hAmatv : ∀ x, Amat *ᵥ x = A₀ x := fun x => by
-    rw [← Matrix.toLin'_apply, hAmat, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, hAmat, LinearMap.mulVecLin_toMatrix']
   have hAmat2 : Amat * Amat = 1 := by
     have h : A₀ ∘ₗ A₀ = LinearMap.id := LinearMap.ext hAA
     have := congrArg LinearMap.toMatrix' h

@@ -133,7 +133,7 @@ theorem exists_refl_action_uni {G : Type} [Group G] {F₂ F : Type} [Field F₂]
       exact Subtype.ext (hcomm i j hij x hx y hy)
     · intro i j hj
       obtain ⟨W, hW⟩ := hstd i j hj
-      rwa [unitaryBlockStandardPair_eq_sup hF₂ hq2 hW] at hW
+      rwa [ClassicalInvolution.RouteD.typeU_standardPair_eq_sup hF₂ hq2 hW] at hW
   obtain ⟨Fam, hFι, hFinj, -⟩ := coherent_family hF₂ (by norm_num : 2 ≤ 3) hW
   have hrange : ∀ i, (N.subtype.comp (Fam.ι i)).range = Y i := by
     intro i

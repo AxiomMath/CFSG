@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIBase
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalPath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,34 +21,6 @@ set_option linter.unusedSectionVars false
 variable {G : Type} [Group G] [Finite G]
 
 section Generic
-
-omit [Finite G] in
-private theorem mem_normalizer_of_conj_mem {K : Subgroup G} {g : G}
-    (h1 : ∀ y ∈ K, g * y * g⁻¹ ∈ K) (h2 : ∀ y ∈ K, g⁻¹ * y * g⁻¹⁻¹ ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  have := h2 _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at this
-
-omit [Finite G] in
-private theorem mem_normalizer_of_commute {K : Subgroup G} {g : G}
-    (h : ∀ y ∈ K, g * y = y * g) : g ∈ Subgroup.normalizer (K : Set G) := by
-  refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
-  · rw [h y hy, mul_inv_cancel_right]; exact hy
-  · have e : g⁻¹ * y = y * g⁻¹ := by
-      calc g⁻¹ * y = g⁻¹ * (y * g) * g⁻¹ := by group
-        _ = g⁻¹ * (g * y) * g⁻¹ := by rw [h y hy]
-        _ = y * g⁻¹ := by group
-    rw [e, inv_inv, inv_mul_cancel_right]; exact hy
-
-omit [Finite G] in
-private theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  mem_normalizer_of_conjSub_eq (by
-    rw [conjSub_sup, F7.conjSub_eq_of_mem_normalizer hA, F7.conjSub_eq_of_mem_normalizer hB])
 
 end Generic
 
@@ -132,7 +108,7 @@ theorem caseI_step1 (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true 
     exact Subgroup.mem_centralizer_iff.mp (hA.Zv_le_centerOf_Qv ε2 (hle ha)).2 z (hZα'ε2 hz)
   have hZαst : Zv α ≤ stab α' := hZαε.trans (hA.Qv_le_stab_of_mem_nbrs hα'ε)
   exact hc.not_le (hA.le_Qv_of_ZFaithful hfα' hZαst
-    (F7.isPGroup_of_isElemAbelian (hA.isElemAbelian_Zv α)) hcen)
+    (G92.isPGroup_two_of_elem (hA.isElemAbelian_Zv α)) hcen)
 
 theorem caseI_false (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true → NatA x)
     {α β α' : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hc : IsCritData α β α') (hI : ¬ Zv α' ≤ Qv α)
@@ -186,7 +162,7 @@ theorem caseI_false (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true 
   have hZn : Zv α ≤ Subgroup.normalizer (Qv α' : Set G) :=
     hZαε.trans ((hA.Qv_le_stab_of_mem_nbrs hα'ε).trans (le_normalizer_pCoreOf 2 (stab α')))
   have hQε : Qv ε ≤ Zv α ⊔ Qv α' := by
-    have h1 := F1.relIndex_sup_eq_of_le_normalizer hZn
+    have h1 := Lin2.relIndex_sup_of_le_normalizer hZn
     have h0 : (Qv α').relIndex (Zv α) = 4 := by rw [← Subgroup.inf_relIndex_left]; exact hidx
     rw [h0] at h1
     have h2 := relIndex_Qv_sup_Qv F hα' hεn
@@ -221,8 +197,8 @@ theorem caseI_false (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true 
   have hZα'α : Zv α' ≤ stab α := hZα'β.trans (hA.Qv_le_stab_of_mem_nbrs hαβ)
   have hnA : ∀ z ∈ Zv α', z ∈ Subgroup.normalizer (M : Set G) := by
     intro z hz
-    refine mem_normalizer_sup (hA.stab_le_normalizer_Zv α (hZα'α hz))
-      (mem_normalizer_of_commute fun y hy => ?_)
+    refine mem_normalizer_sup_of_mem (hA.stab_le_normalizer_Zv α (hZα'α hz))
+      (normalizer_of_commute fun y hy => ?_)
     exact (Subgroup.mem_centralizer_iff.mp (hA.Zv_le_centerOf_Qv α' hz).2 y
       (Subgroup.mem_inf.mp hy).2).symm
   have hZlα : Zv l ≤ Zv α := by
@@ -234,7 +210,7 @@ theorem caseI_false (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true 
     rw [e]
     exact Subgroup.mul_mem _ hm (le_sup_left (b := Vn l ⊓ Qv α') (hZlα hc'))
   have hnB : ∀ q ∈ Qv l, q ∈ Subgroup.normalizer (M : Set G) := fun q hq =>
-    mem_normalizer_of_conj_mem (hconjM q hq) (hconjM q⁻¹ (Subgroup.inv_mem _ hq))
+    keyRR_mem_normalizer_of (hconjM q hq) (hconjM q⁻¹ (Subgroup.inv_mem _ hq))
   obtain ⟨z, hz, hzQ⟩ : ∃ z ∈ Zv α', z ∉ Qv α := by
     by_contra h; push Not at h; exact hI fun z hz => h z hz
   have hzα : z ∈ stab α := hZα'α hz
@@ -263,7 +239,7 @@ theorem caseI_false (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true 
     have hgl : (q * zg) • l = l' := by rw [mul_smul, hql]
     have hgn : ((q * zg : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) : G) ∈ Subgroup.normalizer (M : Set G) :=
       Subgroup.mul_mem _ (hnB _ hqQ) (hnA z hz)
-    rw [← hgl, Vn_smul, ← F7.conjSub_eq_of_mem_normalizer hgn]
+    rw [← hgl, Vn_smul, ← SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgn]
     exact conjSub_mono _ hMU
   set K : Subgroup G := ⨅ (l' : Geo (P1 L1 L2 S) (P2 L1 L2 S)) (_ : l' ∈ nbrs α), Vn l' with hK
   have hmemK : ∀ y, y ∈ K ↔ ∀ l' ∈ nbrs α, y ∈ Vn l' := by
@@ -286,7 +262,7 @@ theorem caseI_false (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = true 
     rw [e, mem_conjSub, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
     exact hy'
   have hnK : ∀ g ∈ stab α, g ∈ Subgroup.normalizer (K : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem (hconjK g hg) (hconjK g⁻¹ (Subgroup.inv_mem _ hg))
+    keyRR_mem_normalizer_of (hconjK g hg) (hconjK g⁻¹ (Subgroup.inv_mem _ hg))
   have hKidx : K.relIndex (Vn l) ≤ 2 :=
     (Subgroup.relIndex_le_of_le_left hMK Subgroup.index_ne_zero_of_finite).trans hMidx
   obtain ⟨ρ, hρα, hρ1, hρ3, hρl, -⟩ := exists_three_stab_two_nbrs F hα hl hβα hlβ

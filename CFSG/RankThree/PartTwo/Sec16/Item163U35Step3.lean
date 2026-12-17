@@ -49,7 +49,7 @@ private theorem exists_inf_not_mem_zpowers {E B₁ B₂ : Subgroup G} {c : G}
     have hcomm : (⟨b, hB₁E hb⟩ : ↥E) * ⟨b', hB₂E hb'⟩ =
         ⟨b', hB₂E hb'⟩ * ⟨b, hB₁E hb⟩ := hEab.is_comm.comm _ _
     exact (congrArg Subtype.val hcomm).symm
-  have hprod := Sec6.card_sup_mul_card_inf (X := B₁) (N := B₂)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := B₁) (N := B₂)
     (hB₁C.trans (Subgroup.centralizer_le_normalizer (B₂ : Set G)))
   have hsup_le : Nat.card (B₁ ⊔ B₂ : Subgroup G) ≤ 27 := by
     rw [← hEcard]
@@ -126,9 +126,9 @@ private theorem delta_data_of_isZeta (h : Conf684 A c L Y) {T K U : Subgroup G}
       h.sec15R.toSec13Data.isElemAbelian.1).trans
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA))
   have hNQ : T ⊓ Subgroup.normalizer (U : Set G) ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hTQ inf_le_left (Late.le_normalizer_inf hAT hANN)
+    mem_scriptQ_of_le hTQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT hANN)
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    Late.le_normalizer_inf (Late.le_normalizer_inf hAT hANN) (hACa.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT hANN) (hACa.trans Subgroup.le_normalizer)
   have hPQ : P ∈ scriptQ A (lB A) := mem_scriptQ_of_le hNQ inf_le_left hAP
   have hP2 : IsPGroup 2 P :=
     hT2.to_le ((inf_le_left : P ≤ T ⊓ Subgroup.normalizer (U : Set G)).trans inf_le_left)
@@ -170,7 +170,7 @@ theorem false_of_not_le_centralizer (h : Conf684 A c L Y) {K₁ K₂ T₁ T₂ :
   have hT₂2 : IsPGroup 2 T₂ := isPGroup_of_mem_scriptQPi Nat.prime_two hz₂.2.2.prop
   have hAT₁ : A ≤ Subgroup.normalizer (T₁ : Set G) := hT₁Q.1.2.2
   have hAT₂ : A ≤ Subgroup.normalizer (T₂ : Set G) := hT₂Q.1.2.2
-  have hAU : A ≤ Subgroup.normalizer (U : Set G) := Late.le_normalizer_inf hAT₁ hAT₂
+  have hAU : A ≤ Subgroup.normalizer (U : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT₁ hAT₂
   have hUQ : U ∈ scriptQ A (lB A) := mem_scriptQ_of_le hT₁Q inf_le_left hAU
   have hU2 : IsPGroup 2 U := hT₁2.to_le inf_le_left
   obtain ⟨hP₁2, hAP₁, -, hP₁Δ⟩ :=
@@ -195,7 +195,7 @@ theorem false_of_not_le_centralizer (h : Conf684 A c L Y) {K₁ K₂ T₁ T₂ :
     map_conj_isZeta h (((pPrimeCoreOf_le 3 (Subgroup.centralizer (A : Set G))).trans
       (Subgroup.centralizer_le_normalizer (A : Set G))) hx.1) hK₃
   have hUmap : U.map (MulAut.conj x).toMonoidHom = U :=
-    Late.map_conj_eq_of_mem_normalizer hx.2
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hx.2
   have hU_le : U ≤ T₃.map (MulAut.conj x).toMonoidHom := by
     rw [← hUmap]
     exact Subgroup.map_mono (le_sup_right.trans hSUT₃)
@@ -230,11 +230,11 @@ theorem not_le_left_of_maxCE684 (h : Conf684 A c L Y) {K₁ K₂ T₁ T₂ : Sub
   have hT₂2 : IsPGroup 2 T₂ := isPGroup_of_mem_scriptQPi Nat.prime_two hz₂.2.2.prop
   have hAT₁ : A ≤ Subgroup.normalizer (T₁ : Set G) := hT₁Q.1.2.2
   have hAT₂ : A ≤ Subgroup.normalizer (T₂ : Set G) := hT₂Q.1.2.2
-  have hAU : A ≤ Subgroup.normalizer (U : Set G) := Late.le_normalizer_inf hAT₁ hAT₂
+  have hAU : A ≤ Subgroup.normalizer (U : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT₁ hAT₂
   have hANN : A ≤ Subgroup.normalizer (Subgroup.normalizer (U : Set G) : Set G) :=
     hAU.trans Subgroup.le_normalizer
-  have hAN₁ : A ≤ Subgroup.normalizer (N₁ : Set G) := Late.le_normalizer_inf hAT₁ hANN
-  have hAN₂ : A ≤ Subgroup.normalizer (N₂ : Set G) := Late.le_normalizer_inf hAT₂ hANN
+  have hAN₁ : A ≤ Subgroup.normalizer (N₁ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT₁ hANN
+  have hAN₂ : A ≤ Subgroup.normalizer (N₂ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT₂ hANN
   have hN₁2 : IsPGroup 2 N₁ := hT₁2.to_le inf_le_left
   have hN₂2 : IsPGroup 2 N₂ := hT₂2.to_le inf_le_left
   have hlt₁ : Nat.card U < Nat.card N₁ :=

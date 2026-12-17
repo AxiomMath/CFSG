@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.RF4.FinalKFacts
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixedEmbed
 public import CFSG.RankThree.PartOne.KEXC.TorusParam
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -75,7 +76,7 @@ theorem reeGamma_exists_e9 (a : ℕ) (K : Type) [Field K] [Finite K] [CharP K Re
   have hu3 : u ^ 3 = 1 := Units.ext (by simp [hu, hω3])
   have hm : 3 ∣ mPhi2 a := by
     rw [mPhi2]
-    have : (2 : ℕ) ^ (2 * a + 1) % 3 = 2 := two_pow_mod_three_of_odd (odd_two_mul_add_one a)
+    have : (2 : ℕ) ^ (2 * a + 1) % 3 = 2 := two_pow_mod_three_odd (odd_two_mul_add_one a)
     omega
   have hum : u ^ mPhi2 a = 1 := by
     obtain ⟨c, hc⟩ := hm

@@ -56,13 +56,6 @@ private theorem repA_tuple_two : ∀ j, ∀ β ∈ repAComp j,
     e6Certificate.tupleVec [5, 0, 4, 65, 68, 1] β ∈ repAComp (finRotate 3 j) := by
   decide +kernel
 
-private theorem vec3_stab_repA : vec3 (τ := .E6) e6ThreeStab7.vec = repA := by
-  decide +kernel
-
-private theorem passing_stab_repA : e6ThreeStab7.passing e6Certificate =
-    [[1, 5, 68, 64, 2, 0], [5, 0, 4, 65, 68, 1], List.range Tag.E6.rank] := by
-  decide +kernel
-
 set_option linter.unusedSectionVars false
 
 
@@ -107,8 +100,8 @@ private theorem repA_cyclic {w : WeylGroup Tag.E6}
     ∃ π : Equiv.Perm (Fin 3), π 0 ≠ 0 ∧ π (π 0) ≠ 0 ∧
       ∀ j, ∀ β ∈ repAComp j, w • β ∈ repAComp (π j) := by
   obtain ⟨u, hu, hωmem⟩ := exists_mul_mem_kernelPosStabilizer hw
-  rw [← vec3_stab_repA] at hωmem
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check
+  rw [← HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.vec3_e6ThreeStab7] at hωmem
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check
     (e6ThreeScCheck_spec.2 e6ThreeStab7 (by simp [e6ThreeStabs])).1 hωmem
   rw [passing_stab_repA] at ht
   have hact : ∀ β, w • β = e6Certificate.tupleVec t (u⁻¹ • β) := fun β => by
@@ -123,7 +116,7 @@ private theorem repA_cyclic {w : WeylGroup Tag.E6}
     exact repA_tuple_two j _ (kernelWeylGroup_repAComp hu j β hβ).2
   · exfalso
     have h1 : w * u = 1 := RootCertificate.represents_unique hrep
-      (RootCertificate.represents_one e6Certificate_check)
+      (RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check)
     rw [eq_inv_of_mul_eq_one_left h1] at hsh
     exact hsh (triPairing_e6Shift_of_mem_kernelWeylGroup (inv_mem hu))
 

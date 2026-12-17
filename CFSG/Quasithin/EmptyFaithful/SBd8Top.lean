@@ -9,6 +9,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.EmptyFaithful.SBd8SmallA6
 public import CFSG.Quasithin.EmptyFaithful.SBd8SmallL32
 public import CFSG.Quasithin.EmptyFaithful.SBd8SmallU33
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -29,13 +31,6 @@ variable {X : Type} [Group X] [Finite X] {A : Subgroup (MulAut X)} {U K : Subgro
   ∀ (X : Type) [Group X] [Finite X] (A : Subgroup (MulAut X)) (U K : Subgroup X),
     OvgData X A U K → Nonempty (X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2))) → False
 
-theorem one_le_of_card_two_pow' {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  by_contra h
-  have h0 : n = 0 := by omega
-  have := Finite.one_lt_card (α := F)
-  rw [hF, h0] at this
-  norm_num at this
-
 theorem model_concl (hG2 : FactG2Cayley) (hL4 : FamL4) (hL5 : FamL5) (d : OvgData X A U K)
     (hl : B56QuasisimpleList X) (h7 : ¬ IsAlt 7 X)
     (hn3 : ¬ ∃ n : ℕ, Even n ∧ IsSL3 (2 ^ n) X) (hh : ¬ IsHat X ↥(alternatingGroup (Fin 6))) :
@@ -47,7 +42,7 @@ theorem model_concl (hG2 : FactG2Cayley) (hL4 : FamL4) (hL5 : FamL5) (d : OvgDat
   ·
     exact Or.inl (famSL2 d hcard e)
   ·
-    have hn1 := one_le_of_card_two_pow' hcard
+    have hn1 := one_le_of_card_field hcard
     rcases Nat.lt_or_ge n 2 with hlt | hge
     · have hn1' : n = 1 := by omega
       subst hn1'
@@ -62,7 +57,7 @@ theorem model_concl (hG2 : FactG2Cayley) (hL4 : FamL4) (hL5 : FamL5) (d : OvgDat
           rcases hodd with ⟨k, rfl⟩
           omega) e).elim
   ·
-    have hn1 := one_le_of_card_two_pow' hcard
+    have hn1 := one_le_of_card_field hcard
     rcases Nat.lt_or_ge n 2 with hlt | hge
     · have hn1' : n = 1 := by omega
       subst hn1'
@@ -70,7 +65,7 @@ theorem model_concl (hG2 : FactG2Cayley) (hL4 : FamL4) (hL5 : FamL5) (d : OvgDat
       exact (R3c2.not_isQuasisimple_statedSp_two hF2 e d.quasi).elim
     · exact (famSp4 d hcard hge e).elim
   ·
-    have hn1 := one_le_of_card_two_pow' hcard
+    have hn1 := one_le_of_card_field hcard
     rcases Nat.lt_or_ge n 2 with hlt | hge
     · have hn1' : n = 1 := by omega
       subst hn1'

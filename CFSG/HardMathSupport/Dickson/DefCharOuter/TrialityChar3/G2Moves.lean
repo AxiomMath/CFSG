@@ -30,14 +30,6 @@ section PosMem
 
 variable {K : Type} [Field K]
 
-private theorem pinnedX_mem_posUnipotent_of_pos {α : Fin TwistTag.D4.tag.rank → ℤ}
-    (hα : IsRoot TwistTag.D4.tag α) (hpos : 0 < height α) (c : K) :
-    pinnedX TwistTag.D4.tag K α c ∈ posUnipotent TwistTag.D4.tag K :=
-  rootSpan_le_posUnipotent (τ := TwistTag.D4.tag) (K := K)
-    (S := {β | IsRoot TwistTag.D4.tag β ∧ 0 < height β}) (fun _ h => h)
-    (pinnedX_mem_rootSpan (τ := TwistTag.D4.tag) (K := K)
-      (S := {β | IsRoot TwistTag.D4.tag β ∧ 0 < height β}) ⟨hα, hpos⟩ c)
-
 end PosMem
 
 variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 3]
@@ -98,9 +90,9 @@ theorem exists_conj_kill_D_of_B {s r' : K} (hs : σ s = s) (hr' : σ r' = r') (h
     calc ε * (-(ε * r') * s⁻¹) * s = -(ε * ε) * r' * (s⁻¹ * s) := by ring
       _ = -r' := by rw [hεε, inv_mul_cancel₀ hs0]; ring
   have hU : pinnedX TwistTag.D4.tag K rootB s ∈ posUnipotent TwistTag.D4.tag K :=
-    pinnedX_mem_posUnipotent_of_pos isRoot_rootB (by rw [height_rootB]; norm_num) s
+    pinnedX_mem_posUnipotent_caseB isRoot_rootB (by rw [height_rootB]; norm_num) s
   have hP : pinnedX TwistTag.D4.tag K rootC m ∈ posUnipotent TwistTag.D4.tag K :=
-    pinnedX_mem_posUnipotent_of_pos isRoot_rootC (by rw [height_rootC]; norm_num) m
+    pinnedX_mem_posUnipotent_caseB isRoot_rootC (by rw [height_rootC]; norm_num) m
   refine ⟨longElt σ (Or.inr (Or.inl rfl)) m hm,
     fieldActor_longElt_fixed σ (Or.inr (Or.inl rfl)) hm, ?_⟩
   apply Subtype.ext
@@ -129,9 +121,9 @@ theorem exists_conj_kill_D_of_C {r r' : K} (hr : σ r = r) (hr' : σ r' = r') (h
     calc ε * (-(ε * r') * r⁻¹) * r = -(ε * ε) * r' * (r⁻¹ * r) := by ring
       _ = -r' := by rw [hεε, inv_mul_cancel₀ hr0]; ring
   have hB : pinnedX TwistTag.D4.tag K rootB m ∈ posUnipotent TwistTag.D4.tag K :=
-    pinnedX_mem_posUnipotent_of_pos isRoot_rootB (by rw [height_rootB]; norm_num) m
+    pinnedX_mem_posUnipotent_caseB isRoot_rootB (by rw [height_rootB]; norm_num) m
   have hC : pinnedX TwistTag.D4.tag K rootC r ∈ posUnipotent TwistTag.D4.tag K :=
-    pinnedX_mem_posUnipotent_of_pos isRoot_rootC (by rw [height_rootC]; norm_num) r
+    pinnedX_mem_posUnipotent_caseB isRoot_rootC (by rw [height_rootC]; norm_num) r
   refine ⟨longElt σ (Or.inl rfl) m hm,
     fieldActor_longElt_fixed σ (Or.inl rfl) hm, ?_⟩
   apply Subtype.ext

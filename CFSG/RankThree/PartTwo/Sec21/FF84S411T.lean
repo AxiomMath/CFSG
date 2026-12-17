@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S411Ext
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +95,7 @@ omit [Finite G] C in
 include e in
 variable (e) in
 theorem Ctx411.P_le_cen_t : (Op 2 (Cen (t : G)) ⊔ S : Subgroup G) ≤ Cen (t : G) :=
-  sup_le (S3.Op_le 2 _) (CFSG.RankThree.PartTwo.Sec21.FF84.S4.Ctx411.S_le_cen_t e)
+  sup_le (FF79.m42_Op_le 2 _) (CFSG.RankThree.PartTwo.Sec21.FF84.S4.Ctx411.S_le_cen_t e)
 
 omit [Finite G] C in
 include e in
@@ -165,7 +167,7 @@ theorem Ctx411.mem_R_iff_Zt {z : G} :
     refine Subgroup.mem_inf.2 ⟨hzS, ?_⟩
     have hperp : polarMinus (vecOf e (r * σ₀)) tau0 = 0 := by
       by_contra hne
-      have h1 := zmod_two_eq_one_of_ne_zero _ hne
+      have h1 := zmod2_eq_one _ hne
       obtain ⟨g, hg, hg1, hg2⟩ := eich_not_move C.hE h1
       obtain ⟨k, hk⟩ := C.liftG_spec hg
       have hkQ : liftG ψ (t : G) g ∈ Rstar S (t : G) ⊔ S := Subgroup.mem_sup_left k

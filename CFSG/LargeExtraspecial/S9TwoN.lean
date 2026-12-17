@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S8FiveA
 public import CFSG.LargeExtraspecial.S6TwoD
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +30,7 @@ theorem conj_eq_of_normalizer_Abar_of (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
     x * t * x⁻¹ = t := by
   have haQ := H.conj_mem
   have hne := H.conj_ne
-  have htA : t ∈ S.Lbar g ⊓ Nbar S g t := ⟨ht, self_mem_Nbar H ht⟩
+  have htA : t ∈ S.Lbar g ⊓ Nbar S g t := ⟨ht, S5.mem_Nbar_self H ht⟩
   obtain ⟨τ, hτ⟩ : ∃ τ, τ = x * t * x⁻¹ := ⟨_, rfl⟩
   have hτA : τ ∈ S.Lbar g ⊓ Nbar S g t := by rw [hτ]; exact (mem_normalizer_iff.mp hxA t).mp htA
   rw [← hτ]
@@ -46,7 +47,7 @@ theorem conj_eq_of_normalizer_Abar_of (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
     exact inv_apply_apply_O x _
   have hxP : ∀ p ∈ P, ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ P := fun p hp => by
     rw [hP] at hp ⊢
-    exact apply_mem_clSub_of_apply_cl_eq haQ hne (inv_mem hxM) hxinv_a hp
+    exact S6.apply_mem_clSub_of_fix haQ hne (inv_mem hxM) hxinv_a hp
   have hVτ : commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) =
       (Vt S g t).map (x : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap := by
     rw [hτ, S8.commSpace_conj, (commSpace_t_eq H C ht ht1 hVQ).1]
@@ -98,7 +99,7 @@ theorem conj_eq_of_normalizer_Abar_of (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
     apply hτt
     exact eq_t_of_commSpace_eq H C ht ht1 hVQ hτA.1
       (Submodule.eq_of_le_of_finrank_eq hle hdimτ)
-  obtain ⟨v, hvτ, hvV⟩ := IsConcreteLE.not_le_iff_exists.mp hne'
+  obtain ⟨v, hvτ, hvV⟩ := not_le_iff_exists_mem_notMem.mp hne'
   have hinf : commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ⊓ Vt S g t = U := by
     refine (Submodule.eq_of_le_of_finrank_le (le_inf hUτ hUV) ?_).symm
     have h1 : commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ⊓ Vt S g t <
@@ -108,7 +109,7 @@ theorem conj_eq_of_normalizer_Abar_of (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
     omega
   have hLv : ∀ l ∈ S.Lbar g, (l : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v ∈ Vt S g t := by
     intro l hl
-    have hlτ : l * τ = τ * l := Lbar_comm S haQ hl hτA.1
+    have hlτ : l * τ = τ * l := Setting.Lbar_comm S haQ hl hτA.1
     have hlvτ : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
       obtain ⟨q, rfl⟩ := mem_commSpace.mp hvτ
       refine mem_commSpace.mpr ⟨(l : S.Qt ≃ₗ[ZMod 2] S.Qt) q, ?_⟩
@@ -126,7 +127,7 @@ theorem conj_eq_of_normalizer_Abar_of (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
         rw [eq_bot_iff]
         intro y hy
         obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy.2
-        rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · simp
         · rw [one_smul] at hy
           exact absurd hy.1 hvU
@@ -139,7 +140,7 @@ theorem conj_eq_of_normalizer_Abar_of (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
     rw [hspan] at hdiff
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hdiff
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, add_zero] at hyz
       exact hlvU (hyz ▸ hy)
     ·

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentTop2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutMain
 public import CFSG.Sporadic.J4.QTRankInvProof
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -75,15 +77,6 @@ theorem hasKComponent_centralizer_of_equiv_sub {G M : Type*} [Group G] [Group M]
     HasKComponent ↥(Subgroup.centralizer ({b} : Set ↥H)) :=
   hasKComponent_centralizer_of_equiv e hab h
 
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnc : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
-
 theorem noK_centralizer_of_core {c : ℕ} (h : CentralizerCore c) :
     ¬ HasKComponent ↥(Subgroup.centralizer ({eta uJ 11 c} : Set J)) := by
   rintro ⟨B, hB, -⟩
@@ -131,7 +124,7 @@ theorem tabIdentFor_j4_of_equiv
     simpa using this
   obtain ⟨l, hl⟩ := Ch1.isInnerAut_of_outer_odd
     (MulEquiv.refl (NativeSporadic.Carrier .J4)) hodd α hα2'
-  have hZ : Subgroup.center (NativeSporadic.Carrier .J4) = ⊥ := center_eq_bot_of_simple hnc
+  have hZ : Subgroup.center (NativeSporadic.Carrier .J4) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hl2 : l * l = 1 := by
     have hmem : l * l ∈ Subgroup.center (NativeSporadic.Carrier .J4) := by
       rw [Subgroup.mem_center_iff]

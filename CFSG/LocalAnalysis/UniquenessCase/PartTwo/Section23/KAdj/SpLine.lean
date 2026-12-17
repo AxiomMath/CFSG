@@ -18,7 +18,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -49,7 +48,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsRootModule
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -68,6 +66,8 @@ public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -105,7 +105,7 @@ theorem kAdjAt_sp4 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (MulAut W))
   obtain ⟨-, -, K, hKf, hKfin, hKcard, hreal⟩ := h
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hKcard
   exact kAdjAt_of_realizes_sp H 0 hKcard (by omega) hreal
 
 theorem kAdjAt_sp6 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (MulAut W)) {n : ℕ}
@@ -113,7 +113,7 @@ theorem kAdjAt_sp6 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (MulAut W))
   obtain ⟨-, -, K, hKf, hKfin, hKcard, hreal⟩ := h
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hKcard
   exact kAdjAt_of_realizes_sp H 1 hKcard (by omega) hreal
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE

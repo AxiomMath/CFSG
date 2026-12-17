@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
 public import CFSG.LieType.Chevalley.TwistedE6NormalFormActors
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -119,7 +121,7 @@ theorem entrywise_mem_twistedFixedGroup_D4 (σ δ : K ≃+* K) {X : ModGL TwistT
     Units.map (entrywiseHom δ.toRingHom) X
   have hF' : twistHom TwistTag.D4 K σ.toRingHom X = X := hF
   have hδσ : δ.toRingHom.comp σ.toRingHom = σ.toRingHom.comp δ.toRingHom := by
-    have h := ringEquiv_mul_comm_of_finite δ σ
+    have h := ComponentClassification.UnbalancedCatalog.ringAut_commute δ σ
     exact congrArg RingEquiv.toRingHom h
   conv_rhs => rw [← hF']
   rw [twistHom_apply, twistHom_apply, map_mul, map_mul, map_inv,
@@ -162,7 +164,7 @@ theorem diagramMap_pow_conj_D4 {n : ℕ} (hK : Nat.card K = (2 ^ n) ^ 3) (σ : K
 
 theorem ringEquiv_pow_sq_apply {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ 2) (k : ℕ) (c : K) :
     (φ ^ k) c = c ^ (2 ^ k) := by
-  rw [ringEquiv_pow_apply]
+  rw [ringAut_pow_apply]
   induction k with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply', ih, hφ, ← pow_mul, pow_succ]
@@ -223,7 +225,7 @@ theorem exists_conj_eq_fieldActor_D4_frob {n p e j : ℕ} (hK : Nat.card K = (2 
         (baseChangeGL (algebraMap K L) (g : ModGL TwistTag.D4.tag K)) =
           baseChangeGL (algebraMap K L)
             (Units.map (entrywiseHom (φ ^ e).toRingHom) (g : ModGL TwistTag.D4.tag K)) := by
-      rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
         baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
     have h2 : diagramMap TwistTag.D4 L ^ j =
         baseChangeGL (algebraMap K L) (diagramMap TwistTag.D4 K ^ j) := by
@@ -320,7 +322,7 @@ theorem exists_conj_eq_fieldActor_D4 {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.card K
   set x' := ((List.range r).map fun i => (fieldActor (t := TwistTag.D4) σ δ ^ i) x).prod
     with hx'
   have hβr : (MulAut.conj x * fieldActor σ δ) ^ r = MulAut.conj x' * fieldActor σ τ₀ := by
-    rw [CFSG.RankThree.PartOne.KE.conj_mul_pow_aut, ← fieldActorHom_apply (t := TwistTag.D4),
+    rw [conj_mul_pow_aut, ← fieldActorHom_apply (t := TwistTag.D4),
       ← map_pow, hr]
     rfl
   have hβrp : (MulAut.conj x' * fieldActor σ τ₀) ^ p = 1 := by

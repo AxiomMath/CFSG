@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Suz
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Suz
 public import CFSG.Sporadic.SuzOddCore.SmallModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -47,13 +49,13 @@ theorem isQ8Cube_map_iff {H' : Type} [Group H'] [Finite H] [Finite H'] (f : H �
   let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
   constructor
   · rintro ⟨hX, hc, hU⟩
-    refine ⟨LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e.symm hX, ?_, ?_⟩
+    refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm hX, ?_, ?_⟩
     · rw [Nat.card_congr e.toEquiv, hc]
     · rintro ⟨U, hUX, hUe, hU16⟩
-      exact hU ⟨U.map f, map_mono hUX, isElemAbelian_map f hUe,
+      exact hU ⟨U.map f, map_mono hUX, Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map f hUe,
         by rw [card_map_of_injective hf, hU16]⟩
   · rintro ⟨hX, hc, hU⟩
-    refine ⟨LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e hX, ?_, ?_⟩
+    refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e hX, ?_, ?_⟩
     · rw [← Nat.card_congr e.toEquiv, hc]
     · rintro ⟨U, hUX, hUe, hU16⟩
       have hUr : U ≤ f.range := hUX.trans (map_le_range f X)
@@ -106,14 +108,6 @@ theorem mem_normalizer_map_subtype {K : Subgroup H} {L : Subgroup ↥K} (hL : L.
       rw [hlg']
       group
     exact ⟨_, hL.conj_mem l hl _, hgK.symm⟩
-
-theorem mem_normalizer_of_normal {L : Subgroup H} (hL : L.Normal) (h : H) :
-    h ∈ normalizer (L : Set H) := by
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => hL.conj_mem g hg h, fun hg => ?_⟩
-  have := hL.conj_mem _ hg h⁻¹
-  rwa [show h⁻¹ * (h * g * h⁻¹) * h⁻¹⁻¹ = g by group] at this
 
 end General
 
@@ -181,7 +175,7 @@ theorem exists_lift_eq_Q (hS : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y)
   set L := twoLift N Qb with hLdef
   have hL2 : IsPGroup 2 L := isPGroup_twoLift hNc hNo hQb2
   have hLn : L.Normal := ⟨fun l hl k => (mem_normalizer_iff.mp (mem_normalizer_twoLift hNc hNo
-    hQb2 (mem_normalizer_of_normal hQbn _)) l).mp hl⟩
+    hQb2 (normalizer_of_normal hQbn _)) l).mp hl⟩
   have hLQ : ∀ l ∈ L, π l ∈ Q₁ := fun l hl =>
     (hmemQb l).mp (mk_mem_of_mem_twoLift hNc hNo hQb2 hl)
   have hQL : ∀ a : ↥K, π a ∈ Q₁ → ∃ l ∈ L, ∃ n ∈ N, a = l * n := by
@@ -199,7 +193,7 @@ theorem exists_lift_eq_Q (hS : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y)
     norm_num
   have hTsyl : IsSylowOf 2 T K := by
     refine isSylowOf_of_card hTK ?_
-    rw [hS.T_card, hcardK, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hS.T_card, hcardK, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hQ'T : Q' ≤ T := by

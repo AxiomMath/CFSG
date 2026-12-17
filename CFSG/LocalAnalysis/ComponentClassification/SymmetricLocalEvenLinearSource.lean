@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -148,10 +153,6 @@ theorem card_center_unitriangular (hn : 2 ≤ n) :
   · exact ⟨_, Subtype.ext (eq_utTransvection_of_mem_center hn z.2).symm⟩
 
 end Unitriangular
-
-theorem card_center_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Subgroup.center G) = Nat.card (Subgroup.center H) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
 
 theorem projectiveSL_three_four_not_equiv {K₄ K₂ : Type*} [Field K₄] [Finite K₄] [Field K₂]
     [Finite K₂] (h4 : Nat.card K₄ = 4) (h2 : Nat.card K₂ = 2) :
@@ -353,15 +354,15 @@ theorem small_standard_source_even_higher_linear_parameters_stated {X : Type} [G
       rw [Nat.card_congr ψ.toEquiv]
       exact UnbalancingLocal.two_mul_card_psl_two_of_odd K' hq
     rw [h168 rfl rfl] at hXq
-    have h7 := UnbalancingLocal.eq_of_cubeSub_eq (b := 7) Nat.card_pos (by norm_num)
+    have h7 := eq_of_mul_sq_sub_one_eq (b := 7) Nat.card_pos (by norm_num)
       (by rw [← hXq]; norm_num)
     rw [hK'] at h7
     obtain ⟨hp7, hf1⟩ := UnbalancingLocal.prime_pow_inj hp (by norm_num : Nat.Prime 7) hf le_rfl
       (h7.trans (pow_one 7).symm)
     exact ⟨rfl, rfl, hp7, hf1⟩
   · have h7 : Nat.card X = 2520 :=
-      (Nat.card_congr e7.toEquiv).trans UnbalancingLocal.card_alternating_seven
-    have h3 : g * N = 3 := eq_of_two_pow_mul_odd hmodd (by decide : Odd 315)
+      (Nat.card_congr e7.toEquiv).trans card_alt7
+    have h3 : g * N = 3 := eq_of_pow_mul_odd hmodd (by decide : Odd 315)
       (by rw [← hXcard, h7]; norm_num)
     have hgN : 1 * N ≤ g * N := Nat.mul_le_mul_right _ hg
     have hN : N = 3 := by omega
@@ -378,7 +379,7 @@ theorem small_standard_source_even_higher_linear_parameters_stated {X : Type} [G
     have hK₃4 : Nat.card K₃ = 4 := by rw [hK₃]; norm_num
     have h20160 : Nat.card X = 20160 :=
       (Nat.card_congr χ.toEquiv).trans (UnbalancingLocal.card_psl_three_four K₃ hK₃4)
-    have h6 : g * N = 6 := eq_of_two_pow_mul_odd hmodd (by decide : Odd 315)
+    have h6 : g * N = 6 := eq_of_pow_mul_odd hmodd (by decide : Odd 315)
       (by rw [← hXcard, h20160]; norm_num)
     have hgN : 1 * N ≤ g * N := Nat.mul_le_mul_right _ hg
     have hn4 : n ≤ 4 := by

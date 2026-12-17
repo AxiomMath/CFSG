@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.StdLoc
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthModels
 public import CFSG.LocalAnalysis.StandardType.FS81.RowSplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,21 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.StandardType.FrameRoute.FS81
 
 open QuadraticMap Module CFSG.Open CFSG.Assembly CFSG.LieType.Universal.Spin
-
-private theorem disjoint_zpowers_of_center {G : Type} [Group G] {b₀ : G} {K : Subgroup G}
-    (hKC : K ≤ Subgroup.centralizer ({b₀} : Set G)) (hcenter : Subgroup.center K = ⊥) :
-    Disjoint (Subgroup.zpowers b₀) K := by
-  rw [Subgroup.disjoint_def]
-  intro x hx hxK
-  have hxcenter : (⟨x, hxK⟩ : K) ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hcomm : Commute b₀ (y : G) := (Subgroup.mem_centralizer_singleton_iff.mp (hKC y.2)).symm
-    exact (hcomm.zpow_left m).eq.symm
-  rw [hcenter] at hxcenter
-  simpa using hxcenter
 
 theorem exists_basis_localOrth_of_data
     {G : Type} [Group G] [Finite G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
@@ -47,7 +33,7 @@ theorem exists_basis_localOrth_of_data
     ∃ B : Basis3 G (n + 1), Adapted B b₀ K E ∧ (LocalOrthI B b₀ ∨ LocalOrthII B b₀) ∧
       evenFix0 n ⊆ B.realized K := by
   have hA3 : IsPGroup 3 ↥(E ⊓ K) :=
-    CFSG.StandardType.TableB.isPGroup_of_isElemAbelian hmax.2.1
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hmax.2.1
   have hAnc : ¬ IsCyclic ↥(E ⊓ K) := by
     refine CFSG.StandardType.TableB.not_isCyclic_of_card (p := 3) (by norm_num) hmax.2.1.2 ?_
     rw [hcard]

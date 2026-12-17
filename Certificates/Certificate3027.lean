@@ -40,7 +40,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Monster.B.Co2 in
-theorem certificate3027 : Native.irredCheck = true := CertificateChecks.Batch3027.irredCheck_eq_true
-
 end Certificates

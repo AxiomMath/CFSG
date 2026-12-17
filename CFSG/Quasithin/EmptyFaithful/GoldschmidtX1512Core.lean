@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Der6ACore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,8 +39,8 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
   classical
   have hAmax : IsMaxElemAbelian T A := hA.1
   have hAe : IsElemAbelian 2 A := hAmax.2.1
-  have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_le151 hT hTH
-  have hPT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hSyl
+  have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo hT hTH
+  have hPT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hSyl
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H
   have hUP : conjClosure V H ≤ pCoreOf 2 H := conjClosure_le fun h hh z hz =>
     (Subgroup.mem_normalizer_iff.mp (hHN hh) z).mp (hVP hz)
@@ -63,7 +66,7 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
       pCoreOf 2 H := sup_le hUP (inf_le_left.trans inf_le_right)
   have hQp : IsPGroup 2 (pCoreOf 2 X) := pCoreOf_isPGroup 2 X
   have hTE : T ≤ Subgroup.normalizer (omegaOneCenterOf (thompsonJi T 1) : Set G) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_omegaOneCenter_J1 T)
+    Subgroup.le_normalizer.trans (H13.L32A.TJ1.normalizer_le_normalizer_D T)
   by_cases hEW : ⁅omegaOneCenterOf (thompsonJi T 1), oTwoUpper X⁆ = ⊥
   ·
     exact commutator_eq_bot_of_le_centralizer
@@ -94,7 +97,7 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
       omegaOneCenter_J1_le_J1 hQT hrQ hrQ1 hEA0 hA0Q
     have hXQ : X ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 X
     have hXD : X ≤ Subgroup.normalizer (omegaOneCenterOf (thompsonJi Q 1) : Set G) :=
-      hXQ.trans (normalizer_le_normalizer_omegaOneCenter_J1 Q)
+      hXQ.trans (H13.L32A.TJ1.normalizer_le_normalizer_D Q)
     have hDW : ⁅omegaOneCenterOf (thompsonJi Q 1), oTwoUpper X⁆ ≠ ⊥ := fun h =>
       hEW (le_bot_iff.mp ((Subgroup.commutator_mono hED le_rfl).trans h.le))
     have hDA : ⁅omegaOneCenterOf (thompsonJi Q 1), A⁆ ≠ ⊥ := by
@@ -106,7 +109,7 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
           X).Normal :=
         ⟨fun x hx g => by
           rw [Subgroup.mem_subgroupOf] at hx ⊢
-          exact conj_mem_inf_centralizer hXD g.2 hx⟩
+          exact He12.conj_mem_inf_centralizer hXD g.2 hx⟩
       have hex := hP2 _ inf_le_left hNn a haA ⟨hAX haA, hAC haA⟩ haQ
       have hXle : X ≤ (X ⊓ Subgroup.centralizer (omegaOneCenterOf (thompsonJi Q 1) : Set G)) ⊔
           Q := fun x hx => by
@@ -134,20 +137,20 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
     have hBXpos : 0 < Nat.card ↥(A ⊓ Q) := Nat.card_pos
     have hBXJ : A ⊓ Q ≤ thompsonJi Q 1 :=
       le_iSup₂_of_le (f := fun (B : Subgroup G) (_ : IsElemAbelianCorank Q 1 B) => B) (A ⊓ Q)
-        ⟨inf_le_right, B2F.isElemAbelian_mono inf_le_left hAe, by
+        ⟨inf_le_right, Fan86.Sigma3.elem_mono inf_le_left hAe, by
           rw [hrQ, ← hAcard', hBXcard]; ring⟩ le_rfl
     have hDBX : ∀ d ∈ omegaOneCenterOf (thompsonJi Q 1), ∀ b ∈ A ⊓ Q, d * b = b * d :=
       fun d hd b hb =>
         (Subgroup.mem_centralizer_iff.mp (omegaOneCenterOf_le_centralizer _ hd) b (hBXJ hb)).symm
     have hDe : IsElemAbelian 2 (omegaOneCenterOf (thompsonJi Q 1)) :=
-      B2F.isElemAbelian_mono hDA0 hA0e
-    have hBXe : IsElemAbelian 2 (A ⊓ Q) := B2F.isElemAbelian_mono inf_le_left hAe
+      Fan86.Sigma3.elem_mono hDA0 hA0e
+    have hBXe : IsElemAbelian 2 (A ⊓ Q) := Fan86.Sigma3.elem_mono inf_le_left hAe
     have hDBe : IsElemAbelian 2 (omegaOneCenterOf (thompsonJi Q 1) ⊔ (A ⊓ Q)) :=
       B2F.isElemAbelian_sup_of_commute hDe hBXe hDBX
     have hDBT : omegaOneCenterOf (thompsonJi Q 1) ⊔ (A ⊓ Q) ≤ T :=
       sup_le (hDA0.trans hA0T) (inf_le_left.trans hAmax.1)
     have hdBX : d ∉ A ⊓ Q := fun h => hdA (Subgroup.mem_centralizer_iff.mpr fun a ha =>
-      B2F.isElemAbelian_comm hAe ha h.1)
+      LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha h.1)
     have hDBcard : Nat.card ↥(omegaOneCenterOf (thompsonJi Q 1) ⊔ (A ⊓ Q)) = Nat.card A := by
       have hle : Nat.card ↥(omegaOneCenterOf (thompsonJi Q 1) ⊔ (A ⊓ Q)) ≤ Nat.card A :=
         hAmax.2.2 _ hDBT hDBe
@@ -182,8 +185,8 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
       rw [hsup] at hmin'
       have hAN : A ≤ Subgroup.normalizer (P : Set G) := (hAmax.1.trans hTH).trans hHN
       have hBN : A ⊓ Q ≤ Subgroup.normalizer (P : Set G) := inf_le_left.trans hAN
-      have e1 := S143.card_sup_mul_card_inf_of_le_normalizer hAN
-      have e2 := S143.card_sup_mul_card_inf_of_le_normalizer hBN
+      have e1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAN
+      have e2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
       rw [sup_comm P A, inf_comm P A] at e1
       rw [sup_comm P (A ⊓ Q)] at e2
       have hinf : P ⊓ (A ⊓ Q) = A ⊓ P := by
@@ -203,14 +206,14 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
       omega
     have hBXeq : A ⊓ Q = A ⊓ P := le_antisymm (le_inf inf_le_left hBXP) (inf_le_inf_left A hPQ)
     have hdA0 : d ∈ U ⊔ CB := hDA0 hdD
-    obtain ⟨u, huU, c, hcCB, hdeq⟩ := exists_mul_of_mem_sup_of_commute (C := CB)
+    obtain ⟨u, huU, c, hcCB, hdeq⟩ := exists_mul_of_mem_sup' (K := CB)
       (fun u hu c hc => Subgroup.mem_centralizer_iff.mp hc.2 u hu) hdA0
     have hcB : c ∈ A ⊓ P := ⟨hcCB.1.1, hcCB.1.2⟩
     have huB : u ∈ Subgroup.centralizer ((A ⊓ P : Subgroup G) : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
       have h1 : d * b = b * d := hDBX d hdD b (hBXeq ▸ hb)
-      have h2 : c * b = b * c := B2F.isElemAbelian_comm hAe hcB.1 hb.1
+      have h2 : c * b = b * c := LocalAnalysis.RankThreeTheoremC.parity_comm hAe hcB.1 hb.1
       have key : u * b * c = b * u * c := by
         calc u * b * c = u * (b * c) := by group
           _ = u * (c * b) := by rw [← h2]
@@ -228,7 +231,7 @@ theorem core1512Four_gen {T H V A X : Subgroup G} (hT : quasithinIsSylowTwo T) (
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
     have hua : a * u = u * a := Subgroup.mem_centralizer_iff.mp huA a ha
-    have hca : a * c = c * a := B2F.isElemAbelian_comm hAe ha hcB.1
+    have hca : a * c = c * a := LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha hcB.1
     rw [← hdeq]
     calc a * (u * c) = (a * u) * c := by group
       _ = (u * a) * c := by rw [hua]

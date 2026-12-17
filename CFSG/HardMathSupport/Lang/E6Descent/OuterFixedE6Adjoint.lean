@@ -19,16 +19,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem fixedSubgroup_le_pow (α : MulAut G) (n : ℕ) : fixedSubgroup α ≤ fixedSubgroup (α ^ n) := by
-  intro x hx
-  have hfix : α x = x := hx
-  show (α ^ n) x = x
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, hfix]
-    exact ih
-
 theorem card_fixedSubgroup_conj (ψ β : MulAut G) :
     Nat.card (fixedSubgroup (ψ * β * ψ⁻¹)) = Nat.card (fixedSubgroup β) := by
   refine (Nat.card_congr (Equiv.subtypeEquiv ψ.toEquiv ?_)).symm
@@ -39,8 +29,8 @@ theorem card_fixedSubgroup_conj (ψ β : MulAut G) :
 
 theorem fixedSubgroup_pow_eq {α : MulAut G} {r j : ℕ} (hαr : (α ^ r) ^ j = α) :
     fixedSubgroup α = fixedSubgroup (α ^ r) :=
-  le_antisymm (fixedSubgroup_le_pow α r) (by
-    have := fixedSubgroup_le_pow (α ^ r) j
+  le_antisymm (LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.fixedSubgroup_le_pow' α r) (by
+    have := LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.fixedSubgroup_le_pow' (α ^ r) j
     rwa [hαr] at this)
 
 end Generic

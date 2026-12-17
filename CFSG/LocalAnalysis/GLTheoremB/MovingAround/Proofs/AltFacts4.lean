@@ -9,6 +9,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.CrossChar
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltSevenNotLie
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -62,16 +68,6 @@ theorem comm_iff {a u : Wr D p} (hu : u.right = 1) :
     ext x
     · simpa [hu] using h x
     · simp [hu]
-
-theorem gen_of_ne_one (hp : p.Prime) {σ : Multiplicative (ZMod p)} (hσ : σ ≠ 1)
-    (q : Multiplicative (ZMod p)) : ∃ j : ℕ, σ ^ j = q := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hcard : Nat.card (Multiplicative (ZMod p)) = p := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  have htop := zpowers_eq_top_of_prime_card hcard hσ
-  have hq : q ∈ Subgroup.zpowers σ := by rw [htop]; exact Subgroup.mem_top q
-  obtain ⟨j, hj⟩ := (mem_powers_iff_mem_zpowers.2 hq)
-  exact ⟨j, hj⟩
 
 theorem eq_one_of_comm (hp : p.Prime) {a u : Wr D p} (ha : a.right ≠ 1) (hu : u.right = 1)
     (hc : u * a = a * u) {x0 : Multiplicative (ZMod p)} (h0 : u.left x0 = 1) : u = 1 := by
@@ -395,35 +391,12 @@ theorem mem_iSup_coordSub_sup (hp : p.Prime) {a : Wr D p} (ha : a.right ≠ 1) (
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h1)
     (Subgroup.mem_sup_right (Subgroup.pow_mem _ (Subgroup.mem_zpowers a) j))
 
-theorem mem_sup_zpowers {G : Type*} [Group G] {S : Subgroup G} {b : G}
-    (hb : b ∈ Subgroup.normalizer (S : Set G)) {x : G} (hx : x ∈ S ⊔ Subgroup.zpowers b) :
-    ∃ s ∈ S, ∃ k : ℤ, x = s * b ^ k := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left S (Subgroup.zpowers b)
-    ((Subgroup.zpowers_le).2 hb)] at hx
-  obtain ⟨s, hs, z, hz, rfl⟩ := hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact ⟨s, hs, k, rfl⟩
-
-theorem mem_normalizer_of_comm {G : Type*} [Group G] {S : Subgroup G} {b : G}
-    (hb : ∀ s ∈ S, s * b = b * s) : b ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    rw [← hb s hs, mul_inv_cancel_right]
-    exact hs
-  · intro hs
-    have ht := hb _ hs
-    have h1 : b * s = b * (b * s * b⁻¹) := by simpa [mul_assoc] using ht
-    have h2 : b * s * b⁻¹ = s := (mul_left_cancel h1).symm
-    rwa [h2] at hs
-
 theorem centralizer_claim (hp : p.Prime) {F : Subgroup (Wr D p)} {a : Wr D p} (ha : a.right ≠ 1)
     (hap : a ^ p = 1) (hFb : ∀ f ∈ F, f.right = 1) (hFa : ∀ f ∈ F, f * a = a * f)
     (hFe : IsElemAbelian p F) {x : Wr D p} (hx : x ∈ F ⊔ Subgroup.zpowers a)
     (hxH : x ∉ projProd F) {n : Wr D p} (hn : n ∈ projProd F ⊔ Subgroup.zpowers a)
     (hxn : x * n = n * x) : n ∈ F ⊔ Subgroup.zpowers a := by
-  obtain ⟨f, hf, i, rfl⟩ := mem_sup_zpowers (mem_normalizer_of_comm hFa) hx
+  obtain ⟨f, hf, i, rfl⟩ := mem_sup_zpowers (mem_normalizer_of_commute_all hFa) hx
   obtain ⟨h, hh, j, rfl⟩ := mem_sup_zpowers (mem_normalizer_projProd hFa) hn
   have hHe := projProd_isElemAbelian hFe
   have hfH : f ∈ projProd F := le_projProd hFb hf
@@ -458,7 +431,7 @@ theorem normalizer_claim (hp : p.Prime) {F : Subgroup (Wr D p)} {a : Wr D p} (ha
   have hHe := projProd_isElemAbelian hFe
   have hconj : h * a * h⁻¹ = f₀ * a := by rw [hsh, mul_inv_cancel_right]
   refine ⟨h, hh, fun y hy => ?_, fun hmem => ?_⟩
-  · obtain ⟨f, hf, k, rfl⟩ := mem_sup_zpowers (mem_normalizer_of_comm hFa) (hA0 hy)
+  · obtain ⟨f, hf, k, rfl⟩ := mem_sup_zpowers (mem_normalizer_of_commute_all hFa) (hA0 hy)
     have hfA0 : f ∈ A0 := by
       have := A0.mul_mem hy (A0.zpow_mem haA0 (-k))
       rwa [mul_assoc, ← zpow_add, add_neg_cancel, zpow_zero, mul_one] at this
@@ -471,7 +444,7 @@ theorem normalizer_claim (hp : p.Prime) {F : Subgroup (Wr D p)} {a : Wr D p} (ha
       group
     rw [heq, hcf, hconj]
     exact A0.mul_mem hfA0 (A0.zpow_mem (A0.mul_mem hf₀A haA0) k)
-  · obtain ⟨f, hf, k, hk⟩ := mem_sup_zpowers (mem_normalizer_of_comm hFa) hmem
+  · obtain ⟨f, hf, k, hk⟩ := mem_sup_zpowers (mem_normalizer_of_commute_all hFa) hmem
     have hr : (a ^ k).right = 1 := by
       have h1 : h.right = (f * a ^ k).right := by rw [hk]
       simpa [hh.1, hFb f hf] using h1.symm
@@ -529,45 +502,9 @@ end Wreath
 
 section Generic
 
-theorem isElemAbelian_of_le {Y : Type*} [Group Y] {p : ℕ} {E H : Subgroup Y}
-    (hE : IsElemAbelian p E) (hHE : H ≤ E) : IsElemAbelian p H :=
-  ⟨⟨⟨fun x y => Subtype.ext (show (x : Y) * y = y * x from congrArg Subtype.val
-      (hE.1.is_comm.comm (⟨x, hHE x.2⟩ : E) ⟨y, hHE y.2⟩))⟩⟩, fun x hx => hE.2 x (hHE hx)⟩
-
-theorem isElemAbelian_comap {Y Z : Type*} [Group Y] [Group Z] {p : ℕ} (f : Y →* Z)
-    (hf : Function.Injective f) {E : Subgroup Z} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · show f (x * y) = f (y * x)
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val (hE.1.is_comm.comm ⟨f x, x.2⟩ ⟨f y, y.2⟩)
-  · rw [map_pow, hE.2 _ hx, map_one]
-
-theorem isElemAbelian_map' {Y Z : Type*} [Group Y] [Group Z] {p : ℕ} (f : Y →* Z)
-    {E : Subgroup Y} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x', hx', hxe⟩ := Subgroup.mem_map.1 x.2
-    obtain ⟨y', hy', hye⟩ := Subgroup.mem_map.1 y.2
-    show (x : Z) * y = y * x
-    rw [← hxe, ← hye, ← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hE.1.is_comm.comm ⟨x', hx'⟩ ⟨y', hy'⟩))
-  · obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
-    rw [← map_pow, hE.2 x' hx', map_one]
-
 theorem isPGroup_of_isElemAbelian {Y : Type*} [Group Y] {p : ℕ} [Fact p.Prime] {E : Subgroup Y}
     (hE : IsElemAbelian p E) : IsPGroup p ↥E :=
   fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-
-theorem card_eq_pow_pRank {Y : Type} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime] {E : Subgroup Y}
-    (hE : IsElemAbelian p E) : Nat.card E = p ^ CFSG.Open.pRank p E := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hE)
-  obtain ⟨E0, hE0, -, hc⟩ := Lemma1210.exists_elemAb_pRank hp.out.one_lt E
-  have h1 : k ≤ CFSG.Open.pRank p E := Lemma1210.le_pRank_of_elemAb hp.out.one_lt le_rfl hE hk
-  have h2 : p ^ CFSG.Open.pRank p E ≤ p ^ k := by
-    rw [← hc, ← hk]
-    exact Subgroup.card_le_of_le hE0
-  have h3 : CFSG.Open.pRank p E ≤ k := (Nat.pow_le_pow_iff_right hp.out.one_lt).1 h2
-  rw [hk, le_antisymm h1 h3]
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ}
 
@@ -679,13 +616,13 @@ theorem exists_lift [Fact p.Prime] (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprim
   have hcP : Nat.card P = p ^ (Nat.card T).factorization p := by
     rw [hPdef, Subgroup.card_map_of_injective T.subtype_injective]
     exact Sylow.card_eq_multiplicity S
-  have hTc : Nat.card T = Nat.card O * Nat.card Yb := Lemma1210.card_comap_mk O Yb
+  have hTc : Nat.card T = Nat.card O * Nat.card Yb := sec46_card_comap O Yb
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hYb
   have hpp : p.Prime := Fact.out
   have hpO : ¬ p ∣ Nat.card O := fun h => hpp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hO h)
   have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card T).factorization p = k := by
-    rw [hTc, hk, Nat.factorization_mul hO0 (pow_ne_zero _ hpp.ne_zero), Finsupp.add_apply,
+    rw [hTc, hk, Nat.factorization_mul hO0 (pow_ne_zero _ hpp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpO, zero_add, hpp.factorization_pow,
       Finsupp.single_eq_same]
   refine ⟨P, hAP, hPp, hPO, ?_⟩
@@ -693,7 +630,7 @@ theorem exists_lift [Fact p.Prime] (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprim
     rintro _ ⟨x, hx, rfl⟩
     exact hPT hx
   apply Subgroup.eq_of_le_of_card_ge hle
-  rw [Lemma1210.card_map_mk_of_inf_eq_bot O P hPO, hcP, hfac, hk]
+  rw [lemmaQ_card_map O P hPO, hcP, hfac, hk]
 
 end Generic
 
@@ -734,7 +671,7 @@ theorem card_liftSub (hΘ : Function.Injective Θ) {S' : Subgroup W} (hS : S' �
 omit [Finite G] in
 theorem isElemAbelian_liftSub (hΘ : Function.Injective Θ) {S' : Subgroup W}
     (hS : IsElemAbelian p S') : IsElemAbelian p (liftSub Θ S') :=
-  isElemAbelian_map' _ (isElemAbelian_comap Θ hΘ hS)
+  StandardType.ExcFrames.isElemAbelian_map_frame _ (StandardType.ExcFrames.isElemAbelian_comap_frame Θ hΘ hS)
 
 theorem exists_lift_hom [hp : Fact p.Prime] {N : Subgroup G}
     {Xb : Subgroup (↥N ⧸ GLAPPrimeCore p ↥N)} (e : ↥Xb ≃* W) (Y' : Subgroup W)
@@ -824,16 +761,6 @@ section Cover
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem gLBConj_one (K : Subgroup G) : GLBConj 1 K = K := by
-  ext y
-  rw [mem_gLBConj]
-  simp
-
-omit [Finite G] in
-theorem barX_mono {p : ℕ} {N X Y : Subgroup G} (h : X ≤ Y) : barX p N X ≤ barX p N Y :=
-  Subgroup.map_mono fun _ hx => h hx
-
-omit [Finite G] in
 theorem map_liftSub {p : ℕ} {N : Subgroup G} {W : Type*} [Group W]
     {Xb : Subgroup (↥N ⧸ GLAPPrimeCore p ↥N)} (e : ↥Xb ≃* W) {P : Subgroup G} (hPN : P ≤ N)
     {Θ : ↥P →* W}
@@ -868,7 +795,7 @@ theorem not_le_M {m p : ℕ} [hp : Fact p.Prime] {B M E A N K : Subgroup G}
   have hO : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥N)) :=
     CFSG.HardMathSupport.Solomon.LocalBalance.coprime_card_gLAPPrimeCore_aux p ↥N
   have hHp : IsPGroup p ↥(liftSub Θ (projProd F')) := hPp.to_le (liftSub_le _)
-  obtain ⟨R, hRM, hHR⟩ := Sec12c.exists_isSylowIn_above hHM hHp
+  obtain ⟨R, hRM, hHR⟩ := Claims1110.exists_sylowIn_above'' hHM hHp
   have h104 := (lemma104_v_holds h11.toSec10Fails h11.pair (Or.inr hA3) hRM).1
   have hHe : IsElemAbelian p (liftSub Θ (projProd F')) :=
     isElemAbelian_liftSub hΘ (projProd_isElemAbelian hFe)
@@ -886,16 +813,16 @@ theorem not_le_M {m p : ℕ} [hp : Fact p.Prime] {B M E A N K : Subgroup G}
     have hE'r : (pair F' hFb hji).range ≤ Θ.range := hE'H.trans hHr
     have hX'r : (single F' hFb (a'.right * i)).range ≤ Θ.range := hX'E.trans hE'r
     have hE4 : IsEkIn p 4 R (liftSub Θ (pair F' hFb hji).range) := by
-      refine ⟨(liftSub_mono hE'H).trans hHR, isElemAbelian_of_le hHe (liftSub_mono hE'H), ?_⟩
+      refine ⟨(liftSub_mono hE'H).trans hHR, IsElemAbelian.mono hHe (liftSub_mono hE'H), ?_⟩
       rw [card_liftSub hΘ hE'r, card_pair_range hp.out ha' hFb hFa hji, hFc]
       ring
     obtain ⟨-, -, Astar, hAstar, hE4A⟩ := h104 _ hE4
     set X := liftSub Θ (single F' hFb (a'.right * i)).range with hXdef
     have hXA : X ≤ Astar := (liftSub_mono hX'E).trans hE4A
-    have hXe : IsElemAbelian p X := isElemAbelian_of_le hHe (liftSub_mono (hX'E.trans hE'H))
+    have hXe : IsElemAbelian p X := IsElemAbelian.mono hHe (liftSub_mono (hX'E.trans hE'H))
     have hXc : Nat.card X = p ^ 2 := by
       rw [card_liftSub hΘ hX'r, card_single_range hp.out ha' hFb hFa _, hFc]
-    have hXr : 2 ≤ CFSG.Open.pRank p X := Lemma1210.le_pRank_of_elemAb hp.out.one_lt le_rfl hXe hXc
+    have hXr : 2 ≤ CFSG.Open.pRank p X := RankThreeTheoremC.le_pRank_of_isElemAbelian' hp.out.one_lt le_rfl hXe hXc
     have hNX : Subgroup.normalizer (X : Set G) ≤ M :=
       le_trans (Lemma1210.normalizer_le_GLBCore' hXA hXr) hAstar.2.clause_d
     have hXN : X ≤ N := (liftSub_le _).trans hPN
@@ -907,7 +834,7 @@ theorem not_le_M {m p : ℕ} [hp : Fact p.Prime] {B M E A N K : Subgroup G}
     have hwn : (Xb.subtype.comp e.symm.toMonoidHom) w ∈ Subgroup.normalizer
         (((single F' hFb (a'.right * i)).range.map (Xb.subtype.comp e.symm.toMonoidHom) :
           Subgroup (↥N ⧸ GLAPPrimeCore p ↥N)) : Set (↥N ⧸ GLAPPrimeCore p ↥N)) := by
-      apply mem_normalizer_of_comm
+      apply mem_normalizer_of_commute_all
       rintro _ ⟨s, ⟨f, rfl⟩, rfl⟩
       rw [← map_mul, ← map_mul, coordSub_comm_single hji.symm hw f]
     obtain ⟨n, hn, hnw⟩ := hFr hwn
@@ -936,18 +863,6 @@ theorem not_le_M {m p : ℕ} [hp : Fact p.Prime] {B M E A N K : Subgroup G}
 end Cover
 
 section Main
-
-theorem isElemAbelian_range {G W : Type*} [Group G] [Group W] {p : ℕ} {A : Subgroup G}
-    (hA : IsElemAbelian p A) (φ : ↥A →* W) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun w hw => ?_⟩
-  · obtain ⟨x', hx'⟩ := x.2
-    obtain ⟨y', hy'⟩ := y.2
-    show (x : W) * y = y * x
-    rw [← hx', ← hy', ← map_mul, ← map_mul, hA.1.is_comm.comm x' y']
-  · obtain ⟨x, rfl⟩ := hw
-    rw [← map_pow]
-    have : x ^ p = 1 := Subtype.ext (by simpa using hA.2 x x.2)
-    rw [this, map_one]
 
 theorem input1210b_wreathRk_holds :
     ∀ (G : Type) [Group G] [Finite G] {m p : ℕ} {B M E A N D : Subgroup G}
@@ -980,7 +895,7 @@ theorem input1210b_wreathRk_holds :
     apply Lemma1210.mem_normalizer_of_conj_inv_mem D x
     intro d hd
     have hdA : d ∈ A := _h.plane.1 hd
-    have hc : x * d = d * x := Lemma1210.isElemAbelian_comm_gen hAe hx hdA
+    have hc : x * d = d * x := RankThreeUC.S15.tiPair_comm hAe hx hdA
     have hx' : x⁻¹ * d * x = d := by
       rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
     rw [hx']
@@ -993,9 +908,9 @@ theorem input1210b_wreathRk_holds :
   have hcardQ : Nat.card (Multiplicative (ZMod p)) = p := by
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
   have hKKs : K ≤ ⨆ g ∈ A, GLBConj g K :=
-    le_iSup₂_of_le (1 : G) A.one_mem (le_of_eq (gLBConj_one K).symm)
+    le_iSup₂_of_le (1 : G) A.one_mem (le_of_eq (Lemma1112b.glbConj_one K).symm)
   have hKX : barX p N K ≤ barX p N (⨆ g ∈ A, GLBConj g K) ⊔ barX p N A :=
-    (barX_mono hKKs).trans le_sup_left
+    (Lemma129.barX_mono129 hKKs).trans le_sup_left
   have hAXb : ∀ x : ↥A, QuotientGroup.mk' (GLAPPrimeCore p ↥N) (Subgroup.inclusion hAN x) ∈
       barX p N (⨆ g ∈ A, GLBConj g K) ⊔ barX p N A := fun x =>
     Subgroup.mem_sup_right ⟨Subgroup.inclusion hAN x, x.2, rfl⟩
@@ -1049,7 +964,7 @@ theorem input1210b_wreathRk_holds :
   have hψsurj : Function.Surjective ψ := fun q => by
     obtain ⟨j, hj⟩ := hψs q
     exact ⟨_, hj⟩
-  have hAc : Nat.card A = p ^ 3 := by rw [card_eq_pow_pRank hAe, hA3]
+  have hAc : Nat.card A = p ^ 3 := by rw [l1110_card_eq_pow_pRank hAe, hA3]
   have hFAc : Nat.card ψ.ker = p ^ 2 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
     have h2 : Nat.card (↥A ⧸ ψ.ker) = p :=
@@ -1058,7 +973,7 @@ theorem input1210b_wreathRk_holds :
     have h3 : p * p ^ 2 = p * Nat.card ψ.ker := by rw [← h1]; ring
     exact (Nat.eq_of_mul_eq_mul_left hpp.pos h3).symm
   have hFE : IsEkIn p 2 A (ψ.ker.map A.subtype) :=
-    ⟨Subgroup.map_subtype_le _, isElemAbelian_of_le hAe (Subgroup.map_subtype_le _),
+    ⟨Subgroup.map_subtype_le _, IsElemAbelian.mono hAe (Subgroup.map_subtype_le _),
       by rw [Subgroup.card_map_of_injective A.subtype_injective, hFAc]⟩
   have hdecomp : ∀ x : ↥A, ∃ j : ℕ, x * (⟨a, haA⟩ ^ j)⁻¹ ∈ ψ.ker := by
     intro x
@@ -1080,9 +995,9 @@ theorem input1210b_wreathRk_holds :
     rw [hF'def]
     rintro _ ⟨x, hx, rfl⟩
     exact hx
-  have hRange : IsElemAbelian p φ.range := isElemAbelian_range hAe φ
+  have hRange : IsElemAbelian p φ.range := RankThreeUC.AGL81C.isElemAbelian_range_gen hAe φ
   have hF'le : F' ≤ φ.range := hF'def ▸ Subgroup.map_le_range φ ψ.ker
-  have hF'e : IsElemAbelian p F' := isElemAbelian_of_le hRange hF'le
+  have hF'e : IsElemAbelian p F' := IsElemAbelian.mono hRange hF'le
   have hcommR : ∀ u ∈ φ.range, ∀ v ∈ φ.range, u * v = v * u := fun u hu v hv =>
     congrArg Subtype.val (hRange.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have ha'R : a' ∈ φ.range := ⟨⟨a, haA⟩, ha'def.symm⟩
@@ -1182,7 +1097,7 @@ theorem input1210b_wreathRk_holds :
   ·
     have hA0c : Nat.card ((E ⊓ A).subgroupOf A) = p ^ 2 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv,
-        card_eq_pow_pRank (isElemAbelian_of_le hAe inf_le_right), hE2]
+        l1110_card_eq_pow_pRank (IsElemAbelian.mono hAe inf_le_right), hE2]
     have hex : ∃ x0 : ↥A, x0 ∈ (E ⊓ A).subgroupOf A ∧ x0 ∈ ψ.ker ∧ x0 ≠ 1 := by
       by_contra hne
       push Not at hne
@@ -1252,7 +1167,7 @@ end Main
 section Catalogue
 
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf TauCeti
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (lieModel_of_classical lieModel_lie lieModel_typeA)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (lieModel_typeA)
 
 theorem exists_lieModel_tagged (d : ValidLieTypeIndex) :
     ∃ (t : StatedLieTag) (n p f : ℕ), CFSG.Models.LieModel (CFSGIndex.lie d).Group t n p f ∧
@@ -1263,73 +1178,73 @@ theorem exists_lieModel_tagged (d : ValidLieTypeIndex) :
   cases d with
   | A r q => exact ⟨_, _, _, _, lieModel_typeA r q hv, by simp, fun _ => ⟨r, q, rfl, rfl, rfl, rfl⟩⟩
   | twistedA r q =>
-    exact ⟨_, _, _, _, lieModel_of_classical
+    exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _)),
       by simp, by simp⟩
   | B r q =>
     have hr : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · exact ⟨_, _, _, _, lieModel_of_classical
+    · exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv (MulEquiv.refl _)),
         by simp, by simp⟩
     · by_cases hp : q.p = 2
-      · exact ⟨_, _, _, _, lieModel_of_classical
+      · exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hp hr3
             (MulEquiv.refl _)), by simp, by simp⟩
-      · exact ⟨_, _, _, _, lieModel_of_classical
+      · exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp hr3
             (MulEquiv.refl _)), by simp, by simp⟩
   | C r q =>
-    exact ⟨_, _, _, _, lieModel_of_classical
+    exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv (MulEquiv.refl _)),
       by simp, by simp⟩
   | D r q =>
-    exact ⟨_, _, _, _, lieModel_of_classical
+    exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv (MulEquiv.refl _)),
       by simp, by simp⟩
   | twistedD r q =>
-    exact ⟨_, _, _, _, lieModel_of_classical
+    exact ⟨_, _, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv (MulEquiv.refl _)),
       by simp, by simp⟩
   | E6 q =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .E6) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E6) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩
       ⟨rfl, rfl⟩, by simp, by simp⟩
   | E7 q =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .E7) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E7) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩
       ⟨rfl, rfl⟩, by simp, by simp⟩
   | E8 q =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .E8) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E8) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩
       ⟨rfl, rfl⟩, by simp, by simp⟩
   | F4 q =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
       ⟨rfl, rfl⟩, by simp, by simp⟩
   | G2 q =>
     have h3q : 3 ≤ q.p ^ q.exponent := by simpa only [PrimePower.card_def] using hrange
-    exact ⟨_, _, _, _, lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
       ⟨rfl, rfl⟩, by simp, by simp⟩
   | twistedE6 q =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .twistedE6) ⟨q.prime_p, q.exponent_pos, rfl⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedE6) ⟨q.prime_p, q.exponent_pos, rfl⟩
       ⟨.twistedE6 q, hv⟩ ⟨rfl, rfl⟩, by simp, by simp⟩
   | trialityD4 q =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
       ⟨.trialityD4 q, hv⟩ ⟨rfl, rfl⟩, by simp, by simp⟩
   | suzuki m =>
     have hm1 : 1 ≤ m := hrange
-    exact ⟨_, _, _, _, lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * m + 1)
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * m + 1)
       ⟨Nat.prime_two, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.suzuki m, hv⟩ ⟨rfl, rfl⟩,
       by simp, by simp⟩
   | reeG2 m =>
     have hm1 : 1 ≤ m := hrange
-    exact ⟨_, _, _, _, lieModel_lie (t := .twistedG2) (p := 3) (f := 2 * m + 1)
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedG2) (p := 3) (f := 2 * m + 1)
       ⟨Nat.prime_three, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.reeG2 m, hv⟩ ⟨rfl, rfl⟩,
       by simp, by simp⟩
   | reeF4 m =>
     have hm1 : 1 ≤ m := hrange
-    exact ⟨_, _, _, _, lieModel_lie (t := .twistedF4) (p := 2) (f := 2 * m + 1)
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedF4) (p := 2) (f := 2 * m + 1)
       ⟨Nat.prime_two, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.reeF4 m, hv⟩ ⟨rfl, rfl⟩,
       by simp, by simp⟩
   | tits =>
-    exact ⟨_, _, _, _, lieModel_lie (t := .Tits) (p := 2) (f := 1)
+    exact ⟨_, _, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .Tits) (p := 2) (f := 1)
       ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩ ⟨.tits, hv⟩ ⟨rfl, rfl⟩, by simp, by simp⟩
 
 theorem tuple_of_card_60 (hO : LieOrderFormulasInput) {X : Type} [Group X] {t : StatedLieTag}
@@ -1342,7 +1257,7 @@ theorem tuple_of_card_60 (hO : LieOrderFormulasInput) {X : Type} [Group X] {t : 
   obtain ⟨-, -, hfac⟩ := hO X t n p f hadm hX
   have hdvd : p ^ (lieSylowExponent t n * f) ∣ 60 := hc ▸ hfac ▸ Nat.ordProj_dvd _ _
   have hpd : p ∣ 60 := (dvd_pow_self p (Nat.mul_ne_zero (by omega) (by omega))).trans hdvd
-  rcases Prop1116Design.prime_dvd_sixty hp hpd with rfl | rfl | rfl
+  rcases prime_dvd_sixty hp hpd with rfl | rfl | rfl
   all_goals
     obtain ⟨hb, hord⟩ := lie_bounds hO hadm hX (v := 2) (by rw [hc]; decide)
     rw [hc] at hord
@@ -1369,7 +1284,7 @@ theorem tuple_of_card_360 (hO : LieOrderFormulasInput) {X : Type} [Group X] {t :
   obtain ⟨-, -, hfac⟩ := hO X t n p f hadm hX
   have hdvd : p ^ (lieSylowExponent t n * f) ∣ 360 := hc ▸ hfac ▸ Nat.ordProj_dvd _ _
   have hpd : p ∣ 360 := (dvd_pow_self p (Nat.mul_ne_zero (by omega) (by omega))).trans hdvd
-  rcases Prop1116Design.prime_dvd_threesixty hp hpd with rfl | rfl | rfl
+  rcases prime_dvd_threesixty hp hpd with rfl | rfl | rfl
   all_goals
     obtain ⟨hb, hord⟩ := lie_bounds hO hadm hX (v := 3) (by rw [hc]; decide)
     rw [hc] at hord
@@ -1433,36 +1348,6 @@ theorem not_card_6048_seven (hO : LieOrderFormulasInput) {X : Type} [Group X] {t
     cases t <;> simp only [ne_eq, not_true_eq_false] at h1 h2 h3 h4 h5 h6 <;>
       simp only [lieSylowExponent] at hb <;> interval_cases f <;> norm_num at hb
 
-theorem alt8_order_six : ∃ x : alternatingGroup (Fin 8), orderOf x = 6 := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2 * (Equiv.swap 3 4 * Equiv.swap 5 6), ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  · rw [Subgroup.orderOf_mk, orderOf_eq_iff (by norm_num)]
-    refine ⟨by decide, ?_⟩
-    intro m hm hm0
-    interval_cases m <;> decide
-
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem prime_dvd_168 {p : ℕ} (hp : p.Prime) (h : p ∣ 168) : p = 2 ∨ p = 3 ∨ p = 7 := by
-  rw [show (168 : ℕ) = 2 ^ 3 * 3 * 7 by norm_num] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h7
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h7))
-
-theorem prime_dvd_6048 {p : ℕ} (hp : p.Prime) (h : p ∣ 6048) : p = 2 ∨ p = 3 ∨ p = 7 := by
-  rw [show (6048 : ℕ) = 2 ^ 5 * 3 ^ 3 * 7 by norm_num] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h7
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
-        (hp.dvd_of_dvd_pow h3)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h7))
-
 theorem dvd_card_of_lieModel (hO : LieOrderFormulasInput) {X : Type} [Group X] {t : StatedLieTag}
     {n p f : ℕ} (hadm : StatedLieAdmissible t n p f) (hX : CFSG.Blueprint.LieModel X t n p f) :
     p ∣ Nat.card X := by
@@ -1501,18 +1386,18 @@ theorem inputAltNotLie_holds : Prop1116Design.InputAltNotLie := by
   obtain ⟨t, n, p, f, hX, -, htag⟩ := exists_blueprint_tagged idx e
   have hadm := CFSG.Blueprint.LieModel.admissible hX
   rcases (show m = 5 ∨ m = 6 ∨ m = 7 ∨ m = 8 ∨ 9 ≤ m by omega) with rfl | rfl | rfl | rfl | h9
-  · obtain ⟨rfl, rfl, hpf⟩ := tuple_of_card_60 hO hadm hX Prop1116Design.card_alt_five
+  · obtain ⟨rfl, rfl, hpf⟩ := tuple_of_card_60 hO hadm hX card_alternatingGroup_fin_five
     obtain ⟨r, q, hd, hn, hpq, hfq⟩ := htag rfl
     refine not_dup_of_valid idx hd (Or.inl ⟨by omega, ?_⟩)
     rw [PrimePower.card_def, ← hpq, ← hfq]
     rcases hpf with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num
-  · obtain ⟨rfl, rfl, rfl, rfl⟩ := tuple_of_card_360 hO hadm hX Prop1116Design.card_alt_six
+  · obtain ⟨rfl, rfl, rfl, rfl⟩ := tuple_of_card_360 hO hadm hX ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     obtain ⟨r, q, hd, hn, hpq, hfq⟩ := htag rfl
     refine not_dup_of_valid idx hd (Or.inl ⟨by omega, Or.inr (Or.inr ?_)⟩)
     rw [PrimePower.card_def, ← hpq, ← hfq]
     norm_num
   · exact CFSG.ComponentClassification.CatFC.not_lieModel_of_alt7 hO hadm hX ⟨MulEquiv.refl _⟩
-  · obtain ⟨rfl, h⟩ := tuple_of_card_20160 hO hadm hX card_alt_eight
+  · obtain ⟨rfl, h⟩ := tuple_of_card_20160 hO hadm hX card_alt8
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · obtain ⟨x, hx⟩ := alt8_order_six
       exact CFSG.SeitzReduction.SporadicRefine.not_lieModel_psl_three_two_of_orderOf_six hx hX
@@ -1521,132 +1406,6 @@ theorem inputAltNotLie_holds : Prop1116Design.InputAltNotLie := by
       rw [PrimePower.card_def, ← hpq, ← hfq]
       norm_num
   · exact CFSG.OddStandard.AltStdSec.false_of_lieModel_alt hO h9 (MulEquiv.refl _) hadm hX
-
-theorem inputChevTwoOdd_holds : Prop1116Design.InputChevTwoOdd := by
-  intro S _ q hq hq2 hq3 hchq hch2
-  have hO : LieOrderFormulasInput := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-  rcases hchq with ⟨i, hi, ⟨e⟩⟩ | ⟨i, hi, ⟨e⟩⟩
-  · cases i with
-    | cyclic _ _ => exact hi.elim
-    | alternating _ _ => exact hi.elim
-    | sporadic _ => exact hi.elim
-    | lie d =>
-      have hdq : d.1.characteristic = q := hi
-      obtain ⟨t, n, p, f, hX, hp, htag⟩ := exists_blueprint_tagged d e
-      have hpq : p = q := hp.trans hdq
-      subst hpq
-      have hadm := CFSG.Blueprint.LieModel.admissible hX
-      have hpS : p ∣ Nat.card S := dvd_card_of_lieModel hO hadm hX
-      rcases hch2 with ⟨i', hi', ⟨e'⟩⟩ | ⟨i', hi', ⟨e'⟩⟩
-      · cases i' with
-        | cyclic _ _ => exact hi'.elim
-        | alternating _ _ => exact hi'.elim
-        | sporadic _ => exact hi'.elim
-        | lie d' =>
-          have hd2 : d'.1.characteristic = 2 := hi'
-          obtain ⟨t', n', p', f', hX', hp', -⟩ := exists_blueprint_tagged d' e'
-          have hp2 : p' = 2 := hp'.trans hd2
-          subst hp2
-          have hadm' := CFSG.Blueprint.LieModel.admissible hX'
-          rcases CFSG.SeitzReduction.CrossChar.crossChar_arith hadm' hadm hq2
-              (hO S _ _ _ _ hadm' hX').2.1 (hO S _ _ _ _ hadm hX).2.1 with
-            ⟨-, -, -, rfl, rfl, h5⟩ | ⟨-, -, -, rfl, rfl, h7⟩ | ⟨-, -, -, -, -, h3⟩
-          · exfalso
-            obtain ⟨r, q0, hd, hn, hpq0, hfq0⟩ := htag rfl
-            refine not_dup_of_valid d hd (Or.inl ⟨by omega, Or.inr (Or.inl ?_)⟩)
-            rw [PrimePower.card_def, ← hpq0, ← hfq0, h5]
-          · have hp7 : p = 7 := by
-              have hdvd : p ∣ 7 := h7 ▸ dvd_pow_self p (by have := hadm.2.1; omega)
-              exact (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).1 hdvd
-            refine Or.inr ⟨?_, hp7⟩
-            obtain ⟨-, K, hK, hKf, hKc, ⟨φ⟩⟩ := hX.statedClassicalModel (by decide)
-            exact ⟨K, hK, hKf, hKc.trans h7, ⟨φ⟩⟩
-          · exfalso
-            have hdvd : p ∣ 3 := h3 ▸ dvd_pow_self p (by have := hadm.2.1; omega)
-            exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1 hdvd)
-      · cases i' with
-        | cyclic _ _ => exact hi'.elim
-        | sporadic _ => exact hi'.elim
-        | alternating n0 hn0 =>
-          exact ((inputAltNotLie_holds n0 d hn0).false (e'.symm.trans e)).elim
-        | lie d' =>
-          obtain ⟨d1, hv'⟩ := d'
-          cases d1 with
-          | A r q' =>
-            rcases r with _ | _ | r
-            · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-            ·
-              have hq'7 : q'.card = 7 := by
-                simpa [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] using hi'
-              have hY : CFSG.Blueprint.LieModel S .PSL (0 + 1 + 1) q'.p q'.exponent :=
-                CFSG.Blueprint.LieModel.of_mulEquiv e'.symm
-                  (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-                    (lieModel_typeA (0 + 1) q' hv'))
-              have hord := (hO S _ _ _ _ (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
-              rw [← PrimePower.card_def, hq'7] at hord
-              have hS : Nat.card S = 168 := by
-                simp only [lieOrderNumerator, lieOrderDivisor] at hord
-                norm_num at hord
-                omega
-              have hp7 : p = 7 := by
-                rcases prime_dvd_168 hq (hS ▸ hpS) with h | h | h
-                · exact absurd h hq2
-                · exact absurd h hq3
-                · exact h
-              refine Or.inr ⟨?_, hp7⟩
-              obtain ⟨-, K, hK, hKf, hKc, ⟨φ⟩⟩ := hY.statedClassicalModel (by decide)
-              exact ⟨K, hK, hKf, by rw [hKc, ← PrimePower.card_def, hq'7], ⟨φ⟩⟩
-            · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-          | twistedA r q' =>
-            rcases r with _ | _ | _ | _ | r
-            · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-            · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-            ·
-              exfalso
-              have hq'3 : q'.card = 3 := by
-                simpa [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] using hi'
-              have hY : CFSG.Blueprint.LieModel S .PSU (0 + 1 + 1 + 1) q'.p q'.exponent :=
-                CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-                  (lieModel_of_classical
-                    (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA (0 + 1 + 1) q' hv' e'))
-              have hord := (hO S _ _ _ _ (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
-              rw [← PrimePower.card_def, hq'3] at hord
-              have hn : lieOrderNumerator .PSU (0 + 1 + 1 + 1) 3 = 6048 := by decide
-              have hd : lieOrderDivisor .PSU (0 + 1 + 1 + 1) 3 = 1 := by decide
-              have hS : Nat.card S = 6048 := by
-                rw [hn, hd, mul_one] at hord
-                exact hord
-              have hp7 : p = 7 := by
-                rcases prime_dvd_6048 hq (hS ▸ hpS) with h | h | h
-                · exact absurd h hq2
-                · exact absurd h hq3
-                · exact h
-              subst hp7
-              exact not_card_6048_seven hO hadm hX hS
-            · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-            · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-          | _ => simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi'
-  · cases i with
-    | cyclic _ _ => exact hi.elim
-    | sporadic _ => exact hi.elim
-    | alternating n0 hn0 =>
-      rcases hi with ⟨rfl, h | h⟩ | ⟨-, h | h⟩ | ⟨-, h⟩
-      · exact absurd h hq2
-      · exact Or.inl ⟨⟨e⟩, h⟩
-      · exact absurd h hq2
-      · exact absurd h hq3
-      · exact absurd h hq2
-    | lie d =>
-      exfalso
-      obtain ⟨d1, hv⟩ := d
-      cases d1 with
-      | A r q' =>
-        rcases r with _ | _ | r <;>
-          simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev, hq2, hq3] at hi
-      | twistedA r q' =>
-        rcases r with _ | _ | _ | _ | r <;>
-          simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev, hq2, hq3] at hi
-      | _ => simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi
 
 end Certified
 

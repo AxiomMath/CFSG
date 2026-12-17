@@ -31,7 +31,7 @@ theorem suzAutIso_mem_iff (θ : S ≃* suzM) (α : MulAut S) :
       ((suzAutIso θ α : ↥suzT) : Equiv.Perm (Fin 1782)) ∈ suzM := by
   have h1 : α ∈ (MulAut.conj : S →* MulAut S).range ↔
       MulAut.congr θ α ∈ (MulAut.conj : suzM →* MulAut suzM).range :=
-    (ComponentClassification.OuterAutomorphisms.congr_mem_inner_iff θ α).symm
+    (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).symm
   rw [h1, ← suzConjT_map_suzM, ← suzConjT_suzAutIso θ α]
   constructor
   · rintro ⟨u, hu, hu'⟩

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.Selector
 import CFSG.LocalAnalysis.EvenBN.GMSK.CatDispatch
 import CFSG.LocalAnalysis.EvenBN.GMSK.FixedRootDatum
 import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOne
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

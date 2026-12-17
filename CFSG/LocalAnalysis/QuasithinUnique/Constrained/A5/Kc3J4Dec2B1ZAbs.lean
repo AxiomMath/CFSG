@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4ClassBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,54 +11,6 @@ namespace CFSG.QuasithinUnique.A5
 section ListData
 
 variable {Y : Type*} [Group Y]
-
-theorem commute_of_mem_closure {s : Set Y} {x : Y} (h : ∀ v ∈ s, x * v = v * x) {b : Y}
-    (hb : b ∈ Subgroup.closure s) : x * b = b * x := by
-  have key : Commute x b := by
-    induction hb using Subgroup.closure_induction with
-    | mem v hv => exact h v hv
-    | one => exact Commute.one_right x
-    | mul a b _ _ ha hb => exact ha.mul_right hb
-    | inv a _ ha => exact ha.inv_right
-  exact key
-
-theorem closure_commutative_of_pairwise {s : Set Y} (hs : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ a ∈ Subgroup.closure s, ∀ b ∈ Subgroup.closure s, a * b = b * a := by
-  intro a ha b hb
-  have h1 : ∀ v ∈ s, v * b = b * v := fun v hv =>
-    commute_of_mem_closure (fun w hw => hs v hv w hw) hb
-  exact (commute_of_mem_closure (fun v hv => (h1 v hv).symm) ha).symm
-
-theorem normalizer_closure_of_finite [Finite Y] {s : Set Y} {y : Y}
-    (h : ∀ a ∈ s, y * a * y⁻¹ ∈ Subgroup.closure s) :
-    y ∈ Subgroup.normalizer (Subgroup.closure s : Set Y) := by
-  set V := Subgroup.closure s with hV
-  have hf : ∀ b ∈ V, y * b * y⁻¹ ∈ V := by
-    intro b hb
-    induction hb using Subgroup.closure_induction with
-    | mem a ha => exact h a ha
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have e : y * (a * b) * y⁻¹ = (y * a * y⁻¹) * (y * b * y⁻¹) := by group
-      rw [e]
-      exact V.mul_mem ha hb
-    | inv a _ ha =>
-      have e : y * a⁻¹ * y⁻¹ = (y * a * y⁻¹)⁻¹ := by group
-      rw [e]
-      exact V.inv_mem ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨hf b, fun hb => ?_⟩
-  let φ : V → V := fun a => ⟨y * a * y⁻¹, hf a a.2⟩
-  have hinj : Function.Injective φ := by
-    intro a a' e
-    have e' : y * (a : Y) * y⁻¹ = y * (a' : Y) * y⁻¹ := congrArg Subtype.val e
-    exact Subtype.ext (by simpa using e')
-  obtain ⟨a, ha⟩ := Finite.injective_iff_surjective.1 hinj ⟨y * b * y⁻¹, hb⟩
-  have e' : y * (a : Y) * y⁻¹ = y * b * y⁻¹ := congrArg Subtype.val ha
-  have hab : (a : Y) = b := by simpa using e'
-  rw [← hab]
-  exact a.2
 
 theorem classRad_of_centralizer_list [Finite Y] (vs : List Y) (y : Y) (Cl L : List Y) {m : ℕ}
     (hab : ∀ a ∈ vs, ∀ b ∈ vs, a * b = b * a)
@@ -73,8 +27,8 @@ theorem classRad_of_centralizer_list [Finite Y] (vs : List Y) (y : Y) (Cl L : Li
   set V := Subgroup.closure {x | x ∈ vs} with hV
   set C := Subgroup.centralizer (V : Set Y) with hC
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a :=
-    closure_commutative_of_pairwise (s := {x | x ∈ vs}) hab
-  have hy : y ∈ Subgroup.normalizer (V : Set Y) := normalizer_closure_of_finite hnorm
+    GroupTheory.TwoWeights.closure_comm (S := {x | x ∈ vs}) hab
+  have hy : y ∈ Subgroup.normalizer (V : Set Y) := mem_normalizer_closure hnorm
   have hmemC : ∀ x, x ∈ C ↔ ∀ v ∈ vs, x * v = v * x := by
     intro x
     constructor
@@ -83,7 +37,7 @@ theorem classRad_of_centralizer_list [Finite Y] (vs : List Y) (y : Y) (Cl L : Li
     · intro hx
       rw [Subgroup.mem_centralizer_iff]
       intro g hg
-      exact (commute_of_mem_closure (s := {x | x ∈ vs}) hx hg).symm
+      exact (LocalAnalysis.EvenBN.Tits.I21.SixTwoC.commute_of_mem_closure (S := {x | x ∈ vs}) hx hg).symm
   have hU : IsPGroup 2 C := by
     intro g
     refine ⟨m, ?_⟩

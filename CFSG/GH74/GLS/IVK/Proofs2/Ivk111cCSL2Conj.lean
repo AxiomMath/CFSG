@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk111cCSL2Mat
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk111cDefs
 public import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.PRegularClass
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -124,17 +126,11 @@ theorem sl2c_natCast_ne_zero_of_coprime {m : ℕ} (hm : Nat.Coprime m p) : (m : 
   rw [CharP.cast_eq_zero_iff F p] at h
   exact (Fact.out : p.Prime).one_lt.ne' (hm.symm.eq_one_of_dvd h)
 
-theorem sl2c_two_ne_zero_of_ne_two (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h')
-
 theorem sl2c_eq_one_of_trace_two {g : SLm F} (hg : IsPRegular p g)
     (ht : (g : Matrix (Fin 2) (Fin 2) F).trace = 2) : (g : Matrix (Fin 2) (Fin 2) F) = 1 := by
   have hm : (orderOf g : F) ≠ 0 := sl2c_natCast_ne_zero_of_coprime p hg
   refine sl2c_eq_one_of_sq_eq ?_ hm ?_
-  · rw [sl2c_cayley_hamilton, ht, g.2, one_smul]
+  · rw [fin_two_mul_self, ht, g.2, one_smul]
   · rw [← Matrix.SpecialLinearGroup.coe_pow, pow_orderOf_eq_one]
     rfl
 
@@ -147,7 +143,7 @@ theorem sl2c_eq_neg_one_of_trace_neg_two (hp2 : p ≠ 2) {g : SLm F} (hg : IsPRe
     exact mul_ne_zero (sl2c_two_ne_zero_of_ne_two p hp2) hm
   have key : -(g : Matrix (Fin 2) (Fin 2) F) = 1 := by
     refine sl2c_eq_one_of_sq_eq (m := 2 * orderOf g) ?_ hm2 ?_
-    · rw [neg_mul_neg, sl2c_cayley_hamilton, ht, g.2, one_smul, smul_neg, neg_smul]
+    · rw [neg_mul_neg, fin_two_mul_self, ht, g.2, one_smul, smul_neg, neg_smul]
     · rw [Even.neg_pow (even_two_mul _), ← Matrix.SpecialLinearGroup.coe_pow, pow_mul',
         pow_orderOf_eq_one, one_pow]
       rfl

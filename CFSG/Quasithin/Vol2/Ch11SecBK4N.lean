@@ -187,7 +187,7 @@ theorem oddCodim_sp4 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
       rw [hTz, hT2]
     exact hy₀ (eq_id_of_iterate_two T hpodd hTp hTT y₀)
   have hC : ∀ w ∈ fixV (Subgroup.zpowers (SecA.conjV V x hxV)), T (f w) = f w :=
-    fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]
+    fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]
   have h3 := le_rkIdx_add hV hf hC hM hbound
   omega
 

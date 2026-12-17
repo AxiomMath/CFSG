@@ -45,7 +45,7 @@ theorem dsuce_main [Finite G] {L1 L2 S : Subgroup G}
     show pCoreOf 2 (L2 ⊔ bigB L2 L1 S) = pCoreOf 2 P2
     rw [← hP2alt]
   have hEleP1 : pCoreOf 2 L1 ≤ L1 ⊔ bigB L1 L2 S :=
-    (dsucp_pCoreOf_le L1).trans le_sup_left
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L1).trans le_sup_left
   have hSleB : S ≤ B := le_sup_right
   have hBleP1 : B ≤ P1 := le_sup_right
   have hBleP2 : B ≤ P2 := le_sup_right

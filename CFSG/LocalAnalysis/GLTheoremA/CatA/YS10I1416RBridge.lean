@@ -26,7 +26,7 @@ theorem chev2_quot_equiv {G : Type} [Group G] [Finite G] {p : ℕ} {X J : Subgro
     (hp : p.Prime) (hJ : GLAPComponent p X J) (hq : CFSG.Open.IsQuasisimple ↥J) :
     Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple p J) := by
   have hnt : Nontrivial (↥J ⧸ GLAPPrimeCore p ↥J) :=
-    isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ)
+    ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ)
   have hOtop : GLAPPrimeCore p ↥J ≠ ⊤ := by
     intro h
     rw [h] at hnt

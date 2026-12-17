@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -90,8 +94,8 @@ theorem exists_conj_of_le_sup_odd {G : Type*} [Group G] [Finite G] {A B O : Subg
     have hBN : B ≤ normalizer (O : Set G) := by
       rw [normalizer_eq_top_iff.mpr hOn]
       exact le_top
-    have h := Sol78.card_sup_mul_card_inf' hBN
-    rw [inf_eq_bot_of_two_odd hB hO, Subgroup.card_bot, mul_one] at h
+    have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hBN
+    rw [RankThree.OddKernel.inf_eq_bot_of_odd hB hO, Subgroup.card_bot, mul_one] at h
     exact h
   have hBK : B ≤ K := le_sup_left
   obtain ⟨a, ha⟩ := hB.exists_card_eq
@@ -99,7 +103,7 @@ theorem exists_conj_of_le_sup_odd {G : Type*} [Group G] [Finite G] {A B O : Subg
   have hfact : (Nat.card K).factorization 2 = a := by
     rw [hcardK, ha, Nat.factorization_mul (by positivity) (by omega),
       Nat.Prime.factorization_pow Nat.prime_two]
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same]
+    simp only [add_apply, Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by
       intro h2
       exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h2)), add_zero]
@@ -131,18 +135,6 @@ theorem exists_conj_of_le_sup_odd {G : Type*} [Group G] [Finite G] {A B O : Subg
     exact ⟨k * ⟨y, hAK hy⟩ * k⁻¹, ⟨⟨y, hAK hy⟩, hy, rfl⟩, by simp⟩
   · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
     exact ⟨y, hy, by simp⟩
-
-theorem map_map_conj {G Q : Type*} [Group G] [Group Q] (f : G →* Q) (A : Subgroup G) (c : G) :
-    (A.map (MulAut.conj c).toMonoidHom).map f = (A.map f).map (MulAut.conj (f c)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem map_subtype_map_conj {G : Type*} [Group G] {K : Subgroup G} (A : Subgroup K) (c : K) :
-    (A.map (MulAut.conj c).toMonoidHom).map K.subtype =
-      (A.map K.subtype).map (MulAut.conj (c : G)).toMonoidHom :=
-  map_map_conj K.subtype A c
 
 theorem exists_conj_four_subgroup {X : Type} [Group X] [Finite X] {J : Subgroup X} {n : ℕ}
     (hn : 6 ≤ n) (e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)) {E₁ E₂ : Subgroup X}
@@ -179,7 +171,7 @@ theorem exists_conj_four_subgroup {X : Type} [Group X] [Finite X] {J : Subgroup 
       rw [Nat.card_congr (subgroupOfEquivOfLe hAJ).toEquiv, hA4]
     have hp : IsPGroup 2 (A.subgroupOf J) := IsPGroup.of_card (n := 2) (by rw [hcardA]; norm_num)
     refine ⟨hcardA, hp, ?_, ?_, ?_⟩
-    · rw [SolMax.card_map_of_inf_ker π _ (inf_eq_bot_of_two_odd hp hO), hcardA]
+    · rw [SolMax.card_map_of_inf_ker π _ (RankThree.OddKernel.inf_eq_bot_of_odd hp hO), hcardA]
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_mul]
       have : x * x = 1 := Subtype.ext (by rw [Subgroup.coe_mul]; exact hAsq _ hx)
@@ -203,7 +195,7 @@ theorem exists_conj_four_subgroup {X : Type} [Group X] [Finite X] {J : Subgroup 
   obtain ⟨j₀, hj₀⟩ := hπ σ
   set A₁' := (E₁.subgroupOf J).map (MulAut.conj j₀).toMonoidHom with hA₁'
   have hA₁'V : A₁'.map π = (E₂.subgroupOf J).map π := by
-    rw [hA₁', map_map_conj, hj₀, hV]
+    rw [hA₁', Timmesfeld.RankOne.map_map_conj, hj₀, hV]
   have hle : A₁' ≤ E₂.subgroupOf J ⊔ π.ker := by
     rw [← comap_map_eq, ← hA₁'V]
     exact le_comap_map π A₁'
@@ -212,10 +204,10 @@ theorem exists_conj_four_subgroup {X : Type} [Group X] [Finite X] {J : Subgroup 
   obtain ⟨k, -, hk⟩ := exists_conj_of_le_sup_odd hp₂ hO hle hcard'
   refine ⟨((k * j₀ : J) : X), (k * j₀).2, ?_⟩
   have h1 : (E₁.subgroupOf J).map (MulAut.conj (k * j₀)).toMonoidHom = E₂.subgroupOf J := by
-    rw [map_conj_mul, ← hA₁', hk]
+    rw [LieType.Chevalley.map_conj_mul, ← hA₁', hk]
   have h2 : ((E₁.subgroupOf J).map (MulAut.conj (k * j₀)).toMonoidHom).map J.subtype =
       (E₂.subgroupOf J).map J.subtype := by rw [h1]
-  rw [map_subtype_map_conj, Subgroup.subgroupOf_map_subtype, inf_of_le_left h₁J,
+  rw [map_subtype_conj, Subgroup.subgroupOf_map_subtype, inf_of_le_left h₁J,
     Subgroup.subgroupOf_map_subtype, inf_of_le_left h₂J] at h2
   exact h2
 
@@ -288,7 +280,7 @@ theorem normalizer_le_normalizer_completion (h33 : Sol78.BalanceLemmaInput)
   have hgj : g⁻¹ * j ∈ normalizer (E : Set X) := by
     rw [mem_normalizer_iff_map_conj_eq]
     change E.map (MulAut.conj (g⁻¹ * j)).toMonoidHom = E
-    rw [map_conj_mul, hjE, ← map_conj_mul, inv_mul_cancel]
+    rw [LieType.Chevalley.map_conj_mul, hjE, ← LieType.Chevalley.map_conj_mul, inv_mul_cancel]
     ext x
     simp
   have hH1 := normalizer_le_normalizer_signalizerCompletion_self E hgj

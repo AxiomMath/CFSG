@@ -71,7 +71,7 @@ private theorem s16sm_toLin_mem (A : GL (Fin 6) (ZMod 2)) :
       change (Matrix.toBilin' gramJ).comp
           (Matrix.toLin' (A : Matrix (Fin 6) (Fin 6) (ZMod 2)))
           (Matrix.toLin' (A : Matrix (Fin 6) (Fin 6) (ZMod 2))) = Matrix.toBilin' gramJ
-      rw [Matrix.toBilin'_comp, hA]
+      rw [Matrix.toLin'_apply', Matrix.toBilin'_comp, hA]
     have h := congrArg (fun F : LinearMap.BilinForm (ZMod 2) (Fin 6 → ZMod 2) => F x y) hcomp
     simpa only [LinearMap.BilinForm.comp_apply, s16sm_toLin_eq_toLin'] using h
   · intro h
@@ -86,7 +86,7 @@ private theorem s16sm_toLin_mem (A : GL (Fin 6) (ZMod 2)) :
           (Matrix.toLin' (A : Matrix (Fin 6) (Fin 6) (ZMod 2)))) =
       LinearMap.BilinForm.toMatrix' (Matrix.toBilin' gramJ) at hM
     rw [LinearMap.BilinForm.toMatrix'_comp, LinearMap.BilinForm.toMatrix'_toBilin',
-      LinearMap.toMatrix'_toLin'] at hM
+      Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at hM
     exact hM
 
 private noncomputable def s16sm_equiv : G6 ≃* bilinIsometryGroup s16sm_form where

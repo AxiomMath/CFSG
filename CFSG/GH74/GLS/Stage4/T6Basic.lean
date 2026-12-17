@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage4.T2P53e
 public import CFSG.GH74.GLS.Stage4.T2Rodd
 public import CFSG.GH74.GLS.Stage4.T2LeafO
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -65,7 +68,7 @@ theorem t6Ctx_of
   have hoddK : ∀ g ∈ N.K₁ ⊔ N.K₂ ⊔ N.S, Odd (orderOf g) → g ∈ N.K₁ ⊔ N.K₂ := by
     intro g hg hgodd
     have hg' : g ∈ oPrimeResidualOf 2 (centralizer ({N.z} : Set G)) := by rw [← ctx.KS]; exact hg
-    exact t2C_odd_mem_of_index_two hSet.index_two hg' hgodd
+    exact mem_of_relIndex_eq_two_of_odd hSet.index_two hg' hgodd
   have hFn := t2P53_F_normC₁ ctx hFz
   refine ⟨h5, ctx, hCoord, hNum.prime, hNum.p_ne_two, hNum.q₁_pow, hNum.q₂_pow, hNum.q_rel, ?_, ?_,
     hzK, hoddK, hFS, ?_, ?_, ?_, ?_⟩
@@ -79,7 +82,7 @@ theorem t6Ctx_of
     exact t2C_not_cent_K₂ hSet hRem ctx.C hx' hxK hcent
   · intro d hdz ⟨k, hk⟩
     have hdC : d ∈ centralizer ({N.z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hdz
-    obtain ⟨c, hc, f, hf, hdcf⟩ := t2P53_split hFn (hF.C_le hdC)
+    obtain ⟨c, hc, f, hf, hdcf⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn (hF.C_le hdC)
     obtain ⟨c', hc', hpow⟩ := t6_pow_cf (C₁ := N.K₁ ⊔ N.K₂ ⊔ N.S) (F := N.F)
       (fun f hf c hc => (Subgroup.mem_normalizer_iff.1 (hFn hf) c).1 hc) hc hf (2 ^ k)
     rw [hdcf] at hk

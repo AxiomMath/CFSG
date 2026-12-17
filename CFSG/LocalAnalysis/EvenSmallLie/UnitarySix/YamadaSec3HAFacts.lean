@@ -1,9 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3HACheck
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3HACheckK
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutModel
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DTools
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.K3606
+public import Certificates.Certificate3606
 
 public noncomputable section
 
@@ -73,7 +75,7 @@ theorem chZ_eq : chZ.grp = zpowers (gP 14) := by
   rw [ChainData.grp, Subgroup.zpowers_eq_closure]
   congr 1
   ext x
-  simp [chZ, wP]
+  simp -implicitDefEqProofs [chZ, wP]
 
 theorem mem_chZ_cases {c : Equiv.Perm (Fin 693)} (hc : c ∈ chZ.grp) : c = 1 ∨ c = gP 14 := by
   rw [chZ_eq] at hc
@@ -91,7 +93,7 @@ theorem labA1_inv : ∀ a ∈ chA1.grp, ∀ p : Fin 693,
   have hgen : ∀ w ∈ chA1.gens, ∀ p : Fin 693,
       labA1[((wP w p : Fin 693) : ℕ)]! = labA1[(p : ℕ)]! := by
     intro w hw p
-    have h := labA1_check
+    have h := CertificateChecks.KernelU6.Sec3.labA1_k
     unfold labA1Check at h
     rw [Bool.and_eq_true] at h
     have h1 := all_O_spec (p := fun g => allLt 693 fun p => labA1[g[p]!]! == labA1[p]!) h.2 w hw
@@ -157,14 +159,14 @@ theorem gensOK_chSigA3 : chSigA3.GensOK := by unfold ChainData.GensOK; decide
 theorem nodup_chSigA3 : chSigA3.baseFin.Nodup := by decide
 
 theorem card_chX3A3 : Nat.card chX3A3.grp = 8192 := by
-  rw [ChainData.card_grp tabs_check gensOK_chX3A3 chX3A3_ok nodup_chX3A3, chX3A3_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chX3A3 chX3A3_ok nodup_chX3A3, chX3A3_order]
 
 theorem card_chSigA3 : Nat.card chSigA3.grp = 24576 := by
-  rw [ChainData.card_grp tabs_check gensOK_chSigA3 chSigA3_ok nodup_chSigA3, chSigA3_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chSigA3 chSigA3_ok nodup_chSigA3, chSigA3_order]
 
 theorem mem_chX3A3_iff {g : Array ℕ} {G : Equiv.Perm (Fin 693)} (hG : Rep 693 g G) :
     G ∈ chX3A3.grp ↔ siftA 693 lvX3A3 chX3A3.B 0 g = true :=
-  ChainData.mem_grp_iff tabs_check gensOK_chX3A3 chX3A3_ok nodup_chX3A3 hG
+  ChainData.mem_grp_iff CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chX3A3 chX3A3_ok nodup_chX3A3 hG
 
 theorem chSigA3_eq : chSigA3.grp = chSig.grp ⊔ chA3.grp := grp_append (by decide)
 

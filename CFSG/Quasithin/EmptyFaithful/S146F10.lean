@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F8
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,32 +19,6 @@ open scoped commutatorElement
             ∃ c ∈ conjClosure (VZ T M) H,
               (∀ h ∈ H, h * c * h⁻¹ * c⁻¹ ∈ quasithinOmegaOneCenter T) ∧
                 VZ T M = quasithinOmegaOneCenter T ⊔ Subgroup.zpowers (u₁ * u₂ * c)
-
-theorem centralizer_le_normalizer_zpowers' {G : Type} [Group G] (q : G) :
-    Subgroup.centralizer ({q} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers q : Set G) := by
-  intro c hc
-  have hcw : ∀ w ∈ Subgroup.zpowers q, c * w * c⁻¹ = w := by
-    intro w hw
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    have hcu : Commute q c := Subgroup.mem_centralizer_iff.mp hc q rfl
-    have h' : Commute c (q ^ n) := (hcu.zpow_left n).symm
-    rw [h'.eq]
-    group
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    rw [hcw w hw]
-    exact hw
-  · intro hw
-    have h1 := hcw _ hw
-    have h2 : c * (c * w * c⁻¹) = c * w := by
-      calc c * (c * w * c⁻¹) = (c * (c * w * c⁻¹) * c⁻¹) * c := by group
-        _ = (c * w * c⁻¹) * c := by rw [h1]
-        _ = c * w := by group
-    have e2 : c * w * c⁻¹ = w := mul_left_cancel h2
-    rw [e2] at hw
-    exact hw
 
 section Five
 
@@ -94,7 +69,7 @@ theorem IsDec12.card_conjClosure_oTwoUpper (S : Setting146 G T M) {PQ : Subgroup
   have hU₁U : u₁ ∈ conjClosure (VZ T M) H := uHi_le_conjClosure hH₁H hu₁
   have hU₂U : u₂ ∈ conjClosure (VZ T M) H := uHi_le_conjClosure hH₂H hu₂
   have hcom : ∀ a b : G, a ∈ conjClosure (VZ T M) H → b ∈ conjClosure (VZ T M) H → a * b = b * a :=
-    fun a b ha hb => isElemAbelian_comm hUab ha hb
+    fun a b ha hb => StandardType.a8nr_comm_of_mem hUab ha hb
   have hZU₂ : quasithinOmegaOneCenter T ≤ uHi T M H H₂ := Z_le_uHi T M H H₂
   have hZc2 : Nat.card (quasithinOmegaOneCenter T) = 2 := S.card_Z
   have hK₂u₁ : oTwoUpper H₂ ≤ Subgroup.centralizer ({u₁} : Set G) :=
@@ -182,7 +157,7 @@ theorem IsDec12.card_conjClosure_oTwoUpper (S : Setting146 G T M) {PQ : Subgroup
         rw [hq]
         calc k * (u₁ * c) * k⁻¹ = (k * u₁ * k⁻¹) * (k * c * k⁻¹) := by group
           _ = u₁ * c := by rw [hconj₁ k hk, hconjc k hk]
-      refine centralizer_le_normalizer_zpowers' q ?_
+      refine ggCentralizer_le_normalizer_zpowers q ?_
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       rw [Set.mem_singleton_iff] at hy

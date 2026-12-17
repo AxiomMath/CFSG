@@ -89,7 +89,7 @@ theorem lambdaStar_inter_nonempty (h : Hyp G R) {A A₀ : Subgroup G} (hA : A �
   have hDR : D ∈ R := hD.1
   have hCΔ' : C ∈ leviSet R B D := by
     have := conjSub_mem_conjSet hCm m⁻¹
-    rwa [Plane.conjSub_conjSub_inv, ← leviSet_conjSub hR, hmB] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', ← leviSet_conjSub hR, hmB] at this
   have hAB : A ∈ lambdaSet R B := mem_lambdaSet_comm hA hB.1
   have hAs : A ∈ lambdaStar R B D := by
     refine ⟨hAB, hA, ?_⟩
@@ -102,11 +102,11 @@ theorem lambdaStar_inter_nonempty (h : Hyp G R) {A A₀ : Subgroup G} (hA : A �
   obtain ⟨g, hgB, hgD⟩ := exists_conjSub_eq_of_mem_omegaSet h hA hAne hA₀ hBR hD
   have hAs' : conjSub A g⁻¹ ∈ lambdaStar R A A₀ := by
     have := conjSub_mem_lambdaStar_conj hR hAs g⁻¹
-    rwa [← hgB, ← hgD, Plane.conjSub_conjSub_inv, Plane.conjSub_conjSub_inv] at this
+    rwa [← hgB, ← hgD, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   have hCl' : conjSub C g⁻¹ ∈ leviSet R A A₀ := by
     have := conjSub_mem_conjSet hCΔ' g⁻¹
-    rwa [← leviSet_conjSub hR, ← hgB, ← hgD, Plane.conjSub_conjSub_inv,
-      Plane.conjSub_conjSub_inv] at this
+    rwa [← leviSet_conjSub hR, ← hgB, ← hgD, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv',
+      RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   obtain ⟨Y', hY', hsY', hcY'⟩ :=
     exists_special_commuting h hA hAne hmax hA₀ hΔ₁ hΔ₂ hne hAs' hCl'
   set Y := conjSub Y' g with hYdef

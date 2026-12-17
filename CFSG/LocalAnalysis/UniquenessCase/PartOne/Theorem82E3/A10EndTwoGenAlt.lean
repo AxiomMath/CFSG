@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item131bProofF
 import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.SpRankThree
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz3
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTransport
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -28,20 +32,6 @@ private def x (k : Fin n) : Perm (Fin n) := swap 0 k * swap 0 1
 
 private def starSet (n : ℕ) [NeZero n] : Set (Perm (Fin n)) :=
   {σ | ∃ k : Fin n, k ≠ 0 ∧ k ≠ 1 ∧ σ = x k}
-
-private theorem two_ne_zero (hn : 3 ≤ n) : (2 : Fin n) ≠ 0 := by
-  intro h
-  have := congrArg Fin.val h
-  change 2 % n = 0 at this
-  rw [Nat.mod_eq_of_lt (by omega)] at this
-  omega
-
-private theorem two_ne_one (hn : 3 ≤ n) : (2 : Fin n) ≠ 1 := by
-  intro h
-  have := congrArg Fin.val h
-  change 2 % n = 1 % n at this
-  rw [Nat.mod_eq_of_lt (by omega : 2 < n), Nat.mod_eq_of_lt (by omega : 1 < n)] at this
-  omega
 
 private theorem zero_ne_one (hn : 3 ≤ n) : (0 : Fin n) ≠ 1 := by
   intro h
@@ -75,13 +65,13 @@ private theorem point_map (hn : 3 ≤ n) (a : Fin n) :
     ∃ h : Subgroup.closure (starSet n), h • (1 : Fin n) = a := by
   classical
   have h2 : x (2 : Fin n) ∈ Subgroup.closure (starSet n) :=
-    Subgroup.subset_closure ⟨2, two_ne_zero hn, two_ne_one hn, rfl⟩
+    Subgroup.subset_closure ⟨2, singerUG_two_ne_zero hn, singerUG_two_ne_one hn, rfl⟩
   by_cases ha0 : a = 0
   · refine ⟨⟨(x (2 : Fin n)) ^ 2, Subgroup.pow_mem _ h2 2⟩, ?_⟩
     subst a
     show ((x (2 : Fin n)) ^ 2) (1 : Fin n) = 0
-    rw [pow_two, Equiv.Perm.mul_apply, x_one hn (two_ne_zero hn) (two_ne_one hn),
-      x_self hn (two_ne_zero hn) (two_ne_one hn)]
+    rw [pow_two, Equiv.Perm.mul_apply, x_one hn (singerUG_two_ne_zero hn) (singerUG_two_ne_one hn),
+      x_self hn (singerUG_two_ne_zero hn) (singerUG_two_ne_one hn)]
   by_cases ha1 : a = 1
   · refine ⟨1, ?_⟩
     simp [ha1]
@@ -181,20 +171,20 @@ private theorem star_closure_eq_alternating (hn : 3 ≤ n) :
     rintro σ ⟨k, hk0, hk1, rfl⟩
     exact x_mem_alt hn hk0 hk1
   have hx2 : x (2 : Fin n) ∈ H :=
-    Subgroup.subset_closure ⟨2, two_ne_zero hn, two_ne_one hn, rfl⟩
+    Subgroup.subset_closure ⟨2, singerUG_two_ne_zero hn, singerUG_two_ne_one hn, rfl⟩
   have hAlt_le : alternatingGroup (Fin n) ≤ H :=
     Equiv.Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem
       (star_closure_isPreprimitive hn)
-      (x_isThreeCycle hn (two_ne_zero hn) (two_ne_one hn)) hx2
+      (x_isThreeCycle hn (singerUG_two_ne_zero hn) (singerUG_two_ne_one hn)) hx2
   exact le_antisymm hH_le hAlt_le
 
 end Star
 
 private lemma support_closure_subset {n : ℕ} [NeZero n] {S : Finset (Fin n)}
-    {a b : Perm (Fin n)} (ha : a.support ⊆ S) (hb : b.support ⊆ S) :
-    ∀ x ∈ Subgroup.closure ({a, b} : Set (Perm (Fin n))), x.support ⊆ S := by
+    {a b : Perm (Fin n)} (ha : a.supportFinset ⊆ S) (hb : b.supportFinset ⊆ S) :
+    ∀ x ∈ Subgroup.closure ({a, b} : Set (Perm (Fin n))), x.supportFinset ⊆ S := by
   intro x hx
-  refine Subgroup.closure_induction (p := fun x _ => x.support ⊆ S) ?_ ?_ ?_ ?_ hx
+  refine Subgroup.closure_induction (p := fun x _ => x.supportFinset ⊆ S) ?_ ?_ ?_ ?_ hx
   · intro y hy
     rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl
@@ -202,9 +192,9 @@ private lemma support_closure_subset {n : ℕ} [NeZero n] {S : Finset (Fin n)}
     · exact hb
   · simp
   · intro y z hy hz hyS hzS
-    exact (Equiv.Perm.support_mul_le y z).trans (Finset.union_subset hyS hzS)
+    exact (Equiv.Perm.supportFinset_mul_subset y z).trans (Finset.union_subset hyS hzS)
   · intro y hy hyS
-    rwa [Equiv.Perm.support_inv]
+    rwa [Equiv.Perm.supportFinset_inv]
 
 private lemma map_closure_pair {n : ℕ} [NeZero n] {a b : alternatingGroup (Fin n)}
     {pa pb : Perm (Fin n)} (ha : (a : Perm (Fin n)) = pa) (hb : (b : Perm (Fin n)) = pb) :
@@ -221,16 +211,6 @@ private lemma map_closure_pair {n : ℕ} [NeZero n] {a b : alternatingGroup (Fin
   · rintro (rfl | rfl)
     · exact ⟨a, Or.inl rfl, ha⟩
     · exact ⟨b, Or.inr rfl, hb⟩
-
-private lemma closure_three_eq_sup {X : Type*} [Group X] (a b c : X) :
-    Subgroup.closure ({a, b, c} : Set X) = zpowers a ⊔ zpowers b ⊔ zpowers c := by
-  rw [show ({a, b, c} : Set X) = ({a, b} : Set _) ∪ {c} by
-    ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]; tauto]
-  rw [Subgroup.closure_union]
-  rw [show ({a, b} : Set X) = ({a} : Set _) ∪ {b} by
-    ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]]
-  rw [Subgroup.closure_union, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
-    Subgroup.zpowers_eq_closure]
 
 private lemma mem_centGenI_of_centralizer {X : Type*} [Group X] {A0 F : Subgroup X} {x : X}
     (hFA : F ≤ A0) (hA0card : Nat.card A0 = 27) (hFcard : Nat.card F = 9)
@@ -259,54 +239,8 @@ private lemma map_closure_triple {n : ℕ} [NeZero n] {a b c : alternatingGroup 
 
 namespace Core
 
-private lemma val_ofNat_lt (n : ℕ) [NeZero n] (m : ℕ) (hm : m < n) :
-    (Fin.ofNat n m).val = m := by
-  rw [Fin.val_ofNat, Nat.mod_eq_of_lt hm]
-
-private lemma ofNat_ne (n : ℕ) [NeZero n] (a b : ℕ) (ha : a < n) (hb : b < n)
-    (hab : a ≠ b) : Fin.ofNat n a ≠ Fin.ofNat n b := by
-  intro h
-  have := congrArg Fin.val h
-  rw [val_ofNat_lt n a ha, val_ofNat_lt n b hb] at this
-  exact hab this
-
 section
 variable {n : ℕ} [NeZero n]
-
-omit [NeZero n] in
-private lemma disjoint_triples {a b c d e f : Fin n}
-    (had : a ≠ d) (hae : a ≠ e) (haf : a ≠ f)
-    (hbd : b ≠ d) (hbe : b ≠ e) (hbf : b ≠ f)
-    (hcd : c ≠ d) (hce : c ≠ e) (hcf : c ≠ f) :
-    Disjoint ({a, b, c} : Finset (Fin n)) ({d, e, f} : Finset (Fin n)) := by
-  rw [Finset.disjoint_left]
-  intro x hx hy
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-  rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
-  all_goals tauto
-
-omit [NeZero n] in
-private lemma support_cyc3_subset {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) :
-    (swap a b * swap a c).support ⊆ ({a, b, c} : Finset (Fin n)) := by
-  refine (Equiv.Perm.support_mul_le _ _).trans ?_
-  rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hac]
-  intro x hx
-  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx ⊢
-  tauto
-
-omit [NeZero n] in
-private lemma cyc3_mem_support_left {a b c : Fin n} (_hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) : a ∈ (swap a b * swap a c).support := by
-  rw [Equiv.Perm.mem_support, Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-    Equiv.swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc)]
-  exact Ne.symm hac
-
-omit [NeZero n] in
-private lemma not_mem_triple {a b c x : Fin n} (hxa : x ≠ a) (hxb : x ≠ b) (hxc : x ≠ c) :
-    x ∉ ({a, b, c} : Finset (Fin n)) := by
-  intro h
-  simp only [Finset.mem_insert, Finset.mem_singleton] at h
-  tauto
 
 private def p1 : Perm (Fin n) := swap 0 1 * swap 0 2
 private def p2 : Perm (Fin n) := swap 3 4 * swap 3 5
@@ -334,28 +268,28 @@ private lemma p3_three (hn : 10 ≤ n) : (p3 : Perm (Fin n)).IsThreeCycle := by
     (ofNat_ne n 7 8 (by omega) (by omega) (by norm_num))
 
 private lemma p1_support (hn : 10 ≤ n) :
-    (p1 : Perm (Fin n)).support ⊆ ({0, 1, 2} : Finset (Fin n)) := by
+    (p1 : Perm (Fin n)).supportFinset ⊆ ({0, 1, 2} : Finset (Fin n)) := by
   rw [p1]
   exact support_cyc3_subset
     (ofNat_ne n 0 1 (by omega) (by omega) (by norm_num))
     (ofNat_ne n 0 2 (by omega) (by omega) (by norm_num))
 
 private lemma p2_support (hn : 10 ≤ n) :
-    (p2 : Perm (Fin n)).support ⊆ ({3, 4, 5} : Finset (Fin n)) := by
+    (p2 : Perm (Fin n)).supportFinset ⊆ ({3, 4, 5} : Finset (Fin n)) := by
   rw [p2]
   exact support_cyc3_subset
     (ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
     (ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
 
 private lemma p3_support (hn : 10 ≤ n) :
-    (p3 : Perm (Fin n)).support ⊆ ({6, 7, 8} : Finset (Fin n)) := by
+    (p3 : Perm (Fin n)).supportFinset ⊆ ({6, 7, 8} : Finset (Fin n)) := by
   rw [p3]
   exact support_cyc3_subset
     (ofNat_ne n 6 7 (by omega) (by omega) (by norm_num))
     (ofNat_ne n 6 8 (by omega) (by omega) (by norm_num))
 
 private lemma p12_disj (hn : 10 ≤ n) : (p1 : Perm (Fin n)).Disjoint (p2 : Perm (Fin n)) :=
-  Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
     (Disjoint.mono (p1_support hn) (p2_support hn)
       (disjoint_triples (n := n)
       (ofNat_ne n 0 3 (by omega) (by omega) (by norm_num))
@@ -369,7 +303,7 @@ private lemma p12_disj (hn : 10 ≤ n) : (p1 : Perm (Fin n)).Disjoint (p2 : Perm
       (ofNat_ne n 2 5 (by omega) (by omega) (by norm_num))))
 
 private lemma p13_disj (hn : 10 ≤ n) : (p1 : Perm (Fin n)).Disjoint (p3 : Perm (Fin n)) :=
-  Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
     (Disjoint.mono (p1_support hn) (p3_support hn)
       (disjoint_triples (n := n)
       (ofNat_ne n 0 6 (by omega) (by omega) (by norm_num))
@@ -383,7 +317,7 @@ private lemma p13_disj (hn : 10 ≤ n) : (p1 : Perm (Fin n)).Disjoint (p3 : Perm
       (ofNat_ne n 2 8 (by omega) (by omega) (by norm_num))))
 
 private lemma p23_disj (hn : 10 ≤ n) : (p2 : Perm (Fin n)).Disjoint (p3 : Perm (Fin n)) :=
-  Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
     (Disjoint.mono (p2_support hn) (p3_support hn)
       (disjoint_triples (n := n)
       (ofNat_ne n 3 6 (by omega) (by omega) (by norm_num))
@@ -404,27 +338,27 @@ private def PF3 : Subgroup (Perm (Fin n)) := closure {(p1 : Perm (Fin n)), p2}
 private lemma P0_eq_sup :
     P0 = zpowers (p1 : Perm (Fin n)) ⊔ zpowers (p2 : Perm (Fin n)) ⊔
       zpowers (p3 : Perm (Fin n)) :=
-  closure_three_eq_sup (p1 : Perm (Fin n)) p2 p3
+  closure_three_eq (p1 : Perm (Fin n)) p2 p3
 
 private lemma p2_not_mem_zpowers_p1 (hn : 10 ≤ n) :
     (p2 : Perm (Fin n)) ∉ zpowers (p1 : Perm (Fin n)) := by
   intro h
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-  have h3p2 : (3 : Fin n) ∈ (p2 : Perm (Fin n)).support := by
+  have h3p2 : (3 : Fin n) ∈ (p2 : Perm (Fin n)).supportFinset := by
     rw [p2]
     exact cyc3_mem_support_left
       (ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
       (ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
       (ofNat_ne n 4 5 (by omega) (by omega) (by norm_num))
-  have h3p1 : (3 : Fin n) ∉ (p1 : Perm (Fin n)).support :=
+  have h3p1 : (3 : Fin n) ∉ (p1 : Perm (Fin n)).supportFinset :=
     fun hmem => not_mem_triple
       (ofNat_ne n 3 0 (by omega) (by omega) (by norm_num))
       (ofNat_ne n 3 1 (by omega) (by omega) (by norm_num))
       (ofNat_ne n 3 2 (by omega) (by omega) (by norm_num))
       (p1_support hn hmem)
-  have hsub : (p2 : Perm (Fin n)).support ⊆ (p1 : Perm (Fin n)).support := by
+  have hsub : (p2 : Perm (Fin n)).supportFinset ⊆ (p1 : Perm (Fin n)).supportFinset := by
     rw [← hk]
-    exact Equiv.Perm.support_zpow_le _ _
+    exact Equiv.Perm.supportFinset_zpow_subset _ _
   exact h3p1 (hsub h3p2)
 
 private lemma six_not_mem (hn : 10 ≤ n) :
@@ -447,7 +381,7 @@ private lemma six_not_mem (hn : 10 ≤ n) :
 private lemma p3_not_mem_sup (hn : 10 ≤ n) :
     (p3 : Perm (Fin n)) ∉ zpowers (p1 : Perm (Fin n)) ⊔ zpowers (p2 : Perm (Fin n)) := by
   intro h
-  have h6p3 : (6 : Fin n) ∈ (p3 : Perm (Fin n)).support := by
+  have h6p3 : (6 : Fin n) ∈ (p3 : Perm (Fin n)).supportFinset := by
     rw [p3]
     exact cyc3_mem_support_left
       (ofNat_ne n 6 7 (by omega) (by omega) (by norm_num))
@@ -460,7 +394,7 @@ private lemma p3_not_mem_sup (hn : 10 ≤ n) :
       ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]]
     rw [Subgroup.closure_union, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure]
   have hsupp : ∀ x ∈ (zpowers (p1 : Perm (Fin n)) ⊔ zpowers (p2 : Perm (Fin n))),
-      x.support ⊆ ({0, 1, 2, 3, 4, 5} : Finset (Fin n)) := by
+      x.supportFinset ⊆ ({0, 1, 2, 3, 4, 5} : Finset (Fin n)) := by
     rw [hle]
     exact support_closure_subset
       ((p1_support hn).trans (by intro x hx; simp only [Finset.mem_insert,
@@ -596,14 +530,14 @@ private def g3 (_hn : 10 ≤ n) (k l : Fin n) (hk9 : k ≠ 9) (hkl : k ≠ l) (h
     (isThreeCycle_swap_mul_swap_same hk9 hkl (Ne.symm hl9)).mem_alternatingGroup⟩
 
 private lemma xk_support (hn : 10 ≤ n) (k : Fin n) (hk0 : k ≠ 0) (hk1 : k ≠ 1) :
-    (xk hn k hk0 hk1 : Perm (Fin n)).support ⊆ ({0, k, 1} : Finset (Fin n)) := by
+    (xk hn k hk0 hk1 : Perm (Fin n)).supportFinset ⊆ ({0, k, 1} : Finset (Fin n)) := by
   rw [xk]
   exact support_cyc3_subset (Ne.symm hk0)
     (ofNat_ne n 0 1 (by omega) (by omega) (by norm_num))
 
 private lemma g3_support (hn : 10 ≤ n) (k l : Fin n) (hk9 : k ≠ 9) (hkl : k ≠ l)
     (hl9 : l ≠ 9) :
-    (g3 hn k l hk9 hkl hl9 : Perm (Fin n)).support ⊆ ({k, 9, l} : Finset (Fin n)) := by
+    (g3 hn k l hk9 hkl hl9 : Perm (Fin n)).supportFinset ⊆ ({k, 9, l} : Finset (Fin n)) := by
   rw [g3]
   exact support_cyc3_subset hk9 hkl
 
@@ -721,12 +655,12 @@ private lemma x9_mem_centGenI (hn : 10 ≤ n) :
     x9 hn ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F1 hn) (F1_le_A0 hn) (F1_card hn) (a := c2 hn)
     (b := c3 hn) (by rw [F1]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (xk_support hn 9
         (ofNat_ne n 9 0 (by omega) (by omega) (by norm_num))
         (ofNat_ne n 9 1 (by omega) (by omega) (by norm_num)))
         (p2_support hn) (disjoint_019_345 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (xk_support hn 9
         (ofNat_ne n 9 0 (by omega) (by omega) (by norm_num))
         (ofNat_ne n 9 1 (by omega) (by omega) (by norm_num)))
@@ -918,9 +852,9 @@ private lemma x2_mem (hn : 10 ≤ n) (h20 : (2 : Fin n) ≠ 0) (h21 : (2 : Fin n
     xk hn 2 h20 h21 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F1 hn) (F1_le_A0 hn) (F1_card hn) (a := c2 hn)
     (b := c3 hn) (by rw [F1]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (xk_support hn 2 h20 h21) (p2_support hn) (d021_345 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (xk_support hn 2 h20 h21) (p3_support hn) (d021_678 hn))
 
 private lemma g_mem_3_4 (hn : 10 ≤ n) (hk9 : (3 : Fin n) ≠ 9)
@@ -928,9 +862,9 @@ private lemma g_mem_3_4 (hn : 10 ≤ n) (hk9 : (3 : Fin n) ≠ 9)
     g3 hn 3 4 hk9 hkl hl9 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F2 hn) (F2_le_A0 hn) (F2_card hn)
     (a := c1 hn) (b := c3 hn) (by rw [F2]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 3 4 hk9 hkl hl9) (p1_support hn) (d394_012 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 3 4 hk9 hkl hl9) (p3_support hn) (d394_678 hn))
 
 private lemma g_mem_4_5 (hn : 10 ≤ n) (hk9 : (4 : Fin n) ≠ 9)
@@ -938,9 +872,9 @@ private lemma g_mem_4_5 (hn : 10 ≤ n) (hk9 : (4 : Fin n) ≠ 9)
     g3 hn 4 5 hk9 hkl hl9 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F2 hn) (F2_le_A0 hn) (F2_card hn)
     (a := c1 hn) (b := c3 hn) (by rw [F2]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 4 5 hk9 hkl hl9) (p1_support hn) (d495_012 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 4 5 hk9 hkl hl9) (p3_support hn) (d495_678 hn))
 
 private lemma g_mem_5_3 (hn : 10 ≤ n) (hk9 : (5 : Fin n) ≠ 9)
@@ -948,9 +882,9 @@ private lemma g_mem_5_3 (hn : 10 ≤ n) (hk9 : (5 : Fin n) ≠ 9)
     g3 hn 5 3 hk9 hkl hl9 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F2 hn) (F2_le_A0 hn) (F2_card hn)
     (a := c1 hn) (b := c3 hn) (by rw [F2]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 5 3 hk9 hkl hl9) (p1_support hn) (d593_012 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 5 3 hk9 hkl hl9) (p3_support hn) (d593_678 hn))
 
 private lemma g_mem_6_7 (hn : 10 ≤ n) (hk9 : (6 : Fin n) ≠ 9)
@@ -958,9 +892,9 @@ private lemma g_mem_6_7 (hn : 10 ≤ n) (hk9 : (6 : Fin n) ≠ 9)
     g3 hn 6 7 hk9 hkl hl9 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F3 hn) (F3_le_A0 hn) (F3_card hn)
     (a := c1 hn) (b := c2 hn) (by rw [F3]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 6 7 hk9 hkl hl9) (p1_support hn) (d697_012 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 6 7 hk9 hkl hl9) (p2_support hn) (d697_345 hn))
 
 private lemma g_mem_7_8 (hn : 10 ≤ n) (hk9 : (7 : Fin n) ≠ 9)
@@ -968,9 +902,9 @@ private lemma g_mem_7_8 (hn : 10 ≤ n) (hk9 : (7 : Fin n) ≠ 9)
     g3 hn 7 8 hk9 hkl hl9 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F3 hn) (F3_le_A0 hn) (F3_card hn)
     (a := c1 hn) (b := c2 hn) (by rw [F3]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 7 8 hk9 hkl hl9) (p1_support hn) (d798_012 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 7 8 hk9 hkl hl9) (p2_support hn) (d798_345 hn))
 
 private lemma g_mem_8_6 (hn : 10 ≤ n) (hk9 : (8 : Fin n) ≠ 9)
@@ -978,9 +912,9 @@ private lemma g_mem_8_6 (hn : 10 ≤ n) (hk9 : (8 : Fin n) ≠ 9)
     g3 hn 8 6 hk9 hkl hl9 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F3 hn) (F3_le_A0 hn) (F3_card hn)
     (a := c1 hn) (b := c2 hn) (by rw [F3]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 8 6 hk9 hkl hl9) (p1_support hn) (d896_012 hn))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (g3_support hn 8 6 hk9 hkl hl9) (p2_support hn) (d896_345 hn))
 
 private lemma xk3_mem (hn : 10 ≤ n) (hk0 : (3 : Fin n) ≠ 0)
@@ -1138,9 +1072,9 @@ private lemma xk_ge9_mem (hn : 10 ≤ n) (k : Fin n) (hk0 : k ≠ 0) (hk1 : k �
     xk hn k hk0 hk1 ∈ GL83.CompFam.centGenI 3 (A0 hn) ⊤ := by
   refine mem_centGenI_of_support hn (F := F1 hn) (F1_le_A0 hn) (F1_card hn) (a := c2 hn)
     (b := c3 hn) (by rw [F1]) ?_ ?_
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (xk_support hn k hk0 hk1) (p2_support hn) (d01k_345 hn hge))
-  · exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+  · exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Disjoint.mono (xk_support hn k hk0 hk1) (p3_support hn) (d01k_678 hn hge))
 
 private lemma star_mem_centGenI (hn : 10 ≤ n) (k : Fin n) (hk0 : k ≠ 0) (hk1 : k ≠ 1) :

@@ -117,15 +117,15 @@ theorem e_hs : ∀ i < J2E16.cnt, hsortPtK 315 9 (mask 9) J2E16.cnt J2E16.T J2E1
   fun i hi => slK_spec eH i (Nat.zero_le _) (by omega) hi
 
 theorem kb_enum : enumOK 315 cap j2KbGens 60 = true :=
-  evEnum_of_pos hn (fun j hj => (base.1 j hj).2) kb_tabs kb_invs base.2.2.2.2.2.2.1 kb_pe kb_hs
+  evEnum_of_pos CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (base.1 j hj).2) kb_tabs kb_invs base.2.2.2.2.2.2.1 kb_pe kb_hs
     base.2.2.2.1
 
 theorem cb_enum : enumOK 315 cap j2Row2B.centGens 240 = true :=
-  evEnum_of_pos hn (fun j hj => (base.2.1 j hj).2) cb_tabs cb_invs base.2.2.2.2.2.2.2.1 cb_pe cb_hs
+  evEnum_of_pos CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (base.2.1 j hj).2) cb_tabs cb_invs base.2.2.2.2.2.2.2.1 cb_pe cb_hs
     base.2.2.2.2.1
 
 theorem e_enum : enumOK 315 cap j2E16Gens 16 = true :=
-  evEnum_of_pos hn (fun j hj => (base.2.2.1 j hj).2) e_tabs e_invs base.2.2.2.2.2.2.2.2 e_pe e_hs
+  evEnum_of_pos CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (base.2.2.1 j hj).2) e_tabs e_invs base.2.2.2.2.2.2.2.2 e_pe e_hs
     base.2.2.2.2.2.1
 
 theorem c2_enum' : enumOK 315 cap j2Row2A.centGens 1920 = true := by
@@ -136,18 +136,18 @@ theorem c2_enum' : enumOK 315 cap j2Row2A.centGens 1920 = true := by
   rfl
 
 theorem kb_arr : j2Kb = (hRec 315 9 J2KB.cnt J2KB.T J2KB.PL).1 :=
-  closArr_eq (cap := cap) hn (fun j hj => (base.1 j hj).2) kb_tabs base.2.2.2.2.2.2.1 kb_pe kb_hs
+  closArr_eq (cap := cap) CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (base.1 j hj).2) kb_tabs base.2.2.2.2.2.2.1 kb_pe kb_hs
 
 theorem cb_arr : j2C2B = (hRec 315 9 J2CB.cnt J2CB.T J2CB.PL).1 :=
-  closArr_eq (cap := cap) hn (fun j hj => (base.2.1 j hj).2) cb_tabs base.2.2.2.2.2.2.2.1 cb_pe cb_hs
+  closArr_eq (cap := cap) CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (base.2.1 j hj).2) cb_tabs base.2.2.2.2.2.2.2.1 cb_pe cb_hs
 
 theorem e_arr : j2E16 = (hRec 315 9 J2E16.cnt J2E16.T J2E16.PL).1 :=
-  closArr_eq (cap := cap) hn (fun j hj => (base.2.2.1 j hj).2) e_tabs base.2.2.2.2.2.2.2.2 e_pe e_hs
+  closArr_eq (cap := cap) CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (base.2.2.1 j hj).2) e_tabs base.2.2.2.2.2.2.2.2 e_pe e_hs
 
 theorem c2_arr : j2C2A = (hRec 315 9 J2C2.cnt J2C2.T J2C2.PL).1 := by
   unfold j2C2A
   rw [cg2A]
-  exact closArr_eq (cap := cap) hn (J2Loc.ids_of J2Loc.idv.1.2.2.2) J2Loc.c2_tabs J2Loc.hd.1.2.2.2
+  exact closArr_eq (cap := cap) CertificateChecks.KernelSpor.J2Loc.hn (J2Loc.ids_of J2Loc.idv.1.2.2.2) J2Loc.c2_tabs J2Loc.hd.1.2.2.2
     J2Loc.c2_pe J2Loc.c2_hs
 
 theorem facts : sK (J2XT 0) = true ∧ sK (J2XT 1) = true ∧ (∀ j < 4, sK (J2XT (Nat.add 4 j)) = true) ∧
@@ -197,8 +197,6 @@ theorem kb_ok : j2KbEnumOK = true := by
   simp only [facts.1, facts.2.1]
   rfl
 
-theorem bIf_not (b : Bool) : bIf(b, false, true) = !b := by cases b <;> rfl
-
 theorem outer_ok : j2OuterOK = true := by
   obtain ⟨-, -, va, vb, -⟩ := x_tabs
   obtain ⟨-, -, -, f1, f2, f3, f4, f5, f6, f7, f8, -⟩ := facts
@@ -213,7 +211,7 @@ theorem outer_ok : j2OuterOK = true := by
     sift_eq (CFSG.KC.BfsPin.canonK_pcomp c2 (Fc (by norm_num))),
     sift_eq (CFSG.KC.BfsPin.canonK_pcomp c3 (Fc (by norm_num))),
     commF c2 (Fc (by norm_num)), commF c3 (Fc (by norm_num))]
-  rw [bIf_not] at f2 f6
+  rw [CFSG.KC.TitsDSound.bNotD] at f2 f6
   change (true && involK (J2XT 2) && !sK (J2XT 2) && sK (pc (J2XT 2) (F 0)) &&
     J2Cn.commK (J2XT 2) (F 31) && (true && involK (J2XT 3) && !sK (J2XT 3) &&
     sK (pc (J2XT 3) (F 0)) && J2Cn.commK (J2XT 3) (F 17))) = true
@@ -255,7 +253,7 @@ theorem e16_ok : j2E16OK = true := by
     have hT := penumPt_canon (e_pe i hi)
     have h := allN_spec hab i hi
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-    rw [compT_unpack hT hT, hid, tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hT hT) hidc,
+    rw [compT_unpack hT hT, CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hT hT) CertificateChecks.KernelSpor.J2Loc.hidc,
       Bool.and_eq_true, all_hRec_iff]
     refine ⟨h1, fun j hj => ?_⟩
     rw [commF hT (penumPt_canon (e_pe j hj))]

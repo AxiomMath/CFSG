@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SubgroupNormalizers
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralizerSylow
 public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalNormal
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryGeneration
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public noncomputable section
 

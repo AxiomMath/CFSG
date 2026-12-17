@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_10
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
+import CFSG.Shared.Mathlib.Data.Set.Card
 
 namespace CFSG
 end CFSG
@@ -186,12 +187,6 @@ private theorem CFSG.isMetacyclic_subgroup_of_isMetacyclic
   have hquot_cyc : IsCyclic (H ⧸ K) := e.isCyclic.2 hHmap_cyc
   exact ⟨K, hKnorm, hKcyc, hquot_cyc⟩
 
-private theorem CFSG.natCard_subgroup_lt_of_ne_top
-    {G : Type*} [Group G] [Finite G] (H : Subgroup G) (hH : H ≠ ⊤) :
-    Nat.card H < Nat.card G := by
-  have hle : Nat.card H ≤ Nat.card G := Subgroup.card_le_card_group H
-  exact lt_of_le_of_ne hle (fun hEq => hH (Subgroup.eq_top_of_card_eq (H := H) hEq))
-
 
 public theorem CFSG.exists_isCompl_isInvariant_of_elementaryAbelian_coprime
     {G A : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -266,16 +261,6 @@ public theorem CFSG.exists_isCompl_isInvariant_of_elementaryAbelian_coprime
   exact (OrderIso.isCompl_iff (f := η) (x := B) (y := C)).2 hcompl_sub
 
 
-private theorem CFSG.map_top_subtype_eq
-    {G : Type*} [Group G] (H : Subgroup G) :
-    (⊤ : Subgroup H).map H.subtype = H := by
-  ext x
-  constructor
-  · rintro ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, by simp, rfl⟩
-
 private theorem CFSG.isMulCommutative_of_top_map_eq_top
     {G H : Type*} [Group G] [Group H] (f : G →* H)
     (hmap : (⊤ : Subgroup G).map f = (⊤ : Subgroup H))
@@ -315,7 +300,7 @@ public theorem CFSG.comap_le_of_le_map_quotient_of_le
       _ = K := sup_eq_left.2 hker_le
   simpa [hcomap_eq] using hcomap_le
 
-private theorem CFSG.omega₁_ne_bot_of_nontrivial_pGroup_early
+public theorem CFSG.omega₁_ne_bot_of_nontrivial_pGroup_early
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     [Fact (IsPGroup p G)] [Nontrivial G] :
     omega₁ (G := G) (p := p) ≠ ⊥ := by
@@ -768,7 +753,7 @@ public theorem CFSG.theorem_4_12_a_aux (n : ℕ)
       have hHmeta : IsMetacyclic H := isMetacyclic_subgroup_of_isMetacyclic hmeta H
       have hHlt : Nat.card H < n := by
         rw [← hcard]
-        exact natCard_subgroup_lt_of_ne_top H hHtop
+        exact Subgroup.natCard_lt_natCard_of_ne_top H hHtop
       have hcommH : IsMulCommutative (commutatorAction (A := A) (G := H)) :=
         ih (Nat.card H) hHlt rfl hpodd hcop hHmeta
       have hRsolv : Group.IsSolvable R := by
@@ -779,7 +764,7 @@ public theorem CFSG.theorem_4_12_a_aux (n : ℕ)
         rw [hm]
         exact hcop.symm.pow_right m
       have hcomm₂_eq : commutatorAction₂ (A := A) (G := R) = H := by
-        simpa [H] using proposition_1_6_b (G := R) (A := A) hRsolv hcop'
+        simpa [H] using CFSG.commutatorAction₂_eq_commutatorAction_of_solvable_coprime (G := R) (A := A) hRsolv hcop'
       have hmapH : (commutatorAction (A := A) (G := H)).map H.subtype = H := by
         calc
           (commutatorAction (A := A) (G := H)).map H.subtype

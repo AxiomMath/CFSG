@@ -1,7 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlC0Fix
-public import CFSG.Sporadic.Co2Smith.GlC0MarkCheck
+import Certificates.Kernel.Co2Smith.Fix
 
 public section
 
@@ -24,7 +24,7 @@ theorem glMkFix_parts :
       mulRows 22 (mulRows 22 b b) (mulRows 22 b b) = idRows 22 →
         Native.glMkFixIs (mulRows 22 b b) 140 = true) ∧
     Native.glMkA0OK = true := by
-  have h := glMkFix_check
+  have h := CertificateChecks.KernelCo2Smith.fix_ok
   simp only [Native.glMkFixOK, Native.glMkFixAllOK, Bool.and_eq_true, List.all_eq_true,
     Bool.or_eq_true, Bool.not_eq_true', bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h

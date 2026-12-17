@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMLie
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -52,7 +55,7 @@ theorem exists_mul_of_mem_insert
     (hj : j ∉ s) {x : G} (hx : x ∈ ⨆ i ∈ insert j s, S i) :
     ∃ a ∈ S j, ∃ b ∈ ⨆ i ∈ s, S i, a * b = x := by
   rw [Finset.iSup_insert] at hx
-  exact (mem_sup_iff_of_commute (fun a ha b hb => mul_comm_of_mem_iSup hc hj ha hb)).mp hx
+  exact (mem_sup_of_forall_commute (fun a ha b hb => mul_comm_of_mem_iSup hc hj ha hb)).mp hx
 
 end Join
 
@@ -132,7 +135,7 @@ theorem PermProd.apply_mem (h : PermProd S σ π) {i : ι} {x : G} (hx : x ∈ S
   rwa [h.map i] at this
 
 theorem PermProd.apply_apply (h : PermProd S σ π) (x : G) : σ (σ x) = x :=
-  apply_apply_of_mul_eq_one h.sq x
+  aut_apply_apply h.sq x
 
 theorem PermProd.apply_mem_iSup (h : PermProd S σ π) {s : Finset ι} (hs : ∀ i ∈ s, π i ∈ s)
     {x : G} (hx : x ∈ ⨆ i ∈ s, S i) : σ x ∈ ⨆ i ∈ s, S i := by
@@ -554,7 +557,7 @@ theorem oddCoreIn_inf_fixed_eq_bot_of_equiv {S : Subgroup G} (e : A ≃* ↥S) (
     ext x
     show ((σS (σS x) : ↥S) : G) = (x : G)
     rw [hσSapp, hσSapp]
-    exact apply_apply_of_mul_eq_one hσ _
+    exact aut_apply_apply hσ _
   set ρ : MulAut A := MulAut.congr e.symm σS with hρ
   have hρ2 : ρ * ρ = 1 := by
     rw [hρ, ← map_mul, hσS2, map_one]

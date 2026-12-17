@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section166Basic
 public import CFSG.GH74.Uniqueness.Section166Aut
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -54,7 +56,7 @@ theorem mem_or_mul_mem_Q
   have hmem : v ∈ c.Q ⊔ zpowers c.u := by
     rw [cor166a S c h164 h165 hB]
     exact Subgroup.subset_closure ⟨hvT1, hv⟩
-  exact mem_or_mul_mem_of_mem_sup (u_mul_self c)
-    (fun q hq => comm_u_of_mem_B c (B0_le_B c (Q_le_B0 c hq))) hmem
+  exact kl_mem_B_or (Conf16.u_mul_self c)
+    (fun q hq => comm_u_of_mem_B c (B0_le_B c (Sec164.Q_le_B0 c hq))) hmem
 
 end CFSG.GH74.Uniqueness.Cor166

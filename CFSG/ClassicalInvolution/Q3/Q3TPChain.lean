@@ -30,13 +30,13 @@ theorem exists_twin_partner_of_twin3 {G : Type} [Group G] [Finite G]
   have hTw := CFSG.ClassicalInvolution.Q3.Q3TP.twinPartnerFactTwin3
   have hpc : PowCop3 (D.kind c) := by
     rw [hk]
-    exact powCop3_model trivial Q3TC.statedLieAdmissible_plus4_three (by decide) (by decide)
+    exact powCop3_model trivial OddStandard.SmallF3.Omega.aux_admissible_plus (by decide) (by decide)
   have hsc : ∀ R ∈ (D.kind c).fund, ∀ R' ∈ (D.kind c).fund, ∃ g, R' = conjSub g R := by
     have key : ∀ κ : CompData, κ = CompData.model .POmegaPlus 4 →
         ∀ R ∈ κ.fund, ∀ R' ∈ κ.fund, ∃ g, R' = conjSub g R := by
       rintro κ rfl R hR R' hR'
       exact CFSG.ClassicalInvolution.ModelFacts.fundamentalSingleClass .POmegaPlus 4 3 1
-        Nat.prime_three trivial Q3TC.statedLieAdmissible_plus4_three (by decide) (by decide)
+        Nat.prime_three trivial OddStandard.SmallF3.Omega.aux_admissible_plus (by decide) (by decide)
         R hR R' hR'
     exact key _ hk
   have hpart : ∀ R ∈ (D.kind c).fund, ∀ R' ∈ (D.kind c).fund, R ≠ R' → Commutes R R' →

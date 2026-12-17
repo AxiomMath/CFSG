@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11AAlt
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11Stmts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,19 +16,15 @@ namespace Lem11A
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem finite_mulAut (V : Type) [Group V] [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective (fun σ : MulAut V => (σ : V → V)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 theorem le_centralizer_of_perm3 {T L V A : Subgroup G} (hH : Hyp1223 G T L V)
     (hTV : T ≤ Subgroup.normalizer (V : Set G)) (hperm : Perm3 ↥(autOn L V)) {p : ℕ}
     (hp : p.Prime) (hp3 : 3 < p) (hAN : A ≤ Subgroup.normalizer (V : Set G))
     (hAp : IsPGroup p ↥A) (hAT : (A : Set G) * (T : Set G) = (T : Set G) * (A : Set G))
     (hAL : autOn A V ≤ autOn L V) : A ≤ Subgroup.centralizer (V : Set G) := by
-  have : Finite (MulAut ↥V) := finite_mulAut ↥V
+  have : Finite (MulAut ↥V) := quotFiniteMulAut ↥V
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_hyp1223 hH
   have hTLT : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hH.sylow le_sup_right
   have hprod : ∀ h ∈ L ⊔ T, ∃ l ∈ L, ∃ t ∈ T, h = l * t := by
     intro h hh
     have hmem : h ∈ ((L ⊔ T : Subgroup G) : Set G) := hh
@@ -90,7 +87,7 @@ theorem le_centralizer_of_perm3 {T L V A : Subgroup G} (hH : Hyp1223 G T L V)
     rw [he']
     exact (autOn L V).mul_mem ((autOn L V).inv_mem hx'L) ((autOn L V).mul_mem hsL hxL)
   have hS : IsSylowTwoOf ((autOn T V ⊓ autOn L V).subgroupOf (autOn L V)) ⊤ :=
-    KGMinPar.isSylowTwoOf_subgroupOf hSb
+    isSylowTwoOf_top_subgroupOf' hSb
   have hX : IsPGroup p ↥((autOn A V).subgroupOf (autOn L V)) :=
     hAb.of_equiv (Subgroup.subgroupOfEquivOfLe hAL).symm
   have hX1 : (autOn A V).subgroupOf (autOn L V) ≠ ⊥ := by
@@ -115,11 +112,6 @@ theorem le_centralizer_of_perm3 {T L V A : Subgroup G} (hH : Hyp1223 G T L V)
   omega
 
 omit [Finite G] in
-theorem pCoreOf_eq_map' (L : Subgroup G) : pCoreOf 2 L = (CFSG.pCore 2 ↥L).map L.subtype := by
-  show (CFSG.Open.pCore 2 ↥L).map L.subtype = _
-  with_reducible rfl
-
-omit [Finite G] in
 theorem nonempty_autOn_equiv_of_ker {L V : Subgroup G}
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) {Γ : Type} [Group Γ] (φ : ↥L →* Γ)
     (hφ : Function.Surjective φ)
@@ -139,7 +131,7 @@ theorem nonempty_autOn_equiv_quot {T L V : Subgroup G} (hH : Hyp1223 G T L V)
     intro x hx
     rw [mem_ker_autOnSurj]
     apply pCoreOf_le_centralizer_of_hyp1223 hH hred
-    rw [pCoreOf_eq_map' L]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore L]
     exact ⟨x, hx, rfl⟩
   set q := QuotientGroup.lift (CFSG.pCore 2 ↥L) (autOnSurj hLV) hle with hq
   have hqs : Function.Surjective q := by
@@ -161,12 +153,12 @@ theorem nonempty_autOn_equiv_quot {T L V : Subgroup G} (hH : Hyp1223 G T L V)
 theorem perm3_autOn
     {T L V : Subgroup G} (hH : Hyp1223 G T L V) (hred : IsPrimeReduced 2 (V.subgroupOf (L ⊔ T)))
     [hcomm : IsMulCommutative ↥V] (hmod : Modules12_2_2 L V) : Perm3 ↥(autOn L V) := by
-  have : Finite (MulAut ↥V) := finite_mulAut ↥V
+  have : Finite (MulAut ↥V) := quotFiniteMulAut ↥V
   have hLV := le_normalizer_of_hyp1223 hH
   rcases hmod with ⟨n, hn, -, hnat⟩ | ⟨⟨eQ⟩, -, -⟩ | ⟨⟨eQ⟩, -, -⟩ |
     ⟨n, hn5, hn8, ⟨φ, hφs, hφk⟩, -⟩ | ⟨-, φ, hφs, hφk⟩ | ⟨hlie, -⟩ | ⟨-, hZ3, ⟨eA⟩, hLC, -, -⟩
   ·
-    have htop := eq_top_of_binaryNaturalSL_one hnat
+    have htop := G64.BinaryNaturalSL.eq_top hnat
     obtain ⟨K, _, _, hK, π, hπ⟩ := hnat
     have hcard : Nat.card ↥V = 2 ^ n := by
       have h1 := card_eq_of_realizesVia_nat hπ
@@ -213,13 +205,13 @@ theorem perm3_autOn
       constructor
       · intro hx
         have h1 : (x : G) ∈ pCoreOf 2 L := by
-          rw [pCoreOf_eq_map' L]
+          rw [C2A3Orbits.pCoreOf_eq_map_pCore L]
           exact ⟨x, hx, rfl⟩
         rw [← hLC] at h1
         exact h1.2
       · intro hx
         have h1 : (x : G) ∈ L ⊓ Subgroup.centralizer (V : Set G) := ⟨x.2, hx⟩
-        rw [hLC, pCoreOf_eq_map' L] at h1
+        rw [hLC, C2A3Orbits.pCoreOf_eq_map_pCore L] at h1
         obtain ⟨y, hy, hyx⟩ := h1
         rwa [show y = x from Subtype.ext hyx] at hy
     obtain ⟨e⟩ := nonempty_autOn_equiv_of_ker hLV (QuotientGroup.mk' (CFSG.pCore 2 ↥L))

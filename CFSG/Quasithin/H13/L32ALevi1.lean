@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.Quasithin.H13.L32AC51a
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,10 +56,6 @@ theorem cb_lt (r b : ℕ) : cb r b < 2 ^ 4 :=
   Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (ite_row_lt _ _ _) (ite_row_lt _ _ _))
     (Nat.xor_lt_two_pow (ite_row_lt _ _ _) (ite_row_lt _ _ _))
 
-theorem testBit_ite (c : Bool) (x j : ℕ) :
-    (if c then x else 0).testBit j = (c && x.testBit j) := by
-  cases c <;> simp
-
 theorem testBit_cb (r b : ℕ) {j : ℕ} (hj : j < 4) :
     (cb r b).testBit j = (((r.testBit 0 && b.testBit j) ^^ (r.testBit 1 && b.testBit (4 + j))) ^^
       ((r.testBit 2 && b.testBit (8 + j)) ^^ (r.testBit 3 && b.testBit (12 + j)))) := by
@@ -70,15 +69,6 @@ theorem testBit_bmul (a b : ℕ) (i j : Fin 4) :
     (bmul a b).testBit (4 * (i : ℕ) + j) = (cb (row a i) b).testBit j := by
   fin_cases i <;> fin_cases j <;>
     simp (disch := decide) [bmul, Nat.testBit_shiftLeft, testBit_cb_high]
-
-theorem bit_sum (x₀ x₁ x₂ x₃ y₀ y₁ y₂ y₃ : Bool) :
-    (if ((x₀ && y₀) ^^ (x₁ && y₁)) ^^ ((x₂ && y₂) ^^ (x₃ && y₃)) then (1 : ZMod 2) else 0) =
-      (if x₀ then 1 else 0) * (if y₀ then 1 else 0) +
-        (if x₁ then 1 else 0) * (if y₁ then 1 else 0) +
-        (if x₂ then 1 else 0) * (if y₂ then 1 else 0) +
-          (if x₃ then 1 else 0) * (if y₃ then 1 else 0) := by
-  revert x₀ x₁ x₂ x₃ y₀ y₁ y₂ y₃
-  decide
 
 theorem toM_bmul (a b : ℕ) : toM (bmul a b) = toM a * toM b := by
   ext i j
@@ -143,7 +133,7 @@ theorem uMemB_iff (a : ℕ) : uMemB a = true ↔
 theorem det_eq_one_of_mul {M N : Matrix (Fin 4) (Fin 4) (ZMod 2)} (h : M * N = 1) : M.det = 1 := by
   have h1 := congrArg Matrix.det h
   rw [Matrix.det_mul, Matrix.det_one] at h1
-  exact BinaryParabolic.eq_one_of_ne_zero _ (left_ne_zero_of_mul_eq_one h1)
+  exact zmod2_eq_one _ (left_ne_zero_of_mul_eq_one h1)
 
 @[expose] noncomputable def sl (a a' : ℕ) : Lin.SLn 4 :=
   if h : toM a * toM a' = 1 then ⟨toM a, det_eq_one_of_mul h⟩ else 1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T1
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResAll
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -37,7 +38,7 @@ theorem pSimple_component_equiv {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [F
     (hperf : ∀ T : Subgroup (PSimple p L), T ≤ FP.fixSub (indAut p L b hb) → ⁅T, T⁆ = T → T ≤ E)
     {J : Subgroup G} (hJ : GLAPComponent p (L ⊓ cx b) J) : Nonempty (PSimple p J ≃* ↥E) := by
   rw [FR.fixSub_indAut hb] at hEC hperf
-  have hap : IsPGroup p (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup p (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hT : chevTransfer p L J = E :=
     FR.eq_core_of_glaPComponent hE hEC hperf (glaPComponent_chevTransfer hp hb hap hJ)
   have hEcomp : GLAPComponent p (fixSubgroup (chevAut p L ⟨b, hb⟩)) E := by
@@ -47,28 +48,6 @@ theorem pSimple_component_equiv {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [F
   obtain ⟨e₂⟩ := nonempty_pSimple_equiv_chevTransfer hp hb hap hJ
   rw [hT] at e₂
   exact ⟨e₂.trans e₁⟩
-
-theorem perfect_of_simple_sub {S : Type} [Group S] {D : Subgroup S} (hs : IsSimpleGroup ↥D)
-    (hna : ∃ x y : ↥D, x * y ≠ y * x) : ⁅D, D⁆ = D := by
-  obtain ⟨x, y, hxy⟩ := hna
-  have hN : (⁅(⊤ : Subgroup ↥D), ⊤⁆ : Subgroup ↥D) = ⊥ ∨ ⁅(⊤ : Subgroup ↥D), ⊤⁆ = ⊤ :=
-    IsSimpleGroup.eq_bot_or_eq_top_of_normal _
-  rcases hN with h | h
-  · exfalso
-    apply hxy
-    have hc : ∀ a b : ↥D, a * b = b * a := by
-      intro a b
-      have hab : a ∈ (⊤ : Subgroup ↥D) := trivial
-      have hbb : b ∈ (⊤ : Subgroup ↥D) := trivial
-      have hcomm : (⁅(⊤ : Subgroup ↥D), ⊤⁆ : Subgroup ↥D) = ⊥ := h
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm
-      exact (Subgroup.mem_centralizer_iff.1 (hcomm hab) b trivial).symm
-    exact hc x y
-  · have h1 : Subgroup.map D.subtype ⁅(⊤ : Subgroup ↥D), ⊤⁆ = ⁅D, D⁆ := by
-      rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-    have h2 : Subgroup.map D.subtype (⊤ : Subgroup ↥D) = D := by
-      rw [Subgroup.map_top, Subgroup.range_subtype]
-    rw [← h1, h, h2]
 
 theorem simple_of_datum {lab : LargeEvenLabel} {D : Type} [Group D]
     (hΛ : LargeEvenInLambda2 lab) (hG : lab.tag ≠ .G2der) (hna : ∃ x y : D, x * y ≠ y * x)
@@ -90,7 +69,7 @@ theorem i91U6At_of_residuals (G : Type) [Group G] [Finite G]
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hb : b ∈ Subgroup.normalizer (L : Set G) := hF.1
   have hn1 : 1 ≤ n' := hodd.pos
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hcompT := glaPComponent_chevTransfer hp3 hb hap hI
   have hTC : chevTransfer 3 L I' ≤ FP.fixSub (indAut 3 L b hb) := by
     rw [FR.fixSub_indAut hb]; exact hcompT.1

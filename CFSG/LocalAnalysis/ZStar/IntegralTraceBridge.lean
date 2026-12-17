@@ -121,16 +121,16 @@ private theorem rank_add_eq_of_orthogonal_idempotents
   have hf : IsIdempotentElem f := by
     rw [isIdempotentElem_iff]
     change f ∘ₗ f = f
-    simpa only [f, ← Matrix.toLin'_mul] using congrArg Matrix.toLin' hA
+    simpa only [f, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul] using congrArg Matrix.toLin' hA
   have hg : IsIdempotentElem g := by
     rw [isIdempotentElem_iff]
     change g ∘ₗ g = g
-    simpa only [g, ← Matrix.toLin'_mul] using congrArg Matrix.toLin' hB
+    simpa only [g, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul] using congrArg Matrix.toLin' hB
   have hfg : f ∘ₗ g = 0 := by
-    simpa only [f, g, ← Matrix.toLin'_mul, map_zero] using
+    simpa only [f, g, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, map_zero] using
       congrArg Matrix.toLin' hAB
   have hgf : g ∘ₗ f = 0 := by
-    simpa only [f, g, ← Matrix.toLin'_mul, map_zero] using
+    simpa only [f, g, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, map_zero] using
       congrArg Matrix.toLin' hBA
   have hdisjoint : Disjoint f.range g.range := by
     apply (LinearMap.IsIdempotentElem.isCompl hf).disjoint.mono_right
@@ -496,10 +496,10 @@ private theorem trace_eq_rank_of_idempotent
   have hf : IsIdempotentElem f := by
     rw [isIdempotentElem_iff]
     change f ∘ₗ f = f
-    simpa only [f, ← Matrix.toLin'_mul] using congrArg Matrix.toLin' hA
+    simpa only [f, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul] using congrArg Matrix.toLin' hA
   calc
     A.trace = (LinearMap.trace K (n → K)) f :=
-      (Matrix.trace_toLin'_eq A).symm
+      (Matrix.trace_mulVecLin_eq A).symm
     _ = (Module.finrank K f.range : K) :=
       (LinearMap.IsIdempotentElem.isProj_range f hf).trace
     _ = (A.rank : K) := by rw [rank_eq_finrank_range_toLin' A]
@@ -745,16 +745,16 @@ private theorem rank_projector_le_two_minus_sector_of_exact
   have he : IsIdempotentElem e := by
     rw [isIdempotentElem_iff]
     change e ∘ₗ e = e
-    simpa only [e, ← Matrix.toLin'_mul] using congrArg Matrix.toLin' hE
+    simpa only [e, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul] using congrArg Matrix.toLin' hE
   have hcomm_matrix : E * (P - 1) = (P - 1) * E := by
     calc
       E * (P - 1) = E * P - E := by noncomm_ring
       _ = P * E - E := by rw [hEP]
       _ = (P - 1) * E := by noncomm_ring
   have hd : d = e ∘ₗ s := by
-    simp only [d, e, s, Matrix.toLin'_mul]
+    simp only [d, e, s, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   have hcomm : e ∘ₗ s = s ∘ₗ e := by
-    simpa only [e, s, ← Matrix.toLin'_mul] using
+    simpa only [e, s, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul] using
       congrArg Matrix.toLin' hcomm_matrix
   have hdexact : d.ker ⊓ e.range ≤ d.range := by
     intro x hx

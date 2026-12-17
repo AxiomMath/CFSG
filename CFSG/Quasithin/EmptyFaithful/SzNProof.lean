@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzNInput
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Native
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Facts134E9Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,7 +21,7 @@ theorem input34SuzukiThreeSQTK_holds :
     exfalso
     apply h3
     rw [Nat.card_congr e.toEquiv]
-    exact three_dvd_card_alternating n (by omega)
+    exact CFSG.three_dvd_card_alternating n (by omega)
   ·
     exfalso
     apply h3

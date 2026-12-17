@@ -2,6 +2,9 @@ module
 
 public import CFSG.Open.ClassicalInvolutionTheoremMilestoneDefs
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,17 +16,6 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-theorem isSubnormal_le {H K : Subgroup G} (h : IsSubnormal H K) : H ≤ K :=
-  h.le
-
-theorem isSubnormal_trans {H M K : Subgroup G} (h₁ : IsSubnormal H M) (h₂ : IsSubnormal M K) :
-    IsSubnormal H K :=
-  h₁.trans h₂
-
-theorem isSubnormal_of_normal_subgroupOf {H K : Subgroup G} (hHK : H ≤ K)
-    (hN : (H.subgroupOf K).Normal) : IsSubnormal H K :=
-  IsSubnormal.step hHK hN (IsSubnormal.refl K)
-
 theorem isSubnormal_map_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') {H K : Subgroup G}
     (h : IsSubnormal H K) : IsSubnormal (H.map e.toMonoidHom) (K.map e.toMonoidHom) :=
   h.map e.toMonoidHom
@@ -32,24 +24,9 @@ theorem isSubnormal_map_conj {H K : Subgroup G} (h : IsSubnormal H K) (g : G) :
     IsSubnormal (H.map (MulAut.conj g).toMonoidHom) (K.map (MulAut.conj g).toMonoidHom) :=
   isSubnormal_map_mulEquiv (MulAut.conj g) h
 
-theorem isSubnormal_inf {H K : Subgroup G} (h : IsSubnormal H K) (L : Subgroup G) :
-    IsSubnormal (H ⊓ L) (K ⊓ L) :=
-  h.inf L
-
 end Subnormal
 
 section Quaternion
-
-theorem exists_pow_orderOf_eq_two {P : Type*} [Group P] (hP : IsPGroup 2 P) {x : P} (hx : x ≠ 1) :
-    ∃ n : ℕ, orderOf (x ^ n) = 2 := by
-  obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.mp hP x
-  cases j with
-  | zero => exact absurd (orderOf_eq_one_iff.mp (by simpa using hj)) hx
-  | succ j =>
-    refine ⟨2 ^ j, ?_⟩
-    rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero)
-      (by rw [hj]; exact pow_dvd_pow 2 (Nat.le_succ j)), hj, pow_succ]
-    simp
 
 theorem exists_mem_orderOf_eq_two_of_isPGroup {P : Type*} [Group P] (hP : IsPGroup 2 P)
     {H : Subgroup P} (hH : H ≠ ⊥) : ∃ x ∈ H, orderOf x = 2 := by
@@ -116,19 +93,14 @@ theorem quaternionGroup_orderOf_eq_two_iff (m : ℕ) [NeZero m] (q : QuaternionG
     · rintro rfl
       rw [ZMod.val_natCast, Nat.mod_eq_of_lt hm_lt]
 
-theorem isPGroup_two_quaternionGroup_two_pow (k : ℕ) : IsPGroup 2 (QuaternionGroup (2 ^ k)) := by
-  refine IsPGroup.of_card (n := k + 2) ?_
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-  ring
-
 theorem quaternionGroup_a_mem_of_ne_bot (k : ℕ) {H : Subgroup (QuaternionGroup (2 ^ k))}
     (hH : H ≠ ⊥) : QuaternionGroup.a ((2 ^ k : ℕ) : ZMod (2 * 2 ^ k)) ∈ H :=
-  mem_of_isPGroup_of_unique_involution (isPGroup_two_quaternionGroup_two_pow k)
+  mem_of_isPGroup_of_unique_involution (quaternion_power_two_isPGroup k)
     (fun _ hx => (quaternionGroup_orderOf_eq_two_iff _ _).mp hx) hH
 
 theorem isPGroup_two_of_mulEquiv_quaternionGroup {P : Type*} [Group P] {k : ℕ}
     (e : P ≃* QuaternionGroup (2 ^ k)) : IsPGroup 2 P :=
-  (isPGroup_two_quaternionGroup_two_pow k).of_equiv e.symm
+  (quaternion_power_two_isPGroup k).of_equiv e.symm
 
 theorem exists_unique_involution_of_mulEquiv_quaternionGroup {P : Type*} [Group P] {k : ℕ}
     (e : P ≃* QuaternionGroup (2 ^ k)) :
@@ -219,19 +191,6 @@ section TightlyEmbedded
 
 variable {G : Type*} [Group G]
 
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa using MulEquiv.orderOf_eq (MulAut.conj g) x
-
-theorem mem_map_conj_iff {J : Subgroup G} {g x : G} :
-    x ∈ J.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ J := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem map_conj_eq_iff_mem_normalizer {J : Subgroup G} {g : G} :
-    J.map (MulAut.conj g).toMonoidHom = J ↔ g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq, ← SetLike.coe_set_eq, Subgroup.coe_map]
-  rfl
-
 theorem map_conj_eq_map_conj_iff {J : Subgroup G} {g h : G} :
     J.map (MulAut.conj g).toMonoidHom = J.map (MulAut.conj h).toMonoidHom ↔
       h⁻¹ * g ∈ Subgroup.normalizer (J : Set G) := by
@@ -248,27 +207,11 @@ theorem map_conj_eq_map_conj_iff {J : Subgroup G} {g h : G} :
   rw [← hinj.eq_iff, key, key, inv_mul_cancel,
     map_conj_eq_iff_mem_normalizer.mpr (Subgroup.one_mem _)]
 
-theorem map_conj_centralizer_singleton (g z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * z * g⁻¹} : Set G) := by
-  ext x
-  rw [mem_map_conj_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    calc g * z * g⁻¹ * x = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by group
-      _ = g * (g⁻¹ * x * g * z) * g⁻¹ := by rw [h]
-      _ = x * (g * z * g⁻¹) := by group
-  · intro h
-    calc z * (g⁻¹ * x * g) = g⁻¹ * (g * z * g⁻¹ * x) * g := by group
-      _ = g⁻¹ * (x * (g * z * g⁻¹)) * g := by rw [h]
-      _ = g⁻¹ * x * g * z := by group
-
 theorem isSubnormal_map_conj_centralizer {J : Subgroup G} {z : G}
     (h : IsSubnormal J (Subgroup.centralizer ({z} : Set G))) (g : G) :
     IsSubnormal (J.map (MulAut.conj g).toMonoidHom)
       (Subgroup.centralizer ({g * z * g⁻¹} : Set G)) := by
-  rw [← map_conj_centralizer_singleton]
+  rw [← map_conj_cen]
   exact isSubnormal_map_conj h g
 
 variable {J : Subgroup G} {z : G}
@@ -282,15 +225,15 @@ theorem normalizer_le_centralizer_of_unique_involution (hzJ : z ∈ J) (hz : ord
   rw [Set.mem_singleton_iff] at hw
   rw [hw]
   have hmem : c * z * c⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hc z).mp hzJ
-  have h := hU _ hmem (by rw [orderOf_conj_eq, hz])
+  have h := hU _ hmem (by rw [Monster.GMS.orderOf_conj_aux, hz])
   rw [mul_inv_eq_iff_eq_mul] at h
   exact h.symm
 
 theorem eq_conj_of_mem_map_conj_of_unique_involution
     (hU : ∀ t ∈ J, orderOf t = 2 → t = z) {g t : G}
     (htg : t ∈ J.map (MulAut.conj g).toMonoidHom) (ht : orderOf t = 2) : t = g * z * g⁻¹ := by
-  have h := hU _ (mem_map_conj_iff.mp htg)
-    (by simpa using (orderOf_conj_eq g⁻¹ t).trans ht)
+  have h := hU _ (CGT.Foote81L6.TStruct.mem_map_conj.mp htg)
+    (by simpa using (Monster.GMS.orderOf_conj_aux g⁻¹ t).trans ht)
   rw [← h]
   group
 
@@ -303,7 +246,7 @@ theorem tightlyEmbedded_iff_centralizer_le_normalizer_of_unique_involution [Fini
     by_contra hcN
     have hcz : z * c = c * z := Subgroup.mem_centralizer_iff.mp hc z rfl
     have hzmem : z ∈ J ⊓ J.map (MulAut.conj c).toMonoidHom := by
-      refine ⟨hzJ, mem_map_conj_iff.mpr ?_⟩
+      refine ⟨hzJ, CGT.Foote81L6.TStruct.mem_map_conj.mpr ?_⟩
       rwa [mul_assoc, hcz, inv_mul_cancel_left]
     have h2 : 2 ∣ Nat.card (J ⊓ J.map (MulAut.conj c).toMonoidHom : Subgroup G) := by
       have := Subgroup.orderOf_dvd_natCard _ hzmem

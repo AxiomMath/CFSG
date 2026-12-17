@@ -84,22 +84,16 @@ theorem orderOf_w0 : orderOf (w0 K) = 2 := by
     · have := congrFun (congrFun h (Sum.inl 0)) (Sum.inl 0)
       simp [formJ] at this
 
-theorem isInvolution_of_orderOf {G : Type*} [Group G] {x : G} (h : orderOf x = 2) :
-    BenderSuzuki.PFAppendixIII.IsInvolution x := by
-  refine ⟨fun h1 => ?_, by rw [← h, pow_orderOf_eq_one]⟩
-  rw [h1, orderOf_one] at h
-  norm_num at h
-
 theorem exists_conj_w0 [Finite K] (hpp : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card K))
     {w : StatedProj (StatedSp 2 K)} (hw : w ∈ Lsub K) (hord : orderOf w = 2) :
     ∃ l ∈ Lsub K, l * w0 K * l⁻¹ = w := by
   set x := (LEquiv K).symm ⟨w0 K, w0_mem_Lsub⟩
   set y := (LEquiv K).symm ⟨w, hw⟩
   have hx : BenderSuzuki.PFAppendixIII.IsInvolution x := by
-    apply isInvolution_of_orderOf
+    apply AschbacherStrongEmbedding.isInvolution_of_orderOf
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, orderOf_w0]
   have hy : BenderSuzuki.PFAppendixIII.IsInvolution y := by
-    apply isInvolution_of_orderOf
+    apply AschbacherStrongEmbedding.isInvolution_of_orderOf
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hord]
   obtain ⟨g, hg⟩ :=
     CFSG.GorensteinWalter.psl2_involutions_conjugate_of_odd_prime_power K hpp x y hx hy
@@ -111,8 +105,8 @@ theorem exists_involution_conj_u2 [Finite K] (hodd : Odd (Nat.card K))
     (hpp : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card K))
     {w : StatedProj (StatedSp 2 K)} (hw : w ∈ Lsub K) (hord : orderOf w = 2) :
     ∃ r : StatedProj (StatedSp 2 K), r * r = 1 ∧ r⁻¹ * u2 K * r = w := by
-  have h2 := two_ne_zero_of_odd_card hodd
-  obtain ⟨x, y, hxy⟩ := exists_sq_add_sq_eq h2 (-1)
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
+  obtain ⟨x, y, hxy⟩ := GH74.GLS.Stage2.Final.ModelBlock.exists_sq_add_sq h2 (-1)
   set R := Rsp h2 hxy with hR
   set r₀ := (proj 2 K R)⁻¹ with hr₀def
   have hr₀ : r₀ * r₀ = 1 := by

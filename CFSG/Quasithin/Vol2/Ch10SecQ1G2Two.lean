@@ -17,7 +17,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.Fischer.Pairs
@@ -29,7 +28,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -55,9 +53,10 @@ public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -104,7 +103,7 @@ theorem factG2TwoNormal_holds :
     rw [MonoidHom.range_comp, Subgroup.range_subtype, commutator_def, commutator_def,
       Subgroup.map_commutator, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hπ]
   have : Group.IsPerfect ↥N := hNq.1
-  have hN0 := ne_bot_of_isQuasisimple hNq
+  have hN0 := S152V.ne_bot_of_quasisimple hNq
   rcases hDs.eq_bot_or_eq_top_of_normal ρ.ker with hk | hk
   · have hinj : Function.Injective ρ := (MonoidHom.ker_eq_bot_iff ρ).mp hk
     let eρ : ↥(commutator ↥(quasithinG2 K)) ≃* ↥(commutator H) :=
@@ -124,3 +123,40 @@ theorem factG2TwoNormal_holds :
       _ = commutator H := (commutator_def H).symm
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.S153L
+open CFSG.Quasithin.Vol2.Ch10.SecA
+open CFSG.Quasithin.Vol2.Ch10.SecA.C10P01
+
+public theorem ksb_equiv_g2derived
+    {Y : Type} [Group Y] (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Finite K]
+    (hK : Nat.card K = 2) (N : Subgroup ↥(CFSG.Open.quasithinG2 K)) [N.Normal]
+    (e : Y ≃* ↥N) :
+    Nonempty (Y ≃* ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆) := by
+  have hs : IsSimpleGroup ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ :=
+    CFSG.Quasithin.H13.isSimpleGroup_g2Two_commutator hK
+  have hD : (commutator ↥(CFSG.Open.quasithinG2 K)).map (CFSG.Open.quasithinG2 K).subtype =
+      ⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ := by
+    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  let eD : ↥(commutator ↥(CFSG.Open.quasithinG2 K)) ≃*
+      ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ :=
+    ((commutator ↥(CFSG.Open.quasithinG2 K)).equivMapOfInjective
+      (CFSG.Open.quasithinG2 K).subtype (CFSG.Open.quasithinG2 K).subtype_injective).trans
+      (MulEquiv.subgroupCongr hD)
+  have hDs : IsSimpleGroup ↥(commutator ↥(CFSG.Open.quasithinG2 K)) := eD.isSimpleGroup
+  have hYp : Group.IsPerfect Y := hY.1
+  have : Group.IsPerfect ↥N := Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
+  have hY1 : Nontrivial Y := CFSG.LocalCores.isQuasisimple_nontrivial hY
+  have hN0 : N ≠ ⊥ := by
+    rintro rfl
+    obtain ⟨y, hy⟩ := exists_ne (1 : Y)
+    apply hy
+    have h1 : ((e y : ↥(⊥ : Subgroup ↥(CFSG.Open.quasithinG2 K))) :
+        ↥(CFSG.Open.quasithinG2 K)) = 1 := Subgroup.mem_bot.1 (e y).2
+    exact e.injective (Subtype.ext (by rw [h1]; simp))
+  have heq : N = commutator ↥(CFSG.Open.quasithinG2 K) := eq_commutator_of_isPerfect N hN0 hDs
+  exact ⟨(e.trans (MulEquiv.subgroupCongr heq)).trans eD⟩
+
+end CFSG.Quasithin.S153L

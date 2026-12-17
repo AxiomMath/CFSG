@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigSig
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,15 +66,6 @@ theorem kOK_of_sig {Tt c0 k0 : Table} {T c k : Equiv.Perm (Fin 820)} (hT : Rep 8
   simp only [kOK, Bool.and_eq_true]
   refine ⟨⟨⟨hinv, (commTT_iff hk hcp).2 hkcp⟩, (commTT_iff hk hkp).2 hkkp⟩, ?_⟩
   exact (tblEq_idT_iff hn hconj).2 (by rw [hkc, inv_mul_cancel])
-
-theorem card_eq_length_of_list {M : Type*} [Group M] {H : Subgroup M} {L : List M}
-    (hL : ∀ x, x ∈ H ↔ x ∈ L) (hnd : L.Nodup) : Nat.card ↥H = L.length := by
-  classical
-  have hset : (H : Set M) = ↑L.toFinset := by
-    ext x
-    simp [hL x]
-  have : Nat.card ↥H = (H : Set M).ncard := Nat.card_coe_set_eq _
-  rw [this, hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd]
 
 theorem cent5_spec {G : Subgroup (Equiv.Perm (Fin 820))} {E : Array Table}
     {y c c' k k' : Equiv.Perm (Fin 820)} {c0 cp0 k0 kp0 : Table}

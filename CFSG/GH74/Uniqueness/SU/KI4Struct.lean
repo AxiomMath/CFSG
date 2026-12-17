@@ -17,9 +17,6 @@ structure Setup (Y : Type) [Group Y] [Finite Y] : Prop where
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem openLayer_eq_layer (G : Type*) [Group G] : goldschmidtLayer G = CFSG.layer G :=
-  CFSG.Adapters.goldschmidtLayer_eq_foundations G
-
 omit [Finite Y] in
 theorem pPrimeCore_two_eq_bot (h : CFSG.oddCore Y = ⊥) : CFSG.pPrimeCore 2 Y = ⊥ := by
   rw [eq_bot_iff, ← h]
@@ -29,11 +26,6 @@ theorem fitting_eq_openPCore (h : CFSG.oddCore Y = ⊥) :
     fittingSubgroup Y = CFSG.Open.pCore 2 Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CFSG.Fitting_eq_pcore Y 2 (pPrimeCore_two_eq_bot h)]
-
-omit [Finite Y] in
-theorem openPCore_le_sylow (S : Sylow 2 Y) : CFSG.Open.pCore 2 Y ≤ (S : Subgroup Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.Glauberman.pCore_le_sylow S
 
 theorem exists_proj_of_sup_centralizer_eq_top {G : Type*} [Group G] (K : Subgroup G)
     (hK : K ⊔ Subgroup.centralizer (K : Set G) = ⊤) :
@@ -105,7 +97,7 @@ theorem exists_proj_of_sup_centralizer_eq_top {G : Type*} [Group G] (K : Subgrou
 
 theorem Setup.pCore_comm (h : Setup Y) {q e : Y} (hq : q ∈ CFSG.Open.pCore 2 Y)
     (he : e ∈ goldschmidtLayer Y) : q * e = e * q := by
-  rw [openLayer_eq_layer] at he
+  rw [Adapters.goldschmidtLayer_eq_foundations] at he
   have hqF : q ∈ fittingSubgroup Y := by rw [fitting_eq_openPCore h.odd]; exact hq
   have hcomm : ⁅q, e⁆ ∈ ⁅fittingSubgroup Y, layer Y⁆ :=
     Subgroup.commutator_mem_commutator hqF he
@@ -116,13 +108,13 @@ theorem Setup.pCore_comm (h : Setup Y) {q e : Y} (hq : q ∈ CFSG.Open.pCore 2 Y
 
 theorem Setup.center_layer_le (h : Setup Y) {z : Y} (hz : z ∈ goldschmidtLayer Y)
     (hc : ∀ e ∈ goldschmidtLayer Y, z * e = e * z) : z ∈ CFSG.Open.pCore 2 Y := by
-  rw [openLayer_eq_layer] at hz hc
+  rw [Adapters.goldschmidtLayer_eq_foundations] at hz hc
   have hzc : (⟨z, hz⟩ : layer Y) ∈ Subgroup.center (layer Y) := by
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hc g g.2).symm
   have hF : z ∈ fittingSubgroup Y :=
-    CFSG.ComponentClassification.UnbalancedLayer.center_layer_le_fittingSubgroup
+    WholeGroup.center_layer_le_fittingSubgroup
       (Subgroup.mem_map_of_mem _ hzc)
   rwa [fitting_eq_openPCore h.odd] at hF
 
@@ -132,13 +124,13 @@ theorem Setup.pCore_le_centralizer (h : Setup Y) {K : Subgroup Y} (hK : CFSG.IsC
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
   have hkE : k ∈ goldschmidtLayer Y := by
-    rw [openLayer_eq_layer]; exact CFSG.LocalCores.component_le_layer hK hk
+    rw [Adapters.goldschmidtLayer_eq_foundations]; exact CFSG.LocalCores.component_le_layer hK hk
   exact (h.pCore_comm hq hkE).symm
 
 theorem Setup.sup_centralizer_eq_top (h : Setup Y) {K : Subgroup Y} (hK : CFSG.IsComponent K) :
     K ⊔ Subgroup.centralizer (K : Set Y) = ⊤ := by
   have hE : goldschmidtLayer Y ≤ K ⊔ Subgroup.centralizer (K : Set Y) := by
-    rw [openLayer_eq_layer]
+    rw [Adapters.goldschmidtLayer_eq_foundations]
     refine sSup_le fun K₂ hK₂ => ?_
     rcases CFSG.LocalCores.distinct_components_commute hK₂ hK with rfl | hne
     · exact le_sup_left
@@ -186,7 +178,7 @@ theorem Setup.center_le_sylow (h : Setup Y) {K : Subgroup Y} (hK : CFSG.IsCompon
     (S : Sylow 2 Y) {z : Y} (hzK : z ∈ K) (hz : ∀ k ∈ K, z * k = k * z) :
     z ∈ (S : Subgroup Y) := by
   have hzE : z ∈ goldschmidtLayer Y := by
-    rw [openLayer_eq_layer]; exact CFSG.LocalCores.component_le_layer hK hzK
+    rw [Adapters.goldschmidtLayer_eq_foundations]; exact CFSG.LocalCores.component_le_layer hK hzK
   have hle : CFSG.layer Y ≤ Subgroup.centralizer ({z} : Set Y) := by
     refine sSup_le fun K₂ hK₂ => ?_
     rcases CFSG.LocalCores.distinct_components_commute hK₂ hK with rfl | hne
@@ -199,8 +191,8 @@ theorem Setup.center_le_sylow (h : Setup Y) {K : Subgroup Y} (hK : CFSG.IsCompon
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hne hx)) z hzK).symm
   have hc : ∀ e ∈ goldschmidtLayer Y, z * e = e * z := by
     intro e he
-    rw [openLayer_eq_layer] at he
+    rw [Adapters.goldschmidtLayer_eq_foundations] at he
     exact (Subgroup.mem_centralizer_singleton_iff.1 (hle he)).symm
-  exact openPCore_le_sylow S (h.center_layer_le hzE hc)
+  exact ProperTwoGeneratedCore.Lemma37.QuasisimpleCore.BaseConfig.twoCore_le_sylow S (h.center_layer_le hzE hc)
 
 end CFSG.GH74.Uniqueness.SU.K.R4

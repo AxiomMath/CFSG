@@ -13,38 +13,6 @@ variable {X : Type} [Group X] [Finite X] {M : Subgroup X}
   {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}
   {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} {t s : X} {H Q : Subgroup X}
 
-private theorem isPGroup_zpowers_t' (Z : Ctx M θ ρ t s H Q) : IsPGroup 2 (zpowers t) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact Z.ht2) Z.ht1
-  exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h2, pow_one])
-
-private theorem rhoX_eq_one_of_mem_zpowers' (Z : Ctx M θ ρ t s H Q) {g : X}
-    (hg : g ∈ zpowers t) : rhoX ρ g = 1 := by
-  have hk : (⟨t, Z.t_mem_N⟩ : ↥(normalizer (M : Set X))) ∈ ρ.ker := by
-    rw [MonoidHom.mem_ker, ← rhoX_of_mem Z.t_mem_N]
-    exact Z.rho_t
-  have h1 : zpowers t ≤ ρ.ker.map (normalizer (M : Set X)).subtype :=
-    zpowers_le.mpr ⟨_, hk, rfl⟩
-  obtain ⟨k, hk', hkg⟩ := h1 hg
-  have hkg' : (k : X) = g := hkg
-  subst hkg'
-  rw [rhoX_of_mem k.2]
-  exact MonoidHom.mem_ker.mp hk'
-
-private theorem exists_lift_even (Z : Ctx M θ ρ t s H Q) (π : Perm (Fin 9))
-    (hπ : π ∈ alternatingGroup (Fin 9)) :
-    ∃ c ∈ M, c ∈ centralizer ({t} : Set X) ∧ rhoX ρ c = π := by
-  have hBN : zpowers t ≤ normalizer (M : Set X) := zpowers_le.mpr Z.t_mem_N
-  obtain ⟨x, hxC, hxθ⟩ := Z.hρ.exists_lift_of_isPGroup (b := ⟨π, hπ⟩) hBN
-    (isPGroup_zpowers_t' Z)
-    (fun g hg => by
-      have h1 : ρ ⟨g, hBN hg⟩ = 1 := by
-        rw [← rhoX_of_mem (hBN hg)]
-        exact rhoX_eq_one_of_mem_zpowers' Z hg
-      rw [h1, mul_one, one_mul])
-  refine ⟨x, x.2, centralizer_le (Set.singleton_subset_iff.mpr (mem_zpowers t)) hxC, ?_⟩
-  rw [rhoX_of_mem (le_normalizer x.2), Z.hρ.apply_of_mem (by norm_num) x, hxθ]
-
 private theorem C_le_normalizer_N0 (Z : Ctx M θ ρ t s H Q) {c : X}
     (hc : c ∈ centralizer ({t} : Set X)) : c ∈ normalizer (N0 M t : Set X) := by
   refine mem_normalizer_iff.mpr fun n => ⟨fun hn => Z.N0_conj hc hn, fun h => ?_⟩
@@ -127,7 +95,7 @@ private theorem ratio_mem_N0 (α : Perm (Fin 4)) {y : X} (hyM : y ∈ M)
 theorem exists_symm (α : Perm (Fin 4)) :
     ∃ c ∈ centralizer ({t} : Set X), c * t * c⁻¹ = t ∧
       ∀ i, c * aF s w₀ w₁ x i * c⁻¹ = aF s w₀ w₁ x (α i) := by
-  obtain ⟨y, hyM, hyC, hyρ⟩ := exists_lift_even Z (hat α) (hat_mem_alt α)
+  obtain ⟨y, hyM, hyC, hyρ⟩ := Ctx.exists_rho_even Z (hat α) (hat_mem_alt α)
   set A : Subgroup X := Subgroup.closure (Set.range (aF s w₀ w₁ x)) with hA
   have hAC : A ≤ centralizer ({t} : Set X) := by
     rw [hA, Subgroup.closure_le]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDCfg
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCFin
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +26,7 @@ variable {S T M₀ : Subgroup G} {x : G} (m : GMate S T M₀ x)
 
 omit [Finite G] in
 include m in
-theorem xN : x ∈ Subgroup.normalizer (S : Set G) := normalizer_of_relIndex_two m.hSM m.h2 m.hx
+theorem xN : x ∈ Subgroup.normalizer (S : Set G) := le_normalizer_of_relIndex_two m.hSM m.h2 m.hx
 
 omit [Finite G] in
 include m in

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -154,7 +155,7 @@ theorem frob_mem_U_iff (hS : RootAxisStructure U A s d coord vec) {Fr : MulAut G
   constructor
   · intro hx
     obtain ⟨y, hy⟩ := hS.coord_surj (Fr x) hx
-    obtain ⟨z, hz⟩ := exists_sq_eq y
+    obtain ⟨z, hz⟩ := exists_sq_K y
     have h1 : Fr x = Fr (coord z) := by rw [hF, hz, hy]
     rw [Fr.injective h1]
     exact hS.coord_mem z
@@ -198,12 +199,6 @@ theorem inv_s_mul_mem (hS : RootAxisStructure U A s d coord vec) {a : G} (ha : a
   have h2 : (s Y)⁻¹ * (a * s Y * a⁻¹) = ((s Y)⁻¹ * a * (s Y)⁻¹⁻¹) * a⁻¹ := by group
   rw [h2]
   exact mul_mem h1 (inv_mem ha)
-
-omit [CharP K 2] [Finite K] in
-theorem d_mem_N (hS : RootAxisStructure U A s d coord vec) (l : Kˣ) :
-    d l ∈ Subgroup.normalizer (U : Set G) := by
-  have := hS.ds_mem_N l 1
-  rwa [map_one, mul_one] at this
 
 omit [CharP K 2] [Finite K] in
 theorem key_mem (hS : RootAxisStructure U A s d coord vec) {a : G} (ha : a ∈ A) (l : Kˣ) {y : G}

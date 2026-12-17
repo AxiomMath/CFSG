@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddCentralSylow
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylowContainment
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ theorem invariant_two_subgroup_extends
       t ∈ Subgroup.normalizer (((P : Subgroup B).map B.subtype : Subgroup K) : Set K) := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htwo : IsPGroup 2 (X ⊔ Subgroup.zpowers t : Subgroup K) :=
-    hX.to_sup_of_normal_left' (involution_cyclic_actor_is_two_group t ht)
+    hX.to_sup_of_normal_left' (zpowers_involution_pgroup t ht)
       (Subgroup.zpowers_le.mpr hXnorm)
   obtain ⟨R, hR⟩ := htwo.exists_le_sylow
   have htR : t ∈ (R : Subgroup K) := hR
@@ -86,7 +87,7 @@ theorem invariant_odd_subgroup_extends
   obtain ⟨R, hXR, hRnorm⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_containing_normalized_pSubgroup
       2 Nat.prime_two p hp (Subgroup.zpowers t) Y X
-      (involution_cyclic_actor_is_two_group t ht) hYodd.not_two_dvd_nat
+      (zpowers_involution_pgroup t ht) hYodd.not_two_dvd_nat
       hYnorm hXY hX (Subgroup.zpowers_le.mpr hXnorm)
   have hindex : ¬ p ∣ Y.relIndex B :=
     sylow_overgroup_relIndex_prime_to p hp B Y P₀ le_sup_left

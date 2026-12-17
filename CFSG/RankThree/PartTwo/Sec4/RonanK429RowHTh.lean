@@ -54,16 +54,11 @@ theorem good429_th_ZU :
     good429_of_card (B := 57) RonanK432.th_card_centralizer_U (by norm_num) (by decide)⟩
   exact CFSG.HardMathSupport.Dickson.I271.card_centralizer_zJ_dvd
 
-theorem th_reps_pow_three : thS ^ 3 = 1 ∧ thZ ^ 3 = 1 ∧ thU ^ 3 = 1 := by
-  obtain ⟨hs, hz, hu⟩ := CFSG.HardMathSupport.Dickson.I271.th_orderOf
-  exact ⟨by rw [← hs]; exact pow_orderOf_eq_one _, by rw [← hz]; exact pow_orderOf_eq_one _,
-    by rw [← hu]; exact pow_orderOf_eq_one _⟩
-
 theorem good429_th (x : ↥J) (hx : orderOf x = 3) :
     Good429 (Subgroup.centralizer ({x} : Set ↥J)) := by
   have : Finite ↥J := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.finite_J
   obtain ⟨k, c, hc, e, he, rfl⟩ := th_census x hx
-  obtain ⟨hs3, hz3, hu3⟩ := th_reps_pow_three
+  obtain ⟨hs3, hz3, hu3⟩ := HardMathSupport.Dickson.I271.th_orders
   have key : ∀ y : ↥J, y ^ 3 = 1 → Good429 (Subgroup.centralizer ({y} : Set ↥J)) →
       Good429 (Subgroup.centralizer ({k * y ^ e * k⁻¹} : Set ↥J)) := fun y hy h => by
     refine Good429.of_isConj (isConj_iff.mpr ⟨k, rfl⟩) ?_
@@ -87,7 +82,7 @@ theorem noCfgS429_th :
     @forall_good429_of_mulEquiv Blueprint.NativeSporadic.Th ↥J Units.instGroup _ thEquivJ
       good429_th
   exact noCfgS429_of_model (G' := Blueprint.NativeSporadic.Th) e
-    (center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout) hnat
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout) hnat
 
 theorem rowSOf429_th :
     RowSOf429 (Spor .Th) :=

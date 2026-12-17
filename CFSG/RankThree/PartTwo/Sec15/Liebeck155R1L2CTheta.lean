@@ -22,44 +22,6 @@ section Tau
 variable {Q : ∀ (X : Type) [Group X], Prop} {P : ∀ (Y : Type) [Group Y], Prop}
   {A : Subgroup G} {c : G} {L X K Y M T P' : Subgroup G} {Yc : Subgroup (Res1Q A L)} {z : G}
 
-omit [Finite G] in
-private theorem res1CT_conj_mem_centralizer {W : Subgroup G} {m x : G}
-    (hm : m ∈ Subgroup.normalizer (W : Set G)) (hx : x ∈ Subgroup.centralizer (W : Set G)) :
-    m * x * m⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have hm' : m⁻¹ * a * m ∈ W := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hm) a).mp ha
-    simpa using this
-  have h := Subgroup.mem_centralizer_iff.mp hx _ hm'
-  calc a * (m * x * m⁻¹) = m * ((m⁻¹ * a * m) * x) * m⁻¹ := by group
-    _ = m * (x * (m⁻¹ * a * m)) * m⁻¹ := by rw [h]
-    _ = (m * x * m⁻¹) * a := by group
-
-omit [Finite G] in
-private theorem res1CT_le_res1C {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    (L : Subgroup G) : A ≤ Res1C A L := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact congrArg Subtype.val (hA.1.is_comm.comm ⟨b, (Subgroup.mem_inf.mp hb).1⟩ ⟨a, ha⟩)
-
-omit [Finite G] in
-private theorem res1CT_mem_centralizerSection {c : G} {K M' : Subgroup G}
-    (hc : ∀ k ∈ K, c * k = k * c) (hM : M' ≤ K) : c ∈ centralizerSection K M' := by
-  have hcK : c ∈ Subgroup.centralizer (K : Set G) :=
-    Subgroup.mem_centralizer_iff.2 fun k hk => (hc k hk).symm
-  have hcM : c ∈ Subgroup.centralizer (M' : Set G) :=
-    Subgroup.mem_centralizer_iff.2 fun m hm => (hc m (hM hm)).symm
-  refine ⟨Subgroup.centralizer_le_normalizer _ hcK, Subgroup.centralizer_le_normalizer _ hcM,
-    fun k hk => ?_⟩
-  have : ⁅k, c⁆ = 1 := by
-    rw [commutatorElement_def]
-    calc k * c * k⁻¹ * c⁻¹ = (c * k) * k⁻¹ * c⁻¹ := by rw [hc k hk]
-      _ = 1 := by group
-  rw [this]
-  exact one_mem _
-
 theorem n155_le_centralizer_z_of_tau (hbot : Item145BotS14) (h1444 : Item1444 A (lB A))
     (h149 : Item149 A (lB A)) (h153 : Item153Main A (lB A)) (hn : Claim153Normal A (lB A))
     (τ : Sylow155R1.Res1Tau Q P A c L X K Y M T P' Yc z) :
@@ -72,7 +34,7 @@ theorem n155_le_centralizer_z_of_tau (hbot : Item145BotS14) (h1444 : Item1444 A 
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K hy
   have heV : y * z * y⁻¹ ∈ CFSG.Open.pCoreOf 2 K := (Subgroup.mem_normalizer_iff.mp hyV z).mp τ.z_v
   have heC : y * z * y⁻¹ ∈ Subgroup.centralizer (CFSG.Open.pCoreOf 2 K : Set G) :=
-    res1CT_conj_mem_centralizer hyV τ.z_cv
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hyV τ.z_cv
   have he2 : orderOf (y * z * y⁻¹) = 2 :=
     (orderOf_injective (MulAut.conj y).toMonoidHom (MulAut.conj y).injective z).trans τ.z_two
   have he : y * z * y⁻¹ = z := τ.eq_of_mem_center hbot h1444 h149 h153 heV heC he2
@@ -96,7 +58,7 @@ private theorem res1CT_host_inf_le_n155 (hst : StellmacherKP)
   have hVW : Sylow155R1.res1Host A X Y M ⊓ Subgroup.normalizer
       (Sec16.Proof165.stellmacherSub (CFSG.Open.pCoreOf 2 Y) : Set G) ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hHQ inf_le_left
-      (Late.le_normalizer_inf hHQ.1.2.2 ((hAR.trans hNC).trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHQ.1.2.2 ((hAR.trans hNC).trans Subgroup.le_normalizer))
   exact (le_delta hVW inf_le_right).trans (τ.endN.claim _ hCne hCR
     (Proof155Wx.stellmacherSub_subgroupOf_characteristic (CFSG.Open.pCoreOf 2 Y)))
 
@@ -167,16 +129,16 @@ theorem cTheta_le_host_of_tau (τ : Sylow155R1.Res1Tau Q P A c L X K Y M T P' Yc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAab : CFSG.Assembly.IsElemAbelian 3 A := τ.std.mem_partTwoF.1
   have hAΘ : A ≤ Subgroup.normalizer (pPrimeCoreOf 3 (Res1C A L) : Set G) :=
-    (res1CT_le_res1C hAab L).trans (le_normalizer_pPrimeCoreOf 3 _)
+    (Sylow155R1.le_res1C hAab L).trans (le_normalizer_pPrimeCoreOf 3 _)
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := Sylow155B1.le_normalizer_x τ.ctx
   have hAC : A ≤ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
     intro a ha
     refine Subgroup.mem_normalizer_fintype fun m hm => ?_
     have hm' : m ∈ Subgroup.centralizer (X : Set G) := hm
-    exact res1CT_conj_mem_centralizer (hAX ha) hm'
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hAX ha) hm'
   have hQA : A ≤ Subgroup.normalizer
       ((Subgroup.centralizer (X : Set G) ⊓ pPrimeCoreOf 3 (Res1C A L) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAC hAΘ
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAC hAΘ
   have hΘ3 : ¬ 3 ∣ Nat.card (pPrimeCoreOf 3 (Res1C A L)) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
   have hQ3 : ¬ 3 ∣ Nat.card
@@ -190,7 +152,7 @@ theorem cTheta_le_host_of_tau (τ : Sylow155R1.Res1Tau Q P A c L X K Y M T P' Yc
     exact inf_le_left.trans (Subgroup.centralizer_le_normalizer _)
   have hCsec : Subgroup.centralizer (X : Set G) ⊓ pPrimeCoreOf 3 (Res1C A L) ≤
       centralizerSection X (CFSG.Open.pCoreOf 2 X) := fun x hx =>
-    res1CT_mem_centralizerSection
+    C3.Layer1.Back.mem_centralizerSection_of_centralizes
       (fun k hk => (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).1 k hk).symm)
       (CFSG.LieType.BorelTits.pCoreOf_le 2 X)
   have hCU : Subgroup.centralizer (X : Set G) ⊓ pPrimeCoreOf 3 (Res1C A L) ≤ u155 A M X :=
@@ -211,7 +173,7 @@ theorem z_conj_cTheta_of_tau (hst : StellmacherKP) (hbot : Item145BotS14)
   have hzA : z ∈ Subgroup.centralizer (A : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun a ha =>
       Subgroup.mem_centralizer_singleton_iff.mp (τ.a_z ha)
-  have hzP : z ∈ Res1C A L := res1L2_centralizer_le_res1C A L hzA
+  have hzP : z ∈ Res1C A L := Sylow155R1.centralizer_le_res1C A L hzA
   have hzX : z ∈ Subgroup.centralizer (X : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun k hk =>
       Subgroup.mem_centralizer_singleton_iff.mp (τ.k_z (τ.ctx.le_k hk))

@@ -89,13 +89,13 @@ theorem exists_fixed_of_orderOf_eq_eleven {g : GL (Fin m) (ZMod 3)} (hg : F3.IsI
     refine Equiv.ext fun x => Subtype.ext ?_
     rw [pow_one, coe_normPerm_pow, ← h11, pow_orderOf_eq_one, F3.act_one]
     rfl
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  obtain ⟨x, hx⟩ : σ.supportᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  obtain ⟨x, hx⟩ : σ.supportFinsetᶜ.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
     rw [h0, Finset.card_empty, ← Nat.card_eq_fintype_card] at hmod
     exact hN (by rw [normCount_def]; exact Nat.modEq_zero_iff_dvd.1 hmod.symm)
-  rw [Finset.mem_compl, Equiv.Perm.notMem_support] at hx
+  rw [Finset.mem_compl, Equiv.Perm.notMem_supportFinset_iff] at hx
   exact ⟨x, x.2, congrArg Subtype.val hx⟩
 
 theorem mem_stabSub {g : GL (Fin m) (ZMod 3)} (hg : F3.IsIsom f g) {v : Fin m → ZMod 3}

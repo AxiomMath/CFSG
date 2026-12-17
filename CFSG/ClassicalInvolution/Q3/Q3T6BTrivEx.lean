@@ -24,7 +24,7 @@ theorem exists_inverted_of_act {J : Subgroup F} {t w : F} (hJ : Mem3 J t)
     ∃ κ ∈ J, κ * κ = t ∧ w * κ * w = κ⁻¹ := by
   classical
   set T : Subgroup F := Subgroup.zpowers w with hT
-  have hT2 : IsPGroup 2 T := Balance.isPGroup_zpowers_of_mul_self_eq_one hw2
+  have hT2 : IsPGroup 2 T := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hw2
   have hTN : T ≤ Subgroup.normalizer (J : Set F) := Subgroup.zpowers_le.mpr hwN
   set H : Subgroup F := J ⊔ T with hH
   have hJH : J ≤ H := le_sup_left
@@ -32,7 +32,7 @@ theorem exists_inverted_of_act {J : Subgroup F} {t w : F} (hJ : Mem3 J t)
   obtain ⟨R, hRH, hTR⟩ := Asc77.IsSylow2In.exists_ge hT2 (le_sup_right : T ≤ H)
   have hR2 : IsPGroup 2 R := hRH.2.1
   have hwR : w ∈ R := hTR (Subgroup.mem_zpowers w)
-  have hRJ : IsSylow2In (R ⊓ J) J := isSylow2In_inf_of_le_normalizer hRH hJH hHN
+  have hRJ : IsSylow2In (R ⊓ J) J := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRH hJH hHN
   obtain ⟨κ, hκ, hκ2, hκw⟩ := hJ.exists_inverted hR2 hRJ hwR hw2 hwN hnt
   have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
   refine ⟨κ, hκ.2, hκ2, ?_⟩
@@ -68,15 +68,6 @@ theorem twinProd_act_mem_inn3 {K J : Subgroup F} {t : F} (hJ : Mem3 J t)
       exact Q3T6.inn3.one_mem
   obtain ⟨n, hn, rfl⟩ := hle hp
   exact ⟨n.2, hn⟩
-
-theorem isSubnormal_of_le_of_le {K C M : Subgroup F} (h : IsSubnormal K C) (hM : M ≤ C)
-    (hKM : K ≤ M) : IsSubnormal K M := by
-  have h1 := isSubnormal_subgroupOf h M
-  rw [Subgroup.subgroupOf_eq_top.mpr hM] at h1
-  have h2 := CFSG.ComponentClassification.Components.chain_map M.subtype h1
-  rw [Subgroup.map_top, Subgroup.range_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.mpr hKM] at h2
-  exact h2
 
 theorem Mem3.le_closure_odd {K : Subgroup F} {z : F} (hK : Mem3 K z) :
     K ≤ Subgroup.closure {g : F | g ∈ K ∧ Odd (orderOf g)} :=
@@ -120,7 +111,7 @@ theorem odd_mem_normalizer_of_centralizes {K J : Subgroup F} {z t : F} (hJ : Mem
     rw [hOJ, Subgroup.mem_bot]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (hcon j hj)
   by_contra hgJ
-  have hne : conjSub g J ≠ J := fun h => hgJ (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+  have hne : conjSub g J ≠ J := fun h => hgJ (Asc77.ih8_mem_normalizer_of_conjSub_eq h)
   set P : Subgroup F := twinProd K J with hP
   set A : Subgroup F := P ⊓ Subgroup.centralizer ({z} : Set F) with hA
   obtain ⟨κ, hκJ, hκ2, hκz⟩ := exists_inverted_of_act hJ hzJ hz2 hnt
@@ -218,7 +209,7 @@ theorem odd_mem_normalizer_of_centralizes {K J : Subgroup F} {z t : F} (hJ : Mem
   rcases hmov _ hJg2 hJ2 with h | h
   ·
     have hsq : conjSub (g * g) J = J := by rw [conjSub_mul]; exact h
-    exact hgJ (AscHypOmega.mem_normalizer_of_conjSub_eq (Q3T.conjSub_eq_of_sq hodd hsq))
+    exact hgJ (Asc77.ih8_mem_normalizer_of_conjSub_eq (Q3T.conjSub_eq_of_sq hodd hsq))
   ·
     apply hne
     have h1 := congrArg (conjSub g⁻¹) h
@@ -248,7 +239,7 @@ theorem odd_mem_normalizer_of_exact {K J : Subgroup F} {z t : F} (hK : Mem3 K z)
   have hAC : A ≤ Subgroup.centralizer ({z} : Set F) := inf_le_right
   have hKC : K ≤ Subgroup.centralizer ({z} : Set F) := hK.le_centralizer
   have hsub : IsSubnormal K (K ⊔ A) :=
-    isSubnormal_of_le_of_le hK.subnormal (sup_le hKC hAC) le_sup_left
+    Q3T6X.isSubnormal_of_le_of_le' hK.subnormal (sup_le hKC hAC) le_sup_left
   have hM : ∀ m ∈ K ⊔ A, ∃ k ∈ K, ∃ a ∈ A, m = k * a := by
     intro m hm
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K A hKA] at hm

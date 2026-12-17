@@ -4,6 +4,8 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuotientKernelMonotonicity
 public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,13 +27,6 @@ theorem normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore (p : ℕ) (L 
   · intro hx
     have := conj_mem_inSubgroup_aschbacherSolvableCore (inv_mem hg) hx
     simpa [mul_assoc] using this
-
-theorem mem_normalizer_commutator {U V : Subgroup H} {g : H}
-    (hU : g ∈ Subgroup.normalizer (U : Set H)) (hV : g ∈ Subgroup.normalizer (V : Set H)) :
-    g ∈ Subgroup.normalizer ((⁅U, V⁆ : Subgroup H) : Set H) :=
-  mem_normalizer_of_map_conj_eq (by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hU,
-      map_conj_eq_of_mem_normalizer hV])
 
 theorem thetaT_le_centralizer (p : ℕ) (B : Subgroup H) :
     thetaT p B ≤ Subgroup.centralizer (B : Set H) := by
@@ -91,13 +86,13 @@ theorem section_nine_residual_to_intersection [Finite H] {p : ℕ} (hp : p.Prime
     intro g hg
     have hgθ := Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hg t) ht) ht1
     have hgC : g ∈ Subgroup.centralizer ({t} : Set H) := Subgroup.map_subtype_le _ hgθ
-    exact mem_normalizer_commutator
+    exact mem_normalizer_commutator'
       (normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore p _ (Subgroup.le_normalizer hgC))
       (Subgroup.centralizer_le_normalizer _ (thetaT_le_centralizer p B hg))
   · have hXW := hXI.trans (le_sup_right (a :=
       ⁅inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({t} : Set H)), B⁆))
     have hX2 : IsPGroup 2 (twoCoreX B) :=
-      (isPGroup_inSubgroup_pCore 2 _).to_le fun x hx => (mem_twoCoreX_iff.mp hx) t ht ht1
+      (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le fun x hx => (mem_twoCoreX_iff.mp hx) t ht ht1
     refine le_trans ?_ hres
     unfold CFSG.Quasithin.twoPrimeResidual
     exact le_iInf₂ fun N hN => le_of_isPGroup_two_of_odd_relIndex hX2 hXW hN.1 hN.2.1 hN.2.2

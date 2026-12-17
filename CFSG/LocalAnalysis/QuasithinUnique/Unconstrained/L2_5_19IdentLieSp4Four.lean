@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentA8
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISpSocle
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -73,8 +75,8 @@ theorem tabIdentFor_sp4Four :
     set C := X ⊓ Subgroup.centralizer ({t} : Set G) with hCdef
     set R := CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf C with hRdef
     have hKR : K ≤ R := le_perfectResidualOf hs.perfect_K hs.comp.1
-    have hRC : R ≤ C := perfectResidualOf_le C
-    have hRperf : ⁅R, R⁆ = R := perfectResidualOf_perfect C
+    have hRC : R ≤ C := OddStandard.Seitz77.prOf_le C
+    have hRperf : ⁅R, R⁆ = R := OddStandard.Seitz77.prOf_perfect C
     have hR720 : Nat.card ↥R ≤ 720 := by
       rw [← hC720]
       exact Subgroup.card_le_of_le hRC

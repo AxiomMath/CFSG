@@ -30,7 +30,7 @@ theorem k329kc3_spBlockFacts_of_spPaired {r : ℕ} {K : Type} [Field K] {ℓ f p
       rw [hP.card_field]
       omega
     have : Finite (AdjoinRoot (h : K[X])) := Nat.finite_of_card_ne_zero (by omega)
-    exact exists_finset_card_four_of_card hcard
+    exact exists_finset_card_four_of_le hcard
 
 theorem k329kc3_spBlockFacts_of_spSelfDual {r : ℕ} {K : Type} [Field K] {ℓ f p : ℕ}
     (hq : 4 ≤ ℓ ^ f) {x : StatedSp r K} {h : primaryFactors (spEnd x)}

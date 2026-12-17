@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Lin5
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryAllDimensions
 import CFSG.LocalAnalysis.ComponentClassification.OddSelectorOrthogonal
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCOmTools
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -187,7 +188,7 @@ section Symplectic
   (Matrix.toBilin' J).compl₁₂ U.subtype U.subtype
 
 theorem isomU_toBilin'_eq (J : Matrix ι ι K) (U : Submodule K (ι → K)) :
-    isomU (Matrix.toBilin' J) U = LinearMap.BilinForm.isometryGroup (resBilin J U) := by
+    isomU (Matrix.toBilin' J) U = LinearMap.isometryGroup (resBilin J U) := by
   ext g
   rw [mem_isomU, CatalogueBAlternatingIsometry.mem_isometryGroup_iff]
   rfl
@@ -350,7 +351,7 @@ theorem dvd_card_blkI_polarBilin [Finite K] (hodd : Odd (Nat.card K))
       y ∈ ⁅isomU (QuadraticMap.polarBilin Q) U, isomU (QuadraticMap.polarBilin Q) U⁆ := by
     intro y hy hyp
     rw [hO] at hy ⊢
-    exact HarrisLit.L33.OC.mem_omega_of_odd (CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd)
+    exact HarrisLit.L33.OC.mem_omega_of_odd (char_ne_two_of_odd_card hodd)
       (polarBilin_comp_nondegenerate Q hnd) hy (hyp ▸ hp.odd_of_ne_two hp2)
   exact dvd_card_blkI_of_mem hUW horth (key _ (blkSubEquiv hUW horth ⟨x, hx⟩).2 hyp) hyp
 

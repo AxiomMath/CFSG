@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81KInvolRed
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
+import CFSG.Shared.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
 
 public section
 
@@ -96,16 +98,16 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 variable (K) in
 noncomputable def psiLev : ↥(rootSpan .E7 K (perpRoots .E7)) →* Gp K :=
-  (e7Psi K).comp (Subgroup.inclusion (rootSpan_le_adjointGroup' (perpRoots .E7)))
+  (e7Psi K).comp (Subgroup.inclusion (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint (perpRoots .E7)))
 
 theorem psiLev_mem_LamG (x : ↥(rootSpan .E7 K (perpRoots .E7))) : psiLev K x ∈ LamG K := by
   rw [← psiD_range]
-  exact ⟨⟨(Subgroup.inclusion (rootSpan_le_adjointGroup' (perpRoots .E7)) x),
+  exact ⟨⟨(Subgroup.inclusion (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint (perpRoots .E7)) x),
     Subgroup.mem_subgroupOf.2 x.2⟩, rfl⟩
 
 theorem psiLev_pinnedX {σ : Rt} (hσ : σ ∈ perpRoots .E7) (c : K) :
     psiLev K ⟨pinnedX .E7 K σ c, pinnedX_mem_rootSpan hσ c⟩ = e7Data_valid.xm K σ c :=
-  e7Psi_pinnedElt' hσ.1 c
+  GF2Type.SmithTypeE.E8.e7Psi_pinnedElt hσ.1 c
 
 theorem psiLev_list_prod (L : List Rt) (hL : ∀ σ ∈ L, σ ∈ perpRoots .E7) (c : Rt → K) :
     psiLev K ⟨(L.map fun σ => pinnedX .E7 K σ (c σ)).prod,
@@ -223,7 +225,7 @@ theorem exists_levi_torus_conj_frame_prod {F : List Rt} (hF : ∀ σ ∈ F, σ �
         hfix' γ hγ (fun σ' h => hγF σ' (List.mem_cons_of_mem _ h)) e,
         hfixA γ hγ (hγF σ List.mem_cons_self) e]
     · have hσ' : ∀ σ' ∈ F, iform σ' σ = 0 := fun σ' h => by rw [iform_comm]; exact hσF σ' h
-      have h2 : iform σ σ = 2 := classD4_iform_self (Or.inr (Or.inr (Or.inl rfl))) hσ
+      have h2 : iform σ σ = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inr (Or.inl rfl))) hσ
       rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons,
         show A * h' * (pinnedX .E7 K σ (c σ) * (F.map fun σ => pinnedX .E7 K σ (c σ)).prod) *
             (A * h')⁻¹ = A * (h' * pinnedX .E7 K σ (c σ) * h'⁻¹) * A⁻¹ *

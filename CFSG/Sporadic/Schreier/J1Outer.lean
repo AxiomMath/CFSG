@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.J1Counts
 public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.Mathieu.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem outer_j1P_card_le :
     Nat.card (Outer j1P) ≤ 1 := by
   obtain ⟨ha, hb, hab, hc, -, -, hT⟩ := at_j1_image_pair_count
   refine outer_card_le_of_counts isSimpleGroup_j1P
-    (CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl j1A1_mem j1A2_mem) (a := j1a) (b := j1b)
+    (closure_pair_top rfl j1A1_mem j1A2_mem) (a := j1a) (b := j1b)
     ?_ ?_ ?_ ?_ (by norm_num) card_j1P (by norm_num) hT (by norm_num)
   · rw [← Subgroup.orderOf_coe]; exact ha
   · rw [← Subgroup.orderOf_coe]; exact hb
@@ -57,3 +58,24 @@ theorem at_j1_schreier :
   exact ⟨g, hg.symm⟩
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.J1
+open Subgroup
+open CFSG.Sporadic.Schreier
+
+public theorem j1P_center_eq_bot :
+    center ↥j1P = ⊥ := by
+  have := isSimpleGroup_j1P
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥j1P) with h | h
+  · exact h
+  · exfalso
+    let _ : CommGroup ↥j1P :=
+      { (inferInstance : Group ↥j1P) with
+        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
+    have hp := IsSimpleGroup.prime_card (α := ↥j1P)
+    rw [card_j1P] at hp
+    exact absurd hp (by norm_num)
+
+end CFSG.ComponentClassification.RankTwoSporadic.J1

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L439
 public import CFSG.Quasithin.Vol2.Ch4Sec3NatMod
 public import CFSG.Quasithin.Vol2.Ch4Sec3SL3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,9 +60,9 @@ theorem map_eq_one_of_mem_centralizer (hN : IsSumOfNaturalModulesVia L V ⊥ α 
     rw [hu] at h
     simpa [moduleAct] using h.symm
   have hM : ((α a : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_one, hfix x]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_one, hfix x]
     rfl
   apply Subtype.ext
   apply Units.ext
@@ -71,7 +75,7 @@ variable [Finite G]
 omit [Finite G] in
 theorem le_normalizer_c134Q {G₀ L : Subgroup G} (hGL : G₀ ≤ Subgroup.normalizer (L : Set G)) :
     G₀ ≤ Subgroup.normalizer (c134Q G₀ L : Set G) := fun _ hg =>
-  mem_normalizer_commutator (le_normalizer_pCoreOf 2 G₀ hg) (hGL hg)
+  mem_normalizer_commutator' (le_normalizer_pCoreOf 2 G₀ hg) (hGL hg)
 
 omit [Finite G] in
 theorem c134Q_le {G₀ L : Subgroup G} (hGL : G₀ ≤ Subgroup.normalizer (L : Set G)) :
@@ -95,7 +99,7 @@ theorem centralizer_c134Q_eq {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hcc : c * 
   have hOLQ : ⁅pCoreOf 2 L, L⁆ ≤ Q := Subgroup.commutator_mono hOO le_rfl
   have hGQ : G₀ ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_c134Q hGL
   have hGV : G₀ ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hGQ hg))
+    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hGQ hg))
   have hQG : Q ≤ G₀ := (c134Q_le hGL).trans hLG
   have hQab : ∀ {x y : G}, x ∈ Q → y ∈ Q → x * y = y * x := fun hx hy =>
     mul_comm_of_isSumOfNaturalModulesVia hN hx hy
@@ -104,12 +108,12 @@ theorem centralizer_c134Q_eq {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hcc : c * 
     rintro x ⟨hxV, hxL⟩
     have h1 : (⟨x, hxL⟩ : ↥L) ∈ α.ker := map_eq_one_of_mem_centralizer hN hk hxV.2
     rw [hα.2] at h1
-    exact (mem_pCoreOf_iff' ⟨x, hxL⟩).mpr h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨x, hxL⟩).mpr h1
   have hVLQ : ⁅V, L⁆ ≤ Q := by
     have h1 : ⁅V, L⁆ ≤ pCoreOf 2 L :=
       (le_inf (commutator_le_left_of_le_normalizer (hLG.trans hGV))
         (commutator_le_right_of_le_normalizer (hVG.trans hGL))).trans hVL
-    rw [commutator_eq_commutator_commutator_of_perfect' hperf (hVG.trans hGL)]
+    rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf (hVG.trans hGL)]
     exact (Subgroup.commutator_mono h1 le_rfl).trans hOLQ
   have hvK : ∀ v ∈ V, ∀ g ∈ L, v⁻¹ * (g * v * g⁻¹) ∈ Q := by
     intro v hv g hg
@@ -123,7 +127,7 @@ theorem centralizer_c134Q_eq {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hcc : c * 
     have haO : (a : G) ∈ pCoreOf 2 L := by
       have h2 : a ∈ α.ker := ha
       rw [hα.2] at h2
-      exact (mem_pCoreOf_iff' a).mpr h2
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h2
     have haQ : ∀ q ∈ Q, q * (a : G) = a * q := fun q hq => by
       have h := conj_eq_of_isSumOfNaturalModulesVia hN ha hq
       calc q * (a : G) = (a : G) * q * (a : G)⁻¹ * a := by rw [h]
@@ -193,7 +197,7 @@ theorem pCoreOf_eq_c134Q {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hcc : c * c �
   · rw [← hV]
     have huL : u ∈ L := pCoreOf_le 2 L hu
     refine ⟨hLG huL, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
-    have h1 : (⟨u, huL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (mem_pCoreOf_iff' ⟨u, huL⟩).mp hu
+    have h1 : (⟨u, huL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨u, huL⟩).mp hu
     rw [← hα.2] at h1
     have h2 : u * q * u⁻¹ = q := conj_eq_of_isSumOfNaturalModulesVia hN h1 hq
     calc q * u = u * q * u⁻¹ * u := by rw [h2]

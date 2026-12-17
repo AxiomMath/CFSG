@@ -11,6 +11,11 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Quasithin.EmptyFaithful.S146D1
 import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIGroup
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenListCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.GroupTheory.LocalCores.Layer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,20 +28,6 @@ private theorem fitting_eq_bot_of_pCore_eq_bot {X : Type} [Group X] [Finite X]
     CFSG.fittingSubgroup X = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [CFSG.Fitting_eq_pcore X 3 hO, hO3]
-
-private theorem component_center_eq_bot {X : Type} [Group X] [Finite X]
-    (hF : CFSG.fittingSubgroup X = ⊥) {C : Subgroup X} (hC : CFSG.IsComponent C) :
-    Subgroup.center C = ⊥ := by
-  have hle : Subgroup.map C.subtype (Subgroup.center C) ≤
-      Subgroup.map (CFSG.layer X).subtype (Subgroup.center (CFSG.layer X)) :=
-    CFSG.LocalCores.center_component_le_center_layer hC
-  have hbot : Subgroup.map C.subtype (Subgroup.center C) = ⊥ := by
-    refine le_bot_iff.mp (hle.trans ?_)
-    calc Subgroup.map (CFSG.layer X).subtype (Subgroup.center (CFSG.layer X))
-        ≤ CFSG.fittingSubgroup X := CFSG.WholeGroup.center_layer_le_fittingSubgroup (G := X)
-      _ = ⊥ := hF
-  exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center C)
-    (f := C.subtype) C.subtype_injective).mp hbot
 
 private theorem exists_orderOf_three_not_mem_centralizer {X : Type} [Group X] [Finite X]
     (hO : CFSG.pPrimeCore 3 X = ⊥) {C : Subgroup X} (hC : CFSG.IsComponent C)
@@ -145,7 +136,7 @@ theorem inf_eq_bot_of_isPGroup_three_of_a9 {V : Type} [Group V] [Finite V]
       have h3A : IsPGroup 3 (alternatingGroup (Fin 9)) :=
         IsPGroup.of_equiv h3top (Subgroup.topEquiv)
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h3A
-      rw [CFSG.LocalAnalysis.RankThreeUC.AGL81C.natCard_alternatingGroup_fin 9 (by norm_num)] at hn
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt 9 (by norm_num)] at hn
       norm_num at hn
       have h2dvd : 2 ∣ 3 ^ n := by rw [← hn]; norm_num
       have h23 : 2 ∣ 3 := Nat.Prime.dvd_of_dvd_pow Nat.prime_two h2dvd
@@ -456,7 +447,7 @@ private theorem three_le_pRank_of_component {X : Type} [Group X] [Finite X]
     exact Subgroup.mem_bot.mp hxbot
   have hCD : C ⊓ D = ⊥ := by
     rw [show C ⊓ D = (Subgroup.center C).map C.subtype from
-      CFSG.GroupTheory.inf_centralizer_eq_map_center C, hZ, Subgroup.map_bot]
+      inf_centralizer_self_eq C, hZ, Subgroup.map_bot]
   have hc : ∀ x ∈ C, ∀ y ∈ D, x * y = y * x := by
     intro x hx y hy
     exact Subgroup.mem_centralizer_iff.mp hy x hx
@@ -492,19 +483,19 @@ private theorem eq_of_isComponent_of_three_le_pRank {X : Type} [Group X] [Finite
     have hmem : x ∈ C ⊓ Subgroup.centralizer (C : Set X) := ⟨hx.1, hcent⟩
     rw [show C ⊓ Subgroup.centralizer (C : Set X) =
         (Subgroup.center C).map C.subtype from
-        CFSG.GroupTheory.inf_centralizer_eq_map_center C, hZ, Subgroup.map_bot] at hmem
+        inf_centralizer_self_eq C, hZ, Subgroup.map_bot] at hmem
     exact Subgroup.mem_bot.mp hmem
-  have hZ' : Subgroup.center C' = ⊥ := component_center_eq_bot hF hC'
+  have hZ' : Subgroup.center C' = ⊥ := GH74.GLS.Stage2.Local.P34.center_component_eq_bot hF hC'
   have hpC' : 1 ≤ CFSG.Open.pRank 3 C' := by
     obtain ⟨y, hyC', hyord, -⟩ :=
       exists_orderOf_three_not_mem_centralizer hO hC' hZ'
     have hEa : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers y) :=
-      CFSG.Open.isElemAbelian_zpowers (by rw [← hyord, pow_orderOf_eq_one])
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hyord, pow_orderOf_eq_one])
     have hcardZp : Nat.card (Subgroup.zpowers y) = 3 ^ 1 := by
       rw [Nat.card_zpowers, hyord, pow_one]
     exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num)
       (Subgroup.zpowers_le.mpr hyC') hEa hcardZp
-  have hsum := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three hcomm hinf
+  have hsum := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hcomm hinf
   have hmono : CFSG.Open.pRank 3 (C ⊔ C') ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
     CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) (le_top : C ⊔ C' ≤ ⊤)
   omega
@@ -527,7 +518,7 @@ theorem exists_isComponent_of_a9
     le_normalizer_of_component hperf hf hker hcard hC
   have hIle : I ≤ C ⊔ Subgroup.centralizer (C : Set X) :=
     perfect_le_sup_centralizer_of_isComponent h711 hKX hperf hC hIY
-  have hZ : Subgroup.center C = ⊥ := component_center_eq_bot hF hC
+  have hZ : Subgroup.center C = ⊥ := GH74.GLS.Stage2.Local.P34.center_component_eq_bot hF hC
   have h3 : 3 ≤ CFSG.Open.pRank 3 C :=
     three_le_pRank_of_component hperf hf hker hC hIY hnot hZ hIle
   have huniq : ∀ C' : Subgroup X, CFSG.IsComponent C' → C' = C :=
@@ -547,7 +538,7 @@ theorem exists_isComponent_of_a9
     calc Subgroup.centralizer (C : Set X) ≤ C ⊓ Subgroup.centralizer (C : Set X) :=
           le_inf hleC le_rfl
       _ = (Subgroup.center C).map C.subtype :=
-          CFSG.GroupTheory.inf_centralizer_eq_map_center C
+          inf_centralizer_self_eq C
       _ = ⊥ := by rw [hZ, Subgroup.map_bot]
   have hIleC : I ≤ C := by
     calc I ≤ C ⊔ Subgroup.centralizer (C : Set X) := hIle

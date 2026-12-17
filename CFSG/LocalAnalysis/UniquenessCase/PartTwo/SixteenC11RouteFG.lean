@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
@@ -12,61 +14,18 @@ open scoped Pointwise
 
 variable {H : Type*} [Group H] [Finite H]
 
-omit [Finite H] in
-private theorem s16c11_routefg_card_coe_mul_mul_card_inf (C N : Subgroup H) :
-    Nat.card ((C : Set H) * (N : Set H)) * Nat.card (C ⊓ N : Subgroup H) =
-      Nat.card C * Nat.card N := by
-  have h1 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient N (C : Set H)
-  have himg : Nat.card ((C : Set H).image ((↑) : H → H ⧸ N)) = N.relIndex C := by
-    have horb : MulAction.orbit C ((1 : H) : H ⧸ N) =
-        (C : Set H).image ((↑) : H → H ⧸ N) := by
-      ext y
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨(a : H), a.2, by simp [Subgroup.smul_def]⟩
-      · rintro ⟨a, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, by simp [Subgroup.smul_def]⟩
-    have hstab : MulAction.stabilizer C ((1 : H) : H ⧸ N) = N.subgroupOf C := by
-      ext a
-      rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
-      have : (a • ((1 : H) : H ⧸ N)) = ((a : H) : H ⧸ N) := by
-        simp [Subgroup.smul_def]
-      rw [this, QuotientGroup.eq]
-      constructor
-      · intro h
-        have := N.inv_mem h
-        simpa using this
-      · intro h
-        have := N.inv_mem h
-        simpa using this
-    have := MulAction.index_stabilizer C ((1 : H) : H ⧸ N)
-    rw [hstab] at this
-    rw [← horb, Nat.card_coe_set_eq, ← this]
-    rfl
-  have h2 := Subgroup.relIndex_mul_card (H := N) (K := C)
-  rw [inf_comm N C] at h2
-  rw [h1, himg]
-  calc Nat.card N * N.relIndex C * Nat.card (C ⊓ N : Subgroup H)
-      = Nat.card N * (N.relIndex C * Nat.card (C ⊓ N : Subgroup H)) := by ring
-    _ = Nat.card C * Nat.card N := by rw [h2]; ring
-
-private theorem s16c11_routefg_padicValNat_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0)
-    (h : a ∣ b) : padicValNat p a ≤ padicValNat p b := by
-  rw [Nat.padicValNat_def, Nat.padicValNat_def]
-  exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd p a).trans h)
-
 theorem s16c11_padicValNat_card_le_of_set_mul {X C N : Subgroup H}
     (h : (X : Set H) = (C : Set H) * (N : Set H)) (p : ℕ) [Fact p.Prime] :
     padicValNat p (Nat.card ↥X) ≤ padicValNat p (Nat.card ↥C) + padicValNat p (Nat.card ↥N) := by
   have hcard : Nat.card ↥X * Nat.card (C ⊓ N : Subgroup H) = Nat.card ↥C * Nat.card ↥N := by
-    have h1 := s16c11_routefg_card_coe_mul_mul_card_inf (H := H) C N
+    have h1 := card_setMul_mul_card_inf (G := H) C N
     rw [← h] at h1
     exact h1
   have hdvd : Nat.card ↥X ∣ Nat.card ↥C * Nat.card ↥N :=
     ⟨Nat.card (C ⊓ N : Subgroup H), hcard.symm⟩
   calc padicValNat p (Nat.card ↥X)
       ≤ padicValNat p (Nat.card ↥C * Nat.card ↥N) :=
-        s16c11_routefg_padicValNat_le_of_dvd (p := p)
+        padicValNat_le_of_dvd (p := p)
           (Nat.mul_pos Nat.card_pos Nat.card_pos).ne' hdvd
     _ = padicValNat p (Nat.card ↥C) + padicValNat p (Nat.card ↥N) := by
         simp only [Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
@@ -117,7 +76,7 @@ theorem s16c11_le_of_normal_pGroup_of_set_mul {p : ℕ} (hp : p.Prime) (hp2 : p 
       padicValNat p (Nat.card ↥P) + padicValNat p (Nat.card ↥S) :=
     s16c11_padicValNat_card_le_of_set_mul hPS p
   have hvPX : padicValNat p (Nat.card ↥P) ≤ padicValNat p (Nat.card ↥X) :=
-    s16c11_routefg_padicValNat_le_of_dvd (p := p) (Nat.card_pos (α := ↥X)).ne'
+    padicValNat_le_of_dvd (p := p) (Nat.card_pos (α := ↥X)).ne'
       (Subgroup.card_dvd_of_le hPX)
   have hvX : padicValNat p (Nat.card ↥X) = padicValNat p (Nat.card ↥P) := by
     refine le_antisymm ?_ hvPX
@@ -131,7 +90,7 @@ theorem s16c11_le_of_normal_pGroup_of_set_mul {p : ℕ} (hp : p.Prime) (hp2 : p 
     have hdvd : Nat.card ↥(P ⊔ R) ∣ Nat.card ↥X :=
       Subgroup.card_dvd_of_le (sup_le hPX hRX)
     have hvle : padicValNat p (Nat.card ↥(P ⊔ R)) ≤ padicValNat p (Nat.card ↥X) :=
-      s16c11_routefg_padicValNat_le_of_dvd (p := p) (Nat.card_pos (α := ↥X)).ne' hdvd
+      padicValNat_le_of_dvd (p := p) (Nat.card_pos (α := ↥X)).ne' hdvd
     have hcard_sup : Nat.card ↥(P ⊔ R) ≤ Nat.card ↥P := by
       have hvP : Nat.card ↥P = p ^ padicValNat p (Nat.card ↥P) := by
         obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hP

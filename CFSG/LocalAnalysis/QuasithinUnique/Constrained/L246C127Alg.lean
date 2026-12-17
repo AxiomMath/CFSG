@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -24,9 +25,6 @@ section Alt
 theorem perm_three_pow_four :
     ∀ g : Equiv.Perm (Fin 3), g ^ 4 = 1 → g ^ 2 = 1 := by decide
 
-theorem perm_five_pow_four :
-    ∀ g : Equiv.Perm (Fin 5), Equiv.Perm.sign g = 1 → g ^ 4 = 1 → g ^ 2 = 1 := by decide +kernel
-
 theorem noOrderFour_alt_three : NoOrderFour (alternatingGroup (Fin 3)) := by
   intro g hg
   apply Subtype.ext
@@ -38,7 +36,7 @@ theorem noOrderFour_alt_five : NoOrderFour (alternatingGroup (Fin 5)) := by
   intro g hg
   apply Subtype.ext
   have := congrArg Subtype.val hg
-  have h1 := perm_five_pow_four g.1 (Equiv.Perm.mem_alternatingGroup.1 g.2) (by simpa using this)
+  have h1 := pow_four_imp_pow_two g.1 (Equiv.Perm.mem_alternatingGroup.1 g.2) (by simpa using this)
   simpa using h1
 
 theorem not_noOrderFour_alt {n : ℕ} (hn : 6 ≤ n) : ¬ NoOrderFour (alternatingGroup (Fin n)) := by
@@ -185,17 +183,6 @@ theorem not_noOrderFour_sl3 :
   have h2 : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 2 = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_pow, h g h4, Matrix.SpecialLinearGroup.coe_one]
   exact hM2 h2
-
-theorem center_sl3_eq_bot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr1 : r = 1 := by
-    have : ∀ r : ZMod 2, r ^ Fintype.card (Fin 3) = 1 → r = 1 := by decide
-    exact this r hr
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
 
 end SL
 

@@ -111,10 +111,10 @@ theorem sp2m_of_isComponent_statedSp {m : ℕ} (hdet : Sp2mEvenTypeDetClassical 
   have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   obtain ⟨htt, hrm, hgf⟩ := hdet D f t r' g (F4Pilot.classicalOrSuzukiTag_of_admissible hadm hr')
-    hDm hadm (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hm)
+    hDm hadm (LieModel.of_mulEquiv eD.symm hm)
   have hrr := ht htt
   subst htt
-  exact ⟨hrr ▸ hrm, hgf, LieType.CurtisTits.lieModel_of_mulEquiv eD hDm⟩
+  exact ⟨hrr ▸ hrm, hgf, LieModel.of_mulEquiv eD hDm⟩
 
 theorem sp2m_of_spFixedRankOrNoPComponent {m : ℕ} (hdet : Sp2mEvenTypeDetClassical m)
     {X : Type} [Group X] [Finite X] {g : ℕ} {R : ℕ → Prop} (h : SpFixedRankOrNoPComponent X g R)
@@ -132,7 +132,7 @@ theorem sp2mOvergroupType_two_iff {S : Type} [Group S] {f : ℕ} :
   have hO : ∀ {t : StatedLieTag}, (t = .POmegaPlus ∨ t = .POmegaMinus) →
       ¬ LieModel S t (2 + 1) 2 f := fun ht h => by
     have h4 : 4 ≤ 2 + 1 := by
-      rcases ht with rfl | rfl <;> exact (F4Pilot.statedLieAdmissible_of_lieModel h).2.2
+      rcases ht with rfl | rfl <;> exact (LieModel.admissible h).2.2
     omega
   constructor
   · rintro (h | h | h | h | h | h | h)
@@ -175,7 +175,7 @@ theorem psp_outer_fixed_sp2m {J : Type} [Group J] {n e : ℕ}
   have hβ2 : MulAut.congr eJ α * MulAut.congr eJ α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr eJ α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let Ψ := fixedSubgroupCongrEquiv eJ α
   have hE : MulAut.congr eJ α ∈ spSemilinearAutGroup n K →
@@ -207,7 +207,7 @@ theorem psp_outer_fixed_sp2m {J : Type} [Group J] {n e : ℕ}
         exact hnf rfl
       rw [eq_exceptionalAut hγ] at hs
       obtain ⟨hS, hadmB, hLie⟩ := LinearPilot.psp_suzuki_fixed hm hK hβ2 s hs
-      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieType.CurtisTits.lieModel_of_mulEquiv Ψ.symm hLie⟩
+      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieModel.of_mulEquiv Ψ.symm hLie⟩
 
 end Symplectic
 
@@ -254,7 +254,7 @@ theorem catSp2mEvenOuterFamily_PSp
   · have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     exact (false_of_lieModel_ne_PSp hdet hDm (Or.inr rfl) (by decide) hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)).elim
+      (LieModel.of_mulEquiv eD.symm hLie)).elim
 
 theorem catSp2mEvenOuterFamily_POmega {τ : StatedLieTag}
     (hτ : τ = .POmegaPlus ∨ τ = .POmegaMinus) (hdet : Sp2mEvenTypeDetClassical m) :

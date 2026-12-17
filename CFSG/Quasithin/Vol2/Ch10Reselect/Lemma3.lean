@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10Reselect.RElem
 public import CFSG.Quasithin.Vol2.Ch10Reselect.L0Facts
 public import CFSG.Quasithin.Vol2.Ch10Reselect.Rank
 public import CFSG.Quasithin.Vol2.Ch10Reselect.ActML2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem false_of_rElement (h37 : Vol2Native.A37ForSQTKCat)
         have hkL0 := mem_fsuL0_of_orderOf_eq h37 h38 hfsu hlt hA hr2 hrL hk hkord'
         have hkO := mem_pCoreOf_of_commutators_mem h37 h38 hfsu hlt hkL0 hk0
         have hkr1 : k ^ r = 1 := by rw [← hkord']; exact pow_orderOf_eq_one k
-        have hk1 := eq_one_of_mem_isPGroup_two (X := pCoreOf 2 (fsuL0 T L))
+        have hk1 := u4x_eq_one_of_isPGroup (S := pCoreOf 2 (fsuL0 T L))
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hkO hr.out hr2 hkr1
         exact hknot (hk1 ▸ Subgroup.one_mem _)
     ·

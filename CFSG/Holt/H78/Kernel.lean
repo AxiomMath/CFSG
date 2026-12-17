@@ -4,6 +4,9 @@ public import CFSG.Holt.H78.OddCore
 public import CFSG.Holt.H78.SectionsStar
 public import CFSG.Holt.General.OddOrbits
 public import CFSG.GroupTheory.PCore.PrimeCoreImages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore_2
 
 public section
 
@@ -15,20 +18,6 @@ open scoped Pointwise
 section CentralKernel
 
 variable {A : Type*} [Group A] [Finite A]
-
-private theorem not_two_dvd_card_pPrimeCore : ¬ 2 ∣ Nat.card (CFSG.pPrimeCore 2 A) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp CFSG.pPrimeCore_coprime_card
-
-private theorem pPrimeCore_quotient_eq_bot' :
-    CFSG.pPrimeCore 2 (A ⧸ CFSG.pPrimeCore 2 A) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hk : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (CFSG.pPrimeCore 2 A)).ker := by
-    rw [QuotientGroup.ker_mk']
-    exact not_two_dvd_card_pPrimeCore
-  have h := (CFSG.prime_complement_kernel_core_preimage (QuotientGroup.mk' (CFSG.pPrimeCore 2 A))
-    (QuotientGroup.mk'_surjective _) hk).2
-  rw [← h, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
 
 theorem exists_pow_two_pow_mem_pPrimeCore {K : Subgroup A}
     (hc : ∀ k ∈ K, ∀ a : A, k * a * k⁻¹ * a⁻¹ ∈ CFSG.pPrimeCore 2 A) {k : A} (hk : k ∈ K) :
@@ -60,7 +49,7 @@ theorem exists_pow_two_pow_mem_pPrimeCore {K : Subgroup A}
     le_sSup ⟨Subgroup.normal_of_le_center hcen, hodd⟩
   have hqy : q y = 1 := by
     have h1 := hle (Subgroup.mem_zpowers (q y))
-    rwa [pPrimeCore_quotient_eq_bot', Subgroup.mem_bot] at h1
+    rwa [EvenSporadicStandard.TwoHS.pPrimeCore_quotient_bot, Subgroup.mem_bot] at h1
   rwa [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker]
 
 theorem pPrimeCore_eq_bot_of_ker {B : Type*} [Group B] (f : A →* B)
@@ -96,7 +85,7 @@ theorem pPrimeCore_eq_bot_of_ker {B : Type*} [Group B] (f : A →* B)
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow, ← MonoidHom.mem_ker,
       QuotientGroup.ker_mk']
     exact hn
-  rw [CFSG.central_p_kernel_prime_core_image fb hfb hcen hp, pPrimeCore_quotient_eq_bot',
+  rw [CFSG.central_p_kernel_prime_core_image fb hfb hcen hp, EvenSporadicStandard.TwoHS.pPrimeCore_quotient_bot,
     Subgroup.map_bot]
 
 end CentralKernel
@@ -104,16 +93,6 @@ end CentralKernel
 section Blocks
 
 variable {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
-
-theorem eq_one_of_pow_two_pow_eq_one_of_mem {P : Subgroup G} (hP : Odd (Nat.card P)) {x : G}
-    (hx : x ∈ P) {n : ℕ} (hxn : x ^ 2 ^ n = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hxn
-  have h2 : orderOf x ∣ Nat.card P := Subgroup.orderOf_dvd_natCard P hx
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card P) := Nat.Coprime.pow_left n
-    (Nat.coprime_two_left.mpr hP)
-  have h3 := Nat.dvd_gcd h1 h2
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
 
 theorem mem_oddOrbitsStabilizer_iff {α : Ω} {x : G} :
     x ∈ oddOrbitsStabilizer G α ↔ x • α ∈ orbit (CFSG.pPrimeCore 2 G) α := by
@@ -339,8 +318,8 @@ theorem mem_fixingSubgroup_of_mem_blockEven {β : Ω} {g : G} (hg : g ∈ blockE
   have hpow : (⟨g, hgB⟩ : stabilizer G (orbit (CFSG.pPrimeCore 2 G) β)) ^ 2 ^ n = 1 :=
     Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hgn)
   have h1 : blockRestrict G β ⟨g, hgB⟩ = 1 :=
-    eq_one_of_pow_two_pow_eq_one_of_mem (Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card)
-      hgO (n := n) (by rw [← map_pow, hpow, map_one])
+    eq_one_of_mem_odd (Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card)
+      hgO (a := n) (by rw [← map_pow, hpow, map_one])
   exact blockRestrict_eq_one_iff.mp h1
 
 theorem mul_mem_blockEven [FaithfulSMul G Ω] [IsPretransitive G Ω]
@@ -390,7 +369,7 @@ theorem blockEven_inf_oddOrbitsKernel_le (hG : IsStarGroup G Ω) (α β : Ω) :
     have hxx : x ^ 2 ^ 1 = 1 := by rw [pow_one, ← hx2, pow_orderOf_eq_one]
     have hxN := fixingSubgroup_inf_oddOrbitsKernel_le hG α β
       ⟨mem_fixingSubgroup_of_mem_blockEven hx.1 hxx, hx.2⟩
-    have h1 := eq_one_of_pow_two_pow_eq_one_of_mem
+    have h1 := eq_one_of_mem_odd
       (Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card) hxN hxx
     rw [h1, orderOf_one] at hx2
     omega

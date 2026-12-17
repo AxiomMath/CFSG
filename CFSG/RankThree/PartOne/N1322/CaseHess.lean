@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.N1322.ExtraspecialAbs
 public import CFSG.RankThree.PartOne.N1322.CaseConj
 public import CFSG.RankThree.PartOne.N1322.CasePair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 

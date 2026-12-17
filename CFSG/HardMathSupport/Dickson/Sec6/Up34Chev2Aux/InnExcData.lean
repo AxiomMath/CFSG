@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcCtx
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -22,17 +23,6 @@ set_option linter.unusedSectionVars false
 
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-
-theorem exists_unit_sq_ne_one_alg : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
-  classical
-  obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
-  have hc0 : c ≠ 0 := fun h => hc (by simp [h])
-  refine ⟨Units.mk0 c hc0, fun h => hc ?_⟩
-  have h2 : c ^ 2 = 1 := by simpa using congrArg (fun x : Lˣ => (x : L)) h
-  have h3 : (c - 1) * (c + 1) = 0 := by linear_combination h2
-  rcases mul_eq_zero.1 h3 with h | h
-  · simp [sub_eq_zero.1 h]
-  · simp [eq_neg_of_add_eq_zero_left h]
 
 structure InnerData (S : LangSetup τ L p₀) (a : Fin τ.rank → Lˣ)
     (i : KernelComponent (rootCharHom a)) where

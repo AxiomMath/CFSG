@@ -8,6 +8,9 @@ public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3L3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Psu3Ord
 public import CFSG.Quasithin.EmptyFaithful.T1515eC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -59,15 +62,6 @@ theorem eq_top_of_psu3_card [Fact p.Prime] (hp3 : 3 ≤ p) (hK : Nat.card K = p 
       (by intro h; simp at h; omega)
   exact eq_top_of_card_psu3 hperf h (Nat.gcd_dvd_left 3 _) (by rw [hs, card_su3_eq hK])
 
-omit [Finite K] in
-theorem two_dvd_mul_sq_sub_one {q : ℕ} (hq : Odd q) : 2 ∣ q * (q ^ 2 - 1) := by
-  obtain ⟨k, rfl⟩ := hq
-  have : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by
-    have : (2 * k + 1) ^ 2 = 4 * (k * (k + 1)) + 1 := by ring
-    omega
-  rw [this]
-  exact Dvd.dvd.mul_left ⟨2 * (k * (k + 1)), by ring⟩ _
-
 theorem su3OddIrrSmall_holds
     : SU3OddIrrSmall := by
   intro p hpf hp35 K _ _ hK M hodd hirr
@@ -106,11 +100,11 @@ theorem su3OddIrrSmall_holds
       have hq4 : 4 ≤ r ^ f := by
         by_contra hlt
         push Not at hlt
-        obtain ⟨h1, h2⟩ := eq_three_of_pow_lt_four' hr hr2 hf hlt
+        obtain ⟨h1, h2⟩ := eq_three_of_pow_lt_four hr hr2 hf hlt
         exact hq3 (by rw [h1, h2]; norm_num)
       have hs : 2 * Nat.card (H ⧸ Subgroup.center H) = r ^ f * ((r ^ f) ^ 2 - 1) := by
         rw [Nat.card_congr e.toEquiv, card_statedProj_statedSL_two hqodd hK']
-        exact Nat.mul_div_cancel' (two_dvd_mul_sq_sub_one hqodd)
+        exact Nat.mul_div_cancel' (numerator_even_of_odd hqodd)
       rcases psl2_q_cases_small hq4 (Nat.odd_iff.mp hqodd) hN hs hsN with
         ⟨-, h7⟩ | ⟨h378, h5 | h7 | h9 | h15⟩
       · exact (su3_not_psl2_prime hp2 hK hctx (r := 7) (by norm_num) (by norm_num)
@@ -153,7 +147,7 @@ theorem su3OddIrrSmall_holds
           · exact absurd (by omega : r = 2) hr2
           · exact h
         exact h3.trans (Nat.le_self_pow (by omega) r)
-      have hmul := CFSG.Quasithin.card_statedProj_statedSU_three_mul_gcd hr hf hK'
+      have hmul := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hr hf hK'
       have hS : Nat.card (H ⧸ Subgroup.center H) =
           Nat.card (StatedProj (StatedSU 3 (r ^ f) K')) := Nat.card_congr e.toEquiv
       generalize Nat.card (StatedProj (StatedSU 3 (r ^ f) K')) = n at hmul hS
@@ -171,7 +165,7 @@ theorem su3OddIrrSmall_holds
     ·
       obtain ⟨e⟩ := e
       have h7920 : Nat.card (H ⧸ Subgroup.center H) = 7920 := by
-        rw [Nat.card_congr e.toEquiv, CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11]
+        rw [Nat.card_congr e.toEquiv, CFSG.Semidihedral.GL2Recognition.card_statedM11]
       exact (not_dvd_7920 hN (h7920 ▸ hsN)).elim
 
 end CFSG.Quasithin.A312U3

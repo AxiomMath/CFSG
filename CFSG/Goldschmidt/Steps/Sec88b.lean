@@ -9,6 +9,12 @@ import CFSG.Goldschmidt.Steps.Sec87a
 import CFSG.Goldschmidt.Steps.Sec87b
 import CFSG.Goldschmidt.Steps.Sec87f
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +29,7 @@ theorem commutator_le_of_invariant {R : Subgroup G} (hR2 : IsPGroup 2 R) (hR1 : 
     (hX : ∀ X : Subgroup G, X ≤ R → R ≤ Subgroup.normalizer (X : Set G) →
       r ∈ Subgroup.normalizer (X : Set G) → X ≤ A ∨ X = R) :
     ⁅R, R⁆ ≤ A := by
-  rcases hX ⁅R, R⁆ (commutator_self_le R) (fun y hy => mem_normalizer_commutator
+  rcases hX ⁅R, R⁆ (sd_commutator_self_le R) (fun y hy => mem_normalizer_commutator
     (Subgroup.le_normalizer hy)) (mem_normalizer_commutator hrR) with h | h
   · exact h
   · exfalso
@@ -54,7 +60,7 @@ theorem sq_mem_of_invariant {R : Subgroup G} (hR2 : IsPGroup 2 R)
       inv_mem' := fun {y} hy => ⟨R.inv_mem hy.1, by rw [inv_pow]; exact A.inv_mem hy.2⟩ }
   have hconj : ∀ g ∈ Subgroup.normalizer (R : Set G), g ∈ Subgroup.centralizer (A : Set G) →
       g ∈ Subgroup.normalizer (X : Set G) := fun g hgR hgA =>
-    mem_normalizer_of_conj_le fun y hy => by
+    uc611_fus_mem_normalizer_of_conj_le fun y hy => by
       refine ⟨by simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgR) y).mp hy.1,
         ?_⟩
       have e : (g⁻¹ * y * g) ^ 2 = g⁻¹ * y ^ 2 * g := by
@@ -66,7 +72,7 @@ theorem sq_mem_of_invariant {R : Subgroup G} (hR2 : IsPGroup 2 R)
   rcases hX X (fun y hy => hy.1) (fun g hg => hconj g (Subgroup.le_normalizer hg) (hRA hg))
     (hconj r hrR hrA) with h | h
   · exfalso
-    obtain ⟨y, hyR, hyA⟩ := IsConcreteLE.not_le_iff_exists.mp hRA'
+    obtain ⟨y, hyR, hyA⟩ := not_le_iff_exists_mem_notMem.mp hRA'
     obtain ⟨k, hk⟩ := hR2 ⟨y, hyR⟩
     have hex : ∃ n : ℕ, y ^ (2 ^ n) ∈ A := ⟨k, by
       have := congrArg Subtype.val hk
@@ -107,7 +113,7 @@ theorem card_le_32 (hA : IsElemAbelian 2 A) (h4 : Nat.card A = 4) {a b : G} (ha 
   have hPab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := fun x hx y hy => comm_of_inv hbP hx hy
   obtain ⟨V, hVP, hVab, hVp, hVc, hVall⟩ := exists_omega1 hp hPab hrank
   have hNV : ∀ s ∈ Subgroup.normalizer (P : Set G), s ∈ Subgroup.normalizer (V : Set G) :=
-    fun s hs => mem_normalizer_of_conj_le fun v hv => by
+    fun s hs => uc611_fus_mem_normalizer_of_conj_le fun v hv => by
       have h1 : s⁻¹ * v * s ∈ P := by
         simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hs) v).mp (hVP hv)
       refine hVall _ h1 ?_
@@ -124,7 +130,7 @@ theorem card_le_32 (hA : IsElemAbelian 2 A) (h4 : Nat.card A = 4) {a b : G} (ha 
   have hsq := sq_mem_of_invariant hR2 hRA (commutator_le_of_invariant hR2 hR1 hrR hX) hRA'
     hrR hrA hX
   have hbR : b ∈ R := hAR hb
-  have hb2 : b * b = 1 := mul_self_eq_one hA hb
+  have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA hb
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   have hbC : b ∉ C := by
     intro hbc
@@ -140,13 +146,13 @@ theorem card_le_32 (hA : IsElemAbelian 2 A) (h4 : Nat.card A = 4) {a b : G} (ha 
     have h2 : b⁻¹ * v * b = v := by rw [mul_assoc, hcomm]; group
     rw [h2] at h1
     have hv2 : v * v = 1 := (congrArg (v * ·) h1).trans (mul_inv_cancel v)
-    exact hv1 (eq_one_of_pow_two_of_odd (K := V) (by rw [hVc]; exact (hp.odd_of_ne_two hp2).pow)
-      hvV (k := 1) (by rw [pow_one, sq]; exact hv2))
+    exact hv1 (eq_one_of_two_elem (N := V) (by rw [hVc]; exact (hp.odd_of_ne_two hp2).pow)
+      hvV (a := 1) (by rw [pow_one, sq]; exact hv2))
   have hRC : ∀ t ∈ R ⊓ C, t = 1 ∨ t = a := by
     have hle : R ⊓ C ≤ A := by
-      rcases hX (R ⊓ C) inf_le_left (fun y hy => mem_normalizer_inf (Subgroup.le_normalizer hy)
-        (normalizer_le_normalizer_centralizer P (hRP hy)))
-        (mem_normalizer_inf hrR (normalizer_le_normalizer_centralizer P hrP)) with h | h
+      rcases hX (R ⊓ C) inf_le_left (fun y hy => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
+        (normalizer_le_centralizer_normalizer P (hRP hy)))
+        (mem_normalizer_inf_of_mem hrR (normalizer_le_centralizer_normalizer P hrP)) with h | h
       · exact h
       · exfalso
         have : b ∈ R ⊓ C := by rw [h]; exact hbR
@@ -226,8 +232,8 @@ theorem card_le_32 (hA : IsElemAbelian 2 A) (h4 : Nat.card A = 4) {a b : G} (ha 
     rw [Nat.card_zpowers]
     exact orderOf_le_of_pow_eq_one two_pos (hA.2 a ha)
   have hR₁K : R₁ ≤ Subgroup.normalizer (K : Set G) := fun y hy =>
-    mem_normalizer_inf (Subgroup.le_normalizer hy)
-      (normalizer_le_normalizer_centralizer P (hRP (hR₁R hy)))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
+      (normalizer_le_centralizer_normalizer P (hRP (hR₁R hy)))
   have hnormal : (K.subgroupOf R₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKR₁).mpr hR₁K
   have hbR₁ : b ∈ R₁ := hmemR₁ b hbR (det_eq_one_of_mem_commutator δ hRV (hRR hb) _)

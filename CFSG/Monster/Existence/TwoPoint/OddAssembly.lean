@@ -6,6 +6,8 @@ public import CFSG.Monster.Existence.TwoPoint.Th
 public import CFSG.Monster.Existence.TwoPoint.ThreeReps
 public import CFSG.Monster.Existence.AssemblyHS
 public import CFSG.Sporadic.HN
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +42,7 @@ theorem oddNbr_conj {a z₀ x y : G} (g : G) (hy : y ∈ oddNbr a z₀ x) :
       _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [e]
       _ = x := by group
   · have e : g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-    rw [e, ← orderOf_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩)]
+    rw [e, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_iff.2 ⟨g, rfl⟩)]
     exact hodd
 
 theorem oddNbrType_conj {z₀ x y : G} (g : G) {k : Fin 3} (h : OddNbrType z₀ x y k) :
@@ -123,9 +125,6 @@ section Base
 
 variable {G : Type} [Group G] {a α β : G} {g : G}
 
-theorem isConj_conj_inv (g x : G) : IsConj x (g⁻¹ * x * g) :=
-  isConj_iff.2 ⟨g⁻¹, by group⟩
-
 theorem conj_base_eq (hg : g * a * g⁻¹ = α) : g⁻¹ * α * g = a := by
   rw [← hg]
   group
@@ -197,7 +196,7 @@ theorem oddShapes_MGriess
       Nat.card_congr e₀.toEquiv, CFSG.Sporadic.Fi23.card_Fi23]
     norm_num [CFSG.Open.monsterFi23Order]
   have ho₀' : orderOf (tGriess * (g₀⁻¹ * β₀ * g₀)) = 3 := by
-    rw [hm₀, ← orderOf_eq_of_isConj (isConj_conj_inv g₀ _), ho₀]
+    rw [hm₀, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_conj_inv g₀ _), ho₀]
   have hty₀ : OddNbrType xGriess tGriess (g₀⁻¹ * β₀ * g₀) 0 := by
     refine oddNbrType_zero_of_dvd I hG htt hy₀ ho₀' ?_
     have h1 := Subgroup.card_dvd_of_le hK₀'
@@ -217,7 +216,7 @@ theorem oddShapes_MGriess
     rw [Subgroup.card_map_of_injective (MulAut.conj g₁⁻¹).injective,
       Nat.card_congr e₁.toEquiv, hThCard]
   have ho₁' : orderOf (tGriess * (g₁⁻¹ * β₁ * g₁)) = 3 := by
-    rw [hm₁, ← orderOf_eq_of_isConj (isConj_conj_inv g₁ _), ho₁]
+    rw [hm₁, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_conj_inv g₁ _), ho₁]
   have hty₁ : OddNbrType xGriess tGriess (g₁⁻¹ * β₁ * g₁) 1 := by
     have hw₁' : g₁⁻¹ * w₁ * g₁ ∈ Subgroup.centralizer ({tGriess} : Set MGriess) ⊓
         Subgroup.centralizer {g₁⁻¹ * β₁ * g₁} := by
@@ -230,7 +229,7 @@ theorem oddShapes_MGriess
       exact Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨he2, he3⟩, he4⟩
     refine oddNbrType_one_of_seven I hG htt hy₁ ho₁' hw₁'
       (hw₁B.trans (isConj_conj_inv g₁ w₁)) (conj_mem_inf3 hg₁ he') ?_
-    rw [← orderOf_eq_of_isConj (isConj_conj_inv g₁ e), he7]
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_conj_inv g₁ e), he7]
   obtain ⟨α₂, β₂, w₂, hα₂, hβ₂, ho₂, hw₂B, hw₂, K₂, hK₂, ⟨e₂⟩⟩ := hHN
   obtain ⟨g₂, hg₂⟩ := isConj_iff.1 hα₂
   have hne₂ : β₂ ≠ α₂ := fun h => by
@@ -244,7 +243,7 @@ theorem oddShapes_MGriess
       Nat.card_congr e₂.toEquiv, CFSG.Sporadic.HN.card_HN]
     norm_num [CFSG.Open.monsterHNOrder]
   have ho₂' : orderOf (tGriess * (g₂⁻¹ * β₂ * g₂)) = 5 := by
-    rw [hm₂, ← orderOf_eq_of_isConj (isConj_conj_inv g₂ _), ho₂]
+    rw [hm₂, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_conj_inv g₂ _), ho₂]
   have hty₂ := oddNbrType_two_of_five I hG htt hy₂ ho₂'
   set y : Fin 3 → MGriess := ![g₀⁻¹ * β₀ * g₀, g₁⁻¹ * β₁ * g₁, g₂⁻¹ * β₂ * g₂] with hydef
   set K : Fin 3 → Subgroup MGriess := ![K₀.map (MulAut.conj g₀⁻¹).toMonoidHom,

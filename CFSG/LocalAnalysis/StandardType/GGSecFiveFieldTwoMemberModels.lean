@@ -80,7 +80,7 @@ theorem exists_selectedSL2Model_POmegaPlus_long {n : ℕ} (hn : 4 ≤ n) :
       (fun i j => by
         rw [show (Spin.plusDatum (m + 4) (GaloisField 2 1) hn3).cartan =
           Spin.cartanD (m + 4) from rfl, Spin.cartanD_eq]
-        exact (CartanMatrix.D_isSymm (m + 4)).apply j i)
+        exact (CartanMatrix.D_isSymm (m + 4)).apply j.rev i.rev)
       rfl hroot
   exact ⟨_, hroot, hlong,
     ⟨SelectedSL2Model.ofGF2Upper _ _ hroot phi hinj hupper⟩⟩

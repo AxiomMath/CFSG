@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NonCon
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Escape9
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.CharSolvable
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.PushUpInput
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,12 +27,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2 CFSG.RankThreeCoreUniquenes
     ¬ CFSG.ABGLocalTools.IsPConstrained 3 ↥M →
     ∃ L : Subgroup G, IsRankTwoLayer M L
 
-theorem normalizer_le_normalizer_of_char {G : Type} [Group G] {S C : Subgroup G} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf S)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCS] at h
-
 theorem d2L34BetaLayerExists_of_core
     (hcore : AGL81II1320Core) (hFF : CitedFFL34BestOffender)
     (hN : D2L34BetaNormalizerSolvable) (hD1 : D1NoXBlock) : D2L34BetaLayerExists := by
@@ -51,7 +46,7 @@ theorem d2L34BetaLayerExists_of_core
   have hNC : IsTwoLocal (Subgroup.normalizer (C : Set G)) :=
     ⟨C, hC1, hTM.2.1.to_le hCT, rfl⟩
   have hNCM : ¬ Subgroup.normalizer (C : Set G) ≤ M := fun hle =>
-    hNT ((normalizer_le_normalizer_of_char hCT hchar).trans hle)
+    hNT ((normalizer_le_normalizer_of_characteristic hCT hchar).trans hle)
   exact D2L34BetaConf.exists_conj_eq_of_not_isCyclic hc hstr hOnly hNC hNCM
     (hU.trans inf_le_left) (hU.trans inf_le_right) hU3 hUc
 

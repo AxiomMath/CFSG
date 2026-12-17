@@ -31,8 +31,6 @@ open CertificateChecks.KernelSporSch
 @[expose] noncomputable def wordJ (k : ℕ) : Bool :=
   wordEqK 6156 13 (mask 13) (pidn 6156 13) PJ3.S PJ3.SI 5 (JW.getD k []) (JC.F k)
 
-theorem c589303W : szOK 6156 13 = true := by quickRfl
-
 theorem c589303P : allN 6 (fun k => permB 6156 13 (JC.F k)) = true := by quickRfl
 
 theorem c589303S0 : wordJ 0 = true := by quickRfl

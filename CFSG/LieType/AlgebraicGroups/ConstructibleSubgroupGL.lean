@@ -151,3 +151,21 @@ theorem glProdPointEquiv_succ_apply (r : ℕ) (ι : Fin (r + 1) → Type) [∀ i
 end Product
 
 end CFSG.LieType.AlgebraicGroups
+
+end
+
+namespace CFSG.LieType.AlgebraicGroups
+open Topology
+open scoped CFSG.ConvolutionPoints
+set_option linter.unusedSectionVars false
+variable {k : Type} [Field k] {A : Type} [CommRing A] [Algebra k A]
+
+public theorem isPointConstructible_of_isPointClosed [Algebra.FiniteType k A]
+    {S : Set (A →ₐ[k] k)} (h : IsPointClosed k S) : IsPointConstructible k S := by
+  obtain ⟨Zc, hZc, rfl⟩ := h
+  have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
+  refine ⟨Zc, ?_, rfl⟩
+  rw [← Topology.isConstructible_compl]
+  exact (TopologicalSpace.NoetherianSpace.isCompact Zcᶜ).isConstructible hZc.isOpen_compl
+
+end CFSG.LieType.AlgebraicGroups

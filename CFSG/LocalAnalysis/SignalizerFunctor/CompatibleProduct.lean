@@ -79,7 +79,7 @@ theorem signalizer_sup_of_normalizing (prime rank : ℕ) (prime_prime : prime.Pr
     (Subgroup.inf_normalizer_le_normalizer_sup normal other), ?_⟩
   intro subgroup member
   rw [centralizer_sup_of_normalizing prime prime_prime subgroup normal other
-    (elementary_abelian_isPGroup prime subgroup (elementary_abelian_of_le prime elementary member.1))
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime subgroup (elementary_abelian_of_le prime elementary member.1))
     (member.1.trans normalizes_normal) (member.1.trans normalizes_other)
     normalizes other_coprime]
   exact sup_le (normal_bounds subgroup member) (other_bounds subgroup member)

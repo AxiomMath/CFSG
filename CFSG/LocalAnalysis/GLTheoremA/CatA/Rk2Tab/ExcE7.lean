@@ -175,7 +175,7 @@ private theorem pRank_adjointGroup_E7_le_degCount (F : Type) [Field F] [Finite F
     · have hS : SylowTorus (adjointGroup Tag.E7 F) p 1 := sylowTorus_E7_five F hp he
       have := pRank_le_of_sylowTorusDatum hS hp
       simpa [degCount, degreesW, degreesE] using this
-    · have hS : SylowTorus (adjointGroup Tag.E7 F) p 3 := sylowTorus_E7_six' F hp he
+    · have hS : SylowTorus (adjointGroup Tag.E7 F) p 3 := StandardType.kgr_sylowTorus_E7_six F hp he
       have := pRank_le_of_sylowTorusDatum hS hp
       simpa [degCount, degreesW, degreesE] using this
     · have hS : SylowTorus (adjointGroup Tag.E7 F) p 1 := sylowTorus_E7_seven F hp he

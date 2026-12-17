@@ -89,8 +89,8 @@ theorem card_tildeOf_uHi (S : Setting146 G T M) (hred : IsRedCE T M H PQ p) {Hi 
   have hUZ : conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     S.conjClosure_le_normalizer_Z hH
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
-  rw [card_tildeOf_eq_relIndex (Z_le_uHi T M H Hi) (hi₁.trans hUZ),
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
+  rw [UF3.card_tildeOf_relIndex (Z_le_uHi T M H Hi) (hi₁.trans hUZ),
     HypF98.relIndex_eq_two_pow_mIdx (hUp.to_le hi₁), hk]
 
 omit [Finite G] in

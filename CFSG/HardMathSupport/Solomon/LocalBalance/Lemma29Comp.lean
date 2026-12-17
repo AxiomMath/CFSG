@@ -19,24 +19,13 @@ private theorem mk_eq_of_mul_inv_mem {p : ℕ} {X : Subgroup G} {a b : G} (ha : 
   rw [← mul_inv_eq_one, ← map_inv, ← map_mul]
   exact (QuotientGroup.eq_one_iff _).2 hc
 
-private theorem gLBConj_self_of_mem {g : G} {X : Subgroup G} (hg : g ∈ X) : GLBConj g X = X := by
-  ext y
-  rw [mem_gLBConj]
-  constructor
-  · intro h
-    have := X.mul_mem (X.mul_mem (X.inv_mem hg) h) hg
-    have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    rwa [e] at this
-  · intro h
-    exact X.mul_mem (X.mul_mem hg h) (X.inv_mem hg)
-
 theorem mem_normalizer_of_ne [Finite G] {p : ℕ} (hp : p.Prime) {X J J' : Subgroup G}
     (hJ : GLAPComponent p X J) (hJ' : GLAPComponent p X J') (hne : J ≠ J') {g : G}
     (hg : g ∈ J') : g ∈ Subgroup.normalizer (J : Set G) := by
   have hgX : g ∈ X := hJ'.1 hg
   have hC : GLAPComponent p X (GLBConj g J) := by
     have := CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_gLBConj g hJ
-    rwa [gLBConj_self_of_mem hgX] at this
+    rwa [Timmesfeld.Balance.gLBConj_eq_of_mem hgX] at this
   have hcomm := commutator_le_gLAPPrimeCore_of_ne hp hJ hJ' hne
   have key : ∀ j (hj : j ∈ J), ∃ hy : g⁻¹ * j * g ∈ X,
       QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨g⁻¹ * j * g, hy⟩ =

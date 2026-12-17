@@ -26,7 +26,7 @@ theorem thompsonModel_linear {K : Type} [Group K] [Finite K] {n : ℕ} (h : Bend
   have hPZ : rootCenter P = P :=
     Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hc.card_center, hc.card_eq, pow_one])
   have hZe : IsElemAbelian 2 (rootCenter P) :=
-    isElemAbelian_of_forall (fun x hx y hy => Subgroup.mem_centralizer_iff.1 hy.2 x hx.1)
+    LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of (fun x hx y hy => Subgroup.mem_centralizer_iff.1 hy.2 x hx.1)
       hc.center_sq
   have hPsq : ∀ x ∈ P, x * x = 1 := fun x hx => hc.center_sq x (by rw [hPZ]; exact hx)
   have h16 : 16 ≤ 2 ^ n := by

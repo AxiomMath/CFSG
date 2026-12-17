@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecO10Z
 public import CFSG.Quasithin.Vol2.Ch11SecO10ZA
 public import CFSG.Quasithin.Vol2.Ch11SecO10ZC
 public import CFSG.Quasithin.Vol2.Ch11SecO10ZD
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -88,7 +89,7 @@ theorem false_of_natural (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 
     (fun a ha => hTP a (hA₀T ha)) hA₀V
   have hOR : pCoreOf 2 (kz L V₁ z ⊔ T) ≤ ROf T L V₁ :=
     SecD.le_ROf' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hTs).trans le_sup_right)
+      ((pCoreOf_le_of_isSylowTwoOf hTs).trans le_sup_right)
       ((sup_le_sup_right hLK T).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
   obtain ⟨B, hB, hBV⟩ : ∃ B, IsMaxElemAbelian T B ∧
       ¬ B ≤ Subgroup.centralizer (fsuV T I' : Set G) := by
@@ -116,7 +117,7 @@ theorem false_of_natural (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 
   have hR₁N : ROf T L V₁ ≤ kz L V₁ z ⊔ T := hRT.trans hTN
   have ha₀N : a₀ ∈ kz L V₁ z ⊔ T := hR₁N (hA₀.1 ha₀)
   have hX := map_lOf_eq_fix2 hNV hNact hKN hKA hLK (perfectCore_perfect _) hK₀ e₁ hyL hy5 hyV
-    hpq ha₀N (hρeq _ hτ) fun l hl => comm_mem_pCoreOf_lOf h hc.vi (hA₀.1 ha₀) hl
+    hpq ha₀N (hρeq _ hτ) fun l hl => SecB.commutator_rOf_mem h hc.vi (hA₀.1 ha₀) hl
   have hC1 := pCoreOf_le_centralizer_coord hNV hNact hKN hKA hLK hyL hy5 hyV
   have hRX : ∀ r ∈ ((ROf T L V₁).subgroupOf (kz L V₁ z ⊔ T)).map ρ, ∀ x ∈ fix2 p q,
       r * x = x * r := by
@@ -124,7 +125,7 @@ theorem false_of_natural (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 
     rw [← hX] at hx
     obtain ⟨l, hl, rfl⟩ := hx
     exact coordRep_comm hNV hNact r.2 l.2
-      (hC1 (comm_mem_pCoreOf_lOf h hc.vi (mem_subgroupOf.1 hr) (mem_subgroupOf.1 hl)))
+      (hC1 (SecB.commutator_rOf_mem h hc.vi (mem_subgroupOf.1 hr) (mem_subgroupOf.1 hl)))
   have haLR := le_lOf_sup_rOf hB42 h1102 h8 hF15 h hcV hc.vi hA ha
   have hmem : ρ ⟨a, hTN (hA.1 ha)⟩ ∈
       fix2 p q ⊔ ((ROf T L V₁).subgroupOf (kz L V₁ z ⊔ T)).map ρ := by

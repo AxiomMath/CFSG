@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutTorusOne
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Generation
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -120,11 +121,6 @@ theorem eq_refl_and_mem_rootA_of_fixes {i n : GL (Fin 4) K} (hi : i ∈ miyamoto
   rw [hα1, inv_one, show ((1 : Kˣ), (1 : Kˣ)) = 1 from rfl, map_one, mul_one]
   exact ⟨c, rfl⟩
 
-theorem glAut_refl (g : GL (Fin 4) K) : glAut (RingEquiv.refl K) g = g := by
-  change glAut 1 g = g
-  rw [map_one]
-  rfl
-
 theorem eq_refl_and_eq_one_of_fixes_N1 {i n : GL (Fin 4) K} (hi : i ∈ miyamotoI1 h)
     (hn : n ∈ miyamotoN1 h) {φ : K ≃+* K}
     (hfix : ∀ g ∈ miyamotoN1 h, i * n * glAut φ g * (i * n)⁻¹ = g) :
@@ -136,7 +132,7 @@ theorem eq_refl_and_eq_one_of_fixes_N1 {i n : GL (Fin 4) K} (hi : i ∈ miyamoto
   set g := miyamotoN1Hom h (upperSL2 (1 : K)) with hg
   have hgN : g ∈ miyamotoN1 h := ⟨_, rfl⟩
   have e := hfix g hgN
-  rw [hφ, glAut_refl] at e
+  rw [hφ, ComponentClassification.CatFactsL4U4.DiagU.glAut_refl] at e
   have hig : i * g = g * i := miyamotoI1_commute_N1 h hi hgN
   have e2 : miyamotoXGL h c 0 0 0 * g = g * miyamotoXGL h c 0 0 0 := by
     calc miyamotoXGL h c 0 0 0 * g =

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KLAY.SL2
 public import CFSG.RankThree.PartOne.KF.LayerCover
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -209,7 +212,7 @@ theorem MSide.of_SL2Torus {p g : ℕ} {φ : SL2 k →* M} {T₀ : Subgroup M} (h
     rw [hD]
     exact h.isQuasisimple_range h4
   center := by
-    rw [hD, ← card_center_mulEquiv (MonoidHom.ofInjective h.inj), card_center_SL_two]
+    rw [hD, ← card_center_congr (MonoidHom.ofInjective h.inj), card_center_SL_two]
     exact hp.not_dvd_one
   card := by
     rw [hD]
@@ -219,7 +222,7 @@ theorem MSide.of_SL2Torus {p g : ℕ} {φ : SL2 k →* M} {T₀ : Subgroup M} (h
     exact h.exists_upper
   model := ⟨k, inferInstance, inferInstance, hk, by
     rw [hD]
-    exact exists_centerQuotient_mulEquiv (MonoidHom.ofInjective h.inj).symm⟩
+    exact nonempty_center_quot_mulEquiv (MonoidHom.ofInjective h.inj).symm⟩
 
 end OfTorus
 

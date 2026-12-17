@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGTwoModel
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubCenter
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoBlock
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem commutator_mem_pCoreOf_of_eq_normalizer {G : Type} [Group G] [Finite G] 
       hJ ▸ Subgroup.mem_subgroupOf.2 ha
     exact ⟨_, (Subgroup.mem_normalizer_iff.1 haN t).1 ht, by simp⟩
   have hT'2 : IsPGroup 2 T' := T.isPGroup.map Y.subtype
-  have hT'O : T' ≤ CFSG.Open.pCoreOf 2 P := le_pCoreOf hT'P hT'N hT'2
+  have hT'O : T' ≤ CFSG.Open.pCoreOf 2 P := ASVolI.burnsideI22P7_le_pCoreOf hT'P hT'N hT'2
   have hxJ : (⟨x, hPY hx⟩ : ↥Y) ∈ (borel (g2Datum K) (torus (τ := .G2) K)).map π' :=
     hNπ ▸ (Subgroup.mem_subgroupOf.2 hx : (⟨x, hPY hx⟩ : ↥Y) ∈ P.subgroupOf Y)
   have hyJ : (⟨y, hPY hy⟩ : ↥Y) ∈ (borel (g2Datum K) (torus (τ := .G2) K)).map π' :=
@@ -80,7 +81,7 @@ theorem commutator_mem_pCoreOf_of_eq_normalizer {G : Type} [Group G] [Finite G] 
   obtain ⟨b₁, hb₁, hb₁e⟩ := hxJ
   obtain ⟨b₂, hb₂, hb₂e⟩ := hyJ
   have hcomm : ⁅b₁, b₂⁆ ∈ posUnipotent (g2Datum K) :=
-    CFSG.AGLEmbedding.LeviBlock.commutator_mem_of_mem_torus_sup
+    commutator_le_of_normalizes
       ((le_sup_left (b := posUnipotent (g2Datum K))).trans
         (borel_le_normalizer_posUnipotent hQ.ct))
       (fun _ ha _ hb => hQ.torus_mul_comm ha hb) hb₁ hb₂

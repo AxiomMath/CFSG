@@ -101,3 +101,24 @@ theorem isDadeData_empty [Finite G] (L : Subgroup G) (H : G → Subgroup G) :
   coprime_card := by simp
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG
+open Subgroup
+universe u
+variable {G : Type u} [Group G]
+
+set_option autoImplicit true in
+set_option maxSynthPendingDepth 3 in
+public theorem isComplement'_subgroupOf {E A B : Subgroup G} (hAE : A ≤ E) (hBE : B ≤ E)
+    (hnorm : E ≤ normalizer (A : Set G)) (hsup : A ⊔ B = E) (hinf : A ⊓ B = ⊥) :
+    (A.subgroupOf E).IsComplement' (B.subgroupOf E) := by
+  have : (A.subgroupOf E).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAE).2 hnorm
+  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ (disjoint_iff.2 ?_) ?_
+  · change (A ⊓ B).subgroupOf E = ⊥
+    rw [hinf, Subgroup.bot_subgroupOf]
+  · rw [← Subgroup.normal_mul (A.subgroupOf E) (B.subgroupOf E),
+      ← Subgroup.subgroupOf_sup hAE hBE, hsup, Subgroup.subgroupOf_self, Subgroup.coe_top]
+
+end CFSG

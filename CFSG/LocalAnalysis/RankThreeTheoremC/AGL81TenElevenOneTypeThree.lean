@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneTypeThreeSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneTypeThreeGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_commute_of_typeThree {L : Subgroup G} [L.Normal] {z x h f : G}
     have haLC : a ∈ L ⊔ C := by
       have e : a = a * b * b⁻¹ := by group
       rw [e]
-      exact mul_mem hwLC (inv_mem (mem_sup_left (hZL hb)))
+      exact mul_mem hwLC (inv_mem (Subgroup.mem_sup_left (hZL hb)))
     have ha1 : a ∈ (zpowers x ⊓ (L ⊔ C) : Subgroup G) := ⟨ha, haLC⟩
     rw [hxLC', mem_bot] at ha1
     rw [ha1, one_mul]
@@ -104,7 +105,7 @@ theorem exists_commute_of_typeThree {L : Subgroup G} [L.Normal] {z x h f : G}
     have hw3 : w ^ 3 = 1 := by
       rw [hw, (hch.zpow_right (-k)).mul_pow, hc3, one_mul, ← zpow_natCast, ← zpow_mul,
         mul_comm, zpow_mul, zpow_natCast, hh3, one_zpow]
-    have hwZ := hK1 w (hcon w hwx hw3) (mul_mem (mem_sup_right hcC) (mem_sup_left
+    have hwZ := hK1 w (hcon w hwx hw3) (mul_mem (Subgroup.mem_sup_right hcC) (Subgroup.mem_sup_left
       (zpow_mem hhL _)))
     have hcL : c ∈ L := by
       have e : c = w * (h ^ (-k))⁻¹ := by rw [hw]; group

@@ -9,17 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf8
 
 open CFSG.ClassicalInvolution.Q3.AE
 
-theorem natCard_map_subgroupOf {n : ℕ} (hn : 5 ≤ n) (σ : ↥(Hn n) →* ↥(Hn n))
-    (hσ : Function.Injective σ) (β : Finset (Fin n)) (hβ : β.card = 4) (c : Bool) :
-    Nat.card ↥(((memBar β hβ c).subgroupOf (Hn n)).map σ) = 8 := by
-  rw [Subgroup.card_map_of_injective hσ, ← natCard_memBar hn β hβ c]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (memBar_le_Hn β hβ c)).toEquiv
-
-
-theorem natCard_subgroupOf_memBar {n : ℕ} (hn : 5 ≤ n) (β : Finset (Fin n)) (hβ : β.card = 4)
-    (c : Bool) : Nat.card ↥((memBar β hβ c).subgroupOf (Hn n)) = 8 := by
-  rw [← natCard_memBar hn β hβ c]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (memBar_le_Hn β hβ c)).toEquiv
 
 theorem aeAut_of_model117 (h117 : TL4.Model117) {n : ℕ} (hn5 : 5 ≤ n) (hn7 : n ≤ 7) :
     AEAut n := by

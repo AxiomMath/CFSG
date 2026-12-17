@@ -17,7 +17,7 @@ theorem s208k_card_sylow_eq_index {G : Type} [Group G] [Finite G] {B R : Subgrou
     (hdc : ∀ g, g ∉ B → ∀ y, y ∉ B → ∃ b₁ ∈ B, ∃ b₂ ∈ B, y = b₁ * g * b₂) :
     Nat.card (Sylow 2 ↥R) = B.index := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨r, hrR, hrB⟩ := IsConcreteLE.not_le_iff_exists.mp hRB
+  obtain ⟨r, hrR, hrB⟩ := not_le_iff_exists_mem_notMem.mp hRB
   have hsup : B ⊔ R = ⊤ := by
     refine eq_top_iff.mpr fun y _ => ?_
     by_cases hy : y ∈ B
@@ -57,7 +57,7 @@ theorem s208k_card_sylow_eq_index {G : Type} [Group G] [Finite G] {B R : Subgrou
     have hTn : (T : Subgroup ↥R).Normal :=
       ⟨fun t ht y => (hmemT _).mpr (hall y t t.2 ((hmemT t).mp ht))⟩
     have hsol : Group.IsSolvable ↥(normalizer ((T : Subgroup ↥R) : Set ↥R)) :=
-      CFSG.ComponentClassification.AS76b.isSolvable_normalizer_sylow_two T
+      ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow T
     rw [normalizer_eq_top_iff.mpr hTn] at hsol
     exact hR (Group.isSolvable_of_surjective (f := (⊤ : Subgroup ↥R).subtype)
       fun z => ⟨⟨z, Subgroup.mem_top z⟩, rfl⟩)
@@ -89,20 +89,6 @@ theorem s208k_card_sylow_quotient {R : Type} [Group R] [Finite R] :
   rw [sup_eq_left.mpr hS, sup_eq_left.mpr hT] at h
   exact Sylow.ext h
 
-private theorem s208k_normalizer_prod {A C : Type} [Group A] [Group C] (H : Subgroup A)
-    (K : Subgroup C) :
-    normalizer ((H.prod K : Subgroup (A × C)) : Set (A × C)) =
-      (normalizer (H : Set A)).prod (normalizer (K : Set C)) := by
-  ext ⟨g₁, g₂⟩
-  simp only [Subgroup.mem_prod, mem_normalizer_iff, Prod.forall, Prod.mk_mul_mk, Prod.inv_mk]
-  constructor
-  · intro h
-    refine ⟨fun a => ?_, fun c => ?_⟩
-    · simpa using h a 1
-    · simpa using h 1 c
-  · rintro ⟨h₁, h₂⟩ a c
-    exact and_congr (h₁ a) (h₂ c)
-
 theorem s208k_card_sylow_prod {A C : Type} [Group A] [Group C] [Finite A] [Finite C] :
     Nat.card (Sylow 2 (A × C)) = Nat.card (Sylow 2 A) * Nat.card (Sylow 2 C) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -129,7 +115,7 @@ theorem s208k_card_sylow_prod {A C : Type} [Group A] [Group C] [Finite A] [Finit
     SA.card_eq_index_normalizer
   have hC : Nat.card (Sylow 2 C) = (normalizer ((SC : Subgroup C) : Set C)).index :=
     SC.card_eq_index_normalizer
-  rw [hS, hA, hC, s208k_normalizer_prod, Subgroup.index_prod]
+  rw [hS, hA, hC, normalizer_prod_eq, Subgroup.index_prod]
 
 theorem s208k_two_pow_add_one_mul_ne {a b k : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
     (2 ^ a + 1) * (2 ^ b + 1) ≠ 2 ^ k + 1 := by
@@ -214,7 +200,7 @@ theorem s208k_not_isSzL2Product {X : Type} [Group X] [Finite X]
     s208k_hinf_not_isSolvable (Or.inr (Or.inr hQ))
       (Group.isSolvable_of_surjective (f := eR.toMonoidHom) eR.surjective)
   have hNsol : Group.IsSolvable ↥(normalizer (S : Set X)) :=
-    CFSG.ComponentClassification.AS76b.isSolvable_normalizer_sylow_two S
+    ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow S
   have hBsol : Group.IsSolvable ↥((normalizer (S : Set X)).subgroupOf P) :=
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe hSP).toMonoidHom)

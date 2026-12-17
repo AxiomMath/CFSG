@@ -106,7 +106,7 @@ theorem map_mem_fund_iso (hm3 : 3 ≤ m)
     exact congrArg (fun δ => ((plusDatum m (GaloisField p f) hm3).rootGroup δ).map
       ι.toMonoidHom) hγe'
   rw [h1, h2, ← Subgroup.map_sup]
-  exact CFSG.ClassicalInvolution.ModelFacts.map_conj_map ι.toMonoidHom g _
+  exact k330c_map_conj_map ι.toMonoidHom g _
 
 theorem map_symm_mem_fund_iso (hm3 : 3 ≤ m)
     {e : Fin (modelUniv .POmegaPlus m p f Fact.out).D.rank ≃ Fin m}
@@ -141,7 +141,7 @@ theorem map_symm_mem_fund_iso (hm3 : 3 ≤ m)
     rw [this, Subgroup.map_id]
     rfl
   show ((conjSub g _).map ι.symm.toMonoidHom) = conjSub (ι.symm g) _
-  rw [conjSub, conjSub, CFSG.ClassicalInvolution.ModelFacts.map_conj_map, Subgroup.map_sup, h1, h2]
+  rw [conjSub, conjSub, k330c_map_conj_map, Subgroup.map_sup, h1, h2]
   rfl
 
 end Fund

@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.C124BlkTop
 public import CFSG.Quasithin.H13.A6S1372L74p
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -46,7 +52,7 @@ theorem mem_normalizer_baum {X R U : Subgroup G} (hRX : R ≤ X) (hUe : IsElemAb
     (hmemP b).2 ⟨hRX (B2F.baum_le R hb), hBA (convI_mem_autI hUe hb _)⟩
   have heq : baum R = baum P := baum_eq_of_le hBP hPR
   have hdP : d ∈ Subgroup.normalizer (P : Set G) := by
-    refine A6L19.mem_normalizer_of_conj fun g hg => ?_
+    refine mem_normalizer_of_forall_conj_mem fun g hg => ?_
     obtain ⟨hgX, hgA⟩ := (hmemP g).1 hg
     refine (hmemP _).2 ⟨X.mul_mem (X.mul_mem hdX hgX) (X.inv_mem hdX), ?_⟩
     have e : (⟨d * g * d⁻¹, hXU (X.mul_mem (X.mul_mem hdX hgX) (X.inv_mem hdX))⟩ :
@@ -89,12 +95,6 @@ theorem exists_lift_three {K U : Subgroup G} (hUe : IsElemAbelian 2 U)
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
 
 omit [Finite G] in
-theorem commV_autI_eq_top_of_commutator {K U : Subgroup G} (hUe : IsElemAbelian 2 U)
-    (hKU : K ≤ Subgroup.normalizer (U : Set G)) (hUK : ⁅U, K⁆ = U) :
-    commV (autI hUe K) = ⊤ :=
-  CFSG.Quasithin.C124.commV_autI_eq_top hUe hKU hUK
-
-omit [Finite G] in
 theorem nonempty_mulEquiv_autI {K U : Subgroup G} (hUe : IsElemAbelian 2 U)
     (hKU : K ≤ Subgroup.normalizer (U : Set G))
     (hCK : K ⊓ Subgroup.centralizer (U : Set G) = pCoreOf 2 K) :
@@ -103,7 +103,7 @@ theorem nonempty_mulEquiv_autI {K U : Subgroup G} (hUe : IsElemAbelian 2 U)
     rw [ker_convHom, hCK]
     ext k
     rw [Subgroup.mem_subgroupOf]
-    exact mem_pCoreOf_iff k
+    exact RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     ((QuotientGroup.quotientKerEquivRange _).trans
       (MulEquiv.subgroupCongr (range_convHom hUe K hKU)))⟩
@@ -114,7 +114,7 @@ theorem sqtkGroup_autI {H K U : Subgroup G} (hUe : IsElemAbelian 2 U) (hS : SQTK
     SQTKGroup ↥(autI hUe K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSK : SQTKGroup ↥K := by
-    have h1 := InternalSec.sqtkGroup_subgroup hS (K.subgroupOf H)
+    have h1 := SBd19F.sqtkGroup_subgroup hS (K.subgroupOf H)
     refine InternalSec.sqtkGroup_of_surjective (Subgroup.subgroupOfEquivOfLe hKH).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hKH).surjective ?_ h1
     rw [(MonoidHom.ker_eq_bot_iff _).mpr (Subgroup.subgroupOfEquivOfLe hKH).injective]
@@ -150,7 +150,7 @@ theorem inf_centralizer_autI_eq_bot {K R U : Subgroup G} (hUe : IsElemAbelian 2 
       Subgroup.normalizer (autI hUe K : Set (MulAut (IntMod U hUe))) := by
     intro γ hγ
     obtain ⟨g, hg, rfl⟩ := (mem_autI hUe).1 hγ
-    refine A6L19.mem_normalizer_of_conj fun φ hφ => ?_
+    refine mem_normalizer_of_forall_conj_mem fun φ hφ => ?_
     exact convI_conj_mem hUe g.2 (hXK hg) hφ
   have hY2 : IsPGroup 2 ↥(autI hUe (K ⊔ R) ⊓
       Subgroup.centralizer (autI hUe K : Set (MulAut (IntMod U hUe)))) := by
@@ -167,7 +167,7 @@ theorem inf_centralizer_autI_eq_bot {K R U : Subgroup G} (hUe : IsElemAbelian 2 
   refine B2F.eq_bot_of_normal_isPGroup hUe hred inf_le_left ?_ hY2
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun γ hγ =>
     mem_normalizer_inf_of (Subgroup.le_normalizer hγ)
-      (InternalSec.le_normalizer_centralizer hΓK hγ)
+      (CFSG.le_normalizer_centralizer_of_le hΓK hγ)
 
 end A6L74
 
@@ -214,7 +214,7 @@ theorem T_inf_le_R1 : T ⊓ K ≤ pCoreOf 2 (S.L1 ⊔ T) := by
   have hOT : pCoreOf 2 K ≤ T := hOQ.trans (pCoreOf_le_of_sylow S.h13.sylow hTH)
   have hL1N : S.L1 ≤ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
     intro l hl
-    refine A6L19.mem_normalizer_of_conj fun x hx => ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ⟨?_, ?_⟩
     · have h1 := hKL1 x hx.2 l⁻¹ (S.L1.inv_mem hl)
       have hlO : l ∈ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
         normalizer_le_normalizer_pCoreOf 2 K (hHK (hL1H hl))
@@ -247,7 +247,7 @@ theorem isSylowTwoOf_R1_simple :
   refine ⟨le_sup_right, hR2, fun P hPX hP hRP y hy => ?_⟩
   have hyX := hPX hy
   rw [sup_comm] at hyX
-  obtain ⟨r, hr, k, hk, rfl⟩ := (A6L19.mem_sup_iff hRK).1 hyX
+  obtain ⟨r, hr, k, hk, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hRK).1 hyX
   have hkP : k ∈ P := by
     have e : k = r⁻¹ * (r * k) := by group
     rw [e]

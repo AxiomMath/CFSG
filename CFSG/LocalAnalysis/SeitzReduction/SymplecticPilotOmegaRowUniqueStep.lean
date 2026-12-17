@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaRows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,14 +14,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_mul_self_of_mem_of_odd_card {H : Subgroup G} (hodd : Odd (Nat.card H)) {z : G}
-    (hz : z ∈ H) (hzz : z * z = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hzz)
-  have h2 : orderOf z ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H hz
-  have h3 : orderOf z ∣ Nat.gcd 2 (Nat.card H) := Nat.dvd_gcd h1 h2
-  rw [Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.2 hodd), Nat.dvd_one] at h3
-  exact orderOf_eq_one_iff.1 h3
 
 theorem eq_of_forall_conj_eq_conj_of_odd {M : Subgroup G} (hZ : M ⊓ centralizer (M : Set G) = ⊥)
     (hodd : Odd (Nat.card (centralizer (M : Set G)))) {w m : G} (hww : w * w = 1) (hm : m ∈ M)
@@ -57,7 +51,7 @@ theorem eq_of_forall_conj_eq_conj_of_odd {M : Subgroup G} (hZ : M ⊓ centralize
       _ = m * (m * w) * w := by rw [hmw]
       _ = (m * m) * (w * w) := by group
       _ = 1 := by rw [hm2, hww, one_mul]
-  have h1 := eq_one_of_mul_self_of_mem_of_odd_card hodd hz hzz
+  have h1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hodd hz hzz
   calc w = m * (m⁻¹ * w) := by group
     _ = m := by rw [h1, mul_one]
 
@@ -153,7 +147,7 @@ theorem spGlobal_inf_centralizer_eq_bot_and_odd {n f : ℕ} (hn : 3 ≤ n)
     spGlobal e ⊓ centralizer (spGlobal e : Set G) = ⊥ ∧
       Odd (Nat.card (centralizer (spGlobal e : Set G))) := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   have hLS : L ≤ spGlobal e := le_spGlobal hK4 (by omega) e
   obtain ⟨hty, hact⟩ := hglob
@@ -220,7 +214,7 @@ theorem not_mem_range_conj_of_conj_mem_normalizer (hset : SeitzSetting G L) {n f
       _ = 1 := by rw [htt]; group
   have hwm := eq_of_forall_conj_eq_conj_of_odd hZ hodd hww m.2 hact
   have hwG : g⁻¹ * t * g ∈ spGlobal e := hwm ▸ m.2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   exact conj_not_mem_closure_odd_inf ht hKt hCN hset.center_eq_bot

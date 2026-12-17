@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,15 +13,6 @@ variable {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
 
 section Involutions
 
-private theorem conj_mul_eq_inv {a b : G} (ha : a * a = 1) (hb : b * b = 1) :
-    a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, ← mul_assoc,
-    ha, one_mul]
-
-theorem conj_pow_mul_eq_inv {a b : G} (ha : a * a = 1) (hb : b * b = 1) (n : ℕ) :
-    a * (a * b) ^ n * a⁻¹ = ((a * b) ^ n)⁻¹ := by
-  rw [← conj_pow, conj_mul_eq_inv ha hb, inv_pow]
-
 theorem odd_period_mul_of_smul_eq_iff {a b : G} {α : Ω} (ha : a * a = 1) (hb : b * b = 1)
     (haα : ∀ ω, a • ω = ω ↔ ω = α) (hpos : 0 < period (a * b) α) :
     Odd (period (a * b) α) := by
@@ -31,7 +23,7 @@ theorem odd_period_mul_of_smul_eq_iff {a b : G} {α : Ω} (ha : a * a = 1) (hb :
   have hfix : a • (a * b) ^ m • α = (a * b) ^ m • α := by
     calc a • (a * b) ^ m • α = (a * (a * b) ^ m * a⁻¹) • a • α := by
           simp only [mul_smul, inv_smul_smul]
-      _ = ((a * b) ^ m)⁻¹ • α := by rw [conj_pow_mul_eq_inv ha hb, (haα α).mpr rfl]
+      _ = ((a * b) ^ m)⁻¹ • α := by rw [conj_pow_mul_left ha hb, (haα α).mpr rfl]
       _ = (a * b) ^ m • α := by rw [inv_smul_eq_iff, hd2]
   exact pow_smul_ne_of_lt_period (by omega) (by omega) ((haα _).mp hfix)
 
@@ -43,7 +35,7 @@ theorem pow_period_div_two_smul_eq {a b : G} {α β : Ω} (ha : a * a = 1) (hb :
   have key : a • (a * b) ^ j • α = (a * b) ^ (j + 1) • α := by
     calc a • (a * b) ^ j • α = (a * (a * b) ^ j * a⁻¹) • a • α := by
           simp only [mul_smul, inv_smul_smul]
-      _ = ((a * b) ^ j)⁻¹ • α := by rw [conj_pow_mul_eq_inv ha hb, (haα α).mpr rfl]
+      _ = ((a * b) ^ j)⁻¹ • α := by rw [conj_pow_mul_left ha hb, (haα α).mpr rfl]
       _ = (a * b) ^ (j + 1) • α := by
           rw [inv_smul_eq_iff, ← mul_smul, ← pow_add,
             show j + (j + 1) = period (a * b) α by omega, pow_period_smul]
@@ -60,7 +52,7 @@ theorem exists_mem_closure_conj_smul_eq {a b : G} {α β : Ω} (ha : a * a = 1) 
   have hj := pow_period_div_two_smul_eq ha hb haα hbβ hpos
   set j := period (a * b) α / 2
   set x := (a * b) ^ (j * (j + 1)) with hx
-  have hxa : a * x⁻¹ * a⁻¹ = x := by rw [← conj_inv, hx, conj_pow_mul_eq_inv ha hb, inv_inv]
+  have hxa : a * x⁻¹ * a⁻¹ = x := by rw [← conj_inv, hx, conj_pow_mul_left ha hb, inv_inv]
   have e : j * (j + 1) + j * (j + 1) = j + period (a * b) α * j := by
     rw [← hL]
     ring

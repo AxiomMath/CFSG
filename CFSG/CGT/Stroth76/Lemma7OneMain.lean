@@ -105,8 +105,6 @@ theorem tElt_w' : tElt K ((1, 0, 0), (0, 0, 0)) = K.w := tElt_w K
 omit [Finite G] in
 theorem tElt_one' : tElt K ((0, 0, 0), (0, 0, 0)) = 1 := tElt_zero K
 omit [Finite G] in
-theorem tElt_xyuv'' : tElt K ((0, 1, 1), (1, 0, 0)) = K.x * K.y * K.uv := tElt_xyuvC K
-omit [Finite G] in
 theorem tElt_wu' : tElt K ((1, 0, 0), (0, 0, 1)) = K.w * K.u := tElt_wu K
 
 end Names
@@ -124,7 +122,6 @@ theorem chi4_wc2 : chi4 wc2 ≠ 0 := by decide
 theorem isInv2_wc2 : isInv2 wc2 = true := by decide
 
 theorem ne_x2c : (((0, 2, 0), (0, 0, 0)) : Tc) ≠ (0, 0) := by decide
-theorem ne_tc : ((0, (0, 1, 0)) : Tc) ≠ (0, 0) := by decide
 theorem ne_uvc : ((0, (1, 0, 0)) : Tc) ≠ (0, 0) := by decide
 
 omit [Finite G] in
@@ -228,7 +225,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
       IsConj e z := hfusE
   have hne1 : ∀ p : Tc, p ≠ (0, 0) → tElt K p ≠ 1 := fun p hp => tElt_ne_one K hp
   have hx2z : IsConj (K.x ^ 2) z := hzE _ (x2_mem_E) (by rw [← tElt_x2 K]; exact hne1 _ ne_x2c)
-  have htz : IsConj K.t z := hzE _ (t_mem_E) (by rw [← tElt_gen_t K]; exact hne1 _ ne_tc)
+  have htz : IsConj K.t z := hzE _ (t_mem_E) (by rw [← tElt_gen_t K]; exact hne1 _ CFSG.CGT.Stroth76.e8_k7)
   have huvz : IsConj K.uv z := hzE _ (uv_mem_E) (by rw [← tElt_gen_uv K]; exact hne1 _ ne_uvc)
   have hxyuv : IsConj (K.x * K.y * K.uv) z :=
     (isConj_of_conj s hsuv).symm.trans huvz
@@ -261,7 +258,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     · rw [e0, tElt_z2] at hc3; exact (hAnn1 hc3).elim
     · rw [e0, tElt_x2] at hc3; exact (hAnn1 (hc3.trans hx2z)).elim
     · rw [e0, tElt_t'] at hc3; exact (hAnn1 (hc3.trans htz)).elim
-    · rw [e0, tElt_xyuv''] at hc3; exact (hAnn1 (hc3.trans hxyuv)).elim
+    · rw [e0, tElt_xyuv'] at hc3; exact (hAnn1 (hc3.trans hxyuv)).elim
     · rw [e0, tElt_wu'] at hc3; exact (hAnn1 (hc3.trans hwuz)).elim
     · rw [e1, tElt_one', mul_one] at hc3; exact Or.inl hc3
     · rw [e1, tElt_wu'] at hc3; exact Or.inr hc3
@@ -274,7 +271,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     · rw [e0, tElt_z2] at hc4; exact (hAnn1 hc4).elim
     · rw [e0, tElt_x2] at hc4; exact (hAnn1 (hc4.trans hx2z)).elim
     · rw [e0, tElt_t'] at hc4; exact (hAnn1 (hc4.trans htz)).elim
-    · rw [e0, tElt_xyuv''] at hc4; exact (hAnn1 (hc4.trans hxyuv)).elim
+    · rw [e0, tElt_xyuv'] at hc4; exact (hAnn1 (hc4.trans hxyuv)).elim
     · rw [e0, tElt_wu'] at hc4; exact (hAnn1 (hc4.trans hwuz)).elim
     · rw [e1, tElt_u'] at hc4; exact Or.inl hc4
     · rw [e1, tElt_w'] at hc4; exact Or.inr hc4
@@ -374,7 +371,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     · rw [e0, tElt_z2] at hc1; exact Or.inl hc1
     · rw [e0, tElt_x2] at hc1; exact Or.inl (hc1.trans hx2z)
     · rw [e0, tElt_t'] at hc1; exact Or.inl (hc1.trans htz)
-    · rw [e0, tElt_xyuv''] at hc1; exact Or.inl (hc1.trans hxyuv)
+    · rw [e0, tElt_xyuv'] at hc1; exact Or.inl (hc1.trans hxyuv)
     · rw [e0, tElt_u'] at hc1; exact Or.inr (hc1.trans huw)
     · rw [e1, tElt_one', mul_one] at hc1; exact Or.inr (hc1.trans hws.symm)
     · rw [e1, tElt_u'] at hc1; exact Or.inr (hc1.trans hwsu.symm)

@@ -174,7 +174,7 @@ theorem pumpupY_structure {s : Y} (hs : orderOf s = 2) {Λ : Subgroup Y}
   have hs'ord : orderOf (barMk Y s) = 2 := orderOf_barMk hs
   have hs'inv : (barMk Y s)⁻¹ = barMk Y s := inv_eq_self_of_orderOf_eq_two hs'ord
   have hJbar : ((pumpupY Λ).map (barMk Y)).IsSubnormal := hJsub.map barMk_surjective
-  have hJchain : Open.IsSubnormal (pumpupY Λ) ⊤ := Components.chain_of_mathlib_subnormal hJsub
+  have hJchain : Open.IsSubnormal (pumpupY Λ) ⊤ := Open.IsSubnormal.of_mathlib hJsub
   have hLs : CFSG.IsComponent (conjSub (barMk Y s)⁻¹ L) := isComponent_conjSub hL _
   have hΛne : Λ ≠ ⊥ := ne_bot_of_isTwoComponent hΛ
   have hA : Λ.map (barMk Y) ≠ ⊥ := map_barMk_ne_bot_of_perfect hperf hΛne

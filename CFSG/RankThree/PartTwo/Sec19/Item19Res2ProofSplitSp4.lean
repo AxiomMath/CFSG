@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSpOrderThree
 public import CFSG.Adapters.RankTwoModelTransports
 import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,20 +19,6 @@ open SymplecticFlag SymplecticHigher SymplecticTorusWeyl
 section Sp4
 
 variable {K : Type} [Field K]
-
-theorem center_sl2_eq_bot [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have hK2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * hK2
-  have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 hsq)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
 
 theorem card_le_three_of_elemAbelian_sl2 [Finite K] [CharP K 2]
     {E : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)} (hE : CFSG.Open.IsElemAbelian 3 E) :
@@ -43,7 +32,7 @@ theorem card_le_three_of_elemAbelian_sl2 [Finite K] [CharP K 2]
   by_cases h7 : 7 ≤ Nat.card K
   · let π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
     have hπ : Function.Injective π := by
-      rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_sl2_eq_bot]
+      rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_SL2_eq_bot']
     set E' : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := E.map π with hE'
     have hcard : Nat.card E' = Nat.card E := Subgroup.card_map_of_injective hπ
     have hE'p : ∀ c ∈ E', c ^ 3 = 1 := by
@@ -211,27 +200,12 @@ theorem exists_sylow_le_range_slPair [Finite K] [CharP K 2] :
   rintro _ ⟨x, -, rfl⟩
   exact x.2
 
-theorem exists_conj_map_le_sylow' {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p G) {E : Subgroup G} (hE : IsPGroup p E) :
-    ∃ c : G, E.map (MulAut.conj c).toMonoidHom ≤ (P : Subgroup G) := by
-  obtain ⟨Q, hEQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  refine ⟨g⁻¹, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have hxQ : x ∈ ((g • P : Sylow p G) : Subgroup G) := by rw [hg]; exact hEQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  rw [MulAut.smul_def, MulAut.conj_apply] at hsx
-  have : (MulAut.conj g⁻¹).toMonoidHom x = s := by
-    rw [← hsx]; simp; group
-  rw [this]; exact hs
-
 theorem card_le_nine_of_elemAbelian_sp4 [Finite K] [CharP K 2] {E : Subgroup (StatedSp 2 K)}
     (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨S, hS⟩ := exists_sylow_le_range_slPair (K := K)
   have hEp : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow' S hEp
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow S hEp
   set φ := slPair K with hφ
   set E₂ := E.map (MulAut.conj c).toMonoidHom with hE₂
   have hE₂card : Nat.card E₂ = Nat.card E :=
@@ -299,7 +273,7 @@ theorem conj_comp_proj_injective [CharP K 2] :
     have h1 : proj 2 K g * proj 2 K h * (proj 2 K g)⁻¹ = proj 2 K h := by
       have := congrArg (fun φ : MulAut (StatedProj (StatedSp 2 K)) => φ (proj 2 K h)) hg
       simpa [MulAut.conj_apply] using this
-    apply KFacts.proj_injective_of_charTwo
+    apply Quasithin.Sp4.proj_injective
     rw [map_mul, map_mul]
     calc proj 2 K h * proj 2 K g = proj 2 K g * proj 2 K h * (proj 2 K g)⁻¹ * proj 2 K g := by
           rw [h1]
@@ -443,7 +417,7 @@ theorem exists_stabilizer_of_parabolic_sp [Finite K] [CharP K 2]
       group
   obtain ⟨hAeq, -⟩ := borel_overgroups A hBA
   obtain ⟨i, hi⟩ : (borelCuts K A).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hne
     apply hQtop
     rw [hne] at hAeq
@@ -527,7 +501,7 @@ theorem ks1919SplitAut_sp4 {Y : Type} [Group Y] [Finite Y] {n : ℕ}
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨y, rfl⟩ := hFinn hx
       change Γ (MulAut.conj y) ∈ I
-      rw [hΓ, KFacts.congr_mulAutConj]
+      rw [hΓ, congr_mulAutConj]
       exact ⟨Ψ y, rfl⟩
     have hF₁E' : F₁ ≤ E' := le_inf (Subgroup.map_mono hFE) hF₁I
     have hαE' : α ∈ E' := ⟨⟨c, hcE, rfl⟩, hαI⟩

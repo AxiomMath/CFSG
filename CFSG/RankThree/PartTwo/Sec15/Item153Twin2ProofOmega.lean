@@ -37,7 +37,7 @@ theorem omegaA_eq_or_facts_of_data156
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 D.hj hdL D.ne_d S3 hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h₀.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h₀.isSimpleGroup h₀.nonabelian D.ne_d)
+      (AGLEmbedding.centralizer_singleton_ne_top h₀.isSimpleGroup h₀.nonabelian D.ne_d)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs D.hj hdL D.ne_d
     ⟨S3, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=

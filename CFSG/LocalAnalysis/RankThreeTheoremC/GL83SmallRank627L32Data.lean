@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -276,17 +277,6 @@ private theorem v1_not_mem_normalizer_U₀ : v1 ∉ normalizer (U₀ : Set GL32)
   revert this
   decide
 
-private theorem le_or_le_of_forall_mem {G : Type*} [Group G] {S A B : Subgroup G}
-    (h : ∀ s ∈ S, s ∈ A ∨ s ∈ B) : S ≤ A ∨ S ≤ B := by
-  by_contra hc
-  rw [not_or, IsConcreteLE.not_le_iff_exists, IsConcreteLE.not_le_iff_exists] at hc
-  obtain ⟨⟨a, haS, haA⟩, ⟨b, hbS, hbB⟩⟩ := hc
-  have haB := (h a haS).resolve_left haA
-  have hbA := (h b hbS).resolve_right hbB
-  rcases h (a * b) (mul_mem haS hbS) with hab | hab
-  · exact haA (by simpa using mul_mem hab (inv_mem hbA))
-  · exact hbB (by simpa using mul_mem (inv_mem haB) hab)
-
 private theorem le_V₀_or_le_U₀ {S : Subgroup GL32} (hS : ∀ g ∈ S, g ^ 8 = 1)
     (hl : l₀ ∈ normalizer (S : Set GL32)) : S ≤ V₀ ∨ S ≤ U₀ := by
   refine le_or_le_of_forall_mem fun s hs => ?_
@@ -328,10 +318,6 @@ theorem eq_one_of_commute_l₀ {s : GL32} (hs : s * l₀ = l₀ * s) (hs2 : s ^ 
   have h1 : (E s).mul l0B = l0B.mul (E s) := by rw [← E_l₀, ← E_mul, ← E_mul, hs]
   have h2 : (E s).mul (E s) = one9 := by rw [← E_mul, ← sq, hs2, E_one]
   exact E_injective ((check_cent' h1 h2).trans E_one.symm)
-
-theorem card_GL : Nat.card GL32 = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem pow_eight_eq_one {g : GL32} {k : ℕ} (h : g ^ 2 ^ k = 1) : g ^ 8 = 1 := by
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
@@ -473,7 +459,7 @@ theorem exists_conj_mem_zpowers {l : GL32} (hl : l ^ 3 = 1) :
 noncomputable def pslEquiv : PSL(3, ZMod 2) ≃* GL32 :=
   ((QuotientGroup.quotientMulEquivOfEq (by
       rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center]
-      exact scalars_zmod_two 3)).trans QuotientGroup.quotientBot).trans (slEquivGL 3)
+      exact Quasithin.G11.P4GL.scalars_trivial 3)).trans QuotientGroup.quotientBot).trans (slEquivGL 3)
 
 theorem innConj_injective : Function.Injective (MulAut.conj : GL32 →* MulAut GL32) := by
   rw [injective_iff_map_eq_one]
@@ -483,7 +469,7 @@ theorem innConj_injective : Function.Injective (MulAut.conj : GL32 →* MulAut G
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc h * g = g * h * g⁻¹ * g := by rw [this]
       _ = g * h := by group
-  rwa [center_GL32, mem_bot] at hc
+  rwa [KFactProofs.Campbell.lie2_center_GL32, mem_bot] at hc
 
 abbrev Inn : Subgroup (MulAut GL32) := (MulAut.conj : GL32 →* MulAut GL32).range
 
@@ -518,5 +504,15 @@ theorem eq_one_of_mem_center_aut {α : MulAut GL32} (hα : α ∈ center (MulAut
   rw [MulAut.one_apply]
   apply innConj_injective
   rw [← aut_mul_conj, ← mem_center_iff.1 hα (MulAut.conj g), mul_inv_cancel_right]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.L32Insp
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.L32Insp
+open CFSG.QuasithinUnique.Setup.Family
+
+public theorem τ_τ (y : GL32) : τ (τ y) = y :=
+  congrArg (fun α : MulAut GL32 => α y) τ_mul_τ
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.L32Insp

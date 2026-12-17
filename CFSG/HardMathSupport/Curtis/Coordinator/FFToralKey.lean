@@ -59,7 +59,7 @@ theorem mul_comm_of_diag {K : Type} [Field K] {b : Fin 3 → Fin 3 → K}
       Matrix.toLin' ((A' : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K)) := by
     refine hbasis.ext fun i => ?_
     rw [hcoe]
-    simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply, hA, hA',
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply, hA, hA',
       Matrix.mulVec_smul]
     rw [smul_smul, smul_smul, mul_comm]
   exact Matrix.toLin'.injective key

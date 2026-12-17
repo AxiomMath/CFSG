@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.RankThree.PartOne.S11d.HighRankExc
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
 public import CFSG.RankThree.PartOne.S11c.Sec66D4Tri
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -13,7 +14,6 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevall
   CFSG.LieType.SeitzGeneration CFSG.TauCetiBridge TauCeti
 open CFSG.RankThree.Chevalley SteinbergBT CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T
   CFSG.RankThree.PartOne.FieldFix CFSG.RankThree.PartOne.K128 CFSG.RankThree.PartOne.K1214
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (rankLE1_of_pRank)
 open CFSG.RankThree.PartOne.KE (cycloVal cycloVal_twelve)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
@@ -75,7 +75,7 @@ theorem fixesPair_trialityD4 {L : Type} [Group L] [Finite L] {f p : ℕ} (hf : 1
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f₀) = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ 2 ^ (3 * f₀) := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord]; exact ⟨p, by ring⟩),
       hφord, show 3 * (p * f₀) = 3 * f₀ * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -129,7 +129,7 @@ theorem fixesPair_trialityD4 {L : Type} [Group L] [Finite L] {f p : ℕ} (hf : 1
     · exact Or.inl fun c => by rw [hσ0pow' c, mul_one]
     · exact Or.inr fun c => by rw [hσ0pow' c, ← pow_mul]
   have hXmodel : LieModel ↥J .trialityD4 0 2 f₀ :=
-    lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((graphFixedRootGroup TwistTag.D4 (fixSubfield δc)
         (fixSubfieldRestrict σ δc).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _))
       (lieModel_graphFixedRootGroup_trialityD4 hf₀ hK0 (fixSubfieldRestrict σ δc) hσ0orient)
@@ -146,7 +146,7 @@ theorem fixesPair_trialityD4 {L : Type} [Group L] [Finite L] {f p : ℕ} (hf : 1
     e.trans (MulAut.conj h₀) with hφ'
   have hφα : MulAut.congr φ' α = MulAut.conj h₀ * MulAut.congr e α * (MulAut.conj h₀)⁻¹ := rfl
   have hfixβ : fixSub (MulAut.congr φ' α) = fixSub (fieldActor σ δc) := by rw [hφα, hfix_eq]
-  have hch' := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hXmodel
+  have hch' := RankThree.PartOne.chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hXmodel
   obtain ⟨K₁, hK₁f, hK₁fin, σ₁, hK₁, hσ₁, ⟨e₁⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf₀ hch'.2
   have hK₁3 : Nat.card K₁ = (2 ^ f₀) ^ 3 := hK₁
@@ -213,7 +213,7 @@ theorem chevTwoOuterFixesPair_trialityD4_geFive :
     have hq2 : q.p = 2 := hchar
     have hCEM0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).trialityD4 q hv hq2
     have hCEM : ChevalleyExceptionalModel L .trialityD4 2 q.exponent :=
-      CFSG.RankThree.PartOne.chevalleyExceptionalModel_congr e.symm hCEM0
+      SectionRank.QTK.chevalley_mulEquiv e.symm hCEM0
     obtain ⟨hrk2, E, hE, hEc⟩ := rank_data_of_pRank hp hrk (MulEquiv.refl L)
     exact fixesPair_trialityD4 q.exponent_pos hCEM hp hp5 (not_rankLE1_of_sq hp hE hEc) hαp hα
   | A _ _ => exact absurd hF (by simp [LieIndexTrialityD4])

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SolvableHallNodes
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.LieType.Chevalley.EvenOddRadical
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_conj_mem {H X : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ H, x * y * x⁻¹ ∈ H) :
-    X ≤ Subgroup.normalizer (H : Set G) := fun x hx => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h x hx y, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at this
 
 theorem exists_conj_le_of_complement [Finite G] {p : ℕ} [Fact p.Prime] {P Q M S : Subgroup G}
     (hQp : IsPGroup p Q) (hQP : Q ≤ P) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
@@ -102,14 +96,14 @@ theorem exists_invariant_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {C S N : S
     obtain ⟨n, hn, rfl⟩ := (hconj s y).1 hy
     exact (Subgroup.mem_normalizer_iff.1 (hSC s.2) n).1 (hNC hn)
   have hCNs : ∀ s : S, C ≤ Subgroup.normalizer (Ns s : Set G) := fun s =>
-    le_normalizer_of_conj_mem fun c hc y hy => by
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc y hy => by
       obtain ⟨n, hn, rfl⟩ := (hconj s y).1 hy
       refine (hconj s _).2 ⟨((s : G)⁻¹ * c * s) * n * ((s : G)⁻¹ * c * s)⁻¹,
         (Subgroup.mem_normalizer_iff.1 (hCN (hsC s c hc)) n).1 hn, by group⟩
   set R := ⨆ s : S, Ns s with hR
   have hNsR : ∀ s : S, Ns s ≤ R := fun s => le_iSup Ns s
-  refine ⟨R, iSup_le hNsC, le_normalizer_of_conj_mem fun c hc y hy => ?_,
-    le_normalizer_of_conj_mem fun s' hs' y hy => ?_, ?_, ?_⟩
+  refine ⟨R, iSup_le hNsC, HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc y hy => ?_,
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s' hs' y hy => ?_, ?_, ?_⟩
   · refine Subgroup.iSup_induction Ns (C := fun y => c * y * c⁻¹ ∈ R) hy (fun s y hy => ?_)
       (by rw [mul_one, mul_inv_cancel]; exact one_mem _) (fun x y hx hy => ?_)
     · exact hNsR s ((Subgroup.mem_normalizer_iff.1 (hCNs s hc) y).1 hy)

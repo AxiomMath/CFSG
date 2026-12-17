@@ -170,7 +170,7 @@ private theorem sz32_l32_plane {X : Type} [Group X] [Finite X] {Q : Subgroup X} 
     exact ((hex.zpow_zpow i j)).eq
   have hel : IsElemAbelian 5 (Subgroup.zpowers (a ^ 5) ⊔ Subgroup.zpowers x) := by
     refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 5
-      (CFSG.Open.isElemAbelian_zpowers he5) (CFSG.Open.isElemAbelian_zpowers hx5) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he5) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5) ?_
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
@@ -229,7 +229,7 @@ private theorem sz32_l32_stepA (hc : PointConfig IsSz32Type G 5 P M x J) {E : Su
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     intro e he
     exact Subgroup.mem_centralizer_singleton_iff.mpr (hSx e (hEQ he))
-  have hxel : IsElemAbelian 5 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hxp
+  have hxel : IsElemAbelian 5 (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
   have hE'el : IsElemAbelian 5 (E ⊔ Subgroup.zpowers x) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 5 hE hxel hcommEx
   have hE'S : E ⊔ Subgroup.zpowers x ≤ u3S P x := sup_le hEQ (Subgroup.zpowers_le.mpr hxS)
@@ -324,7 +324,7 @@ theorem sz32_lemma32 (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G
   have hEC : E ≤ C := hEQ.trans inf_le_right
   obtain ⟨Q, hQg, ψ, hψ, hker, hQ⟩ := hc.typ
   have : Finite Q := Finite.of_surjective ψ hψ
-  obtain ⟨ρ, hρ⟩ := sps_exists_action (p := 5) hc.cent_le ψ hψ hker
+  obtain ⟨ρ, hρ⟩ := spw_exists_rho (p := 5) hc.cent_le ψ hψ hker
   have hiff := sz32_l32_rho_iff hc.cent_le ψ hψ hker ρ hρ
   have hOJ : rankThreePrimeCore 5 J ≤ J := CFSG.AGLEmbedding.glbPrimeCore_le 5 J
   have hQZ : Subgroup.center Q = ⊥ :=

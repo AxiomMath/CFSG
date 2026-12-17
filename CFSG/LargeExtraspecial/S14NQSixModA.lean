@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S14NQSixEich
 public import CFSG.LargeExtraspecial.S14NQSixOrd3
 public import CFSG.LargeExtraspecial.S8FiveC
+import CFSG.Shared.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -114,7 +116,7 @@ omit [FiniteDimensional (ZMod 2) M] P in
 theorem rho_eichler_sq {u w : V} (huw : polar q u w = 0) (v : M) :
     ρ (eichlerElt hq u w) (ρ (eichlerElt hq u w) v) = v := by
   have h2 : eichlerElt hq u w * eichlerElt hq u w = 1 :=
-    Subtype.ext (eichler_mul_self huw)
+    Subtype.ext (AS35YR.siegel_mul_self huw)
   have := congrArg (fun x => ρ x v) h2
   simpa only [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id_eq] using this
 
@@ -195,13 +197,13 @@ theorem finrank_fix_z :
       radFix q (⊥ ⊔ Submodule.span (ZMod 2) {p, p₁}) f₂ := by
     refine ⟨?_, ha'F⟩
     change eichler q f₁ f₂ ∈ pointRadical q f₂
-    rw [eichler_comm P.B.qf₁ P.B.qf₂ P.B.f₁f₂]
+    rw [GF2Type.Smith1980Orth.eichler_comm_of_singular P.B.qf₁ P.B.qf₂ P.B.f₁f₂]
     exact eichler_mem_pointRadical P.B.qf₂ P.B.f₂f₁
   have hbR2 : (eichlerElt hq e₁ f₂ : V ≃ₗ[ZMod 2] V) ∈
       radFix q (⊥ ⊔ Submodule.span (ZMod 2) {p, p₁}) f₂ := by
     refine ⟨?_, hbF⟩
     change eichler q e₁ f₂ ∈ pointRadical q f₂
-    rw [eichler_comm P.B.qe₁ P.B.qf₂ P.B.e₁f₂]
+    rw [GF2Type.Smith1980Orth.eichler_comm_of_singular P.B.qe₁ P.B.qf₂ P.B.e₁f₂]
     exact eichler_mem_pointRadical P.B.qf₂ P.B.f₂e₁
   refine finrank_inf_fixSpace_eq_two (Ta := ρ (eichlerElt hq e₁ e₂))
     (Ta' := ρ (eichlerElt hq f₁ f₂)) (Tb := ρ (eichlerElt hq e₁ f₂)) P.finrank_A0

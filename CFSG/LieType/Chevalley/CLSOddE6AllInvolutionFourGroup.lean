@@ -88,20 +88,4 @@ theorem exists_sign_preimage {K Lk : Type} [Field K] [Field Lk] (ι : K →+* Lk
     ext
     simp
 
-theorem isAlgebraic_zmod_algebraicClosure (K : Type) [Field K] [Finite K] (p : ℕ) [Fact p.Prime]
-    [CharP (AlgebraicClosure K) p] :
-    letI := ZMod.algebra (AlgebraicClosure K) p
-    Algebra.IsAlgebraic (ZMod p) (AlgebraicClosure K) := by
-  let _ : Algebra (ZMod p) (AlgebraicClosure K) := ZMod.algebra (AlgebraicClosure K) p
-  refine ⟨fun y => ?_⟩
-  obtain ⟨E, hEf, hyE, -⟩ :=
-    exists_finite_subfield_of_finset (K := K) ({y} : Finset (AlgebraicClosure K))
-  have hy : y ∈ E := hyE (Finset.mem_coe.2 (Finset.mem_singleton_self y))
-  have : Fintype E := Fintype.ofFinite E
-  have hpow : y ^ Fintype.card E = y :=
-    congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
-  refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-    Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, ?_⟩
-  rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
-
 end CFSG.LieType.Chevalley.OddE6AllInvolution

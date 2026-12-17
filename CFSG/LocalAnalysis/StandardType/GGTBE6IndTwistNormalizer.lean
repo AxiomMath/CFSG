@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBE6IndTwistFrame
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -36,7 +37,7 @@ theorem normalizer_langPFrame {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^
   have hpK : p ∣ Nat.card K - 1 := by
     rw [← Nat.card_units, ← hζo]
     exact orderOf_dvd_natCard (ζ : Kˣ)
-  have hdet := isUnit_det_cartan_of_eq hp det_cartan_E6
+  have hdet := isUnit_det_cartan_of_eq hp CFSG.LieType.Chevalley.det_cartan_E6
     ((Nat.coprime_primes Nat.prime_three hp).mpr (Ne.symm hp3))
   have hr := range_chevTorus_eq_torusPow hζo hζ' hdet (card_torusPow_E6 hp hp3 hpK)
   have hnorm : ∀ y : adjointGroup .E6 K, y ∈ torusPow .E6 K p →
@@ -70,7 +71,7 @@ theorem normalizer_langPFrame {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^
   obtain ⟨u, hu, hzu⟩ := ExcWeylGen.exists_mem_closure_reflections_of_normalizes
     (ζ : Kˣ) hζ' hr (Subgroup.mem_normalizer_iff.mp hnorm')
   have hu' : u ∈ (ExcWeylOuter.torusMulAut .E6 p).range := by
-    rw [ExcWeylOuter.range_torusMulAut cartan_E6_symm]
+    rw [ExcWeylOuter.range_torusMulAut LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]
     exact hu
   obtain ⟨w, rfl⟩ := hu'
   refine ⟨w, ?_⟩
@@ -117,9 +118,9 @@ theorem normalizer_langPFrame {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^
       (fun c => hθq c)).ker ≤ Subgroup.center (fixedGroup K θ.toRingHom) :=
     (CFSG.SeitzReduction.F4Pilot.ker_twistedIsogenyC hf hK θ.toRingHom (fun c => hθq c)).le
   apply CFSG.StandardType.OrthRest.eq_of_lift_of_coprime hk hc hqeq
-  · rw [conj_pow, ← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one,
+  · rw [conj_pow, ← map_pow, pow_eq_one_zmod, map_one,
       mul_one, mul_inv_cancel]
-  · rw [← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+  · rw [← map_pow, pow_eq_one_zmod, map_one]
 
 theorem cover_normalizer_langPFrame {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2)
     (hθq : ∀ c, θ.toRingHom c = c ^ (2 ^ f)) (hp : p.Prime) (hp3 : p ≠ 3) [NeZero p]
@@ -150,8 +151,8 @@ theorem cover_normalizer_langPFrame {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K 
         rw [map_mul, map_mul, map_inv]
         exact ha'.symm
       have heq := CFSG.StandardType.OrthRest.eq_of_lift_of_coprime hφc hc hmap
-        (by rw [conj_pow, ← map_pow, pow_eq_one_of_zmod, map_one, mul_one, mul_inv_cancel])
-        (by rw [← map_pow, pow_eq_one_of_zmod, map_one])
+        (by rw [conj_pow, ← map_pow, pow_eq_one_zmod, map_one, mul_one, mul_inv_cancel])
+        (by rw [← map_pow, pow_eq_one_zmod, map_one])
       change x₀ * langPFrame K θ hθ l hl ζ hζ a * x₀⁻¹ ∈ (langPFrame K θ hθ l hl ζ hζ).range
       rw [heq]
       exact ⟨a', rfl⟩

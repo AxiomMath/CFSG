@@ -93,9 +93,9 @@ theorem cf81X10RowExc_of_rowLin
     ⟨τ, 0, p, f', hp, hp2, hadm, hN⟩ α hαα hα1 L hL
   obtain ⟨-, -, hsub, -, -⟩ := hL
   have hs := GSThmB.X10Rec.isSimpleGroup_of_lieModel_psp h5 hLm
-  have hZ := GSThmB.X10Rec.center_eq_pPrimeCore hq hs
+  have hZ := GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq hs
   have hLZ : LieModel (↥L ⧸ center ↥L) .PSp 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ).symm hLm
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ).symm hLm
   have hodd : Odd (Nat.card (center ↥L)) := by
     rw [hZ]
     exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := ↥L))

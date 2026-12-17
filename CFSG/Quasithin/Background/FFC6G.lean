@@ -18,10 +18,6 @@ variable {W : Type} [CommGroup W] [Finite W]
 section Arith
 
 
-theorem card_statedSL_two' (K : Type) [Field K] [Finite K] :
-    Nat.card ↥(Assembly.LowTwoRank.StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
-
 
 theorem false_of_sl2_sl3 {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)}
     {U Z : Subgroup W} {n m : ℕ} (h2 : BinaryNaturalSL L U Z 2 n) (h3 : BinaryNaturalSL L U Z 3 m) :
@@ -37,11 +33,11 @@ theorem false_of_sl2_sl3 {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulA
     exact Nat.eq_of_mul_eq_mul_left hZ h
   have hbij₂ : Nat.card ↥(Assembly.LowTwoRank.StatedSL 2 K₂) = Nat.card ↥L :=
     Nat.card_congr (MulEquiv.ofBijective π₂
-      ⟨injective_of_faithful_sec (FFModel.nat_faithful _) hπ₂, hπ₂.1⟩).toEquiv
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ₂, hπ₂.1⟩).toEquiv
   have hbij₃ : Nat.card ↥(Assembly.LowTwoRank.StatedSL 3 K₃) = Nat.card ↥L :=
     Nat.card_congr (MulEquiv.ofBijective π₃
-      ⟨injective_of_faithful_sec (FFModel.nat_faithful _) hπ₃, hπ₃.1⟩).toEquiv
-  rw [card_statedSL_two'] at hbij₂
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ₃, hπ₃.1⟩).toEquiv
+  rw [StatedAPI.card_statedSL_two] at hbij₂
   rw [CFSG.SectionRank.OddCover.card_statedSL_three] at hbij₃
   have h2K : 2 ≤ Nat.card K₂ := Finite.one_lt_card
   have h3K : 2 ≤ Nat.card K₃ := Finite.one_lt_card

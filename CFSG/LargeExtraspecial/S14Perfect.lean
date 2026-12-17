@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S14Defs
 public import CFSG.LargeExtraspecial.S8CorBApply
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -54,17 +56,13 @@ theorem eq_top_of_centralizer_le_center {P : Type*} [Group P] [Finite P]
   have := D.mul_mem hd (hZ hc)
   rwa [mul_inv_cancel_left] at this
 
-theorem map_subtype_commutator {X : Type*} [Group X] (K : Subgroup X) :
-    (commutator K).map K.subtype = ⁅K, K⁆ := by
-  rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
-
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem Rbar_le_commutator_sup_Nbar (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
     (hs : IsSimpleGroup (RmodN S g t)) (hnab : ¬ IsMulCommutative (RmodN S g t)) :
     Rbar S g t ≤ ⁅Rbar S g t, Rbar S g t⁆ ⊔ Nbar S g t := by
   have hperf : ⁅RmodN S g t, RmodN S g t⁆ = RmodN S g t := by
-    rw [← map_subtype_commutator, CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup hs hnab,
+    rw [← Subgroup.map_subtype_commutator, CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup hs hnab,
       ← MonoidHom.range_eq_map, range_subtype]
   have himg : (commutator (Rbar S g t)).map (resV haQ t) = RmodN S g t := by
     rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_resV, hperf]
@@ -76,11 +74,11 @@ theorem Rbar_le_commutator_sup_Nbar (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
   have h1 : resV haQ t (c⁻¹ * ⟨r, hr⟩) = 1 := by rw [map_mul, map_inv, hcr, inv_mul_cancel]
   rw [resV_eq_one_iff] at h1
   have hc' : (c : S.O) ∈ ⁅Rbar S g t, Rbar S g t⁆ := by
-    rw [← map_subtype_commutator]
+    rw [← Subgroup.map_subtype_commutator]
     exact ⟨c, hc, rfl⟩
   have e : r = (c : S.O) * ((c⁻¹ * ⟨r, hr⟩ : Rbar S g t) : S.O) := by simp
   rw [e]
-  exact mul_mem (mem_sup_left hc') (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left hc') (Subgroup.mem_sup_right h1)
 
 theorem mem_zpowers_of_comm_mem_Rbar (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g) (hgen : S6.PairGen S g t)
@@ -203,7 +201,7 @@ theorem commutator_Rbar_eq_of_case (hCE : CentralExtInput.{0}) (H : Hyp4 S g)
   have : S6.NQHyp S g t := S6.timmesfeld_6_5_nqHyp H C ht ht1 hVQ hgen hN0 hh hb
   have h3 : 3 ≤ finrank (ZMod 2) (Vt S g t) := by omega
   have hNR : Nbar S g t ≤ Rbar S g t := fun _ hx => Nbar_le_Rbar hx
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
   have htR : t ∈ ⁅Rbar S g t, Rbar S g t⁆ := by
     obtain ⟨a, b, hab⟩ : ∃ a b : Nbar S g t, a * b ≠ b * a := by
@@ -216,7 +214,7 @@ theorem commutator_Rbar_eq_of_case (hCE : CentralExtInput.{0}) (H : Hyp4 S g)
       exact absurd h2 (by norm_num)
     have hc : (a : S.O) * b * (a : S.O)⁻¹ * (b : S.O)⁻¹ ∈ zpowers t :=
       S6.NQHyp.comm _ a.2 _ b.2
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hc with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hc with h1 | h1
     · exfalso
       apply hab
       apply Subtype.ext
@@ -247,7 +245,7 @@ theorem commutator_Rbar_eq_of_case (hCE : CentralExtInput.{0}) (H : Hyp4 S g)
       simpa only [Subgroup.coe_mul] using this
     have hxt := mem_zpowers_of_comm_mem_Rbar H C ht ht1 hVQ hgen hN0 h3 hh hb x.2
       fun r hr => comm_mem_zpowers_of_centralizes haQ hext htN ht1 x.2 hxD hr
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hxt with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hxt with h1 | h1
     · rw [show x = 1 from Subtype.ext h1]
       exact one_mem _
     · rw [show x = ⟨t, htN⟩ from Subtype.ext h1]

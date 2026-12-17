@@ -2,6 +2,12 @@ module
 
 public import CFSG.ClassicalInvolution.Solomon73.YamakiTables
 public import Certificates.Certificate550712
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Misc.YamakiAut.FinalC
+import Certificates.Kernel.Misc.YamakiAut.FinalCC
+import Certificates.Kernel.Misc.YamakiAut.FinalS
+import Certificates.Kernel.Misc.YamakiAut.FinalT
+import CFSG.Shared.ClassicalInvolution.Solomon73.YamakiEnum
 
 public section
 
@@ -11,20 +17,6 @@ open CFSG.Open
 
 section Checks
 
-
-theorem crGenCheck_holds : crGenCheck () = true := Certificates.certificate550712.1
-
-theorem autCheck_holds : autCheck () = true := Certificates.certificate550712.2.1
-
-theorem stabCheck_holds : stabCheck () = true := Certificates.certificate550712.2.2.1
-
-theorem stdCheck_holds : stdCheck () = true := Certificates.certificate550712.2.2.2.1
-
-theorem c1Check_holds : c1Check () = true := Certificates.certificate550712.2.2.2.2.1
-
-theorem c2Check_holds : c2Check () = true := Certificates.certificate550712.2.2.2.2.2.1
-
-theorem chainCheck_holds : chainCheck () = true := Certificates.certificate550712.2.2.2.2.2.2
 
 end Checks
 
@@ -54,7 +46,7 @@ section Gen
 theorem crGenCheck_spec :
     (∀ w ∈ sigmaWords, ∀ i ∈ w, i ∈ idxN0) ∧ (∀ w ∈ tau1Words, ∀ i ∈ w, i ∈ idxHhat) ∧
       ∀ w ∈ tau2Words, ∀ i ∈ w, i ∈ idxHhat := by
-  have h := crGenCheck_holds
+  have h := KD.YamakiAutM.crGenCheck_holds
   simp only [crGenCheck, Bool.and_eq_true] at h
   exact ⟨mem_of_wordsIn h.1.1, mem_of_wordsIn h.1.2, mem_of_wordsIn h.2⟩
 
@@ -88,7 +80,7 @@ theorem autCheck_spec :
     autOK (enumN ()) (gN ()) (sigmaA ()) (tabS ()) = true ∧
       autOK (enumH ()) (gH ()) (tau1A ()) (tabT1 ()) = true ∧
       autOK (enumH ()) (gH ()) (tau2A ()) (tabT2 ()) = true := by
-  have h := autCheck_holds
+  have h := KD.YamakiAutM.autCheck_holds
   simp only [autCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -98,7 +90,7 @@ theorem stabCheck_spec :
       ((enumX ()).lookup (appF (enumH ()) (tabT2 ()) (gX ())[j]!)).isSome = true) ∧
       appF (enumH ()) (tabT1 ()) (genA ())[5]! = (genA ())[5]! ∧
       appF (enumH ()) (tabT2 ()) (genA ())[5]! = (genA ())[5]! := by
-  have h := stabCheck_holds
+  have h := KD.YamakiAutM.stabCheck_holds
   simp only [stabCheck, Bool.and_eq_true, decide_eq_true_eq, allLt_iff] at h
   exact ⟨fun j hj => ⟨(h.1.1 j hj).1.1, (h.1.1 j hj).1.2, (h.1.1 j hj).2⟩, h.1.2, h.2⟩
 
@@ -211,8 +203,6 @@ theorem mem_X0_tau2H_iff (x : ↥Hhat) :
 
 theorem alpha_mem_Hhat : alpha ∈ Hhat := S0_le_Hhat alpha_mem_S0
 
-private theorem code_alpha : code alpha = (genA ())[5]! := code_yamakiSp 5
-
 theorem tau1H_alpha : (tau1H ⟨alpha, alpha_mem_Hhat⟩ : StatedSp 3 (ZMod 2)) = alpha :=
   code_injective (by rw [code_tau1H, code_alpha]; exact stabCheck_spec.2.1)
 
@@ -245,8 +235,8 @@ theorem wordA_gX {u : List ℕ} (hu : ∀ l ∈ u, l < 2) :
 theorem size_r1A : (r1A ()).size = 2 := size_wordsA _ _
 
 theorem r1A_get {r : ℕ} (hr : r < 2) : (r1A ())[r]! = code (r1fam r : StatedSp 3 (ZMod 2)) := by
-  rw [r1A, getElem!_wordsA _ _ (by rw [r1Words_length]; exact hr), r1fam]
-  exact wordA_gX (letters_lt_two.1 _ (getD_mem (by rw [r1Words_length]; exact hr)))
+  rw [r1A, CFSG.KC.YamakiRep.wordsA_get _ _ (by rw [r1Words_length]; exact hr), r1fam]
+  exact wordA_gX (letters_lt_two.1 _ (KS.Fi22Gen.getD_mem (by rw [r1Words_length]; exact hr)))
 
 theorem size_repsA : (repsA ()).size = 16 := by
   simp [repsA, repWords_length]
@@ -298,7 +288,7 @@ theorem c1Check_spec : ∀ i < (enumX ()).elems.size,
       compA (enumX ()).elems[j]! (enumX ()).elems[i]! =
         compA (r1A ())[r]! (enumX ()).elems[j]! := by
   intro i hi hp
-  have h := c1Check_holds
+  have h := KD.YamakiAutM.c1Check_holds
   simp only [c1Check, allLt_iff, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h i hi with h | h
   · rw [hp] at h
@@ -317,7 +307,7 @@ theorem c2Check_spec : ∀ r < (r1A ()).size, ∀ i < (enumX ()).elems.size,
       compA (enumX ()).elems[j]! (enumX ()).elems[i]! =
         compA (repsA ())[k]!.2 (enumX ()).elems[j]! := by
   intro r hr i hi hp
-  have h := c2Check_holds
+  have h := KD.YamakiAutM.c2Check_holds
   simp only [c2Check, allLt_iff, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h r hr i hi with h | h
   · rw [hp] at h
@@ -329,10 +319,6 @@ theorem c2Check_spec : ∀ r < (r1A ()).size, ∀ i < (enumX ()).elems.size,
     · cases h
 
 theorem getElem!_singleton (a : Array ℕ) : #[a][0]! = a := rfl
-
-theorem getElem!_pair_zero (a b : Array ℕ) : #[a, b][0]! = a := rfl
-
-theorem getElem!_pair_one (a b : Array ℕ) : #[a, b][1]! = b := rfl
 
 theorem exists_rep_of_injective (ψ : ↥X0 →* StatedSp 3 (ZMod 2)) (hψ : Function.Injective ψ)
     (hX : ∀ x, ψ x ∈ X0) :
@@ -363,8 +349,8 @@ theorem exists_rep_of_injective (ψ : ↥X0 →* StatedSp 3 (ZMod 2)) (hψ : Fun
     ψ' hψ' tests2 (fun w hw l hl => by
       have hl2 := letters_lt_two.2.2.2.1 w hw l hl
       interval_cases l
-      · rw [getElem!_pair_zero, hψ'0, r1A_get hr]
-      · rw [getElem!_pair_one, hψ'x, hi₂e])
+      · rw [KC.Co2SmithS.get2_zero, hψ'0, r1A_get hr]
+      · rw [KC.Co2SmithS.get2_one, hψ'x, hi₂e])
     (fun w hw l hl => gX_get (letters_lt_two.2.2.2.1 w hw l hl))
   obtain ⟨k, hk, j₁, hj₁, hk1, hk2⟩ := c2Check_spec r (by rw [size_r1A]; exact hr) i₂ hi₂ hp2
   rw [size_repsA] at hk
@@ -473,7 +459,7 @@ theorem stdCheck_spec : ∀ k < 8,
         stdRep (enumN ()) (enumH ()) (tabS ()) (tabT1 ()) (tabT2 ()) k (gX ())[0]! ∧
       (repsA ())[k]!.2 =
         stdRep (enumN ()) (enumH ()) (tabS ()) (tabT1 ()) (tabT2 ()) k (gX ())[1]! := by
-  have h := stdCheck_holds
+  have h := KD.YamakiAutM.stdCheck_holds
   simp only [stdCheck, Bool.and_eq_true, decide_eq_true_eq, allLt_iff] at h
   exact fun k hk => h.2 k hk
 
@@ -543,8 +529,6 @@ inductive FusionStep (ψ : ↥X0 →* StatedSp 3 (ZMod 2)) : ↥X0 → ↥X0 →
 section Chains
 
 
-private theorem code_pi12 : code pi12 = (genA ())[4]! := code_yamakiSp 4
-
 private theorem code_pi3 : code pi3 = compA (genA ())[5]! (genA ())[4]! := by
   rw [pi3, code_mul, code_alpha, code_pi12]
 
@@ -552,7 +536,7 @@ theorem chainCheck_spec : ∀ t < 8,
     wordA (gX ()) (chainData[t]!).1 = (genA ())[4]! ∧
       stepsOK (genA ()) (gX ()) #[(repsA ())[8 + t]!.1, (repsA ())[8 + t]!.2] (chainData[t]!).1
         (chainData[t]!).2 = true := by
-  have h := chainCheck_holds
+  have h := KD.YamakiAutM.chainCheck_holds
   simp only [chainCheck, Bool.and_eq_true, decide_eq_true_eq, allLt_iff] at h
   exact fun t ht => h.2 t ht
 
@@ -584,8 +568,8 @@ theorem chain_of_stepsOK (ψ : ↥X0 →* StatedSp 3 (ZMod 2)) {k : ℕ} (hk : k
     refine (code_prod_map u fun l hl => ?_).symm
     have hl2 := hu l hl
     interval_cases l
-    · rw [getElem!_pair_zero, hR1]
-    · rw [getElem!_pair_one, hR2]
+    · rw [KC.Co2SmithS.get2_zero, hR1]
+    · rw [KC.Co2SmithS.get2_one, hR2]
   intro steps
   induction steps with
   | nil =>

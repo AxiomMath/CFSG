@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB24Setup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -16,10 +18,6 @@ theorem conjSubgroup_inf_centralizer (V B : Subgroup G) (g : G) :
     conjSubgroup (V ⊓ Subgroup.centralizer (B : Set G)) g =
       conjSubgroup V g ⊓ Subgroup.centralizer (conjSubgroup B g : Set G) := by
   rw [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer]
-
-theorem card_eq_relIndex_mul_card {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card K = H.relIndex K * Nat.card H := by
-  rw [← Subgroup.relIndex_mul_card (H := H) (K := K), inf_eq_left.mpr h]
 
 end General
 
@@ -51,7 +49,7 @@ theorem claim24 (hI : In24) {V₁ V₂ : Subgroup G} (h : Hyp24 T L I n V₁ V�
     have := E3.conjSubgroup_mono_left g⁻¹ hWN
     rwa [E3.conjSubgroup_normalizer, hAV] at this
   have hEel : IsElemAbelian 2 E :=
-    E3.isElemAbelian_conjSubgroup (B2F.isElemAbelian_mono hWV hfl.elem) g⁻¹
+    E3.isElemAbelian_conjSubgroup (Fan86.Sigma3.elem_mono hWV hfl.elem) g⁻¹
   have hE2 : E3.mQuot V (V ⊓ Subgroup.centralizer (E : Set G)) = n := by
     have := E3.mQuot_conjSubgroup A (A ⊓ Subgroup.centralizer (W : Set G)) g⁻¹
     rw [conjSubgroup_inf_centralizer, hAV, h2] at this
@@ -64,16 +62,16 @@ theorem claim24 (hI : In24) {V₁ V₂ : Subgroup G} (h : Hyp24 T L I n V₁ V�
     rw [E3.conjSubgroup_commutator, hAV]
   have hWA : ⁅W, A⁆ ≤ V₁ := h1 ▸ le_sup_left
   have hcardV₁ : Nat.card V₁ = 2 ^ n * Nat.card CV := by
-    rw [card_eq_relIndex_mul_card hfl.cV_le, hfl.index₁]
+    rw [asf_card_eq_relIndex_mul hfl.cV_le, hfl.index₁]
   have hcard : Nat.card ↥⁅V, E⁆ ≤ 2 ^ n * Nat.card CV := by
-    rw [hcomm, E3.card_conjSubgroup, Subgroup.commutator_comm, ← hcardV₁]
+    rw [hcomm, S153E.card_conjSubgroup153, Subgroup.commutator_comm, ← hcardV₁]
     exact Subgroup.card_le_of_le hWA
   obtain ⟨hCle, hst, hidx⟩ :=
     hI.facts.rootPoint G L V ⊤ T V₁ V₂ n hfl E hEN hEel hE2 hE3 hcard
   obtain ⟨l, hlL, hl⟩ := hI.facts.pointTrans G L V ⊤ T V₁ V₂ n hfl ⁅V, E⁆ hCle
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (hEN.trans inf_le_right)) hst hidx
   have hcardWA : Nat.card ↥⁅W, A⁆ = Nat.card V₁ := by
-    rw [hcardV₁, ← hidx, ← card_eq_relIndex_mul_card hCle, hcomm, E3.card_conjSubgroup,
+    rw [hcardV₁, ← hidx, ← asf_card_eq_relIndex_mul hCle, hcomm, S153E.card_conjSubgroup153,
       Subgroup.commutator_comm]
   have hWAeq : ⁅W, A⁆ = V₁ := Subgroup.eq_of_le_of_card_ge hWA (le_of_eq hcardWA.symm)
   have hP : ⁅V, E⁆ = conjSubgroup V₁ l⁻¹ := by

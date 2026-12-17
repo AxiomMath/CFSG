@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenModS18
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecIrred
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,21 +16,16 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {X P Z L N : Subgroup G}
 
-theorem EvenMod.conj_comm_eq_inv (q y : G) :
-    q * y * q⁻¹ * y⁻¹ = ⁅y, q⁆⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem EvenMod.commutator_le_iff {Q : Subgroup G} :
     ⁅N, Q⁆ ≤ L ↔ ∀ q ∈ Q, ∀ y ∈ N, q * y * q⁻¹ * y⁻¹ ∈ L := by
   rw [Subgroup.commutator_le]
   constructor
   · intro h q hq y hy
-    rw [EvenMod.conj_comm_eq_inv]
+    rw [comm_inv_eq']
     exact L.inv_mem (h y hy q hq)
   · intro h y hy q hq
     have := L.inv_mem (h q hq y hy)
-    rwa [EvenMod.conj_comm_eq_inv, inv_inv] at this
+    rwa [comm_inv_eq', inv_inv] at this
 
 theorem ker_le_cSecIn (D : Dict5 X P Z) (hsec : IsSec X L N) (hQ : ⁅N, pCoreOf 2 X⁆ ≤ L) :
     D.ψ.ker ≤ (cSecIn X L N).subgroupOf X := by
@@ -144,15 +142,11 @@ theorem card_commW_secMod {K : Subgroup G} (hK : K ≤ X) :
   have := hsec.normal_subgroupOf
   exact ((secData_secMod D hsec hQ).card_commSec hsec.le hK).symm
 
-omit [Finite G] in
-theorem EvenMod.cSecIn_le (F L N : Subgroup G) : cSecIn F L N ≤ F :=
-  (Subgroup.closure_le F).mpr fun _ hx => hx.1
-
 theorem secMod_faithful_iff : (secMod D hsec hQ).Faithful ↔ cSecIn X L N ≤ pCoreOf 2 X := by
   rw [secModule_faithful_iff, D.ker_eq]
   constructor
   · intro h x hx
-    exact h (show (⟨x, EvenMod.cSecIn_le X L N hx⟩ : ↥X) ∈ (cSecIn X L N).subgroupOf X from hx)
+    exact h (show (⟨x, S152Fin.cSecIn_le_left X L N hx⟩ : ↥X) ∈ (cSecIn X L N).subgroupOf X from hx)
   · intro h x hx
     exact h hx
 
@@ -350,7 +344,7 @@ theorem isModelSec_of_iso_secMod {M : Model 5} (e : M.Iso (secMod D hsec hQ))
 theorem le_normalizer_of_isInvSub_secSub {U : Subgroup G} (hLU : L ≤ U) (hUN : U ≤ N)
     (hU : IsInvSub (secMod D hsec hQ) ⊤ (secSub D hsec hQ U)) :
     X ≤ Subgroup.normalizer (U : Set G) := by
-  refine X1512.le_normalizer_of_forall fun g hg u hu => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg u hu => ?_
   have h1 := hU (D.ψ ⟨g, hg⟩) (Subgroup.mem_top _) _ ⟨⟨u, hUN hu⟩, hu, rfl⟩
   rw [secMod_act] at h1
   exact (mem_secSub_iff D hsec hQ hLU _).mp h1
@@ -363,10 +357,6 @@ theorem EvenMod.le_fixSecIn (hsec : IsSec X L N) {K : Subgroup G} (hK : K ≤ X)
     ⟨hsec.le hl, fun a ha => L.mul_mem (hsec.conj_mem_L (hK ha) hl) (L.inv_mem hl)⟩
 
 omit [Finite G] in
-theorem EvenMod.fixSecIn_le (K L N : Subgroup G) : fixSecIn K L N ≤ N :=
-  (Subgroup.closure_le N).mpr fun _ hx => hx.1
-
-omit [Finite G] in
 theorem EvenMod.commSec_le (hsec : IsSec X L N) {K : Subgroup G} (hK : K ≤ X) :
     ⁅N, K⁆ ⊔ L ≤ N := by
   refine sup_le ?_ hsec.le
@@ -377,22 +367,6 @@ theorem EvenMod.commSec_le (hsec : IsSec X L N) {K : Subgroup G} (hK : K ≤ X) 
   have e : ⁅y, k⁆ = y * (k * y⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
   rw [e]
   exact N.mul_mem hy h1
-
-theorem EvenMod.orth_faithful : orth.Faithful := by
-  rw [Model.Faithful, ← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro σ hσ
-  rw [MonoidHom.mem_ker] at hσ
-  rw [Subgroup.mem_bot]
-  by_contra h1
-  have h2 : idx orth σ = 1 := by
-    unfold idx
-    rw [Subgroup.index_eq_one, eq_top_iff]
-    intro w _
-    rw [mem_fixW_zpowers, hσ]
-    rfl
-  have h3 := idx_orth σ
-  rw [h2] at h3
-  split_ifs at h3 with hh <;> first | omega | exact h1 hh
 
 theorem EvenMod.faithful_of_iso {M M' : Model 5} (e : M.Iso M') (h : M.Faithful) : M'.Faithful := by
   rw [Model.Faithful, ← MonoidHom.ker_eq_bot_iff, eq_bot_iff] at h ⊢

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bInvol
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -20,8 +21,6 @@ theorem idForm_isSymm : (idForm h).IsSymm :=
 
 theorem idForm_separatingLeft : (idForm h).SeparatingLeft :=
   gramForm_separatingLeft h (by simp)
-
-theorem finrank_idForm : Module.finrank K (Fin 3 → K) = 3 := Module.finrank_fin_fun K
 
 theorem map_gramSU_eq :
     (gramSU h (1 : Matrix (Fin 3) (Fin 3) K)).map
@@ -55,7 +54,7 @@ theorem matrix_quotient_involutions_isConj {Q : Type*} [Group Q] [FiniteDimensio
     {π : unitarySU 2 f K 3 →* Q} (hπ : Function.Surjective π) (hker : π.ker ≤ unitaryScalars h 3)
     {q₁ q₂ : Q} (h1 : q₁ * q₁ = 1) (h1' : q₁ ≠ 1) (h2 : q₂ * q₂ = 1) (h2' : q₂ ≠ 1) :
     IsConj q₁ q₂ := by
-  refine quotient_involutions_isConj h finrank_idForm (idForm_isSymm h) (idForm_separatingLeft h)
+  refine quotient_involutions_isConj h finrank_V (idForm_isSymm h) (idForm_separatingLeft h)
     (π := π.comp (matrixSUEquiv h).symm.toMonoidHom) ?_ ?_ h1 h1' h2 h2'
   · exact hπ.comp (matrixSUEquiv h).symm.surjective
   · intro z hz
@@ -67,7 +66,7 @@ theorem matrix_quotient_involutions_isConj {Q : Type*} [Group Q] [FiniteDimensio
 theorem matrix_quotient_card_elemAbelian_le {Q : Type*} [Group Q]
     {π : unitarySU 2 f K 3 →* Q} (hπ : Function.Surjective π) (hker : π.ker ≤ unitaryScalars h 3)
     (E : Subgroup Q) (hE : IsElemAbelianTwo E) : Nat.card E ≤ 2 ^ f := by
-  refine quotient_card_elemAbelian_le h finrank_idForm (idForm_isSymm h) (idForm_separatingLeft h)
+  refine quotient_card_elemAbelian_le h finrank_V (idForm_isSymm h) (idForm_separatingLeft h)
     (π := π.comp (matrixSUEquiv h).symm.toMonoidHom) ?_ ?_ E hE
   · exact hπ.comp (matrixSUEquiv h).symm.surjective
   · intro z hz

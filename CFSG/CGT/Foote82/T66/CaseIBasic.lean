@@ -4,6 +4,9 @@ public import CFSG.CGT.Foote82.T66.MC1Steps
 import CFSG.CGT.Foote82.Lemma61
 import CFSG.Quasithin.Background.G11Basic
 public import CFSG.CGT.Foote82.T66.CaseIPerm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -211,48 +214,20 @@ theorem Hyp.conj_L_eq (h : Hyp G L z v H₁ m ψ) :
       group
 
 omit [Finite V] in
-theorem add_self_eq_zero' (a : V) : a + a = 0 := by
-  have h : (2 : ZMod 2) • a = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
-  rwa [two_smul] at h
-
-omit [Finite V] in
-theorem neg_eq_self' (a : V) : -a = a := by
-  rw [neg_eq_iff_add_eq_zero, add_self_eq_zero']
-
-omit [Finite V] in
-theorem sub_eq_add' (a b : V) : a - b = a + b := by rw [sub_eq_add_neg, neg_eq_self']
-
-theorem eq_one_or_eq_of_mem_zpowers {Γ : Type*} [Group Γ] {g k : Γ} (hg : orderOf g = 2)
-    (hk : k ∈ Subgroup.zpowers g) : k = 1 ∨ k = g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have h2 : (orderOf g : ℤ) = 2 := by rw [hg]; rfl
-  have h : g ^ n = g ^ (n % 2) := by rw [← h2, zpow_mod_orderOf]
-  rw [h]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h0
-  · left; rw [h0, zpow_zero]
-  · right; rw [h0, zpow_one]
-
-theorem mul_self_of_orderOf_two {Γ : Type*} [Group Γ] {g : Γ} (hg : orderOf g = 2) :
-    g * g = 1 := by
-  have := pow_orderOf_eq_one g
-  rw [hg, sq] at this
-  exact this
-
-omit [Finite V] in
 theorem fix_commSpace_of_involution {t : GLV V} (ht : orderOf t = 2) {w : V}
     (hw : w ∈ commSpace (Subgroup.zpowers t) ⊤) : t w = w := by
   have htt : ∀ u : V, t (t u) = u := fun u => by
-    have := congrArg (fun f : GLV V => f u) (mul_self_of_orderOf_two ht)
+    have := congrArg (fun f : GLV V => f u) (mul_self_of_orderOf_eq_two ht)
     simpa using this
   have hle : commSpace (Subgroup.zpowers t) ⊤ ≤
       LinearMap.eqLocus (t : V →ₗ[ZMod 2] V) LinearMap.id := by
     refine commSpace_le_iff.2 fun k hk u _ => ?_
     rw [LinearMap.mem_eqLocus]
-    rcases eq_one_or_eq_of_mem_zpowers ht hk with hk1 | hkt
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hk with hk1 | hkt
     · subst hk1; simp
     · subst hkt
       show k (k u - u) = k u - u
-      rw [map_sub, htt, sub_eq_add', sub_eq_add', add_comm]
+      rw [map_sub, htt, sub_V, sub_V, add_comm]
   exact hle hw
 
 omit [Finite V] in
@@ -280,7 +255,7 @@ noncomputable abbrev UU (z : GLV V) (ψ : ↥H₁ ≃* Equiv.Perm (Fin (m + 6 + 
   commSpace (Subgroup.zpowers z) ⊤ ⊓ commSpace (Subgroup.zpowers (yy ψ)) ⊤
 
 theorem Hyp.zz (h : Hyp G L z v H₁ m ψ) : z * z = 1 :=
-  mul_self_of_orderOf_two h.std.orderOf_s
+  mul_self_of_orderOf_eq_two h.std.orderOf_s
 
 theorem Hyp.setup6 (h : Hyp G L z v H₁ m ψ) : Setup6 G (Subgroup.zpowers z) L :=
   h.std.extremal.toConf66.setup.toSetup6

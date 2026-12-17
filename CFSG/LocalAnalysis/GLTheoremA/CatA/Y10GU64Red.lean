@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Glue
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSimple
+public import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField_2
 
 public section
 

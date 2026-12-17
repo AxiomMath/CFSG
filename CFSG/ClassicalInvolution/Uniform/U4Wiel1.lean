@@ -15,13 +15,6 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isSubnormal_subgroupOf_top' {X K : Subgroup G} (h : IsSubnormal K X) :
-    (K.subgroupOf X).IsSubnormal := by
-  have := isSubnormal_subgroupOf h X
-  rw [Subgroup.subgroupOf_self] at this
-  exact Components.mathlib_subnormal_of_chain this Subgroup.IsSubnormal.top
-
 theorem twinLemma3_central {C J₁ J₂ : Subgroup G} {z : G} (hC : oddCoreIn C = ⊥)
     (h₁ : IsSubnormal J₁ C) (h₂ : IsSubnormal J₂ C)
     (e₁ : Nonempty (↥J₁ ≃* SL(2, ZMod 3))) (e₂ : Nonempty (↥J₂ ≃* SL(2, ZMod 3)))
@@ -29,14 +22,14 @@ theorem twinLemma3_central {C J₁ J₂ : Subgroup G} {z : G} (hC : oddCoreIn C 
     J₁ = J₂ ∨ ⁅J₁, J₂⁆ = ⊥ := by
   obtain ⟨e₁⟩ := e₁
   obtain ⟨e₂⟩ := e₂
-  have hJ₁C : J₁ ≤ C := isSubnormal_le h₁
-  have hJ₂C : J₂ ≤ C := isSubnormal_le h₂
+  have hJ₁C : J₁ ≤ C := IsSubnormal.le h₁
+  have hJ₂C : J₂ ≤ C := IsSubnormal.le h₂
   have hHC : J₁ ⊔ J₂ ≤ C := sup_le hJ₁C hJ₂C
   have hHsub : IsSubnormal (J₁ ⊔ J₂) C := by
-    have a₁ := isSubnormal_subgroupOf_top' h₁
-    have a₂ := isSubnormal_subgroupOf_top' h₂
+    have a₁ := Q3.M.isSubnormal_subgroupOf_top' h₁
+    have a₂ := Q3.M.isSubnormal_subgroupOf_top' h₂
     have hj := CFSG.GroupTheory.isSubnormal_sup a₁ a₂
-    have := Components.chain_map C.subtype (Components.chain_of_mathlib_subnormal hj)
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map C.subtype (IsSubnormal.of_mathlib hj)
     rwa [Subgroup.map_top, Subgroup.range_subtype, Subgroup.map_sup,
       Subgroup.map_subgroupOf_eq_of_le hJ₁C, Subgroup.map_subgroupOf_eq_of_le hJ₂C] at this
   have hOH : oddCoreIn (J₁ ⊔ J₂) = ⊥ :=
@@ -45,7 +38,7 @@ theorem twinLemma3_central {C J₁ J₂ : Subgroup G} {z : G} (hC : oddCoreIn C 
   have hJ₂H : J₂ ≤ J₁ ⊔ J₂ := le_sup_right
   have hsub : ∀ J : Subgroup G, IsSubnormal J C → J ≤ J₁ ⊔ J₂ → IsSubnormal J (J₁ ⊔ J₂) := by
     intro J hJ hJH
-    have := isSubnormal_inf hJ (J₁ ⊔ J₂)
+    have := IsSubnormal.inf hJ (J₁ ⊔ J₂)
     rwa [inf_eq_left.mpr hJH, inf_eq_right.mpr hHC] at this
   set H : Subgroup G := J₁ ⊔ J₂ with hH
   have hY : J₁.subgroupOf H ⊔ J₂.subgroupOf H = ⊤ := by
@@ -76,13 +69,13 @@ theorem twinLemma3_central {C J₁ J₂ : Subgroup G} {z : G} (hC : oddCoreIn C 
   have e₁' : ↥(J₁.subgroupOf H) ≃* SL(2, ZMod 3) := (Subgroup.subgroupOfEquivOfLe hJ₁H).trans e₁
   have e₂' : ↥(J₂.subgroupOf H) ≃* SL(2, ZMod 3) := (Subgroup.subgroupOfEquivOfLe hJ₂H).trans e₂
   have hsolv : Group.IsSolvable ↥H :=
-    Q3.Twin.isSolvable_of_sup_eq_top hY (isSubnormal_subgroupOf_top' (hsub J₁ h₁ hJ₁H))
-      (isSubnormal_subgroupOf_top' (hsub J₂ h₂ hJ₂H)) (Q3.Twin.isSolvable_subgroup e₁')
+    Q3.Twin.isSolvable_of_sup_eq_top hY (Q3.M.isSubnormal_subgroupOf_top' (hsub J₁ h₁ hJ₁H))
+      (Q3.M.isSubnormal_subgroupOf_top' (hsub J₂ h₂ hJ₂H)) (Q3.Twin.isSolvable_subgroup e₁')
       (Q3.Twin.isSolvable_subgroup e₂')
   have hzcH : ∀ y : ↥H, (⟨z, hJ₁H hz₁⟩ : ↥H) * y = y * ⟨z, hJ₁H hz₁⟩ := fun y =>
     Subtype.ext (hzc y.1 (hHC y.2))
-  rcases Q3.SP3.twin_of_central hsolv hO (isSubnormal_subgroupOf_top' (hsub J₁ h₁ hJ₁H))
-      (isSubnormal_subgroupOf_top' (hsub J₂ h₂ hJ₂H)) e₁' e₂' hz' (Subgroup.mem_subgroupOf.mpr hz₁)
+  rcases Q3.SP3.twin_of_central hsolv hO (Q3.M.isSubnormal_subgroupOf_top' (hsub J₁ h₁ hJ₁H))
+      (Q3.M.isSubnormal_subgroupOf_top' (hsub J₂ h₂ hJ₂H)) e₁' e₂' hz' (Subgroup.mem_subgroupOf.mpr hz₁)
       hzcH with h | h
   · left
     have := congrArg (Subgroup.map H.subtype) h
@@ -180,8 +173,8 @@ theorem commutator_le_oddCoreIn_central {C K J : Subgroup G} {z t : G}
     (eK : Nonempty (K ⧸ classicalInvolutionOddCore K ≃* SL(2, ZMod 3)))
     (eJ : Nonempty (J ⧸ classicalInvolutionOddCore J ≃* SL(2, ZMod 3))) :
     ⁅K, J⁆ ≤ Balance.oddCoreIn C := by
-  have hKle : K ≤ C := isSubnormal_le hKC
-  have hJle : J ≤ C := isSubnormal_le hJC
+  have hKle : K ≤ C := IsSubnormal.le hKC
+  have hJle : J ≤ C := IsSubnormal.le hJC
   obtain ⟨e₁⟩ := eK
   obtain ⟨e₂⟩ := eJ
   have hz' : orderOf (⟨z, hKle hzK⟩ : C) = 2 := by rw [Subgroup.orderOf_mk]; exact hz

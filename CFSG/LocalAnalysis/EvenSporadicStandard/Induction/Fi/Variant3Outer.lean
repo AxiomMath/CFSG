@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +49,7 @@ theorem link5b_outer (hdata : Sol78Link5bData K₁ L₁ T s) (hKq : CFSG.IsQuasi
     s ∈ normalizer (L₁ : Set H) ∧ s ∉ L₁ ⊔ centralizer (L₁ : Set H) ∧
       ∀ k ∈ K₁, k * s = s * k := by
   have hsN : s ∈ normalizer (L₁ : Set H) :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.2 hdata.link.1.symm
+    sz32b_mem_normalizer_iff_map.2 hdata.link.1.symm
   have hKs : ∀ k ∈ K₁, k * s = s * k := fun k hk =>
     (mem_centralizer_iff.1 (hdata.K_comp.1 hk) s
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers s))).symm

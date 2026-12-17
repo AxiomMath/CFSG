@@ -20,7 +20,7 @@ theorem IsPermAction.not_isPComponent_layer_of_noFix (hρ : IsPermAction θ ρ) 
       θ ((⟨x, hxM⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M))
     (hLN : ∀ g ∈ normalizer (M : Set X), g * a = a * g → g ∈ normalizer (L : Set X))
     {c : X} (hcN : c ∈ normalizer (M : Set X)) (hc2 : c * c = 1) (hca : c * a = a * c)
-    (hcA : ρ ⟨c, hcN⟩ ∈ alternatingGroup (Fin n)) (h5 : n - (ρ ⟨c, hcN⟩).support.card < 5)
+    (hcA : ρ ⟨c, hcN⟩ ∈ alternatingGroup (Fin n)) (h5 : n - (ρ ⟨c, hcN⟩).supportFinset.card < 5)
     {Y : Subgroup X} (hLY : L ⊓ centralizer ({c} : Set X) ≤ Y)
     (hYC : Y ≤ centralizer ({a} : Set X) ⊓ centralizer ({c} : Set X)) {R : Subgroup X}
     (hRL : R ≤ L) (hRY : R ≤ Y) : ¬ IsPComponent 2 (R.subgroupOf Y) := by
@@ -32,8 +32,8 @@ theorem IsPermAction.not_isPComponent_layer_of_noFix (hρ : IsPermAction θ ρ) 
     rw [← map_mul, show (⟨c, hcN⟩ : ↥(normalizer (M : Set X))) * ⟨c, hcN⟩ = 1 from
       Subtype.ext hc2, map_one]
   obtain ⟨q, hq⟩ := four_dvd_card_support_of_mem_alternating hσ2 hcA
-  have hcard : (ρ ⟨c, hcN⟩).support.card ≤ n := by
-    have := Finset.card_le_univ (ρ ⟨c, hcN⟩).support
+  have hcard : (ρ ⟨c, hcN⟩).supportFinset.card ≤ n := by
+    have := Finset.card_le_univ (ρ ⟨c, hcN⟩).supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨m, hm⟩ := hodd
   have hYN : Y ≤ normalizer (L : Set X) := fun z hz =>

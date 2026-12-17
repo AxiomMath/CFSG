@@ -14,7 +14,7 @@ open MulAction
 theorem five_dvd_support
     {X : Type} [Fintype X] [DecidableEq X]
     (z g : Equiv.Perm X) (hg : g ^ 5 = 1) (hcomm : g*z = z*g)
-    (hfixed : ∀ x : X, g x = x → z x = x) : 5 ∣ z.support.card := by
+    (hfixed : ∀ x : X, g x = x → z x = x) : 5 ∣ z.supportFinset.card := by
   classical
   let _ : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   let c : Subgroup.centralizer ({z} : Set (Equiv.Perm X)) :=
@@ -23,11 +23,11 @@ theorem five_dvd_support
   have hc : c ^ 5 = 1 := Subtype.ext hg
   have ha : a ^ 5 = 1 := by rw [←map_pow,hc,map_one]
   by_contra hn
-  obtain ⟨x,hx⟩ := Equiv.Perm.exists_fixed_point_of_prime (α := z.support) (p := 5) (n := 1)
+  obtain ⟨x,hx⟩ := Equiv.Perm.exists_fixed_point_of_prime (α := z.supportFinset) (p := 5) (n := 1)
     (by simpa only [Fintype.card_coe] using hn)
     (by simpa only [pow_one] using ha)
   have hgx : g x.val = x.val := congrArg Subtype.val hx
-  exact Equiv.Perm.mem_support.mp x.property (hfixed x.val hgx)
+  exact Equiv.Perm.mem_supportFinset_iff.mp x.property (hfixed x.val hgx)
 
 theorem not_mem_alternating
     {X : Type} [Fintype X] [DecidableEq X]
@@ -50,12 +50,12 @@ theorem not_mem_alternating
       exact mem_fixedPoints_iff_card_orbit_eq_one.mp hy
     rw [he,hO] at h1
     omega
-  have hsub : (↑z.val.val.support : Set X) ⊆ (fixedPoints Q X ∪ orbit Q x)ᶜ := by
+  have hsub : (↑z.val.val.supportFinset : Set X) ⊆ (fixedPoints Q X ∪ orbit Q x)ᶜ := by
     intro y hy
     rintro (hf | ho)
-    · exact Equiv.Perm.mem_support.mp hy (hf z)
-    · exact Equiv.Perm.mem_support.mp hy (hzO y ho)
-  have hupper : z.val.val.support.card ≤ 30 := by
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hy (hf z)
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hy (hzO y ho)
+  have hupper : z.val.val.supportFinset.card ≤ 30 := by
     have hh := Set.ncard_le_ncard hsub
     rw [Set.ncard_coe_finset,Set.ncard_compl,Set.ncard_union_eq hdis,
       ←Nat.card_coe_set_eq,←Nat.card_coe_set_eq,hfixed,hO,Nat.card_eq_fintype_card,hcard] at hh
@@ -65,7 +65,7 @@ theorem not_mem_alternating
   rw [hcard] at hmin
   have hfive := five_dvd_support z.val.val g.val (congrArg Subtype.val hg5)
     (congrArg Subtype.val hcomm) hfixg
-  have hs : z.val.val.support.card = 30 := by omega
+  have hs : z.val.val.supportFinset.card = 30 := by omega
   intro heven
   have htwo : z.val.val ^ 2 = 1 := congrArg (fun q : Q => q.val.val) hz2
   have hfour := SimpleActionEven.four_dvd_support_of_even_involution z.val.val htwo

@@ -8,11 +8,6 @@ namespace CFSG.KS.RouteP
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.RouteP
 
-theorem memS_xor (a b N : Nat) : memS (Nat.xor a b) N = (memS a N ^^ memS b N) := by
-  unfold memS
-  change (a ^^^ b).testBit _ = _
-  rw [Nat.testBit_xor]
-
 theorem memS_ptsS {N : Nat} (hN : N < 920808) : memS ptsS N = true := by
   unfold memS
   have h1 : (N % 3 * 524288 + N / 3) % 524288 = N / 3 := by

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryBasic
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeUniDefs
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -35,11 +38,6 @@ private lemma hf_smul_right {K : Type} [Field K] (q : ℕ) (c : K) (u v : Fin 6 
   simp only [hf, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private theorem X3subC_irreducible {K : Type} [Field K] {lam : K}
-    (hlam : ∀ μ : K, μ ^ 3 ≠ lam) :
-    Irreducible (Polynomial.X ^ 3 - Polynomial.C lam : Polynomial K) :=
-  irreducible_X_pow_sub_C_of_prime Nat.prime_three hlam
-
 private lemma aeval_X3subC {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     {T : V →ₗ[K] V} {lam : K} (hT : T ^ 3 = lam • 1) :
     Polynomial.aeval T (Polynomial.X ^ 3 - Polynomial.C lam : Polynomial K) = 0 := by
@@ -61,10 +59,11 @@ private lemma aeval_eq_zero_iff_dvd {K : Type} [Field K] {V : Type} [AddCommGrou
     [Module K V] [Nontrivial V] {T : V →ₗ[K] V} {lam : K} (hlam : ∀ μ : K, μ ^ 3 ≠ lam)
     (hT : T ^ 3 = lam • 1) (p : Polynomial K) :
     Polynomial.aeval T p = 0 ↔ Polynomial.X ^ 3 - Polynomial.C lam ∣ p := by
-  have hker : RingHom.ker (Polynomial.aeval T) =
+  have hker : RingHom.ker (Polynomial.aeval (R := K) T : Polynomial K →+* (V →ₗ[K] V)) =
       Ideal.span {Polynomial.X ^ 3 - Polynomial.C lam} := by
     rw [minpoly.ker_aeval_eq_span_minpoly, minpoly_eq_X3subC hlam hT]
-  rw [← RingHom.mem_ker, hker, Ideal.mem_span_singleton]
+  rw [← RingHom.coe_coe (Polynomial.aeval T), ← RingHom.mem_ker, hker,
+    Ideal.mem_span_singleton]
 
 private lemma aeval_mul_eq_one_of_not_dvd {K : Type} [Field K] {V : Type} [AddCommGroup V]
     [Module K V] [Nontrivial V] {T : V →ₗ[K] V} {lam : K} (hlam : ∀ μ : K, μ ^ 3 ≠ lam)
@@ -387,19 +386,10 @@ private lemma one_add_pow_of_sq_zero {R : Type} [Ring R] {N : R} (hN : N * N = 0
       rw [← Nat.cast_smul_eq_nsmul (R := R) (n + 1) N, Nat.cast_add, Nat.cast_one, add_smul,
         one_smul, Nat.cast_smul_eq_nsmul (R := R) n N, add_assoc]
 
-private lemma three_dvd_sq_sub_one {q : ℕ} (h : 3 ∣ q + 1) : 3 ∣ q ^ 2 - 1 := by
-  have h1 : (q + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h
-  have h2 : q % 3 = 2 := by omega
-  have h3 : q ^ 2 % 3 = 1 := by
-    rw [pow_two, Nat.mul_mod, h2]
-  refine ⟨q ^ 2 / 3, ?_⟩
-  have := Nat.div_add_mod (q ^ 2) 3
-  omega
-
 private lemma three_dvd_card_units {K : Type} [Field K] [Finite K] {q : ℕ}
     (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1) : 3 ∣ Nat.card Kˣ := by
   rw [Nat.card_units, hK]
-  exact three_dvd_sq_sub_one hq3
+  exact dvd_sq_sub_one_of_add hq3
 
 private lemma exists_omega {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1) :
@@ -560,9 +550,9 @@ private lemma is_scalar_of_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 
     with hMtoLin
   have hMtoLin_apply : ∀ v : Fin 6 → K, MtoLin v = (M : Matrix (Fin 6) (Fin 6) K) *ᵥ v := by
     intro v
-    rw [hMtoLin, Matrix.toLin'_apply]
+    rw [hMtoLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hMtoLin3 : MtoLin ^ 3 = 1 := by
-    rw [hMtoLin, ← Matrix.toLin'_pow, hM3, Matrix.toLin'_one]
+    rw [hMtoLin, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM3, Matrix.mulVecLin_one]
     exact Module.End.one_eq_id.symm
   have hMisoL : ∀ u v : Fin 6 → K, hf q (MtoLin u) (MtoLin v) = hf q u v := by
     intro u v
@@ -681,24 +671,9 @@ private lemma is_scalar_of_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 
   rw [Matrix.ext_iff_mulVec]
   intro v
   have h := congrArg (fun f : (Fin 6 → K) →ₗ[K] (Fin 6 → K) => f v) hMtoLin_eq
-  rw [hMtoLin, Matrix.toLin'_apply, LinearMap.smul_apply, one_apply_eq_self] at h
+  rw [hMtoLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply, one_apply_eq_self] at h
   rw [Matrix.smul_mulVec, Matrix.one_mulVec]
   exact h
-private lemma exists_two_pow_of_card {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
-    (hK : Nat.card K = q ^ 2) : ∃ f : ℕ, q = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hn, hcard⟩ := FiniteField.card (K := K) 2
-  have hcard' : Nat.card K = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hcard
-  have hq2 : q ^ 2 = 2 ^ (n : ℕ) := by rw [← hK, hcard']
-  have hdvd : q ∣ 2 ^ (n : ℕ) := ⟨q, by rw [← pow_two, hq2]⟩
-  obtain ⟨f, _, hf⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact ⟨f, hf⟩
-
-private lemma central_mul_assoc {G : Type*} [Group G] {w : G}
-    (hw : ∀ x : G, w * x = x * w) (x y : G) : x * (w * y) = w * (x * y) :=
-  calc x * (w * y) = (x * w) * y := (mul_assoc x w y).symm
-    _ = (w * x) * y := by rw [← hw x]
-    _ = w * (x * y) := mul_assoc w x y
 
 private lemma pow_mul_right_of_central {G : Type*} [Group G] {z a b : G}
     (hz : ∀ n : ℕ, ∀ x : G, z ^ n * x = x * z ^ n)
@@ -713,7 +688,7 @@ private lemma pow_mul_right_of_central {G : Type*} [Group G] {z a b : G}
         _ = a * (z ^ n * b * a ^ n) := by rw [ih]
         _ = z ^ n * (a * (b * a ^ n)) := by
               rw [mul_assoc (z ^ n) b (a ^ n)]
-              exact central_mul_assoc (hz n) a (b * a ^ n)
+              exact mul_mul_central (hz n) a (b * a ^ n)
         _ = z ^ n * ((a * b) * a ^ n) := by rw [mul_assoc]
         _ = z ^ n * ((z * b * a) * a ^ n) := by rw [hab]
         _ = z ^ (n + 1) * b * a ^ (n + 1) := by rw [pow_succ]; group
@@ -761,7 +736,7 @@ private lemma mul_cube_eq_cube_mul_cube {G : Type*} [Group G]
       _ = a ^ 2 * (z⁻¹ * (a * b)) * b ^ 2 := by rw [hba]
       _ = z⁻¹ * (a ^ 2 * (a * b)) * b ^ 2 := by
             congr 1
-            exact central_mul_assoc hzneg (a ^ 2) (a * b)
+            exact mul_mul_central hzneg (a ^ 2) (a * b)
       _ = z⁻¹ * a ^ 3 * b ^ 3 := by group
   calc (a * b) ^ 3 = a * (b * a) ^ 2 * b := by
         simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -769,7 +744,7 @@ private lemma mul_cube_eq_cube_mul_cube {G : Type*} [Group G]
     _ = (z⁻¹) ^ 2 * (a * (a * b) ^ 2 * b) := by
           rw [show a * ((z⁻¹) ^ 2 * (a * b) ^ 2) * b
                 = (z⁻¹) ^ 2 * (a * (a * b) ^ 2 * b) by
-                rw [central_mul_assoc (hznegpow 2) a ((a * b) ^ 2)]; group]
+                rw [mul_mul_central (hznegpow 2) a ((a * b) ^ 2)]; group]
     _ = (z⁻¹) ^ 2 * (z⁻¹ * a ^ 3 * b ^ 3) := by rw [hkey]
     _ = a ^ 3 * b ^ 3 := by
           have h1 : (z⁻¹) ^ 2 * (z⁻¹ * a ^ 3 * b ^ 3)
@@ -806,16 +781,16 @@ theorem u6_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     ¬ ∃ W : Submodule K (Fin 6 → K), W ≠ ⊥ ∧ IsTotallyIsotropicSU q W ∧
       ∀ a ∈ Ahat, ∀ w ∈ W, (a : Matrix (Fin 6) (Fin 6) K) *ᵥ w ∈ W := by
   rintro ⟨W, hWne, hWiso, hWstab⟩
-  obtain ⟨f, hf⟩ := exists_two_pow_of_card hK
+  obtain ⟨f, hf⟩ := exists_pow_two_eq hK
   set T : (Fin 6 → K) →ₗ[K] (Fin 6 → K) := Matrix.toLin' (d : Matrix (Fin 6) (Fin 6) K)
     with hTdef
   have hT3 : T ^ 3 = lam • 1 := by
-    rw [hTdef, ← Matrix.toLin'_pow, hd3]
+    rw [hTdef, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hd3]
     ext v
     simp
   have hdW : ∀ w ∈ W, T w ∈ W := by
     intro w hw
-    rw [hTdef, Matrix.toLin'_apply]
+    rw [hTdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hWstab d hdA w hw
   obtain ⟨hWfr, hWperp⟩ :=
     finrank_eq_three_and_perp_eq_self hK hf hlam hT3 hWne hWiso hdW
@@ -945,8 +920,8 @@ theorem u6_par_impossible {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
             ∘ₗ Matrix.toLin' (d : Matrix (Fin 6) (Fin 6) K)
           = Matrix.toLin' (d : Matrix (Fin 6) (Fin 6) K)
             ∘ₗ Matrix.toLin' ((((a : Cg) : Ahat) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)
-      rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul]
-      exact congrArg Matrix.toLin' hmat
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul]
+      exact congrArg Matrix.mulVecLin hmat
     have hMW : ∀ w ∈ W, ((((a : Cg) : Ahat) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *ᵥ w ∈ W :=
       hWstab ((a : Cg) : Ahat) ((a : Cg) : Ahat).2
     have hM3 : ((((a : Cg) : Ahat) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) ^ 3 = 1 := by

@@ -26,11 +26,11 @@ private lemma i167CLin_r_one_aux3 {K : Type} [Field K] {d : ℕ} (g : GL (Fin d)
   have hψg : (i167CLin_r_one_aux1 K g : (Fin d → K) →ₗ[K] (Fin d → K))
       = Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) := by
     refine LinearMap.ext fun v => ?_
-    simpa [Matrix.toLin'_apply] using i167CLin_r_one_aux2 g v
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using i167CLin_r_one_aux2 g v
   refine ⟨hψg, ?_⟩
   have hsub : Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) - 1
       = Matrix.toLin' ((g : Matrix (Fin d) (Fin d) K) - 1) := by
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     congr 1
   rw [hψg, hsub]
 

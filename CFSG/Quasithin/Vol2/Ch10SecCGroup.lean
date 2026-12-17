@@ -4,6 +4,9 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,11 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC
 open CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem isPerfect_of_commutator_eq {K : Subgroup G} (hK : ⁅K, K⁆ = K) : Group.IsPerfect ↥K := by
-  refine ⟨?_⟩
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_subtype_commutator, hK, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem map_eq_bot_of_isPerfect_of_isSolvable {X Y : Type*} [Group X] [Group Y]
     [Group.IsSolvable Y] (f : X →* Y) (K : Subgroup X) [hK : Group.IsPerfect ↥K] :
@@ -57,7 +55,7 @@ theorem le_of_perfect_of_le_sup_of_isPGroup {p : ℕ} [Fact p.Prime] {K L P : Su
     exact hl
   have hpq : IsPGroup p (↥X ⧸ L.subgroupOf X) := hP.of_surjective _ hsurj
   have : Group.IsNilpotent (↥X ⧸ L.subgroupOf X) := hpq.isNilpotent
-  have : Group.IsPerfect ↥K := isPerfect_of_commutator_eq hK
+  have : Group.IsPerfect ↥K := isPerfect_of_comm_eq hK
   have : Group.IsPerfect ↥(K.subgroupOf X) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKle).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hKle).symm.surjective
@@ -93,22 +91,6 @@ theorem le_pCoreOf_or_eq_of_normal {X N : Subgroup G} (hX : ⁅X, X⁆ = X)
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hc')
 
-omit [Finite G] in
-theorem le_normalizer_inf' {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hA hg) h, Subgroup.mem_normalizer_iff.mp (hB hg) h]
-
-omit [Finite G] in
-theorem le_normalizer_sup {X L O : Subgroup G} (hL : X ≤ Subgroup.normalizer (L : Set G))
-    (hO : X ≤ Subgroup.normalizer (O : Set G)) :
-    X ≤ Subgroup.normalizer ((L ⊔ O : Subgroup G) : Set G) :=
-  fun _ hg => Subgroup.inf_normalizer_le_normalizer_sup L O ⟨hL hg, hO hg⟩
-
 theorem le_of_le_sup_of_le_centralizer {A L K : Subgroup G} {x : G}
     (hLn : L ⊔ A ≤ Subgroup.normalizer (L : Set G))
     (hAn : L ⊔ A ≤ Subgroup.normalizer (A : Set G))
@@ -126,10 +108,10 @@ theorem le_of_le_sup_of_le_centralizer {A L K : Subgroup G} {x : G}
   have hNX : N ≤ X := sup_le le_sup_left hOX
   have hOn : X ≤ Subgroup.normalizer (O : Set G) :=
     hAn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
-  have hNn : X ≤ Subgroup.normalizer (N : Set G) := le_normalizer_sup hLn hOn
+  have hNn : X ≤ Subgroup.normalizer (N : Set G) := le_normalizer_sup' hLn hOn
   have hAL : A ⊓ L ≤ O := by
     rcases le_pCoreOf_or_eq_of_normal hAperf hAsimp inf_le_left
-        (le_normalizer_inf' (le_sup_right.trans hAn) (le_sup_right.trans hLn)) with h | h
+        (le_normalizer_inf_of_le (le_sup_right.trans hAn) (le_sup_right.trans hLn)) with h | h
     · exact h
     · exact absurd (h ▸ inf_le_right.trans hLx) hAx
   have hAN : A ⊓ N ≤ O := by
@@ -145,7 +127,7 @@ theorem le_of_le_sup_of_le_centralizer {A L K : Subgroup G} {x : G}
     (hNX.trans hLn) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A) hKperf h)
   have hKNO : K ⊓ N ≤ pCoreOf 2 K := by
     rcases le_pCoreOf_or_eq_of_normal hKperf hKsimp inf_le_left
-        (le_normalizer_inf' Subgroup.le_normalizer (hKle.trans hNn)) with h | h
+        (le_normalizer_inf_of_le Subgroup.le_normalizer (hKle.trans hNn)) with h | h
     · exact h
     · exact absurd (h ▸ inf_le_right) hKN
   set CA : Subgroup G := A ⊓ Subgroup.centralizer {x} with hCA

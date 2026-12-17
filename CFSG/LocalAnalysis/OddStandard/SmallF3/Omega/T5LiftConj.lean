@@ -12,18 +12,9 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private theorem centerIn_commute {G : Type} [Group G] {H : Subgroup G} {a x : G}
-    (ha : a ∈ centerIn H) (hx : x ∈ H) : a * x = x * a := by
-  obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-  exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp ha' ⟨x, hx⟩)).symm
-
 private theorem mem_oddCoreIn_map {G : Type} [Group G] {H : Subgroup G} {x : G}
     (hx : x ∈ oddCoreIn H) : x ∈ (CFSG.oddCore ↥H).map H.subtype := by
   simpa only [oddCoreIn, CFSG.inSubgroup] using hx
-
-private theorem oddCoreIn_le' {G : Type} [Group G] (H : Subgroup G) : oddCoreIn H ≤ H := by
-  rw [oddCoreIn, CFSG.inSubgroup]
-  exact Subgroup.map_subtype_le _
 
 private def conjHom {G : Type} [Group G] (H : Subgroup G) (n : G)
     (hn : n ∈ Subgroup.normalizer (H : Set G)) : H →* H where
@@ -222,12 +213,12 @@ theorem t5_conj_of_coverAct (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ} (h :
         exact Subgroup.mem_map_of_mem L.subtype hker
       have hm_to : m = t * (t * m) := by
         rw [← mul_assoc, ht_sq, one_mul]
-      have hoL : t * m ∈ L := oddCoreIn_le' L ho_mem
+      have hoL : t * m ∈ L := oddCoreIn_le_X L ho_mem
       refine ⟨t, t * m, ht, Or.inr rfl, ho_mem, hm_to, ht_sq,
         t5_normalizer_commute hL ht ht2 he.1, ?_⟩
       exact centerIn_commute ht hoL
   obtain ⟨a, o, ha_center, hac, ho, hm_ao, ha2, he_a, ha_o⟩ := hdecomp
-  have hoL : o ∈ L := oddCoreIn_le' L ho
+  have hoL : o ∈ L := oddCoreIn_le_X L ho
   have hker_odd : Odd (Nat.card (CFSG.oddCore ↥L)) :=
     h.ker_eq ▸ (h.oddCentralCover hL).odd_card_ker
   have ho_odd : Odd (orderOf o) := by

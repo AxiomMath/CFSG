@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.CGT.PushingUpLit.SYMB.ProdCard
 public import CFSG.HardMathSupport.RichardWeiss.Proving.CommutingClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.HardMathSupport.RichardWeiss.Proving
 open CFSG.Quasithin CFSG.Open
 
 variable {G : Type} [Group G]
-
-theorem mul_comm_of_mem_isMulCommutative {E : Subgroup G} (hE : IsMulCommutative E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.is_comm.comm (⟨a, ha⟩ : E) ⟨b, hb⟩)
 
 theorem isElemAbelian_sup_of_centralizer {A V : Subgroup G} (hAab : IsElemAbelian 2 A)
     (hV : IsElemAbelian 2 V) :
@@ -32,10 +29,10 @@ theorem isElemAbelian_sup_of_centralizer {A V : Subgroup G} (hAab : IsElemAbelia
       ∀ y ∈ ((A ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) ∪ (V : Set G),
       x * y = y * x := by
     rintro x (hx | hx) y (hy | hy)
-    · exact mul_comm_of_mem_isMulCommutative hAc (hKA x hx) (hKA y hy)
+    · exact v_comm hAc (hKA x hx) (hKA y hy)
     · exact hKV x hx y hy
     · exact (hKV y hy x hx).symm
-    · exact mul_comm_of_mem_isMulCommutative hVc hx hy
+    · exact v_comm hVc hx hy
   have h2 : ∀ x ∈ ((A ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) ∪ (V : Set G),
       x ^ 2 = 1 := by
     rintro x (hx | hx)
@@ -57,14 +54,14 @@ theorem inf_centralizer_inf_eq {A V : Subgroup G} (hV : IsElemAbelian 2 V) :
     exact ⟨hxA, hxV⟩
   · rintro ⟨hxA, hxV⟩
     refine ⟨⟨hxA, ?_⟩, hxV⟩
-    exact Subgroup.mem_centralizer_iff.2 fun h hh => mul_comm_of_mem_isMulCommutative hVc hh hxV
+    exact Subgroup.mem_centralizer_iff.2 fun h hh => v_comm hVc hh hxV
 
 theorem inf_le_centralizer_inf {A V : Subgroup G} (hAab : IsElemAbelian 2 A) :
     A ⊓ V ≤ V ⊓ Subgroup.centralizer (A : Set G) := by
   obtain ⟨hAc, -⟩ := hAab
   rintro x ⟨hxA, hxV⟩
   refine ⟨hxV, ?_⟩
-  exact Subgroup.mem_centralizer_iff.2 fun h hh => mul_comm_of_mem_isMulCommutative hAc hh hxA
+  exact Subgroup.mem_centralizer_iff.2 fun h hh => v_comm hAc hh hxA
 
 theorem card_le_card_sup_core [Finite G] {A K V : Subgroup G} (hAab : IsElemAbelian 2 A)
     (hJ : Nat.card ↥(K ⊔ V) * Nat.card ↥(A ⊓ V) = Nat.card ↥K * Nat.card ↥V)

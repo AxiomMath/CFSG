@@ -28,20 +28,12 @@ theorem inClassG_comp (h : InClassG S H ι) (c : S ≃* S) : InClassG S H (ι.co
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 c.surjective, ← MonoidHom.range_eq_map]
   exact ⟨h.injective.comp c.injective, hrange ▸ h.sylow, h.fitting_eq, h.quotient⟩
 
-theorem pCore_le_range (hG : InClassG S H ι) : CFSG.pCore 2 H ≤ ι.range := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 ι.range := hG.sylow.2.1
-  have hidx : ¬ 2 ∣ ι.range.index := by
-    have := hG.sylow.2.2
-    rwa [Subgroup.relIndex_top_right] at this
-  exact (CFSG.pCore_isPGroup (p := 2) (G := H)).le_sylow_of_normal (hp.toSylow hidx)
-
 omit [Finite H] in
 theorem tripleE_le_pCore : tripleE H ≤ CFSG.pCore 2 H :=
   Subgroup.map_subtype_le _
 
 theorem tripleE_le_range (hG : InClassG S H ι) : tripleE H ≤ ι.range :=
-  tripleE_le_pCore.trans (pCore_le_range hG)
+  tripleE_le_pCore.trans (CGT.PushingUp.pCore_le_range hG)
 
 theorem tripleE_normal : (tripleE H).Normal :=
   CFSG.QuasithinUnique.Setup.Campbell.elemCenterIn_normal (G := H) 2 (CFSG.pCore 2 H)
@@ -88,12 +80,6 @@ theorem jOf_le_jOf {S T : Subgroup G} (hJS : jOf T ≤ S) (hST : S ≤ T) : jOf 
     ⟨hAS, hA.2.1, fun B hBS hB => hA.2.2 B (hBS.trans hST) hB⟩
   exact le_iSup₂_of_le (f := fun A (_ : CFSG.Quasithin.IsMaxElemAbelian S A) => A) A hA' le_rfl
 
-theorem jOf_le_proofS (D : Data G) : jOf D.T ≤ proofS D := by
-  refine le_inf (uc22p22e_jOf_le_self D.T) (fun j hj => ?_)
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact ((uc22p22e_mem_omegaZJ'.1 hz).2.1 j hj).symm
-
 theorem centralizer_elemThompsonCenterTorsion_proofS (D : Data G) :
     Subgroup.centralizer (elemThompsonCenterTorsion ↥(proofS D) 2 : Set ↥(proofS D)) = ⊤ := by
   have hST : proofS D ≤ D.T := inf_le_left
@@ -107,9 +93,6 @@ theorem centralizer_elemThompsonCenterTorsion_proofS (D : Data G) :
     uc22p22e_mem_omegaZJ'.2 ⟨hST hzS', fun j hj => hzc j (hJ hj), hz2⟩
   have hs := (Subgroup.mem_centralizer_iff.1 s.2.2) _ hzE
   exact Subtype.ext hs
-
-omit [Finite G] in
-theorem map_pCore (H : Subgroup G) : (CFSG.pCore 2 ↥H).map H.subtype = CFSG.Open.pCoreOf 2 H := rfl
 
 theorem map_tripleE (H : Subgroup G) : (tripleE ↥H).map H.subtype = omegaZJ22 (CFSG.Open.pCoreOf 2 H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

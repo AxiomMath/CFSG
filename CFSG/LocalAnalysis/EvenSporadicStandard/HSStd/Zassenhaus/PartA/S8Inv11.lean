@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Inv10
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,7 +31,7 @@ theorem Jtilde_equiv : Nonempty (↥(Jtilde hb a K) ≃* alternatingGroup (Fin 6
   have hJK := JG_le_K hb a hK hcj hall
   let mk : ↥K →* ↥K ⧸ center ↥K := QuotientGroup.mk' (center ↥K)
   have hcen : center ↥(JG hb a.toPA6.toPA5) = ⊥ :=
-    center_eq_bot_of_simple (JG_simple hb a.toPA6.toPA5) (JG_nonab hb a.toPA6.toPA5)
+    sd_center_eq_bot_of_simple (JG_simple hb a.toPA6.toPA5) (JG_nonab hb a.toPA6.toPA5)
   have hinj : Function.Injective (mk.comp (JKsub hb a K).subtype) := by
     rw [injective_iff_map_eq_one]
     intro j hj
@@ -55,9 +60,9 @@ theorem inv_derived :
   have hle : Jtilde hb a K ≤ N := Jtilde_le hb a hK hcj hall
   set Jt' : Subgroup ↥N := (Jtilde hb a K).subgroupOf N with hJt'
   let e1 : ↥Jt' ≃* ↥(Jtilde hb a K) := Subgroup.subgroupOfEquivOfLe hle
-  have hs : IsSimpleGroup ↥Jt' := (MulEquiv.isSimpleGroup_congr (e1.trans eJt)).2 s8_A6_simple
+  have hs : IsSimpleGroup ↥Jt' := (MulEquiv.isSimpleGroup_congr (e1.trans eJt)).2 isSimpleGroup_alt6
   have hna : ∃ x y : ↥Jt', x * y ≠ y * x := by
-    obtain ⟨a1, b1, h⟩ := s8_A6_nonab
+    obtain ⟨a1, b1, h⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨(e1.trans eJt).symm a1, (e1.trans eJt).symm b1, fun hh => h (by
       have := congrArg (e1.trans eJt) hh
       simpa using this)⟩

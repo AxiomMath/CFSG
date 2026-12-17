@@ -183,7 +183,7 @@ private lemma onanB_exists_conj_witness {X : Type} [Group X] [Finite X]
     intro htop
     rw [Subgroup.subgroupOf_eq_top] at htop
     exact hlt.ne (le_antisymm hlt.le htop)
-  obtain ⟨u, huN, huS⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨u, huN, huS⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent ((P ⊔ R).subgroupOf (P ⊔ Q)) hSlt)
   have hconj : ∀ h ∈ P ⊔ R, (u : X) * h * (u : X)⁻¹ ∈ P ⊔ R := by
     intro h hh

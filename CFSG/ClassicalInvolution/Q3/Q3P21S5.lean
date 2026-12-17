@@ -103,7 +103,7 @@ theorem block_data_three3 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 
       H₂ ≠ a • 1 ∧ H₂ ≠ (-a) • 1 := by
   classical
   set σ := unitaryInvolution K p f with hσ
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨s, hs⟩ := hsq
   have hGform := blockDiag_of_normalizes3 hK hq hiso ⟨s, hs⟩ hnorm
   set P : Matrix (Fin 2) (Fin 2) K := !![G 0 0, G 0 1; G 1 0, G 1 1] with hP
@@ -332,7 +332,7 @@ theorem core_fixed_short_linear3 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2)
   classical
   set σ := unitaryInvolution K p f with hσ
   have hσσ : ∀ c, σ (σ c) = c := unitaryInvolution_involutive hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hn : (2 : ℕ) ≤ 4 := by norm_num
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | h

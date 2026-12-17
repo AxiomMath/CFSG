@@ -24,67 +24,25 @@ section Lin
 
 variable {F : Type} [Field F]
 
-private theorem exists_mulVec_e0_e1' {u w : Fin 3 → F} (hu : u ≠ 0) (hw : ∀ t : F, w ≠ t • u) :
-    ∃ x : SL3 F, ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] = u ∧
-      ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] = w := by
-  obtain ⟨x₁, hx₁⟩ := exists_mulVec_e0_eq hu
-  set w' := ((x₁⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w with hw'
-  have hx₁w : ((x₁ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w' = w := by
-    rw [hw', Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
-  have h12 : w' 1 ≠ 0 ∨ w' 2 ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    apply hw (w' 0)
-    have e : w' = w' 0 • ![1, 0, 0] := by
-      funext k; fin_cases k <;> simp [hcon.1, hcon.2]
-    rw [← hx₁w]
-    nth_rewrite 1 [e]
-    rw [Matrix.mulVec_smul, hx₁]
-  obtain ⟨x₂, hx₂0, hx₂1⟩ : ∃ x₂ : SL3 F,
-      ((x₂ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] = ![1, 0, 0] ∧
-      ((x₂ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] = w' := by
-    rcases h12 with h1 | h2
-    · refine ⟨⟨!![1, w' 0, 0; 0, w' 1, 0; 0, w' 2, (w' 1)⁻¹], ?_⟩, ?_, ?_⟩
-      · rw [Matrix.det_fin_three]; simp [h1]
-      · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-      · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-    · by_cases h1 : w' 1 = 0
-      · refine ⟨⟨!![1, w' 0, 0; 0, 0, -(w' 2)⁻¹; 0, w' 2, 0], ?_⟩, ?_, ?_⟩
-        · rw [Matrix.det_fin_three]; simp [h2]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1]
-      · refine ⟨⟨!![1, w' 0, 0; 0, w' 1, 0; 0, w' 2, (w' 1)⁻¹], ?_⟩, ?_, ?_⟩
-        · rw [Matrix.det_fin_three]; simp [h1]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-  refine ⟨x₁ * x₂, ?_, ?_⟩
-  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hx₂0, hx₁]
-  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hx₂1, hx₁w]
-
 private theorem dualMat_transposeInv (g : SL3 F) :
     dualMat (transposeInv g) = ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) := by
   rw [← coe_transposeInv, transposeInv_transposeInv]
-
-private theorem inv_mulVec_mulVec (a : SL3 F) (x : Fin 3 → F) :
-    ((a⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ (((a : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) =
-      x := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, inv_mul_cancel, coe_one_SL3, Matrix.one_mulVec]
 
 private theorem exists_dualMat_mulVec_eq {d v : Fin 3 → F} (hd : d ≠ 0) (hv : v ≠ 0) :
     ∃ g : SL3 F, dualMat g *ᵥ d = v := by
   obtain ⟨a, ha⟩ := exists_mulVec_e0_eq hd
   obtain ⟨b, hb⟩ := exists_mulVec_e0_eq hv
   refine ⟨transposeInv (b * a⁻¹), ?_⟩
-  rw [dualMat_transposeInv, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← ha, inv_mulVec_mulVec, hb]
+  rw [dualMat_transposeInv, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← ha, mulVec_inv_mulVec, hb]
 
 private theorem exists_dualMat_pair {u w u' w' : Fin 3 → F} (hu : u ≠ 0)
     (hw : ∀ t : F, w ≠ t • u) (hu' : u' ≠ 0) (hw' : ∀ t : F, w' ≠ t • u') :
     ∃ g : SL3 F, dualMat g *ᵥ u = u' ∧ dualMat g *ᵥ w = w' := by
-  obtain ⟨a, ha₀, ha₁⟩ := exists_mulVec_e0_e1' hu hw
-  obtain ⟨b, hb₀, hb₁⟩ := exists_mulVec_e0_e1' hu' hw'
+  obtain ⟨a, ha₀, ha₁⟩ := S45.exists_mulVec_e0_e1 hu hw
+  obtain ⟨b, hb₀, hb₁⟩ := S45.exists_mulVec_e0_e1 hu' hw'
   refine ⟨transposeInv (b * a⁻¹), ?_, ?_⟩
-  · rw [dualMat_transposeInv, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← ha₀, inv_mulVec_mulVec, hb₀]
-  · rw [dualMat_transposeInv, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← ha₁, inv_mulVec_mulVec, hb₁]
+  · rw [dualMat_transposeInv, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← ha₀, mulVec_inv_mulVec, hb₀]
+  · rw [dualMat_transposeInv, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← ha₁, mulVec_inv_mulVec, hb₁]
 
 private theorem eq_zero_of_dualMat_mulVec_eq_zero (g : SL3 F) {d : Fin 3 → F}
     (h : dualMat g *ᵥ d = 0) : d = 0 := by
@@ -136,7 +94,7 @@ theorem exists_good_of_isSecD (hb : 4 < critDist 𝔛) {α β γ ε α' : Vtx �
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   have hex₁ := commutator_zm_qv_eq_usup h hb hφ hα hγM hαβ hβγ hH hψs hψ hs
   have hex₂ := usup_eq_of_isSecD h hb hφ hα hγM hαβ hβγ hH hψs hψ hs
   obtain ⟨hUC, hCG, -, hsum, -⟩ := hs
@@ -145,7 +103,7 @@ theorem exists_good_of_isSecD (hb : 4 < critDist 𝔛) {α β γ ε α' : Vtx �
   have hZγQ : ZM 𝔛 γ ≤ Qv 𝔛 α' := zm_le_qv_of_dist_lt _ hγM hdγ
   have hUγQ : Uloc h.le L γ ≤ Qv 𝔛 α' := (uloc_le_zm h hfull hγM).trans hZγQ
   have hkγ : ∀ k ∈ stab 𝔛 γ, k • γ = γ := fun k hk => (mem_stab _).mp hk
-  have hkαM : ∀ k : 𝔘, IsMVtx 𝔛 (k • α) := fun k => (isMVtx_smul _ k α).mpr hα
+  have hkαM : ∀ k : 𝔘, IsMVtx 𝔛 (k • α) := fun k => (PU.isMVtx_smul _ k α).mpr hα
   have hkβ : ∀ k ∈ stab 𝔛 γ, 𝔄 γ (k • β) := fun k hk => by
     have := (adj_smul _ k β γ).mpr hβγ
     rw [hkγ k hk] at this
@@ -185,7 +143,7 @@ theorem exists_good_of_isSecD (hb : 4 < critDist 𝔛) {α β γ ε α' : Vtx �
       refine iSup₂_le fun k hk => ?_
       rw [← zm_smul]
       have hdk : (puAmalgam h.le).treeGraph.dist γ (k • α) ≤ 2 := by
-        have e := dist_smul _ k γ α
+        have e := PU.dist_smul _ k γ α
         rw [hkγ k hk] at e
         rw [e, tdist_comm]
         exact hdαγ
@@ -208,7 +166,7 @@ theorem exists_good_of_isSecD (hb : 4 < critDist 𝔛) {α β γ ε α' : Vtx �
       intro x hx
       refine ⟨hZαV k hk hx, ?_⟩
       rw [← xm_eq_zm h hfull (hkαM k)] at hx
-      exact sq_eq_one_of_mem_omegaOneCenterOf hx
+      exact RankThree.PartTwo.Sec15.SimsBaumann.sbomz_sq_eq_one hx
     exact fun v hv => (hVS hv).2
   have hVQ : ∀ v ∈ V, ∀ y ∈ Qv 𝔛 γ, ⁅v, y⁆ ∈ Uloc h.le L γ := by
     have hUn := stab_le_normalizer_uloc h γ

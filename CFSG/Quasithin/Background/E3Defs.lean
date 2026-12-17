@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Vol2.Ch3Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -149,3 +151,191 @@ end Internal
 end E3
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E6
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.mQuot_inf_le_add {V U U' : Subgroup G} (hV : IsPGroup 2 V) :
+    E3.mQuot V (U ⊓ U') ≤ E3.mQuot V U + E3.mQuot V U' := by
+  have h1 := Subgroup.relIndex_inf_le (H := U) (K := U') (L := V)
+  rw [E3.relIndex_eq_two_pow hV, E3.relIndex_eq_two_pow hV, E3.relIndex_eq_two_pow hV,
+    ← pow_add] at h1
+  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
+
+end CFSG.Quasithin.E6
+
+namespace CFSG.Quasithin.H13.Mat
+open CFSG.Quasithin
+open CFSG.Quasithin.E3
+variable {V : Type} {W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite W]
+
+omit [Finite V] [Finite W] in
+public theorem mQuot_top_map (e : V ≃* W) (B : Subgroup V) :
+    mQuot ⊤ (B.map e.toMonoidHom) = mQuot ⊤ B := by
+  unfold mQuot
+  have h := Subgroup.relIndex_map_map_of_injective (f := e.toMonoidHom) B ⊤ e.injective
+  rw [Subgroup.map_top_of_surjective _ e.surjective] at h
+  rw [h]
+
+end CFSG.Quasithin.H13.Mat
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Quasithin.E3
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mQuot_inf_right (V U : Subgroup G) : E3.mQuot V (U ⊓ V) = E3.mQuot V U := by
+  unfold E3.mQuot
+  rw [Subgroup.inf_relIndex_right]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin.E3
+open scoped IsMulCommutative
+variable {W : Type*} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem mQuot_add_rk {X : Type*} [Group X] [Finite X] {A B : Subgroup X} (hBA : B ≤ A) :
+    mQuot A B + rk ↥B = rk ↥A := by
+  unfold mQuot rk
+  simp only [Nat.padicValNat_def]
+  have h := Subgroup.relIndex_mul_card B A
+  rw [inf_eq_left.2 hBA] at h
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero' A B) Nat.card_pos.ne', h]
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecG
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.Vol2.Ch11.SecG
+
+namespace CFSG.Quasithin.E6
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_of_isSylowIn_of_le {Q P K : Subgroup G} (hQ : IsSylowIn 2 Q K) (hQP : Q ≤ P)
+    (hPK : P ≤ K) (hP : IsPGroup 2 P) : P ≤ Q := by
+  have h1 : Q.relIndex P ∣ Q.relIndex K :=
+    ⟨P.relIndex K, (Subgroup.relIndex_mul_relIndex Q P K hQP hPK).symm⟩
+  have h2 : Q.relIndex P = 2 ^ E3.mQuot P Q := E3.relIndex_eq_two_pow hP Q
+  by_contra hne
+  have h3 : Q.relIndex P ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.1 h)
+  have h4 : 2 ∣ Q.relIndex P := by
+    rw [h2]
+    refine dvd_pow_self 2 fun h0 => h3 ?_
+    rw [h2, h0, pow_zero]
+  exact hQ.not_dvd_relIndex (h4.trans h1)
+
+end CFSG.Quasithin.E6
+
+namespace CFSG.Quasithin.H13.Sec1217
+open CFSG.Quasithin.E3
+open scoped IsMulCommutative commutatorElement
+
+public theorem gammaCheck_mono {W : Type} [CommGroup W] {k k' : ℕ} (h : k ≤ k')
+    (P : Subgroup (MulAut W)) : gammaCheck k P ≤ gammaCheck k' P := by
+  unfold gammaCheck
+  exact iSup₂_le fun X hX => iSup_le fun hXk =>
+    le_iSup₂_of_le (f := fun X (_ : X ≤ P) => ⨆ (_ : mQuot P X ≤ k'), fixV X) X hX
+      (le_iSup_of_le (hXk.trans h) le_rfl)
+
+end CFSG.Quasithin.H13.Sec1217
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cfg1667Ne
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem relIndex_ne_zero_of_isPGroup {A : Subgroup G} (hA : IsPGroup 2 A)
+    (B : Subgroup G) : B.relIndex A ≠ 0 := by
+  rw [E3.relIndex_eq_two_pow hA B]
+  exact pow_ne_zero _ (by norm_num)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cfg1667Ne
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s15_Eleven_wClos_le (V : Subgroup G) (i : ℕ) (X : Subgroup G) : E3.wClos V i X ≤ X :=
+  iSup₂_le fun _ hA => hA.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem rk_sup_of_comm {H K : Subgroup G}
+    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
+    rk ↥(H ⊔ K) = rk ↥H + rk ↥K := by
+  unfold rk
+  rw [card_sup_eq_mul hcomm hinf]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne']
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.E3
+open scoped commutatorElement
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mQuot_bot_eq_rk (X : Subgroup G) : mQuot X ⊥ = rk ↥X := by
+  unfold mQuot rk
+  rw [Subgroup.relIndex_bot_left]
+
+end CFSG.Quasithin.E3
+
+namespace CFSG.Quasithin.H13.H9Conj
+open CFSG.Quasithin.E3
+variable {W : Type} [CommGroup W]
+
+public theorem fixV_le_gammaCheck {k : ℕ} {P X : Subgroup (MulAut W)} (hX : X ≤ P)
+    (hXk : mQuot P X ≤ k) : fixV X ≤ gammaCheck k P := by
+  unfold gammaCheck
+  exact le_iSup₂_of_le (f := fun X (_ : X ≤ P) => ⨆ (_ : mQuot P X ≤ k), fixV X) X hX
+    (le_iSup_of_le hXk le_rfl)
+
+end CFSG.Quasithin.H13.H9Conj
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cfg1667Ne
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mQuot_le_one_of_relIndex_le_two {A : Subgroup G} (hA : IsPGroup 2 A)
+    {B : Subgroup G} (h : B.relIndex A ≤ 2) : E3.mQuot A B ≤ 1 := by
+  by_contra hc
+  have hc' : 2 ≤ E3.mQuot A B := by omega
+  have hpow : B.relIndex A = 2 ^ E3.mQuot A B := E3.relIndex_eq_two_pow hA B
+  have h4 : 4 ≤ B.relIndex A := by
+    rw [hpow]
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ E3.mQuot A B := pow_le_pow_right (by norm_num) hc'
+  omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cfg1667Ne

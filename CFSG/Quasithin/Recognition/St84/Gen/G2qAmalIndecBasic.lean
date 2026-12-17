@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalBorel
 public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalIndecSec
 
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,11 +17,11 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {f : ℕ}
 
-private theorem le_left_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
+public theorem le_left_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
     (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L1 :=
   (hD.borelOf_inf_borelOf hH h1 h2).symm.le.trans (inf_le_left.trans (borelOf_le L1 S))
 
-private theorem le_right_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
+public theorem le_right_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
     (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L2 :=
   (hD.borelOf_inf_borelOf hH h1 h2).symm.le.trans (inf_le_right.trans (borelOf_le L2 S))
 
@@ -35,7 +37,7 @@ theorem G2qCoord.one_le_f {L : Subgroup G} (c : G2qCoord L S f) : 1 ≤ f := by
   exact lt_irrefl 1 htwo
 
 omit [Finite G] in
-private theorem comm_of_mem_centerOf_left (hD : G2qLocalData L1 L2 S f) {z y : G}
+public theorem comm_of_mem_centerOf_left (hD : G2qLocalData L1 L2 S f) {z y : G}
     (hz : z ∈ centerOf (pCoreOf 2 L1)) (hy : y ∈ L1) : y * z = z * y := by
   rw [hD.center_left] at hz
   exact mul_comm_of_mem_centerOf hz hy
@@ -102,9 +104,9 @@ theorem G2qCoordRight.mem_W_iff (c : G2qCoordRight L2 S f) {x : G} :
       have h0 : natSecVec β ⁅(l : G), x⁆ = 0 :=
         (natSecVec_eq_zero_iff hβker (commutator_mem_pCoreOf_of_mem l.2 hxQ)).mpr
           (c.center_le (hcomm l l.2))
-      rw [natSecVec_commutator hβeq l hxQ (conj_mem_pCoreOf_of_mem l.2 hxQ)] at h0
+      rw [natSecVec_commutator hβeq l hxQ (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj l.2 hxQ)] at h0
       exact sub_eq_zero.mp h0
-    exact (natSecVec_eq_zero_iff hβker hxQ).mp (eq_zero_of_forall_sl2_mulVec_eq hfix)
+    exact (natSecVec_eq_zero_iff hβker hxQ).mp (Lin2.eq_zero_of_fixed_by_sl2 hfix)
 
 omit [Finite G] in
 private theorem conj_mem_W_of_mem_normalizer (c : G2qCoordRight L2 S f) {g x : G}
@@ -181,7 +183,7 @@ theorem G2qCoordRight.W_le_pCoreOf_left (hH : Hyp111 L1 L2 S) (hD : G2qLocalData
     (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2))
     (c : G2qCoordRight L2 S f) : c.W ≤ pCoreOf 2 L1 := by
   by_contra hle
-  obtain ⟨w₀, hw₀, hw₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨w₀, hw₀, hw₀Q⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hSL2 : S ≤ L2 := le_right_of_g2q hH hD h1 h2
   have hcomm : ∀ y ∈ pCoreOf 2 L1, ∀ a ∈ pCoreOf 2 L2, ⁅y, a⁆ ∈ centerOf (pCoreOf 2 L2) := by
     intro y hy a ha
@@ -203,7 +205,7 @@ theorem G2qCoordRight.W_le_pCoreOf_left (hH : Hyp111 L1 L2 S) (hD : G2qLocalData
   obtain ⟨β, hβs, hβker, hβeq⟩ := c.natW
   have hf := c.one_le_f
   obtain ⟨x, hxQ1, hxQ2⟩ : ∃ x ∈ pCoreOf 2 L1, x ∉ pCoreOf 2 L2 := by
-    refine IsConcreteLE.not_le_iff_exists.mp fun hle' => ?_
+    refine not_le_iff_exists_mem_notMem.mp fun hle' => ?_
     have hcard := hD.card_inf
     rw [inf_eq_left.mpr hle', hD.card_left] at hcard
     have := Nat.pow_right_injective (le_refl 2) hcard
@@ -218,7 +220,7 @@ theorem G2qCoordRight.W_le_pCoreOf_left (hH : Hyp111 L1 L2 S) (hD : G2qLocalData
   have hz := hcomm x hxQ1 a haQ
   have h0 : natSecVec β ⁅x, a⁆ = 0 :=
     (natSecVec_eq_zero_iff hβker (c.le_pCoreOf (c.center_le hz))).mpr (c.center_le hz)
-  rw [natSecVec_commutator hβeq ⟨x, hxL2⟩ haQ (conj_mem_pCoreOf_of_mem hxL2 haQ), hr, ha] at h0
+  rw [natSecVec_commutator hβeq ⟨x, hxL2⟩ haQ (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hxL2 haQ), hr, ha] at h0
   have k := congrFun h0 0
   rw [Pi.sub_apply, utriElt_mulVec_apply_zero] at k
   simp at k
@@ -276,7 +278,7 @@ theorem G2qCoordRight.conj_commutator_W (c : G2qCoordRight L2 S f) {l w a : G} (
         simp only [commutatorElement_def]
         group
     _ = ⁅w, l * a * l⁻¹⁆ := commutator_mul_left_eq_of_mem_centerOf hz (c.le_pCoreOf hw)
-        (conj_mem_pCoreOf_of_mem hl ha)
+        (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hl ha)
 
 omit [Finite G] in
 theorem G2qCoordRight.commute_of_mem_W (c : G2qCoordRight L2 S f) {w w' : G} (hw : w ∈ c.W)
@@ -301,7 +303,7 @@ theorem G2qCoordRight.commute_of_mem_W (c : G2qCoordRight L2 S f) {w w' : G} (hw
     have key := natSecVec_conj hβeq l hZ (by rw [e]; exact hZ)
     rw [e] at key
     exact key.symm
-  have h0 := eq_zero_of_forall_sl2_mulVec_eq hfix
+  have h0 := Lin2.eq_zero_of_fixed_by_sl2 hfix
   have h1 : ⁅w, w'⁆ ∈ (⊥ : Subgroup G) := (natSecVec_eq_zero_iff hβker hZ).mp h0
   rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
 
@@ -312,7 +314,7 @@ private theorem conj_mem_closure_commutator_W (c : G2qCoordRight L2 S f) {l : G}
   induction hy using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨w, hw, a, ha, rfl⟩ := hx
-    exact Subgroup.subset_closure ⟨w, hw, l * a * l⁻¹, conj_mem_pCoreOf_of_mem hl ha,
+    exact Subgroup.subset_closure ⟨w, hw, l * a * l⁻¹, EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hl ha,
       c.conj_commutator_W hl hw ha⟩
   | one => simp
   | mul x y _ _ hx hy =>
@@ -330,7 +332,7 @@ theorem G2qCoordRight.centerOf_le_closure_commutator_W (c : G2qCoordRight L2 S f
   have hβinj : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hβker, Subgroup.bot_subgroupOf]
   obtain ⟨w, hw, hwZ⟩ : ∃ w ∈ c.W, w ∉ centerOf (pCoreOf 2 L2) := by
-    refine IsConcreteLE.not_le_iff_exists.mp fun hle => ?_
+    refine not_le_iff_exists_mem_notMem.mp fun hle => ?_
     have hle' := Subgroup.card_le_of_le hle
     rw [c.card_W, card_centerOf_right c] at hle'
     have hf := c.one_le_f
@@ -378,7 +380,7 @@ theorem G2qCoordRight.mem_centerOf_of_commutator_mem (hH : Hyp111 L1 L2 S)
   obtain ⟨l, hl⟩ := c.surj (ltriElt 1)
   have hzero : ∀ a ∈ pCoreOf 2 L2, natSecVec β ⁅w, a⁆ = 0 := by
     intro a ha
-    have hla : (l : G) * a * (l : G)⁻¹ ∈ pCoreOf 2 L2 := conj_mem_pCoreOf_of_mem l.2 ha
+    have hla : (l : G) * a * (l : G)⁻¹ ∈ pCoreOf 2 L2 := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj l.2 ha
     have e := c.conj_commutator_W l.2 hw ha
     have key := natSecVec_conj hβeq l (hZ a ha) (by rw [e]; exact hZ _ hla)
     rw [e, hl] at key

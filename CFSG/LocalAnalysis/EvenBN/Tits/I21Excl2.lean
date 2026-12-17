@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Excl1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,36 +17,9 @@ section Algebra
 
 variable {K : Type*} [Group K]
 
-theorem exists_zpow_mul_zpow_of_mem_closure {a b : K} (h : a * b = b * a) {x : K}
-    (hx : x ∈ closure ({a, b} : Set K)) : ∃ i j : ℤ, x = a ^ i * b ^ j := by
-  have h' : Commute a b := h
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨i, j, rfl⟩ := hx
-    obtain ⟨i', j', rfl⟩ := hy
-    refine ⟨i + i', j + j', ?_⟩
-    have hc : b ^ j * a ^ i' = a ^ i' * b ^ j := (Commute.zpow_zpow h' i' j).eq.symm
-    calc a ^ i * b ^ j * (a ^ i' * b ^ j') = a ^ i * (b ^ j * a ^ i') * b ^ j' := by
-          simp only [mul_assoc]
-      _ = a ^ i * (a ^ i' * b ^ j) * b ^ j' := by rw [hc]
-      _ = a ^ (i + i') * b ^ (j + j') := by
-          rw [zpow_add, zpow_add]; simp only [mul_assoc]
-  | inv x _ hx =>
-    obtain ⟨i, j, rfl⟩ := hx
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, zpow_neg, zpow_neg, ← zpow_neg, ← zpow_neg]
-    exact (Commute.zpow_zpow h' (-i) (-j)).eq.symm
-
 theorem sq_mem_zpowers_of_mem_closure {a b : K} (h : a * b = b * a) (hb : b ^ 2 = 1) {x : K}
     (hx : x ∈ closure ({a, b} : Set K)) : ∃ i : ℤ, x ^ 2 = (a ^ 2) ^ i := by
-  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure h hx
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h hx
   refine ⟨i, ?_⟩
   have h' : Commute a b := h
   rw [(Commute.zpow_zpow h' i j).mul_pow]
@@ -110,33 +88,6 @@ theorem mem_zpowers_of_central [Finite K] {M : Subgroup K} (hcard : Nat.card M =
   have hxz : (⟨x, hxM⟩ : M) ∈ zpowers (⟨c, hcM⟩ : M) := heq ▸ hx'
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxz
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem orderOf_conj' (g z : K) : orderOf (g * z * g⁻¹) = orderOf z := by
-  simpa using orderOf_conj_inv g⁻¹ z
-
-theorem zpow_eq_one_or_self {z : K} (hz : orderOf z = 2) (i : ℤ) : z ^ i = 1 ∨ z ^ i = z := by
-  have h1 : z ^ (i % (2 : ℤ)) = z ^ i := by
-    have := zpow_mod_orderOf z i
-    rwa [hz, Nat.cast_ofNat] at this
-  rw [← h1]
-  have h0 : 0 ≤ i % (2 : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h2 : i % (2 : ℤ) < 2 := Int.emod_lt_of_pos _ (by norm_num)
-  generalize i % (2 : ℤ) = j at h0 h2 ⊢
-  interval_cases j
-  · exact Or.inl (zpow_zero z)
-  · exact Or.inr (zpow_one z)
-
-theorem conj_conj_inv (x q : K) : x⁻¹ * (x * q * x⁻¹) * x = q := by group
-
-theorem conj_inv_conj (x q : K) : x * (x⁻¹ * q * x) * x⁻¹ = q := by group
-
-theorem mem_map_conj_iff (H : Subgroup K) (x q : K) :
-    q ∈ H.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * q * x ∈ H := by
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hp
-  · intro h
-    exact ⟨x⁻¹ * q * x, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 end Algebra
 
@@ -253,8 +204,8 @@ theorem exists_conj_sylow_le (P : Sylow 2 K) {E C : Subgroup K} (hCE : C ≤ E)
   set P' : Subgroup K := (P : Subgroup K).map (MulAut.conj g⁻¹).toMonoidHom with hP'
   have hP'p : IsPGroup 2 P' := P.isPGroup.map _
   have hP'E : P' ≤ E := fun q hq => by
-    rw [hP', mem_map_conj_iff, inv_inv] at hq
-    simpa only [conj_conj_inv] using hg _ hq
+    rw [hP', ffTorus_mem_map_conj_iff, inv_inv] at hq
+    simpa only [conj_id_one] using hg _ hq
   have hP'card : Nat.card P' = Nat.card (P : Subgroup K) :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hQcard : Nat.card Q = Nat.card (P : Subgroup K) := by
@@ -298,7 +249,7 @@ theorem order16_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) (P
   have hz₀P : c ^ 2 ∈ (P : Subgroup L) := pow_mem hcP 2
   have hz₀c : ∀ m ∈ (P : Subgroup L), m * c ^ 2 = c ^ 2 * m := fun m hm =>
     ((Commute.pow_right (show Commute m c from hcc m hm) 2)).eq
-  obtain ⟨g, hgP, hgne⟩ := exists_conj_mem_ne hnab P hz₀P hz₀c hz₀
+  obtain ⟨g, hgP, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne hnab P hz₀P hz₀c hz₀
   set e : L := g⁻¹ * c ^ 2 * g with he
   have he2 : orderOf e = 2 := by rw [he, orderOf_conj_inv, hz₀]
   have heP : e ∈ (P : Subgroup L) := hgP
@@ -341,25 +292,25 @@ theorem order16_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) (P
   have hQ16 : Nat.card Q = 16 := by
     rw [hQ, Subgroup.card_map_of_injective (MulAut.conj x).injective, hcard]
   have hQE : ∀ q ∈ Q, q * e = e * q := fun q hq => by
-    rw [hQ, mem_map_conj_iff] at hq
-    exact Subgroup.mem_centralizer_singleton_iff.mp (by simpa only [conj_inv_conj] using hxE _ hq)
-  have hCQ : C ≤ Q := fun q hq => (mem_map_conj_iff _ _ _).mpr (hxC q hq)
+    rw [hQ, ffTorus_mem_map_conj_iff] at hq
+    exact Subgroup.mem_centralizer_singleton_iff.mp (by simpa only [mul_conj_inv_cancel] using hxE _ hq)
+  have hCQ : C ≤ Q := fun q hq => (ffTorus_mem_map_conj_iff _ _ _).mpr (hxC q hq)
   have heCC : e ∈ C := ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, heP⟩
   have heQ : e ∈ Q := hCQ heCC
   set y : L := x * c * x⁻¹ with hy
-  have hyQ : y ∈ Q := (mem_map_conj_iff _ _ _).mpr (by simpa only [hy, conj_conj_inv] using hcP)
+  have hyQ : y ∈ Q := (ffTorus_mem_map_conj_iff _ _ _).mpr (by simpa only [hy, conj_id_one] using hcP)
   have hyc : ∀ q ∈ Q, q * y = y * q := by
     intro q hq
-    rw [hQ, mem_map_conj_iff] at hq
+    rw [hQ, ffTorus_mem_map_conj_iff] at hq
     have h1 := hcc _ hq
     calc q * y = x * (x⁻¹ * q * x * c) * x⁻¹ := by rw [hy]; group
       _ = x * (c * (x⁻¹ * q * x)) * x⁻¹ := by rw [h1]
       _ = y * q := by rw [hy]; group
-  have hy4 : orderOf y = 4 := by rw [hy, orderOf_conj', hc4]
+  have hy4 : orderOf y = 4 := by rw [hy, Monster.GMS.orderOf_conj_aux, hc4]
   have hQnab : ∃ a ∈ Q, ∃ b ∈ Q, a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hnonab
-    refine ⟨x * a * x⁻¹, (mem_map_conj_iff _ _ _).mpr (by simpa only [conj_conj_inv] using ha),
-      x * b * x⁻¹, (mem_map_conj_iff _ _ _).mpr (by simpa only [conj_conj_inv] using hb),
+    refine ⟨x * a * x⁻¹, (ffTorus_mem_map_conj_iff _ _ _).mpr (by simpa only [conj_id_one] using ha),
+      x * b * x⁻¹, (ffTorus_mem_map_conj_iff _ _ _).mpr (by simpa only [conj_id_one] using hb),
       fun h => hab ?_⟩
     have h2 : x * (a * b) * x⁻¹ = x * (b * a) * x⁻¹ := by
       calc x * (a * b) * x⁻¹ = x * a * x⁻¹ * (x * b * x⁻¹) := by group
@@ -371,7 +322,7 @@ theorem order16_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) (P
   have hyC : y ∈ C := mem_of_central_of_index_two hCQ hQ16 hC8 hCcomm hQnab hyQ hyc
   obtain ⟨i, hi⟩ := hCsq y hyC
   rw [← hey] at hi
-  rcases zpow_eq_one_or_self hz₀ i with h | h
+  rcases zpow_involution hz₀ i with h | h
   · rw [h] at hi
     rw [hi] at he2
     simp at he2

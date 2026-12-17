@@ -12,7 +12,6 @@ import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.PCoreSp
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympLevi
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -33,6 +32,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.IIIaResidualDefs
 import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -63,29 +63,6 @@ private lemma flag_succ_one_eq_span_singleton_D22 (m : ℕ) {K : Type} [Field K]
   rw [SymplecticFlag.flag, ite_eq_left (show 1 ≤ m + 1 by omega), SymplecticFlag.isoFlag,
     hset]
 
-private lemma gl_mulVec_injective_D22 {n : Type} [Fintype n] [DecidableEq n] {K : Type} [Field K]
-    (u : GL n K) : Function.Injective (((u : GL n K) : Matrix n n K).mulVec) :=
-  Matrix.mulVec_injective_iff_isUnit.mpr ⟨u, rfl⟩
-
-private lemma mem_stabilizer_span_singleton_iff_D22 {r : ℕ} {K : Type} [Field K]
-    {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} (hA : Function.Injective A.mulVec)
-    {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) :
-    (Submodule.span K {v}).map (Matrix.mulVecLin A) = Submodule.span K {v} ↔
-      ∃ c : K, A *ᵥ v = c • v := by
-  rw [Submodule.map_span, Set.image_singleton, Matrix.mulVecLin_apply]
-  have hAv : A *ᵥ v ≠ 0 := fun h => hv (hA (by rw [h, Matrix.mulVec_zero]))
-  constructor
-  · intro h
-    have hmem : A *ᵥ v ∈ Submodule.span K {v} := by
-      rw [← h]
-      exact Submodule.mem_span_singleton_self (A *ᵥ v)
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
-    exact ⟨c, hc.symm⟩
-  · rintro ⟨c, hc⟩
-    have hc0 : c ≠ 0 := fun hcz => hAv (by rw [hc, hcz, zero_smul])
-    rw [hc]
-    exact Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc0) v
-
 private lemma lineStab_statedSp_succ_eq_flagStabilizer_D22 (m : ℕ) {K : Type} [Field K] :
     lineStab (StatedSp (m + 1) K) (Pi.single (Sum.inl (0 : Fin (m + 1))) (1 : K))
       = SymplecticHigher.flagStabilizer (m + 1) K ({1} : Set ℕ) := by
@@ -115,19 +92,19 @@ private lemma lineStab_statedSp_succ_eq_flagStabilizer_D22 (m : ℕ) {K : Type} 
   · intro γ hγ
     rw [mem_lineStab] at hγ
     rw [SymplecticFlag.mem_stabilizer]
-    rw [mem_stabilizer_span_singleton_iff_D22 (K := K) (A :=
+    rw [KAdjE.mem_stabilizer_span_singleton_iff_C01 (K := K) (A :=
       ((γ : GL (Fin (m + 1) ⊕ Fin (m + 1)) K) :
         Matrix (Fin (m + 1) ⊕ Fin (m + 1)) (Fin (m + 1) ⊕ Fin (m + 1)) K))
-      (gl_mulVec_injective_D22 (K := K) (γ : GL (Fin (m + 1) ⊕ Fin (m + 1)) K))
+      (gl_mulVec_injective_C01 (K := K) (γ : GL (Fin (m + 1) ⊕ Fin (m + 1)) K))
       (v := Pi.single (Sum.inl (0 : Fin (m + 1))) (1 : K)) hv]
     exact hγ
   · intro γ hγ
     rw [SymplecticFlag.mem_stabilizer] at hγ
     rw [mem_lineStab]
-    rw [mem_stabilizer_span_singleton_iff_D22 (K := K) (A :=
+    rw [KAdjE.mem_stabilizer_span_singleton_iff_C01 (K := K) (A :=
       ((γ : GL (Fin (m + 1) ⊕ Fin (m + 1)) K) :
         Matrix (Fin (m + 1) ⊕ Fin (m + 1)) (Fin (m + 1) ⊕ Fin (m + 1)) K))
-      (gl_mulVec_injective_D22 (K := K) (γ : GL (Fin (m + 1) ⊕ Fin (m + 1)) K))
+      (gl_mulVec_injective_C01 (K := K) (γ : GL (Fin (m + 1) ⊕ Fin (m + 1)) K))
       (v := Pi.single (Sum.inl (0 : Fin (m + 1))) (1 : K)) hv] at hγ
     exact hγ
 

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.OmegaPacked
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.Tactic.ComputeDegree
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -25,32 +27,6 @@ theorem keyLe_total {a b : Entry} (h : ¬keyLe a b = true) : keyLe b a = true :=
     Nat.ble_eq] at *
   omega
 
-theorem mergeF_perm' : ∀ (f : ℕ) (l l' : List Entry), (mergeF f l l').Perm (l ++ l')
-  | 0, l, l' => by simp [mergeF]
-  | _ + 1, [], l' => by simp [mergeF]
-  | _ + 1, e :: l, [] => by simp [mergeF]
-  | f + 1, e :: l, e' :: l' => by
-    unfold mergeF
-    split_ifs
-    · exact (mergeF_perm' f l (e' :: l')).cons e
-    · refine ((mergeF_perm' f (e :: l) l').cons e').trans ?_
-      simpa using (List.perm_middle (a := e') (l₁ := e :: l) (l₂ := l')).symm
-
-theorem splitAlt_perm' : ∀ l : List Entry, ((splitAlt l).1 ++ (splitAlt l).2).Perm l
-  | [] => by simp [splitAlt]
-  | e :: l => by
-    simp only [splitAlt, List.cons_append]
-    exact List.Perm.cons e (List.perm_append_comm.trans (splitAlt_perm' l))
-
-theorem msortF_perm' : ∀ (f : ℕ) (l : List Entry), (msortF f l).Perm l
-  | 0, l => by simp [msortF]
-  | _ + 1, [] => by simp [msortF]
-  | _ + 1, [e] => by simp [msortF]
-  | f + 1, e :: e' :: l => by
-    unfold msortF
-    exact (mergeF_perm' _ _ _).trans
-      (((msortF_perm' f _).append (msortF_perm' f _)).trans (splitAlt_perm' _))
-
 abbrev KSorted (l : List Entry) : Prop := l.Pairwise fun a b => keyLe a b = true
 
 theorem mergeF_sorted : ∀ (f : ℕ) (l l' : List Entry), KSorted l → KSorted l' →
@@ -69,7 +45,7 @@ theorem mergeF_sorted : ∀ (f : ℕ) (l l' : List Entry), KSorted l → KSorted
     split_ifs with hk
     · refine List.pairwise_cons.2 ⟨fun x hx => ?_, mergeF_sorted f l (e' :: l') h.2
         (List.pairwise_cons.2 h') (by simp at hf ⊢; omega)⟩
-      rcases List.mem_append.1 ((mergeF_perm' f l (e' :: l')).mem_iff.1 hx) with hx | hx
+      rcases List.mem_append.1 ((CFSG.LieType.Chevalley.RootOps.mergeF_perm f l (e' :: l')).mem_iff.1 hx) with hx | hx
       · exact h.1 x hx
       · rcases List.mem_cons.1 hx with hx | hx
         · rw [hx]
@@ -78,7 +54,7 @@ theorem mergeF_sorted : ∀ (f : ℕ) (l l' : List Entry), KSorted l → KSorted
     · have hk' := keyLe_total hk
       refine List.pairwise_cons.2 ⟨fun x hx => ?_, mergeF_sorted f (e :: l) l'
         (List.pairwise_cons.2 h) h'.2 (by simp at hf ⊢; omega)⟩
-      rcases List.mem_append.1 ((mergeF_perm' f (e :: l) l').mem_iff.1 hx) with hx | hx
+      rcases List.mem_append.1 ((CFSG.LieType.Chevalley.RootOps.mergeF_perm f (e :: l) l').mem_iff.1 hx) with hx | hx
       · rcases List.mem_cons.1 hx with hx | hx
         · rw [hx]
           exact hk'
@@ -105,8 +81,8 @@ theorem msortF_sorted : ∀ (f : ℕ) (l : List Entry), l.length ≤ 2 ^ f → K
     have hs := splitAlt_length (e :: e' :: l)
     simp only [List.length_cons, pow_succ] at hs hl
     refine mergeF_sorted _ _ _ (msortF_sorted f _ (by omega)) (msortF_sorted f _ (by omega)) ?_
-    rw [(msortF_perm' f (splitAlt (e :: e' :: l)).1).length_eq,
-      (msortF_perm' f (splitAlt (e :: e' :: l)).2).length_eq]
+    rw [(CFSG.LieType.Chevalley.RootOps.msortF_perm f (splitAlt (e :: e' :: l)).1).length_eq,
+      (CFSG.LieType.Chevalley.RootOps.msortF_perm f (splitAlt (e :: e' :: l)).2).length_eq]
     omega
 
 def KLt (a b : Entry) : Prop := a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2.1 < b.2.1)
@@ -185,18 +161,10 @@ theorem good_modE_canonE {w : ℕ} {Y : List Entry} (hY : Y.length ≤ 2 ^ 16)
     simp only [Option.some.injEq] at hxe
     rw [← hxe]
     obtain ⟨y, hy, hy1, hy2⟩ := h2 x (List.mem_filter.1 hx).1
-    have hyY := hp y ((msortF_perm' 16 Y).mem_iff.1 hy)
+    have hyY := hp y ((CFSG.LieType.Chevalley.RootOps.msortF_perm 16 Y).mem_iff.1 hy)
     refine ⟨?_, by simp only; omega, by simp only; omega⟩
     simp only
     omega
-
-theorem length_le_of_nodup {w : ℕ} {l : List ℕ} (hl : l.Nodup) (hw : ∀ x ∈ l, x < w) :
-    l.length ≤ w := by
-  classical
-  rw [← List.toFinset_card_of_nodup hl]
-  calc l.toFinset.card ≤ (Finset.range w).card :=
-        Finset.card_le_card fun x hx => Finset.mem_range.2 (hw x (List.mem_toFinset.1 hx))
-    _ = w := Finset.card_range w
 
 theorem length_le_of_nodup2 {w : ℕ} {l : List (ℕ × ℕ)} (hl : l.Nodup)
     (hw : ∀ x ∈ l, x.1 < w ∧ x.2 < w) : l.length ≤ w * w := by
@@ -223,7 +191,7 @@ theorem good_length {w : ℕ} {A : List Entry} (h : Good w A) : A.length ≤ w *
 
 theorem good_filter_length {w : ℕ} {A : List Entry} (h : Good w A) (m : ℕ) :
     (A.filter fun e => Nat.beq e.1 m).length ≤ w := by
-  have := length_le_of_nodup (w := w) (l := (A.filter fun e => Nat.beq e.1 m).map (·.2.1)) ?_ ?_
+  have := length_le_of_nodupT (n := w) (l := (A.filter fun e => Nat.beq e.1 m).map (·.2.1)) ?_ ?_
   · simpa using this
   · unfold List.Nodup
     rw [List.pairwise_map, List.pairwise_filter]
@@ -489,7 +457,7 @@ theorem cf_modE (h2 : (2 : R) = 0) (A : List Entry) (c r : ℕ) :
 
 theorem cf_canonE (A : List Entry) (c r : ℕ) : cf R (canonE A) c r = cf R A c r := by
   rw [canonE, cf_filter, cf_combineE]
-  exact ((msortF_perm' 16 A).map _).sum_eq
+  exact ((CFSG.LieType.Chevalley.RootOps.msortF_perm 16 A).map _).sum_eq
 
 theorem redW_coeff {s : R} (hs : s ^ 2 + s + 1 = 0) (x : PEntry) (c r : ℕ) :
     cf R (redW 0 x) c r + s * cf R (redW 1 x) c r =
@@ -599,13 +567,10 @@ theorem bR_xor (h2 : (2 : R) = 0) (a b : Bool) : (bR (a ^^ b) : R) = bR a + bR b
   have h11 : (1 : R) + 1 = 0 := by rw [one_add_one_eq_two]; exact h2
   cases a <;> cases b <;> simp [bR, h11]
 
-theorem testBit_xor' (a b i : ℕ) : (Nat.xor a b).testBit i = (a.testBit i ^^ b.testBit i) :=
-  Nat.testBit_xor a b i
-
 theorem pv_xor (h2 : (2 : R) = 0) (w : ℕ) (s : R) (M D : ℕ × ℕ) (c r : ℕ) :
     pv R w s (Nat.xor M.1 D.1, Nat.xor M.2 D.2) c r = pv R w s M c r + pv R w s D c r := by
   unfold pv
-  simp only [testBit_xor', bR_xor h2]
+  simp only [testBit_nxor, bR_xor h2]
   ring
 
 local notation "OPcol" => _root_.Certificates.OmegaPacked.colOf
@@ -660,25 +625,25 @@ theorem pv_stepE (h2 : (2 : R) = 0) {s : R} (hs : s ^ 2 + s + 1 = 0) {w U V d c 
   have hV := testBit_shift_col (c := c) (c' := e.1) hr (hcol V (.inr rfl))
   have hUV := testBit_shift_col (c := c) (c' := e.1)
     (X := Nat.xor (OPcol w (2 ^ w - 1) U e.2.1) (OPcol w (2 ^ w - 1) V e.2.1)) hr
-    (fun i hi => by rw [testBit_xor', hcol U (.inl rfl) i hi, hcol V (.inr rfl) i hi]; rfl)
-  rw [testBit_xor', testBit_colOf, testBit_colOf] at hUV
+    (fun i hi => by rw [testBit_nxor, hcol U (.inl rfl) i hi, hcol V (.inr rfl) i hi]; rfl)
+  rw [testBit_nxor, testBit_colOf, testBit_colOf] at hUV
   rw [testBit_colOf] at hU hV
   unfold pv
   simp only
   interval_cases d
-  · simp only [Nat.beq_refl, ite_true, testBit_xor', hU, hV, bR_xor h2]
+  · simp only [Nat.beq_refl, ite_true, testBit_nxor, hU, hV, bR_xor h2]
     by_cases hc : c = e.1
     · simp [hc, hr]
       ring
     · simp [hc, Ne.symm hc, bR]
-  · simp only [Nat.beq_refl, ite_true, testBit_xor', hV, hUV, bR_xor h2,
+  · simp only [Nat.beq_refl, ite_true, testBit_nxor, hV, hUV, bR_xor h2,
       show Nat.beq 1 0 = false from rfl, Bool.false_eq_true, ite_false]
     by_cases hc : c = e.1
     · simp only [hc, decide_true, Bool.true_and, hr, decide_true, ite_true, bR_xor h2]
       linear_combination (bR (V.testBit (w * e.2.1 + r)) : R) * hs -
         ((bR (V.testBit (w * e.2.1 + r)) : R) * s ^ 2) * h2
     · simp [hc, Ne.symm hc, bR]
-  · simp only [testBit_xor', hU, hUV, bR_xor h2,
+  · simp only [testBit_nxor, hU, hUV, bR_xor h2,
       show Nat.beq 2 0 = false from rfl, show Nat.beq 2 1 = false from rfl,
       Bool.false_eq_true, ite_false]
     by_cases hc : c = e.1

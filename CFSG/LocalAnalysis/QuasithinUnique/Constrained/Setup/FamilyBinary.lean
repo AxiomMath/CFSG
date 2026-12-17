@@ -102,12 +102,12 @@ theorem card_range_displacement [Fact (∀ w : W, w * w = 1)] [Finite W] (l : Mu
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨Additive.ofMul v, ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, binaryLin_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, binaryLin_apply]
     rw [← ofMul_div, div_eq_mul_inv]
   · rintro ⟨x, hx⟩
     refine ⟨Additive.toMul x, ?_⟩
     have := congrArg Additive.toMul hx
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, toMul_sub,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, toMul_sub,
       toMul_binaryLin] at this
     rw [div_eq_mul_inv] at this
     exact this
@@ -240,21 +240,5 @@ theorem eq_conj_of_congr_eq_conj {G H : Type*} [Group G] [Group H] (θ : G ≃* 
   apply θ.injective
   rw [h1]
   simp
-
-theorem isPGroup_two_of_mul_self_eq_one {G : Type*} [Group G] (A : Subgroup G)
-    (hA : ∀ a ∈ A, a * a = 1) : IsPGroup 2 A := by
-  refine IsPGroup.iff_orderOf.2 fun a => ?_
-  have h2 : (a : G) ^ 2 = 1 := by rw [pow_two]; exact hA a a.2
-  have : orderOf (a : G) ∣ 2 ^ 1 := by simpa using orderOf_dvd_of_pow_eq_one h2
-  obtain ⟨k, -, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 this
-  exact ⟨k, by rw [← Subgroup.orderOf_coe]; exact hk'⟩
-
-theorem exists_pow_two_pow_eq_one {G : Type*} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P)
-    {p : G} (hp : p ∈ P) : ∃ k : ℕ, p ^ (2 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hP ⟨p, hp⟩
-  refine ⟨k, ?_⟩
-  have h : orderOf p = 2 ^ k := by rw [← hk, Subgroup.orderOf_mk]
-  rw [← h]
-  exact pow_orderOf_eq_one p
 
 end CFSG.QuasithinUnique.Setup.Family

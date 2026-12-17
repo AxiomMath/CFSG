@@ -6,20 +6,13 @@ public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
 
-private theorem oddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem exists_selfCentralizing_two_core {X : Type*} [Group X] [Finite X] [Nontrivial X]
     (hO : CFSG.oddCore X = ⊥) (hE : CFSG.layer X = ⊥) :
     ∃ Q : Subgroup X, Q.Normal ∧ IsPGroup 2 Q ∧ Q ≠ ⊥ ∧
       (∀ N : Subgroup X, N.Normal → IsPGroup 2 N → N ≤ Q) ∧
       (∀ x : X, (∀ q ∈ Q, q * x = x * q) → x ∈ Q) := by
   have hcore : CFSG.pPrimeCore 2 X = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore X]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two X]
     exact hO
   have hchar := CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot X 2 hcore hE
   refine ⟨CFSG.pCore 2 X, CFSG.pCore_normal, CFSG.pCore_isPGroup, ?_, ?_, ?_⟩

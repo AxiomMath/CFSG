@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB51SL3G
 public import CFSG.Quasithin.Background.FFC13M
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -10,26 +12,6 @@ namespace CFSG.Quasithin
 namespace B5
 
 open CFSG.Assembly.LowTwoRank
-
-theorem exists_hom_section {M S : Type*} [CommGroup M] [CommGroup S] (hM : ∀ m : M, m ^ 2 = 1)
-    (hS : ∀ s : S, s ^ 2 = 1) (φ : M →* S) (hφ : Function.Surjective φ) :
-    ∃ σ : S →* M, ∀ s, φ (σ s) = s := by
-  let _ : Module (ZMod 2) (Additive M) := AddCommGroup.zmodModule fun x => by
-    rw [two_nsmul]
-    exact (pow_two (Additive.toMul x)).symm.trans (hM _)
-  let _ : Module (ZMod 2) (Additive S) := AddCommGroup.zmodModule fun x => by
-    rw [two_nsmul]
-    exact (pow_two (Additive.toMul x)).symm.trans (hS _)
-  let φL : Additive M →ₗ[ZMod 2] Additive S := (MonoidHom.toAdditive φ).toZModLinearMap 2
-  have hsurj : LinearMap.range φL = ⊤ := by
-    rw [LinearMap.range_eq_top]
-    intro s
-    obtain ⟨m, hm⟩ := hφ (Additive.toMul s)
-    exact ⟨Additive.ofMul m, by simp [φL, hm]⟩
-  obtain ⟨g, hg⟩ := φL.exists_rightInverse_of_surjective hsurj
-  refine ⟨MonoidHom.toAdditive.symm g.toAddMonoidHom, fun s => ?_⟩
-  have := LinearMap.congr_fun hg (Additive.ofMul s)
-  simpa [φL] using this
 
 variable {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {K : Type} [Field K]
 
@@ -99,10 +81,6 @@ theorem NatSec.exists_lift_axis {W I : Subgroup V} (c : NatSec L W I K) (hLW : L
     rw [c.hfe g ⟨u₀', hu₀'W⟩ hu'W, h1, hfu₀]
     apply Multiplicative.toAdd.injective
     exact slAct_slAct_inv g _
-
-theorem sq_eq_one_mult [CharP K 2] (s : Multiplicative K) : s ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, two_nsmul, CharTwo.add_self_eq_zero, toAdd_one]
 
 variable [Finite K] [CharP K 2]
 

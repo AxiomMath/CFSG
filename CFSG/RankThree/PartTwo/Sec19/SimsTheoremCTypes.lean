@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec19.F194Item316Leaves
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 import CFSG.HardMathSupport.Cooperstein.Proving.EvenWeightCard
 import CFSG.RankThree.PartTwo.Sec19.SimsItem316SmallHeart
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,12 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.SimsTheoremC
 open CFSG CFSG.QuasithinUnique CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G]
-
-theorem card_quot_eq_of_surjective {L : Subgroup G} {T : Type*} [Group T] (α : L →* T)
-    (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 L) :
-    Nat.card (L ⧸ CFSG.pCore 2 L) = Nat.card T :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker).symm.trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
 
 theorem card_tildeU_eq_of_surjective {L : Subgroup G} {A : Type*} [AddGroup A]
     (β : blockU L →* Multiplicative A) (hβ : Function.Surjective β)
@@ -29,22 +27,17 @@ theorem card_tildeU_eq_of_surjective {L : Subgroup G} {A : Type*} [AddGroup A]
 theorem card_quot_of_isAltNaturalType {L : Subgroup G} {n : ℕ} (h : IsAltNaturalType L n) :
     Nat.card (L ⧸ CFSG.pCore 2 L) = Nat.card (alternatingGroup (Fin n)) := by
   obtain ⟨α, hα, hker, -⟩ := h
-  exact card_quot_eq_of_surjective α hα hker
+  exact Quasithin.SmithC27.card_quot_eq_of_surj α hα hker
 
 theorem card_quot_of_isOmegaPlusType {L : Subgroup G} {m : ℕ} (h : IsOmegaPlusType L m) :
     Nat.card (L ⧸ CFSG.pCore 2 L) = Nat.card (omegaPlusTwo m) := by
   obtain ⟨α, hα, hker, -⟩ := h
-  exact card_quot_eq_of_surjective α hα hker
+  exact Quasithin.SmithC27.card_quot_eq_of_surj α hα hker
 
 theorem card_quot_of_isOmegaMinusType {L : Subgroup G} {m : ℕ} (h : IsOmegaMinusType L m) :
     Nat.card (L ⧸ CFSG.pCore 2 L) = Nat.card (omegaMinusTwo m) := by
   obtain ⟨α, hα, hker, -⟩ := h
-  exact card_quot_eq_of_surjective α hα hker
-
-theorem card_alternatingGroup_fin {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
+  exact Quasithin.SmithC27.card_quot_eq_of_surj α hα hker
 
 theorem card_alternatingGroup_fin_of_le_one {n : ℕ} (hn : n ≤ 1) :
     Nat.card (alternatingGroup (Fin n)) = 1 := by
@@ -54,7 +47,7 @@ theorem card_alternatingGroup_fin_of_le_one {n : ℕ} (hn : n ≤ 1) :
 theorem card_quot_of_isA7FourType {L : Subgroup G} (h : IsA7FourType L) :
     Nat.card (L ⧸ CFSG.pCore 2 L) = 2520 := by
   obtain ⟨⟨α, hα, hker⟩, -⟩ := h
-  rw [card_quot_eq_of_surjective α hα hker, card_alternatingGroup_fin (by norm_num)]
+  rw [Quasithin.SmithC27.card_quot_eq_of_surj α hα hker, card_altGroup (by norm_num)]
   decide
 
 theorem card_quot_of_isA6Z3Type [Finite G] {L : Subgroup G} (h : IsA6Z3Type L) :
@@ -63,7 +56,7 @@ theorem card_quot_of_isA6Z3Type [Finite G] {L : Subgroup G} (h : IsA6Z3Type L) :
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 L)
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv,
-    card_alternatingGroup_fin (by norm_num), hcard] at h1
+    card_altGroup (by norm_num), hcard] at h1
   have h6 : Nat.factorial 6 / 2 = 360 := by decide
   rw [h6] at h1
   have hpos : 0 < Nat.card (CFSG.pCore 2 L) := Nat.card_pos
@@ -145,16 +138,13 @@ theorem four_dvd_factorial_div_two {n : ℕ} (hn : 4 ≤ n) : 4 ∣ n.factorial 
   rw [hk, show 8 * k = 2 * (4 * k) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
   exact dvd_mul_right 4 k
 
-theorem two_le_mul_sub_one {m : ℕ} (hm : 3 ≤ m) : 6 ≤ m * (m - 1) :=
-  le_trans (by norm_num : 6 ≤ 3 * 2) (Nat.mul_le_mul hm (by omega))
-
 theorem two_le_succ_mul {m : ℕ} (hm : 2 ≤ m) : 6 ≤ (m + 1) * m :=
   le_trans (by norm_num : 6 ≤ 3 * 2) (Nat.mul_le_mul (by omega) hm)
 
 theorem IsFType.four_dvd_card_quot [Finite G] {J : Subgroup G} (h : IsFType J) :
     4 ∣ Nat.card (J ⧸ CFSG.pCore 2 J) := by
   rcases h with ⟨n, hn, hA⟩ | hA | ⟨m, hm, hO⟩ | ⟨m, hm, hO⟩ | hA
-  · rw [card_quot_of_isAltNaturalType hA, card_alternatingGroup_fin (by omega)]
+  · rw [card_quot_of_isAltNaturalType hA, card_altGroup (by omega)]
     exact four_dvd_factorial_div_two (by omega)
   · rw [card_quot_of_isA7FourType hA]
     decide
@@ -174,13 +164,6 @@ theorem IsFType.four_dvd_card_quot [Finite G] {J : Subgroup G} (h : IsFType J) :
     exact Dvd.dvd.mul_right h4 s
   · rw [card_quot_of_isA6Z3Type hA]
     decide
-
-theorem not_prime_of_four_dvd {k : ℕ} (h : 4 ∣ k) : ¬ k.Prime := by
-  intro hp
-  have h2 : 2 ∣ k := dvd_trans (by norm_num) h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2
-  rw [← this] at h
-  norm_num at h
 
 theorem isQuasisimple_of_isFType [Finite G] {L : Subgroup G} (hS : IsShort L) (h : IsFType L) :
     CFSG.IsQuasisimple (L ⧸ CFSG.pCore 2 L) :=
@@ -202,7 +185,7 @@ theorem not_isQuasisimple_of_isAltNaturalType_four {L : Subgroup G} (hA : IsAltN
   have h4 : Nat.card (Fin 4) = 4 := by simp
   have hk := alternatingGroup.kleinFour_card_of_card_eq_four h4
   rw [alternatingGroup.kleinFour_eq_commutator h4, htop, Subgroup.card_top,
-    card_alternatingGroup_fin (by norm_num)] at hk
+    card_altGroup (by norm_num)] at hk
   revert hk
   decide
 
@@ -216,7 +199,7 @@ theorem six_le_of_isAltNaturalType_even [Finite G] {L : Subgroup G} {n : ℕ} (h
       rcases Nat.lt_or_ge n 2 with hlt | hge
       · rw [card_alternatingGroup_fin_of_le_one (by omega)] at hp
         exact Nat.not_prime_one hp
-      · rw [card_alternatingGroup_fin hge] at hp
+      · rw [card_altGroup hge] at hp
         rcases Nat.lt_or_ge n 4 with hlt4 | hge4
         · have h2 : n = 2 := by obtain ⟨k, hk⟩ := he; omega
           subst h2

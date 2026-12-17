@@ -213,7 +213,7 @@ theorem normalizer_W {r : PSL(2, h.F)} (hr : r ∈ W.Ro) (hr1 : r ≠ 1) (b : G)
     rw [← hq]
     exact this) (h.κ r) hrR hκr1
   have hbN : b⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers (h.κ r) : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have e : (b⁻¹ * h.κ r * b) ^ k = b⁻¹ * h.κ r ^ k * b := by
       rw [show b⁻¹ * h.κ r * b = b⁻¹ * h.κ r * b⁻¹⁻¹ by rw [inv_inv], conj_zpow, inv_inv]

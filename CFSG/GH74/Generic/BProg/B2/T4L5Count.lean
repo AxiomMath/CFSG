@@ -41,6 +41,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -53,17 +54,6 @@ variable {F : Type} [Field F]
 @[expose] noncomputable def negCount (ε : Fin 5 → F) : ℕ :=
   (Finset.univ.filter fun i => ε i = -1).card
 
-theorem eq_one_or_neg_one {a : F} (ha : a * a = 1) : a = 1 ∨ a = -1 := by
-  have h : (a - 1) * (a + 1) = 0 := by linear_combination ha
-  rcases mul_eq_zero.1 h with h | h
-  · left; linear_combination h
-  · right; linear_combination h
-
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : F) ≠ 1 := by
-  intro h
-  apply h2
-  linear_combination -h
-
 theorem prod_eq_neg_one_pow {ε : Fin 5 → F} (hε : ∀ i, ε i * ε i = 1) :
     ∏ i, ε i = (-1) ^ negCount ε := by
   rw [negCount, ← Finset.prod_const, ← Finset.prod_filter_mul_prod_filter_not Finset.univ
@@ -73,7 +63,7 @@ theorem prod_eq_neg_one_pow {ε : Fin 5 → F} (hε : ∀ i, ε i * ε i = 1) :
     Finset.prod_congr rfl fun i hi => (Finset.mem_filter.1 hi).2
   have h2 : ∏ i ∈ Finset.univ.filter (fun i => ¬ ε i = -1), ε i = 1 := by
     refine Finset.prod_eq_one fun i hi => ?_
-    rcases eq_one_or_neg_one (hε i) with h | h
+    rcases sign_cases (hε i) with h | h
     · exact h
     · exact absurd h (Finset.mem_filter.1 hi).2
   rw [h1, h2, mul_one]
@@ -84,7 +74,7 @@ theorem even_negCount (h2 : (2 : F) ≠ 0) {ε : Fin 5 → F} (hε : ∀ i, ε i
   by_contra hodd
   rw [Nat.not_even_iff_odd] at hodd
   rw [hodd.neg_one_pow] at hdet
-  exact neg_one_ne_one h2 hdet
+  exact neg_one_ne_one_of_two h2 hdet
 
 theorem negCount_le (ε : Fin 5 → F) : negCount ε ≤ 5 := by
   have := Finset.card_filter_le (Finset.univ : Finset (Fin 5)) (fun i => ε i = -1)
@@ -94,7 +84,7 @@ theorem negCount_le (ε : Fin 5 → F) : negCount ε ≤ 5 := by
 theorem eq_one_of_negCount_eq_zero {ε : Fin 5 → F} (hε : ∀ i, ε i * ε i = 1)
     (h0 : negCount ε = 0) : ∀ i, ε i = 1 := by
   intro i
-  rcases eq_one_or_neg_one (hε i) with h | h
+  rcases sign_cases (hε i) with h | h
   · exact h
   · exfalso
     have : i ∈ Finset.univ.filter (fun i => ε i = -1) := Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩
@@ -140,11 +130,11 @@ theorem card_filter_neg_one (h2 : (2 : F) ≠ 0) (φ : E → F) (hmul : ∀ e f,
     have hnot : (Finset.univ.filter fun e => ¬ φ e = -1) = Finset.univ.filter fun e => φ e = 1 := by
       ext e
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rcases eq_one_or_neg_one (hsq e) with h | h
+      rcases sign_cases (hsq e) with h | h
       · rw [h]
-        exact ⟨fun _ => rfl, fun _ => neg_one_ne_one h2 ∘ Eq.symm⟩
+        exact ⟨fun _ => rfl, fun _ => neg_one_ne_one_of_two h2 ∘ Eq.symm⟩
       · rw [h]
-        exact ⟨fun h' => absurd rfl h', fun h' => absurd h' (neg_one_ne_one h2)⟩
+        exact ⟨fun h' => absurd rfl h', fun h' => absurd h' (neg_one_ne_one_of_two h2)⟩
     rw [hnot, hbij, Finset.card_univ] at hsplit
     omega
   · left
@@ -174,7 +164,7 @@ theorem exists_negCount_two_four (h2 : (2 : F) ≠ 0) (hE : Fintype.card E = 8) 
     rw [negCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro i _ h
     rw [hε1 i] at h
-    exact neg_one_ne_one h2 h.symm
+    exact neg_one_ne_one_of_two h2 h.symm
   have hsum : ∑ e, negCount (ε e) =
       ∑ i : Fin 5, (Finset.univ.filter fun e => ε e i = -1).card := by
     simp only [negCount, Finset.card_filter]

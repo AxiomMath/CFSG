@@ -4,6 +4,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonPSL2Partition
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.SchurZassenhaus
 import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -172,41 +176,6 @@ public theorem huppert_II_8_22_maximal_cyclic_representatives
         _ = e j := Quotient.out_eq (e j)
     exact e.injective hq
 
-public theorem cyclic_le_unique_partition_family
-    {G : Type*} [Group G]
-    (Family : Subgroup G → Prop)
-    (hpartition : ∀ x : G, x ≠ 1 →
-      ∃! T : Subgroup G, x ∈ T ∧ Family T)
-    {x : G} (hx : x ≠ 1)
-    {T V : Subgroup G}
-    (hxT : x ∈ T) (hTfamily : Family T)
-    (hxV : x ∈ V) (hVcyclic : IsCyclic V) :
-    V ≤ T := by
-  let : IsCyclic V := hVcyclic
-  rcases IsCyclic.exists_zpow_surjective (G := V) with ⟨v, hv⟩
-  have hv_ne : (v : G) ≠ 1 := by
-    intro hv_one
-    obtain ⟨n, hn⟩ := hv ⟨x, hxV⟩
-    have hnval : (v ^ n : V) = ⟨x, hxV⟩ := hn
-    have hnval' := congrArg Subtype.val hnval
-    change ((v : G) ^ n) = x at hnval'
-    simp [hv_one] at hnval'
-    exact hx hnval'.symm
-  obtain ⟨Tv, hvTv, _hTv_unique⟩ := hpartition (v : G) hv_ne
-  have hxTv : x ∈ Tv := by
-    obtain ⟨n, hn⟩ := hv ⟨x, hxV⟩
-    have hnval : (v : G) ^ n = x := congrArg Subtype.val hn
-    have hvpow : (v : G) ^ n ∈ Tv := Tv.zpow_mem hvTv.1 n
-    rwa [hnval] at hvpow
-  have hTvT : Tv = T :=
-    (hpartition x hx).unique ⟨hxTv, hvTv.2⟩ ⟨hxT, hTfamily⟩
-  intro y hyV
-  obtain ⟨n, hn⟩ := hv ⟨y, hyV⟩
-  have hnval : (v : G) ^ n = y := congrArg Subtype.val hn
-  have hypow : (v : G) ^ n ∈ Tv := Tv.zpow_mem hvTv.1 n
-  rw [hTvT, hnval] at hypow
-  exact hypow
-
 private theorem equiv_torus_reflection_data
     {G : Type u} [Group G] [Finite G]
     (T0 : Subgroup G) (w0 : G)
@@ -347,124 +316,6 @@ public theorem relIndex_eq_two_of_card_eq_two_mul
   rw [hsubcard, hcard] at hmul
   exact Nat.mul_right_cancel Nat.card_pos hmul
 
-private theorem mulEquiv_dihedral_of_cyclic_reflection
-    {G : Type u} [Group G] [Finite G]
-    (C : Subgroup G) (hC : IsCyclic C) (w : G)
-    (hw_not_mem : w ∉ C) (hw_sq : w * w = 1)
-    (hw_inv : ∀ c : G, c ∈ C → w * c * w⁻¹ = c⁻¹)
-    (hindex : C.index = 2) :
-    Nonempty (G ≃* DihedralGroup (Nat.card C)) := by
-  classical
-  let e : Multiplicative (ZMod (Nat.card C)) ≃* C :=
-    zmodCyclicMulEquiv hC
-  let rot : ZMod (Nat.card C) → G := fun i =>
-    (e (Multiplicative.ofAdd i) : C)
-  have hrot_mem (i : ZMod (Nat.card C)) : rot i ∈ C :=
-    (e (Multiplicative.ofAdd i)).property
-  have hrot_add (i j : ZMod (Nat.card C)) :
-      rot (i + j) = rot i * rot j := by
-    exact congrArg Subtype.val (e.map_mul
-      (Multiplicative.ofAdd i) (Multiplicative.ofAdd j))
-  have hrot_neg (i : ZMod (Nat.card C)) :
-      rot (-i) = (rot i)⁻¹ := by
-    exact congrArg Subtype.val (e.map_inv (Multiplicative.ofAdd i))
-  have hrot_zero : rot 0 = 1 := by
-    exact congrArg Subtype.val e.map_one
-  have hw_inv_eq : w⁻¹ = w :=
-    (eq_inv_of_mul_eq_one_left hw_sq).symm
-  have hw_mul_rot (i : ZMod (Nat.card C)) :
-      w * rot i = rot (-i) * w := by
-    calc
-      w * rot i = (w * rot i * w⁻¹) * w := by
-        rw [hw_inv_eq, mul_assoc, hw_sq, mul_one]
-      _ = (rot i)⁻¹ * w := by rw [hw_inv (rot i) (hrot_mem i)]
-      _ = rot (-i) * w := by rw [hrot_neg]
-  have hrot_mul_w (i : ZMod (Nat.card C)) :
-      rot i * w = w * rot (-i) := by
-    calc
-      rot i * w = rot (-(-i)) * w := by rw [neg_neg]
-      _ = w * rot (-i) := (hw_mul_rot (-i)).symm
-  let hom : DihedralGroup (Nat.card C) →* G :=
-    { toFun := fun x => match x with
-        | DihedralGroup.r i => rot i
-        | DihedralGroup.sr i => w * rot i
-      map_one' := hrot_zero
-      map_mul' := by
-        rintro (i | i) (j | j)
-        · change rot (i + j) = rot i * rot j
-          exact hrot_add i j
-        · change w * rot (j - i) = rot i * (w * rot j)
-          calc
-            w * rot (j - i) = w * rot (-i + j) := by
-              rw [sub_eq_add_neg, add_comm]
-            _ = w * (rot (-i) * rot j) := by rw [hrot_add]
-            _ = (w * rot (-i)) * rot j := by rw [mul_assoc]
-            _ = (rot i * w) * rot j := by rw [hrot_mul_w]
-            _ = rot i * (w * rot j) := by rw [mul_assoc]
-        · change w * rot (i + j) = (w * rot i) * rot j
-          rw [hrot_add, mul_assoc]
-        · change rot (j - i) = (w * rot i) * (w * rot j)
-          calc
-            rot (j - i) = rot (-i + j) := by
-              rw [sub_eq_add_neg, add_comm]
-            _ = rot (-i) * rot j := hrot_add (-i) j
-            _ = (w * rot i) * (w * rot j) := by
-              calc
-                rot (-i) * rot j = (w * w) * (rot (-i) * rot j) := by
-                  rw [hw_sq, one_mul]
-                _ = (w * (w * rot (-i))) * rot j := by
-                  simp only [mul_assoc]
-                _ = (w * (rot i * w)) * rot j := by
-                  rw [hrot_mul_w]
-                _ = (w * rot i) * (w * rot j) := by
-                  simp only [mul_assoc] }
-  have hhom_injective : Function.Injective hom := by
-    rintro (i | i) (j | j) hij
-    · apply congrArg DihedralGroup.r
-      change rot i = rot j at hij
-      have heq : Multiplicative.ofAdd i = Multiplicative.ofAdd j := by
-        apply e.injective
-        apply Subtype.ext
-        exact hij
-      exact congrArg Multiplicative.toAdd heq
-    · exfalso
-      apply hw_not_mem
-      change rot i = w * rot j at hij
-      have hwrj : w * rot j ∈ C := by
-        rw [← hij]
-        exact hrot_mem i
-      exact (C.mul_mem_cancel_right (hrot_mem j)).mp hwrj
-    · exfalso
-      apply hw_not_mem
-      change w * rot i = rot j at hij
-      have hwri : w * rot i ∈ C := by
-        rw [hij]
-        exact hrot_mem j
-      exact (C.mul_mem_cancel_right (hrot_mem i)).mp hwri
-    · apply congrArg DihedralGroup.sr
-      change w * rot i = w * rot j at hij
-      have heq : Multiplicative.ofAdd i = Multiplicative.ofAdd j := by
-        apply e.injective
-        apply Subtype.ext
-        exact mul_left_cancel hij
-      exact congrArg Multiplicative.toAdd heq
-  have hhom_surjective : Function.Surjective hom := by
-    intro x
-    by_cases hx : x ∈ C
-    · obtain ⟨i, hi⟩ := e.surjective ⟨x, hx⟩
-      refine ⟨DihedralGroup.r i.toAdd, ?_⟩
-      exact congrArg Subtype.val hi
-    · have hxw : w * x ∈ C := by
-        rw [Subgroup.mul_mem_iff_of_index_two hindex]
-        simp [hw_not_mem, hx]
-      obtain ⟨i, hi⟩ := e.surjective ⟨w * x, hxw⟩
-      refine ⟨DihedralGroup.sr i.toAdd, ?_⟩
-      change w * rot i.toAdd = x
-      have hi' : rot i.toAdd = w * x := congrArg Subtype.val hi
-      rw [hi', ← mul_assoc, hw_sq, one_mul]
-  exact ⟨(MulEquiv.ofBijective hom
-    ⟨hhom_injective, hhom_surjective⟩).symm⟩
-
 private theorem outside_reflection_of_mem_sup
     {G : Type u} [Group G] [Finite G]
     (T : Subgroup G) (hT : IsCyclic T) (w g : G)
@@ -590,7 +441,7 @@ public theorem huppert_II_8_22_torus_normalizer_data
   classical
   let P0 : Sylow p (PSL2MatrixGroup F) := default
   obtain ⟨U, S, hUcyclic, hUcard, hScyclic, hScard, hpartition⟩ :=
-    huppert_II_8_5_a_psl2_partition hFcard P0
+    huppert_II_8_5_a_psl2_cover hFcard P0
   let Family : Subgroup (PSL2MatrixGroup F) → Prop := fun T =>
     (∃ g, T = (P0 : Subgroup (PSL2MatrixGroup F)).map
       (MulAut.conj g).toMonoidHom) ∨
@@ -971,7 +822,7 @@ public theorem huppert_II_8_22_torus_normalizer_data
         exact ⟨((c : NH) : H), hc, rfl⟩
       have hCcyclic : IsCyclic C :=
         (MulEquiv.isCyclic eC).mpr (hcyclic i)
-      have hdih := mulEquiv_dihedral_of_cyclic_reflection
+      have hdih := nonempty_mulEquiv_dihedralGroup_of_cyclic_reflection
         C hCcyclic a ha_not ha_sq ha_inv hCindex
       rw [hCcard] at hdih
       exact hdih

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF.F122Sp
 public import CFSG.RankThree.PartOne.KF.ClsPSp
 public import CFSG.RankThree.PartOne.KF.F128Syl
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -22,13 +23,13 @@ theorem kf128SylTag_PSp
   have hp2 : p ≠ 2 := by omega
   have hf5 : 5 ≤ p * f₀ := by nlinarith
   have hcl : StatedClassicalModel T .PSp n 2 (p * f₀) :=
-    K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inr (Or.inl rfl)) hM
+    S12K.statedClassicalModel_of_lieModel_of_tag (Or.inr (Or.inl rfl)) hM
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hcl
   have hn2 : 2 ≤ n := hadm.2.2.1
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hm : Models.LieModel T .PSp n 2 (p * f₀) := ⟨hadm, Or.inl hcl⟩
   have hT0 : Subgroup.center T = ⊥ := center_eq_bot_of_cover hq.1 π hπ hcl
-  have hdvd := card_ker_dvd_multiplier_cls hq π hπ hker hGA hm
+  have hdvd := K128.card_ker_dvd_multiplier hq π hπ hker hGA hm
   have hZodd : ∀ r : ℕ, r.Prime → r ≠ 2 → ¬ r ∣ Nat.card π.ker := by
     intro r hr hr2 hrZ
     have h2 := (hrZ.trans hdvd).trans (card_multiplier_psp_dvd_two (n := n) (by omega))
@@ -56,7 +57,7 @@ theorem kf128SylTag_PSp
   ·
     exfalso
     obtain ⟨r, hr, hr2, -, hrd⟩ :=
-      exists_odd_prime_dvd_two_pow_sub_one_ne_five (f := p * f₀) (by omega)
+      exists_prime_ne_five_dvd_two_pow_sub_one (f := p * f₀) (by omega)
     have hrK : r ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; exact hrd
     have h4 := le_localRank_statedSp_torus (K := K) hr hr2 hrK (by omega : 1 ≤ n)
     have h3 := hle3 r hr hr2
@@ -86,7 +87,7 @@ theorem kf128SylTag_PSp
               rcases hX with hX | ⟨ht, -⟩
               · exact hX
               · exact absurd ht (by decide)
-            have hclN := K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inr (Or.inl rfl)) hXc
+            have hclN := S12K.statedClassicalModel_of_lieModel_of_tag (Or.inr (Or.inl rfl)) hXc
             have hmN : Models.LieModel (↥(fixRes α) ⧸ Subgroup.center ↥(fixRes α)) .PSp 2 2 f₀ :=
               ⟨hclN.1, Or.inl hclN⟩
             have hNZ : ¬ p ∣ Nat.card (Subgroup.center ↥(fixRes α)) := by

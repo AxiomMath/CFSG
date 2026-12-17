@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V9
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E6
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V8
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -196,10 +197,10 @@ theorem caseB {c₁ c₂ : G} (Λ₁ : Lay Ω K K' W S R R' z t u₁ u₂ c₁) 
     (hc : c₂ * z = c₁) (A₁ : AE5Layer Ω z c₁) (hno : SecNoExitAt Ω c₂) (hL : LayerLie Ω c₂ 5) : False := by
   classical
   obtain ⟨A, A', z', ⟨fr⟩, hKA, hK'A'⟩ := exists_frame_at Λ₂ hno hL
-  have hF : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have hF : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have : Finite (GaloisField 3 1) := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
   obtain ⟨r⟩ := EndL.Q8.nonempty_ringEquiv hF
-  have h2F : (2 : GaloisField 3 1) ≠ 0 := M.two_ne_zero_gf 1 (by norm_num)
+  have h2F : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num)
   have hRX : R ≤ layerX Ω c₂ := Λ₂.R_le
   have hR'X : R' ≤ layerX Ω c₂ := Λ₂.R'_le
   obtain ⟨Kf, hKfmem⟩ : ∃ Kf : KerMap Ω c₂
@@ -251,7 +252,7 @@ theorem caseB {c₁ c₂ : G} (Λ₁ : Lay Ω K K' W S R R' z t u₁ u₂ c₁) 
       fr.ψ (longBlock (GaloisField 3 1) 2 0 b) * Kf.f y *
         (fr.ψ (longBlock (GaloisField 3 1) 2 0 b))⁻¹ := by
     intro y hy
-    obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := mem_sup_comm Λ₂.RR'_comm hy
+    obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := exists_mul_of_mem_sup_of_comm Λ₂.RR'_comm hy
     obtain ⟨q, hq, hqe⟩ := hRq ρ hρ
     have hbq : b * q * b⁻¹ ∈ EndL.Q8.Qsub r := by
       rw [EndL.Q8.mem_Qsub, conj_pow, EndL.Q8.Qsub_one_pow r hq]

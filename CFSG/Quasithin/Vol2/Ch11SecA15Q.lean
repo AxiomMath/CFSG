@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.Vol2.Ch11SecA15MS
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -11,15 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G}
-
-theorem reducedAggregate_le_centralizer (X : Subgroup G) :
-    reducedAggregate X ≤ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
-  obtain ⟨-, -, hZ⟩ := primeReducedAggregate_normal_elementaryAbelian (E := ↥X) 2
-  rintro _ ⟨x', hx', rfl⟩
-  obtain ⟨-, h2, -⟩ := BlueprintB2.mem_centerTorsion_iff.mp (hZ hx')
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, hk, rfl⟩
-  exact congrArg Subtype.val (h2 k hk)
 
 theorem fsuV_le_centralizer_pCoreOf_LT (h : Hyp11 G T L I n) :
     fsuV T I ≤ Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G) :=

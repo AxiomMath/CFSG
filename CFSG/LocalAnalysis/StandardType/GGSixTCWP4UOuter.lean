@@ -50,8 +50,8 @@ theorem exists_hmat_of_mem_inndiagAut
       rfl
     · rintro _ ⟨a, rfl⟩
       refine ⟨rootDiagUnit τ a, ?_, fun c => ?_⟩
-      · rw [baseChangeGL_rootDiagUnit]
-        exact CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+      · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+        exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
       · exact coe_rootDiagAut a c
   exact hle hα
 

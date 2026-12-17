@@ -44,31 +44,24 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate1020
 public import Certificates.Certificate1022
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3023
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -76,7 +69,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -85,22 +77,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3124
@@ -131,23 +114,21 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -180,27 +161,6 @@ section Central
 
 variable {Y : Type*} [Group Y] {z : Y}
 
-theorem mem_zpowers_iff_of_mul_self (hz2 : z * z = 1) {x : Y} :
-    x ∈ Subgroup.zpowers z ↔ x = 1 ∨ x = z := by
-  rw [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    obtain ⟨j, hj | hj⟩ := Int.even_or_odd' k
-    · left
-      rw [hj, zpow_mul, zpow_two, hz2, one_zpow]
-    · right
-      rw [hj, zpow_add, zpow_mul, zpow_two, hz2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact ⟨0, zpow_zero _⟩
-    · exact ⟨1, zpow_one _⟩
-
-theorem zpowers_normal_of_central (hz : ∀ g : Y, g * z = z * g) :
-    (Subgroup.zpowers z).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-  rw [(Commute.zpow_right (hz g) k).eq, mul_inv_cancel_right]
-  exact Subgroup.zpow_mem_zpowers _ k
-
 theorem normalizer_eq_of_le {Y₀ Q : Subgroup Y} (hQn : ∀ g ∈ Y₀, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q)
     (hNQ : Subgroup.normalizer (Q : Set Y) ≤ Y₀) : Subgroup.normalizer (Q : Set Y) = Y₀ := by
   refine le_antisymm hNQ fun g hg => ?_
@@ -227,13 +187,6 @@ theorem le_sylow_of_le_normalizer {Q : Subgroup Y} (hQ : IsPGroup 2 Q) (T : Sylo
   have hsup := IsPGroup.to_sup_of_normal_right' T.isPGroup hQ hTQ
   calc Q ≤ (T : Subgroup Y) ⊔ Q := le_sup_right
     _ = T := le_antisymm (T.maximal_isPGroup.le_of_ge hsup le_sup_left) le_sup_left
-
-theorem isPGroup_zpowers (hz2 : z * z = 1) : IsPGroup 2 (Subgroup.zpowers z) := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  rcases (mem_zpowers_iff_of_mul_self hz2).1 x.2 with h | h
-  · simp [h]
-  · simp [h, sq, hz2]
 
 theorem oddCore_eq_bot_of_four [Finite Y] (hz2 : z * z = 1) {Y₀ Q : Subgroup Y}
     (hQn : ∀ g ∈ Y₀, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q)
@@ -312,7 +265,7 @@ theorem oddCore_eq_bot_of_four [Finite Y] (hz2 : z * z = 1) {Y₀ Q : Subgroup Y
   rcases hQB1 R inf_le_left hRn with h | h | h
   · rw [h, Subgroup.mem_bot] at habR
     exact absurd habR hab1
-  · rw [h, mem_zpowers_iff_of_mul_self hz2] at habR
+  · rw [h, wsup_mem_zpowers_iff hz2] at habR
     rcases habR with h' | h'
     · exact absurd h' hab1
     · exact absurd h' habz
@@ -333,7 +286,7 @@ theorem map_eq_map_iff (hker : π.ker = Subgroup.zpowers z) (hz2 : z * z = 1) {a
     π a = π b ↔ b = a ∨ b = a * z := by
   have h : π a = π b ↔ a⁻¹ * b ∈ π.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one]
-  rw [h, hker, mem_zpowers_iff_of_mul_self hz2]
+  rw [h, hker, wsup_mem_zpowers_iff hz2]
   constructor
   · rintro (h | h)
     · left
@@ -348,7 +301,7 @@ theorem map_eq_map_iff (hker : π.ker = Subgroup.zpowers z) (hz2 : z * z = 1) {a
 
 theorem map_eq_one_iff (hker : π.ker = Subgroup.zpowers z) (hz2 : z * z = 1) {a : Y} :
     π a = 1 ↔ a = 1 ∨ a = z := by
-  rw [← MonoidHom.mem_ker, hker, mem_zpowers_iff_of_mul_self hz2]
+  rw [← MonoidHom.mem_ker, hker, wsup_mem_zpowers_iff hz2]
 
 theorem map_mem_map_iff (hker : π.ker = Subgroup.zpowers z) {Q : Subgroup Y} (hzQ : z ∈ Q)
     (y : Y) : π y ∈ Q.map π ↔ y ∈ Q := by
@@ -469,7 +422,7 @@ theorem strongly_closed_package [Finite Y] (hπ : Function.Surjective π)
     obtain ⟨k, _, ⟨b', hb', rfl⟩, rfl⟩ := hb
     obtain ⟨g', rfl⟩ := hπ g
     obtain ⟨k', rfl⟩ := hπ k
-    have hPp := hP.comap_of_ker_isPGroup π (by rw [hker]; exact isPGroup_zpowers hz2)
+    have hPp := hP.comap_of_ker_isPGroup π (by rw [hker]; exact isPGroup_two_zpowers_of_mul_self hz2)
     obtain ⟨P, hPP⟩ := hPp.exists_le_sylow
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq Y T P
     have hconj : ∀ x : Y, ∀ e ∈ D₀, π (x * e * x⁻¹) ∈
@@ -644,7 +597,7 @@ theorem eq_of_normal_map (hπ : Function.Surjective π) (hker : π.ker = Subgrou
         refine Subgroup.mem_inf.2 ⟨?_, Q.mul_mem (hQn r (hR'Y hr) q hq) (Q.inv_mem hq)⟩
         rw [show r * q * r⁻¹ * q⁻¹ = r * (q * r⁻¹ * q⁻¹) by group]
         exact (R.comap π).mul_mem hr (hR'n q (hQY hq) _ ((R.comap π).inv_mem hr))
-      rw [h, mem_zpowers_iff_of_mul_self hz2] at hc
+      rw [h, wsup_mem_zpowers_iff hz2] at hc
       rcases hc with hc | hc
       · left
         exact mul_inv_eq_one.1 hc
@@ -735,7 +688,7 @@ theorem eq_top_of_package {Y : Type} [Group Y] [Finite Y] {z : Y}
     have h3 : Nat.card (Y ⧸ Subgroup.zpowers z) = 2 ^ 40 * (T : Subgroup Y).index := by
       rw [h1] at h2
       omega
-    rw [h3, Recog.GoldschmidtArith.factorization_two_pow_mul_odd _ hodd]
+    rw [h3, two_val_pow_mul_odd _ hodd]
   have hV := Recog.normal_of_goldschmidt_conclusion (T.mapSurjective hπ) hVS hVab
     (hGold (Y ⧸ Subgroup.zpowers z) (T.mapSurjective hπ)
       (Q.map (QuotientGroup.mk' (Subgroup.zpowers z))) hVS hVab
@@ -789,8 +742,8 @@ theorem eq_subgroupOf_map_comap {C : Subgroup G} {R : Subgroup C}
 theorem zpowers_subgroupOf {C : Subgroup G} {t : G} (ht : t ∈ C) (ht2 : t * t = 1) :
     (Subgroup.zpowers t).subgroupOf C = Subgroup.zpowers (⟨t, ht⟩ : C) := by
   ext y
-  rw [Subgroup.mem_subgroupOf, TwoB.mem_zpowers_iff_of_mul_self ht2,
-    TwoB.mem_zpowers_iff_of_mul_self (show (⟨t, ht⟩ : C) * ⟨t, ht⟩ = 1 from Subtype.ext ht2)]
+  rw [Subgroup.mem_subgroupOf, wsup_mem_zpowers_iff ht2,
+    wsup_mem_zpowers_iff (show (⟨t, ht⟩ : C) * ⟨t, ht⟩ = 1 from Subtype.ext ht2)]
   constructor
   · rintro (h | h)
     · exact Or.inl (Subtype.ext h)
@@ -811,7 +764,7 @@ theorem exists_sylow_le_range [Finite G] (hinj : Function.Injective Φ) {x : S} 
   have hP : Nat.card P = 2 ^ 41 := by
     rw [P.card_eq_multiplicity, hORD, show 2 ^ 41 * 3 ^ 6 * 5 ^ 3 * 7 * 11 * 23 =
       2 ^ 41 * (3 ^ 6 * 5 ^ 3 * 7 * 11 * 23) by ring,
-      Recog.GoldschmidtArith.factorization_two_pow_mul_odd _ (by decide)]
+      two_val_pow_mul_odd _ (by decide)]
   obtain ⟨T₀, hT₀def⟩ : ∃ T₀ : Subgroup G,
       T₀ = ((P : Subgroup _).map (Subgroup.centralizer {x}).subtype).map Φ := ⟨_, rfl⟩
   have hT₀ : Nat.card T₀ = 2 ^ 41 := by
@@ -819,7 +772,7 @@ theorem exists_sylow_le_range [Finite G] (hinj : Function.Injective Φ) {x : S} 
       Subgroup.card_map_of_injective (Subgroup.centralizer {x}).subtype_injective, hP]
   obtain ⟨m, hm, hGm⟩ := hG
   have hT₀' : Nat.card T₀ = 2 ^ (Nat.card G).factorization 2 := by
-    rw [hT₀, hGm, Recog.GoldschmidtArith.factorization_two_pow_mul_odd _ hm]
+    rw [hT₀, hGm, two_val_pow_mul_odd _ hm]
   have hT₀C : T₀ ≤ C := hT₀def ▸ (Subgroup.map_mono (Subgroup.map_subtype_le _)).trans hC
   have hT₀R : T₀ ≤ Φ.range := hT₀def ▸ Subgroup.map_le_range Φ _
   refine ⟨(Sylow.ofCard T₀ hT₀').subtype (by rw [Sylow.coe_ofCard]; exact hT₀C), ?_, ?_⟩

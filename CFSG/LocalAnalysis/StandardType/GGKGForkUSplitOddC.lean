@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.UnitaryFlag.WittBasis
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrderSupport
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -971,7 +972,7 @@ private theorem ggKGUo_odd_exists_antisymm_perm {n r p : ℕ} {K : Type} [Field 
       (F.N : Matrix (HypIndex r 1) (HypIndex r 1) K)).det ≠ 0
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
     exact mul_ne_zero (mul_ne_zero hNmap det_hypGram_ne_zero) hN
-  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero_of_det_ne_zero hdet
+  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero hdet
   have hHerm : (F.gram.map h.bar)ᵀ = F.gram := by
     have hstarN : ((((F.N : Matrix (HypIndex r 1) (HypIndex r 1) K).map h.bar)ᵀ).map h.bar)ᵀ =
         (F.N : Matrix (HypIndex r 1) (HypIndex r 1) K) := by
@@ -1012,16 +1013,16 @@ private theorem ggKGUo_mem_cycleType_minimalPeriod {ι : Type*} [Fintype ι] [De
   have hc : (c : τ.cycleFactorsFinset).1 ∈ τ.cycleFactorsFinset := (c : τ.cycleFactorsFinset).2
   have hcyc : (c : τ.cycleFactorsFinset).1.IsCycle :=
     (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
-  obtain ⟨a, ha⟩ := hcyc.nonempty_support
+  obtain ⟨a, ha⟩ := hcyc.nonempty_supportFinset
   refine ⟨a, ?_⟩
-  have hcycOn := Equiv.Perm.isCycleOn_support_of_mem_cycleFactorsFinset hc
-  have hdvd1 : Function.minimalPeriod τ a ∣ (c : τ.cycleFactorsFinset).1.support.card := by
+  have hcycOn := Equiv.Perm.isCycleOn_supportFinset_of_mem_cycleFactorsFinset hc
+  have hdvd1 : Function.minimalPeriod τ a ∣ (c : τ.cycleFactorsFinset).1.supportFinset.card := by
     rw [← Function.isPeriodicPt_iff_minimalPeriod_dvd]
     exact Equiv.Perm.IsCycleOn.pow_card_apply hcycOn ha
-  have hdvd2 : (c : τ.cycleFactorsFinset).1.support.card ∣ Function.minimalPeriod τ a := by
+  have hdvd2 : (c : τ.cycleFactorsFinset).1.supportFinset.card ∣ Function.minimalPeriod τ a := by
     rw [← Equiv.Perm.IsCycleOn.pow_apply_eq hcycOn ha]
     exact Function.isPeriodicPt_minimalPeriod τ a
-  have heq : Function.minimalPeriod τ a = (c : τ.cycleFactorsFinset).1.support.card :=
+  have heq : Function.minimalPeriod τ a = (c : τ.cycleFactorsFinset).1.supportFinset.card :=
     Nat.dvd_antisymm hdvd1 hdvd2
   rw [heq, c.2]
 
@@ -1039,13 +1040,13 @@ private theorem ggKGUo_exists_odd_minimalPeriod {ι : Type*} [Fintype ι] [Decid
     have h2 := hall i
     rw [h1] at h2
     exact Nat.not_even_one h2
-  have hsupp : τ.support = Finset.univ := by
+  have hsupp : τ.supportFinset = Finset.univ := by
     ext i
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact ⟨fun _ => Finset.mem_univ i, fun _ => hnoFix i⟩
   have hparts : τ.partition.parts = τ.cycleType := by
     rw [Equiv.Perm.parts_partition]
-    have hcard_supp : Fintype.card ι = τ.support.card := by
+    have hcard_supp : Fintype.card ι = τ.supportFinset.card := by
       rw [hsupp, Finset.card_univ]
     rw [hcard_supp, Nat.sub_self, Multiset.replicate_zero, add_zero]
   have halleven : ∀ n ∈ τ.cycleType, Even n := by
@@ -1185,17 +1186,6 @@ private theorem ggKGUo_exists_norm_inv {n r : ℕ} {K : Type} [Field K]
   obtain ⟨c, hc⟩ := h.normHom_surjective a
   exact ⟨c, by simpa [a] using congrArg Subtype.val hc⟩
 
-private theorem ggKGUo_exists_add_bar_eq_one {n : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 n K) : ∃ c : K, c + h.bar c = 1 := by
-  obtain ⟨c, hc⟩ := exists_add_bar_eq_neg_one h
-  refine ⟨c, ?_⟩
-  have : CharP K 2 := h.charP
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have htwo : (1 : K) + 1 = 0 := by
-    simpa [show (2 : K) = 1 + 1 by norm_num] using h2
-  have hneg : (-1 : K) = 1 := (eq_neg_of_add_eq_zero_left htwo).symm
-  rwa [hneg] at hc
-
 private theorem ggKGUo_card_ne_zero {n p : ℕ} {K : Type} [Field K]
     {E : Type*} [Group E] [Fintype E] (hp : p.Prime) (hp2 : p ≠ 2)
     (hpg : IsPGroup p E) (h : UnitaryFieldData 2 n K) :
@@ -1272,7 +1262,7 @@ private theorem ggKGUo_exists_fixed_norm_one {n r p : ℕ} {K : Type} [Field K]
           inv_mul_cancel₀ hb0]
       have hw1w1 : hypForm h r 1 w1 w1 = 0 := by
         rw [show w1 = b⁻¹ • wbar from rfl, ggKGUo_hypForm_smul_smul, hww0, mul_zero]
-      obtain ⟨c1, hc1⟩ := ggKGUo_exists_add_bar_eq_one h
+      obtain ⟨c1, hc1⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
       refine ⟨u + c1 • w1, ?_, ?_⟩
       · intro e he
         rw [smul_add, hu_fix e he, smul_comm, hw1_fix e he]

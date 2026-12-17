@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN19Par
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,27 +16,9 @@ section Sylow
 
 variable {Ω : Type*} [Group Ω]
 
-theorem isSylowTwoOf_of_le {S H H' : Subgroup Ω} (hS : IsSylowTwoOf S H) (hSH' : S ≤ H')
-    (hH'H : H' ≤ H) : IsSylowTwoOf S H' := by
-  refine ⟨hSH', hS.2.1, fun h => hS.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex S H' H hSH' hH'H
-  exact h.trans ⟨H'.relIndex H, h1.symm⟩
-
-theorem eq_of_isSylowTwoOf_le [Finite Ω] {S D X : Subgroup Ω} (hS : IsSylowTwoOf S X) (hSD : S ≤ D)
-    (hDX : D ≤ X) (hD : IsPGroup 2 D) : D = S := by
-  have hS' := isSylowTwoOf_of_le hS hSD hDX
-  have hodd : Odd (S.relIndex D) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hS'.2.2)
-  have hmul := Subgroup.relIndex_mul_card S D
-  rw [inf_eq_left.mpr hSD] at hmul
-  obtain ⟨k, hk⟩ := hD.exists_card_eq
-  have hdvd : S.relIndex D ∣ 2 ^ k := ⟨Nat.card ↥S, by rw [← hk, ← hmul]⟩
-  have h1 : S.relIndex D = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k hodd.coprime_two_right) hdvd
-  exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hSD
-
 theorem isSylowTwoOf_inf_normalized {T H N : Subgroup Ω} (hT : IsSylowTwoOf T H) (hNH : N ≤ H)
     (hTN : T ≤ Subgroup.normalizer (N : Set Ω)) : IsSylowTwoOf (T ⊓ N) N :=
-  SzN19.isSylowTwoOf_inf_of_normalizes (isSylowTwoOf_of_le hT le_sup_right (sup_le hNH hT.1))
+  SzN19.isSylowTwoOf_inf_of_normalizes (F7.isSylowTwoOf_mono_right hT le_sup_right (sup_le hNH hT.1))
     le_sup_left hTN le_rfl
 
 end Sylow
@@ -44,15 +27,10 @@ section Three
 
 variable {Ω : Type*} [Group Ω]
 
-theorem two_pow_mod_three (k : ℕ) : 2 ^ k % 3 = 1 ∨ 2 ^ k % 3 = 2 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ]; omega
-
 theorem mem_of_pow_three_sup {Y S : Subgroup Ω} (hS : IsPGroup 2 S)
     (hSY : S ≤ Subgroup.normalizer (Y : Set Ω)) {x : Ω} (hx : x ∈ Y ⊔ S) (hx3 : x ^ 3 = 1) :
     x ∈ Y := by
-  obtain ⟨y, hy, s, hs, rfl⟩ := SzN19.exists_mul_of_normalizes hSY hx
+  obtain ⟨y, hy, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hSY hx
   obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
   have hsk : s ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have key : ∀ n : ℕ, ∃ y' ∈ Y, (y * s) ^ n = y' * s ^ n := by
@@ -145,11 +123,6 @@ theorem isPGroup_two_of_no_orderThree {D : Subgroup Ω} (m : ℕ)
   have hy3 : (x ^ 2 ^ m) ^ 3 = 1 := by rw [← pow_mul]; exact hD x hx
   exact hno _ (D.pow_mem hx _) (orderOf_eq_prime hy3 hne)
 
-omit [Group Ω] in
-theorem sq_mod_three {m : ℕ} (hm : ¬ 3 ∣ m) : m ^ 2 % 3 = 1 := by
-  have : m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases this with h | h <;> simp [Nat.pow_mod, h]
-
 theorem centralizes_of_inner [Finite Ω] {N : Subgroup Ω} {z x : Ω} (hxN : x ∈ N) (hz3 : z ^ 3 = 1)
     (hxz : ∀ n ∈ N, z * n * z⁻¹ = x * n * x⁻¹) (hx3 : ¬ 3 ∣ orderOf x) :
     ∀ n ∈ N, z * n * z⁻¹ = n := by
@@ -205,7 +178,7 @@ theorem isPGroup_proj {N C S : Subgroup Ω} (hinf : N ⊓ C = ⊥) (hS : IsPGrou
     intro z
     induction z using QuotientGroup.induction_on with
     | H x =>
-      obtain ⟨c, hc, s, hs, hx⟩ := SzN19.exists_mul_of_normalizes hSC x.2
+      obtain ⟨c, hc, s, hs, hx⟩ := ABGTheoremB.exists_mul_of_mem_sup hSC x.2
       refine ⟨⟨s, hs⟩, ?_⟩
       show (QuotientGroup.mk (⟨s, Subgroup.mem_sup_right hs⟩ : ↥(C ⊔ S)) :
           ↥(C ⊔ S) ⧸ C.subgroupOf (C ⊔ S)) = QuotientGroup.mk x

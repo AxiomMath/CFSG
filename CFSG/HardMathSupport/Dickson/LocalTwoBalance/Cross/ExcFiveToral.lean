@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairTwE6
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.ExcFiveToralAux.F4Neg
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.ExcFiveToralAux.E6Five
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.ExcFiveToralAux.TriD4Five
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.BadThreeLang
 
 public section
 

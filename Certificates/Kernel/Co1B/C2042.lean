@@ -3,12 +3,10 @@ module
 
 public import CFSG.Sporadic.Co1Block.IotaCheckInputs
 public meta import CFSG.Sporadic.Co1Block.IotaData
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import CFSG.Sporadic.Schreier.Co1StabData
 public meta import CFSG.Sporadic.Co2Schreier.ThirdCheck
 public meta import CFSG.Sporadic.Co2Schreier.Arrays
-public meta import CFSG.Sporadic.Co2Schreier.TextCheck
 public meta import CFSG.Sporadic.Co2Cert.Cert
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -44,7 +42,7 @@ theorem chk : (Nat.beq ET.length 52 && Nat.beq (ET.getD 23 (0, 0)).1 zP.1 &&
 theorem ERep : RepT 22 co2PackedVecs (extendArrs aArrs iotaDerivs) ET := by
   have h := words_ok
   simp only [Bool.and_eq_true] at h
-  exact repT_extend good V_size mmK_eq I22_eq _ aRep h.1
+  exact repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq _ aRep h.1
 
 theorem eq_of_rep {a b : Array ℕ} {M M' N N' : ℕ} (ha : Rep 22 co2PackedVecs a M M')
     (hb : Rep 22 co2PackedVecs b N N') (h : M = N) : a = b := by
@@ -57,10 +55,10 @@ theorem allInv_E : allInv (extendArrs aArrs iotaDerivs) = true := by
   have hj' : j < ET.length := by rw [← ERep.1]; exact hj
   have hr := ERep.2 j hj'
   have hi := rep_invCand good hr
-  rw [V_size] at hi
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok] at hi
   rw [hi.1, hr.1]
   have h := isInvA_permOfMat good.hd good.nodup good.lt hr.2
-  rwa [V_size] at h
+  rwa [CertificateChecks.KernelSpor.Co2Faith.size_ok] at h
 
 theorem iota_check : iotaCheckOf CFSG.Sporadic.Co1Schreier.Native.hRows0
     CFSG.Sporadic.Co1Schreier.Native.hRows1 aArrs zArr uArr qArrs = true := by
@@ -94,11 +92,6 @@ theorem iota_check : iotaCheckOf CFSG.Sporadic.Co1Schreier.Native.hRows0
     intro k hk'
     rw [hqk k hk']
     exact CFSG.KS.Raw.eqA_self _
-
-open Certificates in
-open CFSG CFSG.Sporadic CFSG.Sporadic.Co1Block CFSG.Monster.B.Co2.Native CFSG.Sporadic.Co2Schreier in
-theorem c2042 : iotaCheckOf CFSG.Sporadic.Co1Schreier.Native.hRows0
-    CFSG.Sporadic.Co1Schreier.Native.hRows1 aArrs zArr uArr qArrs = true := iota_check
 
 end CertificateChecks.KernelCo1B.C2042
 

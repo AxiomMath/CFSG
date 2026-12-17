@@ -16,18 +16,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.RankThree.PartTwo.Sec21
 open CFSG.Open (IsElemAbelian)
 
-private theorem ggFieldOuterInvPSp_false_of_component {G : Type} [Group G]
-    {X L : Subgroup G} (hX : Group.IsSolvable ↥X) (hL : CFSG.Assembly.IsComponentOf L X) :
-    False := by
-  have : Group.IsSolvable ↥X := hX
-  have hLsol : Group.IsSolvable ↥L :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hL.1)
-      (Subgroup.inclusion_injective hL.1)
-  have : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
-  have := hL.2.2.2
-  have : Nontrivial ↥L := (QuotientGroup.mk'_surjective (Subgroup.center ↥L)).nontrivial
-  exact Group.IsPerfect.not_isSolvable ↥L hLsol
-
 theorem ggFieldOuterInvModel_statedSp {n : ℕ} (K : Type) [Field K] [Finite K] [CharP K 2] :
     GGFieldOuterInvModel (StatedSp n K) := by
   intro p b α hp hp2 hb1 hbp hE hα2 hout hαb hL hfix

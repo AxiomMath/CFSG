@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.PrimeComplementQuot
 public import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
 public import CFSG.Quasithin.Vol2.Ch11SecE42S2d
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -93,7 +94,7 @@ theorem primeResidual_pgl2_zmod {p d : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hd :
     CFSG.ComponentClassification.CatalogueBPrimeJoin.primeResidual d (PGL(2, ZMod p)) =
       (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := ZMod p)).range := by
   have : Fact d.Prime := ⟨hd⟩
-  have : IsSimpleGroup (PSL(2, ZMod p)) := CFSG.Quasithin.Vol2.Ch11.SecE.isSimpleGroup_psl hp5
+  have : IsSimpleGroup (PSL(2, ZMod p)) := isSimpleGroup_psl hp5
   have hdvd : d ∣ Nat.card (PSL(2, ZMod p)) := dvd_card_PSL_two_zmod hp5 hd hd2 hdp
   refine le_antisymm ?_ ?_
   · refine sSup_le fun P hP x hx => ?_
@@ -154,7 +155,7 @@ theorem nonempty_primeResidual_pgl2_quot_mulEquiv_PSL {p d : ℕ} [Fact p.Prime]
         (PGL(2, ZMod p) ⧸ primeComplementCore (G := PGL(2, ZMod p)) d) ≃*
       PSL(2, ZMod p)) := by
   have : Fact d.Prime := ⟨hd⟩
-  have : IsSimpleGroup (PSL(2, ZMod p)) := CFSG.Quasithin.Vol2.Ch11.SecE.isSimpleGroup_psl hp5
+  have : IsSimpleGroup (PSL(2, ZMod p)) := isSimpleGroup_psl hp5
   have hdvd : d ∣ Nat.card (PSL(2, ZMod p)) := dvd_card_PSL_two_zmod hp5 hd hd2 hdp
   classical
   set toPGL := Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := ZMod p) with htoPGL

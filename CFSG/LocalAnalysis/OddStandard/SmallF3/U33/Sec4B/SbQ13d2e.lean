@@ -12,14 +12,11 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-private theorem q13d_z4pow2_pow_four : ∀ x : Outside.Z4pow 2, x ^ 4 = 1 := by
-  decide +kernel
-
 private theorem q13d_A_pow_four (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ∀ a ∈ q13A t tau x₁ x₂ rho, a ^ 4 = 1 := by
   intro a ha
   obtain ⟨e⟩ := q13a_A_iso h
-  have hm : e ⟨a, ha⟩ ^ 4 = 1 := q13d_z4pow2_pow_four (e ⟨a, ha⟩)
+  have hm : e ⟨a, ha⟩ ^ 4 = 1 := dI2a_z4pow2_pow_four (e ⟨a, ha⟩)
   have h1 : e (⟨a, ha⟩ ^ 4) = 1 := by rw [map_pow, hm]
   have h2 : (⟨a, ha⟩ : ↥(q13A t tau x₁ x₂ rho)) ^ 4 = 1 :=
     (MulEquiv.map_eq_one_iff e).mp h1
@@ -32,12 +29,6 @@ private theorem q13d_A_sq_mem_V (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   have h4 := q13d_A_pow_four h a ha
   rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul] at h4
   simpa only [pow_two] using h4
-
-private theorem q13d_gam_comm' (h : Q13Om t L S x₁ x₂ lam rho tau om)
-    (hII : closure ({t, om} : Set G) ⊓
-      centralizer ((q13A t tau x₁ x₂ rho : Subgroup G) : Set G) = zpowers (t * om)) :
-    ∀ a ∈ q13A t tau x₁ x₂ rho, Commute (t * om) a :=
-  fun a ha => q13d_gam_cent_A h hII a ha
 
 private theorem q13d_gam_zpow_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) (k : ℤ) :
     ((t * om) ^ k) ^ 2 = tau ^ k := by
@@ -69,7 +60,7 @@ theorem q13d_P_pow_four (h : Q13Om t L S x₁ x₂ lam rho tau om)
   intro p hp
   obtain ⟨a, ha, k, rfl⟩ := (q13d_mem_P h hII).mp hp
   have hcomm : Commute a ((t * om) ^ k) :=
-    (q13d_gam_comm' h hII a ha).symm.zpow_right k
+    (q13d_gam_comm h hII a ha).symm.zpow_right k
   have ha4 : a ^ 4 = 1 := q13d_A_pow_four h a ha
   have hg4 : ((t * om) ^ k) ^ 4 = 1 := by
     have hthis := zpow_pow_orderOf (x := t * om) (i := k)
@@ -83,7 +74,7 @@ theorem q13d_P_sq_mem_N (h : Q13Om t L S x₁ x₂ lam rho tau om)
   intro p hp
   obtain ⟨a, ha, k, rfl⟩ := (q13d_mem_P h hII).mp hp
   have hcomm : Commute a ((t * om) ^ k) :=
-    (q13d_gam_comm' h hII a ha).symm.zpow_right k
+    (q13d_gam_comm h hII a ha).symm.zpow_right k
   have hsq : (a * (t * om) ^ k) ^ 2 = (a * a) * tau ^ k := by
     rw [hcomm.mul_pow 2, show a ^ 2 = a * a by rw [pow_two], q13d_gam_zpow_sq h k]
   rw [hsq]
@@ -97,7 +88,7 @@ theorem q13d_P_sq_eq_one_mem_N (h : Q13Om t L S x₁ x₂ lam rho tau om)
   intro p hp hp2
   obtain ⟨a, ha, k, rfl⟩ := (q13d_mem_P h hII).mp hp
   have hcomm : Commute a ((t * om) ^ k) :=
-    (q13d_gam_comm' h hII a ha).symm.zpow_right k
+    (q13d_gam_comm h hII a ha).symm.zpow_right k
   have hprod : (a * a) * tau ^ k = 1 := by
     have hthis := hp2
     rw [hcomm.mul_pow 2, show a ^ 2 = a * a by rw [pow_two], q13d_gam_zpow_sq h k] at hthis

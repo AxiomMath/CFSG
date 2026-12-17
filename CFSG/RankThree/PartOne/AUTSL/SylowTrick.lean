@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,11 +49,6 @@ open scoped _root_.Classical Pointwise
 section SylowTrick
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem card_subgroupOf_of_le {T H : Subgroup X} (h : T ≤ H) :
-    Nat.card (T.subgroupOf H) = Nat.card T :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem exists_conj_eq_of_sylow_trick {p q : ℕ} [hp : Fact p.Prime] (hq : q.Prime) (hpq : p ≠ q)
     {S B : Subgroup X} (hS : IsPGroup q S) (hB : IsPGroup p B)
@@ -76,7 +72,7 @@ theorem exists_conj_eq_of_sylow_trick {p q : ℕ} [hp : Fact p.Prime] (hq : q.Pr
   have hdisj : Disjoint S B := Subgroup.disjoint_of_coprime_natCard hcop
   have hdisj₁ : Disjoint S₁ B₁ := by
     refine Subgroup.disjoint_of_coprime_natCard ?_
-    rw [hS₁def, hB₁def, card_subgroupOf_of_le hSH, card_subgroupOf_of_le hBH]
+    rw [hS₁def, hB₁def, natCard_subgroupOf_eq_natCard_of_le hSH, natCard_subgroupOf_eq_natCard_of_le hBH]
     exact hcop
   have hsup₁ : S₁ ⊔ B₁ = ⊤ := by
     rw [hS₁def, hB₁def, ← Subgroup.subgroupOf_sup hSH hBH, ← hH, Subgroup.subgroupOf_self]
@@ -86,13 +82,13 @@ theorem exists_conj_eq_of_sylow_trick {p q : ℕ} [hp : Fact p.Prime] (hq : q.Pr
   have hcompl : S₁.IsComplement' B₁ :=
     Subgroup.isComplement'_of_disjoint_and_mul_eq_univ hdisj₁ hmul
   have hcardH : Nat.card H = Nat.card S * Nat.card B := by
-    rw [← hcompl.card_mul_card, hS₁def, hB₁def, card_subgroupOf_of_le hSH,
-      card_subgroupOf_of_le hBH]
+    rw [← hcompl.card_mul_card, hS₁def, hB₁def, natCard_subgroupOf_eq_natCard_of_le hSH,
+      natCard_subgroupOf_eq_natCard_of_le hBH]
   have hfact : (Nat.card H).factorization p = k := by
     rw [hcardH, hm, hk, Nat.factorization_mul (pow_ne_zero _ hq.ne_zero)
-      (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply, hp.out.factorization_pow,
+      (pow_ne_zero _ hp.out.ne_zero), add_apply, hp.out.factorization_pow,
       hq.factorization_pow, Finsupp.single_apply, Finsupp.single_eq_same]
-    simp [hpq.symm]
+    simp [hpq]
   have hxB : B.map x.toMonoidHom ≤ H := by
     rintro _ ⟨b, hb, rfl⟩
     have h1 : x b = b * (b⁻¹ * x b) := by group
@@ -101,10 +97,10 @@ theorem exists_conj_eq_of_sylow_trick {p q : ℕ} [hp : Fact p.Prime] (hq : q.Pr
     exact H.mul_mem (hBH hb) (hSH (hx b hb))
   set B₂ : Subgroup H := (B.map x.toMonoidHom).subgroupOf H with hB₂def
   have hcardB₂ : Nat.card B₂ = Nat.card B := by
-    rw [hB₂def, card_subgroupOf_of_le hxB]
+    rw [hB₂def, natCard_subgroupOf_eq_natCard_of_le hxB]
     exact Subgroup.card_map_of_injective x.injective
   have hP : Nat.card B₁ = p ^ (Nat.card H).factorization p := by
-    rw [hfact, hB₁def, card_subgroupOf_of_le hBH, hk]
+    rw [hfact, hB₁def, natCard_subgroupOf_eq_natCard_of_le hBH, hk]
   have hP' : Nat.card B₂ = p ^ (Nat.card H).factorization p := by
     rw [hfact, hcardB₂, hk]
   let P : Sylow p H := Sylow.ofCard B₁ hP

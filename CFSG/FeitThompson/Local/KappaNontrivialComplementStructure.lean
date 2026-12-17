@@ -27,6 +27,8 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -82,7 +84,7 @@ theorem centralizer_le_of_le_sigmaCore_of_natCard_eq_prime [Finite G] [IsSimpleG
 theorem normalizer_sharp_sigmaCore_eq [Finite G] [IsSimpleGroup G] (hM : IsCoatom M)
     (hSbot : sigmaCore M ≠ ⊥) : normalizer (sharp (sigmaCore M)) = M := by
   have hsharp : sharp (sigmaCore M) = (sigmaCore M : Set G) \ {1} := rfl
-  rw [hsharp, normalizer_sdiff_singleton_one]
+  rw [hsharp, normalizer_diff_one]
   exact normalizer_eq_of_isCoatom hM hSbot (sigmaCore_le M) (le_normalizer_sigmaCore M)
 
 theorem inter_conjSet_sharp_sigmaCore_eq_empty [Finite G] [IsSimpleGroup G]

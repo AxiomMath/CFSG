@@ -35,10 +35,6 @@ theorem localClass_localClass_comm (d f₀ : G) :
   simp only [mem_localClass]
   tauto
 
-theorem mem_localClass_symm {d f₀ : G} (hd : d ∈ D) (h : f₀ ∈ LocalClass D d) :
-    d ∈ LocalClass D f₀ :=
-  ⟨hd, h.2.1.symm, h.2.2.symm⟩
-
 theorem image_muSet_eq_sPt (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     (hS : IsSimpleGroup (commutator G)) (hna : ∃ a b : commutator G, a * b ≠ b * a) {d : G}
     (hd : d ∈ D) (hf : IsF3Form f) (hm : 7 ≤ m) (φ : LocalQuotient D d ≃* R3 f)

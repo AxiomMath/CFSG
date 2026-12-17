@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdShape
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdList
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,10 +46,10 @@ theorem Shape.not_isA6 (hI : Inputs2519) (h : Lv2518 N t zK) (hi : Hyp2519 N i)
   have hcomp : Ki ∈ cComp (Subgroup.centralizer ({i} : Set G)) :=
     mem_cComp_of_isComponentIn hsh.comp
   have hpc : pCoreOf 2 (Subgroup.centralizer ({i} : Set G)) ≠ ⊥ :=
-    pCoreOf_centralizer_ne_bot hi.ne_one hi.mul_self
+    H13.L32A.pCoreOf_centralizer_ne_bot hi.ne_one hi.mul_self
   have hti : t * i = i * t := N.t_comm_of_mem_S h.facts2511 hi.mem_S
   rcases hI.p121_3 G hsimple hnonab hq _ hpc Ki hcomp with hnorm | ⟨-, hlist⟩
-  · exact hne ((BenderBranch.conjugate_eq_iff_mem_normalizer.mpr
+  · exact hne ((OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr
       (hnorm (Subgroup.mem_centralizer_singleton_iff.mpr hti))).symm)
   · exact false_of_isList_of_hasE9 hI.threeRank hKiq hE9Ki hlist
 
@@ -87,8 +92,8 @@ theorem compKP : IsComponentIn Ki KP :=
 
 omit [Finite G] in
 theorem t_normalizes : t ∈ Subgroup.normalizer (KP : Set G) := by
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, c.KP_eq, conjugate_sup,
-    BenderBranch.conjugate_conjugate, c.t_sq, BenderBranch.conjugate_one, sup_comm]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, c.KP_eq, OddStandard.SmallF3.Omega.sec5b_conjugate_sup,
+    H13.A7.conjugate_conjugate_eq_conjugate_mul, c.t_sq, ComponentClassification.LiteratureLocal.conjugate_one', sup_comm]
 
 omit [Finite G] in
 theorem diag_mem {x : G} (hx : x ∈ Ki) : x * (t * x * t) ∈ K := by
@@ -111,7 +116,7 @@ theorem eq_one_of_diag_central {x : G} (hx : x ∈ Ki)
   have hxc : ∀ y ∈ Ki, y * x = x * y := by
     intro y hy
     have h1 : y * (t * x * t) = (t * x * t) * y :=
-      BenderBranch.commute_of_commutator_eq_bot c.comm hy hw
+      commute_of_commutator_eq_bot c.comm hy hw
     have h2 : (y * x) * (t * x * t) = (x * y) * (t * x * t) := by
       calc (y * x) * (t * x * t) = y * (x * (t * x * t)) := by group
         _ = (x * (t * x * t)) * y := hz y hy
@@ -132,9 +137,9 @@ theorem center_KP_trivial {x : G} (hx : x ∈ centerOf KP) : x = 1 := by
   have hxc : ∀ y ∈ KP, y * x = x * y := fun y hy =>
     Subgroup.mem_centralizer_iff.mp hx.2 y hy
   have hc' : ∀ a ∈ Ki, ∀ b ∈ CFSG.conjugate Ki t, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot c.comm ha hb
+    commute_of_commutator_eq_bot c.comm ha hb
   rw [c.KP_eq] at hxKP
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc').mp hxKP
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc').mp hxKP
   have hKiKP : ∀ y ∈ Ki, y ∈ KP := fun y hy => by
     rw [c.KP_eq]; exact Subgroup.mem_sup_left hy
   have hKitKP : ∀ y ∈ CFSG.conjugate Ki t, y ∈ KP := fun y hy => by
@@ -198,10 +203,10 @@ theorem act {r : G} (hr : r ∈ Subgroup.normalizer (KP : Set G)) :
     rw [← c.KP_eq]; exact Subgroup.mul_mem _ c.t_normalizes hr
   have h1 := conj_eq_or_conj_eq c.t_sq hA hr'
   have h2 := conj_eq_or_conj_eq c.t_sq hA htr'
-  rw [BenderBranch.conjugate_conjugate]
+  rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
   have hne' : CFSG.conjugate Ki r ≠ CFSG.conjugate Ki (t * r) := by
     intro h
-    rw [← BenderBranch.conjugate_conjugate] at h
+    rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul] at h
     exact c.ne (BenderBranch.conjugate_inj.mp h)
   rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
   · exact absurd (h1.trans h2.symm) hne'
@@ -212,14 +217,14 @@ theorem act {r : G} (hr : r ∈ Subgroup.normalizer (KP : Set G)) :
 theorem centralizes_of_normalizes {y : G} (hyKP : y ∈ Subgroup.normalizer (KP : Set G))
     (hyKi : y ∈ Subgroup.normalizer (Ki : Set G)) (hyK : y ∈ Subgroup.centralizer (K : Set G)) :
     y ∈ Subgroup.centralizer (KP : Set G) := by
-  have hyKi' : CFSG.conjugate Ki y = Ki := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hyKi
+  have hyKi' : CFSG.conjugate Ki y = Ki := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hyKi
   have hact := c.act hyKP
   have hyt : CFSG.conjugate (CFSG.conjugate Ki t) y = CFSG.conjugate Ki t := by
     rcases hact with ⟨-, h⟩ | ⟨h, -⟩
     · exact h
     · exact absurd (hyKi'.symm.trans h) c.ne
   have hyKit : y ∈ Subgroup.normalizer ((CFSG.conjugate Ki t : Subgroup G) : Set G) :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mp hyt
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hyt
   have hmemKi : ∀ x ∈ Ki, y * x * y⁻¹ ∈ Ki := fun x hx =>
     (Subgroup.mem_normalizer_iff.mp hyKi x).mp hx
   have hmemKit : ∀ x ∈ CFSG.conjugate Ki t, y * x * y⁻¹ ∈ CFSG.conjugate Ki t := fun x hx =>
@@ -234,7 +239,7 @@ theorem centralizes_of_normalizes {y : G} (hyKP : y ∈ Subgroup.normalizer (KP 
       calc (y * x * y⁻¹) * (y * (t * x * t) * y⁻¹) = y * (x * (t * x * t)) * y⁻¹ := by group
         _ = (x * (t * x * t)) * y * y⁻¹ := by rw [hz]
         _ = x * (t * x * t) := by group
-    have := eq_and_eq_of_mul_eq_mul c.inf (hmemKi x hx) hx (hmemKit _ hw) hw hz'
+    have := eq_of_mul_eq_mul c.inf (hmemKi x hx) hx (hmemKit _ hw) hw hz'
     have h1 : y * x * y⁻¹ = x := this.1
     calc x * y = (y * x * y⁻¹) * y := by rw [h1]
       _ = y * x := by group
@@ -252,7 +257,7 @@ theorem centralizes_of_normalizes {y : G} (hyKP : y ∈ Subgroup.normalizer (KP 
           y * ((t * x' * t) * (t * (t * x' * t) * t)) * y⁻¹ := by group
         _ = ((t * x' * t) * (t * (t * x' * t) * t)) * y * y⁻¹ := by rw [hz]
         _ = (t * x' * t) * (t * (t * x' * t) * t) := by group
-    have := eq_and_eq_of_mul_eq_mul c.inf (hmemKi _ hx) hx (hmemKit _ hw) hw hz'
+    have := eq_of_mul_eq_mul c.inf (hmemKi _ hx) hx (hmemKit _ hw) hw hz'
     have h2 : y * (t * (t * x' * t) * t) * y⁻¹ = t * (t * x' * t) * t := this.2
     have e : t * (t * x' * t) * t = x' := by
       calc t * (t * x' * t) * t = (t * t) * x' * (t * t) := by group
@@ -276,19 +281,19 @@ theorem relIndex_eq_two {R : Subgroup G} (hRN : R ≤ Subgroup.normalizer (KP : 
     intro r hr
     constructor
     · intro hmem
-      apply BenderBranch.conjugate_eq_iff_mem_normalizer.mpr
-      refine BenderBranch.mem_normalizer_of_forall_commute fun k hk => ?_
+      apply OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr
+      refine mem_normalizer_of_commutes fun k hk => ?_
       have hkKP : k ∈ KP := by rw [c.KP_eq]; exact Subgroup.mem_sup_left hk
       exact (Subgroup.mem_centralizer_iff.mp hmem.2 k hkKP).symm
     · intro hconj
       exact ⟨hr, c.centralizes_of_normalizes (hRN hr)
-        (BenderBranch.conjugate_eq_iff_mem_normalizer.mp hconj) (hRK hr)⟩
+        (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hconj) (hRK hr)⟩
   refine Subgroup.relIndex_eq_two_iff.mpr ⟨t, htR, fun b hb => ?_⟩
   have hbt : b * t ∈ R := R.mul_mem hb htR
   have hcc : CFSG.conjugate Ki (b * t) = CFSG.conjugate (CFSG.conjugate Ki b) t :=
-    (BenderBranch.conjugate_conjugate Ki b t).symm
+    (H13.A7.conjugate_conjugate_eq_conjugate_mul Ki b t).symm
   have htt : CFSG.conjugate (CFSG.conjugate Ki t) t = Ki := by
-    rw [BenderBranch.conjugate_conjugate, c.t_sq, BenderBranch.conjugate_one]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, c.t_sq, ComponentClassification.LiteratureLocal.conjugate_one']
   rw [key _ hbt, key _ hb, hcc]
   rcases c.act (hRN hb) with ⟨h1, -⟩ | ⟨h1, -⟩
   · refine Or.inr ⟨h1, fun h => c.ne ?_⟩
@@ -302,12 +307,12 @@ theorem perfect_cent {Y : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (KP : Set
   have h2 : (Y ⊓ Subgroup.normalizer (Ki : Set G)).relIndex Y ≤ 2 := by
     refine relIndex_le_two_of_forall fun a haY haN b hbY => ?_
     have haN' : CFSG.conjugate Ki a ≠ Ki := fun h =>
-      haN ⟨haY, BenderBranch.conjugate_eq_iff_mem_normalizer.mp h⟩
+      haN ⟨haY, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h⟩
     have hmem : ∀ r ∈ Y, r ∈ Y ⊓ Subgroup.normalizer (Ki : Set G) ↔ CFSG.conjugate Ki r = Ki :=
-      fun r hr => ⟨fun h => BenderBranch.conjugate_eq_iff_mem_normalizer.mpr h.2,
-        fun h => ⟨hr, BenderBranch.conjugate_eq_iff_mem_normalizer.mp h⟩⟩
+      fun r hr => ⟨fun h => OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr h.2,
+        fun h => ⟨hr, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h⟩⟩
     have hcc : CFSG.conjugate Ki (b * a) = CFSG.conjugate (CFSG.conjugate Ki b) a :=
-      (BenderBranch.conjugate_conjugate Ki b a).symm
+      (H13.A7.conjugate_conjugate_eq_conjugate_mul Ki b a).symm
     rw [hmem _ (Y.mul_mem hbY haY), hmem _ hbY, hcc]
     rcases c.act (hYN haY) with ⟨h1, -⟩ | ⟨h1, h1'⟩
     · exact absurd h1 haN'
@@ -327,15 +332,15 @@ theorem not_isComponentIn {r : G} (hr : KP ≤ Subgroup.centralizer ({r} : Set G
   rcases BenderBranch.eq_or_commute_of_isComponentIn hK' c.compKP with h | h
   · apply c.ne
     have htK : t ∈ Subgroup.normalizer (K : Set G) :=
-      BenderBranch.mem_normalizer_of_forall_commute fun k hk =>
+      mem_normalizer_of_commutes fun k hk =>
         (Subgroup.mem_centralizer_singleton_iff.mp (c.K_cent hk)).symm
-    have h1 : CFSG.conjugate K t = K := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr htK
+    have h1 : CFSG.conjugate K t = K := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htK
     rw [h] at h1
     exact h1.symm
   · have hbot : Ki = ⊥ := by
       refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => c.eq_one_of_diag_central hx ?_
       intro y hy
-      exact (BenderBranch.commute_of_commutator_eq_bot h (c.diag_mem hx) hy).symm
+      exact (commute_of_commutator_eq_bot h (c.diag_mem hx) hy).symm
     exact (Unc25G2.isComponentIn_ne_bot c.comp) hbot
 
 end Case1
@@ -371,7 +376,7 @@ theorem case1_of_shape (hI : Inputs2519) (h : Lv2518 N t zK) (hi : Hyp2519 N i)
   have hinf : Ki ⊓ CFSG.conjugate Ki t = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
     have hxc : ∀ y ∈ Ki, y * x = x * y := fun y hy =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm hy hx.2
+      commute_of_commutator_eq_bot hcomm hy hx.2
     have hmem : (⟨x, hx.1⟩ : ↥Ki) ∈ Subgroup.center ↥Ki := by
       rw [Subgroup.mem_center_iff]
       intro g

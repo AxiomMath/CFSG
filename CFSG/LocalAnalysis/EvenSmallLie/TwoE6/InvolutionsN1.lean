@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.InvolutionsN1Cert
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth22Dihedral
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.CoverUniqueFinal
 public import CFSG.Monster.B.GSide.HInnerFusionI3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,22 +37,10 @@ theorem pow_mul_eq_mul_inv_pow {a b : M} (ha : a * a = 1) (hb : b * b = 1) :
       _ = a * ((a * b) ^ i)⁻¹ * (a * b)⁻¹ := by rw [pow_mul_eq_mul_inv_pow ha hb i]
       _ = a * ((a * b) ^ (i + 1))⁻¹ := by simp only [pow_succ', mul_inv_rev, mul_assoc]
 
-theorem pow_conj_eq_of_odd {a b : M} (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
-    (h : (a * b) ^ (2 * k + 1) = 1) : (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := by
-  have hc : ((a * b) ^ k)⁻¹ * ((a * b) ^ k)⁻¹ = a * b := by
-    rw [← mul_inv_rev, ← pow_add]
-    refine inv_eq_of_mul_eq_one_right ?_
-    rw [← pow_succ, show k + k + 1 = 2 * k + 1 by ring]
-    exact h
-  rw [pow_mul_eq_mul_inv_pow ha hb k, mul_assoc, hc, ← mul_assoc, ha, one_mul]
-
 end Dihedral
 
 theorem caseBWord_mem : ((6, 1, 3, caseBWord) : ℕ × ℕ × ℕ × List ℤ) ∈ globalFusion := by
   decide
-
-theorem qS_one_mul_self :
-    qS 1 * qS 1 = 1 := qS_mul_self_of_code (by decide)
 
 theorem qS4356_mul_self :
     qS 4356 * qS 4356 = 1 := qS_mul_self_of_code (by decide)
@@ -90,7 +79,7 @@ theorem exists_conj_pair_of_relations {r q p t w : M} (hr : r * r = 1) (hq : q *
     rw [pow_three] at h3
     calc A * q * (A * q * (A * q)) = q⁻¹ * (q * A * (q * A * (q * A))) * q := by group
       _ = 1 := by rw [h3]; group
-  have hk1 := pow_conj_eq_of_odd hA2 hq h3'
+  have hk1 := dihedral_conj_pow hA2 hq h3'
   have hu : (A * q * w⁻¹) * (w * A * w⁻¹) * (A * q * w⁻¹)⁻¹ = q := by
     calc (A * q * w⁻¹) * (w * A * w⁻¹) * (A * q * w⁻¹)⁻¹ =
           (A * q) ^ 1 * A * ((A * q) ^ 1)⁻¹ := by rw [pow_one]; group
@@ -114,7 +103,7 @@ theorem exists_conj_pair_of_relations {r q p t w : M} (hr : r * r = 1) (hq : q *
     have e : y * t = A * q * w⁻¹ * p * w * q * A * t := by rw [hy, hui]; group
     rw [e]
     exact h9
-  have hk := pow_conj_eq_of_odd hy2 ht h9'
+  have hk := dihedral_conj_pow hy2 ht h9'
   have hcq : Commute ((y * t) ^ 4) q := (hyq.mul_left htq).pow_left 4
   refine ⟨(y * t) ^ 4 * (A * q * w⁻¹), ?_, ?_⟩
   · calc (y * t) ^ 4 * (A * q * w⁻¹) * (w * A * w⁻¹) * ((y * t) ^ 4 * (A * q * w⁻¹))⁻¹ =
@@ -131,7 +120,7 @@ theorem caseB_frame
     : ∃ t : Sbp, t * rs 6 * t⁻¹ = qS 1 ∧ t * qS 854 * t⁻¹ = qS 4356 := by
   have h3 := fusion_eq caseBWord_mem
   simp only [rs1_eq] at h3
-  exact exists_conj_pair_of_relations rs6_mul_self qS_one_mul_self qS854_mul_self
+  exact exists_conj_pair_of_relations rs6_mul_self CFSG.Monster.B.CTIB.qS_one_mul_self qS854_mul_self
     qS4356_mul_self qS854_comm_rs6 commute_qS4356.eq h3 caseB_pow_nine
 
 open CFSG.Sporadic.Co2Inv (co2_involution_input)
@@ -158,14 +147,10 @@ theorem intoQ_of_conj
     rw [e]
     exact conj_mem_Qs (Subgroup.mem_op.1 (Jbar.op.inv_mem hk)) hq
 
-theorem isConj_qS_one_labelS :
-    IsConj (qS 1) labelS :=
-  (isConj_of_mem_jClass labelS_mem_jClass).symm
-
 theorem exists_conj_y2_ref :
     ∃ g : Sbp, g * qS 1 * g⁻¹ = rs 6 ∧ g * (qS 2 * qS 4) * g⁻¹ = xs := by
   obtain ⟨-, hc, h2, hr, hr'⟩ := orthType_q1 (qS 2 * qS 4) (by simp)
-  rcases frame_two_B isConj_qS_one_labelS h2 hr hc with ⟨h, -⟩ | h
+  rcases frame_two_B CFSG.Monster.B.CTIB.isConj_qS_one_labelS h2 hr hc with ⟨h, -⟩ | h
   · rw [hr'] at h
     exact absurd h (by decide)
   · exact h
@@ -193,7 +178,7 @@ theorem intoQ_of_labelS_mul
       _ = labelS * (s * labelS) * y * s⁻¹ := by rw [hs]
       _ = _ := by group
   rw [e]
-  exact Qs.mul_mem labelS_mem_Qs hq
+  exact Qs.mul_mem CFSG.Monster.B.CTIB.labelS_mem hq
 
 
 theorem intoQ_caseB
@@ -213,8 +198,8 @@ theorem intoQ_caseB
     refine mem_bSet_of_rank ?_ (conj_mem_jClass hg₆ (mem_jClass_self _)) ?_ ?_
     · have h := conj_mem_Qs (g := g₆⁻¹) (Jbar.op.inv_mem hg₆) (qS_mem 7)
       rwa [inv_inv] at h
-    · rw [← e6, conj_mul_conj', conj_mul_conj', hc₂7]
-    · rw [← e6, conj_mul_conj', rank_conj_inv, hr₂]
+    · rw [← e6, conj_mul_conj_inv, conj_mul_conj_inv, hc₂7]
+    · rw [← e6, conj_mul_conj_inv, rank_conj_inv, hr₂]
   obtain ⟨k, hk, hkq⟩ := exists_conj_of_mem_bSet hq
   have hk6 : k * rs 6 = rs 6 * k := Subgroup.mem_centralizer_singleton_iff.1 hk.1
   obtain ⟨t, ht6, ht854⟩ := caseB_frame
@@ -236,9 +221,9 @@ theorem intoQ_of_rank_pair
   obtain ⟨g₁, hg₁⟩ := isConj_iff.1 (isConj_qS_seven_of_rank hy2 hry)
   have hc₁l : IsConj (g₁ * labelS * g₁⁻¹) labelS := isConj_iff.2 ⟨g₁⁻¹, by group⟩
   have hc₁7 : g₁ * labelS * g₁⁻¹ * qS 7 = qS 7 * (g₁ * labelS * g₁⁻¹) := by
-    rw [← hg₁, conj_mul_conj', conj_mul_conj', hcy]
+    rw [← hg₁, conj_mul_conj_inv, conj_mul_conj_inv, hcy]
   have hr₁ : ((βr (g₁ * labelS * g₁⁻¹ * qS 7)) - 1).rank = 2168 := by
-    rw [← hg₁, conj_mul_conj', rank_conj_inv, hrcy]
+    rw [← hg₁, conj_mul_conj_inv, rank_conj_inv, hrcy]
   have hc₁4 : (g₁ * labelS * g₁⁻¹) ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, mul_self_of_isConj_labelS hc₁l, one_mul]
   obtain ⟨h, hh7, hJ⟩ := exists_conj_into_Jbar_q7 hc₁7 hc₁4
@@ -250,9 +235,9 @@ theorem intoQ_of_rank_pair
   have hc₂l : IsConj (h * (g₁ * labelS * g₁⁻¹) * h⁻¹) labelS :=
     (isConj_iff.2 ⟨h⁻¹, by group⟩).trans hc₁l
   have hc₂7 : h * (g₁ * labelS * g₁⁻¹) * h⁻¹ * qS 7 = qS 7 * (h * (g₁ * labelS * g₁⁻¹) * h⁻¹) := by
-    rw [← e7, conj_mul_conj', conj_mul_conj', hc₁7]
+    rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, hc₁7]
   have hr₂ : ((βr (h * (g₁ * labelS * g₁⁻¹) * h⁻¹ * qS 7)) - 1).rank = 2168 := by
-    rw [← e7, conj_mul_conj', rank_conj_inv, hr₁]
+    rw [← e7, conj_mul_conj_inv, rank_conj_inv, hr₁]
   by_cases hQ : h * (g₁ * labelS * g₁⁻¹) * h⁻¹ ∈ Qs
   · exact intoQ_of_conj (CFSG.Monster.B.CTIB.mem_jClass_of_isConj_labelS hQ hc₂l) (qS_mem 7)
       hgl hgy
@@ -263,7 +248,7 @@ theorem intoQ_one
     : IntoQ 1 := ⟨1, by group, by simp⟩
 
 theorem intoQ_labelS
-    : IntoQ labelS := ⟨1, by group, by simpa using labelS_mem_Qs⟩
+    : IntoQ labelS := ⟨1, by group, by simpa using CFSG.Monster.B.CTIB.labelS_mem⟩
 
 theorem intoQ_of_mem_commutator
     {u : vStab cv0} (hu : u ∈ commutator (vStab cv0))

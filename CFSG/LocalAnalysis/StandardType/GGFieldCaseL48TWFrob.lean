@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWDefs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWFrobAux
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48TailFrob
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -48,7 +55,7 @@ theorem not_mem_commutator_of_automizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     congrArg Subtype.val (hab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hU₁C : U₁ ≤ C₀ := Subgroup.le_centralizer_iff_isMulCommutative.mpr hab
   have hCN : C₀ ≤ N₀ := Subgroup.centralizer_le_normalizer _
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hx'mem : x' ∈ Subgroup.zpowers x := hx'x ▸ Subgroup.mem_zpowers x'
   have hxmem : x ∈ Subgroup.zpowers x' := hx'x.symm ▸ Subgroup.mem_zpowers x
   have hx'N : x' ∈ N₀ := (Subgroup.zpowers_le.mpr hxN) hx'mem
@@ -116,7 +123,7 @@ theorem not_mem_commutator_of_automizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     exact (Subgroup.zpowers_le.mpr hw2) hbw
   have hEB : Subgroup.zpowers b₁ ⊔ Z = B₁ := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.zpowers_le.mpr hb₁B) hZB) ?_
-    rw [card_sup_eq_mul_of_inf_eq_bot hbN hinf, Nat.card_zpowers, hordb]
+    rw [card_sup_mul hbN hinf, Nat.card_zpowers, hordb]
     exact hBZ
   have hdec : ∀ u ∈ B₁, ∃ i < p, ∃ w ∈ Z, u = b₁ ^ i * w := by
     intro u hu
@@ -304,8 +311,8 @@ theorem not_mem_commutator_of_automizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     intro n hn g hg
     rcases hg with hg | ⟨hg, hgo⟩
     · exact Or.inl ((Subgroup.mem_normalizer_iff.mp (hNC hn) g).mp hg)
-    · exact Or.inr ⟨hN₁conj n hn g hg, by rw [GGL48TW.Frob.orderOf_conj']; exact hgo⟩
-  have hYN : N₀ ≤ Subgroup.normalizer (Y : Set G) := GGL48TW.Frob.le_normalizer_closure hSconj
+    · exact Or.inr ⟨hN₁conj n hn g hg, by rw [Monster.GMS.orderOf_conj_aux]; exact hgo⟩
+  have hYN : N₀ ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_closure hSconj
   have hC₀Y : C₀ ≤ Y := fun c hc => Subgroup.subset_closure (Or.inl hc)
   have hYN₁ : Y ≤ N₁ := (Subgroup.closure_le _).mpr fun g hg => by
     rcases hg with hg | ⟨hg, -⟩
@@ -331,10 +338,10 @@ theorem not_mem_commutator_of_automizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     sup_le ((Subgroup.commutator_le_self H₀).trans le_sup_left) le_sup_right
   have hKV : Kc ≤ Subgroup.normalizer ((⁅H₀, H₀⁆ ⊔ C₀ : Subgroup G) : Set G) :=
     sup_le (fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _
-        ⟨GGL48.le_normalizer_commutator H₀ hg, hHC hg⟩)
+        ⟨sevenTwelveRoot_commutator_normal H₀ hg, hHC hg⟩)
       (GGL48TW.Frob.le_normalizer_of_le hNC le_sup_right (hVK.trans hKN))
   have hxY : x ∉ Y :=
-    GGL48TW.Frob.not_mem_closure_of_coprime hKV (GGL48.commutator_sup_le_sup hHC)
+    GGL48TW.Frob.not_mem_closure_of_coprime hKV (Quasithin.H13.commutator_sup_sup_le hHC)
     (fun g hg => by
       rcases hg with hg | ⟨hg, hgo⟩
       · exact ⟨Subgroup.mem_sup_right hg, 1, Nat.coprime_one_left p,
@@ -360,7 +367,7 @@ theorem not_mem_commutator_of_automizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxBs)
   have hCBHn : CB ≤ Hn := le_inf hCBx (Subgroup.centralizer_le_normalizer _)
   have hHnCB : Hn ≤ Subgroup.normalizer (CB : Set G) :=
-    inf_le_right.trans (ggNormalizer_le_normalizer_centralizer Bs)
+    inf_le_right.trans (normalizer_le_centralizer_normalizer Bs)
   have hCBB₁ : CB ≤ Subgroup.centralizer (B₁ : Set G) := Subgroup.centralizer_le hB₁Bs
   obtain ⟨h, hhH, hhcop, hH₀gen⟩ := GGL48TW.Frob.exists_coprime_generator hHN χ
   set E : Subgroup G := (H₀ ⊓ W') ⊔ CB with hE
@@ -377,7 +384,7 @@ theorem not_mem_commutator_of_automizer {p : ℕ} {B Bs : Subgroup G} {x : G}
       ⟨Subgroup.inf_normalizer_le_normalizer_sup _ _
         ⟨Subgroup.inf_normalizer_le_normalizer_inf ⟨hYN (hHN hg), Subgroup.le_normalizer hg⟩,
           Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-            ggNormalizer_le_normalizer_centralizer B₁ (hNB (hHN hg))⟩⟩,
+            normalizer_le_centralizer_normalizer B₁ (hNB (hHN hg))⟩⟩,
         hHnCB (hH₀Hn hg)⟩
   have hHnM : Hn ≤ Subgroup.normalizer (M : Set G) :=
     h1.trans (sup_le hH₀M (GGL48TW.Frob.le_normalizer_of_le hHnCB le_sup_right hMH))

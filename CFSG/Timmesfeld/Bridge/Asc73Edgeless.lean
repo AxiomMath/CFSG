@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.InvolutionSet
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +75,7 @@ theorem isStronglyEmbeddedOrder_of_edgeless [Finite G] (hN : IsNormalSet D)
   have huniq : ∀ t : G, orderOf t = 2 → Commute t z → t = z := by
     intro t ht htz
     by_contra hne
-    have ht2 := (commute_iff_mul_sq_eq_one (by rw [← pow_two, ← ht, pow_orderOf_eq_one]) hz2).1
+    have ht2 := (commute_iff_sq_eq_one (by rw [← pow_two, ← ht, pow_orderOf_eq_one]) hz2).1
       htz
     have hP2 : IsPGroup 2 (Subgroup.closure ({t, z} : Set G)) :=
       isPGroup_two_closure_pair (by rw [← pow_two, ← ht, pow_orderOf_eq_one]) hz2
@@ -116,7 +118,7 @@ theorem isStronglyEmbeddedOrder_of_edgeless [Finite G] (hN : IsNormalSet D)
   have htz : (t : G) = z := huniq _ ht2 (hcomm _ ht1)
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hst
   have hs2 : orderOf s = 2 := by
-    rw [← ht2, ← hst, orderOf_conj_eq]
+    rw [← ht2, ← hst, Monster.GMS.orderOf_conj_aux]
   have hsz : s = z := huniq s hs2 (hcomm s hs)
   apply hg
   rw [hstab, ← hsz, hst, htz]

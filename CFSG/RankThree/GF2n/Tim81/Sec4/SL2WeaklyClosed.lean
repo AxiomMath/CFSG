@@ -127,7 +127,7 @@ theorem card_eq_of_weaklyClosed {F : Type} [Field F] [Fintype F] [CharP F 2]
     rw [hA, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
   have hT_eq : T = conjSubgroup x (utri F) := by rw [hTA, hA_eq]
   refine ⟨?_, ?_⟩
-  · rw [hT_eq, card_conjSubgroup, card_utri, Nat.card_eq_fintype_card]
+  · rw [hT_eq, Stroth80.natCard_conjSubgroup, card_utri, Nat.card_eq_fintype_card]
   · intro t ht
     rw [hT_eq] at ht
     obtain ⟨u, hu, rfl⟩ := ht

@@ -5,6 +5,7 @@ public import CFSG.Sporadic.SmallOddCore.Co3Odd
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Sporadic.Co3
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -71,7 +72,7 @@ theorem ctuc_co3_generalized_fitting_centralizers_odd_core_trivial {X : Type*} [
     refine ⟨θ.symm a, θ.symm b, fun h => hab ?_⟩
     have := congrArg θ h
     simpa only [map_mul, MulEquiv.apply_symm_apply] using this
-  have hC := centralizer_generalizedFitting_eq_bot hF hnab
+  have hC := ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab
   have h := co3_autModel
   refine ⟨?_, fun u hu => oddCore_centralizer_eq_bot h (by omega)
     ctuc_co3_involution_centralizers_odd_core_trivial _ θ hC u hu⟩

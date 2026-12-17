@@ -34,7 +34,7 @@ theorem eq_sum_hypVec_of_mem_tailFlag {v : (Fin r ⊕ Fin r → K) × A}
     (hv : v ∈ tailFlag K A r r) :
     v = ∑ j : Fin r, v.1 (.inl j) • hypVec K A (.inl j) := by
   obtain ⟨h1, h2⟩ := mem_tailFlag_iff.1 hv
-  obtain ⟨h1a, _⟩ := mem_flag_iff_coord.1 h1
+  obtain ⟨h1a, _⟩ := OrthogonalSplit.mem_flag.1 h1
   have hsum : v.1 = ∑ j : Fin r,
       v.1 (.inl j) • (Pi.single (Sum.inl j) (1 : K) : Fin r ⊕ Fin r → K) := by
     ext c
@@ -80,7 +80,7 @@ theorem tailCoeff_eq_zero_of_mem_tailLeviDom {i : Fin r} (hi : i.val + 1 < r)
     exact ⟨hypVec K A (.inl b), hmemF, rfl⟩
   have hcoord : (g (hypVec K A (.inl b))).1 (.inl a) = 0 := by
     have h1 := (mem_tailFlag_iff.1 hmap).1
-    exact (mem_flag_iff_coord.1 h1).2 a hka
+    exact (OrthogonalSplit.mem_flag.1 h1).2 a hka
   exact hcoord
 
 theorem tailLeviDom_apply_hypVec_inl {i : Fin r} (hi : i.val + 1 < r) {g : TailModel K A r}

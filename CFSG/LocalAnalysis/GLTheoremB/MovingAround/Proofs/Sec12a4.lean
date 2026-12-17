@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12a2
 public import CFSG.LocalAnalysis.GLTheoremB.A7Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,14 +21,6 @@ open scoped commutatorElement
 section Commutators
 
 variable {X : Type*} [Group X]
-
-theorem commutatorElement_mul_central_left {z : X} (hz : z ∈ Subgroup.center X) (w h : X) :
-    ⁅w * z, h⁆ = ⁅w, h⁆ := by
-  have hzc : ∀ g : X, g * z = z * g := fun g => Subgroup.mem_center_iff.1 hz g
-  rw [commutatorElement_def, commutatorElement_def]
-  calc w * z * h * (w * z)⁻¹ * h⁻¹ = w * (z * h) * z⁻¹ * w⁻¹ * h⁻¹ := by group
-    _ = w * (h * z) * z⁻¹ * w⁻¹ * h⁻¹ := by rw [← hzc h]
-    _ = w * h * w⁻¹ * h⁻¹ := by group
 
 theorem commutatorElement_mul_central_right {z : X} (hz : z ∈ Subgroup.center X) (w h : X) :
     ⁅h, w * z⁆ = ⁅h, w⁆ := by
@@ -45,7 +40,7 @@ theorem normalClosure_eq_top_of_isOddCenterAltSeven {J : Type} [Group J] [Finite
     Subgroup.normalClosure (V : Set J) = ⊤ := by
   classical
   obtain ⟨hXperf, hZodd, ⟨e⟩⟩ := hX
-  have : IsSimpleGroup (alternatingGroup (Fin 7)) := S7.isSimple_Alt7
+  have : IsSimpleGroup (alternatingGroup (Fin 7)) := alt7_simple
   let π : J →* (J ⧸ CFSG.pCore 2 J) := QuotientGroup.mk' (CFSG.pCore 2 J)
   let ψ : (J ⧸ CFSG.pCore 2 J) →* alternatingGroup (Fin 7) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center (J ⧸ CFSG.pCore 2 J)))
@@ -107,7 +102,7 @@ theorem normalClosure_eq_top_of_isOddCenterAltSeven {J : Type} [Group J] [Finite
     intro g _ h _
     obtain ⟨w, hw, z, hz, hgz⟩ := hdec g
     obtain ⟨w', hw', z', hz', hhz⟩ := hdec h
-    rw [hgz, hhz, commutatorElement_mul_central_right hz', commutatorElement_mul_central_left hz,
+    rw [hgz, hhz, commutatorElement_mul_central_right hz', commutatorElement_mul_center_left hz,
       commutatorElement_def]
     exact W'.mul_mem (hW'n.conj_mem w' hw' w) (W'.inv_mem hw')
   have hW'top : W' = ⊤ := top_le_iff.1 (hXperf.symm.le.trans hcomm)

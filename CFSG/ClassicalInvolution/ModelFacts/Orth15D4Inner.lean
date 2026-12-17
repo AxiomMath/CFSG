@@ -17,6 +17,7 @@ public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.Goldschmidt.StatementsX
 public import CFSG.LocalAnalysis.ComponentClassification.QuasisimpleNormalizerCommutator
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -84,17 +85,6 @@ theorem map_map_comp_symm (ψ : M.K →* H) (σ : M.K ≃* M.K) (R : Subgroup M.
   ext s
   simp
 
-theorem alphaOf_closure_congr {L L' : Subgroup H} (hL : L = L') {a b b' : H}
-    (ha : a ∈ Subgroup.normalizer (L : Set H)) (hb : b ∈ Subgroup.normalizer (L : Set H))
-    (ha' : a ∈ Subgroup.normalizer (L' : Set H)) (hb' : b' ∈ Subgroup.normalizer (L' : Set H))
-    (hbb : b = b') :
-    alphaOf (Subgroup.closure ({toInducedAutOn L ⟨a, ha⟩, toInducedAutOn L ⟨b, hb⟩} :
-      Set ↥(inducedAutOn L))) = ⊥ ↔
-    alphaOf (Subgroup.closure ({toInducedAutOn L' ⟨a, ha'⟩, toInducedAutOn L' ⟨b', hb'⟩} :
-      Set ↥(inducedAutOn L'))) = ⊥ := by
-  subst hL hbb
-  exact Iff.rfl
-
 end Transport
 
 section D4
@@ -127,7 +117,7 @@ theorem alphaOf_twinPair_ord_d4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := f) trivial hadm (by omega)
   have hnc : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
+    S28.fund_noncentral_center (p := p) (f := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
   have hcorr := (Exotic.fundCorr_plus hp2 hq (le_refl 4)).1
   have hinj : ∀ r ∈ R, spinAction (quadPlus 4 (GaloisField p f)) r = 1 → r = 1 :=
     injOn_of_ker_le_center (ker_spinAction_le_center _) fun r hr hcen =>
@@ -139,7 +129,7 @@ theorem alphaOf_twinPair_ord_d4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       hnc R' hpair.mem' r hr (mem_center_of_commutators_central fun y => by
         have := hcen y
         exact this)
-  exact alphaOf_spin_twin_pair_ord hodd (five_le_card_galoisField hq)
+  exact alphaOf_spin_twin_pair_ord hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3)
     (centerScalar_quadPlus hn3) (by omega) (hperf R hpair.mem) (hperf R' hpair.mem')
     (hcorr R hpair.mem) (hcorr R' hpair.mem') hinj hinj' hpair.ne hpair.comm hpair.hx hpair.hx2

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44Defs
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
 public import Certificates.Certificate15068
+import Certificates.Kernel.Sporadic.M12Count
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,20 +13,12 @@ namespace CFSG.ComponentClassification.RankTwoClassical
 open Subgroup CFSG.Blueprint CFSG.Sporadic.Schreier
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-private theorem mem_of_pow_eq_one_of_coprime {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
-    {n : ℕ} (hn : Nat.Coprime n N.index) {g : G} (hg : g ^ n = 1) : g ∈ N := by
-  have h1 : orderOf (g : G ⧸ N) ∣ n :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hg, QuotientGroup.mk_one])
-  have h2 : orderOf (g : G ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have h3 := (Nat.Coprime.coprime_dvd_left h1 hn).eq_one_of_dvd h2
-  rwa [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
-
 theorem m12_no_fifteen :
     ∀ g : NativeSporadic.M12, orderOf g ≠ 15 := by
   intro g hg
-  have h := card_orderOf_eq (by norm_num) m12Certificate m12Certificate_check (m := 15)
+  have h := card_orderOf_eq (by norm_num) m12Certificate CertificateChecks.KernelSpor.M12Count.check (m := 15)
     (by norm_num)
-  rw [Certificates.certificate15068, m12Certificate_originalSubgroup] at h
+  rw [CertificateChecks.Batch15068.m12_no_fifteen_0, m12Certificate_originalSubgroup] at h
   have : Nonempty {x : NativeSporadic.M12 // orderOf x = 15} := ⟨⟨g, hg⟩⟩
   have hpos := Nat.card_pos (α := {x : NativeSporadic.M12 // orderOf x = 15})
   omega
@@ -52,7 +46,7 @@ theorem m12AutThreeFive :
       simp only [MulAut.conj_apply, MulAut.one_apply] at h3
       calc y * g ^ 3 ^ k = g ^ 3 ^ k * y * (g ^ 3 ^ k)⁻¹ * g ^ 3 ^ k := by rw [h3]
         _ = g ^ 3 ^ k * y := by group
-    rw [M12Cover.m12_center, mem_bot] at h2
+    rw [CFSG.Sporadic.Schreier.m12_center_eq_bot', mem_bot] at h2
     exact h2
   have hh' : orderOf (ψ h) = 5 := by rw [MulEquiv.orderOf_eq]; exact hh
   have hcomm : Commute g (ψ h) := by

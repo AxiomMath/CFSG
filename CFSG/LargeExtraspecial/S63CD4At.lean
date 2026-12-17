@@ -39,6 +39,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,23 +55,12 @@ open Subgroup
       (∀ n ∈ N, (∀ m ∈ N, n * m = m * n) → n = 1 ∨ n = s) → 2 ^ 5 ≤ Nat.card N →
         N ≤ zpowers s ⊔ ⁅N, centralizer ({s} : Set H)⁆ ∧ centralizer (N : Set H) ≤ N
 
-theorem map_centralizer_singleton {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') (s : H) :
-    (centralizer ({s} : Set H)).map e.toMonoidHom = centralizer ({e s} : Set H') := by
-  ext x
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy.map e.toMonoidHom
-  · intro hx
-    refine ⟨e.symm x, e.injective ?_, e.apply_symm_apply x⟩
-    rw [map_mul, map_mul, e.apply_symm_apply, hx]
-
 theorem D42At.of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') {s : H}
     (h : D42At H' (e s)) : D42At H s := by
   intro N hNC hNn hN2 hsN hZ hcard
   set f : H →* H' := e.toMonoidHom with hfdef
   have hf : Function.Injective f := e.injective
-  have hC := map_centralizer_singleton e s
+  have hC := map_centralizer_singleton_eq e s
   have hle : N.map f ≤ centralizer ({e s} : Set H') := by
     rw [← hC]
     exact map_mono hNC
@@ -111,11 +103,6 @@ theorem D42At.conj {H : Type*} [Group H] {x : H} (h : D42At H x) (g : H) :
   rw [MulAut.conj_apply, inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
   exact h
 
-theorem card_le_of_forall_mem {H : Type*} [Group H] (N : Subgroup H) (S : Finset H)
-    (h : ∀ m ∈ N, m ∈ S) : Nat.card N ≤ S.card := by
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, ← Set.ncard_coe_finset]
-  exact Set.ncard_le_ncard (fun m hm => h m hm) (Finset.finite_toSet S)
-
 section Semidirect
 
 variable {H : Type*} [Group H] {z : H} {Q L : Subgroup H}
@@ -134,17 +121,6 @@ variable {H : Type*} [Group H] {z : H} {Q L : Subgroup H}
     refine ⟨L.inv_mem ha, a⁻¹ * q⁻¹ * a⁻¹⁻¹, hnorm _ (L.inv_mem ha) _ (Q.inv_mem hq), ?_⟩
     rw [show a⁻¹ * q⁻¹ * a⁻¹⁻¹ * a⁻¹ = (q * a)⁻¹ by group]
     exact N.inv_mem hqa
-
-theorem pow_mul_eq (hnorm : ∀ l ∈ L, ∀ q ∈ Q, l * q * l⁻¹ ∈ Q) {q l : H} (hq : q ∈ Q)
-    (hl : l ∈ L) : ∀ j : ℕ, ∃ r ∈ Q, (q * l) ^ j = r * l ^ j := by
-  intro j
-  induction j with
-  | zero => exact ⟨1, Q.one_mem, by simp⟩
-  | succ j ih =>
-    obtain ⟨r, hr, hrj⟩ := ih
-    refine ⟨r * (l ^ j * q * (l ^ j)⁻¹), Q.mul_mem hr (hnorm _ (L.pow_mem hl j) q hq), ?_⟩
-    rw [pow_succ, hrj, pow_succ]
-    group
 
 theorem le_of_semidirect (hQL : ∀ c ∈ centralizer ({z} : Set H), ∃ q ∈ Q, ∃ l ∈ L, c = q * l)
     (hnorm : ∀ l ∈ L, ∀ q ∈ Q, l * q * l⁻¹ ∈ Q) (hdisj : ∀ x ∈ Q, x ∈ L → x = 1)

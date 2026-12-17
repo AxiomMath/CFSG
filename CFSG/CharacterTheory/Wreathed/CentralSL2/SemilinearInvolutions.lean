@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.InvolutionMatrices
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyExhaustive
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

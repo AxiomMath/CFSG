@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c7Ar
 public import CFSG.Quasithin.EmptyFaithful.R3c6Fam
 public import CFSG.Quasithin.EmptyFaithful.R3c6Spor
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115List
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -257,26 +258,6 @@ end Dispatch2
 
 section OddLikeOrders
 
-theorem su3_num_lt {p : ℕ} (hp : 2 ≤ p) : p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 + 1)) < p ^ 8 := by
-  have h1 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h5 : p ^ 5 < p ^ 6 := Nat.pow_lt_pow_right hp (by norm_num)
-  have h5' : (p : ℤ) ^ 5 < (p : ℤ) ^ 6 := by exact_mod_cast h5
-  have h3 : (0 : ℤ) ≤ (p : ℤ) ^ 3 := by positivity
-  zify [h1]
-  nlinarith [h5', h3]
-
-theorem sl3_num_lt {p : ℕ} (hp : 2 ≤ p) : p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 - 1)) < p ^ 8 := by
-  have h1 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : 1 ≤ p ^ 3 := Nat.one_le_pow _ _ (by omega)
-  have h5 : p ^ 5 < p ^ 6 := Nat.pow_lt_pow_right hp (by norm_num)
-  have h5' : (p : ℤ) ^ 5 < (p : ℤ) ^ 6 := by exact_mod_cast h5
-  have h3 : (0 : ℤ) ≤ (p : ℤ) ^ 3 := by positivity
-  have h6 : (p : ℤ) ^ 3 < (p : ℤ) ^ 5 := by
-    have : p ^ 3 < p ^ 5 := Nat.pow_lt_pow_right hp (by norm_num)
-    exact_mod_cast this
-  zify [h1, h2]
-  nlinarith [h5', h3, h6]
-
 theorem oddLike_of_su3 {p N g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg : g = Nat.gcd 3 (p + 1))
     (h : N * g = p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 + 1))) : OddLike N := by
   have hg3 : g ∣ 3 := hg ▸ Nat.gcd_dvd_left 3 _
@@ -296,7 +277,7 @@ theorem oddLike_of_su3 {p N g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg : g = Na
       Nat.Coprime.coprime_dvd_right hg3 (hcop.pow_left 3)
     exact h2.dvd_of_dvd_mul_right (by rw [h]; exact dvd_mul_right _ _)
   · rw [pow_one]
-    have h3 := su3_num_lt (by omega : 2 ≤ p)
+    have h3 := sl3b_lt (by omega : 2 ≤ p)
     have h4 : N ≤ N * g := Nat.le_mul_of_pos_right N hg0
     omega
 
@@ -327,7 +308,7 @@ theorem oddLike_of_sl3 {p N g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg : g = Na
       Nat.Coprime.coprime_dvd_right hg3 (hcop.pow_left 3)
     exact h2.dvd_of_dvd_mul_right (by rw [h]; exact dvd_mul_right _ _)
   · rw [pow_one]
-    have h3 := sl3_num_lt (by omega : 2 ≤ p)
+    have h3 := sl3a_lt (by omega : 2 ≤ p)
     have h4 : N ≤ N * g := Nat.le_mul_of_pos_right N hg0
     omega
 

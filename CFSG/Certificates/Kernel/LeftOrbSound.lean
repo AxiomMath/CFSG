@@ -17,10 +17,10 @@ theorem closPtL_spec {n w ng N : Nat} {G T E : Nat → Nat} {i : Nat}
     canonK n w (mask w) (n * w) (T i) = true ∧ ∀ k < ng, fget (E i) k 20 < N ∧
       pcomp n w (mask w) (G k) (T i) = T (fget (E i) k 20) := by
   unfold closPtL at h
-  rw [ConjOrb.strictB_eq, ConjOrb.strictB_eq, bAnd_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   refine ⟨h.1, fun k hk => ?_⟩
   have h2 := allN_spec h.2 k hk
-  rw [ConjOrb.strictB_eq, bAnd_iff] at h2
+  rw [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h2
   exact ⟨Nat.blt_eq.mp h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem arrBfs_of_left {n w ng ngc N r fuel : Nat} {G GI T E D S : Nat → Nat}

@@ -5,6 +5,8 @@ public import CFSG.Foundations.Basic
 import CFSG.Adapters.StatedPSLTwoNine
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClSp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -13,13 +15,6 @@ namespace CFSG.ComponentClassification.FooteMarked
 open CFSG Subgroup
 
 variable {B : Type} [Group B] [Finite B]
-
-private theorem standardComponentOddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    Open.standardComponentOddCore H = CFSG.pPrimeCore 2 H := by
-  unfold Open.standardComponentOddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
 
 theorem normal_or_alternating_of_standard
     (hAS : ∀ (X : Type) [Group X] [Finite X] (A : Subgroup X),
@@ -44,7 +39,7 @@ theorem normal_or_alternating_of_standard
   · have hmodelQ : Blueprint.LieModel Q .PSL 2 p f :=
       Blueprint.LieModel.of_mulEquiv e.symm hmodelT
     have hcard : Nat.card Q * 2 = p ^ f * ((p ^ f) ^ 2 - 1) :=
-      GSThmB.QPUCl.card_mul_two_of_lieModel_psl_two hp hp2 hmodelQ
+      GSThmB.CF23I.Sp4.card_mul_two_of_lieModel hp hp2 hmodelQ
     set q := p ^ f with hq
     by_cases h5 : q = 5
     ·
@@ -98,7 +93,7 @@ theorem normal_or_alternating_of_standard
             norm_num
           have hqeq : q = 5 := by
             rw [hq]
-            exact GSThmB.QPUCl.eq_of_mul_sq_sub_one_eq (by omega) (by norm_num) heq
+            exact eq_of_mul_sq_sub_one_eq (by omega) (by norm_num) heq
           exact h5 hqeq
         have hnot6 : ¬ Nonempty (Q ≃* alternatingGroup (Fin 6)) := by
           rintro ⟨e6⟩
@@ -113,7 +108,7 @@ theorem normal_or_alternating_of_standard
             norm_num
           have hqeq : q = 9 := by
             rw [hq]
-            exact GSThmB.QPUCl.eq_of_mul_sq_sub_one_eq (by omega) (by norm_num) heq
+            exact eq_of_mul_sq_sub_one_eq (by omega) (by norm_num) heq
           exact h9 hqeq
         have hnot8 : ¬ CFSG.Open.StatedClassicalModel Q .PSL 2 2 3 := by
           intro h8
@@ -132,7 +127,7 @@ theorem normal_or_alternating_of_standard
             norm_num at hmono
           interval_cases q <;> norm_num at h1008
         have hO' : Open.standardComponentOddCore B = ⊥ := by
-          rw [standardComponentOddCore_eq_pPrimeCore, hO]
+          rw [EvenSporadicStandard.TwoB.standardComponentOddCore_eq_pPrimeCore, hO]
         have hC' : 2 ≤ Open.pRank 2 (centralizer (A : Set B)) := by
           rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup,
             ← CFSG.SectionRank.pRank_eq_open_pRank_top]

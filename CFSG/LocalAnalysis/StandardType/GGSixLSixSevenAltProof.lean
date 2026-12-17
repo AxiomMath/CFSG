@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenAltProofBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -39,18 +40,18 @@ theorem GGSixCtxV2.perD_pOne_of_inner (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ
       pCoreOf 2 (ggKd p B x L D J d ⊓ Subgroup.normalizer (R : Set G)) ⊔
         Subgroup.centralizer (ggKd p B x L D J d : Set G) := by
   refine ggLe_pCoreOf_sup_centralizer_of_le_sup (hRJ.trans (le_ggKd p B x L D J d))
-    ((ggPCoreOf_two_isPGroup _).to_le (inf_le_left.trans inf_le_left))
+    ((Quasithin.H13.I1277.pcore_isPGroup _).to_le (inf_le_left.trans inf_le_left))
     ((inf_le_left.trans inf_le_left).trans (ggPR_le_normalizer R)) ?_ hZ hin
   intro m hm
   obtain ⟨hmK, hmR⟩ := Subgroup.mem_inf.mp hm
-  have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) := mem_normalizer_pCoreOf hmR
+  have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) := ggMem_normalizer_pCoreOf hmR
   have hmN₀ : m ∈ ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G) :=
     Subgroup.mem_inf.mpr ⟨h.ggKd_le_ggG0 hd hmK, hmR⟩
   have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) :=
-    mem_normalizer_pCoreOf hmN₀
+    ggMem_normalizer_pCoreOf hmN₀
   have hmS : m ∈ Subgroup.normalizer (ggSR p B x L D J R : Set G) :=
-    mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
-  exact mem_normalizer_inf hmS (Subgroup.le_normalizer (h.ggKd_le_centralizer hd hmK))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmS (Subgroup.le_normalizer (h.ggKd_le_centralizer hd hmK))
 
 theorem GGSixCtxV2.sQC_of_inner (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {R : Subgroup G}
     (hRJ : R ≤ J) (hodd : Odd (Nat.card (Subgroup.centralizer (ggG0 p B x L D J : Set G))))
@@ -66,13 +67,13 @@ theorem GGSixCtxV2.sQC_of_inner (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {R :
     intro g hg
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨g, hg⟩)
   refine ggLe_pCoreOf_sup_centralizer_of_le_sup (hRJ.trans h.le_ggG0)
-    ((ggPCoreOf_two_isPGroup _).to_le inf_le_left) (inf_le_left.trans (ggPR_le_normalizer R))
+    ((Quasithin.H13.I1277.pcore_isPGroup _).to_le inf_le_left) (inf_le_left.trans (ggPR_le_normalizer R))
     ?_ hZ hin
   intro m hm
   have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) :=
-    mem_normalizer_pCoreOf (Subgroup.mem_inf.mp hm).2
-  have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) := mem_normalizer_pCoreOf hm
-  exact mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
+    ggMem_normalizer_pCoreOf (Subgroup.mem_inf.mp hm).2
+  have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) := ggMem_normalizer_pCoreOf hm
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
 
 theorem ggSixLSevenItemFour_of_alt (p : ℕ) (B : Subgroup G) (x : G) (L D J R : Subgroup G)
     (h4 : (⁅ggQR p B x L D J R, ggQR p B x L D J R⁆ ≤ R ∧
@@ -90,7 +91,7 @@ theorem ggSixLSevenItemFour_of_alt (p : ℕ) (B : Subgroup G) (x : G) (L D J R :
   intro hZP hPQ hne hnc
   rcases h4 with h | h
   · exact Or.inl h
-  refine Or.inr (h _ hZP hPQ ?_ hne fun m hm => mem_normalizer_pCoreOf (Subgroup.mem_inf.mp hm).2)
+  refine Or.inr (h _ hZP hPQ ?_ hne fun m hm => ggMem_normalizer_pCoreOf (Subgroup.mem_inf.mp hm).2)
   intro heq
   apply hnc
   rw [heq]

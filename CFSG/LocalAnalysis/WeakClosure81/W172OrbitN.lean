@@ -18,7 +18,7 @@ namespace Hyp64
 variable {M V₀ V : Subgroup G} {x : G}
 
 theorem w172_relIndex_uOf (h : Hyp64 1 M V₀ V x) : (UOf M V x).relIndex V = 2 := by
-  have hV2 : IsPGroup 2 ↥V := B2F.isPGroup_of_isElemAbelian h.elemAbelian
+  have hV2 : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem h.elemAbelian
   have hmq : E3.mQuot V (UOf M V x) ≤ 1 := mQuot_UOf_le h
   have hne : (UOf M V x).relIndex V ≠ 1 := fun h1 =>
     h.inCalOStar.1.2.1 ((Subgroup.relIndex_eq_one.mp h1).trans inf_le_right)
@@ -79,7 +79,7 @@ theorem w172_mBar_sub_one_le_rk_nOf (h : Hyp64 1 M V₀ V x) :
   have hfixV : fixV (Subgroup.zpowers g) =
       (Subgroup.centralizer ({u} : Set G)).subgroupOf V := by
     ext v
-    rw [mem_fixV_zpowers_iff, Subgroup.mem_subgroupOf,
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, Subgroup.mem_subgroupOf,
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hv

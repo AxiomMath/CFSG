@@ -50,17 +50,6 @@ section Inputs
 
 end Inputs
 
-theorem exists_isNeighbourFrame {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
-    [Finite K] [CharP K 2]
-    (e : L ≃* adjointGroup .F4 K) {N : AmalgamNeighbour}
-    (hN : N ≠ .X') : ∃ e₂ : L ≃* adjointGroup .F4 K, IsNeighbourFrame e e₂ N := by
-  cases N with
-  | X => exact ⟨e, rfl⟩
-  | Y =>
-    have hc : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := ‹CharP K 2›
-    exact ⟨e.trans (graphAutF4 K).symm, hc, rfl⟩
-  | X' => exact absurd rfl hN
-
 section Reduction
 
 theorem e6GraphRowSpinTwistInput_of_leviInput (h : E6GraphRowSpinLeviInput) :

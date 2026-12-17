@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithD39TwoClif
 public import CFSG.Quasithin.Background.SmithD321Type
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -181,7 +184,7 @@ theorem nB_orbit_gen [Finite Γ] [Finite Q] {A : Subgroup Γ}
         refine lt_of_le_of_ne hBA fun h => ?_
         rw [h] at hrkB
         omega
-      obtain ⟨a, ha, haB⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨a, ha, haB⟩ := exists_mem_notMem_of_lt hlt
       set B' := extendBy hAc hA2 hBA ha with hB'
       have hBB' : B ≤ B' := le_extendBy
       have hB'A : B' ≤ A := extendBy_le
@@ -232,7 +235,7 @@ private theorem div_mem_orbSum_extendBy {A : Subgroup Γ}
 private theorem exists_not_mem_of_rk_lt [Finite Γ] {A B : Subgroup Γ} (hBA : B ≤ A)
     (hrk : rk ↥B < rk ↥A) : ∃ a ∈ A, a ∉ B := by
   have hlt : B < A := lt_of_le_of_ne hBA fun h => by rw [h] at hrk; omega
-  exact IsConcreteLE.exists_of_lt hlt
+  exact exists_mem_notMem_of_lt hlt
 
 theorem orbit_cubic [Finite Γ] {A : Subgroup Γ} (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hA2 : ∀ x ∈ A, x ^ 2 = 1) {S Y : Subgroup Q} (hSY : S ≤ Y) (hS : S ≠ ⊥)
@@ -434,11 +437,6 @@ private theorem smul_eq_map (x : Γ) (T : Subgroup Q) :
     x • T = T.map (MulDistribMulAction.toMonoidHom Q x) :=
   rfl
 
-private theorem smul_iSup' {ι : Sort*} (g : Γ) (T : ι → Subgroup Q) :
-    g • (⨆ i, T i) = ⨆ i, g • T i := by
-  rw [smul_eq_map, Subgroup.map_iSup]
-  rfl
-
 private theorem exists_iso_of_le_iSup_smul [Finite Q] {X : Subgroup Γ} {ι : Type*} (g : ι → Γ)
     (hg : ∀ i, g i ∈ Subgroup.normalizer (X : Set Γ)) {Y L J' : Subgroup Q}
     (hJ' : XMod.IsIrr ↥X J') (hle : J' ≤ ⨆ i, g i • isoIn X Y L) :
@@ -451,7 +449,7 @@ private theorem exists_iso_of_le_iSup_smul [Finite Q] {X : Subgroup Γ} {ι : Ty
   have e : (⨆ i, g i • isoIn X Y L) = ⨆ p : ι × F, g p.1 • (p.2 : Subgroup Q) := by
     rw [iSup_prod]
     refine iSup_congr fun i => ?_
-    rw [e1, smul_iSup']
+    rw [e1, smul_iSup_subgroup]
   rw [e] at hle
   obtain ⟨p, hiso⟩ := exists_iso_of_le_iSup
     (S := fun p : ι × F => g p.1 • (p.2 : Subgroup Q))
@@ -489,9 +487,9 @@ private theorem stabIn_isoIn (hL : XMod.IsIrr ↥X L) (hLY : L ≤ Y)
     refine ⟨ha, ?_⟩
     have hle : a • isoIn X Y L ≤ isoIn X Y L := by
       unfold isoIn
-      rw [smul_iSup']
+      rw [smul_iSup_subgroup]
       refine iSup_le fun J => ?_
-      rw [smul_iSup']
+      rw [smul_iSup_subgroup]
       refine iSup_le fun hJ => ?_
       refine le_isoIn (smul_le_of_le hYP ha hJ.1) (isIrr_smul hN ⟨a, hPN ha⟩ hJ.2.1) ?_
       have h2 := XMod.iso_smul hN ⟨a, hPN ha⟩ hJ.2.2
@@ -578,9 +576,9 @@ private theorem smul_mem_offOrb {b : Γ} (hb : b ∈ P) {y : Q} (hy : y ∈ offO
   have hN := normalizes_normalizer (Q := Q) X
   have hle : b • offOrb P X Y L ≤ offOrb P X Y L := by
     unfold offOrb
-    rw [smul_iSup']
+    rw [smul_iSup_subgroup]
     refine iSup_le fun J => ?_
-    rw [smul_iSup']
+    rw [smul_iSup_subgroup]
     refine iSup_le fun hJ => ?_
     refine le_offOrb (smul_le_of_le hYP hb hJ.1) (isIrr_smul hN ⟨b, hPN hb⟩ hJ.2.1) ?_
     intro a ha hiso
@@ -627,7 +625,7 @@ private theorem orbit_bound (hQ : ∀ q : Q, q ^ 2 = 1) {P X : Subgroup Γ}
           q * (mRel (stabIn P J) X : ℚ) < nB (stabIn P J) J) → 0 < mRel P X →
         q * (mRel P X : ℚ) * rk ↥(orbSum P (isoIn X Y L)) <
           d * nB P (orbSum P (isoIn X Y L))) := by
-  have hPN : P ≤ Subgroup.normalizer (X : Set Γ) := fun a ha => mem_normalizer_of_conj hPX ha
+  have hPN : P ≤ Subgroup.normalizer (X : Set Γ) := fun a ha => altMod_mem_normalizer_of_conj_mem hPX ha
   set S := isoIn X Y L with hSdef
   set Pσ := stabIn P L with hPσ
   have hSst : stabIn P S = Pσ := stabIn_isoIn hPN hYP hL hLY hhom
@@ -744,7 +742,7 @@ private theorem fl_core (hQ : ∀ q : Q, q ^ 2 = 1) {P X : Subgroup Γ}
         ((∀ J : Subgroup Q, J ≤ Y → XMod.IsIrr ↥X J → 0 < mRel (stabIn P J) X →
             q * (mRel (stabIn P J) X : ℚ) < nB (stabIn P J) J) → 0 < mRel P X → Y ≠ ⊥ →
           q * (mRel P X : ℚ) * rk ↥Y < d * nB P Y) := by
-  have hPN : P ≤ Subgroup.normalizer (X : Set Γ) := fun a ha => mem_normalizer_of_conj hPX ha
+  have hPN : P ≤ Subgroup.normalizer (X : Set Γ) := fun a ha => altMod_mem_normalizer_of_conj_mem hPX ha
   have hNA := normalizes_of_conj (Q := Q) hPX
   have hPp : IsPGroup 2 ↥P := fun x => ⟨1, Subtype.ext (by simpa using hP2 x x.2)⟩
   intro n
@@ -891,21 +889,6 @@ section NotFF
 variable {Γ : Type*} [Group Γ] [Finite Γ] {Q : Type*} [CommGroup Q] [Finite Q]
   [MulDistribMulAction Γ Q]
 
-omit [Finite Γ] in
-private theorem rk_fixV_pos {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
-    {E : Subgroup (MulAut V)} (hE : IsPGroup 2 E) (hrk : 0 < rk V) : 0 < rk (fixV E) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := card_modEq_card_fixV hE
-  rw [card_eq_two_pow_rk hV, card_eq_two_pow hV] at hmod
-  by_contra h0
-  have h0' : rk (fixV E) = 0 := by omega
-  rw [h0'] at hmod
-  have h1 : 2 ^ rk V ≡ 1 [MOD 2] := by simpa using hmod
-  have h2 : 2 ∣ 2 ^ rk V := dvd_pow_self 2 (by omega)
-  have h3 : (2 ^ rk V) % 2 = 0 := Nat.mod_eq_zero_of_dvd h2
-  have h4 : (2 ^ rk V) % 2 = 1 % 2 := h1
-  omega
-
 omit [Finite Γ] [Finite Q] in
 theorem commute_of_fix_of_faithful {X : Subgroup Γ} {J : Subgroup Q}
     (hJX : ∀ x ∈ X, ∀ j ∈ J, x • j ∈ J) (hfaith : ∀ x ∈ X, (∀ j ∈ J, x • j = j) → x = 1)
@@ -999,12 +982,6 @@ end NotFF
 open CFSG.Open CFSG.Assembly.LowTwoRank
 
 section A38
-
-private theorem exists_mul_ne_of_isPerfect {X : Type*} [Group X] [Nontrivial X]
-    [Group.IsPerfect X] : ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isMulCommutative X ⟨⟨h⟩⟩
 
 private theorem isPerfect_of_isPSL_two {X : Type} [Group X] {p f : ℕ} (h : IsPSL 2 p f X) :
     Group.IsPerfect X := by
@@ -1200,7 +1177,7 @@ theorem exists_offender_of_ratio_lt (hV : ∀ v : V, v ^ 2 = 1) {X F : Subgroup 
   have hF0 : (0 : ℚ) ≤ rk ↥F := Nat.cast_nonneg _
   have hEne : E ≠ ⊥ := by
     intro hE
-    rw [hE, rk_bot, B1.fixV_bot, rk_top] at hFE
+    rw [hE, rk_bot, S146zU.UF0.fixV_bot, rk_top] at hFE
     have h1 : (rk ↥F : ℚ) ≤ rkIdx (fixV F) := by exact_mod_cast (by omega)
     nlinarith
   have hEoff : IsFFStarOffender X E := by

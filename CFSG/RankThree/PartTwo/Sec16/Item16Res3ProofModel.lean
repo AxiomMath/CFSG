@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofLA7
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.Foundations.FactPrime
+import CFSG.Models.PGLOrders
 
 public section
 
@@ -41,7 +42,7 @@ noncomputable def equivPU : ↥(projSU 3 5 1) ≃* PU5 :=
 theorem card_PU5 : Nat.card PU5 = 126000 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [← Nat.card_congr (equivPU).toEquiv]
-  exact Sec15.Proof1515.card_projSU_three_five
+  exact PGLModel.card_projSU_three_five
 
 instance : Finite PU5 := Nat.finite_of_card_ne_zero (by rw [card_PU5]; norm_num)
 

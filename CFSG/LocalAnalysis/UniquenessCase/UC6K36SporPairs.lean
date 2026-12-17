@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.Sporadic.Bridge.Converse
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SporadicTable
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_noncomm_of_simple_card {X : Type*} [Group X] [Finite X] [IsSimple
 theorem sporFacts_of
     (hOut : SporadicOuterLeTwo) {s : TauCeti.SporadicName} (hs : s ≠ .M) :
     SporFacts s := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨e⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   obtain ⟨hfin, hsim⟩ := CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M s hs
   have hcard := CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder s hs
   have hfinK : Finite (TauCeti.CFSGIndex.sporadic s).Group := Finite.of_equiv _ e.toEquiv

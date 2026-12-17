@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1Comp
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -11,14 +14,6 @@ open CFSG Subgroup
 open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 
 variable {Y : Type} [Group Y]
-
-theorem eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] {x : G} (hx : Odd (orderOf x))
-    (hx2 : x ^ 2 = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at hx
-    exact absurd hx (by decide)
 
 theorem sq_eq_one_of_mem_center_of_mulEquiv_SL2 {G : Type*} {F : Type} [Group G] [Field F]
     (e : G ≃* Matrix.SpecialLinearGroup (Fin 2) F) {x : G} (hx : x ∈ Subgroup.center G) :
@@ -58,7 +53,7 @@ theorem pPrimeCore_inf_eq_bot_of_mulEquiv_SL2
     have h1 : orderOf (⟨x, hxN⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at h1
     exact Odd.of_dvd_nat hNodd h1
-  exact (Subgroup.mem_bot).2 (eq_one_of_sq_eq_one_of_odd hxodd h2')
+  exact (Subgroup.mem_bot).2 (OddStandard.AltStdSec.eq_one_of_odd_of_sq hxodd h2')
 
 theorem pPrimeCore_eq_bot_of_shape
     [Finite Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁] [Finite F₂]
@@ -93,7 +88,7 @@ theorem pPrimeCore_eq_bot_of_shape
       calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
         _ = a * (x * b) * b⁻¹ * a⁻¹ := by rw [this]
         _ = a * x * a⁻¹ := by group
-    rcases mem_zpowers_of_sq S.t_sq hk with rfl | rfl
+    rcases zpowers_cases S.t_sq hk with rfl | rfl
     ·
       rw [one_mul] at hkm
       subst hkm

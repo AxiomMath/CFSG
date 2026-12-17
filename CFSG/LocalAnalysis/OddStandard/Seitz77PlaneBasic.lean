@@ -71,7 +71,7 @@ theorem normalizer_adj_le (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V�
     normalizer ((d.E W : Subgroup G) : Set G) ≤ normalizer (W : Set G) := by
   intro n hn
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
-  have hnw : n * w * n⁻¹ ∈ W ⊔ zpowers d.t := (mem_normalizer_iff.mp hn w).mp (mem_sup_left hw)
+  have hnw : n * w * n⁻¹ ∈ W ⊔ zpowers d.t := (mem_normalizer_iff.mp hn w).mp (Subgroup.mem_sup_left hw)
   have hWA : w ∈ A := (hR.property hW).1 hw |>.2
   have hnc : ¬ IsConj d.t (n * w * n⁻¹) := by
     intro hc
@@ -86,7 +86,7 @@ namespace Datum
 
 theorem t_mem_pts {G : Type} [Group G] {A : Subgroup G} (d : Datum A) (W : Subgroup G) :
     d.t ∈ d.pts W :=
-  ⟨mem_sup_right (mem_zpowers _), IsConj.refl _⟩
+  ⟨Subgroup.mem_sup_right (mem_zpowers _), IsConj.refl _⟩
 
 end Datum
 
@@ -109,7 +109,7 @@ theorem mem_pts_iff (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) (h
     rw [← hc, mul_assoc, ht2, mul_one]
   · rintro ⟨w, hw, rfl⟩
     have hxE : d.t * w ∈ W ⊔ zpowers d.t :=
-      mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hw)
+      mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hw)
     refine ⟨hxE, ?_⟩
     by_contra hnc
     have := (F.not_isConj_iff_mem d hR hα hW hxE).mp hnc

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutBase
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.ReeF4
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.FamSz
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatB.Bridges
 
 public section
 
@@ -27,7 +29,7 @@ section Family
 
 
 theorem not_catalogIs_u4two_titsD : ¬ catalogIs titsD S9.isU4two := fun h => by
-  have h1 := CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two h
+  have h1 := CatB.U48.card_of_isU4two h
   rw [card_titsD] at h1
   exact absurd h1 (by norm_num)
 
@@ -46,7 +48,7 @@ theorem reeGamma_F4_simple_model {b : ℕ} (hb : 1 ≤ b) (k : Type) [Field k] [
   have hZ : Subgroup.center ↥(ReeTag.F4.reeGamma k b) = ⊥ :=
     ReeTag.large_Ree_fixed_group_center_trivial b k hk
   have : Nontrivial ↥(ReeTag.F4.reeGamma k b) := hsimp.toNontrivial
-  exact ⟨hsimp, exists_noncomm_of_center_bot hZ,
+  exact ⟨hsimp, exists_ne_comm_of_center_eq_bot hZ,
     Or.inr (Or.inr (Or.inl ⟨rfl, by decide, hrel⟩))⟩
 
 theorem nonempty_fixSubgroup_reeGammaFieldAut_equiv {a b : ℕ} {F : Type} [Field F] [Finite F]
@@ -85,7 +87,7 @@ theorem u42Layer_reeGammaFieldAut_F4 {a b : ℕ} (F : Type) [Field F] [Finite F]
     obtain ⟨cc⟩ := nonempty_commutator_mulEquiv eC
     have : Nontrivial titsD := titsD_simple.toNontrivial
     exact u42Layer_of_fixed_commutator_equiv _ (cc.trans c) titsD_simple
-      (exists_noncomm_of_center_bot titsD_center) not_catalogIs_u4two_titsD
+      (exists_ne_comm_of_center_eq_bot titsD_center) not_catalogIs_u4two_titsD
   · obtain ⟨hsimp, hnab, hX⟩ :=
       reeGamma_F4_simple_model (Nat.one_le_iff_ne_zero.2 hb) (fixSubfield σ) hk
     exact u42Layer_of_fixed_equiv _ eC hsimp hnab fun h =>
@@ -125,19 +127,11 @@ theorem u42Layer_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) (F : Type) [Field F] [Fini
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK Nat.prime_three
     β hβord β' hβ3 ⟨x, hxβ⟩
   obtain ⟨b, hbp, hbcard, hfix⟩ :=
-    largeRee_fixed_data_of_odd hK Nat.prime_three (by norm_num) β hβord
+    SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK Nat.prime_three (by norm_num) β hβord
   refine u42Layer_of_conj_pow (r := 1) (j := 1) (δ := (MulAut.conj g)⁻¹) (by simp) ?_
     (u42Layer_reeGammaFieldAut_F4 F β hbcard hfix)
   rw [pow_one, hg]
   group
-
-theorem reeTitsModel_of_lieModel_twistedF4 {S : Type} [Group S] {f : ℕ}
-    (hm : LieModel S .twistedF4 0 2 f) : ReeTitsModel S .twistedF4 2 f := by
-  rcases hm with ⟨ht', -⟩ | ⟨-, ht', -⟩ | ⟨-, -, h⟩ | ⟨-, ht', -⟩
-  · exact absurd ht' (by decide)
-  · exact absurd ht' (by decide)
-  · exact h
-  · exact absurd ht' (by decide)
 
 theorem exists_equiv_reeGamma_F4 {S : Type} [Group S] [Finite S] {m : ℕ}
     (hR : ReeTitsModel S .twistedF4 2 (2 * m + 1)) :
@@ -160,7 +154,7 @@ theorem u42Out_reeF4 : U42OuterAt FamReeF4 := by
   cases d with
   | reeF4 m =>
     exfalso
-    have hR := reeTitsModel_of_lieModel_twistedF4
+    have hR := UniquenessCase.PartTwo.Inputs1719.UC410.reeTitsModel_of_lieModel_twistedF4'
       (CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_reeF4 m hv e)
     have hm1 : 1 ≤ m := by
       have h := ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
@@ -199,20 +193,13 @@ theorem u42Out_sz : U42OuterAt FamSz := by
       ((by norm_num : 3 ∣ 25920).trans hp.card_dvd)
   | _ => exact hF.elim
 
-theorem card_eq_of_lieModel_tits {S : Type} [Group S] (hm : LieModel S .Tits 0 2 1) :
-    Nat.card S = 17971200 := by
-  have hadm : StatedLieAdmissible .Tits 0 2 1 := ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
-  obtain ⟨-, hord, -⟩ := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput S
-    .Tits 0 2 1 hadm hm
-  simpa [lieOrderDivisor, lieOrderNumerator] using hord
-
 theorem u42Out_tits : U42OuterAt FamTits := by
   intro S _ _ hs hnab ⟨d, hv⟩ hF hc ⟨e⟩ α hα hp
   cases d with
   | tits =>
     exfalso
     have h := hp.card_dvd
-    rw [card_eq_of_lieModel_tits (CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_tits hv e)]
+    rw [card_eq_of_lieModel_tits (LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv e)]
       at h
     exact absurd h (by norm_num)
   | _ => exact hF.elim

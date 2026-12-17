@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4D
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E1Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -42,7 +45,7 @@ theorem VB_le_LB (h : Hyp G T M L B Tp VB K) :
   have hVCB : VB ≤ Subgroup.centralizer (B : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h.setting.hyp.VB_centralizes
   have hVNCB : VB ≤ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) := fun v hv =>
-    mem_normalizer_centralizer (Subgroup.centralizer_le_normalizer (B : Set G) (hVCB hv))
+    RankThree.GF2n.mem_normalizer_centralizer (Subgroup.centralizer_le_normalizer (B : Set G) (hVCB hv))
   have hVNMp : VB ≤ Subgroup.normalizer (conjClosure L T : Set G) :=
     hVT.trans (le_normalizer_conjClosure L T)
   have hVN : VB ≤ Subgroup.normalizer
@@ -85,7 +88,7 @@ theorem inf_conjClosure_eq (h : Hyp G T M L B Tp VB K) :
   set Mp := conjClosure L T with hMp
   set LB := perfectCore (Mp ⊓ Subgroup.centralizer (B : Set G)) with hLB
   set Q := pCoreOf 2 Mp with hQ
-  have hQT : Q ≤ T := G443J4.pCoreOf_le_of_le_normalizer h.setting.hyp.sylow
+  have hQT : Q ≤ T := H13.pCoreOf_le_of_le_normalizer h.setting.hyp.sylow
     (le_normalizer_conjClosure L T)
   have h445 : Mp = LB ⊔ Q := by
     rw [hMp, hLB, hQ]
@@ -95,7 +98,7 @@ theorem inf_conjClosure_eq (h : Hyp G T M L B Tp VB K) :
   refine le_antisymm ?_ ?_
   · intro x hx
     have hx' : x ∈ LB ⊔ Q := by rw [← h445]; exact hx.2
-    obtain ⟨l, hl, q, hq, rfl⟩ := (mem_sup_of_le_normalizer hLBNQ).mp hx'
+    obtain ⟨l, hl, q, hq, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLBNQ).mp hx'
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨?_, hl⟩) (Subgroup.mem_sup_right hq)
     have hlT : l ∈ T := by
       have := T.mul_mem hx.1 (T.inv_mem (hQT hq))

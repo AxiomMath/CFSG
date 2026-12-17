@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCtC3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -30,14 +33,14 @@ theorem SPLCtT.mem_Y (hs : SPLSetup D.toSPLNot0) (hT : SPLCtT D T T₀ T₁ y) {
       have h1 := hT.T₀_norm y⁻¹ (T.inv_mem hT.y_mem) _ ha
       have e : y⁻¹ * (y * a * y⁻¹) * y⁻¹⁻¹ = a := by group
       rwa [e] at h1
-  obtain ⟨n, hn, k, hk, hgnk⟩ := sup_decomp_of_le_normalizer hnorm hg
+  obtain ⟨n, hn, k, hk, hgnk⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hg
   have hy2 : orderOf y = 2 := by
     refine orderOf_eq_prime (by rw [pow_two]; exact hT.y_sq) ?_
     intro h1
     apply hT.y_not_mem hs
     rw [h1]; exact one_mem _
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hk
-  rcases zpow_cases_two' hy2 j with h | h
+  rcases zpow_eq_one_or_self_of_orderOf_eq_two hy2 j with h | h
   · exact ⟨n, hn, Or.inl (by rw [hgnk, h, mul_one])⟩
   · exact ⟨n, hn, Or.inr (by rw [hgnk, h])⟩
 

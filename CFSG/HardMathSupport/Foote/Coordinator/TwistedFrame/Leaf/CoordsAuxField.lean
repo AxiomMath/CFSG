@@ -31,29 +31,6 @@ theorem Qθ_le_of_gens {H : Subgroup (ModGL τ F)}
   · exact h₁ α h t
   · exact h₂ t
 
-private theorem pinnedX_mem_Qθ_of_Deg1 {β : Fin τ.rank → ℤ} (hβ : β ∈ Deg1 τ) (t : F) :
-    pinnedX τ F β t ∈ Qθ τ F :=
-  pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff β).2 (Or.inl hβ)) t
-
-private theorem pinnedX_highRoot_mem_Qθ (t : F) : pinnedX τ F (highRoot τ) t ∈ Qθ τ F :=
-  pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff (highRoot τ)).2 (Or.inr rfl)) t
-
-theorem Qθ_induction {P : ModGL τ F → Prop}
-    (hone : P 1) (hmul : ∀ x y, x ∈ Qθ τ F → y ∈ Qθ τ F → P x → P y → P (x * y))
-    (hinv : ∀ x, x ∈ Qθ τ F → P x → P x⁻¹)
-    (h₁ : ∀ β ∈ Deg1 τ, ∀ t : F, P (pinnedX τ F β t))
-    (h₂ : ∀ t : F, P (pinnedX τ F (highRoot τ) t)) :
-    ∀ x ∈ Qθ τ F, P x := by
-  let H : Subgroup (ModGL τ F) :=
-    { carrier := {x | x ∈ Qθ τ F ∧ P x}
-      mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, hmul x y hx.1 hy.1 hx.2 hy.2⟩
-      one_mem' := ⟨one_mem _, hone⟩
-      inv_mem' := fun {x} hx => ⟨inv_mem hx.1, hinv x hx.1 hx.2⟩ }
-  have hle : Qθ τ F ≤ H :=
-    Qθ_le_of_gens (fun β hβ t => ⟨pinnedX_mem_Qθ_of_Deg1 hβ t, h₁ β hβ t⟩)
-      (fun t => ⟨pinnedX_highRoot_mem_Qθ t, h₂ t⟩)
-  exact fun x hx => (hle hx).2
-
 @[expose] def frob (Fr : F →+* F) : ModGL τ F →* ModGL τ F := Units.map (entrywiseHom (τ := τ) Fr)
 
 theorem frob_pinnedX (Fr : F →+* F) (β : Fin τ.rank → ℤ) (t : F) :
@@ -66,7 +43,7 @@ theorem frob_pinnedX (Fr : F →+* F) (β : Fin τ.rank → ℤ) (t : F) :
 theorem frob_Qθ (Fr : F →+* F) {x : ModGL τ F} (hx : x ∈ Qθ τ F) :
     frob (τ := τ) Fr x ∈ Qθ τ F ∧
       heisCoord τ F (frob (τ := τ) Fr x) = fun β => Fr (heisCoord τ F x β) := by
-  refine Qθ_induction (P := fun x => frob (τ := τ) Fr x ∈ Qθ τ F ∧
+  refine IrredF4Aux.Aux5.Qθ_ind (P := fun x => frob (τ := τ) Fr x ∈ Qθ τ F ∧
       heisCoord τ F (frob (τ := τ) Fr x) = fun β => Fr (heisCoord τ F x β)) ?_ ?_ ?_ ?_ ?_ x hx
   · refine ⟨by rw [map_one]; exact one_mem _, ?_⟩
     rw [map_one, heisCoord_one]
@@ -85,7 +62,7 @@ theorem frob_Qθ (Fr : F →+* F) {x : ModGL τ F} (hx : x ∈ Qθ τ F) :
     simp only [Pi.neg_apply, map_neg]
   · intro β hβ t
     rw [frob_pinnedX]
-    refine ⟨pinnedX_mem_Qθ_of_Deg1 hβ _, ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ _, ?_⟩
     rw [(heisCoord_spec τ F).pinnedX_deg1 β hβ, (heisCoord_spec τ F).pinnedX_deg1 β hβ]
     funext γ
     by_cases h : γ = β
@@ -94,16 +71,10 @@ theorem frob_Qθ (Fr : F →+* F) {x : ModGL τ F} (hx : x ∈ Qθ τ F) :
     · rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h, map_zero]
   · intro t
     rw [frob_pinnedX]
-    refine ⟨pinnedX_highRoot_mem_Qθ _, ?_⟩
+    refine ⟨IrredF4Aux.Aux5.Xθ_mem _, ?_⟩
     rw [(heisCoord_spec τ F).pinnedX_highRoot, (heisCoord_spec τ F).pinnedX_highRoot]
     funext γ
     simp
-
-theorem degθ_smul_of_fix {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ)
-    (β : Fin τ.rank → ℤ) : (w • β) (iθ τ) = β (iθ τ) := by
-  have h := CFSG.LieType.Chevalley.iform_smul w (highRoot τ) β
-  rw [hw, iform_highRoot_apply, iform_highRoot_apply] at h
-  exact mul_left_cancel₀ (cθ_ne_zero τ) h
 
 theorem exists_monomial {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ) :
     ∃ ε : (Fin τ.rank → ℤ) → F, (∀ β ∈ Deg1 τ, ε β * ε β = 1) ∧ ∀ x ∈ Qθ τ F,
@@ -122,7 +93,7 @@ theorem exists_monomial {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ
   obtain ⟨e₀, -, hθ⟩ := exists_canonicalRep_mul_pinnedX_mul_inv F w (isRoot_highRoot τ)
   refine ⟨ε, fun β hβ => (hε β (CoordAux.mem_Deg1.1 hβ).1).1, ?_⟩
   generalize canonicalRep (coxeterSystem τ) F w = n at hε hθ ⊢
-  refine Qθ_induction ?_ ?_ ?_ ?_ ?_
+  refine IrredF4Aux.Aux5.Qθ_ind ?_ ?_ ?_ ?_ ?_
   · refine ⟨by rw [mul_one, mul_inv_cancel]; exact one_mem _, fun β _ => ?_⟩
     rw [mul_one, mul_inv_cancel, heisCoord_one, Pi.zero_apply, Pi.zero_apply, mul_zero]
   · rintro x y hx hy ⟨hxQ, hxc⟩ ⟨hyQ, hyc⟩
@@ -140,7 +111,7 @@ theorem exists_monomial {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ
       CoordAux.mem_Deg1.2 ⟨IsRoot.smul hγr w, by
         rw [degθ_smul_of_fix hw γ]; exact (CoordAux.mem_Deg1.1 hγ).2⟩
     rw [(hε γ hγr).2 t]
-    refine ⟨pinnedX_mem_Qθ_of_Deg1 hwγ _, fun β _ => ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hwγ _, fun β _ => ?_⟩
     rw [(heisCoord_spec τ F).pinnedX_deg1 _ hwγ, (heisCoord_spec τ F).pinnedX_deg1 _ hγ]
     by_cases hβγ : β = γ
     · subst hβγ
@@ -149,7 +120,7 @@ theorem exists_monomial {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ
       rw [Pi.single_eq_of_ne hne, Pi.single_eq_of_ne hβγ, mul_zero]
   · intro t
     rw [hθ t, hw]
-    refine ⟨pinnedX_highRoot_mem_Qθ _, fun β _ => ?_⟩
+    refine ⟨IrredF4Aux.Aux5.Xθ_mem _, fun β _ => ?_⟩
     rw [(heisCoord_spec τ F).pinnedX_highRoot, (heisCoord_spec τ F).pinnedX_highRoot,
       Pi.zero_apply, Pi.zero_apply, mul_zero]
 

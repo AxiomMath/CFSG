@@ -66,7 +66,7 @@ theorem isPSolvable_of_normal_coprime_quotient_solvable {p : ℕ} [hp : Fact p.P
       have hMtop : K.map (QuotientGroup.mk' T : H →* H ⧸ T) = ⊤ := by
         rcases hs.eq_bot_or_eq_top_of_normal (K.map (QuotientGroup.mk' T : H →* H ⧸ T)) with h | h
         · exfalso
-          obtain ⟨k, hk, hkT⟩ := IsConcreteLE.not_le_iff_exists.mp hKT
+          obtain ⟨k, hk, hkT⟩ := not_le_iff_exists_mem_notMem.mp hKT
           have h1 : (QuotientGroup.mk' T k : H ⧸ T) ∈ K.map (QuotientGroup.mk' T : H →* H ⧸ T) :=
             Subgroup.mem_map_of_mem _ hk
           rw [h, Subgroup.mem_bot] at h1

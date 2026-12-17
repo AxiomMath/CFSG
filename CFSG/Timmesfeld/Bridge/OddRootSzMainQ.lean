@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.OddRootSzMainComp
 import CFSG.Timmesfeld.Bridge.OddTranspMain
 import CFSG.Timmesfeld.Bridge.OddLocalRootCore
 public import CFSG.Timmesfeld.Bridge.Asc73Quotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -43,7 +44,7 @@ private theorem qComp_mul_self (c : SzCfg G D d E e n)
       (by rw [Subgroup.commutator_def]; exact Subgroup.subset_closure hz)
   have hS_sq : ∀ y ∈ S, y * y = 1 := by
     rintro y ⟨q, hq, t, ht, rfl⟩
-    rcases (mem_zpowers_of_mul_self (hD.mul_self_eq_one ha)).mp ht with h1 | h1
+    rcases (mem_zpowers_sq (hD.mul_self_eq_one ha)).mp ht with h1 | h1
     · rw [h1, commutatorElement_one_right]
       simp
     · rw [h1]
@@ -102,7 +103,7 @@ theorem SzCfg.commute_of_mem_commutator (c : SzCfg G D d E e n) {a t y : G} (ha 
   have htK : tK ∈ szE E := htE
   have htcommG : Commute (tK : G) (aK : G) := ht.2
   have htcomm : Commute tK aK :=
-    (commute_coe_iff (H := H) (u := tK) (v := aK)).mp htcommG
+    (commute_coe_iff_of_subgroup (H := H) (u := tK) (v := aK)).mp htcommG
   have hyKmem : yK ∈ ⁅Q, Subgroup.zpowers aK⁆ := by
     have hmap : (⁅Q, Subgroup.zpowers aK⁆).map H.subtype =
         ⁅szQ E, Subgroup.zpowers a⁆ := by
@@ -116,7 +117,7 @@ theorem SzCfg.commute_of_mem_commutator (c : SzCfg G D d E e n) {a t y : G} (ha 
   have hcommK : Commute tK yK :=
     OddTransp.commute_of_mem_commutator c.setup.oddT c.setup.normal
       (CFSG.pCore_isPGroup (p := 2) (G := K)) haK htK htcomm hyKmem
-  exact (commute_coe_iff (H := H) (u := tK) (v := yK)).mpr hcommK
+  exact (commute_coe_iff_of_subgroup (H := H) (u := tK) (v := yK)).mpr hcommK
 
 private def szCompK (E : Set G) (a : ↥(Subgroup.closure E)) : Set ↥(Subgroup.closure E) :=
   {u | u ∈ szE E ∧ Commute u a}
@@ -127,8 +128,8 @@ private theorem compK_commute (c : SzCfg G D d E e n)
   let H : Subgroup G := Subgroup.closure E
   let K := ↥H
   obtain ⟨P, haP⟩ := c.exists_szS ha
-  have hbaG : Commute (b : G) (a : G) := (commute_coe_iff (H := H) (u := b) (v := a)).mpr hba
-  have hxaG : Commute (x : G) (a : G) := (commute_coe_iff (H := H) (u := x) (v := a)).mpr hxa
+  have hbaG : Commute (b : G) (a : G) := (commute_coe_iff_of_subgroup (H := H) (u := b) (v := a)).mpr hba
+  have hxaG : Commute (x : G) (a : G) := (commute_coe_iff_of_subgroup (H := H) (u := x) (v := a)).mpr hxa
   have haG : (a : G) ∈ E := ha
   have hbP : (b : G) ∈ szS E P :=
     (c.mem_szS_iff_commute P haG hb haP).mpr hbaG
@@ -138,7 +139,7 @@ private theorem compK_commute (c : SzCfg G D d E e n)
   have hxD : (x : G) ∈ D := (c.subset_commSet hx).1
   have hcommG : Commute (b : G) (x : G) :=
     c.hyp.setup.oddT.commute_of_isPGroup (isPGroup_szS E P) hbD hxD hbP hxP
-  exact (commute_coe_iff (H := H) (u := b) (v := x)).mp hcommG
+  exact (commute_coe_iff_of_subgroup (H := H) (u := b) (v := x)).mp hcommG
 
 private theorem qComp_le_centralizer_comp (c : SzCfg G D d E e n)
     {a b x : ↥(Subgroup.closure E)} (ha : a ∈ szE E) (hb : b ∈ szE E) (hx : x ∈ szE E)
@@ -573,7 +574,7 @@ private theorem mem_szZ_of_mem_center
   intro a ha
   let aK : ↥(Subgroup.closure E) := ⟨a, Subgroup.subset_closure ha⟩
   have hcommK : Commute y aK := (Subgroup.mem_center_iff.mp hyZ aK).symm
-  exact ((commute_coe_iff (H := H) (u := y) (v := aK)).mpr hcommK).symm
+  exact ((commute_coe_iff_of_subgroup (H := H) (u := y) (v := aK)).mpr hcommK).symm
 
 private theorem commute_of_mem_centralizer_of_mem_comp (c : SzCfg G D d E e n)
     {a b y : ↥(Subgroup.closure E)} (ha : a ∈ szE E) (hb : b ∈ szE E)
@@ -591,7 +592,7 @@ private theorem commute_of_mem_centralizer_of_mem_comp (c : SzCfg G D d E e n)
   have hfK : fK ∈ szE E := hfE
   have hafG : ¬ Commute (a : G) f := fun h => hfna h.symm
   have hafK : ¬ Commute a fK := fun h =>
-    hafG ((commute_coe_iff (H := H) (u := a) (v := fK)).mpr h)
+    hafG ((commute_coe_iff_of_subgroup (H := H) (u := a) (v := fK)).mpr h)
   have hyC : y ∈ Subgroup.centralizer ({a} : Set K) ⊓ Q :=
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hya, hyQ⟩
   have hC := centralizer_eq_qComp_sup_center c ha hfK hafK
@@ -621,14 +622,14 @@ theorem SzCfg.exists_mul_eq (c : SzCfg G D d E e n) {a b y : G} (ha : a ∈ E) (
   have hbK : bK ∈ szE E := hb
   have hyKQ : yK ∈ Q := (mem_szQ_iff.mp hy).2
   have habK : ¬ Commute aK bK := fun h =>
-    hab ((commute_coe_iff (H := H) (u := aK) (v := bK)).mpr h)
+    hab ((commute_coe_iff_of_subgroup (H := H) (u := aK) (v := bK)).mpr h)
   have hgen : Subgroup.closure (insert bK {f | f ∈ szE E ∧ Commute f aK}) = ⊤ :=
     c.closure_insert_comp_top ha hb habK
   obtain ⟨-, hmul, -⟩ := OddTransp.localQ_three c.setup.oddT c.setup.normal
     (CFSG.pCore_isPGroup (p := 2) (G := K)) c.setup haK hbK habK hgen
   obtain ⟨y₁, hy₁Q, hy₁a, y₂, hy₂Q, hy_eq⟩ := hmul yK hyKQ
   refine ⟨(y₁ : G), mem_szQ_iff.mpr ⟨y₁.2, hy₁Q⟩, ?_, (y₂ : G), ?_, ?_⟩
-  · exact (commute_coe_iff (H := H) (u := y₁) (v := aK)).mpr hy₁a
+  · exact (commute_coe_iff_of_subgroup (H := H) (u := y₁) (v := aK)).mpr hy₁a
   · have hmap : (⁅Q, Subgroup.zpowers bK⁆).map H.subtype =
         ⁅szQ E, Subgroup.zpowers b⁆ := by
       rw [Subgroup.map_commutator, MonoidHom.map_zpowers]
@@ -649,21 +650,21 @@ theorem SzCfg.commute_iff_of_mem_comp (c : SzCfg G D d E e n) {a b y : G} (ha : 
   have hbK : bK ∈ szE E := hb.1
   have hyKQ : yK ∈ Q := (mem_szQ_iff.mp hy).2
   have hbaK : Commute bK aK :=
-    (commute_coe_iff (H := H) (u := bK) (v := aK)).mp hb.2
+    (commute_coe_iff_of_subgroup (H := H) (u := bK) (v := aK)).mp hb.2
   constructor
   · intro hya
     have hyaK : Commute yK aK :=
-      (commute_coe_iff (H := H) (u := yK) (v := aK)).mp hya
+      (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := aK)).mp hya
     have hcommK : Commute yK bK :=
       commute_of_mem_centralizer_of_mem_comp c haK hbK hbaK hyKQ hyaK
-    exact (commute_coe_iff (H := H) (u := yK) (v := bK)).mpr hcommK
+    exact (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := bK)).mpr hcommK
   · intro hyb
     have hybK : Commute yK bK :=
-      (commute_coe_iff (H := H) (u := yK) (v := bK)).mp hyb
+      (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := bK)).mp hyb
     have habK : Commute aK bK := hbaK.symm
     have hcommK : Commute yK aK :=
       commute_of_mem_centralizer_of_mem_comp c hbK haK habK hyKQ hybK
-    exact (commute_coe_iff (H := H) (u := yK) (v := aK)).mpr hcommK
+    exact (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := aK)).mpr hcommK
 
 
 theorem SzCfg.mem_szZ_of_commute (c : SzCfg G D d E e n) {a b y : G} (ha : a ∈ E)
@@ -679,11 +680,11 @@ theorem SzCfg.mem_szZ_of_commute (c : SzCfg G D d E e n) {a b y : G} (ha : a ∈
   have hbK : bK ∈ szE E := hb
   have hyKQ : yK ∈ Q := (mem_szQ_iff.mp hy).2
   have habK : ¬ Commute aK bK := fun h =>
-    hab ((commute_coe_iff (H := H) (u := aK) (v := bK)).mpr h)
+    hab ((commute_coe_iff_of_subgroup (H := H) (u := aK) (v := bK)).mpr h)
   have hyaK : Commute yK aK :=
-    (commute_coe_iff (H := H) (u := yK) (v := aK)).mp hya
+    (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := aK)).mp hya
   have hybK : Commute yK bK :=
-    (commute_coe_iff (H := H) (u := yK) (v := bK)).mp hyb
+    (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := bK)).mp hyb
   have hcenter := mem_center_of_commute c haK hbK habK hyKQ hyaK hybK
   exact mem_szZ_of_mem_center hyKQ hcenter
 
@@ -704,10 +705,10 @@ theorem SzCfg.mem_closure_sup_szZ (c : SzCfg G D d E e n) {a y : G} (ha : a ∈ 
   have hbK : bK ∈ szE E := hbE
   have habG : ¬ Commute a b := fun h => hbna h.symm
   have habK : ¬ Commute aK bK := fun h =>
-    habG ((commute_coe_iff (H := H) (u := aK) (v := bK)).mpr h)
+    habG ((commute_coe_iff_of_subgroup (H := H) (u := aK) (v := bK)).mpr h)
   let Qa : Subgroup K := ⁅Q, Subgroup.zpowers aK⁆
   have hyaK : Commute yK aK :=
-    (commute_coe_iff (H := H) (u := yK) (v := aK)).mp hya
+    (commute_coe_iff_of_subgroup (H := H) (u := yK) (v := aK)).mp hya
   have hyC : yK ∈ Subgroup.centralizer ({aK} : Set K) ⊓ Q :=
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hyaK, hyKQ⟩
   have hC := centralizer_eq_qComp_sup_center c haK hbK habK
@@ -734,7 +735,7 @@ theorem SzCfg.mem_closure_sup_szZ (c : SzCfg G D d E e n) {a y : G} (ha : a ∈ 
       Subgroup.closure {w | ∃ t ∈ szComp E a, ∃ x ∈ szQ E, w = x * t * x⁻¹ * t⁻¹} := by
     rw [Subgroup.commutator_le]
     intro x hx t ht
-    rcases (mem_zpowers_of_mul_self
+    rcases (mem_zpowers_sq
       (c.hyp.setup.oddT.mul_self_eq_one (c.subset_commSet ha).1)).mp ht with h1 | h1
     · rw [h1, commutatorElement_one_right]
       exact Subgroup.one_mem _
@@ -762,7 +763,7 @@ theorem SzCfg.commutator_mem_szZ (c : SzCfg G D d E e n) {x y : G} (hx : x ∈ s
   have haK : aK ∈ szE E := c.e_mem
   have hbK : bK ∈ szE E := hbE
   have habK : ¬ Commute aK bK := fun h =>
-    (fun h' => hbna h'.symm) ((commute_coe_iff (H := H) (u := aK) (v := bK)).mpr h)
+    (fun h' => hbna h'.symm) ((commute_coe_iff_of_subgroup (H := H) (u := aK) (v := bK)).mpr h)
   have hcenter := commutator_mem_center c haK hbK habK hxKQ hyKQ
   have hcommQ : xK * yK * xK⁻¹ * yK⁻¹ ∈ Q :=
     Q.mul_mem (Q.mul_mem (Q.mul_mem hxKQ hyKQ) (Q.inv_mem hxKQ)) (Q.inv_mem hyKQ)
@@ -783,7 +784,7 @@ theorem SzCfg.mul_self_mem_szZ (c : SzCfg G D d E e n) {x : G} (hx : x ∈ szQ E
   have haK : aK ∈ szE E := c.e_mem
   have hbK : bK ∈ szE E := hbE
   have habK : ¬ Commute aK bK := fun h =>
-    (fun h' => hbna h'.symm) ((commute_coe_iff (H := H) (u := aK) (v := bK)).mpr h)
+    (fun h' => hbna h'.symm) ((commute_coe_iff_of_subgroup (H := H) (u := aK) (v := bK)).mpr h)
   have hcenter := square_mem_center c haK hbK habK hxKQ
   have hsqQ : xK * xK ∈ Q := Q.mul_mem hxKQ hxKQ
   have hz := mem_szZ_of_mem_center hsqQ hcenter

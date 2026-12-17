@@ -2,57 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Basic
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
-
-private lemma pow_mul_mem_of_conj_mem {Y : Type*} [Group Y] {N : Subgroup Y} {a : Y}
-    (ha : ∀ n ∈ N, a⁻¹ * n * a ∈ N) (n : Y) (hn : n ∈ N) (m : ℕ) :
-    ∃ n' ∈ N, (a * n) ^ m = a ^ m * n' := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    refine ⟨a⁻¹ * n' * a * n, N.mul_mem (ha n' hn') hn, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-private lemma pow_mul_mem_of_pow_eq_one {Y : Type*} [Group Y] {N : Subgroup Y} {a : Y}
-    (ha : ∀ n ∈ N, a⁻¹ * n * a ∈ N) {m : ℕ} (hm : a ^ m = 1) (n : Y) (hn : n ∈ N) :
-    (a * n) ^ m ∈ N := by
-  obtain ⟨n', hn', h⟩ := pow_mul_mem_of_conj_mem ha n hn m
-  rw [h, hm, one_mul]
-  exact hn'
-
-private lemma not_isPGroup_quotient_center {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [hp : Fact p.Prime] (hc : commutator G = ⊤)
-    [hs : IsSimpleGroup (G ⧸ Subgroup.center G)] :
-    ¬ IsPGroup p (G ⧸ Subgroup.center G) := by
-  intro hpg
-  have hbot : (⊥ : Subgroup (G ⧸ Subgroup.center G)) < Subgroup.center (G ⧸ Subgroup.center G) :=
-    hpg.bot_lt_center
-  have htop : Subgroup.center (G ⧸ Subgroup.center G) = ⊤ :=
-    (hs.eq_bot_or_eq_top_of_normal (Subgroup.center (G ⧸ Subgroup.center G))).resolve_left hbot.ne'
-  have hcomm_bot : commutator (G ⧸ Subgroup.center G) = ⊥ :=
-    (commutator_eq_bot_iff_center_eq_top _).mpr htop
-  have hsurj : Function.Surjective
-      (QuotientGroup.mk' (Subgroup.center G) : G →* G ⧸ Subgroup.center G) :=
-    QuotientGroup.mk'_surjective _
-  have key : (commutator G).map (QuotientGroup.mk' (Subgroup.center G)) =
-      commutator (G ⧸ Subgroup.center G) := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hsurj, _root_.commutator_def]
-  have hcomm_top : commutator (G ⧸ Subgroup.center G) = ⊤ := by
-    rw [← key, hc]
-    exact Subgroup.map_top_of_surjective _ hsurj
-  have h1 : (⊤ : Subgroup (G ⧸ Subgroup.center G)) = ⊥ := hcomm_top.symm.trans hcomm_bot
-  obtain ⟨z, hz⟩ := exists_ne (1 : G ⧸ Subgroup.center G)
-  have hz' : z ∈ (⊥ : Subgroup (G ⧸ Subgroup.center G)) := by
-    rw [← h1]
-    exact Subgroup.mem_top z
-  exact hz (Subgroup.mem_bot.mp hz')
 
 namespace Case2Data
 
@@ -100,7 +57,7 @@ theorem not_le_centralizer_x (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : 
     intro q hq
     obtain ⟨a, ha, n, hn, rfl⟩ := hdecomp q hq
     obtain ⟨k, hk⟩ := hPp a ha
-    exact ⟨k, pow_mul_mem_of_pow_eq_one (hconj a ha) hk n hn⟩
+    exact ⟨k, GL83P3U3RemarkAux.pow_mul_mem_of_pow_eq_one (hconj a ha) hk n hn⟩
   obtain ⟨hcomm, hsimp⟩ := hL.2.2
   have := hsimp
   obtain ⟨ρ, hρ⟩ : ∃ ρ : L →* L ⧸ Subgroup.center L, ρ = QuotientGroup.mk' (Subgroup.center L) :=
@@ -165,7 +122,7 @@ theorem not_le_centralizer_x (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : 
       rw [hA₁, Subgroup.mem_bot] at h1
       rw [← map_pow]
       exact h1
-    exact not_isPGroup_quotient_center hcomm hPG
+    exact szh1c_not_isPGroup_quotient_center hcomm hPG
   ·
     have hmem : ρ t' ∈ (N.subgroupOf L).map ρ := by
       rw [hA₁]

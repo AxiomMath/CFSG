@@ -35,11 +35,11 @@ theorem exists_coord_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n)
     exact (SecA.kind_not_SL3_Sp4 (by omega) hk ⟨K, inferInstance, inferInstance, hK,
       ⟨(MulEquiv.ofBijective π hbij).symm⟩⟩).elim
   · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-    obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+    obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
     obtain ⟨f, hf⟩ := exists_isCoord (G2Q8.lmG K) hπ
     have hbij : Function.Bijective π := by
       refine ⟨fun a b hab => ?_, hf.onto⟩
-      set e := MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm with he
+      set e := MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm with he
       obtain ⟨a', rfl⟩ := e.surjective a
       obtain ⟨b', rfl⟩ := e.surjective b
       exact congrArg e ((G2Q8.rhoG_bijective hf hc0 hc1).1
@@ -60,12 +60,12 @@ theorem rootPoint_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {E
   have : Finite (MulAut ↥V) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have hq : 1 < Nat.card K := Finite.one_lt_card
   have hZfix := fix_of_autOn (L := L) (V := V)
-  have hcomm := commV_autOn_eq_top hfl.le_normalizer hfl.commutator_eq
+  have hcomm := BK4.commV_autOn_top hfl.le_normalizer hfl.commutator_eq
   have hsq : ∀ u : ↥V, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hfl.elem.2 u u.2)
   have hEV : ∀ {e : G}, e ∈ E → e ∈ Subgroup.normalizer (V : Set G) := fun he => (hEX he).2
   have hEL : ∀ {e : G}, e ∈ E → e ∈ Subgroup.normalizer (L : Set G) := fun he =>
     hfl.normalizer_le (hEX he)
-  obtain ⟨c, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hfl.two_le hK
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hfl.two_le hK
   have hZ : (Subgroup.centralizer (L : Set G)).subgroupOf V = ⊥ :=
     eq_bot_of_sl3 hc0 hc1 hf hZfix hcomm hsq
   have hCL : V ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by

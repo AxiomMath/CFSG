@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Ctx
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -43,7 +47,7 @@ theorem false_case2
   have hQT : qL L T ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
   have hQ2 : IsPGroup 2 Q := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le hQO
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hcz : ∀ {u : G}, u ∈ Z → ∀ t ∈ T, t * u * t⁻¹ = u := fun hu t ht => by
     have := Subgroup.mem_centralizer_iff.mp (hTZ ht) _ hu
     rw [← this]
@@ -162,7 +166,7 @@ theorem false_case2
       Multiplicative.toAdd (βW v) = L3.act (α₃ ℓ) (Multiplicative.toAdd (βW u)) :=
     fun ℓ u v huv => hβ₂e ℓ ⟨u, hWQ u.2⟩ ⟨v, hWQ v.2⟩ huv i₀
   have hLW : L ≤ Subgroup.normalizer (W : Set G) :=
-    Main3324.le_normalizer_of_conj fun ℓ hℓ g hg => by
+    CFSG.le_normalizer_of_conj fun ℓ hℓ g hg => by
       have h1 : ℓ * g * ℓ⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hLQ hℓ) g).mp (hWQ hg)
       refine ⟨h1, ?_⟩
       rw [hβ₂e ⟨ℓ, hℓ⟩ ⟨g, hWQ hg⟩ ⟨_, h1⟩ rfl j₀, hβ₂e ⟨ℓ, hℓ⟩ ⟨g, hWQ hg⟩ ⟨_, h1⟩ rfl i₀,
@@ -171,7 +175,7 @@ theorem false_case2
   have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
     Ctx3324.le_normalizer_of_trans βW α₃ hLW hα₃s hβWe hz₀W hz₀1 hTL fun t ht => hcz hz₀Z t ht
   have hLVL : L ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun ℓ hℓ =>
-    Main3324.mem_normalizer_comm
+    mem_normalizer_commutator_of_mem
       (((le_conjClosure L T).trans (le_normalizer_conjClosure _ _)) hℓ)
       (Subgroup.le_normalizer hℓ)
   have hWVL : W ≤ ⁅vPlus L T, L⁆ :=
@@ -201,7 +205,7 @@ theorem false_case2
     exact hD
   have hXN : ∀ {S : Subgroup G}, L ≤ Subgroup.normalizer (S : Set G) →
       X ≤ Subgroup.normalizer ((X ⊓ S : Subgroup G) : Set G) :=
-    fun hS x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hS (hXL hx))
+    fun hS x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hS (hXL hx))
   let act : ↥L → Matrix (Fin 3) (Fin 3) F := fun l => ((α l : GL (Fin 3) F) : Matrix _ _ F)
   have hβe' : ∀ (a : ↥L) (u v : ↥Q), (v : G) = a * u * a⁻¹ → ∀ i : Fin 2,
       Multiplicative.toAdd (β v) i = (act a).mulVec (Multiplicative.toAdd (β u) i) :=

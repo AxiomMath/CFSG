@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.SpinMinus
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.G2
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -25,7 +26,7 @@ theorem false_of_altSq_split_A (h : CompParabE L J) (hp : p = 5 ∨ p = 7)
     (hAlt : PerfectSectionsAltSq p J) {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A r q).Valid) (hd : q.p = 2 ∧ p ∣ q.card - 1)
     (e : ↥L ⧸ Subgroup.center ↥L ≃* (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group) : False := by
-  have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have hm := Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hd.1] at hm
   exact false_of_altSq_split_psl h hp hAlt hm (dvd_two_pow_sub_one_of_split hd)
 

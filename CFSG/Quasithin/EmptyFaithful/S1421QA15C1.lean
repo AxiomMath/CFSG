@@ -22,8 +22,8 @@ theorem isChi0Block_conjByElt {X B : Subgroup G} (hB : IsChi0Block X B) {s : G} 
   refine ⟨IsBlock2.conjByElt_of_mem hblock hs, ?_⟩
   rcases htype with ⟨n, hn, hlin⟩ | h3 | h5
   · exact Or.inl ⟨n, hn, Lin2.IsLin2Type.map_equiv hlin (MulAut.conj s)⟩
-  · exact Or.inr (Or.inl (L238.IsAltType.map_equiv h3 (MulAut.conj s)))
-  · exact Or.inr (Or.inr (L238.IsAltType.map_equiv h5 (MulAut.conj s)))
+  · exact Or.inr (Or.inl (AppCS2.isAltType_map_equiv h3 (MulAut.conj s)))
+  · exact Or.inr (Or.inr (AppCS2.isAltType_map_equiv h5 (MulAut.conj s)))
 
 theorem le_or_isChi0Block_of_asc129_used (h129 : ASC129StatementUsed G) {M R H L : Subgroup G}
     (hMc : CharTwo M) (hMs : IsSQTKIn M) (hR : IsTwoRadicalIn M R) (hcgs : cgsIn M R ≤ H)

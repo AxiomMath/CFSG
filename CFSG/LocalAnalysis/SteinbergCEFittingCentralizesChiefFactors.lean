@@ -15,7 +15,7 @@ theorem solvable_fitting_centralizes_chief_factors {G : Type*} [Group G] [Finite
     ⁅(fittingSubgroup Q).map Q.subtype, X⁆ ≤ Y := by
   set cf := CFSG.GroupTheory.SteinbergBK.chiefFactorOfPair hX hY hYX hchief
   have hle := normal_nilpotent_le_centralizerOfChiefFactor_top hG (fittingSubgroupOf Q)
-    (fittingSubgroupOf_normal Q hQ) (fittingSubgroupOf_isNilpotent Q) cf
+    (fittingSubgroupOf_normal Q hQ) (OddStandard.HigherRank.YamadaG23.litFit_nilpotent Q) cf
   rw [Subgroup.commutator_le]
   intro n hn x hx
   have h := (Subgroup.mem_inf.mp (hle hn)).2

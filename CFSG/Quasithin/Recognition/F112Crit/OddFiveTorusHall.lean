@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112Crit.HallIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -84,7 +87,7 @@ theorem exists_conj_le_of_hall {T H X K : Subgroup G} (hTH : T ≤ H)
     odd_relIndex_inf_of_normal_two hTH hHT hodd hKH
   have hKNinf : K ≤ normalizer ((T ⊓ K : Subgroup G) : Set G) := by
     intro k hk
-    exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (hKN hk) (Subgroup.le_normalizer hk)
+    exact mem_normalizer_inf_of_mem (hKN hk) (Subgroup.le_normalizer hk)
   obtain ⟨X', hX'K, hX'card⟩ :=
     exists_hall_of_normal_two (T := T ⊓ K) (H := K) inf_le_right hKNinf hTinf hoddInf
   have hX'H : X' ≤ H := hX'K.trans hKH

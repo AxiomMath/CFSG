@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Harris
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Quot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S9Count
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -85,8 +86,8 @@ theorem autCentralizer_not_five_of_one {X : Type} [Group X] [Finite X]
     have hdvd : Nat.card ((fusionOddCore ↥Y).map f) ∣ Nat.card (fusionOddCore ↥Y) :=
       Subgroup.card_map_dvd _ _
     have hodd : Odd (Nat.card ((fusionOddCore ↥Y).map f)) :=
-      Odd.of_dvd_nat (natCard_fusionOddCore_odd' _) hdvd
-    have hle := le_fusionOddCore_of_odd' (N := (fusionOddCore ↥Y).map f) hodd
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore _) hdvd
+    have hle := M23Std.le_fusionOddCore_of_odd (N := (fusionOddCore ↥Y).map f) hodd
     rw [hO] at hle
     have : f x ∈ (fusionOddCore ↥Y).map f := ⟨x, hx, rfl⟩
     have h1 : f x = 1 := by simpa using hle this

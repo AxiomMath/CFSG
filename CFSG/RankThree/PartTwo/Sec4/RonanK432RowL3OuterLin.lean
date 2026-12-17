@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -21,18 +22,6 @@ theorem no_field_aut_order_three {p n : ℕ} [Fact p.Prime] (hn : ¬ 3 ∣ n) (h
     (GaloisField.card p n hn0) hσ).1
 
 namespace L3Outer
-
-theorem exists_piField_true {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1) :
-    ∃ p f : ℕ, PiField true p f K ∧ ModThree true (p ^ f) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  have hcard' : Nat.card K = ringChar K ^ (n : ℕ) := by
-    rw [Nat.card_eq_fintype_card, hcard]
-  refine ⟨ringChar K, n, ⟨hp, n.pos, by simpa [piCard] using hcard'⟩, ?_⟩
-  change ringChar K ^ (n : ℕ) % 3 = 1
-  rw [← hcard']
-  exact hK
 
 theorem conjAut_eq_one_iff {K : Type} [Field K] [Finite K] (g : GL (Fin 3) K) :
     conjAut 3 K g = 1 ↔ Matrix.ProjGenLinGroup.mk g = 1 := by
@@ -63,7 +52,7 @@ theorem outerRow_projectiveSL_three {K : Type} [Field K] [Finite K]
     obtain ⟨τ, hτ, -⟩ := linear_order_three_field_descent (by norm_num) σ hσ hD
     exact hnf τ hτ
   obtain ⟨A, rfl⟩ := mem_linearAutGroup_iff.mp hD
-  obtain ⟨p, f, hPi, hq⟩ := exists_piField_true hK
+  obtain ⟨p, f, hPi, hq⟩ := HardMathSupport.Solomon.Coordinator.l3b_exists_piField_true hK
   have hker := conjAut_eq_one_iff (K := K)
   refine not_autWeaklyClosed_of_diagonal hPi hq (conjAut 3 K) (MonoidHom.id (GL (Fin 3) K))
     hker (fun g => mem_glPi_true _ g) (fun g hg => conjAut_mem_range_conj_of_slPi hg)
@@ -100,7 +89,7 @@ theorem rowOf_two_SL_of_mod_one : ∀ (p e : ℕ) [Fact p.Prime], 3 < p → 1 �
 theorem rowOf_seven_SL3_of_even_of_not_three_dvd : ∀ n : ℕ, 1 ≤ n → n % 2 = 0 → n % 3 ≠ 0 →
     RowOf (projSL 3 (GaloisField 2 n)) := by
   intro n hn heven h3 S _ _ _ _ ⟨eS⟩
-  have hmod : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even (Nat.even_iff.mpr heven)
+  have hmod : 2 ^ n % 3 = 1 := two_pow_mod_three_even (Nat.even_iff.mpr heven)
   have hK : Nat.card (GaloisField 2 n) % 3 = 1 := by
     rw [GaloisField.card 2 n (by omega)]
     exact hmod

@@ -172,21 +172,6 @@ theorem localRank_thetaQuotient_le_two {G : Type} [Group G] [Finite G] (hG : Sec
   have h3 := SectionFourHyp.localRank_three_le hG
   omega
 
-theorem isSimpleGroup_of_center_eq_bot {X : Type*} [Group X] (hq : IsQuasisimple X)
-    (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
-theorem exists_ne_of_isQuasisimple {X : Type*} [Group X] (hq : IsQuasisimple X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b =>
-      refine ⟨a, b, fun h => hab ?_⟩
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem sectionFourHyp_thetaQuotient (h41 : Item4_1) {G : Type} [Group G] [Finite G]
     (hG : SectionFourHyp G) {L : Subgroup G} (hL : L ∈ thetaComponents 3 G) :
     SectionFourHyp (L ⧸ aschbacherSolvableCore 3 L) :=

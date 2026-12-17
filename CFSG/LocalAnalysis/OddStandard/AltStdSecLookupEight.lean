@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineAltEight
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDetOuter
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenInner
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -38,7 +43,7 @@ theorem le_fixedSubgroup_and_isComponent (hAW : A ≤ W)
     ext x
     exact Iff.rfl
   have hLX : CFSG.Assembly.IsComponentOf A (W ⊓ centralizer ({t} : Set X)) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp (le_inf hAW hcomp.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hcomp (le_inf hAW hcomp.1) inf_le_right
   have hLX' : CFSG.Assembly.IsComponentOf ((A.subgroupOf W).map W.subtype)
       ((fixedSubgroup (MulAut.conjNormal t : MulAut W)).map W.subtype) := by
     rw [map_subgroupOf_eq_of_le hAW, ← hfix, map_fixSub_conjNormal]
@@ -87,7 +92,7 @@ theorem twoFree_of_exactShape {m : ℕ} (h : ExactShape t A m) (hAW : A ≤ W) (
   rw [eq_bot_iff]
   intro u hu
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (h1 ⟨u, hu, rfl⟩)
-  rcases lookup_zpow_eq_one_or_self ht2 k with h3 | h3
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 k with h3 | h3
   · exact (Subgroup.mem_bot).2 (Subtype.ext (hk.symm.trans h3))
   · exact absurd ((hk.symm.trans h3) ▸ u.2) htW
 
@@ -121,7 +126,7 @@ theorem exactShape_almostSimple_eight (hGLS : GLS3OddLieAutComponentsInput)
   set D := (A.subgroupOf W).subgroupOf (fixedSubgroup σ) with hDdef
   have eD : D ≃* alternatingGroup (Fin 8) :=
     ((subgroupOfEquivOfLe hle).trans (subgroupOfEquivOfLe hAW)).trans eA
-  have hZ : center D = ⊥ := center_eq_bot_of_alt (by norm_num) eD
+  have hZ : center D = ⊥ := center_eq_bot_of_mulEquiv_alt (by norm_num) eD
   have hDm : LieModel (D ⧸ center D) .PSL 4 2 1 :=
     (ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff _).2
       ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eD⟩

@@ -4,6 +4,8 @@ public import CFSG.RankThree.Chevalley.EvenTwistedE6FourCommutingSL2
 public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
 public import CFSG.LieType.Chevalley.EvenTrialityParameterData
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -17,7 +19,7 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 theorem d4_fold_root :
     [⟨0, by decide⟩, ⟨1, by decide⟩].foldl (fun v a => TwistTag.D4.orbitReflection a • v)
       (Pi.single ⟨2, by decide⟩ 1) = d4Vec ![1, 1, 2, 1] := by
-  simp only [TwistTag.orbitReflection, wordProd_smul]
+  simp only [TwistTag.orbitReflection, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 theorem d4_outer_theta_check :
@@ -40,13 +42,6 @@ theorem injective_of_ker_scalar_of_charTwo {L : Type*} [Field L] [CharP L 2] {G 
   have hl1 : (l : L) = 1 := CharTwo.sq_injective (show (l : L) ^ 2 = 1 ^ 2 by rw [hl, one_pow])
   refine Subtype.ext ?_
   rw [hgl, hl1, one_smul, Matrix.SpecialLinearGroup.coe_one]
-
-theorem SL2_map_injective {F F' : Type*} [Field F] [Field F'] (f : F →+* F') :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := fun A B h => by
-  ext p q
-  have := congrArg (fun C : SL2 F' => (C : Matrix (Fin 2) (Fin 2) F') p q) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at this
-  exact f.injective this
 
 @[expose] def cubeSL (F : Type*) [Field F] [CharP F 2] : SL2 F :=
   ⟨!![0, 1; 1, 1], by simp [Matrix.det_fin_two, CharTwo.neg_eq]⟩
@@ -188,7 +183,7 @@ theorem even_triality_commuting_rank_one_product_and_elementary_nine (K : Type) 
       apply hRo'inj
       rw [map_mul, map_mul, hg]
       exact (Commute.inv_right (hcomm x h)).eq
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at hgc
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hgc
     subst hgc
     rw [map_one, one_mul] at h1
     have h2 : Rm' h = 1 := by

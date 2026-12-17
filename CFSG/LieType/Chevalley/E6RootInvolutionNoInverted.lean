@@ -9,43 +9,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint Polynomial
 
-theorem iform_permLattice_E6 (x y : Fin TwistTag.E6.tag.rank → ℤ) :
-    iform (permLattice TwistTag.E6.perm x) (permLattice TwistTag.E6.perm y) = iform x y := by
-  have hS : ∀ i j, TwistTag.E6.tag.symmetrizedCartan (TwistTag.E6.perm i) (TwistTag.E6.perm j) =
-      TwistTag.E6.tag.symmetrizedCartan i j := by
-    intro i j
-    have h1 : TwistTag.E6.tag.symmetrizedCartan = TwistTag.E6.tag.cartan := by
-      change Tag.E6.symmetrizer * Tag.E6.cartan = Tag.E6.cartan
-      rw [show Tag.E6.symmetrizer = 1 from rfl, one_mul]
-    rw [h1]
-    exact TwistTag.cartan_perm _ i j
-  simp only [iform, permLattice, Function.comp_apply]
-  rw [← Equiv.sum_comp TwistTag.E6.perm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Equiv.sum_comp TwistTag.E6.perm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply, hS]
-
-theorem height_reflect_eq
-    {τ : Tag} (i : Fin τ.rank) (v : Fin τ.rank → ℤ) :
-    height (reflect τ i v) = height v - ∑ j, τ.cartan i j * v j := by
-  rw [show reflect τ i v = v - (∑ j, τ.cartan i j * v j) • Pi.single i 1 from rfl, height_sub,
-    height_zsmul, height_single, mul_one]
-
-theorem iform_eq_sum_single
-    {τ : Tag} (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ j, x j * iform (Pi.single j 1) y := by
-  conv_lhs => rw [← Finset.univ_sum_single x]
-  rw [iform_finset_sum_left]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have e : (Pi.single j (x j) : Fin τ.rank → ℤ) = x j • Pi.single j 1 := by
-    ext k
-    by_cases hk : k = j
-    · subst hk
-      simp
-    · simp [hk]
-  rw [e, iform_smul_left]
-
 theorem E6_root_involution_without_inverted_roots
     (w : WeylGroup TwistTag.E6.tag)
     (h2 : ∀ v, w • permLattice TwistTag.E6.perm (w • permLattice TwistTag.E6.perm v) = v)
@@ -83,7 +46,7 @@ theorem E6_root_involution_without_inverted_roots
     have hz : β + ω β = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single, Finset.sum_eq_zero fun j _ => by rw [h0 j, mul_zero]] at hpos
+      rw [StandardType.iform_eq_sum_single_basis, Finset.sum_eq_zero fun j _ => by rw [h0 j, mul_zero]] at hpos
       exact lt_irrefl 0 hpos
     rw [← hωv]
     exact eq_neg_of_add_eq_zero_right hz
@@ -133,7 +96,7 @@ theorem E6_root_involution_without_inverted_roots
   have hdom : ∀ i, 0 < iform (Pi.single i 1) h' := by
     intro i
     have hle := hu (simple TwistTag.E6.tag i * u) (Finset.mem_univ _)
-    rw [mul_smul, ← hh', simple_smul, height_reflect_eq] at hle
+    rw [mul_smul, ← hh', simple_smul, ConnSubsys.height_reflect] at hle
     have hsum : 0 ≤ ∑ j, TwistTag.E6.tag.cartan i j * h' j := by omega
     have hpos := symmetrizer_pos TwistTag.E6.tag i
     have hne := hreg' _ (isRoot_single TwistTag.E6.tag i)
@@ -145,7 +108,7 @@ theorem E6_root_involution_without_inverted_roots
   have hposroot : ∀ β, IsRoot TwistTag.E6.tag β → 0 < height β → 0 < iform β h' := by
     intro β hβ hht
     rcases hβ.nonneg_or_nonpos with hnn | hnp
-    · rw [iform_eq_sum_single]
+    · rw [StandardType.iform_eq_sum_single_basis]
       have hex : ∃ j, 0 < β j := by
         by_contra hall
         push Not at hall
@@ -190,7 +153,7 @@ theorem E6_root_involution_without_inverted_roots
       have hγ'root : IsRoot TwistTag.E6.tag γ' := hγ.permLattice (cartan_perm_symm
         TwistTag.E6.cartan_perm)
       have hγeq : permLattice ρ γ' = γ := permLattice_permLattice_symm ρ γ
-      have hγ'pos : 0 < height γ' := by rw [hγ', height_permLattice]; exact hγpos
+      have hγ'pos : 0 < height γ' := by rw [hγ', ToralSign.height_permLattice]; exact hγpos
       have h1 := (hsign γ' hγ'root).1 hγ'pos
       have h2' : iform (u • ω (u⁻¹ • γ')) h' = iform γ' h' := by
         conv_lhs => rw [← hδh]

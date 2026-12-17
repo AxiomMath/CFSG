@@ -16,7 +16,7 @@ namespace AltCtx
 theorem not_sylow_of_isAltType_seven (hC129 : ASC129Statement G) (C : AltCtx H R M K 7 3)
     (htype : IsAltType K 7) : ¬ IsSylowTwoOf R (K ⊔ R) := by
   have hcard : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 2520 := by
-    rw [card_quot_of_isAltType htype, Nat.card_eq_fintype_card, card_alternatingGroup,
+    rw [ASVolI.shultE67_altcard htype, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin]
     decide
   exact not_sylow_of_not_chi0 hC129 C.hyp (not_isChi0Block_of_card hcard)

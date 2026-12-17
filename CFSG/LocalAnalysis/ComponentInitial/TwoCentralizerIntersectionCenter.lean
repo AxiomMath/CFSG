@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixedCentralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,12 +20,12 @@ theorem extraspecial_centralizer_of_centralizer {P : Type*} [Group P]
     hc (commutatorElement_mem_commutator a b)
   have huniq : ∀ a b : P, a ∈ center P → b ∈ center P → a ≠ 1 → b ≠ 1 → a = b := by
     intro a b ha hb ha1 hb1
-    have := eq_of_ne_one_of_card_eq_two h2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+    have := eq_of_ne_one_of_card_two h2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
       (fun h => ha1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
     exact congrArg Subtype.val this
   have hsq : ∀ a : P, a ∈ center P → a * a = 1 := by
     intro a ha
-    have := pow_two_eq_one_of_card_eq_two h2 ⟨a, ha⟩
+    have := sq_eq_one_of_card_two h2 ⟨a, ha⟩
     rw [sq] at this
     exact congrArg Subtype.val this
   by_cases htc : t ∈ center P
@@ -46,12 +49,12 @@ theorem extraspecial_centralizer_of_centralizer {P : Type*} [Group P]
     · rw [hry, commutatorElement_eq_one_iff_mul_comm]
       exact (ht r (commutatorElement_eq_one_iff_mul_comm.1 hry)).symm
     · have h1 : ⁅r * r₀, y⁆ = 1 := by
-        rw [commutatorElement_mul_left_of_mem_center (hcomm r₀ y),
+        rw [CFSG.commutatorElement_mul_left_of_mem_center (hcomm r₀ y),
           huniq _ _ (hcomm r y) (hcomm r₀ y) hry hr₀y, hsq _ (hcomm r₀ y)]
       have h2 : ⁅r * r₀, t⁆ = 1 := by
         rw [commutatorElement_eq_one_iff_mul_comm]
         exact (ht _ (commutatorElement_eq_one_iff_mul_comm.1 h1)).symm
-      rw [commutatorElement_mul_left_of_mem_center (hcomm r₀ t)] at h2
+      rw [CFSG.commutatorElement_mul_left_of_mem_center (hcomm r₀ t)] at h2
       have h3 : ⁅r, t⁆ ≠ 1 := by
         intro h
         rw [h, one_mul] at h2
@@ -117,7 +120,7 @@ theorem two_centralizer_intersection_center {G : Type*} [Group G] [Finite G] {x 
   have hsqQ : ∀ q ∈ Q, q * q ∈ zpowers x := by
     intro q hq
     have h2 : ∀ z ∈ center Q, z ^ 2 = 1 := fun z hz => by
-      have := pow_two_eq_one_of_card_eq_two hZ2 (⟨z, hz⟩ : center Q)
+      have := sq_eq_one_of_card_two hZ2 (⟨z, hz⟩ : center Q)
       simpa using congrArg Subtype.val this
     have h1 := sq_mem_center hcQ.le h2 ⟨q, hq⟩
     have h3 := (hcenter _ ((⟨q, hq⟩ : Q) ^ 2).2).1 h1

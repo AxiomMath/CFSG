@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TD42
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -55,7 +56,7 @@ theorem perf_le_core_of_E9 {G : Type} [Group G] [Finite G] {X L F : Subgroup G}
     rw [hφ]
     exact chevAut_fix_chevQuotHom hFN d.2 (hKL x.2) (hKC x.1 x.2)
   have : Group.IsSolvable ↥(i269Fix φ.range) := hsolv
-  have : Group.IsSolvable ↥πK.range := isSolvable_of_le_isSolvable hrange
+  have : Group.IsSolvable ↥πK.range := uni_isSolvable_of_le hrange
   have hKp : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hKperf
   have : Group.IsPerfect ↥πK.range := Group.IsPerfect.range πK
   have hπ1 : πK = 1 := by

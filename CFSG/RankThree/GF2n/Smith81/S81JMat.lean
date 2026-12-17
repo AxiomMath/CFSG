@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81JDefs
 public import CFSG.RankThree.GF2n.Smith81.S81BA5Geom
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -16,10 +17,6 @@ private theorem transv_mulVec_eq_add (a b : Fin 6) (c : K) (v : Fin 6 → K) :
     Matrix.transvection a b c *ᵥ v = v + Pi.single a (c * v b) := by
   rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
   congr 1
-
-private theorem mat_eq_of_mulVec {A B : Matrix (Fin 6) (Fin 6) K}
-    (h : ∀ v : Fin 6 → K, A *ᵥ v = B *ᵥ v) : A = B :=
-  Matrix.ext_iff_mulVec.2 h
 
 private theorem units_mul_inv_mul (u : Kˣ) (x : K) : (u : K) * ((u : K)⁻¹ * x) = x := by
   rw [← mul_assoc, mul_inv_cancel₀ u.ne_zero, one_mul]
@@ -193,22 +190,12 @@ theorem exists_perm_pair (I : Finset (Fin 6)) (hI : I.card = 3) {a b : Fin 6} (h
       hσ₁0]
   · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left, hj]
 
-private theorem sj_mat_eq {M N : Matrix (Fin 6) (Fin 6) K}
-    (h : ∀ v : Fin 6 → K, M *ᵥ v = N *ᵥ v) : M = N := by
-  ext i j
-  have h' := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.col_apply] using h'
-
 private theorem sj_tr_mulVec {a b : Fin 6} (hab : a ≠ b) (t : K) (v : Fin 6 → K) :
     ((transvGL K a b hab t : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *ᵥ v =
       v + Pi.single a (t * v b) := by
   rw [transvGL_val, Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec,
     Matrix.single_mulVec]
   congr 1
-
-private theorem sj_dg_val (d : Fin 6 → Kˣ) :
-    ((dg d : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = Matrix.diagonal fun i => (d i : K) :=
-  rfl
 
 private theorem sj_pm_val (σ : Equiv.Perm (Fin 6)) :
     ((pm K σ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = σ⁻¹.permMatrix K :=
@@ -247,10 +234,10 @@ theorem dg_cOn_eq [CharP K 2] {a b : Fin 6} (hab : a ≠ b) (c : Kˣ) :
   have hcd : (c : K) * ((c⁻¹ : Kˣ) : K) = 1 := Units.mul_inv c
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   apply Units.ext
-  apply sj_mat_eq
+  apply mat_eq_of_mulVec
   intro v
   funext i
-  simp only [Units.val_mul, sj_dg_val, Matrix.mulVec_diagonal, ← Matrix.mulVec_mulVec,
+  simp only [Units.val_mul, CFSG.RankThree.GF2n.Smith81.S81J.dg_val, Matrix.mulVec_diagonal, ← Matrix.mulVec_mulVec,
     sj_tr_mulVec]
   by_cases hia : i = a
   · rw [hia]
@@ -271,7 +258,7 @@ theorem swap_eq [CharP K 2] {a b : Fin 6} (hab : a ≠ b) :
   have hba : b ≠ a := hab.symm
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   apply Units.ext
-  apply sj_mat_eq
+  apply mat_eq_of_mulVec
   intro v
   funext i
   simp only [Units.val_mul, sj_pm_val, Matrix.permMatrix_mulVec, Equiv.swap_inv,

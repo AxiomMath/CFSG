@@ -40,16 +40,6 @@ theorem rk_imgTil_le_two_mul (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D) 
   have h2 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hcard
   omega
 
-private theorem centralizer_singleton_le_M_of_mem_V₀ (D : Data G) {V₀ V : Subgroup G}
-    (h : Hyp125 D V₀ V) {z : G} (hzV₀ : z ∈ V₀) (hz : z ≠ 1) :
-    centralizer ({z} : Set G) ≤ D.M := by
-  have hXV : Subgroup.zpowers z ≤ V₀ := Subgroup.zpowers_le.2 hzV₀
-  have hX1 : Subgroup.zpowers z ≠ ⊥ := Subgroup.zpowers_ne_bot.mpr hz
-  have hN := h.hyp62.normalizer_le _ hXV hX1
-  have hcent_eq : centralizer ({z} : Set G) = centralizer (Subgroup.zpowers z : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact ((le_of_eq hcent_eq).trans (Subgroup.centralizer_le_normalizer _)).trans hN
-
 theorem two_mul_le_mQuot_of_mem_calDn (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D)
     (h5 : R16_5 D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV)
     {m : ℕ} (hm : Case1633 D V₀ V hV L m) (S : OmegaModel (Vtil V₀ V hV))

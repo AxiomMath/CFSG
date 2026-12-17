@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrCoordDefs
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrInfData
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -14,7 +15,7 @@ private lemma a8fin_two_pow_zmod3_add :
       (2 : ZMod 7) ^ x.val * (2 : ZMod 7) ^ y.val = (2 : ZMod 7) ^ ((x + y).val) := by
   decide +kernel
 
-private lemma a8fin_blk_mul (A B : M3) : blk A * blk B = blk (A * B) := by
+public lemma a8fin_blk_mul (A B : M3) : blk A * blk B = blk (A * B) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [blk, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three]
@@ -281,7 +282,7 @@ theorem a8_genL_zero_one {a β μ : ZMod 7} (hμ : μ ≠ 0) (hab : a * β ≠ 1
     genL (true, a, β, μ) 0 = genK 0 ∧ genL (true, a, β, μ) 1 = genK 1 :=
   a8fin_genL_zero_one a β μ hμ hab
 
-private lemma a8fin_genLInf01_core : ∀ a : ZMod 7, a ≠ 0 →
+public lemma a8fin_genLInf01_core : ∀ a : ZMod 7, a ≠ 0 →
     basInfInv a * blk !![6, 0, 0; 1, 1, 0; 0, 0, 1] * basInf a = genK 0 ∧
       basInfInv a * blk !![1, 1, 0; 0, 6, 0; 0, 0, 1] * basInf a = genK 1 := by
   decide +kernel
@@ -310,10 +311,6 @@ theorem a8_mem_allCases {a β μ : ZMod 7} (hμ : μ ≠ 0) (hab : a * β ≠ 1)
     ((true, a, β, μ) : Case) ∈ allCases :=
   a8fin_mem_allCases a β μ hμ hab
 
-private lemma a8fin_zmod7_cases : ∀ a : ZMod 7,
-    a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ a = 6 := by
-  decide +kernel
-
 private lemma a8fin_wgen2_eq :
     wgen true 2 = (!![2, 3, 5; 6, 5, 2; 0, 0, 1] : M3) := by
   simp [wgen]
@@ -334,7 +331,7 @@ private lemma a8fin_genLInf2_inline_eq (a μ : ZMod 7) :
       genLInf a μ 2 := by
   simp [genLInf, a8fin_wgen2_eq]
 
-private lemma a8fin_det_a8P (p₁ p₂ u₀ u₁ u₂ : ZMod 7) :
+public lemma a8fin_det_a8P (p₁ p₂ u₀ u₁ u₂ : ZMod 7) :
     (a8P p₁ p₂ u₀ u₁ u₂).det = (u₁ - u₂) ^ 2 * (p₁ * (u₁ + 2 * u₂) - 3 * p₂ * u₀) := by
   rw [Matrix.det_succ_row_zero]
   simp [Fin.sum_univ_succ, Matrix.det_fin_three, a8P, Fin.succAbove]
@@ -595,7 +592,7 @@ theorem a8_match {a p₁ p₂ u₀ u₁ u₂ : ZMod 7}
           a8P p₁ p₂ u₀ u₁ u₂ * a8PermMat (Equiv.swap 0 1)) ∨
       (∃ μ : ZMod 7, μ ≠ 0 ∧ a ≠ 0 ∧
         genLInf a μ 2 * a8P p₁ p₂ u₀ u₁ u₂ = a8P p₁ p₂ u₀ u₁ u₂ * a8PermMat (Equiv.swap 0 1)) := by
-  rcases a8fin_zmod7_cases a with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases zmod_seven_cases a with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · simpa [a8fin_genL2_inline_eq, a8fin_genLInf2_inline_eq] using
       a8fin_match_aux0 p₁ p₂ u₀ u₁ u₂ ⟨hx, hdet⟩
   · simpa [a8fin_genL2_inline_eq, a8fin_genLInf2_inline_eq] using

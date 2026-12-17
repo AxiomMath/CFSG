@@ -13,10 +13,6 @@ open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Open (StatedSU)
 open CFSG.StandardType.ClassicalBlocks (GUFull)
 
-theorem unitaryFieldData_card_sq {k : ℕ} {E : Type} [Field E] (hE : UnitaryFieldData 2 k E) :
-    Nat.card E = (2 ^ k) ^ 2 := by
-  rw [hE.card, ← pow_mul, mul_comm]
-
 theorem exists_unitaryFieldData_two {E : Type} [Field E] [Finite E] [CharP E 2] {Q : ℕ}
     (hE : Nat.card E = Q ^ 2) : ∃ k : ℕ, Q = 2 ^ k ∧ UnitaryFieldData 2 k E := by
   have : Fintype E := Fintype.ofFinite E
@@ -56,7 +52,7 @@ theorem map_subgroupOf_unitaryFull_eq_largeEvenSU {H : Type} [Group H] {F : Subg
   have hcomp : CFSG.IsComponent (C0.subgroupOf F) :=
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hC0.1).1 hC0
   have hmap : CFSG.IsComponent ((C0.subgroupOf F).map e.toMonoidHom) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e hcomp
+    LocalCores.isComponent_map_mulEquiv e hcomp
   have htop : IsComponentOf ((C0.subgroupOf F).map e.toMonoidHom)
       (⊤ : Subgroup ↥(GUFull m Q E)) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_top_iff_native _).2 hmap
@@ -91,7 +87,7 @@ theorem center_largeEvenSU_eq_scalars {m k : ℕ} {E : Type} [Field E]
   have := hE.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := k)
-    (F := E) (n := m) (unitaryFieldData_card_sq hE) hm ?_).2
+    (F := E) (n := m) (HardMathSupport.Curtis.UnitaryLevi.card_unitary hE) hm ?_).2
   intro h
   obtain ⟨h1, h2⟩ := Prod.mk.inj h
   exact hmk ⟨h1, Nat.pow_right_injective (le_refl 2) (h2.trans (by norm_num : (2 : ℕ) = 2 ^ 1))⟩
@@ -134,10 +130,10 @@ theorem uniConj_largeEvenSUQuotEquivProj {m k : ℕ} {E : Type} [Field E]
   haveI := hE.charP
   (QuotientGroup.congr (Subgroup.center ↥C0)
       (Subgroup.center ↥(LargeEvenSUGroup (Fin m) E (2 ^ k)))
-      (componentEquivLargeEvenSUOfUnitaryFull (unitaryFieldData_card_sq hE)
+      (componentEquivLargeEvenSUOfUnitaryFull (HardMathSupport.Curtis.UnitaryLevi.card_unitary hE)
         (e.trans (guFullEquivUnitGroup hE).symm) hC0)
       (Subgroup.map_center_eq
-        (componentEquivLargeEvenSUOfUnitaryFull (unitaryFieldData_card_sq hE)
+        (componentEquivLargeEvenSUOfUnitaryFull (HardMathSupport.Curtis.UnitaryLevi.card_unitary hE)
           (e.trans (guFullEquivUnitGroup hE).symm) hC0))).trans
     (largeEvenSUQuotEquivProj hE hm hmk)
 
@@ -155,7 +151,7 @@ theorem unitaryBlockQuotientMarking_square {H : Type} [Group H] {F X : Subgroup 
   have := hE.charP
   have hkey : ∀ x : ↥C0, unitaryBlockQuotientMarking hE hm hmk e hC0 (QuotientGroup.mk x) =
       largeEvenSUQuotEquivProj hE hm hmk (QuotientGroup.mk
-        (componentEquivLargeEvenSUOfUnitaryFull (unitaryFieldData_card_sq hE)
+        (componentEquivLargeEvenSUOfUnitaryFull (HardMathSupport.Curtis.UnitaryLevi.card_unitary hE)
           (e.trans (guFullEquivUnitGroup hE).symm) hC0 x)) := fun x => rfl
   rw [hkey, hkey]
   apply uniConj_largeEvenSUQuotEquivProj

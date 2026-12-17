@@ -23,7 +23,7 @@ public theorem CFSG.lemma_6_5_b
     have hconj_le_U : H.conjBy g ≤ U := by
       intro x hx
       have hxH : x ∈ H := by
-        simpa [lemma_6_5_conjBy_eq_of_mem_normalizer (H := H) hgN] using hx
+        simpa [CFSG.conjBy_eq_of_mem_normalizer_local (H := H) hgN] using hx
       exact hHU hxH
     obtain ⟨c, hcC, u, huU, hguc⟩ :=
       lemma_6_5_c_core (K := K) (U := U) (H := H) hKU hHU hcop g hconj_le_U

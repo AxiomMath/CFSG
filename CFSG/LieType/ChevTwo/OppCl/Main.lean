@@ -8,6 +8,9 @@ public import CFSG.LieType.ChevTwo.OppCl.Bridge
 public import CFSG.LieType.ChevTwo.OppCl.Small
 public import CFSG.LieType.ChevTwo.OppCl.D4
 public import CFSG.LieType.ChevTwo.OppCl.G2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.ChevTwo.OppCl.ToolkitAsmFix
+import CFSG.Shared.LieType.ChevTwo.OppCl.ToolkitAutLift
 
 public section
 
@@ -23,7 +26,7 @@ theorem oppositeFixed_PSL (hn : 2 ≤ n) (hF : 4 ≤ Nat.card F ∨ 3 ≤ n) :
     OppositeFixed (StatedProj (StatedSL n F)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (StatedSL n F) := inferInstance
-  refine oppFixed_of_raise (H := StatedSL n F)
+  refine TK.oppFixed_of_raise (H := StatedSL n F)
     ((StatedScalars (Fin n) F).subgroupOf (StatedSL n F)) (statedProj_kernel_central _)
     (statedProj_kernel_coprime 2 _) (P := fun _ => True) (natRep (StatedSL n F))
     (natRep_injective _) (fun Q => fixFlag (natRep (StatedSL n F)) Q)
@@ -31,7 +34,7 @@ theorem oppositeFixed_PSL (hn : 2 ≤ n) (hF : 4 ≤ Nat.card F ∨ 3 ≤ n) :
     (fun p hp hp2 => by have : Fact p.Prime := ⟨hp⟩; exact raise_SL n F p hp2)
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  refine autLift_of_induced (fun _ => True) trivial (fun _ _ _ _ => trivial) (fun _ _ => trivial)
+  refine TK.autLift_of_induced (fun _ => True) trivial (fun _ _ _ _ => trivial) (fun _ _ => trivial)
     p R hR ?_
   rcases le_or_gt 3 n with h3 | h3
   · exact induced_PSL n F h3 p hp2 R hR
@@ -47,7 +50,7 @@ variable (F : Type) [Field F] [Finite F] [CharP F 2]
 theorem oppositeFixed_PSp (r : ℕ) (hr : 2 ≤ r) (hF : 4 ≤ Nat.card F ∨ 3 ≤ r) :
     OppositeFixed (StatedProj (StatedSp r F)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine oppFixed_of_raise (H := StatedSp r F)
+  refine TK.oppFixed_of_raise (H := StatedSp r F)
     ((StatedScalars (Fin r ⊕ Fin r) F).subgroupOf (StatedSp r F)) (statedProj_kernel_central _)
     (statedProj_kernel_coprime 2 _) (P := SemiIso (spForm r F)) (natRep (StatedSp r F))
     (natRep_injective _) (fun Q => isoFlag (spForm r F) (natRep (StatedSp r F)) Q)
@@ -56,7 +59,7 @@ theorem oppositeFixed_PSp (r : ℕ) (hr : 2 ≤ r) (hF : 4 ≤ Nat.card F ∨ 3 
     (fun p hp hp2 => by have : Fact p.Prime := ⟨hp⟩; exact raise_Sp F p hp2 r)
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  refine autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _)
+  refine TK.autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _)
     (fun _ => semiIso_inv _) p R hR ?_
   rcases le_or_gt 3 r with h3 | h3
   · exact induced_PSp F p r h3 R hR
@@ -72,7 +75,7 @@ variable (F : Type) [Field F] [Finite F] [CharP F 2]
 theorem oppositeFixed_PSU (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 3 ≤ n)
     (hq : 2 < 2 ^ f ∨ 4 ≤ n) : OppositeFixed (StatedProj (StatedSU n (2 ^ f) F)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine oppFixed_of_raise (H := StatedSU n (2 ^ f) F)
+  refine TK.oppFixed_of_raise (H := StatedSU n (2 ^ f) F)
     ((StatedScalars (Fin n) F).subgroupOf (StatedSU n (2 ^ f) F)) (statedProj_kernel_central _)
     (statedProj_kernel_coprime 2 _) (P := SemiIso (unitaryForm 2 f hK n))
     (natRep (StatedSU n (2 ^ f) F)) (natRep_injective _)
@@ -82,7 +85,7 @@ theorem oppositeFixed_PSU (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (h
     (fun p hp hp2 => by have : Fact p.Prime := ⟨hp⟩; exact raise_SU F p hp2 f hK n)
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  exact autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _) (fun _ => semiIso_inv _)
+  exact TK.autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _) (fun _ => semiIso_inv _)
     p R hR (induced_PSU F p f hK n hn hq R hR)
 
 theorem oppositeFixed_POmegaPlus (n : ℕ) (hn : 5 ≤ n) :
@@ -97,7 +100,7 @@ theorem oppositeFixed_POmegaPlus (n : ℕ) (hn : 5 ≤ n) :
       (natRep (StatedOmega (StatedQuadPlus n F))) := fun h Z hZ a ha hQa => by
     simp only [natRep_apply]
     exact not_reflection_on_quotient_of_mem_statedOmega (quadPlusForm n F) h.2 hZ ha hQa
-  refine oppFixed_of_raise (H := StatedOmega (StatedQuadPlus n F))
+  refine TK.oppFixed_of_raise (H := StatedOmega (StatedQuadPlus n F))
     ((StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedOmega (StatedQuadPlus n F)))
     (statedProj_kernel_central _) (statedProj_kernel_coprime 2 _)
     (P := SemiIsoQ (quadPlusForm n F)) (natRep (StatedOmega (StatedQuadPlus n F)))
@@ -109,7 +112,7 @@ theorem oppositeFixed_POmegaPlus (n : ℕ) (hn : 5 ≤ n) :
       have : Fact p.Prime := ⟨hp⟩; exact raise_OmegaPlus F p hp2 n (by omega))
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  exact autLift_of_induced _ (semiIsoQ_one _) (fun _ _ => semiIsoQ_mul _) (fun _ => semiIsoQ_inv _)
+  exact TK.autLift_of_induced _ (semiIsoQ_one _) (fun _ _ => semiIsoQ_mul _) (fun _ => semiIsoQ_inv _)
     p R hR (induced_POmegaPlus F p n hn R hR)
 
 theorem oppositeFixed_POmegaMinus (n : ℕ) (hn : 4 ≤ n) (b c : F)
@@ -126,7 +129,7 @@ theorem oppositeFixed_POmegaMinus (n : ℕ) (hn : 4 ≤ n) (b c : F)
       (natRep (StatedOmega (StatedQuadMinus n F b c))) := fun h Z hZ a ha hQa => by
     simp only [natRep_apply]
     exact not_reflection_on_quotient_of_mem_statedOmega (quadMinusForm n F b c hirr) h.2 hZ ha hQa
-  refine oppFixed_of_raise (H := StatedOmega (StatedQuadMinus n F b c))
+  refine TK.oppFixed_of_raise (H := StatedOmega (StatedQuadMinus n F b c))
     ((StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F).subgroupOf
       (StatedOmega (StatedQuadMinus n F b c)))
     (statedProj_kernel_central _) (statedProj_kernel_coprime 2 _)
@@ -140,7 +143,7 @@ theorem oppositeFixed_POmegaMinus (n : ℕ) (hn : 4 ≤ n) (b c : F)
       have : Fact p.Prime := ⟨hp⟩; exact raise_OmegaMinus F p hp2 n (by omega) b c hirr)
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  exact autLift_of_induced _ (semiIsoQ_one _) (fun _ _ => semiIsoQ_mul _) (fun _ => semiIsoQ_inv _)
+  exact TK.autLift_of_induced _ (semiIsoQ_one _) (fun _ _ => semiIsoQ_mul _) (fun _ => semiIsoQ_inv _)
     p R hR (induced_POmegaMinus F p n hn b c hirr R hR)
 
 end FamilyTheorems2
@@ -148,19 +151,6 @@ end FamilyTheorems2
 section Top
 
 open CFSG.Blueprint
-
-theorem four_le_two_pow {f : ℕ} (hf : 1 ≤ f) (h : 2 ^ f ≠ 2) : 4 ≤ 2 ^ f := by
-  rcases Nat.lt_or_ge f 2 with h2 | h2
-  · obtain rfl : f = 1 := by omega
-    exact absurd (by norm_num) h
-  · calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h2
-
-theorem four_le_of_three_le_two_pow {f : ℕ} (h : 3 ≤ 2 ^ f) : 4 ≤ 2 ^ f := by
-  rcases Nat.lt_or_ge f 2 with h2 | h2
-  · interval_cases f <;> simp at h
-  · calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h2
 
 theorem oppositeFixed_top {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (h : CFSG.AGLEmbedding.IsClassicalTwoOrG2 S) :
@@ -170,49 +160,49 @@ theorem oppositeFixed_top {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
   · rcases ht with rfl | rfl | rfl | rfl | rfl
     ·
       obtain ⟨⟨hp, hf, hn2, h22, h23⟩, K, _, _, hK, ⟨e⟩⟩ := hmodel
-      have : CharP K 2 := charP_of_natCard_eq hK
+      have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
       refine oppositeFixed_of_mulEquiv e.symm (oppositeFixed_PSL n K hn2 ?_)
       by_cases h3 : 3 ≤ n
       · exact Or.inr h3
       · obtain rfl : n = 2 := by omega
         left
         rw [hK]
-        exact four_le_two_pow hf fun h' => h22 (by simp [h'])
+        exact four_le_two_pow_of_ne_d4n hf fun h' => h22 (by simp [h'])
     ·
       obtain ⟨⟨hp, hf, hn3, h32⟩, K, _, _, hK, ⟨e⟩⟩ := hmodel
-      have : CharP K 2 := charP_of_natCard_eq (f := f * 2) (by rw [hK, pow_mul])
+      have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (f := f * 2) (by rw [hK, pow_mul])
       refine oppositeFixed_of_mulEquiv e.symm (oppositeFixed_PSU K f hK n hn3 ?_)
       by_cases h4 : 4 ≤ n
       · exact Or.inr h4
       · obtain rfl : n = 3 := by omega
         left
         have h2f : 2 ^ f ≠ 2 := fun h' => h32 (by simp [h'])
-        have := four_le_two_pow hf h2f
+        have := four_le_two_pow_of_ne_d4n hf h2f
         omega
     ·
       obtain ⟨⟨hp, hf, hn2, h22⟩, K, _, _, hK, ⟨e⟩⟩ := hmodel
-      have : CharP K 2 := charP_of_natCard_eq hK
+      have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
       refine oppositeFixed_of_mulEquiv e.symm (oppositeFixed_PSp K n hn2 ?_)
       by_cases h3 : 3 ≤ n
       · exact Or.inr h3
       · obtain rfl : n = 2 := by omega
         left
         rw [hK]
-        exact four_le_two_pow hf fun h' => h22 (by simp [h'])
+        exact four_le_two_pow_of_ne_d4n hf fun h' => h22 (by simp [h'])
     ·
       obtain ⟨⟨hp, hf, hn4⟩, K, _, _, hK, ⟨e⟩⟩ := hmodel
-      have : CharP K 2 := charP_of_natCard_eq hK
+      have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
       by_cases h5 : 5 ≤ n
       · exact oppositeFixed_of_mulEquiv e.symm (oppositeFixed_POmegaPlus K n h5)
       · obtain rfl : n = 4 := by omega
         exact oppositeFixed_of_mulEquiv e.symm (oppositeFixed_POmegaPlus_four K)
     ·
       obtain ⟨⟨hp, hf, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hmodel
-      have : CharP K 2 := charP_of_natCard_eq hK
+      have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
       exact oppositeFixed_of_mulEquiv e.symm (oppositeFixed_POmegaMinus K n hn4 b c hirr)
   ·
     obtain ⟨⟨hp, hf, hn0, h3⟩, K, _, _, hK, ⟨e⟩⟩ := hG2
-    have : CharP K 2 := charP_of_natCard_eq hK
+    have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
     exact oppositeFixed_of_mulEquiv e.symm
       (oppositeFixed_G2 (by rw [hK]; exact four_le_of_three_le_two_pow h3))
   · exact oppositeFixed_of_mulEquiv e.symm oppositeFixed_alternating_six

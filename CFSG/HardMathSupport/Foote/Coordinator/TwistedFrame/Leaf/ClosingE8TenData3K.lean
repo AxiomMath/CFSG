@@ -9,10 +9,6 @@ namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.RankThree.Lattice
 
-theorem e8t3K_mem_iff {v : Fin Tag.E8.rank → ℤ} :
-    v ∈ rootFinset Tag.E8 ↔ List.ofFn v ∈ Tag.E8.artifactRoots :=
-  mem_rootFinset.trans isRoot_iff_mem_artifactRoots
-
 @[expose] def e8t3K_vec (l : List ℤ) : Fin Tag.E8.rank → ℤ := fun i => l.getD i.val 0
 
 theorem e8t3K_vec_ofFn (v : Fin Tag.E8.rank → ℤ) : e8t3K_vec (List.ofFn v) = v := by
@@ -22,7 +18,7 @@ theorem e8t3K_vec_ofFn (v : Fin Tag.E8.rank → ℤ) : e8t3K_vec (List.ofFn v) =
 theorem e8t3K_forall {Q : (Fin Tag.E8.rank → ℤ) → Prop}
     (h : ∀ l ∈ Tag.E8.artifactRoots, Q (e8t3K_vec l)) : ∀ v ∈ rootFinset Tag.E8, Q v := by
   intro v hv
-  have := h _ (e8t3K_mem_iff.1 hv)
+  have := h _ (e8tK_mem_iff.1 hv)
   rwa [e8t3K_vec_ofFn] at this
 
 @[expose] def e8t3K_wLit : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ :=

@@ -33,11 +33,9 @@ theorem deltaGU_val : ((deltaGU : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) = 
   rw [deltaGU, deltaM]
   exact diagGL_val _
 
-private theorem code_lt4 (x : F4) : x.code.val < 4 := x.code.isLt
-
 theorem deltaC_codeOf (v : Fin 6 → F4) : deltaC (codeOf v) = codeOf (deltaM.mulVec v) := by
-  have h0 := code_lt4 (v 0); have h1 := code_lt4 (v 1); have h2 := code_lt4 (v 2)
-  have h3 := code_lt4 (v 3); have h4 := code_lt4 (v 4); have h5 := code_lt4 (v 5)
+  have h0 := AGLEmbedding.code_val_lt (v 0); have h1 := AGLEmbedding.code_val_lt (v 1); have h2 := AGLEmbedding.code_val_lt (v 2)
+  have h3 := AGLEmbedding.code_val_lt (v 3); have h4 := AGLEmbedding.code_val_lt (v 4); have h5 := AGLEmbedding.code_val_lt (v 5)
   have hω : (F4.ω * v 0).code.val = f4mul 2 (v 0).code.val := code_mul F4.ω (v 0)
   have hmod : codeOf v % 4 = (v 0).code.val := by unfold codeOf; omega
   have hdiv : codeOf v / 4 * 4 = codeOf v - (v 0).code.val := by unfold codeOf; omega

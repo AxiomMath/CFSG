@@ -62,7 +62,7 @@ theorem Sec3.map_ne_bot [Finite G] (hS : Sec3 T T₁) : TQ ≠ ⊥ := by
 theorem Sec3.map_ne_map [Finite G] (hS : Sec3 T T₁) : T₁Q ≠ TQ := by
   intro heq
   obtain ⟨x₀, hx₀X, hx₀⟩ := hS.conj
-  obtain ⟨y, hyc, hyM⟩ := IsConcreteLE.not_le_iff_exists.1 (hS.not_conj_le_cfgM hx₀X)
+  obtain ⟨y, hyc, hyM⟩ := not_le_iff_exists_mem_notMem.1 (hS.not_conj_le_cfgM hx₀X)
   have hyT₁ : y ∈ T₁ := hx₀ ▸ hyc
   have hyX : y ∈ T ⊔ T₁ := Subgroup.mem_sup_right hyT₁
   have hmem : QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)) (⟨y, hyX⟩ : ↥(T ⊔ T₁)) ∈ T₁Q :=
@@ -104,7 +104,7 @@ theorem Sec3.isWC_map [Finite G] (hS : Sec3 T T₁) : IsWC TQ := by
 
 theorem Sec3.isL2Pair_quotient [Finite G] (hS : Sec3 T T₁) {f : ℕ} (hf : f ≠ 0)
     (h : Nonempty (XQ ≃* PSL(2, GaloisField 2 f))) : IsL2Pair XQ TQ (2 ^ f) := by
-  have hT2 : IsPGroup 2 TQ := isPGroup_two_of_isElemAbelian hS.isElemAbelian_map
+  have hT2 : IsPGroup 2 TQ := Quasithin.G92.isPGroup_two_of_elem hS.isElemAbelian_map
   obtain ⟨Q, hQ⟩ := hT2.exists_le_sylow
   have hpair := IsL2Pair.of_psl_sylow hf h Q
   have heq : TQ = (Q : Subgroup XQ) := hpair.eq_of_isWC hQ hS.map_ne_bot hS.isWC_map

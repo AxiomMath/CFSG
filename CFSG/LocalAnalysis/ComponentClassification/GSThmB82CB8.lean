@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -14,7 +19,7 @@ variable {X : Type} [Group X] [Finite X] {h : Hyp52 X}
 
 theorem conj_mem_conjugate_D {u t x : X} (hu : u ∈ normalizer (h.S : Set X)) (ht : t ∈ h.S)
     (hx : x ∈ conjugate h.D u) : t * x * t⁻¹ ∈ conjugate h.D u := by
-  rw [mem_conjugate_iff] at hx ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx ⊢
   have htu : u * t * u⁻¹ ∈ h.S := (mem_normalizer_iff.mp hu t).mp ht
   have := h.sec8_conj_mem_D htu hx
   rwa [show u * t * u⁻¹ * (u * x * u⁻¹) * (u * t * u⁻¹)⁻¹ = u * (t * x * t⁻¹) * u⁻¹ by group]
@@ -31,7 +36,7 @@ theorem D_inf_conjugate_D (Z : ZData h) {u : X} (hu : u ∈ normalizer (h.S : Se
     (fun t ht v hv => mem_inf.mpr ⟨h.sec8_conj_mem_D ht (mem_inf.mp hv).1,
       conj_mem_conjugate_D hu ht (mem_inf.mp hv).2⟩) hne
   obtain ⟨hwD, hwu⟩ := mem_inf.mp hw
-  rw [mem_conjugate_iff] at hwu
+  rw [SolAltLit.mem_conjugate_iff_conj] at hwu
   have hwz : w = Z.z :=
     (Z.hZDz w hwD fun d hd => (hwZ d (h.D_le_S hd)).symm).resolve_left hw1
   have hpZ : ∀ t ∈ h.S, t * (u * w * u⁻¹) = u * w * u⁻¹ * t := by
@@ -104,10 +109,10 @@ theorem innOf_le_rhoImg (Z : ZData h) (hC : h.P ⊓ centralizer (h.S : Set X) = 
     rw [hWK, mem_bot, mul_inv_eq_one] at h2
     exact h2
   have hzW : Z.z ∈ W := by
-    rw [mem_conjugate_iff, ← hua, show u * (u⁻¹ * h.a * u) * u⁻¹ = h.a by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, ← hua, show u * (u⁻¹ * h.a * u) * u⁻¹ = h.a by group]
     exact h.a_mem_P
   have hbW : u⁻¹ * b * u ∈ W := by
-    rw [mem_conjugate_iff, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
     exact hbP
   have hzN := hWN hzW
   have hbN := hWN hbW
@@ -145,16 +150,16 @@ theorem innOf_le_rhoImg (Z : ZData h) (hC : h.P ⊓ centralizer (h.S : Set X) = 
     exact rhoE_mem_rhoImg (h.D_le_S.trans h.S_le_normalizer) Z.hzD
   have hcomm : ∀ x ∈ zpowers ζ, ∀ y ∈ zpowers e, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of hζ2 hζ1) hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two hζ2 hζ1) hx with rfl | rfl
     · rw [one_mul, mul_one]
-    · rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of he2 he1) hy with rfl | rfl
+    · rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two he2 he1) hy with rfl | rfl
       · rw [one_mul, mul_one]
       · exact he _ hζmem
   have hdisj : zpowers ζ ⊓ zpowers e = ⊥ :=
     zpowers_inf_eq_bot hζ2 hζ1 he2 he1 heζ.symm
   have hK4 : Nat.card ↥(zpowers ζ ⊔ zpowers e) = 4 := by
-    rw [card_sup_of_commute hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers,
-      orderOf_eq_two_of hζ2 hζ1, orderOf_eq_two_of he2 he1]
+    rw [card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers,
+      OddStandard.Solomon75.sca_orderOf_two hζ2 hζ1, OddStandard.Solomon75.sca_orderOf_two he2 he1]
   have hKR : zpowers ζ ⊔ zpowers e ≤ R := by
     refine sup_le ?_ ?_ <;> rw [zpowers_le] <;> refine mem_inf.mpr ⟨?_, ?_⟩
     · exact rhoE_mem_rhoImg h.S_le_normalizer (h.D_le_S Z.hzD)
@@ -168,7 +173,7 @@ theorem innOf_le_rhoImg (Z : ZData h) (hC : h.P ⊓ centralizer (h.S : Set X) = 
   rw [← rhoImg_eq_innOf h.D_le_J] at hσ
   obtain ⟨d, hd, hdN, rfl⟩ := exists_of_mem_rhoImg hσ
   have hxD : u⁻¹ * d * u ∈ conjugate h.D u := by
-    rw [mem_conjugate_iff, show u * (u⁻¹ * d * u) * u⁻¹ = d by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u⁻¹ * d * u) * u⁻¹ = d by group]
     exact hd
   have hxS : u⁻¹ * d * u ∈ h.S := conjugate_D_le_S hu hxD
   have hxN := h.S_le_normalizer hxS
@@ -177,10 +182,10 @@ theorem innOf_le_rhoImg (Z : ZData h) (hC : h.P ⊓ centralizer (h.S : Set X) = 
     rw [mem_centralizer_iff]
     exact rhoE_comm_innOf hxS fun d' hd' => (D_comm_conjugate_D Z hu huz hd' hxD).symm
   rw [← hKeq] at hxR
-  obtain ⟨α, hα, β, hβ, hαβ⟩ := exists_mul_of_mem_sup hcomm hxR
+  obtain ⟨α, hα, β, hβ, hαβ⟩ := exists_mul_of_mem_sup_of_comm hcomm hxR
   have hw : ∃ w ∈ W, rhoE h.J w = rhoE h.J (u⁻¹ * d * u) := by
-    rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of hζ2 hζ1) hα with rfl | rfl <;>
-      rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of he2 he1) hβ with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two hζ2 hζ1) hα with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two he2 he1) hβ with rfl | rfl
     · exact ⟨1, one_mem _, by rw [rhoE_one, hαβ, mul_one]⟩
     · exact ⟨u⁻¹ * b * u, hbW, by rw [hαβ, one_mul]⟩
     · exact ⟨Z.z, hzW, by rw [hαβ, mul_one]⟩
@@ -192,10 +197,10 @@ theorem innOf_le_rhoImg (Z : ZData h) (hC : h.P ⊓ centralizer (h.S : Set X) = 
       (mul_mem hxN (inv_mem hwN))).mp ?_⟩
     rw [rhoE_mul hxN (inv_mem hwN), rhoE_inv hwN, hwx, mul_inv_cancel]
   have h1 : u * (u⁻¹ * d * u * w⁻¹) * u⁻¹ ∈ W := by
-    rw [mem_conjugate_iff, show u * (u * (u⁻¹ * d * u * w⁻¹) * u⁻¹) * u⁻¹ =
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u * (u⁻¹ * d * u * w⁻¹) * u⁻¹) * u⁻¹ =
       (u * u) * (u⁻¹ * d * u * w⁻¹) * (u * u)⁻¹ by group]
     exact h.conj_mem_P huu hxw
-  have h2 : u * w * u⁻¹ ∈ h.P := mem_conjugate_iff.mp hwW
+  have h2 : u * w * u⁻¹ ∈ h.P := SolAltLit.mem_conjugate_iff_conj.mp hwW
   have h2N : u * w * u⁻¹ ∈ normalizer (h.J : Set X) := h.S_le_normalizer (h.P_le_S h2)
   have hd' : d = (u * (u⁻¹ * d * u * w⁻¹) * u⁻¹) * (u * w * u⁻¹) := by group
   rw [hd', rhoE_mul (hWN h1) h2N, (rhoE_eq_one_iff h2N).mpr (mem_inf.mp h2).2, mul_one]

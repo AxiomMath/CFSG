@@ -114,7 +114,7 @@ theorem component_three (M : QPlusModel K σ) (hdeg : Module.finrank K K₂ = 2)
       Subgroup.centralizer ({x} : Set (adjointGroup .G2 K))⁆).map ψ := by
     rw [hDC, Subgroup.map_commutator]
   obtain ⟨hq, h3d⟩ := commutator_centralizer_isQuasisimple hK3 hK4 h3 hx3 hx1
-  refine ⟨⁅D, D⁆, ?_, commutator_self_le D, ?_, isSubnormal_commutator_subgroupOf D, ?_⟩
+  refine ⟨⁅D, D⁆, ?_, Subgroup.commutator_le_self D, ?_, isSubnormal_commutator_subgroupOf D, ?_⟩
   · exact le_commutator_of_isPerfect (R_isPerfect M hdeg hσ hK4 hβ) (M.R_le_centralizer hβ hχ)
   · rw [hLeq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective _ ψ hψinj) hq
@@ -167,7 +167,7 @@ theorem innerPlaneBalance_three_of_dvd_add_one (K : Type) [Field K] [Finite K]
   have hF := isLangFrame_three M hdeg hσ hK3 h4 hq hX
   let ε : adjointGroup Tag.G2 K ≃* ↥M.gamma :=
     Subgroup.equivMapOfInjective (adjointGroup Tag.G2 K) M.phi M.phi_injective
-  have hinj := conj_injective_of_mulEquiv ε
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε
     (mulAut_conj_injective_adjointGroup (τ := Tag.G2) (K := K))
   exact InnerPlaneBalance.of_mulEquiv ε (innerPlaneBalance_of_langFrame Nat.prime_three hF hinj)
 

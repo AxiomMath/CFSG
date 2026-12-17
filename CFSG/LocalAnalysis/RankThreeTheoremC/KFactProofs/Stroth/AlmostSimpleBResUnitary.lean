@@ -36,7 +36,7 @@ theorem exists_inverted_three_unitary (hU : UnitaryFieldData 2 f K) (hf : f ≠ 
     exact hf this
   have hA3 : primeFormConjHom hU (idC K) (A ^ 3) = 1 := by rw [map_pow]; exact hA
   obtain ⟨c, hcN, hcA⟩ :=
-    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff hU (by norm_num) hq
+    (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff hU (by norm_num) hq
       (A ^ 3)).1 hA3
   set Am : Matrix (Fin 3) (Fin 3) K := ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hAm
   set Ai : Matrix (Fin 3) (Fin 3) K := ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hAi

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.RootOrbit.Sound
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwoDHighCheck
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -90,12 +91,6 @@ theorem mem_foldIter_of_foldCertB {M : Matrix (Fin n) (Fin n) ℤ} {rows : List 
   rw [← List.getD_eq_getElem _ [] hk]
   exact foldIter_mono M a b h30.1 (hdepth _ k hk rfl)
 
-theorem all_eq_of_mem_iff {α : Type*} {L L' : List α} (h : ∀ l, l ∈ L ↔ l ∈ L')
-    (f : α → Bool) : L.all f = L'.all f := by
-  rw [Bool.eq_iff_iff]
-  simp only [List.all_eq_true]
-  exact ⟨fun H l hl => H l ((h l).2 hl), fun H l hl => H l ((h l).1 hl)⟩
-
 theorem dGraphOK_of_certs {M : Matrix (Fin n) (Fin n) ℤ} {rows : List (List ℤ)} {a b : Fin n}
     {P : List (List ℕ)} {W F : List (ℕ × ℕ × ℕ)} {N : ℕ} (hrows : rowsOf M = rows)
     (hr : rootCertB rows n P W N = true) (hf : foldCertB rows n a b (signedL P) F = true)
@@ -106,10 +101,10 @@ theorem dGraphOK_of_certs {M : Matrix (Fin n) (Fin n) ℤ} {rows : List (List �
   have h1 := orbitOK_of_rootCertB hrows hr
   simp only [orbitOK, Bool.and_eq_true] at h1
   have ho' : orthOK M a b (orbitIter M 30) = true := by
-    rw [orthOK, all_eq_of_mem_iff hmem]
+    rw [orthOK, all_congr_list hmem]
     exact ho
   have hr' : reachOK M a b (orbitIter M 30) 30 = true := by
-    rw [reachOK, all_eq_of_mem_iff hmem, List.all_eq_true]
+    rw [reachOK, all_congr_list hmem, List.all_eq_true]
     exact fun x hx => decide_eq_true (mem_foldIter_of_foldCertB hrows hf hlen hx)
   simp only [Bool.and_eq_true] at hs
   simp only [dGraphOK, Bool.and_eq_true]

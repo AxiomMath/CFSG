@@ -25,10 +25,6 @@ open CertificateChecks.KernelSporSch.TitsAbel
 @[expose] noncomputable def wS (wd : List Int) : Nat :=
   wordK 2925 12 (mask 12) (pidn 2925 12) TitsSS.T TitsSS.TI wd
 
-theorem lX : lettersK 13 xWord = true := by quickRfl
-theorem lY : lettersK 13 yWord = true := by quickRfl
-theorem lZ : lettersK 13 zWord = true := by quickRfl
-
 theorem rels : strictB (wK xWord) (fun X => strictB (wK yWord) (fun Y => strictB (wK zWord)
     (fun Z => rel3 1755 11 X Y Z))) = true := by quickRfl
 

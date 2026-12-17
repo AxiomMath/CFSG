@@ -31,7 +31,7 @@ theorem r16_57_62_not_case167_7F (D : Data G) (hSg : UC6S846.SigmaStd D)
     rw [hz]
     exact Subgroup.mem_zpowers z
   obtain ⟨hzV, hzT⟩ := Subgroup.mem_inf.1 hzmem
-  have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D hH.hyp125.inCalV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D hH.hyp125.inCalV
   have hzc : ∀ t ∈ D.T, z * t = t * z := fun t ht =>
     (Subgroup.mem_centralizer_iff.1 hzT t ht).symm
   refine le_trans ?_ hzM

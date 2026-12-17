@@ -28,7 +28,7 @@ theorem ne_of_isSylowOf_normalizer [Finite X] (hσ : Setup42 h hS w z) {V : Subg
     (hSV : S ≤ V) : S ≠ V := by
   rintro rfl
   have hnot := (h.lemma41_of_lift hS hσ.lift hσ.gen3).2.2.2.2.2.2.2.2.2
-  obtain ⟨Y, hY, hSY⟩ := exists_isSylowOf_ge hS.isPGroup (le_top : S ≤ ⊤)
+  obtain ⟨Y, hY, hSY⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hS.isPGroup (le_top : S ≤ ⊤)
   have hne : S ≠ Y := fun heq => hnot (heq ▸ hY)
   have hY2 : IsPGroup 2 Y := hY.isPGroup
   have : Group.IsNilpotent ↥Y := hY2.isNilpotent
@@ -37,7 +37,7 @@ theorem ne_of_isSylowOf_normalizer [Finite X] (hσ : Setup42 h hS w z) {V : Subg
     have : (⟨y, hy⟩ : ↥Y) ∈ S.subgroupOf Y := htop ▸ mem_top _
     exact this
   obtain ⟨y, hyN, hyS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyNS : (y : X) ∈ normalizer (S : Set X) := by
     rw [mem_normalizer_iff]
     intro x
@@ -58,7 +58,7 @@ theorem ne_of_isSylowOf_normalizer [Finite X] (hσ : Setup42 h hS w z) {V : Subg
   have heq := hV.eq_of_le le_sup_left hPN hP2
   have : (y : X) ∈ S := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   exact hyS this
 
 theorem inf_centralizer_t [Finite X] (_hσ : Setup42 h hS w z) {V : Subgroup X}
@@ -107,11 +107,11 @@ theorem sq_mem_centralizer_X [Finite X] (hσ : Setup42 h hS w z) {m : X}
       have haL : a ∈ zpowers t ⊔ L := by
         rcases ha with ha | ha <;> rw [ha]
         · exact one_mem _
-        · exact mem_sup_left (mem_zpowers t)
+        · exact Subgroup.mem_sup_left (mem_zpowers t)
       have hcL : c ∈ zpowers t ⊔ L := by
         rcases hc with hc | hc <;> rw [hc]
         · exact one_mem _
-        · exact mem_sup_right hσ.z_mem.2
+        · exact Subgroup.mem_sup_right hσ.z_mem.2
       have := h.rho_mem_innAut (mul_mem haL hcL) (hS.le (hu ▸ hσ.u_mem))
       convert this using 2
       exact Subtype.ext hu

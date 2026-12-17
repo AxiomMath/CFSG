@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Defs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,7 +41,7 @@ private theorem exists_involution_centralizing_center {L : Type} [Group L] [Fini
     rw [CharP.cast_eq_zero_iff K p] at h'
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by
@@ -54,22 +57,22 @@ private theorem exists_involution_centralizing_center {L : Type} [Group L] [Fini
     obtain ⟨hxU, hxC⟩ := Subgroup.mem_inf.mp hx
     have hxR : e' x ∈ rootGroup J hJ := by
       rw [← hU]
-      exact (UnitaryModel.mem_map_iff e' _ x).2 hxU
+      exact (mem_map_equiv_iff e' _ x).2 hxU
     have hxCR : e' x ∈ Subgroup.centralizer (rootGroup J hJ : Set _) := by
       rw [← hU]
-      exact (UnitaryModel.mem_centralizer_map_iff e' _ x).2 hxC
+      exact (ReeModel.mem_centralizer_map_iff e' _ x).2 hxC
     have hmem : e' x ∈ rootGroup J hJ ⊓ Subgroup.centralizer (rootGroup J hJ : Set _) :=
       ⟨hxR, hxCR⟩
     rw [← UnitaryModel.rootGroup_inf_centralizer_invol J hJ hK hfix h2] at hmem
     have hmap : e' x ∈
         (Subgroup.centralizer ({e'.symm (UnitaryModel.invol J hJ)} : Set L)).map
           e'.toMonoidHom := by
-      rw [UnitaryModel.map_centralizer_singleton, MulEquiv.apply_symm_apply]
+      rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply]
       exact hmem.2
-    exact (UnitaryModel.mem_map_iff e' _ x).1 hmap
+    exact (mem_map_equiv_iff e' _ x).1 hmap
   · intro hle
     have hle' := Subgroup.map_mono (f := e'.toMonoidHom) hle
-    rw [UnitaryModel.map_centralizer_singleton, MulEquiv.apply_symm_apply, hN] at hle'
+    rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply, hN] at hle'
     have hw := hle' (UnitaryModel.weyl_mem_centralizer_invol J hJ)
     rw [UnitaryModel.normalizer_rootGroup_eq_stabilizer_pinf J hJ hK hfix hq] at hw
     exact weyl_not_mem_stabilizer J hJ hw

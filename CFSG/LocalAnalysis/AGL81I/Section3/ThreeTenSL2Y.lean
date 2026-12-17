@@ -27,7 +27,7 @@ theorem d_le_Y_of_threeTenHyp {I D P Y : Subgroup H} {p d : ℕ}
     rw [CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_subgroupOf d
       (le_sup_right : D ≤ I ⊔ D)]
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-    exact CFSG.one_le_pRank_of_dvd_card hd hdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hd hdvd
   intro x hx
   have hxT : x ∈ I ⊔ D := (le_sup_right : D ≤ I ⊔ D) hx
   let y : D.subgroupOf (I ⊔ D) := ⟨⟨x, hxT⟩, hx⟩

@@ -66,7 +66,7 @@ theorem pCore_three_Mbar_eq (S : Setting G) (hO : Nat.card (timmesfeldOddCore S.
     obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 3) (G := S.Mbar)).exists_card_eq
     rw [hk]
     exact (by decide : Odd 3).pow
-  · refine le_sSup ⟨S5.timmesfeldOddCore_normal _, ?_⟩
+  · refine le_sSup ⟨W4O83.normal_timmesfeldOddCore _, ?_⟩
     exact IsPGroup.of_card (n := 1) (by rw [hO, pow_one])
 
 theorem comap_pCore_three_eq (S : Setting G) {Ob : Subgroup S.Mbar}
@@ -159,7 +159,7 @@ theorem parrottShape_of_data (S : Setting G) (hw : S.width = 6) (E Ob : Subgroup
     refine (hπ₀ (eK.symm x)).trans ?_
     change _ ↔ (x : G) ∈ TwoFi22.O23In S.M
     rewrite [hO23]
-    refine Iff.trans ?_ Reifart.mem_map_subtype_iff.symm
+    refine Iff.trans ?_ Fi24Branch.mem_map_E_subtype_iff.symm
     exact ⟨fun h => ⟨hxM, hxy ▸ h⟩, fun ⟨_, h⟩ => hxy ▸ h⟩
   · rw [relIndex, Reifart.subgroupOf_map_subtype_eq, Subgroup.index_comap_of_surjective E hsurj]
     exact hi

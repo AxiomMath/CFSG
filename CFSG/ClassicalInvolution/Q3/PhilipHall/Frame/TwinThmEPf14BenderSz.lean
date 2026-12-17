@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Models.BenderSuzuki
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -118,9 +120,6 @@ section Out
 
 open CFSG.Open
 
-theorem szModel_eq_sz (n : ℕ) : CFSG.Theory.Comparator.SzModel n = Sz n :=
-  CFSG.Models.benderSzModel_eq_sz n
-
 theorem no_q8_sz {n : ℕ} (hn : 1 ≤ n) (ψ : QuaternionGroup 2 →* Sz n)
     (hψ : Function.Injective ψ) : False := by
   obtain ⟨E⟩ := CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.nonempty_mulEquiv_sz_suzukiGroup n
@@ -132,9 +131,9 @@ theorem no_q8_of_sz {G : Type} [Group G] (F : Subgroup G) [F.Normal]
     (hC : Subgroup.centralizer (F : Set G) = ⊥) {n : ℕ} (hn : 1 ≤ n)
     (e : F ≃* CFSG.Theory.Comparator.SzModel n) (R : Subgroup G) (eR : R ≃* QuaternionGroup 2) :
     False := by
-  let e2 : F ≃* Sz n := e.trans (MulEquiv.subgroupCongr (szModel_eq_sz n))
+  let e2 : F ≃* Sz n := e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz n))
   let ρ : G →* MulAut (Sz n) := (MulAut.congr e2).toMonoidHom.comp (MulAut.conjNormal (H := F))
-  have hρ : Function.Injective ρ := (MulAut.congr e2).injective.comp (BenderPsl.conjNormal_injective F hC)
+  have hρ : Function.Injective ρ := (MulAut.congr e2).injective.comp (conjNormal_injective_of_centralizer_eq_bot F hC)
   have hRF : R ≤ F := by
     intro r hr
     have h4 : r ^ 4 = 1 := by

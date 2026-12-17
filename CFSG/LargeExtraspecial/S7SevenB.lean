@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S7Seven
 public import CFSG.LargeExtraspecial.S5Three
 public import CFSG.LargeExtraspecial.S45QMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -17,13 +19,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.Open
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
-
-theorem apply_mem_commSpace_of_comm {t x : S.O} (hxt : x * t = t * x) {v : S.Qt}
-    (hv : v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) :
-    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
-  obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
-  refine mem_commSpace.mpr ⟨(x : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
-  rw [map_sub, ← coe_mul_apply, ← coe_mul_apply, hxt]
 
 variable (S g) in
 @[expose] noncomputable def resC {t : S.O}
@@ -41,7 +36,7 @@ theorem coe_resC_apply {t : S.O} (hV : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) 
 theorem commutator_RmodN {t : S.O} (hs : IsSimpleGroup (RmodN S g t))
     (hn : S5.NonabelianSylowTwo (RmodN S g t)) :
     ⁅RmodN S g t, RmodN S g t⁆ = RmodN S g t := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X := RmodN S g t with hX
   have : IsSimpleGroup X := hs
@@ -179,7 +174,7 @@ theorem Cbar_inf_centralizer_eq_bot :
   have hnorm : S.Mbar ≤ normalizer (D' : Set S.O) := by
     intro x hx
     obtain ⟨σ, hσ, c', hc', rfl⟩ := exists_mul_Cbar hCE H hNo C ht ht1 hVQ hΩ hN h8 hx
-    refine S4.mem_normalizer_of_conj_le fun p hp => ?_
+    refine mem_normalizer_of_forall fun p hp => ?_
     obtain ⟨hpC, hpR⟩ := hp
     set q := c' * p * c'⁻¹ with hq
     have hqC : q ∈ Cbar S t := mul_mem (mul_mem hc' hpC) (inv_mem hc')

@@ -5,7 +5,7 @@ public import CFSG.Sporadic.Schreier.PairJ3Cert
 public meta import Certificates.Data.CFSGNative.SmallOddCore.Check
 public meta import CFSG.Sporadic.SmallOddCore.CentData
 public import CFSG.Sporadic.SmallOddCore.J3DataInputs
-public import Certificates.Certificate2282
+import Certificates.Kernel.Sporadic.OddCore.J3Cent
 
 public section
 
@@ -57,7 +57,7 @@ theorem ctuc_j3_involution_centralizer_data :
         [(false, 26163, 1920), (true, 20520, 2448)] ∧
       j3WordFilters = [[1, 2, 1, 2, 1, 2, 2]] ∧ j3InitialCandidates = 11520 ∧
       j3FilterOrders = [17] ∧ j3RetainedCounts = [3840] := by
-  have h : (List.range 31).all (fun k => permOK 6156 (j3CentTbl k)) = true := Certificates.certificate2282
+  have h : (List.range 31).all (fun k => permOK 6156 (j3CentTbl k)) = true := CertificateChecks.KernelSpor.OddCore.j3_permOK_all
   rw [List.all_eq_true] at h
   exact ⟨fun k hk => rep_tp (h k (List.mem_range.mpr hk)), rfl, rfl, rfl, rfl, rfl, rfl, rfl,
     rfl⟩

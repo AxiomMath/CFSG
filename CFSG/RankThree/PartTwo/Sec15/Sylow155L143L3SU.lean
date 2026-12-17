@@ -6,6 +6,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 import CFSG.Open.StatedCenterThree
 import CFSG.LieType.Universal.Unitary.Comparison
 import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UNorm
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -20,9 +21,6 @@ variable {K : Type*} [Field K] (σ : K ≃+* K)
 private theorem su3_conjTr_diagonal (d : Fin 3 → K) :
     conjTr σ (diagonal d) = diagonal fun i => σ (d i) := by
   rw [conjTr, diagonal_map (map_zero σ), diagonal_transpose]
-
-private theorem su3_conjTr_apply {n : ℕ} (X : Matrix (Fin n) (Fin n) K) (i j : Fin n) :
-    conjTr σ X i j = σ (X j i) := rfl
 
 private theorem su3_conjTr_conjTr (hσ : ∀ x, σ (σ x) = x) (A : Matrix (Fin 3) (Fin 3) K) :
     conjTr σ (conjTr σ A) = A := by
@@ -132,7 +130,7 @@ private theorem su3_exists_conj_smul (hσ : ∀ x, σ (σ x) = x)
     rw [conjTr_mul, su3_conjTr_conjTr σ hσ]
   have hch : ∀ i, σ ((conjTr σ P * P) i i) = (conjTr σ P * P) i i := fun i => by
     have := congrFun (congrFun hMh i) i
-    rwa [su3_conjTr_apply] at this
+    rwa [LieType.Universal.Unitary.conjTr_apply] at this
   have hc : ∀ i, (conjTr σ P * P) i i ≠ 0 := fun i hi0 => by
     have hX : (Pi * conjTr σ Pi) * (conjTr σ P * P) = 1 := by
       calc (Pi * conjTr σ Pi) * (conjTr σ P * P) = Pi * (conjTr σ Pi * conjTr σ P) * P := by
@@ -206,7 +204,7 @@ private theorem su3_exists_scalar_of_central {K : Type} [Field K] [Finite K] {q 
     exact congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K)) this
   set M : Matrix (Fin 3) (Fin 3) K := (z : Matrix (Fin 3) (Fin 3) K) with hMdef
   have hD := hcomm (diagGL a) (diagGL_mem hq haq)
-  have hdiag := eq_diagonal_of_commute hinj hD.symm
+  have hdiag := eq_diagonal_of_mul_diagonal_eq hinj hD.symm
   have hP := hcomm cyc3GL (cyc3GL_mem hq)
   change cyc3 * M = M * cyc3 at hP
   rw [hdiag] at hP

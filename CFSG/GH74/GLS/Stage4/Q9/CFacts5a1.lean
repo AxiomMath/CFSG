@@ -10,20 +10,15 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Q9
 
 open Subgroup
-
-theorem fac720_three : (720 : ℕ).factorization 3 = 2 := by
-  have : (720 : ℕ) = 2 ^ 4 * (3 ^ 2 * 5) := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
-    Nat.factorization_pow, Nat.factorization_pow, Nat.prime_two.factorization,
-    Nat.prime_three.factorization, Nat.prime_five.factorization]
-  simp
 
 theorem exists_sylow3 {G : Type*} [Group G] {K : Subgroup G} (hK : Nat.card K = 720) :
     ∃ P : Subgroup G, P ≤ K ∧ IsPGroup 3 P ∧ Nat.card P = 9 := by
@@ -122,7 +117,7 @@ theorem exists_h16 :
       exact (S.comm x hx _ (ψ₂.symm l.left).2).symm
     have hcomm2 : ι₂ (SemidirectProduct.inr l.right) * x =
         x * ι₂ (SemidirectProduct.inr l.right) := by
-      rcases Link2.eq_one_or_eq_ofAdd_one l.right with h | h
+      rcases zmodTwo_cases l.right with h | h
       · rw [h]
         have h1 : (SemidirectProduct.inr (1 : Multiplicative (ZMod 2)) : Lg) = 1 := map_one _
         rw [h1, map_one, one_mul, mul_one]

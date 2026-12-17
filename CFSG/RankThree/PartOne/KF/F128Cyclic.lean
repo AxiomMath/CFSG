@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG.RankThree.PartOne
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type} [Group G]
-
-theorem exists_invariant_sylowOf [Finite G] {p : ℕ} [Fact p.Prime] {J E : Subgroup G}
-    (hEN : E ≤ normalizer (J : Set G)) (hEp : IsPGroup p E) :
-    ∃ P : Subgroup G, IsSylowOf p P J ∧ E ≤ normalizer (P : Set G) := by
-  classical
-  set W : Subgroup G := J ⊔ E with hW
-  have hJW : J ≤ W := le_sup_left
-  have hEW : E ≤ W := le_sup_right
-  have hWN : W ≤ normalizer (J : Set G) := sup_le le_normalizer hEN
-  have hE' : IsPGroup p (E.subgroupOf W) := hEp.comap_subtype
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  set S : Subgroup G := (Q : Subgroup W).map W.subtype with hS
-  have hSW : IsSylowOf p S W := ⟨Q, rfl⟩
-  have hES : E ≤ S := by
-    intro e he
-    exact ⟨⟨e, hEW he⟩, hQ (Subgroup.mem_subgroupOf.mpr he), rfl⟩
-  refine ⟨S ⊓ J, hSW.inf_of_le_normalizer hJW hWN, ?_⟩
-  intro e he
-  exact mem_normalizer_inf (hES he) (hEN he)
 
 theorem pow_dvd_mul_sub_one_of_dvd_pow_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
     {u : ℤ} (h : (p : ℤ) ^ k ∣ u ^ p - 1) : (p : ℤ) ^ k ∣ (p : ℤ) * (u - 1) := by
@@ -197,7 +179,7 @@ theorem kf128_of_moves [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {J E 
   have : Fact p.Prime := ⟨hp⟩
   have hEpow : ∀ x ∈ E, x ^ p = 1 := fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx
   have hEp : IsPGroup p E := fun g => ⟨1, Subtype.ext (by simpa using hEpow g.1 g.2)⟩
-  obtain ⟨P, hP, hEP⟩ := exists_invariant_sylowOf hEN hEp
+  obtain ⟨P, hP, hEP⟩ := PartTwo.Sec21.Item2110Res3Proof.exists_invariant_sylowOf hEN hEp
   have hdord : orderOf d = p := orderOf_eq_prime (hEpow d hdE) hd1
   have hdP : d ∈ P :=
     mem_of_pElement_mem_normalizer hP hdJ (hEP hdE) ⟨1, by rw [hdord, pow_one]⟩

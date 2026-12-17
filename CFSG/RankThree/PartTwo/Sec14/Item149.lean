@@ -137,3 +137,30 @@ theorem rank3II_14_9_of (hA : CFSG.RankThree.PartTwo.Late.IsE27 A) (hnat : IsNat
     (isCharacteristicP_iff_generalizedFitting_eq_pCore _ 2).mp hD2⟩
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof176Steps
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oPrimeResidualOf_eq_bot {D : Subgroup G} (hD : ¬ 3 ∣ Nat.card D) :
+    oPrimeResidualOf 3 D = ⊥ := by
+  rw [eq_bot_iff, oPrimeResidualOf_eq_closure 3 D, Subgroup.closure_le]
+  rintro y ⟨hyD, k, hyk⟩
+  have hcop : Nat.Coprime (3 ^ k) (Nat.card D) :=
+    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hD)
+  have h1 : orderOf y = 1 := by
+    have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hyk) (Subgroup.orderOf_dvd_natCard D hyD)
+    rwa [hcop.gcd_eq_one, Nat.dvd_one] at this
+  rw [orderOf_eq_one_iff] at h1
+  rw [SetLike.mem_coe, Subgroup.mem_bot]
+  exact h1
+
+end CFSG.RankThree.PartTwo.Sec17.Proof176Steps

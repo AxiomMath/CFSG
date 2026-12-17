@@ -9,9 +9,6 @@ namespace CFSG.Quasithin.Fan86.Tutte
 
 variable {H : Type*} [Group H]
 
-theorem tx_zero (r l : H) : tx r l 0 = 1 := by
-  simp [tx]
-
 theorem tx_shift (r l : H) (a b j : ℤ) :
     r ^ (-j) * ((tx r l a)⁻¹ * tx r l b) * r ^ j = (tx r l (a + j))⁻¹ * tx r l (b + j) := by
   unfold tx

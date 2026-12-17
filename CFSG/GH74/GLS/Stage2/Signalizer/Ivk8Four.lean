@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Cbar
 public import CFSG.GH74.GLS.SP.Local.SPLAltCoverC
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.GlueLib
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -77,12 +78,9 @@ section Main
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
 
-theorem oddCore_orderOf_odd {y : G} (hy : y ∈ OddCore z) : Odd (orderOf y) :=
-  (oddCore_odd_card z).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hy)
-
 theorem not_mem_oddCore_of_orderOf_eq_two {y : G} (hy : orderOf y = 2) : y ∉ OddCore z := by
   intro h
-  have := oddCore_orderOf_odd h
+  have := Final.Thm6.L2011.Ad.ClaimG.odd_orderOf_oddCore h
   rw [hy] at this
   exact absurd this (by decide)
 
@@ -119,10 +117,10 @@ theorem four_cent_pow (hctx : Stage2Ctx G z Kind.ly S) {U : Subgroup G}
   have hvu2 : v ∈ centralizer ({u} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 (hcomm u hu v hv).symm
   have hx'C : c * x * c⁻¹ ∈ Cen z := by
-    have := conj_mem_centralizer (c := c) hxu
+    have := EvenSporadicStandard.HNRecog.Harada.conj_mem_centralizer (r := c) hxu
     rwa [hc] at this
   have hv'C : c * v * c⁻¹ ∈ Cen z := by
-    have := conj_mem_centralizer (c := c) hvu2
+    have := EvenSporadicStandard.HNRecog.Harada.conj_mem_centralizer (r := c) hvu2
     rwa [hc] at this
   have hxv : c * x * c⁻¹ * (c * v * c⁻¹) = c * v * c⁻¹ * (c * x * c⁻¹) := by
     have h : v * x = x * v := hx v hv
@@ -180,7 +178,7 @@ theorem four_cent_pow (hctx : Stage2Ctx G z Kind.ly S) {U : Subgroup G}
     have h7 : orderOf ((c * v * c⁻¹)⁻¹ * z) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h6) with h | h
       · exact h
-      · have := oddCore_orderOf_odd h5
+      · have := Final.Thm6.L2011.Ad.ClaimG.odd_orderOf_oddCore h5
         rw [h] at this
         exact absurd this (by decide)
     have h8 : (c * v * c⁻¹)⁻¹ * z = 1 := orderOf_eq_one_iff.1 h7

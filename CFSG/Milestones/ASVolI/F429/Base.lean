@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F4Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -83,15 +84,6 @@ theorem burnsideF429_isSylowOf_of_le {S H P : Subgroup G} (hS : ChF.IsSylowOf 2 
   rw [← Subgroup.relIndex_mul_relIndex S P H hSP hPH]
   exact Dvd.dvd.mul_right h _
 
-theorem burnsideF429_perfectCore_map {C : Type} [Group C] (φ : C →* G)
-    (hφ : Function.Injective φ) (P : Subgroup C) :
-    perfectCore (P.map φ) = (perfectCore P).map φ := by
-  unfold perfectCore
-  rw [Subgroup.map_iInf φ hφ]
-  congr 1
-  funext n
-  exact (map_derivedSeriesOf φ P n).symm
-
 theorem burnsideF429_isSylowOf_map {C : Type} [Group C] (φ : C →* G)
     (hφ : Function.Injective φ) {U P : Subgroup C} (hU : ChF.IsSylowOf 2 U P) :
     ChF.IsSylowOf 2 (U.map φ) (P.map φ) := by
@@ -99,22 +91,17 @@ theorem burnsideF429_isSylowOf_map {C : Type} [Group C] (φ : C →* G)
   rw [Subgroup.relIndex_map_map_of_injective U P hφ]
   exact hU.2.2
 
-theorem burnsideF429_inf_eq_map {Gp M : Subgroup G} {D : Type} [Group D] (Ψ : D ≃* ↥Gp)
-    {P : Subgroup D} (h : M.subgroupOf Gp = P.map Ψ.toMonoidHom) :
-    Gp ⊓ M = P.map (Gp.subtype.comp Ψ.toMonoidHom) := by
-  rw [← Subgroup.map_map, ← h, Subgroup.subgroupOf_map_subtype, inf_comm]
-
 theorem burnsideF429_le_perfectCore_of_model [Finite G] {Gp M : Subgroup G} {C : Type} [Group C]
     (Ψ : C ≃* ↥Gp) {P U : Subgroup C} (hP : M.subgroupOf Gp = P.map Ψ.toMonoidHom)
     (hU : ChF.IsSylowOf 2 U P) (hUP : U ≤ perfectCore P) {S : Subgroup G} (hS : S ≤ Gp ⊓ M)
     (hS2 : IsPGroup 2 S) : S ≤ perfectCore (Gp ⊓ M) := by
   have hφ : Function.Injective (Gp.subtype.comp Ψ.toMonoidHom) :=
     Gp.subtype_injective.comp Ψ.injective
-  rw [burnsideF429_inf_eq_map Ψ hP] at hS ⊢
-  rw [burnsideF429_perfectCore_map _ hφ] at ⊢
-  rw [← burnsideF429_perfectCore_map _ hφ]
+  rw [burnsideF4m_inf_eq_map Ψ hP] at hS ⊢
+  rw [burnsideF4m_perfectCore_map _ hφ] at ⊢
+  rw [← burnsideF4m_perfectCore_map _ hφ]
   exact burnsideF429_le_perfectCore_of_sylow (burnsideF429_isSylowOf_map _ hφ hU)
-    (by rw [burnsideF429_perfectCore_map _ hφ]; exact Subgroup.map_mono hUP) hS hS2
+    (by rw [burnsideF4m_perfectCore_map _ hφ]; exact Subgroup.map_mono hUP) hS hS2
 
 end Generic
 

@@ -272,7 +272,7 @@ private theorem branch_one_inf_centralizer_eq_bot {F : Subgroup G}
   have heGne : (e : G) ≠ 1 := fun h => he1 (Subtype.ext h)
   have heord : orderOf (e : G) = 3 := orderOf_eq_prime he3 heGne
   have hzelem : IsElemAbelian 3 (Subgroup.zpowers (e : G)) :=
-    CFSG.Open.isElemAbelian_zpowers he3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one he3
   have hzcard : Nat.card ↥(Subgroup.zpowers (e : G)) = 3 ^ 1 := by
     rw [Nat.card_zpowers, heord]
     norm_num
@@ -316,7 +316,7 @@ private theorem false_of_branch_one {p : ℕ} {F : Subgroup G}
   have hr3 : r ^ 3 = 1 := hEea.2 r hrE
   have hro : orderOf r = 3 := orderOf_eq_prime hr3 hr1
   have hzelem : IsElemAbelian 3 (Subgroup.zpowers r) :=
-    CFSG.Open.isElemAbelian_zpowers hr3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hr3
   have hzcard : Nat.card ↥(Subgroup.zpowers r) = 3 ^ 1 := by
     rw [Nat.card_zpowers, hro]
     norm_num

@@ -259,3 +259,27 @@ open CFSG.KC.Ord CFSG.KC.LQT.P
 end CFSG.KC.LQT.S
 
 end
+
+namespace CFSG.KC.LQT.S
+
+public theorem _root_.CFSG.KC.LQT.A6.allBs_cons' (b : Bool) (l : List Bool) : allBs (b :: l) = CFSG.KC.Ord.andB b (allBs l) := rfl
+
+end CFSG.KC.LQT.S
+
+namespace CFSG.KC.LQT.L
+open CFSG.KC.LQT.S
+
+public theorem _root_.CFSG.KC.LQT.M.GrpP.iffB_iff' {a b : Bool} : iffB a b = true ↔ (a = true ↔ b = true) := by
+  cases a <;> cases b <;> simp [iffB, CFSG.KC.Ord.notB]
+
+end CFSG.KC.LQT.L
+
+namespace CFSG.KC.LQT.BW.Pf
+open CFSG.KC.Ord
+open CFSG.KC.LQT.S
+
+public theorem allBs_cons (b : Bool) (l : List Bool) : allBs (b :: l) = (b && allBs l) := by
+  have e : allBs (b :: l) = andB b (allBs l) := rfl
+  rw [e, Misc.E6Std.andB_eq']
+
+end CFSG.KC.LQT.BW.Pf

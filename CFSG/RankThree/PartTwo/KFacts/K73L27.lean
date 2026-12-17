@@ -5,6 +5,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootSylow
 import CFSG.LieType.Steinberg.Collection
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

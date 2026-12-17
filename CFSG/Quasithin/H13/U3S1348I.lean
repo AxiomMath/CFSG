@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.U3S1348C
 public import CFSG.Quasithin.H13.U3S13227
 public import CFSG.Quasithin.H13.U3S1344
 public import CFSG.Quasithin.H13.U3S1348E
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -87,14 +89,14 @@ theorem s134_odd_trivial (S : A6.Setting134 G T L V) {Lp : Subgroup G} (P : S134
     B.inf_ne_bot hred hsolv hVR hRH hJ hTsyl hTR hcard hK
   have hdR : d ∈ normalizer (r1Of T L V : Set G) := by
     rw [← P.pCoreOf_eq_r1Of]
-    exact le_normalizer_pCoreOf 2 _ (mem_sup_left hdL)
+    exact le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hdL)
   have hdJ : d ∈ normalizer (thompsonJ (r1Of T L V) : Set G) :=
     CFSG.Quasithin.normalizer_le_normalizer_thompsonJ _ hdR
   have hconj : ∀ g : G, (hg : g ∈ normalizer (VH : Set G)) →
       g ∈ normalizer (thompsonJ (r1Of T L V) : Set G) →
       B1.conjAut (convI hred.2.2.1 ⟨g, hg⟩) (autI hred.2.2.1 (thompsonJ (r1Of T L V))) =
         autI hred.2.2.1 (thompsonJ (r1Of T L V)) := fun g hg hgJ => by
-    rw [conjAut_eq_map, autI_cjSub hred.2.2.1 hg, B2F.cjSub_eq_of_mem_normalizer hgJ]
+    rw [B3.conjAut_eq_map_conj, autI_cjSub hred.2.2.1 hg, B2F.cjSub_eq_of_mem_normalizer hgJ]
   have hN : convI hred.2.2.1 ⟨d, hdN⟩ ∈ normalizer
       ((autI hred.2.2.1 (thompsonJ (r1Of T L V)) : Subgroup (MulAut (IntMod VH hred.2.2.1))) :
         Set (MulAut (IntMod VH hred.2.2.1))) := by
@@ -162,7 +164,7 @@ theorem s134_mem_L1_of_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
         alternatingGroup.isSimpleGroup (by simp)
       have hsQ : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e6).2 hs
       have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
-        obtain ⟨a, b, hab⟩ := alt6_nonabelian
+        obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
         exact ⟨e6.symm a, e6.symm b, fun h => hab (by simpa using congrArg e6 h)⟩
       rcases (inferInstance : (center (↥L ⧸ CFSG.pCore 2 ↥L)).Normal).eq_bot_or_eq_top with
         h | h
@@ -212,7 +214,7 @@ theorem s134_mem_L1_of_three (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
         _ = (x * z) * S.zV := by rw [hxz']
         _ = x * (z * S.zV) := by group
   obtain ⟨k, hk⟩ := hx3
-  exact mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, centralizer_le_normalizer _ hxV1⟩)
+  exact A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, centralizer_le_normalizer _ hxV1⟩)
     (Odd.pow (by decide)) hk
 
 theorem s134_I_not_le_M (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)

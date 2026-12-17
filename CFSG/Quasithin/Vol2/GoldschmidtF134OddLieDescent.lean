@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieCfg
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporCore
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporArith
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -74,15 +75,6 @@ theorem injOn_of_inf_eq_bot {Z S : Subgroup A} [Z.Normal] (h : S ⊓ Z = ⊥) :
   rw [h, Subgroup.mem_bot] at h3
   exact inv_mul_eq_one.mp h3
 
-theorem index_odd_of_isSylowTwoOf_top {S : Subgroup A} (h : IsSylowTwoOf S ⊤) : ¬ 2 ∣ S.index := by
-  have := h.2.2
-  rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-
-theorem commutator_self_le (P : Subgroup A) : ⁅P, P⁆ ≤ P :=
-  Subgroup.commutator_le.mpr fun g₁ hg₁ g₂ hg₂ => by
-    rw [commutatorElement_def]
-    exact P.mul_mem (P.mul_mem (P.mul_mem hg₁ hg₂) (P.inv_mem hg₁)) (P.inv_mem hg₂)
-
 end Centre
 
 section Descent
@@ -103,7 +95,7 @@ theorem OddCfg.descend [hp : Fact p.Prime] (hp5 : 5 ≤ p) (h : OddCfg p L P T)
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Z
   have hPZ : P ⊓ Z = ⊥ := inf_eq_bot_of_card_dvd_three (by omega) hZc h.isPGroup
   have hinjP := injOn_of_inf_eq_bot hPZ
-  have hcardP : Nat.card (P.map π) = Nat.card P := card_map_of_injOn π P hinjP
+  have hcardP : Nat.card (P.map π) = Nat.card P := EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π P hinjP
   have hmapN : ∀ t ∈ T ⊓ Subgroup.normalizer (P : Set A), π t ∈ T.map π ⊓
       Subgroup.normalizer ((P.map π : Subgroup (A ⧸ Z)) : Set (A ⧸ Z)) := by
     rintro t ⟨htT, htN⟩
@@ -130,7 +122,7 @@ theorem OddCfg.descend [hp : Fact p.Prime] (hp5 : 5 ≤ p) (h : OddCfg p L P T)
     · intro U' hcomm hUP hN
       set U : Subgroup A := P ⊓ U'.comap π with hUdef
       have hcommP : ⁅P, P⁆ ≤ U := by
-        refine le_inf (commutator_self_le P) ?_
+        refine le_inf (sd_commutator_self_le P) ?_
         rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_commutator]
         exact hcomm
       have hNU : T ⊓ Subgroup.normalizer (P : Set A) ≤ Subgroup.normalizer (U : Set A) := by

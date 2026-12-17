@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7MN
 public import CFSG.ClassicalInvolution.Asc77.AscT7MM
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +30,7 @@ theorem alphaOf_klein_conj (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) {X : Typ
   have hθ'ι' : ∀ p, θ' (ι' p) = MulAut.conj p := by
     intro p
     have h1 : θ' (ι' p) = ρ * θ (ι (conjAut 4 F Γ p)) * ρ⁻¹ := rfl
-    rw [h1, hι, mulAut_conj_conj]
+    rw [h1, hι, mul_conj_mul_inv]
     congr 1
     show (conjAut 4 F Γ)⁻¹ (conjAut 4 F Γ p) = p
     simp
@@ -55,7 +56,7 @@ theorem conj_injective_psl : Function.Injective (MulAut.conj : projectiveSL 4 F 
 theorem fixes_of_comm {φ : MulAut (projectiveSL 4 F)} {p : projectiveSL 4 F}
     (h : φ * MulAut.conj p = MulAut.conj p * φ) : φ p = p := by
   have h1 : MulAut.conj (φ p) = MulAut.conj p := by
-    rw [← mulAut_conj_conj, h]
+    rw [← mul_conj_mul_inv, h]
     group
   exact conj_injective_psl h1
 

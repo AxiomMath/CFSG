@@ -6,6 +6,8 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -36,10 +38,6 @@ theorem exists_mem_mul_of_le_sup {L R N : Subgroup G} (hLN : L ≤ N) (hNLR : N 
     (hR.to_le inf_le_right) ⟨hrN, hr⟩
   exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hNR hx⟩
 
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf {p : ℕ} {X : Subgroup G} (x : X) :
-    x ∈ CFSG.pCore p X ↔ (x : G) ∈ CFSG.Open.pCoreOf p X := (CFSG.mem_openPCoreOf_iff x).symm
-
 theorem isQuasisimple_quotient_of_le_sup {L R N : Subgroup G}
     (hq : CFSG.IsQuasisimple (L ⧸ CFSG.pCore 2 L)) (hLN : L ≤ N) (hNLR : N ≤ L ⊔ R)
     (hLR : L ≤ Subgroup.normalizer (R : Set G)) (hNR : N ≤ Subgroup.normalizer (R : Set G))
@@ -50,7 +48,7 @@ theorem isQuasisimple_quotient_of_le_sup {L R N : Subgroup G}
   have hker : ∀ l : L, φ l = 1 ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 N := by
     intro l
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_iff_mem_pCoreOf]
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     rfl
   have hsurj : Function.Surjective φ := by
     intro q
@@ -59,7 +57,7 @@ theorem isQuasisimple_quotient_of_le_sup {L R N : Subgroup G}
     refine ⟨⟨l, hl⟩, ?_⟩
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_eq_mk']
     refine ⟨⟨l⁻¹ * n, N.mul_mem (N.inv_mem (hLN hl)) n.2⟩,
-      (mem_pCore_iff_mem_pCoreOf _).mpr hln, ?_⟩
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr hln, ?_⟩
     apply Subtype.ext
     simp
   have hkerle : φ.ker ≤ CFSG.pCore 2 L := by
@@ -123,7 +121,7 @@ theorem mem_oTwoComponentsIn_of_quasisimple {K Y : Subgroup G} (hKY : K ≤ Y)
     (hq : CFSG.IsQuasisimple (K ⧸ CFSG.pCore 2 K)) : K ∈ oTwoComponentsIn Y := by
   set e : K.subgroupOf Y ≃* K := Subgroup.subgroupOfEquivOfLe hKY
   refine mem_oTwoComponentsIn_iff.mpr ⟨hKY, ?_, hsn, ?_⟩
-  · exact (Subgroup.isPerfect_iff).mpr (commutator_subgroupOf_eq hKY hK)
+  · exact (Subgroup.isPerfect_iff).mpr (perfect_subgroupOf hKY hK)
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (QuotientGroup.congr _ _ e.symm (CFSG.pCore_map_iso 2 e.symm)) hq
 
@@ -165,7 +163,7 @@ theorem sup_mem_scriptH {A M H R : Subgroup G} (h : Sec18Std G A M) (hH : H ∈ 
   have hLH : L ≤ H := Subgroup.map_subtype_le _
   have hTH : T ≤ H := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
   have hT2 : IsPGroup 2 T := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hLc : L ∈ oTwoComponentsIn H := hH₀.2.1
   have hRM : R ≤ M := le_of_le_normalizer_of_isPGroup_two h hR (hAH.trans hHR)
   have hHeq : H = L ⊔ A ⊔ T := hH₀.1
@@ -202,7 +200,7 @@ theorem sup_mem_scriptH {A M H R : Subgroup G} (h : Sec18Std G A M) (hH : H ∈ 
       (hLH.trans hHR) (hNY.trans hYR) hR
   have hNn : (N.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNY).mpr
-      (le_normalizer_inSubgroup_perfectResidual Y)
+      (Sec6.le_normalizer_residual Y)
   have hNc : N ∈ oTwoComponentsIn Y :=
     mem_oTwoComponentsIn_of_quasisimple hNY hNn.isSubnormal
       (commutator_inSubgroup_perfectResidual Y) hNq
@@ -215,7 +213,7 @@ theorem sup_mem_scriptH {A M H R : Subgroup G} (h : Sec18Std G A M) (hH : H ∈ 
     have hN : Subgroup.normalizer (R : Set G) = ⊤ := by
       rw [eq_top_iff, ← htop]
       exact hYR
-    exact normalizer_ne_top_of_isPGroup_two h.nonabelian hR hR1 hN
+    exact SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian hR hR1 hN
   ·
     apply le_antisymm
     · have hHle : H ≤ N ⊔ A ⊔ CFSG.Open.pCoreOf 2 (Y ⊓ M) := by
@@ -281,7 +279,7 @@ theorem generalizedFitting_eq_of_mem_scriptHStar {A M H : Subgroup G} (h : Sec18
       obtain ⟨q', hq', rfl⟩ := hq
       have hq'' : q' ∈ CFSG.pCore 2 H := by exact hq'
       exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx q' hq'')
-    exact (mem_pCore_iff_mem_pCoreOf x).mpr hxQ
+    exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mpr hxQ
   exact (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore H 2).mp hP
 
 end CFSG.RankThree.PartTwo.Sec18

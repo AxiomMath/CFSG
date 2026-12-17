@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartOne.S11d.PSpGood
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +28,7 @@ theorem good_statedProj_sp {K : Type} [Field K] [Finite K] {r m p : ℕ} (hK : N
     (hZ : Subgroup.center (StatedProj (StatedSp r K)) = ⊥)
     (hO : OutPChain p (StatedProj (StatedSp r K))) : Good p (StatedProj (StatedSp r K)) := by
   intro Ē hE hc
-  have hCharP : CharP K 2 := charP_two_of_card_eq_pow hK
+  have hCharP : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hinj : Function.Injective (proj r K) := CFSG.RankThree.PartOne.proj_injective_sp hK hm (by omega)
   by_cases hin : Ē ≤ inner (StatedProj (StatedSp r K))
   · exact goodAction_sp_inner hp hp2 (by omega) hinj hZ hE hc hin
@@ -94,7 +97,7 @@ theorem kf133ResMaxAt_leaf7_four (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
   have hmod := CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e0
   rw [hq2] at hmod
-  exact (good_of_model_PSp (by norm_num) hp h5 (center_bot_of_simple hne) hmod).goodRes
+  exact (good_of_model_PSp (by norm_num) hp h5 (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne) hmod).goodRes
 
 theorem kf133ResMaxAt_leaf8_one (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132Types r) :
     KF133ResMaxAt (leaf8 1) := by
@@ -102,6 +105,6 @@ theorem kf133ResMaxAt_leaf8_one (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132T
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
   have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 q hv hq2 le_rfl e0
   rw [hq2] at hmod
-  exact (good_of_model_PSp (by norm_num) hp h5 (center_bot_of_simple hne) hmod).goodRes
+  exact (good_of_model_PSp (by norm_num) hp h5 (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne) hmod).goodRes
 
 end CFSG.RankThree.PartOne.K133C

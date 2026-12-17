@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Harada75Aut
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -104,27 +105,6 @@ theorem card_centralizer_involution [Finite S] {E : Subgroup S} {a : S}
   rw [← hker]
   interval_cases (Nat.card (invMap E a hEc hEa).range) <;> omega
 
-
-theorem inv_mul_mem_of_card [Finite S] {H K : Subgroup S} (hHK : H ≤ K)
-    (hcard : Nat.card K = 2 * Nat.card H) {x y : S} (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H)
-    (hyH : y ∉ H) : x⁻¹ * y ∈ H := by
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [inf_eq_left.mpr hHK, hcard] at h1
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have h2 : H.relIndex K = 2 := by
-    have : H.relIndex K * Nat.card H = 2 * Nat.card H := h1
-    exact Nat.eq_of_mul_eq_mul_right hpos this
-  obtain ⟨a, ha, hall⟩ := Subgroup.relIndex_eq_two_iff'.mp h2
-  have hax : a * x ∈ H := by
-    rcases hall x hx with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hxH
-  have hay : a * y ∈ H := by
-    rcases hall y hy with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hyH
-  have := H.mul_mem (H.inv_mem hax) hay
-  simpa [mul_assoc] using this
 
 
 theorem exists_mem_normalizer_not_mem [Finite S] (hS : IsPGroup 2 S) {W C : Subgroup S}

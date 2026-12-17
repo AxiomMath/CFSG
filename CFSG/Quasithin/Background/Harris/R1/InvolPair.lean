@@ -22,7 +22,7 @@ theorem permHom_pt {b : G} (hb : b ∈ K1 ⊔ S)
     permHom C ⟨b, hb⟩ C.D.pt = C.D.pt := by
   have hnorm : b ∈ Subgroup.normalizer (C.D.Vf (conjClosure Zs L2) C.D.pt : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr hbV)
-  exact permOf_eq_of_conjSub C (conjSub_eq_of_mem_normalizer hnorm)
+  exact permOf_eq_of_conjSub C (SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnorm)
 
 theorem permHom_eq_one_of_comm_Zs (hΩ : Fintype.card Ω = 5) {b : G} (hb : b ∈ K1 ⊔ S)
     (hbV : ∀ v ∈ C.D.Vf (conjClosure Zs L2) C.D.pt, v * b = b * v)

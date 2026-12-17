@@ -59,7 +59,7 @@ theorem le_pRank_of_psl2 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} [hp : Fact 
   have hcard : Nat.card ↥E = p ^ f := by
     rw [← Nat.card_congr eE.toEquiv]
     exact hK
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card hp.out.one_lt E hEl hcard
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian hp.out.one_lt E hEl hcard
 
 theorem inspWalter3320_holds
     : InspWalter3320 := by

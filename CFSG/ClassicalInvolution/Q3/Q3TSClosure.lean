@@ -46,7 +46,7 @@ theorem surjective_of_layer_closure3 {G : Type} [Group G] [Finite G] {Ω : Set (
     rw [hg₀]
     exact conj_mem_conjSub hz.mem
   set x : G := g₀ * z * g₀⁻¹ with hx
-  have hK₀z : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hK₀z : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hN₀x : N₀ ∈ centralizingMembers Ω {x} := by
     rw [hx, centralizingMembers_conj hΩ.conjInvariant g₀ z]
     exact ⟨K, hK₀z, hg₀.symm⟩

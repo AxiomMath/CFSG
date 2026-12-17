@@ -7,6 +7,7 @@ import CFSG.GroupTheory.LocalLift.NormalizerQuotient
 import CFSG.RankThree.GroupTheory.AlternatingSectionLocalThreeRank
 import CFSG.RankThree.PartOne.KP.Fi22SectionLocalThreeRank
 import CFSG.LocalAnalysis.AGL81TheoremCD.CStarGenRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 

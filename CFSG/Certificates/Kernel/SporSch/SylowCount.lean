@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -172,10 +174,6 @@ theorem pair_count (Z : List G)
   exact sum_congr rfl fun z _ => by simp only [hZ]
 
 omit [Fintype G] in
-theorem orderOf_conj' (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq c (by rw [SemiconjBy]; group : SemiconjBy c x (c * x * c⁻¹))).symm
-
-omit [Fintype G] in
 theorem cover_eleven {z g x : G} (hz : orderOf z = 11) (hg : g * z * g⁻¹ = z ^ 3)
     (hx : ∃ i < 11, IsConj (z ^ i) x) (hx1 : orderOf x = 11) : IsConj z x ∨ IsConj z⁻¹ x := by
   obtain ⟨i, hi, hc⟩ := hx
@@ -247,7 +245,7 @@ theorem pair_total_eleven (hdvd : ¬11 ^ 2 ∣ Nat.card G) {z g : G} (hz : order
         #(univ.filter fun x => IsConj a x ∧ Q x (x⁻¹ * z⁻¹))) := by
   have hp : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hZr : ∀ g z : G, orderOf (g * z * g⁻¹) = 11 ↔ orderOf z = 11 := fun g z => by
-    rw [orderOf_conj']
+    rw [Monster.GMS.orderOf_conj_aux]
   have hZ : ∀ x : G, orderOf x = 11 ↔ ∃ j ∈ [z, z⁻¹], IsConj j x := fun x => by
     constructor
     · intro hx
@@ -256,7 +254,7 @@ theorem pair_total_eleven (hdvd : ¬11 ^ 2 ∣ Nat.card G) {z g : G} (hz : order
       · exact ⟨z⁻¹, by simp, h⟩
     · rintro ⟨j, hj, hc⟩
       obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [orderOf_conj']
+      rw [Monster.GMS.orderOf_conj_aux]
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
       rcases hj with rfl | rfl
       · exact hz

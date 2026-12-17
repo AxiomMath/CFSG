@@ -36,6 +36,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAl
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QTOutChar
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2FullSplitTorusFieldFixed
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -47,22 +49,6 @@ open scoped commutatorElement
 namespace E3S3TL2
 
 variable {K : Type} [Field K]
-
-theorem eq_of_pow_four {β d : Kˣ} (hβ : β * β = -1) (hd : d ^ 4 = 1) :
-    d = 1 ∨ d = -1 ∨ d = β ∨ d = -β := by
-  have hβ' : (β : K) * β = -1 := by rw [← Units.val_mul, hβ, Units.val_neg, Units.val_one]
-  have hd' : (d : K) ^ 4 = 1 := by rw [← Units.val_pow_eq_pow_val, hd, Units.val_one]
-  have h0 : ((d : K) - 1) * ((d : K) + 1) * ((d : K) - β) * ((d : K) + β) = 0 := by
-    linear_combination hd' + (1 - (d : K) ^ 2) * hβ'
-  rcases mul_eq_zero.mp h0 with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · rcases mul_eq_zero.mp h with h | h
-      · exact Or.inl (Units.ext (by rw [Units.val_one]; linear_combination h))
-      · refine Or.inr (Or.inl (Units.ext ?_))
-        rw [Units.val_neg, Units.val_one]
-        linear_combination h
-    · exact Or.inr (Or.inr (Or.inl (Units.ext (by linear_combination h))))
-  · exact Or.inr (Or.inr (Or.inr (Units.ext (by rw [Units.val_neg]; linear_combination h))))
 
 theorem q8_facts : (∀ q g : QuaternionGroup 2, g ^ 2 = QuaternionGroup.a 2 → q ≠ 1 →
     q ≠ QuaternionGroup.a 2 → q ≠ g → q ≠ g ^ 3 →
@@ -205,7 +191,7 @@ theorem twKindL2_proved : TwKindL2 := by
   obtain ⟨hQanti, hQcent, hQz1, hQa1⟩ := q8_facts
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := MF164.exists_fstar_equiv_psl2 hs hL
   set N := genFittingFStar X with hNdef
-  have : N.Normal := genFittingFStar_normal X
+  have : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hf1 : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with h | h
     · have h1 : 1 < Nat.card F := Finite.one_lt_card

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddR
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineLin
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Torus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,14 +50,6 @@ section Plumbing
 
 variable {F : Type} [Field F]
 
-theorem scalar_pow_three {z : GL (Fin 3) F} (hz : z ∈ StatedScalars (Fin 3) F)
-    (hdet : (z : Matrix (Fin 3) (Fin 3) F).det = 1) : z ^ 3 = 1 :=
-  CFSG.Open.StatedAPI.pow_three_eq_one_of_mem_statedScalars hz hdet
-
-theorem det_eq_one_of_mem_sl {x : GL (Fin 3) F} (hx : x ∈ StatedSL 3 F) :
-    (x : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hx
-
 end Plumbing
 
 section PSL3
@@ -79,7 +73,7 @@ theorem dvd_of_normalizes_proj {H : Subgroup (GL (Fin 3) F)}
         Subgroup.mem_subgroupOf] at h
       simpa using h
   have hcube : ∀ g : H, π g = 1 → (g : GL (Fin 3) F) ^ 3 = 1 := fun g hg =>
-    scalar_pow_three ((hπ1 g).mp hg) (hdet g g.2)
+    Open.StatedAPI.pow_three_eq_one_of_mem_statedScalars ((hπ1 g).mp hg) (hdet g g.2)
   have hcube' : ∀ g : H, π g = 1 → g ^ 3 = 1 := fun g hg =>
     Subtype.ext (by rw [SubgroupClass.coe_pow, OneMemClass.coe_one]; exact hcube g hg)
   obtain ⟨x₀, hx₀⟩ := QuotientGroup.mk'_surjective N x
@@ -289,19 +283,6 @@ end Torus
 
 section Interface
 
-theorem mem_normalizer_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {x : X} {U : Subgroup X}
-    (h : x ∈ Subgroup.normalizer (U : Set X)) :
-    e x ∈ Subgroup.normalizer ((U.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro y
-  obtain ⟨y', rfl⟩ := e.surjective y
-  have hmem : ∀ z : X, e z ∈ (U.map e.toMonoidHom : Subgroup Y) ↔ z ∈ U := fun z =>
-    ⟨fun hz => by
-      obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.mp hz
-      exact (e.injective hwz) ▸ hw, fun hz => Subgroup.mem_map.mpr ⟨z, hz, rfl⟩⟩
-  rw [hmem y', ← map_inv, ← map_mul, ← map_mul, hmem]
-  exact h y'
-
 theorem exists_prime_pRank_psl3 {X : Type} [Group X] [Finite X] {m n : ℕ} (hm : 1 ≤ m) (hn : 2 ≤ n)
     (hX : ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ m ∧
       Nonempty (X ≃* StatedProj (StatedSL 3 F)))
@@ -311,15 +292,15 @@ theorem exists_prime_pRank_psl3 {X : Type} [Group X] [Finite X] {m n : ℕ} (hm 
     ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hX
   obtain ⟨ℓ, hℓ, hℓ3, hℓd⟩ := exists_prime_ne_three_dvd hn
-  have hℓ2 : ℓ ≠ 2 := ne_two_of_dvd_two_pow_sub_one (by omega) hℓd
+  have hℓ2 : ℓ ≠ 2 := uc22p218c_ne_two_of_dvd (by omega) hℓd
   obtain ⟨x, Ub, hx, hU1, hU, hxn⟩ := hnorm ℓ hℓ hℓd
   have hd : ℓ ∣ 2 ^ (2 * m) - 1 :=
     dvd_of_normalizes_psl3 hF hm hℓ hℓ2 hℓ3 (x := e x) (Ub := Ub.map e.toMonoidHom)
       (by rw [MulEquiv.orderOf_eq]; exact hx)
       (fun h => hU1 ((Subgroup.map_eq_bot_iff_of_injective Ub e.injective).mp h))
-      (isElemAbelian_map hU e.toMonoidHom) (mem_normalizer_map e hxn)
+      (isElemAbelian_map hU e.toMonoidHom) (normalizer_map_of_mulEquiv e hxn)
   have hg := two_le_gcd_sq (by omega : 0 < n) hℓ hℓ3 hℓd hd
-  obtain ⟨p, hp, hpd⟩ := exists_prime_dvd_of_two_le hg
+  obtain ⟨p, hp, hpd⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p20v_exists_prime_dvd_sub_one hg
   refine ⟨p, hp, hpd.trans (pow_sub_one_dvd (Nat.gcd_dvd_left n m)), ?_⟩
   have : Fact p.Prime := ⟨hp⟩
   have hpm : p ∣ Nat.card F - 1 := by

@@ -1,40 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 open scoped Pointwise
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
-
-theorem sylowCentral_card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (a : A) :
-    Nat.card (Subgroup.centralizer ({e a} : Set B)) =
-      Nat.card (Subgroup.centralizer ({a} : Set A)) := by
-  have hmap : (Subgroup.centralizer ({a} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e a} : Set B) := by
-    ext b
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      rw [Set.mem_singleton_iff] at hk
-      rw [hk]
-      have hac : a * c = c * a := hc a (Set.mem_singleton a)
-      simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hac]
-    · intro hb
-      rw [Subgroup.mem_centralizer_iff] at hb
-      refine ⟨e.symm b, ?_, by simp⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro k hk
-      rw [Set.mem_singleton_iff] at hk
-      rw [hk]
-      apply e.injective
-      have hab : e a * b = b * e a := hb (e a) (Set.mem_singleton _)
-      simpa [map_mul] using hab
-  rw [← hmap, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
 
 theorem pow_three_dvd_card_centralizer_of_mem {G : Type*} [Group G] [Finite G] {p : ℕ}
     [hp : Fact p.Prime] {P Z : Subgroup G} (hPp : ∃ k, Nat.card P = p ^ k)
@@ -89,7 +62,7 @@ theorem pow_three_dvd_card_centralizer_of_sylow_central {G : Type*} [Group G] [F
     rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h
     have h' : g⁻¹ * x * g ∈ (S : Subgroup G) := by simpa [MulAut.conj_inv_apply] using h
     exact h'
-  have hcard := sylowCentral_card_centralizer_mulEquiv (MulAut.conj g⁻¹) x
+  have hcard := card_centralizer_equiv (MulAut.conj g⁻¹) x
   have hconj : (MulAut.conj g⁻¹) x = g⁻¹ * x * g := by simp
   rw [hconj] at hcard
   rw [← hcard]

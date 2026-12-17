@@ -18,12 +18,6 @@ theorem coprime_card_of_isPGroup [Finite G] {p : ℕ} (hp : p.Prime) {A Y : Subg
   rw [hk]
   exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hA).symm
 
-theorem isSolvable_of_isPGroup [Finite G] {p : ℕ} (hp : p.Prime) {Y : Subgroup G}
-    (hY : IsPGroup p Y) : Group.IsSolvable Y := by
-  have : Fact p.Prime := ⟨hp⟩
-  have := hY.isNilpotent
-  infer_instance
-
 theorem le_inf_centralizer_sup_commutator [Finite G] {A Y : Subgroup G}
     (hAY : A ≤ normalizer (Y : Set G)) (hY : Group.IsSolvable Y)
     (hcop : Nat.Coprime (Nat.card A) (Nat.card Y)) :

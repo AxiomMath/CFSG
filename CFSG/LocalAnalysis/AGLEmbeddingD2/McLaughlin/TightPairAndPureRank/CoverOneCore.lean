@@ -52,7 +52,7 @@ theorem exists_elemAbelian_lift (ψ : X →* Y) (hker : Nat.Coprime 3 (Nat.card 
     {E : Subgroup Y} (hE : E ≤ ψ.range) (hel : IsElemAbelian 3 E) :
     ∃ E' : Subgroup X, IsElemAbelian 3 E' ∧ Nat.card E' = Nat.card E := by
   classical
-  have hE3 : IsPGroup 3 E := CFSG.AGLEmbedding.isPGroup_three_of_isElemAbelian_three hel
+  have hE3 : IsPGroup 3 E := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hel
   set ρ : X →* ψ.range := ψ.rangeRestrict with hρ
   have hρs : Function.Surjective ρ := ψ.rangeRestrict_surjective
   set U₁ : Subgroup ψ.range := E.subgroupOf ψ.range with hU₁
@@ -127,17 +127,6 @@ theorem pRank_top_subgroupOf_le (L A : Subgroup W) :
   rw [h1, h2]
   exact h3
 
-theorem isPSolvable_image_subgroupOf {A : Subgroup W} (L : Subgroup W) (hA : IsPSolvable 3 ↥A) :
-    IsPSolvable 3 ↥((A.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L))) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : IsPSolvable 3 ↥(A ⊓ L) :=
-    Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le hA inf_le_left
-  have h2 : IsPSolvable 3 ↥((A ⊓ L).subgroupOf L) :=
-    Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
-      (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).symm h1
-  rw [← Subgroup.inf_subgroupOf_right]
-  exact Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_map _ h2
-
 theorem coverOne_solv (L A : Subgroup W) (h2 : Open.pRank 3 A ≤ 2)
     (hs : Open.pRank 3 A = 2 → IsPSolvable 3 ↥A) :
     SolvFree ((A.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L))) := by
@@ -156,7 +145,7 @@ theorem coverOne_solv (L A : Subgroup W) (h2 : Open.pRank 3 A ≤ 2)
   have hsolv : IsPSolvable 3 ↥A := hs (le_antisymm h2 hr2)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le
-    (isPSolvable_image_subgroupOf L hsolv) hVC
+    (Tits.S3AmalgamBound.isPSolvable_map_subgroupOf L hsolv) hVC
 
 omit [Finite W] in
 theorem card_ker_image_dvd (L A : Subgroup W) :

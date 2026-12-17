@@ -131,8 +131,8 @@ theorem y_act (hc : P23Cfg n Y R S t K' W u e g)
   have hσΦ : ∀ L ∈ TwinDisc.secFam (Om R) e,
       L.map σy.toMonoidHom ∈ TwinDisc.secFam (Om R) e :=
     fun L hL => secAut_preserves hc ⟨y, hyC⟩ hL
-  have hA := secImg_mem_secFam (twins_tq hc).1
-  have hA' := secImg_mem_secFam (twins_tq hc).2
+  have hA := secImg_mem_secFam (p23_twin_tq hc).1
+  have hA' := secImg_mem_secFam (p23_twin_tq hc).2
   have hE := (t_e_mem_rLayer hc).1
   have hσt : σy (tbar hc) = tbar hc := by
     have hyt' : y * t * y⁻¹ = t := by rw [hyt]; group
@@ -241,8 +241,8 @@ theorem label_conj_g (hc : P23Cfg n Y R S t K' W u e g)
   have hNe := normalizer_le_centralizer_e hd
   have hR₁e : R₁ ≤ Subgroup.centralizer ({e} : Set Y) := hRD.2.trans hNe
   have hR₁'e : R₁' ≤ Subgroup.centralizer ({e} : Set Y) := hR'D.2.trans hNe
-  have hKtq := (twins_tq hc).1
-  have hK'tq := (twins_tq hc).2
+  have hKtq := (p23_twin_tq hc).1
+  have hK'tq := (p23_twin_tq hc).2
   have hgN : g ∈ Subgroup.normalizer (W : Set Y) := by
     have : (⨆ X ∈ DSet (Om R) W, X) ≤ Subgroup.normalizer (W : Set Y) :=
       iSup₂_le fun X hX => hX.2

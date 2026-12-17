@@ -220,3 +220,31 @@ theorem aschbacherSixSixStmt :
 end S14
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.Setting
+open Subgroup
+open CFSG.RankThree.OrthogonalInvolutions
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+end CFSG.LargeExtraspecial.Setting
+
+namespace CFSG.LargeExtraspecial.Setting
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+end CFSG.LargeExtraspecial.Setting
+
+namespace CFSG.LargeExtraspecial.AS35QCo
+open Subgroup
+open CFSG.RankThree.OrthogonalInvolutions
+variable {G : Type} [Group G] [Finite G] (S : Setting G)
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.typeA_of_mem_DbarAsc_ZM (hS : S.SixHyp) {a : S.O} (ha : a ∈ S.DbarAsc) :
+    IsTypeA S.q (a : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
+  obtain ⟨t, ht, htM, rfl⟩ := ha
+  exact (S.fiveOne_two hS.sixFour hS.weak ht htM).1
+
+end CFSG.LargeExtraspecial.AS35QCo

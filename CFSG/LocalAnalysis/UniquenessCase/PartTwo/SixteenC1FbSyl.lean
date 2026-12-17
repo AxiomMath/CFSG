@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbKit
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -20,14 +22,6 @@ private theorem s16c1_card_ne_zero {X : Type*} [Group X] [Finite X] (H : Subgrou
     Nat.card H ≠ 0 :=
   Nat.card_ne_zero.mpr ⟨Nonempty.intro (1 : ↥H), inferInstance⟩
 
-private theorem s16c1_relIndex_map_dvd {G₁ G₂ : Type*} [Group G₁] [Group G₂] (φ : G₁ →* G₂)
-    (H K : Subgroup G₁) : (H.map φ).relIndex (K.map φ) ∣ H.relIndex K := by
-  have hK : K.map φ = (φ.comp K.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hK, ← Subgroup.index_comap]
-  exact Subgroup.index_dvd_of_le fun k hk =>
-    Subgroup.mem_comap.mpr (Subgroup.mem_map.mpr ⟨k, hk, rfl⟩)
-
 theorem s16c1_Mbar_le_normalizer_lBar {D : Data G} {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) (hCT : OmegaCentTriv (lBar V₀ V hV L)) :
     Mbar D.M V₀ V hV ≤ normalizer (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))) := by
@@ -46,23 +40,6 @@ theorem s16c1_Mbar_le_normalizer_lBar {D : Data G} {V₀ V L : Subgroup G}
     (Subgroup.map_eq_bot_iff_of_injective (lBar V₀ V hV L)
       (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective).1 hLg
   exact hS.ne_bot hbot
-
-omit [Finite G] in
-theorem s16c1_barSub_sylow {M T V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
-    (hM : M ≤ stabTil V₀ V) (hT : IsSylowIn 2 T M) :
-    IsSylowIn 2 (barSub V₀ V hV T) (barSub V₀ V hV M) := by
-  let S := stabTil V₀ V
-  let F : ↥S →* MulAut (Vtil V₀ V hV) := actTil V₀ V hV
-  have hT'p : IsPGroup 2 (T.subgroupOf S) := hT.isPGroup.comap_subtype
-  refine ⟨barSub_mono V₀ V hV hT.le, ?_, ?_⟩
-  · show IsPGroup 2 ((T.subgroupOf S).map F)
-    exact hT'p.map F
-  · change ¬ 2 ∣ ((T.subgroupOf S).map F).relIndex ((M.subgroupOf S).map F)
-    intro hdvd
-    have hdvd' : 2 ∣ (T.subgroupOf S).relIndex (M.subgroupOf S) :=
-      hdvd.trans (s16c1_relIndex_map_dvd F (T.subgroupOf S) (M.subgroupOf S))
-    rw [Subgroup.relIndex_subgroupOf hM] at hdvd'
-    exact hT.not_dvd_relIndex hdvd'
 
 theorem s16c1_sylow_lBar {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Sect16 D V₀ V L hV) (hCT : OmegaCentTriv (lBar V₀ V hV L)) :
@@ -186,7 +163,7 @@ theorem s16c1_sylow_preBarSub {M T V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     rw [hn, Nat.factorization_pow_self Nat.prime_two]
   have hcardP₀fact : (Nat.card P₀).factorization 2 = (Nat.card C).factorization 2 + n := by
     rw [hcardP₀, Nat.factorization_mul (s16c1_card_ne_zero C) (s16c1_card_ne_zero Q),
-      Finsupp.add_apply, hqfact]
+      add_apply, hqfact]
   have hcardY' : Nat.card Y = 2 ^ ((Nat.card C).factorization 2 + n) := by
     rw [hcardY, hcardTC, hn, ← pow_add]
   have hcardYeq : Nat.card Y = 2 ^ (Nat.card P₀).factorization 2 := by

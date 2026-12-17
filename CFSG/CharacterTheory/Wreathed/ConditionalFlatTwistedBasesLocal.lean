@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerFamilies
 public import CFSG.CharacterTheory.Wreathed.FullDefectBlockLabels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,11 +40,6 @@ theorem centralizer_zpowers_le_involutionCentralizer {u : G}
     (hxu : wreathModelHom S e (Original.x (2 ^ n)) ∈ Subgroup.zpowers u) :
     Subgroup.centralizer (Subgroup.zpowers u : Set G) ≤ involutionCentralizer n S e :=
   Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxu)
-
-omit [Group G] in
-theorem centralizer_zpowers_eq_singleton [Group G] (u : G) :
-    Subgroup.centralizer (Subgroup.zpowers u : Set G) = Subgroup.centralizer {u} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem closure_half_eq (hn : 2 ≤ n) :
     Subgroup.closure {wreathModelHom S e (Original.s (2 ^ n)) ^ (2 ^ n / 2),
@@ -212,7 +208,7 @@ theorem flat_local_block (hnonab : ∃ a b : G, a * b ≠ b * a) (hn : 2 ≤ n)
     exact extend_of_mem (hle c.2)
   obtain ⟨-, -, -, -, hcyclic⟩ := hmain
   obtain ⟨-, hlocal⟩ := hcyclic (Subgroup.zpowers u) hu hQ1 inferInstance
-  refine ⟨centralizer_zpowers_eq_singleton u, fun localBasis => ⟨?_, ?_⟩⟩
+  refine ⟨centralizer_zpowers' u, fun localBasis => ⟨?_, ?_⟩⟩
   · exact CompatibleFamily.exists_linear_label localBasis (lam.comp (Subgroup.inclusion hle))
   · intro ℓ principal hℓ hprincipal
     have hℓψ : ∀ c, (localBasis.representation ℓ).character c = ψ (Subgroup.zpowers u) c := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -33,7 +35,7 @@ theorem ccompOK_j3A (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridg
   have : Finite ↥(closure (Set.range j3tD)) :=
     Nat.finite_of_card_ne_zero (by rw [j3t_derived.2]; norm_num)
   have hnab : ∃ a b : ↥(closure (Set.range j3tD)), a * b ≠ b * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
+    Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [j3t_derived.2]; norm_num)
   have hsh : ShapeRkAt 3 CTypeThree (fun _ _ => True) y := by
     refine shapeRkAt_of_subgroup_data Nat.prime_three ctypeThree_of_equiv
@@ -79,10 +81,10 @@ theorem ccompOK_j3P (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridg
     rcases hc with rfl | rfl
     · refine ccompOK_j3A hb y ?_
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq (j3tReps_spec (c := 0) (by norm_num)).2 he
+      exact centralizer_pow_eq_of_pow_three (j3tReps_spec (c := 0) (by norm_num)).2 he
     · refine ccompOK_j3B y ?_
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq (j3tReps_spec (c := 1) (by norm_num)).2 he
+      exact centralizer_pow_eq_of_pow_three (j3tReps_spec (c := 1) (by norm_num)).2 he
   have hconj := CCompOK.of_mulEquiv Nat.prime_three (MulAut.conj K₀) hok
   have hk' : (MulAut.conj K₀) y = k := by
     rw [MulAut.conj_apply]
@@ -105,7 +107,7 @@ theorem crow_J3_three
   have : IsSimpleGroup ↥j3P := @MulEquiv.isSimpleGroup _ _ _ _ inferInstance e.symm
   have hc' : Nat.card ↥j3P = 50232960 := (Nat.card_congr e.toEquiv).symm.trans hc
   exact crow_of_model hOut (e.symm.trans (hbr .J3).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc']; norm_num))
+    (Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc']; norm_num))
     (ccompOK_j3P hb)
 
 end CFSG.HardMathSupport.Dickson.I271.Chev2J3

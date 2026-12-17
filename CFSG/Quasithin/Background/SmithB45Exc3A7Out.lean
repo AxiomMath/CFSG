@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.LocalDet
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Out2
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,7 +18,7 @@ open Equiv Equiv.Perm CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Setup.F
 
 theorem cycleType_taus : tau1.cycleType = {2} ∧ tau2.cycleType = {2, 2, 2} := by
   have hsw : ∀ a b : Fin 7, a ≠ b → (swap a b).cycleType = {2} := fun a b hab => by
-    rw [(isCycle_swap hab).cycleType, card_support_swap hab]
+    rw [(isCycle_swap hab).cycleType, card_supportFinset_swap hab]
   have hd1 : Disjoint (swap (0 : Fin 7) 3) (swap 1 4) := by
     intro x
     revert x
@@ -57,8 +58,8 @@ theorem odd_invol_conj (σ : Perm (Fin 7)) (h2 : σ * σ = 1) (hs : sign σ = -1
     rw [hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hk3 : k ≤ 3 := by
     have h1 := sum_cycleType σ
-    have h2' : σ.support.card ≤ 7 := by
-      have := Finset.card_le_univ σ.support
+    have h2' : σ.supportFinset.card ≤ 7 := by
+      have := Finset.card_le_univ σ.supportFinset
       simpa using this
     omega
   have hsign := sign_of_cycleType σ
@@ -109,36 +110,6 @@ theorem xy_eval : ∀ i j : Fin 3,
     ((x3 : Perm (Fin 7)) ^ i.val * (y3 : Perm (Fin 7)) ^ j.val) 3 = ⟨3 + j.val, by omega⟩ := by
   decide
 
-theorem closure_pair_facts {G : Type*} [Group G] {a b : G} (hab : a * b = b * a) {n : ℕ}
-    (ha : a ^ n = 1) (hb : b ^ n = 1) :
-    (∀ x ∈ Subgroup.closure ({a, b} : Set G), ∀ y ∈ Subgroup.closure ({a, b} : Set G),
-      x * y = y * x) ∧ ∀ x ∈ Subgroup.closure ({a, b} : Set G), x ^ n = 1 := by
-  have hc : ∀ x ∈ ({a, b} : Set G), ∀ y ∈ ({a, b} : Set G), x * y = y * x := by
-    rintro x (rfl | rfl) y (rfl | rfl)
-    · rfl
-    · exact hab
-    · exact hab.symm
-    · rfl
-  have h1 : Subgroup.closure ({a, b} : Set G) ≤ Subgroup.centralizer ({a, b} : Set G) :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      hc y hy x hx
-  have h2 : Subgroup.closure ({a, b} : Set G) ≤
-      Subgroup.centralizer (Subgroup.closure ({a, b} : Set G) : Set G) :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      (Subgroup.mem_centralizer_iff.mp (h1 hy) x hx).symm
-  have hcomm : ∀ x ∈ Subgroup.closure ({a, b} : Set G), ∀ y ∈ Subgroup.closure ({a, b} : Set G),
-      x * y = y * x :=
-    fun x hx y hy => Subgroup.mem_centralizer_iff.mp (h2 hy) x hx
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ha
-    · exact hb
-  | one => exact one_pow n
-  | mul x y hx hy ihx ihy => rw [Commute.mul_pow (hcomm x hx y hy) n, ihx, ihy, one_mul]
-  | inv x _ ih => rw [inv_pow, ih, inv_one]
-
 theorem exists_sylowQ : ∃ Q : Sylow 3 (alternatingGroup (Fin 7)),
     (Q : Subgroup (alternatingGroup (Fin 7))) = Subgroup.closure {x3, y3} ∧
       CFSG.Open.IsElemAbelian 3 (Q : Subgroup (alternatingGroup (Fin 7))) := by
@@ -148,7 +119,7 @@ theorem exists_sylowQ : ∃ Q : Sylow 3 (alternatingGroup (Fin 7)),
   have hx3' : x3 ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hx3)
   have hy3' : y3 ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hy3)
   have hxy' : x3 * y3 = y3 * x3 := Subtype.ext hxy
-  obtain ⟨hcomm, hpow⟩ := closure_pair_facts hxy' hx3' hy3'
+  obtain ⟨hcomm, hpow⟩ := closure_pair_comm_and_pow_eq_one hxy' hx3' hy3'
   set C := Subgroup.closure ({x3, y3} : Set (alternatingGroup (Fin 7))) with hC
   have hCp : IsPGroup 3 C := fun g => ⟨1, Subtype.ext (by
     rw [pow_one, Subgroup.coe_pow]
@@ -157,7 +128,7 @@ theorem exists_sylowQ : ∃ Q : Sylow 3 (alternatingGroup (Fin 7)),
   have hQ9 : Nat.card (Q : Subgroup (alternatingGroup (Fin 7))) = 9 := by
     rw [Sylow.card_eq_multiplicity, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin, show Nat.factorial 7 / 2 = 3 ^ 2 * 280 from rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -27,12 +31,7 @@ theorem le_normalizer_centralizerResidual [Finite X] :
   have : (perfectResidual ↥(L ⊓ centralizer {g})).Characteristic :=
     perfect_residual_characterization.2.1
   exact le_normalizer.trans
-    (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _)
-
-theorem relIndex_mul_card {Y : Type*} [Group Y] {A B : Subgroup Y} (hBA : B ≤ A) :
-    B.relIndex A * Nat.card B = Nat.card A := by
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBA).toEquiv, mul_comm]
-  exact (B.subgroupOf A).card_mul_index
+    (normalizer_le_normalizer_map_characteristic _ _)
 
 theorem perfectResidual_map_mono {Y : Type*} [Group Y] [Finite Y] {M H : Subgroup Y}
     (hMH : M ≤ H) : (perfectResidual ↥M).map M.subtype ≤ (perfectResidual ↥H).map H.subtype := by
@@ -43,13 +42,6 @@ theorem perfectResidual_map_mono {Y : Type*} [Group Y] [Finite Y] {M H : Subgrou
     exact h2 _
   have h4 := Subgroup.map_mono (f := H.subtype) h3
   rwa [Subgroup.map_map, Subgroup.subtype_comp_inclusion] at h4
-
-theorem isPerfect_perfectResidual_map {Y : Type*} [Group Y] [Finite Y] (C : Subgroup Y) :
-    Group.IsPerfect ↥((perfectResidual ↥C).map C.subtype) := by
-  have : Group.IsPerfect ↥(perfectResidual ↥C) := perfect_residual_characterization.2.2.1
-  exact Group.IsPerfect.ofSurjective
-    (f := (equivMapOfInjective (perfectResidual ↥C) C.subtype C.subtype_injective).toMonoidHom)
-    (MulEquiv.surjective _)
 
 theorem le_perfectResidual_map {Y : Type*} [Group Y] [Finite Y] {P C : Subgroup Y} (hPC : P ≤ C)
     (hP : Group.IsPerfect ↥P) : P ≤ (perfectResidual ↥C).map C.subtype := by
@@ -62,7 +54,7 @@ theorem le_perfectResidual_map {Y : Type*} [Group Y] [Finite Y] {P C : Subgroup 
 theorem le_normalizer_perfectResidual_map {Y : Type*} [Group Y] [Finite Y] (C : Subgroup Y) :
     C ≤ normalizer (((perfectResidual ↥C).map C.subtype : Subgroup Y) : Set Y) := by
   have : (perfectResidual ↥C).Characteristic := perfect_residual_characterization.2.1
-  exact le_normalizer.trans (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _)
+  exact le_normalizer.trans (normalizer_le_normalizer_map_characteristic _ _)
 
 variable [Finite X]
 
@@ -79,7 +71,7 @@ theorem range_facts (hg : g ∈ normalizer (L : Set X))
   let e : ↥(barMap L (centralizerResidual_le_left (g := g))).range ≃* ↥(perfectResidual ↥A) :=
     (MulEquiv.subgroupCongr hrange).trans
       (equivMapOfInjective (perfectResidual ↥A) A.subtype A.subtype_injective).symm
-  have := isSimpleGroup_of_lieModel_psl2 hP
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hP
   refine ⟨e.isSimpleGroup, ?_, ⟨e⟩⟩
   rw [Nat.card_congr e.toEquiv]
   exact even_card_of_lieModel_psl2 hp2 hP
@@ -160,12 +152,12 @@ theorem pPrimeCore_centralizer (hg : g ∈ normalizer (L : Set X))
   have hcardB : Nat.card B = Nat.card (perfectResidual ↥A) :=
     Subgroup.card_map_of_injective A.subtype_injective
   have hrel : B.relIndex A = 2 := by
-    have h1 := relIndex_mul_card hBA
+    have h1 := FeitThompson.relIndex_mul_natCard hBA
     rw [← hPA, hcardB] at h1
     have hpos : 0 < Nat.card (perfectResidual ↥A) := Nat.card_pos
     nlinarith
   have hsimp : IsSimpleGroup ↥B := by
-    have := isSimpleGroup_of_lieModel_psl2 hP
+    have := Blueprint.LieModel.isSimpleGroup_psl_two hP
     exact (equivMapOfInjective (perfectResidual ↥A) A.subtype
       A.subtype_injective).symm.isSimpleGroup
   have heven : Even (Nat.card B) := by
@@ -205,7 +197,7 @@ theorem factorization_card_centralizerResidual (hg : g ∈ normalizer (L : Set X
     rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
     exact φ.ker.card_eq_card_quotient_mul_card_subgroup
   rw [h1, ← Nat.card_congr e.toEquiv, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+    add_apply, Nat.factorization_eq_zero_of_not_dvd
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp (coprime_card_ker_barMap _)), add_zero]
 
 theorem isSylowOf_inf_centralizerResidual {D : Subgroup X} (hD : IsSylowOf 2 D L)
@@ -227,14 +219,14 @@ theorem relIndex_inf_centralizerResidual (hg : g ∈ normalizer (L : Set X))
   have hS := isSylowOf_inf_centralizerResidual hD hDg
   have hA : (Nat.card ↥(fixedPoints (barAction L ⟨g, hg⟩))).factorization 2 =
       (Nat.card ↥(perfectResidual ↥(fixedPoints (barAction L ⟨g, hg⟩)))).factorization 2 + 1 := by
-    rw [← hPA, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hPA, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two, add_comm]
   have hL : (Nat.card L).factorization 2 = (Nat.card (Bar L)).factorization 2 := by
     rw [(pPrimeCore 2 ↥L).card_eq_card_quotient_mul_card_subgroup,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card), add_zero]
-  have h1 := relIndex_mul_card (inf_le_left : D ⊓ centralizerResidual L g ≤ D)
+  have h1 := FeitThompson.relIndex_mul_natCard (inf_le_left : D ⊓ centralizerResidual L g ≤ D)
   rw [hS.card_eq, hD.card_eq, hK, hL, ← hA2, hA, pow_succ] at h1
   exact Nat.eq_of_mul_eq_mul_right (pow_pos two_pos _) (h1.trans (mul_comm _ _))
 

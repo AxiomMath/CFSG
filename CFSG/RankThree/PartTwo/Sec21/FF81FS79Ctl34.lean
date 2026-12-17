@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79CtlStmt
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79QuoK
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79SZ
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 
@@ -55,31 +58,11 @@ theorem K_comm_b (h : FS79Hyp b t b₁ b₂ J) {k : H}
     omega
   have h1 : k * b * k⁻¹ = b := by
     refine conj_eq_of_coprime_normal (X := Nor (Subgroup.zpowers b))
-      (Q := Opp 3 (Nor (Subgroup.zpowers b))) (fun g hg q hq => L14.Opp_conj_mem hg hq)
+      (Q := Opp 3 (Nor (Subgroup.zpowers b))) (fun g hg q hq => FF79.m42_Opp_conj_mem hg hq)
       (L14.Opp_coprime 3 _) (mem_Nor_self b) hb3 hb1 hk ?_
     exact (Subgroup.mem_normalizer_iff.mp hkN b).mp (Subgroup.mem_zpowers b)
   calc k * b = (k * b * k⁻¹) * k := by group
     _ = b * k := by rw [h1]
-
-omit [Finite H] in
-theorem comm_of_conj_eq' {g x : H} (h : g * x * g⁻¹ = x) : g * x = x * g := by
-  calc g * x = (g * x * g⁻¹) * g := by group
-    _ = x * g := by rw [h]
-
-omit [Finite H] in
-theorem conj_commute_of_commute' {g j x : H} (hg : g * x = x * g) (hj : j * x = x * j) :
-    (g * j * g⁻¹) * x = x * (g * j * g⁻¹) := by
-  have h1 : g⁻¹ * x = x * g⁻¹ := by
-    calc g⁻¹ * x = g⁻¹ * (x * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * x) * g⁻¹ := by rw [hg]
-      _ = x * g⁻¹ := by group
-  calc (g * j * g⁻¹) * x = g * j * (g⁻¹ * x) := by group
-    _ = g * j * (x * g⁻¹) := by rw [h1]
-    _ = g * (j * x) * g⁻¹ := by group
-    _ = g * (x * j) * g⁻¹ := by rw [hj]
-    _ = (g * x) * j * g⁻¹ := by group
-    _ = (x * g) * j * g⁻¹ := by rw [hg]
-    _ = x * (g * j * g⁻¹) := by group
 
 omit [Finite H] in
 theorem nor_normalizes_cen {β g x : H} (hg : g ∈ Nor (Subgroup.zpowers β)) (hx : x ∈ Cen β) :
@@ -264,8 +247,8 @@ theorem isPGroup_E :
   have hb3 : b ^ 3 = 1 := by
     rw [← h.ord_b]
     exact pow_orderOf_eq_one b
-  refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_three hb3)
-    (isPGroup_zpowers_of_pow_three (F.beta_pow_three h)) ?_
+  refine IsPGroup.to_sup_of_normal_left' (CFSG.isPGroup_three_zpowers hb3)
+    (CFSG.isPGroup_three_zpowers (F.beta_pow_three h)) ?_
   rw [Subgroup.zpowers_le]
   exact mem_Nor_zpowers_of_comm (F.beta_comm_b h)
 
@@ -292,7 +275,7 @@ theorem weak_E {h' : H}
       rw [conj_pow, hb3]
       group
     exact IsPGroup.to_sup_of_normal_left' (F.isPGroup_E h)
-      (isPGroup_zpowers_of_pow_three hb3') hle
+      (CFSG.isPGroup_three_zpowers hb3') hle
   have hbS : b ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers (b * w) ⊔
       Subgroup.zpowers (h' * b * h'⁻¹) :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers b))
@@ -466,7 +449,7 @@ theorem struct_b : ∃ W : Subgroup H,
     have hN : κ ∈ Nor (Subgroup.zpowers (b * w)) := mem_Nor_zpowers_of_comm hκβ
     exact ⟨hN, Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨L14.Opp_le 3 _ hκ, hN⟩⟩
   · intro g hg x hx
-    exact ⟨g * x * g⁻¹, L14.Opp_conj_mem (F.Nor_E_le_Nor h hg.2) hx, 1, Subgroup.one_mem _,
+    exact ⟨g * x * g⁻¹, FF79.m42_Opp_conj_mem (F.Nor_E_le_Nor h hg.2) hx, 1, Subgroup.one_mem _,
       (mul_one _).symm⟩
   · intro g hg
     obtain ⟨κ, hκ, y, hy, s, hs, z, hz, rfl⟩ := F.decomp h hg
@@ -625,7 +608,7 @@ theorem decomp_c {g : H}
     calc b * w = n₁⁻¹ * (n₁ * (b * w) * n₁⁻¹) * n₁ := by group
       _ = 1 := by rw [h1]; group
   have hqβ : q * (b * w) * q⁻¹ = b * w := by
-    rcases eq_or_inv_of_mem_zpowers_of_pow_three (F.beta_pow_three h) (F.beta_ne_one h) hu_mem
+    rcases zpowers_three_cases (F.beta_pow_three h) (F.beta_ne_one h) hu_mem
       hu1 with h1 | h1
     · rw [h1] at hqu_eq
       exact hqu_eq
@@ -633,7 +616,7 @@ theorem decomp_c {g : H}
       calc q * (b * w) * q⁻¹ = (q * (b * w)⁻¹ * q⁻¹)⁻¹ := by group
         _ = ((b * w)⁻¹)⁻¹ := by rw [hqu_eq]
         _ = b * w := inv_inv _
-  exact ⟨q, hq, Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq' hqβ), n₁,
+  exact ⟨q, hq, Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' hqβ), n₁,
     ⟨hn₁, hn₁N⟩, hgqn⟩
 
 theorem struct_c : ∃ Wc : Subgroup H,
@@ -710,7 +693,7 @@ theorem no2 {R : Subgroup H} (hRΓ : R ≤ Nor (Subgroup.zpowers (b * w)))
     have hxR₀ : x ∈ R ⊓ Cen (b * w) := hOR hx
     have hxR : g * x * g⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hg.1 x).mp hxR₀.1
     have hxC : g * x * g⁻¹ ∈ Cen (b * w) :=
-      Subgroup.mem_centralizer_singleton_iff.mpr (conj_commute_of_commute'
+      Subgroup.mem_centralizer_singleton_iff.mpr (conj_mul_comm
         (Subgroup.mem_centralizer_singleton_iff.mp hg.2)
         (Subgroup.mem_centralizer_singleton_iff.mp hxR₀.2))
     exact conj_mem_complement hZc hZ3 hOR hOdec hOc hx ⟨hxR, hxC⟩
@@ -744,7 +727,7 @@ theorem no2 {R : Subgroup H} (hRΓ : R ≤ Nor (Subgroup.zpowers (b * w)))
     rw [hx, mul_one]
     exact hz
   by_contra hRZ
-  obtain ⟨r, hrR, hrZ⟩ := IsConcreteLE.not_le_iff_exists.mp hRZ
+  obtain ⟨r, hrR, hrZ⟩ := not_le_iff_exists_mem_notMem.mp hRZ
   have hmin : ∀ k : ℕ, ∀ r ∈ R, r ∉ Subgroup.zpowers (b * w) →
       r ^ (2 ^ k) ∈ Subgroup.zpowers (b * w) →
       ∃ r' ∈ R, r' ∉ Subgroup.zpowers (b * w) ∧ r' * r' ∈ Subgroup.zpowers (b * w) := by
@@ -773,8 +756,8 @@ theorem no2 {R : Subgroup H} (hRΓ : R ≤ Nor (Subgroup.zpowers (b * w)))
       apply hβ1
       calc b * w = r'⁻¹ * (r' * (b * w) * r'⁻¹) * r' := by group
         _ = 1 := by rw [h1]; group
-    rcases eq_or_inv_of_mem_zpowers_of_pow_three hβ3 hβ1 hmem hne with h1 | h1
-    · exact absurd (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq' h1)) hr'C
+    rcases zpowers_three_cases hβ3 hβ1 hmem hne with h1 | h1
+    · exact absurd (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' h1)) hr'C
     · exact h1
   obtain ⟨a, ha⟩ := Subgroup.mem_zpowers_iff.mp hr'2
   have hr'sq : r' * r' = 1 := by
@@ -810,7 +793,7 @@ theorem no2 {R : Subgroup H} (hRΓ : R ≤ Nor (Subgroup.zpowers (b * w)))
       _ = (b * (b * w) * b⁻¹)⁻¹ := by group
       _ = (b * w)⁻¹ := by rw [hbβ]
   have hxr'C : (b * r' * b⁻¹) * r' ∈ Cen (b * w) := by
-    refine Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq' ?_)
+    refine Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' ?_)
     calc (b * r' * b⁻¹ * r') * (b * w) * (b * r' * b⁻¹ * r')⁻¹
         = (b * r' * b⁻¹) * (r' * (b * w) * r'⁻¹) * (b * r' * b⁻¹)⁻¹ := by group
       _ = (b * r' * b⁻¹) * (b * w)⁻¹ * (b * r' * b⁻¹)⁻¹ := by rw [hr'β]
@@ -976,8 +959,8 @@ theorem ctlEq (hR1K : KF_FS79Prop2OneK) (hK : KCore.KGroupNonab InCatalog H) :
       apply hβ1
       calc b * w = o⁻¹ * (o * (b * w) * o⁻¹) * o := by group
         _ = 1 := by rw [h1]; group
-    rcases eq_or_inv_of_mem_zpowers_of_pow_three hβ3 hβ1 hmem hne with h1 | h1
-    · exact comm_of_conj_eq' h1
+    rcases zpowers_three_cases hβ3 hβ1 hmem hne with h1 | h1
+    · exact comm_of_conj' h1
     · exfalso
       obtain ⟨m, hm6, hm⟩ := hO6 o ho
       obtain ⟨q, hq⟩ : Odd m :=

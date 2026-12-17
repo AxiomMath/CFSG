@@ -300,11 +300,11 @@ theorem eq_scalar_of_mulVec_eq_smul_of_hyperbolicPair (h : UnitaryFieldData 2 m 
     apply LinearMap.ext_on_range (v := ![e, f, v]) hspan
     intro i
     fin_cases i
-    · simpa [Matrix.toLin'_apply] using hBe'
-    · simpa [Matrix.toLin'_apply] using hBf'
-    · simpa [Matrix.toLin'_apply] using hBv'
+    · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hBe'
+    · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hBf'
+    · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hBv'
   have hscalar : Matrix.toLin' (Matrix.scalar (Fin 3) c) = c • LinearMap.id := by
-    rw [← LinearMap.toMatrix'_algebraMap (n := Fin 3) c, Matrix.toLin'_toMatrix',
+    rw [← LinearMap.toMatrix'_algebraMap (n := Fin 3) c, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
       Module.algebraMap_end_eq_smul_id]
   exact Matrix.toLin'.injective (hlin.trans hscalar.symm)
 

@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -68,14 +70,6 @@ theorem map_mul_ringAut (σ : K ≃+* K) (X Y : Matrix (Fin n) (Fin n) K) :
     (X * Y).map σ = X.map σ * Y.map σ :=
   Matrix.map_mul (f := (σ : K →+* K))
 
-theorem map_smul_ringAut (σ : K ≃+* K) (a : K) (X : Matrix (Fin n) (Fin n) K) :
-    (a • X).map σ = σ a • X.map σ := by
-  ext i j
-  simp
-
-theorem map_one_ringAut (σ : K ≃+* K) : (1 : Matrix (Fin n) (Fin n) K).map σ = 1 :=
-  Matrix.map_one _ (map_zero σ) (map_one σ)
-
 theorem exists_mul_map_eq_scalar_mul_of_orderOf_eq_three [Finite K] (hn : 1 ≤ n)
     {σ : K ≃+* K} (hσ : orderOf σ = 3) (A : GL (Fin n) K) {c : Kˣ}
     (hc : GeneralLinearGroup.scalar (Fin n) c = A * GeneralLinearGroup.map (σ : K →+* K) A *
@@ -101,7 +95,7 @@ theorem exists_mul_map_eq_scalar_mul_of_orderOf_eq_three [Finite K] (hn : 1 ≤ 
     have h1 : (M * M.map σ * M.map ⇑(σ * σ)).map σ = M.map σ * M.map ⇑(σ * σ) * M := by
       rw [map_mul_ringAut, map_mul_ringAut, map_map_ringAut σ σ, map_map_ringAut σ (σ * σ),
         ← mul_assoc σ σ σ, hσσσ, hone]
-    rw [hN, map_smul_ringAut, map_one_ringAut] at h1
+    rw [hN, map_smul_ringAut, one_map] at h1
     have h2 : M * (σ (c : K) • (1 : Matrix (Fin n) (Fin n) K)) = (c : K) • M := by
       rw [h1, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hN, Matrix.smul_mul, Matrix.one_mul]
     rw [Matrix.mul_smul, Matrix.mul_one] at h2
@@ -135,7 +129,7 @@ theorem exists_mul_map_eq_scalar_mul_of_orderOf_eq_three [Finite K] (hn : 1 ≤ 
     change A' * (A' * (A' * (1 : Matrix (Fin n) (Fin n) K).map σ).map σ).map σ = 1
     have key : A' * (A' * (A' * (1 : Matrix (Fin n) (Fin n) K).map σ).map σ).map σ =
         (d⁻¹ * (σ d⁻¹ * σ (σ d⁻¹))) • (M * (M.map σ * M.map ⇑(σ * σ))) := by
-      rw [map_one_ringAut, Matrix.mul_one, map_mul_ringAut, hA', map_smul_ringAut,
+      rw [one_map, Matrix.mul_one, map_mul_ringAut, hA', map_smul_ringAut,
         map_smul_ringAut, map_map_ringAut σ σ M]
       simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_assoc]
       congr 1

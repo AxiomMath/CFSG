@@ -3,6 +3,10 @@ module
 public import CFSG.GF2Type.Smith1979W3.Cert690.Check
 public import CFSG.GF2Type.Smith1979W3.Cert690.Dict
 public import CFSG.GF2Type.Smith1979W3.Cert690.Q0
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,10 +23,6 @@ theorem packVec_lt : ∀ v : V₀, packVec v < 64 := by decide +kernel
 
 theorem vec_packVec : ∀ v : V₀, Code.vec (packVec v) = v := by decide +kernel
 
-theorem vec_zero : Code.vec 0 = 0 := by
-  funext i
-  simp [Code.vec, Code.bitZ]
-
 theorem packVec_testBit : ∀ (v : V₀) (i : Fin 6), (packVec v).testBit i.val = (v i == 1) := by
   decide +kernel
 
@@ -31,10 +31,10 @@ theorem packVec_testBit' (v : V₀) (i : ℕ) (hi : i < 6) :
   packVec_testBit v ⟨i, hi⟩
 
 theorem packVec_vec {m : ℕ} (hm : m < 64) : packVec (Code.vec m) = m :=
-  vec_injective_of_lt (packVec_lt _) hm (vec_packVec (Code.vec m))
+  LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (packVec_lt _) hm (vec_packVec (Code.vec m))
 
 theorem packVec_zero : packVec (0 : V₀) = 0 := by
-  have h : (0 : V₀) = Code.vec 0 := (vec_zero).symm
+  have h : (0 : V₀) = Code.vec 0 := (LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero).symm
   rw [h, packVec_vec (by norm_num)]
 
 theorem packVec_injective : Function.Injective packVec := by
@@ -43,23 +43,19 @@ theorem packVec_injective : Function.Injective packVec := by
   rwa [vec_packVec u, vec_packVec v] at h'
 
 theorem zmod2_val_eq_ite (z : ZMod 2) : z.val = if z == 1 then 1 else 0 := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases z with h | h
+  rcases zmod2_cases z with h | h
   · rw [h]; simp
   · rw [h, ZMod.val_one]; simp
 
-theorem zmod2_val_add (a b : ZMod 2) : (a + b).val = a.val ^^^ b.val := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with h | h <;> rw [h] <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases b with h' | h' <;> rw [h'] <;> decide
-
 theorem zmod2_eq_one_add (a b : ZMod 2) :
     (a + b == 1) = ((a == 1) ^^ (b == 1)) := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with h | h <;> rw [h] <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases b with h' | h' <;> rw [h'] <;> decide
+  rcases zmod2_cases a with h | h <;> rw [h] <;>
+    rcases zmod2_cases b with h' | h' <;> rw [h'] <;> decide
 
 theorem zmod2_eq_one_mul (a b : ZMod 2) :
     (a * b == 1) = ((a == 1) && (b == 1)) := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with h | h <;> rw [h] <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases b with h' | h' <;> rw [h'] <;> decide
+  rcases zmod2_cases a with h | h <;> rw [h] <;>
+    rcases zmod2_cases b with h' | h' <;> rw [h'] <;> decide
 
 theorem testBit_zero_add_two_mul (a p : ℕ) (ha : a < 2) :
     (a + 2 * p).testBit 0 = (a == 1) := by
@@ -96,7 +92,7 @@ theorem dec_enc (x : Q0) : dec (enc x) = x := by
     have h1 : (Code.bitZ (enc x) 0).val = x.a.val := by
       unfold Code.bitZ
       rw [enc_eq]
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases x.a with h | h
+      rcases zmod2_cases x.a with h | h
       · rw [h, ZMod.val_zero]
         rw [testBit_zero_add_two_mul 0 (packVec x.v) (by norm_num)]
         simp
@@ -172,7 +168,7 @@ theorem qmulN_enc (x y : Q0) : qmulN (enc x) (enc y) = enc (x * y) := by
     rw [b0n_packVec, zmod2_val_eq_ite]
   have hxor : x.a.val ^^^ y.a.val ^^^ (beta0 x.v y.v).val =
       (x.a + y.a + beta0 x.v y.v).val := by
-    rw [zmod2_val_add (x.a + y.a) (beta0 x.v y.v), zmod2_val_add x.a y.a]
+    rw [zval_add (x.a + y.a) (beta0 x.v y.v), zval_add x.a y.a]
   rw [hb0, hxor, packVec_add]
 
 theorem qinvN_enc (x : Q0) : qinvN (enc x) = enc x⁻¹ := by
@@ -182,7 +178,7 @@ theorem qinvN_enc (x : Q0) : qinvN (enc x) = enc x⁻¹ := by
       (beta0 x.v x.v).val := by
     rw [b0n_packVec, zmod2_val_eq_ite]
   have hxor : x.a.val ^^^ (beta0 x.v x.v).val = (x.a + beta0 x.v x.v).val := by
-    rw [zmod2_val_add x.a (beta0 x.v x.v)]
+    rw [zval_add x.a (beta0 x.v x.v)]
   rw [hb0, hxor]
 
 @[expose] noncomputable def tabOf (φ : Q0 ≃* Q0) : Array ℕ :=
@@ -369,17 +365,6 @@ theorem tabOf_ofTab (t : Array ℕ) (h : isHomTab t = true) : tabOf (ofTab t h) 
 theorem exists_tabOf_eq (t : Array ℕ) (h : isHomTab t = true) : ∃ φ, tabOf φ = t :=
   ⟨ofTab t h, tabOf_ofTab t h⟩
 
-theorem array_eq_of_getElem!_eq {s t : Array ℕ} (hs : s.size = 128) (ht : t.size = 128)
-    (h : ∀ i < 128, s[i]! = t[i]!) : s = t := by
-  apply Array.ext_getElem?
-  intro i
-  by_cases hi : i < 128
-  · rw [Array.getElem?_eq_some_getElem! s i (by rw [hs]; exact hi),
-      Array.getElem?_eq_some_getElem! t i (by rw [ht]; exact hi), h i hi]
-  · have h1 : s[i]? = none := by rw [getElem?_eq_none_iff, hs]; omega
-    have h2 : t[i]? = none := by rw [getElem?_eq_none_iff, ht]; omega
-    rw [h1, h2]
-
 theorem compTab_getElem! (s t : Array ℕ) {i : ℕ} (hi : i < 128) :
     (compTab s t)[i]! = s[t[i]!]! := by
   have hidx : i < (compTab s t).size := by simp [compTab]; omega
@@ -394,12 +379,6 @@ private theorem foldl_if_true (t : Array ℕ) : ∀ (l : List ℕ) (r : Array �
   | a :: l, r, h => by
     rw [List.foldl_cons, List.foldl_cons, ite_eq_left (h a (by simp))]
     exact foldl_if_true t l (r.set! (t[a]!) a) (fun x hx => h x (by simp [hx]))
-
-theorem ofFn_getElem! {n : ℕ} {f : Fin n → ℕ} {i : ℕ} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  have hidx : i < (Array.ofFn f).size := by simpa using hi
-  rw [Array.getElem!_eq_getD, ← Array.getElem_eq_getD (fallback := default) (h := hidx)]
-  simp only [Array.getElem_ofFn]
 
 theorem invTab_size (t : Array ℕ) : (invTab t).size = 128 := by
   rw [invTab]
@@ -723,15 +702,11 @@ theorem liftTab_getElem! {g f i : ℕ} (hi : i < 128) :
   rw [Array.getElem!_eq_getD, ← Array.getElem_eq_getD (fallback := default) (h := hidx)]
   simp only [liftTab, Array.getElem_ofFn]
 
-theorem vec_xor (a b : ℕ) : Code.vec (a ^^^ b) = Code.vec a + Code.vec b := by
-  funext i
-  simp only [Code.vec, Pi.add_apply, Code.bitZ_xor]
-
 theorem exists_liftTab_eq {u : V₀ ≃ₗ[ZMod 2] V₀} {g : ℕ}
     (hg : Code.HasCode (u : V₀ →ₗ[ZMod 2] V₀) g)
     {θ : Q0 ≃* Q0} (hθ : ∀ x, (θ x).v = u x.v) : ∃ f < 64, tabOf θ = liftTab g f := by
   have hcenter : ∀ c : Q0, c ∈ Subgroup.center Q0 → θ c = c := fun c hc =>
-    CFSG.GroupTheory.mulAut_apply_eq_of_mem_center (by rw [center_eq_Q0Z, card_Q0Z]) θ hc
+    mulAut_apply_eq_of_mem_center (by rw [center_eq_Q0Z, card_Q0Z]) θ hc
   have hform : ∀ x : Q0, θ x = ⟨x.a + (θ ⟨0, x.v⟩).a, u x.v⟩ := by
     intro x
     have hx : x = (⟨0, x.v⟩ : Q0) * ⟨x.a, 0⟩ := by
@@ -778,7 +753,7 @@ theorem exists_liftTab_eq {u : V₀ ≃ₗ[ZMod 2] V₀} {g : ℕ}
       intro hv
       by_cases hv0 : v = 0
       · rw [hv0, fTable_getElem!_zero]
-        simp [vec_zero, hF0]
+        simp [LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero, hF0]
       · have hw : v ^^^ (1 <<< lowIdx v) < v := lowIdx_xor_lt hv0 hv
         have hw64 : v ^^^ (1 <<< lowIdx v) < 64 := by omega
         have he64 : 1 <<< lowIdx v < 64 := by
@@ -815,7 +790,7 @@ theorem exists_liftTab_eq {u : V₀ ≃ₗ[ZMod 2] V₀} {g : ℕ}
   have h2 : enc (dec i) / 2 = packVec (dec i).v := enc_div_two _
   rw [h2]
   have h3 : ((dec i).a + (θ ⟨0, (dec i).v⟩).a).val = (dec i).a.val ^^^ ((θ ⟨0, (dec i).v⟩).a).val :=
-    zmod2_val_add _ _
+    zval_add _ _
   have h4 : ((θ ⟨0, (dec i).v⟩).a).val = if ((θ ⟨0, (dec i).v⟩).a == 1) then 1 else 0 :=
     zmod2_val_eq_ite _
   have h5 : (fTable g f)[packVec (dec i).v]! = ((θ ⟨0, (dec i).v⟩).a == 1) := by

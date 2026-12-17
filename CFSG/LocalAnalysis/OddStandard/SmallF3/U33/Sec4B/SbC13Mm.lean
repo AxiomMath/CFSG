@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,28 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private theorem mem_normalizer_of_normalIn {A B : Subgroup G} (h : NormalIn A B) {g : G}
-    (hg : g ∈ B) : g ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => h.2 g hg a ha, fun ha => ?_⟩
-  have hmem := h.2 g⁻¹ (Subgroup.inv_mem _ hg) (g * a * g⁻¹) ha
-  have heq : g⁻¹ * (g * a * g⁻¹) * g⁻¹⁻¹ = a := by group
-  rwa [heq] at hmem
-
-omit [Finite G] in
-private theorem mem_zpowers_eq_one_or_eq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 theorem c13_M_le_K (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
     ctxM t tau x₁ x₂ ≤ ctxK t tau x₁ x₂ rho := by
@@ -96,7 +75,7 @@ theorem c13_Qtau_sq (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {x : G}
       Subgroup.zpowers_le.mpr (c13_tau_data hc.toCtx13A).1 hk
     exact hc.normal_Q.2 k hkM h hh
   obtain ⟨h, hh, k, hk, rfl⟩ := (mem_sup_iff_of_normalizes hK).mp hx
-  rcases mem_zpowers_eq_one_or_eq (c13_tau_data hc.toCtx13A).2.1 hk with rfl | hktau
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (c13_tau_data hc.toCtx13A).2.1 hk with rfl | hktau
   · left
     simpa using hh
   · right

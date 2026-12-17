@@ -191,10 +191,6 @@ theorem s26U_comm_of_conj_fix (A : unitaryIsom3 h) (g : unitarySU p f K 3)
     ← Matrix.smul_eq_diagonal_mul] using this
 
 
-theorem s26U_xM_sq : (s26xM : Matrix (Fin 3) (Fin 3) K) * s26xM = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [s26xM, Matrix.mul_apply, Fin.sum_univ_three]
-
 include h in
 theorem s26U_psuConj_scalar (A : unitaryIsom3 h) (m : K)
     (hA : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = m • (1 : Matrix (Fin 3) (Fin 3) K)) :
@@ -246,7 +242,7 @@ theorem s26U_psuConj_xN (A : unitaryIsom3 h) {m : K} (hm : m ≠ 0) (xr : unitar
         _ = m⁻¹ • (1 : Matrix (Fin 3) (Fin 3) K) := by rw [← Matrix.smul_mul, hMN]
     have h2 : N = m⁻¹ • (s26xM : Matrix (Fin 3) (Fin 3) K) := by
       calc N = (s26xM * s26xM : Matrix (Fin 3) (Fin 3) K) * N := by
-            rw [s26U_xM_sq, Matrix.one_mul]
+            rw [s26_xM_sq, Matrix.one_mul]
         _ = (s26xM : Matrix (Fin 3) (Fin 3) K) * ((s26xM : Matrix (Fin 3) (Fin 3) K) * N) := by
             rw [Matrix.mul_assoc]
         _ = m⁻¹ • (s26xM : Matrix (Fin 3) (Fin 3) K) := by
@@ -462,13 +458,6 @@ theorem s26_core_U [Finite K] (hodd : Odd (Nat.card K)) (hp2 : p ≠ 2) (hq : 5 
     exact (inv_mul_eq_one.mp this).symm
 
 
-theorem s26_blockMat_three (A : Matrix (Fin 2) (Fin 2) K) :
-    CFSG.ClassicalInvolution.Phan.blockMat 3 0 A =
-      !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Models
   CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary in
 theorem s26_aut164U (p : ℕ) [Fact p.Prime] : S26Aut164U p := by
@@ -562,7 +551,7 @@ theorem s26_aut164U (p : ℕ) [Fact p.Prime] : S26Aut164U p := by
       Matrix (Fin 3) (Fin 3) (GaloisField p (2 * e))) =
       s26R0 ((suMat A₀) 0 0) ((suMat A₀) 0 1) ((suMat A₀) 1 0) ((suMat A₀) 1 1) := by
     show suMat (blockEmb _ p e 3 2 0 (by omega) A₀) = _
-    rw [suMat_blockEmb, s26_blockMat_three]
+    rw [suMat_blockEmb, ModelFacts.Orth15.ChainL.blockMat_three]
     rfl
   have hpow22 : ∀ k : ℕ, (((r₀ ^ k : unitarySU p e (GaloisField p (2 * e)) 3) :
       GL (Fin 3) (GaloisField p (2 * e))) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75P.JCore
 public import CFSG.CGT.Timmesfeld75.StdPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -16,22 +18,6 @@ open scoped commutatorElement
   CFSG.Blueprint.NativeSporadic.IsSporadic K .M22 ∨
   CFSG.Blueprint.NativeSporadic.IsSporadic K .M23 ∨
   CFSG.Blueprint.NativeSporadic.IsSporadic K .M24
-
-theorem card_map_of_inf_ker_eq_bot {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
-    (A : Subgroup X) (h : A ⊓ φ.ker = ⊥) : Nat.card (A.map φ) = Nat.card A := by
-  let f : A → A.map φ := fun a => ⟨φ a, Subgroup.mem_map_of_mem φ a.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · intro a b hab
-      have h1 : φ (a : X) = φ (b : X) := congrArg Subtype.val hab
-      have hk : (a : X)⁻¹ * b ∈ φ.ker := by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, h1, inv_mul_cancel]
-      have h2 : (a : X)⁻¹ * b ∈ A ⊓ φ.ker := ⟨A.mul_mem (A.inv_mem a.2) b.2, hk⟩
-      rw [h, Subgroup.mem_bot] at h2
-      exact Subtype.ext (inv_mul_eq_one.1 h2)
-    · rintro ⟨y, a, ha, rfl⟩
-      exact ⟨⟨a, ha⟩, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
 theorem borel_of_bender {K : Type} [Group K] {Tb : Subgroup K} (hstd : StdPair K Tb)
     (hB : (∃ f : ℕ, StatedClassicalModel K .PSL 2 2 f) ∨
@@ -113,12 +99,12 @@ theorem ident_gen [Finite G] {T H Y : Subgroup G} {m : ℕ} (hInd : SimpleCaseUp
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTY).toEquiv
   have hkerO : (QuotientGroup.mk' O).ker = O := QuotientGroup.ker_mk' O
   have h4' : 4 ≤ Nat.card (Ty.map (QuotientGroup.mk' O)) := by
-    rw [card_map_of_inf_ker_eq_bot _ Ty (by rw [hkerO]; exact hTO), hcardTy]
+    rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot _ Ty (by rw [hkerO]; exact hTO), hcardTy]
     exact h4
   obtain ⟨hsimple, hlist, hWCb, h4b, -, hker⟩ := jCore' hInd h215 hWCy hcl h4' hlt
   have hker' : Ty ⊓ (jMap ↥Y).ker = ⊥ := by rw [hker]; exact hTO
   have hcard : Nat.card (Ty.map (jMap ↥Y)) = Nat.card T := by
-    rw [card_map_of_inf_ker_eq_bot _ Ty hker', hcardTy]
+    rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot _ Ty hker', hcardTy]
   have : IsSimpleGroup (jQuot ↥Y) := hsimple
   have hstd : StdPair (jQuot ↥Y) (Ty.map (jMap ↥Y)) := hL (jQuot ↥Y) hlist _ hWCb h4b
   have hnb : ¬ ((∃ f : ℕ, StatedClassicalModel (jQuot ↥Y) .PSL 2 2 f) ∨

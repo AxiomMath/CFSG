@@ -74,30 +74,6 @@ theorem s15_Four_realizes_transfer {W V : Type*} [CommGroup W] [CommGroup V] (ι
       rw [hgoal]
       exact hβeq γ (e.symm u') m hmem hm hβ
 
-private theorem s15_Three_isLn_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    {n a : ℕ} (h : IsLn X n a) : IsLn X' n a :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
-private theorem s15_Three_isSpn_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    {n a : ℕ} (h : IsSpn X n a) : IsSpn X' n a := by
-  obtain ⟨hn, K, hK, hKf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
-
-private theorem s15_Three_isOmegaPlus_of_mulEquiv {X X' : Type} [Group X] [Group X']
-    (e : X ≃* X') {n a : ℕ} (h : IsOmegaPlus X n a) : IsOmegaPlus X' n a := by
-  obtain ⟨hn, K, hK, hKf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
-
-private theorem s15_Three_isOmegaMinus_of_mulEquiv {X X' : Type} [Group X] [Group X']
-    (e : X ≃* X') {n a : ℕ} (h : IsOmegaMinus X n a) : IsOmegaMinus X' n a := by
-  obtain ⟨hn, K, hK, hKf, b, c, hcard, hq, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, b, c, hcard, hq, ⟨e.symm.trans e'⟩⟩
-
-private theorem s15_Three_isAlt_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    {n : ℕ} (h : UC22.IsAlt X n) : UC22.IsAlt X' n := by
-  obtain ⟨e'⟩ := h
-  exact ⟨e.symm.trans e'⟩
-
 private theorem s15_Three_cyclicOrd_of_mulEquiv {X X' : Type} [Group X] [Group X']
     (e : X ≃* X') {n : ℕ} (h : IsCyclicOrd X n) : IsCyclicOrd X' n :=
   ⟨(MulEquiv.isCyclic e).1 h.1, by rw [← Nat.card_congr e.toEquiv]; exact h.2⟩
@@ -111,12 +87,12 @@ theorem s15_Four_knat_transfer {X X' W V : Type} [Group X] [Group X'] [CommGroup
   · left
     rcases hperf with ⟨n, hn, hLn, hNat⟩ | ⟨n, hn, hSp, hNat⟩ | ⟨n, hn, hOp, hNat⟩ |
       ⟨n, hn, hOm, hNat⟩ | ⟨n, hn, hAlt, hNat⟩
-    · refine Or.inl ⟨n, hn, s15_Three_isLn_of_mulEquiv e hLn, ?_⟩
+    · refine Or.inl ⟨n, hn, s15_Three_isLn_of_equiv e hLn, ?_⟩
       obtain ⟨K, hK, hKf, hcard, hReal⟩ := hNat
       exact ⟨K, hK, hKf, hcard, by
         have h := s15_Four_realizes_transfer ι hι ρ hρ (FFModel.nat (StatedSL n K)) hReal
         rwa [Subgroup.map_bot] at h⟩
-    · refine Or.inr (Or.inl ⟨n, hn, s15_Three_isSpn_of_mulEquiv e hSp, ?_⟩)
+    · refine Or.inr (Or.inl ⟨n, hn, UC22.isSpn_of_mulEquiv e hSp, ?_⟩)
       obtain ⟨hn', K, hK, hKf, hcard, hReal⟩ := hNat
       exact ⟨hn', K, hK, hKf, hcard, by
         have h := s15_Four_realizes_transfer ι hι ρ hρ (FFModel.nat (StatedSp (n / 2) K)) hReal
@@ -134,7 +110,7 @@ theorem s15_Four_knat_transfer {X X' W V : Type} [Group X] [Group X'] [CommGroup
         (FFModel.nat (StatedOmega (StatedQuadMinus (n / 2) K b c))) hReal
       rwa [Subgroup.map_bot] at h
     · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨n, hn,
-        s15_Three_isAlt_of_mulEquiv e hAlt, ?_⟩)))
+        s15_Three_isAlt_of_equiv e hAlt, ?_⟩)))
       have h := s15_Four_realizes_transfer ι hι ρ hρ (FFModel.altDn n) hNat
       rwa [Subgroup.map_bot] at h
   · right
@@ -319,7 +295,7 @@ private theorem s15_Three_star_fix_conj (h1217 : R1217 D) (h : Hyp151 D V₀ V L
       (conjSubgroup (wSub V₀ V h.isElemAbelian L) (m : G)) with hZ₀
   have hV := h.isElemAbelian
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   have hxL : (x : G) ∈ L := s15_Three_K0_le h B x.2
   have hgs : (x : G) ∈ stabTil (v1Sub D.M V₀ V hV L) V := hMs1 (h.le hxL)
   have hk : s15_Three_psiStarK h B x =
@@ -404,7 +380,7 @@ private theorem s15_Three_star_fix_conj (h1217 : R1217 D) (h : Hyp151 D V₀ V L
     rw [hZbot, Subgroup.mem_bot] at hv
     rw [hv, map_one]
 
-private theorem s15_Three_commSub_K0_star (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
+public theorem s15_Three_commSub_K0_star (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     (hL : barSub V₀ V h.isElemAbelian L ≠ ⊥)
     {B : Subgroup (MulAut ↥(wStar D.M V₀ V h.isElemAbelian L))} (hBA : B ≤ s15AW h) :
     commSub ⊤ (barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian (s15K0 h B)) =

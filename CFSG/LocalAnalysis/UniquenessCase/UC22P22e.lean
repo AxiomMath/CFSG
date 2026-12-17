@@ -11,6 +11,8 @@ import CFSG.GroupTheory.ThompsonAxB
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDSolvableQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.LocalAnalysis.RankThreeUC.TheoremDResidual
 
 public section
 
@@ -21,27 +23,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (jOf)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem uc22p22e_isElemAbelian_map {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B) (f : G →* G) :
-    IsElemAbelian p (B.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · rcases a with ⟨_, a', ha', rfl⟩
-    rcases b with ⟨_, b', hb', rfl⟩
-    apply Subtype.ext
-    show f a' * f b' = f b' * f a'
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hB.1.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩))
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hB.2 x hx, map_one]
-
-omit [Finite G] in
-theorem uc22p22e_isPGroup_of_elem {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := by
-  intro g
-  refine ⟨1, ?_⟩
-  have := hE.2 (g : G) g.2
-  exact Subtype.ext (by simpa using this)
 
 theorem uc22p22e_jOf_le {M T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) :
     jOf T ≤ jOf M := by
@@ -54,8 +35,8 @@ theorem uc22p22e_jOf_le {M T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 
   obtain ⟨hAT, hAel, hAmax⟩ := hA
   refine ⟨hAT.trans hT.le, hAel, fun B hBM hBel => ?_⟩
   obtain ⟨k, hk, hkB⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf hT hBM
-      (uc22p22e_isPGroup_of_elem hBel)
+    RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hT hBM
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel)
   have hB'T : B.map (MulAut.conj k⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨x, hx, rfl⟩
     have := hkB x hx
@@ -66,34 +47,13 @@ theorem uc22p22e_jOf_le {M T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 
 omit [Finite G] in
 theorem uc22p22e_jOf_le_self (X : Subgroup G) : jOf X ≤ X := Subgroup.map_subtype_le _
 
-omit [Finite G] in
-theorem uc22p22e_uCore_le {M T : Subgroup G} (hTM : T ≤ M) : uCore M T ≤ M := by
-  refine iSup_le fun m => ?_
-  rintro _ ⟨z, hz, rfl⟩
-  have hzT : z ∈ T := CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le T hz
-  exact M.mul_mem (M.mul_mem m.2 (hTM hzT)) (M.inv_mem m.2)
-
-omit [Finite G] in
-theorem uc22p22e_omegaOneCenterIn_le_uCore (M T : Subgroup G) :
-    CFSG.RankThree.PartOne.omegaOneCenterIn T ≤ uCore M T := by
-  refine le_iSup_of_le (1 : M) ?_
-  intro z hz
-  exact Subgroup.mem_map.2 ⟨z, hz, by simp⟩
-
 theorem uc22p22e_inCalV_U (D : Data G) : InCalV D.M D.U := by
   obtain ⟨-, hUel⟩ := uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM
   refine ⟨?_, uc22p22e_uCore_le D.sylowM.le, le_normalizer_uCore D.M D.T, hUel⟩
   intro h
   have hT1 : D.T ≠ ⊥ := ne_bot_of_isSylowOf_two D.maxLocal.1 D.sylowM
   apply CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot D.sylowM.isPGroup hT1
-  exact le_bot_iff.1 (h ▸ uc22p22e_omegaOneCenterIn_le_uCore D.M D.T)
-
-theorem uc22p22e_pCoreOf_le_T (D : Data G) : pCoreOf 2 D.M ≤ D.T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := D.sylowM.exists_sylow_eq_subgroupOf
-  have h := CFSG.fitting_pCore_le_sylow S
-  rw [hS] at h
-  exact Subgroup.map_le_iff_le_comap.2 h
+  exact le_bot_iff.1 (h ▸ RankThreeUC.omegaOneCenterIn_le_uCore D.M D.T)
 
 theorem uc22p22e_conj_jOf {T : Subgroup G} {y : G} (h : ∀ x ∈ jOf T, y * x * y⁻¹ ∈ T) :
     ∀ x ∈ jOf T, y * x * y⁻¹ ∈ jOf T := by
@@ -315,8 +275,8 @@ theorem uc22p22e_not_isCyclic_sylow {p : ℕ} (hp : p.Prime) {M P : Subgroup G}
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E, hEM, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt M
   obtain ⟨k, hk, hkE⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf hP hEM
-      (uc22p22e_isPGroup_of_elem hEel)
+    RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP hEM
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
   intro hcyc
   have hE'P : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ P := by
     rintro _ ⟨x, hx, rfl⟩
@@ -348,7 +308,7 @@ theorem uc22p22e_calCGS_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈
   have key : ∀ y ∈ normalizer (S : Set G), ∀ c ∈ C, y * c * y⁻¹ ∈ C := by
     intro y hy c hc
     have h1 : c ∈ (C.subgroupOf S).map S.subtype := by rw [hCmap]; exact hc
-    have h2 := uc22br4_conj_mem_map_of_characteristic (D := C.subgroupOf S) hy h1
+    have h2 := conj_mem_map_of_characteristic' (D := C.subgroupOf S) hy h1
     rwa [hCmap] at h2
   have hXC : X ≤ normalizer (C : Set G) := by
     intro x hx
@@ -397,8 +357,8 @@ theorem uc22p22e_jOf_M_le_centralizer (D : Data G) (h : jOf D.T ≤ centralizer 
   rw [h1] at h ⊢
   refine iSup₂_le fun A hA => ?_
   obtain ⟨hAM, hAel, hAmax⟩ := hA
-  obtain ⟨k, hk, hkA⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf
-    D.sylowM hAM (uc22p22e_isPGroup_of_elem hAel)
+  obtain ⟨k, hk, hkA⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup
+    D.sylowM hAM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
   have hA'T : A.map (MulAut.conj k⁻¹).toMonoidHom ≤ D.T := by
     rintro _ ⟨x, hx, rfl⟩
     have := hkA x hx
@@ -415,7 +375,7 @@ theorem uc22p22e_jOf_M_le_centralizer (D : Data G) (h : jOf D.T ≤ centralizer 
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
   have hu' : k⁻¹ * u * k ∈ D.U := by
-    have := uc22br_gt_conj_mem hV (D.M.inv_mem hk) hu
+    have := conj_mem_of_normalizes hV (D.M.inv_mem hk) hu
     simpa using this
   have h2 := hc _ hu'
   have h3 := congrArg (fun y => k * y * k⁻¹) h2
@@ -543,3 +503,52 @@ theorem s22_4_of' (D : Data G) (Ch : Choice2011 G) (h121 : S22_1 D Ch) (h3_1 : S
     exact Or.inl (Or.inl hp)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyFive
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem T_le_normalizer_proofE (D : Data G) : D.T ≤ normalizer (proofE D : Set G) := by
+  intro y hy
+  have h1 := uc22p22e_normalizes_jOf_T D y hy
+  have h2 : ∀ x ∈ F12.jOf D.T, y⁻¹ * x * y ∈ F12.jOf D.T := fun x hx => by
+    simpa using uc22p22e_normalizes_jOf_T D y⁻¹ (D.T.inv_mem hy) x hx
+  rw [Subgroup.mem_normalizer_iff]
+  intro z
+  constructor
+  · exact fun hz => uc22p22e_conj_omegaZJ h1 h2 z hz
+  · intro hz
+    have := uc22p22e_conj_omegaZJ (y := y⁻¹) (by simpa using h2) (by simpa using h1) _ hz
+    show z ∈ omegaZJ22 D.T
+    simpa [mul_assoc] using this
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open CFSG.Quasithin (MinParabolic IsTwoReducedIn autI IntMod VZ thompsonJ baum IsFFModule omegaOneCenterOf)
+open scoped Pointwise
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (jOf)
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22p22se_jOf_eq (T : Subgroup G) : jOf T = thompsonJ T :=
+  CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ T
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.P22s
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (jOf)
+variable {G : Type} [Group G] [Finite G]
+
+public theorem jOf_le_proofS (D : Data G) : jOf D.T ≤ proofS D := by
+  refine le_inf (uc22p22e_jOf_le_self D.T) (fun j hj => ?_)
+  rw [Subgroup.mem_centralizer_iff]
+  intro z hz
+  exact ((uc22p22e_mem_omegaZJ'.1 hz).2.1 j hj).symm
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.P22s

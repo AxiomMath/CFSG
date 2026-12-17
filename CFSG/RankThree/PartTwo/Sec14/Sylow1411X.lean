@@ -44,7 +44,7 @@ theorem not_transOn_of_hj
       ⟨⟨hU.prop.1.1, hU.prop.1.2.trans hLb⟩, hU.prop.2⟩
     have hle : U ≤ V ⊓ L := le_inf hUV hU.prop.1.2
     have hVL : V ⊓ L ∈ scriptQPi A (lB A) L (piOf 2) :=
-      ⟨⟨mem_scriptQ_of_le hV.prop.1.1 inf_le_left (le_normalizer_inf hV.prop.1.1.1.2.2 hAL),
+      ⟨⟨mem_scriptQ_of_le hV.prop.1.1 inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hV.prop.1.1.1.2.2 hAL),
         inf_le_right⟩, fun q hq => hV.prop.2 q (hq.trans (Subgroup.card_dvd_of_le inf_le_left))⟩
     exact ⟨V, hV, le_antisymm (hU.2 hVL hle) hle⟩
   obtain ⟨V₁, hV₁, hV₁L⟩ := key U₁ hU₁
@@ -52,9 +52,9 @@ theorem not_transOn_of_hj
   intro htr
   obtain ⟨x, hx, hxV⟩ := htr V₂ hV₂ V₁ hV₁
   have hLx : L.map (MulAut.conj x).toMonoidHom = L :=
-    Late.map_conj_eq_of_mem_normalizer (hCN (Subgroup.mem_inf.mp hx).2)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hCN (Subgroup.mem_inf.mp hx).2)
   have hUx : U₂.map (MulAut.conj x).toMonoidHom = U₂ :=
-    Late.map_conj_eq_of_mem_normalizer (hXU (Subgroup.mem_inf.mp hx).1)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXU (Subgroup.mem_inf.mp hx).1)
   apply hne
   calc U₁ = V₁ ⊓ L := hV₁L.symm
     _ = V₂.map (MulAut.conj x).toMonoidHom ⊓ L.map (MulAut.conj x).toMonoidHom := by

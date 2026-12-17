@@ -107,3 +107,73 @@ theorem Tits_self_centralizing_core_automorphism_kernel [Finite L] (p : ℕ) [Fa
     (selfCentralizingKernelHom hQ α x))
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1510Steps
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.inf_eq_bot_of_pGroup_of_not_dvd {X Y : Subgroup G} (hX : IsPGroup 3 X) (hY : ¬ 3 ∣ Nat.card Y) :
+    X ⊓ Y = ⊥ := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hX.to_le (inf_le_left : X ⊓ Y ≤ X))
+  have h2 : Nat.card (X ⊓ Y : Subgroup G) ∣ Nat.card Y := Subgroup.card_dvd_of_le inf_le_right
+  rcases n with _ | n
+  · rw [pow_zero] at hn
+    exact Subgroup.eq_bot_of_card_eq _ hn
+  · exfalso
+    apply hY
+    rw [hn] at h2
+    exact (dvd_pow_self 3 (Nat.succ_ne_zero n)).trans h2
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1510Steps
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1510Steps
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isPGroup_of_card_nine {S : Subgroup G} (hS9 : Nat.card S = 9) : IsPGroup 3 S :=
+  IsPGroup.of_card (n := 2) (by rw [hS9]; norm_num)
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1510Steps
+
+namespace CFSG.LargeExtraspecial.A2Mod
+open scoped commutatorElement
+
+public theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {t a b : G}
+    (ha : Commute t a) (hb : Commute t b) : ⁅a, t * b⁆ = ⁅a, b⁆ := by
+  have h1 : Commute t ⁅a, b⁆ := by
+    rw [commutatorElement_def]
+    exact ((ha.mul_right hb).mul_right ha.inv_right).mul_right hb.inv_right
+  calc ⁅a, t * b⁆ = a * t * (b * a⁻¹ * b⁻¹) * t⁻¹ := by rw [commutatorElement_def]; group
+    _ = t * ⁅a, b⁆ * t⁻¹ := by rw [← ha.eq, commutatorElement_def]; group
+    _ = ⁅a, b⁆ := by rw [h1.eq]; group
+
+end CFSG.LargeExtraspecial.A2Mod
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma114Layer
+open scoped Pointwise
+variable {Y : Type} [Group Y]
+
+public theorem isPGroup_subgroupOf_of_le {p : ℕ} {A B : Subgroup Y} (hA : IsPGroup p ↥A) (_hAB : A ≤ B) :
+    IsPGroup p ↥(A.subgroupOf B) := by
+  intro g
+  obtain ⟨k, hk⟩ := hA ⟨(g : ↥(A.subgroupOf B)).1.1, (g : ↥(A.subgroupOf B)).2⟩
+  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
+  have := congrArg (fun z : ↥A => (z : Y)) hk
+  simpa using this
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma114Layer
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.P2251c
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem not_dvd_card_of_isPGroup_two [Finite G] {H : Subgroup G} (hH : IsPGroup 2 H) {q : ℕ}
+    (hq : q.Prime) (hq2 : q ≠ 2) : ¬ q ∣ Nat.card H := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨n, hn⟩ := hH.exists_card_eq
+  rw [hn]
+  exact fun h => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h))
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.P2251c

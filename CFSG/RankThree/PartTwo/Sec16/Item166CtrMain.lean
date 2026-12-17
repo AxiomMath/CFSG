@@ -58,7 +58,7 @@ private theorem le_M_of_step13
     (pPrimeCoreOf_two_delta_le_centralizer hM.conf.std h146 hM.conf.mem_y3Star hXT hF).trans
       ((Subgroup.centralizer_le_normalizer (A : Set G)).trans hM.conf.std.normalizer_le)
   have hJY : J ≤ Y₀ := hM.conf.le_y0
-  have hJperf : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hM.conf.mem_theta
+  have hJperf : Group.IsPerfect ↥J := Sec18.isPerfect_of_mem_thetaComponentsIn189 hM.conf.mem_theta
   have hJA5 := hM.conf.quot_a5
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hM.conf.mem_y0.1.1.2
   have hMY : X ∈ scriptY2 A := hM.conf.mem_y3Star.prop.1
@@ -93,7 +93,7 @@ private theorem delta_normalizer_le_of_step11_12
         Subgroup.normalizer (Y₀ : Set G) ∧
       delta A (lB A) (Subgroup.normalizer (omegaOneZ (jOneOf S) : Set G)) ≤
         Subgroup.normalizer (Y₀ : Set G) := by
-  have hperf : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hM.conf.mem_theta
+  have hperf : Group.IsPerfect ↥J := Sec18.isPerfect_of_mem_thetaComponentsIn189 hM.conf.mem_theta
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hM.conf.mem_y0.1.1.2
   have hSQ : S ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le (mem_scriptQ_delta hM.conf h146) hM.sylow_le hM.sylow_inv

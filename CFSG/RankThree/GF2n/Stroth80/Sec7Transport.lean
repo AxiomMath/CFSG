@@ -65,16 +65,16 @@ theorem conjMod_normalizer_of_nat (h56 : Stroth56NatStatement) {hc : Ctx M Q Z B
     rw [mem_conjSubgroup, inv_inv]
     exact hy
   have hsub : conjSubgroup g⁻¹ B ⊔ Z ≤ Vt M (LB M Q B) B Z t :=
-    sup_le (sec39_conjB_le_Vt hgi htm) sec39_Z_le_Vt
+    sup_le (aux_le_Vt hgi htm) aux_Z_le_Vt
   obtain ⟨r, hr, hreq⟩ := h56 G M Q Z B hc n t hs hnom g⁻¹ hgi hsub
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hν'M : r⁻¹ * g⁻¹ ∈ M := M.mul_mem (M.inv_mem hrM) hgi
   have hν'BZ : r⁻¹ * g⁻¹ ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
-    refine conjSubgroup_eq_self_iff.mp ?_
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     have hZr : conjSubgroup r⁻¹ Z = Z := hc.conj_Z_eq (M.inv_mem hrM)
     have hrB : conjSubgroup r⁻¹ (conjSubgroup r B) = B := by
       rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
-    rw [conjSubgroup_mul, conjSubgroup_sup', hc.conj_Z_eq hgi, hreq, conjSubgroup_sup', hrB, hZr]
+    rw [conjSubgroup_mul, Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hgi, hreq, Tim77.conjSubgroup_sup_t77, hrB, hZr]
   have hν'L : r⁻¹ * g⁻¹ ∈ Subgroup.normalizer (LB M Q B : Set G) :=
     (hc.mem_normalizer_LB_iff' hs.toSec5.width hs.toSec5.n_gt hs.toSec5.noA2 hν'M).mpr hν'BZ
   refine ⟨g * r, M.mul_mem hg hrM, ?_, ?_⟩

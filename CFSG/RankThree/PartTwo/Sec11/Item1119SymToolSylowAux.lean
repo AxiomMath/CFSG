@@ -1,15 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolCardCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_SylowAux_map_conj_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp [Subgroup.mem_map]
 
 theorem aux_SylowAux_map_pow_succ {G : Type*} [Group G] (s : G) (n : ℕ) (H : Subgroup G) :
     H.map (MulAut.conj (s ^ (n + 1))).toMonoidHom =
@@ -41,7 +37,7 @@ theorem three_group_fixes_line {G : Type*} [Group G] (l₁ l₂ : Subgroup G) (h
     | zero =>
       refine ⟨?_, ?_⟩
       · rw [Nat.mul_zero, pow_zero]
-        exact aux_SylowAux_map_conj_one l₁
+        exact map_conj_one' l₁
       · rw [Nat.mul_zero, Nat.zero_add, pow_one]
         exact hσ1
     | succ n ih =>
@@ -54,7 +50,7 @@ theorem three_group_fixes_line {G : Type*} [Group G] (l₁ l₂ : Subgroup G) (h
   obtain ⟨m, hm⟩ := hodd
   have h3 : l₁.map (MulAut.conj (s ^ 3 ^ k)).toMonoidHom = l₁ := by
     rw [hk]
-    exact aux_SylowAux_map_conj_one l₁
+    exact map_conj_one' l₁
   rw [hm, (hA m).2] at h3
   exact hne h3.symm
 

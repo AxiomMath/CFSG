@@ -46,7 +46,7 @@ theorem bad_case_survivors_no8 {G : Type} [Group G] [Finite G]
   refine ⟨c₀, hc1, hc2, hcQ, hLc, hSyl, L₁, hL₁, hLL₁, survivor_of_rows hLc hLL₁ hq hrow,
     fun ⟨h8, h49⟩ => ?_⟩
   have hnorm : (L₁.subgroupOf (Subgroup.centralizer ({c₀} : Set G))).Normal :=
-    lemma_1_2_4_normal hQ hs hnab h37 h38 (pCoreOf_centralizer_ne_bot hc1 hc2) hSyl
+    lemma_1_2_4_normal hQ hs hnab h37 h38 (H13.L32A.pCoreOf_centralizer_ne_bot hc1 hc2) hSyl
       (lFamily_of_ctx c hSL) hLL₁ hL₁ hSL
   exact false_row8 hSyl hLc hLL₁ hnorm (Stellmacher.PU.L3YC.pu_S_split c hq hSL h4) h8 h49
 

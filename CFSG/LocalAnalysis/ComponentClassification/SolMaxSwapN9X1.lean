@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -50,8 +51,8 @@ theorem Setting.core_le_Hn_of_four (hs : Setting t J n e E D M) {E' : Subgroup X
 
 theorem Setting.isKGroupCat_centralizer (hs : Setting t J n e E D M) {x : X} (hx1 : x ≠ 1) :
     SectionRank.IsKGroupCat ↥(centralizer ({x} : Set X)) :=
-  UnbalancedCorr.isKGroupCat_of_ne_top hs.sig.kProper
-    (centralizer_ne_top_of_ne_one hs.sig.nonab hx1)
+  EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hs.sig.kProper
+    (centralizer_ne_top hs.sig.nonab hx1)
 
 theorem Setting.orderOf_t (hs : Setting t J n e E D M) : orderOf t = 2 := hs.sig.pair.1.1
 

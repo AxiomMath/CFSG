@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294DeltaT
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.Orthogonal
 public import CFSG.RankThree.PartOne.KLC.D4OutCentral
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1POddOut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem comm_mem_inner_of_mem_projectiveImage {K : Type} [Field K] [Finite K] {d
     rw [mem_linearSimilarityPairs_iff]
     change fieldProjection Q ⁅g₁, g₂⁆ = 1
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact CFSG.RankThree.PartOne.OutStructure.ringAut_comm K _ _
+    exact ringAut_comm K _ _
   have hO4 : (inner (matrixProjectiveDerived Q)).relIndex (isometryConjugationHom Q).range ≤ 4 :=
     (Nat.le_of_dvd Nat.card_pos (relIndex_inner_dvd Q)).trans hab
   have hsq : (powMonoidHom 2 : Kˣ →* Kˣ).range.index ≤ 2 := by

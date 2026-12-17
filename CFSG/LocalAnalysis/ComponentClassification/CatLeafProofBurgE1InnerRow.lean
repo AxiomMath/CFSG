@@ -20,10 +20,10 @@ theorem exists_mem_rootCharKernel_of_isRoot_add {b : Fin τ.rank → Kˣ}
     (hb : ∀ i, b i = 1 ∨ b i = -1) {i j : Fin τ.rank}
     (hij : IsRoot τ (Pi.single i 1 + Pi.single j 1)) : ∃ γ, γ ∈ rootCharKernel b := by
   rcases hb i with hi | hi
-  · exact ⟨_, isRoot_single τ i, by rw [rootChar_single', hi]⟩
+  · exact ⟨_, isRoot_single τ i, by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hi]⟩
   rcases hb j with hj | hj
-  · exact ⟨_, isRoot_single τ j, by rw [rootChar_single', hj]⟩
-  exact ⟨_, hij, by rw [rootChar_add, rootChar_single', rootChar_single', hi, hj]; simp⟩
+  · exact ⟨_, isRoot_single τ j, by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hj]⟩
+  exact ⟨_, hij, by rw [rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single, hi, hj]; simp⟩
 
 theorem conjGL_one_eq {M : Type*} [Field M] (Z : Matrix.SpecialLinearGroup (Fin 2) M) :
     conjGL (1 : GL (Fin 2) M) Z = Z :=
@@ -90,7 +90,7 @@ theorem burgOddCoreFor_innerDiagonal
     obtain ⟨-, -, hQ, -⟩ := odd_arbitrary_root_pair_SL2_p_components τ K hK2 hγ.1
     have hQmap := (hQ w k hwk).1
     have hγ' : -γ ∈ rootCharKernel b :=
-      ⟨IsRoot.neg hγ.1, by rw [rootChar_neg', hγ.2, inv_one]⟩
+      ⟨IsRoot.neg hγ.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hγ.2, inv_one]⟩
     have hQX : rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ) ≤ toralCentralizer τ K b :=
       le_trans (sup_le (le_iSup₂ (f := fun β (_ : β ∈ rootCharKernel b) => rootSubgroup τ K β)
         γ hγ) (le_iSup₂ (f := fun β (_ : β ∈ rootCharKernel b) => rootSubgroup τ K β) (-γ) hγ'))

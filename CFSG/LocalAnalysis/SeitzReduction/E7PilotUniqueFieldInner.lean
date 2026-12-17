@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassListE7
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldInner
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionCenter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -122,7 +124,7 @@ theorem pow_dvd_card_centralizer_highRoot_E7 {f : ℕ}
 theorem two_pow_dvd_card_centralizer_E7 {f : ℕ}
     (hK : Nat.card K = 2 ^ f) {w : adjointGroup .E7 K} (hw : orderOf w = 2) :
     2 ^ (33 * f) ∣ Nat.card (centralizer ({w} : Set (adjointGroup .E7 K))) := by
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow hK
   have hw2 : w ^ 2 = 1 := hw ▸ pow_orderOf_eq_one w
   have hw1 : w ≠ 1 := by
     rintro rfl
@@ -175,8 +177,8 @@ theorem factorization_card_le_of_le_centralizer_E7 (hL : standardComponentIsStan
     (hXt : X ≤ centralizer ({t} : Set G)) :
     (Nat.card X).factorization 2 ≤ 63 * f + 2 + f.factorization 2 := by
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (adjointGroup .E7 K) := by
     have : Finite (ModGL Tag.E7 K) := finite_modGL
@@ -193,8 +195,8 @@ theorem factorization_card_le_of_le_centralizer_E7 (hL : standardComponentIsStan
   have h6 : (2 * f : ℕ) ≠ 0 := by positivity
   have hN0 : Nat.card (adjointGroup .E7 K) * (2 * f) ≠ 0 := mul_ne_zero hC0 h6
   have h5 := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' (mul_ne_zero two_ne_zero hN0)).2 h4 2
-  rw [Nat.factorization_mul two_ne_zero hN0, Finsupp.add_apply, Nat.factorization_mul hC0 h6,
-    Finsupp.add_apply, Nat.factorization_mul two_ne_zero hf0, Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero hN0, add_apply, Nat.factorization_mul hC0 h6,
+    add_apply, Nat.factorization_mul two_ne_zero hf0, add_apply,
     Nat.Prime.factorization_self Nat.prime_two,
     E6Pilot.factorization_card_adjointGroup hK,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_E7] at h5
@@ -212,8 +214,8 @@ theorem not_exists_inner_E7_field (hset : StandardSetting G L)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {M : Subgroup G}
     {K₂ : Type} [Field K₂] (hK₂ : Nat.card K₂ = 2 ^ (2 * f)) (eM : M ≃* adjointGroup .E7 K₂) :
     ¬ ∃ m ∈ M, ∀ x ∈ M, t * x * t⁻¹ = m * x * m⁻¹ := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hK
   refine E6Pilot.not_exists_inner_of_two_pow_dvd_centralizer ht eM
     (center_adjointGroup_eq_bot_field _ K₂)

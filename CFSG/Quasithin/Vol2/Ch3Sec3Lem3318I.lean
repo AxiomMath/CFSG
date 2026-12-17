@@ -273,12 +273,12 @@ theorem not_case5
     (h5 : IsC134Case5 (liftCore α (flagStabilizer n (ZMod 2) {3}) ⊔ T) T
       (liftCore α (flagStabilizer n (ZMod 2) {3}))) : False := by
   have hT : IsSylowTwoOf T (liftCore α (flagStabilizer n (ZMod 2) {3}) ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hD.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hD.hyp.sylow le_sup_right
   have hY₂ := MSY.le_centralizer_of_case5 h5 hT
   have hLT : L ⊔ T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     rw [hD.sup_eq]
     exact sup_le (sup_le hD.le_centralizer hY₂)
-      (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T)
+      (A5.T_le_centralizer_omegaOneCenter T)
   refine MS3323.false_of_le_center hD.hyp h38 h39 hD.TL ?_
   rw [omegaOneCenterOf_eq]
   refine le_inf ((B2F.omegaOneCenter_le_inf_centralizer T).trans (inf_le_left.trans

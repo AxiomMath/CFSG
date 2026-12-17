@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SeitzRest2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
 public import CFSG.RankThree.Chevalley.SteinbergBNF4Block
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -65,7 +68,7 @@ private theorem sl3_hom_charElemJ {F : Type} [Field F] [Finite F] {C : Type} [Gr
     CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mp hquasi'
   have hker : ρ.ker ≤ Subgroup.center SL(3, F) := by
     obtain ⟨g, hg⟩ := hρ
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hquasi ρ.ker with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasi ρ.ker with
       h | h
     · exact h
     · exact absurd (h ▸ Subgroup.mem_top g : g ∈ ρ.ker) hg
@@ -215,7 +218,7 @@ theorem exists_twoD_core_charElem (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ 
         rw [thetaOrbit_latticeRealExt hG hα, thetaOrbit_latticeRealExt hG (simpleRoots_subset hwα),
           Set.image_pair, smul_comm_of_mem_closure hG hΨ hiso hmaps hw]
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup r e hcT)
       map_rootSubgroup := fun α hα α' h => by
         have e' : α' = δ α := toReal_injective (h.symm.trans (hθv α))
@@ -350,7 +353,7 @@ theorem exists_perfect_orbit_twoD_high (hLℓ : ringChar L = ℓ)
     exact htorL
   have hΨ : IsRootComponent (componentRoots (rootCharHom a) i) := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG⟩ := S.exists_isGraphTwistT hT i hkind h5
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
@@ -377,7 +380,7 @@ theorem exists_perfect_orbit_twoD_high (hLℓ : ringChar L = ℓ)
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots (rootCharHom a) i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -389,7 +392,7 @@ theorem exists_perfect_orbit_twoD_high (hLℓ : ringChar L = ℓ)
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots (rootCharHom a) i), ∀ A : SL2 L,
@@ -440,7 +443,7 @@ theorem exists_perfect_orbit_twoD_high (hLℓ : ringChar L = ℓ)
     S.rationalRoots_eq_of_five_leT hT i h5
   have hspan : (rootSpan τ L (componentRoots (rootCharHom a) i)).map φ =
       rootSpan τ L (componentRoots (rootCharHom a) i) :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   have hPapp : ∀ x, (MulAut.conj z).toMonoidHom x = z * x * z⁻¹ := fun x => rfl
   refine ⟨C.map (MulAut.conj z).toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
@@ -500,7 +503,7 @@ theorem orbitCharElemPerfect_of_layer {τ : Tag} {L : Type} [Field L] [IsAlgClos
   refine ⟨rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i) ⊓ S.D.model, le_rfl, ?_,
     fun g hgA hgM _ => ⟨hgA, hgM⟩⟩
   rw [horbit]
-  exact Inputs256f.commutator_self_of_perfect (Group.isPerfect_def.1 hqs.1)
+  exact commutator_self_eq_of_commutator_eq_top (Group.isPerfect_def.1 hqs.1)
 
 section Standard
 
@@ -1191,12 +1194,12 @@ theorem langOuterCharElem_holds : LangOuterCharElem := by
     have : Fintype K := Fintype.ofFinite K
     exact (FiniteField.card K (ringChar K)).choose_spec.1
   have hLℓ : ringChar (AlgebraicClosure K) = ringChar K :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure K
+    ringChar_algebraicClosure K
   have hℓL : ringChar (AlgebraicClosure K) ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓL
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓL
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hkind with hk | hk
   · obtain ⟨hnin, h4, hcard⟩ := twoD_kind_unpack hk
     by_cases h5' : 5 ≤ compRank (componentRoots (rootCharHom a) i)
@@ -1206,7 +1209,7 @@ theorem langOuterCharElem_holds : LangOuterCharElem := by
       refine exists_perfect_orbit_twoD_high S hLℓ (fun t ht => ?_) hτ hT i hk h5'
       obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
       obtain ⟨N, hN, hlN⟩ := exists_coprime_pow_eq_one_algClosure hℓ rfl l
-      exact ⟨N, hN, rootDiagUnit_pow_eq_one_of_forall hlN⟩
+      exact ⟨N, hN, HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN⟩
     · have hr : compRank (componentRoots (rootCharHom a) i) = 4 := by omega
       have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
         rw [hcard, hr]
@@ -1250,7 +1253,7 @@ theorem qGenExcInndiag_of_outer (hout : LangOuterCharElem) : Inputs256f.QGenExcI
     exists_langSetup_of_inner_untw hτ hp hpK' (Or.inr h4) hmon hperf α (rootDiagUnit τ b * j)
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hα hp1 hh1
   exact qGen_of_langSetup_charElem S hout hp (excRationalLieTypesP_charQ hp hp2) rfl hℓ h5 hpK ι hinj hrange α
-    hconj hT hap h1 (langSetup_hTame S hT hap h1)
+    hconj hT hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S hT hap h1)
 
 theorem qGenTwE6Inndiag_of_outer (hout : LangOuterCharElem) : Inputs256f.QGenTwE6Inndiag := by
   intro ℓ f hℓ h5 hf K _ _ hK σ hσ p hp hp2 hpℓ h hp1 hh1
@@ -1267,7 +1270,7 @@ theorem qGenTwE6Inndiag_of_outer (hout : LangOuterCharElem) : Inputs256f.QGenTwE
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow (n := f * 2) hℓ (by omega)
       (by rw [hK, ← pow_mul])
   exact qGen_of_langSetup_charElem S hout hp (excRationalLieTypesP_charQ hp hp2) hKℓ hℓ h5 hpℓ ι hinj hrange _
-    hconj hT hap h1 (langSetup_hTame_of_prime S hp
+    hconj hT hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp
       (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ) (fun h => absurd h (by decide)) hT hap h1)
 
 theorem qGen_triD4_inner_of_outer (hout : LangOuterCharElem) {ℓ f : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (hf : 1 ≤ f)
@@ -1295,7 +1298,7 @@ theorem qGen_triD4_inner_of_outer (hout : LangOuterCharElem) {ℓ f : ℕ} (hℓ
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow (n := f * 3) hℓ (by omega)
       (by rw [hK, ← pow_mul])
   exact qGen_of_langSetup_charElem S hout hp (excRationalLieTypesP_charQ hp hp2) hKℓ hℓ h5 hpℓ ι hinj hrange _
-    hconj hT hap h1 (langSetup_hTame_of_prime S hp
+    hconj hT hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp
       (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ) (fun h => absurd h (by decide)) hT hap h1)
 
 section Unitary
@@ -1479,7 +1482,7 @@ private theorem unitary_core_elemPerfJ {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
     rwa [e1, hzc.mul_pow, hx'p, mul_one] at this
   have hz1 : z = 1 := eq_one_of_charPow_of_coprime hzp hcopk hzN
   have hx'S : x' ∈ S := (hSmem x').2 (mul_inv_eq_one.1 hz1)
-  refine ⟨(S.map ρY).subgroupOf _, commutator_subgroupOf_eq_of_perfect hSC hSmap, ?_⟩
+  refine ⟨(S.map ρY).subgroupOf _, perfect_subgroupOf hSC hSmap, ?_⟩
   rw [Subgroup.mem_subgroupOf]
   exact ⟨x', hx'S, hρYx'⟩
 
@@ -1548,7 +1551,7 @@ private theorem elemPerfJ_triD4_G2 {ℓ f : ℕ} [Fact ℓ.Prime] (h5 : 5 ≤ �
   have hℓ : ℓ.Prime := Fact.out
   obtain ⟨e⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_fixSubgroup_fieldActor_equiv_G2
     (by omega) hf (Or.inr h5) hK σ hσ
-  have : CharP K ℓ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.charP_of_card_pow_three hℓ hf hK
+  have : CharP K ℓ := UniquenessCase.PartTwo.Inputs1719.TenFive.d4_field_charP hℓ hf hK
   have : Finite (fixSubfield σ) := Subtype.finite
   have hk : 3 ≤ Nat.card (fixSubfield σ) := by
     obtain ⟨q', hq'p, hq'c⟩ :=

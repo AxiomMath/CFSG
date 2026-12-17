@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.HopfAlgebra.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -71,14 +73,6 @@ theorem dualToForms_injective {K M Z : Type*} [Group K] [AddCommGroup M] [Module
       (β : LinearMap.BilinForm (ZMod 2) M) p.1 p.2) h
     simpa [dualToForms_apply] using h2
   exact LinearMap.ext_on_range hspan h'
-
-theorem natCard_dual_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] :
-    Nat.card (Module.Dual (ZMod 2) V) = Nat.card V := by
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  have : Finite (Module.Dual (ZMod 2) V) := Module.finite_of_finite (ZMod 2)
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Module.Dual (ZMod 2) V),
-    Subspace.dual_finrank_eq]
-  exact (Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V)).symm
 
 theorem card_invBilin_le {K M : Type*} [Group K] [AddCommGroup M] [Module (ZMod 2) M]
     [Finite M] (ρ : Representation (ZMod 2) K M) [Fact ρ.IsIrreducible] :
@@ -194,13 +188,13 @@ theorem exists_linearEquiv_comp_eq_of_invariant {K M Z Z' : Type*} [Group K]
   have hle : Nat.card (Module.Dual (ZMod 2) Z) ≤ Nat.card (invBilin ρ) :=
     Nat.card_le_card_of_injective Φ hΦinj
   have hge : Nat.card (invBilin ρ) ≤ Nat.card (Module.Dual (ZMod 2) Z) := by
-    rw [natCard_dual_eq (V := Z)]
+    rw [card_dual (V := Z)]
     exact le_trans (card_invBilin_le ρ) hE
   have hcard : Nat.card (invBilin ρ) = Nat.card (Module.Dual (ZMod 2) Z) := le_antisymm hge hle
   have hle' : Nat.card (Module.Dual (ZMod 2) Z') ≤ Nat.card (invBilin ρ) :=
     Nat.card_le_card_of_injective Φ' hΦ'inj
   have hge' : Nat.card (invBilin ρ) ≤ Nat.card (Module.Dual (ZMod 2) Z') := by
-    rw [natCard_dual_eq (V := Z')]
+    rw [card_dual (V := Z')]
     exact le_trans (card_invBilin_le ρ) (hZZ' ▸ hE)
   have hcard' : Nat.card (invBilin ρ) = Nat.card (Module.Dual (ZMod 2) Z') := le_antisymm hge' hle'
   have hΦbij : Function.Bijective Φ := by

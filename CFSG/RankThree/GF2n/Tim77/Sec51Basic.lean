@@ -2,6 +2,12 @@ module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec48
 public import CFSG.Timmesfeld.Bridge.OddLocalCommonBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,25 +28,12 @@ theorem sec51_dih_conj_inv {G : Type} [Group G] {c d : G} (hc : c * c = 1) (hd :
   · calc c * (c * d) * c = c * c * d * c := by simp only [mul_assoc]
       _ = d * c := by rw [hc, one_mul]
 
-theorem sec51_dih_conj_mul {G : Type} [Group G] {c : G} (hc : c * c = 1) (x y : G) :
-    c * (x * y) * c = (c * x * c) * (c * y * c) := by
-  have h : (c * x * c) * (c * y * c) = c * x * (c * c) * y * c := by
-    simp only [mul_assoc]
-  rw [h, hc]
-  simp only [mul_one, mul_assoc]
-
 theorem sec51_dih_conj_pow {G : Type} [Group G] {c r : G} (hc : c * c = 1)
     (hr : c * r * c = r⁻¹) (k : ℕ) : c * r ^ k * c = r⁻¹ ^ k := by
   induction k with
   | zero => simpa using hc
   | succ k ih =>
-    rw [pow_succ', pow_succ', sec51_dih_conj_mul hc, hr, ih]
-
-theorem sec51_dih_comm_of_conj {G : Type} [Group G] {c z : G} (hc : c * c = 1)
-    (h : c * z * c = z) : z * c = c * z := by
-  calc z * c = c * z * c * c := by rw [h]
-    _ = c * z * (c * c) := by simp only [mul_assoc]
-    _ = c * z := by rw [hc, mul_one]
+    rw [pow_succ', pow_succ', tconj_mul hc, hr, ih]
 
 theorem sec51_dih_sq_of_conj {G : Type} [Group G] {c z : G} (h : c * z * c = z⁻¹) :
     (z * c) * (z * c) = 1 := by
@@ -171,7 +164,7 @@ theorem sec51_dih_claim {G : Type} [Group G] {S U₀ : Subgroup G} (hU : U₀ �
       rw [e1, ha1, mul_one, inv_mul_cancel]
     · have e2 : h₂⁻¹ * b * h₂ * (h₂⁻¹ * b * h₂) = h₂⁻¹ * (b * b) * h₂ := by group
       rw [e2, hb1, mul_one, inv_mul_cancel]
-    · rw [e, orderOf_conjugate_t77]
+    · rw [e, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact hord4
   | succ m ih =>
     intro h₁ hh₁ h₂ hh₂ a ha b hb ha1 hb1 hord
@@ -214,7 +207,7 @@ theorem sec51_dih_comm {G : Type} [Group G] {S U₀ : Subgroup G} (hS : IsPGroup
     · rw [pow_one] at hi
       have h2 := pow_orderOf_eq_one (a * b)
       rw [hi, pow_two] at h2
-      exact hne (sec48_comm_of_sq ha1 hb1 h2)
+      exact hne (comm_of_mul_self_eq_one ha1 hb1 h2)
   · obtain ⟨j, rfl⟩ : ∃ j, i = j + 2 := ⟨i - 2, by omega⟩
     exact sec51_dih_claim hU hno j h₁ hh₁ h₂ hh₂ a ha b hb ha1 hb1 hi
 
@@ -242,7 +235,7 @@ theorem sec51_dih_reduce {G : Type} [Group G] {S U₀ : Subgroup G} (hS : IsPGro
       rintro x ⟨h, hh, hx⟩
       exact (le_iSup₂ (f := fun h (_ : h ∈ S) => conjSubgroup h U₀) h hh) hx
   rw [hclos]
-  exact sec48_closure_elemAbelian hcomm hsq
+  exact PartTwo.Sec21.Hering214.isElemAbelian_closure_of_comm_sq hcomm hsq
 
 end Dihedral
 
@@ -323,10 +316,6 @@ theorem sec51_h0_kappa {G : Type} [Group G] {a ε κ : G}
     _ = a * ε * (a * κ) := by rw [haκ]
     _ = a * ε * a * κ := by simp only [mul_assoc]
 
-theorem sec51_h0_alpha {G : Type} [Group G] {α a₀ : G} (hα : α * α = 1)
-    (h5 : α * a₀ = a₀ * α) : α * a₀ * α = a₀ := by
-  rw [h5, mul_assoc, hα, mul_one]
-
 theorem sec51_h0_centralizes {G : Type} [Group G] {a β α a₀ ε κ z : G}
     (ha : a * a = 1) (hβ : β * β = 1) (hα : α * α = 1) (hκ : κ * κ = 1) (hz : z * z = 1)
     (haa₀ : a * a₀ = a₀ * a) (haκ : a * κ = κ * a) (hβa₀ : β * a₀ * β = ε * a₀)
@@ -350,7 +339,7 @@ theorem sec51_h0_centralizes {G : Type} [Group G] {a β α a₀ ε κ z : G}
   have hL1 : α * (a * ε * a) * α = κ * (a * ε * a) :=
     sec51_claim1 ha hα hz hαε haα h2 h3 h4 haκ h6
   have hL2 : κ * (a * ε * a) = a * ε * a * κ := sec51_h0_kappa haκ h2
-  have hL3 : α * a₀ * α = a₀ := sec51_h0_alpha hα h5
+  have hL3 : α * a₀ * α = a₀ := klein_aba hα h5
   have hcancel : (α * (a * ε * a) * α) * (α * ε * α) * (α * a₀ * α) =
       α * (a * ε * a * (ε * a₀)) * α := by
     calc (α * (a * ε * a) * α) * (α * ε * α) * (α * a₀ * α)
@@ -375,8 +364,8 @@ theorem sec51_fixed_decomp {G : Type} [Group G] {L L' : Subgroup G} {a : G}
     {t : G} (ht : t ∈ L ⊔ L') (hat : a * t = t * a) :
     ∃ e ∈ L, t = e * (a * e * a) := by
   have hle : L' ≤ Subgroup.normalizer (L : Set G) :=
-    CFSG.RankThree.GF2n.le_normalizer_of_comm (fun x hx y hy => (hcomm y hy x hx).symm)
-  obtain ⟨e, he, f, hf, rfl⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hle ht
+    shift_le_normalizer_of_comm (fun x hx y hy => (hcomm y hy x hx).symm)
+  obtain ⟨e, he, f, hf, rfl⟩ := exists_mul_of_sup hle ht
   have he' : a * f * a ∈ L := hL'L f hf
   have hg : a * e * a ∈ L' := hLL' e he
   have hcomm' : (a * f * a) * (a * e * a) = (a * e * a) * (a * f * a) :=
@@ -414,18 +403,6 @@ end Equational
 section Transvection
 
 variable {G : Type} [Group G]
-
-theorem sec51_normalizer_le [Finite G] {A T : Subgroup G} (hTI : IsTI A) (hTA : T ≤ A)
-    (hT : T ≠ ⊥) : normalizer (T : Set G) ≤ normalizer (A : Set G) := by
-  intro g hg
-  rw [← conjSubgroup_eq_self_iff]
-  refine conjSubgroup_eq_of_isTI hTI fun h => hT ?_
-  have hTg : conjSubgroup g T = T := conjSubgroup_eq_self_iff.mpr hg
-  have hle : T ≤ A ⊓ conjSubgroup g A := le_inf hTA (by
-    calc T = conjSubgroup g T := hTg.symm
-      _ ≤ conjSubgroup g A := (conjSubgroup_le_conj_iff g).2 hTA)
-  rw [h] at hle
-  exact le_bot_iff.mp hle
 
 structure Sec51Tr (A A₀ : Subgroup G) (a : G) : Prop where
   mem_normalizer : a ∈ normalizer (A : Set G)
@@ -621,21 +598,6 @@ theorem sec51_bender_contra {K : Type} [Group K] [Finite K]
   rw [hwi] at hpw
   exact sec51_bender_aux hK hp hw hu hwu hpw hnc
 
-theorem sec51_eq_one_of_odd {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨x, hx⟩
-  have hpow : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hpow)
-  rcases i with _ | i
-  · exact orderOf_eq_one_iff.1 (by simpa using hi)
-  · rw [hi, pow_succ] at hodd
-    exact absurd hodd (by simp [Nat.not_odd_iff_even])
-
-theorem sec51_isElemAbelian_of_le {E E₀ : Subgroup G} (hE : IsElemAbelian 2 E) (h : E₀ ≤ E) :
-    IsElemAbelian 2 E₀ :=
-  ⟨⟨⟨fun x y => Subtype.ext (congrArg (fun z : ↥E => (z : G))
-    (hE.1.is_comm.comm ⟨x, h x.2⟩ ⟨y, h y.2⟩))⟩⟩, fun x hx => hE.2 x (h hx)⟩
-
 theorem sec51_cancel_comm {c a x : G} (hca : a * c = c * a) (h : a * (c * x) = (c * x) * a) :
     a * x = x * a := by
   apply mul_left_cancel (a := c)
@@ -690,7 +652,7 @@ theorem sec51_swap_M [Finite G] {Abar L L' M' : Subgroup G} {a : G} (ha2 : a * a
       _ = x := by rw [ha2]; group] at this
 
 theorem sec51_conj_of_conj {X Y : Subgroup G} {k : G} (h : Y = conjSubgroup k X) :
-    ∃ k' : G, X = conjSubgroup k' Y := ⟨k⁻¹, by rw [h, conjSubgroup_inv_conj_cancel]⟩
+    ∃ k' : G, X = conjSubgroup k' Y := ⟨k⁻¹, by rw [h, Tim78.EndHelp.conj_inv_conj]⟩
 
 theorem sec51_comm_of_le_normalizer [Finite G] {T U : Subgroup G} (hTel : IsElemAbelian 2 T)
     (hTTI : IsTI T) (hU : ∃ k : G, U = conjSubgroup k T) (hUN : U ≤ normalizer (T : Set G)) :

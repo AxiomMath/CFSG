@@ -1,18 +1,18 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S14Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 
 open Subgroup Wreath
-
-theorem card_centralizer_one_eq {A : Type*} [Group A] :
-    Nat.card (centralizer ({1} : Set A)) = Nat.card A := by
-  have : centralizer ({1} : Set A) = ⊤ :=
-    eq_top_iff.2 fun g _ => mem_centralizer_singleton_iff.2 (by simp)
-  rw [this, Subgroup.card_top]
 
 namespace S14Cfg
 
@@ -36,18 +36,14 @@ theorem exists_pair_rho_eq (α β : MulAut ↥c.L₁) : ∃ p : ↥c.P, c.pair.r
   obtain ⟨p, hp⟩ := this
   exact ⟨p, hp⟩
 
-omit c [Finite G] in
-theorem orderOf_mk_subgroup {L : Subgroup G} {a : G} (ha : a ∈ L) :
-    orderOf (⟨a, ha⟩ : ↥L) = orderOf a := Subgroup.orderOf_mk a ha
-
 theorem exists_transport (hA : AutFacts ↥c.L₁) {a b : G} (ha : a ∈ c.L₁) (ha3 : orderOf a = 3)
     (hb : b ∈ c.L₁) (hb3 : orderOf b = 3) :
     ∃ p : G, p * c.x * p⁻¹ = a ∧ (t * p * t) * c.x * (t * p * t)⁻¹ = b := by
   have hex : ∀ {a : G} (ha : a ∈ c.L₁), orderOf a = 3 →
       ∃ α : MulAut ↥c.L₁, α ⟨c.x, c.x_mem⟩ = ⟨a, ha⟩ := by
     intro a ha h
-    exact hA.1 _ _ (by rw [orderOf_mk_subgroup c.x_mem]; exact c.x_ord)
-      (by rw [orderOf_mk_subgroup ha]; exact h)
+    exact hA.1 _ _ (by rw [orderOf_mk_eq c.x_mem]; exact c.x_ord)
+      (by rw [orderOf_mk_eq ha]; exact h)
   obtain ⟨α, hα⟩ := hex ha ha3
   obtain ⟨β, hβ⟩ := hex hb hb3
   obtain ⟨p, hp⟩ := c.exists_pair_rho_eq α β
@@ -104,7 +100,7 @@ theorem card_P_inf_centralizer_x (hA : AutFacts ↥c.L₁) :
     Nat.card ↥(c.P ⊓ centralizer ({c.x} : Set G)) = 103680 := by
   let x' : ↥c.P := ⟨c.x, c.x_mem_P⟩
   let xh : ↥c.L₁ := ⟨c.x, c.x_mem⟩
-  have hxho : orderOf xh = 3 := by rw [orderOf_mk_subgroup c.x_mem]; exact c.x_ord
+  have hxho : orderOf xh = 3 := by rw [orderOf_mk_eq c.x_mem]; exact c.x_ord
   have hρx : c.pair.rho x' = base (MulAut.conj xh) 1 := c.pair.rho_of_mem c.x c.x_mem
   have ha1 : MulAut.conj xh ≠ 1 := by
     intro h
@@ -143,7 +139,7 @@ theorem card_P_inf_centralizer_x (hA : AutFacts ↥c.L₁) :
       rw [c.pair.rho_of_mem _ hk, hρx] at hρk
       have h5 := (base_injective.1 hρk).1
       have hko : orderOf (⟨(p : G) * c.x * (p : G)⁻¹, hk⟩ : ↥c.L₁) = 3 := by
-        rw [orderOf_mk_subgroup hk]
+        rw [orderOf_mk_eq hk]
         have := MulEquiv.orderOf_eq (MulAut.conj (p : G)) c.x
         simp only [MulAut.conj_apply] at this
         rw [this]
@@ -154,14 +150,14 @@ theorem card_P_inf_centralizer_x (hA : AutFacts ↥c.L₁) :
   have hsurj' : Function.Surjective c.pair.rho := MonoidHom.range_eq_top.1 c.rho_range
   rw [← Nat.card_congr (subgroupOfEquivOfLe
       (inf_le_left : c.P ⊓ centralizer ({c.x} : Set G) ≤ c.P)).toEquiv,
-    hcomap, card_comap_of_surj c.pair.rho hsurj', c.ker_rho_card, hρx,
+    hcomap, card_comap_of_surjective c.pair.rho hsurj', c.ker_rho_card, hρx,
     card_centralizer_base_of_not_isConj (a := MulAut.conj xh) (b := 1)
       (fun h => ha1 (isConj_one_left.1 h)),
-    hA.2.1 _ hxho, card_centralizer_one_eq, hA.2.2.1]
+    hA.2.1 _ hxho, card_centralizer_one, hA.2.2.1]
 
 theorem not_isConj_x_y (hA : AutFacts ↥c.L₁) : ¬ IsConj c.x c.y := by
   intro h
-  have h1 := card_centralizer_eq_of_isConj h
+  have h1 := FeitThompson.natCard_centralizer_eq_of_isConj h
   rw [c.card_Cy] at h1
   have h2 := Subgroup.card_dvd_of_le
     (inf_le_right : c.P ⊓ centralizer ({c.x} : Set G) ≤ centralizer ({c.x} : Set G))

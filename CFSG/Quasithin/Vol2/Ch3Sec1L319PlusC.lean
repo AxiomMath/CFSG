@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1L319QMinC
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Form
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Nine
 public import CFSG.Quasithin.Vol2.Ch3zCmp
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem lemma319SixPlusD_of_shapeC (hShape : Lemma319SixShapeD) : Lemma319SixPlu
   have hnff : ¬ IsFFInt M₀ V h.reduced.2.2.1 := fun hff =>
     h.not_qInt_le_one ((isFFInt_iff_qInt_le_one _ _ _).mp hff)
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
-  have hUT : conjClosure V H ≤ T := conjClosure_le_T hD h.le_pCore
+  have hUT : conjClosure V H ≤ T := MS09.conjClosure_le_T hD h.le_pCore
   have hTH : T ≤ H := h.hStar.1.1
   have hUH : conjClosure V H ≤ H := hUT.trans hTH
   have hUe := hconcl.elemAbelian

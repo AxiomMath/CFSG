@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneData
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -157,7 +158,7 @@ theorem OneLieBase.centralizer_le {T : Sylow p K} (D : OneLieBase p K T) {g : K}
   obtain ⟨u, hu, hgu⟩ := D.inner (MulAut.conj g) fun t ht => by
     rw [MulAut.conj_apply, hg t ht]
     group
-  have := conj_injective_of_center_trivial D.center hgu
+  have := conj_inj_of_center_bot D.center hgu
   rwa [this]
 
 theorem OneLieBase.glbCore_eq (hp : p.Prime) {T : Sylow p K} (D : OneLieBase p K T)

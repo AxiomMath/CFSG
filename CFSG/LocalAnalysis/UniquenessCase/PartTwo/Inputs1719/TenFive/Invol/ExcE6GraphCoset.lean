@@ -62,7 +62,7 @@ theorem exists_inv_E6_graph_of {K : Type} [Field K] [Finite K] {p e : ℕ} (hp :
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hdb : baseChangeGL ι (rootDiagUnit TwistTag.E6.tag a) = rootDiagUnit TwistTag.E6.tag b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 K) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : adjointGroup TwistTag.E6.tag K,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag K) * (x * P)⁻¹ =
@@ -146,7 +146,7 @@ theorem exists_inv_E6_graph_of {K : Type} [Field K] [Finite K] {p e : ℕ} (hp :
     have hdι : baseChangeGL ι (rootDiagUnit TwistTag.E6.tag
         (![1, -1, 1, 1, 1, 1] : Fin TwistTag.E6.tag.rank → Kˣ)) =
         rootDiagUnit TwistTag.E6.tag ![1, -1, 1, 1, 1, 1] := by
-      refine (baseChangeGL_rootDiagUnit ι _).trans ?_
+      refine (SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι _).trans ?_
       congr 1
       funext i
       change Fin 6 at i

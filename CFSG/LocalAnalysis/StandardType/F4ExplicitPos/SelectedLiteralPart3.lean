@@ -153,7 +153,7 @@ theorem f4_literal_selected_pair
     have hstable : ((MulAction.toPerm w) : (Fin Tag.F4.rank → ℤ) → (Fin Tag.F4.rank → ℤ)) ''
         componentRoots (jointChar (coord ⟨x, FD.h17⟩) (coord ⟨d, hdD⟩)) iJ =
         componentRoots (jointChar (coord ⟨x, FD.h17⟩) (coord ⟨d, hdD⟩)) iJ :=
-      joint_componentRoots_image_eq_of_coord Δ (MulAction.toPerm w) hFrob
+      OddKernelActual.f4_joint_componentRoots_image_eq_of_coord Δ (MulAction.toPerm w) hFrob
         (coord ⟨x, FD.h17⟩) (coord ⟨d, hdD⟩) hTorX hTorD hpOdd hpa hpd iJ
     have hle : Jbar ≤ rootSpan .F4 (F4Omega f)
         (componentRoots (jointChar (coord ⟨x, FD.h17⟩) (coord ⟨d, hdD⟩)) iJ) := by

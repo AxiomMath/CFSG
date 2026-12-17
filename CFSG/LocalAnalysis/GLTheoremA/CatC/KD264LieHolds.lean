@@ -26,7 +26,7 @@ theorem kd264KLie_holds (hI : KD264LieInputs) (p : ℕ) (hp : p.Prime) (hp2 : p 
       (kd264Amb_holds 3 Nat.prime_three (by decide))
   exact kd264KLie_of_coreS hp hp2 (fun Y _ _ => lBalanceAt_holds Y p hp)
     (listedMultiplierBound_of_tables
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       sporadicMultiplierTable_holds p)
     (hatOddMultiplierBound_of_tables sporadicMultiplierTable_holds)
     (kd264CoreS_holds hI (kd264PL_holds p hp hp2) (hBS p hp hp2) (kd264Amb_holds p hp hp2) hY1

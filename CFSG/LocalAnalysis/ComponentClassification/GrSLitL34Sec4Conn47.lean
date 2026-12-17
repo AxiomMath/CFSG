@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Inputs47C
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma46W
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,12 +18,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem commute_of_commutatorElement_eq_one {G : Type} [Group G] {d g : G}
-    (h : d⁻¹ * g⁻¹ * d * g = 1) : d * g = g * d := by
-  calc d * g = g * d * (d⁻¹ * g⁻¹ * d * g) := by group
-    _ = g * d := by rw [h, mul_one]
 
 theorem card_le_two_mul_card_inf_centralizer [Finite G] {D : Subgroup G} {g a : G}
     (haD : ∀ d ∈ D, a * d = d * a)
@@ -32,7 +32,7 @@ theorem card_le_two_mul_card_inf_centralizer [Finite G] {D : Subgroup G} {g a : 
   have hd₀g : d₀⁻¹ * g⁻¹ * d₀ * g = a := by
     rcases hD d₀ hd₀D with h1 | h1
     · exact absurd (mem_inf.mpr ⟨hd₀D, mem_centralizer_singleton_iff.mpr
-        (commute_of_commutatorElement_eq_one h1)⟩) hd₀H
+        (comm_of_form h1)⟩) hd₀H
     · exact h1
   have hsub : (D : Set G) ⊆ (H : Set G) ∪ (fun h => d₀ * h) '' (H : Set G) := by
     intro d hd
@@ -42,7 +42,7 @@ theorem card_le_two_mul_card_inf_centralizer [Finite G] {D : Subgroup G} {g a : 
     have hdg : d⁻¹ * g⁻¹ * d * g = a := by
       rcases hD d hd with h1 | h1
       · exact absurd (mem_inf.mpr ⟨hd, mem_centralizer_singleton_iff.mpr
-          (commute_of_commutatorElement_eq_one h1)⟩) hdH
+          (comm_of_form h1)⟩) hdH
       · exact h1
     refine ⟨d₀⁻¹ * d, mem_inf.mpr ⟨mul_mem (inv_mem hd₀D) hd, ?_⟩, by group⟩
     rw [mem_centralizer_singleton_iff]
@@ -92,12 +92,6 @@ theorem exists_eq_sup_of_eight [Finite G] {A : Subgroup G} (hA : IsEightGroup A)
   refine ⟨a₁, ha₁A, a₂, ha₂A, (eq_of_le_of_card_ge (sup_le hVA (zpowers_le.mpr ha₂A)) ?_).symm⟩
   rw [hA.2, hWc, hVc, hz2]
 
-theorem commute_zpowers_right {x y : G} (h : x * y = y * x) :
-    ∀ w ∈ zpowers y, x * w = w * x := by
-  intro w hw
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  exact (Commute.zpow_right (show Commute x y from h) k).eq
-
 theorem commute_sup_zpowers {x y : G} {H : Subgroup G} (hH : ∀ w ∈ H, x * w = w * x)
     (hy : x * y = y * x) : ∀ w ∈ H ⊔ zpowers y, x * w = w * x := by
   have h1 : H ⊔ zpowers y ≤ centralizer ({x} : Set G) := sup_le
@@ -120,7 +114,7 @@ theorem card_sup_zpowers_eq_four [Finite G] {u v : G} (hu : u * u = 1) (hv : v *
     (hu1 : u ≠ 1) (hv1 : v ≠ 1) (huv : u ≠ v) (hc : u * v = v * u) :
     Nat.card ↥(zpowers u ⊔ zpowers v) = 4 := by
   have hvu : v ∉ zpowers u := fun hm => by
-    rcases eq_one_or_eq_of_mem_zpowers hu hm with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu hm with h | h
     · exact hv1 h
     · exact huv h.symm
   obtain ⟨-, hc'⟩ := isElemTwo_sup_zpowers (isElemTwo_zpowers hu) hv hvu fun e he => by
@@ -180,7 +174,7 @@ theorem central (h : Conn47Data P Q Z A₀ a z) {w : G} (hw : w ∈ Z) {y : G} (
 theorem exists_mul (h : Conn47Data P Q Z A₀ a z) {y : G} (hy : y ∈ P ⊔ Q) :
     ∃ u ∈ P, ∃ v ∈ Q, y = u * v := by
   have hPN : P ≤ normalizer (Q : Set G) := fun p hp =>
-    mem_normalizer_of_forall_commute fun q hq => h.comm p hp q hq
+    normalizer_of_commute fun q hq => h.comm p hp q hq
   have hy' : y ∈ (P : Set G) * (Q : Set G) := by
     rw [← coe_mul_of_left_le_normalizer_right P Q hPN]
     exact hy
@@ -264,7 +258,7 @@ theorem connected_of_centralizing [Finite G] (h : Conn47Data P Q Z A₀ a z) {B 
     have h2 := card_le_two_mul_card_inf_centralizer (D := A₀) (g := b₀) (a := a)
       (fun d hd => h.central h.a_mem_Z (hAS hd)) (fun d hd => by
         have := h.comm_A hd (hBS hb₀B)
-        exact eq_one_or_eq_of_mem_zpowers h.a_sq this)
+        exact eq_one_or_eq_of_mem_zpowers_of_mul_self h.a_sq this)
     rw [h.A_eight.2] at h2
     exact (by omega : 4 ≤ Nat.card ↥(A₀ ⊓ centralizer ({b₀} : Set G))).trans (card_le_of_le hA₁eq)
   have hA₁B₁ : IsElemTwo (A₁ ⊔ B₁) := (h.A_eight.1.mono inf_le_left).sup
@@ -355,10 +349,10 @@ theorem connected_of_centralizing [Finite G] (h : Conn47Data P Q Z A₀ a z) {B 
     ((card_le_of_le (le_sup_left : A₁ ≤ A₁ ⊔ B₁)).trans hA₁B₁4) hA₁4
   have hX8 : IsEightGroup (A₁ ⊔ zpowers v₁) := ⟨hXe, by rw [hXc, hA₁4']⟩
   have hXS' : A₁ ⊔ zpowers v₁ ≤ P ⊔ Q :=
-    sup_le (hA₁P.trans le_sup_left) (zpowers_le.mpr (mem_sup_right hv₁Q))
+    sup_le (hA₁P.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right hv₁Q))
   have hv₁u : v₁ * u = u * v₁ := (h.comm u hu v₁ hv₁Q).symm
   have hv₁v' : v₁ * v = v * v₁ := by
-    have hc := h.central hv₁v (mem_sup_right hv)
+    have hc := h.central hv₁v (Subgroup.mem_sup_right hv)
     calc v₁ * v = (v₁ * v⁻¹) * v * v := by group
       _ = v * (v₁ * v⁻¹) * v := by rw [hc]
       _ = v * v₁ := by group
@@ -393,7 +387,7 @@ theorem pPart_of_le_sup (h : Conn47Data P Q Z A₀ a z) {B : Subgroup G} (hBS : 
       (∀ u ∈ P ⊓ (B ⊔ Q), u * u ∈ Z) ∧ ∀ b ∈ B, ∃ u ∈ P ⊓ (B ⊔ Q), ∃ q ∈ Q, b = u * q := by
   have hBN : B ≤ normalizer (Q : Set G) := fun b hb => by
     obtain ⟨u, hu, v, hv, rfl⟩ := h.exists_mul (hBS hb)
-    exact mul_mem (mem_normalizer_of_forall_commute fun q hq => h.comm u hu q hq)
+    exact mul_mem (normalizer_of_commute fun q hq => h.comm u hu q hq)
       (le_normalizer hv)
   have hdec : ∀ u ∈ B ⊔ Q, ∃ b ∈ B, ∃ q ∈ Q, u = b * q := by
     intro u hu
@@ -448,7 +442,7 @@ theorem pPart_of_le_sup (h : Conn47Data P Q Z A₀ a z) {B : Subgroup G} (hBS : 
     exact mul_mem hq hq
   · obtain ⟨u, hu, q, hq, rfl⟩ := h.exists_mul (hBS hb)
     refine ⟨u, mem_inf.mpr ⟨hu, ?_⟩, q, hq, rfl⟩
-    have := mul_mem (mem_sup_left hb : u * q ∈ B ⊔ Q) (mem_sup_right (inv_mem hq))
+    have := mul_mem (Subgroup.mem_sup_left hb : u * q ∈ B ⊔ Q) (Subgroup.mem_sup_right (inv_mem hq))
     rwa [mul_inv_cancel_right] at this
 
 theorem exists_centralizing_involution [Finite G] (h : Conn47Data P Q Z A₀ a z)
@@ -470,7 +464,7 @@ theorem exists_centralizing_involution [Finite G] (h : Conn47Data P Q Z A₀ a z
   have hBN : B ≤ normalizer (E : Set G) := fun b hb => by
     obtain ⟨u, hu, q, hq, rfl⟩ := hdec b hb
     refine mul_mem (le_normalizer (hXE hu)) ?_
-    exact mem_normalizer_of_forall_commute fun e he => (h.comm e (hEP he) q hq).symm
+    exact normalizer_of_commute fun e he => (h.comm e (hEP he) q hq).symm
   set D : Subgroup G := B ⊔ E with hDdef
   have hDS : D ≤ P ⊔ Q := sup_le hBS hES
   have hcard := card_sup_mul_inf_eq_mul_of_normalizes hBN
@@ -494,7 +488,7 @@ theorem exists_centralizing_involution [Finite G] (h : Conn47Data P Q Z A₀ a z
     have h1 := h.comm_A hg (hDS hd)
     have h2 : d⁻¹ * g⁻¹ * d * g = (g⁻¹ * d⁻¹ * g * d)⁻¹ := by group
     rw [h2]
-    exact eq_one_or_eq_of_mem_zpowers h.a_sq (inv_mem h1)
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self h.a_sq (inv_mem h1)
   have hcB : ∀ g ∈ B, ∀ d ∈ D, d⁻¹ * g⁻¹ * d * g = 1 ∨ d⁻¹ * g⁻¹ * d * g = a := by
     intro g hg d hd
     obtain ⟨b, hb, e, he, rfl⟩ := hDdec d hd
@@ -505,7 +499,7 @@ theorem exists_centralizing_involution [Finite G] (h : Conn47Data P Q Z A₀ a z
         _ = e⁻¹ * b⁻¹ * (b * g⁻¹) * e * g := by rw [hbg']
         _ = e⁻¹ * g⁻¹ * e * g := by group
     rw [key]
-    exact eq_one_or_eq_of_mem_zpowers h.a_sq (hEB e he g hg)
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self h.a_sq (hEB e he g hg)
   have hacen : ∀ d ∈ D, a * d = d * a := fun d hd => h.central h.a_mem_Z (hDS hd)
   set D₁ : Subgroup G := D ⊓ centralizer ({c₁} : Set G) with hD₁
   set D₂ : Subgroup G := D₁ ⊓ centralizer ({c₂} : Set G) with hD₂
@@ -569,11 +563,11 @@ theorem exists_centralizing_involution [Finite G] (h : Conn47Data P Q Z A₀ a z
     have hwc : (e⁻¹ * b⁻¹ * e * b) * e = e * (e⁻¹ * b⁻¹ * e * b) :=
       h.central (h.zpowers_a_le hcomm) (hES he)
     rw [key, mul_assoc, hwc, ← mul_assoc]
-    exact eq_one_or_eq_of_mem_zpowers h.a_sq (mul_mem he2 hcomm)
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self h.a_sq (mul_mem he2 hcomm)
   rcases hc2 with hc2 | hc2
   · exact ⟨c, hDS hcD, hcZ, hc2, hcenA c hca hcc₁ hcc₂, hcenB c hca hcb₁ hcb₂⟩
   ·
-    have hzS : z ∈ P ⊔ Q := mem_sup_left (h.Z_le_P h.z_mem)
+    have hzS : z ∈ P ⊔ Q := Subgroup.mem_sup_left (h.Z_le_P h.z_mem)
     have hzc := fun y (hy : y ∈ P ⊔ Q) => h.central h.z_mem hy
     refine ⟨c * z, mul_mem (hDS hcD) hzS, fun hm => hcZ (by
       have := mul_mem hm (inv_mem h.z_mem)
@@ -585,7 +579,7 @@ theorem exists_centralizing_involution [Finite G] (h : Conn47Data P Q Z A₀ a z
         _ = 1 := by rw [hc2, h.z_sq, h.a_sq]
     · intro d hd
       have h1 := hcenA c hca hcc₁ hcc₂ d hd
-      have h2 := hzc d (h.A_le hd |> mem_sup_left)
+      have h2 := hzc d (h.A_le hd |> Subgroup.mem_sup_left)
       calc c * z * d = c * (z * d) := by group
         _ = c * (d * z) := by rw [h2]
         _ = d * c * z := by rw [← mul_assoc, h1]
@@ -625,10 +619,10 @@ theorem connected_of_not_le_of_mem [Finite G] (h : Conn47Data P Q Z A₀ a z) {B
     have hB₂S : zpowers a ⊔ zpowers b ⊔ zpowers c ≤ P ⊔ Q := sup_le
       (sup_le (zpowers_le.mpr (hBS haB)) (zpowers_le.mpr (hBS hbB))) (zpowers_le.mpr hcS)
     have hB₂P : ¬ zpowers a ⊔ zpowers b ⊔ zpowers c ≤ P := fun hle =>
-      hbP (hle (mem_sup_left (mem_sup_right (mem_zpowers b))))
+      hbP (hle (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers b))))
     have haB₂ : a ∈ zpowers a ⊔ zpowers b ⊔ zpowers c :=
-      mem_sup_left (mem_sup_left (mem_zpowers a))
-    have hcB₂ : c ∈ zpowers a ⊔ zpowers b ⊔ zpowers c := mem_sup_right (mem_zpowers c)
+      Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a))
+    have hcB₂ : c ∈ zpowers a ⊔ zpowers b ⊔ zpowers c := Subgroup.mem_sup_right (mem_zpowers c)
     have h₂ := h.connected_of_centralizing hB₂S hB₂8 haB₂ hB₂P hcB₂ hca hcA
     refine connectedIn_head hBS hB₂S hB hB₂8 (fun u hu v hv => ?_) h₂
     have hu' : ∀ w ∈ zpowers a ⊔ zpowers b, u * w = w * u := fun w hw =>
@@ -666,10 +660,10 @@ theorem connected_of_not_le [Finite G] (h : Conn47Data P Q Z A₀ a z) {B : Subg
     (h.central h.a_mem_Z (hBS (hVB he))).symm
   have hB'8 : IsEightGroup (zpowers b ⊔ zpowers b' ⊔ zpowers a) := ⟨hB'e, by rw [hB'c, hV4]⟩
   have hB'S : zpowers b ⊔ zpowers b' ⊔ zpowers a ≤ P ⊔ Q :=
-    sup_le (hVB.trans hBS) (zpowers_le.mpr (mem_sup_left (h.Z_le_P h.a_mem_Z)))
+    sup_le (hVB.trans hBS) (zpowers_le.mpr (Subgroup.mem_sup_left (h.Z_le_P h.a_mem_Z)))
   have hB'P : ¬ zpowers b ⊔ zpowers b' ⊔ zpowers a ≤ P := fun hle =>
-    hbP (hle (mem_sup_left (mem_sup_left (mem_zpowers b))))
-  have h₂ := h.connected_of_not_le_of_mem hB'S hB'8 (mem_sup_right (mem_zpowers a)) hB'P
+    hbP (hle (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers b))))
+  have h₂ := h.connected_of_not_le_of_mem hB'S hB'8 (Subgroup.mem_sup_right (mem_zpowers a)) hB'P
   refine connectedIn_head hBS hB'S hB hB'8 (fun u hu v hv => ?_) h₂
   have hu' : ∀ w ∈ zpowers b ⊔ zpowers b', u * w = w * u := fun w hw => hB.1.1 u hu w (hVB hw)
   exact commute_sup_zpowers hu' (h.central h.a_mem_Z (hBS hu)).symm v hv
@@ -696,9 +690,9 @@ theorem isThreeConnected [Finite G] (h : Conn47Data P Q Z A₀ a z) {y : G} (hyQ
         h.comm e (hBP (hVB he)) y hyQ
       have hB'8 : IsEightGroup (zpowers x ⊔ zpowers x' ⊔ zpowers y) := ⟨hB'e, by rw [hB'c, hV4]⟩
       have hB'S : zpowers x ⊔ zpowers x' ⊔ zpowers y ≤ P ⊔ Q :=
-        sup_le (hVB.trans hBS) (zpowers_le.mpr (mem_sup_right hyQ))
+        sup_le (hVB.trans hBS) (zpowers_le.mpr (Subgroup.mem_sup_right hyQ))
       have hB'P : ¬ zpowers x ⊔ zpowers x' ⊔ zpowers y ≤ P := fun hle =>
-        hyP (hle (mem_sup_right (mem_zpowers y)))
+        hyP (hle (Subgroup.mem_sup_right (mem_zpowers y)))
       refine connectedIn_head hBS hB'S hB hB'8 (fun u hu v hv => ?_)
         (h.connected_of_not_le hB'S hB'8 hB'P)
       have hu' : ∀ w ∈ zpowers x ⊔ zpowers x', u * w = w * u := fun w hw =>
@@ -730,7 +724,7 @@ theorem l34Lemma47ConnectStep_of_inputs (hSq : L34NoSquareRootFact)
   intro G _ _ a x J S A hset _ hZc hZ4 y hyQ hy2 hyZ
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have hS2 : IsPGroup 2 S := isPGroup_of_isSylowTwoIn hS
   set P : Subgroup G := S ⊓ J with hPdef
   set Q : Subgroup G := S ⊓ coreActionKernel J with hQdef
@@ -777,7 +771,7 @@ theorem l34Lemma47ConnectStep_of_inputs (hSq : L34NoSquareRootFact)
     have hw' : w ∈ zpowers a₀ := by
       rw [hwk, hm, zpow_mul, zpow_two]
       exact zpow_mem (mem_zpowers _) m
-    exact eq_one_or_eq_of_mem_zpowers ha₀2 hw'
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self ha₀2 hw'
   have hZcP : IsCyclic ↥(P ⊓ zStarIn J) := by rwa [hZP]
   have hZ4P : Nat.card ↥(P ⊓ zStarIn J) = 4 := by rw [hZP]; exact hZ4
   obtain ⟨A₀, hA₀P, hA₀8, ha₀A₀, hA₀c, hEf⟩ :=
@@ -809,7 +803,7 @@ theorem l34Lemma47ConnectStep_of_inputs (hSq : L34NoSquareRootFact)
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   have hWN : withKernel J ≤ normalizer (J : Set G) := withKernel_le_normalizer J
   have hNW : normalizer (J : Set G) ≤ normalizer ((withKernel J : Subgroup G) : Set G) :=
-    fun n hn => mem_normalizer_of_map_le_self (map_conj_withKernel_le hn)
+    fun n hn => mem_normalizer_of_map_le (map_conj_withKernel_le hn)
   have hSyl := isSylowTwoIn_withKernel hS
   have hle : P ⊔ Q ≤ S ⊓ withKernel J := le_inf (sup_le inf_le_left inf_le_left)
     (sup_le (inf_le_right.trans le_sup_left) (inf_le_right.trans le_sup_right))

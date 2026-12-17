@@ -130,7 +130,7 @@ theorem mat_b (hLySeed : LySeed) : mat hLySeed (b hLySeed) = mB := rfl
 
 theorem closure_ab (hLySeed : LySeed) :
     Subgroup.closure ({a hLySeed, b hLySeed} : Set (J hLySeed)) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA hLySeed, gB hLySeed} : Set (GL (Fin 111) (ZMod 5)))
   convert h using 2
   ext x
@@ -181,3 +181,28 @@ theorem det_and_form (hLySeed : LySeed)
         _ = lyF := by rw [hinv', Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
 
 end CFSG.Sporadic.Ly
+
+end
+
+namespace CFSG.Sporadic.LySchreier
+open CFSG.Sporadic.Ly
+open Matrix
+
+public theorem mat_pow' (hseed : LySeed) (g : J hseed) (n : ℕ) :
+    mat hseed (g ^ n) = (mat hseed g) ^ n := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, mat_one hseed]
+  | succ n ih => rw [pow_succ, pow_succ, mat_mul hseed, ih]
+
+end CFSG.Sporadic.LySchreier
+
+namespace CFSG.Sporadic.LySchreier
+open CFSG.Sporadic.Ly
+open Matrix
+
+public theorem a_inv' (hseed : LySeed) : (a hseed)⁻¹ = a hseed := by
+  rw [inv_eq_iff_mul_eq_one]
+  apply mat_injective hseed
+  rw [mat_mul hseed, mat_one hseed, mat_a hseed, mA_sq hseed]
+
+end CFSG.Sporadic.LySchreier

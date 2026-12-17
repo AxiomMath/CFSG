@@ -5,6 +5,8 @@ import CFSG.GroupTheory.SolvableHallNodes
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.GroupTheory.SteinbergBMScalarActionQuasisimpleQuotient
 import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -87,7 +89,7 @@ theorem odd_core_fixed_residual_retains_two_subgroups_and_scalar_center {p : ℕ
   have hCeq : C = (C ⊓ O) ⊔ P := by
     refine le_antisymm (fun c hc => ?_) (sup_le inf_le_left hPC)
     obtain ⟨o, ho, x, hx, rfl⟩ := hCdec c hc
-    exact mul_mem (mem_sup_left ho) (mem_sup_right hx)
+    exact mul_mem (Subgroup.mem_sup_left ho) (Subgroup.mem_sup_right hx)
   refine ⟨hOP, hCeq, fun R hRC hR2 => ?_, ?_⟩
   swap
   · intro hPq q hq D hDn hDq hLD z hz hk
@@ -168,7 +170,7 @@ theorem odd_core_fixed_residual_retains_two_subgroups_and_scalar_center {p : ℕ
         have : Nontrivial P := CFSG.LocalCores.isQuasisimple_nontrivial hPq
         exact Group.IsPerfect.not_isSolvable P inferInstance
       · exact h
-    have hα := CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center
+    have hα := PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central
       (MulAut.conj (⟨z, hz⟩ : P)) fun g => by
         apply hOZ
         rw [mem_subgroupOf]

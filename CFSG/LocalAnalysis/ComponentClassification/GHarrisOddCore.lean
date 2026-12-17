@@ -89,7 +89,7 @@ theorem conj_mem_OM' {g o : G} (hg : g ∈ D.M) (ho : o ∈ D.OM) : g⁻¹ * o *
 theorem odd_orderOf_of_mem_OM [Finite G] {o : G} (ho : o ∈ D.OM) : Odd (orderOf o) :=
   GrSLit.odd_orderOf_of_mem_map_pPrimeCore ho
 
-theorem odd_card_OM [Finite G] : Odd (Nat.card D.OM) := GrSLit.odd_card_map_pPrimeCore _
+theorem odd_card_OM [Finite G] : Odd (Nat.card D.OM) := UnbalancedGS.odd_card_map_pPrimeCore_two _
 
 theorem le_OM {K : Subgroup G} (hKM : K ≤ D.M) (hnorm : ∀ g ∈ D.M, ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (hodd : Odd (Nat.card K)) : K ≤ D.OM :=

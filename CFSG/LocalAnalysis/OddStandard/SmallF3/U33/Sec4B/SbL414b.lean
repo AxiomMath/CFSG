@@ -36,7 +36,7 @@ theorem ctx13_T_facts (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
   have hcard : Nat.card ↥(ctxCO t tau x₁ x₂ rho) = 8 := by
     obtain ⟨e⟩ := hc.CO_dihedral
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
-  have hO : IsPGroup 2 (ctxO t tau x₁ x₂) := isPGroup_pCoreOf (ctxM t tau x₁ x₂)
+  have hO : IsPGroup 2 (ctxO t tau x₁ x₂) := LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf (ctxM t tau x₁ x₂)
   have hCO : IsPGroup 2 (ctxCO t tau x₁ x₂ rho) := hO.to_le inf_le_left
   refine ⟨?_, ?_, ?_⟩
   · rw [← hc.CO_eq]
@@ -45,5 +45,17 @@ theorem ctx13_T_facts (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     exact hCO
   · rw [← hc.CO_eq]
     exact hcard
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public lemma l17_t_sq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : t * t = 1 := by
+  simpa [pow_two] using (ctx13_relations hc).1
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

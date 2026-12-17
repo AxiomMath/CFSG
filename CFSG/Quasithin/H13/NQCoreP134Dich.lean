@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3Thm137
 public import CFSG.Quasithin.H13.NQCoreP134Pair
 public import CFSG.Quasithin.H13.NQCoreP134Setup
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Fitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -64,7 +71,7 @@ theorem le_of_normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat �
   have hinv := fun (W : Subgroup Γ) (hW : N ≤ Subgroup.normalizer (W : Set Γ)) =>
     inf_le_or_le_of_irreducible hPp hexp hNP hirr hW
   have hPD : P ≤ D := by
-    rcases hinv D (le_normalizer_of_normal hDn N) with h | h
+    rcases hinv D (sd_hBN hDn N) with h | h
     · exfalso
       obtain ⟨u, huP, hu⟩ := hOC Γ L P p hp.out hp5 hyp hLn hL hPp
       have huP' : Subgroup.zpowers u ≤ P := Subgroup.zpowers_le.mpr huP
@@ -73,7 +80,7 @@ theorem le_of_normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat �
         have hx' := hu hx
         rw [sup_comm] at hx'
         obtain ⟨d, hd, v, hv, rfl⟩ :=
-          (mem_sup_iff_of_le_normalizer (le_normalizer_of_normal hDn _)).1 hx'
+          (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (sd_hBN hDn _)).1 hx'
         have hvP : v ∈ P := huP' hv
         have hdP : d ∈ P := by
           have := P.mul_mem hx (P.inv_mem hvP)
@@ -90,12 +97,12 @@ theorem le_of_normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat �
       omega
     · exact h
   have hPC : P ⊓ C ≤ ⁅P, P⁆ := by
-    rcases hinv C (le_normalizer_of_normal hCn N) with h | h
+    rcases hinv C (sd_hBN hCn N) with h | h
     · exact h
     · exact absurd h hLP
   have hZ : Nat.card (L ⊓ C : Subgroup Γ) = 1 ∨ Nat.card (L ⊓ C : Subgroup Γ) = 3 := by
-    rw [card_inf_centralizer]
-    exact card_center_of_a36Common' hL.1 (h36 L hLc).2.1
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer]
+    exact SBc13.card_center_of_quasisimple hL.1 (h36 L hLc).2.1
   have hPZ : P ⊓ (L ⊓ C) = ⊥ := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (hPp.to_le (inf_le_left : P ⊓ (L ⊓ C) ≤ P))
     have hdvd : Nat.card (P ⊓ (L ⊓ C) : Subgroup Γ) ∣ Nat.card (L ⊓ C : Subgroup Γ) :=
@@ -113,23 +120,23 @@ theorem le_of_normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat �
         have := Nat.le_of_dvd (by norm_num) hpd
         omega
   have hPL : P ≤ L := by
-    rcases hinv L (le_normalizer_of_normal hLn N) with h | h
+    rcases hinv L (sd_hBN hLn N) with h | h
     swap
     · exact h
     exfalso
     by_cases hpC : p ∣ Nat.card C
     · by_cases hPC1 : P ⊓ C = ⊥
-      · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hCn P) hPC1 hpC
+      · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hCn P) hPC1 hpC
       by_cases hPL1 : P ⊓ L = ⊥
       · by_cases hpL : p ∣ Nat.card L
-        · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hLn P) hPL1 hpL
+        · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hLn P) hPL1 hpL
         · apply hLP
           intro x hx
           exact mem_of_mem_sup_of_coprime (M := L) (M' := C) le_rfl hpL (hPD hx) (hexp x hx)
       have hle : (P ⊓ L) ⊔ (P ⊓ C) ≤ ⁅P, P⁆ := sup_le h hPC
       have hnorm : P ⊓ C ≤ Subgroup.normalizer ((P ⊓ L : Subgroup Γ) : Set Γ) :=
         le_normalizer_inf' (inf_le_left.trans Subgroup.le_normalizer)
-          (inf_le_right.trans (P134.centralizer_le_normalizer_self L))
+          (inf_le_right.trans (centralizer_le_normalizer_set L))
       have hdisj : Disjoint (P ⊓ L) (P ⊓ C) := by
         rw [disjoint_iff]
         refine eq_bot_iff.mpr fun x hx => ?_
@@ -201,13 +208,13 @@ theorem le_sup_of_pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ)
     have hle : L.map (MulAut.conj g).toMonoidHom ≤ L ⊔ L' := by
       rw [← hcl]
       intro x hx
-      rw [A38.mem_map_conj] at hx
+      rw [burnsideJ27_mem_map_conj] at hx
       have := mem_conjClosure (Subgroup.mem_top g) hx
       simpa [mul_assoc] using this
     exact A38.eq_or_eq_of_le_sup h37 (A38.cComp_conj hLc) hLc hL'c hle
   have hidx : ∀ x y : Γ, x ∉ Subgroup.normalizer (L : Set Γ) →
       y ∉ Subgroup.normalizer (L : Set Γ) → x⁻¹ * y ∈ Subgroup.normalizer (L : Set Γ) :=
-    fun x y hx hy => index_two' hconj hx hy
+    fun x y hx hy => LocalAnalysis.UniquenessCase.UC22.uc22p22r_inv_mul_mem_normalizer hconj hx hy
   have hPNL : P ≤ Subgroup.normalizer (L : Set Γ) := by
     intro a ha
     by_contra hna
@@ -231,7 +238,7 @@ theorem le_sup_of_pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ)
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hcomm
   have hKNL : L ⊔ L' ≤ Subgroup.normalizer (L : Set Γ) :=
-    sup_le Subgroup.le_normalizer (hL'C.trans (P134.centralizer_le_normalizer_self L))
+    sup_le Subgroup.le_normalizer (hL'C.trans (centralizer_le_normalizer_set L))
   have hNL' : Subgroup.normalizer (L : Set Γ) ≤ Subgroup.normalizer (L' : Set Γ) := by
     intro g hg
     have hgt : L'.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj (g * t)).toMonoidHom := by
@@ -242,9 +249,9 @@ theorem le_sup_of_pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ)
     rcases hconj (g * t) with h | h
     · exfalso
       apply htn
-      have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) (A38.map_conj_eq_iff.mp h)
+      have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
       rwa [inv_mul_cancel_left] at this
-    · exact A38.map_conj_eq_iff.mp (hgt.trans h)
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hgt.trans h)
   have hTL : ¬ T ≤ Subgroup.normalizer (L : Set Γ) := by
     intro hTle
     have hidx2 : (Subgroup.normalizer (L : Set Γ)).index = 2 := by
@@ -298,7 +305,7 @@ theorem le_sup_of_pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ)
   have hPNL' : P ≤ Subgroup.normalizer (L' : Set Γ) := hPNL.trans hNL'
   have hcardL' : Nat.card L' = Nat.card L := (Nat.card_congr (A38.conjEquiv t L).toEquiv).symm
   have hPK : P ≤ L ⊔ L' := by
-    rcases inf_le_or_le_of_irreducible hPp hexp hNP hirr (le_normalizer_of_normal hKn N) with
+    rcases inf_le_or_le_of_irreducible hPp hexp hNP hirr (sd_hBN hKn N) with
       h | h
     ·
       exfalso
@@ -325,7 +332,7 @@ theorem le_sup_of_pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ)
     have hOK : O ≤ L ⊔ L' := hOX _ hKn hPK
     exact hTL (hTON.trans (sup_le (hOK.trans hKNL) fun n hn => hall n hn))
   have hnL' : L.map (MulAut.conj n).toMonoidHom = L' :=
-    (hconj n).resolve_left fun h => hnL (A38.map_conj_eq_iff.mp h)
+    (hconj n).resolve_left fun h => hnL (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   exact ⟨n, hnN, hnL, hnL' ▸ hPK⟩
 
 theorem quotient_main_odd_dich (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ)
@@ -396,7 +403,7 @@ theorem prop134_odd_case_dich (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
   have hirr := irr_modO2Image' hPH (inf_le_left.trans hS.1) inf_le_right
     (irr_of_sylow hS hXH hX hp2 hpX hSyl)
   have hNT : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤ modO2Image H S :=
-    P134.modO2Image_mono inf_le_left
+    L32A.modO2Image_mono inf_le_left
   have hNP : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤
       Subgroup.normalizer (modO2Image H P : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     P134.modO2Image_le_normalizer inf_le_right
@@ -455,7 +462,7 @@ theorem prop134_odd_case_dich (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
     have hPLLt : P ≤ L ⊔ Lt := by
       refine hPpull _ hOLt (hPK.trans ?_)
       rw [← hLtb]
-      exact sup_le (P134.modO2Image_mono le_sup_left) (P134.modO2Image_mono le_sup_right)
+      exact sup_le (L32A.modO2Image_mono le_sup_left) (L32A.modO2Image_mono le_sup_right)
     have hLLtS : L ⊔ Lt ≤ conjClosure L S := by
       refine sup_le (le_conjClosure L S) ?_
       rintro _ ⟨l, hl, rfl⟩

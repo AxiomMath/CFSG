@@ -45,7 +45,7 @@ theorem codeCls_eq_zero_iff {m : ℕ} (hm : m < 2 ^ 24) (hc : bvec 24 m ∈ C) :
 
 theorem bvec_mem_of_mem_validList
     {n : ℕ} (hn : n ∈ validList) : bvec 24 n ∈ C :=
-  (validList_spec.2.2 n hn).2
+  (Certificates.certificate3015.2.2 n hn).2
 
 theorem mem_validList_of_validB {j n : ℕ} (h : validB j n = true) : n ∈ validList := by
   simp only [validB, Bool.and_eq_true] at h
@@ -150,8 +150,8 @@ theorem fibPt_inj
     (e : fibPt j a = fibPt j b) : a = b := by
   have hav := mem_validList_of_validB ha
   have hbv := mem_validList_of_validB hb
-  exact codeCls_inj (validList_spec.2.2 a hav).1 (validList_spec.2.2 b hbv).1
-    (validList_spec.2.2 a hav).2 (validList_spec.2.2 b hbv).2
+  exact codeCls_inj (Certificates.certificate3015.2.2 a hav).1 (Certificates.certificate3015.2.2 b hbv).1
+    (Certificates.certificate3015.2.2 a hav).2 (Certificates.certificate3015.2.2 b hbv).2
     (Multiplicative.ofAdd.injective (congrArg SemidirectProduct.left e))
 
 theorem orbit_fibPt
@@ -289,7 +289,7 @@ theorem fibPt_mem_fibre_iff
   have hspec := permI_spec_seed j h.lt n hn
   have hpC := mem_C_permI h.perm h.seed_mem hnC hspec
   have hlt : n ^^^ permI (seedA j) n < 2 ^ 24 :=
-    Nat.xor_lt_two_pow (lt_trans (validList_spec.2.2 n hn).1 (by norm_num))
+    Nat.xor_lt_two_pow (lt_trans (Certificates.certificate3015.2.2 n hn).1 (by norm_num))
       (permI_seed_lt j h.lt n hn)
   rw [fibre, Set.mem_ofPred_eq, fibPt, mul_self_eq_one_iff, eligB_iff,
     ← codeCls_permQ h.perm h.coe_seed hnC hspec, ← codeCls_xor hnC hpC,
@@ -318,11 +318,11 @@ theorem eligList_perm {j : ℕ} (hj : j < 3) :
       (fun i => (monoCert i).pts.toList)).Perm (eligList j) := by
   have h1 := List.mergeSort_perm (((List.range 7).filter (fun i => monoSeed.getD i 0 == j)).flatMap
     (fun i => (monoCert i).pts.toList)) (fun a b => decide (a ≤ b))
-  rw [monoCert_partition j hj] at h1
+  rw [CertificateChecks.Batch3016.partition j hj] at h1
   exact h1.symm.trans (List.mergeSort_perm _ _)
 
 theorem eligList_nodup (j : ℕ) : (eligList j).Nodup :=
-  validList_spec.2.1.filter _
+  Certificates.certificate3015.2.1.filter _
 
 theorem mem_eligList_iff {j : ℕ} (hj : j < 3) {n : ℕ} :
     n ∈ eligList j ↔ ∃ i < 7, monoSeed.getD i 0 = j ∧ n ∈ (monoCert i).pts.toList := by

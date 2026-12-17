@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.SylowAltSix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,11 +52,6 @@ theorem card_H0 : Nat.card H0 = 48 := by
   rw [this]
   rfl
 
-theorem card_perm6 : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm]
-  simp [Nat.card_eq_fintype_card]
-  rfl
-
 theorem exists_sylow_in_H0 :
     ∃ Q : Subgroup (Perm (Fin 6)), Q ≤ H0 ∧ Nat.card Q = 16 := by
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := H0) 2 (n := 4)
@@ -73,7 +69,7 @@ theorem exists_conj_sylow_le (S : Subgroup (Perm (Fin 6))) (hS2 : IsPGroup 2 S)
   have hQp : IsPGroup 2 Q := IsPGroup.of_card (n := 4) (by rw [hQcard]; norm_num)
   have hQidx : ¬ 2 ∣ Q.index := by
     have h := Subgroup.card_mul_index Q
-    rw [hQcard, card_perm6] at h
+    rw [hQcard, card_perm_six] at h
     have h45 : Q.index = 45 := by omega
     rw [h45]
     norm_num

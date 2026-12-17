@@ -116,7 +116,7 @@ theorem y6q8_W_le_A :
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
   tauto
 
-private theorem y6q8_cen_aux (h : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z ≠ 1)
+public theorem y6q8_cen_aux (h : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z ≠ 1)
     (_hA : Nat.card ↥(closure {a₁, b₁, a₂, b₂} : Subgroup G) = 32) :
     ∀ a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G),
       (∀ b ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), a * b = b * a) → a = 1 ∨ a = z := by
@@ -291,11 +291,5 @@ theorem y6q8_card_UW (h : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z ≠ 1)
   · rintro (rfl | rfl)
     · exact ⟨one_mem _, one_mem _⟩
     · exact ⟨by rw [← h.a1_sq]; exact pow_mem ha1U 2, by rw [← h.a2_sq]; exact pow_mem ha2W 2⟩
-
-theorem y6q8_cen (h : Y6ARel a₁ b₁ a₂ b₂ z) (hz : z ≠ 1)
-    (hA : Nat.card ↥(closure {a₁, b₁, a₂, b₂} : Subgroup G) = 32) :
-    ∀ a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G),
-      (∀ b ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), a * b = b * a) → a = 1 ∨ a = z :=
-  y6q8_cen_aux h hz hA
 
 end CFSG.OddStandard.HigherRank.YamadaG23

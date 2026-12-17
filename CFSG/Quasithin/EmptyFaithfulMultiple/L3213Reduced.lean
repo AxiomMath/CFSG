@@ -160,7 +160,7 @@ theorem inf_centralizer_vOf_eq (hT : quasithinIsSylowTwo T) (hX : IsXi T X)
     refine xi_mem_pCoreOf_sup hT hX hp hp2 hpow ht fun x hx => hR ⟨?_, ?_⟩
     · exact X.mul_mem ((Subgroup.mem_normalizer_iff.mp (hX.2.1 ht) x).mp hx) (X.inv_mem hx)
     · have h1 : x * t⁻¹ * x⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer
+        (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer
           (hXTV (le_sup_left (b := T) hx))) t⁻¹).mp (Subgroup.inv_mem _ htV)
       have e : t * x * t⁻¹ * x⁻¹ = t * (x * t⁻¹ * x⁻¹) := by group
       rw [e]
@@ -171,7 +171,7 @@ theorem inf_centralizer_vOf_eq (hT : quasithinIsSylowTwo T) (hX : IsXi T X)
   have hTV : T ⊓ Subgroup.centralizer (V : Set G) = R := le_antisymm hTR (le_inf hRT hRV)
   set K := (X ⊔ T) ⊓ Subgroup.centralizer (V : Set G) with hK
   have hKn : X ⊔ T ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
-    A4.mem_normalizer_inf (Subgroup.le_normalizer hg) (A4.mem_normalizer_centralizer (hXTV hg))
+    A4.mem_normalizer_inf (Subgroup.le_normalizer hg) (RankThree.GF2n.mem_normalizer_centralizer (hXTV hg))
   have hRK : R ≤ K := le_inf (pCoreOf_le 2 _) hRV
   rw [hTV]
   exact le_antisymm

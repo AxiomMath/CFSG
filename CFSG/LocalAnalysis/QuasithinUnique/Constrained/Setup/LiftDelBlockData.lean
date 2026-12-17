@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockDict
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -130,7 +131,7 @@ theorem del_family_data
     by_cases hji : j = i
     · subst hji
       have hder := hdelF.derived j
-      have h1 := le_normalizer_commutator
+      have h1 := commutator_normalized
         (blockB ((autOn (⊤ : Subgroup G) V).map ψ) ((Lc j).map ψ))
         (blockB ((autOn (⊤ : Subgroup G) V).map ψ) ((Lc j).map ψ))
       rw [hder, sup_idem] at h1
@@ -164,7 +165,7 @@ theorem del_family_data
     apply (del_model_module layer hdelF i).1
     rw [eq_bot_iff]
     intro w hw
-    have h1 := elOf_mem_modComm θ (Lc i) hw
+    have h1 := Piece.elOf_mem_modComm' θ (Lc i) hw
     rw [h, Subgroup.mem_bot] at h1
     have h2 : elOf θ w = 1 := Subtype.ext h1
     exact (Submodule.mem_bot _).2 (by rw [← vecOf_elOf θ w, h2, vecOf_one])
@@ -184,7 +185,7 @@ theorem del_family_data
       have h2 : elOf θ ((MonoidHom.id (W ≃ₗ[ZMod 2] W)) (ψ x) w' - w') =
           x (elOf θ w') * (elOf θ w')⁻¹ := elOf_sub_eq θ x w'
       rw [h2]
-      exact Subgroup.subset_closure ⟨x, hx, elOf θ w', elOf_mem_modComm θ (Lc i) hw', rfl⟩
+      exact Subgroup.subset_closure ⟨x, hx, elOf θ w', Piece.elOf_mem_modComm' θ (Lc i) hw', rfl⟩
   have hirr : ∀ i, ∀ W' : Subgroup G, W' ≤ modComm V (Lc i) →
       (∀ x ∈ Lc i, ∀ w : V, (w : G) ∈ W' → ((x w : V) : G) ∈ W') →
         W' = ⊥ ∨ W' = modComm V (Lc i) := by

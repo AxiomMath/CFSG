@@ -36,7 +36,7 @@ theorem card_S_eq {G : Type} [Group G] [Finite G] {q : ℕ} {z : G} {S : Sylow 2
   have hv : (Nat.card ↥(K₁ ⊔ K₂)).factorization 2 + 1 = 2 * (Nat.card ↥K₁).factorization 2 := by
     have h := congrArg (fun n => n.factorization 2) hK2
     rw [Nat.factorization_mul h1 (by norm_num), Nat.factorization_mul h2 h2] at h
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at h
+    simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two] at h
     omega
   rw [hs.card_S, hQ]
   have : 4 * 2 ^ (Nat.card ↥(K₁ ⊔ K₂)).factorization 2 =
@@ -146,7 +146,7 @@ theorem exists_T_of_nbhd_uni {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p
     ∃ T : Subgroup G, T ≤ (K₁ ⊔ L ⊔ K₂) ⊓ Cz z ∧ IsPGroup 2 T ∧
       Nat.card ↥(S : Subgroup G) ≤ Nat.card ↥T := by
   have hodd : Odd (p ^ f) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card (by rw [hK]; exact hodd.pow)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hK]; exact hodd.pow)
   obtain ⟨hcomm, hpair⟩ := hN.comm_pairs hK hF hp2 hq
   have hz0 := hN.2.1
   obtain ⟨ψ, ι, hrange, hker, hι, hψι⟩ := exists_surjection_pos_uni p f hK hq

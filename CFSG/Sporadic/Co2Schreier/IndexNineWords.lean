@@ -380,25 +380,9 @@ instance nineSubMulAction : MulAction (Equiv.Perm (Fin 63)) NineSub where
   | [] => []
   | i :: w => ((i + 1 : ℕ) : ℤ) :: nineSigned w
 
-theorem nineLetterValue_map {G H : Type*} [Group G] [Group H] (f : G →* H) (gs : List G) (l : ℤ) :
-    f (letterValue gs l) = letterValue (gs.map f) l := by
-  have hget : (gs.map f).getD (l.natAbs - 1) 1 = f (gs.getD (l.natAbs - 1) 1) := by
-    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-    cases hh : gs[l.natAbs - 1]? with
-    | none => simp [List.getElem?_map, hh]
-    | some g => simp [List.getElem?_map, hh]
-  rw [letterValue_def, letterValue_def, hget]
-  by_cases h : 0 < l <;> simp [h, map_inv]
-
-theorem nineWordValue_map {G H : Type*} [Group G] [Group H] (f : G →* H) (gs : List G)
-    (w : List ℤ) : f (wordValue gs w) = wordValue (gs.map f) w := by
-  rw [wordValue, wordValue, ← List.prod_hom, List.map_map]
-  congr 1
-  exact List.map_congr_left fun l _ => nineLetterValue_map f gs l
-
 theorem letterValue_natSucc {G : Type*} [Group G] (gs : List G) (i : ℕ) :
     letterValue gs (((i + 1 : ℕ) : ℤ)) = gs.getD i 1 := by
-  rw [letterValue_def, ite_eq_left (by exact_mod_cast Nat.succ_pos i),
+  rw [Schreier.letterValue_eq, ite_eq_left (by exact_mod_cast Nat.succ_pos i),
     show (((i + 1 : ℕ) : ℤ)).natAbs - 1 = i from by rw [Int.natAbs_natCast]; omega]
 
 theorem wordValue_nineSigned {G : Type*} [Group G] (gs : List G) (w : List ℕ) :
@@ -458,11 +442,6 @@ theorem nineY_pt_val (p : Fin 63) :
       ((nineYPos.map fun i => [sixPi 0, sixPi 1].getD i 1).prod) p :=
   (ninePt_eq (w := nineYPos) nineYPos_lt p).symm
 
-
-theorem nineLettersOK_append {j : ℕ} {a b : List ℤ} (ha : lettersOK j a = true)
-    (hb : lettersOK j b = true) : lettersOK j (a ++ b) = true := by
-  simp only [lettersOK, List.all_append, Bool.and_eq_true] at ha hb ⊢
-  exact ⟨ha, hb⟩
 
 theorem nineLettersOK_signed {w : List ℕ} (hw : ∀ i ∈ w, i < 2) :
     lettersOK 2 (nineSigned w) = true := by

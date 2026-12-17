@@ -26,7 +26,7 @@ theorem mem_centralizingMembers_iff3 (hMFZ : RouteD.Gaps.FundNoncentral 3) (hΩ 
     (hP1 : LocalOddCentral Ω {w}) (hO3 : LocalOddThreeFree3 Ω w)
     (D : LieSystemData3 ι (locQuot Ω w) (locFamily Ω w)) {L : Subgroup G} (hL : L ∈ Ω) :
     L ∈ centralizingMembers Ω {w} ↔ (L = N ∨ Commutes L N) := by
-  have hNw : N ∈ centralizingMembers Ω {w} := ⟨hN, isSubnormal_le hw.subnormal⟩
+  have hNw : N ∈ centralizingMembers Ω {w} := ⟨hN, Open.IsSubnormal.le hw.subnormal⟩
   constructor
   · intro hLw
     rcases commutes_or_eq_of_involution3 hMFZ hΩ hex hP1 hO3 D hNw hLw hw with h | h
@@ -80,7 +80,7 @@ theorem closedNbhd_ne_of_comp3 {t : StatedLieTag} {n : ℕ} (hfund : IsFundTag t
     closedNbhd (commAdj Ω) (⟨L, hLΩ⟩ : ↥Ω) ≠ closedNbhd (commAdj Ω) (⟨N, hN⟩ : ↥Ω) := by
   intro heq
   have hMFZ := RouteD.Gaps.fundNoncentral 3
-  have hnA1 := not_psl_two_of_admissible3 hadm
+  have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
   have hsc := singleClass_of_kind hk hfund hadm hG2 hD4
   have hpc := powCop3_of_kind hk hfund hadm hG2 hD4
   obtain ⟨R, hR⟩ := exists_corr_left3 hΩ hex hP1 hO3 D hL

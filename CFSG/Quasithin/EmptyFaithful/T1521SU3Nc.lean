@@ -105,7 +105,7 @@ theorem nc1521U3 {S L : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
       rw [hae]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left (hRT hrR))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers b'))) (Subgroup.mem_sup_left h)
-  have hJeq : thompsonJ S₁ = thompsonJ S := B6.thompsonJ_eq_of_le hJS₁ hS₁S
+  have hJeq : thompsonJ S₁ = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJS₁ hS₁S
   set N₁ : Subgroup G := (L ⊓ Subgroup.normalizer (R : Set G)) ⊓ Subgroup.normalizer (S₁ : Set G)
     with hN₁
   have hwL : (w : G) ∈ L := w.2
@@ -148,7 +148,7 @@ theorem nc1521U3 {S L : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     have h3 : (s : G)⁻¹ * (w : G) * (s : G) ∈ B₀ := mem_oTwoUpper_of_odd h1 h2
     rw [← hsc']
     exact B₀.mul_mem h3 (B₀.inv_mem hwB₀)
-  refine ⟨B₀, (oTwoUpper_le N₁).trans inf_le_left, ?_, oTwoUpper_oTwoUpper1521 N₁, ?_⟩
+  refine ⟨B₀, (oTwoUpper_le N₁).trans inf_le_left, ?_, S15221.oTwoUpper_idem_eq N₁, ?_⟩
   · intro g hg
     have h1 : g ∈ Subgroup.normalizer (S₁ : Set G) := ((oTwoUpper_le N₁) hg).2
     have h2 := normalizer_le_normalizer_thompsonJ S₁ h1

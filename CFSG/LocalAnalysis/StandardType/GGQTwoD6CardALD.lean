@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6CardALDefs
+import CFSG.Init.Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -197,9 +200,6 @@ private lemma ggQ2d6l_z0_involution {V : Type} [AddCommGroup V] [Module (ZMod 3)
   have h := congrArg (fun (e : V ≃ₗ[ZMod 3] V) => e (Dm.μ m)) hz2
   simpa [mul_apply_eq_comp] using h
 
-private lemma ggQ2d6l_eq_neg_self (x : ZMod 3) : x = -x → x = 0 := by
-  revert x; decide +kernel
-
 private lemma ggQ2d6l_one_sub_zero : (1 : ZMod 3) - 0 = 1 := by
   decide +kernel
 
@@ -222,7 +222,7 @@ private lemma ggQ2d6l_neg_fixed (w : d6SumZero)
     · have hjj : (Equiv.swap 0 1) j = j :=
         Equiv.swap_apply_of_ne_of_ne hj0 hj1
       rw [hjj] at h
-      have hzero : (w : Fin 6 → ZMod 3) j = 0 := ggQ2d6l_eq_neg_self _ h
+      have hzero : (w : Fin 6 → ZMod 3) j = 0 := ggQ2x_eq_neg_self _ h
       rw [hzero]
       simp [ggQ2d6l_e, hj0, hj1]
 
@@ -308,17 +308,17 @@ private lemma ggQ2d6l_z0_scalar {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     using hcoord
 
 private lemma ggQ2d6l_iter_neg_on {ι : Type} [Fintype ι] [DecidableEq ι]
-    (c : Equiv.Perm ι) (m : ι → ZMod 3) (hc : ∀ a ∈ c.support, m (c a) = -m a) :
-    ∀ (k : ℕ) {i : ι}, i ∈ c.support → m ((c ^ k) i) = (-1 : ZMod 3) ^ k * m i := by
-  have hmem : ∀ (k : ℕ) {i : ι}, i ∈ c.support → (c ^ k) i ∈ c.support := by
+    (c : Equiv.Perm ι) (m : ι → ZMod 3) (hc : ∀ a ∈ c.supportFinset, m (c a) = -m a) :
+    ∀ (k : ℕ) {i : ι}, i ∈ c.supportFinset → m ((c ^ k) i) = (-1 : ZMod 3) ^ k * m i := by
+  have hmem : ∀ (k : ℕ) {i : ι}, i ∈ c.supportFinset → (c ^ k) i ∈ c.supportFinset := by
     intro k
     induction k with
     | zero => intro i hi; simpa using hi
     | succ k ih =>
       intro i hi
       rw [pow_succ', Equiv.Perm.mul_apply]
-      have hcne : c ((c ^ k) i) ≠ (c ^ k) i := Equiv.Perm.mem_support.mp (ih hi)
-      rw [Equiv.Perm.mem_support]
+      have hcne : c ((c ^ k) i) ≠ (c ^ k) i := Equiv.Perm.mem_supportFinset_iff.mp (ih hi)
+      rw [Equiv.Perm.mem_supportFinset_iff]
       intro h
       exact hcne (c.injective h)
   intro k
@@ -335,19 +335,19 @@ private lemma ggQ2d6l_iter_neg_on {ι : Type} [Fintype ι] [DecidableEq ι]
 
 private lemma ggQ2d6l_odd_vanish {ι : Type} [Fintype ι] [DecidableEq ι]
     (g : Equiv.Perm ι) (m : ι → ZMod 3) (hm : ∀ i, m (g i) = -m i)
-    (i : ι) (hi : i ∈ g.support) (hodd : Odd (g.cycleOf i).support.card) : m i = 0 := by
+    (i : ι) (hi : i ∈ g.supportFinset) (hodd : Odd (g.cycleOf i).supportFinset.card) : m i = 0 := by
   have hcyc : (g.cycleOf i).IsCycle :=
     (Equiv.Perm.mem_cycleFactorsFinset_iff.mp
       ((Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff).mpr hi)).1
-  have hL : (g ^ (g.cycleOf i).support.card) i = i := by
+  have hL : (g ^ (g.cycleOf i).supportFinset.card) i = i := by
     rw [← Equiv.Perm.cycleOf_pow_apply_self g i]
     rw [← Equiv.Perm.IsCycle.orderOf hcyc]
     rw [pow_orderOf_eq_one]
     rfl
-  have hiter := ggQ2d6l_iter_neg_on g m (fun a _ => hm a) (g.cycleOf i).support.card hi
+  have hiter := ggQ2d6l_iter_neg_on g m (fun a _ => hm a) (g.cycleOf i).supportFinset.card hi
   rw [hL] at hiter
   have h2 : ((-1 : ZMod 3)) ^ 2 = 1 := by decide +kernel
-  have hneg : ((-1 : ZMod 3) ^ (g.cycleOf i).support.card) = -1 := by
+  have hneg : ((-1 : ZMod 3) ^ (g.cycleOf i).supportFinset.card) = -1 := by
     rcases hodd with ⟨k, hk⟩
     have h3 : ((-1 : ZMod 3) ^ (2 * k + 1)) = -1 := by
       rw [pow_add, pow_mul]
@@ -356,91 +356,91 @@ private lemma ggQ2d6l_odd_vanish {ι : Type} [Fintype ι] [DecidableEq ι]
     rw [hk]
     exact h3
   have hm2 : m i = -m i := by
-    calc m i = (-1 : ZMod 3) ^ (g.cycleOf i).support.card * m i := hiter
+    calc m i = (-1 : ZMod 3) ^ (g.cycleOf i).supportFinset.card * m i := hiter
       _ = (-1 : ZMod 3) * m i := by rw [hneg]
       _ = -m i := neg_one_mul (m i)
-  exact ggQ2d6l_eq_neg_self _ hm2
+  exact ggQ2x_eq_neg_self _ hm2
 
 private lemma ggQ2d6l_C_card_le {ι : Type} [Fintype ι] [DecidableEq ι] (g : Equiv.Perm ι) :
-    (g.cycleFactorsFinset.filter (fun c => Even c.support.card)).card ≤ Nat.card ι / 2 := by
+    (g.cycleFactorsFinset.filter (fun c => Even c.supportFinset.card)).card ≤ Nat.card ι / 2 := by
   classical
-  set C : Finset (Equiv.Perm ι) := g.cycleFactorsFinset.filter (fun c => Even c.support.card)
+  set C : Finset (Equiv.Perm ι) := g.cycleFactorsFinset.filter (fun c => Even c.supportFinset.card)
     with hC
-  have hpair : (↑C : Set (Equiv.Perm ι)).PairwiseDisjoint (fun c => c.support) := by
+  have hpair : (↑C : Set (Equiv.Perm ι)).PairwiseDisjoint (fun c => c.supportFinset) := by
     intro a ha b hb hab
     have ha' : a ∈ g.cycleFactorsFinset := (Finset.mem_filter.mp ha).1
     have hb' : b ∈ g.cycleFactorsFinset := (Finset.mem_filter.mp hb).1
-    exact Equiv.Perm.disjoint_iff_disjoint_support.mp
+    exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mp
       ((Equiv.Perm.cycleFactorsFinset_pairwise_disjoint g) ha' hb' hab)
-  have hcard : (C.biUnion (fun c => c.support)).card = ∑ c ∈ C, c.support.card :=
+  have hcard : (C.biUnion (fun c => c.supportFinset)).card = ∑ c ∈ C, c.supportFinset.card :=
     Finset.card_biUnion hpair
-  have hle6 : (C.biUnion (fun c => c.support)).card ≤ Nat.card ι := by
+  have hle6 : (C.biUnion (fun c => c.supportFinset)).card ≤ Nat.card ι := by
     rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
     exact Finset.card_le_card (Finset.subset_univ _)
-  have h2 : ∀ c ∈ C, 2 ≤ c.support.card := by
+  have h2 : ∀ c ∈ C, 2 ≤ c.supportFinset.card := by
     intro c hc
     have hcyc : c.IsCycle :=
       (Equiv.Perm.mem_cycleFactorsFinset_iff.mp (Finset.mem_filter.mp hc).1).1
-    exact hcyc.two_le_card_support
-  have hsum : 2 * C.card ≤ ∑ c ∈ C, c.support.card := by
-    have := Finset.card_nsmul_le_sum C (fun c => c.support.card) 2 h2
+    exact hcyc.two_le_card_supportFinset
+  have hsum : 2 * C.card ≤ ∑ c ∈ C, c.supportFinset.card := by
+    have := Finset.card_nsmul_le_sum C (fun c => c.supportFinset.card) 2 h2
     simpa [smul_eq_mul, mul_comm] using this
   omega
 
 private lemma ggQ2d6l_eig_card_le_27 (g : Equiv.Perm (Fin 6)) :
     Nat.card {m : Fin 6 → ZMod 3 // (∀ i, m (g i) = -m i)} ≤ 27 := by
   classical
-  set C : Finset (Equiv.Perm (Fin 6)) := g.cycleFactorsFinset.filter (fun c => Even c.support.card)
+  set C : Finset (Equiv.Perm (Fin 6)) := g.cycleFactorsFinset.filter (fun c => Even c.supportFinset.card)
     with hC
   have hC3 : C.card ≤ 3 := by
     have := ggQ2d6l_C_card_le g
     rw [Nat.card_fin] at this
     omega
   let Φ : {m : Fin 6 → ZMod 3 // (∀ i, m (g i) = -m i)} → (↥C → ZMod 3) :=
-    fun m c => m.1 (c.1.support.min' (by
+    fun m c => m.1 (c.1.supportFinset.min' (by
       have hc := Finset.mem_filter.mp c.2
-      exact (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc.1).1.nonempty_support))
+      exact (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc.1).1.nonempty_supportFinset))
   have hΦinj : Function.Injective Φ := by
     intro m m' hmm
     apply Subtype.ext
     funext i
-    by_cases hi : i ∈ g.support
+    by_cases hi : i ∈ g.supportFinset
     · let c : Equiv.Perm (Fin 6) := g.cycleOf i
       have hcmem : c ∈ g.cycleFactorsFinset :=
         (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff).mpr hi
-      have hci : i ∈ c.support :=
-        (Equiv.Perm.mem_support_cycleOf_iff).mpr ⟨Equiv.Perm.SameCycle.refl g i, hi⟩
+      have hci : i ∈ c.supportFinset :=
+        (Equiv.Perm.mem_supportFinset_cycleOf_iff).mpr ⟨Equiv.Perm.SameCycle.refl g i, hi⟩
       have hcyc : c.IsCycle := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hcmem).1
-      have hmin : c.support.Nonempty := hcyc.nonempty_support
-      by_cases heven : Even c.support.card
+      have hmin : c.supportFinset.Nonempty := hcyc.nonempty_supportFinset
+      by_cases heven : Even c.supportFinset.card
       · have hcC : c ∈ C := Finset.mem_filter.mpr ⟨hcmem, heven⟩
-        have hs : c.support.min' hmin ∈ c.support := Finset.min'_mem _ _
-        obtain ⟨k, hk⟩ := hcyc.exists_pow_eq (Equiv.Perm.mem_support.mp hs)
-          (Equiv.Perm.mem_support.mp hci)
-        have hcm : ∀ a ∈ c.support, m.1 (c a) = -m.1 a := by
+        have hs : c.supportFinset.min' hmin ∈ c.supportFinset := Finset.min'_mem _ _
+        obtain ⟨k, hk⟩ := hcyc.exists_pow_eq (Equiv.Perm.mem_supportFinset_iff.mp hs)
+          (Equiv.Perm.mem_supportFinset_iff.mp hci)
+        have hcm : ∀ a ∈ c.supportFinset, m.1 (c a) = -m.1 a := by
           intro a ha
           rw [(Equiv.Perm.mem_cycleFactorsFinset_iff.mp hcmem).2 a ha, m.2 a]
-        have hcm' : ∀ a ∈ c.support, m'.1 (c a) = -m'.1 a := by
+        have hcm' : ∀ a ∈ c.supportFinset, m'.1 (c a) = -m'.1 a := by
           intro a ha
           rw [(Equiv.Perm.mem_cycleFactorsFinset_iff.mp hcmem).2 a ha, m'.2 a]
-        have hagg : m.1 (c.support.min' hmin) = m'.1 (c.support.min' hmin) := by
+        have hagg : m.1 (c.supportFinset.min' hmin) = m'.1 (c.supportFinset.min' hmin) := by
           have := congrFun hmm ⟨c, hcC⟩
           simpa [Φ] using this
         rw [← hk]
         rw [ggQ2d6l_iter_neg_on c m.1 hcm k hs, ggQ2d6l_iter_neg_on c m'.1 hcm' k hs, hagg]
-      · have hodd : Odd c.support.card := Nat.not_even_iff_odd.mp heven
+      · have hodd : Odd c.supportFinset.card := Nat.not_even_iff_odd.mp heven
         rw [ggQ2d6l_odd_vanish g m.1 m.2 i hi hodd, ggQ2d6l_odd_vanish g m'.1 m'.2 i hi hodd]
     · have hfix : g i = i := by
         by_contra h
-        exact hi (Equiv.Perm.mem_support.mpr h)
+        exact hi (Equiv.Perm.mem_supportFinset_iff.mpr h)
       have h1 : m.1 i = 0 := by
         have h := m.2 i
         rw [hfix] at h
-        exact ggQ2d6l_eq_neg_self _ h
+        exact ggQ2x_eq_neg_self _ h
       have h2 : m'.1 i = 0 := by
         have h := m'.2 i
         rw [hfix] at h
-        exact ggQ2d6l_eq_neg_self _ h
+        exact ggQ2x_eq_neg_self _ h
       rw [h1, h2]
   have hle : Fintype.card {m : Fin 6 → ZMod 3 // (∀ i, m (g i) = -m i)} ≤
       Fintype.card (↥C → ZMod 3) := Fintype.card_le_of_injective Φ hΦinj
@@ -453,9 +453,6 @@ private lemma ggQ2d6l_eig_card_le_27 (g : Equiv.Perm (Fin 6)) :
     _ ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) hC3
     _ = 27 := by norm_num
 
-private lemma ggQ2d6l_exists_ne_two : ∀ a b : Fin 6, ∃ k : Fin 6, k ≠ a ∧ k ≠ b := by
-  decide +kernel
-
 private lemma ggQ2d6l_faithful (g : Equiv.Perm (Fin 6))
     (h : ∀ m : d6SumZero, (⟨d6PermAct g (m : Fin 6 → ZMod 3),
         d6PermAct_mem g m.2⟩ : d6SumZero) = m) : g = 1 := by
@@ -465,7 +462,7 @@ private lemma ggQ2d6l_faithful (g : Equiv.Perm (Fin 6))
     rw [not_exists] at h'
     simp only [not_not] at h'
     exact hg (Equiv.ext h')
-  obtain ⟨k, hki, hksymi⟩ := ggQ2d6l_exists_ne_two i (g.symm i)
+  obtain ⟨k, hki, hksymi⟩ := exists_ne_ne_fin_six i (g.symm i)
   have hsym_ne : g.symm i ≠ i := by
     intro hh
     have h1 : g (g.symm i) = g i := congrArg g hh
@@ -504,9 +501,6 @@ private def ggQ2d6l_negA {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     intro x hx
     simp only [Set.mem_ofPred_eq] at hx
     simp only [Set.mem_ofPred_eq, map_neg, hx, neg_neg]
-
-private lemma ggQ2d6l_sq_eq_one : ∀ a : ZMod 3, a * a = 1 → a = 1 ∨ a = -1 := by
-  decide +kernel
 
 private instance ggQ2d6l_d6SumZero_addCommGroup : AddCommGroup d6SumZero :=
   Submodule.addCommGroup d6SumZero
@@ -617,7 +611,7 @@ theorem ggQ2d6l_refl_mul_central {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     intro v
     have h := congrArg (fun (e : V ≃ₗ[ZMod 3] V) => e v) hz2
     simpa [mul_apply_eq_comp] using h
-  rcases ggQ2d6l_sq_eq_one a ha_sq with ha1 | ha_neg
+  rcases zmod_sq_eq_one a ha_sq with ha1 | ha_neg
   ·
     have hzM : ∀ m : d6SumZero, z (Dm.μ m) = Dm.μ m := by
       intro m

@@ -34,7 +34,7 @@ theorem residual_le_of_not_mem (h48 : Sec4.Item4_8)
   have hL := hD.mem_thetaComponentsAt
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({e} : Set G)) :=
     hD.toPartTwoStanding.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one hD.toPartTwoStanding.toTheoremFourHyp he1)
+      (Sec17.Proof1711.centralizer_ne_top hD.toPartTwoStanding.toTheoremFourHyp he1)
   have hE27' : Late.IsE27 E := ⟨hH.2.2.2.1, hfr.hE27⟩
   obtain ⟨K', hK', hJK'⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48 hG4 hE27' hfr.hcE
     heE hfr.hc1 hL hJq
@@ -87,7 +87,7 @@ theorem mem_of_mem_omegaA (h48 : Sec4.Item4_8)
   have hsn := CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hKe
     (Sec8.Item87Proof.isSubnormal_residual (y := e) hL)
   have hJmem : J ∈ thetaComponentsIn (K ⊓ Subgroup.centralizer ({c} : Set G)) :=
-    Sec6.mem_thetaComponentsIn_of hJKc (Sec6.isPerfect_inSubgroup_perfectResidual _) hsn hJq
+    Sec6.mem_thetaComponentsIn_of hJKc (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hsn hJq
   obtain ⟨T, hT, -⟩ := hJmem
   rw [hNC heF] at hT
   exact hT

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS4Facts
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec715ComplementRange
 public import CFSG.RankThree.GF2n.Stroth80.Sec715Split
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -251,7 +252,7 @@ theorem sec715Cm_assemble {G : Type} [Group G] [Finite G] {K : Type} [Field K] [
   have hΦ := viaMatrix_surjective (e := E.equiv) φ hrange
   have hc0 : (polar (quadPlus 4 K) u u')⁻¹ ≠ 0 := inv_ne_zero huu'
   let P : HypPair (quadPlus 4 K) :=
-    ⟨u, (polar (quadPlus 4 K) u u')⁻¹ • u', hu, by rw [map_smul_eq_sq, hu', mul_zero],
+    ⟨u, (polar (quadPlus 4 K) u u')⁻¹ • u', hu, by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hu', mul_zero],
       by rw [polar_smul_right_eq, inv_mul_cancel₀ huu']⟩
   have hLomf : Lom (quadPlus 4 K) ((polar (quadPlus 4 K) u u')⁻¹ • u') =
       Lom (quadPlus 4 K) u' := Lom_smul hc0

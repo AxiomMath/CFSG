@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Asm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -118,9 +120,9 @@ theorem pCoreOf_le_normalizer_of_not_mem_normalizer {p : ℕ} (hp : p.Prime) (hp
         rw [h1, ← mul_assoc, ← pow_add]
       rw [h2] at hN
       exact pow_mul_not_mem_normalizer hp hp2 hd hdK hdt ht2 htK (p - i + j) hN
-    have hKi := isComponentOf_conj hK (d ^ i)
-    have hKj := isComponentOf_conj hK (d ^ j * t)
-    refine comp_comm hKi hKj hne ⟨x, hx, rfl⟩ ⟨y, hy, ?_⟩
+    have hKi := RankThreeUC.S15.isComponentOf_conj_aux hK (d ^ i)
+    have hKj := RankThreeUC.S15.isComponentOf_conj_aux hK (d ^ j * t)
+    refine RankFourTheoremC.PEmpty.P64Asm.component_commute hKi hKj hne ⟨x, hx, rfl⟩ ⟨y, hy, ?_⟩
     show (d ^ j * t) * y * (d ^ j * t)⁻¹ = cpow d j (t * y * t⁻¹)
     simp only [cpow]
     group
@@ -185,7 +187,7 @@ theorem pCoreOf_le_normalizer_of_not_mem_normalizer {p : ℕ} (hp : p.Prime) (hp
     exact commute_of_diagProd_commute hp hK hd hdK hxn hk hw
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.2.2.2
   have hnab := (isQuasisimple_of_comp hK).2.2
-  refine CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.NonAb.not_isPGroup_two hnab ?_
+  refine Quasithin.H13.NQRigid.not_isPGroup_two_of_simple hnab ?_
   intro g
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective g
   obtain ⟨e', he'⟩ := key (x : X) x.2

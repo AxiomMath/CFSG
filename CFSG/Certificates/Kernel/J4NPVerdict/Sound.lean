@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.J4NPVerdict
 public import CFSG.Certificates.Kernel.J4Q.RepQT
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -9,17 +10,8 @@ namespace CFSG.KC.J4NPV
 
 open CFSG.KC.Loop CFSG.KC.J4Q
 
-theorem vj_andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem vj_orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
-
-theorem vj_strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem vj_strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem vj_nilB {l : List Nat} (h : nilB l = true) : l = [] := by
   cases l with
@@ -33,7 +25,7 @@ theorem prodFrom_eq (c rm : Nat) : ∀ (l : List Nat) (a : Nat),
   | [], _ => rfl
   | x :: l, a => by
     change strictN (mulJ c rm a x) (prodFrom c rm l) = _
-    rw [vj_strictN_eq, prodFrom_eq c rm l]
+    rw [KS.Ord.strictN_eqO, prodFrom_eq c rm l]
     rfl
 
 theorem prodK_cons (c rm one x : Nat) (l : List Nat) :
@@ -113,9 +105,6 @@ theorem zipChk_spec {f : Nat → Nat → Bool} {xs ms : List Nat} (h : zipPre f 
   obtain ⟨a, b, c⟩ := zipPre_spec h
   have := List.drop_eq_nil_iff.1 (vj_nilB c)
   exact ⟨by omega, b⟩
-
-theorem getD_drop (l : List Nat) (n i : Nat) : (l.drop n).getD i 0 = l.getD (n + i) 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_drop]
 
 theorem normGo_spec {T : Tabs} {Vs : List Nat} {skip : Bool} :
     ∀ {S ms : List Nat} {k : List Nat → Bool}, normGo T Vs skip S k ms = true →

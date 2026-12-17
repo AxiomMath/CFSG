@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainSylow
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -256,7 +257,7 @@ theorem transGen_levi_one (hK : Nat.card K = 2) (hXr : X₀ ≤ rootSL2 K rootR)
       (mem_b2LeviRoots_of_check (by decide +kernel) rfl rfl))
   refine Relation.TransGen.head (b := Wh * Ww) ?_
     (Relation.TransGen.head (b := Ci * Wh) ?_ (Relation.TransGen.single ?_))
-  · refine ⟨Wh, Wh * Ww, by rw [hXh, map_mulAut_one], rfl, ?_, hAh, hAhw⟩
+  · refine ⟨Wh, Wh * Ww, by rw [hXh, LieType.Chevalley.map_mulAut_one], rfl, ?_, hAh, hAhw⟩
     rw [map_mulAut_mul, hTw]
   · refine ⟨Ci * (Wh * Ww), Ci * Wh, ?_, rfl, ?_, ?_, ?_⟩
     · rw [map_mulAut_mul, map_conj_eq_of_le_B2Levi hcB' hXe]
@@ -314,8 +315,8 @@ theorem transGen_levi_two (hK : Nat.card K = 2) (hXr : X₀ ≤ rootSL2 K rootR)
   refine Relation.TransGen.head (b := C * φ) ?_
     (Relation.TransGen.head (b := C * (W0 * (WS * φ))) ?_ (Relation.TransGen.single ?_))
   · refine ⟨1, C * φ, rfl, rfl, ?_, ?_, ?_⟩
-    · rw [map_mulAut_one, map_mulAut_mul, hc]
-    · rw [map_mulAut_one]
+    · rw [LieType.Chevalley.map_mulAut_one, map_mulAut_mul, hc]
+    · rw [LieType.Chevalley.map_mulAut_one]
       exact hAB
     · rw [map_mulAut_mul, hφ, map_graphAutF4_B2Levi, map_conj_eq_of_le_B2Levi hcB le_rfl]
       exact hAB
@@ -505,7 +506,7 @@ theorem transGen_levi_three_aux (hK : Nat.card K = 2) (hXr : X₀ ≤ rootSL2 K 
     (Relation.TransGen.head (b := Wv * (WS * φ)) ?_
     (Relation.TransGen.head (b := Wf * (C * (W0 * φ))) ?_ (Relation.TransGen.single ?_))))
   ·
-    refine ⟨W1, W1 * (C * φ), by rw [hX1, map_mulAut_one], rfl, ?_, ?_, ?_⟩
+    refine ⟨W1, W1 * (C * φ), by rw [hX1, LieType.Chevalley.map_mulAut_one], rfl, ?_, ?_, ?_⟩
     · rw [map_mulAut_mul W1, map_mulAut_mul C, hc]
     · rw [h1]
       exact Subgroup.map_mono hAB

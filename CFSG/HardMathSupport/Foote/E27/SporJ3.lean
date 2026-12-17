@@ -3,8 +3,10 @@ module
 public import CFSG.HardMathSupport.Foote.E27.SporSylowCheck
 public import CFSG.HardMathSupport.Foote.E27.SporKill
 public import CFSG.Sporadic.Schreier.PairJ3Order
-public import Certificates.Certificate131001
 public import CFSG.HardMathSupport.Foote.E27.SporSylowBound
+import Certificates.Kernel.E27J3Syl.Glue
+public import CFSG.HardMathSupport.Foote.E27.SporJ3Data
+public meta import CFSG.HardMathSupport.Foote.E27.SporJ3Data
 
 public section
 
@@ -18,7 +20,7 @@ theorem tp_mem_genOf_of_word {n : ℕ} (hn : n < 2 ^ 32) {gs : List Table}
     {t : Table} (ht : permOK n t = true) (h : tblEq n (wordTbl n gs w) t = true) :
     tp n t ∈ genOf n gs := by
   obtain ⟨x, hx, hrep⟩ := rep_wordTbl hn hg w hw
-  have := (tblEq_iff_eq hrep (rep_tp ht)).1 h
+  have := (KS.Tbl.tblEq_iff_eq hrep (rep_tp ht)).1 h
   rwa [← this]
 
 section Certificates
@@ -31,7 +33,7 @@ theorem j3_sylow_facts :
         81 ∣ Nat.card ↥(T ⊓ centralizer ({s} : Set (Equiv.Perm (Fin 6156)))) ∨
           ∃ D : Subgroup (Equiv.Perm (Fin 6156)), D ≤ centralizer ({s} : Set (Equiv.Perm (Fin 6156))) ∧
             D ≤ j3P ∧ ⁅D, D⁆ = D ∧ 3 ∣ Nat.card D := by
-  have hOK : j3SylOK = true := Certificates.certificate131001
+  have hOK : j3SylOK = true := KD.E27J3S.j3SylOK_true
   simp only [j3SylOK, Bool.and_eq_true] at hOK
   obtain ⟨⟨⟨hperm, harr⟩, hwords⟩, hsyl⟩ := hOK
   have hn : 6156 < 2 ^ 32 := by norm_num
@@ -114,7 +116,7 @@ theorem E27Config.false_of_j3 {X : Type} [Group X] [Finite X] {K R T : Subgroup 
   have hcardJ : Nat.card j3P = 50232960 := card_j3P
   have hfac : (Nat.card j3P).factorization 3 = 5 := by
     have h5 : 50232960 = 3 ^ 5 * 206720 := by norm_num
-    rw [hcardJ, h5, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [hcardJ, h5, Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hT : Nat.card T = 3 ^ (Nat.card j3P).factorization 3 := by rw [hT243, hfac]; norm_num

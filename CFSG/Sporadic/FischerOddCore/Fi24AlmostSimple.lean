@@ -6,6 +6,9 @@ public import CFSG.Sporadic.Fi24.EdgeSwapCert
 public import CFSG.Sporadic.Fi23.Tr.Facts
 public import CFSG.Sporadic.Fi22.InvCent
 public import CFSG.Sporadic.Fi22.LH.Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -113,7 +116,7 @@ theorem generalized_fitting_of_aut {Q A : Type*} [Group Q] [Group A] [Finite A]
   have : (CFSG.generalizedFitting X).Normal :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
   exact almost_simple_of_aut ψ B hB hidx hA _ hJ
-    (centralizer_generalizedFitting_eq_bot_of_center (center_eq_bot_of_mulEquiv hJ.some hZ))
+    (centralizer_generalizedFitting_eq_bot_of_center (GorensteinWalter.center_eq_bot_of_mulEquiv hJ.some hZ))
 
 end Generic
 
@@ -149,11 +152,6 @@ theorem fi24_mem_JR_iff
     rw [h]
     exact Fi24.jR_mem_JR _
 
-theorem center_fi24prime :
-    Subgroup.center Blueprint.NativeSporadic.Fi24prime = ⊥ :=
-  @center_eq_bot_of_mulEquiv Blueprint.NativeSporadic.Fi24prime J Units.instGroup inferInstance
-    Fi24.fi24EquivJ Fi24.center_J
-
 theorem fi24_hA :
     ∀ t : R, orderOf t = 2 →
     CFSG.oddCore ↥(Subgroup.centralizer ({t} : Set R)) = ⊥ := fun t ht =>
@@ -176,6 +174,6 @@ theorem CTUC_Fi24prime_generalized_Fitting_involution_centralizer_odd_core_trivi
     ((CFSG.generalizedFitting X).index = 1 ∨ (CFSG.generalizedFitting X).index = 2) ∧
       ∀ t : X, orderOf t = 2 → CFSG.oddCore ↥(Subgroup.centralizer ({t} : Set X)) = ⊥ :=
   @generalized_fitting_of_aut Blueprint.NativeSporadic.Fi24prime R Units.instGroup inferInstance
-    inferInstance center_fi24prime fi24AutEquiv JR fi24_mem_JR_iff Fi24.index_JR fi24_hA X _ _ hJ
+    inferInstance Schreier.Fi24.center_fi24prime fi24AutEquiv JR fi24_mem_JR_iff Fi24.index_JR fi24_hA X _ _ hJ
 
 end CFSG.Sporadic.FischerOddCore

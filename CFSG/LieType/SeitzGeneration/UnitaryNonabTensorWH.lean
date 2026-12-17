@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryNonabDefs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -477,14 +478,6 @@ private theorem sum_Gj_twirl (σ : K ≃+* K) {ζ α : K} (hζ : IsPrimitiveRoot
       exact absurd (Finset.mem_univ _) h
   rw [hL, hR]
   simp only [smul_add, smul_smul, inv_mul_cancel₀ hpK, inv_mul_cancel_left₀ hpK, one_smul]
-
-private theorem sum_range_shift {M : Type*} [AddCommGroup M] (f : ℕ → M) (n : ℕ)
-    (hn : f n = f 0) : ∑ i ∈ Finset.range n, f (i + 1) = ∑ i ∈ Finset.range n, f i := by
-  have h1 := Finset.sum_range_succ' f n
-  have h2 := Finset.sum_range_succ f n
-  rw [hn] at h2
-  rw [h1] at h2
-  exact add_right_cancel h2
 
 omit [NeZero p] in
 private theorem sum_fin_shift {M : Type*} [AddCommGroup M] (f : ℕ → M) (hf : f p = f 0) :

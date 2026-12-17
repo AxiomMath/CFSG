@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L22a
 public import CFSG.Quasithin.Vol2.Ch12Sec2StatementsPrime
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -90,7 +92,7 @@ theorem nParam_le_two (h1222 : Stmt12_2_2) (h1211 : Stmt12_2_11') {T L V : Subgr
     · exfalso
       rcases hU with ⟨-, hU⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
       · have h135 := dvd_card_quot_pCore hS.hyp.hatA6 (MulEquiv.refl _)
-        rw [F420.card_of_u33 hU] at h135
+        rw [StatedAPI.card_of_statedClassicalModel_psu_three_three hU] at h135
         exact absurd h135 (by decide)
       all_goals exact absurd h0 (by norm_num)
     · exact ⟨hq, hZ3, he6, hcard6⟩

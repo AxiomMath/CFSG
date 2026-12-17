@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.AxisCount.FrameStab
 public import CFSG.Monster.B.TwoA.Triality.PermLift
 public import CFSG.Monster.Visible.Faithful
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Monster.B.Cbar.FourGroupSpin
 
 public section
 
@@ -46,14 +48,6 @@ theorem mem_Nfr'_iff {g : SpaceB ≃ₗ[ℚ] SpaceB} :
 
 theorem Nfr'_le_Gvis : Nfr' ≤ Gvis := inf_le_left
 
-theorem phi0_wQ_eq_twoΩCls : phi0 (coordOf wQ) = twoΩCls := by
-  rw [← toAdd_phi_mk wQ, phi_wQ, Griess.classOf_eq_cls two_omega_mem]
-  rfl
-
-private theorem coordOf_wQ_fst_aux : (coordOf wQ).1 = Spin.ΩC := by
-  change (spinEquiv.symm wQ).a = Spin.ΩC
-  rw [symm_wQ]
-
 theorem mul_xB_comm_of_mem_Gvis {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis) :
     g * xB = xB * g := by
   have h : g ∈ Gmat ⊓ Subgroup.centralizer {xmat} := by
@@ -64,10 +58,6 @@ theorem mul_xB_comm_of_mem_Gvis {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis
 
 theorem conj_xB_of_mem_Gvis {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis) : g * xB * g⁻¹ = xB := by
   rw [mul_xB_comm_of_mem_Gvis hg, mul_inv_cancel_right]
-
-theorem phi0_coordOf_conjQ (p : Pvis) (t : Q) :
-    phi0 (coordOf (conjQ p t)) = modTwoEnd p.1.2 (phi0 (coordOf t)) := by
-  rw [← toAdd_phi_mk (conjQ p t), phi_conjQ, toAdd_phi_mk]
 
 theorem thetaEquiv_mem_Nfr_iff (p : Pvis) :
     thetaEquiv p ∈ Nfr ↔ modTwoEnd p.1.2 twoΩCls = twoΩCls := by
@@ -84,7 +74,7 @@ theorem conj_wFrame_cases {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Nfr) :
   have hfix := (thetaEquiv_mem_Nfr_iff p).1 hg
   have hco : coordOf (conjQ p wQ) = coordOf wQ := by
     apply phi0_injective
-    rw [phi0_coordOf_conjQ, phi0_wQ_eq_twoΩCls, hfix]
+    rw [B.phi0_conjQ, TwoA.phi0_coordOf_wQ, hfix]
   have e : thetaEquiv p * wFrame * (thetaEquiv p)⁻¹ = rhoEquiv (conjQ p wQ) :=
     Visible.thetaEquiv_conj_rhoEquiv p wQ
   rw [e]
@@ -103,8 +93,8 @@ theorem mem_Nfr_of_conj_eq {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis)
   have e : rhoEquiv (conjQ p wQ) = rhoEquiv wQ :=
     (Visible.thetaEquiv_conj_rhoEquiv p wQ).symm.trans h
   have e' : conjQ p wQ = wQ := rhoEquiv_injective e
-  have h2 := phi0_coordOf_conjQ p wQ
-  rw [e', phi0_wQ_eq_twoΩCls] at h2
+  have h2 := B.phi0_conjQ p wQ
+  rw [e', TwoA.phi0_coordOf_wQ] at h2
   exact h2.symm
 
 theorem Nfr'_le_Nfr : Nfr' ≤ Nfr := fun _ hg =>
@@ -123,24 +113,17 @@ theorem hE0_mem_Gvis : hE0 ∈ Gvis := rhoEquiv_mem_Gvis _
 
 theorem hE0_mem_Nfr : hE0 ∈ Nfr := rhoEquiv_mem_Nfr _
 
-theorem hE0_mul_self : hE0 * hE0 = 1 := OddCocode.hCocode_mul_self e0Cls
-
 theorem hE0_inv : hE0⁻¹ = hE0 := inv_eq_of_mul_eq_one_right hE0_mul_self
 
 theorem hE0_inv_mul_tauB_mul_hE0 : hE0⁻¹ * tauB * hE0 = tauB⁻¹ := by
   rw [hE0_inv]
   exact OddCocode.hCocode_mul_tauB_mul pair_ΩC_mk_single
 
-private theorem rhoEquiv_inv' (q : Q) : rhoEquiv q⁻¹ = (rhoEquiv q)⁻¹ :=
-  eq_inv_of_mul_eq_one_left
-    ((rhoEquiv_mul q q⁻¹).symm.trans ((congrArg rhoEquiv (mul_inv_cancel q)).trans
-      OddCocode.rhoEquiv_one))
-
 theorem hE0_conj_wFrame : hE0 * wFrame * hE0⁻¹ = wFrame * xB := by
   have hΩ : pair Spin.ΩC e0Cls = 1 := pair_ΩC_mk_single
   have h1 : (DQ e0Cls)⁻¹ * wQ * DQ e0Cls = zQ * wQ := by
     apply spinEquiv.symm.injective
-    rw [OddCocode.symm_conj_DQ, coordOf_wQ_fst_aux, hΩ, symm_zQ_mul]
+    rw [OddCocode.symm_conj_DQ, B.coordOf_wQ_fst, hΩ, symm_zQ_mul]
     rfl
   calc hE0 * wFrame * hE0⁻¹
       = rhoEquiv (DQ e0Cls) * rhoEquiv wQ * rhoEquiv (DQ e0Cls)⁻¹ := by
@@ -195,16 +178,11 @@ private theorem conj_commute {G : Type*} [Group G] {c n a b : G} (hab : c * a * 
     _ = c * (a * n) * c⁻¹ := by rw [h]
     _ = (c * a * c⁻¹) * (c * n * c⁻¹) := by group
 
-private theorem inv_conj_eq_of_conj_eq' {G : Type*} [Group G] {c a b : G} (h : c * a * c⁻¹ = b) :
-    c⁻¹ * b * c = a := by
-  rw [← h]
-  group
+theorem tauB_inv_conj_yB : tauB⁻¹ * yB * tauB = xB := inv_conj_of_conj conj_tauB_xB
 
-theorem tauB_inv_conj_yB : tauB⁻¹ * yB * tauB = xB := inv_conj_eq_of_conj_eq' conj_tauB_xB
+theorem tauB_inv_conj_zB : tauB⁻¹ * zB * tauB = yB := inv_conj_of_conj conj_tauB_yB
 
-theorem tauB_inv_conj_zB : tauB⁻¹ * zB * tauB = yB := inv_conj_eq_of_conj_eq' conj_tauB_yB
-
-theorem tauB_inv_conj_xB : tauB⁻¹ * xB * tauB = zB := inv_conj_eq_of_conj_eq' conj_tauB_zB
+theorem tauB_inv_conj_xB : tauB⁻¹ * xB * tauB = zB := inv_conj_of_conj conj_tauB_zB
 
 theorem commute_of_mem_Nfr' {n : SpaceB ≃ₗ[ℚ] SpaceB} (hn : n ∈ Nfr') :
     n * xB = xB * n ∧ n * yB = yB * n ∧ n * zB = zB * n := by

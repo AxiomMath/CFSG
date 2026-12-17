@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.OddStandard.GH71
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Signalizer
 
 variable {G : Type} [Group G]
-
-theorem odd_card_sup_of_le_normalizer' [Finite G] {H N : Subgroup G}
-    (hHN : H ≤ normalizer (N : Set G)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
 
 theorem covers_iff {A B C : Subgroup G} (hC : A ⊓ B ≤ normalizer (C : Set G)) :
     Covers A B C ↔ ∀ b ∈ B, ∃ a ∈ A ⊓ B, ∃ c ∈ C, b = a * c := by
@@ -33,7 +23,7 @@ theorem covers_iff {A B C : Subgroup G} (hC : A ⊓ B ≤ normalizer (C : Set G)
     exact ⟨a, ha, c, hc, rfl⟩
   · intro h b hb
     obtain ⟨a, ha, c, hc, rfl⟩ := h b hb
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hc)
 
 theorem covers_mono {A A' B C : Subgroup G} (hA : A ≤ A') (h : Covers A B C) : Covers A' B C :=
   h.trans (sup_le_sup_right (inf_le_inf_right B hA) C)
@@ -42,7 +32,7 @@ theorem covers_frattini [Finite G] {p : ℕ} (hp : p.Prime) {H N P : Subgroup G}
     (hHN : H ≤ normalizer (N : Set G)) (hN : Odd (Nat.card N))
     (hP : Open.fusionIsSylowIn p P N) : Covers (normalizer (P : Set G)) H N := by
   intro h hh
-  obtain ⟨c, hcN, hc⟩ := exists_conj_sylow_of_odd hp hN hP (fusionIsSylowIn_map_conj hP (hHN hh))
+  obtain ⟨c, hcN, hc⟩ := exists_conj_sylow_of_odd hp hN hP (LocalAnalysis.RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj hP (hHN hh))
   have ha : c⁻¹ * h ∈ normalizer (P : Set G) := by
     rw [mem_normalizer_iff]
     intro x
@@ -72,14 +62,14 @@ theorem covers_frattini [Finite G] {p : ℕ} (hp : p.Prime) {H N P : Subgroup G}
     simpa [mul_assoc] using this
   have e : h = (c⁻¹ * h) * ((c⁻¹ * h)⁻¹ * c * (c⁻¹ * h)) := by group
   rw [e]
-  exact mul_mem (mem_sup_left ⟨ha, hcH⟩) (mem_sup_right hn)
+  exact mul_mem (Subgroup.mem_sup_left ⟨ha, hcH⟩) (Subgroup.mem_sup_right hn)
 
 theorem le_pPrimeCoreOf_of_covers [Finite G] {X H W : Subgroup G}
     (hcov : Covers H X (pPrimeCoreOf 2 X)) (hWX : W ≤ X) (hW : Odd (Nat.card W))
     (hn : H ⊓ X ≤ normalizer (W : Set G)) : W ≤ pPrimeCoreOf 2 X := by
   set O := pPrimeCoreOf 2 X with hO
-  have hOX : O ≤ X := pPrimeCoreOf_le' X
-  have hXO : X ≤ normalizer (O : Set G) := le_normalizer_pPrimeCoreOf' X
+  have hOX : O ≤ X := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le X
+  have hXO : X ≤ normalizer (O : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' X
   have hWO : W ≤ normalizer (O : Set G) := hWX.trans hXO
   have hnorm : X ≤ normalizer ((W ⊔ O : Subgroup G) : Set G) := by
     have h1 : H ⊓ X ≤ normalizer ((W ⊔ O : Subgroup G) : Set G) := fun x hx =>
@@ -99,7 +89,7 @@ theorem le_pPrimeCoreOf_of_covers [Finite G] {X H W : Subgroup G}
           simpa [mul_assoc] using this
         have e : o * (w * o') * o⁻¹ = w * ((w⁻¹ * o * w) * o' * o⁻¹) := by group
         rw [e]
-        exact mul_mem (mem_sup_left hw) (mem_sup_right
+        exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right
           (O.mul_mem (O.mul_mem hw1 ho') (O.inv_mem ho)))
       · intro hy
         have hy' : o * y * o⁻¹ ∈ ((W ⊔ O : Subgroup G) : Set G) := hy
@@ -112,11 +102,11 @@ theorem le_pPrimeCoreOf_of_covers [Finite G] {X H W : Subgroup G}
           have : y = o⁻¹ * (o * y * o⁻¹) * o := by group
           rw [this, ← hwo]; group
         rw [e]
-        exact mul_mem (mem_sup_left hw) (mem_sup_right (O.mul_mem (O.mul_mem hw1 ho') ho))
+        exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (O.mul_mem (O.mul_mem hw1 ho') ho))
     intro x hx
     obtain ⟨a, ha, c, hc, rfl⟩ := (covers_iff (fun y hy => hXO hy.2)).mp hcov x hx
     exact mul_mem (h1 ⟨ha.1, ha.2⟩) (h2 hc)
-  have hodd := odd_card_sup_of_le_normalizer' hWO hW (odd_card_pPrimeCoreOf' X)
+  have hodd := odd_card_sup_of_le_normalizer hWO hW (L52Two.odd_card_O X)
   exact le_sup_left.trans (le_pPrimeCoreOf_of_odd (sup_le hWX hOX) hodd hnorm)
 
 theorem covers_map_conj {A B C : Subgroup G} (g : G) (h : Covers A B C) :

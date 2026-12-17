@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXGlue
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSDiagE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXQuasi
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -51,20 +52,20 @@ theorem t263DescSeed_of_selW {Q : TauCeti.CFSGIndex → Prop} (h : T263SelW Q) :
         ∃ U : Subgroup Ω, U ≠ ⊥ ∧ IsPGroup 2 U ∧ B ≤ Subgroup.normalizer (U : Set Ω) := id hB
     have hB₀B : B₀ ≤ B := hB₀.1
     have hJo : CFSG.Open.IsQuasisimple ↥J := hJ.comp.2.2
-    have hJn : CFSG.IsQuasisimple ↥J := native_of_open_dx hJo
+    have hJn : CFSG.IsQuasisimple ↥J := SeitzReduction.isQuasisimple_native_of_open hJo
     have hJX : J ≤ S ⊓ Subgroup.centralizer ({x} : Set Ω) := hJ.comp.1
     obtain ⟨hBX, hBP, hPT'⟩ :=
-      norm_data_dx hSn (fun a ha b hb => isElemAbelian_commute hBel ha hb) hB₀B hxB₀ hBT'
+      norm_data_dx hSn (fun a ha b hb => RankThreeUC.S15.tiPair_comm hBel ha hb) hB₀B hxB₀ hBT'
     have hPX : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤
         S ⊓ Subgroup.centralizer ({x} : Set Ω) := hJ.inn.trans (sup_le hJX inf_le_left)
     obtain ⟨W, hWJ, hW2, hWB, hWC⟩ := exists_two_of_act_open hJX hJo (hT'2.to_le hPT') hPX
       hJ.inn hJ.act (inf_le_left.trans hBX) inf_le_right (inf_le_left.trans hBP)
     refine ⟨J, W, glaPComponent_of_isComponentOf_of_dvd hp hJ.comp hJ.pdvd,
-      open_of_native_dx (isQuasisimple_pQuot_of_dvd hp hJn hJ.pdvd), ?_, ?_, hWJ, hW2, hWB,
+      open_of_native (isQuasisimple_pQuot_of_dvd hp hJn hJ.pdvd), ?_, ?_, hWJ, hW2, hWB,
       fun h => hWC ((h.trans (glaPPrimeCoreOf_le_centralizer_of_dvd hp hJn hJ.pdvd)).trans
         inf_le_right)⟩
     · obtain ⟨ε⟩ := nonempty_pSimple_equiv_of_dvd hp hJn hJ.pdvd
-      exact isChevSimple_of_equiv ε.symm hJ.chev
+      exact t263_isChevSimple_congr ε.symm hJ.chev
     · intro h3 hm
       subst h3
       exact hJ.gf rfl (glaMarking_of_pQuot hp hJn hJ.pdvd (fun lab => lab.n = 1) hm)

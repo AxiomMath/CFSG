@@ -10,6 +10,7 @@ public import Certificates.Kernel.LyDce.Rules
 public import Certificates.Kernel.LyBase.Kind
 public import Certificates.Kernel.LyReplay.Facts
 public import CFSG.Certificates.Kernel.LyDce.Sound
+public import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem nt_length : nt.length = 68 := by decide +kernel
 
 theorem lift_rel_eq_one {w : List (Fin 6 × Bool)} (hw : w ∈ R18) :
     FreeGroup.lift gen18 (FreeGroup.mk w) = 1 := by
-  rw [lift_of_eq_mk]
+  rw [CFSG.Sporadic.Recognition.Co2Multiplier.lift_of_eq_mk]
   exact PresentedGroup.one_of_mem (List.mem_map_of_mem hw)
 
 theorem sq_mem : ∀ i : Fin 6, i.val ≠ 1 → [(i, true), (i, true)] ∈ Rcore107 := by
@@ -50,7 +51,7 @@ theorem core_mem {w : List (Fin 6 × Bool)} (hw : w ∈ Rcore107) : w ∈ R18 :=
 theorem gen18_inv : ∀ i : Fin 6, i.val ≠ 1 → gen18 i * gen18 i = 1 := by
   intro i hi
   have h := lift_rel_eq_one (core_mem (sq_mem i hi))
-  simpa [lift_mk_cons, lift_mk_nil] using h
+  simpa [lift_mk_cons, CFSG.lift_mk_nil] using h
 
 section Holds
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK329Spli
 import CFSG.Adapters.LieModelSimple
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK329SplitOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem k329_S1_uNormal {S : Type} [Group S] {u : S} (h : K329UDatum S u) :
     (CFSG.pCore_isPGroup (p := 3) (G := ↥M)).map M.subtype, a, hNP ha, b, hNP hb, hab⟩
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hPC]
   exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hMC).1 hMn).trans
-    (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map M _
+    (normalizer_le_normalizer_characteristic_map M _
       inferInstance)
 
 theorem k329_psl28_perfect {S : Type} [Group S] [Finite S] {Y : Subgroup S}
@@ -103,7 +104,7 @@ theorem k329_psl28_perfect {S : Type} [Group S] [Finite S] {Y : Subgroup S}
     have hp := IsSimpleGroup.prime_card (α := ↥Y)
     rw [hcard] at hp
     norm_num at hp
-  exact Subgroup.isPerfect_iff.1 ⟨(k329_quasisimple_of_simple_nonabelian hsimple hna).1⟩
+  exact Subgroup.isPerfect_iff.1 ⟨(GLTheoremA.K144I.openQuasisimple_of_simple hsimple hna).1⟩
 
 theorem k329_S1_zResidual {S : Type} [Group S] [Finite S] {z : S} (h : K329ZDatum S z) :
     orderOf z = 3 ∧ ∃ Y : Subgroup S, LieModel ↥Y .PSL 2 2 3 ∧

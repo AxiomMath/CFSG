@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,38 +44,6 @@ end Emb
 section Fam
 
 variable {A : Type*} [Group A]
-
-theorem mem_normalizer_of_commute' {B : Subgroup A} {a : A} (h : ∀ c ∈ B, a * c = c * a) :
-    a ∈ Subgroup.normalizer (B : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    have h2 : a * b * a⁻¹ = b := by
-      rw [h b hb]
-      group
-    rw [h2]
-    exact hb
-  · intro hb
-    have h1 := h _ hb
-    have h3 : a * (a * b * a⁻¹) = a * b := by
-      rw [h1]
-      group
-    have h2 : a * b * a⁻¹ = b := mul_left_cancel h3
-    rw [h2] at hb
-    exact hb
-
-theorem iSup_inf_le_normalizer' (I : Finset (Subgroup A))
-    (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
-    {L₀ : Subgroup A} (hL₀ : L₀ ∈ I) {B : Subgroup A} (hBL : B ≤ L₀) (E : Subgroup A)
-    (hB : L₀ ⊓ E ≤ Subgroup.normalizer (B : Set A)) :
-    (⨆ L ∈ I, L ⊓ E) ≤ Subgroup.normalizer (B : Set A) := by
-  refine iSup₂_le fun L hL => ?_
-  by_cases hLe : L = L₀
-  · rw [hLe]
-    exact hB
-  · intro a ha
-    exact mem_normalizer_of_commute' fun c hc => hcomm L hL L₀ hL₀ hLe a ha.1 c (hBL hc)
 
 end Fam
 
@@ -127,17 +96,6 @@ structure GenFamData (N : ℕ) (H T V : Subgroup G) (hV : IsElemAbelian 2 V) whe
   gen_J : ∀ X : Subgroup (MulAut (IntMod V hV)), autI hV T ≤ X → L ≤ X →
     autI hV (thompsonJ H) ≤ X
   t_lift : ∃ φ ∈ autI hV (thompsonJ T), ∃ hφ : φ ∈ L, θ ⟨φ, hφ⟩ = swap a b
-
-theorem autI_le_normalizer_autI' {H K V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hK : H ≤ Subgroup.normalizer (K : Set G)) :
-    autI hV H ≤ Subgroup.normalizer (autI hV K : Set (MulAut (IntMod V hV))) := by
-  intro φ hφ
-  obtain ⟨g, hgH, rfl⟩ := (mem_autI hV).1 hφ
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  obtain ⟨k, hkK, rfl⟩ := (mem_autI hV).1 hn
-  refine (mem_autI hV).2 ⟨g * k * g⁻¹, ?_, by simp [map_mul, map_inv]⟩
-  have := (Subgroup.mem_normalizer_iff.1 (hK hgH) (k : G)).1 hkK
-  simpa using this
 
 end Main
 

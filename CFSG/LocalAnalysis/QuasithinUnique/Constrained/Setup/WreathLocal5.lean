@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkDiscB
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Ex
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -117,7 +118,7 @@ theorem false_of_edge_of_oddCore_eq_bot (hL : TightLargeHypR r n Y R S t)
     exact Subgroup.subset_closure ⟨⟨Subgroup.subset_closure hx, hd.cent hx.1⟩, hx.2⟩
   have hOK : oddCoreOf (tightCore R) ≤
       oddCoreOf (layerY (CoreAssembly.conjClass (tightCore R)) t) :=
-    le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self _).trans hKY)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self _).trans hKY)
       (fun y hy => mem_normalizer_oddCore_of_mem_normalizer
         (h.tight _ hK t ht (layerY_le_centralizer hy))) (oddCoreOf_odd_natCard _)
   have hOK' : classicalInvolutionOddCore ↥(tightCore R) = ⊥ := by
@@ -139,7 +140,7 @@ theorem false_of_edge_of_oddCore_eq_bot (hL : TightLargeHypR r n Y R S t)
     intro m hm
     have e1 := mem_normalizer_iff_conjSub_eq.mp (le_normalizer_of_isPGroup h hMJ hM2 hm)
     have e2 := mem_normalizer_iff_conjSub_eq.mp (le_normalizer_of_isPGroup h hM hM2 hm)
-    rw [mem_normalizer_iff_conjSub_eq, Thompson.conjSub_sup, e1, e2]
+    rw [mem_normalizer_iff_conjSub_eq, Sec7.conjSub_sup_eq, e1, e2]
   have hN2 : IsPGroup 2 ↥(M ⊔ (J ⊔ tightCore R)) := hM2.to_sup_of_normal_right' hJK2 hMN
   have hgen : omegaGen (CoreAssembly.conjClass (tightCore R)) ≤ M ⊔ (J ⊔ tightCore R) := by
     refine iSup₂_le fun L hL' => ?_

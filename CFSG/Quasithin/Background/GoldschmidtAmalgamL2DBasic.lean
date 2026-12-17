@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Label
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,31 +48,7 @@ variable (s : B2Setup A B z V)
 
 include s
 
-omit s in
-theorem closure_comm {S : Set D} (hS : ∀ p ∈ S, ∀ q ∈ S, p * q = q * p) {u w : D}
-    (hu : u ∈ Subgroup.closure S) (hw : w ∈ Subgroup.closure S) : u * w = w * u := by
-  have h1 : ∀ p ∈ S, ∀ w ∈ Subgroup.closure S, p * w = w * p := by
-    intro p hp w hw
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({p} : Set D) := by
-      rw [Subgroup.closure_le]
-      intro q hq
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hS y hp q hq
-    exact (Subgroup.mem_centralizer_iff.mp (hle hw) p rfl)
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer ({u} : Set D) := by
-    rw [Subgroup.closure_le]
-    intro q hq
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    exact (h1 q hq y hu).symm
-  exact (Subgroup.mem_centralizer_iff.mp (hle hw) u rfl)
-
-theorem z_comm {g : D} (hg : g ∈ B) : g * z = z * g := mul_eq_of_conj_eq (s.central g hg)
+theorem z_comm {g : D} (hg : g ∈ B) : g * z = z * g := CFSG.commute_of_conj_eq (s.central g hg)
 
 theorem z_mul_z : z * z = 1 := by
   have := s.natural.z_sq
@@ -78,7 +56,7 @@ theorem z_mul_z : z * z = 1 := by
 
 theorem mem_zpowers {w : D} (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact zpow_eq_one_or_self s.natural.z_sq k
+  exact zpow_sq_eq s.natural.z_sq k
 
 theorem QB_le_T [Finite D] : pCoreOf 2 B ≤ A ⊓ B := s.gold.pCoreOf_right_le
 

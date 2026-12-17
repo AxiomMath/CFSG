@@ -26,10 +26,6 @@ namespace C
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_of_le' {A B : Subgroup G} (h : A ≤ B) (hB : IsElemAbelian 2 B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono hB h
-
 variable {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {I X : Subgroup G}
 
 namespace CData
@@ -97,13 +93,13 @@ theorem exists_Y1 (hF : ¬ X ≤ Mc) {n : ℕ} {W : ℕ → Subgroup G}
   set P := parab (X ⊔ S) n W 1 with hP
   have hF' := d.facts15128 hF
   have hSyl : IsSylowTwoOf S P :=
-    isSylowTwoOf_restrict d.sylow_sup (D.S_le_parab 1) (parab_le _ _ _ _)
+    SmithC27.isSylowTwoOf_of_le_of_le'' d.sylow_sup (D.S_le_parab 1) (parab_le _ _ _ _)
   have hPeq : P = oTwoUpper P ⊔ S := eq_oTwoUpper_sup_of_isSylowTwoOf hSyl
   have hE : IsElemAbelian 2 (W 2) :=
-    isElemAbelian_of_le' ((D.W_le 2 (by norm_num) (by have := D.three_le; omega)).trans
+    LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le ((D.W_le 2 (by norm_num) (by have := D.three_le; omega)).trans
       (hF'.ULU)) d.isTwoReduced_W.1
   have hSMc : S ≤ Mc := S_le_T152.trans d.c.setting.qtfe.t_le_mc
-  refine ⟨oTwoUpper P, (oTwoUpper_idem P).symm,
+  refine ⟨oTwoUpper P, (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm,
     (oTwoUpper_le P).trans (d.parab_le_NI hF D hn hZW),
     (D.S_le_parab 1).trans (le_normalizer_oTwoUpper P), ?_, fun h => ?_⟩
   · rw [← hPeq]

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.DceLoops
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic.NormNum.Inv
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Core
 
 public section
 
@@ -34,7 +35,7 @@ theorem factG_invT {NF Jf S : ℕ} (hNF : NF < 2 ^ 32) (hterm : rk (fr NF) = fal
     cases h1 : Bool.rec (motive := fun _ => Bool) false (rk (fr i))
         (Nat.blt (nat_lit 0) (mkSG i nx))
     · exact Or.inl rfl
-    rw [band_iff] at h1
+    rw [bAnd_eq_true] at h1
     dsimp only
     cases h2 : Nat.beq (Nat.land Jf (nat_lit 3)) (nat_lit 0)
     · dsimp only
@@ -43,7 +44,7 @@ theorem factG_invT {NF Jf S : ℕ} (hNF : NF < 2 ^ 32) (hterm : rk (fr NF) = fal
         cases h4 : Bool.rec (motive := fun _ => Bool) false (wk i Jf (fr i))
             (Nat.beq (Nat.land Jf (nat_lit 3)) (nat_lit 2))
         · exact Or.inl rfl
-        · rw [band_iff] at h4
+        · rw [bAnd_eq_true] at h4
           exact Or.inr ⟨_, rfl, h1.2, Or.inr (Or.inr ⟨rfl, Jf, h4.2⟩)⟩
       · dsimp only
         cases h4 : ak Jf (fr i)
@@ -91,7 +92,7 @@ theorem chunkG_invT {NF : ℕ} (hNF : NF < 2 ^ 32) (hterm : rk (fr NF) = false) 
           (ih (Nat.shiftRight J (Nat.add (nat_lit 12) L))))
         (Nat.land J (nat_lit 4095))) n (Nat.shiftRight J (Nat.add (nat_lit 12)
           (Nat.land J (nat_lit 4095))))))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact chunkG_invT hNF hterm n _ _
       (factG_invT (Jf := bitsG J (nat_lit 12) (Nat.land J (nat_lit 4095))) hNF hterm h)
 
@@ -102,7 +103,7 @@ theorem factsG_invT {NF : ℕ} (hNF : NF < 2 ^ 32) (hterm : rk (fr NF) = false) 
   | C :: Cs, S, h => by
     change FInvT rk tk ak wk fr NF (strictN (chunkG (factG rk tk ak wk fr) C S)
       (factsG (factG rk tk ak wk fr) Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact factsG_invT hNF hterm Cs _
       (chunkG_invT hNF hterm (Nat.land C 255) (Nat.shiftRight C 8) S h)
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Bridge.Asc72ElemComp
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FWN2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,49 +14,11 @@ namespace CFSG.Timmesfeld.Bridge.Asc72
 open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity CFSG.Timmesfeld.Bridge
 open CFSG.Open (IsElemAbelian)
 
-theorem otg2_eq_one_of_odd_sq {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hK : Odd (Nat.card K)) {x : G} (hx : x ∈ K) (hx2 : x * x = 1) : x = 1 := by
-  have hodd : Odd (orderOf (⟨x, hx⟩ : K)) := hK.of_dvd_nat (orderOf_dvd_natCard _)
-  have hdvd2 : orderOf (⟨x, hx⟩ : K) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one, sq]; exact hx2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h1 | h2
-  · exact congrArg Subtype.val (orderOf_eq_one_iff.mp h1)
-  · rw [h2] at hodd
-    obtain ⟨k, hk⟩ := hodd
-    omega
-
 theorem otg2_odd_orderOf {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hK : Odd (Nat.card K)) {x : G} (hx : x ∈ K) : Odd (orderOf x) := by
   have h : orderOf x = orderOf (⟨x, hx⟩ : K) := Subgroup.orderOf_coe (⟨x, hx⟩ : K)
   rw [h]
   exact hK.of_dvd_nat (orderOf_dvd_natCard _)
-
-theorem otg2_isMulCommutative {G : Type} [Group G] {H : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) : IsMulCommutative H :=
-  ⟨⟨fun a b => Subtype.ext (h a a.2 b b.2)⟩⟩
-
-theorem otg2_isElemAbelian_map {G H : Type} [Group G] [Group H] (φ : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.map φ) := by
-  refine ⟨otg2_isMulCommutative ?_, ?_⟩
-  · intro x hx y hy
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy
-    rw [← map_mul, ← map_mul, (commute_of_mem_isElemAbelian hE ha hb).eq]
-  · intro x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 a ha, map_one]
-
-theorem otg2_mem_of_sq_mem {G : Type} [Group G] {Z : Subgroup G} {w : G} (hw : w * w ∈ Z)
-    (hodd : Odd (orderOf w)) : w ∈ Z := by
-  obtain ⟨k, hk⟩ := hodd
-  have hpow : w ^ (2 * k + 1) = 1 := by
-    rw [← hk]
-    exact pow_orderOf_eq_one w
-  have h2 : (w * w) ^ (k + 1) = w := by
-    rw [← sq, ← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hpow, one_mul]
-  rw [← h2]
-  exact Z.pow_mem hw (k + 1)
 
 theorem otg2_mem_centralizer_singleton {G : Type} [Group G] {g k : G} :
     k ∈ Subgroup.centralizer ({g} : Set G) ↔ Commute g k := by
@@ -150,8 +115,8 @@ theorem otg2_commute_of_mem_oddCore {G : Type} [Group G] [Finite G] {D : Set G} 
       _ = (b * b) * ((h * b * h⁻¹) * (h * b * h⁻¹)) := by group
       _ = 1 := by
         rw [hS.oddT.mul_self_eq_one hb, hS.oddT.mul_self_eq_one hb', one_mul]
-  have hx1 := otg2_eq_one_of_odd_sq
-    (CFSG.ABGLocalTools.odd_card_oddCore : Odd (Nat.card (CFSG.oddCore G))) hxO hx2
+  have hx1 := eq_one_of_sq_eq_one_of_mem_odd
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore : Odd (Nat.card (CFSG.oddCore G))) hxO hx2
   apply hbne
   have hinv := eq_inv_of_mul_eq_one_right hx1
   rw [hinv, hS.oddT.inv_eq hb]
@@ -160,7 +125,7 @@ theorem otg2_mul_centralizes_oddCore {G : Type} [Group G] [Finite G] {D : Set G}
     (hE : ∀ d ∈ D, IsElemAbelian 2 (Subgroup.closure {e | e ∈ D ∧ Commute e d}))
     {a b : G} (ha : a ∈ D) (hb : b ∈ D) (hne : a ≠ b) (hab : Commute a b) :
     ∀ x ∈ CFSG.oddCore G, Commute x (a * b) := by
-  have hO : Odd (Nat.card (CFSG.oddCore G)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hO : Odd (Nat.card (CFSG.oddCore G)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hnorm : ∀ x : G, x ∈ Subgroup.normalizer ((CFSG.oddCore G : Subgroup G) : Set G) := by
     intro x
     rw [Subgroup.normalizer_eq_top]
@@ -197,7 +162,7 @@ theorem otg2_commute_of_mem_oddCore_mul {G : Type} [Group G] [Finite G] {D : Set
     apply hbne
     rw [eq_inv_of_mul_eq_one_right h1, hS.oddT.inv_eq hb]
   have hodd_x : Odd (orderOf (b * (h * b * h⁻¹))) :=
-    otg2_odd_orderOf (CFSG.ABGLocalTools.odd_card_oddCore : Odd (Nat.card (CFSG.oddCore G))) hxO
+    otg2_odd_orderOf (GH74.GLS.SP.Local.zstar_odd_card_oddCore : Odd (Nat.card (CFSG.oddCore G))) hxO
   have hord_ab : orderOf (a * b) = 2 := hS.oddT.orderOf_mul_eq_two ha hb hne hab
   have hcop : Nat.Coprime (orderOf (a * b)) (orderOf (b * (h * b * h⁻¹))) := by
     rw [hord_ab]
@@ -389,7 +354,7 @@ theorem otg2_isBender_quotient {G : Type} [Group G] [Finite G] {D : Set G} (hS :
               _ = 1 := by
                 rw [hee, map_one]
           have hsq : (d * e) * (d * e) ∈ Subgroup.center G := (QuotientGroup.eq_one_iff _).mp h2
-          have hw : d * e ∈ Subgroup.center G := otg2_mem_of_sq_mem hsq hodd
+          have hw : d * e ∈ Subgroup.center G := mem_of_mul_self_mem_of_odd hsq hodd
           refine ⟨d, ⟨hd, Commute.refl d⟩, ?_⟩
           rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
             hS.oddT.inv_eq hd]

@@ -8,6 +8,7 @@ import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
 import CFSG.Walter.Cited.SuzukiHyp
 public import CFSG.GroupTheory.ConjActionModPCore
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -142,7 +143,7 @@ theorem relIndex_normalizer_of_isL2Quot {L T : Subgroup G} [Finite ↥L] {n : �
   have hPleS : P ≤ S := by
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr
-      (IsSylowTwoOf.pCoreOf_le hT ((CFSG.mem_openPCoreOf_iff (H := L) x).mpr hx))
+      (IsSylowTwoOf.pCoreOf_le hT ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := L) x).mpr hx))
   have hS2 : IsPGroup 2 S :=
     hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm
   have hSodd : ¬ 2 ∣ S.index := hT.2.2

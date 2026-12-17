@@ -24,7 +24,7 @@ theorem le_sylow_of_two_group {X V Q : Subgroup G} (hV : IsSylowOf 2 V X) (hVQ :
 
 theorem le_Op_nor {V : Subgroup G} (hV : IsPGroup 2 V) : V ≤ Op 2 (Nor V) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine FF79.L41.le_Op_of_normalized (fun y hy => FF79.L41.mem_nor_of_forall (fun z hz =>
+  refine FF79.L41.le_Op_of_normalized (fun y hy => StandardType.GGFF.mem_nor_of_conj_mem (fun z hz =>
     V.mul_mem (V.mul_mem hy hz) (V.inv_mem hy))) (fun g hg x hx => ?_) hV
   exact ((Subgroup.mem_set_normalizer_iff.mp hg) x).mp hx
 
@@ -38,10 +38,10 @@ theorem tstar_cen_b (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
     rw [Subgroup.mem_centralizer_iff.1 (hXL (hV.1 hy)) l hl]
     group
   have hLN : ∀ l ∈ L, l ∈ Nor V := fun l hl =>
-    FF79.L41.mem_nor_of_forall (fun y hy => by rw [hVL l hl y hy]; exact hy)
+    StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by rw [hVL l hl y hy]; exact hy)
   have hT2 : IsPGroup 2 (Op 2 (Nor V)) := FF79.L41.Op_isPGroup _
   have hLT : ∀ l ∈ L, ∀ z ∈ Op 2 (Nor V), l * z * l⁻¹ ∈ Op 2 (Nor V) := fun l hl z hz =>
-    FF79.L41.Op_conj_mem (hLN l hl) hz
+    FF79.Op_conj_mem (hLN l hl) hz
   rintro u ⟨huT, huc⟩
   have huN : u ∈ Nor L := h.hyp.hLN huc
   have h3N : ¬ 3 ∣ Nat.card ↥(Op 2 (Nor V) ⊓ L) := by

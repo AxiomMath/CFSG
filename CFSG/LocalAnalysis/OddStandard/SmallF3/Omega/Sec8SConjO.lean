@@ -78,7 +78,7 @@ theorem sec8s_conj_oddCore [Finite G] {t : G} {L S : Subgroup G} {z g : G} {B E 
   have hNn : ∀ x ∈ M, ∀ n ∈ O, x * n * x⁻¹ ∈ O := fun x hx n hn =>
     Subgroup.le_normalizer_iff.mp hOnormN x (hMN hx) n hn
   have hoddO : Odd (Nat.card O) := by
-    rw [hO]; exact odd_card_oddCoreIn (Nsub8 t B)
+    rw [hO]; exact s888GT3_odd_card_oddCoreIn (Nsub8 t B)
   have hEsyl : IsSylow2Of E M :=
     sec11_isSylow2Of_of_sup_odd (P := E) (N := O) (X := M)
       hE2 le_sup_left le_sup_right hNn hoddO hM

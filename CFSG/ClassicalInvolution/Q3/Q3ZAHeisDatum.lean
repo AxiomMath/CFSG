@@ -20,7 +20,7 @@ theorem heis_decomp (m : Heis) : m = (⟨m.c, 0⟩ : Heis) * Heis.vec m.v := by
   · simp [Heis.mul_def, Heis.vec]
 
 theorem heis_closure_center (a : F3) : (⟨a, 0⟩ : Heis) ∈ Subgroup.closure heisGens := by
-  rcases eq_zero_or_one_or_neg_one_f3 a with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one a with rfl | rfl | rfl
   · rw [show (⟨0, 0⟩ : Heis) = 1 from rfl]
     exact Subgroup.one_mem _
   · exact Subgroup.subset_closure (Or.inl rfl)
@@ -31,7 +31,7 @@ theorem heis_closure_center (a : F3) : (⟨a, 0⟩ : Heis) ∈ Subgroup.closure 
 
 theorem heis_closure_vec_smul {b : V4} (hb : Heis.vec b ∈ Subgroup.closure heisGens) (x : F3) :
     Heis.vec (x • b) ∈ Subgroup.closure heisGens := by
-  rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl
   · rw [zero_smul, show Heis.vec 0 = 1 from rfl]
     exact Subgroup.one_mem _
   · rwa [one_smul]
@@ -79,7 +79,7 @@ theorem map_SL2_mem_of {H : Type} [Group H] (f : SL(2, F3) →* H) (T : Subgroup
     (hU : f uSL ∈ T) (hL : f lSL ∈ T) (g : SL(2, F3)) : f g ∈ T := by
   have hc : ∀ c : F3, f (usl c) ∈ T ∧ f (lsl c) ∈ T := by
     intro c
-    rcases eq_zero_or_one_or_neg_one_f3 c with rfl | rfl | rfl
+    rcases Q3ZB.f3_eq_zero_or_one_or_neg_one c with rfl | rfl | rfl
     · rw [usl_zero, lsl_zero, map_one]
       exact ⟨T.one_mem, T.one_mem⟩
     · exact ⟨hU, hL⟩

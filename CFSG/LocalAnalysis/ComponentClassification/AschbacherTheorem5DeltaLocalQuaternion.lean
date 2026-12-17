@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_5
 
 public section
 
@@ -103,9 +106,6 @@ theorem diag {p' q' : X} (h : IsQ8Pair p q) (h' : IsQ8Pair p' q')
 end IsQ8Pair
 
 @[expose] def zmod4Pow (p : X) (k : ZMod 4) : X := p ^ k.val
-
-theorem pow_mod_four {p : X} (hp : p ^ 4 = 1) (n : ℕ) : p ^ (n % 4) = p ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 4, pow_add, pow_mul, hp, one_pow, mul_one]
 
 theorem zmod4Pow_add {p : X} (hp : p ^ 4 = 1) (i j : ZMod 4) :
     zmod4Pow p (i + j) = zmod4Pow p i * zmod4Pow p j := by
@@ -266,10 +266,6 @@ theorem IsQ8Pair.not_commute {p q : X} (h : IsQ8Pair p q) : q * p ≠ p * q := b
   calc p * p = p * p⁻¹ := by rw [← h1]
     _ = 1 := mul_inv_cancel p
 
-theorem two_le_two_pow {n : ℕ} (hn : 3 ≤ n) : 2 ≤ 2 ^ (n - 2) :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ (n - 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-
 theorem quaternionGroup_sq_eq_one_of_central {m : ℕ} (hm : 2 ≤ m) {g : QuaternionGroup m}
     (hg : ∀ y, g * y = y * g) : g ^ 2 = 1 := by
   cases g with
@@ -301,7 +297,7 @@ theorem sq_eq_one_of_central {Q : Subgroup X} (hQ : AschbacherTheorem3.IsQuatern
       Subtype.ext (hxc _ (e.symm y).2)
     have h2 := congrArg e h1
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-  have h3 := quaternionGroup_sq_eq_one_of_central (two_le_two_pow hn) hcen
+  have h3 := quaternionGroup_sq_eq_one_of_central (two_le_pow hn) hcen
   rw [← map_pow] at h3
   have h4 : (⟨x, hx⟩ : Q) ^ 2 = 1 := e.injective (h3.trans (map_one e).symm)
   exact congrArg Subtype.val h4
@@ -343,7 +339,7 @@ theorem quaternionGroup_q8Pair {m : ℕ} (hm : 2 ≤ m) (hev : Even m) :
 theorem exists_q8Pair {Q : Subgroup X} (hQ : AschbacherTheorem3.IsQuaternionTwoGroup Q) :
     ∃ p ∈ Q, ∃ q ∈ Q, IsQ8Pair p q := by
   obtain ⟨n, hn, ⟨e⟩⟩ := hQ
-  have hm := two_le_two_pow hn
+  have hm := two_le_pow hn
   have hev : Even (2 ^ (n - 2)) := (Nat.even_pow' (by omega)).mpr even_two
   have h := (quaternionGroup_q8Pair hm hev).map (Q.subtype.comp e.symm.toMonoidHom)
     (Q.subtype_injective.comp e.symm.injective)
@@ -384,3 +380,18 @@ theorem exists_q8Pair_of_index_two {W Y : Subgroup X} {p₁ q₁ p₂ q₂ : X}
 end DeltaLocal
 
 end CFSG.ComponentClassification.AschbacherTheorem5
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TA3
+open CFSG
+open QuaternionGroup
+open CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal
+open scoped MatrixGroups
+
+public theorem q8Hom_a_one {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) : q8Hom h (a 1) = p := by
+  show zmod4Pow p 1 = p
+  unfold zmod4Pow
+  rw [show (1 : ZMod 4).val = 1 from rfl, pow_one]
+
+end CFSG.ClassicalInvolution.Q3.TA3

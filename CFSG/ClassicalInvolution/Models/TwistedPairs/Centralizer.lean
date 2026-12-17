@@ -16,7 +16,7 @@ variable {F E : Type} [Field F] [Field E] {G : Type} [Group G] {X : Type} [Group
 theorem TwistedB2Model.torus_comm (s : Fˣ) (t : Eˣ) :
     Commute (P.lb (torusHom F s)) (P.sb (torusHom E t)) := by
   have h := P.conj_sl t (torusHom F s)
-  rw [diagConj2_torusHom] at h
+  rw [Generic.diagConj2_torusHom] at h
   exact Commute.symm ((commute_iff_eq _ _).2 (mul_inv_eq_iff_eq_mul.mp h))
 
 theorem TwistedB2Model.centralizer_long (hν : ∃ t, P.nu t ≠ 1) {θ : G →* X}

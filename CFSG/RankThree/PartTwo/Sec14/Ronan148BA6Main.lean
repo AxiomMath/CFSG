@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BA6Swap
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148ANormalHJGen
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148AA6Transport
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148AA6Point
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -88,7 +91,7 @@ theorem step148NormalHJA6One2_of (hT : KTransport148) (hPQ : Step148A6PointQ) :
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hdC hz))
     have hZ3 : Nat.card ↥(img148 A Y J ⊓
         Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y))) = 3 := by
-      rw [← hJ6.1, ← Sec14.map_subtype_center_eq,
+      rw [← hJ6.1, ← map_center,
         Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     have hd3 : dα ^ 3 = 1 := by
       rw [hdαdef, ← alpha148_pow hdA 3]
@@ -113,14 +116,14 @@ theorem step148NormalHJA6One2_of (hT : KTransport148) (hPQ : Step148A6PointQ) :
     · exact Subgroup.mem_centralizer_singleton_iff.mp (hdC hz)
   have h3YB : 3 ∣ Nat.card YB := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥YB),
-      HJRes2.card_of_isTripleCover_six hYB6]
+      Res7DescFix.card_eq_of_isTripleCover_a6 hYB6]
     exact Dvd.dvd.mul_right (by norm_num) _
   have hYBα : img148 A Y YB = img148 A Y J := by
     refine Subgroup.eq_of_le_of_card_ge (heq ▸ img148_mono hYBYd) ?_
     have h1' := Ronan148J.card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       h3YB
-    rw [HJRes2.card_of_isTripleCover_six hYB6] at h1'
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hYB6] at h1'
     rw [hJcard]
     exact h1'
   by_contra hN
@@ -131,7 +134,7 @@ theorem step148NormalHJA6One2_of (hT : KTransport148) (hPQ : Step148A6PointQ) :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     exact heq'
   set K := (img148 A Y J).map (MulAut.conj x).toMonoidHom with hK
-  have hKc : IsComponent K := Res2LBal.isComponent_conj hJc x
+  have hKc : IsComponent K := Sec4.dmr_conj_isComponent hJc x
   have eK : ↥(img148 A Y J) ≃* ↥K :=
     (img148 A Y J).equivMapOfInjective _ (MulAut.conj x).injective
   have hK6 : Sec4.IsTripleCover ↥K (alternatingGroup (Fin 6)) :=
@@ -147,17 +150,17 @@ theorem step148NormalHJA6One2_of (hT : KTransport148) (hPQ : Step148A6PointQ) :
   have hKx : K.map (MulAut.conj x).toMonoidHom = img148 A Y J := by
     rcases Ronan148A.map_conj_eq_or_of_tripleCover_A6148 hS hJc hJ6 x (x * x) with h | h | h
     · exact absurd h hne
-    · rw [hK, Res2LBal.map_conj_map_conj]
+    · rw [hK, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
       exact h
     · exfalso
       apply hne
       have h2 := congrArg (fun H : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y) =>
         H.map (MulAut.conj x⁻¹).toMonoidHom) h
-      simp only [Res2LBal.map_conj_map_conj, inv_mul_cancel, Res2LBal.map_conj_one,
+      simp only [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one,
         inv_mul_cancel_left] at h2
       exact h2.symm
   have hKx' : K.map (MulAut.conj x⁻¹).toMonoidHom = img148 A Y J := by
-    rw [hK, Res2LBal.map_conj_map_conj, inv_mul_cancel, Res2LBal.map_conj_one]
+    rw [hK, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one]
   have hAK : img148 A Y A ≤ Subgroup.normalizer (K : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
     intro a ha
     have haJ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAJα ha)
@@ -168,15 +171,15 @@ theorem step148NormalHJA6One2_of (hT : KTransport148) (hPQ : Step148A6PointQ) :
     · exfalso
       apply hne
       have h2 : K.map (MulAut.conj a).toMonoidHom = img148 A Y J := by
-        rw [hK, Res2LBal.map_conj_map_conj]
+        rw [hK, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
         exact h
       have h3 := congrArg (fun H : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y) =>
         H.map (MulAut.conj a⁻¹).toMonoidHom) h2
       have haJ' : (img148 A Y J).map (MulAut.conj a⁻¹).toMonoidHom = img148 A Y J :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp ((hAJα (inv_mem ha)))
-      simp only [Res2LBal.map_conj_map_conj, inv_mul_cancel, Res2LBal.map_conj_one] at h3
+      simp only [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one] at h3
       rw [h3, haJ']
-    · rw [hK, Res2LBal.map_conj_map_conj]
+    · rw [hK, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
       exact h.symm
   obtain ⟨hbK, hbC, hAeqK, hE₁9, hAeq⟩ := a6_config148 hS hY.2 hB hbB hdB hd1 hbd hJc hJ6 hKc hK6
     hne hAJα hAK hBJ hdZ hKZ
@@ -207,7 +210,7 @@ theorem step148NormalHJA6One2_of (hT : KTransport148) (hPQ : Step148A6PointQ) :
   have hdx : (Subgroup.zpowers dα).map (MulAut.conj x).toMonoidHom = Subgroup.zpowers dα := by
     have hxd : x * dα * x⁻¹ ∈ Subgroup.zpowers dα := by
       rw [← hdZ, ← hKZ]
-      refine ⟨Res2LBal.conj_mem_map hdJ x, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
+      refine ⟨conj_mem_conjMap hdJ x, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
       obtain ⟨j, hj, rfl⟩ := hz
       have hjd : j * dα = dα * j := Subgroup.mem_centralizer_singleton_iff.mp (hdC hj)
       simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom]

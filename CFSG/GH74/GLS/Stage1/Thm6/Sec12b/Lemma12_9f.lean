@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9e
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,9 +18,6 @@ section
 
 variable {G : Type} [Group G] [Finite G] {x z : G} {S T P Q Rd F : Subgroup G} {a : G}
   {V P₁ F' : Subgroup G}
-
-theorem pow_four_eq {G : Type*} [Group G] (w : G) : w ^ 4 = (w * w) * (w * w) := by
-  simp [pow_succ, mul_assoc]
 
 namespace Hyp129
 
@@ -91,13 +94,13 @@ theorem F'_inv (H : Hyp129 G x z S T P Q Rd F) (B : Ph1 G x z T P Rd a V P₁ F'
   have hyRd : y ∈ Rd := H.h127.omega1_le (Subgroup.subset_closure ⟨hyT, hy2⟩)
   have : y ∈ F' ⊓ Rd := ⟨hy, hyRd⟩
   rw [B.F_inf] at this
-  exact zpowers_sq_cases H.base.x_sq this
+  exact mem_zpowers_involution H.base.x_sq this
 
 theorem exists_w (H : Hyp129 G x z S T P Q Rd F) (B : Ph1 G x z T P Rd a V P₁ F')
     (hF : F' ≠ Subgroup.zpowers x) : ∃ w ∈ F', w * w = x := by
   classical
   have hnle : ¬ F' ≤ Subgroup.zpowers x := fun h => hF (le_antisymm h B.x_le)
-  obtain ⟨f, hfF', hfx⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨f, hfF', hfx⟩ := not_le_iff_exists_mem_notMem.1 hnle
   obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.1 H.base.T_pgroup) ⟨f, B.F_le hfF'⟩
   have hm' : orderOf f = 2 ^ m := by rw [← hm]; exact (Subgroup.orderOf_mk f _).symm
   have hex : ∃ j : ℕ, f ^ (2 ^ j) ∈ Subgroup.zpowers x :=
@@ -114,7 +117,7 @@ theorem exists_w (H : Hyp129 G x z S T P Q Rd F) (B : Ph1 G x z T P Rd a V P₁ 
   have hwF : f ^ (2 ^ i) ∈ F' := Subgroup.pow_mem F' hfF' _
   refine ⟨f ^ (2 ^ i), hwF, ?_⟩
   rw [hw]
-  rcases zpowers_sq_cases H.base.x_sq hj with h1 | h1
+  rcases mem_zpowers_involution H.base.x_sq hj with h1 | h1
   · exfalso
     have h2 : f ^ (2 ^ i) * f ^ (2 ^ i) = 1 := by rw [hw, h1]
     rcases B.F'_inv H hwF h2 with h3 | h3
@@ -230,7 +233,7 @@ theorem cent_S_P1_le (H : Hyp129 G x z S T P Q Rd F) (A : Ph0 G x z S T P a)
   · exact H.Z0_le_Rd (B.cent_P1_le H A hF hsT hsc)
   · exfalso
     have hnorm : s ∈ Subgroup.normalizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by
-      apply mem_normalizer_of_forward
+      apply mem_normalizer_of_forall
       intro e he
       have hle : V ⊔ Subgroup.zpowers x ≤ Hconj s (V ⊔ Subgroup.zpowers x) := by
         refine sup_le (fun v hv => ?_) ((Subgroup.zpowers_le).2 ?_)
@@ -270,9 +273,9 @@ theorem noSq_Rd (H : Hyp129 G x z S T P Q Rd F) (A : Ph0 G x z S T P a)
     (B : Ph1 G x z T P Rd a V P₁ F') {y : G} (hyRd : y ∈ Rd) {g : G}
     (hg : g⁻¹ * x * g = y * y) : False := by
   rw [← B.sup_x] at hyRd
-  obtain ⟨p, hp, c, hc, hyp⟩ := mem_sup_of_commute
+  obtain ⟨p, hp, c, hc, hyp⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (comm_zpowers (fun u hu => H.base.x_central u (B.P1_le_T H hu))) hyRd
-  rcases zpowers_sq_cases H.base.x_sq hc with h1 | h1
+  rcases mem_zpowers_involution H.base.x_sq hc with h1 | h1
   · rw [h1, mul_one] at hyp
     exact B.x_conj_not_P1 H A (y := y * y) (by rw [hyp]; exact P₁.mul_mem hp hp) ⟨g, hg⟩
   · rw [h1] at hyp
@@ -297,9 +300,9 @@ theorem noSq_ST (H : Hyp129 G x z S T P Q Rd F) (A : Ph0 G x z S T P a)
       _ = 1 := by rw [H.base.x_sq]; group
   have hy₂Rd : y * y ∈ Rd := H.h127.omega1_le (Subgroup.subset_closure ⟨hy2T, hy2sq⟩)
   rw [← B.sup_x] at hy₂Rd
-  obtain ⟨p, hp, c, hc, hyp⟩ := mem_sup_of_commute
+  obtain ⟨p, hp, c, hc, hyp⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (comm_zpowers (fun u hu => H.base.x_central u (B.P1_le_T H hu))) hy₂Rd
-  rcases zpowers_sq_cases H.base.x_sq hc with h1 | h1
+  rcases mem_zpowers_involution H.base.x_sq hc with h1 | h1
   · rw [h1, mul_one] at hyp
     exact B.x_conj_not_P1 H A (y := y * y) (by rw [hyp]; exact hp) ⟨g, hg⟩
   · rw [h1] at hyp

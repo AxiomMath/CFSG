@@ -10,16 +10,6 @@ namespace CFSG.GH74.AS16
 
 open Subgroup CFSG CFSG.Blueprint
 
-theorem zpow_eq_one_or_self {M : Type*} [Group M] {z : M} (hz2 : z ^ 2 = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [hz2]
-  · right
-    rw [zpow_add, zpow_mul]
-    simp [hz2]
-
 structure Hyp (G : Type) [Group G] [Finite G] : Prop where
   isSimple : IsSimpleGroup G
   nonab : ∃ a b : G, a * b ≠ b * a

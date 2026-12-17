@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreLocality
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeHyperplaneGeneration
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreTwoSubgroups
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreLocalIntersections
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -54,7 +56,7 @@ theorem weak_core_absorbs_pSubgroup_normalizer {Ambient : Type groupUniverse} [G
   let WeakCore := weakTwoGeneratedPCore prime (Parent : Subgroup Ambient)
   have hparentLe : (Parent : Subgroup Ambient) ≤ WeakCore :=
     parent_le_weak_core hprime.one_lt (Parent : Subgroup Ambient) hparentRank
-  obtain ⟨Elementary, helementaryLe, helementary, hcard⟩ := pRank_witness hprime.one_lt
+  obtain ⟨Elementary, helementaryLe, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime.one_lt
     (WeakCore ⊓ Subgroup.centralizer (Candidate : Set Ambient))
   have hpElementary : IsPGroup prime Elementary := IsPGroup.of_card hcard
   have helementaryNormalizes : Elementary ≤ Subgroup.normalizer (Candidate : Set Ambient) :=
@@ -74,7 +76,7 @@ theorem weak_core_absorbs_pSubgroup_normalizer {Ambient : Type groupUniverse} [G
       hconjugateLe
   have helementaryCentralizer : Elementary.map coordinates.toMonoidHom ≤
       Subgroup.centralizer (Candidate.map coordinates.toMonoidHom : Set Ambient) := by
-    rw [← centralizer_map_mulEquiv coordinates Candidate]
+    rw [← map_centralizer_tri coordinates Candidate]
     exact Subgroup.map_mono (helementaryLe.trans inf_le_right)
   have helementaryRank : 3 ≤ pRank prime (Elementary.map coordinates.toMonoidHom) := by
     rw [pRank_map_mulEquiv hprime.one_lt]
@@ -85,7 +87,7 @@ theorem weak_core_absorbs_pSubgroup_normalizer {Ambient : Type groupUniverse} [G
     refine ⟨hcandidateParent, ?_, ?_⟩
     · rw [pRank_map_mulEquiv hprime.one_lt]
       exact hcandidateRank
-    · exact helementaryRank.trans (pRank_mono hprime.one_lt
+    · exact helementaryRank.trans (GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt
         ((le_inf helementaryParent helementaryCentralizer).trans le_sup_right))
   have hnormalizerLe := eligible_normalizer_le_weak_core (Parent : Subgroup Ambient)
     (Candidate.map coordinates.toMonoidHom) hconjugateEligible
@@ -142,7 +144,7 @@ theorem rank_three_normalized_coprime_le_weak_core {Ambient : Type groupUniverse
         (@mul_comm' Elementary _ helementary.1 ⟨other, hmappedLe hother⟩ ⟨element, helement⟩)
     have hcentralizerRank : 3 ≤ pRank prime (weakTwoGeneratedPCore prime (Parent : Subgroup Ambient) ⊓
         Subgroup.centralizer (MappedFixers : Set Ambient)) :=
-      helementaryRank.trans (pRank_mono hprime.one_lt (le_inf helementaryLe helementaryCentralizer))
+      helementaryRank.trans (GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt (le_inf helementaryLe helementaryCentralizer))
     have hnormalizerLe := weak_core_absorbs_pSubgroup_normalizer hprime Parent hparentRank MappedFixers
       (hmappedLe.trans helementaryLe) (((IsPGroup.of_card hcard).to_subgroup Fixers.val).map Elementary.subtype)
       hmappedRank hcentralizerRank
@@ -180,7 +182,7 @@ theorem rank_three_two_local_intersection_characteristic {Ambient : Type groupUn
     (pCoreOf 2 Local) helementary hcard hrank helementaryWeak hcoprime
     (helementaryLocal.trans (subgroup_le_normalizer_own_core 2 Local))
   let Intersection := weakTwoGeneratedPCore prime (Parent : Subgroup Ambient) ⊓ Local
-  have hcoreIntersection : pCoreOf 2 Local ≤ Intersection := le_inf hcoreWeak (pCoreOf_le 2 Local)
+  have hcoreIntersection : pCoreOf 2 Local ≤ Intersection := le_inf hcoreWeak (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Local)
   have hcoreNormal : ((pCoreOf 2 Local).subgroupOf Intersection).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hcoreIntersection).mpr
       (inf_le_right.trans (subgroup_le_normalizer_own_core 2 Local))

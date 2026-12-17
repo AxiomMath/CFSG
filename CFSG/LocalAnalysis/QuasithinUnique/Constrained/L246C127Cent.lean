@@ -89,9 +89,9 @@ theorem inf_centralizer_le_pCoreOf {X L V : Subgroup G} (hX : CharTwo X) (hLX : 
     have hxQ' : x ∈ pCoreOf 2 X := hX ⟨hLX hx.1, hxQ⟩
     exact hr2 (eq_two_of_orderOf_eq_prime hQ2 hxQ' hr hxr)
   have hLC : L ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer (hLX.trans hVX)
+    B6.le_normalizer_centralizer (hLX.trans hVX)
   have hLD : L ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer hLC
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hLC
   exact C1.le_pCoreOf_of_normalized inf_le_left hLD hD2
 
 @[expose] def cQV (X Q V : Subgroup G) (hV : X ≤ Subgroup.normalizer (V : Set G))

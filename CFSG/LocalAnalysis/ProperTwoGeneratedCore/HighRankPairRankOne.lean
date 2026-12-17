@@ -182,6 +182,6 @@ theorem pairStabilizerRankOneTheorem
     (hW : HighRankPairWitnessTheorem G)
     (hNC : NoncentralPairActionTheorem G) : PairStabilizerRankOneTheorem G :=
   fun _ _ h _ hbeta => minimalLocalFailure_pair_stabilizer_two_rank_one
-    (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) hW hNC h hbeta
+    (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) hW hNC h hbeta
 
 end CFSG.ProperTwoGeneratedCore.HighRankPair

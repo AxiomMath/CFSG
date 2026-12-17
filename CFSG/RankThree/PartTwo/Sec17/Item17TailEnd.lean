@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item17TailScalar
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarSetup
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailSteps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,41 +39,6 @@ theorem map_conj_inf_centralizer {Z : Subgroup G} {g : G}
         _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hyx]
         _ = x * (g⁻¹ * y * g) := by group
 
-theorem mem_normalizer_inf_centralizer {Z : Subgroup G} {g e : G}
-    (hg : g ∈ Subgroup.normalizer (Z : Set G)) (he : g * e = e * g) :
-    g ∈ Subgroup.normalizer ((Z ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) : Set G) := by
-  have h1 : g * e * g⁻¹ = e := by rw [he, mul_inv_cancel_right]
-  have hmap := map_conj_inf_centralizer hg e
-  rw [h1] at hmap
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hmap]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hmap] at hy
-    obtain ⟨y', hy', hyy'⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyy'
-    have : y' = y := by
-      have := congrArg (fun t => g⁻¹ * t * g) hyy'
-      simpa [mul_assoc] using this
-    rwa [← this]
-
-theorem mem_normalizer_map_conj {Y : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (Y : Set G)) (hgx : g * x = x * g) :
-    g ∈ Subgroup.normalizer ((Y.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-  have hxg : x⁻¹ * g * x = g := by rw [mul_assoc, hgx, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulAut.conj_symm_apply,
-    MulAut.conj_symm_apply]
-  have e : x⁻¹ * (g * y * g⁻¹) * x = g * (x⁻¹ * y * x) * g⁻¹ := by
-    calc x⁻¹ * (g * y * g⁻¹) * x = (x⁻¹ * g * x) * (x⁻¹ * y * x) * (x⁻¹ * g * x)⁻¹ := by group
-      _ = g * (x⁻¹ * y * x) * g⁻¹ := by rw [hxg]
-  rw [e]
-  exact Subgroup.mem_normalizer_iff.mp hg _
-
 end Conj
 
 section Commute
@@ -94,7 +60,7 @@ theorem commute_of_isThreeCentralIn (h415 : Sec4.Item4_15) {L : Subgroup G}
       rw [← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw3, one_zpow]
     simpa using e
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    le_normalizer_inf (Subgroup.zpowers_le.mpr hwA)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr hwA)
       (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hwL))
   have hT3 : IsPGroup 3 ((A ⊓ L) ⊔ Subgroup.zpowers w : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' hAL3 hw3' hwN
@@ -239,9 +205,9 @@ theorem exists_conj_eq_pow_of_data (h415 : Sec4.Item4_15) (h1721 : Item1721) (h1
   have hwcd : w * (c * d) = (c * d) * w := by
     rw [← mul_assoc, ← hwc, mul_assoc, hwd, ← mul_assoc]
   have hwX : w ∈ Subgroup.normalizer (X : Set G) :=
-    mem_normalizer_inf_centralizer (hNZ h.w_normalizes_Q) hwcd
+    h1b_mem_normalizer_inf_centralizer (hNZ h.w_normalizes_Q) hwcd
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := fun a ha =>
-    mem_normalizer_inf_centralizer (hNZ (h.le_normalizer_Q ha))
+    h1b_mem_normalizer_inf_centralizer (hNZ (h.le_normalizer_Q ha))
       (by rw [← mul_assoc, h.commute_of_mem ha hcA, mul_assoc, h.commute_of_mem ha hdA,
         ← mul_assoc])
   have hXinv : X ∈ invariantPiSubgroups Q (Subgroup.zpowers w ⊔ A) (piOf p) := by
@@ -262,14 +228,14 @@ theorem exists_conj_eq_pow_of_data (h415 : Sec4.Item4_15) (h1721 : Item1721) (h1
   have hcard₃ : Nat.card X₃ = p := by
     rw [← hcard₁, hX₁, Subgroup.card_map_of_injective (MulAut.conj (w ^ 1)).injective]
   have hcX : c ∈ Subgroup.normalizer (X : Set G) :=
-    mem_normalizer_inf_centralizer (hNZ (h.le_normalizer_Q hcA))
+    h1b_mem_normalizer_inf_centralizer (hNZ (h.le_normalizer_Q hcA))
       (by rw [mul_assoc c d c, ← hcd])
   have hcY₃ : c ∈ Subgroup.normalizer (yI Y₁ w 3 : Set G) := by
     have hcY₁ : c ∈ Subgroup.normalizer (Y₁ : Set G) := h.mem_y1Star.prop.1.1.1.2 hcA
-    exact mem_normalizer_map_conj hcY₁ (by
+    exact SignalizerFunctorTheorem.McBride.Nonsolv.L69.mem_normalizer_map_conj hcY₁ (by
       show c * w ^ (3 - 1) = w ^ (3 - 1) * c
       exact ((Commute.pow_right (show Commute c w from hwc) (3 - 1))).eq)
-  have hcX₃ : c ∈ Subgroup.normalizer (X₃ : Set G) := le_normalizer_inf
+  have hcX₃ : c ∈ Subgroup.normalizer (X₃ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
     (Subgroup.zpowers_le.mpr hcX) (Subgroup.zpowers_le.mpr hcY₃) (Subgroup.mem_zpowers c)
   obtain ⟨m, hm⟩ := exists_conj_eq_pow_of_card_prime hcard₃ hcX₃
   refine ⟨m, ?_⟩
@@ -314,7 +280,7 @@ theorem inf_yI_eq_map_conj {X Y₁ : Subgroup G} {w : G} (hw3 : w ^ 3 = 1)
     X ⊓ yI Y₁ w i = (X ⊓ yI Y₁ w 3).map (MulAut.conj (w ^ i)).toMonoidHom := by
   have hwi : w ^ i ∈ Subgroup.normalizer (X : Set G) := Subgroup.pow_mem _ hwX i
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj (w ^ i)).injective,
-    Late.map_conj_eq_of_mem_normalizer hwi]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwi]
   congr 1
   simp only [yI]
   rw [Late.map_conj_map_conj, ← pow_add, show i + (3 - 1) = (i - 1) + 3 by omega, pow_add, hw3,

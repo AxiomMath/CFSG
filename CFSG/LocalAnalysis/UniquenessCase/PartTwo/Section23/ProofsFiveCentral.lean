@@ -78,7 +78,7 @@ theorem not_le_centralizer_sup_pCoreOf (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c
   have hPmap := map_subgroupOf_pCoreOf_eq_bot c hV hK hnat
   have hsubTop : R.subgroupOf c.L ⊔
       (CFSG.Open.pCoreOf 2 c.L).subgroupOf c.L = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hRL (uc22main1_pCoreOf_le c.L)]
+    rw [← Subgroup.subgroupOf_sup hRL (uc22p20b_pCoreOf_le c.L)]
     exact (Subgroup.subgroupOf_eq_top).2 hle
   have htopBot : (⊤ : Subgroup ↥(c.H hV)) = ⊥ := by
     calc (⊤ : Subgroup ↥(c.H hV)) = (⊤ : Subgroup ↥c.L).map (c.phiL hV) := by
@@ -200,7 +200,7 @@ private theorem eq_top_of_le_preimage (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.
     exact hx ▸ Subgroup.mem_map_of_mem (c.phiL hV) (Subgroup.mem_comap.mpr hxN)
   have hsubTop : R.subgroupOf c.L ⊔
       (CFSG.Open.pCoreOf 2 c.L).subgroupOf c.L = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hRL (uc22main1_pCoreOf_le c.L)]
+    rw [← Subgroup.subgroupOf_sup hRL (uc22p20b_pCoreOf_le c.L)]
     exact (Subgroup.subgroupOf_eq_top).2 hle
   have htopN : (⊤ : Subgroup ↥(c.H hV)) = N := by
     calc (⊤ : Subgroup ↥(c.H hV)) = (⊤ : Subgroup ↥c.L).map (c.phiL hV) := by

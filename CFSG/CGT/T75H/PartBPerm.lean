@@ -85,7 +85,7 @@ theorem enc_mem_permutations {n : ℕ} (σ : Perm (Fin n)) :
   rw [List.map_map, List.map_coe_finRange_eq_range] at h
   exact h
 
-theorem moved_enc {n : ℕ} (σ : Perm (Fin n)) : moved n (enc σ) = σ.support.card := by
+theorem moved_enc {n : ℕ} (σ : Perm (Fin n)) : moved n (enc σ) = σ.supportFinset.card := by
   classical
   have h1 : (List.range n) = (List.finRange n).map (fun i : Fin n => (i : ℕ)) :=
     List.map_coe_finRange_eq_range.symm
@@ -98,7 +98,7 @@ theorem moved_enc {n : ℕ} (σ : Perm (Fin n)) : moved n (enc σ) = σ.support.
     simp only [Function.comp_apply, enc_getD, ne_eq]
     simp [Fin.ext_iff]
   rw [h2]
-  have h3 : σ.support = Finset.univ.filter (fun i => σ i ≠ i) := by
+  have h3 : σ.supportFinset = Finset.univ.filter (fun i => σ i ≠ i) := by
     ext i
     simp
   have key : ∀ l : List (Fin n), l.countP (fun i => decide (σ i ≠ i)) =

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTE16
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSec31
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Kind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -114,7 +118,7 @@ theorem eq_bot_of_elem_le_centralizer (hL31 : Lemma31Narrow)
   set W := A ⊔ Q with hW
   have hWsq : ∀ x ∈ W, x * x = 1 := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     calc a * b * (a * b) = a * a * (b * b) := by
           rw [show a * b * (a * b) = a * (b * a) * b by group, ← hcomm a ha b hb]
           group
@@ -139,7 +143,7 @@ theorem eq_bot_of_elem_le_centralizer (hL31 : Lemma31Narrow)
   have hcardE : Nat.card E = Nat.card W := by
     rw [← Subgroup.card_map_of_injective hρ, Subgroup.map_comap_eq_self hWρ]
   have hcardW : Nat.card W = Nat.card A * 4 := by
-    rw [hW, L52Two.card_sup_eq_mul_of_commute hcomm hinf, hQ4]
+    rw [hW, card_sup_eq_mul hcomm hinf, hQ4]
   have hA1 : Nat.card A ≤ 1 := by omega
   exact Subgroup.eq_bot_of_card_le A hA1
 

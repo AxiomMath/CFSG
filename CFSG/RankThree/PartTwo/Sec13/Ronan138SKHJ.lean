@@ -16,6 +16,9 @@ import CFSG.RankThree.PartTwo.Sec15.Item155w3ProofCasesB
 import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofBalTools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -55,7 +58,7 @@ theorem isSolvable_inf_centralizer_of_hyp138 {A L E : Subgroup G} {c : G}
   obtain ⟨p', e', _, he', hiso⟩ := hL3
   have hnot := not_modNine_of_isTypeCOn h hcE hE3 hEN hC hPGL he' hiso
   obtain ⟨π, p, f, K, _, hK, hq, φ, -⟩ := hC
-  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨φ₀⟩⟩ := exists_projImage_model he' hiso
+  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨φ₀⟩⟩ := L3Proof.exists_model_of_isoLThreePi he' hiso
   have hMod : ¬ Sec4.ModNine π (p ^ f) := by
     intro h9
     have := modNine_of_mulEquiv hK hq hK₀ hq₀ φ φ₀ h9
@@ -70,7 +73,7 @@ theorem isSolvable_inf_centralizer_of_hyp138 {A L E : Subgroup G} {c : G}
   have hdbar1 : π' d' ≠ 1 := by
     intro h1
     rw [hπ', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have := Item134SylowBarProof.eq_one_of_mem_theta_of_pow h1 (k := 1) (by simpa using hd'3)
+    have := Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (by simpa using hd'3)
     exact hd1 (congrArg Subtype.val this)
   set y : Matrix.ProjGenLinGroup (Fin 3) K := (φ (π' d')).1 with hy
   have hyS : y ∈ CFSG.Assembly.RankThreeEven.projImage (Sec4.slPi π 3 (p ^ f) K) := (φ _).2
@@ -112,7 +115,7 @@ theorem isSolvable_inf_centralizer_of_hyp138 {A L E : Subgroup G} {c : G}
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp m.2).2).eq
   set g : ↥M →* ↥Cbar := g₀.codRestrict Cbar hg₀C with hg
   have hker : Group.IsSolvable ↥g.ker := by
-    have hθs := (Sec6.theta_solvable_and_not_dvd L).1
+    have hθs := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).1
     have hmem : ∀ m : ↥g.ker, ((m : ↥M) : G) ∈ inSubgroup (aschbacherSolvableCore 3) L := by
       intro m
       have hm := m.2
@@ -129,17 +132,6 @@ theorem isSolvable_inf_centralizer_of_hyp138 {A L E : Subgroup G} {c : G}
       congrArg (fun w : ↥(inSubgroup (aschbacherSolvableCore 3) L) => (w : G)) hab
     exact Subtype.ext (Subtype.ext h1)
   exact Group.isSolvable_of_ker_le_range g.ker.subtype g (by rw [Subgroup.range_subtype])
-
-theorem not_isSolvable_of_isQuasisimple' {T : Type} [Group T] (hq : CFSG.IsQuasisimple T) :
-    ¬ Group.IsSolvable T := by
-  intro hsol
-  have : Group.IsPerfect T := hq.1
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  have : Nontrivial (T ⧸ Subgroup.center T) := by
-    refine ⟨⟨x * y, y * x, hxy⟩⟩
-  have : Group.IsSolvable (T ⧸ Subgroup.center T) :=
-    Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (Subgroup.center T))
-  exact Group.IsPerfect.not_isSolvable (T ⧸ Subgroup.center T) this
 
 theorem false_of_hj
     (hspor : SporadicModels131) (h415 : Sec4.Item4_15) (h48 : Sec4.Item4_8)
@@ -164,7 +156,7 @@ theorem false_of_hj
   obtain ⟨-, -, ⟨hJ2p, hJ2z⟩⟩ := hspor'
   obtain ⟨φK⟩ := nonempty_thetaQuot_equiv hD hJ2p φ
   have hZK : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    center_eq_bot_of_mulEquiv φK hJ2z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φK hJ2z
   have heK : e ∉ K := not_mem_of_center_inf_commutator hD φ (by rw [hJ2z, bot_inf_eq])
   have hEK9 : Nat.card (E ⊓ K : Subgroup G) = 9 := card_inf_eq_nine hD hJ2p φ
   have heE : e ∈ E := hD.mem_A
@@ -326,7 +318,7 @@ theorem false_of_hj
   set J := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({d} : Set G)) with hJdef
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({c} : Set G)) :=
     h.toPartTwoStanding.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one h.toPartTwoStanding.toTheoremFourHyp hfr.hc1)
+      (Sec17.Proof1711.centralizer_ne_top h.toPartTwoStanding.toTheoremFourHyp hfr.hc1)
   have hE27' : Late.IsE27 E := ⟨hE3, hfr.hE27⟩
   have hJq' : IsQuasisimple (↥(inSubgroup perfectResidual
       (K ⊓ Subgroup.centralizer ({c} : Set G))) ⧸ aschbacherSolvableCore 3
@@ -359,6 +351,6 @@ theorem false_of_hj
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJCd) (Subgroup.inclusion_injective _)
   have hJθsol : Group.IsSolvable (↥J ⧸ aschbacherSolvableCore 3 ↥J) :=
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
-  exact not_isSolvable_of_isQuasisimple' hJq hJθsol
+  exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hJq hJθsol
 
 end CFSG.RankThree.PartTwo.Sec13.Ronan138S

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutTab47Enum
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM22
+import Certificates.Kernel.M22Out24790.Glue
 
 public section
 
@@ -45,7 +46,7 @@ include hF
 
 theorem card_centralizer_eq (μ : ↥(autNorm F1)) :
     Nat.card (centralizer ({μ} : Set ↥(autNorm F1))) = centN tabL (autTab μ) := by
-  obtain ⟨-, -, ⟨-, hnd⟩, -⟩ := censusCheck_spec Certificates.certificate24790
+  obtain ⟨-, -, ⟨-, hnd⟩, -⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
   refine (isTabsOf_N hF (nData_pinned hF)).card_subtype hnd
     (fun ν : ↥(autNorm F1) => ν ∈ centralizer ({μ} : Set ↥(autNorm F1)))
     (fun l => commF l (autTab μ)) fun ν => ?_
@@ -74,7 +75,7 @@ theorem invData_mem (μ : ↥(autNorm F1)) (h1 : μ * μ = 1) (h2 : μ ≠ 1) :
       Nat.card {y : Carrier .M22 // y ∈ F1 ∧ (μ : MulAut (Carrier .M22)) y = y},
       decide (autTab (μ : MulAut (Carrier .M22)) ∈ tabLI),
       decide (autTab (μ : MulAut (Carrier .M22)) ∈ f1Tabs)) ∈ invClassData := by
-  obtain ⟨-, -, -, -, -, hmem, -⟩ := censusCheck_spec Certificates.certificate24790
+  obtain ⟨-, -, -, -, -, hmem, -⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
   have hN := isTabsOf_N hF (nData_pinned hF)
   have h1' : (μ : MulAut (Carrier .M22)) * μ = 1 := congrArg Subtype.val h1
   have hmu : autTab (μ : MulAut (Carrier .M22)) ∈ tabL.filter isInv :=
@@ -171,7 +172,7 @@ theorem sq_eq_one_iff (μ : ↥(autNorm F1)) :
 theorem card_invClass (c f : ℕ) :
     Nat.card (InvClass F1 c f) =
       (tabL.filter isInv).countP (fun t => centN tabL t == c && fixF t == f) := by
-  obtain ⟨-, -, ⟨-, hnd⟩, -⟩ := censusCheck_spec Certificates.certificate24790
+  obtain ⟨-, -, ⟨-, hnd⟩, -⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
   have h := (isTabsOf_N hF (nData_pinned hF)).card_subtype hnd
     (fun μ : ↥(autNorm F1) => μ ∈ InvClass F1 c f)
     (fun t => (centN tabL t == c && fixF t == f) && isInv t) fun μ => ?_
@@ -189,7 +190,7 @@ theorem normalizer_involution_census :
       Nat.card (InvClass F1 768 16) = 15 ∧ Nat.card (InvClass F1 384 8) = 30 ∧
       Nat.card (InvClass F1 128 8) = 90 ∧ Nat.card (InvClass F1 192 4) = 60 ∧
       Nat.card (InvClass F1 64 4) = 180 := by
-  obtain ⟨-, -, ⟨-, hnd⟩, h375, -, -, hcls⟩ := censusCheck_spec Certificates.certificate24790
+  obtain ⟨-, -, ⟨-, hnd⟩, h375, -, -, hcls⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · have h := (isTabsOf_N hF (nData_pinned hF)).card_subtype hnd
       (fun μ : ↥(autNorm F1) => μ * μ = 1 ∧ μ ≠ 1) isInv fun μ => by

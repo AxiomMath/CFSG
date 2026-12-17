@@ -6,6 +6,7 @@ public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LieType.SeitzGeneration.ThreeIndepOrth
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -40,24 +41,9 @@ theorem two_le_pRank_of_not_rankLE2 {K : Type} [Group K] [Finite K] (h : ¬ Rank
     (by omega)
   exact le_pRank (by norm_num) le_top hE hEcard
 
-theorem statedClassical_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : LieModel G t n p f) : StatedClassicalModel G t n p f := by
-  rcases h with ⟨-, h | ⟨h0, -⟩⟩
-  · exact h
-  · exact absurd h0 hn
-
-theorem two_le_pRank_of_equiv {S G : Type} [Group S] [Finite S] [Group G] [Finite G]
-    (e : S ≃* G) (h : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G)) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
-  rw [pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e]
-  exact h
-
 end Helpers
 
 section Families
-
-theorem not_three_dvd_pow {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) : ¬ 3 ∣ p ^ f := fun h =>
-  hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
-    (Nat.prime_three.dvd_of_dvd_pow h)).symm
 
 theorem two_le_of_admissible_PSL {n p f : ℕ} (h : StatedLieAdmissible .PSL n p f) (hn : n = 2)
     (hp3 : p = 3) : 2 ≤ f := by
@@ -74,7 +60,7 @@ theorem A_two_le_pRank_three {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.A r 
   have hr := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
   have hq : q.card = q.p ^ q.exponent := PrimePower.card_def q
   have hmodel : StatedClassicalModel S .PSL (r + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (lieModel_A r q hv e)
+    LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (lieModel_A r q hv e)
   by_cases hp3 : q.p = 3
   · rw [hp3] at hmodel
     exact two_le_pRank_of_char_three hmodel fun _ hn =>
@@ -100,7 +86,7 @@ theorem twistedA_two_le_pRank_three {r : ℕ} {q : PrimePower}
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA r q
   have hmodel : StatedClassicalModel S .PSU (r + 1) q.p q.exponent := by
-    have := statedClassical_of_lieModel (by omega) (lieModel_twistedA r q hv e)
+    have := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (lieModel_twistedA r q hv e)
     rwa [hc, hf] at this
   by_cases hp3 : q.p = 3
   · rw [hp3] at hmodel
@@ -124,12 +110,12 @@ theorem B_two_le_pRank_three {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B r 
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
   have : Finite (Cat ⟨.B r q, hv⟩) := Finite.of_equiv S e.toEquiv
   rcases lieModel_B r q hv e with hm | hm
-  · have hmodel := statedClassical_of_lieModel (by
+  · have hmodel := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by
       have := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
       omega) hm
     obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨eK⟩⟩ := hmodel
     exact two_le_pRank_of_equiv eK (psp_two_le_pRank_three hn)
-  · have hmodel := statedClassical_of_lieModel (by
+  · have hmodel := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by
       have := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
       omega) hm
     obtain ⟨⟨-, -, hn, hp2⟩, -⟩ := hmodel
@@ -139,7 +125,7 @@ theorem B_two_le_pRank_three {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B r 
 theorem C_two_le_pRank_three {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.C r q).Valid)
     {S : Type} [Group S] [Finite S] (e : S ≃* Cat ⟨.C r q, hv⟩) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
-  have hmodel := statedClassical_of_lieModel (by
+  have hmodel := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by
     have := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
     omega) (lieModel_C r q hv e)
   obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨eK⟩⟩ := hmodel

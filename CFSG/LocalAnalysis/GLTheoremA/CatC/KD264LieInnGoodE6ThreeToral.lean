@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcTorus
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KilledPlaneCubeRoot
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.Monster.B.E6.StdF4RadicalRoots
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 
 public section
 

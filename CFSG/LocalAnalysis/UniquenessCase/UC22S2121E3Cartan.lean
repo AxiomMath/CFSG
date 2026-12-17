@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.LocalAnalysis.UniquenessCase.UC22S13xh
 import CFSG.LocalAnalysis.UniquenessCase.UC22S13xo
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -94,7 +96,7 @@ theorem uc22s2121e3_false_of_cartan_r847E3
   have hLM := PartTwo.s13_le_of_mem_calC hL
   obtain ⟨c, hcL, hcB, hc1, hc2⟩ := uc22s2121e3_exists_cartan_lift hLM
     (hS13.hyp131.normal L hL) (PartTwo.Three.dataOfSetup hS S).sylowM hBM hBo hBT hn hX
-  have h3 : 3 ∣ 2 ^ n - 1 := uc22s13xo_three_dvd_sub_one (uc22s13xg_even_center_outer hn hX).1
+  have h3 : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one_of_even (uc22s13xg_even_center_outer hn hX).1
   have hsq : 2 ^ (2 * n) - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
     rw [two_mul, pow_add, mul_self_tsub_one]
   have hpc : p ∣ orderOf c := by
@@ -110,7 +112,7 @@ theorem uc22s2121e3_false_of_cartan_r847E3
     Subgroup.mem_inf.mpr ⟨Subgroup.centralizer_le_normalizer _ (pow_mem hcB k),
       hLM (pow_mem hcL k)⟩
   have hns : PartTwo.s13_NormalSimple (Bar2 S.M) := PartTwo.s13_normalSimple hThin _ hS13
-  have hJ := PartTwo.s13_Layer13_inf_centralizer_eq_bot hns (PartTwo.s13_barImage_isComponent hL)
+  have hJ := PartTwo.s13_Layer13_inf_centralizer_eq_bot hns (uc22p22l_barImage_isComponent hL)
   have hr := uc22s13xm_succ_le_pRank (M := S.M) (K := normalizer (B : Set G) ⊓ S.M) hpp hp2
     inf_le_right hJ (zpowers_le.mpr hyc)
     (zpowers_le.mpr (Subgroup.mem_map_of_mem _
@@ -152,8 +154,8 @@ theorem uc22s2121e3_false_of_two_cartan_r847E3
   have hns : PartTwo.s13_NormalSimple (Bar2 S.M) := PartTwo.s13_normalSimple hThin _ hS13
   exact uc22s2121e3_false_of_cartan_r847E3 hSE hThin hS S hS13 hSig h847T h847S hp hp5 hB hL hn
     hX hpn (hKM hyK) (Subgroup.centralizer_le_normalizer _ hyB) hy
-    (PartTwo.s13_components_commute hns (PartTwo.s13_barImage_isComponent hK)
-      (PartTwo.s13_barImage_isComponent hL) hne.symm
+    (PartTwo.s13_components_commute hns (uc22p22l_barImage_isComponent hK)
+      (uc22p22l_barImage_isComponent hL) hne.symm
       (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hyK)))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

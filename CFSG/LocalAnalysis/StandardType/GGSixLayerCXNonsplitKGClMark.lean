@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -141,7 +142,7 @@ theorem not_ggNbrClauseFiveMarking_sp {G : Type} [Group G] {K' : Subgroup G} {s 
     (hsf : (s, f) ≠ (2, 1)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq1 : ¬ p ∣ 2 ^ f - 1)
     (hq2 : ¬ p ∣ 2 ^ f + 1) {x : G} (hinn : ∃ k ∈ K', ∀ l ∈ K', x⁻¹ * l * x = k⁻¹ * l * k) :
     ¬ GGNbrClauseFiveMarking p x K' := by
-  have : Finite F' := CFSG.SeitzReduction.LinearPilot.finite_of_card_eq_two_pow hF'
+  have : Finite F' := finite_of_card_eq_two_pow hF'
   have : CharP F' 2 := CFSG.SeitzReduction.LinearPilot.charP_two_of_card_eq_two_pow hF'
   have hp3 : p ≠ 3 := LinNonsplit.ne_three_of_not_dvd hq1 hq2
   have hZ : Subgroup.center ↥K' = ⊥ := by
@@ -152,7 +153,7 @@ theorem not_ggNbrClauseFiveMarking_sp {G : Type} [Group G] {K' : Subgroup G} {s 
       intro w
       obtain ⟨w', rfl⟩ := e.surjective w
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz w']
-    rw [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at hez
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hez
     exact Subgroup.mem_bot.mpr (e.injective (hez.trans (map_one e).symm))
   let ε : ↥K' ⧸ Subgroup.center ↥K' ≃* StatedSp s F' :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e

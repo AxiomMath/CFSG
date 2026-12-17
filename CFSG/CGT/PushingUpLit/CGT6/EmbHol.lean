@@ -16,7 +16,7 @@ section HolFacts
 variable {V : Type} [CommGroup V]
 
 theorem yuHol_mono {A B : Subgroup (MulAut V)} (h : A ≤ B) : yuHol A ≤ yuHol B :=
-  fun _ hx => ⟨commV_mono h hx.1, h hx.2⟩
+  fun _ hx => ⟨H13.Mat.commV_mono_mat h hx.1, h hx.2⟩
 
 theorem yuHol_inj {A B : Subgroup (MulAut V)} (h : yuHol A = yuHol B) : A = B := by
   refine le_antisymm (fun a ha => ?_) (fun a ha => ?_)
@@ -35,8 +35,8 @@ theorem yuHol_normal {A B : Subgroup (MulAut V)} (hAB : A ≤ B) (hn : (A.subgro
   have hbn : ∀ x ∈ A, b * x * b⁻¹ ∈ A := fun x hx =>
     (Subgroup.normal_subgroupOf_iff hAB).mp hn x b hx hb
   refine ⟨?_, ?_⟩
-  · have h1 : b u ∈ commV A := G6.apply_mem_commV hbn hu
-    have h2 : (b * a * b⁻¹) w * w⁻¹ ∈ commV A := G6.mem_commV_of_mem ha' w
+  · have h1 : b u ∈ commV A := Quasithin.commV_apply_mem_of_normalizes hbn hu
+    have h2 : (b * a * b⁻¹) w * w⁻¹ ∈ commV A := AGLEmbeddingD2.GN.mem_commV_gen' ha' w
     have e : (⟨w, b⟩ * ⟨u, a⟩ * ⟨w, b⟩⁻¹ : Hol V).left =
         b u * ((b * a * b⁻¹) w * w⁻¹)⁻¹ := by
       simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right,

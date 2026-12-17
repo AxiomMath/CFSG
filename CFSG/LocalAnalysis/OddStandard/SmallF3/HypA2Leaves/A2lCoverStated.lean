@@ -71,7 +71,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8FieldNormal
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSetting
 public import CFSG.RankThree.PartOne.KC.UnitaryLiftBlocks
@@ -81,8 +80,6 @@ public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -97,6 +94,7 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate9310
 public import Certificates.Certificate9314
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
@@ -123,12 +121,6 @@ theorem a2lSplits_of_mulEquiv {M M' : Type} [Group M] [Group M'] (ι : M ≃* M'
   have := hσ (ι.symm x)
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at this ⊢
   exact ι.symm.injective this
-
-theorem a2l_ringChar_ne_two {F : Type} [Field F] [Fintype F] (h : Odd (Fintype.card F)) :
-    ringChar F ≠ 2 := by
-  intro h2
-  have h1 : Fintype.card F % 2 = 0 := FiniteField.even_card_iff_char_two.1 h2
-  exact (Nat.not_even_iff_odd.2 h) (Nat.even_iff.2 h1)
 
 theorem a2l_unitaryFieldData_three {F : Type} [Field F] (hF : Nat.card F = (3 ^ 1) ^ 2) :
     UnitaryFieldData 3 1 F :=
@@ -180,12 +172,6 @@ theorem a2l_two_le_card_center {K : Type} [Group K] [Finite K] (h2 : IsPGroup 2 
   rw [hn]
   calc 2 = 2 ^ 1 := by norm_num
     _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (Nat.one_le_iff_ne_zero.2 hn0)
-
-theorem a2l_mem_center_of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) {x : G}
-    (hx : x ∈ center G) : e x ∈ center H := by
-  have h : (center G).map e.toMonoidHom = center H := Subgroup.map_center_eq e
-  rw [← h]
-  exact Subgroup.mem_map_of_mem e.toMonoidHom hx
 
 theorem a2l_centralDatum_of_equiv {K M : Type} [Group K] [Group M] (ψ : K ≃* M) {F : Type}
     [Field F] [Fintype F] {q₀ : ℕ} (hodd : Odd q₀) (h5 : 5 ≤ q₀) (hF : Fintype.card F = q₀)

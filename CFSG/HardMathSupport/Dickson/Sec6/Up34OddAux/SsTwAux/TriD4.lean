@@ -5,7 +5,6 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
 public import CFSG.RankThree.PartOne.KD4L.TriDescent
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public section
 
@@ -13,23 +12,18 @@ namespace CFSG.HardMathSupport.Dickson.Sec6
 
 open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
-  CFSG.RankThree.PartOne.KD4T CFSG.LocalAnalysis.GLTheoremB
+  CFSG.LocalAnalysis.GLTheoremB
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 section TriD4
 
-
-theorem ssTw_finite_graphFixedRootGroup_D4 {K : Type} [Field K] [Finite K] (σ : K →+* K) :
-    Finite (graphFixedRootGroup TwistTag.D4 K σ) := by
-  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
-  exact Finite.of_injective (fun x => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
 
 theorem noL34Layer_conj_graphFixedD4_of_ne_one {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : ℓ ≠ 3)
     (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3)
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
     {x : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)}
     (hx3 : (MulAut.conj x) ^ 3 = 1) (hx1 : x ≠ 1) : NoL34Layer (MulAut.conj x) := by
-  have := ssTw_finite_graphFixedRootGroup_D4 σ.toRingHom
+  have := RankThree.PartTwo.Sec4.Ronan148R.TriD4.finite_graphFixed σ.toRingHom
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
   intro A hA hT
@@ -60,7 +54,7 @@ theorem noL34Layer_conj_graphFixedD4
   have hℓ3 : ℓ ≠ 3 := by omega
   by_cases hx1 : x = 1
   · subst hx1
-    have := ssTw_finite_graphFixedRootGroup_D4 σ.toRingHom
+    have := RankThree.PartTwo.Sec4.Ronan148R.TriD4.finite_graphFixed σ.toRingHom
     rw [map_one]
     obtain ⟨hs, hnab⟩ := CFSG.RankThree.PartOne.KD4L.isSimple_graphFixedRootGroup_triality hℓ hf hK
       1 (Or.inl rfl) σ.toRingHom (fun c => by rw [pow_one]; exact hσ c)

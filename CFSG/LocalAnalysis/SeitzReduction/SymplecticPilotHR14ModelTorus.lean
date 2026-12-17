@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -159,18 +160,6 @@ theorem diagSpEntry_mulSingle (i : Fin n) (κ : Fˣ) (s : Fin n ⊕ Fin n) :
       simp
     · simp [hj]
 
-theorem units_ne_inv_of_ne_one_of_charTwo {κ : Fˣ} (hκ : κ ≠ 1) : (κ : F) ≠ ((κ⁻¹ : Fˣ) : F) := by
-  intro h
-  have h2 : (κ : F) * κ = 1 := by
-    calc (κ : F) * κ = κ * ((κ⁻¹ : Fˣ) : F) := by rw [← h]
-      _ = 1 := by simp
-  apply hκ
-  apply Units.ext
-  have h3 : ((κ : F) - 1) ^ 2 = 0 := by
-    linear_combination h2 + (1 - (κ : F)) * CharTwo.two_eq_zero (R := F)
-  rw [Units.val_one]
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.mp h3)
-
 theorem exists_diagSpEntry_mulSingle_ne {κ : Fˣ} (hκ : κ ≠ 1) {last : Fin n}
     (hlast : last.val + 1 = n) {s s' : Fin n ⊕ Fin n} (hss' : s ≠ s')
     (h : s ∉ coords last ∨ s' ∉ coords last) :
@@ -178,7 +167,7 @@ theorem exists_diagSpEntry_mulSingle_ne {κ : Fˣ} (hκ : κ ≠ 1) {last : Fin 
       diagSpEntry (Pi.mulSingle i κ) s ≠ diagSpEntry (Pi.mulSingle i κ) s' := by
   have hκ1 : (κ : F) ≠ 1 := fun h1 => hκ (Units.ext h1)
   have hκi : ((κ⁻¹ : Fˣ) : F) ≠ 1 := fun h1 => hκ (inv_eq_one.1 (Units.ext h1))
-  have hκκ := units_ne_inv_of_ne_one_of_charTwo hκ
+  have hκκ := units_ne_inv_of_ne_one hκ
   have key : ∀ {a b : Fin n ⊕ Fin n}, a ≠ b → a ∉ coords last →
       ∃ i : Fin n, i.val + 1 < n ∧
         diagSpEntry (Pi.mulSingle i κ) a ≠ diagSpEntry (Pi.mulSingle i κ) b := by

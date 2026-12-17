@@ -32,7 +32,7 @@ theorem case_two (hZ : Z37 D X G T' s) {a : ℕ} (ha : 1 ≤ a) (hDpsl : IsPSL 2
     have := hAe.2 j hj
     rwa [pow_two] at this
   have hle : ∀ j ∈ A, rkIdx (fixV (Subgroup.zpowers j)) ≤ rkIdx (fixV A) := fun j hj =>
-    rkIdx_anti (fixV_le_fixV_of_le (Subgroup.zpowers_le.2 hj))
+    rkIdx_anti (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti (Subgroup.zpowers_le.2 hj))
   let BD : Subgroup ↥A :=
     (MulAut.conj : ↥D →* MulAut ↥D).range.comap (conjRes D A hND)
   let BX : Subgroup ↥A :=
@@ -103,7 +103,7 @@ theorem orth_exclusion_abstract {V : Type} [CommGroup V] [Finite V]
   have hNX' : ∀ b ∈ A, ∀ x ∈ X, b⁻¹ * x * b ∈ X := fun b hb x hx => by
     simpa using hNX b⁻¹ (A.inv_mem hb) x hx
   have hAX : ∀ b ∈ A, X.map (MulAut.conj b).toMonoidHom = X := fun b hb =>
-    Z3Cg1.map_conj_eq_of_mem (hNX b hb) (hNX' b hb)
+    ClassicalInvolution.Q3.Q3Z.map_conj_eq_self_of_mem (hNX b hb) (hNX' b hb)
   by_cases hY : A ⊓ (D ⊔ X) = ⊥
   · exact Z3Cg1.case_two hZ ha hDpsl hXpsl hH4a hH4b hA hAD hAX hY
   · exact Z3Cg1.case_one hZ ha hDpsl hXpsl hV hH2 hH3 hA hND hNX hY

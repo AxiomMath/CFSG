@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront09n
 public import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveA5
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846Ker
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -70,7 +71,7 @@ theorem mQuot_le_two_19 (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
       exact h.hKshape
   obtain ⟨hAT, g, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (CFSG.Quasithin.E3.isElemAbelian_conjSubgroup
         h.hyp.hyp125.pairFacts.elemAbelian₀ g)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by

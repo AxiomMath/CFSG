@@ -8,6 +8,8 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqTools
 import CFSG.Quasithin.Recognition.Stroth.Str83RqVertexSz
 import CFSG.Quasithin.Recognition.Stroth.Str83RqTorus
 public import CFSG.GroupTheory.CommutatorCentralizerIn
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bNotFused
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bSmallInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,31 +12,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
-
-theorem card_mul_le_card_sup {G : Type*} [Group G] [Finite G] {X Y : Subgroup G}
-    (hXY : X ⊓ Y = ⊥) : Nat.card X * Nat.card Y ≤ Nat.card ↥(X ⊔ Y) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => (⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
-      ↥(X ⊔ Y))) ?_
-  rintro ⟨u, v⟩ ⟨u', v'⟩ huv
-  have h1 : (u : G) * v = u' * v' := congrArg Subtype.val huv
-  have h2 : (u' : G)⁻¹ * u ∈ X ⊓ Y := by
-    refine mem_inf.mpr ⟨mul_mem (inv_mem u'.2) u.2, ?_⟩
-    have : (u' : G)⁻¹ * u = v' * (v : G)⁻¹ := by
-      calc (u' : G)⁻¹ * u = (u' : G)⁻¹ * (u * v) * (v : G)⁻¹ := by group
-        _ = (u' : G)⁻¹ * (u' * v') * (v : G)⁻¹ := by rw [h1]
-        _ = v' * (v : G)⁻¹ := by group
-    rw [this]
-    exact mul_mem v'.2 (inv_mem v.2)
-  rw [hXY, mem_bot] at h2
-  have hu : (u : G) = u' := by
-    calc (u : G) = u' * ((u' : G)⁻¹ * u) := by group
-      _ = u' := by rw [h2, mul_one]
-  have hv : (v : G) = v' := by
-    rw [hu] at h1
-    exact mul_left_cancel h1
-  rw [Subtype.ext hu, Subtype.ext hv]
 
 namespace Hyp52
 
@@ -141,7 +119,7 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     intro t ht
     have h1 := hTB2 t ht
     have h2 : t ^ 2 ∈ B' := by
-      rw [hB'def, mem_conjugate_iff, ← conj_pow]
+      rw [hB'def, SolAltLit.mem_conjugate_iff_conj, ← conj_pow]
       exact hTB2 _ (hconjT ht)
     have := h.inf_conjugate_x ▸ mem_inf.mpr ⟨h1, h2⟩
     exact mem_bot.mp this
@@ -169,14 +147,14 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     card_map_of_injective (MulAut.conj h.x⁻¹).injective
   have hB'T : B' ≤ h.T := by
     intro y hy
-    rw [hB'def, mem_conjugate_iff] at hy
+    rw [hB'def, SolAltLit.mem_conjugate_iff_conj] at hy
     have := hconjT' (hBT hy)
     rwa [show h.x⁻¹ * (h.x * y * h.x⁻¹) * h.x = y by group] at this
   have hBB' : h.B ⊓ B' = ⊥ := h.inf_conjugate_x
   have hKB : ∀ {k : H}, k ∈ h.K → ∀ {b : H}, b ∈ h.B → k * b = b * k := fun hk b hb =>
     (mem_centralizer_iff.mp ((h.toHyp52.K_le_layer_W.trans h.toHyp52.V_le_centralizer_B) hk)
       b hb).symm
-  have hZK : center (OddBar h.K) = ⊥ := center_eq_bot_of_mulEquiv_alternating (by norm_num) eK
+  have hZK : center (OddBar h.K) = ⊥ := center_eq_bot_of_mulEquiv_alt (by norm_num) eK
   have hAB : A ⊓ h.B = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -204,10 +182,10 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     symm
     apply Subgroup.eq_of_le_of_card_ge (sup_le hAT hBT)
     rw [hcardT, ← hA4]
-    exact card_mul_le_card_sup hAB
+    exact card_mul_card_le_card_sup hAB
   have hANB : ∀ X : Subgroup H, X ≤ h.T → A ≤ normalizer (X : Set H) := by
     intro X hX u hu
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_both
     · intro y hy
       rw [hTab u (hAT hu) y (hX hy), mul_inv_cancel_right]
       exact hy
@@ -231,12 +209,12 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
   have haT : h.a ∈ h.T :=
     mem_inf.mpr ⟨mem_inf.mpr ⟨h.toHyp52.a_mem_S, h.a_mem_normalizer⟩, h.toHyp52.a_mem_P⟩
   have haB : h.a ∉ h.B := h.toHyp52.a_not_mem_B
-  have hZJ : center (OddBar h.J) = ⊥ := center_eq_bot_of_mulEquiv_alternating (by norm_num) eJ
+  have hZJ : center (OddBar h.J) = ⊥ := center_eq_bot_of_mulEquiv_alt (by norm_num) eJ
   have hDP := h.toHyp52.D_inf_P_eq_bot hZJ
   have haA : h.a ∉ A := by
     intro ha
     obtain ⟨g, hgK, hgD⟩ := haA ha
-    have hmem : g⁻¹ * h.a * g ∈ h.J ⊔ zpowers h.a := mem_sup_left (h.toHyp52.D_le_J hgD)
+    have hmem : g⁻¹ * h.a * g ∈ h.J ⊔ zpowers h.a := Subgroup.mem_sup_left (h.toHyp52.D_le_J hgD)
     have hnot : g⁻¹ * h.a * g ∉ zpowers h.a := by
       intro hm
       have h1 : g⁻¹ * h.a * g ∈ h.D ⊓ h.P :=
@@ -253,7 +231,7 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     rw [eq_bot_iff]
     intro b hb
     have hbg : b ∈ conjugate h.P g := by
-      rw [mem_conjugate_iff, hKB hgK hb, mul_inv_cancel_right]
+      rw [SolAltLit.mem_conjugate_iff_conj, hKB hgK hb, mul_inv_cancel_right]
       exact h.toHyp52.B_le_P hb
     exact hPP ▸ mem_inf.mpr ⟨h.toHyp52.B_le_P hb, hbg⟩
   obtain ⟨a₀, ha₀, b₁, hb₁, hab⟩ := hdecomp hBT (hTAB ▸ haT)
@@ -283,14 +261,14 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
         ∀ β ∈ h.B, h.x * c * h.x⁻¹ * β * (h.x * c * h.x⁻¹)⁻¹ ∈ h.B := by
       intro c hc β hβ
       have h1 : h.x⁻¹ * β * h.x ∈ A := by
-        rw [hAeq, hB'def, mem_conjugate_iff, show h.x * (h.x⁻¹ * β * h.x) * h.x⁻¹ = β by group]
+        rw [hAeq, hB'def, SolAltLit.mem_conjugate_iff_conj, show h.x * (h.x⁻¹ * β * h.x) * h.x⁻¹ = β by group]
         exact hβ
       have h2 := hc _ h1
-      rw [hAeq, hB'def, mem_conjugate_iff] at h2
+      rw [hAeq, hB'def, SolAltLit.mem_conjugate_iff_conj] at h2
       rwa [show h.x * (c * (h.x⁻¹ * β * h.x) * c⁻¹) * h.x⁻¹ =
         h.x * c * h.x⁻¹ * β * (h.x * c * h.x⁻¹)⁻¹ by group] at h2
     have hmW : m ∈ h.W := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_both
       · exact hconjB (fun y hy => hN₀A hn₂ hy)
       · intro β hβ
         have := hconjB (c := n₂⁻¹) (fun y hy => hN₀A (inv_mem hn₂) hy) β hβ
@@ -301,7 +279,7 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     apply hn₂u
     have hu₂B : h.x * u₂ * h.x⁻¹ ∈ h.B := by
       have := hu₂
-      rw [hAeq, hB'def, mem_conjugate_iff] at this
+      rw [hAeq, hB'def, SolAltLit.mem_conjugate_iff_conj] at this
       exact this
     have h1 := mem_centralizer_iff.mp hmC _ hu₂B
     have h2 : h.x * (n₂ * u₂ * n₂⁻¹) * h.x⁻¹ = h.x * u₂ * h.x⁻¹ := by
@@ -313,7 +291,7 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
   set M := A ⊔ B' with hMdef
   have hMT : M ≤ h.T := sup_le hAT hB'T
   have hmemB' : ∀ {y : H}, y ∈ B' → h.x * y * h.x⁻¹ ∈ h.B := fun hy => by
-    rw [hB'def, mem_conjugate_iff] at hy
+    rw [hB'def, SolAltLit.mem_conjugate_iff_conj] at hy
     exact hy
   have hcrit : ∀ {t : H}, t ∈ M → t ∉ h.B → (∃ g : H, g * h.a * g⁻¹ = t) →
       ((∃ κ ∈ A ⊓ B', κ ≠ 1) ∨ t ∉ A) → False := by
@@ -324,7 +302,7 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
       rw [one_mul] at hαβ
       exact htB (hαβ ▸ hβ)
     have hβM : β ∈ M := by
-      have := mul_mem (inv_mem (mem_sup_left hα : α ∈ M)) htM
+      have := mul_mem (inv_mem (Subgroup.mem_sup_left hα : α ∈ M)) htM
       rwa [← hαβ, inv_mul_cancel_left] at this
     obtain ⟨α₂, hα₂, β₂, hβ₂, hαβ₂⟩ := hdecomp hB'T hβM
     obtain ⟨α', hα', hα'1, hα'β⟩ : ∃ α' ∈ A, α' ≠ 1 ∧ α' * β ∈ B' := by
@@ -365,11 +343,11 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     exact hmemB' hα'β
   have haM : ∀ {y : H}, y ∈ A → y * b₁ ∈ M → b₁ ∈ M := by
     intro y hy hyM
-    have := mul_mem (inv_mem (mem_sup_left hy : y ∈ M)) hyM
+    have := mul_mem (inv_mem (Subgroup.mem_sup_left hy : y ∈ M)) hyM
     rwa [inv_mul_cancel_left] at this
   by_cases hb₁M : b₁ ∈ M
   ·
-    have haMem : h.a ∈ M := hab ▸ mul_mem (mem_sup_left ha₀) hb₁M
+    have haMem : h.a ∈ M := hab ▸ mul_mem (Subgroup.mem_sup_left ha₀) hb₁M
     exact hcrit haMem haB ⟨1, by group⟩ (Or.inr haA)
   ·
     have hκ : ∃ κ ∈ A ⊓ B', κ ≠ 1 := by
@@ -382,18 +360,18 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
       have hMeq : M = h.T := by
         apply Subgroup.eq_of_le_of_card_ge hMT
         rw [hcardT, ← hA4, ← hcardB']
-        exact card_mul_le_card_sup hbot
+        exact card_mul_card_le_card_sup hbot
       exact hb₁M (hMeq ▸ hBT hb₁)
     set M' := conjugate M h.x with hM'def
     have hBM' : h.B ≤ M' := by
       intro β hβ
-      rw [hM'def, mem_conjugate_iff]
-      apply mem_sup_right
-      rw [hB'def, mem_conjugate_iff, hx2c (hBT hβ)]
+      rw [hM'def, SolAltLit.mem_conjugate_iff_conj]
+      apply Subgroup.mem_sup_right
+      rw [hB'def, SolAltLit.mem_conjugate_iff_conj, hx2c (hBT hβ)]
       exact hβ
     have hM'T : M' ≤ h.T := by
       intro y hy
-      rw [hM'def, mem_conjugate_iff] at hy
+      rw [hM'def, SolAltLit.mem_conjugate_iff_conj] at hy
       have := hconjT' (hMT hy)
       rwa [show h.x⁻¹ * (h.x * y * h.x⁻¹) * h.x = y by group] at this
     have hcardM' : Nat.card M' = Nat.card M := card_map_of_injective (MulAut.conj h.x⁻¹).injective
@@ -414,7 +392,7 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
         rw [eq_bot_iff]
         intro y hy
         exact mem_bot.mpr (hne y hy)
-      have h1 := card_mul_le_card_sup hbot
+      have h1 := card_mul_card_le_card_sup hbot
       have h2 : Nat.card ↥(A ⊔ M') ≤ Nat.card h.T := Subgroup.card_le_of_le (sup_le hAT hM'T)
       rw [hA4, hcardM', hcardT] at *
       omega
@@ -426,16 +404,16 @@ theorem false_of_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     have ht₀ : a' * b₁ ∈ M' := mul_mem ha'M' (hBM' hb₁)
     have ht₁M : h.x * (a' * b₁) * h.x⁻¹ ∈ M := by
       have := ht₀
-      rw [hM'def, mem_conjugate_iff] at this
+      rw [hM'def, SolAltLit.mem_conjugate_iff_conj] at this
       exact this
     have ht₁B : h.x * (a' * b₁) * h.x⁻¹ ∉ h.B := by
       intro hB
       apply hb₁M
       have h1 : a' * b₁ ∈ B' := by
-        rw [hB'def, mem_conjugate_iff]
+        rw [hB'def, SolAltLit.mem_conjugate_iff_conj]
         exact hB
       apply haM ha'A
-      exact mem_sup_right h1
+      exact Subgroup.mem_sup_right h1
     exact hcrit ht₁M ht₁B ⟨h.x * n, by rw [← hna']; group⟩ (Or.inl hκ)
 
 end Hyp59
@@ -451,8 +429,8 @@ theorem not_row515 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
   intro hrow
   obtain ⟨⟨eJ⟩, hKa, ⟨eK⟩⟩ := hrow
   obtain ⟨H', _, _, h', -, -, -, hK', hJ', hKa', -, -⟩ := hsec
-  obtain ⟨eK'⟩ := hK' (center_eq_bot_of_mulEquiv_alternating (by norm_num) eK)
-  obtain ⟨eJ'⟩ := hJ' (center_eq_bot_of_mulEquiv_alternating (by norm_num) eJ)
+  obtain ⟨eK'⟩ := hK' (center_eq_bot_of_mulEquiv_alt (by norm_num) eK)
+  obtain ⟨eJ'⟩ := hJ' (center_eq_bot_of_mulEquiv_alt (by norm_num) eJ)
   exact h'.false_of_row515 hB1 hB6 hB7 hCF23 hCF24 hCFc hP21 hLoc hNO
     ⟨⟨eJ'.trans eJ⟩, hKa'.mpr hKa, ⟨eK'.trans eK⟩⟩
 

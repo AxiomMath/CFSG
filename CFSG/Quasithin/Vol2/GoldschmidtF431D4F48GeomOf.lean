@@ -93,7 +93,7 @@ theorem κ_one : Gm.κ ((1 : S.ι.G0) : Pt S.ι) = pt0 := by
 
 theorem κ_near (z : Pt S.ι) : Near S.m S.ι z ↔ lay0[((Gm.κ z : Fin 819) : ℕ)]! ≤ 4 := by
   let iso : S.ι.graph ≃g hexGraph := ⟨Gm.e, fun {a b} => (Gm.e_adj a b).symm⟩
-  have hd := iso_dist iso S.ι.xv (Sum.inl z)
+  have hd := SimpleGraph.Iso.dist_eq iso S.ι.xv (Sum.inl z)
   have hd' : S.ι.graph.dist S.ι.xv (Sum.inl z) = lay0[((Gm.κ z : Fin 819) : ℕ)]! := by
     rw [← hd]
     show hexGraph.dist (Gm.e S.ι.xv) (Gm.e (Sum.inl z)) = _

@@ -10,15 +10,6 @@ namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction
 open CFSG.LieType.Steinberg.Adjoint
 
-private theorem iform_expand_right {τ : Tag} (β v : Fin τ.rank → ℤ) :
-    iform β v = ∑ j, v j * iform β (Pi.single j 1) := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 private theorem iform_theta_single : ∀ j : Fin Tag.F4.rank,
     iform theta (Pi.single j 1) = if j = 0 then 2 else 0 := by decide +kernel
 

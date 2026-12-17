@@ -20,7 +20,7 @@ theorem eq_conjClosure_of_barImage11_eq {M V₀ V Y K : Subgroup G}
     (hbar : F11.barImage11 M V₀ V (conjClosure M K) = F11.barImage11 M V₀ V Y) :
     Y = conjClosure M K := by
   obtain ⟨-, hMW, -⟩ := conjSetOf_subset_calC_conjClosure hK
-  have hWY : conjClosure M K ≤ Y := conjClosure_le_of_le hMY hKY
+  have hWY : conjClosure M K ≤ Y := UC22.uc22p22v_conjClosure_le hMY hKY
   have hRad : Group.IsSolvable ↥(CFSG.solvableRadical ↥Y) :=
     CFSG.ABGLocalTools.solvableRadical_isSolvable
   have hOInf : Group.IsSolvable ↥(OInf Y) := by

@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallSubnormal
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -23,8 +24,8 @@ theorem good5_of_witness [Finite C] (h25 : ¬ 25 ∣ Nat.card C) (y₀ y₁ : C)
     (h8 : 8 ∣ Nat.card (closure ({y₀, y₁} : Set C))) : Good5 C := by
   intro L hL h5
   have h25' : ¬ 5 ^ 2 ∣ Nat.card C := by simpa using h25
-  have hy₀ := mem_of_isSubnormal_of_orderOf_eq_prime Nat.prime_five h25' hL h5 h₀
-  have hy₁ := mem_of_isSubnormal_of_orderOf_eq_prime Nat.prime_five h25' hL h5 h₁
+  have hy₀ := mem_of_isSubnormal_of_orderOf_prime Nat.prime_five h25' hL h5 h₀
+  have hy₁ := mem_of_isSubnormal_of_orderOf_prime Nat.prime_five h25' hL h5 h₁
   have hle : closure ({y₀, y₁} : Set C) ≤ L := by
     rw [closure_le]
     rintro _ (rfl | rfl)

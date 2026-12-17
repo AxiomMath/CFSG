@@ -60,8 +60,8 @@ theorem mem_findAll {p : ℕ → Bool} (n : ℕ) :
 
 theorem vecX_eq_mod (x : ℕ) : vecX x = phi0 (toC (x % 4096), toD (x / 4096 % 4096)) := by
   unfold vecX
-  rw [toC_mod_4096, Nat.shiftRight_eq_div_pow, show (2 : ℕ) ^ 12 = 4096 by norm_num,
-    toD_mod_4096]
+  rw [AxisCount.toC_mod_4096, Nat.shiftRight_eq_div_pow, show (2 : ℕ) ^ 12 = 4096 by norm_num,
+    AxisCount.toD_mod_4096]
 
 theorem isShortX_iff
     {x : ℕ} (hx : x < 2 ^ 24) : isShortX x = true ↔ vecX x ∈ shortSet := by
@@ -173,7 +173,7 @@ theorem exists_toC_toD (a : C) (δ : Cocode) : ∃ A < 4096, ∃ D < 4096, toC A
   obtain ⟨s, -, A, hA, D, hD, hq⟩ := exists_qP (spinEquiv (⟨0, a, δ⟩ : SpinCoord))
   refine ⟨A, by simpa using hA, D, by simpa using hD, ?_⟩
   have h := congrArg coordOf hq
-  simp only [qP, coordOf_pauliQ, Griess.coordOf_spinEquiv] at h
+  simp only [qP, ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ', Griess.coordOf_spinEquiv] at h
   exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
 
 theorem exists_packed (v : L2) : ∃ x < 2 ^ 24, vecX x = v := by
@@ -244,7 +244,7 @@ theorem conjQ_of_fixed
         congrArg (fun r : Q => zQ ^ (boolZ (csX (tT i) (tD i) x₀)).val * r) hq'.symm
 
 theorem coordOf_cosetW_phi0 (i : ℕ) : phi0 (coordOf (cosetW i)) = vecX (packP (wP i)) := by
-  rw [← pauliQ_wP, coordOf_pauliQ, vecX_packP]
+  rw [← pauliQ_wP, ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ', vecX_packP]
 
 theorem checkSpec_of_checkX
     {i : ℕ}

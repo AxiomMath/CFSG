@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.PlaneAlg
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -212,55 +213,6 @@ theorem card_le_card_centralizer_pow (hp : p.Prime) {E : Subgroup Y} (hE : IsEle
   exact hbound.trans (Nat.pow_le_pow_left hker p)
 
 
-theorem card_mul_le_card_sup {K X : Subgroup Y} (h : K ⊓ X = ⊥) :
-    Nat.card K * Nat.card X ≤ Nat.card ↥(K ⊔ X) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun a : K × X => (⟨(a.1 : Y) * (a.2 : Y), Subgroup.mul_mem_sup a.1.2 a.2.2⟩ : ↥(K ⊔ X)))
-    ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have h1 : (a : Y) * b = a' * b' := congrArg Subtype.val hab
-  have h2 : (a' : Y)⁻¹ * a = (b' : Y) * (b : Y)⁻¹ := by
-    calc (a' : Y)⁻¹ * a = (a' : Y)⁻¹ * (a * b) * (b : Y)⁻¹ := by group
-      _ = (a' : Y)⁻¹ * (a' * b') * (b : Y)⁻¹ := by rw [h1]
-      _ = (b' : Y) * (b : Y)⁻¹ := by group
-  have h3 : (a' : Y)⁻¹ * a ∈ K ⊓ X :=
-    ⟨K.mul_mem (K.inv_mem a'.2) a.2, h2 ▸ X.mul_mem b'.2 (X.inv_mem b.2)⟩
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at h3
-  have h4 : (b : Y) = b' := by
-    rw [← h3] at h1
-    exact mul_left_cancel h1
-  exact Prod.ext (Subtype.ext h3.symm) (Subtype.ext h4)
-
-omit [Finite Y] in
-theorem isElemAbelian_sup {A B : Subgroup Y} (hA : IsElemAbelian p A) (hB : IsElemAbelian p B)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsElemAbelian p (A ⊔ B) := by
-  have e : A ⊔ B = ⨆ i : Bool, cond i A B := sup_eq_iSup A B
-  have hcomm : ∀ u ∈ A ⊔ B, ∀ v ∈ A ⊔ B, u * v = v * u := by
-    intro u hu v hv
-    rw [e] at hu hv
-    refine CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L617P.commute_of_iSup (fun i : Bool =>
-      cond i A B) ?_ hu hv
-    intro i j a ha b hb
-    cases i <;> cases j
-    · exact congrArg Subtype.val (hB.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    · exact (hAB b hb a ha).symm
-    · exact hAB a ha b hb
-    · exact congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  refine ⟨⟨⟨fun u v => Subtype.ext (hcomm u u.2 v v.2)⟩⟩, ?_⟩
-  intro g hg
-  have hg' := hg
-  rw [e] at hg'
-  refine Subgroup.iSup_induction' (fun i : Bool => cond i A B)
-    (C := fun g _ => g ^ p = 1) ?_ (one_pow p) ?_ hg'
-  · intro i g hg
-    cases i
-    · exact hB.2 g hg
-    · exact hA.2 g hg
-  · intro a b ha hb iha ihb
-    have hc : Commute a b := hcomm a (e ▸ ha) b (e ▸ hb)
-    rw [hc.mul_pow, iha, ihb, mul_one]
-
 
 theorem Cfg.card_cent_le (h : Cfg p P x z) {E : Subgroup Y} (hEP : E ≤ P)
     (hE : IsElemAbelian p E) (hxE : x ∉ E) :
@@ -291,14 +243,14 @@ theorem Cfg.card_cent_le (h : Cfg p P x z) {E : Subgroup Y} (hEP : E ≤ P)
     have hxa : x * a = a * x := (mem_centralizer_singleton_iff.mp ha.2).symm
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
     exact ((Commute.zpow_right (show Commute a x from hxa.symm) n).eq)
-  have hFe : IsElemAbelian p (K ⊔ zpowers x) := isElemAbelian_sup hKe hXe hKXc
+  have hFe : IsElemAbelian p (K ⊔ zpowers x) := GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hKe hXe hKXc
   have hFP : K ⊔ zpowers x ≤ P :=
     sup_le (inf_le_left.trans hEP) (zpowers_le.mpr h.x_mem)
   have hFx : ∀ e ∈ K ⊔ zpowers x, e * x = x * e := fun e he =>
     congrArg Subtype.val (hFe.1.is_comm.comm ⟨e, he⟩
       ⟨x, Subgroup.mem_sup_right (mem_zpowers x)⟩)
   have hF2 := h.rank_cent _ hFP hFe hFx
-  have hcard := card_mul_le_card_sup hKX
+  have hcard := sa_card_mul_le_sup hKX
   rw [hXc] at hcard
   have h1 : Nat.card K * p ≤ p * p := by
     calc Nat.card K * p ≤ Nat.card ↥(K ⊔ zpowers x) := hcard

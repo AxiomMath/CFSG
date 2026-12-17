@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.Section6.Core62K
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,7 +16,7 @@ theorem le_sup_of_isT {r : ℕ} [Fact r.Prime] {S : Subgroup G} {y₀ t z : G}
   have hyr : y₀ ^ r = 1 := by rw [← hyo, pow_orderOf_eq_one]
   set c₀ := z * t * z⁻¹ * t⁻¹ with hc₀
   have hc₀Y : c₀ ∈ Subgroup.zpowers y₀ := ht.2.2 z hz
-  have hc₀o : orderOf c₀ = r := orderOf_eq_prime (IsT.pow_eq_one_of_mem_zpowers hyr hc₀Y) hcz
+  have hc₀o : orderOf c₀ = r := orderOf_eq_prime (zpowers_pow_eq_one hyr hc₀Y) hcz
   have hzz := eq_of_le_cyclic (Subgroup.isCyclic_zpowers y₀) (Subgroup.zpowers_le.mpr hc₀Y)
     le_rfl (by rw [Nat.card_zpowers, Nat.card_zpowers, hc₀o, hyo])
   intro s hs
@@ -151,7 +152,7 @@ theorem caseB_sup {z : G} (hz : z ∈ S) (hzx : z * x₀ * z⁻¹ * x₀⁻¹ �
 theorem caseB_zr {z : G} (hz : z ∈ S) (hzJ : J * z * J⁻¹ = z⁻¹) : z ^ r ∈ P₁ := by
   have hyC := h.caseB_yC c
   have h1 := c.hx.conj_pow hyC hz r
-  rw [IsT.pow_eq_one_of_mem_zpowers h.y₀_pow (c.hx.2.2 z hz)] at h1
+  rw [zpowers_pow_eq_one h.y₀_pow (c.hx.2.2 z hz)] at h1
   have hP := h.caseB_mem_P c (S.pow_mem hz r) h1
   refine h.mem_P₁_of_inv hP ?_
   rw [← conj_pow, hzJ, inv_pow]
@@ -277,7 +278,7 @@ theorem false_of_caseB_eps : False := by
   have hRS : R ≤ S := sup_le (le_sup_right.trans c.hPS) (Subgroup.zpowers_le.mpr hz)
   have hP₀R : P₀ ≤ Subgroup.normalizer (R : Set G) := by
     intro a ha
-    apply JT.mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨b, hb, k, rfl⟩ := hmemR hx
     have hq := h.caseB_eps_conj c hz hzJ hzP₁ ha

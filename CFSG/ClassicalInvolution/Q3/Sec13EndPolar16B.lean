@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13EndPolar16
 import CFSG.ClassicalInvolution.Q3.Sec13EndSp4
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -63,10 +64,8 @@ theorem exists_orth_of_card_six [Finite V] {B : V → V → ZMod 2} (hB : SympFo
     revert c
     decide
 
-private theorem p16b_add_self : ∀ c : ZMod 2, c + c = 0 := by decide
-
 private theorem p16b_pw_sq {w : V} (hw : w * w = 1) (c : ZMod 2) : Sp4.pw w c * Sp4.pw w c = 1 := by
-  rw [← Sp4.pw_add hw, p16b_add_self, Sp4.pw_zero]
+  rw [← Sp4.pw_add hw, zmod2_add_self, Sp4.pw_zero]
 
 private def p16bK {B : V → V → ZMod 2} (hB : SympForm B) (z f : V) : Subgroup V where
   carrier := {v | B z v = 0 ∧ B f v = 0}
@@ -87,9 +86,9 @@ private theorem p16b_decomp {B : V → V → ZMod 2} (hB : SympForm B) {z f : V}
   have hzf' : B f z = 1 := (hB.symm f z).trans hzf
   refine ⟨v * Sp4.pw z (B f v) * Sp4.pw f (B z v), ?_, ?_, ?_⟩
   · rw [p16b_B_expand hB, hB.alt, hzf, mul_zero, mul_one, add_zero]
-    exact p16b_add_self _
+    exact zmod2_add_self _
   · rw [p16b_B_expand hB, hB.alt, hzf', mul_one, mul_zero, add_zero]
-    exact p16b_add_self _
+    exact zmod2_add_self _
   · calc v = v * (Sp4.pw z (B f v) * Sp4.pw z (B f v)) * (Sp4.pw f (B z v) * Sp4.pw f (B z v)) := by
           rw [p16b_pw_sq (hB.sq_eq_one z), p16b_pw_sq (hB.sq_eq_one f), mul_one, mul_one]
       _ = v * Sp4.pw z (B f v) * Sp4.pw f (B z v) * Sp4.pw z (B f v) * Sp4.pw f (B z v) := by
@@ -158,7 +157,7 @@ private theorem p16b_res_mem {B : V → V → ZMod 2} (hB : SympForm B) {z f x :
     rw [hB.mul_right, hx, Sp4.B_pw_right hB, hB.alt, mul_zero, zero_add]
   · show B f (x * Sp4.pw z (B f x)) = 0
     rw [hB.mul_right, Sp4.B_pw_right hB, hzf', mul_one]
-    exact p16b_add_self _
+    exact zmod2_add_self _
 
 private theorem p16b_res_ne_one {B : V → V → ZMod 2} (hB : SympForm B) {z f x : V} (hx1 : x ≠ 1)
     (hxz : x ≠ z) : p16bRes B z f x ≠ 1 := by

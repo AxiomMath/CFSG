@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Short.Transitivity
 public import CFSG.Monster.B.Rep4371.Bits
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -90,22 +91,6 @@ theorem conv_phi0_toD_two_pow {k : ℕ} (hk : k < 12) :
   rw [phi0_toC_toD_cls]
   exact cls_eq_dec_of_rowCheck (convVec_mem _ _) (rowCheck_convRows_D k hk)
 
-theorem conv_mod_two_pow_succ (x n : ℕ) :
-    x % 2 ^ (n + 1) = x % 2 ^ n ^^^ (if x.testBit n then 2 ^ n else 0) := by
-  refine Nat.eq_of_testBit_eq fun j => ?_
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
-  by_cases hj : j = n
-  · subst hj
-    cases hb : x.testBit j <;> simp
-  · have hlt : decide (j < n + 1) = decide (j < n) := by
-      simp only [decide_eq_decide]
-      omega
-    have h2 : (if x.testBit n then 2 ^ n else 0).testBit j = false := by
-      split_ifs
-      · exact Nat.testBit_two_pow_of_ne (Ne.symm hj)
-      · exact Nat.zero_testBit j
-    rw [h2, Bool.xor_false, hlt]
-
 theorem conv_ext {M : Type*} (op : M → M → M) {F G : ℕ → M}
     (hF : ∀ a b, F (a ^^^ b) = op (F a) (F b)) (hG : ∀ a b, G (a ^^^ b) = op (G a) (G b))
     (h0 : F 0 = G 0) (hp : ∀ i < 24, F (2 ^ i) = G (2 ^ i)) (x : ℕ) :
@@ -116,35 +101,12 @@ theorem conv_ext {M : Type*} (op : M → M → M) {F G : ℕ → M}
     | zero => intro _; rwa [pow_zero, Nat.mod_one]
     | succ n ih =>
       intro hn
-      rw [conv_mod_two_pow_succ, hF, hG, ih (by omega)]
+      rw [mod_two_pow_succ_xor, hF, hG, ih (by omega)]
       congr 1
       split_ifs
       · exact hp n (by omega)
       · exact h0
   exact key 24 le_rfl
-
-theorem conv_actGo_acc (rows : Array ℕ) (v : ℕ) :
-    ∀ n acc, actGo rows v n acc = acc ^^^ actGo rows v n 0
-  | 0, acc => by simp [actGo]
-  | n + 1, acc => by
-    simp only [actGo]
-    rw [conv_actGo_acc rows v n (if v.testBit n then acc ^^^ rows[n]! else acc),
-      conv_actGo_acc rows v n (if v.testBit n then 0 ^^^ rows[n]! else 0)]
-    cases v.testBit n <;> simp [Nat.xor_assoc]
-
-theorem conv_actGo_xor (rows : Array ℕ) (a b : ℕ) :
-    ∀ n, actGo rows (a ^^^ b) n 0 = actGo rows a n 0 ^^^ actGo rows b n 0
-  | 0 => by simp [actGo]
-  | n + 1 => by
-    simp only [actGo]
-    rw [conv_actGo_acc rows (a ^^^ b) n, conv_actGo_acc rows a n, conv_actGo_acc rows b n,
-      conv_actGo_xor rows a b n, Nat.testBit_xor]
-    cases a.testBit n <;> cases b.testBit n <;>
-      simp [Nat.xor_assoc, Nat.xor_comm, Nat.xor_left_comm]
-
-theorem conv_actRows_xor (rows : Array ℕ) (a b : ℕ) :
-    actRows rows (a ^^^ b) = actRows rows a ^^^ actRows rows b :=
-  conv_actGo_xor rows a b 24
 
 theorem conv_actGo_lt (rows : Array ℕ) (hr : ∀ i < 24, rows[i]! < 2 ^ 24) (v : ℕ) :
     ∀ n acc, n ≤ 24 → acc < 2 ^ 24 → actGo rows v n acc < 2 ^ 24
@@ -203,7 +165,7 @@ theorem phi0_toC_toD (x : ℕ) :
   have hdec : ∀ a b : ℕ, dec (actRows convRows (a ^^^ b)) =
       dec (actRows convRows a) + dec (actRows convRows b) := by
     intro a b
-    rw [conv_actRows_xor, dec_xor]
+    rw [CFSG.Monster.VisCert.actRows_xor_vec, dec_xor]
   have h0 : phi0 (toC (0 % 4096), toD (0 / 4096 % 4096)) = dec (actRows convRows 0) := by
     have : actRows convRows 0 = 0 := by decide +kernel
     rw [this, dec_zero]
@@ -240,7 +202,7 @@ theorem actRows_convRows_convInvRows {v : ℕ} (hv : v < 2 ^ 24) :
     actRows convRows (actRows convInvRows v) = v := by
   have key := conv_ext (M := ℕ) (· ^^^ ·)
     (F := fun x => actRows convRows (actRows convInvRows x)) (G := fun x => x)
-    (fun a b => by simp only [conv_actRows_xor]) (fun a b => rfl) (by decide +kernel)
+    (fun a b => by simp only [CFSG.Monster.VisCert.actRows_xor_vec]) (fun a b => rfl) (by decide +kernel)
     actRows_convRows_convInvRows_two_pow v
   rwa [Nat.mod_eq_of_lt hv] at key
 
@@ -248,7 +210,7 @@ theorem actRows_convInvRows_convRows {x : ℕ} (hx : x < 2 ^ 24) :
     actRows convInvRows (actRows convRows x) = x := by
   have key := conv_ext (M := ℕ) (· ^^^ ·)
     (F := fun x => actRows convInvRows (actRows convRows x)) (G := fun x => x)
-    (fun a b => by simp only [conv_actRows_xor]) (fun a b => rfl) (by decide +kernel)
+    (fun a b => by simp only [CFSG.Monster.VisCert.actRows_xor_vec]) (fun a b => rfl) (by decide +kernel)
     actRows_convInvRows_convRows_two_pow x
   rwa [Nat.mod_eq_of_lt hx] at key
 

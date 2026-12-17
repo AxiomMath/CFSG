@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.Algebra.Tower
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -9,19 +12,10 @@ namespace CFSG.Quasithin.L21521E
 
 variable {K : Type} [Field K]
 
-theorem finite_ringEquiv [Finite K] : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
-
-theorem fixed_of_mem_zpowers {σ τ : K ≃+* K} (hτ : τ ∈ Subgroup.zpowers σ) {y : K}
-    (hy : σ y = y) : τ y = y := by
-  have hstab : Subgroup.zpowers σ ≤ MulAction.stabilizer (K ≃+* K) y :=
-    (Subgroup.zpowers_le (H := MulAction.stabilizer (K ≃+* K) y)).mpr hy
-  exact hstab hτ
-
 theorem card_twistedFixed_le [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     {σ : K ≃+* K} (hσ : σ ≠ 1) {t : K} (ht : t ≠ 0) :
     Nat.card {x : K // t * σ x = x} ≤ 2 ^ (n / 2) := by
-  have : Finite (K ≃+* K) := finite_ringEquiv
+  have : Finite (K ≃+* K) := finite_ringAut
   obtain ⟨-, -, -, -, -, h⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hn hK
@@ -77,7 +71,7 @@ theorem ringEquiv_eq_of_sq_eq_one [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
   classical
   obtain ⟨-, hcyc⟩ := CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic
     Nat.prime_two K hK
-  have : Finite (K ≃+* K) := finite_ringEquiv
+  have : Finite (K ≃+* K) := finite_ringAut
   have : Fintype (RingAut K) := Fintype.ofFinite _
   have hle := IsCyclic.card_pow_eq_one_le (α := RingAut K) (n := 2) (by norm_num)
   by_contra hne

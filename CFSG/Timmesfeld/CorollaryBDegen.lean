@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.CorollaryBBasic
 public import CFSG.Timmesfeld.Bridge.OddTranspMain
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,12 +14,6 @@ open Subgroup
 section ZStar
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem eq_one_of_odd_orderOf_of_mem {Q : Subgroup G} (hQ : IsPGroup 2 Q) {y : G} (hy : y ∈ Q)
-    (hodd : Odd (orderOf y)) : y = 1 := by
-  have h := hQ.orderOf_coprime (Nat.coprime_two_left.mpr hodd) ⟨y, hy⟩
-  rw [Subgroup.orderOf_mk, Nat.coprime_self, orderOf_eq_one_iff] at h
-  exact h
 
 variable (hD : Bridge.Asc72.IsOddTransp D)
   (hsq : ∀ d ∈ D, ∀ e ∈ D, Commute d e → d ≠ e → d * e ∈ D)
@@ -35,7 +31,7 @@ theorem not_mem_pCore_of_opposite {f : G} (hf : f ∈ D) : f ∉ CFSG.pCore 2 G 
     rw [pow_two, show f * b * (f * b) = f * (b * f * b) by group]
     exact mul_mem hfQ h1
   have hcop : (orderOf (f * b)).Coprime 2 := Nat.coprime_two_right.mpr hodd
-  have h1 := eq_one_of_odd_orderOf_of_mem CFSG.pCore_isPGroup hmem
+  have h1 := eq_one_of_odd_of_mem CFSG.pCore_isPGroup hmem
     (by rw [hcop.orderOf_pow]; exact hodd)
   have h2 : orderOf (f * b) = 1 := by
     rw [← hcop.orderOf_pow, h1, orderOf_one]
@@ -52,8 +48,8 @@ theorem eq_of_mul_mem_pCore {d e : G} (hd : d ∈ D) (he : e ∈ D)
   by_cases hc : Commute d e
   · exact not_mem_pCore_of_opposite hD hopp (hsq d hd e he hc hne) hde
   · rcases hD.2 d hd e he with h2 | hodd
-    · exact hc ((commute_iff_mul_sq_eq_one hd2 he2).mpr (orderOf_dvd_iff_pow_eq_one.mp h2))
-    · have h1 := eq_one_of_odd_orderOf_of_mem CFSG.pCore_isPGroup hde hodd
+    · exact hc ((commute_iff_sq_eq_one hd2 he2).mpr (orderOf_dvd_iff_pow_eq_one.mp h2))
+    · have h1 := eq_one_of_odd_of_mem CFSG.pCore_isPGroup hde hodd
       apply hne
       rw [eq_inv_of_mul_eq_one_left h1, inv_eq_of_mul_eq_one_right he2]
 
@@ -125,7 +121,7 @@ theorem Setup.degenerate {X : Type} [Group X] [Finite X] {t : X} (h : Setup t)
       exact ⟨z, hz, Connectivity.opposite_of_not_reach hR hd hz hdz⟩
     have hZ := zStar_eq_center hOT hNs (closure_clsIn t)
       (fun d hd e he hde hne => h.mul_mem_clsIn hd he hde hne) hopp
-    exact Bridge.Asc72.isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ.symm) hB
+    exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ.symm) hB
   · left
     apply h.forall_mul_comm_of_commute
     have hcc : ∀ x ∈ clsIn t, ∀ y ∈ clsIn t, ∀ z ∈ clsIn t, Commute x y → Commute x z →
@@ -142,7 +138,7 @@ theorem Setup.degenerate {X : Type} [Group X] [Finite X] {t : X} (h : Setup t)
             exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' hk0).mpr even_two)
           rw [hk0, pow_zero]
           exact one_dvd 2
-      exact (commute_iff_mul_sq_eq_one (hR.mul_self_eq_one hy) (hR.mul_self_eq_one hz)).mpr
+      exact (commute_iff_sq_eq_one (hR.mul_self_eq_one hy) (hR.mul_self_eq_one hz)).mpr
         (orderOf_dvd_iff_pow_eq_one.mp hdvd)
     have hreach : ∀ x ∈ clsIn t, ∀ y, Connectivity.Reach (clsIn t) x y → Commute x y := by
       intro x hx y hxy
@@ -153,6 +149,6 @@ theorem Setup.degenerate {X : Type} [Group X] [Finite X] {t : X} (h : Setup t)
     have hde : Connectivity.Reach (clsIn t) ⟨d, cls_subset t hd⟩ ⟨e, cls_subset t he⟩ := by
       by_contra hde
       exact hdisc ⟨_, hd, _, he, hde⟩
-    exact commute_coe_iff.mpr (hreach _ hd _ hde)
+    exact commute_subtype_coe_iff.mpr (hreach _ hd _ hde)
 
 end CFSG.Timmesfeld.CorB

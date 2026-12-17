@@ -82,15 +82,6 @@ theorem pCore_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S]
     exact IsPGroup.of_surjective this (Subgroup.topEquiv (G := S)).toMonoidHom
       (Subgroup.topEquiv (G := S)).surjective
 
-theorem pCore_eq_bot_of_equiv {X S : Type} [Group X] [Group S] (e : X ≃* S)
-    (h : pCore 2 S = ⊥) : pCore 2 X = ⊥ := by
-  have := pCore_map_iso 2 e
-  rw [h] at this
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ (⊥ : Subgroup S) := this ▸ ⟨x, hx, rfl⟩
-  simpa using h1
-
 end PCoreBot
 
 end CFSG.CGT.PushingUpLit.CGT6

@@ -447,7 +447,7 @@ theorem h11_model {n : ℕ} (hn : 1 < n) (hK : Nat.card K = 2 ^ n) {A : Subgroup
     have h1 := Subgroup.card_le_card_group (fixV A)
     rw [hk, hV] at h1
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
-  rw [rk_eq_of_card hr, rkIdx_eq_of_card hk hV]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hr, rkIdx_eq_of_card hk hV]
   rw [hr, hk, hK] at c1 c2 c3
   have hpow : ∀ a b : ℕ, 2 ^ a ≤ 2 ^ b → a ≤ b := fun a b h =>
     (Nat.pow_le_pow_iff_right (by norm_num)).mp h

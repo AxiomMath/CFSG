@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNatData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -65,7 +66,7 @@ theorem le_of_autOn_le [V.Normal] {P M : Subgroup G}
   rw [autOn_eq_map_conjNormal] at hρx
   obtain ⟨m, hm, hmx⟩ := hρx
   have hk : m⁻¹ * x ∈ Subgroup.centralizer (V : Set G) := by
-    rw [← conjNormal_eq_one_iff, map_mul, map_inv, hmx, inv_mul_cancel]
+    rw [← LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff, map_mul, map_inv, hmx, inv_mul_cancel]
   have hx' : x = m * (m⁻¹ * x) := by group
   rw [hx']
   exact M.mul_mem hm (hker hk)
@@ -141,7 +142,7 @@ theorem natI_isTwoReducedIn {R M V P : Subgroup G} [V.Normal] {r : ℕ}
   have hN3le : Nn ⊓ L ≤ pCoreOf 2 L := by
     refine CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_right ?_ ?_
     · rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-      exact le_normalizer_inf_of_le (hLE.trans hENn) Subgroup.le_normalizer
+      exact le_normalizer_inf' (hLE.trans hENn) Subgroup.le_normalizer
     · intro x
       obtain ⟨k, hk⟩ := hN3p x.1 x.2
       exact ⟨k, Subtype.ext hk⟩

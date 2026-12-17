@@ -40,7 +40,7 @@ theorem eq_or_eq_of_card_orbit_le_two {E : Subgroup (Perm Ω)} {a b : Ω}
 theorem le_closure_swaps_of_swapType {E : Subgroup (Perm Ω)} (h : SwapType E) :
     E ≤ Subgroup.closure {t : Perm Ω | t ∈ E ∧ t.IsSwap} := by
   obtain ⟨hsmall, hE⟩ := h
-  suffices H : ∀ n : ℕ, ∀ g : Perm Ω, g.support.card = n → g ∈ E →
+  suffices H : ∀ n : ℕ, ∀ g : Perm Ω, g.supportFinset.card = n → g ∈ E →
       g ∈ Subgroup.closure {t : Perm Ω | t ∈ E ∧ t.IsSwap} from
     fun g hg => H _ g rfl hg
   intro n
@@ -77,12 +77,12 @@ theorem le_closure_swaps_of_swapType {E : Subgroup (Perm Ω)} (h : SwapType E) :
     have hswc : swap a b ∈ Subgroup.closure {t : Perm Ω | t ∈ E ∧ t.IsSwap} :=
       Subgroup.subset_closure ⟨hsw, a, b, hab, rfl⟩
     have hg' : swap a b * g ∈ E := E.mul_mem hsw hg
-    have hlt : (swap a b * g).support.card < n := by
+    have hlt : (swap a b * g).supportFinset.card < n := by
       rw [← hn]
       apply Finset.card_lt_card
       refine ⟨?_, ?_⟩
       · intro x hx
-        rw [Equiv.Perm.mem_support] at hx ⊢
+        rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
         intro hgx
         apply hx
         rw [Perm.mul_apply, hgx]
@@ -93,8 +93,8 @@ theorem le_closure_swaps_of_swapType {E : Subgroup (Perm Ω)} (h : SwapType E) :
           exact hab (g.injective (hgx.trans hb)).symm
         exact swap_apply_of_ne_of_ne hxa hxb
       · intro hsub
-        have := hsub (Equiv.Perm.mem_support.2 ha)
-        rw [Equiv.Perm.mem_support, Perm.mul_apply, ← hb, swap_apply_right] at this
+        have := hsub (Equiv.Perm.mem_supportFinset_iff.2 ha)
+        rw [Equiv.Perm.mem_supportFinset_iff, Perm.mul_apply, ← hb, swap_apply_right] at this
         exact this rfl
     have := ih _ hlt (swap a b * g) rfl hg'
     have hgeq : g = swap a b * (swap a b * g) := by
@@ -117,3 +117,34 @@ theorem exists_omegaEquiv_Wr_of_swapType {P : Subgroup (Perm Ω)} (hP : IsPGroup
   exact Subgroup.closure_mono fun t ht => ⟨Subgroup.subset_closure ht, hTs t ht⟩
 
 end CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.Offender
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
+open Equiv
+open Equiv.Perm
+open MulAction
+open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.Offender
+
+public theorem swapType_of_odd {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (hodd : Odd (Fintype.card Ω)) {E : Subgroup (Perm Ω)} (h : OffenderShapeConcl E) :
+    SwapType E := by
+  by_cases hf : ∃ p, ∀ g ∈ E, g p = p
+  · exact h.1 hf
+  · exfalso
+    have heven : ∀ i : Ω, Even (Nat.card (orbit E i)) := by
+      rcases h.2 hf with ⟨hall, -⟩ | ⟨-, h24, -⟩
+      · intro i; rw [hall i]; exact even_two
+      · intro i
+        rcases h24 i with h2 | h4
+        · rw [h2]; exact even_two
+        · rw [h4]; exact ⟨2, rfl⟩
+    have hsum := card_eq_sum_orbits E
+    have hev : Even (Nat.card Ω) := by
+      rw [hsum]
+      exact Finset.sum_induction _ Even (fun a b ha hb => ha.add hb) (by decide : Even 0)
+        (fun ω _ => heven _)
+    rw [Nat.card_eq_fintype_card] at hev
+    exact (Nat.not_even_iff_odd.2 hodd) hev
+
+end CFSG.HardMathSupport.Cooperstein.AlternatingGeometry

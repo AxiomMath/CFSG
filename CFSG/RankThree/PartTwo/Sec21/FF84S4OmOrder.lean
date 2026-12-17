@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmIso
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Omega
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,33 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 open CFSG.ComponentClassification.AS81 CFSG.ComponentClassification.AS81.Sec2Omega
-
-theorem commutator_mem_of_index_le_two {Γ : Type*} [Group Γ] [Finite Γ] (K : Subgroup Γ)
-    (hK : K.index ≤ 2) (x y : Γ) : x * y * x⁻¹ * y⁻¹ ∈ K := by
-  have hcard := Subgroup.card_mul_index K
-  have hpos : Nat.card Γ ≠ 0 := Nat.card_pos.ne'
-  have hidx : K.index ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at hcard
-    exact hpos hcard.symm
-  rcases (by omega : K.index = 1 ∨ K.index = 2) with h1 | h2
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact Subgroup.mem_top _
-  · have := Subgroup.normal_of_index_eq_two h2
-    have hq : Nat.card (Γ ⧸ K) = 2 := h2
-    have hsq : ∀ g : Γ ⧸ K, g * g = 1 := by
-      intro g
-      have hd := orderOf_dvd_natCard g
-      rw [hq] at hd
-      have h2' : g ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp hd
-      rwa [pow_two] at h2'
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    have ha := hsq (x : Γ ⧸ K)
-    have hb := hsq (y : Γ ⧸ K)
-    have hab := hsq ((x : Γ ⧸ K) * (y : Γ ⧸ K))
-    rw [inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-    simpa only [mul_assoc] using hab
 
 theorem card_orthogonalGroup_qMinusForm :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup qMinusForm) = 51840 := by

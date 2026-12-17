@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CF23Wit
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthFamily
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Neg
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -51,9 +54,9 @@ theorem o8_socle_false {H : Type} [Group H] {W : Subgroup H} [W.Normal]
     obtain ⟨x, hx⟩ := exists_ne (1 : W)
     apply hx
     exact Subtype.ext (mem_bot.mp (hWle x.2))
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, hinn, hX, hLX, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
-  have hNT := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective hZ) hstd hLX
+  have hNT := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective_of_center_bot hZ) hstd hLX
   have ha2 : a ^ 2 = 1 := ha ▸ pow_orderOf_eq_one a
   have hαα : ρ a * ρ a = 1 := by
     rw [← map_mul, ← pow_two, ha2, map_one]
@@ -84,7 +87,7 @@ theorem o8_socle_false {H : Type} [Group H] {W : Subgroup H} [W.Normal]
       _ ≤ p ^ (2 * (2 * f)) := Nat.pow_le_pow_right hp.pos (by omega)
   have hm := OddSelector.statedClassicalModel_psl_two hp (by omega) hE
     (fun h2 => by rw [h2] at hodd; exact (Nat.not_odd_iff_even.mpr even_two) hodd) (by omega)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     (((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eE).trans
       (projectiveSpecialLinearGroupEquivStatedProj 2 E')).symm (Or.inl ⟨by decide, hm⟩)
 

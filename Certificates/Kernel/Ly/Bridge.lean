@@ -142,9 +142,6 @@ theorem ly_control : ∀ (H : Type) [Group H] (y : ℕ → H),
       rw [hNORD]
       ring
 
-theorem ly_gens : TauCeti.Sporadic.Lyons.presentation.generatorCount = 6 := by
-  exact TauCeti.Sporadic.Lyons.presentation_generatorCount
-
 noncomputable def lyX (c : ℕ) : TauCeti.Sporadic.Lyons.presentation.Group :=
   if c % 2 = 0 then KB.tcGen TauCeti.Sporadic.Lyons.presentation (c / 2)
   else (KB.tcGen TauCeti.Sporadic.Lyons.presentation (c / 2))⁻¹
@@ -197,7 +194,7 @@ theorem ly : Finite TauCeti.SporadicName.Ly.Group ∧
   have htop : Subgroup.closure (lyX '' {c | c < CFSG.KD.LyA.NL}) = ⊤ := by
     rw [eq_top_iff, ← KB.closure_tcGen TauCeti.Sporadic.Lyons.presentation, Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
-    have hg6 : g < 6 := by simpa [ly_gens] using hg
+    have hg6 : g < 6 := by simpa [TauCeti.Sporadic.Lyons.presentation_generatorCount] using hg
     have hmem : lyX (2 * g) ∈ Subgroup.closure (lyX '' {c | c < CFSG.KD.LyA.NL}) :=
       Subgroup.subset_closure ⟨2 * g, by change 2 * g < 12; omega, rfl⟩
     simpa [lyX] using hmem

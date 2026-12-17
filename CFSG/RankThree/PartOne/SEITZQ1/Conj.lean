@@ -185,7 +185,7 @@ theorem q1V_weylPerm : ReeTag.F4.weylPerm q1V = q1V := by
         CFSG.RankThree.Lattice.wordMat Tag.F4 l *ᵥ u := fun l u =>
     CFSG.RankThree.PartOne.KE.wordProd_smul_eq_wordMat_mulVec Tag.F4 l u
   rw [q1V, ReeTag.weylPerm_wordProd]
-  refine CFSG.RankThree.E6.eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   rw [h1, h1]
   fin_cases j <;> (funext k; fin_cases k <;> decide +kernel)
 

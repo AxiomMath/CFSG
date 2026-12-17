@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Background.F918Z4c2Main
 public import CFSG.Quasithin.Background.F918Z4e
 public import CFSG.Quasithin.Background.F918Z5A3
 public import CFSG.Quasithin.Background.F918Z7aNum
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Open.StatedZModTwo
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_7
 
 public section
 
@@ -35,7 +39,7 @@ theorem a38_cases {L : Type} [Group L] (h : A38Types L) :
   · exact Or.inr (Or.inl ⟨n, three_le_of_isSz hn, hn⟩)
   · exact Or.inr (Or.inr (Or.inl hJ))
   · rcases Z4e.eq_five_or_seven_le hp hp3 with rfl | h7
-    · exact Or.inl ⟨2, le_rfl, Z4e.isPSL_two_two_two_of_isPSL_two_five hpsl⟩
+    · exact Or.inl ⟨2, le_rfl, Background.Harris.CaseClassificationAndDescent.TwoComp.isPSL_two_two_two_of_isPSL_two_five hpsl⟩
     · exact Or.inr (Or.inr (Or.inr ⟨p, hp, h7, hpsl⟩))
 
 theorem false_of_psl2_two {L : Type} [Group L] [Finite L] {n : ℕ} (hn : 2 ≤ n)
@@ -66,14 +70,14 @@ theorem false_of_j1 {L : Type} [Group L] [Finite L]
 theorem isPSL_three_two_of_bijective {G : Type} [Group G] {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) (ρ : G →* Matrix.GeneralLinearGroup (Fin 3) F)
     (hρ : Function.Bijective ρ) : IsPSL 3 2 1 G := by
-  have hu := subsingleton_units_of_card_two hF
+  have hu := subsingleton_units_of_natCard_eq_two hF
   have hsc : StatedScalars (Fin 3) F = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     rintro _ ⟨c, rfl⟩
     rw [Subsingleton.elim c 1, map_one]
   have hN : (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F) = ⊥ := by
     rw [hsc, Subgroup.bot_subgroupOf]
-  have hSL : StatedSL 3 F = ⊤ := statedSL_eq_top_of_card_two hF 3
+  have hSL : StatedSL 3 F = ⊤ := Open.StatedAPI.statedSL_eq_top_of_card_two hF 3
   let e1 : G ≃* Matrix.GeneralLinearGroup (Fin 3) F := MulEquiv.ofBijective ρ hρ
   let e2 : Matrix.GeneralLinearGroup (Fin 3) F ≃* ↥(StatedSL 3 F) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hSL.symm)
@@ -88,7 +92,7 @@ theorem isPSL_three_two_of_psl2_prime {L : Type} [Group L] [Finite L] {p : ℕ} 
     IsPSL 3 2 1 L := by
   have h2 := Z4e.two_mul_card_of_isPSL_two_odd hp (by omega) hL
   have hle : Nat.card L ≤ 168 := by
-    rw [← card_gl_three_of_card_two hF]
+    rw [← card_GL_three hF]
     exact Nat.card_le_card_of_injective ρ hρ
   have hp7 : p = 7 := eq_seven_of_card_le h7 (by omega)
   subst hp7
@@ -96,7 +100,7 @@ theorem isPSL_three_two_of_psl2_prime {L : Type} [Group L] [Finite L] {p : ℕ} 
     norm_num at h2
     omega
   exact isPSL_three_two_of_bijective hF ρ
-    (hρ.bijective_of_nat_card_le (by rw [card_gl_three_of_card_two hF, hcard]))
+    (hρ.bijective_of_nat_card_le (by rw [card_GL_three hF, hcard]))
 
 end Z7a
 

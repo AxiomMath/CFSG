@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Smith81.S81TUni
 public import CFSG.RankThree.GF2n.Smith81.S81TAlg
 public import CFSG.RankThree.GF2n.Smith81.S81THeight
 public import CFSG.RankThree.GF2n.Smith81.S81TClique
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -31,7 +33,7 @@ theorem xu_inv_self (γ : Rt) (c : K) :
 theorem rootOp_neg_Pσ_one {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
     e7Data.rootOp K (-β) (Pσ K β 1 v) = e7Data.rootOp K (-β) v := by
   ext b
-  rw [rootOp_apply (isRoot_neg hβ), rootOp_apply (isRoot_neg hβ)]
+  rw [rootOp_apply (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ), rootOp_apply (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ)]
   by_cases h1 : pr b (-β) = 1
   · rw [ite_eq_left h1, ite_eq_left h1, neg_neg, Pσ_apply]
     have h2 : pr b β = -1 := by rw [pr_neg] at h1; omega
@@ -110,10 +112,10 @@ theorem lem24 {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} [DecidablePred ok
       Commute (a : Module.End K (V K)) (tOp K S) ∧ Commute (b : Module.End K (V K)) (tOp K S) ∧
       a * b * a⁻¹ * b⁻¹ = e7Data_valid.xu K α 1 := by
   obtain ⟨k, hk, hokα, hpos, hAS, hcov⟩ := mem_A2list.1 hα
-  have hαr : IsRoot .E7 α := hk ▸ isRoot_rt k
+  have hαr : IsRoot .E7 α := hk ▸ aux_clq_isRoot_rt k
   rcases hcov with ⟨k₁, k₂, hsum, hok1, hok2, hAS1, hAS2⟩ | hperp
-  · have hr1 := isRoot_rt k₁
-    have hr2 := isRoot_rt k₂
+  · have hr1 := aux_clq_isRoot_rt k₁
+    have hr2 := aux_clq_isRoot_rt k₂
     refine ⟨e7Data_valid.xu K (rt k₁) 1, e7Data_valid.xu K (rt k₂) 1, ?_, ?_, ?_, ?_, ?_⟩
     · exact Subgroup.subset_closure ⟨rt k₁, hr1, hok1, 1, rfl⟩
     · exact Subgroup.subset_closure ⟨rt k₂, hr2, hok2, 1, rfl⟩
@@ -124,7 +126,7 @@ theorem lem24 {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} [DecidablePred ok
   · obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one (K := K) hK4
     have hc2 : c ^ 2 + 1 ≠ 0 := sq_add_one_ne_zero hc1
     obtain ⟨s, hs⟩ : ∃ s : K, s = (c ^ 2 + 1)⁻¹ := ⟨_, rfl⟩
-    have hnegr : IsRoot .E7 (-α) := isRoot_neg hαr
+    have hnegr : IsRoot .E7 (-α) := GF2Type.SmithTypeE.E8.F.isRoot_neg hαr
     have hmem1 : ∀ d : K, e7Data_valid.xu K α d ∈ GrpR K okD := fun d =>
       Subgroup.subset_closure ⟨α, hαr, hokα, d, rfl⟩
     have hmem2 : ∀ d : K, e7Data_valid.xu K (-α) d ∈ GrpR K okD := fun d =>
@@ -164,7 +166,7 @@ theorem pr_ne_neg_one_of_support {α : Rt} (hα : IsRoot .E7 α) {s : V K}
   intro h
   have hν1 : pr (shift α μ) α = 1 := pr_shift_self hα h
   have h1 := congrArg (fun x : V K => x (shift α μ)) hker
-  simp only [Finsupp.zero_apply] at h1
+  simp only [zero_apply] at h1
   rw [rootOp_apply hα, ite_eq_left hν1, shift_neg_shift hα h] at h1
   exact hμ h1
 
@@ -181,7 +183,7 @@ theorem support_inMtop {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : F
   have hA : ∀ ν, s ν ≠ 0 → ∀ α ∈ A2, pr ν α ≠ -1 := fun ν hν α hα =>
     pr_ne_neg_one_of_support (hA2 α hα) (hker α hα) hν
   have hsμ : ∀ ν, s ν = (tOp K S v) ν - v ν := fun ν => by
-    rw [← hsv, NOp_eq, LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply]
+    rw [← hsv, NOp_eq, LinearMap.sub_apply, one_apply_eq_self, sub_apply]
   have hμtop : ∃ β ∈ S, pr μ β = 1 := by
     by_contra hn
     simp only [not_exists, not_and] at hn
@@ -241,7 +243,7 @@ theorem support_inMtop {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : F
     ⟨hμ'L, ⟨j, hj, by rw [hμ'j]; norm_num⟩, hA _ hμ'ne⟩
   refine hNM μ _ hμM hμ'M i hi j hj h1 hjneg ?_
   have w1 := wt_shift hrj hμ₁j
-  have w2 := wt_shift (isRoot_neg hri) (show pr μ (-i) = -1 by rw [pr_neg, h1])
+  have w2 := wt_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hri) (show pr μ (-i) = -1 by rw [pr_neg, h1])
   rw [w1, w2, MinData.toWeight_neg]
   abel
 
@@ -258,7 +260,7 @@ theorem P2_of_clique {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} [Decidable
     ∃ p ∈ S', p ≠ 0 ∧ IsHWLine K (Submodule.span K {p}) := by
   have hA2r : ∀ α ∈ A2list okD S, IsRoot .E7 α := fun α hα => by
     obtain ⟨k, hk, -⟩ := mem_A2list.1 hα
-    exact hk ▸ isRoot_rt k
+    exact hk ▸ aux_clq_isRoot_rt k
   have hA2pos : ∀ α ∈ A2list okD S, 0 < MinData.toWeight α ⬝ᵥ rho2 := fun α hα => by
     obtain ⟨k, hk, -, hpos, -⟩ := mem_A2list.1 hα
     subst hk
@@ -281,7 +283,7 @@ theorem sOrth_of_cond {S : List Rt} (h : (∀ β ∈ S, ∃ k : Fin 126, rt k = 
     ∀ β ∈ S, ∀ γ ∈ S, β ≠ γ → ipR β γ = 0) : SOrth S :=
   ⟨fun β hβ => by
     obtain ⟨k, hk⟩ := h.1 β hβ
-    exact hk ▸ isRoot_rt k, h.2.1, h.2.2⟩
+    exact hk ▸ aux_clq_isRoot_rt k, h.2.1, h.2.2⟩
 
 theorem sOrth_of_K12 {okD : Rt → Prop} [DecidablePred okD] {inL : Fin e7Data.d → Prop} {S : List Rt}
     (h : K12Cond okD inL S) : SOrth S := sOrth_of_cond ⟨h.1, h.2.1, h.2.2.1⟩

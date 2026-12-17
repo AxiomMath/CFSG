@@ -52,7 +52,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormUnitaryAllShears
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormUnitaryPhiFour
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcBasic
 public import CFSG.Mathlib.GroupTheory.PerfectCentralAut
-public import CFSG.LocalAnalysis.StandardType.GGRawTorusPClassical
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LocalAnalysis.StandardType.GGRawTorusPClassicalTwo
 
 public section
 
@@ -71,7 +72,7 @@ theorem forall_mulAut_eq_conj_adjoint_E7_E8_two {τ : Tag} (hτ : τ = .E7 ∨ �
     (even_E7_E8_exact_inner_field_automorphism_normal_form (by omega) K hK' τ hτ).1 β
   have hσ : σ = RingEquiv.refl K := by
     ext x
-    exact ringEquiv_eq_refl_of_card_two hK σ x
+    exact ringEquiv_apply_eq hK σ x
   subst hσ
   refine ⟨g, ?_⟩
   apply MulEquiv.ext

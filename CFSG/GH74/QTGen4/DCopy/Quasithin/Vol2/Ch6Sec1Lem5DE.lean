@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DE
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5DD
+import CFSG.Quasithin.Background.C1GNC128
 
 public section
 
@@ -31,8 +32,8 @@ theorem borelL_le_normalizer_oTwoUpper_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615
   have hS2 : IsPGroup 2 S := h.sylow.1.to_le hST
   have hJR : thompsonJ T ≤ R := c.thompsonJ_le_ch615
   have hJS : thompsonJ T ≤ S := by
-    rw [← B6.thompsonJ_eq_of_le hJR hRT]
-    exact thompsonJ_le_baum_ch615 R
+    rw [← GammaExtra.thompsonJ_eq_of_le hJR hRT]
+    exact C1GN.thompsonJ_le_baum R
   have hKH : K ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_oTwoUpper H
   have hSK : S ≤ Subgroup.normalizer (K : Set G) := (hST.trans hTH).trans hHK
@@ -70,7 +71,7 @@ theorem borelL_le_normalizer_oTwoUpper_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615
         mem_oTwoUpper_of_odd (Subgroup.mem_sup_left (Subgroup.subset_closure hx)) hx.2
   intro b hb
   have hbS : b ∈ Subgroup.normalizer (S : Set G) := borelL_le_normalizer_baumQ_ch615 hb
-  have h1 := mem_normalizer_conjClosure_ch615 hbS (hN hb)
+  have h1 := LocalAnalysis.WeakClosure81.mem_normalizer_conjClosure_of_mem_normalizer_A hbS (hN hb)
   rw [hcl] at h1
   rw [← hO]
   exact normalizer_le_normalizer_oTwoUpper _ h1

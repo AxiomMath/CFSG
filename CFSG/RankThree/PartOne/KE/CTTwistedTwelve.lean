@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE.CTTwisted
 public import CFSG.RankThree.PartOne.KE.CTTwistedArith
 public import CFSG.RankThree.E6.TwistedPhi12
 public import CFSG.RankThree.Chevalley.SteinbergBNExceptionalCyclotomicExhaustion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,9 +13,8 @@ namespace CFSG.RankThree.PartOne.KE
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Lattice
   Polynomial Matrix
 open CFSG.RankThree.Chevalley (exhaustionPhi)
-open CFSG.RankThree.E6 (charVal e6Coxeter e6Index e6Rho phi12Matrix phi12Matrix_poly
-  phi12OrbitBasis det_phi12OrbitBasis exists_weyl_eq_neg_coxeter_rho charVal_ne_zero_of_phi12
-  natCast_ne_zero_of_two weylMatrix_mulVec)
+open CFSG.RankThree.E6 (charVal e6Coxeter e6Index e6Rho phi12Matrix phi12Matrix_poly phi12OrbitBasis
+  det_phi12OrbitBasis exists_weyl_eq_neg_coxeter_rho charVal_ne_zero_of_phi12 weylMatrix_mulVec)
 
 set_option maxRecDepth 10000 in
 theorem twisted_E6_twelve_cyclic_sylow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Type) [Field K]

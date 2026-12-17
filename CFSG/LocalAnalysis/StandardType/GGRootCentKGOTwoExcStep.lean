@@ -20,8 +20,6 @@ public import CFSG.LieType.Chevalley.C2E6StandardFixedData
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
@@ -92,7 +90,7 @@ private theorem conj_mem_posUnipotent_of_key {σ : K ≃+* K} {g : ModGL τ K}
 private theorem rootPerp_neg (γ : Fin τ.rank → ℤ) : rootPerp τ (-γ) = rootPerp τ γ := by
   ext δ
   simp only [rootPerp, Set.mem_ofPred_eq]
-  rw [iform_neg_right, neg_eq_zero]
+  rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_eq_zero]
 
 private theorem conj_mem_negUnipotent_of_key (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {σ : K ≃+* K} {g : ModGL τ K}
@@ -117,7 +115,7 @@ private theorem conj_mem_negUnipotent_of_key (hτ : τ = .E6 ∨ τ = .E7 ∨ τ
         exact lt_of_le_of_ne ((IsRoot.height_neg_iff hα.1).1 hα.2 _) h0
       have hmem : α ∈ radicalRoots τ (-highRoot τ) := by
         refine ⟨hα.1, ?_⟩
-        rw [iform_neg_right, iform_comm, iform_highRoot hτ]
+        rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm, iform_highRoot hτ]
         omega
       have hg' : g ∈ rootSpan τ K (rootPerp τ (-highRoot τ)) := by
         rw [rootPerp_neg, rootPerp_highRoot hτ]; exact hg
@@ -129,7 +127,7 @@ private theorem conj_mem_negUnipotent_of_key (hτ : τ = .E6 ∨ τ = .E7 ∨ τ
       refine ⟨hβ.1, ?_⟩
       rcases IsRoot.height_pos_or_neg hβ.1 with hp | hn
       · have hb := hβ.2
-        rw [iform_neg_right, iform_comm, iform_highRoot hτ] at hb
+        rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm, iform_highRoot hτ] at hb
         have hp' := (IsRoot.height_pos_iff hβ.1).1 hp (highNode τ)
         omega
       · exact hn

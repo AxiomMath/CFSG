@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairA6Ctx
 public import CFSG.RankThree.PartTwo.Sec21.Item234
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFBasic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRGN
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CatalogComponent
 
 public section
 
@@ -96,7 +97,7 @@ theorem a6s_not_threeSections_of_block {G : Type} [Group G] [Finite G] {M L : Su
     exact ⟨⟨(m : G), hmL⟩, Subtype.ext hmy⟩
   have hr' : Open.pRank 3 (barM M L) = Open.pRank 3 L :=
     pRank_barM_eq Nat.prime_three (by norm_num) M L hL.le
-  have h3 : 3 ∣ Nat.card ↥(barM M L) := three_dvd_card_of_two_le_pRank (hr' ▸ hr)
+  have h3 : 3 ∣ Nat.card ↥(barM M L) := UniquenessCase.PartOne.Section8.r875le_three_dvd_card_of_two_le_pRank (hr' ▸ hr)
   exact a6s_not_threeSections_of_surj π hπ hL.component.2.2 h3 hZ
 
 section Pair
@@ -119,10 +120,10 @@ theorem PairCtx3.normalizer_char_sections (hctx : PairCtx3 P M A H R)
   have hNtop : Subgroup.normalizer (C : Set G) ≠ ⊤ :=
     normalizer_ne_top_of_twoGroup hctx.setting.simple hctx.setting.nonab hC hC2
   have hp : 3 ∣ Nat.card (Subgroup.normalizer (C : Set G) ⊓ M : Subgroup G) :=
-    three_dvd_card_of_two_le_pRank h2
+    UniquenessCase.PartOne.Section8.r875le_three_dvd_card_of_two_le_pRank h2
   have hstr := glbStronglyEmbedded_subgroupOf_inf hctx.strong hNCM hp
   have hK : CFSG.IsKGroup ↥(Subgroup.normalizer (C : Set G)) :=
-    L34FF.isKGroup_of_catalogSimpleSections_finite
+    cfsgIsKGroup_of_catalogSimpleSections
       (catalogSimpleSections_of_isKProper hctx.setting.kProper _ hNtop)
   have hrk : 2 ≤ Open.pRank 3
       ((Subgroup.normalizer (C : Set G) ⊓ M).subgroupOf (Subgroup.normalizer (C : Set G))) := by
@@ -165,7 +166,7 @@ theorem gnBoundS_of_pair3 (hctx : PairCtx3 P M A H R)
     let e := Subgroup.subgroupOfEquivOfLe hTX
     have h1 : ((T'.subgroupOf (T.subgroupOf X₀)).map e.toMonoidHom).Characteristic := by
       have := hchar
-      exact characteristic_map_mulEquiv e
+      exact Quasithin.H13.NQRigid.characteristic_map_mulEquiv e
     have h2 : (T'.subgroupOf (T.subgroupOf X₀)).map e.toMonoidHom = T''.subgroupOf T := by
       ext y
       constructor
@@ -178,7 +179,7 @@ theorem gnBoundS_of_pair3 (hctx : PairCtx3 P M A H R)
           rw [this]; exact y.2)⟩, Subgroup.mem_subgroupOf.mpr hx, Subtype.ext hxy⟩
     rwa [h2] at h1
   have hNC : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (T'' : Set G) := by
-    have := @CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic G _ T
+    have := @Holt.General.NoRelevant.normalizer_le_normalizer_map G _ T
       (T''.subgroupOf T) hchar''
     rwa [Subgroup.map_subgroupOf_eq_of_le hT''T] at this
   obtain ⟨hr, hp⟩ := hctx.normalizer_char_sections hgl hT2 hNT hT''b hT''T hNC

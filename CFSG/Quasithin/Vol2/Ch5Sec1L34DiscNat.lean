@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523
 public import CFSG.Quasithin.Vol2.Ch6NatRho
 public import CFSG.Quasithin.H13.VolIAltCoverUniversal
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +29,7 @@ theorem congr_conjAct_eq {f : ↥W ≃* ↥V} {g : G} (hgW : g ∈ Subgroup.norm
   ext v
   obtain ⟨w, rfl⟩ := f.surjective v
   simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-  rw [hf, conjAct_apply_coe]
+  rw [hf, Ch4.G2Ru.conjAct_apply_coe]
 
 theorem IsNatModCh5.of_mulEquiv (hW : IsNatModCh5 L W n)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hV : IsMulCommutative ↥V) (f : ↥W ≃* ↥V)
@@ -37,12 +39,12 @@ theorem IsNatModCh5.of_mulEquiv (hW : IsNatModCh5 L W n)
   obtain ⟨hc, K, _, _, π, E, hK, hπs, hE⟩ := hW.exists_equiv
   have hmap : ∀ φ ∈ autOn L W, MulAut.congr f φ ∈ autOn L V := by
     intro φ hφ
-    obtain ⟨g, hgL, rfl⟩ := mem_autOn_iff.mp hφ
+    obtain ⟨g, hgL, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
     have hgV : (g : G) ∈ Subgroup.normalizer (V : Set G) := hLV hgL
     have h1 : MulAut.congr f (conjAct W g) = conjAct V ⟨g, hgV⟩ :=
       congr_conjAct_eq g.2 hgV (hf g hgL)
     rw [h1]
-    exact mem_autOn_iff.mpr ⟨⟨g, hgV⟩, hgL, rfl⟩
+    exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨g, hgV⟩, hgL, rfl⟩
   let ι : ↥(autOn L W) →* ↥(autOn L V) :=
     { toFun := fun φ => ⟨MulAut.congr f φ, hmap φ φ.2⟩
       map_one' := Subtype.ext (map_one _)
@@ -50,9 +52,9 @@ theorem IsNatModCh5.of_mulEquiv (hW : IsNatModCh5 L W n)
         (map_mul (MulAut.congr f) (φ : MulAut ↥W) (ψ : MulAut ↥W)) }
   have hιs : Function.Surjective ι := by
     rintro ⟨ψ, hψ⟩
-    obtain ⟨g, hgL, rfl⟩ := mem_autOn_iff.mp hψ
+    obtain ⟨g, hgL, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hψ
     have hgW : (g : G) ∈ Subgroup.normalizer (W : Set G) := hW.1 hgL
-    refine ⟨⟨conjAct W ⟨g, hgW⟩, mem_autOn_iff.mpr ⟨⟨g, hgW⟩, hgL, rfl⟩⟩, Subtype.ext ?_⟩
+    refine ⟨⟨conjAct W ⟨g, hgW⟩, Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨g, hgW⟩, hgL, rfl⟩⟩, Subtype.ext ?_⟩
     exact congr_conjAct_eq hgW g.2 (hf g hgL)
   let π' := ι.comp π
   have hπ's : Function.Surjective π' := hιs.comp hπs
@@ -99,7 +101,7 @@ theorem NatL2Data.conj_of_equiv {V : Subgroup G} (D : NatL2Data L V n)
     apply Multiplicative.toAdd.injective
     rw [hψ, D.toAdd_E_conj, D.toAdd_E_conj, D.conj_eq_rho ⟨l, hl⟩, D.conj_eq_rho ⟨l, hl⟩, hψ]
     exact hφ ⟨l, hl⟩ _
-  rw [D.E.injective h1, conjAct_apply_coe]
+  rw [D.E.injective h1, Ch4.G2Ru.conjAct_apply_coe]
 
 omit [Finite G] in
 theorem exists_equivariant_mulEquiv (hW₁ : IsNatModCh5 L W₁ n) (hW₂ : IsNatModCh5 L W₂ n)
@@ -202,7 +204,7 @@ theorem exists_equivariant_mulEquiv (hW₁ : IsNatModCh5 L W₁ n) (hW₂ : IsNa
     apply Multiplicative.toAdd.injective
     rw [hψ, D₁.toAdd_E_conj, D₂.toAdd_E_conj, D₁.conj_eq_rho ⟨l, hl⟩,
       D₂.conj_eq_rho ⟨l, hl⟩, hψ, hρ₁, hφ, hθ]
-  rw [D₂.E.injective h1, conjAct_apply_coe]
+  rw [D₂.E.injective h1, Ch4.G2Ru.conjAct_apply_coe]
 
 omit [Finite G] in
 theorem NatL2Data.exists_scalar {V : Subgroup G} (D : NatL2Data L V n) {c : D.K} (hc : c ≠ 0) :
@@ -276,11 +278,11 @@ theorem isNatModCh5_graph {n : ℕ} (hW₁ : IsNatModCh5 L W₁ n) (hW₂ : IsNa
     intro l hl w
     show ((conjAct W₁ ⟨l, hW₁.1 hl⟩ w : ↥W₁) : G) * ψ (conjAct W₁ ⟨l, hW₁.1 hl⟩ w) =
       l * ((w : G) * ψ w) * l⁻¹
-    rw [conjAct_apply_coe, hψ l hl w]
+    rw [Ch4.G2Ru.conjAct_apply_coe, hψ l hl w]
     group
   have hLV₁ : L ≤ Subgroup.normalizer (V₁ : Set G) := by
     intro l hl
-    refine mem_normalizer_of_forall_conj_mem' fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨w, rfl⟩ := hx
     rw [← hgL l hl w]
     exact ⟨_, rfl⟩
@@ -317,7 +319,7 @@ theorem l4NatSumFact : L4NatSumFact := by
     habel a (hW₁V ha) b (hW₂V hb)
   have hW₂N : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := by
     intro b hb
-    refine mem_normalizer_of_forall_conj_mem' fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     rw [← hcomm a ha b hb, mul_inv_cancel_right]
     exact ha
   have hvV : v ∈ ((W₁ ⊔ W₂ : Subgroup G) : Set G) := hsup ▸ hv
@@ -362,10 +364,10 @@ theorem l4NatSumFact : L4NatSumFact := by
       ψ₀ (conjAct W₁ ⟨l, hW₁.1 hl⟩ w) = conjAct W₂ ⟨l, hW₂.1 hl⟩ (ψ₀ w) := by
     intro l hl w
     apply Subtype.ext
-    rw [hψ₀ l hl w, conjAct_apply_coe]
+    rw [hψ₀ l hl w, Ch4.G2Ru.conjAct_apply_coe]
   let D₂ := hW₂.data
   have : CharP D₂.K 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D₂.card
+    char_two_of_card D₂.card
   set x₁ := Multiplicative.toAdd (D₂.E (ψ₀ ⟨w₁, hw₁⟩)) with hx₁
   set x₂ := Multiplicative.toAdd (D₂.E ⟨w₂, hw₂⟩) with hx₂
   have hx₁0 : x₁ ≠ 0 := by
@@ -391,7 +393,7 @@ theorem l4NatSumFact : L4NatSumFact := by
     rw [← D₂.conj_eq_rho, ← D₂.toAdd_E_conj]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     exact hy _ hℓ
   have hPx₁ : ∀ A ∈ P, (A : Matrix (Fin 2) (Fin 2) D₂.K).mulVec x₁ = x₁ := by
     refine hPfix _ fun s hs => ?_
@@ -399,7 +401,7 @@ theorem l4NatSumFact : L4NatSumFact := by
     have h1 := hψ₀ s hsL ⟨w₁, hw₁⟩
     have h2 : conjAct W₁ ⟨s, hW₁.1 hsL⟩ ⟨w₁, hw₁⟩ = ⟨w₁, hw₁⟩ := by
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact (hfix s hs).1
     rw [h2] at h1
     exact h1.symm
@@ -407,7 +409,7 @@ theorem l4NatSumFact : L4NatSumFact := by
     hPfix _ fun s hs => (hfix s hs).2
   have hP1 : P ≠ ⊥ := by
     intro hb
-    have hsyl := isSylowTwoOf_map_hom' hS D₂.rho
+    have hsyl := A38c7.isSylowTwoOf_map_hom_range hS D₂.rho
     rw [MonoidHom.range_eq_top_of_surjective _ D₂.rho_surjective, ← hP, hb] at hsyl
     apply hsyl.2.2
     rw [Subgroup.bot_subgroupOf, Subgroup.index_bot, Subgroup.card_top,

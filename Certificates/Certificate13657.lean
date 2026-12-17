@@ -63,7 +63,7 @@ theorem sc_stab7 : (e6ThreeStab7.check e6Certificate &&
       t == List.range Tag.E6.rank || e6ScTest e6Certificate e6ThreeStab7.vec t) = true := by
   decide +kernel
 
-private theorem e6_three_sc_check_0 : e6ThreeScCheck () = true := by
+public theorem e6_three_sc_check_0 : e6ThreeScCheck () = true := by
   unfold e6ThreeScCheck e6ThreeStabs
   simp only [List.all_cons, List.all_nil, sc_orbit, sc_stab0, sc_stab1, sc_stab2, sc_stab3, sc_stab4, sc_stab5, sc_stab6,
     sc_stab7, Bool.and_self]
@@ -73,8 +73,5 @@ end CertificateChecks.Batch13657
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate13657 : CFSG.HardMathSupport.Timmesfeld.CrossChar.e6ThreeScCheck () = true := by
-  exact CertificateChecks.Batch13657.e6_three_sc_check_0
 
 end Certificates

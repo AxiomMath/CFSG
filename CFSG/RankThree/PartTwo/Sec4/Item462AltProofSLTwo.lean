@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item422Proof
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,20 +46,6 @@ theorem commutator_mem_of_sup_closure {L₀ : Subgroup X} [L₀.Normal] {u a : X
   change π₀ (x * y * x⁻¹ * y⁻¹) = 1
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc]
   group
-
-theorem two_mul_card_le_of_le_of_ne [Finite X] {H K : Subgroup X} (hHK : H ≤ K) (hne : H ≠ K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hHK
-  have hK0 : 0 < Nat.card K := Nat.card_pos
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hm
-    omega
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    exact hne (Subgroup.eq_of_le_of_card_ge hHK (by rw [hm, mul_one]))
-  rw [hm, mul_comm]
-  exact Nat.mul_le_mul_left _ (by omega)
 
 theorem not_mem_sup_zpowers_of_type3 {L₀ : Subgroup X} (hL : L₀.Normal) {u a : X}
     (huC : u ∈ Subgroup.centralizer (L₀ : Set X)) {π : Bool} {p f : ℕ} {F : Type} [Field F]
@@ -159,7 +147,7 @@ theorem center_facts {L₀ : Subgroup X} (hL : L₀.Normal) {u a : X}
   obtain ⟨μ, hμ⟩ := Sec13.mem_statedScalars_of_mem_center hF hq hec
   have hdet : ((e ⟨z, hz⟩ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 :=
     ((Sec4.mem_slPi_iff hπ).mp (e ⟨z, hz⟩).2).2
-  rw [← hμ, Sec4.det_scalar] at hdet
+  rw [← hμ, det_scalar_val] at hdet
   have hμ3 : μ ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact hdet)
   refine ⟨?_, ?_⟩
   · have h1 : (e ⟨z, hz⟩) ^ 3 = 1 := by
@@ -211,7 +199,7 @@ theorem eta_thetaQuotMulAut
       QuotientGroup.mk' (aschbacherSolvableCore 3 G) b * (η x : G ⧸ aschbacherSolvableCore 3 G) *
         (QuotientGroup.mk' (aschbacherSolvableCore 3 G) b)⁻¹ := by
   obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [thetaQuotMulAut_mk, hη, hη, Sec4.normalizerMonoidHom_apply_coe, map_mul, map_mul, map_inv]
+  rw [thetaQuotMulAut_mk, hη, hη, StandardType.GGRootNorm.coe_normalizerMonoidHom, map_mul, map_mul, map_inv]
 
 theorem isSLThreePiTwo_core {Y : Type} [Group Y] [Finite Y] {K H : Subgroup Y} (hKH : K ≤ H)
     (hHn : H ≤ Subgroup.normalizer (K : Set Y)) (hKp : Group.IsPerfect K) (hK1 : K ≠ ⊥)

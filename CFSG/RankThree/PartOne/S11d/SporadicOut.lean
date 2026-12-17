@@ -10,6 +10,7 @@ import CFSG.Sporadic.FischerOddCore.Fi23Aut
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueOuterTwoPartSporadicCases
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicBridgeB
 public import CFSG.Sporadic.Schreier.M12
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -99,7 +100,7 @@ theorem sporadicOutSmallAt_Ru
   refine Or.inl ?_
   rw [show Nat.card (Outer (NativeSporadic.Carrier .Ru)) =
       Nat.card (Outer Sporadic.RuSchreier.ruP) from
-    OuterPrimeTwoBridge.card_outer_eq Sporadic.RuSchreier.ruEquivP,
+    card_outer_eq_of_mulEquiv Sporadic.RuSchreier.ruEquivP,
     Sporadic.RuSchreier.card_outer_ruP]
   norm_num
 

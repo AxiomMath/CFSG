@@ -4,16 +4,11 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Localization.Module
 public import CFSG.LocalAnalysis.StandardType.GGSpFrameRefl
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem rank_eq_finrank_range_toLin' {F : Type*} [Field F] {m n : Type*}
-    [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] (M : Matrix m n F) :
-    M.rank = Module.finrank F (LinearMap.range (Matrix.toLin' M)) := by
-  rw [Matrix.rank_eq_finrank_range_toLin M (Pi.basisFun F m) (Pi.basisFun F n),
-    Matrix.toLin_eq_toLin']
 
 private theorem finrank_range_add_finrank_ker_toLin' {F : Type*} [Field F] {n : Type*}
     [Fintype n] [DecidableEq n] (M : Matrix n n F) :
@@ -28,7 +23,7 @@ private theorem ker_toLin'_add_one_eq_eigenspace_neg_one {F : Type*} [Field F] {
   rw [Module.End.eigenspace_def]
   apply congrArg LinearMap.ker
   ext v
-  simp [map_add, Matrix.toLin'_one]
+  simp [map_add, Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 private theorem ker_toLin'_sub_one_eq_eigenspace_one {F : Type*} [Field F] {n : Type*}
     [Fintype n] [DecidableEq n] (Z : Matrix n n F) :
@@ -36,13 +31,13 @@ private theorem ker_toLin'_sub_one_eq_eigenspace_one {F : Type*} [Field F] {n : 
   rw [Module.End.eigenspace_def]
   apply congrArg LinearMap.ker
   ext v
-  simp [map_sub, Matrix.toLin'_one]
+  simp [map_sub, Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 private theorem isCompl_ker_add_one_ker_sub_one {F : Type*} [Field F] {n : Type*}
     [Fintype n] [DecidableEq n] (h2 : (2 : F) ≠ 0) (Z : Matrix n n F) (hZ : Z * Z = 1) :
     IsCompl (LinearMap.ker (Matrix.toLin' (Z + 1))) (LinearMap.ker (Matrix.toLin' (Z - 1))) := by
   have hg : Matrix.toLin' Z * Matrix.toLin' Z = 1 := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hZ, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hZ, Matrix.mulVecLin_one]
     rfl
   have hcompl := SpFrame.isCompl_eigenspace_one_neg_one (k := F) (V := n → F) h2 hg
   rw [ker_toLin'_add_one_eq_eigenspace_neg_one Z, ker_toLin'_sub_one_eq_eigenspace_one Z]
@@ -145,7 +140,7 @@ private theorem rank_map_zmod_le_rank_map_rat {p : ℕ} (hp : p.Prime)
     calc k = Fintype.card (Fin k) := (Fintype.card_fin k).symm
       _ = Module.finrank ℚ (Submodule.span ℚ (Set.range (Xq.col ∘ σ))) := hcard.symm
       _ ≤ Module.finrank ℚ (Submodule.span ℚ (Set.range Xq.col)) := Submodule.finrank_mono hle
-  rw [Matrix.rank_eq_finrank_span_cols Xp, Matrix.rank_eq_finrank_span_cols Xq]
+  rw [← Matrix.finrank_span_range_col Xp, ← Matrix.finrank_span_range_col Xq]
   exact hk_le
 
 theorem ggFinrankKerAddOne_zmod_eq_rat {n : Type} [Fintype n] [DecidableEq n] {p : ℕ}
@@ -181,14 +176,14 @@ theorem ggFinrankKerAddOne_zmod_eq_rat {n : Type} [Fintype n] [DecidableEq n] {p
     have hb := rank_map_zmod_le_rank_map_rat (Fact.out : p.Prime) (X + 1)
     rw [rank_eq_finrank_range_toLin'] at hb
     rw [← hPmap_f, ← hPmap_g] at hb
-    exact hb
+    exact hb.trans_eq (by rw [← Matrix.finrank_range_mulVecLin]; rfl)
   have hminus_le : Module.finrank (ZMod p)
         (LinearMap.range (Matrix.toLin' (X.map f - 1))) ≤
       Module.finrank ℚ (LinearMap.range (Matrix.toLin' (X.map g - 1))) := by
     have hb := rank_map_zmod_le_rank_map_rat (Fact.out : p.Prime) (X - 1)
     rw [rank_eq_finrank_range_toLin'] at hb
     rw [← hNmap_f, ← hNmap_g] at hb
-    exact hb
+    exact hb.trans_eq (by rw [← Matrix.finrank_range_mulVecLin]; rfl)
   have hdec_p := finrank_ker_add_add_ker_sub h2p (X.map f) hXf
   have hdec_q := finrank_ker_add_add_ker_sub h2q (X.map g) hXg
   have hrn_plus_p := finrank_range_add_finrank_ker_toLin' (X.map f + 1)

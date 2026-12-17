@@ -5,6 +5,7 @@ public import Certificates.Kernel.J2Cover.K20C
 public import Certificates.Kernel.J2Cover.K20X
 public import Certificates.Kernel.LocalComp.J2Disp
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG.ComponentClassification.J2Cover.Models
 open CFSG.ComponentClassification.J2Cover.External (fusionP fusionI fusionArr lamCheck fusionBit)
 open CFSG.Monster.B.Co2 (allLt_iff)
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem fusionP_eq : fusionP = unpack 4725 13 FPP := natsOf_bind NFP.eq (by quickRfl) (by quickRfl)
 
 theorem fusionI_eq : fusionI = unpack 4725 13 FIP := natsOf_bind NFI.eq (by quickRfl) (by quickRfl)
@@ -35,7 +33,7 @@ theorem getElem!_unpack_all {n w P i : Nat} (hP0 : Nat.beq (Nat.shiftRight P (n 
   have hP : P < 2 ^ (n * w) := Nat.lt_of_div_eq_zero (Nat.two_pow_pos _)
     (by rw [← Nat.shiftRight_eq_div_pow]; exact Nat.eq_of_beq_eq_true hP0)
   by_cases h : i < n
-  · exact getElem!_unpack h
+  · exact SporSch.unpack_getT h
   · rw [getElem!_neg _ i (by unfold unpack; rw [Array.size_ofFn]; exact h)]
     have hw : n * w ≤ w * i := by
       rw [Nat.mul_comm]
@@ -55,24 +53,6 @@ theorem getElem!_unpack_all {n w P i : Nat} (hP0 : Nat.beq (Nat.shiftRight P (n 
 
 #lc_blocks LMB lamTK 4725 32
 
-theorem lamPart : allLt 4725 (fun i => decide (fusionP[i]! < 128) && decide (fusionI[i]! < 4725) &&
-    eqA 315 (compA 315 repArrs[i]! fusionArr)
-      (compA 315 eltArrs[fusionP[i]!]! repArrs[fusionI[i]!]!)) = true := by
-  refine allLt_iff.2 fun i hi => ?_
-  have h := CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) LMB.all i hi
-  unfold lamTK at h
-  rw [strictB_eq', strictB_eq'] at h
-  obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
-  obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
-  have hp := Nat.le_of_ble_eq_true h1
-  have hq := Nat.le_of_ble_eq_true h2
-  rw [fusionP_eq, fusionI_eq, getElem!_unpack hi, getElem!_unpack hi, repArrs_eq i hi, hFU,
-    eltArrs_eq _ hp, repArrs_eq _ hq, compA_unpackN (repT_canon i hi) cFU,
-    compA_unpackN (eltT_canon _ hp) (repT_canon _ hq),
-    eqA_unpackN (canon_pcN (repT_canon i hi) cFU) (canon_pcN (eltT_canon _ hp) (repT_canon _ hq)), h3]
-  simp only [Bool.and_true, Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨hp, hq⟩
-
 theorem kFPP : Nat.beq (Nat.shiftRight FPP (4725 * 13)) 0 = true := by quickRfl
 
 theorem kFIP : Nat.beq (Nat.shiftRight FIP (4725 * 13)) 0 = true := by quickRfl
@@ -83,7 +63,7 @@ theorem getElem!_ofFn_all {α : Type} [Inhabited α] {n : Nat} {f : Fin n → α
     (Array.ofFn f)[i]! = if h : i < n then f ⟨i, h⟩ else default := by
   by_cases h : i < n
   · simp only [h, ↓reduceDIte]
-    exact getElem!_ofFn' h
+    exact ON.getElem!_ofFn' h
   · simp only [h, ↓reduceDIte]
     exact getElem!_neg _ i (by rw [Array.size_ofFn]; exact h)
 

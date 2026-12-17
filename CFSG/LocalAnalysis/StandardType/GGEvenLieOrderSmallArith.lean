@@ -19,45 +19,19 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.Defs_3
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private lemma ggoOddTwoPowSubOne {f : ℕ} (hf : 0 < f) : Odd (2 ^ f - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow
-    (even_iff_two_dvd.mpr (dvd_pow_self 2 hf.ne')) odd_one
-
-private lemma ggoOddTwoPowAddOne {f : ℕ} (hf : 0 < f) : Odd (2 ^ f + 1) :=
-  Even.add_odd (even_iff_two_dvd.mpr (dvd_pow_self 2 hf.ne')) odd_one
-
-private lemma ggoGcdTwoOdd {n : ℕ} (hn : Odd n) : Nat.gcd 2 n = 1 :=
-  (Nat.coprime_two_left.mpr hn).gcd_eq_one
-
-private lemma ggoDvdMulDivOfDvd {a P d : ℕ} (h : d ∣ P) : a ∣ a * P / d := by
-  rw [Nat.mul_div_assoc a h]
-  exact dvd_mul_right a _
-
-private lemma ggoSubOneDvdSqSubOne (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow q 1 2
-
-private lemma ggoAddOneDvdSqSubOne (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by
-    rcases Nat.eq_zero_or_pos q with rfl | hq
-    · simp
-    · zify [Nat.one_le_pow 2 q hq, hq]
-      ring⟩
-
-private lemma ggoToNatTwo {q : ℕ} (hq : 1 ≤ q) :
-    (((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat) = q ^ 2 - 1 := by
-  have h2 : (1 : ℕ) ≤ q ^ 2 := Nat.one_le_pow 2 q (by omega)
-  have hcast : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-    rw [Nat.cast_sub h2]
-    push_cast
-    ring
-  rw [hcast, Int.toNat_natCast]
 
 private lemma ggoIntFactorNonneg (q i : ℕ) (hq : 1 ≤ q) :
     0 ≤ (q : ℤ) ^ i - (-1 : ℤ) ^ i := by
@@ -85,7 +59,7 @@ private theorem ggoNotExcThreeOrderOrdA {d a : ℕ} (hd : 2 ≤ d) (ha : 1 ≤ a
 private theorem ggoNotExcThreeOrderOrdBC {s a : ℕ} (hs : 1 ≤ s) (ha : 2 ≤ a) :
     GGNotExcThreeOrder (CFSG.Open.ordBC s (2 ^ a)) := by
   have hgcd : Nat.gcd 2 (2 ^ a - 1) = 1 :=
-    ggoGcdTwoOdd (ggoOddTwoPowSubOne (by omega))
+    ksm_gcd_two_odd (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
   have heq : CFSG.Open.ordBC s (2 ^ a) =
       (2 ^ a) ^ (s ^ 2) * ∏ j ∈ Finset.Icc 1 s, ((2 ^ a) ^ (2 * j) - 1) := by
     unfold CFSG.Open.ordBC
@@ -109,8 +83,8 @@ private theorem ggoNotExcThreeOrderOrdTwistedA {d a : ℕ} (hd : 2 ≤ d) (ha : 
   have hdivP : Nat.gcd d (2 ^ a + 1) ∣
       ∏ i ∈ Finset.Icc 2 d, (((2 ^ a : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat := by
     refine (Nat.gcd_dvd_right _ _).trans ?_
-    refine (ggoAddOneDvdSqSubOne (2 ^ a)).trans ?_
-    rw [← ggoToNatTwo hq1]
+    refine (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (2 ^ a)).trans ?_
+    rw [← toNat_sq_sub_neg_one hq1]
     exact Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl, hd⟩)
   have hmain : (2 ^ a) ^ ((d - 1) * d / 2) *
         ∏ i ∈ Finset.Icc 2 d, (((2 ^ a : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat =
@@ -138,53 +112,23 @@ private theorem ggoNotExcThreeOrderOrdTwistedA {d a : ℕ} (hd : 2 ≤ d) (ha : 
       (z := Nat.gcd d (2 ^ a + 1)) ha hd (Or.inr (Or.inr rfl)) hgodd
       (by rw [← hcast, hmain, h])
 
-private lemma ggoPowDvdOrdD (k q : ℕ) : q ^ (k * (k - 1)) ∣ CFSG.Open.ordD k q := by
-  unfold CFSG.Open.ordD
-  rw [mul_assoc (q ^ (k * (k - 1)))]
-  exact ggoDvdMulDivOfDvd ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
-
-private lemma ggoPowDvdOrdTwistedD (k q : ℕ) :
-    q ^ (k * (k - 1)) ∣ CFSG.Open.ordTwistedD k q := by
-  unfold CFSG.Open.ordTwistedD
-  rw [mul_assoc (q ^ (k * (k - 1)))]
-  exact ggoDvdMulDivOfDvd ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
-
-private lemma ggoPowDvdOrdE6 (q : ℕ) : q ^ 36 ∣ CFSG.Open.ordE6 q := by
-  unfold CFSG.Open.ordE6
-  simp only [mul_assoc]
-  refine ggoDvdMulDivOfDvd ((Nat.gcd_dvd_right _ _).trans ?_)
-  exact (((((ggoSubOneDvdSqSubOne q).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _
-
-private lemma ggoPowDvdOrdTwistedE6 (q : ℕ) : q ^ 36 ∣ CFSG.Open.ordTwistedE6 q := by
-  unfold CFSG.Open.ordTwistedE6
-  simp only [mul_assoc]
-  refine ggoDvdMulDivOfDvd ((Nat.gcd_dvd_right _ _).trans ?_)
-  exact (((((ggoAddOneDvdSqSubOne q).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _
-
-private lemma ggoPowDvdOrdE7 (q : ℕ) : q ^ 63 ∣ CFSG.Open.ordE7 q := by
-  unfold CFSG.Open.ordE7
-  simp only [mul_assoc]
-  refine ggoDvdMulDivOfDvd ((Nat.gcd_dvd_right _ _).trans ?_)
-  exact ((((((ggoSubOneDvdSqSubOne q).mul_left _).mul_left _).mul_left _).mul_left _).mul_left
-    _).mul_left _
-
 private lemma ggoTwoPowDvdOrdD (k f : ℕ) :
     2 ^ (f * (k * (k - 1))) ∣ CFSG.Open.ordD k (2 ^ f) := by
-  simpa only [pow_mul] using ggoPowDvdOrdD k (2 ^ f)
+  simpa only [pow_mul] using AGLEmbedding.pow_dvd_ordD k (2 ^ f)
 
 private lemma ggoTwoPowDvdOrdTwistedD (k f : ℕ) :
     2 ^ (f * (k * (k - 1))) ∣ CFSG.Open.ordTwistedD k (2 ^ f) := by
-  simpa only [pow_mul] using ggoPowDvdOrdTwistedD k (2 ^ f)
+  simpa only [pow_mul] using AGLEmbedding.pow_dvd_ordTwistedD k (2 ^ f)
 
 private lemma ggoTwoPowDvdOrdE6 (f : ℕ) : 2 ^ (f * 36) ∣ CFSG.Open.ordE6 (2 ^ f) := by
-  simpa only [pow_mul] using ggoPowDvdOrdE6 (2 ^ f)
+  simpa only [pow_mul] using EvenSmallLie.CatalogOrders.pow_dvd_ordE6 (2 ^ f)
 
 private lemma ggoTwoPowDvdOrdTwistedE6 (f : ℕ) :
     2 ^ (f * 36) ∣ CFSG.Open.ordTwistedE6 (2 ^ f) := by
   simpa only [pow_mul] using ggoPowDvdOrdTwistedE6 (2 ^ f)
 
 private lemma ggoTwoPowDvdOrdE7 (f : ℕ) : 2 ^ (f * 63) ∣ CFSG.Open.ordE7 (2 ^ f) := by
-  simpa only [pow_mul] using ggoPowDvdOrdE7 (2 ^ f)
+  simpa only [pow_mul] using EvenSmallLie.CatalogOrders.pow_dvd_ordE7 (2 ^ f)
 
 private lemma ggoTwoPowDvdOrdE8 (f : ℕ) : 2 ^ (f * 120) ∣ CFSG.Open.ordE8 (2 ^ f) := by
   unfold CFSG.Open.ordE8

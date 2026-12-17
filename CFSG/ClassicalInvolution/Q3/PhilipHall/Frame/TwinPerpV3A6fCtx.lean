@@ -224,7 +224,7 @@ theorem exists_cent_conj {h : Y} (hx : AE6Hx Ω[R] W (u₁ * u₂) t (y * t * y�
     ∃ j ∈ C.I, j * (h * (y * t * y⁻¹) * h⁻¹) * j⁻¹ = h * (y * t * y⁻¹) * h⁻¹ ∧
       j * t * j⁻¹ = y * t * y⁻¹ := by
   obtain ⟨hhC, hxD, hcomm⟩ := hx
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   set τ := y * t * y⁻¹ with hτ
   set x := h * τ * h⁻¹ with hxdef
   set P := C.P with hP

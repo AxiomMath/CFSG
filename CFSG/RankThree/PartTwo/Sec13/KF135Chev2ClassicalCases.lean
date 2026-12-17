@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.LieType.SeitzGeneration.OuterQuotient
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelFinite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem isMulCommutative_sylow_projSp_two {n p : ℕ} (hn : 2 ≤ n) (hp : p.Pri
     IsMulCommutative (Q : Subgroup (projSp 2 (GaloisField 2 n))) := by
   have : Fact p.Prime := ⟨hp⟩
   have hd : p ∣ 2 ^ n + 1 := dvd_two_pow_add_one_iff.2 hx
-  have hne := CFSG.RankThree.PartTwo.Sec13.F135Last.two_pow_ne_of_two_le' hn
+  have hne := two_pow_ne_of_two_le hn
   have hX := CFSG.RankThree.PartTwo.Sec13.F135Last.stated_of_lieModel (MulEquiv.refl _)
     (CFSG.RankThree.PartTwo.Sec4.Census.lieModel_projSp (n := 2) (p := 2) (e := n)
       ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num)
@@ -153,7 +154,7 @@ theorem false_of_kF135Hyp_projSL_two {n : ℕ} (hn : 1 ≤ n) (e : S ≃* projSL
   rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
   · exact CFSG.RankThree.PartTwo.Sec13.F135Last.not_simple_projSL_two 2 (Or.inl rfl) h.simple
       h.nonab e
-  · have hne := CFSG.RankThree.PartTwo.Sec13.F135Last.two_pow_ne_of_two_le' hn2
+  · have hne := two_pow_ne_of_two_le hn2
     have hout : OutPChain p S := CFSG.RankThree.PartTwo.Sec13.F135Last.chain_psl e hp hp7
       (CFSG.RankThree.PartTwo.Sec4.Census.lieModel_projSL (n := 2) (p := 2) (e := n)
         ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2,
@@ -210,7 +211,7 @@ theorem false_of_kF135Hyp_projSU_three_of_not_e2 {n : ℕ} (hn : 1 ≤ n) (e : S
   have hp2 : p ≠ 2 := by omega
   rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
   · exact CFSG.RankThree.PartTwo.Sec13.F135Last.not_simple_projSU_three_two h.simple h.nonab e
-  have hne := CFSG.RankThree.PartTwo.Sec13.F135Last.two_pow_ne_of_two_le' hn2
+  have hne := two_pow_ne_of_two_le hn2
   have hout : OutPChain p S := CFSG.RankThree.PartTwo.Sec13.F135Last.chain_psu e hp hp7
     (CFSG.RankThree.PartTwo.Sec4.Census.lieModel_projSU (n := 3) (p := 2) (e := n)
       ⟨Nat.prime_two, by omega, le_refl 3, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num)
@@ -254,7 +255,7 @@ theorem false_of_kF135Hyp_projSp_two_of_not_e2 {n : ℕ} (hn : 1 ≤ n)
   · refine KF135Chev2Exc.false_of_two_le_localRank h ?_
     rw [CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e hp]
     exact two_le_localRank_projSp_two hn hp hp7 h1
-  have hne := CFSG.RankThree.PartTwo.Sec13.F135Last.two_pow_ne_of_two_le' hn2
+  have hne := two_pow_ne_of_two_le hn2
   have hout : OutPChain p S := CFSG.RankThree.PartTwo.Sec13.F135Last.chain_psp e hp hp7
     (CFSG.RankThree.PartTwo.Sec4.Census.lieModel_projSp (n := 2) (p := 2) (e := n)
       ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num)

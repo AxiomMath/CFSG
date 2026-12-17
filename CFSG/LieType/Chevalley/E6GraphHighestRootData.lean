@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
 public import CFSG.LieType.Chevalley.TwistPerfect
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -172,9 +173,6 @@ section Words
 
 variable {K : Type} [Field K]
 
-theorem neg_one_units_of_two (h2 : (2 : K) = 0) : (-1 : Kˣ) = 1 :=
-  Units.ext (by rw [Units.val_neg, Units.val_one]; linear_combination -h2)
-
 theorem weylElt_mul_canonicalRep_of_two
     {τ : Tag} (h2 : (2 : K) = 0) (i : Fin τ.rank)
     (w : WeylGroup τ) :
@@ -205,7 +203,7 @@ theorem wordElt_conj_pinnedX
     {β : Fin TwistTag.E6.tag.rank → ℤ} (hβ : IsRoot TwistTag.E6.tag β) (c : K) :
     wordElt K ω * pinnedX TwistTag.E6.tag K β c * (wordElt K ω)⁻¹ =
       pinnedX TwistTag.E6.tag K ((coxeterSystem TwistTag.E6.tag).wordProd ω • β) c := by
-  rw [wordElt_eq_canonicalRep h2, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hβ]
+  rw [wordElt_eq_canonicalRep h2, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hβ]
 
 theorem wordElt_mem_adjointGroup
     (ω : List (Fin TwistTag.E6.tag.rank)) :
@@ -243,23 +241,23 @@ end Words
 theorem fusionWord_smul_e6HighestRoot :
     (coxeterSystem TwistTag.E6.tag).wordProd fusionWord • e6HighestRoot =
       Pi.single (e6Idx 2) 1 + Pi.single (e6Idx 3) 1 + Pi.single (e6Idx 4) 1 := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem fusionWord_smul_sRoot :
     (coxeterSystem TwistTag.E6.tag).wordProd fusionWord • sRoot = Pi.single (e6Idx 3) 1 := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem upWord_smul_sRoot :
     (coxeterSystem TwistTag.E6.tag).wordProd upWord.reverse • sRoot = e6HighestRoot := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem downWord_smul_e6HighestRoot :
     (coxeterSystem TwistTag.E6.tag).wordProd downWord.reverse • e6HighestRoot =
       Pi.single (e6Idx 1) 1 := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem weylTwist_fusionWord :

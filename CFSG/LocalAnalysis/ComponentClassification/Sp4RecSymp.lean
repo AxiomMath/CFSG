@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecSympLift
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpWitness
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPGL
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -116,7 +118,7 @@ theorem false_of_split_factor [Finite K] [FiniteDimensional K V] (hodd : Odd (Na
     (hact₂ : ∀ (y : X) (w : W₂), (ι y).val w =
       ((((E y).2 : LinearMap.GeneralLinearGroup K W₂) : Module.End K W₂) w : W₂))
     {l : K} (hg : ∀ v ∈ W₁, g.val v = l • v) : False := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hW₂' : 2 ≤ finrank K W₂ :=
     CatalogueBSymplecticB.two_le_finrank_of_ne_bot hW₂ C₂ hC₂ hnd₂
   have hu₂ : ∀ J₁ J₂ : Subgroup (sesqUnitaryGroup C₂), IsPComponent 2 J₁ → IsPComponent 2 J₂ →
@@ -185,7 +187,7 @@ theorem herm_centralizer_pComponent_eq [Finite K] [FiniteDimensional K V]
     {L₁ L₂ : Subgroup (symplecticOperatorCentralizer B A)} (h₁ : IsPComponent 2 L₁)
     (h₂ : IsPComponent 2 L₂) : L₁ = L₂ := by
   let : Field (scalarSquareField (A : Module.End K V)) := hF.toField
-  have := finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
     evaluationModule_finite (A : Module.End K V)
   let sigma := RingEquiv.ofBijective bar (Function.Involutive.bijective hbarbar)
@@ -204,7 +206,7 @@ theorem herm_centralizer_pComponent_eq [Finite K] [FiniteDimensional K V]
     have hfix : bar x = x := DFunLike.congr_fun heq x
     rw [hfix] at hx
     simp only [zero_smul, zero_sub, one_smul, x] at hx
-    have h2 := two_ne_zero_of_odd_natCard hodd
+    have h2 := nb_two_ne_zero_of_odd_card hodd
     have hA : (2 : K) • (A : Module.End K V) = 0 := by
       rw [two_smul]
       nth_rewrite 2 [hx]

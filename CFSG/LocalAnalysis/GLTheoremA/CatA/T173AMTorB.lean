@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMDefs
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Omega1
 import CFSG.LieType.SeitzGeneration.UnitaryNonabNonPthAlgebra
 import TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 
 public section
 
@@ -14,24 +15,6 @@ open CFSG.LieType.SeitzGeneration
 open scoped commutatorElement MatrixGroups IsMulCommutative
 
 open Polynomial
-
-private theorem hasEnoughRootsOfUnity_of_dvd_card_sub_one {F : Type} [Field F] [Finite F]
-    {n : ℕ} [NeZero n] (hn : n ∣ Nat.card F - 1) : HasEnoughRootsOfUnity F n := by
-  set N := Nat.card F - 1 with hN
-  have hNu : Nat.card Fˣ = N := Nat.card_units F
-  have hNpos : 0 < N := by
-    have h1 : 1 < Nat.card F := Finite.one_lt_card
-    omega
-  have : NeZero N := ⟨by omega⟩
-  have htop : rootsOfUnity N F = ⊤ := by
-    ext x
-    simp only [mem_rootsOfUnity, Subgroup.mem_top, iff_true]
-    rw [← hNu]
-    exact pow_card_eq_one'
-  have hNcard : N ≤ Nat.card (rootsOfUnity N F) := by
-    rw [htop, Subgroup.card_top, hNu]
-  have : HasEnoughRootsOfUnity F N := HasEnoughRootsOfUnity.of_card_le hNcard
-  exact HasEnoughRootsOfUnity.of_dvd F hn
 
 private lemma mapsTo_eigenspace_of_comm {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     {f h : Module.End F V} (hc : Commute f h) (μ : F) :

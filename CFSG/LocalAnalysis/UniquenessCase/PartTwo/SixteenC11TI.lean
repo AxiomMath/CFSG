@@ -93,7 +93,7 @@ theorem s16c11_tiConj_of_stronglyEmbedded (D : Data G) {V₀ V : Subgroup G}
             calc V₀ = V₀ ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g'⁻¹ V₀ := heq.symm
               _ ≤ CFSG.CGT.Timmesfeld75.conjSubgroup g'⁻¹ V₀ := inf_le_right
           have hEq : conjSubgroup V₀ g' = V₀ :=
-            (Subgroup.eq_of_le_of_card_ge hle (E3.card_conjSubgroup V₀ g').le).symm
+            (Subgroup.eq_of_le_of_card_ge hle (S153E.card_conjSubgroup153 V₀ g').le).symm
           exact hg' (by rw [← hnorm]; exact conjSubgroup_eq_iff_mem_normalizer.1 hEq)
         have huV₀ : g' * w * g'⁻¹ ∈ V₀ := mem_conjSubgroup_iff.1 hwV₀
         have hu1 : g' * w * g'⁻¹ ≠ 1 := by

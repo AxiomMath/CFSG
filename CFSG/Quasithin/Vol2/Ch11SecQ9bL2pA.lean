@@ -15,15 +15,6 @@ variable {G : Type} [Group G] [Finite G] {T L I V₁ V₂ X K : Subgroup G}
 
 namespace C11P9B
 
-theorem inf_pCoreOf_le {H : Subgroup G} (hKH : K ≤ H) :
-    K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  exact (le_inf Subgroup.le_normalizer
-    (hKH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))).trans
-    Subgroup.inf_normalizer_le_normalizer_inf
-
 theorem orderOf_eq_three_of_mem_xOne (hC : CartanFacts) (hF : Facts12) (hN : NatFacts)
     (h1102 : Stmt11_0_2) (h : Hyp11 G T L I 2) (hV₁ : IsVi T L I 2 1 V₁)
     (hV₂ : IsVi T L I 2 2 V₂) (hX : IsCartanX T L X) {x : G} (hx : x ∈ xOne X (LOf L V₁))
@@ -93,9 +84,9 @@ theorem commutator_mem_of_L2p (hFb : Facts12b) (hC : CartanFacts) (hF : Facts12)
       map_mul, map_mul, map_mul, map_inv, map_inv, hk']
     group
   have hwH : x * k * x⁻¹ * k⁻¹ ∈ pCoreOf 2 H := by
-    rw [pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, hw, rfl⟩
-  exact inf_pCoreOf_le le_sup_left ⟨hwK, hwH⟩
+  exact U3.inf_pCoreOf_le_pCoreOf_of_le le_sup_left ⟨hwK, hwH⟩
 
 end C11P9B
 

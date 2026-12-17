@@ -37,7 +37,7 @@ theorem lemma14_7_47_l32Mod_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4
   ·
     have hTI : T ≤ Subgroup.normalizer (I : Set G) := by
       intro t' ht'
-      have hst := mem_stabSub_of_eq_orbSup_T hVT
+      have hst := mem_stabSub_of_eq_orbSup hVT
         (actH_mem_autIH_of_mem (I := I) hF hF.T_le_H ht')
       exact (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
         (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFSimRep
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Radical
 
 public section
 
@@ -14,17 +15,6 @@ open QuadraticMap
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem ff_aux_radical_restrict_polar {W : Submodule (ZMod 3) V} {x : W}
-    (hx : x ∈ (Q.restrict W).radical) (y : W) : polar Q (x : V) (y : V) = 0 := by
-  have hx1 : Q (x : V) = 0 := (QuadraticMap.mem_radical_iff'.mp hx).1
-  have hkey : Q ((x : V) + (y : V)) = Q (y : V) :=
-    (QuadraticMap.mem_radical_iff'.mp hx).2 y
-  rw [CFSG.RankThree.OrthogonalInvolutions.map_add_eq Q (x : V) (y : V), hx1,
-    zero_add] at hkey
-  have h : Q (y : V) + polar Q (x : V) (y : V) = Q (y : V) + 0 := by rw [hkey, add_zero]
-  exact add_left_cancel h
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ff_restrict_nondegenerate_single {u : V} (hu : Q u ≠ 0) :
@@ -50,10 +40,10 @@ theorem ff_restrict_nondegenerate_pair {u v : V} (hu : Q u ≠ 0) (hv : Q v ≠ 
   obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp x.2
   have hxu : polar Q u (x : V) = 0 := by
     rw [polar_comm]
-    exact ff_aux_radical_restrict_polar hx ⟨u, Submodule.subset_span (by simp)⟩
+    exact aux_radical_restrict_polar hx ⟨u, Submodule.subset_span (by simp)⟩
   have hxv : polar Q v (x : V) = 0 := by
     rw [polar_comm]
-    exact ff_aux_radical_restrict_polar hx ⟨v, Submodule.subset_span (by simp)⟩
+    exact aux_radical_restrict_polar hx ⟨v, Submodule.subset_span (by simp)⟩
   have ha : a = 0 := by
     have h : polar Q u (a • u + b • v) = 0 := by rw [hab]; exact hxu
     rw [polar_add_right, polar_smul_right, polar_smul_right, huv, smul_zero, add_zero,

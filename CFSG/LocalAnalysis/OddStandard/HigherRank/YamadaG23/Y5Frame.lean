@@ -39,7 +39,7 @@ private theorem y5_key {G : Type*} [Group G] {c d g z : G} (hz : z ^ 2 = 1) (hd 
     _ = (d * z)⁻¹ := by rw [h1]
     _ = d := hdz
 
-private theorem y5_z_comm_S {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
+public theorem y5_z_comm_S {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
     {x : G} (hx : x ∈ s.fr.S) : s.fr.z * x = x * s.fr.z := by
   have hcen : cen s.fr.S = s.fr.Z := hH.hLF.fact14.1.1
   have hz : s.fr.z ∈ Subgroup.centralizer (s.fr.S : Set G) := by
@@ -68,14 +68,6 @@ private theorem y5_a1_w {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e
       = (s.fr.a₁ * s.fr.b₁ * s.fr.a₁⁻¹) * (s.fr.a₁ * s.fr.b₂ * s.fr.a₁⁻¹) := by group
     _ = (s.fr.z * s.fr.b₁) * s.fr.b₂ := by rw [y5_a1_b1 hH, y5_a1_b2 hH]
     _ = s.fr.z * (s.fr.b₁ * s.fr.b₂) := by group
-
-private theorem y5_w_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    (s.fr.b₁ * s.fr.b₂) ^ 2 = 1 := by
-  have hsrel := s3_srel hH.hS hH.hZ s
-  have hc : Commute s.fr.b₁ s.fr.b₂ := commutatorElement_eq_one_iff_commute.mp hsrel.b1b2
-  calc (s.fr.b₁ * s.fr.b₂) ^ 2 = s.fr.b₁ ^ 2 * s.fr.b₂ ^ 2 := hc.mul_pow 2
-    _ = s.fr.z * s.fr.z := by rw [show s.fr.b₁ ^ 2 = s.fr.z from rfl, hsrel.b2_sq]
-    _ = 1 := by rw [← pow_two, hsrel.z_sq]
 
 private theorem y5_mem_cenB {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
     {v : G} (hv : v ∈ cen s.fr.B) :
@@ -176,7 +168,7 @@ private theorem y5_rel_h0 {s : Setting3 G L} {g : G}
   exact mul_inv_eq_one.mp hr'
 
 theorem y5a_mem_A (s : Setting3 G L) : y5a s ∈ s.fr.A :=
-  mul_mem (mul_mem (s3_a₁_mem_A s) (s3_b₁_mem_A s)) (s3_b₂_mem_A s)
+  mul_mem (mul_mem (s3_a₁_mem_A s) (b₁_mem_A s)) (s3_b₂_mem_A s)
 
 theorem y5a_mem_S (s : Setting3 G L) : y5a s ∈ s.fr.S :=
   s3_a₁b₁b₂_mem_S s
@@ -207,7 +199,7 @@ theorem y5a_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) : y5a s
           rw [h2, show s.fr.a₁ ^ 2 = s.fr.z from hsrel.a1_sq]
     _ = 1 := by
           have hww : (s.fr.b₁ * s.fr.b₂) * (s.fr.b₁ * s.fr.b₂) = 1 := by
-            rw [← pow_two]; exact y5_w_sq hH
+            rw [← pow_two]; exact f3_w0_sq hH
           have hre : (s.fr.z * (s.fr.b₁ * s.fr.b₂)) * (s.fr.b₁ * s.fr.b₂) * s.fr.z
               = s.fr.z * ((s.fr.b₁ * s.fr.b₂) * (s.fr.b₁ * s.fr.b₂)) * s.fr.z := by group
           have hzz : s.fr.z * s.fr.z = 1 := by rw [← pow_two, hsrel.z_sq]
@@ -222,7 +214,7 @@ theorem y5a_conj_z {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
 theorem y5a_conj_w {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     y5a s * (s.fr.b₁ * s.fr.b₂) * (y5a s)⁻¹ = s.fr.z * (s.fr.b₁ * s.fr.b₂) := by
   have hww : (s.fr.b₁ * s.fr.b₂) * (s.fr.b₁ * s.fr.b₂) = 1 := by
-    rw [← pow_two]; exact y5_w_sq hH
+    rw [← pow_two]; exact f3_w0_sq hH
   have hwinv : (s.fr.b₁ * s.fr.b₂)⁻¹ = s.fr.b₁ * s.fr.b₂ :=
     inv_eq_of_mul_eq_one_right hww
   calc y5a s * (s.fr.b₁ * s.fr.b₂) * (y5a s)⁻¹
@@ -314,7 +306,7 @@ theorem y5_comm_a_g {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {g
   have hc12b : s.fr.b₁ * s.fr.b₂ = s.fr.b₂ * s.fr.b₁ :=
     (commutatorElement_eq_one_iff_commute.mp hsrel.b1b2).eq
   have hww : (s.fr.b₁ * s.fr.b₂) * (s.fr.b₁ * s.fr.b₂) = 1 := by
-    rw [← pow_two]; exact y5_w_sq hH
+    rw [← pow_two]; exact f3_w0_sq hH
   have hwinv : (s.fr.b₁ * s.fr.b₂)⁻¹ = s.fr.b₁ * s.fr.b₂ :=
     inv_eq_of_mul_eq_one_right hww
   have ha2inv : s.fr.a₂⁻¹ = s.fr.a₂ * s.fr.z := by

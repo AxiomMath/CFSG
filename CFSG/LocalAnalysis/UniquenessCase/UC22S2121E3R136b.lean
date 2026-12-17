@@ -51,8 +51,8 @@ theorem uc22s2121e3_two_members_r847E3
     rcases eq_or_ne p 3 with rfl | hp3
     · obtain ⟨y, hyN, hy, hyc⟩ := uc22s2121e3_exists_elem_Sp hThin hS13 hpp hB h1
       exact (uc22s2121e3_false_p3 hThin hS13 hSig h78 hp hB hL hK hne ⟨n, hn, hX⟩ ⟨m, hm, hY⟩
-        y.2 hyN hy (hyc _ (PartTwo.s13_mem_compsP.mpr ⟨PartTwo.s13_barImage_isComponent hL, hpL⟩))
-        (hyc _ (PartTwo.s13_mem_compsP.mpr ⟨PartTwo.s13_barImage_isComponent hK, hpK⟩))).elim
+        y.2 hyN hy (hyc _ (PartTwo.s13_mem_compsP.mpr ⟨uc22p22l_barImage_isComponent hL, hpL⟩))
+        (hyc _ (PartTwo.s13_mem_compsP.mpr ⟨uc22p22l_barImage_isComponent hK, hpK⟩))).elim
     have hp5 := hpp.five_le_of_ne_two_of_ne_three hp2 hp3
     obtain ⟨hL2, hpn⟩ := uc22s2121e3_isL2_of_Sp_r847E3 hSE hThin hS S hS13 hSig h847T h847S hp hp5
       hB h1 hL hK hne hpL hpK hn hX hm hY
@@ -104,7 +104,7 @@ theorem uc22s2121e3_r136b_r847E3 (hSE : StronglyEmbeddedFive)
     intro J hJ
     rw [← hC] at hJ
     obtain ⟨hJc, hd⟩ := PartTwo.s13_mem_compsP.mp hJ
-    obtain ⟨L, hL, rfl⟩ := PartTwo.s13_exists_calC_of_component S.M hJc
+    obtain ⟨L, hL, rfl⟩ := uc22p21c_exists_calC_of_component S.M hJc
     exact ⟨L, hL, rfl, hd, PartTwo.s13_pRank_barImage hpp hp2 (PartTwo.s13_le_of_mem_calC hL)⟩
   obtain ⟨L, K, hL, hK, hne, hall, hpL, hpK, hK1, hsum'⟩ : ∃ L K : Subgroup G,
       L ∈ calC S.M ∧ K ∈ calC S.M ∧ barImage S.M L ≠ barImage S.M K ∧
@@ -135,7 +135,7 @@ theorem uc22s2121e3_r136b_r847E3 (hSE : StronglyEmbeddedFive)
         intro J hJc
         by_contra hJn
         obtain ⟨hJL, hJK⟩ := not_or.mp hJn
-        obtain ⟨X, hX, rfl⟩ := PartTwo.s13_exists_calC_of_component S.M hJc
+        obtain ⟨X, hX, rfl⟩ := uc22p21c_exists_calC_of_component S.M hJc
         exact uc22ine229_s13xo_false_p3 hThin hS13 h78 h82 hB hL hK hX h12 (Ne.symm hJL)
           (Ne.symm hJK) (hshape L hL) (hshape K hK) (hshape X hX)
       have hoL := PartTwo.s13_one_le_pRank_of_dvd _ hpp hpL

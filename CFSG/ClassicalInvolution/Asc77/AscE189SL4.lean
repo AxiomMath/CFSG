@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE189Sp4
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofPSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -203,7 +205,7 @@ theorem e189SL4_std (h2 : (2 : F) ≠ 0) {ζ a : SL(4, F)}
           = -(Matrix.diagonal ![(-1 : F), -1, 1, 1] * a *
               ((a⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F)) := by rw [hAD]; simp
         _ = -Matrix.diagonal ![(-1 : F), -1, 1, 1] := by
-            rw [Matrix.mul_assoc, coe_mul_coe_inv, Matrix.mul_one]
+            rw [Matrix.mul_assoc, sl_coe_mul_inv, Matrix.mul_one]
     rw [hconj, mem_longRootGroup, hβm]
     constructor
     · ext i j

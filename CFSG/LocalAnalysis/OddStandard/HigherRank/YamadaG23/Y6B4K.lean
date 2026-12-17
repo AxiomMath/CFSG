@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4K0
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4F3
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -100,7 +101,7 @@ theorem y6b_a_normalizes_V1 (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.
       rw [haf]
       exact Subgroup.mul_mem _ hfU (Subgroup.mem_zpowers u)
     rw [hV1]
-    exact mem_normalizer_zpowers_of_conj_mem hau
+    exact CFSG.mem_normalizer_zpowers hau
   · exfalso
     obtain ⟨k, hkF, hku, hkfpf⟩ := y6b_exists_k c hH hF
     have hku' : k * u * k⁻¹ = u := by simpa [hu_def] using hku

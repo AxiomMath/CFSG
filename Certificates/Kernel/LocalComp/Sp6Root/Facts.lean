@@ -20,8 +20,6 @@ open CFSG.KS.SporSch.CodesImg CFSG.KC.Child3 CFSG.KS.M11 CFSG.KS.MEnum CFSG.Even
 open CFSG.Certificates.Native CFSG.ComponentClassification.M12Cover CFSG.KS.Sp6Root
 open CFSG.KS.SporSch.ClsSpec CertificateChecks.KernelLC.Sp6J
 
-theorem h36 : (36 : Nat) < 2 ^ 32 := by norm_num
-
 theorem hgC2 : ∀ j < sp6CentGens2.length,
     imageList (sp6CentGens2.getD j 1) = (unpack 36 6 (C2Q.S j)).toList :=
   cent_img kG2
@@ -72,7 +70,7 @@ theorem o2 : sp6SylowP2 () ^ 3 = 1 := by
 
 theorem comm12 : Commute (sp6SylowP1 ()) (sp6SylowP2 ()) := by
   have h := commT_of_commK' img1 img2 ch1027001c
-  rw [commT_eq (rep_toTable h36 _) (rep_toTable h36 _)] at h
+  rw [commT_eq (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 _) (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 _)] at h
   have h' : sp6SylowP1 () * sp6SylowP2 () = sp6SylowP2 () * sp6SylowP1 () := of_decide_eq_true h
   exact h'
 
@@ -91,7 +89,7 @@ theorem perms_eq : sp6SylowPerms () =
 
 theorem pq (i j : Nat) : PRep 36 6 (pcomp 36 6 (mask 6) (powK 36 6 (mask 6) (pidn 36 6) P1K i)
     (powK 36 6 (mask 6) (pidn 36 6) P2K j)) (sp6SylowP1 () ^ i * sp6SylowP2 () ^ j) :=
-  prep_pcomp h36 (prep_powK kSz pr1 i).1 (prep_powK kSz pr2 j).1
+  prep_pcomp SectionRank.QTK.Insp443.Sp6.hn36 (prep_powK kSz pr1 i).1 (prep_powK kSz pr2 j).1
 
 theorem sylF : List.Forall₂ (fun Q q => PRep 36 6 Q q) SylQ (sp6SylowPerms ()) := by
   rw [beq_iff_eq.1 ch1027001syl, perms_eq, sylSpec]
@@ -122,7 +120,7 @@ theorem k1Test_eq {T : Table} {x : Equiv.Perm (Fin 36)} (hT : Rep 36 T x) :
       decide_eq_true_iff.symm)
   · congr 1
     funext g
-    exact commT_eq hT (rep_conjT (rep_toTable h36 g) (rep_toTable h36 g⁻¹) hT)
+    exact commT_eq hT (rep_conjT (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 g) (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 g⁻¹) hT)
 
 theorem hp : ∀ P x, PRep 36 6 P x → P >>> (36 * 6) = 0 →
     k1P 36 6 (mask 6) (pidn 36 6) SylQ P = qK1 x :=
@@ -137,7 +135,7 @@ theorem k1_eq : sp6K1Count () = enumFrom 36 6 (mask 6) (36 * 6) C2Q.LR C2Q.TR
     (prep_of_imageList one36) (by unfold One36; exact PF.pidn_shr (by norm_num) (by norm_num))
   simp only [Nat.zero_add] at hc
   rw [hc, sp6K1Count, countProducts_spec (P := fun x => qK1 x = true)
-    (fun T x hT => by rw [k1Test_eq hT]) (forall₂_levelTables h36 _) (rep_toTable h36 1), cq2_eq,
+    (fun T x hT => by rw [k1Test_eq hT]) (forall₂_levelTables SectionRank.QTK.Insp443.Sp6.hn36 _) (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 1), cq2_eq,
     finRange_levelTransversals chainC2 (by norm_num) (by decide)]
   simp only [Bool.decide_eq_true]
 
@@ -158,7 +156,7 @@ theorem listTables_rep : ∀ l < (listTables sp6Gens).size,
     simp [listTables]
   have e3 : sp6Gens.getD l 1 = sp6Gens[l] := by simp [List.getD_eq_getElem?_getD, hl']
   rw [e1, e2, e3]
-  exact ⟨rep_toTable h36 _, rep_toTable h36 _⟩
+  exact ⟨rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 _, rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 _⟩
 
 theorem genK_sp6 : genK (listTables sp6Gens) (fun l => sp6Gens.getD l 1) =
     Subgroup.closure ({sp6A, sp6B} : Set (Equiv.Perm (Fin 36))) := by
@@ -213,7 +211,7 @@ theorem no4 : ∀ z₁ ∈ CFSG.Sporadic.SmallOddCore.conjClass
     rw [List.getD_eq_getElem _ _ hk₂]
     exact List.getElem_mem hk₂
   have h := pairsK_spec 36 6 (mask 6) (pidn 36 6) S1 S1 ch1027001pairs _ m₁ _ m₂
-  have e := ordIs_eq (e := 4) kSz (prep_pcomp h36 p₁ p₂) (PF.pcomp_shr _ _ h36 (by norm_num))
+  have e := ordIs_eq (e := 4) kSz (prep_pcomp SectionRank.QTK.Insp443.Sp6.hn36 p₁ p₂) (PF.pcomp_shr _ _ SectionRank.QTK.Insp443.Sp6.hn36 (by norm_num))
     (by norm_num)
   rw [show (4 : Nat) - 1 = 3 from rfl, h] at e
   intro ho
@@ -236,7 +234,7 @@ theorem cl_facts {n : Nat} {gens gensInv : Array Table} {gg : Nat → Equiv.Perm
       z ∈ CFSG.Sporadic.SmallOddCore.conjClass (genK gens gg) y → cl.any (tblEq n S) = true := by
     intro S z hS hz
     obtain ⟨t, ht, hrt⟩ := h2 z hz
-    exact List.any_eq_true.2 ⟨t, ht, (CFSG.Sporadic.SmallOddCore.tblEq_iff_eq hS hrt).2 rfl⟩
+    exact List.any_eq_true.2 ⟨t, ht, (Tbl.tblEq_iff_eq hS hrt).2 rfl⟩
   refine ⟨hfind hT ⟨1, (genK gens gg).one_mem, by simp⟩, ?_, ?_⟩
   · refine List.all_eq_true.2 fun l hl => List.all_eq_true.2 fun T' hT' => ?_
     have hl' := List.mem_range.1 hl
@@ -261,10 +259,10 @@ theorem ord_conj_of {r g : Equiv.Perm (Fin 36)} {R W WI : Nat} (pR : PRep 36 6 R
     (h : ordIs 36 6 (mask 6) (pidn 36 6) (pcomp 36 6 (mask 6) R
       (pcomp 36 6 (mask 6) (pcomp 36 6 (mask 6) W R) WI)) (e - 1) = true) :
     ordTest 36 e (compT 36 (toTable r) (conjT 36 (toTable g) (toTable g⁻¹) (toTable r))) = true :=
-  (ordTest_iff perm_faithful (Rep.compT (rep_toTable h36 r)
-    (rep_conjT (rep_toTable h36 g) (rep_toTable h36 g⁻¹) (rep_toTable h36 r))) he).2
-    (ordIs_orderOf kSz (prep_pcomp h36 pR (prep_pcomp h36 (prep_pcomp h36 pW pR) pWI))
-      (PF.pcomp_shr _ _ h36 (by norm_num)) he h)
+  (ordTest_iff perm_faithful (Rep.compT (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 r)
+    (rep_conjT (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 g) (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 g⁻¹) (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 r))) he).2
+    (ordIs_orderOf kSz (prep_pcomp SectionRank.QTK.Insp443.Sp6.hn36 pR (prep_pcomp SectionRank.QTK.Insp443.Sp6.hn36 (prep_pcomp SectionRank.QTK.Insp443.Sp6.hn36 pW pR) pWI))
+      (PF.pcomp_shr _ _ SectionRank.QTK.Insp443.Sp6.hn36 (by norm_num)) he h)
 
 theorem hw : (lettersK 2 sp6Wit3 = true ∧ lettersK 2 sp6Wit4 = true) ∧
     (permOK 36 6 (mask 6) (36 * 6) W3K W3IK = true ∧
@@ -280,8 +278,8 @@ theorem pW4 : PRep 36 6 W4K (evalCodes sp6Gens sp6Wit4) :=
   prep_of_imageList (evalCodes_img kSz imgX pX one36 hw.1.2)
 
 theorem k2 : sp6K2Check () = true := by
-  obtain ⟨-, -, h1, h2⟩ := conjClosure_spec listTables_rep (rep_toTable h36 sp6Rep1) hcap
-  obtain ⟨a1, a2, a3⟩ := cl_facts listTables_rep (rep_toTable h36 sp6Rep1) h1 h2 no4
+  obtain ⟨-, -, h1, h2⟩ := conjClosure_spec listTables_rep (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 sp6Rep1) hcap
+  obtain ⟨a1, a2, a3⟩ := cl_facts listTables_rep (rep_toTable SectionRank.QTK.Insp443.Sp6.hn36 sp6Rep1) h1 h2 no4
   have o3 := ord_conj_of (prep_of_imageList (rep_img 2 (by norm_num))) pW3
     (prep_inv_of_permOK pW3 hw.2.1) (by norm_num) ch1027001o3
   have o4 := ord_conj_of (prep_of_imageList (rep_img 3 (by norm_num))) pW4

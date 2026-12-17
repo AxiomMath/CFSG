@@ -127,7 +127,7 @@ theorem closure_sq_M (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   · exact (closure_sq_F h i hne hbot).ge.trans
       (closure_mono fun _ ⟨y, hy, he⟩ => ⟨y, F_le_M h i hne hbot hy, he⟩)
 
-theorem K_le_T₂ (h : FCHyp L K n φ t) (k : Axis) : 𝐊[k] ≤ 𝐓₂[k] := (K_le_H h k).trans (H_le_T₂ h k)
+theorem K_le_T₂ (h : FCHyp L K n φ t) (k : Axis) : 𝐊[k] ≤ 𝐓₂[k] := (FullCenterWeyl.K_le_H h k).trans (H_le_T₂ h k)
 
 omit [Finite G] in
 theorem normalIn_of {X Tp J : Subgroup G} (hX : X ≤ Tp) (hN : Tp ≤ normalizer (X : Set G))

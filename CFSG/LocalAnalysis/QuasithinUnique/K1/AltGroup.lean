@@ -172,7 +172,7 @@ private theorem false_of_qlevel_core {H S U L : Subgroup G} (hD : StrongClosureC
     rintro _ ⟨a, ha, rfl⟩
     exact Subgroup.mem_map_of_mem π (hST a (hD.le_S (hUsub a ha)))
   have hVe : IsElemAbelian 2 V := by
-    have hU' : IsElemAbelian 2 (U.subgroupOf L) := isElemAbelian_subgroupOf hD.elem
+    have hU' : IsElemAbelian 2 (U.subgroupOf L) := Quasithin.F112RR.isElemAbelian_subgroupOf hD.elem
     refine ⟨IsMulCommutative.mk (Std.Commutative.mk fun a b => ?_), ?_⟩
     · obtain ⟨a', ha', haa⟩ := a.2
       obtain ⟨b', hb', hbb⟩ := b.2

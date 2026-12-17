@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscHypOmegaBasic
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2DatumTwin
 public import CFSG.ClassicalInvolution.Asc77.HypOmegaDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,37 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
-
-theorem four_le_natCard_galoisField (hq : 5 ≤ p ^ f) : 4 ≤ Nat.card (GaloisField p f) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  omega
-
-theorem natCard_conjSub (n : G) (K : Subgroup G) : Nat.card (conjSub n K) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj n).injective
-
-theorem mem_normalizer_of_conjSub_eq {K : Subgroup G} {n : G} (h : conjSub n K = K) :
-    n ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have := conj_mem_conjSub (n := n) hx
-    rwa [h] at this
-  · intro hx
-    rw [← h, mem_conjSub_iff] at hx
-    simpa [mul_assoc] using hx
-
-theorem isPGroup_zpowers_conj [Finite G] {v : G} (hv : IsPGroup 2 (Subgroup.zpowers v)) (a : G) :
-    IsPGroup 2 (Subgroup.zpowers (a * v * a⁻¹)) := by
-  obtain ⟨n, hn⟩ := hv.exists_card_eq
-  refine IsPGroup.of_card (n := n) ?_
-  have hord : orderOf (a * v * a⁻¹) = orderOf v := by
-    simpa [MulAut.conj_apply] using
-      orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective v
-  rw [Nat.card_zpowers, hord, ← Nat.card_zpowers, hn]
 
 theorem conjSub_mem_omegaAt (K₀ : Subgroup G) (z₀ g : G) :
     conjSub g K₀ ∈ omegaAt K₀ z₀ (g * z₀ * g⁻¹) :=
@@ -57,8 +28,8 @@ omit [Finite G] in
 theorem isQuasisimple_oddQuot (hq : 5 ≤ p ^ f) (h : IsClassicalMember p f K₀ z₀) :
     CFSG.Open.IsQuasisimple (K₀ ⧸ classicalInvolutionOddCore K₀) := by
   obtain ⟨e⟩ := h.nonempty_equiv
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
-    (isQuasisimple_specialLinearGroup_two (four_le_natCard_galoisField hq))
+  exact Open.IsQuasisimple.of_mulEquiv e
+    (isQuasisimple_specialLinearGroup_two (CFSG.four_le_natCard_galoisField hq))
 
 theorem twins_of_conjSub (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K₀ z₀) {a b : G}
     (hab : a * z₀ * a⁻¹ = b * z₀ * b⁻¹) (hne : conjSub a K₀ ≠ conjSub b K₀) :
@@ -96,9 +67,9 @@ theorem omega4_of_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassic
     obtain ⟨-, hKJ, hcomm⟩ := twins_of_conjSub hq h₀ (ha.symm.trans hb) hne
     refine ⟨?_, fun _ => hcomm⟩
     obtain ⟨e⟩ := hKa.nonempty_equiv
-    have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+    have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
     exact padicValNat_card_inf_le_one hKa.perfect hKJ hne
-      (by rw [natCard_conjSub, natCard_conjSub]) hodd (four_le_natCard_galoisField hq) e
+      (by rw [NDB.NDBG.card_conjSub, NDB.NDBG.card_conjSub]) hodd (CFSG.four_le_natCard_galoisField hq) e
   · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h2]
     exact ⟨Nat.zero_le _, fun h => absurd h (by norm_num)⟩
 
@@ -144,7 +115,7 @@ theorem centralizer_le_normalizer_of_mem (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     Subgroup.centralizer ({k} : Set G) ≤ Subgroup.normalizer (K : Set G) := by
   intro c hc
   rw [Subgroup.mem_centralizer_singleton_iff] at hc
-  apply mem_normalizer_of_conjSub_eq
+  apply ih8_mem_normalizer_of_conjSub_eq
   have hcK : conjSub c K ∈ CoreAssembly.conjClass K₀ := by
     obtain ⟨a, rfl⟩ := CoreAssembly.single_class K₀ K hK
     exact ⟨c * a, conjSub_mul c a K₀⟩
@@ -164,7 +135,7 @@ theorem centralizer_le_normalizer_of_not_hasTwin {K : Subgroup G} {z : G}
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (K : Set G) := by
   intro c hc
   rw [Subgroup.mem_centralizer_singleton_iff] at hc
-  apply mem_normalizer_of_conjSub_eq
+  apply ih8_mem_normalizer_of_conjSub_eq
   by_contra hne
   apply h
   refine ⟨conjSub c K, ⟨c, rfl⟩, hne, ?_⟩
@@ -230,3 +201,21 @@ theorem omega5_of_omega5At (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassica
 end Transport
 
 end CFSG.ClassicalInvolution.Asc77.AscHypOmega
+
+end
+
+namespace CFSG.ClassicalInvolution.A7Core
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {F : Type} [Group F] [Finite F]
+
+omit [Finite F] in
+public theorem conjSub_inv_ne {K : Subgroup F} {v : F} (hv : v ∉ Subgroup.normalizer (K : Set F)) :
+    conjSub v⁻¹ K ≠ K := fun h =>
+  hv (by
+    have := (Subgroup.normalizer (K : Set F)).inv_mem (Asc77.ih8_mem_normalizer_of_conjSub_eq h)
+    simpa using this)
+
+end CFSG.ClassicalInvolution.A7Core

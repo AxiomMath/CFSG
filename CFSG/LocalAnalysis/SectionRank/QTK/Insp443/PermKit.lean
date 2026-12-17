@@ -23,7 +23,7 @@ open scoped Classical in
   else 1
 
 theorem rep_tabPerm {T R : Table} (h : tabOK n T R = true) : Rep n T (tabPerm n T) := by
-  have h' := allIn_eq_true.1 h
+  have h' := KS.PK.mth_allIn_iff.1 h
   have hc : (∀ i < n, ap T i < n) ∧ ∀ i < n, ∀ j < n, ap T i = ap T j → i = j := by
     refine ⟨fun i hi => ?_, fun i hi j hj hij => ?_⟩
     · have h1 := h' i (Nat.zero_le _) hi
@@ -39,7 +39,7 @@ theorem rep_tabPerm {T R : Table} (h : tabOK n T R = true) : Rep n T (tabPerm n 
 
 theorem commT2_iff {S T : Table} {g h : Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
     commT2 n S T = true ↔ g * h = h * g :=
-  tblEq_iff_eq (Rep.compT hS hT) (Rep.compT hT hS)
+  KS.Tbl.tblEq_iff_eq (Rep.compT hS hT) (Rep.compT hT hS)
 
 theorem commAllT_iff {k : ℕ} {v : Fin k → Perm (Fin n)} {bs : List Table}
     (hbs : List.Forall₂ (Rep n) bs (List.ofFn v)) {T : Table} {g : Perm (Fin n)}
@@ -59,7 +59,7 @@ theorem inSpanT_iff (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Perm (Fin n)} {bs
     (hbs : List.Forall₂ (Rep n) bs (List.ofFn v)) {T : Table} {g : Perm (Fin n)}
     (hT : Rep n T g) : inSpanT n bs T = true ↔ ∃ c, eElt v c = g :=
   mem_spanTabs_iff hn hbs (f := fun u => tblEq n u T) (P := fun u => u = g)
-    fun _ _ hU => tblEq_iff_eq hU hT
+    fun _ _ hU => KS.Tbl.tblEq_iff_eq hU hT
 
 theorem inSpanT_iff_mem (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Perm (Fin n)} (hb : EBasis v)
     {bs : List Table} (hbs : List.Forall₂ (Rep n) bs (List.ofFn v)) {T : Table}
@@ -130,7 +130,7 @@ theorem mem_of_count_tblEq {T : Table} {g : Perm (Fin n)} (hT : Rep n T g)
     g ∈ Q.originalSubgroup := by
   classical
   obtain ⟨x, hx⟩ := exists_of_countProducts_ne_zero hn Q hQ (P := fun x => x = g)
-    (fun _ _ hS => tblEq_iff_eq hS hT) h
+    (fun _ _ hS => KS.Tbl.tblEq_iff_eq hS hT) h
   rw [← hx]
   exact x.2
 

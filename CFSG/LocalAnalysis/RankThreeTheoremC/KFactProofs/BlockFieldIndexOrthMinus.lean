@@ -151,7 +151,7 @@ theorem orthMinus_blockOK_orthLeviBlock (hirr : ∀ s : K, s ^ 2 + b * s + c ≠
     change CFSG.Open.IsQuasisimple ↥(Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →* _).range at hq
     have hm := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K)
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K)
         (d l.succ - d l.castSucc)).symm hq)
     exact blockOK_gl_sl _ hm
   · exact orthMinus_blockOK_orthResDer hirr _ hq

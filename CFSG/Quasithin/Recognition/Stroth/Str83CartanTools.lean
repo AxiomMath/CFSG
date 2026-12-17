@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanF13Bender
 public import CFSG.Quasithin.Background.RonanF13Hall
 public import CFSG.Quasithin.Recognition.St84.SetupOf
 public import CFSG.Quasithin.Vol2.Ch11SecSXK3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem card_isCyclic_of_hallTwoPrime {G : Type} [Group G]
     rw [hπ, MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
     have hxO : ((x : ↥L) : G) ∈ pCoreOf 2 L := by
-      rw [CFSG.Quasithin.Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨(x : ↥L), hx, rfl⟩
     have hbot : pCoreOf 2 L ⊓ D = ⊥ :=
       RonanF13.inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hD.2.1

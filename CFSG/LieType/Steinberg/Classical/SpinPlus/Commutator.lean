@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.Classical.SpinPlus.Basic
 public import CFSG.LieType.Steinberg.Classical.OrthogonalRoots
 public import CFSG.LieType.Steinberg.Classical.SpinFrame.Commutator
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -26,18 +27,13 @@ theorem commC_natAbs_mem (α : Fin n → ℤ) (_ : α ∈ (Φ n K hn).roots) (β
   rw [commC_natAbs]
   exact Or.inl rfl
 
-private theorem list_eq_singleton {l : List (ℕ × ℕ)} (hl : l.Nodup)
-    (h : ∀ p, p ∈ l ↔ p = (1, 1)) : l = [(1, 1)] :=
-  List.perm_singleton.1 ((List.perm_ext_iff_of_nodup hl (List.nodup_singleton _)).2
-    fun p => by rw [h, List.mem_singleton])
-
 theorem commOrder_list_eq (O : CommOrder (Φ n K hn)) {α β : Fin n → ℤ}
     (hα : α ∈ (Φ n K hn).roots) (hβ : β ∈ (Φ n K hn).roots) (hαβ : α + β ≠ 0) :
     (α + β ∈ (Φ n K hn).roots → O.list α β = [(1, 1)]) ∧
       (α + β ∉ (Φ n K hn).roots → O.list α β = []) := by
   have hmem := fun p => (O.mem_iff α hα β hβ hαβ p).trans
     (Orthogonal.mem_expPairs_D (by omega) (Φ_roots hn) hα hβ hαβ p)
-  refine ⟨fun hr => list_eq_singleton (O.nodup α β) fun p => (hmem p).trans (and_iff_left hr),
+  refine ⟨fun hr => list_eq_singleton' (O.nodup α β) fun p => (hmem p).trans (and_iff_left hr),
     fun hr => List.eq_nil_iff_forall_not_mem.2 fun p hp => hr ((hmem p).1 hp).2⟩
 
 theorem commutatorFormula (O : CommOrder (Φ n K hn)) : CommutatorFormula (x n K hn) O commC := by
@@ -73,3 +69,19 @@ theorem cast_eq_commC {O : CommOrder (Φ n K hn)} {C : (Fin n → ℤ) → (Fin 
   exact ((isParametrization hn) _ hr).2.2 (h1.symm.trans h2)
 
 end CFSG.LieType.Steinberg.SpinPlus
+
+end
+
+namespace CFSG.SeitzReduction.OmegaPilot
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem intCast_commC_eq_one (α β : Fin 4 → ℤ) (p : ℕ × ℕ) :
+    ((SpinPlus.commC α β p : ℤ) : F) = 1 := by
+  rcases Int.natAbs_eq_iff.1 (SpinPlus.commC_natAbs α β p) with h | h <;> rw [h]
+  · simp
+  · simp [CharTwo.neg_eq]
+
+end CFSG.SeitzReduction.OmegaPilot

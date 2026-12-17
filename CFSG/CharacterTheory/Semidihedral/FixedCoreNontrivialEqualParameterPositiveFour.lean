@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterPositiveInputs
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterPositiveGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem le_normalizer_map_conj {τ : G} (hτt : τ * t * τ⁻¹ = s₀) (hτs :
   have hu := hVX (conj_mem_V hτt hτs hv)
   have e : τ⁻¹ * (τ * v * τ⁻¹) * τ⁻¹⁻¹ = v := by group
   rw [← e]
-  exact conj_mem_normalizer_map τ⁻¹ hu
+  exact mag568_conj_mem_normalizer_map τ⁻¹ hu
 
 omit [Finite G] in
 theorem inf_centralizer_eq_bot_of_conj {τ : G} (hτt : τ * t * τ⁻¹ = s₀)
@@ -137,7 +138,7 @@ theorem not_le_normalizer_of_isKleinFour (hI : PositiveInputs G t s₀ d J p f)
       Subgroup.normalizer ((P.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
     rw [← hg]
     rintro _ ⟨x, hx, rfl⟩
-    exact conj_mem_normalizer_map g (hTP hx)
+    exact mag568_conj_mem_normalizer_map g (hTP hx)
   have hbot := hI.eq_bot_of_V_le_normalizer h he (hP.map _) hVP
   exact hP1 ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective).mp hbot)
 

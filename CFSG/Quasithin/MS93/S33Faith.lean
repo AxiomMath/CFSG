@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S33Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
       simp only [commutatorElement_def]
       group
     have hc := (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_centralizer (h.le_normalizer) ha) _).mp (hbu u hu)
+      (le_normalizer_centralizer_of_le_normalizer (h.le_normalizer) ha) _).mp (hbu u hu)
     rw [e]
     exact mul_mem (hau u hu) hc
   one_mem' := ⟨one_mem _, fun u _ => by
@@ -33,7 +34,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
       simp only [commutatorElement_def]
       group
     have hc := (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_centralizer (h.le_normalizer) (inv_mem ha)) _).mp (inv_mem (hau u hu))
+      (le_normalizer_centralizer_of_le_normalizer (h.le_normalizer) (inv_mem ha)) _).mp (inv_mem (hau u hu))
     rw [e]
     simpa [mul_assoc] using hc
 
@@ -57,7 +58,7 @@ theorem le_normalizer_actTriv (h : PUHyp M T L) :
       group
     rw [e]
     exact (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_centralizer (h.le_normalizer) hg) _).mp (hmu _ hu')
+      (le_normalizer_centralizer_of_le_normalizer (h.le_normalizer) hg) _).mp (hmu _ hu')
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro m

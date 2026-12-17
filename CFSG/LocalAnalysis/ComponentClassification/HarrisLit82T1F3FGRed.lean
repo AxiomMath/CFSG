@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1RowAltReduce
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
 
 public noncomputable section
 
@@ -25,17 +27,17 @@ theorem PerfType3.isSimpleChevalleyOver {L : Type} [Group L] [Finite L] (h : Per
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv L
   rcases h with ⟨f, hf, h⟩ | ⟨τ, n, hm⟩
   · rcases h with ⟨-, -, hm⟩ | ⟨-, -, hm⟩ | ⟨-, -, hm⟩ | ⟨-, -, hm⟩ | ⟨hev, hsl⟩
-    · exact ⟨_, _, _, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm⟩
-    · exact ⟨_, _, _, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm⟩
-    · exact ⟨_, _, _, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm⟩
-    · exact ⟨_, _, _, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm⟩
+    · exact ⟨_, _, _, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
+    · exact ⟨_, _, _, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
+    · exact ⟨_, _, _, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
+    · exact ⟨_, _, _, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
     · have hf2 : 2 ≤ f := by
         obtain ⟨k, hk⟩ := hev
         omega
       have h5 : 5 ≤ 3 ^ f :=
         le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num : 1 ≤ 3) hf2)
       obtain ⟨-, -, hQm, -⟩ := Lemma47.sl2_facts Nat.prime_three (by norm_num) hf h5 hsl
-      exact ⟨_, _, _, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hQm⟩
+      exact ⟨_, _, _, Blueprint.LieModel.of_mulEquiv eZ.symm hQm⟩
   · exact ⟨τ, n, 1, hm⟩
 
 theorem PerfType3.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
@@ -44,7 +46,7 @@ theorem PerfType3.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
   · exact .inl (inductionTypeField_of_bar_equiv
       (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)) h)
   · obtain ⟨eZ⟩ := FooteLit.nonempty_quotient_fusionZStar_equiv e
-    exact .inr ⟨τ, n, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
+    exact .inr ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ hm⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -61,7 +63,7 @@ theorem chevalleyOver_of_central3 (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResi
   set ρ := QuotientGroup.mk' (pPrimeCore 2 G) with hρ
   have htt : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   have hz2 : orderOf (ρ z) = 2 :=
-    UnbalancedLayer.orderOf_mk_eq_two (odd_card_pPrimeCore_two G) hz
+    UnbalancedLayer.orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card G) hz
   have hcen := (tildeHom_eq_one_iff z).mp hc
   have hsub := isSubnormal_map_bar htt hLC hLs hcen
   obtain ⟨e₁⟩ := nonempty_bar_equiv htop
@@ -74,7 +76,7 @@ theorem chevalleyOver_of_central3 (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResi
     rw [mem_bot] at h1
     rw [h1, orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hGq hsub with hL1 | hL1
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hGq hsub with hL1 | hL1
   ·
     have hsurj : ∀ {H : Subgroup G}, H.map ρ = ⊤ → Function.Surjective (ρ.comp H.subtype) := by
       intro H hH g
@@ -85,7 +87,7 @@ theorem chevalleyOver_of_central3 (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResi
     obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥Y
     obtain ⟨τ, n, f, hm⟩ := hch
     exact .inl ⟨hY.2, τ, n, f,
-      GSThmB.OddQuot.lieModel_of_equiv ((eLG.trans eYG.symm).trans eZ) hm⟩
+      Blueprint.LieModel.of_mulEquiv ((eLG.trans eYG.symm).trans eZ) hm⟩
   ·
     exfalso
     have : Group.IsPerfect ↥L := hLq.1
@@ -139,7 +141,7 @@ theorem chevalleyOver_of_top3 {C : (S : Type) → [Group S] → Prop}
       h ▸ mem_top _
     have h1 := Subgroup.orderOf_dvd_natCard _ hmem
     rw [Subgroup.orderOf_mk, ht2] at h1
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two _)) (even_iff_two_dvd.mpr h1)
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card _)) (even_iff_two_dvd.mpr h1)
   obtain ⟨hJq, ⟨eLJ⟩⟩ := Q81.isTwoQuasisimple_of_surjective hLq
     ((tildeHom G).subgroupMap L) (MonoidHom.subgroupMap_surjective _ _) hJO
   exact hcore (Gb ⧸ center Gb) hnonab hC₀ t ht2 (L.map (tildeHom G)) hJC hJs htJ hJq ↥L hT
@@ -158,7 +160,7 @@ theorem chevalleyOver_of_corePerfect3 {C : (S : Type) → [Group S] → Prop}
   have hLY : L ≤ Y := le_oPrimeResidual_of_isPerfect hLq.1
   have hzY : z ∈ Y := hLY hzL
   have hJ : IsTwoComponentIn L (Y ⊓ centralizer {z}) :=
-    ⟨le_inf hLY hLC, L219.isSubnormal_subgroupOf_of_le inf_le_right hLs, hLq⟩
+    ⟨le_inf hLY hLC, subgroupOf_isSubnormal_of_le inf_le_right hLs, hLq⟩
   have hJ' := isTwoComponentIn_subgroupOf_inf hzY hJ
   have htopY : GH74.GLS.oPrimeResidual 2 ↥Y = ⊤ := T23.oPrimeResidual_two_eq_top hY.1
   let e : ↥(GH74.GLS.oPrimeResidual 2 ↥Y) ≃* ↥Y :=

@@ -187,3 +187,47 @@ termination_by j => j
 decreasing_by assumption
 
 end CFSG.Sporadic.RuSchreier
+
+end
+
+namespace CertificateChecks.KernelSporSch.RuJ
+open CFSG.Sporadic.RuSchreier
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSporSch.RuEnd.field_get3 {j : Nat} (hj : j < 18) : (ruField4060 3)[j]! = ruArr4060 (15 + j) := by
+  rw [ruField4060, getElem!_pos _ j (by simpa [ruLines4060] using hj), Array.getElem_ofFn]
+  rfl
+
+end CertificateChecks.KernelSporSch.RuJ
+
+namespace CertificateChecks.KernelSporSch.RuL
+open CFSG.Sporadic.RuSchreier
+
+public theorem _root_.CertificateChecks.KernelSporSch.RuEnd.field_get5 {j : Nat} (hj : j < 6) : (ruField4060 5)[j]! = ruArr4060 (39 + j) := by
+  rw [ruField4060, getElem!_pos _ j (by simpa [ruLines4060] using hj), Array.getElem_ofFn]
+  rfl
+
+end CertificateChecks.KernelSporSch.RuL
+
+namespace CFSG.EvenSporadicStandard.Induction.TMemRu
+open CFSG.Sporadic.RuSchreier
+
+public theorem tmA1_mem : ruA1 ∈ ruP := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
+
+end CFSG.EvenSporadicStandard.Induction.TMemRu
+
+namespace CFSG.EvenSporadicStandard.Induction.TMemRu
+open CFSG.Sporadic.RuSchreier
+
+public theorem tmA0_mem : ruA0 ∈ ruP := Subgroup.subset_closure (Set.mem_insert _ _)
+
+end CFSG.EvenSporadicStandard.Induction.TMemRu
+
+namespace CertificateChecks.KernelRuFive
+open CFSG.Sporadic.RuSchreier
+set_option maxRecDepth 400000
+
+public theorem hmul : ∀ a ∈ ruP, ∀ b ∈ ruP, (a * b ∈ ruP ↔ (a ∈ ruP ↔ b ∈ ruP)) :=
+  fun _ ha _ hb => iff_of_true (ruP.mul_mem ha hb) (iff_of_true ha hb)
+
+end CertificateChecks.KernelRuFive

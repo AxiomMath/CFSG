@@ -1,7 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylD8Check
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylFrame
+import CFSG.Mathlib.Data.Fin.Basic
+import Certificates.Kernel.LocalComp.Weyl3189
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylD8Data
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -25,7 +28,7 @@ structure DFacts : Prop where
     reflArrs[4 * dPairs.idxOf p + 1]! = true
 
 theorem d_facts : DFacts := by
-  have h := d_check
+  have h := CertificateChecks.KernelLC.W3189.cert3189
   rw [dCheck, dCheckWith] at h
   obtain ⟨h, hG⟩ := Bool.and_eq_true_iff.1 h
   obtain ⟨h, hF⟩ := Bool.and_eq_true_iff.1 h
@@ -64,12 +67,6 @@ theorem permVecL_getD (σ : Equiv.Perm (Fin 8)) (x : List ℤ) {k : ℕ} (hk : k
   rw [List.getD_eq_getElem _ _ (by rw [permVecL_length]; exact hk)]
   simp [permVecL]
 
-theorem list_ext_getD {x y : List ℤ} (hx : x.length = 8) (hy : y.length = 8)
-    (h : ∀ k < 8, x.getD k 0 = y.getD k 0) : x = y := by
-  refine List.ext_getElem (by rw [hx, hy]) fun k h1 h2 => ?_
-  have := h k (by rw [← hx]; exact h1)
-  rwa [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2] at this
-
 theorem permVecL_permVecL (σ τ : Equiv.Perm (Fin 8)) {x : List ℤ} :
     permVecL σ (permVecL τ x) = permVecL (σ * τ) x := by
   refine list_ext_getD (permVecL_length _ _) (permVecL_length _ _) fun k hk => ?_
@@ -102,15 +99,12 @@ theorem length_of_mem_rootList {x : List ℤ} (hx : x ∈ rootList) : x.length =
 
 theorem mem_dPairs : ∀ {i j : Fin 8}, i < j → ((i : ℕ), (j : ℕ)) ∈ dPairs := by decide
 
-theorem fin_ofNat_val (i : Fin 8) : Fin.ofNat 8 (i : ℕ) = i := by
-  fin_cases i <;> rfl
-
 theorem swap_perm_root (a b : Fin 8) {x : List ℤ} (hx : x ∈ rootList) :
     permVecL (Equiv.swap a b) x ∈ rootList := by
   have key : ∀ {i j : Fin 8}, i < j → permVecL (Equiv.swap i j) x ∈ rootList := by
     intro i j h
     have := d_facts.perm _ (mem_dPairs h) (rootIdx x) (rootIdx_lt hx)
-    rw [fin_ofNat_val, fin_ofNat_val, rootVec_rootIdx hx] at this
+    rw [ofNat_val, ofNat_val, rootVec_rootIdx hx] at this
     exact mem_of_rootIdx_lt this
   rcases lt_trichotomy a b with h | rfl | h
   · exact key h
@@ -181,7 +175,7 @@ theorem dPairs_idxOf_lt {i j : Fin 8} (h : i < j) :
 theorem permMat_swap_lt {i j : Fin 8} (h : i < j) :
     permMat (Equiv.swap i j) = refl (4 * dPairs.idxOf ((i : ℕ), (j : ℕ)) + 1) := by
   have he := d_facts.permRefl _ (mem_dPairs h)
-  rw [fin_ofNat_val, fin_ofNat_val, reflArrs_get (dPairs_idxOf_lt h)] at he
+  rw [ofNat_val, ofNat_val, reflArrs_get (dPairs_idxOf_lt h)] at he
   exact eq_of_eqA (rep_permArr _) (rep_refl (dPairs_idxOf_lt h)) he
 
 theorem exists_permMat_swap (a b : Fin 8) (hab : a ≠ b) :
@@ -223,7 +217,7 @@ theorem permMat_swap_conj {i j : Fin 8} (h : i < j) {v : FrameVec} (hv : v ∈ e
   have hlt := dPairs_idxOf_lt h
   have hc := d_facts.conj _ (mem_dPairs h) (frameEncode v) (frameEncode_lt v)
     (by simpa using framePop_even hv)
-  rw [fin_ofNat_val, fin_ofNat_val, reflArrs_get hlt, signArrs_encode, signArrs_permMask] at hc
+  rw [ofNat_val, ofNat_val, reflArrs_get hlt, signArrs_encode, signArrs_permMask] at hc
   rw [permMat_swap_lt h, refl_inv hlt]
   exact eq_of_eqA (rep_compA (rep_compA (rep_refl hlt) (rep_signArr hv)) (rep_refl hlt))
     (rep_signArr (permVec_mem_evenSub _ hv)) hc

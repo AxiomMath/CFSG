@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,47 +81,6 @@ theorem exists_two_ne_one {T : Subgroup G} (hT : 3 ≤ Nat.card T) :
   exact ⟨a, a.2, b, b.2, fun h => ha.1 (Subtype.ext h), fun h => hb.1 (Subtype.ext h),
     fun h => hab (Subtype.ext h)⟩
 
-theorem inf_center_ne_bot_of_le [Finite G] {T U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T)
-    (hUn : T ≤ normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ centralizer (T : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  obtain ⟨hyU, hyZ⟩ := mem_inf.1 hy
-  refine ne_bot_iff_exists_ne_one.mpr ⟨⟨y, mem_inf.2 ⟨mem_subgroupOf.1 hyU,
-    mem_inf.2 ⟨y.2, mem_centralizer_iff.2 fun t ht => ?_⟩⟩⟩, fun h => hy1 ?_⟩
-  · exact congrArg Subtype.val (mem_center_iff.1 hyZ ⟨t, ht⟩)
-  · have h' : (y : G) = 1 := congrArg Subtype.val h
-    have h'' : y = 1 := Subtype.ext h'
-    exact Subtype.ext h''
-
-theorem mem_normalizer_inf_centralizer {Q : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (Q : Set G)) :
-    g ∈ normalizer ((Q ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxQ, hxC⟩
-    refine ⟨(mem_normalizer_iff.1 hg x).1 hxQ, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ Q := (mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-    have := mem_centralizer_iff.1 hxC _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g⁻¹⁻¹) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g⁻¹⁻¹)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * y := by group
-  · rintro ⟨hxQ, hxC⟩
-    refine ⟨(mem_normalizer_iff.1 hg x).2 hxQ, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hy' : g * y * g⁻¹ ∈ Q := (mem_normalizer_iff.1 hg y).1 hy
-    have := mem_centralizer_iff.1 hxC _ hy'
-    calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [this]
-      _ = x * y := by group
-
 theorem exists_center_commute [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥)
     {w : G} (hw : IsPGroup 2 (zpowers w)) (hwQ : w ∈ normalizer (Q : Set G)) :
     ∃ z ∈ Q, z ≠ 1 ∧ z ∈ centralizer (Q : Set G) ∧ z * w = w * z := by
@@ -128,16 +89,16 @@ theorem exists_center_commute [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (h
   set P : Subgroup G := zpowers w ⊔ Q with hP
   have hPp : IsPGroup 2 P := hw.to_sup_of_normal_right' hQ (zpowers_le.mpr hwQ)
   have hZne : Z ≠ ⊥ := by
-    have h := inf_center_ne_bot_of_le hQ le_rfl le_normalizer hQ1
+    have h := inf_center_ne_bot' hQ le_rfl le_normalizer hQ1
     rwa [inf_eq_right.mpr inf_le_left] at h
   have hZP : Z ≤ P := inf_le_left.trans le_sup_right
   have hPN : P ≤ normalizer (Z : Set G) :=
-    sup_le (zpowers_le.mpr (mem_normalizer_inf_centralizer hwQ))
-      (fun q hq => mem_normalizer_inf_centralizer (le_normalizer hq))
-  obtain ⟨⟨z, hz⟩, hz1⟩ := ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot_of_le hPp hZP hPN hZne)
+    sup_le (zpowers_le.mpr (mem_normalizer_center hwQ))
+      (fun q hq => mem_normalizer_center (le_normalizer hq))
+  obtain ⟨⟨z, hz⟩, hz1⟩ := ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot' hPp hZP hPN hZne)
   obtain ⟨⟨hzQ, hzC⟩, -, hzP⟩ := mem_inf.mp hz
   refine ⟨z, hzQ, fun h => hz1 (Subtype.ext h), hzC, ?_⟩
-  exact (mem_centralizer_iff.mp hzP w (mem_sup_left (mem_zpowers w))).symm
+  exact (mem_centralizer_iff.mp hzP w (Subgroup.mem_sup_left (mem_zpowers w))).symm
 
 theorem exists_ne_one_mem_of_centralizers_le [Finite G] {Q W : Subgroup G} (hQ : IsPGroup 2 Q)
     {r : G} (hr : r ∈ Q) (hr2 : r ^ 2 ≠ 1) (hW4 : Nat.card W = 4) (hWe : IsElemAbelian 2 W)

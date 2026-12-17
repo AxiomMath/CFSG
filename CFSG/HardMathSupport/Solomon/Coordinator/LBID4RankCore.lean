@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankNonsplit
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankRed
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem lbid4_totallySingular (K : Type) [Field K] :
         (Pi.single (Sum.inl i) (1 : K) : Fin 4 ⊕ Fin 4 → K))) = 4 := by
   classical
   constructor
-  · refine LBID4.q_eq_zero_of_mem_span ?_ ?_
+  · refine q_eq_zero_of_mem_span ?_ ?_
     · rintro _ ⟨i, rfl⟩
       rw [quadPlus_apply]
       simp

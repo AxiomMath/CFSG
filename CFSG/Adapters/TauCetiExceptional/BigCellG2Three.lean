@@ -101,8 +101,8 @@ theorem xOp_entry_inl
     (i : Fin τ.rank) (c : L) :
     xOp τ L i c (Finsupp.single (Sum.inl i) 1) (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩) =
       2 * c := by
-  simp only [xOp_single_inl, τ.cartan_self, rootVec_eq_single (isRoot_single τ i),
-    Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one, hVec]
+  simp only [xOp_single_inl, τ.cartan_self, LieType.Chevalley.rootVec_eq_single (isRoot_single τ i),
+    add_apply, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one, hVec]
   rw [Finsupp.single_eq_of_ne (by simp), zero_add]
   norm_num
 
@@ -110,9 +110,9 @@ theorem xOp_entry_neg
     (i : Fin τ.rank) (c : L) :
     xOp τ L i c (Finsupp.single (Sum.inr ⟨-Pi.single i 1, isRoot_neg_single τ i⟩) 1)
       (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩) = c ^ 2 := by
-  rw [← rootVec_eq_single (isRoot_neg_single τ i), xOp_rootVec_neg_single',
-    rootVec_eq_single (isRoot_neg_single τ i), rootVec_eq_single (isRoot_single τ i), hVec]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  rw [← LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i), LieType.Chevalley.xOp_rootVec_neg_single',
+    LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i), LieType.Chevalley.rootVec_eq_single (isRoot_single τ i), hVec]
+  simp only [add_apply, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   rw [Finsupp.single_eq_of_ne, Finsupp.single_eq_of_ne (by simp), mul_zero, zero_add, zero_add]
   intro e
   have := congrArg (fun v : Fin τ.rank → ℤ => v i) (congrArg Subtype.val (Sum.inr_injective e))
@@ -165,8 +165,8 @@ theorem false_of_conj_odd
         A (Finsupp.single (Sum.inr ⟨-Pi.single g2Long 1, isRoot_neg_single _ g2Long⟩) 1)
           (Sum.inr ⟨Pi.single g2Long 1, isRoot_single _ g2Long⟩)) e
       simp only [hT, Finset.mul_sum, Finset.sum_mul, mul_smul_comm, smul_mul_assoc,
-        LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.finsetSum_apply,
-        Finsupp.smul_apply, smul_eq_mul, xOp_entry_neg] at e'
+        LinearMap.sum_apply, LinearMap.smul_apply, sum_apply,
+        smul_apply, smul_eq_mul, xOp_entry_neg] at e'
       rw [hε]
       simp only
       rw [show (c : L) ^ 6 = ((((c ^ 3 ^ (0 + 1) : E)) : L)) ^ 2 by push_cast; ring, ← e']
@@ -202,8 +202,8 @@ theorem false_of_conj_odd
       have e' := congrArg (fun A : Module.End L (RootModule ReeTag.G2.tag L) =>
         A (Finsupp.single (Sum.inl g2Short) 1)
           (Sum.inr ⟨Pi.single g2Short 1, isRoot_single _ g2Short⟩)) e
-      simp only [LinearMap.add_apply, LinearMap.smul_apply, Finsupp.add_apply,
-        Finsupp.smul_apply, smul_eq_mul, hone, zero_add, xOp_entry_inl] at e'
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, add_apply,
+        smul_apply, smul_eq_mul, hone, zero_add, xOp_entry_inl] at e'
       simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, Subfield.coe_subtype, hδ]
       push_cast at e'
       linear_combination -e'
@@ -219,9 +219,9 @@ theorem false_of_conj_odd
       · exact (natDegree_C_mul_le _ _).trans (natDegree_X_le.trans (by omega))
       · exact (natDegree_C_mul_X_pow_le _ _).trans (by omega))
     have hc := congrArg (fun P : L[X] => P.coeff (3 ^ j)) hP
-    have hn1 : 3 ^ j ≠ 1 := by omega
+    have hj0 : j ≠ 0 := by omega
     have hn2 : 3 ^ j ≠ 2 := by omega
-    simp [coeff_X_pow, coeff_C_mul, coeff_X, hn1.symm, hn2] at hc
+    simp [coeff_X_pow, coeff_C_mul, coeff_X, hj0, hn2] at hc
     exact h2 hc
 
 theorem two_le_pairBound_G2 : 2 ≤ pairBound .G2 := by

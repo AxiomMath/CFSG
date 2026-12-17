@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 import CFSG.LocalAnalysis.StandardType.GGInnLocalDichotomy
 import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
 import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -17,32 +21,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley
 
 namespace F4AutRefl
-
-private theorem mem_normalizer_of_conj_mem_inv_conj_mem {M : Type} [Group M] {H : Subgroup M}
-    {g : M} (h₁ : ∀ k ∈ H, g * k * g⁻¹ ∈ H) (h₂ : ∀ k ∈ H, g⁻¹ * k * g⁻¹⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h₁ k, fun hk => ?_⟩
-  have h := h₂ _ hk
-  rwa [show g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ = k by group] at h
-
-private theorem inv_mul_mem_centralizer_of_conj {G : Type} [Group G] {X : Subgroup G} {b x : G}
-    (h : ∀ l ∈ X, b * l * b⁻¹ = x * l * x⁻¹) :
-    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  calc l * (x⁻¹ * b) = x⁻¹ * (x * l * x⁻¹) * b := by group
-    _ = x⁻¹ * (b * l * b⁻¹) * b := by rw [h l hl]
-    _ = (x⁻¹ * b) * l := by group
-
-private theorem conj_mul_centralizer_eq {G : Type} [Group G] {X : Subgroup G} {g y c : G}
-    (hgX : g ∈ X) (hc : c ∈ Subgroup.centralizer (X : Set G)) :
-    g * (y * c) * g⁻¹ = g * y * g⁻¹ * c := by
-  have h := Subgroup.mem_centralizer_iff.mp hc g hgX
-  calc g * (y * c) * g⁻¹ = g * y * g⁻¹ * (g * c) * g⁻¹ := by group
-    _ = g * y * g⁻¹ * (c * g) * g⁻¹ := by rw [h]
-    _ = g * y * g⁻¹ * c := by group
 
 theorem card_ker_dvd_two_of_adjointF4
     {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
@@ -120,7 +98,7 @@ private theorem exists_pow_eq_one_conj_of_conj {G : Type} [Group G] {p : ℕ} (h
     rw [hbp, inv_one, one_mul, mul_one] at h1
     calc l * x ^ p = (x ^ p * l * (x ^ p)⁻¹) * x ^ p := by rw [← h1]
       _ = x ^ p * l := by group
-  have hzp := CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one (hZ2 _ (pow_mem hxX p) hzC) hp
+  have hzp := pow_odd_of_sq_eq_one (hZ2 _ (pow_mem hxX p) hzC) hp
   refine ⟨x * (x ^ p)⁻¹, mul_mem hxX (inv_mem (pow_mem hxX p)), ?_, fun l hl => ?_⟩
   · rw [((Commute.self_pow x p).inv_right).mul_pow, inv_pow, hzp, mul_inv_cancel]
   · have hc := Subgroup.mem_centralizer_iff.mp hzC l hl
@@ -149,7 +127,7 @@ private theorem commute_of_conj_actions {G : Type} [Group G] {p : ℕ} (hp : Odd
       _ = b' * (y * l * y⁻¹) * b'⁻¹ := by rw [hy l hl]
       _ = y' * (y * l * y⁻¹) * y'⁻¹ := hy' _ hl2
       _ = (y' * y) * l * (y' * y)⁻¹ := by group
-  have hwC := inv_mul_mem_centralizer_of_conj hact
+  have hwC := mem_centralizer_inv_mul_of_conj_eq hact
   set w := (y' * y)⁻¹ * (y * y') with hw
   have hwX : w ∈ X := mul_mem (inv_mem (mul_mem hy'X hyX)) (mul_mem hyX hy'X)
   have hyw : y * w = w * y := Subgroup.mem_centralizer_iff.mp hwC y hyX
@@ -162,7 +140,7 @@ private theorem commute_of_conj_actions {G : Type} [Group G] {p : ℕ} (hp : Odd
     have h1 : (y * y' * y⁻¹) ^ p = 1 := by rw [conj_pow, hy'p, mul_one, mul_inv_cancel]
     rwa [hconj, (show Commute y' w from hy'w).mul_pow, hy'p, one_mul] at h1
   have hw1 : w = 1 :=
-    (CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one (hZ2 w hwX hwC) hp).symm.trans hwp
+    (pow_odd_of_sq_eq_one (hZ2 w hwX hwC) hp).symm.trans hwp
   calc y * y' = (y' * y) * w := by rw [hw]; group
     _ = y' * y := by rw [hw1, mul_one]
 
@@ -183,7 +161,7 @@ theorem exists_mul_split_of_inner {G : Type} [Group G] {p : ℕ} (hp : Odd p)
       exists_pow_eq_one_conj_of_conj hp hZ2 (hBs.2 b' hb') hx'X hx'
     have hyy' := commute_of_conj_actions hp hZ2 (hBs.comm hb hb') hyX hy'X hy'p hy hy'
     have hyc' : y * (y'⁻¹ * b') = (y'⁻¹ * b') * y :=
-      Subgroup.mem_centralizer_iff.mp (inv_mul_mem_centralizer_of_conj hy') y hyX
+      Subgroup.mem_centralizer_iff.mp (mem_centralizer_inv_mul_of_conj_eq hy') y hyX
     calc b' * y = y' * ((y'⁻¹ * b') * y) := by group
       _ = y' * (y * (y'⁻¹ * b')) := by rw [hyc']
       _ = (y' * y) * (y'⁻¹ * b') := by group
@@ -191,7 +169,7 @@ theorem exists_mul_split_of_inner {G : Type} [Group G] {p : ℕ} (hp : Odd p)
       _ = y * b' := by group
   have hyBs : y ∈ Bs := hSC y hyC hyp
   exact ⟨y, Subgroup.mem_inf.mpr ⟨hyBs, hyX⟩, y⁻¹ * b,
-    Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hyBs) hb, inv_mul_mem_centralizer_of_conj hy⟩,
+    Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hyBs) hb, mem_centralizer_inv_mul_of_conj_eq hy⟩,
     by group⟩
 
 theorem exists_mulEquiv_prod_of_split {G : Type} [Group G] {Bs B₀ C₀ : Subgroup G}
@@ -307,7 +285,7 @@ theorem ggAutomizer_eq_map_ggExtAut {G : Type} [Group G] {Bs X : Subgroup G}
       rw [hk', conj_mul_centralizer_eq hg'X q.2.2.2]
       exact mul_mem ((Subgroup.mem_normalizer_iff.mp hg'N q.1).mp q.1.2).1 q.2.2.1
     have hgBs : g ∈ Subgroup.normalizer (Bs : Set G) :=
-      mem_normalizer_of_conj_mem_inv_conj_mem (hconj g hgX hgN)
+      keyRR_mem_normalizer_of (hconj g hgX hgN)
         (hconj g⁻¹ (inv_mem hgX) (inv_mem hgN))
     rw [mem_ggAutomizer_iff]
     refine ⟨g, hgX, hgBs, fun b => ?_⟩
@@ -354,7 +332,7 @@ theorem ggAutomizer_top_eq_map_congr {G S : Type} [Group G] [Group S]
       rw [inv_apply_of_forall hφg b]
       simp
     have hfN : f ⟨g, hgX⟩ ∈ Subgroup.normalizer (E : Set S) := by
-      refine mem_normalizer_of_conj_mem_inv_conj_mem
+      refine keyRR_mem_normalizer_of
         (fun k hk => conj_mem_of_ggConj f hB₀X e he hφg' hk) fun k hk => ?_
       have h := conj_mem_of_ggConj f hB₀X e he hφi hk
       rwa [map_inv] at h
@@ -398,7 +376,7 @@ theorem mem_normalizer_of_image_mem_normalizer {G S : Type} [Group G] [Group S] 
     have hz1 : (z : G) = 1 := hZp _ hzX hzC hzp
     rw [hyz, hz1, mul_one]
     exact y.2
-  refine mem_normalizer_of_conj_mem_inv_conj_mem (key g hg) fun h hh => ?_
+  refine keyRR_mem_normalizer_of (key g hg) fun h hh => ?_
   have h1 := key g⁻¹ (by rw [map_inv]; exact inv_mem hg) h hh
   simpa using h1
 
@@ -420,7 +398,7 @@ theorem ggF4AutRefl_of_quotient {G S : Type} [Group G] [Finite G] [Group S] {p :
         (b : G) ∈ Subgroup.centralizer (X : Set G) := by
   have hZp : ∀ z ∈ X, z ∈ Subgroup.centralizer (X : Set G) → z ^ p = 1 → z = 1 :=
     fun z hzX hzC hzp =>
-      (CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one (hZ2 z hzX hzC) hp).symm.trans hzp
+      (pow_odd_of_sq_eq_one (hZ2 z hzX hzC) hp).symm.trans hzp
   have hB₀ : IsElemAbelian p (Bs ⊓ X) := hBs.mono inf_le_left
   obtain ⟨μ, hμ⟩ := exists_mulEquiv_prod_of_split (Bs := Bs) (B₀ := Bs ⊓ X)
     (C₀ := Bs ⊓ Subgroup.centralizer (X : Set G)) inf_le_left inf_le_left

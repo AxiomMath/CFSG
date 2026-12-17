@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.HJ12KT
 public import CFSG.Certificates.Kernel.HJ12KSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -69,7 +71,8 @@ theorem bfsClosure_O (fs : List (ℕ → ℕ)) : ∀ (fuel : ℕ) (fr vis : List
         (fr.flatMap fun s => fs.map fun f => f s).foldl stepH ([], h) := rfl
     have e2 : roundO fs fr m = (fr.flatMap fun s => fs.map fun f => f s).foldl stepO ([], m) := rfl
     obtain ⟨r1, r2⟩ := foldl_stepO (fr.flatMap fun s => fs.map fun f => f s) [] h m hr
-    rw [bfsClosure, closO, e1, e2, r1]
+    rw [bfsClosure, closO, e1, e2]
+    simp only [r1]
     split_ifs
     · rfl
     · exact bfsClosure_O fs fuel _ _ _ _ r2
@@ -118,10 +121,10 @@ theorem filter_map_congr {L : List ℕ} {p : Array ℕ → Bool} {q : ℕ → Bo
 
 theorem isInvol_unpackA {x : ℕ} (hx : x < 2 ^ 144) : isInvol (unpackA x) = isInvolQ x := by
   rw [isInvol, isInvolQ, bne, mulR_unpackA, idR_eq, beq_unpackA hx oneQ_lt,
-    beq_unpackA (mulQ_lt _ _) oneQ_lt, nat_beq, nat_beq]
+    beq_unpackA (mulQ_lt _ _) oneQ_lt, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
 
 theorem commR_unpackA (x y : ℕ) : commR (unpackA x) (unpackA y) = commQ x y := by
-  rw [commR, commQ, mulR_unpackA, mulR_unpackA, beq_unpackA (mulQ_lt _ _) (mulQ_lt _ _), nat_beq]
+  rw [commR, commQ, mulR_unpackA, mulR_unpackA, beq_unpackA (mulQ_lt _ _) (mulQ_lt _ _), CFSG.KC.NatBuckets.beqN]
 
 theorem filter_invol {X : List ℕ} (hX : ∀ q ∈ X, q < 2 ^ 144) :
     (X.map unpackA).filter isInvol = (X.filter isInvolQ).map unpackA :=
@@ -137,7 +140,7 @@ theorem hjTauCheck_of (h : tauQCheck = true) : hjTauCheck = true := by
     rw [tauQCheck, Bool.and_eq_true, Bool.and_eq_true] at h
     exact h.1.1
   simp only [hjTauCheck, hjTauc_eq, invR_unpackA h1, hjAc_eq, hjBc_eq, idR_eq, mulR_unpackA,
-    wordR_eq, beq_unpackA (mulQ_lt _ _) oneQ_lt, beq_unpackA (mulQ_lt _ _) (wordQ_lt _), nat_beq]
+    wordR_eq, beq_unpackA (mulQ_lt _ _) oneQ_lt, beq_unpackA (mulQ_lt _ _) (wordQ_lt _), CFSG.KC.NatBuckets.beqN]
   rw [tauQCheck, invOKQ] at h
   exact h
 
@@ -154,7 +157,7 @@ theorem e16M_eq {I : List ℕ} (hI : ∀ q ∈ I, q < 2 ^ 144) {t : ℕ} (ht : t
     e16M (I.map unpackA) (unpackA t) = e16Q I t := by
   have hC : (I.map unpackA).filter (fun s => s != unpackA t && commR s (unpackA t)) =
       (I.filter fun s => !Nat.beq s t && commQ s t).map unpackA :=
-    filter_map_congr fun s hs => by rw [bne, beq_unpackA (hI s hs) ht, commR_unpackA, nat_beq]
+    filter_map_congr fun s hs => by rw [bne, beq_unpackA (hI s hs) ht, commR_unpackA, CFSG.KC.NatBuckets.beqN]
   have hCb := filter_lt hI (fun s => !Nat.beq s t && commQ s t)
   simp only [e16M]
   rw [hC, e16Q]
@@ -165,14 +168,14 @@ theorem e16M_eq {I : List ℕ} (hI : ∀ q ∈ I, q < 2 ^ 144) {t : ℕ} (ht : t
   have hr' := hCb r hr
   simp only [idR_eq, mulR_unpackA, List.map_cons, List.map_nil, List.cons_append, List.nil_append,
     List.contains_cons, List.contains_nil, beq_unpackA hr' oneQ_lt, beq_unpackA hr' ht,
-    beq_unpackA hr' hs', beq_unpackA hr' (mulQ_lt _ _), commR_unpackA, nat_beq]
+    beq_unpackA hr' hs', beq_unpackA hr' (mulQ_lt _ _), commR_unpackA, CFSG.KC.NatBuckets.beqN]
   congr 1
   rw [e16q]
   refine any_map_congr fun q hq => ?_
   have hq' := hCb q hq
   simp only [beq_unpackA hq' oneQ_lt, beq_unpackA hq' ht,
     beq_unpackA hq' hs', beq_unpackA hq' (mulQ_lt _ _), commR_unpackA,
-    nat_beq]
+    CFSG.KC.NatBuckets.beqN]
 
 theorem fixOK_eq (O : List ℕ) (t : ℕ) :
     ((fixCodes (unpackA t)).length == 64 ||
@@ -181,7 +184,7 @@ theorem fixOK_eq (O : List ℕ) (t : ℕ) :
           O.contains s₂ && O.contains (s₁ ^^^ s₂))) =
       fixOK (maskOf 0 O) t := by
   rw [fixCodes_length, fixCodes_unpackA, fixOK]
-  simp only [contains_bitQ, nat_beq]
+  simp only [contains_bitQ, CFSG.KC.NatBuckets.beqN]
 
 theorem t1_sound (O g0 a1 a2 X0 X1 A1 A2 : List ℕ) (tq : ℕ) (hO : orbitOf gensL 1024 = O)
     (e0 : hj_t0Words.map wordR = g0.map unpackA) (et : hjTauc = unpackA tq)
@@ -210,20 +213,20 @@ theorem t1_sound (O g0 a1 a2 X0 X1 A1 A2 : List ℕ) (tq : ℕ) (hO : orbitOf ge
     exact h3
   · rw [closedCheck_eq _ _ B1]
     exact h4
-  · exact (congrArg (· == 128) (dedup_length B0 h5)).trans ((nat_beq _ _).trans h6)
-  · exact (congrArg (· == 256) (dedup_length B1 h7)).trans ((nat_beq _ _).trans h8)
+  · exact (congrArg (· == 128) (dedup_length B0 h5)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h6)
+  · exact (congrArg (· == 256) (dedup_length B1 h7)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h8)
   · rw [closedCheck_eq _ _ BA1]
     exact h9
   · rw [closedCheck_eq _ _ BA2]
     exact h10
-  · exact (congrArg (· == 16) (dedup_length BA1 h11)).trans ((nat_beq _ _).trans h12)
-  · exact (congrArg (· == 16) (dedup_length BA2 h13)).trans ((nat_beq _ _).trans h14)
+  · exact (congrArg (· == 16) (dedup_length BA1 h11)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h12)
+  · exact (congrArg (· == 16) (dedup_length BA2 h13)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h14)
   · refine (all_map_congr fun x hx => ?_).trans h15
     rw [contains_map B0 (BA1 x hx), mulR_unpackA, idR_eq, beq_unpackA (mulQ_lt _ _) oneQ_lt,
-      nat_beq]
+      CFSG.KC.NatBuckets.beqN]
   · refine (all_map_congr fun x hx => ?_).trans h16
     rw [contains_map B0 (BA2 x hx), mulR_unpackA, idR_eq, beq_unpackA (mulQ_lt _ _) oneQ_lt,
-      nat_beq]
+      CFSG.KC.NatBuckets.beqN]
   · exact (all_map_congr fun x _ => all_map_congr fun y _ => commR_unpackA x y).trans h17
   · exact (all_map_congr fun x _ => all_map_congr fun y _ => commR_unpackA x y).trans h18
   · refine (any_map_congr fun x hx => ?_).trans h19
@@ -416,7 +419,7 @@ theorem tri_sound (I : List ℕ) (hIb : ∀ q ∈ I, q < 2 ^ 144) (hI0 : hjT1Inv
     ← tup_bit hp hq, ← tup_bit hp hr, ← tup_bit hq hr, List.contains_cons,
     List.contains_nil, beq_unpackA hc oneQ_lt, beq_unpackA hc ha, beq_unpackA hc hb,
     beq_unpackA hc (mulQ_lt _ _), lookup_mem hIb (tup_fst_mem hp), lookup_mem hIb (tup_fst_mem hq),
-    lookup_mem hIb (tup_fst_mem hr), ← tup_cnt hp, ← tup_cnt hq, ← tup_cnt hr, nat_beq]
+    lookup_mem hIb (tup_fst_mem hr), ← tup_cnt hp, ← tup_cnt hq, ← tup_cnt hr, CFSG.KC.NatBuckets.beqN]
   exact (or10 _ _ _ _ _ _ _ _ _ _).trans rfl
 
 theorem hjPureTripleCheck_of (h : triQ = true) : hjPureTripleCheck () = true := by
@@ -425,7 +428,7 @@ theorem hjPureTripleCheck_of (h : triQ = true) : hjPureTripleCheck () = true := 
 
 theorem z_sound {w : List ℕ} (h : zCore (wordQ w) = true) :
     (isInvol (wordR w) && (fixCodes (wordR w)).length == 256) = true := by
-  simp only [wordR_eq, isInvol_unpackA (wordQ_lt _), fixCodes_length, nat_beq]
+  simp only [wordR_eq, isInvol_unpackA (wordQ_lt _), fixCodes_length, CFSG.KC.NatBuckets.beqN]
   exact h
 
 theorem hjZCheck_of (h : zQ = true) : hjZCheck () = true :=
@@ -437,7 +440,7 @@ theorem fourQ_sound {w1 w2 w3 : List ℕ} {v : ℕ}
       commR (wordR w1) (wordR w2) && appN (wordR w1) v == v && appN (wordR w2) v == v &&
       appN (wordR w3) v != v) = true := by
   simp only [wordR_eq, isInvol_unpackA (wordQ_lt _), bne, beq_unpackA (wordQ_lt _) (wordQ_lt _),
-    commR_unpackA, appN_unpackA, nat_beq]
+    commR_unpackA, appN_unpackA, CFSG.KC.NatBuckets.beqN]
   exact h
 
 theorem hjE16A1Check_of (h : fourQ (wordQ hj_b1Word) (wordQ hj_b2Word) (wordQ hj_g1Word) 81 = true) :

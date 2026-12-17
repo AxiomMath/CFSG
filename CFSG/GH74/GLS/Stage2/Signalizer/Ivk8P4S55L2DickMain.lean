@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Dick
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -57,25 +58,6 @@ theorem card_psl2_F' {F' : Type} [Field F'] [Finite F'] {p : ℕ} (hp : p.Prime)
     have := MaxUp.card_psl2_odd (F := F') (p := 5) (f := 1) (by simpa using h5) (by norm_num)
     rw [this, h5]
     simp
-
-theorem eq_of_psl_card {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (h : a * (a ^ 2 - 1) / 2 = b * (b ^ 2 - 1) / 2) : a = b := by
-  have key : ∀ x y : ℕ, 2 ≤ x → x < y → x * (x ^ 2 - 1) / 2 < y * (y ^ 2 - 1) / 2 := by
-    intro x y hx hxy
-    have h1 : x * (x ^ 2 - 1) + 2 ≤ y * (y ^ 2 - 1) := by
-      have hx2 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ (by omega)
-      have hy2 : 1 ≤ y ^ 2 := Nat.one_le_pow _ _ (by omega)
-      have hxz : (2 : ℤ) ≤ x := by exact_mod_cast hx
-      have hyz : (x : ℤ) + 1 ≤ y := by exact_mod_cast hxy
-      zify [hx2, hy2]
-      nlinarith [mul_nonneg (sub_nonneg.mpr hyz) (sub_nonneg.mpr hxz),
-        mul_pos (by linarith : (0 : ℤ) < y) (by linarith : (0 : ℤ) < x)]
-    calc x * (x ^ 2 - 1) / 2 < (x * (x ^ 2 - 1) + 2) / 2 := by omega
-      _ ≤ y * (y ^ 2 - 1) / 2 := Nat.div_le_div_right h1
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (key a b ha hab).ne
-  · exact hab
-  · exact absurd h.symm (key b a hb hab).ne
 
 theorem no_five_of_orders {J G : Type*} [Group J] [Group G] (ι : J →* G)
     (h : ∀ x : J, ι x ^ 2 = 1 ∨ ι x ^ 3 = 1) : ¬ ∃ x : J, ι x ^ 5 = 1 ∧ ι x ≠ 1 := by

@@ -4,6 +4,8 @@ module
 public import CFSG.Monster.VisCert.FrameOrbit
 public import CFSG.Monster.B.Co2.Data
 public import CFSG.Monster.B.Short.TransitivityBase
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Monster.VisCert.Basis
 
 @[expose] public noncomputable section
 
@@ -50,25 +52,10 @@ structure MatFacts : Prop where
   ne_ab : Native.eqA 2300 (Native.compA 2300 Native.pairPerms[0]! Native.pairPerms[1]!)
     (Native.idA 2300) = false
 
-theorem testBit_one_shiftLeft (k i : ℕ) : (1 <<< k).testBit i = decide (i = k) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : i = k
-  · simp [h]
-  · simp [h, Ne.symm h]
-
 theorem bvec_one_shiftLeft (k : ℕ) (i : Fin 24) :
     bvec 24 (1 <<< k) i = if (i : ℕ) = k then 1 else 0 := by
-  rw [bvec_apply, testBit_one_shiftLeft]
+  rw [bvec_apply, pow_testBit]
   by_cases h : (i : ℕ) = k <;> simp [h]
-
-theorem dec_one_shiftLeft (k : Fin 24) : dec (1 <<< (k : ℕ)) = ellCls k := by
-  rw [dec, Finset.sum_eq_single k]
-  · rw [bvec_one_shiftLeft, ite_eq_left rfl, one_smul]
-  · intro i _ hik
-    rw [bvec_one_shiftLeft, ite_eq_right (fun h => hik (Fin.ext h)), zero_smul]
-  · simp
-
-theorem glv_smul (u : GLV) (x : L2) : u • x = (u : Module.End (ZMod 2) L2) x := rfl
 
 theorem glv_smul_dec (u : GLV) (rows : Array ℕ)
     (h : ∀ k : Fin 24, u • ellCls k = dec rows[(k : ℕ)]!) (x : ℕ) :
@@ -160,7 +147,7 @@ theorem bvec_actD (n : ℕ) (rows : Array ℕ) (c : ℕ) (d : ℕ) :
 
 theorem vShort_eq_ellCls : vShort = ellCls 12 + ellCls 13 := by
   rw [vShort, show (12288 : ℕ) = (1 <<< ((12 : Fin 24) : ℕ)) ^^^ (1 <<< ((13 : Fin 24) : ℕ)) from
-    rfl, dec_xor, dec_one_shiftLeft, dec_one_shiftLeft]
+    rfl, dec_xor, Schur.dec_one_shiftLeft, Schur.dec_one_shiftLeft]
 
 theorem bL_dec_vShort (x : ℕ) :
     QuadraticMap.polarBilin qL (dec x) vShort =

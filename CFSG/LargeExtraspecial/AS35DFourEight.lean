@@ -71,7 +71,7 @@ theorem pCore_ne_bot_of {H X : Subgroup G} (hXH : X ≤ H)
 
 omit [Finite G] in
 theorem isExtraspecialPGroup_QG : IsExtraspecialPGroup 2 S.QG :=
-  isExtraspecialPGroup_of_mulEquiv (S.Q.equivMapOfInjective S.M.subtype S.M.subtype_injective)
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (S.Q.equivMapOfInjective S.M.subtype S.M.subtype_injective)
     S.extraspecial
 
 theorem fourEight (h22 : S14.AschbacherTwoTwoStmt) {N : Subgroup G} (hN : S.IsHStar N) :

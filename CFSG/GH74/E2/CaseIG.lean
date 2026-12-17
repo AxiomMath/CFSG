@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.E2.CaseIStruct
 public import CFSG.GH74.E2.OddRankG
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -87,8 +89,8 @@ theorem noCaseI_of (hComp : ComponentList) (hD : K0Data) (hD3 : K0Data3) (hQ8 : 
       have e := Subgroup.subgroupOfEquivOfLe hKle
       rcases hsh with h1 | h1 | h1
       · exact Or.inl (ShapeA6.of_mulEquiv e h1)
-      · exact Or.inr (Or.inl (lieModel_of_mulEquiv e h1))
-      · exact Or.inr (Or.inr (isSporadic_of_mulEquiv e h1))
+      · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h1))
+      · exact Or.inr (Or.inr (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h1))
     refine h G hH t K hK hshapeK hQ8G A ⟨ht, hAC, hAab, hAcard⟩ (B.map (Cen t).subtype)
       (c : G) ?_ ?_ ?_ ?_ ?_ ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩

@@ -22,11 +22,6 @@ theorem pow_val_add (hζ : ζ ^ 3 = 1) (a b : ZMod 3) :
     ζ ^ a.val * ζ ^ b.val = ζ ^ (a + b).val := by
   rw [← pow_add, ZMod.val_add, ← pow_eq_pow_mod _ hζ]
 
-theorem pow_val_inj (hζ : orderOf ζ = 3) {a b : ZMod 3} (h : ζ ^ a.val = ζ ^ b.val) : a = b := by
-  have h1 := pow_inj_mod.1 h
-  rw [hζ, Nat.mod_eq_of_lt (ZMod.val_lt a), Nat.mod_eq_of_lt (ZMod.val_lt b)] at h1
-  exact ZMod.val_injective 3 h1
-
 theorem rootChar_tup (hζ : ζ ^ 3 = 1) (β : Exp3) (v : Fin TwistTag.D4.tag.rank → ℤ) :
     rootChar (tup ζ β) v = ζ ^ (∑ i, (v i : ZMod 3) * β i).val := by
   rw [rootChar]
@@ -101,7 +96,7 @@ theorem weylTuple_wordProd_tup (hζ : ζ ^ 3 = 1) (ω : List (Fin TwistTag.D4.ta
     exact weylTuple_simple_tup hζ j _
 
 theorem tup_injective (hζ : orderOf ζ = 3) : Function.Injective (tup ζ) := fun _ _ h =>
-  funext fun i => pow_val_inj hζ (congrFun h i)
+  funext fun i => StandardType.QTwo.qtwoDU5_pow_val_inj hζ (congrFun h i)
 
 theorem wordProd_smul (ω : List (Fin TwistTag.D4.tag.rank)) (v : Fin TwistTag.D4.tag.rank → ℤ) :
     (coxeterSystem TwistTag.D4.tag).wordProd ω • v = wordVec ω v := by
@@ -145,7 +140,7 @@ theorem tabExp_eq_of_mem_stab (hζ : orderOf ζ = 3) {γ : Exp3} {w : WeylGroup 
   funext i
   have h := hw (Pi.single i 1)
   rw [he, rootChar_tup hζ3, rootChar_tup hζ3] at h
-  have h2 := pow_val_inj hζ h
+  have h2 := StandardType.QTwo.qtwoDU5_pow_val_inj hζ h
   change (∑ j, ((colOf e i j : ℤ) : ZMod 3) * γ j) = γ i
   rw [h2, Finset.sum_eq_single i (fun k _ hk => by simp [hk]) (by simp)]
   simp
@@ -234,7 +229,7 @@ theorem rootCharKernel_tup_gA_subset (hζ : orderOf ζ = 3) :
   obtain ⟨k, rfl⟩ := isRoot_iff_exists_d4RootVec.1 hα
   have h1' := (rootChar_tup hζ3 gA (d4RootVec k)).symm.trans h1
   have h0 : (∑ j, ((d4RootVec k j : ℤ) : ZMod 3) * gA j) = 0 :=
-    pow_val_inj hζ (b := 0) (by rw [ZMod.val_zero, pow_zero]; exact h1')
+    StandardType.QTwo.qtwoDU5_pow_val_inj hζ (b := 0) (by rw [ZMod.val_zero, pow_zero]; exact h1')
   exact kerCheckA_spec k h0
 
 theorem rootCharKernel_tup_gB_subset (hζ : orderOf ζ = 3) :
@@ -244,7 +239,23 @@ theorem rootCharKernel_tup_gB_subset (hζ : orderOf ζ = 3) :
   obtain ⟨k, rfl⟩ := isRoot_iff_exists_d4RootVec.1 hα
   have h1' := (rootChar_tup hζ3 gB (d4RootVec k)).symm.trans h1
   have h0 : (∑ j, ((d4RootVec k j : ℤ) : ZMod 3) * gB j) = 0 :=
-    pow_val_inj hζ (b := 0) (by rw [ZMod.val_zero, pow_zero]; exact h1')
+    StandardType.QTwo.qtwoDU5_pow_val_inj hζ (b := 0) (by rw [ZMod.val_zero, pow_zero]; exact h1')
   exact ⟨k, kerCheckB_spec k h0, rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof
+open scoped Matrix
+variable {L : Type} [Field L] {ζ : Lˣ}
+
+public theorem tup_add (hζ : ζ ^ 3 = 1) (γ γ' : Exp3) : tup ζ (γ + γ') = tup ζ γ * tup ζ γ' := by
+  funext k
+  simp only [tup, Pi.mul_apply, Pi.add_apply]
+  exact (pow_val_add hζ (γ k) (γ' k)).symm
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape

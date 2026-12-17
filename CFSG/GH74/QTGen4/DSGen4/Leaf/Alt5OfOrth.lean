@@ -33,9 +33,6 @@ theorem isEven_orthCoord : ∀ c : Vec4, isEven (orthCoord c) := by
 theorem orthCoord_orthCoordInv : ∀ y : Fin 5 → ZMod 2, isEven y → orthCoord (orthCoordInv y) = y := by
   decide +kernel
 
-theorem pact_isEven (σ : Perm (Fin 5)) {x : Fin 5 → ZMod 2} (hx : isEven x) : isEven (pact σ x) :=
-  (mem_evenWeight_iff _).mp (pact_mem σ ((mem_evenWeight_iff _).mpr hx))
-
 theorem orthCoord_smul (a : ZMod 2) (c : Vec4) : orthCoord (a • c) = a • orthCoord c := by
   funext i
   fin_cases i <;> simp [orthCoord]; ring
@@ -203,7 +200,7 @@ end FixZeroSection
 
 theorem leafAlt5OfOrth : LeafAlt5OfOrth := by
   intro G _ _ L hq hc he hn hnat
-  have hF : Certificates.A5GL42.Facts := a5Facts
+  have hF : Certificates.A5GL42.Facts := Certificates.certificate320030
   have hA : A5Pre L L (pCoreOf 2 L) ⊥ := a5Pre_self hq hc he hn
   rcases iso_models hq hc he hn with ⟨hnat', -⟩ | ⟨-, ⟨M⟩⟩
   · exact absurd hnat' hnat

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCover
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalGen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -303,11 +304,11 @@ theorem lift_forkBlock_le_minusPieceCore (C₀ : MinusFieldCover e ι 0) (hF : 4
   have hA : ⁅(C₀.lift (forkBlock F r P)).subgroupOf (minusNeighbourCore e (0 : Fin (r + 1))),
       (C₀.lift (forkBlock F r P)).subgroupOf (minusNeighbourCore e (0 : Fin (r + 1)))⁆ =
       (C₀.lift (forkBlock F r P)).subgroupOf (minusNeighbourCore e (0 : Fin (r + 1))) :=
-    commutator_subgroupOf_eq_of_le_perfect (C₀.lift_le _) (C₀.commutator_lift _)
+    commutator_subgroupOf_self (C₀.lift_le _) (C₀.commutator_lift _)
   have hB : ⁅(minusPieceCore e {Fin.last r}).subgroupOf (minusNeighbourCore e (0 : Fin (r + 1))),
       (minusPieceCore e {Fin.last r}).subgroupOf (minusNeighbourCore e (0 : Fin (r + 1)))⁆ =
       (minusPieceCore e {Fin.last r}).subgroupOf (minusNeighbourCore e (0 : Fin (r + 1))) :=
-    commutator_subgroupOf_eq_of_le_perfect hME (commutator_centralizerPerfectCore _)
+    commutator_subgroupOf_self hME (commutator_centralizerPerfectCore _)
   have hAB := le_of_map_le_of_perfect hker hA hB (by
     rw [← Subgroup.map_map, ← Subgroup.map_map, C₀.map_lift (forkBlock_le_statedOmega hF hr P)
       (commutator_forkBlock hF hr P)]
@@ -327,7 +328,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [
 omit [Finite F] in
 theorem map_conj_flipGL_empty (M : Subgroup (GL (Fin (r + 1) ⊕ Fin (r + 1)) F)) :
     M.map (MulAut.conj (flipGL F (∅ : Finset (Fin (r + 1))))).toMonoidHom = M := by
-  rw [flipGL_empty, map_conj_one_eq]
+  rw [flipGL_empty, map_conj_one']
 
 omit [Finite G] in
 theorem MinusFieldCover.exists_theta_of_images (C : MinusFieldCover e ι k) (hF : 5 ≤ Nat.card F)

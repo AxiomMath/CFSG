@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCPSUDualPairEmb
 public import CFSG.LocalAnalysis.StandardType.GGSixTCPSUSelfDual
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LieType.Universal.SpecialLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -133,24 +135,6 @@ section Derived
 
 open scoped commutatorElement
 
-private theorem subsingleton_SL_of_le_one {F : Type} [Field F] {k : ℕ} (hk : k ≤ 1) :
-    Subsingleton (Matrix.SpecialLinearGroup (Fin k) F) := by
-  interval_cases k
-  · exact ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-  · refine ⟨fun a b => Subtype.ext (Matrix.ext fun i j => ?_)⟩
-    have hi : i = 0 := Subsingleton.elim _ _
-    have hj : j = 0 := Subsingleton.elim _ _
-    subst hi hj
-    have ha : (a : Matrix (Fin 1) (Fin 1) F) 0 0 = 1 := by
-      have h := a.2
-      rw [Matrix.det_unique] at h
-      exact h
-    have hb : (b : Matrix (Fin 1) (Fin 1) F) 0 0 = 1 := by
-      have h := b.2
-      rw [Matrix.det_unique] at h
-      exact h
-    rw [ha, hb]
-
 theorem exists_finset_card_four_PSUF (g : ℕ) : ∃ s : Finset (PSUF g), s.card = 4 := by
   have : Fintype (PSUF g) := Fintype.ofFinite (PSUF g)
   have hcard : 4 ≤ Nat.card (PSUF g) := by
@@ -168,7 +152,7 @@ theorem commutator_top_SL_PSUF (g k : ℕ) :
     ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin k) (PSUF g))),
       (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin k) (PSUF g)))⁆ = ⊤ := by
   rcases Nat.lt_or_ge k 2 with hk | hk
-  · have := subsingleton_SL_of_le_one (F := PSUF g) (k := k) (by omega)
+  · have := ClassicalInvolution.ModelFacts.subsingleton_sl_of_le_one (F := PSUF g) (a := k) (by omega)
     exact eq_top_iff.mpr fun x _ => by
       rw [Subsingleton.elim x 1]
       exact Subgroup.one_mem _
@@ -281,7 +265,7 @@ theorem dualPair_scalar_actions {S : Set (GL (Fin n) (PSUF g))}
   have heA : formAdj (PSUσ g).toRingHom (Unitary.antidiag n) e ∈
       Algebra.adjoin (PSUF g) (Units.val '' S) :=
     formAdj_mem_adjoin (PSUσ g).toRingHom hdet hSU' he.1
-  have hcomm := adjoin_commute hS
+  have hcomm := adjoin_comm hS
   refine ⟨heA, hscal, ?_, fun a ha => (hcomm a ha e he.1).eq, fun a ha => (hcomm a ha _ heA).eq⟩
   intro a ha
   obtain ⟨c, hc⟩ := hscal (formAdj (PSUσ g).toRingHom (Unitary.antidiag n) a)
@@ -397,7 +381,7 @@ theorem exists_dualPairModel_PSU
   have hSU' : ∀ s ∈ S, Matrix.transpose ((s : Matrix (Fin n) (Fin n) (PSUF g)).map
       (PSUσ g).toRingHom) * Unitary.antidiag n * (s : Matrix (Fin n) (Fin n) (PSUF g)) =
         Unitary.antidiag n := fun s hs => mem_GUsub_iff.mp (hSU s hs)
-  obtain ⟨hee', he'e⟩ := mul_formAdj_eq_zero_of_dualPair (PSUσ g).toRingHom (PSUσ_involutive g)
+  obtain ⟨hee', he'e⟩ := Geo.gDP_mul_formAdj_eq_zero (PSUσ g).toRingHom (PSUσ_involutive g)
     (PSUantidiag_isUnit_det n g) (PSUantidiag_transpose_map n g) hSU' hS he hpair
   obtain ⟨P, Q, R, W, he_eq, hadj, hrp, hwq, hrq, hwp, hpj, hqj⟩ :=
     exists_dualData he.2.1 hee' he'e
@@ -493,10 +477,10 @@ theorem PSUDualPairModel.exists_model_of_component {S : Set (GL (Fin n) (PSUF g)
       CFSG.Blueprint.LieModel (↥J' ⧸ Subgroup.center ↥J') .PSL k 2 (2 * (g + 1)) := by
   rw [hM.derived] at hJe
   have hne : J' ≠ ⊥ := tcNe_bot_of_isQuasisimple hJe.2.2
-  have hperf : ⁅J', J'⁆ = J' := tcCommutator_self_of_isQuasisimple hJe.2.2
+  have hperf : ⁅J', J'⁆ = J' := commutator_self_eq_of_isQuasisimple hJe.2.2
   have hk : 2 ≤ k := by
     by_contra hk
-    have := subsingleton_SL_of_le_one (F := PSUF g) (k := k) (by omega)
+    have := ClassicalInvolution.ModelFacts.subsingleton_sl_of_le_one (F := PSUF g) (a := k) (by omega)
     apply hne
     rw [eq_bot_iff]
     intro x hx

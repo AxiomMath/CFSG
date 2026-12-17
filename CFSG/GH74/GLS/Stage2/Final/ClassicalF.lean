@@ -159,7 +159,7 @@ theorem stageFiveClassical_of_l4F (hMC : ModelCenter) (hEC : ECInter) (hMD : Mod
   · rcases hLU0 with h | h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
-  obtain ⟨S₀, hS₀⟩ := sylow_of_sylowTop hctx.sylow_top
+  obtain ⟨S₀, hS₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hctx.sylow_top
   subst hS₀
   refine ⟨S₀, z, S₁, z₁, hcenS, hcen₁, ⟨ψ, hψS, hψf⟩, ?_, fun _ => ⟨hcyc, hdiv⟩⟩
   rintro ⟨p', f', hp', hp2', hLp⟩

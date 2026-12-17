@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F8G2
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3NGeo
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3OrthDefs
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O3Mod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem cSecIn_eq_pCoreOf_of_orth [Finite G] {F L X : Subgroup G}
   obtain ⟨_, θ, β, hθs, hθk, _⟩ := hN
   have hc : ((cSecIn F L X).subgroupOf F).index = 120 := by
     rw [← hθk, Subgroup.index_ker, θ.range_eq_top_of_surjective hθs, Subgroup.card_top]
-    exact S152Fin.card_Perm_five
+    exact card_perm_five
   have hp := SzF53A1.index_pCoreOf_eq hq
   have hsub : (pCoreOf 2 F).subgroupOf F ≤ (cSecIn F L X).subgroupOf F := fun x hx => hle hx
   have hrel := Subgroup.relIndex_mul_index hsub
@@ -40,7 +41,7 @@ theorem cSecIn_orth_eq_Qv [Finite G] (hB : B3FactsO H M S) (hBl : B3Block H M S)
     (hx : vtype x = false) : cSecIn (stab x) (Cv x) (Vn x) = Qv x := by
   have hq := quot_stab_five hB.amalgam hx
   refine cSecIn_eq_pCoreOf_of_orth hq (hB.orth x hx) fun q hq' => ?_
-  refine Subgroup.subset_closure ⟨Qv_le_stab_self x hq', fun v hv => ?_⟩
+  refine Subgroup.subset_closure ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self x hq', fun v hv => ?_⟩
   have h1 : v * q * v⁻¹ * q⁻¹ ∈ ⁅Vn x, Qv x⁆ := Subgroup.commutator_mem_commutator hv hq'
   rw [hBl.comm_vn_qv x hx] at h1
   have e : q * v * q⁻¹ * v⁻¹ = (v * q * v⁻¹ * q⁻¹)⁻¹ := by group
@@ -73,7 +74,7 @@ theorem orth_step2 [Finite G] (hB : B3FactsO H M S) (hBl : B3Block H M S) (hC1 :
     omega
   have hnorm : stab μ ⊓ stab x ≤
       Subgroup.normalizer ((Vn x ⊓ Vn y ⊔ Cv x : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (inf_le_left.trans hRn) (inf_le_right.trans hFL)
+    A1a.le_normalizer_sup (inf_le_left.trans hRn) (inf_le_right.trans hFL)
   have hl2 := hT1 (stab x) (Cv x) (Vn x) (stab μ ⊓ stab x) (hB.orth x hx)
     (sylow_inf_stab hB.amalgam hμx.symm) (Vn x ⊓ Vn y ⊔ Cv x) le_sup_right
     (sup_le inf_le_left (Cv_le_Vn x)) hnorm hR4
@@ -104,7 +105,7 @@ theorem step_central_orth [Finite G] (hB : B3FactsO H M S) (hBl : B3Block H M S)
   have hS2γ := orth_step2 hB hBl hC1 hT1 hvγ hvα hαγ hβα.symm hγβ
   have hKS : Kq β ≤ stab α ⊓ stab γ := by
     have h1 : Kq β ≤ Qv α := hBl.kq_le_qv β α hβ hβα
-    exact le_inf (h1.trans (Qv_le_stab_self α)) (h1.trans (Qv_le_stab_of_mem_nbrs hB.amalgam hαγ))
+    exact le_inf (h1.trans (Stellmacher.S29.S29Step5.Qv_le_stab_self α)) (h1.trans (Qv_le_stab_of_mem_nbrs hB.amalgam hαγ))
   have hKT := hS2γ.2 (Kq β) hKS fun c hc r hr =>
     (Subgroup.mem_centralizer_iff.mp hc.2 r hr.2).symm
   have hVT : Vn γ ≤ oTwoRes (stab β) ⊔ Qv β := hS4.le_A5 γ β α hγβ hvα hαγ hβα.symm
@@ -129,7 +130,7 @@ theorem step_central_orth [Finite G] (hB : B3FactsO H M S) (hBl : B3Block H M S)
       exact (hBl.comm_vn_vn β γ hdist h1).1
   have hYc : ∀ y ∈ (Kq β ⊓ Qv γ) ⊔ Vn β, ∀ u ∈ Vn γ, y * u * y⁻¹ * u⁻¹ ∈ Vn β :=
     fun y hy u hu => ((sup_le hY1 hY2') hy).2.2 u hu
-  obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hBl.not_vn_le_qv γ β hvγ hdist')
+  obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.mp (hBl.not_vn_le_qv γ β hvγ hdist')
   have hv2 : v ^ 2 = 1 := (hBl.elemAbelian_vn γ).2 v hvV
   have hlow := hM6 (stab β) (Kq β) A B hq (Kq_le_stab β) (Kq_le_Qv β) hstep hnc v
     (hBl.vn_le_stab γ β hdist'.le hvV) hvQ (by rw [hv2]; exact (pCoreOf 2 (stab β)).one_mem)

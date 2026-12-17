@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactInspModelL
 public import CFSG.Quasithin.Vol2.KGFactInspSL2Odd
 public import CFSG.Quasithin.Vol2.KGFactL3EvenConf
 public import CFSG.Quasithin.Vol2.KGFactInspPerf
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,29 +26,6 @@ theorem exists_noncomm_of_perfect {G : Type*} [Group G] {K : Subgroup G} (hK : �
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact h a ha b hb
 
-theorem card_sl2 {F : Type*} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num)]
-  simp
-
-theorem eq_five_of_mul {q : ℕ} (h : q * (q ^ 2 - 1) = 120) : q = 5 := by
-  have hq : q < 6 := by
-    by_contra hq
-    push Not at hq
-    have h1 : 35 ≤ q ^ 2 - 1 := by
-      have : 36 ≤ q ^ 2 := by nlinarith
-      omega
-    have : 6 * 35 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul hq h1
-    omega
-  interval_cases q <;> first | rfl | (norm_num at h)
-
-theorem neg_one_ne_one {F : Type*} [Field F] (hF : ringChar F ≠ 2) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at h1
-  exact Ring.two_ne_zero hF (by linear_combination -h1)
-
 variable {P : Type*} [Group P] [Finite P]
 
 theorem core_eq {F₀ : Type} [Field F₀] [Finite F₀]
@@ -63,7 +42,7 @@ theorem core_eq {F₀ : Type} [Field F₀] [Finite F₀]
     intro h2
     have : Fintype F₀ := Fintype.ofFinite F₀
     have hdvd : ringChar F₀ ∣ Nat.card F₀ :=
-      ringChar.dvd (by rw [Nat.card_eq_fintype_card]; exact FiniteField.cast_card_eq_zero F₀)
+      ringChar.dvd (by rw [Nat.card_eq_fintype_card]; exact Nat.cast_card_eq_zero F₀)
     rw [h2] at hdvd
     exact (Nat.not_even_iff_odd.mpr hqodd) (even_iff_two_dvd.mpr hdvd)
   have hrank' : ∀ E : Subgroup P, E ≤ R → IsElemAbelian 2 E → Nat.card E ≤ 4 := by
@@ -101,7 +80,7 @@ theorem core_eq {F₀ : Type} [Field F₀] [Finite F₀]
   have hn2 : n = 2 := le_antisymm (n_eq_two ⟨p, f, hp, hpodd, hf, hq⟩ hK₂ hK₂1 hF' χ₂ hχ₂s hχ₂k) hn
   subst hn2
   have hF'4 : Nat.card F' = 4 := by rw [Nat.card_eq_fintype_card, hF']; norm_num
-  have hSL' : Nat.card SL(2, F') = 60 := by rw [card_sl2, hF'4]; norm_num
+  have hSL' : Nat.card SL(2, F') = 60 := by rw [card_specialLinear_two, hF'4]; norm_num
   have hcardK₂ := Subgroup.card_ker_mul_card_of_surjective hχ₂s
   rw [hSL'] at hcardK₂
   have hneg : (-1 : SL(2, F₀)) ∈ K₂ :=
@@ -109,7 +88,7 @@ theorem core_eq {F₀ : Type} [Field F₀] [Finite F₀]
   have h120 : Nat.card ↥K₂ = 120 := by
     rw [← hcardK₂, ker_chi_eq hK₂ hK₂1 χ₂ hχ₂s hχ₂k,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((Subgroup.zpowers_le).mpr hneg)).toEquiv,
-      Nat.card_zpowers, orderOf_eq_prime neg_one_sq (neg_one_ne_one hF₀)]
+      Nat.card_zpowers, orderOf_eq_prime neg_one_sq_sl2 (neg_one_ne_one hF₀)]
   have hRK : ∀ y ∈ R ⊓ K, ∀ k ∈ K, y * k = k * y := by
     intro y hy k hk
     obtain ⟨t, rfl⟩ := hKι (Subgroup.mem_inf.mp hy).2
@@ -171,7 +150,7 @@ theorem core_eq {F₀ : Type} [Field F₀] [Finite F₀]
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp hs (ι t)).mp ht
   have hle : 120 ≤ Nat.card F₀ * (Nat.card F₀ ^ 2 - 1) := by
-    rw [← h120, ← card_sl2]
+    rw [← h120, ← card_specialLinear_two]
     exact Subgroup.card_le_card_group K₂
   have h4 : 4 ≤ Nat.card F₀ := by
     have h3 : 3 ≤ Nat.card F₀ := by
@@ -187,6 +166,6 @@ theorem core_eq {F₀ : Type} [Field F₀] [Finite F₀]
     norm_num at hle
   have htop := eq_top_of_normal h4 hK₂ hK₂1 hneg hK₂N
   refine ⟨rfl, eq_five_of_mul ?_⟩
-  rw [← card_sl2, ← h120, htop, Subgroup.card_top]
+  rw [← card_specialLinear_two, ← h120, htop, Subgroup.card_top]
 
 end CFSG.Quasithin.H13.KGInspOdd

@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieType
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 public import CFSG.GH74.GLS.Bg.TwoGroups.L23Models
 public import CFSG.RankThree.PartOne.U5K.Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,26 +24,11 @@ section Quot
 variable {Y : Type} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-theorem card_map_mk_of_inf_eq_bot (N : Subgroup Y) [N.Normal] {P : Subgroup Y} (h : P ⊓ N = ⊥) :
-    Nat.card (P.map (QuotientGroup.mk' N)) = Nat.card P := by
-  have hinj : Function.Injective ((QuotientGroup.mk' N).comp P.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff] at hx
-    have hx' : (x : Y) ∈ P ⊓ N := ⟨x.2, hx⟩
-    rw [h, Subgroup.mem_bot] at hx'
-    exact Subgroup.mem_bot.mpr (Subtype.ext hx')
-  have hrange : ((QuotientGroup.mk' N).comp P.subtype).range = P.map (QuotientGroup.mk' N) := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
-
-omit [Finite Y] in
 theorem e9_map_mk (N : Subgroup Y) [N.Normal] (hN : ¬ 3 ∣ Nat.card N) {P : Subgroup Y}
     (hP : CFSG.Assembly.IsElemAbelian 3 P) (hP9 : Nat.card P = 9) :
     CFSG.Assembly.IsElemAbelian 3 (P.map (QuotientGroup.mk' N)) ∧
       Nat.card (P.map (QuotientGroup.mk' N)) = 9 := by
-  refine ⟨isElemAbelian_map _ hP, ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hP, ?_⟩
   rw [card_map_mk_of_inf_eq_bot N ((Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))), hP9]
   rw [hP9, show (9 : ℕ) = 3 ^ 2 by norm_num]
   exact Nat.Coprime.pow_left 2 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hN)
@@ -276,7 +265,7 @@ theorem rU_g2 : rU * g2U * rU⁻¹ = g1U :=
 
 theorem e9_E0 : CFSG.Assembly.IsElemAbelian 3 E0 ∧ Nat.card E0 = 9 :=
   e9_of_commute g1U_pow g1U_ne g2U_pow g12U
-    (not_mem_zpowers_of_ne g1U_pow g2U_ne g2U_ne_g1U g2U_ne_g1U_inv)
+    (Sporadic.Recognition.LyonsSims.notMem_zpowers g1U_pow g2U_ne g2U_ne_g1U g2U_ne_g1U_inv)
 
 theorem mem_E0 {x : U} (hx : x ∈ E0) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ x = g1U ^ i * g2U ^ j := by
@@ -325,7 +314,7 @@ theorem rU_not_mem (i j : ℕ) (h1 : u4R * (u4G1 ^ i * u4G2 ^ j) * u4Ri ≠ 1)
   have ht3 : (g1U ^ i * g2U ^ j) ^ 3 = 1 := e9_E0.1.2 _ hmem
   have hti : (g1U ^ i * g2U ^ j)⁻¹ = (g1U ^ i * g2U ^ j) ^ 2 :=
     inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact ht3)
-  refine not_mem_normalizer_of_conj (not_mem_zpowers_of_ne ht3 ?_ ?_ ?_)
+  refine not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers ht3 ?_ ?_ ?_)
   · intro h
     exact h1 (by rw [← hc, h, map_one])
   · intro h
@@ -363,19 +352,16 @@ noncomputable abbrev ZU : Subgroup U :=
 noncomputable def projEquiv : projSU 5 2 2 ≃* U ⧸ ZU :=
   CFSG.PGLModel.projSUEquivStatedProj 5 2 2
 
-theorem card_projSU : Nat.card (projSU 5 2 2) = 53443952640000 :=
-  Item434SmallTwoOther.U54.card_U54.trans (by norm_num)
-
 theorem card_ZU : Nat.card ZU = 5 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup ZU
-  rw [card_U, ← Nat.card_congr projEquiv.toEquiv, card_projSU] at h
+  rw [card_U, ← Nat.card_congr projEquiv.toEquiv, PGLModel.card_projSU_five_four] at h
   omega
 
 theorem e9Move_projSU54 : E9Move (projSU 5 2 2) :=
   (e9Move_quotient ZU (by rw [card_ZU]; norm_num) e9Move_U).of_mulEquiv projEquiv
 
 theorem rankTwo_projSU54 : RankTwoData (projSU 5 2 2) := by
-  have : Finite (projSU 5 2 2) := Nat.finite_of_card_ne_zero (by rw [card_projSU]; norm_num)
+  have : Finite (projSU 5 2 2) := Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_five_four]; norm_num)
   refine ⟨cubeInner_of_not_three_dvd_card_outer outU54_holds, fun E hE => ?_, ?_⟩
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hp : IsPGroup 3 E := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hE.2 _ g.2)⟩
@@ -386,13 +372,13 @@ theorem rankTwo_projSU54 : RankTwoData (projSU 5 2 2) := by
       by_contra h
       push Not at h
       have h27 : 3 ^ 3 ∣ Nat.card (projSU 5 2 2) := (Nat.pow_dvd_pow 3 h).trans hd
-      rw [card_projSU] at h27
+      rw [PGLModel.card_projSU_five_four] at h27
       norm_num at h27
     calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
       _ = 9 := by norm_num
   · obtain ⟨hE, hE9⟩ := e9_map_mk ZU (by rw [card_ZU]; norm_num) e9_E0.1 e9_E0.2
     refine ⟨(E0.map (QuotientGroup.mk' ZU)).map projEquiv.symm.toMonoidHom,
-      isElemAbelian_map _ hE, ?_⟩
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_⟩
     rw [Subgroup.card_map_of_injective projEquiv.symm.injective, hE9]
 
 theorem u54_orderChecks :
@@ -412,11 +398,11 @@ section Row
 
 theorem rowOf427_su54
     : RowOf427 (projSU 5 2 2) := by
-  have : Finite (projSU 5 2 2) := Nat.finite_of_card_ne_zero (by rw [card_projSU]; norm_num)
+  have : Finite (projSU 5 2 2) := Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_five_four]; norm_num)
   refine rowOf427_of_e9Move ?_ rankTwo_projSU54
-    (fun S _ _ ⟨e⟩ => e9Move_projSU54.of_mulEquiv e) (by rw [card_projSU]; norm_num)
+    (fun S _ _ ⟨e⟩ => e9Move_projSU54.of_mulEquiv e) (by rw [PGLModel.card_projSU_five_four]; norm_num)
   intro L _ _ hSL hL hZ3 ⟨e'⟩
-  exact center_eq_bot_of_card hSL hL hZ3 ((Nat.card_congr e'.toEquiv).trans card_projSU)
+  exact center_eq_bot_of_card hSL hL hZ3 ((Nat.card_congr e'.toEquiv).trans PGLModel.card_projSU_five_four)
     u54_orderChecks.1 u54_orderChecks.2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 

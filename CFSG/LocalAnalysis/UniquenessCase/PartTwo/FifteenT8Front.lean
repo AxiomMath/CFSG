@@ -198,9 +198,9 @@ theorem s15_T8_transvection (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V
     exact hW0
   have hxV1 : conjSubgroup (v1Sub D.M ⊥ V hV L) x = v1Sub D.M ⊥ V hV L :=
     conjSubgroup_eq_iff_mem_normalizer.mpr
-      (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV hxM)
+      (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV hxM)
   have hxN : x ∈ normalizer (((wSub ⊥ V hV L ⊔ v1Sub D.M ⊥ V hV L : Subgroup G)) : Set G) := by
-    rw [← conjSubgroup_eq_iff_mem_normalizer, s15_T7_conjSubgroup_sup, hxW, hxV1]
+    rw [← conjSubgroup_eq_iff_mem_normalizer, WeakClosure81.nineThree_conj_sup, hxW, hxV1]
   set F : Subgroup G := Subgroup.zpowers x with hF
   have hFM : F ≤ D.M := by rw [hF]; exact Subgroup.zpowers_le.2 hxM
   have hFN : F ≤ normalizer (((wSub ⊥ V hV L ⊔ v1Sub D.M ⊥ V hV L : Subgroup G)) : Set G) := by
@@ -216,12 +216,12 @@ theorem s15_T8_transvection (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V
     rw [hW0, ← hK₀] at h1
     rw [h1, hEmq]
   have hKle : imgTil (v1Sub D.M ⊥ V hV L) V hV K₀ ≤ wStar D.M ⊥ V hV L :=
-    s15_LP_imgTil_mono hV hK₀W
+    c8_imgTil_mono hV hK₀W
   have hmK : E3.mQuot (wStar D.M ⊥ V hV L)
       (imgTil (v1Sub D.M ⊥ V hV L) V hV K₀) ≤ 1 :=
     (s15_LP_mQuot_imgTil_le hV hK₀W hW0leV).trans hmK₀.le
   have hxs1 : x ∈ stabTil (v1Sub D.M ⊥ V hV L) V :=
-    s15_T7_le_stabTil_v1Sub h.hyp151 hxM
+    s15_Three_M_le_stabTil_star h.hyp151 hxM
   set φ : MulAut (Vtil (v1Sub D.M ⊥ V hV L) V hV) :=
     actTil (v1Sub D.M ⊥ V hV L) V hV ⟨x, hxs1⟩ with hφdef
   have hφF : φ ∈ barSub (v1Sub D.M ⊥ V hV L) V hV F := by

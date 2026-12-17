@@ -1,30 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixLagrangianSylow
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.ZetaValues
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix
 
 open Matrix
-
-theorem card_image_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι (ZMod 2)) : (Finset.univ.image A.mulVec).card = 2 ^ A.rank := by
-  have h1 : (Finset.univ.image A.mulVec).card = Nat.card (Set.range A.mulVec) := by
-    rw [Nat.card_eq_card_toFinset, Set.toFinset_range]
-  have h2 : Set.range A.mulVec = (LinearMap.range A.mulVecLin : Set (ι → ZMod 2)) := by
-    rw [LinearMap.coe_range, coe_mulVecLin]
-  have hfin : Module.Finite (ZMod 2) (LinearMap.range A.mulVecLin) := Module.Finite.range _
-  have h3 := @Module.natCard_eq_pow_finrank (ZMod 2) (LinearMap.range A.mulVecLin) _
-    (Submodule.addCommGroup _) (Submodule.module _) hfin
-  rw [h1, h2, SetLike.coe_sort_coe, h3, Nat.card_zmod]
-  rfl
-
-theorem rank_eq_iff_card_image {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι (ZMod 2)) (r : ℕ) :
-    A.rank = r ↔ (Finset.univ.image A.mulVec).card = 2 ^ r := by
-  rw [card_image_mulVec]
-  exact (Nat.pow_right_injective le_rfl).eq_iff.symm
 
 theorem rank_congr_three (D : GL (Fin 3) (ZMod 2)) (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
     ((D : Matrix (Fin 3) (Fin 3) (ZMod 2)) * B * (D : Matrix (Fin 3) (Fin 3) (ZMod 2))ᵀ).rank =
@@ -416,16 +400,10 @@ theorem sym_rank_two_alternating_iff (B : binarySymMatrices 3) :
   rw [← altBits_symEquiv_iff, ← rkBits_symEquiv_eq_iff, show 2 ^ 2 = 4 from rfl,
     rkBits_four_alt_iff_altMat, symMat_symEquiv]
 
-theorem det_GL_three_eq_one (D : GL (Fin 3) (ZMod 2)) :
-    (D : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-  have h := (Matrix.isUnit_iff_isUnit_det _).1 D.isUnit
-  have : ∀ a : ZMod 2, IsUnit a → a = 1 := by decide
-  exact this _ h
-
 theorem coe_inv_eq_adjugate_three (D : GL (Fin 3) (ZMod 2)) :
     ((D⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
       (D : Matrix (Fin 3) (Fin 3) (ZMod 2)).adjugate := by
-  rw [Matrix.coe_units_inv, Matrix.inv_def, det_GL_three_eq_one, Ring.inverse_one, one_smul]
+  rw [Matrix.coe_units_inv, Matrix.inv_def, Quasithin.H13.U3.L32Mod.det_eq_one_of_zmod_two, Ring.inverse_one, one_smul]
 
 theorem mul_altMat_mul_transpose (D : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
     (D : Matrix (Fin 3) (Fin 3) (ZMod 2)) * altMat v * (D : Matrix (Fin 3) (Fin 3) (ZMod 2))ᵀ =

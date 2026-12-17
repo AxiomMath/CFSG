@@ -22,7 +22,7 @@ lemma hdRo7CLStab_normalizes
   obtain ⟨g, -, hgN, hφg⟩ := mem_ggAutomizer_iff.mp hψ
   have hgL : g ∈ Subgroup.normalizer (L : Set G) := by
     refine mem_normalizer_of_sstar' hS hnc ?_
-    apply CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers_of_mem
     have hconj : g * x * g⁻¹ = x := by
       have h1 : g * (⟨x, hx⟩ : ↥Bs) * g⁻¹ = (⟨x, hx⟩ : ↥Bs) := by
         rw [← hφg (⟨x, hx⟩ : ↥Bs), hψx]

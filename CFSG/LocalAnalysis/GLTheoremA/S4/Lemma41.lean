@@ -113,6 +113,6 @@ theorem lemma41_max {p : ℕ} (hc : S4Ctx G p) {t t' : Triple G}
         have h1 := mem_normalizer_iff_gLBConj_eq.1 (hB'L hb)
         have h2 := mem_normalizer_iff_gLBConj_eq.1 hbC
         rw [mem_normalizer_iff_gLBConj_eq, gLBConj_inf, h1, h2]
-      exact mem_normalizer_closureIn (mem_normalizer_glaPLayer hbLC) (mem_normalizer_glaPLayer hbC)
+      exact mem_normalizer_closureIn (Sec7.mem_normalizer_glaPLayer hbLC) (Sec7.mem_normalizer_glaPLayer hbC)
 
 end CFSG.LocalAnalysis.GLTheoremA

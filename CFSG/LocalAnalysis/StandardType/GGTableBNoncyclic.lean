@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,20 +58,6 @@ instance ggInnNormal (R : Type*) [Group R] : (MulAut.conj : R →* MulAut R).ran
 theorem ggOutdiagCyclic_of_subset_inn {R : Type} [Group R] {I : Set (MulAut R)}
     (h : I ⊆ (MulAut.conj : R →* MulAut R).range) : GGOutdiagCyclic R I :=
   ⟨1, fun _ hφ => Subgroup.mem_sup_left (h hφ)⟩
-
-theorem mulAut_conj_injective {R : Type*} [Group R] (hR : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro r hr
-  have hc : r ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut R => φ g) hr
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * r = r * g * r⁻¹ * r := by rw [this]
-      _ = r * g := by group
-  rw [hR] at hc
-  exact (Subgroup.mem_bot.mp hc)
 
 section Core
 
@@ -129,7 +118,7 @@ theorem exists_noncyclic_quot_of_outdiag {p : ℕ} (hp : p.Prime) {B : Subgroup 
     intro k k' h
     exact Subtype.ext (Subtype.ext (congrArg (fun z : β.ker => (z : B)) h))
   set F := β₀.range.comap (MulAut.conj : R →* MulAut R) with hF
-  have hinj := mulAut_conj_injective hR
+  have hinj := conj_injective_of_center_bot hR
   have hFcard : Nat.card F = Nat.card β₀.range := by
     have h := Subgroup.map_comap_eq (MulAut.conj : R →* MulAut R) β₀.range
     rw [← hN, inf_eq_right.mpr hβ₀N] at h
@@ -171,18 +160,6 @@ theorem pow_four_le_card_of_bmax {p : ℕ} (hp : p.Prime) {B : Subgroup G}
   rw [hB.2.1]
   exact Nat.pow_le_pow_right hp.pos h4
 
-omit [Finite G] in
-theorem center_eq_bot_of_simple_nonabelian {R : Type*} [Group R] [IsSimpleGroup R]
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hb : b ∈ Subgroup.center R := by
-      rw [h]
-      exact Subgroup.mem_top b
-    exact hab ((Subgroup.mem_center_iff.mp hb) a)
-
 theorem exists_noncyclic_of_marking_outdiag {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G}
     {L : Subgroup G} (hS : LargeEvenSStar p B x L) (h4 : 4 ≤ LargeEvenTwoLocalRank p G)
     (hM : LargeEvenMarking L fun _ R _ I _ θ => (B ≤ Subgroup.normalizer (L : Set G) ∧
@@ -194,7 +171,7 @@ theorem exists_noncyclic_of_marking_outdiag {p : ℕ} (hp : p.Prime) {B : Subgro
   obtain ⟨R, _, I, F, hs, hna, θ, ⟨hBN, h3⟩, hO⟩ := largeEvenRawDatum_exists hraw
   have := hs
   obtain ⟨F', hF', hnc⟩ := exists_noncyclic_quot_of_outdiag hp hS hL
-    (center_eq_bot_of_simple_nonabelian hna) θ hBN h3 hO (pow_four_le_card_of_bmax hp hS.1 h4)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna) θ hBN h3 hO (pow_four_le_card_of_bmax hp hS.1 h4)
   exact exists_noncyclic_of_noncyclic_quot (θ.toMonoidHom.comp (QuotientGroup.mk' _))
     (θ.surjective.comp (QuotientGroup.mk'_surjective _)) hF' hnc
 
@@ -227,3 +204,54 @@ theorem ggLNoncyclicInput_of_labels
 end Input
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ta4_labelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
+    (h : LargeEvenLabelAll lab P)
+    (hPP' : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F) :
+    LargeEvenLabelAll lab P' := by
+  intro Q hQ
+  exact largeEvenRawDatum_mono (fun R inst I F hq => ⟨hq.1, @hPP' R inst I F hq.2⟩) (h Q hQ)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggMarking_and_labelAll_dep {X : Type*} [Group X] {P : LargeEvenMarkProp X}
+    {P' : LargeEvenLabel → LargeEvenRawCont}
+    (hall : ∀ lab, LargeEvenInLambda2 lab → LargeEvenLabelAll lab (P' lab))
+    (h : LargeEvenMarking X P) :
+    LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ P' lab R I F := by
+  obtain ⟨hX, lab, hlab, hraw⟩ := h
+  refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ (hall lab hlab _ hraw)⟩
+  rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
+  exact ⟨hs, hna, θ, hθ, hP'⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG
+open CFSG.Assembly
+
+public theorem largeEvenLabelAll_self (lab : LargeEvenLabel) :
+    LargeEvenLabelAll lab fun R _ I F =>
+      ∀ Φ : LargeEvenRawCont, Φ R I F → LargeEvenRawDatum lab Φ := by
+  intro Q h
+  obtain ⟨t, l, n⟩ := lab
+  cases t
+  all_goals dsimp only [LargeEvenRawDatum] at h ⊢
+  all_goals try split_ifs at h ⊢
+  all_goals first
+    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
+       exact ⟨K, i1, i2, hK, b, c, hbc, hq, fun Φ hΦ => ⟨K, i1, i2, hK, b, c, hbc, hΦ⟩⟩)
+    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
+       exact ⟨K, i1, i2, hK, hq, fun Φ hΦ => ⟨K, i1, i2, hK, hΦ⟩⟩)
+
+end CFSG.StandardType.SCFourCover

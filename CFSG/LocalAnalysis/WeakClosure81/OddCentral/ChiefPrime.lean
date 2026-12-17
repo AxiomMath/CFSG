@@ -2,6 +2,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Embedding
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.QAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup

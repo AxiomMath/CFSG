@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Defs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -91,17 +93,17 @@ theorem u3_involution_central {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {K : Type
     rw [CharP.cast_eq_zero_iff F p] at h'
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hF hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e T S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T S
   have hT : (T : Subgroup K).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have htR : e' t ∈ rootGroup J hJ := by
     rw [← hT]
-    exact (UnitaryModel.mem_map_iff e' _ t).2 htT
+    exact (mem_map_equiv_iff e' _ t).2 htT
   have hz'1 : e' z ≠ 1 := fun h => hz1 (e'.injective (h.trans (map_one e').symm))
   have ht'1 : e' t ≠ 1 := fun h => ht1 (e'.injective (h.trans (map_one e').symm))
   have hz'2 : e' z ^ 2 = 1 := by rw [← map_pow, hz2, map_one]
   have hz't : e' z * e' t = e' t * e' z := by rw [← map_mul, ← map_mul, hzt]
   have key := U3InvolutionCentral.model_central J hJ hF hfix hp hp2 hq h2 htR ht'1 hz'1 hz'2 hz't
-  apply (UnitaryModel.mem_centralizer_map_iff e' (T : Subgroup K) t).1
+  apply (ReeModel.mem_centralizer_map_iff e' (T : Subgroup K) t).1
   rw [hT]
   exact key
 

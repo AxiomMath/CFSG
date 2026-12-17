@@ -1,7 +1,6 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE189OrthMain
-public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofOrthBridge
 public import Certificates.Certificate45
 public import Certificates.Certificate46
@@ -62,11 +61,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.ModelFacts
 
 variable {p e : ℕ} [Fact p.Prime]
 
-private theorem e189_commutator_eq_of_le {G : Type} [Group G] {R : Subgroup G}
-    (h : R ≤ ⁅R, R⁆) : ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
-
 theorem e189ModelAt_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
     (hadm : StatedLieAdmissible .POmegaOdd n p e) : E189ModelAt p e .POmegaOdd n := by
   have hn3 : 3 ≤ n := hadm.2.2.1
@@ -84,7 +78,7 @@ theorem e189ModelAt_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
   refine e189AtFam_spin_of_ne8 hodd (nondegenerate_polarBilin_quadOdd n _ h2) (by omega)
     (by omega) (centerScalar_quadOdd h2 hn3) _ ?_ ?_ (fundCorr_odd hp2 hq hadm).1
   · intro R hR
-    exact e189_commutator_eq_of_le (hperf R hR)
+    exact eq_commutator_of_le (hperf R hR)
   · intro R hR g
     exact conjSub_mem_fundamentalSubgroups hR g
 
@@ -107,7 +101,7 @@ theorem e189ModelAt_plus_of_five_le (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
     refine e189AtFam_spin_of_ne8 hodd (nondegenerate_polarBilin_quadPlus n _) (by omega)
       (by omega) (centerScalar_quadPlus hn3) _ ?_ ?_ (fundCorr_plus hp2 hq hn4).1
     · intro R hR
-      exact e189_commutator_eq_of_le (hP R hR)
+      exact eq_commutator_of_le (hP R hR)
     · intro R hR g
       exact conjSub_mem_fundamentalSubgroups hR g
   exact key _ (ModelFacts.modelUniv_POmegaPlus hn3) hperf
@@ -131,7 +125,7 @@ theorem e189ModelAt_minus_of_five_le (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ
     (by omega) (centerScalar_quadMinus hn4 (minusCoeffs_irr p e)) _ ?_ ?_
     (fundCorr_minus hp2 hq hadm).1
   · intro R hR
-    exact e189_commutator_eq_of_le (hperf R hR)
+    exact eq_commutator_of_le (hperf R hR)
   · intro R hR g
     exact conjSub_mem_fundamentalSubgroups hR g
 
@@ -154,7 +148,7 @@ theorem e189ModelAt_minus_four (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (fun F₀ F₁ hF => false_of_orth_quadMinus_four h2 (minusCoeffs_irr p e) h4 F₀ F₁ hF) _ ?_ ?_
     (fundCorr_minus hp2 hq hadm).1
   · intro R hR
-    exact e189_commutator_eq_of_le (hperf R hR)
+    exact eq_commutator_of_le (hperf R hR)
   · intro R hR g
     exact conjSub_mem_fundamentalSubgroups hR g
 

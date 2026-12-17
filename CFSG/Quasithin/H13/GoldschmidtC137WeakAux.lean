@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -64,7 +65,7 @@ theorem alpha_facts' (hVR : V ≤ R) (hRN : R ≤ Subgroup.normalizer (V : Set G
       IsMaxElemAbelian Q ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) := by
     intro A hA
     have hEe : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) :=
-      isElemAbelian_sup_of_commute (isElemAbelian_mono inf_le_left hA.2.1) hV
+      isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hV
         fun a ha v hv => (Subgroup.mem_centralizer_iff.1 ha.2 v hv).symm
     have hEQ : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ Q :=
       sup_le (le_inf (inf_le_left.trans hA.1) inf_le_right) hVQ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCFrame
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -81,7 +82,7 @@ private theorem card_closure_range_eq_pow_aux4 {p : ℕ} [Fact p.Prime] {m : ℕ
   have hinf : Nat.card (A ⊓ B : Subgroup G) = 1 := by
     rw [hB]
     exact card_closure_range_eq_pow_aux3 (Fact.out : p.Prime) hnot hcardB
-  have h := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC.card_sup_mul_card_inf_of_le_normalizer'
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     hBnorm
   rw [hinf, hcardB, mul_one, hcardA] at h
   rw [hsup, h, pow_succ]

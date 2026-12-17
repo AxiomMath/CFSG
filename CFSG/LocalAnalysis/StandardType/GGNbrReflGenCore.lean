@@ -201,28 +201,16 @@ theorem ggReflGenerated_of_ggTorusReflGenW {p r : ℕ} {B Bs : Subgroup G} {x : 
 
 section Over
 
-omit [Finite G] in
-theorem exists_overGamma_of_mem_ggAutomizer {Bs X : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (X : Set G)) {c : MulAut ↥Bs} (hc : c ∈ ggAutomizer X Bs) :
-    ∃ a ∈ ggAutomizer (MulAut.conj : ↥X →* MulAut ↥X).range (ggGamma X hN).range,
-      GGOverGamma hN c a := by
-  obtain ⟨g, hgX, hgN, hcg⟩ := mem_ggAutomizer_iff.mp hc
-  have hc_eq : c = ggConjAut Bs hgN := MulEquiv.ext fun b => Subtype.ext (hcg b)
-  subst hc_eq
-  exact ⟨_, ggConjAut_mem_ggAutomizer (g := MulAut.conj (⟨g, hgX⟩ : ↥X))
-    (MonoidHom.mem_range.mpr ⟨⟨g, hgX⟩, rfl⟩) (conj_mem_normalizer_range_ggGamma hN hgX hgN),
-    ggOverGamma_conjAut hgX hgN⟩
-
 private noncomputable def ggAutomizerGammaChoice {Bs X : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (X : Set G)) (c : ggAutomizer X Bs) :
     MulAut ↥(ggGamma X hN).range :=
-  Classical.choose (exists_overGamma_of_mem_ggAutomizer hN c.2)
+  Classical.choose (tb_lift hN c.2)
 
 omit [Finite G] in
 private theorem ggAutomizerGammaChoice_overGamma {Bs X : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (X : Set G)) (c : ggAutomizer X Bs) :
     GGOverGamma hN (c : MulAut ↥Bs) (ggAutomizerGammaChoice hN c) :=
-  (Classical.choose_spec (exists_overGamma_of_mem_ggAutomizer hN c.2)).2
+  (Classical.choose_spec (tb_lift hN c.2)).2
 
 noncomputable def ggAutomizerGammaHom {Bs X : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (X : Set G)) :
@@ -230,7 +218,7 @@ noncomputable def ggAutomizerGammaHom {Bs X : Subgroup G}
       ggAutomizer (MulAut.conj : ↥X →* MulAut ↥X).range (ggGamma X hN).range :=
   { toFun := fun c =>
       ⟨ggAutomizerGammaChoice hN c,
-        (Classical.choose_spec (exists_overGamma_of_mem_ggAutomizer hN c.2)).1⟩
+        (Classical.choose_spec (tb_lift hN c.2)).1⟩
     map_one' := by
       apply Subtype.ext
       exact GGOverGamma.unique (ggAutomizerGammaChoice_overGamma hN 1) GGOverGamma.one

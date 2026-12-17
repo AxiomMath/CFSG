@@ -80,7 +80,7 @@ theorem e6d4t2_step_mem_torus
     rcases hcase with ⟨hΦ, -⟩ | ⟨hΦ, -⟩
     · rw [hΦ]
       obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-      rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+      rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit]
       exact rootDiagUnit_mem_torusGroup _
     · rw [hΦ]
       exact twistHom_mem_torusGroup' (t := TwistTag.E6) (K := L) (σ := Fr) hsurj hh
@@ -151,14 +151,14 @@ theorem e6d4t2_graph_neg (x : Fin Tag.E6.rank → ℤ) :
 
 theorem e6d4t2_w0_mul_self
     : e6d4t2W0 * e6d4t2W0 = 1 := by
-  refine CFSG.RankThree.E6.eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   rw [mul_smul, one_smul, e6d4t2_w0_smul, e6d4t2_w0_smul, e6d4t2_graph_neg, neg_neg,
     e6d4t2_graph_graph]
 
 theorem e6d4t2_weylTwist_eq
     (x : WeylGroup Tag.E6) : e6WeylTwist x = e6d4t2W0 * x * e6d4t2W0⁻¹ := by
   have hinv : e6d4t2W0⁻¹ = e6d4t2W0 := inv_eq_of_mul_eq_one_right e6d4t2_w0_mul_self
-  refine CFSG.RankThree.E6.eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   have h1 : e6WeylTwist x • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) =
       permLattice e6Graph (x • permLattice e6Graph (Pi.single j 1)) := by
     have := e6WeylTwist_smul x (permLattice e6Graph (Pi.single j 1))

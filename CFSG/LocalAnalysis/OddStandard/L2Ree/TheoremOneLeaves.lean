@@ -38,6 +38,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSporXON
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSporXSuz
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndB414Lit
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415WiringLit
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -55,7 +56,7 @@ theorem theoremOne_of_leaves
     HarrisLit.TheoremOne := by
   have hT1 := HarrisLit.T1.harris82Theorem1KProper_of_ci hCI
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
-  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := GrSLit.gls3OddLieAutComponentsInput_holds
+  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := SeitzReduction.gls3OddLieAutComponentsInput
   have hI48 : CFSG.Quasithin.HSType.StatementI48 := CFSG.Quasithin.HSType.statementI48_holds
   have hCO : HarrisLit.L33.E1.ChevOddInnerInput := HarrisLit.L33.E1.chevOddInnerInput_holds
   have hP2 : HarrisLit.Harris81Lemma33Simple :=
@@ -74,7 +75,7 @@ theorem theoremOne_of_leaves
           (HarrisLit.harris81Lemma35IdentCoverFact_of_four
             (HarrisLit.harris81Lemma35IdentFourCoverFact_of_evenSpor hGA hES))))
   have hT2 : HarrisLit.Harris82Theorem2SLTwo :=
-    HarrisLit.harris82Theorem2SLTwo_of_theorem1 hT1 hGA hID
+    CFSG.ComponentClassification.HarrisLit.T23.harris82Theorem2SLTwo_holds hT1 hGA hID
   have hT3 : HarrisLit.Harris82Theorem3SLTwo :=
     HarrisLit.harris82Theorem3SLTwo_of_theorem1 hT1 hGA hID hCI
   have h36B : HarrisLit.N36.EvenLieOuterCoverFact :=

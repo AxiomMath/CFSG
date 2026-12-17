@@ -100,7 +100,7 @@ theorem six9_key (hK : UCK.K47) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Su
 theorem r6_3_of_theoremC (Dat : Data G) (hC : TheoremCAt Dat.M) : R6_3 Dat := by
   intro r hr hr2 E hEM hEel hEcard hΓ
   have hE2 : 2 ≤ Open.pRank r E := by
-    have := le_pRank_of_elemAbelian hr le_rfl hEel hEcard
+    have := GLTheoremA.S11.y10xE_le_pRank hr le_rfl hEel hEcard
     exact this
   ext N
   constructor
@@ -123,7 +123,7 @@ theorem r6_9_of_K47 (hK : UCK.K47) (hC : TheoremCAt Dat.M) (h67 : R6_7 Dat) :
       omega
     have hXp : IsPGroup 2 X := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hXcard)
     have hloc : IsTwoLocal (normalizer (X : Set G)) := ⟨X, hXbot, hXp, rfl⟩
-    obtain ⟨N', hN'max, hN'⟩ := exists_rankThreeIsMaxTwoLocal_ge_uc6 hloc
+    obtain ⟨N', hN'max, hN'⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
     have h63 : calMOf E = {Dat.M} := r6_3_of_theoremC Dat hC r hr hr2 E hEM hEel hEcard hΓ
     have hN'E : N' ∈ calMOf E := ⟨hN'max, hEX.trans hN'⟩
     rw [h63] at hN'E

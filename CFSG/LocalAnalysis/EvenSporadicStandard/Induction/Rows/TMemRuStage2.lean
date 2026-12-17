@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuStage2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Lemma36Q
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuConfig
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuInputsHered
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem ruNoOtherAt_proved
     rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk]
     exact hu2
   have hcard'' : Nat.card ↥(centralizer ({u''} : Set ↥(L.subgroupOf N))) = 116480 := by
-    rw [card_centralizer_subtype (L.subgroupOf N) u'']
+    rw [card_centralizer_subgroup (L.subgroupOf N) u'']
     exact card_centralizer_of_ruPair hLs' hQN
   have hK'' : kComponent (L.subgroupOf N) u'' ≤ M.subgroupOf N := by
     unfold kComponent

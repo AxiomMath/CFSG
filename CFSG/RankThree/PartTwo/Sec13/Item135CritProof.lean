@@ -116,7 +116,7 @@ theorem exists_isThompsonCritical_omega (hp2 : p ≠ 2) (hP : IsPGroup p P) :
     rw [hDdef] at hx
     obtain ⟨y, hy, rfl⟩ := mem_map.1 hx
     rw [subtype_apply, ← coe_pow, hΩpow y hy, coe_one]
-  · apply isPGroup_of_coprime_eq_one
+  · apply HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime
     rintro ⟨α, hα⟩ hcop
     rw [orderOf_mk] at hcop
     exact Subtype.ext (hdet α hcop fun x hx => ((mem_fixingSubgroup_iff (MulAut P)).1 hα) x hx)

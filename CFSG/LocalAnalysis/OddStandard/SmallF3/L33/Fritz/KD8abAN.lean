@@ -307,7 +307,7 @@ theorem not_conjTo_U₁ (he : T.e = false) {x : X} (hx : x ∈ T.T₂)
     · obtain ⟨a, rfl⟩ := H.mem_range_of_mem_S₁ h
       have ha : MA.inM a = true := (comm_w₁_iff a).mp (H.ι_injective (by
         rw [map_mul, map_mul]; exact hxw))
-      exact mem_sup_left ⟨a, ha, rfl⟩
+      exact Subgroup.mem_sup_left ⟨a, ha, rfl⟩
     · obtain ⟨a, ha⟩ := H.mem_range_of_mem_S₁ h
       have hxe : x = H.ι a * T.p := by rw [ha]; group
       have hpw : T.p * H.ι MA.w₁ = H.ι MA.w₁ * T.p := by
@@ -323,7 +323,7 @@ theorem not_conjTo_U₁ (he : T.e = false) {x : X} (hx : x ∈ T.T₂)
       have ham : MA.inM a = true := (comm_w₁_iff a).mp (H.ι_injective (by
         rw [map_mul, map_mul]; exact haw))
       rw [hxe]
-      exact mul_mem (mem_sup_left ⟨a, ham, rfl⟩) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ⟨a, ham, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers _))
   · exact T.not_conjTo_of_comm_w₁ he hx hxR hxw
 
 end TD

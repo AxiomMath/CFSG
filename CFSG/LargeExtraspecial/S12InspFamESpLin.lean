@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspFamESpBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -34,7 +36,7 @@ theorem pr_of_perp {x : ι → ZMod 2} (hxv : b x v = 0) (hxy : b x y = 0) : pr 
   rw [pr, hxv, hxy, zero_smul, zero_smul, add_zero, add_zero]
 
 theorem eq_pr_add {x : ι → ZMod 2} (hxv : b x v = 0) : x = pr b v y x + b x y • v := by
-  rw [pr, hxv, zero_smul, add_zero, add_assoc, add_self_vec, add_zero]
+  rw [pr, hxv, zero_smul, add_zero, add_assoc, add_self_pi, add_zero]
 
 theorem b_pr_right {w : ι → ZMod 2} (hwv : b w v = 0) (hwy : b w y = 0) (x : ι → ZMod 2) :
     b w (pr b v y x) = b w x := by
@@ -46,14 +48,14 @@ include halt hyv
 
 theorem b_pr_v (x : ι → ZMod 2) : b (pr b v y x) v = 0 := by
   rw [pr, add_left, add_left, smul_left, smul_left, halt v, hyv, mul_zero, mul_one, add_zero,
-    add_self_zmod2]
+    two_add_self]
 
 theorem b_pr_y (x : ι → ZMod 2) : b (pr b v y x) y = 0 := by
   rw [pr, add_left, add_left, smul_left, smul_left, b_symm halt v y, hyv, halt y, mul_one,
-    mul_zero, add_zero, add_self_zmod2]
+    mul_zero, add_zero, two_add_self]
 
 theorem pr_v : pr b v y v = 0 := by
-  rw [pr, b_symm halt v y, hyv, halt v, one_smul, zero_smul, add_zero, add_self_vec]
+  rw [pr, b_symm halt v y, hyv, halt v, one_smul, zero_smul, add_zero, add_self_pi]
 
 end Proj
 
@@ -110,16 +112,16 @@ theorem mem_rad_of_res (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {c : SpG b}
     _ = act c (pr b v y x) + b x y • v := by rw [act_add, act_smul, hcv]
     _ = pr b v y x + b (act c (pr b v y x)) y • v + b x y • v := by rw [← h2]
     _ = x + b (act c (pr b v y x)) y • v + (b x y • v + b x y • v) := by rw [hpx]; abel
-    _ = x + b (act c (pr b v y x)) y • v := by rw [add_self_vec, add_zero]
+    _ = x + b (act c (pr b v y x)) y • v := by rw [add_self_pi, add_zero]
 
 variable (b) in
 @[expose] noncomputable def uvec (y : ι → ZMod 2) (k : SpG b) : ι → ZMod 2 := act k y + y
 
 theorem act_y_eq (k : SpG b) : act k y = y + uvec b y k := by
-  rw [uvec, add_comm, add_assoc, add_self_vec, add_zero]
+  rw [uvec, add_comm, add_assoc, add_self_pi, add_zero]
 
 theorem b_uvec_v {k : SpG b} (hkv : act k v = v) : b (uvec b y k) v = 0 := by
-  rw [uvec, add_left, b_act_left hkv, add_self_zmod2]
+  rw [uvec, add_left, b_act_left hkv, two_add_self]
 
 theorem act_eq_of_mem_rad (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {k : SpG b}
     (hk : k ∈ rad b v) {x : ι → ZMod 2} (hx : b x v = 0) :
@@ -131,7 +133,7 @@ theorem act_eq_of_mem_rad (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {k : SpG b
   simp only [add_left, add_right, smul_left] at e
   rw [b_symm halt v y, hyv, hvu] at e
   have e' : b x (uvec b y k) + c = 0 := by linear_combination e
-  rw [hc, ← eq_of_add_eq_zero_zmod2 e']
+  rw [hc, ← zmod2_eq_of_add_eq_zero e']
 
 variable (b) in
 @[expose] noncomputable def piv (v y : ι → ZMod 2) (k : SpG b) : ι → ZMod 2 :=
@@ -146,7 +148,7 @@ theorem b_piv_y (halt : ∀ x, b x x = 0) (hyv : b y v = 1) (k : SpG b) :
   b_pr_y halt hyv _
 
 theorem piv_one : piv b v y 1 = 0 := by
-  rw [piv, uvec, act_one, add_self_vec, pr_zero]
+  rw [piv, uvec, act_one, add_self_pi, pr_zero]
 
 theorem piv_mul (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {k k' : SpG b} (hk : k ∈ rad b v)
     (hk' : k' ∈ rad b v) : piv b v y (k * k') = piv b v y k + piv b v y k' := by
@@ -157,7 +159,7 @@ theorem piv_mul (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {k k' : SpG b} (hk :
       act_y_eq (k := k)]
     calc y + uvec b y k + (uvec b y k' + b (uvec b y k') (uvec b y k) • v) + y =
         (y + y) + (uvec b y k + uvec b y k' + b (uvec b y k') (uvec b y k) • v) := by abel
-      _ = _ := by rw [add_self_vec, zero_add]
+      _ = _ := by rw [add_self_pi, zero_add]
   rw [piv, e, pr_add, pr_add, pr_smul, pr_v halt hyv, smul_zero, add_zero]
   rfl
 
@@ -171,9 +173,9 @@ theorem eq_one_or_eq_of_piv (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {T : SpG
   have key : ∀ x, act k x = x + (b (uvec b y k) y * b x v) • v := by
     intro x
     have hx' : b (x + b x v • y) v = 0 := by
-      rw [add_left, smul_left, hyv, mul_one, add_self_zmod2]
+      rw [add_left, smul_left, hyv, mul_one, two_add_self]
     have hxx : x = (x + b x v • y) + b x v • y := by
-      rw [add_assoc, add_self_vec, add_zero]
+      rw [add_assoc, add_self_pi, add_zero]
     have e1 : b (x + b x v • y) (uvec b y k) = 0 := by
       rw [hu', smul_right, hx', mul_zero]
     conv_lhs => rw [hxx]
@@ -183,8 +185,8 @@ theorem eq_one_or_eq_of_piv (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {T : SpG
     rw [smul_smul, mul_comm (b x v)]
     calc x + b x v • y + (b x v • y + (b (uvec b y k) y * b x v) • v) =
         x + (b (uvec b y k) y * b x v) • v + (b x v • y + b x v • y) := by abel
-      _ = _ := by rw [add_self_vec, add_zero]
-  rcases zmod_two_cases (b (uvec b y k) y) with h | h
+      _ = _ := by rw [add_self_pi, add_zero]
+  rcases zmod2_cases (b (uvec b y k) y) with h | h
   · left
     exact act_ext fun x => by rw [key, h, zero_mul, zero_smul, add_zero, act_one]
   · right
@@ -193,9 +195,9 @@ theorem eq_one_or_eq_of_piv (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {T : SpG
 theorem piv_conj (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {c k : SpG b} (hcv : act c v = v)
     (hk : k ∈ rad b v) : piv b v y (c * k * c⁻¹) = res b v y c (piv b v y k) := by
   have hcv' : act c⁻¹ v = v := act_inv_eq hcv
-  have hz : b (act c⁻¹ y + y) v = 0 := by rw [add_left, b_act_left hcv', add_self_zmod2]
+  have hz : b (act c⁻¹ y + y) v = 0 := by rw [add_left, b_act_left hcv', two_add_self]
   have hy' : act c⁻¹ y = y + (act c⁻¹ y + y) := by
-    rw [add_comm y, add_assoc, add_self_vec, add_zero]
+    rw [add_comm y, add_assoc, add_self_pi, add_zero]
   have hu : b (uvec b y k) v = 0 := b_uvec_v (mem_rad.1 hk).1
   set z := act c⁻¹ y + y with hzdef
   have e : uvec b y (c * k * c⁻¹) = act c (uvec b y k) + b z (uvec b y k) • v := by
@@ -205,7 +207,7 @@ theorem piv_conj (halt : ∀ x, b x x = 0) (hyv : b y v = 1) {c k : SpG b} (hcv 
       ← hy', act_act_inv]
     calc y + act c (uvec b y k) + b z (uvec b y k) • v + y =
         (y + y) + (act c (uvec b y k) + b z (uvec b y k) • v) := by abel
-      _ = _ := by rw [add_self_vec, zero_add]
+      _ = _ := by rw [add_self_pi, zero_add]
   have hpu : pr b v y (uvec b y k) = uvec b y k + b (uvec b y k) y • v := by
     rw [pr, hu, zero_smul, add_zero]
   rw [piv, e, pr_add, pr_smul, pr_v halt hyv, smul_zero, add_zero, res, piv, hpu,
@@ -219,7 +221,7 @@ include halt
 theorem tr_mul_self (a : ι → ZMod 2) : tr halt a * tr halt a = 1 := by
   refine act_ext fun x => ?_
   rw [act_mul, act_tr, act_tr, act_one, add_left, smul_left, halt a, mul_zero, add_zero,
-    add_assoc, add_self_vec, add_zero]
+    add_assoc, add_self_pi, add_zero]
 
 theorem tr_comm {a z : ι → ZMod 2} (h : b a z = 0) :
     tr halt a * tr halt z = tr halt z * tr halt a := by
@@ -284,14 +286,14 @@ theorem exists_perp_b_eq_one {a : ι → ZMod 2} (hv : v ≠ 0) (ha0 : a ≠ 0) 
   have key : ∀ x, b (a + b a y' • v) x = 0 := by
     intro x
     have hx : b (x + b x v • y') v = 0 := by
-      rw [add_left, smul_left, hy', mul_one, add_self_zmod2]
+      rw [add_left, smul_left, hy', mul_one, two_add_self]
     have h1 : b a (x + b x v • y') = 0 :=
-      (zmod_two_cases _).resolve_right (hcon _ hx)
+      (zmod2_cases _).resolve_right (hcon _ hx)
     rw [add_right, smul_right] at h1
     rw [add_left, smul_left, b_symm halt v x]
     linear_combination h1
   have h0 := hnd _ key
-  rcases zmod_two_cases (b a y') with h | h
+  rcases zmod2_cases (b a y') with h | h
   · rw [h, zero_smul, add_zero] at h0
     exact ha0 h0
   · rw [h, one_smul] at h0
@@ -306,8 +308,8 @@ theorem exists_perp_b_eq_one_two {a z : ι → ZMod 2} (hv : v ≠ 0) (ha0 : a �
   · exact ⟨c₁, hc₁v, hc₁, h1⟩
   by_cases h2 : b a c₂ = 1
   · exact ⟨c₂, hc₂v, h2, hc₂⟩
-  have h1' := (zmod_two_cases _).resolve_right h1
-  have h2' := (zmod_two_cases _).resolve_right h2
+  have h1' := (zmod2_cases _).resolve_right h1
+  have h2' := (zmod2_cases _).resolve_right h2
   refine ⟨c₁ + c₂, by rw [add_left, hc₁v, hc₂v, add_zero], ?_, ?_⟩
   · rw [add_right, hc₁, h2', add_zero]
   · rw [add_right, h1', hc₂, zero_add]

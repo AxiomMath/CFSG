@@ -76,7 +76,7 @@ theorem isSylowOf_DbarS (h : Config t L p f) {S : Subgroup X}
     · rintro ⟨c, hc, rfl⟩
       exact ⟨⟨c, (mem_inf.mp hc).1⟩, hc, rfl⟩
   rw [hmap, ← map_rho_L h]
-  exact isSylowOf_map (rho h) hD
+  exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (rho h) hD
 
 theorem exists_sylow_map (h : Config t L p f) {S : Subgroup X}
     (hS : IsSylowOf 2 S (centralizer ({t} : Set X))) {K : Type} [Field K] [Finite K]
@@ -87,7 +87,7 @@ theorem exists_sylow_map (h : Config t L p f) {S : Subgroup X}
   set P := (DbarS h hS).map (autEquiv e).toMonoidHom
   have hP : IsSylowOf 2 P (pGammaL2PSLRange K) := by
     rw [← map_autEquiv_innAut e]
-    exact isSylowOf_map _ (isSylowOf_DbarS h hS)
+    exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map _ (isSylowOf_DbarS h hS)
   have hT₀ : (P.comap (incl K)).map (incl K) = P :=
     map_comap_eq_self (by rw [range_incl]; exact hP.le)
   have hcard : Nat.card (P.comap (incl K)) = 2 ^ (Nat.card (PSL2 K)).factorization 2 := by
@@ -206,7 +206,7 @@ theorem coreAt_of_config
   · obtain ⟨-, hf', -, -, K, _, _, hK, ⟨e⟩⟩ := lieModel_psl2_data hm
     obtain ⟨hord, hr⟩ := model_involution h hS (isOddPrimePower_of hp' hp2' hf' hK) e hαα hwD hwn
     have h2 : (autEquiv e α).right ^ 2 = 1 := by
-      rw [← right_pow, orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hord)]
+      rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq hord)]
       rfl
     exact Model.even_of_orderOf_two hp' hK (orderOf_eq_prime h2 hr)
 

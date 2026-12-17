@@ -27,7 +27,6 @@ import CFSG.CGT.Timmesfeld75.Main
 import CFSG.LargeExtraspecial.S9TIXC
 import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Timmesfeld.Bridge.Asc72Lift
 
 public section
@@ -44,20 +43,12 @@ private theorem card_quotient_center_eq_ordTwistedA {X : Type} [Group X] {k f : 
     Nat.prime_two hf hF hk, ordTwistedA, Nat.sub_add_cancel (by omega : 1 ≤ k),
     mul_comm (k - 1) k]
 
-private theorem card_quotient_center_eq_ordBC {X : Type} [Group X] {m f : ℕ}
-    {s : X} (hf : 1 ≤ f) (h : SevenK.IsSymplecticTransvection X m f s) :
-    ∃ j : ℕ, m = 2 * j ∧ Nat.card (X ⧸ Subgroup.center X) = ordBC j (2 ^ f) := by
-  obtain ⟨j, hm, F, _, _, hcard, e, -⟩ := h
-  refine ⟨j, hm, ?_⟩
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.RankThree.GF2n.Smith81.Insp.KFact.card_statedSp_eq_ordBC hf hcard j
-
 theorem not_isSymplecticTransvection_of_isUnitaryTransvection {X : Type} [Group X] {s s' : X}
     {k f m f' : ℕ} (hk : 3 ≤ k) (hf : 2 ≤ f) (hf' : 2 ≤ f') (hm : 2 ≤ m)
     (h : SevenK.IsUnitaryTransvection X k f s) :
     ¬ SevenK.IsSymplecticTransvection X m f' s' := by
   intro h'
-  obtain ⟨j, rfl, hj⟩ := card_quotient_center_eq_ordBC (by omega) h'
+  obtain ⟨j, rfl, hj⟩ := card_quotient_center_of_isSymplecticTransvection (by omega) h'
   have heq : ordTwistedA (k - 1) (2 ^ f) = ordBC j (2 ^ f') :=
     (card_quotient_center_eq_ordTwistedA (by omega) (by omega) h).symm.trans hj
   rcases Nat.lt_or_ge j 3 with hj3 | hj3
@@ -83,24 +74,6 @@ theorem not_isFiveReflectionModel_of_isUnitaryTransvection {X : Type} [Group X]
 section SUTwo
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-
-private theorem nonempty_mulEquiv_statedSU_two (hF : Nat.card F = (2 ^ f) ^ 2) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield F 2 f) ≃*
-      StatedSU 2 (2 ^ f) F) := by
-  obtain ⟨ζ, hζ0, hζ⟩ := CFSG.LieType.BorelTits.exists_unitaryInvolution_eq_neg hF
-  exact ⟨(CFSG.LieType.Steinberg.hypEquiv hζ0 hζ).trans
-    (CFSG.LieType.Universal.Unitary.equivStatedSU hF 2)⟩
-
-omit [Finite F] in
-private theorem statedScalars_subgroupOf_statedSU_two_eq_bot (q : ℕ) :
-    (StatedScalars (Fin 2) F).subgroupOf (StatedSU 2 q F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨(x : GL (Fin 2) F), StatedAPI.statedSU_le_statedSL 2 q F x.2⟩ :
-      StatedSL 2 F) ∈ (StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F) :=
-    Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.1 hx)
-  rw [StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot, Subgroup.mem_bot] at hx'
-  exact Subtype.ext (congrArg (fun y : StatedSL 2 F => (y : GL (Fin 2) F)) hx')
 
 end SUTwo
 

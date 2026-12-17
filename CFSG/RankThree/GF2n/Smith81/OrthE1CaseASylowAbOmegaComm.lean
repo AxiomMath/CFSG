@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFSmall
 public import CFSG.RankThree.GF2n.Stroth80.GriessOrthSmall
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcClOrth
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 
 public section
 
@@ -131,18 +133,6 @@ theorem omegaComm_of_mulEquiv {H G : Type} [Group H] [Group G] {Ω : Subgroup H}
     e.injective (by rw [map_mul, map_mul]; exact key)
   exact congrArg Subtype.val h2
 
-theorem omegaComm_charP_two (F : Type) [Field F] [Finite F] {q : ℕ}
-    (hq : Nat.card F = 2 ^ q) : CharP F 2 := by
-  let := Fintype.ofFinite F
-  obtain ⟨p, hc, n, hp, hcard⟩ := FiniteField.card' F
-  rw [← Nat.card_eq_fintype_card, hq] at hcard
-  have hdvd : p ∣ 2 ^ q := by
-    rw [hcard]
-    exact dvd_pow_self p n.ne_zero
-  have h2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst h2
-  exact hc
-
 section Omega
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -164,7 +154,7 @@ theorem omega_comm_minus {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
       ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := by
   intro P hPΩ hP
   obtain ⟨F, hF, hFin, hcardF, ⟨e⟩⟩ := exists_statedOmega_quadMinus_two_mulEquiv hirr
-  obtain ⟨k, -, hk⟩ := kfs_card_eq_two_pow K
+  obtain ⟨k, -, hk⟩ := spHomTriv_card K
   have hcard2 : Nat.card F = 2 ^ (k * 2) := by
     rw [hcardF, hk, ← pow_mul]
   have : CharP F 2 := omegaComm_charP_two F hcard2
@@ -196,7 +186,7 @@ theorem isometry_index_minus {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 
     have := CFSG.LocalAnalysis.RankFourTheoremC.crossExcCl_card_isoMinus (m := 1) hO
     norm_num [Finset.Icc_self] at this
     exact this
-  rw [h1, kfs_natCard_minus hirr]
+  rw [h1, LocalAnalysis.UniquenessCase.UC22.KOrdNat.card_statedOmega_quadMinus_two_eq hirr]
   have hq2 : 1 ≤ Nat.card K ^ 2 := Nat.one_le_pow _ _ Nat.card_pos
   have hq4 : 1 ≤ Nat.card K ^ 4 := Nat.one_le_pow _ _ Nat.card_pos
   apply Nat.cast_injective (R := ℤ)

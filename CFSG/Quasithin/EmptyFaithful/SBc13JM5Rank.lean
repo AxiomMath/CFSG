@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -96,7 +97,7 @@ theorem pRank_succ_le_of_commutes {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) 
     have h2' := Subgroup.card_dvd_of_le h1
     rwa [Nat.card_zpowers, hk] at h2'
   obtain ⟨y, hyH, hyord, hyc⟩ := exists_orderOf_eq_of_isPGroup_normalizer
-    (isPGroup_of_isElemAbelian hE) (fun e he => hEH (hEJ he)) hdvd
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE) (fun e he => hEH (hEJ he)) hdvd
   have hyE : y ∉ E := by
     intro hyE
     obtain ⟨w, hw, n, hyw⟩ := hyH
@@ -118,7 +119,7 @@ theorem pRank_succ_le_of_commutes {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) 
     (fun e he => Subgroup.mem_centralizer_iff.mp hyc e he) hyE
   have hAX : E ⊔ Subgroup.zpowers y ≤ X :=
     sup_le (hEJ.trans hJX) (Subgroup.zpowers_le.mpr (hHX hyH))
-  exact CFSG.Quasithin.le_pRank hp.out hAX hA (k := pRank p J + 1)
+  exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp.out hAX hA (k := pRank p J + 1)
     (by rw [hAcard, hEcard, pow_succ])
 
 end Rank

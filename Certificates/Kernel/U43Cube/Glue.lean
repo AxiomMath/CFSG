@@ -5,6 +5,8 @@ public import Certificates.Kernel.CU43Aut.SylGlue
 public import CFSG.Certificates.Kernel.Spor.KeyWordSound
 public import CFSG.Certificates.Kernel.Spor.ConjRunSound
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -56,11 +58,6 @@ theorem sep (x : Equiv.Perm (Fin 820)) (hx : x ∈ P)
     Fin.ext e
   rw [hfin]
   exact hfix t ht
-
-theorem cK_pidn : cK (pidn 820 10) = true := by
-  have h := kSz
-  simp only [Bool.and_eq_true] at h
-  exact h.1.2
 
 theorem rep_natArr {a : Array ℕ} {g : Equiv.Perm (Fin 820)} (hs : a.size = 820)
     (h : CFSG.Monster.B.Co2.Rep 820 a g) :
@@ -250,7 +247,7 @@ theorem rows_of_sl {lo len : Nat} (h : syS lo len = true) : ∀ d < len, lo + d 
   intro d hd hN
   have e := allN_spec h d hd
   change strictB (lo + d) _ = true at e
-  rw [strictB_eqK] at e
+  rw [Orb.strictB_eq] at e
   change bIf(Nat.blt (lo + d) 729, _, true) = true at e
   rw [show Nat.blt (lo + d) 729 = true by simpa [Nat.blt_eq] using hN] at e
   exact e
@@ -274,21 +271,6 @@ theorem sylow_facts : Nat.card (closure (sS '' {j | j < 3})) = 729 ∧
     (by rw [hm30]) (by norm_num) (fun i hi => by rw [← hm30] at *; exact rows i hi)
     (fun j hj => (sS_spec hj).2) hLP (fun c hc => (yT_facts c hc).2) sep
 
-theorem exists_conj_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S S₁ : Sylow p G) :
-    ∃ g : G, ∀ y : G, y ∈ (S₁ : Subgroup G) ↔ g⁻¹ * y * g ∈ (S : Subgroup G) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S S₁
-  refine ⟨g, fun y => ?_⟩
-  rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
-theorem fact3 : (3265920 : ℕ).factorization 3 = 6 := by
-  have e : (3265920 : ℕ) = 3 ^ 6 * 4480 := by norm_num
-  rw [e, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_three.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (n := 4480) (by norm_num)]
-  rfl
-
 theorem cover (β : Equiv.Perm (Fin 820)) (hβ : β ∈ P) (h3 : β * β * β = 1) (h1 : β ≠ 1) :
     ∃ c < 4, ∃ g ∈ P, β = g * tp 820 (yT c) * g⁻¹ := by
   set Q := closure (sS '' {j | j < 3})
@@ -298,7 +280,7 @@ theorem cover (β : Equiv.Perm (Fin 820)) (hβ : β ∈ P) (h3 : β * β * β = 
     exact (sS_spec hj).2
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcard : Nat.card (Q.subgroupOf P) = 3 ^ (Nat.card P).factorization 3 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQP).toEquiv, sylow_facts.1, card_P, fact3]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQP).toEquiv, sylow_facts.1, card_P, CFSG.factorization_three_card_UX]
     norm_num
   let S : Sylow 3 P := Sylow.ofCard (Q.subgroupOf P) hcard
   let X : P := ⟨β, hβ⟩
@@ -312,7 +294,7 @@ theorem cover (β : Equiv.Perm (Fin 820)) (hβ : β ∈ P) (h3 : β * β * β = 
     · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
   obtain ⟨R, hR⟩ := IsPGroup.exists_le_sylow hZ
-  obtain ⟨g, hg⟩ := exists_conj_sylow S R
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_sylow S R
   have hm := (hg X).1 (hR (mem_zpowers X))
   have hS : ((S : Subgroup P)) = Q.subgroupOf P := rfl
   rw [hS, mem_subgroupOf] at hm

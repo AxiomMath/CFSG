@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Balance.Theorem5Boot
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsRankFour
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -85,8 +87,8 @@ theorem centralizes_of_exact_of_comm_mem_oddCoreIn (hq : 5 ≤ p ^ f) (hΩ : InC
           _ = _ := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hcm) hconj
-    exact hzX.ne_one (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn _) (hle hzX.mem)
-      (sq_eq_one hzX))
+    exact hzX.ne_one (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn _) (hle hzX.mem)
+      (RouteD.mul_self_of_isClassicalMember hzX))
 
 theorem comm_mem_oddCoreIn_of_not_inCommonComponent (hp2 : p ≠ 2) (hΩ : InClass p f Ω)
     (hIH : LocalLieSystems p f Ω) {a : G} (hnc : ¬ ({a} : Set G) ⊆ Subgroup.center G)
@@ -142,10 +144,10 @@ theorem exists_extension_of_untouched (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : 
       (hgen x hx (hAC hx) _ (hi (oddQuotMk_mem_modOdd hk hkC)))
   obtain ⟨z, hz⟩ := hΩ.classical K hK.1
   have hzC : z ∈ Subgroup.centralizer ({a} : Set G) := hK.2 hz.mem
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (sq_eq_one hz)
+  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (RouteD.mul_self_of_isClassicalMember hz)
   obtain ⟨n, hnN, hfix⟩ := exists_conj_fixed_of_isPGroup (A := A)
     (N := oddCoreIn (Subgroup.centralizer ({a} : Set G))) hApg
-    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (sq_eq_one hz)
+    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (RouteD.mul_self_of_isClassicalMember hz)
     (fun m hm => conj_mem_oddCoreIn hzC hm) (by
       intro x hx
       have h1 := (oddCoreIn _).inv_mem (hcommN x hx z hz.mem)
@@ -332,11 +334,11 @@ theorem indepTripleOn_exchange {K : Fin 3 → Subgroup G} {z : Fin 3 → G}
       M ≤ Subgroup.centralizer
         ((Subgroup.closure ({z i, z j, zM} : Set G) : Subgroup G) : Set G) := by
   classical
-  have hsq : ∀ m, z m * z m = 1 := fun m => sq_eq_one (hK m).2
+  have hsq : ∀ m, z m * z m = 1 := fun m => RouteD.mul_self_of_isClassicalMember (hK m).2
   have hzA : ∀ m, z m ∈ A := fun m => hAdef ▸ Subgroup.subset_closure ⟨m, rfl⟩
   have hAc : ∀ {x y : G}, x ∈ A → y ∈ A → x * y = y * x := fun hx hy =>
     congrArg Subtype.val (hel.1.is_comm.comm (⟨_, hx⟩ : A) ⟨_, hy⟩)
-  have hzMsq : zM * zM = 1 := sq_eq_one hzM
+  have hzMsq : zM * zM = 1 := RouteD.mul_self_of_isClassicalMember hzM
   have hzMc : ∀ x ∈ A, x * zM = zM * x := fun x hx =>
     Subgroup.mem_centralizer_iff.mp (hMA hzM.mem) x hx
   have hab : z i * z j = z j * z i := hAc (hzA i) (hzA j)
@@ -617,3 +619,29 @@ theorem bootTriple_of_model_triangle_noCover (hmodel : LayerGenerationModel)
 end Assembly
 
 end CFSG.ClassicalInvolution.Balance.Theorem5
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.S28B
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Balance
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem isElemAbelian_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
+    (hab : a * b = b * a) : IsElemAbelian 2 (Subgroup.closure ({a, b} : Set G)) := by
+  refine Theorem5.isElemAbelian_closure_of_commuting_involutions ?_ ?_
+  · rintro s (rfl | hs)
+    · exact ha
+    · rw [Set.mem_singleton_iff.mp hs]
+      exact hb
+  · rintro s (rfl | hs) t (rfl | ht)
+    · rfl
+    · rw [Set.mem_singleton_iff.mp ht]
+      exact hab
+    · rw [Set.mem_singleton_iff.mp hs]
+      exact hab.symm
+    · rw [Set.mem_singleton_iff.mp hs, Set.mem_singleton_iff.mp ht]
+
+end CFSG.ClassicalInvolution.Asc77.S28B

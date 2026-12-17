@@ -14,15 +14,15 @@ open scoped commutatorElement
 theorem support_gt_min_of_exceptional
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (m : ℕ)
-    (hmin : ∀ g : Perm X, g ∈ P → g ≠ 1 → m ≤ g.support.card)
-    (hno : ∀ g : Perm X, g ∈ P → orderOf g = 2 → g.support.card ≠ m)
+    (hmin : ∀ g : Perm X, g ∈ P → g ≠ 1 → m ≤ g.supportFinset.card)
+    (hno : ∀ g : Perm X, g ∈ P → orderOf g = 2 → g.supportFinset.card ≠ m)
     (g v : Perm X) (hgP : g ∈ P) (hvP : v ∈ P)
     {a b c x : X} (hab : a ≠ b) (hac : a ≠ c)
     (ga : g a = b) (gb : g b = c) (gc : g c = a) (gx : g x = x)
     (vb : v b = b)
     (hevent : (v a = c ∧ v c = x ∧ v x = a) ∨
       (v a = x ∧ v x = c ∧ v c = a)) :
-    m + 1 ≤ ⁅g, v⁆.support.card := by
+    m + 1 ≤ ⁅g, v⁆.supportFinset.card := by
   apply ExceptionalThreeCommutator.support_gt_min_of_even_order P m hmin hno
     (P.commutator_le_self (Subgroup.commutator_mem_commutator hgP hvP))
   rcases hevent with ⟨va, vc, vx⟩ | ⟨va, vx, vc⟩

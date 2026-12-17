@@ -11,13 +11,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-omit [Finite G] in
-private lemma fzl_f_eq_one_of_mem_W {f : ↥(fzN2 t x₁ x₂) →* FzZ2xSigma4}
-    (hF : FzF t x₁ x₂ f) {w : G} (hw : w ∈ fzN2 t x₁ x₂) (hwW : w ∈ ctxW t x₁ x₂) :
-    f ⟨w, hw⟩ = 1 := by
-  rw [← MonoidHom.mem_ker, hF.ker, Subgroup.mem_subgroupOf]
-  exact hwW
-
 private lemma fzl_baseGrp_le_L (h : Ctx t L S x₁ x₂ lam rho tau) :
     baseGrp x₁ x₂ ≤ L := by
   have h1 : baseGrp x₁ x₂ ≤ wreathGrp x₁ x₂ lam := by

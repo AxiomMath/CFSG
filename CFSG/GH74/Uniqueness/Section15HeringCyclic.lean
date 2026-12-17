@@ -38,6 +38,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -46,43 +49,6 @@ namespace CFSG.GH74.Uniqueness.Hering
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mem_of_pow_mem_of_coprime {H : Subgroup G} {x : G} {a b : ℕ} (ha : x ^ a ∈ H)
-    (hb : x ^ b ∈ H) (hab : a.Coprime b) : x ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab, Nat.cast_one] at h
-  have : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [this]
-  exact H.mul_mem (H.zpow_mem ha _) (H.zpow_mem hb _)
-
-theorem conj_pow_eq {n r : G} {k : ℕ} (h : n * r * n⁻¹ = r ^ k) (j : ℕ) :
-    n ^ j * r * (n ^ j)⁻¹ = r ^ (k ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [pow_succ, pow_succ, pow_mul, ← ih]
-    have : ∀ i : ℕ, (n ^ j * r * (n ^ j)⁻¹) ^ i = n ^ j * r ^ i * (n ^ j)⁻¹ := fun i => by
-      rw [conj_pow]
-    rw [this, ← h]
-    group
-
-theorem mem_normalizer_of_conj_mem [Finite G] {P : Subgroup G} {n : G}
-    (h : ∀ x ∈ P, n * x * n⁻¹ ∈ P) : n ∈ normalizer (P : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : P → P := fun y => ⟨n * y * n⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hf) ⟨n * x * n⁻¹, hx⟩
-  have hyx : (y : G) = x := by
-    have := congrArg Subtype.val hy
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact this
-  exact hyx ▸ y.2
 
 theorem normalizer_le_centralizer_of_cyclic [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (R : Sylow p G) {r : G} (hr : (R : Subgroup G) = zpowers r) {b : ℕ}
@@ -107,7 +73,7 @@ theorem normalizer_le_centralizer_of_cyclic [Finite G] {p : ℕ} [hp : Fact p.Pr
     obtain ⟨k, hk⟩ := (mem_powers_iff_mem_zpowers.mpr hnr)
     simp only at hk
     have hnP : n ∈ normalizer ((zpowers (r ^ p ^ b) : Subgroup G) : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro x ⟨i, rfl⟩
       refine ⟨k * i, ?_⟩
       simp only
@@ -175,7 +141,7 @@ theorem normalizer_le_centralizer_of_cyclic [Finite G] {p : ℕ} [hp : Fact p.Pr
     hp.out.ne_one
   have hcop : j'.Coprime p := Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hj')
   have hn₂ : n ^ p ^ c ∈ centralizer ((R : Subgroup G) : Set G) := by
-    apply mem_of_pow_mem_of_coprime (a := p ^ b) (b := j')
+    apply mem_of_coprime_pow_pow (a := p ^ b) (b := j')
     · exact key _ ((normalizer _).pow_mem hn _)
     · rw [← pow_mul, ← hord, pow_orderOf_eq_one]
       exact one_mem _
@@ -193,14 +159,14 @@ theorem normalizer_le_centralizer_of_cyclic [Finite G] {p : ℕ} [hp : Fact p.Pr
     have hsup := IsPGroup.to_sup_of_normal_left' R.isPGroup hp1 hle
     have hmax := R.maximal_isPGroup.eq_of_ge hsup le_sup_left
     rw [← hmax]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hn₁C : n ^ j' ∈ centralizer ((R : Subgroup G) : Set G) := by
     rw [hr] at hn₁
     obtain ⟨i, hi⟩ := hn₁
     apply hcR
     rw [← hi]
     exact (Commute.zpow_left (Commute.refl r) i).eq
-  exact mem_of_pow_mem_of_coprime hn₁C hn₂ (Nat.Coprime.pow_right c hcop)
+  exact mem_of_coprime_pow_pow hn₁C hn₂ (Nat.Coprime.pow_right c hcop)
 
 theorem exists_normal_pComplement_of_cyclic [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (R : Sylow p G) {r : G} (hr : (R : Subgroup G) = zpowers r) {b : ℕ}

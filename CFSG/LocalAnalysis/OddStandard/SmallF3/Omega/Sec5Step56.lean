@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L56
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Growth
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 

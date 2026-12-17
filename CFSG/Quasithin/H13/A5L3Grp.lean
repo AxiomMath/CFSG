@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5Facts1321
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationL32Proof
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Iso
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -38,12 +40,6 @@ theorem eq_bot_of_pow16 {X : Type*} [Group X] {Y : Subgroup X} (hY : Y = oTwoRes
     exact Nat.Coprime.pow_right 4 this
   rw [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
   exact h1
-
-theorem card_sl3_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Nat.card_congr (MulEquiv.ofBijective _
-    CFSG.LocalAnalysis.ComponentInitial.bijective_toGL_three_zmod_two).toEquiv,
-    Matrix.card_GL_field, ZMod.card, Fin.prod_univ_three]
-  norm_num
 
 theorem card_sylow_two_of_card {X : Type*} [Group X] [Finite X] (hX : Nat.card X = 168)
     (S : Sylow 2 X) : Nat.card S = 8 := by
@@ -86,7 +82,7 @@ theorem factL3Grp1321 : FactL3Grp1321 := by
       QuotientGroup.quotientBot
   obtain ⟨θ⟩ := L32Proof.nonempty_equiv_coordinateG K ⟨e0.symm.trans (ε.trans e₂.symm)⟩
   have hcardK : Nat.card K = 168 := by
-    rw [Nat.card_congr (e0.symm.trans ε).toEquiv, card_sl3_two]
+    rw [Nat.card_congr (e0.symm.trans ε).toEquiv, E9P2.FinL3.card_sl3]
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   let Ψ : MulAut K ≃* coordinateE (ZMod 7) :=
     (MulAut.congr θ).trans (coordinateConjugationEquiv (ZMod 7)).symm

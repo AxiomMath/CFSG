@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec4OneQuotient
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -175,17 +176,6 @@ theorem dihedral_inner_of_unique_fixed {n : ℕ} [NeZero n] (hn : Odd n)
     congr 1
     ring
 
-theorem two_mul_half_zmod {n : ℕ} (hn : Odd n) :
-    (2 : ZMod n) * (((n + 1) / 2 : ℕ) : ZMod n) = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h1 : (2 * k + 1 + 1) / 2 = k + 1 := by omega
-  rw [h1]
-  have h2 : (2 : ZMod (2 * k + 1)) * ((k + 1 : ℕ) : ZMod (2 * k + 1)) =
-      ((2 * k + 1 : ℕ) : ZMod (2 * k + 1)) + 1 := by
-    push_cast
-    ring
-  rw [h2, ZMod.natCast_self, zero_add]
-
 open DihedralGroup in
 theorem exists_dihedral_orderOf_two {n : ℕ} [NeZero n] (hn : Odd n) {d : DihedralGroup n}
     (hd : orderOf d = 2) : ∃ j : ZMod n, d = sr j := by
@@ -339,7 +329,7 @@ theorem SylowInner.of_dihedral {Q : Type} [Group Q] {S : Subgroup Q} {n : ℕ} (
   refine ⟨hfin, fun P => ?_, fun φ hφ g hfix huniq => ?_⟩
   · obtain ⟨g, hg⟩ := exists_conjSubgroup_eq_of_sylow (IsPGroup.toSylow hS2 hidx) P
     exact ⟨g, hg⟩
-  · have hS' : Nat.card (conjSubgroup g S) = 2 := by rw [card_conjSubgroup]; exact hS
+  · have hS' : Nat.card (conjSubgroup g S) = 2 := by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]; exact hS
     exact dihedral_exists_involution_of_unique_fixed hn e hS' φ hφ hfix fun g' hg' => by
       rw [conjSubgroup_conjSubgroup] at hg' ⊢
       exact huniq _ hg'

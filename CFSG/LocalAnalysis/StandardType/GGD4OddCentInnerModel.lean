@@ -15,6 +15,7 @@ import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldCentralizer
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -353,13 +354,6 @@ theorem map_centDer_le_componentImage_phi {n : ℕ} (hK : Nat.card K = 2 ^ n) (h
   rw [centDer, Subgroup.map_commutator, map_centralizer_omBridge]
   exact commutator_centralizerImage_le_componentImage_phi hK hn hs3 hd
 
-theorem ggAutFixedSubgroup_conj_eq_centralizer {X : Type*} [Group X] (s : X) :
-    ggAutFixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set X) := by
-  ext g
-  rw [mem_ggAutFixedSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact eq_comm
-
 theorem map_eq_componentImage_phi_of_isComponentOf {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hn : Odd n) {s : Om8 K} (hs3 : s ^ 3 = 1) (hd : D4Rank.omFixDim s = 2)
     {J : Subgroup (Om8 K)} (hJ : IsComponentOf J (ggAutFixedSubgroup (MulAut.conj s))) :
@@ -371,8 +365,8 @@ theorem map_eq_componentImage_phi_of_isComponentOf {n : ℕ} (hK : Nat.card K = 
     4 K (by norm_num)).1
   have hx := oddOrderIsometry_omLift hs3 hd
   obtain ⟨Rep, hRep⟩ := hx.exists_orbitRepresentatives
-  have hJE := isComponentOf_map_mulEquiv (omBridge (K := K)) hJ
-  rw [ggAutFixedSubgroup_conj_eq_centralizer, map_centralizer_omBridge] at hJE
+  have hJE := SporadicShape.gk1_isComponentOf_map_mulEquiv (omBridge (K := K)) hJ
+  rw [four_ggAutFixed_conj, map_centralizer_omBridge] at hJE
   rcases CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks.isComponentOf_centralizerImage_cases hQ
       Nat.prime_three (by norm_num) (omLift s) hx hRep (isComponentOf_iff_open.1 hJE) with
     ⟨h, hh, hne, -, hI⟩ | ⟨hlist, -⟩

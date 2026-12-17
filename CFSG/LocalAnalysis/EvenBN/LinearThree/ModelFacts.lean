@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionPerfect
 import CFSG.ThirdParty.BrauerInduction.Background.Group.PDecomposition
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Setup
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -157,7 +159,7 @@ theorem elem_inner_of_mulEquiv [Finite G] [Finite K] {f : ℕ} (hf : 1 ≤ f) (h
     refine isElemAbelian_of_forall ?_ ?_
     · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
       rw [← map_mul, ← map_mul]
-      exact congrArg ψ (Subtype.ext (comm_of_isElemAbelian hE x.2 y.2))
+      exact congrArg ψ (Subtype.ext (RankThreeTheoremC.parity_comm hE x.2 y.2))
     · rintro _ ⟨x, rfl⟩
       have hx2 : x ^ 2 = 1 := Subtype.ext (by simpa using hE.2 x x.2)
       rw [← map_pow, hx2, map_one]
@@ -341,7 +343,7 @@ theorem perfect_inv_of_mulEquiv (e : A ≃* projectiveSL 3 K)
   let f₂ : ↥D →* ↥N₀ ⧸ A' := q.comp (Subgroup.inclusion hDN)
   have hf₂ : ∀ x : ↥D, f₂ x ∈ φ.range := by
     rintro ⟨d, hd⟩
-    obtain ⟨a, ha, k, hk, hdak⟩ := OddStandard.Seitz77.mem_sup_of_commute
+    obtain ⟨a, ha, k, hk, hdak⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha k hk => mem_centralizer_iff.mp hk a ha) (hDAK d hd)
     refine ⟨⟨k, hk⟩, ?_⟩
     have h1 : (⟨d, hDN hd⟩ : ↥N₀) = ⟨a, le_normalizer ha⟩ * ⟨k, hKN hk⟩ := Subtype.ext hdak
@@ -425,7 +427,7 @@ theorem mem_V_or [Finite G] (F : FusionFacts A q) (hd : SylowSetting A S t) {x :
     (hxS : x ∈ S) (hxA : x ∈ A ⊔ centralizer (A : Set G)) (hx2 : x * x = 1) :
     x ∈ S ⊓ A ∨ x * t ∈ S ⊓ A := by
   let fact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha, k, hk, rfl⟩ := OddStandard.Seitz77.mem_sup_of_commute
+  obtain ⟨a, ha, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha k hk => mem_centralizer_iff.mp hk a ha) hxA
   have hak : a * k = k * a := mem_centralizer_iff.1 hk a ha
   let a₂ : G := Group.pSingular 2 a
@@ -520,7 +522,7 @@ theorem card_adj [Finite G] (F : FusionFacts A q) (hd : SylowSetting A S t) {W :
     Nat.card ↥(W ⊔ zpowers t) = 2 * Nat.card W := by
   have hc : ∀ v ∈ W, v * t = t * v := fun v hv => hd.comm_t (hW hv).1
   have h := OddStandard.Seitz77.card_eq_two_mul_card_inf (F := W ⊔ zpowers t) (V := W) (t := t)
-    (mem_sup_right (mem_zpowers _)) (fun h => hd.t_not_mem F (hW h).2)
+    (Subgroup.mem_sup_right (mem_zpowers _)) (fun h => hd.t_not_mem F (hW h).2)
     fun x hx => (OddStandard.Seitz77.mem_sup_zpowers_iff hc hd.t_mul_self).mp hx
   rwa [inf_eq_right.mpr le_sup_left] at h
 
@@ -552,8 +554,8 @@ theorem elem_eq_adj [Finite G] (F : FusionFacts A q) (hd : SylowSetting A S t) (
   have hFV : ∀ y ∈ E ⊔ zpowers t, y ∈ S ⊓ A ∨ y * t ∈ S ⊓ A := fun y hy =>
     hd.mem_V_or F (hFS hy) (hFA hy) (by rw [← sq]; exact hF.2 y hy)
   have h2 := OddStandard.Seitz77.card_eq_two_mul_card_inf (F := E ⊔ zpowers t) (V := S ⊓ A)
-    (t := t) (mem_sup_right (mem_zpowers _)) (fun h => hd.t_not_mem F h.2) hFV
-  have hel : IsElemAbelian 2 ((E ⊔ zpowers t) ⊓ (S ⊓ A)) := IsElemAbelian.mono hF inf_le_left
+    (t := t) (Subgroup.mem_sup_right (mem_zpowers _)) (fun h => hd.t_not_mem F h.2) hFV
+  have hel : IsElemAbelian 2 ((E ⊔ zpowers t) ⊓ (S ⊓ A)) := Tits.N.P2b.elemAb_mono hF inf_le_left
   have key : ∀ W : Subgroup G, W ≤ S ⊓ A → Nat.card W = q ^ 2 →
       (E ⊔ zpowers t) ⊓ (S ⊓ A) ≤ W → E = W ⊔ zpowers t := by
     intro W hWV hWc hle
@@ -565,7 +567,7 @@ theorem elem_eq_adj [Finite G] (F : FusionFacts A q) (hd : SylowSetting A S t) (
       rw [OddStandard.Seitz77.mem_sup_zpowers_iff hc hd.t_mul_self]
       rcases hFV y hy with h | h
       · exact Or.inl (by rw [← hEq]; exact ⟨hy, h⟩)
-      · exact Or.inr (by rw [← hEq]; exact ⟨mul_mem hy (mem_sup_right (mem_zpowers _)), h⟩)
+      · exact Or.inr (by rw [← hEq]; exact ⟨mul_mem hy (Subgroup.mem_sup_right (mem_zpowers _)), h⟩)
     have hWc2 : Nat.card ↥(W ⊔ zpowers t) = 2 * q ^ 2 := by rw [hd.card_adj F hWV, hWc]
     exact Subgroup.eq_of_le_of_card_ge (le_sup_left.trans hFW) (by rw [hWc2]; exact hcard)
   rcases hR.le_of_elem _ inf_le_right hel with h | h

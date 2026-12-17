@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75R.CaseB
 public import CFSG.CGT.T75R.Nbr
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -77,10 +78,10 @@ theorem Nbr.false_of_caseB [IsSimpleGroup G] (h214 : Lemma214) (hInv : Involutio
   have hLAel : IsElemAbelian 2 (L ⊔ A) := by
     rw [← hcfg]; exact hV.sec3.cfg.isElemAbelian_cfgM
   have hBel : IsElemAbelian 2 B :=
-    isElemAbelian_of_le hV'.sec3.cfg.wc₁.1 (normIn_le V' T)
+    Quasithin.S153D.isElemAbelian_mono_152 hV'.sec3.cfg.wc₁.1 (normIn_le V' T)
   have hNel : IsElemAbelian 2 (L ⊔ A ⊔ B) := by
     refine isElemAbelian_sup_of_comm hLAel hBel fun m hm b hb => ?_
-    obtain ⟨l, hl, a, ha, rfl⟩ := (mem_sup_iff_of_comm hLA').1 hm
+    obtain ⟨l, hl, a, ha, rfl⟩ := (mem_sup_iff_mul_of_commute hLA').1 hm
     calc l * a * b = l * (a * b) := by rw [mul_assoc]
       _ = l * (b * a) := by rw [hcomm a ha b hb]
       _ = (l * b) * a := by rw [mul_assoc]
@@ -104,7 +105,7 @@ theorem Nbr.false_of_caseB [IsSimpleGroup G] (h214 : Lemma214) (hInv : Involutio
   have hLAB : L ⊓ (A ⊔ B) = ⊥ := by
     refine eq_bot_iff.2 fun z hz => ?_
     obtain ⟨hzL, hzAB⟩ := hz
-    obtain ⟨a₁, ha₁, b₁, hb₁, hz⟩ := (mem_sup_iff_of_comm hcomm).1 hzAB
+    obtain ⟨a₁, ha₁, b₁, hb₁, hz⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hzAB
     have hb₁' : b₁ = a₁⁻¹ * z := by rw [hz]; group
     have hb₁L : b₁ ∈ L ⊔ A :=
       hb₁' ▸ (L ⊔ A).mul_mem (Subgroup.mem_sup_right (A.inv_mem ha₁)) (Subgroup.mem_sup_left hzL)

@@ -4,7 +4,6 @@ public import CFSG.RankThree.Native.ONSevenArrays
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.ModelData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.AlphaCheck
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.SL3Pres
-public import CFSG.Sporadic.Schreier.ONCheckChain
 
 public section
 

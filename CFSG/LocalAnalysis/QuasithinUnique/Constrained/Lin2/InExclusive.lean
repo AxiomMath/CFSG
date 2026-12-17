@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -112,7 +113,7 @@ theorem lin2_not_alt {G : Type*} [Group G] [Finite G] {L : Subgroup G} {n : ℕ}
   have hpos : 0 < Nat.card α'.ker := Nat.card_pos
   have hcardeq : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) =
       Nat.card (alternatingGroup (Fin m)) := Nat.eq_of_mul_eq_mul_left hpos (c1.trans c2.symm)
-  have hSLcard := card_sl2 F
+  have hSLcard := card_sl_two_of_fintype F
   rw [hcard] at hSLcard
   rw [hSLcard] at hcardeq
   have hq4 : 4 ≤ 2 ^ n :=
@@ -134,7 +135,7 @@ theorem lin2_not_alt {G : Type*} [Group G] [Finite G] {L : Subgroup G} {n : ℕ}
     rw [hA] at hcardeq
     have hq : 2 ^ n = 4 := q_eq_four_of_card _ hq4 hcardeq
     have h2 : (2 : F) = 0 := by
-      have h0 := FiniteField.cast_card_eq_zero F
+      have h0 := Nat.cast_card_eq_zero F
       rw [hcard] at h0
       push_cast at h0
       exact pow_eq_zero_iff (by omega : n ≠ 0) |>.1 h0

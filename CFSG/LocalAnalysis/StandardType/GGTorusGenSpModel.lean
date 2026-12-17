@@ -9,6 +9,9 @@ public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSmallFieldPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -27,7 +30,7 @@ private theorem card_inf_centralizer_le {M : Type} [Group M] {L' E : Subgroup M}
   have hDE : E ⊓ Subgroup.centralizer (L' : Set M) ≤ E := inf_le_left
   have hcyc : IsCyclic (E ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) :=
     h5 _ (hDE.trans le_sup_left) inf_le_right
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEA hDE))
+      (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEA hDE))
   obtain ⟨g, hg⟩ := hcyc.exists_generator
   have hg1 : g ^ p = 1 := Subtype.ext (by simpa using hEA.2 g (hDE g.2))
   rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
@@ -47,7 +50,7 @@ private theorem section_range_eq_top {K : Type} [Field K] {m : ℕ} {L : Type} [
     rw [show x = (x * (σ (ρ x))⁻¹) * σ (ρ x) from by group]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h1)
       (Subgroup.mem_sup_left (MonoidHom.mem_range.mpr ⟨ρ x, rfl⟩))
-  exact CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (Z := Subgroup.center L) le_rfl
+  exact ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (Z := Subgroup.center L) le_rfl
     (eq_top_iff.mpr hle)
 
 private theorem exists_field_facts {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
@@ -133,7 +136,7 @@ private theorem exists_conj_data_of_position {K : Type} [Field K] [Finite K] [Ch
   classical
   have hconjR : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenSpGroup K m) →* MulAut _) :=
-    mulAut_conj_injective (TableBSymp.center_spProj_eq_bot (K := K) (m := m))
+    conj_injective_of_center_bot (TableBSymp.center_spProj_eq_bot (K := K) (m := m))
   let r : E → LargeEvenProj (LargeEvenSpGroup K m) :=
     fun e => Classical.choose (TableBSymp.sp_I_subset_inn (hpos.2.2.2.1 e))
   have hr : ∀ e : E, MulAut.conj (r e) = ggLAut L' θ ⟨(e : M), hE e.2⟩ :=
@@ -202,7 +205,7 @@ private theorem rank_of_inner_action {K : Type} [Field K] [CharP K 2]
   have hπi : Function.Injective (LargeEvenProjMk (LargeEvenSpGroup K m)) := AutPSp.proj_injective
   have hconjR : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenSpGroup K m) →* MulAut _) :=
-    mulAut_conj_injective (TableBSymp.center_spProj_eq_bot (K := K) (m := m))
+    conj_injective_of_center_bot (TableBSymp.center_spProj_eq_bot (K := K) (m := m))
   have hĒab : IsElemAbelian p g.range :=
     isElemAbelian_range (fun a b => Subtype.ext (IsElemAbelian.comm hpos.2.1 a.2 b.2))
       (fun a => Subtype.ext (by simpa using hpos.2.1.2 a a.2)) g
@@ -340,7 +343,7 @@ theorem exists_model_of_position_Sp {K : Type} [Field K] {m : ℕ}
       Subgroup.centralizer (L' : Set M) :=
     induced_hom_central_factor (K := K) (m := m) hpos.1 σ hquot g hg
   have hĒ := rank_of_inner_action (K := K) (m := m) hp hpos hr g hg hfac
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpK
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpK
   have hζ : ζ ^ p = 1 := by rw [← hζo]; exact pow_orderOf_eq_one ζ
   obtain ⟨x₀, hτE, hEτ⟩ := exists_torus_conj_data hp hp2 hζ hζo hĒ.1 hĒ.2
   have : NeZero p := ⟨hp.ne_zero⟩

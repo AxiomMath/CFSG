@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedPhase3Unique
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaVacuous3
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem _root_.CFSG.AGLEmbedding.D1Extremal.normalizer_le_and_eq_sylow {p : ℕ}
   refine ⟨hN, ?_⟩
   by_contra hne
   have hlt : R < (P : Subgroup G) := lt_of_le_of_ne h.le_P hne
-  obtain ⟨x, hxP, hxN, hxR⟩ := exists_mem_normalizer_not_mem_of_lt P.isPGroup hlt
+  obtain ⟨x, hxP, hxN, hxR⟩ := kx_exists_mem_normalizer_not_mem_of_lt P.isPGroup hlt
   have hXP : R ⊔ Subgroup.zpowers x ≤ (P : Subgroup G) :=
     sup_le h.le_P (Subgroup.zpowers_le.mpr hxP)
   have hXH : R ⊔ Subgroup.zpowers x ≤ H :=
@@ -72,8 +73,8 @@ theorem _root_.CFSG.AGLEmbedding.D1Extremal.normalizer_le_of_char {p : ℕ} [Fac
     (hRT : R ≤ Subgroup.normalizer (T : Set G)) {C : Subgroup G} (hCT : C ≤ T) (hC : C ≠ ⊥)
     (hchar : (C.subgroupOf T).Characteristic) : Subgroup.normalizer (C : Set G) ≤ H := by
   have hTC : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T) (C.subgroupOf T)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T) (C.subgroupOf T)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCT] at h1
   have hNM : ¬ Subgroup.normalizer (C : Set G) ≤ M := by
     intro hle

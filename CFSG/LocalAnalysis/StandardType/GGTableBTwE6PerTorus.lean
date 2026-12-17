@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6PerElts
+import CFSG.Shared.LieType.Steinberg.CentralExt.MinusculeCentrallyClosed
 
 public section
 
@@ -15,34 +16,32 @@ namespace TwE6Per
 theorem commute_rankOne_12 {k : Type} [Field k] {x y : e6Data_valid.minGroup k}
     (hx : x ∈ rankOne k vb1) (hy : y ∈ rankOne k vb2) : Commute x y :=
   commute_rankOne isRoot_vb1 isRoot_vb2 (by decide) (by decide)
-    (not_isRoot_of_form' (by decide)) (not_isRoot_of_form' (by decide)) hx hy
+    (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) hx hy
 
 theorem commute_rankOne_13 {k : Type} [Field k] {x y : e6Data_valid.minGroup k}
     (hx : x ∈ rankOne k vb1) (hy : y ∈ rankOne k vb3) : Commute x y :=
   commute_rankOne isRoot_vb1 isRoot_vb3 (by decide) (by decide)
-    (not_isRoot_of_form' (by decide)) (not_isRoot_of_form' (by decide)) hx hy
+    (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) hx hy
 
 theorem commute_rankOne_23 {k : Type} [Field k] {x y : e6Data_valid.minGroup k}
     (hx : x ∈ rankOne k vb2) (hy : y ∈ rankOne k vb3) : Commute x y :=
   commute_rankOne isRoot_vb2 isRoot_vb3 (by decide) (by decide)
-    (not_isRoot_of_form' (by decide)) (not_isRoot_of_form' (by decide)) hx hy
+    (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) hx hy
 
 theorem commute_rankOne_th {k : Type} [Field k] {γ : Fin (Tag.rank .E6) → ℤ}
     (hγ : γ = vb1 ∨ γ = vb2 ∨ γ = vb3) {x : e6Data_valid.minGroup k} (hx : x ∈ rankOne k γ)
     (c : k) : Commute x (e6Data_valid.xm k vth c) := by
   rcases hγ with rfl | rfl | rfl
   · exact commute_rankOne isRoot_vb1 isRoot_vth (by decide) (by decide)
-      (not_isRoot_of_form' (by decide)) (not_isRoot_of_form' (by decide)) hx (xm_mem_rankOne _ c)
+      (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) hx (xm_mem_rankOne _ c)
   · exact commute_rankOne isRoot_vb2 isRoot_vth (by decide) (by decide)
-      (not_isRoot_of_form' (by decide)) (not_isRoot_of_form' (by decide)) hx (xm_mem_rankOne _ c)
+      (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) hx (xm_mem_rankOne _ c)
   · exact commute_rankOne isRoot_vb3 isRoot_vth (by decide) (by decide)
-      (not_isRoot_of_form' (by decide)) (not_isRoot_of_form' (by decide)) hx (xm_mem_rankOne _ c)
+      (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) (CFSG.LieType.Steinberg.TwistedE6.not_isRoot_of_form (by decide)) hx (xm_mem_rankOne _ c)
 
 section Torus
 
 variable {k : Type} [Field k]
-
-theorem torusHom_eq_minTorus : torusHom k = minTorus e6Data_valid k := rfl
 
 theorem rootChar_pair_eq_one (γ : Fin (Tag.rank .E6) → ℤ) {a b : Fin (Tag.rank .E6)}
     (h : cartanCoord γ a = cartanCoord γ b) (μ : kˣ) :
@@ -56,8 +55,8 @@ theorem torusHom_conj_rankOne {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E
   have hgen : ∀ c : k, ∀ δ, (δ = γ ∨ δ = -γ) →
       torusHom k u * e6Data_valid.xm k δ c * (torusHom k u)⁻¹ = e6Data_valid.xm k δ c := by
     rintro c δ (rfl | rfl)
-    · rw [torusHom_eq_minTorus, minTorus_conj_xm e6Data_valid k u hγ, h1, Units.val_one, one_mul]
-    · rw [torusHom_eq_minTorus, minTorus_conj_xm e6Data_valid k u (IsRoot.neg hγ), h2,
+    · rw [KG82.torusHom_eq_minTorus, minTorus_conj_xm e6Data_valid k u hγ, h1, Units.val_one, one_mul]
+    · rw [KG82.torusHom_eq_minTorus, minTorus_conj_xm e6Data_valid k u (IsRoot.neg hγ), h2,
         Units.val_one, one_mul]
   have hle : rankOne k γ ≤ Subgroup.centralizer {torusHom k u} := by
     refine (Subgroup.closure_le _).2 ?_
@@ -109,7 +108,7 @@ theorem commute_torus_th {u : Fin (Tag.rank .E6) → kˣ} (μ : kˣ) (hu : u = u
     rcases hu with rfl | rfl
     · exact rootChar_uOne (by simp) μ
     · exact rootChar_uTwo (by simp) μ
-  rw [Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul, torusHom_eq_minTorus,
+  rw [Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul, KG82.torusHom_eq_minTorus,
     minTorus_conj_xm e6Data_valid k u isRoot_vth, h, Units.val_one, one_mul]
 
 end Torus

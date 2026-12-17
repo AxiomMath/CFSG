@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Unitary.Comparison
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,14 +26,6 @@ theorem ctr_submatrix (A : Matrix (Fin n) (Fin n) F) (e : Fin n ≃ Fin n) :
     ctr τ (A.submatrix e e) = (ctr τ A).submatrix e e :=
   rfl
 
-private theorem val_mul_val_inv (P : GL (Fin n) F) :
-    (P : Matrix (Fin n) (Fin n) F) * ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-private theorem val_inv_mul_val (P : GL (Fin n) F) :
-    ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) * (P : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 @[expose] def SUgram (G : Matrix (Fin n) (Fin n) F) : Subgroup (GL (Fin n) F) where
   carrier := {A | (A : Matrix (Fin n) (Fin n) F).det = 1 ∧
     ctr τ (A : Matrix (Fin n) (Fin n) F) * G * (A : Matrix (Fin n) (Fin n) F) = G}
@@ -48,7 +41,7 @@ private theorem val_inv_mul_val (P : GL (Fin n) F) :
   one_mem' := ⟨by simp, by simp [ctr_one]⟩
   inv_mem' {A} hA := by
     refine ⟨?_, ?_⟩
-    · have := congrArg Matrix.det (val_mul_val_inv A)
+    · have := congrArg Matrix.det (unit_mul_inv A)
       rw [det_mul, det_one, hA.1, one_mul] at this
       exact this
     · calc ctr τ ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) * G * ↑(A⁻¹ : GL (Fin n) F)
@@ -59,7 +52,7 @@ private theorem val_inv_mul_val (P : GL (Fin n) F) :
               ((A : Matrix (Fin n) (Fin n) F) * ↑(A⁻¹ : GL (Fin n) F)) := by
             rw [ctr_mul]
             simp only [Matrix.mul_assoc]
-        _ = G := by rw [val_mul_val_inv, ctr_one, Matrix.one_mul, Matrix.mul_one]
+        _ = G := by rw [unit_mul_inv, ctr_one, Matrix.one_mul, Matrix.mul_one]
 
 variable {τ}
 
@@ -87,13 +80,13 @@ theorem SUgram_one (σ : F ≃+* F) : SUgram σ.toRingHom (1 : Matrix (Fin n) (F
     set Am := ((A : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
     refine ⟨?_, ?_⟩
     · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul,
-        val_inv_mul_val, det_one]
+        unit_inv_mul, det_one]
     · rw [Units.val_mul, Units.val_mul, ← hP]
       calc ctr τ (Pi * Am * Pm) * (ctr τ Pm * G₂ * Pm) * (Pi * Am * Pm)
           = ctr τ Pm * ctr τ Am * (ctr τ (Pm * Pi) * G₂ * (Pm * Pi)) * Am * Pm := by
             simp only [ctr_mul, Matrix.mul_assoc]
         _ = ctr τ Pm * (ctr τ Am * G₂ * Am) * Pm := by
-            rw [val_mul_val_inv, ctr_one, Matrix.one_mul, Matrix.mul_one]
+            rw [unit_mul_inv, ctr_one, Matrix.one_mul, Matrix.mul_one]
             simp only [Matrix.mul_assoc]
         _ = ctr τ Pm * G₂ * Pm := by rw [hiso]⟩
   invFun B := ⟨P * B * P⁻¹, by
@@ -103,14 +96,14 @@ theorem SUgram_one (σ : F ≃+* F) : SUgram σ.toRingHom (1 : Matrix (Fin n) (F
     set Bm := ((B : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
     refine ⟨?_, ?_⟩
     · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul,
-        val_mul_val_inv, det_one]
+        unit_mul_inv, det_one]
     · rw [Units.val_mul, Units.val_mul]
       calc ctr τ (Pm * Bm * Pi) * G₂ * (Pm * Bm * Pi)
           = ctr τ Pi * (ctr τ Bm * (ctr τ Pm * G₂ * Pm) * Bm) * Pi := by
             simp only [ctr_mul, Matrix.mul_assoc]
         _ = ctr τ Pi * (ctr τ Pm * G₂ * Pm) * Pi := by rw [hP, hiso]
         _ = ctr τ (Pm * Pi) * G₂ * (Pm * Pi) := by simp only [ctr_mul, Matrix.mul_assoc]
-        _ = G₂ := by rw [val_mul_val_inv, ctr_one, Matrix.one_mul, Matrix.mul_one]⟩
+        _ = G₂ := by rw [unit_mul_inv, ctr_one, Matrix.one_mul, Matrix.mul_one]⟩
   left_inv A := Subtype.ext (by simp [mul_assoc])
   right_inv B := Subtype.ext (by simp [mul_assoc])
   map_mul' A B := Subtype.ext (by simp [mul_assoc])
@@ -123,8 +116,8 @@ theorem coe_gramEquiv {G₁ G₂ : Matrix (Fin n) (Fin n) F} (P : GL (Fin n) F)
 @[expose] def reindexGL (e : Fin n ≃ Fin n) (A : GL (Fin n) F) : GL (Fin n) F :=
   ⟨(A : Matrix (Fin n) (Fin n) F).submatrix e e,
     ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).submatrix e e,
-    by rw [submatrix_mul_equiv, val_mul_val_inv, submatrix_one_equiv],
-    by rw [submatrix_mul_equiv, val_inv_mul_val, submatrix_one_equiv]⟩
+    by rw [submatrix_mul_equiv, unit_mul_inv, submatrix_one_equiv],
+    by rw [submatrix_mul_equiv, unit_inv_mul, submatrix_one_equiv]⟩
 
 theorem coe_reindexGL (e : Fin n ≃ Fin n) (A : GL (Fin n) F) :
     ((reindexGL e A : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
@@ -201,3 +194,61 @@ theorem antidiag_submatrix_blockPerm {r ε : ℕ} (hε : ε ≤ 1) :
 end Block
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Open (StatedSU StatedSL)
+open scoped commutatorElement
+
+public theorem l02qu4_mul_comm_statedSL_of_le_one {F : Type} [Field F] {a : ℕ} (ha : a ≤ 1)
+    (x y : StatedSL a F) : x * y = y * x := by
+  apply Subtype.ext
+  rw [Subgroup.coe_mul, Subgroup.coe_mul]
+  exact mul_comm_GL_of_le_one ha _ _
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Open (StatedSU StatedSL)
+open scoped commutatorElement
+
+public theorem l02qu4_mul_comm_statedSU_of_le_one {F : Type} [Field F] {k q : ℕ} (hk : k ≤ 1)
+    (a b : StatedSU k q F) : a * b = b * a := by
+  apply Subtype.ext
+  rw [Subgroup.coe_mul, Subgroup.coe_mul]
+  exact mul_comm_GL_of_le_one hk _ _
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open CFSG.Open (StatedSU StatedSL)
+open scoped commutatorElement
+
+public theorem l02qu4_two_le_of_isQuasisimple_statedSU {L : Type} [Field L] {k q : ℕ}
+    (h : CFSG.Assembly.IsQuasisimple (StatedSU k q L)) : 2 ≤ k := by
+  by_contra hk
+  have hk1 : k ≤ 1 := by omega
+  exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
+    (fun a b => l02qu4_mul_comm_statedSU_of_le_one hk1 a b) h
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open CFSG.Open (StatedSU StatedSL)
+open scoped commutatorElement
+
+public theorem l02qu4_two_le_of_isQuasisimple_statedSL {L : Type} [Field L] {a : ℕ}
+    (h : CFSG.Assembly.IsQuasisimple (StatedSL a L)) : 2 ≤ a := by
+  by_contra ha
+  have ha1 : a ≤ 1 := by omega
+  exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
+    (fun x y => l02qu4_mul_comm_statedSL_of_le_one ha1 x y) h
+
+end CFSG.StandardType

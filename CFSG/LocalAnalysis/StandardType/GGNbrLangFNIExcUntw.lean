@@ -186,12 +186,12 @@ theorem kgFieldRestriction_of_langSetup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hJPcomp : CFSG.Open.IsComponentOf JP (fixSubgroup (MulAut.congr eC h)) := by
     have h1 : CFSG.Open.IsComponentOf (J₀.map eC.toMonoidHom)
         ((fixSubgroup h).map eC.toMonoidHom) :=
-      CFSG.isComponentOf_map_mulEquiv eC hJ₀'
+      LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map eC hJ₀'
     have hfixc : (fixSubgroup h).map eC.toMonoidHom = fixSubgroup (MulAut.congr eC h) :=
-      (fixSubgroup_congr eC h).symm
+      (LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k eC h).symm
     rw [hfixc] at h1
     exact h1
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame
+  have hTame := LieSemisimple.langSetup_tame
     SL hTa hap ha1
   obtain ⟨i, hqi, hmap⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup SL hp ι hι
@@ -324,7 +324,7 @@ theorem kgFieldRestrictionCont_excUntw {τ : Tag} {K : Type} [Field K] [Finite K
     KGFieldRestrictionCont p (LargeEvenCenterQuot (adjointGroup τ K))
       (RecipeExcLang.markIDImage (IsRoot τ) K (adjointGroup τ K))
       (RecipeFieldExcInn.markFieldImage (IsRoot τ) K (adjointGroup τ K)) := by
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := YS08.LieQ.charP_two_of_card_two_pow' hK
   have hOneChev := fniEU_hOne_chev hτ hn hK hp hp2
   have hOneModel : kgfni_hOneProp p (LargeEvenCenterQuot (adjointGroup τ K))
       (RecipeExcLang.markIDImage (IsRoot τ) K (adjointGroup τ K))

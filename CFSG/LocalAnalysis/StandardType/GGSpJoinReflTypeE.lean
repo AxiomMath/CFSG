@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcDiagramAutomorph
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCoverRoots
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,68 +21,40 @@ open CFSG.LieType.Steinberg.Adjoint
 
 variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
 
-private lemma ra_cartan_E6 : Tag.cartan .E6 = CartanMatrix.E 6 := cartanE_eq 6
-private lemma ra_cartan_E7 : Tag.cartan .E7 = CartanMatrix.E 7 := cartanE_eq 7
-private lemma ra_cartan_E8 : Tag.cartan .E8 = CartanMatrix.E 8 := cartanE_eq 8
-
-private lemma ra_ggIntCartan_E6 : GGIntCartan CoxeterMatrix.E₆ (Tag.cartan .E6) := by
-  rw [ra_cartan_E6]
-  exact ggIntCartan_E₆
-
-private lemma ra_ggIntCartan_E7 : GGIntCartan CoxeterMatrix.E₇ (Tag.cartan .E7) := by
-  rw [ra_cartan_E7]
-  exact ggIntCartan_E₇
-
-private lemma ra_ggIntCartan_E8 : GGIntCartan CoxeterMatrix.E₈ (Tag.cartan .E8) := by
-  rw [ra_cartan_E8]
-  exact ggIntCartan_E₈
-
-private lemma ra_matrix_E6 : CoxeterMatrix.E₆ = coxeterMatrix (isFiniteType_cartan .E6) :=
-  (CFSG.StandardType.coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E6)
-    ra_ggIntCartan_E6).symm
-
-private lemma ra_matrix_E7 : CoxeterMatrix.E₇ = coxeterMatrix (isFiniteType_cartan .E7) :=
-  (CFSG.StandardType.coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E7)
-    ra_ggIntCartan_E7).symm
-
-private lemma ra_matrix_E8 : CoxeterMatrix.E₈ = coxeterMatrix (isFiniteType_cartan .E8) :=
-  (CFSG.StandardType.coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E8)
-    ra_ggIntCartan_E8).symm
-
 private lemma ra_isA2Pair_of_iform_neg {τ : Tag} (hτ : ∀ i, τ.symmetrizer i i = 1)
     {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ) (h : iform β γ = -1) :
     CFSG.HardMathSupport.Timmesfeld.CrossChar.IsA2Pair β γ :=
   ⟨hβ, hγ, CFSG.LieType.Chevalley.SimplyLacedCover.isRoot_add hτ hβ hγ h,
-    by rw [CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hγ,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hβ],
-    by rw [h, CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hβ]; norm_num⟩
+    by rw [TableBExcTwo.iform_self_eq_two_of_isRoot hτ hγ,
+      TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβ],
+    by rw [h, TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβ]; norm_num⟩
 
 omit [Fact (Nat.Prime p)] in
 theorem weylOfType_tag_E6 {A : Subgroup (MulAut ↥Bs)} (h : GGWeylOfType p CoxeterMatrix.E₆ A) :
     GGWeylOfType p (coxeterMatrix (isFiniteType_cartan .E6)) A := by
-  rw [← ra_matrix_E6]
+  rw [← pnx_hmat_E6]
   exact h
 
 omit [Fact (Nat.Prime p)] in
 theorem weylOfType_tag_E7 {A : Subgroup (MulAut ↥Bs)} (h : GGWeylOfType p CoxeterMatrix.E₇ A) :
     GGWeylOfType p (coxeterMatrix (isFiniteType_cartan .E7)) A := by
-  rw [← ra_matrix_E7]
+  rw [← pnx_hmat_E7]
   exact h
 
 omit [Fact (Nat.Prime p)] in
 theorem weylOfType_tag_E8 {A : Subgroup (MulAut ↥Bs)} (h : GGWeylOfType p CoxeterMatrix.E₈ A) :
     GGWeylOfType p (coxeterMatrix (isFiniteType_cartan .E8)) A := by
-  rw [← ra_matrix_E8]
+  rw [← pnx_hmat_E8]
   exact h
 
 theorem ggIntCartan_tag_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
     GGIntCartan (coxeterMatrix (isFiniteType_cartan τ)) τ.cartan := by
   rcases hτ with rfl | rfl | rfl
-  · rw [← ra_matrix_E6, ra_cartan_E6]
+  · rw [← pnx_hmat_E6, LieType.Steinberg.Minuscule.cartan_E6]
     exact ggIntCartan_E₆
-  · rw [← ra_matrix_E7, ra_cartan_E7]
+  · rw [← pnx_hmat_E7, LieType.Steinberg.Minuscule.cartan_E7]
     exact ggIntCartan_E₇
-  · rw [← ra_matrix_E8, ra_cartan_E8]
+  · rw [← pnx_hmat_E8, RankThree.PartOne.KE.e8_cartan_eq]
     exact ggIntCartan_E₈
 
 theorem exists_torus_intertwiner {τ : Tag} (hsymm : ∀ i j, τ.cartan i j = τ.cartan j i)
@@ -248,7 +221,7 @@ theorem natCard_fix_torusMulAut_of_reflection [Finite G] (hp2 : p ≠ 2) {τ : T
       simpa using Submodule.neg_mem _ hh
     have h3 : (2 : ZMod p)⁻¹ • ((2 : ZMod p) • x) ∈ Submodule.span (ZMod p) (Set.range h) :=
       Submodule.smul_mem _ _ h2
-    rwa [smul_smul, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul] at h3
+    rwa [smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul] at h3
   have hΨc : ∀ c : Fin τ.rank → ZMod p, Ψ c = ∑ j, c j • h j := by
     intro c
     conv_lhs => rw [← Finset.univ_sum_single c]
@@ -264,7 +237,7 @@ theorem natCard_fix_torusMulAut_of_reflection [Finite G] (hp2 : p ≠ 2) {τ : T
     change Ψ ((2 : ZMod p)⁻¹ • c) = _
     rw [map_smul, hΨcx]
   have hga₀ : f (Ψ a₀) = 1 := by
-    rw [hΨa₀, map_smul, hfx, smul_eq_mul, inv_mul_cancel₀ (zmod_two_ne_zero hp2)]
+    rw [hΨa₀, map_smul, hfx, smul_eq_mul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2)]
   have hΨN : ∀ a, Ψ (N a) = -(f (Ψ a)) • x := by
     intro a
     rw [hN_apply, hact, map_sub, hΨW w a, hT (Ψ a)]
@@ -279,7 +252,7 @@ theorem natCard_fix_torusMulAut_of_reflection [Finite G] (hp2 : p ≠ 2) {τ : T
     have hNN : N (N a) = 0 := by
       rw [hN_apply (N a), hfix, sub_self]
     rw [hN2 a] at hNN
-    exact (smul_eq_zero.mp hNN).resolve_left (neg_ne_zero.mpr (zmod_two_ne_zero hp2))
+    exact (smul_eq_zero.mp hNN).resolve_left (neg_ne_zero.mpr (two_ne_zero_of_ne_two hp2))
   have hNa₀_ne : N a₀ ≠ 0 := by
     intro h0
     have hΨ0 : Ψ (N a₀) = 0 := by rw [h0, map_zero]
@@ -381,11 +354,11 @@ theorem rootReflection_mul_pow_two_or_three {τ : Tag} (hτ : ∀ i, τ.symmetri
     change (rootReflection β * rootReflection γ) ^ 3 = 1 at h3
     exact h3
   · left
-    have hc := rootReflection_commute_of_iform_eq_zero hβ hγ hzero
+    have hc := LieType.Chevalley.rootReflection_commute hβ hγ hzero
     rw [hc.mul_pow, pow_two (rootReflection β), pow_two (rootReflection γ),
       rootReflection_mul_self hβ, rootReflection_mul_self hγ, one_mul]
   · right
-    have hif : iform β (-γ) = -1 := by rw [iform_neg_right, hpos]
+    have hif : iform β (-γ) = -1 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hpos]
     have hpair := ra_isA2Pair_of_iform_neg hτ hβ (IsRoot.neg hγ) hif
     have h3 := CFSG.HardMathSupport.Timmesfeld.CrossChar.IsA2Pair.pairRefl_pow_three hpair
     change (rootReflection β * rootReflection (-γ)) ^ 3 = 1 at h3

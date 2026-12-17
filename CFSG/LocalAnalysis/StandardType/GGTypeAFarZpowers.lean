@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -77,10 +79,6 @@ section Zpowers
 variable {X : Type*} [Group X] {n : ℕ} {F : Type} [Field F]
   {φ₁ φ₂ : SpecialLinearGroup (Fin (n + 1)) F →* X} {Bs : Subgroup X}
 
-theorem conj_mem_of_mem_normalizer {g b : X} (hg : g ∈ Subgroup.normalizer (Bs : Set X))
-    (hb : b ∈ Bs) : g * b * g⁻¹ ∈ Bs :=
-  (Subgroup.mem_normalizer_iff.1 hg b).1 hb
-
 theorem ggTypeAFar_zpowers_eq [Finite F] (h2 : (2 : F) = 0) (hL : GGFarLifts φ₁ φ₂ Bs) {p : ℕ}
     [Fact p.Prime] (hBp : ∀ b ∈ Bs, b ^ p = 1)
     (hBs : ∀ g ∈ Subgroup.centralizer (Bs : Set X), g ^ p = 1 → g ∈ Bs) (hn : 3 ≤ n)
@@ -109,7 +107,7 @@ theorem ggTypeAFar_zpowers_eq [Finite F] (h2 : (2 : F) = 0) (hL : GGFarLifts φ�
   have hx1 : x ≠ 1 := fun h => hxK (fun s => by rw [h, one_mul, mul_one])
   have hzB : a * y * a⁻¹ ∈ Bs := by
     rw [ha']
-    exact conj_mem_of_mem_normalizer (hnorm₁ _) hy
+    exact uq_conj_mem (hnorm₁ _) hy
   have hbg : b * y * b⁻¹ = y := by
     have e : y * b = b * y := by
       have := hyK (weylRep n F j)
@@ -120,7 +118,7 @@ theorem ggTypeAFar_zpowers_eq [Finite F] (h2 : (2 : F) = 0) (hL : GGFarLifts φ�
   obtain ⟨hz₁, hz₂⟩ := ggFar_shape_z h2 hL (by omega) hi hj hy3 ha hb rfl hzB hbz
   have hw₀B : b * x * b⁻¹ ∈ Bs := by
     rw [hb']
-    exact conj_mem_of_mem_normalizer (hnorm₂ _) hx
+    exact uq_conj_mem (hnorm₂ _) hx
   have hax : a * x * a⁻¹ = x := by
     have e : x * a = a * x := by
       have := hxL (weylRep n F i)
@@ -135,7 +133,7 @@ theorem ggTypeAFar_zpowers_eq [Finite F] (h2 : (2 : F) = 0) (hL : GGFarLifts φ�
   have hcnorm : c ∈ Subgroup.normalizer (Bs : Set X) := by
     rw [hc, slLowerBlockHom_slPerm_swap]
     exact hnorm₁ _
-  have hwB : c * (b * x * b⁻¹) * c⁻¹ ∈ Bs := conj_mem_of_mem_normalizer hcnorm hw₀B
+  have hwB : c * (b * x * b⁻¹) * c⁻¹ ∈ Bs := uq_conj_mem hcnorm hw₀B
   obtain ⟨hw₃, hw₄⟩ := ggFar_shape_w h2 hL hj hw₁ hw₂ hc rfl
   obtain ⟨k, hk⟩ := ggFar_shape_zpow hL hBp (by omega) hτ'1 hinj hzB hwB hz₁ hz₂ hw₃ hw₄
   have hcb : c = φ₂ (slPerm h2 (Equiv.swap i.castSucc j.castSucc)) := by

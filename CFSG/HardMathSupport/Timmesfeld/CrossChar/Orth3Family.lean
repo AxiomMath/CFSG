@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthResidual
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Plane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Gen
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthFamilyD
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 
 public section
 
@@ -40,7 +41,7 @@ theorem isLocallyBalancedAbs_projOrth3 (hQ : (QuadraticMap.polarBilin Q).Nondege
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   obtain ⟨P, hPD, hPI, hPc⟩ := K133C.exists_inner_plane hp hO
     ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p D).2 hD) hcard
   set E₁ : Subgroup (ProjOrthDerived Q) :=
@@ -80,7 +81,7 @@ theorem crossCharFamAt_B_orth3_split : CrossCharFamAt .B regimeBOrth3Split := by
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hring : ringChar F = q.p :=
@@ -108,7 +109,7 @@ theorem crossCharFamAt_B_orth3_split : CrossCharFamAt .B regimeBOrth3Split := by
     (coe_quadOdd r F)
   let e : Cat ⟨.B r q, hv⟩ ≃* ProjOrthDerived (quadOdd r F) := e₁.trans e₂
   have hO : OutStructure.OutPChain 3 (ProjOrthDerived (quadOdd r F)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaOdd_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaOdd_all hp hp2
       (statedClassicalModel_typeB_odd r q hv hq2 hr e.symm)).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth3 hQ hT hp hp2 hK4 hpl

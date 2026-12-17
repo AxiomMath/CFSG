@@ -35,8 +35,8 @@ theorem y4_exists_j0 (c : Ctx4 s e) {x : G} (hx : x ∈ s.C₂)
     exact y5_a12_not_mem_J hH hαJ
   · refine ⟨j, hj, ?_, hjα⟩
     intro hjV
-    refine hxF (y4_mem_normalizer_of_conj_mem (x := x) ?_)
-    have hVF : cen s.fr.B ≤ s.fr.F := y54_V_le_F hH
+    refine hxF (y4_mem_normalizer_of_conj_mem (g := x) ?_)
+    have hVF : cen s.fr.B ≤ s.fr.F := y5_V_le_F hH
     intro u hu
     rw [SFrame.F] at hu ⊢
     induction hu using Subgroup.closure_induction with

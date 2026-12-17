@@ -86,7 +86,7 @@ theorem admissible_label_of_heldSU_quot_exact
       rw [hb]
       exact e.trans ψ
     have hlam : LargeEvenInLambda2 (⟨.twA, a - 1, m⟩ : LargeEvenLabel) := by
-      refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hm (by omega) ?_
+      refine ggTUClA_lambda2_twA hm (by omega) ?_
       intro hb2
       have ha3' : a = 3 := by omega
       by_contra hm2

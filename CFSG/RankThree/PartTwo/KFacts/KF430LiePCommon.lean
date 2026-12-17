@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KF430LieP
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,30 +39,6 @@ theorem inner_of_mulEquiv (e : L ≃* M)
   ext y
   simp [MulAut.congr_apply]
 
-theorem center_eq_bot_of_mulEquiv (e : L ≃* M) (h : Subgroup.center M = ⊥) :
-    Subgroup.center L = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := Subgroup.mem_center_iff.1 hx (e.symm y)
-    simpa using congrArg e this
-  rw [h, Subgroup.mem_bot] at hx'
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hx', map_one])
-
-theorem isElemAbelian_map {p : ℕ} (f : L →* M) {V : Subgroup L}
-    (hV : CFSG.Assembly.IsElemAbelian p V) : CFSG.Assembly.IsElemAbelian p (V.map f) := by
-  refine ⟨⟨⟨?_⟩⟩, ?_⟩
-  · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
-    apply Subtype.ext
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hV.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hV.2 a ha, map_one]
-
 theorem hasMove_of_injective (f : L →* M) (hf : Function.Injective f) {V : Subgroup L} {n : M}
     (hnf : n ∈ f.range) (hn : ∀ y, y ∈ V.map f ↔ n * y * n⁻¹ ∈ V.map f)
     (h2 : ∃ y ∈ V.map f, n ^ 2 * y * (n ^ 2)⁻¹ ≠ y)
@@ -85,11 +63,11 @@ theorem HasMove.of_map (e : L ≃* M) {V : Subgroup L} (h : HasMove (V.map e.toM
     (fun y => (Subgroup.mem_normalizer_iff.1 hn y)) h2 h3
 
 theorem E9Move.of_mulEquiv (e : L ≃* M) (h : E9Move M) : E9Move L := fun V hV hV9 =>
-  HasMove.of_map e (h (V.map e.toMonoidHom) (isElemAbelian_map e.toMonoidHom hV)
+  HasMove.of_map e (h (V.map e.toMonoidHom) (StandardType.ExcFrames.isElemAbelian_map_frame e.toMonoidHom hV)
     (by rw [Subgroup.card_map_of_injective e.injective, hV9]))
 
 theorem Concl.of_mulEquiv (e : L ≃* M) (h : Concl M) : Concl L :=
-  ⟨inner_of_mulEquiv e h.1, center_eq_bot_of_mulEquiv e h.2.1, E9Move.of_mulEquiv e h.2.2⟩
+  ⟨inner_of_mulEquiv e h.1, GorensteinWalter.center_eq_bot_of_mulEquiv e h.2.1, E9Move.of_mulEquiv e h.2.2⟩
 
 end Transport
 
@@ -133,7 +111,7 @@ theorem card_le_nine_of_forall_ne {X : Type*} [Group X] [Finite X]
     refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x _ => Subtype.ext ?_⟩
     · exact hE.1.is_comm.comm (x : E) (y : E)
     · simpa using hE.2 _ (x : E).2
-  apply h (K.map E.subtype) (isElemAbelian_map E.subtype hKe)
+  apply h (K.map E.subtype) (StandardType.ExcFrames.isElemAbelian_map_frame E.subtype hKe)
   rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
   norm_num
 
@@ -171,7 +149,7 @@ theorem e9Move_of_std {X : Type*} [Group X] [Finite X]
     rw [← ofAdd_nsmul, h3, ofAdd_zero]
   have hE₀ : CFSG.Assembly.IsElemAbelian 3 ψ.range := by
     rw [MonoidHom.range_eq_map]
-    exact isElemAbelian_map ψ hTop
+    exact StandardType.ExcFrames.isElemAbelian_map_frame ψ hTop
   have hE₀9 : Nat.card ψ.range = 9 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv,
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 3 × ZMod 3) ≃ ZMod 3 × ZMod 3),
@@ -264,7 +242,7 @@ theorem e9Move_of_std {X : Type*} [Group X] [Finite X]
     rfl
   set E₁ := ψ.range.map (MulAut.conj c).toMonoidHom with hE₁
   have hE₁P : E₁ ≤ P := hcP ▸ Subgroup.map_mono hE₀P₀
-  have hE₁e : CFSG.Assembly.IsElemAbelian 3 E₁ := isElemAbelian_map _ hE₀
+  have hE₁e : CFSG.Assembly.IsElemAbelian 3 E₁ := StandardType.ExcFrames.isElemAbelian_map_frame _ hE₀
   have hE₁9 : Nat.card E₁ = 9 := by
     rw [hE₁, Subgroup.card_map_of_injective (MulAut.conj c).injective, hE₀9]
   let Ω : Subgroup X :=

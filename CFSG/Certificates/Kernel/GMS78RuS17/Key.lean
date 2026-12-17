@@ -8,15 +8,13 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.GMS.S17
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ CFSG.GMS78RuS
-
-private theorem brec_eq (b : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t b = if b then t else e := by cases b <;> rfl
 
 theorem sKey_aux (m : Nat → Nat → Nat) (u : Nat) : ∀ n,
     sKey m n u = ((List.range n).countP fun p => m p u == m u p) +
@@ -29,8 +27,8 @@ theorem sKey_aux (m : Nat → Nat → Nat) (u : Nat) : ∀ n,
         (Nat.shiftLeft (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq s u)) 14)
         (Nat.shiftLeft (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq s 256)) 28)))) (m n n))
       (Nat.beq (m n u) (m u n))) := rfl
-    rw [e, P117.strictN_eq, sKey_aux m u n]
-    simp only [brec_eq, P117.beq_eq, List.range_succ, List.countP_append, List.countP_cons,
+    rw [e, KS.Ord.strictN_eqO, sKey_aux m u n]
+    simp only [nIf_eq, P117.beq_eq, List.range_succ, List.countP_append, List.countP_cons,
       List.countP_nil, Nat.add_eq]
     by_cases h1 : m n u = m u n <;> by_cases h2 : m n n = u <;> by_cases h3 : m n n = 256 <;>
       simp [h1, h2, h3] <;> omega
@@ -46,7 +44,7 @@ theorem sInvs_eq (hEq : ∀ p < 8192, ∀ q < 8192, m p q = Gen.mul17G gA dA dct
   rw [P117.sFilter_eq]
   refine List.filter_congr fun u hu => ?_
   have h := List.mem_range.1 hu
-  simp only [P117.andB_eq, P117.notB_eq, P117.beq_eq, hEq u h u h, Bool.and_assoc, bne]
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, P117.beq_eq, hEq u h u h, Bool.and_assoc, bne]
 
 theorem sFilter_cent (hEq : ∀ p < 8192, ∀ q < 8192, m p q = Gen.mul17G gA dA dct ε p q)
     {u : Nat} (hu : u < 8192) :
@@ -131,7 +129,7 @@ theorem kNeedZ_eq (hEq : ∀ p < 8192, ∀ q < 8192, m p q = Gen.mul17G gA dA dc
       (Gen.cntR17G gA dA dct ε (Gen.cent17G gA dA dct ε u) u)
       (Gen.cntR17G gA dA dct ε (Gen.cent17G gA dA dct ε u) 256) := by
   obtain ⟨h1, h2, h3⟩ := key_read hEq hu h
-  simp only [kNeedZ, needZ17, P117.andB_eq, P117.notB_eq, P117.beq_eq, h1, h2, h3,
+  simp only [kNeedZ, needZ17, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, P117.beq_eq, h1, h2, h3,
     shr10, Bool.and_assoc, bne]
 
 end Read

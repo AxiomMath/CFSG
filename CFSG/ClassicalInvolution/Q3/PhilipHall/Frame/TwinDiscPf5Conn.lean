@@ -74,7 +74,7 @@ theorem setup_members (s : Setting n R S t₀ K K' z u J t W) :
 theorem not_mem_center_of_ne_one (s : Setting n R S t₀ K K' z u J t W) {c : Y} (hc : c ≠ 1) :
     c ∉ Subgroup.center Y := by
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple s.core.simple s.core.nonab
+    TL4.center_eq_bot_of_fstar_simple s.core.simple s.core.nonab
   rw [hZ]
   exact fun h => hc (Subgroup.mem_bot.mp h)
 

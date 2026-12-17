@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec3TenCaseB8
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIPartition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,7 +21,7 @@ theorem exists_mul_mul_of_mem_sup {A B C : Subgroup G}
     (hBC : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) {m : G} (hm : m ∈ A ⊔ B ⊔ C) :
     ∃ a ∈ A, ∃ b ∈ B, ∃ c ∈ C, m = a * b * c := by
   have hAN : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
-    mem_normalizer_of_commute fun b hb => hAB a ha b hb
+    normalizer_of_commute fun b hb => hAB a ha b hb
   have e1 := Subgroup.coe_mul_of_left_le_normalizer_right A B hAN
   have hABN : A ⊔ B ≤ Subgroup.normalizer (C : Set G) := by
     intro x hx
@@ -27,7 +29,7 @@ theorem exists_mul_mul_of_mem_sup {A B C : Subgroup G}
       rw [← e1]
       exact hx
     obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    refine mem_normalizer_of_commute fun c hc => ?_
+    refine normalizer_of_commute fun c hc => ?_
     calc a * b * c = a * (b * c) := by group
       _ = a * (c * b) := by rw [hBC b hb c hc]
       _ = (a * c) * b := by group

@@ -9,6 +9,7 @@ import CFSG.CharacterTheory.Semidihedral.MatrixInvertedOddElements
 import CFSG.CharacterTheory.Semidihedral.InvertedOrderSixteen
 import CFSG.LocalAnalysis.ABGTheoremB.IV9SylowK
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeLayerFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -122,7 +123,7 @@ private theorem frontier_II510_of_sq_lt {G : Type} [Group G] [Finite G] [IsSimpl
     · obtain ⟨Y, hY, hYs⟩ := exists_beta_eq_inv_orderOf a ha hodd hs hs2
         (Or.inr (Or.inl (hcard ▸ hdvd)))
       exact ⟨s, hs, hs2, hsℓ, Y, hY, hYs⟩
-    · have hchar : CharP F p := qdti_charP hp hcard
+    · have hchar : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
       obtain ⟨Y, hY, hYs⟩ := exists_beta_eq_inv_orderOf a ha hodd hp hp2
         (Or.inr (Or.inr ⟨hcard ▸ hq3, hchar⟩))
       exact ⟨p, hp, hp2, hpℓ, Y, hY, hYs⟩

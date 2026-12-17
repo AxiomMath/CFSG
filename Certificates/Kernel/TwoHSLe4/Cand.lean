@@ -44,13 +44,6 @@ theorem candAll_sound {l : List R4} {ws : List (R4 × R4 × ℕ)} (h : candAll l
       · exact ⟨w, h.1⟩
       · exact ih h.2 b hb
 
-theorem rmul_assoc (a b c : R4) : rmul (rmul a b) c = rmul a (rmul b c) :=
-  ofR4_inj (wf_rmul _ _) (wf_rmul _ _)
-    (by rw [ofR4_rmul, ofR4_rmul, ofR4_rmul, ofR4_rmul, mul_assoc])
-
-theorem rmul_one_left {q : R4} (hq : q.wf) : rmul R4.one q = q :=
-  ofR4_inj (wf_rmul _ _) hq (by rw [ofR4_rmul, ofR4_one, one_mul])
-
 theorem wf_of_mem_q0R {q : R4} (hq : q ∈ q0R) : q.wf := by
   obtain ⟨Q, _, rfl⟩ := List.mem_map.1 hq
   exact wf_toR4 Q
@@ -72,7 +65,7 @@ theorem craw_of
     obtain ⟨⟨⟨hya, hx⟩, hxz⟩, hn⟩ := hw
     obtain ⟨q, hq, hpq⟩ := hH x hx hxz
     have hz : rmul (rmul y x) a = q := by
-      rw [rmul_assoc, hpq, ← rmul_assoc, hya, rmul_one_left (wf_of_mem_q0R hq)]
+      rw [TF.rmul_assoc, hpq, ← TF.rmul_assoc, hya, rmul_one_left (wf_of_mem_q0R hq)]
     have hm := memR_iff.2 (hz ▸ hq)
     rw [hn] at hm
     exact absurd hm Bool.false_ne_true

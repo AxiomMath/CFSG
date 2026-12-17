@@ -39,12 +39,6 @@ open CFSG.KC.F2Orb24 (BT mem)
 
 @[expose] def RelT (p : List Nat × BT) (l : List Nat) : Prop := p.1 = l ∧ InvT p.1 p.2
 
-theorem strictK_eq2 {α : Type} (y : Nat) (k : Nat → α) : strictK y k = k y := by
-  cases y <;> rfl
-
-theorem bIfK_eqT {α : Type} (c : Bool) (t e : α) : bIfK c t e = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem memK_consT (a : Nat) (E : List Nat) (y : Nat) : memK (a :: E) y = (Nat.beq a y || memK E y) := by
   show Bool.rec (motive := fun _ => Bool) (memK E y) true (Nat.beq a y) = _
   cases Nat.beq a y <;> rfl
@@ -92,7 +86,7 @@ theorem stepX2_R (n x : Nat) : ∀ (gs E : List Nat) (T : BT) (F : List Nat)
   | s :: gs, E, T, F, k, k2, hI, hk => by
     show RelT (strictK (mulK n x s) fun y => bIfK (memT y E T) (stepX2 n x gs E T F k2)
       (stepX2 n x gs (y :: E) (insT y T) (y :: F) k2)) (stepX n x (s :: gs) E F k)
-    rw [stepX, strictK_eq2, strictK_eq2, bIfK_eqT, bIfK_eqT, memT_eq hI]
+    rw [stepX, strictK_eq, strictK_eq, bIfK_eq, bIfK_eq, memT_eq hI]
     split
     · exact stepX2_R n x gs E T F k k2 hI hk
     · exact stepX2_R n x gs _ _ _ k k2 (invT_cons hI _) hk

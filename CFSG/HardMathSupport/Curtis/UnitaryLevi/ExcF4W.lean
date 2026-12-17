@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcWeylWords
 public import CFSG.RankThree.PartOne.K133H.F4Weyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_4
 
 public section
 
@@ -23,21 +25,6 @@ theorem lbF_cube : wordW Tag.F4 (lbF ++ lbF ++ lbF) = wordW Tag.F4 [] :=
 
 theorem laF_lbF_comm : wordW Tag.F4 (laF ++ lbF) = wordW Tag.F4 (lbF ++ laF) :=
   wordW_eq_of_matrix _ _ _ (by decide +kernel)
-
-theorem pair_comm_of_closure {G : Type*} [Group G] (a b : G) (h : a * b = b * a) :
-    ∀ x ∈ Subgroup.closure ({a, b} : Set G), ∀ y ∈ Subgroup.closure ({a, b} : Set G),
-      x * y = y * x := by
-  have hcomm : ∀ x ∈ ({a, b} : Set G), x ∈ Subgroup.centralizer ({a, b} : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> first | rfl | exact h | exact h.symm
-  intro x hx y hy
-  have h1 : Subgroup.closure ({a, b} : Set G) ≤ Subgroup.centralizer ({a, b} : Set G) :=
-    (Subgroup.closure_le _).2 hcomm
-  have h2 := h1 hx
-  rw [← Subgroup.centralizer_closure] at h2
-  exact (Subgroup.mem_centralizer_iff.1 h2 y hy).symm
 
 @[expose] def wa : WeylGroup Tag.F4 := wordW Tag.F4 laF
 
@@ -80,27 +67,10 @@ theorem wb_ne_wa_sq : wb ≠ wa ^ 2 := fun h => by
   revert this
   decide +kernel
 
-theorem zpow_mod_three_aux {G : Type*} [Group G] (g : G) (h3 : g ^ 3 = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g ∨ g ^ k = g ^ 2 := by
-  have hg3 : g ^ (3 : ℤ) = 1 := by exact_mod_cast h3
-  have hk : k = 3 * (k / 3) + k % 3 := (Int.mul_ediv_add_emod k 3).symm
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have h2 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  have hpow : g ^ k = g ^ (k % 3) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, hg3, one_zpow, one_mul]
-  rw [hpow]
-  obtain ⟨r, hr⟩ : ∃ r, r = k % 3 := ⟨_, rfl⟩
-  rw [← hr] at h0 h2 ⊢
-  interval_cases r
-  · exact Or.inl (zpow_zero g)
-  · exact Or.inr (Or.inl (zpow_one g))
-  · exact Or.inr (Or.inr (by simp))
-
 theorem zpowers_wa_cases {x : WeylGroup Tag.F4} (hx : x ∈ Subgroup.zpowers wa) :
     x = 1 ∨ x = wa ∨ x = wa ^ 2 := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact zpow_mod_three_aux wa wa_cube k
+  exact Solomon.UniquenessMaximal.Sec6E.zpow_cases wa wa_cube k
 
 theorem wb_not_mem_zpowers : wb ∉ Subgroup.zpowers wa := fun h => by
   rcases zpowers_wa_cases h with h | h | h
@@ -127,13 +97,13 @@ theorem QF4_pGroup : IsPGroup 3 QF4 := fun x => ⟨1, by
   simpa using QF4_cube x x.2⟩
 
 theorem finite_W : Finite (WeylGroup Tag.F4) :=
-  Nat.finite_of_card_ne_zero (by rw [card_weylGroup_F4]; norm_num)
+  Nat.finite_of_card_ne_zero (by rw [Monster.B.Geometry.card_f4WeylGroup]; norm_num)
 
 theorem QF4_card : Nat.card QF4 = 9 := by
   have := finite_W
   obtain ⟨k, hk⟩ := QF4_pGroup.exists_card_eq
   have hdvd : Nat.card QF4 ∣ 1152 := by
-    rw [← card_weylGroup_F4]
+    rw [← Monster.B.Geometry.card_f4WeylGroup]
     exact Subgroup.card_subgroup_dvd_card QF4
   have hwaQ : wa ∈ QF4 := Subgroup.subset_closure (Set.mem_insert _ _)
   have hord : orderOf wa = 3 := orderOf_eq_prime wa_cube wa_ne_one
@@ -165,7 +135,7 @@ noncomputable def QF4Sylow : Sylow 3 (WeylGroup Tag.F4) :=
   haveI := finite_W
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   Sylow.ofCard QF4 (by
-    rw [QF4_card, card_weylGroup_F4, Nat.factorization_def _ Nat.prime_three]
+    rw [QF4_card, Monster.B.Geometry.card_f4WeylGroup, Nat.factorization_def _ Nat.prime_three]
     have : multiplicity 3 1152 = 2 := by
       rw [show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num,
         Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec8Defs
 public import CFSG.Quasithin.H13.AS91Sec8Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,14 +15,6 @@ universe v u
 
 variable {Gb : Type v} [Group Gb] {Xb : Type u} [MulAction Gb Xb]
 
-private theorem mem_conj_iff {B : Subgroup Gb} {jz : Gb} (hjz : jz ∈ B) (h : Gb) :
-    h ∈ B ↔ jz * h * jz⁻¹ ∈ B := by
-  constructor
-  · intro hh; exact mul_mem (mul_mem hjz hh) (inv_mem hjz)
-  · intro hh
-    have := mul_mem (mul_mem (inv_mem hjz) hh) hjz
-    simpa [mul_assoc] using this
-
 private theorem fix_conj_iff {yb : Xb} (jz h : Gb) :
     h • yb = yb ↔ (jz * h * jz⁻¹) • (jz • yb) = jz • yb := by
   rw [mul_smul, mul_smul, inv_smul_smul]
@@ -30,7 +23,7 @@ private theorem fix_conj_iff {yb : Xb} (jz h : Gb) :
 private theorem mem_conj_inf_stab {B : Subgroup Gb} {yb : Xb} {jz : Gb} (hjz : jz ∈ B) (h : Gb) :
     h ∈ B ⊓ stabilizer Gb yb ↔ jz * h * jz⁻¹ ∈ B ⊓ stabilizer Gb (jz • yb) := by
   rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_stabilizer_iff, mem_stabilizer_iff,
-    ← mem_conj_iff hjz h, ← fix_conj_iff jz h]
+    ← conj_mem_iff_of_mem hjz h, ← fix_conj_iff jz h]
 
 theorem stab_inf_eq_of_fix [Finite Gb] {Ib : Subgroup Gb} {xb yb : Xb} (hV : HypV Ib xb yb)
     {ja jz : Gb} (hja : ja ∈ Ib ⊓ stabilizer Gb xb) (hjz : jz ∈ Ib ⊓ stabilizer Gb xb)
@@ -68,7 +61,7 @@ theorem stab_inf_eq_of_fix [Finite Gb] {Ib : Subgroup Gb} {xb yb : Xb} (hV : Hyp
   ext m
   rw [← hn]
   have hx1 : m ∈ stabilizer Gb xb ↔ n⁻¹ * m * n ∈ stabilizer Gb xb := by
-    have := mem_conj_iff (inv_mem hnx) m
+    have := conj_mem_iff_of_mem (inv_mem hnx) m
     simpa using this
   have hy1 : m ∈ stabilizer Gb (n • (jz • yb)) ↔ n⁻¹ * m * n ∈ stabilizer Gb (jz • yb) := by
     rw [mem_stabilizer_iff, mem_stabilizer_iff, mul_smul, mul_smul, inv_smul_eq_iff]

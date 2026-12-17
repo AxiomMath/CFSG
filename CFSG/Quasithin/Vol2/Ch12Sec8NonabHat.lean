@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G2Omega4PlusQuot
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabBasic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -117,31 +118,6 @@ theorem hat_mono {A A' : Subgroup G} (hAA' : A ≤ A') : D.hat A ≤ D.hat A' :=
 
 end HatModel
 
-private theorem hat_commutator_mul_mul {a b z z' : G}
-    (hzb : z * b = b * z) (hz'a : z' * a = a * z') (hzz' : z * z' = z' * z) :
-    ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have e1 : z * (b * z') * z⁻¹ = b * z' := by
-    have : z * (b * z') = (b * z') * z := by
-      rw [← mul_assoc, hzb, mul_assoc, hzz', ← mul_assoc]
-    rw [this]
-    group
-  have e2 : z' * a⁻¹ * z'⁻¹ = a⁻¹ := by
-    have : z' * a⁻¹ = a⁻¹ * z' := by
-      have h1 : a * z' = z' * a := hz'a.symm
-      calc z' * a⁻¹ = a⁻¹ * (a * z') * a⁻¹ := by group
-        _ = a⁻¹ * (z' * a) * a⁻¹ := by rw [h1]
-        _ = a⁻¹ * z' := by group
-    rw [this]
-    group
-  calc ⁅a * z, b * z'⁆ = a * (z * (b * z') * z⁻¹) * a⁻¹ * z'⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = a * (b * z') * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [e1]
-    _ = a * b * (z' * a⁻¹ * z'⁻¹) * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by
-        rw [e2]
-        simp only [commutatorElement_def]
-
 namespace Hyp1281Two
 
 variable [Finite G]
@@ -229,7 +205,7 @@ theorem exists_hatModel (h : Hyp1281Two G T M L) : Nonempty (HatModel T M) := by
     intro a' b' a b ha hb
     have ha1 := secMk_eq_secMk_iff.mp ha
     have hb1 := secMk_eq_secMk_iff.mp hb
-    have := hat_commutator_mul_mul (a := (a' : G)) (b := (b' : G))
+    have := comm_mul_mul_eq_ch619 (a := (a' : G)) (b := (b' : G))
       (z := (a' : G)⁻¹ * a) (z' := (b' : G)⁻¹ * b)
       (hZc _ ha1 b' b'.2).symm (hZc _ hb1 a' a'.2).symm (hZc _ ha1 _ (hZuU hb1)).symm
     simpa using this.symm

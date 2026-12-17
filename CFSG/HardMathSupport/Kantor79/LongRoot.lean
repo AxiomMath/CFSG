@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Kantor79.CommutatorSpace
 public import CFSG.HardMathSupport.GuralnickMalle.LongRootGroup
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -113,7 +114,7 @@ theorem IsLongRootElement.finrank_movedSpace_le_two [FiniteDimensional K E]
     {Q : QuadraticForm K E} {x : E ≃ₗ[K] E}
     (h : IsLongRootElement Q x) : finrank K ↥(movedSpace x) ≤ 2 := by
   obtain ⟨a, b, hle⟩ := h.movedSpace_le_span
-  exact (Submodule.finrank_mono hle).trans (finrank_span_pair_le_two a b)
+  exact (Submodule.finrank_mono hle).trans (finrank_span_pair_le a b)
 
 omit [CharP K 2] in
 theorem IsLongRootElement.conj {Q : QuadraticForm K E} {x g : E ≃ₗ[K] E}
@@ -218,3 +219,18 @@ theorem not_isLongRootElement_one {Q : QuadraticForm K E}
   exact hb (hnd b fun v => by rw [polar_comm]; exact hbpol v)
 
 end CFSG.HardMathSupport.Kantor79
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open CFSG.HardMathSupport.Kantor79
+open QuadraticMap
+open Module
+variable {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Qf : QuadraticForm K V}
+
+omit [Finite K] [FiniteDimensional K V] [CharP K 2] in
+public theorem cpl_ne_one (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0)
+    {s : V ≃ₗ[K] V} (hs : IsLongRootElement Qf s) : s ≠ 1 :=
+  fun h => not_isLongRootElement_one hnd (h ▸ hs)
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel

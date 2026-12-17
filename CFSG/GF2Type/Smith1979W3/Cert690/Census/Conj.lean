@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Statements
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -38,24 +39,6 @@ theorem conjSub_conjSub_inv (H : Subgroup G) (g : G) :
   simp only [inv_inv]
   rw [show g⁻¹ * (g * x * g⁻¹) * g = x by group]
 
-theorem map_centralizer_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') (S : Set G) :
-    Subgroup.centralizer (e '' S) = (Subgroup.centralizer S).map e.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    intro s hs
-    have h := hx (e s) (Set.mem_image_of_mem e hs)
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact h
-  · rintro ⟨y, hy, rfl⟩ z hz
-    obtain ⟨s, hs, rfl⟩ := hz
-    change e s * e y = e y * e s
-    rw [← map_mul, ← map_mul]
-    exact congrArg e ((Subgroup.mem_centralizer_iff.mp hy) s hs)
-
 theorem map_normalizer_mulEquiv (H : Subgroup G) (e : G ≃* G) :
     Subgroup.normalizer ((H.map e.toMonoidHom : Subgroup G) : Set G) =
       (Subgroup.normalizer (H : Set G)).map e.toMonoidHom :=
@@ -77,7 +60,7 @@ theorem centralizer_conjSub (L : Subgroup G) (g : G) :
     Subgroup.centralizer ((conjSub L g : Subgroup G) : Set G) =
       conjSub (Subgroup.centralizer (L : Set G)) g := by
   rw [conjSub]
-  exact map_centralizer_mulEquiv (MulAut.conj g) (L : Set G)
+  exact centralizer_image_mulEquiv (MulAut.conj g) (L : Set G)
 
 theorem conjSub_le_O {minus : Bool} {H : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
     {g : V₀ ≃ₗ[ZMod 2] V₀} (hH : H ≤ O₀ minus) (hg : g ∈ O₀ minus) :
@@ -129,7 +112,7 @@ theorem irreducibleSub_conj {H : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
     have hmem : g * h' * g⁻¹ ∈ conjSub H g :=
       Subgroup.mem_map.mpr ⟨h', hh', by simp [MulAut.conj_apply]⟩
     refine Submodule.mem_map.mpr ⟨(g * h' * g⁻¹) z, hW _ hmem z hz, ?_⟩
-    simp only [LinearEquiv.coe_coe, LinearEquiv.coe_inv, mul_apply_eq_comp]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_inv, mul_apply_eq_comp]
     simp
   rcases h W' hWin with hbot | htop
   · left

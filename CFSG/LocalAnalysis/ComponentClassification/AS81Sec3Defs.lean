@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2LeviCent
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bExistBasic
 
 public section
 
@@ -60,28 +62,6 @@ end Coords
     (RankTwoHypNF G' A' → standardComponentOddCore G' = ⊥ →
       RankTwoExceptionalEvenType (rankTwoQuot A') →
         ChevalleyExceptionalModel A' .G2 2 2 ∧ NativeSporadic.IsSporadic (rankTwoX A') .Co1)
-
-theorem center_eq_bot_of_rankTwoHypNF {G : Type} [Group G] [Finite G] {A : Subgroup G}
-    (hH : RankTwoHypNF G A) (hO : standardComponentOddCore G = ⊥) : center G = ⊥ := by
-  by_cases hodd : Odd (Nat.card (center G))
-  · have h : center G ≤ standardComponentOddCore G := le_sSup ⟨inferInstance, hodd⟩
-    rw [hO] at h
-    exact le_bot_iff.mp h
-  · exfalso
-    apply hH.not_normal
-    have htight := AS76b.tightlyEmbedded_centralizer hH.standard
-    rw [← normalizer_eq_top_iff, ← AS76b.normalizer_centralizer_eq hH.standard, eq_top_iff]
-    intro g _
-    by_contra hg
-    have h := htight.2 g hg
-    have hZK : center G ≤ Subgroup.centralizer (A : Set G) := fun z hz =>
-      mem_centralizer_iff.mpr fun a _ => (mem_center_iff.mp hz a)
-    have hle : center G ≤ Subgroup.centralizer (A : Set G) ⊓
-        rightConjugate (Subgroup.centralizer (A : Set G)) g := by
-      refine le_inf hZK fun z hz => (mem_rightConjugate_iff _ _ _).mpr ?_
-      rw [mem_center_iff.mp hz g, mul_inv_cancel_right]
-      exact hZK hz
-    exact hodd (h.of_dvd_nat (Subgroup.card_dvd_of_le hle))
 
 theorem card_centralizer_lt_of_rankTwoHypNF {G : Type} [Group G] [Finite G] {A : Subgroup G}
     (hH : RankTwoHypNF G A) (hO : standardComponentOddCore G = ⊥) {Q : Subgroup G}

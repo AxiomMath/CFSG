@@ -88,8 +88,8 @@ theorem Ipart_Ja_eq (hc : S10Ctx G 3) (hin : Lemma105Inputs G 3) {B : Subgroup G
     have hacs : a ∈ cs J := Subgroup.mem_centralizer_iff.2 fun j hj =>
       Subgroup.mem_centralizer_singleton_iff.1 (hJa hj)
     have hdcs : d ∈ cs J := (Subgroup.zpowers_le.2 hacs) hmem
-    have hcm : CentMod 3 J d := centMod_of_mem_centralizer hdcs
-    have hinn : InducesInnerMod 3 J d := inducesInnerMod_of_centMod hcm
+    have hcm : CentMod 3 J d := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hdcs
+    have hinn : InducesInnerMod 3 J d := S3.inducesInnerMod_of_centMod hcm
     have hnd : InnDiagOn 3 (Subgroup.zpowers d) J :=
       haux.inner_innDiag (cx a) J d hsingle hJchev hcm.1 hinn
     exact (haux.field_nonInnDiag (cx a) J d hsingle hJchev hdf).2 hnd
@@ -221,8 +221,8 @@ theorem Ky_single_gen (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G} 
       exact hJE
     have hBJ : B ≤ Subgroup.normalizer ((layerC 3 M y : Subgroup G) : Set G) := by
       intro u hu
-      refine mem_normalizer_glaPLayer ?_
-      have hcomm' : Commute u y := isElemAbelian_commute hBel hu hyB
+      refine HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer ?_
+      have hcomm' : Commute u y := RankThreeUC.S15.tiPair_comm hBel hu hyB
       have key : ∀ v ∈ B, Commute v y → ∀ l ∈ M ⊓ cx y, v * l * v⁻¹ ∈ M ⊓ cx y := by
         intro v hv hvy l hl
         refine Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hBM hv) l).1 hl.1, ?_⟩
@@ -243,9 +243,9 @@ theorem Ky_single_gen (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G} 
     rw [closureIn_layer_eq_of_component hp hK'comp hKzy hJK']
     exact hK'comp
   · have hcy : closureIn (layerC 3 M y) (GLAPLayer 3 (cx y)) ≤ cx y :=
-      closureIn_le_of_le ((layer_le 3 _).trans inf_le_right) (layer_le 3 _)
-    have hKz : layerC 3 M y ≤ cx z := (layer_le 3 _).trans (inf_le_left.trans hM.1)
-    exact glaPComponent_of_le hp hJE (le_inf (le_closureIn_self _ _) hKz)
+      lemma102_closureIn_le_of ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans inf_le_right) (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _)
+    have hKz : layerC 3 M y ≤ cx z := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans (inf_le_left.trans hM.1)
+    exact glaPComponent_of_le hp hJE (le_inf (T173S.le_closureIn_self _ _) hKz)
       (fun g hg => hCyz ⟨hcy hg.1, hg.2⟩)
 
 theorem beta_Ky_single (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
@@ -261,31 +261,10 @@ theorem beta_Ky_single (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G}
       GLAPComponent 3 (closureIn (layerC 3 (Jpart 3 (Ipart 3 L b) a) y) (GLAPLayer 3 (cx y)) ⊓ cx a)
         (layerC 3 (Jpart 3 (Ipart 3 L b) a) y) := by
   have hS := sstar_triple h.star
-  have h1 := Ky_single_gen hc hin hS.1 hS.2.1.1 hyB hy1 hS.2.2 (sstar_norm h.star) (psimple_L_isU48 hc h hU)
+  have h1 := Ky_single_gen hc hin hS.1 hS.2.1.1 hyB hy1 hS.2.2 (IsSStarMax.normalizes h.star) (psimple_L_isU48 hc h hU)
     hKxy hKxyt
   have h2 := Ky_single_gen hc hin hS.1 ((dgrp_facts hc h).1 ha) hyB hy1 hsingle (B_le_N_J hc h ha).2 hJ hKay hKayt
   exact ⟨h1.1, h2.1, h1.2, h2.2⟩
-
-private theorem beta_inf_core_le {H C : Subgroup G} (hHC : H ≤ C) :
-    H ⊓ GLAPPrimeCoreOf 3 C ≤ GLAPPrimeCoreOf 3 H := by
-  set K : Subgroup G := H ⊓ GLAPPrimeCoreOf 3 C with hK
-  have hnorm : (K.subgroupOf H).Normal := by
-    refine ⟨fun n hn h => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    obtain ⟨hnH, hnO⟩ := hn
-    refine ⟨?_, ?_⟩
-    · have := H.mul_mem (H.mul_mem h.2 hnH) (H.inv_mem h.2)
-      simpa using this
-    · have := (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf 3 C (hHC h.2)) (n : G)).1 hnO
-      simpa using this
-  have hcop : Nat.Coprime 3 (Nat.card (K.subgroupOf H)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : K ≤ H)).toEquiv]
-    refine Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le (inf_le_right : K ≤ _)) ?_
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
-      (not_dvd_card_glaPPrimeCoreOf Nat.prime_three C)
-  have hle : K.subgroupOf H ≤ GLAPPrimeCore 3 ↥H := le_sSup ⟨hnorm, hcop⟩
-  intro x hx
-  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx), rfl⟩
 
 theorem beta_Ky_eq (_hc : S10Ctx G 3) {L : Subgroup G} {b : G} {a : G}
     {y : G} (hKy : GLAPComponent 3 (cx y) (closureIn (layerC 3 L y) (GLAPLayer 3 (cx y))))
@@ -301,7 +280,7 @@ theorem beta_Ky_eq (_hc : S10Ctx G 3) {L : Subgroup G} {b : G} {a : G}
   obtain ⟨Q, hQle, ⟨g, hg, g', hg', hgg⟩, hQ1⟩ := hQ
   have hcomm := CFSG.HardMathSupport.Solomon.LocalBalance.commutator_le_gLAPPrimeCore_of_ne
     Nat.prime_three hKy hKy' hne
-  have hQC : Q ≤ cx y := hQle.trans (inf_le_left.trans ((layer_le 3 _).trans inf_le_right))
+  have hQC : Q ≤ cx y := hQle.trans (inf_le_left.trans ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans inf_le_right))
   have hmem : ⁅g, g'⁆ ∈ GLAPPrimeCoreOf 3 (cx y) :=
     hcomm (Subgroup.commutator_mem_commutator (hLle (hQle hg).1) (hJle (hQle hg').2))
   have hmemQ : ⁅g, g'⁆ ∈ Q :=
@@ -327,7 +306,7 @@ theorem beta_Ky (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G} {x : G
       GLAPComponent 3 (closureIn (layerC 3 L y) (GLAPLayer 3 (cx y)) ⊓ cx a)
         (layerC 3 (Jpart 3 (Ipart 3 L b) a) y) := by
   obtain ⟨h1, h2, h3, h4⟩ := beta_Ky_single hc hin h hU ha hax hJ hsingle hyB hy1 hKxy hKxyt hKay hKayt
-  have heq := beta_Ky_eq hc h1 h2 (le_closureIn_self _ _) (le_closureIn_self _ _) hQ
+  have heq := beta_Ky_eq hc h1 h2 (T173S.le_closureIn_self _ _) (T173S.le_closureIn_self _ _) hQ
   refine ⟨h1, heq, h3, ?_⟩
   rw [heq]
   exact h4
@@ -368,8 +347,8 @@ theorem beta_field (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G} {x 
     have hacs : a ∈ cs J := Subgroup.mem_centralizer_iff.2 fun j hj =>
       Subgroup.mem_centralizer_singleton_iff.1 (hJa hj)
     have hdcs : d ∈ cs J := (Subgroup.zpowers_le.2 hacs) hmem
-    have hcm : CentMod 3 J d := centMod_of_mem_centralizer hdcs
-    have hinn : InducesInnerMod 3 J d := inducesInnerMod_of_centMod hcm
+    have hcm : CentMod 3 J d := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hdcs
+    have hinn : InducesInnerMod 3 J d := S3.inducesInnerMod_of_centMod hcm
     have hnd : InnDiagOn 3 (Subgroup.zpowers d) J :=
       haux.inner_innDiag (cx a) J d hsingle hJchev hcm.1 hinn
     exact (haux.field_nonInnDiag (cx a) J d hsingle hJchev hdf).2 hnd
@@ -377,8 +356,8 @@ theorem beta_field (hc : S10Ctx G 3) (hin : BetaInputs G 3) {B : Subgroup G} {x 
   have hfx : FieldOn 3 x J :=
     fieldOn_of_mem_D hin.fieldpow Nat.prime_three hDel hDc haD ha1 hdD hxD hda hxa' hacmJ hdf
   exact ⟨hin.fieldu3 (cx x) L a y hS.2.2 (psimple_L_isU48 hc h hU) hfa hy3 hy1 hyL
-      (isElemAbelian_commute hBel haB hyB),
-    hin.fieldu3 (cx a) J x y hsingle hJ hfx hy3 hy1 hyJ (isElemAbelian_commute hBel hxB hyB)⟩
+      (RankThreeUC.S15.tiPair_comm hBel haB hyB),
+    hin.fieldu3 (cx a) J x y hsingle hJ hfx hy3 hy1 hyJ (RankThreeUC.S15.tiPair_comm hBel hxB hyB)⟩
 
 theorem caseBeta (hc : S10Ctx G p) (hin : BetaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G} {b : G}
     (h : Cfg p B x L b) (hd5 : dLevel G p = 5) (hβ : CaseBeta G p B x L b) : False := by
@@ -414,12 +393,12 @@ theorem caseBeta (hc : S10Ctx G p) (hin : BetaInputs G p) {B : Subgroup G} {x : 
   have hBy : B ≤ cx y := isElemAbelian_le_centralizer hBel hyB
   have hxy : x ∈ cx y := hBy hxB
   have hay : a ∈ cx y := hBy haB
-  have hxa : x * a = a * x := isElemAbelian_commute hBel hxB haB
+  have hxa : x * a = a * x := RankThreeUC.S15.tiPair_comm hBel hxB haB
   have hxa' : x ∉ Subgroup.zpowers a := not_mem_zpowers_symm hx3 hx1 ha3 ha1 hax
   have hrk : GLATwoLocalRank 3 ↥(Subgroup.centralizer ({y} : Set G)) ≤ GLATwoLocalRank 3 G :=
     glaTwoLocalRank_subgroup_le (by norm_num : 1 < 3) (cx y)
-  have hchev1 : IsChevSimple 2 (PSimple 3 Kxy) := isChevTwo_of_isU3eight hKxyt
-  have hchev2 : IsChevSimple 2 (PSimple 3 Kay) := isChevTwo_of_isU3eight hKayt
+  have hchev1 : IsChevSimple 2 (PSimple 3 Kxy) := lemma103_chev2_of_isU3eight hKxyt
+  have hchev2 : IsChevSimple 2 (PSimple 3 Kay) := lemma103_chev2_of_isU3eight hKayt
   have hhyp : I158Base 3 (cx y) Ky B x a Kxy Kay :=
     ⟨hKyK, hKy, hBel, hBy, by
       rw [hS.1.2.1]

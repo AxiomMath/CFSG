@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSideUniq
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -34,9 +36,9 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
   have hc₀c : ∀ l ∈ L, c₀ * l = l * c₀ := (hZ₀ c₀ hc₀L).mpr (Subgroup.mem_zpowers c₀)
   have hc₀C : c₀ ∈ Subgroup.centralizer ({z} : Set Y) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hc₀z
-  obtain ⟨d, -, hdR⟩ := hconj c₀ hc₀C (L34MSide.isPGroup_zpowers_of_pow_three hc₀3)
+  obtain ⟨d, -, hdR⟩ := hconj c₀ hc₀C (isPGroup_three_zpowers hc₀3)
   set L₁ := L.map (MulAut.conj d⁻¹).toMonoidHom with hL₁def
-  have hL₁ : IsComponentOf L₁ ⊤ := isComponentOf_map_conj hL d⁻¹
+  have hL₁ : IsComponentOf L₁ ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL d⁻¹
   obtain ⟨h₁, hh₁L, hh₁3, c, hcL, hzh₁, hc1, hc3, hcz, hZ₁⟩ := htwist L₁ hL₁
   have hcc : ∀ l ∈ L₁, c * l = l * c := (hZ₁ c hcL).mpr (Subgroup.mem_zpowers c)
   have hd' : d⁻¹ * c₀ * d ∈ L₁ := by
@@ -63,7 +65,7 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
       simpa [mul_assoc] using this
     have hzc : z ∈ Subgroup.zpowers (n * c * n⁻¹) :=
       L34MSide.mem_zpowers_of_mem_zpowers hz3 hz1 hn hn1
-    apply hzcomp _ (isComponentOf_map_conj hL₁ n)
+    apply hzcomp _ (LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL₁ n)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hzc
@@ -89,8 +91,8 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
   obtain ⟨n₂, hn₂z, hn₂c⟩ := htrz c hcT hc1 s' hs'T hs'1
   set L₂ := L₁.map (MulAut.conj n₁).toMonoidHom with hL₂def
   set L₃ := L₁.map (MulAut.conj n₂).toMonoidHom with hL₃def
-  have hL₂ : IsComponentOf L₂ ⊤ := isComponentOf_map_conj hL₁ n₁
-  have hL₃ : IsComponentOf L₃ ⊤ := isComponentOf_map_conj hL₁ n₂
+  have hL₂ : IsComponentOf L₂ ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL₁ n₁
+  have hL₃ : IsComponentOf L₃ ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL₁ n₂
   set h₂ := n₁ * h₁ * n₁⁻¹ with hh₂def
   set h₃ := n₂ * h₁ * n₂⁻¹ with hh₃def
   have hh₂L : h₂ ∈ L₂ := conj_mem_map_conj n₁ hh₁L
@@ -209,9 +211,9 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc x * z = (z * x * z⁻¹) * z := by rw [hzx]
       _ = z * x := by group
-  obtain ⟨e, -, heR⟩ := hconj x hxC (L34MSide.isPGroup_zpowers_of_pow_three hx3)
+  obtain ⟨e, -, heR⟩ := hconj x hxC (isPGroup_three_zpowers hx3)
   have hE₁ : IsComponentOf (L₁.map (MulAut.conj e⁻¹).toMonoidHom) ⊤ :=
-    isComponentOf_map_conj hL₁ e⁻¹
+    LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL₁ e⁻¹
   have hx'nc : ∃ l ∈ L₁.map (MulAut.conj e⁻¹).toMonoidHom,
       e⁻¹ * x * e * l ≠ l * (e⁻¹ * x * e) := by
     have := L34MSide.noncentral_conj hxnc e⁻¹
@@ -221,7 +223,7 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
     intro hx'T
     obtain ⟨m, hm⟩ := htr c hcT hc1 _ hx'T hx'1
     have hM : IsComponentOf (L₁.map (MulAut.conj m).toMonoidHom) ⊤ :=
-      isComponentOf_map_conj hL₁ m
+      LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL₁ m
     have hx'M : e⁻¹ * x * e ∈ L₁.map (MulAut.conj m).toMonoidHom :=
       hm ▸ conj_mem_map_conj m hcL
     have hx'cM : ∀ l ∈ L₁.map (MulAut.conj m).toMonoidHom,
@@ -246,7 +248,7 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
     rw [hadef, hwdef, hkdef, hxdef]
     group
   have hK₁ : IsComponentOf (L₁.map (MulAut.conj k).toMonoidHom) ⊤ :=
-    isComponentOf_map_conj hL₁ k
+    LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL₁ k
   have haK : a ∈ L₁.map (MulAut.conj k).toMonoidHom := conj_mem_map_conj k hh₁L
   have hwK : ∀ l ∈ L₁.map (MulAut.conj k).toMonoidHom, w * l = l * w := by
     have hc23 : ∀ l ∈ L₁, (h₂ * h₃) * l = l * (h₂ * h₃) := by
@@ -280,6 +282,6 @@ theorem L34MSide.false_of_bad {z : Y} {R T : Subgroup Y}
       _ = a ^ j * (w ^ j * l) := by rw [e2]
       _ = a ^ j * w ^ j * l := by group
   obtain ⟨l, hl, hne⟩ := hync
-  exact hne (hcen _ hK₁ _ hyK (L34MSide.isPGroup_zpowers_of_pow_three hy3) hyz l hl)
+  exact hne (hcen _ hK₁ _ hyK (isPGroup_three_zpowers hy3) hyz l hl)
 
 end CFSG.AGLEmbedding

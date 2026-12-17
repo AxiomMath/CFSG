@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E9
 public import CFSG.RankThree.Asc83Table.M23
 public import CFSG.RankThree.Asc83Table.HS
+import CFSG.RankThree.PartTwo.Sec21.Item2131One
+import CFSG.Shared.RankThree.Asc83Table.Reduction
 
 public section
 
@@ -164,10 +166,6 @@ theorem exists_move_of_card_automizer {B : Subgroup S}
   rw [Nat.card_coe_set_eq, Set.ncard_prod, hXc, hYc, hcardA] at hle
   omega
 
-theorem card_semidihedralGroup_four : Nat.card (CFSG.Open.SemidihedralGroup 4) = 16 := by
-  rw [CFSG.Semidihedral.card 4 (by norm_num)]
-  norm_num
-
 theorem e9Move_of_sd16
     (h : ∀ B : Subgroup S, Nat.card B = 9 →
       Nonempty (CFSG.RankThree.Asc83Table.Automizer B ≃* CFSG.Open.SemidihedralGroup 4)) :
@@ -175,7 +173,7 @@ theorem e9Move_of_sd16
   intro E hE hE9 s hs hs1
   obtain ⟨φ⟩ := h E hE9
   refine exists_move_of_card_automizer hE hE9 ?_ hs hs1
-  rw [Nat.card_congr φ.toEquiv, card_semidihedralGroup_four]
+  rw [Nat.card_congr φ.toEquiv, Sec21.Item2131One.card_semidihedral_four]
   norm_num
 
 end Move

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KE.E8FiveData
 public import CFSG.RankThree.PartOne.KE.E7FourPlane
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.Layer
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -154,7 +156,7 @@ theorem innerPlaneBalance_adjointE8_of_rigid (_hf : 1 ≤ f)
   have hC : Subgroup.center (adjointGroup Tag.E8 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.E8 K →* MulAut (adjointGroup Tag.E8 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup Tag.E8 K) :=
     E.comap (MulAut.conj : adjointGroup Tag.E8 K →* MulAut (adjointGroup Tag.E8 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup Tag.E8 K →*
@@ -216,12 +218,12 @@ theorem innerPlaneBalance_adjointE8_of_rigid (_hf : 1 ≤ f)
     let χ : A₀ →* Lˣ :=
       { toFun := fun q => rootChar (βt q) (β j)
         map_one' := by rw [hβtone]; exact CTTorus.rootChar_one (β j)
-        map_mul' := fun q q' => by rw [hβtmul, CTTorus.rootChar_mul] }
+        map_mul' := fun q q' => by rw [hβtmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
     have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
       rw [← map_pow]
       have h3 : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
       rw [h3, map_one]
-    obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker_of_card_sq hp hA₀card χ hχp
+    obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker hp hA₀card χ hχp
     exact ⟨q₀, hq₀1, hβroot j, hq₀χ⟩
   choose xj hxj1 hxjk using hcov
   have hxjC : ∀ j, (xj j : adjointGroup Tag.E8 K) ≠ 1 := fun j h => hxj1 j (Subtype.ext h)
@@ -237,7 +239,7 @@ theorem innerPlaneBalance_adjointE8_of_rigid (_hf : 1 ≤ f)
   choose P hfam hP1 hsl hpdvd using hrj
   have hS : ∀ j, ∀ α ∈ rootCharKernel (βt (xj j)), IsRoot Tag.E8 α := fun j α hα => hα.1
   have hSn : ∀ j, ∀ α ∈ rootCharKernel (βt (xj j)), -α ∈ rootCharKernel (βt (xj j)) :=
-    fun j α hα => ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    fun j α hα => ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hemb := fun j => e8_perx_core Fr hFr n g0 hg0C hg0 hperf hp hordW (hxjp j) c (hbhj j)
     (hhj j) rfl (hS j) (hSn j) (hfam j)
   choose ψ hψinj hψ hψHQ hψR hψadj hPψ hψV using hemb

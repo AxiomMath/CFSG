@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3A6Rho
 public import CFSG.Quasithin.Vol2.Ch3Sec3A6Fix
 public import CFSG.Quasithin.Vol2.Ch3Sec3P5Quot
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3332
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -95,17 +97,17 @@ theorem eq_blockU_of_inv [Finite G] (hA : IsAltBlockTypeWith L 6 α) (hZ : block
     have h4 := hβi (h3.trans (map_one β).symm)
     exact Subtype.ext (show (j : G) = 1 from congrArg Subtype.val h4)
   have : Fintype ↥J := Fintype.ofFinite _
-  have hsupp : σ.supportᶜ.card = 1 := by
+  have hsupp : σ.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_eq_one]
     refine ⟨1, ?_⟩
     ext j
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · exact hfix j
     · rintro rfl
       exact Subtype.ext (by show (ℓ : G) * 1 * (ℓ : G)⁻¹ = 1; group)
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σ)
     (by rw [pow_one]; exact h5)
   rw [hsupp, ← Nat.card_eq_fintype_card] at hmod
   have hJcard : Nat.card ↥J ∣ 2 ^ 4 := by
@@ -130,7 +132,7 @@ theorem mem_qL_of_rho [Finite G] (hA : IsAltBlockTypeWith L 6 α)
   let ρ : ↥(L ⊔ T) →* Equiv.Perm (Fin 6) := (A6Trans.rho hA).comp (Subgroup.inclusion hLTN)
   have hK2 : IsPGroup 2 ↥(ρ.ker.map (L ⊔ T).subtype) := by
     rintro ⟨_, ⟨k', hk', rfl⟩⟩
-    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp k'.2
+    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp k'.2
     obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
     have ha' : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha
@@ -488,12 +490,12 @@ theorem realizes [Finite G] (hA : IsAltBlockTypeWith L 6 α)
     refine MulEquiv.ext fun q => θe.injective ?_
     have e : conjAct Q ⟨g, hQN g.2⟩ q = ⟨(g : G) * q * (g : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hQN g.2) q).mp q.2⟩ :=
-      Subtype.ext (CFSG.QuasithinUnique.Setup.coe_conjAct_apply _ q)
+      Subtype.ext (F95gens_conjAct_apply _ q)
     rw [e, hmσ]
     show Multiplicative.ofAdd (θ ⟨_, _⟩) = _
     rw [hθact]
   have hmem : ∀ σ, mσ σ ∈ autOn (L ⊔ T) Q := fun σ =>
-    (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr
+    (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr
       ⟨⟨gs σ, hQN (gs σ).2⟩, (gs σ).2, by rw [hmσ_conj, hgs']⟩
   let π : Equiv.Perm (Fin 6) →* ↥(autOn (L ⊔ T) Q) :=
     { toFun := fun σ => ⟨mσ σ, hmem σ⟩
@@ -506,7 +508,7 @@ theorem realizes [Finite G] (hA : IsAltBlockTypeWith L 6 α)
         rw [hmσ, hmσ, hmσθ, P5.act_mul])) }
   have hπs : Function.Surjective π := by
     rintro ⟨φ, hφ⟩
-    obtain ⟨⟨y, hyN⟩, hy, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mp hφ
+    obtain ⟨⟨y, hyN⟩, hy, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).mp hφ
     refine ⟨ρ ⟨y, hy⟩, Subtype.ext ?_⟩
     show mσ (ρ ⟨y, hy⟩) = conjAct Q ⟨y, hyN⟩
     rw [← hmσ_conj ⟨y, hy⟩]
@@ -579,7 +581,7 @@ theorem insp3_3_32Mod_holds
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 L (L ⊔ T) le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hTL))
-  have hUQ : blockU L ≤ qL L T := (C1.blockU_le_blockQ hshort).trans hOQ
+  have hUQ : blockU L ≤ qL L T := (Ch4.G2Ru.blockU_le_blockQ hshort).trans hOQ
   have hZ : blockZ L = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -590,7 +592,7 @@ theorem insp3_3_32Mod_holds
   have hQe : IsElemAbelian 2 (qL L T) := by
     have hΦ := h.frattini_qL_le_tC h38 h39 hshort hTL
     rw [hTC] at hΦ
-    refine Lem3328.isElemAbelian_of_frattini_eq_bot
+    refine ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_
     rw [eq_bot_iff]
     intro x hx
@@ -642,8 +644,8 @@ theorem insp3_3_32Mod_holds
         rintro ℓ hℓ _ ⟨j, hj, rfl⟩
         have hℓN : ℓ ∈ Subgroup.normalizer (vPlus L T : Set G) := hLTV (Subgroup.mem_sup_left hℓ)
         have ha : conjAct (vPlus L T) ⟨ℓ, hℓN⟩ ∈ autOn L (vPlus L T) :=
-          (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨ℓ, hℓN⟩, hℓ, rfl⟩
-        exact ⟨_, hJ ⟨_, ha⟩ j hj, CFSG.QuasithinUnique.Setup.coe_conjAct_apply _ j⟩
+          (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨ℓ, hℓN⟩, hℓ, rfl⟩
+        exact ⟨_, hJ ⟨_, ha⟩ j hj, F95gens_conjAct_apply _ j⟩
       by_cases hJb : J = ⊥
       · exact Or.inl hJb
       · right

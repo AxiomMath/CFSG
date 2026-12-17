@@ -173,3 +173,21 @@ theorem visible_quotient_simple :
     natCard_Nvis⟩
 
 end CFSG.Monster.VisQuot
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoCo1.Co0Cls
+open CFSG.Monster
+open CFSG.Monster.ScalarKernel
+open CFSG.Monster.VisQuot
+
+public theorem finite_latticeO :
+    Finite latticeO := by
+  have h2 : Nat.card (Subgroup.zpowers negOneO) = 2 := by
+    rw [Nat.card_zpowers, orderOf_negOneO]
+  refine Nat.finite_of_card_ne_zero ?_
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers negOneO), h2,
+    show Nat.card (latticeO ⧸ Subgroup.zpowers negOneO) = 4157776806543360000 from natCard_OLq]
+  norm_num
+
+end CFSG.EvenSporadicStandard.TwoCo1.Co0Cls

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.GlaubermanUniv
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,11 +28,6 @@ private theorem admits_cenIn {A G : Subgroup Γ} [IsMulCommutative A] (hAG : Adm
     have hsa : Commute s a := setLike_mul_comm (hS hs) ha
     have hsk : Commute s k := hkS s hs
     exact (hsa.mul_right hsk).mul_right hsa.inv_right
-
-omit [Finite Γ] in
-private theorem isMulCommutative_of_le {X Y : Subgroup Γ} [IsMulCommutative Y] (h : X ≤ Y) :
-    IsMulCommutative X :=
-  .of_setLike_mul_comm fun _ ha _ hb => setLike_mul_comm (h ha) (h hb)
 
 omit [Finite Γ] in
 private theorem isMulCommutative_sup {X Y : Subgroup Γ} [IsMulCommutative X] [IsMulCommutative Y]
@@ -134,7 +130,7 @@ private theorem isMulCommutative_aux {p : ℕ} (hp : p.Prime) {A : Subgroup Γ}
   have habelM : ∀ a ∈ A, a ≠ 1 → IsMulCommutative (cenIn M {a} : Subgroup Γ) := by
     intro a ha ha1
     have := habel a ha ha1
-    exact isMulCommutative_of_le (X := cenIn M {a}) (Y := cenIn G {a})
+    exact isMulCommutative_subgroup_of_le (X := cenIn M {a}) (Y := cenIn G {a})
       (inf_le_inf_right _ hMG)
   have hMabel : IsMulCommutative M := ih _ hMlt M rfl hAM hcopM habelM
   obtain ⟨A₀, hA₀, hnot⟩ : ∃ A₀ ∈ Coprime.hyperplanes p A,
@@ -150,7 +146,7 @@ private theorem isMulCommutative_aux {p : ℕ} (hp : p.Prime) {A : Subgroup Γ}
     obtain ⟨c, hc, hc1⟩ := exists_ne_one_mem_inf_hyperplanes hp hrank hA₀ hA₀
     have hcA₀ : c ∈ A₀ := (Subgroup.mem_inf.mp hc).1
     have := habel c (hA₀.1 hcA₀) hc1
-    exact isMulCommutative_of_le (X := G ⊓ Subgroup.centralizer (A₀ : Set Γ)) (Y := cenIn G {c})
+    exact isMulCommutative_subgroup_of_le (X := G ⊓ Subgroup.centralizer (A₀ : Set Γ)) (Y := cenIn G {c})
       (inf_le_inf_left G (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA₀)))
   have hXM : G ⊓ Subgroup.centralizer (A₀ : Set Γ) ≤ Subgroup.centralizer (M : Set Γ) := by
     intro x hx

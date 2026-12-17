@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S4L461A
 public import CFSG.Quasithin.MS93.S34F39
 public import CFSG.Quasithin.MS93.S34GE
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -89,8 +90,8 @@ theorem exists_offender_centerOf_flat (h43 : S34G.S43b4Flat)
   have hcomα : ∀ a ∈ Vv (puAmalgam h.le) α, ∀ b ∈ Vv (puAmalgam h.le) α, ⁅a, b⁆ ∈ Qv _ γ :=
     fun a ha b hb' => centerOf_vv_le_qv h20 hC hb hc.1 hγ hd
       (h39α (Subgroup.commutator_mem_commutator ha hb'))
-  have hfinα := finite_stab h hc.1
-  have hfinγ := finite_stab h hγ
+  have hfinα := S310.finite_stab_of_isMVtx h hc.1
+  have hfinγ := S310.finite_stab_of_isMVtx h hγ
   have hβs : Qv (puAmalgam h.le) β ≤ stab _ α := qv_le_stab_of_adj _ hαβ.symm
   have hβs' : Qv (puAmalgam h.le) β ≤ stab _ γ := qv_le_stab_of_adj _ hβγ
   have hVγβ : Vv (puAmalgam h.le) γ ≤ Qv _ β :=

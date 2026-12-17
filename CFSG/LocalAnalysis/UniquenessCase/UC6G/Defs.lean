@@ -54,3 +54,21 @@ abbrev Kbar : Type := ↥m.K ⧸ CFSG.pPrimeCore m.r ↥m.K
 end Mz614
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6G
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC6G.Mz614
+open Subgroup
+open scoped Matrix
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
+variable {G : Type} [Group G] [Finite G] {Dat : Data G} (m : Mz614 Dat)
+
+public theorem L_not_le_M (h619 : m.C619) : ¬ m.L ≤ m.M := by
+  intro hLM
+  apply m.hZ.not_le
+  have : m.H ≤ m.M := by
+    rw [h619]
+    exact sup_le hLM inf_le_right
+  exact this
+
+end CFSG.LocalAnalysis.UniquenessCase.UC6G.Mz614

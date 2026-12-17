@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Normal
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairHyp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -113,7 +114,7 @@ private theorem centralizer_X_ne_top (c : Front45 p G D) :
     IsMulCommutative.of_comm fun a b => Subtype.ext
       (Subgroup.mem_center_iff.mp (hTle a.2) (b : G)).symm
   obtain ⟨eQ⟩ := c.Q8
-  refine quaternionGroup_two_not_isMulCommutative ?_
+  refine quaternionEight_noncommutative ?_
   refine IsMulCommutative.of_comm fun u v => ?_
   have h := hcommT.is_comm.comm (eQ.symm u) (eQ.symm v)
   have h2 := congrArg (fun t : ↥(Tof G D) => eQ t) h

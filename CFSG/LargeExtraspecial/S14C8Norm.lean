@@ -116,7 +116,7 @@ theorem comm_mem_zpowers_of_extraspecial {X : Type*} [Group X] {N : Subgroup X}
     rw [mem_center_iff]
     intro v
     exact Subtype.ext (htc v v.2)
-  have hc := CFSG.RankThree.Literature.FSmith.commutatorElement_mem_center hN ⟨x, hx⟩ ⟨y, hy⟩
+  have hc := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hN ⟨x, hx⟩ ⟨y, hy⟩
   by_cases h1 : ⁅(⟨x, hx⟩ : N), (⟨y, hy⟩ : N)⁆ = 1
   · have e := congrArg Subtype.val h1
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv,
@@ -179,7 +179,7 @@ theorem mem_Mbar0_of_le_Nbar {t : S.O} (hSt : Stage S g t)
     (hK : Rbar S g t ⊓ (Mbar0 S).map S.Mbar.subtype ≤ Nbar S g t) :
     t ∈ (Mbar0 S).map S.Mbar.subtype := by
   have haQ := hSt.hyp4.conj_mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have htM : t ∈ S.Mbar := S.Lbar_le_Mbar g hSt.mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ hSt.mem
   have htc : ∀ y ∈ Nbar S g t, y * t = t * y := fun y hy =>
@@ -207,7 +207,7 @@ theorem mem_Mbar0_of_le_Nbar {t : S.O} (hSt : Stage S g t)
     · push Not at hkc
       obtain ⟨n, hn, hnk⟩ := hkc
       have hc := comm_mem_zpowers_of_extraspecial hext htN hSt.ne_one htc hn hkN
-      rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hc with h | h
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hc with h | h
       · exact absurd (by calc n * k = (n * k * n⁻¹ * k⁻¹) * k * n := by group
           _ = k * n := by rw [h, one_mul]) hnk
       · rw [← h]

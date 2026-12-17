@@ -4,6 +4,9 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,63 +16,12 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private lemma s11s_mem_closure_pair_inv {u w : G} (hu : u * u = 1) (hw : w * w = 1) {x : G}
-    (hx : x ∈ Subgroup.closure ({u, w} : Set G)) :
-    ∃ k : ℤ, x = (u * w) ^ k ∨ x = (u * w) ^ k * u := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_left hw
-  have hconj : ∀ b : ℤ, u * (u * w) ^ b = (u * w) ^ (-b) * u := by
-    intro b
-    have h1 : u * (u * w) * u⁻¹ = (u * w)⁻¹ := by
-      rw [huinv, mul_inv_rev, huinv, hwinv, ← mul_assoc, hu, one_mul]
-    have h2 : u * (u * w) ^ b * u⁻¹ = (u * w) ^ (-b) := by
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h1, inv_zpow']
-    calc u * (u * w) ^ b = u * (u * w) ^ b * u⁻¹ * u := by group
-      _ = (u * w) ^ (-b) * u := by rw [h2]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg_one, mul_inv_rev, huinv, hwinv, mul_assoc, hu, mul_one]
-  | one => exact ⟨0, Or.inl (by simp)⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha | ha⟩ := hy <;> obtain ⟨b, hb | hb⟩ := hz <;> subst ha <;> subst hb
-    · exact ⟨a + b, Or.inl (zpow_add _ _ _).symm⟩
-    · exact ⟨a + b, Or.inr (by rw [zpow_add, mul_assoc])⟩
-    · refine ⟨a - b, Or.inr ?_⟩
-      rw [mul_assoc, hconj, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-    · refine ⟨a - b, Or.inl ?_⟩
-      rw [mul_assoc, ← mul_assoc u, hconj, mul_assoc, hu, mul_one, ← zpow_add, sub_eq_add_neg]
-  | inv y _ hy =>
-    obtain ⟨a, ha | ha⟩ := hy <;> subst ha
-    · exact ⟨-a, Or.inl (zpow_neg _ _).symm⟩
-    · refine ⟨a, Or.inr ?_⟩
-      rw [mul_inv_rev, huinv, ← zpow_neg, hconj, neg_neg]
-
-private lemma s11s_conj_zpow_inv {s u : G} (hs : s * s = 1) (h : s * u * s = u⁻¹) (n : ℤ) :
-    s * u ^ n * s = (u ^ n)⁻¹ := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_left hs
-  have h1 : MulAut.conj s u = u⁻¹ := by
-    rw [MulAut.conj_apply, hsinv]
-    exact h
-  calc s * u ^ n * s = s * u ^ n * s⁻¹ := by rw [hsinv]
-    _ = MulAut.conj s (u ^ n) := by rw [MulAut.conj_apply]
-    _ = (MulAut.conj s u) ^ n := map_zpow _ _ _
-    _ = (u⁻¹) ^ n := by rw [h1]
-    _ = (u ^ n)⁻¹ := by rw [inv_zpow]
-
 private lemma s11s_mul_pow_mul_self {s u : G} (hs : s * s = 1) (h : s * u * s = u⁻¹) (n : ℤ) :
     (u ^ n * s) * (u ^ n * s) = 1 := by
   have hc := s11s_conj_zpow_inv hs h n
   calc (u ^ n * s) * (u ^ n * s) = u ^ n * (s * u ^ n * s) := by group
     _ = u ^ n * (u ^ n)⁻¹ := by rw [hc]
     _ = 1 := by group
-
-private lemma s11s_conj_conj {a b : G} (ha : a * a = 1) : a * (a * b * a⁻¹) * a⁻¹ = b := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  calc a * (a * b * a⁻¹) * a⁻¹ = (a * a) * b * (a⁻¹ * a⁻¹) := by group
-    _ = b := by rw [ha, one_mul, hainv, ha, mul_one]
 
 theorem s11s_dihedral_trick {s k m e : G} (hs : s * s = 1) (hu : s * k⁻¹ * s * k = m * e)
     (hme : m * e = e * m) (he : e * e = 1) (hm : Odd (orderOf m)) :
@@ -195,7 +147,7 @@ theorem s11s_exists_conj_sq {σ t : G} (hσ : σ * σ = 1) (ht : t * t = 1) (n :
     rw [ht'_def, ← MulAut.conj_apply, ← map_mul, ht, map_one]
   have hσt'σ : σ * t' * σ⁻¹ = t := by
     rw [ht'_def]
-    exact s11s_conj_conj hσ
+    exact EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hσ
   have hy_mem : y ∈ zpowers t ⊔ zpowers t' := by
     rw [hy_def]
     exact Subgroup.mul_mem _

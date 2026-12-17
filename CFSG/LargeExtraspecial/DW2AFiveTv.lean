@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LargeExtraspecial.DW2ModBasic
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -12,7 +14,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.DW
 
 open Module Submodule
-open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection tv tv_apply tv_ext conj_tv
+open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection tv tv_apply conj_tv
   isF2Transvection_iff exists_apply_eq_one tv_mul_tv_center tv_mul_tv_axis commutatorSpace)
 
 section Flag
@@ -116,28 +118,12 @@ theorem exists_conj_of_isF2Transvection {τ τ' : LinearMap.GeneralLinearGroup (
   obtain ⟨φ, a, h, hφ, ha, rfl⟩ := (isF2Transvection_iff τ).mp hτ
   obtain ⟨φ', a', h', hφ', ha', rfl⟩ := (isF2Transvection_iff τ').mp hτ'
   obtain ⟨g, hga, hgφ⟩ := exists_flag_linearEquiv hφ hφ' ha ha' h h'
-  refine ⟨LinearMap.GeneralLinearGroup.ofLinearEquiv g, tv_ext fun v => ?_⟩
+  refine ⟨LinearMap.GeneralLinearGroup.ofLinearEquiv g, i285_ext fun v => ?_⟩
   change v + φ' v • a' = (g : E →ₗ[ZMod 2] E) (((tv φ a h : LinearMap.GeneralLinearGroup
     (ZMod 2) E) : E →ₗ[ZMod 2] E) (g.symm v))
   rw [tv_apply]
   change v + φ' v • a' = g (g.symm v + φ (g.symm v) • a)
   rw [map_add, map_smul, LinearEquiv.apply_symm_apply, hga, ← hgφ, LinearEquiv.apply_symm_apply]
-
-theorem eq_of_finrank_le_one' {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
-    {U : Submodule (ZMod 2) M} [FiniteDimensional (ZMod 2) U] (hU : finrank (ZMod 2) U ≤ 1)
-    {v v' : M} (hv : v ∈ U) (hv' : v' ∈ U) (hv0 : v ≠ 0) (hv'0 : v' ≠ 0) : v = v' := by
-  have hspan : ZMod 2 ∙ v = U := by
-    refine Submodule.eq_of_le_of_finrank_le ?_ ?_
-    · rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact hv
-    · rw [finrank_span_singleton hv0]
-      exact hU
-  rw [← hspan] at hv'
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv'
-  rcases zmod2_cases c with rfl | rfl
-  · rw [zero_smul] at hv'0
-    exact absurd rfl hv'0
-  · rw [one_smul]
 
 end Flag
 

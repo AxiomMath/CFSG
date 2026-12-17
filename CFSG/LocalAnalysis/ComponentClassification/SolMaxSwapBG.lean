@@ -31,9 +31,9 @@ theorem exists_permActionZ_of_diagonal [Finite X] {r e₀ : X} {A N : Subgroup X
       ∀ z : ↥A, ρ ⟨z, hAN' z.2⟩ = 1 → z ∈ pPrimeCore 2 ↥A := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
   obtain ⟨ρ, hρ⟩ := exists_isPermActionZ (N := N) (by omega) (by omega) ψN
-  have hAperf : ⁅A, A⁆ = A := UnbalancedCorr.commutator_eq_of_isPComponent hAC hApc
+  have hAperf : ⁅A, A⁆ = A := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hAC hApc
   obtain ⟨-, hAres, hAq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 A _ hAC).mp hApc
   have hne' : ∃ l : ↥A, ρ (inclusion hAN' l) ≠ 1 := by
     by_contra hall
@@ -92,7 +92,7 @@ theorem le_coreActionKernel_of_commute_pumpZ [Finite X] {r e₀ : X} {A B N : Su
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq, ← he₀o, pow_orderOf_eq_one]
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
   set Nx := N.map (MulAut.conj e₀).toMonoidHom with hNxdef
   obtain ⟨hNxC, hNxpc⟩ := isPComponent_conj hNC hNpc he₀r
   have hNxK : Nx ≤ UnbalancedLayer.coreActionKernel N :=

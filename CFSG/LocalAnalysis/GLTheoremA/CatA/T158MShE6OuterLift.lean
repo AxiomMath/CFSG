@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 
 public section
 
@@ -172,7 +173,7 @@ theorem nWord_w0_conj_minTorus_of_fixed {K : Type} [Field K] [Finite K] (φ : K 
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hc)
   have hFT : CFSG.LieType.Steinberg.TwistedE6.sigma K φ T = N₀ * T * N₀⁻¹ := by
     rw [hT, CFSG.LieType.SeitzGeneration.ExcHighThree.twl_sigma_minTorus, hN₀,
-      nWord_conj_minTorus, CFSG.LieType.SeitzGeneration.ExcHighThree.twl_foldr_e6StarS_w0]
+      nWord_conj_minTorus, SmallQ3.foldr_e6StarS_w0]
     congr 1
     funext l
     exact hinv _ (hu _)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofFrameDLSubgroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -121,7 +122,7 @@ theorem weakCT_of_frame_subgroup {F₀ : Type} [Field F₀] (e : F₀ ≃+* F) {
       exact ⟨A, Subtype.ext hA⟩
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, hblk⟩ := weakCT_of_frame hCT hL hD k₀ (X := Gs)
     (U := fun k => (U k).subgroupOf Gs)
-    (ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
+    (iSup_subgroupOf_self U)
     (fun i j hne hij hji u hu v hv => Subtype.ext (hcomm i j hne hij hji u.1 hu v.1 hv))
     (ρ := fun k => ((ρ k).comp φ₂).codRestrict Gs fun A => hρle k ⟨A, rfl⟩) hρ'
     (fun i j hij => by

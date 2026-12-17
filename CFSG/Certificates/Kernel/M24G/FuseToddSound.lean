@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.M24G.FuseTodd
 public import CFSG.Certificates.Kernel.M24G.ToddSound
 public import CFSG.Certificates.Kernel.M24G.KzeroSound
 public import CFSG.Certificates.Kernel.M24G.DualSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -85,7 +87,7 @@ theorem fusePiALoop_eq (os : List Nat) (Ts : List (Array Nat))
     all_congr_mem fun m _ => by
       have e2 : (Ts.any fun T => Native.toddOctsKer os (Native.toddAct T m)) =
           Ts.any fun T => !(badMask os).testBit (actT T m) :=
-        any_congr_mem fun T hT' => by
+        KTabPack.any_congr_mem fun T hT' => by
           rw [testBit_badMask os (actT_lt T m), Bool.not_not, ← toddAct_eq_actT T (hT T hT')]
       rw [e2, ← hA]
   simp only [kzeroMul_eq, e]

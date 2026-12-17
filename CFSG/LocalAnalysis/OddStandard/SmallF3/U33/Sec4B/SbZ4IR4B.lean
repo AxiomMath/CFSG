@@ -15,10 +15,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 namespace Ctx4Z
 
-private lemma z4iSub_inf (hz : Ctx4Z t L S x₁ x₂ lam rho tau) (A B : Subgroup G) :
-    hz.z4iSub (A ⊓ B) = hz.z4iSub A ⊓ hz.z4iSub B := by
-  ext x; exact Iff.rfl
-
 theorem z4iPartB (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {Ng V' : Subgroup G} {v₁ v₂ : G}
     (hN : Z4IOdd t tau x₁ x₂ rho Ng) (hV : Ctx4ZV t tau x₁ x₂ lam rho V' v₁ v₂)
     (hrel : (ctxCQ t tau x₁ x₂ rho).relIndex (ctxKI t tau x₁ x₂ rho) = 4) :

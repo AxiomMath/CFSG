@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3Comp
 public import CFSG.Quasithin.Vol2.Ch4Sec4Rem442
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 
 public section
@@ -18,14 +20,6 @@ open CFSG.LieType.BorelTits (normalizer_le_normalizer_pCoreOf le_pCoreOf_of_le_n
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, map_commutator]
-  exact congrArg₂ (fun A B : Subgroup G => ⁅A, B⁆) (map_conj_eq_self hH) (map_conj_eq_self hK)
-
-theorem thompsonJ_le (T : Subgroup G) : thompsonJ T ≤ T :=
-  iSup_le fun _ => iSup_le fun hA => hA.1
 
 theorem commutator_conjClosure_le {K L T N : Subgroup G} (hTK : T ≤ normalizer (K : Set G))
     (hTN : T ≤ normalizer (N : Set G)) (hL₀N : conjClosure L T ≤ normalizer (N : Set G))
@@ -106,8 +100,8 @@ theorem le_or_commutator_le [Finite G] {K L T : Subgroup G} (hperf : ⁅L, L⁆ 
     exact (mem_normalizer_iff.mp (hLK g.2) n).mp hn⟩
   have hmapn : ((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
     hKn.map _ (QuotientGroup.mk'_surjective _)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-    (B1Red.isQuasisimple_to_open hq)
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
     ((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) with hc | htop
   ·
     right
@@ -121,7 +115,7 @@ theorem le_or_commutator_le [Finite G] {K L T : Subgroup G} (hperf : ⁅L, L⁆ 
     have hNK : K ≤ normalizer (pCoreOf 2 L : Set G) :=
       (hKL₀.trans hL₀L).trans (normalizer_le_normalizer_pCoreOf 2 L)
     have h3 : ⁅⁅L, L⁆, K⁆ ≤ pCoreOf 2 L :=
-      H13.three_subgroups_le (X := L) (Y := K) (Z := L) hNL hNK hNL
+      three_subgroups_mod (X := L) (Y := K) (Z := L) hNL hNK hNL
         (by rw [Subgroup.commutator_comm L K]; exact h1) h1
     rw [hperf, Subgroup.commutator_comm] at h3
     have hOO : pCoreOf 2 L ≤ pCoreOf 2 (conjClosure L T) :=
@@ -199,22 +193,22 @@ theorem eq_commutator_thompsonJ [Finite G] {L T : Subgroup G} (hperf : ⁅L, L�
     (hJ : ¬ thompsonJ T ≤ pCoreOf 2 (conjClosure L T ⊔ T)) :
     conjClosure L T = ⁅conjClosure L T, thompsonJ T⁆ := by
   have hTL₀ : T ≤ normalizer (conjClosure L T : Set G) := le_normalizer_conjClosure L T
-  have hJT : thompsonJ T ≤ T := thompsonJ_le T
+  have hJT : thompsonJ T ≤ T := S152Fin.thompsonJ_le_left T
   have hJL₀ : thompsonJ T ≤ normalizer (conjClosure L T : Set G) := hJT.trans hTL₀
   have hKL₀ : ⁅conjClosure L T, thompsonJ T⁆ ≤ conjClosure L T :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp hJL₀
   have hL₀K := Subgroup.normalizer_commutator_ge_left (conjClosure L T) (thompsonJ T)
   have hTK : T ≤ normalizer ((⁅conjClosure L T, thompsonJ T⁆ : Subgroup G) : Set G) :=
-    fun t ht => mem_normalizer_commutator (hTL₀ ht)
+    fun t ht => mem_normalizer_commutator_of_mem (hTL₀ ht)
       (QuasithinUnique.GammaExtra.normalizer_le_normalizer_thompsonJ T (le_normalizer ht))
   rcases le_or_commutator_le hperf hq hL₀L hKL₀ hL₀K hTK with h | h
   · exact le_antisymm h hKL₀
   · refine absurd ?_ hJ
     have hN := normalizer_le_normalizer_pCoreOf 2 (conjClosure L T)
     have h3 : ⁅⁅conjClosure L T, conjClosure L T⁆, thompsonJ T⁆ ≤ pCoreOf 2 (conjClosure L T) :=
-      H13.three_subgroups_le (le_normalizer.trans hN) (hJL₀.trans hN) (le_normalizer.trans hN) h
+      three_subgroups_mod (le_normalizer.trans hN) (hJL₀.trans hN) (le_normalizer.trans hN) h
         (by rw [Subgroup.commutator_comm (thompsonJ T)]; exact h)
-    rw [perfect_conjClosure hperf] at h3
+    rw [A3.conjClosure_perfect hperf] at h3
     exact le_pCoreOf_sup_of_commutator_le hT hTL₀ hOT hJT h3
 
 end CFSG.Quasithin.Vol2.Ch11.OE1

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Setting
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,17 +39,6 @@ theorem normalizer_P1 [Finite D] (A : LieAmalgamExt D) :
 theorem normalizer_P2 [Finite D] (A : LieAmalgamExt D) :
     Subgroup.normalizer (A.P2 : Set D) = A.P2 :=
   normalizer_eq_of_maximalTwoLocal ((A.yam.2.2 A.P2).mpr (Or.inr rfl)).1
-
-theorem conj_mem_autStab_iff (P : Subgroup D) (e : D) :
-    (MulAut.conj e : MulAut D) ∈ autStab P ↔ e ∈ Subgroup.normalizer (P : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  exact ⟨fun h x => by simpa [MulAut.conj_apply] using h x,
-    fun h x => by simpa [MulAut.conj_apply] using h x⟩
-
-theorem mulAut_mul_conj_mul_inv (φ : MulAut D) (d : D) :
-    φ * MulAut.conj d * φ⁻¹ = MulAut.conj (φ d) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 end Parabolic
 
@@ -120,21 +112,6 @@ theorem map_N12_eq : (A.setting hfin pm hpm).N12.map (extNu A hfin pm hpm) = ext
     exact ⟨⟨⟨k, mem_G0 A k⟩, hI⟩, ⟨(mem_stv_xv A hfin pm hpm ⟨k, mem_G0 A k⟩).mpr h1,
       (mem_stv_lv A hfin pm hpm ⟨k, mem_G0 A k⟩).mpr h2⟩, rfl⟩
 
-theorem conj_injective_of_center {D : Type} [Group D] (hZ : Subgroup.center D = ⊥) :
-    Function.Injective (MulAut.conj : D →* MulAut D) := by
-  intro a b h
-  have hc : b⁻¹ * a ∈ Subgroup.center D := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h2 : (MulAut.conj (b⁻¹ * a) : MulAut D) = 1 := by
-      rw [map_mul, map_inv, h, inv_mul_cancel]
-    have h3 := congrArg (fun φ : MulAut D => φ y) h2
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-    calc y * (b⁻¹ * a) = (b⁻¹ * a * y * (b⁻¹ * a)⁻¹) * (b⁻¹ * a) := by rw [h3]
-      _ = (b⁻¹ * a) * y := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
 variable (hZ : Subgroup.center D = ⊥) (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K)
 
 include hfin hZ hgen in
@@ -152,8 +129,8 @@ theorem centralizer_extNu :
     have h1' : MulAut.conj d * (k : MulAut D) = (k : MulAut D) * MulAut.conj d := h1
     rw [← h1']
     group
-  rw [mulAut_mul_conj_mul_inv] at h2
-  exact conj_injective_of_center hZ h2
+  rw [mul_conj_mul_inv] at h2
+  exact conj_inj_of_center_bot hZ h2
 
 include hfin hZ hgen in
 theorem isExtension_setting : (A.setting hfin pm hpm).IsExtension ↥A.K := by
@@ -162,7 +139,7 @@ theorem isExtension_setting : (A.setting hfin pm hpm).IsExtension ↥A.K := by
   · exact (Subgroup.subtype_injective _).comp (Subgroup.subtype_injective _)
   · refine ⟨fun x hx g => ?_⟩
     rw [mem_range_extNu] at hx ⊢
-    exact (innRange_normal (D := D)).conj_mem _ hx g.1
+    exact (conj_range_normal (D := D)).conj_mem _ hx g.1
   · intro g hg
     rw [map_N12_eq] at hg
     rw [map_N1_eq]
@@ -171,17 +148,17 @@ theorem isExtension_setting : (A.setting hfin pm hpm).IsExtension ↥A.K := by
     let ke : D → ↥A.K := fun e => ⟨MulAut.conj e, hgen ⟨e, rfl⟩⟩
     have hke : ∀ e : D, ke e ∈ extX12 A ↔ e ∈ A.P1 ⊓ A.P2 := fun e => by
       have h1 : (MulAut.conj e : MulAut D) ∈ A.N1 ↔ e ∈ A.P1 := by
-        rw [LieAmalgamExt.N1, Subgroup.mem_inf, conj_mem_autStab_iff, normalizer_P1 A]
+        rw [LieAmalgamExt.N1, Subgroup.mem_inf, D4q.Out.conj_mem_autStab_iff, normalizer_P1 A]
         exact ⟨fun h => h.2, fun h => ⟨A.inn_le ⟨e, rfl⟩, h⟩⟩
       have h2 : (MulAut.conj e : MulAut D) ∈ A.N2 ↔ e ∈ A.P2 := by
-        rw [LieAmalgamExt.N2, Subgroup.mem_inf, conj_mem_autStab_iff, normalizer_P2 A]
+        rw [LieAmalgamExt.N2, Subgroup.mem_inf, D4q.Out.conj_mem_autStab_iff, normalizer_P2 A]
         exact ⟨fun h => h.2, fun h => ⟨A.inn_le ⟨e, rfl⟩, h⟩⟩
       show ((MulAut.conj e : MulAut D) ∈ (MulAut.conj : D →* MulAut D).range ∧
         ((MulAut.conj e : MulAut D) ∈ A.N1 ⊓ A.N2)) ↔ _
       rw [Subgroup.mem_inf (x := e), Subgroup.mem_inf (x := (MulAut.conj e : MulAut D)), h1, h2]
       exact ⟨fun h => h.2, fun h => ⟨⟨e, rfl⟩, h⟩⟩
     have hconj : ∀ d : D, g * ke d * g⁻¹ = ke (g.1 d) := fun d =>
-      Subtype.ext (mulAut_mul_conj_mul_inv (g : MulAut D) d)
+      Subtype.ext (mul_conj_mul_inv (g : MulAut D) d)
     have hstab : (g : MulAut D) ∈ autStab (A.P1 ⊓ A.P2) := fun d =>
       (hke d).symm.trans ((Subgroup.mem_normalizer_iff.mp hg (ke d)).trans
         (by rw [hconj d]; exact hke (g.1 d)))
@@ -192,9 +169,9 @@ theorem isExtension_setting : (A.setting hfin pm hpm).IsExtension ↥A.K := by
         ((g * k * g⁻¹ : ↥A.K) : MulAut D) ∈ (MulAut.conj : D →* MulAut D).range := by
       constructor
       · intro h
-        exact (innRange_normal (D := D)).conj_mem _ h g.1
+        exact (conj_range_normal (D := D)).conj_mem _ h g.1
       · intro h
-        have := (innRange_normal (D := D)).conj_mem _ h (g.1)⁻¹
+        have := (conj_range_normal (D := D)).conj_mem _ h (g.1)⁻¹
         simpa [mul_assoc] using this
     have hN : (k : MulAut D) ∈ A.N1 ↔ ((g * k * g⁻¹ : ↥A.K) : MulAut D) ∈ A.N1 := by
       constructor

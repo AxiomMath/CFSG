@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -190,7 +191,7 @@ omit [Finite S] in
 theorem A6Hyp.center_eq_bot (h : A6Hyp σ D) : center ↥D = ⊥ := by
   obtain ⟨-, ⟨eD⟩, -⟩ := h
   have h1 := Subgroup.map_center_eq eD
-  rw [a6sq_center] at h1
+  rw [center_alternatingGroup_six] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ eD.injective).1 h1
 
 theorem A6Hyp.false_of_commuting_pair (h : A6Hyp σ D) {G : Type} [Group G]

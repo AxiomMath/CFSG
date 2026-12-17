@@ -7,6 +7,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622r
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622t
 public import CFSG.Quasithin.Background.C124AsmStmt
 public import CFSG.Quasithin.H13.A5W1622s
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -127,11 +129,11 @@ theorem false_of_c124_F4
           center_eq_bot_of_isSimple_of_isQuasisimple eS.isSimpleGroup hq
         have h1 : Nat.card Kb = 2520 := by
           rw [hcardZ, hZ, Subgroup.card_bot, mul_one]
-        have h2 := two_mul_card_alt (m := m) (by omega)
+        have h2 := card_alt_two_mul_factorial (m := m) (by omega)
         rw [← Nat.card_congr eS.toEquiv, h1] at h2
         exact eq_seven_of_factorial h2.symm
       · exfalso
-        have h2 := two_mul_card_alt (m := 3) (by norm_num)
+        have h2 := card_alt_two_mul_factorial (m := 3) (by norm_num)
         rw [← Nat.card_congr eS.toEquiv, hcardZ] at h2
         have : 0 < Nat.card (Subgroup.center Kb) := Nat.card_pos
         norm_num [Nat.factorial] at h2

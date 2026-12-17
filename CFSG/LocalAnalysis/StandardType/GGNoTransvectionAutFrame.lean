@@ -78,7 +78,7 @@ theorem frameDiag_mem'
     (ζ : Kˣ) (hζ : ζ ^ p = 1) (k : adjointGroup τ K) :
     Multiplicative (Fin τ.rank → ZMod p) →* adjointGroup τ K where
   toFun s := k⁻¹ * ⟨ExcFrames.frameDiag ζ hζ (Multiplicative.toAdd s),
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (frameDiag_mem' hfullp ζ hζ _).1⟩ * k
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (frameDiag_mem' hfullp ζ hζ _).1⟩ * k
   map_one' := by
     refine Subtype.ext ?_
     simp [ExcFrames.frameDiag_zero]
@@ -116,7 +116,7 @@ theorem exists_simFrame {G : Type} [Group G]
   have hζ : ζ ^ p = 1 := hζo ▸ pow_orderOf_eq_one ζ
   set V := TableBExc.torusPow τ L p with hV
   set t : (Fin τ.rank → ZMod p) → adjointGroup τ L := fun s =>
-    ⟨ExcFrames.frameDiag ζ hζ s, CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+    ⟨ExcFrames.frameDiag ζ hζ s, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (frameDiag_mem' hfullp ζ hζ s).1⟩ with ht
   have htV : ∀ s, t s ∈ V := fun s =>
     ExcFrames.mem_torusPow_iff_coe.mpr (frameDiag_mem' hfullp ζ hζ s)

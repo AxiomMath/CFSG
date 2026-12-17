@@ -2,6 +2,9 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFrattiniGeneratorBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -41,7 +44,7 @@ theorem exists_generators_card_frattini {p : ℕ} [Fact p.Prime] {R : Type*} [Gr
       exact AddSubgroup.nsmul_mem _ (AddSubgroup.subset_closure (Set.mem_range_self i)) _
     rw [htop, AddSubgroup.map_top_of_surjective _ e.symm.surjective]
   refine ⟨n, fun i => (v i).out, hn, ?_⟩
-  apply CFSG.LocalAnalysis.ComponentInitial.frattini_generator_lifting
+  apply frattini_generators_lift
   convert hgen
   ext w
   simp only [Set.mem_image, Set.mem_range, QuotientGroup.mk'_apply]
@@ -66,7 +69,7 @@ theorem normal_extraspecial_irreducible_central_product {p : ℕ} (hp : p.Prime)
   have hZcc : Nat.card Zc = p := by
     rw [hZcdef, card_map_of_injective D.subtype_injective, hDcard]
   have hZcn : Zc.Normal :=
-    CFSG.LocalAnalysis.GorensteinLyons.map_subtype_normal_of_characteristic D (center D)
+    normal_map_subtype_of_characteristic D (center D)
   have hZcmem : ∀ z (hz : z ∈ Zc), (⟨z, hZcD hz⟩ : D) ∈ center D := by
     rintro _ ⟨c, hc, rfl⟩
     exact hc

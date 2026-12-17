@@ -208,3 +208,77 @@ public abbrev Qd (p : ℕ) [Fact p.Prime] : Type :=
   Multiplicative (qdSpace p) ⋊[qdAction p] qdSL p
 
 end CFSG.Glauberman
+
+namespace CFSG.GorensteinWalter
+open CFSG
+open scoped MatrixGroups
+open Glauberman
+
+public lemma neg_one_ne_one_qdSL {p : ℕ} [Fact p.Prime]
+    (hpodd : p ≠ 2) : -(1 : qdSL p) ≠ 1 := by
+  intro h
+  have hentry := congrArg
+    (fun A : qdSL p => (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0) h
+  have hz : (-1 : ZMod p) = 1 := by simpa using hentry
+  have htwo : (2 : ZMod p) = 0 := by
+    calc
+      (2 : ZMod p) = 1 + 1 := by norm_num
+      _ = -1 + 1 := by rw [hz]
+      _ = 0 := neg_add_cancel 1
+  have hpdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp htwo
+  rcases (Nat.dvd_prime Nat.prime_two).mp hpdiv with hp1 | hp2
+  · exact (Fact.out : p.Prime).ne_one hp1
+  · exact hpodd hp2
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Glauberman
+universe u
+
+/-- Convert Glauberman's `O_{p',p}(G) = G` convention to the transfer-API
+existential convention. -/
+public theorem hasNormalPComplement_of_normalPComplement
+    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
+    (h : NormalPComplement p G) : HasNormalPComplement p G := by
+  classical
+  let Q := G ⧸ pPrimeCore p G
+  let q : G →* Q := QuotientGroup.mk' (pPrimeCore p G)
+  have hOp : Op_p'p p G = ⊤ := normalPComplement_eq_top h
+  have hcomap : (pCore p Q).comap q = ⊤ := by
+    simpa [Op_p'p, Q, q] using hOp
+  have hpcore : pCore p Q = ⊤ := by
+    calc
+      pCore p Q = ((pCore p Q).comap q).map q := by
+        rw [Subgroup.map_comap_eq_self_of_surjective (f := q)
+          (QuotientGroup.mk'_surjective (pPrimeCore p G)) (pCore p Q)]
+      _ = (⊤ : Subgroup G).map q := by rw [hcomap]
+      _ = ⊤ := by
+        exact Subgroup.map_top_of_surjective q (QuotientGroup.mk'_surjective (pPrimeCore p G))
+  have hqtop : IsPGroup p (⊤ : Subgroup Q) := by
+    rw [← hpcore]
+    exact pCore_isPGroup (G := Q) (p := p)
+  have hQp : IsPGroup p Q := hqtop.of_equiv Subgroup.topEquiv
+  exact ⟨pPrimeCore p G, inferInstance, pPrimeCore_coprime_card (G := G) (p := p), hQp⟩
+
+end CFSG.Glauberman
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Convert the existential normal-complement predicate used by the
+Feit--Thompson transfer API into Glauberman's `O_{p',p}(G) = G` predicate. -/
+public theorem _root_.CFSG.Glauberman.normalPComplement_of_hasNormalPComplement
+    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
+    (hcomp : HasNormalPComplement p G) :
+    Glauberman.NormalPComplement p G := by
+  let Q := G ⧸ pPrimeCore p G
+  have hq : IsPGroup p Q :=
+    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) G hcomp
+  have hqtop : IsPGroup p (⊤ : Subgroup Q) := hq.to_subgroup ⊤
+  have hpcore : pCore p Q = ⊤ := by
+    apply top_unique
+    exact le_sSup ⟨inferInstance, hqtop⟩
+  apply Glauberman.normalPComplement_of_eq_top
+  simp [Op_p'p, Q, hpcore]
+
+end CFSG.GorensteinWalter

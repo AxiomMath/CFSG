@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -109,20 +110,6 @@ end Aut
 namespace Sz8Sylow
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem odd_card_of_no_inv (C : Subgroup X) (h : ∀ u ∈ C, u ^ 2 = 1 → u = 1) :
-    Odd (Nat.card C) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := C) 2 h2
-  have h1 := h u u.2 (by
-    have := congrArg Subtype.val (pow_orderOf_eq_one u)
-    rw [hu] at this
-    simpa using this)
-  have : u = 1 := Subtype.ext h1
-  rw [this, orderOf_one] at hu
-  norm_num at hu
 
 theorem card_sylow_of_prime {p : ℕ} [hp : Fact p.Prime] (P : Sylow p X) (m : ℕ)
     (hX : Nat.card X = p * m) (hm : ¬ p ∣ m) : Nat.card P = p := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Star
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Strong
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Struct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem r925_centralizer_ne_top (D : Data G) {z : G} (hz : z ≠ 1) :
     centralizer ({z} : Set G) ≠ ⊤ := by
   have : IsSimpleGroup G := D.standing.simple
-  exact CFSG.RankThree.PartOne.centralizer_singleton_ne_top_of_simple D.standing.nonab hz
+  exact centralizer_ne_top D.standing.nonab hz
 
 theorem r925_kgroup_bar2 (D : Data G) {H : Subgroup G} (hH : H ≠ ⊤) :
     CFSG.Open.IsKGroup (Bar2 H) := by

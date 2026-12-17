@@ -18,9 +18,9 @@ theorem isTISetUnder_of_stmt3_2_5_F4 (h325 : Stmt3_2_5_F4) {T L V₀ : Subgroup 
   obtain ⟨-, -, hcases⟩ := h325 G T L V₀ hfsu hL
   rw [← hL]
   rcases hcases with ⟨-, hVM⟩ | ⟨hV, -, -, -, hTI⟩ | ⟨-, -, ⟨t, ht, htN⟩, hall⟩
-  · exact isTISetUnder_of_eq_conjClosure hVM
+  · exact TI325.of_eq_conjClosure hVM
   · rw [← hV]
     exact hTI
-  · exact isTISetUnder_of_eq_conjClosure (hall t ht htN).1.symm
+  · exact TI325.of_eq_conjClosure (hall t ht htN).1.symm
 
 end CFSG.Quasithin.H13

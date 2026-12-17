@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1469QB
 public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -85,13 +87,6 @@ private theorem conj_mem_block {Kall L : Subgroup G} {c : G} (hsh : IsShort2 L) 
   have : (⟨c * x * c⁻¹, hmem⟩ : ↥M) ∈ (L ⊓ M).subgroupOf M := htop ▸ Subgroup.mem_top _
   exact (Subgroup.mem_subgroupOf.1 this).1
 
-omit [Finite G] in
-private theorem mul_comm_of_commutator_eq_bot' {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a := by
-  have h1 : ⁅a, b⁆ ∈ ⁅A, B⁆ := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
 private theorem isSylowTwoOf_inf_block {I S Kall L : Subgroup G} (hSyl : IsSylowTwoOf S I)
     (hKI : Kall ≤ I) (hKnorm : I ≤ Subgroup.normalizer (Kall : Set G)) (hLK : L ≤ Kall)
     (hLn : Kall ≤ Subgroup.normalizer (L : Set G)) : IsSylowTwoOf (S ⊓ L) L := by
@@ -112,7 +107,7 @@ private theorem normalizer_inf_sup_of_blocks {I S Kall L L' : Subgroup G} {n : �
     ∀ b ∈ L, b ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) →
       b ∈ Subgroup.normalizer ((S ⊓ Kall : Subgroup G) : Set G) := by
   have hLc : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a := fun a ha b hb =>
-    mul_comm_of_commutator_eq_bot' hcomm ha hb
+    comm_of_commutator_eq_bot hcomm ha hb
   have hinf : L ⊓ L' ≤ (S ⊓ L) ⊓ (S ⊓ L') := by
     intro x hx
     have hxP : x ∈ S ⊓ L :=
@@ -133,22 +128,13 @@ private theorem normalizer_inf_sup_of_blocks {I S Kall L L' : Subgroup G} {n : �
   rw [← hRe]
   intro b hb hbN
   have hbN' : b ∈ Subgroup.normalizer ((S ⊓ L' : Subgroup G) : Set G) :=
-    le_normalizer_of_commute (A := S ⊓ L') (B := L) (fun p hp a ha => (hLc a ha p hp.2).symm) hb
+    le_normalizer_of_elementwise_commute (A := S ⊓ L') (A' := L) (fun p hp a ha => (hLc a ha p hp.2).symm) hb
   have hbinv : b⁻¹ ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := Subgroup.inv_mem _ hbN
   have hbinv' : b⁻¹ ∈ Subgroup.normalizer ((S ⊓ L' : Subgroup G) : Set G) :=
     Subgroup.inv_mem _ hbN'
   refine B6.mem_normalizer_of_conjSub_le ?_ ?_
   · rw [(B6.conjSub b).map_sup, B6.conjSub_eq_self hbN, B6.conjSub_eq_self hbN']
   · rw [(B6.conjSub b⁻¹).map_sup, B6.conjSub_eq_self hbinv, B6.conjSub_eq_self hbinv']
-
-private theorem pCoreOf_inf_le_pCoreOf {I X : Subgroup G} (hXI : X ≤ I) :
-    pCoreOf 2 I ⊓ X ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_pCoreOf 2 inf_le_right ?_ ((pCoreOf_isPGroup 2 I).to_le inf_le_left)
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-  intro x hx
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨le_normalizer_pCoreOf 2 I (hXI hx), Subgroup.le_normalizer hx⟩
 
 private theorem lin2Block_commutes_of_centerIz {I S Iz Kall L : Subgroup G} {n : ℕ} {c : G}
     (hmin : MinParabolic I S Iz) (hKI : Kall ≤ I)
@@ -193,10 +179,10 @@ private theorem lin2Block_commutes_of_centerIz {I S Iz Kall L : Subgroup G} {n :
     have h3 := Subgroup.mul_mem _ hcO h2
     simpa [mul_assoc] using h3
   have hcQ0 : ∀ x ∈ Kall, c * x * c⁻¹ * x⁻¹ ∈ pCoreOf 2 Kall := fun x hx =>
-    pCoreOf_inf_le_pCoreOf hKI ⟨hOI x (hKI hx), Kall.mul_mem (hcK x hx) (Kall.inv_mem hx)⟩
+    H13.L32A.C.pCoreOf_inf_le_of_le hKI ⟨hOI x (hKI hx), Kall.mul_mem (hcK x hx) (Kall.inv_mem hx)⟩
   have hcL := conj_mem_block hsh hLK hLn hcK hcQ0
   have hcQ : ∀ x ∈ L, c * x * c⁻¹ * x⁻¹ ∈ pCoreOf 2 L := fun x hx =>
-    pCoreOf_inf_le_pCoreOf (hLK.trans hKI) ⟨hOI x (hKI (hLK hx)), L.mul_mem (hcL x hx) (L.inv_mem hx)⟩
+    H13.L32A.C.pCoreOf_inf_le_of_le (hLK.trans hKI) ⟨hOI x (hKI (hLK hx)), L.mul_mem (hcL x hx) (L.inv_mem hx)⟩
   exact lin2_commute_of_borel hn hsh hlin hP hcQ
     (fun b hb hbN => (hcIz b (hBIz b hb hbN)).symm)
 
@@ -229,15 +215,15 @@ theorem input1469Lin2_proved : Input1469Lin2 := by
     refine iSup_le fun i => ?_
     by_cases hij : i = j
     · subst hij; exact Subgroup.le_normalizer
-    · exact le_normalizer_of_commute fun a ha b hb =>
-        mul_comm_of_commutator_eq_bot' (hcomm j i (Ne.symm hij)) ha hb
+    · exact le_normalizer_of_elementwise_commute fun a ha b hb =>
+        comm_of_commutator_eq_bot (hcomm j i (Ne.symm hij)) ha hb
   intro c hc
   have hcIz : c ∈ Iz := hc.1
   have hcc : ∀ y ∈ Iz, y * c = c * y := fun y hy => Subgroup.mem_centralizer_iff.mp hc.2 y hy
   have hcI : c ∈ I := hmin.maximal.1.le hcIz
   have hcO : c ∈ pCoreOf 2 I := by
     refine hchar ⟨hcI, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    exact hcc y (hmin.le (B6.pCoreOf_two_le_of_isSylowTwoOf hSyl hy))
+    exact hcc y (hmin.le (pCoreOf_le_of_isSylowTwoOf hSyl hy))
   have hblocks : ∀ j, ∀ x ∈ K j, c * x = x * c := by
     intro j
     have hLK : K j ≤ Kall := hKall ▸ le_iSup K j

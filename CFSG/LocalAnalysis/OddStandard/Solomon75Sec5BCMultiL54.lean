@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiBase
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracSw
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem l54_b_prime (h : Sec5Data X n z Z S)
     have hc : Nat.card (center (↥B ⧸ pPrimeCore 2 ↥B)) = 2 := hB.2.2.1
     have h0 : IsPGroup 2 ↥(center (↥B ⧸ pPrimeCore 2 ↥B)) :=
       IsPGroup.of_card (n := 1) (by rw [hc, pow_one])
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hBCs)
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hBCs)
     exact h0.of_equiv (centerCongr f).symm
   set trc : ↥Cs := ⟨r, hrC⟩ with htrc
   set twc : ↥Cs := ⟨z, hwC⟩ with htwc
@@ -90,7 +91,7 @@ theorem l54_b_prime (h : Sec5Data X n z Z S)
       have h1 := heq
       rw [Subgroup.subgroupOf_inj, inf_of_le_left hB'Cs, inf_of_le_left hBCs] at h1
       exact h1
-    exact mem_normalizer_of_map_conj_eq this
+    exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq this
   have htw : ∀ b ∈ B.subgroupOf Cs, twc * b * twc⁻¹ ∈ B.subgroupOf Cs := by
     intro b hb
     exact (Subgroup.mem_normalizer_iff.1 hwB (b : X)).1 hb
@@ -103,7 +104,7 @@ theorem l54_b_prime (h : Sec5Data X n z Z S)
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
   have hcenmap : (centralizer ({trc} : Set ↥Cs)).map Cs.subtype =
       Cs ⊓ centralizer ({r} : Set X) := by
-    rw [centralizer_singleton_subgroup hrC, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hrC, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hΔXpc : IsPCompIn 2 (Cs ⊓ centralizer ({r} : Set X)) ΔX := by
     refine ⟨le_inf hΔXs hΔXr, ?_⟩
     have h1 := (isPComponent_subgroupOf_map_iff 2 Cs.subtype Cs.subtype_injective hΔC).2 hΔpc
@@ -127,7 +128,7 @@ theorem l54_b_prime (h : Sec5Data X n z Z S)
   set OO : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({r} : Set X))) with hOO
   set W₂ : Subgroup X := Z ⊓ centralizer ({r} : Set X) with hW₂
   have hCn : centralizer ({r} : Set X) ≤ normalizer (OO : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hOOodd : Odd (Nat.card OO) := odd_card_oddCoreOf _
   have hW₂p : IsPGroup 2 ↥W₂ := h.isPGroup_Z.to_le inf_le_left
   set OOc : Subgroup ↥Cs := OO.comap Cs.subtype with hOOc

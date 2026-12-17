@@ -11,7 +11,7 @@ namespace CFSG.GH74.Generic.S3
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Blueprint CFSG.ABGLocalTools CFSG.Assembly.LowTwoRank Subgroup
 open CFSG.GH74.KGroups.L3Eps (InvData InvDataB4)
 open CFSG.QuasithinUnique.Setup.X5 (eq_one_of_involution_mem_odd)
-open CFSG.GH74.KGroups.Bal (commutator_induction commutator_self_of_quasisimple)
+open CFSG.GH74.KGroups.Bal (commutator_induction)
 open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : StatedLieTag} {p f : ℕ} {x y : G} {Iw Iv : Subgroup G}
@@ -26,7 +26,7 @@ theorem NbrData.mk_y_ne_one (hnd : NbrData G t p f x y Iw Iv) :
     (QuotientGroup.mk (⟨y, hnd.y_Iw⟩ : ↥Iw) : ↥Iw ⧸ center ↥Iw) ≠ 1 := by
   intro h
   have hz : (⟨y, hnd.y_Iw⟩ : ↥Iw) ∈ center ↥Iw := (QuotientGroup.eq_one_iff _).1 h
-  exact hnd.y_ne_one (congrArg Subtype.val (eq_one_of_involution_mem_odd (C := center ↥Iw) hnd.odd_w hz
+  exact hnd.y_ne_one (congrArg Subtype.val (eq_one_of_involution_mem_odd (Z := center ↥Iw) hnd.odd_w hz
     (Subtype.ext hnd.y_sq)))
 
 theorem NbrData.exists_S_B4 (hnd : NbrData G t p f x y Iw Iv) :
@@ -34,7 +34,7 @@ theorem NbrData.exists_S_B4 (hnd : NbrData G t p f x y Iw Iv) :
       InvDataB4 (p ^ f) (↥Iw ⧸ center ↥Iw) (QuotientGroup.mk ⟨y, hnd.y_Iw⟩) S := by
   rcases hnd.tag with rfl | rfl
   · exact exists_invDataB4_lin hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2
-      (stated_of_lieModel_PSL hnd.model_w) hnd.mk_y_sq hnd.mk_y_ne_one
+      (BProg.B2.T4.T4OutCore.stated_PSL hnd.model_w) hnd.mk_y_sq hnd.mk_y_ne_one
   · obtain ⟨S, hS⟩ := hnd.exists_S (libData_uni hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2)
     exact ⟨S, hS.toB4⟩
 
@@ -49,7 +49,7 @@ theorem NbrData.image_Iv_B4 (hnd : NbrData G t p f x y Iw Iv) {S : Subgroup (↥
   have hIL : Iv ≤ Iw := hnd.Iv_le
   have hle : ∀ i : ↥Iw, (i : G) ∈ Iv → π i ∈ S := by
     intro i hi
-    have hperf : ⁅Iv, Iv⁆ = Iv := commutator_self_of_quasisimple hnd.Iv_quasisimple
+    have hperf : ⁅Iv, Iv⁆ = Iv := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hnd.Iv_quasisimple
     have hi' : (i : G) ∈ ⁅Iv, Iv⁆ := by rw [hperf]; exact hi
     have key : ∀ w ∈ ⁅Iv, Iv⁆, ∃ hwL : w ∈ Iw, π ⟨w, hwL⟩ ∈ S := by
       intro w hw

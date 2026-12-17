@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthNormal
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -33,19 +34,6 @@ theorem pow_orderOf_eq_one_field [Finite K] (hn : 3 ≤ n) (D : GL (Fin n) K) (�
   obtain ⟨D', hD'⟩ := pow_conjAut_mul_fieldAut D τ (orderOf (conjAut n K D * fieldAut n K τ))
   rw [pow_orderOf_eq_one] at hD'
   exact (eq_one_of_conjAut_mul_fieldAut_eq_one hn D' _ hD'.symm).1
-
-theorem exists_sq_add_sq [Finite K] (hK : ringChar K ≠ 2) (x : K) :
-    ∃ a b : K, a ^ 2 + b ^ 2 = x := by
-  have : Fintype K := Fintype.ofFinite K
-  have hodd : Fintype.card K % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK)
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C x)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by decide) _) hodd
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C] at hab
-  linear_combination hab
 
 theorem eq_one_of_fix_circle [Finite K] (hK : ringChar K ≠ 2) {τ : K ≃+* K}
     (h : ∀ a b : K, a ^ 2 + b ^ 2 = 1 → τ a = a) : τ = 1 := by

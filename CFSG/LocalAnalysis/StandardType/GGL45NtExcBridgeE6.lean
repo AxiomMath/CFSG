@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcBridgeU
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangModel
 public import CFSG.LieType.Chevalley.CoordinateFieldFixedSubgroup
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -52,7 +53,7 @@ theorem frob_of_equiv
     have : σ ∈ Subgroup.zpowers σ₀ := hzp ▸ Subgroup.mem_top σ
     rw [← hfin₀.mem_powers_iff_mem_zpowers] at this
     exact this
-  have hσa : ∀ c, σ c = c ^ 2 ^ a := fun c => by rw [← ha, frob_pow_apply σ₀ hσ₀]
+  have hσa : ∀ c, σ c = c ^ 2 ^ a := fun c => by rw [← ha, l937z_sua_frob_pow σ₀ hσ₀]
   have hfk : ∀ (k : ℕ) (r : R),
       (E ((f ^ k) r) : ModGL τ K) = baseChangeGL (iterateFrobenius K 2 (a * k)) (E r) := by
     intro k
@@ -84,7 +85,7 @@ theorem frob_of_equiv
       have := xOp_injective _ (congrArg Units.val this)
       rwa [iterateFrobenius_def] at this
     have : σ₀ ^ (a * m) = 1 := RingEquiv.ext fun c => by
-      rw [frob_pow_apply σ₀ hσ₀, hc]; rfl
+      rw [l937z_sua_frob_pow σ₀ hσ₀, hc]; rfl
     rw [← hord]
     exact orderOf_dvd_of_pow_eq_one this
   have h1 : n ∣ a * p := hfix p fun r => by
@@ -93,7 +94,7 @@ theorem frob_of_equiv
     intro hna
     have hσ1 : σ₀ ^ a = 1 := orderOf_dvd_iff_pow_eq_one.1 (hord ▸ hna)
     have hid : iterateFrobenius K 2 (a * 1) = RingHom.id K := RingHom.ext fun c => by
-      rw [iterateFrobenius_def, mul_one, ← frob_pow_apply σ₀ hσ₀, hσ1]; rfl
+      rw [iterateFrobenius_def, mul_one, ← l937z_sua_frob_pow σ₀ hσ₀, hσ1]; rfl
     have hf1 : f = 1 := by
       ext r
       apply E.injective
@@ -121,7 +122,7 @@ theorem fixed_eq_map_inndiag
     set σ : L ≃+* L := RingEquiv.ofBijective Fr hbij
     have hσ : σ.toRingHom = Fr := RingHom.ext fun _ => rfl
     have hσfix : ∀ c, σ c = c → c ∈ Set.range (algebraMap K L) := fun c hc =>
-      CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
+      LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
     have hg' : g ∈ entrywiseFixedGroup τ σ := ⟨hgC, by
       change Units.map (entrywiseHom σ.toRingHom) g = g
       rw [hσ]
@@ -131,7 +132,7 @@ theorem fixed_eq_map_inndiag
     obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hhT
     have hbσ : (fun i => Units.map σ.toRingHom.toMonoidHom (b i)) = b := by
       apply rootDiagUnit_injective (τ := τ) (K := L)
-      rw [← baseChangeGL_rootDiagUnit, ← units_map_entrywiseHom_eq_baseChangeGL]
+      rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
       exact hhF
     have hbK : ∀ i, ∃ c : Kˣ, Units.map (algebraMap K L).toMonoidHom c = b i := by
       intro i
@@ -154,7 +155,7 @@ theorem fixed_eq_map_inndiag
         exact ⟨yUnit τ K i c', yUnit_mem_adjointGroup i c', baseChangeGL_yUnit _ i c'⟩
     obtain ⟨jK, hjKC, rfl⟩ := hjK
     have hb : rootDiagUnit τ b = baseChangeGL (algebraMap K L) (rootDiagUnit τ bK) := by
-      rw [baseChangeGL_rootDiagUnit]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       congr 1
       funext i
       exact (hbK i).symm

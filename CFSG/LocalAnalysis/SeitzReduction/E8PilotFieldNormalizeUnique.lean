@@ -4,6 +4,8 @@ public import CFSG.SignalizerFunctorTheorem.NonLocalExc.Unipotent
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLeviDescent
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwist
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -22,18 +24,18 @@ theorem eq_one_or_eq_entrywise_of_forall_E7 (ι : k →+* K) {σ : K ≃+* K} (h
     (hfix : ∀ x : K, σ x = x ↔ x ∈ Set.range ι) {β : MulAut (adjointGroup .E7 K)}
     (hβ : ∀ g, β (adjointBaseChangeE7 ι g) = adjointBaseChangeE7 ι g) :
     β = 1 ∨ β = entrywiseAdjointAut .E7 σ := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨hNF, -⟩ :=
     even_E7_E8_exact_inner_field_automorphism_normal_form hf K hK .E7 (Or.inl rfl)
   obtain ⟨⟨g, ρ⟩, hgρ, -⟩ := hNF β
   obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element .E7
   have hρx : ∀ i, Units.map (entrywiseHom ρ.toRingHom) (xUnit .E7 K i 1) = xUnit .E7 K i 1 :=
     fun i => by
-      rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_xUnit,
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_xUnit,
         map_one]
   have hρn : Units.map (entrywiseHom ρ.toRingHom) (canonicalRep (coxeterSystem .E7) K w₀) =
       canonicalRep (coxeterSystem .E7) K w₀ := by
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_canonicalRep]
   have hιx : ∀ i, (adjointBaseChangeE7 ι ⟨xUnit .E7 k i 1, xUnit_mem_adjointGroup i 1⟩ :
       ModGL .E7 K) = xUnit .E7 K i 1 := fun i => by
@@ -71,7 +73,7 @@ theorem eq_one_or_eq_entrywise_of_forall_E7 (ι : k →+* K) {σ : K ≃+* K} (h
     have h1 := congrArg Subtype.val (hβ ⟨pinnedX .E7 k (Pi.single 0 1) a,
       pinnedX_mem_adjointGroup _ a⟩)
     rw [hβρ, coe_adjointBaseChangeE7, baseChangeGL_pinnedX,
-      CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_pinnedX] at h1
     have h2 := pinnedX_injective (τ := .E7) (R := K) _ h1
     rw [ha] at h2
@@ -79,7 +81,7 @@ theorem eq_one_or_eq_entrywise_of_forall_E7 (ι : k →+* K) {σ : K ≃+* K} (h
   rcases F4Pilot.eq_one_or_eq_of_forall_fixSubfield hσ hρfix with rfl | rfl
   · left
     exact MulEquiv.ext fun h => Subtype.ext (by
-      rw [hβρ, CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]
+      rw [hβρ, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
       exact baseChangeGL_id K _)
   · right
     exact MulEquiv.ext fun h => Subtype.ext (by rw [hβρ, coe_entrywiseAdjointAut])
@@ -108,7 +110,7 @@ theorem eq_one_or_eq_e7LeviBaseChange_of_forall [Finite k] [CharP k 2] (ι : k �
     apply Λ.injective
     rw [h2, hΛ, e7LeviEquiv_baseChange]
     exact Subtype.ext (by rw [coe_entrywiseAdjointAut, coe_adjointBaseChangeE7,
-      CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]; rfl)
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]; rfl)
 
 end Unit33
 

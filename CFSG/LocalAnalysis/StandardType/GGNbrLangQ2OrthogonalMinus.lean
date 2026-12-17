@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOmegaMinusRootGenIso
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2OffRows
 import CFSG.GroupTheory.IsComponentOfMap
 public import Certificates.Certificate7050Base
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -44,7 +45,7 @@ theorem q2_orthogonalMinus : Q2RowSolverInput .orthogonalMinus := by
   let : Field F := hFfield
   let : Finite F := hFfin
   have : Fintype F := Fintype.ofFinite F
-  have hcharF : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   let : CharP F 2 := hcharF
   let Φ : QuadraticForm F (LargeEvenMinusIdx d → F) :=
     (TableBOrth.qMinusForm F d β γ).copy (LargeEvenQMinus d β γ)
@@ -91,7 +92,7 @@ theorem q2_orthogonalMinus : Q2RowSolverInput .orthogonalMinus := by
     intro a ha
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp ha
     obtain ⟨b, rfl⟩ := hz
-    exact q2Plus_actor_mem θL hNL hact b
+    exact Q2Exceptional.inducedAut_mem_of_marked_action θL hNL hact b
   have hscal : (LargeEvenScalars (LargeEvenMinusIdx d) F).subgroupOf
       (LargeEvenOmega ⇑Φ) = ⊥ := by
     rw [hΦcoe]
@@ -104,7 +105,7 @@ theorem q2_orthogonalMinus : Q2RowSolverInput .orthogonalMinus := by
       (CFSG.StandardType.LayerCyc.largeEvenOmegaMinusEquiv d F β γ).symm, hZstd, Subgroup.map_bot]
   have hconj : Function.Injective
       (MulAut.conj : ↥(LargeEvenOmega ⇑Φ) →* MulAut ↥(LargeEvenOmega ⇑Φ)) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZ)
+    (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZ)
   let e : ↥(LargeEvenOmega ⇑Φ) ≃* LargeEvenProj (LargeEvenOmega ⇑Φ) :=
     TableBOrth.projMkEquiv hscal
   obtain ⟨σ, hσcomm, hσact⟩ :=
@@ -174,7 +175,7 @@ theorem q2_orthogonalMinus : Q2RowSolverInput .orthogonalMinus := by
       (Subgroup.centralizer ({s} : Set ↥(LargeEvenOmega ⇑Φ))) := by
     have hcomp : CFSG.Open.IsComponentOf C
         ((ggAutFixedSubgroup v).map e.symm.toMonoidHom) :=
-      CFSG.isComponentOf_map_mulEquiv e.symm hJ0comp
+      LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e.symm hJ0comp
     rw [hfixmap] at hcomp
     exact hcomp
   let eJL : ↥J ≃* ↥(J.subgroupOf L) := (Subgroup.subgroupOfEquivOfLe hJL).symm

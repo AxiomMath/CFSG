@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -36,7 +35,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -51,6 +49,8 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,21 +68,6 @@ theorem conjSub_conjSub (a b : G) (H : Subgroup G) :
   ext x
   simp only [mem_conjSub, mul_inv_rev, mul_assoc]
 
-theorem conjSub_one (H : Subgroup G) : conjSub (1 : G) H = H := by
-  ext x
-  simp [mem_conjSub]
-
-theorem conjSub_inf (g : G) (H K : Subgroup G) :
-    conjSub g (H ⊓ K) = conjSub g H ⊓ conjSub g K := by
-  ext x
-  simp [mem_conjSub]
-
-theorem conjSub_eq_of_mem_normalizer {g : G} {H : Subgroup G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjSub g H = H := by
-  ext x
-  rw [mem_conjSub]
-  exact ((Subgroup.mem_normalizer_iff.mp hg) x).symm
-
 theorem conjSub_mono (g : G) {H K : Subgroup G} (hHK : H ≤ K) : conjSub g H ≤ conjSub g K :=
   fun _ hx => mem_conjSub.mpr (hHK (mem_conjSub.mp hx))
 
@@ -95,11 +80,9 @@ variable (A : Subgroup G) [hA : Fact (IsElemAbelian 2 A)]
 scoped instance instCommGroupA : CommGroup A :=
   @IsMulCommutative.instCommGroup _ _ hA.out.1
 
-theorem sq_eq_one' (a : A) : a ^ 2 = 1 := Subtype.ext (by simpa using hA.out.2 a a.2)
-
 scoped instance instModuleA : Module (ZMod 2) (Additive A) :=
   AddCommGroup.zmodModule fun x => by
-    have := sq_eq_one' A (Additive.toMul x)
+    have := QuasithinUnique.BenderBranch.sq_eq_one_of_fact A (Additive.toMul x)
     apply Additive.toMul.injective
     simpa [toMul_nsmul] using this
 
@@ -289,7 +272,7 @@ theorem comSp_le_sub (y : X) :
     comSp (conjRep hX y) ≤ sub A ⁅A, Subgroup.zpowers (y : G)⁆ := by
   intro v hv
   obtain ⟨u, rfl⟩ := mem_comSp.mp hv
-  rw [mem_sub, sub_eq_add, toMul_add, Subgroup.coe_mul, conjRep_apply]
+  rw [mem_sub, e_sub, toMul_add, Subgroup.coe_mul, conjRep_apply]
   have h1 : ⁅(y : G), ((Additive.toMul u : A) : G)⁆ ∈ ⁅Subgroup.zpowers (y : G), A⁆ :=
     Subgroup.commutator_mem_commutator (Subgroup.mem_zpowers _) (Additive.toMul u : A).2
   rw [Subgroup.commutator_comm] at h1
@@ -297,7 +280,7 @@ theorem comSp_le_sub (y : X) :
       (y : G) * (Additive.toMul u : A) * (y : G)⁻¹ * (Additive.toMul u : A) := by
     rw [commutatorElement_def]
     congr 1
-    have := sq_eq_one' A (Additive.toMul u)
+    have := QuasithinUnique.BenderBranch.sq_eq_one_of_fact A (Additive.toMul u)
     rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_two]
     exact congrArg Subtype.val this
   rw [hc] at h1
@@ -352,9 +335,9 @@ theorem linHyp_of_onanHyp [Finite G] : LinHyp (conjRep h.le).range (conjRep h.le
     have hxA : conjSub (x : G)⁻¹ A = A := conjSub_eq_of_mem_normalizer (h.le (X.inv_mem x.2))
     have hne' : conjSub (x : G)⁻¹ (A ⊓ Subgroup.centralizer ({y} : Set G)) ≠
         A ⊓ Subgroup.centralizer ({y} : Set G) := by
-      rwa [conjSub_inf, hxA]
+      rwa [Goldschmidt75.conjSub_inf, hxA]
     have := h.ti _ (X.inv_mem x.2) hne'
-    rw [conjSub_inf, hxA] at this
+    rw [Goldschmidt75.conjSub_inf, hxA] at this
     rw [← this]
     ext g
     simp only [Subgroup.mem_inf]
@@ -469,7 +452,7 @@ theorem normalizes_of_onanHyp
   have hxA : conjSub (x : G)⁻¹ A = A := conjSub_eq_of_mem_normalizer (h.le (X.inv_mem x.2))
   have hW : conjSub (x : G)⁻¹ (A ⊓ Subgroup.centralizer ({y} : Set G)) =
       A ⊓ Subgroup.centralizer ({y} : Set G) := by
-    rwa [conjSub_inf, hxA]
+    rwa [Goldschmidt75.conjSub_inf, hxA]
   have hmem := hN _ (X.inv_mem x.2) hW
   rw [inv_inv] at hmem
   obtain ⟨j, hj⟩ := exists_zpow_of_mem_sup h hmem

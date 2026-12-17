@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGE6Defs
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotEndFieldEvenAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -12,13 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped Pointwise
 
 set_option linter.unusedSectionVars false
-
-theorem kgg_conj_range_normal (H : Type) [Group H] :
-    ((MulAut.conj : H →* MulAut H).range).Normal := by
-  constructor
-  rintro _ ⟨y, rfl⟩ α
-  exact ⟨α y, MulEquiv.ext fun z => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]⟩
 
 theorem kgg_mem_of_quotient_coprime (G : Type) [Group G] (N : Subgroup G) [N.Normal] {x c d : G}
     {m k : ℕ} (hcop : Nat.Coprime (2 ^ m) k) (hx : x ^ (2 ^ m) = 1) (hd : d ^ k = 1)
@@ -81,7 +75,7 @@ theorem e6_inner_of_ker {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card
   have hcop : Nat.Coprime (2 ^ m) (Nat.card (Fin Tag.E6.rank → Fˣ)) :=
     Nat.Coprime.pow_left m hcop2
   have : ((MulAut.conj : C6 F →* MulAut (C6 F)).range).Normal :=
-    kgg_conj_range_normal (C6 F)
+    ggInn_normal (C6 F)
   have hc : MulAut.conj g ∈ (MulAut.conj : C6 F →* MulAut (C6 F)).range := ⟨g, rfl⟩
   exact kgg_mem_of_quotient_coprime (MulAut (C6 F))
     (MulAut.conj : C6 F →* MulAut (C6 F)).range hcop hxm hd hc hxd

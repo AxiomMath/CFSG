@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.GroupTheory.FrobeniusNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -56,7 +60,7 @@ theorem Sec17Std.exists_w (h415 : Sec4.Item4_15) (h1715 : Item1715) (h : Sec17St
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨-, -, h9, hAeq⟩ := h.hj_facts h1715 h415 hJ
   have hAL3 : IsPGroup 3 ↥(A ⊓ L) := h.isE27.isPGroup.to_le inf_le_left
-  obtain ⟨T, hT, hALT⟩ := Item134SylowBarProof.exists_isSylowOf_le inf_le_right hAL3
+  obtain ⟨T, hT, hALT⟩ := Ronan148D.exists_isSylowOf_ge inf_le_right hAL3
   have hT27 : Nat.card T = 27 := by
     obtain ⟨S₀, rfl⟩ := hT
     rw [Subgroup.card_map_of_injective L.subtype_injective]
@@ -84,10 +88,10 @@ theorem Sec17Std.exists_w (h415 : Sec4.Item4_15) (h1715 : Item1715) (h : Sec17St
       norm_num)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hALT).mp hnorm
   have hwc : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer (h.le_centralizer_c hwL)
+    mem_normalizer_zpowers_uc6b (h.le_centralizer_c hwL)
   have hwA : w ∈ Subgroup.normalizer (A : Set G) := by
     rw [hAeq]
-    exact mem_normalizer_sup hwc (hTN hwT)
+    exact mem_normalizer_sup_of_mem hwc (hTN hwT)
   exact ⟨w, Subgroup.mem_inf.mpr ⟨hwA, hwL⟩, fun hmem => hwAL ⟨hmem, hwL⟩, hwo⟩
 
 theorem Sec17Y1.exists_sec17W (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1721 : Item1721)
@@ -286,19 +290,19 @@ theorem rank3II_17_22_of (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (h166 : Item166 A
       rw [Subgroup.coe_pow, ← hj, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm,
         zpow_mul, zpow_natCast, hk, one_zpow]
     obtain ⟨T, hTsyl, hgT⟩ :=
-      Item134SylowBarProof.exists_isSylowOf_le (Subgroup.zpowers_le.mpr hg) hg3
+      Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hg) hg3
     have hgX := hT T hTsyl (hgT (Subgroup.mem_zpowers g))
     have hgA : g ∈ Subgroup.normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _ hg
     have hSg : S.map (MulAut.conj g).toMonoidHom ∈
         scriptQPiStar A (lB A) (x1720 A Y₀ S L) (piOf 2) := by
       have := HeadProof.map_conj_mem_scriptQPiStar hgA h1720.1
-      rwa [Late.map_conj_eq_of_mem_normalizer hgX] at this
+      rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgX] at this
     obtain ⟨y, hy, hyS⟩ := h1720.2 S h1720.1 _ hSg
     have hyC : y ∈ Subgroup.centralizer (A : Set G) :=
       pPrimeCoreOf_le 3 _ (Subgroup.mem_inf.mp hy).1
     have hyA : y ∈ Subgroup.normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _ hyC
     have hygS : y⁻¹ * g ∈ Subgroup.normalizer (S : Set G) :=
-      inv_mul_mem_normalizer_of_map_conj_eq hyS.symm
+      inv_mul_mem_normalizer_of_map_conjHom_eq hyS.symm
     have hygN : y⁻¹ * g ∈ Subgroup.normalizer (Y₁ : Set G) :=
       hWS (Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hyA) hgA, hygS⟩)
     have hyN : y ∈ Subgroup.normalizer (Y₁ : Set G) := hxAN (Subgroup.mem_inf.mp hy).1

@@ -5,6 +5,12 @@ public import CFSG.CGT.PushingUpLit.CGT6.Emb5NineAlt
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5NineHol
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5NinePair
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Eight
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,14 +19,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.Quasithin.G6 CFSG.CGT.PushingUpLit
 open CFSG.CGT.PushingUpLit.BHS CFSG.CGT.PushingUp
 open scoped commutatorElement
-
-theorem eq_one_of_pow_two_pow_of_pow_three {Γ : Type*} [Group Γ] {y : Γ} {k : ℕ}
-    (h2 : y ^ (2 ^ k) = 1) (h3 : y ^ 3 = 1) : y = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have hord : orderOf y ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [hcop] at hord
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord)
 
 section Block
 
@@ -50,13 +48,13 @@ theorem Emb5Cfg.exists_altBlock_of_lift (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v
       simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
       omega
     have hθ1 : ∀ g : ↥B, yuTheta B φ g = 1 :=
-      mult_trivial_of_perfect (yuTheta B φ) (fun g h => map_mul (yuTheta B φ) g h)
+      perfect_map_eq_one (yuTheta B φ) (fun g h => map_mul (yuTheta B φ) g h)
     have hcen := yuTheta_ker_le_center B φ hV hc.1
     have hBcomm : ∀ g h : ↥B, g * h = h * g := fun g h =>
       (Subgroup.mem_center_iff.mp (hcen (MonoidHom.mem_ker.mpr (hθ1 g))) h).symm
     have : IsMulCommutative ↥B := ⟨⟨hBcomm⟩⟩
     have hB1 : ∀ g : ↥B, g = 1 :=
-      mult_trivial_of_perfect (M := ↥B) (fun g => g) (fun g h => rfl)
+      perfect_map_eq_one (M := ↥B) (fun g => g) (fun g h => rfl)
     obtain ⟨y, hy, hy1⟩ : ∃ y ∈ Y, y ≠ 1 := by
       by_contra hno
       push Not at hno
@@ -183,10 +181,10 @@ theorem le_normalizer_triple {X Y : Subgroup (MulAut V)} {t : MulAut V}
 theorem card_commV_triple_le {X Z Y : Subgroup (MulAut V)} (hX : Nat.card ↥(commV X) = 4)
     (hZ : Nat.card ↥(commV Z) = 4) (hY : Nat.card ↥(commV Y) = 4) :
     Nat.card ↥(commV (X ⊔ Z ⊔ Y)) ≤ 64 := by
-  have h1 : commV (X ⊔ Z ⊔ Y) ≤ commV (X ⊔ Z) ⊔ commV Y := commV_sup_le _ _
-  have h2 : commV (X ⊔ Z) ≤ commV X ⊔ commV Z := commV_sup_le _ _
-  have c1 := card_sup_le_mul (commV X) (commV Z)
-  have c2 := card_sup_le_mul (commV X ⊔ commV Z) (commV Y)
+  have h1 : commV (X ⊔ Z ⊔ Y) ≤ commV (X ⊔ Z) ⊔ commV Y := Quasithin.commV_sup_le151c _ _
+  have h2 : commV (X ⊔ Z) ≤ commV X ⊔ commV Z := Quasithin.commV_sup_le151c _ _
+  have c1 := card_sup_le_mul627 (commV X) (commV Z)
+  have c2 := card_sup_le_mul627 (commV X ⊔ commV Z) (commV Y)
   rw [hX, hZ] at c1
   rw [hY] at c2
   calc Nat.card ↥(commV (X ⊔ Z ⊔ Y)) ≤ Nat.card ↥(commV (X ⊔ Z) ⊔ commV Y) :=
@@ -228,7 +226,7 @@ theorem Emb5Cfg.normalizes_of_lift (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact M₀.mul_mem (M₀.mul_mem hxM (hBM hb)) (M₀.inv_mem hxM)
   have hle : commV B ⊔ commV (CGT6E.conjSub x B) ≤ commV M₀ :=
-    sup_le (commV_mono hBM) (commV_mono hB'M)
+    sup_le (GroupTheory.commV_mono_g7m hBM) (GroupTheory.commV_mono_g7m hB'M)
   have hY4 := cfg.adm.h4
   have hX4 : Nat.card ↥(commV X) = 4 := by rw [hX, CGT6E.card_commV_conjSub]; exact hY4
   have hXt4 : Nat.card ↥(commV Xt) = 4 := by
@@ -268,17 +266,6 @@ theorem Emb5Cfg.normalizes_of_lift (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 
   omega
 
 omit [Finite V] in
-theorem zpowers_subgroupOf_eq {Γ : Type*} [Group Γ] {B : Subgroup Γ} {x : Γ} (hx : x ∈ B) :
-    (Subgroup.zpowers x).subgroupOf B = Subgroup.zpowers (⟨x, hx⟩ : ↥B) := by
-  ext z
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨m, hm⟩
-    exact ⟨m, Subtype.ext (by simpa using hm)⟩
-  · rintro ⟨m, hm⟩
-    exact ⟨m, by simpa using congrArg Subtype.val hm⟩
-
-omit [Finite V] in
 theorem isZ3E9A4A5_of_subgroup_hom {Γ : Type} [Group Γ] {α : Type} [Fintype α] [DecidableEq α]
     {B X Y' : Subgroup Γ} (hXB : X ≤ B) (hYB : Y' ≤ B) (f : ↥B →* Equiv.Perm α)
     (hf : Function.Injective f) {c₁ c₂ : Equiv.Perm α} (h₁ : c₁.IsThreeCycle)
@@ -314,17 +301,17 @@ theorem Emb5Cfg.five_nine (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1) {t g
   have htH : Subgroup.zpowers t ≤ H := le_sup_right
   have hadm : Adm5 H (Subgroup.zpowers t) Y :=
     { hTG := htH
-      hT1 := zpowers_ne_bot ht1
-      hT2 := isPGroup_zpowers_of_sq ht2
+      hT1 := zpowers_ne_bot_of_ne_one ht1
+      hT2 := GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2
       hYC := by
         refine fun y hy => ⟨hYH hy, ?_⟩
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers_om]
         exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
           rw [Set.mem_singleton_iff] at hh
           subst hh
           exact htY y hy
       hsub := by
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers_om]
         exact CFSG.GroupTheory.isSubnormal_subgroupOf_of_le (inf_le_inf_right _ hHG) hcent
       h3 := cfg.adm.h3
       h4 := cfg.adm.h4 }
@@ -337,14 +324,14 @@ theorem Emb5Cfg.five_nine (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1) {t g
   swap
   ·
     have hHN : H ≤ Subgroup.normalizer (oTwoIn H : Set (MulAut V)) :=
-      Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn H)
+      Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn H)
     have hO : ⁅oTwoIn Y, Y⁆ = ⊥ := by
       rw [oTwoIn_eq_bot_of_card_three h3]
       exact Subgroup.commutator_bot_left Y
     have hQY : ⁅oTwoIn H, Y⁆ = ⊥ :=
       commutator_eq_bot_of_centralizer (G₀ := H) (T := Subgroup.zpowers t) (Y := Y)
         (Q := oTwoIn H) (noTwoQuotient_of_card_three h3) (Or.inr h3) hO hadm.hT2
-        (SixThree.isPGroup_oTwoIn H) (oTwoIn_le H) (htH.trans hHN) (hYH.trans hHN) hadm.hYC
+        (SixThree.isPGroup_oTwoIn H) (SixThree.oTwoIn_le H) (htH.trans hHN) (hYH.trans hHN) hadm.hYC
         hadm.hsub
     have hsubY := Lift5.subnormal_of_not_perfect hV h3 hX₁ hperf hQY
     have hp3Y : IsPGroup 3 ↥(Y.subgroupOf H) :=

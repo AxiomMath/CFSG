@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop42CaseThreeProof
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitTypeClosure
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -24,7 +25,7 @@ theorem isLThreeFour_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P
   have hA := glaPComponent_map_fixSubgroup π hker α ψ hαψ hπ Nat.prime_three hJ
   refine ⟨J.map π, hA, ?_⟩
   have hAq : CFSG.Open.IsQuasisimple (barOf 3 (J.map π)) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   let φ : ↥J →* ↥(J.map π) := π.subgroupMap J
   have hφ : Function.Surjective φ := π.subgroupMap_surjective J
   let f₀ : ↥J →* barOf 3 (J.map π) := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(J.map π))).comp φ
@@ -54,7 +55,7 @@ theorem isLThreeFour_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P
       have hs2 : Subsingleton (barOf 3 (J.map π) ⧸ Subgroup.center (barOf 3 (J.map π))) :=
         (QuotientGroup.mk'_surjective (Subgroup.center (barOf 3 (J.map π)))).subsingleton
       exact (not_nontrivial_iff_subsingleton.2 hs2) hAq.2.toNontrivial
-  exact IsLThreeFour.of_mulEquiv (MulEquiv.ofBijective f ⟨hinj, hf⟩) hr
+  exact I28_8.isLThreeFour_of_equiv (MulEquiv.ofBijective f ⟨hinj, hf⟩) hr
 
 theorem isL34Type_of_isLThreeFour {K : Type} [Group K] (h : IsLThreeFour K) :
     CFSG.ComponentClassification.GrSLit.IsL34Type K := by
@@ -67,15 +68,6 @@ theorem isL34Type_of_isLThreeFour {K : Type} [Group K] (h : IsLThreeFour K) :
       Nonempty (K ≃* StatedProj (StatedSL 3 K'))
     exact ⟨F, hF, hFin, by rw [hcard]; norm_num, ⟨e⟩⟩
   exact Or.inl ⟨by decide, hcm⟩
-
-theorem up34_center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
 
 theorem eq_one_of_centerDescend_eq_one {Q : Type} [Group Q] (hq : CFSG.Open.IsQuasisimple Q)
     {β : MulAut Q} (h : centerDescend Q β = 1) : β = 1 := by

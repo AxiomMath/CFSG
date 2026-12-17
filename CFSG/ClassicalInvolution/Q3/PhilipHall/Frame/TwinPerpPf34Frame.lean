@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscS24BFrame
 public import CFSG.ClassicalInvolution.Asc77.AscS24Lie
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf9A05
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf9A06
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,7 +95,7 @@ theorem x₁_mem_of_index_le_two (B : Subgroup ↥(S : Subgroup G)) (hB : B.inde
     (⟨C.D.x₁, C.hd.hR.2.2 C.x₁_mem_R⟩ : ↥(S : Subgroup G)) ∈ B := by
   have hx₃S : C.D.x₃ ∈ (S : Subgroup G) := C.hd.hWS C.D.x₃_mem
   have hrS : C.D.F.ρ.r ∈ (S : Subgroup G) := C.hd.hR.2.2 C.r_mem_R
-  have h := Tr34.commutator_mem_of_index_le_two B hB ⟨C.D.x₃⁻¹, (S : Subgroup G).inv_mem hx₃S⟩
+  have h := commutator_mem_of_index_le_two B hB ⟨C.D.x₃⁻¹, (S : Subgroup G).inv_mem hx₃S⟩
     ⟨C.D.F.ρ.r, hrS⟩
   have e : (⟨C.D.x₁, C.hd.hR.2.2 C.x₁_mem_R⟩ : ↥(S : Subgroup G)) =
       ⟨C.D.x₃⁻¹, (S : Subgroup G).inv_mem hx₃S⟩ * ⟨C.D.F.ρ.r, hrS⟩ *

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -61,39 +64,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem gmg_mem_normalizer {K : Subgroup G} {g : G} (h₁ : ∀ x ∈ K, g * x * g⁻¹ ∈ K)
-    (h₂ : ∀ x ∈ K, g⁻¹ * x * g ∈ K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-  rw [e]
-  exact h₂ _ hx
-
-theorem gmg_sup_comm {A B : Subgroup G} (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
-    (hB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hAN : A ≤ normalizer (B : Set G) := fun a ha =>
-    gmg_mem_normalizer (fun b hb => by rw [hAB a ha b hb, mul_inv_cancel_right]; exact hb)
-      (fun b hb => by
-        rw [show a⁻¹ * b * a = a⁻¹ * (b * a) by group, ← hAB a ha b hb, ← mul_assoc,
-          inv_mul_cancel, one_mul]
-        exact hb)
-  intro x hx y hy
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hAN hx
-  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hAN hy
-  have c1 : x₁ * y₂ = y₂ * x₁ := hAB x₁ hx₁ y₂ hy₂
-  have c2 : x₂ * y₁ = y₁ * x₂ := (hAB y₁ hy₁ x₂ hx₂).symm
-  have c3 : x₁ * y₁ = y₁ * x₁ := hA x₁ hx₁ y₁ hy₁
-  have c4 : x₂ * y₂ = y₂ * x₂ := hB x₂ hx₂ y₂ hy₂
-  calc x₁ * x₂ * (y₁ * y₂) = x₁ * (x₂ * y₁) * y₂ := by group
-    _ = x₁ * (y₁ * x₂) * y₂ := by rw [c2]
-    _ = (x₁ * y₁) * (x₂ * y₂) := by group
-    _ = (y₁ * x₁) * (y₂ * x₂) := by rw [c3, c4]
-    _ = y₁ * (x₁ * y₂) * x₂ := by group
-    _ = y₁ * (y₂ * x₁) * x₂ := by rw [c1]
-    _ = y₁ * y₂ * (x₁ * x₂) := by group
-
 end General
 
 namespace U3C1OuterSwapHigh
@@ -115,7 +85,7 @@ theorem gmg_t_inv : t⁻¹ = t :=
 theorem gmg_t_conj_U₁ {u : G} (hu : u ∈ U₁) : t * u * t⁻¹ ∈ U₁ := by
   have htU : t ∈ U := by
     rw [← hW.level.sup_eq]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   exact (mem_normalizer_iff.mp (hW.level.U₁_normal htU) u).mp hu
 
 theorem gmg_t_conj_F {x : G} (hx : x ∈ U₁ ⊓ centralizer ({t * w} : Set G)) :
@@ -129,7 +99,7 @@ theorem gmg_D_le_normalizer_F :
   intro e he
   obtain ⟨heD, heC⟩ := mem_inf.mp he
   have heN := hW.level.D_le heD
-  refine gmg_mem_normalizer (fun x hx => ?_) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
   · exact mem_inf.mpr ⟨(mem_normalizer_iff.mp heN x).mp (mem_inf.mp hx).1,
       mul_mem (mul_mem heC (mem_inf.mp hx).2) (inv_mem heC)⟩
   · have heN' := inv_mem heN
@@ -210,7 +180,7 @@ theorem gmg_layer_of_case_two (hB : PSL2BorelInput) {K₁ E₁ : Subgroup G} {p 
       _ = t * (b' * a') * t⁻¹ := by rw [hH₁ab a' ha' b' hb']
       _ = t * b' * t⁻¹ * (t * a' * t⁻¹) := by group
   set H := H₁ ⊔ H₂ with hHdef
-  have hHab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := gmg_sup_comm hH₁ab h22 h12
+  have hHab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := comm_sup_of hH₁ab h22 h12
   have htF : ∀ x ∈ F, t * x * t⁻¹ ∈ F := fun x hx => hW.gmg_t_conj_F hx
   have htF' : ∀ x ∈ F, t⁻¹ * x * t ∈ F := fun x hx => by
     have := htF x hx
@@ -227,13 +197,13 @@ theorem gmg_layer_of_case_two (hB : PSL2BorelInput) {K₁ E₁ : Subgroup G} {p 
     exact mul_mem (mem_inf.mp ((mem_normalizer_iff.mp (hH₁N hh) x₁).mp hx₁)).1
       (htF x₂ (mem_inf.mp hx₂).1)
   have hH₁N' : H₁ ≤ normalizer (F : Set G) := fun h hh =>
-    gmg_mem_normalizer (hH₁F h hh) (fun x hx => by
+    mem_normalizer_of_conj' (hH₁F h hh) (fun x hx => by
       have := hH₁F h⁻¹ (inv_mem hh) x hx
       rwa [inv_inv] at this)
   have hH₂N' : H₂ ≤ normalizer (F : Set G) := by
     intro y hy
     obtain ⟨h, hh, rfl⟩ := hmemH₂.mp hy
-    refine gmg_mem_normalizer (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · rw [show t * h * t⁻¹ * x * (t * h * t⁻¹)⁻¹ = t * (h * (t⁻¹ * x * t) * h⁻¹) * t⁻¹ by group]
       exact htF _ (hH₁F h hh _ (htF' x hx))
     · rw [show (t * h * t⁻¹)⁻¹ * x * (t * h * t⁻¹) = t * (h⁻¹ * (t⁻¹ * x * t) * h⁻¹⁻¹) * t⁻¹ by
@@ -246,12 +216,12 @@ theorem gmg_layer_of_case_two (hB : PSL2BorelInput) {K₁ E₁ : Subgroup G} {p 
     exact mul_mem (mul_mem htI (hK₁I (hH₁K hh))) (inv_mem htI)
   ·
     have hH₂H₁ : H₂ ≤ normalizer (H₁ : Set G) := fun b hb =>
-      gmg_mem_normalizer (fun a ha => by rw [← h12 a ha b hb, mul_inv_cancel_right]; exact ha)
+      mem_normalizer_of_conj' (fun a ha => by rw [← h12 a ha b hb, mul_inv_cancel_right]; exact ha)
         (fun a ha => by
           rw [show b⁻¹ * a * b = b⁻¹ * (a * b) by group, h12 a ha b hb, ← mul_assoc,
             inv_mul_cancel, one_mul]
           exact ha)
-    have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hH₂H₁
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hH₂H₁
     have hH₂card : Nat.card H₂ = Nat.card H₁ :=
       card_map_of_injective (MulAut.conj t).injective
     have hdvd : Nat.card H ∣ Nat.card H₁ * Nat.card H₂ := Dvd.intro _ hcard
@@ -260,7 +230,7 @@ theorem gmg_layer_of_case_two (hB : PSL2BorelInput) {K₁ E₁ : Subgroup G} {p 
   ·
     intro e he
     obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := hDE e he
-    exact mul_mem (mem_sup_left (hEH₁ he₁)) (mem_sup_right (hconjH₂ e₂ (hEH₁ he₂)))
+    exact mul_mem (Subgroup.mem_sup_left (hEH₁ he₁)) (Subgroup.mem_sup_right (hconjH₂ e₂ (hEH₁ he₂)))
   ·
     intro h₁ hh₁ h₂ hh₂ x _
     have e : h₁ * h₂ * h₁⁻¹ * h₂⁻¹ = 1 := by
@@ -276,7 +246,7 @@ theorem gmg_layer_of_case_two (hB : PSL2BorelInput) {K₁ E₁ : Subgroup G} {p 
     have key : ∀ y ∈ X, y ∈ T₁ → y ≠ 1 → X = F := by
       intro y hyX hyT hy1
       have hinv : ∀ h ∈ H₁, ∀ z ∈ X ⊓ T₁, h * z * h⁻¹ ∈ X ⊓ T₁ := fun h hh z hz =>
-        mem_inf.mpr ⟨hXH h (mem_sup_left hh) z (mem_inf.mp hz).1,
+        mem_inf.mpr ⟨hXH h (Subgroup.mem_sup_left hh) z (mem_inf.mp hz).1,
           (mem_normalizer_iff.mp (hH₁N hh) z).mp (mem_inf.mp hz).2⟩
       rcases hH₁irr (X ⊓ T₁) inf_le_right hinv with h0 | hT
       · exact absurd (by rw [← mem_bot, ← h0]; exact mem_inf.mpr ⟨hyX, hyT⟩) hy1
@@ -310,7 +280,7 @@ theorem gmg_layer_of_case_two (hB : PSL2BorelInput) {K₁ E₁ : Subgroup G} {p 
         rw [hxe, e1, e2]
         group
       refine key (h * x * h⁻¹ * x⁻¹)
-        (mul_mem (hXH h (mem_sup_left hh) x hxX) (inv_mem hxX)) ?_ ?_
+        (mul_mem (hXH h (Subgroup.mem_sup_left hh) x hxX) (inv_mem hxX)) ?_ ?_
       · rw [e]
         exact mul_mem ((mem_normalizer_iff.mp (hH₁N hh) x₁).mp hx₁) (inv_mem hx₁)
       · rw [e]

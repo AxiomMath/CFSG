@@ -3,17 +3,13 @@ module
 public import Certificates.Data.Kernel.SmithD6.RankCheck
 import CFSG.Certificates.Kernel.SmithD6WtSound
 public import CFSG.Certificates.Kernel.KeyTreeChunksSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KD.SmithD6
 
 open CFSG.SmithD6 CFSG.KC.KeyTree
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem kcDist_eq (c : Nat) :
     (if c == 1 then 3 else if c == 4 then 2 else if c == 16 then 1 else 0) = kcDist c := by
@@ -27,9 +23,9 @@ theorem kcDist_eq (c : Nat) :
   by_cases h16 : c = 16
   · subst h16
     rfl
-  have b1 : Nat.beq c 1 = false := beq_false h1
-  have b4 : Nat.beq c 4 = false := beq_false h4
-  have b16 : Nat.beq c 16 = false := beq_false h16
+  have b1 : Nat.beq c 1 = false := nbeqF h1
+  have b4 : Nat.beq c 4 = false := nbeqF h4
+  have b16 : Nat.beq c 16 = false := nbeqF h16
   rw [b1, b4, b16]
   simp [h1, h4, h16]
 
@@ -79,7 +75,7 @@ theorem d6RankGo_sound {R : Nat} {cc inv : List Nat} : ∀ (rr : List Nat) (s : 
   | i :: rr, s, h, k, hk => by
     change bAnd(Nat.beq (d6RankRow R i cc inv) (Nat.pow 2 s), d6RankGo R cc inv rr (Nat.succ s)) =
       true at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases k with _ | k
     · rw [Nat.add_zero, List.getD_cons_zero]
       exact Nat.eq_of_beq_eq_true h1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermQTwoKBlocks
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLCompBlock
 import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,24 +25,13 @@ private theorem aligned_of_zero_one {F : Type} [Field F] {g : F[X]} [Fact (Irred
       exact absurd hab.symm u.ne_zero
     · rw [h, h']
 
-private theorem eq_one_of_ne_zero {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) {t : F}
-    (ht : t ≠ 0) : t = 1 := by
-  classical
-  by_contra h1t
-  have : Fintype F := Fintype.ofFinite F
-  have h3 : ({0, 1, t} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [ht.symm]), Finset.card_pair (Ne.symm h1t)]
-  have h4 := Finset.card_le_univ ({0, 1, t} : Finset F)
-  rw [h3, ← Nat.card_eq_fintype_card, hF] at h4
-  omega
-
 private theorem eq_of_ne_zero_of_le_one {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     {d : ℕ} (hd : d ≤ 1) {a b : Fin d → F} (ha : a ≠ 0) (hb : b ≠ 0) : a = b := by
   have : Subsingleton (Fin d) := Fin.subsingleton_iff_le_one.mpr hd
   obtain ⟨l₀, hl₀⟩ := Function.ne_iff.mp ha
   obtain ⟨l₁, hl₁⟩ := Function.ne_iff.mp hb
   funext l
-  rw [Subsingleton.elim l l₀, eq_one_of_ne_zero hF hl₀, ← eq_one_of_ne_zero hF hl₁,
+  rw [Subsingleton.elim l l₀, eq_one_of_ne_zero_of_card_two hF hl₀, ← eq_one_of_ne_zero_of_card_two hF hl₁,
     Subsingleton.elim l₀ l₁]
 
 private theorem fin_three_cases {i j k : Fin 3} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j)

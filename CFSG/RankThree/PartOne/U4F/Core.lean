@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.U4F.CoreDiag
 public import CFSG.RankThree.PartOne.K1320.SU4Gen
 public import CFSG.RankThree.PartOne.KF.SUSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,31 +11,6 @@ namespace CFSG.RankThree.PartOne.U4F
 
 open Matrix CFSG CFSG.LieType.Universal.Unitary CFSG.RankThree.PartOne.KFU
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
-
-theorem pow_eq_one_of_closure_pair {G : Type*} [Group G] {ρ τ : G} {r : ℕ} (hρ : ρ ^ r = 1)
-    (hτ : τ ^ r = 1) (hc : ρ * τ = τ * ρ) : ∀ x ∈ Subgroup.closure {ρ, τ}, x ^ r = 1 := by
-  have hgen : ∀ a ∈ ({ρ, τ} : Set G), ∀ b ∈ ({ρ, τ} : Set G), a * b = b * a := by
-    intro a ha b hb
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    · rfl
-    · exact hc
-    · exact hc.symm
-    · rfl
-  have hpair : ({ρ, τ} : Set G).Pairwise Commute := fun a ha b hb _ => hgen a ha b hb
-  have := Subgroup.isMulCommutative_closure hpair
-  have hcomm : ∀ x ∈ Subgroup.closure {ρ, τ}, ∀ y ∈ Subgroup.closure {ρ, τ}, x * y = y * x :=
-    fun x hx y hy => setLike_mul_comm hx hy
-  intro x hx
-  refine Subgroup.closure_induction (p := fun x _ => x ^ r = 1) ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases hy with rfl | rfl
-    · exact hρ
-    · exact hτ
-  · exact one_pow r
-  · intro x y hx hy hxr hyr
-    rw [Commute.mul_pow (show Commute x y from hcomm x hx y hy), hxr, hyr, mul_one]
-  · intro x hx hxr
-    rw [inv_pow, hxr, inv_one]
 
 theorem exists_primitiveRoot_of_dvd {K : Type} [Field K] [Finite K] {f r : ℕ} (hr : r.Prime)
     (hK : Nat.card K = (2 ^ f) ^ 2) (hrq : r ∣ 2 ^ f - 1) : ∃ ζ : Kˣ, IsPrimitiveRoot ζ r := by

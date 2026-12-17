@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrPerf
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Cross
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,21 +15,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 open scoped commutatorElement
 
 section Cover
-
-theorem exists_perfect_map_eq {A B : Type*} [Group A] [Finite A] [Group B] (f : A →* B)
-    (hf : Function.Surjective f) (L : Subgroup B) (hL : ⁅L, L⁆ = L) :
-    ∃ N : Subgroup A, N ≤ L.comap f ∧ N.map f = L ∧ ⁅N, N⁆ = N := by
-  classical
-  have hne : ∃ n, ∃ N : Subgroup A, N ≤ L.comap f ∧ N.map f = L ∧ Nat.card N = n :=
-    ⟨_, L.comap f, le_rfl, Subgroup.map_comap_eq_self_of_surjective hf L, rfl⟩
-  obtain ⟨N, hNle, hNmap, hNcard⟩ := Nat.find_spec hne
-  refine ⟨N, hNle, hNmap, ?_⟩
-  have h1 : ⁅N, N⁆ ≤ N := by
-    simpa only [sup_idem] using Subgroup.commutator_le_sup N N
-  have hmin : Nat.find hne ≤ Nat.card ↥⁅N, N⁆ :=
-    Nat.find_min' hne ⟨⁅N, N⁆, h1.trans hNle, by rw [Subgroup.map_commutator, hNmap, hL], rfl⟩
-  rw [← hNcard] at hmin
-  exact Subgroup.eq_of_le_of_card_ge h1 hmin
 
 theorem map_perfCore_comap_of_perfect {A B : Type*} [Group A] [Finite A] [Group B] (f : A →* B)
     (hf : Function.Surjective f) (L : Subgroup B) (hL : ⁅L, L⁆ = L) :
@@ -90,25 +76,6 @@ theorem quasisimple_map_subtype {Γ : Type*} [Group Γ] (K : Subgroup Γ) (M : S
 end Cover
 
 section Types
-
-theorem OddChev.of_mulEquiv {r : ℕ} {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : OddChev r Y) : OddChev r Y' := by
-  obtain ⟨hr, hr2, h⟩ := h
-  refine ⟨hr, hr2, ?_⟩
-  rcases h with ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ |
-    ⟨f, hf, h8, h⟩ | ⟨f, hf, h8, h⟩ | ⟨h3, f, hf, h⟩
-  · exact Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩
-  · exact Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨f, hf, h8, lieModel_of_mulEquiv e h⟩))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨f, hf, h8, lieModel_of_mulEquiv e h⟩)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨h3, f, hf, lieModel_of_mulEquiv e h⟩)))))))
 
 end Types
 

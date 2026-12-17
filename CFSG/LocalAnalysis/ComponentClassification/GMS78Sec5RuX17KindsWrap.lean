@@ -22,12 +22,8 @@ theorem exists_dCode_inv : ∀ d : Fin 8, ∃ e : Fin 8, ∀ t : Fin 8,
 
 theorem linApply_dCode_zero : ∀ t : Fin 8, linApply (dCode 0) t = t := by decide
 
-theorem linApply_dCode_one : ∀ d : Fin 8, linApply (dCode d) 1 = 1 := by decide
-
 theorem exists_code_one : ∀ t : Fin 8, t ≠ 0 → ∃ r ∈ glList, linApply r 1 = t := by
   decide +kernel
-
-theorem ppOf_one : 0 :: RuQCode.ppOf 1 = [0, 1, 2, 3] := by decide
 
 end RuKinds
 
@@ -128,7 +124,7 @@ theorem hkinds_of_core
   have hS₀C : S₀ ≤ centralizer ({f₀} : Set G) := fun g hg => by
     obtain ⟨hgN, e, he⟩ := (hS₀ g).mp hg
     exact hcen g hgN (hM.eq_of_ν_eq (hM.normA g hgN f₀ hf₀A) hf₀A
-      (by rw [he f₀ hf₀A, hνf₀, RuKinds.linApply_dCode_one]))
+      (by rw [he f₀ hf₀A, hνf₀, RuNR.dCode_fix_one]))
   have hS₀card := MaskCoords.card_sylowD8 hΦ hS₀
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 (normalizer (R : Set G))
   have hS₀Syl : IsSylowOf 2 S₀ (normalizer (R : Set G)) := isSylowOf_of_card hS₀N (by
@@ -154,7 +150,7 @@ theorem hkinds_of_core
     obtain ⟨p, hp, -, hpg⟩ := hΦ.surj _ hgN e hcode
     obtain ⟨hpR, hpμ⟩ := hcore μ ν hM ε Φ hΦ (h * n) hhn p hp (hpg.trans he)
     rw [← hpg]
-    exact ⟨hpR, RuKinds.ppOf_one ▸ hpμ⟩
+    exact ⟨hpR, RuNR.pp_one ▸ hpμ⟩
   have hνf : ν f ≠ 0 := fun h0 => hf1 (hM.ν_inj f hfA h0)
   obtain ⟨r, hr, hr1⟩ := RuKinds.exists_code_one (ν f) hνf
   obtain ⟨g, hgN, hgA, hgR⟩ := hM.exists_code_eq hNC hidx hr
@@ -223,7 +219,7 @@ theorem hkinds_of_core
     rw [show g * (g⁻¹ * (h * f₁ * h⁻¹) * g) * g⁻¹ = h * f₁ * h⁻¹ by group] at hμ
     rw [hμ]
     rcases List.mem_cons.mp hwμ with h0 | hpp
-    · rw [h0, RuQCode.maskApply_zero]
+    · rw [h0, RuN.maskApply_zero]
       exact List.mem_cons_self
     · rw [← hr1]
       exact List.mem_cons_of_mem _ (RuQCode.ppOf_equiv hr hpp)

@@ -21,9 +21,9 @@ theorem tt_mat (hLySeed : LySeed) :
   have v3 := LySvF.vTT
   have r := repM_tArr hLySeed
   unfold tArr vArr at r
-  rw [LyBSF.b4_eq, LySvF.v_eq, CFSG.KS.SporSch.LyM.invM_eq Nat.prime_five LyBS.consts
+  rw [LyBSF.b4_eq, LySvF.v_eq, CFSG.KS.SporSch.LyM.invM_eqL Nat.prime_five LyBS.consts
     (LyBSF.hv v1) (LyBSF.hv v2) LySv.vvi, LyBSF.matA_eq, LyBSF.mulE v2 LyBS.vA,
-    LyBSF.mulE (LyBSF.mulV v2 LyBS.vA) v1, beq_eq LySv.tt] at r
+    LyBSF.mulE (LyBSF.mulV v2 LyBS.vA) v1, Nat.eq_of_beq_eq_true LySv.tt] at r
   exact ⟨canon_vld v3, by rw [bigM_toMat]; exact r⟩
 
 theorem E7_pad (S : Matrix (Fin 7) (Fin 7) (ZMod 5)) :
@@ -70,7 +70,7 @@ theorem lyt_fix
   obtain ⟨cE, eE⟩ := el_eq
   obtain ⟨cT, eT⟩ := tt_mat hLySeed
   have hc : mat hLySeed (lyt hLySeed) * lyE = lyE * mat hLySeed (lyt hLySeed) := by
-    rw [← eE, ← eT, ← (fmul cT cE).2, beq_eq h2, (fmul cE cT).2]
+    rw [← eE, ← eT, ← (fmul cT cE).2, Nat.eq_of_beq_eq_true h2, (fmul cE cT).2]
   ext1
   rw [LyOperator.smul_val hLySeed]
   have hv : opE.val = lyE := rfl

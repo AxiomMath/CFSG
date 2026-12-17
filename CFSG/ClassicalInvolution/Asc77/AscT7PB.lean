@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7PA
 public import CFSG.ClassicalInvolution.Asc77.AscT7RG
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_conj_tqMembers_of_dconn (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hcA : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hc2
   have hcent : Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) =
       Subgroup.centralizer ({c} : Set G) := by
-    rw [CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [centralizer_zpowers']
   have hBm : B ∈ sectionMembers Ω (Subgroup.zpowers c) := by
     rw [sectionMembers_zpowers]; exact hB
   intro M hM

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L76T
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -33,7 +36,7 @@ theorem exists_w (hhat : IsHatA6 L) :
       rw [← S.phiQ_range] at hσ
       obtain ⟨q, rfl⟩ := hσ
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp ζ.2 q]
-    exact A6L76F.center_alt6 _ (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
+    exact center_gens _ (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
       (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
       (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
       (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
@@ -156,7 +159,7 @@ theorem exists_comm_T (hhat : IsHatA6 L) {w : ↥L}
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hfix, inv_mul_cancel]
   obtain ⟨d, hdN, hd⟩ := A6L76T.exists_conj_of_three hNp hidx hx3 hy3 hxN hxy
   have hdO : (((d : ↥E) : ↥L) : G) ∈ pCoreOf 2 L := by
-    rw [← mem_pCore_iff]
+    rw [← szN4_mem_pCore_iff]
     exact hdN
   refine ⟨⟨_, S.frame.L_le ((d : ↥E) : ↥L).2⟩ * t, T.mul_mem (S.pCoreOf_L_le_T hdO) htT, ?_, ?_⟩
   · rw [map_mul, htρ, (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer hdO), one_mul]
@@ -321,9 +324,9 @@ theorem lem1376_four (hB : Lem1376L1K) (h37 : A37ForSQTK)
   have hL1K := hB G T L V S hNS hNU H hH hab K hK
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hA)))))
   obtain ⟨α, π, hπ⟩ := id hA
-  have : IsSimpleGroup (FFModel.a7Four α).Gam := A6L76A.isSimpleGroup_alt (n := 7) (by norm_num)
+  have : IsSimpleGroup (FFModel.a7Four α).Gam := Bridge.alt_isSimple (m := 7) (by norm_num)
   obtain ⟨C⟩ := S.exists_ctx h37 h38 h13315 h1356two hNS hH hab hK hL1K
-    (A6L76A.not_isSolvable_alt (n := 7) (by norm_num)) ⟨π, hπ⟩
+    (not_isSolvable_alt (n := 7) (by norm_num)) ⟨π, hπ⟩
   have hfix := A6L76R.fixV_eq_bot_of_a7Four _ _ (fun v => (sq v).symm.trans (C.sq_tildeU v))
     C.top hA
   exact C.false_hat_a7 hfix (C.hat_of_a7 h1337 hfix)

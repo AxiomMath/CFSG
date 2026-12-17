@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNDiag
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNMono
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNRefl
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNPath
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,51 +19,6 @@ section Comb
 
 variable {A : Type} [CommGroup A]
 variable {n : ℕ}
-
-private theorem cmp_pow_three (hA : Nat.card A = 3) (a : A) : a ^ 3 = 1 := by
-  rw [← hA]
-  exact pow_card_eq_one'
-
-private theorem cmp_exists_ne_one (hA : Nat.card A = 3) : ∃ ζ : A, ζ ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : Subsingleton A := ⟨fun a b => by rw [h a, h b]⟩
-  rw [Nat.card_unique] at hA
-  omega
-
-private theorem cmp_exists_four_ne {m : ℕ} (hm : 5 ≤ m) (a b c d : Fin m) :
-    ∃ i : Fin m, i ≠ a ∧ i ≠ b ∧ i ≠ c ∧ i ≠ d := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, d} : Finset (Fin m))) (t := Finset.univ) (by
-      rw [Finset.card_univ, Fintype.card_fin]
-      have h4 := Finset.card_le_four (a := a) (b := b) (c := c) (d := d)
-      omega)
-  exact ⟨i, by simpa using hi⟩
-
-private theorem cmp_exists_two_ne {m : ℕ} (hm : 3 ≤ m) (a b : Fin m) :
-    ∃ i : Fin m, i ≠ a ∧ i ≠ b := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b} : Finset (Fin m))) (t := Finset.univ) (by
-      rw [Finset.card_univ, Fintype.card_fin]
-      have h2 := Finset.card_le_two (a := a) (b := b)
-      omega)
-  exact ⟨i, by simpa using hi⟩
-
-private theorem cmp_eq_one_of_pow (hA : Nat.card A = 3) {r : A} {ν : ℕ} (hn : ¬ 3 ∣ ν)
-    (hr : r ^ ν = 1) : r = 1 := by
-  have h1 : orderOf r ∣ ν := orderOf_dvd_of_pow_eq_one hr
-  have h2 : orderOf r ∣ 3 := orderOf_dvd_of_pow_eq_one (cmp_pow_three hA r)
-  have h3 : orderOf r ∣ Nat.gcd ν 3 := Nat.dvd_gcd h1 h2
-  have hg : Nat.gcd ν 3 = 1 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hn).symm
-  rw [hg, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
-
-private theorem cmp_pow_eq_one_of_dvd (hA : Nat.card A = 3) {ν : ℕ} (hn : 3 ∣ ν) (a : A) :
-    a ^ ν = 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_mul, cmp_pow_three hA, one_pow]
 
 theorem ggQ2s08rN_swap_of_refl_mod (hA : Nat.card A = 3) (hn : 4 ≤ n)
     {τ : Equiv.Perm (Fin (n + 1))} (hτ : τ ≠ 1) {s : Fin (n + 1) → A}
@@ -79,7 +36,7 @@ theorem ggQ2s08rN_swap_of_refl_mod (hA : Nat.card A = 3) (hn : 4 ≤ n)
     push Not at hne
     obtain ⟨i₁, h1, h2, h3, h4⟩ :
         ∃ i : Fin (n + 1), i ≠ c ∧ i ≠ τ c ∧ i ≠ c' ∧ i ≠ τ c' :=
-      cmp_exists_four_ne (by omega) c (τ c) c' (τ c')
+      exists_ne_four (by omega) c (τ c) c' (τ c')
     have hsymm : ∀ {a b : Fin (n + 1)}, b ≠ τ a → τ.symm b ≠ a := fun hab h => hab (by
       rw [← h, Equiv.apply_symm_apply])
     obtain ⟨n₁, μ₁, e₁⟩ := hrefl (Pi.mulSingle c ζ)
@@ -138,7 +95,7 @@ theorem ggQ2s08rN_perm_eq_of_forall (hA : Nat.card A = 3) (hn : 2 ≤ n)
   obtain ⟨ζ, hζ⟩ := cmp_exists_ne_one hA
   obtain ⟨μ, hμ⟩ := h (Pi.mulSingle (τ.symm k) ζ)
   obtain ⟨k', hk'1, hk'2⟩ : ∃ k' : Fin (n + 1), k' ≠ k ∧ k' ≠ τ' (τ.symm k) :=
-    cmp_exists_two_ne (by omega) k (τ' (τ.symm k))
+    exists_ne_ne (by omega) k (τ' (τ.symm k))
   have q1 := hμ k
   have q2 := hμ k'
   rw [Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne (Ne.symm hk), mul_one] at q1

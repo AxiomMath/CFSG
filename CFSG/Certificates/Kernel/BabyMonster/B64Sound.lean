@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.BabyMonster.B64
 public import Certificates.Data.CFSGNative.MonsterB.IntertwinerArith
 public import Certificates.Data.Kernel.YModel.Text
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Certificates.Data.Kernel.YModel.Text
 
 public section
 
@@ -38,9 +40,6 @@ namespace CFSG.KC.BM.B64
 
 open CFSG.KC.YModel CFSG.Monster.B.Bin
 
-theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem chAt_zero (N : Nat) : chAt N 0 = N &&& 255 := by
   unfold chAt
   change (N >>> (8 * 0)) &&& 255 = _
@@ -50,10 +49,6 @@ theorem chAt_succ (N i : Nat) : chAt N (i + 1) = chAt (N >>> 8) i := by
   unfold chAt
   change (N >>> (8 * (i + 1))) &&& 255 = ((N >>> 8) >>> (8 * i)) &&& 255
   rw [← Nat.shiftRight_add, Nat.mul_succ, Nat.add_comm]
-
-theorem chAt_lt (N i : Nat) : chAt N i < 256 := by
-  unfold chAt
-  exact Nat.lt_succ_of_le (Nat.and_le_right)
 
 theorem decChunk_succ (len N : Nat) (t : List Nat) :
     decChunk (len + 1) N t = (N &&& 255) :: decChunk len (N >>> 8) t := rfl
@@ -84,18 +79,11 @@ theorem decChunk_mem : ∀ (len N : Nat) (t : List Nat) (x : Nat), x ∈ decChun
       · exact Or.inl ⟨i + 1, by omega, (chAt_succ N i).symm⟩
       · exact Or.inr h
 
-theorem decChunkC_eq : ∀ (len N : Nat) (t : List Nat),
-    decChunkC len N (t.map Char.ofNat) = (decChunk len N t).map Char.ofNat
-  | 0, _, _ => rfl
-  | len + 1, N, t => by
-    rw [decChunk_succ, List.map_cons, ← decChunkC_eq len (N >>> 8) t]
-    rfl
-
 theorem charsOf_eq : ∀ L : List (Nat × Nat), charsOf L = (bytesOf L).map Char.ofNat
   | [] => rfl
   | (N, len) :: L => by
     change decChunkC len N (charsOf L) = (decChunk len N (bytesOf L)).map Char.ofNat
-    rw [charsOf_eq L, decChunkC_eq]
+    rw [charsOf_eq L, YModel.decChunkC_eq]
 
 theorem bytesOf_cons (N len : Nat) (L : List (Nat × Nat)) :
     bytesOf ((N, len) :: L) = decChunk len N (bytesOf L) := rfl
@@ -104,7 +92,7 @@ theorem ascC_spec : ∀ (N len : Nat), ascC N len = true → ∀ i < len, chAt N
   | _, 0, _, _, h => absurd h (Nat.not_lt_zero _)
   | N, len + 1, h, i, hi => by
     change andB (Nat.blt (chAt N len) 128) (ascC N len) = true at h
-    rw [andB_eq_true, Nat.blt_eq] at h
+    rw [Pkt.pkt_andB_eq_true, Nat.blt_eq] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact ascC_spec N len h.2 i hi
     · exact h.1
@@ -113,7 +101,7 @@ theorem bytesOf_lt : ∀ L : List (Nat × Nat), asciiOK L = true → ∀ x ∈ b
   | [], _, _, h => absurd h List.not_mem_nil
   | (N, len) :: L, h, x, hx => by
     change andB (ascC N len) (asciiOK L) = true at h
-    rw [andB_eq_true] at h
+    rw [Pkt.pkt_andB_eq_true] at h
     rw [bytesOf_cons] at hx
     rcases decChunk_mem len N _ x hx with ⟨i, hi, rfl⟩ | hx
     · exact ascC_spec N len h.1 i hi
@@ -134,7 +122,8 @@ theorem utf8_ascii : ∀ l : List Nat, (∀ x ∈ l, x < 128) →
 theorem toUTF8_ascii (l : List Nat) (h : ∀ x ∈ l, x < 128) :
     (String.ofList (l.map Char.ofNat)).toUTF8.data.toList = l.map UInt8.ofNat := by
   rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode,
-    List.toList_data_toByteArray, utf8_ascii l h]
+    ]
+  exact utf8_ascii l h
 
 theorem get!_eq (b : ByteArray) (i : Nat) : b.get! i = b.data.toList[i]! := by
   rcases b with ⟨xs⟩
@@ -249,10 +238,6 @@ theorem b64Val_lt (c : UInt8) : b64Val c < 64 := by
 
 def quad4 (a b c d : Nat) : Nat := (a <<< 18) ||| (b <<< 12) ||| (c <<< 6) ||| d
 
-theorem testBit_lt64 {c : Nat} (hc : c < 64) {n : Nat} (hn : 6 ≤ n) : c.testBit n = false := by
-  have h : 2 ^ 6 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) hn
-  exact Nat.testBit_lt_two_pow (by omega)
-
 theorem quad4_hi {a b c d c' d' : Nat} (hc : c < 64) (hd : d < 64) (hc' : c' < 64) (hd' : d' < 64)
     (i : Nat) : (quad4 a b c d).testBit (16 + i) = (quad4 a b c' d').testBit (16 + i) := by
   simp only [quad4, Nat.testBit_or, Nat.testBit_shiftLeft]
@@ -306,15 +291,6 @@ theorem testBit_tripleOf (v x : Nat) : (tripleOf v).testBit x =
   have f6 : ¬ x < 8 := by omega
   simp [h2, f4, f5, f6]
 
-theorem forceB_eq (v : Nat) (k : Nat → Nat) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
-theorem segDec_succ (N q : Nat) :
-    segDec N (q + 1) = segDec N q ||| (tripleOf (quadV N q) <<< (24 * q)) := by
-  change forceB (segDec N q) (fun a => a ||| (tripleOf (quadV N q) <<< (24 * q))) = _
-  rw [forceB_eq]
-
 theorem testBit_segDec (N : Nat) : ∀ q x : Nat, (segDec N q).testBit x =
     (decide (x < 24 * q) && (tripleOf (quadV N (x / 24))).testBit (x % 24))
   | 0, x => by
@@ -351,11 +327,8 @@ theorem testBit_lastByte (r i : Nat) :
   change ((r >>> 4408) &&& (2 ^ 8 - 1)).testBit i = _
   rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
 
-theorem testBit_mask (n i : Nat) : ((1 <<< n) - 1).testBit i = decide (i < n) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-
 theorem testBit_low551 (i : Nat) : low551.testBit i = decide (i < 4408) :=
-  testBit_mask 4408 i
+  full_testBit 4408 i
 
 theorem testBit_segWant_hi (R : Nat → Nat) (j c i : Nat) (hc : 1 ≤ c) (hi : i < 8) :
     (segWant R j).testBit (8 * c + i) =
@@ -414,7 +387,7 @@ theorem rangeOK_spec (R : Nat → Nat) : ∀ (L : List (Nat × Nat)) (j c : Nat)
       have := Nat.eq_of_beq_eq_true hc
       omega
     | false => ?_
-    rw [hc, andB_eq_true] at h
+    rw [hc, Pkt.pkt_andB_eq_true] at h
     cases i with
     | zero => exact ⟨p, rfl, h.1⟩
     | succ i =>
@@ -483,7 +456,7 @@ theorem b64Decode_rows {CH : List (Nat × Nat)} {R : Nat → Nat}
   have h20 : len0 = 20 := by
     rw [getP_eq] at hh
     change andB (Nat.beq len0 20) _ = true at hh
-    exact Nat.eq_of_beq_eq_true (andB_eq_true.1 hh).1
+    exact Nat.eq_of_beq_eq_true (Pkt.pkt_andB_eq_true.1 hh).1
   have hseg : ∀ j p, j < 4370 → L[j]? = some p → p.2 = 736 ∧ segDec p.1 184 = segWant R j := by
     intro j p hj hp
     have hs : j / 64 < 69 := by omega
@@ -494,7 +467,7 @@ theorem b64Decode_rows {CH : List (Nat × Nat)} {R : Nat → Nat}
     rw [dropP_eq, List.getElem?_drop, e1, List.getElem?_cons_succ, hp, Option.some.injEq] at hq
     rw [e2, ← hq] at hok
     change andB (Nat.beq p.2 736) (Nat.beq (segDec p.1 184) (segWant R j)) = true at hok
-    rw [andB_eq_true] at hok
+    rw [Pkt.pkt_andB_eq_true] at hok
     exact ⟨Nat.eq_of_beq_eq_true hok.1, Nat.eq_of_beq_eq_true hok.2⟩
   have hpre : ∀ j, j ≤ 4370 → ∀ j' q, j' < j → L[j']? = some q → q.2 = 736 :=
     fun j hj j' q hj' hq => (hseg j' q (by omega) hq).1
@@ -502,7 +475,7 @@ theorem b64Decode_rows {CH : List (Nat × Nat)} {R : Nat → Nat}
   rw [getP_eq, List.getElem?_cons_succ, hpl] at hl
   change andB (Nat.beq pl.2 2)
     (Nat.beq (segDec pl.1 1 &&& 255) (lastByte (R 4369))) = true at hl
-  rw [andB_eq_true] at hl
+  rw [Pkt.pkt_andB_eq_true] at hl
   have hpl2 : pl.2 = 2 := Nat.eq_of_beq_eq_true hl.1
   have hpl1 : segDec pl.1 1 &&& 255 = lastByte (R 4369) := Nat.eq_of_beq_eq_true hl.2
   generalize hBdef : bytesOf ((N0, len0) :: L) = B

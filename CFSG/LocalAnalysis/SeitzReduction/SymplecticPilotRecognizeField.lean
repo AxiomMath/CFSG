@@ -5,6 +5,8 @@ public import CFSG.LieType.CurtisTits.Symplectic
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RankOne
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwistSp4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -196,7 +198,7 @@ theorem exists_injective_fieldRow_of_agree (hK : 4 ≤ Nat.card K) (hn : 5 ≤ n
       rw [map_one]
       exact congrArg Subtype.val h
     exact hinjφ J h1
-  obtain ⟨g, hg1, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg1, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   have hadm : StatedLieAdmissible .PSp n 2 g :=
     ⟨Nat.prime_two, hg1, by omega, fun h => by
       have := congrArg Prod.fst h
@@ -208,7 +210,7 @@ theorem exists_injective_fieldRow_of_agree (hK : 4 ≤ Nat.card K) (hn : 5 ≤ n
   obtain ⟨ψ₀, hψ₀, -, hker, -⟩ := hrec G₀ φ' hcomp' hgen' hnt
   have hinj₀ : Function.Injective ψ₀ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n).le
   set ψ : StatedSp n F →* G := G₀.subtype.comp ψ₀ with hψdef
   have hψφ : ∀ J (x : (rootDatum n F).leviAmalgam J), ψ x = φ J x :=
     fun J x => congrArg Subtype.val (hψ₀ J x)

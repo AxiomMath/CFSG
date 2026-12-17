@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiPartitionBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRTwoBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,13 +55,13 @@ theorem disj : T₁ ⊓ zpowers t = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxT, hxt⟩ := mem_inf.mp hx
-  rcases mem_zpowers_involution_eq_one_or_eq h.t_sq hxt with rfl | rfl
+  rcases mem_zpowers_of_sq h.t_sq hxt with rfl | rfl
   · exact one_mem _
   · exact absurd hxT h.t_not_mem
 
 theorem T₁_le_R₁ : T₁ ≤ R₁ := le_sup_left.trans h.le_R₁
 
-theorem t_mem_R₁ : t ∈ R₁ := h.le_R₁ (mem_sup_right (mem_zpowers t))
+theorem t_mem_R₁ : t ∈ R₁ := h.le_R₁ (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem szA₁_le_R₁ : szA₁ T₁ ≤ R₁ := (szA₁_le T₁).trans h.T₁_le_R₁
 
@@ -101,7 +102,7 @@ theorem sq_mem_szA₁ {r : G} (hr : r ∈ R₁) : r ^ 2 ∈ szA₁ T₁ := by
   have hy₁z : Commute y₁ z :=
     commute_of_mem_zpowers hz (mem_centralizer_iff.mp h.t_comm y₁ hy₁)
   have hz2 : z ^ 2 = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq h.t_sq hz with rfl | rfl
+    rcases mem_zpowers_of_sq h.t_sq hz with rfl | rfl
     · exact one_pow 2
     · exact h.t_sq
   have htA : t ∈ szA₁ T₁ := by

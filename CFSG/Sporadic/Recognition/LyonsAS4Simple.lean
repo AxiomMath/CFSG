@@ -97,30 +97,6 @@ theorem isCover8_of_isDoubleCoverOfAlt {K : Type} [Group K] (h : IsDoubleCoverOf
       simp only [MulEquiv.apply_symm_apply] at this
       simpa [ρ] using congrArg Subtype.val this
 
-private theorem normal_le_center_or_eq_top {K : Type*} [Group K] (hq : IsQuasisimple K)
-    (M : Subgroup K) [M.Normal] : M ≤ Subgroup.center K ∨ M = ⊤ := by
-  obtain ⟨hperf, hs, -⟩ := hq
-  have hnorm : (M.map (QuotientGroup.mk' (Subgroup.center K))).Normal :=
-    Subgroup.Normal.map ‹M.Normal› (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have := hnorm
-  rcases hs.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center K))) with h | h
-  · left
-    intro m hm
-    have h1 : QuotientGroup.mk' (Subgroup.center K) m ∈
-        M.map (QuotientGroup.mk' (Subgroup.center K)) := Subgroup.mem_map_of_mem _ hm
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff m).mp h1
-  · right
-    have hsup : M ⊔ Subgroup.center K = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center K)) M
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator K ≤ M :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (N := M)
-        (H := Subgroup.center K) hsup
-    rw [Group.isPerfect_def.mp hperf] at hle
-    exact top_le_iff.mp hle
-
 private theorem conj_eq_inv_of_fixedPointFree {X : Type*} [Group X] (N : Subgroup X) [N.Normal]
     [Finite N] {c : X} (hcc : c * c = 1) (hfix : ∀ n ∈ N, c * n * c⁻¹ = n → n = 1) {n : X}
     (hn : n ∈ N) : c * n * c⁻¹ = n⁻¹ := by
@@ -205,7 +181,7 @@ private theorem normal_eq_bot_or_top_of_cover8 {X : Type} [Group X] [Finite X] {
     rw [hC]
     exact normalizer_le_centralizer ht (by rw [← hC]; exact hTC) htT hZ
   have := hN
-  rcases normal_le_center_or_eq_top hcov.1 (N.subgroupOf C) with hle | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hcov.1 (N.subgroupOf C) with hle | htop
   · left
     have hNC : ∀ n ∈ N, n ∈ C → n = 1 ∨ n = t := fun n hnN hnC =>
       (hcen ⟨n, hnC⟩).1 (hle (mem_subgroupOf.2 hnN))

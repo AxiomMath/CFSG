@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CA7
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CA6
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,7 +24,7 @@ private theorem subQ_eq_one_of_mem_oddCore (h : Hyp52 X) (y : X) {o : X}
   set O : Subgroup X := (pPrimeCore 2 ↥L).map L.subtype with hO
   have hOH : O ≤ h.secSub y := (map_subtype_le _).trans (h.secL0_le_secSub y)
   have hHN : h.secSub y ≤ normalizer (O : Set X) := fun g hg =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L)
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L)
       ((h.secSub_le_G0 y).trans (Seven.secG0_le_normalizer_Lay h y) hg)
   have hn : (O.subgroupOf (h.secSub y)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hOH).mpr hHN

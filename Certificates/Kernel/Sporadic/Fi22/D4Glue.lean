@@ -17,16 +17,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Census.SoundProof
 public import CFSG.Certificates.Kernel.Census.ToMainExc
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -42,15 +34,18 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridgeBase
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Monster.B.Fischer.Fi22Centralizer
 public import CFSG.Monster.Code.Weights
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -73,7 +68,7 @@ theorem parts : ltL ordList 4096 = true ∧ bijK (packL ordList) (Fi22D4T 0) = t
     faithK (packL ordList) (Fi22Pin.pin 0) (Fi22Pin.pin 1) = true := by
   have h := ok
   unfold d4K at h
-  simp only [Fi22C9554.strictB_eq, Bool.and_eq_true, and_assoc] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, and_assoc] at h
   exact h
 
 theorem ordList_length : ordList.length = 360 := rfl
@@ -169,9 +164,9 @@ theorem res_of {T R : Nat}
     (hσ : ∀ (k : Fin 360) (p : Fin 3510), (p : ℕ) = ordList[(k : ℕ)]! →
       ((g p : Fin 3510) : ℕ) = ordList[((σ k : Fin 360) : ℕ)]!) : σ ∈ autT := by
   refine mem_autT_of_sift (t := unpack 360 9 R) ?_ (siftR_sound KernelO8.bindsAQ
-    (KernelO8.perm_of_head KernelO8.AQ.head) KernelO8.AQ.hl hs)
+    (CFSG.KC.O8.perm_head KernelO8.AQ.head) KernelO8.AQ.hl hs)
   intro k
-  rw [CFSG.KC.Misc.PairCount.unpack_get k.2]
+  rw [SporSch.unpack_getT k.2]
   change f9 R k = (σ k : ℕ)
   have hk : (k : ℕ) < ordList.length := by rw [ordList_length]; exact k.2
   have hσk : ((σ k : Fin 360) : ℕ) < ordList.length := by rw [ordList_length]; exact (σ k).2

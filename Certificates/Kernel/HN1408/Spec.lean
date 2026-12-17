@@ -5,6 +5,8 @@ public import Certificates.Kernel.HN1408.Glue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.BlockCheck
 import CFSG.Certificates.Kernel.J2CoverSound
 import CFSG.Certificates.Kernel.J2ModelsSound
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -15,9 +17,9 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 theorem pc_assoc {p q r : Nat} (hp : Cn p) (hq : Cn q) (hr : Cn r) :
     pc (pc p q) r = pc p (pc q r) :=
-  CFSG.KC.J2Cover.pcomp_assoc hp hq hr
+  KC.J2Cover.Snd.pcomp_assoc' hp hq hr
 
-theorem pc_idL {p : Nat} (hp : Cn p) : pc idK p = p := CFSG.KC.J2Models.pcomp_idL hp
+theorem pc_idL {p : Nat} (hp : Cn p) : pc idK p = p := MulH.pidn_pcomp_canon hp
 
 theorem pc_idR {p : Nat} (hp : Cn p) : pc p idK = p := CFSG.KC.J2Models.pcomp_idR hp
 

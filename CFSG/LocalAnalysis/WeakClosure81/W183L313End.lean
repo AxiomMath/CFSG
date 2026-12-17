@@ -72,7 +72,7 @@ theorem w183l313_comm_of_mem_V_mul {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h 
   have hN : NOf M V g = V ⊓ conjSubgroup V g := NOf_eq M V g hVM
   have hVcT : V ≤ F11.CTilde M V₀ V := by
     intro x hx
-    rw [FourteenTwo.mem_cTilde_iff_comm]
+    rw [UniquenessCase.PartTwo.c23ne_mem_cTilde_iff]
     refine ⟨hVM hx, h.le_normalizer₀ (hVM hx), fun u hu => ?_⟩
     have hcomm : x * u = u * x := IsElemAbelian.comm h.elemAbelian hx hu
     have hxu : x * u * x⁻¹ * u⁻¹ = 1 := by rw [hcomm]; group
@@ -100,7 +100,7 @@ theorem w183l313_comm_of_mem_V_mul {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h 
     have h : d * r * d⁻¹ * r⁻¹ = d * (r * d⁻¹ * r⁻¹) := by group
     rw [h]
     exact (NOf M V g).mul_mem hd hrd
-  have hrdV₀ : r * d * r⁻¹ * d⁻¹ ∈ V₀ := (FourteenTwo.mem_cTilde_iff_comm.1 hrC).2.2 d hdV
+  have hrdV₀ : r * d * r⁻¹ * d⁻¹ ∈ V₀ := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hrC).2.2 d hdV
   have hdrV₀ : ⁅d, r⁆ ∈ V₀ := by
     rw [commutatorElement_def]
     have h : d * r * d⁻¹ * r⁻¹ = (r * d * r⁻¹ * d⁻¹)⁻¹ := by group

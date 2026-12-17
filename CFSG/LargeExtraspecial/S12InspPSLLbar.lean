@@ -5,6 +5,11 @@ public import CFSG.LargeExtraspecial.OutSix
 public import CFSG.LargeExtraspecial.S12InspPSLPair
 public import CFSG.LargeExtraspecial.S4Weak
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,7 +99,7 @@ theorem relIndex_le_two (hS : S.S12Standing g t) (hn : 3 ≤ S.width) :
     rw [Nat.card_congr (equivalence e').toEquiv]
     exact S14.card_outer_psl_two_dvd hn
   have h1 := card_Mbar_dvd_card_Xbar12_mul_card_outer hS
-  have h2 := s12_card_mul_relIndex_of_le (Xbar12_le_Mbar (S := S) (g := g))
+  have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (Xbar12_le_Mbar (S := S) (g := g))
   have hpos : 0 < Nat.card (S.Xbar12 g) := Nat.card_pos
   rw [← h2] at h1
   have h3 : (S.Xbar12 g).relIndex S.Mbar ∣ Nat.card (Outer (S.Xbar12 g)) :=
@@ -167,7 +172,7 @@ theorem mem_Xbar12_of_apply_mem (hS : S.S12Standing g t) (hn : 3 ≤ S.width)
     Subgroup.relIndex_mul_relIndex _ _ _ hXK hKM
   have hr0 : (S.Xbar12 g).relIndex S.Mbar ≠ 0 := by
     intro h
-    have h2 := s12_card_mul_relIndex_of_le (Xbar12_le_Mbar (S := S) (g := g))
+    have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (Xbar12_le_Mbar (S := S) (g := g))
     rw [h, mul_zero] at h2
     exact (Nat.card_pos (α := S.Mbar)).ne' h2.symm
   rw [← hmul] at hr0 hidx
@@ -197,13 +202,13 @@ theorem exists_move {H : Submodule (ZMod 2) S.Qt} (hHW : H ≤ P.W) {c : S.Qt} (
       have : h₂ = h₁ + h₁ := by
         calc h₂ = (h₂ - h₁) + h₁ := (sub_add_cancel h₂ h₁).symm
           _ = h₁ + h₁ := by rw [← h]
-      rw [this, self_add_self]
+      rw [this, f2_add_self]
       exact zero_mem _
     · apply hh₂c
       have : h₂ = c := by
         have e : h₁ + h₁ = c + (h₂ - h₁) + h₁ := by rw [← h]
-        rw [self_add_self, add_assoc, sub_add_cancel] at e
-        calc h₂ = c + h₂ + c := by rw [add_comm c h₂, add_assoc, self_add_self, add_zero]
+        rw [f2_add_self, add_assoc, sub_add_cancel] at e
+        calc h₂ = c + h₂ + c := by rw [add_comm c h₂, add_assoc, f2_add_self, add_zero]
           _ = c := by rw [← e, zero_add]
       rw [this]
       exact mem_span_singleton_self c

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ReduceDiag
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG CFSG.LocalCores
 open scoped commutatorElement
 
 variable {M : Type} [Group M]
-
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S] {a b : S}
-    (hab : a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    apply hab
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem ker_diagHom_le_center {K : Subgroup M} {t : M}
     (hc : ∀ a ∈ K, ∀ b ∈ cj t K, a * b = b * a) :
@@ -60,7 +52,7 @@ theorem mem_center_diag {K Y : Subgroup M} {t : M} (hKq : IsQuasisimple K)
   have hkc : (⟨k, hk⟩ : ↥K) ∈ Subgroup.center ↥K := by
     obtain ⟨-, hs, a, b, hab⟩ := hKq
     have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hs
-    have hcen : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_eq_bot_of_simple hab
+    have hcen : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_eq_bot_of_ne hab
     have hmem : (QuotientGroup.mk ⟨k, hk⟩ : ↥K ⧸ Subgroup.center ↥K) ∈
         Subgroup.center (↥K ⧸ Subgroup.center ↥K) := by
       rw [Subgroup.mem_center_iff]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaE7Tw
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaE7
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -10,14 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.E2
 open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.TBLit CFSG.ComponentClassification.CatLeafProof
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem not_three_dvd_three_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : ¬ 3 ∣ 3 ^ f - 1 := by
-  intro h
-  have h3 : 3 ∣ 3 ^ f := dvd_pow_self 3 (by omega)
-  have hpos : 1 ≤ 3 ^ f := Nat.one_le_pow _ _ (by norm_num)
-  have h1 : 3 ∣ 3 ^ f - (3 ^ f - 1) := Nat.dvd_sub h3 h
-  rw [Nat.sub_sub_self hpos] at h1
-  norm_num at h1
 
 theorem eq_one_of_pow_eq_one_of_pow_three {G : Type*} [Group G] {y : G} {k : ℕ} (hk : ¬ 3 ∣ k)
     (h1 : y ^ k = 1) (h3 : y ^ 3 = 1) : y = 1 := by

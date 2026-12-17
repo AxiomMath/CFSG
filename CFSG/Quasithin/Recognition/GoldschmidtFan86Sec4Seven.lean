@@ -124,7 +124,7 @@ theorem fan47 (T : Track Γ G) (F : FanTree Γ G) (h40 : Fan40 F) (hPi : TrackIn
         · rw [Set.ncard_eq_three.2 ⟨T.line.vert a₀, T.line.vert (a₀ + 2), h • T.line.vert a₀,
             T.line.nb a₀, hcon.1.symm, hcon.2.symm, rfl⟩, ← Nat.card_coe_set_eq]
           exact hβ3.le
-      refine fan41_nt F hab hLam' ?_
+      refine FanTree.lamSet_not_trans F hab hLam' ?_
       intro u w hu hw
       have key : ∀ x, Γ.Adj (T.line.vert (a₀ + 1)) x → ∃ l ∈ L ⊓ MulAction.stabilizer G
           (T.line.vert (a₀ + 1)), l • T.line.vert a₀ = x := by

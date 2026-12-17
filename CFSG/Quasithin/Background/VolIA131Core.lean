@@ -9,6 +9,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLem
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 public import CFSG.Foundations.SteinbergCAGeneratedCoreNodes
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -26,13 +30,6 @@ open scoped Pointwise MatrixGroups
 section Basic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem odd_card_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G}
-    (hK : IsPGroup p K) : Odd (Nat.card K) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := p)).mp hK
-  rw [hk]
-  exact (hp.odd_of_ne_two hp2).pow
 
 omit [Finite G] in
 theorem orderOf_ne_two_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G}
@@ -73,12 +70,6 @@ theorem exists_pow_involution (H : Subgroup G) [H.Normal] (hH : Odd (Nat.card H)
   refine ⟨m, ?_, ?_⟩
   · rw [orderOf_pow_of_dvd hm0 ⟨2, by rw [hm, mul_comm]⟩, hm, Nat.mul_div_cancel _ (by omega)]
   · rw [QuotientGroup.mk_pow, ← pow_mod_orderOf, hg, Nat.odd_iff.mp hodd, pow_one]
-
-theorem exists_involution_lift (H : Subgroup G) [H.Normal] (hH : Odd (Nat.card H))
-    {tb : G ⧸ H} (htb : orderOf tb = 2) : ∃ t : G, orderOf t = 2 ∧ (t : G ⧸ H) = tb := by
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective tb
-  obtain ⟨m, hm, hmg⟩ := exists_pow_involution H hH htb
-  exact ⟨g ^ m, hm, hmg⟩
 
 theorem exists_centralizer_lift (H : Subgroup G) [hHn : H.Normal] (hH : Odd (Nat.card H)) {t : G}
     (ht : orderOf t = 2) {xb : G ⧸ H} (hxb : xb * (t : G ⧸ H) = (t : G ⧸ H) * xb) :
@@ -140,8 +131,8 @@ theorem isCyclic_inf_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     hPb2.comap_of_ker_isPGroup π (by rw [hπ, QuotientGroup.ker_mk']; exact hH)
   have hPbn : Pb.Normal := CFSG.pCore_normal
   have hPn : P.Normal := hPbn.comap π
-  have hHodd : Odd (Nat.card H) := odd_card_of_isPGroup hp hp2 hH
-  obtain ⟨t, ht, htb'⟩ := exists_involution_lift H hHodd htb
+  have hHodd : Odd (Nat.card H) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hH
+  obtain ⟨t, ht, htb'⟩ := exists_orderOf_eq_two_mk_eq H hHodd htb
   have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
   set C := P ⊓ Subgroup.centralizer ({t} : Set G) with hCdef
   have hCmap : Pb ⊓ Subgroup.centralizer ({tb} : Set (G ⧸ H)) ≤ C.map π := by
@@ -194,7 +185,7 @@ theorem isCyclic_inf_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     calc t * y = t * y * t⁻¹ * t := by group
       _ = y * t := by rw [h2]
   set Z := P ⊓ Subgroup.centralizer (C : Set G) with hZdef
-  have hZodd : Odd (Nat.card Z) := odd_card_of_isPGroup hp hp2 (hP.to_le inf_le_left)
+  have hZodd : Odd (Nat.card Z) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 (hP.to_le inf_le_left)
   have htC : ∀ c ∈ C, t * c * t⁻¹ = c := fun c hc => by
     rw [(Subgroup.mem_centralizer_singleton_iff.mp hc.2).symm, mul_inv_cancel_right]
   have hZt : ∀ z ∈ Z, t * z * t⁻¹ ∈ Z := by
@@ -231,7 +222,7 @@ theorem isCyclic_inf_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (Subgroup.mem_centralizer_iff.mp hyZ.2 e (hEC he))
   obtain ⟨hF, hFcard⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers hEel hyp hEy hyE
   have h3 : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) :=
-    CFSG.Quasithin.le_pRank hp le_top hF (by rw [hFcard, hEcard]; ring)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp le_top hF (by rw [hFcard, hEcard]; ring)
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at hr
   omega
 
@@ -275,10 +266,6 @@ theorem mem_of_mem_sup_of_odd {Pb A : Subgroup Q} [hPbn : Pb.Normal] (hA : ∀ a
   exact (Subgroup.zpowers_le.mpr hsq) (CFSG.Quasithin.A4.mem_zpowers_pow_of_coprime hcop)
 
 omit [Finite Q] in
-theorem isElemAbelian_zpowers {p : ℕ} {x : Q} (hx : x ^ p = 1) :
-    CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
-omit [Finite Q] in
 theorem card_le_of_isCyclic {p : ℕ} (hp : 0 < p) {C : Subgroup Q} [IsCyclic ↥C]
     (hC : ∀ x ∈ C, x ^ p = 1) : Nat.card C ≤ p := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥C)
@@ -305,7 +292,7 @@ theorem pRank_two_le_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨A, -, hA, hAcard⟩ :=
     CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank (k := 3) (by omega)
       (H := (⊤ : Subgroup Q)) (p := 2)
-  have hPbodd : Odd (Nat.card Pb) := odd_card_of_isPGroup hp hp2 hPb2
+  have hPbodd : Odd (Nat.card Pb) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPb2
   have hAN : A ≤ Subgroup.normalizer (Pb : Set Q) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top
@@ -345,7 +332,7 @@ theorem pRank_two_le_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hdisj : Disjoint (Hs 1) (Hs 2) :=
     hD.independent.pairwiseDisjoint (by decide : (1 : Fin 3) ≠ 2)
   have hE1 : CFSG.Open.IsElemAbelian p (Subgroup.zpowers r1) :=
-    isElemAbelian_zpowers (by rw [← hp1]; exact pow_orderOf_eq_one r1)
+    isElemAbelian_zpowers_of_pow_eq_one (by rw [← hp1]; exact pow_orderOf_eq_one r1)
   have hr2E : r2 ∉ Subgroup.zpowers r1 := by
     intro h
     have h1 : r2 ∈ Hs 1 := (Subgroup.zpowers_le.mpr hr1H) h
@@ -374,48 +361,6 @@ end Two
 section GLTwo
 
 variable {F : Type*} [Field F]
-
-theorem det_eq_neg_one {x : GL (Fin 2) F} (hx : x * x = 1) (hx1 : x ≠ 1) (hxm : x ≠ -1) :
-    (x : Matrix (Fin 2) (Fin 2) F).det = -1 := by
-  set M : Matrix (Fin 2) (Fin 2) F := x.val with hM
-  have hMM : M * M = 1 := by
-    have := congrArg (fun u : GL (Fin 2) F => (u : Matrix (Fin 2) (Fin 2) F)) hx
-    simpa [hM] using this
-  have h00 := congrFun (congrFun hMM 0) 0
-  have h01 := congrFun (congrFun hMM 0) 1
-  have h10 := congrFun (congrFun hMM 1) 0
-  have h11 := congrFun (congrFun hMM 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-    Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0)] at h00 h01 h10 h11
-  rw [Matrix.det_fin_two]
-  by_cases htr : M 0 0 + M 1 1 = 0
-  · have hd : M 1 1 = - M 0 0 := by linear_combination htr
-    rw [hd]
-    linear_combination -h00
-  · exfalso
-    have hb : M 0 1 = 0 := by
-      have : M 0 1 * (M 0 0 + M 1 1) = 0 := by linear_combination h01
-      exact (mul_eq_zero.mp this).resolve_right htr
-    have hc : M 1 0 = 0 := by
-      have : M 1 0 * (M 0 0 + M 1 1) = 0 := by linear_combination h10
-      exact (mul_eq_zero.mp this).resolve_right htr
-    have ha2 : M 0 0 * M 0 0 = 1 := by rw [hb] at h00; linear_combination h00
-    have hd2 : M 1 1 * M 1 1 = 1 := by rw [hc] at h11; linear_combination h11
-    have had : M 0 0 = M 1 1 := by
-      have : (M 0 0 - M 1 1) * (M 0 0 + M 1 1) = 0 := by linear_combination ha2 - hd2
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right htr)
-    have hMeq : ∀ c : F, M 0 0 = c → M = c • (1 : Matrix (Fin 2) (Fin 2) F) := by
-      intro c hc'
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, ← had, hc']
-    rcases mul_self_eq_one_iff.mp ha2 with h1 | h1
-    · apply hx1
-      apply Units.ext
-      rw [← hM, hMeq 1 h1, one_smul, Units.val_one]
-    · apply hxm
-      apply Units.ext
-      rw [← hM, hMeq (-1) h1, neg_one_smul, Units.val_neg, Units.val_one]
 
 theorem neg_one_of_commuting {x y : GL (Fin 2) F} (hF : (2 : F) ≠ 0) (hx : x * x = 1)
     (hy : y * y = 1) (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy1 : x * y ≠ 1) :
@@ -457,7 +402,7 @@ theorem exists_central_mod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : CFSG.p
     hPb2.comap_of_ker_isPGroup π (by rw [hπ, QuotientGroup.ker_mk']; exact hH)
   have hPbn : Pb.Normal := CFSG.pCore_normal
   have hPn : P.Normal := hPbn.comap π
-  have hHodd : Odd (Nat.card H) := odd_card_of_isPGroup hp hp2 hH
+  have hHodd : Odd (Nat.card H) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hH
   have hCP : ∀ g : G, (∀ x ∈ P, x * g = g * x) → g ∈ P := by
     intro g hg
     show π g ∈ Pb
@@ -504,7 +449,7 @@ theorem exists_central_mod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : CFSG.p
     exact fun g hg => hmap ⟨g, hg, rfl⟩
   have hnotP : ∀ g : G, orderOf g = 2 → ψ g ≠ 1 := fun g hg h1 =>
     orderOf_ne_two_of_isPGroup hp hp2 hP (hkerP g h1) hg
-  obtain ⟨a, ha, rfl⟩ := exists_involution_lift H hHodd hab
+  obtain ⟨a, ha, rfl⟩ := exists_orderOf_eq_two_mk_eq H hHodd hab
   obtain ⟨b₀, hb₀, rfl⟩ := exists_centralizer_lift H hHodd ha (xb := bb) hcab.symm
   obtain ⟨m, hbm, hbmb⟩ := exists_pow_involution H hHodd hbb
   set b := b₀ ^ m with hbdef

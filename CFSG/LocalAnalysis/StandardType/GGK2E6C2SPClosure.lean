@@ -2,15 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGK2E6C2SPFromMonomial
 public import CFSG.LocalAnalysis.StandardType.GGResExactTwoOrthSmall
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType
 
 open Module CFSG.StandardType.HdRo7C
-
-private lemma c2sp_sq_pm (x : ZMod 3) (h : x = 1 ∨ x = -1) : x * x = 1 := by
-  rcases h with h | h <;> rw [h] <;> decide
 
 @[expose] noncomputable def c2spSubgroup {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
     (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) : Subgroup (V ≃ₗ[ZMod 3] V) where

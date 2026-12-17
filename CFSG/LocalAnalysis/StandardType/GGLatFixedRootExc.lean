@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLatFixedRoot
 import CFSG.LocalAnalysis.StandardType.GGLatPermExc
+import CFSG.Shared.LocalAnalysis.StandardType.GGLatDefs
 
 public section
 
@@ -23,23 +24,9 @@ section FixedRoot
           IsSingleComp S (latPhi (ggU (absTag τ) 6 f).D.roots p g) O →
           ∃ γ ∈ O, γ ∈ (ggU (absTag τ) 6 f).D.roots ∧ latPerm π γ = γ
 
-private lemma latChar_add {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α β : Fin N → ℤ) :
-    latChar p f (α + β) = latChar p f α + latChar p f β := by
-  simp only [latChar, Pi.add_apply, Int.cast_add, add_mul, Finset.sum_add_distrib]
-
-private lemma latChar_neg {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α : Fin N → ℤ) :
-    latChar p f (-α) = -latChar p f α := by
-  simp only [latChar, Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib]
-
 private lemma latChar_sub {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α β : Fin N → ℤ) :
     latChar p f (α - β) = latChar p f α - latChar p f β := by
   rw [sub_eq_add_neg, latChar_add, latChar_neg, sub_eq_add_neg]
-
-private lemma latChar_smul {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (c : ℤ) (α : Fin N → ℤ) :
-    latChar p f (c • α) = (c : ZMod p) * latChar p f α := by
-  simp only [latChar, Pi.smul_apply, smul_eq_mul, Int.cast_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
 
 private lemma latPerm_latChar {N : ℕ} (p : ℕ) (g : Fin N → ZMod p) (π : Equiv.Perm (Fin N))
     (hg : ∀ i, g (π i) = g i) (α : Fin N → ℤ) :
@@ -60,17 +47,6 @@ private lemma latPerm_mem_latPhi {N : ℕ} {R : Set (Fin N → ℤ)} (p : ℕ) (
     (hroots : ∀ β ∈ R, latPerm π β ∈ R) {β : Fin N → ℤ}
     (hβ : β ∈ latPhi R p g) : latPerm π β ∈ latPhi R p g :=
   ⟨hroots β hβ.1, by rw [latPerm_latChar p g π hg β, hβ.2]⟩
-
-private lemma latLinked_iff_mem {N : ℕ} {S : Matrix (Fin N) (Fin N) ℤ} {Φ : Set (Fin N → ℤ)}
-    {α β : Fin N → ℤ} (h : latLinked S Φ α β) : (α ∈ Φ ↔ β ∈ Φ) := by
-  let : IsEquiv (Fin N → ℤ) (fun x y => x ∈ Φ ↔ y ∈ Φ) :=
-    { refl := fun x => Iff.rfl
-      symm := fun _ _ h => h.symm
-      trans := fun _ _ _ h1 h2 => h1.trans h2 }
-  exact Relation.EqvGen.eqvGen_le
-    (r := fun x y : Fin N → ℤ => x ∈ Φ ∧ y ∈ Φ ∧ latGram S x y ≠ 0)
-    (r' := fun x y : Fin N → ℤ => x ∈ Φ ↔ y ∈ Φ)
-    (fun x y hxy => ⟨fun _ => hxy.2.1, fun _ => hxy.1⟩) α β h
 
 private lemma iterate_latPerm_mem {N : ℕ} {Φ : Set (Fin N → ℤ)} {π : Equiv.Perm (Fin N)}
     (hΦperm : ∀ β ∈ Φ, latPerm π β ∈ Φ) {α : Fin N → ℤ} (hα : α ∈ Φ) (k : ℕ) :
@@ -177,15 +153,6 @@ private lemma e6_refl_isRoot {α β : Fin Tag.E6.rank → ℤ}
   (mem_e6RootVec_iff_isRoot).mp
     (e6_refl_mem ((mem_e6RootVec_iff_isRoot).mpr hα) ((mem_e6RootVec_iff_isRoot).mpr hβ))
 
-private lemma latGram_smul_mat {N : ℕ} (c : ℤ) (T : Matrix (Fin N) (Fin N) ℤ)
-    (α β : Fin N → ℤ) : latGram (c • T) α β = c * latGram T α β := by
-  simp only [latGram, Matrix.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
-
 private lemma latRefl_E6_eq {f : ℕ}
     (S : Matrix (Fin (ggU .E6 6 f).D.rank) (Fin (ggU .E6 6 f).D.rank) ℤ)
     (hS : IsRootGram (ggU .E6 6 f).D S)
@@ -205,9 +172,9 @@ private lemma latRefl_E6_eq {f : ℕ}
   have hαvec : α ∈ e6RootVec := (mem_e6RootVec_iff_isRoot).mpr hIα
   have hαself : latGram A α α = 2 := e6_latGram_self hαvec
   have hgram : latGram S α β = (k : ℤ) * latGram A α β := by
-    rw [hS', latGram_smul_mat]
+    rw [hS', StepTwoToralSmall.latGram_smul]
   have hself : latGram S α α = 2 * (k : ℤ) := by
-    rw [hS', latGram_smul_mat, hαself]
+    rw [hS', StepTwoToralSmall.latGram_smul, hαself]
     ring
   have hcoef : 2 * latGram S α β / latGram S α α = latGram (Tag.cartan .E6) α β := by
     rw [hgram, hself]

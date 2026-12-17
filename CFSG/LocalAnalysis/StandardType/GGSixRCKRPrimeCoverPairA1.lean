@@ -29,6 +29,7 @@ import CFSG.CGT.PushingUpLit.BHS6.ThreeEightBT
 import CFSG.RankThree.PartOne.KF.R10Final
 import CFSG.RankThree.PartOne.KFOUT3.Cocycle
 import CFSG.RankThree.PartOne.S12.Sec138Loc
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -61,24 +62,6 @@ private theorem rootGroup_SL2_closure_vSL (F : Type) [Field F] :
   exact ⟨fun ⟨t, ht⟩ => ⟨t, Subtype.ext (by rw [coe_vSL]; exact ht.symm)⟩,
     fun ⟨t, ht⟩ => ⟨t, by rw [← ht, coe_vSL]⟩⟩
 
-private theorem center_SL2_eq_bot {F : Type*} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  refine le_antisymm ?_ bot_le
-  intro A hA
-  rw [Subgroup.mem_bot]
-  obtain ⟨r, hr2, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr2' : r ^ 2 = 1 := by simpa using hr2
-  have hr1 : r = 1 := by
-    have hsq : (r - 1) ^ 2 = 0 := by
-      have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-      calc (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-        _ = 1 - 2 * r + 1 := by rw [hr2']
-        _ = 0 := by linear_combination (1 - r) * h2
-    exact sub_eq_zero.mp (sq_eq_zero_iff.mp hsq)
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
-
 private theorem sl2_map_injective {F L : Type*} [Field F] [Field L] {ι : F →+* L}
     (hι : Function.Injective ι) :
     Function.Injective (Matrix.SpecialLinearGroup.map ι :
@@ -105,7 +88,7 @@ private theorem step_conj_pinnedX
   rw [hs1, iterHom_succ, iterHom_zero, frobGL_pinnedX] at h
   exact h
 
-private theorem map_conj_map_step
+public theorem map_conj_map_step
     {τ : Tag} {p₀ : ℕ}
     (S : LangSetup τ GGL p₀) {σ : GGL ≃+* GGL} {z : ModGL τ GGL} {γ : Fin τ.rank → ℤ}
     (hσ : Function.Surjective σ)
@@ -206,10 +189,10 @@ private theorem map_mem_rationalSpan
         rootSpan τ GGL (componentRoots (rootCharHom a) i) := by
     intro B
     rw [hΨ, CFSG.LieType.HighestRoot.rootSpan_pair_eq,
-      ← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+      ← ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     exact ⟨Matrix.SpecialLinearGroup.map ι B, rfl⟩
   have hleadj : (rootSL2 τ GGL β).range ≤ adjointGroup τ GGL := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     exact sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _)
   have hmodel : ∀ B : Matrix.SpecialLinearGroup (Fin 2) F,
       Φ B ∈ S.D.model := by
@@ -265,7 +248,7 @@ private theorem rckADEModel_PSL_two
     (g : ℕ) (hg : 2 ≤ g) :
     RCKADEModel (ggU .PSL 2 g) g := by
   exact Or.inl ⟨.PSL, 2, Or.inl rfl,
-    CFSG.RankThree.PartOne.S13K.admissible_psl_two hg, rfl⟩
+    rckRPb2_admissible_PSL hg, rfl⟩
 
 private theorem nonempty_ringEquiv_fixSubfield
     {τ : Tag} {p₀ : ℕ} {S : LangSetup τ GGL p₀} {s : ℕ}
@@ -303,7 +286,7 @@ private theorem range_eq_of_card
     exact Finite.of_injective (Subgroup.inclusion hRle) (Subgroup.inclusion_injective hRle)
   have hinj₀ : Function.Injective φ₀ := by
     rw [← MonoidHom.ker_eq_bot_iff φ₀]
-    exact le_bot_iff.1 (hφk.trans (le_of_eq (center_SL2_eq_bot (F := GaloisField 2 (h * s)))))
+    exact le_bot_iff.1 (hφk.trans (le_of_eq (ShultStronglyClosedTI.linearCover_sl_center_eq_bot (K := GaloisField 2 (h * s)))))
   have hcardR : Nat.card ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 (h * s))) := by
     rw [← hφr]
@@ -366,16 +349,6 @@ private theorem coverData_one
   have hΦr : Φ.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
     range_eq_of_card hle hinj hφr hφk
   exact ⟨κ, Φ, rfl, hΦr, hΦk, hinj⟩
-
-private theorem stable_beta
-    {τ : Tag} {p₀ : ℕ} (S : LangSetup τ GGL p₀) {σ : GGL ≃+* GGL} {z : ModGL τ GGL}
-    {β : Fin τ.rank → ℤ}
-    (hσ : Function.Surjective σ)
-    (hst : ∀ c : GGL, S.D.step (MulAut.conj z (pinnedX τ GGL β c)) =
-      MulAut.conj z (pinnedX τ GGL β (σ c))) :
-    ((rootSubgroup τ GGL β).map (MulAut.conj z).toMonoidHom).map S.D.step =
-      (rootSubgroup τ GGL β).map (MulAut.conj z).toMonoidHom :=
-  map_conj_map_step S hσ hst
 
 private theorem stable_neg_beta
     {τ : Tag} {p₀ : ℕ} (S : LangSetup τ GGL p₀) {σ : GGL ≃+* GGL} {z : ModGL τ GGL}
@@ -456,7 +429,7 @@ private theorem pairClause_beta
           (rootSubgroup τ GGL (-γ)).map (MulAut.conj z').toMonoidHom ⊓
             S.D.step.eqLocus (MonoidHom.id _) := by
   exact ⟨β, hβmem, z, hzZ,
-    stable_beta S σ.surjective hstβ, stable_neg_beta S σ.surjective hstnβ,
+    map_conj_map_step S σ.surjective hstβ, stable_neg_beta S σ.surjective hstnβ,
     imagePSL_pos (h := h) κ Φ hpinβ hstβ, imagePSL_neg (h := h) κ Φ hpinnβ hstnβ⟩
 
 private theorem pairClause_neg_beta
@@ -493,7 +466,7 @@ private theorem pairClause_neg_beta
   refine ⟨-β, hnegβmem, z, hzZ, ?_, ?_, ?_, ?_⟩
   · exact stable_neg_beta S σ.surjective hstnβ
   · rw [neg_neg]
-    exact stable_beta S σ.surjective hstβ
+    exact map_conj_map_step S σ.surjective hstβ
   · exact imagePSL_neg κ Φ hpinnβ hstnβ
   · rw [show (- -Pi.single (0 : Fin 1) (1 : ℤ) : Fin 1 → ℤ) =
       Pi.single (0 : Fin 1) (1 : ℤ) by simp]

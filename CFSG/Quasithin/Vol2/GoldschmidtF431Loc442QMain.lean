@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QFix
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QShult
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

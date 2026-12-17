@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.CharacterBasis
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,37 +76,9 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem eq_of_conj_eq {g a b : G} (h : g * a * g⁻¹ = g * b * g⁻¹) : a = b := by
-  simpa using h
-
-theorem conj_mul_eq (a b c : G) : (a * b) * c * (a * b)⁻¹ = a * (b * c * b⁻¹) * a⁻¹ := by
-  group
-
-theorem comm_of_conj_eq {g a : G} (h : g * a * g⁻¹ = a) : g * a = a * g := by
-  calc g * a = g * a * g⁻¹ * g := by group
-    _ = a * g := by rw [h]
-
-theorem conj_eq_of_comm {g a : G} (h : g * a = a * g) : g * a * g⁻¹ = a := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem orderOf_conj_eq (g c : G) : orderOf (g * c * g⁻¹) = orderOf c := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective c
-  simpa using this
-
-theorem mem_zpowers_cube_of_two_element {r : G} {k : ℕ} (hr : orderOf r = 2 ^ k) :
-    r ∈ Subgroup.zpowers (r ^ 3) := by
-  have hcop : Nat.Coprime 3 (orderOf r) := by
-    rw [hr]
-    exact Nat.Coprime.pow_right _ (by norm_num)
-  exact mem_zpowers_pow_iff.mpr hcop
-
 theorem conj_conj_eq (g r a : G) :
     (g * r * g⁻¹) * a * (g * r * g⁻¹)⁻¹ = g * (r * (g⁻¹ * a * g) * r⁻¹) * g⁻¹ := by
   group
-
-theorem sq_mod_three_of_not_dvd {k : ℕ} (hk : ¬ 3 ∣ k) : k ^ 2 % 3 = 1 := by
-  have : k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h | h <;> simp [Nat.pow_mod, h]
 
 section CommPrimary
 
@@ -409,7 +385,7 @@ theorem t_mem_normalizer_T : D.t ∈ Subgroup.normalizer (D.T : Set G) :=
 theorem mem_C_iff_conj {g : G} : g ∈ D.C ↔ g * D.x * g⁻¹ = D.x ∧ g * D.z * g⁻¹ = D.z := by
   rw [D.mem_C_iff]
   exact ⟨fun h => ⟨conj_eq_of_comm h.1, conj_eq_of_comm h.2⟩,
-    fun h => ⟨comm_of_conj_eq h.1, comm_of_conj_eq h.2⟩⟩
+    fun h => ⟨commute_of_conj_eq h.1, commute_of_conj_eq h.2⟩⟩
 
 theorem y_inv_x : D.y⁻¹ * D.x * D.y = D.x := by
   calc D.y⁻¹ * D.x * D.y = D.y⁻¹ * (D.y * D.x * D.y⁻¹) * D.y := by rw [D.y_x]
@@ -441,12 +417,12 @@ theorem conj_mem_T_ne_one {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G))
 theorem normalizer_T_fix_x {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G))
     (hgx : g * D.x * g⁻¹ = D.x) : g ∈ D.C ∨ D.y⁻¹ * g ∈ D.C := by
   rcases D.conj_mem_T_ne_one hg D.z_mem_T D.z_ne_one with h | h | h
-  · exact absurd (eq_of_conj_eq (h.trans hgx.symm)) D.z_ne
+  · exact absurd (qdd_conj_injective (h.trans hgx.symm)) D.z_ne
   · exact Or.inl (D.mem_C_iff_conj.mpr ⟨hgx, h⟩)
   · right
     refine D.mem_C_iff_conj.mpr ⟨?_, ?_⟩
-    · rw [conj_mul_eq, hgx, inv_inv, D.y_inv_x]
-    · rw [conj_mul_eq, h, inv_inv, D.y_inv_xz]
+    · rw [conj_frob_eq, hgx, inv_inv, D.y_inv_x]
+    · rw [conj_frob_eq, h, inv_inv, D.y_inv_xz]
 
 theorem normalizer_T_cases {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G)) :
     ∃ i j : ℕ, i < 3 ∧ j < 2 ∧ (D.t ^ i * D.y ^ j)⁻¹ * g ∈ D.C := by
@@ -463,7 +439,7 @@ theorem normalizer_T_cases {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G)
   · have hg' : D.t⁻¹ * g ∈ Subgroup.normalizer (D.T : Set G) :=
       Subgroup.mul_mem _ (Subgroup.inv_mem _ htN) hg
     have hx' : D.t⁻¹ * g * D.x * (D.t⁻¹ * g)⁻¹ = D.x := by
-      rw [conj_mul_eq, h, inv_inv, D.t_inv_z]
+      rw [conj_frob_eq, h, inv_inv, D.t_inv_z]
     obtain ⟨j, hj, hjC⟩ := key _ hg' hx'
     refine ⟨1, j, by norm_num, hj, ?_⟩
     have he : (D.t ^ 1 * D.y ^ j)⁻¹ * g = (D.y ^ j)⁻¹ * (D.t⁻¹ * g) := by
@@ -473,7 +449,7 @@ theorem normalizer_T_cases {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G)
   · have hg' : D.t⁻¹ * (D.t⁻¹ * g) ∈ Subgroup.normalizer (D.T : Set G) :=
       Subgroup.mul_mem _ (Subgroup.inv_mem _ htN) (Subgroup.mul_mem _ (Subgroup.inv_mem _ htN) hg)
     have hx' : D.t⁻¹ * (D.t⁻¹ * g) * D.x * (D.t⁻¹ * (D.t⁻¹ * g))⁻¹ = D.x := by
-      rw [conj_mul_eq, conj_mul_eq, h, inv_inv, D.t_inv_xz, D.t_inv_z]
+      rw [conj_frob_eq, conj_frob_eq, h, inv_inv, D.t_inv_xz, D.t_inv_z]
     obtain ⟨j, hj, hjC⟩ := key _ hg' hx'
     refine ⟨2, j, by norm_num, hj, ?_⟩
     have he : (D.t ^ 2 * D.y ^ j)⁻¹ * g = (D.y ^ j)⁻¹ * (D.t⁻¹ * (D.t⁻¹ * g)) := by
@@ -484,14 +460,14 @@ theorem normalizer_T_cases {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G)
 theorem t_cube_mem_C : D.t ^ 3 ∈ D.C := by
   have h3 : D.t ^ 3 = D.t * (D.t * D.t) := by rw [pow_succ, pow_two, mul_assoc]
   refine D.mem_C_iff_conj.mpr ⟨?_, ?_⟩
-  · rw [h3, conj_mul_eq, conj_mul_eq, D.t_x, D.t_z, D.t_xz]
-  · rw [h3, conj_mul_eq, conj_mul_eq, D.t_z, D.t_xz, D.t_x]
+  · rw [h3, conj_frob_eq, conj_frob_eq, D.t_x, D.t_z, D.t_xz]
+  · rw [h3, conj_frob_eq, conj_frob_eq, D.t_z, D.t_xz, D.t_x]
 
 theorem y_t_y_inv_t_mem_C : D.y * D.t * D.y⁻¹ * D.t ∈ D.C := by
   have he : D.y * D.t * D.y⁻¹ * D.t = D.y * (D.t * (D.y⁻¹ * D.t)) := by group
   refine D.mem_C_iff_conj.mpr ⟨?_, ?_⟩
-  · rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, D.t_x, inv_inv, D.y_inv_z, D.t_xz, D.y_x]
-  · rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, D.t_z, inv_inv, D.y_inv_xz, D.t_z, D.y_xz]
+  · rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, D.t_x, inv_inv, D.y_inv_z, D.t_xz, D.y_x]
+  · rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, D.t_z, inv_inv, D.y_inv_xz, D.t_z, D.y_xz]
 
 theorem eq_x_of_central_involution {i : G} (hi : i ∈ D.N) (hcent : ∀ g ∈ D.N, g * i = i * g)
     (hi2 : i * i = 1) (hi1 : i ≠ 1) : i = D.x := by
@@ -556,7 +532,7 @@ theorem mem_N_of_conj_mem_A {a g : G} (ha : a ∈ D.A) (ha1 : a ≠ 1) (hga : g 
     group
   have hgx := D.eq_x_of_central_involution hmem (fun n hn => hcent n hn) hinv hne
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact comm_of_conj_eq hgx
+  exact commute_of_conj_eq hgx
 
 theorem conj_eq_of_mem_A {a g : G} (ha : a ∈ D.A) (hga : g * a * g⁻¹ ∈ D.A) :
     g * a * g⁻¹ = a := by
@@ -595,7 +571,7 @@ theorem conj_mem_primaryPart {r : ℕ} [Fact r.Prime] {g c : G}
     (hg : g ∈ Subgroup.normalizer (D.T : Set G)) (hc : c ∈ D.primaryPart r) :
     g * c * g⁻¹ ∈ D.primaryPart r := by
   obtain ⟨hcC, k, hk⟩ := hc
-  exact ⟨D.conj_mem_C hg hcC, k, by rw [← hk]; exact orderOf_conj_eq g c⟩
+  exact ⟨D.conj_mem_C hg hcC, k, by rw [← hk]; exact Monster.GMS.orderOf_conj_aux g c⟩
 
 theorem mem_normalizer_primaryPart {r : ℕ} [Fact r.Prime] {g : G}
     (hg : g ∈ Subgroup.normalizer (D.T : Set G)) :
@@ -657,17 +633,17 @@ theorem two_element_fixes {r : G} (hr : r ∈ Subgroup.normalizer (D.T : Set G))
       · exact absurd hz h2
       · have hxz : r * (D.x * D.z) * r⁻¹ = D.x := by rw [hxz_eq, hx, hz, e1]
         refine D.mem_C_iff_conj.mpr ⟨?_, ?_⟩
-        · rw [h3', conj_mul_eq, conj_mul_eq, hx, hz, hxz]
-        · rw [h3', conj_mul_eq, conj_mul_eq, hz, hxz, hx]
+        · rw [h3', conj_frob_eq, conj_frob_eq, hx, hz, hxz]
+        · rw [h3', conj_frob_eq, conj_frob_eq, hz, hxz, hx]
     ·
       rcases D.conj_mem_T_ne_one hr D.z_mem_T D.z_ne_one with hz | hz | hz
       · have hxz : r * (D.x * D.z) * r⁻¹ = D.z := by rw [hxz_eq, hx, hz, e2]
         refine D.mem_C_iff_conj.mpr ⟨?_, ?_⟩
-        · rw [h3', conj_mul_eq, conj_mul_eq, hx, hxz, hz]
-        · rw [h3', conj_mul_eq, conj_mul_eq, hz, hx, hxz]
+        · rw [h3', conj_frob_eq, conj_frob_eq, hx, hxz, hz]
+        · rw [h3', conj_frob_eq, conj_frob_eq, hz, hx, hxz]
       · exact absurd hz h2
       · exfalso
-        exact D.z_ne (eq_of_conj_eq (hz.trans hx.symm))
+        exact D.z_ne (qdd_conj_injective (hz.trans hx.symm))
   have hrC : r ∈ D.C := by
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_cube_of_two_element hrk)
     rw [← hn]
@@ -678,7 +654,7 @@ theorem two_element_fixes {r : G} (hr : r ∈ Subgroup.normalizer (D.T : Set G))
   (orderOf D.t / 3 ^ (orderOf D.t).factorization 3) ^ 2
 
 theorem threeExponent_mod : D.threeExponent % 3 = 1 :=
-  sq_mod_three_of_not_dvd (Nat.not_dvd_ordCompl Nat.prime_three (orderOf_pos D.t).ne')
+  sq_mod_three (Nat.not_dvd_ordCompl Nat.prime_three (orderOf_pos D.t).ne')
 
 theorem conj_t_pow_of_mod {e : ℕ} (he : e % 3 = 1) :
     D.t ^ e * D.x * (D.t ^ e)⁻¹ = D.z ∧ D.t ^ e * D.z * (D.t ^ e)⁻¹ = D.x * D.z := by
@@ -689,8 +665,8 @@ theorem conj_t_pow_of_mod {e : ℕ} (he : e % 3 = 1) :
   have hcx := D.mem_C_iff_conj.mp hc
   have hsplit : D.t ^ (3 * j + 1) = D.t ^ (3 * j) * D.t := pow_succ _ _
   refine ⟨?_, ?_⟩
-  · rw [hsplit, conj_mul_eq, D.t_x, hcx.2]
-  · rw [hsplit, conj_mul_eq, D.t_z]
+  · rw [hsplit, conj_frob_eq, D.t_x, hcx.2]
+  · rw [hsplit, conj_frob_eq, D.t_z]
     exact conj_eq_of_comm (D.C_comm _ hc _ (D.C.mul_mem D.x_mem_C D.z_mem_C))
 
 @[expose] noncomputable def tThree : G := D.t ^ D.threeExponent
@@ -726,14 +702,14 @@ theorem mem_U_of_mem_normalizer {w : G}
     intro g hg hgT hfix
     have h1 : g * r * g⁻¹ ∈ D.N := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_conj_eq hfix
+      exact commute_of_conj_eq hfix
     have h2 : g * r * g⁻¹ ∈ Subgroup.centralizer {g * w * g⁻¹} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hr ⊢
       calc g * r * g⁻¹ * (g * w * g⁻¹) = g * (r * w) * g⁻¹ := by group
         _ = g * (w * r) * g⁻¹ := by rw [hr]
         _ = g * w * g⁻¹ * (g * r * g⁻¹) := by group
     have h3 : g * r * g⁻¹ ∈ D.C := hw g hg ⟨h1, h2⟩
-    have h4 : g * r * g⁻¹ ∈ D.U := ⟨h3, k, by rw [orderOf_conj_eq, hrk]⟩
+    have h4 : g * r * g⁻¹ ∈ D.U := ⟨h3, k, by rw [Monster.GMS.orderOf_conj_aux, hrk]⟩
     have h5 := D.conj_mem_primaryPart (r := 2) (Subgroup.inv_mem _ hgT) h4
     convert h5 using 1
     group
@@ -748,7 +724,7 @@ theorem mem_U_of_mem_normalizer {w : G}
       rw [mul_inv_rev, inv_inv, show D.t * D.t * D.x * (D.t⁻¹ * D.t⁻¹) =
         D.t * (D.t * D.x * D.t⁻¹) * D.t⁻¹ by group, D.t_x, D.t_z]
     have hg2 : (D.t⁻¹ * D.t⁻¹) * (D.x * D.z) * (D.t⁻¹ * D.t⁻¹)⁻¹ = D.x := by
-      rw [conj_mul_eq, inv_inv, D.t_inv_xz, D.t_inv_z]
+      rw [conj_frob_eq, inv_inv, D.t_inv_xz, D.t_inv_z]
     rw [conj_conj_eq, hg1, h, hg2]
 
 theorem eq_U_of_isPGroup {w : G}
@@ -764,7 +740,7 @@ theorem eq_U_of_isPGroup {w : G}
     have : (⟨r, hr⟩ : R) ∈ D.U.subgroupOf R := by rw [htop]; exact Subgroup.mem_top _
     exact this
   have := hR.isNilpotent
-  obtain ⟨r, hrN, hrU⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨r, hrN, hrU⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (D.U.subgroupOf R) hlt)
   apply hrU
   have hrG : (r : G) ∈ Subgroup.normalizer (D.U : Set G) := by
@@ -821,3 +797,112 @@ theorem coe_sylowU {w : G} (hwC : w ∈ D.C)
 end DValueData
 
 end CFSG.Semidihedral.UnitaryDValue
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_selfDual_tau_eq_frobenius {F K : Type} [Field F] [Finite F] [CharP F 2] [Field
+    K] [Finite K]
+    [Algebra F K]
+    (f : ℕ) (hc : Nat.card F = 2 ^ f) (l : ℕ) (hl2 : 2 ≤ l)
+    (hdeg : Module.finrank F K = 2 * l)
+    (τ : K ≃+* K) (hτF : ∀ a : F, τ (algebraMap F K a) = algebraMap F K a)
+    (hτ2 : τ ^ 2 = 1) (hτne : τ ≠ 1) :
+    ∀ x : K, τ x = x ^ (2 ^ (l * f)) := by
+  let : Fintype F := Fintype.ofFinite F
+  let : Fintype K := Fintype.ofFinite K
+  have hfpos : 0 < f := by
+    by_contra hf
+    have hf0 : f = 0 := by omega
+    have h2 : 2 ≤ Nat.card F := Nat.succ_le_of_lt Finite.one_lt_card
+    rw [hc, hf0, pow_zero] at h2
+    omega
+  have hcardF : Fintype.card F = 2 ^ f := by rw [← Nat.card_eq_fintype_card, hc]
+  have hcardK : Fintype.card K = (2 ^ f) ^ (2 * l) := by
+    rw [Module.card_eq_pow_finrank (K := F) (V := K), hcardF, hdeg]
+  let σ : K ≃ₐ[F] K := AlgEquiv.ofCommutes _ hτF
+  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (k := F) (p := 2) (l := K) σ
+  let e : ℕ := (2 ^ f) ^ i
+  have hi' : ∀ x : K, σ x = x ^ e := by
+    intro x
+    rw [hi x, hc]
+  have hσ2 : ∀ x : K, σ (σ x) = x := by
+    intro x
+    have h := congrFun (congrArg (fun g : K ≃+* K => (g : K → K)) hτ2) x
+    simpa [σ, pow_two] using h
+  have hsq : ∀ x : K, x ^ (e * e) = x := by
+    intro x
+    rw [pow_mul, ← hi' x, ← hi' (σ x), hσ2 x]
+  have h2lt : 1 < (2 : ℕ) ^ f := Nat.one_lt_pow (by omega) (by norm_num)
+  have hunit : ∀ u : Kˣ, u ^ (e * e - 1) = 1 := by
+    intro u
+    have h := hsq (u : K)
+    have hne : e * e ≠ 0 := by
+      have h2 : 0 < e := by dsimp [e]; positivity
+      positivity
+    have h' : (u : K) ^ (e * e - 1) * (u : K) = (u : K) := by
+      rw [pow_sub_one_mul hne]
+      exact h
+    have h1 : (u : K) ^ (e * e - 1) * (u : K) = 1 * (u : K) := by
+      rw [one_mul]; exact h'
+    exact Units.ext (mul_right_cancel₀ (show (u : K) ≠ 0 from u.ne_zero) h1)
+  have hdiv : Fintype.card K - 1 ∣ e * e - 1 :=
+    (FiniteField.forall_pow_eq_one_iff K (e * e - 1)).mp hunit
+  have hee : e * e = (2 ^ f) ^ (2 * i) := by
+    dsimp [e]
+    rw [show (2 ^ f) ^ i * (2 ^ f) ^ i = ((2 ^ f) ^ i) ^ 2 from by rw [pow_two], ← pow_mul]
+    congr 1
+    ring
+  have hdiv2 : (2 ^ f) ^ (2 * l) - 1 ∣ (2 ^ f) ^ (2 * i) - 1 := by
+    rw [hcardK, hee] at hdiv
+    exact hdiv
+  have hkey := fepome_dvd_of_pow_sub_one_dvd (a := 2 ^ f) (m := 2 * l) (n := 2 * i) (by omega) h2lt
+      hdiv2
+  have hli : l ∣ i := (Nat.mul_dvd_mul_iff_left (show 0 < 2 by norm_num)).mp hkey
+  let Q : ℕ := (2 ^ f) ^ l
+  have hQeq : Q = 2 ^ (l * f) := by
+    dsimp [Q]
+    rw [← pow_mul, Nat.mul_comm]
+  have hQ2 : Q * Q = Fintype.card K := by
+    dsimp [Q]
+    rw [show (2 ^ f) ^ l * (2 ^ f) ^ l = ((2 ^ f) ^ l) ^ 2 from by rw [pow_two], ← pow_mul,
+      hcardK]
+    congr 1
+    ring
+  have hCiter : ∀ (m : ℕ) (y : K), y ^ (Fintype.card K ^ m) = y := by
+    intro m
+    induction m with
+    | zero => intro y; simp
+    | succ m ih =>
+        intro y
+        rw [pow_succ, pow_mul, ih, FiniteField.pow_card]
+  have hQ2m : ∀ (m : ℕ) (x : K), x ^ (Q ^ (2 * m)) = x := by
+    intro m x
+    rw [show Q ^ (2 * m) = (Q * Q) ^ m from by rw [pow_mul, pow_two], hQ2]
+    exact hCiter m x
+  have hQodd : ∀ (m : ℕ) (x : K), x ^ (Q ^ (2 * m + 1)) = x ^ Q := by
+    intro m x
+    rw [pow_succ, pow_mul, hQ2m m x]
+  obtain ⟨k, rfl⟩ := hli
+  have hek : e = Q ^ k := by
+    dsimp [e, Q]
+    rw [pow_mul]
+  have hkodd : k % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
+    · exfalso
+      have hk : k = 2 * (k / 2) := by
+        have := Nat.div_add_mod k 2
+        omega
+      have hx1 : ∀ x : K, τ x = x := by
+        intro x
+        rw [show τ x = σ x from rfl, hi' x, hek, hk, hQ2m (k / 2) x]
+      exact hτne (RingEquiv.ext (fun x => by simpa using hx1 x))
+    · exact h1
+  intro x
+  have hk : k = 2 * (k / 2) + 1 := by
+    have := Nat.div_add_mod k 2
+    omega
+  rw [show τ x = σ x from rfl, hi' x, hek, hk, hQodd (k / 2) x, ← hQeq]
+
+end CFSG.StandardType.ClassicalPosition

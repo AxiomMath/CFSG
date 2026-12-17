@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusTorus
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralRankOne
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public noncomputable section
 
@@ -129,12 +130,12 @@ theorem exists_conj_orbitX_of_mem_graphFixedTorus
   obtain ⟨d, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hhT
   have hμ : ∀ j c, rootDiagUnit t.tag d * xUnit t.tag L j c * (rootDiagUnit t.tag d)⁻¹ =
       xUnit t.tag L j ((fun j => (d j : L)) j * c) := fun j c => by
-    rw [← pinnedX_single, rootDiagUnit_conj_pinnedX d (isRoot_single t.tag j), rootChar_single,
+    rw [← pinnedX_single, rootDiagUnit_conj_pinnedX d (isRoot_single t.tag j), PartOne.KE.CTTorus.rootChar_single,
       pinnedX_single]
   have hν : ∀ j c, rootDiagUnit t.tag d * yUnit t.tag L j c * (rootDiagUnit t.tag d)⁻¹ =
       yUnit t.tag L j ((fun j => (((d j)⁻¹ : Lˣ) : L)) j * c) := fun j c => by
     rw [← pinnedX_neg_single, rootDiagUnit_conj_pinnedX d (isRoot_neg_single t.tag j),
-      rootChar_neg_eq_inv, rootChar_single, pinnedX_neg_single]
+      ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, PartOne.KE.CTTorus.rootChar_single, pinnedX_neg_single]
   set i := t.orbitMin b
   have hpow := orbitScalar_pow twistHom_xUnit' twistHom_xUnit' xUnit_injective' hhF hμ i
   have hpow' := orbitScalar_pow twistHom_yUnit' twistHom_yUnit' yUnit_injective' hhF hν i
@@ -154,26 +155,10 @@ section Restrict
 
 variable {t : TwistTag} {L : Type} [Field L] {σ : L →+* L}
 
-theorem ringHom_pow_apply_comm_ringEquiv {τ : L ≃+* L} (hτ : ∀ c, τ (σ c) = σ (τ c)) (n : ℕ)
-    (c : L) : τ ((σ ^ n) c) = (σ ^ n) (τ c) := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', RingHom.coe_mul, Function.comp_apply, Function.comp_apply, hτ, ih]
-
-theorem map_mem_orbitField {τ : L ≃+* L} (hτ : ∀ c, τ (σ c) = σ (τ c))
-    {b : Fin t.foldedTag.rank} {c : L} (hc : c ∈ orbitField t L σ b) :
-    τ c ∈ orbitField t L σ b := by
-  rw [mem_orbitField] at hc ⊢
-  rw [← ringHom_pow_apply_comm_ringEquiv hτ, hc]
-
-theorem symm_comm_of_comm {τ : L ≃+* L} (hτ : ∀ c, τ (σ c) = σ (τ c)) (c : L) :
-    τ.symm (σ c) = σ (τ.symm c) := by
-  rw [RingEquiv.symm_apply_eq, hτ, RingEquiv.apply_symm_apply]
-
 @[expose] def orbitFieldRestrict (τ : L ≃+* L) (hτ : ∀ c, τ (σ c) = σ (τ c))
     (b : Fin t.foldedTag.rank) : orbitField t L σ b ≃+* orbitField t L σ b where
-  toFun c := ⟨τ (c : L), map_mem_orbitField hτ c.2⟩
-  invFun c := ⟨τ.symm (c : L), map_mem_orbitField (symm_comm_of_comm hτ) c.2⟩
+  toFun c := ⟨τ (c : L), LieType.Chevalley.map_mem_orbitField hτ c.2⟩
+  invFun c := ⟨τ.symm (c : L), LieType.Chevalley.map_mem_orbitField (symm_comm_of_comm hτ) c.2⟩
   left_inv c := Subtype.ext (τ.symm_apply_apply (c : L))
   right_inv c := Subtype.ext (τ.apply_symm_apply (c : L))
   map_mul' c d := Subtype.ext (map_mul τ (c : L) d)
@@ -192,7 +177,7 @@ theorem units_map_entrywiseHom_orbitX
   rw [coe_orbitX, coe_orbitX, map_list_prod, List.map_map]
   refine congrArg List.prod (List.map_congr_left fun k _ => ?_)
   rw [Function.comp_apply, units_map_entrywiseHom_xUnit, coe_orbitFieldRestrict]
-  exact congrArg _ (ringHom_pow_apply_comm_ringEquiv hτ k c)
+  exact congrArg _ (ringHom_pow_comm hτ k c)
 
 theorem units_map_entrywiseHom_orbitY
     (τ : L ≃+* L) (hτ : ∀ c, τ (σ c) = σ (τ c))
@@ -202,7 +187,7 @@ theorem units_map_entrywiseHom_orbitY
   rw [coe_orbitY, coe_orbitY, map_list_prod, List.map_map]
   refine congrArg List.prod (List.map_congr_left fun k _ => ?_)
   rw [Function.comp_apply, units_map_entrywiseHom_yUnit, coe_orbitFieldRestrict]
-  exact congrArg _ (ringHom_pow_apply_comm_ringEquiv hτ k c)
+  exact congrArg _ (ringHom_pow_comm hτ k c)
 
 end Restrict
 
@@ -243,7 +228,7 @@ theorem units_map_entrywiseHom_orbitConjRankOneHom_uSL
     (c : orbitField t L σ b) :
     Units.map (entrywiseHom τ.toRingHom) (orbitConjRankOneHom t L σ w b (uSL c)) =
       orbitConjRankOneHom t L σ w b (uSL (orbitFieldRestrict τ hτ b c)) := by
-  rw [orbitConjRankOneHom_apply, map_mul, map_mul, map_inv, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [orbitConjRankOneHom_apply, map_mul, map_mul, map_inv, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_canonicalRep, orbitRankOneHom_uSL, units_map_entrywiseHom_orbitX τ hτ,
     ← orbitRankOneHom_uSL, ← orbitConjRankOneHom_apply]
 
@@ -253,7 +238,7 @@ theorem units_map_entrywiseHom_orbitConjRankOneHom_vSL
     (c : orbitField t L σ b) :
     Units.map (entrywiseHom τ.toRingHom) (orbitConjRankOneHom t L σ w b (vSL c)) =
       orbitConjRankOneHom t L σ w b (vSL (orbitFieldRestrict τ hτ b c)) := by
-  rw [orbitConjRankOneHom_apply, map_mul, map_mul, map_inv, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [orbitConjRankOneHom_apply, map_mul, map_mul, map_inv, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_canonicalRep, orbitRankOneHom_vSL, units_map_entrywiseHom_orbitY τ hτ,
     ← orbitRankOneHom_vSL, ← orbitConjRankOneHom_apply]
 

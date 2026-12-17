@@ -8,6 +8,7 @@ public import CFSG.Monster.Existence.BabyTableIVOf
 public import CFSG.Monster.Existence.BabyW2Classes
 public import Certificates.Certificate17101
 public import CFSG.Monster.B.Pinned.Primes.SeedGL
+import Certificates.Kernel.BabyMonster.SevenElem
 
 public section
 
@@ -31,8 +32,6 @@ theorem pow_seventy_of {M : Type*} [Monoid M] {g y : M} (hy : y = g ^ 14) (hy5 :
 
 section Elements
 
-theorem fact17101 : CFSG.KC.BM.SevenFacts.Fact17101 := Certificates.certificate17101.1
-
 theorem elems_mem : sm CFSG.KC.BM.Seven.g ∈ SM ∧ sm CFSG.KC.BM.Seven.al ∈ SM ∧
     sm CFSG.KC.BM.Seven.t1 ∈ SM ∧ sm CFSG.KC.BM.Seven.e3 ∈ SM := by
   refine Certificates.certificate17101.2.2.2 _ ?_ ?_
@@ -42,19 +41,19 @@ theorem elems_mem : sm CFSG.KC.BM.Seven.g ∈ SM ∧ sm CFSG.KC.BM.Seven.al ∈ 
     exact genA₂_mem
 
 theorem g_pow_seventy : sm CFSG.KC.BM.Seven.g ^ (69 + 1) = 1 := by
-  obtain ⟨⟨-, -, hy, -⟩, -, -, -, -, -, -, -, hy5, -⟩ := fact17101
+  obtain ⟨⟨-, -, hy, -⟩, -, -, -, -, -, -, -, hy5, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   exact pow_seventy_of hy hy5
 
 theorem al_sq : sm CFSG.KC.BM.Seven.al * sm CFSG.KC.BM.Seven.al = 1 := by
-  obtain ⟨-, h, -⟩ := fact17101
+  obtain ⟨-, h, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   exact h
 
 theorem t1_sq : sm CFSG.KC.BM.Seven.t1 * sm CFSG.KC.BM.Seven.t1 = 1 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := fact17101
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   exact h
 
 theorem e3_cube : sm CFSG.KC.BM.Seven.e3 ^ (2 + 1) = 1 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := fact17101
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   exact h
 
 @[expose] noncomputable def gSeven : NativeSporadic.B where
@@ -94,17 +93,17 @@ theorem bMat_tauOne : bMat tauOne = sm CFSG.KC.BM.Seven.t1 := rfl
 theorem bMat_eSeven : bMat eSeven = sm CFSG.KC.BM.Seven.e3 := rfl
 
 theorem bMat_xSeven : bMat xSeven = sm CFSG.KC.BM.Seven.x := by
-  obtain ⟨⟨-, hx, -⟩, -⟩ := fact17101
+  obtain ⟨⟨-, hx, -⟩, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   rw [hx, xSeven, map_pow]
   rfl
 
 theorem bMat_ySeven : bMat ySeven = sm CFSG.KC.BM.Seven.y := by
-  obtain ⟨⟨-, -, hy, -⟩, -⟩ := fact17101
+  obtain ⟨⟨-, -, hy, -⟩, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   rw [hy, ySeven, map_pow]
   rfl
 
 theorem bMat_tauTwo : bMat tauTwo = sm CFSG.KC.BM.Seven.t2 := by
-  obtain ⟨⟨-, -, -, ht⟩, -⟩ := fact17101
+  obtain ⟨⟨-, -, -, ht⟩, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17101
   rw [ht, tauTwo, map_mul, map_mul, map_pow, map_pow, bMat_ySeven, bMat_tauOne]
 
 end Elements
@@ -215,14 +214,9 @@ theorem elemParts_of {a x y t₁ t₂ e : NativeSporadic.B} {Al X Y T1 T2 E : Ma
 theorem bSevenElem_parts :
     ElemParts alphaB xSeven ySeven tauOne tauTwo eSeven :=
   elemParts_of bMat_alphaB bMat_xSeven bMat_ySeven bMat_tauOne bMat_tauTwo bMat_eSeven
-    fact17101.2
+    CertificateChecks.KernelBM.SevenFacts.fact17101.2
 
 section Classes
-
-theorem babyInv_zero_of_rank_1860 {X : NativeSporadic.B} (hX : orderOf X = 2)
-    (hr : Matrix.rank (X.val.val - 1) = 1860) : CFSG.Monster.GMS.BabyInv 0 X :=
-  CFSG.Monster.GMS.BabyInv.of_isConj CFSG.Monster.Existence.babyInv_zero_babyRep_one
-    (CFSG.Monster.Existence.isConj_rep_one_of_rank hX hr).symm
 
 theorem bSeven_elements_of_parts {alphaB xSeven ySeven tauOne tauTwo eSeven : NativeSporadic.B}
     (P : ElemParts alphaB xSeven ySeven tauOne tauTwo eSeven) :

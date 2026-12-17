@@ -83,12 +83,16 @@ theorem gT3_stab_UT : gT3 ∈ stabSub UT := rho_t3_mem_stabSub
 
 theorem gT2_stab_UT : gT2 ∈ stabSub UT := rho_t2_mem_stabSub
 
+set_option maxRecDepth 100000 in
 theorem gA_stab_V9 : gA ∈ stabSub V9 := mem_stabSub_V9 actsBy_gA (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem gB_stab_V9 : gB ∈ stabSub V9 := mem_stabSub_V9 actsBy_gB (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem gT3_stab_V9 : gT3 ∈ stabSub V9 := mem_stabSub_V9 actsBy_gT3 (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem gT2_stab_V9 : gT2 ∈ stabSub V9 := mem_stabSub_V9 actsBy_gT2 (by decide +kernel)
 
 theorem closure_genSet_le_good : Subgroup.closure genSet ≤ GoodSub := by

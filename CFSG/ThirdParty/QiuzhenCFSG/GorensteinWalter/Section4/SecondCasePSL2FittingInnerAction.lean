@@ -13,6 +13,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2SemilinearConjugatio
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarCommute
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldSquare
 import Mathlib.Tactic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 namespace CFSG
 end CFSG
@@ -128,7 +129,7 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
   have hNnil : Group.IsNilpotent N := by
     have hYMnil : Group.IsNilpotent YM := by
       let YFU : Subgroup c.FU := YG.subgroupOf c.FU
-      have : Group.IsNilpotent c.FU := fittingSubgroupOf_isNilpotent c.U
+      have : Group.IsNilpotent c.FU := fittingSubgroupOf_isNilpotent_local c.U
       have hYFUnil : Group.IsNilpotent YFU := Subgroup.isNilpotent YFU
       let eY : YFU ≃* YM := by
         let e1 : YFU ≃* YG := Subgroup.subgroupOfEquivOfLe inf_le_left
@@ -162,7 +163,7 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
         exact c.t_involution.1 (congrArg Subtype.val h1)
       · apply Subtype.ext
         simpa [pow_two] using c.t_involution.2
-    exact quotient_involution_of_involution (Subgroup.center d.E)
+    exact quotient_involution_of_odd_kernel (Subgroup.center d.E)
       d.center_odd htEinv
   have htauPGLinv : IsInvolution tauPGL := by
     constructor
@@ -381,7 +382,7 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
   have hNker : N ≤ pGammaL2LinearKernel K A := by
     by_contra hnle
     have hproj : ∃ n : N, SemidirectProduct.rightHom (n : PGammaL2 K) ≠ 1 := by
-      rcases IsConcreteLE.not_le_iff_exists.mp hnle with ⟨n, hnN, hnker⟩
+      rcases not_le_iff_exists_mem_notMem.mp hnle with ⟨n, hnN, hnker⟩
       refine ⟨⟨n, hnN⟩, ?_⟩
       intro hright
       apply hnker
@@ -395,12 +396,12 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
     let U0 : Subgroup (PGammaL2 K) := U0U.map U.subtype
     have hU0leU : U0 ≤ U := Subgroup.map_subtype_le U0U
     have hU0normU : IsNormalIn U0 U := by
-      exact fstar_characteristic_subgroupOf_map_normal_in
+      exact characteristic_subgroupOf_map_normal_in
         (pPrimeCore_characteristic (p := p) (G := U)) ⟨le_rfl, by
           intro a ha x hx
           exact U.mul_mem (U.mul_mem ha hx) (U.inv_mem ha)⟩
     have hU0normA : IsNormalIn U0 A := by
-      exact fstar_characteristic_subgroupOf_map_normal_in
+      exact characteristic_subgroupOf_map_normal_in
         (pPrimeCore_characteristic (p := p) (G := U)) hUnormA
     have hU0card : Nat.card U0 = Nat.card U0U := by
       exact Subgroup.card_map_of_injective U.subtype_injective
@@ -550,7 +551,7 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
             exact hScard.trans hqsubtwo
           · exact hhalfEven
           · exact hSnotJ
-        obtain ⟨g, hgJ, hg⟩ := pgl2_inner_involutions_conjugate
+        obtain ⟨g, hgJ, hg⟩ := inner_involutions_conjugate_in_derived
           ad.primePower ad.fieldCardGtThree htauJ htauPGLinv hsJ hsI
         let X : Subgroup (PGL2 K) := UPGL.map (MulAut.conj g).toMonoidHom
         have hXcyc : IsCyclic X := by
@@ -661,7 +662,7 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
             exact hNcard.trans hqaddtwo
           · exact hhalfEven
           · exact hNnotJ
-        obtain ⟨g, hgJ, hg⟩ := pgl2_inner_involutions_conjugate
+        obtain ⟨g, hgJ, hg⟩ := inner_involutions_conjugate_in_derived
           ad.primePower ad.fieldCardGtThree htauJ htauPGLinv hsNJ hsNI
         let X : Subgroup (PGL2 K) := UPGL.map (MulAut.conj g).toMonoidHom
         have hXcyc : IsCyclic X := by

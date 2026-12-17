@@ -439,7 +439,7 @@ theorem gap17_45_abtStructure_holds (D : Data G) : Gap17_45_ABTStructure D := by
     have hKcard : Nat.card K = Nat.card ↥(CFSG.pCore 2 ↥H) :=
       Subgroup.card_map_of_injective H.subtype_injective
     have h := congrArg (fun m => m.factorization 2) hcardH
-    rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply] at h
+    rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply] at h
     rw [hfacH] at h
     have hKfac : (Nat.card ↥(CFSG.pCore 2 ↥H)).factorization 2 =
         (Nat.card ↥P).factorization 2 := by

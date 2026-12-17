@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalSignedPerms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -16,11 +18,6 @@ variable (L : Type*) [Field L]
   powMonoidHom (Nat.card L / 2)
 
 variable {L}
-
-theorem two_dvd_natCard [Finite L] [CharP L 2] : 2 ∣ Nat.card L := by
-  have := Fintype.ofFinite L
-  rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff L 2 _).1 (FiniteField.cast_card_eq_zero L)
 
 theorem sqrtHom_sq [Finite L] [CharP L 2] (x : Lˣ) : sqrtHom L x ^ 2 = x := by
   have := Fintype.ofFinite L
@@ -286,9 +283,9 @@ variable (F) in
 @[expose] def eta (hij : i ≠ j) :
     SpecialLinearGroup (Fin 2) K →* ((Fin r ⊕ Fin r → K) × F) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × F) where
   toFun A := LinearEquiv.ofLinearMap (pairLin F i j A.1 (A⁻¹).1ᵀ) (pairLin F i j (A⁻¹).1 A.1ᵀ)
-    (by rw [← pairLin_mul hij, coe_mul_coe_inv, ← Matrix.transpose_mul, coe_mul_coe_inv,
+    (by rw [← pairLin_mul hij, coe_mul_coe_inv', ← Matrix.transpose_mul, coe_mul_coe_inv',
       Matrix.transpose_one, pairLin_one])
-    (by rw [← pairLin_mul hij, coe_inv_mul_coe, ← Matrix.transpose_mul, coe_inv_mul_coe,
+    (by rw [← pairLin_mul hij, CGT.Timmesfeld75.coe_inv_mul_coe', ← Matrix.transpose_mul, CGT.Timmesfeld75.coe_inv_mul_coe',
       Matrix.transpose_one, pairLin_one])
   map_one' := LinearEquiv.ext fun v => by
     change pairLin F i j (1 : SpecialLinearGroup (Fin 2) K).1

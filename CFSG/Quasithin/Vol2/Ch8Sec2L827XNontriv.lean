@@ -53,7 +53,7 @@ theorem not_commutator_R_le_U [Finite G] {T X X₁ U P : Subgroup G} {p : ℕ} [
         (Subgroup.mem_normalizer_iff.mp (hXTX (hQXT hq)) x).mp hx
       exact X.mul_mem hqX (X.inv_mem hx)
   have hQXO : Q ⊓ X ≤ O := by
-    refine CFSG.Quasithin.RonanD33.le_pCoreOf_of_le_normalizer inf_le_right ?_
+    refine C1.le_pCoreOf_of_normalized inf_le_right ?_
       (hQ2.to_le inf_le_left)
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hXQ hx, Subgroup.le_normalizer hx⟩
@@ -129,7 +129,7 @@ theorem not_commutator_R_le_U [Finite G] {T X X₁ U P : Subgroup G} {p : ℕ} [
   have hsup := hX.pCoreOf_sup_eq hp2 hpX hP
   have hxs : x ∈ O ⊔ P := by rw [hsup]; exact hX₁X hx
   obtain ⟨o, ho, p', hp', rfl⟩ :=
-    (Ch1Sec3.mem_sup_iff_of_le_normalizer (Q := O) (P := P) (hP.le.trans hXN)).1 hxs
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := O) (P := P) (hP.le.trans hXN)).1 hxs
   have hp'X₁ : p' ∈ X₁ := by
     have := X₁.mul_mem (X₁.inv_mem (hX₁O ho)) hx
     simpa using this

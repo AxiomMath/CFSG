@@ -33,24 +33,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.Classical2
 open scoped MatrixGroups
 
-private theorem langRatB_mem_core
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
-    {Ψ : Set (Fin τ.rank → ℤ)} {s ν : ℕ} (ψ : SL(ν, L) →* ModGL τ L)
-    (hψΨ : ψ.range ≤ rootSpan τ L Ψ) (Φ' : SL(ν, L) ≃* SL(ν, L))
-    (hFsψ : ∀ X, iterHom S.D.step s (ψ X) = ψ (Φ' X))
-    (hperf : Group.IsPerfect ↥(fixSubgroup Φ')) {D : SL(ν, L)} (hD : Φ' D = D) :
-    ψ D ∈ langRatFC_core S Ψ s := by
-  have hmem : ψ D ∈ (fixSubgroup Φ').map ψ := ⟨D, (mem_fixSubgroup Φ').2 hD, rfl⟩
-  refine (le_iSup₂ (f := fun (H : Subgroup (ModGL τ L)) (_ : H ≤ rootSpan τ L Ψ ∧
-    (∀ g ∈ H, iterHom S.D.step s g = g) ∧ Group.IsPerfect ↥H) => H) ((fixSubgroup Φ').map ψ)
-    ⟨?_, ?_, ?_⟩) hmem
-  · rintro _ ⟨X, -, rfl⟩
-    exact hψΨ ⟨X, rfl⟩
-  · rintro _ ⟨X, hX, rfl⟩
-    rw [hFsψ, (mem_fixSubgroup Φ').1 hX]
-  · rw [Subgroup.isPerfect_iff] at hperf ⊢
-    rw [← Subgroup.map_commutator, hperf]
-
 private theorem langRatB_diag_split_eq {L : Type} [Field L] {ν : ℕ} (σQ : L ≃+* L) (N : ℕ)
     (hσ : ∀ c, σQ c = c ^ N) (π : Equiv.Perm (Fin ν)) {x y : Fin ν} (u : Lˣ) :
     (fun j => σQ ((fun k : Fin ν =>
@@ -131,7 +113,7 @@ private theorem langRatB_orbit_diag
   have hper : ab r = ab 0 := by
     have h1 : σ (ab r).1 (ab r).2 = σ (ab 0).1 (ab 0).2 := by
       rw [hσab r, hwr, hab0]
-    have h2 := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X2E6.T.sigma_injective hψ one_ne_zero
+    have h2 := IsSLFrame.eq_of_eq hψ one_ne_zero
       hnorm (hne r) (hne 0) h1
     exact Prod.ext h2.1 h2.2
   let v : ℕ → Lˣ := fun t => u ^ (S.D.q ^ (s * t))

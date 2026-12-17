@@ -132,7 +132,7 @@ theorem linNeg_center (hF : Nat.card F % 4 = 3) (g : ↥(StatedSL 4 F)) :
 
 theorem exists_conj_linZ0 (hF : Nat.card F % 4 = 3) (s : ↥(StatedSL 4 F)) (hs2 : s * s = 1)
     (hs1 : s ≠ 1) (hsn : s ≠ linNeg F) : ∃ P : ↥(StatedSL 4 F), P * s * P⁻¹ = linZ0 F := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   set T : Matrix (Fin 4) (Fin 4) F := ((s : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)
   have hT : T * T = 1 := by
     have := congrArg
@@ -171,12 +171,12 @@ end Lin
   z0 := linZ0 F
   z0_mem := linZ0_mem_blkLin
   z0_sq := linZ0_mul_self
-  z0_ne := linZ0_ne_one (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega)))
+  z0_ne := linZ0_ne_one (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega)))
   z0_cent := fun g hg => linZ0_comm g hg
   neg := linNeg F
   neg_center := linNeg_center hF
   neg_sq := linNeg_mul_self
-  neg_ne := linNeg_ne_one (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega)))
+  neg_ne := linNeg_ne_one (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega)))
   norm := fun s hs2 hs1 hsn => exists_conj_linZ0 hF s hs2 hs1 hsn
   swap := ⟨linSwap F, linSwap_conj⟩
 

@@ -41,6 +41,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -67,34 +68,6 @@ theorem ncard_fixed_mul_card {X : Type*} [Group X] [Finite X] (Y : Subgroup X) (
   rw [e1, Set.ncard_image_of_injective _ Subtype.val_injective, e2] at h
   rw [mul_comm]
   exact h.symm
-
-theorem ncard_isConj_mul_card_centralizer {G : Type*} [Group G] [Finite G] (a : G) :
-    {y : G | IsConj a y}.ncard * Nat.card (centralizer ({a} : Set G)) = Nat.card G := by
-  have h := CFSG.Sporadic.Co1.Module.Odd.card_centralizer_mul_ncard_conj_inter (Ω := Unit) a ()
-  have hs : MulAction.stabilizer G () = ⊤ :=
-    eq_top_iff.mpr fun g _ => Subsingleton.elim _ _
-  have e1 : {y : G | y ∈ MulAction.stabilizer G () ∧ IsConj a y} =
-      {y : G | IsConj a y} := by
-    ext y
-    simp
-  have e2 : {ω : Unit | ω ∈ MulAction.orbit G () ∧ a • ω = ω} = Set.univ :=
-    Set.eq_univ_of_forall fun ω => ⟨Subsingleton.elim ω () ▸ MulAction.mem_orbit_self _,
-      Subsingleton.elim _ _⟩
-  rw [e1, e2, hs, Subgroup.card_top, Set.ncard_univ, Nat.card_unique (α := Unit), mul_one] at h
-  rw [mul_comm]
-  exact h
-
-theorem map_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (x : H) :
-    (centralizer ({x} : Set H)).map H.subtype = H ⊓ centralizer {(x : G)} := by
-  ext g
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨g.2, mem_centralizer_singleton_iff.mpr ?_⟩
-    simpa using (mem_centralizer_singleton_iff.mp hg).map H.subtype
-  · intro hg
-    obtain ⟨hgH, hgC⟩ := Subgroup.mem_inf.mp hg
-    refine ⟨⟨g, hgH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    simpa using (mem_centralizer_singleton_iff.mp hgC).eq
 
 section Classes
 

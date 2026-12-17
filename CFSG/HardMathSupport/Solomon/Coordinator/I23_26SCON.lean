@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_26SCL3
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONAut
 public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -57,31 +59,10 @@ section Inner
 
 variable {Y : Type*} [Group Y]
 
-theorem i2326o_conj_eq_one_iff {g : Y} : MulAut.conj g = 1 ↔ g ∈ Subgroup.center Y := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut Y => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (h x).symm
-
-theorem i2326o_normal_inner : (MulAut.conj : Y →* MulAut Y).range.Normal where
-  conj_mem := by
-    rintro _ ⟨y, rfl⟩ φ
-    refine ⟨φ y, ?_⟩
-    ext z
-    simp [MulAut.conj_apply]
-
 theorem i2326o_mem_inner {α : MulAut Y}
     (h : (MulAut.conj : Y →* MulAut Y).range.index ∣ 2) (h3 : α ^ 3 = 1) :
     α ∈ (MulAut.conj : Y →* MulAut Y).range := by
-  have := i2326o_normal_inner (Y := Y)
+  have := mulAut_conj_range_normal (K := Y)
   have h1 := Subgroup.pow_index_mem (MulAut.conj : Y →* MulAut Y).range α
   obtain ⟨c, hc⟩ := h
   have h2 : α ^ 2 ∈ (MulAut.conj : Y →* MulAut Y).range := by
@@ -118,13 +99,13 @@ theorem i2326o_sc_ON (hB : ONGeneration) (hOut : ONOuterTwo) {K E : Subgroup X}
     i2326o_mem_inner hInn (hEbar.2 α hα)
   set ψ : (↥K ⧸ Subgroup.center ↥K) →* MulAut ↥K :=
     QuotientGroup.lift (Subgroup.center ↥K) (MulAut.conj : ↥K →* MulAut ↥K) (fun z hz =>
-      i2326o_conj_eq_one_iff.2 hz) with hψ
+      conj_eq_one_iff_mem_center.2 hz) with hψ
   have hψinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro q hq1
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
     have : (MulAut.conj k : MulAut ↥K) = 1 := hq1
-    exact (QuotientGroup.eq_one_iff k).2 (i2326o_conj_eq_one_iff.1 this)
+    exact (QuotientGroup.eq_one_iff k).2 (conj_eq_one_iff_mem_center.1 this)
   have hψmk : ∀ k : ↥K, ψ (QuotientGroup.mk k) = MulAut.conj k := fun k => rfl
   set B : Subgroup ↥K := ρ.range.comap (MulAut.conj : ↥K →* MulAut ↥K) with hBdef
   have hBmap : (B.map (QuotientGroup.mk' (Subgroup.center ↥K))).map ψ = ρ.range := by
@@ -150,7 +131,7 @@ theorem i2326o_sc_ON (hB : ONGeneration) (hOut : ONOuterTwo) {K E : Subgroup X}
       have hv' : ψ (v : ↥K ⧸ Subgroup.center ↥K) ∈ ρ.range := by
         rw [← hBmap]; exact ⟨v, v.2, rfl⟩
       rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-      exact elemAbelian_comm hEbar hu' hv'
+      exact StandardType.a8nr_comm_of_mem hEbar hu' hv'
     · apply hψinj
       have hu' : ψ u ∈ ρ.range := by
         rw [← hBmap]; exact ⟨u, hu, rfl⟩
@@ -168,7 +149,7 @@ theorem i2326o_sc_ON (hB : ONGeneration) (hOut : ONOuterTwo) {K E : Subgroup X}
   rw [Subgroup.map_iSup]
   refine iSup_le fun hbZ => ?_
   obtain ⟨e, he⟩ := (show (MulAut.conj : ↥K →* MulAut ↥K) b ∈ ρ.range from hbB)
-  have hbne : (MulAut.conj : ↥K →* MulAut ↥K) b ≠ 1 := fun h => hbZ (i2326o_conj_eq_one_iff.1 h)
+  have hbne : (MulAut.conj : ↥K →* MulAut ↥K) b ≠ 1 := fun h => hbZ (conj_eq_one_iff_mem_center.1 h)
   have hene : (e : X) ≠ 1 := by
     intro h
     apply hbne

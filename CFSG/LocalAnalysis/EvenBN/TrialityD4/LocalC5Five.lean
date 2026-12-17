@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Four
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,23 +19,6 @@ open scoped commutatorElement Pointwise
 section Generic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem normalizer_le_normalizer_thompsonSubgroup_D4 (P : Subgroup G) :
-    normalizer (P : Set G) ≤ normalizer (CFSG.Open.thompsonSubgroup P : Set G) := by
-  intro g hg
-  have hle : CFSG.Open.thompsonSubgroup P ≤
-      (CFSG.Open.thompsonSubgroup P).comap (MulAut.conj g).toMonoidHom := by
-    refine thompsonSubgroup_le_D4 fun A hA hAc hAmax => ?_
-    have hAg : A.map (MulAut.conj g).toMonoidHom ≤ CFSG.Open.thompsonSubgroup P := by
-      refine le_thompsonSubgroup_D4 ?_ ?_ fun B hB hBc => ?_
-      · rintro _ ⟨x, hx, rfl⟩
-        exact (mem_normalizer_iff.1 hg x).1 (hA hx)
-      · exact ⟨⟨fun a b => Subtype.ext (mul_comm_of_mem_map_conj_D4
-          (mul_comm_of_isMulCommutative_D4 hAc) g a a.2 b b.2)⟩⟩
-      · rw [card_map_of_injective (MulAut.conj g).injective]
-        exact hAmax B hB hBc
-    exact fun a ha => hAg ⟨a, ha, rfl⟩
-  exact mem_normalizer_fintype fun x hx => hle hx
 
 end Generic
 
@@ -81,7 +70,7 @@ theorem yamadaF₂_inf_centralizer :
       refine ⟨n', ?_, rfl⟩
       rw [← d.F_inf_centralizer_F]
       refine mem_inf.2 ⟨hn', mem_centralizer_iff.2 fun y hy => Subtype.ext ?_⟩
-      have h1 := mem_centralizer_iff.1 hzC (y : G) (mem_sup_left ⟨y, hy, rfl⟩)
+      have h1 := mem_centralizer_iff.1 hzC (y : G) (Subgroup.mem_sup_left ⟨y, hy, rfl⟩)
       have h2 : (y : G) * a = a * y := commute_of_mem_M_of_mem_yamadaY₂ d h592 (hFM ⟨y, hy, rfl⟩) ha
       simp only [Subgroup.coe_subtype] at h1
       calc (y : G) * n' = y * (n' * a) * a⁻¹ := by group
@@ -100,9 +89,9 @@ theorem normalizer_yamadaR₂_le :
       normalizer ((yamadaW₂ d t ⊔ zpowers t : Subgroup G) : Set G) ⊓
         normalizer (yamadaY₂ d t : Set G) := by
   intro g hg
-  have h3 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h3 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (Subgroup.upperCentralSeries (yamadaR₂ d t) 3) hg
-  have h4 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h4 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (Subgroup.upperCentralSeries (yamadaR₂ d t) 4) hg
   rw [h5101.2.2.1] at h3
   rw [h5101.2.2.2] at h4
@@ -110,7 +99,7 @@ theorem normalizer_yamadaR₂_le :
   rw [h5102] at hF
   refine mem_inf.2 ⟨h3, ?_⟩
   rw [← yamadaF₂_inf_centralizer d h592]
-  refine Common.mem_normalizer_inf hF (mem_normalizer_fintype fun c hc =>
+  refine mem_normalizer_inf_of_mem hF (mem_normalizer_fintype fun c hc =>
     mem_centralizer_iff.2 fun l hl => ?_)
   have hl' : g⁻¹ * l * g ∈ yamadaF₂ d t := by
     have := (mem_normalizer_iff.1 (inv_mem hF) l).1 hl
@@ -133,8 +122,8 @@ theorem centralizer_inf_normalizer_S_le_normalizer_yamadaY₂ :
   have hR := yamadaR_eq_of_eq d (h.centralizer_L_inf_of_data d)
   have hcR : c ∈ normalizer (yamadaR d t : Set G) := by
     rw [hR]
-    exact Common.mem_normalizer_sup hc.2
-      (mem_normalizer_zpowers_of_comm_D4 (mem_centralizer_singleton_iff.1 hc.1))
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hc.2
+      (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hc.1))
   exact (mem_inf.1 (normalizer_yamadaR₂_le d h592 h5101 h5102
     (h.normalizer_yamadaR_le_normalizer_yamadaR₂ d hcR))).2
 
@@ -151,9 +140,9 @@ theorem centralizer_inf_normalizer_Y_le_normalizer_yamadaY₂ :
     have hvv : ((d.v : L) : G) * ((d.v : L) : G) = 1 := by
       rw [← Subgroup.coe_mul, d.v_mul_self, Subgroup.coe_one]
     have hle : yamadaY₂ d t ≤ (yamadaY₂ d t).comap (MulAut.conj ((d.v : L) : G)).toMonoidHom := by
-      refine sup_le (fun a ha => mem_sup_right ⟨a, ha, rfl⟩) ?_
+      refine sup_le (fun a ha => Subgroup.mem_sup_right ⟨a, ha, rfl⟩) ?_
       rintro _ ⟨a, ha, rfl⟩
-      refine mem_sup_left ?_
+      refine Subgroup.mem_sup_left ?_
       show ((d.v : L) : G) * (((d.v : L) : G) * a * ((d.v : L) : G)⁻¹) * ((d.v : L) : G)⁻¹ ∈ _
       rw [show ((d.v : L) : G) * (((d.v : L) : G) * a * ((d.v : L) : G)⁻¹) *
         ((d.v : L) : G)⁻¹ = (((d.v : L) : G) * ((d.v : L) : G)) * a *
@@ -187,7 +176,7 @@ theorem centralizer_inf_normalizer_Y_le_normalizer_yamadaY₂ :
   obtain ⟨m, hm, s, hs, j, hj, hgeq⟩ := d.exists_mul_of_mem_normalizer_Y hgY
   have hjN : ((j : L) : G) ∈ normalizer (yamadaY₂ d t : Set G) := by
     refine hNS (mem_inf.2 ⟨h.L_le_centralizer j.2, ?_⟩)
-    exact map_le_normalizer_map (inf_le_left.trans d.J_le_normalizer_S) ⟨j, hj, rfl⟩
+    exact map_subtype_le_normalizer (inf_le_left.trans d.J_le_normalizer_S) ⟨j, hj, rfl⟩
   have hgN : (g : G) ∈ normalizer (yamadaY₂ d t : Set G) := by
     rw [hgeq, Subgroup.coe_mul, Subgroup.coe_mul]
     exact mul_mem (mul_mem (hR₂ (hMR₂ ⟨m, hm, rfl⟩)) (hlevi ⟨s, hs, rfl⟩)) hjN
@@ -228,7 +217,7 @@ include h hNH h561 h562 h591 h592 h593 h5101 h5102 in
 theorem exists_conj_t_eq_mul_of_mem_W {w : G} (hw : w ∈ d.W.map L.subtype) :
     ∃ g ∈ yamadaR₃ d t, ∃ l ∈ yamadaL₂ d t, g * l * t * (g * l)⁻¹ = t * w := by
   obtain ⟨g, hg, v, hv, e⟩ := (h.yamada_5_14 d hNH h561 h562 h591 h592 h593).1.2 w
-    (mem_sup_left hw)
+    (Subgroup.mem_sup_left hw)
   obtain ⟨hgV, hgY₂⟩ := mem_inf.1 (h.yamadaR₃_le_normalizer d hNH h561 h562 h591 h592 h593
     h5101 h5102 hg)
   have hκ : t * g * t * g⁻¹ = w * v := by
@@ -247,7 +236,7 @@ theorem exists_conj_t_eq_mul_of_mem_W {w : G} (hw : w ∈ d.W.map L.subtype) :
     exact map_mono d.V_le_Y hvV
   have hgY : g ∈ normalizer ((d.Y.map L.subtype : Subgroup G) : Set G) := by
     rw [← h.W_inf_yamadaY₂ d h592]
-    exact Common.mem_normalizer_inf ((h.normalizer_yamadaV₂_le d h562 h592).2.2 hgV) hgY₂
+    exact mem_normalizer_inf_of_mem ((h.normalizer_yamadaV₂_le d h562 h592).2.2 hgV) hgY₂
   have hy : g⁻¹ * v⁻¹ * g ∈ d.Y.map L.subtype := by
     have := (mem_normalizer_iff.1 (inv_mem hgY) v⁻¹).1 (inv_mem hvY)
     rwa [inv_inv] at this
@@ -304,7 +293,7 @@ theorem normalizer_yamadaV₂_le_normalizer_Y :
     normalizer ((yamadaW₂ d t ⊔ zpowers t : Subgroup G) : Set G) ≤
       normalizer ((d.Y.map L.subtype : Subgroup G) : Set G) := fun g hg => by
   rw [← h.W_inf_yamadaY₂ d h592]
-  exact Common.mem_normalizer_inf ((h.normalizer_yamadaV₂_le d h562 h592).2.2 hg)
+  exact mem_normalizer_inf_of_mem ((h.normalizer_yamadaV₂_le d h562 h592).2.2 hg)
     (h.normalizer_yamadaV₂_le_normalizer_yamadaY₂ d hNH h561 h562 h591 h592 h593 h5101 h5102 hg)
 
 include h hNH h561 h562 h591 h592 h593 h5101 h5102 in
@@ -319,13 +308,13 @@ theorem crossed_mem_Y_iff {g : G}
     have hgt : g * t * g⁻¹ = t * (t * g * t * g⁻¹) := by
       rw [show t * (t * g * t * g⁻¹) = (t * t) * g * t * g⁻¹ by group, h.t_mul_t, one_mul]
     refine mem_normalizer_fintype fun z hz => ?_
-    rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t htY).1 hz with hz | ⟨w, hw, rfl⟩
-    · exact mem_sup_left ((mem_normalizer_iff.1 hgY z).1 hz)
+    rcases (mem_sup_zpowers_iff_of h.t_mul_t htY).1 hz with hz | ⟨w, hw, rfl⟩
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgY z).1 hz)
     · rw [show g * (w * t) * g⁻¹ = g * w * g⁻¹ * (g * t * g⁻¹) by group, hgt]
-      exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hgY w).1 hw))
-        (mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hκ))
+      exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgY w).1 hw))
+        (mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hκ))
   · intro hgN
-    have hgt := (mem_normalizer_iff.1 hgN t).1 (mem_sup_right (mem_zpowers t))
+    have hgt := (mem_normalizer_iff.1 hgN t).1 (Subgroup.mem_sup_right (mem_zpowers t))
     rcases (h.mem_sup_zpowers_iff (map_subtype_le _)).1 hgt with h1 | h1
     · exfalso
       exact h.conj_not_mem_L d g (map_subtype_le _ h1)

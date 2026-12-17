@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.MonsterB.ArrBfsSound
 import CFSG.Certificates.Kernel.HexaKGlue
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -22,7 +23,7 @@ theorem memK_eq (L : List Nat) (x : Nat) : memK L x = decide (x ∈ L) := by
   | nil => rfl
   | cons y L ih =>
     change CFSG.KLie.CT.orB (Nat.beq x y) (memK L x) = _
-    rw [ih, CFSG.KC.HexaK.orB_eq]
+    rw [ih, HeAutK.oB_eq]
     cases h : Nat.beq x y
     · have := Nat.ne_of_beq_eq_false h
       simp [this]
@@ -75,10 +76,6 @@ theorem runK_iter (fuel : Nat) :
       · rw [ite_eq_right fun h' => by rw [Nat.blt_eq.mpr h'] at h; cases h]
       · rw [ite_eq_left (Nat.blt_eq.mp h)]
     exact e _
-
-theorem getD_mem {L : List Nat} {j : Nat} (h : j < L.length) : L.getD j 0 ∈ L := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
 
 theorem addN_getD {L : List Nat} {j : Nat} (y : Nat) (h : j < L.length) :
     (addN L y).getD j 0 = L.getD j 0 := by

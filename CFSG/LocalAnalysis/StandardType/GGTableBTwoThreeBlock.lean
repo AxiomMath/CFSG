@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvdBlock
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,16 +16,11 @@ open scoped commutatorElement
 
 variable {m : ℕ} {K : Type} [Field K]
 
-theorem fin_zero_ne_one' : (0 : Fin (m + 2)) ≠ 1 := by
-  intro h
-  have := congrArg Fin.val h
-  simp at this
-
-theorem fin_one_ne_zero' : (1 : Fin (m + 2)) ≠ 0 := fun h => fin_zero_ne_one' h.symm
+theorem fin_one_ne_zero' : (1 : Fin (m + 2)) ≠ 0 := fun h => Fin.zero_ne_one h.symm
 
 variable (m K) in
 @[expose] noncomputable def g0 : SpecialLinearGroup (Fin (m + 2)) K :=
-  SpecialLinearGroup.transvection fin_zero_ne_one' 1 *
+  SpecialLinearGroup.transvection Fin.zero_ne_one 1 *
     SpecialLinearGroup.transvection fin_one_ne_zero' 1
 
 variable [CharP K 2]
@@ -32,7 +30,7 @@ theorem coe_g0_apply (i k : Fin (m + 2)) :
       if i = 0 then (if k = 1 then 1 else 0)
       else if i = 1 then ((if k = 0 then 1 else 0) + (if k = 1 then 1 else 0))
       else (if i = k then 1 else 0) := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   rw [g0, Matrix.SpecialLinearGroup.coe_mul, CFSG.LinearGroups.coe_transvection,
     CFSG.LinearGroups.coe_transvection, add_mul, mul_add, mul_add, Matrix.one_mul,
     Matrix.mul_one, Matrix.one_mul, single_mul_single_same]
@@ -62,7 +60,7 @@ theorem coe_g0_apply' (k j : Fin (m + 2)) :
       if j = 0 then (if k = 1 then 1 else 0)
       else if j = 1 then ((if k = 0 then 1 else 0) + (if k = 1 then 1 else 0))
       else (if k = j then 1 else 0) := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   rw [coe_g0_apply]
   by_cases hk0 : k = 0
   · subst hk0
@@ -105,7 +103,7 @@ theorem mul_g0_apply (s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) (i j : Fin (m + 
   · simp [mul_ite]
 
 theorem g0_pow_three : g0 m K ^ 3 = 1 := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   ext i j
   rw [pow_succ, Matrix.SpecialLinearGroup.coe_mul, sq, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.mul_assoc, g0_mul_apply, g0_mul_apply, g0_mul_apply, g0_mul_apply,
@@ -142,7 +140,7 @@ include hs
 
 theorem entry_eq_zero_of_commute_g0 {j : Fin (m + 2)} (hj0 : j ≠ 0) (hj1 : j ≠ 1) :
     s 0 j = 0 ∧ s 1 j = 0 := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   have e0 := congrFun (congrFun hs 0) j
   have e1 := congrFun (congrFun hs 1) j
   rw [mul_g0_apply, g0_mul_apply] at e0 e1
@@ -155,7 +153,7 @@ theorem entry_eq_zero_of_commute_g0 {j : Fin (m + 2)} (hj0 : j ≠ 0) (hj1 : j �
 
 theorem entry_eq_zero_of_commute_g0' {i : Fin (m + 2)} (hi0 : i ≠ 0) (hi1 : i ≠ 1) :
     s i 0 = 0 ∧ s i 1 = 0 := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   have e0 := congrFun (congrFun hs i) 0
   have e1 := congrFun (congrFun hs i) 1
   rw [mul_g0_apply, g0_mul_apply] at e0 e1
@@ -167,7 +165,7 @@ theorem entry_eq_zero_of_commute_g0' {i : Fin (m + 2)} (hi0 : i ≠ 0) (hi1 : i 
   exact ⟨h0, by rw [e0, h0]⟩
 
 theorem entry_eq_of_commute_g0 : s 1 0 = s 0 1 ∧ s 1 1 = s 0 0 + s 0 1 := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   have e0 := congrFun (congrFun hs 0) 0
   have e1 := congrFun (congrFun hs 0) 1
   rw [mul_g0_apply, g0_mul_apply] at e0 e1
@@ -183,7 +181,7 @@ theorem mem_J01 {i : Fin (m + 2)} : i ∈ J01 m ↔ i ≠ 0 ∧ i ≠ 1 := by
   simp [J01]
 
 theorem card_J01 : (J01 m).card = m := by
-  rw [J01, Finset.card_compl, Fintype.card_fin, Finset.card_pair fin_zero_ne_one']
+  rw [J01, Finset.card_compl, Fintype.card_fin, Finset.card_pair Fin.zero_ne_one]
   omega
 
 omit [CharP K 2] in
@@ -195,7 +193,7 @@ theorem entry_of_mem_J0 {s : SpecialLinearGroup (Fin (m + 2)) K}
 
 theorem coordBlockSL_le_centralizer_g0 :
     coordBlockSL K (J01 m) ≤ Subgroup.centralizer {g0 m K} := by
-  have h01 := fin_zero_ne_one' (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   intro s hs
   rw [Subgroup.mem_centralizer_singleton_iff]
   ext i j
@@ -283,7 +281,7 @@ theorem mem_J0_of_commute_g0 {s : SpecialLinearGroup (Fin (m + 2)) K}
     (h00 : (s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 0 = 1)
     (h01 : (s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 1 = 0) :
     s ∈ coordBlockSL K (J01 m) := by
-  have hne := fin_zero_ne_one' (m := m)
+  have hne := Fin.zero_ne_one (n := m)
   obtain ⟨h10, h11⟩ := entry_eq_of_commute_g0 hs
   rw [mem_coordBlockSL_iff]
   intro i j hij
@@ -307,20 +305,10 @@ theorem mem_J0_of_commute_g0 {s : SpecialLinearGroup (Fin (m + 2)) K}
       · rw [(entry_eq_zero_of_commute_g0' hs hi0 hi1).1, ite_eq_right hi0]
       · rw [(entry_eq_zero_of_commute_g0' hs hi0 hi1).2, ite_eq_right hi1]
 
-omit [CharP K 2] in
-theorem eq_zero_or_eq_one_of_card [Finite K] (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card a
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  have h2 : a * (a - 1) = 0 := by rw [mul_sub, mul_one, h, sub_self]
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact Or.inl h3
-  · exact Or.inr (sub_eq_zero.mp h3)
-
 theorem exists_pow_mul_mem_J0 [Finite K] (hK : Nat.card K = 2)
     {s : SpecialLinearGroup (Fin (m + 2)) K} (hsC : s ∈ Subgroup.centralizer {g0 m K}) :
     ∃ k : ℕ, k < 3 ∧ g0 m K ^ k * s ∈ coordBlockSL K (J01 m) := by
-  have hne := fin_zero_ne_one' (m := m)
+  have hne := Fin.zero_ne_one (n := m)
   have hcomm : ∀ t ∈ Subgroup.centralizer {g0 m K},
       (t : Matrix (Fin (m + 2)) (Fin (m + 2)) K) * (g0 m K : Matrix (Fin (m + 2)) (Fin (m + 2)) K) =
         (g0 m K : Matrix (Fin (m + 2)) (Fin (m + 2)) K) * t := fun t ht => by
@@ -330,9 +318,9 @@ theorem exists_pow_mul_mem_J0 [Finite K] (hK : Nat.card K = 2)
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hs := hcomm s hsC
   obtain ⟨h10, h11⟩ := entry_eq_of_commute_g0 hs
-  rcases eq_zero_or_eq_one_of_card hK ((s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 0) with
+  rcases eq_zero_or_one_of_card_two hK ((s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 0) with
     ha0 | ha1 <;>
-    rcases eq_zero_or_eq_one_of_card hK ((s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 1) with
+    rcases eq_zero_or_one_of_card_two hK ((s : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 1) with
       hb0 | hb1
   · exfalso
     have hdet := s.2
@@ -366,27 +354,6 @@ theorem exists_pow_mul_mem_J0 [Finite K] (hK : Nat.card K = 2)
       simp only [ite_true]
       rw [h11, ha1, hb1, CharTwo.add_self_eq_zero]
 
-omit [CharP K 2] in
-theorem commutatorElement_mul_of_commute {G : Type*} [Group G] {u v a b : G} (hua : Commute u a)
-    (hub : Commute u b) (hva : Commute v a) (hvb : Commute v b) (huv : Commute u v) :
-    ⁅u * a, v * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : Commute u (a * (v * b) * a⁻¹ * b⁻¹) :=
-    (((hua.mul_right (huv.mul_right hub)).mul_right hua.inv_right).mul_right hub.inv_right)
-  have h2 : Commute v (a * b * a⁻¹ * b⁻¹) :=
-    ((hva.mul_right hvb).mul_right hva.inv_right).mul_right hvb.inv_right
-  have h3 : a * (v * b) * a⁻¹ * b⁻¹ = v * (a * b * a⁻¹ * b⁻¹) := by
-    rw [← mul_assoc a v b, ← hva.eq]
-    group
-  calc u * a * (v * b) * (u * a)⁻¹ * (v * b)⁻¹
-      = u * (a * (v * b) * a⁻¹) * (u⁻¹ * b⁻¹) * v⁻¹ := by group
-    _ = u * (a * (v * b) * a⁻¹) * (b⁻¹ * u⁻¹) * v⁻¹ := by rw [hub.inv_inv.eq]
-    _ = (u * (a * (v * b) * a⁻¹ * b⁻¹)) * u⁻¹ * v⁻¹ := by group
-    _ = (a * (v * b) * a⁻¹ * b⁻¹) * u * u⁻¹ * v⁻¹ := by rw [h1.eq]
-    _ = v * (a * b * a⁻¹ * b⁻¹) * v⁻¹ := by rw [h3]; group
-    _ = (a * b * a⁻¹ * b⁻¹) * v * v⁻¹ := by rw [h2.eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem commutator_centralizer_g0_le [Finite K] (hK : Nat.card K = 2) :
     ⁅Subgroup.centralizer {g0 m K}, Subgroup.centralizer {g0 m K}⁆ ≤ coordBlockSL K (J01 m) := by
   rw [Subgroup.commutator_le]
@@ -399,7 +366,7 @@ theorem commutator_centralizer_g0_le [Finite K] (hK : Nat.card K = 2) :
   have hC := coordBlockSL_le_centralizer_g0 (m := m) (K := K)
   have e₁ : c₁ = (g0 m K ^ k₁)⁻¹ * (g0 m K ^ k₁ * c₁) := by group
   have e₂ : c₂ = (g0 m K ^ k₂)⁻¹ * (g0 m K ^ k₂ * c₂) := by group
-  rw [e₁, e₂, commutatorElement_mul_of_commute (hcg _ (hC hj₁) k₁) (hcg _ (hC hj₂) k₁)
+  rw [e₁, e₂, CFSG.commutatorElement_mul_mul_of_commute (hcg _ (hC hj₁) k₁) (hcg _ (hC hj₂) k₁)
     (hcg _ (hC hj₁) k₂) (hcg _ (hC hj₂) k₂) ((Commute.pow_pow_self (g0 m K) k₁ k₂).inv_inv)]
   exact (coordBlockSL K (J01 m)).mul_mem ((coordBlockSL K (J01 m)).mul_mem
     ((coordBlockSL K (J01 m)).mul_mem hj₁ hj₂) ((coordBlockSL K (J01 m)).inv_mem hj₁))
@@ -456,7 +423,7 @@ theorem col_eq_of_commute_J0 [Finite K] (hK : Nat.card K = 2) (hm : 2 ≤ m)
     · rw [single_mul_apply_of_ne _ _ _ _ _ haj] at e
       rw [ite_eq_right haj, e]
   have hkk : (h : Matrix (Fin (m + 2)) (Fin (m + 2)) K) k k = 1 := by
-    rcases eq_zero_or_eq_one_of_card hK ((h : Matrix (Fin (m + 2)) (Fin (m + 2)) K) k k) with
+    rcases eq_zero_or_one_of_card_two hK ((h : Matrix (Fin (m + 2)) (Fin (m + 2)) K) k k) with
       h0 | h1
     · exfalso
       have hdet := h.2
@@ -469,7 +436,7 @@ theorem col_eq_of_commute_J0 [Finite K] (hK : Nat.card K = 2) (hm : 2 ≤ m)
 theorem g0_mulVec_apply (w : Fin (m + 2) → K) :
     ((g0 m K : Matrix (Fin (m + 2)) (Fin (m + 2)) K) *ᵥ w) 0 = w 1 ∧
       ((g0 m K : Matrix (Fin (m + 2)) (Fin (m + 2)) K) *ᵥ w) 1 = w 0 + w 1 := by
-  have hne := fin_zero_ne_one' (m := m)
+  have hne := Fin.zero_ne_one (n := m)
   simp only [Matrix.mulVec, dotProduct, coe_g0_apply, ite_true, Ne.symm hne, ite_false, ite_mul,
     one_mul, zero_mul, add_mul, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ]
   exact ⟨trivial, trivial⟩

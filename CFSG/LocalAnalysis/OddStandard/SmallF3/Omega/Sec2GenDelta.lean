@@ -43,16 +43,6 @@ theorem blockInr_apply_fixSp {s : OGroup Q} (hs : s * s = 1)
   rw [happ]
   simp
 
-omit [FiniteDimensional (ZMod 3) V] in
-theorem blockInr_apply_commSp {s : OGroup Q} (hs : s * s = 1)
-    (b : OGroup (Q.restrict (commSp s))) (x : commSp s) :
-    ((blockInr hs b : OGroup Q) : V ≃ₗ[ZMod 3] V) (x : V) =
-      (((b : commSp s ≃ₗ[ZMod 3] commSp s) x : commSp s) : V) := by
-  have happ := blockHom_apply hs (1, b) 0 x
-  have h0 : (((0 : fixSp s) : V) + (x : V)) = (x : V) := by simp
-  rw [blockInr_apply, ← h0, happ]
-  simp
-
 theorem exists_delta_data (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 8)
     {y : omegaGroup hQ} (hyy : (y : OGroup Q) * y = 1) (hty : invType (y : OGroup Q) = (4, 1)) :
     ∃ D : Set (omegaGroup hQ),

@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Central
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Orbit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ComponentOrder
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -28,31 +34,21 @@ theorem isCompIn_le_or_le_centralizer [Finite H] {Z X S : Subgroup H} (hZ : IsCo
     rw [inf_eq_left.2 hSX] at h1
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1
 
-theorem sup_le_normalizer_of_commute {A B : Subgroup H} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ⊔ B ≤ normalizer (A : Set H) :=
-  sup_le Subgroup.le_normalizer fun b hb =>
-    Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun a ha => hAB a ha b hb)
-
 theorem isCompIn_le_or_le_of_commute [Finite H] {K A B : Subgroup H} (hK : IsCompIn K (A ⊔ B))
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : K ≤ A ∨ K ≤ B := by
   have hA : (A.subgroupOf (A ⊔ B)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
-      (sup_le_normalizer_of_commute hAB)
+      (le_normalizer_sup_of_commuting hAB)
   have hB : (B.subgroupOf (A ⊔ B)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).2
-      (by rw [sup_comm]; exact sup_le_normalizer_of_commute fun b hb a ha => (hAB a ha b hb).symm)
+      (by rw [sup_comm]; exact le_normalizer_sup_of_commuting fun b hb a ha => (hAB a ha b hb).symm)
   by_contra hcon
   push Not at hcon
   have h1 := (isCompIn_le_or_le_centralizer hK le_sup_left hA.isSubnormal).resolve_left hcon.1
   have h2 := (isCompIn_le_or_le_centralizer hK le_sup_right hB.isSubnormal).resolve_left hcon.2
-  refine not_forall_commute_of_isQuasisimple hK.isQuasisimple fun a ha b hb => ?_
+  refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hK.isQuasisimple fun a ha b hb => ?_
   have := le_centralizer_sup h1 h2 hb
   exact mem_centralizer_iff.1 this a (hK.1 ha)
-
-theorem commutatorElement_mem {P : Subgroup H} {a b : H} (ha : a ∈ P) (hb : b ∈ P) :
-    ⁅a, b⁆ ∈ P := by
-  simp only [commutatorElement_def]
-  exact P.mul_mem (P.mul_mem (P.mul_mem ha hb) (P.inv_mem ha)) (P.inv_mem hb)
 
 theorem commutator_fixed_aux {P Q : Subgroup H} (hPQ : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a)
     {a a' z z' : H} (ha : a ∈ P) (ha' : a' ∈ P) (hz : z ∈ P ⊓ Q) (hz' : z' ∈ P ⊓ Q) :
@@ -63,7 +59,7 @@ theorem commutator_fixed_aux {P Q : Subgroup H} (hPQ : ∀ a ∈ P, ∀ b ∈ Q,
       _ = a' * (z * z') := by group
       _ = a' * (z' * z) := by rw [hPQ z hz.1 z' hz'.2]
       _ = (a' * z') * z := by group
-  rw [commutatorElement_mul_of_commute h1, commutatorElement_of_commute_mul (hPQ a ha z' hz'.2)]
+  rw [commutator_mul_left_of_commute h1, comm_mul_of_commute (hPQ a ha z' hz'.2)]
 
 theorem le_sup_fixed_of_commute {P Q U K : Subgroup H}
     (hPQ : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) (hUP : U ≤ normalizer (P : Set H))
@@ -94,12 +90,12 @@ theorem le_sup_fixed_of_commute {P Q U K : Subgroup H}
   calc K = ⁅K, K⁆ := hK.symm
     _ ≤ _ := by
       refine commutator_le.2 fun x hx y hy => ?_
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hPQ (hKPQ hx)
-      obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_commute hPQ (hKPQ hy)
-      rw [commutatorElement_mul_mul hPQ ha ha' hb hb']
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hPQ (hKPQ hx)
+      obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hPQ (hKPQ hy)
+      rw [commutatorElement_mul_ch615 hPQ ha ha' hb hb']
       have hQP : ∀ b ∈ Q, ∀ a ∈ P, b * a = a * b := fun b hb a ha => (hPQ a ha b hb).symm
-      refine Subgroup.mul_mem_sup ⟨commutatorElement_mem ha ha', ?_⟩
-        ⟨commutatorElement_mem hb hb', ?_⟩
+      refine Subgroup.mul_mem_sup ⟨comm_mem_T ha ha', ?_⟩
+        ⟨comm_mem_T hb hb', ?_⟩
       · refine mem_centralizer_iff.2 fun u hu => ?_
         obtain ⟨z, hz, hza, -⟩ := key a ha b hb hx u hu
         obtain ⟨z', hz', hza', -⟩ := key a' ha' b' hb' hy u hu
@@ -151,7 +147,7 @@ theorem exists_isCompIn_le_conjClosure [Finite H] {T W K : Subgroup H}
     push Not at hcon
     have h1 : layerIn C ≤ centralizer (K : Set H) := layerIn_le_iff.2 fun E hE x hx =>
       mem_centralizer_iff.2 fun k hk => (mem_centralizer_iff.1 (hcon E hE hk) x hx).symm
-    exact not_forall_commute_of_isQuasisimple hKq fun a ha b hb =>
+    exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hKq fun a ha b hb =>
       (mem_centralizer_iff.1 (h1 (hKL ha)) b hb).symm
   refine ⟨M, hM, ?_⟩
   set P : Subgroup H := conjClosure M W with hP
@@ -186,7 +182,7 @@ theorem exists_isCompIn_le_conjClosure [Finite H] {T W K : Subgroup H}
     refine ⟨isCompIn_map_conj_of_mem_normalizer hE.1 (hWC hw), fun w' hw' h => hE.2 (w⁻¹ * w')
       (W.mul_mem (W.inv_mem hw) hw') ?_⟩
     have h2 := congrArg (fun A : Subgroup H => A.map (MulAut.conj w⁻¹).toMonoidHom) h
-    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h2
+    simp only [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one] at h2
     exact h2
   have hUP : W ⊔ T ≤ normalizer (P : Set H) := sup_le (le_normalizer_conjClosure M W) (hTN P hPC)
   have hUQ : W ⊔ T ≤ normalizer (Q : Set H) := by

@@ -91,12 +91,12 @@ theorem rest15_lieModel_barInf_of_isSL3PiType_bar2 {M L : Subgroup G}
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_calC hL
   rcases hSL with ⟨p, f, _, h⟩ | ⟨p, f, _, h⟩ | ⟨p, f, _, h⟩ | ⟨p, f, _, h⟩
   · have : IsSimpleGroup (Bar2 L) := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-    have hc : center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
-    obtain ⟨q⟩ := uc22p21k_quotCenter_equiv hc
+    have hc : center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
+    obtain ⟨q⟩ := nonempty_quotCenter_mulEquiv hc
     exact ⟨.PSL, p, f, Or.inl rfl, LieModel.of_mulEquiv (e.trans q).symm h⟩
   · have : IsSimpleGroup (Bar2 L) := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-    have hc : center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
-    obtain ⟨q⟩ := uc22p21k_quotCenter_equiv hc
+    have hc : center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
+    obtain ⟨q⟩ := nonempty_quotCenter_mulEquiv hc
     exact ⟨.PSU, p, f, Or.inr rfl, LieModel.of_mulEquiv (e.trans q).symm h⟩
   · exact ⟨.PSL, p, f, Or.inl rfl, LieModel.of_mulEquiv e.symm h.2.2⟩
   · exact ⟨.PSU, p, f, Or.inr rfl, LieModel.of_mulEquiv e.symm h.2.2⟩
@@ -151,7 +151,7 @@ theorem rest15_triality_parameters
       exists_prime_five_le_dvd_pow_sub_one_not_dvd_exponent Nat.prime_two (by omega : 3 ≤ f)
     let : IsSimpleGroup (Bar2 L) := (CFSG.LieType.Simplicity.fam_3d4_simplicity
       (Bar2 L) 2 f (hmodel.chevalleyExceptionalModel (by decide))).2
-    have hZ : center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+    have hZ : center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
     obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hZ
     have hInf : CFSG.Blueprint.LieModel (BarInf L) .trialityD4 0 2 f :=
       CFSG.Blueprint.LieModel.of_mulEquiv e.symm hmodel

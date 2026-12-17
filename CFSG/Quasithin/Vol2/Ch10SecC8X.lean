@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8FF
 public import CFSG.Quasithin.Vol2.Ch10SecCCard
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,12 +15,6 @@ open CFSG.Open CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem isElemAbelian_omegaOneCenterOf' (R : Subgroup G) :
-    IsElemAbelian 2 (omegaOneCenterOf R) :=
-  ⟨⟨⟨fun x y => Subtype.ext (A4.mul_comm_of_mem_omegaOneCenterOf x.2 y.2)⟩⟩,
-    fun _ hx => A4.sq_eq_one_of_mem_omegaOneCenterOf hx⟩
 
 theorem fsuVM_le_omegaOneCenterOf (hyp : Hyp10 G T L I) :
     fsuVM T L I ≤ omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) := by
@@ -31,11 +29,7 @@ theorem Q_le_centralizer_omegaOne (T V : Subgroup G) :
   intro q hq
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  exact (Subgroup.mem_centralizer_iff.mp (A4.omegaOneCenterOf_le_centerOf _ hz).2 q hq).symm
-
-theorem fsuVM_comm (hyp : Hyp10 G T L I) {a b : G} (ha : a ∈ fsuVM T L I)
-    (hb : b ∈ fsuVM T L I) : a * b = b * a :=
-  congrArg Subtype.val ((SecA.isElemAbelian_fsuVM hyp).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+  exact (Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz).2 q hq).symm
 
 theorem le_normalizer_of_le_fsuVM (hyp : Hyp10 G T L I) {X Y : Subgroup G}
     (hX : X ≤ fsuVM T L I) (hY : Y ≤ fsuVM T L I) : X ≤ Subgroup.normalizer (Y : Set G) := by
@@ -94,7 +88,7 @@ theorem card_decomp_bound (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1) {t : G} (ht
         exact Subgroup.mul_mem _ hvA (Subgroup.inv_mem _ (hV2A1 hv2))
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hv1, hv1A⟩) (Subgroup.mem_sup_right hv2)
     · exact sup_le (inf_le_inf_right _ hV1V) (le_inf hV2V hV2A1)
-  have e1 := card_sup_mul_card_inf (H := V1 ⊓ Subgroup.centralizer (A1 : Set G)) (K := V2)
+  have e1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := V1 ⊓ Subgroup.centralizer (A1 : Set G)) (B := V2)
     (le_normalizer_of_le_fsuVM hyp hV2V (inf_le_left.trans hV1V))
   have hinf1 : (V1 ⊓ Subgroup.centralizer (A1 : Set G)) ⊓ V2 = V1 ⊓ V2 := by
     apply le_antisymm
@@ -102,12 +96,12 @@ theorem card_decomp_bound (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1) {t : G} (ht
     · rintro v ⟨hv1, hv2⟩
       exact ⟨⟨hv1, hV2A1 hv2⟩, hv2⟩
   rw [← hC1eq, hinf1, h2] at e1
-  have e2 := card_sup_mul_card_inf (H := V1) (K := V2) (le_normalizer_of_le_fsuVM hyp hV2V hV1V)
+  have e2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := V1) (B := V2) (le_normalizer_of_le_fsuVM hyp hV2V hV1V)
   rw [← hVeq, h1, h2] at e2
   set C := V ⊓ Subgroup.centralizer (A : Set G) with hC
   have hCC1 : V2 ⊔ C ≤ C1 := sup_le (le_inf hV2V hV2A1)
     (inf_le_inf_left _ (Subgroup.centralizer_le inf_le_left))
-  have e3 := card_sup_mul_card_inf (H := V2) (K := C)
+  have e3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := V2) (B := C)
     (le_normalizer_of_le_fsuVM hyp inf_le_left hV2V)
   have hinf2 : V2 ⊓ C = V2 ⊓ Subgroup.centralizer (A : Set G) := by
     apply le_antisymm
@@ -166,7 +160,7 @@ theorem le_sup_inf_centralizer (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ≤
       fsuVM T L I ⊔ (omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ⊓
         Subgroup.centralizer (A : Set G)) := by
-  have hXel := isElemAbelian_omegaOneCenterOf' (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G))
+  have hXel := CGT.PushingUpLit.BHS.isElemAbelian_omegaOneCenterOf' (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G))
   have hXT : omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ≤ T :=
     (A4.omegaOneCenterOf_le _).trans inf_le_left
   have hVX := fsuVM_le_omegaOneCenterOf hyp
@@ -224,8 +218,8 @@ theorem le_sup_inf_centralizer (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       Subgroup.centralizer (fsuVM T L I : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun v hv =>
       (Subgroup.mem_centralizer_iff.mp (hQX (fsuVM_le_Q hyp hv)) x hx).symm
-  have hs := card_sup_mul_card_inf (H := fsuVM T L I)
-    (K := omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ⊓
+  have hs := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := fsuVM T L I)
+    (B := omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ⊓
       Subgroup.centralizer (A : Set G))
     ((inf_le_left.trans hXV).trans (Subgroup.centralizer_le_normalizer _))
   have hVY : fsuVM T L I ⊓ (omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ⊓

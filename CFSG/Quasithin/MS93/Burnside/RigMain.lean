@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.Burnside.RigS35
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem burnsideRig_zm_inf_vcirc_le_vcirc_of_bound (c : Ctx M T L φ) (hZV : c.H
       (Qv (puAmalgam h.le) (p (a + 1)) : Set (puAmalgam h.le).Universal) →
         ∀ s ∈ St, g * s * g⁻¹ ∈ St := by
     intro g hg hgT s hs
-    exact ML3.conj_mem_commutator
+    exact conj_mem_commutator_VL
       (fun x hx => burnsideRig_conj_mem_vhat_sup c hZV hp ha h34 haN hb hg hgT hx)
       (fun y hy => (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_qv _ _ hg) y).mp hy) hs
   have hne : ¬ St ≤ ZH (puAmalgam h.le) (p (a + 1)) := fun hle =>

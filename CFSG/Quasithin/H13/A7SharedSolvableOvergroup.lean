@@ -7,6 +7,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniMaschke
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -68,12 +70,6 @@ theorem normal_map_frattini {P : Subgroup G} [hPn : P.Normal] :
   refine ⟨MulAut.conjNormal g y, h1 ⟨y, hy, rfl⟩, ?_⟩
   simp [MulAut.conjNormal_apply]
 
-theorem frattini_ne_top_of_nontrivial {P : Type*} [Group P] [Finite P] [Nontrivial P] :
-    frattini P ≠ ⊤ := by
-  obtain ⟨M, hM, -⟩ := (eq_top_or_exists_le_coatom (⊥ : Subgroup P)).resolve_left bot_ne_top
-  intro h
-  exact hM.1 (top_le_iff.1 (h ▸ frattini_le_coatom hM))
-
 theorem inf_sup_normal_of_le {N S X : Subgroup G} [hN : N.Normal] (hSX : S ≤ X) :
     X ⊓ (N ⊔ S) = (X ⊓ N) ⊔ S := by
   apply le_antisymm
@@ -85,7 +81,7 @@ theorem inf_sup_normal_of_le {N S X : Subgroup G} [hN : N.Normal] (hSX : S ≤ X
     have hnX : n ∈ X := by
       have := X.mul_mem hxX (X.inv_mem (hSX hs))
       simpa using this
-    exact mul_mem (mem_sup_left (Subgroup.mem_inf.2 ⟨hnX, hn⟩)) (mem_sup_right hs)
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hnX, hn⟩)) (Subgroup.mem_sup_right hs)
   · exact sup_le (inf_le_inf_left _ le_sup_left) (le_inf hSX le_sup_right)
 
 theorem inf_sup_eq_of_le_of_inf_eq_bot {P W S : Subgroup G} (hWP : W ≤ P)
@@ -167,7 +163,7 @@ theorem centralizes_of_trivial_on_frattini_quotient [Finite G] {r : ℕ} [Fact r
     have h1 : c⁻¹ * y ∈ N := QuotientGroup.eq.1 hcy
     have : y = c * (c⁻¹ * y) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right h1)
   have hCtop : C = ⊤ := frattini_nongenerating hCN
   intro x hx
   have h1 : (⟨x, hx⟩ : P) ∈ C := hCtop ▸ mem_top _
@@ -295,7 +291,7 @@ theorem sup_eq_top_of_two_prime (hG : Group.IsSolvable G) (S : Sylow 2 G)
         rw [this, inv_mul_cancel]
       have : k = s * (s⁻¹ * k) := by group
       rw [this]
-      exact mul_mem (mem_sup_right hs) (mem_sup_left h1)
+      exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left h1)
     have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 ((S : Subgroup G) ⊓ K) K := by
       refine CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer (K := ⊤) ?_ le_top
         (by rw [normalizer_eq_top_iff.2 hKn])
@@ -461,7 +457,7 @@ theorem solvable_unique_overgroup_core (hG : Group.IsSolvable G) (S : Sylow 2 G)
   have hΦneP : Φ ≠ P := by
     intro h
     have : Nontrivial P := (nontrivial_iff_ne_bot P).2 hP1
-    apply frattini_ne_top_of_nontrivial (P := P)
+    apply LocalAnalysis.GLTheoremA.S2019.Three.frattini_ne_top (P := P)
     rw [eq_top_iff]
     intro y _
     have : (y : G) ∈ Φ := by rw [h]; exact y.2

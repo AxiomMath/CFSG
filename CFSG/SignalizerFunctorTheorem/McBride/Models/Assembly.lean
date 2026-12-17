@@ -6,6 +6,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryO
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,19 +24,19 @@ theorem exists_aut_of_nearSimple
   · have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 2 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     obtain ⟨f', hf'⟩ := exists_aut_psl2Even h.prime hcop
-    exact ⟨MulAut.congr e.symm f', by rw [orderOf_congr, hf']⟩
+    exact ⟨MulAut.congr e.symm f', by rw [gdf_orderOf_congr, hf']⟩
   · have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     obtain ⟨f', hf'⟩ := exists_aut_psl2Three h.prime hcop
-    exact ⟨MulAut.congr e.symm f', by rw [orderOf_congr, hf']⟩
+    exact ⟨MulAut.congr e.symm f', by rw [gdf_orderOf_congr, hf']⟩
   · have hcop : Nat.Coprime (2 * n + 1) (Nat.card (Sz n)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     obtain ⟨f', hf'⟩ := exists_aut_sz h.prime hcop
-    exact ⟨MulAut.congr e.symm f', by rw [orderOf_congr, hf']⟩
+    exact ⟨MulAut.congr e.symm f', by rw [gdf_orderOf_congr, hf']⟩
   · have hcop : Nat.Coprime p (Nat.card (PSU3 2 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     obtain ⟨f', hf'⟩ := exists_aut_psu3 h.prime hcop
-    exact ⟨MulAut.congr e.symm f', by rw [orderOf_congr, hf']⟩
+    exact ⟨MulAut.congr e.symm f', by rw [gdf_orderOf_congr, hf']⟩
 
 theorem frame_of_nearSimple
     (h : NearSimple p X) {f : MulAut X} (hf : orderOf f = p) :

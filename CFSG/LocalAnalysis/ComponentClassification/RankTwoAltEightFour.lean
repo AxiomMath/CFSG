@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenRoot
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEightPerm
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -31,7 +32,7 @@ theorem cycTw_pow_three : ∀ i, cycTw i ^ 3 = 1 := by decide
 theorem sign_cycTw : ∀ i, sign (cycTw i) = 1 := by decide
 
 theorem cycleType_zTw : zTw.cycleType = Multiset.replicate 4 2 := by
-  rw [cycleType_eq_replicate_of_mul_self zTw_mul_self, show zTw.support.card = 8 by decide]
+  rw [cycleType_eq_replicate zTw_mul_self, show zTw.supportFinset.card = 8 by decide]
 
 theorem apply_eq_iff_of_commute {v w : Perm (Fin 12)} (h : v * w = w * v) (j : Fin 12) :
     w j = j ↔ w (v j) = v j := by

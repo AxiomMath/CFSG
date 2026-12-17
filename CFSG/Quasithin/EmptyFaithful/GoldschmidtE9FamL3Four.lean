@@ -7,6 +7,8 @@ public import CFSG.RankThree.SteinbergR3EHigherLinearOuterOrder
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,15 +19,10 @@ open CFSG.QuasithinUnique.Setup.X7a CFSG.QuasithinUnique CFSG.Quasithin.H23P4
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem one_add_one_eq_zero_of_charTwo : (1 : K) + 1 = 0 := by
-  have : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [← this]
-  norm_num
-
 theorem transvection_pair_cube (a b : Fin 3) (hab : a ≠ b) :
     (SpecialLinearGroup.transvection hab (1 : K) *
       SpecialLinearGroup.transvection hab.symm (1 : K)) ^ 3 = 1 := by
-  have h1 : (1 : K) + 1 = 0 := one_add_one_eq_zero_of_charTwo
+  have h1 : (1 : K) + 1 = 0 := one_add_one_eq_zero
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
@@ -64,7 +61,7 @@ theorem exists_order_three_of_reflection_mem (M : Subgroup (Matrix.SpecialLinear
     rw [hform]
     simp only [CharTwo.neg_eq]
   have hx : Matrix.SpecialLinearGroup.transvection hab.ne (1 : K) ∈ M :=
-    hU (transvection_mem_unitriangular hab 1)
+    hU (K1.transvection_mem_unitriangular hab 1)
   have hy : Matrix.SpecialLinearGroup.transvection hab.ne' (1 : K) ∈ M := by
     have : Matrix.SpecialLinearGroup.transvection hab.ne' (1 : K) =
         (Matrix.SpecialLinearGroup.transvection hab.ne (1 : K))⁻¹ * reflection 3 K i hi hin *
@@ -118,11 +115,11 @@ theorem noFiveIndex_projectiveSL_three (hK3 : ∀ x : K, x ≠ 0 → x ^ 3 = 1) 
     NoFiveIndex (projectiveSL 3 K) := by
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (by norm_num : 1 ≤ 3)
   have hS : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := by
-    rw [isSylowTwoOf_top_iff, ← hP]
+    rw [X1512.sylow_top_iff, ← hP]
     exact ⟨P.isPGroup, P.not_dvd_index⟩
   refine noFiveIndex_of_dichotomy (B := projUpperTriangular 3 K) hS ?_ ?_ ?_
   · rintro _ ⟨b, hb, rfl⟩ _ ⟨s, hs, rfl⟩
-    exact ⟨b * s * b⁻¹, conj_mem_unitriangular hb hs, by simp⟩
+    exact ⟨b * s * b⁻¹, H13.conj_mem_unitriangular_ch615 hb hs, by simp⟩
   · rintro _ ⟨g, hg, rfl⟩
     exact ⟨g ^ 3, pow_three_mem_unitriangular hK3 hg, by simp⟩
   · intro A hA
@@ -169,7 +166,7 @@ theorem rowOK_of_isPSL_three_two_two {X : Type} [Group X] (h : IsPSL 3 2 2 X) : 
     norm_num at this
   refine ⟨?_, CFSG.Quasithin.H23Out.Out5Pow.of_noFiveOut
     (CFSG.Quasithin.H23Out.NoFiveOut.of_mulEquiv e hout),
-    NoFiveIndex.of_mulEquiv e (noFiveIndex_projectiveSL_three (pow_three_eq_one_of_card_four hK))⟩
+    NoFiveIndex.of_mulEquiv e (noFiveIndex_projectiveSL_three (unit_pow_three_of_card_four hK))⟩
   have hcard : Nat.card ((projUnitriangular 3 K).map (e.symm : projectiveSL 3 K →* X)) = 64 := by
     rw [Subgroup.card_map_of_injective e.symm.injective, card_projUnitriangular, hK]
     norm_num

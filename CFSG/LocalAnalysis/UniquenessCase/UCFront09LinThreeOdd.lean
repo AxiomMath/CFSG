@@ -19,8 +19,6 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -33,14 +31,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-import CFSG.ClassicalGroups
 import CFSG.LieType.Ree.SuzukiSimple
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
@@ -59,11 +55,11 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssembly
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 import CFSG.Quasithin.Background.B15P4LayerDict
 import CFSG.Quasithin.Background.B1MoreNineG
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorus
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -85,12 +81,12 @@ theorem le_centralizer_of_isBestOffender_linThree
   have : L.Normal := hLn
   have := hAel
   have hs : IsSimpleGroup (↥L ⧸ primeComplementCore (G := ↥L) 3) :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hLY
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hLY
   have hZ : center (↥L ⧸ primeComplementCore (G := ↥L) 3) = ⊥ :=
     CFSG.Quasithin.F420.center_eq_bot_of_statedPSL hLY
   have hA2 : ∀ a ∈ A, a ^ 2 = 1 := fun a ha => CFSG.elemPow_eq_one_of_isElementaryAbelian a ha
   have hO2L : CFSG.pCore 2 ↥L = ⊥ := by
-    have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2)
+    have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2)
       (Subgroup.Normal.isSubnormal hLn)
     rw [hO2, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective] at hle
     exact hle

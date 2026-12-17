@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLieTwoB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStdTwo
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieCtr
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -32,21 +33,6 @@ theorem stdTwo_Xg : StdTwo (Xg h) (Psy h) (Pt h) (Ln h) (z1X h) (z2X h) where
 
 theorem A1X_le_Psy : A1X h ≤ Psy h := fun _ hx => miyamotoA1_le_P h hx
 
-theorem A1X_ab {a b : Xg h} (ha : a ∈ A1X h) (hb : b ∈ A1X h) : a * b = b * a :=
-  Subtype.ext (mul_comm_of_mem_miyamotoA1 h ha hb)
-
-theorem A1X_sq {a : Xg h} (ha : a ∈ A1X h) : a ^ 2 = 1 := by
-  obtain ⟨b, c, d, hb, -, hxa⟩ := (mem_A1 h).1 ha
-  have hxa' : (a : GL (Fin 4) K) = miyamotoXGL h 0 b c d := hxa
-  apply Subtype.ext
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [sq, hxa', miyamotoXGL_A1_mul_self h hb]
-
-theorem card_A1X : Nat.card (A1X h) = (2 ^ f) ^ 4 := by
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (miyamotoUnipotent_le_SU h true false)).toEquiv]
-  exact card_miyamotoA1 h
-
 theorem V4_unique_Xg {E : Subgroup (Xg h)} (hE : E ≤ Psy h)
     (hab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ a ∈ E, a ^ 2 = 1)
     (hcard : Nat.card E = Nat.card (A1X h)) : E = A1X h := by
@@ -58,7 +44,7 @@ theorem V4_unique_Xg {E : Subgroup (Xg h)} (hE : E ≤ Psy h)
   have hE'mem : ∀ {y : GL (Fin 4) K}, y ∈ E' ↔ ∃ x : Xg h, x ∈ E ∧ (x : GL (Fin 4) K) = y :=
     Subgroup.mem_map
   have hEA' : CFSG.IsElementaryAbelian 2 E' := by
-    refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
     · obtain ⟨x', hx', rfl⟩ := hE'mem.1 hx
       obtain ⟨y', hy', rfl⟩ := hE'mem.1 hy
       exact congrArg Subtype.val (hab x' hx' y' hy')

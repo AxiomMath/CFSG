@@ -35,16 +35,6 @@ theorem frame_data :
 
 theorem listA_deg : ∀ β ∈ e8ListA, β 7 = 0 := by decide +kernel
 
-theorem sigmaSet_eq : sigmaSetE8A4 e8VB = {r | r ∈ e8ListB} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VB_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8B_img i j hij
-  · intro hr
-    exact e8B_cover r hr
-
 end L5
 
 theorem lemma5_neg (K : Type) [Field K] [Finite K] {D : Subgroup (ModGL Tag.E8 K)}
@@ -59,7 +49,7 @@ theorem lemma5_neg (K : Type) [Field K] [Finite K] {D : Subgroup (ModGL Tag.E8 K
     rw [hψ]
     exact rhoSigmaE8A4_injective e8VB
   have hrange : ψ.range = X1 K := by
-    rw [hψ, rhoSigmaE8A4_range (L := K) e8VB, L5.sigmaSet_eq]
+    rw [hψ, rhoSigmaE8A4_range (L := K) e8VB, TwistedFrame.QuasiE8Ten.sigmaSet_B]
     rfl
   have hT : ∀ (i j : Fin 5) (hij : i ≠ j), ∃ ε : Kˣ, ∀ t : K,
       ψ (Matrix.SpecialLinearGroup.transvection hij t) =

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32Tools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneBranch
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Walter.W67.W2Basic
 
 public section
 
@@ -12,19 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_commutator_self {H : Subgroup G} {g x : G} (hg : g ∈ normalizer (H : Set G))
-    (hx : x ∈ ⁅H, H⁆) : g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-  have hle : ⁅H, H⁆ ≤ (⁅H, H⁆).comap (MulAut.conj g).toMonoidHom := by
-    rw [commutator_le]
-    intro y hy z hz
-    change g * ⁅y, z⁆ * g⁻¹ ∈ ⁅H, H⁆
-    rw [show g * ⁅y, z⁆ * g⁻¹ = ⁅g * y * g⁻¹, g * z * g⁻¹⁆ by
-      rw [commutatorElement_def, commutatorElement_def]; group]
-    exact commutator_mem_commutator ((mem_normalizer_iff.mp hg y).mp hy)
-      ((mem_normalizer_iff.mp hg z).mp hz)
-  exact hle hx
 
 theorem foote_thm32_target (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G) {a b k : G}
     (ha : orderOf a = 2) (hk : orderOf k = 2) (hab : a * b = b * a) (hak : a * k = k * a)
@@ -52,14 +42,14 @@ theorem foote_thm32_target (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G) {a
     le_inf (inf_le_left.trans inf_le_left) inf_le_right
   have hDT : D ≤ normalizer (T : Set G) := fun d hd => by
     have h1 : d ∈ normalizer ((K ⊓ centralizer ({k} : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf' (hDK hd)
-        (mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp (mem_inf.mp hd).2))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDK hd)
+        (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer (mem_centralizer_singleton_iff.mp (mem_inf.mp hd).2))
     exact mem_normalizer_twoLayerIn h1
   have hDJ' : ¬ ⁅D, D⁆ ≤ coreActionKernel J := by
     intro h
     apply hD
     intro x hx
-    have hxD : x ∈ D := commutator_self_le D hx
+    have hxD : x ∈ D := sd_commutator_self_le D hx
     exact mem_coreActionKernel_of_sup hTK hTsup (hDK hxD)
       (mem_coreActionKernel_of_le hTJ (hDT hxD) (h hx))
   rcases hcore a k ha hk hak J hJ.2.1 hJ.2.2 with hL | h2
@@ -67,7 +57,7 @@ theorem foote_thm32_target (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G) {a
   · exfalso
     apply hDJ'
     refine (commutator_mono hDk hDk).trans (le_coreActionKernel_of_commutator_le ?_ hJ.2.1 h2)
-    exact (commutator_self_le _).trans
+    exact (sd_commutator_self_le _).trans
       (oddCoreOfCentralizer_inf_le_normalizer hLB ha hak hJ.2.1 hJ.2.2)
 
 theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
@@ -98,11 +88,11 @@ theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
     rcases hcore a b ha hb hab K hKb hKpc with hL | h2
     · exact hL
     · exact absurd (le_coreActionKernel_of_commutator_le
-        ((commutator_self_le Y).trans hYK) hKb h2) hY
+        ((sd_commutator_self_le Y).trans hYK) hKb h2) hY
   have hKfam : FooteFamilyType K := footeFamilyType_of_lieModel hp hp2 hf hL
   by_cases hZ : center (K ⧸ pPrimeCore 2 K) = ⊥
-  · obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv ↥K
-    exact ⟨p, f, hp, hp2, hf, LieType.CurtisTits.lieModel_of_mulEquiv
+  · obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥K
+    exact ⟨p, f, hp, hp2, hf, Blueprint.LieModel.of_mulEquiv
       (e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)) hL⟩
   exfalso
   have hKrank : CFSG.pRank 2 ↥K ≤ 1 :=
@@ -111,19 +101,19 @@ theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
   · exact hnoCl b K hK hbK hKrank
   have haK : a ∈ normalizer (K : Set G) := by
     by_contra haK
-    have hne : conjugate K a ≠ K := fun h => haK (mem_normalizer_of_conjugate_eq h)
-    exact hY ((commutator_self_le Y).trans
+    have hne : conjugate K a ≠ K := fun h => haK (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h)
+    exact hY ((sd_commutator_self_le Y).trans
       (le_coreActionKernel_of_balance hLB ha hab hKb hKpc (Or.inl hne)))
   obtain ⟨k, hkZ, hk, hak⟩ := exists_involution_commute ha
-    (mem_normalizer_inf' haK (mem_normalizer_coreActionKernel haK))
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haK (mem_normalizer_coreActionKernel haK))
     (two_dvd_card_inf_coreActionKernel hZ)
   obtain ⟨hkK, hkC⟩ := mem_inf.mp hkZ
   have hbk : b * k = k * b := (mem_centralizer_singleton_iff.mp (hKb hkK)).symm
   have hne : b ≠ k := fun h => hbK (h ▸ hkK)
   have hkCa : k ∈ centralizer ({a} : Set G) := mem_centralizer_singleton_iff.mpr hak.symm
   have hkY : k ∈ normalizer (Y : Set G) :=
-    mem_normalizer_inf' (mem_normalizer_oddCoreOfCentralizer hkCa)
-      (mem_normalizer_centralizer_singleton hbk.symm)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOfCentralizer hkCa)
+      (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer hbk.symm)
   have hYodd : Odd (Nat.card Y) :=
     Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer a) (card_dvd_of_le inf_le_left)
   set D := Y ⊓ centralizer ({k} : Set G) with hDdef
@@ -155,8 +145,8 @@ theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
   have hDK : D ≤ normalizer (K : Set G) := (inf_le_left : D ≤ Y).trans hYK
   have hDT : D ≤ normalizer (T : Set G) := fun d hd => by
     have h1 : d ∈ normalizer ((K ⊓ centralizer ({k} : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf' (hDK hd)
-        (mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp (mem_inf.mp hd).2))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDK hd)
+        (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer (mem_centralizer_singleton_iff.mp (mem_inf.mp hd).2))
     exact mem_normalizer_twoLayerIn h1
   have hkey : ∀ x ∈ D, x ∈ coreActionKernel J → x ∈ coreActionKernel J' →
       x ∈ coreActionKernel K := fun x hx hxJ hxJ' =>
@@ -169,36 +159,36 @@ theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
     oddCoreOfCentralizer_inf_le_normalizer hLB ha hak hJ.2.1 hJ.2.2
   have hbCa : b ∈ centralizer ({a} : Set G) := mem_centralizer_singleton_iff.mpr hab.symm
   have hbD₁ : b ∈ normalizer (D₁ : Set G) :=
-    mem_normalizer_inf' (mem_normalizer_oddCoreOfCentralizer hbCa)
-      (mem_normalizer_centralizer_singleton hbk)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOfCentralizer hbCa)
+      (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer hbk)
   have hsym : ∀ x, b * x * b⁻¹ ∈ coreActionKernel J → x ∈ coreActionKernel J' :=
     fun x hx => mem_coreActionKernel_conjugate hx
   have haJ : a ∈ normalizer (J : Set G) := by
     by_contra haJ
-    have hne1 : conjugate J a ≠ J := fun h => haJ (mem_normalizer_of_conjugate_eq h)
+    have hne1 : conjugate J a ≠ J := fun h => haJ (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h)
     have hD₁C : D₁ ≤ coreActionKernel J :=
       le_coreActionKernel_of_balance hLB ha hak hJ.2.1 hJ.2.2 (Or.inl hne1)
     apply hD
     intro x hx
-    have hxD : x ∈ D := commutator_self_le D hx
+    have hxD : x ∈ D := sd_commutator_self_le D hx
     exact hkey x hxD (hD₁C (hDD₁ hxD))
       (hsym x (hD₁C ((mem_normalizer_iff.mp hbD₁ x).mp (hDD₁ hxD))))
   have hD₁' : ¬ ⁅D₁, D₁⁆ ≤ coreActionKernel J := by
     intro h
     apply hD
     intro x hx
-    have hxD : x ∈ D := commutator_self_le D hx
+    have hxD : x ∈ D := sd_commutator_self_le D hx
     have hx₁ : x ∈ ⁅D₁, D₁⁆ := commutator_mono hDD₁ hDD₁ hx
-    exact hkey x hxD (h hx₁) (hsym x (h (conj_mem_commutator_self hbD₁ hx₁)))
+    exact hkey x hxD (h hx₁) (hsym x (h (Walter.W67.conj_mem_commutator_of_mem_normalizer hbD₁ hx₁)))
   have hZJ : center (J ⧸ pPrimeCore 2 J) ≠ ⊥ :=
     center_ne_bot_of_mem_sup hk hJ hJ' hJJ'ne
-      (center_quotient_eq_bot_of_mulEquiv
+      (OddStandard.Solomon75.center_quot_pPrimeCore_eq_bot_congr
         (J.equivMapOfInjective (MulAut.conj b⁻¹).toMonoidHom (MulAut.conj b⁻¹).injective))
       (hTJJ hkT)
   have hJfam : FooteFamilyType J := by
     rcases hcore a k ha hk hak J hJ.2.1 hJ.2.2 with ⟨p', f', hp', hp2', hf', hL'⟩ | h2
     · exact footeFamilyType_of_lieModel hp' hp2' hf' hL'
-    · exact absurd (le_coreActionKernel_of_commutator_le ((commutator_self_le D₁).trans hD₁J)
+    · exact absurd (le_coreActionKernel_of_commutator_le ((sd_commutator_self_le D₁).trans hD₁J)
         hJ.2.1 h2) hD₁'
   have hJq := isQuasisimple_quotient_of_isPComponent hJ.2.1 hJ.2.2
   have hJrank : CFSG.pRank 2 ↥J ≤ 1 :=
@@ -206,7 +196,7 @@ theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
   by_cases hkJ : k ∈ J
   · exact hnoCl k J hJ hkJ hJrank
   obtain ⟨j, hjZ, hj, haj⟩ := exists_involution_commute ha
-    (mem_normalizer_inf' haJ (mem_normalizer_coreActionKernel haJ))
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haJ (mem_normalizer_coreActionKernel haJ))
     (two_dvd_card_inf_coreActionKernel hZJ)
   obtain ⟨hjJ, hjC⟩ := mem_inf.mp hjZ
   have hkj : k * j = j * k := (mem_centralizer_singleton_iff.mp (hJ.2.1 hjJ)).symm
@@ -219,8 +209,8 @@ theorem foote_theorem_3_2 (hLB : FooteLBalanceInput) (hcore : FooteCoreAt G)
   rw [hIk, sup_idem] at hTI
   have hjCa : j ∈ centralizer ({a} : Set G) := mem_centralizer_singleton_iff.mpr haj.symm
   have hjD₁ : j ∈ normalizer (D₁ : Set G) :=
-    mem_normalizer_inf' (mem_normalizer_oddCoreOfCentralizer hjCa)
-      (mem_normalizer_centralizer_singleton hkj.symm)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOfCentralizer hjCa)
+      (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer hkj.symm)
   have hD₁odd : Odd (Nat.card D₁) :=
     Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer a) (card_dvd_of_le inf_le_left)
   have hD₂ : ¬ ⁅D₁ ⊓ centralizer ({j} : Set G), D₁ ⊓ centralizer ({j} : Set G)⁆ ≤
@@ -235,7 +225,7 @@ theorem not_classical_of_counterexample (hCI : GSLit.ClassicalInvolutionInput) [
     (hX : IsTwoComponentAt x X) (hxX : x ∈ X) (hXr : CFSG.pRank 2 ↥X ≤ 1) : False := by
   obtain ⟨⟨-, -, ⟨ht, hLt, hLpc⟩, -, -, -⟩, hcon⟩ := hce
   have hLq := isQuasisimple_quotient_of_isPComponent hLt hLpc
-  obtain ⟨u, v, huv⟩ := exists_mul_ne_mul_of_isQuasisimple hLq
+  obtain ⟨u, v, huv⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLq
   obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
   obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
   have hna : ∃ g h : G, g * h ≠ h * g := by

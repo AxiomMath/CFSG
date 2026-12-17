@@ -6,19 +6,13 @@ public import Certificates.Kernel.McLDc2.R0
 public import Certificates.Kernel.McLDc2.R1
 public import Certificates.Kernel.McLDc2.R2
 public import Certificates.Kernel.McLDc2.R3
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KD.McLDc2
 
 open CFSG.KC.SLD2 CFSG.KC.Co3Bfs CFSG.Sporadic.Schreier
-
-theorem of_off {P f : Nat → Bool} {o c : Nat} (hf : ∀ i, f i = P (Nat.add o i))
-    (h : ∀ i < c, f i = true) {i : Nat} (h1 : o ≤ i) (h2 : i < o + c) : P i = true := by
-  have e : Nat.add o (i - o) = i := by simp only [Nat.add_eq]; omega
-  have := h (i - o) (by omega)
-  rw [hf, e] at this
-  exact this
 
 theorem rec2s : (List.range D.R1.length).all (rec2OK C D) = true := by
   rw [Nat.eq_of_beq_eq_true nR1, List.all_eq_true]

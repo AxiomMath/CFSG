@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSASmallReeExclusion
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,20 +14,15 @@ open CFSG.Assembly.LowTwoRank Equiv Equiv.Perm
 
 namespace AlternatingModel
 
-theorem swap_mul_swap_mem_alternatingGroup {a b c d : Fin 8} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin 8) := by
-  rw [mem_alternatingGroup, map_mul, sign_swap hab, sign_swap hcd]
-  decide
-
 theorem exists_elementaryAbelian_eight {n : ℕ} (h : 8 ≤ n) :
     ∃ E : Subgroup (alternatingGroup (Fin n)), IsElementaryAbelian 2 E ∧ Nat.card E = 2 ^ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let x : alternatingGroup (Fin 8) :=
-    ⟨swap 0 1 * swap 2 3, swap_mul_swap_mem_alternatingGroup (by decide) (by decide)⟩
+    ⟨swap 0 1 * swap 2 3, mem_alt8_of_two_swaps (by decide) (by decide)⟩
   let y : alternatingGroup (Fin 8) :=
-    ⟨swap 0 2 * swap 1 3, swap_mul_swap_mem_alternatingGroup (by decide) (by decide)⟩
+    ⟨swap 0 2 * swap 1 3, mem_alt8_of_two_swaps (by decide) (by decide)⟩
   let t : alternatingGroup (Fin 8) :=
-    ⟨swap 4 5 * swap 6 7, swap_mul_swap_mem_alternatingGroup (by decide) (by decide)⟩
+    ⟨swap 4 5 * swap 6 7, mem_alt8_of_two_swaps (by decide) (by decide)⟩
   have hx : x * x = 1 := Subtype.ext (by decide)
   have hy : y * y = 1 := Subtype.ext (by decide)
   have ht : t * t = 1 := Subtype.ext (by decide)
@@ -51,12 +48,12 @@ theorem exists_elementaryAbelian_eight {n : ℕ} (h : 8 ≤ n) :
     intro g hg
     rw [Subgroup.mem_inf] at hg
     have hgS : g ∈ S := sup_le (Subgroup.zpowers_le.mpr hxS) (Subgroup.zpowers_le.mpr hyS) hg.2
-    rcases SmallReeExclusion.eq_one_or_eq_of_mem_zpowers ht hg.1 with rfl | rfl
+    rcases mem_zpowers_involution ht hg.1 with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hgS htS
   have hyz : y ∉ Subgroup.zpowers x := by
     intro hmem
-    rcases SmallReeExclusion.eq_one_or_eq_of_mem_zpowers hx hmem with h | h
+    rcases mem_zpowers_involution hx hmem with h | h
     · exact hy1 h
     · exact hyx h
   obtain ⟨hE, hEcard⟩ := SmallReeExclusion.triple_isElementaryAbelian_card (hord t ht ht1)

@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage4.T2BSL
 public import CFSG.GH74.GLS.Stage4.T2P51
 public import CFSG.GH74.GLS.Stage4.T2Four
 public import CFSG.GH74.GLS.Stage4.T2HAnti
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -25,7 +30,7 @@ theorem t2B_factor {z t : G} {K : Subgroup G} {F : Type} [Field F] [Finite F]
     ∃ (Hd : Subgroup G) (w : G), Hd ≤ K ∧ IsCyclic ↥Hd ∧ Nat.card ↥Hd = d ∧
       (∀ x ∈ K, x ∈ Hd ↔ x * t = t * x) ∧ w ∈ K ∧ w * w = z ∧ t * w * t⁻¹ = w⁻¹ ∧
       (∀ x ∈ Hd, w * x * w⁻¹ = x⁻¹) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   obtain ⟨φ, hinj, hrange, hzφ, hτ, hsq⟩ := exists_coords0 h2 hz hzK htt e g hact
   have hg2 : (g : Matrix (Fin 2) (Fin 2) F) * (g : Matrix (Fin 2) (Fin 2) F) =
       (-((Matrix.GeneralLinearGroup.det g : Fˣ) : F)) • (1 : Matrix (Fin 2) (Fin 2) F) :=
@@ -102,36 +107,12 @@ end Factor
 
 section Aux
 
-theorem t2B_eps (q : ℕ) (hq : Odd q) : ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (q : ℤ) ≡ ε [ZMOD 4] := by
-  have h4 : q % 4 = 1 ∨ q % 4 = 3 := by
-    obtain ⟨k, hk⟩ := hq
-    omega
-  rcases h4 with h | h
-  · exact ⟨1, Or.inl rfl, by unfold Int.ModEq; omega⟩
-  · exact ⟨-1, Or.inr rfl, by unfold Int.ModEq; omega⟩
-
 theorem t2B_d (q : ℕ) (hq : 5 ≤ q) (ε : ℤ) (hε : ε = 1 ∨ ε = -1) :
     ∃ d : ℕ, (d : ℤ) = q + ε := by
   refine ⟨(q + ε).toNat, Int.toNat_of_nonneg ?_⟩
   rcases hε with rfl | rfl <;> omega
 
 variable {G : Type} [Group G]
-
-theorem t2B_sup_comm {A B : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hAB x).1 hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_comm hAB y).1 hy
-  have e1 : a * b * (a' * b') = (a * a') * (b * b') := by
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← hAB a' ha' b hb]
-      _ = (a * a') * (b * b') := by group
-  have e2 : a' * b' * (a * b) = (a' * a) * (b' * b) := by
-    calc a' * b' * (a * b) = a' * (b' * a) * b := by group
-      _ = a' * (a * b') * b := by rw [← hAB a ha b' hb']
-      _ = (a' * a) * (b' * b) := by group
-  rw [e1, e2, hA a ha a' ha', hB b hb b' hb']
 
 theorem t2B_cyclic_comm (A : Subgroup G) (hA : IsCyclic ↥A) :
     ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
@@ -177,8 +158,8 @@ theorem t2Four_of_rem (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hR
   have hodd₂ : Odd (Nat.card F₂) := by rw [hSet.card₂]; exact hSet.odd₂
   have h3₁ : 3 < Nat.card F₁ := by rw [hSet.card₁]; have := hSet.five; omega
   have h3₂ : 3 < Nat.card F₂ := by rw [hSet.card₂]; omega
-  obtain ⟨ε₁, hε₁, hq₁⟩ := t2B_eps q₁ hSet.odd₁
-  obtain ⟨ε₂, hε₂, hq₂⟩ := t2B_eps q₂ hSet.odd₂
+  obtain ⟨ε₁, hε₁, hq₁⟩ := exists_eps q₁ hSet.odd₁
+  obtain ⟨ε₂, hε₂, hq₂⟩ := exists_eps q₂ hSet.odd₂
   obtain ⟨d₁, hd₁⟩ := t2B_d q₁ hSet.five ε₁ hε₁
   obtain ⟨d₂, hd₂⟩ := t2B_d q₂ h5₂ ε₂ hε₂
   obtain ⟨e₁, g₁, hns₁, hact₁⟩ := hRem.diag₁
@@ -197,7 +178,7 @@ theorem t2Four_of_rem (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hR
   have hHd₁t : ∀ x ∈ Hd₁, x * t = t * x := fun x hx => (hiff₁ x (hHd₁K hx)).1 hx
   have hHd₂t : ∀ x ∈ Hd₂, x * t = t * x := fun x hx => (hiff₂ x (hHd₂K hx)).1 hx
   have hAc : ∀ x ∈ Hd₁ ⊔ Hd₂, ∀ y ∈ Hd₁ ⊔ Hd₂, x * y = y * x :=
-    t2B_sup_comm hHd₁c hHd₂c hHd₁₂
+    comm_sup_of hHd₁c hHd₂c hHd₁₂
   have hAt : ∀ x ∈ Hd₁ ⊔ Hd₂, x * t = t * x := by
     have : Hd₁ ⊔ Hd₂ ≤ centralizer ({t} : Set G) :=
       sup_le (fun x hx => Subgroup.mem_centralizer_singleton_iff.2 (hHd₁t x hx))
@@ -214,7 +195,7 @@ theorem t2Four_of_rem (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hR
     have hxt : Commute x t := hAt x hx
     exact (hxt.zpow_right n).eq
   set H : Subgroup G := (Hd₁ ⊔ Hd₂) ⊔ Subgroup.zpowers t with hHdef
-  have hHc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x := t2B_sup_comm hAc hZc hAZ
+  have hHc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x := comm_sup_of hAc hZc hAZ
   have htH : t ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hHd₁H : Hd₁ ≤ H := le_sup_left.trans le_sup_left
   have hHd₂H : Hd₂ ≤ H := le_sup_right.trans le_sup_left
@@ -222,9 +203,9 @@ theorem t2Four_of_rem (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hR
     hHd₁H ((hiff₁ z hSet.z_mem₁).2 hRem.comm_z.symm)
   have hform : ∀ x ∈ H, ∃ h₁ ∈ Hd₁, ∃ h₂ ∈ Hd₂, x = h₁ * h₂ ∨ x = h₁ * h₂ * t := by
     intro x hx
-    obtain ⟨p, hp, s, hs, rfl⟩ := (mem_sup_iff_of_comm hAZ x).1 hx
-    obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := (mem_sup_iff_of_comm hHd₁₂ p).1 hp
-    rcases t2C_zpowers_cases htt hs with rfl | rfl
+    obtain ⟨p, hp, s, hs, rfl⟩ := (mem_sup_iff_of_comm' hAZ x).1 hx
+    obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := (mem_sup_iff_of_comm' hHd₁₂ p).1 hp
+    rcases zpowers_cases htt hs with rfl | rfl
     · exact ⟨h₁, hh₁, h₂, hh₂, Or.inl (mul_one _)⟩
     · exact ⟨h₁, hh₁, h₂, hh₂, Or.inr rfl⟩
   have hHK₁ : H ⊓ K₁ = Hd₁ :=

@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Co1Three.ActSound
 public import Certificates.Data.Kernel.Co1Three.Dual
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -69,7 +72,7 @@ theorem dgK_iter {p : Nat} (hp : 0 < p) (n r i : Nat) (hi : i < n) : ∀ (a e : 
   | a, e + 1 => by
     change dgK p (strictN (Nat.rec (motive := fun _ => Nat) a
       (fun _ b => strictN b fun b => addVK p n b r) e) fun b => addVK p n b r) i = _
-    rw [strictN_eq, dgK_addVK hp n _ _ i hi, dgK_iter hp n r i hi a e]
+    rw [KS.QMdlK.strictN_q, dgK_addVK hp n _ _ i hi, dgK_iter hp n r i hi a e]
     push_cast
     ring
 
@@ -82,7 +85,7 @@ theorem dgK_actK {p : Nat} (hp : 0 < p) (n i : Nat) (hi : i < n) : ∀ (rows : L
   | r :: rows, v, acc => by
     change dgK p (strictN (v % p) fun e => strictN (Nat.rec (motive := fun _ => Nat) acc
       (fun _ b => strictN b fun b => addVK p n b r) e) fun acc' => actK p n rows (v / p) acc') i = _
-    rw [strictN_eq, strictN_eq, dgK_actK hp n i hi rows, dgK_iter hp n r i hi, List.length_cons,
+    rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, dgK_actK hp n i hi rows, dgK_iter hp n r i hi, List.length_cons,
       Finset.sum_range_succ']
     simp only [dgK_succ, List.getD_cons_succ, List.getD_cons_zero]
     have e : ((v % p : Nat) : ZMod p) = dgK p v 0 := by
@@ -94,19 +97,19 @@ theorem dgK_actK {p : Nat} (hp : 0 < p) (n i : Nat) (hi : i < n) : ∀ (rows : L
 theorem dualRowK_sound {p n : Nat} (hp : 0 < p) {M D : List Nat} (h : dualRowK p n M D = true)
     (f v : Nat) : dotK p n (actK p n D f 0) (actK p n M v 0) = dotK p n f v := by
   unfold dualRowK at h
-  simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false] at h
+  simp only [bIf_iff, Bool.false_eq_true, and_false, or_false] at h
   obtain ⟨hM, hD, hall⟩ := h
   have hMl : M.length = n := by
-    rw [← lenL_eq]
+    rw [← Co1Sub.lenL_eq_length]
     exact Nat.eq_of_beq_eq_true hM
   have hDl : D.length = n := by
-    rw [← lenL_eq]
+    rw [← Co1Sub.lenL_eq_length]
     exact Nat.eq_of_beq_eq_true hD
   have hdual : ∀ i < n, ∀ j < n,
       (dotK p n (M.getD i 0) (D.getD j 0) : ZMod p) = if j = i then 1 else 0 := by
     intro i hi j hj
     have e := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec (CFSG.KS.allN_spec hall i hi) j hj)
-    rw [getL_eq, getL_eq, nrec_eq] at e
+    rw [Sporadic.Co1.Module.Odd.getL73, Sporadic.Co1.Module.Odd.getL73, nIf_eq] at e
     rw [e]
     by_cases hij : i = j
     · rw [ite_eq_left (by rw [hij]; exact Nat.beq_refl j), ite_eq_left hij.symm, Nat.cast_one]
@@ -152,7 +155,7 @@ theorem dualsK_sound {p n : Nat} : ∀ {NZ DZ : List (Nat × List Nat)}, dualsK 
   | x :: NZ, y₀ :: DZ, h, y, hy => by
     have h' : Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
         (dualsK p n NZ DZ) (dualRowK p n x.2 y₀.2)) (Nat.beq x.1 y₀.1) = true := h
-    simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false] at h'
+    simp only [bIf_iff, Bool.false_eq_true, and_false, or_false] at h'
     rcases List.mem_cons.1 hy with rfl | hy
     · exact ⟨x, List.mem_cons_self, Nat.eq_of_beq_eq_true h'.1, h'.2.1⟩
     · obtain ⟨x', hx', e, hd⟩ := dualsK_sound h'.2.2 y hy

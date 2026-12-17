@@ -47,6 +47,7 @@ public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A1TwistedE6
 public import CFSG.RankThree.PartOne.KE.SigmaPerX
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public noncomputable section
 
@@ -278,7 +279,7 @@ theorem d4Q_ordProj {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hq : 2 ≤ q)
     (n := (q + 1) * (q ^ 3 + 1)) hn₀
     (R := (q : ℤ) ^ 12 * ((q : ℤ) - 1) * ((q : ℤ) ^ 3 - 1) * ((q : ℤ) ^ 8 + (q : ℤ) ^ 4 + 1))
     (by
-      simp only [Nat.cast_mul, CTTw.cast_pow_sub_one (by omega : 1 ≤ q), Nat.cast_add,
+      simp only [Nat.cast_mul, cast_pow_sub_one (by omega : 1 ≤ q), Nat.cast_add,
         Nat.cast_pow, Nat.cast_one]
       ring)
     (by

@@ -20,6 +20,7 @@ public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -55,23 +56,10 @@ theorem isExtraspecialExpP_of_isSylowOf_bar {G : Type} [Group G] [Finite G] {L Q
   obtain ⟨Pb, hPb⟩ := exists_sylow_map_subgroupOf_mk' hQ.exists_sylow_eq_subgroupOf
   have hf : Function.Injective ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp
       (Subgroup.inclusion hQL)) := injective_comp_subgroupOf_mk' hQL hQO2
-  have hr := range_comp_subgroupOf_mk' hQL
+  have hr := UC22.uc22r3e5c_bar2_map_range hQL
   have e : ↥Q ≃* ↥(Pb : Subgroup (Bar2 L)) :=
     (MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr (hr.trans hPb.symm))
   exact isExtraspecialExpP_of_mulEquiv e (h Pb)
-
-private theorem exponent_eq_three {P : Type} [Group P] (hexp : ∀ g : P, g ^ 3 = 1)
-    (hnt : Nat.card P ≠ 1) : Monoid.exponent P = 3 := by
-  have hdvd : Monoid.exponent P ∣ 3 := Monoid.exponent_dvd_of_forall_pow_eq_one hexp
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
-  · exfalso
-    apply hnt
-    have h1 : ∀ g : P, g = 1 := fun g => by
-      have := Monoid.pow_exponent_eq_one g
-      rwa [h, pow_one] at this
-    have : Subsingleton P := ⟨fun a b => (h1 a).trans (h1 b).symm⟩
-    exact Nat.card_of_subsingleton (1 : P)
-  · exact h
 
 private theorem isHeisThree_sylow_of_mulEquiv {X N : Type} [Group X] [Group N] [Finite X]
     [Finite N] (e : X ≃* N) (Q₀ : Sylow 3 N) (h : IsHeisThree ↥(Q₀ : Subgroup N))
@@ -140,15 +128,15 @@ private theorem isHeisThree_sylow_ru
   obtain ⟨e⟩ := hY
   exact isHeisThree_sylow_of_ex27
     (CFSG.RankThree.Asc83Table.Ru.facts.x_cube (spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.y_cube (spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.z_x (spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.z_y (spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.z_ne (spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     CFSG.RankThree.Asc83Table.Ru.factorization_card
     (e : Y ≃* CFSG.Blueprint.NativeSporadic.Ru) S
 
@@ -158,15 +146,15 @@ private theorem isHeisThree_sylow_he
   obtain ⟨e⟩ := hY
   exact isHeisThree_sylow_of_ex27
     (CFSG.RankThree.Asc83Table.He.facts.x_cube (specP 7 50)
-      CFSG.RankThree.Asc83Table.He.he_check)
+      Certificates.certificate8001)
     (CFSG.RankThree.Asc83Table.He.facts.y_cube (specP 7 50)
-      CFSG.RankThree.Asc83Table.He.he_check)
+      Certificates.certificate8001)
     (CFSG.RankThree.Asc83Table.He.facts.z_x (specP 7 50)
-      CFSG.RankThree.Asc83Table.He.he_check)
+      Certificates.certificate8001)
     (CFSG.RankThree.Asc83Table.He.facts.z_y (specP 7 50)
-      CFSG.RankThree.Asc83Table.He.he_check)
+      Certificates.certificate8001)
     (CFSG.RankThree.Asc83Table.He.facts.z_ne (specP 7 50)
-      CFSG.RankThree.Asc83Table.He.he_check)
+      Certificates.certificate8001)
     CFSG.RankThree.Asc83Table.He.factorization_card
     (e : Y ≃* CFSG.Blueprint.NativeSporadic.He) S
 
@@ -176,15 +164,15 @@ private theorem isHeisThree_sylow_j4
   obtain ⟨e⟩ := hY
   exact isHeisThree_sylow_of_ex27
     (CFSG.RankThree.Asc83Table.J4.facts.x_cube (spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.y_cube (spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.z_x (spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.z_y (spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.z_ne (spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     CFSG.RankThree.Asc83Table.J4.factorization_card
     (e : Y ≃* CFSG.Blueprint.NativeSporadic.J4) S
 
@@ -195,7 +183,7 @@ private theorem isHeisThree_sylow_m24
   exact isHeisThree_sylow_of_ex27
     CFSG.RankThree.Asc83Table.M24.X_cube CFSG.RankThree.Asc83Table.M24.Y_cube
     CFSG.RankThree.Asc83Table.M24.Z_X CFSG.RankThree.Asc83Table.M24.Z_Y
-    CFSG.RankThree.Asc83Table.M24.Z_ne CFSG.RankThree.Asc83Table.M24.factorization_card
+    CFSG.RankThree.Asc83Table.M24.Z_ne RankThree.PartTwo.Sec21.Hering214.factorization_three_card_m24
     (e : Y ≃* CFSG.Blueprint.NativeSporadic.M24) S
 
 end Sporadic

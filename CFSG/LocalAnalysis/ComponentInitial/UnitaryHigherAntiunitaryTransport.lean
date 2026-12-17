@@ -37,24 +37,9 @@ variable (h : UnitaryFieldData p f K) {C C₀ : Matrix (Fin n) (Fin n) K} {H : G
 
 include hH
 
-theorem inv_gram_eq :
-    (((H⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * C₀ *
-      ((H⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = C := by
-  rw [← hH, ← barTranspose_mul_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Matrix.map_one _ (map_zero h.bar) (map_one h.bar), transpose_one, Matrix.one_mul,
-    Matrix.mul_one]
-
-theorem conj_mem_gramSU_of_gram {g : GL (Fin n) K} (hg : g ∈ gramSU h C₀) :
-    H * g * H⁻¹ ∈ gramSU h C := by
-  refine mem_gramSU.mpr ⟨?_, ?_⟩
-  · rw [Units.val_mul, Units.val_mul, barTranspose_mul_mul, barTranspose_mul_mul, hH,
-      (mem_gramSU.mp hg).1, inv_gram_eq h hH]
-  · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, (mem_gramSU.mp hg).2, mul_one, ← det_mul,
-      ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
-
 @[expose] noncomputable def gramTransportSU : gramSU h C₀ ≃* gramSU h C where
-  toFun g := ⟨H * g * H⁻¹, conj_mem_gramSU_of_gram h hH g.2⟩
-  invFun g := ⟨H⁻¹ * g * H⁻¹⁻¹, conj_mem_gramSU_of_gram h (inv_gram_eq h hH) g.2⟩
+  toFun g := ⟨H * g * H⁻¹, RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h hH g.2⟩
+  invFun g := ⟨H⁻¹ * g * H⁻¹⁻¹, RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h (RankThree.PartOne.KCUnitaryDefining.gram_inv_of_gram h hH) g.2⟩
   left_inv g := Subtype.ext (by
     change H⁻¹ * (H * (g : GL (Fin n) K) * H⁻¹) * H⁻¹⁻¹ = g
     group)
@@ -142,3 +127,29 @@ theorem isPrimeFormGram_blockSwapGL [CharP K 2] {r : ℕ} (hr : r + r = n) :
     · exact zero_mem _
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB
+open Matrix
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ComponentClassification.OuterAutomorphisms (inner)
+variable {r : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData r f K)
+
+public theorem conjHom_eq_one_iff {n : ℕ} (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ r ^ f = 2))
+    (A : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
+    primeFormConjHom h _ A = 1 ↔ ∃ c : Kˣ, h.norm (c : K) = 1 ∧
+      (A : GL (Fin n) K) = GeneralLinearGroup.scalar (Fin n) c := by
+  classical
+  have := h.finite
+  have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
+  obtain ⟨-, -, hker1, -⟩ := unitary_prime_form_full_semilinear_realization h hC hn hq
+  have e := hker1 ⟨A, 1⟩
+  rw [primeFormPsi_apply, map_one, mul_one] at e
+  rw [e]
+  exact ⟨fun h' => h'.2, fun h' => ⟨rfl, h'⟩⟩
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB

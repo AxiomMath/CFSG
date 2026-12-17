@@ -54,7 +54,7 @@ theorem V_le_pCoreOf_of_le_M {X : Subgroup G} (hVX : V ≤ X)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : pCoreOf 2 (Subgroup.normalizer (L : Set G)) ⊓ X ≤ pCoreOf 2 X :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (F7.le_normalizer_inf (hXM.trans (le_normalizer_pCoreOf 2 _)) Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXM.trans (le_normalizer_pCoreOf 2 _)) Subgroup.le_normalizer)
       ((pCoreOf_isPGroup 2 _).to_le inf_le_left)
   exact fun v hv => h1 ⟨S.V_le_pCoreOf_M hv, hVX hv⟩
 
@@ -93,7 +93,7 @@ theorem normalizer_l0_le_M (hhat : IsHatA6 L) :
       Subgroup.normalizer (pCoreOf 2 (l0 L) : Set G) := normalizer_le_normalizer_pCoreOf 2 _
   have hLT : L ⊔ T ≤ Subgroup.normalizer (l0 L : Set G) :=
     sup_le L_le_normalizer_l0 (S.frame.T_le.trans S.normalizer_le_l0)
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have := S.uniqueM.2 M' ⟨hM', (hLT.trans hN).trans hle⟩
   exact this ▸ hN.trans hle
 

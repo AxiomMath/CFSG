@@ -15,7 +15,7 @@ variable {K : Type} [Field K]
 
 theorem factorization_five_mul_sq {e R : ℕ} (he : e ≠ 0) (hR : R ≠ 0) (h5 : ¬ 5 ∣ R) :
     (e ^ 2 * R).factorization 5 = (e ^ 2).factorization 5 := by
-  rw [Nat.factorization_mul (pow_ne_zero 2 he) hR, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero 2 he) hR, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h5, add_zero]
 
 theorem not_five_dvd_plus {p : ℕ} (hp : p % 5 = 1) : ¬ 5 ∣ p ^ 3 * (p + 1) * (p ^ 2 + p + 1) := by

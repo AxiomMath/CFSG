@@ -102,7 +102,7 @@ theorem tPerm_val_of_tPOK
   unfold tPOK at h
   rw [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨h0, hall⟩ := h
-  have hstep := allIn_eq_true.1 hall
+  have hstep := KS.PK.mth_allIn_iff.1 hall
   intro p
   induction p using Nat.strong_induction_on with
   | _ p ih =>
@@ -135,7 +135,7 @@ theorem rep_tR_of_tPOK
 
 theorem rep_letterJ {z : ℤ} (hz : z.natAbs ≤ 13) :
     Rep 306936 (letterJ letters z) (genLetterG z) := by
-  have hsz : letters.size = 26 := by rw [letters_size, chainWords_size]
+  have hsz : letters.size = 26 := by rw [letters_size, LocalAnalysis.WeakClosure81.SporFi24.chainWords_size']
   unfold letterJ genLetterG
   by_cases hpos : 0 < z
   · rw [ite_eq_left hpos, ite_eq_left hpos]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONAut
 public import CFSG.LieType.SteinbergBRSmallAltSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
-
-theorem center_alt_six : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    norm_num [Nat.factorial]
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center (alternatingGroup (Fin 6))) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : alternatingGroup (Fin 6), a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-    have hprime := @IsSimpleGroup.prime_card _ ⟨fun a b => hcomm a b⟩ hs
-    rw [hcard] at hprime
-    exact absurd hprime (by norm_num)
 
 theorem center_eq_ker_of_alt {K : Type} [Group K] (f : K →* alternatingGroup (Fin 6))
     (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center K) :
@@ -34,7 +22,7 @@ theorem center_eq_ker_of_alt {K : Type} [Group K] (f : K →* alternatingGroup (
     intro b
     obtain ⟨c, rfl⟩ := hf b
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz c]
-  rwa [center_alt_six, Subgroup.mem_bot] at this
+  rwa [center_alternatingGroup_six, Subgroup.mem_bot] at this
 
 theorem card_le_nine_of_pGroup_mulAut {K : Type} [Group K] [Finite K] (hK : commutator K = ⊤)
     (f : K →* alternatingGroup (Fin 6)) (hf : Function.Surjective f)
@@ -89,16 +77,6 @@ theorem card_le_nine_of_pGroup_mulAut {K : Type} [Group K] [Finite K] (hK : comm
   have h27 : 3 ^ 3 ∣ 360 := (Nat.pow_dvd_pow 3 hk3).trans hdvd
   norm_num at h27
 
-theorem commutator_mul_central {K : Type*} [Group K] {c₁ c₂ n₁ n₂ : K}
-    (h₁ : n₁ ∈ Subgroup.center K) (h₂ : n₂ ∈ Subgroup.center K) :
-    ⁅c₁ * n₁, c₂ * n₂⁆ = ⁅c₁, c₂⁆ := by
-  have e₁ : ⁅n₁, c₂ * n₂⁆ = 1 :=
-    commutatorElement_eq_one_iff_commute.2 (Subgroup.mem_center_iff.1 h₁ _).symm
-  have e₂ : ⁅c₁, n₂⁆ = 1 :=
-    commutatorElement_eq_one_iff_commute.2 (Subgroup.mem_center_iff.1 h₂ _)
-  rw [commutatorElement_mul_left_eq_conj_mul, e₁, mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_right_eq_mul_conj, e₂, mul_one, mul_inv_cancel_right]
-
 theorem isPerfect_of_ext_alt {K : Type} [Group K] (f : K →* alternatingGroup (Fin 6))
     (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center K)
     (hN : Nat.card f.ker = 3) {a b : K} (hab : ⁅a, b⁆ ∈ f.ker) (hne : ⁅a, b⁆ ≠ 1) :
@@ -144,7 +122,7 @@ theorem isPerfect_of_ext_alt {K : Type} [Group K] (f : K →* alternatingGroup (
       exact Subgroup.mem_sup_of_normal_right.1 hk
     obtain ⟨c₁, hc₁, n₁, hn₁, rfl⟩ := hmem a
     obtain ⟨c₂, hc₂, n₂, hn₂, rfl⟩ := hmem b
-    rw [commutator_mul_central (hker hn₁) (hker hn₂)] at hab hne
+    rw [commutatorElement_mul_center (hker hn₁) (hker hn₂)] at hab hne
     exact hne (hbot _ ⟨Subgroup.commutator_mem_commutator (Subgroup.mem_top _)
       (Subgroup.mem_top _), hab⟩)
   ·

@@ -81,3 +81,20 @@ set_option compiler.extract_closed false in
     allCheck canon4 uElems && uGenWords.all wordOK
 
 end CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+
+end
+
+namespace CFSG.KC.U43
+open CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+set_option exponentiation.threshold 1024
+set_option maxRecDepth 20000
+
+public theorem getD_mul4 (a b : List ℕ) {l : ℕ} (hl : l < 16) : (mul4 a b).getD l 0 =
+    addC (addC (addC (mulC (a.getD (4 * (l / 4)) 0) (b.getD (l % 4) 0))
+      (mulC (a.getD (4 * (l / 4) + 1) 0) (b.getD (4 + l % 4) 0)))
+      (mulC (a.getD (4 * (l / 4) + 2) 0) (b.getD (8 + l % 4) 0)))
+      (mulC (a.getD (4 * (l / 4) + 3) 0) (b.getD (12 + l % 4) 0)) := by
+  simp only [mul4, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hl,
+    Option.map_some, Option.getD_some, Array.getD_eq_getD_getElem?, List.getElem?_toArray]
+
+end CFSG.KC.U43

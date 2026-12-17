@@ -52,11 +52,6 @@ theorem weylMatrix_injective : Function.Injective (weylMatrix (τ := τ)) := by
   refine ext_single fun i => ?_
   rw [← weylMatrix_mulVec, ← weylMatrix_mulVec, h]
 
-theorem eq_of_smul_single_eq {w w' : WeylGroup τ}
-    (h : ∀ j, w • (Pi.single j 1 : Fin τ.rank → ℤ) = w' • (Pi.single j 1 : Fin τ.rank → ℤ)) :
-    w = w' :=
-  ext_single h
-
 variable (R : Type*) [CommRing R]
 
 @[expose] def dualMatrix (w : WeylGroup τ) : Matrix (Fin τ.rank) (Fin τ.rank) R :=
@@ -206,20 +201,18 @@ theorem permLattice_eq_mulVec (x : Fin Tag.E6.rank → ℤ) :
 
 @[expose] def e6RootVec (m : Fin 72) : Fin Tag.E6.rank → ℤ := e6Certificate.root m
 
-theorem length_e6Certificate_roots : e6Certificate.roots.length = 72 := by decide
-
 theorem isRoot_e6RootVec (m : Fin 72) : IsRoot Tag.E6 (e6RootVec m) :=
-  RootCertificate.isRoot_root e6Certificate_check m (by rw [length_e6Certificate_roots]; exact m.2)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check m (by rw [C2E6Std.length_e6Certificate]; exact m.2)
 
 theorem isRoot_iff_exists_e6RootVec {v : Fin Tag.E6.rank → ℤ} :
     IsRoot Tag.E6 v ↔ ∃ m : Fin 72, e6RootVec m = v := by
   refine ⟨fun h => ?_, fun ⟨m, hm⟩ => hm ▸ isRoot_e6RootVec m⟩
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq e6Certificate_check h
-  exact ⟨⟨k, length_e6Certificate_roots ▸ hk⟩, rfl⟩
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check h
+  exact ⟨⟨k, C2E6Std.length_e6Certificate ▸ hk⟩, rfl⟩
 
 theorem wordProd_e6Word_smul (ω : List (Fin 6)) (v : Fin Tag.E6.rank → ℤ) :
     (coxeterSystem Tag.E6).wordProd (e6Word ω) • v = (e6Word ω).foldr (reflect Tag.E6) v :=
-  wordProd_smul _ v
+  HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' _ v
 
 theorem weylMatrix_wordProd_e6 {ω : List (Fin 6)} {M : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ}
     (h : ∀ j : Fin 6, (e6Word ω).foldr (reflect Tag.E6) (Pi.single (e6Index j) 1) =
@@ -322,5 +315,85 @@ theorem mem_support56 (i : Fin Tag.E6.rank) : i ∈ support56 ↔ (i = e6Index 4
 theorem mem_rootKernel {z : Fin Tag.E6.rank → R} {α : Fin Tag.E6.rank → ℤ} :
     α ∈ rootKernel z ↔ IsRoot Tag.E6 α ∧ charVal z α = 0 :=
   Iff.rfl
+
+end CFSG.RankThree.E6
+
+end
+
+namespace CFSG.RankThree.Classical2
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.E6
+open scoped Matrix
+
+public theorem e6Rho_symm : e6Rho.symm = e6Rho := by decide
+
+end CFSG.RankThree.Classical2
+
+namespace CFSG.RankThree.Classical2
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.E6
+open scoped Matrix MatrixGroups
+
+public theorem chainRoot13_apply_eq_zero : ∀ i j : Fin 3, ∀ l : Fin Tag.E6.rank, l ∉ support13 →
+    chainRoot chain13 i j l = 0 := by
+  intro i j l hl
+  simp only [chainRoot]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  have hk : chain13 k ≠ l := fun h => hl (by
+    rw [← h]
+    fin_cases k
+    · exact (mem_support13 _).2 (Or.inl rfl)
+    · exact (mem_support13 _).2 (Or.inr rfl))
+  simp [hk]
+
+end CFSG.RankThree.Classical2
+
+namespace CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.E6
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_weyl_smul_neg (w : WeylGroup Tag.E6) (x : Fin Tag.E6.rank → ℤ) :
+    w • (-x) = -(w • x) := by
+  rw [← weylMatrix_mulVec, Matrix.mulVec_neg, weylMatrix_mulVec]
+
+end CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag
+
+namespace CFSG.RankThree.Lattice
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.E6
+open Matrix
+
+public theorem weylMatrix_wordProd_of {τ : Tag} {ω : List (Fin τ.rank)}
+    {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
+    (h : ∀ j : Fin τ.rank, ω.foldr (reflect τ) (Pi.single j 1) = fun i => M i j) :
+    weylMatrix ((coxeterSystem τ).wordProd ω) = M := by
+  ext i j
+  rw [weylMatrix_apply, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
+  exact congrFun (h j) i
+
+end CFSG.RankThree.Lattice
+
+namespace CFSG.LieType.ChevTwo.Inversion
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.E6
+
+public theorem e6Rho_involutive (i : Fin Tag.E6.rank) : e6Rho (e6Rho i) = i := by
+  revert i
+  decide
+
+end CFSG.LieType.ChevTwo.Inversion
+
+namespace CFSG.RankThree.E6
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem permLattice_e6Rho_e6Rho (x : Fin Tag.E6.rank → ℤ) :
+    permLattice e6Rho (permLattice e6Rho x) = x := by
+  have h := permLattice_symm_permLattice e6Rho x
+  rwa [Classical2.e6Rho_symm] at h
 
 end CFSG.RankThree.E6

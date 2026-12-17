@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.HyperCoverLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -166,7 +167,7 @@ theorem hyperGen_of_generation [Finite Y] (K E : Subgroup Y) [K.Normal] (hK : Op
     obtain ⟨k, hk, hcomm⟩ := exists_fixed_lift K H (isPGroup_three_of_le hE.2 hHE) x hx3 hfix
     refine ⟨k, ?_, hk⟩
     exact Subgroup.subset_closure ⟨k.2, H, hHE, hHi, hcomm⟩
-  have htop := eq_top_of_map_eq_top_of_perfect (QuotientGroup.mk' (Subgroup.center K))
+  have htop := eq_top_of_map_eq_top_central (QuotientGroup.mk' (Subgroup.center K))
     (by simp) hmap
   intro k hk
   have : (⟨k, hk⟩ : K) ∈ N.subgroupOf K := by rw [htop]; trivial

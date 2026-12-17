@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.BorelTitsConstrained
 public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196Facts
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.RadicalQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,55 +46,11 @@ theorem conj_mem_pCoreOf (p : ℕ) (M : Subgroup Y) (g : Y) (h1 : ∀ m ∈ M, g
   rw [← hxr]
   simp [he, conjSubEquiv_val]
 
-theorem pCoreOf_isPGroup (p : ℕ) (M : Subgroup Y) : IsPGroup p ↥(pCoreOf p M) :=
-  CFSG.pCore_isPGroup.map M.subtype
-
-theorem pCoreOf_le (p : ℕ) (M : Subgroup Y) : pCoreOf p M ≤ M :=
-  Subgroup.map_subtype_le _
-
-theorem eq_one_of_mem_of_not_dvd {p : ℕ} [hp : Fact p.Prime] {H K : Subgroup Y}
-    (hH : IsPGroup p ↥H) (hK : ¬ p ∣ Nat.card ↥K) {k : Y} (hkH : k ∈ H) (hkK : k ∈ K) :
-    k = 1 := by
-  obtain ⟨n, hn⟩ := hH ⟨k, hkH⟩
-  have hordH : orderOf (⟨k, hkH⟩ : ↥H) ∣ p ^ n := orderOf_dvd_of_pow_eq_one hn
-  have hordK : orderOf (⟨k, hkK⟩ : ↥K) ∣ Nat.card ↥K := orderOf_dvd_natCard _
-  have heqH : orderOf (⟨k, hkH⟩ : ↥H) = orderOf k := (Subgroup.orderOf_coe _).symm
-  have heqK : orderOf (⟨k, hkK⟩ : ↥K) = orderOf k := (Subgroup.orderOf_coe _).symm
-  have hcop : Nat.Coprime (orderOf k) p := by
-    refine Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hp.out).2 ?_)
-    intro hdvd
-    apply hK
-    exact dvd_trans (heqK ▸ hdvd) hordK
-  have h1 : orderOf k = 1 :=
-    (Nat.Coprime.pow_right n hcop).eq_one_of_dvd (heqH ▸ hordH)
-  exact orderOf_eq_one_iff.1 h1
-
 @[expose] def H196LQ (p : ℕ) (H S : Subgroup Y) : Prop :=
   ∀ Q : Subgroup Y, Q ≤ S → Q ≠ ⊥ → IsPGroup p ↥Q →
     ∀ h ∈ H ⊓ Subgroup.normalizer (Q : Set Y),
       (∀ r ∈ pCoreOf p (H ⊓ Subgroup.normalizer (Q : Set Y)), h * r = r * h) →
         h ∈ pCoreOf p (H ⊓ Subgroup.normalizer (Q : Set Y))
-
-theorem mem_normalizer_subgroupOf_iff {H Q : Subgroup Y} (hQH : Q ≤ H) (n : ↥H) :
-    n ∈ Subgroup.normalizer ((Q.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (n : Y) ∈ Subgroup.normalizer (Q : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx y
-    by_cases hy : y ∈ H
-    · have := hx ⟨y, hy⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · have hyQ : y ∉ Q := fun h => hy (hQH h)
-      have hnyQ : (n : Y) * y * (n : Y)⁻¹ ∉ Q := by
-        intro h
-        apply hy
-        have h2 : y = (n : Y)⁻¹ * ((n : Y) * y * (n : Y)⁻¹) * (n : Y) := by group
-        rw [h2]
-        exact H.mul_mem (H.mul_mem (H.inv_mem n.2) (hQH h)) n.2
-      exact ⟨fun h => absurd h hyQ, fun h => absurd h hnyQ⟩
-  · intro hx x
-    have := hx x
-    simpa [Subgroup.mem_subgroupOf] using this
 
 theorem mem_pCoreOf_of_mem_pCoreOf_subgroupOf {p : ℕ} {H M : Subgroup Y} (N' : Subgroup ↥H)
     (hM : ∀ n ∈ N', (n : Y) ∈ M) (hsurj : ∀ m ∈ M, ∃ n ∈ N', (n : Y) = m)
@@ -152,13 +110,13 @@ theorem h196LQ_of_lieQConstrained {p : ℕ} [Finite Y] (hL : LieQConstrained p) 
     exact Subgroup.mem_bot.2 (Subtype.ext (by simpa using this))
   have key := hL ↥H S' hSn hsimp hna hchev hcent' Q' hQ'S hQ'1 hQ'p
   have hH' : (⟨h, hh.1⟩ : ↥H) ∈ Subgroup.normalizer ((Q' : Subgroup ↥H) : Set ↥H) :=
-    (mem_normalizer_subgroupOf_iff hQH _).2 hh.2
+    (kg7One_mem_normalizer_iff hQH _).2 hh.2
   have hMsub : ∀ n ∈ Subgroup.normalizer ((Q' : Subgroup ↥H) : Set ↥H),
       (n : Y) ∈ H ⊓ Subgroup.normalizer (Q : Set Y) :=
-    fun n hn => ⟨n.2, (mem_normalizer_subgroupOf_iff hQH n).1 hn⟩
+    fun n hn => ⟨n.2, (kg7One_mem_normalizer_iff hQH n).1 hn⟩
   have hMsurj : ∀ m ∈ H ⊓ Subgroup.normalizer (Q : Set Y), ∃ n ∈ Subgroup.normalizer
       ((Q' : Subgroup ↥H) : Set ↥H), (n : Y) = m := fun m hm =>
-    ⟨⟨m, hm.1⟩, (mem_normalizer_subgroupOf_iff hQH _).2 hm.2, rfl⟩
+    ⟨⟨m, hm.1⟩, (kg7One_mem_normalizer_iff hQH _).2 hm.2, rfl⟩
   have hcomm' : ∀ r' ∈ pCoreOf p (Subgroup.normalizer ((Q' : Subgroup ↥H) : Set ↥H)),
       (⟨h, hh.1⟩ : ↥H) * r' = r' * (⟨h, hh.1⟩ : ↥H) := by
     intro r' hr'
@@ -205,13 +163,13 @@ theorem h196LQ_of_ambLQ {p : ℕ} [Finite Y] (hA : I196AmbLQ p) {H S : Subgroup 
     exact Subgroup.mem_bot.2 (Subtype.ext (by simpa using this))
   have key := hA ↥H S' hSn hsimp hna hamb hcent' Q' hQ'S hQ'1 hQ'p
   have hH' : (⟨h, hh.1⟩ : ↥H) ∈ Subgroup.normalizer ((Q' : Subgroup ↥H) : Set ↥H) :=
-    (mem_normalizer_subgroupOf_iff hQH _).2 hh.2
+    (kg7One_mem_normalizer_iff hQH _).2 hh.2
   have hMsub : ∀ n ∈ Subgroup.normalizer ((Q' : Subgroup ↥H) : Set ↥H),
       (n : Y) ∈ H ⊓ Subgroup.normalizer (Q : Set Y) :=
-    fun n hn => ⟨n.2, (mem_normalizer_subgroupOf_iff hQH n).1 hn⟩
+    fun n hn => ⟨n.2, (kg7One_mem_normalizer_iff hQH n).1 hn⟩
   have hMsurj : ∀ m ∈ H ⊓ Subgroup.normalizer (Q : Set Y), ∃ n ∈ Subgroup.normalizer
       ((Q' : Subgroup ↥H) : Set ↥H), (n : Y) = m := fun m hm =>
-    ⟨⟨m, hm.1⟩, (mem_normalizer_subgroupOf_iff hQH _).2 hm.2, rfl⟩
+    ⟨⟨m, hm.1⟩, (kg7One_mem_normalizer_iff hQH _).2 hm.2, rfl⟩
   have hcomm' : ∀ r' ∈ pCoreOf p (Subgroup.normalizer ((Q' : Subgroup ↥H) : Set ↥H)),
       (⟨h, hh.1⟩ : ↥H) * r' = r' * (⟨h, hh.1⟩ : ↥H) := by
     intro r' hr'
@@ -234,7 +192,7 @@ theorem h196_core {p : ℕ} [hp : Fact p.Prime] [Finite Y] {H S : Subgroup Y}
     W = ⊥ := by
   set M : Subgroup Y := H ⊓ Subgroup.normalizer (Q : Set Y) with hM
   set R : Subgroup Y := pCoreOf p M with hR
-  have hRM : R ≤ M := pCoreOf_le p M
+  have hRM : R ≤ M := RankThreeUC.Section5.uc59_pCoreOf_le p M
   have hMH : M ≤ H := inf_le_left
   have hDnQ : ∀ d ∈ D, d ∈ Subgroup.normalizer (Q : Set Y) := fun d hd =>
     Subgroup.mem_normalizer_iff.2 (fun x => hQD d hd x)
@@ -286,7 +244,7 @@ theorem h196_core {p : ℕ} [hp : Fact p.Prime] [Finite Y] {H S : Subgroup Y}
         have := hWR w⁻¹ (W.inv_mem hw) r hr
         simpa using this
       exact R.mul_mem (R.inv_mem hr) h3
-    have hk := eq_one_of_mem_of_not_dvd (pCoreOf_isPGroup p M) hWp hkR hkW
+    have hk := eq_one_of_mem_of_not_dvd (ASVolI.burnsideI25b_pCoreOf_isPGroup p M) hWp hkR hkW
     have hcomm' : r⁻¹ * w⁻¹ = w⁻¹ * r⁻¹ := by
       rw [← commutatorElement_eq_one_iff_mul_comm]
       simpa [commutatorElement_def, mul_assoc] using hk
@@ -336,7 +294,7 @@ theorem h196_core {p : ℕ} [hp : Fact p.Prime] [Finite Y] {H S : Subgroup Y}
     simp only [α, MonoidHom.coe_mk, OneHom.coe_mk, conjSubEquiv_val]
     calc (a : Y) * (r : Y) * (a : Y)⁻¹ = ((r : Y) * (a : Y)) * (a : Y)⁻¹ := by rw [hc]
       _ = (r : Y) := by group
-  have hT := CFSG.GroupTheory.thompson_A_times_B (p := p) (pCoreOf_isPGroup p M) hWp hDp α β hcomm hfix
+  have hT := CFSG.GroupTheory.thompson_A_times_B (p := p) (ASVolI.burnsideI25b_pCoreOf_isPGroup p M) hWp hDp α β hcomm hfix
   have hWcent : ∀ w ∈ W, ∀ r ∈ R, w * r = r * w := by
     intro w hw r hr
     have h1 := congrArg (fun φ : MulAut ↥R => ((φ ⟨r, hr⟩ : ↥R) : Y)) (hT ⟨w, hw⟩)
@@ -351,6 +309,6 @@ theorem h196_core {p : ℕ} [hp : Fact p.Prime] [Finite Y] {H S : Subgroup Y}
     exact hWcent w hw r hr
   rw [eq_bot_iff]
   intro w hw
-  exact (Subgroup.mem_bot).2 (eq_one_of_mem_of_not_dvd (pCoreOf_isPGroup p M) hWp (hWR' hw) hw)
+  exact (Subgroup.mem_bot).2 (eq_one_of_mem_of_not_dvd (ASVolI.burnsideI25b_pCoreOf_isPGroup p M) hWp (hWR' hw) hw)
 
 end CFSG.LocalAnalysis.GLTheoremA

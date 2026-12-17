@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBHBComm
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,11 +16,11 @@ omit [Finite G] in
 theorem mem_normalizer_iSup₂ {P : G → Prop} {S : G → Subgroup G} {o : G}
     (h : ∀ x, P x → o ∈ Subgroup.normalizer (S x : Set G)) :
     o ∈ Subgroup.normalizer ((⨆ (x : G) (_ : P x), S x : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq_self ?_
   rw [Subgroup.map_iSup]
   refine iSup_congr fun x => ?_
   rw [Subgroup.map_iSup]
-  exact iSup_congr fun hx => map_conj_eq_self_of_mem_normalizer (h x hx)
+  exact iSup_congr fun hx => map_conj_eq_self (h x hx)
 
 omit [Finite G] in
 theorem mem_normalizer_of_mem_centralizer {W V : Subgroup G} (hWV : W ≤ V) {o : G}

@@ -27,7 +27,7 @@ theorem twin_le_centralizer_t_gen (hs : AlphaSteps Ω) (hf : TwinFrameData Ω K 
     (hα : alphaOf (Subgroup.closure ({u, z} : Set Y)) = ⊥) {L : Subgroup Y}
     (hL : L ∈ twinSet Ω K) : L ≤ Subgroup.centralizer ({t} : Set Y) := by
   have hΩ : HypOmegaGen Ω := hs.hyp
-  have hzt : z * t = t * z := comm_zt hΩ hf
+  have hzt : z * t = t * z := Hat2A7S.twinFrame_comm_zt hΩ hf
   have hz := hf.hz
   have hzL := isUniqueInvolution_of_mem_twinSet hz hL
   have hαzt : alphaOf (Subgroup.closure ({z, t} : Set Y)) = ⊥ := by
@@ -78,7 +78,7 @@ theorem involution_eq_of_sylow_gen (hP : Q3CL.PartIHypG Ω) (hf : TwinFrameData 
   have hJK' : J ∈ omegaNbr Ω K' := hf.hJ.2 K' hf.hK'
   have hK'K : K' ∈ omegaNbr Ω K := Q3CL.T3.twin_mem_omegaNbr hΩ hK hK'Ω hf.hne hz hzK'
   have hJ₁K_nbr : J₁ ∈ omegaNbr Ω K := ⟨hJ₁Ω, hJ₁K, R₁, hR₁, hR₁J₁, hR₁N⟩
-  have hR₁S : IsSylow2In R₁ J₁ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ₁Ω hR₁ hR₁J₁
+  have hR₁S : IsSylow2In R₁ J₁ := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ₁Ω hR₁ hR₁J₁
   have hR₁2 : IsPGroup 2 R₁ := hR₁S.2.1
   have h8₁ : 8 ≤ Nat.card R₁ := Sec6Gen.eight_le_of_mem_RSet hΩ hR₁
   have hR₁z : R₁ ≤ Subgroup.centralizer ({z} : Set Y) := fun x hx => by

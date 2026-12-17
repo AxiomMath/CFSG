@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79TP
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 @[expose] public section
 
@@ -34,7 +35,7 @@ theorem FS79Hyp.odd_K (h : FS79Hyp b t b₁ b₂ J) :
   have hBO : B ≤ Subgroup.normalizer (O : Set H) := by
     intro β hβ
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-    exact L14.Opp_conj_mem (hBN hβ) hz
+    exact FF79.m42_Opp_conj_mem (hBN hβ) hz
   have hB3 : IsPGroup 3 B := by
     have hE := h.isElemAb_B
     rw [← hB] at hE

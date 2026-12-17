@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatAct
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabEleven
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,8 +77,8 @@ theorem lemma_12_8_10_four_rank {x : G} (hx : x ∈ rconj (centerOf (uOfL22 T M)
   have hπZV : ∀ y ∈ centerOf (uOfL22 T M) ⊔ VZ T M,
       D.π y ∈ Submodule.span (ZMod 2) {D.π a} := by
     intro y hy
-    obtain ⟨c, hc, v, hv, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute
-      (A := centerOf (uOfL22 T M)) (B := VZ T M)
+    obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup'
+      (H := centerOf (uOfL22 T M)) (K := VZ T M)
       (fun c hc v hv => (Subgroup.mem_centralizer_iff.mp hc.2 v (VZ_le_uOfL22 T M hv)).symm) hy
     rw [D.π_mul c hc.1 v (VZ_le_uOfL22 T M hv), (D.π_eq_zero_iff hc.1).mpr hc, zero_add]
     rcases hcases v hv with h1 | h1 | h1 | h1

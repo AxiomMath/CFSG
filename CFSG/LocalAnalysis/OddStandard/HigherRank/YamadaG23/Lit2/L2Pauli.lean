@@ -96,7 +96,7 @@ theorem l2_pauli (S : L2Setup Z A π M H) (hform : L2Form Z A) {ρ : ↥(l2Bar H
       simpa only [QuotientGroup.mk'_apply] using hmu
     have hdvd : 2 ∣ Nat.card (CFSG.oddCore X) := by
       simpa [hι2] using Subgroup.orderOf_dvd_natCard (CFSG.oddCore X) hO
-    exact (lit_odd_card_oddCore X).not_two_dvd_nat hdvd
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X).not_two_dvd_nat hdvd
   have hord : orderOf ι' = 2 := orderOf_eq_prime (p := 2) hpow hne
   have hcent : ι' ∈ center ↥(l2Bar H) := by
     rw [Subgroup.mem_center_iff]

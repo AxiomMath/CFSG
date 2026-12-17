@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLift
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverDisplacement
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicEndgame
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -39,7 +40,7 @@ theorem odd_card_center_of_decomp {G : Type} [Group G] [Finite G] {A : Subgroup 
     have h' := odd_orderOf_of_mem_centerPowRange h
     rw [Subgroup.orderOf_coe, hz₂] at h'
     exact absurd h' (by decide)
-  have hZbar : center (↥A ⧸ center ↥A) = ⊥ := center_eq_bot_of_not_prime hprime
+  have hZbar : center (↥A ⧸ center ↥A) = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hprime
   have hcL : center (↥A ⧸ O) = (center ↥A).map (QuotientGroup.mk' O) :=
     center_quot_eq_map hZbar hOZ
   have eL : (↥A ⧸ O) ⧸ center (↥A ⧸ O) ≃* ↥A ⧸ center ↥A :=

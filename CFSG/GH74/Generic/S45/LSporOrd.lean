@@ -27,7 +27,7 @@ theorem sporRow_m11 :
     SporRow .M11 :=
   sporRow_of_cls_list [] (fun S _ e α h2 h1 => Or.inl (by
     have e' : S ≃* NativeSporadic.M11 := e
-    rw [← card_fixed_congr' e' α]
+    rw [← ru_card_autFixed_congr e' α]
     rw [LAlt.m11_fixed_card (MulAut.congr e' α) (by rw [← map_mul, h2, map_one]) (by
       intro h
       exact h1 ((MulAut.congr e').injective (by rw [h, map_one])))]
@@ -37,7 +37,7 @@ theorem sporRow_m22 :
     SporRow .M22 :=
   sporRow_of_cls_list [] (fun S _ e α h2 h1 => Or.inl (by
     have e' : S ≃* NativeSporadic.M22 := e
-    rw [← card_fixed_congr' e' α]
+    rw [← ru_card_autFixed_congr e' α]
     rcases m22_fixed_card (MulAut.congr e' α) (by rw [← map_mul, h2, map_one]) (by
       intro h
       exact h1 ((MulAut.congr e').injective (by rw [h, map_one]))) with h | h | h <;> rw [h]
@@ -49,7 +49,7 @@ theorem sporRow_m23 :
     SporRow .M23 :=
   sporRow_of_cls_list [] (fun S _ e α h2 h1 => Or.inl (by
     have e' : S ≃* NativeSporadic.M23 := e
-    rw [← card_fixed_congr' e' α]
+    rw [← ru_card_autFixed_congr e' α]
     rw [LAlt.m23_fixed_card (MulAut.congr e' α) (by rw [← map_mul, h2, map_one]) (by
       intro h
       exact h1 ((MulAut.congr e').injective (by rw [h, map_one])))]

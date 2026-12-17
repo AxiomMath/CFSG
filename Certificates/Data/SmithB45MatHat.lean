@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Background.HMathieuPred
 public import Certificates.Certificate7112
 public import CFSG.Quasithin.Background.HMathieuEnumAll
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM11
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Bridge.M23Surj
 
 public section

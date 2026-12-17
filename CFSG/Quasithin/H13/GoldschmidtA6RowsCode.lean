@@ -44,6 +44,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -131,18 +132,13 @@ theorem appC_zero (d : ℕ) (cs : List ℕ) : appC d cs 0 = 0 := by
 
 @[expose] def mulC (d : ℕ) (a b : List ℕ) : List ℕ := b.map (appC d a)
 
-theorem getD_map_zero {f : ℕ → ℕ} (hf : f 0 = 0) (b : List ℕ) (j : ℕ) :
-    (b.map f).getD j 0 = f (b.getD j 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases b[j]? <;> simp [hf]
-
 theorem matOfCols_mulC (d : ℕ) (a b : List ℕ) :
     matOfCols d (mulC d a b) = matOfCols d a * matOfCols d b := by
   ext r j
   rw [Matrix.mul_apply]
   have h1 : matOfCols d (mulC d a b) r j = vecN d (appC d a (b.getD j 0)) r := by
     simp only [matOfCols, Matrix.of_apply, mulC]
-    rw [getD_map_zero (appC_zero d a)]
+    rw [getD_map0 (appC_zero d a)]
   rw [h1, vecN_appC]
   simp [Matrix.mulVec, dotProduct, matOfCols]
 

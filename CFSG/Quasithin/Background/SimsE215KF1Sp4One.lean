@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP6EJ
 public import CFSG.Quasithin.Background.RonanE27Model
 import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 public import CFSG.Quasithin.Background.RonanE27S6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -110,7 +112,7 @@ theorem pkgSp4OneKF1 : PkgSp4OneKF1 := by
         Subgroup.normalizer ((E2.star M H K ⊔ E2.star M H V :
           Subgroup (E2.StarQuot M H)) : Set (E2.StarQuot M H)) := by
       refine sup_le (le_sup_left.trans Subgroup.le_normalizer) fun s hs => ?_
-      refine mem_normalizer_sup ?_ (hTnorm hs)
+      refine mem_normalizer_sup_of_mem ?_ (hTnorm hs)
       rw [Subgroup.normalizer_eq_top_iff.mpr hKstar]
       exact Subgroup.mem_top _
     rw [hKT] at hle

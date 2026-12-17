@@ -2,14 +2,10 @@
 module
 
 public import CFSG.Quasithin.Background.HMathieuCodeMask
-public import CFSG.Quasithin.Background.HMathieuSyl22
 public import CFSG.Quasithin.Background.HMathieuSyl23
-public import CFSG.Quasithin.Background.HMathieuSyl24
 public import CFSG.Quasithin.Background.HMathieuFacts24Base
 public meta import CFSG.Quasithin.Background.HMathieuCodeMask
-public meta import CFSG.Quasithin.Background.HMathieuSyl22
 public meta import CFSG.Quasithin.Background.HMathieuSyl23
-public meta import CFSG.Quasithin.Background.HMathieuSyl24
 public meta import CFSG.Quasithin.Background.HMathieuFacts24Base
 public meta import CFSG.Monster.Code.Basis
 public import CFSG.Quasithin.Background.HMathieuCodeInvInputs

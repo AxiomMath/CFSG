@@ -51,7 +51,7 @@ theorem hypE61_of_tiA (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     have h := hTI g hg hgN
     convert h using 2
     ext x
-    rw [mem_conjSubgroup_iff, mem_conjugate_iff']
+    rw [mem_conjSubgroup_iff, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   refine ⟨hyp.fsu.simple, hyp.fsu.nonabelian, hyp.fsu.qtke, hyp.fsu.sylow,
     ⟨hU.1.1, le_sup_right.trans hU.1.2⟩, fsuV_ne_bot hyp.fsu, hV, hVT, hTN, hTI', ?_⟩
   refine ⟨⟨hU.1.1, inf_le_right.trans inf_le_left⟩, fun M' hM' => ?_⟩

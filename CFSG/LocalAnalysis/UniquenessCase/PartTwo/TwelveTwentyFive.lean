@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12c4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyFiveA
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThreeOne
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem conj_mem_of_mem_proofS (D : Data G) {V L : Subgroup G} (hV : InCalW D.M 
     have hP : IsPGroup 2 ↥(((pCoreOf 2 D.M).subgroupOf N).map ρ) :=
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 D.M).comap_subtype).map ρ
     refine hP.to_le ?_
-    have hON : pCoreOf 2 D.M ≤ N := (uc22p22e_pCoreOf_le_T D).trans (T_le_normalizer_proofE D)
+    have hON : pCoreOf 2 D.M ≤ N := (UC22.uc22p22c_pCoreOf_le_T D).trans (T_le_normalizer_proofE D)
     have hsN : s ∈ N := T_le_normalizer_proofE D hs.1
     have hsE : ρ ⟨s, hsN⟩ = 1 := by
       ext e
@@ -167,7 +168,7 @@ theorem commutator_mem_of_mem_proofS (D : Data G) {V L : Subgroup G} (hV : InCal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLE := le_normalizer_proofE D hL hJL
   have hLCE : L ≤ normalizer ((centralizer (proofE D : Set G) : Subgroup G) : Set G) :=
-    A1a.le_normalizer_centralizer hLE
+    le_normalizer_centralizer_of hLE
   have hLM : L ≤ D.M := hL.2.1
   set π : ↥D.M →* UC22.Bar2 D.M := QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) with hπ
   have hker : ∀ m : ↥D.M, π m = 1 ↔ (m : G) ∈ pCoreOf 2 D.M := by
@@ -197,7 +198,7 @@ theorem commutator_mem_of_mem_proofS (D : Data G) {V L : Subgroup G} (hV : InCal
     have hP : IsPGroup 2 ↥(((pCoreOf 2 D.M).subgroupOf N).map ρ) :=
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 D.M).comap_subtype).map ρ
     refine hP.to_le ?_
-    have hON : pCoreOf 2 D.M ≤ N := (uc22p22e_pCoreOf_le_T D).trans (T_le_normalizer_proofE D)
+    have hON : pCoreOf 2 D.M ≤ N := (UC22.uc22p22c_pCoreOf_le_T D).trans (T_le_normalizer_proofE D)
     rintro _ ⟨⟨x, hxN⟩, hx, rfl⟩
     obtain ⟨u, hu, huπ⟩ := hle ⟨⟨x, hLM hx⟩, hx, rfl⟩
     have h1 : π (u⁻¹ * ⟨x, hLM hx⟩) = 1 := by rw [map_mul, map_inv, huπ, inv_mul_cancel]
@@ -247,14 +248,14 @@ theorem le_normalizer_proofS (D : Data G) {V L : Subgroup G} (hV : InCalW D.M D.
     L ⊔ D.T ≤ normalizer (proofS D : Set G) := by
   have hLE := le_normalizer_proofE D hL hJL
   have hLCE : L ≤ normalizer ((centralizer (proofE D : Set G) : Subgroup G) : Set G) :=
-    A1a.le_normalizer_centralizer hLE
+    le_normalizer_centralizer_of hLE
   have key : ∀ x ∈ L, ∀ s ∈ proofS D, x * s * x⁻¹ ∈ proofS D := by
     intro x hx s hs
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · have h1 := commutator_mem_of_mem_proofS D hV hL hLV hJL x hx s hs
       have h2 : x * s * x⁻¹ = ⁅x, s⁆ * s := by simp only [commutatorElement_def]; group
       rw [h2]
-      exact D.T.mul_mem (uc22p22e_pCoreOf_le_T D h1) hs.1
+      exact D.T.mul_mem (UC22.uc22p22c_pCoreOf_le_T D h1) hs.1
     · exact (Subgroup.mem_normalizer_iff.1 (hLCE hx) s).1 hs.2
   refine sup_le (fun x hx => ?_) ?_
   · rw [Subgroup.mem_normalizer_iff]
@@ -263,7 +264,7 @@ theorem le_normalizer_proofS (D : Data G) {V L : Subgroup G} (hV : InCalW D.M D.
     have := key x⁻¹ (L.inv_mem hx) _ hs
     simpa [mul_assoc] using this
   · exact A1a.le_normalizer_inf Subgroup.le_normalizer
-      (A1a.le_normalizer_centralizer (T_le_normalizer_proofE D))
+      (le_normalizer_centralizer_of (T_le_normalizer_proofE D))
 
 theorem not_commutator_le (D : Data G) (h640 : UC6.R6_40_2 D) {V L : Subgroup G}
     (hV : InCalW D.M D.T V) (hCle : centralizer (D.Z : Set G) ≤ D.M)

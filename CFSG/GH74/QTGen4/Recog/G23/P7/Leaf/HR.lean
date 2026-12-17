@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.HLetters
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,17 +26,6 @@ def hrJi : SL(2, ZMod 3) := ⟨!![2, 2; 2, 1], by decide +kernel⟩
 theorem hr_pow4_mul_M2 : ∀ X Y : M2, X.det = 1 → Y.det = 1 → X ^ 4 = 1 → Y ^ 4 = 1 →
     (X * Y) ^ 4 = 1 := by
   decide +kernel
-
-theorem hr_pow4_mul (A B : SL(2, ZMod 3)) (hA : A ^ 4 = 1) (hB : B ^ 4 = 1) :
-    (A * B) ^ 4 = 1 := by
-  have h4 : ∀ C : SL(2, ZMod 3), C ^ 4 = 1 → C.1 ^ 4 = 1 := by
-    intro C hC
-    have := congrArg Subtype.val hC
-    rwa [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one] at this
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_one]
-  exact hr_pow4_mul_M2 A.1 B.1 A.2 B.2 (h4 A hA) (h4 B hB)
 
 theorem hr_I_pow4 : hrI ^ 4 = 1 := by
   apply Subtype.ext
@@ -84,7 +74,7 @@ def hrQ8 {K : Subgroup G} (ψ : ↥K ≃* SL(2, ZMod 3)) : Subgroup G where
       intro x hx
       have hx' : x ^ 4 = 1 := Subtype.ext (by simpa using hx)
       rw [← map_pow, hx', map_one]
-    have h1 := hr_pow4_mul (ψ ⟨g, hg⟩) (ψ ⟨h, hh⟩) (key ⟨g, hg⟩ hg4) (key ⟨h, hh⟩ hh4)
+    have h1 := kl_q8_mul (ψ ⟨g, hg⟩) (ψ ⟨h, hh⟩) (key ⟨g, hg⟩ hg4) (key ⟨h, hh⟩ hh4)
     rw [← map_mul, ← map_pow] at h1
     have h2 : (⟨g, hg⟩ * ⟨h, hh⟩ : ↥K) ^ 4 = 1 := ψ.injective (by rw [map_one]; exact h1)
     show g * h ∈ K ∧ (g * h) ^ 4 = 1

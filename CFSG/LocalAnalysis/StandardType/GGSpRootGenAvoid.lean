@@ -35,6 +35,8 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -56,68 +58,17 @@ section Coord
 
 variable {p k : ℕ}
 
-private theorem sgnAut_eq_self_iff (hp : p.Prime) (hp2 : p ≠ 2) (i : Fin k)
-    (f : Fin k → Multiplicative (ZMod p)) : sgnAut i f = f ↔ f i = 1 := by
-  constructor
-  · intro h
-    have h1 := congrFun h i
-    rw [sgnAut_apply, Function.update_self] at h1
-    have h2 : toAdd (f i) = -toAdd (f i) := by rw [← toAdd_inv, h1]
-    rw [← ofAdd_toAdd (f i), coord_eq_zero_of_eq_neg hp hp2 h2, ofAdd_zero]
-  · intro h
-    rw [sgnAut_apply, h, inv_one, ← h, Function.update_eq_self]
-
-private theorem permAut_swap_eq_self_iff {a b : Fin k} (f : Fin k → Multiplicative (ZMod p)) :
-    permAut (Equiv.swap a b) f = f ↔ f a = f b := by
-  constructor
-  · intro h
-    have h1 := congrFun h a
-    rw [permAut_apply, Function.comp_apply, Equiv.swap_inv, Equiv.swap_apply_left] at h1
-    exact h1.symm
-  · intro h
-    funext j
-    rw [permAut_apply, Function.comp_apply, Equiv.swap_inv]
-    by_cases hja : j = a
-    · subst hja
-      rw [Equiv.swap_apply_left, h]
-    · by_cases hjb : j = b
-      · subst hjb
-        rw [Equiv.swap_apply_right, h]
-      · rw [Equiv.swap_apply_of_ne_of_ne hja hjb]
-
 end Coord
 
 section Blocks
 
 variable {K : Type} [Field K] {n : ℕ}
 
-private theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
-    (f : G →* H) (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hp⟩ := hE
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨x, hx, hxu⟩ := u.2
-    obtain ⟨y, hy, hyv⟩ := v.2
-    apply Subtype.ext
-    change (u : H) * v = v * u
-    have hcomm : (x : G) * y = y * x := by
-      let : IsMulCommutative E := hc
-      exact setLike_mul_comm (s := E) hx hy
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul, hcomm]
-  · obtain ⟨x, hx, rfl⟩ := hz
-    rw [← map_pow, hp x hx, map_one]
-
-private theorem comp_mulSingle {p : ℕ} (χ : Multiplicative (ZMod p) →* Kˣ) (j : Fin n)
-    (x : Multiplicative (ZMod p)) :
-    (fun k => χ ((Pi.mulSingle j x : Fin n → Multiplicative (ZMod p)) k)) =
-      Pi.mulSingle j (χ x) := by
-  funext k
-  exact Pi.apply_mulSingle (fun _ => χ) (fun _ => map_one χ) j x k
-
-private theorem spTorusSp_eq_diagSp {p : ℕ} {ζ : Kˣ} (hζ : ζ ^ p = 1)
+public theorem spTorusSp_eq_diagSp {p : ℕ} {ζ : Kˣ} (hζ : ζ ^ p = 1)
     (f : Fin n → Multiplicative (ZMod p)) :
     (spTorusSp hζ f : LargeEvenSpGroup K n) = diagSp K n fun j => zmodPowHom hζ (f j) := by
   refine mat_injective ?_
-  rw [mat_diagSp, mat_apply, spTorusSp_coe, spTorusGL_apply, TauCeti.diagGL_coe]
+  rw [mat_diagSp, mat_apply, spTorusSp_coe, spTorusGL_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext x
   rcases x with j | j <;> rfl
@@ -173,10 +124,6 @@ private theorem permSp_swap_mem_siegelBlock [CharP K 2] (a b : Fin n) :
     CFSG.SeitzReduction.OmegaPilot.q2SwapSL_mem_blockSpecialLinear a b,
     (CFSG.SeitzReduction.OmegaPilot.permSp_swap_eq a b).symm⟩
 
-private theorem spBlock_univ : spBlock K (Finset.univ : Finset (Fin n)) = ⊤ :=
-  eq_top_iff.mpr fun _ _ a b hab =>
-    (hab ⟨Finset.mem_univ (planeOf a), Finset.mem_univ (planeOf b)⟩).elim
-
 private theorem permSp_conj_eq_spEmbed (π : Equiv.Perm (Fin n)) (x : StatedSp n K) :
     permSp K π * x * (permSp K π)⁻¹ = spEmbed (⇑π) π.injective x := by
   refine mat_injective ?_
@@ -199,23 +146,6 @@ private theorem elt_difference_eq_conj {u v k : Fin n} (huv : u ≠ v) (_hku : k
   rw [permSp_conj_eq_spEmbed, spEmbed_elt_difference]
   exact elt_difference_eq_of_eq _ _ (Equiv.swap_apply_left k u).symm
     (Equiv.swap_apply_of_ne_of_ne (Ne.symm hkv) (Ne.symm huv)).symm c
-
-private theorem card_SL2 [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-private theorem isComponentOf_of_perfectCore_eq {G : Type*} [Group G] {C S : Subgroup G}
-    (h : perfectCore C = S) (hq : CFSG.Assembly.IsQuasisimple S) :
-    CFSG.Assembly.IsComponentOf S C := by
-  subst h
-  exact ⟨perfectCore_le C, CFSG.Assembly.IsSubnormal.step (perfectCore_le C) (perfectCore_normal C)
-    (CFSG.Assembly.IsSubnormal.refl _), hq⟩
 
 private theorem sp_injective_of_cover
     [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f)
@@ -250,7 +180,7 @@ private theorem exists_conj_eq_map_spTorusSp [Finite K] [CharP K 2] {p : ℕ} [F
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two Fact.out).mp h2).symm
   obtain ⟨P, hP, hPE⟩ := exists_conj_eq_range_spTorusGL hp2 hpK hζo hζ
     (E := E.map (LargeEvenSpGroup K n).subtype) (by rintro _ ⟨x, _, rfl⟩; exact x.2)
-    (isElemAbelian_map _ hE)
+    (ltqSl_isElemAbelian_map _ hE)
     (by rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]; exact hcard)
   refine ⟨⟨P, hP⟩, ?_⟩
   ext x
@@ -328,17 +258,17 @@ theorem ggTorusRootGenAvoidKG_statedSp
         spBlock K Finset.univ ⊓
           Subgroup.centralizer (diagSp K n '' ((fun f j => zmodPowHom hζ (f j)) '' X)) := by
     intro X
-    rw [spBlock_univ, top_inf_eq, Set.image_image]
+    rw [SeitzReduction.SymplecticPilot.spBlock_univ, top_inf_eq, Set.image_image]
     congr 1
     exact Set.image_congr fun f _ => spTorusSp_eq_diagSp hζ f
   refine ggTorusRootGenAvoidKG_of_torusModel (ι := SpIdx n) hp
-    (sp_injective_of_cover hK hf (by omega)) (center_statedSp_eq_bot (K := K) n) (fun _ h => h)
+    (sp_injective_of_cover hK hf (by omega)) (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) n) (fun _ h => h)
     (spTorusSp hζ) hτinj (fun E hE hr _ => by
       obtain ⟨g, hg⟩ := exists_conj_eq_map_spTorusSp hp2 hζo hζ hE hr
       exact ⟨MulAut.conj g, hg⟩)
     (Sum.elim (fun i => spSwapSp i) fun σ => permSp K σ.1)
     (Sum.elim (fun i => sgnAut i) fun σ => permAut σ.1)
-    (Sum.elim (fun i => spBlock K {i}) fun σ => siegelBlock K σ.1.support) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    (Sum.elim (fun i => spBlock K {i}) fun σ => siegelBlock K σ.1.supportFinset) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   ·
     rintro (i | ⟨σ, hσ⟩) f
     · exact spSwapSp_conj_spTorusSp hζ i f
@@ -403,8 +333,8 @@ theorem ggTorusRootGenAvoidKG_statedSp
   ·
     rintro (i | ⟨σ, a, b, hab, rfl⟩)
     · exact spSwapSp_mem_spBlock i
-    · change permSp K (Equiv.swap a b) ∈ siegelBlock K (Equiv.swap a b).support
-      rw [Equiv.Perm.support_swap hab]
+    · change permSp K (Equiv.swap a b) ∈ siegelBlock K (Equiv.swap a b).supportFinset
+      rw [Equiv.Perm.supportFinset_swap hab]
       exact permSp_swap_mem_siegelBlock a b
   ·
     rintro (r | ⟨σ, a, b, hab, rfl⟩)
@@ -429,7 +359,7 @@ theorem ggTorusRootGenAvoidKG_statedSp
           refine ⟨_, ⟨Pi.mulSingle j (ofAdd (1 : ZMod p)), ?_, rfl⟩, ?_⟩
           · exact (sgnAut_eq_self_iff hp hp2 r _).2 (Pi.mulSingle_eq_of_ne (Ne.symm hjr) _)
           · beta_reduce
-            rw [comp_mulSingle, hχg]
+            rw [ggKGSpR_comp_mulSingle, hχg]
             exact hne
         rcases hI with hx | hy
         · exact key (planeOf x) (fun h => hx (by rw [mem_planeCoords, h]; simp))
@@ -441,10 +371,10 @@ theorem ggTorusRootGenAvoidKG_statedSp
         rw [Finset.card_singleton]
         have hq := CFSG.LieType.Universal.Symplectic.isQuasisimple 1 K le_rfl (Or.inl (Or.inr h4))
         exact ⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩
-    · change IsComponentOf (siegelBlock K (Equiv.swap a b).support)
+    · change IsComponentOf (siegelBlock K (Equiv.swap a b).supportFinset)
         (Subgroup.centralizer ((spTorusSp hζ : _ →* LargeEvenSpGroup K n) ''
           {f | permAut (Equiv.swap a b) f = f}))
-      rw [Equiv.Perm.support_swap hab, hcent]
+      rw [Equiv.Perm.supportFinset_swap hab, hcent]
       refine isComponentOf_of_perfectCore_eq (perfectCore_spBlock_inf_centralizer_eq_siegelBlock
         (Finset.subset_univ _) _ ?_ ?_
         (CFSG.SeitzReduction.LinearPilot.commutator_blockSpecialLinear_eq_of_two_le
@@ -467,7 +397,7 @@ theorem ggTorusRootGenAvoidKG_statedSp
           · exact (permAut_swap_eq_self_iff _).2 (by
               rw [Pi.mulSingle_eq_of_ne (Ne.symm hja), Pi.mulSingle_eq_of_ne (Ne.symm hjb)])
           · beta_reduce
-            rw [comp_mulSingle, hχg]
+            rw [ggKGSpR_comp_mulSingle, hχg]
             exact hne
         have hnot : ∀ c : Fin n ⊕ Fin n, c ∉ planeCoords ({a, b} : Finset (Fin n)) →
             planeOf c ≠ a ∧ planeOf c ≠ b := by
@@ -511,38 +441,38 @@ theorem ggTorusRootGenAvoidKG_statedSp
     rintro (r | ⟨σ, a, b, hab, rfl⟩)
     · change p ∣ Nat.card (spBlock K {r})
       have hx : spTorusSp hζ (Pi.mulSingle r (ofAdd (1 : ZMod p))) ∈ spBlock K {r} := by
-        rw [spTorusSp_eq_diagSp, comp_mulSingle, hχg, spBlock_singleton]
+        rw [spTorusSp_eq_diagSp, ggKGSpR_comp_mulSingle, hχg, spBlock_singleton]
         exact rootTorusSp_le_longRootSp2 (K := K) r (rootTorusHom_mem_rootTorusSp (K := K) r ζ)
       have hord : orderOf (spTorusSp hζ (Pi.mulSingle r (ofAdd (1 : ZMod p)))) = p := by
         rw [orderOf_injective _ hτinj, orderOf_piMulSingle, orderOf_ofAdd_eq_addOrderOf,
           ZMod.addOrderOf_one]
       have h1 := orderOf_dvd_natCard (⟨_, hx⟩ : spBlock K {r})
       rwa [Subgroup.orderOf_mk, hord] at h1
-    · change p ∣ Nat.card (siegelBlock K (Equiv.swap a b).support)
-      rw [Equiv.Perm.support_swap hab,
+    · change p ∣ Nat.card (siegelBlock K (Equiv.swap a b).supportFinset)
+      rw [Equiv.Perm.supportFinset_swap hab,
         Nat.card_congr (siegelBlockEquiv (F := K) ({a, b} : Finset (Fin n))).toEquiv.symm,
-        Finset.card_pair hab, card_SL2]
+        Finset.card_pair hab, card_specialLinearGroup_two]
       have h1 := Nat.sub_dvd_pow_sub_pow (Nat.card K) 1 2
       rw [one_pow] at h1
       exact Dvd.dvd.mul_left (hpq.trans h1) _
   ·
     have hmem : ∀ (j i : SpIdx n), i ≠ j → ∀ x ∈ (Sum.elim (fun i => spBlock K {i})
-        fun σ => siegelBlock K σ.1.support : SpIdx n → Subgroup (LargeEvenSpGroup K n)) i,
+        fun σ => siegelBlock K σ.1.supportFinset : SpIdx n → Subgroup (LargeEvenSpGroup K n)) i,
         x ∈ ⨆ (i : SpIdx n) (_ : i ≠ j), (Sum.elim (fun i => spBlock K {i})
-          fun σ => siegelBlock K σ.1.support : SpIdx n → Subgroup (LargeEvenSpGroup K n)) i :=
+          fun σ => siegelBlock K σ.1.supportFinset : SpIdx n → Subgroup (LargeEvenSpGroup K n)) i :=
       fun j i hij x hx => Subgroup.mem_iSup_of_mem i (Subgroup.mem_iSup_of_mem hij hx)
     have hsw : ∀ (j : SpIdx n) (u v : Fin n) (huv : u ≠ v),
         (Sum.inr ⟨Equiv.swap u v, u, v, huv, rfl⟩ : SpIdx n) ≠ j →
         ∀ x ∈ siegelBlock K ({u, v} : Finset (Fin n)),
         x ∈ ⨆ (i : SpIdx n) (_ : i ≠ j), (Sum.elim (fun i => spBlock K {i})
-          fun σ => siegelBlock K σ.1.support : SpIdx n → Subgroup (LargeEvenSpGroup K n)) i := by
+          fun σ => siegelBlock K σ.1.supportFinset : SpIdx n → Subgroup (LargeEvenSpGroup K n)) i := by
       intro j u v huv hne x hx
       refine hmem j _ hne x ?_
-      change x ∈ siegelBlock K (Equiv.swap u v).support
-      rw [Equiv.Perm.support_swap huv]
+      change x ∈ siegelBlock K (Equiv.swap u v).supportFinset
+      rw [Equiv.Perm.supportFinset_swap huv]
       exact hx
     rintro (r | ⟨σ₀, a, b, hab, rfl⟩)
-    · obtain ⟨r', hr', -⟩ := CFSG.SeitzReduction.SymplecticPilot.exists_ne_ne_of_three_le hn r r
+    · obtain ⟨r', hr', -⟩ := exists_ne_ne hn r r
       refine eq_top_of_adjacent_of_long_statedSp _ r' (fun u v huv c _ => ?_) (fun c => ?_)
         (fun c => ?_)
       · exact hsw _ u v huv Sum.inr_ne_inl _
@@ -555,7 +485,7 @@ theorem ggTorusRootGenAvoidKG_statedSp
         (fun c => ?_) (fun c => ?_)
       · by_cases h : Equiv.swap u v = Equiv.swap a b
         · obtain ⟨k, hku, hkv⟩ :=
-            CFSG.SeitzReduction.SymplecticPilot.exists_ne_ne_of_three_le hn u v
+            exists_ne_ne hn u v
           rw [elt_difference_eq_conj huv hku hkv c]
           have hne1 : (Sum.inr ⟨Equiv.swap k u, k, u, hku, rfl⟩ : SpIdx n) ≠
               Sum.inr ⟨Equiv.swap a b, a, b, hab, rfl⟩ := by

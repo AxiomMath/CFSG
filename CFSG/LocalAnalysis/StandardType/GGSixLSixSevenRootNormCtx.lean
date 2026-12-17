@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenCases
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -48,21 +49,21 @@ theorem ggSR_le_normalizer (R : Subgroup G) :
   inf_le_left.trans (ggPR_le_normalizer R)
 
 theorem ggSR_isPGroup (R : Subgroup G) : IsPGroup 2 (ggSR p B x L D J R) :=
-  (ggPCoreOf_two_isPGroup _).to_le inf_le_left
+  (Quasithin.H13.I1277.pcore_isPGroup _).to_le inf_le_left
 
 theorem mem_normalizer_ggSR_inf_centralizer {R : Subgroup G} {d m : G}
     (hmG : m ∈ ggG0 p B x L D J) (hmd : m ∈ Subgroup.centralizer {d})
     (hmR : m ∈ Subgroup.normalizer (R : Set G)) :
     m ∈ Subgroup.normalizer
       ((ggSR p B x L D J R ⊓ Subgroup.centralizer {d} : Subgroup G) : Set G) := by
-  have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) := mem_normalizer_pCoreOf hmR
+  have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) := ggMem_normalizer_pCoreOf hmR
   have hmN₀ : m ∈ ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G) :=
     Subgroup.mem_inf.mpr ⟨hmG, hmR⟩
   have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) :=
-    mem_normalizer_pCoreOf hmN₀
+    ggMem_normalizer_pCoreOf hmN₀
   have hmS : m ∈ Subgroup.normalizer (ggSR p B x L D J R : Set G) :=
-    mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
-  exact mem_normalizer_inf hmS (Subgroup.le_normalizer hmd)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmS (Subgroup.le_normalizer hmd)
 
 theorem GGSixCtxV2.ggKd_inf_normalizer_le_normalizer_ggSRd
     (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {d : G} (hd : d ∈ D) (R : Subgroup G) :
@@ -149,9 +150,9 @@ theorem GGSixCtxV2.ggSR_le_sup_centralizer_of_inner
     (ggSR_isPGroup R) ?_ hI
   intro m hm
   have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) :=
-    mem_normalizer_pCoreOf (Subgroup.mem_inf.mp hm).2
-  have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) := mem_normalizer_pCoreOf hm
-  exact mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
+    ggMem_normalizer_pCoreOf (Subgroup.mem_inf.mp hm).2
+  have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) := ggMem_normalizer_pCoreOf hm
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
 
 theorem GGSixCtxV2.centralizer_le_ggM_of_rootNorm (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ)
     (hodd : Odd (Nat.card (Subgroup.centralizer (ggG0 p B x L D J : Set G))))

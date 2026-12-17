@@ -20,7 +20,7 @@ theorem Frame.mem_of_odd [Finite F'] (hfr : Frame L F' x t J₂ J₄) (hodd : Od
   rcases hk with rfl | rfl
   · exact hj
   · exfalso
-    have hjt : t * j = j * t := (mem_cent.mp (hfr.cent₄ hj)).symm
+    have hjt : t * j = j * t := (LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hfr.cent₄ hj)).symm
     have h1 := pow_orderOf_eq_one (t * j)
     rw [Commute.mul_pow hjt] at h1
     obtain ⟨m, hm⟩ := hko
@@ -45,7 +45,7 @@ theorem Frame3.conj_mem_J₄ [Finite Y] [Finite F'] (hfr : Frame3 L F' x t J₂ 
     rw [Subgroup.closure_le]
     rintro w ⟨hw, hwo⟩
     show g * w * g⁻¹ ∈ J₄
-    have hwt : Commute w t := mem_cent.mp (hfr.cent₄ hw)
+    have hwt : Commute w t := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hfr.cent₄ hw)
     have hc : ∀ c ∈ J₂, Commute g c → Commute (g * w * g⁻¹) c := fun c hc hgc =>
       (hgc.mul_left (hfr.comm c hc w hw).symm).mul_left hgc.inv_left
     obtain ⟨j, hj, hk⟩ := hfr.cent_mem _ (hLn.conj_mem _ (hfr.le₄ hw) g)
@@ -67,8 +67,8 @@ theorem Frame3.good [Finite Y] [Finite F'] (hfr : Frame3 L F' x t J₂ J₄) (hL
   obtain ⟨e₄⟩ := hfr.equiv₄
   obtain ⟨e₂⟩ := hfr.equiv₂
   obtain ⟨x₃, hx₃J, hx₃3, hx₃⟩ := exists_three_of_equiv_sl2 hfr.card e₂
-  have hx₃t : Commute x₃ t := mem_cent.mp (hfr.cent₂ hx₃J)
-  obtain ⟨b, hbJ, hnb⟩ := hfr.sq_mem n hnL (mem_cent.mp (hD.cent hnR)) hn
+  have hx₃t : Commute x₃ t := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hfr.cent₂ hx₃J)
+  obtain ⟨b, hbJ, hnb⟩ := hfr.sq_mem n hnL (LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hD.cent hnR)) hn
   obtain ⟨u, hu, rfl⟩ : ∃ u : Y, (u = 1 ∨ u = x * t) ∧ n = u * b := by
     rcases hnb with h | h
     · exact ⟨1, Or.inl rfl, by rw [h, one_mul]⟩
@@ -81,8 +81,8 @@ theorem Frame3.good [Finite Y] [Finite F'] (hfr : Frame3 L F' x t J₂ J₄) (hL
     rcases hu with rfl | rfl
     · exact mul_one 1
     · rw [← sq, ← hfr.orderOf_xt, pow_orderOf_eq_one]
-  have hbt : Commute b t := mem_cent.mp (hfr.cent₂ hbJ)
-  have hJ₂t : ∀ c ∈ J₂, Commute c t := fun c hc => mem_cent.mp (hfr.cent₂ hc)
+  have hbt : Commute b t := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hfr.cent₂ hbJ)
+  have hJ₂t : ∀ c ∈ J₂, Commute c t := fun c hc => LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hfr.cent₂ hc)
   have hsq : ∀ c ∈ J₂, c * c = t → c ^ 4 = 1 ∧ c ^ 2 ≠ 1 := fun c _ hc => by
     refine ⟨?_, ?_⟩
     · rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, hc, ht2]
@@ -119,7 +119,7 @@ theorem Frame3.good [Finite Y] [Finite F'] (hfr : Frame3 L F' x t J₂ J₄) (hL
     rw [← mul_assoc, (huC x₃ hx₃t).eq, mul_assoc, mul_assoc] at h2
     exact mul_left_cancel h2
   · intro y hyC hyR
-    have hyt : Commute y t := mem_cent.mp hyC
+    have hyt : Commute y t := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp hyC
     have hyc : ∀ r ∈ R, r ∈ L → Commute y r := fun r hr hrL => by
       have h1 := hO _ (hyR r hr) (by
         rw [commutatorElement_def]

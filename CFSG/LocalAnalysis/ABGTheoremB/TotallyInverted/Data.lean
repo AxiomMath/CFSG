@@ -104,3 +104,228 @@ structure Data [Finite G] (σ : Setting G) (r : ℕ) where
 end TotallyInverted
 
 end CFSG.ABGTheoremB
+
+end
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Sec11
+open CFSG.ABGLocalTools
+variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ} (Δ : Data σ r)
+
+public theorem Ps_zero_ne_bot (Δ : Data σ r) : σ.Ps r 0 ≠ ⊥ := by
+  have : Fact r.Prime := ⟨Δ.prime⟩
+  intro h
+  have hc := Δ.P_sylow.card_eq
+  rw [h, Subgroup.card_bot] at hc
+  have hpos : 0 < (Nat.card σ.ON).factorization r :=
+    Nat.Prime.factorization_pos_of_dvd Δ.prime Nat.card_pos.ne' Δ.dvd
+  exact (Nat.one_lt_pow hpos.ne' Δ.prime.one_lt).ne' hc.symm
+
+end CFSG.ABGTheoremB.TotallyInverted.Sec11
+
+namespace CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+open scoped Pointwise
+variable {G : Type} [Group G] {σ : Setting G}
+
+public theorem F₀_le_C : σ.F₀ ≤ σ.C := inf_le_right
+
+end CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Omnibus
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem mem_conjSub {g x : G} {X : Subgroup G} : x ∈ conjSub g X ↔ g⁻¹ * x * g ∈ X := by
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    simpa [MulAut.conj_apply, mul_assoc] using hy
+  · intro hx
+    refine ⟨g⁻¹ * x * g, hx, ?_⟩
+    simp [MulAut.conj_apply, mul_assoc]
+
+end CFSG.ABGTheoremB.TotallyInverted.Omnibus
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Omnibus
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conj_mem_conjSub {g x : G} {X : Subgroup G} (hx : x ∈ X) : g * x * g⁻¹ ∈ conjSub g X :=
+  ⟨x, hx, by simp [MulAut.conj_apply]⟩
+
+end CFSG.ABGTheoremB.TotallyInverted.Omnibus
+
+namespace CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_self_iff {g : G} {X : Subgroup G} :
+    conjSub g X = X ↔ g ∈ Subgroup.normalizer (X : Set G) := by
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  rfl
+
+end CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+
+namespace CFSG.Semidihedral.AllPrime
+open CFSG.ABGTheoremB
+open CFSG.ABGTheoremB.TotallyInverted
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem fi_conjSub_one (X : Subgroup G) : conjSub 1 X = X := by
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    simpa [MulAut.conj_apply] using hx
+  · intro hy
+    exact ⟨y, hy, by simp⟩
+
+end CFSG.Semidihedral.AllPrime
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_mono {g : G} {X Y : Subgroup G} (h : X ≤ Y) : conjSub g X ≤ conjSub g Y :=
+  Subgroup.map_mono h
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.Semidihedral.AllPrime
+open CFSG.ABGTheoremB
+open CFSG.ABGTheoremB.TotallyInverted
+variable {G : Type} [Group G] [Finite G] {σ : Setting G} {ρ : ℕ}
+
+public theorem fi_J_inf_eq_bot (Δ : Data σ ρ) (hδ : σ.DeltaEpsMinus) : Δ.J ⊓ σ.ON = ⊥ := by
+  refine Δ.J_inf.resolve_right ?_
+  rintro ⟨h9, hh, -⟩
+  rcases hδ with ⟨-, h3⟩ | ⟨hh', -⟩
+  · rw [h9] at h3
+    exact absurd h3 (by decide)
+  · exact hh' hh
+
+end CFSG.Semidihedral.AllPrime
+
+namespace CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem coe_conjSub (g : G) (X : Subgroup G) :
+    (conjSub g X : Set G) = MulAut.conj g '' (X : Set G) :=
+  Subgroup.coe_map _ X
+
+end CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Omnibus
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_self {g : G} {X : Subgroup G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
+    conjSub g X = X := by
+  ext x
+  rw [mem_conjSub, Subgroup.mem_normalizer_iff''.mp hg x]
+
+end CFSG.ABGTheoremB.TotallyInverted.Omnibus
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem card_conjSub (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+open CFSG.ABGLocalTools
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem exists_le_conjSub_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {P K X : Subgroup G}
+    (hP : IsSylowOf p P K) (hXK : X ≤ K) (hX : IsPGroup p X) :
+    ∃ c ∈ K, X ≤ conjSub c P := by
+  obtain ⟨Q, rfl⟩ := hP
+  obtain ⟨Q', hQ'⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
+  obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq K Q Q'
+  refine ⟨c, c.2, fun x hx => ?_⟩
+  have hx' : (⟨x, hXK hx⟩ : K) ∈ ((c • Q : Sylow p K) : Subgroup K) := hQ' hx
+  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hx'
+  rw [Omnibus.mem_conjSub]
+  refine ⟨_, hx', ?_⟩
+  simp [MulAut.inv_apply]
+
+end CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Sec10
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_le_conjSub_iff {g : G} {X Y : Subgroup G} :
+    conjSub g X ≤ conjSub g Y ↔ X ≤ Y := by
+  constructor
+  · intro h x hx
+    have := h (Omnibus.conj_mem_conjSub (g := g) hx)
+    rw [Omnibus.mem_conjSub] at this
+    simpa [mul_assoc] using this
+  · intro h x hx
+    rw [Omnibus.mem_conjSub] at hx ⊢
+    exact h hx
+
+end CFSG.ABGTheoremB.TotallyInverted.Sec10
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_sup (g : G) (X Y : Subgroup G) :
+    conjSub g (X ⊔ Y) = conjSub g X ⊔ conjSub g Y :=
+  Subgroup.map_sup X Y _
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_self_of_mem {g : G} {X : Subgroup G} (hg : g ∈ X) : conjSub g X = X :=
+  DataConstruction.conjSub_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_bot (g : G) : conjSub g (⊥ : Subgroup G) = ⊥ :=
+  Subgroup.map_bot _
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conjSub_inf (g : G) (X Y : Subgroup G) :
+    conjSub g (X ⊓ Y) = conjSub g X ⊓ conjSub g Y :=
+  Subgroup.map_inf_eq X Y _ (MulAut.conj g).injective
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem isPGroup_conjSub {p : ℕ} {X : Subgroup G} (hX : IsPGroup p X) (g : G) :
+    IsPGroup p (conjSub g X) :=
+  hX.map _
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open CFSG.ABGLocalTools
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem isSylowOf_conjSub [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
+    (h : IsSylowOf p P K) (g : G) : IsSylowOf p (conjSub g P) (conjSub g K) :=
+  isSylowOf_of_card (conjSub_mono h.le) (by rw [card_conjSub, card_conjSub, h.card_eq])
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy

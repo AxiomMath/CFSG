@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.E6.StdF4RadicalRoots
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 
 public section
 
@@ -44,11 +46,6 @@ theorem twPhi_map {k k' : Type} [Field k] [Field k'] (ψ : k →+* k') (Fr : k �
     exact (RingHom.congr_fun h ((u (e6RhoFour l) : kˣ) : k)).symm
   unfold twPhi
   rw [e, twl_foldr_e6StarS_map]
-
-theorem e6RootParams_mul' {K : Type} [Field K] (u v : Fin Tag.E6.rank → Kˣ) :
-    e6RootParams (u * v) = e6RootParams u * e6RootParams v := by
-  funext j
-  simp only [e6RootParams, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
 theorem twPhi_lang {L : Type} [Field L] [IsAlgClosed L] {Fr : L →+* L} {q : ℕ} (hq : 2 ≤ q)
     (hFr : ∀ c, Fr c = c ^ q) (ω : List (Fin Tag.E6.rank)) (z : Fin Tag.E6.rank → Lˣ) :
@@ -131,7 +128,7 @@ theorem exists_finite_subfield_frob {p f : ℕ} (hp : p.Prime) {K : Type} [Field
   · ext c
     simp only [RingHom.comp_apply, Subfield.coe_subtype, hφq, hFr, map_pow]
   · ext c
-    simp only [RingHom.comp_apply, hφq, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ,
+    simp only [RingHom.comp_apply, hφq, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ,
       map_pow]
 
 theorem tw_torus_conj_fixed {p f : ℕ} (hp : p.Prime)
@@ -174,7 +171,7 @@ theorem tw_torus_conj_fixed {p f : ℕ} (hp : p.Prime)
     group
   have hz₃1 : e6RootParams z₃ = 1 := by
     have h1 : (fun j => Units.map K₃.subtype.toMonoidHom (e6RootParams z₃ j)) = e6RootParams z := by
-      rw [← e6RootParams_map', hzz₃]
+      rw [← SmallQ3.e6RootParams_map, hzz₃]
     rw [hz] at h1
     funext j
     exact units_map_subtype_injective K₃ (by
@@ -202,15 +199,15 @@ theorem tw_torus_conj_fixed {p f : ℕ} (hp : p.Prime)
     have h1 := congrArg (fun g : e6Data_valid.minGroup K₃ =>
       ((e6Isogeny K₃ g : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃)) hconj
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv] at h1
-    rw [hn, e6Isogeny_minTorus, hΦ₃, e6RootParams_mul', hz₃1, mul_one] at h1
+    rw [hn, e6Isogeny_minTorus, hΦ₃, E6DiagRegular.e6RootParams_mul, hz₃1, mul_one] at h1
     calc Ft = N₃⁻¹ * (N₃ * Ft * N₃⁻¹) * N₃ := by group
       _ = N₃⁻¹ * t₃ * N₃ := by rw [h1]
   have hid₃ : twistHom TwistTag.E6 K₃ φ t₃ = N₃⁻¹ * t₃ * N₃ := hσT.symm.trans hFt'
   have e2 : baseChangeGL K₃.subtype t₃ = rootDiagUnit Tag.E6 (e6RootParams u) := by
-    rw [ht₃, baseChangeGL_rootDiagUnit]
+    rw [ht₃, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     have hd : (fun i => Units.map K₃.subtype.toMonoidHom (e6RootParams u₃ i)) =
         e6RootParams u := by
-      rw [← e6RootParams_map', hu₃']
+      rw [← SmallQ3.e6RootParams_map, hu₃']
     rw [hd]
   have e3 := twistHom_baseChangeGL (t := TwistTag.E6) K₃.subtype (σk := φ) (σ := Fr)
     (by rw [hφL]) t₃
@@ -245,10 +242,10 @@ theorem e6RootParams_center {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 1) :
   simp only [e6RootParams, Pi.one_apply]
   rw [show (∏ l, (ζ ^ e6CenterExp l) ^ Tag.E6.cartan l j) =
       ζ ^ (∑ l, Tag.E6.cartan l j * e6CenterExp l) by
-    rw [← liftProd_zpow_sum]
+    rw [← prodZpowSum]
     refine Finset.prod_congr rfl fun l _ => ?_
     rw [← zpow_mul, mul_comm]]
-  exact (zpow_eq_zpow_of_dvd hζ (a := ∑ l, Tag.E6.cartan l j * e6CenterExp l) (b := 0)
+  exact (zpow_eq_zpow_of_dvd hζ (m := ∑ l, Tag.E6.cartan l j * e6CenterExp l) (n := 0)
     (by simpa using e6CenterExp_cartan j)).trans (zpow_zero ζ)
 
 theorem tw_exists_class_element {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)

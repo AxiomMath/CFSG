@@ -20,6 +20,9 @@ public import CFSG.Quasithin.H13.VolIC129Holds
 public import CFSG.Quasithin.EmptyFaithful.List115Native
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremEB51
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -35,17 +38,17 @@ theorem stmt12_1_11_of_remaining
   have h129 := VolI.asc129Statement_holds
   have h36 := Vol2Native.a36CoreForSQTKCat_proved
   have h37 := Vol2Native.a37ForSQTKCat_proved
-  have h38 := C129Native.a38ForSQTKCat_proved
+  have h38 := A7.a38ForSQTKCat_holds
   have h39 := Vol2Native.a39ForSQTKCat_proved
   have hHe : Lem1211He := lem1211He_of h331 h37 h38 h39 lem1211HeSchreier_holds hInsp
   have hN : Lem1211Normal := lem1211Normal_of_inputs h331 h129 h19 hLin
     (lem1211NormalA318_of (a318Facts_of_two qSporOutTwo_holds R3c18.qLiePRank_holds)
-        VolI.a36ForSQTK_holds (a38ForSQTK_of_cat C129Native.a38ForSQTKCat_proved)
+        VolI.a36ForSQTK_holds (a38ForSQTK_of_cat A7.a38ForSQTKCat_holds)
         l34NotL42Fact1515e_of_cert) KGAntiflag.lem1211NormalMax_holds
   have hNN : Lem1211NotNormal := lem1211NotNormal_of_inputs h331 h129 h36 h37 h38 h39 hC27
     B5.asB51_holds asA21SQTKSection NQCat.NNParab.lem1211NNParab_holds KGG2.lem1211NNG2_holds
     NQCat.SL3Sect.lem1211NNSL3_holds NQCat.NNMod.lem1211NNMod_holds
-  have hComp : Lem1216Comp := lem1216Comp_of lemma115_3_List_native h37 h39
+  have hComp : Lem1216Comp := lem1216Comp_of QuasithinUnique.list115_proved h37 h39
     (lem1216CompInsp_of NQCat.G24.lemCompG24_holds)
   have hH91 := lemH91_holds
   have h1211 := lem1211_of h1001 h331 hHe hN hNN

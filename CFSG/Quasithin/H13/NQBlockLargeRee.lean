@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCatLargeRee
 public import CFSG.Quasithin.H13.NQBlockSinglePrime
 public import CFSG.Quasithin.H13.NQBlockNormalizedCore
 public import CFSG.Quasithin.SteinbergCCLocalSylowAction
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

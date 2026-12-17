@@ -21,7 +21,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -42,7 +41,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
@@ -60,7 +58,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C621Glue
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
@@ -77,10 +74,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
 import CFSG.GroupTheory.CoprimeActionSupport.AbelianEquivalence
 import CFSG.GroupTheory.CoprimeActionSupport.Geometry
@@ -97,6 +92,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Star863
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 import CFSG.LocalAnalysis.UniquenessCase.UC22S217U3B
 import CFSG.RankThree.OddKernel.CentralCoverComponentModels
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
 
 public section
 
@@ -160,7 +158,7 @@ theorem uc22s2114_card_mulAut_tits
     (LieModel.reeTitsModel h (by decide)).2
   obtain ⟨hs, hnab⟩ := UC6.TitsAut.simple_of_lieModel h
   rw [CFSG.RankThree.PartOne.card_mulAut_eq_mul_card_outer
-    (CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab), hX, hO]
+    (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab), hX, hO]
 
 theorem uc22s2114_center_bar2_eq_bot_of_tits {M L : Subgroup G}
     (hL : L ∈ calC M) (hT : LieModel (BarInf L) .Tits 0 2 1) : center (Bar2 L) = ⊥ := by

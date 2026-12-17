@@ -10,6 +10,9 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Reduced
 
 public section
 
@@ -32,13 +35,9 @@ section CharTwo
 
 variable [CharP K 2]
 
-theorem charTwo_two_eq_zero : (2 : K) = 0 := by
-  have := CharP.cast_eq_zero K 2
-  simpa using this
-
 theorem exists_line_sum {r r' : K} (hr : r ≠ 0) (hr' : r' ≠ 0) (hrr : r ≠ r') (T W : K) :
     ∃ s₁ s₂ : K, (r * s₁ + r' * s₂, r ^ 2 * s₁ + r' ^ 2 * s₂) = (T, W) := by
-  have h2 : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hs : r + r' ≠ 0 := by
     intro h
     apply hrr
@@ -57,22 +56,16 @@ theorem exists_line_sum {r r' : K} (hr : r ≠ 0) (hr' : r' ≠ 0) (hrr : r ≠ 
     field_simp
     linear_combination (r * T * r' + r ^ 2 * T) * h2
 
-theorem exists_sq_eq [Finite K] (c : K) : ∃ u : K, u ^ 2 = c := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj : Function.Injective (frobenius K 2) := frobenius_inj K 2
-  obtain ⟨u, hu⟩ := Finite.surjective_of_injective hinj c
-  exact ⟨u, by simpa [frobenius_def] using hu⟩
-
 theorem exists_line_sum' [Finite K] {s s' : K} (hs : s ≠ 0) (hs' : s' ≠ 0) (hss : s ≠ s')
     (T W : K) : ∃ u v : K, (u * s + v * s', u ^ 2 * s + v ^ 2 * s') = (T, W) := by
-  have h2 : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hsum : s + s' ≠ 0 := by
     intro h
     apply hss
     have : s' + s' = 0 := by linear_combination s' * h2
     have h3 : s = -s' := eq_neg_of_add_eq_zero_left h
     rw [h3]; exact neg_eq_of_add_eq_zero_right this
-  obtain ⟨u, hu⟩ := exists_sq_eq ((W * s' + T ^ 2) / (s * (s + s')))
+  obtain ⟨u, hu⟩ := Timmesfeld.Transvection.RelBuild.exists_sq_eq ((W * s' + T ^ 2) / (s * (s + s')))
   refine ⟨u, (T + u * s) / s', ?_⟩
   have hu' : u ^ 2 * (s * (s + s')) = W * s' + T ^ 2 := by
     rw [hu]; field_simp

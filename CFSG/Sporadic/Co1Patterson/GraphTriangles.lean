@@ -2,7 +2,8 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.GraphRonanNative
 public import CFSG.Sporadic.Co1Patterson.TitsMultiOrbit
-public import Certificates.Certificate21156
+import Certificates.Kernel.Co1P.C21156
+import Certificates.Kernel.Co1P.PinEGlue
 
 public section
 
@@ -15,9 +16,6 @@ open Subgroup CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Sma
   CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module CFSG.Monster.GMS
   CFSG.Sporadic.Co1Patterson.Native CFSG.Monster.B.Recog
 open CFSG.Blueprint (NativeSporadic.Co1)
-
-theorem tri_check : triCheck = true :=
-  Certificates.certificate21156
 
 
 @[expose] noncomputable def uT (j : Fin 3) : Vt := cV (triRoots.getD j 0)
@@ -63,7 +61,7 @@ theorem triCheck_parts :
     locSet.contains (Native.mul (Native.mul (Native.mul orbE.his[coneK2]! (gElInv swapIdx))
       orbE.c.pts[coneIdx]!) (Native.mul (gEl swapIdx) orbE.hs[coneK2]!)) = true ∧
     ∀ j < triRoots.length, locTriOK orbE j = true := by
-  have h := tri_check
+  have h := CertificateChecks.KernelCo1P.tri
   unfold triCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range] at h
@@ -102,7 +100,7 @@ theorem exists_of_locSet {R : Native.Rows} {c : Vt} (hR : NRep R c)
     rfl
   rw [hfn] at hok
   have hk : triRoots.getD n 0 < orbE.c.pts.size := by
-    rw [size_orbE]
+    rw [CertificateChecks.KernelCo1P.orbE_size']
     interval_cases n <;> decide
   obtain ⟨g, hg, -, -, hgp⟩ := orbOK_sound matHom hok (gensElt gensKe)
     (fun l hl => nrep_gensArr dagOK_true _ hl) _ (nrep_cV hk) p hp

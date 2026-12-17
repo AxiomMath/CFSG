@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Out
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Nrm
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 
 public section
 
@@ -34,7 +35,7 @@ theorem sec11_x_nt1 [Finite G] (hp : Asc82Pre11) (r : Asc82Res11a) {t : G} {L S 
   have hxN : x ∈ normalizer (oddCoreIn (secK0 t z) : Set G) :=
     sec11_mem_normalizer_oddCoreIn hxK0
   have hQ : Sec11Q8 G z (twoCoreIn K1) := sec11_Q8_K1 hp hctx10
-  have hQK : twoCoreIn K1 ≤ K1 := twoCoreIn_le_self K1
+  have hQK : twoCoreIn K1 ≤ K1 := twoCoreIn_le K1
   have hK : Nat.card K1 = 24 :=
     (sec10KS_main hp.facts.pockets5 hp.facts.centZ5 hpsp hctx10).1
   have hKQ : ∀ k ∈ K1, ∀ q ∈ twoCoreIn K1, k * q * k⁻¹ ∈ twoCoreIn K1 :=
@@ -67,7 +68,7 @@ theorem sec11_x_nt2 [Finite G] (hp : Asc82Pre11) (r : Asc82Res11a) {t : G} {L S 
   have hxN : x ∈ normalizer (oddCoreIn (secK0 t z) : Set G) :=
     sec11_mem_normalizer_oddCoreIn hxK0
   have hQ : Sec11Q8 G z (twoCoreIn K2) := sec11_Q8_K2 hp hctx10
-  have hQK : twoCoreIn K2 ≤ K2 := twoCoreIn_le_self K2
+  have hQK : twoCoreIn K2 ≤ K2 := twoCoreIn_le K2
   have hK : Nat.card K2 = 24 :=
     (sec10KS_main hp.facts.pockets5 hp.facts.centZ5 hpsp hctx10).2.1
   have hKQ : ∀ k ∈ K2, ∀ q ∈ twoCoreIn K2, k * q * k⁻¹ ∈ twoCoreIn K2 :=

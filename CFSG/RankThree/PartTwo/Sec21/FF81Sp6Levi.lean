@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81Sp6LeviRed
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -44,28 +46,9 @@ theorem LeviJ.map {G G' : Type} [Group G] [Group G'] {f : G →* G'} (hf : Funct
     obtain ⟨k, j, hj, rfl⟩ := hprod y (Subgroup.mem_inf.mpr ⟨hy, hyC'⟩)
     exact ⟨k, f j, Subgroup.mem_map_of_mem f hj, by simp only [map_mul, map_pow]⟩
 
-private theorem cen_sq {z : H6} (hz : z ^ 3 = 1) : Cen (z ^ 2) = Cen z := by
-  have h4 : (z ^ 2) ^ 2 = z := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hz, one_mul]
-  ext g
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    have h := (show Commute g (z ^ 2) from hg).pow_right 2
-    rw [h4] at h
-    exact h
-  · intro hg
-    exact (show Commute g z from hg).pow_right 2
-
-private theorem cen_pow_val {z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : a ≠ 0) :
-    Cen (z ^ a.val) = Cen z := by
-  rcases val_eq_one_or_two ha with h | h <;> rw [h]
-  · rw [pow_one]
-  · exact cen_sq hz
-
 private theorem pow_val_pow_mul {z : H6} (hz : z ^ 3 = 1) {a : ZMod 3} (ha : a ≠ 0) (k : ℕ) :
     (z ^ a.val) ^ (k * a.val) = z ^ k := by
-  rcases val_eq_one_or_two ha with h | h <;> rw [h]
+  rcases val_one_or_two ha with h | h <;> rw [h]
   · simp
   · rw [← pow_mul, show 2 * (k * 2) = k + 3 * k by ring, pow_add, pow_mul, hz, one_pow, mul_one]
 
@@ -77,7 +60,7 @@ theorem levi_H6 {p₁ p₂ p₃ : Fin 3} {a₁ a₂ a₃ : ZMod 3} (h12 : p₁ �
     LeviJ ⊤ (zH p₁ ^ a₁.val) (zH p₂ ^ a₂.val) (zH p₃ ^ a₃.val) ∧
       LeviN ⊤ (zH p₂ ^ a₂.val) (zH p₃ ^ a₃.val) := by
   refine ⟨?_, leviN_zH h23 ha₂ ha₃⟩
-  have hcen : Cen (zH p₂ ^ a₂.val) = Cen (zH p₂) := cen_pow_val (zH_pow_three _) ha₂
+  have hcen : Cen (zH p₂ ^ a₂.val) = Cen (zH p₂) := Sp6Transv.cen_pow_val (zH_pow_three _) ha₂
   refine ⟨levJ p₂, ?_, nonempty_levJ_equiv p₂, pow_mem (zH_mem_levJ h12) _,
     pow_mem (zH_mem_levJ h23.symm) _, ?_⟩
   · intro j hj

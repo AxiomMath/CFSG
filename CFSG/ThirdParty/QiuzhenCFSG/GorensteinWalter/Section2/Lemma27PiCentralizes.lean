@@ -189,7 +189,7 @@ public theorem t_centralizes_piCoreOf_fittingSubgroupOf_of_centralizes_twoCore
       (show (qCoreOf (fittingSubgroupOf M) p : Set G) ⊆
         (qCoreOf M p : Set G) from hle)) (hq p hp)
   exact mem_centralizer_piCoreOf_of_mem_centralizer_qCores
-    (fittingSubgroupOf M) π c.t (fittingSubgroupOf_isNilpotent M) hqF
+    (fittingSubgroupOf M) π c.t (OddStandard.HigherRank.YamadaG23.litFit_nilpotent M) hqF
 
 /-- `O₂(M)` centralizes the odd part of `F(Ĥ)`, by Bender 1.7(ii) with
 `p = 2`: the odd part of `F(Ĥ)` lies in `O²(F*(Ĥ))`. -/

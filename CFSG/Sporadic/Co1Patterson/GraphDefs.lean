@@ -11,18 +11,8 @@ open Subgroup CFSG.Open CFSG.Monster.GMS
 
 variable {X : Type} [Group X]
 
-theorem map_centralizer_singleton (e : X ≃* X) (x : X) :
-    (centralizer ({x} : Set X)).map e.toMonoidHom = centralizer ({e x} : Set X) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa using h.map e
-  · intro h
-    simpa using h.map e.symm
-
 theorem qOf_map (e : X ≃* X) (x : X) : (qOf x).map e.toMonoidHom = qOf (e x) := by
-  have hC := map_centralizer_singleton e x
+  have hC := burnsideJ3b_map_centralizer_singleton e x
   let e' : centralizer ({x} : Set X) ≃* centralizer ({e x} : Set X) :=
     (e.subgroupMap (centralizer ({x} : Set X))).trans (MulEquiv.subgroupCongr hC)
   have hF := CFSG.LargeExtraspecial.Bridge.timmesfeldFStar_map e'
@@ -74,14 +64,5 @@ theorem hom_dist_le {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (f : G
   obtain ⟨p, hp⟩ := h.exists_walk_length_eq_dist
   calc H.dist (f u) (f v) ≤ (p.map f).length := SimpleGraph.dist_le _
     _ = G.dist u v := by rw [SimpleGraph.Walk.length_map, hp]
-
-theorem iso_dist_eq {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H)
-    (u v : V) : H.dist (φ u) (φ v) = G.dist u v := by
-  by_cases h : G.Reachable u v
-  · refine le_antisymm (hom_dist_le φ.toHom h) ?_
-    have h' : H.Reachable (φ u) (φ v) := SimpleGraph.Iso.reachable_iff.2 h
-    simp
-  · have h' : ¬ H.Reachable (φ u) (φ v) := fun h' => h (SimpleGraph.Iso.reachable_iff.1 h')
-    rw [SimpleGraph.dist_eq_zero_of_not_reachable h, SimpleGraph.dist_eq_zero_of_not_reachable h']
 
 end CFSG.Sporadic.Co1Patterson

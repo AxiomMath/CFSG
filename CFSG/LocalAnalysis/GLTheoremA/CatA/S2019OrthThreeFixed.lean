@@ -7,6 +7,10 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
 public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlaneDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalRegularQuasisimple
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,12 +23,6 @@ section Heis
 variable {K : Type} [Field K] [Finite K] {W : Type*} [AddCommGroup W] [Module K W]
   [FiniteDimensional K W] {Q : QuadraticForm K W}
 
-omit [Finite K] in
-private theorem two_ne_zero_of_char_three [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h0
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  exact one_ne_zero (by linear_combination h3 - h0 : (1 : K) = 0)
-
 private theorem three_le_card_of_char_three [CharP K 3] : 3 ≤ Nat.card K := by
   have := Fintype.ofFinite K
   obtain ⟨n, -, hn⟩ := FiniteField.card K 3
@@ -36,10 +34,10 @@ theorem orthBlockThree_heis [CharP K 3] (hQ : (polarBilin Q).Nondegenerate)
     OrthBlockThree ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
   have h3K : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_char_three
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
   have h21 : (2 : K) ≠ 1 := fun h => one_ne_zero (by linear_combination h : (1 : K) = 0)
   have hγ : D.γ ≠ 0 := by
-    rw [OrthHeisData.γ, polar_self_eq_two_mul]
+    rw [OrthHeisData.γ, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 D.hQa
   have hK3 : 3 ≤ Nat.card K := three_le_card_of_char_three
   have he₂ : D.P₂.e ∈ D.P₁.perp := HypPair.mem_perp.2 ⟨D.orth.ee, D.orth.fe⟩
@@ -298,7 +296,7 @@ theorem orthBlockThree_split_factors [CharP K 3] (hK9 : 9 ≤ Nat.card K)
     have h1 : ∀ w, (((φL a : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) w =
         ψ.symm ((!![1, Multiplicative.toAdd a; 0, 1] - 1) * ψ w) := by
       intro w
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hφL, sub_mul, one_mul,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, hφL, sub_mul, one_mul,
         map_sub, LinearEquiv.symm_apply_apply]
     have hN : (!![1, Multiplicative.toAdd a; 0, 1] - 1) *
         (!![1, Multiplicative.toAdd a; 0, 1] - 1 : Matrix (Fin 2) (Fin 2) K) = 0 := by
@@ -312,7 +310,7 @@ theorem orthBlockThree_split_factors [CharP K 3] (hK9 : 9 ≤ Nat.card K)
     have h1 : ∀ w, (((φR a : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) w =
         ψ.symm (ψ w * (!![1, Multiplicative.toAdd a; 0, 1] - 1)) := by
       intro w
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hφR, mul_sub, mul_one,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, hφR, mul_sub, mul_one,
         map_sub, LinearEquiv.symm_apply_apply]
     have hN : (!![1, Multiplicative.toAdd a; 0, 1] - 1) *
         (!![1, Multiplicative.toAdd a; 0, 1] - 1 : Matrix (Fin 2) (Fin 2) K) = 0 := by
@@ -364,14 +362,6 @@ variable {K : Type} [Field K] [Finite K] {W : Type*} [AddCommGroup W] [Module K 
 
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem not_isQuasisimple_of_comm' {G : Type*} [Group G] (h : ∀ a b : G, a * b = b * a) :
-    ¬ CFSG.IsQuasisimple G := by
-  rintro ⟨-, -, a, b, hab⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem orthBlockThree_of_normal_quasisimple [CharP K 3] (hQ : (polarBilin Q).Nondegenerate)
     (h3 : 3 ≤ finrank K W) (hnexc : ¬ SmallFixedException Q)
     (hS2 : ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ y ∈ S, Q y = 0)
@@ -379,7 +369,7 @@ theorem orthBlockThree_of_normal_quasisimple [CharP K 3] (hQ : (polarBilin Q).No
     (hLle : L ≤ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q))
     (hLn : (L.subgroupOf (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q))).Normal) :
     OrthBlockThree (L.map (TauCeti.QuadraticMap.orthogonalGroup Q).subtype) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_char_three
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
   by_cases hs : finrank K W = 4 ∧ ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ y ∈ S, Q y = 0
   ·
     have hK : ¬ (Nat.card K = 2 ∨ Nat.card K = 3) := fun h => hnexc (Or.inr ⟨hs, h⟩)
@@ -412,9 +402,9 @@ theorem orthBlockThree_of_normal_quasisimple [CharP K 3] (hQ : (polarBilin Q).No
       intro i
       fin_cases i
       · exact ⟨hLfC, CFSG.Open.IsSubnormal.step hLfC hLn' (CFSG.Open.IsSubnormal.refl _),
-          CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq'⟩
+          T263.DX.open_of_native hLq'⟩
       · exact ⟨hRfC, CFSG.Open.IsSubnormal.step hRfC hRn' (CFSG.Open.IsSubnormal.refl _),
-          CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hRq'⟩
+          T263.DX.open_of_native hRq'⟩
     have hperf : ∀ P : Subgroup ↥(TauCeti.QuadraticMap.orthogonalGroup Q),
         P ≤ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q) → commutator ↥P = ⊤ →
         P ≤ ⨆ i, ![Lf, Rf] i := by
@@ -424,7 +414,7 @@ theorem orthBlockThree_of_normal_quasisimple [CharP K 3] (hQ : (polarBilin Q).No
       · exact le_iSup (fun i => ![Lf, Rf] i) 1
     have hLc : CFSG.Open.IsComponentOf L (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) :=
       ⟨hLle, CFSG.Open.IsSubnormal.step hLle hLn (CFSG.Open.IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq⟩
+        T263.DX.open_of_native hLq⟩
     obtain ⟨i, hi⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.component_mem_named_factors _ hF hperf hLc
     obtain ⟨hcL, hcR⟩ := orthBlockThree_split_factors hK9 ψ e he
@@ -569,12 +559,12 @@ theorem orthBlockThree_of_fixedFactor [CharP K 3] (hx : OddOrderIsometry Q p x)
           fixedSpace x) : V) := by
       intro w
       rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
-        LinearEquiv.coe_coe, LinearEquiv.coe_coe, Submodule.coe_sub, hιact]
+        LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, Submodule.coe_sub, hιact]
     obtain ⟨hc, -⟩ := hx.fixed_others
     ext v
     obtain ⟨w, hw, r, hr, rfl⟩ := exists_add_of_isCompl hc v
     have hr0 : (((ι y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) r = 0 := by
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hιoth y r hr, one_apply_eq_self, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hιoth y r hr, one_apply_eq_self, sub_self]
     have hw0 : (((((ι y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ^ 2 : V →ₗ[K] V) w) = 0 := by
       have h1 := congrArg (fun f => (f ⟨w, hw⟩ : V)) hq
       simp only [pow_two, mul_apply_eq_comp, LinearMap.zero_apply, Submodule.coe_zero] at h1

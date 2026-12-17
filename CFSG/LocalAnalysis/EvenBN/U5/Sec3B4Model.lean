@@ -167,15 +167,6 @@ theorem mem_A₂sub_iff {g : hypSU h 2 1} : g ∈ A₂sub h ↔ IsFlagUni ιe₁
     · rw [h1 _ _ (by decide) (by decide), one_apply_ne (by decide)]
     · rw [h1 _ _ (by decide) (by decide), one_apply_ne (by decide)]
 
-theorem mat_eq_of_mem_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
-    mat z = 1 + Matrix.single ιe₁ ιf₁ (mat z ιe₁ ιf₁) := by
-  obtain ⟨hzU, z1, z2, z3, z4, z5, z6, z7, z8, z9⟩ := mem_ZPsub.1 hz
-  obtain ⟨⟨d1, d2, d3, d4, d5⟩, ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10⟩⟩ := U_entries hzU
-  ext a b
-  rcases a with i | k | j <;> rcases b with i' | k' | j' <;> (try fin_cases i) <;>
-    (try fin_cases i') <;> (try fin_cases k) <;> (try fin_cases k') <;> (try fin_cases j) <;>
-    (try fin_cases j') <;> simp_all
-
 theorem map_one_add_single (σ : K ≃+* K) {c : K} (hc : σ c = c) :
     (1 + Matrix.single ιe₁ ιf₁ c : Matrix (HypIndex 2 1) (HypIndex 2 1) K).map σ =
       1 + Matrix.single ιe₁ ιf₁ c := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G64NatSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,7 +29,7 @@ theorem isTransvecSec_of_card_two {h : MulAut V} (hcard : Nat.card (commV (Subgr
     rw [this, Subgroup.card_bot] at hcard
     omega
   refine ⟨w, fun u _ => ?_⟩
-  rcases eq_one_or_eq_of_card_two hcard hw hw1 (G6.mem_commV_of_mem (Subgroup.mem_zpowers h) u)
+  rcases eq_one_or_eq_of_card_two hcard hw hw1 (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers h) u)
     with h1 | h1
   · rw [h1]
     exact Subgroup.one_mem _
@@ -79,14 +81,14 @@ theorem RealizesVia.isTransvecOn (hV2 : ∀ v : V, v ^ 2 = 1) {D : FFModel} {H :
     have hcu₁ := hcomm ⟨u₁, hu₁⟩ m₁ hm₁.symm
     obtain ⟨z, hz, x, hx, hzx⟩ := Subgroup.mem_sup.1 (hw u u.2)
     obtain ⟨z₁, hz₁, x₁, hx₁, hzx₁⟩ := Subgroup.mem_sup.1 (hw u₁ hu₁)
-    rcases eq_one_or_eq_of_mem_zpowers' (hV2 w) hx with hx' | hx'
+    rcases mem_zpowers_of_sq (hV2 w) hx with hx' | hx'
     · left
       have hZ : g u * (u : V)⁻¹ ∈ Z := by rw [← hzx, hx', mul_one]; exact hz
       have h1 := (hβk ⟨g u * (u : V)⁻¹, U.mul_mem (hgU u u.2) (U.inv_mem u.2)⟩).2 hZ
       rw [← hcu] at h1
       exact (hq1 _).1 h1
     · right
-      rcases eq_one_or_eq_of_mem_zpowers' (hV2 w) hx₁ with hx₁' | hx₁'
+      rcases mem_zpowers_of_sq (hV2 w) hx₁ with hx₁' | hx₁'
       · exfalso
         apply hmv
         rw [← hzx₁, hx₁', mul_one]

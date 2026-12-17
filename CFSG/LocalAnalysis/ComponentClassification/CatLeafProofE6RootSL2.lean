@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6Levi
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public noncomputable section
 
@@ -11,7 +12,7 @@ open CFSG CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg
   CFSG.Assembly.LowTwoRank CFSG.Timmesfeld CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Timmesfeld.LevisExtras (tv01_eq_sl2Upper tv10_eq_sl2Lower)
 open CFSG.ClassicalInvolution.WeakCT (spBlock hom_ext_sl2 blk blk_zero_tv01 blk_zero_tv10
-  blk_one_tv01 blk_one_tv10 tv_zero_one_one_ne_one)
+  blk_one_tv01 blk_one_tv10)
 open scoped MatrixGroups Matrix
 
 section Pair
@@ -25,37 +26,19 @@ theorem pairHom_apply (f g : M →* N) (h : ∀ a b, Commute (f a) (g b)) (a : M
     pairHom f g h a = f a * g a :=
   rfl
 
-theorem commute_of_mem_closure {S T : Set N} (h : ∀ s ∈ S, ∀ t ∈ T, Commute s t) {x y : N}
-    (hx : x ∈ Subgroup.closure S) (hy : y ∈ Subgroup.closure T) : Commute x y := by
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer S :=
-    (Subgroup.closure_le _).2 fun t ht => Subgroup.mem_centralizer_iff.2 fun s hs =>
-      (h s hs t ht).eq
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set N) :=
-    (Subgroup.closure_le _).2 fun s hs => Subgroup.mem_centralizer_iff.2 fun t ht =>
-      (Subgroup.mem_centralizer_iff.1 (h1 ht) s hs).symm
-  exact (Subgroup.mem_centralizer_iff.1 (h2 hx) y hy).symm
-
 end Pair
 
 section SimpleRoot
 
 variable {K : Type} [Field K]
 
-theorem tv_zero_one_eq_uSL (c : K) : (tv 0 1 c : SL(2, K)) = uSL c := by
-  rw [tv01_eq_sl2Upper]
-  rfl
-
-theorem tv_one_zero_eq_vSL (c : K) : (tv 1 0 c : SL(2, K)) = vSL c := by
-  rw [tv10_eq_sl2Lower]
-  rfl
-
 theorem simpleRootSL2_tv01
     {τ : Tag} (i : Fin τ.rank) (c : K) : simpleRootSL2 τ K i (tv 0 1 c) = xUnit τ K i c := by
-  rw [tv_zero_one_eq_uSL, simpleRootSL2_uSL]
+  rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, simpleRootSL2_uSL]
 
 theorem simpleRootSL2_tv10
     {τ : Tag} (i : Fin τ.rank) (c : K) : simpleRootSL2 τ K i (tv 1 0 c) = yUnit τ K i c := by
-  rw [tv_one_zero_eq_vSL, simpleRootSL2_vSL]
+  rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, simpleRootSL2_vSL]
 
 theorem commute_simpleRootSL2_of_orth
     {t : TwistTag} {i j : Fin t.tag.rank} (hij : i ≠ j)

@@ -13,6 +13,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -98,7 +99,7 @@ private theorem order_B (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.B r q).Va
         (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp hr3 e)]
       have hodd : Odd (q.p ^ q.exponent) := (q.prime_p.eq_two_or_odd'.resolve_left hp).pow
       simp only [lieOrderFormula, orderBC, lieOrderNumerator, lieOrderDivisor, sq,
-        PrimePower.card_def, CFSG.ClassicalInvolution.gcd_two_sub_one_of_odd hodd]
+        PrimePower.card_def, gcd_two_sub_one_of_odd hodd]
 
 private theorem order_C (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.C r q).Valid) {G : Type}
     [Group G] (e : G ≃* ValidLieTypeIndex.Group ⟨.C r q, hv⟩) :
@@ -226,7 +227,7 @@ private theorem order_suzuki (m : ℕ) (hv : (LieTypeIndex.suzuki m).Valid) {G :
     (e : G ≃* ValidLieTypeIndex.Group ⟨.suzuki m, hv⟩) :
     Nat.card G = lieOrderFormula (.suzuki m) := by
   have hm : 1 ≤ m := (LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1
-  rw [card_suzuki hm (CFSG.SectionRank.suzukiModel_of_mulEquiv e
+  rw [card_suzuki hm (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e
     (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv))]
   simp only [lieOrderFormula, orderSuzuki, lieOrderNumerator, lieOrderDivisor, Nat.div_one]
 
@@ -313,3 +314,31 @@ theorem lieOrderBridge_holds :
   | tits => exact order_tits hv e
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1431c
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator (lieOrderBridge_holds)
+
+public theorem altS_card_lieB
+    {S : Type} [Group S] [Finite S] (n : ℕ) (q : TauCeti.PrimePower)
+    (hv : (TauCeti.LieTypeIndex.B n q).Valid)
+    (φ : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B n q, hv⟩).Group) :
+    Nat.card S = CFSG.Open.orderBC n q.card :=
+  lieOrderBridge_holds ⟨TauCeti.LieTypeIndex.B n q, hv⟩ S ⟨φ⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.H1431c
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1431c
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator (lieOrderBridge_holds)
+
+public theorem altS_card_lieA
+    {S : Type} [Group S] [Finite S] (n : ℕ) (q : TauCeti.PrimePower)
+    (hv : (TauCeti.LieTypeIndex.A n q).Valid)
+    (φ : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.A n q, hv⟩).Group) :
+    Nat.card S = CFSG.Open.orderA n q.card :=
+  lieOrderBridge_holds ⟨TauCeti.LieTypeIndex.A n q, hv⟩ S ⟨φ⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.H1431c

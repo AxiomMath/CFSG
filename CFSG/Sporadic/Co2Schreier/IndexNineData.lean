@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Sporadic.Co2I301.Inputs
 public import CFSG.Sporadic.Co2Schreier.SixGroup
 import CFSG.Sporadic.Co2Schreier.IndexNineVecK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -85,7 +86,7 @@ theorem toMatrix_sixAction_colsE (c : locC) {t : Array ℕ}
     LinearMap.toMatrix sixBasis sixBasis (sixAction c : V6 →ₗ[ZMod 2] V6) =
       Matrix.of fun j k : Fin 6 => toVecD 6 (col k) j := by
   ext j k
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, sixAction_sixBasis_colsE c ht hvec k,
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, sixAction_sixBasis_colsE c ht hvec k,
     Module.Basis.repr_sum_self, Matrix.of_apply]
 
 theorem sixAction_sixPt_colsE (c : locC) {t : Array ℕ}

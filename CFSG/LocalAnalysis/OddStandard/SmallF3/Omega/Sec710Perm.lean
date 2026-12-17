@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,24 +63,6 @@ theorem sec710_evenVec_mem_closure_wt4 {w : Fin 5 → ZMod 2} (hw : IsEvenVec w)
   · obtain ⟨i, rfl⟩ := eq_wt4_of_weight_four hw h4
     exact hgen i
 
-private theorem pow_eight_eq_one_of_mem {T : Subgroup (Equiv.Perm (Fin 5))}
-    (h2 : IsPGroup 2 T) {u : Equiv.Perm (Fin 5)} (hu : u ∈ T) : u ^ 8 = 1 := by
-  obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp h2) (⟨u, hu⟩ : T)
-  simp only [Subgroup.orderOf_mk] at hk
-  have hord120 : orderOf u ∣ 120 := by
-    have h := orderOf_dvd_natCard (G := Equiv.Perm (Fin 5)) u
-    rw [Nat.card_perm] at h
-    norm_num at h
-    exact h
-  have hcop : Nat.Coprime (orderOf u) 15 :=
-    Nat.Coprime.coprime_dvd_left hk (Nat.Coprime.pow_left k (by norm_num))
-  have h8 : orderOf u ∣ 8 := by
-    have hmul : orderOf u ∣ 15 * 2 ^ 3 := by
-      rw [show (15 : ℕ) * 2 ^ 3 = 120 by norm_num]
-      exact hord120
-    exact hcop.dvd_of_dvd_mul_left hmul
-  exact orderOf_dvd_iff_pow_eq_one.mp h8
-
 theorem sec710_perm5_normal_two_eq_bot (P : Subgroup (Equiv.Perm (Fin 5))) [P.Normal]
     (hP : IsPGroup 2 P) : P = ⊥ := by
   rw [eq_bot_iff]
@@ -89,10 +72,10 @@ theorem sec710_perm5_normal_two_eq_bot (P : Subgroup (Equiv.Perm (Fin 5))) [P.No
       t ^ 8 ≠ 1 ∨ ∃ g : Equiv.Perm (Fin 5), (g * t * g⁻¹ * t⁻¹) ^ 8 ≠ 1 := by
     decide +kernel
   rcases hcheck t hne with h | ⟨g, hg⟩
-  · exact h (pow_eight_eq_one_of_mem hP ht)
+  · exact h (o2_pow_eight hP ht)
   · have hmem : g * t * g⁻¹ * t⁻¹ ∈ P :=
       P.mul_mem ((inferInstance : P.Normal).conj_mem t ht g) (P.inv_mem ht)
-    exact hg (pow_eight_eq_one_of_mem hP hmem)
+    exact hg (o2_pow_eight hP hmem)
 
 @[expose] def toE16 (v : Fin 5 → ZMod 2) : E16 :=
   fun i => Multiplicative.ofAdd (v i.castSucc)

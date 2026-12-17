@@ -16,16 +16,6 @@ open Subgroup CFSG.Open CFSG.Fischer CFSG.SmithE CFSG.LargeExtraspecial.SMod20 Q
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
-theorem finrank_clSub_QG_inf_Qa_le (hw : S.width = 10) {h : G} (haQ : h * S.z * h⁻¹ ∈ S.QG)
-    (hne : h * S.z * h⁻¹ ≠ S.z) : finrank (ZMod 2) (S.clSub (S.QG ⊓ S.Qa h)) ≤ 10 := by
-  have hz : S.z ∈ S.QG ⊓ S.Qa h := ⟨S.z_mem_QG, S.z_mem_Qa haQ hne⟩
-  have h1 := S.card_clPre (S.clSub (S.QG ⊓ S.Qa h))
-  rw [S.clPre_clSub inf_le_left hz, S.card_submodule] at h1
-  have h2 := S.card_QG_inf_Qa_le hne
-  rw [hw, h1, show 10 + 1 = 1 + 10 from rfl, pow_add, pow_one] at h2
-  have h3 := Nat.le_of_mul_le_mul_left h2 (by norm_num)
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h3
-
 section Mod
 
 variable
@@ -92,7 +82,7 @@ theorem mem_clSub_iff_adjW (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) {h : G
   have heq : Submodule.span (ZMod 2) (Set.range v) = C.map (φ : S.Qt →ₗ[ZMod 2] V) := by
     refine Submodule.eq_of_le_of_finrank_le hle ?_
     rw [LinearEquiv.finrank_map_eq, finrank_span_eq_card hli, Fintype.card_fin]
-    exact finrank_clSub_QG_inf_Qa_le hw haQ hne
+    exact GF2Type.SmithTypeE.L6.finrank_clSub_QG_inf_Qa_le hw haQ hne
   rw [← hadj j, heq, Submodule.mem_map_equiv]
 
 include I in

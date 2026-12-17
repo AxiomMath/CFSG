@@ -10,6 +10,9 @@ import Certificates.Kernel.Sporadic.ONC.HdS
 import Certificates.Kernel.Sporadic.ONC.Ln
 import Certificates.Kernel.Sporadic.ON.Gen
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Control.Id
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -48,7 +51,7 @@ theorem neg_pt {k : ℕ} (hk : k < 245520) : tab ONW2.NEG k < 245520 ∧
   have e := CertificateChecks.KernelSpor.ON.pt_of CertificateChecks.KernelSpor.ON2.negAll
     (fun _ => rfl) k hk
   unfold negAt at e
-  rw [strictB_eq', bAnd_iff', bAnd_iff'] at e
+  rw [PackFld.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at e
   exact ⟨Nat.blt_eq.mp e.1, Nat.eq_of_beq_eq_true e.2.1, Nat.eq_of_beq_eq_true e.2.2⟩
 
 theorem negN_ap {k : ℕ} (hk : k < 245520) : ap negN k = tab ONW2.NEG k := by
@@ -69,7 +72,7 @@ theorem ln_pt {k : ℕ} (hk : k < 245520) : r32 LF k < 122760 ∧
     r32 LF (tab ONW2.NEG k) = r32 LF k ∧
     (r32 RP (r32 LF k) = k ∨ r32 RP (r32 LF k) = tab ONW2.NEG k) := by
   have h := slice_all (N := 245520) (S := 246) (by norm_num) (fun s hs => lnAll s hs) k hk
-  rw [strictB_eq', strictB_eq', bAnd_iff', bAnd_iff'] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   refine ⟨Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2.1, ?_⟩
   have h3 := h.2.2
   cases e : Nat.beq (r32 RP (r32 LF k)) k
@@ -80,7 +83,7 @@ theorem ln_pt {k : ℕ} (hk : k < 245520) : r32 LF k < 122760 ∧
 theorem rp_pt {j : ℕ} (hj : j < 122760) : r32 RP j < 245520 ∧ r32 LF (r32 RP j) = j ∧
     r32 RP j < tab ONW2.NEG (r32 RP j) ∧ (j + 1 < 122760 → r32 RP j < r32 RP (j + 1)) := by
   have h := slice_all (N := 122760) (S := 123) (by norm_num) (fun s hs => rpAll s hs) j hj
-  rw [strictB_eq', bAnd_iff', bAnd_iff', bAnd_iff'] at h
+  rw [PackFld.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   refine ⟨Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.blt_eq.mp h.2.2.1, fun hj1 => ?_⟩
   have h4 := h.2.2.2
   have hb : Nat.blt (Nat.succ j) 122760 = true := Nat.blt_eq.mpr hj1
@@ -110,7 +113,7 @@ theorem lineReps_eq (N : Table) : lineReps N =
     (((List.range' 0 nPts).filter fun k => decide (k < ap N k)).map UInt32.ofNat).toArray := by
   unfold lineReps
   simp only [Id.run_pure, Std.Legacy.Range.forIn_eq_forIn_range',
-    CFSG.KS.ONOut.InvV.ite_pure_yield, List.forIn_pure_yield_eq_foldl, bind_pure,
+    CFSG.ite_pure_yield, List.forIn_pure_yield_eq_foldl, bind_pure,
     Std.Legacy.Range.size, Nat.add_sub_cancel, Nat.div_one]
   rw [Nat.sub_zero, foldl_push_if (q := fun k => k < ap N k) (f := UInt32.ofNat)]
   simp
@@ -185,10 +188,10 @@ theorem set2_loop {N : Nat} {D₁ D₂ : ℕ → ℕ} {v : ℕ → UInt32} :
     have hs2 : ((q.set! (D₁ m) (v m)).set! (D₂ m) (v m)).size = N := by
       rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds, hs1]
     refine ⟨hs2, fun j hj => ?_⟩
-    rw [getElem!_set!' _ _ _ _ (by rw [hs1]; exact (hD j hj).1),
-      getElem!_set!' _ _ _ _ (by rw [hs]; exact (hD j hj).1),
-      getElem!_set!' _ _ _ _ (by rw [hs1]; exact (hD j hj).2.1),
-      getElem!_set!' _ _ _ _ (by rw [hs]; exact (hD j hj).2.1)]
+    rw [CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [hs1]; exact (hD j hj).1),
+      CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [hs]; exact (hD j hj).1),
+      CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [hs1]; exact (hD j hj).2.1),
+      CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [hs]; exact (hD j hj).2.1)]
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj' | rfl
     · obtain ⟨a, b, c, d⟩ := hd m (by omega) j hj'
       rw [ite_eq_right (Ne.symm b), ite_eq_right (Ne.symm a), ite_eq_right (Ne.symm d), ite_eq_right (Ne.symm c)]

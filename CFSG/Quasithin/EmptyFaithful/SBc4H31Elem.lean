@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,41 +18,6 @@ section ThreeSubgroups
 
 variable {G : Type} [Group G]
 
-theorem three_subgroups_mod {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set M := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  set π := QuotientGroup.mk' (N.subgroupOf M)
-  have hmap : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf M, B.subgroupOf M⁆, C.subgroupOf M⁆).map M.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔ ⁅⁅(A.subgroupOf M).map π, (B.subgroupOf M).map π⁆,
-        (C.subgroupOf M).map π⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-theorem mem_normalizer_commutator {P L : Subgroup G} {g : G}
-    (hP : g ∈ Subgroup.normalizer (P : Set G)) (hL : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅P, L⁆ : Subgroup G) : Set G) := by
-  rw [← A38.map_conj_eq_iff, Subgroup.map_commutator, A38.map_conj_eq_iff.mpr hP,
-    A38.map_conj_eq_iff.mpr hL]
-
 theorem commutator_centralizes {L Q E : Subgroup G} (hLQ : L ≤ Subgroup.normalizer (Q : Set G))
     (hEQ : ⁅E, Q⁆ = ⊥) : ⁅⁅L, E⁆, Q⁆ = ⊥ := by
   have h1 : ⁅⁅E, Q⁆, L⁆ = ⊥ := by rw [hEQ, Subgroup.commutator_bot_left]
@@ -62,10 +28,6 @@ theorem commutator_centralizes {L Q E : Subgroup G} (hLQ : L ≤ Subgroup.normal
       _ = ⁅E, Q⁆ := Subgroup.commutator_comm Q E
       _ = ⊥ := hEQ
   exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-theorem pCoreOf_two_eq' {E : Type*} [Group E] (H : Subgroup E) :
-    CFSG.Open.pCoreOf 2 H = (CFSG.pCore 2 H).map H.subtype := by
-  rfl
 
 end ThreeSubgroups
 
@@ -89,7 +51,7 @@ theorem le_pCoreOf_of_centralizes {L K : Subgroup G} (hperf : ⁅L, L⁆ = L)
   · have hle : NK ≤ π.ker := (Subgroup.map_eq_bot_iff _).1 h
     rw [hπ, QuotientGroup.ker_mk'] at hle
     intro k hk
-    rw [pCoreOf_two_eq']
+    rw [S153M.pCoreTwo_pCoreOf_eq]
     exact ⟨⟨k, hKL hk⟩, hle (show (⟨k, hKL hk⟩ : ↥L) ∈ NK from hk), rfl⟩
   · exfalso
     have hcover : ∀ l : ↥L, ∃ k ∈ NK, k⁻¹ * l ∈ Pc := by
@@ -143,7 +105,7 @@ theorem commutator_le_Q {L I E : Subgroup G} (hIL : I ≤ Subgroup.normalizer (L
   have hLQ : L ≤ Subgroup.normalizer ((⁅pCoreOf 2 L, L⁆ : Subgroup G) : Set G) :=
     Subgroup.normalizer_commutator_ge_right _ _
   have hEQ : E ≤ Subgroup.normalizer ((⁅pCoreOf 2 L, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_commutator (normalizer_le_normalizer_pCoreOf 2 L (hIL (hEI hg))) (hIL (hEI hg))
+    mem_normalizer_commutator_of_mem (normalizer_le_normalizer_pCoreOf 2 L (hIL (hEI hg))) (hIL (hEI hg))
   have h1 : ⁅⁅L, E⁆, L⁆ ≤ ⁅pCoreOf 2 L, L⁆ := Subgroup.commutator_mono_left hEP
   have h2 : ⁅⁅E, L⁆, L⁆ ≤ ⁅pCoreOf 2 L, L⁆ := by
     rw [Subgroup.commutator_comm E L]

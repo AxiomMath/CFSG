@@ -15,7 +15,7 @@ namespace S152T
 omit [Finite Y] in
 theorem mem_of_isPGroup_of_mem_normalizer {V : Subgroup Y} (hV : IsSylowTwoOf V ⊤) {x : Y}
     (hx : IsPGroup 2 (Subgroup.zpowers x)) (hxN : x ∈ Subgroup.normalizer (V : Set Y)) : x ∈ V := by
-  obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hV
+  obtain ⟨Q, rfl⟩ := QA24.exists_sylow_two_of_top hV
   have hxN' : Subgroup.zpowers x ≤ Subgroup.normalizer ((Q : Subgroup Y) : Set Y) :=
     (Subgroup.zpowers_le).2 hxN
   have hT : IsPGroup 2 (Subgroup.zpowers x ⊔ (Q : Subgroup Y) : Subgroup Y) :=
@@ -93,16 +93,6 @@ theorem exists_mul_of_mem_normalizer {UC VC : Subgroup Y} (hV : IsSylowTwoOf VC 
     simpa [mul_assoc] using hz
   · intro hy
     exact ⟨y, hy, by simp [mul_assoc]⟩
-
-omit [Finite Y] in
-theorem mem_normalizer_subgroupOf {G : Type} [Group G] {C P : Subgroup G} (_hPC : P ≤ C) {g : C}
-    (hg : (g : G) ∈ Subgroup.normalizer (P : Set G)) :
-    g ∈ Subgroup.normalizer ((P.subgroupOf C : Subgroup C) : Set C) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have := Subgroup.mem_normalizer_iff.1 hg (y : G)
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, this]
-  simp
 
 end S152T
 

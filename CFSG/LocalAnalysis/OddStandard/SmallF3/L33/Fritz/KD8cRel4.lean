@@ -17,12 +17,6 @@ open KD7 KD8ab Sec8
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
 
-theorem B_le_E' (S : KDBase A C) (yi : X) : S.B ≤ S.E yi := by
-  refine closure_mono ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha ⊢
-  tauto
-
 namespace VSide
 
 variable (V : VSide S T₁)
@@ -62,11 +56,11 @@ theorem w₁N_eq : P.w₁N = P.V.D.w₁ * P.cN := rfl
 theorem cN_eq : P.cN = 1 ∨ P.cN = P.V.ki := P.V.eq_of_mem_ki P.cN_mem
 
 theorem cN_mem_zk : P.cN ∈ (zpowers S.z ⊔ zpowers P.V.ki : Subgroup X) :=
-  mem_sup_right P.cN_mem
+  Subgroup.mem_sup_right P.cN_mem
 
 theorem cN_mem_B : P.cN ∈ S.B := P.V.zk_le_B P.cN_mem_zk
 
-theorem cN_mem_E : P.cN ∈ S.E P.V.yi := B_le_E' S _ P.cN_mem_B
+theorem cN_mem_E : P.cN ∈ S.E P.V.yi := KD8ab.B_le_E S _ P.cN_mem_B
 
 theorem cN_comm_w₁ : P.cN * P.V.D.w₁ = P.V.D.w₁ * P.cN := P.V.zk_w₁ P.cN_mem_zk
 

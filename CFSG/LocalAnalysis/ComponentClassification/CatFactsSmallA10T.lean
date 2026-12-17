@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallA10Std
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitIsoTarget
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallS10V
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,7 +43,7 @@ theorem mem_B_of_two_elt {w : h.W} (hwK : (w : H) ∈ coreActionKernel h.K) {a :
     have hsup : IsPGroup 2 ↥((R : Subgroup X) ⊔ zpowers x) :=
       IsPGroup.to_sup_of_normal_left' R.isPGroup hx2 (zpowers_le.2 hRn)
     rw [← R.maximal_isPGroup.eq_of_ge hsup le_sup_left]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   rw [hR, mem_subgroupOf] at hxR
   exact hxR
 
@@ -50,7 +53,7 @@ theorem mem_pPrimeCore_W_of_mem_pPrimeCore (hKN : h.W ≤ normalizer (h.K : Set 
   set M : Subgroup h.W := (pPrimeCore 2 h.K).map (inclusion (K_le_W h)) with hM
   have hMn : M.Normal := ⟨fun m hm w => by
     obtain ⟨o, ho, rfl⟩ := hm
-    have hw := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have hw := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 h.K) (hKN w.2)
     obtain ⟨o', ho', hoe⟩ := mem_map.1 ((mem_normalizer_iff.1 hw (o : H)).1 ⟨o, ho, rfl⟩)
     refine ⟨o', ho', Subtype.ext ?_⟩
@@ -68,10 +71,10 @@ theorem mem_oddCoreIn_K_of_rhoW_eq_one {k : h.K} (hk : rhoW h hKa eK ⟨k, K_le_
   exact ⟨k, (QuotientGroup.eq_one_iff k).1 h1, rfl⟩
 
 omit [Finite H] in
-theorem commute_of_fix_compl {τ σ l : Perm (Fin 10)} (hσ : ∀ x ∉ τ.support, σ x = x)
-    (hl : ∀ x ∈ τ.support, l x = x) : σ * l = l * σ := by
+theorem commute_of_fix_compl {τ σ l : Perm (Fin 10)} (hσ : ∀ x ∉ τ.supportFinset, σ x = x)
+    (hl : ∀ x ∈ τ.supportFinset, l x = x) : σ * l = l * σ := by
   have hd : Perm.Disjoint σ l := fun x => by
-    by_cases hx : x ∈ τ.support
+    by_cases hx : x ∈ τ.supportFinset
     · exact Or.inr (hl x hx)
     · exact Or.inl (hσ x hx)
   exact hd.commute.eq
@@ -121,7 +124,7 @@ theorem rhoW_commute_of_mem_P (hLcard : Nat.card (Lsub hKa eK) = 360) {t : h.W}
     rw [h3]
     exact inv_mem h1
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hB2 : IsPGroup 2 h.B := (isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (Hyp52.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
   have hOJB := (GSLit.fixedLayer_sup_pPrimeCore (B5a.isQuasisimple_J h) hBJ hB2).2
   have hu : (t : H) * j * (t : H)⁻¹ * (j : H)⁻¹ ∈ (pPrimeCore 2 JB).map JB.subtype := by
     rw [hOJB]
@@ -181,7 +184,7 @@ theorem mem_coreActionKernel_J_of_commute {r : h.W} (hrJ : (r : H) ∈ normalize
   have hJBJ : JB ≤ h.J := (GSLit.fixedLayer_le_inf h.J h.B).trans inf_le_left
   have hrJB : (r : H) ∈ normalizer (JB : Set H) := GSLit.mem_normalizer_fixedLayer hrJ hrB
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hB2 : IsPGroup 2 h.B := (isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (Hyp52.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
   obtain ⟨hsup, hOJB⟩ := GSLit.fixedLayer_sup_pPrimeCore (B5a.isQuasisimple_J h) hBJ hB2
   have hw : ∀ j ∈ JB, (r : H) * j * (r : H)⁻¹ * j⁻¹ ∈ (pPrimeCore 2 h.J).map h.J.subtype := by
     intro j hj
@@ -246,15 +249,15 @@ theorem mem_normalizer_E_of_commute {k : h.K}
       have hoW := mem_pPrimeCore_W_of_mem_pPrimeCore hKN ho
       have h1 : (k : H) * j * (k : H)⁻¹ = ((k : H) * j * (k : H)⁻¹ * j⁻¹) * j := by group
       rw [h1]
-      refine mul_mem (mem_sup_right ⟨_, hoW, ?_⟩) (mem_sup_left hj)
+      refine mul_mem (Subgroup.mem_sup_right ⟨_, hoW, ?_⟩) (Subgroup.mem_sup_left hj)
       rw [subtype_apply]
       exact hoe
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       obtain ⟨o', ho', rfl⟩ := ho
-      refine mem_sup_right ⟨⟨k, K_le_W h k.2⟩ * o' * (⟨k, K_le_W h k.2⟩ : h.W)⁻¹,
+      refine Subgroup.mem_sup_right ⟨⟨k, K_le_W h k.2⟩ * o' * (⟨k, K_le_W h k.2⟩ : h.W)⁻¹,
         (pPrimeCore_normal (p := 2)).conj_mem _ ho' _, ?_⟩
       simp
-  exact mem_normalizer_of_conj_le fun g hg => hle hg
+  exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun g hg => hle hg
 
 include hKa in
 theorem rhoW_mem_normalizer_L {y : h.W} (hy : (y : H) ∈ normalizer (Esub h : Set H)) :
@@ -278,16 +281,16 @@ theorem rhoW_mem_normalizer_L {y : h.W} (hy : (y : H) ∈ normalizer (Esub h : S
     have : e' = e := Subtype.ext hee
     rw [← this]
     exact he'
-  apply mem_normalizer_of_conj_le
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   rintro _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
   rw [SetLike.mem_coe, mem_subgroupOf] at hj
   rw [rhoBar_mk, ← map_inv, ← map_mul, ← map_mul]
   apply hEL
-  exact (mem_normalizer_iff.1 hy j).1 (mem_sup_left hj)
+  exact (mem_normalizer_iff.1 hy j).1 (Subgroup.mem_sup_left hj)
 
 theorem T_le_W : h.T ≤ h.W := fun _ ht => ht.1.2
 
-theorem isPGroup_T : IsPGroup 2 h.T := (isPGroup_S h).to_le (fun _ ht => ht.1.1)
+theorem isPGroup_T : IsPGroup 2 h.T := (Hyp52.isPGroup_S h).to_le (fun _ ht => ht.1.1)
 
 include hKa in
 theorem rhoW_T_eq_one_iff (t : h.T) :
@@ -302,11 +305,11 @@ theorem rhoW_T_eq_one_iff (t : h.T) :
     rwa [show layerIn h.W = h.K from h.V_eq_K hKa] at this
 
 include eJ in
-theorem rhoW_T_mem_fourGroup {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
-    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem rhoW_T_mem_fourGroup {τ : Perm (Fin 10)} (h4 : τ.supportFinset.card = 4)
+    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     (hLcard : Nat.card (Lsub hKa eK) = 360) (t : h.T) :
     rhoW h hKa eK (inclusion T_le_W t) ∈ fourGroup h4 := by
-  have hF4 : 4 ≤ τ.supportᶜ.card := by
+  have hF4 : 4 ≤ τ.supportFinsetᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin, h4]
     norm_num
   have htS : (t : H) ∈ h.S := t.2.1.1
@@ -318,8 +321,8 @@ theorem rhoW_T_mem_fourGroup {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
     (fix_of_commute_alt hF4 hL hcomm) (e := a) ?_
   rw [← map_pow, ← map_pow, ha, map_one, map_one]
 
-theorem exists_T_K_of_mem_fourGroup {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
-    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem exists_T_K_of_mem_fourGroup {τ : Perm (Fin 10)} (h4 : τ.supportFinset.card = 4)
+    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     {v : Perm (Fin 10)} (hv : v ∈ fourGroup h4) :
     ∃ t : h.W, (t : H) ∈ h.T ⊓ h.K ∧ rhoW h hKa eK t = v := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

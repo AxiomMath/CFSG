@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Section172CE
 public import CFSG.GH74.Uniqueness.Section172Defs
 public import CFSG.GH74.Uniqueness.Section12BenderDict
 public import CFSG.GH74.Uniqueness.Section171Invol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,16 +17,10 @@ variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 namespace Sec172aB
 
 omit [Finite X] in
-theorem inf_subgroupOf' (H K L : Subgroup X) :
-    (H ⊓ K).subgroupOf L = H.subgroupOf L ⊓ K.subgroupOf L := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-
-omit [Finite X] in
 theorem subgroupOf_conjugate {F : Subgroup X} (H : Subgroup X) (t : ↥F) :
     (conjugate H (t : X)).subgroupOf F = conjugate (H.subgroupOf F) t := by
   ext x
-  rw [Subgroup.mem_subgroupOf, mem_conjugate_iff, mem_conjugate_iff, Subgroup.mem_subgroupOf]
+  rw [Subgroup.mem_subgroupOf, Bender.mem_conjugate_iff_mul_inv, Bender.mem_conjugate_iff_mul_inv, Subgroup.mem_subgroupOf]
   rfl
 
 theorem map_conjugate {G : Type*} [Group G] (N : Subgroup G) [N.Normal] {B : Subgroup G}
@@ -33,11 +28,11 @@ theorem map_conjugate {G : Type*} [Group G] (N : Subgroup G) [N.Normal] {B : Sub
     (conjugate B t).map (QuotientGroup.mk' N) =
       conjugate (B.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N t) := by
   ext y
-  rw [mem_conjugate_iff]
+  rw [Bender.mem_conjugate_iff_mul_inv]
   constructor
   · rintro ⟨x, hx, rfl⟩
     have hx' : x ∈ conjugate B t := hx
-    rw [mem_conjugate_iff] at hx'
+    rw [Bender.mem_conjugate_iff_mul_inv] at hx'
     exact ⟨t * x * t⁻¹, hx', by simp [map_mul, map_inv]⟩
   · rintro ⟨b, hb, hbe⟩
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N y
@@ -50,7 +45,7 @@ theorem map_conjugate {G : Type*} [Group G] (N : Subgroup G) [N.Normal] {B : Sub
       have : t * x * t⁻¹ = b * ((t * x * t⁻¹)⁻¹ * b)⁻¹ := by group
       rw [this]
       exact B.mul_mem hb (B.inv_mem (hNB hker))
-    exact ⟨x, by show x ∈ conjugate B t; rw [mem_conjugate_iff]; exact hmem, rfl⟩
+    exact ⟨x, by show x ∈ conjugate B t; rw [Bender.mem_conjugate_iff_mul_inv]; exact hmem, rfl⟩
 
 end Sec172aB
 
@@ -82,7 +77,7 @@ theorem ZDSetup.lemma172aB
     intro x hx
     refine Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr
       ⟨hZM x hx, ?_⟩, x.2⟩)
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have : c.t * (x : X) * c.t⁻¹ = (x : X) := by rw [hZcomm x hx]; group
     rw [this]
     exact hZM x hx
@@ -113,7 +108,7 @@ theorem ZDSetup.lemma172aB
       exact B₁.mul_mem hb (hZB₁ hker)
     exact c.htM (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp this)).1
   have hconj : conjugate M c.t ⊓ F = conjugate (M ⊓ F) c.t := by
-    rw [conjugate_inf, conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer htF)]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer htF)]
   have hA₁eq : A₁ = B₁ ⊓ conjugate B₁ t' := by
     have h1 : c.D ⊓ F = (M ⊓ F) ⊓ (conjugate M c.t ⊓ F) := by
       ext x

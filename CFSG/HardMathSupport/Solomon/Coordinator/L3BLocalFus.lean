@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BLocalQ8
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -14,35 +17,17 @@ section General
 
 variable {X : Type*} [Group X]
 
-theorem l3b_card_comap [Finite X] (N : Subgroup X) [N.Normal] (F : Subgroup (X ⧸ N)) :
-    Nat.card (F.comap (QuotientGroup.mk' N)) = Nat.card F * Nat.card N := by
-  have h1 : Nat.card X = Nat.card (X ⧸ N) * Nat.card N :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have h2 : Nat.card F * F.index = Nat.card (X ⧸ N) := Subgroup.card_mul_index F
-  have h3 : Nat.card (F.comap (QuotientGroup.mk' N)) * (F.comap (QuotientGroup.mk' N)).index =
-      Nat.card X := Subgroup.card_mul_index _
-  have h4 : (F.comap (QuotientGroup.mk' N)).index = F.index :=
-    Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective N)
-  have h5 : F.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [h4] at h3
-  have : Nat.card (F.comap (QuotientGroup.mk' N)) * F.index = (Nat.card F * Nat.card N) * F.index := by
-    rw [h3, h1, ← h2]; ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero h5) this
-
-theorem l3b_c_move {c : X} (hc : ∀ g, g * c = c * g) (u v : X) : u * c * v = u * v * c := by
-  rw [mul_assoc, ← hc v, ← mul_assoc]
-
 theorem l3b_cube_mul {a b c : X} (hc : ∀ g, g * c = c * g) (hab : b * a = a * b * c)
     (hc3 : c ^ 3 = 1) : (a * b) ^ 3 = a ^ 3 * b ^ 3 := by
   have h3 : (a * b) ^ 3 = a * (b * a) * (b * a) * b := by rw [pow_three']; group
   have hccc : c * c * c = 1 := by rw [← pow_three', hc3]
   rw [h3, hab, pow_three' a, pow_three' b]
   calc a * (a * b * c) * (a * b * c) * b = (a * a * b) * c * (a * b) * c * b := by group
-    _ = (a * a * b) * (a * b) * c * c * b := by rw [l3b_c_move hc (a * a * b) (a * b)]
+    _ = (a * a * b) * (a * b) * c * c * b := by rw [central_swap hc (a * a * b) (a * b)]
     _ = a * a * (b * a) * b * c * c * b := by group
     _ = a * a * (a * b * c) * b * c * c * b := by rw [hab]
     _ = (a * a * a * b) * c * b * c * c * b := by group
-    _ = (a * a * a * b) * b * c * c * c * b := by rw [l3b_c_move hc (a * a * a * b) b]
+    _ = (a * a * a * b) * b * c * c * c * b := by rw [central_swap hc (a * a * a * b) b]
     _ = a * a * a * b * b * (c * c * c) * b := by group
     _ = a * a * a * (b * b * b) := by rw [hccc]; group
 
@@ -59,7 +44,7 @@ theorem l3b_not_fused_of_cube [Finite X] (hZ3 : ∀ z ∈ Subgroup.center X, z ^
     ¬ TotallyFused F := by
   set Z := Subgroup.center X with hZ
   set Fh := F.comap (QuotientGroup.mk' Z) with hFh
-  have hFhc : Nat.card Fh = 27 := by rw [hFh, l3b_card_comap, hc, hZc]
+  have hFhc : Nat.card Fh = 27 := by rw [hFh, card_comap_mk, hc, hZc]
   have hmem : ∀ x : X, x ∈ Fh ↔ (QuotientGroup.mk x : X ⧸ Z) ∈ F := fun x => Iff.rfl
   have hcub : ∀ x ∈ Fh, x ^ 3 ∈ Z := by
     intro x hx
@@ -230,7 +215,7 @@ theorem l3b_threeNilpotent [Finite X] (x : X)
       _ = u * (x * a) * z⁻¹ * u⁻¹ := by rw [hax]
       _ = (u * x * u⁻¹) * (u * a * z⁻¹ * u⁻¹) := by group
       _ = x * z * (u * a * z⁻¹ * u⁻¹) := by rw [hzu]
-      _ = x * z * (u * a * u⁻¹ * z⁻¹) := by rw [l3b_c_move hzi (u * a) u⁻¹]
+      _ = x * z * (u * a * u⁻¹ * z⁻¹) := by rw [central_swap hzi (u * a) u⁻¹]
       _ = x * (z * (u * a * u⁻¹)) * z⁻¹ := by group
       _ = x * ((u * a * u⁻¹) * z) * z⁻¹ := by rw [← hzc (u * a * u⁻¹)]
       _ = x * (u * a * u⁻¹) := by group

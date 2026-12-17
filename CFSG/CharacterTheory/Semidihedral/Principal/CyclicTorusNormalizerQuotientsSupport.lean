@@ -2,34 +2,13 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.ParameterFiveTorusCentralizerSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.ParameterNineTorusNormalizerSupport
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 open scoped Classical Pointwise
 
 namespace CFSG.Semidihedral.Principal
-
-theorem exists_mul_eq_of_mem_sup_of_le_centralizer {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.centralizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (h | h)
-    · exact ⟨y, h, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, h, by simp⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, A.mul_mem hy₁ hy₂, z₁ * z₂, B.mul_mem hz₁ hz₂, ?_⟩
-    have hc : z₁ * y₂ = y₂ * z₁ := Subgroup.mem_centralizer_iff.mp (hAB hy₂) z₁ hz₁
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [hc]
-      _ = y₁ * z₁ * (y₂ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, A.inv_mem hy, z⁻¹, B.inv_mem hz, ?_⟩
-    have hc : z⁻¹ * y⁻¹ = y⁻¹ * z⁻¹ := by
-      have h := Subgroup.mem_centralizer_iff.mp (hAB (A.inv_mem hy)) z⁻¹ (B.inv_mem hz)
-      exact h
-    rw [mul_inv_rev, hc]
 
 theorem exists_sq_eq_commutator_of_kleinFour {V : Type*} [Group V] [IsKleinFour V]
     (σ : MulAut V) : ∃ a b : MulAut V, σ ^ 2 = a * b * a⁻¹ * b⁻¹ := by
@@ -68,7 +47,7 @@ theorem klein_centralizer_odd_core {G : Type*} [Group G] [Finite G] (V W : Subgr
     rw [hV.exponent_two] at h
     exact congrArg Subtype.val h
   have hdec : ∀ x ∈ D, ∃ v ∈ V, ∃ w ∈ W, v * w = x := fun x hx =>
-    exists_mul_eq_of_mem_sup_of_le_centralizer hVW (hsup ▸ hx)
+    GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hVW (hsup ▸ hx)
   have hvw : ∀ v ∈ V, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
     (Subgroup.mem_centralizer_iff.mp (hVW hv) w hw).symm
   have hDW : D ≤ Subgroup.centralizer (W : Set G) := by

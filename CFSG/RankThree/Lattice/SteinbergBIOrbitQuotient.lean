@@ -78,7 +78,7 @@ theorem orbitQuot_of_cert (w : Matrix (Fin n) (Fin n) ℤ) (x : Fin n → ℤ) {
     refine ⟨hinv, hres, ?_⟩
     have hmul := charpoly_eq_restrict_mul_mapQ _ (ratEnd w) hinv
     rw [hres, show (ratEnd w).charpoly = (w.map (Int.castRingHom ℚ)).charpoly from
-      Matrix.charpoly_toLin' _, Matrix.charpoly_map, hchar, Polynomial.map_mul] at hmul
+      Matrix.charpoly_mulVecLin _, Matrix.charpoly_map, hchar, Polynomial.map_mul] at hmul
     exact (mul_left_cancel₀ (hp.map _).ne_zero hmul).symm
 
 section Transfer

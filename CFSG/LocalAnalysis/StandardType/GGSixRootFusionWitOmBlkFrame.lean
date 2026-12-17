@@ -83,7 +83,7 @@ theorem exists_frame_of_type {c₀ : K} {τ : Bool} {m m' : ℕ} (hm : m + 1 ≤
     · rw [polar_add_right, polar_add_right, polar_smul_right, hff, hF.pfa, hF.pfb, smul_zero,
         add_zero, add_zero]
     · rw [polar_add_left, polar_add_right, polar_add_right, polar_add_right, polar_add_right,
-        polar_smul_right, polar_smul_right, hej, hF.pea, hF.peb, polar_self_charTwo, hF.pfa,
+        polar_smul_right, polar_smul_right, hej, hF.pea, hF.peb, ChoiceTwoOm.polar_self_eq_zero, hF.pfa,
         hF.pfb]
       simp
     · rw [quad_add, hF.hyp.map_e, hF.hyp.map_f, hej]
@@ -140,7 +140,7 @@ theorem exists_frame_of_type_add [Finite K] {c₀ : K} {τ : Bool} {m : ℕ} {e 
     · rw [polar_add_right, hF.pfa, hfr, add_zero]
     · rw [polar_add_right, polar_smul_right, hF.pfb, hfr, smul_zero, add_zero]
     · rw [polar_add_left, polar_add_right, polar_add_right, polar_smul_right, polar_smul_right,
-        hF.pab, har, hrb', polar_self_charTwo]
+        hF.pab, har, hrb', ChoiceTwoOm.polar_self_eq_zero]
       simp
     · rw [quad_add, hqa, hQr₁, har]
       simp
@@ -163,7 +163,7 @@ theorem exists_frame_of_type_add [Finite K] {c₀ : K} {τ : Bool} {m : ℕ} {e 
     · rw [polar_add_right, polar_smul_right, hF.pfb, hfr, smul_zero, add_zero]
     · rw [polar_add_right, polar_add_right, polar_smul_right, hF.pfa, hF.pfb, hfr, smul_zero,
         add_zero, add_zero]
-    · rw [polar_add_right, polar_self_charTwo, add_zero, polar_comm, hab₁]
+    · rw [polar_add_right, ChoiceTwoOm.polar_self_eq_zero, add_zero, polar_comm, hab₁]
     · simpa using hb₁
     · rw [quad_add, hqa, hb₁, hab₁]
       simp only [Bool.false_eq_true, ite_false, add_zero]

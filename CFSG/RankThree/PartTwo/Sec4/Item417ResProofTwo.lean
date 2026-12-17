@@ -104,7 +104,7 @@ theorem eq_zero_of_commute_type3 {π : Bool} {q : ℕ} {x : GL (Fin 3) K}
   obtain ⟨-, -, hirr⟩ := hx
   set W : Submodule K (Fin 3 → K) := LinearMap.ker (Matrix.toLin' N) with hW
   have hmemW : ∀ v, v ∈ W ↔ N *ᵥ v = 0 := fun v => by
-    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hinv : ∀ v ∈ W, (x : Matrix (Fin 3) (Fin 3) K) *ᵥ v ∈ W := by
     intro v hv
     rw [hmemW] at hv ⊢
@@ -131,7 +131,7 @@ theorem eq_zero_of_commute_type3 {π : Bool} {q : ℕ} {x : GL (Fin 3) K}
 theorem two_eq_zero_of_piField {π : Bool} {f : ℕ} (hK : PiField π 2 f K) : (2 : K) = 0 := by
   have := hK.finite
   have := Fintype.ofFinite K
-  have hcard := FiniteField.cast_card_eq_zero K
+  have hcard := Nat.cast_card_eq_zero K
   have hk : ∃ k : ℕ, 0 < k ∧ Fintype.card K = 2 ^ k := by
     have h := hK.card
     rw [Nat.card_eq_fintype_card] at h

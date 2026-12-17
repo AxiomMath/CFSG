@@ -70,25 +70,14 @@ theorem latGram_reflect (τ : Tag) (i : Fin τ.rank) (a b : Fin τ.rank → ℤ)
   rw [← reflMat_mulVec, ← reflMat_mulVec]
   exact latGram_conj _ (symmetrizedCartan_transpose τ) _ (reflMat_conj τ i) a b
 
-theorem reflect_invol (τ : Tag) (i : Fin τ.rank) (v : Fin τ.rank → ℤ) :
-    reflect τ i (reflect τ i v) = v := by
-  rw [← CFSG.LieType.Chevalley.reflection_cartan τ i,
-    ← CFSG.LieType.Chevalley.reflection_cartan τ i]
-  have hmul := CFSG.LieType.RootSystem.reflection_mul_self (A := Tag.cartan τ) (i := i)
-    (Tag.cartan_self τ i)
-  have h2 : (CFSG.LieType.RootSystem.reflection (Tag.cartan τ) i *
-      CFSG.LieType.RootSystem.reflection (Tag.cartan τ) i) v = v := by
-    rw [hmul, one_apply_eq_self]
-  rwa [mul_apply_eq_comp] at h2
-
 theorem perp_reflect (τ : Tag) (i : Fin τ.rank) {v : Fin τ.rank → ℤ} :
     perp {w | IsRoot τ w} (Tag.symmetrizedCartan τ) (reflect τ i v)
       = reflect τ i '' perp {w | IsRoot τ w} (Tag.symmetrizedCartan τ) v := by
   ext β
   constructor
   · rintro ⟨hβ, hg⟩
-    refine ⟨reflect τ i β, ⟨IsRoot.reflect i hβ, ?_⟩, reflect_invol τ i β⟩
-    rw [← latGram_reflect τ i v (reflect τ i β), reflect_invol]
+    refine ⟨reflect τ i β, ⟨IsRoot.reflect i hβ, ?_⟩, CFSG.Blueprint.Chevalley.reflect_reflect τ i β⟩
+    rw [← latGram_reflect τ i v (reflect τ i β), CFSG.Blueprint.Chevalley.reflect_reflect]
     exact hg
   · rintro ⟨β', ⟨hβ', hg'⟩, rfl⟩
     exact ⟨IsRoot.reflect i hβ', by rw [latGram_reflect]; exact hg'⟩
@@ -114,7 +103,7 @@ theorem latLinked_image_iff {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ)
       obtain ⟨y', hy', rfl⟩ := hy
       rw [hs2 x', hs2 y']
       exact Relation.EqvGen.rel _ _ ⟨hx', hy', by rw [← hgram]; exact hg⟩
-    have h' := (Relation.EqvGen.eqvGen_le hle) (s a) (s b) h
+    have h' := (Relation.eqvGen_le hle) (s a) (s b) h
     simpa [rΦ, hs2] using h'
   · intro h
     let rΨ : (Fin N → ℤ) → (Fin N → ℤ) → Prop :=
@@ -126,7 +115,7 @@ theorem latLinked_image_iff {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ)
       intro x y hxy
       exact Relation.EqvGen.rel _ _ ⟨by rw [hΨ]; exact ⟨x, hxy.1, rfl⟩,
         by rw [hΨ]; exact ⟨y, hxy.2.1, rfl⟩, by rw [hgram]; exact hxy.2.2⟩
-    have h' := (Relation.EqvGen.eqvGen_le hle) a b h
+    have h' := (Relation.eqvGen_le hle) a b h
     simpa [rΨ, hs2] using h'
 
 @[expose] def reflChar (τ : Tag) (i : Fin τ.rank) (p : ℕ) (f : Fin τ.rank → ZMod p) :
@@ -170,7 +159,7 @@ theorem reflChar_invol (τ : Tag) (i : Fin τ.rank) (p : ℕ) (f : Fin τ.rank �
     reflChar τ i p (reflChar τ i p f) = f := by
   ext l
   change latChar p (reflChar τ i p f) (reflect τ i (Pi.single l 1)) = f l
-  rw [latChar_reflChar, reflect_invol]
+  rw [latChar_reflChar, CFSG.Blueprint.Chevalley.reflect_reflect]
   simp [latChar, Pi.single_apply]
 
 section Gram
@@ -181,13 +170,6 @@ theorem latGram_single_left (S : Matrix (Fin N) (Fin N) ℤ) (i : Fin N) (b : Fi
     latGram S (Pi.single i 1) b = (S *ᵥ b) i := by
   rw [latGram_eq_dotProduct]
   simp [dotProduct, Pi.single_apply]
-
-theorem latGram_left_sum (S : Matrix (Fin N) (Fin N) ℤ) (β α : Fin N → ℤ) :
-    latGram S β α = ∑ i, β i * latGram S (Pi.single i 1) α := by
-  have h : ∀ i, latGram S (Pi.single i 1) α = (S *ᵥ α) i := fun i => latGram_single_left S i α
-  simp only [h]
-  rw [latGram_eq_dotProduct]
-  simp only [dotProduct]
 
 theorem latGram_sub_smul_left (S : Matrix (Fin N) (Fin N) ℤ) (a b x : Fin N → ℤ) (c : ℤ) :
     latGram S (a - c • b) x = latGram S a x - c * latGram S b x := by
@@ -201,7 +183,7 @@ theorem latGram_sub_smul_left (S : Matrix (Fin N) (Fin N) ℤ) (a b x : Fin N �
 
 theorem latGram_mul_cartInt (S : Matrix (Fin N) (Fin N) ℤ) {α : Fin N → ℤ} (h : DivInv S α)
     (β : Fin N → ℤ) : latGram S α α * cartInt S α β = 2 * latGram S β α := by
-  rw [cartInt, Finset.mul_sum, latGram_left_sum S β α, Finset.mul_sum]
+  rw [cartInt, Finset.mul_sum, KC.GGToral.latGram_expand S β α, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hc := Int.mul_ediv_cancel' (h.2 i)
   calc latGram S α α * (β i * (2 * latGram S (Pi.single i 1) α / latGram S α α))
@@ -250,7 +232,7 @@ theorem reflect_single (τ : Tag) (i l : Fin τ.rank) :
   simp only [reflect, h]
 
 theorem reflect_injective (τ : Tag) (i : Fin τ.rank) : Function.Injective (reflect τ i) :=
-  Function.LeftInverse.injective (reflect_invol τ i)
+  Function.LeftInverse.injective (CFSG.Blueprint.Chevalley.reflect_reflect τ i)
 
 
 end CFSG.StandardType.LatPerp

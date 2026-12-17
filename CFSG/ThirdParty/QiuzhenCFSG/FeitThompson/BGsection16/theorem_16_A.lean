@@ -54,19 +54,6 @@ and the fact that it is also a Hall `sigma(M)`-subgroup of `G`. -/
         section16HasPrimeOrder K)
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section16_msigma_le (M : Subgroup G) :
-    section10Msigma M ≤ M := by
-  rw [section10_msigma_eq_piCoreIn]
-  exact piCoreIn_le (section10SigmaPrimes M) M
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section16_msigma_subgroupOf_eq {M : Subgroup G} :
-    (section10Msigma M).subgroupOf M = section10MsigmaSubgroup M := by
-  change (piCoreIn (section10SigmaPrimes M) M).subgroupOf M =
-    piCore (section10SigmaPrimes M) M
-  exact piCore_map_subtype_subgroupOf (G := G) (section10SigmaPrimes M) M
-
-omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section16_subgroupCentralizerIn_bot (H : Subgroup G) :
     subgroupCentralizerIn H (⊥ : Subgroup G) = H := by
   ext x
@@ -112,63 +99,20 @@ private theorem CFSG.section16_U_normal_in_UK_of_section15
   rw [sup_comm]
   exact hKU.2.2.2.2.2.2
 
-omit [IsMinCE G] in
-public theorem CFSG.section16_MFamilyP_of_nontrivial_hall_kappa
-    {M K : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hK : section12HallSubgroupIn (section14KappaPrimes M) K M)
-    (hKne : K ≠ ⊥) :
-    M ∈ section14MFamilyP G := by
-  classical
-  rcases hK with ⟨hKM, hKHall⟩
-  have hK_card_ne_one : Nat.card K ≠ 1 := by
-    intro hcard
-    exact hKne ((Subgroup.card_eq_one (H := K)).1 hcard)
-  obtain ⟨q0, hq0prime, hq0dvd⟩ := Nat.exists_prime_and_dvd hK_card_ne_one
-  let q : Nat.Primes := ⟨q0, hq0prime⟩
-  have hcard_sub : Nat.card (K.subgroupOf M) = Nat.card K := by
-    exact Nat.card_congr
-      (Subgroup.subgroupOfEquivOfLe (H := K) (K := M) hKM).toEquiv
-  have hq_sub : q.val ∣ Nat.card (K.subgroupOf M) := by
-    simpa [q, hcard_sub] using hq0dvd
-  exact ⟨hM, ⟨q, hKHall.p_in_pi_of_p_dvd_card q hq_sub⟩⟩
-
-
-omit [IsMinCE G] in
-public theorem CFSG.section16_K_ne_bot_of_MFamilyP
-    {M K : Subgroup G}
-    (hM : M ∈ section14MFamilyP G)
-    (hK : section12HallSubgroupIn (section14KappaPrimes M) K M) :
-    K ≠ ⊥ := by
-  classical
-  intro hbot
-  rcases hM.2 with ⟨p, hpκ⟩
-  rcases hK with ⟨hKM, hHallK⟩
-  have hpM : p ∈ subgroupPrimeSet M := by
-    rcases hpκ.2 with ⟨P, hPprime, _hCP⟩
-    rcases hPprime with ⟨hPM, hPcard⟩
-    have hpP : p.val ∣ Nat.card P := by rw [hPcard]
-    exact hpP.trans (Subgroup.card_dvd_of_le hPM)
-  have hHallBot :
-      IsHallSubgroup (section14KappaPrimes M) ((⊥ : Subgroup G).subgroupOf M) := by
-    simpa [hbot] using hHallK
-  have hpindex : p.val ∣ ((⊥ : Subgroup G).subgroupOf M).index := by
-    simpa [subgroupPrimeSet, Subgroup.bot_subgroupOf, Subgroup.index_bot] using hpM
-  exact (hHallBot.p_in_pi_of_p_dvd_index p hpindex) hpκ
 
 private theorem CFSG.section16_theoremA1_of_maximal
     {M : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G) :
     section16TheoremA1 M := by
   classical
-  have hσM : section10Msigma M ≤ M := section16_msigma_le (G := G) M
+  have hσM : section10Msigma M ≤ M := CFSG.section11_msigma_le (G := G) M
   have hσNormal : section10NormalIn (section10Msigma M) M :=
     section10_normalIn_of_le_normalizer hσM
       (section10_le_normalizer_msigma (G := G) (M := M))
   have hσHallIn :
       section12HallSubgroupIn (section10SigmaPrimes M) (section10Msigma M) M := by
     refine ⟨hσM, ?_⟩
-    simpa [section16_msigma_subgroupOf_eq (G := G) (M := M)] using
+    simpa [CFSG.section12Msigma_subgroupOf_eq (G := G) (M := M)] using
       (theorem_10_2_b (G := G) hM).2
   refine ⟨hσNormal, hσHallIn, ?_, (theorem_10_2_b (G := G) hM).1⟩
   intro S hSNormal hSHall
@@ -237,7 +181,7 @@ private theorem CFSG.section16_fitting_section14TI_of_proper
     section14TISubgroup (section8FittingSubgroup M) := by
   classical
   let F : Subgroup G := section8FittingSubgroup M
-  have hchain := theorem_15_2_chain (G := G) (M := M) (MF := MF) hM hMF
+  have hchain := CFSG.section15_theorem15_2_basic_chain (G := G) (M := M) (MF := MF) hM hMF
   have h155b := corollary_15_5_b (G := G) (M := M) (MF := MF) hM hMF
   have hMFleF : MF ≤ F := by
     change MF ≤ section8FittingSubgroup M
@@ -293,7 +237,7 @@ private theorem CFSG.section16_fitting_section14TI_of_proper
       IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ (⊥ : Subgroup G) := by
     intro q hq
     exact False.elim (q.property.not_dvd_one (by simpa using hq))
-  rcases section13_exists_EData_containing_sigma_compl_piSubgroup
+  rcases CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
       (G := G) (M := M) (A := ⊥) hM bot_le hbotπ with
     ⟨E, E₁₂, E₁, E₂, E₃, hE, _hbotE⟩
   have h157 := theorem_15_7_a
@@ -444,7 +388,7 @@ public theorem CFSG.section16_complement_k_msigma_of_KUData
       simpa [Subgroup.mem_subgroupOf] using hxU
     have hSHall :
         IsHallSubgroup (section10SigmaPrimes M) (S.subgroupOf M) := by
-      simpa [S, section16_msigma_subgroupOf_eq (G := G) (M := M)] using
+      simpa [S, CFSG.section12Msigma_subgroupOf_eq (G := G) (M := M)] using
         (theorem_10_2_b (G := G) hM).2
     have hπdisj :
         Disjoint (section10SigmaPrimes M)
@@ -481,7 +425,7 @@ public theorem CFSG.section16_MFamilyP2_of_nontrivial_U
     (hUne : U ≠ ⊥) :
     M ∈ section14MFamilyP2 G := by
   have hMP : M ∈ section14MFamilyP G :=
-    section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU.1 hKne
+    CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU.1 hKne
   refine ⟨hMP, ?_⟩
   intro hκeq
   exact hUne (section16_U_eq_bot_of_MFamilyP1 (G := G) hKU ⟨hMP, hκeq⟩)
@@ -496,7 +440,7 @@ public theorem CFSG.section16_proper_branch_of_section15
         section16HasPrimeOrder K := by
   intro hMFne
   have hKHall : section12HallSubgroupIn (section14KappaPrimes M) K M := hKU.1
-  have hP1 := theorem_15_2_a (G := G) (M := M) (MF := MF) (K := K)
+  have hP1 := CFSG.section15_MF_ne_msigma_implies_P1 (G := G) (M := M) (MF := MF) (K := K)
     hM hMF hKHall hMFne
   have hUbot : U = ⊥ :=
     section16_U_eq_bot_of_MFamilyP1 (G := G) hKU hP1.1
@@ -546,7 +490,7 @@ private theorem CFSG.section16_fitting_section14TI_of_nontrivial_U
     section14TISubgroup (section8FittingSubgroup M) := by
   classical
   let F : Subgroup G := section8FittingSubgroup M
-  have hchain := theorem_15_2_chain (G := G) (M := M) (MF := MF) hM hMF
+  have hchain := CFSG.section15_theorem15_2_basic_chain (G := G) (M := M) (MF := MF) hM hMF
   have h155b := corollary_15_5_b (G := G) (M := M) (MF := MF) hM hMF
   have hMFleF : MF ≤ F := by
     change MF ≤ section8FittingSubgroup M
@@ -602,7 +546,7 @@ private theorem CFSG.section16_fitting_section14TI_of_nontrivial_U
       IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ (⊥ : Subgroup G) := by
     intro q hq
     exact False.elim (q.property.not_dvd_one (by simpa using hq))
-  rcases section13_exists_EData_containing_sigma_compl_piSubgroup
+  rcases CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
       (G := G) (M := M) (A := ⊥) hM bot_le hbotπ with
     ⟨E, E₁₂, E₁, E₂, E₃, hE, _hbotE⟩
   have h157 := theorem_15_7_a
@@ -610,7 +554,7 @@ private theorem CFSG.section16_fitting_section14TI_of_nontrivial_U
     (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (g := g)
     hM hMF hnotTISubgroup hgM (by rfl) hXne hE
   have hMP : M ∈ section14MFamilyP G :=
-    section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU.1 hKne
+    CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU.1 hKne
   have hnotF : M ∉ section14MFamilyF G := by
     intro hF
     rcases hMP.2 with ⟨p, hp⟩
@@ -657,8 +601,8 @@ public theorem CFSG.section16_ambientDerived_hallSubgroup_of_caseP
     (hKne : K ≠ ⊥) :
     section16HallSubgroupOf (ambientDerivedSubgroup M) M := by
   have hMP : M ∈ section14MFamilyP G :=
-    section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU.1 hKne
-  exact ⟨section10_ambientDerivedSubgroup_le_base,
+    CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU.1 hKne
+  exact ⟨CFSG.section15_ambientDerived_le,
     section15_ambientDerived_hallSubgroup_of_MFamilyP (G := G) hMP hKU.1⟩
 
 public theorem CFSG.section16_complementIn_ambientDerived_of_caseP2
@@ -723,7 +667,7 @@ public theorem CFSG.section16_theoremAConclusions_of_section15
     · have hMsigma_ne : section10Msigma M ≠ ⊥ := theorem_10_2_e (G := G) hM
       simpa [section16Kstar, hKbot, section16_subgroupCentralizerIn_bot] using hMsigma_ne
     · have hMP : M ∈ section14MFamilyP G :=
-        section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKHall hKbot
+        CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKHall hKbot
       simpa [section16Kstar, section14KStar] using
         (proposition_14_2_c (G := G) (M := M) (K := K) hMP hKHall).1
   have hCentralizers :
@@ -734,7 +678,7 @@ public theorem CFSG.section16_theoremAConclusions_of_section15
               (elementCentralizerIn M k) := by
     intro hKne k hkK hkne
     have hMP : M ∈ section14MFamilyP G :=
-      section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKHall hKne
+      CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKHall hKne
     have hKstar_ne : section14KStar M K ≠ ⊥ :=
       (proposition_14_2_c (G := G) (M := M) (K := K) hMP hKHall).1
     rcases Subgroup.ne_bot_iff_exists_ne_one.mp hKstar_ne with ⟨y, hyne⟩
@@ -753,13 +697,13 @@ public theorem CFSG.section16_theoremAConclusions_of_section15
     rw [hcent]
     simpa [section16ZSubgroup, section16Kstar, section14ZInternalDirectProduct,
       section14Z, section14KStar] using h147.1
-  have hchain := theorem_15_2_chain (G := G) (M := M) (MF := MF) hM hMF
+  have hchain := CFSG.section15_theorem15_2_basic_chain (G := G) (M := M) (MF := MF) hM hMF
   have h155b := corollary_15_5_b (G := G) (M := M) (MF := MF) hM hMF
   have h155c := corollary_15_5_c (G := G) (M := M) (MF := MF) hM hMF
   have hFittingLeDerived :
       K ≠ ⊥ → section8FittingSubgroup M ≤ ambientDerivedSubgroup M := by
     intro hKne
-    exact corollary_15_5_d (G := G) (M := M) (MF := MF) (K := K)
+    exact CFSG.section15_corollary15_5_fitting_le_derived_of_nontrivial_K (G := G) (M := M) (MF := MF) (K := K)
       hM hMF hKHall hKne
   exact ⟨section16_theoremA1_of_maximal (G := G) hM,
     hKcyclic, hKHall16, hReg.1, hCompKM16, hUMsigmaNormal, hProduct,

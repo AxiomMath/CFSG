@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -23,14 +24,6 @@ private theorem prod_cube_inv_mul {a u : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3
 private theorem card_cube_perm3 : Nat.card {σ : Equiv.Perm (Fin 3) // σ ^ 3 = 1} = 3 := by
   rw [Nat.card_eq_fintype_card]
   decide
-
-private theorem eq_one_of_pow_three_of_pow_two_pow {P : Type*} [Group P] {x : P}
-    (h₃ : x ^ 3 = 1) {k : ℕ} (h₂ : x ^ 2 ^ k = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ Nat.gcd 3 (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h₃) (orderOf_dvd_of_pow_eq_one h₂)
-  have hcop : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num)
-  rw [hcop] at hdvd
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 hdvd)
 
 private theorem exists_mul_of_mem_sup_of_conj {G : Type*} [Group G] {L S : Subgroup G}
     (hn : ∀ s ∈ S, ∀ l ∈ L, s * l * s⁻¹ ∈ L) :
@@ -202,7 +195,7 @@ theorem exists_two_factors {G : Type} [Group G] [Finite G] {Yp S : Subgroup G}
     obtain ⟨k, hk⟩ := hS2 ⟨s, hs⟩
     have hs2 : (φ (Subgroup.inclusion hXS ⟨s, hs⟩)) ^ 2 ^ k = 1 := by
       rw [← map_pow, ← map_pow, hk, map_one, map_one]
-    have hφs := eq_one_of_pow_three_of_pow_two_pow hs3 hs2
+    have hφs := eq_one_of_pow_three_of_pow_two hs3 hs2
     rw [hx, map_mul, hφs, mul_one]
     rfl
   obtain ⟨K₁, K₂, hK₁, hK₂, hsup, hcard₁, hcard₂⟩ := exists_two_kernels ψ h₁ h₂

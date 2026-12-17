@@ -69,9 +69,9 @@ theorem exists_of_not_three (H : SixAt T) {x w y v : G} (hx : IsConj T.z x)
   by_cases hvy : Commute v y
   · exact ⟨v, hv, hvx.symm, hvy⟩
   have hvv : v * v = 1 := by
-    have := S14.SmithQ.mul_self_eq_one_of_isConj T hv
+    have := Setting.mul_self_of_isConj T hv
     exact this
-  have hyy : y * y = 1 := S14.SmithQ.mul_self_eq_one_of_isConj T hy
+  have hyy : y * y = 1 := Setting.mul_self_of_isConj T hy
   have hord := (SmithGraph.threeFour_of_common T (local_of_OLocal T H.local_) hv hy hw
     hwv.symm hwy).1
   have h4 : orderOf (v * y) = 4 := by

@@ -28,7 +28,7 @@ theorem dualPoly_eq_self_of_natDegree_one {ℓ f : ℕ} {K : Type} [Field K]
   have hc : (dualPoly hK.bar a).coeff 0 = a.coeff 0 := by
     rw [coeff_zero_dualPoly ha]
     have hb3 : (a.coeff 0) ^ 3 = 1 :=
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.pow_three_eq_one hK hq h0
+      LieType.SeitzGeneration.cube_eq_one_of_two hK hq h0
     rw [UnitaryFieldData.bar_apply, hq]
     exact inv_eq_of_mul_eq_one_right (by rw [← pow_succ]; exact hb3)
   calc dualPoly hK.bar a = X + C ((dualPoly hK.bar a).coeff 0) := hm.eq_X_add_C hd
@@ -182,7 +182,7 @@ theorem not_isLThreeFour_specialBlock_two (hO : LieOrderFormulasInput) (hℓ : �
           simp [this]), fun hc => hgood (by
           have := (Prod.mk.inj hc).2
           simp [this])⟩
-      have hmodel := lieModel_centerQuotient_of_equiv_SL_c2 hadm hE.card_fixedField (e.trans e2)
+      have hmodel := lieModel_centerQuotient_of_equiv_SL hadm hE.card_fixedField (e.trans e2)
       intro hL
       rcases isLThreeFour_cases_psl_two hO hmodel hL with ⟨h1, -⟩ | ⟨h1, -⟩ <;> omega
     ·
@@ -220,7 +220,7 @@ theorem not_isLThreeFour_specialBlock_two (hO : LieOrderFormulasInput) (hℓ : �
           Nat.pow_le_pow_right (by norm_num) (by omega)
         omega⟩
     intro hL
-    have hmodel := lieModel_centerQuotient_of_equiv_SL_c2 hadm hcard e
+    have hmodel := lieModel_centerQuotient_of_equiv_SL hadm hcard e
     rcases isLThreeFour_cases_psl_two hO hmodel hL with ⟨hm3, hfd2⟩ | ⟨hm4, hfd1⟩
     ·
       have hf1 : f = 1 := by

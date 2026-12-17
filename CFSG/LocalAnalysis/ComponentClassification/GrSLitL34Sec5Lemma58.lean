@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs58
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32Tools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,24 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_normalizer_not_mem_of_lt_two {S T : Subgroup G} (hT : IsPGroup 2 T)
-    (hST : S < T) : ∃ x ∈ T, x ∉ S ∧ x ∈ normalizer (S : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hlt : S.subgroupOf T < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hST.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : T) ∈ S.subgroupOf T := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := T) _ hlt)
-  refine ⟨y, y.2, fun h => hyS (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S : Set G)).subgroupOf T := by
-    rw [subgroupOf_normalizer_eq hST.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
 
 theorem eq_zpowers_of_omegaOne_eq
     (hS : SchreierFor Blueprint.Catalog)
@@ -53,10 +37,10 @@ theorem eq_zpowers_of_omegaOne_eq
     intro s hs hs2
     have hsΩ : s ∈ omegaOne Q := subset_closure ⟨hs, hs2⟩
     rw [hΩ] at hsΩ
-    exact eq_one_or_eq_of_mem_zpowers' ht2 hsΩ
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hsΩ
   have hSneT : S ≠ T := fun h => h56 G L t S T hset (h ▸ hTsyl)
   obtain ⟨r, hrT, hrS, hrN⟩ :=
-    exists_normalizer_not_mem_of_lt_two (IsSylowTwoIn.isPGroup hTsyl)
+    exists_mem_normalizer_of_lt (IsSylowTwoIn.isPGroup hTsyl)
       (lt_of_le_of_ne hST hSneT)
   have hSN : S ≤ normalizer (L : Set G) := hSyl.1
   have hQS : S ≤ normalizer (Q : Set G) := by
@@ -75,21 +59,21 @@ theorem eq_zpowers_of_omegaOne_eq
   set D := conjugate Q r with hD
   have hDS : D ≤ S := by
     intro d hd
-    rw [mem_conjugate_iff] at hd
+    rw [SolAltLit.mem_conjugate_iff_conj] at hd
     have h1 := (mem_normalizer_iff.mp (inv_mem hrN) _).mp (mem_inf.mp hd).1
     rwa [show r⁻¹ * (r * d * r⁻¹) * r⁻¹⁻¹ = d by group] at h1
   have hDn : S ≤ normalizer (D : Set G) := by
     intro s hs
     rw [mem_normalizer_iff]
     intro d
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
     have hs' : r * s * r⁻¹ ∈ S := (mem_normalizer_iff.mp hrN s).mp hs
     rw [show r * (s * d * s⁻¹) * r⁻¹ = (r * s * r⁻¹) * (r * d * r⁻¹) * (r * s * r⁻¹)⁻¹ by
       group]
     exact (mem_normalizer_iff.mp (hQS hs') _)
   have hDinv : ∀ d ∈ D, d * d = 1 → d ≠ 1 → r * d * r⁻¹ = t := by
     intro d hd hd2 hd1
-    rw [mem_conjugate_iff] at hd
+    rw [SolAltLit.mem_conjugate_iff_conj] at hd
     have h2 : r * d * r⁻¹ * (r * d * r⁻¹) = 1 := by
       rw [show r * d * r⁻¹ * (r * d * r⁻¹) = r * (d * d) * r⁻¹ by group, hd2]
       group
@@ -128,7 +112,7 @@ theorem eq_zpowers_of_omegaOne_eq
     have hSr2 : IsPGroup 2 ↥(S ⊔ zpowers r) :=
       (IsSylowTwoIn.isPGroup hTsyl).to_le (sup_le hST (zpowers_le.mpr hrT))
     have heq := IsSylowTwoIn.eq_of_le hSyl le_sup_left hSr hSr2
-    exact hrS (heq ▸ mem_sup_right (mem_zpowers r))
+    exact hrS (heq ▸ Subgroup.mem_sup_right (mem_zpowers r))
   have hD1 : ∀ d ∈ D, ∀ e ∈ D, d * d = 1 → e * e = 1 → d = 1 ∨ e = 1 ∨ d = e := by
     intro d hd e he hd2 he2
     by_cases hd1 : d = 1

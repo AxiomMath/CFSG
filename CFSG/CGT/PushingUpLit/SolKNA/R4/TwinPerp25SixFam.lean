@@ -109,7 +109,7 @@ theorem exists_order_four_cent {r : ℕ} (hr : 4 ≤ r) (hΩ : HypOmegaGen Ω)
     omega
   obtain ⟨X, hXle, hX2, hX4⟩ := hT4.exists_le_centralizer hJΔ hLΔ hu₁ hv₁ hQn hQ2 huQ hvQ hnorm
   obtain ⟨x, hxX, hx4⟩ :=
-    exists_orderOf_four_of_uniqueInvolution hu₁ (hXle.trans inf_le_left) hX2 hX4
+    AscP1Nine3.exists_orderOf_four_of_four_le hu₁ (hXle.trans inf_le_left) hX2 hX4
   have hxJ := (hXle hxX).1
   have hxc := (hXle hxX).2
   obtain ⟨m, hmL, hm4, hmx⟩ := exists_order_four_lift (N := classicalInvolutionOddCore (CentTop a))

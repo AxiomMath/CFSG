@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscBSCModel
 public import CFSG.ClassicalInvolution.AschTight.S19COrd
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,13 +57,6 @@ theorem commute_of_comm_mem_zpowers [Finite G] {A : Subgroup G} {z : G} (hA : Od
   rw [hfx] at hfx1
   exact commutatorElement_eq_one_iff_mul_comm.mp hfx1
 
-theorem odd_natCard_of_isPGroup_three [Finite G] {A : Subgroup G} (hA : IsPGroup 3 ↥A) :
-    Odd (Nat.card A) := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  rw [hn]
-  exact Odd.pow (by decide)
-
 @[expose] def Model1520 (X : Subgroup G) (t : G) : Prop :=
   ∀ A : Subgroup G, IsPGroup 3 ↥A → A ≤ Subgroup.normalizer (X : Set G) →
     A ≤ Subgroup.centralizer ((X ⊓ Subgroup.centralizer ({t} : Set G) : Subgroup G) : Set G) →
@@ -104,7 +98,7 @@ theorem le_centralizer_of_transport217 [Finite G] {X N A : Subgroup G} {z t : G}
         group
       rw [h2]
       exact X.mul_mem hpX h1
-  have := commute_of_comm_mem_zpowers (odd_natCard_of_isPGroup_three hA3) hz2
+  have := commute_of_comm_mem_zpowers (odd_card_of_isPGroup_three hA3) hz2
     (fun a ha => (Subgroup.mem_centralizer_singleton_iff.mp (hAz ha)).symm) hmem a ha
   exact this
 
@@ -132,28 +126,8 @@ theorem isSubnormal_of_centralizer_inf {C X L : Subgroup G}
     calc x * (cg * ng * cg⁻¹) = cg * ((cg⁻¹ * x * cg) * ng) * cg⁻¹ := by group
       _ = cg * (ng * (cg⁻¹ * x * cg)) * cg⁻¹ := by rw [hth']
       _ = (cg * ng * cg⁻¹) * x := by group
-  exact CFSG.ClassicalInvolution.isSubnormal_trans h1
+  exact IsSubnormal.trans h1
     (IsSubnormal.step hNC hnorm (IsSubnormal.refl C))
-
-theorem mem_normalizer_of_forall_commute {L : Subgroup G} {y : G} (hy : ∀ x ∈ L, x * y = y * x) :
-    y ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : y * h * y⁻¹ = h := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact (hy h hh).symm
-    rw [this]
-    exact hh
-  · intro hh
-    have hw := hy _ hh
-    have e : y * h = y * (y * h * y⁻¹) := by
-      calc y * h = (y * h * y⁻¹) * y := by group
-        _ = y * (y * h * y⁻¹) := hw
-    have e' : h = y * h * y⁻¹ := mul_left_cancel e
-    rw [e']
-    exact hh
 
 structure Lift217Side (X K L A : Subgroup G) (z : G) : Prop where
   involution : IsUniqueInvolution K z
@@ -189,23 +163,5 @@ theorem le_centralizer (h : Lift217Side X K L A z) :
   · exact Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp h1)
 
 end Lift217Side
-
-theorem mem_normalizer_of_conjSub_eq {c : G} {N : Subgroup G} (h : conjSub c N = N) :
-    c ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have := conj_mem_conjSub (n := c) hx
-    rwa [h] at this
-  · intro hx
-    rw [← h, mem_conjSub_iff] at hx
-    simpa [mul_assoc] using hx
-
-theorem conjSub_injective (c : G) {P Q : Subgroup G} (h : conjSub c P = conjSub c Q) : P = Q := by
-  ext x
-  have := Subgroup.ext_iff.mp h (c * x * c⁻¹)
-  rw [mem_conjSub_iff, mem_conjSub_iff] at this
-  simpa [mul_assoc] using this
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame

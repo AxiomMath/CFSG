@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1Comp
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
 
 public section
 
@@ -18,17 +20,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 open TauCeti (PrimePower LieTypeIndex ValidLieTypeIndex)
 
-
-theorem three_dvd_ordTwistedF4 (b : ℕ) : 3 ∣ CFSG.Open.ordTwistedF4 (2 ^ (2 * b + 1)) := by
-  unfold CFSG.Open.ordTwistedF4
-  have h : 3 ∣ (2 ^ (2 * b + 1)) ^ 4 - 1 := by
-    have h15 : (16 - 1 : ℕ) ∣ 16 ^ (2 * b + 1) - 1 := Nat.sub_one_dvd_pow_sub_one 16 (2 * b + 1)
-    have h16 : (2 ^ (2 * b + 1)) ^ 4 = 16 ^ (2 * b + 1) := by
-      rw [← pow_mul, mul_comm, pow_mul]
-      norm_num
-    rw [h16]
-    exact (show (3 : ℕ) ∣ 16 - 1 by norm_num).trans h15
-  exact Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_left h _) _) _
 
 theorem three_dvd_card_statedSU_three {F : Type} [Field F] [Finite F] {f : ℕ} (hf : 1 ≤ f)
     (hF : Nat.card F = 2 ^ (2 * f)) :
@@ -76,7 +67,7 @@ theorem reeF4_noSz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     have hCtop : C = ⊤ := Subgroup.ext fun z => by simp [hC]
     subst hCtop
     have hS : IsSimpleGroup (ReeTag.F4.reeGamma K a) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 ha hK
+      StandardType.gff_isSimpleGroup_reeGamma ha hK
     have h3S : 3 ∣ Nat.card (ReeTag.F4.reeGamma K a) := by
       rw [Sec8.Item86ResProof.card_of_mulEquiv_reeGamma a K hK (MulEquiv.refl _)]
       exact three_dvd_ordTwistedF4 a
@@ -145,7 +136,7 @@ theorem reeF4_noSz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     ·
       have hs : IsSimpleGroup ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-        CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+        StandardType.gff_isSimpleGroup_reeGamma hb hkcard
       have h3S : 3 ∣ Nat.card ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) := by
         rw [Sec8.Item86ResProof.card_of_mulEquiv_reeGamma b (fixSubfield σ) hkcard
           (MulEquiv.refl _)]

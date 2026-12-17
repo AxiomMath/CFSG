@@ -107,7 +107,7 @@ theorem noSetupAt_F4E7E8_labelAll
     (htag : lab.tag = .F4 ∨ lab.tag = .E7 ∨ lab.tag = .E8) :
     LargeEvenLabelAll lab (fun R _ I _ => NoSetupAt R I) := by
   have hpair : GGKacExcPair lab 3 :=
-    ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add lab.n, by tauto⟩
+    ⟨Nat.prime_three, by norm_num, StandardType.ltqS1_three_dvd lab.n, by tauto⟩
   have hc : GGKacCentred lab 3 := by
     rcases htag with h | h | h <;> simp [GGKacCentred, h]
   have ha : LargeEvenLabelAll lab (fun R _ I _ => RawActionAt R I) := by

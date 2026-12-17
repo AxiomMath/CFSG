@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeCenter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111Config
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -40,7 +42,7 @@ theorem isSolvable_inf_of_forall_sylow_le (R : Sylow p Y)
       Group.IsSolvable H)
     (hRY₀ : (R : Subgroup Y) ≤ Y₀) (hKY₀ : ¬ K ≤ Y₀) :
     Group.IsSolvable (K ⊓ Y₀ : Subgroup Y) := by
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hTH : (T : Subgroup K) ≤ Y₀.subgroupOf K := fun t ht => by
     have h : (t : Y) ∈ (R : Subgroup Y) ⊓ K := hT ▸ mem_map_of_mem K.subtype ht
     exact mem_subgroupOf.mpr (hRY₀ h.1)
@@ -60,7 +62,7 @@ theorem exists_pCore_inf_of_forall_normalizer_le (R : Sylow p Y)
     (hKY₀ : ¬ K ≤ Y₀) :
     ∃ N : Subgroup Y, N ≤ K ⊓ Y₀ ∧ IsPGroup p N ∧ K ⊓ Y₀ ≤ normalizer (N : Set Y) ∧
       centralizer (N : Set Y) ⊓ (K ⊓ Y₀) ≤ N := by
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hTH : normalizer ((T : Subgroup K) : Set K) ≤ Y₀.subgroupOf K := fun k hk => by
     refine mem_subgroupOf.mpr (hN ⟨?_, k.2⟩)
     have h := le_normalizer_map K.subtype (mem_map_of_mem K.subtype hk)
@@ -151,7 +153,7 @@ private theorem mem_inf_of_mem_normalizer (R : Sylow p Y) {k : Y} (hkK : k ∈ K
     (hkn : k ^ p ^ n = 1)
     (hkN : k ∈ normalizer (((R : Subgroup Y) ⊓ K : Subgroup Y) : Set Y)) :
     k ∈ (R : Subgroup Y) ⊓ K := by
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   set T₀ : Subgroup Y := (R : Subgroup Y) ⊓ K
   have hkp : IsPGroup p (zpowers k) := by
     rintro ⟨g, hg⟩
@@ -164,13 +166,13 @@ private theorem mem_inf_of_mem_normalizer (R : Sylow p Y) {k : Y} (hkK : k ∈ K
     IsPGroup.to_sup_of_normal_right' hkp hT₀p (zpowers_le.mpr hkN)
   have hHK : (zpowers k ⊔ T₀ : Subgroup Y) ≤ K := sup_le (zpowers_le.mpr hkK) inf_le_right
   have hle : (T : Subgroup K) ≤ (zpowers k ⊔ T₀ : Subgroup Y).subgroupOf K := fun t ht =>
-    mem_subgroupOf.mpr (mem_sup_right (hT ▸ mem_map_of_mem K.subtype ht))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_right (hT ▸ mem_map_of_mem K.subtype ht))
   have hHp : IsPGroup p ((zpowers k ⊔ T₀ : Subgroup Y).subgroupOf K) :=
     hH.comap_of_injective K.subtype K.subtype_injective
   have heq : (zpowers k ⊔ T₀ : Subgroup Y).subgroupOf K = (T : Subgroup K) :=
     T.maximal_isPGroup.eq_of_ge hHp hle
   have hk : (⟨k, hkK⟩ : K) ∈ (zpowers k ⊔ T₀ : Subgroup Y).subgroupOf K :=
-    mem_subgroupOf.mpr (mem_sup_left (mem_zpowers k))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_zpowers k))
   rw [heq] at hk
   rw [← hT]
   exact mem_map_of_mem K.subtype hk
@@ -225,7 +227,7 @@ theorem sylow_le_sup_inf_centralizer_of_not_dvd (R : Sylow p Y)
   have hcC : c ∈ centralizer (((R : Subgroup Y) ⊓ K : Subgroup Y) : Set Y) :=
     mem_centralizer_iff.mpr fun t ht => (hcT t (mem_inf.mp ht).2).symm
   rw [hrkc]
-  exact mul_mem (mem_sup_left hkT) (mem_sup_right (mem_inf.mpr ⟨hcR, hcC⟩))
+  exact mul_mem (Subgroup.mem_sup_left hkT) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hcR, hcC⟩))
 
 private theorem forall_mul_comm_of_card_eq (R : Sylow p Y) {Z : Subgroup Y}
     (hZR : Z ≤ R) (hZc : Nat.card Z = p) (hN : (R : Subgroup Y) ≤ normalizer (Z : Set Y)) :
@@ -274,7 +276,7 @@ theorem normalizer_inf_le_of_card_center_eq {Y₀ E : Subgroup Y} (R : Sylow p Y
       omega
     set Z : Subgroup Y := (center T₀).map T₀.subtype with hZdef
     have hNZ : normalizer (T₀ : Set Y) ≤ normalizer (Z : Set Y) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (center T₀)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (center T₀)
     have hZc : Nat.card Z = p := by
       rw [hZdef, card_map_of_injective T₀.subtype_injective, hZT]
     have hZT₀ : Z ≤ T₀ := map_subtype_le _

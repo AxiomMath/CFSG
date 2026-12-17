@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7MD
 public import CFSG.ClassicalInvolution.Asc77.AscT7MF
 import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Model
 import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -91,7 +93,7 @@ theorem noV_psp2 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (hadm : StatedLieAdmissible 
   refine noV_of_autSq (t := .PSp) (modelUniv .PSp 2 p e Fact.out)
     (proj 2 (GaloisField p e)) proj_surjective ?_ ?_ ?_ ψ R R' x x' hpair v hvR hvR' hvv
   · exact ker_proj.trans (CFSG.LieType.Universal.Symplectic.center_eq 2 _).symm
-  · exact fund_noncentral_modelUniv trivial hadm (by simp)
+  · exact S28.fund_noncentral_center trivial hadm (by simp)
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc β hβ hβ' _
     exact OuterSp4.psp4_autVac h2 h4
       ((exists_isLongRootSp2_iff h2 R).mpr ((mem_fundamentalSubgroups_PSp_iff hadm R).mp hR))
@@ -120,7 +122,7 @@ theorem noV_psl4_three (hp2 : p ≠ 2) (hq : p ^ e % 4 = 3)
     (ker_proj (n := 4) (K := GaloisField p e)).trans (scalars_eq_center 4 (GaloisField p e))
   refine noV_of_autSq (t := .PSL) (modelUniv .PSL 4 p e Fact.out)
     (proj 4 (GaloisField p e)) (proj_surjective 4 (GaloisField p e)) hπk
-    (fund_noncentral_modelUniv trivial hadm (by simp)) ?_ ψ R R' x x' hpair v hvR hvR' hvv
+    (S28.fund_noncentral_center trivial hadm (by simp)) ?_ ψ R R' x x' hpair v hvR hvR' hvv
   intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc φ hφ hφ' hφ2
   exact absurd (OuterL4.psl4_autSq h2
     (CFSG.ClassicalInvolution.RouteD.fundamentalSubgroups_psl_subset (m := 3) (by norm_num) hR)
@@ -142,7 +144,7 @@ theorem noV_psu4_one (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e) (hq : p ^ e % 4 = 1)
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq5
+    card_K hq5
   obtain ⟨φ, hφ⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have : Group.IsPerfect (modelUniv .PSU 4 p e Fact.out).K :=
     Group.isPerfect_def.2
@@ -153,18 +155,18 @@ theorem noV_psu4_one (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e) (hq : p ^ e % 4 = 1)
     ((QuotientGroup.mk' (Subgroup.center (Su (GaloisField p (2 * e)) p e 4))).comp
       φ.toMonoidHom)
     ((QuotientGroup.mk'_surjective _).comp φ.surjective) ?_
-    (fund_noncentral_modelUniv trivial hadm (by simp)) ?_ ψ R R' x x' hpair v hvR hvR' hvv
+    (S28.fund_noncentral_center trivial hadm (by simp)) ?_ ψ R R' x x' hpair v hvR hvR' hvv
   · ext x
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (φ x) : Su (GaloisField p (2 * e)) p e 4 ⧸ _) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ x
+    exact mem_center_mulEquiv_iff φ x
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc σ hσ hσ' hσ2
     exfalso
     have hne' : R.map φ.toMonoidHom ≠ R'.map φ.toMonoidHom := fun h =>
       hne (Subgroup.map_injective φ.injective h)
     have hc' : φ x' * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
-      have := (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ
+      have := (mem_center_mulEquiv_iff φ
         (x' * x⁻¹)).mpr hc
       rwa [map_mul, map_inv] at this
     obtain ⟨ι, hι1, hι2⟩ := OuterU4.psu4_autSq hK hp2 hq5 ((hφ R).mp hR) ((hφ R').mp hR') hne'

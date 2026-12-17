@@ -6,6 +6,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -20,14 +22,8 @@ variable {n : ℕ}
 @[expose] def SameTwoOrbit (x y : ZMod (2 ^ n - 1)) : Prop :=
   ∃ k : ℕ, y = 2 ^ k * x
 
-theorem zmod_two_pow_self (n : ℕ) : (2 : ZMod (2 ^ n - 1)) ^ n = 1 := by
-  have h : ((2 ^ n - 1 + 1 : ℕ) : ZMod (2 ^ n - 1)) = 1 := by
-    rw [Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_one]
-  rw [Nat.sub_add_cancel Nat.one_le_two_pow] at h
-  exact_mod_cast h
-
 theorem zmod_two_pow_mod (n k : ℕ) : (2 : ZMod (2 ^ n - 1)) ^ (k % n) = 2 ^ k := by
-  conv_rhs => rw [← Nat.mod_add_div k n, pow_add, pow_mul, zmod_two_pow_self, one_pow, mul_one]
+  conv_rhs => rw [← Nat.mod_add_div k n, pow_add, pow_mul, two_pow_one, one_pow, mul_one]
 
 theorem SameTwoOrbit.refl (x : ZMod (2 ^ n - 1)) : SameTwoOrbit x x :=
   ⟨0, by rw [pow_zero, one_mul]⟩
@@ -43,7 +39,7 @@ theorem SameTwoOrbit.symm [NeZero n] {x y : ZMod (2 ^ n - 1)} (h : SameTwoOrbit 
   obtain ⟨k, rfl⟩ := h
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, (Nat.sub_add_cancel NeZero.one_le).symm⟩
   refine ⟨k * n', ?_⟩
-  rw [← mul_assoc, ← pow_add, show k * n' + k = (n' + 1) * k by ring, pow_mul, zmod_two_pow_self,
+  rw [← mul_assoc, ← pow_add, show k * n' + k = (n' + 1) * k by ring, pow_mul, two_pow_one,
     one_pow, one_mul]
 
 theorem SameTwoOrbit.mul_left (c : ZMod (2 ^ n - 1)) {x y : ZMod (2 ^ n - 1)}
@@ -66,7 +62,7 @@ theorem sameTwoOrbit_zero_right [NeZero n] {x : ZMod (2 ^ n - 1)} : SameTwoOrbit
 
 theorem isUnit_two_zmod [NeZero n] : IsUnit (2 : ZMod (2 ^ n - 1)) := by
   refine isUnit_iff_exists_inv.2 ⟨2 ^ (n - 1), ?_⟩
-  rw [← pow_succ', Nat.sub_add_cancel NeZero.one_le, zmod_two_pow_self]
+  rw [← pow_succ', Nat.sub_add_cancel NeZero.one_le, two_pow_one]
 
 theorem SameTwoOrbit.isUnit_iff [NeZero n] {x y : ZMod (2 ^ n - 1)} (h : SameTwoOrbit x y) :
     IsUnit y ↔ IsUnit x := by
@@ -238,7 +234,7 @@ variable (m : ℕ)
 abbrev thetaExp : ZMod (2 ^ (2 * m + 1) - 1) := 2 ^ m
 
 theorem two_mul_thetaExp_sq : 2 * thetaExp m ^ 2 = 1 := by
-  rw [thetaExp, ← pow_mul, ← pow_succ', show m * 2 + 1 = 2 * m + 1 by ring, zmod_two_pow_self]
+  rw [thetaExp, ← pow_mul, ← pow_succ', show m * 2 + 1 = 2 * m + 1 by ring, two_pow_one]
 
 @[expose] def runBits : Finset (ZMod (2 * m + 1)) :=
   (range m).image fun j : ℕ => ((j + 1 : ℕ) : ZMod (2 * m + 1))
@@ -430,7 +426,7 @@ theorem IsBraceTwo.ne_zero (hm : 1 ≤ m) {x : ZMod (2 ^ (2 * m + 1) - 1)} (hx :
   obtain ⟨S, hS, h⟩ := hx.exists_bits hm
   refine ofBits_ne_zero (S := S) ?_ ?_ (sameTwoOrbit_zero_right.1 h)
   · rcases hS with rfl | rfl | rfl
-    · exact singleton_ne_empty 1
+    · exact (singleton_nonempty 1).ne_empty
     · intro h
       have h' := card_runBits (m := m)
       rw [h, card_empty] at h'

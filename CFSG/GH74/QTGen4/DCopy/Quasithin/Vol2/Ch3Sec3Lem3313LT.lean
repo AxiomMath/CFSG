@@ -29,8 +29,8 @@ theorem stmt3_3_13LT_of_F4 (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (h10 : St
   suffices hDY : D ≤ Subgroup.normalizer (oTwoUpper H : Set G) by
     intro d hd
     rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hTsyl]
-    refine A38.map_conj_eq_iff.mp ?_
-    rw [Subgroup.map_sup, A38.map_conj_eq_iff.mpr (hDY hd), A38.map_conj_eq_iff.mpr (h.DN hd)]
+    refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
+    rw [Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hDY hd), LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (h.DN hd)]
   by_contra hDY
   have hO : pCoreOf 2 (H ⊔ D) ≠ ⊥ :=
     (h10 G T M L D h).1 H hH ⟨T, Lem3313.maxOver_eq_of_iso hTsyl φ⟩

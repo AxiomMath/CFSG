@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKStarDefs
 public import CFSG.LocalAnalysis.StandardType.GGSummandStructBasic
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeInner
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggOTwoFrame_pCore_inf_eq_bot {G : Type} [Group G] [Finite G] {G₀ G₁ 
     refine ⟨?_, ?_⟩
     · have hxR : x ∈ pCoreOf 2 (M ⊓ Subgroup.centralizer {b}) := hx.1
       have hxG1 : x ∈ G₁ := hx.2
-      obtain ⟨k, hk⟩ := (isPGroup_pCoreOf' 2 (M ⊓ Subgroup.centralizer {b})).exists_orderOf_dvd_pow
+      obtain ⟨k, hk⟩ := (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (M ⊓ Subgroup.centralizer {b})).exists_orderOf_dvd_pow
         ⟨x, hxR⟩
       let N : Subgroup G₁ := G₀.subgroupOf G₁
       have hG1norm : G₁ ≤ Subgroup.normalizer (G₀ : Set G) := hG₁M.trans hMN
@@ -56,11 +57,11 @@ theorem ggOTwoFrame_pCore_inf_eq_bot {G : Type} [Group G] [Finite G] {G₀ G₁ 
       have hker : xB ∈ (QuotientGroup.mk' N).ker := MonoidHom.mem_ker.mpr hxqeq1
       rw [QuotientGroup.ker_mk'] at hker
       exact Subgroup.mem_subgroupOf.mp hker
-    · exact (pCoreOf_le' 2 (M ⊓ Subgroup.centralizer {b}) hx.1).2
-  · exact (isPGroup_pCoreOf' 2 (M ⊓ Subgroup.centralizer {b})).to_le inf_le_left
+    · exact (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (M ⊓ Subgroup.centralizer {b}) hx.1).2
+  · exact (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (M ⊓ Subgroup.centralizer {b})).to_le inf_le_left
   · intro h hh q hq
     refine ⟨?_, ?_⟩
-    · exact conj_mem_pCoreOf' 2 ⟨hG₁M (hG₀G₁ hh.1), hh.2⟩ hq.1
+    · exact ASVolI.burnsideI25b_pCoreOf_conj_mem 2 ⟨hG₁M (hG₀G₁ hh.1), hh.2⟩ hq.1
     · exact G₁.mul_mem (G₁.mul_mem (hG₀G₁ hh.1) hq.2) (G₁.inv_mem (hG₀G₁ hh.1))
 
 theorem ggOTwoFrame_pCore_le_centralizer {G : Type} [Group G] [Finite G] {G₁ M : Subgroup G} {b : G}
@@ -74,11 +75,11 @@ theorem ggOTwoFrame_pCore_le_centralizer {G : Type} [Group G] [Finite G] {G₁ M
   have hwR : r * c * r⁻¹ * c⁻¹ ∈ pCoreOf 2 (M ⊓ Subgroup.centralizer {b}) := by
     have hcMC : c ∈ M ⊓ Subgroup.centralizer {b} := ⟨hG₁M hc.1, hc.2⟩
     have h1 : c * r⁻¹ * c⁻¹ ∈ pCoreOf 2 (M ⊓ Subgroup.centralizer {b}) :=
-      conj_mem_pCoreOf' 2 hcMC (Subgroup.inv_mem _ hr)
+      ASVolI.burnsideI25b_pCoreOf_conj_mem 2 hcMC (Subgroup.inv_mem _ hr)
     convert (Subgroup.mul_mem _ hr h1) using 1
     group
   have hwG1 : r * c * r⁻¹ * c⁻¹ ∈ G₁ := by
-    have hrM : r ∈ M := (pCoreOf_le' 2 (M ⊓ Subgroup.centralizer {b}) hr).1
+    have hrM : r ∈ M := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (M ⊓ Subgroup.centralizer {b}) hr).1
     exact G₁.mul_mem (hN r hrM c hc.1) (G₁.inv_mem hc.1)
   have hw1 : r * c * r⁻¹ * c⁻¹ = 1 := by
     have hmem := Subgroup.mem_inf.mpr ⟨hwR, hwG1⟩
@@ -86,21 +87,6 @@ theorem ggOTwoFrame_pCore_le_centralizer {G : Type} [Group G] [Finite G] {G₁ M
   have h2 : (r * c * r⁻¹ * c⁻¹) * (c * r) = r * c := by group
   rw [hw1, one_mul] at h2
   exact h2
-
-theorem ggExistsInvolution_of_isPGroup_ne_bot {G : Type} [Group G] [Finite G] {R : Subgroup G}
-    (h2 : IsPGroup 2 R) (hR : R ≠ ⊥) :
-    ∃ r ∈ R, orderOf r = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp h2
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact hR (Subgroup.eq_bot_of_card_eq R hn)
-  have hdvd : 2 ∣ Nat.card R := by
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := R) 2 hdvd
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
 end Abstract
 
@@ -314,8 +300,8 @@ theorem ggOTwoStarAt_of_outerInv
   intro G _ _ p B Bs x L D J n f ψ hctx s1 b L₁ hb hb1 hL₁ m hm hEC
   by_cases hR : pCoreOf 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) = ⊥
   · exact Or.inl hR
-  · obtain ⟨r, hr, hr2⟩ := ggExistsInvolution_of_isPGroup_ne_bot
-      (isPGroup_pCoreOf' 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b})) hR
+  · obtain ⟨r, hr, hr2⟩ := exists_orderOf_eq_two_of_isPGroup
+      (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b})) hR
     exact Or.inr (h G p B Bs x L D J n f ψ hctx s1 b L₁ hb hb1 hL₁ m hm hEC r hr hr2)
 
 theorem ggOuterInvAt_of_small

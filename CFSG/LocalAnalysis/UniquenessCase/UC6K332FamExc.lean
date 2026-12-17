@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowD4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowF4Ree
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowTits
 import CFSG.LocalAnalysis.UniquenessCase.UC6K332Bridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,7 +48,7 @@ theorem goodRow_twistedF4
   have hR := (h.reeTitsModel (by decide)).2
   obtain ⟨-, a, -, rfl, K, _, _, _, hK, ⟨e'⟩⟩ := exists_mulEquiv_reeGamma hR
   exact ⟨ListRow.of_mulEquiv e'.symm (listRow_reeGamma a K hK),
-    outerRow_of_lieModel_twistedF4 hR.1 h (center_eq_bot_of_simple hs hna)⟩
+    outerRow_of_lieModel_twistedF4 hR.1 h (center_eq_bot_of_simple' hs hna)⟩
 
 theorem goodRow_tits
     {S : Type} [Group S] [Finite S] (h : LieModel S .Tits 0 2 1) : GoodRow S := by

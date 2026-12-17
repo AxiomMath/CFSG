@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCLemmaUBar
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCClassIIRows
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -19,12 +20,12 @@ theorem card_pCore_le_eight_of_le_L42 {Y : Type} [Group Y] [Finite Y] {B N : Sub
     Nat.card (CFSG.pCore 2 ↥B) ≤ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : Nat.card ↥N = 20160 := by
-    rw [CD.L3YC.L32.card_of_isPSL (by norm_num) h4]
+    rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) h4]
     decide
   have hd : Nat.card ↥B ∣ 20160 := hN ▸ Subgroup.card_dvd_of_le hBN
   have h2 : Nat.card ↥B = Nat.card (ModO2 B) * Nat.card (CFSG.pCore 2 ↥B) := by
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B)
-  rw [PU.L3YC.card_L32 h3] at h2
+  rw [S153H.card_psl_three_two h3] at h2
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (G := ↥B) (p := 2))
   rw [hk] at h2 ⊢
   by_contra hlt

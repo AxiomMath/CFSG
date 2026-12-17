@@ -26,7 +26,7 @@ theorem i196_of_facts
   have hLQ : ∀ {H : Subgroup (MulAut (PQuot p J))}, innerAut (PQuot p J) ≤ H →
       H196LQ p H (innerAut (PQuot p J)) :=
     fun hH => h196LQ_innerAut hL (hC1.2 hp hp2) hK hcases hH
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => isElemAbelian_commute hB hx hy
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => RankThreeUC.S15.tiPair_comm hB hx hy
   have hkey : ∀ x ∈ autBar p B J, ∀ y ∈ autBar p B J, x * y = y * x := by
     intro x hx y hy
     obtain ⟨γ, hγ, hγx⟩ := Subgroup.mem_map.1 hx
@@ -48,7 +48,7 @@ theorem i196_of_facts
     unfold IsCompCoreFreeLocalType IsCoreFreeLocalType at hcore
     push Not at hcore
     obtain ⟨D, hDA, H, hH, hDN, hne⟩ := hcore
-    have hDel : IsElemAbelian p D := isElemAbelian_mono hA hDA
+    have hDel : IsElemAbelian p D := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hDA
     have hch : IsChevSimple p (PQuot p J ⧸ Subgroup.center (PQuot p J)) := hchev
     rcases h196_main hLQ hp2 hK hch hF1 hF2 hC2 hH hDel hDN with h | ⟨hD1, hDI, hp3, hcat⟩
     · exact absurd h hne

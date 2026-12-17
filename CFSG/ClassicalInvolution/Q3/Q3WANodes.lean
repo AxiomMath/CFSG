@@ -67,7 +67,7 @@ theorem ACtx3.nonempty_nodes (c : ACtx3 m Ω K z) : Nonempty (Nodes3 c) := by
       (Lc (GaloisField 3 1) (nodePair m a ha)).map c.d.ψ := fun a ha => (hj a ha).2.2 ha
   have hinvimg : ∀ (a) (ha : a < m), c.d.ψ (zElt (GaloisField 3 1) (nodePair m a ha)) =
       locElt Ω z (w a) (le_centralizingLayer (hmem a ha) (hw a ha).mem) := fun a ha =>
-    psi_root_inv c.hm odd_gf3 c.d (hroot a ha) (himg a ha) (le_centralizingLayer (hmem a ha))
+    psi_root_inv c.hm Quasithin.Ch3E213M.OLB.odd_card_gf3 c.d (hroot a ha) (himg a ha) (le_centralizingLayer (hmem a ha))
       (hw a ha).mem (hw a ha).orderOf_eq_two
   have hcomm_iff : ∀ (a) (ha : a < m) (b) (hb : b < m), Commutes (j a) (j b) ↔
       Commutes (Lc (GaloisField 3 1) (nodePair m a ha)) (Lc (GaloisField 3 1) (nodePair m b hb)) :=

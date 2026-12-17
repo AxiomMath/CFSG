@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Notation
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public noncomputable section
 
@@ -14,17 +15,6 @@ open scoped MatrixGroups
 section Mat2
 
 variable {K : Type*} [Field K] [CharP K 2]
-
-theorem mat2_sq_eq_trace_smul_add_one {M : Matrix (Fin 2) (Fin 2) K} (hM : M.det = 1) :
-    M ^ 2 = M.trace • M + 1 := by
-  rw [Matrix.det_fin_two] at hM
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sq, Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first
-      | ring1
-      | linear_combination (-1 : K) * hM - h2
 
 theorem mat2_pow_six_eq_one_of_trace {M : Matrix (Fin 2) (Fin 2) K} (hM : M.det = 1)
     (ht : M.trace = 0 ∨ M.trace = 1) : M ^ 6 = 1 := by
@@ -68,16 +58,6 @@ theorem mat2_trace_eq_one_of_pow_three {U : Matrix (Fin 2) (Fin 2) K} (hU : U.de
   have hc : (t + 1)⁻¹ = 1 := CharTwo.sq_injective (show (t + 1)⁻¹ ^ 2 = 1 ^ 2 by
     rw [hdet, one_pow])
   exact hU1 (by rw [hUs, hc, one_smul])
-
-omit [CharP K 2] in
-theorem det_smul_one_add_smul (U : Matrix (Fin 2) (Fin 2) K) (a b : K) :
-    (a • (1 : Matrix (Fin 2) (Fin 2) K) + b • U).det =
-      a ^ 2 + a * b * U.trace + b ^ 2 * U.det := by
-  rw [Matrix.det_fin_two, Matrix.det_fin_two, Matrix.trace_fin_two]
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)]
-  ring1
 
 theorem mat2_pow_nine_eq_one_of_commute (hK : Nat.card K = 8) {U Y : Matrix (Fin 2) (Fin 2) K}
     (hU : U.det = 1) (hU3 : U ^ 3 = 1) (hU1 : U ≠ 1) (hY : Y.det = 1) (hYU : Y * U = U * Y) :

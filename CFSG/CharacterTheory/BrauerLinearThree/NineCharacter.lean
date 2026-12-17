@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.NineLocal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -139,7 +140,7 @@ theorem torusCharacter_stabilizer (hq : Nat.card F % 4 = 3) (hq7 : 7 ≤ Nat.car
     (hstab : ∀ x y : Subgroup.centralizer (fourV φ : Set G), (y : G) = m⁻¹ * x * m →
       torusCharacter φ hZ hZodd h2 ι y = torusCharacter φ hZ hZodd h2 ι x) :
     m ∈ Subgroup.centralizer (fourV φ : Set G) := by
-  have hJJ : J * J = 1 := J_mul_self hJ
+  have hJJ : J * J = 1 := mul_self_of_orderOf_eq_two hJ
   have hJ₂ := invJ₂_eq φ hZ hZodd h2 hJ
   have hzD : z ∈ Subgroup.centralizer (fourV φ : Set G) := by
     rw [mem_centralizer_fourV]

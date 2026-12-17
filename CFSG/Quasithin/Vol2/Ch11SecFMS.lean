@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA15MS3
 public import CFSG.Quasithin.Vol2.Ch11SecD556B
 public import CFSG.Quasithin.Vol2.Ch11SecFBasic
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -64,7 +65,7 @@ theorem pCoreOf_lOf_le (hRL : FactSp4RL) (hN : SecA.NatFacts) (h1102 : Stmt11_0_
     (pCoreOf_normalizer_V₁_le_ROf h hV₁) hL₁Q₁ ((SecA.IsVi.le_normalizer hV₁).trans hG₁Q₁)
     ((SecD.cartan_le_normalizer_V₁ hN h1102 h hV₁ hX).trans hG₁Q₁) hVQ
   have h2 : pCoreOf 2 (LOf L V₁) ≤ pCoreOf 2 (L ⊓ Subgroup.normalizer (V₁ : Set G)) :=
-    pCoreOf_le_pCoreOf_of_le_normalizer (perfectCore_le _) fun x hx =>
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes (perfectCore_le _) fun x hx =>
       SecD.mem_normalizer_lOf (Subgroup.le_normalizer hx.1) hx.2
   exact h2.trans (h1.trans (sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hL₁Q₁) hOQ))
 
@@ -138,7 +139,7 @@ theorem isMSPair_Q₁ (h331 : Stmt3_3_1) (hF15 : SecA.Facts15) (hN : SecA.NatFac
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (inf_le_right : pCoreOf 2 (LOf L V₁ ⊔ Q₁) ⊓ LOf L V₁ ≤ _) ?_
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left) ⟨hlO, hl⟩
-      exact fun k hk => SecD.mem_normalizer_inf
+      exact fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hk))
         (Subgroup.le_normalizer hk)
     exact Subgroup.mul_mem _ (hO₂L₁ hlO₂) hq
@@ -165,7 +166,7 @@ theorem isMSPair_Q₁ (h331 : Stmt3_3_1) (hF15 : SecA.Facts15) (hN : SecA.NatFac
       ¬ L ⊔ Q₁ ≤ Subgroup.normalizer (C : Set G) := by
     intro C hCR hC hchar' hG
     have hRC : Subgroup.normalizer (Q₁ : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (C.subgroupOf Q₁)
       rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at this
     have hCM := SecA.normalizer_le_of_isPGroup h331 h (hQ₁2.to_le hCR) hC

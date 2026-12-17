@@ -12,9 +12,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Child3 CFSG.KC.J2Enum CFSG.KS.Math
 open CFSG.Sporadic.Recognition.LyonsSims.Ly1080 (pairG)
 open CFSG.Sporadic.Th (wordG)
 
-theorem strictN_eqW (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 section Letters
 
 variable {n : ℕ} {x xi f g : ℕ → ℕ} {α β : Equiv.Perm (Fin n)}
@@ -47,7 +44,7 @@ theorem wP_eq : ∀ wd : List ℤ, (∀ l ∈ wd, l = 1 ∨ l = -1 ∨ l = 2 ∨
   | z :: zs, hw, p, hp => by
     have ih := wP_eq zs (fun l hl => hw l (List.mem_cons_of_mem z hl)) p hp
     change strictN (wP x xi f g zs p) (fun q => letP x xi f g (icode z) q) = _
-    rw [strictN_eqW, ih, letP_icode hx hxi hf hg (hw z List.mem_cons_self) _ (Fin.is_lt _)]
+    rw [CFSG.KS.PF.strictN_eqP, ih, letP_icode hx hxi hf hg (hw z List.mem_cons_self) _ (Fin.is_lt _)]
     simp only [wordG, List.map_cons, List.prod_cons, Equiv.Perm.mul_apply]
 
 end Letters

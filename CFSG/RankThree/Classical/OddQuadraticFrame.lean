@@ -278,3 +278,26 @@ theorem exists_regular_six_frame [Finite K] (hK : Odd (Nat.card K)) [FiniteDimen
     exact hW'
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+public theorem apply_apply_apply_of_pow_three {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) (v : V) :
+    g (g (g v)) = v := by
+  have h := congrArg (fun f : V ≃ₗ[K] V => f v) hg3
+  simpa [pow_succ, mul_apply_eq_comp] using h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven
+
+namespace CFSG.GGQ2Prime.OmegaMinusTwelve
+
+public theorem fixed_pi
+    {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
+    {x : V ≃ₗ[F] V} (hx : x ^ 3 = 1) (v : V) :
+    x (x (x v) + x v + v) = x (x v) + x v + v := by
+  rw [map_add, map_add, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.apply_apply_apply_of_pow_three hx]
+  abel
+
+end CFSG.GGQ2Prime.OmegaMinusTwelve

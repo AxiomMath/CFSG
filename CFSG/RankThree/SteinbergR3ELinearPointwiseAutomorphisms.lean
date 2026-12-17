@@ -41,14 +41,6 @@ theorem eq_of_proj_eq_of_pow_eq_one {p : ℕ} [Fact p.Prime] [CharP k p] (hn : 0
   rw [hz1, mul_one] at hh
   exact hh.symm
 
-theorem standard_eq_descendAut (A : GL (Fin n) k) (σ : k ≃+* k) (ε : ℕ) :
-    conjAut n k A * fieldAut n k σ * dualAut n k ^ ε =
-      descendAut n k (CatalogueBHigherLinearAction.slConjugation n k A *
-        CatalogueBHigherLinearField.slFieldAut (Fin n) k σ *
-          CatalogueBGraphForm.slGraphAut n k ^ ε) := by
-  rw [map_mul, map_mul, map_pow]
-  rfl
-
 theorem slFieldAut_apply (σ : k ≃+* k) (g : SpecialLinearGroup (Fin n) k) :
     (CatalogueBHigherLinearField.slFieldAut (Fin n) k σ g : Matrix (Fin n) (Fin n) k) =
       (g : Matrix (Fin n) (Fin n) k).map σ := by
@@ -134,7 +126,7 @@ theorem linear_common_row_root_pointwise_automorphisms_are_linear {p f : ℕ} (h
         simpa using this
       refine eq_of_proj_eq_of_pow_eq_one hn0 e.toMonoidHom ha' ?_
       have := hα h hh
-      rwa [standard_eq_descendAut, descendAut_proj] at this
+      rwa [SeitzReduction.LinearPilot.std_eq_descendAut, descendAut_proj] at this
     rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
     ·
       have hroot0 : ∀ c : k, M * single i j (σ c) = single i j c * M := by

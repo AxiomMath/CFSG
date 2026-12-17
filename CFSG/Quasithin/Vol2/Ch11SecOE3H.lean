@@ -93,8 +93,8 @@ theorem coe_apply_conj {b : MulAut ↥(fsuV T I)}
     Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨k, hkN⟩, hk, rfl⟩
   have hc := Subgroup.mem_centralizer_iff.mp hb _ hx
   have e : (⟨k * v * k⁻¹, hv⟩ : ↥(fsuV T I)) = conjAct (fsuV T I) ⟨k, hkN⟩ v :=
-    Subtype.ext (Ch10.SecA.coe_conjAct_apply' ⟨k, hkN⟩ v).symm
-  rw [e, ← MulAut.mul_apply, ← hc, MulAut.mul_apply, Ch10.SecA.coe_conjAct_apply']
+    Subtype.ext (Ch4.G2Ru.conjAct_apply_coe ⟨k, hkN⟩ v).symm
+  rw [e, ← MulAut.mul_apply, ← hc, MulAut.mul_apply, Ch4.G2Ru.conjAct_apply_coe]
 
 variable [IsMulCommutative ↥(fsuV T I)]
 

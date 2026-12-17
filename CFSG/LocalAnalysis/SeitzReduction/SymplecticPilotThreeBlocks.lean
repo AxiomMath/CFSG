@@ -48,12 +48,6 @@ variable {K : Type} [Field K] {n : ℕ}
 @[expose] def shortParam (i j : Fin n) (κ : Kˣ) : Fin n → Kˣ :=
   fun l => if l = i then κ else if l = j then κ⁻¹ else 1
 
-theorem diagUnit_inv (κ : Kˣ) : (diagUnit κ)⁻¹ = diagUnit κ⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one]
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_diagUnit, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem shortBlock_diagUnit {i j : Fin n} (hij : i ≠ j) (κ : Kˣ) :
     shortBlock K hij (diagUnit κ) = diagSp K n (shortParam i j κ) := by
   apply mat_injective

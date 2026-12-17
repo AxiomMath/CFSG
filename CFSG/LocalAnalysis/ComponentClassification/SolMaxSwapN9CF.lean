@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9CE
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9CD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +38,7 @@ theorem eq_fixedLayer_of_swap (hn : n = 9)
   have he₀J : e₀ ∈ J := S.le he₀E
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
   have he₀N : e₀ ∈ normalizer (M : Set X) := le_normalizer_of_swap htH hMH hMpc hne hJM he₀J
-  have h4 : (ρ ⟨e₀, he₀N⟩).support.card = 4 := by
+  have h4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4 := by
     rw [S.card_support_rho_of_swap hCH hMH hMpc hne hJM θ hρ he₀J he₀N,
       S.card_support_coreImage_E he₀E he₀1]
   exact SwapN9.eq_fixedLayer_of_le hMH hMpc hρ (by omega) he₀N he₀2 h4.le (by rw [h4]; omega)
@@ -93,12 +96,12 @@ theorem centralizer_le_of_le_nine (hn : n = 9)
   have hNtM : Nt ≤ Mt := map_mono hNM
   have hNtfl := S.eq_fixedLayer_of_swap hn hCH hMtH hMtpc hne' hJM' θt he₀E he₀1 hNtC hNtpc hNtM
   have he₀N : e₀ ∈ normalizer (M : Set X) := le_normalizer_of_swap htH hMH hMpc hne hJM he₀J
-  have h4 : (ρ ⟨e₀, he₀N⟩).support.card = 4 := by
+  have h4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4 := by
     rw [S.card_support_rho_of_swap hCH hMH hMpc hne hJM θ hρ he₀J he₀N,
       S.card_support_coreImage_E he₀E he₀1]
   obtain ⟨-, -, -, -, χ, -⟩ := SwapN9.fixedLayer_data hMH hMpc hρ he₀N he₀2 h4.le
     (by rw [h4]; omega) hNfl
-  have hβ : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportᶜ : Finset (Fin n)) = 5 := by
+  have hβ : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportFinsetᶜ : Finset (Fin n)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
     omega
   let θN : ↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin 5) :=
@@ -119,7 +122,7 @@ theorem centralizer_le_of_le_nine (hn : n = 9)
   have hthN : t⁻¹ * h * t ∈ normalizer (N : Set X) := by
     rw [hNfl]
     exact GSLit.mem_normalizer_fixedLayer (hMtK hth).1
-      (SwapN9.mem_normalizer_zpowers_of_commute hthe₀)
+      (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hthe₀)
   have hhK : t⁻¹ * h * t ∈ UnbalancedLayer.coreActionKernel N := by
     refine ⟨hthN, fun j hj => ?_⟩
     have hjM : j ∈ M := hNM hj
@@ -140,14 +143,14 @@ theorem centralizer_le_of_le_nine (hn : n = 9)
         rwa [inv_inv] at h2
       have h3 := mul_mem (inv_mem hj) h1
       rwa [show j⁻¹ * (z⁻¹ * j * z) = j⁻¹ * z⁻¹ * j * z by group] at h3
-    exact inf_pPrimeCore_le hNM (mem_inf.mpr ⟨hwN, hMMtO (mem_inf.mpr ⟨hw1, hw2⟩)⟩)
+    exact GSThmB.inf_oddCore_le hNM (mem_inf.mpr ⟨hwN, hMMtO (mem_inf.mpr ⟨hw1, hw2⟩)⟩)
   have hhNt : h ∈ normalizer ((Nt : Subgroup X) : Set X) := by
     rw [mem_normalizer_iff_map_conj_eq]
     change Nt.map (MulAut.conj h).toMonoidHom = Nt
     have h1 : N.map (MulAut.conj (t⁻¹ * h * t)).toMonoidHom = N :=
       mem_normalizer_iff_map_conj_eq.mp hthN
-    rw [hNtdef, SwapN9.map_conj_map_conj, show h * t = t * (t⁻¹ * h * t) by group,
-      ← SwapN9.map_conj_map_conj, h1]
+    rw [hNtdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, show h * t = t * (t⁻¹ * h * t) by group,
+      ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h1]
   have hNtH : Nt ≤ H := by
     rintro _ ⟨z, hz, rfl⟩
     exact mul_mem (mul_mem htH (hNH hz)) (inv_mem htH)
@@ -183,16 +186,16 @@ theorem centralizer_le_of_le_nine (hn : n = 9)
     · exfalso
       apply hdiag
       have h3 : Nt.map (MulAut.conj g).toMonoidHom = N := by
-        rw [hNtdef, SwapN9.map_conj_map_conj, h]
+        rw [hNtdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h]
       rw [← hgN] at h3
       exact map_injective (MulAut.conj g).injective h3
-    · rw [hNtdef, SwapN9.map_conj_map_conj, h]
+    · rw [hNtdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h]
   intro g hg
   rcases hconj g hg with h | h
   · obtain ⟨h1, h2⟩ := hboth g hg h
     exact hfrat g h1 h2
   · have htg : N.map (MulAut.conj (t * g)).toMonoidHom = N := by
-      rw [← SwapN9.map_conj_map_conj, h, hNtt]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h, hNtt]
     obtain ⟨h1, h2⟩ := hboth (t * g) (mul_mem hte₀ hg) htg
     have h3 := mul_mem (inv_mem htH) (hfrat _ h1 h2)
     rwa [inv_mul_cancel_left] at h3

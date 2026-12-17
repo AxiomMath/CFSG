@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -39,13 +41,13 @@ theorem exists_isSylowOf_top_le {p : ℕ} [Fact p.Prime] (hU : uniqueFourUnique 
         intro h3
         exact (Nat.pos_iff_ne_zero.1 hpos) ((Nat.pow_eq_one.1 h3).resolve_left (Fact.out : p.Prime).ne_one)
       exact this h2.symm
-    obtain ⟨P, hP, hP₀P⟩ := exists_isSylowOf_ge (K := ⊤) (le_top : P₀ ≤ ⊤) hP₀.isPGroup
+    obtain ⟨P, hP, hP₀P⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (K := ⊤) (le_top : P₀ ≤ ⊤) hP₀.isPGroup
     refine ⟨P, hP, ?_⟩
     by_cases heq : P₀ = P
     · rw [← heq]; exact hP₀.le
     · exfalso
       have hlt : P₀ < P := lt_of_le_of_ne hP₀P heq
-      have hgrow := CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer
+      have hgrow := pgroup_normalizer_strict_growth
         p Fact.out P P₀ hP.isPGroup hlt
       have hNM : P ⊓ normalizer (P₀ : Set G) ≤ M := fun x hx =>
         hstr.normalizer_le hP₀1 hP₀.isPGroup hP₀.le hx.2
@@ -73,9 +75,9 @@ theorem exists_conj_eq_of_pRank_two (hU : uniqueFourUnique G) {M : Subgroup G}
   have hE'card : Nat.card E' = p ^ 2 := by
     rw [hE', Subgroup.card_map_of_injective E.subtype_injective]; exact hKcard
   have hE'p : IsPGroup p E' := IsElemAbelian.isPGroup hE'el
-  have hE'2 : 2 ≤ Open.pRank p E' := le_pRank_of_elemAbelian hp le_rfl hE'el hE'card
+  have hE'2 : 2 ≤ Open.pRank p E' := GLTheoremA.S11.y10xE_le_pRank hp le_rfl hE'el hE'card
   obtain ⟨P₀, hP₀, hP₀M⟩ := exists_isSylowOf_top_le hU hM hpM
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hP₀ (le_top : E' ≤ ⊤) hE'p
+  obtain ⟨k, -, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP₀ (le_top : E' ≤ ⊤) hE'p
   have hX : uniqueFourConj k E' ≤ M := fun x hx => by
     have hy : k * x * k⁻¹ ∈ E' := mem_uniqueFourConj_iff.1 hx
     have := hP₀M (hk _ hy)
@@ -127,7 +129,7 @@ theorem six6_two (hU : uniqueFourUnique G) {M : Subgroup G} (hM : uniqueFourIsMa
   have hσ : p ∈ uniqueFourSigma N := four_le_pRank_imp_mem_sigma hU hN hp hp2 h4
   obtain ⟨E, hE, hEel, hEcard⟩ := CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp (M ⊓ N)
   have hE2 : 2 ≤ Open.pRank p E :=
-    h2.trans (le_pRank_of_elemAbelian hp le_rfl hEel hEcard)
+    h2.trans (GLTheoremA.S11.y10xE_le_pRank hp le_rfl hEel hEcard)
   have hle : M ≤ N := sec61 hU hN hσ (hE.trans inf_le_right) hE2 hM.1 (hE.trans inf_le_left)
   exact hM.2 N hN.1 hle
 

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,20 +27,9 @@ theorem eq_one_of_pow_two_pow_of_pow_odd {M : Type*} [Monoid M] {g : M} {k m : �
   have h := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hd1 hcop) hd2
   exact orderOf_eq_one_iff.mp h
 
-theorem isPGroup_two_mulAut_of_isCyclic {Y : Type*} [Group Y] [Finite Y] [IsCyclic Y]
-    (hY : IsPGroup 2 Y) : IsPGroup 2 (MulAut Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hY.exists_card_eq
-  rcases k with _ | k
-  · apply IsPGroup.of_card (n := 0)
-    rw [IsCyclic.card_mulAut, hk, pow_zero, Nat.totient_one]
-  · apply IsPGroup.of_card (n := k)
-    rw [IsCyclic.card_mulAut, hk, Nat.totient_prime_pow Nat.prime_two (Nat.succ_pos k)]
-    simp
-
 theorem mulAut_eq_one_of_odd {Y : Type*} [Group Y] [Finite Y] [IsCyclic Y] (hY : IsPGroup 2 Y)
     {σ : MulAut Y} {m : ℕ} (hm : Odd m) (hσ : σ ^ m = 1) : σ = 1 := by
-  obtain ⟨k, hk⟩ := isPGroup_two_mulAut_of_isCyclic hY σ
+  obtain ⟨k, hk⟩ := automorphism_two_group hY σ
   exact eq_one_of_pow_two_pow_of_pow_odd hk hm hσ
 
 theorem mulAut_apply_eq_of_mem_center {D : Type*} [Group D] [Finite D] [IsCyclic (center D)]
@@ -102,18 +93,6 @@ section Commutators
 
 variable {D : Type*} [Group D]
 
-theorem commutatorElement_mul_left_of_mem_center' {x x' y : D} (h : ⁅x', y⁆ ∈ center D) :
-    ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  have hc := mem_center_iff.mp h x
-  calc ⁅x * x', y⁆ = x * ⁅x', y⁆ * y * x⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅x', y⁆ * x * y * x⁻¹ * y⁻¹ := by rw [hc]
-    _ = ⁅x', y⁆ * ⁅x, y⁆ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅x, y⁆ * ⁅x', y⁆ := (mem_center_iff.mp h _).symm
-
 theorem commutatorElement_mul_right_of_mem_center' {x y y' : D} (h : ⁅x, y'⁆ ∈ center D) :
     ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
   have hc := mem_center_iff.mp h y⁻¹
@@ -124,12 +103,6 @@ theorem commutatorElement_mul_right_of_mem_center' {x y y' : D} (h : ⁅x, y'⁆
     _ = ⁅x, y⁆ * ⁅x, y'⁆ := by
         simp only [commutatorElement_def]
         group
-
-theorem commutatorElement_eq_one_of_mem_center_left {x y : D} (h : x ∈ center D) : ⁅x, y⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp h y).symm
-
-theorem commutatorElement_eq_one_of_mem_center_right {x y : D} (h : y ∈ center D) : ⁅x, y⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp h x)
 
 variable [IsElementaryAbelian 2 (D ⧸ center D)]
 
@@ -147,7 +120,7 @@ theorem mul_self_mem_center_of_isElementaryAbelian (x : D) : x * x ∈ center D 
 theorem commutatorElement_mul_self_of_isElementaryAbelian (x y : D) : ⁅x, y⁆ * ⁅x, y⁆ = 1 := by
   rw [← commutatorElement_mul_left_of_mem_center'
     (commutatorElement_mem_center_of_isElementaryAbelian x y)]
-  exact commutatorElement_eq_one_of_mem_center_left (mul_self_mem_center_of_isElementaryAbelian x)
+  exact TBSBaer.commutator_eq_one_of_left_mem_center (mul_self_mem_center_of_isElementaryAbelian x)
 
 theorem commutatorElement_eq_one_or_eq [Finite D] [IsCyclic (center D)] {z : D}
     (hzZ : z ∈ center D) (hz : orderOf z = 2) (x y : D) : ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = z := by
@@ -162,7 +135,7 @@ theorem commutatorElement_eq_one_or_eq [Finite D] [IsCyclic (center D)] {z : D}
       exact commutatorElement_mul_self_of_isElementaryAbelian x y
     · exact h1
   have hz' : orderOf (⟨z, hzZ⟩ : center D) = 2 := by rw [Subgroup.orderOf_mk, hz]
-  exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic ho hz')
+  exact congrArg Subtype.val (Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic ho hz')
 
 end Commutators
 
@@ -191,7 +164,7 @@ theorem commutatorElement_eq_pow_commSign (hzz : ∀ x y : D, ⁅x, y⁆ = 1 ∨
 theorem commSign_mul_left (hzz : ∀ x y : D, ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = z) (hz1 : z ≠ 1)
     (hzsq : z * z = 1) (hc : ∀ x y : D, ⁅x, y⁆ ∈ center D) (x x' y : D) :
     commSign (x * x') y = commSign x y + commSign x' y := by
-  have hmul := commutatorElement_mul_left_of_mem_center' (hc x' y) (x := x)
+  have hmul := commutatorElement_mul_left_of_mem_center' (hc x' y) (g := x)
   unfold commSign
   rcases hzz x y with h | h <;> rcases hzz x' y with h' | h' <;>
     simp only [hmul, h, h', mul_one, one_mul, hzsq, hz1, ite_true, ite_false] <;> decide
@@ -208,9 +181,9 @@ theorem commSign_mul_center (hc : ∀ x y : D, ⁅x, y⁆ ∈ center D) {x y c c
     (hcZ : c ∈ center D) (hc'Z : c' ∈ center D) : commSign (x * c) (y * c') = commSign x y := by
   have h1 : ⁅x * c, y * c'⁆ = ⁅x, y⁆ := by
     rw [commutatorElement_mul_left_of_mem_center' (hc c (y * c')),
-      commutatorElement_eq_one_of_mem_center_left hcZ, mul_one,
+      TBSBaer.commutator_eq_one_of_left_mem_center hcZ, mul_one,
       commutatorElement_mul_right_of_mem_center' (hc x c'),
-      commutatorElement_eq_one_of_mem_center_right hc'Z, mul_one]
+      TBSBaer.commutator_eq_one_of_right_mem_center hc'Z, mul_one]
   unfold commSign
   rw [h1]
 
@@ -274,26 +247,22 @@ theorem ne_one_of_orderOf_eq_two {G : Type*} [Monoid G] {z : G} (hz : orderOf z 
   rw [h, orderOf_one] at hz
   exact absurd hz (by norm_num)
 
-theorem mul_self_eq_one_of_orderOf_eq_two {G : Type*} [Monoid G] {z : G} (hz : orderOf z = 2) :
-    z * z = 1 := by
-  rw [← pow_two, ← hz, pow_orderOf_eq_one]
-
 @[expose] noncomputable def commSignForm (hzz : ∀ x y : D, ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = z)
     (hz : orderOf z = 2) :
     LinearMap.BilinForm (ZMod 2) (Additive (D ⧸ center D)) :=
   LinearMap.mk₂ (ZMod 2) commSignFun
-    (commSignFun_add_left hzz (ne_one_of_orderOf_eq_two hz) (mul_self_eq_one_of_orderOf_eq_two hz))
+    (commSignFun_add_left hzz (ne_one_of_orderOf_eq_two hz) (sq_of_order_two hz))
     (fun c v w => ZMod.map_smul (n := 2) (M₁ := ZMod 2)
       (AddMonoidHom.mk' (fun v => commSignFun v w)
         (fun v v' => commSignFun_add_left hzz (ne_one_of_orderOf_eq_two hz)
-          (mul_self_eq_one_of_orderOf_eq_two hz) v v' w) :
+          (sq_of_order_two hz) v v' w) :
         Additive (D ⧸ center D) →+ ZMod 2) c v)
     (commSignFun_add_right hzz (ne_one_of_orderOf_eq_two hz)
-      (mul_self_eq_one_of_orderOf_eq_two hz))
+      (sq_of_order_two hz))
     (fun c v w => ZMod.map_smul (n := 2) (M₁ := ZMod 2)
       (AddMonoidHom.mk' (fun w => commSignFun v w)
         (fun w w' => commSignFun_add_right hzz (ne_one_of_orderOf_eq_two hz)
-          (mul_self_eq_one_of_orderOf_eq_two hz) v w w') :
+          (sq_of_order_two hz) v w w') :
         Additive (D ⧸ center D) →+ ZMod 2) c w)
 
 theorem commSignForm_apply (hzz : ∀ x y : D, ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = z) (hz : orderOf z = 2)
@@ -346,14 +315,6 @@ theorem centerQuotientConjGL_apply (h : H) (x : D) :
 end Action
 
 section Core
-
-theorem eq_one_of_mem_of_odd_orderOf {H : Type*} [Group H] {P : Subgroup H} (hP : IsPGroup 2 P)
-    {g : H} (hg : g ∈ P) (hodd : Odd (orderOf g)) : g = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
-  have hk' : g ^ (2 ^ k) = 1 := by
-    have h := congrArg Subtype.val hk
-    simpa using h
-  exact eq_one_of_pow_two_pow_of_pow_odd hk' hodd (pow_orderOf_eq_one g)
 
 variable {H : Type*} [Group H] [Finite H]
 
@@ -493,7 +454,7 @@ theorem symplectic_core (hH : IsCharacteristicP 2 H) {D : Subgroup H} [hDn : D.N
       simp only [hσQ, MulAut.conjNormal_apply, MulAut.one_apply] at h5
       calc q * g = g * q * g⁻¹ * g := by rw [h5]
         _ = g * q := by group
-    exact eq_one_of_mem_of_odd_orderOf hQp (hH hgC) hodd
+    exact eq_one_of_odd_of_mem hQp (hH hgC) hodd
   have hkerp : IsPGroup 2 ρ.ker := by
     rw [IsPGroup.iff_orderOf]
     intro g
@@ -534,7 +495,7 @@ theorem symplectic_core (hH : IsCharacteristicP 2 H) {D : Subgroup H} [hDn : D.N
     have hodd : Odd (orderOf (k : H)) := by
       rw [Subgroup.orderOf_coe]
       exact hK.of_dvd_nat (orderOf_dvd_natCard k)
-    exact Subtype.ext (eq_one_of_mem_of_odd_orderOf hQp hkQ hodd)
+    exact Subtype.ext (eq_one_of_odd_of_mem hQp hkQ hodd)
 
 end Core
 
@@ -555,7 +516,7 @@ theorem exists_unique_involution_center {D : Type*} [Group D] [Finite D] [Nontri
     exact dvd_pow_self 2 hn0
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := center D) 2 h2
   refine ⟨z, z.2, (Subgroup.orderOf_coe z).trans hz, fun z' hz' hz'2 => ?_⟩
-  have := eq_of_orderOf_eq_two_of_isCyclic (X := center D) (u := ⟨z', hz'⟩) (v := z)
+  have := Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (A := center D) (u := ⟨z', hz'⟩) (v := z)
     ((Subgroup.orderOf_mk _ _).trans hz'2) hz
   exact congrArg Subtype.val this
 

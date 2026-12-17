@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.C1PackS15205E
 public import CFSG.Quasithin.Background.C1PackS15348
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,14 +29,9 @@ section Facts
 
 variable {T Mc M M₁ Yh : Subgroup G}
 
-omit [Finite G] in
-theorem autOn_eq_bot_of_le_centralizer {X V : Subgroup G} (h : X ≤ Subgroup.centralizer (V : Set G)) :
-    autOn X V = ⊥ :=
-  CFSG.Quasithin.AutOn.autOn_eq_bot_of_le_centralizer h
-
 theorem Ctr5.hyp1 (c : Ctr5 T Mc M M₁) : Hyp14117 T Mc M₁ Mc (VZ T M₁) where
   inM := c.inM₁
-  twoReduced := (isTwoReducedIn_VZ c.qtfe c.inM₁).1
+  twoReduced := (s14118_isTwoReducedIn c.qtfe c.inM₁).1
   ne_bot := VZ_ne_bot c.qtfe.omegaOneCenter_ne_bot
   inM₁ := ⟨c.qtfe.mc_max, c.qtfe.t_le_mc⟩
   ne := c.ne_c.symm
@@ -42,7 +41,7 @@ omit [Finite G] in
 theorem M₁_le_normalizer_C₁ (T M₁ : Subgroup G) :
     M₁ ≤ Subgroup.normalizer ((M₁ ⊓ Subgroup.centralizer (VZ T M₁ : Set G) : Subgroup G) : Set G) :=
   fun _ hg => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hg, A4.mem_normalizer_centralizer (le_normalizer_VZ T M₁ hg)⟩
+    ⟨Subgroup.le_normalizer hg, RankThree.GF2n.mem_normalizer_centralizer (le_normalizer_VZ T M₁ hg)⟩
 
 omit [Finite G] in
 theorem Yd5.Y1_le (hY : Yd5 T Mc M M₁ Yh) : Y1of T M₁ Yh ≤ M₁ :=
@@ -66,7 +65,7 @@ theorem Yd5.autOn_Y1 (hY : Yd5 T Mc M M₁ Yh) :
     autOn (Y1of T M₁ Yh) (VZ T M₁) = autOn Yh (VZ T M₁) := by
   have hN : M₁ ≤ Subgroup.normalizer (VZ T M₁ : Set G) := le_normalizer_VZ T M₁
   unfold Y1of
-  rw [autOn_sup (hY.le_H.trans (inf_le_left.trans hN)) (inf_le_left.trans hN),
+  rw [H13.S127.Mod.autOn_sup (hY.le_H.trans (inf_le_left.trans hN)) (inf_le_left.trans hN),
     autOn_eq_bot_of_le_centralizer (inf_le_right : M₁ ⊓ Subgroup.centralizer (VZ T M₁ : Set G) ≤ _),
     sup_bot_eq]
 
@@ -98,7 +97,7 @@ theorem Ctr5.Yhat_comm (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) (hY : Yd5
   have hN₁ : M₁ ≤ Subgroup.normalizer (VZ T M₁ : Set G) := le_normalizer_VZ T M₁
   have hR1M₁ : pCoreOf 2 (Mc ⊓ M₁) ≤ M₁ := c.R1_le_T.trans c.T_le_M₁
   have hY1M₁ : Y1of T M₁ Yh ≤ M₁ := hY.Y1_le
-  have hcomm_eq := autOn_commutator (hY1M₁.trans hN₁) (hR1M₁.trans hN₁)
+  have hcomm_eq := CGT.PushingUpLit.BHS7.autOn_commutator_eq (hY1M₁.trans hN₁) (hR1M₁.trans hN₁)
   have hcommle : ⁅Y1of T M₁ Yh, pCoreOf 2 (Mc ⊓ M₁)⁆ ≤ Y1of T M₁ Yh := by
     refine Subgroup.commutator_le.mpr fun y hy r hr => ?_
     have h1 : r * y⁻¹ * r⁻¹ ∈ Y1of T M₁ Yh :=
@@ -153,9 +152,9 @@ theorem Ctr5.Yhat_comm (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) (hY : Yd5
     (M₁_le_normalizer_C₁ T M₁)
   have hD2 : ∀ d ∈ C₁ ⊔ pCoreOf 2 (Mc ⊓ M₁), ∃ k : ℕ,
       d ^ 2 ^ k ∈ Subgroup.centralizer (VZ T M₁ : Set G) := fun d hd => by
-    obtain ⟨k, hk⟩ := C1Pack153.exists_pow_mem_of_mem_sup_two (pCoreOf_isPGroup 2 _) hR1N hd
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup (pCoreOf_isPGroup 2 _) hR1N hd
     exact ⟨k, hk.2⟩
-  have hDC := (isTwoReducedIn_VZ c.qtfe c.inM₁).1.2.2.2 (C₁ ⊔ pCoreOf 2 (Mc ⊓ M₁))
+  have hDC := (s14118_isTwoReducedIn c.qtfe c.inM₁).1.2.2.2 (C₁ ⊔ pCoreOf 2 (Mc ⊓ M₁))
     (sup_le inf_le_left hR1M₁) hDN hD2
   exact c.Rhat_ne_bot h113 (autOn_eq_bot_of_le_centralizer (le_sup_right.trans hDC))
 
@@ -195,7 +194,7 @@ theorem Ctr5.Y2_normal (c : Ctr5 T Mc M M₁) (hY : Yd5 T Mc M M₁ Yh) :
   have hmul : ((Y₁ ⊔ T : Subgroup G) : Set G) = (Y₁ : Set G) * (T : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left Y₁ T hTN
   have hW : M₁ ≤ Subgroup.normalizer (conjClosure R₁ (Y₁ ⊔ T) : Set G) := by
-    refine le_normalizer_of_conj' fun m hm x hx => ?_
+    refine le_normalizer_of_forall_conj fun m hm x hx => ?_
     have hle : conjClosure R₁ (Y₁ ⊔ T) ≤
         (conjClosure R₁ (Y₁ ⊔ T)).comap (MulAut.conj m).toMonoidHom := by
       refine conjClosure_le fun g hg z hz => ?_
@@ -226,8 +225,8 @@ theorem Ctr5.Y2_le_comm (c : Ctr5 T Mc M M₁) (hY : Yd5 T Mc M M₁ Yh) :
   unfold Y2of
   rw [hconj]
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  exact C1Pack153.exists_pow_mem_of_mem_sup_two (pCoreOf_isPGroup 2 _)
-    (le_normalizer_commutator_of_le ((c.R1_le_T).trans (c.T_le_normalizer_Y1 hY))
+  exact exists_two_pow_mem_of_mem_sup (pCoreOf_isPGroup 2 _)
+    (le_normalizer_commutator_of_le_normalizer₂ ((c.R1_le_T).trans (c.T_le_normalizer_Y1 hY))
       Subgroup.le_normalizer) hx
 
 theorem Ctr5.comm_le (c : Ctr5 T Mc M M₁) (hY : Yd5 T Mc M M₁ Yh) :
@@ -254,7 +253,7 @@ theorem Ctr5.comm_le (c : Ctr5 T Mc M M₁) (hY : Yd5 T Mc M M₁ Yh) :
   exact (Yh ⊔ pCoreOf 2 M₁).mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left h2)
 
 theorem Ctr5.pCoreOf_M₁_le_T (c : Ctr5 T Mc M M₁) : pCoreOf 2 M₁ ≤ T :=
-  pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le151 c.qtfe.sylow c.T_le_M₁)
+  pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo c.qtfe.sylow c.T_le_M₁)
 
 theorem Ctr5.Y2_le_H (c : Ctr5 T Mc M M₁) (hY : Yd5 T Mc M M₁ Yh) :
     Y2of T Mc M₁ Yh ≤ M₁ ⊓ M :=
@@ -273,7 +272,7 @@ theorem Ctr5.false_of_Y2_normal (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁)
     rw [h2, Subgroup.card_bot] at this
     omega
   have hY2O : oTwoUpper (Y2of T Mc M₁ Yh) = Y2of T Mc M₁ Yh := by
-    unfold Y2of; exact C1Pack153.oTwoUpper_idem' _
+    unfold Y2of; exact S15221.oTwoUpper_idem_eq _
   have hCT : CharTwo M₁ := by
     obtain ⟨S, hS⟩ := c.qtfe.exists_sylow
     exact c.qtfe.qtke.2.1 M₁ c.inM₁.1.1 ⟨S, hS ▸ c.T_le_M₁⟩

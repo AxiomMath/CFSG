@@ -114,19 +114,6 @@ end Constrained
 
 section Burnside
 
-theorem isSolvable_of_card_two_pow_mul_three_pow {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem isSolvable_of_card_dvd_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  obtain ⟨d₁, d₂, hd₁, hd₂, hd⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd₁
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd₂
-  exact isSolvable_of_card_two_pow_mul_three_pow (a := i) (b := j) (by rw [← hd, hi, hj])
-
 end Burnside
 
 end CFSG.HardMathSupport.Dickson.I271

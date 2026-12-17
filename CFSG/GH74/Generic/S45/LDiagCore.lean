@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -11,31 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 section Core
-
-theorem eq_bot_of_perfect_of_odd {U : Type} [Group U] [Finite U] {Q : Subgroup U}
-    (hQ : ⁅Q, Q⁆ = Q) (hodd : Odd (Nat.card Q)) : Q = ⊥ := by
-  by_contra hne
-  have hsolv : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hne
-  have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
-  have : Group.IsPerfect Q := Subgroup.isPerfect_iff.mpr hQ
-  have h2 : _root_.commutator Q = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [h2] at h1
-  exact lt_irrefl _ h1
-
-theorem odd_card_of_forall_odd_orderOf {U : Type} [Group U] [Finite U] {Q : Subgroup U}
-    (h : ∀ q ∈ Q, Odd (orderOf q)) : Odd (Nat.card Q) := by
-  by_contra hcon
-  have h2 : 2 ∣ Nat.card Q := by
-    rcases Nat.even_or_odd (Nat.card Q) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hcon
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 h2
-  have hq' : orderOf (q : U) = 2 := by rw [Subgroup.orderOf_coe]; exact hq
-  have := h q q.2
-  rw [hq'] at this
-  exact absurd this (by decide)
 
 theorem exists_perfect_lift_hom {U Y : Type} [Group U] [Finite U] [Group Y] (f : U →* Y)
     {P : Subgroup Y} (hP : ⁅P, P⁆ = P) (hPf : P ≤ f.range) :

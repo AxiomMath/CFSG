@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FMcLy
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3CC
 public import Certificates.Certificate5160
+import Certificates.Kernel.LocalComp.McLY
 
 public section
 
@@ -53,7 +54,7 @@ theorem mcl_outer_cc
   rw [hwu, centralizerIn_conj mclP hg] at hfix
   set z : Equiv.Perm (Fin 275) := g⁻¹ * ((θ x : mclP) : Equiv.Perm (Fin 275)) * g with hz
   have hperm : ∀ k < 4, permOK 275 (mclCentTbl (k + 18)) = true := fun k hk =>
-    mclY_basic.2.2.2.2.2 k hk
+    CertificateChecks.KernelLC.McLY.basic.2.2.2.2.2 k hk
   have hgen : ∀ c ∈ [tp 275 (mclCentTbl 18), tp 275 (mclCentTbl 19), tp 275 (mclCentTbl 20),
       tp 275 (mclCentTbl 21)], z * c = c * z := by
     intro c hc

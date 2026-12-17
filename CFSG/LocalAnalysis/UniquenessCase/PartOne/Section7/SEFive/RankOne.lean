@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Defs
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsIdent
 import CFSG.LocalAnalysis.UniquenessCase.UC6K35Red2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -23,13 +24,6 @@ private lemma mem_sylow_of_mem_normalizer {K : Type*} [Group K] {p : ℕ}
     (hrn : r ∈ Subgroup.normalizer (S : Set K)) : r ∈ (S : Subgroup K) :=
   le_sylow_of_le_normalizer (R.isPGroup.to_le (Subgroup.zpowers_le.mpr hr)) S
     (Subgroup.zpowers_le.mpr hrn) (Subgroup.mem_zpowers r)
-
-private lemma mem_conj_smul_sylow_iff {K : Type*} [Group K] {p : ℕ} {x g : K}
-    {S : Sylow p K} :
-    g ∈ ((x • S : Sylow p K) : Subgroup K) ↔ x⁻¹ * g * x ∈ (S : Subgroup K) := by
-  rw [Sylow.smul_def, Sylow.pointwise_smul_def,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  rfl
 
 private lemma natCard_sylow_ne {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     (T : Sylow p K) (hcount : Nat.card (Sylow p K) = Nat.card (T : Subgroup K) + 1) :
@@ -328,7 +322,7 @@ private lemma false_of_stabilizing_sylow {X : Type*} [Group X] [Finite X] {p : �
       rw [hgT] at ha
       exact ha
     have hginv : (g : ↥K)⁻¹ * a * g ∈ (T : Subgroup ↥K) :=
-      (mem_conj_smul_sylow_iff (x := g) (g := a) (S := T)).mp ha'
+      (Monster.B.mem_sylow_smul_iff (c := g) (y := a) (S := T)).mp ha'
     refine (Subgroup.mem_map (f := (MulAut.conj (g : X)).toMonoidHom)).mpr
       ⟨(g : X)⁻¹ * (a : X) * (g : X), ?_, ?_⟩
     · exact hAXN (Subgroup.mem_map_of_mem K.subtype hginv)
@@ -630,7 +624,7 @@ private lemma inf_sylow_eq_bot_of_ne {X : Type*} [Group X] [Finite X] {p : ℕ}
   have hxT' : x ∈ (T' : Subgroup ↥K) := hx.2
   have hxT'g : x ∈ ((g • T : Sylow p ↥K) : Subgroup ↥K) := by rwa [hg]
   have hxg : g⁻¹ * x * g ∈ (T : Subgroup ↥K) :=
-    (mem_conj_smul_sylow_iff (x := g) (g := x) (S := T)).mp hxT'g
+    (Monster.B.mem_sylow_smul_iff (c := g) (y := x) (S := T)).mp hxT'g
   have hxAX : (x : X) ∈ (T : Subgroup ↥K).map K.subtype :=
     Subgroup.mem_map_of_mem K.subtype hxT
   have hxN : (x : X) ∈ N := hAXN hxAX

@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.ModelFacts.CF3A
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinStd
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinSpin
 public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -70,11 +73,11 @@ omit [Fintype ι] in
 theorem theta_sl2Inv [Finite (spinGroup Q)] {R : Subgroup (spinGroup Q)}
     (e : R ≃* SL(2, 𝔽₃)) {fr : OFrame Q} (hR : R.map (spinAction Q) = fr.La.range) :
     spinAction Q (sl2Inv e) = fr.La (-1) := by
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hcard : Nat.card R = Nat.card (R.map (spinAction Q)) := by
     rw [hR, Nat.card_congr e.toEquiv]
     exact (Nat.card_congr (MonoidHom.ofInjective fr.La_injective).toEquiv)
-  have hinj := injOn_of_natCard_map3 (spinAction Q) hcard
+  have hinj := injOn_of_natCard_map (spinAction Q) hcard
   have hmem : spinAction Q (sl2Inv e) ∈ fr.La.range :=
     hR ▸ Subgroup.mem_map_of_mem _ (sl2Inv_mem e)
   have hsq : spinAction Q (sl2Inv e) * spinAction Q (sl2Inv e) = 1 := by
@@ -91,26 +94,6 @@ end Ctx
 section Frames
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
-
-theorem La_fix_perp (fr : OFrame Q) (A : SL(2, F)) {x : V} (hx : x ∈ fr.perp) : fr.La A x = x :=
-  Frame.La_apply_of_coords_eq_zero fr A ((Frame.mem_perp_iff fr).mp hx)
-
-theorem La_swap_fix_perp (fr : OFrame Q) (B : SL(2, F)) {x : V} (hx : x ∈ fr.perp) :
-    fr.swap.La B x = x := by
-  apply Frame.La_apply_of_coords_eq_zero fr.swap B
-  rw [← Frame.mem_perp_iff, Frame.perp_swap]
-  exact hx
-
-theorem La_maps_span (fr : OFrame Q) (A : SL(2, F)) {x : V} (hx : x ∈ fr.span) :
-    fr.La A x ∈ fr.span := by
-  obtain ⟨X, rfl⟩ := hx
-  rw [Frame.La_apply_incl]
-  exact ⟨_, rfl⟩
-
-theorem La_swap_maps_span (fr : OFrame Q) (B : SL(2, F)) {x : V} (hx : x ∈ fr.span) :
-    fr.swap.La B x ∈ fr.span := by
-  rw [← Frame.span_eq_swap_span] at hx ⊢
-  exact La_maps_span fr.swap B hx
 
 end Frames
 
@@ -129,10 +112,10 @@ theorem twin_generation_orth_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     {A : Subgroup X} (hA : IsElemAbelian2 A 2) (hAle : A ≤ R₁.map ψ ⊔ R₂.map ψ) (hzA : z ∈ A) :
     ψ.range ≤ ⨆ a ∈ A, ⨆ (_ : a ≠ 1), Subgroup.centralizer ({a} : Set X) ⊓ ψ.range := by
   classical
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hkerC : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
-  obtain ⟨u₁, -⟩ := uniqueInvolution_map3 ψ e₁ h24₁
+  obtain ⟨u₁, -⟩ := Uniform.uniqueInvolution_map ψ e₁ h24₁
   have hψz₁ : ψ (sl2Inv e₁) = z := u₁.eq hz₁
   obtain ⟨fr₁, hfr₁⟩ := c.hframe R₁ hR₁
   obtain ⟨fr₂, hfr₂⟩ := c.hframe R₂ hR₂
@@ -162,10 +145,10 @@ theorem twin_generation_orth_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     rw [map_mul, ← hA₀, ← hB₀]
     rfl
   have hgfix : ∀ x ∈ fr₁.perp, spinAction Q (r₁ * r₂) x = x := fun x hx => by
-    rw [hg_apply, La_swap_fix_perp fr₁ B₀ hx, La_fix_perp fr₁ A₀ hx]
+    rw [hg_apply, Q3.TL4.O264.swap_La_of_mem_perp fr₁ B₀ hx, T7O.La_fix_perp fr₁ A₀ hx]
   have hgW : ∀ x ∈ fr₁.span, spinAction Q (r₁ * r₂) x ∈ fr₁.span := fun x hx => by
     rw [hg_apply]
-    exact La_maps_span fr₁ A₀ (La_swap_maps_span fr₁ B₀ hx)
+    exact T7O.La_mem_span fr₁ A₀ (T7O.swap_La_mem_span fr₁ B₀ hx)
   have hperpdim : 3 ≤ Module.finrank 𝔽₃ fr₁.perp := by
     have h4 := finrank_perp_add_four fr₁
     have h7 := c.hdim
@@ -196,7 +179,7 @@ theorem twin_generation_orth_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
   have hgO := elementaryGroup_le_orthogonalGroup Q hgE
   have hg'O := elementaryGroup_le_orthogonalGroup Q hg'E
   have hg'A : ∀ x ∈ fr₁.perp, spinAction Q (sl2Inv e₁ * (r₁ * r₂)) x = x := fun x hx => by
-    rw [map_mul, hθz₁, mul_apply_eq_comp, hgfix x hx, La_fix_perp fr₁ (-1) hx]
+    rw [map_mul, hθz₁, mul_apply_eq_comp, hgfix x hx, T7O.La_fix_perp fr₁ (-1) hx]
   have hg' : ∀ x ∈ fr₁.span, spinAction Q (r₁ * r₂) x = -x →
       spinAction Q (sl2Inv e₁ * (r₁ * r₂)) x = x := fun x hx hgx => by
     rw [map_mul, hθz₁, mul_apply_eq_comp, hgx, map_neg, La_neg_one_of_mem_span fr₁ hx,
@@ -234,13 +217,13 @@ theorem twin_generation_orth [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     {A : Subgroup X} (hA : IsElemAbelian2 A 2) (hAle : A ≤ R₁.map ψ ⊔ R₂.map ψ) (hzA : z ∈ A) :
     ψ.range ≤ ⨆ a ∈ A, ⨆ (_ : a ≠ 1), Subgroup.centralizer ({a} : Set X) ⊓ ψ.range := by
   classical
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hkerC : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   obtain ⟨e₁⟩ := c.hsl2 R₁ hR₁
   obtain ⟨e₂⟩ := c.hsl2 R₂ hR₂
-  obtain ⟨u₁, -⟩ := uniqueInvolution_map3 ψ e₁ h24₁
-  obtain ⟨u₂, -⟩ := uniqueInvolution_map3 ψ e₂ h24₂
+  obtain ⟨u₁, -⟩ := Uniform.uniqueInvolution_map ψ e₁ h24₁
+  obtain ⟨u₂, -⟩ := Uniform.uniqueInvolution_map ψ e₂ h24₂
   have hψz₁ : ψ (sl2Inv e₁) = z := u₁.eq hz₁
   have hψz₂ : ψ (sl2Inv e₂) = z := u₂.eq hz₂
   obtain ⟨fr₁, hfr₁⟩ := c.hframe R₁ hR₁

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DExt
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma513
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -95,15 +96,15 @@ theorem mem_A_aux (iL3 : InputL3U3Facts) {B : Subgroup G} {b : G} {L A : Subgrou
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
-    exact (ea_comm hx.Bel (hx.AB ha) hf.1).symm
+    exact (LocalAnalysis.RankThreeUC.S15.tiPair_comm hx.Bel (hx.AB ha) hf.1).symm
   have hgAF : g ∈ A ⊔ (B ⊓ L) := by rw [hx.BAF]; exact hgB
-  obtain ⟨a', ha', f, hf, rfl⟩ := exists_mul_of_mem_sup hcentF hgAF
+  obtain ⟨a', ha', f, hf, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcentF hgAF
   have hfK : f ∈ K := hFK hf
   have hfN : f ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hfK
   have ha'N : a' ∈ Subgroup.normalizer (K : Set G) := hBK (hx.AB ha')
   have hgN : a' * f ∈ Subgroup.normalizer (K : Set G) := Subgroup.mul_mem _ ha'N hfN
   have htriv : barAut 3 K ⟨a' * f, hgN⟩ = 1 :=
-    (Lemma513Ns.mem_centralizerQuot_iff_barAut' 3 ⟨a' * f, hgN⟩).1
+    (LocalBalance.mem_centralizerQuot_iff_barAut 3 ⟨a' * f, hgN⟩).1
       ⟨hgN, normalizer_core 3 hgN, hg⟩
   have hmul : barAut 3 K ⟨a' * f, hgN⟩ = barAut 3 K ⟨a', ha'N⟩ * barAut 3 K ⟨f, hfN⟩ := by
     rw [← map_mul]; rfl
@@ -120,7 +121,7 @@ theorem mem_A_aux (iL3 : InputL3U3Facts) {B : Subgroup G} {b : G} {L A : Subgrou
   have hfeq : barAut 3 K ⟨f, hfN⟩ = 1 := by
     rw [hα1] at hinv
     exact inv_eq_one.1 hinv.symm
-  have hf_cq := (Lemma513Ns.mem_centralizerQuot_iff_barAut' 3 ⟨f, hfN⟩).2 hfeq
+  have hf_cq := (LocalBalance.mem_centralizerQuot_iff_barAut 3 ⟨f, hfN⟩).2 hfeq
   have hfO := barOf_centreless iL3 hK ht hfK hf_cq.2.2
   have hFp : IsPGroup 3 ↥(B ⊓ L) := (isPGroup_of_isElemAbelian hx.Bel).to_inf_left
   have hf1 : f ∈ (B ⊓ L) ⊓ GLAPPrimeCoreOf 3 K := ⟨hf, hfO⟩

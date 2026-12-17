@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.RootMatrix
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -120,35 +121,13 @@ theorem toMatrix_reflection {R V : Type} [CommRing R] [AddCommGroup V] [Module R
   rw [LinearMap.toMatrix_apply]
   change f.repr (f j - ψ (f j) • w) i =
     (1 - Matrix.vecMulVec (fun i => f.repr w i) (fun i => ψ (f i))) i j
-  simp only [map_sub, map_smul, smul_eq_mul, Finsupp.sub_apply, Finsupp.smul_apply,
+  simp only [map_sub, map_smul, smul_eq_mul, sub_apply, smul_apply,
     Module.Basis.repr_self, Finsupp.single_apply, Matrix.sub_apply, Matrix.vecMulVec_apply,
     Matrix.one_apply]
   by_cases h : i = j
   · subst h; ring
-  · rw [ite_eq_right h, ite_eq_right (fun hji => h hji.symm)]
+  · rw [ite_eq_right h]
     ring
-
-private lemma repr_sum_smul {m : ℕ} (f : Module.Basis (Fin m) (ZMod p) U)
-    (ρ : Fin m → ZMod p) (i : Fin m) : f.repr (∑ j, ρ j • f j) i = ρ i := by
-  have h1 : f.repr (∑ j, ρ j • f j) = ∑ j, Finsupp.single j (ρ j) := by
-    simp [map_sum, map_smul, Module.Basis.repr_self, Finsupp.smul_single]
-  rw [h1, Finsupp.finsetSum_apply]
-  simp only [Finsupp.single_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hij
-    rw [ite_eq_right hij]
-  · intro hi; simp at hi
-
-private lemma sum_smul_coord_apply {m : ℕ} (f : Module.Basis (Fin m) (ZMod p) U)
-    (κ : Fin m → ZMod p) (i : Fin m) : (∑ j, κ j • f.coord j) (f i) = κ i := by
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
-    Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hij
-    rw [ite_eq_right (fun h : i = j => hij h.symm), mul_zero]
-  · intro hi; simp at hi
 
 private lemma dual_apply_sum_smul {m : ℕ} (f : Module.Basis (Fin m) (ZMod p) U)
     (ψ : Module.Dual (ZMod p) U) (ρ : Fin m → ZMod p) :
@@ -327,3 +306,60 @@ theorem not_etaOK_four_of_mul_eq_three_halves (hp3 : 3 < p) {s t : ZMod p}
 end CFSG.StandardType.ZS
 
 end
+
+namespace CFSG.StandardType.ZS.FFourCoord
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem eq_reflection_of_toMatrix {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
+    {t : U ≃ₗ[ZMod p] U} {v w : Fin n → ZMod p}
+    (ht : LinearMap.toMatrix f f t.toLinearMap = 1 - Matrix.vecMulVec v w)
+    (hwv : ∑ i, w i * v i = 2) :
+    ∃ h : (∑ i, w i • f.coord i) (∑ i, v i • f i) = 2, t = Module.reflection h := by
+  have hrepr : (fun i => f.repr (∑ j, v j • f j) i) = v := by
+    funext i
+    rw [show f.repr (∑ j, v j • f j) = ∑ j, v j • Finsupp.single j (1 : ZMod p) by
+      rw [map_sum]; simp [Module.Basis.repr_self]]
+    rw [sum_apply]
+    rw [Finset.sum_eq_single i]
+    · rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+    · intro j _ hji
+      rw [smul_apply, Finsupp.single_eq_of_ne (Ne.symm hji), smul_zero]
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  have hcoord : (fun i => (∑ j, w j • f.coord j) (f i)) = w := by
+    funext i
+    rw [LinearMap.sum_apply]
+    simp only [LinearMap.smul_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
+      smul_eq_mul]
+    rw [Finset.sum_eq_single i]
+    · rw [Finsupp.single_eq_same, mul_one]
+    · intro j _ hji
+      rw [Finsupp.single_eq_of_ne hji, mul_zero]
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  have hφa_eq : (∑ i, w i • f.coord i) (∑ i, v i • f i) = ∑ i, w i * v i := by
+    rw [LinearMap.sum_apply]
+    simp only [LinearMap.smul_apply, Module.Basis.coord_apply, smul_eq_mul]
+    exact Finset.sum_congr rfl (fun i _ => by rw [congrFun hrepr i])
+  have hφa : (∑ i, w i • f.coord i) (∑ i, v i • f i) = 2 := by rw [hφa_eq, hwv]
+  refine ⟨hφa, ?_⟩
+  apply LinearEquiv.toLinearMap_injective
+  apply (LinearMap.toMatrixAlgEquiv f).injective
+  show LinearMap.toMatrix f f (t : U →ₗ[ZMod p] U) =
+    LinearMap.toMatrix f f (Module.reflection hφa : U →ₗ[ZMod p] U)
+  rw [ht, toMatrix_reflection f hφa]
+  congr 1
+  rw [hrepr, hcoord]
+
+end CFSG.StandardType.ZS.FFourCoord
+
+namespace CFSG.StandardType.ZS.FFourCoord
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem isRefl_of_toMatrix (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
+    {t : U ≃ₗ[ZMod p] U} {v w : Fin n → ZMod p}
+    (ht : LinearMap.toMatrix f f t.toLinearMap = 1 - Matrix.vecMulVec v w)
+    (hwv : ∑ i, w i * v i = 2) : IsRefl p t := by
+  have : Module.Finite (ZMod p) U := Module.Finite.of_basis f
+  obtain ⟨h, rfl⟩ := eq_reflection_of_toMatrix f ht hwv
+  exact (isRefl_iff hp _).mpr ⟨_, _, h, rfl⟩
+
+end CFSG.StandardType.ZS.FFourCoord

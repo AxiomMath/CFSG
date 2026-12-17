@@ -8,13 +8,13 @@ public import CFSG.RankThree.Native.HSMcLFiveData
 public import CFSG.RankThree.Native.HSMcLSmallData
 public import CFSG.RankThree.PartOne.KS.RuFiveData
 public import CFSG.Sporadic.Schreier.RuDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 
-open CFSG.HardMathSupport.Dickson.I271 (hsFive_noSig ruFive_noSig autModel_center_eq_bot
-  conj_injective_of_center_bot_sg)
+open CFSG.HardMathSupport.Dickson.I271 (hsFive_noSig ruFive_noSig autModel_center_eq_bot)
 open CFSG.LocalAnalysis.RankThreeTheoremC (exists_isElemAbelian_card_sq_of_card_cube)
 
 open CFSG.RankThree.Native in
@@ -35,7 +35,7 @@ theorem signalizerThreeAt_hs :
       exact Subtype.ext (by simpa using congrArg Subtype.val h)
   refine signalizerThreeAt_of_model_noSig Nat.prime_five (by norm_num)
     ⟨hs100Equiv.symm.trans b⟩ hE₀.isPGroup (hsFive_noSig _ (hE₀.map _) ?_)
-  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot_sg hZ), hE₀2]
+  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ), hE₀2]
 
 open CFSG.RankThree.PartOne CFSG.Sporadic.RuSchreier in
 theorem signalizerThreeAt_ru :
@@ -54,6 +54,6 @@ theorem signalizerThreeAt_ru :
       exact Subtype.ext (by simpa using congrArg Subtype.val h)
   refine signalizerThreeAt_of_model_noSig Nat.prime_five (by norm_num)
     ⟨ruEquivP.symm.trans b⟩ hE₀.isPGroup (ruFive_noSig _ (hE₀.map _) ?_)
-  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot_sg hZ), hE₀2]
+  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ), hE₀2]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen

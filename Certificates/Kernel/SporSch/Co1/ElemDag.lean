@@ -51,11 +51,6 @@ theorem dag_eq : elemDag = ((List.range E.N).map fun i => unpack 24 24 (E.M i),
   rw [yR_eq, tR_eq, zR_eq, arr b0, arr b1]
   rfl
 
-theorem nget_eq : ∀ (l : List Nat) (i : Nat), nget l i = l.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => nget_eq l i
-
 theorem idx_lt (i : Nat) : Data.elemIdx.getD i 0 < E.N := by
   have hN : 56 < E.N := Nat.blt_eq.mp kN
   have : Data.elemIdx.getD i 0 ≤ 56 := by
@@ -65,7 +60,7 @@ theorem idx_lt (i : Nat) : Data.elemIdx.getD i 0 < E.N := by
 theorem aRows_eq : aRows = fun i => unpack 24 24 (AF i) := by
   funext i
   unfold aRows AF
-  rw [dag_eq, nget_eq, List.getD_eq_getElem?_getD, List.getElem?_map,
+  rw [dag_eq, CFSG.KS.PK.nget_eq, List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getElem?_range (idx_lt i)]
   rfl
 

@@ -15,11 +15,6 @@ universe u
 variable {α : RankTwoAmalgam.{u}} {Y : Type} [Group Y] (c : α.Completion Y)
   (hc : c.IsFaithful)
 
-theorem Θ_vtype (v : α.Γhat) : CosetGeom.vtype (c.Θ hc v) = CosetGeom.vtype v := by
-  cases v <;> rfl
-
-theorem hat_connected : α.graphHat.Connected := CosetGeom.connected rfl
-
 theorem endpoint_eq (F : Facts46 c 4) {n m : ℕ} (hn : n < 4) (hm : m < 4)
     {P : GPath α.graphHat n} {Q : GPath α.graphHat m}
     (hP : P ∈ GPath.nbPaths α.graphHat lhat n) (hQ : Q ∈ GPath.nbPaths α.graphHat lhat m)
@@ -181,13 +176,6 @@ theorem xi2_mem_Ball (a : α.G2) {q : QH α} (hq : q ∈ Ball α) : α.xi2 a •
 section Cov2
 
 variable {Y : Type} [Group Y] (c : α.Completion Y) (hc : c.IsFaithful)
-
-theorem dist_Θ_le (u v : α.Γhat) : c.graph.dist (c.Θ hc u) (c.Θ hc v) ≤ α.graphHat.dist u v := by
-  obtain ⟨w, hw⟩ := hat_connected.exists_walk_length_eq_dist u v
-  let φ : α.graphHat →g c.graph := ⟨c.Θ hc, fun {a b} h => (c.graphCovering hc).adj a b h⟩
-  have := SimpleGraph.dist_le (w.map φ)
-  rw [SimpleGraph.Walk.length_map, hw] at this
-  exact this
 
 theorem Near_Θp {q : QH α} (hq : q ∈ NearH α) : Near c (Θp c hc q) := by
   have h := dist_Θ_le c hc xhat (Sum.inl q)

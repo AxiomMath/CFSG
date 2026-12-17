@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationLocal
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationModel
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationFacts
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem forall_mem_Qh {P : Wc → Prop}
   exact h a ha c hc e
 
 theorem card_Qh : Nat.card Qh = 32 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem Qh_commutator : ∀ x ∈ Qh, ∀ y ∈ Qh,

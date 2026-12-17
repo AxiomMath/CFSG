@@ -80,6 +80,6 @@ theorem inner_J_eq_top
   have h3 : twoM1 = M.map (MulAut.conj twoG).toMonoidHom := rfl
   have h := aut_inner_of_two_centralizers a twoR twoG M twoM1 hInv (orderOf_a hC)
     (centralizer_a_eq_M hC hS) h1 twoR_mem_M h2 h3 hZ (sup_twoM1_eq_top hC hS)
-  exact inner_eq_top_of_allInner h
+  exact FischerOddCore.inner_eq_top_of h
 
 end CFSG.Sporadic.ThSchreier

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotOuterFusionModel
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPosition
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,8 +18,8 @@ theorem outerFusionTwoCentral {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hK : Nat.card K = 2 ^ f) (e : L ≃* adjointGroup .F4 K) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     OuterFusionTwoCentral L t := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   have hf1 : 1 ≤ f := by omega
   have hq : 4 ≤ Nat.card K := by

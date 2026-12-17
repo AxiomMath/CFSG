@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec159Aut
 public import CFSG.RankThree.PartOne.S12.Sec15FA
 import CFSG.RankThree.PartOne.S12.Sec12FusChoice
 public import CFSG.RankThree.PartOne.S12.Sec159Tools
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -46,7 +47,7 @@ variable {p : ℕ} {A c : _} {L E : Subgroup G}
 omit [Finite G] in
 theorem card_reflectionGroup_dvd {A : Subgroup G} {I : Subgroup G} (hEA : E = A)
     (hout : Outcome152 p E A I) : Nat.card ↥(reflectionGroup p E) ∣ 48 := by
-  have h4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := Sec159Aut.card_perm_four
+  have h4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := card_perm_four
   have h48 : Nat.card (Multiplicative (ZMod 2) × Equiv.Perm (Fin 4)) = 48 := by
     rw [Nat.card_prod, h4]
     have : Nat.card (Multiplicative (ZMod 2)) = 2 := by

@@ -14,9 +14,6 @@ theorem f4Desc_dualRoot_single : ∀ j : Fin Tag.F4.rank,
     ReeTag.F4.dualRoot (Pi.single j 1 : Fin Tag.F4.rank → ℤ) = Pi.single (ReeTag.F4.perm j) 1 := by
   decide +kernel
 
-theorem f4Desc_perm_perm : ∀ j : Fin ReeTag.F4.tag.rank, ReeTag.F4.perm (ReeTag.F4.perm j) = j := by
-  decide +kernel
-
 theorem f4Desc_perm_mem_long : ∀ j : Fin ReeTag.F4.tag.rank, j ∉ classKillLongSimple ReeTag.F4.tag →
     ReeTag.F4.perm j ∈ classKillLongSimple ReeTag.F4.tag := by
   decide +kernel
@@ -47,7 +44,7 @@ theorem f4Desc_dualRoot_mem
     have hinv := (CFSG.LieType.Ree.ReeTag.rootDualityCheck_spec (t := ReeTag.F4) hαr).2.2.2.1
     rw [Set.mem_singleton_iff, ← hinv, h']
     exact (f4Desc_dualRoot_single _).trans
-      (congrArg (fun j => (Pi.single j 1 : Fin Tag.F4.rank → ℤ)) (f4Desc_perm_perm i))
+      (congrArg (fun j => (Pi.single j 1 : Fin Tag.F4.rank → ℤ)) (F4NativeNormalForm.f4_perm_perm i))
 
 @[expose] def f4DescCandidates : List (List ℕ) :=
   [[47], [47, 32], [47, 32, 30], [47, 32, 30, 27], [44, 35, 30], [44, 35, 30, 27], [44, 40],
@@ -75,10 +72,6 @@ theorem F4DescGood.of_conj {g x : ModGL .F4 K} (hg : g ∈ adjointGroup .F4 K)
     Subtype.ext rfl
   rw [MulAut.mul_apply, e]
   exact he
-
-theorem f4Desc_rootSpan_le_adjointGroup (S : Set (Fin Tag.F4.rank → ℤ)) :
-    rootSpan .F4 K S ≤ adjointGroup .F4 K :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
 
 end Good
 
@@ -207,7 +200,7 @@ theorem f4DescGood_of_level [CharP K 2] (J : List (Fin Tag.F4.rank)) (F : List �
   have h2' : (pinnedX .F4 K (Pi.single i 1) c * u) ^ 2 = 1 := by
     rw [← he, conj_pow, h2, mul_one, mul_inv_cancel]
   refine F4DescGood.of_conj (cascadeConjGroup_le_adjointGroup _ hPg)
-    (mul_mem (f4DescProd_mem_adjointGroup F) (f4Desc_rootSpan_le_adjointGroup _ hℓ)) ?_
+    (mul_mem (f4DescProd_mem_adjointGroup F) (F4Pilot.rootSpan_le_adjointGroup_F4 _ hℓ)) ?_
   have e : (ω.map fun j => weylElt .F4 K j 1).prod * (f4DescProd K F * ℓ) *
       ((ω.map fun j => weylElt .F4 K j 1).prod)⁻¹ =
         f4DescProd K F * (pinnedX .F4 K (Pi.single i 1) c * u) := by
@@ -230,7 +223,7 @@ theorem f4DescGood_of_long [Finite K] [CharP K 2] (J : List (Fin Tag.F4.rank)) (
   obtain rfl := f4DescDomCheck_sound hdom hγ hdomγ hlen
   rw [hJ'] at hz
   refine F4DescGood.of_conj hg (mul_mem (f4DescProd_mem_adjointGroup F)
-    (mul_mem (pinnedX_mem_adjointGroup _ _) (f4Desc_rootSpan_le_adjointGroup _ hu))) ?_
+    (mul_mem (pinnedX_mem_adjointGroup _ _) (F4Pilot.rootSpan_le_adjointGroup_F4 _ hu))) ?_
   rw [he]
   have h := hcont z hz hz2
   rw [f4DescProd_append, f4DescProd_singleton] at h
@@ -249,7 +242,7 @@ theorem f4DescGood_of_short [Finite K] [CharP K 2] (J J₂ : List (Fin Tag.F4.ra
     (hu : u ∈ rootSpan .F4 K (parabolicPosRoots .F4 {j | j ∈ J} \ {Pi.single i 1}))
     (h2 : (pinnedX .F4 K (Pi.single i 1) c * u) ^ 2 = 1) :
     F4DescGood K (f4DescProd K F * (pinnedX .F4 K (Pi.single i 1) c * u)) := by
-  have huC : u ∈ adjointGroup .F4 K := f4Desc_rootSpan_le_adjointGroup _ hu
+  have huC : u ∈ adjointGroup .F4 K := F4Pilot.rootSpan_le_adjointGroup_F4 _ hu
   have hxC : f4DescProd K F * (pinnedX .F4 K (Pi.single i 1) c * u) ∈ adjointGroup .F4 K :=
     mul_mem (f4DescProd_mem_adjointGroup F) (mul_mem (pinnedX_mem_adjointGroup _ _) huC)
   refine F4DescGood.of_phi hxC ?_
@@ -299,7 +292,7 @@ theorem f4DescGood_of_torus [Finite K] [CharP K 2] {F : List ℕ} {p : ℕ} (hp 
     rw [hc]
     group
   refine F4DescGood.of_conj htC (mul_mem (mul_mem (f4DescProd_mem_adjointGroup F)
-    (pinnedX_mem_adjointGroup _ _)) (f4Desc_rootSpan_le_adjointGroup _ hw)) ?_
+    (pinnedX_mem_adjointGroup _ _)) (F4Pilot.rootSpan_le_adjointGroup_F4 _ hw)) ?_
   have e : t * (f4DescProd K F * f4x K p a * w) * t⁻¹ = f4DescProd K (F ++ [p]) * w := by
     rw [f4DescProd_append, f4DescProd_singleton]
     calc t * (f4DescProd K F * f4x K p a * w) * t⁻¹

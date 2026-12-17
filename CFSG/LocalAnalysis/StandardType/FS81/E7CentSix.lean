@@ -35,7 +35,7 @@ private lemma exists_normalizer_lt_of_isPGroup {X : Type*} [Group X] [Finite X] 
     exact hH ((normalizerCondition_iff_only_full_group_self_normalizing.mp hnc H heq))
   have hlt : H < Subgroup.normalizer (H : Set X) :=
     lt_of_le_of_ne Subgroup.le_normalizer hNne.symm
-  exact _root_.IsConcreteLE.exists_of_lt hlt
+  exact _root_.exists_mem_notMem_of_lt hlt
 
 private lemma six_normalizers {G : Type} [Group G] {M P : Subgroup G} {k : G}
     (hPM : P ≤ Subgroup.normalizer (M : Set G)) (hPk : ∀ p ∈ P, p * k = k * p) :

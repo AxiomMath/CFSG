@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.L32AC47g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC30b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -35,11 +40,11 @@ theorem l1_le_oTwoZIn_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H)
   set Z := (Subgroup.center ↥Kb).map Kb.subtype with hZ
   have hZc : Nat.card Z = 3 := by
     rw [hZ, Subgroup.card_map_of_injective Kb.subtype_injective, ← h3]
-    exact (card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)).symm
+    exact (card_center_congr ((cStarEquiv K).trans e)).symm
 
-  have hKbs : Kb.IsSubnormal := A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+  have hKbs : Kb.IsSubnormal := IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hZn : (Z.subgroupOf Kb).Normal := by
-    rw [hZ, map_subtype_subgroupOf']
+    rw [hZ, map_subtype_subgroupOf_eq]
     infer_instance
   have hZs : Z.IsSubnormal :=
     Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le _) hKbs hZn
@@ -50,7 +55,7 @@ theorem l1_le_oTwoZIn_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H)
       rw [hle, Subgroup.card_bot] at hZc
       omega
     · rw [h1] at hle
-      have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ odd_card_oddCore
+      have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
       have hd := card_modO2Image_dvd_three hL1H hL3 hoddL
       refine Subgroup.eq_of_le_of_card_ge hle ?_
       rw [hZc]
@@ -99,7 +104,7 @@ theorem l1_le_oTwoZIn_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H)
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hmk
     exact hmk
 
-  refine mem_oTwoZIn_iff_commutator.mpr ⟨hxK, fun w hw => ?_⟩
+  refine SmithC27.mem_oTwoZIn_iff.mpr ⟨hxK, fun w hw => ?_⟩
   have hwH : w ∈ H := hKH hw
   have hcomm : (QuotientGroup.mk (⟨x, hxH⟩ : ↥H) : ↥H ⧸ N) *
       QuotientGroup.mk (⟨w, hwH⟩ : ↥H) = QuotientGroup.mk (⟨w, hwH⟩ : ↥H) *
@@ -115,7 +120,7 @@ theorem l1_le_oTwoZIn_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H)
       QuotientGroup.mk_mul, hcomm, QuotientGroup.mk_inv, QuotientGroup.mk_inv]
     group
   refine pCoreOf_inf_le_of_le hKH ⟨?_, ?_⟩
-  · rw [hN, A3.pCore_eq_openCore] at hN'
+  · rw [hN, Open.pCore_eq_pCore] at hN'
     exact ⟨_, hN', rfl⟩
   · exact K.mul_mem (K.mul_mem (K.mul_mem hxK hw) (K.inv_mem hxK)) (K.inv_mem hw)
 
@@ -128,12 +133,12 @@ theorem lemma14_7_47_hat6_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) 
   have hKn := le_normalizer_of_setting h37 h38 S hK hTK
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   obtain ⟨-, -, -, hF⟩ := h30 G T L V H S K hK
-  rw [conjClosure_T_eq_self hTK, ← hH] at hF
+  rw [L1295B.conjClosure_eq hTK, ← hH] at hF
   have hSQ := sqtkGroup_of_setting S
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF
-  have hnf := hHat G T V L (fsuV1 T V) V H K hF hSQ (conjClosure_T_eq_self hTK)
+  have hnf := hHat G T V L (fsuV1 T V) V H K hF hSQ (L1295B.conjClosure_eq hTK)
     (IsHat.of_mulEquiv ((cStarEquiv K).trans eA) hhat)
   have hL1Z := l1_le_oTwoZIn_F4 h28 S (relIndex_l1_F4 h1222 h1332 h1334 S.hyp) hK hKn hhat.2.1
 

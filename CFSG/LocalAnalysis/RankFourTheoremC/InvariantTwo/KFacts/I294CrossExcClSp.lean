@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcClGen
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcE
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem crossAtPrime_C_of_lt {r : ℕ} {q : TauCeti.PrimePower}
   have hdp' : q.p ≠ p := by simpa using hdp
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => crossExcCl_sylow_statedSp hp (by omega) hpK hrp R) P
 
@@ -65,7 +66,7 @@ theorem crossAtPrime_B2 {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.B 2
   have hdp' : q.p ≠ p := by simpa using hdp
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => crossExcCl_sylow_statedSp hp (by omega) hpK (by omega) R) P
 
@@ -79,7 +80,7 @@ theorem crossAtPrime_B_even_of_lt {r : ℕ} {q : TauCeti.PrimePower}
   have hdp' : q.p ≠ p := by simpa using hdp
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => crossExcCl_sylow_statedSp hp (by omega) hpK hrp R) P
 

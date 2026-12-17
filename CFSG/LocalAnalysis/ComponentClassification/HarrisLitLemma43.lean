@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitDihedralSwap
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFacts411
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -48,7 +50,7 @@ theorem commutator_mem_tD [Finite X] (hσ : Setup42 h hS w z) {a b : X} (ha : a 
                 zpowers (h.rho ⟨w, hS.le hσ.lift.mem⟩)⁆ := by rw [← hne]
           _ = _ := hdata.derived
       rw [h1]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     · exact (hdata.derived_cyclic_of_ne hne).2.1
   have hmem : h.rho ⟨a * b * a⁻¹ * b⁻¹, hS.le hc⟩ ∈
       (S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓ innAut (Bar L) := by
@@ -69,7 +71,7 @@ theorem commutator_mem_tD [Finite X] (hσ : Setup42 h hS w z) {a b : X} (ha : a 
   have h2 := h.mem_zpowers_of_rho_eq_one hS (S.mul_mem hc (S.inv_mem hdD'.1)) h1
   have : a * b * a⁻¹ * b⁻¹ = (a * b * a⁻¹ * b⁻¹ * d⁻¹) * d := by group
   rw [this]
-  exact mul_mem (mem_sup_left h2) (mem_sup_right hdD')
+  exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right hdD')
 
 theorem mem_S1_iff [Finite X] (hσ : Setup42 h hS w z) {x : X} :
     x ∈ S1 t L S ↔ x ∈ S ∧ x ^ 2 ∈ zpowers t ⊔ (S ⊓ L) := by
@@ -99,14 +101,14 @@ theorem S1_le [Finite X] (_hσ : Setup42 h hS w z) : S1 t L S ≤ S := by
 
 theorem T1_le_S1 [Finite X] (hσ : Setup42 h hS w z) :
     zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) ≤ S1 t L S := by
-  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_left (mem_zpowers t)
+  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_left (mem_zpowers t)
   have ht2 : t ^ 2 = 1 := by rw [← h.config.orderOf_eq, pow_orderOf_eq_one]
   refine sup_le (sup_le ?_ ?_) ?_
   · rw [zpowers_le, hσ.mem_S1_iff]
     exact ⟨h.t_mem hS, by rw [ht2]; exact one_mem _⟩
   · intro d hd
     rw [hσ.mem_S1_iff]
-    exact ⟨hd.1, mem_sup_right (pow_mem hd 2)⟩
+    exact ⟨hd.1, Subgroup.mem_sup_right (pow_mem hd 2)⟩
   · rw [zpowers_le, hσ.mem_S1_iff]
     exact ⟨hσ.u_mem, by rw [hσ.lift.sq_u]; exact one_mem _⟩
 
@@ -114,7 +116,7 @@ theorem S1_inf_T [Finite X] (hσ : Setup42 h hS w z) :
     S1 t L S ⊓ (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w) =
       zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) := by
   refine le_antisymm (fun x hx => ?_) (le_inf hσ.T1_le_S1 (sup_le le_sup_left
-    (zpowers_le.mpr (mem_sup_right (pow_mem (mem_zpowers w) _)))))
+    (zpowers_le.mpr (Subgroup.mem_sup_right (pow_mem (mem_zpowers w) _)))))
   obtain ⟨hx1, hxT⟩ := hx
   have hx2 := ((hσ.mem_S1_iff).mp hx1).2
   have hx' : x ∈ ((zpowers t ⊔ (S ⊓ L) : Subgroup X) : Set X) * (zpowers w : Set X) := by
@@ -139,12 +141,12 @@ theorem S1_inf_T [Finite X] (hσ : Setup42 h hS w z) :
   have hwj : w ^ j = (w ^ (orderOf w / 2)) ^ c := by
     rw [hc, zpow_mul, zpow_natCast]
   rw [hwj]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right (zpow_mem (mem_zpowers _) c))
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) c))
 
 theorem relIndex_T1_S1_le [Finite X] (hσ : Setup42 h hS w z) :
     (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2))).relIndex (S1 t L S) ≤ 2 := by
   rw [← hσ.S1_inf_T, Subgroup.inf_relIndex_left]
-  refine (Subgroup.relIndex_le_of_le_right hσ.S1_le (relIndex_ne_zero_of_finite _ _)).trans ?_
+  refine (Subgroup.relIndex_le_of_le_right hσ.S1_le (relIndex_ne_zero_of_finite' _ _)).trans ?_
   have hle := (h.lemma41_of_lift hS hσ.lift hσ.gen3).2.2.2.2.1
   have h1 := Subgroup.relIndex_mul_card (H := zpowers t ⊔ (S ⊓ L) ⊔ zpowers w) (K := S)
   rw [inf_of_le_left hσ.T_le] at h1
@@ -169,8 +171,8 @@ theorem card_X [Finite X] (hσ : Setup42 h hS w z) :
   have hz2 : z ^ 2 = 1 := hσ.sq_eq_one_of_mem_X hzX
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (by rw [← sq, hz2])
   have huD := hσ.u_not_mem_tD
-  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_left (mem_zpowers t)
-  have hzD : z ∈ zpowers t ⊔ (S ⊓ L) := mem_sup_right hσ.z_mem
+  have htD : t ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_left (mem_zpowers t)
+  have hzD : z ∈ zpowers t ⊔ (S ⊓ L) := Subgroup.mem_sup_right hσ.z_mem
   have hsub : ({1, t, z, t * z, w ^ (orderOf w / 2)} : Set X) ⊆
       ((closure {t, w ^ (orderOf w / 2), z} : Subgroup X) : Set X) := by
     intro x hx
@@ -224,8 +226,8 @@ theorem mem_T1' [Finite X] (hσ : Setup42 h hS w z) {x : X}
       x = a * d * b := by
   obtain ⟨i, d, hd, j, rfl⟩ := hσ.mem_T1 hx
   exact ⟨t ^ i, (w ^ (orderOf w / 2)) ^ j, d, hd,
-    eq_one_or_eq_of_mem_zpowers h.config.orderOf_eq (zpow_mem (mem_zpowers t) i),
-    eq_one_or_eq_of_mem_zpowers hσ.orderOf_u (zpow_mem (mem_zpowers _) j), rfl⟩
+    eq_one_or_eq_of_mem_zpowers_two h.config.orderOf_eq (zpow_mem (mem_zpowers t) i),
+    eq_one_or_eq_of_mem_zpowers_two hσ.orderOf_u (zpow_mem (mem_zpowers _) j), rfl⟩
 
 theorem comm_tu [Finite X] (hσ : Setup42 h hS w z) :
     (∀ d ∈ S ⊓ L, d * t = t * d) ∧
@@ -281,7 +283,7 @@ theorem centralizer_D_of_involution [Finite X] (hσ : Setup42 h hS w z) {τ : X}
         DihedralGroup.r_zero, map_one, Subgroup.coe_one]
     have hyz : ((e.symm (DihedralGroup.sr i) : ↥(S ⊓ L)) : X) ∉ zpowers z := by
       intro h'
-      rcases eq_one_or_eq_of_mem_zpowers hσ.z_order h' with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order h' with h1 | h1
       · have : e.symm (DihedralGroup.sr i) = 1 := Subtype.ext h1
         rw [MulEquiv.map_eq_one_iff, DihedralGroup.one_def] at this
         cases this
@@ -389,7 +391,7 @@ theorem lemma43c [Finite X] (hσ : Setup42 h hS w z) {τ : X} (hτS1 : τ ∈ S1
     have hle := hσ.relIndex_T1_S1_le
     have hne1 : (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2))).relIndex (S1 t L S) ≠ 1 :=
       fun h' => hτT1 (Subgroup.relIndex_eq_one.mp h' hτS1)
-    have hne0 := relIndex_ne_zero_of_finite
+    have hne0 := relIndex_ne_zero_of_finite'
       (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2))) (S1 t L S)
     omega
   have hS1eq : S1 t L S = zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) ⊔ zpowers τ := by
@@ -406,8 +408,8 @@ theorem lemma43c [Finite X] (hσ : Setup42 h hS w z) {τ : X} (hτS1 : τ ∈ S1
       zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) ⊔ zpowers τ)] at h2
     have hne1 : (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2))).relIndex
         (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) ⊔ zpowers τ) ≠ 1 := fun h' =>
-      hτT1 (Subgroup.relIndex_eq_one.mp h' (mem_sup_right (mem_zpowers τ)))
-    have hne0 := relIndex_ne_zero_of_finite
+      hτT1 (Subgroup.relIndex_eq_one.mp h' (Subgroup.mem_sup_right (mem_zpowers τ)))
+    have hne0 := relIndex_ne_zero_of_finite'
       (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)))
       (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) ⊔ zpowers τ)
     have h3 : 2 * Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) : Subgroup X) ≤
@@ -434,11 +436,11 @@ theorem lemma43c [Finite X] (hσ : Setup42 h hS w z) {τ : X} (hτS1 : τ ∈ S1
   have hzX : z ∈ closure ({t, z} : Set X) := subset_closure (by simp)
   have htX : t ∈ closure ({t, z} : Set X) := subset_closure (by simp)
   have htT1 : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) :=
-    mem_sup_left (mem_sup_left (mem_zpowers t))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
   have hzT1 : z ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) :=
-    mem_sup_left (mem_sup_right hσ.z_mem)
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right hσ.z_mem)
   have huT1 : w ^ (orderOf w / 2) ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) :=
-    mem_sup_right (mem_zpowers _)
+    Subgroup.mem_sup_right (mem_zpowers _)
   have hadX : ∀ a d : X, (a = 1 ∨ a = t) → (d = 1 ∨ d = z) → a * d ∈ closure ({t, z} : Set X) := by
     intro a d ha hd
     refine mul_mem ?_ ?_
@@ -468,7 +470,7 @@ theorem lemma43c [Finite X] (hσ : Setup42 h hS w z) {τ : X} (hτS1 : τ ∈ S1
         mul_one]
     have hγT1 : γ₀ * w ^ (orderOf w / 2) ∈
         zpowers t ⊔ (S ⊓ L) ⊔ zpowers (w ^ (orderOf w / 2)) :=
-      mul_mem (mem_sup_left (mem_sup_right hγ₀D)) huT1
+      mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hγ₀D)) huT1
     have hγτ : τ * (γ₀ * w ^ (orderOf w / 2)) * τ⁻¹ = γ₀ * w ^ (orderOf w / 2) := by
       calc τ * (γ₀ * w ^ (orderOf w / 2)) * τ⁻¹ =
           (τ * γ₀ * τ⁻¹) * (τ * w ^ (orderOf w / 2) * τ⁻¹) := by group
@@ -533,13 +535,13 @@ theorem lemma43c [Finite X] (hσ : Setup42 h hS w z) {τ : X} (hτS1 : τ ∈ S1
           · exact mem_zpowers t
         have hγz : z = (γ₀ * w ^ (orderOf w / 2)) ^ 2 := hγ2.symm
         rcases hx' with hx' | hx' | hx' | hx' <;> rw [hx']
-        · exact mem_sup_left (hazX a ha)
+        · exact Subgroup.mem_sup_left (hazX a ha)
         · rw [hγz]
-          exact mul_mem (mem_sup_left (hazX a ha)) (mem_sup_right (pow_mem (mem_zpowers _) 2))
-        · exact mul_mem (mem_sup_left (hazX a ha)) (mem_sup_right (mem_zpowers _))
+          exact mul_mem (Subgroup.mem_sup_left (hazX a ha)) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) 2))
+        · exact mul_mem (Subgroup.mem_sup_left (hazX a ha)) (Subgroup.mem_sup_right (mem_zpowers _))
         · rw [hγz]
-          exact mul_mem (mul_mem (mem_sup_left (hazX a ha)) (mem_sup_right (mem_zpowers _)))
-            (mem_sup_right (pow_mem (mem_zpowers _) 2))
+          exact mul_mem (mul_mem (Subgroup.mem_sup_left (hazX a ha)) (Subgroup.mem_sup_right (mem_zpowers _)))
+            (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) 2))
       · refine sup_le (zpowers_le.mpr ⟨htT1, mem_centralizer_singleton_iff.mpr htτ⟩)
           (zpowers_le.mpr ⟨hγT1, mem_centralizer_singleton_iff.mpr ?_⟩)
         exact ((hTt _).mp hγτ)

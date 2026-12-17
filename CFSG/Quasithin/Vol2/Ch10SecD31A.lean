@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD33B
 public import CFSG.Quasithin.Vol2.Ch10SecD33D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -44,8 +48,8 @@ theorem cV1_ne_bot (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTK
   have hxsup : x ∈ fsuUL T L I ⊔ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
     rw [← SecA.fsuVM_eq_sup h37 h38 h ht htn]
     exact hxV
-  obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hV1N hxsup
-  have hv₂C := V2_le_centralizer_L h37 h38 h ht htn hv₂
+  obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := mem_sup_decomp hV1N hxsup
+  have hv₂C := SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hv₂
   by_cases hv₁1 : v₁ = 1
   ·
     subst hv₁1
@@ -53,7 +57,7 @@ theorem cV1_ne_bot (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTK
     have hv₂' : v₂ ∈ CFSG.conjugate (fsuUL T L I) t := by
       rw [SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)]
       exact hv₂
-    have hy : t * v₂ * t⁻¹ ∈ fsuUL T L I := SecA.mem_conjugate_iff.mp hv₂'
+    have hy : t * v₂ * t⁻¹ ∈ fsuUL T L I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hv₂'
     have hyC : t * v₂ * t⁻¹ ∈ Subgroup.centralizer (fsuL0 T L : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
@@ -109,7 +113,7 @@ theorem centralizer_Z_le_fsuM (h331 : Stmt3_3_1) (h1028 : Stmt10_2_8) (h : Hyp10
     exact this
   have hZ1 : Z ≠ ⊥ := quasithinOmegaOneCenter_ne_bot h.fsu.sylow.1 hT1
   have hZO : Z ≤ pCoreOf 2 (Subgroup.centralizer (Z : Set G)) :=
-    le_pCoreOf_of_normalizes hZC (Subgroup.centralizer_le_normalizer _) (h.fsu.sylow.1.to_le hZT)
+    GroupTheory.le_pCoreOf_of_le_normalizer' hZC (Subgroup.centralizer_le_normalizer _) (h.fsu.sylow.1.to_le hZT)
   obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot fun hbot => hZ1 (le_bot_iff.mp (hbot ▸ hZO))
   have heq := (SecB.stmt331_B h331 h).1.2.2 M' hM'.1 ((sup_le hLC hTC).trans hM'.2)
   rw [← heq]
@@ -146,12 +150,12 @@ theorem inf_centralizer_eq_pCoreOf (hW : FactSymFiveWrTwo) {H U M : Subgroup G}
           _ = g * (c * u) * g⁻¹ := by group
       exact mul_left_cancel (mul_right_cancel e1)
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := fun h hh =>
-    mem_normalizer_inf (Subgroup.le_normalizer hh) (hCN h (hred.2.1 hh))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hh) (hCN h (hred.2.1 hh))
   have hodd : ∀ y ∈ N, Odd (orderOf y) → y = 1 := by
     intro y hy hyo
     by_contra hy1
     apply hHM
-    rw [← oTwoUpper_sup_eq hTH]
+    rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hTH]
     refine sup_le ((Subgroup.closure_le _).mpr fun x hx => hCM ?_) hTM
     exact forall_odd_mem_of_normal hW e inf_le_left hHN hy hyo hy1 hx.1 hx.2
   have hN2 : IsPGroup 2 N := by
@@ -163,6 +167,6 @@ theorem inf_centralizer_eq_pCoreOf (hW : FactSymFiveWrTwo) {H U M : Subgroup G}
       rw [orderOf_pow' x (pow_ne_zero k two_ne_zero), hkm, Nat.gcd_eq_right (dvd_mul_right _ _),
         Nat.mul_div_cancel_left m (by positivity)]
     simpa using hodd _ hxk (hord ▸ hm)
-  exact le_pCoreOf_of_normalizes inf_le_left hHN hN2
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left hHN hN2
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

@@ -43,7 +43,7 @@ theorem eq_bot_of_normal
     have hN45 : Nat.card N ≤ 45 := by
       have h45 : Nat.card (Ah ⧸ P1h) = 45 := by
         have := Subgroup.card_mul_index P1h
-        rw [card_P1h, card_A] at this
+        rw [card_P1h, RankThree.GF2n.Parrott.card_QA45] at this
         change Nat.card (Ah ⧸ P1h) = 45 at *
         simp only [Subgroup.index] at this
         omega
@@ -55,7 +55,7 @@ theorem eq_bot_of_normal
       obtain ⟨n, hn, b, hb, rfl⟩ := ha
       exact ⟨(⟨n, hn⟩, ⟨b, hb⟩), rfl⟩
     have := Nat.card_le_card_of_surjective _ hsurj
-    rw [Nat.card_prod, card_Bh, card_A] at this
+    rw [Nat.card_prod, card_Bh, RankThree.GF2n.Parrott.card_QA45] at this
     omega
 
 end CFSG.Quasithin.H13.F431.U42Aut

@@ -10,6 +10,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecEdge
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinVtxSecFrame
 public import CFSG.ClassicalInvolution.SmallCases.A7T22ZStar
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -65,7 +68,7 @@ theorem exists_secPkg (h : TwinStdR r n Y R S t) (hRc : tightCore R = R)
   have hgenq := TwinEdge.oddQuot_selfGen (N := classicalInvolutionOddCore ↥H) hgenH
   obtain ⟨e⟩ := hq8H
   have hq8q := (TwinEdge.sylowEquiv hdH hHodd).symm.trans e
-  have hOq : TightOddFree (SecQ R c) := CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+  have hOq : TightOddFree (SecQ R c) := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   obtain ⟨S₀, hdc, ⟨e₀⟩⟩ := TwinEdge.toCore hdq
   have hidem := TwinEdge.tightCore_idem (secR R c)
   have hgenc : TightSelfGen (tightCore (secR R c)) := by
@@ -81,7 +84,7 @@ theorem exists_secPkg (h : TwinStdR r n Y R S t) (hRc : tightCore R = R)
       Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
     have h2 : Nat.card ↥H ≤ Nat.card ↥(Subgroup.centralizer ({c} : Set Y)) :=
       Subgroup.card_le_card_group H
-    have h3 := TwinEdge.card_centralizer_lt_of_center hZ hc1
+    have h3 := card_centralizer_lt_of_center hZ hc1
     rw [← h.card]
     omega
   have hΩ : HypOmegaGen (CoreAssembly.conjClass R) := by
@@ -202,10 +205,6 @@ theorem tightDatum_of_not_hasTwin {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   rw [htc] at hnormal
   exact hd.toTightDatum hnormal
 
-theorem twinE4_of_tightE4 {Q : Type} [Group Q] (h : TightE4 Q) : TwinE4 Q := by
-  obtain ⟨P, _, f, hs, h2, -, hP⟩ := h
-  exact ⟨P, inferInstance, f, hs, h2, hP⟩
-
 theorem mem_normalizer_core {R : Subgroup Y} {c g : Y}
     (hgC : g ∈ Subgroup.centralizer ({c} : Set Y)) (hg : g ∈ Subgroup.normalizer (R : Set Y)) :
     (⟨g, hgC⟩ : ↥(Subgroup.centralizer ({c} : Set Y))) ∈
@@ -319,7 +318,7 @@ theorem not_mem_tq_of_datum (d : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
       have e : u₁ * u₂ * u₂⁻¹ = u₁ := by group
       rwa [e] at this
     rcases Sec6Gen.center_two d.hyp d.mem d.hz u₁ d.hu₁.1
-      (T7A.isPGroup_zpowers_of_orderOf_four d.hu₁.2) (fun y hy => hu₁t.2 y hy) with h | h
+      (isPGroup_zpowers_of_orderOf_four d.hu₁.2) (fun y hy => hu₁t.2 y hy) with h | h
     · exact hu₁1 h
     · exact hu₁z h
   · intro hc
@@ -331,7 +330,7 @@ theorem not_mem_tq_of_datum (d : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
       have e : u₁⁻¹ * (u₁ * u₂) = u₂ := by group
       rwa [e] at this
     rcases Sec6Gen.center_two d.hyp d.hK'.1 d.hzK' u₂ d.hu₂.1
-      (T7A.isPGroup_zpowers_of_orderOf_four d.hu₂.2) (fun y hy => hu₂t.2 y hy) with h | h
+      (isPGroup_zpowers_of_orderOf_four d.hu₂.2) (fun y hy => hu₂t.2 y hy) with h | h
     · exact hu₂1 h
     · exact hu₂z h
 
@@ -463,7 +462,7 @@ theorem inO2_cent_of_three_twins (hr : 4 ≤ r) (hNo : NoQ16E4) (hList : SmallLi
     · exact absurd h2 hnE2
     · exact he
     · exact he
-    · exact absurd (tightInO2_of_twinE4' hr hNo hdc' hq8c' (twinE4_of_tightE4 h4)) hnE2
+    · exact absurd (tightInO2_of_twinE4' hr hNo hdc' hq8c' (TightE4.twinE4 h4)) hnE2
   let Aq := Perp22.actQuot (secH K₃ c)
   let A₁ : ↥(Subgroup.normalizer ((secH K₃ c : Subgroup ↥(Subgroup.centralizer ({c} : Set Y))) :
       Set ↥(Subgroup.centralizer ({c} : Set Y)))) := ⟨⟨v, hvC⟩, hv'N⟩

@@ -21,8 +21,6 @@ theorem w₂_mul_w₁_mul_w₂ : D.w₂ * D.w₁ * D.w₂ = D.w₀ := by
 
 section Aux
 
-private theorem intList_one_three_lay2 : intList 1 ((3 : ℕ) : ℤ) = [1, 2, 3] := by decide
-
 private theorem tau_sq_mem_root {τ : X ≃* X} (hτ : D.IsOpposition τ) {k : ℤ} (hk : IsRoot 3 k)
     {x : X} (hx : x ∈ D.root k) : τ (τ x) ∈ D.root k := by
   have h1 := hτ.mem_root k hk x hx
@@ -33,7 +31,7 @@ private theorem tau_sq_mem_root {τ : X ≃* X} (hτ : D.IsOpposition τ) {k : �
 private theorem tau_sq_mem_U {τ : X ≃* X} (hτ : D.IsOpposition τ) {u : X} (hu : u ∈ D.U) :
     τ (τ u) ∈ D.U := by
   have hU : (D.U : Set X) = chainProd D.root [1, 2, 3] := by
-    rw [D.roots.carrier_eq, intList_one_three_lay2]
+    rw [D.roots.carrier_eq, intList_one_three]
   have hu' : u ∈ chainProd D.root [1, 2, 3] := by
     rw [← hU]
     exact hu

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NQ8Pow
 public import CFSG.Quasithin.Recognition.HSTypeDefs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

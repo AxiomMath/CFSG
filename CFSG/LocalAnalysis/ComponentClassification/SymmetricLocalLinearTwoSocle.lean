@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoCent
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoAutomorphism
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSocleSelector
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -118,7 +120,7 @@ theorem isComponent_comap_of_isComponentOf_range {D P : Type*} [Group D] [Group 
       MonoidHom.ofInjective_apply]
   refine ⟨?_, Subgroup.map_comap_eq_self hX.1⟩
   rw [← hEq]
-  exact LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent _ hX'
+  exact LocalCores.isComponent_map_mulEquiv _ hX'
 
 theorem coordinateD_isSolvable_of_card_le_three {k : Type*} [Field k] [Finite k]
     (hk : Nat.card k ≤ 3) : Group.IsSolvable (coordinateD k) := by
@@ -267,8 +269,8 @@ theorem linear_two_even_involution_data {e : ℕ} (he : 1 ≤ e) (hK : Nat.card 
       calc h⁻¹ * (x * y) * h = (h⁻¹ * x * h) * (h⁻¹ * y * h) := by group
         _ = translation K b * translation K c := by rw [hb, hc]
         _ = translation K c * translation K b := by
-          rw [UnbalancedCatalog.EvenCatalog.translation_mul_translation,
-            UnbalancedCatalog.EvenCatalog.translation_mul_translation, add_comm]
+          rw [AGLEmbedding.LieOut.translation_mul_translation,
+            AGLEmbedding.LieOut.translation_mul_translation, add_comm]
         _ = (h⁻¹ * y * h) * (h⁻¹ * x * h) := by rw [hb, hc]
         _ = h⁻¹ * (y * x) * h := by group
     have h2 := congrArg (fun z => h * z * h⁻¹) h1
@@ -533,16 +535,16 @@ theorem faithful_projective_linear_two_socle_involution_component_model
   have hCs : centralizer {(s : Perm (Omega K))} = conjSub d (centralizer {fieldExtension K σ}) :=
     by rw [hsd, conjSub, map_conj_centralizer_singleton]
   have hCWimage : (W ⊓ centralizer {a}).map ρ' = conjSub d (subfieldCoordinateImage K k) := by
-    rw [Subgroup.map_inf_eq _ _ _ hinj', hWimage, map_centralizer_singleton_of_injective ρ' hinj',
+    rw [Subgroup.map_inf_eq _ _ _ hinj', hWimage, map_centralizer_single ρ' hinj',
       hρ'a, ← inf_assoc, inf_eq_left.mpr hGT, hCs, ← hconjG, ← hconj_inf, hGfix.1]
   have hCAimage : (centralizer {a}).map ρ' =
       ρ'.range ⊓ conjSub d (subfieldCoordinateImage K k ⊔ (fieldPerm K).range) := by
-    rw [map_centralizer_singleton_of_injective ρ' hinj', hρ'a, hCs, ← hEfix, hconj_inf, hconjE,
+    rw [map_centralizer_single ρ' hinj', hρ'a, hCs, ← hEfix, hconj_inf, hconjE,
       ← inf_assoc, inf_eq_left.mpr hTE]
   have hLcomp : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hL hLCW inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL hLCW inf_le_right
   have hMcomp : CFSG.Assembly.IsComponentOf M (conjSub d (subfieldCoordinateImage K k)) := by
-    have h := isComponentOf_map_of_injective ρ' hinj' hLcomp
+    have h := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ' hinj' hLcomp
     rwa [hCWimage] at h
   set M₀ := conjSub d⁻¹ M with hM₀def
   have hM₀comp : CFSG.Assembly.IsComponentOf M₀ (subfieldCoordinateImage K k) := by
@@ -604,7 +606,7 @@ theorem faithful_projective_linear_two_socle_involution_component_model
         inf_eq_left.mpr hTE]
     have hzs : conjSub d (zpowers (fieldExtension K σ)) = zpowers (s : Perm (Omega K)) := by
       rw [conjSub, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← hsd]
-    rw [map_centralizer_of_injective ρ' hinj', ← hMdef, hLimage, ← conjSub_centralizer,
+    rw [map_centralizer_of_injective_range ρ' hinj', ← hMdef, hLimage, ← conjSub_centralizer,
       MonoidHom.map_zpowers, hρ'a, h1, hpoint', hzs]
     exact inf_eq_right.mpr (Subgroup.zpowers_le.mpr ⟨a, rfl⟩)
   have houter' : MulAut.conjNormal a ∉ (MulAut.conj : W →* MulAut W).range := by

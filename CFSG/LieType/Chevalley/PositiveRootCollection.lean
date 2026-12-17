@@ -138,3 +138,24 @@ theorem positive_root_collection
   nlinarith [hβ.2, hγ.2]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+
+public theorem _root_.CFSG.LieType.Ree.posRoots_nsmul_add_nsmul_mem {τ : Tag} :
+    ∀ α ∈ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α},
+      ∀ β ∈ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α}, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
+        IsRoot τ (a • α + b • β) →
+          a • α + b • β ∈ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α} := by
+  intro α hα β hβ a b ha hb hr
+  refine ⟨hr, ?_⟩
+  rw [height_nsmul_add_nsmul]
+  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
+  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
+  nlinarith [hα.2, hβ.2]
+
+end CFSG.LieType.Chevalley

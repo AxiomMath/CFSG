@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.GenXTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -119,7 +121,7 @@ theorem false_of_wreath' [Finite G] {z : G} (hGz : ∀ ψ : G →* ℤˣ, ψ z =
   have hdisj : Disjoint D (zpowers z) := by
     rw [Subgroup.disjoint_def]
     intro x hxD hxz
-    rcases eq_one_or_eq_of_orderOf_eq_two hord hxz with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hord hxz with h | h
     · exact h
     · exfalso
       rw [h] at hxD

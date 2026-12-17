@@ -52,7 +52,7 @@ theorem exists_zstar_partner (hS : StandardSetting G L) (d : Cyc L Q z) :
   have haK : g⁻¹ * z * g ∉ centralizer (L : Set G) := fun haK =>
     hne (eq_of_mem_cent_of_commute d haK hord hcomm)
   refine ⟨g, hne, hcomm, haK, fun hzK' => ?_⟩
-  rw [centralizer_conjugate] at hzK'
+  rw [GF2Type.CenterFour.cj_centralizer_sub] at hzK'
   have hz1 : z ∈ (centralizer (L : Set G)).map (MulAut.conj (1 : G)).toMonoidHom := by
     simpa using d.le d.mem
   have hzg : z ∈ (centralizer (L : Set G)).map (MulAut.conj g⁻¹).toMonoidHom := hzK'

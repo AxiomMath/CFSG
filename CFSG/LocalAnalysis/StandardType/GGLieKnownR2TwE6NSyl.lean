@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NThmA
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Data
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6PosLift
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -76,8 +77,6 @@ private theorem teNSyl_longPos0_ne_zero {γ : Fin (Tag.rank .F4) → ℤ}
   simp only [ht, Pi.zero_apply, Finset.sum_const_zero] at h1
   omega
 
-private theorem teNSyl_alpha_last : twE6Alpha twE6Last = 2 := by decide +kernel
-
 private theorem teNSyl_alpha_ht : ht twE6Alpha = 8 := by decide +kernel
 
 private theorem teNSyl_longPos0_linIndep {γ : Fin (Tag.rank .F4) → ℤ}
@@ -86,16 +85,13 @@ private theorem teNSyl_longPos0_linIndep {γ : Fin (Tag.rank .F4) → ℤ}
   have hcoord : (b : ℤ) * 2 = 0 := by
     have h := congrFun hab twE6Last
     rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      teNSyl_longPos0_last hγ, teNSyl_alpha_last, mul_zero, zero_add] at h
+      teNSyl_longPos0_last hγ, teRad_alpha_level, mul_zero, zero_add] at h
     exact h
   have hb : b = 0 := by omega
   refine ⟨?_, hb⟩
   have hsmul : a • γ = 0 := by
     rw [← hab, hb, zero_smul, add_zero]
   exact (smul_eq_zero.1 hsmul).resolve_right (teNSyl_longPos0_ne_zero hγ)
-
-private theorem teNSyl_f4_level_le_two :
-    ∀ v ∈ rootFinset Tag.F4, v twE6Last ≤ 2 := by decide +kernel
 
 private theorem teNSyl_f4_height_le :
     ∀ v ∈ rootFinset Tag.F4, ht v ≤ 11 := by decide +kernel
@@ -122,10 +118,10 @@ private theorem teNSyl_openCone_empty
   rw [twistedDatum_roots] at hε
   have hlev : (a • γ + b • twE6Alpha) twE6Last = (b : ℤ) * 2 := by
     simp only [Pi.add_apply, Pi.smul_apply, teNSyl_longPos0_last hγ,
-      teNSyl_alpha_last]
+      teRad_alpha_level]
     ring
   have hb1 : b = 1 := by
-    have h := teNSyl_f4_level_le_two _ (mem_rootFinset.2 hε)
+    have h := teRad_f4_level_le_two _ (mem_rootFinset.2 hε)
     omega
   have hht : ht (a • γ + b • twE6Alpha) =
       (a : ℤ) * ht γ + (b : ℤ) * ht twE6Alpha := by
@@ -238,7 +234,7 @@ theorem twE6_exists_conj_sylow
   have hnorm : twE6UM θ ≤ Subgroup.normalizer (pCoreOf 2 (twE6NA θ) : Set (fixedGroup k θ)) :=
     (twE6UM_le_normalizer_alpha θ hθ).trans (GGRootNorm.le_normalizer_pCoreOf _)
   have hP2 : IsPGroup 2 (pCoreOf 2 (twE6NA θ) ⊔ twE6UM θ : Subgroup (fixedGroup k θ)) :=
-    (GGRootNorm.isPGroup_pCoreOf _).to_sup_of_normal_left' hUM2 hnorm
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup _).to_sup_of_normal_left' hUM2 hnorm
   obtain ⟨Q, hPQ⟩ := hP2.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (fixedGroup k θ) Usyl Q
   have hQ : twE6Cj g (twE6PosUnip θ) = (Q : Subgroup (fixedGroup k θ)) := by

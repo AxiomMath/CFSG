@@ -1,18 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitStanding
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
-
-theorem zpowers_subgroupOf {G : Type*} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    (zpowers x).subgroupOf H = zpowers (⟨x, hx⟩ : H) := by
-  apply map_injective H.subtype_injective
-  rw [subgroupOf_map_subtype, MonoidHom.map_zpowers, inf_of_le_left (zpowers_le.mpr hx)]
-  rfl
 
 variable {X : Type} [Group X] {t : X} {L : Subgroup X} {p f : ℕ}
 
@@ -31,7 +26,7 @@ theorem t_mem [Finite X] (h : Standing t L p f) {S : Subgroup X}
   have heq := hS.eq_of_le (le_sup_left : S ≤ S ⊔ zpowers t)
     (sup_le hS.le (zpowers_le.mpr htH)) (hS.isPGroup.to_sup_of_normal_right' ht2 hle)
   rw [← heq]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem lift_involution [Finite X] (h : Standing t L p f) {S : Subgroup X}
     (hS : IsSylowOf 2 S (centralizer ({t} : Set X))) {u s d : X} (hu : u ∈ S) (hs : s ∈ S)
@@ -242,13 +237,13 @@ theorem lemma41_of_lift [Finite X] (h : Standing t L p f) {S : Subgroup X}
   have hTDmap : ((zpowers t ⊔ (S ⊓ L)).subgroupOf (centralizer ({t} : Set X))).map h.rho =
       (S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓ innAut (Bar L) := by
     rw [subgroupOf_sup (zpowers_le.mpr htH) (inf_le_left.trans hSH), Subgroup.map_sup,
-      zpowers_subgroupOf htH, MonoidHom.map_zpowers, h.rho_t, zpowers_one_eq_bot, bot_sup_eq,
+      zpowers_subgroupOf_eq htH, MonoidHom.map_zpowers, h.rho_t, zpowers_one_eq_bot, bot_sup_eq,
       hR]
   have hTmap : ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).subgroupOf
       (centralizer ({t} : Set X))).map h.rho =
       (S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓ innAut (Bar L) ⊔ zpowers v := by
     rw [subgroupOf_sup (hTD.trans hSH) (zpowers_le.mpr hwH), Subgroup.map_sup, hTDmap,
-      zpowers_subgroupOf hwH, MonoidHom.map_zpowers, hwv]
+      zpowers_subgroupOf_eq hwH, MonoidHom.map_zpowers, hwv]
   have hzt : ∀ y ∈ zpowers t, y = 1 ∨ y = t := by
     have ht2 : t ^ 2 = 1 := by rw [← h.config.orderOf_eq, pow_orderOf_eq_one]
     intro y hy
@@ -342,7 +337,7 @@ theorem lemma41_of_lift [Finite X] (h : Standing t L p f) {S : Subgroup X}
     · rw [hwv]
       exact hvfield.inv
   ·
-    have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+    have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
     have h1 := h.card_eq_two_mul hS le_rfl htS
     have h2 := h.card_eq_two_mul hS hT htT
     rw [hTmap] at h2
@@ -379,7 +374,7 @@ theorem lemma41_of_lift [Finite X] (h : Standing t L p f) {S : Subgroup X}
         rw [this, map_mul, map_inv, hyx, inv_mul_cancel]
       have hyxt := h.mem_zpowers_of_rho_eq_one hS (S.mul_mem (S.inv_mem hyS) hxS) hyx'
       rw [show x = y * (y⁻¹ * x) by group]
-      exact mul_mem hyT (mem_sup_left (mem_sup_left hyxt))
+      exact mul_mem hyT (Subgroup.mem_sup_left (Subgroup.mem_sup_left hyxt))
     · refine le_inf hT (sup_le (sup_le ?_ ?_) ?_)
       · rw [zpowers_le]
         exact mem_centralizer_singleton_iff.mpr
@@ -389,7 +384,7 @@ theorem lemma41_of_lift [Finite X] (h : Standing t L p f) {S : Subgroup X}
         exact mem_centralizer_singleton_iff.mpr (Commute.self_pow w m).eq
   ·
     intro hST
-    have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+    have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
     have hSbT : (S.subgroupOf (centralizer ({t} : Set X))).map h.rho ≠
         (S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓ innAut (Bar L) ⊔ zpowers v := by
       intro heq
@@ -432,7 +427,7 @@ theorem lemma41_of_lift [Finite X] (h : Standing t L p f) {S : Subgroup X}
       have hdxt := h.mem_zpowers_of_rho_eq_one hS (S.mul_mem (S.inv_mem hdD.1) hxS) hdx'
       rw [show x = d * (d⁻¹ * x) by group]
       rw [sup_comm]
-      exact mul_mem (mem_sup_left hdZ) (mem_sup_right hdxt)
+      exact mul_mem (Subgroup.mem_sup_left hdZ) (Subgroup.mem_sup_right hdxt)
     · refine sup_le ?_ ?_
       · rw [zpowers_le]
         exact ⟨htS, mem_centralizer_iff.mpr fun y hy =>

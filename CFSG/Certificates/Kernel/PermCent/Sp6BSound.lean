@@ -15,9 +15,6 @@ theorem map_tab (l : List (Equiv.Perm (Fin 36))) : l.map tab = l := by
   conv_rhs => rw [← List.map_id l]
   exact List.map_congr_left fun σ _ => tab_eq σ
 
-theorem enum_ev (Q : RawSchreierDatum 36) : enumeration Q = (elemsC Q).map ev :=
-  (elemsT_eq Q).symm.trans (elemsT_eq_elemsC Q)
-
 theorem L0_ev : L0 () = L0C.map ev := by
   rw [L0.eq_1, q8Elems.eq_1, tab_eq, eq_ev_cOf sp6Rep2, eq_ev_cOf (rho ()), eq_ev_cOf (jay ()),
     L0C.eq_1]

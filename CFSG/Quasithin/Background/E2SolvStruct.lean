@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2SolvBlocks
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type*} [Group G] [Finite G] {V : Subgroup G} {hV : IsElemAbelian 2
 theorem Blocks.nonempty (B : Blocks hV H 𝓗 I) (hT : IsSylowTwoOf T H)
     (hred : IsTwoReducedIn H V) (hJ : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set G)) :
     I.Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
+  rw [← Finset.ne_empty_iff_nonempty]
   intro hI
   have h1 : autI hV (thompsonJ H) = ⊥ := by
     rw [B.eq, hI]
@@ -162,8 +163,8 @@ theorem Blocks.autI_thompsonJ_eq (B : Blocks hV H 𝓗 I) (hT : IsSylowTwoOf T H
 theorem baum_fix (hred : IsTwoReducedIn H V) (hT : IsSylowTwoOf T H)
     {x : MulAut (IntMod V hV)} (hx : x ∈ autI hV (baum T)) {u : IntMod V hV}
     (hu : u ∈ fixV (autI hV (thompsonJ T))) : x u = u := by
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hJN : thompsonJ T ≤ Subgroup.normalizer (V : Set G) :=
     (thompsonJ_le_self T).trans (hT.1.trans hred.2.1)
   obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hx
@@ -240,7 +241,7 @@ theorem Blocks.autI_baum (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   classical
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := fun w => IntMod.sq_eq_one w
   have hT := h.isSylow
-  refine le_antisymm (fun x hx => ?_) (autI_mono hV (thompsonJ_le_baum T))
+  refine le_antisymm (fun x hx => ?_) (autI_mono hV (C5.thompsonJ_le_baum' T))
   have hxH : x ∈ autI hV H := autI_mono hV (inf_le_left.trans hT.1) hx
   have hex : ∀ L, ∃ t : MulAut (IntMod V hV), L ∈ I →
       t ∈ L ∧ t ∈ autI hV (thompsonJ T) ∧ orderOf t = 2 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ATauA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private lemma fzl_twoCore_eq_zpowers (h : Ctx t L S x₁ x₂ lam rho tau)
-    (hK : Nat.card (twoCore t) = 2) : twoCore t = Subgroup.zpowers t := by
-  have hle : Subgroup.zpowers t = twoCore t := by
-    apply Subgroup.eq_of_le_of_card_ge
-    · exact Subgroup.zpowers_le.mpr h.hyp.mem_twoCore
-    · rw [hK, Nat.card_zpowers, h.hyp.ord_t]
-  exact hle.symm
 
 theorem fzl_tau_facts (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore t) = 2) :
     tau ∈ fzN2 t x₁ x₂ ∧ tau * t * tau⁻¹ = t ∧
@@ -44,14 +37,14 @@ theorem fzl_tau_facts (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoC
     intro w hw
     obtain ⟨p, hp, b, hb, hpb⟩ :=
       (mem_sup_iff_of_commute (S4A.pt_comm_base h.toCtx0)).mp hw
-    have hP : twoCore t = Subgroup.zpowers t := fzl_twoCore_eq_zpowers h hK
-    have hp' : p = 1 ∨ p = t := S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t (hP ▸ hp)
+    have hP : twoCore t = Subgroup.zpowers t := twoCore_eq_zpowers h hK
+    have hp' : p = 1 ∨ p = t := eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t (hP ▸ hp)
     have hpb_comm : p * b = b * p := S4A.pt_comm_base h.toCtx0 p hp b hb
     have hτb : tau * b * tau⁻¹ = b⁻¹ := hτinv b hb
     have hpp : p * p = 1 := by
       rcases hp' with rfl | rfl
       · simp
-      · exact S4A.t_mul_self h.hyp
+      · exact S4B.p12a_hyp_t_sq h.hyp
     have hτp : tau * p * tau⁻¹ = p := by
       rcases hp' with rfl | rfl
       · simp

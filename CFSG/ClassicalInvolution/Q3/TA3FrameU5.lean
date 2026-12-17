@@ -32,7 +32,7 @@ theorem layerExcludesQ8_of_su5 (hF : TwoSubgroupsFourGenerated X)
     (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (θ : Su K p f 5 →* X)
     (hsurj : Function.Surjective θ) (hker : θ.ker ≤ Subgroup.center (Su K p f 5))
     {z : Su K p f 5} (hz : z * z = 1) (hz1 : z ≠ 1) : LayerExcludesQ8 X (θ z) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨a, ha, g, hg⟩ := ModelFacts.exists_su_conj_negBlock hK h2 (by norm_num) hz
   rw [ModelFacts.negBlockK_zero_eq_diagonal] at hg
   have ha0 : a ≠ 0 := by
@@ -95,7 +95,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem layerExcludesQ8_u5 (hF : TwoSubgroupsFourGenerated X) {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (hm : LieModel X .PSU 5 p f) (t : X) (ht : orderOf t = 2) :
     LayerExcludesQ8 X t := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := ClassicalGroups.Unitary.charP_of_card_sq hK
   let θ : Su K p f 5 →* X := e.symm.toMonoidHom.comp

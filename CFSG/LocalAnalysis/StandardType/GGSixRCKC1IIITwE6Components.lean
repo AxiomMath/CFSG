@@ -43,7 +43,7 @@ theorem twistedE6_compConfig_has_component_label
   have hα1 : α ≠ 1 := by
     intro h1
     have heC : e ∈ Subgroup.centralizer (G₀ : Set X) :=
-      (normalizerMonoidHom_eq_one_iff (X := G₀) heN).mp h1
+      (normalizerMonoidHom_eq_one_iff (A := G₀) heN).mp h1
     have hmem : e ∈ A ⊓ Subgroup.centralizer (G₀ : Set X) := ⟨heA, heC⟩
     rw [hAcapBot] at hmem
     exact hene (Subgroup.mem_bot.mp hmem)

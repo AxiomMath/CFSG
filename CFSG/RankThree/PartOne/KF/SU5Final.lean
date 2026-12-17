@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.SU5Frattini
 public import CFSG.RankThree.PartOne.S12.Sec12Two
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 

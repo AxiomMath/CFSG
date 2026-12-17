@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,42 +11,12 @@ open Subgroup CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj_iff {P : Subgroup G} {k v : G} :
-    v ∈ P.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * v * k ∈ P := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have : k⁻¹ * (MulAut.conj k).toMonoidHom x * k = x := by
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [this]
-    exact hx
-  · intro h
-    refine ⟨k⁻¹ * v * k, h, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem isElemAbelian_map_conj {p : ℕ} {P : Subgroup G} (hP : IsElemAbelian p P) (k : G) :
-    IsElemAbelian p (P.map (MulAut.conj k).toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    have ha := mem_map_conj_iff.1 a.2
-    have hb := mem_map_conj_iff.1 b.2
-    have h := mul_comm_of_isElemAbelian hP ha hb
-    show (a : G) * b = b * a
-    calc (a : G) * b = k * ((k⁻¹ * a * k) * (k⁻¹ * b * k)) * k⁻¹ := by group
-      _ = k * ((k⁻¹ * b * k) * (k⁻¹ * a * k)) * k⁻¹ := by rw [h]
-      _ = b * a := by group
-  · have hx' := mem_map_conj_iff.1 hx
-    have h := hP.2 _ hx'
-    calc x ^ p = (k * (k⁻¹ * x * k) * k⁻¹) ^ p := by group
-      _ = k * (k⁻¹ * x * k) ^ p * k⁻¹ := conj_pow
-      _ = 1 := by rw [h]; group
-
 theorem conj_mem_normalizer_map {P N' : Subgroup G} {k n : G} (hn : n ∈ N')
     (hPn : ∀ n ∈ N', ∀ x ∈ P, n * x * n⁻¹ ∈ P) :
     k * n * k⁻¹ ∈ normalizer ((P.map (MulAut.conj k).toMonoidHom : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff]
   intro v
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   have e : k⁻¹ * (k * n * k⁻¹ * v * (k * n * k⁻¹)⁻¹) * k = n * (k⁻¹ * v * k) * n⁻¹ := by group
   rw [e]
   constructor
@@ -66,7 +37,7 @@ theorem inf_centralizer_normalizer_eq_bot {V P₁ Nn : Subgroup G} {t k s : G}
   rw [eq_bot_iff]
   intro v hv
   obtain ⟨hvV, hvC⟩ := Subgroup.mem_inf.1 hv
-  have hx : k⁻¹ * v * k ∈ P₁ := mem_map_conj_iff.1 (hVk ▸ hvV)
+  have hx : k⁻¹ * v * k ∈ P₁ := mem_map_conj_iff'.1 (hVk ▸ hvV)
   have hxC : k⁻¹ * v * k ∈
       centralizer ((Nn ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -104,7 +75,7 @@ theorem card_inf_centralizer_eq [Finite G] {V B : Subgroup G} {k s : G} (hV : Is
   have hsV : s ∉ V := by
     intro hsV
     have hle : V ≤ centralizer ({s} : Set G) := fun v hv =>
-      mem_centralizer_singleton_iff.2 (mul_comm_of_isElemAbelian hV hv hsV)
+      mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hV hv hsV)
     have hinf : V ⊓ centralizer ({s} : Set G) = V := inf_eq_left.2 hle
     have hsup : zpowers s ⊔ V = V := sup_eq_right.2 (zpowers_le.2 hsV)
     rw [hinf, hsup, hV10] at hDcard
@@ -158,7 +129,7 @@ theorem p1_case_core [Finite G] {V P₁ Nn B Z : Subgroup G} {t k s : G}
       Nat.card ↥(V ⊓ centralizer ({s} : Set G)) = 2 ^ 5 ∧ (∀ z ∈ Z, s * z = z * s) ∧
       ∃ y ∈ normalizer (V : Set G), y * s = s * y ∧ IsPGroup 3 (zpowers y) ∧
         ∃ z ∈ Z, y * z ≠ z * y := by
-  have hV : IsElemAbelian 2 V := hVk ▸ isElemAbelian_map_conj hP1 k
+  have hV : IsElemAbelian 2 V := hVk ▸ StandardType.GGSFCore.isElemAbelian_map_conj hP1 k
   have hV10 : Nat.card V = 2 ^ 10 := by
     rw [hVk, Subgroup.card_map_of_injective (MulAut.conj k).injective]
     exact hP1card

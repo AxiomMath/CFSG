@@ -17,6 +17,7 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -25,9 +26,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item21LateProof
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.Blueprint
-
-theorem card_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 :=
-  CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter.card_galoisField_two_zero
 
 theorem card_SL3_zero : Nat.card (SL3 0) = 2 ^ 3 * 21 := by
   rw [SL3, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num),
@@ -54,7 +52,7 @@ theorem card_projSL3_zero : Nat.card (projSL 3 (GaloisField 2 0)) = 2 ^ 3 * 21 :
   let φ : CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedSL 3 (GaloisField 2 0)) ≃* projSL 3 (GaloisField 2 0) :=
     (Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (PartOne.projImage_statedSL_eq_projSL 3 _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 _))
   rw [← Nat.card_congr φ.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSL
     (by norm_num), card_galoisField_two_zero]
   decide
@@ -96,12 +94,6 @@ theorem card_projSU4_eq {n : ℕ} (hn : 1 ≤ n) :
   rw [card_projSU le_rfl hn, show 4 - 1 = 3 by rfl, ordTwistedA_three_eq hn, ← pow_mul,
     mul_comm n 6]
 
-theorem card_of_isTripleCover {X Y : Type*} [Group X] [Group Y] (h : Sec4.IsTripleCover X Y) :
-    Nat.card X = 3 * Nat.card Y := by
-  obtain ⟨h3, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), h3,
-    Nat.card_congr e.toEquiv, mul_comm]
-
 theorem card_M22_eq : Nat.card NativeSporadic.M22 = 2 ^ 7 * 3465 := by
   rw [KFacts.KS14.card_nativeM22]
   norm_num
@@ -113,11 +105,6 @@ theorem card_M23_eq :
 
 theorem card_HS_eq : Nat.card NativeSporadic.HS = 2 ^ 9 * 86625 := by
   rw [CFSG.Sporadic.HS.card_HS]
-  norm_num
-
-theorem card_M24_eq :
-    Nat.card NativeSporadic.M24 = 2 ^ 10 * 239085 := by
-  rw [CFSG.Sporadic.Mathieu.card_M24]
   norm_num
 
 theorem card_He_eq :
@@ -143,9 +130,6 @@ theorem card_J3_eq :
     Nat.card NativeSporadic.J3 = 2 ^ 7 * 392445 := by
   rw [CFSG.Sporadic.J3.card_J3]
   norm_num
-
-theorem card_U54_eq : Nat.card (projSU 5 2 2) = 2 ^ 20 * 50968125 :=
-  CFSG.PGLModel.card_projSU_five_four.trans (by norm_num)
 
 theorem card_projSp2_eq {n : ℕ} (hn : 1 ≤ n) :
     ∃ r, Odd r ∧ Nat.card (projSp 2 (GaloisField 2 n)) = 2 ^ (4 * n) * r :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuHecke
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuBruhat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +83,7 @@ theorem y_sub_mem_augQ (s : Fin 3) {z : V} (hz : z ∈ augL ρ) : ρ (yE s) z - 
         rw [act_mul, inv_mul_cancel_right, map_sub, act_mul, hq0, ← mul_assoc, yE_mul_self,
           one_mul]
         abel
-      rw [e, add_self_zmod2, add_zero]
+      rw [e, f2_add_self, add_zero]
       exact sub_mem (gen_mem_augQ ρ h _) (gen_mem_augQ ρ (Qm_conj_yE q₀ h) _)
   | zero => simp
   | add a b _ _ ha hb =>
@@ -159,7 +160,7 @@ theorem sE_sub_mem_augL (s : Fin 3) {m : V} (hm : m ∈ fixU ρ) :
   have e2 : ρ (sE s) m - (m + Th ρ s m) = -(ρ (yE s) m - m) - (m + m) := by
     rw [Th_apply, e]
     abel
-  rw [e2, add_self_zmod2, sub_zero]
+  rw [e2, f2_add_self, sub_zero]
   exact neg_mem (sub_mem_augL ρ (yE_mem s) m)
 
 theorem coinv_formula {v : V} (hv : v ∈ fixU ρ) (j : Fin 48) :

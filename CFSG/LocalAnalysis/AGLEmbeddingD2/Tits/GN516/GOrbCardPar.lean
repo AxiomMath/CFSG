@@ -22,15 +22,6 @@ set_option hygiene false in
 local notation "cs" => (coxeterMatrix D.isFiniteType).toCoxeterSystem
 
 omit [Finite K] in
-private theorem cpSingleMem (i : Fin D.rank) : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
-
-omit [Finite K] in
-private theorem cpNegSingleMem (i : Fin D.rank) :
-    (-Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ (cpSingleMem i)
-
-omit [Finite K] in
 private theorem cpSimpleSingle (i : Fin D.rank) :
     weylAction D.isFiniteType ((cs).simple i) (Pi.single i 1 : Fin D.rank → ℤ) =
       -Pi.single i 1 :=
@@ -127,22 +118,14 @@ private theorem cpParJLe (i : Fin D.rank) : parJ D H {i} ≤ cpCell hct hext i :
 
 include hct hext in
 omit [Finite K] in
-private theorem cpNotMemBorel (i : Fin D.rank) : n i ∉ borel D H := by
-  intro hn
-  apply not_map_conj_n_borel_le hct hext i
-  rintro _ ⟨b, hb, rfl⟩
-  exact mul_mem (mul_mem hn hb) (inv_mem hn)
-
-include hct hext in
-omit [Finite K] in
 private theorem cpNegInfBorel (i : Fin D.rank) {y : K}
     (hy : y ∈ D.rootGroup (-Pi.single i 1)) (hyB : y ∈ borel D H) : y = 1 := by
   have hyL : y ∈ rankOne D.rootGroup i := Subgroup.mem_sup_right hy
   rcases hext.rankOne_bruhat i y hyL with ⟨h, hh, u, hu, rfl⟩ | ⟨u, hu, h, hh, v, hv, he⟩
   · have hHN : h ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) := by
       refine Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => hct.H_conj_mem i _
-        (cpNegSingleMem i) h hh x hx, fun hx => ?_⟩
-      have h2 := hct.H_conj_mem i _ (cpNegSingleMem i) h⁻¹ (inv_mem hh) _ hx
+        (SeitzReduction.F4Pilot.neg_single_mem_roots i) h hh x hx, fun hx => ?_⟩
+      have h2 := hct.H_conj_mem i _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) h⁻¹ (inv_mem hh) _ hx
       rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at h2
     have hu_N : u ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) := by
       have h3 := mul_mem (inv_mem hHN) (Subgroup.le_normalizer hy)
@@ -151,7 +134,7 @@ private theorem cpNegInfBorel (i : Fin D.rank) {y : K}
     rw [hu1, mul_one] at hy ⊢
     have hT : n i * h * (n i)⁻¹ ∈ ⨆ k, H k := conj_n_mem_iSup hct i (le_iSup H i hh)
     have hX : n i * h * (n i)⁻¹ ∈ D.rootGroup (Pi.single i 1) := by
-      have h4 := hct.conj_mem i _ (cpNegSingleMem i) h hy
+      have h4 := hct.conj_mem i _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) h hy
       rwa [cpSimpleNeg] at h4
     have hU : n i * h * (n i)⁻¹ ∈ posUnipotent D :=
       rootGroup_le_posUnipotent (cpSingleMem i) (ht_single_pos i) hX

@@ -5,6 +5,8 @@ public import CFSG.GF2Type.Aschbacher1976Full.Defs
 public import CFSG.GF2Type.Aschbacher1976Full.LeafDihedralBasic
 public import CFSG.Milestones.LR_dihedral_simple_recognition
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,7 +28,7 @@ theorem psl2_conclusion_of_centralizer {G : Type} [Group G] {z : G} (hz : orderO
   have ht : orderOf (e2 z) = 2 := (orderOf_injective e2.toMonoidHom e2.injective z).trans hz
   have hcT : Nat.card (Subgroup.centralizer
       ({e2 z} : Set (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K))) = 2 ^ n := by
-    rw [card_centralizer_transport e2 z, hcard]
+    rw [OddTranspositions.PartThree.card_centralizer_mulEquiv e2 z, hcard]
   obtain ⟨h1, h3⟩ := CFSG.Walter.psl2_centralizer_involution K hKcard hodd (by omega) ht
   have hpodd : p ^ f % 2 = 1 := Nat.odd_iff.mp hodd.pow
   have hLie : LieModel G .PSL 2 p f := Or.inl ⟨by decide, hSC'⟩
@@ -51,12 +53,12 @@ theorem false_of_alternatingSeven {G : Type} [Group G] {z : G} (hz : orderOf z =
   obtain ⟨g, hg⟩ := CFSG.GorensteinWalter.aSeven_involutions_conjugate (φ z)
     CFSG.GorensteinWalter.a7t hxI CFSG.GorensteinWalter.a7t_involution
   have hc1 : Nat.card (Subgroup.centralizer ({φ z} : Set (alternatingGroup (Fin 7)))) = 24 := by
-    have h := card_centralizer_transport (MulAut.conj g) (φ z)
+    have h := OddTranspositions.PartThree.card_centralizer_mulEquiv (MulAut.conj g) (φ z)
     rw [MulAut.conj_apply, hg] at h
     rw [← h]
     exact CFSG.GorensteinWalter.a7t_centralizer_card
   have hc2 : Nat.card (Subgroup.centralizer ({φ z} : Set (alternatingGroup (Fin 7)))) = 2 ^ n := by
-    rw [card_centralizer_transport φ z]
+    rw [OddTranspositions.PartThree.card_centralizer_mulEquiv φ z]
     exact hcard
   have h24 : 2 ^ n = 24 := hc2.symm.trans hc1
   have h3 : 3 ∣ 2 ^ n := ⟨8, by omega⟩

@@ -6,6 +6,12 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tb
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -13,11 +19,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped IsMulCommutative Matrix
-
-theorem card_sl2 (F : Type) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [Nat.card_congr (Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).toEquiv,
-    card_statedSL_two1527d]
 
 theorem relIndex_le_of_realizesVia {V : Type*} [CommGroup V] {D : FFModel} [Finite ↥D.sec]
     {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) :
@@ -97,31 +98,19 @@ theorem relIndex_le_card {Γ : Type} [Group Γ] [Finite Γ] (C V₁ : Subgroup �
     (C ⊓ V₁).relIndex V₁ ≤ Nat.card ↥V₁ :=
   Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card _)
 
-theorem sl2_ne_168 {n : ℕ} (hn : 2 ≤ n) : 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 168 := by
-  intro h
-  rcases Nat.lt_or_ge n 3 with h3 | h3
-  · obtain rfl : n = 2 := by omega
-    norm_num at h
-  · have h8 : 8 ≤ 2 ^ n := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h3
-    have h64 : 64 ≤ (2 ^ n) ^ 2 := by nlinarith
-    have : 8 * 63 ≤ 2 ^ n * ((2 ^ n) ^ 2 - 1) := Nat.mul_le_mul h8 (by omega)
-    omega
-
 theorem relIndex_centralizer_le {Γ : Type} [Group Γ] [Finite Γ] {L V₁ : Subgroup Γ}
     (hmod : ModCase L V₁) {n : ℕ} (hn : 1 < n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2 ^ n) (e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 2) F) :
     V₁ ≠ ⊥ ∧ (Subgroup.centralizer (L : Set Γ) ⊓ V₁).relIndex V₁ ≤ (2 ^ n) ^ 2 := by
   have hcardL : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr e.toEquiv, card_sl2, hF]
+    rw [Nat.card_congr e.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hF]
   have hFK : ∀ {K : Type} [Field K] [Finite K],
       Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 2) K) →
       Nat.card K = 2 ^ n := by
     intro K _ _ ⟨eK⟩
     rw [← hF]
-    refine eq_of_card_sl2 Nat.card_pos Nat.card_pos ?_
-    rw [← card_sl2, ← card_sl2, ← Nat.card_congr eK.toEquiv, Nat.card_congr e.toEquiv]
+    refine eq_of_mul_sq_sub_one_eq Nat.card_pos Nat.card_pos ?_
+    rw [← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, ← Nat.card_congr eK.toEquiv, Nat.card_congr e.toEquiv]
   obtain ⟨_, ⟨n', -, ⟨K, _, _, hK, eK⟩, ⟨K'', _, _, hK'', π, hπ⟩⟩ | ⟨⟨eA⟩, ⟨π, hπ⟩⟩ |
       ⟨⟨e3⟩, -⟩ | ⟨n', -, ⟨K, _, _, hK, eK⟩, ⟨K₂, _, _, _, hK₂, π, hπ⟩⟩ | ⟨⟨e3⟩, -⟩ |
       ⟨n', hSz, -⟩⟩ := hmod
@@ -146,9 +135,9 @@ theorem relIndex_centralizer_le {Γ : Type} [Group Γ] [Finite Γ] {L V₁ : Sub
       exact h
   ·
     have h60 : 2 ^ n * ((2 ^ n) ^ 2 - 1) = 4 * (4 ^ 2 - 1) := by
-      rw [← hcardL, Nat.card_congr eA.toEquiv, card_alternatingGroup1527d 5 (by norm_num)]
+      rw [← hcardL, Nat.card_congr eA.toEquiv, SecA.card_alt 5 (by norm_num)]
       decide
-    have h4 : 2 ^ n = 4 := eq_of_card_sl2 Nat.one_le_two_pow (by norm_num) h60
+    have h4 : 2 ^ n = 4 := eq_of_mul_sq_sub_one_eq Nat.one_le_two_pow (by norm_num) h60
     have : Finite ↥(FFModel.altDn 5).sec := (inferInstance : Finite ↥(G6.coreMod 5))
     have h := relIndex_le_of_realizesVia hπ
     rw [Subgroup.relIndex_bot_left, Subgroup.card_top] at h
@@ -175,7 +164,7 @@ theorem relIndex_centralizer_le {Γ : Type} [Group Γ] [Finite Γ] {L V₁ : Sub
         _ ≤ 2 := orderOf_le_of_pow_eq_one (by norm_num) hsq
     omega
   · exfalso
-    apply sl2_ne_168 (show 2 ≤ n by omega)
+    apply two_pow_card_ne_168 (show 2 ≤ n by omega)
     rw [← hcardL, Nat.card_congr e3.toEquiv, Matrix.card_SL_field]
     simp [Fin.prod_univ_three, ZMod.card]
   ·
@@ -199,13 +188,13 @@ theorem relIndex_centralizer_le {Γ : Type} [Group Γ] [Finite Γ] {L V₁ : Sub
       rw [← hnn, ← pow_mul]
       ring_nf
   · exfalso
-    apply sl2_ne_168 (show 2 ≤ n by omega)
+    apply two_pow_card_ne_168 (show 2 ≤ n by omega)
     rw [← hcardL, Nat.card_congr e3.toEquiv, Matrix.card_SL_field]
     simp [Fin.prod_univ_three, ZMod.card]
   ·
     exfalso
-    apply Ch11.SecA.not_three_dvd_card_of_isSz hSz
+    apply H13.A6.SzCase.not_three_dvd_of_isSz hSz
     rw [hcardL]
-    exact Dvd.dvd.mul_left three_dvd_sq_sub_one _
+    exact Dvd.dvd.mul_left LocalAnalysis.UniquenessCase.PartTwo.s16h_three_dvd_two_pow_sq_sub_one _
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

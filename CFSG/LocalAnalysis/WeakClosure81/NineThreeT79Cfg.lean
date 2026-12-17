@@ -3,20 +3,16 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Config
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
-private theorem nine3_eq_one_of_pow_two_of_pow_three {Y : Type} [Group Y] {x : Y}
-    (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; simp
-
 private theorem nine3_mul_eq_one_of_comm_of_pow_three {Y : Type} [Group Y] {a b : Y}
     (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) (h3 : (a * b) ^ 3 = 1) :
     a * b = 1 := by
-  apply nine3_eq_one_of_pow_two_of_pow_three _ h3
+  apply stepA_eq_one_of_sq_cube _ h3
   calc (a * b) ^ 2 = a * b * (a * b) := pow_two _
     _ = a * (b * a) * b := by group
     _ = a * (a * b) * b := by rw [← hab]

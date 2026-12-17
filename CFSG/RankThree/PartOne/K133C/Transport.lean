@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K133.Moving
 public import CFSG.RankThree.PartOne.N143X.Weights
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -67,10 +68,5 @@ theorem Good.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p : �
 theorem mem_autStab_of_forward {T : Type} [Group T] (S : Subgroup T) {φ : MulAut T}
     (h1 : ∀ s ∈ S, φ s ∈ S) (h2 : ∀ s ∈ S, φ⁻¹ s ∈ S) : φ ∈ autStab S := fun s =>
   ⟨fun hs => by simpa using h2 _ hs, h1 s⟩
-
-theorem conj_map_aut {T : Type*} [Group T] (φ : MulAut T) (t : T) :
-    MulAut.conj (φ t) = φ * MulAut.conj t * φ⁻¹ := by
-  ext u
-  simp [MulAut.conj_apply, MulAut.mul_apply]
 
 end CFSG.RankThree.PartOne.K133C

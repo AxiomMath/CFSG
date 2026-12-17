@@ -122,12 +122,6 @@ theorem ne_two_smul_of_mem_roots {γ δ : Fin D.rank → ℤ} (hγ : γ ∈ D.ro
 theorem mem_HC {i : Fin m} {x : ↥(leviC D e)} : x ∈ HC D H e i ↔ (x : G) ∈ H (e i) :=
   Iff.rfl
 
-theorem rootGroup_single_le (i : Fin m) : D.rootGroup (Pi.single (e i) 1) ≤ leviC D e :=
-  le_sup_left.trans (rankOne_le_levi D.rootGroup (Finset.mem_image_of_mem e (Finset.mem_univ i)))
-
-theorem rootGroup_neg_single_le (i : Fin m) : D.rootGroup (-Pi.single (e i) 1) ≤ leviC D e :=
-  le_sup_right.trans (rankOne_le_levi D.rootGroup (Finset.mem_image_of_mem e (Finset.mem_univ i)))
-
 section Ext
 
 include he

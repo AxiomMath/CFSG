@@ -6,8 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGAF4Aut
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLine
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcBasic
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicExcSix
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -46,28 +45,10 @@ theorem ggR4RowFact_F4
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 fun h3d => hnd (h3d.trans hdvd)
   exact (largeEvenLabelAll_and hinn hcen).mono fun R _ I _ h => h
 
-private theorem rwf_odd_of_three_dvd_two_pow_add_one {f : ℕ} (h : 3 ∣ 2 ^ f + 1) :
-    Odd f := by
-  rcases Nat.even_or_odd f with he | ho
-  · exfalso
-    obtain ⟨k, hk⟩ := he
-    subst hk
-    have h2 : 2 ^ (k + k) = 4 ^ k := by
-      rw [show k + k = 2 * k by ring, pow_mul]
-      norm_num
-    have h4 : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    have hmod : (2 ^ (k + k) + 1) % 3 = 2 := by
-      rw [h2, Nat.add_mod, h4]
-    have h0 := Nat.dvd_iff_mod_eq_zero.mp h
-    omega
-  · exact ho
-
 theorem ggR4RowFact_E6
   {f : ℕ} (h3 : 3 ∣ 2 ^ f + 1) :
     LargeEvenLabelAll ⟨.E6, 0, f⟩ fun R _ I _ => GGR4RowFact R I := by
-  have hodd : Odd f := rwf_odd_of_three_dvd_two_pow_add_one h3
+  have hodd : Odd f := odd_of_three_dvd_two_pow_add_one h3
   intro Q hQ
   obtain ⟨K, hField, hFinite, hK, hq⟩ := hQ
   let : Field K := hField

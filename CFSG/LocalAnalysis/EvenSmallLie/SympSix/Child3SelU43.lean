@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Model
+import Certificates.Kernel.LocalComp.U43K
 
 public noncomputable section
 
@@ -9,7 +10,7 @@ namespace CFSG.EvenSmallLie.Child3.SelU43
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 open CFSG.LieType.Multipliers.U43 CFSG.ComponentClassification.J2Cover
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
-open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf chain_word_mem getElem!_rawInvs')
+open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf chain_word_mem)
 
 theorem index_sylowT : (sylowT.subgroupOf autT).index = 25515 := by
   have h := (sylowT.subgroupOf autT).card_mul_index
@@ -22,12 +23,10 @@ theorem exists_conj_sylowT :
   exists_conj_mem_of_index sylowT_le_autT (k := 10) (by rw [card_sylowT]; norm_num)
     (by rw [index_sylowT]; decide)
 
-theorem repWords_length : repWords.length = 19 := rfl
-
 theorem wit_ok :
     repWords.all (lettersOK sylowS.size) = true ∧ witWords.all (lettersOK chainS.size) = true ∧
       ∀ j < 19, witOK 820 (repArrs.getD j #[]) (tW (witWords.getD j [])) = true := by
-  have h := wit_check
+  have h := CertificateChecks.KernelLC.U43.witC
   simp only [witCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact ⟨List.all_eq_true.2 h.1.1.1.1, List.all_eq_true.2 h.1.1.1.2, h.2⟩
 
@@ -45,8 +44,8 @@ theorem letters_of_all {k : ℕ} {L : List (List ℤ)} (h : L.all (lettersOK k) 
 
 theorem repArrs_getD {j : ℕ} (hj : j < 19) :
     repArrs.getD j #[] = sylowW (repWords.getD j []) := by
-  rw [repArrs, List.getD_eq_getElem _ _ (by simpa [repWords_length] using hj), List.getElem_map,
-    ← List.getD_eq_getElem _ [] (by rw [repWords_length]; exact hj)]
+  rw [repArrs, List.getD_eq_getElem _ _ (by simpa [CertificateChecks.KernelLC.U43.repWords_length] using hj), List.getElem_map,
+    ← List.getD_eq_getElem _ [] (by rw [CertificateChecks.KernelLC.U43.repWords_length]; exact hj)]
 
 theorem repPerm_spec {j : ℕ} (hj : j < 19) :
     Rep 820 (repArrs.getD j #[]) (repPerm j) ∧ repPerm j ∈ sylowT := by
@@ -69,7 +68,7 @@ theorem sylowGens_rep {l : ℕ} (hl : l < 4) :
       Rep 820 (invCand 820 sylowGens[l]!) (permOfArr 820 sylowGens[l]!)⁻¹ ∧
       permOfArr 820 sylowGens[l]! ∈ sylowT := by
   have h := sylowS_spec l (by rw [sylowS_size]; omega)
-  rw [getElem!_rawInvs' (by rw [sylowS_size]; omega), sylowS_getElem! hl] at h
+  rw [KS.Raw.Orb.rawInvs_get (by rw [sylowS_size]; omega), sylowS_getElem! hl] at h
   exact h
 
 theorem sylowGensT_getElem! {l : ℕ} (hl : l < 4) :
@@ -85,7 +84,7 @@ theorem sylowGensInvT_getElem! {l : ℕ} (hl : l < 4) :
 theorem reps_ok :
     repsOK 820 sylowGensT sylowGensInvT invList (repArrs.map (arrTable 820)) 100 = true ∧
       (repArrs.all fun r => ordTest 820 2 (arrTable 820 r)) = true := by
-  have h := reps_check
+  have h := CertificateChecks.KernelLC.U43.repsC
   simp only [repsCheck, Bool.and_eq_true] at h
   exact h
 
@@ -98,7 +97,7 @@ theorem orderOf_repPerm {j : ℕ} (hj : j < 19) :
     orderOf (repPerm j) = 2 := by
   have hn : (820 : ℕ) < 2 ^ 32 := by norm_num
   have h := List.all_eq_true.1 reps_ok.2 (repArrs.getD j #[]) (by
-    rw [List.getD_eq_getElem _ _ (by simpa [repArrs, repWords_length] using hj)]
+    rw [List.getD_eq_getElem _ _ (by simpa [repArrs, CertificateChecks.KernelLC.U43.repWords_length] using hj)]
     exact List.getElem_mem _)
   exact (ordTest_iff perm_faithful (rep_arrTable hn (repPerm_spec hj).1) (by norm_num)).1 h
 
@@ -110,7 +109,7 @@ theorem exists_rep_of_involution
   set reps := (List.range 19).map repPerm with hreps_def
   have hmap : reps.map CFSG.Sporadic.Schreier.toTable = repArrs.map (arrTable 820) := by
     rw [hreps_def, List.map_map]
-    apply List.ext_getElem (by simp [repArrs, repWords_length])
+    apply List.ext_getElem (by simp [repArrs, CertificateChecks.KernelLC.U43.repWords_length])
     intro k h1 h2
     simp only [List.length_map, List.length_range] at h1
     rw [List.getElem_map, List.getElem_map, List.getElem_range, Function.comp_apply,

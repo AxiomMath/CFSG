@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.SpAgree
 public import CFSG.ClassicalInvolution.WeakCT.SpPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -46,9 +49,9 @@ theorem pair_normalize_sp' {W U V : Subgroup X} (h : SymplecticBlockPair F W U V
   obtain ⟨θ, c, hrange, hker, hinj1, hU, hV⟩ := h
   rw [← spBlock_one_eq_longBlock] at hinj1 hU
   rw [← spBlock_zero_eq_shortBlock] at hV
-  refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, ?_, ker_comp_mulEquiv_le_center hker _, hinj1,
+  refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, ?_, Phan.ker_comp_mulEquiv_le_center hker _, hinj1,
     ?_, ?_⟩
-  · rw [range_comp_mulEquiv, hrange]
+  · rw [Phan.range_comp_mulEquiv, hrange]
   · rw [MonoidHom.range_comp, ← Subgroup.map_map]
     exact hU
   · rw [MonoidHom.range_comp, ← Subgroup.map_map]
@@ -84,7 +87,7 @@ theorem sp_centralizer' (hF : 4 ≤ Nat.card F) (u : Fin 2) {θ₁ : StatedSp 2 
     have hB' := mem_diagTorus2_of_commute_sp_short hs₀ (A := B) (Commute.symm hcomm)
     exact ⟨B, hB', rfl⟩
   ·
-    obtain ⟨s₀, hs₀⟩ := exists_unit_sq_ne_one hF
+    obtain ⟨s₀, hs₀⟩ := exists_unit_sq_ne_one_fin hF
     have h1 := hc (θ₁ (spBlock F 0 (torusHom F s₀))) ⟨_, ⟨s₀, rfl⟩, rfl⟩
     have hx : spBlock F 1 B ∈ (spBlock F 1).range := ⟨B, rfl⟩
     have hd : spBlock F 0 (torusHom F s₀) * spBlock F 1 B * (spBlock F 0 (torusHom F s₀))⁻¹ ∈
@@ -161,7 +164,7 @@ theorem torus_agree_sp_sl3' (hF : 4 ≤ Nat.card F) (u t : Fin 2) {θ₁ : State
     (diagTorus2 F).map (θ₁.comp (spBlock F u)) = (Ds F t).map θ₂ := by
   fin_cases t
   ·
-    have hker := ker_comp_mulEquiv_le_center h₂ (MulAut.conj (swapSL : SL(3, F)))
+    have hker := Phan.ker_comp_mulEquiv_le_center h₂ (MulAut.conj (swapSL : SL(3, F)))
     have := torus_agree_sp_one' hF u hf hker
       (by rw [show B23 F = Bs F 1 from rfl, map_flip_Bs]; exact hM)
       (by
@@ -204,7 +207,7 @@ theorem exists_adjust_sp_long' (hF : 4 ≤ Nat.card F) {θ₀ : StatedSp 2 F →
     have hαd : α d = d' := hf1 ((hα d).trans hd'eq.symm)
     simpa [hαd] using hd'
   obtain ⟨β, α', hβ1, hβ0, hα'D⟩ := exists_extend_sp hF α hαD
-  refine ⟨θ₀.comp β.toMonoidHom, ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
+  refine ⟨θ₀.comp β.toMonoidHom, Phan.ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
   · refine MonoidHom.ext fun A => ?_
     show θ₀ (β (spBlock F 1 A)) = ρ A
     rw [hβ1, hα]
@@ -214,7 +217,7 @@ theorem exists_adjust_sp_long' (hF : 4 ≤ Nat.card F) {θ₀ : StatedSp 2 F →
         simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
         rw [hβ0]
     rw [h]
-    exact range_comp_mulEquiv _ α'
+    exact Phan.range_comp_mulEquiv _ α'
   · have h : (θ₀.comp β.toMonoidHom).comp (spBlock F 0) =
         (θ₀.comp (spBlock F 0)).comp α'.toMonoidHom :=
       MonoidHom.ext fun A => by

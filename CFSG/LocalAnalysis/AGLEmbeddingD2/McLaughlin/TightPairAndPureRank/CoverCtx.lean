@@ -77,22 +77,6 @@ structure CoverCtx (L S₀ A₁ A₂ : Subgroup W) : Prop where
 variable {K : Type} [Group K] [Finite K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K} {M : ℕ}
 
-theorem exists_conj_borelQuotient {L S₀ : Subgroup W} (hS : IsSylowTwoOf S₀ L)
-    {π : K →* ↥L ⧸ Subgroup.center ↥L} (h : BorelQuotient D n H π M) :
-    ∃ π' : K →* ↥L ⧸ Subgroup.center ↥L, BorelQuotient D n H π' M ∧
-      (S₀.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L)) = (posUnipotent D).map π' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hSS⟩ := Lie.exists_sylow_of_isSylowTwoOf hS
-  set q : ↥L →* ↥L ⧸ Subgroup.center ↥L := QuotientGroup.mk' (Subgroup.center ↥L) with hq
-  have hqs : Function.Surjective q := QuotientGroup.mk'_surjective _
-  set T : Sylow 2 (↥L ⧸ Subgroup.center ↥L) := S.mapSurjective hqs with hT
-  have hTc : (T : Subgroup (↥L ⧸ Subgroup.center ↥L)) = (S : Subgroup ↥L).map q := by
-    rw [hT, Sylow.coe_mapSurjective]
-  obtain ⟨π', hπ', hker, hTπ⟩ := h.exists_conj_eq T
-  refine ⟨π', ⟨h.ct, h.extras, h.pGroup, hπ', h.odd, h.torus_pow,
-    fun z hz => h.ker_central z (hker ▸ hz), fun z hz => h.ker_pow z (hker ▸ hz)⟩, ?_⟩
-  rw [← hTπ, hTc, hSS]
-
 theorem CoverCtx.cover {L S₀ A₁ A₂ : Subgroup W} (ctx : CoverCtx L S₀ A₁ A₂)
     {π : K →* ↥L ⧸ Subgroup.center ↥L} (h : BorelQuotient D n H π M) :
     ∃ π' : K →* ↥L ⧸ Subgroup.center ↥L, BorelQuotient D n H π' M ∧

@@ -66,7 +66,7 @@ theorem sigmaTwo_fix : ∀ x ∈ fixTwo, sigmaTwo x = x := by decide
 
 theorem t0_phiFun : ∀ w : W, t0 * phiFun w * t0 = phiFun (swapW w) := by decide +kernel
 
-theorem altOn_iff : ∀ w : W, (sign (phiFun w) = 1 ∧ (phiFun w).support ⊆ fixTwo) ↔
+theorem altOn_iff : ∀ w : W, (sign (phiFun w) = 1 ∧ (phiFun w).supportFinset ⊆ fixTwo) ↔
     (w.1.1 = 1 ∧ parD w.1.2 = w.2) := by decide +kernel
 
 theorem sign_iff : ∀ w : W, sign (phiFun w) = 1 ↔ parD w.1.1 * parD w.1.2 = w.2 := by

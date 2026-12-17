@@ -37,7 +37,7 @@ theorem t1bLieHardAt_lin_aux (hGA : CFSG.Open.GriessAllModelsStatement) {t : Sta
     (hn : 3 ≤ n) (hpg : p ∣ diagGcd t n r f) :
     CFSG.Open.pRank p (⊤ : Subgroup (MulAut L)) ≤ CFSG.Open.pRank p (⊤ : Subgroup L) + 1 := by
   have hcl : StatedClassicalModel (L ⧸ Subgroup.center L) t n r f := classical_of_lieModel hm ht
-  have hcen := center_centerQuotient_eq_bot hq
+  have hcen := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have hA := pRank_mulAut_le_mulAut_centerQuotient hq.1 hp (L := L)
   have hS2 : n - 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (L ⧸ Subgroup.center L)) :=
     n_sub_two_le_pRank_of_model hcl ht (by omega) hp hp2 hpg

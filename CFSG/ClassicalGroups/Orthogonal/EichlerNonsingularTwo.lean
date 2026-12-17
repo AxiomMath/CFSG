@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -88,15 +89,6 @@ private theorem linearIndependent_pair_singular {z x : V} (hz0 : z ≠ 0) (hz : 
     · exact ha h
     · exact hz0 h
   · rfl
-
-omit [FiniteDimensional F V] [CharP F 2] in
-private theorem eichler_sub_mem_span_pair (u w y : V) :
-    eichler Q u w y - y ∈ Submodule.span F {u, w} := by
-  obtain ⟨a, b, hy⟩ := eichler_apply_eq_add (Q := Q) u w y
-  rw [hy]
-  have h : y + a • w + b • u - y = b • u + a • w := by abel
-  rw [h]
-  exact Submodule.mem_span_pair.mpr ⟨b, a, rfl⟩
 
 theorem mem_rootGroup_or_reflect_mul_mem (hQ : (polarBilin Q).Nondegenerate) {z x : V}
     (hz0 : z ≠ 0) (hz : Q z = 0) (hzx : polar Q z x = 0) (hx : Q x = 1) {g : V ≃ₗ[F] V}
@@ -205,7 +197,7 @@ theorem mem_rootGroup_or_reflect_mul_mem (hQ : (polarBilin Q).Nondegenerate) {z 
     have hx0 : Q x ≠ 0 := by rw [hx]; exact one_ne_zero
     have hzx' : polar Q x z = 0 := by rw [polar_comm, hzx]
     have hxx : polar Q x x = 0 := by
-      rw [polar_self_eq_two_mul, hx, CharTwo.two_eq_zero, zero_mul]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx, CharTwo.two_eq_zero, zero_mul]
     have hrO : reflect Q x ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
       reflect_mem_orthogonalGroup Q x
     have hrgO : reflect Q x * g ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=

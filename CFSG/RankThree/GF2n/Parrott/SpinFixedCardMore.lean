@@ -15,12 +15,6 @@ open scoped Matrix
 theorem v_eq_x45_mul_f45 : v = x45 * f45 := by
   decide +kernel
 
-theorem y45_pow_five : y45 ^ 5 = 1 := by
-  decide +kernel
-
-theorem y45_ne_one : y45 ≠ 1 := by
-  decide +kernel
-
 theorem fixCard_matWord_uWord_mul_Mx_mul_Mf :
     fixCard (matWord (toSpinWord uWord) * Mx * Mf) = 16 := by
   decide +kernel
@@ -59,7 +53,7 @@ private def genWord : Bool → List ℕ
 
 private def genMat (b : Bool) : Matrix (Fin 8) (Fin 8) (ZMod 2) := matOfWord (genWord b)
 
-private theorem uv_mul_self : (u * v) * (u * v) = 1 := by
+public theorem uv_mul_self : (u * v) * (u * v) = 1 := by
   decide +kernel
 
 private theorem uv_ne_one : u * v ≠ 1 := by
@@ -92,9 +86,6 @@ private def fVec (m : ℕ) : V := fun i => (((m >>> (i : ℕ)) % 2 : ℕ) : ZMod
 private def fBasis : List ℕ := [12, 22, 64, 134]
 
 private theorem bitmask_fVec : ∀ m ∈ fBasis, bitmask (fVec m) = m := by
-  decide +kernel
-
-private theorem bitmask_lt : ∀ x : V, bitmask x < 256 := by
   decide +kernel
 
 private theorem fBasis_singular : ∀ m ∈ fBasis, q (fVec m) = 0 := by
@@ -217,9 +208,9 @@ theorem orderOf_y45_A :
   refine orderOf_eq_prime ?_ ?_
   · apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one]
-    exact y45_pow_five
+    exact CertificateChecks.KernelU42Ten.y45_pow_five
   · intro h
-    apply y45_ne_one
+    apply CertificateChecks.KernelU42Ten.y45_ne_one
     have h' := congrArg Subtype.val h
     simpa using h'
 
@@ -248,7 +239,7 @@ theorem spinFixedCard_five (a : ↥QA45.originalSubgroup) (ha : orderOf a = 5) :
   have hindex : ∀ B : Subgroup ↥QA45.originalSubgroup, Nat.card B = 5 → B.index = 10368 := by
     intro B hB
     have h := Subgroup.card_mul_index B
-    rw [hB, card_A45] at h
+    rw [hB, card_QA45] at h
     omega
   have hBa : Nat.card (Subgroup.zpowers a) = 5 := by rw [Nat.card_zpowers, ha]
   have hBy : Nat.card (Subgroup.zpowers
@@ -391,7 +382,7 @@ private theorem card_centralizer_uvA_le :
     Nat.card (Subgroup.centralizer ({uvA} : Set ↥QA45.originalSubgroup)) ≤ 1440 := by
   have h1 := Subgroup.card_mul_index
     (Subgroup.centralizer ({uvA} : Set ↥QA45.originalSubgroup))
-  rw [Subgroup.index_centralizer_eq_ncard, card_A45] at h1
+  rw [Subgroup.index_centralizer_eq_ncard, card_QA45] at h1
   have h36 := card_conjugatesOf_uvA
   nlinarith [h1, h36]
 

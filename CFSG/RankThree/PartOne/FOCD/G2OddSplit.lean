@@ -24,7 +24,7 @@ theorem pRankLeTwo_G2_oddsplit (hK : Odd (Nat.card K)) (hp : p.Prime) (hp3 : 3 <
   obtain ⟨hconj, ⟨φ⟩, -⟩ := odd_G2_split_prime_toral_Sylow_and_centralizers K hK hp hp3 hpq
   exact pRankLeTwo_of_conj_cyclic2 hp (H := (torusGroup .G2 K).subgroupOf (adjointGroup .G2 K))
     (G₁ := Kˣ) (G₂ := Kˣ)
-    ((Subgroup.subgroupOfEquivOfLe torusGroup_le_adjointGroup_G2).trans
+    ((Subgroup.subgroupOfEquivOfLe AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint).trans
       (φ.symm.trans (piFinTwoMulEquiv Kˣ))) hconj
 
 theorem compGoodZAt_G2_oddsplit (hK : Odd (Nat.card K)) (hp : p.Prime) (hp3 : 3 < p)

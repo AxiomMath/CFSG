@@ -14,7 +14,7 @@ theorem fourGroup_transport {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : ∃ F : Subgroup B, IsElemAbelian 2 F ∧ Nat.card F = 4 ∧ F ⊓ Subgroup.center B = ⊥) :
     ∃ F : Subgroup A, IsElemAbelian 2 F ∧ Nat.card F = 4 ∧ F ⊓ Subgroup.center A = ⊥ := by
   obtain ⟨F, hF, hcard, hz⟩ := h
-  refine ⟨F.map e.symm.toMonoidHom, Q3Y.isElemAbelian_map e.symm.toMonoidHom hF, ?_, ?_⟩
+  refine ⟨F.map e.symm.toMonoidHom, HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map e.symm.toMonoidHom hF, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
   · rw [eq_bot_iff]
     intro g hg
@@ -38,7 +38,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 theorem fourGroup_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {n : ℕ} (hn : 3 ≤ n) :
     ∃ F : Subgroup (Su K p f n), IsElemAbelian 2 F ∧ Nat.card F = 4 ∧
       F ⊓ Subgroup.center (Su K p f n) = ⊥ := by
-  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hneg : (-1 : K) ≠ 1 := by
     intro h
     apply h2

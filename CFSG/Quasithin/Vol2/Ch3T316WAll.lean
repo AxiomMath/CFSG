@@ -15,6 +15,7 @@ public import CFSG.Quasithin.Vol2.Ch3E215MSp4
 public import CFSG.Quasithin.Vol2.Ch3T316WAtoms
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BK
 public import CFSG.Quasithin.EmptyFaithful.E22NMain
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -24,10 +25,10 @@ theorem theorem316Statement_of_facts
     (h22N : E2.E22StatementNoN) (hC58 : TheoremC58) (hR : Ch3E213M.FactSp4TransvRefl)
     (hCTwo : Ch3E213M.FactSp4CTwo) : Theorem316Statement :=
   theorem316Statement_of B513N.b513Nonsolvable_holds
-    (Ch3E213M.e213Member_of_facts C129Native.a38ForSQTKCat_proved h22N hR hCTwo)
-    (Ch3E215M.e215Member_of_packages h22N (Ch3E215M.pkgL2Paired215 C129Native.a38ForSQTKCat_proved)
-        (Ch3E215M.pkgSzPaired215 C129Native.a38ForSQTKCat_proved)
-        (Ch3E215M.pkgOddPaired215 C129Native.a38ForSQTKCat_proved) Ch3E215M.pkgBenderSingle215
+    (Ch3E213M.e213Member_of_facts H13.A7.a38ForSQTKCat_holds h22N hR hCTwo)
+    (Ch3E215M.e215Member_of_packages h22N (Ch3E215M.pkgL2Paired215 H13.A7.a38ForSQTKCat_holds)
+        (Ch3E215M.pkgSzPaired215 H13.A7.a38ForSQTKCat_holds)
+        (Ch3E215M.pkgOddPaired215 H13.A7.a38ForSQTKCat_holds) Ch3E215M.pkgBenderSingle215
         Ch3E215M.pkgL3215
         (Ch3E213M.pkgSp4215_of Ch3E213M.irrStatement_holds (Ch3E213M.G41.factSp4TransvW_of_refl hR)
             Ch3E215M.Sp4.sp4MemberE215_holds

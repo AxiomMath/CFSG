@@ -22,7 +22,7 @@ theorem ks129OTwoL3_holds :
     ⟨isSimpleGroup_of_isoLThreePi he hp2 hiso, e9Q8_of_isoLThreePi he hiso,
       fourGroup_of_isoLThreePi he hp2 hiso, fun Y' _ _ Z _ hY' hZc hcop ⟨e'⟩ =>
         KFacts.KS14.ks18Mult_lThreePi Y' Z hY' hZc hcop
-          ⟨p, e, hp, he, Sec8.Item82OneProof.isoLThreePi_of_mulEquiv e' hiso⟩⟩
+          ⟨p, e, hp, he, Sec14.isoLThreePi_of_mulEquiv148 e' hiso⟩⟩
   have hker : (QuotientGroup.mk' (aschbacherSolvableCore 3 X)).ker =
       aschbacherSolvableCore 3 X := QuotientGroup.ker_mk' _
   have hle := ker_le_pCore_two_L3 hL (QuotientGroup.mk' (aschbacherSolvableCore 3 X))

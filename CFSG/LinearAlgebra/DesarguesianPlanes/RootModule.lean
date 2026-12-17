@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -138,26 +140,6 @@ section Module
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_right_of_commute {a u v : G}
-    (h₁ : Commute u ⁅a, v⁆) : ⁅a, u * v⁆ = ⁅a, u⁆ * ⁅a, v⁆ := by
-  simp only [commutatorElement_def]
-  have h := h₁.eq
-  simp only [commutatorElement_def] at h
-  calc a * (u * v) * a⁻¹ * (u * v)⁻¹ = a * u * a⁻¹ * u⁻¹ * (u * (a * v * a⁻¹ * v⁻¹) * u⁻¹) := by
-        group
-    _ = a * u * a⁻¹ * u⁻¹ * (a * v * a⁻¹ * v⁻¹) := by
-        rw [h]
-        group
-
-theorem commutatorElement_mul_left' (a b v : G) :
-    ⁅a * b, v⁆ = a * ⁅b, v⁆ * a⁻¹ * ⁅a, v⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_commutatorElement_mul (a u : G) : a * u * a⁻¹ = ⁅a, u⁆ * u := by
-  simp only [commutatorElement_def]
-  group
-
 variable (π : GL (Fin 2) F →* G) (V₁ V₂ : Subgroup G)
 
 structure IsRootModule : Prop where
@@ -188,7 +170,7 @@ include hV
   map_mul' u v := by
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
-    apply commutatorElement_mul_right_of_commute
+    apply Quasithin.F112R.St84.commutatorElement_mul_right_eq
     exact (hV.comm₁₂ _ (hV.up₂ c v v.2) _ u.2).symm
 
 theorem lam_coe (c : F) (v : V₂) : (hV.lam c v : G) = ⁅π (upperGL c), (v : G)⁆ := rfl
@@ -201,7 +183,7 @@ theorem lam_coe (c : F) (v : V₂) : (hV.lam c v : G) = ⁅π (upperGL c), (v : 
   map_mul' u v := by
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
-    apply commutatorElement_mul_right_of_commute
+    apply Quasithin.F112R.St84.commutatorElement_mul_right_eq
     exact hV.comm₁₂ _ u.2 _ (hV.low₁ d v v.2)
 
 theorem mu_coe (d : F) (v : V₁) : (hV.mu d v : G) = ⁅π (lowerGL d), (v : G)⁆ := rfl
@@ -209,7 +191,7 @@ theorem mu_coe (d : F) (v : V₁) : (hV.mu d v : G) = ⁅π (lowerGL d), (v : G)
 theorem lam_add (c c' : F) (v : V₂) : hV.lam (c + c') v = hV.lam c v * hV.lam c' v := by
   apply Subtype.ext
   simp only [lam_coe, Subgroup.coe_mul]
-  rw [← upperGL_add, map_mul, commutatorElement_mul_left']
+  rw [← upperGL_add, map_mul, commutatorElement_mul_left_eq_conj_mul]
   have h := hV.up₁ c _ (hV.up₂ c' v v.2)
   rw [h, mul_inv_cancel_right]
   exact hV.comm₁ _ (hV.up₂ c' v v.2) _ (hV.up₂ c v v.2)
@@ -217,7 +199,7 @@ theorem lam_add (c c' : F) (v : V₂) : hV.lam (c + c') v = hV.lam c v * hV.lam 
 theorem mu_add (d d' : F) (v : V₁) : hV.mu (d + d') v = hV.mu d v * hV.mu d' v := by
   apply Subtype.ext
   simp only [mu_coe, Subgroup.coe_mul]
-  rw [← lowerGL_add, map_mul, commutatorElement_mul_left']
+  rw [← lowerGL_add, map_mul, commutatorElement_mul_left_eq_conj_mul]
   have h := hV.low₂ d _ (hV.low₁ d' v v.2)
   rw [h, mul_inv_cancel_right]
   exact hV.comm₂ _ (hV.low₁ d' v v.2) _ (hV.low₁ d v v.2)
@@ -237,11 +219,11 @@ theorem mu_neg (d : F) (v : V₁) : hV.mu (-d) v = (hV.mu d v)⁻¹ := by
 
 theorem up_conj (c : F) (u : V₂) :
     π (upperGL c) * u * (π (upperGL c))⁻¹ = (hV.lam c u : G) * u := by
-  rw [lam_coe, conj_eq_commutatorElement_mul]
+  rw [lam_coe, conj_eq_commutator_mul]
 
 theorem low_conj (d : F) (v : V₁) :
     π (lowerGL d) * v * (π (lowerGL d))⁻¹ = (hV.mu d v : G) * v := by
-  rw [mu_coe, conj_eq_commutatorElement_mul]
+  rw [mu_coe, conj_eq_commutator_mul]
 
 theorem eq_one_of_commute_upper {v₁ v₂ : G} (h₁ : v₁ ∈ V₁) (h₂ : v₂ ∈ V₂)
     (h : ∀ c : F, π (upperGL c) * (v₁ * v₂) = v₁ * v₂ * π (upperGL c)) : v₂ = 1 := by

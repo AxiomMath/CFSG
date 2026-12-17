@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TJExc
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -91,7 +93,7 @@ theorem congr_mem_matrixProjectiveImage
       statedPointFamily (coe_quadPlus 4 (GaloisField 3 1))) :
     MulAut.congr (plusCoordinateEquiv 4 (GaloisField 3 1)) β ∈
       matrixProjectiveImage (coordinateQuadPlus 4 (GaloisField 3 1)) := by
-  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [natCard_galoisField_three, pow_one]
+  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three, pow_one]
   have hT : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 (GaloisField 3 1))))
       .POmegaPlus 4 3 1 :=
     ⟨⟨Nat.prime_three, le_rfl, le_rfl⟩, GaloisField 3 1, inferInstance, inferInstance, hK,
@@ -112,7 +114,7 @@ theorem sq_mem_inner_or_of_smul_pointFamily
     β₁ ^ 2 ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner _ ∨
       β₂ ^ 2 ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner _ ∨
       (β₁ * β₂) ^ 2 ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner _ := by
-  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [natCard_galoisField_three, pow_one]
+  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three, pow_one]
   have hT : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 (GaloisField 3 1))))
       .POmegaPlus 4 3 1 :=
     ⟨⟨Nat.prime_three, le_rfl, le_rfl⟩, GaloisField 3 1, inferInstance, inferInstance, hK,
@@ -134,7 +136,7 @@ theorem sq_mem_inner_or_of_smul_pointFamily
       (MulAut.congr (plusCoordinateEquiv 4 (GaloisField 3 1))).injective ?_⟩
     rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply,
       map_pow, ← hy]
-  rcases mem_isometryRange_or natCard_galoisField_three hQ (congr_mem_matrixProjectiveImage β₁ h₁)
+  rcases mem_isometryRange_or Q3Z.natCard_galoisField_three hQ (congr_mem_matrixProjectiveImage β₁ h₁)
       (congr_mem_matrixProjectiveImage β₂ h₂) with h | h | h
   · exact Or.inl (hpull β₁ h)
   · exact Or.inr (Or.inl (hpull β₂ h))

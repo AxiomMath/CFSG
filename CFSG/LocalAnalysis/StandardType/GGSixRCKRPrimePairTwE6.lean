@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacEAll
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcKacCount
 public import CFSG.ClassicalInvolution.ModelFacts.Models
 public import CFSG.LieType.HighestRoot.RootsUnitary
+import CFSG.Shared.LocalAnalysis.StandardType.GGInterfaceDefs
 
 public section
 
@@ -58,54 +59,6 @@ theorem rckTw_levi_E78
     rw [hroots, hCeq, rootsOf_eq_parabolicRoots kacE8 facts_E8 (J := e6Nodes Tag.E8)
       (by decide) (fun j => by simp only [e6Nodes, Set.mem_ofPred_eq]; revert j; decide)]
 
-theorem rckTw_isLongestRoot_of_maxHeight
-    {K : Type*} [Group K] {D : UniversalRootDatum K}
-    (hirr : IsIrreducible D.cartan) (hdiv : D.divisible = ∅)
-    {γ₀ : Fin D.rank → ℤ} (hγ₀ : γ₀ ∈ D.roots)
-    (hmax : ∀ δ ∈ D.roots, ht δ ≤ ht γ₀) : IsLongestRoot D γ₀ := by
-  have hrank : 0 < D.rank := by
-    obtain ⟨w, i, -⟩ | ⟨w, i, -, -⟩ := hγ₀
-    · exact Fin.pos i
-    · exact Fin.pos i
-  obtain ⟨r, hr⟩ := exists_isHighestRoot D hirr hdiv hrank
-  have hdom : IsDominant D.isFiniteType γ₀ :=
-    isDominant_of_ht_le D.isFiniteType fun k =>
-      hmax _ (weylAction_mem_roots D.isFiniteType _ hγ₀)
-  have h0 : (0 : Fin D.rank → ℤ) ≤ γ₀ := nonneg_of_isDominant D.isFiniteType hγ₀ hdom
-  rcases hr.mem_roots with ⟨w, i, hwi⟩ | ⟨w, i, hi, hwi⟩
-  · have hle : γ₀ ≤ r :=
-      le_of_nonneg D.isFiniteType hirr hwi hr.longest hr.dominant hγ₀ h0
-    have hht : ht γ₀ = ht r :=
-      le_antisymm (hr.height_le γ₀ hγ₀) (hmax r hr.mem_roots)
-    have hsum : ∑ k, (r - γ₀) k = 0 := by
-      have h1 : (∑ k, r k) - (∑ k, γ₀ k) = 0 := by
-        have : ht r = ht γ₀ := hht.symm
-        simpa only [ht] using sub_eq_zero.mpr this
-      calc ∑ k, (r - γ₀) k = (∑ k, r k) - (∑ k, γ₀ k) := by
-            simp only [Pi.sub_apply, Finset.sum_sub_distrib]
-        _ = 0 := h1
-    have heq : γ₀ = r := by
-      have hsub : r - γ₀ = 0 := by
-        by_contra hne
-        have h0' : 0 ≤ r - γ₀ := sub_nonneg.mpr hle
-        have h1 := one_le_sum_of_nonneg h0' hne
-        omega
-      exact (sub_eq_zero.mp hsub).symm
-    rw [heq]
-    exact hr.isLongestRoot
-  · rw [hdiv] at hi
-    exact absurd hi (Set.notMem_empty i)
-
-theorem rckTw_isLongestRoot_of_longRoot
-    {K : Type*} [Group K] {D : UniversalRootDatum K}
-    (hirr : IsIrreducible D.cartan) (hdiv : D.divisible = ∅)
-    {β : Fin D.rank → ℤ} (hβ : GGLongRoot D β) : IsLongestRoot D β := by
-  obtain ⟨w, γ₀, hγ₀, hmax, hβeq⟩ := hβ
-  have hL : IsLongestRoot D γ₀ :=
-    rckTw_isLongestRoot_of_maxHeight hirr hdiv hγ₀ hmax
-  have hmap : IsLongestRoot D (weylAction D.isFiniteType w γ₀) := hL.map_weylAction w
-  simpa [hβeq] using hmap
-
 
 theorem rckPairTwE6_holds
     : RCKPairTwE6 := by
@@ -122,7 +75,7 @@ theorem rckPairTwE6_holds
     simp [twistKind, hout, h6, hne] at hkind
     split_ifs at hkind
   have hτ := rckA4_tag h6
-  have hpL := rckA4_cast_ne_zero hp hp2
+  have hpL := rck_natCast_ne_zero_GGL hp hp2
   have hh : 0 < h := by
     rcases Nat.eq_zero_or_pos h with h0 | h0
     · have := S.hqpow.1

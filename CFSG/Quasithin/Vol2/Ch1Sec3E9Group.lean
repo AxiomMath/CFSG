@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,29 +18,12 @@ theorem isMulCommutative_of_card_nine {P : Subgroup G} (hP : Nat.card P = 9) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hP]; norm_num)
 
-theorem mul_comm_of_card_nine {P : Subgroup G} (hP : Nat.card P = 9) {a b : G} (ha : a ∈ P)
-    (hb : b ∈ P) : a * b = b * a := by
-  exact congrArg Subtype.val
-    ((isMulCommutative_of_card_nine hP).is_comm.comm (⟨a, ha⟩ : P) ⟨b, hb⟩)
-
 theorem commutator_eq_bot_of_card_nine {P : Subgroup G} (hP : Nat.card P = 9) : ⁅P, P⁆ = ⊥ := by
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
   intro b hb
   exact mul_comm_of_card_nine hP hb ha
-
-theorem card_eq_three_of_lt {P U : Subgroup G} (hP : Nat.card P = 9) (hUP : U ≤ P)
-    (hU1 : U ≠ ⊥) (hUP' : U ≠ P) : Nat.card U = 3 := by
-  have : Finite P := Nat.finite_of_card_ne_zero (by rw [hP]; norm_num)
-  have hdvd : Nat.card U ∣ 3 ^ 2 := by
-    rw [show (3 : ℕ) ^ 2 = 9 by norm_num, ← hP]
-    exact Subgroup.card_dvd_of_le hUP
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
-  interval_cases k
-  · exact absurd (Subgroup.card_eq_one.mp (by simpa using hk')) hU1
-  · simpa using hk'
-  · exact absurd (Subgroup.eq_of_le_of_card_ge hUP (by rw [hP, hk']; norm_num)) hUP'
 
 section Rank
 
@@ -227,33 +212,13 @@ theorem exists_invariant_of_index_two {P N N₀ : Subgroup G} (hP : Nat.card P =
     intro n hn
     exact mem_normalizer_of_map_conj_le (hmap n hn) (hmap n⁻¹ (N.inv_mem hn))
 
-theorem centralizer_le_normalizer_self (L : Subgroup G) :
-    Subgroup.centralizer (L : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_centralizer_iff] at hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  constructor
-  · intro hl
-    have e : c * l * c⁻¹ = l := by rw [← hc l hl, mul_inv_cancel_right]
-    rw [e]
-    exact hl
-  · intro hl
-    have h1 := hc _ hl
-    have h2 : c * l = c * (c * l * c⁻¹) := by
-      calc c * l = c * l * c⁻¹ * c := by group
-        _ = c * (c * l * c⁻¹) := h1
-    have e : l = c * l * c⁻¹ := mul_left_cancel h2
-    rw [e]
-    exact hl
-
 theorem mem_centralizer_of_pow_three_eq_one [Finite G] {L : Subgroup G}
     (hZ : L ⊓ Subgroup.centralizer (L : Set G) = ⊥) (h3 : ¬ 3 ∣ Nat.card L) {x : G}
     (hx : x ∈ L ⊔ Subgroup.centralizer (L : Set G)) (hx3 : x ^ 3 = 1) :
     x ∈ Subgroup.centralizer (L : Set G) := by
   have hCN : Subgroup.centralizer (L : Set G) ≤ Subgroup.normalizer (L : Set G) :=
-    centralizer_le_normalizer_self L
-  obtain ⟨l, hl, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer hCN).1 hx
+    centralizer_le_normalizer_set L
+  obtain ⟨l, hl, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCN).1 hx
   have hlc : l * c = c * l := (Subgroup.mem_centralizer_iff.mp hc) l hl
   have hl3 : l ^ 3 = 1 := by
     have h1 : l ^ 3 * c ^ 3 = 1 := by rw [← Commute.mul_pow hlc, hx3]
@@ -276,7 +241,7 @@ theorem mem_centralizer_of_pow_three_eq_one [Finite G] {L : Subgroup G}
 theorem mem_of_mem_sup_of_pow_three_eq_one [Finite G] {L O : Subgroup G} (hO : IsPGroup 2 O)
     (hOL : O ≤ Subgroup.normalizer (L : Set G)) {x : G} (hx : x ∈ L ⊔ O) (hx3 : x ^ 3 = 1) :
     x ∈ L := by
-  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_iff_of_le_normalizer hOL).1 hx
+  obtain ⟨l, hl, o, ho, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hOL).1 hx
   have hpow : ∀ n : ℕ, ∃ l' ∈ L, (l * o) ^ n = l' * o ^ n := by
     intro n
     induction n with

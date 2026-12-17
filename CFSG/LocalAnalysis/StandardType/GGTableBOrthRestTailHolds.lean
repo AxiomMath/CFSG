@@ -120,7 +120,7 @@ theorem torus_minus [Finite K] [CharP K 2] {n p : ℕ} (b c : K) (hK : Nat.card 
   have hP := torusConcl_of_frame (minusFrame (m := m) b c) hp hp2 hM hσ hm
     (P := Subgroup.zpowers (planeGL M)) (SP := Set.range (planePos m))
     (Subgroup.zpowers_le.mpr (planeGL_mem_suppSub M)) (disjoint_planePos b c)
-    (isElemAbelian_zpowers' (by rw [← map_pow, hMp, map_one])) (Subgroup.zpowers_le.mpr hPΩ)
+    (SectionRank.QTK.isElemAbelian_zpowers (by rw [← map_pow, hMp, map_one])) (Subgroup.zpowers_le.mpr hPΩ)
     (e := 1) (by rw [Nat.card_zpowers, orderOf_injective _ planeGL_injective, hM, pow_one])
   rw [TableBOrth.coe_qMinusForm, show m - 1 + 1 = m by omega] at hP
   exact exists_R_of_torusConcl (TableBOrth.scalars_subgroupOf_omegaMinus_eq_bot b c) hP

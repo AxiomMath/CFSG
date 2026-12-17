@@ -15,8 +15,8 @@ open scoped Pointwise
 theorem card_J_factorization_b (hF : J4Basic) : (Nat.card J).factorization 2 = 21 := by
   rw [hF.cardJ]
   have h : (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
@@ -52,7 +52,7 @@ theorem eta_conj_root_b
   obtain ⟨o, ho, p, hp, hpc⟩ := orbit_cover c hc hc0
   have hconj := eta_conj_orbit_b hM ho hp
   rw [hpc] at hconj
-  rcases orbit_roots o ho with h | h
+  rcases EvenSporadicStandard.J4Std.DataMod.orbit_root_cases o ho with h | h
   · left; rwa [h] at hconj
   · right; rwa [h] at hconj
 

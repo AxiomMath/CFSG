@@ -14,19 +14,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_iSup {ι : Sort*} (H : ι → Subgroup G) (g : G) :
-    CFSG.conjugate (⨆ i, H i) g = ⨆ i, CFSG.conjugate (H i) g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_iSup _ _
-
-theorem map_conjugate {G' : Type*} [Group G'] (f : G →* G') (H : Subgroup G) (g : G) :
-    (CFSG.conjugate H g).map f = CFSG.conjugate (H.map f) (f g) := by
-  unfold CFSG.conjugate
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem conjugate_eq_map_conj {s : G} (hs : s * s = 1) (K : Subgroup G) :
     CFSG.conjugate K s = K.map (MulAut.conj s).toMonoidHom := by
   unfold CFSG.conjugate
@@ -34,12 +21,12 @@ theorem conjugate_eq_map_conj {s : G} (hs : s * s = 1) (K : Subgroup G) :
 
 theorem conjugate_conjugate_self {s : G} (hs : s * s = 1) (K : Subgroup G) :
     CFSG.conjugate (CFSG.conjugate K s) s = K := by
-  rw [BenderBranch.conjugate_conjugate, hs, BenderBranch.conjugate_one]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hs, LiteratureLocal.conjugate_one']
 
 theorem conjugate_le_of_mem_normalizer {H K : Subgroup G} {g : G} (hHK : H ≤ K)
     (hg : g ∈ Subgroup.normalizer (K : Set G)) : CFSG.conjugate H g ≤ K := by
-  have h := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg
-  calc CFSG.conjugate H g ≤ CFSG.conjugate K g := BenderBranch.conjugate_mono hHK g
+  have h := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hg
+  calc CFSG.conjugate H g ≤ CFSG.conjugate K g := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hHK g
     _ = K := h
 
 end Conj
@@ -79,7 +66,7 @@ theorem isTwoComponentIn_iff {L C : Subgroup G} (hLC : L ≤ C) :
   constructor
   · rintro ⟨hL, hq⟩
     refine (TwoComponentTransport.subgroupOf_iff L C hLC).mpr ⟨?_, ?_, ?_⟩
-    · exact subgroupOf_isSubnormal_of_open (CFSG.Quasithin.subnormal_of_mem_cComp hL)
+    · exact ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary (CFSG.Quasithin.subnormal_of_mem_cComp hL)
     · exact twoResidual_eq_top_of_perfect
         (Subgroup.isPerfect_iff.mpr (CFSG.Quasithin.perfect_of_mem_cComp hL))
     · exact CFSG.Quasithin.A3.isQuasisimple_iff_open.mp hq
@@ -90,7 +77,7 @@ theorem isTwoComponentIn_iff {L C : Subgroup G} (hLC : L ≤ C) :
       Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hLC).toMonoidHom)
         (Subgroup.subgroupOfEquivOfLe hLC).surjective
     have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hperfL
-    refine ⟨⟨?_, hperf, open_isSubnormal_of_subgroupOf hLC hsub, ?_⟩,
+    refine ⟨⟨?_, hperf, AGLEmbeddingD2.Tits.GN516.isSubnormal_of_mathlib hLC hsub, ?_⟩,
       CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq⟩
     · intro hbot
       have := Quasisimple.nontrivial hq
@@ -100,7 +87,7 @@ theorem isTwoComponentIn_iff {L C : Subgroup G} (hLC : L ≤ C) :
     · intro K hKL hKne hKperf hKsub
       have hKC : K ≤ C := hKL.le.trans hLC
       have hK' : CFSG.Open.IsSubnormal (K.subgroupOf C) ⊤ :=
-        Components.chain_of_mathlib_subnormal (subgroupOf_isSubnormal_of_open hKsub)
+        Open.IsSubnormal.of_mathlib (ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary hKsub)
       rcases TwoComponentSubnormal.contains_or_normalizes_core (L.subgroupOf C) (K.subgroupOf C)
         h hK' with hle | ⟨-, hcomm⟩
       · refine hKL.not_ge (fun x hx => ?_)
@@ -178,7 +165,7 @@ theorem oddTwoCore_eq_comap_center {M : Subgroup G}
     rw [h2]
     exact pPrimeCore_quotient_eq_bot_of_eq (CFSG.oddCore ↥M) h1
   have hp : CFSG.pCore 2 (↥M ⧸ CFSG.oddCore ↥M) = Subgroup.center (↥M ⧸ CFSG.oddCore ↥M) :=
-    le_antisymm (pCore_le_center_of_isQuasisimple hq) (center_le_pCore_of_oddCore_eq_bot hbot)
+    le_antisymm (Quasithin.H13.NQRigid.pCore_le_center_of_quasisimple hq) (center_le_pCore_of_oddCore_eq_bot hbot)
   unfold oddTwoCore
   rw [hp]
 
@@ -199,7 +186,7 @@ theorem ker_eq_oddTwoCore {M : Subgroup G} (hq : CFSG.IsQuasisimple (↥M ⧸ CF
         (CFSG.oddCore ↥M).card_map_dvd f
       have hoddT : Odd (Nat.card T) := by
         rw [htop, Subgroup.card_top] at hdvd
-        exact (EscapingLocal.odd_card_oddCore ↥M).of_dvd_nat hdvd
+        exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥M).of_dvd_nat hdvd
       have hsolv : Group.IsSolvable T := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hoddT
       exact Group.IsPerfect.not_isSolvable T hsolv
   let fb : (↥M ⧸ CFSG.oddCore ↥M) →* T := QuotientGroup.lift (CFSG.oddCore ↥M) f hO

@@ -1,26 +1,12 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.StandardType.SCFourCover
-
-private theorem two_pow_mod_six_plainOrd (k : ℕ) :
-    2 ^ (2 * k + 1) % 6 = 2 ∧ 2 ^ (2 * k + 2) % 6 = 4 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have e1 : 2 ^ (2 * (k + 1) + 1) = 2 ^ (2 * k + 1) * 4 := by ring
-    have e2 : 2 ^ (2 * (k + 1) + 2) = 2 ^ (2 * k + 2) * 4 := by ring
-    rw [e1, e2]
-    omega
-
-private theorem gcd_six_of_odd_plainOrd {m : ℕ} (hm : Odd m) : Nat.gcd 6 (2 ^ m + 1) = 3 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h := (two_pow_mod_six_plainOrd k).1
-  rw [Nat.gcd_rec 6 (2 ^ (2 * k + 1) + 1), show (2 ^ (2 * k + 1) + 1) % 6 = 3 by omega]
-  norm_num
 
 private theorem gcd_six_of_even_plainOrd {m : ℕ} (hm : Even m) (h0 : m ≠ 0) :
     Nat.gcd 6 (2 ^ m + 1) = 1 := by
@@ -30,26 +16,6 @@ private theorem gcd_six_of_even_plainOrd {m : ℕ} (hm : Even m) (h0 : m ≠ 0) 
   rw [show j + 1 + (j + 1) = 2 * j + 2 by ring, Nat.gcd_rec 6 (2 ^ (2 * j + 2) + 1),
     show (2 ^ (2 * j + 2) + 1) % 6 = 5 by omega]
   norm_num
-
-private theorem gcd_six_le_plainOrd {g n : ℕ} (hn : 1 ≤ n) (hgn : g ∣ n) :
-    Nat.gcd 6 (2 ^ n + 1) ≤ Nat.gcd 6 (2 ^ g + 1) := by
-  rcases Nat.even_or_odd n with he | ho
-  · rw [gcd_six_of_even_plainOrd he (by omega)]
-    exact Nat.gcd_pos_of_pos_left _ (by norm_num)
-  · rw [gcd_six_of_odd_plainOrd ho, gcd_six_of_odd_plainOrd (Odd.of_dvd_nat ho hgn)]
-
-private theorem toNat_factor_le_plainOrd {q q' : ℕ} (h : q ≤ q') (i : ℕ) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat ≤ ((q' : ℤ) ^ i - (-1) ^ i).toNat := by
-  have : (q : ℤ) ^ i ≤ (q' : ℤ) ^ i := pow_le_pow_left₀ (by positivity) (by exact_mod_cast h) i
-  exact Int.toNat_le_toNat (by linarith)
-
-theorem ordTwistedA_five_two_pow_le_of_dvd {g n : ℕ} (hn : 1 ≤ n) (hgn : g ∣ n) :
-    CFSG.Open.ordTwistedA 5 (2 ^ g) ≤ CFSG.Open.ordTwistedA 5 (2 ^ n) := by
-  have h : 2 ^ g ≤ 2 ^ n := Nat.pow_le_pow_right two_pos (Nat.le_of_dvd hn hgn)
-  unfold CFSG.Open.ordTwistedA
-  exact Nat.div_le_div (Nat.mul_le_mul (Nat.pow_le_pow_left h _)
-    (Finset.prod_le_prod fun i _ => toNat_factor_le_plainOrd h i)) (gcd_six_le_plainOrd hn hgn)
-    (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
 
 private theorem pow_le_toNat_factor_plainOrd {q i : ℕ} (hq : 2 ≤ q) (hi : 1 ≤ i) :
     q ^ (i - 1 + i % 2) ≤ ((q : ℤ) ^ i - (-1) ^ i).toNat := by

@@ -4,6 +4,11 @@ public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public section
 
@@ -11,13 +16,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open Subgroup
 open scoped commutatorElement
-
-theorem zjr_conj_mem_map {Y : Type*} [Group Y] {Q : Subgroup Y} {Ω : Subgroup Q}
-    (hΩ : Ω.Characteristic) {g : Y} (hg : g ∈ normalizer (Q : Set Y)) {h : Y}
-    (hh : h ∈ Ω.map Q.subtype) : g * h * g⁻¹ ∈ Ω.map Q.subtype := by
-  obtain ⟨x, hx, rfl⟩ := mem_map.1 hh
-  have := CFSG.SectionRank.Ccomm.char_apply_mem hΩ (Q.normalizerMonoidHom ⟨g, hg⟩) hx
-  exact ⟨_, this, rfl⟩
 
 theorem zjr_exists_reduction {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*} [Group Y]
     [Finite Y] {D Q : Subgroup Y} (hDp : ∀ d ∈ D, d ^ p = 1) (hQ : IsPGroup 3 Q)
@@ -107,16 +105,6 @@ theorem zjr_zpowers_or_top {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] [Finit
     rw [Nat.card_zpowers, hord, hkK, pow_one]
   · right
     exact Subgroup.eq_of_le_of_card_ge hKD (by rw [hDc, hkK])
-
-theorem zjr_centralizer_le_of_mem_zpowers {Y : Type*} [Group Y] {a b : Y} (hb : b ∈ zpowers a) :
-    centralizer ({a} : Set Y) ≤ centralizer ({b} : Set Y) := by
-  intro x hx
-  rw [mem_centralizer_iff] at hx ⊢
-  intro h hh
-  rw [Set.mem_singleton_iff.1 hh]
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-  have := hx a rfl
-  exact ((Commute.zpow_left (show Commute a x from this) k)).eq
 
 theorem zjr_exists_pair {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {Y : Type*} [Group Y] [Finite Y]
     {D R : Subgroup Y} (hDp : ∀ d ∈ D, d ^ p = 1) (hDc : Nat.card D = p ^ 2)
@@ -217,28 +205,10 @@ theorem zjr_exists_pair {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {Y : Type*} [Gr
   have h₂ := (hdich a₂ ha₂D (fun h => ha₂n (h ▸ one_mem _))).resolve_left ha₂
   exact ⟨a₁, ha₁D, ha₁1, a₂, ha₂D, ha₂n, h₁, h₂⟩
 
-theorem zjr_centralizer_zpowers {Y : Type*} [Group Y] (a : Y) :
-    centralizer ((zpowers a : Subgroup Y) : Set Y) = centralizer ({a} : Set Y) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem zjr_commutator_zpowers_eq_bot_iff {Y : Type*} [Group Y] (H : Subgroup Y) (a : Y) :
-    ⁅H, zpowers a⁆ = ⊥ ↔ H ≤ centralizer ({a} : Set Y) := by
-  rw [commutator_eq_bot_iff_le_centralizer, zjr_centralizer_zpowers]
-
-theorem zjr_mem_centralizer_singleton {Y : Type*} [Group Y] {a g : Y} :
-    g ∈ centralizer ({a} : Set Y) ↔ a * g = g * a := by
-  rw [mem_centralizer_iff]
-  simp
-
-theorem zjr_commutator_le_self {Y : Type*} [Group Y] (R : Subgroup Y) : ⁅R, R⁆ ≤ R := by
-  refine commutator_le.2 fun g₁ h₁ g₂ h₂ => ?_
-  rw [commutatorElement_def]
-  exact R.mul_mem (R.mul_mem (R.mul_mem h₁ h₂) (R.inv_mem h₁)) (R.inv_mem h₂)
-
 theorem zjr_commutator_le_center {Y : Type*} [Group Y] {R S : Subgroup Y} (hSR : S ≤ R)
     (hcl : ⁅R, R⁆ ≤ centralizer (R : Set Y)) :
     ⁅S, R⁆ ≤ R ⊓ centralizer (R : Set Y) :=
-  le_inf ((commutator_mono hSR le_rfl).trans (zjr_commutator_le_self R))
+  le_inf ((commutator_mono hSR le_rfl).trans (Subgroup.commutator_le_self R))
     ((commutator_mono hSR le_rfl).trans hcl)
 
 theorem zjr_commutator_centralizer {Y : Type*} [Group Y] {R : Subgroup Y} {a : Y}
@@ -256,14 +226,6 @@ theorem zjr_commutator_centralizer {Y : Type*} [Group Y] {R : Subgroup Y} {a : Y
     exact (zjr_commutator_le_center inf_le_left hcl).trans hZa
   exact commutator_commutator_eq_bot_of_rotate h1 h2
 
-theorem zjr_isPGroup_zpowers {p : ℕ} {Y : Type*} [Group Y] {a : Y} (hap : a ^ p = 1) :
-    IsPGroup p (zpowers a) := by
-  rintro ⟨g, hg⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hg
-  change (a ^ m) ^ p ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hap, one_zpow]
-
 theorem zjr_comm_inf_centralizer_le {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {Y : Type*} [Group Y]
     [Finite Y] {R : Subgroup Y} {a : Y} (hR : IsPGroup 3 R) (hap : a ^ p = 1)
     (haR : a ∈ normalizer (R : Set Y)) (hcl : ⁅R, R⁆ ≤ centralizer (R : Set Y))
@@ -276,7 +238,7 @@ theorem zjr_comm_inf_centralizer_le {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {Y 
     exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_three).2 hp3)
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization p hp
     (zpowers a) R (zjr_isPGroup_zpowers hap) hnorm hcop
-  rw [zjr_centralizer_zpowers] at hfac
+  rw [centralizer_zpowers_om] at hfac
   have hcomm := zjr_commutator_centralizer hcl hZa
   intro g hg
   obtain ⟨hgN, hgS⟩ := mem_inf.1 hg
@@ -299,37 +261,6 @@ theorem zjr_comm_inf_centralizer_le {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {Y 
   rw [zjr_mem_centralizer_singleton] at this
   exact this.symm
 
-theorem zjr_mem_normalizer_inf_centralizer {Y : Type*} [Group Y] {R : Subgroup Y} {a g : Y}
-    (hg : g ∈ normalizer (R : Set Y)) (hga : g * a = a * g) :
-    g ∈ normalizer ((R ⊓ centralizer ({a} : Set Y) : Subgroup Y) : Set Y) := by
-  have key : ∀ k : Y, k ∈ normalizer (R : Set Y) → k * a = a * k → ∀ h : Y,
-      h ∈ R ⊓ centralizer ({a} : Set Y) → k * h * k⁻¹ ∈ R ⊓ centralizer ({a} : Set Y) := by
-    intro k hk hka h hh
-    obtain ⟨hhR, hhc⟩ := mem_inf.1 hh
-    refine mem_inf.2 ⟨(mem_normalizer_iff.1 hk h).1 hhR, ?_⟩
-    rw [zjr_mem_centralizer_singleton] at hhc ⊢
-    calc a * (k * h * k⁻¹) = (a * k) * h * k⁻¹ := by group
-      _ = (k * a) * h * k⁻¹ := by rw [hka]
-      _ = k * (a * h) * k⁻¹ := by group
-      _ = k * (h * a) * k⁻¹ := by rw [hhc]
-      _ = k * h * (a * k⁻¹) := by group
-      _ = k * h * (k⁻¹ * a) := by
-        congr 1
-        calc a * k⁻¹ = k⁻¹ * (k * a) * k⁻¹ := by group
-          _ = k⁻¹ * (a * k) * k⁻¹ := by rw [hka]
-          _ = k⁻¹ * a := by group
-      _ = (k * h * k⁻¹) * a := by group
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg hga h, fun h1 => ?_⟩
-  have hginv : g⁻¹ ∈ normalizer (R : Set Y) := inv_mem hg
-  have hginva : g⁻¹ * a = a * g⁻¹ := by
-    calc g⁻¹ * a = g⁻¹ * (a * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * a) * g⁻¹ := by rw [hga]
-      _ = a * g⁻¹ := by group
-  have := key g⁻¹ hginv hginva _ h1
-  simpa [mul_assoc] using this
-
 theorem zjr_comm_B_pair {Y : Type*} [Group Y] {R : Subgroup Y} {a b : Y}
     (hbR : b ∈ normalizer (R : Set Y)) (hab : a * b = b * a)
     (hcl : ⁅R, R⁆ ≤ centralizer (R : Set Y))
@@ -338,9 +269,9 @@ theorem zjr_comm_B_pair {Y : Type*} [Group Y] {R : Subgroup Y} {a b : Y}
       ⊥ := by
   have hbS : zpowers b ≤ normalizer ((R ⊓ centralizer ({a} : Set Y) : Subgroup Y) : Set Y) := by
     rw [zpowers_le]
-    exact zjr_mem_normalizer_inf_centralizer hbR hab.symm
+    exact Extraspecial.mem_normalizer_inf_centralizer hbR hab.symm
   have h1 : ⁅R ⊓ centralizer ({a} : Set Y), zpowers b⁆ ≤ R ⊓ centralizer ({a} : Set Y) :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _ hbS
+    commutator_le_of_normalized _ _ hbS
   have h2 : ⁅R ⊓ centralizer ({b} : Set Y), zpowers a⁆ ≤ ⁅R, zpowers a⁆ :=
     commutator_mono inf_le_left le_rfl
   refine eq_bot_iff.2 ?_
@@ -359,7 +290,7 @@ theorem zjr_B_not_centralized {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {Y : Type
   intro h
   have hbS : zpowers b ≤ normalizer ((R ⊓ centralizer ({a} : Set Y) : Subgroup Y) : Set Y) := by
     rw [zpowers_le]
-    exact zjr_mem_normalizer_inf_centralizer hbR hab.symm
+    exact Extraspecial.mem_normalizer_inf_centralizer hbR hab.symm
   have hcop : p.Coprime (Nat.card (R ⊓ centralizer ({a} : Set Y) : Subgroup Y)) := by
     obtain ⟨n, hn⟩ := (hR.to_le (inf_le_left : R ⊓ centralizer ({a} : Set Y) ≤ R)).exists_card_eq
     rw [hn]

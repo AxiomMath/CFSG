@@ -113,22 +113,6 @@ theorem not_kindFactorAll_of_card_eq_504 {k : Kind} (hk : IsClassicalKind k) {Z 
   not_kindFactorAll_classical hk (not_isL2_of_card_eq_504 h)
     (not_isSection_alt_seven_of_card (by omega) (by omega))
 
-theorem not_isSolvable_of_exists_ne {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (h : ∃ a b : Q, a * b ≠ b * a) : ¬ Group.IsSolvable Q := fun hs => by
-  obtain ⟨a, b, hab⟩ := h
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hs a b)
-
-theorem conj_injective_of_center {Y : Type} [Group Y] (h : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [← h, Subgroup.mem_center_iff]
-  intro y
-  have h1 := DFunLike.congr_fun (MonoidHom.mem_ker.mp hg) y
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * g = (g * y * g⁻¹) * g := by rw [h1]
-    _ = g * y := by group
-
 theorem admAut_congr {k : Kind} {Y P : Type} [Group Y] [Group P] (e : Y ≃* P) {x : MulAut Y}
     (h : AdmAut k x) : AdmAut k (MulAut.congr e x) := by
   intro Z _ _ hns hsec

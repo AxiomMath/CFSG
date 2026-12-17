@@ -208,3 +208,26 @@ end FiniteKer
 end Three
 
 end CFSG.QuasithinUnique.Vol2Native.A312L
+
+end
+
+namespace CFSG.Quasithin.H13.Ch9.F112Pf
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.QuasithinUnique.Setup.X7a
+open CFSG.QuasithinUnique.Vol2Native.A312L
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem injOn_proj_Q3 (j : Fin 2) :
+    Set.InjOn (proj 3 K) (perfectCore (Q3 K j) : Set (SpecialLinearGroup (Fin 3) K)) := by
+  intro x hx y hy hxy
+  have hz : x⁻¹ * y ∈ (proj 3 K).ker := by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
+  have h1 := blk3_scalars j ⟨x⁻¹ * y, mul_mem (inv_mem hx) hy⟩ ((ker_proj 3 K).le hz)
+  exact inv_mul_eq_one.mp (congrArg Subtype.val h1)
+
+end CFSG.Quasithin.H13.Ch9.F112Pf

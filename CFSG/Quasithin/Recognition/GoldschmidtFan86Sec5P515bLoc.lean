@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P515Rev
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1Z2Loc
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -23,6 +22,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P514Prod
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P53b
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P57Mech
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec6P62Dih
+public import CFSG.Foundations.Catalog
 
 public section
 

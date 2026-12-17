@@ -34,7 +34,7 @@ public theorem firstCase_klein_exists_reflection_not_mem_twoCore
     rw [← h26.2.1]
     exact inf_le_left
   have hVcard : Nat.card (twoCoreOf c.Hhat) = 4 := by
-    simpa using (firstCase_klein_V_klein c hklein).card_four
+    simpa using (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
   have hS0subcard :
       Nat.card (c.S0.subgroupOf (c.S : Subgroup G)) = Nat.card c.S0 := by
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe c.S0_le_S).toEquiv

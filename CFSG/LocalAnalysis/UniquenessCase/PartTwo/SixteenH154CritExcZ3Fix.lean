@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3Gen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,24 +9,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private theorem s16h_zpowers_eq_of_mem_zpowers_of_prime {G : Type} [Group G] [Finite G]
-    {g x : G} {p : ℕ} (hp : p.Prime) (hg : orderOf g = p)
-    (hx : x ∈ Subgroup.zpowers g) (hx1 : x ≠ 1) :
-    Subgroup.zpowers x = Subgroup.zpowers g := by
-  have hdvd : orderOf x ∣ p := hg ▸ orderOf_dvd_of_mem_zpowers hx
-  have hne : orderOf x ≠ 1 := fun h => hx1 (orderOf_eq_one_iff.mp h)
-  have hxp : orderOf x = p := by
-    rcases (Nat.dvd_prime hp).mp hdvd with h | h
-    · exact absurd h hne
-    · exact h
-  have hxle : Subgroup.zpowers x ≤ Subgroup.zpowers g := Subgroup.zpowers_le.mpr hx
-  refine Subgroup.eq_of_le_of_card_ge hxle ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hxp, hg]
-
 private theorem s16h_fixV_zpowers_le_of_mem_zpowers_three {W : Type} [CommGroup W] [Finite W]
     {l x : MulAut W} (hl : orderOf l = 3) (hx : x ∈ Subgroup.zpowers l) (hx1 : x ≠ 1) :
     fixV (Subgroup.zpowers x) ≤ fixV (Subgroup.zpowers l) := by
-  rw [s16h_zpowers_eq_of_mem_zpowers_of_prime (by norm_num : Nat.Prime 3) hl hx hx1]
+  rw [s16h_zp_eq_of_mem_zp_of_prime (by norm_num : Nat.Prime 3) hl hx hx1]
 
 theorem s16h_fix_card_of_prime_Z3 {W : Type} [CommGroup W] [Finite W] (hcard : Nat.card W = 64)
     {l : MulAut W} (hl : orderOf l = 3) (hfpf : ∀ w : W, l w = w → w = 1) {ρ : MulAut W}
@@ -73,7 +60,7 @@ theorem s16h_fix_card_of_prime_Z3 {W : Type} [CommGroup W] [Finite W] (hcard : N
       exact Subgroup.mem_top (x u)
     · intro x hx hx1
       have hxeq : Subgroup.zpowers x = Subgroup.zpowers ρ :=
-        s16h_zpowers_eq_of_mem_zpowers_of_prime hr hρ hx hx1
+        s16h_zp_eq_of_mem_zp_of_prime hr hρ hx hx1
       rw [top_inf_eq, hxeq]
   have hFdvd : Nat.card F ∣ 64 := by
     simpa [hcard] using Subgroup.card_subgroup_dvd_card F

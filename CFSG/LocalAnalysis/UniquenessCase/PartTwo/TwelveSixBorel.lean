@@ -20,53 +20,8 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace TwelveSix
 
-private theorem mem_normalizer_iff_map_conj {X : Type} [Group X] {H : Subgroup X} {g : X} :
-    g ∈ Subgroup.normalizer (H : Set X) ↔ H.map (MulAut.conj g).toMonoidHom = H := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg
-    apply le_antisymm
-    · rintro z ⟨y, hy, hyz⟩
-      rw [← hyz]
-      simpa [MulAut.conj_apply] using (hg y).mp hy
-    · intro z hz
-      refine ⟨(MulAut.conj g)⁻¹ z, (hg _).mpr ?_, by simp [mul_assoc]⟩
-      simpa [MulAut.conj_apply, mul_assoc] using hz
-  · intro hmap z
-    constructor
-    · intro hz
-      have hzmap : (MulAut.conj g).toMonoidHom z ∈ H.map (MulAut.conj g).toMonoidHom :=
-        ⟨z, hz, rfl⟩
-      simpa [MulAut.conj_apply] using (hmap ▸ hzmap)
-    · intro hz
-      have hzmap : (MulAut.conj g).toMonoidHom z ∈ H.map (MulAut.conj g).toMonoidHom := by
-        rw [hmap]; simpa [MulAut.conj_apply] using hz
-      obtain ⟨y, hy, hyz⟩ := hzmap
-      have hyz' : y = z := (MulAut.conj g).injective (by simpa using hyz)
-      exact hyz' ▸ hy
-
-private theorem three_dvd_four_pow_sub_one (k : ℕ) : 3 ∣ 4 ^ k - 1 := by
-  have h := geom_sum_mul_of_one_le (x := (4 : ℕ)) (by norm_num) k
-  refine ⟨∑ i ∈ Finset.range k, (4 : ℕ) ^ i, ?_⟩
-  rw [← h]
-  ring
-
-private theorem nat_gcd_three_four_pow_add_one (k : ℕ) : Nat.gcd 3 (4 ^ k + 1) = 1 := by
-  have hmod : (4 : ℕ) ^ k ≡ 1 [MOD 3] := by
-    have h : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-    simpa using Nat.ModEq.pow k h
-  have hmod2 : (4 : ℕ) ^ k + 1 ≡ 2 [MOD 3] := by
-    simpa using hmod.add_right 1
-  have hnot : ¬ 3 ∣ 4 ^ k + 1 := by
-    intro hd
-    have h0 : (4 : ℕ) ^ k + 1 ≡ 0 [MOD 3] := Nat.modEq_zero_iff_dvd.mpr hd
-    rw [Nat.ModEq] at hmod2 h0
-    norm_num at hmod2 h0
-    omega
-  exact (Nat.prime_three.coprime_iff_not_dvd.mpr hnot).gcd_eq_one
-
 omit [Finite G] in
-private theorem le_fStarMod {N H : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) :
+public theorem le_fStarMod {N H : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) :
     N ≤ fStarMod N H := by
   intro n hn
   rw [fStarMod]
@@ -81,7 +36,7 @@ private theorem le_fStarMod {N H : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroup
   exact (genFittingFStar _).one_mem
 
 omit [Finite G] in
-private theorem fStarMod_normal (N H : Subgroup G) : ((fStarMod N H).subgroupOf H).Normal := by
+public theorem fStarMod_normal (N H : Subgroup G) : ((fStarMod N H).subgroupOf H).Normal := by
   let K : Subgroup ↥H := (genFittingFStar (↥H ⧸ (N.subgroupOf H).normalCore)).comap
     (QuotientGroup.mk' (N.subgroupOf H).normalCore)
   have hnorm : (genFittingFStar (↥H ⧸ (N.subgroupOf H).normalCore)).Normal :=
@@ -150,9 +105,9 @@ private theorem false_of_borel_lift
   have hSKdef : SK = S ⊔ K := rfl
   have hTnormSK : T ≤ Subgroup.normalizer (SK : Set G) := by
     intro t ht
-    refine mem_normalizer_iff_map_conj.mpr ?_
-    rw [hSKdef, Subgroup.map_sup, (mem_normalizer_iff_map_conj.mp (hTnormS ht)),
-      (mem_normalizer_iff_map_conj.mp (hTnormK ht))]
+    refine sz32b_mem_normalizer_iff_map.mpr ?_
+    rw [hSKdef, Subgroup.map_sup, (sz32b_mem_normalizer_iff_map.mp (hTnormS ht)),
+      (sz32b_mem_normalizer_iff_map.mp (hTnormK ht))]
   have normS_false : H ≤ Subgroup.normalizer (S : Set G) → False := by
     intro hHnormS
     have hSLn : (S.subgroupOf L).Normal :=
@@ -248,7 +203,7 @@ private theorem false_of_borel_lift
     have hLM_M : L ≤ M := hLM.trans (sup_le inf_le_right hKM)
     have hHleM : H ≤ M := by
       intro x hx
-      obtain ⟨kk, hkk, nn, hnn, hxmul⟩ := frattini_argument hLH hLn hSylS hx
+      obtain ⟨kk, hkk, nn, hnn, hxmul⟩ := WeakClosure81.nineMinimal_frattini_argument hLH hLn hSylS hx
       rw [hxmul]
       exact M.mul_mem (hLM_M hkk) (hNleM hnn)
     exact hHM hHleM
@@ -289,7 +244,7 @@ private theorem false_of_borel_lift
       exact SK.mul_mem (hSKdef.symm ▸ Subgroup.mem_sup_left htS)
         (hSKdef.symm ▸ Subgroup.mem_sup_right hkK)
     have hmapK : K.map (MulAut.conj (b : G)).toMonoidHom ≤ SK := by
-      rw [(mem_normalizer_iff_map_conj.mp (hHnormK (hLH b.2)))]
+      rw [(sz32b_mem_normalizer_iff_map.mp (hHnormK (hLH b.2)))]
       exact hSKdef.symm ▸ le_sup_right
     rw [hSKdef, Subgroup.map_sup]
     exact sup_le (hSKdef ▸ hmapS) (hSKdef ▸ hmapK)
@@ -300,7 +255,7 @@ private theorem false_of_borel_lift
     have hle := hBkey bl hbl
     have hcard : Nat.card (SK.map (MulAut.conj (bl : G)).toMonoidHom) = Nat.card SK :=
       Subgroup.card_map_of_injective (MulAut.conj (bl : G)).injective
-    exact mem_normalizer_iff_map_conj.mpr
+    exact sz32b_mem_normalizer_iff_map.mpr
       (Subgroup.eq_of_le_of_card_ge (hSKdef ▸ hle) (le_of_eq hcard.symm))
   have hNSKlt : H ⊓ Subgroup.normalizer (SK : Set G) < H := by
     refine lt_of_le_of_ne inf_le_left ?_
@@ -387,7 +342,7 @@ private theorem false_of_borel_lift
     have hcard : Nat.card ((T₀ : Subgroup X).map (MulAut.conj gW).toMonoidHom) =
         Nat.card (T₀ : Subgroup X) :=
       Subgroup.card_map_of_injective (MulAut.conj gW).injective
-    exact mem_normalizer_iff_map_conj.mpr
+    exact sz32b_mem_normalizer_iff_map.mpr
       (Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm))
   have hlxM : (((l⁻¹ * x₀ ^ m * l : ↥L)) : G) ∈ M :=
     hBleM (Subgroup.mem_map_of_mem L.subtype hlxB)
@@ -431,7 +386,7 @@ theorem not_fStar_shape {M H T : Subgroup G}
     have h3D : ∀ (P : Sylow 2 X) (D : Subgroup X),
         CFSG.Goldschmidt.G3a.BorelSetup P D → 3 ∣ Nat.card D := by
       intro P D hD
-      have hcl := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL2
+      have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL2
       obtain ⟨-, Kf, hKf_field, hKf_fin, hKf_card, ⟨e⟩⟩ := hcl
       let : Field Kf := hKf_field
       let : Finite Kf := hKf_fin
@@ -461,7 +416,7 @@ theorem not_fStar_shape {M H T : Subgroup G}
     have h3D : ∀ (P : Sylow 2 X) (D : Subgroup X),
         CFSG.Goldschmidt.G3a.BorelSetup P D → 3 ∣ Nat.card D := by
       intro P D hD
-      have hcl := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hU3
+      have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hU3
       obtain ⟨-, Kf, hKf_field, hKf_fin, hKf_card, ⟨e⟩⟩ := hcl
       let : Field Kf := hKf_field
       let : Finite Kf := hKf_fin

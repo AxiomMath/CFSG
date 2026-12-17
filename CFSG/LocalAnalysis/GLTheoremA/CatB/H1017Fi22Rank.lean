@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017TwistFi22
-public import Certificates.Certificate431010
+import Certificates.Kernel.Fi22Rank.Q2Facts
 
 public section
 
@@ -15,7 +15,7 @@ open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22TwistNative CFSG.LocalAnalysis.GLTh
 theorem card_lt_of_comm_le_Q2
     (A : Subgroup (Equiv.Perm (Fin 3510))) (hA : A ≤ Qk 2)
     (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : Nat.card A < 243 :=
-  Certificates.certificate431010 A hA hcomm
+  CertificateChecks.KernelFi22Rank.Q2.q2_abelian A hA hcomm
 
 theorem card_le_of_le_centralizer (t : fi22P) (ht : orderOf t = 2) (F : Subgroup fi22P)
     (hFt : F ≤ Subgroup.centralizer ({t} : Set fi22P)) (hF : IsElemAbelian 3 F) :
@@ -29,7 +29,7 @@ theorem card_le_of_le_centralizer (t : fi22P) (ht : orderOf t = 2) (F : Subgroup
   have hF₁t : F₁ ≤ Subgroup.centralizer ({tk} : Set fi22P) := by
     rw [← hgt]
     exact map_conj_le_centralizer_singleton g hFt
-  have hF₁e : IsElemAbelian 3 F₁ := isElemAbelian_map' _ hF
+  have hF₁e : IsElemAbelian 3 F₁ := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hF
   have hQC : (Qk k).subgroupOf fi22P ≤ Subgroup.centralizer ({tk} : Set fi22P) := by
     intro q hq
     have hq' := Qk_le_centralizer hk (Subgroup.mem_subgroupOf.1 hq)
@@ -42,7 +42,7 @@ theorem card_le_of_le_centralizer (t : fi22P) (ht : orderOf t = 2) (F : Subgroup
   have hF₂c : Nat.card F₂ = Nat.card F := by
     rw [hF₂, Subgroup.card_map_of_injective (MulAut.conj h).injective, hF₁,
       Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have hF₂e : IsElemAbelian 3 F₂ := isElemAbelian_map' _ hF₁e
+  have hF₂e : IsElemAbelian 3 F₂ := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hF₁e
   rw [← hF₂c]
   set A := F₂.map fi22P.subtype with hAdef
   have hAc : Nat.card A = Nat.card F₂ := Subgroup.card_map_of_injective fi22P.subtype_injective
@@ -59,7 +59,7 @@ theorem card_le_of_le_centralizer (t : fi22P) (ht : orderOf t = 2) (F : Subgroup
     exact this.trans (by decide)
   · have hlt : Nat.card A < 243 := card_lt_of_comm_le_Q2 A hAQ (by
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      exact congrArg Subtype.val (comm_of_isElemAbelian' hF₂e ha hb))
+      exact congrArg Subtype.val (IsElemAbelian.comm hF₂e ha hb))
     have hAp : IsPGroup 3 A := by
       rw [hAdef]
       exact (IsPGroup.map (fun d => ⟨1, Subtype.ext (by simpa using hF₂e.2 d d.2)⟩) _)

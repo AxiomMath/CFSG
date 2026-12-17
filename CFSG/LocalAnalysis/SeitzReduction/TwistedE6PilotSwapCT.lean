@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapPieces
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem SwapCover.exists_perfect_diag_le {T D E : Subgroup G} (h : SwapCover t T
   set P : Subgroup G := ((h.piece X).subgroupOf h.Kc).map (swapDiagHom h.le_centralizer) with hP
   refine ⟨P, ?_, ?_, ?_, fun x hx => ⟨⟨x, h.piece_le X hx⟩, mem_subgroupOf.2 hx, rfl⟩⟩
   · rw [hP, ← map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self (h.piece_le X) (h.commutator_piece X)]
+      commutator_subgroupOf_self (h.piece_le X) (h.commutator_piece X)]
   · rintro _ ⟨k, -, rfl⟩
     exact h.diag_mem k k.2
   · rintro _ ⟨k, hk, rfl⟩

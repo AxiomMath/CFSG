@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.RankThree.PartOne.KF.R10Model
 public import CFSG.RankThree.PartOne.KF.SUSylow
 public import CFSG.RankThree.PartOne.KF.W10Ctx
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_runitary_ctx_core [Finite G] {n : ℕ} [NeZero n] (hn : n = 4 ∨
         (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK hn1).2.2]
       refine (Nat.Prime.coprime_iff_not_dvd hp).mpr fun hd => ?_
       have h1 : p ∣ 2 ^ f + 1 := hd.trans (Nat.gcd_dvd_right _ _)
-      exact not_dvd_add_one_of_dvd_sub_one hp hp2 (by omega) hpq h1
+      exact not_dvd_add_one_of_dvd_sub_one' hp hp2 (by omega) hpq h1
   have hTexp : ∀ t ∈ (d8Tor p K n).subgroupOf (SU σ n), t ^ p = 1 := by
     intro t ht
     obtain ⟨v, hv⟩ := Subgroup.mem_subgroupOf.mp ht

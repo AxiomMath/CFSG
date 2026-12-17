@@ -21,18 +21,6 @@ section Commutes
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K K' W : Subgroup G}
   {z u e g : G}
 
-theorem twins_commute_of_exact (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z) (hex : ExactMembers Ω) :
-    Commutes K K' := by
-  have hst := hs.stand
-  have hKΩ : K ∈ Ω := hst.mem
-  have d := Q3T8.Asc77.ExactD.TwinPair.of_twinSet hst.hyp hKΩ hs.hz hs.hK' hs.hne.symm
-  have h := d.comm_le
-  rw [oddCoreOf_eq_bot_of_exact hex hKΩ, bot_inf_eq, le_bot_iff] at h
-  intro x hx y hy
-  have : ⁅x, y⁆ ∈ ⁅K, K'⁆ := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot] at this
-  exact commutatorElement_eq_one_iff_mul_comm.mp this
-
 theorem commutes_of_pow3_centralizer (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
     (hd : Q3T8.Asc77.Hyp23bData Ω K K' W z u e g) (hex : ExactMembers Ω) {L : Subgroup G}
     (hLz : L ≤ Subgroup.centralizer ({z} : Set G))
@@ -52,7 +40,7 @@ theorem commutes_of_pow3_centralizer (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
     Q3T8.Asc77.T7K.exists_decomp hs hd
   have haK : a ∈ K := hR.1 haR
   have hbK' : b ∈ K' := hR'.1 hbR'
-  have hcomm : Commutes K K' := twins_commute_of_exact hs hex
+  have hcomm : Commutes K K' := Q3T8.Asc77.T7Z.twin_commutes hs hex
   have hz2 : orderOf (⟨z, hs.hz.mem⟩ : ↥K) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · apply Subtype.ext

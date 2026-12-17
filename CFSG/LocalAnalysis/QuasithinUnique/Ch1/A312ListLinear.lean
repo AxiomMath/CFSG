@@ -29,14 +29,9 @@ theorem borelOvergroupCuts_upperTriangular_full (n : ℕ) :
       rw [← reflElt_of_lt h1 h3]
       exact reflElt_not_mem_upperTriangular h1 h3⟩
 
-theorem upperTriangular_eq_flagStabilizer_full (n : ℕ) :
-    upperTriangular n K = flagStabilizer n K {i | 1 ≤ i ∧ i < n} := by
-  have := (borel_overgroups (upperTriangular n K) le_rfl).1
-  rwa [borelOvergroupCuts_upperTriangular_full] at this
-
 theorem stabilizer_flagSpace_two_one : stabilizer (flagSpace 2 K 1) = upperTriangular 2 K := by
   rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.flagStabilizer_singleton (n := 2) (K := K) 1,
-    upperTriangular_eq_flagStabilizer_full]
+    Quasithin.SzN2.upperTriangular_eq_flagStabilizer_full]
   congr 1
   ext i
   simp only [Set.mem_singleton_iff, Set.mem_ofPred_eq]
@@ -65,7 +60,7 @@ theorem l2even : FamL2even := by
   let e' : X ≃* projectiveSL 2 K := e.trans (statedSLEquivProjectiveSL 2 K)
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 2) (by norm_num)
   have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hqP : CFSG.IsQuasisimple (projectiveSL 2 K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e' hq
   exact A312For.of_mulEquiv e'

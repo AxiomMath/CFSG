@@ -22,6 +22,12 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3Natural
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRankOneLeviDom
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -105,10 +111,10 @@ theorem nonempty_bar2_hinf_orthParab_of_unit_blocks {r s : ℕ} {d : Fin (s + 1)
     · exact (hj (congrArg Sum.inr (Subsingleton.elim u ()))).elim
   have hperf : Group.IsPerfect ↥(StatedOmega
       (StatedQuadMinus (r - d (Fin.last s) + 1) K b c)) := by
-    obtain ⟨e, he, hK⟩ := NatBorelIrr.exists_card_eq_two_pow_of_charP_two (K := K)
+    obtain ⟨e, he, hK⟩ := spFlag_card_eq_two_pow (K := K)
     obtain ⟨hs, hna, -⟩ := orthResDer_facts hK hr hirr
     have := hs
-    have := CFSG.Quasithin.F6.isPerfect_of_isSimpleGroup hna
+    have := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hna
     exact Group.IsPerfect.ofSurjective
       (f := (orthResDerEquivStatedOmega (b := b) (c := c) (r - d (Fin.last s))).toMonoidHom)
       (orthResDerEquivStatedOmega (b := b) (c := c) (r - d (Fin.last s))).surjective
@@ -350,7 +356,7 @@ theorem nParam_eq_or_of_borel_le {G : Type} [Group G] [Finite G] {R : Subgroup G
       (hW : ∀ i : Fin 3, w i ∈ M ↔ ∀ j, i.val + 1 ≠ d j) :
       Q = orthParab 3 (minusTailForm K b c) d := by
     rw [← hMQ]
-    exact subgroupOf_eq_orthParab_of_weyl_nodes (t3q_anisotropic hirr)
+    exact subgroupOf_eq_orthParab_of_weyl_nodes (OmegaMinus6Tail.t2q_anisotropic hirr)
       (t3a0_ne_zero K) hd hME hBM hW
   have hL2 : ∀ j, IsL2 (Bar2 R) j → n = j := fun j h =>
     kNshape_holds G R n j hN (Or.inl h)
@@ -368,7 +374,7 @@ theorem nParam_eq_or_of_borel_le {G : Type} [Group G] [Finite G] {R : Subgroup G
           intro i
           fin_cases i
           exacts [h0, h1, h2]
-        have hgen := tail_eq_closure_of_borel_le (t3q_anisotropic hirr)
+        have hgen := tail_eq_closure_of_borel_le (OmegaMinus6Tail.t2q_anisotropic hirr)
           (t3a0_ne_zero K) (M := T3G K b c) le_rfl tailBorel_le
         refine le_antisymm hME ?_
         rw [hgen, Subgroup.closure_le]
@@ -470,7 +476,7 @@ theorem nParam_eq_or_of_borel_le {G : Type} [Group G] [Finite G] {R : Subgroup G
       (NatBorelIrr.isL2_statedOmega_quadMinus_two hirr he hK)))
   ·
     have hMB : M = tailBorel 3 (minusTailForm K b c) := by
-      rw [tail_eq_closure_of_borel_le (t3q_anisotropic hirr) (t3a0_ne_zero K) hME hBM]
+      rw [tail_eq_closure_of_borel_le (OmegaMinus6Tail.t2q_anisotropic hirr) (t3a0_ne_zero K) hME hBM]
       have hset : {i : Fin 3 | w i ∈ M} = ∅ := by
         ext i; fin_cases i <;> simp [h0, h1, h2]
       change Subgroup.closure ((tailBorel 3 (minusTailForm K b c) : Set _) ∪ w ''
@@ -498,7 +504,7 @@ theorem nParam_eq_of_isOmega8m_parabolic {G : Type} [Group G] [Finite G]
     hS.statedClassicalModel (by decide)
   let : Field K := hfield
   let : Finite K := hfinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have he : 1 ≤ e := hadm.2.1
   obtain ⟨ε⟩ := SmallO8mPar.nonempty_statedProj_equiv_statedOmegaMinus
     (by norm_num : 2 ≤ 4) b c

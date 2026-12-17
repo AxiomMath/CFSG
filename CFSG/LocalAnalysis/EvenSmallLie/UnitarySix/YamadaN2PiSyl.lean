@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2U3
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Syl2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,15 +25,6 @@ theorem eq_one_of_central {Γ : Type*} [Group Γ] {z : Γ} (hz3 : z ^ 3 = 1)
   rw [hN, Nat.dvd_one, orderOf_eq_one_iff] at h1
   exact h1
 
-theorem card_map_of_injOn {A B : Type*} [Group A] [Group B] (f : A →* B) (H : Subgroup A)
-    (hf : ∀ a ∈ H, ∀ b ∈ H, f a = f b → a = b) : Nat.card (H.map f) = Nat.card H := by
-  have hb : Function.Bijective
-      (fun x : H => (⟨f x, Subgroup.mem_map_of_mem f x.2⟩ : H.map f)) := by
-    refine ⟨fun x y hxy => Subtype.ext (hf _ x.2 _ y.2 (congrArg Subtype.val hxy)), ?_⟩
-    rintro ⟨_, ⟨a, ha, rfl⟩⟩
-    exact ⟨⟨a, ha⟩, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective _ hb)).symm
-
 theorem pow_four_conj {g x : SL3} (hx : g * x * g⁻¹ ∈ U3) : x ^ 4 = 1 := by
   have h := pow_four_of_mem_U3 hx
   have e : (g * x * g⁻¹) ^ 4 = g * x ^ 4 * g⁻¹ := by
@@ -48,8 +43,8 @@ theorem psiG_mem (g : SL3) : psiG ψ g ∈ X := (ψ g).2
 
 theorem central_of_mem_inf (h1 : X ⊔ X.map τ = ⊤) (h2 : ⁅X, X.map τ⁆ = ⊥) {z : Γ}
     (hz : z ∈ X ⊓ X.map τ) : ∀ g, z * g = g * z := fun g => by
-  have hc := comm_of_commutator_eq_bot h2
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc (h1 ▸ Subgroup.mem_top g)
+  have hc := nb_comm_of_commutator_eq_bot h2
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (h1 ▸ Subgroup.mem_top g)
   have e1 : z * a = a * z := (hc a ha z hz.2).symm
   have e2 : z * b = b * z := hc z hz.1 b hb
   calc z * (a * b) = (z * a) * b := by group
@@ -58,7 +53,7 @@ theorem central_of_mem_inf (h1 : X ⊔ X.map τ = ⊤) (h2 : ⁅X, X.map τ⁆ =
 
 @[expose] def phiG (τ : Γ →* Γ) (ψ : SL3 →* X) (h2 : ⁅X, X.map τ⁆ = ⊥) : SL3 × SL3 →* Γ :=
   MonoidHom.noncommCoprod (psiG ψ) (τ.comp (psiG ψ)) fun a b =>
-    comm_of_commutator_eq_bot h2 _ (psiG_mem a) _ ⟨_, psiG_mem b, rfl⟩
+    nb_comm_of_commutator_eq_bot h2 _ (psiG_mem a) _ ⟨_, psiG_mem b, rfl⟩
 
 theorem phiG_apply (h2 : ⁅X, X.map τ⁆ = ⊥) (p : SL3 × SL3) :
     phiG τ ψ h2 p = psiG ψ p.1 * τ (psiG ψ p.2) := rfl
@@ -108,7 +103,7 @@ theorem phiG_inj (hττ : ∀ g, τ (τ g) = g) {u v u' v' : SL3} (hu : u ^ 4 = 
 
 theorem card_Pi (hττ : ∀ g, τ (τ g) = g) :
     Nat.card ((U3.prod U3).map (phiG τ ψ h2)) = 2 ^ 12 := by
-  rw [card_map_of_injOn _ _ fun a ha b hb hab => ?_, card_prod', card_U3]
+  rw [card_map_of_injOn _ _ fun a ha b hb hab => ?_, card_subgroup_prod, card_U3]
   · norm_num
   · obtain ⟨h₁, h₂⟩ := phiG_inj h1 h2 h3 hk hττ (pow_four_of_mem_U3 ha.1)
       (pow_four_of_mem_U3 ha.2) (pow_four_of_mem_U3 hb.1) (pow_four_of_mem_U3 hb.2) hab
@@ -116,10 +111,10 @@ theorem card_Pi (hττ : ∀ g, τ (τ g) = g) :
 
 omit [Finite Γ] h3 hk in
 theorem normal_map_tau : (X.map τ).Normal := by
-  have hc := comm_of_commutator_eq_bot h2
+  have hc := nb_comm_of_commutator_eq_bot h2
   constructor
   intro y hy g
-  obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hc (h1 ▸ Subgroup.mem_top g)
+  obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (h1 ▸ Subgroup.mem_top g)
   have e : a' * b' * y * (a' * b')⁻¹ = b' * y * b'⁻¹ := by
     have h1' := hc a' ha' (b' * y * b'⁻¹) (mul_mem (mul_mem hb' hy) (inv_mem hb'))
     calc a' * b' * y * (a' * b')⁻¹ = a' * (b' * y * b'⁻¹) * a'⁻¹ := by group
@@ -130,10 +125,10 @@ theorem normal_map_tau : (X.map τ).Normal := by
 
 omit [Finite Γ] h3 hk in
 theorem normal_X : X.Normal := by
-  have hc := comm_of_commutator_eq_bot h2
+  have hc := nb_comm_of_commutator_eq_bot h2
   constructor
   intro x hx g
-  obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hc (h1 ▸ Subgroup.mem_top g)
+  obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (h1 ▸ Subgroup.mem_top g)
   have e : a' * b' * x * (a' * b')⁻¹ = a' * x * a'⁻¹ := by
     have h1' := hc x hx b' hb'
     calc a' * b' * x * (a' * b')⁻¹ = a' * (b' * x) * b'⁻¹ * a'⁻¹ := by group
@@ -158,7 +153,7 @@ theorem card_quot (hττ : ∀ g, τ (τ g) = g) (hψ : Function.Surjective ψ) 
       ∃ m, Nat.card (Γ ⧸ X) = 2 ^ 6 * m ∧ ¬ 2 ∣ m := by
   have hYn := normal_map_tau h1 h2
   obtain ⟨a, ha, ha2⟩ := card_X hk hψ
-  have hΓ := card_sup_mul_card_inf X (X.map τ)
+  have hΓ := card_sup_mul_card_inf1422 X (X.map τ)
   rw [h1, Subgroup.card_top, card_map_tau hττ] at hΓ
   have hodd : ¬ 2 ∣ Nat.card (X ⊓ X.map τ : Subgroup _) := fun h2' =>
     absurd (h2'.trans h3) (by norm_num)
@@ -243,7 +238,7 @@ theorem le_Pi (hττ : ∀ g, τ (τ g) = g) (hψ : Function.Surjective ψ) {T :
   have hy := (hq₁ _ _).mp hut
   have hx := (hq₂ _ _).mp hvt
   have hcomm : psiG ψ u * τ (psiG ψ v) = τ (psiG ψ v) * psiG ψ u :=
-    comm_of_commutator_eq_bot h2 _ (psiG_mem u) _ ⟨_, psiG_mem v, rfl⟩
+    nb_comm_of_commutator_eq_bot h2 _ (psiG_mem u) _ ⟨_, psiG_mem v, rfl⟩
   obtain ⟨z, hzdef⟩ : ∃ z, z = (phiG τ ψ h2 (u, v))⁻¹ * t := ⟨_, rfl⟩
   have hzY : z ∈ X.map τ := by
     have e : z = (τ (psiG ψ v))⁻¹ * ((psiG ψ u)⁻¹ * t) := by
@@ -305,7 +300,7 @@ theorem card_Pi_inf_conjR (hττ : ∀ g, τ (τ g) = g) (g : SL3) :
     Nat.card ((U3.prod U3).map (phiG τ ψ h2) ⊓
         conjR ((U3.prod U3).map (phiG τ ψ h2)) (phiG τ ψ h2 (g, g)) : Subgroup Γ) =
       Nat.card (U3 ⊓ conjR U3 g : Subgroup SL3) ^ 2 := by
-  rw [Pi_inf_conjR h1 h2 h3 hk hττ g, card_map_of_injOn _ _ fun a ha b hb hab => ?_, card_prod', sq]
+  rw [Pi_inf_conjR h1 h2 h3 hk hττ g, card_map_of_injOn _ _ fun a ha b hb hab => ?_, card_subgroup_prod, sq]
   obtain ⟨h₁, h₂⟩ := phiG_inj h1 h2 h3 hk hττ (pow_four_of_mem_U3 ha.1.1)
     (pow_four_of_mem_U3 ha.2.1) (pow_four_of_mem_U3 hb.1.1) (pow_four_of_mem_U3 hb.2.1) hab
   exact Prod.ext h₁ h₂

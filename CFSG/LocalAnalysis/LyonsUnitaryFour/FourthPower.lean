@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFourCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -605,7 +606,7 @@ theorem unitary_four_cross_characteristic_central_codimension {T : Type} [Group 
     have hf' : ε f = -1 := (Int.units_eq_one_or _).resolve_left hf
     have hfW : ∀ w ∈ W, ρ (f : (S : Subgroup G)) w = -w := by
       intro w hw; rw [(hmemW w).mp hw f, hf']; simp
-    obtain ⟨u, huZ, hu1, huf⟩ := exists_third_mem_four hZcard (f : (S : Subgroup G))
+    obtain ⟨u, huZ, hu1, huf⟩ := exists_mem_ne_ne hZcard (f : (S : Subgroup G))
     rcases Int.units_eq_one_or (ε ⟨u, huZ⟩) with hu | hu
     · exact four_dvd_finrank_of_central_signs hT S U hSU h2 ρ W hW hsignE huZ hu1
         (fun w hw => by rw [(hmemW w).mp hw ⟨u, huZ⟩, hu]; simp) f.2 hfW
@@ -622,8 +623,8 @@ theorem unitary_four_cross_characteristic_central_codimension {T : Type} [Group 
       exact four_dvd_finrank_of_central_signs hT S U hSU h2 ρ W hW hsignE hufZ huf1
         (fun w hw => by rw [(hmemW w).mp hw ⟨u * f, hufZ⟩, hεuf]; simp) f.2 hfW
   ·
-    obtain ⟨e₁, he₁, he₁1, -⟩ := exists_third_mem_four hZcard (1 : (S : Subgroup G))
-    obtain ⟨e₂, he₂, he₂1, he₂e₁⟩ := exists_third_mem_four hZcard e₁
+    obtain ⟨e₁, he₁, he₁1, -⟩ := exists_mem_ne_ne hZcard (1 : (S : Subgroup G))
+    obtain ⟨e₂, he₂, he₂1, he₂e₁⟩ := exists_mem_ne_ne hZcard e₁
     have hcases := mem_four_cases hZcard (fun e he => by rw [sq]; exact hexp e he) he₁ he₁1
       he₂ he₂1 he₂e₁
     set R₁ := ρ e₁ with hR₁

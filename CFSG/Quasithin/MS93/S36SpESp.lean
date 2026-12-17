@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.MSPOpp
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.Quasithin.MS93.S36E
 open CFSG.Quasithin CFSG.Quasithin.MS93.MSP Matrix
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [CharP F 2] in
-theorem two_le_card_field : 2 ≤ Nat.card F := by
-  have : Nontrivial F := inferInstance
-  have := Finite.one_lt_card (α := F)
-  omega
 
 theorem eq_qLine_of_count {E : Subgroup (Sp4 F)} (hE : IsPGroup 2 E)
     (hcount : Nat.card F * Nat.card (V4 F) ≤ Nat.card E * Nat.card (fixSp E))

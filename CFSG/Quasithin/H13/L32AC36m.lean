@@ -207,7 +207,7 @@ theorem psiK_injective_hat (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6
     rw [e, hΨk₀]
     exact hΨx
   rw [← MonoidHom.ker_eq_bot_iff]
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hHat.1
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hHat.1
       (psiKU hF hV₁I).ker with hN | hN
   · have hdvd : Nat.card (psiKU hF hV₁I).ker ∣ 3 := hHat.2.1 ▸ Subgroup.card_dvd_of_le hN
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
@@ -328,7 +328,7 @@ theorem hat_inv (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4
   obtain ⟨-, -, -, -, ⟨hVc, -⟩⟩ := hMod G T L V S.hyp.hyp S.hyp.fsu
   have hHL : H ≤ Subgroup.normalizer (l1 T L V : Set G) := Setting147.H_le_N_l1 S h1332 hl1n
   have hR1 := Setting147.R1_star_eq S h1222 h1332 h1334 hHL
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨t, ht, htn⟩ := S14.exists_T_not_triv
   have htR : t ∉ pCoreOf 2 (l1 T L V ⊔ T) := fun h => htn (by
@@ -387,7 +387,7 @@ theorem hat_fixY (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_
   have hVIH : V ≤ conjClosure (conjClosure V H) H :=
     (le_conjClosure V H).trans (le_conjClosure _ H)
   have hV₁V : fsuV1 T V ≤ V := inf_le_left
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨-, a, -, -, -, ha, haV, -, -⟩ := S14.exists_basis
   have haV' : a ∈ V := hV2.2.1 ha

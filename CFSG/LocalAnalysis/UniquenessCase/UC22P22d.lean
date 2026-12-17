@@ -9,6 +9,9 @@ import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.CommLemmas
 import CFSG.Adapters.LieModelSimple
 import CFSG.Blueprint.LieModelAPI
 import CFSG.Quasithin.EmptyFaithful.S153QPC1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,15 +22,9 @@ open CFSG.RankThree.FFModules CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF
 open CFSG.LocalAnalysis.UniquenessCase.UC22.Ext
 open scoped commutatorElement
 
-theorem uc22p22d_charP_two {F : Type} [Field F] [Finite F] {n : ℕ} (_hn : 1 ≤ n)
-    (hF : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := n) (by rw [← Nat.card_eq_fintype_card, hF])
-
 theorem uc22p22d_isL2_of_statedSL {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F]
     [Finite F] (hF : Nat.card F = 2 ^ n) (e : X ≃* ↥(StatedSL 2 F)) : IsL2 X n := by
-  have : CharP F 2 := uc22p22d_charP_two (by omega) hF
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega) hF
   have hZ := CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot (K := F)
   let g : StatedProj (StatedSL 2 F) ≃* StatedSL 2 F :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
@@ -46,7 +43,7 @@ theorem uc22p22d_isL2_of_statedSL {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n) 
 theorem uc22p22d_isL2_of_omegaMinus4 {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k) {F : Type} [Field F]
     [Finite F] (hF : Nat.card F = 2 ^ k) (b c : F) (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (e : X ≃* ↥(StatedOmega (StatedQuadMinus 2 F b c))) : IsL2 X (2 * k) := by
-  have : CharP F 2 := uc22p22d_charP_two hk hF
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two hk hF
   let : Fintype F := Fintype.ofFinite F
   obtain ⟨F', _, _, ω, hrank, hω⟩ := CFSG.ASVolI.burnsideI16h_exists_quad_ext hbc
   have : Module.Finite F F' := Module.finite_of_finrank_pos (by rw [hrank]; norm_num)
@@ -105,7 +102,7 @@ theorem uc22p22d_prod {A B : Type} [Group A] [Group B] (hA : IsSimpleGroup A) (h
     (hAn : ∃ a b : A, a * b ≠ b * a) (hBn : ∃ a b : B, a * b ≠ b * a)
     {C : Subgroup (A × B)} (hsub : C.IsSubnormal) (hq : CFSG.Open.IsQuasisimple ↥C) :
     Nonempty (↥C ≃* A) ∨ Nonempty (↥C ≃* B) := by
-  have hCnt : Nontrivial ↥C := uc22p22a_qs_nontrivial hq
+  have hCnt : Nontrivial ↥C := PartTwo.s16h_nontrivial_of_isQuasisimple hq
   have hsurj1 : Function.Surjective (MonoidHom.fst A B) := fun a => ⟨(a, 1), rfl⟩
   have hsurj2 : Function.Surjective (MonoidHom.snd A B) := fun b => ⟨(1, b), rfl⟩
   have h1 := Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hA (hsub.map hsurj1)
@@ -219,15 +216,6 @@ theorem uc22p22d_prod {A B : Type} [Group A] [Group B] (hA : IsSimpleGroup A) (h
             rw [hz2] at this
             exact this.symm
 
-theorem uc22p22d_noncomm_of_perfect {A : Type} [Group A] [Nontrivial A] (hp : commutator A = ⊤) :
-    ∃ a b : A, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative A := ⟨⟨fun a b => hcon a b⟩⟩
-  have h1 : commutator A = ⊥ := (commutator_eq_bot_iff A).2 inferInstance
-  rw [hp] at h1
-  exact top_ne_bot h1
-
 theorem uc22p22d_isL2_of_natOmegaMinus4 {H : Type} [Group H] {W : Type} [AddCommGroup W]
     [Module (ZMod 2) W] (ρ : Representation (ZMod 2) H W) {L : Subgroup H}
     {A B : Submodule (ZMod 2) W} {k : ℕ} (hk : 1 ≤ k) (h : NatOmegaMinus4 ρ L A B k) :
@@ -253,7 +241,7 @@ theorem uc22p22d_isL2_of_concl {H : Type} [Group H] [Finite H] {W : Type} [AddCo
     · subst h3
       exact hL2
   · obtain ⟨F, _, _, hF, -, -, -, φ, -⟩ := h
-    have : CharP F 2 := uc22p22d_charP_two (by omega) hF
+    have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega) hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
@@ -261,9 +249,9 @@ theorem uc22p22d_isL2_of_concl {H : Type} [Group H] [Finite H] {W : Type} [AddCo
     obtain ⟨ψ⟩ := uc22p22d_omegaPlus4_equiv h4
     have hsimp := CFSG.Quasithin.QP.sl2_isSimpleGroup h4
     have hqs : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) :=
-      CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4
+      PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4
     have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) F) := hsimp.toNontrivial
-    obtain ⟨a, b, hab⟩ := uc22p22d_noncomm_of_perfect (Group.isPerfect_def.1 hqs.1)
+    obtain ⟨a, b, hab⟩ := simpleFactors_exists_noncomm (Group.isPerfect_def.1 hqs.1)
     set X : Subgroup H := lgConj L
     have hLX : L ≤ X := by
       refine le_trans (le_of_eq ?_) (le_iSup (fun g : H => L.map (MulAut.conj g).toMonoidHom) 1)
@@ -294,7 +282,7 @@ theorem uc22p22d_nontrivial {G : Type} [Group G] [Finite G] {D : Data G} {Ch : C
     (hK : K2213 D c p K n) : Nontrivial ↥(mbarImage D.M c.V K) := by
   rcases hK.2.2 with ⟨hsp, -⟩ | ⟨hsu, -⟩ | ⟨h3, -⟩ | ⟨-, h4, -⟩
   · exact (CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hsp).toNontrivial
-  · exact uc22p22a_qs_nontrivial hsu.1
+  · exact PartTwo.s16h_nontrivial_of_isQuasisimple hsu.1
   · rcases h3 with ⟨-, hL | hS⟩ | ⟨hJ, -⟩
     · exact (CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL).toNontrivial
     · exact (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 _
@@ -317,9 +305,9 @@ theorem uc22p22d_isSU3_of_isU3 {X : Type} [Group X] {n : ℕ} (hq : CFSG.Open.Is
     (hU : IsU3 X n) : IsSU3 X n := by
   have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hU
   have := hs
-  have := uc22p22a_qs_nontrivial hq
+  have := PartTwo.s16h_nontrivial_of_isQuasisimple hq
   have hc : Subgroup.center X = ⊥ :=
-    uc22p22a_center_eq_bot (uc22p22d_noncomm_of_perfect hq.1)
+    center_eq_bot_of_nonabelian (simpleFactors_exists_noncomm hq.1)
   exact ⟨hq, CFSG.Blueprint.LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm hU⟩
 
@@ -419,17 +407,6 @@ theorem uc22p22d_apply_commOn_le (ρ : Representation (ZMod 2) H W) (L : Subgrou
   | zero => simp
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
   | smul c x _ hx => rw [map_smul]; exact Submodule.smul_mem _ c hx
-
-theorem uc22p22d_map_conj_map_conj (L : Subgroup H) (g h : H) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      L.map (MulAut.conj (h * g)).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨z, hz, by group⟩
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨g * z * g⁻¹, ⟨z, hz, rfl⟩, by group⟩
 
 theorem uc22p22d_inv_dichotomy {ρ : Representation (ZMod 2) H W} (hirr : ρ.IsIrreducible)
     (S : Submodule (ZMod 2) W) (hS : ∀ h : H, ∀ x ∈ S, ρ h x ∈ S) : S = ⊥ ∨ S = ⊤ := by
@@ -541,3 +518,47 @@ theorem uc22p22d_split (ρ : Representation (ZMod 2) H W) (hirr : ρ.IsIrreducib
 end Split
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF
+open scoped MatrixGroups
+variable {H : Type} [Group H] {Vmod : Type} [AddCommGroup Vmod] [Module (ZMod 2) Vmod] (ρ : Representation (ZMod 2) H Vmod)
+
+public theorem uc22p22r_rank8_cent_mem {L : Subgroup H} {c : H} (hc : c ∈ Subgroup.centralizer (L : Set H))
+    {w : Vmod} (hw : w ∈ commOn ρ L ⊤) : ρ c w ∈ commOn ρ L ⊤ := by
+  have hL : L.map (MulAut.conj c).toMonoidHom = L := by
+    ext x
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      show c * y * c⁻¹ ∈ L
+      rw [← Subgroup.mem_centralizer_iff.1 hc y hy, mul_inv_cancel_right]
+      exact hy
+    · intro hx
+      refine ⟨x, hx, ?_⟩
+      show c * x * c⁻¹ = x
+      rw [← Subgroup.mem_centralizer_iff.1 hc x hx, mul_inv_cancel_right]
+  have := uc22p22d_apply_commOn_le ρ L c hw
+  rwa [hL] at this
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Blueprint (LieModel)
+
+public theorem isSL3_of_isL3_of_isQuasisimple {X : Type} [Group X] {n : ℕ}
+    (hq : CFSG.Open.IsQuasisimple X) (h : IsL3 X n) : UC22.IsSL3 X n := by
+  have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
+  have := hs
+  have := s16h_nontrivial_of_isQuasisimple hq
+  have hc : Subgroup.center X = ⊥ :=
+    center_eq_bot_of_nonabelian (simpleFactors_exists_noncomm hq.1)
+  exact ⟨hq, CFSG.Blueprint.LieModel.of_mulEquiv
+    ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm h⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

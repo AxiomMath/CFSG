@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,21 +39,12 @@ theorem hom_eq_of_central_ker_perfect [Group.IsPerfect G] {θ : X →* P}
   simp only [z, MonoidHom.coe_mk, OneHom.coe_mk, Subgroup.coe_one] at this
   exact (inv_mul_eq_one.mp this).symm
 
-theorem mem_center_of_commutator_mem_center [Group.IsPerfect G] {g : G}
-    (h : ∀ y, ⁅g, y⁆ ∈ Subgroup.center G) : g ∈ Subgroup.center G := by
-  have h2 : g ∈ Subgroup.upperCentralSeries G 2 := by
-    rw [Subgroup.mem_upperCentralSeries_succ_iff]
-    intro y
-    rw [Subgroup.upperCentralSeries_one]
-    exact h y
-  rwa [Group.IsPerfect.upperCentralSeries_eq_center G (by norm_num)] at h2
-
 theorem center_le_map_center_of_perfect [Group.IsPerfect G] {θ : G →* X}
     (hθ : Function.Surjective θ) (hker : θ.ker ≤ Subgroup.center G) :
     Subgroup.center X ≤ (Subgroup.center G).map θ := by
   intro c hc
   obtain ⟨g, rfl⟩ := hθ c
-  refine ⟨g, mem_center_of_commutator_mem_center fun y => hker ?_, rfl⟩
+  refine ⟨g, CFSG.mem_center_of_forall_commutator_mem_center fun y => hker ?_, rfl⟩
   rw [MonoidHom.mem_ker, map_commutatorElement]
   exact (commutatorElement_eq_one_iff_mul_comm.mpr
     ((Subgroup.mem_center_iff.mp hc (θ y)).symm))

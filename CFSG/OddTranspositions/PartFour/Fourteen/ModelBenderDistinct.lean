@@ -9,24 +9,14 @@ import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.OddTranspositions.PartFour
 
 open CFSG.BenderSuzuki CFSG.BenderSuzuki.MatrixGroups
-
-private theorem card_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 := by
-  have hs : Polynomial.IsSplittingField (ZMod 2) (GaloisField 2 0)
-      (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2)) :=
-    inferInstanceAs (Polynomial.IsSplittingField (ZMod 2)
-      (Polynomial.SplittingField (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2))) _)
-  have h := hs.adjoin_rootSet
-  rw [pow_zero, pow_one, sub_self, Polynomial.rootSet_zero, Algebra.adjoin_empty] at h
-  have hbij : Function.Bijective (algebraMap (ZMod 2) (GaloisField 2 0)) :=
-    ⟨(algebraMap (ZMod 2) (GaloisField 2 0)).injective, fun x =>
-      Algebra.mem_bot.mp (h ▸ Algebra.mem_top)⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_zmod]
 
 private theorem exists_card_galoisField_two (n : ℕ) :
     ∃ m, 1 ≤ m ∧ Nat.card (GaloisField 2 n) = 2 ^ m := by
@@ -78,7 +68,7 @@ private theorem two_pow_mul_ne_card_psu3 {m f : ℕ} (hm : 1 ≤ m) (hf : 1 ≤ 
     (Timmesfeld.Orders.odd_pow_sub_one (a := 2) hf (by norm_num)).mul
       (Timmesfeld.Orders.odd_pow_add_one (a := 3) hf (by norm_num))
   have hmf : m = 3 * f := by
-    refine Timmesfeld.Orders.eq_of_two_pow_mul_odd hL hR ?_
+    refine eq_of_pow_mul_odd hL hR ?_
     rw [← mul_assoc, h, ← pow_mul, mul_comm f 3]
   subst hmf
   rw [mul_comm 3 f, pow_mul, mul_assoc] at h
@@ -93,7 +83,7 @@ private theorem two_pow_mul_ne_card_psu3 {m f : ℕ} (hm : 1 ≤ m) (hf : 1 ≤ 
 
 theorem false_of_mulEquiv_psu3Model_of_mulEquiv_psl2Model {X : Type} [Group X] {f n : ℕ}
     (hf : 2 ≤ f) (e : X ≃* PSU3Model f) (e' : X ≃* PSL2Model n) : False := by
-  have hU := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
+  have hU := GH74.Generic.S1.kl5_card_mul_gcd_psu_three
     (CFSG.CGT.Timmesfeld75.statedClassicalModel_psu3_of_mulEquiv hf e)
   obtain ⟨m, hm, hF⟩ := exists_card_galoisField_two n
   rw [Nat.card_congr (e'.trans CFSG.Walter.psl2MulEquivSL2OfCharTwo).toEquiv,

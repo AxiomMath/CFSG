@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item68Tools
 import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofEnd
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.RankThree.PartTwo.Sec15.Item152StepsEnd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -43,7 +46,7 @@ theorem map_inf_eq_top_of_cent
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hS13.commute ha hcA)
   have hCH : Subgroup.centralizer ({c} : Set G) ≤ H :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   have hCL : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_j2 h hJ
   have hHO : H ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pPrimeCoreOf 3 H
@@ -77,8 +80,8 @@ theorem map_inf_eq_top_of_cent
     rw [Subgroup.subgroupOf_self,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hCN : X ⊓ Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (N : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
-      (inf_le_right.trans (le_normalizer_sup hCL (hCH.trans hHO)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+      (inf_le_right.trans (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCL (hCH.trans hHO)))
   have hNn := map_subgroupOf_normal_of_le_normalizer hCN hcovc
   have hNne : (N.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) ≠ ⊥ := by
     intro hbot
@@ -99,7 +102,7 @@ theorem map_inf_eq_top_of_cent
         have hWinv : W ∈ invariantPiSubgroups H A (piCompl 3) :=
           ⟨inf_le_right.trans hCH,
             fun r hr => hQ.1.2.1 r (hr.trans (Subgroup.card_dvd_of_le inf_le_left)),
-            Late.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer)⟩
+            LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer)⟩
         have hWX : W ≤ X := inf_le_left.trans hQX
         have hWA : ⁅W, A⁆ ≤ N := by
           refine le_inf (Subgroup.commutator_le.mpr fun w hw b hb => ?_)
@@ -141,7 +144,7 @@ theorem map_inf_eq_top_of_cent
       have hc : ∀ x : ↥X, (((X.normalizerMonoidHom ⟨a, hAX ha⟩ x)⁻¹ * x : ↥X) : G) =
           (a * (x : G) * a⁻¹)⁻¹ * x := by
         intro x
-        rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+        rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hE : ∀ x : ↥X, (a * (x : G) * a⁻¹)⁻¹ * x ∈ θX →
           x ∈ f.eqLocus (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) := by
         intro x hx
@@ -202,7 +205,7 @@ theorem map_inf_eq_top_of_cent
   have hNtop : (N.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) = ⊤ :=
     hNn.eq_bot_or_eq_top.resolve_left hNne
   have hMn := map_subgroupOf_normal_of_le_normalizer (V := X ⊓ L)
-    (Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
       (inf_le_right.trans hLON)) hNtop
   have hMne : ((X ⊓ L).subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) ≠
       ⊥ := by
@@ -280,13 +283,6 @@ theorem exists_mul_of_mem_oTwoP {p : ℕ} [Fact p.Prime] {X R : Subgroup G}
     exact ⟨_, hker, rfl⟩
   · simp
 
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) :=
-  le_normalizer_sup (A := Subgroup.zpowers g) (Subgroup.zpowers_le.mpr hH)
-    (Subgroup.zpowers_le.mpr hK) (Subgroup.mem_zpowers g)
-
 theorem le_normalizer_sup_pCoreOf {p : ℕ} [Fact p.Prime] {X P : Subgroup G}
     (hchar : ∃ R : Subgroup G,
       CFSG.ABGLocalTools.IsSylowOf p R ((Sec4.oTwoP p ↥X).map X.subtype) ∧ P ≤ R ∧
@@ -300,7 +296,7 @@ theorem le_normalizer_sup_pCoreOf {p : ℕ} [Fact p.Prime] {X P : Subgroup G}
   have hXQ : X ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
   have hNRP : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := R)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := R)
       (P.subgroupOf R)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPR] at h
   have hRP : R ≤ Subgroup.normalizer (P : Set G) :=
@@ -323,8 +319,8 @@ theorem le_normalizer_sup_pCoreOf {p : ℕ} [Fact p.Prime] {X P : Subgroup G}
     have hoq' : (o : G) = r * q := hoq
     rw [← h1, hoq', mul_assoc]
   rw [hxe]
-  refine mul_mem (mul_mem (mem_normalizer_sup (hNRP hnR) (hXQ n.2))
-    (mem_normalizer_sup (hRP hr) (hXQ (hRX hr)))) ?_
+  refine mul_mem (mul_mem (mem_normalizer_sup_of_mem (hNRP hnR) (hXQ n.2))
+    (mem_normalizer_sup_of_mem (hRP hr) (hXQ (hRX hr)))) ?_
   exact Subgroup.le_normalizer ((le_sup_right : CFSG.Open.pCoreOf 2 X ≤ _) hq)
 
 theorem isPGroup_theta_of_item135 (h135 : Item135) (hmult : KFacts.KS18Mult) {A : Subgroup G}
@@ -641,7 +637,7 @@ theorem not_le_centralizer_of
     { h with zpowers_mem_omegaA := hb, mem_lA := hLb }
   set θX := aschbacherSolvableCore 3 ↥X with hθX
   obtain ⟨hXs, hX60⟩ := Proof152Gen.isSimpleGroup_theta_quot_of_ctx152 hctx
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hctx.mem_comp
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hctx.mem_comp
   have h2 : 2 ∣ Nat.card (↥X ⧸ θX) := by rw [hX60]; norm_num
   have hcA : c' ∈ A := (zpowers_mem_omegaA_iff.mp hb).1
   have hc3 : c' ^ 3 = 1 := h.isE27.1.2 c' hcA
@@ -691,8 +687,8 @@ theorem not_le_centralizer_of
       Subgroup.zpowers_le.mpr (hctx.norm_x hcA)
     have hcP : Subgroup.zpowers c' ≤
         Subgroup.normalizer ((Subgroup.normalizer (P : Set G) : Subgroup G) : Set G) :=
-      Subgroup.zpowers_le.mpr (Sec6.normalizer_le_normalizer_normalizer P (hP.norm_p hcA))
-    exact Late.le_normalizer_inf hcX hcP (Subgroup.mem_zpowers c')
+      Subgroup.zpowers_le.mpr (normalizer_le_normalizer_normalizer P (hP.norm_p hcA))
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hcX hcP (Subgroup.mem_zpowers c')
   have hNcov := Proof152Gen.map_inf_centralizer_eq_top (inf_le_left : W ≤ X) hcW hc3 hcC hWcov
   set Nc := W ⊓ Subgroup.centralizer ({c'} : Set G) with hNc
   set R := L' ⊓ (P ⊔ Q) with hR
@@ -700,8 +696,8 @@ theorem not_le_centralizer_of
   have hNcX : Nc ≤ X := inf_le_left.trans inf_le_left
   have hNcP : Nc ≤ Subgroup.normalizer (P : Set G) := inf_le_left.trans inf_le_right
   have hNcU : Nc ≤ Subgroup.normalizer (U : Set G) :=
-    Late.le_normalizer_inf hNcP (le_normalizer_sup (A := Nc)
-      (Late.le_normalizer_inf (inf_le_right.trans hCL) (hNcX.trans hHX)) (hNcX.trans hXQ))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hNcP (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Nc)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_right.trans hCL) (hNcX.trans hHX)) (hNcX.trans hXQ))
   set ℓ := (U.subgroupOf P).map (QuotientGroup.mk' (frattini ↥P)) with hℓ
   have hℓdvd : Nat.card ℓ ∣ p ^ 2 := hV ▸ Subgroup.card_subgroup_dvd_card ℓ
   obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow hp).mp hℓdvd

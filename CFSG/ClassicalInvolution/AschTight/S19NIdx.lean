@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Inv
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,27 +12,11 @@ namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S19N
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.GorensteinWalter
 
-theorem eq_three_two {p f : ℕ} (hp : p.Prime) (hq : p ^ f = 9) : p = 3 ∧ f = 2 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    norm_num at hq
-  exact Nat.Prime.pow_inj' hp Nat.prime_three hf two_ne_zero (hq.trans (by norm_num))
-
-theorem eq_of_ne_one_of_card_le_two {M : Type*} [Group M] [Finite M] (h : Nat.card M ≤ 2)
-    {x y : M} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  by_contra hxy
-  have hinj : Function.Injective (![1, x, y] : Fin 3 → M) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
-
 theorem ringEquiv_eq_of_ne_one {p : ℕ} [Fact p.Prime]
     {σ τ : GaloisField p 2 ≃+* GaloisField p 2} (hσ : σ ≠ 1) (hτ : τ ≠ 1) : σ = τ := by
   let toAlg : (GaloisField p 2 ≃+* GaloisField p 2) →
       (GaloisField p 2 ≃ₐ[ZMod p] GaloisField p 2) :=
-    fun σ => AlgEquiv.ofRingEquiv (f := σ) fun x => by
+    fun σ => AlgEquiv.ofCommutes (e := σ) fun x => by
       simp only [Algebra.algebraMap_eq_smul_one]
       rw [← ZMod.natCast_zmod_val x, Nat.cast_smul_eq_nsmul, map_nsmul, map_one]
   have hinj : Function.Injective toAlg := fun σ τ h => by
@@ -85,7 +71,7 @@ theorem eq_frobenius_of_ne_one {σ : GaloisField 3 2 ≃+* GaloisField 3 2} (hσ
 
 theorem ringEquiv_eq_of_ne_one_of_eq_nine {p f : ℕ} [Fact p.Prime] (hq : p ^ f = 9)
     {σ τ : GaloisField p f ≃+* GaloisField p f} (hσ : σ ≠ 1) (hτ : τ ≠ 1) : σ = τ := by
-  obtain ⟨-, rfl⟩ := eq_three_two Fact.out hq
+  obtain ⟨-, rfl⟩ := eq_of_pow_eq_nine Fact.out hq
   exact ringEquiv_eq_of_ne_one hσ hτ
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {K : Subgroup G} {z : G}

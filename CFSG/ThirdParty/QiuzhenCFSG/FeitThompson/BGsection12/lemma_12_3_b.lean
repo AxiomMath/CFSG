@@ -37,7 +37,7 @@ public theorem CFSG.lemma_12_3_b
   have hAK : A ≤ Subgroup.normalizer (K : Set G) := by
     simpa [K] using section12_rankTwo_le_normalizer_malpha_inf_pre (M := M) (Mstar := Mstar) hA
   have hC_le_K : C ≤ K := by
-    simpa [C] using section12_commutator_le_left_of_le_normalizer_pre hAK
+    simpa [C] using Quasithin.F112W.commutator_le_self_of_le_normalizer hAK
   have hC_le_Malpha : C ≤ section10Malpha M := hC_le_K.trans hKleMalpha
   have hC_le_sigma_star : C ≤ section10Msigma Mstar := by
     by_cases hpσstar : p ∈ section10SigmaPrimes Mstar

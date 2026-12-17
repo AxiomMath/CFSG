@@ -13,6 +13,7 @@ public import CFSG.LieType.Chevalley.LangNormalizerInvolutionTorus
 public import CFSG.LieType.Chevalley.SignKernelComponentBruhat
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.RankThree.PartOne.KE.A1Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,11 +31,6 @@ open scoped MatrixGroups
 section SL2
 
 variable {L : Type} [Field L]
-
-theorem map_HSL' (σ : L →+* L) (t : Lˣ) :
-    Matrix.SpecialLinearGroup.map σ (HSL t) = HSL (Units.map σ.toMonoidHom t) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.SpecialLinearGroup.map_apply_coe, coe_HSL]
 
 theorem exists_nSL_of_conj_HSL {u : Lˣ} (hu : u ^ 2 ≠ 1) {m : SL2 L}
     (hm : m * HSL u⁻¹ = HSL u * m) : ∃ a : Lˣ, m = nSL a := by
@@ -137,14 +133,14 @@ theorem nonempty_centralizer_mulEquiv_statedSU {K : Type} [Field K] [Finite K] {
   have hdesc : ∀ w, sA w = w → ∃ x, β x = w := by
     intro w hw
     have hfix : Units.map (entrywiseHom (σ : L →+* L)) (w : ModGL .G2 L) = w :=
-      (units_map_entrywiseHom_eq_baseChangeGL_self _ _).trans (congrArg Subtype.val hw)
+      (HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL _ _).trans (congrArg Subtype.val hw)
     obtain ⟨y, hy, hyw⟩ := CFSG.TauCetiBridge.Ree.mem_map_adjointGroup_G2_of_frobenius_fixed
       (σ : L →+* L) hσFr w.2 hfix
     exact ⟨⟨y, hy⟩, Subtype.ext hyw⟩
   obtain ⟨A, hA⟩ : ∃ A : SL2 K, rootSL2 .G2 K g2v A = (z : ModGL .G2 K) := by
     have hz' : (z : ModGL .G2 K) ∈ rootSubgroup .G2 K g2δ ⊔ rootSubgroup .G2 K (-g2δ) := hzS
     rw [show (g2δ : Fin Tag.G2.rank → ℤ) = g2v from rfl,
-      ← range_rootSL2_of_isRoot isRoot_g2v] at hz'
+      ← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_g2v] at hz'
     exact hz'
   have hA3 : A ^ 3 = 1 := rootSL2_injective_of_field g2v (by
     rw [map_pow, hA, map_one]
@@ -165,7 +161,7 @@ theorem nonempty_centralizer_mulEquiv_statedSU {K : Type} [Field K] [Finite K] {
     exact (algebraMap K L).injective (by simpa using h1)
   have h31 : 3 ∣ Nat.card L - 1 := by
     rw [hL, ← hK]
-    exact KS11Lie4Proof.three_dvd_sq_sub_one h3
+    exact dvd_sq_sub_one_of_add h3
   obtain ⟨Q, t, hQt⟩ := KS11Lie4Proof.exists_conj_HSL_of_three h31 AL
     ⟨1, by rw [pow_one, hAL, ← map_pow, hA3, map_one]⟩
   have ht3 : t ^ 3 = 1 := by
@@ -222,7 +218,7 @@ theorem nonempty_centralizer_mulEquiv_statedSU {K : Type} [Field K] [Finite K] {
         Matrix.map_apply]
       exact congrFun (congrArg DFunLike.coe hσK) _
     have h1 := congrArg (Matrix.SpecialLinearGroup.map (σ : L →+* L)) hQt
-    rw [map_mul, map_mul, map_inv, hσAL, map_HSL', hσt] at h1
+    rw [map_mul, map_mul, map_inv, hσAL, HardMathSupport.Timmesfeld.CrossChar.sl2_map_HSL, hσt] at h1
     rw [hmdef, ← h1, ← hQt]
     group
   obtain ⟨a, ha⟩ := exists_nSL_of_conj_HSL ht2 hmconj

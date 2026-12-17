@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksAux
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +52,7 @@ theorem comm_le_of_prod (hKV : K ≤ Subgroup.normalizer (V' : Set X)) (hUK : U 
   rw [Subgroup.commutator_le]
   intro u hu k hk
   obtain ⟨p, hp, v, hv, rfl⟩ := hdec u hu
-  rw [commutatorElement_mul_left]
+  rw [commutatorElement_mul_left_eq_conj_mul]
   have h1 : ⁅v, k⁆ ∈ V' := by
     have : ⁅v, k⁆ = v * (k * v⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
     rw [this]
@@ -62,14 +65,6 @@ theorem noncentral_comm_comm (hch : IsChiefFactorOf K V' U) (hUK : U ≤ K) (hnc
   intro h
   exact hnc (comm_le_of_prod hch.2.1 hUK (chief_comm_le hch)
     (fun p hp k hk => h (Subgroup.commutator_mem_commutator hp hk)) (chief_dec hch hUK hnc))
-
-theorem comm_eq_one_of_fix {p k : X} (e : k * p * k⁻¹ = p) : ⁅p, k⁆ = 1 := by
-  have : k * p = p * k := by
-    calc k * p = (k * p * k⁻¹) * k := by group
-      _ = p * k := by rw [e]
-  simp only [commutatorElement_def]
-  calc p * k * p⁻¹ * k⁻¹ = (k * p) * p⁻¹ * k⁻¹ := by rw [this]
-    _ = 1 := by group
 
 end Chief
 
@@ -87,10 +82,6 @@ end Series
 
 section Setting
 variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
-
-omit [Finite X] in
-theorem K_sup_S_le_normalizer (h : Setup28 W K S) : K ⊔ S ≤ Subgroup.normalizer (K : Set X) :=
-  sup_le Subgroup.le_normalizer h.hN
 
 omit [Finite X] in
 theorem w1_le_sup (hR : Red28 W K S) : kerAct W K S ≤ K ⊔ S := hR.w1_S.trans le_sup_right
@@ -142,17 +133,6 @@ theorem toBar_surjective (W K : Subgroup X) [W.Normal] : Function.Surjective (to
   exact ⟨⟨k, hk⟩, rfl⟩
 
 omit [Finite X] in
-theorem toBar_eq_one_iff {W K : Subgroup X} [W.Normal] (k : ↥K) :
-    toBar W K k = 1 ↔ (k : X) ∈ W := by
-  constructor
-  · intro h
-    have h' : ((k : X) : X ⧸ W) = 1 := congrArg Subtype.val h
-    exact (QuotientGroup.eq_one_iff _).1 h'
-  · intro h
-    apply Subtype.ext
-    exact (QuotientGroup.eq_one_iff _).2 h
-
-omit [Finite X] in
 theorem zPre_of_center {k : ↥K} (hk : toBar W K k ∈ Subgroup.center ↥(bar W K)) :
     (k : X) ∈ zPre W K := by
   refine ⟨k.2, fun k' hk' => ?_⟩
@@ -189,24 +169,6 @@ theorem piOf_props_aux {n : ℕ}
   show e (QuotientGroup.mk' _ (toBar W K k)) = 1 ↔ _
   rw [e.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact (zPre_iff_center_aux k).symm
-
-theorem centre_odd_aux (h : Setup28 W K S) : Odd (Nat.card ↥(Subgroup.center ↥(bar W K))) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card ↥(Subgroup.center ↥(bar W K)) :=
-    even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hne)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hcc : (z : ↥(bar W K)) ∈ Subgroup.center ↥(bar W K) := z.2
-  have hord : orderOf (z : ↥(bar W K)) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  have hc2 : IsPGroup 2 ↥(Subgroup.zpowers (z : ↥(bar W K))) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-  have hnorm : (Subgroup.zpowers (z : ↥(bar W K))).Normal :=
-    Subgroup.normal_of_le_center (by rw [Subgroup.zpowers_le]; exact hcc)
-  have hle : Subgroup.zpowers (z : ↥(bar W K)) ≤ CFSG.pCore 2 ↥(bar W K) := le_sSup ⟨hnorm, hc2⟩
-  rw [h.hO] at hle
-  have hc1 : (z : ↥(bar W K)) = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers _))
-  rw [hc1, orderOf_one] at hord
-  exact absurd hord (by norm_num)
 
 omit [Finite X] in
 theorem V_central {v : X} (hv : v ∈ vOf W K S) : ∀ w ∈ kerAct W K S, v * w = w * v := hv.2.1
@@ -253,7 +215,7 @@ theorem chief_core (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : Subgroup 
         (fun p hp k hk => by rw [hfix p hp.2 k hk]; exact V'.one_mem) ?_
       intro u hu
       have hu' : u ∈ ((⁅U, K⁆ ⊓ U₂) ⊔ V' : Subgroup X) := h1.ge hu
-      exact mem_sup_of_commute (H := ⁅U, K⁆ ⊓ U₂) (L := V')
+      exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := ⁅U, K⁆ ⊓ U₂) (R := V')
         (fun d hd v hv => hcV d (Subgroup.mem_inf.1 hd).1 v hv) hu'
   have hsupU : ⁅U, K⁆ ⊔ U₂ = U₁ := by
     have hKYU : K ≤ Subgroup.normalizer ((⁅U, K⁆ ⊔ U₂ : Subgroup X) : Set X) :=
@@ -280,7 +242,7 @@ theorem chief_core (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : Subgroup 
         have hy1 : y ∈ U₁ := hYU₁ hy
         rw [← h1] at hy1
         obtain ⟨e, he, w, hw, rfl⟩ :=
-          mem_sup_of_commute (H := ⁅U, K⁆ ⊓ V') (L := U₂)
+          HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := ⁅U, K⁆ ⊓ V') (R := U₂)
             (fun e he w hw => hcU₂ e (Subgroup.mem_inf.1 he).1 w hw) hy1
         have hwY : w ∈ ⁅U, K⁆ := by
           have : w = e⁻¹ * (e * w) := by group
@@ -297,3 +259,22 @@ end Setting
 end BlocksChief
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Base
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {W : Subgroup X} {K : Subgroup X} {S : Subgroup X} [W.Normal]
+
+omit [Finite X] in
+public theorem perfect_bar (h : Setup28 W K S) : commutator ↥(bar W K) = ⊤ := by
+  have hK : (⁅(⊤ : Subgroup ↥K), ⊤⁆ : Subgroup ↥K) = ⊤ := by
+    rw [← commutator_def]; exact A5Ind.commutator_K h
+  have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ (toBar W K)
+  rw [hK, Subgroup.map_top_of_surjective _ (BlocksChief.toBar_surjective W K)] at h1
+  rw [commutator_def]
+  exact h1.symm
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Base

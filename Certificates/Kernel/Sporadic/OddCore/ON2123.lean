@@ -1,11 +1,12 @@
 module
 
 public import Certificates.Kernel.Sporadic.RawGen
-public import CFSG.Certificates.Kernel.Spor.DecSLSound
-public import CFSG.Certificates.Kernel.Spor.PermLSound
 public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
 meta import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.PermLProved
+public import Certificates.Data.Kernel.Spor.DecSL
+public import Certificates.Data.Kernel.Spor.PermL
 
 public section
 
@@ -25,7 +26,7 @@ open CFSG.Sporadic.ONOddCore CFSG.KS.DecSL CFSG.KS.PermL CFSG.ONSchreier.Native
     c.records.map (fun r => r.lifts.length) == [4, 0, 0, 4, 0, 0, 0, 0, 0, 4, 4, 0]
 
 theorem permArr120_of {a : Array Nat} (h : permLK 120 a.toList = true) : permArr120 a = true := by
-  obtain ⟨h1, h2⟩ := permLK_sound h
+  obtain ⟨h1, h2⟩ := CFSG.KS.PermL.permLK_sound_proved h
   simp [permArr120, h1, h2]
 
 theorem localFormOK_of {c : LocalCert} (h : localFormK c = true) : localFormOK c = true := by
@@ -40,12 +41,6 @@ theorem digits : digitsSLOK LocAutT.chars = true := by
 
 theorem formK : localFormK (decodeCert (natsSL LocAutT.chars)) = true := by
   quickRfl
-
-theorem facts2123 : localFormOK localCert = true := by
-  have h : localCert = decodeCert (natsSL LocAutT.chars) := by
-    rw [localCert, LocAutT.eq, natsOf_ofList digits]
-  rw [h]
-  exact localFormOK_of formK
 
 end CertificateChecks.KernelSpor.ON2123
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Model
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,34 +28,10 @@ theorem burnsideAut_conjNormal_injective {L T B : Subgroup G} (h : CFSG.Quasithi
   rw [burnsideA315x_centralizer_eq_bot h] at hc
   exact hc
 
-theorem burnsideAut_map_le_normalizer_map {H₁ H₂ : Type*} [Group H₁] [Group H₂] (f : H₁ →* H₂)
-    {X Y : Subgroup H₁} (hY : Y ≤ Subgroup.normalizer (X : Set H₁)) :
-    Y.map f ≤ Subgroup.normalizer ((X.map f : Subgroup H₂) : Set H₂) := by
-  rintro _ ⟨y, hy, rfl⟩
-  have hy' := hY hy
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hy'
-  conv_rhs => rw [← hy']
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem burnsideAut_map_equiv_le_normalizer {H₁ H₂ : Type*} [Group H₁] [Group H₂] (f : H₁ ≃* H₂)
     {X Y : Subgroup H₁} (hY : Y ≤ Subgroup.normalizer (X : Set H₁)) :
     Y.map f.toMonoidHom ≤ Subgroup.normalizer ((X.map f.toMonoidHom : Subgroup H₂) : Set H₂) :=
   burnsideAut_map_le_normalizer_map f.toMonoidHom hY
-
-theorem burnsideAut_map_inf_normalizer {H₁ H₂ : Type*} [Group H₁] [Group H₂] (f : H₁ ≃* H₂)
-    (X Y : Subgroup H₁) :
-    (X ⊓ Subgroup.normalizer (Y : Set H₁)).map f.toMonoidHom =
-      X.map f.toMonoidHom ⊓ Subgroup.normalizer ((Y.map f.toMonoidHom : Subgroup H₂) : Set H₂) := by
-  rw [Subgroup.map_inf _ _ _ f.injective, Subgroup.map_equiv_normalizer_eq]
-
-theorem burnsideAut_congr_symm_congr {S M : Type*} [Group S] [Group M] (e : S ≃* M) (x : MulAut S) :
-    MulAut.congr e.symm (MulAut.congr e x) = x := by
-  ext y
-  simp [MulAut.congr_apply]
 
 theorem burnsideAut_case5_of_model {L T B : Subgroup G}
     (h : CFSG.Quasithin.A315Hyp L T B) [hLn : L.Normal]
@@ -116,7 +94,7 @@ theorem burnsideAut_case5_of_model {L T B : Subgroup G}
     rintro _ ⟨y, rfl⟩
     refine ⟨MulAut.conj (e y), hInn ⟨e y, rfl⟩, ?_⟩
     change MulAut.congr e.symm (MulAut.conj (e y)) = MulAut.conj y
-    rw [burnsideAut_congr_conj]
+    rw [congr_conj_eq]
     simp
   have hIJ' : I ≤ J := hIJ
   have hΦI' : Φ ≤ Subgroup.normalizer (I : Set (MulAut ↥L)) := burnsideAut_map_equiv_le_normalizer ψ hΦI
@@ -130,7 +108,7 @@ theorem burnsideAut_case5_of_model {L T B : Subgroup G}
     rw [hSbψ]
     exact burnsideAut_map_equiv_le_normalizer ψ hΦU
   have hNS : I ⊓ Subgroup.normalizer (Sb : Set (MulAut ↥L)) = Sb ⊔ H₀ := by
-    rw [hSbψ, hI, hH₀, ← burnsideAut_map_inf_normalizer, hNU, Subgroup.map_sup]
+    rw [hSbψ, hI, hH₀, ← map_inf_normalizer_mulEquiv, hNU, Subgroup.map_sup]
   have hH₀I : H₀ ≤ I := Subgroup.map_mono hHI
   have hH₀S : H₀ ≤ Subgroup.normalizer (Sb : Set (MulAut ↥L)) := by
     rw [hSbψ]
@@ -144,7 +122,7 @@ theorem burnsideAut_case5_of_model {L T B : Subgroup G}
   have hBΦ : Bb ≤ I ⊔ Φ := by
     rintro _ ⟨b, hb, rfl⟩
     have h1 := hB b hb
-    have h2 : ψ (MulAut.congr e (α b)) = α b := burnsideAut_congr_symm_congr e (α b)
+    have h2 : ψ (MulAut.congr e (α b)) = α b := congr_symm_congr e (α b)
     rw [← h2, hI, hΦ, ← Subgroup.map_sup]
     exact ⟨_, h1, rfl⟩
   have hsbL : burnsideAut_SolvBorel ↥L S := by
@@ -166,7 +144,7 @@ theorem burnsideAut_case5_of_model {L T B : Subgroup G}
   set ε : ↥L ≃* M := (MulAut.conj l₀⁻¹).trans e with hε
   have hεU : S.map ε.toMonoidHom = UM := by
     have h1 : S.map (MulAut.conj l₀⁻¹).toMonoidHom = S :=
-      burnsideAut_map_conj_self (S.inv_mem hl₀)
+      ggRCS_map_conj_eq_of_mem (S.inv_mem hl₀)
     calc S.map ε.toMonoidHom
         = (S.map (MulAut.conj l₀⁻¹).toMonoidHom).map e.toMonoidHom := by
           rw [Subgroup.map_map]; rfl
@@ -183,7 +161,7 @@ theorem burnsideAut_case5_of_model {L T B : Subgroup G}
       ΦM.map (MulAut.congr ε.symm).toMonoidHom := hconj ΦM
   have hIε : IM.map (MulAut.congr ε.symm).toMonoidHom = I := by
     rw [← hconj IM]
-    exact burnsideAut_map_conj_self (hLbI (hSbLb (hSbeq ▸ ⟨l₀, hl₀, rfl⟩)))
+    exact ggRCS_map_conj_eq_of_mem (hLbI (hSbLb (hSbeq ▸ ⟨l₀, hl₀, rfl⟩)))
   have hFodd : Odd (Nat.card F) := Odd.of_dvd_nat hBodd hFdvd
   have hcond : ∀ x ∈ F, ∃ b ∈ B, x * (MulAut.conjNormal b)⁻¹ ∈
       IM.map (MulAut.congr ε.symm).toMonoidHom := by

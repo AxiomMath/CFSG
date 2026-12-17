@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.Spor.Fi24Sev
 public import CFSG.Certificates.Kernel.Spor.Fi24ThreeOSound
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -28,22 +33,11 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24Net CFSG.KC.Fi24NetPt CFSG.KC
 
 variable {NW : Nat → Nat → Nat} {NT : Nat → Nat}
 
-theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem orB_true' {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a <;> cases b <;> simp_all [orB]
-
-theorem ble_true {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
-theorem blt_true {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  simpa [Nat.blt_eq] using h
-
 theorem relOK_spec {w : List Nat} {hs : List (List Nat)} (h : relOK NW NT w hs = true) :
     (∀ b ∈ cb, (cP NW NT w)^[7] b = b) ∧
       ∀ u ∈ hs, ∀ b ∈ cb, cP NW NT (u ++ w) b = cP NW NT (w ++ u) b := by
   unfold relOK at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
   refine ⟨fun b hb => ?_, fun u hu b hb => ?_⟩
   · have e := Nat.eq_of_beq_eq_true (allL_spec h1 b hb)
     have hf : ptC NW NT w = cP NW NT w := funext (ptC_eq NW NT w)
@@ -62,7 +56,7 @@ theorem testBit_sweepW (hV : VN NW NT) : ∀ (ws : List (List Nat)) (S x : Nat),
   | [], _, _, _, h => ⟨[], InW.nil _, h⟩
   | w :: ws, S, x, hx, h => by
     have e : sweepW NW NT (w :: ws) S = sweepW NW NT ws (Nat.lor (wkC NW NT w S) S) :=
-      Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e] at h
     obtain ⟨v, hv, h1⟩ := testBit_sweepW hV ws _ x hx h
     change (wkC NW NT w S ||| S).testBit (cP NW NT v x) = true at h1
@@ -79,7 +73,7 @@ theorem sweepsW_spec (hV : VN NW NT) (ws : List (List Nat)) (S : Nat) :
   | 0, _, _, h => ⟨[], InW.nil ws, h⟩
   | d + 1, x, hx, h => by
     have e : sweepsW NW NT ws (d + 1) S = sweepW NW NT ws (sweepsW NW NT ws d S) :=
-      Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e] at h
     obtain ⟨u, hu, h1⟩ := testBit_sweepW hV ws _ x hx h
     obtain ⟨v, hv, hS⟩ := sweepsW_spec hV ws S d _ (cP_lt hV u hx) h1
@@ -94,7 +88,7 @@ theorem covOK_spec (hV : VN NW NT) {ws : List (List Nat)} {d d2 om c : Nat} {rep
       ∀ x < 306936, F.testBit x = true ∨ ∃ v, InW ws v ∧ cP NW NT v x ∈ reps := by
   unfold covOK at h
   rw [letB_eq'] at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
   set F := sweepsW NW NT ws d2 (Nat.shiftLeft 1 om) with hF
   refine ⟨F, fun x hx hFx => ?_, ?_, fun x hx => ?_⟩
   · obtain ⟨v, hv, hS⟩ := sweepsW_spec hV ws _ d2 x hx hFx
@@ -103,13 +97,13 @@ theorem covOK_spec (hV : VN NW NT) {ws : List (List Nat)} {d d2 om c : Nat} {rep
     rw [show Nat.shiftLeft 1 om = 1 <<< om from rfl, Nat.one_shiftLeft, Nat.testBit_two_pow] at hS
     exact (of_decide_eq_true hS).symm
   · have e := Nat.eq_of_beq_eq_true h2
-    rw [CFSG.KS.Fi24FixP.popcount_19, CFSG.KS.Fi24FixP.sum_bits] at e
+    rw [CFSG.KS.Fi24FixP.popcount_19, sum_bits] at e
     exact e
   · have e : ((sweepsW NW NT ws d (plOf reps) ||| F) &&& ptsM).testBit x = ptsM.testBit x := by
       have e0 := Nat.eq_of_beq_eq_true h1
       change (sweepsW NW NT ws d (plOf reps) ||| F) &&& ptsM = ptsM at e0
       rw [e0]
-    rw [Nat.testBit_and, Nat.testBit_or, ptsM_bit hx, Bool.and_true, Bool.or_eq_true] at e
+    rw [Nat.testBit_and, Nat.testBit_or, CFSG.KS.Fi24Kit.ptsM_testBit hx, Bool.and_true, Bool.or_eq_true] at e
     rcases e with e | e
     · obtain ⟨v, hv, e⟩ := sweepsW_spec hV ws _ d x (by omega) e
       exact Or.inr ⟨v, hv, (testBit_plOf reps _).1 e⟩
@@ -119,14 +113,14 @@ theorem slOK_spec {sl : List (Nat × List Nat × List Nat)} (h : slOK NW NT sl =
     ∀ e ∈ sl, (∀ z ∈ e.2.1, 2 ≤ z ∧ (z ≤ 5 ∨ (z / 2 - 3 < e.1 ∧ ∃ e' ∈ sl, e'.1 = z / 2 - 3))) ∧
       ∀ b ∈ cb, cP NW NT (expU sl e.2.1) b = cP NW NT e.2.2 b := by
   intro e he
-  obtain ⟨h1, h2⟩ := andB_true' (allL_spec h e he)
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t (allL_spec h e he)
   refine ⟨fun z hz => ?_, fun b hb => ?_⟩
-  · obtain ⟨hz2, hz⟩ := andB_true' (allL_spec h1 z hz)
-    refine ⟨ble_true hz2, ?_⟩
-    rcases orB_true' hz with hz | hz
-    · exact Or.inl (ble_true hz)
-    · obtain ⟨hlt, hu⟩ := andB_true' hz
-      refine Or.inr ⟨by simpa [Nat.shiftRight_eq_div_pow] using blt_true hlt, ?_⟩
+  · obtain ⟨hz2, hz⟩ := Fi24FreeK.and_t (allL_spec h1 z hz)
+    refine ⟨Co2R3.Snd.ble_t hz2, ?_⟩
+    rcases KD.Fi24FreeK.or_t hz with hz | hz
+    · exact Or.inl (Co2R3.Snd.ble_t hz)
+    · obtain ⟨hlt, hu⟩ := Fi24FreeK.and_t hz
+      refine Or.inr ⟨by simpa [Nat.shiftRight_eq_div_pow] using lt_of_blt hlt, ?_⟩
       have key : ∀ (l : List (Nat × List Nat × List Nat)) (k : Nat), hasU l k = true →
           ∃ e' ∈ l, e'.1 = k := by
         intro l k
@@ -134,7 +128,7 @@ theorem slOK_spec {sl : List (Nat × List Nat × List Nat)} (h : slOK NW NT sl =
         | nil => intro h0; exact absurd h0 (by simp [hasU])
         | cons a l ih =>
           intro h0
-          rcases orB_true' h0 with h0 | h0
+          rcases KD.Fi24FreeK.or_t h0 with h0 | h0
           · exact ⟨a, List.mem_cons_self, Nat.eq_of_beq_eq_true h0⟩
           · obtain ⟨e', he', h'⟩ := ih h0
             exact ⟨e', List.mem_cons_of_mem a he', h'⟩
@@ -149,20 +143,12 @@ private def holderSevRp (Z : Nat) (L : List Nat) : Prop :=
   (∀ x ∈ L, x < 524288) ∧
     ∀ k, Z.testBit k = (decide (k / 20 < L.length) && (L.getD (k / 20) 0).testBit (k % 20))
 
-private theorem holderSev_getD_of_lt {l : List Nat} {i : Nat} (h : i < l.length) :
-    l.getD i 0 = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-
-private theorem holderSev_getD_of_ge {l : List Nat} {i : Nat} (h : l.length ≤ i) :
-    l.getD i 0 = 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none h, Option.getD_none]
-
 private theorem holderSev_getD_lt {Z : Nat} {L : List Nat} (h : holderSevRp Z L) (i : Nat) :
     L.getD i 0 < 524288 := by
   rcases lt_or_ge i L.length with hi | hi
-  · rw [holderSev_getD_of_lt hi]
+  · rw [getD0_of_lt hi]
     exact h.1 _ (List.getElem_mem hi)
-  · rw [holderSev_getD_of_ge hi]
+  · rw [getD_ge hi]
     norm_num
 
 private theorem holderSev_lt_pow {x j : Nat} (hx : x < 524288) (hj : 19 ≤ j) : x < 2 ^ j :=
@@ -199,14 +185,14 @@ private theorem holderSev_putP {Z : Nat} {L : List Nat} (h : holderSevRp Z L) {x
     rcases lt_trichotomy (k / 20) L.length with hk | hk | hk
     · have h1 : ¬ k ≥ L.length * 20 := by omega
       have e : (L ++ [x]).getD (k / 20) 0 = L.getD (k / 20) 0 := by
-        rw [holderSev_getD_of_lt (by simp; omega), holderSev_getD_of_lt hk,
+        rw [getD0_of_lt (by simp; omega), getD0_of_lt hk,
           List.getElem_append_left hk]
       rw [e]
       simp [hk, h1, Nat.lt_succ_of_lt hk]
     · have h1 : k ≥ L.length * 20 := by omega
       have h2 : k - L.length * 20 = k % 20 := by omega
       have e : (L ++ [x]).getD (k / 20) 0 = x := by
-        rw [holderSev_getD_of_lt (by simp; omega)]
+        rw [getD0_of_lt (by simp; omega)]
         simp [hk]
       rw [e, h2, hk]
       simp [h1]
@@ -246,16 +232,10 @@ private theorem holderSev_tupA {f : Nat → Nat} (hf : ∀ y < 524288, f y < 524
     have e1 : tupA f (n + 1) L.length x Z = strictN (putP Z L.length x)
         (fun Z' => strictN (f x) (fun y => tupA f n (L.length + 1) y Z')) := rfl
     have e : tupA f (n + 1) L.length x Z = tupA f n (L.length + 1) (f x) (putP Z L.length x) := by
-      rw [e1, Fi24NetPt.strictN_eq]
-      exact Fi24NetPt.strictN_eq _ _
+      rw [e1, Ord.strictN_eqO]
+      exact Ord.strictN_eqO _ _
     rw [e, holderSev_tupN_succ, ← List.singleton_append, ← List.append_assoc]
     exact holderSev_tupA hf n (holderSev_putP h hx) (by simp) (hf x hx)
-
-private theorem holderSev_nIf_lt {c : Bool} {t e n : Nat} (ht : t < n) (he : e < n) :
-    Bool.rec (motive := fun _ => Nat) e t c < n := by
-  cases c
-  · exact he
-  · exact ht
 
 private theorem holderSev_oA_lt (e : Nat) : oA e < 524288 :=
   lt_of_le_of_lt (Nat.and_le_right (n := e) (m := 524287)) (by norm_num)
@@ -270,7 +250,7 @@ private theorem holderSev_gI_lt (OL : Nat → Nat) (l q : Nat) : gI OL l q < 524
   show Bool.rec (motive := fun _ => Nat) (strictN (oB (OL q)) (fun y => oB (OL y)))
     (oA (OL q)) (Nat.beq l 1) < 524288
   refine holderSev_nIf_lt (holderSev_oA_lt _) ?_
-  rw [Fi24NetPt.strictN_eq]
+  rw [Ord.strictN_eqO]
   exact holderSev_oB_lt _
 
 private theorem holderSev_upF_lt (OL : Nat → Nat) :
@@ -281,7 +261,7 @@ private theorem holderSev_upF_lt (OL : Nat → Nat) :
       (strictN (OL k) (fun e => strictN (gI OL (oLab e) q) (upF OL f (oPar e)))) q
       (Nat.beq k 0) < 524288
     refine holderSev_nIf_lt hq ?_
-    simp only [Fi24NetPt.strictN_eq]
+    simp only [Ord.strictN_eqO]
     exact holderSev_upF_lt OL f _ _ (holderSev_gI_lt _ _ _)
 
 private theorem holderSev_dnF_lt (OL : Nat → Nat) :
@@ -292,13 +272,13 @@ private theorem holderSev_dnF_lt (OL : Nat → Nat) :
       (strictN (OL k) (fun e => strictN (dnF OL f (oPar e) q) (gT OL (oLab e)))) q
       (Nat.beq k 0) < 524288
     refine holderSev_nIf_lt hq ?_
-    simp only [Fi24NetPt.strictN_eq]
+    simp only [Ord.strictN_eqO]
     exact holderSev_gT_lt _ _ _
 
 private theorem holderSev_clsK_lt (hV : VN NW NT) (OL : Nat → Nat) (k : Nat) {p : Nat}
     (hp : p < 524288) : clsK OL NT k p < 524288 := by
   show strictN (upI OL k p) (fun y => strictN (ptF NT y) (dnT OL k)) < 524288
-  simp only [Fi24NetPt.strictN_eq]
+  simp only [Ord.strictN_eqO]
   refine holderSev_dnF_lt OL _ _ _ ?_
   rw [ptF_eq]
   exact pF_lt hV.1 (holderSev_upF_lt OL _ _ _ hp)
@@ -313,8 +293,8 @@ private theorem holderSev_cfgP (hV : VN NW NT) (OL : Nat → Nat) :
         (fun x => strictN (putP Z L.length x) (cfgP OL NT prog (L.length + 1))) := rfl
     have e : cfgP OL NT (p :: prog) L.length Z = cfgP OL NT prog (L.length + 1)
         (putP Z L.length (clsK OL NT (L.getD p.1 0) (L.getD p.2 0))) := by
-      rw [e1, Fi24NetPt.strictN_eq, holderSev_getP h, holderSev_getP h]
-      exact Fi24NetPt.strictN_eq _ _
+      rw [e1, Ord.strictN_eqO, holderSev_getP h, holderSev_getP h]
+      exact Ord.strictN_eqO _ _
     rw [e]
     exact holderSev_cfgP hV OL prog (holderSev_putP h hx) (n := L.length + 1) (by simp)
 
@@ -339,13 +319,6 @@ private theorem holderSev_nthD : ∀ (l : List Nat) (i : Nat), nthD (nat_lit 0) 
   | _ :: _, 0 => rfl
   | _ :: l, i + 1 => holderSev_nthD l i
 
-private theorem holderSev_lenL {α : Type} : ∀ (l : List α), lenL l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (holderSev_lenL l)
-
-private theorem holderSev_notB {b : Bool} (h : notB b = true) : b = false := by
-  cases b <;> simp_all [notB]
-
 private theorem holderSev_take_tupN (f : Nat → Nat) (x : Nat) {n m : Nat} (h : n ≤ m) :
     (tupN f x m).take n = tupN f x n := by
   unfold tupN
@@ -364,7 +337,7 @@ private theorem holderSev_refOK (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat
     exact cP_lt hV w hy
   unfold refOK at h
   simp only [letB_eq'] at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
   have hTq : holderSevRp (tupA (ptC NW NT w) c.2.2.2 0 q 0) (tupN (ptC NW NT w) q c.2.2.2) := by
     have := holderSev_tupA hf c.2.2.2 holderSev_nil rfl hq
     rw [List.nil_append] at this
@@ -376,7 +349,7 @@ private theorem holderSev_refOK (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat
       (Nat.mul c.2.2.2 (nat_lit 20))) (nat_lit 1)))) (cfgL (clsK OL NT) (LT.take c.2.2.2) c.1) :=
     holderSev_cfgP hV OL c.1 (holderSev_mask hTo c.2.2.2) (by simp only [List.length_take]; omega)
   have e1 := Nat.eq_of_beq_eq_true h1
-  have e2 := Nat.ne_of_beq_eq_false (holderSev_notB h2)
+  have e2 := Nat.ne_of_beq_eq_false (ThCent.notB_tt h2)
   refine ⟨(holderSev_getP hZq _).symm.trans (e1.trans (holderSev_getP hZq _)), fun e => e2 ?_⟩
   exact (holderSev_getP hZo _).trans (e.trans (holderSev_getP hZo _).symm)
 
@@ -393,7 +366,7 @@ private theorem holderSev_pick {Zc : Nat} {M : List Nat} (hZ : holderSevRp Zc M)
   | k :: pos, A, _, L, h, rfl => by
     have e1 : holderSevPick Zc (k :: pos) L.length A =
         strictN (putP A L.length (getP Zc k)) (holderSevPick Zc pos (L.length + 1)) := rfl
-    rw [e1, Fi24NetPt.strictN_eq, holderSev_getP hZ]
+    rw [e1, Ord.strictN_eqO, holderSev_getP hZ]
     have := holderSev_pick hZ pos (holderSev_putP h (holderSev_getD_lt hZ k)) (i := L.length + 1)
       (by simp)
     simpa using this
@@ -407,8 +380,8 @@ private theorem holderSev_mapP {C : Nat} {c : List Nat} (h : holderSevRp C c) {f
         strictN (mapP f n C) (fun A' => strictN (f (getP C n)) (putP A' n)) := rfl
     have e : mapP f (n + 1) C =
         putP (mapP f n C) ((List.range n).map fun j => f (c.getD j 0)).length (f (c.getD n 0)) := by
-      rw [e1, Fi24NetPt.strictN_eq, holderSev_getP h, List.length_map, List.length_range]
-      exact Fi24NetPt.strictN_eq _ _
+      rw [e1, Ord.strictN_eqO, holderSev_getP h, List.length_map, List.length_range]
+      exact Ord.strictN_eqO _ _
     rw [e, List.range_succ, List.map_append, List.map_singleton]
     exact holderSev_putP (holderSev_mapP h hf n) (hf _ (holderSev_getD_lt h n))
 
@@ -418,7 +391,7 @@ private theorem holderSev_range_map (f : Nat → Nat) {c : List Nat} {n : Nat} (
   apply List.ext_getElem (by simp)
   intro j h1 _
   simp only [List.getElem_map, List.getElem_range]
-  rw [holderSev_getD_of_lt (by simpa using h1)]
+  rw [getD0_of_lt (by simpa using h1)]
 
 private theorem holderSev_strip (hV : VN NW NT) : ∀ (ts : List (List Nat)) (i : Nat) {C : Nat}
     {c : List Nat}, holderSevRp C c → c.length = 6 → stripP NW NT ts i C < Nat.shiftLeft 1 120 →
@@ -431,19 +404,19 @@ private theorem holderSev_strip (hV : VN NW NT) : ∀ (ts : List (List Nat)) (i 
     have e : stripP NW NT (t :: ts) i C = Bool.rec (motive := fun _ => Nat) (Nat.shiftLeft 1 120)
         (stripP NW NT ts (i + 1) (mapP (ptC NW NT (invC t)) 6 C))
         (andB (lvW i t) (Nat.beq (ptC NW NT t (nthD (nat_lit 0) cb i)) (getP C i))) := by
-      rw [e1, Fi24NetPt.strictN_eq]
+      rw [e1, Ord.strictN_eqO]
     have hc : andB (lvW i t) (Nat.beq (ptC NW NT t (nthD (nat_lit 0) cb i)) (getP C i)) = true := by
       cases hc' : andB (lvW i t) (Nat.beq (ptC NW NT t (nthD (nat_lit 0) cb i)) (getP C i))
       · rw [e, hc'] at hlt
         exact absurd hlt (lt_irrefl _)
       · rfl
-    obtain ⟨hlv, hb⟩ := andB_true' hc
+    obtain ⟨hlv, hb⟩ := Fi24FreeK.and_t hc
     have e2 : stripP NW NT (t :: ts) i C =
         stripP NW NT ts (i + 1) (mapP (ptC NW NT (invC t)) 6 C) := by
       rw [e, hc]
     have hlev : ∀ l ∈ t, 4 * i ≤ l ∧ l < 26 := fun l hl => by
-      obtain ⟨h1, h2⟩ := andB_true' (allL_spec hlv l hl)
-      exact ⟨ble_true h1, blt_true h2⟩
+      obtain ⟨h1, h2⟩ := Fi24FreeK.and_t (allL_spec hlv l hl)
+      exact ⟨Co2R3.Snd.ble_t h1, lt_of_blt h2⟩
     have hpt : cP NW NT t (cb.getD i 0) = c.getD i 0 := by
       have := Nat.eq_of_beq_eq_true hb
       rwa [ptC_eq, holderSev_nthD, holderSev_getP h] at this
@@ -496,17 +469,17 @@ theorem baseOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {om : Nat}
     pos.length = bs.length ∧ ∀ i < pos.length,
       cP NW NT hw (bs.getD i 0) = (cfgL (clsK OL NT) (tupL (cP NW NT w) om) prog).getD (pos.getD i 0) 0 := by
   unfold baseOK at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
   rw [letB_eq'] at h2
   have hlen : pos.length = bs.length := by
     have := Nat.eq_of_beq_eq_true h1
-    rwa [holderSev_lenL, holderSev_lenL] at this
+    rwa [Fi24ThreeO.lenL_length, Fi24ThreeO.lenL_length] at this
   refine ⟨hlen, fun i hi => ?_⟩
   have hZ := holderSev_cfgT hV OL w prog hom
   have hj := allI_spec h2 i hi
   have e := Nat.eq_of_beq_eq_true hj
   rw [ptC_eq, show (nat_lit 0) + i = i from Nat.zero_add i, holderSev_nthD] at e
-  rw [holderSev_getD_of_lt hi]
+  rw [getD0_of_lt hi]
   exact e.trans (holderSev_getP hZ _)
 
 theorem twinOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {q : Nat}
@@ -516,19 +489,19 @@ theorem twinOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {q : Nat}
       (pos.map fun k => (cfgL (clsK OL NT) (tupL (cP NW NT w) q) prog).getD k 0) = some c ∧
       c.getD 5 0 ≠ 186844 ∧ c.getD 5 0 ≠ LN NW 24 186844 ∧ c.getD 5 0 ≠ LN NW 24 (LN NW 24 186844) := by
   unfold twinOK at h
-  obtain ⟨h1, h2⟩ := andB_true' h
-  obtain ⟨h3, h4⟩ := andB_true' h2
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := Fi24FreeK.and_t h2
   rw [letB_eq'] at h4
-  obtain ⟨h5, h6⟩ := andB_true' h4
+  obtain ⟨h5, h6⟩ := Fi24FreeK.and_t h4
   rw [letB_eq'] at h6
-  obtain ⟨h7, h8⟩ := andB_true' h6
-  obtain ⟨h9, h10⟩ := andB_true' h8
+  obtain ⟨h7, h8⟩ := Fi24FreeK.and_t h6
+  obtain ⟨h9, h10⟩ := Fi24FreeK.and_t h8
   have hts : ts.length = 5 := by
     have := Nat.eq_of_beq_eq_true h1
-    rwa [holderSev_lenL] at this
+    rwa [Fi24ThreeO.lenL_length] at this
   have hpos : pos.length = 6 := by
     have := Nat.eq_of_beq_eq_true h3
-    rwa [holderSev_lenL] at this
+    rwa [Fi24ThreeO.lenL_length] at this
   refine ⟨hts, hpos, ?_⟩
   have hZ := holderSev_cfgT hV OL w prog hq
   have hP : holderSevRp (pickP (cfgT NW NT OL w prog q) pos)
@@ -537,12 +510,12 @@ theorem twinOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {q : Nat}
     rw [List.nil_append] at this
     exact this
   have hlt : stripP NW NT ts 0 (pickP (cfgT NW NT OL w prog q) pos) < Nat.shiftLeft 1 120 :=
-    blt_true h5
+    lt_of_blt h5
   obtain ⟨c, hc, hR⟩ := holderSev_strip hV ts 0 hP (by simp [hpos]) hlt
   have g5 := holderSev_getP hR 5
-  have n7 := Nat.ne_of_beq_eq_false (holderSev_notB h7)
-  have n9 := Nat.ne_of_beq_eq_false (holderSev_notB h9)
-  have n10 := Nat.ne_of_beq_eq_false (holderSev_notB h10)
+  have n7 := Nat.ne_of_beq_eq_false (ThCent.notB_tt h7)
+  have n9 := Nat.ne_of_beq_eq_false (ThCent.notB_tt h9)
+  have n10 := Nat.ne_of_beq_eq_false (ThCent.notB_tt h10)
   refine ⟨c, hc, fun e => n7 (g5.trans e), fun e => n9 (g5.trans (e.trans ?_)),
     fun e => n10 (g5.trans (e.trans ?_))⟩
   · exact (letN_eq NW 24 186844).symm

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ThreeRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -67,7 +69,7 @@ theorem two_le_pRank_statedProj_of_monomialData [Finite K] {H : Subgroup (GL (Fi
         Matrix.GeneralLinearGroup.scalar (Fin 3) ω⁻¹ * diagHom 3 ![1, ω, ω⁻¹] * cycGL := by
       rw [← cycGL_conj_diagHom_cubeRoot h3]
       group
-    have hs := (scalar_commute ω⁻¹ (diagHom 3 ![1, ω, ω⁻¹] * cycGL)).eq
+    have hs := (commute_scalar_left ω⁻¹ (diagHom 3 ![1, ω, ω⁻¹] * cycGL)).eq
     rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_mul, Subgroup.coe_mul, hd, hc, hcd,
       mul_assoc, hs, inv_mul_cancel_left]
   ·

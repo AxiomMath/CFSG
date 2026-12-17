@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcRootTorus
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
@@ -22,12 +21,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -41,10 +38,12 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Group.Basic
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public noncomputable section
 
@@ -121,7 +120,7 @@ theorem nativePi_pairwise_commute (M N : Fin 4 → SL2 Ω) :
   have hi := e6NativeGamma_isRoot i
   have hj := e6NativeGamma_isRoot j
   have h0 := e6NativeC_check.2.2.1 _ (e6NativeGamma_mem i) _ (e6NativeGamma_mem j) hne'
-  exact rootSL2_commute_of_orth hi hj h0 (e6_not_isRoot_add_of_orth hi hj h0)
+  exact rootSL2_commute_of_orth hi hj h0 (LangRat.not_isRoot_add_of_orthogonal_E6 hi hj h0)
     (e6_not_isRoot_sub_of_orth hi hj h0) _ _
 
 @[expose] def nativePiHom : (Fin 4 → SL2 Ω) →* ModGL Tag.E6 Ω where
@@ -259,7 +258,7 @@ theorem nativeTorus_mem (S : LangSetup Tag.E6 L 5) {A : SL2 L}
     exact ⟨nativeIota L y, ⟨y, rfl⟩, by
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]⟩
   have hmod : rootDiagUnit Tag.E6 b ∈ S.D.model :=
-    commutator_le_self_of_subgroup S.D.model hdΓ
+    Subgroup.commutator_le_self S.D.model hdΓ
   exact ⟨⟨rootDiagUnit_mem_torusGroup b, hmod.2⟩, hdΓ⟩
 
 end Setup

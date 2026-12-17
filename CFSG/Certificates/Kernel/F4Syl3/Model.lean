@@ -6,6 +6,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -162,13 +163,6 @@ variable {G : Type*} [Group G]
 @[expose] def sE4 (s : Fin 4 → G) (x0 x1 x2 x3 : ℕ) : G := s 0 ^ x0 * s 1 ^ x1 * s 2 ^ x2 * s 3 ^ x3
 
 @[expose] def fS (s : Fin 4 → G) (a : ℕ) : G := sE4 s (dg a 0) (dg a 1) (dg a 2) (dg a 3)
-
-theorem pow_mod3 {g : G} (h : g ^ 3 = 1) (n : ℕ) : g ^ (n % 3) = g ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, h, one_pow, mul_one]
-
-theorem inv_eq_sq {g : G} (h : g ^ 3 = 1) : g⁻¹ = g ^ 2 := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← pow_succ', h]
 
 section Torus
 

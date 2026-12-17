@@ -63,7 +63,7 @@ theorem exists_shortNode_of_conj [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (
     exact MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective
   obtain ⟨W, hW⟩ : ∃ W, SymplecticBlockPair (GaloisField p f) W (locImg Ω x M)
       (locImg Ω x Us) := ⟨_, by rw [hMg, hUsimg]; exact hpairX⟩
-  refine ⟨Us, ⟨hUsY, le_antisymm (commutator_self_le _) hUsperf, hUsrange, ?_, ?_, ?_⟩, hUsimg⟩
+  refine ⟨Us, ⟨hUsY, le_antisymm (Subgroup.commutator_le_self _) hUsperf, hUsrange, ?_, ?_, ?_⟩, hUsimg⟩
   · exact symplecticBlockPair_of_locImg_perfect hp2 hq hP1 hMY hUsY hMperf hUsperf hW
   · intro N hN j hj hNj
     have hNY : N ≤ Yl := le_centralizingLayer hN

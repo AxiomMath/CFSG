@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -46,12 +47,12 @@ theorem PA5.s7_mem_F₀_iff (hb : PAB G L t E W z) (a : PA5 L t E z) (f : G) :
       have := pow_orderOf_eq_one a.u₁
       rwa [hu₁ord, pow_two] at this
     have hcomm : a.ub * a.u₁ = a.u₁ * a.ub := (mem_Cen.1 hu₁Cub).symm
-    rw [hF₀, S5.mem_V_iff hub2 hu₁sq hcomm]
+    rw [hF₀, mem_V_iff hub2 hu₁sq hcomm]
     simp
   ·
     obtain ⟨hF₀, -⟩ := a.F₀_e4 hd
     rw [hF₀]
-    have h := S5.mem_V_iff (t := a.ub) (u := a.ub) hub2 hub2 rfl (y := f)
+    have h := mem_V_iff (t := a.ub) (u := a.ub) hub2 hub2 rfl (y := f)
     rw [sup_idem] at h
     rw [h]
     constructor

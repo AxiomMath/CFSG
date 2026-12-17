@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.E27Spor.OrbRec
 public import CFSG.HardMathSupport.Foote.E27.OrbitF3
 public import CFSG.Certificates.Kernel.E27Lie.Sound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -51,12 +53,12 @@ theorem inj_of_sortC {key s : ℕ → ℕ} {n : ℕ} (hs : ∀ q < n, sortC key 
     intro q hq
     have h := hs q hq
     unfold sortC at h
-    rw [sB_eq, bRec_eq] at h
+    rw [PackFld.strictB_eqP, ON.bIfE] at h
     split_ifs at h with h1
-    · rw [bRec_eq] at h
-      refine ⟨blt_of h1, fun hq1 => ?_⟩
-      rw [ite_eq_left (Eq.mpr Nat.blt_eq hq1), sB_eq] at h
-      exact blt_of h
+    · rw [ON.bIfE] at h
+      refine ⟨lt_of_blt h1, fun hq1 => ?_⟩
+      rw [ite_eq_left (Eq.mpr Nat.blt_eq hq1), PackFld.strictB_eqP] at h
+      exact lt_of_blt h
   have mono : ∀ q q', q < q' → q' < n → key (s q) < key (s q') := by
     intro q q' hqq hq'
     induction q' with
@@ -120,20 +122,20 @@ theorem ncard_orbit_of_checks (hlen : gens.length = rows.length)
     intro i hiN
     have h := ht i hiN
     unfold orbTreeC at h
-    rw [bRec_eq] at h
+    rw [ON.bIfE] at h
     split_ifs at h with h1
-    rw [bRec_eq] at h
-    have hC : C i < 3 ^ d := by rw [← Nat.pow_eq]; exact blt_of h1
+    rw [ON.bIfE] at h
+    have hC : C i < 3 ^ d := by rw [← Nat.pow_eq]; exact lt_of_blt h1
     by_cases h0 : i = 0
     · subst h0
       rw [ite_eq_left (Nat.beq_refl 0)] at h
-      exact ⟨hC, fun _ => beq_of h, fun h => absurd rfl h⟩
+      exact ⟨hC, fun _ => Nat.eq_of_beq_eq_true h, fun h => absurd rfl h⟩
     · have hb0 : (Nat.beq i 0 = true) = False := by simp only [Nat.beq_eq, h0]
-      rw [ite_eq_right (by rw [hb0]; exact id), bRec_eq] at h
+      rw [ite_eq_right (by rw [hb0]; exact id), ON.bIfE] at h
       split_ifs at h with h2
-      rw [bRec_eq] at h
+      rw [ON.bIfE] at h
       split_ifs at h with h3
-      exact ⟨hC, fun e => absurd e h0, fun _ => ⟨blt_of h2, blt_of h3, beq_of h⟩⟩
+      exact ⟨hC, fun e => absurd e h0, fun _ => ⟨lt_of_blt h2, lt_of_blt h3, Nat.eq_of_beq_eq_true h⟩⟩
   have hVval : ∀ i, ValidD d (V i) := fun i => validD_decD d (C i)
   have hV0 : V 0 = b := by
     have := (htree 0 hN).2.1 rfl
@@ -162,11 +164,11 @@ theorem ncard_orbit_of_checks (hlen : gens.length = rows.length)
       V (im t i) = lvecMul 3 d (V i) (rows.getD t []) := by
     intro i hiN t ht'
     have h := allN_spec (hi i hiN) t ht'
-    rw [bRec_eq] at h
+    rw [ON.bIfE] at h
     split_ifs at h with h1
-    refine ⟨blt_of h1, ?_⟩
+    refine ⟨lt_of_blt h1, ?_⟩
     simp only [hV]
-    rw [beq_of h]
+    rw [Nat.eq_of_beq_eq_true h]
     exact decD_lcode (validD_lvecMul _ _)
   have hCinj := inj_of_sortC hs
   have hinj : ∀ i < N, ∀ k < N, rowsVec 3 d (V i) = rowsVec 3 d (V k) → i = k := by

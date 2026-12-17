@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleNu
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleFrame
 public import CFSG.RankThree.GF2n.Smith81.OrthSL2Cube
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -307,7 +309,7 @@ omit [Finite K] [CharP K 2] in
 theorem lineG_comm_rowG_colG : ∀ u ∈ (lineG : Subgroup (T3E K)),
     ∀ z ∈ (rowG ⊔ colG : Subgroup (T3E K)), u * z = z * u := by
   intro u hu z hz
-  obtain ⟨f, hf, x, hx, rfl⟩ := fu_mem_sup rowG_comm_colG hz
+  obtain ⟨f, hf, x, hx, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm rowG_comm_colG hz
   calc u * (f * x) = (u * f) * x := by rw [mul_assoc]
     _ = (f * u) * x := by rw [lineG_comm_rowG u hu f hf]
     _ = f * (u * x) := by rw [mul_assoc]
@@ -357,7 +359,7 @@ theorem CoreData.claimB (hKF11a : Sp4InvolutionStatement) (hK : 4 ≤ Nat.card K
   · rw [Subgroup.card_map_of_injective (cjH_injective γ), card_lineG]
     exact hK
   · intro n hn
-    obtain ⟨u, hu, f, hf, rfl⟩ := fu_mem_sup lineG_comm_rowG (D.hN' hn)
+    obtain ⟨u, hu, f, hf, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm lineG_comm_rowG (D.hN' hn)
     exact ⟨u, hu, f, hf, rfl⟩
   · rintro _ ⟨u, hu, rfl⟩
     rw [← map_mul, unip_sq u hu, map_one]
@@ -381,8 +383,8 @@ theorem CoreData.lineG_split (hK : 4 ≤ Nat.card K) (D : CoreData κ γ 𝔸) :
   have h1 : n ∈ lineG.map (cjH γ) ⊔ (𝔸 ⊔ colG) := by
     have := D.hNN hn
     rwa [← D.hAsup] at this
-  obtain ⟨u, hu, p, hp, rfl⟩ := fu_mem_sup (lineG_conj_comm_sup D) h1
-  obtain ⟨a, ha, x, hx, rfl⟩ := fu_mem_sup D.hAc hp
+  obtain ⟨u, hu, p, hp, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (lineG_conj_comm_sup D) h1
+  obtain ⟨a, ha, x, hx, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm D.hAc hp
   have := simple_colG (K := K) hK
   have hxz : ∀ z ∈ (colG : Subgroup (T3E K)), x * z = z * x := by
     intro z hz

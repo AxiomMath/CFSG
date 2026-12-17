@@ -13,6 +13,7 @@ public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.DataBase
+import CFSG.Shared.Mathlib.NumberTheory.LucasPrimality
 
 @[expose] public section
 

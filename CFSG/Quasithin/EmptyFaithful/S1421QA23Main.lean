@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA15HeB
 public import CFSG.Quasithin.EmptyFaithful.S1421QA23Sub
 public import CFSG.Quasithin.EmptyFaithful.S1421QA23Types
 public import CFSG.Quasithin.EmptyFaithful.S1421QA23Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -17,7 +18,7 @@ theorem core3HeBorel_of_inputs
   intro G _ _ T M H K1 L M₁ c hchar hq hY
   have hl := c.listTypes h56 hcover hG2 h210 hchar hq hY
   have hO2 : CFSG.pCore 2 (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ :=
-    Setup.Campbell.pCore_quotient_pCore_eq_bot' 2
+    SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hnC : ¬ (IsPSL 4 2 1 (↥L ⧸ CFSG.pCore 2 ↥L) ∨ IsPSL 5 2 1 (↥L ⧸ CFSG.pCore 2 ↥L)) :=
     fun h => hC G T M H K1 L M₁ c hchar hq hY h
   have hnA7 : ¬ IsAlt 7 ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) :=

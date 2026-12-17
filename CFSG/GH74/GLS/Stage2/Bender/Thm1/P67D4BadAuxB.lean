@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4BypassCore
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4BypassKer
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4WeylCases
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutStage
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +35,7 @@ theorem d4_hker_of_abelian {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj : Function.Injective (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   refine d4PtKer_of_inner_trivial hp hp2 hf K hK σ hσ (MulAut.conj z) e ?_ U₀ hU hUp hcard ζ
     hodd hcop hcomm hcomme hfix
   rintro _ ⟨c₀, rfl⟩ hodd' hcop' hcomm' hcomme' hfix'
@@ -47,7 +49,7 @@ theorem d4_hker_of_abelian {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     exact hc₀z.symm
   have hec₀ : e c₀ = c₀ := by
     apply hinj
-    rw [← mulAut_conj_conj e c₀]
+    rw [← mul_conj_mul_inv e c₀]
     calc e * MulAut.conj c₀ * e⁻¹ = MulAut.conj c₀ * e * e⁻¹ := by rw [hcomme']
       _ = MulAut.conj c₀ := mul_inv_cancel_right _ _
   have hcF : ∀ x ∈ fixSub (MulAut.conj z), c₀ * x = x * c₀ := by

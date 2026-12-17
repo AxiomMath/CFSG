@@ -13,6 +13,8 @@ public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.J4S.FiveW
 
 @[expose] public noncomputable section
 
@@ -35,9 +37,9 @@ theorem cols_eq_of_actsBy
     (hCs : C.size = 11) (hDs : D.size = 11) (hCl : ∀ j < 11, C[j]! < 2048)
     (hDl : ∀ j < 11, D[j]! < 2048) : C = D := by
   have hCb : ∀ j < 11, C[j]?.getD 0 < 2 ^ 11 := fun j hj => by
-    rw [← getElem!_eq_getD']; exact hCl j hj
+    rw [← KS.SporSch.J4B.get!_eq]; exact hCl j hj
   have hDb : ∀ j < 11, D[j]?.getD 0 < 2 ^ 11 := fun j hj => by
-    rw [← getElem!_eq_getD']; exact hDl j hj
+    rw [← KS.SporSch.J4B.get!_eq]; exact hDl j hj
   refine Array.ext (by rw [hCs, hDs]) fun j h1 h2 => ?_
   have hj : j < 11 := hCs ▸ h1
   have e : app11 C (2 ^ j) = app11 D (2 ^ j) :=
@@ -48,7 +50,7 @@ theorem cols_eq_of_actsBy
 
 theorem kgen_acts
     {i : ℕ} (hi : i < 4) : ActsBy (kgen i) generatorColumns[i]! := fun a => by
-  rw [kgen_def, ← genCols_all i hi]
+  rw [kgen_def, ← CertificateChecks.KernelSporSch.J4Five.gens_eq i hi]
   exact word_conj_η_cols (fiveGenWords[i]!) a
 
 theorem exists_uElt :
@@ -123,7 +125,7 @@ theorem conjGen_eq_N :
     · exact hB j j.isLt
     · exact conjGen.one_mem
   have hlt : ∀ c, app11 normalOrbitSpanBasis.toArray c < 2 ^ 11 := fun c =>
-    vecMulN_lt (fun j hj => by rw [← getElem!_eq_getD']; exact span_size.2 j hj) c
+    vecMulN_lt (fun j hj => by rw [← KS.SporSch.J4B.get!_eq]; exact span_size.2 j hj) c
   have hf : Function.Injective fun c : Fin 2048 =>
       (⟨η (app11 normalOrbitSpanBasis.toArray c), hmem c⟩ : conjGen) := by
     intro c c' h

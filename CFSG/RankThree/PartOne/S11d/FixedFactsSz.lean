@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalSuzukiMain
 public import CFSG.RankThree.PartOne.KE.SuzukiFinal
 public import CFSG.RankThree.PartOne.S11c.Sec66Degen
 public import CFSG.RankThree.PartOne.S11c.Sec66TModelsTw
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem tagFixedFacts_Sz : TagFixedFacts .twistedB2 := by
   have hb1 : 1 ≤ b := by omega
   obtain ⟨-, hnt, hsimple⟩ := suzuki_simple hb1 hkcard
   have hnab : ∃ x y : suzukiGroup b k, x * y ≠ y * x :=
-    exists_noncomm_of_perfect (suzuki_perfect hb1 hkcard).1
+    exists_mul_ne_of_perfect (suzuki_perfect hb1 hkcard).1
   have hX : LieModel (suzukiGroup b k) .twistedB2 0 2 f₀ := by
     rw [← hbf]
     exact lieModel_twistedB2_iff.mpr ⟨rfl, rfl, b, hb1, k, inferInstance, inferInstance, rfl,
@@ -60,11 +61,11 @@ theorem tagFixedFacts_Sz : TagFixedFacts .twistedB2 := by
 
 theorem tagFixedFacts_twistedG2 : TagFixedFacts .twistedG2 := by
   intro T _ _ p hp hp5 _ n f₀ hf₀ hM
-  exact absurd (statedLieAdmissible_of_lieModel hM).2.2.2.1 (by norm_num)
+  exact absurd (LieModel.admissible hM).2.2.2.1 (by norm_num)
 
 theorem tagFixedFacts_Tits : TagFixedFacts .Tits := by
   intro T _ _ p hp hp5 _ n f₀ hf₀ hM
-  have h := (statedLieAdmissible_of_lieModel hM).2.2.2.2
+  have h := (LieModel.admissible hM).2.2.2.2
   have : p ≤ p * f₀ := Nat.le_mul_of_pos_right p hf₀
   omega
 

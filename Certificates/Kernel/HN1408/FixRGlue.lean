@@ -15,6 +15,7 @@ public import Certificates.Kernel.HN1408.TransFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixClass
 import CFSG.Certificates.Kernel.Common.ForallChunks
 import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -47,7 +48,7 @@ theorem fixCnt_rec {X : Nat} : ∀ n, Nat.rec (motive := fun _ => Nat) 0
     change Nat.add (Nat.rec (motive := fun _ => Nat) 0
       (fun i acc => Nat.add acc (nIf(Nat.beq (pt X i) i, 1, 0))) n)
         (nIf(Nat.beq (pt X n) n, 1, 0)) = _
-    rw [ih, nIf_ite, Finset.range_add_one, Finset.filter_insert]
+    rw [ih, nIf_eq, Finset.range_add_one, Finset.filter_insert]
     by_cases h : pt X n = n
     · rw [ite_eq_left (by simp [h]), ite_eq_left h, Finset.card_insert_of_notMem
         (fun hm => by simp at hm)]
@@ -88,7 +89,7 @@ theorem repFSl_all {G GI Y YI R P : Nat → Nat} {nG nY n len ns : Nat} (hn : n 
   intro i hi hpos
   obtain ⟨hlen, hs, e⟩ := slice_index hi hn
   have h' := allN_spec (h _ hs) (i % len) (Nat.mod_lt _ hlen)
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   rw [e, Nat.blt_eq.mpr hi] at h'
   have e0 : Nat.beq i 0 = false :=
     Bool.eq_false_iff.2 fun h'' => by have := Nat.eq_of_beq_eq_true h''; omega
@@ -101,7 +102,7 @@ theorem sortFSl_all {Y YI R S : Nat → Nat} {nY n cnt len ns : Nat} (hn : cnt �
   intro m hm
   obtain ⟨hlen, hs, e⟩ := slice_index hm hn
   have h' := allN_spec (h _ hs) (m % len) (Nat.mod_lt _ hlen)
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   rw [e, Nat.blt_eq.mpr hm] at h'
   exact h'
 
@@ -120,10 +121,10 @@ theorem class_count {ws yws : List (List Nat)} {w : List Nat} {fix nY n cnt : Na
     (hr : ∀ i < n, 0 < i → repF G GI Y YI R P ws.length nY i = true)
     (hs : ∀ m < cnt, sortFAt Y YI R S nY n cnt m = true) : RecFacts w fix nY n cnt Y YI R := by
   unfold headF at hhead
-  obtain ⟨hg, hhead⟩ := mkA hhead
-  obtain ⟨hyg, hhead⟩ := mkA hhead
-  obtain ⟨hyt, hhead⟩ := mkA hhead
-  obtain ⟨hR0, hfix⟩ := mkA hhead
+  obtain ⟨hg, hhead⟩ := SporSch.Pf.band_t hhead
+  obtain ⟨hyg, hhead⟩ := SporSch.Pf.band_t hhead
+  obtain ⟨hyt, hhead⟩ := SporSch.Pf.band_t hhead
+  obtain ⟨hR0, hfix⟩ := SporSch.Pf.band_t hhead
   have hRw : RepC (R 0) (elemW w) := by
     rw [Nat.eq_of_beq_eq_true hR0]
     exact repC_word hw

@@ -62,7 +62,7 @@ theorem Hyp21.mem_omegaNbr_of_mem_omegaStarNbr (h : Hyp21 p f Ω K K' z u J t W)
   have c : Ctx p f Ω W := MuTab.muTabCtx hP h.hW
   have hnc : ¬ DbarConnected Ω W := h.not_dbarConnected hne
   obtain ⟨ρ₀, -, hρ₀, -, -⟩ := h.exists_reps
-  have hAΩ : A ∈ Ω := mem_of_mem_dComp' hK hA
+  have hAΩ : A ∈ Ω := T7A.mem_of_mem_dComp hK hA
   obtain ⟨g, ρ_A, ρ_B, hρA, hρB⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hAΩ hAB
   obtain ⟨m, hm, hmK⟩ := c.exists_conj_of_rep hnc ρ₀ ρ_A
   rw [hρ₀, hρA] at hmK

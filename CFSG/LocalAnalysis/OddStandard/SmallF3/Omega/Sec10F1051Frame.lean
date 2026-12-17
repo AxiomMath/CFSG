@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameSylow
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,24 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint CFSG.GH74.KGroups CFSG.ComponentClassification.CatFactsSmall.PSp43
 
 local notation "P45" => Equiv.Perm (Fin 45)
-
-theorem mem_zpowers_of_sq {G : Type} [Group G] {x : G} (h : x * x = 1) {b : G} :
-    b ∈ zpowers x ↔ b = 1 ∨ b = x := by
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  constructor
-  · intro hb
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-    · left
-      rw [hm, zpow_mul, h2, one_zpow]
-    · right
-      rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · intro hb
-    rcases hb with hb | hb
-    · rw [hb]
-      exact one_mem _
-    · rw [hb]
-      exact Subgroup.mem_zpowers _
 
 namespace PspFrame
 
@@ -89,13 +73,13 @@ theorem comm_Q_t {q : G} (hq : q ∈ Q) : q * t = t * q :=
 theorem mem_W_cases {w : G} (hw : w ∈ Q ⊔ zpowers t) : w ∈ Q ∨ w * t ∈ Q := by
   have hcomm : ∀ a ∈ Q, ∀ b ∈ zpowers t, a * b = b * a := by
     intro a ha b hb
-    rcases (mem_zpowers_of_sq S.t_sq).1 hb with h | h
+    rcases (mem_zpowers_iff_of_sq S.t_sq).1 hb with h | h
     · rw [h, mul_one, one_mul]
     · rw [h]
       exact S.comm_Q_t ha
   obtain ⟨a, ha, b, hb, hab⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm hw
   rw [← hab]
-  rcases (mem_zpowers_of_sq S.t_sq).1 hb with h | h
+  rcases (mem_zpowers_iff_of_sq S.t_sq).1 hb with h | h
   · left
     rw [h, mul_one]
     exact ha
@@ -182,7 +166,7 @@ theorem inj {w w' : G} (hw : w ∈ Q ⊔ zpowers t) (hw' : w' ∈ Q ⊔ zpowers 
   have hc : w⁻¹ * w' ∈ centralizer (L : Set G) := (F.ker_iff _).1 hker
   have hcU : w⁻¹ * w' ∈ U := U.mul_mem (U.inv_mem hwU) hwU'
   have hT : w⁻¹ * w' ∈ zpowers t := S.cent_U ▸ Subgroup.mem_inf.2 ⟨hc, hcU⟩
-  rcases (mem_zpowers_of_sq S.t_sq).1 hT with h | h
+  rcases (mem_zpowers_iff_of_sq S.t_sq).1 hT with h | h
   · exact inv_mul_eq_one.1 h
   · have hw'eq : w' = w * t := by rw [← h]; group
     have ht : t = w⁻¹ * w' := by rw [hw'eq]; group

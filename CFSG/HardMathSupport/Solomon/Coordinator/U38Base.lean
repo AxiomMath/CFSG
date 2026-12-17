@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10U38Mat
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniPlane
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -44,9 +45,6 @@ section Omega
 
 variable (h : UnitaryFieldData 2 3 K) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
 
-include hω in
-theorem u38_omega_pow_three : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-
 include h hω in
 theorem u38_omega_ne_one : ω ≠ 1 := by
   rintro rfl
@@ -58,7 +56,7 @@ theorem u38_omega_ne_one : ω ≠ 1 := by
 include hω in
 theorem u38_bar_omega : h.bar ω = ω ^ 2 := by
   rw [u38_bar_eq_pow h]
-  have := u38_omega_pow_three hω
+  have := omega_cube hω
   calc ω ^ 8 = (ω ^ 3) ^ 2 * ω ^ 2 := by ring
     _ = ω ^ 2 := by rw [this]; ring
 

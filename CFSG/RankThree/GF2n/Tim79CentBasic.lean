@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79Local
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -73,12 +74,6 @@ theorem Hyp79.centralizer_W_eq_sup (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup
   have := h.inf_centralizer_W_eq_sup hxW hxV hy H.q4 (H := Q ⊔ conjSubgroup g Q) (by rw [hPQ])
   rwa [hPQ] at this
 
-private theorem mem_normalizer_of_comm_mem {L : Subgroup G} {z : G}
-    (h : ∀ l ∈ L, ⁅z, l⁆ ∈ L) : z ∈ Subgroup.normalizer (L : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun l hl => ?_
-  rw [show z * l * z⁻¹ = ⁅z, l⁆ * l by rw [commutatorElement_def]; group]
-  exact mul_mem (h l hl) hl
-
 theorem Hyp79.L_normal (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g V ≠ V)
     (hgQ : conjSubgroup g V ≤ Q) :
     ∀ z ∈ Q ⊔ conjSubgroup g Q, ∀ l ∈ Q ⊓ conjSubgroup g Q,
@@ -86,9 +81,9 @@ theorem Hyp79.L_normal (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g V ≠ V)
   obtain ⟨hVL, -⟩ := H.L_facts hgV hgQ
   have hle : Q ⊔ conjSubgroup g Q ≤
       Subgroup.normalizer ((Q ⊓ conjSubgroup g Q : Subgroup G) : Set G) :=
-    sup_le (fun z hz => mem_normalizer_of_comm_mem fun l hl =>
+    sup_le (fun z hz => mem_normalizer_of_forall_commutator_mem fun l hl =>
       (le_sup_left.trans hVL) (H.comm_mem_V hz hl.1))
-      (fun z hz => mem_normalizer_of_comm_mem fun l hl =>
+      (fun z hz => mem_normalizer_of_forall_commutator_mem fun l hl =>
         (le_sup_right.trans hVL) (H.comm_mem_conj g hz hl.2))
   intro z hz l hl
   exact (Subgroup.mem_normalizer_iff.mp (hle hz) l).mp hl

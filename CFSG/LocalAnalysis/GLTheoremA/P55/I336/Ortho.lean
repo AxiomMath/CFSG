@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,7 +38,7 @@ theorem commute_of_fixed_coset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A T T�
     calc a⁻¹ * t = (a⁻¹ * t * a) * a⁻¹ := by group
       _ = t * a⁻¹ := by rw [h]
   have hAN : A ≤ Subgroup.normalizer (N : Set G) := by
-    refine le_normalizer_of_forall_mem fun a ha n hn => ?_
+    refine le_normalizer_of_forall_conj fun a ha n hn => ?_
     obtain ⟨hnT₀, hnc⟩ := hn
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hAT₀ ha) n).mp hnT₀, ?_⟩
     have hnc := Subgroup.mem_centralizer_singleton_iff.mp hnc
@@ -105,18 +107,12 @@ theorem commute_of_fixed_coset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A T T�
   rw [e] at this
   exact this
 
-omit [Finite G] in
-theorem comm_of_mem_zpowers {y g a : G} (h : y * g = g * y) (ha : a ∈ Subgroup.zpowers y) :
-    a * g = g * a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  exact (Commute.zpow_left (show Commute y g from h) k).eq
-
 theorem card_sup_zpowers {A : Subgroup G} {y : G} (hy : orderOf y = 2)
     (hyc : ∀ a ∈ A, a * y = y * a) (hyA : y ∉ A) :
     Nat.card ↥(A ⊔ Subgroup.zpowers y) = 2 * Nat.card A := by
   have hB : Subgroup.zpowers y ≤ Subgroup.normalizer (A : Set G) := by
-    refine le_normalizer_of_forall_mem fun g hg a ha => ?_
-    have h1 : g * a = a * g := comm_of_mem_zpowers (hyc a ha).symm hg
+    refine le_normalizer_of_forall_conj fun g hg a ha => ?_
+    have h1 : g * a = a * g := commute_of_mem_zpowers189 (hyc a ha).symm hg
     rw [h1, mul_inv_cancel_right]
     exact ha
   have hcardB : Nat.card (Subgroup.zpowers y) = 2 := by rw [Nat.card_zpowers, hy]
@@ -131,7 +127,7 @@ theorem card_sup_zpowers {A : Subgroup G} {y : G} (hy : orderOf y = 2)
     exact this.1
   have hinf : Nat.card ↥(A ⊓ Subgroup.zpowers y) = 1 :=
     ((Nat.dvd_prime Nat.prime_two).mp hdvd).resolve_right hne2
-  have h := card_sup_mul_card_inf_of_le_normalizer hB
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   rw [hinf, hcardB, mul_one] at h
   rw [h, mul_comm]
 
@@ -154,13 +150,13 @@ theorem elemAbelian_eight_aux {u v z a b : G} (hz : orderOf z = 2) (hu2 : u ^ 2 
     exact mul_right_cancel this
   have hun : u ∉ Subgroup.zpowers z := by
     intro hmem
-    have h1 : u * a = a * u := comm_of_mem_zpowers (y := z) (g := a) hza hmem
+    have h1 : u * a = a * u := commute_of_mem_zpowers189 (y := z) (g := a) hza hmem
     rw [h1] at hau
     exact hcancel _ hau.symm
   have hu1 : u ≠ 1 := fun h => hun (h ▸ Subgroup.one_mem _)
   have huord : orderOf u = 2 := orderOf_eq_prime hu2 hu1
   have hW₂ : Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers u) = 4 := by
-    rw [card_sup_zpowers huord (fun x hx => comm_of_mem_zpowers hzu hx) hun, Nat.card_zpowers, hz]
+    rw [card_sup_zpowers huord (fun x hx => commute_of_mem_zpowers189 hzu hx) hun, Nat.card_zpowers, hz]
   have hW₂c : ∀ x ∈ Subgroup.zpowers z ⊔ Subgroup.zpowers u, x * b = b * x := by
     have : Subgroup.zpowers z ⊔ Subgroup.zpowers u ≤ Subgroup.centralizer ({b} : Set G) :=
       sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hzb))
@@ -182,12 +178,12 @@ theorem elemAbelian_eight_aux {u v z a b : G} (hz : orderOf z = 2) (hu2 : u ^ 2 
     exact Subgroup.mem_centralizer_singleton_iff.mp (this hx)
   refine ⟨?_, ?_⟩
   · refine IsElemAbelian.sup_of_commute (IsElemAbelian.sup_of_commute
-      (isElemAbelian_zpowers hz2) (isElemAbelian_zpowers hu2) ?_) (isElemAbelian_zpowers hv2) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu2) ?_) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hv2) ?_
     · intro x hx y hy
-      exact comm_of_mem_zpowers (y := z) (g := y) (a := x)
-        (comm_of_mem_zpowers (y := u) (g := z) (a := y) hzu.symm hy).symm hx
+      exact commute_of_mem_zpowers189 (y := z) (g := y) (a := x)
+        (commute_of_mem_zpowers189 (y := u) (g := z) (a := y) hzu.symm hy).symm hx
     · intro x hx y hy
-      exact comm_of_mem_zpowers (y := v) (g := x) (a := y) (hW₂v x hx).symm hy |>.symm
+      exact commute_of_mem_zpowers189 (y := v) (g := x) (a := y) (hW₂v x hx).symm hy |>.symm
   · rw [card_sup_zpowers hvord hW₂v hvn, hW₂]
 
 theorem elemAbelian_eight {i₀ j₀ i₁ j₁ z : G} (hz : orderOf z = 2)

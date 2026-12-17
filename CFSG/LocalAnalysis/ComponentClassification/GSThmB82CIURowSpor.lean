@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIURowsCom
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSR
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -12,25 +14,6 @@ open scoped MatrixGroups
 
 namespace QPUJ6
 
-theorem five_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
-    (hq3 : ¬ (p = 3 ∧ f = 1)) : 5 ≤ p ^ f := by
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
-  rcases Nat.lt_or_ge p 5 with h | h
-  · obtain rfl : p = 3 := by
-      rcases Nat.lt_or_ge p 4 with h4 | h4
-      · omega
-      · exfalso
-        obtain rfl : p = 4 := by omega
-        exact absurd hp (by decide)
-    have hf2 : 2 ≤ f := by
-      by_contra hf2
-      exact hq3 ⟨rfl, by omega⟩
-    calc 5 ≤ 3 ^ 2 := by norm_num
-      _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
-  · exact h.trans (Nat.le_self_pow (by omega) p)
-
 theorem l4u4_eq_B_of_le
     {M : Type} [Group M] [Finite M] (hZ : IsPGroup 2 (center M)) {s : TauCeti.SporadicName}
     (e : M ⧸ center M ≃* NativeSporadic.Carrier s) (hM : s ≠ .M) {L : Subgroup M} {p f : ℕ}
@@ -38,7 +21,7 @@ theorem l4u4_eq_B_of_le
     (hL : IsL4U4Mod4 (↥L ⧸ pPrimeCore 2 ↥L) p f) : s = .B ∧ p ^ f = 5 := by
   obtain ⟨A, hcard, -, -, -, hfac⟩ := order_data CatLeafProof.lieOrderFormulasInput hp hp2 hf hL
   have hs := isSimpleGroup hL
-  have h5 := five_le_pow hp hp2 hf hq3
+  have h5 := five_le_pow_of_ne_three_one hp hp2 hf hq3
   have hp2c : Nat.Coprime p 2 := (Nat.coprime_primes hp Nat.prime_two).2 hp2
   have hpd : p ∣ Nat.card (↥L ⧸ pPrimeCore 2 ↥L) := by
     have h1 : p ∣ (p ^ f) ^ 6 * A :=
@@ -74,7 +57,7 @@ theorem cfQPUJ6Spor_holds :
   have : Fact p.Prime := ⟨hp⟩
   have : IsSimpleGroup (M ⧸ center M) := hMq.2.1
   obtain ⟨-, -, -, F, _, _, hF, ⟨eJ⟩⟩ := HarrisLit.exists_psl2_of_lieModel hJmod
-  have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := HarrisLit.isSimpleGroup_of_lieModel_psl2 hJmod
+  have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two hJmod
   have : IsSimpleGroup (PSL(2, F)) := eJ.symm.isSimpleGroup
   have hna : ∃ a b : PSL(2, F), a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := HarrisLit.nonabelian_of_lieModel_psl2 hJmod

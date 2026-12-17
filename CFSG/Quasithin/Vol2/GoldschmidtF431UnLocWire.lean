@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocMain
 public import CFSG.Quasithin.Vol2.GoldschmidtF431AGLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431BNFacts
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnSystem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,32 +20,11 @@ section Generic
 
 variable {X D : Type} [Group X] [Group D]
 
-theorem map_equiv_symm_of_eq (e : X ≃* D) {M : Subgroup X} {Q : Subgroup D}
-    (h : Q = M.map e.toMonoidHom) : Q.map e.symm.toMonoidHom = M := by
-  rw [h, Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 end Generic
 
 section Index
 
 variable {D : Type} [Group D] [Finite D] (A : LieAmalgamExt D)
-
-theorem unOdd_index_iK (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K)
-    (hcen : Subgroup.center D = ⊥) (hodd : Odd (Nat.card ↥A.K / Nat.card D)) :
-    ¬ 2 ∣ (iK A hgen).range.index := by
-  have h := Subgroup.card_mul_index (iK A hgen).range
-  have hr : Nat.card (iK A hgen).range = Nat.card D :=
-    (Nat.card_congr (MonoidHom.ofInjective (iK_injective A hgen hcen)).toEquiv).symm
-  rw [hr] at h
-  have hpos : 0 < Nat.card D := Nat.card_pos
-  have e : (iK A hgen).range.index = Nat.card ↥A.K / Nat.card D := by
-    rw [← h, Nat.mul_div_cancel_left _ hpos]
-  rw [e]
-  exact hodd.not_two_dvd_nat
 
 end Index
 
@@ -78,7 +59,7 @@ theorem f431Local_psu4_of_std (f : ℕ) (hStd : UnStdDatum f) : F431Local .PSU 4
   have hgen := BN.range_conj_le_of_rankTwo (unSystem hF ζ) (isSylowTwoOf_unU hF) e
     E.toLieAmalgamExt
   have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := fun a b h =>
-    F45.conj_injective_of_center hcen h
+    conj_inj_of_center_bot hcen h
   have hodd' := unOdd_index_iK E.toLieAmalgamExt hgen hcen hodd
   have hU : E.TD.map e'.symm.toMonoidHom = unU hF 4 := map_equiv_symm_of_eq e' hTD
   have hBT : Holds D 2 := by

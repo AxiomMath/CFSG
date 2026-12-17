@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupActions.PrimitiveCoprimeSimplicity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -167,21 +168,6 @@ theorem forall_card_quotient_center_of_isConj {G : Type*} [Group G] {a t : G} (h
   obtain ⟨g, rfl⟩ := isConj_iff.1 h
   exact forall_card_quotient_center_of_mulEquiv (centralizerConjEquiv g a) ha
 
-theorem centralizer_map_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (Q : Subgroup H) :
-    centralizer ((Q.map e.toMonoidHom : Subgroup K) : Set K) =
-      (centralizer (Q : Set H)).map e.toMonoidHom := by
-  ext k
-  rw [Subgroup.mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h q hq
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h (e q) ⟨q, hq, rfl⟩
-  · rintro h _ ⟨q, hq, rfl⟩
-    have := congrArg e (h q hq)
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-
 theorem selfCentralizing_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K) {m : ℕ}
     (h : ∃ Q : Subgroup H, Q.Normal ∧ Nat.card Q = m ∧ centralizer (Q : Set H) ≤ Q ∧
       ∀ B : Subgroup H, ¬ CFSG.IsComponent B) :
@@ -190,7 +176,7 @@ theorem selfCentralizing_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H �
   obtain ⟨Q, hn, hc, hcen, hB⟩ := h
   refine ⟨Q.map e.toMonoidHom, hn.map _ e.surjective,
     by rw [Subgroup.card_map_of_injective e.injective, hc], ?_, fun B hBc => ?_⟩
-  · rw [centralizer_map_mulEquiv]
+  · rw [centralizer_map_mulEquiv_toMonoidHom]
     exact Subgroup.map_mono hcen
   · exact hB _ (CFSG.LocalCores.isComponent_map_mulEquiv e.symm hBc)
 
@@ -203,7 +189,7 @@ theorem elemSelfCentralizing_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : 
   obtain ⟨Q, hn, he, hc, hcen, hB⟩ := h
   refine ⟨Q.map e.toMonoidHom, hn.map _ e.surjective, CFSG.IsElementaryAbelian.map _,
     by rw [Subgroup.card_map_of_injective e.injective, hc], ?_, fun B hBc => ?_⟩
-  · rw [centralizer_map_mulEquiv, hcen]
+  · rw [centralizer_map_mulEquiv_toMonoidHom, hcen]
   · exact hB _ (CFSG.LocalCores.isComponent_map_mulEquiv e.symm hBc)
 
 theorem selfCentralizing_of_isConj {G : Type*} [Group G] {a t : G} (h : IsConj a t) {m : ℕ}

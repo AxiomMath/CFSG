@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Elementary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.LinearAlgebra
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.Shapes
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -172,22 +173,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem ext2Dim_zpowers_eq {t e : K} (ht2 : t ^ 2 = 1) (he : e ∈ zpowers t) : e = 1 ∨ e = t := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
-  have h : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul]
-    have h2 : t ^ (2 : ℤ) = 1 := by simpa using ht2
-    rw [h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [h, h0]
-    simp
-  · right
-    rw [h, h1]
-    simp
-
 theorem ext2Dim_not_cyclic {R : Subgroup K} {t : K} (hR : IsExt2 R t) (hcard : Nat.card R = 8) :
     ¬ IsCyclic ↥R := by
   intro hc
@@ -213,7 +198,7 @@ theorem ext2Dim_caseB {R : Subgroup K} {t : K} (hR : IsExt2 R t) (hcard : Nat.ca
     (ρ : Representation (ZMod f) ↥R W) (hρt : ∀ w, ρ ⟨t, hR.t_mem⟩ w = -w) :
     2 ≤ Module.finrank (ZMod f) W := by
   have huniq : ∀ e ∈ R, e ^ 2 = 1 → e = 1 ∨ e = t := fun e he he2 =>
-    ext2Dim_zpowers_eq hR.t_sq (hno e he he2)
+    eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq (hno e he he2)
   have hpg : IsPGroup 2 ↥R := IsPGroup.of_card (n := 3) (by rw [hcard]; norm_num)
   have hnc : ¬ IsCyclic ↥R := ext2Dim_not_cyclic hR hcard
   obtain ⟨n, hn3, hnn, ⟨e⟩⟩ :=

@@ -28,6 +28,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -51,7 +54,7 @@ theorem exists_mem_conj_smul_eq_of_natCard_eq_of_elementaryAbelianPRank_le_one
   have hpg : ∀ {Y : Subgroup G}, Y ≤ M → Nat.card ↥Y = q → IsPGroup q ↥(Y.subgroupOf M) := by
     intro Y hYM hY
     refine IsPGroup.of_card (n := 1) ?_
-    rw [natCard_subgroupOf_of_le' hYM, hY, pow_one]
+    rw [natCard_subgroupOf hYM, hY, pow_one]
   obtain ⟨m₁, hm₁, hle₁⟩ := exists_mem_map_conj_le_sylow h₁ (hpg h₁ hc₁) S
   obtain ⟨m₂, hm₂, hle₂⟩ := exists_mem_map_conj_le_sylow h₂ (hpg h₂ hc₂) S
   have hcyc : IsCyclic ↥(Subgroup.map M.subtype (S : Subgroup ↥M)) :=
@@ -101,7 +104,7 @@ theorem FTS_regular_plane_fixed_lines_not_conjugate
     omega
   have hEnormA : E ≤ normalizer (A : Set G) := (h₄ G hG4 p M A E hosp hsc hAE).1
   have hQnormA : Q ≤ normalizer (A : Set G) := hQE.trans hEnormA
-  have hDA : (⁅A, Q⁆ : Subgroup G) ≤ A := commutator_le_left_of_le_normalizer hQnormA
+  have hDA : (⁅A, Q⁆ : Subgroup G) ≤ A := comm_le_of_le_normalizer hQnormA
   have hDM : (⁅A, Q⁆ : Subgroup G) ≤ M := hDA.trans hAM
   obtain ⟨hDp, hXp, hIDP, hDcent, -⟩ :=
     FNI_regular_first_plane_fixed_line_escape h₁ h₂ h₃ h₄ h₅ h₆ h₇ G hG4 p q M E A Q hsc hp hAE
@@ -137,7 +140,7 @@ theorem FTS_regular_plane_fixed_lines_not_conjugate
       exists_mem_conj_smul_eq_of_natCard_eq_of_elementaryAbelianPRank_le_one hqp hqodd hrank
         (hQ₀le.trans hCDM) (hQE.trans hEM) hQ₀card hQcard
     have hDfix : MulAut.conj m • (⁅A, Q⁆ : Subgroup G) = ⁅A, Q⁆ :=
-      conj_smul_eq_self_iff_mem_normalizer.2 (hnormD ▸ hm)
+      conj_smul_eq_iff_mem_normalizer.2 (hnormD ▸ hm)
     have hCfix : MulAut.conj m • centralizer ((⁅A, Q⁆ : Subgroup G) : Set G)
         = centralizer ((⁅A, Q⁆ : Subgroup G) : Set G) := by
       rw [smul_centralizer_coe, hDfix]

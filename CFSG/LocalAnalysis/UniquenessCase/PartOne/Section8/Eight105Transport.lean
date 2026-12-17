@@ -11,6 +11,7 @@ import CFSG.GroupTheory.CoprimeNormalizerSup
 import CFSG.GroupTheory.DedekindNormalizer
 import CFSG.Quasithin.Background.C1PackImage
 import CFSG.Quasithin.H13.NQTermAmbientQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -106,7 +107,7 @@ private theorem le_of_barImage_le_of_card_three {L K C B' : Subgroup G}
   have hsup : B' ≤ K ⊔ pCoreOf 2 L :=
     CFSG.Quasithin.C1Pack.le_sup_pCoreOf_of_barImage_le hB'L h
   have hDed : C ⊓ (K ⊔ pCoreOf 2 L) = K ⊔ (C ⊓ pCoreOf 2 L) :=
-    CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hKC hKN
+    inf_sup_eq_sup_inf_of_le hKC hKN
   have hBC : B' ≤ K ⊔ (C ⊓ pCoreOf 2 L) := by
     rw [← hDed]
     exact le_inf hB'C hsup
@@ -153,7 +154,7 @@ private theorem commutator_mem_inf_pCoreOf {L P K : Subgroup G} {x : ↥L} {y : 
       uc22p21c_mem_barImage.2 ⟨⟨r, hrL⟩, hr, rfl⟩
     have hcent := (Subgroup.mem_centralizer_iff.mp hy) _ hrbar
     exact commutatorElement_eq_one_iff_mul_comm.mpr hcent.symm
-  exact (CFSG.mem_openPCoreOf_iff ⟨⁅(x : G), r⁆, hxrL⟩).2
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨⁅(x : G), r⁆, hxrL⟩).2
     ((QuotientGroup.eq_one_iff _).1 hker)
 
 private theorem exists_mem_inf_centralizer_of_barImage {L P K : Subgroup G} {x : ↥L}
@@ -187,7 +188,7 @@ private theorem exists_mem_inf_centralizer_of_barImage {L P K : Subgroup G} {x :
   refine ⟨⟨(x : G) * nn, hKL hxnCK.1⟩, hxnCK, ?_⟩
   have hnnL : nn ∈ L := hKL hnnN0.1
   have hnn_core : ⟨nn, hnnL⟩ ∈ CFSG.pCore 2 ↥L :=
-    (CFSG.mem_openPCoreOf_iff ⟨nn, hnnL⟩).1 hnnN0.2
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨nn, hnnL⟩).1 hnnN0.2
   have hnn_ker : (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ⟨nn, hnnL⟩ = 1 :=
     (QuotientGroup.eq_one_iff _).2 hnn_core
   have h1 : (⟨(x : G) * nn, hKL hxnCK.1⟩ : ↥L) = x * ⟨nn, hnnL⟩ := rfl

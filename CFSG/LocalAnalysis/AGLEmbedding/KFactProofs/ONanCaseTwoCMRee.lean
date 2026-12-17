@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCaseTwoCMFive
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Ree
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeMaximal
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,16 +20,6 @@ theorem three_pow_odd_mod (m : ℕ) :
     have : 3 ^ (2 * (m + 1) + 1) = 3 ^ (2 * m + 1) * 9 := by ring
     rw [this]
     omega
-
-theorem ree_order_mod_sixteen {q : ℕ} (hq : q % 16 = 3 ∨ q % 16 = 11) :
-    (q ^ 3 * (q ^ 3 + 1) * (q - 1)) % 16 = 8 := by
-  rcases hq with h | h
-  · have e1 : q ^ 3 % 16 = 11 := by rw [Nat.pow_mod, h]
-    have e2 : (q - 1) % 16 = 2 := by omega
-    rw [Nat.mul_mod, Nat.mul_mod (q ^ 3), Nat.add_mod, e1, e2]
-  · have e1 : q ^ 3 % 16 = 3 := by rw [Nat.pow_mod, h]
-    have e2 : (q - 1) % 16 = 10 := by omega
-    rw [Nat.mul_mod, Nat.mul_mod (q ^ 3), Nat.add_mod, e1, e2]
 
 theorem ree_order_mod_five {q : ℕ} (hq : q % 5 = 2 ∨ q % 5 = 3) :
     (q ^ 3 * (q ^ 3 + 1) * (q - 1)) % 5 = 2 := by
@@ -52,7 +43,7 @@ theorem ree_card_facts
   · have := ree_order_mod_five h5
     rw [← hcard] at this
     omega
-  · have := ree_order_mod_sixteen h16
+  · have := ordRee_mod_sixteen h16
     rw [← hcard] at this
     omega
 

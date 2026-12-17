@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RationalC3Attach
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RationalB3Part1
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 @[expose] public section
 
@@ -56,7 +57,7 @@ theorem map_PhiB_c3RootSubgroup
         rw [PhiB_x_pinned (Ω := Ω) (hγ := hγ) (c := d), MulAut.conj_apply, he, pow_one]
         group
       · obtain ⟨c, hc⟩ :=
-          CFSG.StandardType.F4ExplicitPos.B3Exact.Narrow.exists_sq_eq_charTwo_narrow (K := K) d
+          exists_sq_eq (K := K) d
         refine ⟨Sp.x 3 K γ c, ⟨c, rfl⟩, ?_⟩
         change PhiB (K := K) Ω n z (Sp.x 3 K γ c) =
           (MulAut.conj (z * n))

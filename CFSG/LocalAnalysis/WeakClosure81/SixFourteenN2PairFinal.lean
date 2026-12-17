@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN2PairBasis
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN2PairGroups
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN2PairTensor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 public section
@@ -740,8 +742,8 @@ theorem sixfourteen_n2_isTensorS3L2 {W : Type} [CommGroup W] [Finite W]
   have hli_uW : LinearIndependent (ZMod 2) ![u1, u2] := by
     rw [LinearIndependent.pair_iff]
     intro c1 c2 h
-    rcases zmod_two_eq_zero_or_one c1 with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one c2 with rfl | rfl
+    rcases zmod2_cases c1 with rfl | rfl <;>
+      rcases zmod2_cases c2 with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · exfalso
       apply hu2_ne
@@ -946,7 +948,7 @@ theorem sixfourteen_n2_isTensorS3L2 {W : Type} [CommGroup W] [Finite W]
           simp [add_smul]
         map_smul' := by
           intro r c
-          rcases zmod_two_eq_zero_or_one r with rfl | rfl <;> ext u <;> simp }
+          rcases zmod2_cases r with rfl | rfl <;> ext u <;> simp }
   have mulE_tmul : ∀ (c : GaloisField 2 2) (u : Additive U),
       mulE (c ⊗ₜ[ZMod 2] u) = c • ι u := by
     intro c u

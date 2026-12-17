@@ -47,13 +47,6 @@ private theorem isGraphType_slConjugation_mul {K : Type} [Field K]
   rw [hA, map_mul (slConjugation 3 K) g A]
   group
 
-private theorem slConjugation_toGL_apply_three {K : Type} [Field K] (g h : SL(3, K)) :
-    slConjugation 3 K
-      (SpecialLinearGroup.toGL g) h = g * h * g⁻¹ := by
-  apply SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation]
-  simp [map_mul, map_inv]
-
 private theorem semilinear_map_stabilizer {K : Type} [Field K] [Finite K] [CharP K 2]
     {ν : MulAut SL(3, K)} {A : GL (Fin 3) K} {σ : K ≃+* K}
     (hν : ν = slConjugation 3 K A *
@@ -328,8 +321,8 @@ theorem exists_graphType_of_moves
       (by norm_num) ν'
   have hP' : S17.IsMaxParabolicOver L ((unitriangular 3 K).map β)
       (P.map (MulAut.conj l).toMonoidHom) := by
-    have h := S17.isMaxParabolicOver_map_conj (g := l) hP
-    rw [CFSG.Quasithin.Ch1Sec3.map_conj_eq_of_mem_normalizer
+    have h := WeakClosure81.isMaxParabolicOver_conj (g := l) hP
+    rw [map_conj_eq_of_mem_normalizer'
       (Subgroup.le_normalizer hlL)] at h
     rwa [← hl] at h
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hε with hε0 | hε1
@@ -417,13 +410,13 @@ theorem exists_graphType_of_moves
       apply MulEquiv.ext
       intro x
       rw [MulAut.conj_apply]
-      exact slConjugation_toGL_apply_three h x
+      exact GraphLiftAux.slConjugation_toGL_apply_three h x
     have hright : ν' * slConjugation 3 K (SpecialLinearGroup.toGL h) * ν'⁻¹ =
         slConjugation 3 K (SpecialLinearGroup.toGL (ν' h)) := by
       rw [hconj]
       apply MulEquiv.ext
       intro x
-      rw [slConjugation_toGL_apply_three]
+      rw [GraphLiftAux.slConjugation_toGL_apply_three]
       simp [MulAut.mul_apply, MulAut.conj_apply]
     have hreassoc : slConjugation 3 K (SpecialLinearGroup.toGL h⁻¹) * ν' *
         slConjugation 3 K (SpecialLinearGroup.toGL h) =
@@ -446,10 +439,10 @@ theorem exists_graphType_of_moves
           slConjugation 3 K (SpecialLinearGroup.toGL h⁻¹) (ν' (h * s * h⁻¹)) := by
         rw [MulAut.mul_apply, MulAut.mul_apply]
         rw [show (slConjugation 3 K (SpecialLinearGroup.toGL h)) s = h * s * h⁻¹ from
-          slConjugation_toGL_apply_three h s]
+          GraphLiftAux.slConjugation_toGL_apply_three h s]
       have h3 : β (slConjugation 3 K (SpecialLinearGroup.toGL h⁻¹) (ν' (h * s * h⁻¹))) =
           β h⁻¹ * β (ν' (h * s * h⁻¹)) * β h := by
-        rw [slConjugation_toGL_apply_three, map_mul, map_mul, inv_inv]
+        rw [GraphLiftAux.slConjugation_toGL_apply_three, map_mul, map_mul, inv_inv]
       have h5 : β (h * s * h⁻¹) = l * β s * l⁻¹ := by
         rw [map_mul, map_mul, map_inv, hhG]
       have hβeq2 : β ((slConjugation 3 K (SpecialLinearGroup.toGL h⁻¹) * ν' *

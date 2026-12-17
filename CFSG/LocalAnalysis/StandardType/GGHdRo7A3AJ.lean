@@ -171,67 +171,6 @@ private theorem hdRo7A3AJAux_model_card_le
     (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).mp hcomb
   omega
 
-private theorem hdRo7A3AJAux_nonabelian_of_data
-    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs J : Subgroup G}
-    {n : ℕ} (hn5 : 5 ≤ n)
-    {Λ K : Type} [Fintype Λ] [Fintype K]
-    {MJ : CoxeterMatrix K}
-    (hWeylMJ : GGIsWeylMatrix MJ)
-    (fJ : MJ.Group ≃* ↥(ggAutomizer J Bs))
-    (hΛcard : Nat.card Λ ≤ Nat.card K + 3)
-    (hn : n ≤ Nat.card Λ) :
-    ∃ u ∈ ggAutomizer J Bs, ∃ v ∈ ggAutomizer J Bs, u * v ≠ v * u := by
-  classical
-  by_contra h
-  push Not at h
-  have hnoedge : ∀ j j' : K, j ≠ j' → MJ.M j j' = 2 := by
-    intro j j' hne
-    have hcomm : fJ (MJ.simple j) * fJ (MJ.simple j') =
-        fJ (MJ.simple j') * fJ (MJ.simple j) :=
-      Subtype.ext (h (fJ (MJ.simple j)) (fJ (MJ.simple j)).2
-        (fJ (MJ.simple j')) (fJ (MJ.simple j')).2)
-    have hsimple_comm : MJ.simple j * MJ.simple j' = MJ.simple j' * MJ.simple j :=
-      fJ.injective (by simpa [map_mul] using hcomm)
-    have hsq : (MJ.simple j * MJ.simple j') ^ 2 = 1 := by
-      have hc : Commute (MJ.simple j) (MJ.simple j') := hsimple_comm
-      rw [hc.mul_pow]
-      rw [show MJ.simple j ^ 2 = 1 from by
-            rw [pow_two, ← CoxeterMatrix.toCoxeterSystem_simple]
-            exact CoxeterSystem.simple_mul_simple_self MJ.toCoxeterSystem j,
-          show MJ.simple j' ^ 2 = 1 from by
-            rw [pow_two, ← CoxeterMatrix.toCoxeterSystem_simple]
-            exact CoxeterSystem.simple_mul_simple_self MJ.toCoxeterSystem j']
-      simp
-    have horder : orderOf (MJ.simple j * MJ.simple j') = MJ.M j j' := by
-      rw [← CoxeterMatrix.toCoxeterSystem_simple]
-      exact CoxeterSystem.orderOf_simple_mul_simple MJ.toCoxeterSystem j j'
-    have hdvd : MJ.M j j' ∣ 2 := by
-      rw [← horder]
-      exact orderOf_dvd_iff_pow_eq_one.mpr hsq
-    have h1 : MJ.M j j' ≠ 1 := MJ.off_diagonal j j' hne
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h' | h'
-    · exact (h1 h').elim
-    · exact h'
-  have hsub : Subsingleton K := by
-    refine ⟨fun j j' => ?_⟩
-    by_contra hne
-    have hpath := ggRC_weyl_connected hWeylMJ j j'
-    have hEq : j = j' := by
-      induction hpath with
-      | refl => rfl
-      | tail _ hstep _ =>
-          exact (hstep.2 (hnoedge _ _ hstep.1)).elim
-    exact hne hEq
-  have hKpos : 0 < Nat.card K := by omega
-  have : Nonempty K := by
-    rw [← Fintype.card_pos_iff]
-    simpa [Nat.card_eq_fintype_card] using hKpos
-  have hKcard : Nat.card K = 1 := by
-    have : Fintype.card K = 1 := Fintype.card_eq_one_iff.mpr
-      ⟨Classical.arbitrary K, fun x => Subsingleton.elim x _⟩
-    simpa [Nat.card_eq_fintype_card] using this
-  omega
-
 private theorem hdRo7A3AJAux_sideDatum_nonabelian
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs J X : Subgroup G} {m : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -263,7 +202,7 @@ private theorem hdRo7A3AJAux_sideDatum_nonabelian
       rw [this]
       simp
     omega
-  exact hdRo7A3AJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := m - 2)
+  exact CFSG.StandardType.HdRo7D.hdRo7DAJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := m - 2)
     (by omega) hWeylMJ fJ hΛcard hn
 
 private theorem hdRo7A3AJAux_le3_nonabelian
@@ -293,28 +232,8 @@ private theorem hdRo7A3AJAux_le3_nonabelian
       rw [Nat.card_eq_fintype_card]
       exact Fintype.card_coe S
     omega
-  exact hdRo7A3AJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := m - 2)
+  exact CFSG.StandardType.HdRo7D.hdRo7DAJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := m - 2)
     (by omega) hWeylMJ fJ hΛcard hn
-
-private theorem hdRo7A3AJAux_labelIso_twA_twA {l1 l2 : LargeEvenLabel}
-    (h : GGLabelIso l1 l2) (h1 : l1.tag = .twA) (h2 : l2.tag = .twA) : l1 = l2 := by
-  obtain ⟨t1, r1, n1⟩ := l1
-  obtain ⟨t2, r2, n2⟩ := l2
-  simp only [GGLabelIso] at h
-  simp only at h1 h2
-  rw [h1, h2] at h ⊢
-  simpa using h
-
-private theorem hdRo7A3AJAux_labelIso_twA_left_ne {l1 l2 : LargeEvenLabel}
-    (h : GGLabelIso l1 l2) (h1 : l1.tag = .twA)
-    (h2 : l2.tag = .A ∨ l2.tag = .D ∨ l2.tag = .E8 ∨ l2.tag = .triD4 ∨
-      l2.tag = .G2 ∨ l2.tag = .twE6) : False := by
-  obtain ⟨t1, r1, n1⟩ := l1
-  obtain ⟨t2, r2, n2⟩ := l2
-  simp only [GGLabelIso] at h
-  simp only at h1 h2
-  rw [h1] at h
-  rcases h2 with h2 | h2 | h2 | h2 | h2 | h2 <;> rw [h2] at h <;> simp at h
 
 private theorem hdRo7A3AJAux_not_nonLevi {G : Type} [Group G] [Finite G] {p : ℕ}
     {J X : Subgroup G} (hRig : GGLabelRigidInput)
@@ -330,39 +249,39 @@ private theorem hdRo7A3AJAux_not_nonLevi {G : Type} [Group G] [Finite G] {p : �
   · rcases h2 with ⟨hJA, -, -, -⟩ | ⟨hJtwA, -, hdvdr, hXeq⟩ |
       ⟨hJD, -, -, -⟩ | ⟨hJD, -, -, -⟩
     · have hJAtag : lJ2.tag = .A := by rw [hJA]
-      exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag (Or.inl hJAtag)
-    · have hJeq : lJ1 = lJ2 := hdRo7A3AJAux_labelIso_twA_twA hisoJ hJ1tag hJtwA
+      exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag (Or.inl hJAtag)
+    · have hJeq : lJ1 = lJ2 := HdRo7SU.hdRo7SUAJAux_labelIso_twA_twA hisoJ hJ1tag hJtwA
       have hX2tag : lX2.tag = .twA := by rw [hXeq]
-      have hX12 : lX1 = lX2 := hdRo7A3AJAux_labelIso_twA_twA hisoX hX1tag hX2tag
+      have hX12 : lX1 = lX2 := HdRo7SU.hdRo7SUAJAux_labelIso_twA_twA hisoX hX1tag hX2tag
       have h1 : lX1.rank = lJ1.rank + 3 := hXrank
       have h2 : lX1.rank = lJ2.rank + 2 := by rw [hX12, hXeq]
       rw [hJeq] at h1
       omega
     · have hJDtag : lJ2.tag = .D := by rw [hJD]
-      exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag
+      exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag
         (Or.inr (Or.inl hJDtag))
     · have hJDtag : lJ2.tag = .D := by rw [hJD]
-      exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag
+      exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag
         (Or.inr (Or.inl hJDtag))
   · rcases hmax with ⟨hJA, -, -, -⟩ | ⟨hJeq2, -, -, hXeq2⟩
     · have hJAtag : lJ2.tag = .A := by rw [hJA]
-      exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag (Or.inl hJAtag)
+      exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag (Or.inl hJAtag)
     · have hJtwA : lJ2.tag = .twA := by rw [hJeq2]
       have hX2tag : lX2.tag = .E8 := by rw [hXeq2]
-      exact hdRo7A3AJAux_labelIso_twA_left_ne hisoX hX1tag
+      exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoX hX1tag
         (Or.inr (Or.inr (Or.inl hX2tag)))
   · rcases htri with ⟨hJtri, -, -⟩ | ⟨hJG2, -, -⟩
-    · exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag
+    · exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag
         (Or.inr (Or.inr (Or.inr (Or.inl hJtri))))
-    · exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag
+    · exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag
         (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hJG2)))))
   · obtain ⟨hJtri, -, -, -⟩ := htri2
-    exact hdRo7A3AJAux_labelIso_twA_left_ne hisoJ hJ1tag
+    exact HdRo7SU.hdRo7SUAJAux_labelIso_twA_left_ne hisoJ hJ1tag
       (Or.inr (Or.inr (Or.inr (Or.inl hJtri))))
   · obtain ⟨hp7, -⟩ := h7
     omega
   · obtain ⟨hJtwA, hJrank2, -, -, -⟩ := htw2
-    have hJeq : lJ1 = lJ2 := hdRo7A3AJAux_labelIso_twA_twA hisoJ hJ1tag hJtwA
+    have hJeq : lJ1 = lJ2 := HdRo7SU.hdRo7SUAJAux_labelIso_twA_twA hisoJ hJ1tag hJtwA
     rw [hJeq] at hJrank
     omega
 

@@ -3,11 +3,12 @@ module
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.GroupBasic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L62b
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Interface
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,9 +34,9 @@ theorem commutator_sSup_msig
     exact W.mul_mem (W.mul_mem (W.mul_mem hg₁ hg₂) (W.inv_mem hg₁)) (W.inv_mem hg₂)
   have hnorm : (⁅W, W⁆.subgroupOf W).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr fun g hg =>
-      mem_normalizer_commutator (Subgroup.le_normalizer hg)
+      mem_normalizer_commutator_self (Subgroup.le_normalizer hg)
   have hAN : A ≤ Subgroup.normalizer ((⁅W, W⁆ : Subgroup G) : Set G) :=
-    fun a ha => mem_normalizer_commutator (h.normalizes_sSup_msig ha)
+    fun a ha => mem_normalizer_commutator_self (h.normalizes_sSup_msig ha)
   have hbot := h.inf_eq_bot_of_normal hle hnorm hAN hne
   obtain ⟨a, ha, ha1⟩ := h.exists_ne_one
   apply h.not_isSolvable_apply ha ha1

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three.AssemblyU
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.A2Heis.Cube
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.Algebra.Group.Action.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,8 +15,8 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three
 open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner (monomGL diagGL)
-open CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.A2Heis
-  (ncard_orbit_le_three pow_smul_eq_self monomGL_mul_Dω Dω_pow_three monomGL_pow_three)
+open CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.A2Heis (ncard_orbit_le_three
+  monomGL_mul_Dω Dω_pow_three monomGL_pow_three)
 
 variable {ℓ f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData ℓ f F)
 
@@ -99,14 +101,6 @@ theorem cX_pow_three (hh : HeisHypU h σ lam ω D X) : psuConj h X ^ 3 = 1 := by
 theorem heisCubeU_eq (σ : F ≃+* F) (D X : unitaryIsom3 h) :
     heisCubeU h σ D X = Subgroup.zpowers (psuField h σ) ⊔
       (Subgroup.zpowers (psuConj h D) ⊔ Subgroup.zpowers (psuConj h X)) := rfl
-
-theorem mem_zpowers_iff_pow {G : Type*} [Group G] {g c : G} (hg : g ^ 3 = 1)
-    (hc : c ∈ Subgroup.zpowers g) : ∃ k : ℕ, c = g ^ k := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  have h3 : g ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hg
-  refine ⟨(n % 3).toNat, ?_⟩
-  rw [zpow_eq_zpow_emod n h3, ← zpow_natCast,
-    Int.toNat_of_nonneg (Int.emod_nonneg n (by norm_num))]
 
 theorem exists_of_mem_heisCubeU (hh : HeisHypU h σ lam ω D X) {b : MulAut (unitaryPSU h 3)}
     (hb : b ∈ heisCubeU h σ D X) :

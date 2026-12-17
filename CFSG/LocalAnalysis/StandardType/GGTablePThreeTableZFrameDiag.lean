@@ -26,16 +26,6 @@ section FrameDiag
 open CFSG.ClassicalInvolution.WeakCT CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LieType.Steinberg.Adjoint
 
-private theorem tzFD_diagUnitOne_fix_HSL {Ω : Type} [Field Ω] (s ζ : Ωˣ) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL ζ) = HSL ζ := by
-  refine Subtype.ext ?_
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv, CFSG.LieType.Chevalley.coe_HSL]
-  have hs : (s : Ω) * (s : Ω)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  linear_combination (ζ : Ω) * hs
-
 private theorem tzFD_frame_blockSL2_HSL_eq
     {L : Type} [Field L]
     {ψ : SL(3, L) →* ModGL Tag.E6 L} {σ' : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ}
@@ -54,16 +44,16 @@ private theorem tzFD_frame_blockSL2_HSL_eq
       = (ψ.comp (blockSL2 L 2 c)) (HSL u) := rfl
     _ = (ψ.comp (blockSL2 L 2 c))
           (CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL u)) := by
-        rw [tzFD_diagUnitOne_fix_HSL]
+        rw [SCFourCover.diagUnitOne_fix_HSL]
     _ = rootSL2 Tag.E6 L (σ' c.castSucc c.succ) (HSL u) := DFunLike.congr_fun hs (HSL u)
     _ = rootDiagUnit Tag.E6 (fun j => u ^ corootPair (σ' c.castSucc c.succ) (Pi.single j 1)) :=
-        rootSL2_HSL_eq hβ u
+        LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hβ u
 
 private theorem tzFD_corootPair_single_eq_iform
     {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) (j : Fin Tag.E6.rank) :
     corootPair β (Pi.single j 1) = iform (Pi.single j 1) β := by
   have h2 : iform β β = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hβ
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hβ
   have h := corootPair_mul hβ (Pi.single j 1)
   rw [h2] at h
   rw [iform_comm]

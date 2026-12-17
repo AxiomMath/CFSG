@@ -102,16 +102,8 @@ theorem burnsideC56_umax_of_card_six {Y : Type} [Group Y] [Finite Y] (hY : Nat.c
       interval_cases hc : Nat.card B <;> omega
     exact (Subgroup.eq_of_le_of_card_ge hSB (by rw [hBcard, hS2])).symm.le
 
-theorem burnsideC56_card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem burnsideC56_perm_three_isSolvable : Group.IsSolvable (Equiv.Perm (Fin 3)) :=
-  CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_card_two_three (a := 1) (b := 1)
-    (by rw [burnsideC56_card_perm_three]; norm_num)
-
 theorem burnsideC56_W3_isSolvable : Group.IsSolvable W3 :=
-  CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_card_two_three (a := 3) (b := 2)
+  OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard (a := 3) (b := 2)
     (by rw [W3.card_eq]; norm_num)
 
 theorem burnsideC56_not_cube_dvd_of_dvd_72 {N p : ℕ} (hN : N ∣ 72) (hp : p.Prime) (hp2 : p ≠ 2) :

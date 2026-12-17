@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3HexB
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 
 public section
 
@@ -98,7 +99,7 @@ theorem JW_le : J ⊓ W ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
 
 theorem r_mem_pair : r ∈ pairNormalizers K J z t := by
   refine Subgroup.mem_sup_left ⟨hh.hd.r_memK, ?_⟩
-  refine Sec71.mem_normalizer_closure_pair ?_ ?_
+  refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
   · rw [hh.hrz]
     exact Subgroup.subset_closure (by simp)
   · rw [hh.hrt]
@@ -107,7 +108,7 @@ theorem r_mem_pair : r ∈ pairNormalizers K J z t := by
 
 theorem t₀_mem_pair : t₀ ∈ pairNormalizers K J z t := by
   refine Subgroup.mem_sup_right ⟨hh.hd'.r_memK, ?_⟩
-  refine Sec71.mem_normalizer_closure_pair ?_ ?_
+  refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
   · rw [hh.htz]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
@@ -153,7 +154,7 @@ theorem line_le {L : Subgroup G} {e : G} (hL : L ∈ CoreAssembly.conjClass K)
     have hline : ∀ {A : Subgroup G}, A ⊓ W ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v →
         conjSub m⁻¹ A ⊓ W ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
       intro A hA
-      calc conjSub m⁻¹ A ⊓ W = conjSub m⁻¹ (A ⊓ W) := by rw [late_conjSub_inf, hmW]
+      calc conjSub m⁻¹ A ⊓ W = conjSub m⁻¹ (A ⊓ W) := by rw [T3CII.late_conjSub_infE, hmW]
         _ ≤ conjSub m⁻¹ (Subgroup.zpowers u ⊔ Subgroup.zpowers v) := conjSub_mono hA
         _ = _ := hmW₀'
     rw [hLe]
@@ -165,7 +166,7 @@ theorem line_le {L : Subgroup G} {e : G} (hL : L ∈ CoreAssembly.conjClass K)
       have hcW : conjSub (t₀ * r) W = W := mem_normalizer_iff_conjSub_eq.mp
         (Subgroup.mul_mem _ hh.t₀_normW hh.r_normW)
       calc K' ⊓ W = conjSub (t₀ * r) J ⊓ W := by rw [hh.conj_J]
-        _ = conjSub (t₀ * r) (J ⊓ W) := by rw [late_conjSub_inf, hcW]
+        _ = conjSub (t₀ * r) (J ⊓ W) := by rw [T3CII.late_conjSub_infE, hcW]
         _ ≤ conjSub (t₀ * r) (Subgroup.zpowers u ⊔ Subgroup.zpowers v) := conjSub_mono hh.JW_le
         _ = _ := by rw [conjSub_mul, hh.hrW₀, hh.ht₀W₀]
   rcases hZ with h | h | h

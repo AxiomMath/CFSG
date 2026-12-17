@@ -8,6 +8,7 @@ import CFSG.ClassicalGroups.Symplectic.ComponentCartanRank
 import CFSG.GroupTheory.IsComponentOfMap
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 

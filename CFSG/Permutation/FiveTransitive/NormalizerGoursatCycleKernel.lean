@@ -19,18 +19,18 @@ open MulAction SubMulAction Subgroup
       Subgroup.centralizer
         ({(((r : R) : P) : Equiv.Perm X).subtypePerm
             (fun _ =>
-              (((r : R) : P) : Equiv.Perm X).apply_mem_support)} :
+              (((r : R) : P) : Equiv.Perm X).apply_mem_supportFinset)} :
           Set
             (Equiv.Perm
-              (((r : R) : P) : Equiv.Perm X).support)) := by
+              (((r : R) : P) : Equiv.Perm X).supportFinset)) := by
   classical
   let N : Subgroup P :=
     Subgroup.normalizer (R : Set P)
   let C : Subgroup N :=
     R.normalizerMonoidHom.ker
   let g : Equiv.Perm X := ((r : R) : P)
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   let baseMap : C →* Equiv.Perm X :=
     P.subtype.comp
       (N.subtype.comp C.subtype)
@@ -57,14 +57,14 @@ open MulAction SubMulAction Subgroup
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (FiveTransitive.Degree19.centralizerToSupport g).comp
       centMap
   have hsupportMapMem :
       ∀ c : C, supportMap c ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro c
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -82,7 +82,7 @@ open MulAction SubMulAction Subgroup
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
 
 @[expose] noncomputable def centralizerCycleMap
@@ -93,11 +93,11 @@ open MulAction SubMulAction Subgroup
       Equiv.Perm
         ((((r : R) : P) : Equiv.Perm X).subtypePerm
           (fun _ =>
-            (((r : R) : P) : Equiv.Perm X).apply_mem_support)).cycleFactorsFinset :=
+            (((r : R) : P) : Equiv.Perm X).apply_mem_supportFinset)).cycleFactorsFinset :=
   (Equiv.Perm.OnCycleFactors.toPermHom
     ((((r : R) : P) : Equiv.Perm X).subtypePerm
       (fun _ =>
-        (((r : R) : P) : Equiv.Perm X).apply_mem_support))).comp
+        (((r : R) : P) : Equiv.Perm X).apply_mem_supportFinset))).comp
     (centralizerSupportMap X P R r)
 
 theorem alternatingGroup_le_of_fixed_action_cycle_kernel
@@ -151,8 +151,8 @@ theorem alternatingGroup_le_of_fixed_action_cycle_kernel
       let F :=
         MulAction.fixedPoints (R.subgroupOf N) X
       let g : Equiv.Perm X := ((r : R) : P)
-      let gSupport : Equiv.Perm g.support :=
-        g.subtypePerm (fun _ => g.apply_mem_support)
+      let gSupport : Equiv.Perm g.supportFinset :=
+        g.subtypePerm (fun _ => g.apply_mem_supportFinset)
       ¬Nat.card (alternatingGroup F) ∣
         Nat.card
           (Equiv.Perm.OnCycleFactors.toPermHom gSupport).ker) :
@@ -168,8 +168,8 @@ theorem alternatingGroup_le_of_fixed_action_cycle_kernel
   let κ : N →* MulAut R :=
     R.normalizerMonoidHom
   let g : Equiv.Perm X := ((r : R) : P)
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hAlt' :
       alternatingGroup F ≤ ρ.range := by
     simpa only [N, SN, F, ρ] using hAlt
@@ -241,14 +241,14 @@ theorem alternatingGroup_le_of_fixed_action_cycle_kernel
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (FiveTransitive.Degree19.centralizerToSupport g).comp
       centMap
   have hsupportMapMem :
       ∀ c : C, supportMap c ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro c
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -266,15 +266,15 @@ theorem alternatingGroup_le_of_fixed_action_cycle_kernel
       C →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   let χ :
       Subgroup.centralizer
-          ({gSupport} : Set (Equiv.Perm g.support)) →*
+          ({gSupport} : Set (Equiv.Perm g.supportFinset)) →*
         Equiv.Perm gSupport.cycleFactorsFinset :=
     Equiv.Perm.OnCycleFactors.toPermHom gSupport
   let cycleMap :
@@ -363,35 +363,35 @@ theorem alternatingGroup_le_of_fixed_action_cycle_kernel
   let dP : P := dN
   let dPerm : Equiv.Perm X := dP
   have hdFixSupport :
-      ∀ x ∈ g.support,
+      ∀ x ∈ g.supportFinset,
         dPerm x = x := by
     intro x hx
     have happ :=
       congrFun
         (congrArg DFunLike.coe
           (congrArg Subtype.val hdSupport'))
-        (⟨x, hx⟩ : g.support)
+        (⟨x, hx⟩ : g.supportFinset)
     exact congrArg Subtype.val happ
   have hFset :
       (F : Set X) =
-        (g.support : Set X)ᶜ := by
+        (g.supportFinset : Set X)ᶜ := by
     calc
       (F : Set X) =
           Function.fixedPoints g := by
         simpa only [N, SN, F, g] using hfixed
-      _ = (g.support : Set X)ᶜ := by
+      _ = (g.supportFinset : Set X)ᶜ := by
         ext x
         simp only [Function.mem_fixedPoints_iff,
           Set.mem_compl_iff, Finset.mem_coe,
-          Equiv.Perm.mem_support, not_not]
+          Equiv.Perm.mem_supportFinset_iff, not_not]
   have hdSupportSubset :
-      (dPerm.support : Set X) ⊆ F := by
+      (dPerm.supportFinset : Set X) ⊆ F := by
     intro x hx
     rw [hFset]
     rw [Set.mem_compl_iff]
     intro hxg
     exact
-      Equiv.Perm.mem_support.mp hx
+      Equiv.Perm.mem_supportFinset_iff.mp hx
         (hdFixSupport x hxg)
   have hdInvariantF :
       ∀ x, dPerm x ∈ F ↔ x ∈ F := by
@@ -422,49 +422,49 @@ theorem alternatingGroup_le_of_fixed_action_cycle_kernel
   let valEmbedding : F ↪ X :=
     Function.Embedding.subtype _
   have hsupportMap :
-      Finset.map valEmbedding dF.support =
-        dPerm.support := by
+      Finset.map valEmbedding dF.supportFinset =
+        dPerm.supportFinset := by
     ext x
     constructor
     · intro hx
       rw [Finset.mem_map] at hx
       obtain ⟨y, hy, rfl⟩ := hx
-      apply Equiv.Perm.mem_support.mpr
+      apply Equiv.Perm.mem_supportFinset_iff.mpr
       intro hfix
       exact
-        Equiv.Perm.mem_support.mp hy
+        Equiv.Perm.mem_supportFinset_iff.mp hy
           (Subtype.ext hfix)
     · intro hx
       have hxF : x ∈ F :=
         hdSupportSubset (by exact hx)
       let y : F := ⟨x, hxF⟩
-      have hy : y ∈ dF.support := by
-        apply Equiv.Perm.mem_support.mpr
+      have hy : y ∈ dF.supportFinset := by
+        apply Equiv.Perm.mem_supportFinset_iff.mpr
         intro hfix
         exact
-          Equiv.Perm.mem_support.mp hx
+          Equiv.Perm.mem_supportFinset_iff.mp hx
             (congrArg Subtype.val hfix)
       exact Finset.mem_map.mpr ⟨y, hy, rfl⟩
   have hdSupportCard :
-      dPerm.support.card = 3 := by
+      dPerm.supportFinset.card = 3 := by
     calc
-      dPerm.support.card =
-          (Finset.map valEmbedding dF.support).card := by
+      dPerm.supportFinset.card =
+          (Finset.map valEmbedding dF.supportFinset).card := by
         rw [hsupportMap]
-      _ = dF.support.card :=
+      _ = dF.supportFinset.card :=
         Finset.card_map valEmbedding
-      _ = q.support.card := by
+      _ = q.supportFinset.card := by
         rw [hdFq]
-      _ = 3 := hqThree.card_support
+      _ = 3 := hqThree.card_supportFinset
   have hdPermNe : dPerm ≠ 1 := by
     intro hdOne
-    rw [hdOne, Equiv.Perm.support_one] at hdSupportCard
+    rw [hdOne, Equiv.Perm.supportFinset_one] at hdSupportCard
     norm_num at hdSupportCard
   apply
     FiveTransitive.Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
       X P h5 hdegree dP.prop
   · exact hdPermNe
-  · change dPerm.support.card ≤ 5
+  · change dPerm.supportFinset.card ≤ 5
     rw [hdSupportCard]
     norm_num
 

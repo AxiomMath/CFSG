@@ -205,7 +205,7 @@ theorem not_isAlperinSubgroup_of_char {Q : Subgroup X}
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hP
     have hdvd : ((Q ⊔ centralizer (Q : Set X)).subgroupOf R).index ∣ 2 ^ m := by
       rw [← hm]
-      exact index_dvd_of_le fun x hx => mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hx))
+      exact index_dvd_of_le fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hx))
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact ⟨k, hk⟩
   have hReq := hrad R hQC hRN hRnorm hidx

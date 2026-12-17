@@ -6,6 +6,7 @@ public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.MinimalNormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -90,7 +91,7 @@ theorem fusionZStar_eq_fusionOddCore_of_lieModel_psl_three (hGA : Open.GriessAll
       Nat.card (RankThree.PerfectCover.hopfMultiplier (X ⧸ Z)) := by
     rw [← hker, ← hmap]
     exact Subgroup.card_map_dvd _ _
-  have hcl := LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hX (by decide)
+  have hcl := Blueprint.LieModel.statedClassicalModel hX (by decide)
   obtain ⟨-, ⟨e⟩⟩ := hGA (X ⧸ Z) .PSL 3 2 m ⟨hcl.1, Or.inl hcl⟩
   have hex : Blueprint.Multiplier.exceptionalOrders .PSL 3 2 m = (1, 1) := by
     unfold Blueprint.Multiplier.exceptionalOrders

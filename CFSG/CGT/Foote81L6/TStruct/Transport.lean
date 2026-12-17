@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.ElemBound
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -167,7 +169,7 @@ theorem eq_sup_inf_of_card {H₁ H₂ E : Subgroup G} [Finite H₁] [Finite H₂
     (hcard : Nat.card E = k₁ * k₂) :
     E = (E ⊓ H₁) ⊔ (E ⊓ H₂) ∧ Nat.card ↥(E ⊓ H₁) = k₁ ∧ Nat.card ↥(E ⊓ H₂) = k₂ := by
   have hdec : ∀ g ∈ H₁ ⊔ H₂, ∃ x ∈ H₁, ∃ y ∈ H₂, g = x * y := fun g hg =>
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hg
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hg
   have hsq : ∀ x ∈ H₁, ∀ y ∈ H₂, x * y ∈ E → x * x = 1 ∧ y * y = 1 := by
     intro x hx y hy hxy
     have h1 : (x * x) * (y * y) = 1 := by
@@ -220,9 +222,9 @@ theorem eq_sup_inf_of_card {H₁ H₂ E : Subgroup G} [Finite H₁] [Finite H₂
   have hEP : E ≤ P₁ ⊔ P₂ := by
     intro g hg
     obtain ⟨x, hx, y, hy, rfl⟩ := hdec g (hE hg)
-    exact mul_mem (mem_sup_left ⟨hx, y, hy, hg⟩) (mem_sup_right ⟨hy, x, hx, hg⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hx, y, hy, hg⟩) (Subgroup.mem_sup_right ⟨hy, x, hx, hg⟩)
   have hcard' : Nat.card ↥(P₁ ⊔ P₂) = Nat.card P₁ * Nat.card P₂ :=
-    card_sup_of_le_normalizer (le_normalizer_of_comm hcP) hiP
+    inv_card_sup (le_normalizer_of_elementwise_commute hcP) hiP
   have : Finite ↥(P₁ ⊔ P₂) := Nat.finite_of_card_ne_zero (by
     rw [hcard']
     exact Nat.mul_ne_zero (Nat.card_pos (α := P₁)).ne' (Nat.card_pos (α := P₂)).ne')
@@ -266,7 +268,7 @@ theorem exists_conj_of_wreath {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ Y,
     ∃ u ∈ X, u * τ * u⁻¹ = g := by
   have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ
   obtain ⟨w₀, hw₀, w₁, hw₁, hw⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hg
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hg
   have hg' : g = w₀ * w₁ * τ := by
     calc g = g * τ⁻¹ * τ := by group
       _ = w₀ * w₁ * τ := by rw [hw]

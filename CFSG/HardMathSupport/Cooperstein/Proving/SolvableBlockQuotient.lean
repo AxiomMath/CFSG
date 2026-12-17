@@ -30,22 +30,6 @@ theorem le_of_isSubnormal_image_three {L : Type} [Group L] [Finite L] (N : Subgr
   rw [Subgroup.mem_bot] at hmem
   exact (QuotientGroup.eq_one_iff x).mp hmem
 
-theorem le_of_isPGroup_normal_of_isSylowTwoOf {G : Type} [Group G] [Finite G] {Y S A : Subgroup G}
-    (hSY : CFSG.QuasithinUnique.IsSylowTwoOf S Y) (hAY : A ≤ Y)
-    (hnorm : ∀ h ∈ Y, ∀ a ∈ A, h * a * h⁻¹ ∈ A) (hA : IsPGroup 2 A) : A ≤ S := by
-  have hP1 : IsPGroup 2 (S.subgroupOf Y) := hSY.2.1.comap_subtype
-  have hP2 : ¬ 2 ∣ (S.subgroupOf Y).index := hSY.2.2
-  let syl : Sylow 2 ↥Y := hP1.toSylow hP2
-  have : (A.subgroupOf Y).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff hAY]
-    intro h k hh hk
-    exact hnorm k hk h hh
-  have hA' : IsPGroup 2 (A.subgroupOf Y) := hA.comap_subtype
-  have hle : A.subgroupOf Y ≤ syl := hA'.le_sylow_of_normal syl
-  intro a ha
-  have hmem : (⟨a, hAY ha⟩ : ↥Y) ∈ syl := hle (Subgroup.mem_subgroupOf.mpr ha)
-  exact (IsPGroup.mem_toSylow hP1 hP2).mp hmem
-
 theorem le_of_index_three_block {G : Type} [Group G] [Finite G] {Y Q B : Subgroup G}
     [(Q.subgroupOf Y).Normal] (hBY : B ≤ Y)
     (hB : (B.subgroupOf Y).IsSubnormal)
@@ -118,23 +102,11 @@ theorem pCore_three_quot_eq_bot_of_R_form {G : Type} [Group G] [Finite G] {Y Q :
   rw [hRQ] at hyR
   exact (QuotientGroup.eq_one_iff y).mpr (Subgroup.mem_subgroupOf.mpr hyR)
 
-theorem isSubnormal_subgroupOf_of_open {X : Type} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
-theorem pCoreOf_eq_map {G : Type} [Group G] (X : Subgroup G) :
-    CFSG.Open.pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype := CFSG.openPCoreOf_eq_map_pCore 2 X
-
-theorem isPGroup_two_pCoreOf {G : Type} [Group G] (X : Subgroup G) :
-    IsPGroup 2 (CFSG.Open.pCoreOf 2 X) := by
-  rw [pCoreOf_eq_map]
-  exact IsPGroup.map (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) X.subtype
-
 theorem pCoreOf_subgroupOf_normal {G : Type} [Group G] {X Y : Subgroup G} (hYX : Y ≤ X)
     (hQY : CFSG.Open.pCoreOf 2 X ≤ Y) : ((CFSG.Open.pCoreOf 2 X).subgroupOf Y).Normal := by
   rw [Subgroup.normal_subgroupOf_iff hQY]
   intro h k hh hk
-  rw [pCoreOf_eq_map] at hh ⊢
+  rw [Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore] at hh ⊢
   obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hh
   exact Subgroup.mem_map.mpr ⟨(⟨k, hYX hk⟩ : ↥X) * r * (⟨k, hYX hk⟩ : ↥X)⁻¹,
     Normal.conj_mem r hr _, by simp⟩
@@ -143,7 +115,7 @@ theorem pCoreOf_le_of_isSylowTwoOf {G : Type} [Group G] [Finite G] {X Y S : Subg
     (hYX : Y ≤ X) (hQY : CFSG.Open.pCoreOf 2 X ≤ Y)
     (hSY : CFSG.QuasithinUnique.IsSylowTwoOf S Y) : CFSG.Open.pCoreOf 2 X ≤ S := by
   have hN := pCoreOf_subgroupOf_normal hYX hQY
-  refine le_of_isPGroup_normal_of_isSylowTwoOf hSY hQY ?_ (isPGroup_two_pCoreOf X)
+  refine le_of_isPGroup_normal_of_isSylowTwoOf hSY hQY ?_ (Quasithin.H13.I1277.pcore_isPGroup X)
   intro h hh a ha
   exact (Subgroup.normal_subgroupOf_iff hQY).mp hN a h ha hh
 

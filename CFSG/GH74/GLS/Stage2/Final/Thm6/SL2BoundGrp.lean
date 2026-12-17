@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,32 +92,6 @@ theorem card_pPrimeCoreOf_dvd_of_fixed {K : Subgroup G} {t : G} (ht : t ∈ norm
   rw [← hcard]
   exact Subgroup.card_dvd_of_le (Subgroup.map_subtype_le _)
 
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := hx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := hy
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-      _ = h₁ * (h₂ * k₁) * k₂ := by rw [← hc h₂ hh₂ k₁ hk₁]
-      _ = h₁ * h₂ * (k₁ * k₂) := by group
-  | inv x _ hx =>
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx
-    refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-    calc (h * k)⁻¹ = k⁻¹ * h⁻¹ := by group
-      _ = h⁻¹ * k⁻¹ := by
-        have := hc h hh k hk
-        calc k⁻¹ * h⁻¹ = (h * k)⁻¹ := by group
-          _ = (k * h)⁻¹ := by rw [this]
-          _ = h⁻¹ * k⁻¹ := by group
-
 end Conj
 
 section SL2
@@ -150,7 +125,7 @@ theorem bound_fused {K₁ K₂ : Subgroup G} (e : ↥K₁ ≃* SpecialLinearGrou
     (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) {t : G} (htK : t ∈ K₁ ⊔ K₂) (ht2 : t * t = 1) :
     Nat.card ↥(pPrimeCoreOf 2 (K₁ ⊓ centralizer ({t} : Set G))) ∣
       (if Nat.card F % 4 = 1 then Nat.card F - 1 else Nat.card F + 1) := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm htK
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm htK
   have hab : a * b = b * a := hcomm a ha b hb
   have haa : a * a * (b * b) = 1 := by
     calc a * a * (b * b) = a * (a * b) * b := by group

@@ -135,7 +135,7 @@ theorem FF81Sec5.A₁_le_cen_s₀ : A₁sub b b₁ b₂ b₃ ≤ Cen s₀ := fun
   Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp h5.hs₀A a ha)
 
 theorem FF81Sec5.A₁_le_nor_S : A₁sub b b₁ b₂ b₃ ≤ Nor (Op 2 (Cen s₀)) := fun _a ha =>
-  Subgroup.mem_normalizer_fintype fun _ hu => op_two_conj (h5.A₁_le_cen_s₀ ha) hu
+  Subgroup.mem_normalizer_fintype fun _ hu => FF79.op2_conj_mem (h5.A₁_le_cen_s₀ ha) hu
 
 end Coord
 
@@ -171,7 +171,7 @@ theorem FF81Sec5.conjBy_hyp {w : List (Fin 3)} {r i : Fin 13} (hw : S55.Carries 
     · rw [h5.wel_εA hg]; exact (h5.coordA.mem_hyp i _).2 hw.1
     · rw [h5.wel_εA hg]; exact (h5.coordA.mem_hyp i _).2 hw.2
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [card_conjBy, h5.coordA.card_hyp, h5.coordA.card_hyp]
+  rw [L41.card_conjBy, h5.coordA.card_hyp, h5.coordA.card_hyp]
 
 abbrev FF81Sec5.W (i : Fin 13) : Subgroup G := Op 2 (Cen s₀) ⊓ CenS (S55.hyp h5.εA i)
 
@@ -179,17 +179,17 @@ include hgH hg in
 theorem FF81Sec5.conjBy_W {w : List (Fin 3)} {r i : Fin 13} (hw : S55.Carries w r i) :
     conjBy (S55.wel g w) (h5.W r) = h5.W i := by
   rw [FF81Sec5.W, conjBy, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective, ← conjBy, ← conjBy,
-    conjBy_op_two (S55.wel_cen hgH w), ← conjBy_cenS, h5.conjBy_hyp hg hw]
+    conjBy_op_two (S55.wel_cen hgH w), ← FF79.l14_conjBy_cenS, h5.conjBy_hyp hg hw]
 
 include hgH hg in
 theorem FF81Sec5.card_W {w : List (Fin 3)} {r i : Fin 13} (hw : S55.Carries w r i) :
     Nat.card (h5.W i) = Nat.card (h5.W r) := by
-  rw [← h5.conjBy_W hgH hg hw, card_conjBy]
+  rw [← h5.conjBy_W hgH hg hw, L41.card_conjBy]
 
 include hgH hg in
 theorem FF81Sec5.W_le_cenS {w : List (Fin 3)} {r₁ r₂ i j : Fin 13} (h₁ : S55.Carries w r₁ i)
     (h₂ : S55.Carries w r₂ j) (hc : h5.W r₁ ≤ CenS (h5.W r₂)) : h5.W i ≤ CenS (h5.W j) := by
-  rw [← h5.conjBy_W hgH hg h₁, ← h5.conjBy_W hgH hg h₂, conjBy_cenS]
+  rw [← h5.conjBy_W hgH hg h₁, ← h5.conjBy_W hgH hg h₂, FF79.l14_conjBy_cenS]
   exact Subgroup.map_mono hc
 
 end Words
@@ -225,7 +225,7 @@ theorem FF81Sec5.R_hyp :
   have hB := h5.basis
   have hp : IsPGroup 2 ↥(Op 2 (Cen s₀) ⊓ Cen b) := (op_two_isPGroup s₀).to_le inf_le_left
   refine ⟨fun y hy => ⟨hB.le_of_isPGroup inf_le_right hp hy, op_two_le s₀ hy.1⟩, hp,
-    fun l hl => Subgroup.mem_normalizer_fintype fun y hy => ⟨op_two_conj hl.2 hy.1, ?_⟩,
+    fun l hl => Subgroup.mem_normalizer_fintype fun y hy => ⟨FF79.op2_conj_mem hl.2 hy.1, ?_⟩,
     ⟨mem_op_two_self h5.hs₀, ?_⟩⟩
   · exact (Cen b).mul_mem ((Cen b).mul_mem (hB.hyp.hLC hl.1) hy.2) ((Cen b).inv_mem (hB.hyp.hLC hl.1))
   · exact Subgroup.mem_centralizer_singleton_iff.mpr

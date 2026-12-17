@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916WrAut
 public import CFSG.ClassicalInvolution.Asc77.AscL62Quat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +27,7 @@ theorem isWreathed_wrData {P : Subgroup G} (hP : IsWreathed P) :
     rw [show b * (a ^ i * c ^ j) * b⁻¹ = (b * a * b⁻¹) ^ i * (b * c * b⁻¹) ^ j by
       rw [conj_zpow, conj_zpow]; group, hbac, hbca]
   have hbB : b ∈ Subgroup.normalizer (B : Set G) := by
-    refine mem_normalizer_of_mul_self_eq_one hb2 fun x hx => ?_
+    refine normalizer_of_stable hb2 fun x hx => ?_
     obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_sup hac (hB ▸ hx)
     rw [hconj, ← hB]
     exact Subgroup.mul_mem _
@@ -92,20 +95,6 @@ theorem isWreathed_wrData {P : Subgroup G} (hP : IsWreathed P) :
   exact ⟨a, c, b, B, ⟨hB, hBc, ha4, hac, hb2, hbac, hbca, hP, hbnB, hbB, hBn,
     by rw [hcard, sq], hac1, hDord⟩⟩
 
-omit [Finite G] in
-theorem eq_one_of_pow_odd {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q) {o : ℕ}
-    (ho : Odd o) (hxo : x ^ o = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hQ ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h1 : orderOf x ∣ o := orderOf_dvd_of_pow_eq_one hxo
-  rw [hk] at h1
-  rcases k with _ | k
-  · simpa using hk
-  · exfalso
-    exact (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr
-      ((dvd_pow_self 2 (Nat.succ_ne_zero k)).trans h1))
-
 theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
     (hP2 : IsPGroup 2 P) {n : G} (hnP : conjSub n P = P) (hno : Odd (orderOf n)) :
     ∀ x ∈ P, n * x * n⁻¹ = x := by
@@ -130,7 +119,7 @@ theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
       calc x * y = n * ((n⁻¹ * x * n) * (n⁻¹ * y * n)) * n⁻¹ := by group
         _ = n * ((n⁻¹ * y * n) * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
         _ = y * x := by group
-    have hcardB' : Nat.card ↥(conjSub n B) = Nat.card B := AscL62.natCard_conjSub n B
+    have hcardB' : Nat.card ↥(conjSub n B) = Nat.card B := NDB.NDBG.card_conjSub n B
     obtain ⟨x, hxB', hxB⟩ : ∃ x ∈ conjSub n B, x ∉ B := by
       by_contra hcon
       push Not at hcon
@@ -150,7 +139,7 @@ theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
       rw [← h3, mul_assoc, mul_inv_cancel, mul_one]
     have hcardinf : Nat.card ↥(B ⊓ conjSub n B) ≤ orderOf a :=
       (Subgroup.card_le_of_le hinf).trans (by rw [Nat.card_zpowers, h.ord_ac])
-    have h1 := card_sup_mul_card_inf (A := B) (C := conjSub n B) (hB'P.trans hBN)
+    have h1 := card_sup_mul_card_inf_ch62 (A := B) (C := conjSub n B) (hB'P.trans hBN)
     have h2 : Nat.card ↥(B ⊔ conjSub n B) ≤ Nat.card P :=
       Subgroup.card_le_of_le (sup_le hBP hB'P)
     rw [hcardB', h.card_B] at h1
@@ -196,7 +185,7 @@ theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
     have hmem : n * (a * c) * n⁻¹ ∈ Subgroup.zpowers (a * c) := by
       refine h.fix (hβB _ hacB) ?_
       rw [← hσβ _ hacB, hbacb]
-    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [AscL62.natCard_conjSub])
+    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [NDB.NDBG.card_conjSub])
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     change n * (a * c) ^ k * n⁻¹ ∈ _
@@ -207,7 +196,7 @@ theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
       refine h.anti (hβB _ hac'B) ?_
       rw [← hσβ _ hac'B, hbac'b]
       group
-    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [AscL62.natCard_conjSub])
+    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [NDB.NDBG.card_conjSub])
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     change n * (a * c⁻¹) ^ k * n⁻¹ ∈ _
@@ -269,7 +258,7 @@ theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
     have h5 : e ^ orderOf n = 1 := by
       have := congrArg (a⁻¹ * ·) hk
       simpa using this.symm
-    exact eq_one_of_pow_odd hB2 heB hno h5
+    exact eq_one_of_pow_odd_of_isPGroup hB2 heB hno h5
   have hna : n * a * n⁻¹ = a := by rw [hβa, he1, mul_one]
   have hnc : n * c * n⁻¹ = c := by rw [hβc, he1, mul_one, mul_inv_cancel, mul_one]
   have hBC : B ≤ Subgroup.centralizer ({n} : Set G) := by
@@ -306,7 +295,7 @@ theorem centralizes_of_isWreathed_of_odd {P : Subgroup G} (hP : IsWreathed P)
     have h5 : x₀ ^ orderOf n = 1 := by
       have := congrArg (· * b⁻¹) hk
       simpa using this.symm
-    exact eq_one_of_pow_odd hB2 hx₀B hno h5
+    exact eq_one_of_pow_odd_of_isPGroup hB2 hx₀B hno h5
   have hnb' : n * b * n⁻¹ = b := by rw [hnb, hx₀1, one_mul]
   have hPC : P ≤ Subgroup.centralizer ({n} : Set G) := by
     rw [h.P_eq]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankOne
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -128,7 +129,7 @@ theorem twoRank_le_one_of_abelian_subgroups_cyclic (G : Type*) [Group G] [Finite
   rw [hcard] at hdivides
   have hle := Nat.le_of_dvd (by omega : 0 < 2) hdivides
   by_contra hnot
-  have hlarge : 2 ^ 2 ≤ 2 ^ rank := pow_le_pow_right' (by omega) (by omega)
+  have hlarge : 2 ^ 2 ≤ 2 ^ rank := pow_le_pow_right (by omega) (by omega)
   norm_num at hlarge
   omega
 

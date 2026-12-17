@@ -13,30 +13,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowOf_map_conj {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) (g : G) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map (MulAut.conj g).toMonoidHom)
-      (K.map (MulAut.conj g).toMonoidHom) := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at h ⊢
-  refine ⟨Subgroup.map_mono h.1, h.2.1.map _, ?_⟩
-  rw [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
-  exact h.2.2
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_conj_map_conj, inv_mul_cancel]
-  have h : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-omit [Finite G] in
-theorem map_conj_normalizer (H : Subgroup G) (g : G) :
-    (Subgroup.normalizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) :=
-  Subgroup.map_equiv_normalizer_eq H (MulAut.conj g)
-
 private theorem pCoreOf_le_centralizer_Z (D : Data G) :
     CFSG.Open.pCoreOf 2 D.M ≤ Subgroup.centralizer (D.Z : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -335,7 +311,7 @@ private theorem isSylowOf_zpowers_preimage (c : Ctx23L D Ch) {r : ℕ} {a b t : 
   have hdvdIndex : ¬ r ∣ (Subgroup.zpowers a).relIndex (preimageZpowers D a haM) := by
     rw [hrelIndex]
     intro hd
-    obtain ⟨n, hn⟩ := (uc22p21c_isPGroup_pCoreOf D.M).exists_card_eq
+    obtain ⟨n, hn⟩ := (Quasithin.H13.I1277.pcore_isPGroup D.M).exists_card_eq
     rw [hn] at hd
     exact hT.r_ne_two ((Nat.prime_dvd_prime_iff_eq hT.r_prime Nat.prime_two).mp
       (hT.r_prime.dvd_of_dvd_pow hd))
@@ -355,7 +331,7 @@ private theorem exists_sylow_r_le_normalizer_preimage (c : Ctx23L D Ch)
         (((S : Subgroup ↥(preimageZpowers D a haM)).map
           (preimageZpowers D a haM).subtype : Subgroup G) : Set G) := by
   have : Fact p.Prime := ⟨(D.sig_prime p hp).1⟩
-  have hPM : P ≤ D.M := hP.le.trans (uc22p21c_barPreimage_le D.M (centE D.M))
+  have hPM : P ≤ D.M := hP.le.trans (PartTwo.s13_barPreimage_le D.M (centE D.M))
   have hPcent :=
     barImage_sylow_le_centralizer_of_torus c h1930 h4 h6 hsp h2123 hcyc hT haM hp hP
   have hPK : P ≤ Subgroup.normalizer (preimageZpowers D a haM : Set G) :=
@@ -417,7 +393,7 @@ private theorem exists_isSylowOf_map_conj_le_normalizer (c : Ctx23L D Ch)
       CFSG.ABGLocalTools.IsSylowOf p P' (barPreimage D.M (centE D.M)) ∧
         P' ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
   have : Fact p.Prime := ⟨(D.sig_prime p hp).1⟩
-  have hkM : (k : G) ∈ D.M := uc22p21c_barPreimage_le D.M _ k.2
+  have hkM : (k : G) ∈ D.M := PartTwo.s13_barPreimage_le D.M _ k.2
   have hchar : (CFSG.layer (Bar2 D.M)).Characteristic := CFSG.LocalCores.layer_characteristic
   have hlayer : (CFSG.layer (Bar2 D.M)).Normal :=
     Subgroup.normal_of_characteristic (H := CFSG.layer (Bar2 D.M))
@@ -430,7 +406,7 @@ private theorem exists_isSylowOf_map_conj_le_normalizer (c : Ctx23L D Ch)
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHN (D.M.inv_mem hkM))
   have hP'Syl : CFSG.ABGLocalTools.IsSylowOf p
       (P.map (MulAut.conj ((k : G)⁻¹)).toMonoidHom) (barPreimage D.M (centE D.M)) := by
-    have h1 := isSylowOf_map_conj hP ((k : G)⁻¹)
+    have h1 := RankFourTheoremC.isSylowOf_map_conj hP ((k : G)⁻¹)
     rwa [hHmap] at h1
   have hP'norm : P.map (MulAut.conj ((k : G)⁻¹)).toMonoidHom ≤
       Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
@@ -438,10 +414,10 @@ private theorem exists_isSylowOf_map_conj_le_normalizer (c : Ctx23L D Ch)
         (Subgroup.normalizer (((Subgroup.zpowers a).map
           (MulAut.conj (k : G)).toMonoidHom : Subgroup G) : Set G)).map
             (MulAut.conj ((k : G)⁻¹)).toMonoidHom := Subgroup.map_mono hPS
-    rw [map_conj_normalizer] at h1
+    rw [shapeConj_map_normalizer] at h1
     have h2 : ((Subgroup.zpowers a).map (MulAut.conj (k : G)).toMonoidHom : Subgroup G).map
         (MulAut.conj ((k : G)⁻¹)).toMonoidHom = Subgroup.zpowers a :=
-      map_conj_map_conj_inv (Subgroup.zpowers a) (k : G)
+      StandardType.ggQ2s08t1c_map_conj_map_conj_inv (Subgroup.zpowers a) (k : G)
     rwa [h2] at h1
   exact ⟨P.map (MulAut.conj ((k : G)⁻¹)).toMonoidHom, hP'Syl, hP'norm⟩
 

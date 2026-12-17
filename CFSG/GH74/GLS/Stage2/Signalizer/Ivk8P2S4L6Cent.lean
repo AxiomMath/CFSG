@@ -8,6 +8,9 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpLift
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S3B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -48,7 +51,7 @@ theorem J_le_Em_cent (hB12 : Bender12) (h184 : Lemma18_4ac) (h171 : Prop17_1) {z
     (hJ : ⁅J, J⁆ = J) (hJC : J ≤ centralizer ({d} : Set G)) (hJz : ⁅J, zpowers z⁆ = J) :
     J ≤ Em (centralizer ({d} : Set G)) := by
   have hF := S5Facts.of_ctx h171 hctx
-  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf hF.hz2
+  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hF.hz2
   obtain ⟨hzC, hVC, hF1, hF2⟩ := centralizer_facts hB12 h171 hctx hdE
   have hc2 := comm2_le_XdR hB12 h184 h171 hctx hdE hd1 hdM
   have hJX : J ≤ XdR M d := le_XdR_of_comp hc2 hJC hJz
@@ -124,7 +127,7 @@ theorem exists_cent_elem (hMin : MinIndexL34) (hInv : InvSec)
     (hXv : ∀ v ∈ Vof M E, v ∈ normalizer (X : Set G)) (hXM : ¬ X ≤ M) (hXG : X ≠ ⊤)
     {J : Subgroup G} (hJ : IsCompIn X J) (hLie : IsL34Quotient ↥J) :
     ∃ e ∈ E, e ≠ 1 ∧ J ≤ centralizer ({e} : Set G) := by
-  have hq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
+  have hq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hperf : Group.IsPerfect ↥J := hq.1
   obtain ⟨hJz, hzN, hJZ, hVN⟩ := cfg_basic h171 hL31 h183 hctx hXv hXM hXG hJ
   obtain ⟨hzN', hp3, -, -, h9, -⟩ :=

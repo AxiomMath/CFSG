@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem map_eq_of_Lbar_eq_Yb (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {k k
     (hk₁ : S.ρ k₁ ∈ Yb) (hkk : S.Lbar ((k : G) * g) = S.Lbar ((k₁ : G) * g)) :
     (S.Lbar g ⊓ Xb).map (cK S k) = S.Lbar g ⊓ Xb := by
   rw [D.map_eq_of_Lbar_eq hCE hP hkk]
-  exact map_conj_eq_self fun e he => (D.dec.comm e (Subgroup.mem_inf.mp he).2 _ hk₁).symm
+  exact compT_map_conj_eq_self fun e he => (D.dec.comm e (Subgroup.mem_inf.mp he).2 _ hk₁).symm
 
 end Dec108
 

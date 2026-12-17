@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K1320.L4Comm
 public import CFSG.RankThree.PartOne.K1320.L4R
 public import CFSG.RankThree.PartOne.K1320.L4CT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

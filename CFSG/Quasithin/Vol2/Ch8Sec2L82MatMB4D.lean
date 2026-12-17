@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatR3S
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,7 +29,7 @@ theorem mb4T_mem : mb4T ∈ AutPerm := mem_AutPerm_of_arr _ mb4T_ok.2
 
 theorem mb4T_sq : mb4T * mb4T = 1 := by
   have h : cArr mb4TArr mb4TArr = idArr := by decide +kernel
-  exact perm_eq_of_hasArr (h ▸ hasArr_mul hasArr_mb4T hasArr_mb4T) hasArr_one
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr (h ▸ hasArr_mul hasArr_mb4T hasArr_mb4T) hasArr_one
 
 theorem mb4T_pres : ∀ m ∈ uSMasks, actC11 mb4TArr m ∈ uSMasks := by decide +kernel
 
@@ -70,7 +71,7 @@ private theorem mb4T_resHom_ne {p : MulAut W11} (hp : p ∈ stabSub US) (hpP : p
 private theorem mem_KS_of_arr {σ : Equiv.Perm (Fin 24)} {a : Array ℕ} (h : HasArr σ a) {S : ℕ}
     (hS : a = wArr ((List.range 6).map ks6Arr) (subW S)) : σ ∈ sxKS := by
   subst hS
-  rw [perm_eq_of_hasArr h (hasArr_wPerm hasArr_ksList (subW S))]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_wPerm hasArr_ksList (subW S))]
   exact wPerm_ksList_mem _
 
 theorem mb4Inv_arr : cArr (cArr (cArr mb4TArr sxZArr) mb4TArr) sxZArr =
@@ -129,7 +130,7 @@ private theorem inv_mul_mem_of_card_le {G : Type*} [Group G] [Finite G] {N P : S
 theorem centH_le_P0_of_card
     (hS : Nat.card ↥((rhoC11 AutPerm le_rfl).range ⊓ stabSub US) ≤ 138240) :
     (rhoC11 AutPerm le_rfl).range ⊓ centSub US ≤ imgCd sxP0 := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hPN : imgCd sxP0 ≤ (rhoC11 AutPerm le_rfl).range ⊓ stabSub US :=
     le_inf (Subgroup.map_le_range _ _) imgCd_P0_le_stab
   have hP : 69120 ≤ Nat.card ↥(imgCd sxP0) := by

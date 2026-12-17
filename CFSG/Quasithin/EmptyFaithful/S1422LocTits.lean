@@ -5,6 +5,11 @@ public import CFSG.Quasithin.EmptyFaithful.S1422LocTitsAct
 public import CFSG.Quasithin.EmptyFaithful.S1422LocTitsDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422LocTitsKer
 public import CFSG.Quasithin.EmptyFaithful.S1422Sz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -69,10 +74,10 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
     · refine hb _ (hgQ g hg x (hEQ hx)) ?_
       calc (g * x * g⁻¹) * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
         _ = 1 := by rw [hEsq x hx]; group
-  have hMcEn : Mc ≤ Subgroup.normalizer (E : Set G) := le_normalizer_of_forall_conj_mem hMcE
+  have hMcEn : Mc ≤ Subgroup.normalizer (E : Set G) := CFSG.le_normalizer_of_conj hMcE
   set N : Subgroup G := Mc ⊓ Subgroup.centralizer (E : Set G) with hNdef
   have hMcN : Mc ≤ Subgroup.normalizer (N : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg n hn => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg n hn => ?_
     refine ⟨Mc.mul_mem (Mc.mul_mem hg hn.1) (Mc.inv_mem hg), Subgroup.mem_centralizer_iff.mpr
       fun e he => ?_⟩
     have he'' : g⁻¹ * e * g ∈ E := by
@@ -98,15 +103,15 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
     calc e * (m * x * m⁻¹) = m * ((m⁻¹ * e * m) * x) * m⁻¹ := by group
       _ = m * (x * (m⁻¹ * e * m)) * m⁻¹ := by rw [h1]
       _ = (m * x * m⁻¹) * e := by group
-  have hMcCn : Mc ≤ Subgroup.normalizer (C : Set G) := le_normalizer_of_forall_conj_mem hMcC
+  have hMcCn : Mc ≤ Subgroup.normalizer (C : Set G) := CFSG.le_normalizer_of_conj hMcC
   have hN2 : IsPGroup 2 N := by
-    refine isPGroup_two_of_odd_eq_one fun g hg hodd => ?_
+    refine isPGroup_two_of_forall_odd fun g hg hodd => ?_
     obtain ⟨hgMc, hgC⟩ := hg
     have hgE : ∀ e ∈ E, g * e = e * g := fun e he =>
       (Subgroup.mem_centralizer_iff.mp hgC e he).symm
     have hstepC : ∀ f ∈ C, g * f * g⁻¹ * f⁻¹ ∈ E := by
       intro f hf
-      have h := card_eq_card_mul_relIndex hEC
+      have h := C5.card_eq_card_mul_relIndex hEC
       have hCle : Nat.card C ≤ Nat.card F := Subgroup.card_le_of_le hCF
       have hEpos : 0 < Nat.card E := Nat.card_pos
       have hr1 : E.relIndex C ≠ 0 := by
@@ -122,7 +127,7 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
       rcases hr with hr | hr
       · have hCE' : C ≤ E := Subgroup.relIndex_eq_one.mp hr
         exact hCE' (C.mul_mem (hMcC g hgMc f hf) (C.inv_mem hf))
-      · exact conj_comm_mem_of_relIndex_two hr (hMcEn hgMc) (hMcCn hgMc) hf
+      · exact comm_mem_of_relIndex_two hr (hMcEn hgMc) (hMcCn hgMc) hf
     have hcC : ∀ f ∈ C, g * f = f * g :=
       commutes_of_step_of_odd hodd (hP2.to_le hEP) hgE hstepC
     have hstepQ : ∀ q ∈ Q, g * q * g⁻¹ * q⁻¹ ∈ C := by
@@ -211,7 +216,7 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
     rw [h2]; exact Z.inv_mem h1⟩
   have hDMc : D ≤ Mc := fun y hy => hy.1
   have hMcD : Mc ≤ Subgroup.normalizer (D : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg y hy => ?_
     refine ⟨Mc.mul_mem (Mc.mul_mem hg hy.1) (Mc.inv_mem hg), fun e he => ?_⟩
     have he'' : g⁻¹ * e * g ∈ E := by
       have := hMcE g⁻¹ (Mc.inv_mem hg) e he
@@ -259,7 +264,7 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
   have hQeq : Q = P := le_antisymm hQP (hPD.trans hDQ)
   have hMcP : Mc ≤ Subgroup.normalizer (P : Set G) := hQeq ▸ hMcQ
   have hMcF : Mc ≤ Subgroup.normalizer (F : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg x hx => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg x hx => ?_
     rw [hFmem]
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hMcP hg) x).mp (hFP hx), fun e he => ?_⟩
     have he'' : g⁻¹ * e * g ∈ E := by
@@ -270,7 +275,7 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
       _ = g * ((g⁻¹ * e * g) * x) * g⁻¹ := by rw [h1]
       _ = e * (g * x * g⁻¹) := by group
   have hPF' : P ≤ Subgroup.normalizer (F : Set G) := hPMc.trans hMcF
-  have hFN : (F.subgroupOf P).Normal := normal_subgroupOf_of_le_normalizer hPF'
+  have hFN : (F.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hPF'
   let V := ↥P ⧸ F.subgroupOf P
   let ρ : ↥Mc →* MulAut V := quotAction hMcP hMcF
   have hρmk : ∀ (g : ↥Mc) (x : ↥P), ρ g (QuotientGroup.mk x) =
@@ -305,13 +310,13 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
       set K : Subgroup G := ρ.ker.map Mc.subtype with hKdef
       have hKMc : K ≤ Mc := Subgroup.map_subtype_le _
       have hKnorm : Mc ≤ Subgroup.normalizer (K : Set G) := by
-        refine le_normalizer_of_forall_conj_mem fun m hm k hk => ?_
+        refine CFSG.le_normalizer_of_conj fun m hm k hk => ?_
         obtain ⟨g', hg', rfl⟩ := Subgroup.mem_map.mp hk
         refine Subgroup.mem_map.mpr ⟨⟨m, hm⟩ * g' * ⟨m, hm⟩⁻¹, ?_, ?_⟩
         · exact (MonoidHom.normal_ker ρ).conj_mem g' hg' ⟨m, hm⟩
         · simp
       have hK2 : IsPGroup 2 K := by
-        refine isPGroup_two_of_odd_eq_one fun k hk hodd => ?_
+        refine isPGroup_two_of_forall_odd fun k hk hodd => ?_
         obtain ⟨g', hg', rfl⟩ := Subgroup.mem_map.mp hk
         have hcent := centralizes_of_trivial_on_quotient hP2 hEP hEF hFP hZ2 hZcen hEZ hFE' hCE hFE2
           (g := (g' : G)) hodd (hMcEn g'.2) (hMcF g'.2) (fun z hz => mem_Mc_comm hz g'.2)
@@ -370,8 +375,8 @@ theorem titsLike_local (hSz : Nat.card ↥(Sz 0) = 20) (S : Setting1422 T M Y H)
         have h := not_dvd_index_subgroupOf_of_sylow Pp (hPp.le.trans S.T_le_Mc)
         rwa [hPp] at h
       exact odd_relIndex_of_le S.T_le_H hHMc hTK
-    have h1 := card_eq_card_mul_relIndex hBA
-    have h2 := card_eq_card_mul_relIndex hHMc
+    have h1 := C5.card_eq_card_mul_relIndex hBA
+    have h2 := C5.card_eq_card_mul_relIndex hHMc
     have hBpos : 0 < Nat.card B := Nat.card_pos
     have hPpos : 0 < Nat.card P := Nat.card_pos
     have key : B.relIndex A = H.relIndex Mc := by

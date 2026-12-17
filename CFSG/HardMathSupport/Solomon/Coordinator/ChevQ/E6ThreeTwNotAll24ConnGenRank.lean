@@ -81,7 +81,7 @@ theorem isSLFrame_rootSL2 {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
       simp [rankOneSigma]
     · exact absurd rfl hij
   range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ, frameRoots_rankOneSigma]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ, frameRoots_rankOneSigma]
     simp only [rootSpan, iSup_insert, iSup_singleton]
 
 end Frame2
@@ -96,7 +96,7 @@ variable {L : Type} [Field L] {ν : ℕ}
 theorem conjAround_conjSLn (W : GL (Fin ν) L) (φ : SL(ν, L) →* SL(ν, L)) (X : SL(ν, L)) :
     conjAround W φ (conjSLn W X) = conjSLn W (φ X) := by
   simp only [conjAround, MonoidHom.comp_apply]
-  rw [← conjSLn_mul_apply, inv_mul_cancel, conjSLn_one_apply]
+  rw [← RankThree.Classical2.conjSLn_mul, inv_mul_cancel, RankThree.Classical2.conjSLn_one]
 
 theorem coe_conjAround_map (W : GL (Fin ν) L) (σ : L →+* L) (X : SL(ν, L)) :
     ((conjAround W (Matrix.SpecialLinearGroup.map σ) X : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L) =
@@ -288,7 +288,7 @@ theorem rankOne_class_peel (h3 : ((3 : ℕ) : L) ≠ 0) (hT : rootDiagUnit Tag.E
   have hψF : ∀ X, S.D.step (ψ X) = ψ (F' X) := by
     intro X
     have hX : ψ X = z * ψ (conjSLn W⁻¹ X) * z⁻¹ := by
-      rw [hW, ← conjSLn_mul_apply, mul_inv_cancel, conjSLn_one_apply]
+      rw [hW, ← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one]
     calc S.D.step (ψ X) = S.D.step (z * ψ (conjSLn W⁻¹ X) * z⁻¹) := by rw [← hX]
       _ = z * frobGL σ (ψ (conjSLn W⁻¹ X)) * z⁻¹ := hz' _ (hψS _)
       _ = z * ψ (φ (conjSLn W⁻¹ X)) * z⁻¹ := by rw [hψdef, frobGL_rootSL2 σ hβ]
@@ -356,7 +356,7 @@ theorem rankOne_class_peel (h3 : ((3 : ℕ) : L) ≠ 0) (hT : rootDiagUnit Tag.E
     (fun y hy => frame_hc2 hker hy) (by rw [hrange]; exact hx) hFx
   refine ⟨ψ y, ?_, x', hx'mem, hFx', hxeq⟩
   have hσ' : ∀ c, σ c = c ^ (r ^ e) := fun c => by rw [hσc, hq]
-  obtain ⟨hfin, hcard⟩ := finite_card_fixSubfield he σ hσ'
+  obtain ⟨hfin, hcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card he σ hσ'
   have hCperf := commutator_fix_map_two (σ := σ) hfin (by rw [hcard]; exact hq4)
   have hWφ : ∀ X, F' (conjSLn W X) = conjSLn W (φ X) := conjAround_conjSLn W φ
   have hKperf := commutator_fix_of_conj (K := F'.eqLocus (MonoidHom.id _)) W hWφ
@@ -392,7 +392,7 @@ theorem rankOne_class_quasisimple (hT : rootDiagUnit Tag.E6 ta ∈ S.D.torus)
     exact twistInner_of_twistKind_eq_innerT S rootAutIsWeyl_holds hT i hkind
   obtain ⟨σ, z, hσ, hnorm, hz⟩ := exists_untwistT S hT i hs0 hinner
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
@@ -407,7 +407,7 @@ theorem rankOne_class_quasisimple (hT : rootDiagUnit Tag.E6 ta ∈ S.D.torus)
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (CFSG.LieType.Chevalley.rootSL2 Tag.E6 (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan Tag.E6 (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -415,7 +415,7 @@ theorem rankOne_class_quasisimple (hT : rootDiagUnit Tag.E6 ta ∈ S.D.torus)
       ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
     (MonoidHom.ofInjective (CFSG.RankThree.Chevalley.rootSL2_injective_of_field
       (K := ↥(fixSubfield σ)) β)).trans (MulEquiv.subgroupCongr hC.symm)
-  have hker' := ker_comp_mulEquiv_le_center eSL f hker
+  have hker' := central_kernel_comp eSL f hker
   have hQ4 : 4 ≤ r ^ (e * s) := by rw [hs1, Nat.mul_one]; exact hq4
   obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' (Nat.mul_pos he hs0) hQ4
   have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)
@@ -439,7 +439,7 @@ theorem rankOne_class_quasisimple (hT : rootDiagUnit Tag.E6 ta ∈ S.D.torus)
     obtain ⟨u, -, hu⟩ := Finset.exists_subset_card_eq hle
     exact ⟨u, hu⟩
   rw [← hf₀]
-  exact CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker
     (CFSG.RankThree.Classical.isQuasisimple_SL2 h4) _ hker'
 
 end RankOne

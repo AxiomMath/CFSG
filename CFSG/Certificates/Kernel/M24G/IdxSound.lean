@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.M24G.Replay
 public import Certificates.Data.CFSGNative.AS91.M24Geom
 import Mathlib.Data.List.Perm.Subperm
+import CFSG.Init.GetElem
 
 public section
 
@@ -162,11 +163,6 @@ theorem posOK_inj {α : Type} {key : α → Nat} {L : List α} {pos : KTree (Nat
   have h2 := (findK_eq_some key h (key L[j]) j).2 ⟨hj, rfl⟩
   rw [h1] at h2
   exact Option.some.inj h2
-
-theorem toArray_getElem! {α : Type} [Inhabited α] (L : List α) {i : Nat} (hi : i < L.length) :
-    L.toArray[i]! = L[i] := by
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-  rfl
 
 theorem indexMap_getElem?_eq_findK {α : Type} [Inhabited α] {key : α → Nat} {L : List α}
     {pos : KTree (Nat × Nat)} (h : posOK key L pos = true) (k : Nat) :

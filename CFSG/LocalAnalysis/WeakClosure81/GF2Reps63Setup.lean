@@ -44,7 +44,7 @@ theorem le_closure_commutator_of_mem_normalizer {L : Subgroup Q} (hL : IsQuasisi
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using hconj (x : Q) x.2 (n : Q) hn
   have : (M.subgroupOf L).Normal := hnormal
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hL (M.subgroupOf L)
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL (M.subgroupOf L)
     with hcent | htop
   · exfalso
     have hcent' : ∀ y : ↥L, (⟨(y : Q) * g * (y : Q)⁻¹ * g⁻¹, hMle (hgen (y : Q) y.2)⟩ : ↥L) ∈

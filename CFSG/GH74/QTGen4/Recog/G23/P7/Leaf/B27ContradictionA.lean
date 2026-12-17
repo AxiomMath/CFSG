@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -66,25 +67,6 @@ theorem sl23_det (A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :
   have := Matrix.SpecialLinearGroup.det_coe A
   rwa [Matrix.det_fin_two] at this
 
-theorem sl23_card : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 := by
-  let e : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3) ≃
-      {A : Mat2 // A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1} :=
-    { toFun := fun A => ⟨A, sl23_det A⟩
-      invFun := fun A => ⟨A.1, by rw [Matrix.det_fin_two]; exact A.2⟩
-      left_inv := fun A => rfl
-      right_inv := fun A => rfl }
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype, ← sl23_card_aux]
-
-theorem sl23_exists_noncomm :
-    ∃ A B : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), A * B ≠ B * A := by
-  let A₀ : Mat2 := Matrix.of ![![1, 1], ![0, 1]]
-  let B₀ : Mat2 := Matrix.of ![![1, 0], ![1, 1]]
-  have hA : A₀ 0 0 * A₀ 1 1 - A₀ 0 1 * A₀ 1 0 = 1 := by decide
-  have hB : B₀ 0 0 * B₀ 1 1 - B₀ 0 1 * B₀ 1 0 = 1 := by decide
-  have hAB : A₀ * B₀ ≠ B₀ * A₀ := by decide
-  refine ⟨⟨A₀, by rw [Matrix.det_fin_two]; exact hA⟩, ⟨B₀, by rw [Matrix.det_fin_two]; exact hB⟩,
-    fun heq => hAB (congrArg Subtype.val heq)⟩
-
 theorem sl23_involution (A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) (h : A * A = 1) :
     (A : Mat2) = 1 ∨ (A : Mat2) = -1 := by
   have h2 : (A : Mat2) * (A : Mat2) = 1 := by
@@ -102,21 +84,16 @@ theorem sl23_central (A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3))
     exact this
   exact sl23_cent_aux _ (sl23_det A) h2
 
-theorem card_ker_mul_card_range {V : Type*} [AddCommGroup V] [Finite V] (f : V →+ V) :
-    Nat.card f.ker * Nat.card f.range = Nat.card V := by
-  have h := AddSubgroup.card_mul_index f.ker
-  rwa [AddSubgroup.index_ker] at h
-
 theorem card_ker_ge_nine {V : Type*} [AddCommGroup V] [Finite V] (T : V →+ V)
     (hT : ∀ x, T (T (T x)) = 0) (hV : Nat.card V = 81) :
     9 ≤ Nat.card T.ker := by
   have h1 : Nat.card T.ker * Nat.card T.range = 81 := by
-    rw [card_ker_mul_card_range, hV]
+    rw [card_ker_mul_card_range_addMonoidHom, hV]
   let TI : T.range →+ T.range :=
     AddMonoidHom.codRestrict (T.comp T.range.subtype) T.range (fun c => ⟨c.1, rfl⟩)
   have hTI : ∀ c : T.range, ((TI c : T.range) : V) = T c.1 := fun c => rfl
   have h2 : Nat.card T.range = Nat.card TI.ker * Nat.card TI.range :=
-    (card_ker_mul_card_range TI).symm
+    (card_ker_mul_card_range_addMonoidHom TI).symm
   have hk : Nat.card TI.ker ≤ Nat.card T.ker := by
     refine Nat.card_le_card_of_injective
       (fun x : TI.ker => (⟨x.1.1, ?_⟩ : T.ker)) ?_
@@ -153,27 +130,6 @@ theorem card_ker_ge_nine {V : Type*} [AddCommGroup V] [Finite V] (T : V →+ V)
     · rw [h0] at hd; norm_num at hd
     · exact h0
   interval_cases hk' : Nat.card T.ker <;> revert hd hbound <;> norm_num
-
-theorem isKleinFour_of_sq {E : Type*} [Group E] [Finite E] (hcard : Nat.card E = 4)
-    (hsq : ∀ x : E, x * x = 1) : IsKleinFour E := by
-  have hnt : Nontrivial E := by
-    rw [← Finite.one_lt_card_iff_nontrivial]; omega
-  refine ⟨hcard, ?_⟩
-  have h1 : Monoid.exponent E ∣ 2 := by
-    rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
-    intro g
-    rw [pow_two]
-    exact hsq g
-  have h2 : Monoid.exponent E ≠ 1 := by
-    rw [Ne, Monoid.exp_eq_one_iff]
-    exact not_subsingleton E
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact absurd h h2
-  · exact h
-
-theorem card_GL3_F3 : Nat.card (GL (Fin 3) (ZMod 3)) = 11232 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
 
 noncomputable def basis_of_indep3 {A : Type*} [AddCommGroup A] [Module (ZMod 3) A] [Finite A]
     (hA : Nat.card A = 27) (v : Fin 3 → A) (hv : LinearIndependent (ZMod 3) v) :

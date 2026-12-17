@@ -106,8 +106,8 @@ theorem k_BorelSimple_POmegaMinus : KBorelSimple .POmegaMinus := by
   obtain ⟨e₁⟩ := normalizerQuotient_equiv_of_isSylowTwoOf eYE hS hSmap
   obtain ⟨e₂⟩ :=
     normalizerQuotient_equiv_of_isSylowTwoOf (MulEquiv.refl _) hSmap hSylTail
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv e₁.symm
-    (CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv e₂.symm hcomm)
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e₁.symm
+    (WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e₂.symm hcomm)
 
 theorem k_BorelTorusAbelian_POmegaMinus_of_griess
     (hN : CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20rNativeGriess) :

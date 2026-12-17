@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisT
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem isSquare_iff_mem_sq (hodd : IsOddPrimePower (Nat.card F)) {b : Fˣ}
   · intro hsq
     by_contra hn
     have hneg := pow_half_eq_neg_one hodd hb hn
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower hodd
+    have h2 : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
     have : Fintype F := Fintype.ofFinite F
     have hchar : ringChar F ≠ 2 := by
       intro h

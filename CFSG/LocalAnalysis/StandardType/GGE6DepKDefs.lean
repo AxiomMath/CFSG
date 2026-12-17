@@ -66,3 +66,10 @@ end E6Dep
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.E6Dep
+
+public theorem fixS_all : ∀ v : Vec6, (∀ i : Fin 5, (gS i).mulVec v = v) →
+    v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 ∧ v 3 = 0 := by decide +kernel
+
+end CFSG.StandardType.E6Dep

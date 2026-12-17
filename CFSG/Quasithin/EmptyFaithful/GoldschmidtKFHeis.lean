@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFOuterThree
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFTwo
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -196,7 +198,7 @@ theorem KFHyp.exists_threeOnePlusTwo (h113 : StageLemma14113)
     have hel : CFSG.Assembly.IsElemAbelian 3 B :=
       ⟨hcomm, fun x hx => by simpa using congrArg Subtype.val (hB3 ⟨x, hx⟩)⟩
     have hrank : 3 ≤ CFSG.Assembly.pRank 3 I :=
-      CFSG.RankThree.PartTwo.Sec5.le_pRank_of_elemAbelian Nat.prime_three hBI hel
+      HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three hBI hel
         (by rw [hBcard]; norm_num)
     have hV2 : IsPGroup 2 ↥V₁ :=
       IsPGroup.of_card (n := 2) (by rw [h.r.ctx.hyp.decomp.card₁]; norm_num)

@@ -12,19 +12,12 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_natMod' {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
-    (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
-    Nat.card (FFModel.nat Γ).Mod = Nat.card K ^ Fintype.card ι := by
-  rw [← Nat.card_congr (MulEquiv.ofBijective (G64.natQuot Γ)
-    ⟨G64.natQuot_injective, G64.natQuot_surjective⟩).toEquiv, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_fun, Nat.card_eq_fintype_card (α := ι)]
-
 theorem card_of_realizesVia {W : Type*} [CommGroup W] {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] {Γ : Subgroup (Matrix.GeneralLinearGroup ι K)}
     {H : Subgroup (MulAut W)} {π : ↥Γ →* ↥H} (h : (FFModel.nat Γ).RealizesVia H ⊤ ⊥ π) :
     Nat.card W = Nat.card K ^ Fintype.card ι := by
   have := G64.RealizesVia.card_eq h
-  rw [Subgroup.card_top, Subgroup.card_bot, mul_one, card_natMod'] at this
+  rw [Subgroup.card_top, Subgroup.card_bot, mul_one, H13.card_mod_nat] at this
   exact this
 
 omit [Finite G] in

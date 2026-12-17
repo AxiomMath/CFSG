@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Spor
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovFix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesB
 public import CFSG.LocalAnalysis.SteinbergCCHSMultiplier
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
 
 public section
 
@@ -51,11 +53,6 @@ theorem tau_fix (h : Config G p w v L K) : ∀ y ∈ tildeOf K L, h.tau y = y :=
 theorem tau_mul_self (h : Config G p w v L K) : h.tau * h.tau = 1 :=
   MulEquiv.ext fun y => h.tau_tau y
 
-theorem odd_orderOf_of_mem_pPrimeCore {X : Type*} [Group X] [Finite X] {x : X}
-    (hx : x ∈ pPrimeCore 2 X) : Odd (orderOf x) := by
-  have hd := Subgroup.orderOf_dvd_natCard _ hx
-  exact Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right hd pPrimeCore_coprime_card)
-
 theorem tilde_uniq (h : Config G p w v L K) :
     ∀ y ∈ tildeOf K L, y * y = 1 → y = 1 ∨ y = h.wbar := by
   intro y hy hyy
@@ -74,14 +71,14 @@ theorem tilde_uniq (h : Config G p w v L K) :
     have h1 : (QuotientGroup.mk (⟨x, h.L_le x.2⟩ : ↥K) : ↥K ⧸ pPrimeCore 2 ↥K) = 1 :=
       congrArg Subtype.val hx
     rw [QuotientGroup.eq_one_iff] at h1
-    have h3 := odd_orderOf_of_mem_pPrimeCore h1
+    have h3 := X11.odd_orderOf_of_mem_core h1
     rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe] at h3
     exact h3
   have hw : orderOf (⟨w, h.w_mem_L⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk, h.orderOf_w]
   have hwc : ∀ z : ↥(tildeOf K L), tildeHom h ⟨w, h.w_mem_L⟩ * z = z * tildeHom h ⟨w, h.w_mem_L⟩ :=
     fun z => Subtype.ext ((mem_center_iff.mp h.wbar_mem_center z).symm)
   rcases eq_one_or_eq_of_sl2 (tildeHom h) (tildeHom_surjective h) hker (pPrimeCore 2 ↥L)
-      (fun x hx => odd_orderOf_of_mem_pPrimeCore hx) h2 eF hw hwc (y := ⟨y, hy⟩)
+      (fun x hx => X11.odd_orderOf_of_mem_core hx) h2 eF hw hwc (y := ⟨y, hy⟩)
       (Subtype.ext hyy) with h1 | h1
   · exact Or.inl (congrArg Subtype.val h1)
   · exact Or.inr (congrArg Subtype.val h1)
@@ -128,7 +125,7 @@ theorem comp_data (h : Config G p w v L K) {s : TauCeti.SporadicName}
       (eX.toMonoidHom.comp (QuotientGroup.mk' (center (↥K ⧸ pPrimeCore 2 ↥K))))) :=
     ((subgroupOfEquivOfLe hle).trans ((hatOf K L).equivMapOfInjective _ eX.injective)).trans
       (MulEquiv.subgroupCongr hmap)
-  exact OddQuot.lieModel_of_equiv (CovHS.quotCenterEquiv e1) hL
+  exact LieModel.of_mulEquiv (CovHS.quotCenterEquiv e1) hL
 
 theorem harris81Lemma35IdentSporFact_holds :
     HarrisLit.Harris81Lemma35IdentSporFact := by
@@ -138,7 +135,7 @@ theorem harris81Lemma35IdentSporFact_holds :
   have hq := h.quasisimple_quot
   have hLq : CFSG.Assembly.IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K) :=
     (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hq
-  have hZ2 := N36.center_isPGroup (G := ↥K ⧸ pPrimeCore 2 ↥K)
+  have hZ2 := OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (Q := ↥K ⧸ pPrimeCore 2 ↥K)
     (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hα := tau_mul_self h
   have hLt := tilde_perfect h

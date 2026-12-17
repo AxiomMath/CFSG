@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.DWTrans
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -43,7 +45,7 @@ theorem mul_self_eq_one_of_forall_clSub {y : S.O}
       (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v + ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) := by
     rw [← h1]
     abel
-  rw [h2, ← add_sub_assoc, two_add_self, zero_sub, two_neg]
+  rw [h2, ← add_sub_assoc, two_add_self, zero_sub, neg_eq_self']
 
 omit [IsElementaryAbelian 2 A] hA in
 theorem apply_mem_clSub (hM : S.M ≤ normalizer (A : Set G)) {x : S.O} (hx : x ∈ S.Mbar)

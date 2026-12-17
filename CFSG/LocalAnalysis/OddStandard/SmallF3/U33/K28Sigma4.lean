@@ -55,24 +55,13 @@ private def eC : Subgroup Pm := QP.originalSubgroup ⊓ Subgroup.centralizer ({f
 
 private def eK : Subgroup Pm := Subgroup.closure {fy, fz}
 
-private theorem fz_sq : fz * fz = 1 := by
-  apply permTab_injective
-  simp only [permTab_mul, permTab_one]
-  decide +kernel
-
 private theorem flam_conj_fz : flam * fz * flam⁻¹ = fz := by
   apply permTab_injective
   simp only [permTab_mul, permTab_inv]
   decide +kernel
 
 private theorem fz_mul_fy_fz : fz * (fy * fz) = fy := by
-  rw [← mul_assoc, ← fy_fz_comm, mul_assoc, fz_sq, mul_one]
-
-private theorem fz_ne_one : fz ≠ 1 := by
-  intro h
-  have h1 : permTab fz = List.range 28 := by rw [h, permTab_one]
-  have h2 : permTab fz ≠ List.range 28 := by decide +kernel
-  exact h2 h1
+  rw [← mul_assoc, ← fy_fz_comm, mul_assoc, fz_mul_self, mul_one]
 
 private theorem conj_frho_eK : eK.map (MulAut.conj frho) = eK := by
   rw [eK, MonoidHom.map_closure]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueCen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,10 +22,6 @@ theorem t_mem_cen (hc : Config G L t) {a : G} (ha : a ∈ L) :
 
 abbrev CenT (hc : Config G L t) {a : G} (ha : a ∈ L) : Type :=
   ↥(centralizer ({tCen hc ha} : Set (CenG a)))
-
-theorem zpowers_comm_t {z : G} (hz : z ∈ zpowers t) : z * t = t * z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hz
-  exact (Commute.zpow_left (Commute.refl t) k).eq
 
 theorem mul_mem_cenG (hc : Config G L t) {a : G} (ha : a ∈ L) (m : CenL L ha)
     (z : ↥(zpowers t)) : ((m : L) : G) * (z : G) ∈ centralizer ({a} : Set G) := by

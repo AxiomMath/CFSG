@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreBasic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -34,11 +36,6 @@ theorem range_eq_bot_of_central_two {P B : Type*} [Group P] [Finite P] [Group B]
     rw [← Subgroup.index_ker, hH.symm.index_eq_card, hHbot, Subgroup.card_bot]
   exact Subgroup.eq_bot_of_card_eq _ h1
 
-theorem pow_eq_self_of_mul_self_eq_one {G : Type*} [Group G] {x : G} (hx : x * x = 1) {m : ℕ}
-    (hm : Odd m) : x ^ m = x := by
-  obtain ⟨j, rfl⟩ := hm
-  rw [pow_succ, pow_mul, pow_two, hx, one_pow, one_mul]
-
 theorem exists_odd_lift_commute {A B : Type*} [Group A] [Group B] (κ : A →* B)
     (hκ : Function.Surjective κ) (hker : κ.ker ≤ Subgroup.center A)
     (hcard : Nat.card κ.ker ∣ 2) {a : A} {b : B} (hb : b * κ a = κ a * b)
@@ -56,7 +53,7 @@ theorem exists_odd_lift_commute {A B : Type*} [Group A] [Group B] (κ : A →* B
   have hk : g ^ m ∈ κ.ker := by
     rw [MonoidHom.mem_ker, map_pow, hg, hbm]
   have hkk := hsq _ hk
-  have hkm : (g ^ m) ^ m = g ^ m := pow_eq_self_of_mul_self_eq_one hkk hodd
+  have hkm : (g ^ m) ^ m = g ^ m := pow_odd_of_mul_self_eq_one hkk hodd
   refine ⟨g * (g ^ m)⁻¹, ?_, ?_⟩
   · rw [map_mul, map_inv, MonoidHom.mem_ker.mp hk, inv_one, mul_one, hg]
   · set g₁ := g * (g ^ m)⁻¹ with hg₁
@@ -78,7 +75,7 @@ theorem exists_odd_lift_commute {A B : Type*} [Group A] [Group B] (κ : A →* B
     have hz1 : z = 1 := by
       have h := hpow
       rw [hconj, hcz.mul_pow, hg₁m, mul_one,
-        pow_eq_self_of_mul_self_eq_one (hsq z hzker) hodd] at h
+        pow_odd_of_mul_self_eq_one (hsq z hzker) hodd] at h
       exact h
     have h2 : a * g₁ * a⁻¹ = g₁ := mul_inv_eq_one.mp (hz1 : a * g₁ * a⁻¹ * g₁⁻¹ = 1)
     exact (mul_inv_eq_iff_eq_mul.mp h2).symm

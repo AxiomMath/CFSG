@@ -31,7 +31,7 @@ theorem N_le_normalizer (h : Sec3Ctx A Abar S₀ B) {s : G} (hsC : s ∈ central
     rw [h.abar0_eq]
     exact inf_le_right
   have hAb0s : conjSubgroup s (Section3.Abar0 A Abar) ≤ normalizer (A : Set G) := by
-    have h1 := (conjSubgroup_le_conj_iff s).2 hAb0
+    have h1 := (Tim78.EndHelp.conj_le_conj_iff s).2 hAb0
     rwa [conjSubgroup_map_normalizer, conjSubgroup_eq_of_mem_centralizer hsC] at h1
   unfold Section3.N
   exact sup_le (sup_le hA0 hAb0) hAb0s

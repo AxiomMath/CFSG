@@ -125,15 +125,15 @@ theorem sigma_frattini_fix (Q : Subgroup Γ) [Q.Normal] (hQ : Nat.Coprime 3 (Nat
     convert h2 using 1
     group
   obtain ⟨q₁, hq₁Q, hg₁⟩ : ∃ q₁ ∈ Q, ∀ x ∈ P, (q₁ * g) * x * (q₁ * g)⁻¹ ∈ P := ⟨_, hq₁, hg₁⟩
-  have hg₁nor : q₁ * g ∈ Nor P := L41.mem_nor_of_forall hg₁
+  have hg₁nor : q₁ * g ∈ Nor P := StandardType.GGFF.mem_nor_of_conj_mem hg₁
   have hτg₁ : ∀ x ∈ P, τ (q₁ * g) * x * (τ (q₁ * g))⁻¹ ∈ P := tau_mem_nor τ h3 hτP hg₁
-  have hτg₁nor : τ (q₁ * g) ∈ Nor P := L41.mem_nor_of_forall hτg₁
+  have hτg₁nor : τ (q₁ * g) ∈ Nor P := StandardType.GGFF.mem_nor_of_conj_mem hτg₁
   have hcop : Nat.Coprime 3 (Nat.card (Q ⊓ Nor P : Subgroup Γ)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hQ
   have hstab : ∀ y ∈ (Q ⊓ Nor P : Subgroup Γ), τ y ∈ (Q ⊓ Nor P : Subgroup Γ) := by
     intro y hy
     obtain ⟨hyQ, hyN⟩ := Subgroup.mem_inf.mp hy
-    refine Subgroup.mem_inf.mpr ⟨hτQ y hyQ, L41.mem_nor_of_forall ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨hτQ y hyQ, StandardType.GGFF.mem_nor_of_conj_mem ?_⟩
     exact tau_mem_nor τ h3 hτP fun x hx => (Subgroup.mem_set_normalizer_iff.mp hyN x).mp hx
   obtain ⟨q₀, hq₀, hfix⟩ := fix_lift_gen (Q ⊓ Nor P) hcop τ h3 hstab (q₁ * g) (by
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩

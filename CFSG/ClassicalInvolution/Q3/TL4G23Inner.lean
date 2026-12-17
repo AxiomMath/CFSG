@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Q3.Q3ExcToral
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLang
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalToral
 import CFSG.LieType.Chevalley.G2ThreeAutomorphismNormalForm
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -77,7 +78,7 @@ theorem autOddFreeInner_of_lieModel_g2_three {L : Type} [Group L] [Finite L] [Is
   have hO : ∀ x : L, orderOf x = 2 → CFSG.Assembly.Dichotomy.involutionOddCore x = ⊥ := by
     intro x hx
     have hx2 : e' x * e' x = 1 := by
-      rw [← map_mul, mul_self_eq_one_of_orderOf_eq_two' hx, map_one]
+      rw [← map_mul, mul_self_eq_one_of_orderOf_eq_two hx, map_one]
     rw [involutionOddCore_eq_oddCoreIn]
     exact oddCoreIn_centralizer_eq_bot_of_mulEquiv e' x
       (oddCoreIn_centralizer_adjoint_three (Or.inl rfl) hK3 hx2)

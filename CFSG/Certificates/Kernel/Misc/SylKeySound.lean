@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.SylKey
 public import CFSG.Certificates.Kernel.Spor.PK.Enc
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -87,15 +89,6 @@ theorem mnS_mem (σ : Equiv.Perm (Fin 12)) (t : Nat) :
     · refine ⟨t + 2, by omega, le_rfl, ?_⟩
       rw [mnS, hm]
 
-theorem bmin (m y : Nat) : Bool.rec (motive := fun _ => Nat) y m (Nat.ble m y) = min m y := by
-  by_cases hle : m ≤ y
-  · rw [Nat.ble_eq_true_of_le hle, min_eq_left hle]
-  · have h : Nat.ble m y = false := by
-      cases h' : Nat.ble m y
-      · rfl
-      · exact absurd (Nat.le_of_ble_eq_true h') hle
-    rw [h, min_eq_right (by omega)]
-
 theorem kgo_spec (σ : Equiv.Perm (Fin 12)) (k : Nat) :
     ∀ s t, kgo (cd σ) k s (mnS σ t) (cd (σ ^ (t + 1))) = true →
       mnS σ (t + s) = k ∧ σ ^ (t + s + 2) = 1
@@ -109,7 +102,7 @@ theorem kgo_spec (σ : Equiv.Perm (Fin 12)) (k : Nat) :
     change strictB (mulK (cd σ) (cd (σ ^ (t + 1)))) (fun y =>
       strictB (Bool.rec (motive := fun _ => Nat) y (mnS σ t) (Nat.ble (mnS σ t) y))
         fun m' => kgo (cd σ) k s m' y) = true at h
-    rw [strictB_eq, strictB_eq, bmin, mulK_cd, ← pow_succ'] at h
+    rw [strictB_eq, strictB_eq, nIf_ble, mulK_cd, ← pow_succ'] at h
     have := kgo_spec σ k s (t + 1) h
     rw [show t + 1 + s = t + (s + 1) by omega] at this
     exact this
@@ -265,35 +258,6 @@ theorem allE_spec {p NT NIT RT : Nat} [hp : Fact p.Prime] {Ns Rs : List (Equiv.P
       · obtain ⟨h1, h2, h3⟩ := hcs c hc
         exact ⟨h1, hlt.trans h2, h3⟩
 
-theorem mem_normalizer_zpowers {G : Type*} [Group G] [Finite G] {r x : G} {e : Nat}
-    (h : x * r = r ^ e * x) : x ∈ Subgroup.normalizer (Subgroup.zpowers r : Set G) := by
-  have hc : MulAut.conj x r = r ^ e := by
-    rw [MulAut.conj_apply, h, mul_inv_cancel_right]
-  have hle : (Subgroup.zpowers r).map (MulAut.conj x).toMonoidHom ≤ Subgroup.zpowers r := by
-    rw [MonoidHom.map_zpowers]
-    exact Subgroup.zpowers_le.2 (by
-      change MulAut.conj x r ∈ _
-      rw [hc]
-      exact Subgroup.npow_mem_zpowers r e)
-  have heq : (Subgroup.zpowers r).map (MulAut.conj x).toMonoidHom = Subgroup.zpowers r :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : MulAut.conj x y ∈ (Subgroup.zpowers r).map (MulAut.conj x).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hy
-    rw [heq, MulAut.conj_apply] at this
-    exact this
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨y', hy', hyy⟩ := Subgroup.mem_map.1 hy
-    change MulAut.conj x y' = x * y * x⁻¹ at hyy
-    rw [MulAut.conj_apply] at hyy
-    have : y' = y := by simpa using hyy
-    rwa [← this]
-
 theorem sylow_cover {K : Type*} [Group K] (H : Subgroup K) [Finite H] {p : ℕ}
     [hp : Fact p.Prime] (hH : ¬ p ^ 2 ∣ Nat.card H) {r : K} (hr : r ∈ H) (hro : orderOf r = p)
     {X : List K} (hXH : ∀ x ∈ X, x ∈ H) (hXn : ∀ x ∈ X, ∃ e : ℕ, x * r = r ^ e * x)
@@ -341,7 +305,7 @@ theorem sylow_cover {K : Type*} [Group K] (H : Subgroup K) [Finite H] {p : ℕ}
       obtain ⟨e, he⟩ := hXn x hx'
       refine Subgroup.mem_map.2 ⟨⟨x, hXH x hx'⟩, ?_, rfl⟩
       change _ ∈ Subgroup.normalizer (Subgroup.zpowers (⟨r, hr⟩ : H) : Set H)
-      apply mem_normalizer_zpowers (e := e)
+      apply mem_normalizer_zpowers_of_mul_eq (e := e)
       exact Subtype.ext (by simpa using he)
     have hfin : ((N.map H.subtype : Subgroup K) : Set K).Finite := by
       rw [Subgroup.coe_map]

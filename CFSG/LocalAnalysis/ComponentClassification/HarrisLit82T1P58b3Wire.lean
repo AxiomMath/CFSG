@@ -18,7 +18,7 @@ namespace P58b3
 theorem harris82Lemma58bThreeRow_of_not_admissible {τ : StatedLieTag} {n : ℕ}
     (h : ∀ f : ℕ, ¬ StatedLieAdmissible τ n 3 f) : Harris82Lemma58bThreeRow τ n := by
   intro G _ _ z₁ z₂ _ _ _ _ L₁ _ K _ _ _ _ _ _ _ _ _ _ _ f hm
-  exact (h f (P58b.admissible_of_lieModel hm)).elim
+  exact (h f (Blueprint.LieModel.admissible hm)).elim
 
 theorem harris82Lemma58bThreeRow_of_one (h51E4 : Harris82Lemma51E4) {τ : StatedLieTag} {n : ℕ}
     (h : Harris82Lemma58bThreeRowAt τ n 1) : Harris82Lemma58bThreeRow τ n :=

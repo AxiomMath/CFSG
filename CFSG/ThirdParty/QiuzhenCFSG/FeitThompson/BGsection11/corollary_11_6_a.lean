@@ -35,10 +35,10 @@ public theorem CFSG.corollary_11_6_a
   have hΩelem : IsElementaryAbelian p.val Ω := by
     let Ωsub : Subgroup Pamb := omega₁ (G := Pamb) (p := p.val)
     have hΩsub : IsElementaryAbelian p.val Ωsub :=
-      section11_omega1_isElementaryAbelian_of_commutative (H := Pamb) (p := p.val)
+      IsElementaryAbelian.omega₁_of_isMulCommutative (G := Pamb) (p := p.val)
     let : IsElementaryAbelian p.val Ωsub := hΩsub
     change IsElementaryAbelian p.val (Ωsub.map Pamb.subtype)
-    exact section11_isElementaryAbelian_map (G := Pamb) (p := p.val)
+    exact CFSG.section10_isElementaryAbelian_map_early (G := Pamb) (p := p.val)
       (A := Ωsub) Pamb.subtype
   have hA_le_Ω : A ≤ Ω := by
     intro a ha

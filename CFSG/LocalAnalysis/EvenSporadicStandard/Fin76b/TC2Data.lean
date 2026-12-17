@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCData
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,11 +36,6 @@ structure OuterEFacts (Y : Type*) [Group Y] (S : Subgroup (MulAut Y)) (t : Y)
 @[expose] def OuterEData (Y : Type*) [Group Y] : Prop :=
   ∀ S : Subgroup (MulAut Y), IsPGroup 2 S → ¬ 2 ∣ S.index →
     ∃ (t : Y) (E : Subgroup (MulAut Y)), OuterEFacts Y S t E
-
-theorem conj_aut_apply {Y : Type*} [Group Y] (c : MulAut Y) (t : Y) :
-    MulAut.conj (c t) = c * MulAut.conj t * c⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem OuterEFacts.map_iso {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (φ : MulAut X ≃* MulAut Y) (hφ : ∀ x : X, φ (MulAut.conj x) = MulAut.conj (e x))
@@ -234,7 +231,7 @@ theorem OuterEFacts.map_conj {Y : Type*} [Group Y] {S₀ S : Subgroup (MulAut Y)
   refine ⟨E₀.map (MulAut.conj c).toMonoidHom, ?_⟩
   rw [hSeq]
   exact h.map_iso (e := c) (MulAut.conj c)
-    (fun x => by rw [MulAut.conj_apply]; exact (conj_aut_apply c x).symm)
+    (fun x => by rw [MulAut.conj_apply]; exact (conj_apply_eq c x).symm)
 
 theorem OuterEData.of_sylow {Y : Type*} [Group Y] [Finite (MulAut Y)] {S₀ : Subgroup (MulAut Y)}
     {t : Y} {E₀ : Subgroup (MulAut Y)} (hS₀p : IsPGroup 2 S₀) (hS₀idx : ¬ 2 ∣ S₀.index)

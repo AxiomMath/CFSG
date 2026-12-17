@@ -66,16 +66,16 @@ open CFSG.Certificates.Kernel.Card7H2 in
 private theorem b0inv_codes : b0invC = true := by
   decide +kernel
 
-private theorem ord3Check_true_0 : ord3Check = true :=
+public theorem ord3Check_true_0 : ord3Check = true :=
   CFSG.Certificates.Kernel.Card7H2.ord3Check_of (eq_of_beq hl_codes) r3_codes ord3_codes
 
-private theorem centerCheck_true_1 : centerCheck = true :=
+public theorem centerCheck_true_1 : centerCheck = true :=
   CFSG.Certificates.Kernel.Card7H2.centerCheck_of (eq_of_beq hl_codes) center_codes
 
-private theorem ccL_T1_T1_2 : ccL T1 T1 = 576 :=
+public theorem ccL_T1_T1_2 : ccL T1 T1 = 576 :=
   CFSG.Certificates.Kernel.Card7H2.ccL_T1_of (eq_of_beq hl_codes) ccT1_codes
 
-private theorem B0invCheck_true_3 : B0invCheck = true :=
+public theorem B0invCheck_true_3 : B0invCheck = true :=
   CFSG.Certificates.Kernel.Card7H2.B0invCheck_of (eq_of_beq hl_codes) r2_codes b0inv_codes
 
 end CertificateChecks.Batch5081

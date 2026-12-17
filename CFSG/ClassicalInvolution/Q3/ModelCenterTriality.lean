@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.OddCentralizerFree
 public import CFSG.ClassicalInvolution.Q3.ModelCenterClassical
 public import CFSG.LieType.Steinberg.TwistedD4.Bruhat
 public import CFSG.LieType.Steinberg.TwistedD4.Perfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -92,7 +95,7 @@ theorem sq_eq_one_of_central_torus (hσ : ∀ c, σ (σ (σ c)) = c) {z : twiste
     fin_cases i
     · exact le_sup_left
     · exact le_sup_right
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute
     (fun a ha b hb => (hHat_commute σ ha hb).eq)).1 (hle hzT)
   obtain ⟨t, ht⟩ : ∃ t : fixedUnits σ, hLongHom σ t = (a : adjointGroup d4 K) :=
     Subgroup.mem_subgroupOf.mp ha

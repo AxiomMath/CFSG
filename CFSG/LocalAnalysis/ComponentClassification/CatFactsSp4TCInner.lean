@@ -60,7 +60,7 @@ theorem Lsub_le_E1_sup_E2 : Lsub K ≤ E1 K ⊔ E2 K := by
       blk_mul]
     simp
   rw [this]
-  exact mul_mem (mem_sup_left (mem_E1.mpr ⟨k, rfl⟩)) (mem_sup_right (mem_E2.mpr ⟨k, rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_left (mem_E1.mpr ⟨k, rfl⟩)) (Subgroup.mem_sup_right (mem_E2.mpr ⟨k, rfl⟩))
 
 theorem T2_mul_blk (g h : Matrix (Fin 2) (Fin 2) K) :
     kron 1 J₁ * blk g h = blk h g * kron 1 J₁ := by

@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.E64CC
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -19,20 +22,18 @@ theorem ap_eq (p x : Nat) : ap p x = pg 4 (mask 4) p x := rfl
 theorem rep_ap {P : Nat} {σ : Equiv.Perm (Fin 14)} (h : Rep P σ) (x : Fin 14) :
     ap P x = σ x := h x
 
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem allN14 {f : Nat → Bool} (h : allN 14 f = true) : ∀ x : Fin 14, f x = true :=
   fun x => PK.allN_iff.1 h x x.2
 
 theorem rep_eqK {P Q : Nat} {σ : Equiv.Perm (Fin 14)} (hP : Rep P σ) (h : eqK P Q = true) :
     Rep Q σ := fun x => by
-  have := beq_true (allN14 h x)
+  have := Nat.eq_of_beq_eq_true (allN14 h x)
   rw [← hP x]
   exact this.symm
 
 theorem rep_eqK' {P Q : Nat} {σ : Equiv.Perm (Fin 14)} (hQ : Rep Q σ) (h : eqK P Q = true) :
     Rep P σ := fun x => by
-  have := beq_true (allN14 h x)
+  have := Nat.eq_of_beq_eq_true (allN14 h x)
   rw [← hQ x]
   exact this
 
@@ -46,7 +47,7 @@ theorem eqK_of_rep {P Q : Nat} {σ : Equiv.Perm (Fin 14)} (hP : Rep P σ) (hQ : 
   exact Nat.beq_refl _
 
 theorem rep_idK {P : Nat} (h : idK P = true) : Rep P 1 := fun x => by
-  have := beq_true (allN14 h x)
+  have := Nat.eq_of_beq_eq_true (allN14 h x)
   rw [ap_eq] at this
   rw [this]
   rfl
@@ -60,7 +61,7 @@ theorem commK_iff {X G : Nat} {σ τ : Equiv.Perm (Fin 14)} (hX : Rep X σ) (hG 
   constructor
   · intro h
     refine Equiv.ext fun x => Fin.ext ?_
-    have := beq_true (allN14 h x)
+    have := Nat.eq_of_beq_eq_true (allN14 h x)
     rw [(key x).1, (key x).2] at this
     exact this
   · intro h
@@ -88,7 +89,7 @@ theorem exists_ne_pi {X : Nat} {σ : Equiv.Perm (Fin 14)} (hX : Rep X σ) (h : i
 
 theorem rep_eq3K {r p q : Nat} {σ τ : Equiv.Perm (Fin 14)} (hp : Rep p σ) (hq : Rep q τ)
     (h : eq3K r p q = true) : Rep r (σ * τ) := fun x => by
-  have := beq_true (allN14 h x)
+  have := Nat.eq_of_beq_eq_true (allN14 h x)
   rw [ap_eq] at this
   rw [this, rep_ap hq x, rep_ap hp]
   rfl
@@ -109,24 +110,17 @@ theorem bitK_eq (M i : Nat) : bitK M i = M.testBit i := by
   rw [h1]
   cases h : decide (M / 2 ^ i % 2 = 1)
   · rw [decide_eq_false_iff_not] at h
-    exact Bool.eq_false_iff.2 fun h2 => h (beq_true h2)
+    exact Bool.eq_false_iff.2 fun h2 => h (Nat.eq_of_beq_eq_true h2)
   · rw [decide_eq_true_eq] at h
     rw [h]
     rfl
-
-theorem testBit_lor' (x y i : Nat) : (Nat.lor x y).testBit i = (x.testBit i || y.testBit i) :=
-  Nat.testBit_or x y i
-
-theorem testBit_one_shiftLeft (a x : Nat) : (Nat.shiftLeft 1 a).testBit x = decide (a = x) := by
-  change (1 <<< a).testBit x = decide (a = x)
-  rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
 
 theorem testBit_orF {f : Nat → Nat} {i : Nat} :
     ∀ {n : Nat}, (orF f n).testBit i = true → ∃ j < n, f j = i
   | 0, h => by simp [orF] at h
   | n + 1, h => by
     change (Nat.lor (orF f n) (Nat.shiftLeft 1 (f n))).testBit i = true at h
-    rw [testBit_lor', Bool.or_eq_true, testBit_one_shiftLeft, decide_eq_true_eq] at h
+    rw [tb_lor, Bool.or_eq_true, testBit_one_shiftLeft, decide_eq_true_eq] at h
     rcases h with h | h
     · obtain ⟨j, hj, e⟩ := testBit_orF h
       exact ⟨j, by omega, e⟩
@@ -135,7 +129,7 @@ theorem testBit_orF {f : Nat → Nat} {i : Nat} :
 theorem testBit_mask3 (a b c x : Nat) :
     (mask3 a b c).testBit x = true ↔ x = a ∨ x = b ∨ x = c := by
   unfold mask3
-  rw [testBit_lor', testBit_lor', testBit_one_shiftLeft, testBit_one_shiftLeft,
+  rw [tb_lor, tb_lor, testBit_one_shiftLeft, testBit_one_shiftLeft,
     testBit_one_shiftLeft]
   simp only [Bool.or_eq_true, decide_eq_true_eq]
   constructor
@@ -219,7 +213,7 @@ theorem clK_spec {k : Nat} (h : clK D k = true) {i : Nat} (hi : (D (70 + k)).tes
     ∃ j < 32, fget (D (56 + k)) j 14 = i := by
   unfold clK at h
   simp only [PK.strictB_eq, Nat.add_eq] at h
-  rw [beq_true h] at hi
+  rw [Nat.eq_of_beq_eq_true h] at hi
   exact testBit_orF hi
 
 @[expose] def uSet (D : Nat → Nat) (st : Nat) : Set (Equiv.Perm (Fin 14)) :=
@@ -262,11 +256,11 @@ theorem witK_spec {st t wx wy : Nat} {τ : Equiv.Perm (Fin 14)} (ht : Rep t τ)
   refine ⟨x, hx, y, hy, ?_⟩
   have h1 := rep_mulK ht (rep_mulK hyr hxr)
   have h2 := rep_mulK hxr hyr
-  exact prep_eq h1 (rep_eqK h2 (by
+  exact Suz27216.suzPrep_eq h1 (rep_eqK h2 (by
     unfold eqK at h ⊢
     rw [PK.allN_iff] at h ⊢
     intro i hi
-    rw [beq_true (h i hi)]
+    rw [Nat.eq_of_beq_eq_true (h i hi)]
     exact Nat.beq_refl _))
 
 theorem resK_spec {r : Nat} (h : resK D T r = true) :
@@ -280,7 +274,7 @@ theorem resK_spec {r : Nat} (h : resK D T r = true) :
   · intro h0
     rwa [ite_eq_left (by rw [h0]; rfl)] at h
   · intro h0
-    rwa [ite_eq_right (fun e => h0 (beq_true e))] at h
+    rwa [ite_eq_right (fun e => h0 (Nat.eq_of_beq_eq_true e))] at h
 
 theorem tripK_spec {k₁ k₂ k₃ : Nat} (h : tripK D k₁ k₂ k₃ = true) {j : Nat} (hj : j < 32)
     (hc0 : fget (D (56 + k₁)) j 14 ≠ 0)
@@ -296,10 +290,10 @@ theorem tripK_spec {k₁ k₂ k₃ : Nat} (h : tripK D k₁ k₂ k₃ = true) {j
   rw [PK.bIf_eq, ite_eq_left (by
     rw [PK.bAnd_eq, PK.bAnd_eq, bitK_eq, bitK_eq, hc2, hc3, Bool.and_true, Bool.and_true,
       Bool.not_eq_true']
-    exact Bool.eq_false_iff.2 fun e => hc0 (beq_true e))] at this
+    exact Bool.eq_false_iff.2 fun e => hc0 (Nat.eq_of_beq_eq_true e))] at this
   simp only [PK.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at this
   obtain ⟨h0, hlt, he, hs2, hs⟩ := this
-  exact ⟨_, fun e => by rw [e] at h0; exact absurd h0 (by decide), hlt, beq_true he, hs2, hs⟩
+  exact ⟨_, fun e => by rw [e] at h0; exact absurd h0 (by decide), hlt, Nat.eq_of_beq_eq_true he, hs2, hs⟩
 
 end CFSG.KC.E64CCSound
 

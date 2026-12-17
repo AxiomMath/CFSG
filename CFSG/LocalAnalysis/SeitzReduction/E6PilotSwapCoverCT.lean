@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverDiag
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapMain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,16 +20,6 @@ local instance e6PilotSwapCoverCTNeZeroRank : NeZero Tag.E6.rank := ⟨by decide
 section Generic
 
 variable {G : Type*} [Group G] {t : G}
-
-theorem swap_map_conj_map_conj (htt : t * t = 1) (H : Subgroup G) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id H
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
-    _ = x := by rw [htt]; group
 
 theorem swap_iSup_le_centralizer {ι : Type*} {F : ι → Subgroup G}
     (hc : ∀ i j, (F j).map (MulAut.conj t).toMonoidHom ≤ centralizer (F i : Set G)) :
@@ -98,10 +90,10 @@ variable {K : Type} [Field K] {G : Type} [Group G] {L : Subgroup G}
   Kc := h.Kc.map (MulAut.conj t).toMonoidHom
   perfect := by rw [← map_commutator, h.perfect]
   le_centralizer := by
-    rw [swap_map_conj_map_conj htt]
+    rw [map_conj_map_conj_of_mul_self htt]
     exact le_centralizer_iff.1 h.le_centralizer
-  sup_eq := by rw [swap_map_conj_map_conj htt, sup_comm, h.sup_eq]
-  odd_card_inf := by rw [swap_map_conj_map_conj htt, inf_comm]; exact h.odd_card_inf
+  sup_eq := by rw [map_conj_map_conj_of_mul_self htt, sup_comm, h.sup_eq]
+  odd_card_inf := by rw [map_conj_map_conj_of_mul_self htt, inf_comm]; exact h.odd_card_inf
   normalizer_le := by
     intro s hs hso
     have hts : ∀ τ ∈ modelToG e (N.torus K), τ * t = t * τ := fun τ hτ =>
@@ -124,21 +116,21 @@ variable {K : Type} [Field K] {G : Type} [Group G] {L : Subgroup G}
       rw [MulAut.conj_apply, inv_inv] at h1
       rw [h1]
       exact hso
-    have h1 := conj_mem_normalizer_map_conj t (h.normalizer_le _ hs' hso')
+    have h1 := mag568_conj_mem_normalizer_map t (h.normalizer_le _ hs' hso')
     rwa [show t * (t⁻¹ * s * t) * t⁻¹ = s by group] at h1
-  ε := h.ε.comp (h.Kc.equivMapOfInjective _ (swapConj_injective t)).symm.toMonoidHom
+  ε := h.ε.comp (h.Kc.equivMapOfInjective _ (conj_hom_injective t)).symm.toMonoidHom
   surjective := h.surjective.comp (MulEquiv.surjective _)
   eq_one_iff := by
     intro x
-    obtain ⟨k, rfl⟩ := (h.Kc.equivMapOfInjective _ (swapConj_injective t)).surjective x
+    obtain ⟨k, rfl⟩ := (h.Kc.equivMapOfInjective _ (conj_hom_injective t)).surjective x
     simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
       MulEquiv.symm_apply_apply]
     rw [h.eq_one_iff, coe_equivMapOfInjective_apply]
     exact (Subgroup.mem_map_iff_mem (f := (MulAut.conj t).toMonoidHom)
-      (swapConj_injective t) (K := h.Kc.map (MulAut.conj t).toMonoidHom) (x := (k : G))).symm
+      (conj_hom_injective t) (K := h.Kc.map (MulAut.conj t).toMonoidHom) (x := (k : G))).symm
   diag := by
     intro x
-    obtain ⟨k, rfl⟩ := (h.Kc.equivMapOfInjective _ (swapConj_injective t)).surjective x
+    obtain ⟨k, rfl⟩ := (h.Kc.equivMapOfInjective _ (conj_hom_injective t)).surjective x
     simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
       MulEquiv.symm_apply_apply]
     rw [coe_equivMapOfInjective_apply, ← h.diag k]
@@ -170,7 +162,7 @@ theorem SwapFactorCover.piece_flip [Finite G] {N : E6Neighbour} (h : SwapFactorC
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← hτt, mul_inv_cancel_right]
   rw [SwapFactorCover.piece, SwapFactorCover.piece, CFSG.Quasithin.map_perfectCore,
-    Subgroup.map_inf_eq _ _ _ (swapConj_injective t), F4Pilot.map_centralizer_mulEquiv, hT,
+    Subgroup.map_inf_eq _ _ _ (conj_hom_injective t), map_centralizer_tri, hT,
     h.flip_Kc]
 
 end Flip
@@ -228,7 +220,7 @@ theorem exists_aligned_six {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (h
   rcases hX.piece_eq_or_eq_conj hY hf hK hq htL htt (j := 3) (by decide) (by decide) with h3 | h3
   · exact ⟨hY, h3⟩
   · refine ⟨hY.flip htL htt, ?_⟩
-    rw [hY.piece_flip htL htt, h3, swap_map_conj_map_conj htt]
+    rw [hY.piece_flip htL htt, h3, map_conj_map_conj_of_mul_self htt]
 
 theorem exists_swapFactor_of_swapFactorCover {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     (hq : 4 ≤ Nat.card K) (htL : t ∈ centralizer (L : Set G)) (htt : t * t = 1)
@@ -381,7 +373,7 @@ theorem exists_swapFactor_of_swapFactorCover {f : ℕ} (hf : 1 ≤ f) (hK : Nat.
     calc (hN.piece J.1).map (MulAut.conj t).toMonoidHom ≤
         (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom := map_mono hle
       _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
-        rw [Subgroup.map_sup, swap_map_conj_map_conj htt, sup_comm]
+        rw [Subgroup.map_sup, map_conj_map_conj_of_mul_self htt, sup_comm]
 
 end Assembly
 

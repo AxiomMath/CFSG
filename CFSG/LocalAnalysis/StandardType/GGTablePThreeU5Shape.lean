@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.YS05NonIso
 import CFSG.GH74.KGH
 import CFSG.RankThree.PartTwo.Sec21.Hering214KEig
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -37,44 +38,10 @@ private theorem isHermIsometry_of_mem_statedSU {K : Type} [Field K] [Finite K] [
   have hh := hiso.2 v w
   simpa only [CFSG.LinearGroups.stdHermForm_apply, hbar] using hh
 
-private theorem omega_cube {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
-    ω ^ 3 = 1 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-  rw [hω, mul_zero] at h
-  exact sub_eq_zero.mp h.symm
-
-private theorem cube_roots_eq {K : Type} [Field K] {ω y : K} (hω : ω ^ 2 + ω + 1 = 0)
-    (hy : y ^ 3 = 1) : y = 1 ∨ y = ω ∨ y = ω ^ 2 := by
-  have hω3 : ω ^ 3 = 1 := omega_cube hω
-  have hωsum : ω + ω ^ 2 = -1 := by linear_combination hω
-  have hfac : (y - 1) * (y ^ 2 + y + 1) = 0 := by
-    have h : y ^ 3 - 1 = (y - 1) * (y ^ 2 + y + 1) := by ring
-    rw [← h, hy, sub_self]
-  rcases mul_eq_zero.mp hfac with h | h
-  · left; linear_combination h
-  · right
-    have hfac2 : (y - ω) * (y - ω ^ 2) = 0 := by
-      have h2 : (y - ω) * (y - ω ^ 2) = y ^ 2 + y + 1 := by
-        have h3 : (y - ω) * (y - ω ^ 2) = y ^ 2 - y * (ω + ω ^ 2) + ω ^ 3 := by ring
-        rw [h3, hωsum, hω3]; ring
-      rw [h2]; exact h
-    rcases mul_eq_zero.mp hfac2 with h1 | h2
-    · left; linear_combination h1
-    · right; linear_combination h2
-
-private theorem omega_sq_ne_one {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
-    (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
-  intro h
-  have h3 : ω ^ 3 = 1 := omega_cube hω
-  apply hω1
-  have h4 : ω ^ 3 = ω * ω ^ 2 := by ring
-  rw [h4, h, mul_one] at h3
-  exact h3
-
 private theorem omega_ne_sq {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     (hω1 : ω ≠ 1) : ω ≠ ω ^ 2 := by
   intro h
-  apply omega_sq_ne_one hω hω1
+  apply k328dpso_mu_sq_ne_one hω hω1
   have h3 : ω ^ 3 = 1 := omega_cube hω
   have hh : ω ^ 2 = ω ^ 3 := by
     have := congrArg (fun t => t * ω) h
@@ -83,13 +50,9 @@ private theorem omega_ne_sq {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1
   rw [h3] at hh
   exact hh
 
-private theorem omega_sq_cube {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
-    (ω ^ 2) ^ 3 = 1 := by
-  rw [← pow_mul, mul_comm, pow_mul, omega_cube hω, one_pow]
-
 private theorem one_ne_omega_sq {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     (hω1 : ω ≠ 1) : (1 : K) ≠ ω ^ 2 :=
-  fun h => omega_sq_ne_one hω hω1 h.symm
+  fun h => k328dpso_mu_sq_ne_one hω hω1 h.symm
 
 private theorem no_second_block {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}
     (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1)
@@ -146,7 +109,7 @@ theorem uni5_shape
     exact dvd_mul_of_dvd_left hq3 (q - 1)
   obtain ⟨ω, hω, hω1⟩ := CFSG.RankThree.PartTwo.Sec21.Hering214.exists_primitive_cube_root h3K
   have hsum := (uni_cube_eigen hK hq3 hdherm hd3).2 ω hω
-  have hαmem : α = 1 ∨ α = ω ∨ α = ω ^ 2 := cube_roots_eq hω hα3
+  have hαmem : α = 1 ∨ α = ω ∨ α = ω ^ 2 := CFSG.cube_roots_eq hω hα3
   have hk_ne2 : Module.finrank K (cubeEigen d α) ≠ 2 := by
     intro hk2eq
     have hq4 : 4 ≤ q := by rcases hαQS with ⟨-, h⟩ | h <;> omega
@@ -159,7 +122,7 @@ theorem uni5_shape
       · exact no_second_block hK hq3 hdherm hd3 hδ huniq hα3 hJα (by rw [hk2eq])
           (omega_cube hω) hω1 h2 hq4
       · exact no_second_block hK hq3 hdherm hd3 hδ huniq hα3 hJα (by rw [hk2eq])
-          (omega_sq_cube hω) (one_ne_omega_sq hω hω1).symm h2 hq4
+          (L613C3.omega_sq_cube hω) (one_ne_omega_sq hω hω1).symm h2 hq4
     · rw [hαω] at hk2eq hα3 hJα
       have h2 : 2 ≤ Module.finrank K (cubeEigen d 1) ∨
           2 ≤ Module.finrank K (cubeEigen d (ω ^ 2)) := by
@@ -168,7 +131,7 @@ theorem uni5_shape
       · exact no_second_block hK hq3 hdherm hd3 hδ huniq hα3 hJα (by rw [hk2eq])
           (by norm_num) (fun h => hω1 h.symm) h2 hq4
       · exact no_second_block hK hq3 hdherm hd3 hδ huniq hα3 hJα (by rw [hk2eq])
-          (omega_sq_cube hω) (omega_ne_sq hω hω1).symm h2 hq4
+          (L613C3.omega_sq_cube hω) (omega_ne_sq hω hω1).symm h2 hq4
     · rw [hαω2] at hk2eq hα3 hJα
       have h2 : 2 ≤ Module.finrank K (cubeEigen d 1) ∨
           2 ≤ Module.finrank K (cubeEigen d ω) := by
@@ -233,7 +196,7 @@ theorem uni5_shape
       have hb : CFSG.Blueprint.LieModel
           (LargeEvenProj (LargeEvenSUGroup (Fin 3) F (p ^ k)))
           .PSU (Module.finrank K (cubeEigen d α)) 2 f :=
-        CFSG.GH74.lieModel_of_statedClassicalModel (by decide) hscmY2
+        GH74.Filter.lieModel_of_classical (by decide) hscmY2
       have hadmY' : CFSG.Open.StatedLieAdmissible .PSU 3 p k := by
         rw [CFSG.Open.StatedLieAdmissible]
         refine ⟨hp, hk1, by norm_num, ?_⟩
@@ -248,7 +211,7 @@ theorem uni5_shape
         exact ⟨MulEquiv.refl _⟩
       have hb' : CFSG.Blueprint.LieModel
           (LargeEvenProj (LargeEvenSUGroup (Fin 3) F (p ^ k))) .PSU 3 p k :=
-        CFSG.GH74.lieModel_of_statedClassicalModel (by decide) hscmY'
+        GH74.Filter.lieModel_of_classical (by decide) hscmY'
       have hp2 : p = 2 := by
         by_contra hpne
         exact CFSG.LocalAnalysis.GLTheoremA.YS05NonIso.char2_absurd hb hb' hpne
@@ -297,7 +260,7 @@ theorem uni5_shape
       · rw [hμω] at hμne ⊢
         exact hother_le ω (omega_cube hω) hμne
       · rw [hμω2] at hμne ⊢
-        exact hother_le (ω ^ 2) (omega_sq_cube hω) hμne
+        exact hother_le (ω ^ 2) (L613C3.omega_sq_cube hω) hμne
     rcases hαmem with hα1 | hαω | hαω2
     · rw [hα1] at hk3
       rcases hμmem with hμ1 | hμω | hμω2
@@ -305,7 +268,7 @@ theorem uni5_shape
         exact absurd rfl hμne
       · rw [hμω] at hle hμne ⊢
         have hle2 : Module.finrank K (cubeEigen d (ω ^ 2)) ≤ 1 :=
-          hother_le (ω ^ 2) (omega_sq_cube hω) (by rw [hα1]; exact (one_ne_omega_sq hω hω1).symm)
+          hother_le (ω ^ 2) (L613C3.omega_sq_cube hω) (by rw [hα1]; exact (one_ne_omega_sq hω hω1).symm)
         omega
       · rw [hμω2] at hle hμne ⊢
         have hle2 : Module.finrank K (cubeEigen d ω) ≤ 1 :=
@@ -315,7 +278,7 @@ theorem uni5_shape
       rcases hμmem with hμ1 | hμω | hμω2
       · rw [hμ1] at hle hμne ⊢
         have hle2 : Module.finrank K (cubeEigen d (ω ^ 2)) ≤ 1 :=
-          hother_le (ω ^ 2) (omega_sq_cube hω) (by rw [hαω]; exact (omega_ne_sq hω hω1).symm)
+          hother_le (ω ^ 2) (L613C3.omega_sq_cube hω) (by rw [hαω]; exact (omega_ne_sq hω hω1).symm)
         omega
       · rw [hμω] at hμne ⊢
         rw [hαω] at hμne
@@ -339,7 +302,7 @@ theorem uni5_shape
         exact absurd rfl hμne
   refine ⟨α, hα3, hk3, ?_, ?_⟩
   · intro β hβ3 hβne
-    exact hdim β (cube_roots_eq hω hβ3) hβne
+    exact hdim β (CFSG.cube_roots_eq hω hβ3) hβne
   · intro x hx
     exact (hJα x).mp hx
 

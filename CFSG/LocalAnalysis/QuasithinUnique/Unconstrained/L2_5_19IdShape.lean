@@ -102,7 +102,7 @@ theorem exists_shape (hI32 : LemmaI32) (h3 : Prop121Three) (h5 : Prop121Five)
     hf.t_sq hti.symm hX hXe hX4
   rcases hcase with ⟨J, hJ, hYJ, hvJ⟩ | ⟨J, hJ, hJne, hYJ, hcomm, hiso⟩
   · have hKJ : N.K ≤ J := hYJ ▸ hKY
-    have hJt : CFSG.conjugate J t = J := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hvJ
+    have hJt : CFSG.conjugate J t = J := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hvJ
     refine ⟨J, J, ⟨hJ, hYJ.symm, hKJ, hJ.1, fun hne => absurd hJt.symm hne, fun _ => ⟨rfl, ?_⟩⟩⟩
     exact commutator_zpowers_eq_of_not_comp hJ hvJ hKJ hX hi.not_comp
   · have hKJ : N.K ≤ J ⊔ CFSG.conjugate J t := hYJ ▸ hKY

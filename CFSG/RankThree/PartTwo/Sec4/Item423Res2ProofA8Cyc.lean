@@ -58,10 +58,10 @@ theorem c1_eight_ne : ∀ x : Fin 8, ¬ 3 ≤ x.val → c1 8 x ≠ x := by decid
 theorem c2_eight_ne : ∀ x : Fin 8, ¬ (x.val < 3 ∨ 6 ≤ x.val) → c2 8 x ≠ x := by decide
 
 theorem isThreeCycle_c1_eight : (c1 8).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 theorem isThreeCycle_c2_eight : (c2 8).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 theorem eq_bot_of_thetaLike_c1 {P : Subgroup (Perm (Fin 8))} (hP : ThetaLike (c1 8) P) :
     P = ⊥ := by
@@ -71,9 +71,9 @@ theorem eq_bot_of_thetaLike_c1 {P : Subgroup (Perm (Fin 8))} (hP : ThetaLike (c1
   have hfix : ∀ x, c1 8 x ≠ x → y x = x := fun x hx =>
     apply_eq_self_of_commute_isThreeCycle isThreeCycle_c1_eight (hP.comm y hy)
       (hP.coprime y hy) hx
-  have hsupp : (y.support : Set (Fin 8)) ⊆ Set.ofPred (fun x : Fin 8 => 3 ≤ x.val) := by
+  have hsupp : (y.supportFinset : Set (Fin 8)) ⊆ Set.ofPred (fun x : Fin 8 => 3 ≤ x.val) := by
     intro x hx
-    rw [Finset.mem_coe, mem_support] at hx
+    rw [Finset.mem_coe, mem_supportFinset_iff] at hx
     by_contra h
     exact hx (hfix x (c1_eight_ne x h))
   obtain ⟨τ, rfl⟩ := mem_range_ofSubtype_iff.mpr hsupp
@@ -93,10 +93,10 @@ theorem eq_bot_of_thetaLike_c2 {P : Subgroup (Perm (Fin 8))} (hP : ThetaLike (c2
   have hfix : ∀ x, c2 8 x ≠ x → y x = x := fun x hx =>
     apply_eq_self_of_commute_isThreeCycle isThreeCycle_c2_eight (hP.comm y hy)
       (hP.coprime y hy) hx
-  have hsupp : (y.support : Set (Fin 8)) ⊆
+  have hsupp : (y.supportFinset : Set (Fin 8)) ⊆
       Set.ofPred (fun x : Fin 8 => x.val < 3 ∨ 6 ≤ x.val) := by
     intro x hx
-    rw [Finset.mem_coe, mem_support] at hx
+    rw [Finset.mem_coe, mem_supportFinset_iff] at hx
     by_contra h
     exact hx (hfix x (c2_eight_ne x h))
   obtain ⟨τ, rfl⟩ := mem_range_ofSubtype_iff.mpr hsupp

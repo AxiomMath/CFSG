@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderA
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxBlocks
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxDel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -159,7 +161,7 @@ theorem even_SL2_maximal_subgroup_intersections
       (⨆ i, Subgroup.normalizer ((T ⊓ Lc i : Subgroup _) : Set _) ⊓ blockB H (Lc i)) ⊔ T := by
     apply le_antisymm
     · intro m hm
-      obtain ⟨j, hj, t, ht, rfl⟩ := mem_sup_mul (L := offenderJ H) (A := T)
+      obtain ⟨j, hj, t, ht, rfl⟩ := exists_mul_of_sup (N := offenderJ H) (H := T)
         (fun t ht => hJn (hT.1 ht)) (show m ∈ offenderJ H ⊔ T by
           rw [layer.H_eq_JT]
           exact hMH.le hm)
@@ -198,7 +200,7 @@ theorem even_SL2_maximal_subgroup_intersections
     obtain ⟨-, hψL, -⟩ := hmodel i
     obtain ⟨ω, hfix, huniq, hstab, halt, hidx⟩ := deleted_stabilizer_facts h5 (ψs i)
       (common.L_le_B i) (inf_le_right) (inf_le_inf_left T (common.L_le_B i)) hψL (hU i)
-      (fun q hq => mem_normalizer_inf (Subgroup.le_normalizer hq.1)
+      (fun q hq => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hq.1)
         (blockB_le_normalizer ctx i hq.2)) (hMB i)
     have hLM : (M ⊓ blockB H (Lc i)) ⊓ Lc i = M ⊓ Lc i := by
       rw [inf_assoc, inf_eq_right.2 (common.L_le_B i)]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWCoreDatum
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWCommutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -94,43 +96,6 @@ theorem exists_conj_in_JTw_of_involutions
     exact hh
   exact congrArg Subtype.val this
 
-theorem map_conj_commutator_centralizer {G : Type*} [Group G] (h w : G) :
-    (⁅Subgroup.centralizer ({w} : Set G), Subgroup.centralizer ({w} : Set G)⁆).map
-        (MulAut.conj h).toMonoidHom =
-      ⁅Subgroup.centralizer ({h * w * h⁻¹} : Set G),
-        Subgroup.centralizer ({h * w * h⁻¹} : Set G)⁆ := by
-  have hc : (Subgroup.centralizer ({w} : Set G)).map (MulAut.conj h).toMonoidHom =
-      Subgroup.centralizer ({h * w * h⁻¹} : Set G) := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      have hx' : x ∈ Subgroup.centralizer ({w} : Set G) := hx
-      rw [Subgroup.mem_centralizer_iff] at hx'
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst hz
-      have := hx' w rfl
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      calc h * w * h⁻¹ * (h * x * h⁻¹) = h * (w * x) * h⁻¹ := by group
-        _ = h * (x * w) * h⁻¹ := by rw [this]
-        _ = h * x * h⁻¹ * (h * w * h⁻¹) := by group
-    · intro hy
-      refine ⟨h⁻¹ * y * h, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-      show h⁻¹ * y * h ∈ Subgroup.centralizer ({w} : Set G)
-      rw [Subgroup.mem_centralizer_iff]
-      rw [Subgroup.mem_centralizer_iff] at hy
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      have := hy (h * w * h⁻¹) rfl
-      have h2 : w * (h⁻¹ * y * h) = (h⁻¹ * y * h) * w := by
-        calc w * (h⁻¹ * y * h) = h⁻¹ * ((h * w * h⁻¹) * y) * h := by group
-          _ = h⁻¹ * (y * (h * w * h⁻¹)) * h := by rw [this]
-          _ = (h⁻¹ * y * h) * w := by group
-      exact h2
-  rw [Subgroup.map_commutator, hc]
-
 theorem exists_g_for_placement
     {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3)
@@ -165,7 +130,7 @@ theorem exists_g_for_placement
   set τ := slLong σ.toRingHom hσ (-1) with hτ
   have hτJ : τ ∈ JTw σ.toRingHom := slLong_mem_JTw hσ _
   have hτ2 : τ * τ = 1 := by
-    rw [hτ, ← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [hτ, ← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : τ ≠ 1 := by
     intro h
     have h' : (-1 : SL(2, fixedField σ.toRingHom)) = 1 :=
@@ -178,7 +143,7 @@ theorem exists_g_for_placement
       apply h2K
       have := congrArg (fixedField σ.toRingHom).subtype h0
       rwa [map_ofNat, map_zero] at this
-    exact neg_one_ne_one_SL2_of_two_ne_zero h2F h'
+    exact neg_one_ne_one_sl2 h2F h'
   obtain ⟨g, hgJ, hg⟩ := exists_conj_in_JTw_of_involutions hℓ hℓ2 hf hK σ hσq hσ3 hwJ hτJ hww hτ2
     hw1 hτ1
   have hcomm := comm_centralizer_le_invCentGroup hσ hKm hC₀ hgF
@@ -187,7 +152,7 @@ theorem exists_g_for_placement
   have h1 : g * y * g⁻¹ ∈ (⁅Subgroup.centralizer ({w} : Set (twistedGroup σ.toRingHom)),
       Subgroup.centralizer ({w} : Set (twistedGroup σ.toRingHom))⁆).map
         (MulAut.conj g).toMonoidHom := ⟨y, hy, rfl⟩
-  rw [map_conj_commutator_centralizer, hg] at h1
+  rw [map_commutator_centralizer_conj, hg] at h1
   exact hcomm h1
 
 theorem phi6Placement_of_J_data

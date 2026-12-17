@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.UFrame2
 public import CFSG.LocalAnalysis.OddStandard.GH71.Unbalanced
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -76,7 +77,7 @@ theorem frame_u (h : Ctx71 G z S U u) (hgU : g ∈ normalizer (U : Set G)) (hgz 
       · refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => e.injective ?_
         rw [map_pow, map_one]
         exact Monoid.exponent_dvd_iff_forall_pow_eq_one.1 hU.exponent_dvd_p _
-    exact isElementaryAbelian_map'' hUsub _
+    exact RankThree.PartOne.Equivariance.isElementaryAbelian_map hUsub _
   · rw [IVK812.card_barIn_two hUu hU2]
     exact h.U_four.2
 

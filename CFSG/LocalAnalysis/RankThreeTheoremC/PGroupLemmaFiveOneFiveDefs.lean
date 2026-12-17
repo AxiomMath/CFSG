@@ -18,3 +18,17 @@ open CFSG.Open
       2 ≤ pRank p Y ∧ ((IsElemAbelian p Y ∧ Nat.card Y = p ^ 2) ∨ IsExtraspecialExpP p Y)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SevenFourTwo
+variable {X : Type} [Group X] [Finite X] {p : ℕ}
+
+omit [Finite X] in
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.IsExtraspecialExpP.exists_ne {D : Subgroup X} (hD : IsExtraspecialExpP p D) :
+    ∃ a b : D, a * b ≠ b * a := by
+  by_contra h
+  push Not at h
+  exact hD.1 ⟨⟨h⟩⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SevenFourTwo

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47fCenter
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3Heis
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -13,7 +15,7 @@ open Subgroup
 @[expose] def centerEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     ↥(Subgroup.center A) ≃* ↥(Subgroup.center B) :=
   (Subgroup.equivMapOfInjective (Subgroup.center A) e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3.map_center_mulEquiv e))
+    (MulEquiv.subgroupCongr (center_map_mulEquiv e))
 
 theorem center_transfer {A B : Type*} [Group A] [Group B] [Finite A] (e : A ≃* B) {p m : ℕ}
     (hcard : Nat.card ↥(Subgroup.center B) = m) (hexp : ∀ z ∈ Subgroup.center B, z ^ p = 1) :
@@ -41,7 +43,7 @@ theorem exists_mulEquiv_sylow_G2 {K : Type} [Group K] [Finite K] {p n : ℕ} (hp
       Nonempty (↥(P : Subgroup K) ≃* ↥(posUnipotent .G2 F)) := by
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ := hmodel
   have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP F p := charP_of_natCard_eq_pow hp hFcard
+  have hchar : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hFcard
   have hZ : Subgroup.center ↥(adjointGroup .G2 F) = ⊥ := center_adjointGroup_eq_bot
   let θ : K ≃* ↥(adjointGroup .G2 F) :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
@@ -76,7 +78,7 @@ theorem center_sylow_G2_three {K : Type} [Group K] [Finite K] {n : ℕ}
     IsElementaryAbelian 3 ↥(Subgroup.center ↥(P : Subgroup K)) ∧
       Nat.card ↥(Subgroup.center ↥(P : Subgroup K)) = (3 ^ n) ^ 2 := by
   obtain ⟨F, hFfield, hFfin, hF, ⟨e⟩⟩ := exists_mulEquiv_sylow_G2 Nat.prime_three hmodel P
-  have hchar : CharP F 3 := charP_of_natCard_eq_pow Nat.prime_three hF
+  have hchar : CharP F 3 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_three hF
   have h3 : (3 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 3
   have hcard := card_center (K := F) h3
   have hexp : ∀ z ∈ Subgroup.center ↥(posUnipotent .G2 F), z ^ 3 = 1 := fun z hz =>

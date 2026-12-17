@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFL2B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFHeP
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCentPGL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4L2Inv
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -28,7 +30,7 @@ theorem psl2_facts_of_perfect (hpp : IsOddPrimePower (Nat.card F))
   have hgg : g * g = 1 := by rw [hgdef, ← map_mul, hα2, map_one]
   have hg1 : g ≠ 1 := fun h => hr (by rw [h]; rfl)
   have hgo : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hgg) hg1
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hpp g hgo hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hpp g hgo hr
   have hσσ' : g.right * g.right = 1 := by
     have := congrArg SemidirectProduct.right hgg
     simpa using this
@@ -75,7 +77,7 @@ theorem psl2_facts_of_perfect (hpp : IsOddPrimePower (Nat.card F))
     have h1 : Nat.card K₀ ^ 2 = 5 ^ 2 := by rw [← hcard, h25]; norm_num
     exact Nat.pow_left_injective (by norm_num : 2 ≠ 0) h1
   have hodd₀ : IsOddPrimePower (Nat.card K₀) :=
-    isOddPrimePower_of_odd_card K₀ (by rw [hK₀5]; exact ⟨2, rfl⟩)
+    GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd K₀ (by rw [hK₀5]; exact ⟨2, rfl⟩)
   have hN'card : Nat.card N' = 60 := by
     rw [← Nat.card_congr (e₁.trans e₂).toEquiv, psl2_card_formula K₀ hodd₀, hK₀5]
     norm_num
@@ -107,7 +109,7 @@ theorem psl2_facts_of_perfect (hpp : IsOddPrimePower (Nat.card F))
       rw [hαc]
       exact FiveFL2.map_fixedSubgroup_mulAutConj c (psl2FieldAut F g.right)
     rw [← hfix, card_map_of_injective c.injective,
-      card_fieldCent_eq hK₀ h90 hσσ hcard hpp, BenderSuzuki.External.huppertXI13_card_pgl2,
+      card_fieldCent_eq hK₀ h90 hσσ hcard hpp, huppertXI13_card_pgl2,
       hK₀5]
     norm_num
 
@@ -123,7 +125,7 @@ theorem mbar_facts_psl2 (hpp : IsOddPrimePower (Nat.card F))
   set α := MulAut.congr e s with hαdef
   have hα2 : α * α = 1 := by rw [hαdef, ← map_mul, hs2, map_one]
   have hfixα : (fixedSubgroup s).map e.toMonoidHom = fixedSubgroup α :=
-    FiveFHe.map_fixedSubgroup_congr e s
+    Sporadic.ONOddCore.fixedSubgroup_map_congr e s
   set L' := L.map e.toMonoidHom with hL'def
   have hL' : L' ≤ fixedSubgroup α := by
     rw [← hfixα]
@@ -147,7 +149,7 @@ theorem mbar_facts_psl2 (hpp : IsOddPrimePower (Nat.card F))
   ·
     intro g hg
     rcases hcongr (MulAut.conj g) fun y hy => by rw [MulAut.conj_apply]; exact hg y hy with h | h
-    · exact FiveFL2.conj_injective_psl2 e (show MulAut.conj g = MulAut.conj 1 by rw [h, map_one])
+    · exact FooteLit.Aut5L2.conj_injective_l2 e (show MulAut.conj g = MulAut.conj 1 by rw [h, map_one])
     · exfalso
       apply hr
       change (autEquiv e s).right = 1

@@ -28,8 +28,8 @@ theorem exists_E1_config [Finite G] {V : Subgroup G} (hyp : AmalgamHypV G₀ G�
   have hb2 : 2 ≤ critDist G₀ G₁ G₂ V := by omega
   obtain ⟨⟨β, hβnb, hdβ⟩, -⟩ := exists_nbrs_of_geodesic hyp.gen hγ.geodesic hb2
   have hAel : IsElemAbelian 2 A :=
-    isElemAbelian_mono (isElemAbelian_Vv_γ₁ hyp hV (by omega)) hA₁
-  have hAp : IsPGroup 2 A := isPGroup_of_isElemAbelian hAel
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Vv_γ₁ hyp hV (by omega)) hA₁
+  have hAp : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hAstab : A ≤ stab β ⊓ stab γ :=
     hA₁.trans ((Vv_γ₁_le_pCoreOf_stab_inf hyp hV hβnb hdβ).trans (pCoreOf_le 2 _))
   have hvt : vtype γ = true := vtype_eq_true_of_odd hyp.gen (by rw [hγ.dist_eq]; exact ha₂)

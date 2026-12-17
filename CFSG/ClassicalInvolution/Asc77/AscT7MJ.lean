@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +45,7 @@ theorem LayerData.commutes_of_oddCore {L B : Subgroup X} [L.Normal] {a : X} {P :
     exact h1
   have h3 : ⁅⁅P, P⁆, N⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
   have h4 : ⁅P, N⁆ = ⊥ := eq_bot_iff.mpr ((Subgroup.commutator_mono h.perf le_rfl).trans h3.le)
-  exact (comm_of_commutator_eq_bot h4 hp hn).symm
+  exact (commute_of_commutator_eq_bot h4 hp hn).symm
 
 theorem alphaOf_klein_outer (L : Subgroup X) [L.Normal] {z y : X} (hz2 : z * z = 1)
     (hy2 : y * y = 1) (hzy : z * y = y * z) (hz1 : z ≠ 1) (hy1 : y ≠ 1) (hzy1 : z * y ≠ 1)
@@ -56,7 +58,7 @@ theorem alphaOf_klein_outer (L : Subgroup X) [L.Normal] {z y : X} (hz2 : z * z =
     alphaOf (Subgroup.closure ({z, y} : Set X)) = ⊥ := by
   classical
   set B : Subgroup X := Subgroup.closure ({z, y} : Set X) with hB
-  have hBmem := fun {b : X} (hb : b ∈ B) => klein_mem_closure hz2 hy2 hzy hb
+  have hBmem := fun {b : X} (hb : b ∈ B) => mem_closure_pair_of_comm hz2 hy2 hzy hb
   have hzB : z ∈ B := Subgroup.subset_closure (Set.mem_insert _ _)
   have hyB : y ∈ B := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have hzyB : z * y ∈ B := B.mul_mem hzB hyB

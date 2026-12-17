@@ -32,20 +32,6 @@ theorem not_isSolvable_sl2 (hK4 : ∃ s : Finset K, s.card = 4) :
     (fun g : SpecialLinearGroup (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
   simp at h01
 
-theorem upperTriangular_eq_flagStabilizer_full (n : ℕ) :
-    upperTriangular n K = flagStabilizer n K {i | 1 ≤ i ∧ i < n} := by
-  have h := (borel_overgroups (upperTriangular n K) le_rfl).1
-  have hc : borelOvergroupCuts (upperTriangular n K) = {i | 1 ≤ i ∧ i < n} := by
-    ext i
-    constructor
-    · rintro ⟨hi, hin, -⟩
-      exact ⟨hi, hin⟩
-    · rintro ⟨hi, hin⟩
-      exact ⟨hi, hin, by
-        rw [← reflElt_of_lt hi hin]
-        exact reflElt_not_mem_upperTriangular hi hin⟩
-  rwa [hc] at h
-
 theorem le_upperTriangular_of_cuts {n : ℕ} {A : Subgroup (SpecialLinearGroup (Fin n) K)}
     (hle : A ≤ flagStabilizer n K (borelOvergroupCuts A))
     (hcuts : ∀ i, 1 ≤ i → i < n → i ∈ borelOvergroupCuts A) : A ≤ upperTriangular n K := by
@@ -108,16 +94,6 @@ theorem sl3_le_upperTriangular_of_solvable [Finite K] (hK4 : ∃ s : Finset K, s
     (f := CFSG.QuasithinUnique.Vol2Native.A312L.blk3 j)
     (CFSG.QuasithinUnique.Vol2Native.A312L.blk3_surjective hK4 j))
 
-theorem not_three_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : 4 ^ m % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  have h : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h]
-  omega
-
 theorem orderOf_ne_three_of_mem_upperTriangular [Finite K] {n : ℕ}
     (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) (h3 : ¬ 3 ∣ Nat.card K - 1)
     {b : SpecialLinearGroup (Fin n) K} (hb : b ∈ upperTriangular n K) : orderOf b ≠ 3 := by
@@ -152,7 +128,7 @@ theorem orderOf_ne_three_of_mem_upperTriangular [Finite K] {n : ℕ}
 theorem isSylowTwoOf_unitriangular [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n) :
     IsSylowTwoOf (unitriangular n K) ⊤ := by
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := n) hn
-  exact hP ▸ isSylowTwoOf_top_of_sylow P
+  exact hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
 
 theorem sl_solvable_overgroup_le_normalizer [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
     (h : ∀ A : Subgroup (SpecialLinearGroup (Fin n) K), unitriangular n K ≤ A →
@@ -173,26 +149,13 @@ theorem sl_no_order_three [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
     solvable_overgroup_orderOf_ne_of_sylow (isSylowTwoOf_unitriangular hn)
       (fun _ hY hs _ hy => orderOf_ne_three_of_mem_upperTriangular hK h3 (h _ hY hs hy)) hŪ hUY hY
 
-theorem sl3_residualOvergroupsAt [Finite K] (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) :
-    ResidualOvergroupsAt (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K)
-      (fun j : Fin 2 => Q3 K j) := by
-  have hB := isSolvable_upperTriangular (n := 3) (K := K) hK
-  have h := residualOvergroupsAt_of_rank_two_data
-    (π := MonoidHom.id (SpecialLinearGroup (Fin 3) K)) Function.surjective_id
-    (V := unitriangular 3 K) (B := upperTriangular 3 K) (Q := Q3 K) (H := H3 K)
-    (by rw [MonoidHom.ker_id]; exact bot_le) (unitriangular_le_upperTriangular 3 K)
-    (fun j => by rw [Q3_eq]; exact upperTriangular_le_flagStabilizer _)
-    Q3_ne covBy_Q3 (fun A hVA hAt => contained_in_Q3 hVA hAt) hB commutator_Q3_le
-    (fun j A hVA hAQ hAns => H3_le_of_nonsolvable hB j hVA hAQ hAns)
-  simpa [Subgroup.map_id] using h
-
 theorem sl3_rankTwoData [Finite K] [CharP K 2] (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) :
     ∀ Ū : Subgroup (SpecialLinearGroup (Fin 3) K), IsSylowTwoOf Ū ⊤ →
       ∃ P : Fin 2 → Subgroup (SpecialLinearGroup (Fin 3) K), P 0 ≠ P 1 ∧
         (∀ A : Subgroup (SpecialLinearGroup (Fin 3) K), Ū ≤ A → (A ⋖ ⊤ ↔ ∃ j, A = P j)) ∧
         ∀ j, Subgroup.normalizer (Ū : Set (SpecialLinearGroup (Fin 3) K)) ≤ P j := by
   intro Ū hŪ
-  obtain ⟨φ, hφ, hres⟩ := (sl3_residualOvergroupsAt hK).exists_iso_of_isSylow (MulEquiv.refl _)
+  obtain ⟨φ, hφ, hres⟩ := (QA12.residualOvergroupsAt_sl3 hK).exists_iso_of_isSylow (MulEquiv.refl _)
     (isSylowTwoOf_unitriangular (by norm_num)) hŪ
   refine ⟨fun j => (Q3 K j).map φ.symm.toMonoidHom, hres.1, hres.2.2.1, fun j x hx => ?_⟩
   have h1 : (Subgroup.normalizer (Ū : Set (SpecialLinearGroup (Fin 3) K))).map φ.toMonoidHom =

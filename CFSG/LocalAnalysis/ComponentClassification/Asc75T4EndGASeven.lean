@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGQuot
 public import CFSG.Walter.PSL2Facts.Odd
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,41 +18,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.AschbacherTheorem5
 open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix
 open CFSG.GorensteinWalter
-
-theorem perm_fin_seven_orderOf_ne_fifteen (σ : Equiv.Perm (Fin 7)) : orderOf σ ≠ 15 := by
-  intro h
-  have hlcm := σ.lcm_cycleType
-  have hsum : σ.cycleType.sum ≤ 7 := by
-    rw [σ.sum_cycleType]
-    simpa using Finset.card_le_univ σ.support
-  have hmem : ∀ c ∈ σ.cycleType, c = 3 ∨ c = 5 := by
-    intro c hc
-    have h1 : c ∣ 15 := h ▸ σ.dvd_of_mem_cycleType hc
-    have h2 : c ≤ 7 := (Multiset.le_sum_of_mem hc).trans hsum
-    have h3 := σ.two_le_of_mem_cycleType hc
-    interval_cases c <;> simp_all
-  have h3 : 3 ∈ σ.cycleType := by
-    by_contra h3
-    have : σ.cycleType.lcm ∣ 5 := Multiset.lcm_dvd.mpr fun c hc => by
-      rcases hmem c hc with rfl | rfl
-      · exact absurd hc h3
-      · exact dvd_rfl
-    rw [hlcm, h] at this
-    norm_num at this
-  have h5 : 5 ∈ σ.cycleType := by
-    by_contra h5
-    have : σ.cycleType.lcm ∣ 3 := Multiset.lcm_dvd.mpr fun c hc => by
-      rcases hmem c hc with rfl | rfl
-      · exact dvd_rfl
-      · exact absurd hc h5
-    rw [hlcm, h] at this
-    norm_num at this
-  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem h3
-  rw [ht] at h5 hsum
-  rw [Multiset.sum_cons] at hsum
-  have h5' : 5 ∈ t := (Multiset.mem_cons.mp h5).resolve_left (by norm_num)
-  have := Multiset.le_sum_of_mem h5'
-  omega
 
 theorem aSeven_exists_three_commute {A : Type} [Group A]
     (e : A ≃* alternatingGroup (Fin 7)) {z : A} (hz : z ^ 2 = 1) (hz1 : z ≠ 1) :
@@ -69,15 +39,6 @@ theorem aSeven_exists_three_commute {A : Type} [Group A]
     calc g * a7a * g⁻¹ * (g * a7t * g⁻¹) = g * (a7a * a7t) * g⁻¹ := by group
       _ = g * (a7t * a7a) * g⁻¹ := by rw [hat]
       _ = g * a7t * g⁻¹ * (g * a7a * g⁻¹) := by group
-
-theorem card_dvd_factorial_index_of_isSimpleGroup {X : Type*} [Group X] [Finite X]
-    (hs : IsSimpleGroup X) {M : Subgroup X} (hM : M ≠ ⊤) : Nat.card X ∣ M.index.factorial := by
-  have hcore : M.normalCore = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal M.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ M.normalCore_le)) hM
-  have h := M.index_normalCore_dvd_factorial_index
-  rwa [hcore, Subgroup.index_bot] at h
 
 theorem aSeven_arith {q x i : ℕ} (hq3 : 3 < q) (hqo : Odd q) (hdvd : q * (q ^ 2 - 1) ∣ x)
     (hmul : i * x = 2520) (hfac : 2520 ∣ i.factorial) : q = 5 ∧ (x = 120 ∨ x = 360) := by
@@ -218,7 +179,7 @@ theorem false_of_aSeven
   set O := pPrimeCore 2 G with hO
   set π := QuotientGroup.mk' O with hπ
   set H := normalizer (Q : Set G) with hH
-  have hOodd : Odd (Nat.card O) := odd_card_pPrimeCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   have hGs : IsSimpleGroup (G ⧸ O) := e.isSimpleGroup
   have hcard : Nat.card (G ⧸ O) = 2520 := by
@@ -270,14 +231,14 @@ theorem false_of_aSeven
     have hzQ : z ∈ Q := twoPrimeLayerIn_le Q hzK
     have hz2 : z ^ 2 = 1 := hE2 z hzE
     have hzo : orderOf z = 2 := orderOf_eq_prime hz2 hz1
-    have hπz : π z ≠ 1 := fun h => hz1 (eq_one_of_pow_two_pow_eq_one hOodd
-      ((QuotientGroup.eq_one_iff z).mp h) (k := 1) (by simpa using hz2))
+    have hπz : π z ≠ 1 := fun h => hz1 (eq_one_of_mem_odd hOodd
+      ((QuotientGroup.eq_one_iff z).mp h) (a := 1) (by simpa using hz2))
     obtain ⟨yb, hy3, hyz⟩ := aSeven_exists_three_commute e (z := π z)
       (by rw [← map_pow, hz2, map_one]) hπz
     have hyC : yb ∈ centralizer ({π z} : Set (G ⧸ O)) := mem_centralizer_singleton_iff.mpr hyz
     rw [AschbacherToolkit.centralizer_quotient_odd O hOodd z hzo] at hyC
     obtain ⟨y, hyCz, rfl⟩ := hyC
-    have hyH : y ∈ H := centralizer_le_of_involution hE.main.tight hzQ hzo hyCz
+    have hyH : y ∈ H := StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two hE.main.tight hzQ hzo hyCz
     have hzH : z ∈ H := le_normalizer hzQ
     have hyz' : y * z = z * y := mem_centralizer_singleton_iff.mp hyCz
     have ha3 : Φ ⟨y, hyH⟩ ^ 3 = 1 := by
@@ -294,7 +255,7 @@ theorem false_of_aSeven
       omega
     have hzL : toBar Q ⟨z, hzH⟩ ∈ bar Q (twoPrimeLayerIn Q) := toBar_mem_bar Q hzK
     have hb : Φ ⟨z, hzH⟩ ∈ pGammaL2PSLRange M.F :=
-      (M.mem_sup_centralizer_iff _).mp (mem_sup_left hzL)
+      (M.mem_sup_centralizer_iff _).mp (Subgroup.mem_sup_left hzL)
     have hb2 : Φ ⟨z, hzH⟩ ^ 2 = 1 := by
       rw [← map_pow, show (⟨z, hzH⟩ : H) ^ 2 = 1 from Subtype.ext hz2, map_one]
     have hb1 : Φ ⟨z, hzH⟩ ≠ 1 := by
@@ -308,7 +269,7 @@ theorem false_of_aSeven
       have h4 : toBar Q ⟨z, hzH⟩ = toBar Q 1 := by
         rw [map_one]
         exact congrArg Subtype.val h3
-      have h5 := toBar_injOn_of_isPGroup (isPGroup_zpowers_of_pow_eq_one (k := 1)
+      have h5 := toBar_injOn_of_isPGroup (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1)
         (by simpa using hz2)) (mem_zpowers z) (one_mem _) h4
       exact hz1 (congrArg Subtype.val h5)
     have hab : Φ ⟨y, hyH⟩ * Φ ⟨z, hzH⟩ = Φ ⟨z, hzH⟩ * Φ ⟨y, hyH⟩ := by
@@ -343,7 +304,7 @@ theorem false_of_aSeven
     have hcomm := commute_of_conj_mem_zpowers hx'5' hy'3 hc
     have h15 : orderOf (x' * y') = 15 := by
       rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hx'5, hy'3]; norm_num), hx'5, hy'3]
-    apply perm_fin_seven_orderOf_ne_fifteen (e (x' * y'))
+    apply orderOf_ne_fifteen (e (x' * y'))
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, h15]
 
 end EndSetting

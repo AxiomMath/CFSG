@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoLeaves
 public import CFSG.LargeExtraspecial.AS62F431
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -37,18 +38,12 @@ theorem a6Config_card {X : Type} [Group X] [Finite X] {Y F : Subgroup X} (h : A6
   have hFdvd : Nat.card ↥F ∣ Nat.card ↥(pCore 2 ↥Y) := by
     rw [← hQ]
     exact Subgroup.card_dvd_of_le hFQ
-  obtain ⟨j, hj⟩ := (CFSG.LargeExtraspecial.AS62.isPGroup_pCoreOf 2 Y).exists_card_eq
+  obtain ⟨j, hj⟩ := (LocalAnalysis.GLTheoremA.TD4Le.isPGroup_pCoreOf 2 Y).exists_card_eq
   have hj' : Nat.card ↥(pCore 2 ↥Y) = 2 ^ j := hQ.symm.trans hj
   refine ⟨j, ?_, ?_⟩
   · rw [hY, hj', mul_comm]
   · rw [← hj']
     exact hFdvd
-
-theorem two_pow_le_of_dvd_two_pow_mul_odd {j a m : ℕ} (hm : Odd m) (h : 2 ^ j ∣ 2 ^ a * m) :
-    j ≤ a := by
-  have hcop : Nat.Coprime (2 ^ j) m := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hm)
-  have h3 : 2 ^ j ∣ 2 ^ a := hcop.dvd_of_dvd_mul_right h
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h3
 
 theorem a6Config_card_le_of_dvd {j a m : ℕ} (hm : Odd m) (h : 360 * 2 ^ j ∣ 2 ^ a * m) :
     j + 3 ≤ a := by
@@ -56,6 +51,6 @@ theorem a6Config_card_le_of_dvd {j a m : ℕ} (hm : Odd m) (h : 360 * 2 ^ j ∣ 
     have : 2 ^ (j + 3) = 8 * 2 ^ j := by ring
     rw [this]
     exact Nat.mul_dvd_mul_right (by norm_num : (8 : ℕ) ∣ 360) _
-  exact two_pow_le_of_dvd_two_pow_mul_odd hm (h8.trans h)
+  exact StandardType.ggAKFG_le_of_two_pow_dvd hm (h8.trans h)
 
 end CFSG.Quasithin.H13.K1262Two

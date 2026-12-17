@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.Sporadic.ThSchreier.NodeFullAutomorphism
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +21,7 @@ variable {G : Type*} [Group G] {H : Subgroup G} {a : ↥H} {M : Subgroup ↥H} {
 theorem yWitness_top_of_map_conj {E : Subgroup ↥H} (g : ↥H)
     (h : YWitness (⊤ : Subgroup ↥H) (E.map (MulAut.conj g).toMonoidHom)) :
     YWitness (⊤ : Subgroup ↥H) E := by
-  rwa [← map_conj_eq_of_normal (inferInstance : (⊤ : Subgroup ↥H).Normal) g,
+  rwa [← map_conj_of_normal (inferInstance : (⊤ : Subgroup ↥H).Normal) g,
     yWitness_map_iff (MulAut.conj g).toMonoidHom (MulAut.conj g).injective] at h
 
 theorem yWitness_of_mem_rep (ha1 : a ≠ 1) (hM : centralizer {a} = M)
@@ -110,24 +114,14 @@ theorem mul_pow_eq_pow_mul {b : ↥H} (h : a * b = b * a) (n : ℕ) : b * a ^ n 
 omit [Finite G] in
 theorem pow_val_add_of_mul_self (ha : a * a = 1) (s t : ZMod 2) :
     a ^ s.val * a ^ t.val = a ^ (s + t).val := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases s with rfl | rfl <;>
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases t with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · simp
   · simp
   · simp
   · have h11 : (1 + 1 : ZMod 2) = 0 := by decide
     rw [h11]
     simp [CFSG.Certificates.ExtraspecialNF.val_one_two, ha]
-
-omit [Finite G] in
-theorem coe_commutatorElement {K : Subgroup ↥H} (g h : ↥K) :
-    ((⁅g, h⁆ : ↥K) : ↥H) = ⁅(g : ↥H), (h : ↥H)⁆ := by
-  simp [commutatorElement_def]
-
-omit [Finite G] in
-theorem coe_commutatorElement' {K : Subgroup G} (g h : ↥K) :
-    ((⁅g, h⁆ : ↥K) : G) = ⁅(g : G), (h : G)⁆ := by
-  simp [commutatorElement_def]
 
 end Reps
 
@@ -156,13 +150,9 @@ theorem thAutModel :
   obtain ⟨g, hg⟩ := hα
   exact ⟨g, hg.symm⟩
 
-theorem nf_eq_zpow_mul (s : ZMod 2) (v : Fin 8 → ZMod 2) :
-    nf s v = z ^ s.val * nf 0 v := by
-  simp [nf]
-
 theorem zpow_mul_nf (s t : ZMod 2)
     (v : Fin 8 → ZMod 2) : z ^ s.val * nf t v = nf (s + t) v := by
-  rw [nf_eq_zpow_mul t, ← mul_assoc, pow_val_add_of_mul_self z_mul_self, ← nf_eq_zpow_mul]
+  rw [CFSG.Sporadic.ThSchreier.nf_eq_mul t, ← mul_assoc, pow_val_add_of_mul_self z_mul_self, ← CFSG.Sporadic.ThSchreier.nf_eq_mul]
 
 theorem conj_nf_x (s : ZMod 2)
     (v : Fin 8 → ZMod 2) : ∃ t, x * nf s v * x⁻¹ = nf t (Matrix.mulVec B1 v) := by
@@ -174,7 +164,7 @@ theorem conj_nf_x (s : ZMod 2)
   refine ⟨s + t, ?_⟩
   have hc : x * z ^ s.val = z ^ s.val * x := mul_pow_eq_pow_mul z_mul_x s.val
   calc x * nf s v * x⁻¹ = x * z ^ s.val * nf 0 v * x⁻¹ := by
-        rw [nf_eq_zpow_mul s v]; simp only [mul_assoc]
+        rw [CFSG.Sporadic.ThSchreier.nf_eq_mul s v]; simp only [mul_assoc]
     _ = z ^ s.val * (x * nf 0 v * x⁻¹) := by rw [hc]; group
     _ = nf (s + t) (Matrix.mulVec B1 v) := by rw [ht, zpow_mul_nf]
 
@@ -188,7 +178,7 @@ theorem conj_nf_y (s : ZMod 2)
   refine ⟨s + t, ?_⟩
   have hc : y * z ^ s.val = z ^ s.val * y := mul_pow_eq_pow_mul z_mul_y s.val
   calc y * nf s v * y⁻¹ = y * z ^ s.val * nf 0 v * y⁻¹ := by
-        rw [nf_eq_zpow_mul s v]; simp only [mul_assoc]
+        rw [CFSG.Sporadic.ThSchreier.nf_eq_mul s v]; simp only [mul_assoc]
     _ = z ^ s.val * (y * nf 0 v * y⁻¹) := by rw [hc]; group
     _ = nf (s + t) (Matrix.mulVec B2 v) := by rw [ht, zpow_mul_nf]
 

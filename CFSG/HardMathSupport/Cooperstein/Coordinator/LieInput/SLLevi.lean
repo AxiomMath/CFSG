@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SLCent
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -243,14 +244,6 @@ theorem exists_root_of_ne {x y : Fin (m + 1)} (hxy : x ≠ y) :
     rw [roots_eq]
     exact ⟨x, y, hxy, hstd⟩
 
-theorem mem_normalizer_of_conj_le' {G : Type*} [Group G] {S : Subgroup G} {x : G}
-    (h1 : ∀ h ∈ S, x * h * x⁻¹ ∈ S) (h2 : ∀ h ∈ S, x⁻¹ * h * x ∈ S) :
-    x ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hx => ?_⟩
-  simpa [mul_assoc] using h2 _ hx
-
 theorem torus_le_normalizer_range (S : Finset (Fin (m + 1))) :
     (⨆ k, torus m F k) ≤ Subgroup.normalizer ((coordHom (F := F) S).range : Set _) := by
   have hct := isCTGroupDatum m F
@@ -291,7 +284,7 @@ theorem torus_le_normalizer_range (S : Finset (Fin (m + 1))) :
       rw [this]
       exact inv_mem hx
   intro t ht
-  exact mem_normalizer_of_conj_le' (key t ht)
+  exact mem_normalizer_of_both (key t ht)
     (fun h hh => by simpa using key t⁻¹ (inv_mem ht) h hh)
 
 end Torus

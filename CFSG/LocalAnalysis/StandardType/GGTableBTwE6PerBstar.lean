@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 public import CFSG.LocalAnalysis.StandardType.GGRawAutRestTwE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem ggTwE6BstarInput_of_rank (hR : GGTwE6RankSixInput) (hD : GGTwE6BstarDvdI
   by_cases hdn : p ∣ n
   · exact hD K n p hn hK hp hpn hp3 hdn
   · exact TwE6Per.ggBstarBoundInnR_twE6_of_not_dvd hn hK hp
-      (TableBU.ne_two_of_dvd_two_pow_add_one hn hpn) hp3 hdn (hR K n p hn hK hp hpn hp3)
+      (ne_two_of_dvd_two_pow_add_one hn hpn) hp3 hdn (hR K n p hn hK hp hpn hp3)
 
 end Reduce
 

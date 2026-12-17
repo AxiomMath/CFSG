@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section126Basic
 public import CFSG.GH74.Uniqueness.Section126Bender
 public import CFSG.GH74.Uniqueness.Section12BenderSub
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -38,7 +40,7 @@ theorem lemma126_a (h : LData c n i) {u : X} (huM : u ∈ M) (hu2 : orderOf u = 
   rw [Subgroup.mem_centralizer_singleton_iff]
   by_contra hxu
   apply hns
-  have hu1 : u * u = 1 := sec126_involution_mul_self hu2
+  have hu1 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu1
   have hx1 : x * x = 1 := h.sec126_zHull_sq hx
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx1
@@ -89,7 +91,7 @@ theorem lemma126_b
   by_contra hFM
   apply hns
   have huM : u ∈ M := (Subgroup.mem_inf.mp huD).1
-  have hu1 : u * u = 1 := sec126_involution_mul_self hu2
+  have hu1 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   obtain ⟨hy₀Z, hy₀M⟩ := h.sec126_mem_Z_of_mem_zHull hy₀H hy₀1
   have hy₀2 : orderOf y₀ = 2 := S.invariant.1 y₀ hy₀Z
   have hy₀s : y₀ * y₀ = 1 := h.sec126_zHull_sq hy₀H

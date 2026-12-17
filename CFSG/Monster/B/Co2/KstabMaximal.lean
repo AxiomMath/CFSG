@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Co2.Simple
 public import CFSG.Monster.B.Co2.KstabMaximalCert
+import CFSG.Certificates.Kernel.CoPairOrbitOf
+import CFSG.Shared.Monster.VisCert.Basis
 
 public noncomputable section
 
@@ -221,19 +223,13 @@ theorem ncard_orbit_Sgrp_v0 :
       exact MulAction.mem_orbit_self _
   rw [this, Set.ncard_singleton]
 
-theorem genXY_zero (v : ℕ) : genXY 0 v = actLetters xWordN v := by
-  simp [genXY, actXY]
-
-theorem genXY_one (v : ℕ) : genXY 1 v = actLetters yWordN v := by
-  simp [genXY, actXY]
-
 theorem smul_dec_genXY_zero
     (v : ℕ) : (wordO xWordN)⁻¹ • dec v = dec (genXY 0 v) := by
-  rw [olqLeft_smul, inv_inv, genXY_zero, kOp_wordO_dec _ xWordN_lt]
+  rw [olqLeft_smul, inv_inv, KC.CoPair.genXY_zero_eq, kOp_wordO_dec _ xWordN_lt]
 
 theorem smul_dec_genXY_one
     (v : ℕ) : (wordO yWordN)⁻¹ • dec v = dec (genXY 1 v) := by
-  rw [olqLeft_smul, inv_inv, genXY_one, kOp_wordO_dec _ yWordN_lt]
+  rw [olqLeft_smul, inv_inv, KC.CoPair.genXY_one_eq, kOp_wordO_dec _ yWordN_lt]
 
 theorem exists_smul_dec_genXY
     {g : ℕ} (hg : g < 2) (v : ℕ) :
@@ -368,13 +364,13 @@ theorem ellCls_mem_shortSet (j : Fin 24) : ellCls j ∈ shortSet := by
   · rw [classOf_of_mem (ellVec_mem j)]
     rfl
 
-theorem dec_one_mem_shortSet : dec 1 ∈ shortSet := dec_one_shiftLeft 0 ▸ ellCls_mem_shortSet 0
+theorem dec_one_mem_shortSet : dec 1 ∈ shortSet := Schur.dec_one_shiftLeft 0 ▸ ellCls_mem_shortSet 0
 
 theorem dec_sixtyFour_mem_shortSet : dec 64 ∈ shortSet :=
-  dec_one_shiftLeft 6 ▸ ellCls_mem_shortSet 6
+  Schur.dec_one_shiftLeft 6 ▸ ellCls_mem_shortSet 6
 
 theorem dec_fourThousand_mem_shortSet : dec 4096 ∈ shortSet :=
-  dec_one_shiftLeft 12 ▸ ellCls_mem_shortSet 12
+  Schur.dec_one_shiftLeft 12 ▸ ellCls_mem_shortSet 12
 
 theorem subset_sum_condition : ∀ I : Finset (Fin 4), 0 ∈ I →
     (∑ i ∈ I, (![1, 47104, 46575, 4600] : Fin 4 → ℕ) i) ∣ 98280 →

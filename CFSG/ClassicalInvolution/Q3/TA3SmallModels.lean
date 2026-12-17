@@ -70,13 +70,6 @@ theorem l33_QA_closure : GH74.KGroups.L33.QA.originalSubgroup =
   ext g
   simp
 
-theorem u33_QA_closure : GH74.KGroups.U33.QA.originalSubgroup =
-    Subgroup.closure {GH74.KGroups.U33.pa, GH74.KGroups.U33.pb, GH74.KGroups.U33.sg0} := by
-  rw [GH74.KGroups.U33.QA, Sporadic.Schreier.certificate_originalSubgroup]
-  congr 1
-  ext g
-  simp
-
 
 theorem smallSimpleLeaf_of_models {G : Type} [Group G] {P A : Subgroup G}
     {Pr : ∀ (F : Type) [Group F], Prop}
@@ -86,14 +79,9 @@ theorem smallSimpleLeaf_of_models {G : Type} [Group G] {P A : Subgroup G}
   obtain ⟨M, rfl, rfl⟩ := hmodel _ hF
   exact smallSimpleLeaf_of_concrete M hPA hC Y hA hnab hG ⟨MulEquiv.refl _⟩ R S t hd hc hE2
 
-theorem SmallSimpleLeaf.of_split {P Q₃ Q : ∀ (F : Type) [Group F], Prop}
-    (hsplit : ∀ (F : Type) [Group F], P F → Q₃ F ∨ Q F) (h₃ : SmallSimpleLeaf Q₃)
-    (h : SmallSimpleLeaf Q) : SmallSimpleLeaf P :=
-  SmallSimpleLeaf.mono hsplit (SmallSimpleLeaf.of_or h₃ h)
-
 theorem SmallSimpleLeaf.l3_of_split (h₃ : SmallSimpleLeaf fun F _ => LieModel F .PSL 3 3 1)
     (h : SmallSimpleLeaf SmallL3Ne3) : SmallSimpleLeaf SmallL3 := by
-  refine SmallSimpleLeaf.of_split (fun F _ hF => ?_) h₃ h
+  refine smallSimpleLeaf_of_split (fun F _ hF => ?_) h₃ h
   obtain ⟨p, f, hp, hp2, hf, hm⟩ := hF
   by_cases h3 : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three h3
@@ -102,7 +90,7 @@ theorem SmallSimpleLeaf.l3_of_split (h₃ : SmallSimpleLeaf fun F _ => LieModel 
 
 theorem SmallSimpleLeaf.u3_of_split (h₃ : SmallSimpleLeaf fun F _ => LieModel F .PSU 3 3 1)
     (h : SmallSimpleLeaf SmallU3Ne3) : SmallSimpleLeaf SmallU3 := by
-  refine SmallSimpleLeaf.of_split (fun F _ hF => ?_) h₃ h
+  refine smallSimpleLeaf_of_split (fun F _ hF => ?_) h₃ h
   obtain ⟨p, f, hp, hp2, hf, hm⟩ := hF
   by_cases h3 : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three h3
@@ -111,7 +99,7 @@ theorem SmallSimpleLeaf.u3_of_split (h₃ : SmallSimpleLeaf fun F _ => LieModel 
 
 theorem SmallSimpleLeaf.psp4_of_split (h₃ : SmallSimpleLeaf fun F _ => LieModel F .PSp 2 3 1)
     (h : SmallSimpleLeaf SmallPSp4Ne3) : SmallSimpleLeaf SmallPSp4 := by
-  refine SmallSimpleLeaf.of_split (fun F _ hF => ?_) h₃ h
+  refine smallSimpleLeaf_of_split (fun F _ hF => ?_) h₃ h
   obtain ⟨p, f, hp, hp2, hf, hm⟩ := hF
   by_cases h3 : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three h3
@@ -143,7 +131,7 @@ theorem smallSimpleLeaf_u33
   refine smallSimpleLeaf_of_models (fun _ _ h => ?_) ?_ hC
   · obtain ⟨e⟩ := GH74.KGroups.U33.equiv_of_lieModel h
     exact GH74.KGroups.U33.autModel e
-  · rw [GH74.KGroups.U33.QP_closure, u33_QA_closure]
+  · rw [GH74.KGroups.U33.QP_closure, CFSG.GH74.KGroups.U33.QA_closure]
     exact Subgroup.closure_mono fun x hx => by
       rcases hx with rfl | rfl
       · exact Or.inl rfl

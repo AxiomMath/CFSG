@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec41iii
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatReindex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,131 +29,6 @@ theorem isSubnormal_le_center_or_eq_top {X : Type*} [Group X] [Finite X]
     · rcases normal_le_center_or_eq_top hX (subnormal_normal_of_top hN) with h | h
       · exact Or.inl h
       · exact Or.inr h
-
-private theorem subnormal_central_one {G : Type*} [Group G] [IsSimpleGroup G]
-    (hG : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : ∀ g : G, z * g = g * z) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · have hzc : z ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g => (hz g).symm
-    rw [h, Subgroup.mem_bot] at hzc
-    exact hzc
-  · obtain ⟨a, b, hab⟩ := hG
-    have ha : a ∈ Subgroup.center G := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
-private theorem subnormal_exists_not_comm {G : Type*} [Group G] [IsSimpleGroup G]
-    (hG : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : z ≠ 1) : ∃ g : G, z * g ≠ g * z := by
-  by_contra hcon
-  push Not at hcon
-  exact hz (subnormal_central_one hG hcon)
-
-private theorem subnormal_comm_ne_one {G : Type*} [Group G] {x g : G} (h : x * g ≠ g * x) :
-    g * x * g⁻¹ * x⁻¹ ≠ 1 := by
-  intro h1
-  apply h
-  exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
-
-private theorem subnormal_mem_fst_comm {A B : Type*} [Group A] [Group B]
-    (N : Subgroup (A × B)) [hN : N.Normal] {a : A} {b : B} (h : ((a, b) : A × B) ∈ N)
-    (g : A) :
-    ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) ∈ N := by
-  have h1 : ((g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ : A × B) ∈ N :=
-    hN.conj_mem _ h _
-  have h2 := N.mul_mem h1 (N.inv_mem h)
-  have heq : ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) =
-      (g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ * (a, b)⁻¹ := by
-    ext <;> simp
-  rw [heq]
-  exact h2
-
-private theorem subnormal_mem_snd_comm {A B : Type*} [Group A] [Group B]
-    (N : Subgroup (A × B)) [hN : N.Normal] {a : A} {b : B} (h : ((a, b) : A × B) ∈ N)
-    (g : B) :
-    ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) ∈ N := by
-  have h1 : (((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ : A × B) ∈ N :=
-    hN.conj_mem _ h _
-  have h2 := N.mul_mem h1 (N.inv_mem h)
-  have heq : ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) =
-      ((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ * (a, b)⁻¹ := by
-    ext <;> simp
-  rw [heq]
-  exact h2
-
-private theorem subnormal_le_fst {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
-    (N : Subgroup (A × B)) [N.Normal] {c : A} (hc : c ≠ 1)
-    (hmem : ((c, (1 : B)) : A × B) ∈ N) :
-    (⊤ : Subgroup A).prod (⊥ : Subgroup B) ≤ N := by
-  have hK : N.comap (MonoidHom.inl A B) = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.comap (MonoidHom.inl A B)) with h | h
-    · exfalso
-      have hcK : c ∈ N.comap (MonoidHom.inl A B) := hmem
-      rw [h, Subgroup.mem_bot] at hcK
-      exact hc hcK
-    · exact h
-  intro p hp
-  rw [Subgroup.mem_prod] at hp
-  obtain ⟨_, hp2⟩ := hp
-  have hp2' : p.2 = 1 := Subgroup.mem_bot.mp hp2
-  have hpK : p.1 ∈ N.comap (MonoidHom.inl A B) := by
-    rw [hK]
-    exact Subgroup.mem_top _
-  have hp' : ((p.1, (1 : B)) : A × B) ∈ N := hpK
-  have hpe : p = (p.1, (1 : B)) := Prod.ext rfl hp2'
-  rw [hpe]
-  exact hp'
-
-private theorem subnormal_le_snd {A B : Type*} [Group A] [Group B] [IsSimpleGroup B]
-    (N : Subgroup (A × B)) [N.Normal] {c : B} (hc : c ≠ 1)
-    (hmem : (((1 : A), c) : A × B) ∈ N) :
-    (⊥ : Subgroup A).prod (⊤ : Subgroup B) ≤ N := by
-  have hK : N.comap (MonoidHom.inr A B) = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.comap (MonoidHom.inr A B)) with h | h
-    · exfalso
-      have hcK : c ∈ N.comap (MonoidHom.inr A B) := hmem
-      rw [h, Subgroup.mem_bot] at hcK
-      exact hc hcK
-    · exact h
-  intro p hp
-  rw [Subgroup.mem_prod] at hp
-  obtain ⟨hp1, _⟩ := hp
-  have hp1' : p.1 = 1 := Subgroup.mem_bot.mp hp1
-  have hpK : p.2 ∈ N.comap (MonoidHom.inr A B) := by
-    rw [hK]
-    exact Subgroup.mem_top _
-  have hp' : (((1 : A), p.2) : A × B) ∈ N := hpK
-  have hpe : p = ((1 : A), p.2) := Prod.ext hp1' rfl
-  rw [hpe]
-  exact hp'
-
-private theorem subnormal_top_bot_mem {A B : Type*} [Group A] [Group B] (a : A) :
-    ((a, (1 : B)) : A × B) ∈ (⊤ : Subgroup A).prod (⊥ : Subgroup B) :=
-  Subgroup.mem_prod.mpr ⟨Subgroup.mem_top a, Subgroup.mem_bot.mpr rfl⟩
-
-private theorem subnormal_bot_top_mem {A B : Type*} [Group A] [Group B] (b : B) :
-    (((1 : A), b) : A × B) ∈ (⊥ : Subgroup A).prod (⊤ : Subgroup B) :=
-  Subgroup.mem_prod.mpr ⟨Subgroup.mem_bot.mpr rfl, Subgroup.mem_top b⟩
-
-private theorem subnormal_le_or {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
-    [IsSimpleGroup B] (hA : ∃ a b : A, a * b ≠ b * a) (hB : ∃ a b : B, a * b ≠ b * a)
-    (N : Subgroup (A × B)) [N.Normal] (h : N ≠ ⊥) :
-    (⊤ : Subgroup A).prod (⊥ : Subgroup B) ≤ N ∨
-      (⊥ : Subgroup A).prod (⊤ : Subgroup B) ≤ N := by
-  obtain ⟨⟨a, b⟩, hx, hne⟩ : ∃ x ∈ N, x ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    exact h ((Subgroup.eq_bot_iff_forall N).mpr hcon)
-  by_cases ha : a = 1
-  · right
-    subst ha
-    have hb : b ≠ 1 := by
-      rintro rfl
-      exact hne rfl
-    obtain ⟨g, hg⟩ := subnormal_exists_not_comm hB hb
-    exact subnormal_le_snd N (subnormal_comm_ne_one hg) (subnormal_mem_snd_comm N hx g)
-  · left
-    obtain ⟨g, hg⟩ := subnormal_exists_not_comm hA ha
-    exact subnormal_le_fst N (subnormal_comm_ne_one hg) (subnormal_mem_fst_comm N hx g)
 
 private theorem subnormal_fst {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
     {H : Subgroup (A × B)} (hH : H ≤ (⊤ : Subgroup A).prod (⊥ : Subgroup B))
@@ -290,7 +168,7 @@ private theorem subnormal_normal_prod_cases {A B : Type*} [Group A] [Group B] [I
     rw [Subgroup.mem_prod]
     exact ⟨Subgroup.mem_bot.mpr ha, Subgroup.mem_top _⟩
   · exfalso
-    rcases subnormal_le_or hA hB N h0 with h | h
+    rcases stroth80_le_or hA hB N h0 with h | h
     · exact h1 h
     · exact h2 h
 
@@ -424,7 +302,7 @@ theorem card_sylow_statedSL_two (K : Type) [Field K] [Finite K] [CharP K 2]
     rw [CFSG.Open.StatedAPI.card_statedSL_two]
     exact Nat.mul_ne_zero hq0 hne)
   rw [Sylow.card_eq_multiplicity, CFSG.Open.StatedAPI.card_statedSL_two,
-    Nat.factorization_mul hq0 hne, Finsupp.add_apply,
+    Nat.factorization_mul hq0 hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hq,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
 
@@ -462,13 +340,13 @@ theorem IsClassicalOver.shape (hCQ : ClassicalQuasisimpleStatement) (hq : 4 ≤ 
     CFSG.IsQuasisimple G ∨ Nonempty (G ≃* ↥(StatedSL 2 K) × ↥(StatedSL 2 K)) := by
   obtain ⟨hSL, hSp, hOP, hOM, ⟨eΩ⟩⟩ := hCQ K hq
   rcases hG with ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨m, b, c, hm, hirr, ⟨e⟩⟩
-  · exact Or.inl (isQuasisimple_of_mulEquiv' e.symm (hSL m hm))
-  · exact Or.inl (isQuasisimple_of_mulEquiv' e.symm (hSp m hm))
+  · exact Or.inl (LocalCores.isQuasisimple_of_mulEquiv e.symm (hSL m hm))
+  · exact Or.inl (LocalCores.isQuasisimple_of_mulEquiv e.symm (hSp m hm))
   · rcases Nat.lt_or_ge m 3 with h3 | h3
     · obtain rfl : m = 2 := by omega
       exact Or.inr ⟨e.trans eΩ⟩
-    · exact Or.inl (isQuasisimple_of_mulEquiv' e.symm (hOP m h3))
-  · exact Or.inl (isQuasisimple_of_mulEquiv' e.symm (hOM m b c hm hirr))
+    · exact Or.inl (LocalCores.isQuasisimple_of_mulEquiv e.symm (hOP m h3))
+  · exact Or.inl (LocalCores.isQuasisimple_of_mulEquiv e.symm (hOM m b c hm hirr))
 
 theorem IsClassicalOver.cases (hCQ : ClassicalQuasisimpleStatement)
     (hO4 : ClassicalOrderFourStatement) (hq : 4 ≤ Nat.card K) (hG : IsClassicalOver K G)
@@ -658,7 +536,7 @@ theorem not_sl2_of_normal_of_unique (hq2 : ∃ k : ℕ, q = 2 ^ k)
     exact not_isSolvable_of_isQuasisimple (hSL2 K hK) (_root_.Group.isSolvable_of_comm fun a b => h a b)
   constructor
   · rintro ⟨K, hF, hFin, hK, ⟨e⟩⟩
-    have hq : CFSG.IsQuasisimple ↥X := isQuasisimple_of_mulEquiv' e.symm (hSL2 K hK)
+    have hq : CFSG.IsQuasisimple ↥X := LocalCores.isQuasisimple_of_mulEquiv e.symm (hSL2 K hK)
     have hC : IsComponent X := ⟨hq, hXn.isSubnormal⟩
     have hXe : X = Y := hYu X hC ⟨K, hF, hFin, hK, ⟨e⟩⟩
     apply hY
@@ -729,7 +607,7 @@ theorem not_sl2_of_normal_of_unique (hq2 : ∃ k : ℕ, q = 2 ^ k)
     have hAn : (A.subgroupOf X).Normal := by rw [hAF]; exact hF₁n
     let eA : ↥F₁ ≃* ↥A := Subgroup.equivMapOfInjective F₁ X.subtype X.subtype_injective
     have hqA : CFSG.IsQuasisimple ↥A :=
-      isQuasisimple_of_mulEquiv' (eA.symm.trans s₁).symm (hSL2 K hK)
+      LocalCores.isQuasisimple_of_mulEquiv (eA.symm.trans s₁).symm (hSL2 K hK)
     have hCA : IsComponent A :=
       ⟨hqA, Subgroup.IsSubnormal.trans hAX hAn.isSubnormal hXn.isSubnormal⟩
     have hAY : A = Y := hYu A hCA ⟨K, hF, hFin, hK, ⟨eA.symm.trans s₁⟩⟩
@@ -926,15 +804,6 @@ theorem exists_ne_one_inf_of_card {Γ : Type*} [Group Γ] [Finite Γ] {Λ N D A 
   have hA' : Nat.card D * Nat.card A ≤ Nat.card D * 2 := Nat.mul_le_mul (le_refl _) hA2
   have hDle : Nat.card D ≤ Nat.card N := Subgroup.card_le_of_le hDN
   omega
-
-theorem card_le_card_sylow {H : Type*} [Group H] [Finite H] {T : Subgroup H}
-    (hT : IsPGroup 2 ↥T) (P : Sylow 2 H) : Nat.card T ≤ Nat.card P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hT.exists_le_sylow
-  have h1 : Nat.card T ≤ Nat.card Q := Subgroup.card_le_of_le hQ
-  have h2 : Nat.card Q = Nat.card P := by
-    rw [Sylow.card_eq_multiplicity Q, Sylow.card_eq_multiplicity P]
-  exact h1.trans h2.le
 
 theorem card_sylow_eq_of_mulEquiv {H H' : Type*} [Group H] [Group H'] [Finite H] [Finite H']
     (e : H ≃* H') (P : Sylow 2 H) (P' : Sylow 2 H') : Nat.card P = Nat.card P' := by

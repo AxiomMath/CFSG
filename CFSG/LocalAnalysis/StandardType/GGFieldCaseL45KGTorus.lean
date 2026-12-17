@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGLabel
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseIOneRankXAbs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseIOneTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,8 +40,8 @@ theorem GGL45Config.kg_package
       (fun lab hl => largeEvenLabelAll_and
         (by
           by_cases hKG : GGL45KGLabel p lab
-          · exact ggL45_labelAll_mono (hK.1 p hp hp2 lab hl hKG) fun _ _ _ _ h _ => h
-          · exact ggL45_labelAll_mono (largeEvenLabelAll_true lab) fun _ _ _ _ _ h => absurd h hKG)
+          · exact ta4_labelAll_mono (hK.1 p hp hp2 lab hl hKG) fun _ _ _ _ h _ => h
+          · exact ta4_labelAll_mono (largeEvenLabelAll_true lab) fun _ _ _ _ _ h => absurd h hKG)
         (hK.2 p hp hp2 lab hl))
       (hcfg.kg_markingAll hgr hnone) hraw hisoI hcfg
   obtain ⟨-, hinv, hinn, -⟩ := hRIF hs hna
@@ -114,10 +115,10 @@ theorem GGL45Config.kg_S_mem
     intro h
     constructor
     · intro hh c hc
-      exact (ggL45_rhoK_fix_iff (hcfg.kg_B1N hc) h).mp (hh _ (mem_ggL45KgE.mpr ⟨c, hc, _, rfl⟩))
+      exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff (hcfg.kg_B1N hc) h).mp (hh _ (mem_ggL45KgE.mpr ⟨c, hc, _, rfl⟩))
     · intro hh e he
       obtain ⟨c, hc, hcN, rfl⟩ := mem_ggL45KgE.mp he
-      exact (ggL45_rhoK_fix_iff hcN h).mpr (hh c hc)
+      exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff hcN h).mpr (hh c hc)
   let Sg : Subgroup G :=
     { carrier := {g | ∃ hg : g ∈ K, GGL45InS p E ⟨g, hg⟩}
       mul_mem' := by
@@ -181,7 +182,7 @@ theorem coe_comm_psi {x : G} (hxN : x ∈ Subgroup.normalizer (K : Set G)) (a : 
     rw [← map_inv]
     congr 1
     exact Subtype.ext (by simp)
-  rw [this, Subgroup.coe_mul, Subgroup.coe_inv, ggL45_rhoK_coe]
+  rw [this, Subgroup.coe_mul, Subgroup.coe_inv, actN_mk_coe]
   group
 
 theorem GGL45Config.kg_rankXAbs
@@ -204,7 +205,7 @@ theorem GGL45Config.kg_rankXAbs
       ∀ b ∈ U₁, (a : G) * b = b * a := by
     intro a ha b hb
     have := hP2f _ (hcfg.kg_inP θ hiff hb) a ha
-    exact ((ggL45_rhoK_fix_iff _ a).mp this).symm
+    exact ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff _ a).mp this).symm
   have hc := coe_comm_psi (K := K) hcfg.kg_xN
   refine ⟨a₁, hcfg.kg_S_mem θ hinn hiff hmul ha₁, a₂, hcfg.kg_S_mem θ hinn hiff hmul ha₂,
     hcent a₁ ha₁, hcent a₂ ha₂, ?_, ?_, fun h => hb₁c ?_, fun i j hij => hind i j ?_⟩

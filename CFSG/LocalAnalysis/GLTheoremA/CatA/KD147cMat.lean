@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAut
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUStd
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExc
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -32,11 +33,6 @@ theorem kd147cL_mul_ne (K : Type) [Field K] : kd147cL K * kd147cM K ≠ kd147cM 
   simp only [Matrix.SpecialLinearGroup.coe_mul] at h'
   have h00 := congrFun (congrFun h' 0) 0
   simp [kd147cM, kd147cL, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
-theorem kd147c_three_dvd_card {G : Type*} [Group G] {R : Subgroup G} {g : G} (hg : g ∈ R)
-    (h3 : orderOf g = 3) : 3 ∣ Nat.card R := by
-  have h := orderOf_dvd_natCard (⟨g, hg⟩ : R)
-  rwa [Subgroup.orderOf_mk, h3] at h
 
 section Unitary
 
@@ -142,29 +138,6 @@ theorem kd147c_rootChar_vec {L : Type} [Field L] (a : Fin Tag.G2.rank → Lˣ) (
   show ∏ i : Fin 2, a i ^ ((![x, y] : Fin 2 → ℤ) i) = _
   rw [Fin.prod_univ_two]
   rfl
-
-theorem kd147c_unit_sq_add_one {L : Type} [Field L] {x : Lˣ} (h3 : x ^ 3 = 1) (h1 : x ≠ 1) :
-    (x : L) ^ 2 + x + 1 = 0 := by
-  have h : ((x : L) - 1) * ((x : L) ^ 2 + x + 1) = 0 := by
-    have : (x : L) ^ 3 = 1 := by simpa using congrArg (fun u : Lˣ => (u : L)) h3
-    linear_combination this
-  rcases mul_eq_zero.1 h with h | h
-  · exact absurd (Units.ext (by rw [Units.val_one]; exact sub_eq_zero.1 h)) h1
-  · exact h
-
-theorem kd147c_unit_eq_or_inv {L : Type} [Field L] {x y : Lˣ} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
-    (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) : y = x ∨ y = x⁻¹ := by
-  have hX := kd147c_unit_sq_add_one hx3 hx1
-  have hY := kd147c_unit_sq_add_one hy3 hy1
-  have h3 : (x : L) ^ 3 = 1 := by simpa using congrArg (fun u : Lˣ => (u : L)) hx3
-  have hinv : ((x⁻¹ : Lˣ) : L) = (x : L) ^ 2 := by
-    rw [Units.val_inv_eq_inv_val]
-    exact inv_eq_of_mul_eq_one_right (by linear_combination h3)
-  have h : ((y : L) - x) * ((y : L) - (x : L) ^ 2) = 0 := by
-    linear_combination hY - (y : L) * hX + h3
-  rcases mul_eq_zero.1 h with h | h
-  · exact Or.inl (Units.ext (by linear_combination h))
-  · exact Or.inr (Units.ext (by rw [hinv]; linear_combination h))
 
 theorem kd147c_exists_kernel_root {L : Type} [Field L] (a : Fin Tag.G2.rank → Lˣ)
     (ha : ∀ i, a i ^ 3 = 1) : ∃ γ, IsRoot Tag.G2 γ ∧ rootChar a γ = 1 := by

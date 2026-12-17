@@ -120,7 +120,7 @@ theorem onPv_outer_card_dvd_of_fix_z {α : MulAut Pv}
     rcases hcases with h | h
     · exact ⟨_, .inl rfl, h⟩
     · exact ⟨_, .inr rfl, h⟩
-  have hk4 : Nat.card PSL3Four.F4 = 4 := by rw [card_F4]; norm_num
+  have hk4 : Nat.card PSL3Four.F4 = 4 := by rw [CFSG.ComponentClassification.PSL3Four.natCard_F4']; norm_num
   have hγ2 : γ * γ = 1 := induced_sq hα2 hL hc
   have hγout : γ ∉ (MulAut.conj : LinearFlag.projectiveSL 3 PSL3Four.F4 →*
       MulAut (LinearFlag.projectiveSL 3 PSL3Four.F4)).range := by
@@ -131,7 +131,7 @@ theorem onPv_outer_card_dvd_of_fix_z {α : MulAut Pv}
       exact absurd this.2.1 (by norm_num)
     · have := RankThree.PartTwo.KFacts.L34.eq_of_conjAut_mul_mem_range hk4 PSL3Four.frob_apply
         A PSL3Four.frob (ε := 0) (by norm_num) (by rwa [pow_zero, mul_one])
-      exact SporadicRefine.frob_ne_one this.1
+      exact ComponentClassification.HarrisLit.Hin.SporX.frob_ne_one this.1
   have hcardγ : Nat.card (autFixed γ) = 168 ∨ Nat.card (autFixed γ) = 60 ∨
       Nat.card (autFixed γ) = 72 := by
     rcases RankThree.PartTwo.KFacts.L34.involution_cases_card hk4 PSL3Four.frob_apply hγ2 with
@@ -228,7 +228,7 @@ theorem on_outer_transport_data {S : Type} [Group S] (e : S ≃* NativeSporadic.
       MulAut.congr (e.trans onEquivPv) σ ((e.trans onEquivPv) t) = (e.trans onEquivPv) t := by
   set ψ : S ≃* Pv := e.trans onEquivPv
   have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
-  refine ⟨fun h => hout ((Sporadic.FischerOddCore.congr_mem_inner_iff ψ σ).1 h),
+  refine ⟨fun h => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ψ σ).1 h),
     Sporadic.FischerOddCore.congr_mul_self ψ σ hσ2, by rw [MulEquiv.orderOf_eq, ht], ?_⟩
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
     hσt]

@@ -15,7 +15,7 @@ variable {ι : Type*} {M : CoxeterMatrix ι} {W : Type*} [Group W] (cs : Coxeter
 
 @[expose] def buildingSystem : ChamberSystem ι C where
   adj i := Relation.EqvGen fun a b => δ a b = cs.simple i
-  equivalence _ := Relation.EqvGen.is_equivalence _
+  equivalence _ := Relation.EqvGen.equivalence _
 
 variable {cs δ}
 

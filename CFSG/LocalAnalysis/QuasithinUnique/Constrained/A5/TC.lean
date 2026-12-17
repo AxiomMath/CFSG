@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.SylowS
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,7 +22,7 @@ theorem exists_mem_T_sdiff (C : StdCfg T M H S L) : ∃ x ∈ T, x ∉ S := by
   exact C.hcs.ne_T (le_antisymm C.hcs.le_T hcon)
 
 theorem T_le_normalizer_S (C : StdCfg T M H S L) : T ≤ Subgroup.normalizer (S : Set G) :=
-  normalizer_of_relIndex_two C.hcs.le_T C.F.index_two
+  le_normalizer_of_relIndex_two C.hcs.le_T C.F.index_two
 
 theorem TC_le_Q (C : StdCfg T M H S L) : blockTC T S L ≤ pCoreOf 2 H := by
   rw [C.F.Q_eq]; exact le_sup_left
@@ -116,7 +119,7 @@ theorem conj_TC_decomp (C : StdCfg T M H S L) {x : G} (hxT : x ∈ T) {a : G}
   rw [C.F.Q_eq] at hy
   have hcomm : ∀ a ∈ blockTC T S L, ∀ b ∈ blockU L, a * b = b * a := fun a ha b hb =>
     C.TC_comm_L ha (blockU_le_L C.hcs hb)
-  obtain ⟨t₁, ht₁, u₁, hu₁, hy'⟩ := C5.mem_sup_of_commute hcomm hy
+  obtain ⟨t₁, ht₁, u₁, hu₁, hy'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
   refine ⟨t₁, ht₁, ?_⟩
   have hu₁S : ∀ s ∈ S, s * u₁ * s⁻¹ = u₁ := by
     intro s hs

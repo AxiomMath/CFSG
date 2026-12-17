@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalComponent
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,21 +12,6 @@ open Subgroup CFSG.ComponentClassification
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mul_eq_mul {a b c d : G} (hac : Commute a c) (had : Commute a d)
-    (hbc : Commute b c) (hbd : Commute b d) : ⁅a * c, b * d⁆ = ⁅a, b⁆ * ⁅c, d⁆ := by
-  simp only [commutatorElement_def]
-  have h1 : Commute a⁻¹ (c * d * c⁻¹) := ((hac.mul_right had).mul_right hac.inv_right).inv_left
-  have h2 : Commute b⁻¹ (c * d * c⁻¹ * d⁻¹) :=
-    (((hbc.mul_right hbd).mul_right hbc.inv_right).mul_right hbd.inv_right).inv_left
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-    _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [← hbc.eq]
-    _ = a * b * (c * d * c⁻¹ * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * (c * d * c⁻¹)) * d⁻¹ * b⁻¹ := by rw [← h1.eq]
-    _ = a * b * a⁻¹ * (c * d * c⁻¹ * d⁻¹ * b⁻¹) := by group
-    _ = a * b * a⁻¹ * (b⁻¹ * (c * d * c⁻¹ * d⁻¹)) := by rw [← h2.eq]
-    _ = a * b * a⁻¹ * b⁻¹ * (c * d * c⁻¹ * d⁻¹) := by group
 
 theorem mem_centralizer_singleton_of_conj {t g : G} (h : t⁻¹ * g * t = g) :
     g ∈ centralizer ({t} : Set G) := by
@@ -37,12 +24,6 @@ theorem mem_centralizer_singleton_of_conj {t g : G} (h : t⁻¹ * g * t = g) :
 section TwoFactors
 
 variable {X Y : Subgroup G} {t : G}
-
-theorem commute_of_commutator_eq_bot' (hXY : ⁅X, Y⁆ = ⊥) {x y : G} (hx : x ∈ X) (hy : y ∈ Y) :
-    Commute x y := by
-  have := Subgroup.commutator_mem_commutator hx hy
-  rw [hXY, mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
 
 theorem coe_sup_of_commutator_eq_bot (hXY : ⁅X, Y⁆ = ⊥) :
     ((X ⊔ Y : Subgroup G) : Set G) = (X : Set G) * (Y : Set G) :=
@@ -74,7 +55,7 @@ theorem exists_fixed_decomposition (hXY : ⁅X, Y⁆ = ⊥) (hX : t ∈ normaliz
     exact mul_mem hy (inv_mem hyt)
   refine ⟨x, hx, y, hy, _, mem_inf.2 ⟨hcX, hcY⟩, rfl, (mul_inv_cancel_left x _).symm, ?_⟩
   have hcy : Commute (x⁻¹ * (t⁻¹ * x * t))⁻¹ y :=
-    (commute_of_commutator_eq_bot' hXY hcX hy).inv_left
+    (commute_of_comm hXY hcX hy).inv_left
   rw [← hcy.eq, hc]
   group
 
@@ -83,7 +64,7 @@ theorem commutator_fixed_sup_le (hXY : ⁅X, Y⁆ = ⊥) (hX : t ∈ normalizer 
     ⁅(X ⊔ Y) ⊓ centralizer ({t} : Set G), (X ⊔ Y) ⊓ centralizer ({t} : Set G)⁆ ≤
       (X ⊓ centralizer ({t} : Set G)) ⊔ (Y ⊓ centralizer ({t} : Set G)) := by
   have hcomm : ∀ {x y : G}, x ∈ X → y ∈ Y → Commute x y := fun hx hy =>
-    commute_of_commutator_eq_bot' hXY hx hy
+    commute_of_comm hXY hx hy
   rw [commutator_le]
   intro u hu v hv
   obtain ⟨x, hx, y, hy, c, hc, rfl, hxt, hyt⟩ := exists_fixed_decomposition hXY hX hY hu
@@ -95,18 +76,18 @@ theorem commutator_fixed_sup_le (hXY : ⁅X, Y⁆ = ⊥) (hX : t ∈ normalizer 
   have hconj : ∀ a b : G, t⁻¹ * ⁅a, b⁆ * t = ⁅t⁻¹ * a * t, t⁻¹ * b * t⁆ := fun a b => by
     simp only [commutatorElement_def]
     group
-  refine mul_mem (mem_sup_left (mem_inf.2 ⟨?_, ?_⟩)) (mem_sup_right (mem_inf.2 ⟨?_, ?_⟩))
+  refine mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨?_, ?_⟩)) (Subgroup.mem_sup_right (mem_inf.2 ⟨?_, ?_⟩))
   · rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hx hx') (inv_mem hx)) (inv_mem hx')
   · refine mem_centralizer_singleton_of_conj ?_
     rw [hconj, hxt, hxt']
-    exact commutatorElement_mul_mul_of_commute (hcomm hx' hcY).symm (hcomm hcX' hcY).symm
+    exact commutatorElement_mul_mul (hcomm hx' hcY).symm (hcomm hcX' hcY).symm
       (hcomm hx hcY').symm
   · rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hy hy') (inv_mem hy)) (inv_mem hy')
   · refine mem_centralizer_singleton_of_conj ?_
     rw [hconj, hyt, hyt']
-    exact commutatorElement_mul_mul_of_commute (hcomm hcX hy').inv_left
+    exact commutatorElement_mul_mul (hcomm hcX hy').inv_left
       (hcomm hcX hcY').inv_left.inv_right (hcomm hcX' hy).inv_left
 
 theorem le_or_le_of_isComponentOf_centralizer [Finite G] {J : Subgroup G} (hXY : ⁅X, Y⁆ = ⊥)
@@ -117,12 +98,12 @@ theorem le_or_le_of_isComponentOf_centralizer [Finite G] {J : Subgroup G} (hXY :
   set D := (X ⊓ C) ⊔ (Y ⊓ C) with hDdef
   have hJC : J ≤ C := hJ.1
   have hJD : J ≤ D := by
-    rw [← commutator_self_of_isQuasisimple hJ.2.2]
+    rw [← StandardType.commutator_self_eq_of_isQuasisimple hJ.2.2]
     exact (commutator_mono (le_inf hJXY hJC) (le_inf hJXY hJC)).trans
       (commutator_fixed_sup_le hXY hX hY)
   have hDC : D ≤ C := sup_le inf_le_right inf_le_right
   have hJn : CFSG.IsComponent (J.subgroupOf D) :=
-    (isComponentOf_iff_isComponent_subgroupOf hJD).1 (isComponentOf_of_le hJ hJD hDC)
+    (isComponentOf_iff_isComponent_subgroupOf hJD).1 (Assembly.IsComponentOf.of_le_of_le hJ hJD hDC)
   have hXYC : ⁅X ⊓ C, Y ⊓ C⁆ = ⊥ :=
     eq_bot_iff.2 (hXY ▸ commutator_mono inf_le_left inf_le_left)
   have hnormX : D ≤ normalizer ((X ⊓ C : Subgroup G) : Set G) :=
@@ -185,7 +166,7 @@ theorem exists_mem_le_sup_conjSub (ht : orderOf t = 2) {J : Subgroup H}
   have ht' : t⁻¹ = t := inv_eq_self_of_orderOf_eq_two ht
   have hJne : ∀ S : Finset (Subgroup H), J ≤ sSup (S : Set (Subgroup H)) → S.Nonempty := by
     intro S hS
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     rw [Finset.coe_empty, sSup_empty, le_bot_iff] at hS
     exact not_le_centralizer_self_of_isQuasisimple hJ.2.2 (by rw [hS]; exact bot_le)
@@ -292,14 +273,14 @@ theorem involution_layer_component_orbit_location (ht : orderOf t = 2) {J : Subg
   by_cases hLt : conjSub t⁻¹ L = L
   · refine Or.inl ⟨hLt, ?_⟩
     rw [hLt, sup_idem] at hJL
-    exact isComponentOf_of_le hJ (le_inf hJL hJ.1) inf_le_right
+    exact Assembly.IsComponentOf.of_le_of_le hJ (le_inf hJL hJ.1) inf_le_right
   · refine Or.inr ⟨hLt, ?_⟩
     have hAB : ⁅L, conjSub t⁻¹ L⁆ = ⊥ := commutator_conjSub_eq_bot hLc hLt
     obtain ⟨hset, hΔC, hsurj, hker, -, -, hCset, hIZ, hder, hcomp, -, hiso⟩ :=
       swapped_quasisimple_fixed_central_product ht (assembly_isQuasisimple_of_isComponent hLc)
         hAB
     have hJC' : CFSG.Assembly.IsComponentOf J ((L ⊔ conjSub t⁻¹ L) ⊓ centralizer ({t} : Set H)) :=
-      isComponentOf_of_le hJ (le_inf hJL hJ.1) inf_le_right
+      Assembly.IsComponentOf.of_le_of_le hJ (le_inf hJL hJ.1) inf_le_right
     have hJΔ : J = (swapDiag hAB).range := (hcomp J).1 hJC'
     subst hJΔ
     refine ⟨hset, ⟨(swapDiag hAB).rangeRestrict, fun x => rfl, hsurj, ?_⟩, ?_,

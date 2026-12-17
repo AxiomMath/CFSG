@@ -43,7 +43,7 @@ theorem fi22_u42Free :
         (CFSG.Sporadic.FischerOddCore.CTI_Fi22_involution_local_components_unitary_quotient_order
           e t ht B hB)) (fun G _ _ _ hG β hβ2 hβ B hB => ?_)
   rcases CFSG.Sporadic.FischerOddCore.fi22OuterComponentsInput_holds G hG β
-      (mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
 
 theorem fi23_u42Free :
     SporadicU42Free .Fi23 := by

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.RonanF617L2
 public import CFSG.Quasithin.Background.F6NQShapes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -87,7 +92,7 @@ theorem false_of_kleinFour_commute
   have hV'4 : Nat.card ↥V' = 4 := by
     rw [← hVeq, ← Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv, hV4]
   have hVK : IsKleinFour ↥V' := by
-    refine isKleinFour_of_card_four_of_mul_self hV'4 fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hV'4 fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
     rw [Subgroup.coe_mul, ← map_mul, Subgroup.coe_one, hVsq v hv, map_one]
   set A := Subgroup.zpowers (hT.rho eK x) with hA
   have hρx : orderOf (hT.rho eK x) = 3 := by
@@ -109,11 +114,6 @@ theorem false_of_kleinFour_commute
     rw [← map_zpow, ← map_mul, ← map_mul]
     congr 1
     exact ((Commute.zpow_left (show Commute x v from (hc v hv).symm) k)).eq
-
-theorem commute_iff_conj_eq {G : Type*} [Group G] {g x : G} : g * x = x * g ↔ g * x * g⁻¹ = x :=
-  ⟨fun h => by rw [h, mul_assoc, mul_inv_cancel, mul_one], fun h => by
-    calc g * x = g * x * g⁻¹ * g := by group
-      _ = x * g := by rw [h]⟩
 
 theorem nonempty_left_mulEquiv_dihedral
     (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
@@ -278,44 +278,6 @@ theorem mem_pCoreOf_of_commute
     (hg : g ∈ G₂) (hc : ∀ q ∈ pCoreOf 2 G₂, g * q = q * g) : g ∈ pCoreOf 2 G₂ :=
   (hT.mem_inf_of_commute eK hg fun v hv => hc v hv.1).1
 
-theorem mem_of_card_eq_four {Q : Subgroup D} (hQ : Nat.card ↥Q = 4) {u v y : D} (hu : u ∈ Q)
-    (hv : v ∈ Q) (hy : y ∈ Q) (hv1 : v ≠ 1) (hu1 : u ≠ 1) (huv : u ≠ v) (hv2 : v * v = 1) :
-    y = 1 ∨ y = v ∨ y = u ∨ y = u * v := by
-  classical
-  have : Fintype ↥(Q : Set D) := Fintype.ofFinite _
-  by_contra hne
-  push Not at hne
-  obtain ⟨hy1, hyv, hyu, hyuv⟩ := hne
-  have huv1 : u * v ≠ 1 := fun h1 => huv (by
-    calc u = u * v * v := by rw [mul_assoc, hv2, mul_one]
-      _ = v := by rw [h1, one_mul])
-  have huvv : u * v ≠ v := fun h1 => hu1 (by
-    calc u = u * v * v⁻¹ := by group
-      _ = 1 := by rw [h1, mul_inv_cancel])
-  have huvu : u * v ≠ u := fun h1 => hv1 (by
-    calc v = u⁻¹ * (u * v) := by group
-      _ = 1 := by rw [h1, inv_mul_cancel])
-  have hsub : ({1, v, u, u * v, y} : Finset D) ⊆ (Q : Set D).toFinset := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    simp only [Set.mem_toFinset, SetLike.mem_coe]
-    rcases hz with rfl | rfl | rfl | rfl | rfl
-    · exact Q.one_mem
-    · exact hv
-    · exact hu
-    · exact Q.mul_mem hu hv
-    · exact hy
-  have hcard : ({1, v, u, u * v, y} : Finset D).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp [hv1.symm, hu1.symm, huv1.symm, hy1.symm]),
-      Finset.card_insert_of_notMem (by simp [huv.symm, huvv.symm, hyv.symm]),
-      Finset.card_insert_of_notMem (by simp [huvu.symm, hyu.symm]),
-      Finset.card_pair (Ne.symm hyuv)]
-  have hQc : (Q : Set D).toFinset.card = 4 := by
-    rw [← Nat.card_eq_card_toFinset, ← hQ]
-    rfl
-  have := Finset.card_le_card hsub
-  omega
-
 theorem nonempty_right_mulEquiv_perm
     (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
     Nonempty (↥G₂ ≃* Equiv.Perm (Fin 4)) := by
@@ -357,7 +319,7 @@ theorem nonempty_right_mulEquiv_perm
       have := Subgroup.card_le_of_le hle
       omega
     have henum : ∀ y ∈ Q₂, y = 1 ∨ y = v ∨ y = u ∨ y = u * v := fun y hy =>
-      mem_of_card_eq_four hQ4 hu hv hy hv1 hu1 huv hv2
+      F617L2.mem_of_card_eq_four hQ4 hu hv hy hv1 hu1 huv hv2
     have hwu : w * u * w⁻¹ = u := by
       rcases henum _ (hconjQ u hu) with h1 | h1 | h1 | h1
       · exfalso
@@ -405,7 +367,7 @@ theorem nonempty_right_mulEquiv_perm
   have hX12 : Nat.card ↥X = 12 := by
     have hzN : Subgroup.zpowers w ≤ Subgroup.normalizer (Q₂ : Set D) :=
       Subgroup.zpowers_le.mpr hwN
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' (D := Q₂) (T := Subgroup.zpowers w) hzN
+    have h1 := relIndex_sup_of_le_normalizer_ctl (D := Q₂) (T := Subgroup.zpowers w) hzN
     have h2 := Subgroup.relIndex_mul_card (H := Q₂) (K := Subgroup.zpowers w ⊔ Q₂)
     have h3 := Subgroup.relIndex_mul_card (H := Q₂) (K := Subgroup.zpowers w)
     rw [inf_eq_left.mpr le_sup_right, h1] at h2
@@ -438,7 +400,7 @@ theorem nonempty_right_mulEquiv_perm
     omega
   have hXn : (X.subgroupOf G₂).Normal := Subgroup.normal_of_index_eq_two hidx
   have hnorm : ∀ g ∈ G₂, g ∈ Subgroup.normalizer (X : Set D) := fun g hg =>
-    mem_normalizer_of_forall_conj_mem fun x hx => by
+    mem_normalizer_of_forall fun x hx => by
       have := hXn.conj_mem ⟨x, hXG hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩
       simpa [Subgroup.mem_subgroupOf] using this
   have hne : ∃ g ∈ G₂, g ∉ X := by
@@ -558,7 +520,7 @@ theorem isCaseTwo
   set eK' : ↥K ≃* PSL2 F :=
     eK.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   exact ⟨hT.mod_twentyfour eK', hT.card_centralizer eK', hT.sup_centralizer eK',
-    L2.inf_centralizer_self_eq_bot eK', fun k hk z hz => Subgroup.mem_centralizer_iff.mp hz k hk,
+    F617L2.inf_centralizer_self_eq_bot eK', fun k hk z hz => Subgroup.mem_centralizer_iff.mp hz k hk,
     hT.nonempty_inf_mulEquiv_dihedral eK', hT.nonempty_left_mulEquiv_dihedral eK',
     hT.nonempty_right_mulEquiv_perm eK', fun t ht htK => hT.inducesOuterAut eK' ht htK⟩
 

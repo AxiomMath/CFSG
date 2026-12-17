@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartFour.SemiregularFourGroup
 import CFSG.OddTranspositions.PartFour.LineShult
 import CFSG.GroupTheory.ONanLinearSpace
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 

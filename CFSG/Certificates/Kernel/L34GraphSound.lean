@@ -22,12 +22,12 @@ theorem forceL_eq : ∀ (l : List Nat) (k : List Nat → Bool), forceL l k = k l
   | [], _ => rfl
   | x :: l, k => by
     change strictB x (fun x' => forceL l fun l' => k (x' :: l')) = k (x :: l)
-    rw [strictB_app, forceL_eq l]
+    rw [CFSG.KS.PF.strictB_eqP, forceL_eq l]
 
 theorem xTab_eq (hG : GensG G) (k m : Nat) :
     xTab k m = unpack 42 6 (pcomp 42 6 (mask 6) (tgK G k) (tgK G (4 * m))) := by
   unfold xTab
-  rw [(tgK_eq hG k).2, (tgK_eq hG (4 * m)).2, comp_unpack' (tgK_eq hG k).1 (tgK_eq hG (4 * m)).1]
+  rw [(tgK_eq hG k).2, (tgK_eq hG (4 * m)).2, KD.LQT.HO.comp_unp (tgK_eq hG k).1 (tgK_eq hG (4 * m)).1]
 
 theorem xTabs_eq (hG : GensG G) (κ : Nat) : xTabs κ = (pxK G κ).map (unpack 42 6) := by
   unfold xTabs pxK
@@ -50,7 +50,7 @@ theorem decompOK_of (hG : GensG G) (h : decK G = true) : decompOK = true := by
   rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro k hk
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h k hk
-  rw [strictB_app] at h'
+  rw [CFSG.KS.PF.strictB_eqP] at h'
   simp only [List.any_map] at h'
   obtain ⟨k₁, hk₁, h1⟩ := List.any_eq_true.1 h'
   obtain ⟨m, hm, h2⟩ := List.any_eq_true.1 h1
@@ -82,11 +82,11 @@ theorem invertOK_of (hG : GensG G) {ρ : Nat} (hρ : Cn ρ)
   obtain ⟨c8, e8⟩ := tgK_eq hG 8
   unfold invK at h
   unfold invertOK
-  rw [e4, e8, comp_unpack' hρ c4, comp_unpack' c4 hρ, comp_unpack' hρ c8, comp_unpack' c8 hρ,
+  rw [e4, e8, KD.LQT.HO.comp_unp hρ c4, KD.LQT.HO.comp_unp c4 hρ, KD.LQT.HO.comp_unp hρ c8, KD.LQT.HO.comp_unp c8 hρ,
     beq_unpack (cp hρ c4) (cp c4 hρ), beq_unpack (cp hρ c8) (cp c8 hρ), ← commPt_eq hρ c4,
     ← commPt_eq hρ c8]
-  rcases orB_iff.1 h with h1 | h1
-  · have h1' := notB_iff.1 h1
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h with h1 | h1
+  · have h1' := U45.notB45.1 h1
     have e : (commPt 42 6 ρ (tgK G 4) && commPt 42 6 ρ (tgK G 8)) = false := by
       cases a : commPt 42 6 ρ (tgK G 4) <;> rw [a] at h1' <;> first | rfl | exact h1'
     rw [e]
@@ -117,15 +117,15 @@ theorem invertOK_of (hG : GensG G) {ρ : Nat} (hρ : Cn ρ)
     rw [xTabs_eq hG, List.all_map, List.all_eq_true]
     intro x hx
     have h2 := List.all_eq_true.1 (hX κ hκ) x hx
-    rw [strictB_app] at h2
+    rw [CFSG.KS.PF.strictB_eqP] at h2
     have cx := hc x hx
     have cy := cp (cp hρ cx) hρ
     simp only [Function.comp_apply]
     unfold conjTab
-    rw [comp_unpack' hρ cx, comp_unpack' (cp hρ cx) hρ, contains_map hc cy, comp_unpack' cy cx,
+    rw [KD.LQT.HO.comp_unp hρ cx, KD.LQT.HO.comp_unp (cp hρ cx) hρ, contains_map hc cy, KD.LQT.HO.comp_unp cy cx,
       idTab42, beq_unpack (cp cy cx) cn_pidn]
-    rcases orB_iff.1 h2 with h3 | h3
-    · rw [notB_iff] at h3
+    rcases Sporadic.Co1.Module.Odd.orB73.1 h2 with h3 | h3
+    · rw [U45.notB45] at h3
       rw [h3]
       rfl
     · rw [h3]

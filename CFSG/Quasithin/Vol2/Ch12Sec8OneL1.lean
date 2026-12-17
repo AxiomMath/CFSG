@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneCComp
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4Four
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma8
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +54,7 @@ theorem isQuasisimple_sl_zmod_two {m : ℕ} (hm : 3 ≤ m) :
       Subgroup.center (Matrix.SpecialLinearGroup (Fin m) (ZMod 2)) = ⊥ := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   exact ⟨CFSG.LieType.Universal.SpecialLinear.isQuasisimple k (ZMod 2) (by omega),
-    center_sl_zmod_two (by omega)⟩
+    center_SL_eq_bot (by omega)⟩
 
 variable {G : Type} [Group G]
 
@@ -96,13 +98,6 @@ theorem oTwoUpper_top_eq_top_of_isSimpleGroup {X : Type*} [Group X] [Finite X] [
     obtain ⟨a, b, hab⟩ := hnab
     exact hab ((IsSimpleGroup.comm_iff_isSolvable.2 inferInstance) a b)
   · exact h
-
-theorem not_isPGroup_of_isSimpleGroup {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) {p : ℕ} [Fact p.Prime] : ¬ IsPGroup p X := by
-  intro hp
-  have : Group.IsNilpotent X := hp.isNilpotent
-  obtain ⟨a, b, hab⟩ := hnab
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable.2 inferInstance) a b)
 
 theorem eq_bot_of_normal_of_isPGroup {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
     (hnab : ∃ a b : X, a * b ≠ b * a) {p : ℕ} [Fact p.Prime] (N : Subgroup X) [N.Normal]

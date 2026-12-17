@@ -55,9 +55,6 @@ theorem kf133ResMaxAt_leaf2_zero (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132
     not_dvd_two_mul_mul hp h5 hf1 he3 hdpos (by omega) (hdvd.trans (hd ▸ hout))
   exact GoodRes.of_mulEquiv hp e1 (goodRes_statedProj_three hp h5 (StatedSL 3 K) le_rfl hne' hOut)
 
-theorem statedSU_le_statedSL (n q : ℕ) (K : Type) [Field K] : StatedSU n q K ≤ StatedSL n K :=
-  CFSG.Open.StatedAPI.statedSU_le_statedSL n q K
-
 theorem goodRes_psu_three {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hne : ∃ a b : X, a * b ≠ b * a) {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2) (hf1 : 1 ≤ f)
     (hf3 : f ≤ 3) (e1 : X ≃* StatedProj (StatedSU 3 (ℓ ^ f) (GaloisField ℓ (2 * f)))) {p : ℕ}
@@ -86,7 +83,7 @@ theorem goodRes_psu_three {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
   have hOut : ¬ p ∣ Nat.card (Outer (StatedProj (StatedSU 3 (ℓ ^ f) K))) := fun hdvd =>
     not_dvd_two_mul_mul hp h5 hf1 hf3 hdpos (by omega) (hdvd.trans (hd ▸ hout))
   exact GoodRes.of_mulEquiv hp e1
-    (goodRes_statedProj_three hp h5 (StatedSU 3 (ℓ ^ f) K) (statedSU_le_statedSL _ _ _) hne' hOut)
+    (goodRes_statedProj_three hp h5 (StatedSU 3 (ℓ ^ f) K) (Open.StatedAPI.statedSU_le_statedSL _ _ _) hne' hOut)
 
 theorem kf133ResMaxAt_leaf2_one (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132Types r) :
     KF133ResMaxAt (leaf2 1) := by

@@ -6,9 +6,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.Goldschmidt.Steps.G2Grp
 public import CFSG.CGT.Timmesfeld75.Cfg214Gen
 public import CFSG.CGT.Timmesfeld75.L2Real
-public import CFSG.Foundations
 public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+public import CFSG.Foundations.Catalog
 
 public section
 

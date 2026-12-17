@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2PslRep
 public import CFSG.LieType.SpecialLinear.BinaryDescent.ExteriorTwist
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallL4Klein
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Defs
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2Reps135C2FinLinearModel
 
 public section
 
@@ -32,12 +33,6 @@ private theorem c2slo6_center_specialLinear_four {K : Type} [Field K] [Fintype K
   rw [← hrA, hr1]
   simp
 
-private theorem c2slo6_binPsi_eq_mulAutLinear {W : Type} [CommGroup W]
-    [Module (ZMod 2) (Additive W)] (a : MulAut W) (w : Additive W) :
-    binPsi ((MulEquiv.multiplicativeAdditive W).symm) a w = mulAutLinear a w := by
-  rw [binPsi_apply, mulAutLinear_apply]
-  simp
-
 theorem w135c2_psl_orth_six {W : Type} [CommGroup W] [Finite W] [Module (ZMod 2) (Additive W)]
     {L : Subgroup (MulAut W)} {f : ℕ} {K : Type} [Field K] [Fintype K] [CharP K 2]
     (hK : Fintype.card K = 2 ^ f) (φ : SpecialLinearGroup (Fin 4) K →* ↥L)
@@ -59,7 +54,7 @@ theorem w135c2_psl_orth_six {W : Type} [CommGroup W] [Finite W] [Module (ZMod 2)
       β (binPsi θ (l : MulAut W) w) = extTwist 4 2 r K (ψ l) *ᵥ β w := by
     intro l w
     have h1 : binPsi θ (l : MulAut W) w = mulAutLinear (l : MulAut W) w :=
-      c2slo6_binPsi_eq_mulAutLinear (l : MulAut W) w
+      c2sltwo_binPsi_eq_mulAutLinear (l : MulAut W) w
     have h2 : ((φ (ψ l) : ↥L) : MulAut W) = (l : MulAut W) := congrArg Subtype.val (hψ l)
     rw [h1, ← hβ (ψ l) w, pslRep_apply, h2]
   have hF' : Nat.card K = 2 ^ f := by rw [Nat.card_eq_fintype_card, hK]

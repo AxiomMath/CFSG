@@ -184,7 +184,7 @@ private theorem outerGen_mul_pairActN (n : ℕ) (B : GL (Fin n) (ZMod 2)) :
         rw [map_mul (pairActN n) (revGL n * dualGLn n B * revGL n) (revGL n)]
         simp only [mul_assoc]
 
-private theorem mem_T0_iff_aux {s : MulAut (PairN n)} :
+public theorem mem_T0_iff_aux {s : MulAut (PairN n)} :
     s ∈ T0 n ↔ (∃ A ∈ utriGL n, s = pairActN n A) ∨
       ∃ A ∈ utriGL n, s = pairActN n A * (pairActN n (revGL n) * swapN n) := by
   set t₀ : MulAut (PairN n) := pairActN n (revGL n) * swapN n with ht₀
@@ -261,11 +261,6 @@ theorem T0_inf_stabSub_V1n (hn : 0 < n) : T0 n ⊓ stabSub (V1n n) = (utriGL n).
     exact ⟨hs, (Mg_inf_stabSub_V1n hn).le ⟨T0_le_Mg n hs, hs'⟩⟩
   · rintro ⟨hs, hsL⟩
     exact ⟨hs, Lg_le_stabSub_V1n hsL⟩
-
-theorem mem_T0_iff {s : MulAut (PairN n)} :
-    s ∈ T0 n ↔ (∃ A ∈ utriGL n, s = pairActN n A) ∨
-      ∃ A ∈ utriGL n, s = pairActN n A * (pairActN n (revGL n) * swapN n) :=
-  mem_T0_iff_aux
 
 theorem card_T0 (hn : 0 < n) : Nat.card (T0 n) = 2 * 2 ^ (n * (n - 1) / 2) := by
   have ht₀ := outerGen_mem_T0 n
@@ -498,30 +493,12 @@ theorem mem_fixV_T0_iff (m : ℕ) (_hm : 1 ≤ m) (x : PairN (m + 1)) :
     · exact Subgroup.one_mem _
     · have key : ∀ s ∈ T0 (m + 1), s (pairVec (ez m) (ezl m)) = pairVec (ez m) (ezl m) := by
         intro s hs
-        rcases mem_T0_iff.1 hs with ⟨A, hA, rfl⟩ | ⟨A, hA, rfl⟩
+        rcases mem_T0_iff_aux.1 hs with ⟨A, hA, rfl⟩ | ⟨A, hA, rfl⟩
         · rw [pairActN_pairVec, utriGL_mulVec_ez m hA, utriGL_dual_mulVec_ezl m hA]
         · rw [MulAut.mul_apply, MulAut.mul_apply, swapN_pairVec, pairActN_pairVec, dualGLn_revGL,
             revGL_mulVec_ezl, revGL_mulVec_ez, pairActN_pairVec, utriGL_mulVec_ez m hA,
             utriGL_dual_mulVec_ezl m hA]
       exact key
-
-private theorem mem_zpowers_iff_of_sq_eq_one {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1) :
-    y ∈ Subgroup.zpowers x ↔ y = 1 ∨ y = x := by
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two]; exact hx
-    have hk : x ^ k = x ^ (k % 2) := by
-      conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-      rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      rw [hk, h, zpow_zero]
-    · right
-      rw [hk, h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem fixV_T0_inf_stabSub_inf_V1n (m : ℕ) :
     fixV (T0 (m + 1) ⊓ stabSub (V1n (m + 1))) ⊓ V1n (m + 1) = Subgroup.zpowers (pairVec (ez m) 0) := by
@@ -529,7 +506,7 @@ theorem fixV_T0_inf_stabSub_inf_V1n (m : ℕ) :
     T0_inf_stabSub_V1n (Nat.succ_pos m)
   have hsq : (pairVec (ez m) 0 : PairN (m + 1)) ^ 2 = 1 := pairN_sq _
   ext y
-  refine Iff.trans ?_ (mem_zpowers_iff_of_sq_eq_one hsq).symm
+  refine Iff.trans ?_ (Subgroup.mem_zpowers_iff_of_sq_eq_one hsq).symm
   constructor
   · intro hy'
     obtain ⟨hy, hy1⟩ := Subgroup.mem_inf.1 hy'
@@ -627,7 +604,7 @@ theorem exists_T0_inf_Lg_apply_V2 (m : ℕ) {b b' : Fin (m + 1) → ZMod 2} (hb 
 theorem T0_outer_not_fix (m : ℕ) (hm : 1 ≤ m) {s : MulAut (PairN (m + 1))} (hs : s ∈ T0 (m + 1))
     (hsL : s ∉ Lg (m + 1)) {b : Fin (m + 1) → ZMod 2} (hb : b 0 = 1) :
     s (pairVec (ez m) b) ≠ pairVec (ez m) b := by
-  rcases mem_T0_iff.1 hs with ⟨A, hA, rfl⟩ | ⟨A, hA, rfl⟩
+  rcases mem_T0_iff_aux.1 hs with ⟨A, hA, rfl⟩ | ⟨A, hA, rfl⟩
   · exact absurd (pairActN_mem_Lg A) hsL
   · intro h
     rw [MulAut.mul_apply, MulAut.mul_apply, swapN_pairVec, pairActN_pairVec, dualGLn_revGL,
@@ -641,3 +618,15 @@ theorem T0_outer_not_fix (m : ℕ) (hm : 1 ≤ m) {s : MulAut (PairN (m + 1))} (
     simp [ezl, hlast, hb] at h2
 
 end CFSG.ASVolI.ChH
+
+end
+
+namespace CFSG.ASVolI.ChH.AutPair
+open scoped Matrix
+variable {m : ℕ}
+
+public theorem pairVec_ez_mul_pairVec_ez :
+    pairVec (ez m) 0 * pairVec 0 (ez m) = pairVec (ez m) (ez m) := by
+  rw [pairVec_mul]; simp
+
+end CFSG.ASVolI.ChH.AutPair

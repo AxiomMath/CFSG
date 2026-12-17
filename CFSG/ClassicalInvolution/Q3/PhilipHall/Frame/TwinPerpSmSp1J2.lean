@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp1Wit
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafQ16J2
 public import Certificates.Certificate397505
+import Certificates.Kernel.J2Cover.K19A
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentClassification.J2CoverAut
 
 public section
 
@@ -14,23 +17,6 @@ open CFSG.CGT.PushingUpLit.SolKNA.R4.Check (qGens)
 open Certificates.TwinPerpSmSp1
 
 set_option linter.unusedSectionVars false
-
-theorem j2SmallAutModel :
-    CFSG.Sporadic.SmallOddCore.AutModel CFSG.ComponentClassification.J2Cover.P
-      CFSG.ComponentClassification.J2Cover.R where
-  le := CFSG.ComponentClassification.J2Cover.P_le_R
-  conj_mem x hx p hp :=
-    (Subgroup.mem_normalizer_iff.1 (CFSG.ComponentClassification.J2Cover.R_le_normalizer hx) p).1
-      hp
-  surj α := by
-    obtain ⟨r, hr⟩ := CFSG.ComponentClassification.J2Cover.rConj_bijective.2 α
-    exact ⟨r, r.2, fun p => by rw [← hr, CFSG.ComponentClassification.J2Cover.rConj_apply]⟩
-  inj x _ hc := by
-    have hx : x ∈ Subgroup.centralizer
-        (CFSG.ComponentClassification.J2Cover.P : Set (Equiv.Perm (Fin 315))) :=
-      Subgroup.mem_centralizer_iff.2 fun p hp => (hc p hp).symm
-    rw [CFSG.ComponentClassification.J2Cover.centralizer_P, Subgroup.mem_bot] at hx
-    exact hx
 
 theorem j2Syl_le_R :
     Subgroup.closure (permsA 315 (qGens j2Wit.syl)) ≤ CFSG.ComponentClassification.J2Cover.R := by
@@ -44,11 +30,11 @@ theorem j2Syl_le_R :
   rw [hget] at hv ⊢
   interval_cases l
   · exact CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.perm_mem_R_of_sylow hv
-      CFSG.ComponentClassification.J2Cover.sylow_check.2.2.1
+      CertificateChecks.KernelJ2Cover.sylowC.2.2.1
   · exact CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.perm_mem_R_of_sylow hv
-      CFSG.ComponentClassification.J2Cover.sylow_check.2.2.2.1
+      CertificateChecks.KernelJ2Cover.sylowC.2.2.2.1
   · exact CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.perm_mem_R_of_sylow hv
-      CFSG.ComponentClassification.J2Cover.sylow_check.2.2.2.2
+      CertificateChecks.KernelJ2Cover.sylowC.2.2.2.2
 
 
 theorem leaf_j2 {n : ℕ} :
@@ -64,11 +50,11 @@ theorem leaf_j2 {n : ℕ} :
   · intro Y _ _ R' S t hP hF
     obtain ⟨ψ⟩ := hF
     have := hP.core.simple
-    have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+    have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     refine ⟨⟨ψ.trans CFSG.ComponentClassification.J2Cover.nativeEquivP⟩, ?_⟩
     exact isPGroup_core_of_oddCore hP
       (CFSG.ComponentClassification.J2Cover.ctuc_j2_almost_simple_involution_centralizer_odd_core_trivial
-        (genFittingFStar Y) ψ (Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab) t
+        (genFittingFStar Y) ψ (centralizer_genFittingFStar_eq_bot hP.core.nonab) t
         hP.core.datum.order)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1

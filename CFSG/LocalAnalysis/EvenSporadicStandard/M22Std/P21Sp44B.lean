@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Gl8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH2Sp44
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,7 +19,7 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.EvenSporadicStandard.M24Std
 
 theorem isCyclic_outer_of_lieModel_sp44 {E : Type} [Group E] (h : LieModel E .PSp 2 2 2) :
     IsCyclic (CFSG.ComponentClassification.OuterAutomorphisms.Outer E) := by
-  have hc := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = 2 ^ 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
@@ -83,23 +86,11 @@ theorem outerHom_eq_one_of_mem_centralizer (U : Subgroup G) [U.Normal] {k : G}
     rw [← this, mul_assoc, mul_inv_cancel, mul_one]⟩
 
 omit [Finite G] in
-theorem centralizer_normal (U : Subgroup G) [hU : U.Normal] :
-    (centralizer (U : Set G)).Normal := by
-  refine ⟨fun k hk g x hx => ?_⟩
-  have hx' : g⁻¹ * x * g ∈ U := by
-    have := hU.conj_mem x hx g⁻¹
-    simpa using this
-  have h := mem_centralizer_iff.1 hk _ hx'
-  calc x * (g * k * g⁻¹) = g * ((g⁻¹ * x * g) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-    _ = (g * k * g⁻¹) * x := by group
-
-omit [Finite G] in
 theorem decomp_commutes (U : Subgroup G) [hU : U.Normal]
     (hZ : ∀ u : U, (∀ g : U, g * u = u * g) → u = 1) {g u k : G} (hu : u ∈ U)
     (hk : k ∈ centralizer (U : Set G)) (hg : g = u * k) (hzg : z * g = g * z) :
     z * k = k * z := by
-  have hN := centralizer_normal U
+  have hN := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal U
   have hu' : z * u * z⁻¹ ∈ U := hU.conj_mem u hu z
   have hk' : z * k * z⁻¹ ∈ centralizer (U : Set G) := hN.conj_mem k hk z
   have h1 : u * k = (z * u * z⁻¹) * (z * k * z⁻¹) := by
@@ -130,7 +121,7 @@ theorem sp44_clause3
     Nonempty (↥(U ⊓ centralizer ({z} : Set G)) ≃* Equiv.Perm (Fin 6)) := by
   have hE := eData_Sp44 hU
   have hZ : ∀ u : U, (∀ g : U, g * u = u * g) → u = 1 := fun u hu => hE.chief.center u hu
-  have hc := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hU
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hU
   have hUcard : Nat.card U = 979200 := card_of_statedClassicalModel_psp_two_two hc
   have hcyc : IsCyclic (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥U) :=
     isCyclic_outer_of_lieModel_sp44 hU
@@ -143,7 +134,7 @@ theorem sp44_clause3
     let ε : ψ.ker →* G := D.subtype.comp ψ.ker.subtype
     have hε : Function.Injective ε := D.subtype_injective.comp ψ.ker.subtype_injective
     let N : Subgroup ψ.ker := (centralizer (U : Set G)).comap ε
-    have hNn : N.Normal := (centralizer_normal U).comap ε
+    have hNn : N.Normal := (HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal U).comap ε
     have hN' : (N.map θ.toMonoidHom).Normal := hNn.map _ θ.surjective
     rcases perm6_normal_bot_or_alt _ hN' with hbot | hA
     · have hmN : m ∈ N := hm
@@ -153,7 +144,7 @@ theorem sp44_clause3
     · exfalso
       have h360 : 360 ∣ Nat.card N := by
         have := Subgroup.card_dvd_of_le hA
-        rwa [Subgroup.card_map_of_injective θ.injective, card_alternatingGroup_six] at this
+        rwa [Subgroup.card_map_of_injective θ.injective, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := N) 5
         (dvd_trans (by norm_num) h360)

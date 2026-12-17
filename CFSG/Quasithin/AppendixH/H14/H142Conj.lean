@@ -78,10 +78,6 @@ theorem isElemAbelian_of_map_conj (p : ℕ) (c : X) {E : Subgroup X}
     group
   rwa [Subgroup.map_map, hcomp, Subgroup.map_id] at h'
 
-theorem card_map_conj (c : X) (E : Subgroup X) :
-    Nat.card ↥(E.map (MulAut.conj c).toMonoidHom) = Nat.card ↥E := by
-  exact Subgroup.card_map_of_injective (MulAut.conj c).injective
-
 theorem map_conj_inf_stabilizer {α : Type*} [MulAction X α] (c : X) (G : Subgroup X) (Y : α) :
     (G ⊓ MulAction.stabilizer X Y).map (MulAut.conj c).toMonoidHom =
       G.map (MulAut.conj c).toMonoidHom ⊓ MulAction.stabilizer X (c • Y) := by
@@ -173,10 +169,6 @@ theorem irreducible_of_map_conj (c : X) {M K : Subgroup X}
         group
       rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hWin g hgM]
   exact Subgroup.map_injective (MulAut.conj c).injective hW'
-
-theorem map_conj_injective (c : X) {A B : Subgroup X}
-    (h : A.map (MulAut.conj c).toMonoidHom = B.map (MulAut.conj c).toMonoidHom) : A = B := by
-  exact Subgroup.map_injective (MulAut.conj c).injective h
 
 theorem exists_mul_of_card_le [Finite X] {M E : Subgroup X} {N : ℕ} (g : Fin N → X) {Y : Type*}
     (act : X → Y) (hgM : ∀ k, g k ∈ M) (hE : E ≤ M)

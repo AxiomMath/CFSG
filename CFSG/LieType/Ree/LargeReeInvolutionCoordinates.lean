@@ -542,3 +542,125 @@ theorem forall_mem_sigmaPair (hK : Nat.card K = 2 ^ (2 * m + 1)) (a b c d e f g 
 end SigmaPair
 
 end CFSG.LieType.Ree.LargeReeInvolution
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZRF.FusTwo
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Chevalley.RootOps (orbitCertRoot)
+variable {K : Type} [Field K] [CharP K F4.prime] {a : ℕ}
+
+omit [CharP K F4.prime] in
+public theorem sylowL_one_eq_sylowVec : sylowL a K 1 = sylowVec a K (Pi.single 11 1) := by
+  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowX,
+    largeReeSigma_zero, pinnedX_zero]
+
+end CFSG.RankThree.PartOne.SEITZRF.FusTwo
+
+namespace CFSG.RankThree.PartOne.SEITZRF.FusTwo
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Chevalley.RootOps (orbitCertRoot)
+variable {K : Type} [Field K] [CharP K F4.prime] {a : ℕ}
+
+omit [CharP K F4.prime] in
+public theorem sylowVec_zero_eq_one : sylowVec a K 0 = 1 := by
+  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowL, sylowX,
+    largeReeSigma_zero, pinnedX_zero]
+
+end CFSG.RankThree.PartOne.SEITZRF.FusTwo
+
+namespace CFSG.Quasithin.F7Two
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {m : ℕ}
+
+public theorem tOne_ne_one (hK : Nat.card K = 2 ^ (2 * m + 1)) : sylowL m K 1 ≠ 1 := by
+  intro h
+  have h1 : sylowVec m K (Pi.single 11 1) = sylowVec m K 0 := by
+    have e1 : sylowVec m K (Pi.single 11 1) = sylowL m K 1 := by
+      simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowX,
+        largeReeSigma_zero, pinnedX_zero]
+    have e0 : sylowVec m K 0 = 1 := by
+      simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowL,
+        sylowX, largeReeSigma_zero, pinnedX_zero]
+    rw [e1, e0, h]
+  have h2 := congrFun ((bijOn_sylowVec hK).injOn (Set.mem_univ _) (Set.mem_univ _) h1) 11
+  simp at h2
+
+end CFSG.Quasithin.F7Two
+
+namespace CFSG.RankThree.PartOne.SEITZ12
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.RootOps
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+set_option linter.unusedSectionVars false
+variable {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
+
+public theorem phi4ml_sylowB_zero : sylowB m K 0 0 = 1 := by
+  simp [sylowB, sylowX, largeReeSigma_zero, pinnedX_zero]
+
+end CFSG.RankThree.PartOne.SEITZ12
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem wordEval_eq_prod_sylowX
+    (x : ℕ → K) (w : Word) :
+    wordEval K x w = (w.map fun f => sylowX K f.1 (polyEval x f.2)).prod := rfl
+
+end CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4
+
+namespace CFSG.Quasithin.B42F4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
+
+omit [Finite K] [CharP K F4.prime] in
+public theorem sylowH_zero_zero : sylowH m K 0 (0 : K) = 1 := by
+  simp [sylowH, sylowX, largeReeSigma_zero, pinnedX_zero]
+
+end CFSG.Quasithin.B42F4
+
+namespace CFSG.Quasithin.B42F4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
+
+omit [Finite K] [CharP K F4.prime] in
+public theorem sylowL_zero : sylowL m K (0 : K) = 1 := by
+  simp [sylowL, sylowX, largeReeSigma_zero, pinnedX_zero]
+
+end CFSG.Quasithin.B42F4

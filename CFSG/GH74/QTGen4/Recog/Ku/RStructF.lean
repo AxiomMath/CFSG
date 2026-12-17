@@ -194,7 +194,7 @@ theorem detw_conj (h : KuHyp G T M H P z) {w0 : Fin 2 → h.mNat.data.K}
     (Multiplicative.toAdd (h.mNat.data.E v))
   rw [one_mul] at key
   have hcv : c = conjAct (pCoreOf 2 M) ⟨r, hrN⟩ v := Subtype.ext (by
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     exact hc)
   have e : Multiplicative.toAdd (h.mNat.data.E c) =
       (A : Matrix (Fin 2) (Fin 2) h.mNat.data.K).mulVec
@@ -328,7 +328,7 @@ theorem a_ne_one (h : KuHyp G T M H P z) {w0 : Fin 2 → h.mNat.data.K} (hw0 : w
     h.mNat.data.E.injective (Multiplicative.toAdd.injective hEq)
   have hK' : y * (x : G) * y⁻¹ = x := by
     have := congrArg Subtype.val hEq2
-    rw [conjAct_apply_coe'] at this
+    rw [AutOn.coe_conjAct_apply] at this
     exact this
   apply hx
   exact Subtype.ext ((hK _ x.2 hK').trans (by simp))
@@ -350,7 +350,7 @@ theorem Bf_conj_y (h : KuHyp G T M H P z) {w0 : Fin 2 → h.mNat.data.K}
         ((Subgroup.mem_normalizer_iff.mp hyR s).mp hs)⟩ : ↥(pCoreOf 2 M)) =
       conjAct (pCoreOf 2 M) ⟨y, hyV⟩ ⟨r * s * r⁻¹ * s⁻¹, h.comm_mem_pCore hr hs⟩ :=
     Subtype.ext (by
-      rw [conjAct_apply_coe']
+      rw [AutOn.coe_conjAct_apply]
       show _ = y * (r * s * r⁻¹ * s⁻¹) * y⁻¹
       group)
   have hcv := h.mNat.data.conj_apply ⟨y, hyV⟩ ⟨r * s * r⁻¹ * s⁻¹, h.comm_mem_pCore hr hs⟩

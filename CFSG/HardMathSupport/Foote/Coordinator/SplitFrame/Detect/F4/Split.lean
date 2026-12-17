@@ -57,7 +57,7 @@ theorem exists_split_Q {q : ModGL Tag.F4 K} (hq : q ∈ Qθ Tag.F4 K) :
 
 theorem case_one {H B : Subgroup (ModGL Tag.F4 K)} (hBH : B ≤ H) (hBQ : B ≤ Qθ Tag.F4 K)
     (hnot : ¬ B ≤ XS K) : MPart K H := by
-  obtain ⟨b, hb, hbX⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hb, hbX⟩ := not_le_iff_exists_mem_notMem.1 hnot
   refine ⟨b, hBH hb, hBQ hb, ?_⟩
   by_contra hne
   apply hbX
@@ -78,14 +78,14 @@ theorem case_two {H : Subgroup (ModGL Tag.F4 K)} (hX : XS K ≤ H) {p : ModGL Ta
         conjSub s⁻¹ (conjSub (s * w) (Heis.Uneg Tag.F4 K)) := by
       rw [← conjSub_mul, inv_mul_cancel_left]
     rw [e]
-    exact conjSub_le_of_mem_of_le hsiH hB
+    exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hsiH hB
   by_cases hw0 : ∃ ν, heisCoord Tag.F4 K w ν ≠ 0
   · exact case_two_core K hX hwQ hwM hw0 hBw
   · exfalso
     push Not at hw0
     have hwU : w ∈ Uθ Tag.F4 K := ((heisCoord_spec Tag.F4 K).eq_zero_iff w hwQ).1 (funext hw0)
     apply hnot
-    exact conjSub_le_of_mem_of_le (X1_le_XS K (mul_mem hsX1 (Uθ_le_X1 K hwU)))
+    exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (X1_le_XS K (mul_mem hsX1 (Uθ_le_X1 K hwU)))
       ((Uneg_le_X1 K).trans (X1_le_XS K))
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4

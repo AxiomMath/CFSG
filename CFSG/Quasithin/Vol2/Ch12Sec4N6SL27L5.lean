@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6E
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,48 +11,6 @@ namespace N1246
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 open scoped IsMulCommutative Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem sl27l5_mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ h : G, h ∈ Subgroup.normalizer (A : Set G) → h ∈ Subgroup.normalizer (B : Set G) →
-      ∀ x ∈ ⁅A, B⁆, h * x * h⁻¹ ∈ ⁅A, B⁆ := by
-    intro h hhA hhB x hx
-    rw [Subgroup.commutator_def] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem s hs =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := hs
-      have hA' : h * a * h⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 hhA a).1 ha
-      have hB' : h * b * h⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.1 hhB b).1 hb
-      have e : h * ⁅a, b⁆ * h⁻¹ = ⁅h * a * h⁻¹, h * b * h⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator hA' hB'
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have := Subgroup.mul_mem _ ha hb
-      simpa [mul_assoc] using this
-    | inv a _ ha =>
-      have := Subgroup.inv_mem _ ha
-      simpa [mul_assoc] using this
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hA hB x hx, fun hx => ?_⟩
-  have h1 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ ∈ ⁅A, B⁆ :=
-    key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) (g * x * g⁻¹) hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rw [e] at h1
-  exact h1
-
-omit [Finite G] in
-private theorem sl27l5_comm_mul_right {d l q : G} (hdl : d * l = l * d) :
-    ⁅d, l * q⁆ = l * ⁅d, q⁆ * l⁻¹ := by
-  simp only [commutatorElement_def]
-  calc d * (l * q) * d⁻¹ * (l * q)⁻¹ = d * l * q * d⁻¹ * q⁻¹ * l⁻¹ := by group
-    _ = l * d * q * d⁻¹ * q⁻¹ * l⁻¹ := by rw [hdl]
-    _ = l * (d * q * d⁻¹ * q⁻¹) * l⁻¹ := by group
 
 omit [Finite G] in
 private theorem sl27l5_comm_left_mul {e d r : G} (he : e * (d * r * d⁻¹) = d * r * d⁻¹ * e) :
@@ -88,8 +48,8 @@ theorem commutator_D_Q_eq_bot {T L V E : Subgroup G} {z v : G} [IsMulCommutative
   have hTQ := hTsup.trans hLTQ
   have hLTcomm : L ⊔ T ≤ Subgroup.normalizer
       ((⁅T ⊓ Subgroup.centralizer (L : Set G), pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) :=
-    sup_le (fun l hl => sl27l5_mem_normalizer_commutator (hLD hl) (hLQ hl))
-      (fun t ht => sl27l5_mem_normalizer_commutator (hTD ht) (hTQ ht))
+    sup_le (fun l hl => mem_normalizer_commutator_of_mem (hLD hl) (hLQ hl))
+      (fun t ht => mem_normalizer_commutator_of_mem (hTD ht) (hTQ ht))
   have hPT : ⁅T ⊓ Subgroup.centralizer (L : Set G), pCoreOf 2 (L ⊔ T)⁆ ≤ T := by
     refine Subgroup.commutator_le.2 fun d hd q hq => ?_
     rw [commutatorElement_def]
@@ -114,7 +74,7 @@ theorem commutator_D_Q_eq_bot {T L V E : Subgroup G} {z v : G} [IsMulCommutative
       ⟨l⁻¹ * r, hqQ, (mul_inv_cancel_left l r).symm⟩
     rw [hrq]
     have hdl : d * l = l * d := (Subgroup.mem_centralizer_iff.1 hd.2 l hl.2).symm
-    rw [sl27l5_comm_mul_right hdl]
+    rw [fzrAux_comm_conj_mul hdl]
     have hlN := hLTcomm (hLsup hl.2)
     exact (Subgroup.mem_normalizer_iff.1 hlN (⁅d, q⁆)).1
       (Subgroup.commutator_mem_commutator hd hq)
@@ -128,7 +88,7 @@ theorem commutator_D_Q_eq_bot {T L V E : Subgroup G} {z v : G} [IsMulCommutative
       ((⁅T ⊓ Subgroup.centralizer (L : Set G), pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) := by
     intro g hg
     rw [← hcomm]
-    exact sl27l5_mem_normalizer_commutator
+    exact mem_normalizer_commutator_of_mem
       (CFSG.Quasithin.A4.mem_normalizer_inf hg
         (CFSG.Quasithin.F7.normalizer_le_normalizer_centralizer c.L1 (hL1 hg))) hg
   exact hN (hR1N.trans hNP)

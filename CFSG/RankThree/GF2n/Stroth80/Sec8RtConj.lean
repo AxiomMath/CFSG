@@ -10,18 +10,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G]
 
-private theorem aux_conj_mono {g : G} {S T : Subgroup G} (h : S ≤ T) :
-    conjSubgroup g S ≤ conjSubgroup g T := by
-  intro x hx
-  rw [mem_conjSubgroup] at hx ⊢
-  exact h hx
-
-private theorem aux_conj_fwd {L : Subgroup G} {g m s : G} (hsm : s ∈ conjSubgroup m L) :
-    g * s * g⁻¹ ∈ conjSubgroup (g * m) L := by
-  rw [mem_conjSubgroup] at hsm ⊢
-  rw [show (g * m)⁻¹ * (g * s * g⁻¹) * (g * m) = m⁻¹ * s * m by group]
-  exact hsm
-
 private theorem aux_conj_bwd {L : Subgroup G} {g m' s : G}
     (hmem : g * s * g⁻¹ ∈ conjSubgroup m' L) : s ∈ conjSubgroup (g⁻¹ * m') L := by
   rw [mem_conjSubgroup] at hmem ⊢
@@ -33,30 +21,6 @@ private theorem aux_Rt_le {M L : Subgroup G} {t : G} {X : Subgroup G}
   unfold Rt
   refine iSup₂_le fun m hm => ?_
   exact iSup_le fun ht => h m hm ht
-
-private theorem aux_le_Rt {M L : Subgroup G} {t m : G} (hm : m ∈ M)
-    (ht : t ∈ conjSubgroup m L) : conjSubgroup m L ≤ Rt M L t := by
-  unfold Rt
-  refine le_iSup₂_of_le m hm ?_
-  exact le_iSup_of_le ht le_rfl
-
-private theorem aux_Vt_le {M L B Z : Subgroup G} {t : G} {X : Subgroup G} (hZX : Z ≤ X)
-    (h : ∀ m ∈ M, t ∈ conjSubgroup m L → conjSubgroup m B ≤ X) : Vt M L B Z t ≤ X := by
-  unfold Vt
-  refine sup_le hZX ?_
-  refine iSup₂_le fun m hm => ?_
-  exact iSup_le fun ht => h m hm ht
-
-private theorem aux_le_Vt {M L B Z : Subgroup G} {t m : G} (hm : m ∈ M)
-    (ht : t ∈ conjSubgroup m L) : conjSubgroup m B ≤ Vt M L B Z t := by
-  unfold Vt
-  refine le_trans ?_ le_sup_right
-  refine le_iSup₂_of_le m hm ?_
-  exact le_iSup_of_le ht le_rfl
-
-private theorem aux_Z_le_Vt {M L B Z : Subgroup G} {t : G} : Z ≤ Vt M L B Z t := by
-  unfold Vt
-  exact le_sup_left
 
 theorem conjSubgroup_Rt_eq {M L : Subgroup G} {g : G} (hg : g ∈ M) (s : G) :
     conjSubgroup g (Rt M L s) = Rt M L (g * s * g⁻¹) := by

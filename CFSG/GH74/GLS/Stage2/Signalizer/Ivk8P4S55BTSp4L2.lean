@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagData
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherFormZero
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,29 +25,11 @@ section Central
 
 variable {G : Type*} [Group G]
 
-theorem commutator_central_left {s : G} (hs : s ∈ center G) (x w : G) :
-    ⁅s * x, w⁆ = ⁅x, w⁆ := by
-  have h := Subgroup.mem_center_iff.mp hs
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev]
-  calc s * x * w * (x⁻¹ * s⁻¹) * w⁻¹ = (s * (x * w * x⁻¹)) * s⁻¹ * w⁻¹ := by group
-    _ = ((x * w * x⁻¹) * s) * s⁻¹ * w⁻¹ := by rw [h]
-    _ = x * w * x⁻¹ * w⁻¹ := by group
-
-theorem commutator_central_right {t : G} (ht : t ∈ center G) (x y : G) :
-    ⁅x, t * y⁆ = ⁅x, y⁆ := by
-  have h := Subgroup.mem_center_iff.mp ht
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev]
-  calc x * (t * y) * x⁻¹ * (y⁻¹ * t⁻¹) = (x * t) * (y * x⁻¹ * y⁻¹) * t⁻¹ := by group
-    _ = (t * x) * (y * x⁻¹ * y⁻¹) * t⁻¹ := by rw [h]
-    _ = t * (x * y * x⁻¹ * y⁻¹) * t⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * t * t⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem conj_commutator_of_central {a x y s t : G} (hs : s ∈ center G) (ht : t ∈ center G)
     (hx : a * x * a⁻¹ = s * x) (hy : a * y * a⁻¹ = t * y) : a * ⁅x, y⁆ * a⁻¹ = ⁅x, y⁆ := by
   have h1 : a * ⁅x, y⁆ * a⁻¹ = ⁅a * x * a⁻¹, a * y * a⁻¹⁆ := by
     rw [← MulAut.conj_apply, map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
-  rw [h1, hx, hy, commutator_central_left hs, commutator_central_right ht]
+  rw [h1, hx, hy, commutatorElement_central_mul_left hs, comm_central_mul_right ht]
 
 end Central
 

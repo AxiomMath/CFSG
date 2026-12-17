@@ -1,9 +1,11 @@
 module
 
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralRotationIndexTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddSubgroupLeNormalIndexTwo
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralUniqueCentralInvolution
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -94,7 +96,7 @@ public theorem odd_subgroup_le_centralizer_of_large_dihedral_sylow_in_dihedral_s
     calc
       RM.index = RD.index :=
         Subgroup.index_comap_of_surjective RD eM.surjective
-      _ = 2 := dihedral_rotation_index_two
+      _ = 2 := index_zpowers_r_one
   have hRMnormal : RM.Normal :=
     Subgroup.normal_of_index_eq_two hRMindex
   have hcommle : commutator M ≤ RM :=

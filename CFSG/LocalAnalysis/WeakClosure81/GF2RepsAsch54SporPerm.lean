@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E2TwoProofSporM12
 
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5CalL0
 import CFSG.Quasithin.Background.RonanE43Out
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -66,7 +67,7 @@ theorem asch54SporGenAt_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check
     intro i hi hli hu Y hY hYc
     obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases Y hY
     have hji : j = i := hu j hj (by
-      rw [← hcj, ← card_subgroupOf_of_le hjM, ← hYj, hYc, card_subgroupOf_of_le hli,
+      rw [← hcj, ← UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj, hYc, UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hli,
         hcard i hi])
     subst hji
     exact hYj
@@ -75,7 +76,7 @@ theorem asch54SporGenAt_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check
         (Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[i]}).subgroupOf M ≠ ⊤ := by
     intro i hi hli hs htop
     apply hs
-    rw [← hcard i hi, ← card_subgroupOf_of_le hli, htop, Subgroup.card_top, hM]
+    rw [← hcard i hi, ← UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hli, htop, Subgroup.card_top, hM]
   have hgen : (Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[a]}).subgroupOf M ⊔
       (Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[b]}).subgroupOf M = ⊤ := by
     obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases _ ((hUle hTa).trans le_sup_left)
@@ -85,7 +86,7 @@ theorem asch54SporGenAt_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check
       rw [hYj, hjtop, Subgroup.subgroupOf_self]
     · exfalso
       have hdvd : c.sizes.getD a 0 ∣ c.sizes.getD j 0 := by
-        rw [← hcard a ha, ← card_subgroupOf_of_le hla, ← hcj, ← card_subgroupOf_of_le hjM, ← hYj]
+        rw [← hcard a ha, ← UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hla, ← hcj, ← UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj]
         exact Subgroup.card_dvd_of_le le_sup_left
       have hja := hmax j hj hdvd hs
       subst hja
@@ -97,9 +98,9 @@ theorem asch54SporGenAt_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check
   refine asch54SporGenAt_of_isLPair_of_aut hsC hP0 hOut (T₀ := U) hU
     ⟨hUle hTa, hUle hTb, hne a ha hla hsa, hne b hb hlb hsb,
       not_hasCompFactor_isCalL0_of_dvd hO hka
-        (dvd_of_eq (by rw [card_subgroupOf_of_le hla, hcard a ha])),
+        (dvd_of_eq (by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hla, hcard a ha])),
       not_hasCompFactor_isCalL0_of_dvd hO hkb
-        (dvd_of_eq (by rw [card_subgroupOf_of_le hlb, hcard b hb])), hgen⟩
+        (dvd_of_eq (by rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hlb, hcard b hb])), hgen⟩
     fun ψ hψ => ⟨map_eq_of_unique_card (hUle hTa) (huniq a ha hla hua) ψ hψ,
       map_eq_of_unique_card (hUle hTb) (huniq b hb hlb hub) ψ hψ⟩
 
@@ -153,7 +154,7 @@ theorem asch54SporGenAt_m22 :
   have hOut : Nat.card (Outer ↥M22Lat.Mgrp) ≤ 2 :=
     CFSG.Sporadic.Schreier.outer_card_le_of_equiv
       (CFSG.Quasithin.RonanE43.card_outer_le_of_card_mulAut_le
-        CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card)
+        H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card)
       (MulEquiv.subgroupCongr M22Lat.mGens_closure)
   refine asch54SporGenAt_of_permLat (rawIsEnc 22) M22Lat.cert hck
     (CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv.map fun f =>

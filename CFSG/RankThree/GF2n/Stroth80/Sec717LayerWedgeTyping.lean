@@ -50,13 +50,13 @@ theorem Ctx.sec717_typing_T (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpSta
   let π' : ↥(Rt M (LB M Q B) t) →* ↥(bar M Q (H0 M Z)) :=
     MonoidHom.codRestrict ((QuotientGroup.mk' (Q.subgroupOf M)).comp
       (Subgroup.inclusion hRM)) (bar M Q (H0 M Z)) fun x =>
-        (mk_mem_bar_iff_sec4 hQH _).mpr (hRH x.2)
+        (mk_mem_bar_iff hQH _).mpr (hRH x.2)
   have hπ'R : ∀ x, π' x ∈ (bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z)) :=
-    fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr x.2)
+    fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr x.2)
   have hπ'N : ∀ x, π' x ∈ (bar M Q (hc.CN t)).subgroupOf (bar M Q (H0 M Z)) ↔
       (x : G) ∈ hc.CN t := fun x => by
     rw [Subgroup.mem_subgroupOf]
-    exact mk_mem_bar_iff_sec4 hQCN _
+    exact mk_mem_bar_iff hQCN _
   obtain ⟨e, he⟩ := hc.sec717_transport_hom hZcard hZc hZV hs hZ0 ρΩ hsec M₀ φ hφπ T hT
   have he' : ∀ (x : ↥(Rt M (LB M Q B) t)) (u : Fin 3 ⊕ Fin 3 → K'),
       (e ((ρΩ x : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K') *ᵥ u) : M₀.E) = φ (π' x) (e u) :=
@@ -133,7 +133,7 @@ theorem Ctx.sec717_typing_T (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpSta
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M)
       ((r : ↥(bar M Q (H0 M Z))) : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp r.2)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp r.2)
     exact ⟨⟨(y : G), hyR⟩, Subtype.ext (Subtype.ext hy)⟩
   have hQmem : ∀ x : ↥(Rt M (LB M Q B) t), π' x = 1 → (x : G) ∈ Q := by
     intro x hx

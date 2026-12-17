@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8B16
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundPSL3
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreSec
 public import CFSG.ClassicalInvolution.Q3.Q3T8M11
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -39,7 +42,7 @@ theorem dich_transport {S Y : Type} [Group S] [Group Y] (ψ : S →* Y)
     ext y
     simp [MulAut.congr_apply]
   have hβk : β = MulAut.conj (e k) := by
-    rw [← hback, hρ, Q3PP.congr_conj]
+    rw [← hback, hρ, congr_conj']
   have hmem : e k ∈ R.map ψ := ⟨k, hkR, rfl⟩
   have hsq : e k * e k = 1 := by rw [← map_mul, hk2, map_one]
   rcases hu.unique (e k) hmem hsq with h1 | h1
@@ -117,7 +120,7 @@ theorem sl3_involutory_fixes {g₀ : SL(3, GaloisField 3 1)} (ρ : MulAut SL(3, 
     (hρ2 : ρ * ρ = 1)
     (hρR : ∀ r ∈ conjSub g₀ (Q3PP.rootSL2₃ (GaloisField 3 1)), ρ r = r) :
     ∃ k ∈ conjSub g₀ (Q3PP.rootSL2₃ (GaloisField 3 1)), k * k = 1 ∧ ρ = MulAut.conj k := by
-  rcases Q3PP.eq_one_or_conj_of_fixes_conjSub Q3PP.natCard_gf3 Q3PP.outOne_sl3_gf3 hρ2 hρR with
+  rcases Q3PP.eq_one_or_conj_of_fixes_conjSub Q3Z.natCard_galoisField_three Q3PP.outOne_sl3_gf3 hρ2 hρR with
     h | ⟨s, hs2, hs1, hsρ⟩
   · exact ⟨1, Subgroup.one_mem _, mul_one 1, by rw [h, map_one]⟩
   · have hcomm : ∀ r ∈ Q3PP.rootSL2₃ (GaloisField 3 1),
@@ -153,10 +156,10 @@ theorem m11_involutory_fixes {R : Subgroup ↥NativeSporadic.M11}
     (ρ : MulAut ↥NativeSporadic.M11) (hρ2 : ρ * ρ = 1) (hρR : ∀ r ∈ R, ρ r = r) :
     ∃ k ∈ R, k * k = 1 ∧ ρ = MulAut.conj k := by
   obtain ⟨k, rfl⟩ := Q3NM.m11_aut_inner ρ
-  have hZ : Subgroup.center ↥NativeSporadic.M11 = ⊥ := Q3.center_m11_eq_bot Q3.m11Facts
+  have hZ : Subgroup.center ↥NativeSporadic.M11 = ⊥ := Q3.center_m11_eq_bot MilestoneAssembly.m11Facts
   have hkk : k * k = 1 := by
     have h1 : MulAut.conj (k * k) = 1 := by rw [map_mul]; exact hρ2
-    exact (Q3PP.conj_eq_one_iff_of_center_eq_bot hZ _).mp h1
+    exact (conj_eq_one_iff_of_center_eq_bot hZ _).mp h1
   have hsk : s * k = k * s := by
     have h1 := hρR s hsR
     rw [MulAut.conj_apply] at h1
@@ -195,7 +198,7 @@ theorem invol_dich_proved : InvolDichSect := by
       exact hsurj
     have hker := castHom_ker_le_center hc' _ (D.ker_le_center 0)
     have hZ : Subgroup.center SL(3, GaloisField 3 1) = ⊥ :=
-      Q3PP.center_sl3_eq_bot Q3PP.natCard_gf3
+      center_sl3_eq_bot Q3Z.natCard_galoisField_three
     have hinj : Function.Injective (castHom hc' (D.hom 0)) := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       exact hker.trans hZ.le
@@ -214,7 +217,7 @@ theorem invol_dich_proved : InvolDichSect := by
     have hsurj' : Function.Surjective (castHom hc (D.hom 0)) := by
       rw [← MonoidHom.range_eq_top, range_castHom, MonoidHom.range_eq_top]
       exact hsurj
-    have hsimple : IsSimpleGroup ↥NativeSporadic.M11 := (Q3.m11Facts).1
+    have hsimple : IsSimpleGroup ↥NativeSporadic.M11 := (MilestoneAssembly.m11Facts).1
     have hinj : Function.Injective (castHom hc (D.hom 0)) := by
       rw [injective_iff_map_eq_one]
       intro x hx

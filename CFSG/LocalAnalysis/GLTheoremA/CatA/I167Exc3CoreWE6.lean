@@ -22,10 +22,10 @@ theorem exc3core_wobs_E6 {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ) (ha 
   have hu : exc3core_dngE6 (componentRoots (rootCharHom a) i).ncard = true := by
     rcases hn with h | h <;> simp [exc3core_dngE6, h]
   have hcap : Tag.E6.artifactRoots.length < 73 := by decide +kernel
-  exact ⟨exc3core_wobs_of_check RD.noG2_E6 73 exc3core_dngE6 exc3core_dngE6 hcap
+  exact ⟨exc3core_wobs_of_check CFSG.LieType.Steinberg.Adjoint.noG2_E6 73 exc3core_dngE6 exc3core_dngE6 hcap
       exc3core_eCheck_E6 a ha i hu hu,
     exc3core_unique_of_ker_lt (rootCharHom a) i
-      (exc3core_ker_lt_of_check RD.noG2_E6 73 exc3core_dngE6 exc3core_dngE6 hcap
+      (exc3core_ker_lt_of_check CFSG.LieType.Steinberg.Adjoint.noG2_E6 73 exc3core_dngE6 exc3core_dngE6 hcap
         exc3core_eCheck_E6 a ha i hu)⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.I167

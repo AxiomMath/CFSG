@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Std
 public import CFSG.Quasithin.H13.A5S136sp3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -173,7 +174,7 @@ theorem clause1 {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 2 ≤ f)
     (hαP : ∀ x ∈ (P : Subgroup X), α x ∈ (P : Subgroup X))
     (hαU : ∀ u ∈ omegaOneCenterOf (P : Subgroup X), α u = u) : α ∈ inner X := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨U, hU⟩ := exists_sylow_projUnipotent (r := 2) (K := K) 2 (by norm_num)
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_sylow e P U

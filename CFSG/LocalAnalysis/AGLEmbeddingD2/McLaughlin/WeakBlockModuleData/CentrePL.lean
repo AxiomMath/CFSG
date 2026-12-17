@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.P
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairBlocks
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPureAssembly
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -39,7 +40,7 @@ theorem centre_le_blockPL (hD2 : D1NoXBlock) {G : Type} [Group G] [Finite G] {P 
   have hfact := CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   rintro z ⟨hzL, hzC⟩
   have hzB : z ∈ barM M (Subgroup.normalizer (pCoreOf 2 H : Set G)) :=

@@ -18,6 +18,7 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelLayerBar
 public import CFSG.GH74.GLS.Stage2.Final.Named
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -96,9 +97,7 @@ theorem swapGL_comm_dg4 (a : GL (Fin 2) F) : swapGL F * dg4 a a = dg4 a a * swap
   exact mul_inv_eq_iff_eq_mul.1 this
 
 theorem yGL_comm_dg4 (a b : GL (Fin 2) F) : yGL F * dg4 a b = dg4 a b * yGL F :=
-  (diagGL_comm_yGL a b).symm
-
-theorem dRefl_inv' : (dRefl F)⁻¹ = dRefl F := inv_eq_of_mul_eq_one_right dRefl_mul_self
+  (Stage2.Final.ModelSp.diagGL_comm_yGL a b).symm
 
 variable {M : ModelData F}
 
@@ -173,7 +172,7 @@ theorem RotData.nu_rho1 : D.nu * D.rho1 * D.nu⁻¹ = D.rho1⁻¹ := by
   apply Subtype.ext
   show dg4 (dRefl F) (dRefl F) * dg4 D.R D.R * (dg4 (dRefl F) (dRefl F))⁻¹ =
     dg4 (-1 : GL (Fin 2) F) (-1) * (dg4 D.R D.R)⁻¹
-  rw [diagGL_inv, diagGL_inv, diagGL_mul, diagGL_mul, diagGL_mul, dRefl_inv', D.hcR, neg_one_mul]
+  rw [diagGL_inv, diagGL_inv, diagGL_mul, diagGL_mul, diagGL_mul, Stage2.Final.ModelBlock.dRefl_inv, D.hcR, neg_one_mul]
 
 theorem RotData.nu_rho2 : D.nu * D.rho2 * D.nu⁻¹ = D.rho2⁻¹ := by
   rw [RotData.nu, RotData.rho2, dP]
@@ -183,10 +182,10 @@ theorem RotData.nu_rho2 : D.nu * D.rho2 * D.nu⁻¹ = D.rho2⁻¹ := by
     dg4 (-1 : GL (Fin 2) F) (-1) * (dg4 D.R D.R⁻¹)⁻¹
   have h2 : dRefl F * D.R⁻¹ * dRefl F = -D.R := by
     have e : dRefl F * D.R⁻¹ * dRefl F = (dRefl F * D.R * dRefl F)⁻¹ := by
-      rw [mul_inv_rev, mul_inv_rev, dRefl_inv']
+      rw [mul_inv_rev, mul_inv_rev, Stage2.Final.ModelBlock.dRefl_inv]
       group
     rw [e, D.hcR, inv_neg, inv_inv]
-  rw [diagGL_inv, diagGL_inv, diagGL_mul, diagGL_mul, diagGL_mul, dRefl_inv', D.hcR, h2, inv_inv,
+  rw [diagGL_inv, diagGL_inv, diagGL_mul, diagGL_mul, diagGL_mul, Stage2.Final.ModelBlock.dRefl_inv, D.hcR, h2, inv_inv,
     neg_one_mul, neg_one_mul]
 
 theorem RotData.A_nu : (tP M * yP M) * D.nu = D.nu * (tP M * yP M) := by
@@ -231,10 +230,6 @@ theorem RotData.rho2_pow (j : ℕ) :
 omit D in
 theorem neg_one_gl_inv : (-1 : GL (Fin 2) F)⁻¹ = -1 := inv_eq_of_mul_eq_one_right (by simp)
 
-omit D in
-theorem neg_one_gl_ne_one (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 :=
-  ModelData.neg_one_ne_one_gl2 h2
-
 theorem RotData.rho1_pow_half {n : ℕ} (hRn : D.R ^ 2 ^ (n - 1) = -1) : D.rho1 ^ 2 ^ (n - 1) = 1 := by
   rw [D.rho1_pow]
   have : ((⟨dg4 D.R D.R, D.mem_rr⟩ : ↥M.K4) ^ 2 ^ (n - 1)) = M.xK := by
@@ -269,10 +264,10 @@ theorem RotData.false_of_pow_mem (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 3 ≤ n)
   · have h3 : dg4 a b = dg4 1 1 := by rw [h, diagGL_one]
     have h4 := (diagGL_inj h3).1
     rw [h4, one_pow] at hsq
-    exact neg_one_gl_ne_one h2 hsq
+    exact neg_one_ne_one_gl2 h2 hsq
   · have h4 := (diagGL_inj h).1
     rw [h4, neg_one_sq] at hsq
-    exact neg_one_gl_ne_one h2 hsq
+    exact neg_one_ne_one_gl2 h2 hsq
 
 theorem RotData.rho1_pow_ne_one (h2 : (2 : F) ≠ 0) (hZ : ZsTwo M) {n : ℕ} (hn : 3 ≤ n)
     (hRn : D.R ^ 2 ^ (n - 1) = -1) : D.rho1 ^ 2 ^ (n - 2) ≠ 1 := by
@@ -345,7 +340,7 @@ theorem RotData.rho1_pow_ne_rho2_pow (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 3 ≤ 
     nth_rewrite 1 [← hc2]
     exact inv_mul_cancel _
   rw [this] at hsq
-  exact neg_one_gl_ne_one h2 hsq
+  exact neg_one_ne_one_gl2 h2 hsq
 
 theorem RotData.hasSqLift {n : ℕ} (hn : 3 ≤ n) (hRn : D.R ^ 2 ^ (n - 1) = -1) :
     HasSqLift M (D.rho1 ^ 2 ^ (n - 2)) M.xK := by

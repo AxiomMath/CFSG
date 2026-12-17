@@ -32,7 +32,7 @@ theorem equiv_of_cover_three {L : Type} [Group L] [Finite L] (hLperf : Group.IsP
     · exact Or.inl ⟨h1, h2⟩
     · exact Or.inr ⟨h1, h2⟩
   set D := (StatedScalars (Fin 3) F).subgroupOf H with hD
-  have hDc : D ≤ Subgroup.center H := scalars_le_center H
+  have hDc : D ≤ Subgroup.center H := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H
   let α : H →* StatedProj H := QuotientGroup.mk' D
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective D
   have hαk : α.ker = D := QuotientGroup.ker_mk' D
@@ -85,7 +85,7 @@ theorem isSLThree_of_cover (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type}
   have hp : p.Prime := hadm.1
   have hq0 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSL 3 F)) .PSL 3 p f :=
-    lieModel_of_classical ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
+    Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
   have hga : (genericOrders .PSL 3 p f).1 = Nat.gcd 3 (p ^ f - 1) := rfl
   have h3g : 3 ∣ (genericOrders .PSL 3 p f).1 := by rw [hga]; exact Nat.dvd_gcd dvd_rfl h3
@@ -102,7 +102,7 @@ theorem isSLThree_of_cover (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type}
     exact (Nat.factorization_le_iff_dvd (genericOrders_fst_pos hadm).ne'
       Nat.card_pos.ne').2 hdv 3
   have hHperf : Group.IsPerfect (StatedSL 3 F) := by
-    have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3)
+    have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3)
       le_rfl
     exact Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 F).toMonoidHom)
       (specialLinearGroupEquivStatedSL 3 F).surjective
@@ -123,7 +123,7 @@ theorem isSUThree_of_cover (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type}
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSU 3 (p ^ f) F)) .PSU 3 p f :=
-    lieModel_of_classical ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
+    Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
   have hga : (genericOrders .PSU 3 p f).1 = Nat.gcd 3 (p ^ f + 1) := rfl
   have h3g : 3 ∣ (genericOrders .PSU 3 p f).1 := by rw [hga]; exact Nat.dvd_gcd dvd_rfl h3
@@ -149,13 +149,6 @@ theorem isSUThree_of_cover (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type}
 end Three
 
 section High
-
-theorem blueprintLieModel_of_models_lin {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (hm : CFSG.Models.LieModel X t n p f) (ht : t = .PSL ∨ t = .PSU) (hn : n ≠ 0) :
-    CFSG.Blueprint.LieModel X t n p f := by
-  obtain ⟨-, hcl | ⟨h0, -⟩⟩ := hm
-  · exact Or.inl ⟨by rcases ht with rfl | rfl <;> decide, hcl⟩
-  · exact absurd h0 hn
 
 theorem five_le_pRank_of_lin (hGA : CFSG.Open.GriessAllModelsStatement) {L : Type} [Group L]
     [Finite L] (hperf : Group.IsPerfect L) (hZ : Nat.card (Subgroup.center L) = 3)

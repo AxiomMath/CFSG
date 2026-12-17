@@ -2,20 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieOddFactor
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.SeitzReduction.RankOne.LieOdd
 
 open Finset
-
-theorem tri_succ (m : ℕ) : (m + 1) * (m + 1 - 1) / 2 = m * (m - 1) / 2 + m := by
-  rw [Nat.add_sub_cancel]
-  cases m with
-  | zero => rfl
-  | succ k =>
-    rw [show (k + 1 + 1) * (k + 1) = (k + 1) * (k + 1 - 1) + 2 * (k + 1) by
-      rw [Nat.add_sub_cancel]; ring, Nat.add_mul_div_left _ _ (by norm_num)]
 
 theorem twoPartBound_prod_Icc_two {q : ℕ} (x : ℕ → ℕ)
     (hx : ∀ i, 1 ≤ i → TwoPartBound (x i) (q ^ (i - 1) * (q - 1)) ((q + 1) * ordProj[2] i))
@@ -29,7 +22,7 @@ theorem twoPartBound_prod_Icc_two {q : ℕ} (x : ℕ → ℕ)
   | succ m hm ih =>
     rw [Finset.prod_Icc_succ_top (by omega)]
     refine (ih.mul (hx (m + 1) (by omega))).mono (le_of_eq ?_) (le_of_eq ?_)
-    · rw [tri_succ, Nat.add_sub_cancel, pow_add]
+    · rw [Nat.triangle_succ, Nat.add_sub_cancel, pow_add]
       obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
       simp only [Nat.add_sub_cancel]
       ring

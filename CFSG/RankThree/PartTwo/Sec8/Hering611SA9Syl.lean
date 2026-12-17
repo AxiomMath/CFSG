@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SA9Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,44 +16,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_conj_mem_of_isSylow {X B₁ B₂ : Subgroup G} (hle₁ : B₁ ≤ X)
-    (hle₂ : B₂ ≤ X) (hp₁ : IsPGroup 3 B₁) (hp₂ : IsPGroup 3 B₂)
-    (hi₁ : ¬ 3 ∣ (B₁.subgroupOf X).index) (hi₂ : ¬ 3 ∣ (B₂.subgroupOf X).index) :
-    ∃ l ∈ X, ∀ x : G, x ∈ B₂ ↔ l⁻¹ * x * l ∈ B₁ := by
-  have hP₁ : IsPGroup 3 ↥(B₁.subgroupOf X) :=
-    hp₁.of_equiv (Subgroup.subgroupOfEquivOfLe hle₁).symm
-  have hP₂ : IsPGroup 3 ↥(B₂.subgroupOf X) :=
-    hp₂.of_equiv (Subgroup.subgroupOfEquivOfLe hle₂).symm
-  let S₁ : Sylow 3 ↥X := hP₁.toSylow hi₁
-  let S₂ : Sylow 3 ↥X := hP₂.toSylow hi₂
-  obtain ⟨y, hy⟩ := MulAction.exists_smul_eq ↥X S₁ S₂
-  have key : ∀ z : ↥X, z ∈ (S₂ : Subgroup ↥X) ↔
-      ∃ s ∈ (S₁ : Subgroup ↥X), y * s * y⁻¹ = z := by
-    intro z
-    rw [← hy, Sylow.coe_subgroup_smul]
-    exact Iff.rfl
-  refine ⟨y, y.2, fun x => ?_⟩
-  constructor
-  · intro hx
-    obtain ⟨s, hs, hsx⟩ := (key ⟨x, hle₂ hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
-    have : s = y⁻¹ * ⟨x, hle₂ hx⟩ * y := by
-      rw [← hsx]
-      group
-    rw [this] at hs
-    exact Subgroup.mem_subgroupOf.mp hs
-  · intro hx
-    have hxX : x ∈ X := by
-      have h3 : (y : G) * ((y : G)⁻¹ * x * y) * (y : G)⁻¹ ∈ X :=
-        X.mul_mem (X.mul_mem y.2 (hle₁ hx)) (X.inv_mem y.2)
-      have : (y : G) * ((y : G)⁻¹ * x * y) * (y : G)⁻¹ = x := by group
-      rwa [this] at h3
-    have hs : (⟨(y : G)⁻¹ * x * y, hle₁ hx⟩ : ↥X) ∈ (S₁ : Subgroup ↥X) :=
-      Subgroup.mem_subgroupOf.mpr hx
-    have := (key ⟨x, hxX⟩).mpr ⟨_, hs, Subtype.ext (by
-      simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
-      group)⟩
-    exact Subgroup.mem_subgroupOf.mp this
-
 private theorem isPGroup_three_of_card_nine {B : Subgroup G} (hB : Nat.card B = 9) :
     IsPGroup 3 B :=
   IsPGroup.iff_card.mpr ⟨2, by simp [hB]⟩
@@ -65,19 +28,6 @@ private theorem not_three_dvd_index_of_card {X B : Subgroup G} (hBX : B ≤ X)
   omega
 
 end SylowInSubgroup
-
-private theorem mem_zpowers_three {H : Type} [Group H] {g x : H} (hord : orderOf g = 3)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g ∨ x = g ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h : g ^ (k % 3) = g ^ k := by
-    have h0 := zpow_mod_orderOf g k
-    rw [hord] at h0
-    simpa using h0
-  rw [← h]
-  have hm0 : 0 ≤ k % 3 := by omega
-  have hm3 : k % 3 < 3 := by omega
-  generalize k % 3 = m at hm0 hm3 ⊢
-  interval_cases m <;> simp
 
 private theorem a9fT1_cube : a9fT1 ^ 3 = 1 := by
   rw [pow_three]
@@ -119,7 +69,7 @@ private theorem a9fE0_le : a9fE0 ≤ a9fAlt6 := by
 
 private theorem a9fT2_not_mem : a9fT2 ∉ Subgroup.zpowers a9fT1 := by
   intro h
-  rcases mem_zpowers_three a9fT1_ord h with h' | h' | h'
+  rcases LocalAnalysis.UniquenessCase.UC22.InS3.UC49.zpowers_eq_triple a9fT1_ord h with h' | h' | h'
   · exact a9fT2_ne_one h'
   · exact a9fT2_ne_a9T1 h'
   · exact a9fT2_ne_sq h'
@@ -127,7 +77,7 @@ private theorem a9fT2_not_mem : a9fT2 ∉ Subgroup.zpowers a9fT1 := by
 private theorem a9_disjoint : Disjoint (Subgroup.zpowers a9fT1) (Subgroup.zpowers a9fT2) := by
   rw [Subgroup.disjoint_def]
   intro x hx1 hx2
-  rcases mem_zpowers_three a9fT2_ord hx2 with rfl | rfl | rfl
+  rcases LocalAnalysis.UniquenessCase.UC22.InS3.UC49.zpowers_eq_triple a9fT2_ord hx2 with rfl | rfl | rfl
   · rfl
   · exact absurd hx1 a9fT2_not_mem
   · exfalso

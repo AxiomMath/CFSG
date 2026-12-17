@@ -4,6 +4,9 @@ public import CFSG.Timmesfeld.Bridge.RootStructWTIWeyl
 public import CFSG.Timmesfeld.Bridge.RootStructWTIRank
 public import CFSG.Timmesfeld.Bridge.RootStructR2Thin
 public import CFSG.Timmesfeld.Bridge.RootStructWTIProps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,15 +15,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-private theorem map_conj_mul_eq (g k : G) (H : Subgroup G) :
-    H.map (MulAut.conj (g * k)).toMonoidHom =
-      (H.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
 
 section Line
 
@@ -202,7 +196,7 @@ theorem exists_mem_closure_conj_line_eq (h : Hyp G D) (hc : RootClosure D) (hs :
   have hμ2 := hD.mul_self_eq_one hμD
   have hr2 := hD.mul_self_eq_one hrD
   have hua : (rootGroup D a).map (MulAut.conj (r * μ)).toMonoidHom = rootGroup D a := by
-    rw [map_conj_mul_eq, hμa, map_conj_symm_of_mul_self_eq_one hr2 hra]
+    rw [LieType.Chevalley.map_conj_mul, hμa, map_conj_symm_of_mul_self_eq_one hr2 hra]
   have hu : ∀ t ∈ rootGroup D a ⊔ rootGroup D d, Commute (r * μ) t := by
     refine fun t ht => commute_of_mul_inv_mem h hc hs ha hd had hadD hdT hpL (hD.ne_one hpD)
       (Subgroup.mem_sup_left (rootSet_subset_rootGroup D a (mem_rootSet_self ha))) (hD.ne_one ha)
@@ -223,18 +217,8 @@ theorem exists_mem_closure_conj_line_eq (h : Hyp G D) (hc : RootClosure D) (hs :
         (mem_rootSet_self hpD))).symm⟩)
   · have := (hu t ht).inv_left
     rwa [mul_inv_rev, hD.inv_eq hμD, hD.inv_eq hrD] at this
-  · rw [map_conj_mul_eq, Subgroup.map_sup, hra, hrb, Subgroup.map_sup,
+  · rw [LieType.Chevalley.map_conj_mul, Subgroup.map_sup, hra, hrb, Subgroup.map_sup,
       map_conj_symm_of_mul_self_eq_one hμ2 hμa, map_conj_symm_of_mul_self_eq_one hμ2 hμc]
-
-theorem map_conj_eq_of_mul_self_eq_one {g : G} (hg : g * g = 1) {H : Subgroup G}
-    (hgH : ∀ u ∈ H, g * u * g⁻¹ ∈ H) : H.map (MulAut.conj g).toMonoidHom = H := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  refine le_antisymm ?_ fun u hu => ⟨g * u * g⁻¹, hgH u hu, ?_⟩
-  · rintro _ ⟨u, hu, rfl⟩
-    exact hgH u hu
-  · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hinv]
-    calc g * (g * u * g) * g = g * g * u * (g * g) := by group
-      _ = u := by rw [hg, one_mul, mul_one]
 
 theorem exists_special_of_not_mem_line (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
     (hCE : LineCentralizerEq D) (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d) (hadD : a * d ∈ D)
@@ -304,7 +288,7 @@ theorem commLambda : Moufang.CommLambda D := by
   intro y hy x₁ hx₁ x₂ hx₂ hyx₁ hyx₁D hyx₂ hyx₂D h4
   have hD := hL.hyp.root
   have hx₁y : x₁ * y ∈ D := by rw [← hyx₁.eq]; exact hyx₁D
-  have hx₁₂ := not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hx₁)
+  have hx₁₂ := Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hx₁)
     (hD.mul_self_eq_one hx₂) h4
   have hyT : y ∉ rootSet D x₁ := fun h' => hx₁₂ ((h'.2 x₂ hx₂).1 hyx₂)
   have hTI := hL.lineTI hx₁ hy hyx₁.symm hx₁y hyT
@@ -391,7 +375,7 @@ theorem exists_mem_nCore_conj_line_eq {a d : G} (ha : a ∈ D) (hd : d ∈ D) (h
   have hab₁ : Commute a b₁ := ((hb₁.2 a ha).2 hab.symm).symm
   have hb₁b : (rootGroup D a ⊔ rootGroup D b).map (MulAut.conj b₁).toMonoidHom =
       rootGroup D a ⊔ rootGroup D b :=
-    map_conj_eq_of_mul_self_eq_one hb₁2 fun u hu => Subgroup.mul_mem _ (Subgroup.mul_mem _
+    map_conj_eq_of_forall hb₁2 fun u hu => Subgroup.mul_mem _ (Subgroup.mul_mem _
       (Subgroup.mem_sup_right (rootSet_subset_rootGroup D b hb₁)) hu)
       (Subgroup.inv_mem _ (Subgroup.mem_sup_right (rootSet_subset_rootGroup D b hb₁)))
   have hbLc : b ∉ rootGroup D a ⊔ rootGroup D c := fun h' =>
@@ -404,7 +388,7 @@ theorem exists_mem_nCore_conj_line_eq {a d : G} (ha : a ∈ D) (hd : d ∈ D) (h
       rootGroup D a ⊔ rootGroup D c := by
     have hN := normalizesLine_of_special hD hL.special hQ hcD ha hac.symm
       (by rw [← hac.eq]; exact hacD) hb hab habD hcb hb₁
-    refine map_conj_eq_of_mul_self_eq_one hb₁2 fun u hu => ?_
+    refine map_conj_eq_of_forall hb₁2 fun u hu => ?_
     rw [sup_comm] at hu ⊢
     exact hN u hu
   refine ⟨b₁⁻¹ * k * b₁, ⟨?_, ?_⟩, ?_⟩
@@ -423,7 +407,7 @@ theorem exists_mem_nCore_conj_line_eq {a d : G} (ha : a ∈ D) (hd : d ∈ D) (h
       hkT a (Subgroup.mem_sup_left (rootSet_subset_rootGroup D a (mem_rootSet_self ha)))
     exact Subgroup.mem_centralizer_singleton_iff.2
       ((hab₁.symm.inv_left.mul_left hka).mul_left hab₁.symm).eq
-  · rw [show b₁⁻¹ * k * b₁ = b₁⁻¹ * k * b₁ from rfl, map_conj_mul_eq, hb₁b, map_conj_mul_eq, hkL,
+  · rw [show b₁⁻¹ * k * b₁ = b₁⁻¹ * k * b₁ from rfl, LieType.Chevalley.map_conj_mul, hb₁b, LieType.Chevalley.map_conj_mul, hkL,
       hb₁inv, hb₁c]
 
 end LineSetting

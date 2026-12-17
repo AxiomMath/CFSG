@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCQChain
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeCfgHolds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,22 +22,6 @@ namespace TenNineOneThree
 section Lift
 
 variable {H B : Type*} [Group H] [Group B]
-
-theorem map_map_conj (π : H →* B) (A : Subgroup H) (y : H) :
-    (A.map π).map (MulAut.conj (π y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map π := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext a
-  simp [MulAut.conj_apply]
-
-theorem map_conj_mul (A : Subgroup H) (w g : H) :
-    A.map (MulAut.conj (w * g)).toMonoidHom =
-      (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj w).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext a
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem IsWClosedIn.map_conj_eq {Q A Y : Subgroup H} (hA : IsWClosedIn Q A Y) (hQY : Q ≤ Y)
     {q : H} (hq : q ∈ Q) : A.map (MulAut.conj q).toMonoidHom = A := by
@@ -65,7 +54,7 @@ theorem isWClosedIn_map (π : H →* B) {Q A Y : Subgroup H} (hQ : IsSylowIn p Q
     have he : (MulAut.conj y).toMonoidHom a = q * (q⁻¹ * (y * a * y⁻¹)) := by
       simp [MulAut.conj_apply]
     rw [he]
-    exact W.mul_mem (mem_sup_left hq) (mem_sup_right hk)
+    exact W.mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hk)
   have hQW : IsSylowIn p Q W := by
     refine ⟨le_sup_left, hQ.isPGroup, fun hdvd => hQ.not_dvd_relIndex ?_⟩
     rw [← Subgroup.relIndex_mul_relIndex Q W Y le_sup_left hWY]
@@ -75,7 +64,7 @@ theorem isWClosedIn_map (π : H →* B) {Q A Y : Subgroup H} (hQ : IsSylowIn p Q
   set E : Subgroup W := (A.map (MulAut.conj y).toMonoidHom).subgroupOf W with hE
   have hEp : IsPGroup p E :=
     ((hQ.isPGroup.to_le hA.1).map _).comap_of_injective W.subtype W.subtype_injective
-  obtain ⟨w, hw⟩ := exists_conj_le_of_card_full hQWc hEp
+  obtain ⟨w, hw⟩ := exists_conj_le_of_card hQWc hEp
   have hg : (w : H)⁻¹ * y ∈ Y := Y.mul_mem (Y.inv_mem (hWY w.2)) hy
   have hle : A.map (MulAut.conj ((w : H)⁻¹ * y)).toMonoidHom ≤ Q := by
     rintro _ ⟨a, ha, rfl⟩
@@ -94,7 +83,7 @@ theorem isWClosedIn_map (π : H →* B) {Q A Y : Subgroup H} (hQ : IsSylowIn p Q
   have hwQ : π w ∈ Q.map π := hWQ (Subgroup.mem_map_of_mem π w.2)
   obtain ⟨q, hq, hqw⟩ := hwQ
   have hy' : y = (w : H) * ((w : H)⁻¹ * y) := by group
-  rw [map_map_conj, hy', map_conj_mul, hfix, ← map_map_conj, ← hqw, map_map_conj,
+  rw [ggStBb_map_map_conj, hy', map_conj_mul_eq, hfix, ← ggStBb_map_map_conj, ← hqw, ggStBb_map_map_conj,
     hA.map_conj_eq hQ.le hq]
 
 end Lift
@@ -165,7 +154,7 @@ omit [Finite G] in
 theorem map_ker_agl81PiHat : (agl81PiHat H K).ker.map H.subtype = d1PlusCore 3 H K := by
   unfold agl81PiHat d1PlusCore
   rw [← MonoidHom.comap_ker, MonoidHom.ker_rangeRestrict,
-    CFSG.Sporadic.Recognition.LyonsSims.ker_conjNormal_eq_centralizer K]
+    ker_conjNormal K]
 
 omit [Finite G] in
 theorem mem_d1PlusCore_of_mem_ker {x : H} (hx : x ∈ (agl81PiHat H K).ker) :
@@ -198,30 +187,6 @@ theorem card_map_agl81PiHat_or {A : Subgroup G} (hAH : A ≤ H) (hA3 : Nat.card 
     intro a ha
     exact mem_d1PlusCore_of_mem_ker (x := ⟨a, hAH ha⟩) (hbot (Subgroup.mem_subgroupOf.mpr ha))
   · exact Or.inl h3
-
-theorem inf_eq_bot_of_card_three {A₁ A₂ : Subgroup G} (h1 : Nat.card A₁ = 3)
-    (h2 : Nat.card A₂ = 3) (hne : A₁ ≠ A₂) {b : G} (hb1 : b ∈ A₁) (hb2 : b ∈ A₂) : b = 1 := by
-  by_contra hb
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hob : orderOf b = 3 := by
-    have hd : orderOf b ∣ 3 := by
-      rw [← h1, ← Subgroup.orderOf_mk b hb1]
-      exact orderOf_dvd_natCard _
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hb
-    · exact h
-  have hz : Nat.card (zpowers b) = 3 := by rw [Nat.card_zpowers, hob]
-  have e1 : zpowers b = A₁ :=
-    Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hb1) (by rw [hz, h1])
-  have e2 : zpowers b = A₂ :=
-    Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hb2) (by rw [hz, h2])
-  exact hne (e1.symm.trans e2)
-
-theorem exists_orderOf_three_of_card {A : Subgroup G} (h : Nat.card A = 3) :
-    ∃ a ∈ A, orderOf a = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := A) 3 (by rw [h])
-  exact ⟨a, a.2, by rw [← Subgroup.orderOf_coe] at ha; exact ha⟩
 
 end Derive
 
@@ -265,7 +230,7 @@ theorem agl81TenNineOneThreeWCQCfg_of_ai (hAi : AGL81TenNineOneThreeAiCfg G) :
     intro hX heq
     obtain ⟨b, hb2, hb3⟩ := exists_orderOf_three_of_card h2c
     have hb1 : b ∉ A₁ := fun hb1 => by
-      have := inf_eq_bot_of_card_three h1c h2c hne hb1 hb2
+      have := eq_one_of_mem_of_card_eq_three h1c h2c hne hb1 hb2
       rw [this, orderOf_one] at hb3
       omega
     have hbm : agl81PiHat H K ⟨b, h2H hb2⟩ ∈ (A₁.subgroupOf H).map (agl81PiHat H K) := by
@@ -290,11 +255,11 @@ theorem agl81TenNineOneThreeWCQCfg_of_ai (hAi : AGL81TenNineOneThreeAiCfg G) :
     obtain ⟨b, hb2, hb3⟩ := exists_orderOf_three_of_card h2c
     have hab : b ∉ zpowers a := fun hb => by
       have hza : zpowers a ≤ A₁ := (Subgroup.zpowers_le).mpr ha1
-      have := inf_eq_bot_of_card_three h1c h2c hne (hza hb) hb2
+      have := eq_one_of_mem_of_card_eq_three h1c h2c hne (hza hb) hb2
       rw [this, orderOf_one] at hb3
       omega
     have hnc : ¬ IsCyclic (A₁ ⊔ A₂ : Subgroup G) :=
-      TenNineOneThree.not_isCyclic_of_mem (mem_sup_left ha1) (mem_sup_right hb2) ha3 hb3 hab
+      TenNineOneThree.not_isCyclic_of_mem (Subgroup.mem_sup_left ha1) (Subgroup.mem_sup_right hb2) ha3 hb3 hab
     have hp : IsPGroup 3 (A₁ ⊔ A₂ : Subgroup G) :=
       hQ'p.to_le (sup_le (h1L.trans inf_le_left) (h2L.trans inf_le_left))
     have h2 := two_le_pRank_of_not_isCyclic Nat.prime_three (by norm_num) hp hnc

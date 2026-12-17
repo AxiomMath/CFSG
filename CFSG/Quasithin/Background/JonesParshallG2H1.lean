@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.JonesParshallG2Torus
 public import CFSG.Quasithin.Background.JonesParshallSp4H1
 public import CFSG.Quasithin.Background.JonesParshallWords
 public import CFSG.Quasithin.Background.JonesParshallG2Cocycle
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -18,7 +21,7 @@ theorem diag3_mul_transvection {a b e : F} (h : a * b * e = 1) {i j : Fin 3} (hi
     (hd : ![a, b, e] i = ![a, b, e] j) (x : F) :
     diag3 a b e h * transvection hij x = transvection hij x * diag3 a b e h := by
   have hc := sl3Diag_conj_transvection (d := ![a, b, e]) (by simpa using h) hij x
-  have hne : ![a, b, e] j ≠ 0 := sl3Diag_ne_zero (d := ![a, b, e]) (by simpa using h) j
+  have hne : ![a, b, e] j ≠ 0 := sl3Diag_ne_zero (w := ![a, b, e]) (by simpa using h) j
   have hx : ![a, b, e] j * x * (![a, b, e] j)⁻¹ = x := by field_simp
   rw [hd, hx] at hc
   have hD : sl3Diag ![a, b, e] (by simpa using h) = diag3 a b e h := rfl
@@ -49,7 +52,7 @@ theorem fix_torus {a b e : F} (h : a * b * e = 1) {g : ↥(cayleyGroup F)}
 
 theorem transvection_eq_zero {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) {i j : Fin 3} (hij : i ≠ j)
     (x : F) : ψ (g2A (transvection hij x)) = 0 := by
-  have hcc : c * c ≠ 1 := by rw [← sq]; exact sq_ne_one hc1
+  have hcc : c * c ≠ 1 := by rw [← sq]; exact sq_ne_one_of_ne_one hc1
   have hci : c * (c * c)⁻¹ = c⁻¹ := by field_simp
   have hcc' : (c * c)⁻¹ * c = c⁻¹ := by field_simp
   have key : ∀ {a b e : F} (h : a * b * e = 1), ![a, b, e] i = ![a, b, e] j → a ≠ 1 → b ≠ 1 →

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKITb
 public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem pCoreOf_le_normalizer (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX :
 theorem commutator_le_inf (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lFamily T)
     (hXL : X ≤ L) : ⁅pCoreOf 2 L, X⁆ ≤ X ⊓ pCoreOf 2 L := by
   rw [inf_comm]
-  exact commutator_le_inf_of_normalizes (pCoreOf_le_normalizer hT hL hX hXL)
+  exact commutator_le_inf_of_le_normalizer (pCoreOf_le_normalizer hT hL hX hXL)
     (hXL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L))
 
 theorem IsNatBlock.inf_cases (h : IsNatBlock X n) (hn : 2 ≤ n) (hXL : X ≤ L) :

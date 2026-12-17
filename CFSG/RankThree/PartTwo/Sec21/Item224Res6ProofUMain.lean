@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofUBT
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofOut
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofRat
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofUWt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -133,7 +135,7 @@ theorem oddFixedBorelTits_uP (hf : Even f) (hn : n = 4 ∨ n = 5)
     have hfix : t₀ (QuotientGroup.mk' (uZ h n) e) = QuotientGroup.mk' (uZ h n) e := by
       have h1 := Subgroup.mem_centralizer_iff.mp (hTE ht₀) _ (hE₀E e he)
       apply hcinj
-      rw [← mul_conj_mul_inv t₀ (QuotientGroup.mk' (uZ h n) e), ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv t₀ (QuotientGroup.mk' (uZ h n) e), ← h1, mul_inv_cancel_right]
     rw [← hAφ, conjField_apply_mk] at hfix
     have hcube : (⟨(A : GL (Fin n) K) * CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.glAut φ
         (e : GL (Fin n) K) * (A : GL (Fin n) K)⁻¹,

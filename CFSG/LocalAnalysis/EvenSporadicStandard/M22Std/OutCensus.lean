@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngineGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,19 +37,6 @@ abbrev AutNorm (Y : Type) [Group Y] (F : Subgroup Y) : Subgroup (MulAut Y) :=
       μ ∈ InvClassG Y F 768 16 ∨ μ ∈ InvClassG Y F 384 8 ∨ μ ∈ InvClassG Y F 128 8 ∨
         μ ∈ InvClassG Y F 192 4 ∨ μ ∈ InvClassG Y F 64 4)
 
-theorem card_centralizer_singleton_congr {X Y : Type} [Group X] [Group Y] (Ψ : X ≃* Y) (a : X) :
-    Nat.card (centralizer ({a} : Set X)) = Nat.card (centralizer ({Ψ a} : Set Y)) :=
-  Nat.card_congr
-    { toFun := fun c => ⟨Ψ c.1, by
-        have := mem_centralizer_singleton_iff.1 c.2
-        exact mem_centralizer_singleton_iff.2 (this.map Ψ)⟩
-      invFun := fun c => ⟨Ψ.symm c.1, by
-        have := mem_centralizer_singleton_iff.1 c.2
-        refine mem_centralizer_singleton_iff.2 (Ψ.injective ?_)
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply, this]⟩
-      left_inv := fun c => Subtype.ext (Ψ.symm_apply_apply c.1)
-      right_inv := fun c => Subtype.ext (Ψ.apply_symm_apply c.1) }
-
 variable {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (F : Subgroup X)
 
 @[expose] noncomputable def normAutEquiv :
@@ -56,7 +45,7 @@ variable {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (F : Subgroup X)
         Set (MulAut Y))) :=
   (Subgroup.equivMapOfInjective _ (MulAut.congr e).toMonoidHom (MulAut.congr e).injective).trans
     (MulEquiv.subgroupCongr (by
-      rw [Subgroup.map_equiv_normalizer_eq, innerImage_map' e (MulAut.congr e) (congr_conj e)]))
+      rw [Subgroup.map_equiv_normalizer_eq, innerImage_map' e (MulAut.congr e) (congr_conj' e)]))
 
 theorem coe_normAutEquiv (μ : ↥(normalizer ((innerImage X F : Subgroup (MulAut X)) :
     Set (MulAut X)))) : ((normAutEquiv e F μ : ↥(normalizer ((innerImage Y (F.map e.toMonoidHom) :
@@ -75,7 +64,7 @@ theorem normAutEquiv_mem_invClassG (μ : ↥(normalizer ((innerImage X F : Subgr
     normAutEquiv e F μ ∈ InvClassG Y (F.map e.toMonoidHom) c f ↔ μ ∈ InvClassG X F c f := by
   have hc : Nat.card (centralizer ({normAutEquiv e F μ} : Set _)) =
       Nat.card (centralizer ({μ} : Set _)) :=
-    (card_centralizer_singleton_congr (normAutEquiv e F) μ).symm
+    (card_centralizer_mulEquiv_ex (normAutEquiv e F) μ).symm
   have hf : Nat.card {y : Y // y ∈ F.map e.toMonoidHom ∧
       (normAutEquiv e F μ : MulAut Y) y = y} =
         Nat.card {y : X // y ∈ F ∧ (μ : MulAut X) y = y} := by
@@ -90,12 +79,12 @@ theorem normAutEquiv_mem_invClassG (μ : ↥(normalizer ((innerImage X F : Subgr
 theorem coe_normAutEquiv_mem_innerImage (μ : ↥(AutNorm X F)) :
     (normAutEquiv e F μ : MulAut Y) ∈ innerImage Y (F.map e.toMonoidHom) ↔
       (μ : MulAut X) ∈ innerImage X F := by
-  rw [coe_normAutEquiv, ← innerImage_map' e (MulAut.congr e) (congr_conj e) F]
+  rw [coe_normAutEquiv, ← innerImage_map' e (MulAut.congr e) (congr_conj' e) F]
   exact Subgroup.mem_map_iff_mem (f := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective
 
 theorem coe_normAutEquiv_mem_innerImage_top (μ : ↥(AutNorm X F)) :
     (normAutEquiv e F μ : MulAut Y) ∈ innerImage Y ⊤ ↔ (μ : MulAut X) ∈ innerImage X ⊤ := by
-  rw [coe_normAutEquiv, ← innerImage_top_map' e (MulAut.congr e) (congr_conj e)]
+  rw [coe_normAutEquiv, ← innerImage_top_map' e (MulAut.congr e) (congr_conj' e)]
   exact Subgroup.mem_map_iff_mem (f := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective
 
 theorem AutCensus.map_equiv (h : AutCensus X F) : AutCensus Y (F.map e.toMonoidHom) := by

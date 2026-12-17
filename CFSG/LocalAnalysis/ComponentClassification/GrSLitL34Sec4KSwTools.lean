@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Cover59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,11 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_subtype_subgroupOf_self {L : Subgroup G} (H : Subgroup L) :
-    (H.map L.subtype).subgroupOf L = H := by
-  rw [← comap_subtype, comap_map_eq_self_of_injective L.subtype_injective]
 
 omit [Finite G] in
 theorem mem_of_inv_mul_mem_of_odd {H : Type*} [Group H] {N : Subgroup H} [N.Normal] {y w : H}
@@ -78,7 +76,7 @@ theorem le_gsFixedLayer_of_isPGroup {J P : Subgroup G} {z : G}
     rw [Subgroup.orderOf_mk]
     have h1 : orderOf (⟨o, ho⟩ : ↥(oddIn J)) ∣ Nat.card ↥(oddIn J) := orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at h1
-    exact (UnbalancedCorr.odd_card_map_pPrimeCore J).of_dvd_nat h1
+    exact (UnbalancedGS.odd_card_map_pPrimeCore_two J).of_dvd_nat h1
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨p, hp⟩
   have hpk : orderOf (⟨p, hpH⟩ : H) = 2 ^ k := by
     rw [Subgroup.orderOf_mk, ← hk, Subgroup.orderOf_mk]
@@ -100,7 +98,7 @@ theorem odd_card_zStarIn_of_inf_eq_bot {S J : Subgroup G}
   have hcy : c * (y : G) * c⁻¹ ∈ zStarIn J := by
     have : (Open.fusionZStar ↥J).Characteristic := inferInstance
     exact (mem_normalizer_iff.mp
-      (normalizer_le_normalizer_map_of_characteristic J (Open.fusionZStar ↥J) hcN) _).mp y.2
+      (normalizer_le_normalizer_map_characteristic J (Open.fusionZStar ↥J) hcN) _).mp y.2
   have h1 : c * (y : G) * c⁻¹ ∈ S ⊓ zStarIn J := mem_inf.mpr ⟨hcS _ (mem_zpowers _), hcy⟩
   rw [hZ, mem_bot, mul_inv_eq_one, mul_eq_left] at h1
   rw [h1, orderOf_one] at hy2
@@ -116,7 +114,7 @@ theorem inf_zStarIn_eq_bot_of_sup {T J L P : Subgroup G} (hP : IsPGroup 2 P) (hT
   have hsub : T.subgroupOf L ⊔ pPrimeCore 2 ↥L = ⊤ := by
     have h1 : (T ⊔ oddIn L).subgroupOf L = ⊤ := by rw [hTLs, subgroupOf_self]
     unfold oddIn at h1
-    rwa [subgroupOf_sup hTL (map_subtype_le _), map_subtype_subgroupOf_self] at h1
+    rwa [subgroupOf_sup hTL (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h1
   have hyy : (⟨y, hyL⟩ : L) ∈ ((T.subgroupOf L ⊔ pPrimeCore 2 ↥L : Subgroup L) : Set L) := by
     rw [hsub]
     exact mem_top _
@@ -176,11 +174,11 @@ theorem le_of_sup_oddIn_eq_of_normalizer {L T K' : Subgroup G} (hLper : ⁅L, L�
       rw [mem_subgroupOf, hsupL]
       exact y.2
     unfold oddIn at h1
-    rw [subgroupOf_sup hTL (map_subtype_le _), map_subtype_subgroupOf_self] at h1
+    rw [subgroupOf_sup hTL (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h1
     have hTK' : T.subgroupOf L ≤ K'.subgroupOf L := fun t ht =>
       mem_subgroupOf.mpr (hTK (mem_subgroupOf.mp ht))
     exact sup_le_sup_right hTK' _ h1
-  have hle := le_of_perfect_le_sup_of_odd hR hRK (GrS4.isPerfect_subgroupOf le_rfl hLper) hsub
+  have hle := le_of_perfect_le_sup_of_odd hR hRK (isPerfect_subgroupOf le_rfl hLper) hsub
   intro l hl
   exact mem_subgroupOf.mp (hle (show (⟨l, hl⟩ : L) ∈ L.subgroupOf L from hl))
 
@@ -194,7 +192,7 @@ theorem normalizer_le_of_wData (hPar : L34ParabolicGenerationFact) {J P S₁ D W
   set M : Subgroup G := normalizer (W : Set G) with hM
   have hOM : oddIn J ≤ M := by
     have hDN : D ≤ normalizer ((oddIn J : Subgroup G) : Set G) := fun d hd =>
-      normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J)
+      normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J)
         (GrS4.withKernel_le_normalizer J (hS₁J (hDS hd)))
     have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 3
       Nat.prime_two D (oddIn J) hD.isElemAbelian (by norm_num; omega) hDN

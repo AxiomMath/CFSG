@@ -21,7 +21,7 @@ theorem isEmpty_a6_of_lieModel
     IsEmpty (B ⧸ center B ≃* alternatingGroup (Fin 6)) := by
   refine ⟨fun eA => hne ?_⟩
   have hlieB : Blueprint.LieModel (B ⧸ center B) τ' n' p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hlie
   obtain ⟨h1, h2, -⟩ := lieModel_of_a6 ⟨eA⟩ hadm hp2 hlieB
   exact ⟨h1, h2⟩

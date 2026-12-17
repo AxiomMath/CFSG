@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Ctx
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -54,17 +56,6 @@ theorem specialLinearRep_apply {W : Type} [CommGroup W] [Module (ZMod 2) (Additi
     {L : Subgroup (MulAut W)} {G : Type} [Group G] (σ : G ≃* ↥L) (x : G) :
     specialLinearRep σ x = mulAutLinear ((σ x : ↥L) : MulAut W) :=
   rfl
-
-private theorem w183_commutator_mul_center {G : Type} [Group G] {z z' a b : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) :
-    ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have hz1 : ⁅z, b * z'⁆ = 1 :=
-    Commute.commutator_eq ((Subgroup.mem_center_iff.mp hz (b * z')).symm)
-  have hz2 : ⁅a, z'⁆ = 1 :=
-    Commute.commutator_eq (Subgroup.mem_center_iff.mp hz' a)
-  rw [commutatorElement_mul_left_eq_conj_mul, hz1,
-    commutatorElement_mul_right_eq_mul_conj, hz2]
-  group
 
 theorem exists_mulEquiv_specialLinear_of_lieModel
     {W : Type} [CommGroup W]
@@ -236,13 +227,6 @@ theorem specialLinearRep_ne_one {W : Type} [CommGroup W] [Finite W] [Module (ZMo
   apply Additive.ofMul.injective
   simpa using h1
 
-private theorem w183_mem_fixV_zpowers {W : Type} [CommGroup W] (a : MulAut W) (u : W) :
-    u ∈ fixV (Subgroup.zpowers a) ↔ a u = u := by
-  rw [show u ∈ fixV (Subgroup.zpowers a) ↔
-      Subgroup.zpowers a ≤ MulAction.stabilizer (MulAut W) u by
-    simp only [mem_fixV, _root_.IsConcreteLE.le_iff, MulAction.mem_stabilizer_iff, MulAut.smul_def]]
-  rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-
 theorem mQuot_fixV_zpowers_eq_finrank_range_sub_one {W : Type} [CommGroup W] [Finite W]
     [Module (ZMod 2) (Additive W)] (a : MulAut W) :
     E3.mQuot ⊤ (fixV (Subgroup.zpowers a)) =
@@ -259,7 +243,7 @@ theorem mQuot_fixV_zpowers_eq_finrank_range_sub_one {W : Type} [CommGroup W] [Fi
     (ψ : Additive W →+ _).toMultiplicativeRight
   have hker : φ.ker = fixV (Subgroup.zpowers a) := by
     ext w
-    rw [MonoidHom.mem_ker, w183_mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, UniquenessCase.PartTwo.s16h_mem_fixV_zpowers_iff]
     constructor
     · intro h
       have h1 : ψ (Additive.ofMul w) = 0 := by

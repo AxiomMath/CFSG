@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryRTwoSetup
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.GH74.BNPair.L15Maschke
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem le_of_comm_of_le_sup_zpowers [Finite G] {R B A : Subgroup G} {t : G} (ht
   obtain ⟨r, hr, z, hz, hrz'⟩ := hb'
   have hrz : r * z = b := hrz'
   have hz1 : z = t := by
-    rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+    rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
     · exact absurd (by rw [← hrz, mul_one]; exact hr) hbR
     · rfl
   rw [hz1] at hrz

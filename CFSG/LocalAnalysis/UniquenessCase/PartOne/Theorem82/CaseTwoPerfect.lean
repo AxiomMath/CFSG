@@ -16,6 +16,10 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.GroupTheory.PrimeField.SteinbergBNPowerComparison
 import CFSG.Quasithin.MS93.S45C1
 import CFSG.RankThree.PartOne.SRC.ProductCover
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -85,7 +89,7 @@ theorem mem_L_of_mem_ker_of_pow_three_eq_one (c : Ctx812E G) {y : G}
   have hcommER : ∀ a ∈ E, ∀ b ∈ R, a * b = b * a :=
     fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hEcent ha) b hb).symm
   have hsup_ab : CFSG.Open.IsElemAbelian 3 (E ⊔ R) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hEab (CFSG.Open.isElemAbelian_zpowers hy3) hcommER
+    CFSG.Open.IsElemAbelian.sup_of_commute hEab (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcommER
   have hsup_le_M : E ⊔ R ≤ c.S.M := sup_le hEM hR_le_M
   have hsup_card : Nat.card ↥(E ⊔ R) = 3 ^ 4 := by
     have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E R hcommER).1
@@ -279,8 +283,8 @@ theorem not_three_dvd_card_center (t : CaseTwoTransitive c) :
       change (w.2 : d.Q) * (e : d.Q) = (e : d.Q) * (w.2 : d.Q)
       exact congrArg Subtype.val (Subgroup.mem_center_iff.mp he_center w.2)
   have hPperfect : Group.IsPerfect P :=
-    CFSG.RankThree.PartOne.SRC.isPerfect_prod
-      (CFSG.RankThree.PartOne.SRC.isPerfect_prod (d.isPerfect_Lb 0) (d.isPerfect_Lb 1))
+    s16c167_frame_isPerfect_prod
+      (s16c167_frame_isPerfect_prod (d.isPerfect_Lb 0) (d.isPerfect_Lb 1))
       (d.isPerfect_Lb 2)
   have hcomap := CFSG.LocalCores.comap_center_eq_of_perfect hPperfect d.mu hmu_surj hker_center
   have hmapcenter : (Subgroup.center P).map d.mu = Subgroup.center d.Q := by
@@ -530,9 +534,9 @@ theorem le_L_sup_ker_of_perfect (t : CaseTwoTransitive c) (hOut : PerfectAutInne
   have hcommL : ⁅d.L, Subgroup.zpowers h⁆ ≤ CFSG.Open.pCoreOf 2 d.L := by
     conv_lhs => rw [d.hL]
     have h01 : ⁅d.Lf 0 ⊔ d.Lf 1, Subgroup.zpowers h⁆ ≤ CFSG.Open.pCoreOf 2 d.L :=
-      CFSG.Quasithin.MS93.S45.commutator_sup_left_le (hLfN 0) (hLfN 1)
+      commutator_sup_le_of (hLfN 0) (hLfN 1)
         (hcommLf' 0) (hcommLf' 1)
-    exact CFSG.Quasithin.MS93.S45.commutator_sup_left_le (sup_le (hLfN 0) (hLfN 1)) (hLfN 2)
+    exact commutator_sup_le_of (sup_le (hLfN 0) (hLfN 1)) (hLfN 2)
       h01 (hcommLf' 2)
   have hhC : h ∈ (CFSG.GroupTheory.conjModPCore 2 d.L d.M hMnormL).ker.map d.M.subtype := by
     have hz : Subgroup.zpowers h ≤

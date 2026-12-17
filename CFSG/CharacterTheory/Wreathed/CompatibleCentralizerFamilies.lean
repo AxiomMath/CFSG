@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerFamiliesExtension
 public import CFSG.CharacterTheory.Wreathed.AdaptedBaseFusionExistence
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerFamiliesConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -203,7 +204,7 @@ theorem compatible_centralizer_families_and_invariant_local_extensions [Fintype 
       intro Q k l g hQ hQ1 hk hl hg v v' hv hv'
       have hsp' : IsSpecial (wreathModelHom S e (Original.x (2 ^ n))) T
           ((Q.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj (k⁻¹ * l)⁻¹).toMonoidHom) := by
-        rw [map_conj_map_conj, mul_inv_cancel_left]
+        rw [conjg_conjg, mul_inv_cancel_left]
         exact hl
       have h := cfg.extend_conj_eq hlam.conj hk hsp' (conj_mem_centralizer_conj hg)
       rw [show (k⁻¹ * l)⁻¹ * (k⁻¹ * g * k) * (k⁻¹ * l) = l⁻¹ * g * l by group, ← hv', ← hv,

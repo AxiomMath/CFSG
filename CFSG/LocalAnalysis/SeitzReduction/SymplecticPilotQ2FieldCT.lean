@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldAlign
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -27,7 +30,7 @@ theorem nsGlobal_def (e : L ≃* StatedSp n K) :
 
 theorem mem_normalizer_nsGlobal (e : L ≃* StatedSp n K) {c : G}
     (hc : c ∈ centralizer (L : Set G)) : c ∈ normalizer (nsGlobal e : Set G) :=
-  mem_normalizer_iSup_of_forall fun _ =>
+  mem_normalizer_iSup fun _ =>
     F4Pilot.normalizer_le_normalizer_centralizerPerfectCore _
       (UnitaryPilot.mem_normalizer_modelToG_of_mem_centralizer e hc _)
 
@@ -128,7 +131,7 @@ theorem exists_injective_nsFieldRow_of_agree (hF : 4 ≤ Nat.card F) (hn : 5 ≤
       rw [map_one]
       exact congrArg Subtype.val h
     exact hinjφ J h1
-  obtain ⟨g, hg1, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg1, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   have hadm : StatedLieAdmissible .PSp n 2 g :=
     ⟨Nat.prime_two, hg1, by omega, fun h => by
       have := congrArg Prod.fst h
@@ -140,7 +143,7 @@ theorem exists_injective_nsFieldRow_of_agree (hF : 4 ≤ Nat.card F) (hn : 5 ≤
   obtain ⟨ψ₀, hψ₀, -, hker, -⟩ := hrec G₀ φ' hcomp' hgen' hnt
   have hinj₀ : Function.Injective ψ₀ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n).le
   set ψ : StatedSp n F →* G := G₀.subtype.comp ψ₀ with hψdef
   have hψinj : Function.Injective ψ := G₀.subtype_injective.comp hinj₀
   have hψφ : ∀ J (x : (rootDatum n F).leviAmalgam J), ψ x = φ J x :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamDefs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamTr
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4All
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +32,7 @@ theorem eq_one_of_comm_torus {a : Fˣ} (ha : a ≠ 1) {u : StatedSp 2 F} (hu : u
     (h2 : SymplecticTorusWeyl.torusHom ![1, a] * u = u * SymplecticTorusWeyl.torusHom ![1, a]) :
     u = 1 := by
   have ha1 : (a : F) ≠ 1 := fun h => ha (Units.ext h)
-  have ha2 : (a : F) ^ 2 ≠ 1 := sq_ne_one_of_charTwo ha1
+  have ha2 : (a : F) ^ 2 ≠ 1 := sq_ne_one_of_ne_one ha1
   obtain ⟨C, hC, a', rfl⟩ := mem_unipotent_iff.mp hu
   rw [tau_eq_tauS] at h1 h2 ⊢
   obtain ⟨hb, hc, -, ha'⟩ := coords_of_torus_comm ![a, 1] h1
@@ -112,7 +114,7 @@ theorem exists_torus [Finite G] {L P : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
     exact ⟨SymplecticTorusWeyl.torusHom s, torus_le_borelSubgroup ⟨s, rfl⟩, rfl⟩
   · have hodd : Odd (Nat.card (Fin 2 → Kˣ)) := by
       rw [Nat.card_pi, Fin.prod_univ_two]
-      exact (Tr.odd_card_units (by omega) hK).mul (Tr.odd_card_units (by omega) hK)
+      exact (odd_card_units_e8 (by omega) hK).mul (odd_card_units_e8 (by omega) hK)
     exact hodd.of_dvd_nat (Subgroup.card_range_dvd ψ)
   · have hcomm : ∀ x ∈ ψ.range, ∀ y ∈ ψ.range, x * y = y * x := by
       rintro _ ⟨s, rfl⟩ _ ⟨s', rfl⟩

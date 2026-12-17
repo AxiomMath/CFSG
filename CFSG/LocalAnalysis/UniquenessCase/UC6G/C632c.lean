@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C632b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -41,7 +42,7 @@ theorem M_inf_normalizer_le_normalizer_centralizer (B : Subgroup G) :
     m.M ⊓ normalizer (B : Set G) ≤
       normalizer ((m.K ⊓ centralizer (B : Set G) : Subgroup G) : Set G) := by
   rintro x ⟨hxM, hxB⟩
-  refine mem_normalizer_of_forward_uc6 fun c hc => Subgroup.mem_inf.2 ⟨m.conj_mem_K hxM hc.1, ?_⟩
+  refine mem_normalizer_of_forall fun c hc => Subgroup.mem_inf.2 ⟨m.conj_mem_K hxM hc.1, ?_⟩
   rw [mem_centralizer_iff]
   intro b hb
   have hb' : x⁻¹ * b * x ∈ B := by

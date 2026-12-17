@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Ree.LargeReeInvolutionIntermediateOddCore
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.Sporadic.Schreier.TitsModelExcl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -98,7 +99,7 @@ theorem involution_of_intermediate {X Γ : Type*} [Group X] [Finite X] [Group Γ
     rwa [← hinj e]
   have e : Subgroup.centralizer {u} ≃* ↥(ρ.range ⊓ Subgroup.centralizer {ρ u}) :=
     ((Subgroup.centralizer {u}).equivMapOfInjective ρ hinj).trans
-      (MulEquiv.subgroupCongr (map_centralizer_of_injective ρ hinj u))
+      (MulEquiv.subgroupCongr (map_centralizer_single ρ hinj u))
   exact ⟨huF, Tits.NoOddNormal.of_equiv e (noOddNormal_of_oddCore_eq_bot hodd)⟩
 
 theorem CTUC_large_Ree_model_almost_simple_full_involution_centralizer_exclusion

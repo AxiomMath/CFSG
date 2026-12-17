@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeSection
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOuterSix
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactAutAlt
 public import CFSG.GroupTheory.PRankBound
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
@@ -60,7 +61,7 @@ theorem s16nt_concl163F_of_natural_alt_nine
           Nat.card (MulAut (alternatingGroup (Fin 9))) :=
           Nat.card_congr (MulAut.congr eA).toEquiv
       _ = Nat.factorial 9 :=
-          CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_eq_factorial
+          OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup
             9 (by norm_num) (by norm_num)
       _ = 362880 := by norm_num
   have hAut : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 3 →

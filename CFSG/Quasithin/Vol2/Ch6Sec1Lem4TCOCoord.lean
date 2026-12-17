@@ -36,7 +36,7 @@ theorem coordHom_eq_one_iff (hLV : L ≤ Subgroup.normalizer (V : Set G))
   · intro h
     have h1 : autHom hLV ℓ = 1 := by
       apply Subtype.ext
-      exact (conjAct_eq_one_iff_ch6 (W := V) ⟨(ℓ : G), hLV ℓ.2⟩).mpr h
+      exact (a6br_conjAct_eq_one_iff (U := V) ⟨(ℓ : G), hLV ℓ.2⟩).mpr h
     rw [coordHom_apply, h1, map_one]
 
 omit [Finite G] in
@@ -107,7 +107,7 @@ theorem coordHom_upper (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (coordHom hLV ψ ℓ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
   have hN : (autHom hLV ℓ : MulAut V) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) V : Subgroup (MulAut V)) : Set (MulAut V)) :=
-    conjAct_mem_normalizer_autOn ⟨(ℓ : G), hLV ℓ.2⟩ hℓ
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨(ℓ : G), hLV ℓ.2⟩ hℓ
   have := upper_of_mem_normalizer ψ hψ (autHom hLV ℓ) hN
   rw [coordHom_apply]
   exact this

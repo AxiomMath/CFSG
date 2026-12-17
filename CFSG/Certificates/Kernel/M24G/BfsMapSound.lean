@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.M24G.BfsFacts
 import all CFSG.Certificates.Kernel.M24G.BfsFacts
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -31,10 +32,6 @@ variable {α β : Type} [Inhabited α] [Inhabited β]
 
 def MapRel (f : α → β) (X : α → Prop) (st : BSt α) (st' : BSt β) : Prop :=
   st'.1 = st.1.map f ∧ st'.2 = st.2 ∧ ∀ x ∈ st.1, X x
-
-theorem map_get! {f : α → β} {a : Array α} {i : Nat} (hi : i < a.size) :
-    (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 omit [Inhabited α] [Inhabited β] in
 theorem fold_map_sim {key : α → Nat} {key' : β → Nat} {f : α → β} {X : α → Prop}

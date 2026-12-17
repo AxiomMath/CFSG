@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Fac
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf44Block
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf23AViolA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -173,7 +175,7 @@ theorem le_sigmaStarNorm_of_core (hΩ : HypOmegaGen Ω) {X : Subgroup G}
         by_cases hcn : conjSub c L = conjSub (n : G) L
         · rw [hcn]
           exact Relation.ReflTransGen.refl
-        · exact Relation.ReflTransGen.single ⟨hcL, Or.inl (omegaNbr_subset_omegaStarNbr_gen hΩ _
+        · exact Relation.ReflTransGen.single ⟨hcL, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ _
             ⟨hcL, hcn, conjSub c P, mem_RSet_of_isSylow2In hcL hPc, hPc.1, hRN⟩)⟩
       have h2 : conjSub (n : G) L ∈ dstarComp Ω L :=
         (mem_conjStab_iff.mp (hOX (Subgroup.mem_map_of_mem X.subtype hn)) L).mpr
@@ -242,7 +244,7 @@ theorem FrameCfg.exists_aViol_trivialOnQuot (cfg : FrameCfg K z J zJ S) {n : T}
     refine ⟨haM, fun x hx => ?_⟩
     have hle : oddCoreOf (sigmaGen K) ⊓ M ≤ oddCoreOf M :=
       Sec6Gen.le_oddCoreOf_of_normal inf_le_right
-        (fun y hy => Balance.Bootstrap.mem_normalizer_inf (hBN (hMB hy))
+        (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN (hMB hy))
           (Subgroup.le_normalizer hy))
         ((oddCoreOf_odd_natCard _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
     rw [commutatorElement_def]
@@ -275,7 +277,7 @@ theorem FrameCfg.exists_aViol_trivialOnQuot (cfg : FrameCfg K z J zJ S) {n : T}
   have hV2 : IsPGroup 2 V := Sec6Gen.isPGroup_of_mem_USet hΩ hV
   obtain ⟨P₀, hP₀, hVP₀⟩ := IsSylow2In.exists_ge hV2 (le_sup_right : V ≤ conjSub n K ⊔ V)
   have hS₁ : IsSylow2In (P₀ ⊓ conjSub n K) (conjSub n K) :=
-    isSylow2In_inf_of_le_normalizer hP₀ le_sup_left (sup_le Subgroup.le_normalizer hVN)
+    Sec7.isSylow2In_inf_of_normal hP₀ le_sup_left (sup_le Subgroup.le_normalizer hVN)
   have hP₀B : P₀ ≤ conjSub n (firstFactor K) :=
     hP₀.1.trans (sup_le hK₁B (hVJ₁.trans hJ₁B))
   obtain ⟨x₁, hx₁, hx₁c⟩ := AscAET.exists_conj_centralized ha haB haN hP₀.2.1 hP₀B
@@ -297,7 +299,7 @@ theorem FrameCfg.exists_aViol_trivialOnQuot (cfg : FrameCfg K z J zJ S) {n : T}
     (conjSub_mono hVP₀).trans hx₁c
   have hV'J' : conjSub x₁ V ≤ conjSub x₁ (conjSub n J) := conjSub_mono hVJ₁
   have hV'U : conjSub x₁ V ∈ USet (CoreAssembly.conjClass K) :=
-    S19B.conjSub_mem_USet hΩc hV x₁
+    USet.conj hΩc hV x₁
   obtain ⟨R₀, hR₀rs, hV'R₀, -, hidx⟩ := id hV'U
   obtain ⟨J₀, hJ₀, hR₀J₀⟩ := exists_isSylow2In_of_mem_RSet hR₀rs
   have hJ₀J' : J₀ = conjSub x₁ (conjSub n J) :=
@@ -309,7 +311,7 @@ theorem FrameCfg.exists_aViol_trivialOnQuot (cfg : FrameCfg K z J zJ S) {n : T}
     intro x hx
     exact Subgroup.mem_centralizer_singleton_iff.mp (hV'X hx)
   obtain ⟨x₂, hx₂, hx₂c⟩ := AscAET.exists_conj_centralized ha haB haV' hR₀J₀.2.1
-    (hR₀J₀.1.trans hJ'B) (AscAET.le_normalizer_of_relIndex_two hV'R₀ hidx)
+    (hR₀J₀.1.trans hJ'B) (k32_le_normalizer_of_index_two hV'R₀ hidx)
   have hx₂V : conjSub x₂ (conjSub x₁ V) = conjSub x₁ V :=
     mem_normalizer_iff_conjSub_eq.mp hx₂.2
   have hV'R : conjSub x₁ V ≤ conjSub x₂ R₀ := hx₂V.symm.le.trans (conjSub_mono hV'R₀)

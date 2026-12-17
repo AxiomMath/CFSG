@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TB2Inv
 public import CFSG.GH74.Uniqueness.SU.SU13Data
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +29,7 @@ theorem isSylowIn_of_central_involution {X T : Subgroup G} {z : G}
     calc s * (g * z * g⁻¹) = g * ((g⁻¹ * s * g) * z) * g⁻¹ := by group
       _ = g * (z * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
       _ = (g * z * g⁻¹) * s := by group
-  have := hcen _ hgz (by rw [orderOf_conj_eq]; exact hz) hcomm
+  have := hcen _ hgz (by rw [GLS.C3.Layer1.Thm1.orderOf_conj_eq]; exact hz) hcomm
   rw [mul_inv_eq_iff_eq_mul] at this
   exact this
 
@@ -44,30 +45,13 @@ structure Lem232 (z : G) (e : Elts G z) : Prop where
   one : ∀ u v : G, u * e.s₂ = e.s₂ * u → v * e.s₂ = e.s₂ * v → orderOf u = 2 → orderOf v = 2 →
     ∃ c : G, c * e.s₂ = e.s₂ * c ∧ c * u * c⁻¹ = v
 
-omit [Finite G] in
-theorem orderOf_mul_eq_two_of_commute {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2)
-    (hab : a * b = b * a) (hne : a ≠ b) : orderOf (a * b) = 2 := by
-  have ha2 : a * a = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two ha
-  have hb2 : b * b = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hb
-  refine orderOf_eq_prime ?_ ?_
-  · rw [pow_two]
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [hab]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [ha2, hb2, mul_one]
-  · intro h
-    have : a = b⁻¹ := eq_inv_of_mul_eq_one_left h
-    apply hne
-    rw [this]
-    exact (inv_eq_of_mul_eq_one_right hb2).symm ▸ rfl
-
 theorem lemma232_ten [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : orderOf z = 2)
     (e : Elts G z) (f : FPart10 z e) (p3 : P3Part z e) (hm : MPart10 z e) : Lem232 z e := by
   have hq : IsSylowIn (centralizer ({e.s₁} : Set G)) f.T₁ :=
     isSylowIn_of_unique_involution f.T₁_syl f.T₁_z hz f.T₁_uniq
   have hz1 : z ≠ 1 := by
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hcard1 : 2 < Nat.card f.T₁ := by
     obtain ⟨k, hk, ⟨φ⟩⟩ := f.T₁_quat
     have : NeZero (2 ^ k) := ⟨pow_ne_zero k two_ne_zero⟩
@@ -96,7 +80,7 @@ theorem lemma232_ten [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z 
     exists_centralizer_conj hz inferInstance hnab e.class3 e.class2 hne12 hne23 e.s₂_ord e.t_comm e.t_ord
       e.t_ne e.t_s₂
   have htz2 : orderOf (e.t * z) = 2 :=
-    orderOf_mul_eq_two_of_commute e.t_ord hz e.t_comm e.t_ne
+    orderOf_mul_of_commute e.t_ord hz e.t_comm e.t_ne
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
   have hw : e.t * z * z = z * (e.t * z) := by
@@ -140,7 +124,7 @@ theorem lemma232_ten [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z 
       hc₀ (mem_conjSub.mpr (by simp [mul_assoc]))
     have hu'M : c₀⁻¹ * u * c₀ ∈ M := hRM.1 hu'R
     have hu'2 : orderOf (c₀⁻¹ * u * c₀) = 2 := by
-      have := orderOf_conj_eq (a := u) c₀⁻¹
+      have := GLS.C3.Layer1.Thm1.orderOf_conj_eq (z := u) c₀⁻¹
       rw [inv_inv] at this
       rw [this]; exact hu2
     by_cases hz' : c₀⁻¹ * u * c₀ = z

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TwoComp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -49,18 +50,12 @@ theorem ωJ_mulVec {A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
   Matrix.of fun r k => Sum.elim e f k r
 
-theorem transpose_mul_mul_apply' {ι : Type*} [Fintype ι] (A J : Matrix ι ι K) (k l : ι) :
-    (Aᵀ * J * A) k l = (fun r => A r k) ⬝ᵥ (J *ᵥ fun s => A s l) := by
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec, Finset.sum_mul,
-    Finset.mul_sum, mul_assoc]
-  exact Finset.sum_comm
-
 theorem frameMat_symplectic {e f : Fin 2 → (Fin 2 ⊕ Fin 2 → K)}
     (hee : ∀ i j, ωJ K (e i) (e j) = 0) (hff : ∀ i j, ωJ K (f i) (f j) = 0)
     (hef : ∀ i j, ωJ K (e i) (f j) = if i = j then 1 else 0) :
     (frameMat e f)ᵀ * formJ 2 K * frameMat e f = formJ 2 K := by
   ext k l
-  rw [transpose_mul_mul_apply']
+  rw [transpose_mul_mul_apply]
   have key : ∀ k l, ((fun r => frameMat e f r k) ⬝ᵥ
       (formJ 2 K *ᵥ fun s => frameMat e f s l)) = ωJ K (Sum.elim e f k) (Sum.elim e f l) :=
     fun k l => (ωJ_apply _ _).symm
@@ -71,31 +66,6 @@ theorem frameMat_symplectic {e f : Fin 2 → (Fin 2 ⊕ Fin 2 → K)}
   · rw [ωJ_comm]
     simp [formJ, hef, Matrix.one_apply, eq_comm]
   · simp [formJ, hff]
-
-theorem mul_eq_of_mulVec_col {ι : Type*} [Fintype ι] {N A N' : Matrix ι ι K}
-    (h : ∀ k, N *ᵥ (fun r => A r k) = A *ᵥ (fun s => N' s k)) : N * A = A * N' := by
-  ext r k
-  have := congrFun (h k) r
-  simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply] using this
-
-theorem exists_sq_add_sq_eq [Finite K] (h2 : (2 : K) ≠ 0) (c : K) :
-    ∃ s t : K, s ^ 2 + t ^ 2 = c := by
-  have : Fintype K := Fintype.ofFinite K
-  have hodd : Fintype.card K % 2 = 1 := by
-    rcases Nat.mod_two_eq_zero_or_one (Fintype.card K) with h | h
-    · exfalso
-      have hc := FiniteField.even_card_iff_char_two.mpr h
-      apply h2
-      have := (ringChar.spec K 2).mpr (by rw [hc])
-      exact_mod_cast this
-    · exact h
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := K)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C c)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by norm_num) _) hodd
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C]
-    at hab
-  linear_combination hab
 
 theorem conj_eq_of_mul_eq {T g N : StatedSp 2 K}
     (h : ((T : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
@@ -287,7 +257,7 @@ theorem exists_mul_eq_negJ [Finite K] (h2 : (2 : K) ≠ 0) (T : StatedSp 2 K)
     have := congrFun he (Sum.inl 0)
     simp at this
   obtain ⟨x, hx⟩ := hβ0
-  obtain ⟨s, t, hst⟩ := exists_sq_add_sq_eq h2 (ωJ K x (A *ᵥ x))⁻¹
+  obtain ⟨s, t, hst⟩ := GH74.GLS.Stage2.Final.ModelBlock.exists_sq_add_sq h2 (ωJ K x (A *ᵥ x))⁻¹
   set x₁ := s • x + t • A *ᵥ x with hx₁
   have hβx₁ : ωJ K x₁ (A *ᵥ x₁) = 1 := by
     rw [hx₁, β_scale hAA, hst, inv_mul_cancel₀ hx]
@@ -348,7 +318,7 @@ theorem exists_mul_eq_negJ [Finite K] (h2 : (2 : K) ≠ 0) (T : StatedSp 2 K)
       hww']
     ring
   obtain ⟨x', hx'W, hx'⟩ := hβW
-  obtain ⟨s', t', hst'⟩ := exists_sq_add_sq_eq h2 (ωJ K x' (A *ᵥ x'))⁻¹
+  obtain ⟨s', t', hst'⟩ := GH74.GLS.Stage2.Final.ModelBlock.exists_sq_add_sq h2 (ωJ K x' (A *ᵥ x'))⁻¹
   set x₂ := s' • x' + t' • A *ᵥ x' with hx₂
   have hβx₂ : ωJ K x₂ (A *ᵥ x₂) = 1 := by
     rw [hx₂, β_scale hAA, hst', inv_mul_cancel₀ hx']
@@ -412,7 +382,7 @@ theorem exists_conj_T2 [Finite K] (h2 : (2 : K) ≠ 0) (T : StatedSp 2 K)
 theorem exists_conj_of_orderOf_eq_two [Finite K] (hodd : Odd (Nat.card K))
     {u : StatedProj (StatedSp 2 K)} (hu : orderOf u = 2) :
     ∃ g : StatedProj (StatedSp 2 K), g⁻¹ * u * g = u1 K ∨ g⁻¹ * u * g = u2 K := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨T, rfl⟩ := proj_surjective u
   have hT1 : proj 2 K T ≠ 1 := by
     intro h
@@ -435,3 +405,24 @@ theorem exists_conj_of_orderOf_eq_two [Finite K] (hodd : Odd (Nat.card K))
     exact ⟨proj 2 K g, Or.inr (by rw [← map_inv, ← map_mul, ← map_mul, hg]; rfl)⟩
 
 end CFSG.ComponentClassification.CatFactsSp4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.ComponentClassification
+open CFSG.ComponentClassification.CatFactsSp4
+variable {F : Type} [Field F]
+
+public theorem symplectic_of_ωJ_mulVec {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
+    (h : ∀ x y, ωJ F (M *ᵥ x) (M *ᵥ y) = ωJ F x y) : Mᵀ * formJ 2 F * M = formJ 2 F := by
+  apply Matrix.toBilin'.injective
+  rw [← Matrix.toBilin'_comp]
+  apply LinearMap.ext₂
+  intro x y
+  have := h x y
+  simpa [ωJ] using this
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

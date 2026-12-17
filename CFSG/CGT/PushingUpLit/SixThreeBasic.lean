@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SubnormalTwoGroup
 public import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 public import CFSG.CGT.PushingUp.ResidualTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,22 +62,11 @@ theorem isSubnormal_of_subgroupOf_top {Y : Subgroup G} (h : (Y.subgroupOf ⊤).I
     Y.IsSubnormal :=
   Subgroup.IsSubnormal.trans le_top h Subgroup.IsSubnormal.top
 
-theorem exists_pow_two_pow_odd_orderOf [Finite G] (y : G) : ∃ k : ℕ, Odd (orderOf (y ^ 2 ^ k)) := by
-  obtain ⟨k, m, hm, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨k, ?_⟩
-  have hd : 2 ^ k ∣ orderOf y := hk ▸ dvd_mul_right _ _
-  rw [orderOf_pow_of_dvd (by positivity) hd]
-  have : orderOf y / 2 ^ k = m := by
-    rw [hk]
-    exact Nat.mul_div_cancel_left m (by positivity)
-  rw [this]
-  exact hm
-
 theorem eq_of_odd_orderOf_mem [Finite G] {Y K : Subgroup G} (hY : SubTwo.NoTwoQuotient Y)
     (hKY : K ≤ Y) (hn : Y ≤ Subgroup.normalizer (K : Set G))
     (h : ∀ y ∈ Y, Odd (orderOf y) → y ∈ K) : K = Y := by
   refine hY K hKY hn fun y hy => ?_
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_odd_orderOf y
+  obtain ⟨k, hk⟩ := exists_odd_pow y
   exact ⟨k, h _ (Y.pow_mem hy _) hk⟩
 
 theorem coprime_card_zpowers_of_odd [Finite G] {a : G} {P : Subgroup G} (ha : Odd (orderOf a))

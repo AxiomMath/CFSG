@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Typ
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213IrrG
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -43,11 +46,11 @@ theorem eq_bot_or_eq_of_slExteriorTwo {L V : Subgroup G} [IsMulCommutative ↥V]
         (QuotientAddGroup.mk (permWeight 8 (σ : Equiv.Perm (Fin 8)) x) : AltHeart 8) ∈ X := by
     intro σ x hx
     obtain ⟨u, huW, hu⟩ := (hmemX _).mp hx
-    obtain ⟨g, hgL, hg⟩ := Setup.mem_autOn_iff.mp (π (B5FinS8.alpha σ)).2
+    obtain ⟨g, hgL, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (π (B5FinS8.alpha σ)).2
     have hact : ∀ v : ↥V, ((((π (B5FinS8.alpha σ) : ↥(autOn L V)) : MulAut ↥V) v : ↥V) : G) =
         g * v * (g : G)⁻¹ := by
       intro v
-      rw [← hg, Setup.coe_conjAct_apply]
+      rw [← hg, F95gens_conjAct_apply]
     have h1 := hβe (B5FinS8.alpha σ) u
       ⟨Multiplicative.ofAdd (heartEquiv (QuotientAddGroup.mk x)), trivial⟩ trivial trivial hu
     have h2 : (⟨(FFModel.extSq (ZMod 2) 4).act (B5FinS8.alpha σ)
@@ -116,12 +119,6 @@ theorem irr_of_slExteriorTwo {L V : Subgroup G} [IsMulCommutative ↥V]
   · exact Or.inr hW
 
 omit [Finite G] in
-theorem pCore_le_subgroupOf {X N : Subgroup G} (hQN : pCoreOf 2 X ≤ N) :
-    CFSG.pCore 2 ↥X ≤ N.subgroupOf X := by
-  intro x hx
-  exact hQN ⟨x, hx, rfl⟩
-
-omit [Finite G] in
 theorem subgroupOf_map_normal {X N : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
     ((N.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 ↥X))).Normal := by
   have hn : (N.subgroupOf X).Normal := ⟨fun n hn g => by
@@ -139,7 +136,7 @@ theorem mem_of_mk_mem {X N : Subgroup G} (hQN : pCoreOf 2 X ≤ N) {x : ↥X}
   have h1 : y⁻¹ * x ∈ CFSG.pCore 2 ↥X := by
     rw [← QuotientGroup.eq]
     exact hyx
-  have h2 := (N.subgroupOf X).mul_mem hy (pCore_le_subgroupOf hQN h1)
+  have h2 := (N.subgroupOf X).mul_mem hy (ASVolI.shultE67_pCore_le hQN h1)
   rw [mul_inv_cancel_left] at h2
   exact h2
 
@@ -148,7 +145,7 @@ theorem relIndex_eq_index_map {X N : Subgroup G} (hQN : pCoreOf 2 X ≤ N) :
     N.relIndex X = ((N.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 ↥X))).index := by
   have hker : (QuotientGroup.mk' (CFSG.pCore 2 ↥X)).ker ≤ N.subgroupOf X := by
     rw [QuotientGroup.ker_mk']
-    exact pCore_le_subgroupOf hQN
+    exact ASVolI.shultE67_pCore_le hQN
   exact (Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) hker).symm
 
 theorem mem_of_isHat {X N : Subgroup G} (hX : IsHat (ModO2 X) (alternatingGroup (Fin 6)))
@@ -167,7 +164,7 @@ theorem mem_of_isHat {X N : Subgroup G} (hX : IsHat (ModO2 X) (alternatingGroup 
     · exfalso
       apply h27
       rw [relIndex_eq_index_map hQN, Subgroup.eq_bot_of_card_eq _ h1, Subgroup.index_bot,
-        C489.card_of_isHat_alt6 hX]
+        card_hat_six hX]
       norm_num
     · have heq : (N.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) =
           Subgroup.center (ModO2 X) :=
@@ -258,10 +255,6 @@ theorem LH_le_normalizer_V :
   rw [← h1]
   exact Subgroup.normalizer_commutator_ge_right _ _
 
-theorem V_le_LH : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ perfectCore (L ⊓ H) := by
-  have h := c.hypC28.V_le
-  rwa [conjClosure_eq_self c.LH_normal] at h
-
 theorem V_le_pCoreOf_LH : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ pCoreOf 2 (perfectCore (L ⊓ H)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_pCoreOf_of_le_normalizer 2 c.V_le_LH c.LH_le_normalizer_V fun x => ⟨1, ?_⟩
@@ -346,7 +339,7 @@ theorem irr_of_isG2Block (h : CFSG.Quasithin.IsG2Block (perfectCore (L ⊓ H)))
   have hs : IsSimpleGroup (ModO2 LH) :=
     CFSG.Quasithin.SBc11.isSimpleGroup_of_list (Or.inr (Or.inr hU))
   have h27 : 27 ∣ Nat.card (ModO2 LH) := by
-    rw [CFSG.Quasithin.SBc11.card_of_isPSU_three_three hU]
+    rw [Vol2.Ch11.SecA.card_of_isPSU_three hU]
     norm_num
   exact T4213N.eq_or_eq_of_index_le c.LH_le_normalizer_V c.V_comm c.hypC28.V_elem.2
     (perfect_of_mem_cComp c.LH_mem) hne hidx'
@@ -368,13 +361,13 @@ theorem card_ne_of_cases
     exact ⟨h.2.2.1, h.2.2.2⟩
   · rcases c.type_of_case2 h2 with ⟨-, hc⟩ | ⟨-, hc⟩ <;> rw [hc] <;> norm_num
   · obtain ⟨e⟩ := c.equiv_alt_of_isAltBlockType h3.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · obtain ⟨e⟩ := c.equiv_alt7_of_isExcA7Block h4.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt7]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
     norm_num
   · obtain ⟨e⟩ := c.equiv_alt_of_isAltBlockType h8.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 theorem irrCase4213

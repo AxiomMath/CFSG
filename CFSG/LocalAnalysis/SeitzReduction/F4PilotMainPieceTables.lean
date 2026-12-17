@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapNormalize
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RankOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -279,10 +280,6 @@ section SwapInput
 
 end SwapInput
 
-theorem four_le_two_pow_of_two_le {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
 section Assembly
 
 
@@ -303,7 +300,7 @@ theorem neighbourPieceCards_field_of_input (hF : FieldNeighbourInput) {G : Type}
     (hr8Kind_trans_ringEquiv e ε t f N .field).2 h
   obtain ⟨hiso, hfix⟩ := hF G L K₂ σ f ⟨hK₂, hσ, hσc⟩ hf _ t hw' N hN h'
   obtain ⟨Φ⟩ := nonempty_fieldNeighbourIso N hiso hw.mem_centralizer hw.orderOf_eq hσ hfix
-  have hq : 4 ≤ Nat.card (fixSubfield σ) := hk ▸ four_le_two_pow_of_two_le hf
+  have hq : 4 ≤ Nat.card (fixSubfield σ) := hk ▸ four_le_two_pow hf
   have hK₂' : Nat.card K₂ = Nat.card (fixSubfield σ) ^ 2 := by
     rw [hK₂, hk, ← pow_mul, mul_comm]
   rw [← neighbourPieceCards_trans_ringEquiv e ε N,
@@ -317,7 +314,7 @@ theorem neighbourPieceCards_swap_of_input (hS : SwapNeighbourInput) {G : Type} [
   obtain ⟨Kc, hc, hd, hE, hfix⟩ := hS G L K e t f hw hf N hN h
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   obtain ⟨Φ⟩ := nonempty_swapNeighbourIso N htt hc hd hE hfix
-  rw [neighbourPieceCards_of_swapNeighbourIso Φ hN (hw.card_eq ▸ four_le_two_pow_of_two_le hf), hw.card_eq]
+  rw [neighbourPieceCards_of_swapNeighbourIso Φ hN (hw.card_eq ▸ four_le_two_pow hf), hw.card_eq]
 
 theorem fieldSwapPieceTablesInput_of_inputs (hF : FieldNeighbourInput)
     (hS : SwapNeighbourInput) : FieldSwapPieceTablesInput := by
@@ -329,7 +326,7 @@ theorem fieldSwapPieceTablesInput_of_inputs (hF : FieldNeighbourInput)
 theorem swapRowCTInput_of_swapNeighbourInput (hS : SwapNeighbourInput) : SwapRowCTInput := by
   intro G _ _ L K _ _ _ e t f hw hf hX hY
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
-  have hq : 4 ≤ Nat.card K := hw.card_eq ▸ four_le_two_pow_of_two_le hf
+  have hq : 4 ≤ Nat.card K := hw.card_eq ▸ four_le_two_pow hf
   obtain ⟨KX, hcX, hdX, hEX, hfX⟩ := hS G L K e t f hw hf .X (by decide) hX
   obtain ⟨KY, hcY, hdY, hEY, hfY⟩ := hS G L K e t f hw hf .Y (by decide) hY
   obtain ⟨G₁, G₂, ε, hC, hmap, hsup, -⟩ := exists_swapFactors_of_decomposition hw.mem_centralizer

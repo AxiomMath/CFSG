@@ -12,21 +12,6 @@ namespace CFSG.LocalAnalysis.SteinbergBM
 
 open Subgroup CFSG.LieType.Chevalley
 
-theorem isComponentOf_map_of_normal_simple {G : Type*} [Group G] {X : Subgroup G}
-    (S : Subgroup X) (hSn : S.Normal) (hSs : IsSimpleGroup S)
-    (hSnab : ∃ a b : S, a * b ≠ b * a) : CFSG.Assembly.IsComponentOf (S.map X.subtype) X := by
-  have hle : S.map X.subtype ≤ X := map_subtype_le S
-  have hof : (S.map X.subtype).subgroupOf X = S :=
-    comap_map_eq_self_of_injective X.subtype_injective S
-  have hn : ((S.map X.subtype).subgroupOf X).Normal := by
-    rw [hof]
-    exact hSn
-  refine ⟨hle, CFSG.Assembly.IsSubnormal.step hle hn (CFSG.Assembly.IsSubnormal.refl X),
-    (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 ?_⟩
-  exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
-    (S.equivMapOfInjective X.subtype X.subtype_injective)).1
-    (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hSnab).1
-
 theorem map_subtype_le_of_commutator_le {G : Type*} [Group G] {X N : Subgroup G}
     (hXN : ⁅X, X⁆ ≤ N) (S : Subgroup X) (hSs : IsSimpleGroup S)
     (hSnab : ∃ a b : S, a * b ≠ b * a) : S.map X.subtype ≤ N := by
@@ -84,13 +69,6 @@ theorem exists_injective_of_normal_simple_of_commutator_le {G H : Type*} [Group 
   refine ⟨((ρ.codRestrict X fun h => hNX (hρN h)).codRestrict S hmem), fun a b hab => hρ ?_⟩
   have h1 := congrArg (fun y : S => ((y : X) : G)) hab
   exact h1
-
-theorem SL2_map_injective {k K : Type*} [Field k] [Field K] (f : k →+* K) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := fun A B h =>
-  Subtype.ext (Matrix.ext fun i j => f.injective (by
-    have := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
-      (M : Matrix (Fin 2) (Fin 2) K) i j) h
-    simpa using this))
 
 theorem false_of_injective_SL2_of_mulEquiv {G : Type*} [Group G] {S : Subgroup G} {k : Type*}
     [Field k] [Finite k] (hk : ringChar k ≠ 2) (φ : SL2 k →* S) (hφ : Function.Injective φ)

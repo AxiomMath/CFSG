@@ -8,6 +8,12 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item134Holds
 public import CFSG.RankThree.PartTwo.Sec15.HypR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -37,24 +43,15 @@ theorem normalizer_zpowers_le_normalizer_L {A : Subgroup G} {c : G} {L : Subgrou
     have hmap : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom =
         Subgroup.zpowers ((MulAut.conj g) c) := MonoidHom.map_zpowers _ _
     rw [← hmap]
-    exact Late.map_conj_eq_of_mem_normalizer hg
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
   have hLg : L.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 c := by
     have := map_mem_thetaComponentsAt (MulAut.conj g) h.mem_lA.1
-    rwa [thetaComponentsAt_eq_thetaComponentsIn, centralizer_singleton_eq_of_zpowers_eq hz,
+    rwa [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hz,
       ← thetaComponentsAt_eq_thetaComponentsIn] at this
   have h3' : 3 ∣ Nat.card (L.map (MulAut.conj g).toMonoidHom) := by
     rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have heq := (h.chosen136.2 c h.zpowers_mem_omegaA L h.mem_lA).2 _ hLg h3'
-  exact mem_normalizer_of_map_conj_eq heq
-
-omit [Finite G] in
-theorem three_dvd_card_of_j2 {L : Subgroup G}
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2)) :
-    3 ∣ Nat.card L := by
-  have hc : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 604800 := KFacts.KS14.card_eq_of_j2 hJ
-  refine (show (3 : ℕ) ∣ 604800 by norm_num).trans ?_
-  rw [← hc]
-  exact Subgroup.card_quotient_dvd_card _
+  exact mem_normalizer_of_map_conj_eq_self heq
 
 theorem claim164_of_j2 (h415 : Sec4.Item4_15) {A : Subgroup G} {c : G} {L : Subgroup G}
     (h : Sec15R G A c L)
@@ -63,12 +60,12 @@ theorem claim164_of_j2 (h415 : Sec4.Item4_15) {A : Subgroup G} {c : G} {L : Subg
   intro g hg
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨φJ⟩ := hJ
-  have hgL : L.map (MulAut.conj g).toMonoidHom = L := Late.map_conj_eq_of_mem_normalizer
+  have hgL : L.map (MulAut.conj g).toMonoidHom = L := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
     (normalizer_zpowers_le_normalizer_L h (three_dvd_card_of_j2 ⟨φJ⟩) hg)
   have hgz : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers c :=
-    Late.map_conj_eq_of_mem_normalizer hg
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
   have hcL : c ∉ L := not_mem_of_center_eq_bot h.toSec13Data hZ
   have hcA : c ∈ A := h.mem_A
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c hcA
@@ -95,15 +92,15 @@ theorem claim164_of_j2 (h415 : Sec4.Item4_15) {A : Subgroup G} {c : G} {L : Subg
   obtain ⟨l', hl'L, hl'⟩ := KFacts.KS14.j2_exists_conjugate_of_card_twentySeven_of_quot h415 hN3
     ⟨φJ⟩ hcC hcL hc3 hAL hA'le hcA hcA' h27 h27'
   have hl'H : l' ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c (h.le_centralizer hl'L)
+    ggCentralizer_le_normalizer_zpowers c (h.le_centralizer hl'L)
   have hW : l' * g ∈ Subgroup.normalizer (A : Set G) := by
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     have e1 : A.map (MulAut.conj (l' * g)).toMonoidHom =
         (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj l').toMonoidHom := by
       rw [Late.map_conj_map_conj]
     rw [e1, hl']
     change (A.map (MulAut.conj l'⁻¹).toMonoidHom).map (MulAut.conj l').toMonoidHom = A
-    rw [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+    rw [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   have hmem : l' * g ∈
       Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ Subgroup.normalizer (A : Set G) :=
     ⟨mul_mem hl'H hg, hW⟩

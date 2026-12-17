@@ -4,17 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3BT
 public import CFSG.RankThree.PartOne.MB3.FieldLmThree
 public import CFSG.Quasithin.Vol2.KGFactC31LieSylGL
 public import CFSG.RankThree.PartOne.N143.JTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Matrix Subgroup Module
-
-private lemma r920kl3a_one_le_card {K : Type} [Field K] [Finite K] : 1 ≤ Nat.card K := by
-  have : Nonempty K := ⟨0⟩
-  have := Nat.card_pos (α := K)
-  omega
 
 private lemma r920kl3a_zmod7_eq_one_iff {m : ℕ} (hm : 1 ≤ m) :
     (m : ZMod 7) = 1 ↔ 7 ∣ m - 1 := by
@@ -137,7 +134,7 @@ theorem sl3_irreducible_of_not_seven_dvd {K : Type} [Field K] [Finite K] {f : �
         (Nat.one_le_pow 3 _ (by have : Nonempty K := ⟨0⟩; exact Nat.card_pos))).mpr h
     simpa [Nat.cast_pow] using h'
   have h1u : ((Nat.card K : ZMod 7)) ≠ 1 := fun h =>
-    h7 ((r920kl3a_zmod7_eq_one_iff (m := Nat.card K) (r920kl3a_one_le_card)).mp h)
+    h7 ((r920kl3a_zmod7_eq_one_iff (m := Nat.card K) (one_le_card_field)).mp h)
   have hcardV := hBpg.card_modEq_card_fixedPoints (Fin 3 → K)
   rw [r920kl3a_fixedPoints_eq_fixV] at hcardV
   have hmodV : (Nat.card K) ^ (finrank K (Fin 3 → K)) ≡
@@ -274,7 +271,7 @@ theorem sl3_irreducible_of_seven_dvd {K : Type} [Field K] [Finite K] {f : ℕ}
   · exact Or.inl hZbot
   right
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CFSG.RankThree.PartOne.N143.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.N143.exists_isZeta (p := 7)
     (by norm_num) (by norm_num) h7

@@ -24,10 +24,6 @@ theorem conjAll_eq (n : Nat) (c ci : Array Nat) (g : Array (Array Nat)) :
   unfold conjAll
   simp
 
-theorem map_get {f : Array Nat → Array Nat} {g : Array (Array Nat)} {j : Nat} (hj : j < g.size) :
-    (g.map f)[j]! = f g[j]! := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos g j hj]
-
 theorem map_get' {α : Type} [Inhabited α] {f : α → Array Nat} {g : Array α} {j : Nat}
     (hj : j < g.size) : (g.map f)[j]! = f g[j]! := by
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos g j hj]

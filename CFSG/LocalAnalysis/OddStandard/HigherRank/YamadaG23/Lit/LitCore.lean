@@ -2,6 +2,8 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitPerf
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,30 +12,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup
 
 variable {X : Type*} [Group X] [Finite X] {G : Type*} [Group G] [Finite G] {π : X →* G}
-
-private lemma isPerfect_of_isSimpleGroup_of_not_comm {A : Type*} [Group A] (hA : IsSimpleGroup A)
-    (hnc : ¬ ∀ a b : A, a * b = b * a) : Group.IsPerfect A := by
-  rw [Group.isPerfect_def]
-  rcases hA.eq_bot_or_eq_top_of_normal (commutator A) with h | h
-  · exfalso
-    have : IsMulCommutative A := (commutator_eq_bot_iff A).mp h
-    exact hnc fun a b => mul_comm a b
-  · exact h
-
-private lemma center_eq_bot_of_isSimpleGroup_of_not_comm {A : Type*} [Group A]
-    (hA : IsSimpleGroup A) (hnc : ¬ ∀ a b : A, a * b = b * a) : center A = ⊥ := by
-  rcases hA.eq_bot_or_eq_top_of_normal (center A) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative A := center_eq_top_iff.mp h
-    exact hnc fun a b => mul_comm a b
-
-private lemma map_symm_map_self {Y : Type*} [Group Y] (e : Y ≃* Y) (K : Subgroup Y) :
-    (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have h : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Y := by
-    ext x; simp
-  rw [h, Subgroup.map_id]
 
 omit [Finite X] [Finite G] in
 theorem lit_H_hom {M : Subgroup G} (hMs : IsSimpleGroup ↥M)
@@ -44,7 +22,7 @@ theorem lit_H_hom {M : Subgroup G} (hMs : IsSimpleGroup ↥M)
   have hncM : ¬ ∀ a b : ↥M, a * b = b * a := by
     intro h
     exact hMn fun a ha b hb => congrArg Subtype.val (h ⟨a, ha⟩ ⟨b, hb⟩)
-  have hcenterM : center ↥M = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_comm hMs hncM
+  have hcenterM : center ↥M = ⊥ := center_eq_bot_of_isSimpleGroup' hMs hncM
   let ρ : ↥H →* ↥M := (π.domRestrict H).codRestrict M fun x => by
     change π (x : X) ∈ M
     rw [← hHM]
@@ -177,7 +155,7 @@ theorem lit_perf_char (hπ : Function.Surjective π) (hsolv : Group.IsSolvable �
       have hleP : (M.comap π).map e.symm.toMonoidHom ≤ π.ker :=
         (Subgroup.map_eq_bot_iff _).mp hbot
       have hKeq : ((M.comap π).map e.symm.toMonoidHom).map e.toMonoidHom = M.comap π :=
-        map_symm_map_self e (M.comap π)
+        SignalizerFunctorTheorem.Glauberman.map_symm_map e (M.comap π)
       have hKleP : M.comap π ≤ π.ker := by
         calc M.comap π = ((M.comap π).map e.symm.toMonoidHom).map e.toMonoidHom := hKeq.symm
           _ ≤ (π.ker).map e.toMonoidHom := Subgroup.map_mono hleP

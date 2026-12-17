@@ -2,24 +2,13 @@ module
 
 public import CFSG.GroupTheory.PCore.CharacteristicQuotient
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeInheritance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec6.ThreeLocalSporProof
 
 open CFSG
-
-theorem isCharacteristicP_of_mulEquiv {A B : Type*} [Group A] [Group B] {p : ℕ} (e : A ≃* B)
-    (h : IsCharacteristicP p A) : IsCharacteristicP p B := by
-  unfold IsCharacteristicP at h ⊢
-  intro b hb
-  rw [← pCore_map_iso p e] at hb ⊢
-  refine ⟨e.symm b, h ?_, by simp⟩
-  rw [Subgroup.mem_centralizer_iff] at hb ⊢
-  intro a ha
-  have h1 := hb (e a) ⟨a, ha, rfl⟩
-  apply e.injective
-  simpa using h1
 
 theorem isCharacteristicP_of_normal {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
     (hH : IsCharacteristicP p H) (N : Subgroup H) (hN : N.Normal) : IsCharacteristicP p N := by
@@ -59,28 +48,15 @@ theorem inf_centralizer_le_of_isCharacteristicP {X : Type*} [Group X] {p : ℕ} 
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hgC _ ⟨y, hy, rfl⟩)
   exact ⟨_, h hmem, rfl⟩
 
-theorem map_centralizer_subgroupOf {X : Type*} [Group X] {H Q : Subgroup X} (hQH : Q ≤ H) :
-    (Subgroup.centralizer ((Q.subgroupOf H : Subgroup H) : Set H)).map H.subtype =
-      Subgroup.centralizer (Q : Set X) ⊓ H := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨Subgroup.mem_centralizer_iff.mpr fun q hq => ?_, x.2⟩
-    have := Subgroup.mem_centralizer_iff.mp hx ⟨q, hQH hq⟩ (Subgroup.mem_subgroupOf.mpr hq)
-    exact congrArg Subtype.val this
-  · rintro ⟨hg, hgH⟩
-    refine ⟨⟨g, hgH⟩, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hg q (Subgroup.mem_subgroupOf.mp hq))
-
 theorem isCharacteristicP_centralizer_inf {X : Type*} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] {H Q : Subgroup X} (hH : IsCharacteristicP p H) (hQH : Q ≤ H)
     (hQ : IsPGroup p Q) :
     IsCharacteristicP p ↥(Subgroup.centralizer (Q : Set X) ⊓ H) := by
   have hQ' : IsPGroup p (Q.subgroupOf H) := hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQH).symm
   have h := isCharacteristicP_centralizer H p hH (Q.subgroupOf H) hQ'
-  refine isCharacteristicP_of_mulEquiv ?_ h
+  refine isCharacteristicP_congr_mulEquiv ?_ h
   exact ((Subgroup.centralizer ((Q.subgroupOf H : Subgroup H) : Set H)).equivMapOfInjective
-    H.subtype H.subtype_injective).trans (MulEquiv.subgroupCongr (map_centralizer_subgroupOf hQH))
+    H.subtype H.subtype_injective).trans (MulEquiv.subgroupCongr (map_subtype_centralizer_subgroupOf_eq_inf hQH))
 
 theorem isCharacteristicP_centralizer_of_surjective {X Xb : Type*} [Group X] [Group Xb]
     [Finite X] {p : ℕ} [hp : Fact p.Prime] (π : X →* Xb) (hπ : Function.Surjective π)
@@ -151,7 +127,7 @@ theorem isCharacteristicP_centralizer_of_surjective {X Xb : Type*} [Group X] [Gr
   have hDchar : IsCharacteristicP p ↥((C.map π).subgroupOf Cb) :=
     isCharacteristicP_of_normal hp.out hCbchar _ hDnorm
   have hDchar' : IsCharacteristicP p ↥(C.map π) :=
-    isCharacteristicP_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDle) hDchar
+    isCharacteristicP_congr_mulEquiv (Subgroup.subgroupOfEquivOfLe hDle) hDchar
   set f : C →* C.map π := (π.comp C.subtype).codRestrict (C.map π) fun c => ⟨c, c.2, rfl⟩
     with hf
   have hfapp : ∀ c : C, ((f c : C.map π) : Xb) = π c := fun c => rfl

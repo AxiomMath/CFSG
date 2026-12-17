@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODEigen
 public import Mathlib.FieldTheory.KummerPolynomial
 public import Mathlib.LinearAlgebra.Charpoly.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -77,12 +78,12 @@ theorem scalar_of_commute {K : Type*} [Field K] [Finite K] {p : ℕ} (hp : p.Pri
   let W : Submodule K (Fin p → K) := LinearMap.ker (Matrix.toLin' A - μ • LinearMap.id)
   have hmemW : ∀ w, w ∈ W ↔ A *ᵥ w = μ • w := by
     intro w
-    simp [W, LinearMap.mem_ker, sub_eq_zero, Matrix.toLin'_apply]
+    simp [W, LinearMap.mem_ker, sub_eq_zero, Matrix.toLin'_apply']
   have hvW : v ∈ W := (hmemW v).2 hv
   have hinv : ∀ w ∈ W, (Matrix.toLin' M) w ∈ W := by
     intro w hw
     rw [hmemW] at hw ⊢
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hAM, ← Matrix.mulVec_mulVec, hw,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hAM, ← Matrix.mulVec_mulVec, hw,
       Matrix.mulVec_smul]
   have : Nontrivial W := ⟨⟨⟨v, hvW⟩, 0, fun h => hv0 (congrArg Subtype.val h)⟩⟩
   let BW : Module.End K W := (Matrix.toLin' M).restrict hinv

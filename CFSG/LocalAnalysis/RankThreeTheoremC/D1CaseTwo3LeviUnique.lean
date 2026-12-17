@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3PlusCore
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieLambdaAux
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Config
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

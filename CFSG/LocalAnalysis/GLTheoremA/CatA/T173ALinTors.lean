@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ALinDefs
 import CFSG.Assembly.GL83StatedBridge
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -188,22 +189,6 @@ private theorem isElemAbelian_diagP {p d : ℕ} {F : Type} [Field F] :
       funext i
       exact Subtype.ext ((mem_rootsOfUnity p (a i : Fˣ)).mp (a i).2)
     rw [hap, map_one, map_one]
-
-private theorem card_rootsOfUnity_prime {p : ℕ} {F : Type} [Field F] [Finite F]
-    (hp : p.Prime) (hdvd : p ∣ Nat.card F - 1) :
-    Nat.card (rootsOfUnity p F) = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd' : p ∣ Nat.card Fˣ := by rwa [Nat.card_units F]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd'
-  have hxroot : x ∈ rootsOfUnity p F := by
-    rw [mem_rootsOfUnity, ← hx]
-    exact pow_orderOf_eq_one x
-  have hle : Subgroup.zpowers x ≤ rootsOfUnity p F := Subgroup.zpowers_le.mpr hxroot
-  have hge : Nat.card (rootsOfUnity p F) ≤ Nat.card (Subgroup.zpowers x) := by
-    rw [Nat.card_zpowers, hx]
-    exact card_rootsOfUnity F p
-  have heq : Subgroup.zpowers x = rootsOfUnity p F := Subgroup.eq_of_le_of_card_ge hle hge
-  rw [← heq, Nat.card_zpowers, hx]
 
 private theorem card_diagP {p d : ℕ} {F : Type} [Field F] [Finite F]
     (hp : p.Prime) (hdvd : p ∣ Nat.card F - 1) (hd : 1 ≤ d) :

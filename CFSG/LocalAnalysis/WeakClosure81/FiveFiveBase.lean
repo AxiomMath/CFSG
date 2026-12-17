@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.FiveKer
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.WeakClosure81.FiveDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem pCoreOf_two_eq_bot_of_maxOver_eq_singleton {H M A : Subgroup G} (h : Sec
     exact pCore_normal
   have hA2 : IsPGroup 2 A := h.isElemAbelian.isPGroup
   obtain ⟨T, hTsyl, hAT⟩ := B6.exists_isSylowTwoOf_ge hA2 h.le_group
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf hTsyl
   have hTM : T ≤ M := by
     rcases le_or_eq_of_maxOver_eq_singleton hM hTsyl.1 hAT with hle | heq
     · exact hle
@@ -74,17 +75,6 @@ theorem pCoreOf_two_eq_bot_of_maxOver_eq_singleton {H M A : Subgroup G} (h : Sec
   have hle := le_kerMOf_of_normal hQH hQnorm hQM
   rw [hK] at hle
   exact le_bot_iff.mp hle
-
-omit [Finite G] in
-theorem le_pCoreOf_of_isPGroup_of_normal {p : ℕ} {H N : Subgroup G} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) : N ≤ pCoreOf p H := by
-  have hp' : IsPGroup p ↥(N.subgroupOf H) :=
-    hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  have hle : N.subgroupOf H ≤ CFSG.pCore p ↥H :=
-    le_sSup ⟨hN, hp'⟩
-  calc N = (N.subgroupOf H).map H.subtype := (Subgroup.map_subgroupOf_eq_of_le hNH).symm
-    _ ≤ (CFSG.pCore p ↥H).map H.subtype := Subgroup.map_mono hle
-    _ = pCoreOf p H := rfl
 
 theorem exists_isMinNormalOver {H Y : Subgroup G} (hYH : Y < H) (_hY : (Y.subgroupOf H).Normal) :
     ∃ X : Subgroup G, IsMinNormalOver H Y X := by

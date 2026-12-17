@@ -42,26 +42,6 @@ theorem cyclic_good {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
 
 end Cert
 
-theorem fixSubgroup_map_of_comm {S : Type} [Group S] {z e : MulAut S} (he : e * z = z * e) :
-    (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup z).map e.toMonoidHom =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup z := by
-  have key : ∀ u : S, e (z u) = z (e u) := fun u => by
-    have := congrArg (fun f : MulAut S => f u) he
-    simpa [MulAut.mul_apply] using this
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : z y = y := hy
-    show z (e y) = e y
-    rw [← key, hy']
-  · intro hx
-    have hx' : z x = x := hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    show z (e.symm x) = e.symm x
-    apply e.injective
-    rw [key, e.apply_symm_apply]
-    exact hx'
-
 theorem card_range_lt {A G : Type*} [Group A] [Group G] [Finite A] [Finite G] (σ : A →* G) {z : A}
     (hz : z ≠ 1) (hzk : σ z = 1) : Nat.card σ.range < Nat.card A := by
   have h1 := Subgroup.card_ker_mul_card_range σ

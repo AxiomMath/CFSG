@@ -5,6 +5,7 @@ public import CFSG.Sporadic.J4.QT2LocHCheck
 public import CFSG.Sporadic.J4.QT2LocHGen
 public import CFSG.Sporadic.J4.QT2LocFiveProofBase
 public import CFSG.Sporadic.J4.QTRankProof
+import Certificates.Kernel.J4Q.IsetOk
 
 public section
 
@@ -50,7 +51,7 @@ end Tables
 theorem iset_props :
     (∀ s ∈ invSeedsT, s ∈ isetT) ∧ (∀ t ∈ isetT, compT t t = idT) ∧
       (∀ t ∈ isetT, ∀ ℓ ∈ letters, letConj ℓ t ∈ isetT) := by
-  have h := chkIset_true
+  have h := CertificateChecks.KernelJ4Q.iset_ok
   unfold chkIset at h
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   obtain ⟨h1, h2⟩ := h
@@ -59,9 +60,9 @@ theorem iset_props :
   · simpa [isetSet, Std.HashSet.contains_ofList] using (h2 t ht).2 ℓ hℓ
 
 theorem card_Hj_factorization_two (hF : J4Facts) : (Nat.card Hj).factorization 2 = 21 := by
-  rw [card_Hj hF]
+  rw [J4Facts.cardHj hF]
   have h : (501397585920 : ℕ) = 2 ^ 21 * 239085 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

@@ -34,22 +34,6 @@ theorem exc2t_closure_top_of_conj {G : Type} [Group G] (E : Subgroup G) (x : G)
   rw [hE, h, Subgroup.map_top, MonoidHom.range_eq_top.2 (MulAut.conj x).symm.surjective] at hle
   exact top_le_iff.mp hle
 
-theorem exc2t_isElementaryAbelian {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
-    (h : IsElemAbelian p E) : CFSG.IsElementaryAbelian p E :=
-  { toIsMulCommutative := h.1
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr fun x =>
-      Subtype.ext (by simpa using h.2 (x : G) x.2) }
-
-theorem exc2t_charP_two {K : Type} [Field K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hf hK
-
-theorem exc2t_derived_equiv {G : Type} [Group G] (H C : Subgroup G)
-    (h : ⁅H, H⁆ = C) (hZ : Subgroup.center C = ⊥) :
-    Nonempty (DerivedCentralQuotient H ≃* C) := by
-  subst h
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot⟩
-
 theorem exc2t_closure_top_of_two_radicalsTwisted {M : Type*} [Group M] (C : Subgroup M)
     [Nontrivial C] (E : Subgroup C) (Q Q' : Subgroup M) (hQ : IsPGroup 2 Q) (hQ' : IsPGroup 2 Q')
     (hQC : Q ≤ C) (hQ'C : Q' ≤ C) (hEQ : ∀ e ∈ E, (e : M) ∈ Subgroup.normalizer (Q : Set M))
@@ -143,7 +127,7 @@ theorem exc2t_radicals_of_normalizes
       diagram_fixed_parabolic_root_radical_Levi_factors t k σ J
     exact not_dvd_card_of_isPGroup (Ne.symm hp2) (hfin 2)
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) := hA.map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1' hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1' hA1p hindex
   have hyC : y ∈ graphFixedRootGroup t k σ.toRingHom := graphFixedParabolic_le t k σ.toRingHom J hy
   have hxC : y * g'⁻¹ ∈ graphFixedRootGroup t k σ.toRingHom := mul_mem hyC (inv_mem hgC)
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =
@@ -165,7 +149,7 @@ theorem exc2t_closure_top_of_fixedRoot
     (E S₀ : Subgroup (graphFixedRootGroup t k σ.toRingHom)) (hE : IsElemAbelian p E)
     (hS₀ : S₀ ≠ ⊥) (hS₀2 : IsPGroup 2 S₀) (hEN : E ≤ normalizer (S₀ : Set _)) :
     twoLocalClosure E = ⊤ := by
-  have : CFSG.IsElementaryAbelian p E := exc2t_isElementaryAbelian hE
+  have : CFSG.IsElementaryAbelian p E := StandardType.ggIsElementaryAbelian hE
   have hAC : E.map (graphFixedRootGroup t k σ.toRingHom).subtype ≤
       graphFixedRootGroup t k σ.toRingHom := by
     rintro _ ⟨y, -, rfl⟩
@@ -211,7 +195,7 @@ theorem not_uniqueFour_of_twistedChevalleyModel_two
       omega
     · exact h0
   have hK2 : Nat.card K = 2 ^ (f * t.order) := by rw [hK, pow_mul]
-  have : CharP K 2 := exc2t_charP_two (f := f * t.order)
+  have : CharP K 2 := exc2t_charP_two (k := f * t.order)
     (by have := Nat.mul_pos hf t.order_pos; omega) hK2
   obtain ⟨σ, hσ, hord, -⟩ := finite_graph_field_parameter_fields t Nat.prime_two hf K hK
   have hσeq : σ₀ = σ.toRingHom := RingHom.ext fun c => (hσ₀ c).trans (hσ c).symm
@@ -220,11 +204,11 @@ theorem not_uniqueFour_of_twistedChevalleyModel_two
     rw [← hord]
     exact pow_orderOf_eq_one σ
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (2 ^ f) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hperf := finite_fixed_root_group_perfect t Nat.prime_two hf K hK σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup t K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := exc2t_derived_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e : G ≃* ↥(graphFixedRootGroup t K σ.toRingHom) := φ.trans ψ
   have : IsSimpleGroup ↥(graphFixedRootGroup t K σ.toRingHom) := MulEquiv.isSimpleGroup e.symm
   exact not_uniqueFour_of_closure hS (closure_hyp_of_mulEquiv e

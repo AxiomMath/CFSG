@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ36e
 public import CFSG.RankThree.PGroups.SolvableTrivialComplementCore
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -89,7 +90,7 @@ theorem pCore_two_NB5
       simpa using congrArg Subtype.val hk
     have h125 : orderOf (x * yN * x⁻¹ * yN⁻¹ : NB5 b) ∣ 125 := by
       have := Subgroup.orderOf_dvd_natCard _ hc2
-      rwa [card_subgroupOf_of_le P5_le_NB5, card_P5_eq_125 hbH hb5] at this
+      rwa [GH74.GLS.TwoThin.card_subgroupOf_eq P5_le_NB5, card_P5_eq_125 hbH hb5] at this
     have h1 : x * yN * x⁻¹ * yN⁻¹ = 1 :=
       orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
         (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 125))
@@ -116,7 +117,7 @@ theorem generalizedFitting_NB5
       exact conj_mem_P5_of_normalizes g.2 hy⟩
   have hN : Nat.card N = 4000 := card_normalizer_B5 hbH hb5
   have hPc : Nat.card P' = 125 := by
-    rw [hP', card_subgroupOf_of_le P5_le_NB5, card_P5_eq_125 hbH hb5]
+    rw [hP', GH74.GLS.TwoThin.card_subgroupOf_eq P5_le_NB5, card_P5_eq_125 hbH hb5]
   have hPp : IsPGroup 5 P' := by
     rw [IsPGroup.iff_card, hPc]
     exact ⟨3, by norm_num⟩
@@ -132,7 +133,7 @@ theorem generalizedFitting_NB5
   have : Group.IsSolvable N :=
     Group.isSolvable_of_ker_le_range P'.subtype (QuotientGroup.mk' P') (by
       rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-  rw [CFSG.RankThree.PGroups.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
+  rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
   have hF : CFSG.fittingSubgroup N = P' := by
     refine le_antisymm ?_ (CFSG.LocalCores.fitting_characteristic.2.2 P' hPn inferInstance)
     rw [CFSG.LocalCores.fittingSubgroup_eq_iSup_pCore]

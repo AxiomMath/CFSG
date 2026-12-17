@@ -110,12 +110,6 @@ theorem clsSet_conj {i : Fin 6} {y y' : Cd} (hy : y ∈ clsSet i) (hy' : y' ∈ 
   refine ⟨n2 * n1⁻¹, mul_mem hn2 (inv_mem hn1), ?_⟩
   group
 
-private theorem dCd_comm (n : Cd) : n * dCd = dCd * n := by
-  have h : dCd ∈ center ↥Cd := by
-    rw [center_C]
-    exact Subgroup.mem_zpowers _
-  exact Subgroup.mem_center_iff.1 h n
-
 theorem exists_pair_of_stable {T : Set Cd} (hTE : ∀ y ∈ T, y ∈ E0 ∧ y ≠ 1)
     (hTN : ∀ n ∈ normalizer (E0 : Set Cd), ∀ y ∈ T, n * y * n⁻¹ ∈ T)
     (hd : dCd ∈ T) (hcard : T.ncard = 276) {y : Cd} (hyE : y ∈ E0) (hy1 : y ≠ 1) (hyT : y ∉ T)
@@ -199,10 +193,6 @@ theorem exists_pair_of_stable {T : Set Cd} (hTE : ∀ y ∈ T, y ∈ E0 ∧ y �
 end Orbits
 
 section Fixed
-
-theorem piC_fjQ_mem {a : Fin 23} (ha : a ≠ 0) : piC (fjQ a) ∈ CFSG.Sporadic.Fi22.D := by
-  rw [fjQ_eq_ofStar ha]
-  exact piC_ofStar_mem_D _
 
 theorem piC_fjQ_ne {a b : Fin 23} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
     piC (fjQ a) ≠ piC (fjQ b) := by

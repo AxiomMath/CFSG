@@ -88,10 +88,6 @@ namespace SDOrders
 
 open CFSG.Open (ordA ordTwistedA)
 
-theorem prod_Icc_two_three {M : Type*} [CommMonoid M] (f : ℕ → M) :
-    ∏ i ∈ Finset.Icc 2 3, f i = f 2 * f 3 := by
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-
 theorem pow_bounds {q : ℕ} (hq : 3 < q) : 64 ≤ q ^ 3 ∧ 16 ≤ q ^ 2 := by
   have h4 : 4 ≤ q := hq
   exact ⟨(by norm_num : 64 = 4 ^ 3) ▸ Nat.pow_le_pow_left h4 3,

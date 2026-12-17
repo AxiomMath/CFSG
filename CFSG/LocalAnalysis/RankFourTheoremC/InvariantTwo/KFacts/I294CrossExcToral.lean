@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.BruhatCellFactorization
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -73,38 +74,12 @@ theorem isMulCommutative_sylow_of_surjective [Finite G] {N : Type*} [Group N] [F
   rw [← hxa, ← hyb]
   exact hxy
 
-theorem crossExc_dvd_pow_pred_sub_one {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q) :
-    p ∣ q ^ (p - 1) - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hq0 : (q : ZMod p) ≠ 0 := fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h)
-  have hq1 : 1 ≤ q := Nat.pos_of_ne_zero fun h => hpq (h ▸ dvd_zero p)
-  have h1 : 1 ≤ q ^ (p - 1) := Nat.one_le_pow _ _ hq1
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub h1, Nat.cast_pow,
-    ZMod.pow_card_sub_one_eq_one hq0, Nat.cast_one, sub_self]
-
-theorem crossExc_not_dvd_two_pow_mul_three_pow {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (a b : ℕ) :
-    ¬ p ∣ 2 ^ a * 3 ^ b := by
-  intro h
-  rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-      (by omega)
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h))
-      (by omega)
-
-theorem crossExc_not_dvd_pow_of_ne {p ℓ n : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hne : ℓ ≠ p) :
-    ¬ p ∣ ℓ ^ n := fun h =>
-  hne ((Nat.prime_dvd_prime_iff_eq hp hℓ).1 (hp.dvd_of_dvd_pow h)).symm
-
 end Elementary
 
 section Adjoint
 
 variable
   {τ : Tag} {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem crossExc_torusGroup_le_adjointGroup : torusGroup τ K ≤ adjointGroup τ K :=
-  (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
 
 theorem crossExc_not_dvd_index_torusGroup {p : ℕ} (_hp : p.Prime)
     (hW : ¬ p ∣ Nat.card (WeylGroup τ)) (hpq : p ∣ Nat.card K - 1) :
@@ -157,7 +132,7 @@ theorem isMulCommutative_sylow_adjointGroup {p : ℕ} (hp : p.Prime)
     rw [GaloisField.card ℓ (f * (p - 1)) hfm, pow_mul, hKf]
   have hdvd : p ∣ Nat.card (GaloisField ℓ (f * (p - 1))) - 1 := by
     rw [hK']
-    exact crossExc_dvd_pow_pred_sub_one hp hpK
+    exact dvd_pow_pred_sub_one hp hpK
   obtain ⟨ι⟩ : Nonempty (K →ₐ[ZMod ℓ] GaloisField ℓ (f * (p - 1))) :=
     FiniteField.nonempty_algHom_of_finrank_dvd (by
       rw [GaloisField.finrank ℓ hfm]

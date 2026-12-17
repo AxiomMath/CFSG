@@ -62,7 +62,7 @@ theorem ggTwE6RootAsInnThreeInput_of_core (hRK : RootKill) (hCore : TwE6CorootCo
     (ggEndNodeRootAsSelf_of_datum hRK hCore hn hK hσ ε Nat.prime_three h3 hε ?_)
   intro A As hA hAAs hAs hAsI hr
   have hAsr : As ≤ (TwE6Transport.recipeConj σ ε).range := fun φ hφ => (hε φ).2 (hAsI hφ)
-  have hlt := CFSG.StandardType.mul_card_le_card_of_lt Nat.prime_three hAs hAAs
+  have hlt := LocalAnalysis.GLTheoremA.i314_prime_mul_card_le Nat.prime_three hAs hAAs
   have h5 : 3 ^ 5 ≤ Nat.card As := by
     norm_num at hr ⊢
     omega

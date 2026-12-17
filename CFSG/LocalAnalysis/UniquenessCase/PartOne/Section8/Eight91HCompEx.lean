@@ -61,7 +61,7 @@ private theorem k891hcompex_star_pprimeCore {G : Type} [Group G] [Finite G] (H Z
       (h : G) h.2)
   have : Zs.Normal := Subgroup.normal_of_le_center hZs_center
   have hcard : Nat.card Zs = 3 := by
-    rw [show Nat.card Zs = Nat.card Z from CFSG.natCard_subgroupOf_eq Z H hZH, hZ3]
+    rw [show Nat.card Zs = Nat.card Z from rankThree_card_subgroupOf_eq Z H hZH, hZ3]
   have hZs_p : IsPGroup 3 Zs := IsPGroup.of_card (n := 1) (by rw [hcard]; norm_num)
   have hker : R891Ker H Z = V ⊔ Zs := by
     unfold R891Ker
@@ -93,7 +93,7 @@ private theorem k891hcompex_cQ_eq_map_Z {G : Type} [Group G] [Finite G]
     exact ((Subgroup.map_mono hZi_center).trans
       (Subgroup.map_center_le_center (f := q) (QuotientGroup.mk'_surjective O2X)))
   have hZi_card : Nat.card Zi = 3 := by
-    rw [hZi, CFSG.natCard_subgroupOf_eq _ _ hZX, hZ3]
+    rw [hZi, rankThree_card_subgroupOf_eq _ _ hZX, hZ3]
   have hmap_card_dvd : Nat.card (Zi.map q) ∣ 3 := by
     rw [← hZi_card]
     exact Subgroup.card_map_dvd Zi q
@@ -254,11 +254,6 @@ private theorem k891hcompex_X_le_H {G : Type} [Group G] [Finite G] (D : Data G)
   have hn1 : n ≠ 1 := by omega
   rw [R891X, ite_eq_right hn1]
   exact (Subgroup.map_subtype_le _).trans inf_le_right
-
-private theorem k891hcompex_Z_le_X {G : Type} [Group G] [Finite G] (D : Data G)
-    (L S R A : Subgroup G) (n : ℕ) (_hn : 2 ≤ n) (hst : R891State D L S R A n) :
-    R891Z L S ≤ R891X L (R891Z L S) n :=
-  hst.ctx.xShape.zLe.trans hst.ctx.xShape.rLe
 
 private theorem k891hcompex_X_perfect {G : Type} [Group G] [Finite G] (D : Data G)
     (L S R A : Subgroup G) (n : ℕ) (hn : 2 ≤ n) (_hst : R891State D L S R A n) :
@@ -544,7 +539,7 @@ private theorem k891hcompex_pCore_le_Mstar {G : Type} [Group G] [Finite G] (D : 
     rw [← Subgroup.map_subgroupOf_eq_of_le hAH]
     exact Subgroup.map_mono hAQ
   have hPM : P ≤ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hst.uniq hAP hP.isPGroup
   have hQeq : (Q : Subgroup ↥H) = P.subgroupOf H := by
     rw [show P = (Q : Subgroup ↥H).map H.subtype from rfl, Subgroup.subgroupOf,
@@ -556,7 +551,7 @@ private theorem k891hcompex_pCore_le_Mstar {G : Type} [Group G] [Finite G] (D : 
   let Qs : Sylow 3 (R891Star H Z) :=
     Sylow.mapSurjective (QuotientGroup.mk'_surjective Ker) Q
   have hpc : CFSG.pCore 3 (R891Star H Z) ≤ (Qs : Subgroup (R891Star H Z)) :=
-    CFSG.Glauberman.pCore_le_sylow Qs
+    section9_pCore_le_sylow Qs
   have hcoe : (Qs : Subgroup (R891Star H Z)) =
       (Q : Subgroup ↥H).map (QuotientGroup.mk' Ker) := rfl
   rw [hcoe] at hpc

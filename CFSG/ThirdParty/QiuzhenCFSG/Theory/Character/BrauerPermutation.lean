@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Orthogonality
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.RingTheory.Complex
 
 namespace CFSG
 end CFSG
@@ -174,60 +175,6 @@ public theorem classFunctionConjLinearEquiv_isIrreducibleCharacter
     rw [← classFunctionConjLinearEquiv_characterClassFunction N g rho, ← hrho]
   · rw [classFunctionInner_classFunctionConjLinearEquiv]
     exact hchi.2
-
-public theorem trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
-    {ι M : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup M] [Module ℂ M]
-    (b : Module.Basis ι ℂ M)
-    (sigma : Equiv.Perm ι)
-    (T : M ≃ₗ[ℂ] M)
-    (hT : ∀ i, T (b i) = b (sigma i)) :
-    LinearMap.trace ℂ M T.toLinearMap =
-      ((Function.fixedPoints sigma).ncard : ℂ) := by
-  classical
-  have hmatrix :
-      LinearMap.toMatrix b b T.toLinearMap = (sigma⁻¹).permMatrix ℂ := by
-    ext i j
-    by_cases h : sigma j = i
-    · have hsymm : sigma⁻¹ i = j := by
-        rw [← h]
-        simp
-      simp [LinearMap.toMatrix_apply, hT, h, hsymm]
-    · have hsymm : sigma⁻¹ i ≠ j := by
-        intro hsymm
-        apply h
-        rw [← hsymm]
-        simp
-      have hsymm' : (_root_.Equiv.symm sigma) i ≠ j := by
-        simpa using hsymm
-      rw [LinearMap.toMatrix_apply]
-      have hentry :
-          (b.repr ((T : M →ₗ[ℂ] M) (b j))) i =
-            (b.repr (b (sigma j))) i := by
-        simpa using congrArg (fun v => (b.repr v) i) (hT j)
-      rw [hentry]
-      simp [h, hsymm']
-  calc
-    LinearMap.trace ℂ M T.toLinearMap =
-        Matrix.trace (LinearMap.toMatrix b b T.toLinearMap) := by
-          rw [LinearMap.trace_eq_matrix_trace ℂ b T.toLinearMap]
-    _ = Matrix.trace ((sigma⁻¹).permMatrix ℂ) := by rw [hmatrix]
-    _ = ((Function.fixedPoints (sigma⁻¹ : Equiv.Perm ι)).ncard : ℂ) := by
-          exact Matrix.trace_permutation (R := ℂ) (σ := sigma⁻¹)
-    _ = ((Function.fixedPoints sigma).ncard : ℂ) := by
-      congr 1
-      congr 1
-      ext i
-      constructor
-      · intro hi
-        change sigma⁻¹ i = i at hi
-        calc
-          sigma i = sigma (sigma⁻¹ i) := by rw [hi]
-          _ = i := by simp
-      · intro hi
-        change sigma i = i at hi
-        apply sigma.injective
-        simp [hi]
 
 omit [Finite L] in
 public theorem classFunctionConjLinearEquiv_symm_apply
@@ -408,3 +355,39 @@ public theorem exists_nontrivial_fixed_conjClass_of_two_fixed_irreducible
   rw [Function.mem_fixedPoints_iff, conjClassesConjPerm_mk] at hc
   exact ConjClasses.mk_eq_mk_iff_isConj.mp hc
 end CFSG.Theory.Character
+
+end
+
+namespace CFSG.BenderGlauberman
+universe u v
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open Theory.Character
+
+/-- The character of an arbitrary finite-dimensional complex representation is
+a `Theory.Character.IsCharacter`. -/
+public lemma isCharacter_of_representation {K : Type u} [Group K] [Fintype K]
+    {M : Type v} [AddCommGroup M] [Module ℂ M] [FiniteDimensional ℂ M]
+    (σ : Representation ℂ K M) : IsCharacter σ.character := by
+  let b : Module.Basis (Fin (Module.finrank ℂ M)) ℂ M := Module.finBasis ℂ M
+  let e : M ≃ₗ[ℂ] (Fin (Module.finrank ℂ M) → ℂ) := b.equivFun
+  let τ : Representation ℂ K (Fin (Module.finrank ℂ M) → ℂ) := {
+    toFun := fun k => e.conj (σ k)
+    map_one' := by
+      ext x
+      simp [LinearEquiv.conj_apply]
+    map_mul' := by
+      intro g h
+      ext x
+      simp [LinearEquiv.conj_apply, map_mul]
+  }
+  refine ⟨Module.finrank ℂ M, τ, ?_⟩
+  ext k
+  change LinearMap.trace ℂ M (σ k) =
+    LinearMap.trace ℂ (Fin (Module.finrank ℂ M) → ℂ) (τ k)
+  rw [show τ k = e.conj (σ k) by rfl]
+  simp
+
+end CFSG.BenderGlauberman

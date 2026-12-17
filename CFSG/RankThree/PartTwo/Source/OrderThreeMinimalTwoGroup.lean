@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,24 +50,6 @@ open scoped commutatorElement
 namespace CFSG.RankThree.PartTwo.Source
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_pow_three_eq_one {S : Subgroup G} (hS : IsPGroup 2 S) {g : G} (hg : g ∈ S)
-    (h3 : g ^ 3 = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨g, hg⟩
-  have h1 : orderOf g ∣ 2 ^ k := by
-    rw [orderOf_dvd_iff_pow_eq_one]
-    simpa using congrArg Subtype.val hk
-  have h2 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
-theorem not_three_dvd_card_of_isPGroup_two [Finite G] {R : Subgroup G} (hR : IsPGroup 2 R) :
-    ¬ 3 ∣ Nat.card R := by
-  obtain ⟨k, hk⟩ := hR.exists_card_eq
-  rw [hk]
-  intro h
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
 
 theorem mem_normalizer_closure_of_pow_three {x : G} (hx : x ^ 3 = 1) {s : Set G}
     (hs : ∀ g ∈ s, x * g * x⁻¹ ∈ Subgroup.closure s) :
@@ -101,7 +85,7 @@ theorem commutator_eq_bot_or_eq_of_minimal [Finite G] {X S R : Subgroup G}
     (hRX : X ≤ Subgroup.normalizer (R : Set G)) : ⁅R, X⁆ = ⊥ ∨ R = S := by
   have hle : ⁅R, X⁆ ≤ R := Subgroup.le_normalizer_iff_commutator_le_left.mp hRX
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
-    Nat.prime_three X R hX (not_three_dvd_card_of_isPGroup_two (hS.to_le hRS)) hRX
+    Nat.prime_three X R hX (not_three_dvd_of_isPGroup_two (hS.to_le hRS)) hRX
   by_cases hbot : ⁅R, X⁆ = ⊥
   · exact Or.inl hbot
   · right
@@ -279,7 +263,7 @@ theorem kleinFour_or_quaternion_of_minimal_commutator [Finite G] {X S : Subgroup
         _ = (u * v)⁻¹ := hxv
         _ = (u * u)⁻¹ := by rw [hvu]
     apply hu1
-    apply eq_one_of_pow_three_eq_one hS huS
+    apply S4Free.eq_one_of_pow_three hS huS
     calc u ^ 3 = u * (u * u) := pow_three u
       _ = (u * u)⁻¹ * (u * u) := by rw [← h']
       _ = 1 := inv_mul_cancel _
@@ -390,7 +374,7 @@ theorem kleinFour_or_quaternion_of_minimal_commutator [Finite G] {X S : Subgroup
     rw [hconj_v2, hv2] at h1
     rw [← h1, inv_inv]
   have hz : (u ^ 2) ^ 2 = 1 := by
-    apply eq_one_of_pow_three_eq_one hS (S.pow_mem (S.pow_mem huS 2) 2)
+    apply S4Free.eq_one_of_pow_three hS (S.pow_mem (S.pow_mem huS 2) 2)
     rw [← pow_mul]
     exact pow_six_eq_one_of_square_relations hv2 huv2
   rw [← hRS']

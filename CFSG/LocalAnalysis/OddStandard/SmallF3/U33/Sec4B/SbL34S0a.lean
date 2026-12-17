@@ -15,12 +15,6 @@ open CFSG.OddStandard.SmallF3.HarrisU33.L34
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
 
-omit [Finite G] in
-theorem O_normal_M (t tau x₁ x₂ : G) : NormalIn (ctxO t tau x₁ x₂) (ctxM t tau x₁ x₂) :=
-  ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 (ctxM t tau x₁ x₂), fun _ hg _ hk =>
-    (Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (ctxM t tau x₁ x₂) hg) _).mp hk⟩
-
 section Basic
 
 variable (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
@@ -28,12 +22,9 @@ include hc
 
 theorem U_le_M : ctxU t tau x₁ x₂ lam ≤ ctxM t tau x₁ x₂ := hc.U_sylow.1
 
-omit [Finite G] hc in
-theorem O_le_U : ctxO t tau x₁ x₂ ≤ ctxU t tau x₁ x₂ lam := le_sup_left
-
 theorem card_U : Nat.card (ctxU t tau x₁ x₂ lam) = 2 ^ 9 := by
   have hfac : (3 * 2 ^ 9).factorization 2 = 9 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
       Nat.factorization_pow_self Nat.prime_two]
   rw [S4B.card_eq_of_isSylowIn hc.U_sylow, hc.card_M, hfac]

@@ -25,7 +25,7 @@ theorem exists_conj_b0 {T T₁ : Subgroup G} (h : TCtx T T₁) (M : T1ModelA8 H)
   obtain ⟨b', hb'⟩ := E.surj b hbN
   have hb'2 : b' * b' = 1 := E.inj (by
     rw [map_mul, hb', map_one]
-    exact elemAbelian_mul_self h.elemAbelian₁ hbT₁)
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian₁ hbT₁)
   have hb'T : b' ∉ M.T0 := fun hm => hbT (hb' ▸ (hE b').1 hm)
   have hinner : ∀ (E₀ : OntoEmb H (Subgroup.normalizer (T : Set G))),
       (∀ x, x ∈ M.T0 ↔ E₀.Φ x ∈ T) → ∀ n : H, E₀.Φ (n * M.b0 * n⁻¹) = b →
@@ -51,7 +51,7 @@ theorem exists_adjustA8 {T T₁ : Subgroup G} (h : TCtx T T₁) (M : T1ModelA8 H
     ∃ E' : OntoEmb H (Subgroup.normalizer (T : Set G)),
       (∀ x, x ∈ M.T0 ↔ E'.Φ x ∈ T) ∧ ∀ x, x ∈ M.B0 ↔ E'.Φ x ∈ T₁ := by
   classical
-  obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (K := normIn T₁ T)
+  obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (E := normIn T₁ T)
     (by rw [h.norm2]; norm_num)
   have hbT₁ : b ∈ T₁ := (mem_normIn.1 hb).1
   obtain ⟨E₁, hE₁, hb0⟩ := exists_conj_b0 h M hE hb hb1
@@ -62,7 +62,7 @@ theorem exists_adjustA8 {T T₁ : Subgroup G} (h : TCtx T T₁) (M : T1ModelA8 H
     intro x hx
     apply E₁.inj
     rw [map_mul, map_one]
-    exact elemAbelian_mul_self h.elemAbelian₁ ((hmemB x).1 hx)
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian₁ ((hmemB x).1 hx)
   have hcardB : Nat.card B'' = 4 := by
     rw [← h.norm2]
     refine Nat.card_congr (Equiv.ofBijective

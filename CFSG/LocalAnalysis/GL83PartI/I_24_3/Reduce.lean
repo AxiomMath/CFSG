@@ -19,7 +19,7 @@ theorem sc_of_maximal {p : ℕ} (hp : p.Prime) (R : Sylow p X) {B : Subgroup X}
     ∀ y ∈ Subgroup.centralizer (B : Set X), y ^ p = 1 → y ∈ B := by
   intro y hy hyp
   have : Fact p.Prime := ⟨hp⟩
-  have hyel : IsElemAbelian p (Subgroup.zpowers y) := isElemAbelian_zpowers hyp
+  have hyel : IsElemAbelian p (Subgroup.zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp
   have hBy : B ≤ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup X) : Set X) :=
     Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hy)
   have hA := elementary_abelian_sup_of_commuting p hBel hyel hBy
@@ -100,8 +100,8 @@ theorem two_le_pRank_sup_zpowers {p : ℕ} (hp : p.Prime) {z b : X} (hz : orderO
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (hc.symm.zpow_left k).eq
-  have hQ := elementary_abelian_sup_of_commuting p (isElemAbelian_zpowers hzp)
-    (isElemAbelian_zpowers hbp) hzc
+  have hQ := elementary_abelian_sup_of_commuting p (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hbp) hzc
   obtain ⟨k, hk⟩ := hQ.isPGroup.exists_card_eq
   have hle : Subgroup.zpowers z ≤ Subgroup.zpowers z ⊔ Subgroup.zpowers b := le_sup_left
   have hcard1 : Nat.card (Subgroup.zpowers z) = p := by rw [Nat.card_zpowers, hz]

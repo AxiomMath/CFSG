@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorLayer
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4CompPerfect
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4CompThree
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4CompOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -18,23 +20,6 @@ section Comp3
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M H R X : Subgroup G}
 
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {Y : Type*} [Group Y] {L : Subgroup Y} {a b : Y}
-    (h : L.map (MulAut.conj a).toMonoidHom = L.map (MulAut.conj b).toMonoidHom) :
-    a⁻¹ * b ∈ Subgroup.normalizer (L : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have e : ∀ c d : Y, (L.map (MulAut.conj d).toMonoidHom).map (MulAut.conj c).toMonoidHom =
-      L.map (MulAut.conj (c * d)).toMonoidHom := by
-    intro c d
-    rw [Subgroup.map_map]
-    congr 1
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  change L.map (MulAut.conj (a⁻¹ * b)).toMonoidHom = L
-  rw [← e, ← h, e, inv_mul_cancel]
-  ext x
-  simp
 
 theorem D1ReeF4Data.le_centralizer_component (h : D1ReeF4Data P M H R X)
     (hind : ∀ q ∈ GLBBetaFour G, q < 5 → D1At G q) (h84 : Asc81bEightFour)
@@ -86,7 +71,7 @@ theorem D1ReeF4Data.le_centralizer_component (h : D1ReeF4Data P M H R X)
       apply hall i j hne
       rw [Subgroup.mem_subgroupOf]
       refine ⟨((g i)⁻¹ * g j : B).2, ?_⟩
-      have hN := mem_normalizer_of_map_conj_eq hij
+      have hN := inv_mul_mem_normalizer_of_map_conjHom_eq hij
       have hmem : ((((g i)⁻¹ * g j : B) : G)) ∈ M := ((g i)⁻¹ * g j : B).2.1.2
       refine (mem_preM hmem).mpr ?_
       have e : mk ⟨(((g i)⁻¹ * g j : B) : G), hmem⟩ = (gb i)⁻¹ * gb j := by
@@ -147,7 +132,7 @@ theorem D1ReeF4Data.le_centralizer_component (h : D1ReeF4Data P M H R X)
         (fun W hW hWW => h.coprime_of_perfect (hW.trans hPLK) hWW)
     ·
       refine ⟨Lb, hLbN, ?_, fun x hx => ?_⟩
-      · exact Nat.Coprime.coprime_dvd_right ((card_barM_dvd hL2.le).trans
+      · exact Nat.Coprime.coprime_dvd_right ((LocalAnalysis.RankThreeTheoremC.card_barM_dvd hL2.le).trans
           (Subgroup.card_dvd_of_le (h.perfect_le L hLK hL2.perfect))) (glbPrimeCore_coprime 5 H)
       · have hLC : Lb ≤ Subgroup.normalizer (Cb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
           Subgroup.le_normalizer.trans
@@ -183,9 +168,9 @@ theorem D1ReeF4Data.le_centralizer_component (h : D1ReeF4Data P M H R X)
     exact (hY₁N g (Subgroup.mem_subgroupOf.mp hg)).2
   have hQX : Qb ≤ Subgroup.normalizer (Xb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨⟨g, hgM⟩, hg, rfl⟩
-    exact mem_normalizer_barM hgM (h.normalizer_le (Subgroup.mem_subgroupOf.mp hg).1)
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hgM (h.normalizer_le (Subgroup.mem_subgroupOf.mp hg).1)
   refine hO5 _ Lb Xb Qb hLb (hcat.isCatalogGroup_center_quotient hLb) hXN
-    (isElemAbelian_barM h.elem) hXbc hI1 hQN hQX fun F hF hQF => ?_
+    (isElemAbelian_barM_of_isElemAbelian h.elem) hXbc hI1 hQN hQX fun F hF hQF => ?_
   set F₀ := X ⊓ preM M F with hF₀
   have hF₀n : Y₁ ≤ Subgroup.normalizer (F₀ : Set G) := by
     intro g hg

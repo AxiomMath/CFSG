@@ -63,7 +63,7 @@ theorem eq_of_ratOrbit_eq_of_componentOrbitLength_eq_one {τ : Tag} {N : Type*} 
     i = j := by
   have hmaps : Set.MapsTo (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) (componentRoots χ j)
       (componentRoots χ j) :=
-    Set.mapsTo_iff_image_subset.2 (LangRat.j4d_image_eq_of_componentOrbitLength_eq_one hj).le
+    Set.mapsTo_iff_image_subset.2 (u1aE3i_image_eq_of_componentOrbitLength_eq_one hj).le
   obtain ⟨⟨α, hα⟩, rfl⟩ := Quotient.exists_rep i
   have hαi : α ∈ componentRoots χ (⟦⟨α, hα⟩⟧ : KernelComponent χ) := ⟨hα, rfl⟩
   obtain ⟨k, δ, hδ, rfl⟩ : α ∈ LieCore.ratOrbit ρ (componentRoots χ j) := by

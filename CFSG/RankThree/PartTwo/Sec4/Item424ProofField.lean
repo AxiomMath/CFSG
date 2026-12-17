@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofBasic
 import CFSG.RankThree.PartTwo.Sec11.FieldCentRigid82
 import CFSG.RankThree.PartTwo.KFacts.K71Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,33 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.GorensteinWalter (PSL2)
 
 namespace Item424Proof
-
-theorem mem_closure_pair_zpow {G : Type*} [Group G] {y₁ y₂ : G} (hc : y₁ * y₂ = y₂ * y₁) {z : G}
-    (hz : z ∈ Subgroup.closure ({y₁, y₂} : Set G)) : ∃ i j : ℤ, z = y₁ ^ i * y₂ ^ j := by
-  induction hz using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, b, rfl⟩ := hx
-    obtain ⟨c, d, rfl⟩ := hy
-    refine ⟨a + c, b + d, ?_⟩
-    have hcom : y₂ ^ b * y₁ ^ c = y₁ ^ c * y₂ ^ b :=
-      (Commute.zpow_zpow (hc : Commute y₁ y₂) c b).eq.symm
-    calc y₁ ^ a * y₂ ^ b * (y₁ ^ c * y₂ ^ d) = y₁ ^ a * (y₂ ^ b * y₁ ^ c) * y₂ ^ d := by group
-      _ = y₁ ^ a * (y₁ ^ c * y₂ ^ b) * y₂ ^ d := by rw [hcom]
-      _ = y₁ ^ (a + c) * y₂ ^ (b + d) := by rw [zpow_add, zpow_add]; group
-  | inv x _ hx =>
-    obtain ⟨a, b, rfl⟩ := hx
-    refine ⟨-a, -b, ?_⟩
-    have hcom : y₂ ^ (-b) * y₁ ^ (-a) = y₁ ^ (-a) * y₂ ^ (-b) :=
-      (Commute.zpow_zpow (hc : Commute y₁ y₂) (-a) (-b)).eq.symm
-    calc (y₁ ^ a * y₂ ^ b)⁻¹ = y₂ ^ (-b) * y₁ ^ (-a) := by group
-      _ = y₁ ^ (-a) * y₂ ^ (-b) := hcom
 
 theorem nonempty_mulEquiv_perm_three {X : Type*} [Group X] [Finite X] (T : Subgroup (MulAut X))
     (Ω : Set X) (hΩ : Nat.card Ω = 3) (hinv : ∀ σ ∈ T, ∀ x ∈ Ω, σ x ∈ Ω)
@@ -79,7 +54,7 @@ variable {G : Type} [Group G] [Finite G] {A L : Subgroup G} {a c : G} {K : Subgr
 theorem center_eq_bot_of_isFieldCent424 {X : Type} [Group X] (hX : IsFieldCent424 X) :
     Subgroup.center X = ⊥ := by
   rcases hX with ⟨K', _, _, -, ⟨e⟩⟩ | ⟨n, hn, hL⟩
-  · exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.GorensteinWalter.psl2_center_eq_bot _)
   · exact Sec11.FieldCentRigid82.center_eq_bot_of_isType424
       (Or.inr (Or.inr ⟨3 * n, by omega, hL⟩))
@@ -110,7 +85,7 @@ theorem inf_L_eq_of_outer (h : Config424 G A L a c K) (hout : InducesOuterTheta 
     · exact h.c_mem
   have hBL : ∀ z ∈ B, z ∈ L → z = 1 := by
     intro z hz hzL
-    obtain ⟨i, j, rfl⟩ := mem_closure_pair_zpow (h.a_comm c).symm hz
+    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair (h.a_comm c).symm hz
     set τ := thetaQuotMulAut L (compAction L ⟨c, hcN⟩) with hτ
     have hτ3 : τ ^ 3 = 1 := by
       have h1 : (⟨c, hcN⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
@@ -353,18 +328,18 @@ theorem autIn_field (h45 : Item4_5) (hF : K424FieldCent) (h : Config424 G A L a 
     obtain ⟨l, hlN, hlL, rfl⟩ := mem_autIn_iff.mp hσ
     obtain ⟨m, hm⟩ := h.conj_mem_coset hAN hdK hAL hlL hlN k
     refine ⟨m, ?_⟩
-    rw [normalizerMonoidHom_apply_coe, hk, hm]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hk, hm]
   ·
     intro σ hσ hfix
     obtain ⟨l, hlN, hlL, rfl⟩ := mem_autIn_iff.mp hσ
     have hc : l * c * l⁻¹ = c := by
       have := hfix ⟨c, h.c_mem⟩ ⟨0, by simp⟩
       have := congrArg Subtype.val this
-      rwa [normalizerMonoidHom_apply_coe] at this
+      rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
     have hcd : l * (c * d) * l⁻¹ = c * d := by
       have := hfix ⟨c * d, A.mul_mem h.c_mem hdA⟩ ⟨1, by simp⟩
       have := congrArg Subtype.val this
-      rwa [normalizerMonoidHom_apply_coe] at this
+      rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
     have hd : l * d * l⁻¹ = d := by
       have e : l * (c * d) * l⁻¹ = (l * c * l⁻¹) * (l * d * l⁻¹) := by group
       rw [e, hc] at hcd
@@ -381,7 +356,7 @@ theorem autIn_field (h45 : Item4_5) (hF : K424FieldCent) (h : Config424 G A L a 
       calc y * l = (l * y * l⁻¹) * l := by rw [hyl]
         _ = l * y := by group
     ext y
-    rw [normalizerMonoidHom_apply_coe, MulAut.one_apply]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
     rw [← Subgroup.mem_centralizer_singleton_iff.mp (hA' y.2), mul_inv_cancel_right]
   ·
     obtain ⟨hl₁L, hl₁N⟩ := Subgroup.mem_inf.mp hl₁
@@ -405,7 +380,7 @@ theorem autIn_field (h45 : Item4_5) (hF : K424FieldCent) (h : Config424 G A L a 
         rw [pow_zero, orderOf_eq_one_iff] at hio
         apply hx₁
         have := congrArg (fun τ : autIn L A => (((τ : MulAut A) ⟨x₁, hx₁A⟩ : A) : G)) hio
-        simpa [hσ₁, normalizerMonoidHom_apply_coe] using this
+        simpa [hσ₁, StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
       · rw [hio]
         exact dvd_pow_self 3 hi0.ne'
     have h2 : 2 ∣ orderOf σ₂ := by
@@ -418,7 +393,7 @@ theorem autIn_field (h45 : Item4_5) (hF : K424FieldCent) (h : Config424 G A L a 
           rw [pow_succ, Subgroup.coe_mul, MulAut.mul_apply]
           have e1 : ((σ₂ : MulAut A) ⟨d, hdA⟩ : A) = ⟨d⁻¹, A.inv_mem hdA⟩ := by
             apply Subtype.ext
-            rw [hσ₂, normalizerMonoidHom_apply_coe]
+            rw [hσ₂, StandardType.GGRootNorm.coe_normalizerMonoidHom]
             exact hl₂d
           rw [e1]
           have e2 : (⟨d⁻¹, A.inv_mem hdA⟩ : A) = (⟨d, hdA⟩ : A)⁻¹ := rfl

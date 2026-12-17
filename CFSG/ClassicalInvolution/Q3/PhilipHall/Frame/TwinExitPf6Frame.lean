@@ -22,15 +22,6 @@ section Frame
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 
-theorem isPGroup_zpowers_of_pow_four {x : G} (h : x ^ 4 = 1) : IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨2, ?_⟩
-  apply Subtype.ext
-  show (g : G) ^ (2 ^ 2) = 1
-  rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  norm_num [h]
-
 theorem exists_sylow_of_mem {K : Subgroup G} {x t : G} (hxK : x ∈ K) (hx4 : x ^ 4 = 1)
     (ht2 : t * t = 1) (hxt : x * t = t * x) (htK : t ∈ centralizerModOdd ⊤ K) :
     ∃ R : Subgroup G, IsSylow2In R K ∧ x ∈ R ∧ ∀ r ∈ R, r * t = t * r := by

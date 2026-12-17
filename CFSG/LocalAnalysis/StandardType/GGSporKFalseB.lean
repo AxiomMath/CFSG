@@ -14,13 +14,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly
 
-private theorem gk7_isComponentOf_map_equiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    {K C : Subgroup G} (h : IsComponentOf K C) :
-    IsComponentOf (K.map φ.toMonoidHom) (C.map φ.toMonoidHom) := by
-  have h' := CFSG.Assembly.isComponentOf_iff_open.mp h
-  exact CFSG.Assembly.isComponentOf_iff_open.mpr
-    (CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv φ h')
-
 theorem ggSporK_E_le_layer_B {W : Type} [Group W] [Finite W] (hOrd : BSevenOrd W)
     (h49 : (Nat.card W).factorization 7 = 2) {H E : Subgroup W}
     (hyp : GGHypThreeSixteenFlat 7 H E) {L : Subgroup W} (hLH : L ≤ H) (hLs : IsSimpleGroup ↥L)
@@ -81,7 +74,7 @@ theorem ggSporK_E_le_layer_B {W : Type} [Group W] [Finite W] (hOrd : BSevenOrd W
     have h1 : 0 < N.index.factorization 7 := hp.factorization_pos_of_dvd hidx hd
     have h2 : (Nat.card ↥H).factorization 7 =
         (Nat.card ↥N).factorization 7 + N.index.factorization 7 := by
-      rw [← hmul, Nat.factorization_mul (by rw [hNcard]; exact hLne) hidx, Finsupp.add_apply]
+      rw [← hmul, Nat.factorization_mul (by rw [hNcard]; exact hLne) hidx, add_apply]
     rw [hHeq, hNcard, hLeq] at h2
     omega
   intro x hx
@@ -151,7 +144,7 @@ theorem ggSporK_false_of_E_le_layer_B {W : Type} [Group W] [Finite W] (ha : BSev
   have hyN : y ∈ L ⊓ Subgroup.centralizer {e} := Subgroup.mem_inf.mpr ⟨hEL hyE, hyC⟩
   have hJn : ∀ c ∈ Subgroup.centralizer ({e} : Set W), ∀ j ∈ J, c * j * c⁻¹ ∈ J := by
     intro c hc j hj
-    have hcomp := gk7_isComponentOf_map_equiv (MulAut.conj c) hJ
+    have hcomp := gk1_isComponentOf_map_mulEquiv (MulAut.conj c) hJ
     have hmap : (Subgroup.centralizer ({e} : Set W)).map (MulAut.conj c).toMonoidHom =
         Subgroup.centralizer ({e} : Set W) := by
       ext z

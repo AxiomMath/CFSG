@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Abs1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -82,7 +84,7 @@ theorem abs_two {c₁ c₂ x₁ x₂ : K} (hx₁ : x₁ * x₁ = 1) (hx₂ : x�
     subst hk₁ hk₂
     have hcm : Commute (c₁ ^ k₁) (c₂ ^ k₂) := (hcc.zpow_left k₁).zpow_right k₂
     have h3 : (c₁ ^ k₁ * c₂ ^ k₂) ^ 3 = 1 := by
-      rw [hcm.mul_pow, zpow_cube_eq_one hc₁, zpow_cube_eq_one hc₂, one_mul]
+      rw [hcm.mul_pow, zpow_cube hc₁, zpow_cube hc₂, one_mul]
     exact eq_one_of_mul_self_of_pow_three h2 h3
   · exfalso
     have := conj_word (d₁ := c₁) (d₂ := c₂⁻¹) (by rw [hk₁]; exact hpow₁ k₁)
@@ -149,16 +151,16 @@ theorem not_hasInvolMod_c_two {x₁ y₁ x₂ y₂ : H}
   set cl₁ : Subgroup H := Subgroup.closure {x₁, y₁} with hcl₁
   set cl₂ : Subgroup H := Subgroup.closure {x₂, y₂} with hcl₂
   have hc12 : ∀ w ∈ cl₁, w * x₂ = x₂ * w ∧ w * y₂ = y₂ * w := fun w hw =>
-    ⟨(commute_of_mem_closure_pair h11.symm h21.symm hw).symm,
-      (commute_of_mem_closure_pair h12.symm h22.symm hw).symm⟩
+    ⟨(aux_comm_of_mem_closure h11.symm h21.symm hw).symm,
+      (aux_comm_of_mem_closure h12.symm h22.symm hw).symm⟩
   have hN : cl₁ ≤ Subgroup.normalizer (cl₂ : Set H) := fun w hw =>
     mem_normalizer_closure_pair (hc12 w hw).1 (hc12 w hw).2
   have hu : u ∈ (↑(O ⊔ (cl₁ ⊔ cl₂)) : Set H) := hgen (Subgroup.mem_top u)
   rw [Subgroup.normal_mul, Subgroup.coe_mul_of_left_le_normalizer_right cl₁ cl₂ hN] at hu
   obtain ⟨r, hr, v, hv, rfl⟩ := hu
   obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := hv
-  obtain ⟨k₁, hk₁⟩ := mem_closure_pair_cases hx₁ hy₁ hw₁
-  obtain ⟨k₂, hk₂⟩ := mem_closure_pair_cases hx₂ hy₂ hw₂
+  obtain ⟨k₁, hk₁⟩ := s11s_mem_closure_pair_inv hx₁ hy₁ hw₁
+  obtain ⟨k₂, hk₂⟩ := s11s_mem_closure_pair_inv hx₂ hy₂ hw₂
   set q : H →* H ⧸ O := QuotientGroup.mk' O with hq
   have hq1 : ∀ g, q g = 1 ↔ g ∈ O := fun g => QuotientGroup.eq_one_iff g
   have hqr : q r = 1 := (hq1 r).2 hr
@@ -188,9 +190,9 @@ theorem not_hasInvolMod_c_two {x₁ y₁ x₂ y₂ : H}
   have hqx₁ : q x₁ * q x₁ = 1 := by rw [← map_mul, hx₁, map_one]
   have hqx₂ : q x₂ * q x₂ = 1 := by rw [← map_mul, hx₂, map_one]
   have hqxc₁ : q x₁ * q (x₁ * y₁) * q x₁ = (q (x₁ * y₁))⁻¹ := by
-    rw [← map_mul, ← map_mul, ← map_inv, conj_c_eq_inv' hx₁ hy₁]
+    rw [← map_mul, ← map_mul, ← map_inv, EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx₁ hy₁]
   have hqxc₂ : q x₂ * q (x₂ * y₂) * q x₂ = (q (x₂ * y₂))⁻¹ := by
-    rw [← map_mul, ← map_mul, ← map_inv, conj_c_eq_inv' hx₂ hy₂]
+    rw [← map_mul, ← map_mul, ← map_inv, EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx₂ hy₂]
   have hqc₁ : (q (x₁ * y₁)) ^ 3 = 1 := by rw [← map_pow, h₁3, map_one]
   have hqc₂ : (q (x₂ * y₂)) ^ 3 = 1 := by rw [← map_pow, h₂3, map_one]
   have hne₁ : q (x₁ * y₁) ≠ 1 := fun h =>

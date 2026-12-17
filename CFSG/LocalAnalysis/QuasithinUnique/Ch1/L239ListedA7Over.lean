@@ -341,9 +341,9 @@ theorem sigmaZero_case {Y : Subgroup Alt7} (hCY : centZero ≤ Y) (hY : CharTwo 
 
 theorem charTwo_map_equiv {Y : Subgroup Alt7} (hY : CharTwo Y) (e : Alt7 ≃* Alt7) :
     CharTwo (Y.map e.toMonoidHom) :=
-  charTwo_iff_internal.mpr
+  Quasithin.F6.charTwo_iff_centralizer_le.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-      (Subgroup.equivMapOfInjective Y e.toMonoidHom e.injective) (charTwo_iff_internal.mp hY))
+      (Subgroup.equivMapOfInjective Y e.toMonoidHom e.injective) (Quasithin.F6.charTwo_iff_centralizer_le.mp hY))
 
 theorem general {σ : Equiv.Perm (Fin 7)} (hσ : σ.cycleType = {2, 2, 2}) {Y : Subgroup Alt7}
     (hCY : centSub σ ≤ Y) (hY : CharTwo Y) : Y = centSub σ := by

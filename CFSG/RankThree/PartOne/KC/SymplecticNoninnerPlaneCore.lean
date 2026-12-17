@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -39,11 +41,6 @@ theorem mem_spFixedGroup {T : Type*} [Group T] {a : MulAut T} {x : T} :
 theorem conj_mem_inner {T : Type*} [Group T] (g : T) : (MulAut.conj g : MulAut T) ∈ inner T :=
   MonoidHom.mem_range.mpr ⟨g, rfl⟩
 
-theorem mulAut_conj_apply_conj {T : Type*} [Group T] (a : MulAut T) (g : T) :
-    a * MulAut.conj g * a⁻¹ = MulAut.conj (a g) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem conj_mem_centralizer_iff {T : Type*} [Group T]
     (hinj : Function.Injective (MulAut.conj : T →* MulAut T)) (a : MulAut T) (g : T) :
     (MulAut.conj g : MulAut T) ∈ Subgroup.centralizer ({a} : Set (MulAut T)) ↔ a g = g := by
@@ -53,10 +50,10 @@ theorem conj_mem_centralizer_iff {T : Type*} [Group T]
     have h1 : a * MulAut.conj g * a⁻¹ = MulAut.conj g := by
       rw [← h]
       group
-    rw [mulAut_conj_apply_conj] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hinj h1
   · intro h
-    have h1 := mulAut_conj_apply_conj a g
+    have h1 := Fischer.mul_conj_mul_inv a g
     rw [h] at h1
     calc MulAut.conj g * a = (a * MulAut.conj g * a⁻¹) * a := by rw [h1]
       _ = a * MulAut.conj g := by group

@@ -2,25 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.D2Decomp
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native
-
-private theorem ker_le_frattini_of_forall_map_eq_top {T Q : Type*} [Group T] [Group Q]
-    (ψ : T →* Q) (hψ : Function.Surjective ψ)
-    (hmin : ∀ H : Subgroup T, H.map ψ = ⊤ → H = ⊤) : ψ.ker ≤ frattini T := by
-  refine le_iInf₂ fun H hH => ?_
-  have hH' : IsCoatom H := hH
-  by_contra hKH
-  have hsup : H ⊔ ψ.ker = ⊤ := hH'.2 _ (left_lt_sup.mpr hKH)
-  refine hH'.1 (hmin H (eq_top_iff.mpr fun q _ => ?_))
-  obtain ⟨t, rfl⟩ := hψ q
-  have ht : t ∈ H ⊔ ψ.ker := hsup ▸ Subgroup.mem_top t
-  rw [← Subgroup.comap_map_eq] at ht
-  exact ht
 
 private theorem isSolvable_ker_lift_of_le_frattini {T Q : Type*} [Group T] [Finite T] [Group Q]
     (ψ : T →* Q) (P : Subgroup T) [P.Normal] (hP : P ≤ ψ.ker) (hψ : ψ.ker ≤ frattini T) :

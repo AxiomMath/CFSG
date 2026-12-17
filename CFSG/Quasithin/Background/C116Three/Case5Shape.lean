@@ -7,6 +7,9 @@ import CFSG.Quasithin.H13.NQRigidWMGroups
 import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.EmptyFaithful.R3c23PairAFac
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Quasithin.Background.Module_3
 
 public section
 
@@ -15,24 +18,6 @@ namespace CFSG.Quasithin.C116Three
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.R3c23 CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-private theorem commV_map_mem {K K' : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a) {b : MulAut V} (hb : b ∈ K') {w : V}
-    (hw : w ∈ commV K) : b w ∈ commV K := by
-  unfold commV at hw ⊢
-  induction hw using Subgroup.closure_induction with
-  | mem z hz =>
-    obtain ⟨x, hx, v, rfl⟩ := hz
-    have hc : b (x v) = x (b v) := by
-      have h := congrArg (fun φ : MulAut V => φ v) (hcomm x hx b hb)
-      simp only [MulAut.mul_apply] at h
-      exact h.symm
-    rw [map_mul, map_inv, hc]
-    exact Subgroup.subset_closure ⟨x, hx, b v, rfl⟩
-  | one => simp
-  | mul y z _ _ hy hz => rw [map_mul]; exact mul_mem hy hz
-  | inv y _ hy => rw [map_inv]; exact inv_mem hy
 
 omit [Finite V] in
 private theorem fixer_of_inter {K K' : Subgroup (MulAut V)}
@@ -44,37 +29,6 @@ private theorem fixer_of_inter {K K' : Subgroup (MulAut V)}
   have h3 : b w * w⁻¹ ∈ commV K ⊓ commV K' := ⟨h2, h1⟩
   rw [hint, Subgroup.mem_bot] at h3
   exact mul_inv_eq_one.1 h3
-
-omit [Finite V] in
-private theorem commV_map_mem_of_normalizes {K : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ K, g * x * g⁻¹ ∈ K) {w : V} (hw : w ∈ commV K) : g w ∈ commV K := by
-  unfold commV at hw ⊢
-  induction hw using Subgroup.closure_induction with
-  | mem z hz =>
-    obtain ⟨x, hx, v, rfl⟩ := hz
-    have hc : g (x v) = (g * x * g⁻¹) (g v) := by simp [MulAut.mul_apply]
-    rw [map_mul, map_inv, hc]
-    exact Subgroup.subset_closure ⟨_, hg x hx, g v, rfl⟩
-  | one => simp
-  | mul y z _ _ hy hz => rw [map_mul]; exact mul_mem hy hz
-  | inv y _ hy => rw [map_inv]; exact inv_mem hy
-
-omit [Finite V] in
-private theorem comm_of_act_trivial {K : Subgroup (MulAut V)}
-    (htriv : ∀ g ∈ K, ∀ y ∈ commV K, g y = y) : ∀ g ∈ K, ∀ h ∈ K, g * h = h * g := by
-  intro g hg h hh
-  ext u
-  simp only [MulAut.mul_apply]
-  have hp : h u * u⁻¹ ∈ commV K := Subgroup.subset_closure ⟨h, hh, u, rfl⟩
-  have hq : g u * u⁻¹ ∈ commV K := Subgroup.subset_closure ⟨g, hg, u, rfl⟩
-  have e1 : g (h u) = (h u * u⁻¹) * g u := by
-    calc g (h u) = g ((h u * u⁻¹) * u) := congrArg g (inv_mul_cancel_right _ _).symm
-      _ = (h u * u⁻¹) * g u := by rw [map_mul, htriv g hg _ hp]
-  have e2 : h (g u) = (g u * u⁻¹) * h u := by
-    calc h (g u) = h ((g u * u⁻¹) * u) := congrArg h (inv_mul_cancel_right _ _).symm
-      _ = (g u * u⁻¹) * h u := by rw [map_mul, htriv h hh _ hq]
-  rw [e1, e2]
-  ac_rfl
 
 private theorem false_of_comm_of_card {G : Type*} [Group G] [IsSimpleGroup G] [Finite G]
     (hG : Nat.card G = 168) (hcomm : ∀ g h : G, g * h = h * g) : False := by
@@ -117,7 +71,7 @@ private theorem act_trivial_of_fixed {K : Subgroup (MulAut V)} [IsSimpleGroup �
   have hact : ∀ g ∈ K, ∀ x ∈ fixFreeSet K w, (g : MulAut V) x ∈ fixFreeSet K w := by
     intro g hg x hx
     obtain ⟨hx1, hx2, hx3⟩ := hx
-    refine ⟨commV_map_mem_of_normalizes
+    refine ⟨CGT.PushingUpLit.CGT6.commV_invariant_norm
       (fun y hy => K.mul_mem (K.mul_mem hg hy) (K.inv_mem hg)) hx1, ?_, ?_⟩
     · intro h
       apply hx2
@@ -187,60 +141,6 @@ private theorem eq_of_le_simple {K L : Subgroup (MulAut V)} [IsSimpleGroup ↥K]
   · exact le_antisymm hLK (Subgroup.subgroupOf_eq_top.1 h)
 
 omit [Finite V] in
-private theorem ne_bot_of_quasisimple {L : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥L) :
-    L ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  apply hab
-  have hs : ∀ x : (↥(⊥ : Subgroup (MulAut V)) ⧸ Subgroup.center ↥(⊥ : Subgroup (MulAut V))),
-      x = 1 := by
-    intro x
-    obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective x
-    have hq1 : q = 1 := Subtype.ext (Subgroup.mem_bot.1 q.2)
-    rw [hq1]
-    rfl
-  rw [hs a, hs b]
-
-omit [Finite V] in
-private theorem c5_conj_part {X L₁ L₂ : Subgroup (MulAut V)} {τ : MulAut V}
-    (hconj : L₂ = L₁.map (MulAut.conj τ).toMonoidHom)
-    (hτN : τ ∈ Subgroup.normalizer (ffJ X : Set (MulAut V)))
-    (hL₁J : L₁ ≤ ffJ X) (hn₁ : ∀ x ∈ ffJ X, ∀ k ∈ L₁, x * k * x⁻¹ ∈ L₁) :
-    L₂ ≤ ffJ X ∧ ∀ x ∈ ffJ X, ∀ k ∈ L₂, x * k * x⁻¹ ∈ L₂ := by
-  have hfw : ∀ g ∈ ffJ X, τ * g * τ⁻¹ ∈ ffJ X := fun g hg =>
-    (Subgroup.mem_normalizer_iff.mp hτN g).mp hg
-  have hbk : ∀ g ∈ ffJ X, τ⁻¹ * g * τ ∈ ffJ X := fun g hg => by
-    have h := (Subgroup.mem_normalizer_iff.mp (inv_mem hτN) g).mp hg
-    rwa [inv_inv] at h
-  have hmem : ∀ k ∈ L₂, ∃ a ∈ L₁, τ * a * τ⁻¹ = k := by
-    intro k hk
-    rw [hconj, Subgroup.mem_map] at hk
-    obtain ⟨a, ha, hak⟩ := hk
-    exact ⟨a, ha, hak⟩
-  refine ⟨?_, ?_⟩
-  · intro k hk
-    obtain ⟨a, ha, rfl⟩ := hmem k hk
-    exact hfw a (hL₁J ha)
-  · intro x hx k hk
-    obtain ⟨a, ha, rfl⟩ := hmem k hk
-    have hy : τ⁻¹ * x * τ * a * (τ⁻¹ * x * τ)⁻¹ ∈ L₁ := hn₁ (τ⁻¹ * x * τ) (hbk x hx) a ha
-    have e : x * (τ * a * τ⁻¹) * x⁻¹ = τ * (τ⁻¹ * x * τ * a * (τ⁻¹ * x * τ)⁻¹) * τ⁻¹ := by
-      group
-    rw [e, hconj]
-    exact Subgroup.mem_map_of_mem (MulAut.conj τ).toMonoidHom hy
-
-omit [Finite V] in
-private theorem c5_false_of_card_six {G L : Subgroup (MulAut V)} (hG : Nat.card ↥G = 6)
-    (hLG : L ≤ G) (hq : CFSG.IsQuasisimple ↥L) : False := by
-  have : Group.IsSolvable ↥G := twoG_isSolvable_of_card_six hG
-  have hsol : Group.IsSolvable ↥L :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLG)
-      (Subgroup.inclusion_injective hLG)
-  have : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot L).mpr (ne_bot_of_quasisimple hq)
-  have : Group.IsPerfect ↥L := hq.1
-  exact Group.IsPerfect.not_isSolvable ↥L hsol
-
-omit [Finite V] in
 private theorem c5_sub {A₂ L : Subgroup (MulAut V)} (hLA : L ≤ A₂)
     (hn : ∀ x ∈ A₂, ∀ k ∈ L, x * k * x⁻¹ ∈ L) (hq : CFSG.IsQuasisimple ↥L)
     (hA₂ : (Nonempty (↥A₂ ≃* ↥(StatedSL 3 (ZMod 2))) ∧ ∃ k : ℕ, k ≤ 2 ∧
@@ -250,9 +150,9 @@ private theorem c5_sub {A₂ L : Subgroup (MulAut V)} (hLA : L ≤ A₂)
   · have : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) :=
       CFSG.Quasithin.KGC31.E8.isSimpleGroup_statedSL3
     have : IsSimpleGroup ↥A₂ := e.isSimpleGroup
-    exact eq_of_le_simple hLA hn (ne_bot_of_quasisimple hq)
+    exact eq_of_le_simple hLA hn (case3_ne_bot_of_qs hq)
   · have hinj : Function.Injective π :=
-      G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     let e : ↥A₂ ≃* ↥(StatedSL 2 K) := (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm
     have hn2 : 2 ≤ n := by
       by_contra hlt
@@ -263,17 +163,17 @@ private theorem c5_sub {A₂ L : Subgroup (MulAut V)} (hLA : L ≤ A₂)
         rw [pow_zero] at hK
         omega
       · have h6 : Nat.card ↥A₂ = 6 := by
-          rw [Nat.card_congr e.toEquiv, twoG_card_statedSL_two, hK]
+          rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
           norm_num
         exact (c5_false_of_card_six h6 hLA hq).elim
-    have := twoG_charP_two hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have h4 : 4 ≤ Nat.card K := by
       rw [hK]
       calc (4 : ℕ) = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-    have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+    have := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
     have : IsSimpleGroup ↥A₂ := e.isSimpleGroup
-    exact eq_of_le_simple hLA hn (ne_bot_of_quasisimple hq)
+    exact eq_of_le_simple hLA hn (case3_ne_bot_of_qs hq)
 
 theorem case5_shape (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut V)} {τ : MulAut V}
     (P : JPair X L₁ L₂ τ) (h5 : B56Case5 (ffJ X)) : Case5Out X L₁ L₂ := by
@@ -293,7 +193,7 @@ theorem case5_shape (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
   have hLb : L₂ ≤ A₁ ∨ L₂ ≤ A₂ :=
     CFSG.Quasithin.InternalSec.le_or_le_of_sup_eq hsup hcomm hL₂J hn₂ P.q₂
   have hcommV : Nat.card ↥(commV L₂) = Nat.card ↥(commV L₁) := by
-    rw [← commV_map_conj P.conj]
+    rw [← S146zU.UC1.commV_map P.conj]
     exact Subgroup.card_map_of_injective τ.injective
   let ec : ↥L₁ ≃* ↥L₂ :=
     (Subgroup.equivMapOfInjective L₁ (MulAut.conj τ).toMonoidHom (MulAut.conj τ).injective).trans
@@ -303,13 +203,13 @@ theorem case5_shape (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
   have hn₁A₂ : ∀ x ∈ A₂, ∀ k ∈ L₁, x * k * x⁻¹ ∈ L₁ := fun x hx k hk => hn₁ x (hA₂J hx) k hk
   have hn₂A₂ : ∀ x ∈ A₂, ∀ k ∈ L₂, x * k * x⁻¹ ∈ L₂ := fun x hx k hk => hn₂ x (hA₂J hx) k hk
   have hcontra : L₁ = L₂ → False := fun h =>
-    CFSG.Quasithin.InternalSec.not_commute_of_isQuasisimple P.q₁
+    not_commute_of_isQuasisimple1527d P.q₁
       (fun a ha b hb => P.comm a ha b (h ▸ hb))
   rcases hLa with h1 | h1
   ·
-    have hL₁eq : L₁ = A₁ := eq_of_le_simple h1 hn₁A₁ (ne_bot_of_quasisimple P.q₁)
+    have hL₁eq : L₁ = A₁ := eq_of_le_simple h1 hn₁A₁ (case3_ne_bot_of_qs P.q₁)
     rcases hLb with h2 | h2
-    · exact (hcontra (hL₁eq.trans (eq_of_le_simple h2 hn₂A₁ (ne_bot_of_quasisimple P.q₂)).symm)).elim
+    · exact (hcontra (hL₁eq.trans (eq_of_le_simple h2 hn₂A₁ (case3_ne_bot_of_qs P.q₂)).symm)).elim
     · have hL₂eq : L₂ = A₂ := c5_sub h2 hn₂A₂ P.q₂ hA₂
       exact ⟨A₁, A₂, hsup.symm, hdisj, hcomm, hL₁eq, hL₂eq,
         ⟨ZMod 2, inferInstance, inferInstance, Nat.card_zmod 2,
@@ -320,7 +220,7 @@ theorem case5_shape (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
     have hL₁eq : L₁ = A₂ := c5_sub h1 hn₁A₂ P.q₁ hA₂
     rcases hLb with h2 | h2
     ·
-      have hL₂eq : L₂ = A₁ := eq_of_le_simple h2 hn₂A₁ (ne_bot_of_quasisimple P.q₂)
+      have hL₂eq : L₂ = A₁ := eq_of_le_simple h2 hn₂A₁ (case3_ne_bot_of_qs P.q₂)
       have hSL₁ : Nonempty (↥L₁ ≃* ↥(StatedSL 3 (ZMod 2))) :=
         ⟨ec.trans ((MulEquiv.subgroupCongr hL₂eq).trans e₁)⟩
       have hSL₂ : Nonempty (↥A₂ ≃* ↥(StatedSL 3 (ZMod 2))) :=

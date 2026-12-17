@@ -11,29 +11,6 @@ variable {n : ℕ}
 
 abbrev WV (n : ℕ) : Type := Mod.V n Mod.ut0
 
-theorem exists_section {M W : Type*} [CommGroup M] [CommGroup W] (hM2 : ∀ m : M, m ^ 2 = 1)
-    (π : M →* W) (hπ : Function.Surjective π) : ∃ σ : W →* M, ∀ w, π (σ w) = w := by
-  obtain ⟨S, hS1, hS2⟩ := exists_complement hM2 π.ker
-  have hinj : Function.Injective (π.comp S.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro s hs
-    have h1 : (s : M) ∈ π.ker ⊓ S := ⟨hs, s.2⟩
-    rw [hS1, Subgroup.mem_bot] at h1
-    exact Subtype.ext h1
-  have hsurj : Function.Surjective (π.comp S.subtype) := by
-    intro w
-    obtain ⟨m, rfl⟩ := hπ w
-    have hm : m ∈ π.ker ⊔ S := by rw [hS2]; exact Subgroup.mem_top m
-    obtain ⟨k, hk, s, hs, rfl⟩ := Subgroup.mem_sup.1 hm
-    refine ⟨⟨s, hs⟩, ?_⟩
-    show π s = π (k * s)
-    rw [map_mul, MonoidHom.mem_ker.1 hk, one_mul]
-  let e : ↥S ≃* W := MulEquiv.ofBijective (π.comp S.subtype) ⟨hinj, hsurj⟩
-  refine ⟨S.subtype.comp e.symm.toMonoidHom, fun w => ?_⟩
-  show π ((e.symm w : ↥S) : M) = w
-  have := e.apply_symm_apply w
-  exact this
-
 structure ExtBot (n : ℕ) {M : Type*} [CommGroup M] (ρ : LG n →* MulAut M) (A : Subgroup M)
     (π : M →* WV n) : Prop where
   sq : ∀ m : M, m ^ 2 = 1
@@ -233,9 +210,6 @@ theorem flam_mul (E : ExtBot n ρ A π) {σ : WV n →* M} (hσ : ∀ w, π (σ 
   refine MonoidHom.ext fun w => ?_
   rfl
 
-theorem units_sq_one (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> simp [h]
-
 theorem card_le_two_of_twoClass [Finite M] (hn : 5 ≤ n) (E : ExtBot n ρ A π)
     (hcomm : A ≤ commG ρ) (ht : TwoClass (actL n Mod.ut0) (d0 n Mod.ut0)) :
     Nat.card A ≤ 2 := by
@@ -278,7 +252,7 @@ theorem card_le_two_of_twoClass [Finite M] (hn : 5 ≤ n) (E : ExtBot n ρ A π)
     refine MonoidHom.ext fun a => ?_
     have h3 := lam_eq_one_of_prin E hσ (lam * lam') hDD hv hcomm a
     rw [MonoidHom.mul_apply] at h3
-    have h4 : lam a * lam a = 1 := units_sq_one _
+    have h4 : lam a * lam a = 1 := Int.units_mul_self _
     have h5 : lam' a = lam a := mul_left_cancel (a := lam a) (h3.trans h4.symm)
     exact h5.symm
   classical

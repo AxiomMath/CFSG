@@ -10,15 +10,12 @@ namespace CFSG.KS.SporSch.MBT
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch.MOC Finset
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem foldBlk_add' {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i s, f i s = s + g i)
     (b : Nat) : ∀ len s, foldBlk b f len s = s + ∑ l ∈ range len, g (b + l)
   | 0, s => by simp [foldBlk]
   | len + 1, s => by
     change strictN (f (Nat.add b len) s) (foldBlk b f len) = _
-    rw [strictN_eq', foldBlk_add' hf b len, hf, sum_range_succ]
+    rw [QMdlK.strictN_q, foldBlk_add' hf b len, hf, sum_range_succ]
     simp only [Nat.add_eq]
     omega
 
@@ -36,7 +33,7 @@ theorem foldN_add' {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i s, f 
     | succ h ih =>
       intro s'
       change strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s') _ = _
-      rw [strictN_eq', ih, foldBlk_add' hf, Nat.mul_succ, sum_range_add, sl]
+      rw [QMdlK.strictN_q, ih, foldBlk_add' hf, Nat.mul_succ, sum_range_add, sl]
       ring
   have e1 : Nat.land n (nat_lit 63) = n % 64 := Nat.and_two_pow_sub_one_eq_mod n 6
   have e2 : Nat.shiftRight n (nat_lit 6) = n / 64 := Nat.shiftRight_eq_div_pow n 6
@@ -79,7 +76,7 @@ theorem btGo_acc : ∀ d i h hi s, btGo n w m nw BP LR TR TRI X Y d i h hi s =
     cases Nat.beq (pcomp n w m h X) (pcomp n w m Y h) <;> rfl
   | d + 1, i, h, hi, s => by
     rw [btGo_succ, btGo_succ]
-    simp only [strictN_eq']
+    simp only [QMdlK.strictN_q]
     cases Nat.beq (fwdK n w m BP X i) 0
     · dsimp only
       cases Nat.blt _ _
@@ -112,12 +109,12 @@ theorem btK_eq_btR (k : Nat) : btK n w m nw BP (k + 1) LR TR TRI X Y =
   unfold btK
   rw [btGo_succ]
   have h0 : fwdK n w m BP X 0 = 0 := rfl
-  simp only [strictN_eq', h0]
+  simp only [QMdlK.strictN_q, h0]
   change foldUp _ _ 0 = _
   rw [foldUp_acc, Nat.zero_add, btR_eq]
   · refine sum_congr rfl fun t _ => ?_
     unfold btBr
-    simp only [strictN_eq', Nat.zero_add]
+    simp only [QMdlK.strictN_q, Nat.zero_add]
   · intro t s'
     cases Nat.beq _ _
     · rfl

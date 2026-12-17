@@ -21,6 +21,8 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.WreathedSupport
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenInvolutionCount
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -229,14 +231,6 @@ private theorem burnsideId_equiv_genFitting {B : Type*} [Group B] (Y : Subgroup 
   ⟨(Subgroup.equivMapOfInjective _ Y.subtype Y.subtype_injective).trans
     (MulEquiv.subgroupCongr (burnsideId_quasithinGenFitting_eq_map Y).symm)⟩
 
-private theorem burnsideId_exists_hom_of_equiv {X : Type*} [Group X] (F : Subgroup X) [F.Normal]
-    {Y : Type*} [Group Y] (e : X ⧸ F ≃* Y) :
-    ∃ φ : X →* Y, Function.Surjective φ ∧ φ.ker = F :=
-  ⟨e.toMonoidHom.comp (QuotientGroup.mk' F),
-    e.surjective.comp (QuotientGroup.mk'_surjective F), by
-      ext x
-      simp⟩
-
 open CFSG.ASVolI.ChIJK in
 private theorem burnsideId_isTypeHS_of_isHSType {G : Type} [Group G] [Finite G] (h : IsHSType G) :
     CFSG.Quasithin.HSType.IsTypeHS G := by
@@ -247,7 +241,7 @@ private theorem burnsideId_isTypeHS_of_isHSType {G : Type} [Group G] [Finite G] 
   · obtain ⟨e⟩ := burnsideId_equiv_genFitting (Subgroup.centralizer ({z} : Set G))
     obtain ⟨e'⟩ := burnsideId_isZ4Q8Q8_of_isZ4StarQ8Sq hZ
     exact ⟨e.symm.trans e'⟩
-  · obtain ⟨φ, hφ, hker⟩ := burnsideId_exists_hom_of_equiv _ eQ
+  · obtain ⟨φ, hφ, hker⟩ := exists_surjective_ker_eq_of_quotient_equiv _ eQ
     refine ⟨φ, hφ, ?_⟩
     rw [hker, hmap]
     exact (Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _).symm
@@ -256,7 +250,7 @@ private theorem burnsideId_isTypeHS_of_isHSType {G : Type} [Group G] [Finite G] 
   · obtain ⟨e⟩ := burnsideId_equiv_genFitting (Subgroup.normalizer (V : Set G))
     exact ⟨e.symm.trans eF⟩
   · obtain ⟨-, ⟨e⟩⟩ := CFSG.LargeExtraspecial.A2Mod.nonempty_mulEquiv_of_statedClassicalModel hM
-    obtain ⟨θ, hθ, hker⟩ := burnsideId_exists_hom_of_equiv _ e
+    obtain ⟨θ, hθ, hker⟩ := exists_surjective_ker_eq_of_quotient_equiv _ e
     refine ⟨θ, hθ, ?_⟩
     rw [hker, hmapM]
     exact (Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _).symm
@@ -270,7 +264,7 @@ private theorem burnsideId_psl_four_equiv_alternating :
     norm_num
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [hcard])
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (CFSG.ClassicalModels.projectiveSpecialLinear_two_card_of_card_four _ hcard)
 
 private theorem burnsideId_exists_factor {G : Type} [Group G] {A : Type} [Group A]

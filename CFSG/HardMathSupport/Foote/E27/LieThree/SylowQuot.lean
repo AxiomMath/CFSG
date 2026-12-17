@@ -43,7 +43,7 @@ theorem E27Config.false_of_sylow_table_quot (h : E27Config X K R T z) (hz : z �
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv]
   have hfac : (Nat.card G).factorization 3 = (Nat.card ↥K).factorization 3 := by
     rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hk3, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hk3, add_zero]
   have hinj : Function.Injective (π.comp P.subtype) := by
     rw [injective_iff_map_eq_one]
     intro x hx

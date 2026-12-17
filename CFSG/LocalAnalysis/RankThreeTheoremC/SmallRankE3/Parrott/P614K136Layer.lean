@@ -8,18 +8,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K136
 
 open Subgroup
 
-theorem exists_isPComponent_map_eq {X : Type*} [Group X] [Finite X] (p : ℕ)
-    {K : Subgroup (X ⧸ CFSG.pPrimeCore p X)} (hK : CFSG.IsComponent K) :
-    ∃ L : Subgroup X, CFSG.IsPComponent p L ∧
-      L.map (QuotientGroup.mk' (CFSG.pPrimeCore p X)) = K := by
-  set π := QuotientGroup.mk' (CFSG.pPrimeCore p X)
-  set S : Set (Subgroup X) := {L | L.IsSubnormal ∧ L.map π = K}
-  have hS : S.Nonempty := ⟨K.comap π, hK.2.comap π,
-    Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) K⟩
-  obtain ⟨L, hL⟩ := (Set.toFinite S).exists_minimal hS
-  refine ⟨L, ⟨K, hK, hL.1.1, hL.1.2, fun J hJL hJsub hJmap => ?_⟩, hL.1.2⟩
-  exact not_le_of_gt hJL (hL.2 ⟨hJsub, hJmap⟩ hJL.le)
-
 theorem card_dvd_card_pLayer {X : Type*} [Group X] [Finite X] (p : ℕ) [hp : Fact p.Prime]
     (Y : Subgroup X) [hY : Y.Normal] {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (hSnc : ∃ a b : S, a * b ≠ b * a) (hpS : p ∣ Nat.card S) (ψ : Y →* S)
@@ -74,7 +62,7 @@ theorem card_dvd_card_pLayer {X : Type*} [Group X] [Finite X] (p : ℕ) [hp : Fa
   have hK'comp : CFSG.IsComponent K' :=
     ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hK'nc).1,
       (hY.map π (QuotientGroup.mk'_surjective N)).isSubnormal⟩
-  obtain ⟨L, hL, hLK⟩ := exists_isPComponent_map_eq p hK'comp
+  obtain ⟨L, hL, hLK⟩ := ComponentInitial.exists_isPComponent_of_isComponent p hK'comp
   have hLle : L ≤ CFSG.pLayer X p := le_sSup hL
   calc Nat.card S = Nat.card K' := (Nat.card_congr e.toEquiv).symm
     _ ∣ Nat.card L := by rw [← hLK]; exact Subgroup.card_map_dvd L π
@@ -93,7 +81,7 @@ theorem eq_of_inf_normalizer_le {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {
       exact this
   have hgrow := hnc _ hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hRS] at hgrow
-  obtain ⟨x, hxN, hxR⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hxN, hxR⟩ := _root_.exists_mem_notMem_of_lt hgrow
   exact hxR (h ⟨x.2, hxN⟩)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K136

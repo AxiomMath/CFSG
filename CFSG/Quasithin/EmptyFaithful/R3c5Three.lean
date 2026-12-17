@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c5Two
 public import CFSG.Quasithin.EmptyFaithful.R3c5Cat
 public import CFSG.Quasithin.EmptyFaithful.R3c5Rho
 public import CFSG.Quasithin.EmptyFaithful.S153IRed
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -90,7 +91,7 @@ theorem yp_le_sup_centralizer_of_ne (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 
     intro h
     apply hsz
     have : s * z * s⁻¹ ∈ L'' := by
-      rw [hL'', A38.mem_map_conj]
+      rw [hL'', burnsideJ27_mem_map_conj]
       have e : s⁻¹ * (s * z * s⁻¹) * s = z := by group
       rw [e]
       exact hz
@@ -244,7 +245,7 @@ theorem input15343Inner_of_named (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h36 : A3
   · have hSQ : SQTKGroup ↥I :=
       sqtkGroup_of_pCoreOf_ne_bot hq.qtke hq.simple hq.nonabelian c.inH.1.2
     have hQ : CFSG.IsQuasisimple ↥L := c.c33.quasisimple
-    have hZ : IsPGroup 2 ↥(Subgroup.center ↥L) := R3c3.isPGroup_two_center c.c33.center_eq
+    have hZ : IsPGroup 2 ↥(Subgroup.center ↥L) := S153H.isPGroup_two_center_szn c.c33.center_eq
     have hI3 : CFSG.Open.pRank 3 I ≤ 2 :=
       pRank_le_two_of_pCoreOf_ne_bot hq.qtke c.inH.1.2 Nat.prime_three (by norm_num)
     have h1 : 1 ≤ CFSG.Open.pRank 3 L := c.c34.rank
@@ -282,7 +283,7 @@ theorem input15343Inner_of_named (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h36 : A3
       have hyl : ∀ x ∈ L, y * x * y⁻¹ = (l : G) * x * (l : G)⁻¹ := by
         intro x hx
         have h2 := congrArg (fun a : MulAut ↥L => ((a ⟨x, hx⟩ : ↥L) : G)) hl
-        simp only [MulAut.conj_apply, R3c3.coe_conjAct_apply'] at h2
+        simp only [MulAut.conj_apply, H13.M22F.conjAct_apply_m22f] at h2
         exact h2.symm
       have hlC : (l : G)⁻¹ * y ∈ Subgroup.centralizer (L : Set G) := by
         rw [Subgroup.mem_centralizer_iff]

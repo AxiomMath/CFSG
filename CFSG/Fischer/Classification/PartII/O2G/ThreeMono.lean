@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartII.O2Mono
 public import CFSG.Fischer.Classification.PartII.Twins.Fourth
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -78,9 +79,9 @@ theorem cube_eq_of_affine (hP : Pair X E) {d e z : X} (hd : d ∈ E) (he : e ∈
   have he' : e = d * x := by rw [hx, ← mul_assoc, hdd, one_mul]
   have hz' : z = d * y := by rw [hy, ← mul_assoc, hdd, one_mul]
   have hdy : d * y * d = y⁻¹ := by rw [hy]; exact Pair.conj_mul_eq_inv hP hd hz
-  have hxx : x * x = x⁻¹ := by rw [← sq]; exact sq_eq_inv_of_pow_three hR.cube_left
+  have hxx : x * x = x⁻¹ := by rw [← sq]; exact pow_two_eq_inv hR.cube_left
   have hyy : y⁻¹ * y⁻¹ = y := by
-    rw [← mul_inv_rev, ← sq, sq_eq_inv_of_pow_three hR.cube_right, inv_inv]
+    rw [← mul_inv_rev, ← sq, pow_two_eq_inv hR.cube_right, inv_inv]
   have key :
       z * d * z * (e * z * e) * (d * e * d) = d * y * y * d * x * (d * y * d) * x * x * d := by
     rw [he', hz']

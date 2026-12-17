@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGExclNoIso
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeE6ToralCoreDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,7 +29,7 @@ private theorem kg7innd_pquot_le_center {G : Type} [Group G] {L : Subgroup G}
     (hL : CFSG.Assembly.IsQuasisimple ↥L)
     (hmark : CFSG.Assembly.LargeEvenMarking (PQuot 3 L) (fun _ _ _ _ _ _ => True)) :
     CFSG.Open.GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L := by
-  rcases CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.normal_le_center_or_eq_top
+  rcases normal_le_center_or_eq_top'
       (⟨hL.1⟩ : Group.IsPerfect ↥L) hL.2 (CFSG.Open.GLAPPrimeCore 3 ↥L) with hle | htop
   · exact hle
   · exfalso
@@ -56,29 +59,6 @@ private theorem kg7innd_largeEvenMarking_centerQuot {X Y : Type*} [Group X] [Gro
   rintro R _ I F ⟨hs, hna, θ, hθ⟩
   exact ⟨hs, hna, e.trans θ, hPP' lab R I F θ hθ⟩
 
-private theorem kg7innd_mulAut_conj_conj {X : Type*} [Group X] (α : MulAut X) (x : X) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  refine MulEquiv.ext fun y => ?_
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
-private theorem kg7innd_centerQuot_equiv {G H : Type*} [Group G] [Group H]
-    (hG : commutator G = ⊤) (ψ : G →* H) (hψ : Function.Surjective ψ)
-    (hker : ψ.ker ≤ Subgroup.center G) :
-    ∃ e : G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H,
-      ∀ g : G, e (QuotientGroup.mk g) = QuotientGroup.mk (ψ g) := by
-  let χ : G →* H ⧸ Subgroup.center H :=
-    (QuotientGroup.mk' (Subgroup.center H)).comp ψ
-  have hχ : Function.Surjective χ := (QuotientGroup.mk'_surjective _).comp hψ
-  have hkerχ : χ.ker = Subgroup.center G := by
-    have h1 : χ.ker = (Subgroup.center H).comap ψ := by
-      change ((QuotientGroup.mk' (Subgroup.center H)).comp ψ).ker = _
-      rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    rw [h1]
-    exact CFSG.LocalCores.comap_center_eq_of_perfect ⟨hG⟩ ψ hψ hker
-  refine ⟨QuotientGroup.liftEquiv (N := Subgroup.center G) hχ hkerχ.symm, ?_⟩
-  intro g
-  exact QuotientGroup.liftEquiv_mk (N := Subgroup.center G) hχ hkerχ.symm g
-
 theorem marking_induces_of_innDiagOn_conj {R : Type} [Group R]
     (hR : Subgroup.center R = ⊥) {H Kc : Subgroup R} (hKc : IsComponentOf Kc H) {φ : MulAut R}
     (h : CFSG.LocalAnalysis.GLTheoremA.S10.InnDiagOn 3 (Subgroup.zpowers φ)
@@ -90,7 +70,7 @@ theorem marking_induces_of_innDiagOn_conj {R : Type} [Group R]
   have hKcq : CFSG.Assembly.IsQuasisimple ↥Kc := hKc.2.2
   have hKcperf : commutator ↥Kc = ⊤ := hKcq.1
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.StandardType.TableBF4TwoInputs.conj_injective_of_center_eq_bot hR
+    CFSG.conj_injective_of_center_bot hR
   let eJ : ↥Kc ≃* ↥L := Kc.equivMapOfInjective (MulAut.conj : R →* MulAut R) hinj
   have heJ : ∀ x : ↥Kc, ((eJ x : ↥L) : MulAut R) = MulAut.conj (x : R) := fun _ => rfl
   have hLq : CFSG.Assembly.IsQuasisimple ↥L :=
@@ -117,7 +97,7 @@ theorem marking_induces_of_innDiagOn_conj {R : Type} [Group R]
     have hzx' : z = x := eJ.injective hzx
     rw [hzx'] at hz
     exact hz
-  obtain ⟨e, he⟩ := kg7innd_centerQuot_equiv hKcperf κ hκsurj hκker
+  obtain ⟨e, he⟩ := ggE0_centerQuot_equiv hKcperf κ hκsurj hκker
   refine kg7innd_largeEvenMarking_centerQuot e hKcperf ?_ h.2
   intro lab S _ I F θ hQ
   obtain ⟨ψ, hψI, hψ⟩ := hQ (φ⁻¹) (Subgroup.inv_mem _ (Subgroup.mem_zpowers φ))
@@ -129,7 +109,7 @@ theorem marking_induces_of_innDiagOn_conj {R : Type} [Group R]
     refine ⟨eJ x, eJ y, rfl, rfl, ?_⟩
     show ((eJ y : ↥L) : MulAut R) = (φ⁻¹)⁻¹ * ((eJ x : ↥L) : MulAut R) * φ⁻¹
     rw [inv_inv, heJ x, heJ y, hxy]
-    exact (kg7innd_mulAut_conj_conj φ (x : R)).symm)
+    exact (Fischer.mul_conj_mul_inv φ (x : R)).symm)
 
 end CFSG.StandardType.TwE6KG7
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofSeitzField
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -28,7 +30,7 @@ theorem le_range_conj_of_mapAut {X S : Type*} [Group X] [Group S] (ψ : X ≃* S
   intro φ hφ
   obtain ⟨y, hy⟩ := h ⟨φ, hφ, rfl⟩
   refine ⟨ψ.symm y, ?_⟩
-  have h1 := congr_conj ψ.symm y
+  have h1 := congr_conj_eq ψ.symm y
   have h2 : MulAut.conj y = MulAut.congr ψ φ := hy
   rw [h2, congr_symm_congr] at h1
   exact h1.symm
@@ -38,20 +40,13 @@ theorem exists_moved_mapAut {X S : Type*} [Group X] [Group S] (ψ : X ≃* S)
     ∃ e ∈ mapAut ψ D, ∃ s : S, s ^ 3 = 1 ∧ MulAut.conj s ∈ mapAut ψ D ∧ e s ≠ s := by
   obtain ⟨e, he, s, hs3, hsD, hes⟩ := h
   refine ⟨MulAut.congr ψ e, ⟨e, he, rfl⟩, ψ s, by rw [← map_pow, hs3, map_one], ?_, ?_⟩
-  · rw [← congr_conj]
+  · rw [← congr_conj_eq]
     exact ⟨_, hsD, rfl⟩
   · intro h'
     apply hes
     apply ψ.injective
     rw [congr_apply', MulEquiv.symm_apply_apply] at h'
     exact h'
-
-theorem mem_center_map {X S : Type*} [Group X] [Group S] (ψ : X ≃* S) {x : X}
-    (hx : x ∈ Subgroup.center X) : ψ x ∈ Subgroup.center S := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro y
-  obtain ⟨y', rfl⟩ := ψ.surjective y
-  rw [← map_mul, ← map_mul, hx]
 
 theorem isConjBy_conj_zpow {k : Type} [Field k] (s : Matrix.SpecialLinearGroup (Fin 3) k)
     (n : ℤ) : ∃ g : GL (Fin 3) k, IsConjBy (MulAut.conj s ^ n) g := by
@@ -92,7 +87,7 @@ theorem apply_eq_self_of_conj_eq_one {k : Type} [Field k] [Finite k]
       simp only [Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite,
         mul_one, mul_zero]
       split_ifs
-      · exact ringEquiv_apply_eq_of_pow_three hσ3 hc3
+      · exact uni_fix_cube_root hσ3 hc3
       · simp
     rw [h2, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Units.mul_inv]
 

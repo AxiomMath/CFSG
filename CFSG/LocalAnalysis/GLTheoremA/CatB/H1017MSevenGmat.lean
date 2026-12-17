@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenShape
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M5Crit
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,8 +19,7 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoBGmat (exists_two
 open CFSG.HardMathSupport.Dickson.I271 (tabMSeven_sylow_quat)
 open CFSG.HardMathSupport.Dickson.I271.TabMSeven (qZG qFG orderOf_qZG orderOf_qFG qZG_comm_qFG
   qZG_comm_tG qFG_comm_tG exists_quat_le_cent_qZG tabMSeven_not_two_pow_five_dvd
-  tabMSeven_sevenA_facts gmat_seven_bounds tabMSeven_he_le_cent_dG hePE8 orderOf_conj_eq
-  card_centralizer_conj)
+  tabMSeven_sevenA_facts gmat_seven_bounds tabMSeven_he_le_cent_dG hePE8)
 
 private theorem card_le_two_of_sylow_quat {C : Type*} [Group C] [Finite C] (P : Sylow 2 C)
     (e : (P : Subgroup C) ≃* QuaternionGroup 4) {A : Subgroup C} (hA : ∀ a ∈ A, a ^ 2 = 1) :
@@ -95,7 +97,7 @@ private theorem conj_ne_pow_of_five {G : Type*} [Group G] [Finite G] {z f t d : 
       rw [← hC, Subgroup.mem_centralizer_singleton_iff, ← h]
       exact Commute.conj hzf.symm g
     have h5 := Subgroup.orderOf_dvd_natCard _ hfC
-    rw [hu _ (by rw [orderOf_conj_eq, ht]) hud (card_centralizer_conj g t), orderOf_conj_eq,
+    rw [hu _ (by rw [Monster.GMS.orderOf_conj_aux, ht]) hud (natCard_centralizer_conj g t), Monster.GMS.orderOf_conj_aux,
       hf] at h5
     norm_num at h5
 
@@ -104,7 +106,7 @@ theorem seven_sq_not_le_centralizer_Gmat
     (hW : IsElemAbelian 2 W) (hW8 : 2 ^ 3 ≤ Nat.card W) :
     ¬ F ≤ Subgroup.centralizer (W : Set Gmat) := by
   intro hFW
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨hcls, h2A, h2B, hG5⟩ := gmat_seven_bounds
   obtain ⟨hHk, ⟨e⟩⟩ := tabMSeven_he_le_cent_dG
@@ -153,7 +155,7 @@ theorem seven_sq_not_le_centralizer_Gmat
 
 theorem glaTwoLocalRank_seven_Gmat
     : GLATwoLocalRank 7 Gmat ≤ 2 := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   refine H1016M5.twoLocalRankCriterion_holds Gmat 7 2 3 (by norm_num) (by norm_num) ?_
     (fun t ht E hE hEa => card_isPGroup_seven_le_of_involution ht
       (fun g => ⟨1, Subtype.ext (by simpa using hEa.2 g g.2)⟩) hE)

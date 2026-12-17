@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem two_le_pRank_of_card_four {X F : Subgroup G} (hFX : F ≤ X) (hF2 : ∀ 
     (hF4 : Nat.card F = 4) : 2 ≤ CFSG.pRank 2 ↥X := by
   have hF : CFSG.Open.IsElemAbelian 2 (F.subgroupOf X) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => Subtype.ext ?_⟩
-    · exact commute_of_sq_eq_one hF2 a.2 b.2
+    · exact four_comm hF2 a.2 b.2
     · rw [SubgroupClass.coe_pow, OneMemClass.coe_one, sq]
       exact hF2 _ ha
   have hFcard : Nat.card (F.subgroupOf X) = 2 ^ 2 := by
@@ -38,7 +39,7 @@ theorem footeF_conjugate_data (hQ4 : Nat.card Q = 4) (hQsq : ∀ q ∈ Q, q * q 
       IsSylowOf 2 (conjugate Q s) (coreActionKernel (footeF L₀ v)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set w := s * v * s⁻¹ with hw
-  have hwQ : w ∈ Q := mem_conjugate_iff.mp hv
+  have hwQ : w ∈ Q := SolAltLit.mem_conjugate_iff_conj.mp hv
   have hw1 : w ≠ 1 := fun h1 => hv1 (by
     calc v = s⁻¹ * w * s := by rw [hw]; group
       _ = 1 := by rw [h1]; group)
@@ -59,16 +60,16 @@ theorem footeF_conjugate_data (hQ4 : Nat.card Q = 4) (hQsq : ∀ q ∈ Q, q * q 
     intro x hx
     rw [hF]
     refine mem_coreActionKernel_conjugate ?_
-    exact h.mem_coreActionKernel_footeF_of_commute hwQ hw2 (mem_conjugate_iff.mp hx)
-      (commute_of_sq_eq_one hQsq hwQ (mem_conjugate_iff.mp hx))
+    exact h.mem_coreActionKernel_footeF_of_commute hwQ hw2 (SolAltLit.mem_conjugate_iff_conj.mp hx)
+      (four_comm hQsq hwQ (SolAltLit.mem_conjugate_iff_conj.mp hx))
   refine ⟨hL₁, hL₁F, hQsC, ?_⟩
-  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [card_conjugate_eq_card, hQ4]
+  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4]
   have hrank : CFSG.pRank 2 ↥(coreActionKernel (footeF L₀ v)) = 2 :=
     le_antisymm (h.rankC _ hL₁F)
       (two_le_pRank_of_card_four hQsC (fun c hc => conjugate_sq_eq_one hQsq hc) hQs4)
   refine isSylowOf_of_twoPart_le ?_ hQsC ?_
   · exact IsPGroup.of_card (n := 2) (by rw [hQs4]; norm_num)
-  · rw [card_conjugate_eq_card]
+  · rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact h.maxQ _ hL₁F hrank
 
 end Sec5

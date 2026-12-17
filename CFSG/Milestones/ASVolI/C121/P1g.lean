@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.C121.P1f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,7 +23,7 @@ include c
 theorem twoResidual_YS : twoResidual (Y ⊔ baum T) = Y := by
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left c.YS_le_normalizer
     (B6.isTwoQuotient_of_sup_eq c.S_pGroup c.YS_le_normalizer (sup_comm _ _))) ?_
-  have := C126.A5.twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum T)
+  have := burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum T)
   rwa [c.twoResidual_Y] at this
 
 include D
@@ -59,17 +62,17 @@ theorem inClassG_YS (h610 : B_6_10) (h123 : I_2_3)
     refine ⟨hSyl, ?_⟩
     have hF₁ : CharTwo (Y ⊔ baum T) := c.charTwo_YS
     have hsolv : Group.IsSolvable ↥(Y ⊔ baum T) :=
-      F1.isSolvable_sup_of_le_normalizer (CFSG.ASVolI.burnsideC121_YCtx.isSolvable_Y D hn1)
-        (F1.isSolvable_of_isPGroup_two c.S_pGroup) c.S_le_normalizer
+      AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (CFSG.ASVolI.burnsideC121_YCtx.isSolvable_Y D hn1)
+        (H13.S126T2.isSolvable_of_isPGroup c.S_pGroup) c.S_le_normalizer
     have hsyl : IsSylowTwoOf (baum T ⊓ Y) Y :=
       A4.isSylowTwoOf_inf_normal hSyl le_sup_left c.YS_le_normalizer
-    have hO : pCoreOf 2 Y ≤ baum T := (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans inf_le_left
+    have hO : pCoreOf 2 Y ≤ baum T := (Quasithin.pCoreOf_le_of_isSylowTwoOf hsyl).trans inf_le_left
     have hSY : Y ⊓ baum T = pCoreOf 2 Y := by
       rw [inf_comm]
       exact CFSG.Quasithin.C124.Z3.eq_of_relIndex_three_of_isPGroup (le_inf hO (pCoreOf_le 2 Y))
         inf_le_right (CFSG.ASVolI.burnsideC121_YCtx.relIndex_pCore_three D hn1) (c.S_pGroup.to_le inf_le_left)
     have hcard : Nat.card ↥(Y ⊔ baum T) = 3 * Nat.card ↥(baum T) := by
-      have h1 := C126.A5.card_sup_mul_card_inf_of_le_normalizer c.S_le_normalizer
+      have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes c.S_le_normalizer
       rw [hSY] at h1
       have h2 := Subgroup.relIndex_mul_card (pCoreOf 2 Y) Y
       rw [inf_eq_left.2 (pCoreOf_le 2 Y), CFSG.ASVolI.burnsideC121_YCtx.relIndex_pCore_three D hn1] at h2
@@ -130,7 +133,7 @@ theorem burnsideC121_part1 (h610 : B_6_10) (h123 : I_2_3) {Ω : Type} [Group Ω]
     exact inf_le_right
   have hNC2 : Subgroup.normalizer (baum T : Set Ω) ≤ Subgroup.normalizer (C₂ T : Set Ω) := by
     rw [hc2]
-    exact normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
+    exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
   by_cases hYS : Y ≤ Subgroup.normalizer (baum T : Set Ω)
   · exact ⟨Or.inl (hYS.trans hNC2), Or.inl hYS⟩
   · have hJ := c.commutator_thompsonJ_eq D hYS

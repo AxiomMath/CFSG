@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Spin.Chevalley.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -42,15 +43,6 @@ private lemma fk_upperSL2_one_pow_three :
 private lemma fk_upperSL2_neg_one {K : Type*} [Field K] :
     upperSL2 (-1 : K) = (upperSL2 1)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← upperSL2_add, neg_add_cancel, upperSL2_zero])
-
-private lemma fk_one_ne_neg_one : (1 : GaloisField 3 1) ≠ -1 := by
-  intro h
-  have h2 : (2 : GaloisField 3 1) = 0 := by
-    have hh := congrArg (fun x : GaloisField 3 1 => x + 1) h
-    rw [show (2 : GaloisField 3 1) = 1 + 1 by ring]
-    simpa using hh
-  have hd := (CharP.cast_eq_zero_iff (GaloisField 3 1) 3 2).mp h2
-  norm_num at hd
 
 private theorem fk_sl2_order_three_zmod3 :
     ∀ g : SL(2, ZMod 3), g ^ 3 = 1 → g ≠ 1 →

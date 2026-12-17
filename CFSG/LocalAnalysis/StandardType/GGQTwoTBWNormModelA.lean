@@ -94,7 +94,7 @@ theorem GGQ2Lin.innerNormal_of_normalizer (D : GGQ2Lin 3) (xV : D.V)
     have hri : r ∈ D.parab {k | k ≠ D.a} := Subgroup.subset_closure ⟨(i : D.ι), i.2, rfl⟩
     have hrx : r xV = xV := (hfix xV).mpr (Submodule.mem_span_singleton_self _) r hri
     have hrh : r (D.coroot i) = -D.coroot i := by
-      have h := ggQ2xKDt_simpleRefl_apply D (i : D.ι) (D.coroot i)
+      have h := ggQ2xCN_simpleRefl_apply D (i : D.ι) (D.coroot i)
       have h2' : D.root (i : D.ι) (D.coroot (i : D.ι)) = 2 := D.root_coroot_self (i : D.ι)
       change r (D.coroot i) = D.coroot i - D.root (i : D.ι) (D.coroot i) • D.coroot i at h
       rw [h]
@@ -147,7 +147,8 @@ theorem GGQ2Lin.normalForm_of_normalizer (D : GGQ2Lin 3) [Module.Finite (ZMod 3)
     exact ⟨Equiv.refl _, c, hc0, fun i j => rfl, w, hw, fun i => hTw i⟩
   · obtain ⟨n, f, hn4, -, hf⟩ := D.evenDLeaf_of_not_weylInnerLeaf (by omega) hin
     rcases (show n = 4 ∨ 5 ≤ n by omega) with rfl | hn5
-    · exact GGQ2Lin.diag_of_transport D (CartanMatrix.D 4) f hf hind ggQ2WeylDiag_D4 T hT
+    · exact GGQ2Lin.diag_of_transport D ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) f hf hind
+        ggQ2WeylDiag_D4 T hT
     · exact ggQ2_dNormal_of_normalizer D hn5 f hf hind T hT
 
 private lemma ggQ2ma_lin_simple {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
@@ -216,7 +217,7 @@ theorem ggQ2_tbwNorm_at_a (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     rw [hxu, map_smul, ← hs, ← ht, smul_comm]
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hφx
   have hφxg : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer L Bs : Set (MulAut ↥Bs)) :=
     ggQ2_lineStab_normalizes_L hLB hP hH hAJS M.hx hφ hφxg
   have hTnorm : (ggLin (p := 3) M.model φ : M.V ≃ₗ[ZMod 3] M.V) ∈ Subgroup.normalizer
@@ -264,7 +265,7 @@ theorem ggQ2_linNbrLineStab_normalizes (hLB : GGLBalanceInput) (hP : GGStdSubPri
   obtain ⟨φ, hφ, rfl⟩ := hg
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hgy
   have hφyg : φ ⟨y, M.hy⟩ ∈ Subgroup.zpowers (⟨y, M.hy⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hy c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hy c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer K Bs : Set (MulAut ↥Bs)) :=
     ggQ2_nbrLineStab_normalizes hLB hP hS.1 (ggQ2_ajOfSetting hP h5 hS) hK1 hnb M.hy hφ hφyg
   rw [← ggQ2ma_map_automizer_K M]

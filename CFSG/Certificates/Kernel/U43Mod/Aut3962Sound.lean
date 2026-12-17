@@ -43,7 +43,7 @@ theorem mwv_eq {w m X Y Xi Yi : ℕ} {L : ℕ → Equiv.Perm (Fin n)}
   | [], q, hq => rfl
   | c :: ws, q, hq => by
     change strictN (mwv w m X Y Xi Yi ws q) (CFSG.KC.Enum.lt w m X Y Xi Yi c) = _
-    rw [strictN_eq, mwv_eq hL ws q hq, hL c _ (Fin.is_lt _), List.map_cons, List.prod_cons,
+    rw [QMdlK.strictN_q, mwv_eq hL ws q hq, hL c _ (Fin.is_lt _), List.map_cons, List.prod_cons,
       Equiv.Perm.mul_apply]
 
 theorem mwvI_eq {w m X Y Xi Yi : ℕ} {L : ℕ → Equiv.Perm (Fin n)}
@@ -52,7 +52,7 @@ theorem mwvI_eq {w m X Y Xi Yi : ℕ} {L : ℕ → Equiv.Perm (Fin n)}
   | [], q, hq => rfl
   | c :: ws, q, hq => by
     change strictN (CFSG.KC.Enum.lt w m Xi Yi X Y c q) (mwvI w m X Y Xi Yi ws) = _
-    rw [strictN_eq, hL c q hq, mwvI_eq hL ws _ (Fin.is_lt _), List.map_cons, List.prod_cons,
+    rw [QMdlK.strictN_q, hL c q hq, mwvI_eq hL ws _ (Fin.is_lt _), List.map_cons, List.prod_cons,
       mul_inv_rev, Equiv.Perm.mul_apply]
 
 theorem allIdx_spec {α : Type} {f : α → ℕ → Bool} :

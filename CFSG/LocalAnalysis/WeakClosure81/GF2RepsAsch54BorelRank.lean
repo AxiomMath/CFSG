@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512Alm
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeSchreier
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerSubgroupCyclic
 import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -38,7 +41,7 @@ theorem not_isCalL0_of_isCompositionFactor_of_normal_isPGroup_odd_index
       intro hdvd
       exact (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr hdvd)) hoddL
     have hrank0 : CFSG.Open.pRank 2 (⊤ : Subgroup L) = 0 :=
-      @CFSG.pRank_eq_zero_of_not_dvd_card L _ hLfin 2 Nat.prime_two hnotdvd
+      @GLTheoremA.rk2_pRank_eq_zero_of_not_dvd L _ hLfin 2 Nat.prime_two hnotdvd
     omega
 
 theorem pRank_perfectCore_lGen_of_pRank_normalizer
@@ -166,7 +169,7 @@ theorem pRank_perfectCore_lGen_of_pRank_normalizer
     lt_of_lt_of_le hpHgt1 (CFSG.SectionRank.pRank_mono hp.one_lt hHle)
   have hLperf : ⁅L, L⁆ = L := by
     have hperfL : Group.IsPerfect ↥L :=
-      @CFSG.Semidihedral.CoreFreeDihedral.isPerfect_of_simple_nonabelian ↥L _ hLs hLnab
+      @Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ↥L _ hLs hLnab
     have hmap := congrArg (Subgroup.map L.subtype) hperfL.commutator_eq_top
     rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top,
       Subgroup.range_subtype] at hmap

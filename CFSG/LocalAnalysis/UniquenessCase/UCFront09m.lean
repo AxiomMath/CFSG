@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInne
 import CFSG.CharacterTheory.Semidihedral.LocalPrimeFailureSupport
 public import CFSG.LocalAnalysis.ComponentInitial.FixedComponentCorrespondence
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27Infra
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,7 +48,7 @@ theorem le_centralizer_I9 {M L X H : Subgroup G} (hLN : M ≤ normalizer (L : Se
     have : (genFittingLayer ↥(I9 H)).Characteristic :=
       CFSG.ComponentClassification.Layer.characteristic _
     rw [← map_genFittingLayer_eq_rankThreeLayer]
-    exact hHI.trans (CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic _ _)
+    exact hHI.trans (normalizer_le_normalizer_map_characteristic _ _)
   have hPX : relPPrimeCore 2 (I9 H) ≤ centralizer (X : Set G) :=
     commutator_eq_bot_iff_le_centralizer.1 (le_bot_iff.1 ((commutator_le_pCoreOf_of_mem_inv9'
       hLN hXL hcov hA5 ⟨hO, (not_dvd_card_relPPrimeCore_two_I9 H).2,
@@ -74,10 +76,10 @@ theorem le_centralizer_I9 {M L X H : Subgroup G} (hLN : M ≤ normalizer (L : Se
     have : (genFittingFStar ↥(I9 H)).Characteristic :=
       CFSG.ComponentClassification.GeneralizedFitting.characteristic _
     exact le_normalizer.trans
-      (CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic _ _)
+      (normalizer_le_normalizer_map_characteristic _ _)
   have hCF : I9 H ⊓ centralizer ((genFittingFStar ↥(I9 H)).map (I9 H).subtype : Set G) ≤
       (genFittingFStar ↥(I9 H)).map (I9 H).subtype := by
-    rw [← CFSG.Semidihedral.LocalPrimeFailure.map_subtype_centralizer]
+    rw [← RankThreeUC.S15.transfer_centralizer_aux1]
     exact map_mono (CFSG.Adapters.generalized_fitting_self_centralizing _)
   obtain ⟨D, hDX, hD⟩ := exists_card_eq_three hXL hcov hA5
   refine le_of_forall_map_conj_le hXL hcov hA5 hX hDX hD fun x hx => ?_

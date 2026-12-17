@@ -7,6 +7,8 @@ public import Certificates.Kernel.J4M2.C12607
 public import Certificates.Kernel.J4M2.C4200
 public import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -18,19 +20,12 @@ open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KS.SporSch.J4B CFSG.KS.SporSch.J4E CFSG.Sporad
   CFSG.Sporadic.J4.Native CertificateChecks.KernelSporSch.J4E7 CertificateChecks.KernelJ4Gam
   CFSG.AGLEmbeddingD2.Wilson.NormalizerAction CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77
 
-theorem v2N_eq_toNat (a : V2) : v2N a = a.toNat := by
-  unfold v2N V2.toNat
-  rw [Nat.lor_eq, Nat.shiftLeft_eq', Nat.or_comm,
-    ← Nat.shiftLeft_add_eq_or_of_lt (UInt64.toNat_lt a.lo) a.hi.toNat,
-    Nat.shiftLeft_eq]
-  omega
-
 theorem toNat_enc {M : Array V2} (hM : WfA M) :
     WfN (M.map V2.toNat) ∧ encN (M.map V2.toNat) = encR M := by
   have hw : ∀ i (hi : i < M.size), M[i].wf = true := Array.all_eq_true.1 hM.2
   refine ⟨⟨by rw [Array.size_map, hM.1], fun i hi => ?_⟩, ?_⟩
   · have hi' : i < M.size := by rw [hM.1]; exact hi
-    rw [CertificateChecks.KernelJ4M2.get!_map _ _ hi', getElem!_pos M i hi', ← v2N_eq_toNat]
+    rw [CFSG.arr_map_get! _ _ hi', getElem!_pos M i hi', ← CFSG.KC.J4Q.v2N_eq_toNat]
     exact v2N_lt112 (hw i hi')
   · unfold encN encR
     refine CertificateChecks.KernelJ4M2.foldr_congr_mem _ _ fun i hi x => ?_
@@ -38,7 +33,7 @@ theorem toNat_enc {M : Array V2} (hM : WfA M) :
     have e1 : (M.map V2.toNat).getD i 0 = M[i].toNat := by
       simp [Array.getD_eq_getD_getElem?, hi']
     have e2 : M.getD i V2.zero = M[i] := by simp [Array.getD_eq_getD_getElem?, hi']
-    rw [e1, e2, v2N_eq_toNat]
+    rw [e1, e2, CFSG.KC.J4Q.v2N_eq_toNat]
 
 theorem natToV2_enc {X : Array Nat} (hX : WfN X) :
     WfA (X.map CFSG.Quasithin.J4M2.natToV2) ∧ encR (X.map CFSG.Quasithin.J4M2.natToV2) = encN X := by
@@ -111,19 +106,19 @@ theorem actOK_of {X π : Array Nat} {g : Nat} (hX : WfN X ∧ encN X = g)
   have hi' := List.mem_range.1 hi
   have h1 := List.all_eq_true.1 h i hi
   unfold actK at h1
-  obtain ⟨hlt, heq⟩ := andB_iff.1 h1
-  have hl : π.getD i 0 < 77 := lt_of_blt hlt
+  obtain ⟨hlt, heq⟩ := CFSG.KC.J4NPV.vj_andB_iff.1 h1
+  have hl : π.getD i 0 < 77 := CFSG.lt_of_blt hlt
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨hl, ?_⟩
   have f := CertificateChecks.KernelJ4M2.frApply_enc ⟨hA.1, hA.2.trans hX.2⟩ hl
-  apply CFSG.KC.J4Q.VOrbBFS.v2N_inj
+  apply CFSG.KC.J4Q.v2N_inj
   rw [f.1, (CertificateChecks.KernelJ4M2.vecs_wf hi').2]
   exact Nat.eq_of_beq_eq_true heq
 
 theorem commOK_of {X : Array Nat} {g : Nat} (hX : WfN X ∧ encN X = g)
     (h : Nat.beq (mulJ c rm g ZM) (mulJ c rm ZM g) = true) : commOK X = true := by
   rw [← hX.2, ← hz.2] at h
-  exact eq_sound hK hX.1 hz.1 hz.1 hX.1 h
+  exact eq_sound CertificateChecks.KernelJ4Q.hK hX.1 hz.1 hz.1 hX.1 h
 
 theorem bridgeCheck_ok : bridgeCheck = true := by
   have h1 : (CFSG.Quasithin.J4M2.zM.size == 112) = true := by
@@ -132,12 +127,9 @@ theorem bridgeCheck_ok : bridgeCheck = true := by
   have hzz := zz_chk
   rw [eZ, ← hz.2] at hzz
   unfold bridgeCheck
-  rw [h1, eq_one_sound hK hz.1 hz.1 hzz, actOK_of pCA.1 ac_a, actOK_of pCB.1 ac_b,
+  rw [h1, eq_one_sound CertificateChecks.KernelJ4Q.hK hz.1 hz.1 hzz, actOK_of pCA.1 ac_a, actOK_of pCB.1 ac_b,
     actOK_of pCZ.1 ac_z, commOK_of pCA.1 cm_a, commOK_of pCB.1 cm_b, commOK_of pCZ.1 cm_z]
   rfl
-
-open CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77 in
-theorem c12631 : bridgeCheck = true := bridgeCheck_ok
 
 end CertificateChecks.KernelJ4Br
 

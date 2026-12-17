@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSClos
 public import CFSG.ClassicalInvolution.Q3.Q3T6DC5
+import CFSG.ClassicalInvolution.Asc77.AscT3CLate8AEng
 
 public section
 
@@ -57,7 +58,7 @@ theorem s_lam_of_adj {a₀ : G} (hcM : K ⊔ K' ≤ Subgroup.centralizer ({a₀}
   · obtain ⟨zL, zK, hv⟩ := h
     have hzz : zK = z := hv.hzJ.eq hz₁
     subst hzz
-    exact key (aviol_symmGen hΩ hL₂ hv)
+    exact key (PhilipHall.Thm3Step.S5.aViol_symm hΩ hL₂ hv)
   · obtain ⟨-, z', hz'K, hz'L⟩ := ht.1
     have hzz : z' = z := hz'K.eq hz₁
     subst hzz
@@ -145,7 +146,7 @@ theorem res20_7NoC3_of_hyp51Three (hH : Res20_7Hyp51Three) :
     have haS : a ∈ (S : Subgroup G) := ha.1.1
     have hp2 : IsPGroup 2 ↥(Subgroup.zpowers a) :=
       S.isPGroup.to_le (Subgroup.zpowers_le.mpr haS)
-    obtain ⟨n, hn2, hn1⟩ := late_exists_pow_invol hp2 ha1
+    obtain ⟨n, hn2, hn1⟩ := T3CII.late_exists_pow_involE hp2 ha1
     have hnA : a ^ n ∈ centralizerModOdd (centralizerModOdd (S : Subgroup G) (K ⊔ K')) J :=
       Subgroup.pow_mem _ ha n
     have hcfg : AlphaCfg3 S K K' J z t (a ^ n) :=

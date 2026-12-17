@@ -39,12 +39,6 @@ private theorem mem_e6SplitCodeRoots_singleton_iff {i : ExcRaw.Root 1}
     · exact ⟨i, Finset.mem_singleton_self i, Or.inr (Or.inr (Or.inl rfl))⟩
     · exact ⟨i, Finset.mem_singleton_self i, Or.inr (Or.inr (Or.inr rfl))⟩
 
-private theorem e6SplitPerm_invol (v : Fin Tag.E6.rank → ℤ) :
-    permLattice (τ := .E6) TwistTag.E6.perm (permLattice (τ := .E6) TwistTag.E6.perm v) = v := by
-  have hπ : TwistTag.E6.perm.symm = TwistTag.E6.perm := by decide
-  nth_rewrite 1 [← hπ]
-  exact permLattice_symm_permLattice (τ := .E6) TwistTag.E6.perm v
-
 private theorem e6SplitOrbitVec_cases :
     ∀ (i : ExcRaw.Root 1) (a b : Fin 4),
       e6SplitOrbitVec i b = e6SplitOrbitVec i a ∨
@@ -235,7 +229,7 @@ theorem E6SplitDatum.exists_occurs_of_kernelComponent (hS : E6SplitLangTwo S)
     · obtain ⟨y, hyC, rfl⟩ := hxD
       have hxroot : IsRoot .E6 (permLattice (τ := .E6) TwistTag.E6.perm y) :=
         hrootD ⟨y, hyC, rfl⟩
-      rw [hρroot _ hxroot, e6SplitPerm_invol y]
+      rw [hρroot _ hxroot, RCKRP.rckTwAut_permLattice_e6Rho_involutive y]
       exact Or.inl (hnegC hyC)
   have hrat : TableCRes.rationalRootsM S.ρ χ j = C ∪ D := by
     ext x
@@ -348,7 +342,7 @@ theorem E6SplitDatum.exists_occurs_of_kernelComponent (hS : E6SplitLangTwo S)
       have hif' : iform (e6SplitOrbitVec i s) (e6SplitOrbitVec j' u) =
           iform (e6SplitOrbitVec i t)
             (permLattice (τ := .E6) TwistTag.E6.perm (e6SplitOrbitVec j' u)) := by
-        rw [← hy, hs', e6SplitPerm_invol (e6SplitOrbitVec j' u)] at hif
+        rw [← hy, hs', RCKRP.rckTwAut_permLattice_e6Rho_involutive (e6SplitOrbitVec j' u)] at hif
         exact hif
       have hσεC : permLattice (τ := .E6) TwistTag.E6.perm (e6SplitOrbitVec j' u) ∈ C :=
         hclassC hδ'C hσεK (fun h0 => hsu (hif'.trans h0))
@@ -369,7 +363,7 @@ theorem E6SplitDatum.exists_occurs_of_kernelComponent (hS : E6SplitLangTwo S)
       have hif' : iform (e6SplitOrbitVec i s) (e6SplitOrbitVec j' u) =
           iform (-e6SplitOrbitVec i t)
             (permLattice (τ := .E6) TwistTag.E6.perm (e6SplitOrbitVec j' u)) := by
-        rw [hr, ← hy, hs', e6SplitPerm_invol (e6SplitOrbitVec j' u)] at hif
+        rw [hr, ← hy, hs', RCKRP.rckTwAut_permLattice_e6Rho_involutive (e6SplitOrbitVec j' u)] at hif
         exact hif
       have hσεC : permLattice (τ := .E6) TwistTag.E6.perm (e6SplitOrbitVec j' u) ∈ C :=
         hclassC hδ'C hσεK (fun h0 => hsu (hif'.trans h0))

@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.Spor.Fi24ThreeO
 public import CFSG.Certificates.Kernel.Spor.Fi24KitSound
 public import CFSG.Certificates.Kernel.Spor.Fi24FixPSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -45,7 +49,7 @@ theorem ptC_eq (NW : Nat → Nat → Nat) (NT : Nat → Nat) : ∀ (cs : List Na
     ptC NW NT cs x = cP NW NT cs x
   | [], _ => rfl
   | c :: cs, x => by
-    have e : ptC NW NT (c :: cs) x = apC NW NT c (ptC NW NT cs x) := Fi24NetPt.strictN_eq _ _
+    have e : ptC NW NT (c :: cs) x = apC NW NT c (ptC NW NT cs x) := Ord.strictN_eqO _ _
     rw [e, ptC_eq NW NT cs x, apC_eq]
     rfl
 
@@ -102,11 +106,9 @@ theorem testBit_plOf : ∀ (l : List Nat) (x : Nat), (plOf l).testBit x = true �
       · exact Or.inl h.symm
       · exact Or.inr h
 
-theorem ptsM_bit {x : Nat} (hx : x < 306936) : ptsM.testBit x = true := ptsM_testBit hx
-
 theorem ptsM_bit' {x : Nat} (hx : ¬ x < 306936) : ptsM.testBit x = false := by
   unfold ptsM
-  rw [CFSG.KS.Fi24FixP.testBit_ones]
+  rw [E8TenTwoBits.ones_testBit]
   exact decide_eq_false hx
 
 theorem allL_spec {α : Type} {f : α → Bool} : ∀ {l : List α}, allL f l = true → ∀ a ∈ l, f a = true
@@ -136,7 +138,7 @@ theorem cubeOK_spec (hV : VN NW NT) {w : List Nat} (h : cubeOK NW NT w = true) :
   have e : fixC NW NT (w ++ (w ++ w)) = ptsM := Nat.eq_of_beq_eq_true h
   have hb : (fixC NW NT (w ++ (w ++ w))).testBit x = true := by
     rw [e]
-    exact ptsM_bit hx
+    exact CFSG.KS.Fi24Kit.ptsM_testBit hx
   exact ((testBit_fixC hV _ x).1 hb).2
 
 @[expose] def InW (ws : List (List Nat)) (v : List Nat) : Prop :=
@@ -162,7 +164,7 @@ theorem testBit_stepW (hV : VN NW NT) (S x : Nat) (hx : x < 524288) :
   | [], h => Or.inl h
   | w :: ws, h => by
     have e : stepW NW NT (w :: ws) S = Nat.lor (wkC NW NT w S) (stepW NW NT ws S) :=
-      Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e, nlor, Nat.testBit_or, Bool.or_eq_true, testBit_wkC hV w S hx] at h
     rcases h with h | h
     · exact Or.inr ⟨w, List.mem_cons_self, h⟩
@@ -175,7 +177,7 @@ theorem stepW_of (S x : Nat) : ∀ {ws : List (List Nat)}, S.testBit x = true �
   | [], h => h
   | w :: ws, h => by
     have e : stepW NW NT (w :: ws) S = Nat.lor (wkC NW NT w S) (stepW NW NT ws S) :=
-      Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e, nlor, Nat.testBit_or, stepW_of S x h, Bool.or_true]
 
 theorem iterW_spec (hV : VN NW NT) (ws : List (List Nat)) (S : Nat) :
@@ -184,7 +186,7 @@ theorem iterW_spec (hV : VN NW NT) (ws : List (List Nat)) (S : Nat) :
   | 0, _, _, h => ⟨[], InW.nil ws, h⟩
   | d + 1, x, hx, h => by
     have e : iterW NW NT ws (d + 1) S = stepW NW NT ws (iterW NW NT ws d S) :=
-      Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e] at h
     rcases testBit_stepW hV _ x hx h with h1 | ⟨w, hw, h1⟩
     · exact iterW_spec hV ws S d x hx h1
@@ -201,7 +203,7 @@ theorem covW_spec (hV : VN NW NT) {ws : List (List Nat)} {d S F : Nat}
     have e0 := Nat.eq_of_beq_eq_true h
     change (iterW NW NT ws d S ||| F) &&& ptsM = ptsM at e0
     rw [e0]
-  rw [Nat.testBit_and, Nat.testBit_or, ptsM_bit hx, Bool.and_true, Bool.or_eq_true] at e
+  rw [Nat.testBit_and, Nat.testBit_or, CFSG.KS.Fi24Kit.ptsM_testBit hx, Bool.and_true, Bool.or_eq_true] at e
   rcases e with e | e
   · exact Or.inr (iterW_spec hV ws S d x (by omega) e)
   · exact Or.inl e
@@ -212,7 +214,7 @@ theorem stepW_mem (hV : VN NW NT) {P x : Nat} (hx : x < 524288) {w : List Nat}
   | [], hw' => absurd hw' List.not_mem_nil
   | w' :: ws', hw' => by
     have e' : stepW NW NT (w' :: ws') P = Nat.lor (wkC NW NT w' P) (stepW NW NT ws' P) :=
-      Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e', nlor, Nat.testBit_or, Bool.or_eq_true]
     rcases List.mem_cons.1 hw' with h' | h'
     · subst h'
@@ -230,7 +232,7 @@ theorem iterS_keep {y : Nat} (ls : List Nat) (S : Nat) (hS : S.testBit y = true)
     ∀ d, (iterS NW ls d S).testBit y = true
   | 0 => hS
   | d + 1 => by
-    have e : iterS NW ls (d + 1) S = stepS NW ls (iterS NW ls d S) := Fi24NetPt.strictN_eq _ _
+    have e : iterS NW ls (d + 1) S = stepS NW ls (iterS NW ls d S) := Ord.strictN_eqO _ _
     rw [e]
     exact stepS_keep ls _ (iterS_keep ls S hS d)
 
@@ -255,7 +257,7 @@ theorem closW_spec (hV : VN NW NT) {ws : List (List Nat)} {P : Nat} (h : closW N
 theorem itN_eq (f : Nat → Nat) : ∀ n p, itN f n p = f^[n] p
   | 0, _ => rfl
   | n + 1, p => by
-    have e : itN f (n + 1) p = f (itN f n p) := Fi24NetPt.strictN_eq _ _
+    have e : itN f (n + 1) p = f (itN f n p) := Ord.strictN_eqO _ _
     rw [e, itN_eq f n p, Function.iterate_succ_apply']
 
 theorem cycK_spec {f : Nat → Nat} {p L : Nat} (h : cycK f p L = true) :
@@ -277,7 +279,7 @@ theorem cycK_spec {f : Nat → Nat} {p L : Nat} (h : cycK f p L = true) :
 theorem uP_eq (k p : Nat) {OL : Nat → Nat} :
     uP NW OL NT k p = clsK OL NT k (clsK OL NT (LN NW 2 k) (clsK OL NT (LN NW 2 (LN NW 2 k)) p)) := by
   unfold uP
-  simp only [Fi24NetPt.strictN_eq, letN_eq]
+  simp only [Ord.strictN_eqO, letN_eq]
 
 theorem orbOK_spec (hV : VN NW NT) {ls : List Nat} {d y c : Nat} (h : orbOK NW ls d y c = true) :
     ∃ P : Nat, P.testBit y = true ∧
@@ -301,36 +303,17 @@ theorem orbOK_spec (hV : VN NW NT) {ls : List Nat} {d y c : Nat} (h : orbOK NW l
     rw [← e]
     exact stepS_mem hV hPl hl
   · have e := Nat.eq_of_beq_eq_true h2
-    rw [CFSG.KS.Fi24FixP.popcount_19, CFSG.KS.Fi24FixP.sum_bits] at e
+    rw [CFSG.KS.Fi24FixP.popcount_19, sum_bits] at e
     exact e
-
-private theorem swp_fix_hi {S d m : Nat} (h : ValidIn S d m) {q : Nat} (hq : S ≤ q) :
-    swp d m q = q := by
-  have h1 : ¬ m.testBit q = true := fun e => by
-    have := (h q e).1
-    omega
-  have h2 : ¬ (d ≤ q ∧ m.testBit (q - d) = true) := fun ⟨hd, e⟩ => by
-    have := (h (q - d) e).1
-    omega
-  unfold swp
-  rw [ite_eq_right h1, ite_eq_right h2]
-
-private theorem pF_fix_hi {M : Nat → Nat} (h : NV M) {q : Nat} (hq : 524288 ≤ q) : pF M q = q :=
-  compF_fix (τ := fun l => swp (ldist l) (M l)) (c := 37) (fun i hi => swp_fix_hi (h i hi) hq)
-    0 37 (Nat.le_refl _)
-
-private theorem pR_fix_hi {M : Nat → Nat} (h : NV M) {q : Nat} (hq : 524288 ≤ q) : pR M q = q :=
-  compF_fix (τ := fun l => swp (ldist (36 - l)) (M (36 - l))) (c := 37)
-    (fun i hi => swp_fix_hi (h (36 - i) (by omega)) hq) 0 37 (Nat.le_refl _)
 
 private theorem CF_fix_hi (hV : VN NW NT) (c : Nat) {q : Nat} (hq : 524288 ≤ q) :
     CF NW NT c q = q := by
   unfold CF
   split_ifs
-  · exact pF_fix_hi hV.1 hq
+  · exact RouteP.pF_ge hV.1 hq
   · unfold LN
     split_ifs
-    · exact pF_fix_hi (hV.2 _) hq
+    · exact RouteP.pF_ge (hV.2 _) hq
     · exact pR_fix_hi (hV.2 _) hq
 
 private theorem testBit_wkC_ge (hV : VN NW NT) : ∀ (cs : List Nat) (v : Nat) {q : Nat},
@@ -338,7 +321,7 @@ private theorem testBit_wkC_ge (hV : VN NW NT) : ∀ (cs : List Nat) (v : Nat) {
   | [], _, _, _ => rfl
   | c :: cs, v, q, hq => by
     have e : wkC NW NT (c :: cs) v = wkC NW NT cs (plC NW NT c v) :=
-      CFSG.KS.Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e, testBit_wkC_ge hV cs _ hq, testBit_plC hV, CF_fix_hi hV c hq]
 
 private theorem wkC_hi (hV : VN NW NT) (cs : List Nat) {v : Nat}
@@ -361,7 +344,7 @@ private theorem testBit_stack {P0 : Nat} {Q : Nat → Nat} {x : Nat} (hx : x < 5
     ∀ n, (∀ b, 524288 ≤ b → P0.testBit b = false) →
     (∀ i < n, ∀ b, 524288 ≤ b → (Q i).testBit b = false) →
     (Nat.rec (motive := fun _ => Nat) P0 (fun k acc => strictN acc (fun a => Nat.lor a
-      (Nat.shiftLeft (Q k) (Nat.mul (Nat.succ k) 524288)))) n).testBit (j * 524288 + x) =
+      (Nat.shiftLeft (Q k) (Nat.mul (Nat.succ k) (nat_lit 524288))))) n).testBit (j * 524288 + x) =
       (decide (j ≤ n) && (if j = 0 then P0 else Q (j - 1)).testBit x)
   | 0, hP0, _ => by
     change P0.testBit (j * 524288 + x) = _
@@ -372,11 +355,11 @@ private theorem testBit_stack {P0 : Nat} {Q : Nat → Nat} {x : Nat} (hx : x < 5
         Bool.false_and]
   | n + 1, hP0, hQ => by
     have e : (Nat.rec (motive := fun _ => Nat) P0 (fun k acc => strictN acc (fun a => Nat.lor a
-        (Nat.shiftLeft (Q k) (Nat.mul (Nat.succ k) 524288)))) (n + 1)) =
+        (Nat.shiftLeft (Q k) (Nat.mul (Nat.succ k) (nat_lit 524288))))) (n + 1)) =
         Nat.lor (Nat.rec (motive := fun _ => Nat) P0 (fun k acc => strictN acc (fun a => Nat.lor a
-          (Nat.shiftLeft (Q k) (Nat.mul (Nat.succ k) 524288)))) n)
+          (Nat.shiftLeft (Q k) (Nat.mul (Nat.succ k) (nat_lit 524288))))) n)
           (Nat.shiftLeft (Q n) (Nat.mul (n + 1) 524288)) :=
-      CFSG.KS.Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e, nlor, Nat.testBit_or, testBit_stack hx j n hP0 (fun i hi => hQ i (by omega)), nshl,
       Nat.testBit_shiftLeft, nmul]
     rcases Nat.lt_trichotomy j (n + 1) with hj | rfl | hj
@@ -399,11 +382,14 @@ private theorem testBit_pk19 (hV : VN NW NT) (cs : List Nat) {x : Nat} (hx : x <
       (wkC NW NT cs (CFSG.KC.Fi24FixP.idPl19 0))).testBit b = false := fun i hi =>
     xor_hi (wkC_hi hV cs (xor_hi (idPl19_hi (by omega)) (idPl19_hi (by decide)))) hP0
   unfold pk19
-  rw [CFSG.KS.Fi24NetPt.strictN_eq]
-  refine (testBit_stack (P0 := wkC NW NT cs (CFSG.KC.Fi24FixP.idPl19 0))
+  rw [Ord.strictN_eqO]
+  have key := testBit_stack (P0 := wkC NW NT cs (CFSG.KC.Fi24FixP.idPl19 (nat_lit 0)))
     (Q := fun i => Nat.xor (wkC NW NT cs (Nat.xor (CFSG.KC.Fi24FixP.idPl19 (Nat.succ i))
-      (CFSG.KC.Fi24FixP.idPl19 0))) (wkC NW NT cs (CFSG.KC.Fi24FixP.idPl19 0)))
-    hx j 18 hP0 hQ).trans ?_
+      (CFSG.KC.Fi24FixP.idPl19 (nat_lit 0)))) (wkC NW NT cs (CFSG.KC.Fi24FixP.idPl19 (nat_lit 0))))
+    hx j (nat_lit 18) hP0 hQ
+  beta_reduce at key
+  refine Eq.trans ?_ (Eq.trans key ?_)
+  · rfl
   rw [decide_eq_true (by omega : j ≤ 18), Bool.true_and]
   rcases Nat.eq_zero_or_pos j with rfl | hj0
   · rw [ite_eq_left (rfl : (0 : Nat) = 0), testBit_wkC hV cs _ hx,
@@ -432,7 +418,7 @@ private theorem diffP_loop {D x : Nat} : ∀ n, (Nat.rec (motive := fun _ => Nat
         Nat.lor (Nat.rec (motive := fun _ => Nat) 0 (fun k acc => strictN acc (fun a => Nat.lor a
           (Nat.land (Nat.shiftRight D (Nat.mul k 524288)) (ones 524288)))) n)
           (Nat.land (Nat.shiftRight D (Nat.mul n 524288)) (ones 524288)) :=
-      CFSG.KS.Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e, nlor, Nat.testBit_or, Bool.or_eq_true] at h
     rcases h with h | h
     · obtain ⟨k, hk, hD⟩ := diffP_loop n h
@@ -443,7 +429,7 @@ private theorem diffP_loop {D x : Nat} : ∀ n, (Nat.rec (motive := fun _ => Nat
 private theorem diffP_spec {P Q x : Nat} (h : (diffP P Q).testBit x = true) :
     ∃ k < 19, P.testBit (k * 524288 + x) ≠ Q.testBit (k * 524288 + x) := by
   unfold diffP at h
-  rw [CFSG.KS.Fi24NetPt.strictN_eq] at h
+  rw [Ord.strictN_eqO] at h
   obtain ⟨k, hk, hD⟩ := diffP_loop 19 h
   refine ⟨k, hk, fun e => ?_⟩
   rw [nxor, Nat.testBit_xor, e, Bool.xor_self] at hD
@@ -461,7 +447,7 @@ private theorem offS_spec (hV : VN NW NT) {cg cs : List Nat} {x : Nat}
     x < 306936 ∧ cP NW NT cg x ≠ x ∧ cP NW NT cg x ≠ cP NW NT cs x ∧
       cP NW NT cg x ≠ cP NW NT (cs ++ cs) x := by
   unfold offS at h
-  rw [CFSG.KS.Fi24NetPt.strictN_eq, nland, nland, nland, Nat.testBit_and, Nat.testBit_and,
+  rw [Ord.strictN_eqO, nland, nland, nland, Nat.testBit_and, Nat.testBit_and,
     Nat.testBit_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨h0, h1⟩, h2, h3⟩ := h
   have hx : x < 306936 := by
@@ -472,18 +458,14 @@ private theorem offS_spec (hV : VN NW NT) {cg cs : List Nat} {x : Nat}
   have hx' : x < 524288 := by omega
   exact ⟨hx, ne_of_diffP_pk19 hV hx' h1, ne_of_diffP_pk19 hV hx' h2, ne_of_diffP_pk19 hV hx' h3⟩
 
-private theorem ne_of_notB_beq {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
-private theorem testBit_of_bitN {m i : Nat} (h : Nat.beq (bitN m i) 1 = true) :
+public theorem testBit_of_bitN {m i : Nat} (h : Nat.beq (bitN m i) 1 = true) :
     m.testBit i = true := by
-  rw [← CFSG.KS.Fi24NetPt.bit_eq m i]
+  rw [← beq_bit m i]
   exact h
 
 private theorem testBit_eq_of_bitN {m n i j : Nat} (h : Nat.beq (bitN m i) (bitN n j) = true) :
     m.testBit i = n.testBit j := by
-  rw [← CFSG.KS.Fi24NetPt.bit_eq m i, ← CFSG.KS.Fi24NetPt.bit_eq n j]
+  rw [← beq_bit m i, ← beq_bit n j]
   exact congrArg (fun t => Nat.beq t 1) (Nat.eq_of_beq_eq_true h)
 
 private theorem testBit_pl3 {x : Nat} : ∀ {ep : List (Nat × Nat × Nat)},
@@ -509,7 +491,7 @@ private theorem testBit_recLor {β : Type} (B : Nat) (F : β → Nat) {k : Nat} 
         (fun p _ ih => strictN ih (fun a => Nat.lor a (F p))) (p :: l)) =
         Nat.lor (List.rec (motive := fun _ => Nat) B
           (fun p _ ih => strictN ih (fun a => Nat.lor a (F p))) l) (F p) :=
-      CFSG.KS.Fi24NetPt.strictN_eq _ _
+      Ord.strictN_eqO _ _
     rw [e, nlor, Nat.testBit_or, Bool.or_eq_true] at h
     rcases h with h | h
     · rcases testBit_recLor B F l h with h | ⟨q, hq, h⟩
@@ -520,7 +502,7 @@ private theorem testBit_recLor {β : Type} (B : Nat) (F : β → Nat) {k : Nat} 
 private theorem testBit_of_land_ptsM {A k : Nat} (h : Nat.land A ptsM = ptsM) (hk : k < 306936) :
     A.testBit k = true := by
   have e : (Nat.land A ptsM).testBit k = ptsM.testBit k := by rw [h]
-  rw [nland, Nat.testBit_and, ptsM_bit hk, Bool.and_true] at e
+  rw [nland, Nat.testBit_and, CFSG.KS.Fi24Kit.ptsM_testBit hk, Bool.and_true] at e
   exact e
 
 private theorem testBit_plG {k : Nat} : ∀ {gq : List (Nat × List Nat)},
@@ -530,14 +512,14 @@ private theorem testBit_plG {k : Nat} : ∀ {gq : List (Nat × List Nat)},
     rw [Nat.zero_testBit] at h
     exact absurd h (by decide)
   | g :: gq, h => by
-    have e : plG (g :: gq) = Nat.lor (plOf g.2) (plG gq) := CFSG.KS.Fi24NetPt.strictN_eq _ _
+    have e : plG (g :: gq) = Nat.lor (plOf g.2) (plG gq) := Ord.strictN_eqO _ _
     rw [e, nlor, Nat.testBit_or, Bool.or_eq_true] at h
     rcases h with h | h
     · exact ⟨g, List.mem_cons_self, (testBit_plOf g.2 k).1 h⟩
     · obtain ⟨g', hg', hk⟩ := testBit_plG h
       exact ⟨g', List.mem_cons_of_mem _ hg', hk⟩
 
-private theorem lenL_length {α : Type} : ∀ (l : List α), lenL l = l.length
+public theorem lenL_length {α : Type} : ∀ (l : List α), lenL l = l.length
   | [] => rfl
   | _ :: l => congrArg Nat.succ (lenL_length l)
 
@@ -590,15 +572,6 @@ private theorem ncL_spec {OL : Nat → Nat} : ∀ {l : List Nat}, ncL OL NT l = 
       exact Or.inr (ne_of_notB_beq (CFSG.KS.Fi24ThreeO.allL_spec h1 a ha))
     · exact ncL_spec h2 ha hb hab
 
-private theorem exists_testBit_ne_of_ne {x y n : Nat} (hx : x < 2 ^ n) (hy : y < 2 ^ n)
-    (hne : x ≠ y) : ∃ j < n, x.testBit j ≠ y.testBit j := by
-  refine Classical.byContradiction fun hc => hne (Nat.eq_of_testBit_eq fun i => ?_)
-  rcases Nat.lt_or_ge i n with hi | hi
-  · exact Classical.byContradiction fun hi' => hc ⟨i, hi, hi'⟩
-  · have h2 : 2 ^ n ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) hi
-    rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx h2),
-      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hy h2)]
-
 private theorem exists_testBit_false_of_ne {x n : Nat} (hx : x < 2 ^ n) (hne : x ≠ 2 ^ n - 1) :
     ∃ j < n, x.testBit j = false := by
   refine Classical.byContradiction fun hc => hne (Nat.eq_of_testBit_eq fun i => ?_)
@@ -610,8 +583,6 @@ private theorem exists_testBit_false_of_ne {x n : Nat} (hx : x < 2 ^ n) (hne : x
     · rfl
   · have h2 : 2 ^ n ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) hi
     rw [decide_eq_false (by omega : ¬ i < n), Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx h2)]
-
-private theorem shl_one_eq (n : Nat) : Nat.shiftLeft (nat_lit 1) n = 2 ^ n := Nat.one_shiftLeft n
 
 theorem sepOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {tw : List (List Nat)}
     {gq : List (Nat × List Nat)} (h : sepOK NW NT OL w tw gq = true) :
@@ -640,8 +611,8 @@ theorem sepOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {tw : List 
     obtain ⟨m1, m2⟩ := andB_true (CFSG.KS.Fi24ThreeO.allL_spec hM g hg)
     have m1' := Nat.blt_eq.mp m1
     have m2' := ne_of_notB_beq m2
-    rw [shl_one_eq, lenL_length] at m1'
-    rw [shl_one_eq, lenL_length] at m2'
+    rw [bmS_shl, lenL_length] at m1'
+    rw [bmS_shl, lenL_length] at m2'
     exact ⟨m1', m2'⟩
   have hbit : ∀ g ∈ gq, ∀ k ∈ g.2, k < 524288 → ∀ j (hj : j < tw.length),
       (fixC NW NT [26]).testBit (cP NW NT (invC tw[j]) k) = g.1.testBit j := by
@@ -666,7 +637,7 @@ theorem sepOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {tw : List 
       rw [← hgg] at hkg'
       obtain ⟨-, hnc⟩ := andB_true (CFSG.KS.Fi24ThreeO.allL_spec hG g hg)
       exact Or.inr (ncL_spec hnc hkg hkg' hne)
-    · obtain ⟨j, hj, hb⟩ := exists_testBit_ne_of_ne (hkey g hg).1 (hkey g' hg').1 he
+    · obtain ⟨j, hj, hb⟩ := exists_bit_ne (hkey g hg).1 (hkey g' hg').1 he
       refine Or.inl ⟨tw[j], List.getElem_mem hj, ?_⟩
       rw [hbit g hg k hkg hk5 j hj, hbit g' hg' k' hkg' hk5' j hj]
       exact hb
@@ -684,7 +655,7 @@ theorem offOK_spec (hV : VN NW NT) {cg cs : List Nat} {S : Nat} (h : offOK NW NT
   have e0 := Nat.eq_of_beq_eq_true h
   have e : (Nat.land (Nat.land S ptsM) (offS NW NT cg cs)).testBit x =
       (Nat.land S ptsM).testBit x := by rw [e0]
-  rw [nland, nland, Nat.testBit_and, Nat.testBit_and, hS, ptsM_bit hx, Bool.true_and,
+  rw [nland, nland, Nat.testBit_and, Nat.testBit_and, hS, CFSG.KS.Fi24Kit.ptsM_testBit hx, Bool.true_and,
     Bool.true_and] at e
   exact (offS_spec hV e).2
 
@@ -740,3 +711,15 @@ theorem gensOK_spec (hV : VN NW NT) {OL : Nat → Nat} {w : List Nat} {gp : List
 end CFSG.KS.Fi24ThreeO
 
 end
+
+namespace CFSG.KD.Fi24ThreeO
+open CFSG.KC
+open CFSG.KC.Fi24ThreeO
+open CFSG.KC.Benes
+
+public theorem bitN_one (n i : Nat) : Nat.beq (bitN n i) 1 = n.testBit i := by
+  unfold bitN
+  rw [nland, nshr, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
+  rcases Nat.mod_two_eq_zero_or_one (n / 2 ^ i) with h | h <;> rw [h] <;> rfl
+
+end CFSG.KD.Fi24ThreeO

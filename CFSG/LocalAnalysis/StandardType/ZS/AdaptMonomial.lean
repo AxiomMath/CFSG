@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.SimsG4Defs
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.Quasithin.Background.SimsG4OrthUPrim
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -125,12 +128,6 @@ theorem isImprimitiveOnV_closure_of_monomial {F : Type} [Field F] {V : Type} [Ad
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
-private lemma two_ne_zero_of_prime_ne_two (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have h2p : p = 2 := (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hd
-  exact hp h2p
-
 private def epsB (p : ℕ) [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
     {ℓ : ℕ} (hℓ : ℓ - 1 < ℓ) (u : Fin ℓ → U) : Fin ℓ → U :=
   fun k => Finset.sum (Finset.univ.filter (fun j : Fin ℓ => k ≤ j ∧ j.val < ℓ - 1))
@@ -191,7 +188,7 @@ private lemma epsB_last {ℓ : ℕ} (hℓ : ℓ - 1 < ℓ) (u : Fin ℓ → U) :
 private lemma u_last_eq {ℓ : ℕ} (hp : p ≠ 2) (hℓ : ℓ - 1 < ℓ) (u : Fin ℓ → U) :
     u ⟨ℓ - 1, hℓ⟩ = (2 : ZMod p) • epsB p hℓ u ⟨ℓ - 1, hℓ⟩ := by
   rw [epsB_last hℓ u]
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_prime_ne_two hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   rw [smul_smul, mul_inv_cancel₀ h2, one_smul]
 
 theorem isImprimitiveOnV_gmmn {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) U)
@@ -202,9 +199,9 @@ theorem isImprimitiveOnV_gmmn {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n)
   intro g hg i
   rcases hg with hg | hg
   · rcases hg with ⟨σ, rfl⟩
-    exact ⟨σ i, 1, by simp [permMap_apply_basis]⟩
+    exact ⟨σ i, 1, by simp [HdRo7C.hdRo7CGenAux_permMap_apply]⟩
   · rcases hg with rfl
-    exact ⟨i, (pairUnit p i₀ i₁ ζ i : ZMod p), by simp [diagMap_apply_basis]⟩
+    exact ⟨i, (pairUnit p i₀ i₁ ζ i : ZMod p), by simp [wMon_diagMap_apply]⟩
 
 theorem isImprimitiveOnV_g2mmn {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) U)
     (i₀ i₁ : Fin n) (ζ : (ZMod p)ˣ) :
@@ -214,14 +211,14 @@ theorem isImprimitiveOnV_g2mmn {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n
   intro g hg i
   rcases hg with hg | hg
   · rcases hg with ⟨σ, rfl⟩
-    exact ⟨σ i, 1, by simp [permMap_apply_basis]⟩
+    exact ⟨σ i, 1, by simp [HdRo7C.hdRo7CGenAux_permMap_apply]⟩
   · rcases hg with hg | hg
     · rcases hg with rfl
       refine ⟨i, ((if i = i₀ then (-1 : (ZMod p)ˣ) else 1) : ZMod p), ?_⟩
-      rw [diagMap_apply_basis]
+      rw [wMon_diagMap_apply]
       split_ifs <;> simp
     · rcases hg with rfl
-      exact ⟨i, (pairUnit p i₀ i₁ ζ i : ZMod p), by simp [diagMap_apply_basis]⟩
+      exact ⟨i, (pairUnit p i₀ i₁ ζ i : ZMod p), by simp [wMon_diagMap_apply]⟩
 
 private lemma zmod_two_smul (x : U) : (2 : ZMod p) • x = x + x := by
   rw [show (2 : ZMod p) = 1 + 1 by norm_num, add_smul, one_smul]
@@ -242,7 +239,7 @@ private lemma phi_epsB_last (hp : p ≠ 2) {ℓ : ℕ} (hℓ : ℓ - 1 < ℓ) (u
   by_cases hi_last : i = ⟨ℓ - 1, hℓ⟩
   · rw [hi_last] at *
     simp [CartanMatrix.B, Matrix.of_apply, smul_eq_mul,
-      inv_mul_cancel₀ (two_ne_zero_of_prime_ne_two hp)]
+      inv_mul_cancel₀ (two_ne_zero_of_ne_two hp)]
   · by_cases hi_pen : i.val + 1 = ℓ - 1
     · have hi_eq : i = ⟨ℓ - 2, by omega⟩ := by ext; simp only; omega
       rw [hi_eq] at *
@@ -252,7 +249,7 @@ private lemma phi_epsB_last (hp : p ≠ 2) {ℓ : ℕ} (hℓ : ℓ - 1 < ℓ) (u
       have hk4 : ¬ (⟨ℓ - 2, by omega⟩ : Fin ℓ).val = ℓ - 1 := by omega
       have hk5 : (⟨ℓ - 2, by omega⟩ : Fin ℓ).val + 1 = ℓ - 1 := by omega
       simp [CartanMatrix.B, Matrix.of_apply, hk1, hk2]
-      rw [show (2 : ZMod p)⁻¹ * 2 = 1 by exact inv_mul_cancel₀ (two_ne_zero_of_prime_ne_two hp)]
+      rw [show (2 : ZMod p)⁻¹ * 2 = 1 by exact inv_mul_cancel₀ (two_ne_zero_of_ne_two hp)]
     · simp [CartanMatrix.B, Matrix.of_apply, hi_last, hi_pen, smul_eq_mul,
         show ℓ - 1 + 1 ≠ i.val by omega]
 
@@ -422,8 +419,8 @@ theorem exists_monomial_basis_of_cartan_B (hp : p ≠ 2) {ℓ : ℕ} {u : Fin �
       rw [hB, ← Int.cast_det]
       rw [CartanMatrix.B_det (Nat.pos_of_ne_zero hℓ0)]
       rw [Int.cast_ofNat]
-      exact two_ne_zero_of_prime_ne_two hp
-    have hinde : LinearIndependent (ZMod p) u := linearIndependent_of_det_ne_zero u φ hdet
+      exact two_ne_zero_of_ne_two hp
+    have hinde : LinearIndependent (ZMod p) u := alg_linearIndependent_of_det_ne_zero u φ hdet
     have hfin : Module.finrank (ZMod p) U = ℓ := by
       have h := (linearIndependent_iff_card_eq_finrank_span (R := ZMod p) (b := u)).mp hinde
       rw [Fintype.card_fin, Set.finrank, hspan, finrank_top] at h
@@ -442,13 +439,13 @@ theorem exists_monomial_basis_of_cartan_B (hp : p ≠ 2) {ℓ : ℕ} {u : Fin �
 
 private lemma cartanD_last_entries {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2) :
-    CartanMatrix.D ℓ last last = 2 ∧
-    CartanMatrix.D ℓ last sndlast = 0 ∧
-    CartanMatrix.D ℓ sndlast last = 0 ∧
-    CartanMatrix.D ℓ sndlast sndlast = 2 := by
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev last last = 2 ∧
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev last sndlast = 0 ∧
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev sndlast last = 0 ∧
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev sndlast sndlast = 2 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    (simp only [CartanMatrix.D, Matrix.of_apply]
-     split_ifs <;> simp only [Fin.ext_iff] at * <;> omega)
+    (simp only [D_apply']
+     split_ifs <;> (try simp only at *) <;> omega)
 
 private lemma cartanB_last_entries {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2) :
@@ -462,30 +459,32 @@ private lemma cartanB_last_entries {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast 
 
 private lemma cartanD_eq_B_of_ne_last {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last : Fin ℓ)
     (hlast : last.val = ℓ - 1) (i j : Fin ℓ) (hi : i ≠ last) (hj : j ≠ last) :
-    CartanMatrix.D ℓ i j = CartanMatrix.B ℓ i j := by
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i j = CartanMatrix.B ℓ i j := by
   have hi' : i.val ≠ ℓ - 1 := by
     intro h; exact hi (Fin.ext (h.trans hlast.symm))
   have hj' : j.val ≠ ℓ - 1 := by
     intro h; exact hj (Fin.ext (h.trans hlast.symm))
-  simp only [CartanMatrix.D, CartanMatrix.B, Matrix.of_apply]
+  simp only [D_apply', CartanMatrix.B, Matrix.of_apply]
   split_ifs <;> simp only [Fin.ext_iff] at * <;> omega
 
 private lemma cartanD_col {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2)
     (i : Fin ℓ) (hi : i.val ≠ ℓ - 1) :
-    CartanMatrix.D ℓ i last - CartanMatrix.D ℓ i sndlast =
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i last -
+        (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i sndlast =
       CartanMatrix.B ℓ i last := by
-  simp only [CartanMatrix.D, CartanMatrix.B, Matrix.of_apply]
+  simp only [D_apply', CartanMatrix.B, Matrix.of_apply]
   split_ifs <;> simp only [Fin.ext_iff] at * <;> omega
 
 private lemma cartanD_row_int {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2)
     (j : Fin ℓ) (hj : j ≠ last) :
-    CartanMatrix.D ℓ last j - CartanMatrix.D ℓ sndlast j =
+    (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev last j -
+        (CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev sndlast j =
       if j = sndlast then -2 else 0 := by
   have hj' : j.val ≠ ℓ - 1 := by
     intro h; exact hj (Fin.ext (h.trans hlast.symm))
-  simp only [CartanMatrix.D, Matrix.of_apply]
+  simp only [D_apply']
   split_ifs <;> simp only [Fin.ext_iff] at * <;> omega
 
 private lemma cartanB_row_int {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast : Fin ℓ)
@@ -499,7 +498,7 @@ private lemma cartanB_row_int {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (last sndlast : Fin
 
 private lemma zmod_inv_two_smul_neg_two (hp : p ≠ 2) :
     (2 : ZMod p)⁻¹ • (-(2 : ZMod p)) = (-1 : ZMod p) := by
-  rw [smul_neg, smul_eq_mul, inv_mul_cancel₀ (two_ne_zero_of_prime_ne_two hp)]
+  rw [smul_neg, smul_eq_mul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp)]
 
 
 private def cartanDW {ℓ : ℕ} (u : Fin ℓ → U) (last sndlast : Fin ℓ) : Fin ℓ → U :=
@@ -556,7 +555,7 @@ private lemma span_cartanDW {ℓ : ℕ} (u : Fin ℓ → U) (last sndlast : Fin 
 private lemma cartanD_phi_w_last {ℓ : ℕ} (hp : p ≠ 2) (hℓ : 4 ≤ ℓ) (u : Fin ℓ → U)
     (φ : Fin ℓ → Module.Dual (ZMod p) U) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2)
-    (hK : ∀ i j, φ i (u j) = (CartanMatrix.D ℓ i j : ZMod p)) :
+    (hK : ∀ i j, φ i (u j) = ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i j : ZMod p)) :
     ∀ j, cartanDPhi φ last sndlast last (cartanDW u last sndlast j) =
       (CartanMatrix.B ℓ last j : ZMod p) := by
   intro j
@@ -572,7 +571,7 @@ private lemma cartanD_phi_w_last {ℓ : ℕ} (hp : p ≠ 2) (hℓ : 4 ≤ ℓ) (
     push_cast
     rw [show (2 : ZMod p) - 0 - (0 - 2) = 4 by norm_num]
     rw [show (4 : ZMod p) = 2 * 2 by norm_num]
-    rw [smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (two_ne_zero_of_prime_ne_two hp), one_mul]
+    rw [smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp), one_mul]
   · rw [cartanDPhi_apply_last, cartanDW_apply_of_ne u hj, LinearMap.smul_apply,
       LinearMap.sub_apply]
     rw [hK last j, hK sndlast j, ← Int.cast_sub]
@@ -589,7 +588,7 @@ private lemma cartanD_phi_w_last {ℓ : ℕ} (hp : p ≠ 2) (hℓ : 4 ≤ ℓ) (
 private lemma cartanD_phi_w_other {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (u : Fin ℓ → U)
     (φ : Fin ℓ → Module.Dual (ZMod p) U) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2)
-    (hK : ∀ i j, φ i (u j) = (CartanMatrix.D ℓ i j : ZMod p)) :
+    (hK : ∀ i j, φ i (u j) = ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i j : ZMod p)) :
     ∀ i, i ≠ last → ∀ j, cartanDPhi φ last sndlast i (cartanDW u last sndlast j) =
       (CartanMatrix.B ℓ i j : ZMod p) := by
   intro i hi j
@@ -606,7 +605,7 @@ private lemma cartanD_phi_w_other {ℓ : ℕ} (hℓ : 4 ≤ ℓ) (u : Fin ℓ �
 private lemma cartanD_phi_w {ℓ : ℕ} (hp : p ≠ 2) (hℓ : 4 ≤ ℓ) (u : Fin ℓ → U)
     (φ : Fin ℓ → Module.Dual (ZMod p) U) (last sndlast : Fin ℓ)
     (hlast : last.val = ℓ - 1) (hsndlast : sndlast.val = ℓ - 2)
-    (hK : ∀ i j, φ i (u j) = (CartanMatrix.D ℓ i j : ZMod p)) :
+    (hK : ∀ i j, φ i (u j) = ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i j : ZMod p)) :
     ∀ i j, cartanDPhi φ last sndlast i (cartanDW u last sndlast j) =
       (CartanMatrix.B ℓ i j : ZMod p) := by
   intro i j
@@ -639,7 +638,7 @@ private lemma cartanD_reflection_last {ℓ : ℕ} (hp : p ≠ 2) (hℓ : 4 ≤ �
     rw [hφ'_ne sndlast hsne, hφ'_last, LinearMap.smul_apply, LinearMap.sub_apply]
     rw [smul_smul]
     rw [show (2 : ZMod p) * (2 : ZMod p)⁻¹ = 1 by
-      rw [mul_inv_cancel₀ (two_ne_zero_of_prime_ne_two hp)]]
+      rw [mul_inv_cancel₀ (two_ne_zero_of_ne_two hp)]]
     rw [one_smul]
     abel
   have h1 : Module.preReflection (w last) (φ' last) (w sndlast) = u last := by
@@ -698,7 +697,7 @@ private lemma monomial_cartanD_of_B (hp : p ≠ 2) {ℓ : ℕ} {u : Fin ℓ → 
 
 theorem exists_monomial_basis_of_cartan_D (hp : p ≠ 2) {ℓ : ℕ} (hℓ : 4 ≤ ℓ) {u : Fin ℓ → U}
     {φ : Fin ℓ → Module.Dual (ZMod p) U} (hφ : ∀ i, φ i (u i) = 2)
-    (hK : ∀ i j, φ i (u j) = (CartanMatrix.D ℓ i j : ZMod p))
+    (hK : ∀ i j, φ i (u j) = ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev i j : ZMod p))
     (hspan : Submodule.span (ZMod p) (Set.range u) = ⊤) :
     ∃ b : Module.Basis (Fin ℓ) (ZMod p) U, ∀ i k, ∃ j, ∃ c : ZMod p,
       Module.reflection (hφ i) (b k) = c • b j := by
@@ -737,7 +736,8 @@ theorem isImprimitiveOnV_of_isCartanModel_B (hp : p ≠ 2) {ℓ : ℕ} (hℓ : 2
     exact hb j i)
 
 theorem isImprimitiveOnV_of_isCartanModel_D (hp : p ≠ 2) {ℓ : ℕ} (hℓ : 4 ≤ ℓ)
-    {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : IsCartanModel p (CartanMatrix.D ℓ) A) :
+    {A : Subgroup (U ≃ₗ[ZMod p] U)}
+    (hA : IsCartanModel p ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev) A) :
     CFSG.Quasithin.SimsG4.IsImprimitiveOnV A := by
   rcases hA with ⟨u, φ, hφ, hK, hspan, hker, hAeq⟩
   obtain ⟨b, hb⟩ := exists_monomial_basis_of_cartan_D hp hℓ (u := u) (φ := φ) hφ hK hspan

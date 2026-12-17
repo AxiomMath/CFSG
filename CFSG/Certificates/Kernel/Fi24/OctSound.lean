@@ -5,6 +5,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Tactic.Bound.Init
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -26,30 +27,18 @@ theorem nget_eq (L : List Nat) (i : Nat) : nget L i = L.getD i 0 := by
       rw [ih]
       simp
 
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) : Bool.rec (motive := fun _ => Nat) e t c =
-    (if c then t else e) := by
-  cases c <;> rfl
-
 theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change Bool.rec (motive := fun _ => Bool) false (allN n f) (f n) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih]
+    rw [C690.gcBA, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
       · exact h2 i hi
       · exact h1
     · exact fun H => ⟨H n (by omega), fun i hi => H i (by omega)⟩
-
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem bitN_eq (m i : Nat) : bitN m i = if m.testBit i then 1 else 0 := by
   have h : bitN m i = m / 2 ^ i % 2 := by
@@ -66,8 +55,6 @@ theorem bitB_eq (m i : Nat) : bitB m i = m.testBit i := by
 theorem testBit_bitN (m i b : Nat) : (bitN m i).testBit b = (decide (b = 0) && m.testBit i) := by
   rw [bitN_eq]
   cases m.testBit i <;> cases b <;> simp [Nat.testBit_succ]
-
-theorem shl_one (n : Nat) : Nat.shiftLeft 1 n = 2 ^ n := Nat.one_shiftLeft n
 
 theorem low24_eq (x : Nat) : low24 x = x % 2 ^ 24 := by
   change x &&& ((1 <<< 24) - 1) = _
@@ -320,12 +307,12 @@ theorem testBit_imgK (P0 P1 : List Nat) (l m x : Nat) : ∀ n, (imgK P0 P1 l m n
       ↔ _
     have eπ : (Bool.rec (motive := fun _ => Nat) (nget P1 n) (nget P0 n) (Nat.beq l 0)) =
         if l = 0 then P0.getD n 0 else P1.getD n 0 := by
-      rw [nIf_eq, nget_eq, nget_eq]
+      rw [SlpM.chk_nIf, nget_eq, nget_eq]
       by_cases hl : l = 0
       · simp [hl]
-      · rw [beq_false_of_ne hl]
+      · rw [nbeqF hl]
         simp [hl]
-    rw [Nat.testBit_or, Bool.or_eq_true, ih, bitB_eq, nIf_eq, eπ, shl_one]
+    rw [Nat.testBit_or, Bool.or_eq_true, ih, bitB_eq, SlpM.chk_nIf, eπ, shl_one]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
       · by_cases hm : m.testBit n = true
@@ -348,9 +335,9 @@ theorem treeK_sound {L P B P0 P1 : List Nat} (h : treeK L P B P0 P1 = true) (hL 
   unfold treeK at h
   rw [forceB_eq, forceB_eq, forceB_eq, allN_iff] at h
   have h1 := h k hk
-  rw [beq_false_of_ne hk0] at h1
+  rw [nbeqF hk0] at h1
   change Bool.rec (motive := fun _ => Bool) false _ _ = true at h1
-  rw [bAnd_eq, Bool.and_eq_true] at h1
+  rw [C690.gcBA, Bool.and_eq_true] at h1
   have f16 : ∀ x, x % 759 < 2 ^ 16 := fun x =>
     Nat.lt_trans (Nat.mod_lt _ (by norm_num)) (by norm_num)
   have f1 : ∀ x, x % 2 < 2 ^ 1 := fun x => Nat.mod_lt _ (by norm_num)

@@ -57,7 +57,7 @@ theorem nonempty_ggOTwoPrime_mulEquiv_sl2_of_map_eq {U V : Type} [Group U] [Fini
     refine Odd.of_dvd_nat hodd ?_
     rw [hfk]
     exact Subgroup.card_comap_dvd_of_injective π.ker Q.subtype Q.subtype_injective
-  obtain ⟨s, hs⟩ := CFSG.LocalAnalysis.EvenBN.Common.exists_section_of_central_sl2 hk hk9 hf hcen
+  obtain ⟨s, hs⟩ := LieType.Steinberg.CentralExt.SL2Closed.sl2_exists_section_of_central hk hk9 hf hcen
   have hgen : ∀ y : ↥Q, ∀ j : ℕ, y ^ 2 ^ j = 1 → s (f y) = y := by
     intro y j hj
     set z := (s (f y))⁻¹ * y with hz
@@ -223,13 +223,6 @@ private theorem innerDiagOnLab_of_twE6Three {G : Type} [Group G] {Bs L : Subgrou
   refine ⟨⟨ht, rfl, hpn⟩, Or.inr (Or.inl ⟨?_, ?_, hpn⟩), hBN, hBI⟩
   · rw [ht]; exact fun h => h
   · rw [ht]; decide
-
-private theorem three_le_of_dvd_two_pow_add_one {n : ℕ} (hn : 2 ≤ n) (h3 : 3 ∣ 2 ^ n + 1) :
-    3 ≤ n := by
-  rcases Nat.lt_or_ge n 3 with h | h
-  · obtain rfl : n = 2 := by omega
-    norm_num at h3
-  · exact h
 
 section Config
 

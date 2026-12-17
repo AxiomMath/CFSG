@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusFinData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,20 +12,15 @@ open Equiv Subgroup FinCode FinData
 
 namespace FinData
 
-private theorem swap_mul_swap_mem {m : ℕ} {a b c d : Fin m} (h1 : a ≠ b) (h2 : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin m) := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap h1, Perm.sign_swap h2]
-  rfl
-
 private theorem le9 : (9 : ℕ) ≤ 16 := by norm_num
 
 private theorem le11 : (11 : ℕ) ≤ 16 := by norm_num
 
-private theorem e9_eq : enc (1 : Perm (Fin 9)) = e9 := by decide +kernel
+public theorem e9_eq : enc (1 : Perm (Fin 9)) = e9 := by decide +kernel
 
 private theorem w9_eq : enc (tr le89 1) = w9 := by decide +kernel
 
-private theorem e11_eq : enc (1 : Perm (Fin 11)) = e11 := by decide +kernel
+public theorem e11_eq : enc (1 : Perm (Fin 11)) = e11 := by decide +kernel
 
 private theorem w11_eq : enc (tr le811 1) = w11 := by decide +kernel
 

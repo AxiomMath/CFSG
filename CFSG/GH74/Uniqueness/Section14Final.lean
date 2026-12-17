@@ -73,8 +73,8 @@ theorem ND_le_NT : dGrp M t ⊓ normalizer (U : Set X) ≤ normalizer (T : Set X
     obtain ⟨p, hp, u, hu, rfl⟩ := (Sec146.mem_T_iff F).mp hx
     have e : d * (p * u) * d⁻¹ = (d * p * d⁻¹) * (d * u * d⁻¹) := by group
     rw [e]
-    exact mul_mem (Sec146.P_le_T F ((mem_normalizer_iff.mp hdP p).mp hp))
-      (Sec146.U_le_T F ((mem_normalizer_iff.mp hdU u).mp hu))
+    exact mul_mem (Sec148.P_le_T F ((mem_normalizer_iff.mp hdP p).mp hp))
+      (Sec148.U_le_T F ((mem_normalizer_iff.mp hdU u).mp hu))
   rw [mem_normalizer_iff]
   intro x
   refine ⟨key d hdP hdU x, fun hx => ?_⟩
@@ -85,10 +85,10 @@ theorem not_dvd_orderOf [Finite X] (h146 : Concl146 M t n K Mo U T S2) {g : X}
     (hg : g ∈ normalizer (T : Set X)) : ¬ r ∣ orderOf g := by
   set ND := dGrp M t ⊓ normalizer (U : Set X) with hND
   have hNDS : ND ≤ normalizer (S2 : Set X) := (ND_le_NT F).trans h146.normal
-  have hprod := card_sup_mul_card_inf' hNDS
+  have hprod := Walter.W67.Sec52.card_sup_mul_card_inf hNDS
   have hgmem : g ∈ ND ⊔ S2 := by
     obtain ⟨s, hs, d, hd, hdU, rfl⟩ := h146.normalizer_T g hg
-    exact mul_mem (mem_sup_right hs) (mem_sup_left (mem_inf.mpr ⟨hd, hdU⟩))
+    exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left (mem_inf.mpr ⟨hd, hdU⟩))
   have h1 : orderOf g ∣ Nat.card ↥(ND ⊔ S2) := by
     have := orderOf_dvd_natCard (⟨g, hgmem⟩ : ↥(ND ⊔ S2))
     rwa [Subgroup.orderOf_mk] at this
@@ -114,20 +114,20 @@ theorem false_of_lemmas [Finite X] (h146 : Concl146 M t n K Mo U T S2)
   have huMo : u ∉ Mo := by
     intro h
     have : u ∈ Mo ⊓ U := mem_inf.mpr ⟨h, hu⟩
-    rw [Sec146.Mo_inf_U F, mem_bot] at this
+    rw [Sec148.Mo_inf_U F, mem_bot] at this
     exact hu1 this
   have hMo2 : IsPGroup 2 Mo := IsPGroup.of_card F.card_Mo
   obtain ⟨R, hR, hRn⟩ := hZ M Mo S2 u r F.Mo_le_M F.Mo_normal hMo2 (Sec149.S2_sylow_M F h146)
-    ((Sec146.Mo_le_T F).trans F.T_le_S2) (F.T_le_S2 (Sec146.U_le_T F hu)) huMo
+    ((Sec148.Mo_le_T F).trans F.T_le_S2) (F.T_le_S2 (Sec148.U_le_T F hu)) huMo
     (by rw [F.U_sq u hu]; exact one_mem _)
-    (fun s hs => h146.quot_center s hs u (mem_sup_right hu)) (h149 u hu)
+    (fun s hs => h146.quot_center s hs u (Subgroup.mem_sup_right hu)) (h149 u hu)
     (fun g hgM hgu => h146.normal (mem_normalizer_T F hu hu1 hgM hgu))
     (fun _ _ hodd _ hwS => Sec149.odd_centralizes_T F hodd fun x hx => hwS x (F.T_le_S2 hx))
     F.r_prime F.r_ne_two
     (fun g hgM hgu => not_dvd_orderOf F h146 (mem_normalizer_T F hu hu1 hgM hgu))
   have hKH : K ≤ normalizer ((R ⊔ Mo : Subgroup X) : Set X) := by
     intro k hk
-    have hkM := Sec146.K_le_M F hk
+    have hkM := Sec148.K_le_M F hk
     rw [mem_normalizer_iff]
     intro x
     refine ⟨hRn k hkM x, fun hx => ?_⟩
@@ -141,7 +141,7 @@ theorem false_of_lemmas [Finite X] (h146 : Concl146 M t n K Mo U T S2)
     refine ⟨F.Mo_normal x hxM m, fun hm => ?_⟩
     have := F.Mo_normal x⁻¹ (M.inv_mem hxM) _ hm
     simpa [mul_assoc] using this
-  have hprod := card_sup_mul_card_inf' hRMo
+  have hprod := Walter.W67.Sec52.card_sup_mul_card_inf hRMo
   have hHdvd : Nat.card ↥(R ⊔ Mo) ∣ Nat.card R * Nat.card Mo :=
     ⟨Nat.card ↥(Mo ⊓ R), by rw [hprod]; ring⟩
   have hrK : ¬ r ∣ Nat.card K :=

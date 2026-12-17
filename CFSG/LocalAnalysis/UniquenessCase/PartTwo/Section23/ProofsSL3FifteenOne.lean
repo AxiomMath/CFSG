@@ -51,9 +51,9 @@ private theorem s23fifteen_centralizerMod_le_pCoreOf {D : Data G} {Ch : Choice20
   have hA2' : IsPGroup 2 A := by simpa [A, Q] using hA2
   have hA_le_M : A ≤ D.M := inf_le_left.trans (centralizerMod_le_left D.Z D.M Q)
   have hA_norm : D.M ≤ Subgroup.normalizer (A : Set G) := by
-    refine le_normalizer_inf ?_ ?_
+    refine section13_le_normalizer_inf ?_ ?_
     · exact le_normalizer_centralizerMod hZM Subgroup.le_normalizer hQnorm
-    · exact hZM.trans (normalizer_le_normalizer_centralizer D.Z)
+    · exact hZM.trans (normalizer_le_centralizer_normalizer D.Z)
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2)
     hA_le_M hA_norm hA2'
   simpa [A, Q] using hle
@@ -117,7 +117,7 @@ private theorem s23fifteen_Wm_le_pCoreOf {D : Data G} {Ch : Choice2011 G}
 private theorem s23fifteen_E_eq_iSup {D : Data G} {Ch : Choice2011 G}
     (c : Ctx2311 D Ch) (hKW : conjClosure c.K c.W = c.V) :
     c.E = ⨆ m : ↥D.M, c.W.map (MulAut.conj (m : G)).toMonoidHom := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   rw [Ctx23L.E, ← hKW]
   exact (conjClosure_conjClosure_of_le hKM).trans (uc22br4_conjClosure_eq D.M c.W)
 
@@ -306,7 +306,7 @@ private theorem s23fifteen_frattini_eq_Z {D : Data G} {Ch : Choice2011 G}
   have hMnormPhi : D.M ≤ Subgroup.normalizer
       ((frattini ↥c.E).map c.E.subtype : Set G) :=
     hMnormE.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (frattini ↥c.E))
   have hPhi_norm : X23_4 D c.N ⊓ D.M ≤ Subgroup.normalizer
       ((frattini ↥c.E).map c.E.subtype : Set G) :=

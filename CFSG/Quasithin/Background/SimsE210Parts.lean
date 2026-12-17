@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.E2TenSix
 public import CFSG.Quasithin.Vol2.Ch6Vocab
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -30,13 +31,6 @@ theorem isSylowTwoOf_pCoreOf_of_isTwoClosed {G : Type*} [Group G] [Finite G] {J 
   rw [← le_antisymm h1 h2]
   exact hP
 
-theorem natCard_star_eq_relIndex {Γ : Type} [Group Γ] {M X V : Subgroup Γ} (hVX : V ≤ X) :
-    Nat.card (E2.star M X V) = (kerIn M X ⊓ V).relIndex V := by
-  have h := Subgroup.relIndex_ker (V.subgroupOf X) (QuotientGroup.mk' ((kerIn M X).subgroupOf X))
-  rw [QuotientGroup.ker_mk', Subgroup.relIndex_subgroupOf hVX] at h
-  rw [Subgroup.inf_relIndex_right]
-  exact h.symm
-
 theorem pair_of_data {Γ : Type} [Group Γ] [Finite Γ] {X M T V : Subgroup Γ} {g : Γ}
     (hT : IsSylowIn 2 T X) (hVT : V ≤ T) (hTV : T ≤ Subgroup.normalizer (V : Set Γ))
     (hV : IsElemAbelian 2 V) (hNM : X ⊓ Subgroup.normalizer (V : Set Γ) ≤ M) (hMX : M ≤ X)
@@ -52,39 +46,6 @@ theorem pair_of_data {Γ : Type} [Group Γ] [Finite Γ] {X M T V : Subgroup Γ} 
   closed := isSylowTwoOf_pCoreOf_of_isTwoClosed hJ2
   mem := X.inv_mem hg
   gen := by rw [← conjSubgroup_eq_conjSub]; exact hgen
-
-private theorem exists_two_pow_mem_sup {Γ : Type*} [Group Γ] {D J : Subgroup Γ}
-    (hDJ : D ≤ Subgroup.normalizer (J : Set Γ)) (hD : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k ∈ J) :
-    ∀ y ∈ D ⊔ J, ∃ k : ℕ, y ^ 2 ^ k ∈ J := by
-  intro y hy
-  have hy' : y ∈ (↑(D ⊔ J) : Set Γ) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right D J hDJ] at hy'
-  obtain ⟨d, hd, j, hj, rfl⟩ := hy'
-  obtain ⟨k, hk⟩ := hD d hd
-  refine ⟨k, ?_⟩
-  have key : ∀ n : ℕ, ∃ j' ∈ J, (d * j) ^ n = d ^ n * j' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, J.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨j', hj', hn⟩ := ih
-      have hconj : d⁻¹ * j' * d ∈ J := by
-        have := (Subgroup.mem_normalizer_iff.mp (hDJ (D.inv_mem hd)) j').mp hj'
-        simpa using this
-      refine ⟨d⁻¹ * j' * d * j, J.mul_mem hconj hj, ?_⟩
-      rw [pow_succ, hn, pow_succ]
-      group
-  obtain ⟨j', hj', h⟩ := key (2 ^ k)
-  rw [h]
-  exact J.mul_mem hk hj'
-
-private theorem le_normalizer_sup_of_le {Γ : Type*} [Group Γ] {X D J : Subgroup Γ}
-    (hD : X ≤ Subgroup.normalizer (D : Set Γ)) (hJ : X ≤ Subgroup.normalizer (J : Set Γ)) :
-    X ≤ Subgroup.normalizer ((D ⊔ J : Subgroup Γ) : Set Γ) := by
-  intro x hx
-  have hD' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hD hx)
-  have hJ' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hJ hx)
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (by rw [Subgroup.map_sup, hD', hJ'])
 
 theorem e2_10_parts (Γ : Type) [Group Γ] [Finite Γ] (X M T V : Subgroup Γ) (g : Γ)
     (hT : IsSylowIn 2 T X) (hVT : V ≤ T) (hTV : T ≤ Subgroup.normalizer (V : Set Γ))
@@ -166,8 +127,8 @@ theorem e2_10_parts (Γ : Type) [Group Γ] [Finite Γ] (X M T V : Subgroup Γ) (
   · intro D hDX hXD hD
     have hJn : X ≤ Subgroup.normalizer (kerIn M X : Set Γ) := le_normalizer_kerIn M X
     have h := hp.le_kerIn_of_isTwoQuotient (D := D ⊔ kerIn M X)
-      (sup_le hDX (kerIn_le.trans hMX)) (le_normalizer_sup_of_le hXD hJn) le_sup_right
-      (exists_two_pow_mem_sup (hDX.trans hJn) hD)
+      (sup_le hDX (kerIn_le.trans hMX)) (A1a.le_normalizer_sup hXD hJn) le_sup_right
+      (exists_pow_mem_sup_of_pow_mem (hDX.trans hJn) hD)
     exact le_sup_left.trans h
   · refine Subgroup.commutator_le.2 fun x hx j hj => ?_
     exact hp.commutator_kerIn_mem_P hx hj

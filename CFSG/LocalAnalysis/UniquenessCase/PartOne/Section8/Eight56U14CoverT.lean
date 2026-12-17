@@ -18,10 +18,6 @@ abbrev pPrimeBarImage {Γ : Type} [Group Γ] [Finite Γ] (H : Subgroup Γ) :
     Subgroup (Γ ⧸ CFSG.pPrimeCore 3 Γ) :=
   H.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 Γ))
 
-private theorem covtbar_not_dvd_card (Γ : Type) [Group Γ] [Finite Γ] :
-    ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 Γ) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 CFSG.pPrimeCore_coprime_card
-
 private theorem covtbar_rank {Γ : Type} [Group Γ] [Finite Γ]
     (hr : CFSG.Open.pRank 3 (⊤ : Subgroup Γ) ≤ 3) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (Γ ⧸ CFSG.pPrimeCore 3 Γ)) ≤ 3 := by
@@ -56,7 +52,7 @@ private theorem covtbar_equiv {Γ : Type} [Group Γ] [Finite Γ] {A : Subgroup �
   refine ⟨(MonoidHom.ofInjective (covtbar_inj hA)).trans (MulEquiv.subgroupCongr ?_)⟩
   rw [MonoidHom.range_comp, Subgroup.range_subtype]
 
-private theorem covtbar_card {Γ : Type} [Group Γ] [Finite Γ] {A : Subgroup Γ}
+public theorem covtbar_card {Γ : Type} [Group Γ] [Finite Γ] {A : Subgroup Γ}
     (hA : IsPGroup 3 A) : Nat.card ↥(pPrimeBarImage A) = Nat.card ↥A := by
   obtain ⟨e⟩ := covtbar_equiv hA
   exact (Nat.card_congr e.toEquiv).symm
@@ -103,10 +99,6 @@ theorem coverBarSylowPart_of_coverCore {Γ : Type} [Group Γ] [Finite Γ] {Z Q L
     have hzl := Subgroup.mem_centralizer_iff.1 (h.lcz hl) z hz
     rw [← map_mul, ← map_mul, hzl]
 
-private theorem covtquasi_not_dvd_card (Γ : Type) [Group Γ] [Finite Γ] :
-    ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 Γ) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 CFSG.pPrimeCore_coprime_card
-
 private theorem covtquasi_zle {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subgroup Γ}
     (h : CoverCore Z Q L N) : Z ≤ L := by
   have hZQ : Z ≤ Q := by
@@ -121,7 +113,7 @@ private theorem covtquasi_not_le_ker {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N
   have h3 : Nat.card ↥Z ∣ Nat.card ↥(CFSG.pPrimeCore 3 Γ) :=
     Subgroup.card_dvd_of_le ((covtquasi_zle h).trans hL)
   rw [h.zcard] at h3
-  exact covtquasi_not_dvd_card Γ h3
+  exact covtbar_not_dvd_card Γ h3
 
 private theorem covtquasi_ker_le_center {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subgroup Γ}
     (h : CoverCore Z Q L N) :
@@ -161,14 +153,6 @@ private theorem covtquasi_shape {X Y : Type} [Group X] [Group Y]
   · obtain ⟨a⟩ := ha
     exact Or.inr (Or.inr ⟨e.symm.trans a⟩)
 
-private theorem covtquasi_card {Γ : Type} [Group Γ] [Finite Γ] {A : Subgroup Γ}
-    (hA : IsPGroup 3 A) : Nat.card ↥(pPrimeBarImage A) = Nat.card ↥A := by
-  have hinj := CFSG.GroupTheory.SteinbergBS.injective_mk'_comp_subtype
-    (covtquasi_not_dvd_card Γ) hA
-  refine (Nat.card_congr
-    ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr ?_)).toEquiv).symm
-  rw [MonoidHom.range_comp, Subgroup.range_subtype]
-
 private theorem covtquasi_dvd {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subgroup Γ}
     (h : CoverCore Z Q L N) : 3 ∣ Nat.card ↥(center ↥(pPrimeBarImage L)) := by
   have hZQ : Z ≤ Q := by
@@ -187,7 +171,7 @@ private theorem covtquasi_dvd {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subg
       QuotientGroup.mk' (CFSG.pPrimeCore 3 Γ) z * QuotientGroup.mk' (CFSG.pPrimeCore 3 Γ) l
     rw [← map_mul, ← map_mul, hzl]
   have h3 : Nat.card ↥((pPrimeBarImage Z).subgroupOf (pPrimeBarImage L)) = 3 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZL).toEquiv, covtquasi_card hZ, h.zcard]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZL).toEquiv, covtbar_card hZ, h.zcard]
   have hdvd := Subgroup.card_dvd_of_le hle
   rwa [h3] at hdvd
 
@@ -198,10 +182,6 @@ theorem coverBarQuasi_of_coverCore {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N :
     CFSG.LocalCores.isQuasisimple_map h.lq _ (covtquasi_not_le_ker h)
   obtain ⟨e⟩ := covtquasi_equiv h
   exact ⟨hq, covtquasi_shape e h.lcov hq (covtquasi_dvd h)⟩
-
-private theorem covtlocal_not_dvd_card (Γ : Type) [Group Γ] [Finite Γ] :
-    ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 Γ) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 CFSG.pPrimeCore_coprime_card
 
 private theorem covtlocal_isPGroup_z {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subgroup Γ}
     (h : CoverCore Z Q L N) : IsPGroup 3 Z := by
@@ -215,7 +195,7 @@ private theorem covtlocal_le_centralizer {Γ : Type} [Group Γ] [Finite Γ] {Z Q
     pPrimeBarImage L ≤ centralizer ((pPrimeBarImage Z : Subgroup (Γ ⧸ CFSG.pPrimeCore 3 Γ)) :
       Set (Γ ⧸ CFSG.pPrimeCore 3 Γ)) := by
   rw [(CFSG.GroupTheory.SteinbergBS.prime_to_p_quotient_normalizer_centralizer_lifting
-    (covtlocal_not_dvd_card Γ) (covtlocal_isPGroup_z h)).2.2]
+    (covtbar_not_dvd_card Γ) (covtlocal_isPGroup_z h)).2.2]
   exact Subgroup.map_mono h.lcz
 
 private theorem covtlocal_lnorm {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subgroup Γ}
@@ -224,7 +204,7 @@ private theorem covtlocal_lnorm {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Su
       Subgroup (Γ ⧸ CFSG.pPrimeCore 3 Γ)) : Set (Γ ⧸ CFSG.pPrimeCore 3 Γ)))).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (covtlocal_le_centralizer h),
     (CFSG.GroupTheory.SteinbergBS.prime_to_p_quotient_normalizer_centralizer_lifting
-      (covtlocal_not_dvd_card Γ) (covtlocal_isPGroup_z h)).2.2]
+      (covtbar_not_dvd_card Γ) (covtlocal_isPGroup_z h)).2.2]
   exact (Subgroup.map_mono
     ((Subgroup.normal_subgroupOf_iff_le_normalizer h.lcz).1 h.lnorm)).trans
     (Subgroup.le_normalizer_map _)
@@ -243,7 +223,7 @@ private theorem covtlocal_nq {Γ : Type} [Group Γ] [Finite Γ] {Z Q L N : Subgr
     rintro rfl
     exact hA (by rw [← hmap, Subgroup.map_bot])
   have hlift := (CFSG.GroupTheory.SteinbergBS.prime_to_p_quotient_normalizer_centralizer_lifting
-    (covtlocal_not_dvd_card Γ)
+    (covtbar_not_dvd_card Γ)
     ((isPGroup_of_isExtraspecialExpP h.qext).to_le hA₀Q)).2.1
   rw [hmap] at hlift
   rw [hlift]

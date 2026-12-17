@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -35,11 +36,11 @@ theorem card_pow_fixed {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hmn : m ∣ n)
     constructor
     · intro h
       have h1 := h (φ ^ m) (Subgroup.mem_zpowers _)
-      rwa [ringAut_pow_apply_of_frobenius hφ] at h1
+      rwa [pow_apply_eq_pow_of_frobenius hφ] at h1
     · intro h τ hτ
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hτ
       refine zpow_apply_eq_of_apply_eq _ ?_ j
-      rw [ringAut_pow_apply_of_frobenius hφ]
+      rw [pow_apply_eq_pow_of_frobenius hφ]
       exact h
   have hdiv : n / (n / m) = m := Nat.div_div_self hmn (by omega)
   rw [hcardA, hdiv] at hcard

@@ -188,12 +188,6 @@ section Quotient
 
 variable {S : Type} [Group S] [Finite S]
 
-theorem exists_card_eq_mul_two_pow (K : Subgroup S) :
-    ∃ a : ℕ, Nat.card K = Nat.card (K ⧸ CFSG.pCore 2 K) * 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 K)).exists_card_eq
-  exact ⟨a, by rw [← ha, ← Subgroup.card_eq_card_quotient_mul_card_subgroup]⟩
-
 theorem nontrivial_of_isType429 {X : Type} [Group X] [Finite X] (hX : IsType429 X) :
     Nontrivial X := by
   rcases hX with ⟨p, e, hp, he, hiso⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
@@ -286,15 +280,6 @@ variable {S : Type} [Group S]
   ∀ K : Subgroup S, K ≤ C → Group.IsPerfect K → (K.subgroupOf C).IsSubnormal →
     ¬ IsType429 (K ⧸ CFSG.pCore 2 K)
 
-theorem center_eq_bot_of_simple_nonab [IsSimpleGroup S] (hna : ∃ a b : S, a * b ≠ b * a) :
-    Subgroup.center S = ⊥ := by
-  rcases (inferInstance : (Subgroup.center S).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem autFix_conj (s : S) : autFix (MulAut.conj s) = Subgroup.centralizer ({s} : Set S) := by
   ext z
   rw [mem_autFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
@@ -349,7 +334,7 @@ theorem good429_of_card {C : Subgroup S} {M B : ℕ} (hC : Nat.card C = M) (hB :
   have := nontrivial_of_isType429 hT
   have hM0 : 0 < M := hC ▸ Nat.card_pos
   refine not_isType429_of_dvd hM0 hB hfree ?_ hT
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
   have h1 : Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card K := ha ▸ Dvd.intro _ rfl
   exact h1.trans (hC ▸ Subgroup.card_dvd_of_le hKC)
 
@@ -359,7 +344,7 @@ theorem good429_of_card_dvd {C : Subgroup S} {M B : ℕ} (hC : Nat.card C ∣ M)
   have := hKp
   have := nontrivial_of_isType429 hT
   refine not_isType429_of_dvd hM0 hB hfree ?_ hT
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
   have h1 : Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card K := ha ▸ Dvd.intro _ rfl
   exact h1.trans ((Subgroup.card_dvd_of_le hKC).trans hC)
 
@@ -445,7 +430,7 @@ theorem good429_of_residual {C D : Subgroup S} (hDC : D ≤ C) (hidx : Nat.card 
     refine eq_of_isSubnormal_of_index hKD hs ?_
     have := nontrivial_of_isType429 hT
     have hM0 : 0 < M := hM ▸ Nat.card_pos
-    obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+    obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
     have hKdvd : Nat.card K ∣ M := hM ▸ Subgroup.card_dvd_of_le hKD
     have hmem := card_mem_typeOrders hM0 hB hT
       ((show Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card K from ha ▸ Dvd.intro _ rfl).trans hKdvd)
@@ -485,7 +470,7 @@ theorem not_isType429_quot_of_noEqOK {D : Subgroup S} [Group.IsPerfect D] {M B :
   intro hT
   have := nontrivial_of_isType429 hT
   have hM0 : 0 < M := hM ▸ Nat.card_pos
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow D
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow D
   have hmem := card_mem_typeOrders hM0 hB hT
     ((show Nat.card (D ⧸ CFSG.pCore 2 D) ∣ Nat.card D from ha ▸ Dvd.intro _ rfl).trans hM.dvd)
   have ha64 : a < 64 := by

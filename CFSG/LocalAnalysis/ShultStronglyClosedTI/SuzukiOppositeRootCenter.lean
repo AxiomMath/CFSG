@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiOppositeRootRestriction
+import CFSG.Shared.LieType.Ree.SuzukiFrobeniusExponents
 
 public section
 
@@ -10,25 +11,6 @@ open CFSG.Blueprint CFSG.LieType.Ree CFSG.LocalAnalysis.ComponentInitial
 open SuzukiModel SuzukiLayerKernel
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
-
-theorem pow_two_pow_succ_add_one_injective (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Function.Injective fun y : K => y ^ (2 ^ (a + 1) + 1) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hbij, -⟩ := suzuki_frobenius_exponents a K hK
-  have hn : 2 ^ (a + 1) + 1 ≠ 0 := Nat.succ_ne_zero _
-  intro y y' h
-  simp only at h
-  by_cases hy : y = 0
-  · rw [hy, zero_pow hn] at h
-    rw [hy, (pow_eq_zero_iff hn).1 h.symm]
-  by_cases hy' : y' = 0
-  · rw [hy', zero_pow hn] at h
-    exact hy.elim ((pow_eq_zero_iff hn).1 h)
-  have hz : ∀ c : Kˣ, c ^ (2 ^ (a + 1) + 1 : ℤ) = c ^ (2 ^ (a + 1) + 1) := fun c => by
-    exact_mod_cast zpow_natCast c (2 ^ (a + 1) + 1)
-  have e := @hbij.1 (Units.mk0 y hy) (Units.mk0 y' hy') (by
-    simp only [hz]
-    exact Units.ext (by simpa using h))
-  simpa using congrArg Units.val e
 
 theorem suzukiSElt_sq (hK : Nat.card K = 2 ^ (2 * a + 1)) (u v : K) :
     suzukiSElt a K u v ^ 2 = suzukiSElt a K 0 (u ^ (2 ^ (a + 1) + 1)) :=
@@ -53,7 +35,7 @@ theorem suzuki_opposite_root_center_action_faithful (ha : 1 ≤ a)
     obtain ⟨u', v', hu'⟩ := (mem_suzukiU_iff hK).1 hγx
     have hsq := congrArg (· ^ 2) hu'
     simp only [← map_pow, suzukiSElt_sq hK, hγQ, suzukiSElt_inj] at hsq
-    obtain rfl := pow_two_pow_succ_add_one_injective hK hsq.2
+    obtain rfl := RankThree.PartOne.SEITZ9.pow_theta_succ_injective hK hsq.2
     rw [← hu']
     exact suzukiSElt_inv_mul_mem_suzukiZ0 hK _ _ _
   obtain ⟨s, hs, hγs⟩ := suzuki_rank_one_Sylow_layer_kernel ha hK

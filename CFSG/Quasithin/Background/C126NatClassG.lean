@@ -16,25 +16,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem perfectCore_le_centralizer_of_solvable {P V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hPN : P ≤ Subgroup.normalizer (V : Set G)) (hsolv : Group.IsSolvable ↥(autI hV P)) :
-    perfectCore P ≤ Subgroup.centralizer (V : Set G) := by
-  intro x hx
-  have h1 : (perfectCore (P.subgroupOf (Subgroup.normalizer (V : Set G)))).map
-      (Subgroup.normalizer (V : Set G)).subtype = perfectCore P := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPN]
-  rw [← h1] at hx
-  obtain ⟨y, hy, rfl⟩ := hx
-  have h2 : (perfectCore (P.subgroupOf (Subgroup.normalizer (V : Set G)))).map (convI hV) = ⊥ := by
-    rw [map_perfectCore]
-    exact (isSolvable_iff_perfectCore_eq_bot _).1 hsolv
-  have h3 : convI hV y = 1 := by
-    have : convI hV y ∈ (perfectCore (P.subgroupOf (Subgroup.normalizer (V : Set G)))).map
-        (convI hV) := Subgroup.mem_map_of_mem _ hy
-    rw [h2, Subgroup.mem_bot] at this
-    exact this
-  exact (convI_eq_one_iff hV y).1 h3
-
 theorem inClassG_of_e23 (hE23 : E2.E23Statement) {P S MP : Subgroup G}
     (h : MinParabolic P S MP) (hF : CharTwo P) (hSQ : IsSQTKTC P) (hS : baum S = S)
     (hJ : ¬ thompsonJ S ≤ Subgroup.centralizer (VZ S P : Set G)) : InClassG P S := by

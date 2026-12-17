@@ -1,9 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ3Check
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjWS
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
+public import Certificates.Certificate15003
 
 public section
 
@@ -21,7 +21,7 @@ theorem j3P_le_R : j3P ≤ j3R := by
 
 theorem j3u_mem_R : j3u ∈ j3R := by
   show j3u ∈ j3P ⊔ zpowers j3u
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem j3AutModel :
     AutModel (Blueprint.NativeSporadic.Carrier .J3) ↥j3R (j3P.subgroupOf j3R) := by
@@ -80,7 +80,7 @@ theorem mem_j3P_of_inXL
     exact inv_mem (j3StrongPerm_mem hj)
 
 theorem j3_yCensus : YCensus (j3P.subgroupOf j3R) (fun _ => False) := by
-  obtain ⟨_, _, _, _, h⟩ := j3_check
+  obtain ⟨_, _, _, _, h⟩ := Certificates.certificate15003
   simp only [j3CheckW, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hu, hsi⟩, hinv⟩, hval⟩, hxs⟩, hc⟩, hgen⟩, hlen⟩ := h
   have hrep : Rep 6156 j3UArr j3u := (rep_permOfArr hu).1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.QuasithinDefs
 public import CFSG.Quasithin.Recognition.CertF8
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -31,29 +32,6 @@ noncomputable def gf8EquivGaloisField : GF8 ≃+* GaloisField 2 3 :=
       Nat.card_eq_fintype_card]
     decide)
 
-private theorem map_quasithinRootElt {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
-    (pos : List (Fin 8 × Fin 8)) (t : K) :
-    (quasithinRootElt pos t).map f = quasithinRootElt pos (f t) := by
-  ext r c
-  simp only [quasithinRootElt, Matrix.map_apply, Matrix.of_apply]
-  split_ifs <;> simp
-
-private theorem map_rootProd {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L) (a : K)
-    (s : Bool) :
-    (quasithinRootElt (quasithinD4Root 0 s) a * quasithinRootElt (quasithinD4Root 2 s) (a ^ 2) *
-      quasithinRootElt (quasithinD4Root 3 s) (a ^ 4)).map f =
-    quasithinRootElt (quasithinD4Root 0 s) (f a) *
-      quasithinRootElt (quasithinD4Root 2 s) (f a ^ 2) *
-      quasithinRootElt (quasithinD4Root 3 s) (f a ^ 4) := by
-  rw [Matrix.map_mul, Matrix.map_mul, map_quasithinRootElt, map_quasithinRootElt,
-    map_quasithinRootElt, map_pow, map_pow]
-
-private theorem coe_map_gl {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
-    (A : GL (Fin 8) K) :
-    ((Matrix.GeneralLinearGroup.map f A : GL (Fin 8) L) : Matrix (Fin 8) (Fin 8) L) =
-      (A : Matrix (Fin 8) (Fin 8) K).map f := by
-  simp [Matrix.GeneralLinearGroup.map]
-
 theorem card_quasithinTrialityD4Two_eq :
     Nat.card quasithinTrialityD4Two = Nat.card trialityGroup8 := by
   let e := gf8EquivGaloisField
@@ -78,7 +56,7 @@ theorem card_quasithinTrialityD4Two_eq :
         rfl
       · refine Or.inr ⟨s, ?_⟩
         show ((Matrix.GeneralLinearGroup.map f A : GL (Fin 8) GF8) : Matrix (Fin 8) (Fin 8) GF8) = _
-        rw [coe_map_gl, hs, map_quasithinRootElt, map_one]
+        rw [coe_map_gl, hs, d4b_map_rootElt, map_one]
         rfl
     · intro hB
       let A : GL (Fin 8) (GaloisField 2 3) := Matrix.GeneralLinearGroup.map g B
@@ -98,7 +76,7 @@ theorem card_quasithinTrialityD4Two_eq :
       · refine Or.inr ⟨s, ?_⟩
         rw [hA, hs]
         show (quasithinRootElt (quasithinD4Root 1 s) (1 : GF8)).map g = _
-        rw [map_quasithinRootElt, map_one]
+        rw [d4b_map_rootElt, map_one]
   have hmap : quasithinTrialityD4Two.map ψ = trialityGroup8 := by
     rw [quasithinTrialityD4Two, trialityGroup8, MonoidHom.map_closure, hset]
   rw [← hmap, Subgroup.card_map_of_injective hinj]

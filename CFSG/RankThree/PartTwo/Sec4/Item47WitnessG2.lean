@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.KFacts.AutG2OrderThree
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -15,35 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 namespace WitnessG2
 
 variable {K : Type} [Field K]
-
-theorem ringEquiv_apply_eq_self {σ : K ≃+* K} (hσ : σ ^ 3 = 1) {ω : K} (hω : ω ^ 3 = 1) :
-    σ ω = ω := by
-  by_cases hω1 : ω = 1
-  · rw [hω1, map_one]
-  have hq : ω ^ 2 + ω + 1 = 0 := by
-    have h1 : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω
-    rcases mul_eq_zero.1 h1 with h | h
-    · exact absurd (sub_eq_zero.1 h) hω1
-    · exact h
-  have hx : σ ω ^ 2 + σ ω + 1 = 0 := by
-    rw [← map_pow, ← map_one σ, ← map_add, ← map_add, hq, map_zero]
-  have hσ3 : σ (σ (σ ω)) = ω := by
-    have h1 := congrArg (fun τ : K ≃+* K => τ ω) hσ
-    simpa only [pow_succ, pow_zero, one_mul, RingAut.mul_apply, RingAut.one_apply] using h1
-  have h2 : (σ ω - ω) * (σ ω + ω + 1) = 0 := by linear_combination hx - hq
-  rcases mul_eq_zero.1 h2 with h | h
-  · exact sub_eq_zero.1 h
-  · exfalso
-    have h3 : σ ω = ω ^ 2 := by linear_combination h - hq
-    have h4 : σ (σ (σ ω)) = ω ^ 2 := by
-      rw [h3, map_pow, h3, map_pow, map_pow, h3]
-      linear_combination (ω ^ 5 + ω ^ 2) * hω
-    rw [hσ3] at h4
-    have h5 : ω * (ω - 1) = 0 := by linear_combination -h4
-    rcases mul_eq_zero.1 h5 with h | h
-    · rw [h] at hω
-      norm_num at hω
-    · exact hω1 (sub_eq_zero.1 h)
 
 theorem exists_orderOf_eq_three [Finite K] {k : ℕ} (hK : Nat.card K = 2 ^ (2 * k)) :
     ∃ ω : Kˣ, orderOf ω = 3 := by
@@ -59,14 +31,9 @@ theorem exists_orderOf_eq_three [Finite K] {k : ℕ} (hK : Nat.card K = 2 ^ (2 *
 section Diag
 
 
-theorem rootDiagUnit_mem_adjointGroup (a : Fin Tag.G2.rank → Kˣ) :
-    rootDiagUnit Tag.G2 a ∈ adjointGroup Tag.G2 K := by
-  obtain ⟨⟨B, hB, -⟩, h⟩ := G2_F4_root_character_diagonals_inner Tag.G2 (Or.inl rfl) K
-  exact (h B hB a).2.2.1
-
 variable (K) in
 @[expose] noncomputable def g2DiagHom : (Fin Tag.G2.rank → Kˣ) →* adjointGroup Tag.G2 K where
-  toFun a := ⟨rootDiagUnit Tag.G2 a, rootDiagUnit_mem_adjointGroup a⟩
+  toFun a := ⟨rootDiagUnit Tag.G2 a, GH74.GLS.IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint a⟩
   map_one' := Subtype.ext rootDiagUnit_one
   map_mul' a b := Subtype.ext (rootDiagUnit_mul a b)
 
@@ -120,7 +87,7 @@ theorem hasLocalWitness_g2FieldHom [CharP K 2] {σ : K ≃+* K} (hσ : σ ^ 3 = 
     omega
   have hσω : Units.map (σ : K →* K) ω = ω := Units.ext (by
     rw [Units.coe_map]
-    exact ringEquiv_apply_eq_self hσ (by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]))
+    exact uni_fix_cube_root hσ (by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]))
   have hi : i₀ ≠ i₁ := by decide
   set a : Fin Tag.G2.rank → Kˣ := Pi.mulSingle i₀ ω with ha
   set b : Fin Tag.G2.rank → Kˣ := Pi.mulSingle i₁ ω with hb

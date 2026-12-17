@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.TwinPerpV3A6dNoFive
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 import all Certificates.Data.TwinPerpV3A6dNoFive
 import Mathlib.GroupTheory.Perm.Cycle.Type
 
@@ -11,7 +12,7 @@ namespace CertificateChecks.KernelDirect.C398601
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6d CFSG.ClassicalInvolution.Q3.AE
 
 theorem supp_card_five {n : ℕ} (hn : n < 10) (σ : Equiv.Perm (Fin n)) (h5 : σ ^ 5 = 1)
-    (h1 : σ ≠ 1) : σ.support.card = 5 := by
+    (h1 : σ ≠ 1) : σ.supportFinset.card = 5 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have ho : orderOf σ = 5 := orderOf_eq_prime h5 h1
   have hc : σ.IsCycle := Equiv.Perm.isCycle_of_prime_order' (by rw [ho]; exact Nat.prime_five)
@@ -19,11 +20,11 @@ theorem supp_card_five {n : ℕ} (hn : n < 10) (σ : Equiv.Perm (Fin n)) (h5 : �
   rw [← hc.orderOf, ho]
 
 theorem fix_card_add {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    (Finset.univ.filter fun y => σ y = y).card + σ.support.card = n := by
+    (Finset.univ.filter fun y => σ y = y).card + σ.supportFinset.card = n := by
   have h := Finset.card_filter_add_card_filter_not (s := Finset.univ)
     (fun y : Fin n => σ y = y)
   rw [Finset.card_univ, Fintype.card_fin] at h
-  have hs : σ.support = Finset.univ.filter fun y => ¬ σ y = y := by
+  have hs : σ.supportFinset = Finset.univ.filter fun y => ¬ σ y = y := by
     ext y
     simp
   rw [hs]

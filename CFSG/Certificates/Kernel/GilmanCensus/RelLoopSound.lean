@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.TailOkSound
 public import Certificates.Data.Kernel.GilmanCensus.RelK
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -18,7 +20,7 @@ theorem grpLoop_fold (n : Nat) (AR : Array IVec) (rho : Array Nat) :
   unfold grpLoop
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield (fun st i => grpStep st (rrA n rho AR i, i)) _ (fun i st => by
+  rw [CFSG.forIn_yield (fun st i => grpStep st (rrA n rho AR i, i)) _ (fun i st => by
     unfold grpStep rrA
     split <;> rename_i h <;> simp only <;> rfl)]
   rfl
@@ -38,7 +40,7 @@ theorem rrA_toList (n : Nat) (rho : Array Nat) (AR : Array IVec) (i : Nat) :
   · simp [rrA, rrK]
   · intro j _ _
     simp only [rrA, rrK, Array.toList_ofFn, List.getElem_ofFn, List.getElem_map, List.getElem_range]
-    rw [getEntI, getEntI, getElem!_eq_getD_toList]
+    rw [getEntI, getEntI, CFSG.get!_nat]
 
 theorem zip_range_map {α : Type} (f : Nat → α) (N : Nat) :
     ((List.range N).map f).zip (List.range ((List.range N).map f).length) =
@@ -118,11 +120,11 @@ theorem relFA_eq (n : Nat) (A : Array (Array Int)) (AR : Array IVec) (grp v : Ar
   unfold relFA relFK
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield (fun t i => (List.range' 0 n).foldl
+  rw [CFSG.forIn_yield (fun t i => (List.range' 0 n).foldl
     (fun t j => t + AR[grp[0]!]![i]! * A[i]![j]! * ((v[j]! : Nat) : Int)) t) _ (fun i t => by
       rw [List.forIn_pure_yield_eq_foldl]
       rfl)]
-  simp only [Id.run_pure, Id.run_bind, getEntI, getElem!_eq_getD_toList, imod3_eq]
+  simp only [Id.run_pure, Id.run_bind, getEntI, CFSG.get!_nat, imod3_eq]
   rfl
 
 theorem relF_eq (n : Nat) (A : Array (Array Int)) (AR : Array IVec) (grp : Array Nat) :
@@ -139,7 +141,7 @@ theorem relHA_eq (AR : Array IVec) (rr : IVec) (grp : Array Nat) :
     rw [Array.length_toList]
     split
     · rfl
-    · rw [getRowI, getElem!_eq_getD_toList]
+    · rw [getRowI, CFSG.get!_nat]
   unfold relHA relHK
   simp only [getElem!_eq_getD_toListI, hh, imod3_eq]
 

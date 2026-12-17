@@ -30,7 +30,7 @@ private theorem fzc_sy3_c_sq (h : Ctx0 t L S x₁ x₂ lam rho) (hK : twoCore t 
     (hqt : q ^ 2 = t) : (q * lam) ^ 2 = t := by
   rw [pow_two]
   have hql := fzc_sy3_q_lam h hK
-  have hl := fzc_sy3_lam_sq h
+  have hl := S4A.n4_lam_sq h
   calc (q * lam) * (q * lam) = q * (lam * q) * lam := by group
     _ = q * (q * lam) * lam := by rw [← hql]
     _ = q * q * (lam * lam) := by group

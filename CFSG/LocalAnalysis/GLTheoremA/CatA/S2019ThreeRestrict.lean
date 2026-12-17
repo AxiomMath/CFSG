@@ -79,20 +79,4 @@ theorem eq_one_of_fix_eigen (h2 : (2 : F) ≠ 0) {c g : LinearMap.GeneralLinearG
   conv_lhs => rw [e]
   rw [map_add, map_smul, map_smul, hp _ hv1, hm _ hv2, ← e]
 
-theorem sq_mem_frattini {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P) (x : P) :
-    x ^ 2 ∈ frattini P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  unfold frattini Order.radical
-  rw [Subgroup.mem_iInf]
-  intro M
-  rw [Subgroup.mem_iInf]
-  intro hM
-  exact Subgroup.sq_mem_of_index_two ((IsPGroup.isCoatom_iff_index_eq_prime hP).mp hM) x
-
-theorem frattini_ne_top {P : Type*} [Group P] [Finite P] [Nontrivial P] : frattini P ≠ ⊤ := by
-  intro h
-  have := frattini_nongenerating (K := (⊥ : Subgroup P)) (by rw [h, sup_top_eq])
-  exact bot_ne_top this
-
 end CFSG.LocalAnalysis.GLTheoremA.S2019.Three

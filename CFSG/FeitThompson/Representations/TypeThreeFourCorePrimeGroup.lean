@@ -14,6 +14,10 @@ import CFSG.FeitThompson.OddOrder.ChiefFactorFixedLineDimension
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -63,31 +67,23 @@ theorem natCard_eq_natCard_centralizer_mul_pow [Finite G] {H U W : Subgroup G}
   have hfixU : Nat.card ↥(FixedPoints.subgroup
       ↥((ρ.comp (U.subgroupOf (U ⊔ W : Subgroup G)).subtype).range) ↥H)
       = Nat.card ↥(H ⊓ centralizer (U : Set G)) := by
-    rw [← map_subtype_fixedPoints_conjOnNormalized_subgroupOf hAn hUA]
+    rw [← map_fixedPoints_conjOnNormalized_subgroupOf hAn hUA]
     exact (card_map_of_injective H.subtype_injective).symm
   have hfixW : Nat.card ↥(FixedPoints.subgroup
       ↥((ρ.comp (W.subgroupOf (U ⊔ W : Subgroup G)).subtype).range) ↥H)
       = Nat.card ↥(H ⊓ centralizer (W : Set G)) := by
-    rw [← map_subtype_fixedPoints_conjOnNormalized_subgroupOf hAn hWA]
+    rw [← map_fixedPoints_conjOnNormalized_subgroupOf hAn hWA]
     exact (card_map_of_injective H.subtype_injective).symm
   have hmapA : map H.subtype (FixedPoints.subgroup ↥ρ.range ↥H)
       = H ⊓ centralizer ((U ⊔ W : Subgroup G) : Set G) := by
     have h := map_subtype_fixedPoints_conjOnNormalized hAn (⊤ : Subgroup ↥(U ⊔ W : Subgroup G))
-    rwa [range_comp_top_subtype, map_subtype_top'] at h
+    rwa [range_comp_top_subtype, map_top_subtype] at h
   have hfixA : FixedPoints.subgroup ↥ρ.range ↥H = ⊥ := by
     have h : map H.subtype (FixedPoints.subgroup ↥ρ.range ↥H) = ⊥ := by rw [hmapA, hCA]
     rw [Subgroup.map_eq_bot_iff, H.ker_subtype] at h
     exact le_bot_iff.1 h
   rw [hfixA, hfixU, hfixW, Subgroup.card_bot, one_pow, mul_one, natCard_subgroupOf hWA] at key
   exact key
-
-theorem natCard_sup_dvd_mul [Finite G] {P U : Subgroup G} (hn : U ≤ normalizer (P : Set G)) :
-    Nat.card ↥(P ⊔ U : Subgroup G) ∣ Nat.card ↥P * Nat.card ↥U := by
-  have hcoe : ((P ⊔ U : Subgroup G) : Set G) = (P : Set G) * (U : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left P U hn
-  have h := natCard_mul_mul_natCard_inf P U
-  rw [← hcoe] at h
-  exact ⟨Nat.card ↥(P ⊓ U), h.symm⟩
 
 theorem FPF_type_iii_iv_core_is_prime_group
     (h₁ : Statements.FPF_type_iii_iv_second_derived_fitting.{u})
@@ -115,7 +111,7 @@ theorem FPF_type_iii_iv_core_is_prime_group
     intro w hw hw1
     have h := hfpf w hw hw1
     rwa [centralizerIn_eq,
-      centralizer_coe_eq_centralizer_singleton (rfl : zpowers w = zpowers w)] at h
+      centralizer_coe_eq_of_zpowers_eq (rfl : zpowers w = zpowers w)] at h
   have hsupHU : Hg ⊔ U = (⁅M, M⁆ : Subgroup G) := by
     rw [hHg, hallCoreOf_eq]; exact hc.sup_hallCore_E
   have hCA : Hg ⊓ centralizer ((U ⊔ W₁ : Subgroup G) : Set G) = ⊥ := by
@@ -140,7 +136,7 @@ theorem FPF_type_iii_iv_core_is_prime_group
   have hMnR : M ≤ normalizer (Rg : Set G) :=
     le_normalizer_map_subtype_of_characteristic _ hMnH
   have hsupPR : Pg ⊔ Rg = Hg := by
-    rw [hPg, hRg, ← Subgroup.map_sup, sylowPiPart_sup_compl, map_subtype_top']
+    rw [hPg, hRg, ← Subgroup.map_sup, sylowPiPart_sup_compl, map_top_subtype]
   have hcardP : Nat.card ↥Pg = Nat.card ↥(sylowPiPart {p} ↥Hg) :=
     card_map_of_injective Hg.subtype_injective
   have hcardR : Nat.card ↥Rg = Nat.card ↥(sylowPiPart ({p}ᶜ) ↥Hg) :=
@@ -198,7 +194,7 @@ theorem FPF_type_iii_iv_core_is_prime_group
     (Nat.Coprime.coprime_dvd_left (card_dvd_of_le hRgle) hcopA).coprime_dvd_right
       (card_dvd_of_le (le_sup_left : U ≤ U ⊔ W₁))
   have hcopRS : (Nat.card ↥Rg).Coprime (Nat.card ↥S) :=
-    Nat.Coprime.coprime_dvd_right (natCard_sup_dvd_mul (hUle.trans hMnP))
+    Nat.Coprime.coprime_dvd_right (card_sup_dvd_mul (hUle.trans hMnP))
       (Nat.Coprime.mul_right hcopRP hcopRU)
   have hdisjSR : Disjoint S Rg := (Subgroup.disjoint_of_coprime_natCard hcopRS).symm
   have hRle : Rg ≤ ⁅Rg, Rg⁆ := by

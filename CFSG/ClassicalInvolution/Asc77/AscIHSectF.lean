@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectE
 public import CFSG.ClassicalInvolution.Asc77.AscT7AU
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8Free
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,19 +34,6 @@ theorem omegaGen_restrictFamily_eq_top (Λ : Set (Subgroup G)) (Y : Subgroup G)
             (Subgroup.map_subgroupOf_eq_of_le (hle L hL)).symm
         _ ≤ _ := Subgroup.map_mono hmem
 
-theorem omegaGen_quotFamily_eq_top (Λ : Set (Subgroup G)) (N : Subgroup G) [N.Normal]
-    (h : omegaGen Λ = ⊤) : omegaGen (quotFamily Λ N) = ⊤ := by
-  have hle : omegaGen Λ ≤ (omegaGen (quotFamily Λ N)).comap (QuotientGroup.mk' N) := by
-    refine iSup₂_le fun L hL => ?_
-    exact (Subgroup.le_comap_map _ L).trans
-      (Subgroup.comap_mono (le_omegaGen (map_mem_quotFamily hL)))
-  rw [h, top_le_iff] at hle
-  refine eq_top_iff.mpr fun x _ => ?_
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hg : g ∈ (omegaGen (quotFamily Λ N)).comap (QuotientGroup.mk' N) := by
-    rw [hle]; exact Subgroup.mem_top g
-  exact hg
-
 end Generation
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
@@ -62,7 +53,7 @@ theorem dstarConnected_quot_of_twinTriple_gen (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hΛ : HypOmegaMod p f Λ := hypOmegaMod_sectionFamily hp hq hΩ hA
   have hΛ' : HypOmegaMod p f (quotFamily Λ N₀) := oddQuotHyp p f hp hq ↥Y Λ hΛ N₀ hN₀odd
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)
@@ -160,7 +151,7 @@ theorem tqMembers_subset_dstarComp_gen (hMF : DStarConnectedTwinGen p f)
       (by omega) hTz
   have hcent : Subgroup.centralizer ((A : Subgroup G) : Set G) =
       Subgroup.centralizer ({c} : Set G) := by
-    rw [hAdef, CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [hAdef, centralizer_zpowers']
   have hTCA : T ≤ Subgroup.centralizer ((A : Subgroup G) : Set G) := by rw [hcent]; exact hTc
   have hTNKA : T ≤ Subgroup.normalizer ((secMember A K : Subgroup G) : Set G) := fun x hx =>
     mem_normalizer_iff_conjSub_eq.mpr (conjSub_secMember_of_normalizer (hTCA hx) (hTNK hx))

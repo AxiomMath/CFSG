@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245NaturalLin2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ theorem lin2_commutator_inf_Z {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn
     intro u
     apply Subtype.ext
     rw [hconjL, MulAut.one_apply]
-    have hlQ : (l : G) ∈ blockQ L := (C56.mem_blockQ_iff l).mpr (hαk ▸ hl)
+    have hlQ : (l : G) ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).mpr (hαk ▸ hl)
     have := C1.blockU_comm hL u u.2 l hlQ
     rw [Subgroup.coe_inv, mul_inv_eq_iff_eq_mul]
     exact this.symm
@@ -93,7 +94,7 @@ theorem lin2_commutator_inf_Z {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn
   obtain ⟨p, hTp, hT2⟩ := C56.lin2_exists_point hn hT hq α hαs hαk
   intro t ht htQ u hu hZ
   have htL : t ∈ L := hT.le ht
-  have hα1 : α ⟨t, htL⟩ ≠ 1 := fun h => htQ ((C56.mem_blockQ_iff ⟨t, htL⟩).2
+  have hα1 : α ⟨t, htL⟩ ≠ 1 := fun h => htQ ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff ⟨t, htL⟩).2
     (by rw [← hαk]; exact h))
   have hαp : α ⟨t, htL⟩ ∈ rootGrp p := (hT2 _).mpr ht
   obtain ⟨-, -, -, hts, -, -⟩ := hpall p
@@ -127,7 +128,7 @@ theorem lin2_B_commutator_inf_Z {L B Q : Subgroup G} (hL : IsShort2 L) {n : ℕ}
     ∀ y ∈ B, y ∉ Q → ∀ u ∈ blockU L, ⁅u, y⁆ ∈ blockZ L → ⁅u, y⁆ = 1 := by
   intro y hy hyQ u hu hZ
   have hTQ : B ⊓ L ≤ normalizer (Q : Set G) := fun g hg => hLQ hg.2
-  obtain ⟨t₀, ht₀, c, hc, rfl⟩ := C5.mem_sup_of_le_normalizer hTQ (hBTQ hy)
+  obtain ⟨t₀, ht₀, c, hc, rfl⟩ := mem_sup_of_normalizer hTQ (hBTQ hy)
   have hcU : c ∈ centralizer (blockU L : Set G) := by
     rw [hQ] at hc; exact hc.2
   have hcomm : ⁅u, t₀ * c⁆ = ⁅u, t₀⁆ := by

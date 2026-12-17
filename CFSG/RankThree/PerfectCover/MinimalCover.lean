@@ -44,8 +44,8 @@ theorem factorization_card_of_map_eq_top [Finite R] (ρ : R →* T) (hρ : Funct
   have hdR : ¬ p ∣ Nat.card (ρ.comp (⊤ : Subgroup R).subtype).ker := fun h =>
     hker (h.trans (card_ker_comp_subtype_dvd ρ ⊤))
   rw [hY', hR', Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hdY,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hdY,
     Nat.factorization_eq_zero_of_not_dvd hdR]
 
 theorem eq_one_of_mem_of_isPGroup_of_not_dvd [Finite R] {p : ℕ} [Fact p.Prime]

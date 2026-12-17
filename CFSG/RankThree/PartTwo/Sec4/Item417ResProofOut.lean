@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item4ResProof417
 import CFSG.RankThree.PartTwo.Sec4.Item417ResProofOutFacts
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -23,7 +24,7 @@ theorem isList46_of_centralizer (h46 : Item4_6) {G : Type} [Group G] [Finite G]
   have hcH : c ∈ H := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hLH : L ≤ H := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
     (Subgroup.mem_centralizer_iff.mp hcC x hx)
-  have hH : SectionFourHyp H := sectionFourHyp_subgroup hG H
+  have hH : SectionFourHyp H := Census.sectionFourHyp_subgroup hG H
   have h3H : 3 ∣ Nat.card (Subgroup.center H) := by
     have hz : (⟨c, hcH⟩ : H) ∈ Subgroup.center H := by
       rw [Subgroup.mem_center_iff]

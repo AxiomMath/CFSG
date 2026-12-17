@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.J4Q.VOrbStorage
 public import CFSG.Certificates.Kernel.J4Q.RepQT2B
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -46,19 +49,6 @@ theorem forIn_range_bind {β γ : Type} (I : Nat → β → Prop) (P : γ → Pr
     (hstep : ∀ q b, q < n → I q b → StepOK (I (q + 1)) (fun b => P (g b).run) (f q b))
     (hend : ∀ b, I n b → P (g b).run) (h0 : I 0 b) : P (forIn [:n] b f >>= g).run :=
   forIn_range_inv I (fun b => P (g b).run) f n b hstep hend h0
-
-theorem get!_push_lt {α : Type} [Inhabited α] (xs : Array α) (x : α) {i : Nat}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem get!_push_eq {α : Type} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
-theorem v2N_inj {a b : V2} (h : v2N a = v2N b) : a = b := by
-  have hb : a.beq b = true := by rw [beq_v2N, h, Nat.beq_refl]
-  exact V2.beq_iff.1 hb
 
 section Probe
 
@@ -375,7 +365,7 @@ theorem size_eq_cap (hAn : A.Nodup) (hAl : A.length = cap)
   have hS := hreach (fun x => ∃ v ∈ st.1, v2N v = x) ⟨w, hB.root ▸ get!_mem hB.pos, rfl⟩
     (by
       rintro v ⟨u, hu, huv⟩ g hg
-      rw [v2N_inj huv] at hu
+      rw [CFSG.KC.J4Q.v2N_inj huv] at hu
       obtain ⟨i, hi, rfl⟩ := exists_get! hu
       exact ⟨_, hc i hi g hg, rfl⟩)
   have hsub : A ⊆ st.1.toList.map v2N := by
@@ -389,7 +379,7 @@ theorem size_eq_cap (hAn : A.Nodup) (hAl : A.length = cap)
 
 theorem toList_nodup {pts : Array V2} {slots : ByteArray} (H : HInv bits pts slots) :
     (pts.toList.map v2N).Nodup := by
-  refine List.Nodup.map (fun a b h => v2N_inj h) ?_
+  refine List.Nodup.map (fun a b h => CFSG.KC.J4Q.v2N_inj h) ?_
   rw [List.nodup_iff_injective_get]
   intro i j hij
   have hi : i.1 < pts.size := by simp
@@ -413,7 +403,7 @@ theorem final (hAl : A.length = cap)
   have hin : ∀ v, v2N v ∈ A → v ∈ st.1 := by
     intro v hv
     obtain ⟨u, hu, huv⟩ := List.mem_map.1 (hperm.symm.subset hv)
-    rw [← v2N_inj huv]
+    rw [← CFSG.KC.J4Q.v2N_inj huv]
     exact Array.mem_toList_iff.1 hu
   have himg : ∀ v ∈ st.1, ∀ g < ts.size, frApply ts[g]! v ∈ st.1 := by
     intro v hv g hg

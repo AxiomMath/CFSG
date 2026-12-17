@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item112
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -103,7 +104,7 @@ theorem item93_of (h45 : Sec4.Item4_5) (hF1 : Hyp92InvTwo) (hK : Hyp92FixedCore)
   have hCe : C ≤ Subgroup.centralizer ({e} : Set G) :=
     Subgroup.centralizer_le (by simpa using heA')
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := fun x hx =>
-    hNL G A c L a R 1 h (Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    hNL G A c L a R 1 h (mem_normalizer_zpowers (by
       rw [Subgroup.mem_centralizer_singleton_iff.mp (hCc (hXC hx)), mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c))
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := by
@@ -148,7 +149,7 @@ theorem item93_of (h45 : Sec4.Item4_5) (hF1 : Hyp92InvTwo) (hK : Hyp92FixedCore)
             (Subgroup.inv_mem _ (Subgroup.le_normalizer z.2))
         refine ⟨⟨(z : G) * x * (z : G)⁻¹, hzxN⟩, Subgroup.mem_subgroupOf.mpr ?_, ?_⟩
         · exact (Subgroup.mem_normalizer_iff.mp hzX x).mp (Subgroup.mem_subgroupOf.mp hx)
-        · rw [← hz, ← Sec11.thetaQuotMulAut_compAction_of_mem L z.2]
+        · rw [← hz, ← AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L z.2]
           have e1 : (⟨(z : G) * x * (z : G)⁻¹, hzxN⟩ : Subgroup.normalizer (L : Set G)) =
               ⟨z, Subgroup.le_normalizer z.2⟩ * ⟨x, hxN⟩ * (⟨z, Subgroup.le_normalizer z.2⟩)⁻¹ :=
             rfl

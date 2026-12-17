@@ -30,11 +30,6 @@ theorem pairVec_sum {ι : Type*} (x : X3) (s : Finset ι) (f : ι → Fin Tag.E6
     pairVec x (∑ i ∈ s, f i) = ∑ i ∈ s, pairVec x (f i) :=
   map_sum (pairHom x) f s
 
-theorem pi_eq_sum (v : Fin Tag.E6.rank → ℤ) :
-    v = ∑ i, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  ext j
-  simp [Finset.sum_apply, Pi.single_apply]
-
 @[expose] noncomputable def smulX (w : WeylGroup Tag.E6) (x : X3) : X3 :=
   fun i => pairVec x (w⁻¹ • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))
 

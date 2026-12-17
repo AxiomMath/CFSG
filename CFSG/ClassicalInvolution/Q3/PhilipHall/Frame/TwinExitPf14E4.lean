@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentResModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,35 +18,6 @@ open CFSG.ClassicalInvolution.Balance
 section Norm
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem normalizes_oddCoreIn {H : Subgroup G} {g : G} (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H)
-    (hg' : ∀ h ∈ H, g⁻¹ * h * g ∈ H) {x : G} (hx : x ∈ oddCoreIn H) :
-    g * x * g⁻¹ ∈ oddCoreIn H := by
-  have hS : conjSub g (oddCoreIn H) ≤ oddCoreIn H := by
-    refine le_oddCoreIn_of_normalizes (S := conjSub g (oddCoreIn H)) ?_ ?_ ?_
-    · intro y hy
-      rw [mem_conjSub_iff] at hy
-      have := hg _ (oddCoreIn_le H hy)
-      have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-      rwa [e] at this
-    · intro h hh
-      rw [Subgroup.mem_normalizer_iff]
-      intro y
-      have h1 := Subgroup.mem_normalizer_iff.mp (normalizer_oddCoreIn H (hg' h hh)) (g⁻¹ * y * g)
-      rw [mem_conjSub_iff, mem_conjSub_iff]
-      have e : g⁻¹ * (h * y * h⁻¹) * g = (g⁻¹ * h * g) * (g⁻¹ * y * g) * (g⁻¹ * h * g)⁻¹ := by
-        group
-      rw [e]
-      exact h1
-    · have hc : Nat.card (conjSub g (oddCoreIn H)) = Nat.card (oddCoreIn H) := by
-        unfold conjSub
-        exact Subgroup.card_map_of_injective (fun a b h => (MulAut.conj g).injective h)
-      rw [hc]
-      exact odd_card_oddCoreIn H
-  refine hS ((mem_conjSub_iff).mpr ?_)
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rw [e]
-  exact hx
 
 end Norm
 
@@ -132,7 +105,7 @@ theorem oddCent_bot_of_surj_simple [IsSimpleGroup M] (f : X →* M) (hf : Functi
       exact (show Commute (f g) (f w) from hc).inv_left.eq
     have hOnorm : ∀ g ∈ Y₀, f g * f w = f w * f g → ∀ x ∈ oddCoreIn H,
         g * x * g⁻¹ ∈ oddCoreIn H := fun g hg hc x hx =>
-      normalizes_oddCoreIn (hG₁ g hg hc) (by
+      Q3C.conj_mem_oddCoreIn_of_normalizes (hG₁ g hg hc) (by
         have := hG₁ g⁻¹ (Y₀.inv_mem hg) (hcinv g hc)
         simpa using this) hx
     have hfO : (oddCoreIn H).map f ≤ oddCoreIn (Subgroup.centralizer ({f w} : Set M)) := by
@@ -183,7 +156,7 @@ theorem oddCoreIn_centralizer_eq_bot_of_autOddFree {Q : Type} [Group Q] [Finite 
   by_cases hZ : Subgroup.center Q = ⊥
   · set 𝒳 : Subgroup (MulAut Q) := Q3NM.innSubgroup Q with h𝒳
     have hinj : Function.Injective (MulAut.conj : Q →* MulAut Q) :=
-      fun a b h => Q3NM.conj_injective_of_center_eq_bot hZ h
+      fun a b h => conj_inj_of_center_bot hZ h
     set f : ↥𝒳 := ⟨MulAut.conj s, ⟨s, rfl⟩⟩ with hf
     have hf2 : orderOf f = 2 := by
       rw [← hs, ← orderOf_injective (MulAut.conj : Q →* MulAut Q) hinj s,

@@ -82,30 +82,15 @@ private theorem e6D4Psi0_compRank :
 private def e6D4Form (x y : Fin Tag.E6.rank → ℤ) : ℤ :=
   ∑ i, x i * ∑ j, Tag.E6.cartan i j * y j
 
-private theorem e6D4_symmetrizedCartan : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
-  rw [Tag.symmetrizedCartan, Tag.symmetrizer, one_mul]
-
 private theorem e6_iform_eq_e6Form (x y : Fin Tag.E6.rank → ℤ) :
     iform x y = e6D4Form x y := by
-  simp only [iform, e6D4Form, e6D4_symmetrizedCartan, Finset.mul_sum]
+  simp only [iform, e6D4Form, ClassicalInvolution.Q3.e6_symmetrizedCartan, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
 private theorem e6_iform_self_e6RootVec :
     ∀ m : Fin 72, iform (e6RootVec m) (e6RootVec m) = 2 := by
   decide +kernel
-
-private theorem e6D4_iform_self
-    {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) : iform γ γ = 2 := by
-  obtain ⟨m, rfl⟩ := isRoot_iff_exists_e6RootVec.1 hγ
-  exact e6_iform_self_e6RootVec m
-
-private theorem e6_corootPair_eq_iform
-    {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) (x : Fin Tag.E6.rank → ℤ) :
-    corootPair β x = iform β x := by
-  have h2 : iform β β = 2 := e6D4_iform_self hβ
-  rw [corootPair, h2]
-  omega
 
 private def e6D4Theta : Fin Tag.E6.rank → ℤ :=
   Pi.single 1 1 + Pi.single 2 1 + Pi.single 4 1 + (2 : ℤ) • Pi.single 3 1
@@ -145,9 +130,9 @@ private theorem e6W0_smul_eq
     e6D4W0 • x = e6rF e6D4Theta (e6rF e6Leaf1 (e6rF e6Leaf2 (e6rF e6Leaf4 x))) := by
   simp only [e6D4W0, e6rF, e6Leaf1, e6Leaf2, e6Leaf4, mul_smul, rootReflection_smul e6Theta_isRoot,
     rootReflection_smul (IsRoot.basis 1), rootReflection_smul (IsRoot.basis 2),
-    rootReflection_smul (IsRoot.basis 4), e6_corootPair_eq_iform e6Theta_isRoot,
-    e6_corootPair_eq_iform (IsRoot.basis 1), e6_corootPair_eq_iform (IsRoot.basis 2),
-    e6_corootPair_eq_iform (IsRoot.basis 4), e6_iform_eq_e6Form]
+    rootReflection_smul (IsRoot.basis 4), ggQ2HeartJDictAux_corootPair e6Theta_isRoot,
+    ggQ2HeartJDictAux_corootPair (IsRoot.basis 1), ggQ2HeartJDictAux_corootPair (IsRoot.basis 2),
+    ggQ2HeartJDictAux_corootPair (IsRoot.basis 4), e6_iform_eq_e6Form]
 
 private theorem e6W0_smul_e6RootVec :
     ∀ m : Fin 72, e6RootVec m 0 = 0 → e6RootVec m 5 = 0 →

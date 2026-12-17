@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmcRoot
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmrBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,44 +18,6 @@ section General
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem gmr_card_le_two_mul_inf {X N : Subgroup G}
-    (h : ∀ y ∈ X, ∀ y₀ ∈ X, y ∉ N → y₀ ∉ N → y * y₀⁻¹ ∈ N) :
-    Nat.card X ≤ 2 * Nat.card (X ⊓ N : Subgroup G) := by
-  classical
-  by_cases hX : ∃ y₀ ∈ X, y₀ ∉ N
-  · obtain ⟨y₀, hy₀X, hy₀N⟩ := hX
-    let F : X → (X ⊓ N : Subgroup G) × Bool := fun y =>
-      if hy : (y : G) ∈ N then (⟨y, mem_inf.mpr ⟨y.2, hy⟩⟩, true)
-      else (⟨y * y₀⁻¹, mem_inf.mpr ⟨mul_mem y.2 (inv_mem hy₀X), h y y.2 y₀ hy₀X hy hy₀N⟩⟩, false)
-    have hF : Function.Injective F := by
-      intro y y' hyy'
-      by_cases hy : (y : G) ∈ N <;> by_cases hy' : (y' : G) ∈ N
-      · have h1 : F y = (⟨y, mem_inf.mpr ⟨y.2, hy⟩⟩, true) := dite_eq_left hy
-        have h2 : F y' = (⟨y', mem_inf.mpr ⟨y'.2, hy'⟩⟩, true) := dite_eq_left hy'
-        rw [h1, h2] at hyy'
-        exact Subtype.ext (congrArg (fun p : (X ⊓ N : Subgroup G) × Bool => (p.1 : G)) hyy')
-      · have h1 : (F y).2 = true := by simp only [F, dite_eq_left hy]
-        have h2 : (F y').2 = false := by simp only [F, dite_eq_right hy']
-        rw [hyy', h2] at h1
-        exact absurd h1 (by decide)
-      · have h1 : (F y).2 = false := by simp only [F, dite_eq_right hy]
-        have h2 : (F y').2 = true := by simp only [F, dite_eq_left hy']
-        rw [hyy', h2] at h1
-        exact absurd h1 (by decide)
-      · have h1 : F y = (⟨y * y₀⁻¹, mem_inf.mpr ⟨mul_mem y.2 (inv_mem hy₀X),
-            h y y.2 y₀ hy₀X hy hy₀N⟩⟩, false) := dite_eq_right hy
-        have h2 : F y' = (⟨y' * y₀⁻¹, mem_inf.mpr ⟨mul_mem y'.2 (inv_mem hy₀X),
-            h y' y'.2 y₀ hy₀X hy' hy₀N⟩⟩, false) := dite_eq_right hy'
-        rw [h1, h2] at hyy'
-        have h3 := congrArg (fun p : (X ⊓ N : Subgroup G) × Bool => (p.1 : G)) hyy'
-        exact Subtype.ext (mul_right_cancel h3)
-    have h1 := Nat.card_le_card_of_injective F hF
-    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h1
-    linarith
-  · push Not at hX
-    have h1 := card_le_of_le (le_inf le_rfl hX : X ≤ X ⊓ N)
-    omega
-
 theorem gmr_card_le_card_sup_inf {X₁ T₁ : Subgroup G} {t : G} (ht2 : t * t = 1)
     (htT₁ : ∀ y ∈ T₁, y * t = t * y) (htX : t ∉ X₁) (hX : X₁ ≤ T₁ ⊔ zpowers t) :
     Nat.card X₁ ≤ Nat.card ((X₁ ⊔ zpowers t) ⊓ T₁ : Subgroup G) := by
@@ -62,14 +27,14 @@ theorem gmr_card_le_card_sup_inf {X₁ T₁ : Subgroup G} {t : G} (ht2 : t * t =
   have hmulT : ∀ y ∈ X₁, y ∉ T₁ → y * t ∈ T₁ := by
     intro y hy hyT
     obtain ⟨a, ha, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers htC (hX hy)
-    rcases mem_zpowers_involution_eq_one_or_eq hsq hz with rfl | rfl
+    rcases mem_zpowers_of_sq hsq hz with rfl | rfl
     · exact absurd (by rw [mul_one]; exact ha) hyT
     · rw [mul_assoc, ht2, mul_one]
       exact ha
   have hsupt : ∀ y ∈ X₁, y * t ∈ X₁ ⊔ zpowers t := fun y hy =>
-    mul_mem (mem_sup_left hy) (mem_sup_right (mem_zpowers t))
+    mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (mem_zpowers t))
   let F : X₁ → ((X₁ ⊔ zpowers t) ⊓ T₁ : Subgroup G) := fun y =>
-    if hy : (y : G) ∈ T₁ then ⟨y, mem_inf.mpr ⟨mem_sup_left y.2, hy⟩⟩
+    if hy : (y : G) ∈ T₁ then ⟨y, mem_inf.mpr ⟨Subgroup.mem_sup_left y.2, hy⟩⟩
     else ⟨y * t, mem_inf.mpr ⟨hsupt y y.2, hmulT y y.2 hy⟩⟩
   refine Nat.card_le_card_of_injective F fun y y' hyy' => ?_
   have hval := congrArg (Subtype.val : ((X₁ ⊔ zpowers t) ⊓ T₁ : Subgroup G) → G) hyy'
@@ -100,7 +65,7 @@ theorem gmr_sq_comm_mem_of_mem_sup {X₁ Z : Subgroup G} {t : G} (ht2 : t * t = 
   have hdec : ∀ y ∈ X₁ ⊔ zpowers t, ∃ c ∈ X₁, y = c ∨ y = c * t := by
     intro y hy
     obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers htC hy
-    rcases mem_zpowers_involution_eq_one_or_eq hsq2 hz with rfl | rfl
+    rcases mem_zpowers_of_sq hsq2 hz with rfl | rfl
     · exact ⟨c, hc, Or.inl (mul_one c)⟩
     · exact ⟨c, hc, Or.inr rfl⟩
   have hconj : ∀ c w : G, w * t = t * w → c * t * w * (c * t)⁻¹ = c * w * c⁻¹ := by
@@ -137,20 +102,13 @@ theorem gmr_sq_comm_mem_of_mem_sup {X₁ Z : Subgroup G} {t : G} (ht2 : t * t = 
       exact hcomm c hc c' hc'
     · rw [show c * t * (c' * t) * (c * t)⁻¹ * (c' * t)⁻¹ =
           (c * t * (c' * t) * (c * t)⁻¹) * (c' * t)⁻¹ by group,
-        hconj c (c' * t) (htsup _ (mul_mem (mem_sup_left hc') (mem_sup_right (mem_zpowers t)))),
+        hconj c (c' * t) (htsup _ (mul_mem (Subgroup.mem_sup_left hc') (Subgroup.mem_sup_right (mem_zpowers t)))),
         show c * (c' * t) * c⁻¹ * (c' * t)⁻¹ = c * c' * (t * c⁻¹) * t⁻¹ * c'⁻¹ by group,
         show t * c⁻¹ = c⁻¹ * t from (htX _ (inv_mem hc)).symm,
         show c * c' * (c⁻¹ * t) * t⁻¹ * c'⁻¹ = c * c' * c⁻¹ * c'⁻¹ by group]
       exact hcomm c hc c' hc'
 
 end General
-
-theorem gmr_two_mul_le_two_pow (f : ℕ) : 2 * f ≤ 2 ^ f := by
-  rcases f with _ | k
-  · simp
-  · have hk : k < 2 ^ k := Nat.lt_two_pow_self
-    rw [pow_succ]
-    omega
 
 theorem gmr_num_step3 {Q M c a : ℕ} (hQ : Q = M * M) (hQ2 : 2 ≤ Q) (ha : a ≤ M)
     (hc : c ≤ Q * Q) (h1 : Q ^ 5 * Q ≤ (c * a) ^ 2) : False := by
@@ -261,7 +219,7 @@ theorem gmr_exists_conj (g : G) : ∃ g' : G, g' * t * g'⁻¹ = g * t * g⁻¹ 
       _ = g⁻¹ * ((g * t * g⁻¹) * u) * g := by rw [hux]
       _ = t * (g⁻¹ * u * g) := by group
   have hBp : IsPGroup 2 B := (hU₁2.to_le inf_le_left).map _
-  obtain ⟨a, haC, ha⟩ := exists_conj_mem_of_isSylowOf h.isSylowOf_centralizer hBt hBp
+  obtain ⟨a, haC, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup h.isSylowOf_centralizer hBt hBp
   have hat : a * t = t * a := mem_centralizer_singleton_iff.mp haC
   refine ⟨g * a, ?_, fun u hu => ?_⟩
   · rw [show g * a * t * (g * a)⁻¹ = g * (a * t) * a⁻¹ * g⁻¹ by group, hat]
@@ -378,7 +336,7 @@ theorem gmr_false {g : G} (hxS₂ : g * t * g⁻¹ ∈ swapS₂ P U T) (hxU : g 
       intro y hy
       obtain ⟨hyT₁, hyH⟩ := mem_inf.mp hy
       exact hCz y hyT₁ (mem_centralizer_singleton_iff.mp (hHz hyH)).symm
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := szT₁ L T) (B := X ⊔ zpowers t) (hHT.trans hTN₁)
     have hsup : Nat.card (szT₁ L T ⊔ (X ⊔ zpowers t) : Subgroup G) ≤ Nat.card T :=
       card_le_of_le (sup_le (szT₁_le_left L T) hHT)
@@ -392,7 +350,7 @@ theorem gmr_false {g : G} (hxS₂ : g * t * g⁻¹ ∈ swapS₂ P U T) (hxU : g 
         _ = (2 ^ f) ^ 3 * (4 * f * 2 ^ f) := by ring
     have h5 := Nat.le_of_mul_le_mul_left h4 (pow_pos (by norm_num) 3)
     have h6 : Nat.card CU ≤ 2 ^ f * 2 ^ f := by
-      have h7 := gmr_two_mul_le_two_pow f
+      have h7 := CGT.PushingUpLit.BHS.two_mul_le_two_pow f
       have h8 : 2 * Nat.card CU ≤ 2 * (2 ^ f * 2 ^ f) :=
         calc 2 * Nat.card CU ≤ 4 * f * 2 ^ f := h5
           _ = 2 * ((2 * f) * 2 ^ f) := by ring
@@ -468,7 +426,7 @@ end U3C1OuterSwapHigh
 
 theorem u3C1GmcRootInput_holds : U3C1GmcRootInput := by
   intro G _ _ L f t T R₂ D d V U U₁ w s P hW _ _ g hg hgS _ _ m hm hcard
-  exact hW.gmr_false hg (fun h => hgS (mem_sup_left (hW.level.U₁_le h))) hm hcard
+  exact hW.gmr_false hg (fun h => hgS (Subgroup.mem_sup_left (hW.level.U₁_le h))) hm hcard
 
 theorem u3C1GmsFusionInput_holds : U3C1GmsFusionInput :=
   u3C1GmsFusionInput_of_root u3C1GmcRootInput_holds

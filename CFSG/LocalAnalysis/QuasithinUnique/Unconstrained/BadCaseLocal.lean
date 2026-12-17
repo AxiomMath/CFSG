@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.BadCaseLocalCalc
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.BadCaseLocalModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.BadCaseLocalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -74,7 +77,7 @@ theorem FinalCtx.tau_ne {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : F
       rw [this]
       exact E.mul_mem hE.heE hE.hzKE
   apply hbad
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   rcases hE.hEel y hy with hy1 | hy1 | hy1 | hy1
   · rw [hy1]
@@ -218,7 +221,7 @@ theorem FinalCtx.A_eq_closure {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (
       · rw [h]; exact heA
       · rw [h]; exact Subgroup.mul_mem _ heA hzKA
     · intro y hy
-      have hy' : N.x * y * N.x⁻¹ ∈ E := BenderBranch.mem_conjugate_iff.mp hy
+      have hy' : N.x * y * N.x⁻¹ ∈ E := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
       have hyeq : y = N.x⁻¹ * (N.x * y * N.x⁻¹) * N.x := by group
       rcases hE.hEel _ hy' with h | h | h | h
       · rw [hyeq, h]
@@ -295,10 +298,10 @@ theorem FinalCtx.sq_R {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : Fin
     exact this.symm
   intro r hr a ha
   have hr' : r ∈ N.SK ⊔ CFSG.conjugate N.SK N.x := hQ ▸ hr
-  obtain ⟨d, hd, d', hd', hdd⟩ := exists_mul_of_mem_sup_of_commute C.comm_SK_SKx hr'
+  obtain ⟨d, hd, d', hd', hdd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm C.comm_SK_SKx hr'
   have hrdd : r = d * d' := by exact hdd
   have hcomm : d * d' = d' * d := C.comm_SK_SKx d hd d' hd'
-  have hd'0 : N.x * d' * N.x⁻¹ ∈ N.SK := BenderBranch.mem_conjugate_iff.mp hd'
+  have hd'0 : N.x * d' * N.x⁻¹ ∈ N.SK := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hd'
   have hsq1 : d * d = 1 ∨ d * d = zK := C.sq_SK hd
   have hsq2 : d' * d' = 1 ∨ d' * d' = t := by
     have hd'eq : d' * d' = N.x⁻¹ * ((N.x * d' * N.x⁻¹) * (N.x * d' * N.x⁻¹)) * N.x := by group
@@ -419,7 +422,7 @@ theorem Lv2527.badCase_false {G : Type} [Group G] [Finite G] {T M : Subgroup G}
   have hS2 : IsPGroup 2 ↥N.S := N.tuple.sylow.isPGroup
   have hAS : E ⊔ CFSG.conjugate E N.x ≤ N.S := by
     refine sup_le (fun y hy => N.SK_le_S (hE.hEK hy)) (fun g hg => ?_)
-    have h1 : N.x * g * N.x⁻¹ ∈ E := BenderBranch.mem_conjugate_iff.mp hg
+    have h1 : N.x * g * N.x⁻¹ ∈ E := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hg
     have h2 := N.x_conj_S' (N.SK_le_S (hE.hEK h1))
     simpa [mul_assoc] using h2
   have hA2 : IsPGroup 2 ↥(E ⊔ CFSG.conjugate E N.x) := hS2.to_le hAS

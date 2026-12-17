@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Second
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem inv_mul_mul_mem_of_mem_T {p q : G} (hp : p ∈ T) (hq : q ∈ T) :
   have : IsCyclic (T ⧸ (T ⊓ L ⊔ zpowers t).subgroupOf T) := hcyc
   have hle : (T ⊓ L).subgroupOf T ≤
       ((T ⊓ L ⊔ zpowers t).subgroupOf T).comap (MonoidHom.id T) := fun x hx =>
-    mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
   set φ := QuotientGroup.map ((T ⊓ L).subgroupOf T) ((T ⊓ L ⊔ zpowers t).subgroupOf T)
     (MonoidHom.id T) hle
   have hcent : ∀ v r : T, (v : G) ∈ T ⊓ L ⊔ zpowers t →
@@ -95,8 +96,8 @@ theorem inv_mul_mul_mem_of_mem_T {p q : G} (hp : p ∈ T) (hq : q ∈ T) :
 
 theorem inv_mul_mul_mem_of_mem_sup {a b : G} (ha : a ∈ U₁ ⊔ T) (hb : b ∈ U₁ ⊔ T) :
     (a * b)⁻¹ * (b * a) ∈ U₁ := by
-  obtain ⟨e₁, he₁, p₁, hp₁, rfl⟩ := Endings.exists_mul_eq_of_mem_sup h.T_le_normalizer ha
-  obtain ⟨e₂, he₂, p₂, hp₂, rfl⟩ := Endings.exists_mul_eq_of_mem_sup h.T_le_normalizer hb
+  obtain ⟨e₁, he₁, p₁, hp₁, rfl⟩ := linodd_mem_sup_decomp h.T_le_normalizer ha
+  obtain ⟨e₂, he₂, p₂, hp₂, rfl⟩ := linodd_mem_sup_decomp h.T_le_normalizer hb
   have hpe₂ : p₁ * e₂ * p₁⁻¹ ∈ U₁ := (mem_normalizer_iff.mp (h.T_le_normalizer hp₁) e₂).mp he₂
   have hpe₁ : p₂ * e₁ * p₂⁻¹ ∈ U₁ := (mem_normalizer_iff.mp (h.T_le_normalizer hp₂) e₁).mp he₁
   have hcU : (e₁ * (p₁ * e₂ * p₁⁻¹))⁻¹ * (e₂ * (p₂ * e₁ * p₂⁻¹)) ∈ U₁ :=
@@ -125,12 +126,12 @@ theorem mem_sup_zpowers_or_mul_mem {τ : G} (hτ : τ ∈ T) (hττ : τ * τ = 
     refine mem_inf.mpr ⟨?_, mul_mem hp hp⟩
     rw [show p * p = (e * (p * e * p⁻¹))⁻¹ * (e * p * (e * p)) by group]
     exact mul_mem (inv_mem (mul_mem he hpe)) haa
-  have hpτ := h.mul_mem_of_sq_mem hp hτ hpV hτV (mem_sup_left hp2)
+  have hpτ := h.mul_mem_of_sq_mem hp hτ hpV hτV (Subgroup.mem_sup_left hp2)
     (by rw [hττ]; exact one_mem _)
   have hVW : T ⊓ L ⊔ zpowers t ≤ U₁ ⊔ zpowers t :=
     sup_le (h.U_le.trans le_sup_left) le_sup_right
   rw [mul_assoc]
-  exact mul_mem (mem_sup_left he) (hVW hpτ)
+  exact mul_mem (Subgroup.mem_sup_left he) (hVW hpτ)
 
 theorem exists_conj_eq_mul_of_mul_self {e : G} (he : e ∈ U₁) (hte : t * e * (t * e) = 1) :
     ∃ g : G, g⁻¹ * t * g = t * e := by

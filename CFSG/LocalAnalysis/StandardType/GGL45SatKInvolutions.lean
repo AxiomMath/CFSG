@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TorusHDefs
 public import CFSG.LocalAnalysis.StandardType.GGL45E67RankLift
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -38,17 +39,8 @@ private lemma ggL45SatK_map_commutator_eq {K : Type} [Group K] {α : MulAut K} {
   have hmap : α ⁅x, y⁆ = ⁅α x, α y⁆ := by
     simp only [commutatorElement_def, map_mul, map_inv]
   rw [hmap, hx', hy']
-  rw [CFSG.RankThree.Classical2.commutatorElement_mul_central_left hz,
-    CFSG.RankThree.Classical2.commutatorElement_mul_central_right hw]
-
-private lemma ggL45SatK_ggInducedAut_conj {K R : Type} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (k : K) :
-    ggInducedAut θ (MulAut.conj k) = MulAut.conj (θ (k : K ⧸ Subgroup.center K)) := by
-  ext r
-  obtain ⟨y, rfl⟩ := θ.surjective r
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  simp only [ggInducedAut_apply, MulAut.conj_apply, QuotientGroup.mk_mul,
-    QuotientGroup.mk_inv, map_mul, map_inv]
+  rw [TwoLocalAt.commutatorElement_mul_center_left hz,
+    TwoLocalAt.commutatorElement_mul_center_right hw]
 
 private lemma ggL45SatK_mul_eq_one_of_conj {G : Type} [Group G] {a b : G}
     (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hu3 : (a * b) ^ 3 = 1)

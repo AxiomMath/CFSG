@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZCase
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Off
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZKey
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -22,8 +24,8 @@ include h
 theorem isTwoReducedIn_of_le {Y : Subgroup G} (hLY : L ≤ Y) (hWY : W ≤ Y)
     (hYN : Y ≤ normalizer (W : Set G)) : IsTwoReducedIn Y W := by
   have hM8 : Nat.card (IntMod W h.hWe) = 8 := h.hW8
-  obtain ⟨φ⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one
-    (fun m : IntMod W h.hWe => IntMod.sq_eq_one m) (d := 3) (by rw [hM8]; norm_num)
+  obtain ⟨φ⟩ := nonempty_mulEquiv_vec
+    (fun m : IntMod W h.hWe => IntMod.sq_eq_one m) (n := 3) (by rw [hM8]; norm_num)
   have hnp : ¬ IsPGroup 2 (MulAut (IntMod W h.hWe)) := by
     intro hp
     obtain ⟨k, hk⟩ := hp.exists_card_eq
@@ -48,7 +50,7 @@ theorem hWL' : W ≤ L := by
 
 theorem hWO : W ≤ pCoreOf 2 L :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 h.hWL' (h.hLX.trans h.hXN)
-    (B2F.isPGroup_of_isElemAbelian h.hWe)
+    (G92.isPGroup_two_of_elem h.hWe)
 
 theorem pCoreOf_le_sup {S : Subgroup G} (hSX : S ≤ X) : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ S) := by
   have hSnOL : S ≤ normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
@@ -73,10 +75,6 @@ theorem pCoreOf_sup_le_centralizer {S : Subgroup G} (hSX : S ≤ X) :
 
 end L32Ctx
 
-theorem omegaOneCenterOf_le_gc (S' : Subgroup G) :
-    omegaOneCenterOf S' ≤ centerOf S' :=
-  (Subgroup.closure_le (centerOf S')).2 fun _ hx => hx.1
-
 theorem l32_zcentral [Finite G] {X T L P W : Subgroup G} {u : G} (h : L32Ctx X T L P W u)
     {S S' : Subgroup G} (hSP : S ≤ P) (hCT : CharTwo (L ⊔ S))
     (hset : ((L ⊔ S : Subgroup G) : Set G) = (L : Set G) * (S : Set G))
@@ -93,7 +91,7 @@ theorem l32_zcentral [Finite G] {X T L P W : Subgroup G} {u : G} (h : L32Ctx X T
     hCT ⟨hS'G.1 hzS.1, Subgroup.mem_centralizer_iff.2 hzC⟩
   have D : ZFacts L (pCoreOf 2 (L ⊔ S)) W u z :=
     ⟨le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ S)),
-      isPerfect_of_commutator_eq_gc (perfect_of_mem_cComp h.hL), hzN, hzC,
+      isPerfect_of_comm_eq_self (perfect_of_mem_cComp h.hL), hzN, hzC,
       h.hWO.trans (h.pCoreOf_le_sup hSX), fun n hn w hw =>
         (Subgroup.mem_centralizer_iff.1 (h.pCoreOf_sup_le_centralizer hSX hn) w hw).symm,
       h.hWL, h.huW⟩

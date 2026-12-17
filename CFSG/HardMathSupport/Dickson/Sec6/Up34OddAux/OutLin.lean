@@ -96,14 +96,8 @@ theorem noL34Layer_of_fixed_solvable_lin {P : Type} [Group P] [Finite P] (ψ : M
   have : Group.IsSolvable ↥A :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAD)
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf
-  have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).mpr (glaPComponent_ne_bot hA)
+  have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).mpr (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
   exact Group.IsPerfect.not_isSolvable ↥A inferInstance
-
-theorem isSimpleGroup_of_quasisimple_of_center_bot_lin {X : Type} [Group X]
-    (hq : CFSG.Open.IsQuasisimple X) (hz : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2
-  exact ((QuotientGroup.quotientMulEquivOfEq hz).trans
-    (QuotientGroup.quotientBot (G := X))).symm.isSimpleGroup
 
 theorem noL34OuterAt_pslTwo (hO : LieOrderFormulasInput) : NoL34OuterAt FamPslTwo := by
   intro P _ _ t n p f hadm ht hF hp5 hm ψ hψ3 hψ
@@ -140,7 +134,7 @@ theorem noL34OuterAt_pslTwo (hO : LieOrderFormulasInput) : NoL34OuterAt FamPslTw
     obtain ⟨hq, hz⟩ := Solomon.Coordinator.l2fld_isQuasisimple_psl2 (F := F₀) (by omega)
     have : IsSimpleGroup (StatedProj (StatedSL 2 F₀)) :=
       isSimpleGroup_of_quasisimple_of_center_bot_lin hq hz
-    exact noL34Layer_of_fixed_equiv _ ψ0 inferInstance (exists_noncomm_of_center_bot hz)
+    exact noL34Layer_of_fixed_equiv _ ψ0 inferInstance (exists_ne_comm_of_center_eq_bot hz)
       (not_isLThreeFour_of_lieModel_odd hO hp2 hmodel)
 
 end PslTwo

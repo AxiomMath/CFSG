@@ -93,7 +93,7 @@ theorem rank4_of_u6 {S Q : Type} [Group S] [Finite S] [Group.IsPerfect S] [Group
     have h2 : (T₁ K).subtype a = 1 := torusY_injective hK (by rw [h1, map_one])
     exact Subtype.ext h2
   have hE : CFSG.Open.IsElemAbelian 3 g.range :=
-    isElemAbelian_range_of_cube g (fun a => pow_three_T₁ hK a)
+    KDRank3SmallL3.isElemAbelian_three_range g (fun a => pow_three_T₁ hK a)
   have hcard : Nat.card g.range = 3 ^ 4 := by
     rw [card_range_of_injective' g hginj, card_T₁ hK]
   obtain ⟨W, hW, hWc⟩ := exists_elemAbelian_lift p hp hker hE

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.F106.OddRadTools
 public import CFSG.RankThree.PartOne.K133H.SylowTorus
 public import CFSG.RankThree.PartOne.K128.G2Syl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 
 public section
 
@@ -25,7 +27,7 @@ theorem factorization_card_adjointGroup_G2 {K : Type} [Field K] [Finite K] {p : 
     rw [show Nat.card K - (Nat.card K - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
   have hdQ : p ∣ Nat.card K ^ 2 - 1 := by
-    rw [sq_sub_one_eq _ (by omega)]
+    rw [sq_sub_one _ (by omega)]
     exact hpq.mul_right _
   have hnQ1 : ¬ p ∣ Nat.card K + 1 := by
     intro h
@@ -34,10 +36,10 @@ theorem factorization_card_adjointGroup_G2 {K : Type} [Field K] [Finite K] {p : 
     have := Nat.le_of_dvd (by norm_num) h1
     omega
   have hvp : (Nat.card K ^ 2 - 1).factorization p = (Nat.card K - 1).factorization p := by
-    rw [sq_sub_one_eq _ (by omega), Nat.factorization_mul (by omega) (by omega),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnQ1, add_zero]
+    rw [sq_sub_one _ (by omega), Nat.factorization_mul (by omega) (by omega),
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hnQ1, add_zero]
   rw [card_adjointGroup_G2, card_torusGroup_G2, factorization_ordG2 hp hp5 hQ hpK hdQ, hvp,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 theorem oddRad_G2_split {K : Type} [Field K] [Finite K] [CharP K 2] (hq : 5 ∣ Nat.card K - 1)
     (x : adjointGroup .G2 K) (hx : orderOf x = 5) :
@@ -55,7 +57,7 @@ theorem oddRad_G2_split {K : Type} [Field K] [Finite K] [CharP K 2] (hq : 5 ∣ 
     exact congrArg Subtype.val this
   obtain ⟨γ, hγC, hγ⟩ := K133H.exists_conj_le_of_sylow (p := 5) (Y := adjointGroup .G2 K)
     (H := torusGroup .G2 K) (A := Subgroup.zpowers ((x : adjointGroup .G2 K) : ModGL .G2 K))
-    torusGroup_le_adjointGroup' (Subgroup.zpowers_le.2 x.2)
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (Subgroup.zpowers_le.2 x.2)
     (fun y hy => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxM, one_zpow])

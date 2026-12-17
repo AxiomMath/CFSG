@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65SylowCenter
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65Inversion
 import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +19,6 @@ private theorem map_injective_of_injective {G N : Type*} [Group G] [Group N]
     exact (Subgroup.mem_map_iff_mem hf).mp (h ▸ Subgroup.mem_map_of_mem f hx)
   · intro x hx
     exact (Subgroup.mem_map_iff_mem hf).mp (h.symm ▸ Subgroup.mem_map_of_mem f hx)
-
-private theorem conj_comp {G : Type*} [Group G] (a b : G) :
-    (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 private theorem pl_all_check :
     Pl.all (fun g => decide (g = 1) || decide (∀ i : Fin 28, g i = i → i = 0)) = true := by
@@ -94,7 +89,7 @@ theorem sylowCenterWeaklyClosed_of_exists_sylow {Y : Type} [Group Y] [Finite Y]
       (CFSG.conjugate Z g).map (MulAut.conj x).toMonoidHom := by
     have hZ0 : Z0 = Z.map (MulAut.conj x).toMonoidHom := rfl
     rw [hZ0, CFSG.conjugate, CFSG.conjugate, Subgroup.map_map, Subgroup.map_map,
-      conj_comp, conj_comp, harg]
+      rckConj_conj_mul, rckConj_conj_mul, harg]
   have hg' : CFSG.conjugate Z0 g' ≤ (Q₀ : Subgroup Y) := by
     rw [hstep]
     have h2 : (CFSG.conjugate Z g).map (MulAut.conj x).toMonoidHom ≤
@@ -104,9 +99,9 @@ theorem sylowCenterWeaklyClosed_of_exists_sylow {Y : Type} [Group Y] [Finite Y]
   have hkey : CFSG.conjugate (CFSG.conjugate Z x⁻¹) g' = CFSG.conjugate Z x⁻¹ := by
     rw [← hZ0conj]
     exact hres
-  rw [CFSG.conjugate_conjugate] at hkey
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hkey
   have hfinal := congrArg (fun H : Subgroup Y => CFSG.conjugate H x) hkey
-  rw [CFSG.conjugate_conjugate, CFSG.conjugate_conjugate] at hfinal
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hfinal
   have harg2 : (x⁻¹ * g') * x = g := by
     simp only [g']
     group
@@ -142,7 +137,7 @@ theorem sylowCenterWeaklyClosed_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] [
     have hZ'map : Z' = Z.map e.toMonoidHom := rfl
     rw [hZ'map, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hZcard]
   have hconj'_eq : CFSG.conjugate Z' g' = (CFSG.conjugate Z g).map e.toMonoidHom := by
-    simpa [Z', g'] using (CFSG.map_conjugate e.toMonoidHom Z g).symm
+    simpa [Z', g'] using (Quasithin.H13.NQRigid.map_conjugate_hom e.toMonoidHom Z g).symm
   have hconj' : CFSG.conjugate Z' g' ≤ (Q' : Subgroup Y') := by
     rw [hconj'_eq, hQ']
     exact Subgroup.map_mono hconj
@@ -235,14 +230,14 @@ theorem sylowCenterWeaklyClosed_of_lieModel_psu3
       simpa using h2
     exact pl_fixed_eq_zero U33Inversion.u33z hu33z_Pl U33Inversion.u33_z_ne_one (γ 0) hfix
   have hgB : (g : Equiv.Perm (Fin 28)) ∈ Bsub := by
-    rw [mem_Bsub]
+    rw [CertificateChecks.KernelMisc.U33B.mem_B]
     exact ⟨g.2, hg0⟩
   have hPl_of_Psub : ∀ {p : Equiv.Perm (Fin 28)}, p ∈ Psub → p ∈ Pl :=
     fun hp => mem_Pl.mpr (mem_Psub.mp hp)
   have hPsub_of_Pl : ∀ {p : Equiv.Perm (Fin 28)}, p ∈ Pl → p ∈ Psub :=
     fun hp => mem_Psub.mpr (mem_Pl.mp hp)
   have hBl_of_Bsub : ∀ {x : Equiv.Perm (Fin 28)}, x ∈ Bsub → x ∈ Bl :=
-    fun hx => mem_Bl.mpr (mem_Bsub.mp hx)
+    fun hx => mem_Bl.mpr (CertificateChecks.KernelMisc.U33B.mem_B.mp hx)
   have hnorm : ∀ p ∈ Psub, γ * p * γ⁻¹ ∈ Psub := fun p hp =>
     hPsub_of_Pl (Bl_norm γ (hBl_of_Bsub hgB) p (hPl_of_Psub hp))
   have hw_cent : w ∈ Subgroup.centralizer (Psub : Set (Equiv.Perm (Fin 28))) := by

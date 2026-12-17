@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicBlocks
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +30,7 @@ theorem LayerGood.of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (h
       ((commutator G).equivMapOfInjective e.toMonoidHom e.injective).trans
         (MulEquiv.subgroupCongr hmap)
     refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e'.symm hq, fun hL => hno ?_⟩
-    exact IsLThreeFour.of_mulEquiv (QuotientGroup.congr _ _ e' (Subgroup.map_center_eq e')) hL
+    exact Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (QuotientGroup.congr _ _ e' (Subgroup.map_center_eq e')) hL
   · right
     have := hs
     exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -40,27 +41,13 @@ theorem layerGood_of_commutator_eq {H : Type} [Group H] (N : Subgroup H) (hN : c
   subst hN
   exact Or.inl ⟨hq, hno⟩
 
-theorem commutator_eq_ker_of_perfect {G A : Type*} [Group G] [CommGroup A] (D : G →* A)
-    (hperf : Group.IsPerfect ↥D.ker) : commutator G = D.ker := by
-  have hle : commutator G ≤ D.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
-  have hge : D.ker ≤ commutator G := by
-    have h1 := Subgroup.isPerfect_iff.mp hperf
-    calc D.ker = ⁅D.ker, D.ker⁆ := h1.symm
-      _ ≤ ⁅(⊤ : Subgroup G), ⊤⁆ := Subgroup.commutator_mono le_top le_top
-      _ = commutator G := (_root_.commutator_def G).symm
-  exact le_antisymm hle hge
-
 theorem layerGood_of_isQuasisimple {H : Type} [Group H] (hq : CFSG.IsQuasisimple H)
     (hno : ¬ IsLThreeFour (H ⧸ Subgroup.center H)) : LayerGood H := by
   have hcomm : commutator H = ⊤ := Group.isPerfect_def.mp hq.1
   let e : ↥(⊤ : Subgroup H) ≃* H := Subgroup.topEquiv
   refine layerGood_of_commutator_eq _ hcomm
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq) fun hL => hno ?_
-  exact IsLThreeFour.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hL
+  exact Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hL
 
 theorem lieModel_psl_of_equiv {G : Type} [Group G] {E : Type} [Field E] {n ℓ g : ℕ}
     (hℓ : ℓ.Prime) (hg : 1 ≤ g) (hE : Nat.card E = ℓ ^ g) (hn : 2 ≤ n) (hq : 4 ≤ ℓ ^ g)
@@ -114,7 +101,7 @@ theorem layerGood_matrixGL (hO : LieOrderFormulasInput) {ℓ g : ℕ} (hℓ : �
   have hq : 4 ≤ ℓ ^ g := le_trans (by omega) (Nat.le_self_pow (by omega : g ≠ 0) ℓ)
   by_cases hm : 2 ≤ m
   · have h4 : ∃ s : Finset E, s.card = 4 :=
-      CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card (by rw [hE]; exact hq)
+      exists_finset_card_four_of_le (by rw [hE]; exact hq)
     have hSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin m) E) :=
       CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hm (Or.inr h4)
     let eK : Matrix.SpecialLinearGroup (Fin m) E ≃* ↥(Matrix.GeneralLinearGroup.det :

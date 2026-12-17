@@ -12,6 +12,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.TreeLLBase
 import CFSG.Quasithin.Recognition.St84.Gen.L2SectionHall
 import CFSG.Quasithin.Recognition.St84.Gen.D4qAmalIndecRight
 public import CFSG.Quasithin.Background.SpecialPowCenter
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -21,27 +22,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped MatrixGroups commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
-
-private theorem d4q_commutator_eq_centerOf {L1 L2 S : Subgroup H} {f : ℕ}
-    (hd : D4qLocalData L1 L2 S f) :
-    ⁅pCoreOf 2 L1, pCoreOf 2 L1⁆ = centerOf (pCoreOf 2 L1) ∧
-      Nat.card (centerOf (pCoreOf 2 L1)) = 2 ^ f := by
-  have h2 : 2 ≤ 2 ^ f :=
-    Nat.succ_le_iff.mpr (Nat.one_lt_two_pow (by have := hd.one_le; omega))
-  exact CFSG.Quasithin.H13.commutator_eq_centerOf_of_isSpecialPow (p := 2) (q := 2 ^ f)
-    (w := 4) (by norm_num) h2 hd.special_left
-
-omit [Finite H] in
-private theorem d4q_card_centerOf_right {L1 L2 S : Subgroup H} {f : ℕ}
-    (hd : D4qLocalData L1 L2 S f) :
-    Nat.card (centerOf (pCoreOf 2 L2)) = 2 ^ (2 * f) := by
-  obtain ⟨F, hFld, hFintype, hFcard, α, hα, hker, hnat⟩ := hd.nat_right
-  let := hFld
-  let := hFintype
-  have h := card_centerOf_of_isNatSecOf_bot hnat
-  rw [h, Nat.card_eq_fintype_card, hFcard, ← pow_mul]
-  congr 1
-  ring
 
 omit [Finite H] in
 private theorem d4q_commutator_pCoreOf_le_self (E : Subgroup H) :
@@ -176,7 +156,7 @@ private theorem d4q_commutator_ne_center {L1 L2 S : Subgroup H} {m n f : ℕ}
   have hkodd : Odd (orderOf (k : H)) := by
     have hodd : Odd (Nat.card ↥(Hh ⊓ L)) := by
       rw [hcardHL]
-      exact odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     have hdvd : orderOf (k : H) ∣ Nat.card ↥(Hh ⊓ L) :=
       Subgroup.orderOf_dvd_natCard (Hh ⊓ L) k.2
     exact Odd.of_dvd_nat hodd hdvd
@@ -221,7 +201,7 @@ theorem f112ll_d4q_indec_left {L1 L2 S : Subgroup H} {m n f : ℕ} (hF : F112Hyp
     have h := CFSG.LieType.BorelTits.pCoreOf_le 2 L
     rwa [hQeq] at h
   have hZeq : ⁅Q, Q⁆ = Z := by
-    have h := (d4q_commutator_eq_centerOf hd).1
+    have h := (specialPow_commutator_eq_centerOf hd).1
     rwa [hQeq] at h
   have hN_le_Q : N ≤ Q := d4q_commutator_pCoreOf_le_self E
   have hZ_le_N : centerOf (pCoreOf 2 L) ≤ N := by
@@ -276,10 +256,10 @@ private theorem d4q_gen_left_transfer {L1 L2 S : Subgroup H} {f : ℕ}
       have h1 := hZβ.trans (le_of_eq h)
       rwa [pCoreOf_oTwoPrime (f112saP1' L1 L2 S)] at h1
     have hcardZα : Nat.card (centerOf (pCoreOf 2 (f112saP1' L1 L2 S))) = 2 ^ f := by
-      have h1 := (d4q_commutator_eq_centerOf hd).2
+      have h1 := (specialPow_commutator_eq_centerOf hd).2
       rwa [pCoreOf_oTwoPrime (f112saP1' L1 L2 S)] at h1
     have hcardZβ : Nat.card (centerOf (pCoreOf 2 (f112saP2' L1 L2 S))) = 2 ^ (2 * f) := by
-      have h1 := d4q_card_centerOf_right hd
+      have h1 := d4qIR_card_centerOf_right hd
       rwa [pCoreOf_oTwoPrime (f112saP2' L1 L2 S)] at h1
     have hle : 2 ^ (2 * f) ≤ 2 ^ f := by
       rw [← hcardZβ, ← hcardZα]
@@ -313,7 +293,7 @@ private theorem d4q_torus_left_transfer {L1 L2 S : Subgroup H} {m n f : ℕ}
   refine ⟨Hh ⊓ trivOTwoQuot (oTwoPrime (f112saP1' L1 L2 S)), ?_, ?_, ?_, ?_⟩
   · exact inf_le_left.trans hHB
   · rw [hcardHtriv]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   · intro j hj l hl
     have h := (mem_trivOTwoQuot.mp (Subgroup.mem_inf.mp hj).2).2 l hl
     rwa [pCoreOf_oTwoPrime (f112saP1' L1 L2 S)] at h
@@ -353,7 +333,7 @@ theorem D4qEdgeData.transferLeftData {L1 L2 S : Subgroup H} {m n f : ℕ}
           (f112ll_hyp111_edge hF hm hn h1 h2) hloc h1' hk hkodd hktriv }
   · have h := hloc.centerOf_pCoreOf_right_le_left (f112ll_hyp111_edge hF hm hn h1 h2) h1'
     rwa [pCoreOf_oTwoPrime (f112saP1' L1 L2 S), pCoreOf_oTwoPrime (f112saP2' L1 L2 S)] at h
-  · have h := (d4q_commutator_eq_centerOf hloc).1
+  · have h := (specialPow_commutator_eq_centerOf hloc).1
     rw [pCoreOf_oTwoPrime (f112saP1' L1 L2 S)] at h
     exact le_of_eq h
   · have h := hloc.center_left

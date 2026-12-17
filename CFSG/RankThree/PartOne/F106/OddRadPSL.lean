@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCopr
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldFixedPoints
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -82,8 +87,8 @@ theorem commutator_Ct_le_Ut (A : GL (Fin n) K) : ⁅Ct A, Ct A⁆ ≤ Ut A := by
     exact ⟨_, scalars_le_center n K h1, by group⟩
   obtain ⟨z, hz, hzs⟩ := key s hs
   obtain ⟨w, hw, hwt⟩ := key t ht
-  rw [map_commutatorElement, hzs, hwt, commutatorElement_mul_central_left _ _ _ hz,
-    commutatorElement_mul_central_right _ _ _ hw]
+  rw [map_commutatorElement, hzs, hwt, ggComm_mul_central_left _ _ _ hz,
+    commutatorElement_mul_of_mem_center _ _ _ hw]
 
 open scoped _root_.Classical in
 theorem oddRadConcl_conjAut {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2] (hn : 3 ≤ n)
@@ -92,7 +97,7 @@ theorem oddRadConcl_conjAut {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
   have h5 : linConjAut n K (A ^ 5) = 1 := by
     rw [map_pow, ← hA]; exact pow_orderOf_eq_one _
   obtain ⟨c, hc⟩ :=
-    (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn (A ^ 5)).mp h5
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn (A ^ 5)).mp h5
   have hpK : ((5 : ℕ) : K) ≠ 0 := by
     intro h
     have := (CharP.cast_eq_zero_iff K 2 5).mp h
@@ -146,7 +151,7 @@ theorem oddRadConcl_conjAut {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
   have h3 := card_solvableRadical_perfectResidual_eq e3
   have hVU : V ≤ U := inf_le_right
   have hUV : ⁅U, U⁆ ≤ V := by
-    refine le_inf ?_ (CFSG.RankThree.PartOne.KCUnitary.commutator_self_le U)
+    refine le_inf ?_ (Subgroup.commutator_le_self U)
     rw [Subgroup.commutator_le]
     intro u _ v _
     rw [SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker, map_commutatorElement,
@@ -194,8 +199,8 @@ theorem commutator_fixed_fieldAut_le {n : ℕ} {K : Type} [Field K] (σ : K ≃+
   obtain ⟨z, hz, hzg⟩ := key g hx
   obtain ⟨w, hw, hwh⟩ := key h hy
   have hfix : SpecialLinearGroup.map σ.toRingHom ⁅g, h⁆ = ⁅g, h⁆ := by
-    rw [map_commutatorElement, hzg, hwh, commutatorElement_mul_central_left _ _ _ hz,
-      commutatorElement_mul_central_right _ _ _ hw]
+    rw [map_commutatorElement, hzg, hwh, ggComm_mul_central_left _ _ _ hz,
+      commutatorElement_mul_of_mem_center _ _ _ hw]
   refine mem_range_linearSubfieldInclusion.mpr ⟨⁅g, h⁆, fun i j => ?_, ?_⟩
   · have h1 := congrArg
       (fun m : SpecialLinearGroup (Fin n) K => (m : Matrix (Fin n) (Fin n) K) i j) hfix
@@ -225,17 +230,12 @@ theorem oddRadConcl_fieldAut {n : ℕ} {K : Type} [Field K] [Finite K] (hn : 3 �
   have h2 := card_solvableRadical_perfectResidual_eq (MonoidHom.ofInjective hinj).symm
   show Odd (Nat.card ↥(solvableRadical ↥(perfectResidual ↥C)))
   rw [h1, h2, radical_perfectResidual_eq_bot_of_isSimpleGroup
-    (isPerfect_of_isSimpleGroup_nonabelian hnab), Subgroup.card_bot]
+    (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab), Subgroup.card_bot]
   exact odd_one
 
 end Field
 
 section Assembly
-
-theorem charP_two_of_natCard_eq_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
 
 open scoped _root_.Classical in
 theorem oddRadConcl_projectiveSL {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -275,7 +275,7 @@ theorem oddRadAt_pslGeThree : OddRadAt PslGeThree := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel
       hmodel
-  have hchar : CharP K 2 := charP_two_of_natCard_eq_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact oddRadConcl_of_mulEquiv e (fun β' hβ' => oddRadConcl_projectiveSL hn3 β' hβ') β hβ
 
 end Assembly

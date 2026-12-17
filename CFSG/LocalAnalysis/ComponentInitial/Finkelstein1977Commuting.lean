@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -9,35 +13,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 open CFSG.Assembly CFSG.Assembly.ComponentType
 
 variable {G : Type*} [Group G]
-
-theorem mem_conj_iff {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem conj_mem_conj {H : Subgroup G} {g x : G} (hx : x ∈ H) :
-    g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by
-  rw [mem_conj_iff]
-  simpa [mul_assoc] using hx
-
-theorem map_conj_mul (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [mem_conj_iff]
-  have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg)) x
-  rw [inv_inv] at h
-  exact h.symm
-
-theorem card_map_conj (H : Subgroup G) (g : G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem mem_normalizer_of_even_orderOf_mem [Finite G] {L : Subgroup G}
     (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L) {a b x : G} (hx : Even (orderOf x))
@@ -48,9 +23,9 @@ theorem mem_normalizer_of_even_orderOf_mem [Finite G] {L : Subgroup G}
   set C := Subgroup.centralizer (L : Set G)
   by_contra hnot
   have hy : a⁻¹ * x * a ∈ C ⊓ C.map (MulAut.conj (a⁻¹ * b)).toMonoidHom := by
-    refine Subgroup.mem_inf.mpr ⟨mem_conj_iff.mp hxa, ?_⟩
-    rw [mem_conj_iff]
-    have := mem_conj_iff.mp hxb
+    refine Subgroup.mem_inf.mpr ⟨mem_map_conj_iff'.mp hxa, ?_⟩
+    rw [mem_map_conj_iff']
+    have := mem_map_conj_iff'.mp hxb
     simpa [mul_assoc] using this
   have hord : orderOf (a⁻¹ * x * a) = orderOf x := by
     have h := MulEquiv.orderOf_eq (MulAut.conj a⁻¹) x
@@ -66,7 +41,7 @@ theorem conj_eq_of_even_orderOf_mem [Finite G] {L : Subgroup G}
     (Subgroup.centralizer (L : Set G)).map (MulAut.conj b).toMonoidHom =
       (Subgroup.centralizer (L : Set G)).map (MulAut.conj a).toMonoidHom := by
   have h := mem_normalizer_of_even_orderOf_mem hL hx hxa hxb
-  rw [show b = a * (a⁻¹ * b) by group, map_conj_mul, map_conj_eq_of_mem_normalizer h]
+  rw [show b = a * (a⁻¹ * b) by group, map_conj_mul_eq, map_conj_eq_of_mem_normalizer' h]
 
 theorem mem_normalizer_conj_of_commute [Finite G] {L : Subgroup G}
     (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L) {g x v : G} (hx : Even (orderOf x))
@@ -76,19 +51,19 @@ theorem mem_normalizer_conj_of_commute [Finite G] {L : Subgroup G}
       ((Subgroup.centralizer (L : Set G)).map (MulAut.conj g).toMonoidHom : Set G) := by
   set C := Subgroup.centralizer (L : Set G)
   have hxv : x ∈ C.map (MulAut.conj (v * g)).toMonoidHom := by
-    rw [map_conj_mul]
-    have h := conj_mem_conj (g := v) hxg
+    rw [map_conj_mul_eq]
+    have h := conj_mem_map (g := v) hxg
     rwa [hvx, mul_inv_cancel_right] at h
   have heq := conj_eq_of_even_orderOf_mem hL hx hxg hxv
-  rw [map_conj_mul] at heq
+  rw [map_conj_mul_eq] at heq
   rw [Subgroup.mem_normalizer_iff]
   intro y
   constructor
   · intro hy
     rw [← heq]
-    exact conj_mem_conj hy
+    exact conj_mem_map hy
   · intro hy
-    rw [← heq, mem_conj_iff] at hy
+    rw [← heq, mem_map_conj_iff'] at hy
     simpa [mul_assoc] using hy
 
 theorem isCyclic_and_card_le_of_le [Finite G] {C : Subgroup G} (S : Sylow 2 C)
@@ -105,24 +80,6 @@ theorem isCyclic_and_card_le_of_le [Finite G] {C : Subgroup G} (S : Sylow 2 C)
   calc Nat.card P = Nat.card (P.subgroupOf C) := Nat.card_congr e.symm.toEquiv
     _ ≤ Nat.card S₁ := Subgroup.card_le_of_le hS₁
     _ = Nat.card S := Nat.card_congr f.toEquiv
-
-theorem eq_of_orderOf_eq_two_of_isCyclic [Finite G] {P : Subgroup G} (hP : IsCyclic P)
-    {a b : G} (ha : a ∈ P) (hb : b ∈ P) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a = b := by
-  classical
-  have h : Subgroup.zpowers (⟨a, ha⟩ : P) = Subgroup.zpowers ⟨b, hb⟩ :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by
-      rw [Nat.card_zpowers, Nat.card_zpowers, Subgroup.orderOf_mk, Subgroup.orderOf_mk, ha2, hb2])
-  have hmem : (⟨a, ha⟩ : P) ∈ Subgroup.zpowers ⟨b, hb⟩ := h ▸ Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hk' : b ^ k = a := by simpa using congrArg Subtype.val hk
-  have hfin : IsOfFinOrder b := orderOf_pos_iff.mp (by rw [hb2]; norm_num)
-  have ha' : a ∈ Subgroup.zpowers b := Subgroup.mem_zpowers_iff.mpr ⟨k, hk'⟩
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hb2] at ha'
-  simp only [Finset.mem_image, Finset.mem_range] at ha'
-  obtain ⟨j, hj, rfl⟩ := ha'
-  interval_cases j
-  · simp at ha2
-  · simp
 
 theorem eq_of_commute_of_orderOf_eq_two [Finite G] {C : Subgroup G}
     (hcyc : ∀ P : Subgroup G, P ≤ C → IsPGroup 2 P → IsCyclic P) {a b : G} (ha : a ∈ C)
@@ -141,7 +98,7 @@ theorem eq_of_commute_of_orderOf_eq_two [Finite G] {C : Subgroup G}
   have hP := IsPGroup.to_sup_of_normal_right' hpa hpb hnorm
   have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ C :=
     sup_le (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr hb)
-  exact eq_of_orderOf_eq_two_of_isCyclic (hcyc _ hle hP)
+  exact UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic (hcyc _ hle hP)
     (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers b)) ha2 hb2
 

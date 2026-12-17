@@ -76,7 +76,7 @@ theorem partTwoE_of_norm2e {G : Type} [Group G] [Finite G] {E Y : Subgroup G} {b
           V.map (Sec4.thetaQuotMulAut Y (Y.normalizerMonoidHom ⟨e, heN⟩)).toMonoidHom :=
         ⟨π y, hyV, rfl⟩
       rwa [hVσ] at h2'
-    exact ⟨Y.normalizerMonoidHom ⟨e, heN⟩ y, hmem, Sec4.normalizerMonoidHom_apply_coe heN y⟩
+    exact ⟨Y.normalizerMonoidHom ⟨e, heN⟩ y, hmem, StandardType.GGRootNorm.coe_normalizerMonoidHom heN y⟩
   obtain ⟨S, hSN, hS1⟩ :=
     CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_sylow_nontrivial
       3 2 Nat.prime_three Nat.prime_two E T' hE3 hEN hcop h2

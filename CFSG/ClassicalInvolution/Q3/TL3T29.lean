@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinTwoC
 public import CFSG.ClassicalInvolution.Q3.TL3T26
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -109,7 +112,7 @@ theorem not_mem_normalizer_of_not_commutes {r : ℕ} {Δ : Set (Subgroup G)} (h 
   have hJL : J ≠ L := fun e => hnc ⟨1, by rw [conjSub_one, e]⟩
   by_cases huv : u = v
   · subst huv
-    have hLu : L ≤ Subgroup.centralizer ({u} : Set G) := isUniqueInvolution_le_centralizer hv
+    have hLu : L ≤ Subgroup.centralizer ({u} : Set G) := PhilipHall.Frame.le_centralizer_of_unique hv
     have hLN : L ≤ Subgroup.normalizer (J : Set G) :=
       h.le_normalizer_of_le_centralizer hJ hL hJL hu hLu
     exact hncomm (TL4.commutes_of_le_normalizer h.hyp hJR hLR hJ2 hL2 hJL hLN)
@@ -126,7 +129,7 @@ theorem not_mem_normalizer_of_not_commutes {r : ℕ} {Δ : Set (Subgroup G)} (h 
     exact huv ((hzJ.eq hu).symm.trans (hzL.eq hv))
   have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu.sq) hu.ne_one
   have hRJ : ∀ R ∈ RSet Δ, R ≤ J → R = J := fun R hR hRJ =>
-    ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hJ hR hRJ).eq_of_le hJ2 le_rfl hRJ).symm
+    ((Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hJ hR hRJ).eq_of_le hJ2 le_rfl hRJ).symm
   rcases Sec6Gen.l6_2Gen G Δ h.hyp L hL v hv J hJ hJtw u hu V hV huV with
     ⟨hVu, -⟩ | ⟨hVu, -⟩ | ⟨hVU, hVN, -⟩ | ⟨hVR, hVL⟩
   · rw [hVu, Nat.card_zpowers, hu2] at hV4
@@ -142,7 +145,7 @@ theorem not_mem_normalizer_of_not_commutes {r : ℕ} {Δ : Set (Subgroup G)} (h 
         (TL4.commutes_of_le_normalizer h.hyp hLR hJR hL2 hJ2 hJL.symm hRN).symm
     · obtain ⟨g, -, hg⟩ := h.aEmpty L hL J hJstar hJn v u hv hu
       exact hnc ⟨g⁻¹, by rw [← hg, conjSub_inv_conjSub]⟩
-  · rw [hRJ V hVR (hV.1.trans inf_le_left), TL4.oddCoreOf_eq_bot_of_isPGroup hL2] at hVL
+  · rw [hRJ V hVR (hV.1.trans inf_le_left), TL4.E3S3O.oddCoreOf_eq_bot_of_two hL2] at hVL
     refine hncomm fun x hx y hy => ?_
     have hc := hVL (Subgroup.commutator_mem_commutator hx hy)
     rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
@@ -245,7 +248,7 @@ theorem le_normalizer_of_e8Struct {r : ℕ} {Δ : Set (Subgroup G)} (hΩ : HypOm
         · exact ⟨K.one_mem, E.one_mem⟩
         · exact ⟨hz.mem, hzE⟩
     rw [← SetLike.coe_sort_coe, hset, Nat.card_coe_set_eq, Set.ncard_pair hz.ne_one.symm]
-  have hKE := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := E) hKNE
+  have hKE := nfCard_sup_mul_card_inf (A := K) (B := E) hKNE
   rw [hKEc, hE.card] at hKE
   intro e he
   by_contra hne
@@ -270,8 +273,8 @@ theorem le_normalizer_of_e8Struct {r : ℕ} {Δ : Set (Subgroup G)} (hΩ : HypOm
     refine natCard_subgroup_le_two_of_subset (a := 1) (b := z) fun x hx => ?_
     refine hz.unique x hx.1 (hq.sq_eq_one_of_central hx.1 fun w hw => ?_)
     exact (hcomm w hw x hx.2).symm
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := conjSub e K)
-    (le_normalizer_of_comm hcomm)
+  have hprod := nfCard_sup_mul_card_inf (A := K) (B := conjSub e K)
+    (q_normalizes_of_comm hcomm)
   have hcardJ : Nat.card ↥(conjSub e K) = Nat.card K := by rw [h8 _ hJ, h8 K hKΔ]
   have hle : Nat.card ↥(K ⊔ conjSub e K) ≤ Nat.card ↥(K ⊔ E) :=
     Subgroup.card_le_of_le (sup_le le_sup_left hJKE)
@@ -282,7 +285,7 @@ theorem le_normalizer_of_e8Struct {r : ℕ} {Δ : Set (Subgroup G)} (hΩ : HypOm
   have heq : K ⊔ conjSub e K = K ⊔ E :=
     Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left hJKE) hge
   have heN : e ∈ K ⊔ conjSub e K := heq ▸ Subgroup.mem_sup_right he
-  exact hne ((sup_le (Subgroup.le_normalizer) (le_normalizer_of_comm fun x hx y hy =>
+  exact hne ((sup_le (Subgroup.le_normalizer) (q_normalizes_of_comm fun x hx y hy =>
     (hcomm y hy x hx).symm)) heN)
 
 end CFSG.ClassicalInvolution.Q3.TC.Thin

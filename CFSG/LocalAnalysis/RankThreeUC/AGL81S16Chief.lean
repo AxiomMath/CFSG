@@ -1,11 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OFacts
-public import CFSG.LocalAnalysis.RankThreeUC.TheoremDKTwo
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDThompson
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -67,17 +70,10 @@ theorem centralizes_of_stable_series {x : G} {D D₀ D₁ : Subgroup G} (hx : Od
         _ = d * x ^ (2 ^ 2) := by rw [h1]
     exact h2.symm
   intro d hd
-  have hxc := mem_of_pow_two_pow_mem_of_odd_orderOf (H := centralizer (D : Set G)) hx hx4
+  have hxc := mem_of_odd_of_two_pow_mem (H := centralizer (D : Set G)) hx hx4
   have := mem_centralizer_iff.mp hxc d hd
   rw [← this]
   group
-
-omit [Finite G] in
-theorem isElemAbelian_two_of_le {D V : Subgroup G} (hV : IsElemAbelian 2 V) (h : D ≤ V) :
-    IsElemAbelian 2 D := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hV.2 x (h hx)⟩
-  have hcomm := hV.1.is_comm.comm ⟨a, h a.2⟩ ⟨b, h b.2⟩
-  exact Subtype.ext (by simpa using congrArg Subtype.val hcomm)
 
 omit [Finite G] in
 theorem pElement_centralizes_Z {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M T V L Q : Subgroup G}
@@ -92,7 +88,7 @@ theorem pElement_centralizes_Z {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M T V L
   have hodd : Odd (orderOf x) := by rw [hord]; exact hp.odd_of_ne_two hp2
   have hxV : x ∈ normalizer (V : Set G) := hMV (hLM hxL)
   have hDV : V ⊓ centralizer (Q : Set G) ≤ V := inf_le_left
-  have hD : IsElemAbelian 2 (V ⊓ centralizer (Q : Set G)) := isElemAbelian_two_of_le hVab hDV
+  have hD : IsElemAbelian 2 (V ⊓ centralizer (Q : Set G)) := RankThreeTheoremC.a7r_isElemAbelian_of_le hVab hDV
   have hxD : ∀ d ∈ V ⊓ centralizer (Q : Set G), x * d * x⁻¹ ∈ V ⊓ centralizer (Q : Set G) := by
     intro d hd
     refine ⟨(mem_normalizer_iff.mp hxV d).mp hd.1, ?_⟩
@@ -130,36 +126,10 @@ theorem pElement_centralizes_Z {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M T V L
   intro z hz
   have hzD : z ∈ V ⊓ centralizer (Q : Set G) := by
     refine ⟨hZV hz, Subgroup.mem_centralizer_iff.mpr fun s hs => ?_⟩
-    exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 s (hQT hs))
+    exact ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 s (hQT hs))
   have := hseries z hzD
   calc x * z = (x * z * x⁻¹) * x := by group
     _ = z * x := by rw [this]
-
-theorem exists_ne_one_mem_center_of_normal' {T X : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hXT : X ≤ T) (hXn : ∀ t ∈ T, ∀ x ∈ X, t * x * t⁻¹ ∈ X) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ ∀ t ∈ T, t * x = x * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  let X' : Subgroup ↥T := X.subgroupOf T
-  have hX'n : X'.Normal := ⟨fun x hx t => by
-    show ((t * x * t⁻¹ : ↥T) : G) ∈ X
-    have : ((t * x * t⁻¹ : ↥T) : G) = (t : G) * (x : G) * (t : G)⁻¹ := rfl
-    rw [this]
-    exact hXn t t.2 x hx⟩
-  have hX'ne : X' ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hXT hx⟩ : ↥T) ∈ X' := hx
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hX'ne
-  obtain ⟨z, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
-  have hzX : ((z : ↥T) : G) ∈ X := (Subgroup.mem_inf.1 z.2).1
-  have hzc := Subgroup.mem_center_iff.1 (Subgroup.mem_inf.1 z.2).2
-  refine ⟨((z : ↥T) : G), hzX, fun h => hz1 (Subtype.ext (Subtype.ext h)), fun t ht => ?_⟩
-  exact congrArg Subtype.val (hzc ⟨t, ht⟩)
 
 theorem inf_centralizer_eq_bot {p : ℕ} (hp : p.Prime) {M T V L : Subgroup G} {x : G}
     (hS : LocalSetting p M V) (hT2 : IsPGroup 2 ↥T)
@@ -182,9 +152,9 @@ theorem inf_centralizer_eq_bot {p : ℕ} (hp : p.Prime) {M T V L : Subgroup G} {
       ((CFSG.RankThree.PartOne.omegaOneCenterIn T ⊓ centralizer (L : Set G) : Subgroup G) :
         Set G)) :=
     hL2.trans (CFSG.SectionRank.pRank_mono hp.one_lt
-      (le_inf hLM (hLC.trans (centralizer_le_normalizer_subgroup _))))
+      (le_inf hLM (hLC.trans (centralizer_le_normalizer_self _))))
   have hNA := hS.u2 _ hA hA2 hrk
-  obtain ⟨g, hgT, hgM⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+  obtain ⟨g, hgT, hgM⟩ := not_le_iff_exists_mem_notMem.mp hN
   have hgZ := normalizer_le_normalizer_omegaOneCenterIn T hgT
   have hBZ : cj g (CFSG.RankThree.PartOne.omegaOneCenterIn T ⊓ centralizer (L : Set G)) ≤
       CFSG.RankThree.PartOne.omegaOneCenterIn T := by
@@ -199,7 +169,7 @@ theorem inf_centralizer_eq_bot {p : ℕ} (hp : p.Prime) {M T V L : Subgroup G} {
     rw [mem_centralizer_iff]
     intro y hy
     exact (hxZ y (hBZ hy)).symm
-  have hxB := centralizer_le_normalizer_subgroup _ hxc
+  have hxB := centralizer_le_normalizer_self _ hxc
   rw [cj_normalizer] at hxB
   have hxM' : x ∈ cj g M := Subgroup.map_mono hNA hxB
   have hcard : p ∣ Nat.card ↥(M ⊓ cj g M) := by
@@ -214,7 +184,7 @@ theorem inf_centralizer_V_eq_bot {M T V L : Subgroup G} (hT2 : IsPGroup 2 ↥T) 
     (hZ : CFSG.RankThree.PartOne.omegaOneCenterIn T ⊓ centralizer (L : Set G) = ⊥) :
     V ⊓ centralizer (L : Set G) = ⊥ := by
   by_contra hD
-  obtain ⟨d, hdD, hd1, hdT⟩ := exists_ne_one_mem_center_of_normal' hT2
+  obtain ⟨d, hdD, hd1, hdT⟩ := exists_mem_center_of_normal hT2
     (inf_le_left.trans hVT)
     (fun t ht x hx => by
       refine ⟨(mem_normalizer_iff.mp (hMV (hTM ht)) x).mp hx.1, ?_⟩
@@ -228,7 +198,7 @@ theorem inf_centralizer_V_eq_bot {M T V L : Subgroup G} (hT2 : IsPGroup 2 ↥T) 
         _ = t * x * t⁻¹ * l := by group) hD
   have hd2 : d ^ 2 = 1 := hVab.2 d hdD.1
   have hdZ : d ∈ CFSG.RankThree.PartOne.omegaOneCenterIn T :=
-    CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr ⟨hVT hdD.1, hdT, hd2⟩
+    CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr ⟨hVT hdD.1, hdT, hd2⟩
   have : d ∈ CFSG.RankThree.PartOne.omegaOneCenterIn T ⊓ centralizer (L : Set G) :=
     ⟨hdZ, hdD.2⟩
   rw [hZ, Subgroup.mem_bot] at this

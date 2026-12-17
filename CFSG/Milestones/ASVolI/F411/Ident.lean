@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.F411.Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -139,14 +142,6 @@ theorem burnsideF411_le_of_normal [Finite E] {p : ℕ} [Fact p.Prime] {S Q P H :
   have := P.mul_mem (hQP hq) (hNP hn)
   simpa using this
 
-theorem burnsideF411_oPPrime_le (p : ℕ) (P : Subgroup E) : oPPrime p P ≤ P := by
-  rw [oPPrime, Subgroup.closure_le]
-  exact fun x hx => hx.1
-
-theorem burnsideF411_oPPrime_mono (p : ℕ) {P Q : Subgroup E} (h : P ≤ Q) :
-    oPPrime p P ≤ oPPrime p Q :=
-  Subgroup.closure_mono fun _x hx => ⟨h hx.1, hx.2⟩
-
 theorem burnsideF411_le_oPPrime {p : ℕ} [Fact p.Prime] {S P : Subgroup E} (hSP : S ≤ P)
     (hS : IsPGroup p S) : S ≤ oPPrime p P := by
   intro s hs
@@ -187,26 +182,10 @@ theorem burnsideF411_oPPrime_eq (p : ℕ) {P Y : Subgroup E} (h1 : oPPrime p P �
   apply Subgroup.subset_closure
   exact ⟨h1 (Subgroup.subset_closure ⟨hxP, k, hk⟩), k, hk⟩
 
-theorem burnsideF411_le_normalizer {K S : Subgroup E}
-    (h : ∀ y ∈ K, ∀ s ∈ S, y * s * y⁻¹ ∈ S) : K ≤ Subgroup.normalizer (S : Set E) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨h y hy s, fun hs => ?_⟩
-  have := h y⁻¹ (K.inv_mem hy) _ hs
-  simpa [mul_assoc] using this
-
 theorem burnsideF411_le_normalizer_inf {Gp : Subgroup E} (hN : Gp.Normal) (X : Subgroup E) :
     X ≤ Subgroup.normalizer ((X ⊓ Gp : Subgroup E) : Set E) :=
-  burnsideF411_le_normalizer fun y hy s hs =>
+  le_normalizer_of_conj fun y hy s hs =>
     ⟨X.mul_mem (X.mul_mem hy hs.1) (X.inv_mem hy), hN.conj_mem s hs.2 y⟩
-
-theorem burnsideF411_le_normalizer_pCoreOf_inf (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal)
-    (M : Subgroup E) : M ≤ Subgroup.normalizer (pCoreOf p (Gp ⊓ M) : Set E) := by
-  have h1 : M ≤ Subgroup.normalizer ((Gp ⊓ M : Subgroup E) : Set E) := by
-    rw [inf_comm]
-    exact burnsideF411_le_normalizer_inf hN M
-  exact h1.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf p (Gp ⊓ M))
 
 theorem burnsideF411_normalizer_le {Gp M₁₂ M Q : Subgroup E} (hle : M₁₂ ≤ M)
     (hsplit : ∀ e : E, ∃ n ∈ Gp, ∃ h ∈ M₁₂, e = n * h)
@@ -308,7 +287,7 @@ theorem burnsideF411_inf_normalizer_oPPrime_le [Finite E] {p : ℕ} [Fact p.Prim
   · exfalso
     apply hPne
     refine le_antisymm hPGp (burnsideF411_le_of_normal hS hSO
-      (burnsideF411_oPPrime_le p P) hPGp ?_ (hB ▸ hBP))
+      (burnsideF4k_oPPrime_le p P) hPGp ?_ (hB ▸ hBP))
     rw [← hW]
     exact inf_le_right
   · rcases lt_or_eq_of_le hPle with hlt | heq
@@ -331,7 +310,7 @@ theorem burnsideF411_ident_of [Finite E] {p : ℕ} [Fact p.Prime] {Gp M₁ M₂ 
   obtain ⟨hBP₂, hP₂Gp, hP₂ne, hP₂max⟩ := (hmax (Gp ⊓ M₂)).mpr (Or.inr rfl)
   have hSB : S ≤ Gp ⊓ (M₁ ⊓ M₂) := hB ▸ le_inf hS.1 Subgroup.le_normalizer
   have hM12S : M₁ ⊓ M₂ ≤ Subgroup.normalizer (S : Set E) := by
-    refine burnsideF411_le_normalizer fun x hx s hs => ?_
+    refine le_normalizer_of_conj fun x hx s hs => ?_
     let Q : Subgroup E := S.map (MulAut.conj x).toMonoidHom
     have hQB : Q ≤ Gp ⊓ (M₁ ⊓ M₂) := by
       rintro _ ⟨t, ht, rfl⟩
@@ -392,7 +371,7 @@ theorem burnsideF411_ident_of [Finite E] {p : ℕ} [Fact p.Prime] {Gp M₁ M₂ 
       have hle : pCoreOf p (Gp ⊓ M) ≤ pCoreOf p M :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p
           ((CFSG.LieType.BorelTits.pCoreOf_le p (Gp ⊓ M)).trans inf_le_right)
-          (burnsideF411_le_normalizer_pCoreOf_inf p hN M)
+          (burnsideF4b_le_normalizer_pCoreOf p hN M)
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup p (Gp ⊓ M))
       rw [h] at hle
       exact le_bot_iff.mp hle
@@ -435,7 +414,7 @@ theorem burnsideF411_ident_of [Finite E] {p : ℕ} [Fact p.Prime] {Gp M₁ M₂ 
     obtain ⟨S', hS', Pb, hPbGp, hPbne, hNR, hNS'⟩ :=
       hBT (pCoreOf p X ⊓ Gp) inf_le_right hR (hOpp.to_le inf_le_left)
     have hXR : X ≤ Subgroup.normalizer ((pCoreOf p X ⊓ Gp : Subgroup E) : Set E) :=
-      burnsideF411_le_normalizer fun y hy s hs =>
+      le_normalizer_of_conj fun y hy s hs =>
         ⟨(Subgroup.mem_normalizer_iff.mp (hXOp hy) s).mp hs.1, hN.conj_mem s hs.2 y⟩
     have hYPb : X ⊓ Gp ≤ Pb := fun y hy => hNR ⟨hy.2, hXR hy.1⟩
     have hSY : S ≤ X ⊓ Gp := le_inf (hST.trans hTX) hS.1

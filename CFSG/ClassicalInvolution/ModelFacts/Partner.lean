@@ -61,7 +61,7 @@ theorem isPartner_single_reflection {i j : I} (h : A i j * A j i = 3) :
       Pi.single i 1 - A j i • (Pi.single j 1 : I → ℤ) := by
     rw [weylAction_simple, reflection_apply_coroot, coroot_single]
   have h' : ((A i j : ℚ) * A j i) = 3 := by exact_mod_cast h
-  have h2 : (A i i : ℚ) = 2 := by exact_mod_cast hA.apply_self i
+  have h2 : (A i i : ℚ) = 2 := by exact_mod_cast hA.isGeneralizedCartan.diag i
   rw [IsPartner, lenSq_weylAction, hr]
   simp only [map_sub, map_zsmul, form_single_single_apply, lenSq_single]
   rw [zsmul_eq_mul]

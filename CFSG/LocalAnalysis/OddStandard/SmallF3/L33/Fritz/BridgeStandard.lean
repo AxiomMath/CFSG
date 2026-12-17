@@ -23,17 +23,6 @@ theorem lieModel_of_center_eq_bot {G : Type} [Group G] {L : Subgroup G} (hZ : ce
     LieModel ↥L t n p f :=
   LieModel.of_mulEquiv (quotientCenterEquiv hZ) h
 
-theorem exists_involution_of_standard' {G : Type} [Group G] [Finite G] {L : Subgroup G}
-    (hX : standardComponentIsStandard L) :
-    ∃ t : G, t ∈ centralizer (L : Set G) ∧ orderOf t = 2 :=
-  hX.exists_involution_centralizer
-
-theorem le_centralizer_of_mem_centralizer {G : Type} [Group G] {L : Subgroup G} {t : G}
-    (ht : t ∈ centralizer (L : Set G)) : L ≤ centralizer ({t} : Set G) := by
-  intro l hl
-  rw [mem_centralizer_singleton_iff]
-  exact (mem_centralizer_iff.mp ht l hl)
-
 theorem centralizer_le_normalizer_of_standard {G : Type} [Group G] {L : Subgroup G} {t : G}
     (hX : standardComponentIsStandard L) (ht : t ∈ centralizer (L : Set G))
     (ht2 : orderOf t = 2) : centralizer ({t} : Set G) ≤ normalizer (L : Set G) := by

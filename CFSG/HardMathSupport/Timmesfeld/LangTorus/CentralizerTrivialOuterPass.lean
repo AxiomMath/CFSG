@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterRoots
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 

@@ -4,6 +4,12 @@ public import Certificates.Data.Kernel.TwistDce2.Cover
 public import CFSG.Certificates.Kernel.TwistDce.Sound
 public import CFSG.Certificates.Kernel.TwistDce2.Words
 public import CFSG.Certificates.Kernel.LaneChainSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.TwistDce.Core
+import CFSG.Shared.Certificates.Kernel.TwistDce.Words
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -13,7 +19,7 @@ open CFSG.KC.TwDce2 CFSG.KC.LaneChain CFSG.KC.YModel CFSG.Certificates.CosetEnum
   CFSG.Certificates.TwDce CFSG.Certificates.TwDce.Words CFSG.KC.StabChain
 open CFSG.KC.TwDce (wLen wOK wCat wStr wAt)
 open CFSG.KS.LaneChain (getR_mem getN_mem getN_eq_getElem lenL_eq allLt_spec memN_spec gensK_spec
-  strictB_app strictN_app andT)
+  strictB_app)
 
 @[expose] def chainLens (L : List ℕ) : List (List ℕ) → List ℕ
   | [] => L
@@ -23,21 +29,9 @@ theorem mem_chainLens : ∀ (W : List (List ℕ)) (L : List ℕ), ∀ m ∈ L, m
   | [], _, _, hm => hm
   | _ :: W, _, m, hm => mem_chainLens W _ m (List.mem_cons_of_mem _ hm)
 
-theorem evP_eq11 (F : ℕ → ℕ) (w p : ℕ) :
-    CFSG.KC.TwDce2.evP F w p = (lst w).foldl (fun q c => fieldAt 11 (F c) q) p :=
-  CFSG.Certificates.TwDce2.Words.evP_eq F w p
-
-theorem kandB_iff {a b : Bool} : CFSG.KC.andB a b = true ↔ a = true ∧ b = true :=
-  CFSG.Certificates.TwDce2.Words.kandB_iff
-
-theorem shr1 (n : ℕ) : Nat.shiftRight n 1 = n / 2 := by
-  rw [show Nat.shiftRight n 1 = n >>> 1 from rfl, Nat.shiftRight_eq_div_pow, pow_one]
-
-theorem land1 (n : ℕ) : Nat.land n 1 = n % 2 := Nat.and_one_is_mod n
-
 theorem fld_one (m q : ℕ) : CFSG.KC.TwDce.fld m q 1 = m / 2 ^ q % 2 := by
   unfold CFSG.KC.TwDce.fld
-  rw [land1, shr1']
+  rw [KC.SlpM.chk_land, shr1']
 where shr1' : Nat.shiftRight m q = m / 2 ^ q := Nat.shiftRight_eq_div_pow m q
 
 theorem fld_one_eq_one {m q : ℕ} : CFSG.KC.TwDce.fld m q 1 = 1 ↔ m.testBit q = true := by
@@ -46,14 +40,6 @@ theorem fld_one_eq_one {m q : ℕ} : CFSG.KC.TwDce.fld m q 1 = 1 ↔ m.testBit q
 theorem fld_one_eq_zero {m q : ℕ} : CFSG.KC.TwDce.fld m q 1 = 0 ↔ m.testBit q = false := by
   rw [fld_one, Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not]
   omega
-
-theorem testBit_shl_one (v q : ℕ) : (Nat.shiftLeft 1 v).testBit q = decide (v = q) := by
-  rw [show Nat.shiftLeft 1 v = 1 <<< v from rfl, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
-theorem evalWord_append' {G : Type*} [Group G] (x : ℕ → G) (a b : List ℕ) :
-    evalWord x (a ++ b) = evalWord x a * evalWord x b := by
-  unfold evalWord
-  rw [List.map_append, List.prod_append]
 
 theorem wVal_lst {G : Type*} [Group G] (x : ℕ → G) (w : ℕ) : wVal x w = evalWord x (lst w) := rfl
 
@@ -69,19 +55,19 @@ theorem gRegs_eq (INVM : ℕ) (RW : ℕ → ℕ) :
 
 theorem wmul_odd (F : ℕ → ℕ) {g h : ℕ} (hh : h % 2 = 1) :
     wmul F g h = 2 * wCat (h / 2) (g / 2) + 1 := by
-  have hb : Nat.beq (Nat.land h 1) 1 = true := by rw [land1, hh]; rfl
+  have hb : Nat.beq (Nat.land h 1) 1 = true := by rw [KC.SlpM.chk_land, hh]; rfl
   unfold wmul
   rw [hb]
   change 2 * wCat (Nat.shiftRight h 1) (Nat.shiftRight g 1) + 1 = _
-  rw [shr1, shr1]
+  rw [KC.SlpM.chk_shr, KC.SlpM.chk_shr]
 
 theorem wmul_even (F : ℕ → ℕ) {g h : ℕ} (hh : h % 2 = 0) :
     wmul F g h = 2 * CFSG.KC.TwDce2.evP F (g / 2) (h / 2) := by
-  have hb : Nat.beq (Nat.land h 1) 1 = false := by rw [land1, hh]; rfl
+  have hb : Nat.beq (Nat.land h 1) 1 = false := by rw [KC.SlpM.chk_land, hh]; rfl
   unfold wmul
   rw [hb]
   change 2 * CFSG.KC.TwDce2.evP F (Nat.shiftRight g 1) (Nat.shiftRight h 1) = _
-  rw [shr1, shr1]
+  rw [KC.SlpM.chk_shr, KC.SlpM.chk_shr]
 
 theorem good_wmul (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G} {g h : ℕ}
     (hg : GoodW K x g) (hh : GoodW K x h) (hl : wLen (h / 2) + wLen (g / 2) < 2 ^ 32) :
@@ -98,7 +84,7 @@ theorem good_wmul (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x : 
     rcases List.mem_append.1 hc with hc | hc
     · exact hh3 c hc
     · exact hg3 c hc
-  · rw [wVal_lst, c3, evalWord_append']
+  · rw [wVal_lst, c3, CosetEnumeration.evalWord_append]
     exact K.mul_mem hh4 hg4
 
 theorem good_wfold (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G}
@@ -114,7 +100,7 @@ theorem good_wfold (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x :
         (wfold (wmul F) M M.length rs)) ∧
       wLen (CFSG.KC.Loop.strictN (wmul F acc (getR M M.length r))
         (wfold (wmul F) M M.length rs) / 2) = _
-    rw [strictN_app]
+    rw [KS.Ord.strictN_eqO]
     have hgr := hM _ (getR_mem (hr r List.mem_cons_self))
     rw [List.map_cons, List.sum_cons] at hl ⊢
     obtain ⟨g1, g2⟩ := good_wmul F h hgr (by omega)
@@ -128,8 +114,8 @@ theorem regsB_spec (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x :
     regsK (wmul F) k W M M.length = true → ∃ M', (∀ r ∈ M', GoodW K x r) ∧ k M' M'.length = true
   | [], M, hM, _, h => ⟨M, hM, h⟩
   | wd :: W, M, hM, hl, h => by
-    obtain ⟨h1, h2⟩ := andT h
-    obtain ⟨h1a, h1b⟩ := andT h1
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨h1a, h1b⟩ := KS.Mat3.andB_true3 h1
     obtain ⟨r0, rs, rfl⟩ : ∃ r0 rs, wd = r0 :: rs := by
       cases wd with
       | nil => exact absurd h1a (by decide)
@@ -178,7 +164,7 @@ theorem basesK_spec2 {vld : ℕ → Bool} {S' : ℕ} {k : List ℕ → Bool} (Q 
         (basesK vld S' k Bs (List.append Xs (List.cons x List.nil)))) = true := h
     rw [strictB_app] at h'
     replace h := h'
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     refine basesK_spec2 Q Bs _ (fun x hx => ?_) (fun b' hb' => hQ b' (List.mem_cons_of_mem _ hb'))
       h2
     rcases List.mem_append.1 hx with hx | hx
@@ -188,12 +174,12 @@ theorem basesK_spec2 {vld : ℕ → Bool} {S' : ℕ} {k : List ℕ → Bool} (Q 
 
 theorem wvld_spec {NP x : ℕ} (h : wvld NP x = true) : x % 2 = 0 ∧ x / 2 < NP := by
   unfold wvld at h
-  rw [kandB_iff] at h
+  rw [KC.KDenseP.rpAnd] at h
   refine ⟨?_, ?_⟩
   · have := Nat.eq_of_beq_eq_true h.1
-    rwa [land1] at this
+    rwa [KC.SlpM.chk_land] at this
   · have := Nat.blt_eq.mp h.2
-    rwa [shr1] at this
+    rwa [KC.SlpM.chk_shr] at this
 
 theorem treeB_nil (F : ℕ → ℕ) (M : List ℕ) (n : ℕ) (Gl : List ℕ) (k : ℕ → Bool)
     (pend mask cnt : ℕ) :
@@ -259,7 +245,7 @@ theorem foldl_pt : ∀ (cs : List ℕ) (p : ℕ), (∀ c ∈ cs, c < 12) → p <
 theorem wmul_pt {g h : ℕ} (hg : GoodW K x g) (hh : h % 2 = 0) (hp : h / 2 < NP) :
     wmul F g h = 2 * pt (wVal x (g / 2)) (h / 2) ∧ pt (wVal x (g / 2)) (h / 2) < NP := by
   obtain ⟨e1, e2⟩ := foldl_pt x pt hpt1 hptm hF hx (lst (g / 2)) (h / 2) hg.2.2.1 hp
-  rw [wmul_even F hh, evP_eq11, e1]
+  rw [wmul_even F hh, Rels.evP_eq, e1]
   exact ⟨rfl, e2⟩
 
 theorem treeB_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x r)
@@ -269,16 +255,16 @@ theorem treeB_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x r
       treeB F M M.length Gl k T pend mask V.length = true →
       ∃ V' ts' mask', TreeI K pt NP Fx b V' ts' mask' ∧ k V'.length = true
   | [], pend, mask, V, ts, I, _, h => by
-    rw [treeB_nil, kandB_iff] at h
+    rw [treeB_nil, KC.KDenseP.rpAnd] at h
     exact ⟨V, ts, mask, I, h.2⟩
   | c :: T, 0, mask, V, ts, I, _, h => by
-    rw [treeB_zero, kandB_iff] at h
+    rw [treeB_zero, KC.KDenseP.rpAnd] at h
     have hc : c ∈ V := (I.bit c).1 (fld_one_eq_one.1 (Nat.eq_of_beq_eq_true h.1))
     exact treeB_spec hM hG T (c + 1) mask V ts I (fun q e => by
       obtain rfl := Nat.succ.inj e
       exact hc) h.2
   | c :: T, q + 1, mask, V, ts, I, hp, h => by
-    rw [treeB_succ, kandB_iff, kandB_iff,sB_eq] at h
+    rw [treeB_succ, KC.KDenseP.rpAnd, KC.KDenseP.rpAnd,sB_eq] at h
     obtain ⟨⟨hm, -⟩, h⟩ := h
     obtain ⟨hcM, hfix⟩ := hG c (memN_spec Gl hm)
     have hgood := hM _ (getR_mem hcM)
@@ -290,9 +276,9 @@ theorem treeB_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x r
     rw [e2] at w1 w2
     have e3 : Nat.shiftRight (wmul F (getR M M.length c) (2 * q)) 1 =
         pt (wVal x (getR M M.length c / 2)) q := by
-      rw [w1, shr1]
+      rw [w1, KC.SlpM.chk_shr]
       omega
-    rw [e3, kandB_iff, sB_eq] at h
+    rw [e3, KC.KDenseP.rpAnd, sB_eq] at h
     obtain ⟨hv, h⟩ := h
     have hvV : pt (wVal x (getR M M.length c / 2)) q ∉ V := fun hmem =>
       absurd ((I.bit _).2 hmem) (by rw [fld_one_eq_zero.1 (Nat.eq_of_beq_eq_true hv)]; decide)
@@ -314,7 +300,7 @@ theorem treeB_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x r
         rintro rfl
         exact hvV ha
       · change (mask ||| Nat.shiftLeft 1 _).testBit q' = true ↔ _
-        rw [Nat.testBit_or, testBit_shl_one, Bool.or_eq_true, I.bit, List.mem_append,
+        rw [Nat.testBit_or, testBit_one_shiftLeft, Bool.or_eq_true, I.bit, List.mem_append,
           List.mem_singleton, decide_eq_true_iff, eq_comm]
       · rcases List.mem_append.1 ht with ht | ht
         · exact I.mem t ht
@@ -336,7 +322,7 @@ theorem levelsB_spec {M Xs : List ℕ} (hM : ∀ r ∈ M, GoodW K x r)
     rw [levelsB_nil] at h
     exact ⟨[], trivial, by simpa using Nat.eq_of_beq_eq_true h, by simp, by simp⟩
   | Gl :: Gs, k, acc, h => by
-    rw [levelsB_cons, kandB_iff, kandB_iff,shr1] at h
+    rw [levelsB_cons, KC.KDenseP.rpAnd, KC.KDenseP.rpAnd,KC.SlpM.chk_shr] at h
     obtain ⟨⟨hk, hgen⟩, h⟩ := h
     have hk' : k < Xs.length := by
       rw [← lenL_eq]
@@ -360,7 +346,7 @@ theorem levelsB_spec {M Xs : List ℕ} (hM : ∀ r ∈ M, GoodW K x r)
         fun t ht => ?_, fun t ht y _ => ?_⟩
       · rw [List.mem_singleton.1 hv]
         exact hXk.2
-      · rw [testBit_shl_one, decide_eq_true_iff, List.mem_singleton, eq_comm]
+      · rw [testBit_one_shiftLeft, decide_eq_true_iff, List.mem_singleton, eq_comm]
       · rw [List.mem_singleton.1 ht]
         exact K.one_mem
       · rw [List.mem_singleton.1 ht, hpt1]

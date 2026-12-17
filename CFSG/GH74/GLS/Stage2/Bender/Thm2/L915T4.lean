@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915T3
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915T1
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -182,7 +184,7 @@ theorem dvd_card_centralizerBar {G : Type} [Group G] [Finite G] {z : G} {J : Sub
     have h5 : orderOf (⟨f k, h2⟩ : ↥O) = orderOf (f k) := Subgroup.orderOf_mk _ _
     rw [← h3, ← h5]
     exact Odd.of_dvd_nat hOodd h4
-  let negOne : SpecialLinearGroup (Fin 2) F := ⟨-1, det_neg_one_two'⟩
+  let negOne : SpecialLinearGroup (Fin 2) F := ⟨-1, det_neg_one_two⟩
   have hker : ρ.ker ≤ φ.ker := by
     have hnorm : (ρ.ker.map φ).Normal := (MonoidHom.normal_ker ρ).map φ hφs
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hSLq hnorm with htop | hcen

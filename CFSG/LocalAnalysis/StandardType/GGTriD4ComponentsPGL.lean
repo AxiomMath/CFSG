@@ -56,7 +56,7 @@ theorem ggTriD4_pgu_clause {X : Type} [Group X] {C : Subgroup X} {n : ℕ} (hn :
     have hsolvC : Group.IsSolvable ↥C := by
       have := hsolv
       exact Group.isSolvable_of_isSolvable_injective (f := E.toMonoidHom) E.injective
-    exact (gffa2_false_of_solvable hsolvC hQ).elim
+    exact (ggFieldOuterInvPSp_false_of_component hsolvC hQ).elim
   · have hn2 : 2 ≤ n := by omega
     obtain ⟨E'⟩ := gffa2_commutator_equiv E
     obtain ⟨T₀⟩ := ggTriD4_pgu_derived_equiv hn2 hF

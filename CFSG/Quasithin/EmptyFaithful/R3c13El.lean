@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c13Def
 public import CFSG.Quasithin.EmptyFaithful.R3c10Elim
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -163,7 +165,7 @@ theorem el_core {L V₂ Yp : Subgroup G} (hYL : Yp ≤ L) (hV2Y : V₂ ≤ Yp)
             ⟨g, hgN⟩ * (⟨y, hyN⟩ ^ i)⁻¹ := Subtype.ext (by simp)
         rw [this, map_mul, map_inv, map_pow, ← hσ, ← hτ, hτi]
         exact mul_inv_cancel _
-      rcases R3c9.perm3_mem_powers σ τ hσ1 hσ3 hτ3 with h | h | h
+      rcases perm3_cyclic σ τ hσ1 hσ3 hτ3 with h | h | h
       · exact ⟨0, by norm_num, key 0 (by simpa using h)⟩
       · exact ⟨1, by norm_num, key 1 (by simpa using h)⟩
       · exact ⟨2, by norm_num, key 2 h⟩
@@ -261,7 +263,7 @@ theorem quot_cent {L Q V₂ : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf 2
     have hkZ : (k : ↥L) ∈ Z := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V₂ := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   have hVbar4 : Nat.card Vbar = 4 := by
@@ -282,7 +284,7 @@ theorem quot_cent {L Q V₂ : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf 2
     have hlQ : (l : G) ∈ Q := Subgroup.mem_subgroupOf.mp hl
     have hlV : (l : G) ∈ Subgroup.normalizer (V₂ : Set G) := hQV hlQ
     have hlV' : l ∈ Subgroup.normalizer ((V₂.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hVL l).mpr hlV
+      (kg7One_mem_normalizer_iff hVL l).mpr hlV
     refine A4.mem_normalizer_of_conj_mem fun vbar hvbar => ?_
     obtain ⟨a, ha, rfl⟩ := hvbar
     refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlV' a).mp ha, ?_⟩
@@ -298,7 +300,7 @@ theorem quot_cent {L Q V₂ : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf 2
     rw [← hker]
     show π ((⟨g, hgL⟩ : ↥L) * x₀⁻¹) = 1
     rw [map_mul, map_inv, ← hx₀π, mul_inv_cancel]
-  exact SBc2.mem_centerOf_iff_center.mpr h1
+  exact C35Pf.mem_centerOf_iff.mpr h1
 
 theorem el_a4 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     (c : CtxComp1 T Mc M V₁ V₂ Yp I L t) (o : Concl15343Open T M V₁ V₂ Yp I L)

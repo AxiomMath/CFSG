@@ -18,7 +18,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -31,7 +30,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -40,7 +38,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -53,6 +50,8 @@ public import Certificates.Kernel.J4Count.FixCEChecks
 public import Certificates.Kernel.J4Count.StarsBase
 public import Certificates.Kernel.J4Q.C4025
 public import Certificates.Kernel.J4Q.QT2AC
+import CFSG.Shared.Certificates.Kernel.J4Count.FixCEEltBase
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 @[expose] public section
 
@@ -112,12 +111,6 @@ theorem span_parts {j : ℕ} (hj : j < 112) : selX MSK[j]! = 2 ^ j := by
   exact Nat.eq_of_beq_eq_true (h j (List.mem_range.2 hj))
 
 noncomputable abbrev rho (p : ℕ) : Row := toRow (toVecD 112 p)
-
-theorem PR_Ai : PR (a⁻¹ : J) Ai :=
-  PR_of (m := Ai) (CertificateChecks.KernelJ4Q.base_invs 0) (Mx_a_inv CertificateChecks.KernelJ4Q.matFacts)
-
-theorem PR_Bi : PR (b⁻¹ : J) Bi :=
-  PR_of (m := Bi) (CertificateChecks.KernelJ4Q.base_invs 1) (Mx_b_inv CertificateChecks.KernelJ4Q.matFacts)
 
 theorem pts_mem : ∀ k < 112, rho PTS[k]! ∈ orbit J v := by
   intro k
@@ -185,8 +178,6 @@ theorem eq_one_of_fix {g : J} (h : ∀ k < 112, g • rho PTS[k]! = rho PTS[k]!)
     · simp [hij, Ne.symm hij]
   have : g⁻¹ = 1 := eq_one_of_val hN1
   exact inv_eq_one.1 this
-
-instance rowFinite' : Finite Row := inferInstanceAs (Finite (Fin 112 → ZMod 2))
 
 abbrev X : Type := ↥(orbit J v)
 

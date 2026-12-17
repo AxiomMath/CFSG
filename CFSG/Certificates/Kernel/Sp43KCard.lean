@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Sp43KCount
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Group
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.KC.Sp43K
 open CFSG.Sp43 CFSG.Sp43.Native
 
 set_option maxRecDepth 20000
-
-theorem natRec_sum (g : ℕ → ℕ) :
-    ∀ n, (Nat.rec (motive := fun _ => ℕ) 0 (fun y acc => acc + g y) n : ℕ) =
-      ∑ y ∈ Finset.range n, g y
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← natRec_sum g n]
 
 theorem cntRow_eq (f : ℕ → ℕ → Bool) (x : ℕ) :
     cntRow f x = ∑ y ∈ Finset.range 81, if f x y then 1 else 0 :=
@@ -41,18 +35,6 @@ theorem ofCode_enc (g : G) : ofCode (enc g) = g := by
   rw [enc]
   exact ofCode_encode g
 
-private theorem mem_spCodes_iff' (c : ℕ) :
-    c ∈ spCodes () ↔ ∃ r0 r1 r2 r3, r0 < 81 ∧ r1 < 81 ∧ r2 < 81 ∧ r3 < 81 ∧
-      omg r2 r3 = 0 ∧ omg r1 r2 = 0 ∧ omg r1 r3 = 2 ∧ omg r0 r1 = 0 ∧ omg r0 r2 = 2 ∧
-      omg r0 r3 = 0 ∧ c = r0 + 81 * r1 + 6561 * r2 + 531441 * r3 := by
-  simp only [spCodes, List.mem_flatMap, List.mem_filter, List.mem_map, List.mem_range,
-    Bool.and_eq_true, beq_iff_eq]
-  constructor
-  · rintro ⟨r3, h3, r2, ⟨h2, h23⟩, r1, ⟨h1, h12, h13⟩, r0, ⟨h0, ⟨h01, h02⟩, h03⟩, rfl⟩
-    exact ⟨r0, r1, r2, r3, h0, h1, h2, h3, h23, h12, h13, h01, h02, h03, rfl⟩
-  · rintro ⟨r0, r1, r2, r3, h0, h1, h2, h3, h23, h12, h13, h01, h02, h03, rfl⟩
-    exact ⟨r3, h3, r2, ⟨h2, h23⟩, r1, ⟨h1, h12, h13⟩, r0, ⟨h0, ⟨h01, h02⟩, h03⟩, rfl⟩
-
 theorem rows_of_mem {c : ℕ} (h : c ∈ spCodes ()) :
     rowc c 0 < 81 ∧ rowc c 1 < 81 ∧ rowc c 2 < 81 ∧ rowc c 3 < 81 ∧
       omg (rowc c 2) (rowc c 3) = 0 ∧ omg (rowc c 1) (rowc c 2) = 0 ∧
@@ -60,7 +42,7 @@ theorem rows_of_mem {c : ℕ} (h : c ∈ spCodes ()) :
       omg (rowc c 0) (rowc c 2) = 2 ∧ omg (rowc c 0) (rowc c 3) = 0 ∧
       c = rowc c 0 + 81 * rowc c 1 + 6561 * rowc c 2 + 531441 * rowc c 3 := by
   obtain ⟨r0, r1, r2, r3, h0, h1, h2, h3, h23, h12, h13, h01, h02, h03, rfl⟩ :=
-    (mem_spCodes_iff' c).1 h
+    (Sp43.mem_spCodes_iff' c).1 h
   have e0 : rowc (r0 + 81 * r1 + 6561 * r2 + 531441 * r3) 0 = r0 := by simp [rowc]; omega
   have e1 : rowc (r0 + 81 * r1 + 6561 * r2 + 531441 * r3) 1 = r1 := by simp [rowc]; omega
   have e2 : rowc (r0 + 81 * r1 + 6561 * r2 + 531441 * r3) 2 = r2 := by simp [rowc]; omega
@@ -68,21 +50,8 @@ theorem rows_of_mem {c : ℕ} (h : c ∈ spCodes ()) :
   rw [e0, e1, e2, e3]
   exact ⟨h0, h1, h2, h3, h23, h12, h13, h01, h02, h03, rfl⟩
 
-private theorem dig_row (c i j : ℕ) (hj : j < 4) : dig (c / 81 ^ i % 81) j = ent c i j := by
-  have h : 3 ^ (4 * i + j) = 81 ^ i * 3 ^ j := by
-    rw [pow_add, pow_mul]
-    norm_num
-  simp only [ent, dig, h, ← Nat.div_div_eq_div_mul]
-  generalize c / 81 ^ i = t
-  interval_cases j <;> omega
-
 private theorem ix_lt (a : Fin 2 ⊕ Fin 2) : ix a < 4 := by
   rcases a with i | i <;> simp only [ix] <;> omega
-
-private theorem ix_idx {k : ℕ} (hk : k < 4) : ix (idx k) = k := by
-  unfold idx
-  split_ifs with h <;> simp [ix]
-  omega
 
 theorem toV_rowc (g : G) {k : ℕ} (hk : k < 4) :
     toV (rowc (enc g) k) = (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 3)) (idx k) := by
@@ -91,7 +60,7 @@ theorem toV_rowc (g : G) {k : ℕ} (hk : k < 4) :
       toM (enc g) (idx k) a := by
     rw [enc, toM_encode]
   rw [e]
-  simp only [toV, toM, rowc, dig_row _ _ _ (ix_lt a), ix_idx hk]
+  simp only [toV, toM, rowc, Sp43.dig_row _ _ _ (ix_lt a), Sp43.ix_idx hk]
 
 theorem rowc_lt (c k : ℕ) : rowc c k < 81 := Nat.mod_lt _ (by norm_num)
 
@@ -112,9 +81,6 @@ theorem rowc_mul {g g' : G} {k : ℕ} (hk : k < 4) (h : rowc (enc g) k = rowc (e
 
 @[expose] def hSet : Finset (ℕ × ℕ) :=
   (Finset.range 81 ×ˢ Finset.range 81).filter fun p => hCond p.1 p.2 = true
-
-private theorem oneC_mem_spCodes : oneC ∈ spCodes () :=
-  (mem_spCodes_iff _).2 ⟨by decide, symp_oneC⟩
 
 theorem enc_one : enc 1 = oneC := by
   apply ofCode_injOn (enc_mem 1) oneC_mem_spCodes

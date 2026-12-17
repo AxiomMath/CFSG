@@ -5,6 +5,7 @@ public import Certificates.Data.TwE6WKMatrix
 public import CFSG.Blueprint.ChevalleyRoots
 public import CFSG.LieType.Chevalley.SignCharacterCertificates
 public import CFSG.LieType.Chevalley.WeylExchange
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -33,9 +34,9 @@ theorem wkEnt_eq {t : List ℕ} {w : WeylGroup TwistTag.E6.tag}
     rw [List.length_ofFn]
     exact (TwistTag.E6.perm k).2
   unfold wkEnt wkRows
-  rw [getD_range_map' _ _ (show (i : ℕ) < 6 from i.2)]
+  rw [getD_map_range _ _ (show (i : ℕ) < 6 from i.2)]
   dsimp only
-  rw [getD_range_map' _ _ (show (k : ℕ) < 6 from k.2), hrs, wkRho_getD,
+  rw [getD_map_range _ _ (show (k : ℕ) < 6 from k.2), hrs, wkRho_getD,
     List.getD_eq_getElem _ _ hρ, List.getElem_ofFn, (hrep.2 i).2]
   simp only [wkMatrix, Fin.val_inj]
   rfl
@@ -143,7 +144,7 @@ theorem lane_encodeT : ∀ {l : List ℕ}, (∀ x ∈ l, x < 256) → ∀ k, lan
         zero_add]
 
 theorem getD_decodeT {n q k : ℕ} (hk : k < n) : (decodeT n q).getD k 0 = lane q k :=
-  getD_range_map' _ _ hk
+  getD_map_range _ _ hk
 
 theorem length_decodeT (n q : ℕ) : (decodeT n q).length = n := by
   simp [decodeT]
@@ -173,20 +174,11 @@ theorem lane_mapLanes {n : ℕ} {f : ℕ → ℕ} {q : ℕ} (hf : ∀ k < n, f (
   rw [h, List.getD_eq_getElem _ 0 (by rw [List.length_map]; exact hk'), List.getElem_map,
     ← List.getD_eq_getElem _ 0 hk', getD_decodeT hk]
 
-theorem getD_mem' {α : Type*} {l : List α} {k : ℕ} (d : α) (hk : k < l.length) :
-    l.getD k d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem hk
-
 theorem lane_mod_pow {p j n : ℕ} (hj : j < n) : lane (p % 256 ^ n) j = lane p j := by
   unfold lane
   have h : 256 ^ n = 256 ^ j * 256 ^ (n - j) := by rw [← pow_add]; congr 1; omega
   rw [h, Nat.mod_mul_right_div_self, Nat.mod_mod_of_dvd]
   exact dvd_pow_self 256 (by omega)
-
-theorem roots_length : e6Certificate.roots.length = 72 := by decide
-
-theorem rank_E6 : Tag.E6.rank = 6 := rfl
 
 section Tables
 
@@ -204,7 +196,7 @@ theorem tab_parts :
 
 theorem vecP_eq {r : ℕ} (hr : r < 72) :
     vecP vp r = (RootTables.ofCert e6Certificate).vecs.getD r [] := by
-  rw [vecs_getD e6Certificate (by rw [roots_length]; exact hr)]
+  rw [vecs_getD e6Certificate (by rw [C2E6Std.length_e6Certificate]; exact hr)]
   refine List.ext_getElem (by
     simp only [vecP, List.length_map, List.length_range]
     exact List.length_ofFn.symm) fun m h1 h2 => ?_
@@ -218,17 +210,10 @@ theorem irL_eq {j k : ℕ} (hj : j < 6) (hk : k < 72) :
 
 theorem irL_lt {j k : ℕ} (hj : j < 6) (hk : k < 72) :
     irL ir j k < 72 := by
-  rw [irL_eq h hj hk, ← roots_length]
-  exact (image_spec e6Certificate_check (by rw [roots_length]; exact hk) ⟨j, hj⟩).1
+  rw [irL_eq h hj hk, ← C2E6Std.length_e6Certificate]
+  exact (image_spec CertificateChecks.Batch113.e6Certificate_check (by rw [C2E6Std.length_e6Certificate]; exact hk) ⟨j, hj⟩).1
 
 end Tables
-
-theorem root_single
-    (j : Fin Tag.E6.rank) :
-    e6Certificate.root j = Pi.single j 1 := by
-  have h := ((represents_one e6Certificate_check).2 j).2
-  rwa [List.getD_eq_getElem _ _ (by rw [List.length_range]; exact j.2), List.getElem_range,
-    one_smul] at h
 
 theorem lt_of_represents {t : List ℕ} {w : WeylGroup Tag.E6}
     (hrep : e6Certificate.Represents t w) : ∀ x ∈ t, x < 72 := by
@@ -236,7 +221,7 @@ theorem lt_of_represents {t : List ℕ} {w : WeylGroup Tag.E6}
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
   have hj6 : j < Tag.E6.rank := by rw [← hrep.1]; exact hj
   have := (hrep.2 ⟨j, hj6⟩).1
-  rwa [List.getD_eq_getElem _ _ hj, roots_length] at this
+  rwa [List.getD_eq_getElem _ _ hj, C2E6Std.length_e6Certificate] at this
 
 theorem exists_wordPerm_spec
     {vp ir rm : ℕ} (htab : tabCheckWith vp ir rm = true) :
@@ -260,9 +245,9 @@ theorem exists_wordPerm_spec
       fun k hk => (irL_lt htab hi (hg k hk).1).trans (by norm_num)
     refine ⟨simple Tag.E6 ⟨i, hi⟩ * g, fun k hk => ?_⟩
     rw [hP, lane_mapLanes hf hk, irL_eq htab hi (hg k hk).1]
-    obtain ⟨h1, h2⟩ := image_spec e6Certificate_check
-      (by rw [roots_length]; exact (hg k hk).1) (⟨i, hi⟩ : Fin Tag.E6.rank)
-    rw [roots_length] at h1
+    obtain ⟨h1, h2⟩ := image_spec CertificateChecks.Batch113.e6Certificate_check
+      (by rw [C2E6Std.length_e6Certificate]; exact (hg k hk).1) (⟨i, hi⟩ : Fin Tag.E6.rank)
+    rw [C2E6Std.length_e6Certificate] at h1
     refine ⟨h1, ?_⟩
     rw [h2, (hg k hk).2, mul_smul, simple_smul]
 
@@ -277,11 +262,11 @@ theorem exists_up {up : List ℕ}
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hβ'
     have hβ6 : β < 6 := by omega
     have h : e6Certificate.root β = Pi.single (⟨β, hβ6⟩ : Fin Tag.E6.rank) 1 :=
-      root_single ⟨β, hβ6⟩
+      Monster.B.E6.StdF4.certRoot_simple ⟨β, hβ6⟩
     rw [h]
     exact hu ⟨β, hβ6⟩ (by change β ≠ 0; omega)
   have hk' : (kCert up).check e6Certificate = true := hk
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_represents_of_check e6Certificate_check hk' u hw
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_represents_of_check CertificateChecks.Batch113.e6Certificate_check hk' u hw
   obtain ⟨k, hk', rfl⟩ := StabCert3.mem_elems.1 ht
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hk'
   exact ⟨p, hp, hrep⟩
@@ -299,7 +284,7 @@ theorem represents_mapLanes
   have he : (decodeT 6 c).map (irL ir j) = e6Certificate.tupleImage j (decodeT 6 c) :=
     List.map_congr_left fun x hx => irL_eq htab j.2 (hlt x hx)
   rw [he]
-  exact represents_tupleImage e6Certificate_check hrep j
+  exact represents_tupleImage CertificateChecks.Batch113.e6Certificate_check hrep j
 
 theorem exists_vk
     {vp ir rm : ℕ} (htab : tabCheckWith vp ir rm = true) {vk : List ℕ}
@@ -311,7 +296,7 @@ theorem exists_vk
     refine ⟨_, KTree.mem_of_mem_ofSorted hv.1, ?_⟩
     rw [decodeT_encodeT (fun x hx => by rw [List.mem_range] at hx; omega) (List.length_range),
       CoxeterSystem.wordProd_nil]
-    exact represents_one e6Certificate_check
+    exact represents_one CertificateChecks.Batch113.e6Certificate_check
   | j :: ω, hω => by
     obtain ⟨c, hc, hrep⟩ := exists_vk htab hv ω fun x hx => hω x (List.mem_cons_of_mem j hx)
     have hj : (j : ℕ) ∈ [1, 2, 3, 4, 5] := by
@@ -358,7 +343,7 @@ theorem exists_decomp
         rw [hx]
         exact hj0
     · rw [CoxeterSystem.wordProd_append, CoxeterSystem.wordProd_singleton, ← mul_assoc, ← he,
-        mul_assoc, simple_mul_simple_self, mul_one]
+        mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, mul_one]
 
 theorem wkTuple_of_witOK {vp ir rm : ℕ} (htab : tabCheckWith vp ir rm = true) {t : List ℕ}
     (ht : t.length = 6) (hlt : ∀ x ∈ t, x < 72) {c : ℕ} (h : witOK vp rm (encodeT t) c = true) :
@@ -386,7 +371,7 @@ theorem wkTuple_of_witOK {vp ir rm : ℕ} (htab : tabCheckWith vp ir rm = true) 
     have hrow : (wkRows (t.map fun k => (RootTables.ofCert e6Certificate).vecs.getD k [])).getD c
         [] = rowOf c ((RootTables.ofCert e6Certificate).vecs.getD (t.getD c 0) []) := by
       unfold wkRows rowOf
-      rw [getD_range_map' _ _ h6]
+      rw [getD_map_range _ _ h6]
       dsimp only
       rw [List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hc), List.getElem_map,
         ← List.getD_eq_getElem _ 0 hc]
@@ -437,7 +422,7 @@ theorem trichotomy_of_checks
     have hj6 : (j : ℕ) < 6 := j.2
     have h1 := (hurep.2 j).2
     rw [getD_decodeT hj6, lane_mod_pow hj6] at h1
-    rw [← h1, (hg j (by omega)).2, root_single]
+    rw [← h1, (hg j (by omega)).2, Monster.B.E6.StdF4.certRoot_simple]
   subst hug
   set t := (decodeT 6 c).map (lane p) with htdef
   have hvlt := lt_of_represents hvrep
@@ -455,7 +440,7 @@ theorem trichotomy_of_checks
         ← List.getD_eq_getElem _ 0 hj]
     have hy := hvlt _ (getD_mem' 0 hj)
     rw [hget]
-    refine ⟨by rw [roots_length]; exact (hg _ hy).1, ?_⟩
+    refine ⟨by rw [C2E6Std.length_e6Certificate]; exact (hg _ hy).1, ?_⟩
     rw [(hg _ hy).2, (hvrep.2 j).2, mul_smul]
   have hun := hu n hn
   rw [List.getD_eq_getElem _ _ hn, hpn] at hun

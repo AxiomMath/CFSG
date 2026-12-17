@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddin
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingInheritance
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoRootCenter
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperCommutingImagesCenter
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

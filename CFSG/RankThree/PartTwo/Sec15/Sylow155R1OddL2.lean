@@ -8,6 +8,7 @@ import CFSG.Dihedral.DihedralFusionAutomorphisms
 import CFSG.GroupTheory.IndexFourQuotientKernel
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,7 +65,7 @@ theorem res1AutCent_of_fix {S : Type} [Group S] [Finite S] (hZ : Subgroup.center
       Nat.Coprime (orderOf γ) 6 → ∀ r ∈ R, γ r = r) :
     Res1AutCent S := by
   intro α V y _ hα _ hV hαV _ v hv
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hconj : ∀ (σ : MulAut S) (g : S), σ * MulAut.conj g * σ⁻¹ = MulAut.conj (σ g) := by
     intro σ g
     ext x

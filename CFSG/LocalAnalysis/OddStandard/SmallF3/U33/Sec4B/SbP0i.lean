@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbTSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.DihedralRec
 public import CFSG.GroupTheory.CoprimeCentralizerCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,66 +16,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private theorem mem_normalizer_of_normalIn {H K : Subgroup G} (hK : NormalIn H K) {g : G}
-    (hg : g ∈ K) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => hK.2 g hg x hx, fun hx => by
-    have h1 := hK.2 g⁻¹ (K.inv_mem hg) (g * x * g⁻¹) hx
-    have h2 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [h2] at h1⟩
-
-private lemma baseGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x₁ x₂ ≤ L := by
-  rw [baseGrp, Subgroup.closure_le]
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with ha | ha
-  · have hmem : a ∈ S ⊓ L := by
-      rw [h.inf_eq, ha]
-      exact Subgroup.subset_closure (by simp)
-    exact hmem.2
-  · have hmem : a ∈ S ⊓ L := by
-      rw [h.inf_eq, ha]
-      exact Subgroup.subset_closure (by simp)
-    exact hmem.2
-
-private lemma p0_eq_one_of_commute_rho (h : Ctx0 t L S x₁ x₂ lam rho) {f : G}
-    (hf : f ∈ fourGrp x₁ x₂) (hcomm : rho * f = f * rho) : f = 1 := by
-  have hfB : f ∈ baseGrp x₁ x₂ := by
-    have hfeq := hf
-    rw [(WreathRel.fourGrp_eq_omega h.wreath).1] at hfeq
-    exact (Subgroup.mem_closure.mp hfeq) (baseGrp x₁ x₂) (fun _ ha => ha.1)
-  have hfL : f ∈ L := baseGrp_le_L h hfB
-  have hfW : f ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right hfB
-  have hfC : f ∈ Subgroup.centralizer ({rho} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm
-  have hfP : f ∈ twoCore t := by
-    have hmem : f ∈ ctxW t x₁ x₂ ⊓ Subgroup.centralizer ({rho} : Set G) := ⟨hfW, hfC⟩
-    rwa [h.cent_rho] at hmem
-  have hmem : f ∈ twoCore t ⊓ L := ⟨hfP, hfL⟩
-  rwa [h.hyp.twoCore_inf, Subgroup.mem_bot] at hmem
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
 
 private lemma card_closure_pair_general {t tau : G} (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1)
     (hτ2 : tau ^ 2 = 1) (hτ1 : tau ≠ 1) (htτ : t * tau = tau * t)
@@ -124,7 +66,7 @@ private lemma p0_tau_ne_one (hc : Ctx8e t L S x₁ x₂ lam rho tau) : tau ≠ 1
 private lemma p0_tau_not_mem_zpowers_t (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
     tau ∉ zpowers t := by
   intro h
-  rcases mem_zpowers_eq_one_or_eq (S4A.t_mul_self hc.hyp) h with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (p12a_hyp_t_sq hc.hyp) h with h1 | h1
   · exact p0_tau_ne_one hc h1
   · apply hc.tau_not_mem
     rw [h1]
@@ -132,7 +74,7 @@ private lemma p0_tau_not_mem_zpowers_t (hc : Ctx8e t L S x₁ x₂ lam rho tau) 
 
 private lemma p0_card_T (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
     Nat.card ↥(closure {t, tau}) = 4 :=
-  card_closure_pair_general (by simpa [pow_two] using S4A.t_mul_self hc.hyp)
+  card_closure_pair_general (by simpa [pow_two] using p12a_hyp_t_sq hc.hyp)
     (S4A.t_ne_one hc.hyp) hc.l44.1 (p0_tau_ne_one hc) (p0_comm_t_tau hc)
     (p0_tau_not_mem_zpowers_t hc)
 
@@ -173,7 +115,7 @@ theorem p0_comm_O_le_R (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
     rw [heq]
     exact (ctxR t tau x₁ x₂).mul_mem hR h1
   · have ho' : k * o * k⁻¹ ∈ ctxO t tau x₁ x₂ :=
-      (p0_normal_O t tau x₁ x₂).2 k hkM o ho
+      (L34.O_normal_M t tau x₁ x₂).2 k hkM o ho
     have ho'R : k * o * k⁻¹ ∉ ctxR t tau x₁ x₂ := by
       intro hcon
       apply hR
@@ -194,7 +136,7 @@ theorem p0_O_eq (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hρM : rho ∈ ctxM t tau x₁ x₂ := (p0_gens_mem_M hc.toCtx4).2.2.2.2.1
   have hRX : zpowers rho ≤ Subgroup.normalizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_of_normalIn (p0_normal_O t tau x₁ x₂) hρM)
+    Subgroup.zpowers_le.mpr (mem_normalizer_of_normalIn (L34.O_normal_M t tau x₁ x₂) hρM)
   have hRN : zpowers rho ≤ Subgroup.normalizer ((ctxR t tau x₁ x₂ : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (mem_normalizer_of_normalIn hc.normal_R hρM)
   have hR : IsPGroup 3 (zpowers rho) := by
@@ -324,7 +266,7 @@ theorem p0_CO_outer (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
                 conv_lhs => rw [hv_eq]
             _ = rho * v := by group
         exact h.symm
-      have hv1 : v = 1 := p0_eq_one_of_commute_rho hc.toCtx0 hv hvcomm
+      have hv1 : v = 1 := p0b_eq_one_of_commute_rho_of_mem_fourGrp hc.toCtx0 hv hvcomm
       rw [← hvEq', hv1, mul_one]
   have hgtau : g * tau * g⁻¹ = tau := by
     have hconj : g * tau * g⁻¹ ∈ conjIn (ctxM t tau x₁ x₂) tau := ⟨g, hgM, rfl⟩
@@ -345,7 +287,7 @@ theorem p0_CO_outer (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
               conv_lhs => rw [hw_eq]
           _ = rho * w := by group
       exact h.symm
-    have hw1 : w = 1 := p0_eq_one_of_commute_rho hc.toCtx0 hw hwcomm
+    have hw1 : w = 1 := p0b_eq_one_of_commute_rho_of_mem_fourGrp hc.toCtx0 hw hwcomm
     rw [← hwEq', hw1, mul_one]
   have hg2 : g ^ 2 = 1 ∨ g ^ 2 = tau := by
     have hg2T : g ^ 2 ∈ closure {t, tau} := by
@@ -364,7 +306,7 @@ theorem p0_CO_outer (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
           _ = rho * g ^ 2 := by rw [mul_assoc, ← pow_two]
       have hmem : g ^ 2 ∈ ctxR t tau x₁ x₂ ⊓ centralizer ({rho} : Set G) := ⟨hg2R, hg2cent⟩
       rwa [hc.CR_rho] at hmem
-    rcases (mem_closure_pair_of_invol (S4A.t_mul_self hc.hyp)
+    rcases (mem_closure_pair_of_invol (p12a_hyp_t_sq hc.hyp)
       (by simpa [pow_two] using hc.l44.1) (p0_comm_t_tau hc)).mp hg2T with h1 | h1 | h1 | h1
     · exact Or.inl h1
     · exact absurd h1 (hc.l44.2 g)
@@ -409,7 +351,7 @@ private lemma p0_dihedral_of_pair (hc : Ctx8e t L S x₁ x₂ lam rho tau) {a b 
 theorem p0_CO_dihedral (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
     Nonempty (↥(ctxCO t tau x₁ x₂ rho) ≃* DihedralGroup 4) := by
   obtain ⟨g, hgCO, hgR, hgt, hgtau, hg2, hTdec⟩ := p0_CO_outer hc
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hτ2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
   have htCO : t ∈ ctxCO t tau x₁ x₂ rho := p0_t_mem_CO hc
@@ -513,7 +455,7 @@ theorem p0_CO_center (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
       zpowers tau := by
   obtain ⟨g, hgCO, hgR, hgt, hgtau, hg2, hTdec⟩ := p0_CO_outer hc
   have hτ2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have hcomm : t * tau = tau * t := p0_comm_t_tau hc
   have : IsMulCommutative (closure {t, tau}) :=
     Subgroup.isMulCommutative_closure (by
@@ -586,7 +528,7 @@ theorem p0_CO_center (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
         exact (mul_left_cancel h4).symm
       exact p0_tau_ne_one hc htau1
   · intro z hz
-    rcases mem_zpowers_eq_one_or_eq hτ2 hz with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hτ2 hz with h1 | h1
     · rw [h1]; exact ⟨(ctxCO t tau x₁ x₂ rho).one_mem, Subgroup.one_mem _⟩
     · rw [h1]
       refine ⟨hτCO, ?_⟩

@@ -28,7 +28,7 @@ theorem false_of_not_sylowImage_le_sup
   have hbarS : ∀ s : (S : Subgroup G), sylowBar hz s ∈ escapingSylowImage S z := fun s => by
     rw [← sylowBar_range hz]
     exact ⟨s, rfl⟩
-  obtain ⟨w₀, hw₀S, hw₀⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨w₀, hw₀S, hw₀⟩ := not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨y, hyS, hyJK, hy2⟩ := h.exists_sq_eq_bar_not_mem hw₀S hw₀
   obtain ⟨y', rfl⟩ := exists_sylowBar_eq hz hyS
   have hy'2 : (y' : G) ^ 2 = z := by

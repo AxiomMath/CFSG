@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Cnt
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Bsub
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -97,7 +98,7 @@ theorem conj_mem_R_or_R' {J : Subgroup G} (hJ : J = K ∨ J = K') {v : G} (hvJ :
 
 theorem eq_z_of_conj_mem_RR {x : G} (hu : x⁻¹ * z * x ∈ R ⊔ R') : x⁻¹ * z * x = z := by
   by_contra hne
-  obtain ⟨r, hr, r', hr', hur⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute h.hcomm hu
+  obtain ⟨r, hr, r', hr', hur⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hu
   have hu2 : (x⁻¹ * z * x) * (x⁻¹ * z * x) = 1 := by
     calc (x⁻¹ * z * x) * (x⁻¹ * z * x) = x⁻¹ * (z * z) * x := by group
       _ = 1 := by rw [h.hz.sq]; group
@@ -257,7 +258,7 @@ theorem z_conj_mem_B {a : G} (d : BData (S : Subgroup G) (Nsub S R) (Psub S R) (
     exfalso
     have hnot : ¬ (x⁻¹ * z * x ∈ Psub S R ↔ x⁻¹ * z * x ∈ Psub S R') := fun hi => hD ⟨hN, hi⟩
     by_cases hP : x⁻¹ * z * x ∈ Psub S R
-    · obtain ⟨r, hr, m, hm, hrm⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+    · obtain ⟨r, hr, m, hm, hrm⟩ := exists_mul_of_mem_sup_of_comm
         (A := R) (B := Csub S R) (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hP
       obtain ⟨ρ, hρ, hρ4, hρr⟩ := AscE186.exists_orderOf_four_commute_of_isQuatSub h.hqR hr
       have hρm : ρ * m = m * ρ := (mem_Csub.mp hm).2 ρ hρ
@@ -271,7 +272,7 @@ theorem z_conj_mem_B {a : G} (d : BData (S : Subgroup G) (Nsub S R) (Psub S R) (
     · have hP' : x⁻¹ * z * x ∈ Psub S R' := by
         by_contra hP'
         exact hnot ⟨fun hh => absurd hh hP, fun hh => absurd hh hP'⟩
-      obtain ⟨r, hr, m, hm, hrm⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+      obtain ⟨r, hr, m, hm, hrm⟩ := exists_mul_of_mem_sup_of_comm
         (A := R') (B := Csub S R') (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hP'
       obtain ⟨ρ, hρ, hρ4, hρr⟩ := AscE186.exists_orderOf_four_commute_of_isQuatSub h.hqR' hr
       have hρm : ρ * m = m * ρ := (mem_Csub.mp hm).2 ρ hρ

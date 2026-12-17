@@ -123,7 +123,7 @@ theorem fix_of_mem_unipSub12 {g : G} {y : S.O} (hy : y ∈ S.unipSub12 g)
     abel
   have hy2 : ((y ^ 2 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
     rw [pow_two, Subgroup.coe_mul, mul_apply_eq_comp, hy1, map_add, map_smul, hy.1, hy1,
-      add_assoc, ← add_smul, OrthoF2.zmod2_add_self c, zero_smul, add_zero]
+      add_assoc, ← add_smul, Quasithin.G11.g12_add_self c, zero_smul, add_zero]
   have hpow : ∀ k : ℕ, ((y ^ (2 * k) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
     intro k
     induction k with

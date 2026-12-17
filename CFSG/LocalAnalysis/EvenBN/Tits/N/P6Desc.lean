@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.StarBasic
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Comm
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P6
 open Subgroup CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_centralizer {V : Subgroup G} {g c : G} (hg : g ∈ normalizer (V : Set G))
-    (hc : c ∈ centralizer (V : Set G)) : g * c * g⁻¹ ∈ centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := (mem_normalizer_iff''.1 hg v).1 hv
-  have h := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * v := by group
-
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer ((centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_iff.2 fun c => ⟨fun hc => conj_mem_centralizer hg hc, fun hc => ?_⟩
-  have := conj_mem_centralizer (inv_mem hg) hc
-  simpa [mul_assoc] using this
 
 section Alpha
 
@@ -170,14 +154,14 @@ theorem exists_conj_of_alpha_eq [Finite G] {I S : Subgroup G} {t : G}
   have hc'C : c' ∈ centralizer (V : Set G) := (actFun_eq_one_iff V hc'N).1 hc'one
   have hc''S : t⁻¹ * c' * t ∈ S := mul_mem (mul_mem (inv_mem htS) hc'S) htS
   have hc''C : t⁻¹ * c' * t ∈ centralizer (V : Set G) := by
-    simpa using conj_mem_centralizer (inv_mem htN) hc'C
+    simpa using conj_mem_centralizer_of_mem_normalizer (inv_mem htN) hc'C
   set c₃ : G := a'⁻¹ * (t⁻¹ * c' * t) * a' with hc₃
   have hc₃S : c₃ ∈ S := mul_mem (mul_mem (inv_mem ha'S) hc''S) ha'S
   have hc₃C : c₃ ∈ centralizer (V : Set G) := by
-    simpa using conj_mem_centralizer (inv_mem ha'N) hc''C
+    simpa using conj_mem_centralizer_of_mem_normalizer (inv_mem ha'N) hc''C
   set s₀ : G := t * c₃ * t⁻¹ with hs₀
   have hs₀S : s₀ ∈ S := mul_mem (mul_mem htS hc₃S) (inv_mem htS)
-  have hs₀C : s₀ ∈ centralizer (V : Set G) := conj_mem_centralizer htN hc₃C
+  have hs₀C : s₀ ∈ centralizer (V : Set G) := conj_mem_centralizer_of_mem_normalizer htN hc₃C
   set y : G := a'⁻¹ * x * a' with hy
   have hxk : x = k * c' * t := by
     calc x = c * t := hxc
@@ -188,11 +172,11 @@ theorem exists_conj_of_alpha_eq [Finite G] {I S : Subgroup G} {t : G}
     group
   have hS₀ : fusionIsSylowIn 2 (S ⊓ centralizer (V : Set G)) (centralizer (V : Set G)) :=
     fusionIsSylowIn_inf_of_normal hSH (Subgroup.centralizer_le_normalizer _)
-      (normalizer_le_normalizer_centralizer V)
+      (normalizer_le_centralizer_normalizer V)
   have hinv : ∀ s ∈ S ⊓ centralizer (V : Set G), t * s * t⁻¹ ∈ S ⊓ centralizer (V : Set G) :=
     fun s hs => by
       rw [Subgroup.mem_inf] at hs ⊢
-      exact ⟨mul_mem (mul_mem htS hs.1) (inv_mem htS), conj_mem_centralizer htN hs.2⟩
+      exact ⟨mul_mem (mul_mem htS hs.1) (inv_mem htS), conj_mem_centralizer_of_mem_normalizer htN hs.2⟩
   have hyO : y ∈ {z : G | (∃ h ∈ normalizer (V : Set G), h * t * h⁻¹ = z) ∧
       ∃ s ∈ S ⊓ centralizer (V : Set G), z = s * t} := by
     refine ⟨?_, ⟨s₀, ⟨hs₀S, hs₀C⟩, hyeq⟩⟩

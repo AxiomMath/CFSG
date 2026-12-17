@@ -9,9 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10P34
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-theorem card_statedSL_three_two : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
-
 variable {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {I : Subgroup V}
   {π : ↥(StatedSL 3 (ZMod 2)) →* ↥H}
 
@@ -45,7 +42,7 @@ theorem injective_of_realizes (hD : (FFModel.nat (StatedSL 3 (ZMod 2))).Realizes
 
 theorem card_eq_168 (hD : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia H I ⊥ π) :
     Nat.card H = 168 := by
-  rw [← card_statedSL_three_two]
+  rw [← Open.StatedAPI.card_statedSL_three_zmod_two]
   exact (Nat.card_congr (Equiv.ofBijective π ⟨injective_of_realizes hD, hD.1⟩)).symm
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.C10P34

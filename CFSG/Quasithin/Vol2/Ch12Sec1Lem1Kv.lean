@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Comp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankBlk
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Mat
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Odd
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
 
 public section
 
@@ -27,7 +28,7 @@ variable {S : Setting T L V V₁ V₂ n a₀ c₀} {m : ℕ} (F : Frame S m)
 
 theorem frameMat_psi_lv (l : ↥(Sec1216Lv.lv L (a₀ * c₀))) :
     frameMat F (psi F S.lv_le_Xv l) = S.C₁.ρ ⟨l, Sec1216Lv.lv_le_L L _ l.2⟩ := by
-  refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+  refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
   have h1 := psi_spec₁ F S.lv_le_Xv l (S.C₁.inv_mem ξ)
   have h2 := S.C₁.conj ⟨l, Sec1216Lv.lv_le_L L _ l.2⟩ _ (S.C₁.inv_mem ξ)
   rw [S.C₁.E_inv] at h1 h2
@@ -82,7 +83,7 @@ theorem commutator_pCoreOf_eq_bot [Finite G] {K : Subgroup G} (hq : CFSG.IsQuasi
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
   have hx' : x ∈ CFSG.pCore 2 ↥K := by exact hx
-  have h1 := Subgroup.mem_center_iff.mp (Lin2.OddRank.pCore_le_center hq hx') ⟨k, hk⟩
+  have h1 := Subgroup.mem_center_iff.mp (GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hq hx') ⟨k, hk⟩
   exact congrArg Subtype.val h1
 
 theorem lv_le_of_isComponentIn (F : Frame S m) (h37 : Vol2Native.A37ForSQTKCat)

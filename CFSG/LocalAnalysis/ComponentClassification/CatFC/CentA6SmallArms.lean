@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.A6LieSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SmallEven
 public import CFSG.LieType.Multipliers.U43
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,14 +21,14 @@ theorem a6InnerLieSmall_of_classify (hshape : ∀ t, OddA6Shape t) (hsmall : ∀
     A6InnerLieSmall := by
   intro S _ _ _ hodd z hz hC D hDn ⟨eD⟩
   have hna : ∃ a b : S, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := a6sq_nonab
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     refine ⟨((eD.symm a : ↥D) : ↥(centralizer ({z} : Set S))),
       ((eD.symm b : ↥D) : ↥(centralizer ({z} : Set S))), fun h => hab ?_⟩
     have h1 : (eD.symm a) * (eD.symm b) = (eD.symm b) * (eD.symm a) :=
       Subtype.ext (Subtype.ext h)
     simpa using congrArg eD h1
   have hσ : orderOf (MulAut.conj z : MulAut S) = 2 :=
-    (orderOf_injective (MulAut.conj : S →* MulAut S) (mulAut_conj_injective_of_simple hna) z).trans hz
+    (orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_simple hna) z).trans hz
   have hfix : fixedSubgroup (MulAut.conj z : MulAut S) = centralizer ({z} : Set S) := by
     ext x
     rw [mem_centralizer_singleton_iff]

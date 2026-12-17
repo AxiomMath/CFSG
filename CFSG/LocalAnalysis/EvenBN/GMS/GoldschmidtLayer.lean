@@ -73,7 +73,7 @@ theorem goldschmidt_normalClosure (h : LocalSetting A t U V D n) (S : Sylow 2 H)
     rw [ha]
     exact map_top_of_surjective _ e.surjective
   have hsub : IsSubnormal M ⊤ :=
-    Components.chain_of_mathlib_subnormal hMn.isSubnormal
+    IsSubnormal.of_mathlib hMn.isSubnormal
   refine ⟨le_antisymm (sSup_le fun K hK => hK.2) ?_, ?_, ?_⟩
   ·
     intro x hx
@@ -112,7 +112,7 @@ theorem goldschmidt_normalClosure (h : LocalSetting A t U V D n) (S : Sylow 2 H)
     let ψ : (((K.subgroupOf M).map e.symm.toMonoidHom) ⧸
         center ((K.subgroupOf M).map e.symm.toMonoidHom)) ≃* (K ⧸ center K) :=
       QuotientGroup.congr _ _ φ (map_center_eq φ)
-    exact CFSG.Goldschmidt.Red2.goldschmidtSimpleType_of_mulEquiv ψ.symm hT
+    exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv ψ.symm hT
 
 end Goldschmidt
 

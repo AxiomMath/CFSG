@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -23,9 +26,9 @@ theorem conjugate_R_le_of_involutions {s : G} {J : Subgroup G}
     (hJ : ∀ b ∈ conjugate (S ⊓ L) s, b * b = 1 → b ∈ J) : conjugate (S ⊓ L) s ≤ J := by
   obtain ⟨m, -, ⟨e⟩⟩ := h.exists_dihedral_R
   intro b hb
-  obtain ⟨a₁, ha₁, a₂, ha₂, ha₁2, ha₂2, hab⟩ := exists_mul_of_dihedral e (mem_conjugate_iff.mp hb)
+  obtain ⟨a₁, ha₁, a₂, ha₂, ha₁2, ha₂2, hab⟩ := exists_mul_of_dihedral e (SolAltLit.mem_conjugate_iff_conj.mp hb)
   have hconj : ∀ a ∈ S ⊓ L, s⁻¹ * a * s ∈ conjugate (S ⊓ L) s := fun a ha => by
-    rw [mem_conjugate_iff, show s * (s⁻¹ * a * s) * s⁻¹ = a by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * a * s) * s⁻¹ = a by group]
     exact ha
   have hsq : ∀ a : G, a * a = 1 → s⁻¹ * a * s * (s⁻¹ * a * s) = 1 := fun a ha => by
     rw [show s⁻¹ * a * s * (s⁻¹ * a * s) = s⁻¹ * (a * a) * s by group, ha]
@@ -48,7 +51,7 @@ theorem cases_of_not_le_Q (hD : Foote5AutData 𝕊 Lin)
     calc s * t = s * t * s⁻¹ * s := by group
       _ = t * s := by rw [h1]))
   have hRs := h.inf_conjugate_R_eq_bot hna hsN hst
-  have hRsS : conjugate (S ⊓ L) s ≤ S := conjugate_le_of_mem_normalizer hsN inf_le_left
+  have hRsS : conjugate (S ⊓ L) s ≤ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left
   have hnaR : ∃ a ∈ (h.Rbar ε : Subgroup 𝕊), ∃ b ∈ (h.Rbar ε : Subgroup 𝕊), a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hna
     exact ⟨_, h.psi_mem_Rbar ε ha, _, h.psi_mem_Rbar ε hb,
@@ -84,17 +87,17 @@ theorem cases_of_not_le_Q (hD : Foote5AutData 𝕊 Lin)
     have hsub : conjugate (S ⊓ L) s ≤ Q ⊔ zpowers t := h.conjugate_R_le_of_involutions
       fun b hb hb2 => by
         rcases hlin b hb (hall b hb hb2) with h1 | h1
-        · exact mem_sup_left h1
+        · exact Subgroup.mem_sup_left h1
         · rw [show b = b * t * t⁻¹ by group]
-          exact mul_mem (mem_sup_left h1) (inv_mem (mem_sup_right (mem_zpowers t)))
+          exact mul_mem (Subgroup.mem_sup_left h1) (inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
     intro b hb
     have hcomm : ∀ q ∈ Q, ∀ y ∈ zpowers t, q * y = y * q := by
       intro q hq y hy
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
       exact (Commute.zpow_right (h.commute_Q_R hq h.tR) i).eq
-    obtain ⟨q, hq, y, hy, rfl⟩ := exists_mul_of_mem_sup_commute hcomm (hsub hb)
+    obtain ⟨q, hq, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsub hb)
     have ht22 : t * t = 1 := by rw [← sq, ← h.t2, pow_orderOf_eq_one]
-    rcases eq_one_or_eq_of_mem_zpowers_sq ht22 hy with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht22 hy with rfl | rfl
     · left
       rw [mul_one]
       exact hq

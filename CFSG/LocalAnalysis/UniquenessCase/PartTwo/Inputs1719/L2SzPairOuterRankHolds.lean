@@ -29,7 +29,7 @@ theorem k_L2SzPairOuterRank_of
   have hr2 : r ≠ 2 := by omega
   have hs : IsSimpleGroup (Bar2 L) := S17.isSimpleGroup_bar2_of_isL2_or_isSz hshape
   have hsplit := hfam (Bar2 L) n r hshape hr hr5 hrdvd
-  have hZ : Subgroup.center (Bar2 L) = ⊥ := UC22.uc22p21k_center_eq_bot hL.2.2
+  have hZ : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   obtain ⟨E, -, hEcard⟩ := hsplit.exists_elemAbelian
   have hdvd : r ∣ Nat.card (Bar2 L) := by
     have h1 := Subgroup.card_subgroup_dvd_card E
@@ -93,10 +93,10 @@ theorem k_L2SzPairOuterRank_of
   have hy1 := UC22.uc22ine229_mk_mem_normalizer (x := ⟨x ^ r ^ j, hyM⟩) (Subgroup.pow_mem _ hxL _)
   have hy2 := UC22.uc22ine229_mk_mem_normalizer (x := ⟨x ^ r ^ j, hyM⟩) (Subgroup.pow_mem _ hxL₂ _)
   have hy3 := mk_not_mem_barImage hO₂ hr2 hr hyM hi hj1
-  rw [s13_barImage_sup hLM hL₂M] at hy3
+  rw [UC22.u4x_barImage_sup hLM hL₂M] at hy3
   have hy4 : (QuotientGroup.mk' (CFSG.pCore 2 ↥M) (⟨x ^ r ^ j, hyM⟩ : ↥M)) ^ r ∈
       barImage M L ⊔ barImage M L₂ := by
-    rw [← s13_barImage_sup hLM hL₂M, ← map_pow]
+    rw [← UC22.u4x_barImage_sup hLM hL₂M, ← map_pow]
     have : ((⟨x ^ r ^ j, hyM⟩ : ↥M) ^ r) = ⟨(x ^ r ^ j) ^ r, M.pow_mem hyM r⟩ := rfl
     rw [this]
     exact UC22.uc22p21c_mem_barImage.2 ⟨⟨(x ^ r ^ j) ^ r, M.pow_mem hyM r⟩, hj2, rfl⟩

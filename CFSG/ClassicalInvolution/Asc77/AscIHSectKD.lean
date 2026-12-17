@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscIHSectKC
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectKB
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectD
 public import CFSG.ClassicalInvolution.ModelFacts.D4RigidFrame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -12,9 +14,8 @@ namespace CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank
   CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
   CFSG.LieType.Steinberg CFSG.LieType.BorelTits QuadraticMap
-open CFSG.ClassicalInvolution.ModelFacts (spinCtx_pOmegaPlus exists_spin_conj
-  finrank_perp_add_four map_longSL2_range map_conj_map La_range_eq_map_conj longestFundamental
-  fundamentalSubgroups_subset_longest)
+open CFSG.ClassicalInvolution.ModelFacts (spinCtx_pOmegaPlus exists_spin_conj finrank_perp_add_four
+  map_longSL2_range La_range_eq_map_conj longestFundamental fundamentalSubgroups_subset_longest)
 open CFSG.ClassicalInvolution.ModelFacts.D4Rigid (longSL2_range_mem_fund)
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs (IsFundamental)
 open CFSG.ClassicalInvolution.Phan (UnitaryBlockStandardPair)
@@ -73,7 +74,7 @@ theorem exists_hub (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hq3 : p ^ f % 4 = 3) :
   have hHmap : (conjSub x R₀).map (spinAction (quadPlus 4 (GaloisField p f))) =
       (hubFrame a b w hab hw).La.range := by
     unfold conjSub
-    rw [map_conj_map, hR₀, map_longSL2_range]
+    rw [k330c_map_conj_map, hR₀, map_longSL2_range]
     exact (La_range_eq_map_conj hx).symm
   refine ⟨conjSub x R₀, hHfund, ?_⟩
   intro i j hij s t
@@ -148,7 +149,7 @@ theorem Ih8Model.dstarAdj_hub_node [Finite G] (hΩ : HypOmegaMod p f Ω) (hp2 : 
   have hcardF : Nat.card (GaloisField p f) = p ^ f := natCard_galoisField_eq hf1
   have hK' : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_galoisField_two_mul p f hf1
   obtain ⟨W, hW⟩ := hW
-  obtain ⟨u, hu⟩ := exists_orderOf_eq_two_part
+  obtain ⟨u, hu⟩ := exists_orderOf_two_part
     (normOne (unitaryInvolution (GaloisField p (2 * f)) p f))
   obtain ⟨v, hvV, hvN, hvo⟩ := UnitaryBlockStandardPair.exists_torus_elt hK' hW u
   refine M.dstarAdj_of_torus hΩ hp2 hq hD4 hnpsl hH hmem hne hvV hvN

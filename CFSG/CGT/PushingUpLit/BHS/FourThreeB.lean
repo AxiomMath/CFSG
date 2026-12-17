@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.ThreeSixC
 public import CFSG.CGT.PushingUpLit.BHS.NatSL2
 public import CFSG.CGT.PushingUpLit.BHS.FourOneD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_of_conjSub_inv_le (h : LocMax P D M) {A : Subgroup (MulAut V)} (hA :
     (hAM : A ≤ M) {x : MulAut V} (hx : x ∈ P) (hle : conjSub x⁻¹ A ≤ M) : x ∈ M := by
   refine h.mem_of_le_conjSub hA hAM hx ?_
   have := conjSub_mono x hle
-  rwa [FourTwoTools.conjSub_conjSub_inv] at this
+  rwa [E1.conjSub_inv_right_cancel] at this
 
 theorem commute_of_isPGroup (h : LocMax P D M) {X Y : Subgroup (MulAut V)} (hX : X ∈ D)
     (hY : Y ∈ D) (hXY : IsPGroup 2 ↥(X ⊔ Y)) : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := by
@@ -61,7 +62,7 @@ theorem sup_mem_lamSet_of_caseII (h : LocMax P D M)
   have hAL : A ≤ L := le_sup_left
   have hBL : B ≤ L := le_sup_right
   have hLP : L ≤ P := sup_le (h.hyp.le A hA) (h.hyp.le B hB)
-  have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian2 (h.hyp.elemAb A hA)
+  have hA2 : IsPGroup 2 A := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h.hyp.elemAb A hA)
   have hLM : ¬ L ≤ M := fun hLM => hBM (hBL.trans hLM)
   have hgen : ∀ x ∈ L, x ∉ M → A ⊔ conjSub x A = L := by
     intro x hx hxM
@@ -93,7 +94,7 @@ theorem sup_mem_lamSet_of_caseII (h : LocMax P D M)
   have hmin : MinPar L T₀ (L ⊓ M) :=
     { syl := hT₀
       not_normal := fun hn => by
-        obtain ⟨x, hxL, hxM⟩ := IsConcreteLE.not_le_iff_exists.1 hLM
+        obtain ⟨x, hxL, hxM⟩ := not_le_iff_exists_mem_notMem.1 hLM
         have h1 : conjSub x T₀ = T₀ := conjSub_eq_of_mem_normalizer (hn hxL)
         have h2 : L ≤ T₀ := by
           rw [← hgen x hxL hxM]
@@ -104,7 +105,7 @@ theorem sup_mem_lamSet_of_caseII (h : LocMax P D M)
       max := fun X hTX hXL => by
         refine le_inf hXL.le ?_
         by_contra hXM
-        obtain ⟨x, hxX, hxM⟩ := IsConcreteLE.not_le_iff_exists.1 hXM
+        obtain ⟨x, hxX, hxM⟩ := not_le_iff_exists_mem_notMem.1 hXM
         have hAX : A ≤ X := hAT₀.trans hTX
         have h1 : L ≤ X := by
           rw [← hgen x (hXL.le hxX) hxM]
@@ -116,7 +117,7 @@ theorem sup_mem_lamSet_of_caseII (h : LocMax P D M)
     intro B' hBA hB0 hne
     unfold wt
     rw [h.fixV_eq_of_le hA hBA hB0]
-    exact Nat.mul_lt_mul_of_pos_right (FourOneTools.card_lt_of_le_of_ne hBA hne) Nat.card_pos
+    exact Nat.mul_lt_mul_of_pos_right (card_lt_of_ne hBA hne) Nat.card_pos
   have hnt : ∃ g ∈ L, ∃ z ∈ fixV T₀, g z ≠ z := by
     by_contra hno
     push Not at hno
@@ -159,12 +160,12 @@ theorem sup_mem_lamSet_of_caseII (h : LocMax P D M)
         rw [hXg]
         exact this
     · intro hXs
-      obtain ⟨x, hx, hXx⟩ := IsSLNatSection.sylow_conj hAsyl hXs
+      obtain ⟨x, hx, hXx⟩ := NatSL2.sylow_conj_aux hAsyl hXs
       exact ⟨hXx ▸ h.hyp.conj_mem A hA x (hLP hx), hXs.1⟩
   refine ⟨hLP, ⟨n, hn1, hSL⟩, hΛ2, fun X hX Y hY hXY heq => ?_⟩
   have hXs := (hΛ2 X).1 hX
   have hYs := (hΛ2 Y).1 hY
-  obtain ⟨l, hl, hXl⟩ := IsSLNatSection.sylow_conj hAsyl hXs
+  obtain ⟨l, hl, hXl⟩ := NatSL2.sylow_conj_aux hAsyl hXs
   have hXM : X ≤ conjSub l M := by rw [hXl]; exact conjSub_mono l hAM
   have hmem : conjSub l M ∈ mSet P M X := ⟨⟨l, hLP hl, rfl⟩, hXM⟩
   rw [heq] at hmem
@@ -173,7 +174,7 @@ theorem sup_mem_lamSet_of_caseII (h : LocMax P D M)
     exact sup_le hXM hmem.2
   refine hLM ?_
   have := conjSub_mono l⁻¹ hLl
-  rwa [FourTwoTools.conjSub_inv_conjSub, conjSub_self_of_mem (L.inv_mem hl)] at this
+  rwa [E1.conjSub_inv_left_cancel, conjSub_self_of_mem (L.inv_mem hl)] at this
 
 end LocMax
 

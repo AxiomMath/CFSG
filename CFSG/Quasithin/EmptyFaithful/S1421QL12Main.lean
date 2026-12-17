@@ -20,7 +20,7 @@ theorem pCoreOf_le_sOf_of_mem_cComp (st : Setting1427 T M H K1)
   intro x hx
   have N := st.notation_
   have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo st.hyp.sylow st.hyp.m_max.1.2
-  have hxT : x ∈ T := pCoreOf_two_le_of_isSylowTwoOf hTM hx
+  have hxT : x ∈ T := F53Push.pCoreOf_le_of_sylow hTM hx
   refine Subgroup.mem_inf.mpr ⟨hxT, ?_⟩
   by_contra hxN
   obtain ⟨b, hb, hbodd, hbnot⟩ := exists_odd_borel_not_mem_solvRad N.sylow N.bender

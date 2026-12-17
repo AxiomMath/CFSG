@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.TabChainLv
 public import CFSG.Certificates.Kernel.SporSch.PairClProof
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem lptK_eq {l x : Nat} (hl : l < kS + kS) (hx : x < n) :
   have hj' : l * n + x < (kS + kS) * n := by nlinarith
   have h1 := Tab.blk_of ht.2.2.2.2.2.1 ht.2.2.1 hj'
   unfold ltOKT at h1
-  have h2 := Tab.bIf_true (Nat.blt_eq.mpr hj') h1
+  have h2 := Raw.bIf_of_true (Nat.blt_eq.mpr hj') h1
   have hd : Nat.div (l * n + x) n = l := by
     change (l * n + x) / n = l
     rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hx, Nat.zero_add]
@@ -70,7 +71,7 @@ include hb hp in
 theorem letter_lt {l y : Nat} (hl : l < kS + kS) (hy : y < n) :
     pg w (mask w) (letterK PS PSI kS l) y < n := by
   unfold letterK
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   by_cases hk : l < kS
   · simp only [hk, decide_true, ↓reduceIte]
     rw [(prep_PS hb hp hk).1 ⟨y, hy⟩]
@@ -108,8 +109,8 @@ theorem conjKeyT_eq {F l : Nat} {g gi : Array Nat} (hF : nfValidK nb LR F = true
   have hbn := ClR.mem_base_lt hb.2.2.2.2.2.1 (Tab.base_lt hb ho hN) hm
   have hy := letter_lt hb hp hil hbn
   have hz : (nfElt n S base (Tab.nfA nb F) ⟨_, hy⟩ : Nat) < n := Fin.isLt _
-  rw [lptK_eq ht hil hbn, hpt _ hy, lptK_eq ht hl hz, hgi, unpack_get hbn,
-    evR_nfWord (rep_tr hb hp ho hN) hnf ⟨_, hy⟩, hg, unpack_get hz]
+  rw [lptK_eq ht hil hbn, hpt _ hy, lptK_eq ht hl hz, hgi, unpack_getT hbn,
+    evR_nfWord (rep_tr hb hp ho hN) hnf ⟨_, hy⟩, hg, unpack_getT hz]
 
 end Levels
 
@@ -128,7 +129,7 @@ theorem stepNFT_spec (hne : stepNFT n w kS NR NL LT PT QT nb bs GLt X W K c h l 
         stepNFT n w kS NR NL LT PT QT nb bs GLt X W K c h l cur = cur + 1) ∨
       (cur ≤ h ∧ cur = c ∧ stepNFT n w kS NR NL LT PT QT nb bs GLt X W K c h l cur = cur) := by
   unfold stepNFT at hne ⊢
-  simp only [Orb.strictN_eq, Orb.strictB_eq, bAnd_eq, ClP.posW_eq, ClP.brec_ite, Bool.and_eq_true,
+  simp only [QMdlK.strictN_q, Orb.strictB_eq, bAnd_eq, ClP.posW_eq, KC.SlpM.chk_nIf, Bool.and_eq_true,
     Nat.blt_eq, Nat.beq_eq, Nat.succ_eq_add_one] at hne ⊢
   split_ifs at hne ⊢ with h1 h2 h3 h4
   all_goals first
@@ -140,7 +141,7 @@ theorem stepNFT_spec (hne : stepNFT n w kS NR NL LT PT QT nb bs GLt X W K c h l 
 theorem stepNFT_fail : stepNFT n w kS NR NL LT PT QT nb bs GLt X W K c h l failC = failC := by
   have hj : ClP.posW W h l ≤ 1048575 := Nat.and_le_right
   unfold stepNFT
-  simp only [Orb.strictN_eq, Orb.strictB_eq, bAnd_eq, ClP.posW_eq, ClP.brec_ite, Bool.and_eq_true,
+  simp only [QMdlK.strictN_q, Orb.strictB_eq, bAnd_eq, ClP.posW_eq, KC.SlpM.chk_nIf, Bool.and_eq_true,
     Nat.blt_eq, Nat.beq_eq, Nat.succ_eq_add_one]
   generalize ClP.posW W h l = j at hj ⊢
   have hf := ClP.failC_eq
@@ -186,7 +187,7 @@ theorem closNFT_proved {n w kS nb BP NS CH NR NL NT BT NQ BQ kg c cap nS R H nB 
     intro i hi
     have h1 := all_of_blocks hcB hrec i hi
     unfold recOKT at h1
-    rw [Orb.blt_true hi] at h1
+    rw [blt_t hi] at h1
     have h2 : strictB (nfX nb (X i)) (fun x => bAnd(allN nb (fun t =>
         Nat.blt (Nat.land (Nat.shiftRight x (Nat.mul (nat_lit 16) t)) (nat_lit 65535))
           (rcnt (LR t))), Nat.beq (K i) (nfKeyT n w NR NL LT PT nb base.toList x))) = true := h1
@@ -197,7 +198,7 @@ theorem closNFT_proved {n w kS nb BP NS CH NR NL NT BT NQ BQ kg c cap nS R H nB 
   have hD := nodup_of_strictInc_mergeSort srt
   have hgr : ∀ l < gens.size, ∀ y < n, (gens[l]!)[y]! < n ∧ (gensInv[l]!)[y]! < n := by
     intro l hl' y hy
-    rw [(hgl l hl').1, (hgl l hl').2, unpack_get hy, unpack_get hy]
+    rw [(hgl l hl').1, (hgl l hl').2, unpack_getT hy, unpack_getT hy]
     exact ⟨letter_lt hb hp (hGLt l hl') hy,
       letter_lt hb hp (Tab.letterK_invL (PS := PS) (PSI := PSI) (hGLt l hl')).2 hy⟩
   have hrr : ∀ x ∈ baseImgs base.toList (RP.map (unpack n w)), x < n := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.E3Closed
 public import CFSG.Quasithin.Background.E1Param
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -22,7 +25,7 @@ variable {G : Type u} [Group G] [Finite G] {V : Subgroup G}
 theorem exists_mem_le_mQuot_eq {B : Subgroup G} (hB : IsElemAbelian 2 B) {c : ℕ}
     (hc : c < rk ↥B) {b : G} (hb : b ∈ B) :
     ∃ D : Subgroup G, D ≤ B ∧ b ∈ D ∧ mQuot B D = c := by
-  have hB2 : IsPGroup 2 B := B2F.isPGroup_of_isElemAbelian hB
+  have hB2 : IsPGroup 2 B := G92.isPGroup_two_of_elem hB
   have hcard : Nat.card B = 2 ^ rk ↥B := card_eq_two_pow_of_isPGroup hB2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set x : ↥B := ⟨b, hb⟩ with hx
@@ -46,15 +49,15 @@ theorem exists_mem_le_mQuot_eq {B : Subgroup G} (hB : IsElemAbelian 2 B) {c : �
 omit [Finite G] in
 theorem rk_conjSubgroup (V : Subgroup G) (g : G) : rk ↥(conjSubgroup V g) = rk ↥V := by
   unfold rk
-  rw [card_conjSubgroup]
+  rw [S153E.card_conjSubgroup153]
 
 theorem le_wClos_of_mQuot_le (hV : IsElemAbelian 2 V) {X B : Subgroup G} (g : G) (hBX : B ≤ X)
     (hBg : B ≤ conjSubgroup V g) {k : ℕ} (hk : mQuot (conjSubgroup V g) B ≤ k)
     (hkV : k < rk ↥V) : B ≤ wClos V k X := by
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup hV g
-  have hVg2 : IsPGroup 2 (conjSubgroup V g) := B2F.isPGroup_of_isElemAbelian hVg
+  have hVg2 : IsPGroup 2 (conjSubgroup V g) := G92.isPGroup_two_of_elem hVg
   have hB2 : IsPGroup 2 B := hVg2.to_le hBg
-  have hBab : IsElemAbelian 2 B := B2F.isElemAbelian_mono hBg hVg
+  have hBab : IsElemAbelian 2 B := Fan86.Sigma3.elem_mono hBg hVg
   set m := mQuot (conjSubgroup V g) B with hm
   have hrk : rk ↥(conjSubgroup V g) = m + rk ↥B := by
     have h := card_eq_two_pow_mul hVg2 hBg
@@ -84,9 +87,9 @@ theorem mQuot_eq_of_card_eq {V V' A : Subgroup G} (hV : IsPGroup 2 V) (hV' : IsP
 
 theorem mQuot_conj_eq {A : Subgroup G} (hV : IsElemAbelian 2 V) {g : G} (hAV : A ≤ V)
     (hAg : A ≤ conjSubgroup V g) : mQuot V A = mQuot (conjSubgroup V g) A :=
-  mQuot_eq_of_card_eq (B2F.isPGroup_of_isElemAbelian hV)
-    (B2F.isPGroup_of_isElemAbelian (isElemAbelian_conjSubgroup hV g)) hAV hAg
-    (card_conjSubgroup V g).symm
+  mQuot_eq_of_card_eq (G92.isPGroup_two_of_elem hV)
+    (G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hV g)) hAV hAg
+    (S153E.card_conjSubgroup153 V g).symm
 
 omit [Finite G] in
 theorem lt_sParam_of_lt (hV : IsElemAbelian 2 V) {k : ℕ} (hr : (k : ℕ∞) < rParam V)
@@ -129,14 +132,14 @@ variable {G : Type u} [Group G] [Finite G] {V H S : Subgroup G}
 
 theorem pCoreOf_le_of_isE {j : ℕ} {A K : Subgroup G} (hK : E1.IsE j H S A K) :
     pCoreOf 2 K ≤ S :=
-  (B6.pCoreOf_two_le_of_isSylowTwoOf hK.2.2.1).trans inf_le_left
+  (pCoreOf_le_of_isSylowTwoOf hK.2.2.1).trans inf_le_left
 
 theorem e3_17_mQuot (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) {i j : ℕ} {A K : Subgroup G}
     (hAS : A ≤ S) (hAV : A ≤ V) (hAi : mQuot V A ≤ i) (hK : E1.IsE j H S A K) :
     mQuot V (A ⊓ pCoreOf 2 K) ≤ i + j := by
-  have hAab : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAV hV
+  have hAab : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAV hV
   obtain ⟨-, hcard⟩ := card_le_of_isE hS hAS hAab hK
-  have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAab
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAab
   have hmB : mQuot A (A ⊓ pCoreOf 2 K) ≤ j := by
     have e := card_eq_two_pow_mul hA2 (inf_le_left : A ⊓ pCoreOf 2 K ≤ A)
     rw [e] at hcard
@@ -162,15 +165,6 @@ theorem e3_17_cent_le (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) {i j k : �
   have h1 := rParam_le_mQuot (inf_le_left.trans hAV) hnot
   have hmk : mQuot V (A ⊓ pCoreOf 2 K) ≤ k := (e3_17_mQuot hV hS hAS hAV hAi hK).trans hijk
   exact absurd (lt_of_lt_of_le hkr (h1.trans (Nat.cast_le.2 hmk))) (lt_irrefl _)
-
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {K W : Subgroup G} (hKW : K ≤ Subgroup.normalizer (W : Set G)) :
-    K ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  intro h hh
-  rw [← conjSubgroup_eq_iff_mem_normalizer]
-  have h1 : conjSubgroup K h = K := conjSubgroup_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer hh)
-  have h2 : conjSubgroup W h = W := conjSubgroup_eq_iff_mem_normalizer.2 (hKW hh)
-  rw [conjSubgroup_inf, conjSubgroup_centralizer, h1, h2]
 
 theorem e3_17_le (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) {i j k : ℕ}
     (hijk : i + j ≤ k) (hkr : (k : ℕ∞) < rParam V) (hkV : k < rk ↥V) {A K : Subgroup G}
@@ -198,7 +192,7 @@ theorem e3_17_le (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) {i j k : ℕ}
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K).trans (normalizer_le_normalizer_wClos Q)
   have hY : K ⊓ Subgroup.centralizer (W : Set G) ≤
       kerIn (K ⊓ Subgroup.normalizer (V : Set G)) K :=
-    le_kerIn_of_le_normalizer (inf_le_inf_left K hNV) (le_normalizer_inf_centralizer hKW)
+    le_kerIn_of_le_normalizer (inf_le_inf_left K hNV) (s14111_le_normalizer_inf_centralizer hKW)
   have hCY : cClos V k S ≤ kerIn (K ⊓ Subgroup.normalizer (V : Set G)) K :=
     fun x hx => hY ⟨hCK hx, hCW hx⟩
   have h2 : IsPGroup 2 (cClos V k S) := hS.isPGroup.to_le inf_le_left
@@ -214,7 +208,7 @@ theorem e3_17_comm_ne (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) {i j k : �
   have h1 : ⁅twoResidual K, cClos V k (pCoreOf 2 K)⁆ ≠ ⊥ := fun h =>
     hne (le_bot_iff.1 (h ▸ Subgroup.commutator_mono le_rfl hle))
   refine ⟨h1, fun hA => h1 ?_⟩
-  have hAK : A ≤ K := (card_le_of_isE hS hAS (B2F.isElemAbelian_mono hAV hV) hK).1
+  have hAK : A ≤ K := (card_le_of_isE hS hAS (Fan86.Sigma3.elem_mono hAV hV) hK).1
   have hKC : K ≤ Subgroup.normalizer (cClos V k (pCoreOf 2 K) : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K).trans (normalizer_le_normalizer_cClos _)
   have hAC : A ≤ Subgroup.centralizer (cClos V k (pCoreOf 2 K) : Set G) :=
@@ -243,7 +237,7 @@ theorem e3_17_two_core (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) {i j k : 
   set Q := pCoreOf 2 K with hQ
   set W := wClos V k Q with hW
   have hNV := e3_17_cent_le hV hS hijk hkr hkV hAS hAV hAi hK
-  have hAK : A ≤ K := (card_le_of_isE hS hAS (B2F.isElemAbelian_mono hAV hV) hK).1
+  have hAK : A ≤ K := (card_le_of_isE hS hAS (Fan86.Sigma3.elem_mono hAV hV) hK).1
   have hKC : K ≤ Subgroup.normalizer (cClos V k Q : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K).trans (normalizer_le_normalizer_cClos _)
   have hmk : mQuot V (A ⊓ Q) ≤ k := (e3_17_mQuot hV hS hAS hAV hAi hK).trans hijk

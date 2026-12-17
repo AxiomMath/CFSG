@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bStmt
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bQ8
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,28 +37,11 @@ theorem innAut_normal (S : Type) [Group S] : (innAut S).Normal where
     ext y
     simp [MulAut.conj_apply]
 
-theorem ker_conj_eq_center (S : Type) [Group S] :
-    (MulAut.conj : S →* MulAut S).ker = Subgroup.center S := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have h1 := congrArg (fun φ : MulAut S => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    exact mul_inv_eq_iff_eq_mul.mpr (h g).symm
-
 theorem isLThreeTwoPower_innAut (S : Type) [Group S]
     (h : IsLThreeTwoPower (S ⧸ Subgroup.center S)) : IsLThreeTwoPower ↥(innAut S) :=
   isLThreeTwoPower_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center S).symm).trans
+    ((QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj S).symm).trans
       (QuotientGroup.quotientKerEquivRange (MulAut.conj : S →* MulAut S))) h
-
-theorem finite_mulAut (S : Type) [Group S] [Finite S] : Finite (MulAut S) :=
-  Finite.of_injective (fun e : MulAut S => (e : S → S)) DFunLike.coe_injective
 
 theorem isElemAbelian_subgroupOf {G : Type} [Group G] {N E : Subgroup G} (_hEN : E ≤ N)
     (hE : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.subgroupOf N) := by
@@ -68,14 +53,6 @@ theorem isElemAbelian_subgroupOf {G : Type} [Group G] {N E : Subgroup G} (_hEN :
   · apply Subtype.ext
     have h := hE.2 x.1 hx
     simpa using h
-
-theorem isSylowOf_subgroupOf_top {G : Type} [Group G] [Finite G] {N U : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf 2 U N) :
-    CFSG.ABGLocalTools.IsSylowOf 2 (U.subgroupOf N) ⊤ := by
-  obtain ⟨_, hP, hdvd⟩ := (CFSG.ABGLocalTools.isSylowOf_iff (G := G)).mp h
-  refine (CFSG.ABGLocalTools.isSylowOf_iff (G := ↥N)).mpr ⟨le_top, hP.comap_subtype, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact hdvd
 
 theorem permutable_subgroupOf {G : Type} [Group G] {N E U : Subgroup G} (hEN : E ≤ N)
     (hUN : U ≤ N) (h : Permutable E U) : Permutable (E.subgroupOf N) (U.subgroupOf N) := by
@@ -135,7 +112,7 @@ theorem geom_transport (hG : K21bGeom) {G : Type} [Group G] [Finite G] {N E U : 
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEN).toEquiv]
     exact hE9
   have hnorm := hG ↥N hS (E.subgroupOf N) (U.subgroupOf N) (isElemAbelian_subgroupOf hEN hE) hE9'
-    (isSylowOf_subgroupOf_top hU) (permutable_subgroupOf hEN hUN hperm)
+    (GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hU) (permutable_subgroupOf hEN hUN hperm)
   intro e he u hu
   have h1 : (⟨e, hEN he⟩ : ↥N) ∈ E.subgroupOf N := he
   have h2 := (Subgroup.mem_normalizer_iff.mp (hnorm h1) ⟨u, hUN hu⟩).mp hu
@@ -179,11 +156,6 @@ theorem commute_of_le (hG : K21bGeom) {G : Type} [Group G] [Finite G] {N E T : S
         (orderOf_dvd_of_pow_eq_one hk'))
   exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hc1)
 
-theorem normalizerMonoidHom_coe {G : Type} [Group G] (E : Subgroup G)
-    (n : ↥(Subgroup.normalizer (E : Set G))) (x : ↥E) :
-    ((E.normalizerMonoidHom n x : ↥E) : G) = (n : G) * x * (n : G)⁻¹ :=
-  rfl
-
 theorem claimA (hG : K21bGeom) (Jh : Type) [Group Jh] [Finite Jh]
     (hL : IsLThreeTwoPower (Jh ⧸ Subgroup.center Jh)) (E T' : Subgroup (MulAut Jh))
     (hE : CFSG.Open.IsElemAbelian 3 E) (hE9 : Nat.card E = 9) (hT'p : IsPGroup 2 T')
@@ -191,14 +163,14 @@ theorem claimA (hG : K21bGeom) (Jh : Type) [Group Jh] [Finite Jh]
     (hperm : Permutable E T') (hQ8 : HasQ8 (autInduced T' E)) {g : MulAut Jh} (hgT : g ∈ T')
     (hgN : g ∈ Subgroup.normalizer (E : Set (MulAut Jh))) (hgI : g ∈ innAut Jh) {e : MulAut Jh}
     (he : e ∈ E) : g * e = e * g := by
-  have := finite_mulAut Jh
+  have := quotFiniteMulAut Jh
   have := innAut_normal Jh
   have hdich : (E ⊓ innAut Jh).subgroupOf E = ⊥ ∨ (E ⊓ innAut Jh).subgroupOf E = ⊤ := by
     refine eq_bot_or_eq_top_of_hasQ8 (V := ↥E) (fun x y => hE.1.is_comm.comm x y)
       (fun x => Subtype.ext (by simpa using hE.2 x.1 x.2)) hE9 hQ8 _ ?_
     rintro a ⟨n, hn, rfl⟩ x hx
     show ((E.normalizerMonoidHom n x : ↥E) : MulAut Jh) ∈ E ⊓ innAut Jh
-    rw [normalizerMonoidHom_coe]
+    rw [actN_mk_coe]
     exact ⟨((Subgroup.mem_normalizer_iff.mp n.2) x).mp x.2,
       (innAut_normal Jh).conj_mem x hx.2 n⟩
   rcases hdich with h | h
@@ -222,7 +194,7 @@ theorem autInduced_comm {G : Type} [Group G] (T E : Subgroup G)
   rintro a ⟨s, hs, rfl⟩ b ⟨t, ht, rfl⟩
   rw [← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement]
   ext x
-  rw [normalizerMonoidHom_coe]
+  rw [actN_mk_coe]
   have hc := hcomm s hs t ht s.2 t.2 x x.2
   have h1 : (((⁅s, t⁆ : ↥(Subgroup.normalizer (E : Set G))) : G)) = ⁅(s : G), (t : G)⁆ := rfl
   rw [h1, hc, mul_inv_cancel_right]

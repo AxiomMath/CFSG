@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNFour
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGoldschmidt
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNConn
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 
 public section
 
@@ -35,7 +38,7 @@ theorem zStarIn_eq_oddIn_of_zOne {a : G} {J W K S : Subgroup G}
   refine GrSLit.le_map_pPrimeCore (map_subtype_le _) (fun k hk z hz => ?_) hodd
   have : (Open.fusionZStar ↥K).Characteristic := inferInstance
   exact (mem_normalizer_iff.mp
-    (normalizer_le_normalizer_map_of_characteristic K (Open.fusionZStar ↥K) (le_normalizer hk))
+    (normalizer_le_normalizer_map_characteristic K (Open.fusionZStar ↥K) (le_normalizer hk))
     z).mp hz
 
 theorem mem_normalizer_of_orderOf_eq_two [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
@@ -75,7 +78,7 @@ theorem mem_normalizer_of_orderOf_eq_two [IsSimpleGroup G] (hnab : ∃ a b : G, 
     by_contra hsM₀
     have hss : s * s = 1 := by rw [← pow_two, ← hs2, pow_orderOf_eq_one]
     have hsK : conjugate K s ≠ K := fun e =>
-      hsM₀ (mem_inf.mpr ⟨hTM hsT, mem_normalizer_of_conjugate_eq e⟩)
+      hsM₀ (mem_inf.mpr ⟨hTM hsT, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e⟩)
     have hU : (T ⊓ M₀).relIndex T = 2 := by
       rw [relIndex_eq_two_iff]
       refine ⟨s, hsT, fun b hb => ?_⟩
@@ -94,8 +97,8 @@ theorem mem_normalizer_of_orderOf_eq_two [IsSimpleGroup G] (hnab : ∃ a b : G, 
       apply hsM₀
       have h1 := hconj m hmM _ (mem_inf.mp hgU).2
       rwa [hm, show m * (m⁻¹ * s * m) * m⁻¹ = s by group] at h1
-    · exact hres (HeSN.mem_twoResidualOf_top' hnab s)
-  obtain ⟨n, hnM, hny⟩ := hTsyl.exists_conj_le (zpowers_le.mpr hyM) (HeSN.isPGroup_zpowers hy2)
+    · exact hres (TBLit.L34FU.mem_twoResidualOf_top hnab s)
+  obtain ⟨n, hnM, hny⟩ := hTsyl.exists_conj_le (zpowers_le.mpr hyM) (isPGroup_zpowers_of_two hy2)
   have hny2 : orderOf (n * y * n⁻¹) = 2 := by
     rw [← hy2]
     exact (SemiconjBy.orderOf_eq n (show n * y = n * y * n⁻¹ * n by group)).symm
@@ -130,7 +133,7 @@ theorem exists_order_four
       u * u ∈ normalizer (K : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKtK : K ≤ normalizer (conjugate K t : Set G) :=
     (GrS5.commutator_le_of_ne (conjugate_le_of_mem hKM htM)
       hKM (isPComponent_conjugate_subgroupOf htM hKc) hKc hKt).2
@@ -140,7 +143,7 @@ theorem exists_order_four
       g * x * g⁻¹ ∈ coreActionKernel K :=
     fun hg hx => UnbalancedLayer.conj_mem_coreActionKernel hg hx
   have hKk : ∀ k ∈ K, conjugate K (t * k) = conjugate K t := fun k hk => by
-    rw [← conjugate_conjugate, conjugate_eq_of_mem_normalizer (hKtK hk)]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer (hKtK hk)]
   by_cases hin : t * t ∈ K ⊔ coreActionKernel K
   ·
     exfalso
@@ -169,7 +172,7 @@ theorem exists_order_four
     have hDK : IsSylowTwoIn (T ⊓ normalizer (K : Set G) ⊓ K) K := by
       rwa [inf_assoc, inf_of_le_right (le_normalizer : K ≤ normalizer (K : Set G))]
     obtain ⟨y₀, hy₀S, hd, hy₀y₀⟩ := hCoset G K (T ⊓ normalizer (K : Set G))
-      (commutator_eq_of_isPComponent hKM hKc) hKL hKZ inf_le_right hD2 hDK (t * t)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKM hKc) hKL hKZ inf_le_right hD2 hDK (t * t)
       (mem_inf.mpr ⟨mul_mem htT htT, httK⟩)
     have hy₀N := (mem_inf.mp hy₀S).2
     have hy₀K : y₀ ∉ K ⊔ coreActionKernel K := fun h => hin (by
@@ -204,7 +207,7 @@ theorem exists_order_four
       exact hu4
     · rw [hu2] at h1
       rw [eq_inv_of_mul_eq_one_left h1]
-      exact mem_sup_right (inv_mem hcK')
+      exact Subgroup.mem_sup_right (inv_mem hcK')
     · rw [hu2]
       exact mul_mem hy₀N (mem_coreActionKernel.mp hcK').1
 

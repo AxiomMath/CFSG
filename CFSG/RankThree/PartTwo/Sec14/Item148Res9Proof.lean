@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res9ProofFix
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ProofLift
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ProofAut
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,15 +29,6 @@ namespace Item148Res9
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-theorem thetaQuotMulAut_compAction_of_mem (L : Subgroup Γ) {y : Γ} (hy : y ∈ L) :
-    thetaQuotMulAut L (compAction L ⟨y, Subgroup.le_normalizer hy⟩) =
-      MulAut.conj ((⟨y, hy⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) := by
-  ext x
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [thetaQuotMulAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
-
 theorem eq_one_of_linear {M : Type} [Group M] {K : Type} [Field K] [Finite K] (p : ℕ)
     [Fact p.Prime] [CharP K p] (h3 : (3 : K) ≠ 0) (e : M ≃* projectiveSL 3 K) {β : MulAut M}
     (hβD : MulAut.congr e β ∈ linearAutGroup 3 K) {n : ℕ} (hn : (n : K) ≠ 0) (hβn : β ^ n = 1)
@@ -44,7 +40,7 @@ theorem eq_one_of_linear {M : Type} [Group M] {K : Type} [Field K] [Finite K] (p
       rintro _ ⟨r, hr, rfl⟩
       rw [hB]
       change MulAut.congr e β (e r) = e r
-      rw [congr_apply_apply148, hfix r hr]) (Subgroup.mem_map_of_mem _ hu)
+      rw [mulAut_congr_apply_apply, hfix r hr]) (Subgroup.mem_map_of_mem _ hu)
     (Subgroup.mem_map_of_mem _ hv) (by
       intro h
       apply huv
@@ -64,7 +60,7 @@ theorem eq_one_of_unitary {M : Type} [Group M] {p f : ℕ} {K : Type} [Field K]
       rintro _ ⟨r, hr, rfl⟩
       rw [hB]
       change MulAut.congr e β (e r) = e r
-      rw [congr_apply_apply148, hfix r hr]) (Subgroup.mem_map_of_mem _ hu)
+      rw [mulAut_congr_apply_apply, hfix r hr]) (Subgroup.mem_map_of_mem _ hu)
     (Subgroup.mem_map_of_mem _ hv) (by
       intro h'
       apply huv
@@ -72,13 +68,6 @@ theorem eq_one_of_unitary {M : Type} [Group M] {p f : ℕ} {K : Type} [Field K]
       simpa using h')
   rw [hB] at h1
   exact (MulAut.congr e).injective (h1.trans (map_one _).symm)
-
-theorem three_ne_zero_of_charP {K : Type} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p]
-    (hp3 : p ≠ 3) : (3 : K) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_three).mp h')
 
 end Item148Res9
 
@@ -141,7 +130,7 @@ theorem kf148InnerSection_holds : KF148InnerSection := by
     rw [hker] at h1
     simpa using h1
   have haU : a ∈ Subgroup.normalizer (U : Set Γ) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨y, hy, rfl⟩
     refine (hmemU ⟨_, hconjK y y.2⟩).mpr ?_
     rw [hψa y hy]
@@ -172,7 +161,7 @@ theorem kf148InnerSection_holds : KF148InnerSection := by
   set β := thetaQuotMulAut L (compAction L ⟨b, hbL⟩) with hβ
   have hβdecomp : β = thetaQuotMulAut L (compAction L ⟨a, hEN ha⟩) *
       MulAut.conj ((⟨a⁻¹ * b, hy⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) := by
-    rw [← thetaQuotMulAut_compAction_of_mem L hy, ← map_mul, ← map_mul, hβ]
+    rw [← AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hy, ← map_mul, ← map_mul, hβ]
     congr 2
     apply Subtype.ext
     change b = a * (a⁻¹ * b)
@@ -262,7 +251,7 @@ theorem kf148InnerSection_holds : KF148InnerSection := by
   have h3n : ∀ {F : Type} [Field F] [CharP F p], ((3 ^ s : ℕ) : F) ≠ 0 := by
     intro F _ _
     rw [Nat.cast_pow]
-    exact pow_ne_zero _ (three_ne_zero_of_charP p hp3)
+    exact pow_ne_zero _ (LocalAnalysis.GLTheoremA.KD264Lie.three_ne_zero_of_charP p hp3)
   rcases hLiso with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
   ·
     obtain ⟨ψm⟩ := nonempty_projSL_mulEquiv 3 (GaloisField p (f * e'))
@@ -270,9 +259,9 @@ theorem kf148InnerSection_holds : KF148InnerSection := by
     have hcard : Nat.card (GaloisField p (f * e')) = p ^ (f * e') :=
       GaloisField.card p _ (by omega)
     have hZP : Subgroup.center (projectiveSL 3 (GaloisField p (f * e'))) = ⊥ :=
-      center_eq_bot_of_mulEquiv148 eM.symm hZL
+      GorensteinWalter.center_eq_bot_of_mulEquiv eM.symm hZL
     have hD := autFacts148_linear hp hfe hcard hq hZP
-    exact hβ1 (eq_one_of_linear p (three_ne_zero_of_charP p hp3) eM (hmemD eM hD) h3n hβn Rb
+    exact hβ1 (eq_one_of_linear p (LocalAnalysis.GLTheoremA.KD264Lie.three_ne_zero_of_charP p hp3) eM (hmemD eM hD) h3n hβn Rb
       hRbp hRbfix hu'R hv'R huv')
   ·
     have h : UnitaryFieldData p (f * e') (GaloisField p (2 * (f * e'))) :=
@@ -280,15 +269,15 @@ theorem kf148InnerSection_holds : KF148InnerSection := by
     obtain ⟨φ'⟩ := nonempty_unitaryPSU_mulEquiv_projSU h
     set eM := φ.trans φ'.symm with heM
     by_cases hQ2 : 2 < p ^ (f * e')
-    · have hZP : Subgroup.center (unitaryPSU h 3) = ⊥ := center_eq_bot_of_mulEquiv148 eM.symm hZL
+    · have hZP : Subgroup.center (unitaryPSU h 3) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eM.symm hZL
       have hD := autFacts148_unitary h hq hQ2 hZP
-      exact hβ1 (eq_one_of_unitary h (three_ne_zero_of_charP p hp3) eM (hmemD eM hD) h3n hβn Rb
+      exact hβ1 (eq_one_of_unitary h (LocalAnalysis.GLTheoremA.KD264Lie.three_ne_zero_of_charP p hp3) eM (hmemD eM hD) h3n hβn Rb
         hRbp hRbfix hu'R hv'R huv')
     ·
       have hQ : p ^ (f * e') = 2 := by
         have h2 : 2 ≤ p ^ (f * e') := hp.two_le.trans (Nat.le_self_pow (by omega) p)
         omega
-      obtain ⟨hp2, hfe1⟩ := eq_two_one_of_pow_eq_two hp hQ
+      obtain ⟨hp2, hfe1⟩ := eq_of_pow_eq_two hp hQ
       subst hp2
       rw [hfe1] at φ
       have hsol : Group.IsSolvable (L ⧸ aschbacherSolvableCore 3 L) := by

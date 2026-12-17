@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Cent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -47,10 +48,6 @@ end Chart
 section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem rootChar_neg_inv (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
 
 theorem linAct_rootDiagUnit (w : WeylGroup τ) (i : Fin τ.rank) (b : Fin τ.rank → Kˣ) :
     LinAct (rootChart τ K w i) (rootDiagUnit τ b) := by
@@ -104,7 +101,7 @@ theorem toralCentralizer_le_linActSubgroup (hK : Odd (Nat.card K)) {a : Fin Tag.
     (hγ : γ ∈ rootCharKernel a) {w : WeylGroup Tag.G2} {i : Fin Tag.G2.rank}
     (hw : w • (Pi.single i 1 : Fin Tag.G2.rank → ℤ) = γ) :
     toralCentralizer Tag.G2 K a ≤ linActSubgroup (rootChart Tag.G2 K w i) := by
-  have hK2 : ringChar K ≠ 2 := ringChar_ne_two_of_odd_nat_card hK
+  have hK2 : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK2
   obtain ⟨α, β, hcases, hker, hspan, hcomm, -⟩ := g2_toral_data hK ha hne
   have hlen := iform_ne_g2 (K := K) hcases

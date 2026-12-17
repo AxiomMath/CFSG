@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Om10Steps
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Om10Point
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Om10LinAlg
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -54,11 +55,6 @@ theorem stabSub_le {R : Subgroup G} (φ : ↥R →* GL ι K) (a : ι → K) : st
 
 end Stab
 
-theorem isOppDecomp_symm {G : Type} [Group G] {P I L₁ L₂ A₁ A₂ : Subgroup G}
-    (hd : IsOppDecomp P I L₁ L₂ A₁ A₂) : IsOppDecomp P I L₂ L₁ A₂ A₁ := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hd
-  exact ⟨h3, h4, h1, h2, by rw [sup_comm]; exact h5, by rw [inf_comm]; exact h6, h7, h8, h10, h9⟩
-
 end Om10
 
 open Om10 in
@@ -100,12 +96,12 @@ theorem step71VanishOmega10_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
       y * w * y⁻¹ ∈ Vt M (LB M Q B) B Z t := fun y hy w hw =>
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hy) w).mp hw
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
   have hxV : ∀ w ∈ Vt M (LB M Q B) B Z t, x * w * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun w hw =>
     (Subgroup.mem_normalizer_iff.mp hxVn w).mp hw
   have hxR : ∀ y ∈ Rt M (LB M Q B) t, x * y * x⁻¹ ∈ Rt M (LB M Q B) t := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hxM hxt)) y).mp hy
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hxM hxt)) y).mp hy
   have hRM : ∀ y ∈ Rt M (LB M Q B) t, y ∈ M := fun y hy => hc.Rt_le_M t hy
   have hxQn : x ∈ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2 hxM
   have hxWn : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), x * w * x⁻¹ ∈ Wt Q (Vt M (LB M Q B) B Z t) :=
@@ -379,7 +375,7 @@ theorem step71VanishOmega10_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
         intro z
         rw [← hrho y z, hy1, Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec]
       rcases eq_or_transvection_of_trivial hco (hfiso y) (hfa y) htriv with hid | hrefl
-      · have hfy : f y = 1 := Units.ext (vanishGeom_matrix_eq_of_mulVec fun w => by
+      · have hfy : f y = 1 := Units.ext (gl_ext fun w => by
           rw [hid w, Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec])
         have hmem : Subgroup.inclusion hR₀R y ∈ φ.ker := hfy
         rw [hker, Subgroup.mem_subgroupOf] at hmem
@@ -391,7 +387,7 @@ theorem step71VanishOmega10_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
         rw [hker, Subgroup.mem_subgroupOf]
         exact hy
       have hfy : f y = 1 := hmem
-      refine Units.ext (vanishGeom_matrix_eq_of_mulVec fun z => ?_)
+      refine Units.ext (gl_ext fun z => ?_)
       rw [hrho y z, hfy, Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec, hco.proj_sec,
         Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec]
   have hLimg : ∀ (h : ↥(Rt M (LB M Q B) t)) (b : Fin 5 ⊕ Fin 5 → K),
@@ -433,7 +429,7 @@ theorem step71VanishOmega10_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
       have hyR₀ : (y : G) ∈ R₀ := mem_stabSub.mpr ⟨y.2, hya⟩
       refine ⟨⟨y, hyR₀⟩, Subgroup.mem_subgroupOf.mpr ⟨Subgroup.mem_subgroupOf.mp hyL, hyR₀⟩, ?_⟩
       have hfy : f ⟨y, hyR₀⟩ = A' := hyA'
-      refine Units.ext (vanishGeom_matrix_eq_of_mulVec fun z => ?_)
+      refine Units.ext (gl_ext fun z => ?_)
       rw [hrho, hfy, hA'app, proj_eichler hco hbQ hbw hba hwa, hπw, hQw, hAz]
   have hL₁' := hLimg h₁ b₁ hL₁img hb₁Q hb₁a hb₁0
   have hL₂' := hLimg h₂ b₂ hL₂img hb₂Q hb₂a hb₂0

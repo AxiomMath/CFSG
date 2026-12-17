@@ -44,17 +44,17 @@ theorem false_of_inverts_innerTorus
   have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf hω
   set kbS : List (List ℕ) := (Native.stdBasis 5).map (liftL (τ := .E6) e6InnerVec) with hkbS
   have hlenkb : kbS.length = 5 := by
-    rw [hkbS, List.length_map, length_stdBasis']
+    rw [hkbS, List.length_map, length_stdBasis]
   have hidx : ∀ j : Fin kbS.length, j.val < Tag.E6.rank := fun j =>
     lt_of_lt_of_le j.2 (by rw [hlenkb]; decide)
   have hfam : ∀ j : Fin kbS.length,
       famV (τ := .E6) ω kbS j = e6TorParam ⟨j.val, hidx j⟩ ω := by
     intro j
-    apply rootDiagUnit_injective (τ := .E6) (K := L)
+    apply C14W1.rootDiagUnit_injective' (τ := .E6) (K := L)
     change dV ω (listVec Tag.E6.rank (kbS.get j)) = _
     have hj : kbS.get j =
         liftL (τ := .E6) e6InnerVec ((Native.stdBasis 5).get ⟨j.val, by
-          rw [length_stdBasis']; exact hlenkb ▸ j.2⟩) := by
+          rw [length_stdBasis]; exact hlenkb ▸ j.2⟩) := by
       simp [hkbS]
     rw [hj, listVec_liftL, listVec_stdBasis', subLin_single, dV_e6InnerVec hω3,
       torusElt_eq_rootDiagUnit_e6TorParam]
@@ -115,11 +115,11 @@ theorem false_of_inverts_innerTorus
   refine hanti w⁻¹ fun j z => ?_
   have h3 := (hrel j).2.2
   rw [CFSG.LieType.Chevalley.canonicalRep_conj_rootDiagUnit] at h3
-  have h4 := rootDiagUnit_injective (τ := .E6) (K := L) h3
+  have h4 := C14W1.rootDiagUnit_injective' (τ := .E6) (K := L) h3
   have h5 : rootChar (e6TorParam ⟨j.val, hidx j⟩ ω)⁻¹ z =
       rootChar (e6TorParam ⟨j.val, hidx j⟩ ω) (w⁻¹ • z) := by
     rw [h4, CFSG.LieType.Chevalley.rootChar_weylTuple]
-  rw [← h5, CFSG.LieType.Chevalley.rootChar_inv_apply]
+  rw [← h5, C14Torus.rootChar_inv_left]
 
 end NoInv
 

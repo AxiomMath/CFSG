@@ -21,17 +21,6 @@ theorem s16k_commute_oRhoTwoGL_oRhoOneGL [CharP K 2] {ι₂ ι : Type} [Fintype 
   rw [oblk_mul, oblk_mul, Matrix.one_mul, rhoOne_mul_rhoTwo]
 
 omit [Finite K] in
-theorem s16k_oRhoTwoGL_injective {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂]
-    [Fintype ι] [DecidableEq ι] (oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι) :
-    Function.Injective (oRhoTwoGL (K := K) oe) := by
-  intro A A' h
-  have h1 := congrArg (fun x : GL ι K => (x : Matrix ι ι K)) h
-  simp only [coe_oRhoTwoGL] at h1
-  have h2 := (oblk_injective h1).2
-  rw [rhoTwoMat_apply, rhoTwoMat_apply, fromBlocks_inj] at h2
-  exact Subtype.ext h2.1
-
-omit [Finite K] in
 theorem s16k_oRhoOneGL_injective {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂]
     [Fintype ι] [DecidableEq ι] (oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι) :
     Function.Injective (oRhoOneGL (K := K) oe) := by
@@ -52,20 +41,6 @@ theorem s16k_oRhoOneGL_injective {ι₂ ι : Type} [Fintype ι₂] [DecidableEq 
   · exact f2
   · exact f3
   · exact f4
-
-omit [Finite K] in
-theorem s16k_transpose_inv_pow {A : SL(2, K)} {n : ℕ} (h : A ^ n = 1) :
-    (Matrix.SpecialLinearGroup.transpose A⁻¹) ^ n = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_transpose,
-    ← Matrix.transpose_pow, ← Matrix.SpecialLinearGroup.coe_pow, inv_pow, h, inv_one]
-  simp
-
-omit [Finite K] in
-theorem s16k_single_ne_zero_om {ι : Type} [DecidableEq ι] (i : ι) :
-    (Pi.single i 1 : ι → K) ≠ 0 := fun h => by
-  have h1 := congrFun h i
-  simp at h1
 
 theorem s16k_zpowers_pow_eq_one {G : Type*} [Group G] {x : G} {p : ℕ}
     (hx : orderOf x = p) {z : G} (hz : z ∈ Subgroup.zpowers x) : z ^ p = 1 := by
@@ -103,7 +78,7 @@ theorem s16k_omega_blocks [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [Decidab
     rw [coe_oRhoOneGL]
     exact quad_oblk_mulVec_eq hQ (fun w => by simp) (quadPlus_two_rhoOne g) v
   · exact s16k_commute_oRhoTwoGL_oRhoOneGL oe g g
-  · rw [orderOf_injective (oRhoTwoGL oe) (s16k_oRhoTwoGL_injective oe) g, hg]
+  · rw [orderOf_injective (oRhoTwoGL oe) (ORigid.oRhoTwoGL_injective oe) g, hg]
   · rw [orderOf_injective (oRhoOneGL oe) (s16k_oRhoOneGL_injective oe) g, hg]
   · intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem

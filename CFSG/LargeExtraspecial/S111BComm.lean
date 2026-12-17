@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S111BDefs
 public import CFSG.LargeExtraspecial.S111CNorm
 public import CFSG.LargeExtraspecial.S111ATrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -53,7 +54,7 @@ omit [Finite G] in
 theorem cl_conj_eq_of_comm_mem {x s : G} (hx : x ∈ S.QG)
     (hc : x * s * x⁻¹ * s⁻¹ ∈ zpowers S.z) : S.cl (s * x * s⁻¹) = S.cl x := by
   have e : s * x * s⁻¹ = (x * s * x⁻¹ * s⁻¹)⁻¹ * x := by group
-  rcases (Setting.mem_zpowers_iff_of_mul_self S.z_mul_z).mp hc with h1 | h1
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp hc with h1 | h1
   · rw [e, h1, inv_one, one_mul]
   · rw [e, h1, S.z_inv, ← S.z_comm_QG hx, S.cl_mul_z hx]
 
@@ -80,7 +81,7 @@ theorem Pair111.cl_conj_eq_of_commute (P : Pair111 S g A h k k') {j : G}
 theorem Pair111.mem_normalizer_of_commute (P : Pair111 S g A h k k') {σ τ : S.O}
     (hσ : σ ∈ S.Lbar k) (hσ1 : σ ≠ 1) (hτ : τ ∈ S.Lbar k') (hτ1 : τ ≠ 1)
     (hc : σ * τ = τ * σ) : τ ∈ normalizer (S.Lbar k : Set S.O) := by
-  obtain ⟨t, htL, rfl⟩ := (mem_Lbar S).mp hτ
+  obtain ⟨t, htL, rfl⟩ := (Setting.mem_Lbar_iff S).mp hτ
   have hkQ := P.memQ
   have hAt : A.map (MulAut.conj (t : G)).toMonoidHom = A :=
     P.cfg.map_conj_eq_of_commute_Lbar P.mem P.ne hσ hσ1 hc.symm
@@ -93,9 +94,9 @@ theorem Pair111.mem_normalizer_of_commute (P : Pair111 S g A h k k') {σ τ : S.
   have hLt : S.Lbar ((t : G) * k) = (S.Lbar k).map (MulAut.conj (S.ρ t)).toMonoidHom :=
     Lbar_mul S t k
   have hne1 : (t : G) * k * S.z * ((t : G) * k)⁻¹ ≠ k * S.z * k⁻¹ := fun e => hN
-    (mem_normalizer_of_map_conj_eq (by rw [← hLt]; exact Lbar_eq_of_conj_eq S e))
+    (mem_normalizer_of_map_conj_eq' (by rw [← hLt]; exact Setting.Lbar_eq_of_conj_eq S e))
   have hne2 : (t : G) * k * S.z * ((t : G) * k)⁻¹ ≠ k * S.z * k⁻¹ * S.z := fun e => hN
-    (mem_normalizer_of_map_conj_eq
+    (mem_normalizer_of_map_conj_eq'
       (by rw [← hLt]; exact Lbar_eq_of_conj_eq_mul_z S hkQ P.ne e))
   have hσt : σ ∈ S.Lbar ((t : G) * k) := by
     rw [mem_Lbar_mul_iff, mul_assoc, hc, inv_mul_cancel_left]
@@ -122,14 +123,14 @@ theorem Pair111.mem_normalizer_of_commute (P : Pair111 S g A h k k') {σ τ : S.
         x * (j * S.z * j⁻¹) = j * S.z * j⁻¹ * x →
         ((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl x) = S.cl x := by
       intro j hj hjz hσj hxj
-      obtain ⟨s, hsL, hs⟩ := (mem_Lbar S).mp hσj
+      obtain ⟨s, hsL, hs⟩ := (Setting.mem_Lbar_iff S).mp hσj
       rw [← hs, S.ρ_cl s hxQ]
       exact P.cl_conj_eq_of_commute hj hjz (Subgroup.mem_inf.mp hsL).1 (hsA s hs) hx hxj
     rcases commute_or_commute_or_commute hxQ hkQ (P.cfg.inc.le_QG hα'A) with h1 | h1 | h1
     · exact key k P.mem P.ne hσ h1
     · exact key _ hα'A (conj_ne_z' S t.2 P.ne) hσt h1
     · exact key k'' hk''A hk''z hσk'' (by rw [← hk'']; exact h1)
-  obtain ⟨s₀, hs₀L, hs₀⟩ := (mem_Lbar S).mp hσ
+  obtain ⟨s₀, hs₀L, hs₀⟩ := (Setting.mem_Lbar_iff S).mp hσ
   have hs₀Q : (s₀ : G) ∉ S.QG := fun hq => hσ1 (by rw [← hs₀]; exact (S.ρ_eq_one_iff s₀).mpr hq)
   have hfixβ := hfix _ P.mem'
   rw [← hs₀, S.ρ_cl s₀ P.memQ'] at hfixβ
@@ -149,7 +150,7 @@ theorem Pair111.mem_normalizer_of_commute (P : Pair111 S g A h k k') {σ τ : S.
     · exact Subgroup.mul_mem _ ((S.conjBy k').conj_mem_QG hαM htQ) (Subgroup.inv_mem _ htQ)
   have e : (t : G) * k * S.z * ((t : G) * k)⁻¹ =
       (k * S.z * k⁻¹ * t * (k * S.z * k⁻¹)⁻¹ * (t : G)⁻¹)⁻¹ * (k * S.z * k⁻¹) := by group
-  rcases (Setting.mem_zpowers_iff_of_mul_self S.z_mul_z).mp hcm with h1 | h1
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp hcm with h1 | h1
   · exact hne1 (by rw [e, h1, inv_one, one_mul])
   · exact hne2 (by rw [e, h1, S.z_inv, ← S.z_comm_QG hkQ])
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.SolD3.Struct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -9,37 +11,11 @@ namespace CFSG.CGT.PushingUpLit.E3A
 open CFSG CFSG.Assembly CFSG.CGT.PushingUpLit.SolK CFSG.RankThree.PartOne.SolD3
 open CFSG.Assembly (pCoreOf)
 
-theorem le_sylow_of_le_normalizer {G : Type*} [Group G] (S : Sylow 2 G) {K : Subgroup G}
-    (hK : IsPGroup 2 K) (h : K ≤ Subgroup.normalizer ((S : Subgroup G) : Set G)) :
-    K ≤ (S : Subgroup G) :=
-  le_sup_left.trans
-    (S.maximal_isPGroup.eq_of_ge (hK.to_sup_of_normal_right' S.isPGroup h) le_sup_right).le
-
 theorem le_sylow_of_normalizes {G : Type*} [Group G] (S : Sylow 2 G) {K : Subgroup G}
     (hK : IsPGroup 2 K) (h : (S : Subgroup G) ≤ Subgroup.normalizer (K : Set G)) :
     K ≤ (S : Subgroup G) :=
   le_sup_right.trans
     (S.maximal_isPGroup.eq_of_ge (S.isPGroup.to_sup_of_normal_right' hK h) le_sup_left).le
-
-theorem exists_central_of_normalizes {G : Type*} [Group G] [Finite G] {S K : Subgroup G}
-    (hS : IsPGroup 2 S)
-    (hKS : K ≤ S) (hK1 : K ≠ ⊥) (hSN : S ≤ Subgroup.normalizer (K : Set G)) :
-    ∃ k ∈ K, k ≠ 1 ∧ ∀ s ∈ S, k * s = s * k := by
-  have hnorm : (K.subgroupOf S).Normal :=
-    ⟨fun x hx g => (Subgroup.mem_normalizer_iff.1 (hSN g.2) x).1 hx⟩
-  have hne : K.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hK1
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hKS hx⟩ : S) ∈ K.subgroupOf S := hx
-    rw [h, Subgroup.mem_bot] at this
-    exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
-  have : Group.IsNilpotent S := hS.isNilpotent
-  obtain ⟨⟨u, huK, huZ⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  exact ⟨u, huK, fun h => hu1 (Subtype.ext (Subtype.ext h)), fun s hs =>
-    (congrArg Subtype.val (Subgroup.mem_center_iff.1 huZ ⟨s, hs⟩)).symm⟩
 
 @[expose] def SylowCenterTwo (G : Type*) [Group G] : Prop :=
   ∀ S : Sylow 2 G, ∀ u v : G, u ∈ (S : Subgroup G) → v ∈ (S : Subgroup G) →
@@ -135,7 +111,7 @@ theorem W_le_center_sylow {M X : Subgroup G} {a : G} (h : Hyp3 G M X) (hb : Blk3
     ∀ w ∈ pCoreOf 2 X, w ∈ (S : Subgroup G) ∧ ∀ s ∈ (S : Subgroup G), s * w * s⁻¹ = w := by
   have hWM : pCoreOf 2 X ≤ M := h.W_le_Q.trans (pCoreOf_le_self M)
   have hWS : pCoreOf 2 X ≤ (S : Subgroup G) :=
-    le_sylow_of_le_normalizer S (isPGroup_pCoreOf' X) (by rw [← hM]; exact hWM)
+    le_sylow_of_le_normalizer S (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X) (by rw [← hM]; exact hWM)
   have hSM : (S : Subgroup G) ≤ M := by
     rw [hM]
     exact Subgroup.le_normalizer
@@ -161,7 +137,7 @@ theorem false_of_sylowCenterTwo {R X : Subgroup G} {a : G}
     refine ⟨fun hw => h.W_normalized (hSM hs) hw, fun hw => ?_⟩
     have := h.W_normalized ((Subgroup.normalizer (R : Set G)).inv_mem (hSM hs)) hw
     simpa [mul_assoc] using this
-  have hWS : pCoreOf 2 X ≤ (S : Subgroup G) := le_sylow_of_normalizes S (isPGroup_pCoreOf' X) hSW
+  have hWS : pCoreOf 2 X ≤ (S : Subgroup G) := le_sylow_of_normalizes S (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X) hSW
   obtain ⟨u, huW, hu1, huc⟩ := exists_central_of_normalizes S.isPGroup hWS hb.W_ne_bot hSW
   obtain ⟨v, hvR, hv1, hvc⟩ := exists_central_of_normalizes S.isPGroup hRS hR1 hSM
   rcases hZ S u v (hWS huW) (hRS hvR) huc hvc with h1 | h1 | h1

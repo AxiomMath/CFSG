@@ -36,13 +36,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG
 theorem frameCheck_eq_true : frameCheck = true :=
   Certificates.certificate3055.1
 
-theorem frameCheck_parts : natCertOK actFrame 21 validW 31 frameCert
-    = true ∧
-    frameCert.pts = frameOrbit := by
-  have h := frameCheck_eq_true
-  simp only [frameCheck, Bool.and_eq_true, beq_iff_eq] at h
-  exact h
-
 attribute [local instance] wLeftAction
 
 @[expose] def gensFrame
@@ -79,36 +72,33 @@ theorem cGen_mem_G21
 theorem orbit_G21_wFr :
     MulAction.orbit G21 wFr =
     (fun i => decW frameOrbit[i]!) '' {i | i < frameOrbit.size} := by
-  have h := orbit_of_natCertOK (G := Kstab v0) frameCheck_parts.1
+  have h := orbit_of_natCertOK (G := Kstab v0) CertificateChecks.Batch3055.frame.1
     (fun k hk a _ => decW_actFrame hk a)
-  rw [frameCheck_parts.2, ← wFr_eq_decW] at h
+  rw [CertificateChecks.Batch3055.frame.2, ← wFr_eq_decW] at h
   exact h
 
 theorem ncard_orbit_G21_wFr :
     (MulAction.orbit G21 wFr).ncard
     = 63 :=
     by
-  have h := ncard_orbit_of_natCertOK (G := Kstab v0) frameCheck_parts.1
+  have h := ncard_orbit_of_natCertOK (G := Kstab v0) CertificateChecks.Batch3055.frame.1
     (fun k hk a _ => decW_actFrame hk a) (fun a b ha hb e => decW_inj_valid ha hb e)
-  rw [frameCheck_parts.2, ← wFr_eq_decW] at h
+  rw [CertificateChecks.Batch3055.frame.2, ← wFr_eq_decW] at h
   rw [G21, h]
   rfl
-
-theorem fCheck_eq_true : fCheck = true :=
-  Certificates.certificate3055.2
 
 theorem fCheck_parts : certOK amul fPerms idArr fCert = true ∧
     fCert.pts.size = 11520 ∧
     ((fCert.pts.toList.filter fixJ).map akey).mergeSort (fun a b => decide (a ≤ b)) =
       (octPerms.toList.map akey).mergeSort (fun a b => decide (a ≤ b)) := by
-  have h := fCheck_eq_true
+  have h := CertificateChecks.Batch3055.group
   simp only [fCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem F9_facts :
     Nat.card F9 = 11520 ∧
     ∀ x : Equiv.Perm (Fin 24), x ∈ F9 ↔ ∃ i < 11520, pt fCert i = x := by
-  have h := card_closure_of_certOK (fun k hk => fPerms_PermArr k hk) decode_idArr fCheck_parts.1
+  have h := card_closure_of_certOK (fun k hk => CertificateChecks.Batch16022.fPerms_PermArr_5 k hk) decode_idArr fCheck_parts.1
   rw [fCheck_parts.2.1] at h
   exact h
 

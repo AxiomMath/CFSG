@@ -9,6 +9,7 @@ public import Certificates.Data.CFSGNative.Timmesfeld.Co1Five
 public import CFSG.Open.GLADefs
 public import Certificates.Data.CFSGNative.Co1.Data
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.Exponent
 
 @[expose] public section
 
@@ -147,7 +148,7 @@ theorem rep_a0Row (hG : GOK) {k : ℕ} (hk : k < 125) :
 
 theorem validRows_a0Row (hG : GOK) (k : ℕ) : validRows (a0Row gRows k) = true := by
   have hd := fun i : Fin 3 => ((a0OK_parts (globalOK_parts hG).2.2.1).1 i.val i.2).1
-  exact validRows_mul' (validRows_pow (hd 0) _) (validRows_mul' (validRows_pow (hd 1) _)
+  exact Sporadic.Co1Patterson.validRows_mul (validRows_pow (hd 0) _) (Sporadic.Co1Patterson.validRows_mul (validRows_pow (hd 1) _)
     (validRows_pow (hd 2) _))
 
 theorem φ_injective (hG : GOK) : Function.Injective (φ hG) := by
@@ -171,7 +172,7 @@ noncomputable def A0 (hG : GOK) : Subgroup ↥GA := (φ hG).range
 
 theorem card_A0 (hG : GOK) : Nat.card (A0 hG) = 125 := by
   rw [A0, MonoidHom.range_eq_map, Subgroup.card_map_of_injective (φ_injective hG),
-    Subgroup.card_top, Co3T.card_vec]
+    Subgroup.card_top, ggKGTr_card_multiplicative]
   norm_num
 
 theorem A0_comm (hG : GOK) : ∀ x ∈ A0 hG, ∀ y ∈ A0 hG, x * y = y * x := by
@@ -228,13 +229,6 @@ theorem card_Qsub (hG : GOK) : Nat.card Qsub = 625 := by
   have := CFSG.Sporadic.Co1Block.prodTree_card μG μG_injective hok qG (qG_rep hG)
   rw [Qsub, this, hsz]
 
-theorem factorization_card_GA_five :
-    (Nat.card ↥GA).factorization 5 = 4 := by
-  rw [card_GA_eq, show (4157776806543360000 : ℕ) = 5 ^ 4 * 6652442890469376 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem fusOK_parts {rs : List Rows} (h : fusOK rs = true) :
     (∀ q ∈ (qTree rs).pts.toList, q ∈ (List.range 125).map (a0Row rs) ∨
       q ∈ (List.range 20).flatMap (conjList rs)) ∧
@@ -255,13 +249,13 @@ theorem fusOK_parts {rs : List Rows} (h : fusOK rs = true) :
 
 theorem fusion_exists (hG : GOK) (s : ↥GA) (hs : orderOf s = 5) :
     ∃ c : ↥GA, ∃ a : Fin 3 → ZMod 5, c * s * c⁻¹ = φ hG (Multiplicative.ofAdd a) := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨hflag, hq, -, hf, -⟩ := globalOK_parts hG
   obtain ⟨hok, hsz, hord⟩ := qOK_parts hq
   have hQcard : Nat.card Qsub = 5 ^ (Nat.card (⊤ : Subgroup ↥GA)).factorization 5 := by
-    rw [card_Qsub hG, Subgroup.card_top, factorization_card_GA_five]; norm_num
-  obtain ⟨g, -, hgq⟩ := Co3T.exists_conj_mem_of_full (le_top : Qsub ≤ ⊤) hQcard
+    rw [card_Qsub hG, Subgroup.card_top, CertificateChecks.KernelCo1Five.val_five]; norm_num
+  obtain ⟨g, -, hgq⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card (le_top : Qsub ≤ ⊤) hQcard
     (Subgroup.mem_top s) hs
   obtain ⟨f, hfrow, -, hfeq⟩ := CFSG.Sporadic.Co1Block.prodTree_closure_eq μG μG_injective hok qG
     (qG_rep hG)

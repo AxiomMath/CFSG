@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverRanks
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -175,7 +176,7 @@ theorem exists_elemAbelian_projSU_torus (m p f : ℕ) [Fact p.Prime] (hf : 1 ≤
   · rintro _ ⟨x, rfl⟩
     rw [← map_pow]
     have : x ^ 3 = 1 := funext fun i =>
-      CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one (x i)
+      rootsOfUnity_pow_eq_one (x i)
     rw [this, map_one]
   · rw [card_range_torusSU _ hU fun u hu => eq_one_of_mem_rootsOfUnity hcop hu,
       card_rootsOfUnity_of_dvd_card_units h3K]
@@ -200,7 +201,7 @@ theorem exists_torus_projSU_five_eight :
   · rintro _ ⟨x, rfl⟩
     rw [← map_pow]
     have : x ^ 3 = 1 := funext fun i =>
-      CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one (x i)
+      rootsOfUnity_pow_eq_one (x i)
     rw [this, map_one]
   · rw [card_range_torusSU _ hU3 fun u hu => eq_one_of_mem_rootsOfUnity (by norm_num) hu,
       card_rootsOfUnity_of_dvd_card_units (by rw [hK]; norm_num)]

@@ -10,6 +10,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec2SixteenReverse
 import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 import CFSG.CGT.A8S.TopPerm
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltCent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -36,7 +37,7 @@ theorem mem_centerIn_QaOf_iff_conj (S : Setting z E F) {a g : G} (hga : g * a * 
   have hgz' : g⁻¹ * z * g⁻¹⁻¹ = a := by
     rw [inv_inv, ← hga]
     group
-  rw [centerIn_QaOf_eq_map_of_conj_eq S hgz', Subgroup.mem_map_equiv]
+  rw [centerIn_QaOf_eq_map_conj S hgz', Subgroup.mem_map_equiv]
   simp
 
 theorem exists_commutator_eq_a (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
@@ -149,7 +150,7 @@ theorem exists_mem_L0_not_mem_XsubHat (S : Setting z E F) {a : G} {w : ℕ} (h :
     have := (mem_centralizer_QaOf_iff S hgz').mp hqC
     simpa using this
   have hq'Qa : g * q * g⁻¹ ∈ QaOf a := by
-    rw [QaOf_eq_map_of_conj_eq S hgz]
+    rw [QaOf_eq_map_conj S hgz]
     exact ⟨q, hqQ, by simp [MulAut.conj_apply]⟩
   have hq'X : g * q * g⁻¹ ∈ XsubHat S a := hcon _ ⟨hq'Qa, hq'H⟩
   have hs'Z : g * s * g⁻¹ ∈ ZQ z := (mem_centerIn_QaOf_iff_conj S hga).mp hsZ
@@ -312,11 +313,11 @@ theorem exists_mem_Lbar_inf_Xsub_cycleType_two_two (S : Setting z E F) {a : G} {
     · exact absurd (by rw [hk]; rfl) (hcon t htL htX)
     · have hsum := Equiv.Perm.sum_cycleType (ι t)
       rw [hk, Multiset.sum_replicate] at hsum
-      have hcard : (ι t).support.card = 8 := by simpa using hsum.symm
-      have hfull : (ι t).support = Finset.univ :=
+      have hcard : (ι t).supportFinset.card = 8 := by simpa using hsum.symm
+      have hfull : (ι t).supportFinset = Finset.univ :=
         Finset.eq_univ_of_card _ (by rw [hcard, Fintype.card_fin])
-      have hi : i ∈ (ι t).support := by rw [hfull]; exact Finset.mem_univ i
-      exact Equiv.Perm.mem_support.mp hi
+      have hi : i ∈ (ι t).supportFinset := by rw [hfull]; exact Finset.mem_univ i
+      exact Equiv.Perm.mem_supportFinset_iff.mp hi
   let f : ↥(Xsub S a ⊓ Lbar S a) → Fin 8 := fun t => (ι (t : Hbar z)) 0
   have hfinj : Function.Injective f := by
     intro t₁ t₂ h12

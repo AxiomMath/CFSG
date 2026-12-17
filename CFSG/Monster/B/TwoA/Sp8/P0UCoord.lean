@@ -3,7 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Sp8.P0LCoord
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
-public import Certificates.Certificate812461Base
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -49,7 +49,7 @@ theorem conj_mem_T9 {g : Dfull} (hg : g ∈ P0) {t : Dfull} (ht : t ∈ T9) :
 
 @[expose] def uE (κ : ℕ) : Dfull := wordX (uProd κ)
 
-private theorem wordX_flatMap_uWord (κ : ℕ) (l : List ℕ) :
+public theorem wordX_flatMap_uWord (κ : ℕ) (l : List ℕ) :
     wordX (l.flatMap fun k => if κ.testBit k then uWord k else []) =
       (l.map fun k => if κ.testBit k then uD k else 1).prod := by
   induction l with
@@ -60,7 +60,7 @@ private theorem wordX_flatMap_uWord (κ : ℕ) (l : List ℕ) :
     · simp [h, uD]
     · simp [h, wordX_nil]
 
-private theorem uE_eq_prod (κ : ℕ) :
+public theorem uE_eq_prod (κ : ℕ) :
     uE κ = ((List.range 10).map fun k => if κ.testBit k then uD k else 1).prod := by
   rw [uE, uProd]
   exact wordX_flatMap_uWord κ (List.range 10)
@@ -162,15 +162,6 @@ private theorem bActN_fixed_inj :
 private theorem uD_mem_P0 {k : ℕ} (hk : k < 10) : uD k ∈ P0 := by
   simpa only [P0] using uD_mem_PLam hk
 
-private theorem tVec_one : tVec 1 = 0 := by
-  have h : tVec (1 * 1) = tVec 1 + tVec 1 := tVec_mul (T9.one_mem) (T9.one_mem)
-  rw [one_mul] at h
-  exact add_left_cancel (h.symm.trans (add_zero (tVec 1)).symm)
-
-private theorem Psi9_zero : Psi9 (0 : Fin 9 → ZMod 2) = 1 := by
-  rw [Psi9, show initV (0 : Fin 9 → ZMod 2) = 0 from rfl, Psi_zero']
-  simp
-
 private theorem tVec_Psi9 (v : Fin 9 → ZMod 2) : tVec (Psi9 v) = v := by
   rw [tVec, dite_eq_left (Psi9_mem_T9 v)]
   have h : tEquiv (Multiplicative.ofAdd v) = ⟨Psi9 v, Psi9_mem_T9 v⟩ :=
@@ -178,16 +169,6 @@ private theorem tVec_Psi9 (v : Fin 9 → ZMod 2) : tVec (Psi9 v) = v := by
   calc (tEquiv.symm ⟨Psi9 v, Psi9_mem_T9 v⟩).toAdd
       = (Multiplicative.ofAdd v).toAdd := by rw [← h, tEquiv.symm_apply_apply]
     _ = v := rfl
-
-private theorem bvec_two_pow (n : ℕ) (j : Fin n) :
-    bvec n (2 ^ (j : ℕ)) = Pi.single j 1 := by
-  funext i
-  rw [bvec_apply, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : i = j
-  · subst h
-    simp
-  · have h' : (j : ℕ) ≠ (i : ℕ) := fun e => h (Fin.ext e.symm)
-    simp [h, h']
 
 private theorem bMap_zero (k : ℕ) : bMap k 0 = 0 := by
   simp [bMap]
@@ -242,7 +223,7 @@ private theorem conjPhi_single (k : ℕ) (hk : k < 10) (j : Fin 9) :
     conjPhi k hk (Pi.single j 1) = bMapHom k (Pi.single j 1) := by
   change tVec (uD k * Psi9 (Pi.single j 1) * (uD k)⁻¹) = bMap k (Pi.single j 1)
   rw [Psi9_single]
-  rw [show Pi.single j (1 : ZMod 2) = bvec 9 (2 ^ (j : ℕ)) from (bvec_two_pow 9 j).symm]
+  rw [show Pi.single j (1 : ZMod 2) = bvec 9 (2 ^ (j : ℕ)) from (Quasithin.B45Mat.M12.bvec_two_pow 9 j).symm]
   rw [← tVec_tT]
   exact tVec_conj_uD_basis k hk j
 
@@ -341,10 +322,6 @@ private theorem tT_mem_T9 (j : Fin 9) : tT j ∈ T9 := by
   rw [← tD_two_pow j]
   exact tD_mem_T9 _
 
-
-private theorem T9_comm {a b : Dfull} (ha : a ∈ T9) (hb : b ∈ T9) : a * b = b * a := by
-  apply eq_of_tVec_eq (T9.mul_mem ha hb) (T9.mul_mem hb ha)
-  rw [tVec_mul ha hb, tVec_mul hb ha, add_comm]
 
 private theorem foldr_range_finRange (n : ℕ) (hn : n ≤ 10) (κ : ℕ) (v : Fin 9 → ZMod 2) :
     (List.range n).foldr (fun k w => if κ.testBit k then bMap k w else w) v
@@ -516,13 +493,6 @@ private theorem prod_add_eq {M : Type*} [Monoid M] (b : Fin 10 → M)
         _ = x * (P * (x * Q)) := congrArg (fun z => x * z) (mul_assoc P x Q)
         _ = (x * P) * (x * Q) := (mul_assoc _ _ _).symm
 
-private theorem exists_bvec' (n : ℕ) (v : Fin n → ZMod 2) :
-    ∃ a < 2 ^ n, bvec n a = v := by
-  refine ⟨Nat.ofBits fun i => decide (v i = 1), Nat.ofBits_lt_two_pow _, ?_⟩
-  funext i
-  rw [bvec_apply, Nat.testBit_ofBits_lt _ _ i.2]
-  rcases zmod2_cases (v i) with h | h <;> simp [h]
-
 private theorem prod_finRange (n : ℕ) (f : ℕ → Q) :
     ((List.finRange n).map (fun k : Fin n => f k)).prod = ((List.range n).map f).prod := by
   have h : (List.finRange n).map (fun k : Fin n => f (k : ℕ)) =
@@ -616,7 +586,7 @@ private theorem psi_bvec (κ : ℕ) :
 private theorem psi_inj : Function.Injective psi := by
   rw [injective_iff_map_eq_one]
   intro v hv
-  obtain ⟨κ, hκ, hb⟩ := exists_bvec' 10 v.toAdd
+  obtain ⟨κ, hκ, hb⟩ := KC.BvecLoop.exists_bvec 10 v.toAdd
   have hψ : psi v = psi (Multiplicative.ofAdd (bvec 10 κ)) := by
     rw [hb, ofAdd_toAdd]
   have hprod : uBarProd κ = 1 := by
@@ -797,7 +767,7 @@ private theorem sCoord_conj_uD (k : ℕ) (hk : k < 10) (y : Lgrp) :
 
 theorem exists_nf {g : Dfull} (hg : g ∈ P0) :
     ∃ σ < 2 ^ 16, ∃ τ < 2 ^ 9, ∃ κ < 2 ^ 10, g = lD σ * tD τ * uE κ := by
-  obtain ⟨κ, hκ, hb⟩ := exists_bvec' 10 (uCoord ⟨g, hg⟩).toAdd
+  obtain ⟨κ, hκ, hb⟩ := KC.BvecLoop.exists_bvec 10 (uCoord ⟨g, hg⟩).toAdd
   have hcoord : uCoord ⟨g, hg⟩ = Multiplicative.ofAdd (bvec 10 κ) := by
     rw [hb]
     exact (ofAdd_toAdd (uCoord ⟨g, hg⟩)).symm
@@ -958,5 +928,15 @@ theorem sCoord_conj (g : P0) (x : Lgrp) :
   rw [hu, toAdd_ofAdd, aAct_eq_range_fold, mul_comm (sCoord l), mul_inv_cancel_right]
 
 
+
+end CFSG.Monster.B.TwoA.Sp8.WordRel
+
+end
+
+namespace CFSG.Monster.B.TwoA.Sp8.WordRel
+
+public theorem uE_zero : uE 0 = (1 : Dfull) := by
+  rw [uE_eq_prod]
+  simp [Nat.zero_testBit]
 
 end CFSG.Monster.B.TwoA.Sp8.WordRel

@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Def
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23
 public import CFSG.GH74.GLS.Stage2.Local.P34Lift
 public import CFSG.GH74.GLS.Stage2.Local.P34Pair
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Shared.GH74.GLS.Stage2.Local.P34Bar
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -15,51 +20,12 @@ section Prelim
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem perfect_hbar_le {H : Subgroup G} (hPerf : PerfInJ H) {Q : Subgroup (HBar H)} (hQ : ⁅Q, Q⁆ = Q) :
-    Q ≤ generalizedFitting (HBar H) := by
-  obtain ⟨P, hP, hmap⟩ := exists_perfect_lift (mkH H) (QuotientGroup.mk'_surjective _) hQ
-  have hP' : ⁅P.map H.subtype, P.map H.subtype⁆ = P.map H.subtype := by
-    rw [← Subgroup.map_commutator, hP]
-  have hle : P.map H.subtype ≤ H := Subgroup.map_subtype_le P
-  have h1 := hPerf (P.map H.subtype) hle (Subgroup.isPerfect_iff.2 hP')
-  have hbar : barIn H (P.map H.subtype) = Q := by
-    have hsub : (P.map H.subtype).subgroupOf H = P :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective P
-    unfold barIn
-    rw [hsub]
-    exact hmap
-  rwa [hbar] at h1
-
-omit [Finite G] in
-theorem barIn_zpowers (H : Subgroup G) {z : G} (hzH : z ∈ H) :
-    barIn H (zpowers z) = zpowers (mkH H ⟨z, hzH⟩) := by
-  have h1 : (zpowers z).subgroupOf H = zpowers (⟨z, hzH⟩ : ↥H) := by
-    ext y
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-    constructor
-    · rintro ⟨n, hn⟩
-      exact ⟨n, Subtype.ext (by simpa using hn)⟩
-    · rintro ⟨n, hn⟩
-      exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-  unfold barIn
-  rw [h1, MonoidHom.map_zpowers]
-
 end Prelim
 
 section Six
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
-
-theorem z_mem_LC_pair (hpair : Stage1Pair G z S q L₁ L₂) (hz : orderOf z = 2) : z ∈ LC z := by
-  have hc := toBar_z_mem_center z
-  have h1 : toBar z ⟨z, mem_Cen_self z⟩ ∈ generalizedFitting (CentralizerBar z) := by
-    refine CFSG.centralizer_generalizedFitting_le (CentralizerBar z) ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro f _
-    exact Subgroup.mem_center_iff.mp hc f
-  rw [hpair.fitting] at h1
-  exact mem_LC_of_toBar_mem z (mem_Cen_self z) ⟨1, by simpa using hz⟩ h1
 
 theorem perfect_LBar (hpair : Stage1Pair G z S q L₁ L₂) : ⁅LBar z, LBar z⁆ = LBar z := by
   obtain ⟨hsup, hcomm, hcard⟩ := hpair.prod
@@ -75,7 +41,7 @@ theorem exists_lift_LBar {H : Subgroup G} (hCH : Cen z ≤ H) (hPerf : PerfInJ H
     (hpair : Stage1Pair G z S q L₁ L₂) :
     ∃ P₀ : Subgroup ↥(barIn H (Cen z)), ⁅P₀, P₀⁆ = P₀ ∧ P₀.map (cenToBar H hCH) = LBar z ∧
       P₀.map (barIn H (Cen z)).subtype ≤ generalizedFitting (HBar H) := by
-  obtain ⟨P₀, hP₀, hmap⟩ := exists_perfect_lift (cenToBar H hCH) (cenToBar_surjective H hCH) (perfect_LBar hpair)
+  obtain ⟨P₀, hP₀, hmap⟩ := perfect_lift (cenToBar H hCH) (cenToBar_surjective H hCH) (perfect_LBar hpair)
   refine ⟨P₀, hP₀, hmap, perfect_hbar_le hPerf ?_⟩
   rw [← Subgroup.map_commutator, hP₀]
 
@@ -83,7 +49,7 @@ theorem mkH_z_mem_fitting {H : Subgroup G} (hCH : Cen z ≤ H) (hPerf : PerfInJ 
     (hpair : Stage1Pair G z S q L₁ L₂) (hz2 : orderOf z = 2) (hzH : z ∈ H) :
     mkH H ⟨z, hzH⟩ ∈ generalizedFitting (HBar H) := by
   obtain ⟨P₀, -, hmap, hPK⟩ := exists_lift_LBar hCH hPerf hpair
-  have hzL : z ∈ LC z := z_mem_LC_pair hpair hz2
+  have hzL : z ∈ LC z := Signalizer.Ivk8.BT.ResD.z_mem_LC hpair hz2
   have hzQ : toBar z ⟨z, mem_Cen_self z⟩ ∈ LBar z :=
     Subgroup.mem_map.2 ⟨⟨z, mem_Cen_self z⟩, Subgroup.mem_subgroupOf.2 hzL, rfl⟩
   rw [← hmap] at hzQ
@@ -150,19 +116,19 @@ theorem fitting_cbar_le (hpair : Stage1Pair G z S q L₁ L₂) (hz : orderOf z =
   have ht21 : t₂ = t₁ := hct₂.symm.trans hct₁
   set zb := toBar z ⟨z, mem_Cen_self z⟩ with hzb
   have hzL : zb ∈ LBar z :=
-    Subgroup.mem_map.2 ⟨⟨z, mem_Cen_self z⟩, Subgroup.mem_subgroupOf.2 (z_mem_LC_pair hpair hz), rfl⟩
+    Subgroup.mem_map.2 ⟨⟨z, mem_Cen_self z⟩, Subgroup.mem_subgroupOf.2 (Signalizer.Ivk8.BT.ResD.z_mem_LC hpair hz), rfl⟩
   have hzcent : ∀ y : CentralizerBar z, y * zb = zb * y := fun y =>
     Subgroup.mem_center_iff.1 (toBar_z_mem_center z) y
   have hzb1 : zb ≠ 1 := by
     intro h
     have hmem : (⟨z, mem_Cen_self z⟩ : ↥(Cen z)) ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff _).1 h
-    have hodd := odd_orderOf_of_mem_pPrimeCore hmem
+    have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hmem
     rw [Subgroup.orderOf_mk, hz] at hodd
     exact absurd hodd (by decide)
   have hZΛ : ∀ x ∈ LBar z, (∀ l ∈ LBar z, x * l = l * x) → x = 1 ∨ x = t₁ := by
     intro x hx hxc
     rw [← hsup] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute' hcomm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     have ha' : ∀ w ∈ L₁, a * w = w * a := by
       intro w hw
       have h1 := hxc w (hsup ▸ Subgroup.mem_sup_left hw)
@@ -298,7 +264,7 @@ theorem step6_of (hSp4 : Sp4Facts) :
   · intro l hl
     obtain ⟨⟨c, hcH⟩, hc, rfl⟩ := Subgroup.mem_map.1 hl
     have hcL : c ∈ LC z := Subgroup.mem_subgroupOf.1 hc
-    have hcC : c ∈ Cen z := LC_le_Cen z hcL
+    have hcC : c ∈ Cen z := Stage1.Main.lc_le_cen z hcL
     let lc : ↥(barIn H (Cen z)) := ⟨cenMk H hCH ⟨c, hcC⟩, cenMk_mem H hCH ⟨c, hcC⟩⟩
     have hlcQ : cenToBar H hCH lc ∈ LBar z := by
       change cenToBar H hCH ⟨cenMk H hCH ⟨c, hcC⟩, cenMk_mem H hCH ⟨c, hcC⟩⟩ ∈ LBar z

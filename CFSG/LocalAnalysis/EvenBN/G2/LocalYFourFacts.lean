@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYFour
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -175,7 +179,7 @@ theorem inf_normalizer_U_le_normalizer (hD : h.DoublingFacts d) (hK : Nat.card K
   intro n hn
   have hnD₁ := h.inf_normalizer_U_le_normalizer_yamadaD₁ d hK hn
   rw [hD.center_eq]
-  refine mem_normalizer_of_conj_mem fun x hx => ⟨(mem_normalizer_iff.1 hnD₁ x).1 hx.1,
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ⟨(mem_normalizer_iff.1 hnD₁ x).1 hx.1,
     mem_centralizer_iff.2 fun y hy => ?_⟩
   have hy' : n⁻¹ * y * n ∈ yamadaD₁ d t := by
     have := (mem_normalizer_iff.1 (inv_mem hnD₁) y).1 hy
@@ -276,7 +280,7 @@ theorem le_centralizer_of (hD : h.DoublingFacts d) (hK : Nat.card K = 2 ^ f) {P 
   have hCN : normalizer (yamadaU₁ d t : Set G) ≤
       normalizer (centralizer (yamadaU₁ d t : Set G) : Set G) := by
     intro n hn
-    refine mem_normalizer_of_conj_mem fun y hy => mem_centralizer_iff.2 fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => mem_centralizer_iff.2 fun x hx => ?_
     have hx' : n⁻¹ * x * n ∈ yamadaU₁ d t := by
       have := (mem_normalizer_iff.1 (inv_mem hn) x).1 hx
       rwa [inv_inv] at this
@@ -292,7 +296,7 @@ theorem le_centralizer_of (hD : h.DoublingFacts d) (hK : Nat.card K = 2 ^ f) {P 
   have hcop : (Nat.card d.J₁).Coprime (Nat.card P) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
     rw [hk, d.card_J₁, hK]
-    exact (odd_two_pow_sub_one (by have := h.two_le; omega)).coprime_two_right.pow_right k
+    exact (odd_two_pow_sub_one' (by have := h.two_le; omega)).coprime_two_right.pow_right k
   intro p hp
   have hfix : ∀ j ∈ d.J₁, p⁻¹ * (j * p * j⁻¹) ∈ N := by
     intro j hj
@@ -329,8 +333,8 @@ theorem le_centralizer_of (hD : h.DoublingFacts d) (hK : Nat.card K = 2 ^ f) {P 
     exact (commutatorElement_eq_one_iff_mul_comm.1 h1).symm
   obtain ⟨c, hc, n, hn, rfl⟩ := Common.exists_mem_inf_centralizer_mul_of_coprime
     (N := N) inf_le_left
-    (fun x hx => Common.mem_normalizer_inf (le_normalizer hx) (hCN (hPN hx)))
-    hJP (fun j hj => Common.mem_normalizer_inf (hJP hj) (le_normalizer (hJ₁U₁ hj)))
+    (fun x hx => mem_normalizer_inf_of_mem (le_normalizer hx) (hCN (hPN hx)))
+    hJP (fun j hj => mem_normalizer_inf_of_mem (hJP hj) (le_normalizer (hJ₁U₁ hj)))
     hsolv hcop hp hfix
   exact mul_mem (hD.S_inf_le ⟨hPS (Subgroup.mem_inf.1 hc).1, (Subgroup.mem_inf.1 hc).2⟩)
     (Subgroup.mem_inf.1 hn).2
@@ -342,3 +346,22 @@ end Doubling
 end Setup
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup.Q52
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.G2.Setup.card_yamadaD₁_of_doubling (h : Setup G L f t) (d : G2Data L K) (hD : h.DoublingFacts d) :
+    Nat.card (yamadaD₁ d t) = Nat.card K ^ 6 := by
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := yamadaU₁ d t) (B := d.D)
+    (fun x hx => Subgroup.centralizer_le_normalizer _ (hD.D_le_centralizer hx))
+  rw [sup_comm, ← hD.D₁_eq, hD.inf_D, hD.card_eq, d.cards.1, d.cards.2.2.2.2.2.1] at h1
+  have hq : 0 < Nat.card K := Nat.card_pos
+  refine Nat.eq_of_mul_eq_mul_right hq ?_
+  rw [h1]
+  ring
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup.Q52

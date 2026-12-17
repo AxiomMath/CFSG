@@ -137,7 +137,7 @@ theorem mem_coreActionKernel_of_centralizer_swap
       exact mul_mem (hOCn _ (mul_mem hxt hjt) _ (inv_mem hjx))
         (hOCn _ hjt _ (mul_mem (hOCn _ hxt _ hcO) (inv_mem hcO)))
     have hJtperf : ⁅Jt, Jt⁆ = Jt := by
-      rw [hJtdef, ← map_commutator, UnbalancedCorr.commutator_eq_of_isPComponent
+      rw [hJtdef, ← map_commutator, GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn
         S.pair.1.2.1 S.pair.1.2.2.1]
     have hJtO : Jt ≤ OC := by
       rw [← hJtperf, commutator_le]

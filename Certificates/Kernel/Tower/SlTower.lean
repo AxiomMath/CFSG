@@ -5,6 +5,7 @@ public import Certificates.Kernel.Tower.SlDpChecks
 public import Certificates.Kernel.Tower.T2Checks
 public import Certificates.Kernel.Tower.SGlue
 public import CFSG.Certificates.Kernel.Tower.T2SqSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -13,10 +14,6 @@ namespace Certificates.KernelTower
 open Certificates.KernelTower CFSG.OddStandard.AltStdSmall4.Tower Subgroup
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem nbeq_true {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  rw [h]
-  exact Nat.beq_refl b
 
 theorem isModel_map {n : Nat} {mul : Nat → Nat → Nat} {dec : Nat → X}
     (M : IsModel (⊤ : Subgroup X) n mul dec) (e : X →* Y) (he : Function.Bijective e) :
@@ -66,7 +63,7 @@ theorem slRec_get {a : Nat} (ha : a < 32) :
     · exact ch36409_rec1
     · exact ch36409_rec2
     · exact ch36409_rec3
-  have h := allB_eq_true.1 hk (a % 8) (Nat.mod_lt _ (by norm_num))
+  have h := allB_true_iff.1 hk (a % 8) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul 8 (a / 8)) (a % 8) = a := Nat.div_add_mod a 8
   rw [e] at h
   exact h
@@ -128,26 +125,26 @@ theorem l2_sl (D : ExtData (Grp slS)) (hα : D.α (subModel_sl.decW 64) = subMod
   have hisG : isG (wm slSM slAC) wGS (slA (Nat.add a 2)) gc = true := by
     rw [isG, Bool.and_eq_true]
     obtain ⟨hF1, hF2⟩ := hFA gc hgc
-    refine ⟨nbeq_true (sl_model.inj _ hF1 _ hgc ?_), allB_eq_true.2 fun i hi => ?_⟩
+    refine ⟨CFSG.beq_t (sl_model.inj _ hF1 _ hgc ?_), allB_true_iff.2 fun i hi => ?_⟩
     · change E.α (subModel_sl.decW gc) = _ at hF2
       rw [← hF2, hdg, E.hαg]
     · have hgi := treeB_gen ch36409_tree hi
       obtain ⟨hA1, hA2⟩ := hFA _ hgi
       obtain ⟨hB1, hB2⟩ := hFA _ hA1
       change E.α _ = _ at hA2 hB2
-      refine nbeq_true (sl_model.inj _ (sl_model.mul_lt _ hB1 _ hgc) _
+      refine CFSG.beq_t (sl_model.inj _ (sl_model.mul_lt _ hB1 _ hgc) _
         (sl_model.mul_lt _ hgc _ hgi) ?_)
       rw [sl_model.dec_mul _ hB1 _ hgc, sl_model.dec_mul _ hgc _ hgi, ← hB2, ← hA2, E.hα2, hdg]
       group
-  have hT2 := allB_eq_true.1 ch36409_t2 a ha
+  have hT2 := allB_true_iff.1 ch36409_t2 a ha
   rw [slT2At, t2At, Bool.and_eq_true, Bool.and_eq_true] at hT2
   have hsq : gc = slGL a 0 ∨ gc = slGL a 1 := by
     obtain ⟨jj, hjj, hjg⟩ := hOK_mem sl_model (by norm_num) ch36409_h E.g hgt
     have hH := ch36409_h
-    simp only [hOK, Bool.and_eq_true, allB_eq_true] at hH
+    simp only [hOK, Bool.and_eq_true, allB_true_iff] at hH
     have hHl : hL (slSD 4) jj < 8192 := Nat.le_of_ble_eq_true (hH.1.1 jj hjj).1
     have hcode : hL (slSD 4) jj = gc := sl_model.inj _ hHl _ hgc (by rw [hjg, hdg])
-    have hc := allB_eq_true.1 hT2.1.1 jj hjj
+    have hc := allB_true_iff.1 hT2.1.1 jj hjj
     rw [hcode, hisG] at hc
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at hc
     exact hc.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true
@@ -187,7 +184,7 @@ theorem l2_sl (D : ExtData (Grp slS)) (hα : D.α (subModel_sl.decW 64) = subMod
         rw [← hΦt]
         exact slE3_l2 M3
     · exfalso
-      have hdp := allB_eq_true.1 (allB_eq_true.1 ch36409_dp a ha) k hk2
+      have hdp := allB_true_iff.1 (allB_true_iff.1 ch36409_dp a ha) k hk2
       rw [Bool.or_eq_true] at hdp
       have hdp0 : bit slT2.b1 (Nat.add (Nat.mul 2 a) k) ≠ 1 := by
         rcases hdp with h | h

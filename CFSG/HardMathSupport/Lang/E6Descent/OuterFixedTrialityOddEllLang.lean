@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4Q1Twist
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddEllBasic
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddEllDef
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -33,24 +34,6 @@ theorem EllFrame.leviGroup {F : ModGL TwistTag.D4.tag L →* ModGL TwistTag.D4.t
   obtain ⟨t, ht, q, hq, rfl⟩ := mem_leviGroup.1 hg
   rw [map_mul]
   exact mul_mem (torus_le_leviGroup (hF.torus t ht)) (rootSpan_le_leviGroup (hF.rootSpan q hq))
-
-theorem exists_zpow_root [IsAlgClosed L] {m : ℤ} (hm : m ≠ 0) (x : Lˣ) :
-    ∃ r : Lˣ, r ^ m = x := by
-  have key : ∀ (k : ℕ), 0 < k → ∀ x : Lˣ, ∃ r : Lˣ, r ^ k = x := by
-    intro k hk x
-    obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (x : L) hk
-    have hz0 : z ≠ 0 := by
-      rintro rfl
-      exact x.ne_zero (by rw [← hz]; simp [hk.ne'])
-    exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
-  rcases lt_or_gt_of_ne hm with h | h
-  · obtain ⟨k, hk⟩ : ∃ k : ℕ, m = -(k : ℤ) := ⟨(-m).toNat, by omega⟩
-    obtain ⟨r, hr⟩ := key k (by omega) x⁻¹
-    refine ⟨r, ?_⟩
-    rw [hk, zpow_neg, zpow_natCast, hr, inv_inv]
-  · obtain ⟨k, hk⟩ : ∃ k : ℕ, m = (k : ℤ) := ⟨m.toNat, by omega⟩
-    obtain ⟨r, hr⟩ := key k (by omega) x
-    exact ⟨r, by rw [hk, zpow_natCast, hr]⟩
 
 end Frame
 
@@ -105,7 +88,7 @@ theorem diagramMap_inv_mul_rootDiagUnit (w : Fin TwistTag.D4.tag.rank → Lˣ) :
   calc (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag w =
       ((diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag w *
         diagramMap TwistTag.D4 L) * (diagramMap TwistTag.D4 L)⁻¹ := by group
-    _ = _ := by rw [d4Minus_h90_conj]
+    _ = _ := by rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t]
 
 theorem diagramMap_inv_mul_of_mem_rootSpan {q : ModGL TwistTag.D4.tag L}
     (hq : q ∈ rootSpan TwistTag.D4.tag L d4LongA2) :
@@ -156,8 +139,8 @@ theorem ell_zeta_classify {b : Lˣ} (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1)
   have hsame : ∀ α ∈ d4LongA2,
       rootChar (τ⁻¹ * tup1 b * fun i => τ (TwistTag.D4.perm i)) α = rootChar (tup1 b) α := by
     intro α hα
-    rw [CTTorus.rootChar_mul, CTTorus.rootChar_mul, ← rootChar_permLattice τ TwistTag.D4.perm α,
-      permLattice_d4LongA2_fixed hα, rootChar_inv_apply]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ← rootChar_permLattice τ TwistTag.D4.perm α,
+      permLattice_d4LongA2_fixed hα, C14Torus.rootChar_inv_left]
     rw [mul_comm (rootChar τ α)⁻¹, mul_assoc, inv_mul_cancel, mul_one]
   obtain ⟨hm, hcls, hiff⟩ := d4_A2_conj_monomial q hq (tup1 b) _ (rootChar_tup1 hb3 hb1) hsame hconj
   have hmt : rootDiagUnit TwistTag.D4.tag τ ∈ monomialSubgroup TwistTag.D4.tag L :=
@@ -176,7 +159,7 @@ theorem ell_zeta_classify {b : Lˣ} (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1)
 theorem leviGroup_le_adjointGroup {g : ModGL TwistTag.D4.tag L} (hg : g ∈ leviGroup L) :
     g ∈ adjointGroup TwistTag.D4.tag L := by
   obtain ⟨t, ht, q, hq, rfl⟩ := mem_leviGroup.1 hg
-  exact mul_mem (torusGroup_le_adjointGroup' ht) (rootSpan_le_adjointGroup L d4LongA2 hq)
+  exact mul_mem (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht) (rootSpan_le_adjointGroup L d4LongA2 hq)
 
 theorem EllFrame.rotElt {F : ModGL TwistTag.D4.tag L →* ModGL TwistTag.D4.tag L} {e : ℤ}
     (hF : EllFrame F e) {b : Lˣ} (hbe : b ^ e = b) : F (rotElt b) = rotElt b := by
@@ -219,7 +202,7 @@ theorem ell_lang_torus {F : ModGL TwistTag.D4.tag L →* ModGL TwistTag.D4.tag L
   have hνρ : ∀ i, ν (TwistTag.D4.perm i) = ν i := fun i => by simp only [hν, hκ i]
   have hzT : rootDiagUnit TwistTag.D4.tag ν ∈ torusGroup TwistTag.D4.tag L :=
     rootDiagUnit_mem_torusGroup ν
-  refine ⟨rootDiagUnit TwistTag.D4.tag ν, Subgroup.mem_inf.2 ⟨torusGroup_le_adjointGroup' hzT,
+  refine ⟨rootDiagUnit TwistTag.D4.tag ν, Subgroup.mem_inf.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hzT,
     Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, ?_⟩
   · rw [rotElt_eq]
     have hc : (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag ν = rootDiagUnit TwistTag.D4.tag ν * (diagramMap TwistTag.D4 L)⁻¹ := by

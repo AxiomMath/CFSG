@@ -3,16 +3,13 @@ module
 public import Certificates.Data.Kernel.Spor.HKeyB
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Certificates.Kernel.SporSch.PairHeOrbSound
 
 public section
 
 namespace CFSG.KS.MulH
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
-
-theorem mask_eqB (w : Nat) : mask w = 2 ^ w - 1 := by
-  change (1 <<< w) - 1 = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
 
 theorem hkGo_zero (w m X i h : Nat) : hkGo w m X 0 i h = h := rfl
 
@@ -32,7 +29,7 @@ theorem pg_blk64 (w X b j : Nat) (hj : j < 64) :
     pg w (mask w) (blk64 w X b) j = pg w (mask w) X (64 * b + j) := by
   change (((X >>> (w * 64 * b)) &&& mask (w * 64)) >>> (w * j)) &&& mask w =
     (X >>> (w * (64 * b + j))) &&& mask w
-  rw [mask_eqB, mask_eqB, Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod,
+  rw [SporSch.heoMask, SporSch.heoMask, Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod,
     Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow,
     Nat.shiftRight_eq_div_pow]
   have e1 : 2 ^ (w * 64) = 2 ^ (w * j) * 2 ^ (w * 64 - w * j) := by

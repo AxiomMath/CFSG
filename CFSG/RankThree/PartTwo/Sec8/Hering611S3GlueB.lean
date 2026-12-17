@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.LocalRank.PrimeComplementCentralizesNormal
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SGenB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG.RankThree.PartTwo.Sec4
 open scoped Bracket
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem glueB_conj_mem {W : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (W : Set G)) {w : G} (hw : w ∈ W) : x * w * x⁻¹ ∈ W :=
-  (Subgroup.mem_normalizer_iff.mp hx w).mp hw
 
 private def glueB_commSub (U : Subgroup G) {V X : Subgroup G}
     (hXV : X ≤ Subgroup.normalizer (V : Set G)) : Subgroup G where
@@ -36,7 +32,7 @@ private def glueB_commSub (U : Subgroup G) {V X : Subgroup G}
         x * (y * u * y⁻¹ * u⁻¹) * x⁻¹ * (x * u * x⁻¹ * u⁻¹) := by
       group
     rw [e]
-    exact V.mul_mem (glueB_conj_mem (hXV hxX) (hyU u hu)) (hxU u hu)
+    exact V.mul_mem (conj_mem_of_normalizer (hXV hxX) (hyU u hu)) (hxU u hu)
   inv_mem' := by
     intro x hx
     obtain ⟨hxX, hxU⟩ := hx
@@ -44,7 +40,7 @@ private def glueB_commSub (U : Subgroup G) {V X : Subgroup G}
     have e : x⁻¹ * u * x⁻¹⁻¹ * u⁻¹ = x⁻¹ * (x * u * x⁻¹ * u⁻¹)⁻¹ * x⁻¹⁻¹ := by
       group
     rw [e]
-    exact glueB_conj_mem (hXV (X.inv_mem hxX)) (V.inv_mem (hxU u hu))
+    exact conj_mem_of_normalizer (hXV (X.inv_mem hxX)) (V.inv_mem (hxU u hu))
 
 omit [Finite G] in
 private theorem glueB_mem_commSub (U : Subgroup G) {V X : Subgroup G}
@@ -61,12 +57,12 @@ theorem commutator_le_of_closure {U V X : Subgroup G} {a : G}
     intro x hx
     refine (glueB_mem_commSub U hXV).mpr ⟨X.mul_mem (X.mul_mem hx haX) (X.inv_mem hx),
       fun u hu => ?_⟩
-    have hu' : x⁻¹ * u * x⁻¹⁻¹ ∈ U := glueB_conj_mem (hXU (X.inv_mem hx)) hu
+    have hu' : x⁻¹ * u * x⁻¹⁻¹ ∈ U := conj_mem_of_normalizer (hXU (X.inv_mem hx)) hu
     have e : x * a * x⁻¹ * u * (x * a * x⁻¹)⁻¹ * u⁻¹ =
         x * (a * (x⁻¹ * u * x⁻¹⁻¹) * a⁻¹ * (x⁻¹ * u * x⁻¹⁻¹)⁻¹) * x⁻¹ := by
       group
     rw [e]
-    exact glueB_conj_mem (hXV hx) (ha _ hu')
+    exact conj_mem_of_normalizer (hXV hx) (ha _ hu')
   have hsub : {z : G | ∃ x ∈ X, z = x * a * x⁻¹} ⊆ (glueB_commSub U hXV : Set G) := by
     rintro z ⟨x, hx, rfl⟩
     exact hgen x hx

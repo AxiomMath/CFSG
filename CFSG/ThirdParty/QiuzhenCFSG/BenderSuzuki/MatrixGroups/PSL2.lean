@@ -33,3 +33,13 @@ public abbrev PSL2BinaryMatrixGroup (m : ℕ) :=
 
 end MatrixGroups
 end CFSG.BenderSuzuki
+
+namespace CFSG.ComponentClassification.AschbacherStrongEmbedding
+open CFSG
+open CFSG.BenderSuzuki.PFAppendixIII
+variable {X : Type*} [Group X]
+
+public theorem isInvolution_of_orderOf {x : X} (h : orderOf x = 2) : IsInvolution x :=
+  ⟨(orderOf_eq_prime_iff.mp h).2, (orderOf_eq_prime_iff.mp h).1⟩
+
+end CFSG.ComponentClassification.AschbacherStrongEmbedding

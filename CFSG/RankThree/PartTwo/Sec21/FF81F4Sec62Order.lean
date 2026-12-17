@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Prop51
 import CFSG.RankThree.PartTwo.Sec21.FF81J
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF81J
 
 @[expose] public section
 
@@ -95,7 +97,7 @@ theorem cen_eq_sup_of_le {Y : Subgroup G} (hB : FF81Basis b L B b₁ b₂ b₃)
 
 theorem cenS_eq_of_cen_eq (hB : FF81Basis b L B b₁ b₂ b₃)
     (h : Cen b = Subgroup.zpowers b ⊔ L) : CenS B = B := by
-  have hcomm := comm_of_isElemAb hB.mono.1
+  have hcomm := S59.comm_elemAb hB.mono.1
   have hBC : B ≤ CenS B := fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
   refine le_antisymm (fun x hx => ?_) hBC
   have hbB := hB.mem.1
@@ -134,23 +136,6 @@ theorem β'_mem (hB : FF81Basis b L B b₁ b₂ b₃) : β' b₂ b₃ ∈ B := b
   obtain ⟨-, -, hb2, hb3⟩ := hB.mem
   exact B.mul_mem hb2 (B.pow_mem hb3 2)
 
-theorem orderOf_β' (hB : FF81Basis b L B b₁ b₂ b₃) : orderOf (β' b₂ b₃) = 3 := by
-  obtain ⟨⟨h1, h2, h3⟩, ⟨h12, h13, h23⟩⟩ := triple_facts hB.elem
-  have hE : IsElemAb 3 3 (Subgroup.closure ({b₂, b₃, b₁} : Set G)) :=
-    (isElemAb_perm (isElemAb_perm hB.elem).2.2).2.2
-  have hne := ne_of_basis hE
-  have hb3inv : b₃ ^ 2 = b₃⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ, h3])
-  refine orderOf_eq_prime ?_ ?_
-  · show (b₂ * b₃ ^ 2) ^ 3 = 1
-    rw [(Commute.mul_pow (show Commute b₂ (b₃ ^ 2) from (Commute.pow_right h23 2)) 3), h2,
-      ← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, h3, one_pow, one_mul]
-  · intro h
-    apply hne
-    left
-    show b₂ = b₃
-    have : b₂ * b₃⁻¹ = 1 := by rw [← hb3inv]; exact h
-    exact mul_inv_eq_one.mp this
-
 theorem card_cen_β' (hB : FF81Basis b L B b₁ b₂ b₃) {M Y : Subgroup G}
     (hM : StatedClassicalModel M .PSp 3 2 1)
     (hMC : Subgroup.zpowers (β' b₂ b₃) ⊔ M = Cen (β' b₂ b₃))
@@ -165,11 +150,11 @@ theorem card_cen_β' (hB : FF81Basis b L B b₁ b₂ b₃) {M Y : Subgroup G}
     rw [show β * m * β⁻¹ = m by rw [← this]; group]
     exact hm
   have e := card_sup_mul_card_inf _ _ hN
-  rw [hMC, Nat.card_zpowers, orderOf_β' hB, card_sp6 hM] at e
+  rw [hMC, Nat.card_zpowers, S59.orderOf_β hB, card_sp6 hM] at e
   have hI : Nat.card ↥(Subgroup.zpowers β ⊓ M) ∣ 3 := by
-    rw [← orderOf_β' hB, ← Nat.card_zpowers β]
+    rw [← S59.orderOf_β hB, ← Nat.card_zpowers β]
     exact Subgroup.card_dvd_of_le inf_le_left
-  have hK := K3 β hβY (orderOf_β' hB)
+  have hK := K3 β hβY (S59.orderOf_β hB)
   rw [inf_of_le_right hCY] at hK
   rcases (Nat.dvd_prime Nat.prime_three).mp hI with h1 | h3
   · rw [h1, mul_one] at e
@@ -192,7 +177,7 @@ theorem cen_le_of_card {Y : Subgroup G} (K3 : K3Clause Y) {x : G} (hxY : x ∈ Y
 
 omit [Finite G] in
 theorem card_cen_conj (g x : G) : Nat.card (Cen (g * x * g⁻¹)) = Nat.card (Cen x) := by
-  rw [cen_conj, card_conjBy]
+  rw [cen_conj, L41.card_conjBy]
 
 theorem card_cen_t₀ (hB : FF81Basis b L B b₁ b₂ b₃) {t₀ : G} (ht₀L : t₀ ∈ CenS L)
     (h58 : setMul (Op 2 (Cen t₀)) L = Cen t₀ ∧ ∃ T₀ T₁ : Subgroup G, IsElemAb 2 6 T₀ ∧
@@ -204,7 +189,7 @@ theorem card_cen_t₀ (hB : FF81Basis b L B b₁ b₂ b₃) {t₀ : G} (ht₀L :
   set T := Op 2 (Cen t₀) with hT
   have hLt : L ≤ Cen t₀ := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp ht₀L x hx)
-  have hTn : ∀ g ∈ Cen t₀, ∀ s ∈ T, g * s * g⁻¹ ∈ T := fun g hg s hs => op_two_conj hg hs
+  have hTn : ∀ g ∈ Cen t₀, ∀ s ∈ T, g * s * g⁻¹ ∈ T := fun g hg s hs => FF79.op2_conj_mem hg hs
   have hTle : T ≤ Cen t₀ := op_two_le t₀
   have hTp : IsPGroup 2 T := op_two_isPGroup t₀
   have hTL : T ⊓ L = ⊥ := by
@@ -243,7 +228,7 @@ theorem card_cen_t₀ (hB : FF81Basis b L B b₁ b₂ b₃) {t₀ : G} (ht₀L :
   have hj15 : 15 ≤ j := by
     have h6 : Nat.card T₀ = 2 ^ 6 := hT₀.2
     have h9 : Nat.card T₁ = 2 ^ 9 := by rw [hT₁.2.1]
-    have := card_mul_le_card_sup hTinf
+    have := sa_card_mul_le_sup hTinf
     rw [h6, h9, hTsup, hj, ← pow_add] at this
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
   have hdvd : 2 ^ (j + 9) ∣ 2 ^ 24 * 197358525 := by

@@ -15,10 +15,6 @@ section Abstract
 
 variable {K : Type*} [Group K]
 
-theorem le_pCore_two {X : Type*} [Group X] {N : Subgroup X} (hN : N.Normal) (hp : IsPGroup 2 N) :
-    N ≤ CFSG.pCore 2 X :=
-  le_sSup ⟨hN, hp⟩
-
 theorem modO2_map_equiv {N : Subgroup K} [N.Normal] (hN : IsPGroup 2 N) (L' : Subgroup K) :
     Nonempty (↥(L'.map (QuotientGroup.mk' N)) ⧸ CFSG.pCore 2 ↥(L'.map (QuotientGroup.mk' N)) ≃*
       ↥L' ⧸ CFSG.pCore 2 ↥L') := by
@@ -48,7 +44,7 @@ theorem modO2_map_equiv {N : Subgroup K} [N.Normal] (hN : IsPGroup 2 N) (L' : Su
         have := congrArg Subtype.val hn
         simpa [pow_add, pow_mul] using this
       intro x hx
-      exact le_pCore_two hPn hP2 ((hmem x).mp hx)
+      exact ASVolI.burnsideC4h_le_pCore_two hPn hP2 ((hmem x).mp hx)
     · intro x hx
       refine (hmem x).mpr ?_
       have hn : ((CFSG.pCore 2 ↥L').map f).Normal := (CFSG.pCore_normal).map f hf
@@ -60,7 +56,7 @@ theorem modO2_map_equiv {N : Subgroup K} [N.Normal] (hN : IsPGroup 2 N) (L' : Su
         have h1 : x' ^ (2 ^ n) = 1 := congrArg Subtype.val hn'
         have h2 : ((y : ↥B)) ^ (2 ^ n) = 1 := by rw [← hxy, ← map_pow, h1, map_one]
         simpa using h2
-      exact le_pCore_two hn hp ⟨x, hx, rfl⟩
+      exact ASVolI.burnsideC4h_le_pCore_two hn hp ⟨x, hx, rfl⟩
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective g hg)).symm⟩
 

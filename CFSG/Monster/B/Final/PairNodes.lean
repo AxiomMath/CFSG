@@ -2,9 +2,7 @@ module
 
 public import CFSG.Monster.B.Final.Simple
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3049
@@ -12,6 +10,7 @@ public import Certificates.Certificate3109
 public import Certificates.Certificate3027
 public import CFSG.Monster.B.TwoA.Co2Inv.KerElts
 public import CFSG.Monster.B.TwoA.Co2Inv.SixAction
+import Certificates.Kernel.BabyMonster.Pair.Facts
 
 public section
 
@@ -111,8 +110,6 @@ theorem WB_eq : WB = (conjWord24.map fun w => op (gSeq (w - 1))).prod := by
 
 theorem conjWord_length : conjWord24.length = 24 := by decide +kernel
 
-theorem conjWord_range : ∀ w ∈ conjWord24, 1 ≤ w ∧ w ≤ 26 := by decide +kernel
-
 theorem native_pinned_B_pair_and_intertwiner_data :
     qA = pauliQ (false, 1078, 64) ∧ qA ∈ Subgroup.centralizer {Short.rStar} ∧
     a0 = kappa ⟨rhoEquiv qA * hElt 5, Cgen.mul_mem (rhoEquiv_mem_Cgen qA_mem) (hElt_mem_Cgen 5)⟩ ∧
@@ -123,7 +120,7 @@ theorem native_pinned_B_pair_and_intertwiner_data :
     bB = op taubar ∧ HB = Subgroup.closure {aB, bB} ∧
     F0mat = Dyadic.rowsK KC.BM.NativePair.F0.rows ∧ Fmat = Dyadic.rowsK KC.BM.NativePair24.F.rows ∧
     Tmat = Dyadic.rowsK KC.BM.NativePair24.T.rows :=
-  ⟨rfl, qA_mem, rfl, gSeq_zero, gSeq_succ, gSeq_last, conjWord_length, conjWord_range, WB_eq, rfl,
+  ⟨rfl, qA_mem, rfl, gSeq_zero, gSeq_succ, gSeq_last, conjWord_length, CertificateChecks.KernelBM.Pair.conjWord_range, WB_eq, rfl,
     rfl, rfl, rfl, pair_file_facts.1, pair_file_facts.2⟩
 
 theorem orderOf_betaRow {β : Cbar →* GL (Fin 4370) (ZMod 2)} (hinj : Function.Injective β)

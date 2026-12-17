@@ -1,9 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableITrue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeA5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.HN1408.InvClassK
+import Certificates.Kernel.HN1408.TableIGlue
+public import Certificates.Certificate26772
 
 public section
 
@@ -22,7 +26,7 @@ private theorem rep_elemAZ₁ : Rep 1408 (tabW (wordA ++ wordZ₁)) (elemA * ele
 theorem isShape_centralizer_z₁ (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeTwoTwoTimesTwoFourA5
       ↥(P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408)))) := by
-  have h3 := tableI3OK_true
+  have h3 := KD.HN1408.tI3
   simp only [tableI3OK, Bool.and_eq_true, Bool.not_eq_true'] at h3
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hblk, himg⟩, hS⟩, hcomm⟩, hN⟩, htriv⟩, hmem⟩, hsq⟩, hnA⟩, hnZ⟩, hnAZ⟩ := h3
   obtain ⟨-, -, -, ⟨-, hcard, hcl⟩⟩ := invClasses_classSpec hP
@@ -34,7 +38,7 @@ theorem isShape_centralizer_z₁ (hP : Nat.card ↥P1408 = 177408000) :
   obtain ⟨hNcard, hNenum⟩ := enumW_spec hN
   have hXeq : closure (elemW '' {w | w ∈ classz₁.centGens}) =
       P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408))) := hcl
-  have hz2 : elemZ₁ * elemZ₁ = 1 := mul_self_eq_one_of_orderOf_eq_two twoHSBasic_spec.2.2.2.1
+  have hz2 : elemZ₁ * elemZ₁ = 1 := mul_self_of_orderOf_eq_two twoHSBasic_spec.2.2.2.1
   have hSX : closure (elemW '' {w | w ∈ blkData3.gens}) ≤
       P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408))) := by
     rw [closure_le]
@@ -59,12 +63,12 @@ theorem isShape_centralizer_z₁ (hP : Nat.card ↥P1408 = 177408000) :
     fun v hv x hx => pair_central hx v hv
   have hV : Nonempty (↥(closure ({elemA, elemZ₁} : Set (Equiv.Perm (Fin 1408)))) ≃* Elem2 2) :=
     TwoHSData.nonempty_mulEquiv_elem2_closure_pair elemA_mul_self hz2 (elemA_comm elemZ₁_mem)
-      (ne_one_of_orderOf_eq_two twoHSBasic_spec.1)
-      (ne_one_of_orderOf_eq_two twoHSBasic_spec.2.2.2.1) (classes_distinct hP).2.2.2.1
+      (fendel_ne_one twoHSBasic_spec.1)
+      (fendel_ne_one twoHSBasic_spec.2.2.2.1) (KD.HN1408.CzInv.classes_distinctK hP).2.2.2.1
   have hVS : ∀ v ∈ closure ({elemA, elemZ₁} : Set (Equiv.Perm (Fin 1408))),
       v ∈ closure (elemW '' {w | w ∈ blkData3.gens}) → v = 1 := by
     intro v hv hvS
-    rcases (TwoHSData.mem_closure_pair_iff elemA_mul_self hz2 (elemA_comm elemZ₁_mem)).1 hv with
+    rcases (mem_four_iff elemA_mul_self hz2 (elemA_comm elemZ₁_mem)).1 hv with
       h | h | h | h
     · exact h
     · rw [h] at hvS

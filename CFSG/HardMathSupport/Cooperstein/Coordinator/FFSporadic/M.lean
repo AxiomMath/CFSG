@@ -1,12 +1,15 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Split
-public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.BHeis
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.MAbstract
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.RouteBGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterHopfMultiplier
 import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocMFacts
+import CFSG.Mathlib.Algebra.Group.Conj
+public import Certificates.Certificate129021
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -48,20 +51,6 @@ theorem heis_in_centralizer_of_hom {Y Q : Type} [Group Y] [Group Q] {u : Y}
   · exact Subgroup.mem_centralizer_singleton_iff.1 (y' i).2
   · exact Subgroup.mem_centralizer_singleton_iff.1 z'.2
 
-theorem isConj_of_cube {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h : (a * b) ^ 3 = 1) : IsConj a b := by
-  have h6 : a * b * (a * b) * (a * b) = 1 := by
-    simpa [pow_succ, mul_assoc] using h
-  have hinv : (a * b)⁻¹ = b * a := by
-    refine inv_eq_of_mul_eq_one_right ?_
-    calc a * b * (b * a) = a * (b * b) * a := by group
-      _ = 1 := by rw [hb, mul_one, ha]
-  refine isConj_iff.2 ⟨a * b, ?_⟩
-  rw [hinv]
-  calc a * b * a * (b * a) = a * b * a * b * a * (b * b) := by rw [hb, mul_one]; group
-    _ = a * b * (a * b) * (a * b) * b := by group
-    _ = b := by rw [h6, one_mul]
-
 section Monster
 
 theorem gmat_equiv_catalogue : Nonempty (Gmat ≃* (TauCeti.CFSGIndex.sporadic .M).Group) :=
@@ -90,29 +79,21 @@ theorem gmat_card_lt : Nat.card Gmat < 2 ^ 180 := by
 
 theorem gmat_twoA : IsTwoACentralizer (fM y443C) := by
   have hGA : Gmat = CFSG.Monster.Griess.AutO :=
-    CFSG.Blueprint.NativeSporadic.MonsterModel.gmat_eq_griess
+    CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   have h2A := monster_clauses_MGriess.2.2
   have := CFSG.EvenSporadicStandard.Solomon78.IsTwoACentralizer.map (griessEquivGmat hGA) h2A
   rwa [griessEquivGmat_tGriess hGA] at this
 
-theorem gmat_c_sq : fM y443C * fM y443C = 1 := fM_c_mul_self
-
 theorem gmat_c_order : orderOf (fM y443C) = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact gmat_c_sq) fM_C_ne_one
+  orderOf_eq_prime (by rw [sq]; exact CFSG.YGroups.Y443.fM_c_mul_self) fM_C_ne_one
 
 theorem fM_isConj {a b : CFSG.Open.MonsterY443Derived} (h : IsConj a b) : IsConj (fM a) (fM b) := by
   obtain ⟨c, hc⟩ := isConj_iff.1 h
   exact isConj_iff.2 ⟨fM c, by rw [← map_inv, ← map_mul, ← map_mul, hc]⟩
 
-theorem fM_isConj_c_y : IsConj (fM y443C) (fM y443Y) := by
-  have h := fM_S_conj fM_cx_cube
-  refine isConj_iff.2 ⟨fM y443S, ?_⟩
-  rw [← map_inv, y443S_inv]
-  exact h
-
 theorem y443Tl_isConj_of_edge {s t : ℕ} (hst : s < t) (ht : t < 12) (h : pairExp 4 4 3 s t = 3) :
     IsConj (y443Tl s) (y443Tl t) :=
-  isConj_of_cube (y443Tl_mul_self s) (y443Tl_mul_self t)
+  StandardType.ZS.isConj_of_mul_pow_three (y443Tl_mul_self s) (y443Tl_mul_self t)
     (by have := y443Tl_pair_pow hst ht; rwa [h] at this)
 
 theorem y443Tl_isConj_three : ∀ k, k < 12 → IsConj (y443Tl 3) (y443Tl k) := by
@@ -174,7 +155,7 @@ theorem noIrrFFOffender_Gmat_of_heisB
   obtain ⟨x, y, z, h, hy⟩ := hB
   obtain ⟨-, hz, -⟩ := gmat_twoA
   obtain ⟨π, hπs, hker⟩ := gmat_twoA_hom
-  exact noIrrFFOffender_of_twoA_gen gmat_autInner gmat_center_trivial gmat_card_lt gmat_c_sq
+  exact noIrrFFOffender_of_twoA_gen gmat_autInner gmat_center_trivial gmat_card_lt CFSG.YGroups.Y443.fM_c_mul_self
     fM_C_ne_one (heis_in_centralizer_of_hom gmat_c_order hz π hπs hker h hy) gmat_gen
 
 theorem noIrrFFOffender_M_of_heisB
@@ -190,7 +171,7 @@ theorem gf2NoFFSporadicFor_M_of_heisB
   gf2NoFFSporadicFor_of_noIrrFFOffender (noIrrFFOffender_M_of_heisB hB)
 
 theorem gf2NoFFSporadicFor_M : GF2NoFFSporadicFor .M :=
-  gf2NoFFSporadicFor_M_of_heisB b_heisCfg
+  gf2NoFFSporadicFor_M_of_heisB Certificates.certificate129021
 
 end Monster
 

@@ -8,7 +8,7 @@ import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6SU6
 import CFSG.ClassicalInvolution.WeakCT.TwistedSpinModelEven
 import CFSG.RankThree.PartOne.CTP.SU4EvenField
 import CFSG.RankThree.PartOne.CTP.SU4EvenGen
-import CFSG.ClassicalInvolution.Models.TwistedPairs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -30,10 +30,6 @@ private theorem rk2psu_ker_comp_le_center {A B C : Type*} [Group A] [Group B] [G
   apply hι
   rw [map_mul, map_mul]
   exact Subgroup.mem_center_iff.mp hz' (ι g)
-
-private theorem rk2psu_eq_one_of_sq {K : Type} [Field K] [CharP K 2] {r : K} (h : r ^ 2 = 1) :
-    r = 1 :=
-  frobenius_inj K 2 (by rw [frobenius_def, h, frobenius_def, one_pow])
 
 private theorem rk2psu_injective_SL2 {F : Type} [Field F] (hF : ∀ r : F, r ^ 2 = 1 → r = 1)
     {H : Type} [Group H] (φ : SL(2, F) →* H) (h : φ.ker ≤ Subgroup.center SL(2, F)) :
@@ -116,8 +112,8 @@ theorem exists_unitaryB2BlockStandardPair_rootLevi_PSU6
     intro r hr
     have hr' : ((r : E)) ^ 2 = 1 := by
       exact_mod_cast congrArg (fun s : fixedField (unitaryInvolution E 2 f).toRingHom => (s : E)) hr
-    exact Subtype.ext (rk2psu_eq_one_of_sq hr')
-  have hE1 : ∀ r : E, r ^ 2 = 1 → r = 1 := fun _ hr => rk2psu_eq_one_of_sq hr
+    exact Subtype.ext (eq_one_of_sq_eq_one hr')
+  have hE1 : ∀ r : E, r ^ 2 = 1 → r = 1 := fun _ hr => eq_one_of_sq_eq_one hr
   have hl : Function.Injective (φ.comp (ulb (unitaryInvolution E 2 f).toRingHom hθ)) :=
     rk2psu_injective_SL2 hF1 _ (by
       rw [MonoidHom.comp_assoc]
@@ -177,7 +173,7 @@ theorem ggF4QGeFourRk2_commute_of_tableBPosImage_PSU
     have hM_eq : coxeterMatrix D.isFiniteType = CoxeterMatrix.B 3 := by
       change coxeterMatrix (Symplectic.isFiniteType_cartanC 3) = _
       have hC : GGIntCartan (CoxeterMatrix.B 3) (Symplectic.cartanC 3) := by
-        rw [cartanC_eq_cartanMatrixB]
+        rw [cartanC_eq_cartanMatrixB']
         exact ggIntCartan_B 3
       exact coxeterMatrix_eq_of_ggIntCartan _ hC
     have hadm : StatedLieAdmissible .PSU 6 2 (t + 1) :=
@@ -241,7 +237,7 @@ theorem ggF4QGeFourRk2_bond_of_tableBPosImage_PSU
     have hM_eq : coxeterMatrix D.isFiniteType = CoxeterMatrix.B 3 := by
       change coxeterMatrix (Symplectic.isFiniteType_cartanC 3) = _
       have hC : GGIntCartan (CoxeterMatrix.B 3) (Symplectic.cartanC 3) := by
-        rw [cartanC_eq_cartanMatrixB]
+        rw [cartanC_eq_cartanMatrixB']
         exact ggIntCartan_B 3
       exact coxeterMatrix_eq_of_ggIntCartan _ hC
     have hadm : StatedLieAdmissible .PSU 6 2 (t + 1) :=

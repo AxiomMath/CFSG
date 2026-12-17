@@ -5,6 +5,7 @@ import CFSG.Goldschmidt.Steps.G44
 import CFSG.Goldschmidt.Steps.G71
 import CFSG.Goldschmidt.Steps.PropHSetup
 public import CFSG.Goldschmidt.StatementsG
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -33,18 +34,6 @@ theorem benderM_nonempty {s : G} (hs : Subgroup.centralizer ({s} : Set G) ≠ �
       (fun K => Nat.card (GorensteinWalter.componentLayerOf K)) (Set.toFinite 𝒦) hne
     exact ⟨K, hK, hCK, Or.inr ⟨fun K' hK' hCK' => hfp K' hK' hCK',
       fun K' hK' hCK' => hmax K' ⟨hK', hCK'⟩⟩⟩
-
-omit [Finite G] in
-theorem centralizer_ne_top [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {w : G}
-    (hw1 : w ≠ 1) : Subgroup.centralizer ({w} : Set G) ≠ ⊤ := by
-  intro htop
-  have hw : w ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ Subgroup.centralizer ({w} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  rw [PropHSetup.center_eq_bot hnab, Subgroup.mem_bot] at hw
-  exact hw1 hw
 
 theorem goldschmidtLayer_eq_bot_of_isSolvable (Q : Type*) [Group Q] [Group.IsSolvable Q] :
     goldschmidtLayer Q = ⊥ := by

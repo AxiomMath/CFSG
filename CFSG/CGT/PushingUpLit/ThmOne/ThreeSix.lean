@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.CGT.PushingUpLit.SixThreeC
 public import CFSG.CGT.PushingUpLit.SixThreeSylow
 public import CFSG.CGT.PushingUpLit.SixThreeV
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -41,33 +43,13 @@ theorem ThreeSix.le_normalizer_omegaOneCenterIn (H : Subgroup G) :
     H ≤ Subgroup.normalizer (omegaOneCenterIn (oTwoIn H) : Set G) :=
   (SixThree.le_normalizer_oTwoIn H).trans (ThreeSix.normalizer_le_normalizer_omegaOneCenterIn_gen _)
 
-omit [Finite G] in
-theorem ThreeSix.le_normalizer_self_inf_centralizer {H V : Subgroup G}
-    (hHV : H ≤ Subgroup.normalizer (V : Set G)) :
-    H ≤ Subgroup.normalizer ((H ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ h ∈ H, ∀ c ∈ H ⊓ Subgroup.centralizer (V : Set G),
-      h * c * h⁻¹ ∈ H ⊓ Subgroup.centralizer (V : Set G) := by
-    intro h hh c hc
-    obtain ⟨hcH, hcC⟩ := Subgroup.mem_inf.mp hc
-    refine Subgroup.mem_inf.mpr ⟨H.mul_mem (H.mul_mem hh hcH) (H.inv_mem hh),
-      Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
-    have hv' : h⁻¹ * v * h ∈ V := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (hHV (H.inv_mem hh)) v).mp hv
-    have h1 := Subgroup.mem_centralizer_iff.mp hcC _ hv'
-    calc v * (h * c * h⁻¹) = h * ((h⁻¹ * v * h) * c) * h⁻¹ := by group
-      _ = h * (c * (h⁻¹ * v * h)) * h⁻¹ := by rw [h1]
-      _ = h * c * h⁻¹ * v := by group
-  intro h hh
-  refine Subgroup.mem_normalizer_iff.mpr fun c => ⟨key h hh c, fun hc => ?_⟩
-  simpa [mul_assoc] using key h⁻¹ (H.inv_mem hh) _ hc
-
 theorem oTwoIn_le_of_isSylowOf_centralizerModCore_of_le {X R H : Subgroup G}
     (hX : oResidualTwo ↥X = ⊤) (hR : IsSylowOf 2 R (centralizerModCore X))
     (hXR : X ≤ Subgroup.normalizer (R : Set G))
     (hsub : (X.subgroupOf (Subgroup.normalizer (R : Set G))).IsSubnormal)
     (hXH : X ≤ H) (hRH : R ≤ H) : oTwoIn H ≤ R := by
   have hP : IsPGroup 2 (oTwoIn H ⊔ R : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_oTwoIn H) hR.2.1
+    IsPGroup.to_sup_of_normal_left' (SixThree.isPGroup_oTwoIn H) hR.2.1
       (hRH.trans (SixThree.le_normalizer_oTwoIn H))
   have hXP : X ≤ Subgroup.normalizer ((oTwoIn H ⊔ R : Subgroup G) : Set G) :=
     (le_inf (hXH.trans (SixThree.le_normalizer_oTwoIn H)) hXR).trans
@@ -110,7 +92,7 @@ theorem commutator_omegaOneCenterIn_eq_blockU {X R H : Subgroup G} (hX : IsShort
 
 theorem ThreeSix.map_omegaOneCenterIn_pCore (H : Subgroup G) :
     (omegaOneCenterIn (pCore 2 ↥H)).map H.subtype = omegaOneCenterIn (oTwoIn H) := by
-  have h := map_omegaOneCenterIn_subgroupOf (oTwoIn_le H)
+  have h := map_omegaOneCenterIn_subgroupOf (SixThree.oTwoIn_le H)
   have e : (oTwoIn H).subgroupOf H = pCore 2 ↥H :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
   rwa [e] at h
@@ -142,7 +124,7 @@ theorem ThreeSix.subgroupOf_hyps_of_sylow {X R H : Subgroup G} (hX : IsShortGrou
   have hXH : X ≤ H := hXR.trans hNH
   have hR' : IsSylowOf 2 (R.subgroupOf H) (centralizerModCore (X.subgroupOf H)) :=
     (EightOneRel.isSylowOf_subgroupOf_iff hXH hRH).mpr
-      (SixThree.isSylowOf_of_le hR (le_inf hR.1 hRH) inf_le_left)
+      (CGT6.isSylowOf_mono hR (le_inf hR.1 hRH) inf_le_left)
   obtain ⟨hYR, hsub'⟩ := (EightOneRel.sylowClause_subgroupOf_iff hXH hRH).mpr
     ⟨hXR, by rwa [inf_eq_left.mpr hNH]⟩
   have hsh : IsShortGroup ↥(X.subgroupOf H) :=
@@ -185,7 +167,7 @@ theorem inf_centralizer_omegaOneCenterIn_le_normalizer {X R H : Subgroup G}
     H ⊓ Subgroup.centralizer (omegaOneCenterIn (oTwoIn H) : Set G) ≤
       Subgroup.normalizer (X : Set G) :=
   (inf_centralizer_omegaOneCenterIn_le_centralizerModCore hX hR hXR hsub hNH hH).trans
-    (Glue.centralizerModCore_le_normalizer X)
+    (EightOneWindow.centralizerModCore_le_normalizer X)
 
 theorem commutator_inf_centralizer_omegaOneCenterIn_le_blockU {X R H : Subgroup G}
     (hX : IsShortGroup ↥X) (hR : IsSylowOf 2 R (centralizerModCore X))
@@ -207,13 +189,13 @@ theorem isSylowOf_inf_centralizer_omegaOneCenterIn {X R H : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hRH : R ≤ H := Subgroup.le_normalizer.trans hNH
   have hK : IsSylowOf 2 R (centralizerModCore X ⊓ H) :=
-    SixThree.isSylowOf_of_le hR (le_inf hR.1 hRH) inf_le_left
+    CGT6.isSylowOf_mono hR (le_inf hR.1 hRH) inf_le_left
   have hNK : H ⊓ Subgroup.centralizer (omegaOneCenterIn (oTwoIn H) : Set G) ≤
       centralizerModCore X ⊓ H :=
     le_inf (inf_centralizer_omegaOneCenterIn_le_centralizerModCore hX hR hXR hsub hNH hH)
       inf_le_left
   have hKN := (inf_le_right : centralizerModCore X ⊓ H ≤ H).trans
-    (ThreeSix.le_normalizer_self_inf_centralizer (ThreeSix.le_normalizer_omegaOneCenterIn H))
+    (normalizer_inf_centralizer (ThreeSix.le_normalizer_omegaOneCenterIn H))
   have h := (CFSG.ABGLocalTools.isSylowOf_iff.mpr hK).inf_of_le_normalizer hNK hKN
   rw [CFSG.ABGLocalTools.isSylowOf_iff, ← inf_assoc, inf_eq_left.mpr hRH] at h
   exact h

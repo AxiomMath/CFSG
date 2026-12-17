@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMEConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,8 +25,8 @@ theorem dihedral_facts (S : Setting G) {x w : G} (hx : IsConj S.z x) (hw : IsCon
   have xi := inv_eq_of_isConj S hx
   have wi := inv_eq_of_isConj S hw
   have ai := inv_eq_of_isConj S ha
-  have hxx := SmithQ.mul_self_eq_one_of_isConj S hx
-  have hww := SmithQ.mul_self_eq_one_of_isConj S hw
+  have hxx := Setting.mul_self_of_isConj S hx
+  have hww := Setting.mul_self_of_isConj S hw
   have hxx' : ∀ t, x * (x * t) = t := fun t => by rw [← mul_assoc, hxx, one_mul]
   have hww' : ∀ t, w * (w * t) = t := fun t => by rw [← mul_assoc, hww, one_mul]
   have e1 : x * (x * w) ^ 2 = ((x * w) ^ 2)⁻¹ * x := by
@@ -88,9 +91,9 @@ theorem four_base (hLoc : SmithU62LocalInput) (h34a : SmithE34a) (hLine : SmithE
   obtain ⟨g, hg⟩ := isConj_iff.mp ha
   rw [← hg] at hxa hwa hxw' hwx' ha
   have hxQa := mem_Qa_of_isConj_mul h34a S hw hU hx hxa
-    (by rw [← hxw']; exact SmithGraph.isConj_conj hx w)
+    (by rw [← hxw']; exact starHom_isConj_conj hx w)
   have hwQa := mem_Qa_of_isConj_mul h34a S hw hU hwc hwa
-    (by rw [← hwx']; exact SmithGraph.isConj_conj hwc x)
+    (by rw [← hwx']; exact starHom_isConj_conj hwc x)
   obtain ⟨k, hk⟩ := isConj_iff.mp hwc
   have hwne : w ≠ g * S.z * g⁻¹ := fun he => hxw (by rw [he]; exact hxa)
   have haQw : k⁻¹ * (g * S.z * g⁻¹) * k ∈ S.QG :=
@@ -104,17 +107,17 @@ theorem four_base (hLoc : SmithU62LocalInput) (h34a : SmithE34a) (hLine : SmithE
     have hyM' : k⁻¹ * y * k ∈ S.M := (mem_M_conj_iff S k y).mpr (by rw [hk]; exact hwy.symm)
     have he : k⁻¹ * (g * S.z * g⁻¹) * k * (k⁻¹ * y * k) = k⁻¹ * (g * S.z * g⁻¹ * y) * k := by
       group
-    have h := (hloc _ _ (SmithGraph.isConj_conj ha k) (SmithGraph.isConj_conj hy k)
-      (S.QG_le_M haQw) hyM').2 (by rw [he, orderOf_conj_inv]; exact hord)
+    have h := (hloc _ _ (starHom_isConj_conj ha k) (starHom_isConj_conj hy k)
+      (S.QG_le_M haQw) hyM').2 (by rw [he, orderOf_kconj]; exact hord)
     rw [he, conj_pow_inv] at h
     exact isConj_of_conj_inv k h
   obtain ⟨hab, hyb, hay', hya'⟩ := dihedral_facts S ha hy hb
   obtain ⟨l, hl⟩ := isConj_iff.mp hb
   rw [← hl] at hab hyb hay' hya' hb
   have haQb := mem_Qa_of_isConj_mul h34a S hw hU ha hab
-    (by rw [← hay']; exact SmithGraph.isConj_conj ha y)
+    (by rw [← hay']; exact starHom_isConj_conj ha y)
   have hyQb := mem_Qa_of_isConj_mul h34a S hw hU hy hyb
-    (by rw [← hya']; exact SmithGraph.isConj_conj hy _)
+    (by rw [← hya']; exact starHom_isConj_conj hy _)
   have hbne : l * S.z * l⁻¹ ≠ g * S.z * g⁻¹ := fun he => hay (by rw [← he]; exact hyb.symm)
   have hbQa : g⁻¹ * (l * S.z * l⁻¹) * g ∈ S.QG := mem_Qa_symm S haQb (Ne.symm hbne)
   by_cases hbx : Commute (l * S.z * l⁻¹) x
@@ -126,7 +129,7 @@ theorem four_base (hLoc : SmithU62LocalInput) (h34a : SmithE34a) (hLine : SmithE
   obtain ⟨c', hc', hc'Q, hc'Qb, hc'z, hc'b, hc'zb⟩ :=
     hLine G S hw hU (g⁻¹ * l) (by rw [hgl]; exact hbQa) (by rw [hgl]; exact hbz)
   rw [hgl] at hc'b hc'zb
-  rw [mem_Qa_iff] at hc'Qb
+  rw [Quasithin.H13.AS91.mem_Qa_iff_conj] at hc'Qb
   obtain ⟨c, hc_def⟩ : ∃ c, c = g * c' * g⁻¹ := ⟨_, rfl⟩
   have hc : IsConj S.z c := hc'.trans (isConj_iff.mpr ⟨g, hc_def.symm⟩)
   have hcc' : g⁻¹ * c * g = c' := by rw [hc_def]; group
@@ -137,7 +140,7 @@ theorem four_base (hLoc : SmithU62LocalInput) (h34a : SmithE34a) (hLine : SmithE
   have hc1 : c ≠ 1 := ne_one_of_isConj S hc
   have hca : c ≠ g * S.z * g⁻¹ := fun he => hc'z (by rw [← hcc', he]; group)
   have hcb : c ≠ l * S.z * l⁻¹ := fun he => hc'b (by rw [← hcc', he])
-  have hbi := inv_eq_of_isConj S (SmithGraph.isConj_conj hb g)
+  have hbi := inv_eq_of_isConj S (starHom_isConj_conj hb g)
   have hcab : c * (l * S.z * l⁻¹) ≠ g * S.z * g⁻¹ := fun he => hc'zb (by
     calc c' = g⁻¹ * (c * (l * S.z * l⁻¹)) * g * (g⁻¹ * (l * S.z * l⁻¹) * g)⁻¹ := by
           rw [← hcc']; group

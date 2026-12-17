@@ -19,7 +19,7 @@ theorem IsSymThreeOrSUThreeTwo.prime_eq_of_dvd_card {Q : Type} [Group Q]
     · rw [Nat.card_congr f.some.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
       decide
     · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have := CFSG.HardMathSupport.Solomon.Proving.charP_two_of_card_four K hK
+      have := charTwo_of_card_four K hK
       have h2 := CFSG.SectionRank.OddCover.card_statedSU_three (K := K) (p := 2) (f := 1)
         (by rw [hK]; norm_num)
       rw [pow_one] at h2
@@ -74,3 +74,24 @@ theorem prime_eq_of_dvd_card_jOne {H L : Subgroup G}
   exact hq.coprime_iff_not_dvd.1 CFSG.pPrimeCore_coprime_card hdvd
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.RankOne
+open CFSG.AGLEmbedding
+open CFSG.Open
+
+public theorem two_dvd_card_of_symThree {Q : Type} [Group Q] (h : IsSymThreeOrSUThreeTwo Q) :
+    2 ∣ Nat.card Q := by
+  rcases h with ⟨f⟩ | ⟨K, _, _, hK, ⟨f⟩⟩
+  · rw [Nat.card_congr f.some.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
+    decide
+  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have := charTwo_of_card_four K hK
+    have h2 := CFSG.SectionRank.OddCover.card_statedSU_three (K := K) (p := 2) (f := 1)
+      (by rw [hK]; norm_num)
+    rw [pow_one] at h2
+    rw [Nat.card_congr f.toEquiv, h2]
+    norm_num
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.RankOne

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3ZLiftCover
 public import CFSG.ClassicalInvolution.Q3.Q3VF4CNodes
 public import CFSG.ClassicalInvolution.Q3.Q3EPQuot
 public import CFSG.ClassicalInvolution.Q3.Q3EXOrthLarge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -35,7 +36,7 @@ theorem symplecticBlockPair_map_central3 {X Y : Type} [Group X] [Group Y] {W U V
       s ∈ Subgroup.center (StatedSp 2 (GaloisField 3 1)) := by
     intro s hs
     have hc : θ s ∈ Subgroup.center X := hφ (MonoidHom.mem_ker.mpr hs)
-    refine mem_center_of_comm_mem_center fun t => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun t => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def,
       ← Subgroup.mem_center_iff.mp hc (θ t)]
     group
@@ -184,7 +185,7 @@ theorem centralQuot3_odd {m : ℕ} (hm : 3 ≤ m) :
       pow3 := hY.pow3
       inj := fun R hR r hr h1 => hY.central R hR r hr (hker h1)
       map_mem := fun R hR => Gaps.map_mem_fundSet_odd hm hY.sc hR
-      surj := fun L hL => Gaps.exists_map_eq_odd hm odd_gf3 hL }
+      surj := fun L hL => Gaps.exists_map_eq_odd hm Quasithin.Ch3E213M.OLB.odd_card_gf3 hL }
 
 end Odd
 

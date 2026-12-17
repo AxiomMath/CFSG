@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerAbs
 public import CFSG.LieType.SeitzGeneration.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,15 +37,6 @@ variable {Y G : Type*} [Group Y] [Group G]
     show ρ (a⁻¹ s) = ε⁻¹ (ρ s)
     rw [h]
     simp
-
-theorem fixed_of_mem_zpowers_abs {σ : MulAut G} {x : G} (h : σ x = x) {ε : MulAut G}
-    (hε : ε ∈ Subgroup.zpowers σ) : ε x = x := by
-  have hσ : σ ∈ MulAction.stabilizer (MulAut G) x := by
-    rw [MulAction.mem_stabilizer_iff]
-    exact h
-  have hle : Subgroup.zpowers σ ≤ MulAction.stabilizer (MulAut G) x := Subgroup.zpowers_le.2 hσ
-  have := hle hε
-  rwa [MulAction.mem_stabilizer_iff] at this
 
 theorem pow_apply_of_act_abs {ρ : Y →* G} {ε : MulAut G} {a : MulAut Y}
     (h : ∀ s, ε (ρ s) = ρ (a s)) (n : ℕ) (s : Y) : (ε ^ n) (ρ s) = ρ ((a ^ n) s) := by

@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Local.SubgroupIndicatorElementaryPlane
 import CFSG.FeitThompson.Local.OutsideSigmaSylowCentralPrimeElement
 import CFSG.FeitThompson.Local.ConjugationUniqueMaximalOvergroup
 import CFSG.FeitThompson.Local.InvariantMaximalPrimeSubgroupsConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 namespace CFSG.FeitThompson
 
@@ -147,7 +148,7 @@ theorem exists_mem_constrainedCentralizerCore_forall_mem_iff_of_mulEquiv [Finite
   intro Q₁ hQ₁ Q₂ hQ₂
   obtain ⟨k, hk, hkeq⟩ := exists_mem_constrainedCentralizerCore_conj_inv_smul_eq_of_mulEquiv hodd
     hsimple hna hsolv hAbot hAtop hcon hq hqπ hqC hp hEZ hE Q₁ hQ₁ Q₂ hQ₂
-  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul_iff]⟩
+  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul]⟩
 
 end
 

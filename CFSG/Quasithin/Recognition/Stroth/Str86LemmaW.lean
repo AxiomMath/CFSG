@@ -10,6 +10,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86LemmaWPrime
 import CFSG.Quasithin.Recognition.Stroth.Str86LemmaWL2
 import CFSG.Quasithin.Recognition.Stroth.Str86LemmaWCent
 import CFSG.Quasithin.Recognition.Stroth.Str86LemmaWFix
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -47,7 +48,7 @@ omit [Finite G] in
 private theorem conj_smul_eq_of_commute {Z : Subgroup G} {h : G}
     (hcomm : ∀ v ∈ Z, Commute h v) : MulAut.conj h • Z = Z := by
   ext v
-  rw [mem_conj_smul_iff']
+  rw [H13.AS91.mem_conj_smul]
   constructor
   · intro hv
     have hc := hcomm (h⁻¹ * v * h) hv

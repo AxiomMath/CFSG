@@ -31,12 +31,12 @@ theorem SGW_V : SGW = SGWV := by
   unfold SGW SGWV
   generalize l - 1 = k
   match k with
-  | 0 => exact e1WK (wd := sigWords.getD 0 []) (v := E1W1) e1pW1
-  | 1 => exact e1WK (wd := sigWords.getD 1 []) (v := E1W2) e1pW2
-  | 2 => exact e1WK (wd := sigWords.getD 2 []) (v := E1W3) e1pW3
-  | 3 => exact e1WK (wd := sigWords.getD 3 []) (v := E1W4) e1pW4
-  | 4 => exact e1WK (wd := sigWords.getD 4 []) (v := E1W5) e1pW5
-  | 5 => exact e1WK (wd := sigWords.getD 5 []) (v := E1W6) e1pW6
+  | 0 => exact sigWK (wd := sigWords.getD 0 []) (v := E1W1) e1pW1
+  | 1 => exact sigWK (wd := sigWords.getD 1 []) (v := E1W2) e1pW2
+  | 2 => exact sigWK (wd := sigWords.getD 2 []) (v := E1W3) e1pW3
+  | 3 => exact sigWK (wd := sigWords.getD 3 []) (v := E1W4) e1pW4
+  | 4 => exact sigWK (wd := sigWords.getD 4 []) (v := E1W5) e1pW5
+  | 5 => exact sigWK (wd := sigWords.getD 5 []) (v := E1W6) e1pW6
   | k + 6 =>
     rw [List.getD_eq_default _ _ (by simp [sigWords]), List.getD_eq_default _ _ (by simp)]
     rfl
@@ -60,9 +60,9 @@ theorem e1S_V {j s : Nat} (h : Nat.beq (wfC SGWV (betaWords.getD j []) idK) s = 
 theorem realK_g2 {j s : Nat} (hs : SBK 1 j = s) :
     realK gamma2Word 1 gamma2Data j = realKS E1G2 E1G2I s gamma2Data j := by
   unfold realK realKS
-  rw [hs, KP_V, e1WK (wd := gamma2Word) (v := E1G2) e1pG2]
+  rw [hs, KP_V, sigWK (wd := gamma2Word) (v := E1G2) e1pG2]
   unfold WKI
-  rw [e1WK (wd := gamma2Word.reverse) (v := E1G2I) e1pG2I]
+  rw [sigWK (wd := gamma2Word.reverse) (v := E1G2I) e1pG2I]
 
 theorem real_g2_0 : realK gamma2Word 1 gamma2Data 0 = true := by
   rewrite [realK_g2 (e1S_V (j := 0) (s := E1S0) e1pS0)]

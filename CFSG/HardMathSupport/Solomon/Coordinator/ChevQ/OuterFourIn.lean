@@ -58,7 +58,6 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -81,7 +80,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
@@ -104,9 +102,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate7014
 
 public section
 
@@ -230,39 +228,6 @@ open scoped commutatorElement
 open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
 
 
-theorem isQuasisimple_of_open_aux {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
-theorem center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hc : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [hH, Subgroup.mem_bot] at hc
-  exact e.injective (by rw [hc, map_one])
-
 @[expose] noncomputable def conjOnNormal {X : Type} [Group X] (K : Subgroup X) (a : X)
     (ha : a ∈ Subgroup.normalizer (K : Set X)) : MulAut K where
   toFun k := ⟨a * k * a⁻¹, (Subgroup.mem_normalizer_iff.1 ha k).1 k.2⟩
@@ -303,10 +268,6 @@ theorem conjOnNormal_pow_three {X : Type} [Group X] (K : Subgroup X) (a : X)
   rw [conjOnNormal_pow_apply, hA]
   simp
 
-theorem mem_centralizer_singleton_iff' {X : Type} [Group X] (a x : X) :
-    x ∈ Subgroup.centralizer ({a} : Set X) ↔ a * x = x * a := by
-  simp [Subgroup.mem_centralizer_iff]
-
 theorem fixedSubgroup_conjOnNormal {X : Type} [Group X] (K : Subgroup X) (a : X)
     (ha : a ∈ Subgroup.normalizer (K : Set X)) :
     fixedSubgroup (conjOnNormal K a ha) =
@@ -315,39 +276,6 @@ theorem fixedSubgroup_conjOnNormal {X : Type} [Group X] (K : Subgroup X) (a : X)
   rw [mem_fixedSubgroup, Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subtype.ext_iff,
     conjOnNormal_apply, mul_inv_eq_iff_eq_mul, mem_centralizer_singleton_iff']
   exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
-
-theorem fixed_map_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) :
-    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup (MulAut.congr e α) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup] at hx ⊢
-    simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-      MulEquiv.coe_toMonoidHom, hx]
-  · intro hy
-    rw [mem_fixedSubgroup] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixedSubgroup]
-    apply e.injective
-    simpa [MulAut.congr_apply, MulEquiv.trans_apply] using hy
-
-theorem fixed_map_conj {G : Type} [Group G] (ψ γ : MulAut G) :
-    (fixedSubgroup γ).map ψ.toMonoidHom = fixedSubgroup (ψ * γ * ψ⁻¹) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup] at hx
-    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply, MulEquiv.coe_toMonoidHom]
-    simp [hx]
-  · intro hy
-    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply] at hy
-    refine ⟨ψ⁻¹ y, ?_, by simp⟩
-    rw [mem_fixedSubgroup]
-    apply ψ.injective
-    rw [hy]
-    simp
 
 end D4FixedAux
 
@@ -455,17 +383,6 @@ set_option linter.unusedSectionVars false
 
 open CFSG.HardMathSupport.Lang.D4Three CFSG.HardMathSupport.Lang.E6Descent
 
-theorem congr_eq_conj_imp {K C : Type} [Group K] [Group C] (e : K ≃* C) (α : MulAut K) (g : C)
-    (h : MulAut.congr e α = MulAut.conj g) : α = MulAut.conj (e.symm g) := by
-  refine MulEquiv.ext fun k => ?_
-  apply e.injective
-  have hk := congrArg (fun φ : MulAut C => φ (e k)) h
-  simp only [MulAut.congr_apply, MulAut.conj_apply] at hk
-  rw [MulAut.conj_apply, map_mul, map_mul]
-  simp only [MulEquiv.apply_symm_apply, map_inv]
-  rw [← hk]
-  simp
-
 theorem exists_mulEquiv_adjointD4 {S : Type} [Group S] {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.D 4 q).Valid) (hq : IsTwoPow q 3)
     (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.D 4 q, hv⟩) :
@@ -499,16 +416,16 @@ theorem d4_cube_trichotomy_model {K : Type} [Field K] [Finite K] (hK : Nat.card 
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα
   by_cases hε0 : ε = 0
   · subst hε0
-    rw [d4Graph_zero, mul_one] at hαeq
+    rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
     by_cases hσ1 : σ = 1
     · subst hσ1
       left
       have h3 : (MulAut.conj g * (exactNormalAut Tag.D4 K a 1 0 * d4Graph K 0)) ^ 3 = 1 := by
-        rw [d4Graph_zero, mul_one]
+        rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
         rw [← hαeq]
         exact hα
       have := mem_inner_of_normal_form_one g a h3
-      rwa [d4Graph_zero, mul_one, ← hαeq] at this
+      rwa [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one, ← hαeq] at this
     · right
       left
       obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ :=
@@ -760,28 +677,6 @@ theorem isPerfect_adjointGroup_D4 (F : Type) [Field F] [Finite F] :
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
 
-theorem isSimpleGroup_adjointGroup_D4 (F : Type) [Field F] [Finite F] :
-    IsSimpleGroup ↥(adjointGroup Tag.D4 F) := by
-  have hnc := (opposite_simple_root_noncommutativity Tag.D4 F).2.2.1
-  have hperf : Group.IsPerfect ↥(adjointGroup Tag.D4 F) := isPerfect_adjointGroup_D4 F
-  have : Nontrivial ↥(adjointGroup Tag.D4 F) := by
-    obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨⟨a * b, b * a, hab⟩⟩
-  have hZ : Subgroup.center ↥(adjointGroup Tag.D4 F) = ⊥ := center_adjointGroup_eq_bot
-  refine IsSimpleGroup.mk fun M hM => ?_
-  by_cases hbot : M = ⊥
-  · exact Or.inl hbot
-  · right
-    have hnot : ¬ M ≤ Subgroup.center ↥(adjointGroup Tag.D4 F) := by
-      rw [hZ]
-      exact fun h => hbot (le_bot_iff.1 h)
-    have hsolv := (noncentral_normal_solvable_quotient Tag.D4 F M hnot).2.1
-    by_contra htop
-    have : Nontrivial (↥(adjointGroup Tag.D4 F) ⧸ M) := by
-      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-      exact htop
-    exact Group.IsPerfect.not_isSolvable _ hsolv
-
 theorem d4FieldFixed_holds :
     ∀ (X : Type) [Group X] [Finite X] (K : Subgroup X) (a : X)
       (ha : a ∈ Subgroup.normalizer (K : Set X)),
@@ -794,7 +689,7 @@ theorem d4FieldFixed_holds :
   intro X _ _ K a ha hK hLie hA3 hField
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKq : CFSG.IsQuasisimple K := D4FixedAux.isQuasisimple_of_open_aux hK.2.2
+  have hKq : CFSG.IsQuasisimple K := Quasithin.B1Red.isQuasisimple_of_open hK.2.2
   obtain ⟨d, hdD4, ⟨eL⟩⟩ := hLie
   obtain ⟨d₀, hv⟩ := d
   cases d₀ with
@@ -807,7 +702,7 @@ theorem d4FieldFixed_holds :
       exact hmod
     have hZK : Subgroup.center K = ⊥ := by
       have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table
-        CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hKq eL hLM
+        CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hKq eL hLM
       have h1 : (CFSG.Blueprint.Multiplier.genericOrders .POmegaPlus 4 2 3).1 *
           (CFSG.Blueprint.Multiplier.genericOrders .POmegaPlus 4 2 3).2 *
           ((CFSG.Blueprint.Multiplier.exceptionalOrders .POmegaPlus 4 2 3).1 *
@@ -854,16 +749,16 @@ theorem d4FieldFixed_holds :
         (Subgroup.subgroupOfEquivOfLe inf_le_left)
     have E2 : ↥(fixedSubgroup (D4FixedAux.conjOnNormal K a ha)) ≃* ↥(fixedSubgroup β) :=
       (Subgroup.equivMapOfInjective _ eD.toMonoidHom eD.injective).trans
-        (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_congr eD (D4FixedAux.conjOnNormal K a ha)))
+        (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_congr eD (D4FixedAux.conjOnNormal K a ha)))
     have E3 : ↥(fixedSubgroup β) ≃* ↥(fixedSubgroup (entrywiseAdjointAut Tag.D4 σ)) :=
       (Subgroup.equivMapOfInjective _ γ.toMonoidHom γ.injective).trans
-        (MulEquiv.subgroupCongr ((D4FixedAux.fixed_map_conj γ β).trans
+        (MulEquiv.subgroupCongr ((E68FieldFixAux.fixed_map_conj γ β).trans
           (congrArg fixedSubgroup hγβ)))
     have E4 := CFSG.LieType.SeitzGeneration.ExcOuterLeOne.fixedEquivOfEq (τ := Tag.D4) σ hΓJ
     let Ffix : ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) ≃* ↥(adjointGroup Tag.D4 (fixSubfield σ)) :=
       E1.symm.trans (E2.trans (E3.trans E4))
     have hsimpleFix : IsSimpleGroup ↥(adjointGroup Tag.D4 (fixSubfield σ)) :=
-      isSimpleGroup_adjointGroup_D4 _
+      LieType.SeitzGeneration.ExcWideThree.isSimpleGroup_adjointGroup_D4 _
     have hsimpleJ : IsSimpleGroup ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) :=
       (MulEquiv.isSimpleGroup_congr Ffix).2 hsimpleFix
     have hperfFix : Group.IsPerfect ↥(adjointGroup Tag.D4 (fixSubfield σ)) :=
@@ -872,7 +767,7 @@ theorem d4FieldFixed_holds :
       haveI := hperfFix
       Group.IsPerfect.ofSurjective (f := Ffix.symm.toMonoidHom) Ffix.symm.surjective
     have hZJ : Subgroup.center ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) = ⊥ :=
-      D4FixedAux.center_eq_bot_of_mulEquiv Ffix center_adjointGroup_eq_bot
+      center_bot_of_mulEquiv Ffix center_adjointGroup_eq_bot
     have hquasiJ : CFSG.Open.IsQuasisimple ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) := by
       refine ⟨hperfJ.commutator_eq_top, ?_⟩
       exact (MulEquiv.isSimpleGroup_congr ((QuotientGroup.quotientMulEquivOfEq hZJ).trans
@@ -967,3 +862,23 @@ theorem chevQOuterFour_of_families (hS2 : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo)
 end Main
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6Bridge
+open CFSG.Open
+open OuterFourInAux
+open scoped commutatorElement
+
+public theorem isEntrywiseProj_unique {n : ℕ} {K : Type} [Field K] (H : Subgroup (GL (Fin n) K))
+    (σ : K ≃+* K) {ψ₁ ψ₂ : MulAut (StatedProj H)} (h₁ : IsEntrywiseProj H σ ψ₁)
+    (h₂ : IsEntrywiseProj H σ ψ₂) : ψ₁ = ψ₂ := by
+  refine MulEquiv.ext fun x => ?_
+  induction x using QuotientGroup.induction_on with
+  | H g =>
+    obtain ⟨g₁, hg₁, e₁⟩ := h₁ g
+    obtain ⟨g₂, hg₂, e₂⟩ := h₂ g
+    have : g₁ = g₂ := Subtype.ext (hg₁.trans hg₂.symm)
+    rw [e₁, e₂, this]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6Bridge

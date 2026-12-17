@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmal
 public import CFSG.StronglyEmbedded.BenderBinaryHermitian
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryCoverRootData
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Models
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -23,25 +25,6 @@ theorem card_psu3Model_one : Nat.card (PSU3Model 1) = 72 := by
   rw [← Nat.card_congr u.toEquiv,
     CFSG.ShultStronglyClosedTI.unitaryCover_native_card J 2 hcard hfixed rfl]
   decide
-
-theorem card_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 := by
-  have h := Polynomial.SplittingField.adjoin_rootSet
-    (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2))
-  have hpoly : (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2)) = 0 := by simp
-  have hempty : (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2)).rootSet
-      (GaloisField 2 0) = ∅ := by
-    ext x
-    simp only [Polynomial.mem_rootSet, hpoly, ne_eq, not_true_eq_false, false_and,
-      Set.mem_empty_iff_false]
-  change Algebra.adjoin (ZMod 2) ((Polynomial.X ^ 2 ^ 0 - Polynomial.X :
-    Polynomial (ZMod 2)).rootSet (GaloisField 2 0)) = ⊤ at h
-  rw [hempty, Algebra.adjoin_empty] at h
-  have hsurj : Function.Surjective (algebraMap (ZMod 2) (GaloisField 2 0)) := by
-    intro x
-    have : x ∈ (⊥ : Subalgebra (ZMod 2) (GaloisField 2 0)) := by rw [h]; trivial
-    exact Algebra.mem_bot.mp this
-  rw [← Nat.card_congr (Equiv.ofBijective _ ⟨(algebraMap (ZMod 2) (GaloisField 2 0)).injective,
-    hsurj⟩), Nat.card_zmod]
 
 variable {F : Type} [Field F]
 

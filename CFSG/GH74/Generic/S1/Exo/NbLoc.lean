@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S3.LyRank3
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,18 +67,6 @@ theorem nb_central_of_mem_inf {K₁ K₂ : Subgroup H}
     _ = a * (z * b) := by rw [mul_assoc]
     _ = a * (b * z) := by rw [h2]
     _ = a * b * z := by rw [mul_assoc]
-
-theorem nb_comm_mul_mul {a b c d : H} (hbc : Commute b c) (hbd : Commute b d) (hda : Commute d a) :
-    ⁅a * b, c * d⁆ = ⁅a, c⁆ := by
-  have e1 : b * c * d * b⁻¹ = c * d := by
-    rw [hbc.eq, mul_assoc c b d, hbd.eq]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * b * (c * d) * (a * b)⁻¹ * (c * d)⁻¹ = a * (b * c * d * b⁻¹) * a⁻¹ * d⁻¹ * c⁻¹ := by
-        group
-    _ = a * c * (d * a⁻¹) * d⁻¹ * c⁻¹ := by rw [e1]; group
-    _ = a * c * (a⁻¹ * d) * d⁻¹ * c⁻¹ := by rw [hda.inv_right.eq]
-    _ = a * c * a⁻¹ * c⁻¹ := by group
 
 theorem nb_loc {K₁ K₂ Λ : Subgroup H} {y : H}
     (h12 : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
@@ -171,45 +161,6 @@ theorem nb_loc {K₁ K₂ Λ : Subgroup H} {y : H}
   exact step3
 
 
-theorem nb_comm_of_commutator_eq_bot {A B : Subgroup H} (h : ⁅A, B⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
-
-theorem nb_mem_sup_of_commute {K₁ K₂ : Subgroup H} (h12 : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
-    {g : H} (hg : g ∈ K₁ ⊔ K₂) : ∃ a ∈ K₁, ∃ b ∈ K₂, g = a * b := by
-  let S : Subgroup H :=
-    { carrier := {g | ∃ a ∈ K₁, ∃ b ∈ K₂, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', K₁.mul_mem ha ha', b * b', K₂.mul_mem hb hb', ?_⟩
-        have : b * a' = a' * b := (h12 a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-          _ = a * (a' * b) * b' := by rw [this]
-          _ = a * a' * (b * b') := by simp only [mul_assoc]
-      one_mem' := ⟨1, K₁.one_mem, 1, K₂.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, K₁.inv_mem ha, b⁻¹, K₂.inv_mem hb, ?_⟩
-        have hc : Commute a b := h12 a ha b hb
-        rw [mul_inv_rev]
-        exact (hc.inv_inv).symm.eq }
-  have hle : K₁ ⊔ K₂ ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, K₂.one_mem, by simp⟩) (fun b hb => ⟨1, K₁.one_mem, b, hb, by simp⟩)
-  exact hle hg
-
-theorem nb_false_of_comm_self {K : Subgroup H} (hK : IsQuasisimple ↥K)
-    (h : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) : False := by
-  obtain ⟨_, _, a, b, hab⟩ := hK
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (h a' a'.2 b' b'.2)
-
 theorem nb_perfect_le_of_comm_pair {K Z Λ : Subgroup H}
     (hKZ : ∀ k ∈ K, ∀ z ∈ Z, k * z = z * k) (hZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z)
     (hperf : Group.IsPerfect ↥Λ) (hΛ : ∀ g ∈ Λ, ∃ a ∈ K, ∃ z ∈ Z, g = a * z) : Λ ≤ K := by
@@ -253,11 +204,6 @@ theorem nb_layer_eq_of_components {Ka Kb : Subgroup H} (hKa : IsComponent Ka) (h
     Set.ext fun K => ⟨hall K, by rintro (rfl | rfl); exact hKa; exact hKb⟩
   simp only [CFSG.layer.eq_sSup]
   rw [hset, sSup_pair]
-
-theorem nb_layer_eq_bot_of_no_component (hnone : ∀ K : Subgroup H, ¬ IsComponent K) : layer H = ⊥ := by
-  simp only [CFSG.layer.eq_sSup]
-  have : {K : Subgroup H | IsComponent K} = ∅ := Set.eq_empty_of_forall_notMem fun K hK => hnone K hK
-  rw [this, sSup_empty]
 
 end Generic
 

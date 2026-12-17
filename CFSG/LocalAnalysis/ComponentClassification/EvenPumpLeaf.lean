@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpLeaf
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpNotLie
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpDefs
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG Subgroup Equiv CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.SolMax (card_of_mulEquiv_alt le_factorial_div_two
-  eq_of_factorial_div_two_eq alt_outcome_of_alternating)
+  alt_outcome_of_alternating)
 
 theorem evenAltPumpOutcome_of_alternating {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 5 ≤ n)
     (θ : S ≃* alternatingGroup (Fin n)) {σ : MulAut S} {P : Subgroup S}
@@ -39,7 +40,7 @@ theorem false_of_oddLie_alt_even
   rcases hGLS S τ n p f hp hp2 hadm hm' σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm''⟩ |
       ⟨-, -, -, h8⟩
   · exact not_lieModel_of_mulEquiv_alt_even hGLS hO hm hm10 (eZ.symm.trans eP) hadm' hm''
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
@@ -73,7 +74,7 @@ theorem uList_of_evenLie_alt_even
     · exact .inr (.inl hA)
     · exfalso
       obtain ⟨-, h64, -⟩ :=
-        PSL3Four.excludes_alternating_models_stated.{0} S (statedClassicalModel_of_lieModel_psl hL)
+        PSL3Four.excludes_alternating_models_stated.{0} S (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL)
       have h1 : Nat.card (P ⧸ Open.fusionZStar P) ∣ Nat.card (centralizer ({t} : Set S)) :=
         (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le hPt)
       rw [h64 t ht2, hPcard] at h1
@@ -105,12 +106,12 @@ theorem false_of_held_even
       inferInstance hna ⟨eS⟩ σ h.1 P h.2.1 h.2.2.1 h.2.2.2 with hL | ⟨⟨eA⟩⟩
   · have h1 := card_of_isL34Type hL
     rw [hPcard] at h1
-    have h8 : m = 8 := eq_of_factorial_div_two_eq (by omega) (by norm_num)
+    have h8 : m = 8 := factorial_div_two_inj (by omega) (by norm_num)
       (h1.trans (by decide))
     omega
   · have h1 := card_of_mulEquiv_alt (by norm_num) eA
     rw [hPcard] at h1
-    have h7 : m = 7 := eq_of_factorial_div_two_eq (by omega) (by norm_num) h1
+    have h7 : m = 7 := factorial_div_two_inj (by omega) (by norm_num) h1
     omega
 
 end CFSG.ComponentClassification.EvenPump

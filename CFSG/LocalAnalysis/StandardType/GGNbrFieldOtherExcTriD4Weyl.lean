@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.StandardType.GGTriD4SchurHolds
 import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTriDiag
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -196,11 +197,11 @@ theorem ggSCWeylIrredTwoLU4_triD4Model {n : ℕ} (hn : 1 ≤ n) {K : Type} [Fiel
   have hιinj : Function.Injective ι := (Subgroup.inclusion_injective hTY).comp e.injective
   have hho1 : trialityOuterTorus K σ 1 = 1 := by
     have h1 := he 1 1
-    rw [TableBExcSmallRanks.trialityMiddleTorus_one, mul_one] at h1
+    rw [LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one] at h1
     rw [← h1]
     exact congrArg Subtype.val (map_one e)
   have hho : ∀ a : Kˣ, trialityOuterTorus K σ a = (ι (a, 1) : ModGL TwistTag.D4.tag K) :=
-    fun a => by rw [hιval, TableBExcSmallRanks.trialityMiddleTorus_one, mul_one]
+    fun a => by rw [hιval, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one]
   have hhm : ∀ b : (trialityFixedField K σ.toRingHom)ˣ,
       trialityMiddleTorus K σ b = (ι (1, b) : ModGL TwistTag.D4.tag K) :=
     fun b => by rw [hιval, hho1, one_mul]
@@ -364,7 +365,7 @@ theorem ggCenterPrime_triD4 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finit
     (hZ : Subgroup.center (GGTriD4R n K) = ⊥) {p : ℕ} (hp : p.Prime) :
     GGCenterPrime p (GGTriD4R n K) := by
   intro L' _ _ ψ hψ hker hperf hdvd
-  have hkc : ψ.ker = Subgroup.center L' := TableBUR.ker_eq_center_of_surjective hψ hker hZ
+  have hkc : ψ.ker = Subgroup.center L' := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
   let θ : L' ⧸ Subgroup.center L' ≃* GGTriD4R n K :=
     (QuotientGroup.quotientMulEquivOfEq hkc.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)

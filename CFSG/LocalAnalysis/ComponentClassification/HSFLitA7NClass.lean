@@ -152,3 +152,17 @@ end Inst
 end A7Base
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit
+
+public theorem xCols_sq : ∀ i, comp xCols xCols i = bas i := by decide
+
+end CFSG.ComponentClassification.HSFLit
+
+namespace CFSG.ComponentClassification.HSFLit
+
+public theorem dCols_cube : ∀ i, comp dCols (comp dCols dCols) i = bas i := by decide
+
+end CFSG.ComponentClassification.HSFLit

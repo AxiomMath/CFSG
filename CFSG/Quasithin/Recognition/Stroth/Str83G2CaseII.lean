@@ -79,7 +79,7 @@ theorem false_of_commutator_le_of_isL2
     conv_rhs => rw [hS2]
     exact le_sup_right
   have hHS : L2 ⊔ S = oTwoUpper (L2 ⊔ S) ⊔ S :=
-    CFSG.Quasithin.H13.eq_oTwoUpper_sup_of_isSylowTwoOf (by
+    H13.eq_oTwoUpper_sup_of_isSylowTwoOf' (by
       rw [sup_eq_of_S_eq_right hS2]
       have hS2' : S = (S ⊓ L2) ⊔ Q1 L2 L1 S := by
         simpa [Q1, Q2, P1, P2, bigB_comm] using hS2

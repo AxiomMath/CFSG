@@ -15,7 +15,7 @@ include S
 
 theorem nontrivial_Vp : Nontrivial S.Vp := by
   rw [← Finite.one_lt_card_iff_nontrivial, S.card_Vp]
-  exact one_lt_pow' (Fact.out : p.Prime).one_lt (by have := S.hf; omega)
+  exact one_lt_pow (Fact.out : p.Prime).one_lt (by have := S.hf; omega)
 
 abbrev A : Type _ := SchurField (Set.range S.rhoV) S.isIrred_Vp S.nontrivial_Vp
 

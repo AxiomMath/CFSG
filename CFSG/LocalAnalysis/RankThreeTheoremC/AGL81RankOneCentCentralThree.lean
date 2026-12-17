@@ -166,7 +166,7 @@ theorem kFactCentralThreeClassical_holds : KFactCentralThreeClassical := by
       exact hord
     exact hzo ▸ orderOf_dvd_natCard _
   have hQo : CFSG.Open.IsQuasisimple (Y ⧸ A) := ⟨hQ.1.commutator_eq_top, hQ.2.1⟩
-  have hL := CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hQo
+  have hL := Goldschmidt.isComponentOf_top_of hQo
   let eT : ↥(⊤ : Subgroup (Y ⧸ A)) ≃* Y ⧸ A := Subgroup.topEquiv
   have hcT : (Subgroup.center ↥(⊤ : Subgroup (Y ⧸ A))).map eT.toMonoidHom =
       Subgroup.center (Y ⧸ A) := Subgroup.map_center_eq eT

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralKernel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
 open CFSG.ComponentClassification
-open CFSG.ComponentClassification.OuterAutomorphisms (Outer centerQuotient_conj)
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom
   centerQuotientHom_injective)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
@@ -29,7 +30,7 @@ theorem exists_conj_eq_of_outerOfCenterQuotient_eq_one [Group.IsPerfect L] {a : 
     (QuotientGroup.eq_one_iff _).mp ha
   obtain ⟨q, hq⟩ := hinner
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center L) q
-  exact ⟨x, centerQuotientHom_injective L ((centerQuotient_conj x).trans hq)⟩
+  exact ⟨x, centerQuotientHom_injective L ((PerfectAutomorphisms.centerQuotientHom_conj x).trans hq)⟩
 
 theorem outerOfCenterQuotient_injective [Finite L] [Group.IsPerfect L]
     {A : Subgroup (MulAut L)} (hA : IsPGroup 2 A)
@@ -54,7 +55,7 @@ theorem outerOfCenterQuotient_injective [Finite L] [Group.IsPerfect L]
     change ((outerOfCenterQuotient L).comp A.subtype) c = 1
     rw [hc, map_pow, hb, one_pow]
   obtain ⟨x, hx⟩ := exists_conj_eq_of_outerOfCenterQuotient_eq_one hcker
-  obtain ⟨m, hm, n, hn⟩ := exists_odd_pow_orderOf_eq_two_pow x
+  obtain ⟨m, hm, n, hn⟩ := exists_odd_pow_two_pow x
   have hconj : MulAut.conj (x ^ m) = (c : MulAut L) := by
     obtain ⟨t, rfl⟩ := hm
     rw [map_pow, hx, pow_succ, pow_mul, ← hc2, pow_orderOf_eq_one, one_pow, one_mul]
@@ -145,7 +146,7 @@ theorem card_outer_dvd_card_outer [Finite G] (U : Subgroup G)
       exact h.symm
     have hφ : φ = MulAut.conj g * ((MulAut.conj g)⁻¹ * φ) := by group
     rw [hφ]
-    exact mul_mem (mem_sup_right ⟨g, rfl⟩) (mem_sup_left hψ)
+    exact mul_mem (Subgroup.mem_sup_right ⟨g, rfl⟩) (Subgroup.mem_sup_left hψ)
   have hOutG : Nat.card (Outer G) = M.index := by
     rw [← index_eq_card, ← relIndex_top_right, ← hsup, relIndex_sup_right]
     rfl

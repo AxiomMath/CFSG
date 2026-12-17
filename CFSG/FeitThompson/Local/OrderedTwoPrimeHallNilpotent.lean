@@ -22,6 +22,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -37,11 +40,6 @@ universe u
 section General
 
 variable {H : Type*} [Group H]
-
-theorem isPGroup_of_forall_prime_eq [Finite H] {r : ℕ}
-    (h : ∀ d : ℕ, d.Prime → d ∣ Nat.card H → d = r) : IsPGroup r H :=
-  IsPGroup.of_card
-    (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun hd hdvd => h _ hd hdvd)
 
 theorem not_dvd_natCard_of_isPGroup [Finite H] {r s : ℕ} (hr : r.Prime) (hs : s.Prime)
     (hrs : r ≠ s) (h : IsPGroup s H) : ¬ r ∣ Nat.card H := by
@@ -93,7 +91,7 @@ theorem exists_normal_sylow_of_isNilpotent_normal [Finite H] {r : ℕ} [Fact r.P
   refine ⟨Subgroup.map J.subtype (↑S : Subgroup ↥J), ConjAct.normal_of_characteristic_of_normal,
     S.isPGroup.map _, ?_⟩
   rw [Subgroup.card_subtype, S.card_eq_multiplicity,
-    factorization_natCard_eq_of_not_dvd_index hidx]
+    factorization_natCard_of_not_dvd_index hidx]
 
 end General
 
@@ -199,7 +197,7 @@ theorem FTS_ordered_two_prime_hall_nilpotent
     exact Subgroup.comap_mono hTK
   have hQcard : Nat.card ↥(K.subgroupOf W) = q ^ (Nat.card ↥W).factorization q :=
     natCard_eq_pow_factorization_of_sylow_le hQq hQsylow
-  have hMMnorm : M ≤ normalizer ((⁅M, M⁆ : Subgroup G) : Set G) := le_normalizer_commutator_self M
+  have hMMnorm : M ≤ normalizer ((⁅M, M⁆ : Subgroup G) : Set G) := CFSG.le_normalizer_commutator_self M
   have hJnormalY : ((⁅M, M⁆ : Subgroup G).subgroupOf Y).Normal :=
     normal_subgroupOf_of_le_normalizer (hYM.trans hMMnorm)
   have := hJnormalY

@@ -1,9 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10a
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB5
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +44,7 @@ theorem card_B0_eq_two_of_A10 (hJo : CFSec8JOrder) (hP : CF82A10P)
     change d * e = e * d
     have he' := mem_subgroupOf.mp he
     have hd' := mem_subgroupOf.mp hd
-    rw [mem_conjugate_iff] at he' hd'
+    rw [SolAltLit.mem_conjugate_iff_conj] at he' hd'
     have hc : (u * d * u⁻¹) * (u * e * u⁻¹) = (u * e * u⁻¹) * (u * d * u⁻¹) :=
       s.Ct_comm_B0 hd' he'
     calc d * e = u⁻¹ * ((u * d * u⁻¹) * (u * e * u⁻¹)) * u := by group
@@ -59,8 +59,8 @@ theorem card_B0_eq_two_of_A10 (hJo : CFSec8JOrder) (hP : CF82A10P)
     have hed : e = d := congrArg Subtype.val hde
     have hd1 : d ∈ conjugate s.Ct u := mem_subgroupOf.mp hd
     have he1 : e ∈ conjugate (s.h.secB0 s.y) u := mem_subgroupOf.mp he
-    rw [hed, mem_conjugate_iff] at he1
-    rw [mem_conjugate_iff] at hd1
+    rw [hed, SolAltLit.mem_conjugate_iff_conj] at he1
+    rw [SolAltLit.mem_conjugate_iff_conj] at hd1
     have h0 : u * d * u⁻¹ = 1 := mem_bot.mp (s.Ct_inf_B0 ▸ mem_inf.mpr ⟨hd1, he1⟩)
     have hd0 : d = 1 := by
       calc d = u⁻¹ * (u * d * u⁻¹) * u := by group
@@ -77,18 +77,18 @@ theorem card_B0_eq_two_of_A10 (hJo : CFSec8JOrder) (hP : CF82A10P)
   obtain ⟨hJL, hJ8, -⟩ := hP _ s.p s.f s.hp s.hp2 s.hf s.centralizer_eq hA s.sec.a
     s.sec.orderOf_a s.sec.J s.sec.J_le s.sec.isPComponent_J s.J_type
   obtain ⟨eJ⟩ := s.sec_J_equiv
-  have hJL' := LieType.CurtisTits.lieModel_of_mulEquiv eJ hJL
+  have hJL' := Blueprint.LieModel.of_mulEquiv eJ hJL
   have hD8 : Nat.card s.h.D = 8 := by
     have h1 := card_D_ge_eight hJo s.case8
     have h2 := hJ8 (s.sec.S ⊓ s.sec.J) (s.sec.toHyp52.isPGroup_S.to_le inf_le_left) inf_le_right
     rw [s.card_secD] at h2
     omega
   have hC4 : Nat.card C = 4 := by
-    rw [hCdef, card_rhoImg hWN hW hCW, card_conjugate]
+    rw [hCdef, card_rhoImg hWN hW hCW, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     have := s.two_mul_card_Ct hA
     omega
   have hEc : Nat.card E = Nat.card (s.h.secB0 s.y) := by
-    rw [hEdef, card_rhoImg hWN hW hBW, card_conjugate]
+    rw [hEdef, card_rhoImg hWN hW hBW, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
   by_contra hne
   obtain ⟨m, hm⟩ := (s.h.isPGroup_secB0 s.y).exists_card_eq
   have hB1 : Nat.card (s.h.secB0 s.y) ≠ 1 := fun h1 =>
@@ -117,7 +117,7 @@ theorem card_B0_eq_two_of_A10 (hJo : CFSec8JOrder) (hP : CF82A10P)
   have hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
     intro x hx y hy
     rw [hAdef, sup_eq_closure] at hx hy
-    refine comm_of_mem_closure ?_ hx hy
+    refine closure_comm ?_ hx hy
     rintro w₁ (hw₁ | hw₁) w₂ (hw₂ | hw₂)
     · exact hab C hC4 _ hw₁ _ hw₂
     · exact (mem_centralizer_iff.mp (hCE' hw₁) w₂ hw₂).symm
@@ -128,7 +128,7 @@ theorem card_B0_eq_two_of_A10 (hJo : CFSec8JOrder) (hP : CF82A10P)
   have hA16 : 16 ≤ Nat.card A := by
     let f : ↥C × ↥E' → ↥A := fun q =>
       ⟨(q.1 : MulAut (↥s.h.J ⧸ pPrimeCore 2 ↥s.h.J)) * q.2,
-        mul_mem (mem_sup_left q.1.2) (mem_sup_right q.2.2)⟩
+        mul_mem (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)⟩
     have hf : Function.Injective f := by
       rintro ⟨⟨c₁, hc₁⟩, ⟨e₁, he₁⟩⟩ ⟨⟨c₂, hc₂⟩, ⟨e₂, he₂⟩⟩ h
       have h1 : c₁ * e₁ = c₂ * e₂ := congrArg Subtype.val h

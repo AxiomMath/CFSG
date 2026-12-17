@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A756a
 public import CFSG.Quasithin.H13.L32A756c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ namespace Ctx753
 theorem mem_zα (C : Ctx753 T L V K) {x z : G} (hz1 : z ∈ fsuV1 T V) (hzne : z ≠ 1) {w : G}
     (hw : w ∈ conjSub x (fsuV1 T V)) : w = 1 ∨ w = x * z * x⁻¹ := by
   have hw' := mem_conjSub.1 hw
-  rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hw' with h | h
+  rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hw' with h | h
   · left
     have : w = x * (x⁻¹ * w * x) * x⁻¹ := by group
     rw [this, h]; group

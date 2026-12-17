@@ -7,6 +7,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalModule
 import CFSG.Quasithin.Recognition.St84.Gen.L3qAmalCoord
 import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalLocal
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

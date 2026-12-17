@@ -40,7 +40,7 @@ theorem exists_m0 [Finite G] (hS : Setting L z) (hD : LocalData L U T0) (hW : We
     intro u hu
     have hq : g' * p * g'⁻¹ ∈ adjoinInv Y y hy2 hyn := mem_conjSub_inv_iff.1 hp
     have := hQcomm u hu _ hq
-    apply conj_injective g'
+    apply StandardType.GGFF.conj_inj g'
     calc g' * (u * p) * g'⁻¹ = (g' * u * g'⁻¹) * (g' * p * g'⁻¹) := by group
       _ = (g' * p * g'⁻¹) * (g' * u * g'⁻¹) := this
       _ = g' * (p * u) * g'⁻¹ := by group
@@ -49,12 +49,12 @@ theorem exists_m0 [Finite G] (hS : Setting L z) (hD : LocalData L U T0) (hW : We
     intro q hq
     have h1 : g'⁻¹ * q * g' ∈ conjSub g'⁻¹ (adjoinInv Y y hy2 hyn) :=
       mem_conjSub_inv_iff.2 (by rw [show g' * (g'⁻¹ * q * g') * g'⁻¹ = q by group]; exact hq)
-    have h2 := mem_conjSub_iff.1 (hPc' h1)
+    have h2 := mem_conjSub.1 (hPc' h1)
     rwa [show (g' * c)⁻¹ * q * (g' * c) = c⁻¹ * (g'⁻¹ * q * g') * c by group]
   have hQeq : adjoinInv Y y hy2 hyn = conjSub (g' * c) (Csub U z) := by
     apply eq_of_le_of_card_ge
     · intro q hq
-      exact mem_conjSub_iff.2 (hQle q hq)
+      exact mem_conjSub.2 (hQle q hq)
     · rw [card_conjSub, hW.card_W, hcardQ]
   have hm₀M : g' * c ∈ normalizer (Y : Set G) := by
     have : (g' * c)⁻¹ ∈ normalizer (Y : Set G) := by

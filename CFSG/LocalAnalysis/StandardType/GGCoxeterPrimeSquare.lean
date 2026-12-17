@@ -112,7 +112,7 @@ theorem cartan_rank_le_four_of_finrank_le_four
     have hdet' : (Matrix.of fun i j => α i (h j)).det ≠ 0 := by
       rw [hmatrix, ← Int.cast_det C]
       exact hdet
-    have hind := linearIndependent_of_det_ne_zero h α hdet'
+    have hind := alg_linearIndependent_of_det_ne_zero h α hdet'
     have hle := hind.fintype_card_le_finrank
     omega
   rcases ggRC_singular_typeA_or_E6 hp hp2 hM hC hdet with

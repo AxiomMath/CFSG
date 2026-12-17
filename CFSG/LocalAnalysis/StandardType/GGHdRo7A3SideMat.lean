@@ -193,9 +193,6 @@ section Kernel
 variable {G : Type} [Group G] {p : ℕ} {B Bs X : Subgroup G}
   {F : Type} [Field F] {m : ℕ} {φ : ↥(unitarySU 2 1 F m) →* ↥X}
 
-private theorem hdRo7A3SMAux_units_card (hF : Nat.card F = 4) : Nat.card Fˣ = 3 := by
-  rw [Nat.card_units, hF]
-
 private theorem hdRo7A3SMAux_pow_val_eq (u : Fˣ) {a b : ℕ} (huord : orderOf u = 3)
     (h : u ^ a = u ^ b) (ha : a < 3) (hb : b < 3) : a = b := by
   have h2 := (pow_inj_mod (x := u)).mp h
@@ -333,7 +330,7 @@ private theorem hdRo7A3SMAux_const_of_mem_centralizer (u : Fˣ) (hu : u ^ 3 = 1)
   have hDt : ((hdRo7A3SMAux_dSU u hu hM x : ↥(unitarySU 2 1 F m)) : GL (Fin m) F) =
       Matrix.diagonal (fun i => (hdRo7A3SMAux_dvec (m := m) u hu x i : F)) := coe_diagHom _
   have hact : LineU.ActsDiagU φ (MulAut.conj (φ (hdRo7A3SMAux_dSU u hu hM x)))
-      (fun i => (hdRo7A3SMAux_dvec (m := m) u hu x i : F)) := UnitTB.actsDiagU_conj hDt
+      (fun i => (hdRo7A3SMAux_dvec (m := m) u hu x i : F)) := LineU.actsDiagU_conj hDt
   have hconj : MulAut.conj (φ (hdRo7A3SMAux_dSU u hu hM x)) = 1 := by
     refine MulEquiv.ext (fun y => ?_)
     apply Subtype.ext
@@ -1111,43 +1108,6 @@ private theorem hdRo7A3SMAux_conj_eq_normalizerHom {s : G} (hsX : s ∈ X) :
   rw [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
     Subgroup.normalizerMonoidHom_apply_apply_coe]
 
-private theorem hdRo7A3SMAux_conj_mem_normalizer
-    (hN : Bs ≤ Subgroup.normalizer (X : Set G))
-    {s : G} (hsX : s ∈ X) (hsN : s ∈ Subgroup.normalizer (Bs : Set G)) :
-    MulAut.conj (⟨s, hsX⟩ : ↥X) ∈
-      Subgroup.normalizer ((ggGamma X hN).range : Set (MulAut ↥X)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨b, rfl⟩
-    have hgb : s * (b : G) * s⁻¹ ∈ Bs := (Subgroup.mem_normalizer_iff.mp hsN (b : G)).mp b.2
-    refine ⟨⟨s * (b : G) * s⁻¹, hgb⟩, ?_⟩
-    rw [hdRo7A3SMAux_conj_eq_normalizerHom hsX,
-      ggGamma_conj_normalizer X hN ⟨s, Subgroup.le_normalizer hsX⟩ b hgb]
-  · rintro ⟨b, hb⟩
-    have hs'invN : s⁻¹ ∈ Subgroup.normalizer (Bs : Set G) := Subgroup.inv_mem _ hsN
-    have hgb' : s⁻¹ * (b : G) * (s⁻¹)⁻¹ ∈ Bs :=
-      (Subgroup.mem_normalizer_iff.mp hs'invN (b : G)).mp b.2
-    refine ⟨⟨s⁻¹ * (b : G) * (s⁻¹)⁻¹, hgb'⟩, ?_⟩
-    have hsinv : MulAut.conj (⟨s⁻¹, X.inv_mem hsX⟩ : ↥X) =
-        (MulAut.conj (⟨s, hsX⟩ : ↥X))⁻¹ := by
-      ext l
-      rw [MulAut.conj_apply, MulAut.conj_inv_apply]
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    have hconj' : MulAut.conj (⟨s⁻¹, X.inv_mem hsX⟩ : ↥X) * ggGamma X hN b *
-        (MulAut.conj (⟨s⁻¹, X.inv_mem hsX⟩ : ↥X))⁻¹ =
-        ggGamma X hN ⟨s⁻¹ * (b : G) * (s⁻¹)⁻¹, hgb'⟩ := by
-      rw [hdRo7A3SMAux_conj_eq_normalizerHom (X.inv_mem hsX),
-        ggGamma_conj_normalizer X hN ⟨s⁻¹, Subgroup.le_normalizer (X.inv_mem hsX)⟩ b hgb']
-    rw [← hconj']
-    calc MulAut.conj (⟨s⁻¹, X.inv_mem hsX⟩ : ↥X) * ggGamma X hN b *
-          (MulAut.conj (⟨s⁻¹, X.inv_mem hsX⟩ : ↥X))⁻¹
-        = (MulAut.conj (⟨s, hsX⟩ : ↥X))⁻¹ *
-          (MulAut.conj (⟨s, hsX⟩ : ↥X) * x * (MulAut.conj (⟨s, hsX⟩ : ↥X))⁻¹) *
-          MulAut.conj (⟨s, hsX⟩ : ↥X) := by rw [hsinv, hb]; group
-      _ = x := by group
-
 private theorem hdRo7A3SMAux_conj_tor
     (hM : UnitTB.Model φ) (uF : Fˣ) (hu : uF ^ 3 = 1)
     (gU : ↥(unitarySU 2 1 F m)) (π : Equiv.Perm (Fin m))
@@ -1674,7 +1634,7 @@ private theorem hdRo7A3SMAux_a3P_of_mem
   have hgN : MulAut.conj (φ gU) ∈
       Subgroup.normalizer ((ggGamma X hN).range : Set (MulAut ↥X)) := by
     rw [hgU]
-    exact hdRo7A3SMAux_conj_mem_normalizer hN hsX hsN
+    exact conj_mem_normalizer_range_ggGamma hN hsX hsN
   have hK : Nat.card F = (2 ^ 1) ^ 2 := by rw [hFcard]; norm_num
   obtain ⟨π, hperm⟩ := UnitAct.exists_perm_of_normalizes hM hK (by norm_num) (by norm_num)
     (by norm_num) (by omega) (hdRo7A3SMAux_range_elemAbelian hN rfl hBs)

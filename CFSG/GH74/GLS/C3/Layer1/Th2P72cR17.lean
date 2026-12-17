@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR16
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR8
 public import CFSG.GH74.GLS.IVK.L2.KI2Aux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.GH74.GLS.Th2.Obs
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Th2
 open scoped commutatorElement
-
-theorem isElementaryAbelian_two_of_comm_sq {X : Type*} [Group X] {V : Subgroup X}
-    (hc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hs : ∀ x ∈ V, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 V :=
-  { is_comm := ⟨fun a b => Subtype.ext (hc _ a.2 _ b.2)⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
-      Subtype.ext (by simpa [pow_two] using hs _ a.2) }
 
 theorem hasDihedralSylowTwo_of_hasL2Model {X : Type} [Group X] [Finite X] {P : ℕ → Prop}
     (hP : ∀ q, P q → Odd q) (h : HasL2Model X P) :
@@ -47,7 +42,7 @@ theorem exists_cbar_L2 {x t : G} {K J B E : Subgroup G} (hlt : PumpUpLT 2 x K t 
   obtain ⟨hEc, hEsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hEel
   have hcen : CenterlessBar K := centerlessBar_of_hasL2Model (fun q hq => hq.1) hK
   have hinj : Function.Injective (MulAut.conj : kBar K →* MulAut (kBar K)) :=
-    conj_injective_of_centerless hcen
+    conj_injective_of hcen
   have hdih : CFSG.GorensteinWalter.HasDihedralSylowTwo (kBar K) :=
     hasDihedralSylowTwo_of_hasL2Model (fun q hq => hq.1) hK
   let κ0 : ↥B →* ↥(IVK.innAut (kBar K)) :=
@@ -100,13 +95,13 @@ theorem exists_cbar_L2 {x t : G} {K J B E : Subgroup G} (hlt : PumpUpLT 2 x K t 
       _ ≤ Nat.card κ.range := Subgroup.card_le_of_le h2
   have hB4 : Nat.card κ.range = 4 :=
     le_antisymm (IVK.card_le_four_of_dihedralSylow hdih κ.range hcomm hsq) hrange4
-  have hel : CFSG.IsElementaryAbelian 2 ↥κ.range := isElementaryAbelian_two_of_comm_sq hcomm hsq
+  have hel : CFSG.IsElementaryAbelian 2 ↥κ.range := IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
   obtain ⟨V', hV'le, b', hb'mem, hcardV', c', hc'p, hc'odd, hc'mem, hc'inv⟩ :=
     IVK.ivk_10_6_L2 hK hel hB4
   obtain ⟨V, hVB, hVcard, hVmem, hVback⟩ := exists_pullback κ hV'le hcardV'
   obtain ⟨bb, hbb⟩ := hb'mem
   have hc'cent : ∀ w ∈ V', w * c' = c' * w := fun w hw =>
-    Subgroup.mem_centralizer_iff.1 (TwoThin.pPrimeCoreOf_le _ hc'mem) w hw
+    Subgroup.mem_centralizer_iff.1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hc'mem) w hw
   refine ⟨V, hVB, bb.1, bb.2, hVcard, Θ.symm c', ?_, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]; exact hc'p
   · rw [MulEquiv.orderOf_eq]; exact hc'odd

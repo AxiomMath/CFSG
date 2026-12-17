@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.A8S.LocalStmt
 public import CFSG.CGT.T75P.A8ExclCfg
 public import CFSG.CGT.T75P.Aut
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -34,7 +36,7 @@ theorem mk_eq_mk_iff {v w : Fin 3 → GaloisField 2 1} (hv : v ≠ 0) (hw : w �
   constructor
   · rintro ⟨a, rfl⟩
     have ha : (a : GaloisField 2 1) = 1 :=
-      (CFSG.CGT.T75P.galoisField_two_one_eq (a : GaloisField 2 1)).resolve_left a.ne_zero
+      (gf2_eq_zero_or_one (a : GaloisField 2 1)).resolve_left a.ne_zero
     rw [Units.smul_def, ha, one_smul]
   · rintro rfl
     exact ⟨1, one_smul _ _⟩
@@ -110,15 +112,6 @@ theorem card_inf_centralizer_pair (h : A8Hyp T H) {v w : G} (hv : v ∈ T) (hv1 
     c.card_H] at h1
   rw [hX]
   omega
-
-theorem factorization_two_eq_six {m : ℕ} (hm : Odd m) : (1344 * m).factorization 2 = 6 := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact Nat.not_odd_zero hm
-  have h21 : ¬ 2 ∣ 21 * m := (Odd.mul (by decide) hm).not_two_dvd_nat
-  rw [show 1344 * m = 2 ^ 6 * (21 * m) by ring,
-    Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd h21, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.prime_two.factorization_self]
-  rfl
 
 end TopSylow
 

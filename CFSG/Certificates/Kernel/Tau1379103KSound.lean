@@ -62,7 +62,7 @@ theorem tauK_sound {τ tT : Array Nat} {qA : Nat → Array Nat} {TAU T TM NM : N
     exact permOK_unpack hO
   · rw [hτ, ht, commutesA_unpack hO hT]
     exact hc
-  · refine allBelow_iff.2 fun i hi => ?_
+  · refine BfsReplay.allBelow_iff.2 fun i hi => ?_
     have ha : (tauAct i).1 < 64 := tauAct_lt i hi
     rw [hτ, hq i hi, conj_unpack hO (hQ i hi).1, hqs _ ha, htp,
       compA_PP (hPQP _ ha) (PP_tPowK hT _),
@@ -70,7 +70,7 @@ theorem tauK_sound {τ tT : Array Nat} {qA : Nat → Array Nat} {TAU T TM NM : N
     exact hact i hi
   · unfold notInOK
     rw [hM, Array.size_ofFn]
-    refine allBelow_iff.2 fun j hj => ?_
+    refine BfsReplay.allBelow_iff.2 fun j hj => ?_
     rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn, hTM]
     have hne : (unpack 64 7 (TMs j) == unpack 64 7 TM) = false := by
       cases h : (unpack 64 7 (TMs j) == unpack 64 7 TM)

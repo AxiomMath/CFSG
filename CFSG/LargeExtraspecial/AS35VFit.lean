@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35VEleven
 public import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,19 +27,6 @@ theorem conj_mem_map_of_characteristic {Γ : Type*} [Group Γ] {H : Subgroup Γ}
 
 theorem layer_layer_eq_top (K : Type*) [Group K] : CFSG.layer (CFSG.layer K) = ⊤ :=
   CFSG.WholeGroup.layer_layer_eq_top
-
-theorem mul_comm_of_card_le_three {K : Type*} [Group K] [Finite K] (h : Nat.card K ≤ 3)
-    (a b : K) : a * b = b * a := by
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  interval_cases hK : Nat.card K
-  · have : Subsingleton K := (Nat.card_eq_one_iff_unique.mp hK).1
-    exact Subsingleton.elim _ _
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := isCyclic_of_prime_card hK
-    exact @mul_comm _ (IsCyclic.commGroup.toCommMagma) a b
-  · have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    have := isCyclic_of_prime_card hK
-    exact @mul_comm _ (IsCyclic.commGroup.toCommMagma) a b
 
 theorem layer_eq_bot_of_card_le {K : Type*} [Group K] [Finite K]
     (h : Nat.card (CFSG.layer K) ≤ 3) : CFSG.layer K = ⊥ := by

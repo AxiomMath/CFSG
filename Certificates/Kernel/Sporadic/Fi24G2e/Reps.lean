@@ -7,6 +7,7 @@ import Certificates.Kernel.Sporadic.Fi24G2e.RY
 import Certificates.Kernel.Sporadic.Fi24G2e.RZ
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,32 +22,9 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 attribute [local irreducible] CFSG.KD.Fi24G2e.BX CFSG.KD.Fi24G2e.RX CFSG.KD.Fi24Ext.MX
   CFSG.KD.BrFi24.MT CFSG.KD.Fi24Fix.MX
 
-theorem dihedral_conj {G : Type*} [Group G] {r y : G} (hr : r * r = 1) (hy : y * y = 1) {k : ℕ}
-    (hz : (r * y) ^ (2 * k + 1) = 1) : (r * y) ^ k * r * ((r * y) ^ k)⁻¹ = y := by
-  have hri : r⁻¹ = r := inv_eq_of_mul_eq_one_right hr
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h1 : r * (r * y)⁻¹ = (r * y) * r := by
-    rw [mul_inv_rev, hyi, hri]
-    group
-  have h2 : ∀ m : ℕ, r * ((r * y) ^ m)⁻¹ = (r * y) ^ m * r := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      calc r * ((r * y) ^ (m + 1))⁻¹ = (r * (r * y)⁻¹) * ((r * y) ^ m)⁻¹ := by
-            rw [pow_succ, mul_inv_rev, mul_assoc]
-        _ = (r * y) * (r * ((r * y) ^ m)⁻¹) := by rw [h1, mul_assoc]
-        _ = (r * y) ^ (m + 1) * r := by rw [ih, ← mul_assoc, ← pow_succ']
-  have h3 : (r * y) ^ (2 * k) = (r * y)⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hz]
-  calc (r * y) ^ k * r * ((r * y) ^ k)⁻¹ = (r * y) ^ k * ((r * y) ^ k * r) := by
-        rw [mul_assoc, h2]
-    _ = (r * y) ^ (2 * k) * r := by rw [← mul_assoc, ← pow_add, two_mul]
-    _ = y := by rw [h3, mul_inv_rev, hyi, hri, mul_assoc, hr, mul_one]
-
 theorem cn_of_beq {X Y Z : ℕ} (hX : Cn X) (hY : Cn Y) (h : Nat.beq (CFSG.KD.BrFi24.MUL X Y) Z = true) :
     Cn Z := by
-  rw [← eq_of_beq h]
+  rw [← Nat.eq_of_beq_eq_true h]
   exact (mul_mt hX hY).1
 
 theorem pstep {Z A B C : ℕ} {a b : ℕ} (hA : Cn A ∧ Mt A = Mt Z ^ a) (hB : Cn B ∧ Mt B = Mt Z ^ b)
@@ -59,13 +37,9 @@ theorem pfin {Z A B : ℕ} {a b : ℕ} (n : ℕ) (hn : a + b = n) (hA : Cn A ∧
   rw [← hn, pow_add, ← hA.2, ← hB.2]
   exact mt_mul_one hA.1 hB.1 h
 
-theorem cn_H0 : Cn CFSG.KD.Fi24Ext.H0 := cn_MX (k := 45) (by norm_num)
-
-theorem cn_H1 : Cn CFSG.KD.Fi24Ext.H1 := cn_MX (k := 51) (by norm_num)
-
 theorem cn_T : Cn CFSG.KD.Fi24Ext.T := cn_MX (k := 35) (by norm_num)
 
-theorem cn_HS : Cn HS := cn_of_beq cn_H1 cn_H1 CFSG.KD.Fi24G2e.RA.hs
+theorem cn_HS : Cn HS := cn_of_beq KernelFi24Ext.cnH1 KernelFi24Ext.cnH1 CFSG.KD.Fi24G2e.RA.hs
 
 @[expose] noncomputable def hm (z : ℕ) : Matrix (Fin 781) (Fin 781) (ZMod 3) :=
   if z = 1 then Mt CFSG.KD.Fi24Ext.H0 else if z = 2 then Mt CFSG.KD.Fi24Ext.H1
@@ -73,11 +47,11 @@ theorem cn_HS : Cn HS := cn_of_beq cn_H1 cn_H1 CFSG.KD.Fi24G2e.RA.hs
 
 theorem HR_facts {z : ℕ} (hz : z = 1 ∨ z = 2 ∨ z = 3) : Cn (HR z) ∧ Mt (HR z) = hm z := by
   rcases hz with rfl | rfl | rfl
-  · exact ⟨cn_H0, by rw [hm, ite_eq_left rfl]; rfl⟩
-  · exact ⟨cn_H1, by rw [hm, ite_eq_right (by norm_num), ite_eq_left rfl]; rfl⟩
+  · exact ⟨KernelFi24Ext.cnH0, by rw [hm, ite_eq_left rfl]; rfl⟩
+  · exact ⟨KernelFi24Ext.cnH1, by rw [hm, ite_eq_right (by norm_num), ite_eq_left rfl]; rfl⟩
   · refine ⟨cn_HS, ?_⟩
     rw [hm, ite_eq_right (by norm_num), ite_eq_right (by norm_num)]
-    exact (mt_mul_eq cn_H1 cn_H1 CFSG.KD.Fi24G2e.RA.hs).symm
+    exact (mt_mul_eq KernelFi24Ext.cnH1 KernelFi24Ext.cnH1 CFSG.KD.Fi24G2e.RA.hs).symm
 
 theorem wordMul_HR {Y : ℕ} (hY : Cn Y) : ∀ w : List ℕ, (∀ z ∈ w, z = 1 ∨ z = 2 ∨ z = 3) →
     Cn (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL HR w Y) ∧
@@ -102,12 +76,12 @@ theorem cnM_HW {Y : ℕ} (hY : Cn Y) {w : List ℕ} (hsub : ∀ z ∈ w, z ∈ H
 
 theorem D1H_facts : Cn D1H ∧ Mt D1H = (HW1.map hm).prod := by
   have h := cnM_HW cn_one (w := HW1) (fun z hz => by simp [hz])
-  rw [eq_of_beq CFSG.KD.Fi24G2e.RA.d1h, mt_one, Matrix.mul_one] at h
+  rw [Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.RA.d1h, mt_one, Matrix.mul_one] at h
   exact h
 
 theorem D1_facts : Cn D1 ∧ Mt D1 = ((HW0 ++ HW1).map hm).prod := by
   have h := cnM_HW D1H_facts.1 (w := HW0) (fun z hz => by simp [hz])
-  rw [eq_of_beq CFSG.KD.Fi24G2e.RA.d1, D1H_facts.2, ← List.prod_append, ← List.map_append] at h
+  rw [Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.RA.d1, D1H_facts.2, ← List.prod_append, ← List.map_append] at h
   exact h
 
 theorem RD_facts : Cn RD ∧ Mt RD = Mt D1 ^ 7 := by
@@ -119,28 +93,28 @@ theorem RD_facts : Cn RD ∧ Mt RD = Mt D1 ^ 7 := by
   exact e7
 
 theorem RU2_facts : Cn RU2 ∧ Mt RU2 = Mt RD * (Mt CFSG.KD.Fi24Ext.H0 * (Mt RD * Mt CFSG.KD.Fi24Ext.H0)) := by
-  have h1 := mul_mt RD_facts.1 cn_H0
-  have h2 := mul_mt cn_H0 h1.1
+  have h1 := mul_mt RD_facts.1 KernelFi24Ext.cnH0
+  have h2 := mul_mt KernelFi24Ext.cnH0 h1.1
   have h3 := mul_mt RD_facts.1 h2.1
-  rw [eq_of_beq CFSG.KD.Fi24G2e.RA.u2] at h3
+  rw [Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.RA.u2] at h3
   rw [h3.2, h2.2, h1.2]
   exact ⟨h3.1, rfl⟩
 
 theorem WW_facts : Cn WW ∧ Mt WW = (WWL.map hm).prod := by
   have h := cnM_HW cn_one (w := WWL) (fun z hz => by simp [hz])
-  rw [eq_of_beq CFSG.KD.Fi24G2e.RA.ww, mt_one, Matrix.mul_one] at h
+  rw [Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.RA.ww, mt_one, Matrix.mul_one] at h
   exact h
 
 theorem WI_facts : Cn WI ∧ Mt WI = (WIL.map hm).prod := by
   have h := cnM_HW cn_one (w := WIL) (fun z hz => by simp [hz])
-  rw [eq_of_beq CFSG.KD.Fi24G2e.RA.wi, mt_one, Matrix.mul_one] at h
+  rw [Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.RA.wi, mt_one, Matrix.mul_one] at h
   exact h
 
 theorem RU3_facts : Cn RU3 ∧ Mt RU3 = Mt RU2 * (Mt WW * (Mt RD * Mt WI)) := by
   have h1 := mul_mt RD_facts.1 WI_facts.1
   have h2 := mul_mt WW_facts.1 h1.1
   have h3 := mul_mt RU2_facts.1 h2.1
-  rw [eq_of_beq CFSG.KD.Fi24G2e.RA.u3] at h3
+  rw [Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.RA.u3] at h3
   rw [h3.2, h2.2, h1.2]
   exact ⟨h3.1, rfl⟩
 
@@ -165,9 +139,9 @@ theorem rep_mats :
     REP 3 = CFSG.KD.Fi24Ext.T ∧
     Mt (REP 4) = Mt (REP 0) * Mt CFSG.KD.Fi24Ext.T ∧ Mt (REP 5) = Mt (REP 1) * Mt CFSG.KD.Fi24Ext.T ∧
     Mt (REP 6) = Mt (REP 2) * Mt CFSG.KD.Fi24Ext.T := by
-  have hs3 : Mt CFSG.KD.Fi24Ext.H1 * Mt HS = 1 := mt_mul_one cn_H1 cn_HS CFSG.KD.Fi24G2e.RA.h1cb
-  rw [← (mt_mul_eq cn_H1 cn_H1 CFSG.KD.Fi24G2e.RA.hs)] at hs3
-  refine ⟨mt_mul_one cn_H0 cn_H0 CFSG.KD.Fi24G2e.RA.h0sq, hs3, ?_, ?_, ?_, rfl, ?_, ?_, ?_⟩
+  have hs3 : Mt CFSG.KD.Fi24Ext.H1 * Mt HS = 1 := mt_mul_one KernelFi24Ext.cnH1 cn_HS CFSG.KD.Fi24G2e.RA.h1cb
+  rw [← (mt_mul_eq KernelFi24Ext.cnH1 KernelFi24Ext.cnH1 CFSG.KD.Fi24G2e.RA.hs)] at hs3
+  refine ⟨mt_mul_one KernelFi24Ext.cnH0 KernelFi24Ext.cnH0 CFSG.KD.Fi24G2e.RA.h0sq, hs3, ?_, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · change Mt RD = _
     rw [RD_facts.2, D1_facts.2]
     rfl
@@ -207,7 +181,7 @@ theorem gc_lt : ∀ i < 7, ∀ g ∈ GCL i, g < 12 := by decide +kernel
 theorem YY_facts {i : ℕ} (hi : i < 7) :
     Cn (YY i) ∧ Mt (YY i) = (τ ((GWL i).map g0).prod : Matrix (Fin 781) (Fin 781) (ZMod 3)) := by
   have h := wordMul_τ cn_one (GWL i) (gw_lt i hi)
-  rw [eq_of_beq (y_all i hi), mt_one, Matrix.mul_one] at h
+  rw [Nat.eq_of_beq_eq_true (y_all i hi), mt_one, Matrix.mul_one] at h
   exact h
 
 theorem prod_reverse (w : List ℕ) : (w.reverse.map g0).prod = ((w.map g0).prod)⁻¹ := by
@@ -230,7 +204,7 @@ theorem τ_CWL_sq {i : ℕ} (hi : i < 7) :
       τ (w.map g0).prod * τ (w.map g0).prod = 1 := by
     intro w X hw h1 h2
     have h := wordMul_τ cn_one w hw
-    rw [eq_of_beq h1, mt_one, Matrix.mul_one] at h
+    rw [Nat.eq_of_beq_eq_true h1, mt_one, Matrix.mul_one] at h
     apply Units.ext
     rw [Units.val_mul, ← h.2, Units.val_one]
     exact mt_mul_one h.1 h.1 h2
@@ -326,7 +300,7 @@ theorem conj_rep {i : ℕ} (hi : i < 7) (r : GL (Fin 781) (ZMod 3))
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, hzv, Units.val_one]
     exact zz_pow hi
-  exact @dihedral_conj (GL (Fin 781) (ZMod 3)) Units.instGroup _ _ h1 h2 _ h3
+  exact @CFSG.dihedral_conj_pow (GL (Fin 781) (ZMod 3)) Units.instGroup _ _ h1 h2 _ h3
 
 theorem conj_rep_cw {i : ℕ} (hi : i < 7) (r : GL (Fin 781) (ZMod 3))
     (hr : (r : Matrix (Fin 781) (Fin 781) (ZMod 3)) = Mt (REP i)) :

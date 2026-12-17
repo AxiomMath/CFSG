@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BPhi2
 public import CFSG.Quasithin.H13.GoldschmidtU43BTwo
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -105,14 +106,14 @@ theorem mem_A0_iff [Finite G] (s : Swap z t w) (ha : Good z t a) (x : G) :
   · rintro ⟨v, hv, i, rfl⟩
     have hvU : v ∈ Uz z := s.Vg_le_U hv
     have hai : zp a i ∈ Uz z := by
-      rcases zmod_two_cases i with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
       · rw [zp_zero]; exact one_mem _
       · rw [zp_one]; exact ha.mem.1
     refine ⟨mul_mem hvU hai, ?_⟩
     have hθv : h.θ ⟨v * zp a i, mul_mem hvU hai⟩ = h.θ ⟨v, hvU⟩ * h.θ ⟨zp a i, hai⟩ := by
       rw [← map_mul]; rfl
     rw [hθv, toAdd_mul]
-    rcases s.theta_V hv with e1 | e1 <;> rcases zmod_two_cases i with rfl | rfl
+    rcases s.theta_V hv with e1 | e1 <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
     · left
       have : h.θ ⟨zp a 0, hai⟩ = 1 := by
         have : (⟨zp a 0, hai⟩ : ↥(Uz z)) = 1 := Subtype.ext (zp_zero a)
@@ -141,10 +142,10 @@ theorem E_inf_U_le_A0 [Finite G] (s : Swap z t w) (ha : Good z t a) {x : G}
   obtain ⟨v, hv, i, j, rfl⟩ := (s.mem_Eg_iff ha x).1 hxE
   have hvU : v ∈ Uz z := s.Vg_le_U hv
   have hai : zp a i ∈ Uz z := by
-    rcases zmod_two_cases i with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
     · rw [zp_zero]; exact one_mem _
     · rw [zp_one]; exact ha.mem.1
-  rcases zmod_two_cases j with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j with rfl | rfl
   · exact (s.mem_A0_iff ha _).2 ⟨v, hv, i, by simp [zp_zero]⟩
   · exfalso
     rw [zp_one] at hxU

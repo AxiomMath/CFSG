@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BrauerWreathedOrderCover
 public import CFSG.CharacterTheory.Wreathed.TwoCommutingComponentCoverConjugation
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -213,7 +216,7 @@ theorem modelRho_layer (hα₀sq : ¬ IsSquare α₀) (hF5 : 5 ≤ Nat.card F) :
   have hFodd : Odd (Nat.card F) := by
     let _ : Fintype F := Fintype.ofFinite F
     rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-    exact FiniteField.odd_card_of_char_ne_two (ringChar_ne_two_of h2)
+    exact FiniteField.odd_card_of_char_ne_two (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)
   have hFit := open CFSG.Wreathed.DegreeThreeModelFullCenter in
     matrix_overgroup_generalizedFitting_eq_projectiveSpecial hFodd hF5 (RingHom.id F) 1 ⊤ le_top
       (card_top_GL (F := F))
@@ -235,7 +238,10 @@ theorem modelRho_layer (hα₀sq : ¬ IsSquare α₀) (hF5 : 5 ≤ Nat.card F) :
     intro X
     rw [modelRho_apply, slCoordinateAction_eq]
     congr 1
-    change κ ((MulEquiv.ofBijective κ hκ).symm ((pglTopEquiv (F := F)).symm _)) = _
+    rw [show θ.symm (CFSG.Wreathed.DegreeThreeModelFullCenter.projectiveSpecialHom (RingHom.id F) 1 ⊤
+        le_top X) = (MulEquiv.ofBijective κ hκ).symm ((pglTopEquiv (F := F)).symm
+          (CFSG.Wreathed.DegreeThreeModelFullCenter.projectiveSpecialHom (RingHom.id F) 1 ⊤
+            le_top X)) from MulEquiv.symm_trans_apply _ _ _]
     rw [show κ ((MulEquiv.ofBijective κ hκ).symm ((pglTopEquiv (F := F)).symm
         (CFSG.Wreathed.DegreeThreeModelFullCenter.projectiveSpecialHom (RingHom.id F) 1 ⊤
           le_top X))) = (pglTopEquiv (F := F)).symm
@@ -328,7 +334,7 @@ theorem centralizerSimpleLayer_sylow_not_isCyclic (hα₀sq : ¬ IsSquare α₀)
     rw [map_mul, map_mul]
     exact h
   have : Group.IsPerfect (centralizerSimpleLayer n hn S e) :=
-    CFSG.Semidihedral.CoreFreeDihedral.isPerfect_of_simple_nonabelian hnabL
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnabL
   have heven : Even (Nat.card (centralizerSimpleLayer n hn S e)) := by
     rw [Nat.card_congr eL.toEquiv, hcardL, ← hcard]
     have hqodd : Odd (Nat.card F) := hcard ▸ hpodd.pow

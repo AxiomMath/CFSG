@@ -19,7 +19,7 @@ theorem uc22ine229c3_four_le_pRank {M Y : Subgroup G} (hY : Y ∈ calC M) {q : �
   classical
   let f : Fin 4 → MulAut G := fun i => MulAut.conj (g i)
   have hM : ∀ i, M.map (f i).toMonoidHom = M := fun i =>
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (hg i))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (hg i))
   have hYi : ∀ i, Y.map (f i).toMonoidHom ∈ calC M := fun i => UC6S846.calC_map M (f i) (hM i) hY
   have hYiM : ∀ i, Y.map (f i).toMonoidHom ≤ M := fun i => (hYi i).1.le
   have hdist : ∀ i j : Fin 4, i ≠ j → Y.map (f i).toMonoidHom ≠ Y.map (f j).toMonoidHom := by
@@ -34,7 +34,7 @@ theorem uc22ine229c3_four_le_pRank {M Y : Subgroup G} (hY : Y ∈ calC M) {q : �
     rw [h1] at heq
     have h2 : Y.map (MulAut.conj ((g j)⁻¹ * g i)).toMonoidHom = Y :=
       Subgroup.map_injective (f j).injective heq
-    exact hne i j hij (UC6S846.mem_normalizer_iff_map_conj.2 h2)
+    exact hne i j hij (sz32b_mem_normalizer_iff_map.2 h2)
   have hXel : IsElemAbelian q X := UC6S898.isElemAbelian_of_card_prime hq hXc
   have hEi : ∀ i, X.map (f i).toMonoidHom ≤ Y.map (f i).toMonoidHom := fun i =>
     Subgroup.map_mono hXY
@@ -62,7 +62,7 @@ theorem uc22ine229c3_four_le_pRank {M Y : Subgroup G} (hY : Y ∈ calC M) {q : �
     Finset.univ
   have hsum : (∑ i ∈ (Finset.univ : Finset (Fin 4)), (fun _ : Fin 4 => 1) i) = 4 := by simp
   rw [hsum] at hWcard
-  exact UC6S846.le_pRank' hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
+  exact GLTheoremA.S11.y10xE_le_pRank hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
     (hWel.map _) (by rw [Subgroup.card_map_of_injective M.subtype_injective, hWcard])
 
 theorem uc22ine229c3_index_le_three {M Y : Subgroup G} (hY : Y ∈ calC M) {q : ℕ} (hq : q.Prime)

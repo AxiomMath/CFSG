@@ -12,6 +12,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentNor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalOfLinearDerivedModel
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -59,38 +62,6 @@ private theorem componentLayerOf_isPerfect {G : Type u} [Group G]
     rw [← hEE]
     exact Subgroup.commutator_mono (le_sSup hE) (le_sSup hE)
 
-/-- The layer of a subgroup is normal in that subgroup. -/
-private theorem componentLayer_subgroupOf_normal {G : Type u} [Group G]
-    (M : Subgroup G) :
-    ((componentLayerOf M).subgroupOf M).Normal := by
-  apply Subgroup.normal_subgroupOf_of_le_normalizer (H := M) (N := componentLayerOf M)
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact (componentLayerOf_isNormalIn M).2 m hm x
-  · intro hx
-    have hback := (componentLayerOf_isNormalIn M).2 m⁻¹ (M.inv_mem hm)
-      (m * x * m⁻¹) hx
-    simpa [mul_assoc] using hback
-
-/-- A nontrivial layer contains a component. -/
-private theorem exists_component_of_componentLayerOf_ne_bot {G : Type u} [Group G]
-    (N : Subgroup G) (hE : componentLayerOf N ≠ ⊥) :
-    ∃ E : Subgroup G, IsComponentOf E N := by
-  by_cases hex : ∃ E : Subgroup G, IsComponentOf E N
-  · exact hex
-  · exfalso
-    apply hE
-    rw [componentLayerOf]
-    apply le_antisymm
-    · refine sSup_le (fun E hcomp => ?_)
-      have hEbot : E = ⊥ := by
-        by_contra hne
-        exact hex ⟨E, hcomp⟩
-      rw [hEbot]
-    · exact bot_le
-
 /-- The two-group quotient branch of `IsDGroup` cannot contain a component. -/
 private theorem component_impossible_of_quotient_isTwoGroup
     {G : Type u} [Group G] [Finite G]
@@ -111,30 +82,15 @@ private theorem component_impossible_of_quotient_isTwoGroup
   let : Group.IsSolvable O := hOsolv
   let : Group.IsSolvable (N ⧸ O) := hQsolv
   have hNsolv : Group.IsSolvable N :=
-    isSolvable_of_normal_subgroup_and_quotient O
+    Group.isSolvable_of_subgroup_quotient O
   let : Group.IsSolvable N := hNsolv
   let : Group.IsSolvable (E.subgroupOf N) := inferInstance
   have hEsolv : Group.IsSolvable E :=
-    isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1)
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1)
   let : Nontrivial E := hE.2.2.1
   let : Group.IsPerfect E :=
     ⟨by simpa [derivedSubgroup] using hE.2.2.2.1⟩
   exact Group.IsPerfect.not_isSolvable E hEsolv
-
-/-- Every involution of a finite group lies in a normal subgroup of odd
-index. -/
-private theorem involution_mem_normal_odd_index_local
-    {Q : Type u} [Group Q] [Finite Q]
-    (L : Subgroup Q) [L.Normal] (hLindex : Odd L.index)
-    {x : Q} (hx : IsInvolution x) : x ∈ L := by
-  let pi : Q →* Q ⧸ L := QuotientGroup.mk' L
-  have hquotOdd : Odd (Nat.card (Q ⧸ L)) := by
-    simpa only [Subgroup.index_eq_card] using hLindex
-  have hsquare : (pi x) ^ 2 = 1 := by
-    simpa using congrArg pi hx.2
-  have hone : pi x = 1 :=
-    eq_one_of_sq_eq_one_of_coprime_two hquotOdd.coprime_two_left hsquare
-  exact (QuotientGroup.eq_one_iff (N := L) x).mp hone
 
 /-- The quotient image of an involution is an involution. -/
 private theorem quotient_involution_of_involution
@@ -175,51 +131,10 @@ private lemma a7b_mem : a7b ∈ alternatingGroup (Fin 7) := by
     Equiv.Perm.sign_swap (by decide : (2 : Fin 7) ≠ 3)]
   norm_num
 
-private lemma a7_not_comm : ¬ IsMulCommutative (alternatingGroup (Fin 7)) := by
-  intro h
-  have h1 : (⟨a7a, a7a_mem⟩ : alternatingGroup (Fin 7)) * ⟨a7b, a7b_mem⟩ =
-      ⟨a7b, a7b_mem⟩ * ⟨a7a, a7a_mem⟩ := h.is_comm.comm _ _
-  have h2 : a7a * a7b ≠ a7b * a7a := by
-    decide
-  exact h2 (by
-    apply_fun (fun x : alternatingGroup (Fin 7) => (x : Equiv.Perm (Fin 7))) at h1
-    simpa [Subgroup.coe_mul] using h1)
-
-/-- The center of `A₇` is trivial. -/
-private lemma center_eq_bot_alternatingGroupSeven :
-    Subgroup.center (alternatingGroup (Fin 7)) = ⊥ := by
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-    alternatingGroup.isSimpleGroup (by norm_num)
-  rcases (@IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hsimple
-      (Subgroup.center (alternatingGroup (Fin 7))) inferInstance) with hbot | htop
-  · exact hbot
-  · exfalso
-    have hcomm : IsMulCommutative (alternatingGroup (Fin 7)) := by
-      refine ⟨⟨fun x y => ?_⟩⟩
-      have hx : (x : alternatingGroup (Fin 7)) ∈ Subgroup.center (alternatingGroup (Fin 7)) := by
-        rw [htop]
-        trivial
-      exact (Subgroup.mem_center_iff.mp hx y).symm
-    exact a7_not_comm hcomm
-
-/-- The image of the center under a group equivalence is the center. -/
-public lemma map_center_eq_center_of_mulEquiv
-    {A B : Type u} [Group A] [Group B]
-    (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  apply le_antisymm
-  · intro x hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    refine ⟨e.symm x, ?_, ?_⟩
-    · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-    · exact e.apply_symm_apply x
-
 /-- If the image of a quasisimple component modulo an odd normal kernel is
 isomorphic to a centerless group, then the component's odd core is exactly
 its center and the central quotient is that centerless group. -/
-private theorem quasisimple_center_quotient_of_simple_image
+public theorem quasisimple_center_quotient_of_simple_image
     {H : Type u} [Group H] [Finite H]
     (E : Subgroup H) (hEq : IsQuasisimple E)
     (O : Subgroup H) [O.Normal] (hOodd : Odd (Nat.card O))
@@ -361,7 +276,7 @@ public theorem secondCase_componentData
   have hEtopComp : IsComponentOf Ei (⊤ : Subgroup M) :=
     fstar_isComponentOf_subgroupOf_top hE
   have hEq : IsQuasisimple Ei :=
-    isQuasisimple_mulEquiv_local (Subgroup.subgroupOfEquivOfLe hE.1).symm hE.2.2
+    isQuasisimple_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1).symm hE.2.2
   let O : Subgroup M := pPrimeCore 2 M
   let : O.Normal := by dsimp [O]; infer_instance
   have hOodd : Odd (Nat.card O) := by
@@ -392,10 +307,10 @@ public theorem secondCase_componentData
       let : Group.IsSolvable O := hOsolv
       have : Group.IsSolvable Ei := by
         have : Group.IsSolvable (Ei.subgroupOf O) := inferInstance
-        exact isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEi_le_O)
+        exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEi_le_O)
       have hE_solv : Group.IsSolvable E := by
         let eEi : Ei ≃* E := Subgroup.subgroupOfEquivOfLe hE.1
-        exact isSolvable_of_mulEquiv eEi
+        exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv eEi
       have : Nontrivial E := hE.2.2.1
       have : Group.IsPerfect E := (Group.isPerfect_def).2 hE.2.2.2.1
       exact Group.IsPerfect.not_isSolvable E hE_solv
@@ -425,7 +340,7 @@ public theorem secondCase_componentData
       center_eq_bot_of_mulEquiv
         (MulEquiv.ulift : ULift.{u} (alternatingGroup (Fin 7)) ≃*
           alternatingGroup (Fin 7))
-        center_eq_bot_alternatingGroupSeven
+        center_alt7
     have hmodel := quasisimple_center_quotient_of_simple_image
       Ei hEq O hOodd (ULift.{u} (alternatingGroup (Fin 7)))
       hcenterULift eEbarULift
@@ -499,7 +414,7 @@ public theorem secondCase_componentData
       have htqE : q tM ∈ Ebar := by
         rw [hEbar_L]
         have : L.Normal := hLnormal
-        exact involution_mem_normal_odd_index_local L hLindex htqM
+        exact involution_mem_normal_odd_index L hLindex htqM
       have htEi : tM ∈ Ei :=
         involution_mem_normal_subgroup_of_quotient_mem_map_odd_kernel
           Ei O hEi_normal (by dsimp [O]; infer_instance) hOodd htM htqE

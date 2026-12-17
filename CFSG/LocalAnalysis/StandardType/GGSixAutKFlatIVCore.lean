@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVStruct
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVPComp
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVQuot
 public import CFSG.LocalAnalysis.StandardType.GGStructSOnePrimeRootDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -14,29 +17,6 @@ open CFSG.Assembly
 section Cores
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-theorem ggCore_centralizer_closure_pair (b e : G) :
-    Subgroup.centralizer ↑(Subgroup.closure ({b, e} : Set G)) =
-      Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer ({e} : Set G) := by
-  rw [ggCentralizer_closure_pair_set b e]
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    refine ⟨fun y hy => ?_, fun y hy => ?_⟩
-    · rw [Set.mem_singleton_iff] at hy
-      rw [hy]
-      exact h b (by simp)
-    · rw [Set.mem_singleton_iff] at hy
-      rw [hy]
-      exact h e (by simp)
-  · rintro ⟨h1, h2⟩ y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with hy | hy
-    · rw [hy]; exact h1 b (by simp)
-    · rw [hy]; exact h2 e (by simp)
 
 theorem ggItem2_core (hS1 : GGStructSOne) (hp : p.Prime) (hp2 : p ≠ 2) {G₀ K : Subgroup G}
     {b e : G} (hsimple : IsSimpleGroup ↥G₀)
@@ -64,11 +44,11 @@ theorem ggItem2_core (hS1 : GGStructSOne) (hp : p.Prime) (hp2 : p ≠ 2) {G₀ K
         Subgroup.centralizer ({e} : Set G))) :=
     ggPComponent_subgroupOf_of_subnormal p hC₀le hsub hC₀
   have hC₀cl : C₀ ≤ Subgroup.centralizer ↑(Subgroup.closure ({b, e} : Set G)) := by
-    rw [ggCore_centralizer_closure_pair b e]
+    rw [ggCentralizer_closure_pair b e]
     exact hC₀W
   have h2 : CFSG.IsPComponent p
       (C₀.subgroupOf (Subgroup.centralizer ↑(Subgroup.closure ({b, e} : Set G)) ⊓ G₀)) := by
-    rw [ggCore_centralizer_closure_pair b e]
+    rw [ggCentralizer_closure_pair b e]
     exact ggPComponent_subgroupOf_of_le p (le_inf hC₀W hC₀G₀) inf_le_left h1
   have hLE : LargeEvenPComponent p
       (Subgroup.centralizer ↑(Subgroup.closure ({b, e} : Set G)) ⊓ G₀) C₀ :=
@@ -102,7 +82,7 @@ theorem ggItem5_core (hS1' : GGStructSOnePrimeRoot) (hp : p.Prime) (hp2 : p ≠ 
   have hpcY : CFSG.IsPComponent p (S₀.subgroupOf Y) :=
     ggPComponent_subgroupOf_of_le p hS₀Y inf_le_left hS₀pc
   have hsub : IsSubnormal S₀ Y := ((ggPComponent_iff_data p hS₀Y).1 hpcY).1
-  have hperfS : commutator ↥S₀ = ⊤ := ggCommutator_eq_top_of_perfect hS₀perf
+  have hperfS : commutator ↥S₀ = ⊤ := Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hS₀perf
   let κ : ↥S₀ →* D ⧸ Subgroup.center D :=
     (QuotientGroup.mk' (Subgroup.center D)).comp Θ
   have hκ : Function.Surjective κ :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModLina
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,11 +35,11 @@ theorem sec12S8Mod_lin_decomp (c : W ≃ₗ[ZMod 2] W) (hc3 : c ^ 3 = 1) (e : W)
     rw [hccy, hcy]
     calc (c e + e) + (e + c (c e)) + (c (c e) + c e)
         = (e + e) + (c (c e) + c (c e)) + (c e + c e) := by abel
-      _ = 0 := by simp [sec12S8Mod_charTwo]
+      _ = 0 := by simp [add_self_V]
   · have hxy : (c (c e) + c e + e) + (c (c e) + c e) = e := by
       calc (c (c e) + c e + e) + (c (c e) + c e)
           = (c (c e) + c (c e)) + (c e + c e) + e := by abel
-        _ = e := by simp [sec12S8Mod_charTwo]
+        _ = e := by simp [add_self_V]
     exact hxy.symm
 
 omit [Finite W] in
@@ -57,12 +59,12 @@ theorem sec12S8Mod_lin_card_D (hW : Nat.card W = 2 ^ 8) (c : W ≃ₗ[ZMod 2] W)
     · intro h
       calc (c : Module.End (ZMod 2) W) z = (c : Module.End (ZMod 2) W) z + 0 :=
             (add_zero _).symm
-        _ = (c : Module.End (ZMod 2) W) z + (z + z) := by rw [sec12S8Mod_charTwo]
+        _ = (c : Module.End (ZMod 2) W) z + (z + z) := by rw [add_self_V]
         _ = ((c : Module.End (ZMod 2) W) z + z) + z := by abel
         _ = 0 + z := by rw [h]
         _ = z := zero_add z
     · intro h
-      rw [h, sec12S8Mod_charTwo]
+      rw [h, add_self_V]
   have hDmem : ∀ z : W, z ∈ D ↔ c (c z) + c z + z = 0 := by
     intro z
     rw [hD]
@@ -81,7 +83,7 @@ theorem sec12S8Mod_lin_card_D (hW : Nat.card W = 2 ^ 8) (c : W ≃ₗ[ZMod 2] W)
       have hzD' : c (c z) + c z + z = 0 := (hDmem z).mp hzD
       rw [hzfix] at hzD'
       rw [hzfix] at hzD'
-      simpa [sec12S8Mod_charTwo] using hzD'
+      simpa [add_self_V] using hzD'
     · rw [codisjoint_iff, Submodule.eq_top_iff']
       intro e
       obtain ⟨x, y, hx, hy, he⟩ := sec12S8Mod_lin_decomp c hc3 e
@@ -398,7 +400,7 @@ theorem sec12S8Mod_lin (hW : Nat.card W = 2 ^ 8) (g c w : W ≃ₗ[ZMod 2] W) (h
       exact h4
     have hP0 : c (c x) + c x + x = 0 := hx
     rw [hcc] at hP0
-    simpa [sec12S8Mod_charTwo] using hP0
+    simpa [add_self_V] using hP0
   exact hd0 (hfinal d hd)
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E7FourLattice
 public import CFSG.RankThree.PartOne.KE.E8FiveBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -279,7 +280,7 @@ theorem e7F4_card_sup {L : Type} [Field L] [IsAlgClosed L] (Fr : L →+* L) {q :
   have : Finite ↥(fixedBlockTuples e7F4W Fr
       (e7F4Bas e7F4B2List e7T12VList '' {i : Fin Tag.E7.rank | (i : ℕ) < 5})) :=
     Nat.finite_of_card_ne_zero (by rw [h2]; exact hne)
-  rw [card_sup_of_inf_eq_bot (e7F4_inf_eq_bot Fr), h1, h2]
+  rw [card_sup_of_inf_eq_bot_E6 (e7F4_inf_eq_bot Fr), h1, h2]
   exact (sq _).symm
 
 theorem e7F4_values_injective {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}
@@ -316,7 +317,7 @@ theorem e7F4_values_injective {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}
       exact hcols k
     | zero => rw [rootChar_zero, rootChar_zero]
     | add x y _ _ hx hy => rw [rootChar_add, rootChar_add, hx, hy]
-    | smul n x _ hx => rw [rootChar_zsmul, rootChar_zsmul, hx]
+    | smul n x _ hx => rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx]
   funext i
   rw [← CTTorus.rootChar_single a i, ← CTTorus.rootChar_single a' i, hall]
 

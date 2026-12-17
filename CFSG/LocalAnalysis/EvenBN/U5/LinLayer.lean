@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinRadicalsGen
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightD
 public import CFSG.LocalAnalysis.EvenBN.U5.LinParts
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 

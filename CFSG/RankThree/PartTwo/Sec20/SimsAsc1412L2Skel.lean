@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Skeleton
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -51,11 +53,11 @@ theorem relIndex_centralizer_omegaG_le_of_famG {Q : Subgroup X} (hQS : Q ≤ S) 
   have h1 := Sec3.relIndex_centralizer_le_of_famG ((Sec3.omegaG_le Q).trans hQS)
     (Sec3.isElemTwo_omegaG Q) hB
   have h2 : (centralizer ((Sec3.omegaG Q : Subgroup X) : Set X)).relIndex B ≤ Q.relIndex B :=
-    Subgroup.relIndex_le_of_le_left hQV (Sec3.relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite' _ _)
   have h3 : (centralizer ({t} : Set X)).relIndex (Sec3.omegaG Q) ≤
       (centralizer (B : Set X)).relIndex (Sec3.omegaG Q) :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr htB))
-      (Sec3.relIndex_ne_zero_of_finite _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   calc (centralizer ({t} : Set X)).relIndex (Sec3.omegaG Q)
       ≤ (centralizer (B : Set X)).relIndex (Sec3.omegaG Q) := h3
     _ ≤ 2 ^ i * (centralizer ((Sec3.omegaG Q : Subgroup X) : Set X)).relIndex B := h1
@@ -107,10 +109,10 @@ theorem normal_omegaG_jG_one_of_relIndex_le_two (hS2 : IsPGroup 2 S)
     apply hEnn
     rw [Sec3.omegaG_jG_one_eq_bot_of_pRank_le (by omega)]
     exact Subgroup.normal_bot
-  obtain ⟨t, htA, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨t, htA, htQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have h2 : Q.relIndex A = 2 := by
     have h1 : Q.relIndex A ≠ 1 := fun h => hAQ (Subgroup.relIndex_eq_one.mp h)
-    have h0 := Sec3.relIndex_ne_zero_of_finite Q A
+    have h0 := relIndex_ne_zero_of_finite' Q A
     omega
   have hAQ' : A ⊓ Q ∈ Sec3.famG S 1 := inf_mem_famG_one (by omega) hA h2
   have hO2 : ∀ K : Subgroup X, K ≤ ⊤ → (∀ h ∈ (⊤ : Subgroup X), ∀ k ∈ K, h * k * h⁻¹ ∈ K) →
@@ -148,7 +150,7 @@ theorem relIndex_centralizer_omegaG_pTwo_le_four {Q A : Subgroup X} (hQS : Q ≤
   have hAPle : A ⊓ Q ≤ pTwo S Q := le_pTwo hAQ inf_le_right
   have hcomm : ∀ a ∈ A ⊓ Q, ∀ w ∈ W, a * w = w * a := fun a ha w hw =>
     (hw.2.1 a (hAPle ha)).symm
-  have hD := Sec3.card_sup_mul_card_inf_of_commute hcomm
+  have hD := card_sup_mul_card_inf_of_forall_commute hcomm
   have hDel : Sec3.IsElemTwo ((A ⊓ Q) ⊔ W) :=
     Sec3.isElemTwo_sup hAQ.2.1 (Sec3.isElemTwo_omegaG _) hcomm
   have hDT : (A ⊓ Q) ⊔ W ≤ S :=
@@ -185,7 +187,7 @@ theorem relIndex_centralizer_omegaG_pTwo_le_four {Q A : Subgroup X} (hQS : Q ≤
     intro a ha
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hA.2.1.1 a ha.1 t htA
-  exact (Subgroup.relIndex_le_of_le_left hcent (Sec3.relIndex_ne_zero_of_finite _ _)).trans hrel
+  exact (Subgroup.relIndex_le_of_le_left hcent (relIndex_ne_zero_of_finite' _ _)).trans hrel
 
 theorem mem_omegaG_pTwo {Q A₂ : Subgroup X} (hr : 3 ≤ CFSG.pRank 2 S)
     (hA₂ : A₂ ∈ Sec3.famG S 2) (hA₂Q : A₂ ≤ Q) (hQS : Q ≤ S) {e : X}
@@ -228,7 +230,7 @@ theorem mem_omegaG_pTwo {Q A₂ : Subgroup X} (hr : 3 ≤ CFSG.pRank 2 S)
       rw [← this]
       exact hKA hxK
   have hDcard : Nat.card ↥(K ⊔ Subgroup.zpowers e) = 2 ^ (CFSG.pRank 2 S - 2) := by
-    have h := Sec3.card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hinf, Subgroup.card_bot, mul_one, hKcard, hzp] at h
     rw [h, ← pow_succ]
     congr 1
@@ -318,7 +320,7 @@ theorem two_fourChar_normal_of_relIndex_le_four
     have hVn := Sec3.omegaG_normal hQn
     have h2i : 2 ^ i ≤ 2 := (Nat.pow_le_pow_right (by norm_num) hi).trans (by norm_num)
     rcases relIndex_le_two_or_eq_four (hp2 B hB.1) (hidx B hB.1 hB.2.1) with h2 | h4
-    · obtain ⟨t, htB, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hBQ
+    · obtain ⟨t, htB, htQ⟩ := not_le_iff_exists_mem_notMem.mp hBQ
       have h5 := hNS _ hVn (Sec3.isElemTwo_omegaG _) hnc t (hB.1 htB) htQ (hB.2.1.2 t htB)
       have h6 := relIndex_centralizer_omegaG_le_of_famG hQS hB htB
       have h7 : 2 ^ i * Q.relIndex B ≤ 2 * 2 := Nat.mul_le_mul h2i h2
@@ -365,7 +367,7 @@ theorem two_fourChar_normal_of_relIndex_le_four
           refine normal_omegaG_jG_two_of_centralizes hS2 hCQ hQS hL hSL hA₂ inf_le_right ?_
           by_contra hnc
           push Not at hnc
-          obtain ⟨t, htA, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+          obtain ⟨t, htA, htQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
           have h5 := hNS _ (omegaG_pTwo_normal hQS) (Sec3.isElemTwo_omegaG _) hnc t (hA.1 htA)
             htQ (hA.2.1.2 t htA)
           have h6 := relIndex_centralizer_omegaG_pTwo_le_four (Q := CFSG.pCore 2 X) hQS hA hA₂

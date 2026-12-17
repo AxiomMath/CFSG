@@ -62,22 +62,6 @@ theorem map_inf_centralizer_of_not_dvd_ker {Γ M : Type*} [Group Γ] [Finite Γ]
     change b * z.val.val * b⁻¹ = z.val.val at heq
     exact mul_inv_eq_iff_eq_mul.mp heq
 
-theorem map_le_normalizer_map {Γ M : Type*} [Group Γ] [Group M] (f : Γ →* M)
-    {X N : Subgroup Γ} (h : X ≤ Subgroup.normalizer (N : Set Γ)) :
-    X.map f ≤ Subgroup.normalizer ((N.map f : Subgroup M) : Set M) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨x * n * x⁻¹, (Subgroup.mem_normalizer_iff.mp (h hx) n).mp hn, by simp⟩
-  · rintro ⟨n, hn, hnm⟩
-    refine ⟨x⁻¹ * n * x, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (inv_mem (h hx)) n).mp hn
-      simpa using this
-    · rw [map_mul, map_mul, map_inv, hnm]
-      group
-
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
@@ -179,7 +163,7 @@ theorem index_subgroupOf_dvd_twentySeven {A Y : Subgroup G}
     (Y.subgroupOf (A ⊔ Y)).index ∣ 27 := by
   have h1 := Subgroup.card_mul_index (Y.subgroupOf (A ⊔ Y))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv] at h1
-  have h2 := Sec6.card_sup_mul_card_inf hYA
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hYA
   rw [← h1, hA] at h2
   have hY : 0 < Nat.card Y := Nat.card_pos
   refine ⟨Nat.card (A ⊓ Y : Subgroup G), ?_⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,19 +14,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-private lemma exists_mul_of_mem_sup_of_le_normalizer {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  have : (K.subgroupOf (H ⊔ K)).Normal :=
-    Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  have htop : H.subgroupOf (H ⊔ K) ⊔ K.subgroupOf (H ⊔ K) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-  have hx' : (⟨x, hx⟩ : ↥(H ⊔ K)) ∈ H.subgroupOf (H ⊔ K) ⊔ K.subgroupOf (H ⊔ K) := by
-    rw [htop]; trivial
-  obtain ⟨h, hh, k, hk, hhk⟩ := (Subgroup.mem_sup_of_normal_right).mp hx'
-  exact ⟨(h : G), (Subgroup.mem_subgroupOf.mp hh), (k : G),
-    (Subgroup.mem_subgroupOf.mp hk), congrArg Subtype.val hhk⟩
 
 theorem exists_mulEquiv_quotient_of_complement {I Q P : Subgroup G} [(I.subgroupOf Q).Normal]
     (hPQ : P ≤ Q) (hPI : P ⊓ I = ⊥) (hPIQ : P ⊔ I = Q) :
@@ -49,7 +40,7 @@ theorem exists_mulEquiv_quotient_of_complement {I Q P : Subgroup G} [(I.subgroup
     have hPN : P ≤ Subgroup.normalizer (I : Set G) :=
       hPQ.trans (Subgroup.le_normalizer_of_normal_subgroupOf hIQ)
     have hx' : (x : G) ∈ P ⊔ I := by rw [hPIQ]; exact x.2
-    obtain ⟨p, hpP, i, hiI, hpi⟩ := exists_mul_of_mem_sup_of_le_normalizer hPN hx'
+    obtain ⟨p, hpP, i, hiI, hpi⟩ := gmh_exists_mul_of_mem_sup hPN hx'
     have hiQ : i ∈ Q := hIQ hiI
     refine ⟨⟨p, hpP⟩, ?_⟩
     change QuotientGroup.mk' (I.subgroupOf Q) (Subgroup.inclusion hPQ ⟨p, hpP⟩) = q
@@ -115,7 +106,7 @@ theorem commutator_zpowers_eq_of_complement {I Q V P : Subgroup G} {v : G}
   have hcommQ : ⁅Q, V⁆ ≤ I ⊔ ⁅P, Subgroup.zpowers v⁆ := by
     rw [Subgroup.commutator_le]
     intro q hq w hw
-    obtain ⟨a, ha, i, hi, hai⟩ := exists_mul_of_mem_sup_of_le_normalizer hvIN (hVv hw)
+    obtain ⟨a, ha, i, hi, hai⟩ := gmh_exists_mul_of_mem_sup hvIN (hVv hw)
     have haN : a ∈ Subgroup.normalizer (I : Set G) := hvIN ha
     have haiI : a * ⁅q, i⁆ * a⁻¹ ∈ I := by
       have hqi : ⁅q, i⁆ ∈ I := by
@@ -127,7 +118,7 @@ theorem commutator_zpowers_eq_of_complement {I Q V P : Subgroup G} {v : G}
       exact ((Subgroup.mem_normalizer_iff.mp haN) ⁅q, i⁆).mp hqi
     have hqa : ⁅q, a⁆ ∈ I ⊔ ⁅P, Subgroup.zpowers v⁆ := by
       have hq' : q ∈ P ⊔ I := (le_of_eq hPIQ.symm) hq
-      obtain ⟨p, hp, j, hj, hpj⟩ := exists_mul_of_mem_sup_of_le_normalizer hPN hq'
+      obtain ⟨p, hp, j, hj, hpj⟩ := gmh_exists_mul_of_mem_sup hPN hq'
       have hja : ⁅j, a⁆ ∈ I := by
         have haj : a * j⁻¹ * a⁻¹ ∈ I :=
           ((Subgroup.mem_normalizer_iff.mp haN) j⁻¹).mp (I.inv_mem hj)
@@ -152,7 +143,7 @@ theorem commutator_zpowers_eq_of_complement {I Q V P : Subgroup G} {v : G}
   have hPT : P ≤ ⁅P, Subgroup.zpowers v⁆ := by
     intro p hp
     obtain ⟨c, hc, i, hi, hci⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer (hcommP.trans hPN)
+      gmh_exists_mul_of_mem_sup (hcommP.trans hPN)
         (le_of_eq (sup_comm I ⁅P, Subgroup.zpowers v⁆) (hQT (hPQ hp)))
     have hcP : c ∈ P := hcommP hc
     have hiP : i ∈ P := by
@@ -181,88 +172,6 @@ structure HeisConfig (p : ℕ) (P : Subgroup G) (v x z g : G) : Prop where
   le_closure : P ≤ Subgroup.closure ({x, g, z} : Set G)
   centralizer_le : ∀ y ∈ P, v * y = y * v → y ∈ Subgroup.zpowers z
   v_conj_mem : ∀ y ∈ P, ∃ c ∈ Subgroup.zpowers z, v * y * v⁻¹ = y⁻¹ * c
-
-private lemma zpow_eq_one_or_self {G : Type*} [Group G] {v : G} (hv : v * v = 1) (n : ℤ) :
-    v ^ n = 1 ∨ v ^ n = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hv]
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, hv2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-private theorem commutator_eq_center_of_isExtraspecial {p : ℕ} [Fact p.Prime] {H : Type*} [Group H]
-    [CFSG.IsExtraspecial p H] : commutator H = Subgroup.center H := by
-  have hZtop : Subgroup.center H ≠ ⊤ := by
-    intro h
-    have : Nontrivial (H ⧸ Subgroup.center H) := CFSG.IsExtraspecial.quotient_nontrivial p H
-    exact (not_subsingleton_iff_nontrivial.mpr ‹Nontrivial (H ⧸ Subgroup.center H)›)
-      (QuotientGroup.subsingleton_iff.mpr h)
-  have hle : commutator H ≤ Subgroup.center H := by
-    have : IsElementaryAbelian p (H ⧸ Subgroup.center H) :=
-      CFSG.IsExtraspecial.quotient_elementary_abelian p H
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [← QuotientGroup.eq_one_iff (⁅a, b⁆)]
-    change (QuotientGroup.mk' (Subgroup.center H)) ⁅a, b⁆ = 1
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm' _ _)
-  have hbot : commutator H ≠ ⊥ := by
-    intro h
-    have hc : IsMulCommutative H := (commutator_eq_bot_iff H).mp h
-    have : IsMulCommutative H := hc
-    exact hZtop Subgroup.center_eq_top
-  have hdiv : Nat.card (commutator H) ∣ p := by
-    rw [← CFSG.IsExtraspecial.center_order_p p H]
-    exact Subgroup.card_dvd_of_le hle
-  have hne1 : Nat.card (commutator H) ≠ 1 := fun h =>
-    hbot (Subgroup.eq_bot_of_card_eq (commutator H) h)
-  have hpc : Nat.card (commutator H) = p := by
-    rcases (Fact.out : Nat.Prime p).eq_one_or_self_of_dvd _ hdiv with h1 | hp
-    · exact absurd h1 hne1
-    · exact hp
-  have : Finite (Subgroup.center H) :=
-    Nat.finite_of_card_ne_zero (by
-      rw [CFSG.IsExtraspecial.center_order_p p H]; exact (Fact.out : Nat.Prime p).ne_zero)
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [CFSG.IsExtraspecial.center_order_p p H, hpc])
-
-private lemma commutatorElement_mul_mem_center {H : Type*} [Group H] (x y : H) {c d : H}
-    (hc : c ∈ Subgroup.center H) (hd : d ∈ Subgroup.center H) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' : ∀ g : H, c * g * c⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hc g, mul_inv_cancel_right]
-  have hd' : ∀ g : H, d * g * d⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hd g, mul_inv_cancel_right]
-  calc ⁅x * c, y * d⁆ = x * (c * (y * d) * c⁻¹) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x * y * (d * x⁻¹ * d⁻¹) * y⁻¹ := by rw [hc']; group
-    _ = ⁅x, y⁆ := by rw [hd', commutatorElement_def]
-
-private lemma conj_eq_self_of_mem_center {H : Type*} [Group H] {z : H}
-    (hz : z ∈ Subgroup.center H) (g : H) : g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-
-private lemma commutatorElement_inv_inv_of_mem_center {H : Type*} [Group H] {a b : H}
-    (hab : ⁅a, b⁆ ∈ Subgroup.center H) : ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅a⁻¹, b⁆ = ⁅a, b⁆⁻¹ := by
-    rw [commutatorElement_inv_left, ← commutatorElement_inv]
-    simpa using conj_eq_self_of_mem_center ((Subgroup.center H).inv_mem hab) a⁻¹
-  calc ⁅a⁻¹, b⁻¹⁆ = b⁻¹ * ⁅b, a⁻¹⁆ * b := commutatorElement_inv_right a⁻¹ b
-    _ = b⁻¹ * ⁅a, b⁆ * b := by rw [← commutatorElement_inv, h1, inv_inv]
-    _ = ⁅a, b⁆ := by simpa using conj_eq_self_of_mem_center hab b⁻¹
-
-private lemma conj_commutator_mul_self {H : Type*} [Group H] {p v : H} (hv : v * v = 1) :
-    v * ⁅p, v⁆ * v⁻¹ * ⁅p, v⁆ = 1 := by
-  have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  rw [commutatorElement_def, hv']
-  calc v * (p * v * p⁻¹ * v) * v * (p * v * p⁻¹ * v)
-      = v * p * v * p⁻¹ * (v * v) * p * v * p⁻¹ * v := by group
-    _ = v * p * v * p⁻¹ * p * v * p⁻¹ * v := by rw [hv, mul_one]
-    _ = v * p * (v * v) * p⁻¹ * v := by group
-    _ = v * p * p⁻¹ * v := by rw [hv, mul_one]
-    _ = v * v := by group
-    _ = 1 := hv
 
 private theorem exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime] (_hp : p ≠ 2)
     {P : Subgroup G} {v : G} [CFSG.IsExtraspecial p ↥P] (_hcard : Nat.card ↥P = p ^ 3)
@@ -310,7 +219,7 @@ private theorem exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime] (_hp
     rw [Subgroup.commutator_le]
     intro p _hp w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    rcases zpow_eq_one_or_self hv k with hk | hk
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hv k with hk | hk
     · rw [hk, commutatorElement_one_right]
       exact (ψ.ker.map P.subtype).one_mem
     · rw [hk]
@@ -365,8 +274,8 @@ private theorem exists_conj_data_of_isExtraspecial {p : ℕ} [Fact p.Prime] (_hp
       change ⁅a, b⁆ ∈ Z
       rw [← hcommZ]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hca, hcb, commutatorElement_mul_mem_center a⁻¹ b⁻¹ (hσy_mem a) (hσy_mem b)]
-    exact commutatorElement_inv_inv_of_mem_center hab
+    rw [hca, hcb, comm_mul_central a⁻¹ b⁻¹ (hσy_mem a) (hσy_mem b)]
+    exact comm_inv_inv_of_central hab
   have hσz : ∀ z ∈ Z, σ z = z := fun z hz => hfix (hcommZ.symm ▸ hz)
   exact ⟨σ, hσ, hσy_mem, hσz⟩
 

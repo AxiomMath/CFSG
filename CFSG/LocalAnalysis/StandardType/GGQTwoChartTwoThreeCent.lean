@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartDefs
+import CFSG.Mathlib.Algebra.Module.Basic
 
 public section
 
@@ -33,12 +34,12 @@ variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
     ψ u' = b * ψ u * b⁻¹
 
 omit [Finite F0] [CharP F0 2] in
-private theorem qTwoChartTwoThree_diag_val (c : Fin m → F0ˣ) :
+public theorem qTwoChartTwoThree_diag_val (c : Fin m → F0ˣ) :
     ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) =
       Matrix.diagonal fun i => (c i : F0) :=
   rfl
 
-private theorem qTwoChartTwoThree_diag_conjTr_mul (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ) :
+public theorem qTwoChartTwoThree_diag_conjTr_mul (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ) :
     CFSG.LieType.Universal.Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1)
         ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *
       ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = 1 := by
@@ -65,11 +66,6 @@ private theorem qTwoChartTwoThree_matrix_ext_mulVec {A B : Matrix (Fin m) (Fin m
   ext i j
   have h' := congrFun (h j) i
   rwa [Matrix.mulVec_single_one, Matrix.mulVec_single_one] at h'
-
-omit [Finite F0] [CharP F0 2] in
-private theorem qTwoChartTwoThree_single_smul (i : Fin m) (x : F0) :
-    Pi.single i x = x • Pi.single i 1 := by
-  simpa using (Pi.single_smul' i x (1 : F0))
 
 theorem qTwoChartTwoThree_diag_conj_mem (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ)
     (u : Su F0 2 1 m) : ∃ u' : Su F0 2 1 m, (u' : GL (Fin m) F0) =
@@ -170,3 +166,55 @@ theorem qTwoChartTwoThree_induces_unique {ψ : Su F0 2 1 m →* G} {b₁ b₂ : 
 end CFSG.StandardType.QTwo
 
 end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+open scoped Pointwise Matrix
+variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
+
+omit [Finite F0] [CharP F0 2] in
+public lemma _root_.CFSG.StandardType.QTwo.qtwoDB3_a1_diag_inv (c : Fin m → F0ˣ) :
+    (qTwoChartTwoThree_diag c)⁻¹ = qTwoChartTwoThree_diag (fun j => (c j)⁻¹) := rfl
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.QTwo
+open scoped Matrix
+variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
+
+omit [Finite F0] [CharP F0 2] in
+public theorem qtwoDB19_diag_mul (c c' : Fin m → F0ˣ) :
+    qTwoChartTwoThree_diag (c * c') =
+      qTwoChartTwoThree_diag c * qTwoChartTwoThree_diag c' := by
+  apply Units.ext
+  simp only [Units.val_mul, qTwoChartTwoThree_diag]
+  rw [Matrix.diagonal_mul_diagonal]
+  congr 1
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.QTwo
+variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
+
+omit [Finite F0] [CharP F0 2] in
+public theorem qtwoDB3_a1_diag_inv_diag (c : Fin m → F0ˣ) :
+    qTwoChartTwoThree_diag c⁻¹ = (qTwoChartTwoThree_diag c)⁻¹ := rfl
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+open scoped Pointwise Matrix
+variable {m : ℕ} {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]
+
+omit [Finite F0] [CharP F0 2] in
+public theorem qTwoChartTwoThree_diag_const_comm (t : F0ˣ) (u : GL (Fin m) F0) :
+    qTwoChartTwoThree_diag (fun _ : Fin m => t) * u =
+      u * qTwoChartTwoThree_diag (fun _ : Fin m => t) := by
+  apply Units.ext
+  simp only [Units.val_mul, qTwoChartTwoThree_diag]
+  ext i j
+  simp only [Matrix.diagonal_mul, Matrix.mul_diagonal]
+  ring
+
+end CFSG.StandardType.QTwo

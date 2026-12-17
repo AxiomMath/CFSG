@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.EngDesc4
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -64,7 +68,7 @@ theorem twoAdic_cent_le {L P : Subgroup H} (hZ : Odd (Nat.card (center ↥L))) :
           congrArg Subtype.val hx
         have h3 : Subgroup.inclusion (inf_le_right : C ≤ L) x.1 ∈
             (MulAut.conj : ↥L →* MulAut ↥L).ker := h2
-        rwa [ker_conj_eq_center] at h3⟩) (fun x y => rfl)
+        rwa [hdRo7CLCoordAux_ker_conj_eq_center] at h3⟩) (fun x y => rfl)
     have hκ : Function.Injective κ := fun x y h => by
       apply Subtype.ext
       apply Subtype.ext
@@ -82,7 +86,7 @@ theorem twoAdic_cent_le {L P : Subgroup H} (hZ : Odd (Nat.card (center ↥L))) :
       omega)
   have h4 := (Nat.factorization_le_iff_dvd hr0 hA0).2 h2 2
   unfold twoAdic
-  simp only [Finsupp.add_apply, h3, zero_add]
+  simp only [add_apply, h3, zero_add]
   exact h4
 
 theorem cqCard_eq_of_isK (rc : ReachFacts IsK S Up Lo R) {P K : Subgroup H}

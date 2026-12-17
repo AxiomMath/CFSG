@@ -12,20 +12,6 @@ open Subgroup CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_commutator_le {Y X : Subgroup G} (h : ⁅Y, X⁆ ≤ Y) :
-    X ≤ normalizer (Y : Set G) := by
-  have key : ∀ x ∈ X, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := fun x hx y hy => by
-    have h1 : y⁻¹ * x * y⁻¹⁻¹ * x⁻¹ ∈ Y := h (commutator_mem_commutator (inv_mem hy) hx)
-    have e : x * y * x⁻¹ = y * (y⁻¹ * x * y⁻¹⁻¹ * x⁻¹) := by group
-    rw [e]
-    exact mul_mem hy h1
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨key x hx y, fun hy => ?_⟩
-  have := key x⁻¹ (inv_mem hx) _ hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at this
-
 theorem exists_cjSub_le_of_sylow [Finite G] (P : Sylow 2 G) {H Q : Subgroup G}
     (hPH : (P : Subgroup G) ≤ H) (hQH : Q ≤ H) (hQ : IsPGroup 2 Q) :
     ∃ c ∈ H, cjSub c Q ≤ (P : Subgroup G) := by
@@ -45,10 +31,6 @@ theorem exists_cjSub_le_of_sylow [Finite G] (P : Sylow 2 G) {H Q : Subgroup G}
   rw [hc, Sylow.coe_subtype, Subgroup.mem_subgroupOf] at hmem
   simpa [mul_assoc] using hmem
 
-theorem cjSub_commutator_eq (g : G) (X Y : Subgroup G) :
-    cjSub g ⁅X, Y⁆ = ⁅cjSub g X, cjSub g Y⁆ :=
-  Subgroup.map_commutator _ _ _
-
 @[expose] def PairEq (Y X W : Subgroup G) : Prop :=
   Y ⊓ X = W ∧ ⁅Y, X⁆ = W ∧ Y ⊓ centralizer (X : Set G) = W ∧ X ⊓ centralizer (Y : Set G) = W
 
@@ -61,7 +43,7 @@ theorem PairEq.cjSub {Y X W : Subgroup G} (h : PairEq Y X W) (g : G) :
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← B2F.cjSub_inf, h1]
-  · rw [← cjSub_commutator_eq, h2]
+  · rw [← S152N.cjSub_commutator, h2]
   · rw [← B2F.cjSub_centralizer, ← B2F.cjSub_inf, h3]
   · rw [← B2F.cjSub_centralizer, ← B2F.cjSub_inf, h4]
 

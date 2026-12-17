@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LeviModules
 public import CFSG.LinearAlgebra.DesarguesianPlanes.SteinbergRecognition
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LeviCentralizers
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -58,12 +59,6 @@ theorem a2_10 : d.a2 1 0 = d.negRoot d.x₂ := rfl
 theorem a2_21 : d.a2 2 1 = d.negRoot d.x₅ := rfl
 theorem a2_20 : d.a2 2 0 = d.negRoot d.x₆ := rfl
 
-theorem u_mul_w₀ : d.u * d.w₀ = d.w₀ * d.u :=
-  d.gen_mul_w₀ false
-
-theorem v_mul_w₀ : d.v * d.w₀ = d.w₀ * d.v :=
-  d.gen_mul_w₀ true
-
 theorem u_negRoot (x : d.Γ₀ → X) (a : d.Γ₀) :
     d.u * d.negRoot x a * d.u = d.w₀ * (d.u * x a * d.u) * d.w₀ := by
   rw [negRoot]
@@ -86,7 +81,7 @@ theorem uvuvu_mul_self :
 
 theorem uvuvu_conj_x₂ (a : d.Γ₀) :
     d.u * d.v * d.u * d.v * d.u * d.x₂ a * (d.u * d.v * d.u * d.v * d.u)⁻¹ = d.x₂ a := by
-  rw [conj_mul_conj, conj_mul_conj, conj_mul_conj, conj_mul_conj, d.u_conj_x₂, d.v_conj_x₅,
+  rw [conj_frob_eq, conj_frob_eq, conj_frob_eq, conj_frob_eq, d.u_conj_x₂, d.v_conj_x₅,
     d.u_conj_x₆, d.v_conj_x₆, d.u_conj_x₅]
 
 theorem negRoot_x₂ (a : d.Γ₀) : d.negRoot d.x₂ a = d.v * d.x₂ a * d.v := by

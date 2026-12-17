@@ -35,7 +35,7 @@ theorem diagonalCocharacterBialgHom_rootDiagPoint
   rw [hp', hij]
   rw [glPointEquiv_symm_apply, modGLPoint_apply_glEntry]
   change _ = rootDiag _ (Finsupp.single j 1) i
-  rw [rootDiag_single, Finsupp.smul_apply, smul_eq_mul]
+  rw [rootDiag_single, _root_.smul_apply, smul_eq_mul]
   have hchar : rootChar (fun l => DiagonalizableGroup.pointsMulEquiv p (Multiplicative.ofAdd 1) ^ lam l)
       (labelWt τ j) = DiagonalizableGroup.pointsMulEquiv p (Multiplicative.ofAdd 1) ^
         ∑ l, lam l * labelWt τ j l := by
@@ -44,6 +44,6 @@ theorem diagonalCocharacterBialgHom_rootDiagPoint
   rw [hchar, Units.val_zpow_eq_zpow_val, Matrix.diagonal_apply, Finsupp.single_apply]
   by_cases h : i = j
   · subst j; simp
-  · simp [h, Ne.symm h]
+  · simp [h]
 
 end CFSG.LieType.AlgebraicGroups

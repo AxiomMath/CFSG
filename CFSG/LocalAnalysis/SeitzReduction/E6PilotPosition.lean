@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplitLayer
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearSchreier
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotClassesLevi
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteB
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,8 +77,8 @@ theorem not_normal_map_oddCore_neighbour_E6 {G : Type} [Group G] [Finite G] {L :
       Nat.card U ≤ 2) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf1 : 1 ≤ f := by omega
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
@@ -138,8 +140,8 @@ theorem not_normal_neighbour_E6_of_le_highTorusLine {G : Type} [Group G] [Finite
     {D : Subgroup G} (hDe : D = ((a5Levi K).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf1 : 1 ≤ f := by omega
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1

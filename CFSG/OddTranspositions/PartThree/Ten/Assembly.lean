@@ -32,7 +32,7 @@ theorem exists_l2Wreath_class_of_blockKernel_ne_bot
     rwa [h, Subgroup.mem_bot] at this
   obtain ⟨M, hM⟩ := exists_isMinimalNormal htop
   by_cases hMs : IsSimpleGroup M
-  · exact absurd (blockKernel_eq_bot_of_simple_minimalNormal hC hrad hM hMs
+  · exact absurd (QZ.blockKernel_eq_bot_of_simple_minimalNormal hC hrad hM hMs
       (centralizer_eq_bot_of_isSimpleGroup hC.setup hrad hM hMs)) hK
   · exact exists_l2Wreath_class_of_not_isSimpleGroup_minimalNormal hC hrad hM hMs
 
@@ -68,10 +68,6 @@ theorem theorem10_1_of_steps
   obtain ⟨f', m, hf', Φ, hΦ⟩ := exists_l2Wreath_class_of_blockKernel_ne_bot hC hrad hK
   obtain ⟨rfl, rfl⟩ := hW G D hC f n hH f' m Φ hf' hΦ
   exact ⟨Φ⟩
-
-theorem theorem10_1_of_tenFour
-    (h4 : TenFour) : Theorem10_1 :=
-  theorem10_1_of_steps h4
 
 end CFSG.OddTranspositions.PartThree
 

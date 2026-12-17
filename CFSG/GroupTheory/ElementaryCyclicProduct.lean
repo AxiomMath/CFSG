@@ -2,7 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import Mathlib.Data.Nat.Choose.Dvd
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedPhase3Cyclic
 
 public section

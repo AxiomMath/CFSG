@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137KMod3
 public import CFSG.Quasithin.H13.GoldschmidtC137ZfBeta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,17 +22,6 @@ variable {G : Type} [Group G]
 
 theorem val_incIntMod {U V : Subgroup G} (hU : IsElemAbelian 2 U) (hV : IsElemAbelian 2 V)
     (hUV : U ≤ V) (u : IntMod U hU) : (incIntMod hU hV hUV u).val = u.val := rfl
-
-theorem commutator_le_of_le_normalizer {V L : Subgroup G} (hLV : L ≤ normalizer (V : Set G)) :
-    ⁅V, L⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv l hl
-  have h1 := (Subgroup.mem_normalizer_iff.1 (hLV hl) v⁻¹).1 (V.inv_mem hv)
-  have h2 : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [h2]
-  exact V.mul_mem hv h1
 
 theorem exists_conv_rep {V L : Subgroup G} (hV : IsElemAbelian 2 V)
     (hLV : L ≤ normalizer (V : Set G)) (a : ↥(autI hV L)) :
@@ -87,7 +78,7 @@ theorem model_of_Z [Finite G] {V L U : Subgroup G} (hV : IsElemAbelian 2 V)
       ((centralizer (L : Set G)).subgroupOf V) 6) :
     ∃ k, (k = Mod.ut0 ∨ k = Mod.u0) ∧ Nonempty (KModel k (autI hU L)) := by
   obtain ⟨π, β, hπs, hβs, hβk, hβe⟩ := exists_beta_of_natural_Z hV hnat
-  have hUV' : U ≤ V := hUV ▸ commutator_le_of_le_normalizer hLV
+  have hUV' : U ≤ V := hUV ▸ commutator_le_left_of_le_normalizer hLV
   obtain ⟨ρ, hρrep, hρtop⟩ := exists_rhoU hV hU hLV hLU hUV' π hπs
   let β' : IntMod U hU →* Mod.V 6 Mod.ut0 := β.comp (incIntMod hU hV hUV')
   have hrel : ∀ (γ : LG 6) (u : IntMod U hU), incIntMod hU hV hUV' (ρ γ u) =

@@ -30,7 +30,7 @@ theorem isKBalanced_of_central_of_rank {N M M' : Subgroup G} {t : G} (htN : t �
     exact h3
   · have htY : t ∈ (FooteLit.oddTwoCoreIn N ⊔ FooteLit.twoLayerIn N) ⊓
         UnbalancedLayer.coreActionKernel (FooteLit.solomonKStarOf N) :=
-      mem_inf.mpr ⟨mem_sup_left (FooteLit.mem_oddTwoCoreIn_of_central htN hcent ht),
+      mem_inf.mpr ⟨Subgroup.mem_sup_left (FooteLit.mem_oddTwoCoreIn_of_central htN hcent ht),
         FooteLit.mem_coreActionKernel_of_le_centralizer fun x hx =>
           mem_centralizer_singleton_iff.mpr (hcent x (solomonKStarOf_le N hx))⟩
     exact FooteLit.one_le_pRank_of_orderOf_eq_two (g := ⟨t, htY⟩)
@@ -68,7 +68,7 @@ theorem isKBalanced_or_psp4_of_centralizer
     by_contra htM
     obtain ⟨E, hEM, hE, hEcard⟩ := SectionRank.exists_pRank one_lt_two M
     rw [hrM] at hEcard
-    have htX : t ∈ X := mem_inf.mpr ⟨mem_sup_left (FooteLit.mem_oddTwoCoreIn_of_central htN hcent
+    have htX : t ∈ X := mem_inf.mpr ⟨Subgroup.mem_sup_left (FooteLit.mem_oddTwoCoreIn_of_central htN hcent
       ht), FooteLit.mem_coreActionKernel_of_le_centralizer hM'.1.1⟩
     have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
     have h4 := FooteLit.succ_le_open_pRank_of_commute Nat.prime_two hE hEcard
@@ -101,7 +101,7 @@ theorem isKBalanced_or_psp4_of_centralizer
       exact FooteLit.not_mem_pPrimeCore_two_of_orderOf ht'
         ((QuotientGroup.eq_one_iff (⟨t, htM⟩ : ↥M)).mp h)
   obtain ⟨k, _, _, hk, ⟨e⟩⟩ := hS _ hMq hMO hMcat hMr ⟨z, hzc, hz2⟩
-  obtain ⟨e₀⟩ := FooteLit.nonempty_fusionZStar_quotient_equiv ↥M
+  obtain ⟨e₀⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥M
   have : Fintype k := Fintype.ofFinite k
   refine ⟨k, inferInstance, inferInstance, ?_, ⟨e₀.trans e⟩⟩
   rw [Nat.card_eq_fintype_card, Nat.odd_iff]

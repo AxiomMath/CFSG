@@ -107,7 +107,7 @@ theorem k94_psl5 :
     K94Excl fun K _ => ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ p ^ f % 4 = 3 ∧ LieModel K .PSL 5 p f := by
   refine k94Excl_of_E16 ?_
   rintro K _ _ ⟨p, f, -, -, h4, hL⟩
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by
     rw [hcard, Nat.odd_iff]
     omega
@@ -119,7 +119,7 @@ theorem k94_psu5 :
     K94Excl fun K _ => ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ p ^ f % 4 = 1 ∧ LieModel K .PSU 5 p f := by
   refine k94Excl_of_E16 ?_
   rintro K _ _ ⟨p, f, -, -, h4, hL⟩
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hq : Odd (p ^ f) := by
     rw [Nat.odd_iff]
     omega

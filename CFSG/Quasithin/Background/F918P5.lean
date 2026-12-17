@@ -133,16 +133,16 @@ theorem fourList_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : Four
     · exact Or.inr (Or.inr (IsPSU.of_mulEquiv e h))
   · exact Or.inr (Or.inl ⟨n, hn, IsPSL.of_mulEquiv e h⟩)
   · exact Or.inr (Or.inr (Or.inl ⟨n, hn, IsPSp4.of_mulEquiv e h⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (IsAlt.of_mulEquiv e h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (isAlt_congr e h))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, IsG2.of_mulEquiv e h⟩))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsPSU.of_mulEquiv e h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsPSL.of_mulEquiv e h)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       (IsPSL.of_mulEquiv e h))))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (IsAlt.of_mulEquiv e h)))))))))
+      (isAlt_congr e h)))))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (IsSporadic.of_mulEquiv e h)))))))))
+      (isSporadic_congr e h)))))))))
 
 section Data
 
@@ -365,11 +365,11 @@ theorem five_group_data (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H) (h
   refine ⟨hA38K, fun t ht htK => ?_⟩
   have htH : t ∈ H := h.T_le_H ht
   have hKt : K.map (MulAut.conj t).toMonoidHom ∈ cComp H := map_conj_mem_cComp h.K_cComp htH
-  have hne : K.map (MulAut.conj t).toMonoidHom ≠ K := fun he => htK (A38.map_conj_eq_iff.mp he)
+  have hne : K.map (MulAut.conj t).toMonoidHom ≠ K := fun he => htK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp he)
   have hsub : ({K, K.map (MulAut.conj t).toMonoidHom} : Set (Subgroup G)) ⊆ conjSubgroupsBy H K := by
     intro x hx
     rcases hx with rfl | rfl
-    · exact ⟨1, H.one_mem, (A38.map_conj_eq_iff.mpr (Subgroup.one_mem _)).symm⟩
+    · exact ⟨1, H.one_mem, (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)).symm⟩
     · exact ⟨t, htH, rfl⟩
   have hset : conjSubgroupsBy H K = {K, K.map (MulAut.conj t).toMonoidHom} :=
     (Set.eq_of_subset_of_ncard_le hsub (by rw [hncard, Set.ncard_pair hne.symm])
@@ -380,14 +380,14 @@ theorem five_group_data (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H) (h
     have hmem : K.map (MulAut.conj x).toMonoidHom ∈ conjSubgroupsBy H K := ⟨x, hx, rfl⟩
     rw [hset] at hmem
     rcases hmem with he | he
-    · exact Or.inl (A38.map_conj_eq_iff.mp he)
+    · exact Or.inl (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp he)
     · right
       have hmemx : ∀ w, w ∈ K.map (MulAut.conj x).toMonoidHom ↔
           w ∈ K.map (MulAut.conj t).toMonoidHom := fun w => by rw [he]
       rw [Subgroup.mem_normalizer_iff]
       intro z
       have h1 := hmemx (x * z * x⁻¹)
-      rw [A38.mem_map_conj, A38.mem_map_conj] at h1
+      rw [burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj] at h1
       have e1 : x⁻¹ * (x * z * x⁻¹) * x = z := by group
       have e2 : t⁻¹ * (x * z * x⁻¹) * t = t⁻¹ * x * z * (t⁻¹ * x)⁻¹ := by group
       rw [e1, e2] at h1
@@ -417,7 +417,7 @@ theorem conjAutSub_map_subgroupOf {W : Type} [CommGroup W] (φ : ↥H →* MulAu
   have e1 : (X.map (MulAut.conj t).toMonoidHom).subgroupOf H =
       (X.subgroupOf H).map (MulAut.conj (⟨t, ht⟩ : ↥H)).toMonoidHom := by
     ext x
-    rw [Subgroup.mem_subgroupOf, A38.mem_map_conj, A38.mem_map_conj, Subgroup.mem_subgroupOf]
+    rw [Subgroup.mem_subgroupOf, burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj, Subgroup.mem_subgroupOf]
     rfl
   have e2 : (MulAut.conj (φ ⟨t, ht⟩)).toMonoidHom.comp φ =
       φ.comp (MulAut.conj (⟨t, ht⟩ : ↥H)).toMonoidHom := by
@@ -491,7 +491,7 @@ theorem five_prelim
   have ht'L : φ ⟨t, htH⟩ ∉ Subgroup.normalizer ((autIH V₁ I H K : Subgroup _) : Set _) := by
     intro hnorm
     have h1 : conjAutSub (φ ⟨t, htH⟩) (autIH V₁ I H K) = autIH V₁ I H K :=
-      A38.map_conj_eq_iff.mpr hnorm
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hnorm
     rw [hconj] at h1
     have h2 : ⁅autIH V₁ I H K, autIH V₁ I H (K.map (MulAut.conj t).toMonoidHom)⁆ = ⊥ := by
       rw [autIH_eq_map h hKH, autIH_eq_map h hKtH, ← Subgroup.map_commutator,

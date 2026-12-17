@@ -33,22 +33,6 @@ theorem toGeck_symm_entrywise {A : Type} [CommRing A] (σ : A →+* A)
 
 end GeckMatch
 
-theorem map_baseChangeGL_adjointGroup_eq
-    {K K' : Type} [Field K] [Field K'] (f : K ≃+* K') :
-    (adjointGroup τ K).map (baseChangeGL (f : K →+* K')) = adjointGroup τ K' := by
-  refine le_antisymm (map_baseChangeGL_adjointGroup_le _) ((Subgroup.closure_le _).2 ?_)
-  rintro g ⟨i, c, hx | hy⟩
-  · refine ⟨xUnit τ K i (f.symm c), xUnit_mem_adjointGroup _ _, ?_⟩
-    rw [baseChangeGL_xUnit]
-    refine Units.ext ?_
-    rw [coe_xUnit, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
-    exact hx.symm
-  · refine ⟨yUnit τ K i (f.symm c), yUnit_mem_adjointGroup _ _, ?_⟩
-    rw [baseChangeGL_yUnit]
-    refine Units.ext ?_
-    rw [coe_yUnit, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
-    exact hy.symm
-
 @[expose] def adjointGroupCongr
     {K K' : Type} [Field K] [Field K'] (f : K ≃+* K') :
     ↥(adjointGroup τ K) ≃* ↥(adjointGroup τ K') :=

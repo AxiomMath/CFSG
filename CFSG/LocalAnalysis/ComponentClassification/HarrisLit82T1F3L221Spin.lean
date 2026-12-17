@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L57Aut
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Bar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
 
 public noncomputable section
 
@@ -17,41 +21,10 @@ namespace F3L221
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-theorem centralizer_le_normalizer_set (L : Subgroup Y) :
-    centralizer (L : Set Y) ≤ normalizer (L : Set Y) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have h1 : h * c = c * h := (mem_centralizer_iff.mp hc) h hh
-    rw [show c * h * c⁻¹ = h by rw [← h1]; group]
-    exact hh
-  · intro hh
-    have h1 : c * h * c⁻¹ * c = c * (c * h * c⁻¹) := (mem_centralizer_iff.mp hc) _ hh
-    have h2 : h = c * h * c⁻¹ := by
-      calc h = c⁻¹ * (c * h * c⁻¹ * c) := by group
-        _ = c⁻¹ * (c * (c * h * c⁻¹)) := by rw [h1]
-        _ = c * h * c⁻¹ := by group
-    rw [h2]
-    exact hh
-
-omit [Finite Y] in
-theorem isSubnormal_subgroupOf_mono {A D C : Subgroup Y} (hDC : D ≤ C)
-    (h : (A.subgroupOf C).IsSubnormal) : (A.subgroupOf D).IsSubnormal := by
-  have h1 := h.subgroupOf (K := D.subgroupOf C)
-  have heq : A.subgroupOf D = ((A.subgroupOf C).subgroupOf (D.subgroupOf C)).comap
-      (subgroupOfEquivOfLe hDC).symm.toMonoidHom := by
-    ext x
-    exact Iff.rfl
-  rw [heq]
-  exact h1.comap _
-
 theorem mem_sup_centralizer_of_odd {L : Subgroup Y} (hcov : IsCoverOf .POmegaOdd 3 3 1 2 ↥L)
     {k : Y} (hkN : k ∈ normalizer (L : Set Y)) (hodd : Odd (orderOf k)) :
     k ∈ L ⊔ centralizer (L : Set Y) := by
-  have hmap : L.map (MulAut.conj k).toMonoidHom = L := mem_normalizer_iff_map_conj_eq.mp hkN
+  have hmap : L.map (MulAut.conj k).toMonoidHom = L := sz32b_mem_normalizer_iff_map.mp hkN
   let α : MulAut ↥L := ((MulAut.conj k).subgroupMap L).trans (MulEquiv.subgroupCongr hmap)
   have hα : ∀ y : ↥L, ((α y : ↥L) : Y) = k * y * k⁻¹ := fun y => rfl
   have hαj : ∀ j : ℕ, ∀ y : ↥L, (((α ^ j) y : ↥L) : Y) = k ^ j * y * (k ^ j)⁻¹ := by
@@ -81,7 +54,7 @@ theorem mem_sup_centralizer_of_odd {L : Subgroup Y} (hcov : IsCoverOf .POmegaOdd
       _ = (l : Y)⁻¹ * k * y := by group
   have hk : k = (l : Y) * ((l : Y)⁻¹ * k) := by group
   rw [hk]
-  exact mul_mem (mem_sup_left l.2) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right hc)
 
 theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
     (hcov : IsCoverOf .POmegaOdd 3 3 1 2 ↥L) {z : Y} (hz : orderOf z = 2)
@@ -105,7 +78,7 @@ theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
     rw [hcov.2.1] at h3
     have h4 := congrArg (fun w : ↥(center ↥L) => ((w : ↥L) : Y)) h3
     simpa only [sq, Subgroup.coe_mul, Subgroup.coe_one] using h4
-  have hZN : Z ≤ normalizer (L : Set Y) := centralizer_le_normalizer_set L
+  have hZN : Z ≤ normalizer (L : Set Y) := centralizer_le_normalizer_self L
   have hKW : K ≤ L ⊔ Z := le_of_forall_odd hK fun k hk hodd =>
     mem_sup_centralizer_of_odd hcov (hKN hk) hodd
   have hWmul : ∀ {w : Y}, w ∈ L ⊔ Z → ∃ l ∈ L, ∃ d ∈ Z, w = l * d := by
@@ -190,7 +163,7 @@ theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
         _ = l * (l * d) * d := by rw [hZc hd l hl]
         _ = (l * l) * (d * d) := by group
     rw [hyy]
-    exact mul_mem (mem_sup_left hl2) (mem_sup_right hd2)
+    exact mul_mem (Subgroup.mem_sup_left hl2) (Subgroup.mem_sup_right hd2)
   have hKAB : K ≤ A ⊔ B := le_of_forall_odd hK fun k hk hodd => by
     obtain ⟨y, hy, hyk⟩ := exists_sq_eq_of_odd hk hodd
     rw [← hyk]
@@ -234,9 +207,9 @@ theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
     have hle : A ⊔ OK ≤ (A ⊔ OK).comap (MulAut.conj m).toMonoidHom := by
       refine sup_le (fun a' ha' => ?_) (fun o ho => ?_)
       · obtain ⟨ha'L, ha'C⟩ := mem_inf.mp ha'
-        exact mem_sup_left (mem_inf.mpr ⟨hNL (hMN hm) a' ha'L,
+        exact Subgroup.mem_sup_left (mem_inf.mpr ⟨hNL (hMN hm) a' ha'L,
           mul_mem (mul_mem (hMC hm) ha'C) (inv_mem (hMC hm))⟩)
-      · exact mem_sup_right (hOKC m (hMC hm) o ho)
+      · exact Subgroup.mem_sup_right (hOKC m (hMC hm) o ho)
     exact hle ha
   have hKs : (K.subgroupOf M).IsSubnormal := isSubnormal_subgroupOf_mono hMC hK.2.1
   set D : Set Y := {q | ∃ hq : q ∈ K, e (QuotientGroup.mk ⟨q, hq⟩) ^ 4 = 1} with hD
@@ -258,7 +231,7 @@ theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
         rw [← QuotientGroup.eq_one_iff, ← map_eq_one_iff e e.injective]
         simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, map_mul, map_inv, hea, heg]
         rw [← hqa, mul_inv_cancel]
-      exact mem_sup_right ⟨_, h1, rfl⟩
+      exact Subgroup.mem_sup_right ⟨_, h1, rfl⟩
   have key := mem_sup_inf_of_isSubnormal (M := M) (A := A ⊔ OK) (B := B) (K := K)
     le_sup_right hKAB hAn hKBn hDB hDc hKs
   have hOKN : OK ≤ normalizer (A : Set Y) := by
@@ -284,7 +257,7 @@ theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
       rwa [show o⁻¹ * (o * a' * o⁻¹) * o = a' by group] at h3
   have hOKodd : Odd (Nat.card OK) := by
     rw [hOK, Subgroup.card_map_of_injective K.subtype_injective]
-    exact odd_card_pPrimeCore_two ↥K
+    exact OddStandard.ThmC.O2.A8.oc_odd_card ↥K
   unfold GH74.GLS.oPrimeResidualOf GH74.GLS.oPrimeResidual
   rw [MonoidHom.map_closure, closure_le]
   rintro _ ⟨x', ⟨n, hn⟩, rfl⟩
@@ -308,7 +281,7 @@ theorem oPrimeResidualOf_le_of_spinThree {L K : Subgroup Y}
   have h1 := key _ hxD
   have h2 : (x' : Y) ∈ A ⊔ OK :=
     (sup_le le_rfl (hKB.trans le_sup_right) : (A ⊔ OK) ⊔ (K ⊓ B) ≤ A ⊔ OK) h1
-  exact (mem_inf.mp (mem_of_mem_sup_of_odd hOKN hOKodd h2 hxn)).1
+  exact (mem_inf.mp (k631a_mem_of_mem_sup_odd hOKN hOKodd h2 hxn)).1
 
 theorem orderOf_mk_pPrimeCore {X : Type} [Group X] [Finite X] {z : X} (hz : orderOf z = 2) :
     orderOf (QuotientGroup.mk z : X ⧸ pPrimeCore 2 X) = 2 := by
@@ -320,7 +293,7 @@ theorem orderOf_mk_pPrimeCore {X : Type} [Group X] [Finite X] {z : X} (hz : orde
       rw [← Subgroup.orderOf_coe]
       exact hz
     rw [h2] at h1
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two X)) (even_iff_two_dvd.mpr h1)
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card X)) (even_iff_two_dvd.mpr h1)
   have hzz : z ^ 2 = 1 := by
     rw [← hz]
     exact pow_orderOf_eq_one z
@@ -339,7 +312,7 @@ theorem lemma221_spinThree {X : Type} [Group X] [Finite X] {z : X} (hz : orderOf
   set π := QuotientGroup.mk' (pPrimeCore 2 X) with hπ
   have hz' := orderOf_mk_pPrimeCore hz
   obtain ⟨hLb, ⟨eL⟩⟩ := isTwoComponentIn_map_mk hL
-  have hcovb : IsCoverOf .POmegaOdd 3 3 1 2 ↥(L.map π) := isCoverOf_of_mulEquiv eL hcov
+  have hcovb : IsCoverOf .POmegaOdd 3 3 1 2 ↥(L.map π) := S74.isCoverOf_congr eL hcov
   have hLbs : (L.map π).IsSubnormal := by
     have h := hLb.2.1.map (f := (⊤ : Subgroup (X ⧸ pPrimeCore 2 X)).subtype)
       (fun x => ⟨⟨x, mem_top x⟩, rfl⟩)
@@ -374,8 +347,8 @@ theorem lemma221_spinThree {X : Type} [Group X] [Finite X] {z : X} (hz : orderOf
     have hKbN : K.map π ≤ normalizer ((L.map π : Subgroup (X ⧸ pPrimeCore 2 X)) :
         Set (X ⧸ pPrimeCore 2 X)) := by
       rintro _ ⟨k, hk, rfl⟩
-      rw [mem_normalizer_iff_map_conj_eq]
-      have h1 := mem_normalizer_iff_map_conj_eq.mp (hKN' hk)
+      rw [sz32b_mem_normalizer_iff_map]
+      have h1 := sz32b_mem_normalizer_iff_map.mp (hKN' hk)
       have h2 : (MulAut.conj (π k)).toMonoidHom.comp π = π.comp (MulAut.conj k).toMonoidHom := by
         ext y
         simp [MulAut.conj_apply]

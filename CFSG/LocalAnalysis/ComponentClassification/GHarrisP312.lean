@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL312a
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisMb2
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL310a
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -130,10 +131,10 @@ theorem fusion_A (hC : GorensteinHaradaThmCInput)
       · exact D.fusN_symm h58
     refine ⟨hP, D.y_fusion_A hidx (fun hg hu hS => D.conj_mem_E_of_M hC hg hu hS) hP,
       g * s, ?_, hst, hsx, ?_⟩
-    · rw [conj_conj, hgu, D.conj_z_S hsS]
+    · rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, hgu, D.conj_z_S hsS]
     · obtain ⟨s₁, hs₁, s₂, hs₂, h⟩ := hedge
       refine ⟨s₁, hs₁, s₂ * s, mul_mem hs₂ hsS, ?_⟩
-      rw [conj_conj, h]
+      rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, h]
       group
   · exact absurd (hT 3 (by decide)) (D.not_fusN_of_lt (i := 3) (j := 1) hsyl (by decide)).2
 

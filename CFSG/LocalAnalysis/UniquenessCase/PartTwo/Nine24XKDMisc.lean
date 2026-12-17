@@ -5,6 +5,8 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Quasithin.Vol2.F134J1
 import CFSG.Quasithin.Background.B6Sections
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -20,7 +22,7 @@ private theorem n924x_card_isL2 {S : Type} [Group S] {m : ℕ} (h : IsL2 S m) :
   have hf : 1 ≤ m := hmodel.1.2.1
   have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two hmodel).1 rfl
   have hodd : Odd (2 ^ m - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (n := 1) le_rfl
+    simpa using odd_pow_sub_one_two_pow hf (j := 1) le_rfl
   have hgcd : Nat.gcd 2 (2 ^ m - 1) = 1 := Nat.coprime_two_left.mpr hodd
   rw [h1]
   unfold CFSG.Open.ordA

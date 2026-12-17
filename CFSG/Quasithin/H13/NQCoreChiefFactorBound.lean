@@ -4,6 +4,8 @@ public import CFSG.Quasithin.SteinbergCFMinimalParabolicFixedSpaceRank
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityModule
 public import CFSG.Quasithin.Background.D15Chief
 public import CFSG.Quasithin.H13.NQCoreRadicalCentralizerProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,15 +17,6 @@ open CFSG.ABGLocalTools (chiefRep chiefRep_apply_mk chiefRep_eq_one_iff chiefRep
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_top_of_map_subtype_eq {H : Subgroup G} {b : Subgroup ↥H} (hb : b.map H.subtype = H) :
-    b = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  obtain ⟨y, hy, hyx⟩ : (x : G) ∈ b.map H.subtype := by
-    rw [hb]
-    exact x.2
-  rwa [← H.subtype_injective hyx]
 
 theorem isCoatom_subgroupOf_of_max {H M : Subgroup G} (hMH : M < H)
     (hMmax : ∀ Y : Subgroup G, M < Y → Y ≤ H → Y = H) : IsCoatom (M.subgroupOf H) := by
@@ -110,7 +103,7 @@ theorem noncentral_chief_factor_bound {H T M U L N : Subgroup G} (hHs : Group.Is
     congr 2
   have hirr : ρ.IsIrreducible := by
     refine { exists_pair_ne := ⟨⊥, ⊤, fun h => ?_⟩, eq_bot_or_eq_top := fun W' => ?_ }
-    · obtain ⟨x, hxN, hxL⟩ := IsConcreteLE.exists_of_lt hLN
+    · obtain ⟨x, hxN, hxL⟩ := exists_mem_notMem_of_lt hLN
       have h1 : Additive.ofMul ((⟨x, hxN⟩ : ↥N) : ↥N ⧸ L.subgroupOf N) ∈
           (⊥ : Subrepresentation ρ).toSubmodule := by
         rw [h]
@@ -223,13 +216,13 @@ theorem noncentral_chief_factor_bound {H T M U L N : Subgroup G} (hHs : Group.Is
           have h3 : (x : G) = y * ((y⁻¹ * x : ↥N) : G) := by simp
           rw [h3]
           exact mul_mem hy (hLC h2)
-      rw [Nat.card_congr (Additive.toMul.subtypeEquiv hmem), ← relIndex_eq_card_map_mk,
+      rw [Nat.card_congr (Additive.toMul.subtypeEquiv hmem), ← relIndex_eq_card_map,
         relIndex_subgroupOf hCN]
     have hquot : Nat.card (W ⧸ Representation.invariants (ρ.comp A'.subtype)) = C.relIndex N := by
       have h2 := Submodule.card_eq_card_quotient_mul_card
         (Representation.invariants (ρ.comp A'.subtype))
       rw [hcardW, hcardInv, ← relIndex_mul_relIndex L C N hLC hCN] at h2
-      exact (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _))
+      exact (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
         h2).symm
     have hfin : Nat.card (W ⧸ Representation.invariants (ρ.comp A'.subtype)) =
         2 ^ finrank (ZMod 2) (W ⧸ Representation.invariants (ρ.comp A'.subtype)) := by

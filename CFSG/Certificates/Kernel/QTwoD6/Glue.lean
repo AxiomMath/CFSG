@@ -10,8 +10,6 @@ namespace CFSG.StandardType.QTwoD6.K
 
 open Module CFSG.KC.QTwoD6K CFSG.StandardType.QTwoLin
 
-instance qTwoD6K_fact3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 theorem decL_apply (t : Nat) (v : V7) : decL t v = v - decA (aK t) v • decV (hK t) := rfl
 
 theorem eq_reflection_of_code {t : Nat} (h2 : decA (aK t) (decV (hK t)) = 2)
@@ -19,7 +17,7 @@ theorem eq_reflection_of_code {t : Nat} (h2 : decA (aK t) (decV (hK t)) = 2)
   apply LinearEquiv.ext
   intro v
   have h := LinearMap.congr_fun hρ v
-  rw [LinearEquiv.coe_coe] at h
+  rw [LinearEquiv.coe_toLinearMap] at h
   rw [h, reflection_apply, decL_apply]
 
 theorem not_tvFact {A B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hTV : TransvectionFree A) (hBA : B ≤ A)
@@ -72,13 +70,13 @@ theorem not_tvFact {A B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hTV : TransvectionFr
   mul_mem' := by
     rintro a b ⟨σ, s, hs, ha⟩ ⟨τ, t, ht, hb⟩
     refine ⟨τ.trans σ, fun i => t i * s (τ i), fun i => mul_ne_zero (ht i) (hs _), fun i => ?_⟩
-    simp only [LinearEquiv.coe_coe] at ha hb ⊢
+    simp only [LinearEquiv.coe_toLinearMap] at ha hb ⊢
     rw [mul_apply_eq_comp, hb, map_smul, ha, smul_smul]
     rfl
   inv_mem' := by
     rintro a ⟨σ, s, hs, ha⟩
     refine ⟨σ.symm, fun i => (s (σ.symm i))⁻¹, fun i => inv_ne_zero (hs (σ.symm i)), fun i => ?_⟩
-    simp only [LinearEquiv.coe_coe] at ha ⊢
+    simp only [LinearEquiv.coe_toLinearMap] at ha ⊢
     have h1 := ha (σ.symm i)
     rw [Equiv.apply_symm_apply] at h1
     apply a.injective
@@ -109,7 +107,7 @@ theorem W6_le_monoG : W6 ≤ monoG := by
   refine ⟨sPerm j, sSign j, fun i => ?_, fun i => ?_⟩
   · unfold sSign
     split_ifs <;> decide
-  · rw [LinearEquiv.coe_coe, simpleD6_apply_eq, sAct_eps]
+  · rw [LinearEquiv.coe_toLinearMap, simpleD6_apply_eq, sAct_eps]
 
 theorem eps_eq_sum : ∀ i : Fin 6, epsV i = ∑ k : Fin 6, epsV i k.succ • hvec k := by
   decide +kernel
@@ -124,7 +122,7 @@ theorem monoEps_of_normForm {φ w : V7 ≃ₗ[ZMod 3] V7} (hw : w ∈ W6) {c : Z
     {π : Fin 6 ≃ Fin 6} (hπ : π = Equiv.refl _ ∨ π = swapD6)
     (hφ : ∀ i, φ (hvec i) = c • w (hvec (π i))) : MonoEps (φ : V7 →ₗ[ZMod 3] V7) := by
   obtain ⟨σ, s, hs, hws⟩ := W6_le_monoG hw
-  simp only [LinearEquiv.coe_coe] at hws
+  simp only [LinearEquiv.coe_toLinearMap] at hws
   have key : ∀ i, φ (epsV i) = c • w (∑ k : Fin 6, epsV i k.succ • hvec (π k)) := by
     intro i
     conv_lhs => rw [eps_eq_sum i]
@@ -133,17 +131,14 @@ theorem monoEps_of_normForm {φ w : V7 ≃ₗ[ZMod 3] V7} (hw : w ∈ W6) {c : Z
     rw [map_smul, hφ k, map_smul, smul_comm]
   rcases hπ with rfl | rfl
   · refine ⟨σ, fun i => c * s i, fun i => mul_ne_zero hc (hs i), fun i => ?_⟩
-    rw [LinearEquiv.coe_coe, key i]
+    rw [LinearEquiv.coe_toLinearMap, key i]
     simp only [Equiv.refl_apply]
     rw [← eps_eq_sum i, hws, smul_smul]
   · refine ⟨σ, fun i => c * swSign i * s i, fun i => ?_, fun i => ?_⟩
     · refine mul_ne_zero (mul_ne_zero hc ?_) (hs i)
       unfold swSign
       split_ifs <;> decide
-    · rw [LinearEquiv.coe_coe, key i, eps_swap_sum i, map_smul, hws, smul_smul, smul_smul]
-
-theorem ub_zero : ub 0 = e0 := by
-  decide +kernel
+    · rw [LinearEquiv.coe_toLinearMap, key i, eps_swap_sum i, map_smul, hws, smul_smul, smul_smul]
 
 @[expose] def cR : Fin 6 → Fin 6 → ZMod 3 :=
   ![![0, 1, 1, 1, 1, 1], ![1, 0, 1, 1, 1, 1], ![1, 1, 0, 1, 1, 1], ![1, 1, 1, 0, 1, 1],
@@ -169,7 +164,7 @@ theorem apply_decV_eq_zero {f : Dual (ZMod 3) V7} (h0 : f e0 = 0) (he : ∀ i, f
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [map_smul]
   induction j using Fin.cases with
-  | zero => rw [ub_zero, h0, smul_zero]
+  | zero => rw [CFSG.StandardType.QTwoD6.K.CovS.ub_zero', h0, smul_zero]
   | succ j =>
     rw [ub_succ_eps, map_sum]
     simp only [map_smul, he, smul_zero, Finset.sum_const_zero]
@@ -182,7 +177,7 @@ theorem not_hlFact {A B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hBA : B ≤ A)
   obtain ⟨t, ⟨h2, ρ, hρB, hρ⟩, ha0, hcase⟩ := h
   have hρv : ∀ v, ρ v = v - decA (aK t) v • decV (hK t) := fun v => by
     have h := LinearMap.congr_fun hρ v
-    rw [LinearEquiv.coe_coe] at h
+    rw [LinearEquiv.coe_toLinearMap] at h
     rw [h, decL_apply]
   have hρe0 : ρ e0 = e0 := by rw [hρv, ha0, zero_smul, sub_zero]
   obtain ⟨w, hw, c, hc, π, hπ, hφ⟩ :=
@@ -197,7 +192,7 @@ theorem not_hlFact {A B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hBA : B ≤ A)
     · push Not at hall
       obtain ⟨i, hi⟩ := hall
       have h1 := hs i
-      rw [LinearEquiv.coe_coe, hρv] at h1
+      rw [LinearEquiv.coe_toLinearMap, hρv] at h1
       have hh : decV (hK t) = (decA (aK t) (epsV i))⁻¹ • (epsV i - s i • epsV (σ i)) := by
         rw [← h1, sub_sub_cancel, smul_smul, inv_mul_cancel₀ hi, one_smul]
       rw [hh]

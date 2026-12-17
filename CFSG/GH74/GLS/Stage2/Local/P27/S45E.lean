@@ -7,6 +7,7 @@ import CFSG.GH74.GLS.Stage2.Local.P34S5Frat
 import CFSG.GH74.GLS.TwoThin.Equivariance
 import CFSG.Assembly.GL83LieDefs
 import CFSG.GH74.GLS.Stage2.Local.P34S5Clo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -102,7 +103,7 @@ theorem cyclic_or_dihedral_of_injective {Y X : Type} [Group Y] [Group X] (hX : I
   let eH : φ.range ≃* H := Subgroup.equivMapOfInjective φ.range e.toMonoidHom e.injective
   have hYH : Y ≃* H := eY.trans eH
   have hYp : IsPGroup 2 Y := hp.of_injective φ hφ
-  rcases subgroups_dihedral_twoGroup_cyclic_or_dihedral hm H with h | ⟨k, hk, ⟨e2⟩⟩
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm H with h | ⟨k, hk, ⟨e2⟩⟩
   · exact Or.inl ((hYH.isCyclic).2 h)
   · refine Or.inr ?_
     exact (isDihedral_iff_two_group hYp).2 ⟨k, hk, ⟨hYH.trans e2⟩⟩
@@ -193,7 +194,7 @@ theorem x_mem_CxK_Jx (x : G) : x ∈ CxK x (Jx x) := by
   have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_iff.2 (by simp)
   refine ⟨hxC, mem_normalizer_Jx hxC, TwoThin.mem_normalizer_pPrimeCoreOf (mem_normalizer_Jx hxC),
     fun k hk => ?_⟩
-  have hk' : k ∈ centralizer ({x} : Set G) := P34.Jx_le_centralizer x hk
+  have hk' : k ∈ centralizer ({x} : Set G) := Prop28.Jx_le_cen x hk
   have h := Subgroup.mem_centralizer_singleton_iff.1 hk'
   have : ⁅k, x⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 h
   rw [this]
@@ -418,17 +419,11 @@ section Center
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_eq_bot_of_isL2 {X : Type} [Group X] {P : ℕ → Prop} (h : IVK.IsL2 X P) :
-    Subgroup.center X = ⊥ := by
-  obtain ⟨F, _, _, -, ⟨e⟩⟩ := h
-  exact center_eq_bot_of_mulEquiv e
-    (center_eq_bot_of_mulEquiv (IVK.L2.equivPSL F) (psl2_center_eq_bot F))
-
 omit [Finite G] in
 theorem center_bot_of_fullCL4 {x : G} {q : ℕ} (h : FullCL4 x q) :
     Subgroup.center (↥(Jx x) ⧸ pPrimeCore 2 ↥(Jx x)) = ⊥ := by
   rcases h with h | ⟨-, ⟨e⟩⟩
-  · exact center_eq_bot_of_isL2 h
+  · exact SP.Local.altCover_center_eq_bot_of_isL2 h
   · exact center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp))
 
 end Center

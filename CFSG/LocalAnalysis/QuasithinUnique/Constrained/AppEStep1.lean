@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEKFacts
 public import CFSG.Quasithin.Background.C2Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppERed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,10 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C5
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G} {n : ℕ} {t : G}
-
-omit [Finite G] in
-theorem iSup_fin_two_eq' (f : Fin 2 → Subgroup G) : (⨆ i, f i) = f 0 ⊔ f 1 :=
-  le_antisymm (iSup_le fun i => by fin_cases i <;> simp) (sup_le (le_iSup f 0) (le_iSup f 1))
 
 namespace Dbl
 
@@ -31,12 +31,12 @@ theorem U_cases {g : G} (hg : g ∈ S) :
       conjSubgroup (blockU L) g = conjSubgroup (blockU L) t := by
   rcases D.conjR_cases hg with h | h
   · left
-    have := blockU_conjR L g
+    have := YG.DoubleA3.blockU_conjR L g
     rw [h] at this
     exact this.symm
   · right
-    have h1 := blockU_conjR L g
-    have h2 := blockU_conjR L t
+    have h1 := YG.DoubleA3.blockU_conjR L g
+    have h2 := YG.DoubleA3.blockU_conjR L t
     rw [h] at h1
     exact h1.symm.trans h2
 
@@ -47,7 +47,7 @@ theorem conj_t_Q : conjSubgroup (conjSubgroup (baum S ⊓ centralizer (blockU L 
   have hB : t * t ∈ normalizer (baum S : Set G) := normalizer_le_normalizer_baum S hS
   have hU : t * t ∈ normalizer (blockU L : Set G) :=
     C1.mem_normalizer_blockU (R1_le_normalizer_L D.t_sq_mem)
-  exact C5.conjSubgroup_eq_self (C5.mem_normalizer_inf hB (C5.mem_normalizer_centralizer hU))
+  exact C5.conjSubgroup_eq_self (mem_normalizer_inf_of_mem hB (mem_normalizer_centralizer_of_mem hU))
 
 theorem CS_U_eq : S ⊓ centralizer ((blockU L ⊔ conjSubgroup (blockU L) t : Subgroup G) : Set G) =
     pCoreOf 2 H := by
@@ -75,16 +75,16 @@ theorem CS_U_eq : S ⊓ centralizer ((blockU L ⊔ conjSubgroup (blockU L) t : S
       · exact ⟨1, h.2⟩
       · exact ⟨0, h.2⟩
   have hKT : (⨆ i : Fin 2, ![L, conjR L t] i) ⊔ S = H := by
-    rw [iSup_fin_two_eq']
+    rw [iSup_fin_two_eq]
     show L ⊔ conjR L t ⊔ S = H
     rw [← D.hjoin, ← D.hcs.eq_join]
   have := Setup.Campbell.commuting_short_product_core_centralizer D.hcs.sylow (s := 2)
     (by norm_num) ![L, conjR L t] hL hcomm hperm hKT
   have hU : (⨆ i : Fin 2, blockU (![L, conjR L t] i)) =
       blockU L ⊔ conjSubgroup (blockU L) t := by
-    rw [iSup_fin_two_eq']
+    rw [iSup_fin_two_eq]
     show blockU L ⊔ blockU (conjR L t) = _
-    rw [blockU_conjR]
+    rw [YG.DoubleA3.blockU_conjR]
     rfl
   have h6 := this.2.2.2.2.2.1
   rw [hU] at h6
@@ -115,7 +115,7 @@ theorem exists_good {M₀ : Subgroup G} (hSM : S ≤ M₀) (hMT : M₀ ≤ T) (h
     have hl₂ := hl.conj D.t_normalizer_baum
     rw [← conjSubgroup_conjSubgroup] at hle
     have h3 := conjSubgroup_mono hle t
-    rw [C5.conjSubgroup_inv_conjSubgroup] at h3
+    rw [E3.conjSubgroup_inv_conj] at h3
     have h4 : conjSubgroup (blockU L) x₀ ≤ pCoreOf 2 H := by
       intro a ha
       have ha₁ := h ha
@@ -147,7 +147,7 @@ variable {M₀ : Subgroup G} {x : G} {q : ℕ} {W : Subgroup G}
   (P : Setup T M H S L n t M₀ x q W)
 include P
 
-theorem hxN : x ∈ normalizer (S : Set G) := normalizer_of_relIndex_two P.hSM P.h2 P.hx
+theorem hxN : x ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two P.hSM P.h2 P.hx
 
 theorem hxB : x ∈ normalizer (baum S : Set G) := normalizer_le_normalizer_baum S P.hxN
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutLift
 public import CFSG.Quasithin.EmptyFaithful.T1521SSzAbs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamL2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

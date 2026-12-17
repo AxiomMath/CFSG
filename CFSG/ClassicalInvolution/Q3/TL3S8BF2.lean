@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3S8BWeak
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected.AschTight
 
 section F2
-
-theorem tight_conj_eq_mul_of_conj_eq_mul {G : Type} [Group G] {x t' z : G}
-    (h : x * t' * x⁻¹ = t' * z) (ht2 : t' * t' = 1) (hxz : x * z = z * x) :
-    t' * x * t'⁻¹ = x * z := by
-  have ht' : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right ht2
-  have h1 : x * t' = t' * z * x := by
-    calc x * t' = x * t' * x⁻¹ * x := by group
-      _ = t' * z * x := by rw [h]
-  calc t' * x * t'⁻¹ = t' * (x * t') := by rw [ht', mul_assoc]
-    _ = t' * (t' * z * x) := by rw [h1]
-    _ = (t' * t') * z * x := by group
-    _ = z * x := by rw [ht2, one_mul]
-    _ = x * z := hxz.symm
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
   {S : Sylow 2 G} {W L : Subgroup G} {t : G} {V : Subgroup G}
@@ -101,7 +89,7 @@ theorem conj_mem_sec19BPrime {x d : G} (hx : x ∈ S19B.sec19BPrime K S W L)
     have ht'2 : d⁻¹ * t * d * (d⁻¹ * t * d) = 1 := by
       calc d⁻¹ * t * d * (d⁻¹ * t * d) = d⁻¹ * (t * t) * d := by group
         _ = 1 := by rw [ht2, mul_one, inv_mul_cancel]
-    have hconj := tight_conj_eq_mul_of_conj_eq_mul hxt ht'2 (hzS x hxS)
+    have hconj := conj_eq_mul_of_conj_eq_mul hxt ht'2 (hzS x hxS)
     have hzS' : z ∈ (S : Subgroup G) := hd0.hWS hzW
     have hxzS : (d⁻¹ * t * d) * x * (d⁻¹ * t * d)⁻¹ ∈ (S : Subgroup G) := by
       rw [hconj]

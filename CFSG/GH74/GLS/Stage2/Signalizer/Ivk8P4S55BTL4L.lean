@@ -39,12 +39,6 @@ theorem eq_one_of_common_roweig {A₁ A₂ : GL (Fin 4) F} {lam : F}
     (mul_ne_zero (by rwa [mul_comm] at hne) hi)
   linear_combination -h4
 
-theorem coe_scalar_mul (lam : Fˣ) (A : GL (Fin 4) F) :
-    ((GeneralLinearGroup.scalar (Fin 4) lam * A : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
-      (lam : F) • (A : Matrix (Fin 4) (Fin 4) F) := by
-  rw [Units.val_mul, GeneralLinearGroup.coe_scalar, smul_eq_diagonal_mul]
-  rfl
-
 theorem sq_one_of_eig {A : GL (Fin 4) F} (hA : IsT12 A)
     (heig : (∃ v : Fin 4 → F, v ≠ 0 ∧ ∃ ν : F, (A : Matrix (Fin 4) (Fin 4) F) *ᵥ v = ν • v) ∨
       ∃ v : Fin 4 → F, v ≠ 0 ∧ ∃ ν : F, v ᵥ* (A : Matrix (Fin 4) (Fin 4) F) = ν • v) :

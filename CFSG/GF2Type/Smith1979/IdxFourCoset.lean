@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,17 +14,11 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial
 
 variable {G : Type} [Group G] [Finite G] (T : Setting G)
 
-theorem zmod2_cases'' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c; decide
-
-theorem zmod2_add_eq_zero_iff (a b : ZMod 2) : a + b = 0 ↔ b = a := by
-  revert a b; decide
-
 theorem sq_mul_eq_one_iff {r v : G} (hrQ : r ∈ T.QG) (hvQ : v ∈ T.QG) (hv : v ^ 2 = 1) :
     (r * v) ^ 2 = 1 ↔ polar T.q (T.cl r) (T.cl v) = T.q (T.cl r) := by
   rw [← T.q_cl_eq_zero_iff (T.QG.mul_mem hrQ hvQ), T.cl_mul hrQ hvQ,
     QuadraticMap.map_add (⇑T.q) (T.cl r) (T.cl v), (T.q_cl_eq_zero_iff hvQ).mpr hv, add_zero,
-    zmod2_add_eq_zero_iff]
+    dagl_zmod_add_eq_zero_iff]
 
 theorem clSub_le_orthogonal {V : Subgroup G} (hab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) :
     T.clSub V ≤ LinearMap.BilinForm.orthogonal T.q.polarBilin (T.clSub V) := by
@@ -67,7 +62,7 @@ theorem card_sq_eq_one_coset {V : Subgroup G} (hVQ : V ≤ T.QG) (hzV : T.z ∈ 
       obtain ⟨x, hxV, hxQ, rfl⟩ := T.mem_clSub_iff.mp hw
       change T.q.polarBilin (T.cl x) (T.cl r) = 0
       rw [polarBilin_apply_apply, QuadraticMap.polar_comm]
-      rcases zmod2_cases'' (polar T.q (T.cl r) (T.cl x)) with h | h
+      rcases zmod2_cases (polar T.q (T.cl r) (T.cl x)) with h | h
       · exact h
       · exact absurd h (hno ⟨x, hxV⟩)
     rw [orthogonal_clSub_eq T hVQ hzV hab hcard] at hrO
@@ -83,12 +78,12 @@ theorem card_sq_eq_one_coset {V : Subgroup G} (hVQ : V ≤ T.QG) (hzV : T.z ∈ 
     have h1 : φ (v.1 * v₁⁻¹) + φ v₁ = φ v.1 := by
       rw [← hφmul, inv_mul_cancel_right]
     rw [v.2, hv₁] at h1
-    rcases zmod2_cases'' (φ (v.1 * v₁⁻¹)) with h | h <;> rcases zmod2_cases'' c with hc | hc <;>
+    rcases zmod2_cases (φ (v.1 * v₁⁻¹)) with h | h <;> rcases zmod2_cases c with hc | hc <;>
       simp_all
   have htot : Nat.card {v : V // φ v = T.q (T.cl r)} +
       Nat.card {v : V // φ v = T.q (T.cl r) + 1} = Nat.card V := by
     have hc : ∀ v : V, φ v = T.q (T.cl r) + 1 ↔ ¬ φ v = T.q (T.cl r) := fun v => by
-      rcases zmod2_cases'' (φ v) with h1 | h1 <;> rcases zmod2_cases'' (T.q (T.cl r)) with h2 | h2 <;>
+      rcases zmod2_cases (φ v) with h1 | h1 <;> rcases zmod2_cases (T.q (T.cl r)) with h2 | h2 <;>
         rw [h1, h2] <;> decide
     rw [Nat.card_congr (Equiv.subtypeEquivRight hc), ← Nat.card_sum]
     exact Nat.card_congr (Equiv.sumCompl (fun v : V => φ v = T.q (T.cl r)))

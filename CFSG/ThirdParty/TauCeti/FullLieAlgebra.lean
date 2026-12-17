@@ -95,6 +95,7 @@ namespace HopfIdeal
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {H : TauCeti.FiniteTypeCommHopfAlgCat.{u, u} k}
 
+omit [IsAlgClosed k] in
 /-- The identity component of a finite-type affine group over an algebraically closed field has
 the same Lie algebra as the group. -/
 theorem lieSubalgebra_identityComponentHopfIdeal_eq_top :
@@ -116,6 +117,7 @@ theorem lieSubalgebra_identityComponentHopfIdeal_eq_top :
     PrimeSpectrum.isIdempotentElem_connectedComponentIdempotent _
   rw [map_sub, d.map_one_eq_zero, Derivation.apply_eq_zero_of_isIdempotentElem d he, sub_zero]
 
+omit [IsAlgClosed k] in
 /-- A smooth closed subgroup of a smooth connected affine group over an algebraically closed
 field is the whole group as soon as its Lie algebra is the whole Lie algebra.
 

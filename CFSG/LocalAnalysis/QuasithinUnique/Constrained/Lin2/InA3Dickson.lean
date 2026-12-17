@@ -191,7 +191,7 @@ theorem isSylowTwoOf_slUni [Fintype F] {m : ℕ} (hF : Fintype.card F = 2 ^ m) (
     have h2 : 2 ∣ (2 ^ m) ^ 2 := dvd_pow (dvd_pow_self 2 (by omega)) (by omega)
     have h1 : 0 < (2 ^ m) ^ 2 := by positivity
     omega
-  rw [Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd]
   simp [Nat.Prime.factorization_pow Nat.prime_two]
 

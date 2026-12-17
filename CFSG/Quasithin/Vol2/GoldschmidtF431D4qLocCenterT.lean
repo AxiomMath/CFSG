@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qLocStd
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -55,16 +57,6 @@ theorem eq_zero_of_d4x₁_mem_Vr {t : K} (ht : d4x₁ K σ t ∈ d4Vr K σ) : t 
   exact (d4coord_injective σ h').1
 
 include hσ in
-theorem Ust_conj_Vr {g v : ModGL TwistTag.D4.tag K}
-    (hg : g ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) (hv : v ∈ d4Vr K σ) :
-    g * v * g⁻¹ ∈ d4Vr K σ := by
-  have hvU : v ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom :=
-    graphFixedSimpleComplement_le _ hv
-  have h := (graphFixedSimpleComplement_subgroupOf_normal (t := TwistTag.D4) (K := K)
-    (σ := σ.toRingHom) ⟨0, by decide⟩).conj_mem ⟨v, hvU⟩ (Subgroup.mem_subgroupOf.2 hv) ⟨g, hg⟩
-  exact Subgroup.mem_subgroupOf.1 h
-
-include hσ in
 theorem conj_x1S_mem {u : Cm σ} (hu : u ∈ Ust σ) (s : K) :
     ∃ y ∈ d4Vr K σ,
       ((u⁻¹ * x1S σ hσ s * u : Cm σ) : ModGL TwistTag.D4.tag K) = d4x₁ K σ s * y := by
@@ -74,7 +66,7 @@ theorem conj_x1S_mem {u : Cm σ} (hu : u ∈ Ust σ) (s : K) :
     d4v_mem_d4Vr σ (toRingHom_pow_three_d4 σ hσ) hb he hf
   have hcomm : d4x₁ K σ a * d4x₁ K σ s * d4x₁ K σ a = d4x₁ K σ s := by
     rw [← d4x₁_add, ← d4x₁_add, add_assoc, add_comm s a, ← add_assoc, add_comm a a,
-      add_self_d4, zero_add]
+      add_self_K, zero_add]
   have h1 : ((u⁻¹ * x1S σ hσ s * u : Cm σ) : ModGL TwistTag.D4.tag K) =
       (d4v K σ b c d e f)⁻¹ * d4x₁ K σ s * d4v K σ b c d e f := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hu', mul_inv_rev, d4x₁_inv σ a,
@@ -86,7 +78,7 @@ theorem conj_x1S_mem {u : Cm σ} (hu : u ∈ Ust σ) (s : K) :
   refine ⟨(d4x₁ K σ s)⁻¹ * (d4v K σ b c d e f)⁻¹ * d4x₁ K σ s * d4v K σ b c d e f, ?_, ?_⟩
   · have hU1 : (d4x₁ K σ s)⁻¹ ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom :=
       inv_mem (Subgroup.mem_subgroupOf.mp (x1S_mem_Ust σ hσ s))
-    have h2 := Ust_conj_Vr σ hσ hU1 (inv_mem hvV)
+    have h2 := NFq.Qg_conj_U σ hσ hU1 (inv_mem hvV)
     rw [inv_inv] at h2
     exact mul_mem h2 hvV
   · rw [h1]
@@ -153,7 +145,7 @@ theorem center_T_K {S2 : Subgroup (K ≃+* K)} {w : ↥Kb} (hw : w ∈ (Tsub σ 
     rintro rfl
     exact hne (by rw [hwe, map_one])
   obtain ⟨h, hh, hhz⟩ := center_d4 σ hσ hu hcu hu1
-  refine ⟨conjK σ Kb hinn h, (mem_MbSt σ).2 (conj_mem_autStab_of_mem (Subgroup.mem_inf.1 hh).1),
+  refine ⟨conjK σ Kb hinn h, (mem_MbSt σ).2 (D4Hex.conj_mem_autStab (Subgroup.mem_inf.1 hh).1),
     ?_⟩
   rw [hwe, zK, ← map_inv, ← map_mul, ← map_mul, hhz]
 

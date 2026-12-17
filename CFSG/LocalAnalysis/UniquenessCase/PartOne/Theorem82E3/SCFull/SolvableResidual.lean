@@ -5,6 +5,7 @@ public import CFSG.RankThree.GroupTheory.ThetaComponents
 import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW36
 import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -188,7 +189,7 @@ theorem not_three_dvd_card_of_mem_thetaComponents_of_isSolvable {H : Type} [Grou
         exact Subgroup.subset_closure ⟨k, by simpa using congrArg Subtype.val hk⟩
       exact hcenter hx3
     obtain ⟨P⟩ : Nonempty (Sylow 3 (↥J ⧸ θ)) := Sylow.nonempty
-    exact CFSG.ComponentClassification.GrSLit.not_dvd_card_of_perfect_of_sylow_le_center P
+    exact not_dvd_card_of_perfect_of_sylow_le_center P
       (hP_center P) h3Q
 
 theorem not_three_dvd_card_of_mem_thetaComponents_of_card_648 {H : Type} [Group H] [Finite H]

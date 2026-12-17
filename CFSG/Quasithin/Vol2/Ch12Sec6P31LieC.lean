@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidi
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,10 +39,6 @@ private theorem psl34c_sq_apply_eq_self {F : Type} [Field F] (hF : Nat.card F = 
   · exact hσσω
   · rw [map_add, map_one, map_add, map_one, hσσω]
 
-private theorem psl34c_ringEquiv_mul_self {F : Type} [Field F] (hF : Nat.card F = 4)
-    (σ : F ≃+* F) : σ * σ = 1 :=
-  RingEquiv.ext fun a => psl34c_sq_apply_eq_self hF σ a
-
 private theorem psl34c_sq_mem {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal) {c β : G}
     (hc : c ∈ N) (hβ : β * β = 1) : (c * β) ^ 2 ∈ N := by
   have hinv : β⁻¹ = β := inv_eq_of_mul_eq_one_right hβ
@@ -67,7 +64,7 @@ private theorem psl34c_sq_mem_linear {F : Type} [Field F] [Finite F] (hF : Nat.c
   have hδf := htrans.2.2.2.2.2.1
   have hff : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.fieldAut 3 F σ *
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.fieldAut 3 F σ = 1 := by
-    rw [htrans.2.1 σ σ, psl34c_ringEquiv_mul_self hF σ, map_one]
+    rw [htrans.2.1 σ σ, OddStandard.Seitz77.ringAut_mul_self_eq_one hF σ, map_one]
   rw [mul_assoc]
   refine psl34c_sq_mem hN
     (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_mem_linearAutGroup A) ?_

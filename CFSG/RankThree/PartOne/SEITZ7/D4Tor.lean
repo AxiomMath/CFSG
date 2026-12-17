@@ -16,7 +16,7 @@ variable {K : Type} [Field K] (σ : K →+* K)
 theorem torusElement_conj_xd (i : Fin d4.rank) {p : ℕ} (hp : p < 24) (t : Kˣ) (c : K) :
     torusElement d4 K i t * xd p c * (torusElement d4 K i t)⁻¹ =
       xd p (((t ^ (∑ j, d4.cartan i j * (d4Root p) j) : Kˣ) : K) * c) := by
-  have hγ : IsRoot d4 (d4Root p) := isRoot_d4 hp
+  have hγ : IsRoot d4 (d4Root p) := SEITZ8.isRoot_d4 hp
   have := (rootOperatorFamily d4).torusElement_mul_eltElement_mul_inv (K := K) i t
     ⟨d4Root p, hγ⟩ c
   rw [← xPar_of_isRoot hγ] at this
@@ -26,7 +26,7 @@ theorem torusElement_conj_xd (i : Fin d4.rank) {p : ℕ} (hp : p < 24) (t : Kˣ)
 theorem weylElement_conj_xd [CharP K 2] (i : Fin d4.rank) {p q : ℕ} (hp : p < 24)
     (h : reflect d4 i (d4Root p) = d4Root q) (c : K) :
     weylElement d4 K i * xd p c * (weylElement d4 K i)⁻¹ = xd q c := by
-  have hγ : IsRoot d4 (d4Root p) := isRoot_d4 hp
+  have hγ : IsRoot d4 (d4Root p) := SEITZ8.isRoot_d4 hp
   have hq : IsRoot d4 (d4Root q) := h ▸ IsRoot.reflect i hγ
   have hF := (rootOperatorFamily d4).weylElement_mul_eltElement_mul_inv (K := K) i
     ⟨d4Root p, hγ⟩ c
@@ -109,12 +109,6 @@ theorem torusElement_mul_d4 (i : Fin d4.rank) (s t : Kˣ) :
 theorem torusElement_one_d4 (i : Fin d4.rank) : torusElement d4 K i (1 : Kˣ) = 1 :=
   (torusHom (τ := d4) K i).map_one
 
-theorem weylElement_torus_d4 (i j : Fin d4.rank) (t : Kˣ) :
-    weylElement d4 K i * torusElement d4 K j t * (weylElement d4 K i)⁻¹ =
-      torusElement d4 K j t * torusElement d4 K i (t ^ (-d4.cartan j i)) := by
-  apply Subtype.ext
-  exact weylElt_one_mul_torusElt_mul_inv d4 K i j t
-
 theorem cartan_check : d4.cartan (nd 2) (nd 3) = -1 ∧ d4.cartan (nd 2) (nd 1) = -1 ∧
     d4.cartan (nd 2) (nd 0) = -1 ∧ d4.cartan (nd 3) (nd 1) = 0 ∧ d4.cartan (nd 3) (nd 0) = 0 ∧
     d4.cartan (nd 1) (nd 0) = 0 ∧ d4.cartan (nd 2) (nd 2) = 2 ∧ d4.cartan (nd 0) (nd 2) = -1 ∧
@@ -131,7 +125,7 @@ theorem Wt_hB (s : Kˣ) :
     Wt * torusElement d4 K (nd 2) s * Wt⁻¹ = torusElement d4 K (nd 2) (s ^ 2) *
       (torusElement d4 K (nd 0) s * torusElement d4 K (nd 1) s * torusElement d4 K (nd 3) s) := by
   obtain ⟨c23, c21, c20, c31, c30, c10, c22, c02, c12, c32⟩ := cartan_check
-  have hW := weylElement_torus_d4 (K := K)
+  have hW := TwistedD4.weylElement_conj_torusElement (K := K)
   have conj2 : ∀ (n x y : adjointGroup d4 K), n * (x * y) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) :=
     fun n x y => by group
   have conj3 : ∀ (n x y z : adjointGroup d4 K),

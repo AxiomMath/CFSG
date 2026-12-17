@@ -24,40 +24,6 @@ theorem le_twoLocalRank_of_normalizes {p : ℕ} (hp : p.Prime) {U E : Subgroup G
   exact (CFSG.SectionRank.le_pRank hp.one_lt hEU hE hk).trans
     (CFSG.LargeEvenClassification.Helpers.pRank_le_twoLocalPRank hp.one_lt _ hloc)
 
-omit [Finite G] in
-theorem isElemAbelian_sup_zpowers_of_card {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) {z : G} (hzp : z ^ p = 1)
-    (hzE : z ∉ E) (hz : ∀ e ∈ E, e * z = z * e) :
-    IsElemAbelian p (E ⊔ Subgroup.zpowers z) ∧
-      Nat.card (E ⊔ Subgroup.zpowers z : Subgroup G) = p ^ (k + 1) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hz1 : z ≠ 1 := fun h => hzE (h ▸ E.one_mem)
-  have hcardz : Nat.card (Subgroup.zpowers z) = p := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hzp hz1]
-  have hnorm : Subgroup.zpowers z ≤ Subgroup.normalizer (E : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.centralizer_le_normalizer (E : Set G) (Subgroup.mem_centralizer_iff.mpr hz)
-  have hdisj : Disjoint E (Subgroup.zpowers z) := by
-    rw [Subgroup.disjoint_def]
-    intro g hgE hgz
-    have : Fact (Nat.card (Subgroup.zpowers z)).Prime := ⟨by rw [hcardz]; exact hp⟩
-    rcases Subgroup.eq_bot_or_eq_top_of_prime_card (E.subgroupOf (Subgroup.zpowers z)) with h | h
-    · have hg : (⟨g, hgz⟩ : Subgroup.zpowers z) ∈ E.subgroupOf (Subgroup.zpowers z) := hgE
-      rw [h] at hg
-      exact congrArg Subtype.val (Subgroup.mem_bot.1 hg)
-    · exfalso
-      have hf : (⟨z, Subgroup.mem_zpowers z⟩ : Subgroup.zpowers z) ∈
-          E.subgroupOf (Subgroup.zpowers z) := by
-        rw [h]
-        trivial
-      exact hzE hf
-  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE (CFSG.Open.isElemAbelian_zpowers hzp) ?_, ?_⟩
-  · intro a ha b hb
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact (Commute.zpow_right (hz a ha) n).eq
-  · rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E _ hnorm hdisj, hk,
-      hcardz, pow_succ]
-
 theorem five_le_twoLocalRank_of_normalizing {L : Subgroup G} {x : G}
     (hxL : L ≤ Subgroup.centralizer ({x} : Set G)) (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1)
     {U E : Subgroup L} (hU : U ≠ ⊥) (hU2 : IsPGroup 2 U)
@@ -98,7 +64,7 @@ theorem five_le_twoLocalRank_of_normalizing {L : Subgroup G} {x : G}
       apply hx1
       rw [← hex, he1]
       rfl
-    obtain ⟨hab, hcard'⟩ := isElemAbelian_sup_zpowers_of_card hp hE' (k := 4)
+    obtain ⟨hab, hcard'⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE' (k := 4)
       (by rw [hE'card, h4]) hx3 hxE hcomm
     have hxU : x ∈ Subgroup.centralizer (U.map L.subtype : Set G) := by
       rw [Subgroup.mem_centralizer_iff]

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -14,17 +18,6 @@ local notation "actΓ" => CFSG.RankThree.PartOne.U5K.Hyp.act
 section Root
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
-
-theorem bar_mat_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
-    h.bar (mat z ιe₁ ιf₁) = mat z ιe₁ ιf₁ := by
-  obtain ⟨hzU, e1, -, e3, -, -, -, e7, -, -⟩ := mem_ZPsub.1 hz
-  obtain ⟨-, -, -, -, -, r6⟩ := U_rel hzU
-  rw [e1, e3, e7] at r6
-  exact bar_eq_of_add_eq_zero h (by simpa using r6)
-
-theorem eq_of_mat_ZPsub {z z' : hypSU h 2 1} (hz : z ∈ ZPsub h) (hz' : z' ∈ ZPsub h)
-    (e : mat z ιe₁ ιf₁ = mat z' ιe₁ ιf₁) : z = z' :=
-  mat_injective (by rw [mat_eq_of_mem_ZPsub hz, mat_eq_of_mem_ZPsub hz', e])
 
 theorem mat_mul_ZPsub {z z' : hypSU h 2 1} (hz : z ∈ ZPsub h) (hz' : z' ∈ ZPsub h) :
     mat (z * z') ιe₁ ιf₁ = mat z ιe₁ ιf₁ + mat z' ιe₁ ιf₁ := by
@@ -45,11 +38,11 @@ theorem mat_zRoot (c : h.fixedField) : mat (zRoot h c) ιe₁ ιf₁ = c :=
 
 theorem eq_zRoot {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
     z = zRoot h ⟨mat z ιe₁ ιf₁, h.mem_fixedField.2 (bar_mat_ZPsub hz)⟩ :=
-  eq_of_mat_ZPsub hz (zRoot_mem _) (by rw [mat_zRoot])
+  eq_of_mem_ZPsub hz (zRoot_mem _) (by rw [mat_zRoot])
 
 theorem zRoot_eq_of_coe_eq {z : hypSU h 2 1} (hz : z ∈ ZPsub h) {c : h.fixedField}
     (e : mat z ιe₁ ιf₁ = c) : z = zRoot h c :=
-  eq_of_mat_ZPsub hz (zRoot_mem _) (by rw [mat_zRoot, e])
+  eq_of_mem_ZPsub hz (zRoot_mem _) (by rw [mat_zRoot, e])
 
 theorem zRoot_add (c c' : h.fixedField) : zRoot h (c + c') = zRoot h c * zRoot h c' :=
   (zRoot_eq_of_coe_eq (mul_mem (zRoot_mem c) (zRoot_mem c'))
@@ -114,27 +107,19 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaD (oTwo oTwo_le le_normalizer_oTwo isPGr
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-omit [Finite G] in
-theorem finite_fixedField (h : UnitaryFieldData 2 f K) : Finite h.fixedField :=
-  Nat.finite_of_card_ne_zero (by rw [h.card_fixedField]; positivity)
-
-omit [Finite G] in
-theorem charP_fixedField (h : UnitaryFieldData 2 f K) : CharP h.fixedField 2 :=
-  finite_field_prime_power_characteristic Nat.prime_two h.one_le h.card_fixedField
-
 theorem Hyp.I_le (hd : d.Hyp) :
     d.I ≤ centralizer ({d.t} : Set G) ⊓ normalizer (d.tP : Set G) := by
   intro i hi
   have hit : i ∈ centralizer ({d.t} : Set G) := hd.L_le_centralizer (d.pull_le_L _ hi)
   have hiP := d.I_le_normalizer_P hi
-  refine ⟨hit, mem_normalizer_of_conj_le fun y hy => ?_⟩
+  refine ⟨hit, mem_normalizer_of_forall fun y hy => ?_⟩
   obtain ⟨p, hp, hyp | hyp⟩ := hd.exists_of_mem_zpowers_sup d.P_le_L hy <;> subst y
-  · exact mem_sup_right ((mem_normalizer_iff.1 hiP p).1 hp)
+  · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hiP p).1 hp)
   · have hct : i * d.t * i⁻¹ = d.t := by
       rw [mem_centralizer_singleton_iff.1 hit, mul_inv_cancel_right]
     have e : i * (d.t * p) * i⁻¹ = (i * d.t * i⁻¹) * (i * p * i⁻¹) := by group
     rw [e, hct]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right ((mem_normalizer_iff.1 hiP p).1 hp))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right ((mem_normalizer_iff.1 hiP p).1 hp))
 
 theorem Hyp.exists_scalar_of_trivial (hd : d.Hyp) {e : G}
     (he : e ∈ normalizer (d.ZtP : Set G) ⊓ centralizer ({d.t} : Set G))
@@ -181,8 +166,8 @@ theorem Hyp.exists_trivial_of_scalar (hd : d.Hyp) {a : h.fixedField} (ha : a ≠
         centralizer ({d.t} : Set G), e * k * e⁻¹ * k⁻¹ ∈ d.B₂) ∧
       ∀ x : h.fixedField,
         e * (d.ιZp (Multiplicative.ofAdd x) : G) * e⁻¹ = d.ιZp (Multiplicative.ofAdd (a * x)) := by
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   obtain ⟨b, hb⟩ := FiniteField.isSquare_of_char_two (ringChar.eq h.fixedField 2) a
   have hb0 : (b : K) ≠ 0 := fun e0 => ha (by rw [hb, show b = 0 from Subtype.ext e0, mul_zero])
   obtain ⟨j, hj, h1, h2, h3, h4, h5⟩ := exists_jSU h hb0 (h.mem_fixedField.1 b.2)
@@ -219,7 +204,7 @@ theorem Hyp.exists_trivial_of_scalar (hd : d.Hyp) {a : h.fixedField} (ha : a ≠
     have hA := act_mul_inv_mem_A₂sub hcol (lmat_row_f₁ hcol) hj ⟨h2, h3, h5⟩ hσ
     have e2 : k * d.η j * k⁻¹ * (d.η j)⁻¹ ∈ d.B₂ := by
       rw [d.conj_η_eq hkL hy, ← map_inv, ← map_mul]
-      exact mem_sup_right ⟨_, hA, rfl⟩
+      exact Subgroup.mem_sup_right ⟨_, hA, rfl⟩
     have e3 : d.η j * k * (d.η j)⁻¹ * k⁻¹ = (k * d.η j * k⁻¹ * (d.η j)⁻¹)⁻¹ := by group
     rw [e3]
     exact inv_mem e2
@@ -236,8 +221,8 @@ theorem Hyp.two_core_B₄ (hd : d.Hyp) :
       (∀ y ∈ d.Zp, ∃ x ∈ d.B₄, x⁻¹ * d.t * x = d.t * y) ∧
       ∀ g ∈ normalizer (d.ZtP : Set G), ∃ c ∈ normalizer (d.ZtP : Set G) ⊓
         centralizer ({d.t} : Set G), ∃ x ∈ d.B₄, g = c * x := by
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hc := hd.cosetData
   set H := normalizer (d.ZtP : Set G) with hH
   have hBn' : ∀ g ∈ H, ∀ b ∈ d.B₂, g * b * g⁻¹ ∈ d.B₂ := fun g hg b hb =>
@@ -283,7 +268,7 @@ theorem le_normalizer_B₄ (d : Data G h) :
 
 theorem Hyp.t_mem_K₀ (hd : d.Hyp) :
     d.t ∈ normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓ centralizer ({d.t} : Set G) :=
-  ⟨⟨d.tP_le_normalizer_ZtP (mem_sup_left (mem_zpowers _)),
+  ⟨⟨d.tP_le_normalizer_ZtP (Subgroup.mem_sup_left (mem_zpowers _)),
     mem_centralizer_iff.2 fun _ hz => hd.comm_t (d.Zp_le_L hz)⟩,
     mem_centralizer_singleton_iff.2 rfl⟩
 
@@ -291,20 +276,12 @@ theorem Hyp.tP_le_K₀ (hd : d.Hyp) :
     d.tP ≤ normalizer (d.ZtP : Set G) ⊓ centralizer (d.Zp : Set G) ⊓ centralizer ({d.t} : Set G) :=
   sup_le (zpowers_le.2 hd.t_mem_K₀) hd.P_le_K₀
 
-omit [Finite G] in
-theorem mem_centralizer_zpowers {c t : G} (hc : c ∈ centralizer ({t} : Set G)) :
-    c ∈ centralizer (zpowers t : Set G) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  exact (Commute.zpow_left (mem_centralizer_singleton_iff.1 hc).symm k).eq
-
 theorem Hyp.normalizer_Zp_inf (hd : d.Hyp) :
     normalizer (d.Zp : Set G) ⊓ centralizer ({d.t} : Set G) =
       normalizer (d.ZtP : Set G) ⊓ centralizer ({d.t} : Set G) := by
   refine le_antisymm (fun c hc => ⟨?_, hc.2⟩) (inf_le_inf_right _ hd.normalizer_ZtP_le)
   rw [hd.ZtP_eq]
-  exact mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers hc.2))
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hc.2))
     hc.1
 
 theorem Hyp.tP_inf_L (hd : d.Hyp) : d.tP ⊓ d.L = d.P := by
@@ -325,17 +302,17 @@ theorem Hyp.normalizer_tP_inf (hd : d.Hyp) :
     intro c hc
     refine ⟨?_, hc.2⟩
     rw [← hd.tP_inf_L]
-    exact mem_normalizer_inf hc.1 (hd.centralizer_le_normalizer hc.2)
+    exact mem_normalizer_inf_of_mem hc.1 (hd.centralizer_le_normalizer hc.2)
   have h2 : normalizer (d.P : Set G) ⊓ centralizer ({d.t} : Set G) ≤
       normalizer (d.tP : Set G) ⊓ centralizer ({d.t} : Set G) := fun c hc =>
-    ⟨mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers hc.2))
+    ⟨BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hc.2))
       hc.1, hc.2⟩
   exact le_antisymm h1 h2
 
 theorem Hyp.B₄_le_normalizer_tP (hd : d.Hyp) : d.B₄ ≤ normalizer (d.tP : Set G) := by
   obtain ⟨-, hK, -, -, -⟩ := hd.two_core_B₄
   intro m hm
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have e : m * x * m⁻¹ = (m * x * m⁻¹ * x⁻¹) * x := by group
   rw [e]
   exact mul_mem (hd.B₂_spec.2.1 (hK m hm x (hd.tP_le_K₀ hx))) hx
@@ -365,7 +342,7 @@ theorem Hyp.exists_crossedHom_B₄ (hd : d.Hyp) :
 theorem Hyp.card_B₄ (hd : d.Hyp) : Nat.card d.B₄ = 2 * (2 ^ f) ^ 8 := by
   obtain ⟨hZ, -, hB₂, -, -⟩ := hd.two_core_B₄
   obtain ⟨φ, hsurj, hker, -, -⟩ := hd.exists_crossedHom_B₄
-  have h1 := CFSG.EvenSmallLie.UnitarySix.YamadaD.card_eq_card_ker_mul_card_range φ
+  have h1 := orth_card_eq_ker_mul_range φ
   rw [hker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, d.card_Zp,
     Nat.card_congr (subgroupOfEquivOfLe (hB₂.symm ▸ inf_le_left : d.B₂ ≤ d.B₄)).toEquiv,
     hd.card_B₂] at h1
@@ -406,17 +383,9 @@ theorem Hyp.sec3_2 (hd : d.Hyp) :
     hd.card_B₄, hd.exists_crossedHom_B₄, le_antisymm (fun g hg => ?_)
       (sup_le hd.B₄_le_normalizer_tP (hd.normalizer_tP_inf ▸ inf_le_left)), hfacP⟩
   · obtain ⟨x, hx, c, hc, rfl⟩ := hfac' g hg
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hc)
   · obtain ⟨x, hx, c, hc, rfl⟩ := hfacP g hg
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hc)
-
-omit [Finite G] in
-theorem mem_centralizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ centralizer (A : Set G))
-    (hB : x ∈ centralizer (B : Set G)) : x ∈ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ centralizer ({x} : Set G) :=
-    sup_le (fun a ha => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hA a ha))
-      (fun b hb => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hB b hb))
-  exact mem_centralizer_iff.2 fun y hy => mem_centralizer_singleton_iff.1 (hle hy)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hc)
 
 theorem Hyp.exists_mem_Zp_ne_one (hd : d.Hyp) : ∃ y ∈ d.Zp, y ≠ 1 := by
   have hZ1 : d.Zp ≠ ⊥ := fun e => by
@@ -432,14 +401,14 @@ theorem Hyp.centerIn_B₄ (hd : d.Hyp) : CFSG.centerIn d.B₄ = d.Zp := by
   have hB₂B₄ : d.B₂ ≤ d.B₄ := hB₂.symm ▸ inf_le_left
   have hZB₂ : d.Zp ≤ d.B₂ :=
     (le_sup_right : d.Zp ≤ zpowers d.t ⊔ d.Zp).trans (hd.ZtP_eq ▸ hd.B₂_spec.1)
-  have htB₄ : d.t ∈ d.B₄ := hB₂B₄ (mem_sup_left (mem_zpowers _))
+  have htB₄ : d.t ∈ d.B₄ := hB₂B₄ (Subgroup.mem_sup_left (mem_zpowers _))
   have hZA : CFSG.centerIn d.A₂ = d.Zp := d.sec2_2_three.2.2.2.1
   have hcen : ∀ {u a : G}, u ∈ zpowers d.t → a ∈ d.A₂ →
       u * a ∈ centralizer (d.B₄ : Set G) → a ∈ d.Zp := by
     intro u a hu ha hua
     rw [← hZA]
     refine ⟨ha, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have h1 := mem_centralizer_iff.1 hua y (hB₂B₄ (mem_sup_right hy))
+    have h1 := mem_centralizer_iff.1 hua y (hB₂B₄ (Subgroup.mem_sup_right hy))
     have h2 : y * u = u * y := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hu
       exact (Commute.zpow_right (hd.comm_t (d.A₂_le_L hy)) k).eq

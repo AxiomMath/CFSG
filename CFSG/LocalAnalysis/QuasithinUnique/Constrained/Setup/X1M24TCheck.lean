@@ -14,6 +14,7 @@ public meta import CFSG.Sporadic.Schreier.M24
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24TCheckInputs
 public import Certificates.Certificate4137
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -88,20 +89,6 @@ theorem m24_e2_adj :
     AdjData m24E2B (m24Cj m24E2G2) m24E2A2 ∧ AdjData m24E2B (m24Cj m24E2G3) m24E2A3 :=
   Certificates.certificate4137.2.2.2.2.1
 
-theorem m24_e1_gen :
-    (slpEval (normH NativeSporadic.M24)
-      (m24Gens18 m24E1B (m24Cj m24E1G2) (m24Cj m24E1G3)) m24E1Slp).getD m24E1Tg.1 1 = m24a ∧
-    (slpEval (normH NativeSporadic.M24)
-      (m24Gens18 m24E1B (m24Cj m24E1G2) (m24Cj m24E1G3)) m24E1Slp).getD m24E1Tg.2 1 = m24b :=
-  Certificates.certificate4137.2.2.2.2.2.1
-
-theorem m24_e2_gen :
-    (slpEval (normH NativeSporadic.M24)
-      (m24Gens18 m24E2B (m24Cj m24E2G2) (m24Cj m24E2G3)) m24E2Slp).getD m24E2Tg.1 1 = m24a ∧
-    (slpEval (normH NativeSporadic.M24)
-      (m24Gens18 m24E2B (m24Cj m24E2G2) (m24Cj m24E2G3)) m24E2Slp).getD m24E2Tg.2 1 = m24b :=
-  Certificates.certificate4137.2.2.2.2.2.2
-
 end Checks
 
 section Generation
@@ -132,7 +119,7 @@ theorem m24_closure_top_of_slp (B : List S24) (g₂ g₃ : S24) (prog : List (In
   have hb' := hget rb
   rw [ha] at ha'
   rw [hb] at hb'
-  rw [eq_top_iff, ← closure_pair_eq_top m24_eq (m24a.2) (m24b.2)]
+  rw [eq_top_iff, ← closure_pair_top m24_eq (m24a.2) (m24b.2)]
   rw [Subgroup.closure_le]
   rintro z (rfl | rfl)
   · exact ha'

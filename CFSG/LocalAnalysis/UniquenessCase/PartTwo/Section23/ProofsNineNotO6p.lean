@@ -28,7 +28,7 @@ theorem comap_pCore_eq_of_pCore_eq_bot_of_kSchurO6p
       Nonempty (Xb ⧸ K ≃* Y ⧸ CFSG.pCore 2 Y) → K = ⊥ := by
     intro Xb _ _ K _ hcomm hcenter hodd ⟨e⟩
     obtain ⟨n, hn, hPlus⟩ := hshape
-    exact hSO Xb K hcomm hcenter hodd ⟨n, hn, IsOmegaPlus.of_mulEquiv e.symm hPlus⟩
+    exact hSO Xb K hcomm hcenter hodd ⟨n, hn, PartTwo.s15_Three_isOmegaPlus_of_mulEquiv e.symm hPlus⟩
   have hmain := comap_pCore_eq_of_surjective_of_schur f hf hperfect hker hSchur
   rw [← hmain, hbot, MonoidHom.comap_bot]
 
@@ -67,7 +67,7 @@ theorem phiL_ker_eq_pCore_and_map_Hinf_eq {D : Data G} {Ch : Choice2011 G}
       IsOmegaPlus (↥(c.H hV) ⧸ CFSG.pCore 2 ↥(c.H hV)) 6 m := by
     have eY : (↥(c.H hV) ⧸ CFSG.pCore 2 ↥(c.H hV)) ≃* ↥(c.H hV) :=
       (QuotientGroup.quotientMulEquivOfEq hbotH).trans QuotientGroup.quotientBot
-    exact ⟨CFSG.Open.pRank 2 D.Z, h3, IsOmegaPlus.of_mulEquiv eY.symm hline.1⟩
+    exact ⟨CFSG.Open.pRank 2 D.Z, h3, PartTwo.s15_Three_isOmegaPlus_of_mulEquiv eY.symm hline.1⟩
   have hℓ : fixedPointSubgroup ↥(c.sylowStar hV) (c.W hV) = c.Ztil hV :=
     c.fixedPointSubgroup_sylowStar_eq_Ztil hV hA hnat h4 h1930
   refine ⟨?_, ?_⟩
@@ -122,7 +122,7 @@ theorem s23_9_NotO6p_of (D : Data G) (Ch : Choice2011 G)
     exact c.map_inf_eq_stabilizer_Ztil hV h4 h1930
   obtain ⟨p, hp, hp2, hpK, hNorm⟩ :=
     hEmb h1930 c (by simpa only [n] using h3) hV (by simpa only [Ctx23L.H] using hline)
-  have hKle : K ≤ c.L := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+  have hKle : K ≤ c.L := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   have hKcard : Nat.card ↥(K.subgroupOf c.L) = Nat.card ↥K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKle).toEquiv
   have hkerP : IsPGroup 2 (c.phiL hV).ker := by

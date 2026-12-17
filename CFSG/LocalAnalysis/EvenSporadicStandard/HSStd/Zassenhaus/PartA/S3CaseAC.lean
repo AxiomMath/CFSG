@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3CaseAS5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -68,7 +70,7 @@ theorem s3a_prod_comm_exists : ∀ x : ↥(alternatingGroup (Fin 5)) × ↥(alte
   obtain ⟨c, hc⟩ := s3a_exists_ne_one (A := ↥(alternatingGroup (Fin 5)))
     (by
       have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-      exact s3a_A5_noncomm)
+      exact RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian)
   rintro ⟨a, b⟩ hx
   by_cases ha : a = 1
   · have hb : b ≠ 1 := fun hb => hx (by rw [ha, hb]; rfl)
@@ -85,10 +87,6 @@ theorem s3a_prod_comm_exists : ∀ x : ↥(alternatingGroup (Fin 5)) × ↥(alte
       · simp
       · intro e; exact ha (congrArg Prod.fst e)
       · intro e; apply hb; have := congrArg Prod.snd e; simpa using this.symm
-
-theorem s3a_card_A5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 end Prod
 

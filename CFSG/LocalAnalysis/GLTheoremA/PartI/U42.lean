@@ -11,6 +11,12 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -20,22 +26,10 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
-private theorem u42_p_exponent {q : TauCeti.PrimePower} (hq : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hcard : q.p ^ q.exponent = 2 := by rw [← TauCeti.PrimePower.card_def]; exact hq
-  have hp : q.p = 2 := by
-    have hdvd : q.p ∣ 2 := by
-      rw [← hcard]
-      exact dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hdvd
-  refine ⟨hp, ?_⟩
-  rw [hp] at hcard
-  exact Nat.pow_right_injective (le_refl 2) (show 2 ^ q.exponent = 2 ^ 1 by simpa using hcard)
-
 private theorem u42_lieModel {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA 3 q).Valid) (hq : q.card = 2) :
     Blueprint.LieModel (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group .PSU 4 2 1 := by
-  obtain ⟨hp, hf⟩ := u42_p_exponent hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
   rw [hp, hf] at h
@@ -57,126 +51,11 @@ private theorem u42_finite {q : TauCeti.PrimePower}
 private theorem u42_simple {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA 3 q).Valid) (hq : q.card = 2) :
     IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group := by
-  obtain ⟨hp, hf⟩ := u42_p_exponent hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
   rw [hp, hf] at h
   exact (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 4 2 1 h).2
-
-private theorem u42_isSubnormal_top {T : Type} [Group T] [IsSimpleGroup T] {H K : Subgroup T}
-    (h : IsSubnormal H K) : K = ⊤ → H = ⊥ ∨ H = ⊤ := by
-  induction h with
-  | refl H => intro hK; exact Or.inr hK
-  | @step H M K hle hn _ ih =>
-    intro hK
-    rcases ih hK with hM | hM
-    · exact Or.inl (le_bot_iff.1 (hM ▸ hle))
-    · subst hM
-      have : H.Normal :=
-        ⟨fun n hn' g => (Subgroup.normal_subgroupOf_iff le_top).1 hn n g hn' (Subgroup.mem_top g)⟩
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
-
-private theorem u42_center_eq_bot {T : Type} [Group T] [IsSimpleGroup T]
-    (hnc : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center T := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
-private theorem u42_pSimple_top_equiv {p : ℕ} (hp : p.Prime) {T : Type} [Group T] [Finite T]
-    [IsSimpleGroup T] (hnc : ∃ a b : T, a * b ≠ b * a) {I : Subgroup T}
-    (hI : GLAPComponent p (⊤ : Subgroup T) I) : Nonempty (PSimple p I ≃* T) := by
-  have hIeq : I = ⊤ := by
-    rcases u42_isSubnormal_top hI.2.1 rfl with h | h
-    · exact absurd h (glaPComponent_ne_bot' hI)
-    · exact h
-  subst hIeq
-  have hq : CFSG.Open.IsQuasisimple (PQuot p (⊤ : Subgroup T)) :=
-    isQuasisimple_pQuot_of_glaPComponent hp hI
-  have hnt : Nontrivial (↥(⊤ : Subgroup T) ⧸ GLAPPrimeCore p ↥(⊤ : Subgroup T)) := by
-    have : Nontrivial (PQuot p (⊤ : Subgroup T) ⧸ Subgroup.center (PQuot p (⊤ : Subgroup T))) :=
-      hq.2.toNontrivial
-    exact (QuotientGroup.mk'_surjective
-      (Subgroup.center (PQuot p (⊤ : Subgroup T)))).nontrivial
-  have hOb : GLAPPrimeCore p ↥(⊤ : Subgroup T) = ⊥ := by
-    let ψ : ↥(⊤ : Subgroup T) ≃* T := Subgroup.topEquiv
-    have : ((GLAPPrimeCore p ↥(⊤ : Subgroup T)).map ψ.toMonoidHom).Normal :=
-      Subgroup.Normal.map (GLAPPrimeCore.normal p _) ψ.toMonoidHom ψ.surjective
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-        ((GLAPPrimeCore p ↥(⊤ : Subgroup T)).map ψ.toMonoidHom) with h | h
-    · exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).1 h
-    · exfalso
-      have htop : GLAPPrimeCore p ↥(⊤ : Subgroup T) = ⊤ := by
-        apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
-        rw [h, Subgroup.map_top_of_surjective _ ψ.surjective]
-      obtain ⟨a, b, hab⟩ := exists_pair_ne (↥(⊤ : Subgroup T) ⧸ GLAPPrimeCore p ↥(⊤ : Subgroup T))
-      apply hab
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-      rw [QuotientGroup.eq, htop]
-      exact Subgroup.mem_top _
-  have hZtop : Subgroup.center ↥(⊤ : Subgroup T) = ⊥ := by
-    have h1 := Subgroup.map_center_eq (Subgroup.topEquiv : ↥(⊤ : Subgroup T) ≃* T)
-    rw [u42_center_eq_bot hnc] at h1
-    exact (Subgroup.map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective).1 h1
-  let e1 : PQuot p (⊤ : Subgroup T) ≃* ↥(⊤ : Subgroup T) :=
-    (QuotientGroup.quotientMulEquivOfEq hOb).trans QuotientGroup.quotientBot
-  let e2 : PSimple p (⊤ : Subgroup T) ≃*
-      (↥(⊤ : Subgroup T) ⧸ Subgroup.center ↥(⊤ : Subgroup T)) :=
-    QuotientGroup.congr _ _ e1 (Subgroup.map_center_eq e1)
-  let e3 : (↥(⊤ : Subgroup T) ⧸ Subgroup.center ↥(⊤ : Subgroup T)) ≃* ↥(⊤ : Subgroup T) :=
-    (QuotientGroup.quotientMulEquivOfEq hZtop).trans QuotientGroup.quotientBot
-  exact ⟨e2.trans (e3.trans Subgroup.topEquiv)⟩
-
-private theorem u42_kLevel_eq_one {p : ℕ} {S : Type} [Group S] (h : IsChevSimple p S) :
-    kLevel p S = 1 := by
-  unfold kLevel
-  rw [ite_eq_left h]
-
-private theorem u42_nonab_of_card_not_prime {T : Type} [Group T] [IsSimpleGroup T]
-    (hc : ¬ (Nat.card T).Prime) : ∃ a b : T, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup T := { ‹Group T› with mul_comm := fun a b => h a b }
-  exact hc ((CommGroup.is_simple_iff_prime_card (α := T)).1 ‹IsSimpleGroup T›)
-
-private theorem u42_false_of_solvable_component {p : ℕ} {S : Type} [Group S] [Finite S]
-    {X I : Subgroup S} (hsolv : Group.IsSolvable ↥X) (hI : GLAPComponent p X I) : False := by
-  have := hsolv
-  have hJX : I ≤ X := hI.1
-  have hperf : ⁅I, I⁆ = I := glaPComponent_perfect hI
-  have hne : I ≠ ⊥ := glaPComponent_ne_bot' hI
-  have hJ'ne : I.subgroupOf X ≠ ⊥ := by
-    intro h0
-    apply hne
-    rw [← Subgroup.map_subgroupOf_eq_of_le hJX, h0, Subgroup.map_bot]
-  have hlt : ⁅I.subgroupOf X, I.subgroupOf X⁆ < I.subgroupOf X :=
-    Group.IsSolvable.commutator_lt_of_ne_bot hJ'ne
-  have heq : ⁅I.subgroupOf X, I.subgroupOf X⁆ = I.subgroupOf X := by
-    apply Subgroup.map_injective (f := X.subtype) X.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hJX]
-    exact hperf
-  rw [heq] at hlt
-  exact lt_irrefl _ hlt
-
-private theorem u42_fixSubgroup_one {K : Type*} [Group K] : fixSubgroup (1 : MulAut K) = ⊤ := by
-  ext x
-  rw [mem_fixSubgroup]
-  simp
-
-private theorem u42_prime_dvd_25920 {r : ℕ} (hr : r.Prime) (h : r ∣ 25920) :
-    r = 2 ∨ r = 3 ∨ r = 5 := by
-  have h' : r ∣ 2 ^ 6 * 3 ^ 4 * 5 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).1 h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).1 h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1
-        (hr.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).1 h1))
 
 abbrev U42NoFifteen (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedA 3 q).Valid) :
     Prop :=
@@ -187,9 +66,9 @@ private theorem u42_card_outer {q : TauCeti.PrimePower}
     Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group) = 2 := by
   obtain ⟨hAut, hS⟩ := u42_card hv hq
   have := u42_simple hv hq
-  have hnc := u42_nonab_of_card_not_prime (T := (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
+  have hnc := exists_noncomm_of_simple_not_prime (S := (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
     (by rw [hS]; norm_num)
-  have hZ := u42_center_eq_bot hnc
+  have hZ := center_eq_bot_of_nonabelian hnc
   have hinj : Function.Injective (MulAut.conj : (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group →*
       MulAut (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group) := by
     rw [injective_iff_map_eq_one]
@@ -237,13 +116,6 @@ private theorem u42_conj_of_pow {q : TauCeti.PrimePower}
   obtain ⟨g, hg⟩ := hmem
   exact ⟨g, hg⟩
 
-private theorem u42_fix_conj {S : Type} [Group S] (g : S) :
-    fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set S) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_iff]
-  simp only [MulAut.conj_apply, Set.mem_singleton_iff, forall_eq]
-  exact mul_inv_eq_iff_eq_mul
-
 private theorem u42_centralizer_solvable {S : Type} [Group S] [Finite S]
     (hcard : Nat.card S = 25920) (h15 : ∀ x : S, orderOf x ≠ 15) (g : S) (hg3 : g ^ 3 = 1)
     (hg1 : g ≠ 1) : Group.IsSolvable ↥(Subgroup.centralizer ({g} : Set S)) := by
@@ -270,7 +142,7 @@ private theorem u42_centralizer_solvable {S : Type} [Group S] [Finite S]
     intro r hr
     have hrp : r.Prime := Nat.prime_of_mem_primeFactors hr
     have hrm : r ∣ Nat.card (Subgroup.centralizer ({g} : Set S)) := Nat.dvd_of_mem_primeFactors hr
-    rcases u42_prime_dvd_25920 hrp (hrm.trans hdvdS) with h | h | h
+    rcases chevQ_prime_dvd_25920 hrp (hrm.trans hdvdS) with h | h | h
     · simp [h]
     · simp [h]
     · exact absurd (h ▸ hrm) hnd
@@ -285,9 +157,9 @@ theorem u42_fixSubgroup_solvable_of_noFifteen
   have := u42_simple hv hq
   obtain ⟨g, rfl⟩ := u42_conj_of_pow hv hq α hα
   have := u42_finite hv hq
-  have hnc := u42_nonab_of_card_not_prime (T := (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
+  have hnc := exists_noncomm_of_simple_not_prime (S := (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
     (by rw [hS]; norm_num)
-  have hZ := u42_center_eq_bot hnc
+  have hZ := center_eq_bot_of_nonabelian hnc
   have hg3 : g ^ 3 = 1 := by
     have h1 : MulAut.conj (g ^ 3) = 1 := by
       rw [map_pow]
@@ -314,69 +186,24 @@ theorem u42_downLe_of_noFifteen
   intro α hα I hI
   by_cases hα1 : α = 1
   · subst hα1
-    rw [u42_fixSubgroup_one] at hI
+    rw [rtd_fixSubgroup_one] at hI
     obtain ⟨hAut, hS⟩ := u42_card hv hq
     have := u42_simple hv hq
     have := u42_finite hv hq
-    have hnc := u42_nonab_of_card_not_prime (T := (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
+    have hnc := exists_noncomm_of_simple_not_prime (S := (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
       (by rw [hS]; norm_num)
-    obtain ⟨f⟩ := u42_pSimple_top_equiv (by norm_num : Nat.Prime 3) hnc hI
+    obtain ⟨f⟩ := rtd_nonempty_pSimple_equiv_top (by norm_num : Nat.Prime 3) hnc hI
     have hT : IsChevSimple 3 (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group :=
       Or.inr ⟨TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩, ⟨hq, rfl⟩, ⟨MulEquiv.refl _⟩⟩
     exact (kLevel_congr 3 f).trans_le (u42_kLevel_eq_one hT).le
   · exfalso
     have := u42_finite hv hq
-    exact u42_false_of_solvable_component
+    exact CFSG.LocalAnalysis.GLTheoremA.amb_false_of_solvable_component
       (u42_fixSubgroup_solvable_of_noFifteen hv hq h15 α hα hα1) hI
 
 section Gf4
 
 open Polynomial
-
-private theorem u42_exists_cube_root {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    ∃ w : K, w ^ 2 + w + 1 = 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hcard : Nat.card Kˣ = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [hcard])
-  have h3 : (u : K) ^ 3 = 1 := by
-    have := pow_orderOf_eq_one u
-    rw [hu] at this
-    exact congrArg Units.val this
-  have h1 : (u : K) ≠ 1 := by
-    intro h
-    have : u = 1 := by
-      ext
-      simpa using h
-    rw [this, orderOf_one] at hu
-    norm_num at hu
-  refine ⟨(u : K), ?_⟩
-  have hfac : ((u : K) - 1) * ((u : K) ^ 2 + (u : K) + 1) = 0 := by
-    linear_combination h3
-  rcases mul_eq_zero.1 hfac with h | h
-  · exact absurd (sub_eq_zero.1 h) h1
-  · exact h
-
-private theorem u42_mem_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
-    {w : K} (hw : w ^ 2 + w + 1 = 0) (x : K) :
-    x = 0 ∨ x = 1 ∨ x = w ∨ x = w ^ 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hx : x ^ 4 = x := by
-    have := FiniteField.pow_card x
-    rw [Fintype.card_eq_nat_card, hK] at this
-    exact this
-  have hfac : x * (x - 1) * (x - w) * (x - w ^ 2) = 0 := by
-    linear_combination hx + (x * (x - 1) * (w - 1 - x)) * hw
-  rcases mul_eq_zero.1 hfac with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · rcases mul_eq_zero.1 h with h | h
-      · exact Or.inl h
-      · exact Or.inr (Or.inl (sub_eq_zero.1 h))
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h)))
-  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.1 h)))
 
 private theorem u42_charpoly_form {K : Type} [Field K] (hK2 : (2 : K) = 0)
     (f : K →+* K) (hf : ∀ x, f x = x ^ 2) (A : Matrix (Fin 4) (Fin 4) K) (hdet : A.det = 1)
@@ -555,7 +382,7 @@ private theorem u42_pow_of_charpoly {K : Type} [Field K] [Finite K] (hK : Nat.ca
     intro h
     simp only [map_sub, map_pow, aeval_X, map_one] at h
     exact sub_eq_zero.1 h
-  rcases u42_mem_of_card_four hK hw a with ha | ha | ha | ha <;> rcases hb01 with hb' | hb'
+  rcases sp44_cases hK hw a with ha | ha | ha | ha <;> rcases hb01 with hb' | hb'
   · exact Or.inl (hcube (u42_aeval_of_identity A _ _ _ _ hCH h15 (u42_id_zero_0 a b hK2 ha hb')))
   · exact Or.inl (hcube (u42_aeval_of_identity A _ _ _ _ hCH h15 (u42_id_zero_1 a b hK2 ha hb')))
   · exact Or.inl (hcube (u42_aeval_of_identity A _ _ _ _ hCH h15 (u42_id_one_0 a b hK2 ha hb')))
@@ -575,9 +402,6 @@ section Transport
 
 open Polynomial
 
-private theorem u42_two_eq_zero {K : Type} [Field K] [CharP K 2] : (2 : K) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 private theorem u42_mem_SU_matrix {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 4)
     (g : GL (Fin 4) K) (hg : g ∈ StatedSU 4 (2 ^ 1) K) :
     (g : Matrix (Fin 4) (Fin 4) K).det = 1 ∧
@@ -591,7 +415,7 @@ private theorem u42_mem_SU_matrix {K : Type} [Field K] [Finite K] [CharP K 2] (h
 private theorem u42_SU_fifteen {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 4)
     (g : GL (Fin 4) K) (hg : g ∈ StatedSU 4 (2 ^ 1) K) (h15 : g ^ 15 = 1) :
     g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  have h2 : (2 : K) = 0 := u42_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   obtain ⟨w, hw⟩ := u42_exists_cube_root hK
   obtain ⟨hdet, hu⟩ := u42_mem_SU_matrix hK g hg
   obtain ⟨a, b, hχ, hb⟩ := u42_charpoly_form h2 (CFSG.LieType.BorelTits.unitaryInvolution K 2 1 : K →+* K)
@@ -668,7 +492,7 @@ theorem u42_noFifteen {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.twist
     TauCeti.LieTypeIndex.fieldExponent_twistedA 3 q
   have hP : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 3 q, hv⟩ = 2 := by
     rw [hchar]
-    exact (u42_p_exponent hq).1
+    exact (primePower_card_two hq).1
   have hPF : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 3 q, hv⟩ ^
       TauCeti.ValidLieTypeIndex.fieldExponent ⟨.twistedA 3 q, hv⟩ = 2 ^ 1 := by
     rw [hchar, hfe, pow_one, ← TauCeti.PrimePower.card_def]

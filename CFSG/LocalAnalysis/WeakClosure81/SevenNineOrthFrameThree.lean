@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineOrthSiegel
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineOrthCW
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,12 +58,6 @@ private def v6 {α : Type} (x0 x1 x2 x3 x4 x5 : α) : Fin 6 → α
   | ⟨4, _⟩ => x4
   | ⟨5, _⟩ => x5
 
-private lemma zmod3_sq_eq_one {γ : ZMod 3} (h : γ ≠ 0) : γ * γ = 1 := by
-  revert γ
-  decide
-
-private lemma zmod3_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
 private structure Seed (f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMod 3)) where
   s : Fin 6 → ZMod 3
   s' : Fin 6 → ZMod 3
@@ -102,7 +97,7 @@ private lemma exists_hyperbolic_pair_a (f : LinearMap.BilinForm (ZMod 3) (Fin 6 
   have hsa0 : f s a = 0 := hsa 0
   have has0 : f a s = 0 := (hf a s).trans hsa0
   obtain ⟨s', hss', hs's', hs'a⟩ :=
-    exists_hyperbolic_partner f hf hnd zmod3_two_ne_zero hs0 hss (vs := v1 a)
+    exists_hyperbolic_partner f hf hnd two_ne_zero_z3 hs0 hss (vs := v1 a)
       (fun i => hsa i)
       (fun x => x - f x a • a)
       (fun x i => by
@@ -129,7 +124,7 @@ private lemma exists_hyperbolic_pair_t (f : LinearMap.BilinForm (ZMod 3) (Fin 6 
   have hts' : f t s' = 0 := htv 1
   have hta : f t a = 0 := htv 2
   obtain ⟨t', htt', ht't', ht'v⟩ :=
-    exists_hyperbolic_partner f hf hnd zmod3_two_ne_zero ht0 htt (vs := v3 s s' a)
+    exists_hyperbolic_partner f hf hnd two_ne_zero_z3 ht0 htt (vs := v3 s s' a)
       (fun i => htv i)
       (fun x => x - f x s' • s - f x s • s' - f x a • a)
       (fun x i => by
@@ -220,7 +215,7 @@ private lemma seed_exists_anisotropic {f : LinearMap.BilinForm (ZMod 3) (Fin 6 �
       · rw [LinearMap.BilinForm.add_left, D.c₀_orth_t, h4, add_zero]
       · rw [LinearMap.BilinForm.add_left, D.c₀_orth_t', h5, add_zero]
       · rw [hval]
-        exact mul_ne_zero zmod3_two_ne_zero hy
+        exact mul_ne_zero two_ne_zero_z3 hy
     · exact ⟨seedProj D y, h1, h2, h3, h4, h5, hyy⟩
   · exact ⟨D.c₀, D.c₀_orth_s, D.c₀_orth_s', D.c₀_orth_a, D.c₀_orth_t, D.c₀_orth_t', hcc⟩
 
@@ -231,7 +226,7 @@ private lemma seed_dual_pairing {f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMo
     ∀ i j, f (v6 D.s' D.s D.a D.t' D.t (γ • c) j) (v6 D.s D.s' D.a D.t D.t' c i) =
       if i = j then 1 else 0 := by
   have ha1 : f D.a D.a = 1 := by rw [D.norm_a]; decide
-  have hγsq : γ * γ = 1 := zmod3_sq_eq_one hγ
+  have hγsq : γ * γ = 1 := sign_sq hγ
   have h1 : f D.s' D.s = 1 := (hf D.s' D.s).trans D.pair
   have h2 : f D.s' D.a = 0 := (hf D.s' D.a).trans D.a_orth_s'
   have h3 : f D.s D.a = 0 := (hf D.s D.a).trans D.a_orth_s
@@ -264,7 +259,7 @@ private lemma seed_orth_dual {f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMod 3
     ∀ i, f (w - (f w D.a • D.a + f w D.t' • D.t + f w D.t • D.t' + (γ * f w c) • c))
       (v6 D.s D.s' D.a D.t D.t' c i) = 0 := by
   have ha1 : f D.a D.a = 1 := by rw [D.norm_a]; decide
-  have hγsq : γ * γ = 1 := zmod3_sq_eq_one hγ
+  have hγsq : γ * γ = 1 := sign_sq hγ
   have h6 : f D.a D.t = 0 := (hf D.a D.t).trans D.t_orth_a
   have h7 : f D.t' D.t = 1 := (hf D.t' D.t).trans D.pair_t
   have h9 : f D.a D.t' = 0 := (hf D.a D.t').trans D.t'_orth_a
@@ -304,7 +299,7 @@ theorem exists_orthFrameThree (f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMod 
   obtain ⟨c, hcs, hcs', hca, hct, hct', hcc⟩ := seed_exists_anisotropic D hf hnd
   refine ⟨?_, ?_⟩
   exact
-    { s := D.s, s' := D.s', a := D.a, symm := hf, two_ne := zmod3_two_ne_zero,
+    { s := D.s, s' := D.s', a := D.a, symm := hf, two_ne := two_ne_zero_z3,
       isotropic_s := D.isotropic_s, isotropic_s' := D.isotropic_s', pair := D.pair,
       norm_a := D.norm_a, a_orth_s := D.a_orth_s, a_orth_s' := D.a_orth_s',
       t := D.t, t' := D.t', c := c, γ := f c c,

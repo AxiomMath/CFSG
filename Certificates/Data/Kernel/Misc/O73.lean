@@ -164,3 +164,19 @@ where
 end CFSG.KC.Misc.O73
 
 end
+
+namespace CFSG.KS.PK
+open CFSG.KC.Misc
+open CFSG.KC.Misc.O73
+
+public theorem nthN_eq (l : List Nat) (i : Nat) : wordM7.nthN l i = l.getD i 0 := by
+  induction l generalizing i with
+  | nil => cases i <;> rfl
+  | cons x xs ih =>
+    cases i with
+    | zero => rfl
+    | succ j =>
+      show wordM7.nthN xs j = (x :: xs).getD (j + 1) 0
+      rw [List.getD_cons_succ, ih j]
+
+end CFSG.KS.PK

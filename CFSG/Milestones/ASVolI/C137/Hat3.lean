@@ -15,9 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem burnsideC137_fixV_bot {W : Type} [CommGroup W] : fixV (⊥ : Subgroup (MulAut W)) = ⊤ :=
-  eq_top_iff.2 fun w _ x hx => by rw [Subgroup.mem_bot.1 hx]; rfl
-
 theorem burnsideC137_hat_J [Finite G] {X T R U L : Subgroup G} (hU : IsElemAbelian 2 U)
     (hHM : MS93.S38H.HatMod (autI hU L)) (hUR : U ≤ R) (hRT : R ≤ T) (hTX : T ≤ X)
     (hXN : X ≤ normalizer (U : Set G)) (hXL : X ≤ normalizer (L : Set G))
@@ -35,7 +32,7 @@ theorem burnsideC137_hat_J [Finite G] {X T R U L : Subgroup G} (hU : IsElemAbeli
       hoff.1.trans ((autI_mono hU (hRT.trans hTX)).trans (autI_le_normalizer_autI_gc hU hXL))
     have hcard : Nat.card (IntMod U hU) ≤ Nat.card ↥B * Nat.card ↥(fixV B) := by
       have := hoff.2.2.2 ⊥ bot_le
-      rwa [Subgroup.card_bot, one_mul, burnsideC137_fixV_bot, Subgroup.card_top] at this
+      rwa [Subgroup.card_bot, one_mul, CGT.PushingUpLit.CGT6.fixV_bot, Subgroup.card_top] at this
     obtain ⟨h1, h2, h3, -⟩ := hHM.offender hBN hoff.2.2.1 hoff.2.1 hcard
     exact ⟨h1, h2, h3, hoff.2.2.1, hoff.1.trans (autI_mono hU hRT)⟩
   have heq : ∀ B ∈ offenderImages hU R, B = B₀ := fun B hB =>
@@ -159,7 +156,7 @@ theorem burnsideC137_autI_o2Z_le_centralizer [Finite G] {U L : Subgroup G} (hU :
   intro ψ hψ
   obtain ⟨y, hyL, rfl⟩ := (mem_autI hU).1 hψ
   have hk : (d : G) * y * (d : G)⁻¹ * (y : G)⁻¹ ∈ centralizer (U : Set G) :=
-    hOL (comm_o2Z_gc hdD hyL)
+    hOL (H13.A6.comm_mem_of_mem_o2Z hdD hyL)
   set c : ↥(normalizer (U : Set G)) := d * y * d⁻¹ * y⁻¹ with hc
   have hc1 : convI hU c = 1 := (convI_eq_one_iff hU c).2 hk
   rw [hc, map_mul, map_mul, map_mul, map_inv, map_inv] at hc1

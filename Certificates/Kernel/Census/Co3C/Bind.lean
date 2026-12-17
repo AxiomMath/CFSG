@@ -49,7 +49,7 @@ theorem inP_eq {P : Nat} (hP : canon1 276 9 P = true) (hv : pvalid 276 9 P = tru
 @[expose] noncomputable def uP : Nat := pid 276 9
 
 theorem u_eq : CFSG.Monster.B.Co2.Native.idA 276 = unpackP 276 9 uP :=
-  (unpackP_pid_proved (n := 276) (w := 9) (by norm_num) (by norm_num)).1.symm
+  (CFSG.KC.Census.SP.pid_good_of_le (n := 276) (w := 9) (by norm_num) (by norm_num)).1.symm
 
 theorem kU : (canon1 276 9 uP && pvalid 276 9 uP) = true := by quickRfl
 

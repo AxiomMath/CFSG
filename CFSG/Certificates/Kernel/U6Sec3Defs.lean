@@ -11,9 +11,6 @@ namespace CFSG.KC.U6Sec3
 
 open CFSG.KS CFSG.KS.Raw CFSG.KC.Enum
 
-theorem strictB_eq₀ (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem allBlk_of₀ {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
     (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
   | 0, _ => rfl
@@ -74,7 +71,7 @@ theorem prodAllK_succ {n w m nw d i acc : Nat} {LR TR : Nat → Nat} {f : Nat �
     prodAllK n w m nw LR TR f (d + 1) i acc = allN (rcnt (LR i)) (fun a =>
       prodAllK n w m nw LR TR f d (i + 1) (pcomp n w m acc (TR (roff n nw (LR i) + a)))) := by
   unfold prodAllK
-  simp only [strictB_eq₀]
+  simp only [C690.gcSB]
   rfl
 
 theorem prodAllK_zero {n w m nw i acc : Nat} {LR TR : Nat → Nat} {f : Nat → Bool} :
@@ -84,7 +81,7 @@ theorem prodLazyK_succ {n nw d i : Nat} {L : List Nat} {LR TR : Nat → Nat} {f 
     prodLazyK n nw LR TR f (d + 1) i L = allN (rcnt (LR i)) (fun a =>
       prodLazyK n nw LR TR f d (i + 1) (TR (roff n nw (LR i) + a) :: L)) := by
   unfold prodLazyK
-  simp only [strictB_eq₀]
+  simp only [C690.gcSB]
   rfl
 
 theorem prodLazyK_zero {n nw i : Nat} {L : List Nat} {LR TR : Nat → Nat} {f : List Nat → Bool} :

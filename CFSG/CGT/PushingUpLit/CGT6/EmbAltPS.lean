@@ -1,31 +1,13 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG.CGT.PushingUp Equiv
-
-private theorem comm_swap_apply {m : ℕ} {a b : Fin m} (hab : a ≠ b) {σ : Perm (Fin m)}
-    (h : σ * swap a b = swap a b * σ) : σ a = a ∧ σ b = b ∨ σ a = b ∧ σ b = a := by
-  have e1 : σ b = swap a b (σ a) := by
-    have := congrArg (fun f : Perm (Fin m) => f a) h
-    simpa using this
-  by_cases h1 : σ a = a
-  · left
-    refine ⟨h1, ?_⟩
-    rw [e1, h1]
-    simp
-  by_cases h2 : σ a = b
-  · right
-    refine ⟨h2, ?_⟩
-    rw [e1, h2]
-    simp
-  · exfalso
-    rw [Equiv.swap_apply_of_ne_of_ne h1 h2] at e1
-    exact hab (σ.injective e1.symm)
 
 private theorem le_alternating_of_perfect {α : Type*} [Fintype α] [DecidableEq α]
     {H : Subgroup (Perm α)} (hperf : ⁅H, H⁆ = H) : H ≤ alternatingGroup α := by

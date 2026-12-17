@@ -40,7 +40,7 @@ theorem le_locN {L : Subgroup G} (hL : L ∈ conjClass3 K) (hLa : L ≤ Subgroup
 
 theorem conj_mem_locN {c n : G} (hc : c ∈ Subgroup.centralizer ({a} : Set G))
     (hn : n ∈ locN K a) : c * n * c⁻¹ ∈ locN K a :=
-  conj_mem_centralizingLayer (conjInvariant_conjClass3 K) hc hn
+  conj_mem_centralizingLayer (Q3V.Chain3.conjInvariant_conjClass3 K) hc hn
 
 theorem locR_le_locN : locR K a ≤ locN K a := oddCoreIn_le _
 
@@ -71,7 +71,7 @@ theorem IsHubLayer.range_le_locN {M : Subgroup G} {Λ : StatedSp 2 F3 →* G}
     obtain ⟨y, hy, hyeq⟩ := map_planeGroup_eq_conj Λ hP
     have hmem : (planeGroup P).map Λ ∈ conjClass3 K := by
       rw [hyeq]
-      exact conjInvariant_conjClass3 K y _ hΛ.mem_plane
+      exact Q3V.Chain3.conjInvariant_conjClass3 K y _ hΛ.mem_plane
     have hle : (planeGroup P).map Λ ≤ Subgroup.centralizer ({a} : Set G) := by
       rintro _ ⟨s, -, rfl⟩
       exact Subgroup.mem_centralizer_singleton_iff.2 (hΛ.comm (Λ s) ⟨s, rfl⟩ a ha)
@@ -105,7 +105,7 @@ theorem eq_one_of_odd_normal {X : StatedSp 2 F3 →* G} (hX : Function.Injective
     have := hodd _ hsS
     rw [h2] at this
     exact absurd this (by decide)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       ⟨Group.IsPerfect.commutator_eq_top, hq.2.1⟩ S' with h | h
   · intro r hr
     obtain ⟨s, rfl⟩ := hS hr
@@ -118,7 +118,7 @@ theorem eq_one_of_odd_normal {X : StatedSp 2 F3 →* G} (hX : Function.Injective
           exact one_ne_zero (by linear_combination three_eq_zero_f3 - h2)) (by norm_num)) hr).elim
   · exfalso
     have hmem : longInv F3 2 0 ∈ S' := by rw [h]; trivial
-    exact hord2 _ (longInv_mul_self 0) (longInv_ne_one 0) hmem
+    exact hord2 _ (OddStandard.HigherRank.F3.longInv_mul_self 0) (longInv_ne_one 0) hmem
 
 end Sp4
 
@@ -258,7 +258,7 @@ theorem TripleMem.eq_pow_of_commutes (hctx : Ctx G K z)
   set w := ψ (usl t) with hw_def
   have hwKh : w ∈ Kh := hψKh _
   have hwR : w ∈ locR K a ∧ ∃ j : ℤ, w = a ^ j := by
-    rcases eq_zero_or_one_or_neg_one_f3 t with rfl | rfl | rfl
+    rcases f3_eq_zero_or_one_or_neg_one t with rfl | rfl | rfl
     · refine ⟨?_, 0, ?_⟩
       · rw [hw_def, usl_zero, map_one]
         exact (locR K a).one_mem

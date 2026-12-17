@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E6TwentyTwo
 public import CFSG.SignalizerFunctorTheorem.SolvableTheorem
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -15,50 +18,11 @@ section Tools
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (show (A : Set G) ⊆ (A ⊔ B : Subgroup G) from
-      fun _ hx => Subgroup.mem_sup_left hx))
-      (Subgroup.centralizer_le (show (B : Set G) ⊆ (A ⊔ B : Subgroup G) from
-      fun _ hx => Subgroup.mem_sup_right hx))
-  · rintro x ⟨hA, hB⟩
-    have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hA a ha)
-      · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hB b hb)
-    exact Subgroup.mem_centralizer_iff.2 fun y hy =>
-      Subgroup.mem_centralizer_singleton_iff.1 (hle hy)
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (e : G) :
-    Subgroup.centralizer ((Subgroup.zpowers e : Subgroup G) : Set G) =
-      Subgroup.centralizer ({e} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
-theorem exists_compl_of_le {V U₀ : Subgroup G} (hV : IsElemAbelian 2 V) (hU₀V : U₀ ≤ V) :
-    ∃ E : Subgroup G, E ≤ V ∧ U₀ ⊓ E = ⊥ ∧ U₀ ⊔ E = V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsElementaryAbelian 2 ↥V :=
-    { toIsMulCommutative := hV.1
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-        Subtype.ext (hV.2 x x.2) }
-  obtain ⟨C, hC⟩ := IsElementaryAbelian.exists_isCompl 2 ↥V (U₀.subgroupOf V)
-  have hU₀ : (U₀.subgroupOf V).map V.subtype = U₀ := Subgroup.map_subgroupOf_eq_of_le hU₀V
-  refine ⟨C.map V.subtype, Subgroup.map_subtype_le C, ?_, ?_⟩
-  · rw [← hU₀, ← Subgroup.map_inf_eq _ _ V.subtype V.subtype_injective,
-      disjoint_iff.1 hC.disjoint, Subgroup.map_bot]
-  · rw [← hU₀, ← Subgroup.map_sup, codisjoint_iff.1 hC.codisjoint, Subgroup.map_top,
-      Subgroup.range_subtype]
-
 theorem exists_hyperplane_not_mem {V M' : Subgroup G} (hV : IsElemAbelian 2 V) (hM'V : M' ≤ V)
     {c : G} (hcV : c ∈ V) (hcM : c ∉ M') :
     ∃ N : Subgroup G, M' ≤ N ∧ N ≤ V ∧ c ∉ N ∧ E3.mQuot V N = 1 := by
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hZV : Subgroup.zpowers c ≤ V := Subgroup.zpowers_le.2 hcV
   obtain ⟨C, hCV, hC1, hC2⟩ := exists_compl_of_le hV (sup_le hM'V hZV)
   set N := M' ⊔ C with hNdef
@@ -106,7 +70,7 @@ theorem exists_hyperplane_not_mem {V M' : Subgroup G} (hV : IsElemAbelian 2 V) (
       exact hxN
   have hcomm : ∀ a ∈ N, ∀ b ∈ Subgroup.zpowers c, a * b = b * a := fun a ha b hb =>
     hVc _ (hNV ha) _ (hZV hb)
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   rw [hsup, hinf, Subgroup.card_bot, mul_one] at hcard
   have hc1 : c ≠ 1 := fun h1 => hcM (h1 ▸ M'.one_mem)
   have hcz : Nat.card (Subgroup.zpowers c) = 2 := by
@@ -136,7 +100,7 @@ theorem mem_sup_zpowers_iff {V B : Subgroup G} (hV : IsElemAbelian 2 V) (hBV : B
     ∃ b ∈ B, y = b ∨ y = b * x := by
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (B : Set G) := fun k hk =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun m hm =>
-      B2F.isElemAbelian_comm hV (hBV hm) ((Subgroup.zpowers_le.2 hxV) hk))
+      LocalAnalysis.RankThreeTheoremC.parity_comm hV (hBV hm) ((Subgroup.zpowers_le.2 hxV) hk))
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left B _ hxN] at hy
   obtain ⟨b, hb, k, hk, rfl⟩ := hy
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
@@ -153,7 +117,7 @@ theorem mQuot_sup_zpowers {V B : Subgroup G} (hV : IsElemAbelian 2 V) (hBV : B �
     {x : G} (hxV : x ∈ V) (hxB : x ∉ B) : E3.mQuot (B ⊔ Subgroup.zpowers x) B = 1 := by
   have hZV : Subgroup.zpowers x ≤ V := Subgroup.zpowers_le.2 hxV
   have hcomm : ∀ a ∈ B, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV (hBV ha) (hZV hb)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hBV ha) (hZV hb)
   have hinf : B ⊓ Subgroup.zpowers x = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyB, hyx⟩
@@ -168,7 +132,7 @@ theorem mQuot_sup_zpowers {V B : Subgroup G} (hV : IsElemAbelian 2 V) (hBV : B �
         rw [zpow_add_one, zpow_mul, hx2, one_zpow, one_mul]
       rw [hx'] at hyB
       exact hyB
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   rw [hinf, Subgroup.card_bot, mul_one] at hcard
   have hx1 : x ≠ 1 := fun h1 => hxB (h1 ▸ B.one_mem)
   have hcz : Nat.card (Subgroup.zpowers x) = 2 := by
@@ -213,7 +177,7 @@ theorem oddCoreIn_le_of_e619 (h619 : E619Stmt) (hV : IsElemAbelian 2 V) (h : Hyp
   have hle : D ≤ B ⊓ W₀ := le_inf hDB hDW₀
   have hm : E3.mQuot V (B ⊓ W₀) = 2 := by
     have h1 := E3.mQuot_mono (V := V) hle
-    have h2 := mQuot_inf_le (U := B) (U' := W₀) hV2
+    have h2 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := B) (U' := W₀) hV2
     rcases Nat.lt_or_ge (E3.mQuot V (B ⊓ W₀)) 2 with hlt | hge
     · exfalso
       have hW : E3.mQuot V (B ⊓ W₀) = 1 ∨ E3.mQuot V (B ⊓ W₀) = 0 := by omega
@@ -243,7 +207,7 @@ theorem e620Theta_le (hUV : U₀ ≤ V) (hV : IsElemAbelian 2 V) {e : G} (heV : 
       V ≤ Subgroup.normalizer (e620Theta U₀ e : Set G) := by
   refine ⟨E3.oddCoreIn_le _, le_trans (fun v hv => ?_) (E3.le_normalizer_oddCoreIn _)⟩
   exact Subgroup.mem_centralizer_iff.2 fun w hw =>
-    B2F.isElemAbelian_comm hV ((sup_le hUV (Subgroup.zpowers_le.2 heV)) hw) hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ((sup_le hUV (Subgroup.zpowers_le.2 heV)) hw) hv
 
 theorem e620Theta_balance (h619 : E619Stmt) (hV : IsElemAbelian 2 V) (h : HypE61 T M V)
     (h15 : HypE615 hV M) (hU₀V : U₀ ≤ V) (hU₀3 : E3.mQuot V U₀ = 3) (hEV : E ≤ V)
@@ -291,13 +255,13 @@ theorem e620Theta_balance (h619 : E619Stmt) (hV : IsElemAbelian 2 V) (h : HypE61
   have hC : Subgroup.centralizer (W₁ : Set G) =
       Subgroup.centralizer ((U₀ ⊔ Subgroup.zpowers e : Subgroup G) : Set G) ⊓
         Subgroup.centralizer ({f} : Set G) := by
-    rw [hW₁def, centralizer_sup_eq, centralizer_zpowers_eq]
+    rw [hW₁def, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, centralizer_zpowers']
   have hstep1 : e620Theta U₀ e ⊓ Subgroup.centralizer ({f} : Set G) ≤
       oddCoreIn (Subgroup.centralizer (W₁ : Set G)) := by
-    refine le_oddCoreIn_of_odd ?_ ?_ ?_
+    refine Out21.le_oddCoreIn' ?_ ?_ ?_
     · rw [hC]
       exact inf_le_inf_right _ (E3.oddCoreIn_le _)
-    · refine B2F.le_normalizer_inf ?_ ?_
+    · refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
       · rw [hC]
         exact inf_le_left.trans (E3.le_normalizer_oddCoreIn _)
       · rw [hC]
@@ -319,10 +283,10 @@ theorem e620_functor (h619 : E619Stmt) (hV : IsElemAbelian 2 V) (h : HypE61 T M 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   obtain ⟨E, hEV, hE1, hE2⟩ := exists_compl_of_le hV hU₀V
   have hcard : Nat.card E = 2 ^ 3 := by
-    have h1 := B2F.card_sup_mul_card_inf_of_commute (A := U₀) (B := E)
+    have h1 := card_sup_mul_card_inf_of_comm (A := U₀) (B := E)
       (fun a ha b hb => hVc _ (hU₀V ha) _ (hEV hb))
     rw [hE2, hE1, Subgroup.card_bot, mul_one] at h1
     have h2 := Subgroup.relIndex_mul_card U₀ V
@@ -341,7 +305,7 @@ theorem e620_functor (h619 : E619Stmt) (hV : IsElemAbelian 2 V) (h : HypE61 T M 
     intro a ha x hx
     have hxN : x⁻¹ ∈ Subgroup.normalizer (e620Theta U₀ a : Set G) :=
       (e620Theta_le hU₀V hV ha).2 (V.inv_mem hx)
-    have h1 := (BenderBranch.conjugate_eq_iff_mem_normalizer (H := e620Theta U₀ a)).2 hxN
+    have h1 := (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff (H := e620Theta U₀ a)).2 hxN
     unfold CFSG.conjugate at h1
     rwa [inv_inv] at h1
   have hθ : IsSolvableSignalizerFunctor 2 E (e620Theta U₀) :=
@@ -419,8 +383,8 @@ theorem e620_functor (h619 : E619Stmt) (hV : IsElemAbelian 2 V) (h : HypE61 T M 
         rw [hθa]
         exact le_inf (le_inf inf_le_left (inf_le_right.trans
           (Subgroup.centralizer_le (Set.singleton_subset_iff.2 haB)))) inf_le_right
-      refine h1.trans (le_oddCoreIn_of_odd inf_le_right ?_ ?_)
-      · exact B2F.le_normalizer_inf
+      refine h1.trans (Out21.le_oddCoreIn' inf_le_right ?_ ?_)
+      · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
           ((Subgroup.centralizer_le hUa).trans (E3.le_normalizer_oddCoreIn _))
           Subgroup.le_normalizer
       · exact Odd.of_dvd_nat (E3.odd_card_oddCoreIn' _) (Subgroup.card_dvd_of_le inf_le_left)

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeCThreeFactsCenter
 public import CFSG.ClassicalInvolution.Asc77.AscR10D3a
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,7 +28,7 @@ theorem su3_center_eq_bot {F : Type} [Field F] [Finite F] {p e : ℕ} [Fact p.Pr
   rw [Subgroup.mem_bot]
   set φ := equivStatedSU hF 3 with hφ
   have hxc : φ x ∈ Subgroup.center (StatedSU 3 (p ^ e) F) := by
-    rw [← map_center_mulEquiv φ]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv φ]
     exact ⟨x, hx, rfl⟩
   rw [(isQuasisimple_statedSU_of_card hF (by norm_num) hnq).2] at hxc
   obtain ⟨c, hc⟩ : ∃ c : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) c =
@@ -77,7 +78,7 @@ theorem isSimpleGroup_of_ih8Model_three (M : Ih8Model 3 1 Ω t k e)
       rw [GaloisField.card 3 1 (by norm_num)]
       norm_num
     rcases ht with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact CFSG.ClassicalInvolution.Asc77.T3CII.center_sl3_eq_bot (F := GaloisField 3 1) hF
+    · exact center_sl3_eq_bot (F := GaloisField 3 1) hF
     · have hF2 : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 :=
         CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
       rw [CFSG.ClassicalInvolution.RouteD.LieBridge.modelUniv_PSU_eq (n := 3) (p := 3) (f := 1)

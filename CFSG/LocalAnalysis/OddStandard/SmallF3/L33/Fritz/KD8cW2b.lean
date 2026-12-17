@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cW2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem conj_E0' {δ : X} (hδ : δ ∈ K.D₁.D₁₁) {e : X} (he : e ∈ S.E0
 theorem conj_Q0X {δ : X} (hδ : δ ∈ K.D₁.D₁₁) {x : X} (hx : x ∈ K.Q0X) :
     δ * x * δ⁻¹ ∈ K.Q0X := by
   have h := K.D₁.Q0_invariant δ ⟨(K.D₁.D₁₁_le hδ).1.1, (K.D₁.D₁₁_le hδ).1.2⟩
-  exact Sec7.conj_mem_of_map_eq h hx
+  exact mem_of_map_eq h hx
 
 theorem coset_cases {x : X} (hx : x ∈ K.Q0X) (hx0 : x ∉ S.E0 S.y S.k) :
     (K.ι MC.w₁)⁻¹ * x ∈ S.E0 S.y S.k ∨ (K.ι MC.w₂)⁻¹ * x ∈ S.E0 S.y S.k ∨

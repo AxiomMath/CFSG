@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.SignLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -151,8 +153,8 @@ theorem commute_of_fix_of_inv (hp2 : p ≠ 2) (A : Subgroup P) (hAZ : A ≤ Subg
   have hσg : σ g = g * a := by simp [a]
   have hσh : σ h = h⁻¹ * b := by simp [b]
   have hfix := hσA _ (hcommA g h)
-  rw [map_commutatorElement, hσg, hσh, commutatorElement_mul_central_left (hAZ hg),
-    commutatorElement_mul_central_right (hAZ hh)] at hfix
+  rw [map_commutatorElement, hσg, hσh, commutatorElement_mul_center_left (hAZ hg),
+    commutator_mul_central_right (hAZ hh)] at hfix
   have hinv : ⁅g, h⁻¹⁆ = ⁅g, h⁆⁻¹ := by
     have := commutatorElement_mul_right_of_central hc g h⁻¹ h
     rw [inv_mul_cancel, commutatorElement_one_right] at this
@@ -292,8 +294,8 @@ theorem symmetric_square_central_extension_splitting (hp2 : p ≠ 2) (A : Subgro
     obtain ⟨a₂, ha₂, h₂⟩ : ∃ a ∈ A, αs (g 2) = g 0 * a :=
       ⟨_, hτeq _ _ hsZ.symm, by group⟩
     have hfix := hsA _ (hcommA (g 0) (g 2))
-    rw [map_commutatorElement, h₁, h₂, commutatorElement_mul_central_left (hAZ ha₁),
-      commutatorElement_mul_central_right (hAZ ha₂), ← commutatorElement_inv] at hfix
+    rw [map_commutatorElement, h₁, h₂, commutatorElement_mul_center_left (hAZ ha₁),
+      commutator_mul_central_right (hAZ ha₂), ← commutatorElement_inv] at hfix
     set c := ⁅g 0, g 2⁆
     have hpodd : p % 2 = 1 := Nat.odd_iff.mp (hp'.odd_of_ne_two hp2)
     have hc2 : c ^ 2 = 1 := by

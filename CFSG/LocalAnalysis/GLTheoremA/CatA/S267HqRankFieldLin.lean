@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267HqRankLift
 import CFSG.RankThree.PartTwo.Census.OddClassical.LinearWitness
 import CFSG.RankThree.PartOne.Census3.LinearWitness
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionCorner
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,41 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.HqRank
 
 open CFSG.Open Subgroup Matrix
 open scoped MatrixGroups
-
-private theorem exists_not_comm_of_commutator_eq_top {G : Type} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_eq_bot_iff_center_eq_top, eq_top_iff]
-    intro x _
-    rw [mem_center_iff]
-    intro y
-    exact hcon y x
-  rw [hbot] at h
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hxb : x ∈ (⊥ : Subgroup G) := h.symm ▸ mem_top x
-  exact hx (mem_bot.1 hxb)
-
-private theorem lt_of_primitive {p ℓ m : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hℓp : ℓ ≠ p)
-    (hprim : ∀ k : ℕ, 0 < k → k < m → ¬ ℓ ∣ p ^ k - 1) : m < ℓ := by
-  by_contra hle
-  push Not at hle
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have ha : (p : ZMod ℓ) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact fun h => hℓp ((Nat.prime_dvd_prime_iff_eq hℓ hp).1 h)
-  apply hprim (ℓ - 1) (by have := hℓ.two_le; omega) (by have := hℓ.two_le; omega)
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hp.pos), Nat.cast_pow,
-    ZMod.pow_card_sub_one_eq_one ha, Nat.cast_one, sub_self]
-
-private theorem ne_of_primitive {p ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : 0 < m) (hd : ℓ ∣ p ^ m - 1) :
-    ℓ ≠ p := by
-  rintro rfl
-  have h1 : ℓ ∣ ℓ ^ m := dvd_pow_self ℓ (by omega)
-  have h2 := Nat.dvd_sub h1 hd
-  rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hℓ.pos)] at h2
-  exact hℓ.one_lt.ne' (Nat.dvd_one.mp h2)
 
 section Field
 
@@ -132,7 +98,7 @@ theorem six_le_pRank_of_surj_PSL4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨hperf, ⟨eM⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.SLClosed.psl_hopfMultiplier (k := K) (n := 4) (by norm_num)
       hK5
-  have hnc := exists_not_comm_of_commutator_eq_top hperf
+  have hnc := simpleFactors_exists_noncomm hperf
   have hM : ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier PSL(4, K)) := by
     rw [Nat.card_congr eM.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
     intro hd

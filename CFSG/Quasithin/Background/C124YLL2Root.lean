@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C124YLPack
 public import CFSG.Quasithin.Background.C124L2MP
 public import CFSG.Quasithin.Background.C124YLL2Ctx
 public import CFSG.Quasithin.Background.C124YLS2Alg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -84,7 +85,7 @@ theorem Kroot_elem : IsElemAbelian2 C.Kroot := by
 
 include C in
 theorem card_Ls : Nat.card Ls = 60 := by
-  rw [← L2.card_sl2_four C.hF4]
+  rw [← card_sl2_four C.hF4]
   exact Nat.card_congr (MulEquiv.ofBijective C.θ ⟨C.θ_inj, C.θ_surj⟩).toEquiv.symm
 
 theorem Kroot_sylow : IsSylowTwoOf C.Kroot Ls := by

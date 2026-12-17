@@ -21,11 +21,6 @@ theorem allI_spec {n : Nat} {f : Nat → Bool} (h : allI n f = true) : ∀ i < n
     · exact ih h2 i hi
     · exact h1
 
-theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem memP_eq (s N : Nat) : memP s N = memS s N := rfl
 
 structure GeomCoreFacts (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (NWO : Nat → Nat → Nat)
@@ -77,14 +72,14 @@ theorem geomCore_spec {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {NWO : Na
     fun i hi j hj hlt => ?_, fun i hi => ?_, ha1, Nat.eq_of_beq_eq_true ha2,
     fun t ht' => (andB_true (allI_spec hf t ht')).1, fun t ht' => (andB_true (allI_spec hf t ht')).2,
     Nat.eq_of_beq_eq_true ht⟩
-  · rcases orB_true (allI_spec (allI_spec ho2 i hi) j hj) with e | e
+  · rcases KD.Fi24FreeK.or_t (allI_spec (allI_spec ho2 i hi) j hj) with e | e
     · exact absurd (Nat.eq_of_beq_eq_true e) hij
     · exact Nat.eq_of_beq_eq_true e
-  · rcases orB_true (allI_spec (andB_true (hdi' i hi).2).1 j hj) with e | e
+  · rcases KD.Fi24FreeK.or_t (allI_spec (andB_true (hdi' i hi).2).1 j hj) with e | e
     · have := Nat.le_of_ble_eq_true e
       omega
     · exact Nat.eq_of_beq_eq_true e
-  · rcases orB_true (andB_true (hdi' i hi).2).2 with e | e
+  · rcases KD.Fi24FreeK.or_t (andB_true (hdi' i hi).2).2 with e | e
     · exact Or.inl (Nat.eq_of_beq_eq_true e)
     · obtain ⟨e1, e⟩ := andB_true e
       obtain ⟨e2, e3⟩ := andB_true e

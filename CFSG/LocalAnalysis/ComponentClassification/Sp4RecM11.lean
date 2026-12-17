@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514G
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecTransport
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
 
 public noncomputable section
 
@@ -17,7 +19,7 @@ theorem m11_card_centralizerIn : ∀ u ∈ NativeSporadic.M11, orderOf u = 2 →
     Nat.card (centralizerIn NativeSporadic.M11 u) = 48 := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, hsz, -⟩ := m11_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, hK, hKc, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -35,21 +37,15 @@ theorem m11_card_centralizerIn : ∀ u ∈ NativeSporadic.M11, orderOf u = 2 →
   subst hrm
   have hcent := centralizerIn_eq_of_le m11Certificate.originalSubgroup _ hK
     (hsize _ (List.mem_singleton_self _)) (by rw [hsz, hKc, m11Certificate_originalSubgroup,
-      m11_card])
+      CFSG.Sporadic.Mathieu.card_M11])
   rw [centralizerIn_conj _ hc, hcent, Subgroup.card_map_of_injective (MulAut.conj c).injective]
   exact hKc
-
-theorem card_alternatingGroup_fin (n : ℕ) (hn : 2 ≤ n) :
-    2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_eq_fintype_card, two_mul_card_alternatingGroup, Fintype.card_perm,
-    Fintype.card_fin]
 
 theorem sixty_le_card_of_isSmallAltOrL2 {Y : Type} [Group Y] (h : IsSmallAltOrL2 Y) :
     60 ≤ Nat.card Y := by
   rcases h with ⟨n, hn, ⟨e⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
   · rw [Nat.card_congr e.toEquiv]
-    have h2 := card_alternatingGroup_fin n (by omega)
+    have h2 := LocalAnalysis.GLTheoremB.Prop95Iv.two_mul_card_alt n (by omega)
     rcases hn with rfl | rfl | rfl
     · rw [show Nat.factorial 5 = 120 from rfl] at h2; omega
     · rw [show Nat.factorial 6 = 720 from rfl] at h2; omega

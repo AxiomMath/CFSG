@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021Conv
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I194Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -80,10 +81,10 @@ theorem layer_transport_G {p : ℕ} (hp : p.Prime) {B L : Subgroup G}
     intro hdvd
     have hdvd' : Nat.card ↥(O' ⊓ ℓG) ∣ Nat.card ↥O' := Subgroup.card_dvd_of_le inf_le_left
     exact not_dvd_card_glaPPrimeCoreOf hp _ (hdvd.trans hdvd')
-  have hN_le : O' ⊓ ℓG ≤ GLAPPrimeCoreOf p ℓG := le_glaPPrimeCoreOf inf_le_right hNnorm hNcop
+  have hN_le : O' ⊓ ℓG ≤ GLAPPrimeCoreOf p ℓG := HardMathSupport.Timmesfeld.Proving.le_GLAPPrimeCoreOf_of_normal inf_le_right hNnorm hNcop
   have hT''O : T'.map L.subtype ≤ GLAPPrimeCoreOf p ℓG := (le_inf hle hT''ℓ).trans hN_le
   have key := map_glaPPrimeCoreOf_subgroupOf (p := p) (J := L) (A := ℓG) hℓG_le_L
-  rw [hℓG, subgroupOf_map_subtype_self] at key
+  rw [hℓG, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at key
   apply hT'O
   intro x hx
   have hxG : (x : G) ∈ GLAPPrimeCoreOf p ℓG := hT''O (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)

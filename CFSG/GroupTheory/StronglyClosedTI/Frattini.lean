@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -40,7 +41,7 @@ theorem sup_normalizer_eq_top (S : Sylow 2 G) {Y M : Subgroup G} [M.Normal]
     (hYS : Y ≤ (S : Subgroup G)) (hYM : Y ≤ M)
     (hsc : ∀ a ∈ Y, ∀ g : G, g⁻¹ * a * g ∈ (S : Subgroup G) → g⁻¹ * a * g ∈ Y) :
     M ⊔ normalizer (Y : Set G) = ⊤ := by
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S M
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S M
   have h := Sylow.normalizer_sup_eq_top P
   rw [hP] at h
   rw [eq_top_iff, ← h]

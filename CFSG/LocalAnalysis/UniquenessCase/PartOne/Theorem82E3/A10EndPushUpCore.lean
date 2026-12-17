@@ -42,7 +42,7 @@ private theorem isSylowOf_two_relPPrimeCore {Q R N : Subgroup G} (hQ3 : IsPGroup
   let V : Subgroup G := W ⊓ Subgroup.normalizer (R : Set G)
   have hV2 : IsPGroup 2 V := hW.2.1.to_le inf_le_left
   have hQV : Q ≤ Subgroup.normalizer (V : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_inf_of_le hQW (hQR.trans Subgroup.le_normalizer)
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hQW (hQR.trans Subgroup.le_normalizer)
   have hRV : R ≤ V := le_inf hRW Subgroup.le_normalizer
   have hVN : V ≤ N := inf_le_left.trans (hW.1.trans hKle)
   have hVR : V ≤ R := hmax V hVN hV2 hQV (hRV.trans Subgroup.le_normalizer)

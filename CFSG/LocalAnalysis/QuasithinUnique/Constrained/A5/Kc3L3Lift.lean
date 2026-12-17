@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Lin3
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,33 +48,6 @@ theorem det_mat (g : S3 F) : (mat g).det = 1 := by
   exact A.2
 
 omit [CharP F 2] in
-theorem mem_statedSL_of_det {A : GL (Fin 3) F} (h : (A : Matrix (Fin 3) (Fin 3) F).det = 1) :
-    A ∈ StatedSL 3 F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
-
-omit [CharP F 2] in
-theorem scalar_injective :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 3) : Fˣ →* GL (Fin 3) F) := by
-  intro u v h
-  have h1 := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  exact Units.ext (by simpa [Matrix.scalar_apply] using h1)
-
-theorem unit_sq_eq_one {c : Fˣ} (h : c * c = 1) : c = 1 := by
-  have h' : (c : F) * c = 1 := by simpa using congrArg Units.val h
-  have h2 : (c : F) = 1 := by
-    rcases mul_self_eq_one_iff.1 h' with h1 | h1
-    · exact h1
-    · rw [h1]
-      exact CharTwo.neg_eq 1
-  exact Units.ext h2
-
-omit [CharP F 2] in
-theorem det_scalar (c : Fˣ) :
-    (((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F)) :
-      Matrix (Fin 3) (Fin 3) F).det = (c : F) ^ 3 := by
-  simp [Matrix.scalar_apply, Matrix.det_diagonal, pow_succ, mul_assoc]
-
-omit [CharP F 2] in
 theorem mk_eq_one_iff {g : S3 F} :
     (QuotientGroup.mk g : X3 F) = 1 ↔
       ∃ c : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) c = (g : GL (Fin 3) F) := by
@@ -111,15 +88,15 @@ theorem eq_of_mk_eq {e e' : S3 F} (he : e * e = 1) (he' : e' * e' = 1)
         _ = _ := by group
     rw [he2', he2, one_mul, ← map_mul] at h3
     exact h3.symm
-  have hcc : c * c = 1 := scalar_injective (by rw [h2, map_one])
+  have hcc : c * c = 1 := RankThree.PartTwo.Sec4.scalar_injective_three (by rw [h2, map_one])
   have hc1 : c = 1 := unit_sq_eq_one hcc
   subst hc1
   rw [map_one] at h1
   exact Subtype.ext (by rw [h1, mul_one])
 
 @[expose] def scl (c : Fˣ) (hc : c ^ 3 = 1) : S3 F :=
-  ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) c, mem_statedSL_of_det (by
-    rw [det_scalar]
+  ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) c, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (by
+    rw [det_scalar_val]
     have := congrArg Units.val hc
     simpa using this)⟩
 
@@ -140,14 +117,14 @@ theorem exists_lift (x : X3 F) (hx : x * x = 1) :
   have hc3 : c ^ 3 = 1 := by
     apply Units.ext
     have h2 : (((g * g : S3 F) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := det_mat (g * g)
-    rw [← hc, det_scalar] at h2
+    rw [← hc, det_scalar_val] at h2
     simpa using h2
   refine ⟨scl c hc3 * g, ?_, ?_⟩
   · have hcomm := scl_comm c hc3 g
     have h3 : scl c hc3 * scl c hc3 * (g * g) = 1 := by
       have : (scl c hc3 * scl c hc3 * (g * g) : S3 F) =
-          ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (c ^ 3), mem_statedSL_of_det (by
-            rw [det_scalar, hc3]; simp)⟩ := by
+          ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (c ^ 3), HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (by
+            rw [det_scalar_val, hc3]; simp)⟩ := by
         apply Subtype.ext
         show Matrix.GeneralLinearGroup.scalar (Fin 3) c * Matrix.GeneralLinearGroup.scalar (Fin 3) c *
           ((g : GL (Fin 3) F) * g) = _
@@ -194,7 +171,7 @@ theorem comm_of_mk_comm {e f : S3 F} (hf : f * f = 1)
     have : (z : GL (Fin 3) F) * z = 1 := congrArg Subtype.val hzz
     rw [← hc, ← map_mul] at this
     exact this
-  have hcc : c * c = 1 := scalar_injective (by rw [h2, map_one])
+  have hcc : c * c = 1 := RankThree.PartTwo.Sec4.scalar_injective_three (by rw [h2, map_one])
   have hc1 : c = 1 := unit_sq_eq_one hcc
   subst hc1
   have hz2 : z = 1 := Subtype.ext (by rw [← hc, map_one]; rfl)
@@ -235,17 +212,6 @@ theorem Nmat_comm {e f : S3 F} (h : e * f = f * e) : (mat e - 1) * (mat f - 1) =
   have hc' : Commute (mat e) (mat f) := hc
   exact ((hc'.sub_right (Commute.one_right _)).sub_left
     ((Commute.one_left _).sub_right (Commute.one_right _))).eq
-
-omit [CharP F 2] in
-theorem mat_prod_zero {A B : Matrix (Fin 3) (Fin 3) F} (hA : A * A = 0) (hB : B * B = 0)
-    (hAB : A * B = B * A) : A * B = 0 := by
-  have hW : Module.finrank F (Fin 3 → F) = 3 := by simp
-  have h1 := Kc3Lin3.prod_zero_of_dim_three hW (N := Matrix.toLin' A) (M := Matrix.toLin' B)
-    (by rw [← Matrix.toLin'_mul, hA]; exact map_zero _)
-    (by rw [← Matrix.toLin'_mul, hB]; exact map_zero _)
-    (by rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hAB])
-  rw [← Matrix.toLin'_mul] at h1
-  exact (LinearEquiv.map_eq_zero_iff Matrix.toLin').1 h1
 
 theorem Nm_mul_zero {x y : X3 F} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) :
     Nm x * Nm y = 0 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelBase
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.OddStandard.ChengHeldData CFSG.OddStandard.ChengHeldData.RegModel
 namespace Rep
 
 variable {M : RegModel} {H : Type} [Group H]
-
-theorem getElem!_range_map_of_lt {α : Type} [Inhabited α] (f : ℕ → α) {n i : ℕ} (hi : i < n) :
-    ((Array.range n).map f)[i]! = f i := by
-  rw [getElem!_pos _ _ (by simpa using hi)]
-  simp
 
 theorem forall_lt_iff_forall_pt (R : Rep M H) {P : ℕ → Prop} :
     (∀ a, a < M.N → P a) ↔ ∀ h : H, P (R.pt h) := by
@@ -91,7 +87,7 @@ theorem set_center (R : Rep M H) : R.set M.center = (Subgroup.center H : Set H) 
   have h2 : M.center[R.pt h]! =
       (List.range M.N).all (fun b => M.m (R.pt h) b == M.m b (R.pt h)) := by
     unfold RegModel.center
-    exact getElem!_range_map_of_lt _ (R.pt_lt h)
+    exact getElem!_map_range _ (R.pt_lt h)
   show M.center[R.pt h]! = true ↔ _
   rw [h2, List.all_eq_true, SetLike.mem_coe, Subgroup.mem_center_iff]
   simp only [List.mem_range, beq_iff_eq]
@@ -100,16 +96,13 @@ theorem set_center (R : Rep M H) : R.set M.center = (Subgroup.center H : Set H) 
   rw [← R.pt_mul, ← R.pt_mul, R.pt_inj.eq_iff]
   exact eq_comm
 
-theorem cent_size (B : Array Bool) : (M.cent B).size = M.N := by
-  simp [RegModel.cent]
-
 theorem set_cent (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) :
     R.set (M.cent B) = {h | ∀ b ∈ R.set B, h * b = b * h} := by
   ext h
   have h2 : (M.cent B)[R.pt h]! =
       (elems B).all (fun b => M.m (R.pt h) b == M.m b (R.pt h)) := by
     unfold RegModel.cent
-    exact getElem!_range_map_of_lt _ (R.pt_lt h)
+    exact getElem!_map_range _ (R.pt_lt h)
   show (M.cent B)[R.pt h]! = true ↔ _
   rw [h2, List.all_eq_true]
   simp only [beq_iff_eq]
@@ -123,7 +116,7 @@ theorem set_bInter (R : Rep M H) {A B : Array Bool} (hA : A.size = M.N) :
   have hlt : R.pt h < A.size := hA ▸ R.pt_lt h
   have h2 : (bInter A B)[R.pt h]! = (A[R.pt h]! && B[R.pt h]!) := by
     unfold bInter
-    exact getElem!_range_map_of_lt (fun i => A[i]! && B[i]!) hlt
+    exact getElem!_map_range (fun i => A[i]! && B[i]!) hlt
   show (bInter A B)[R.pt h]! = true ↔ _
   rw [h2, Bool.and_eq_true]
   rfl
@@ -137,7 +130,7 @@ theorem set_bUnion (R : Rep M H) {A B : Array Bool} (hA : A.size = M.N) :
   have hlt : R.pt h < A.size := hA ▸ R.pt_lt h
   have h2 : (bUnion A B)[R.pt h]! = (A[R.pt h]! || B[R.pt h]!) := by
     unfold bUnion
-    exact getElem!_range_map_of_lt (fun i => A[i]! || B[i]!) hlt
+    exact getElem!_map_range (fun i => A[i]! || B[i]!) hlt
   show (bUnion A B)[R.pt h]! = true ↔ _
   rw [h2, Bool.or_eq_true]
   rfl
@@ -227,3 +220,23 @@ theorem isElemAb_iff (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) :
 end Rep
 
 end CFSG.OddStandard.ChengHeld.Model
+
+end
+
+namespace CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+open CFSG.OddStandard.ChengHeldData
+open CFSG.OddStandard.ChengHeldData.RegModel
+variable {H : Type} [Group H] {M : RegModel}
+
+public theorem invols_length_eq (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) :
+    (M.invols B).length = {h : H | h ∈ R.set B ∧ h ≠ 1 ∧ h * h = 1}.ncard := by
+  refine R.length_eq_ncard (Rep.invols_nodup B) (R.invols_lt hB) (fun h => ?_)
+  rw [R.mem_invols hB]
+  constructor
+  · rintro ⟨h', hpt, hh⟩
+    rw [R.pt_inj hpt] at hh
+    exact hh
+  · intro hh
+    exact ⟨h, rfl, hh⟩
+
+end CFSG.OddStandard.ChengHeld.Model.Struct2Aux

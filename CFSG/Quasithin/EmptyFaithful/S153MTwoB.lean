@@ -7,6 +7,10 @@ import CFSG.LieType.Ree.SuzukiOrder
 import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.EmptyFaithful.S153LKsDef
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.Module_3
 
 public section
 
@@ -20,81 +24,11 @@ section Quad
 
 variable {V : Type} [CommGroup V]
 
-private theorem twoB56_commV_apply_mem {A B : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {b : MulAut V} (hb : b ∈ B) {u : V}
-    (hu : u ∈ commV A) : b u ∈ commV A := by
-  induction hu using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨x, hx, v, rfl⟩ := hw
-    have h1 : x (b v) = b (x v) := by
-      have := congrArg (fun f : MulAut V => f v) (hcomm x hx b hb)
-      simpa using this
-    rw [map_mul, map_inv, ← h1]
-    exact Subgroup.subset_closure ⟨x, hx, b v, rfl⟩
-  | one => rw [map_one]; exact one_mem _
-  | mul a c _ _ ha hc => rw [map_mul]; exact mul_mem ha hc
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
-
-private theorem twoB56_commV_le_fixV {L₁ L₂ : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hperf : Group.IsPerfect ↥L₂)
-    {C W₁ W₂ : Subgroup V} (hC : C ≤ fixV L₂) (hW₁ : commV L₁ ≤ W₁) (hW₂ : commV L₂ ≤ W₂)
-    (hCW : W₁ ⊓ W₂ ≤ C) : commV L₁ ≤ fixV L₂ := by
-  intro u hu
-  have hmem : ∀ b ∈ L₂, (b : MulAut V) u * u⁻¹ ∈ C := by
-    intro b hb
-    refine hCW ⟨hW₁ ?_, hW₂ (Subgroup.subset_closure ⟨b, hb, u, rfl⟩)⟩
-    exact mul_mem (twoB56_commV_apply_mem hcomm hb hu) (inv_mem hu)
-  let f : ↥L₂ →* V :=
-    { toFun := fun b => (b : MulAut V) u * u⁻¹
-      map_one' := by simp
-      map_mul' := fun b b' => by
-        have hc : (b' : MulAut V) u * u⁻¹ ∈ fixV L₂ := hC (hmem b' b'.2)
-        have h1 : (b : MulAut V) ((b' : MulAut V) u * u⁻¹) = (b' : MulAut V) u * u⁻¹ := hc b b.2
-        rw [map_mul, map_inv] at h1
-        have h2 : (b : MulAut V) ((b' : MulAut V) u) =
-            (b' : MulAut V) u * u⁻¹ * (b : MulAut V) u := mul_inv_eq_iff_eq_mul.1 h1
-        show ((b : MulAut V) * (b' : MulAut V)) u * u⁻¹ = _
-        rw [MulAut.mul_apply, h2]
-        ac_rfl }
-  have hker : ∀ b : ↥L₂, f b = 1 := by
-    intro b
-    have : b ∈ commutator ↥L₂ := by rw [hperf.commutator_eq_top]; trivial
-    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f this)
-  intro b hb
-  have := hker ⟨b, hb⟩
-  exact mul_inv_eq_one.1 this
-
 end Quad
 
 section Conj
 
 variable {V : Type} [CommGroup V]
-
-private theorem twoB56_conj_apply (τ a : MulAut V) (v : V) :
-    ((MulAut.conj τ).toMonoidHom a) v = τ (a (τ⁻¹ v)) := by
-  simp [MulAut.conj_apply]
-
-private theorem twoB56_commV_map {L₁ L₂ : Subgroup (MulAut V)} {τ : MulAut V}
-    (hτ : L₂ = L₁.map (MulAut.conj τ).toMonoidHom) :
-    (commV L₁).map τ.toMonoidHom = commV L₂ := by
-  subst hτ
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro w ⟨a, ha, v, rfl⟩
-    show τ (a v * v⁻¹) ∈ commV _
-    have : τ (a v * v⁻¹) = ((MulAut.conj τ).toMonoidHom a) (τ v) * (τ v)⁻¹ := by
-      rw [twoB56_conj_apply, map_mul, map_inv]
-      simp
-    rw [this]
-    exact Subgroup.subset_closure ⟨_, Subgroup.mem_map_of_mem _ ha, τ v, rfl⟩
-  · refine (Subgroup.closure_le _).2 ?_
-    rintro w ⟨x, hx, v, rfl⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
-    refine ⟨a (τ⁻¹ v) * (τ⁻¹ v)⁻¹, Subgroup.subset_closure ⟨a, ha, τ⁻¹ v, rfl⟩, ?_⟩
-    show τ (a (τ⁻¹ v) * (τ⁻¹ v)⁻¹) = _
-    rw [twoB56_conj_apply, map_mul, map_inv]
-    simp
 
 end Conj
 
@@ -106,7 +40,7 @@ private theorem twoB56_card_psl2 {Y : Type} [Group Y] {Ks : Subgroup Y}
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
   rw [hc]
   have hg : Nat.gcd (1 + 1) (2 ^ n - 1) = 1 :=
-    Nat.coprime_two_left.mpr (S153L.ks_odd_two_pow_sub_one hn)
+    Nat.coprime_two_left.mpr (Timmesfeld.Orders.odd_two_pow_sub_one hn)
   unfold CFSG.Open.ordA
   rw [show (2 : ℕ) - 1 = 1 from rfl, show Finset.Icc 2 (1 + 1) = {2} by decide,
     Finset.prod_singleton, hg, Nat.div_one, show 1 * (1 + 1) / 2 = 1 from rfl, pow_one, pow_mul']
@@ -118,14 +52,6 @@ private theorem twoB56_card_sz {Y : Type} [Group Y] {Ks : Subgroup Y}
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [← hf]; exact hK
   rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK', ← hf]
   ring
-
-private theorem twoB56_card_statedSL_two {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-private theorem twoB56_card_statedSL_three {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) = Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
 
 private theorem twoB56_card_center_sl3 {K : Type} [Field K] [Finite K] :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K)) = Nat.gcd (Nat.card K - 1) 3 := by
@@ -145,45 +71,21 @@ private theorem twoB56_card_center_dvd {Λ F : Type} [Group Λ] [Field F] [Finit
   rw [h1, h2, twoB56_card_center_sl3]
   exact Nat.gcd_dvd_right _ _
 
-private theorem twoB56_card_statedSL_three_two {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 3 K) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two h
-
 end Orders
 
 section Arith
-
-private theorem twoB56_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
-    (h : 2 ^ a * u = 2 ^ b * w) : a = b := by
-  have hu' : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hu
-  have hw' : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hw
-  have h1 : padicValNat 2 (2 ^ a * u) = a := by
-    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hu.pos.ne',
-      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hu', add_zero]
-  have h2 : padicValNat 2 (2 ^ b * w) = b := by
-    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hw.pos.ne',
-      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hw', add_zero]
-  rw [← h1, ← h2, h]
-
-private theorem twoB56_odd_mul_c {c u : ℕ} (hc : c = 1 ∨ c = 3) (hu : Odd u) : Odd (c * u) := by
-  rcases hc with rfl | rfl
-  · simpa using hu
-  · exact Odd.mul (by decide) hu
-
-private theorem twoB56_odd_two_pow_add_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k + 1) :=
-  ((Nat.even_pow' hk.ne').mpr even_two).add_one
 
 private theorem twoB56_arith_psl2 {m n c : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hc : c = 1 ∨ c = 3)
     (h : 2 ^ n * (2 ^ (2 * n) - 1) * c =
       2 ^ (3 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1))) : False := by
   have hu : Odd ((2 ^ (2 * n) - 1) * c) := by
     rw [mul_comm]
-    exact twoB56_odd_mul_c hc (S153L.ks_odd_two_pow_sub_one (by omega))
+    exact odd_mul_c hc (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
   have hw : Odd ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1)) :=
-    (S153L.ks_odd_two_pow_sub_one (by omega)).mul (S153L.ks_odd_two_pow_sub_one (by omega))
+    (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
   have h' : 2 ^ n * ((2 ^ (2 * n) - 1) * c) =
       2 ^ (3 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1)) := by rw [← h]; ring
-  have hn3 : n = 3 * m := twoB56_two_pow_mul_odd_inj hu hw h'
+  have hn3 : n = 3 * m := eq_of_pow_mul_odd hu hw h'
   subst hn3
   have hpos : 0 < 2 ^ (3 * m) := by positivity
   have h2 : (2 ^ (2 * (3 * m)) - 1) * c = (2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1) := by
@@ -217,13 +119,13 @@ private theorem twoB56_arith_sz {m n c : ℕ} (hm : 1 ≤ m) (hn : 3 ≤ n) (hc 
     (h : 2 ^ (2 * n) * (2 ^ (2 * n) + 1) * (2 ^ n - 1) * c =
       2 ^ (3 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1))) : False := by
   have hu : Odd (c * ((2 ^ (2 * n) + 1) * (2 ^ n - 1))) :=
-    twoB56_odd_mul_c hc ((twoB56_odd_two_pow_add_one (by omega)).mul
-      (S153L.ks_odd_two_pow_sub_one (by omega)))
+    odd_mul_c hc ((ggoOddTwoPowAddOne (by omega)).mul
+      (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)))
   have hw : Odd ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1)) :=
-    (S153L.ks_odd_two_pow_sub_one (by omega)).mul (S153L.ks_odd_two_pow_sub_one (by omega))
+    (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
   have h' : 2 ^ (2 * n) * (c * ((2 ^ (2 * n) + 1) * (2 ^ n - 1))) =
       2 ^ (3 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1)) := by rw [← h]; ring
-  have h23 : 2 * n = 3 * m := twoB56_two_pow_mul_odd_inj hu hw h'
+  have h23 : 2 * n = 3 * m := eq_of_pow_mul_odd hu hw h'
   obtain ⟨k, hk1, hk2⟩ : ∃ k, n = 3 * k ∧ m = 2 * k := ⟨n / 3, by omega, by omega⟩
   subst hk1 hk2
   have hk : 1 ≤ k := by omega
@@ -288,32 +190,6 @@ end Arith
 
 section Excl
 
-private theorem twoB56_injective_of_faithful {V : Type} [CommGroup V] {D : FFModel}
-    (hD : D.Faithful) {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥H}
-    (h : D.RealizesVia H U Z π) : Function.Injective π := by
-  rw [injective_iff_map_eq_one]
-  intro γ hγ
-  obtain ⟨-, -, -, hHU, -, hsec, -, β, hβs, hβk, hβe⟩ := h
-  apply hD
-  intro m hm
-  obtain ⟨u, hu⟩ := hβs (QuotientGroup.mk ⟨m, hm⟩)
-  have hact : D.act γ m ∈ D.sec := hsec γ m hm
-  have hu' : ((π γ : ↥H) : MulAut V) (u : V) ∈ U := hHU (π γ) u u.2
-  have h1 := hβe γ u ⟨m, hm⟩ hu' hact hu
-  have h2' : ((π γ : ↥H) : MulAut V) (u : V) = (u : V) := by rw [hγ]; rfl
-  have h2 : (⟨((π γ : ↥H) : MulAut V) (u : V), hu'⟩ : ↥U) = u := Subtype.ext h2'
-  rw [h2, hu] at h1
-  have h3 := QuotientGroup.eq.mp h1
-  have h4 : m⁻¹ * D.act γ m ∈ D.ker := h3
-  rw [mul_comm]
-  exact h4
-
-private theorem twoB56_bijective {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {ι : Type}
-    [Fintype ι] [DecidableEq ι] {F : Type} [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)}
-    {U Z : Subgroup V} {π : ↥Γ →* ↥L} (h : (FFModel.nat Γ).RealizesVia L U Z π) :
-    Function.Bijective π :=
-  ⟨twoB56_injective_of_faithful (FFModel.nat_faithful Γ) h, h.1⟩
-
 private theorem twoB56_ksCoverTwo_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
     (h : KsCoverTwo L) : KsCoverTwo L' := by
   obtain ⟨Y, _, Ks, n, σ, h3, hodd, hKs, hs, hz⟩ := h
@@ -355,7 +231,7 @@ private theorem twoB56_sl3_false {L : Type} [Group L] [Finite L]
     (Subgroup.card_dvd_of_le hz).trans (twoB56_card_center_dvd e.symm)
   have hc : Nat.card ↥σ.ker = 1 ∨ Nat.card ↥σ.ker = 3 := (Nat.dvd_prime Nat.prime_three).1 hZ
   have hLc : Nat.card L = (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) := by
-    rw [← Nat.card_congr e.toEquiv, twoB56_card_statedSL_three, hm]
+    rw [← Nat.card_congr e.toEquiv, card_statedSL_three1527d, hm]
   have e3 : (2 : ℕ) ^ (3 * m) = (2 ^ m) ^ 3 := pow_mul' 2 3 m
   have e2 : (2 : ℕ) ^ (2 * m) = (2 ^ m) ^ 2 := pow_mul' 2 2 m
   rcases hshape with h | h
@@ -372,7 +248,7 @@ private theorem twoB56_false_of_sl3 (hK : KsCoverTwo ↥L) {F : Type}
     [Field F] [Finite F] {m : ℕ} (hm : Nat.card F = 2 ^ m) {U Z : Subgroup V}
     (h : (FFModel.nat (StatedSL 3 F)).Realizes L U Z) : False := by
   obtain ⟨π, hπ⟩ := h
-  exact twoB56_sl3_false hK hm (MulEquiv.ofBijective π (twoB56_bijective hπ))
+  exact twoB56_sl3_false hK hm (MulEquiv.ofBijective π (S146zU.UC1.bijective_of_nat hπ))
 
 private theorem twoB56_two_le (hK : KsCoverTwo ↥L) {F : Type}
     [Field F] [Finite F] {m : ℕ} (hm : Nat.card F = 2 ^ m) {U Z : Subgroup V}
@@ -386,9 +262,9 @@ private theorem twoB56_two_le (hK : KsCoverTwo ↥L) {F : Type}
     omega
   · have hF : Nat.card F = 2 := by simpa using hm
     have hc : Nat.card ↥L = 6 := by
-      rw [← Nat.card_congr (Equiv.ofBijective π (twoB56_bijective hπ))]
+      rw [← Nat.card_congr (Equiv.ofBijective π (S146zU.UC1.bijective_of_nat hπ))]
       show Nat.card ↥(StatedSL 2 F) = 6
-      rw [twoB56_card_statedSL_two, hF]
+      rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF]
       norm_num
     have := twoB56_card_ge hK
     omega
@@ -408,7 +284,7 @@ private theorem twoB56_sl3two_false (hK : KsCoverTwo ↥L)
   obtain ⟨e⟩ := e
   have h1 : Nat.card ↥L = 168 := by
     rw [Nat.card_congr e.toEquiv]
-    exact twoB56_card_statedSL_three_two (Nat.card_zmod 2)
+    exact H13.A6.A6B51.card_statedSL_three_of_two (Nat.card_zmod 2)
   have := twoB56_card_ge hK
   omega
 
@@ -454,7 +330,7 @@ theorem twoNat_of_twoB56 {V : Type} [CommGroup V] [Finite V]
   have hq₂ : commV L₁ ≤ fixV L₂ := twoB56_commV_le_fixV hcomm hperf₂ hfix₂ hc₁ hc₂ hinf.le
   have hq₁' : commV L₂ ≤ fixV L₁ :=
     twoB56_commV_le_fixV hcomm' hperf₁ hfix₁ hc₂ hc₁ (by rw [inf_comm]; exact hinf.le)
-  have hmap := twoB56_commV_map hτ
+  have hmap := S146zU.UC1.commV_map hτ
   unfold TwoNat
   refine ⟨hn₁, hn₂, ?_, ?_, ?_, hq₂, hq₁'⟩
   · rw [← hW₁, ← hW₂, hsup]

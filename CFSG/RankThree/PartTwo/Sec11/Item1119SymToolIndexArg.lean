@@ -34,6 +34,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -43,10 +45,6 @@ theorem aux_IndexArg_subtype_pow_eq_one {G : Type*} [Group G] (H : Subgroup G) (
     (h : (x : G) ^ n = 1) : x ^ n = 1 := by
   apply Subtype.ext
   simpa using h
-
-theorem aux_IndexArg_mk'_eq_one_iff {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (x : G) :
-    QuotientGroup.mk' N x = 1 ↔ x ∈ N :=
-  QuotientGroup.eq_one_iff x
 
 theorem le_of_normalizes_of_coprime {G : Type*} [Group G] [Finite G]
     (Y Θ B : Subgroup G) (hYΘ : Y ≤ Subgroup.normalizer (Θ : Set G))
@@ -64,7 +62,7 @@ theorem le_of_normalizes_of_coprime {G : Type*} [Group G] [Finite G]
     exact mul_mem (inv_mem hyN) hbN
   let qmap := QuotientGroup.mk' (Y.subgroupOf (Subgroup.normalizer (Y : Set G)))
   have hπy : qmap ⟨y, hyN⟩ = 1 :=
-    (aux_IndexArg_mk'_eq_one_iff (Y.subgroupOf (Subgroup.normalizer (Y : Set G)))
+    (LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff (Y.subgroupOf (Subgroup.normalizer (Y : Set G)))
       (⟨y, hyN⟩ : Subgroup.normalizer (Y : Set G))).2 (Subgroup.mem_subgroupOf.2 hy)
   have hbt : qmap ⟨b, hbN⟩ = qmap ⟨t, htN⟩ := by
     have hsplit : (⟨b, hbN⟩ : Subgroup.normalizer (Y : Set G)) = ⟨y, hyN⟩ * ⟨t, htN⟩ :=
@@ -92,7 +90,7 @@ theorem le_of_normalizes_of_coprime {G : Type*} [Group G] [Finite G]
     exact Nat.dvd_one.1 h
   have hb1 : qmap ⟨b, hbN⟩ = 1 := orderOf_eq_one_iff.1 hd
   exact Subgroup.mem_subgroupOf.1
-    ((aux_IndexArg_mk'_eq_one_iff (Y.subgroupOf (Subgroup.normalizer (Y : Set G)))
+    ((LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff (Y.subgroupOf (Subgroup.normalizer (Y : Set G)))
       (⟨b, hbN⟩ : Subgroup.normalizer (Y : Set G))).1 hb1)
 
 end CFSG.RankThree.PartTwo.Sec11.Item1119Sym

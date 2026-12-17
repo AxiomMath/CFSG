@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Compat
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.FixedPointProduct
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -103,7 +104,7 @@ public theorem lemma75_actor_commutator_eq
         (IsMulCommutative.is_comm.comm xZ zZ)
     have hxzOne : ⁅x, (zA : X)⁆ = 1 :=
       commutatorElement_eq_one_iff_mul_comm.mpr hxzComm.eq
-    rw [← hdecompX, commutator_mul_right, hxzOne]
+    rw [← hdecompX, commutatorElement_mul_right_eq_mul_conj, hxzOne]
     simpa using hxwW
   apply le_antisymm
   · simpa [A, Z] using hupper
@@ -162,7 +163,7 @@ public theorem lemma75_actor_card_coprime
     simpa using hmap
   have hcardZA : Nat.card ZA = 2 := by
     change Nat.card (Z.subgroupOf A) = 2
-    rw [natCard_subgroupOf_eq Z A (by simp [A])]
+    rw [rankThree_card_subgroupOf_eq Z A (by simp [A])]
     simp [Z, Nat.card_zpowers, (orderOf_eq_prime_iff).2
       ⟨hz.sq_eq_one, hz.ne_one⟩]
   have hQcop : Nat.Coprime (Nat.card (A ⧸ WA)) (Nat.card T) := by
@@ -170,7 +171,7 @@ public theorem lemma75_actor_card_coprime
     simpa [hcardZA] using hTodd.coprime_two_left
   have hWAcop : Nat.Coprime (Nat.card WA) (Nat.card T) := by
     change Nat.Coprime (Nat.card (W.subgroupOf A)) (Nat.card T)
-    rw [natCard_subgroupOf_eq W A (by simp [A])]
+    rw [rankThree_card_subgroupOf_eq W A (by simp [A])]
     exact hWT
   have hprod : Nat.Coprime (Nat.card (A ⧸ WA) * Nat.card WA) (Nat.card T) :=
     Nat.Coprime.mul_left hQcop hWAcop
@@ -293,34 +294,6 @@ private theorem lemma75_le_actorOrbit
   refine Subgroup.mem_iSup_of_mem (1 : H) ?_
   simpa using Subgroup.mem_map_of_mem
     (MulDistribMulAction.toMulAut H V (1 : H)).toMonoidHom hx
-
-private theorem lemma75_involutiveMulAut_eq_inv_of_fixed_eq_one
-    {V : Type u} [Group V] [Finite V]
-    (tau : MulAut V) (htau : ∀ x : V, tau (tau x) = x)
-    (hfix : ∀ x : V, tau x = x → x = 1) :
-    ∀ x : V, tau x = x⁻¹ := by
-  let f : V → V := fun y => (tau y)⁻¹ * y
-  have hf_injective : Function.Injective f := by
-    intro a b hab
-    change (tau a)⁻¹ * a = (tau b)⁻¹ * b at hab
-    have hfixed : tau (b * a⁻¹) = b * a⁻¹ := by
-      rw [map_mul, map_inv]
-      calc
-        tau b * (tau a)⁻¹ =
-            tau b * ((tau a)⁻¹ * a) * a⁻¹ := by group
-        _ = tau b * ((tau b)⁻¹ * b) * a⁻¹ := by rw [hab]
-        _ = b * a⁻¹ := by group
-    have hba : b * a⁻¹ = 1 := hfix _ hfixed
-    have hba' := congrArg (fun z : V => z * a) hba
-    have : b = a := by simpa [mul_assoc] using hba'
-    exact this.symm
-  have hf_surjective : Function.Surjective f :=
-    Finite.injective_iff_surjective.mp hf_injective
-  intro x
-  obtain ⟨y, rfl⟩ := hf_surjective x
-  change tau ((tau y)⁻¹ * y) = ((tau y)⁻¹ * y)⁻¹
-  rw [map_mul, map_inv, htau]
-  simp
 
 private noncomputable def lemma75JOrbit
     {H V : Type u} [Group H] [Group V] [MulDistribMulAction H V]
@@ -636,7 +609,7 @@ private theorem lemma75_generation_of_solvable_coprime
           simpa using natCard_lt_of_subgroup_lt hN_lt_top
         simpa [hn] using hlt
       have hQlt : Nat.card (V' ⧸ N) < n := by
-        have hlt := natCard_quotient_lt_natCard_of_ne_bot N hNne_bot
+        have hlt := normal_quotient_card_strict N hNne_bot
         simpa [hn] using hlt
       have hsolvN : Group.IsSolvable N := by
         let : Group.IsSolvable V' := hsolv'

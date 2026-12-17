@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockPair
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.DualPoly
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.UnitTrinomial
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -119,14 +124,9 @@ private theorem ggK1As_qs_false_dim {m : List ℕ} {o : GGKacOrbit}
       dsimp only at h
       exact absurd (congrArg LargeEvenLabel.tag h) (fun htag => by cases htag)
 
-private theorem ggK1As_units_subsingleton {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Subsingleton Kˣ := by
-  have h : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.mp h).1
-
 private theorem ggK1As_matrix_det_eq_one {N : ℕ} {K : Type} [Field K] (hK : Nat.card K = 2)
     (A : GL (Fin N) K) : (A : Matrix (Fin N) (Fin N) K).det = 1 := by
-  have := ggK1As_units_subsingleton hK
+  have := subsingleton_units_of_natCard_eq_two hK
   have h1 : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
   have h2 := congrArg Units.val h1
   rwa [Matrix.GeneralLinearGroup.val_det_apply] at h2
@@ -141,7 +141,7 @@ private theorem ggK1As_SL_eq_top {N : ℕ} {K : Type} [Field K] (hK : Nat.card K
 private theorem ggK1As_scalars_subgroupOf_bot {N : ℕ} {K : Type} [Field K]
     (hK : Nat.card K = 2) :
     (LargeEvenScalars (Fin N) K).subgroupOf (LargeEvenSLGroup (Fin N) K) = ⊥ := by
-  have := ggK1As_units_subsingleton hK
+  have := subsingleton_units_of_natCard_eq_two hK
   rw [eq_bot_iff]
   intro g hg
   rw [Subgroup.mem_subgroupOf] at hg
@@ -189,7 +189,7 @@ private theorem ggK1As_e_projMk {N : ℕ} {K : Type} [Field K] (hK : Nat.card K 
 
 private theorem ggK1As_centre_bot {N : ℕ} {K : Type} [Field K] (hK : Nat.card K = 2) :
     Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin N) K)) = ⊥ := by
-  have := ggK1As_units_subsingleton hK
+  have := subsingleton_units_of_natCard_eq_two hK
   have hcent : Subgroup.center (GL (Fin N) K) = ⊥ := by
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
     rintro _ ⟨c, rfl⟩
@@ -206,28 +206,6 @@ private theorem ggK1As_centre_bot {N : ℕ} {K : Type} [Field K] (hK : Nat.card 
   have h1 : ggK1As_eM hK z = 1 := Subgroup.mem_bot.mp hzmap
   apply (ggK1As_eM hK).injective
   rw [h1, map_one]
-
-private theorem ggK1As_conj_injective {R : Type} [Group R]
-    (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  intro s t hst
-  have h1 : MulAut.conj (t⁻¹ * s) = 1 := by
-    rw [map_mul, map_inv, hst, inv_mul_cancel]
-  have h2 : t⁻¹ * s ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h3 : (t⁻¹ * s) * g * (t⁻¹ * s)⁻¹ = g := by
-      have h := congrFun (congrArg (fun e : MulAut R => (e : R → R)) h1) g
-      rw [MulAut.conj_apply] at h
-      simpa using h
-    have hzg : (t⁻¹ * s) * g = g * (t⁻¹ * s) := by
-      calc (t⁻¹ * s) * g = ((t⁻¹ * s) * g * (t⁻¹ * s)⁻¹) * (t⁻¹ * s) := by group
-        _ = g * (t⁻¹ * s) := by rw [h3]
-    exact hzg.symm
-  rw [hZ] at h2
-  have h3 : t⁻¹ * s = 1 := Subgroup.mem_bot.mp h2
-  calc s = t * (t⁻¹ * s) := by group
-    _ = t := by rw [h3, mul_one]
 
 private theorem ggK1As_conjImage_inner {N : ℕ} {K : Type} [Field K] (hK : Nat.card K = 2) :
     ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K))
@@ -297,17 +275,9 @@ private theorem ggK1As_mem_primaryFactors_X_sub_one {K : Type} [Field K] {V : Ty
   exact CFSG.StandardType.SUTB.mem_primaryFactors_of_ker hirr hmon hw.2
     (mem_primaryComponent.mp hw.1)
 
-private theorem ggK1As_char_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    (2 : K) = 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 1) (by
-    rw [Fintype.card_eq_nat_card, hK]; norm_num)
-  exact CharP.cast_eq_zero K 2
-
 private theorem ggK1As_squarefree_X_pow_three_sub_one {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) : Squarefree (((Polynomial.X : K[X]) ^ 3 - 1)) := by
-  have h2 : (2 : K) = 0 := ggK1As_char_two hK
+  have h2 : (2 : K) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   have hder : (((Polynomial.X : K[X]) ^ 3 - 1)).derivative = (Polynomial.X : K[X]) ^ 2 := by
     simp only [derivative_sub, derivative_pow, derivative_one, derivative_X, mul_one]
     ring_nf
@@ -351,7 +321,7 @@ private theorem ggK1As_glEquivPerm {E : Type} [Field E] [Finite E] [CharP E 2]
   have hsub : Subsingleton Eˣ := by
     have h : Nat.card Eˣ = 1 := by rw [Nat.card_units, hE]
     exact (Nat.card_eq_one_iff_unique.mp h).1
-  obtain ⟨eP⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm (F := E) hE
+  obtain ⟨eP⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := E) hE
   let f : Matrix.SpecialLinearGroup (Fin 2) E →* GL (Fin 2) E := Matrix.SpecialLinearGroup.toGL
   have hinj : Function.Injective f := by
     intro a b h
@@ -750,18 +720,6 @@ private theorem ggK1As_component_trivial_on_V0 {K : Type} [Field K] [Finite K] {
     (congrArg (fun f : Module.End K V0 => f ⟨v, hv⟩) h1)
   simpa [res, LinearMap.restrict_apply] using h2
 
-private theorem ggK1As_commute_units_coe {M : Type*} [Monoid M] {u v : Mˣ}
-    (h : Commute u v) : Commute (u : M) (v : M) := by
-  have h' : u * v = v * u := h
-  show (u : M) * (v : M) = (v : M) * (u : M)
-  exact congrArg (fun x : Mˣ => (x : M)) h'
-
-private theorem ggK1As_commute_units_of_coe {M : Type*} [Monoid M] {u v : Mˣ}
-    (h : Commute (u : M) (v : M)) : Commute u v := by
-  have h' : (u : M) * (v : M) = (v : M) * (u : M) := h
-  show u * v = v * u
-  exact Units.ext h'
-
 private theorem ggK1As_commute_map {M N : Type*} [Monoid M] [Monoid N] (e : M ≃* N)
     {a b : M} (h : Commute a b) : Commute (e a) (e b) := by
   have h' : a * b = b * a := h
@@ -821,7 +779,7 @@ theorem ggK1A_sigma_two_lin {N : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.
       map_one]
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin N) K)) = ⊥ :=
     ggK1As_centre_bot hK2
-  have hconj_inj := ggK1As_conj_injective hZ
+  have hconj_inj := conj_inj_of_center_bot hZ
   have hT_on : ∀ v ∈ primaryComponent (T : Module.End K (Fin N → K))
       ((Polynomial.X : K[X]) - 1), (T : Module.End K (Fin N → K)) v = v := by
     intro v hv
@@ -861,7 +819,7 @@ theorem ggK1A_sigma_two_lin {N : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.
         rw [← map_mul, ← map_mul, hsx]
       have hu : Commute ((ggK1As_e hK2) s) ((ggK1As_e hK2) xR) := h2
       have huT : Commute ((ggK1As_e hK2) s) T := by simpa [he_xR] using hu
-      have := ggK1As_commute_units_coe huT
+      have := Commute.units_val huT
       simpa [w] using this
     have hcomm_gl := htcomm w hwT hw3
     have hcommR : tR * s = s * tR := by
@@ -903,7 +861,7 @@ theorem ggK1A_sigma_two_lin {N : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.
     have huT : Commute ((ggK1As_e hK2) j) T :=
       Subgroup.mem_centralizer_singleton_iff.mp (hJ'le hj')
     have hj'T : Commute ((ggK1As_e hK2 j) : Module.End K (Fin N → K))
-        (T : Module.End K (Fin N → K)) := ggK1As_commute_units_coe huT
+        (T : Module.End K (Fin N → K)) := Commute.units_val huT
     have hEqEnd : (t : Module.End K (Fin N → K)) * ((ggK1As_e hK2) j) =
         ((ggK1As_e hK2) j) * (t : Module.End K (Fin N → K)) := by
       apply ext_primaryComponent hsqT
@@ -923,7 +881,7 @@ theorem ggK1A_sigma_two_lin {N : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.
       · rw [ht_off b hb hb0 v hv]
         exact (ht_off b hb hb0 ((ggK1As_e hK2 j : Module.End K (Fin N → K)) v)
           (apply_mem_primaryComponent hj'T hv))
-    have hu : Commute t ((ggK1As_e hK2) j) := ggK1As_commute_units_of_coe hEqEnd
+    have hu : Commute t ((ggK1As_e hK2) j) := Commute.units_of_val hEqEnd
     have hcommR := ggK1As_commute_map (ggK1As_e hK2).symm hu
     have htRs : (ggK1As_e hK2).symm t = tR := by
       rw [← he_tR, MulEquiv.symm_apply_apply]
@@ -1092,10 +1050,6 @@ private lemma ggK1As_ker_aeval_X_sub_C {K V : Type} [Field K] [AddCommGroup V] [
   simp only [Module.End.eigenspace, Module.End.genEigenspace_one, map_sub, Polynomial.aeval_X,
     Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one]
 
-private lemma ggK1As_coprime_sub_C {K : Type} [Field K] {a b : K} (h : a ≠ b) :
-    IsCoprime (Polynomial.X - Polynomial.C a : K[X]) (Polynomial.X - Polynomial.C b) :=
-  Polynomial.isCoprime_X_sub_C_of_isUnit_sub (IsUnit.mk0 _ (sub_ne_zero.mpr h))
-
 private lemma ggK1As_eigenspace_sup_eq_top {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     (f : Module.End K V) (hf : f ^ 3 = 1) {ζ : K} (hζ : IsPrimitiveRoot ζ 3) :
     f.eigenspace 1 ⊔ f.eigenspace ζ ⊔ f.eigenspace (ζ ^ 2) = ⊤ := by
@@ -1113,11 +1067,11 @@ private lemma ggK1As_eigenspace_sup_eq_top {K V : Type} [Field K] [AddCommGroup 
     have h2 : ζ ^ 2 = ζ ^ 1 := by rw [pow_one]; exact h.symm
     exact absurd (hζ.pow_inj (by norm_num) (by norm_num) h2) (by norm_num)
   have hc1 : IsCoprime (Polynomial.X - Polynomial.C 1) (Polynomial.X - Polynomial.C ζ) :=
-    ggK1As_coprime_sub_C hζ1.symm
+    coprime_sub_C hζ1.symm
   have hc2 : IsCoprime (Polynomial.X - Polynomial.C 1) (Polynomial.X - Polynomial.C (ζ ^ 2)) :=
-    ggK1As_coprime_sub_C (fun h => hζ2 h.symm)
+    coprime_sub_C (fun h => hζ2 h.symm)
   have hc3 : IsCoprime (Polynomial.X - Polynomial.C ζ) (Polynomial.X - Polynomial.C (ζ ^ 2)) :=
-    ggK1As_coprime_sub_C hζne
+    coprime_sub_C hζne
   have hc12 : IsCoprime ((Polynomial.X - Polynomial.C 1) * (Polynomial.X - Polynomial.C ζ))
       (Polynomial.X - Polynomial.C (ζ ^ 2)) := hc2.mul_left hc3
   have hsup1 := Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime f hc1
@@ -1138,20 +1092,6 @@ private lemma ggK1As_iSup_eigenspace_eq_top {K V : Type} [Field K] [AddCommGroup
   refine le_antisymm le_top ?_
   rw [← ggK1As_eigenspace_sup_eq_top f hf hζ]
   exact sup_le (sup_le (le_iSup _ 1) (le_iSup _ ζ)) (le_iSup _ (ζ ^ 2))
-
-private theorem ggK1As_det_eq_one_of_sq_eq_one {E : Type} [Field E] [CharP E 2] {x : E}
-    (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : E) = 0 := CharP.cast_eq_zero E 2
-  have h1 : (x - 1) ^ 2 = 0 := by
-    have e : (x - 1) ^ 2 = x ^ 2 + 1 := by
-      calc (x - 1) ^ 2 = x ^ 2 - 2 * x + 1 := by ring
-        _ = x ^ 2 - 0 * x + 1 := by rw [h2]
-        _ = x ^ 2 + 1 := by ring
-    rw [e, h, show (1 : E) + 1 = 0 by rw [show (1 : E) + 1 = 2 by norm_num, h2]]
-  have hzero : x - 1 = 0 := by
-    rw [pow_two] at h1
-    exact mul_self_eq_zero.mp h1
-  exact sub_eq_zero.mp hzero
 
 private theorem ggK1As_swap_witness
     {E W : Type} [Field E] [AddCommGroup W] [Module E W] [FiniteDimensional E W]
@@ -1206,7 +1146,7 @@ private theorem ggK1As_swap_witness
       have h := congrArg LinearMap.det hinv
       simpa only [map_mul, map_one, pow_two] using h
     have : CharP E 2 := hE.charP
-    exact ggK1As_det_eq_one_of_sq_eq_one hsq
+    exact eq_one_of_sq_eq_one hsq
   have ha₀SU : a₀ ∈ sesqSpecialUnitaryGroup B := by
     rw [mem_sesqSpecialUnitaryGroup]
     exact ⟨ha₀U, by rw [ha₀_coe]; exact hdet⟩
@@ -1224,19 +1164,6 @@ private theorem ggK1As_swap_witness
     · exact sub_eq_zero.mp hh
     · exact absurd hh (b.ne_zero i₁)
   exact hne h0
-
-private theorem ggK1As_exists_primitiveRoot {E : Type} [Field E] (hE : UnitaryFieldData 2 1 E) :
-    ∃ ω : E, IsPrimitiveRoot ω 3 := by
-  have : Finite E := hE.finite
-  have : Fintype E := Fintype.ofFinite E
-  have hcard : Nat.card Eˣ = 3 := by rw [Nat.card_units, hE.card]; norm_num
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Eˣ)
-  have hord : orderOf g = 3 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcard]
-  refine ⟨(g : E), ?_⟩
-  rw [IsPrimitiveRoot.coe_units_iff]
-  rw [← hord]
-  exact IsPrimitiveRoot.orderOf g
 
 private lemma ggK1As_sesq_smul_smul {E W : Type} [Field E] [AddCommMonoid W] [Module E W]
     {σ : E →+* E} {B : W →ₛₗ[σ] W →ₗ[E] E} (c d : E) (v w : W) :
@@ -1540,7 +1467,7 @@ private theorem ggK1As_diag_unit
     rw [← LinearMap.det_toMatrix b tEnd]
     have hmat : LinearMap.toMatrix b b tEnd = Matrix.diagonal θ := by
       ext i j
-      rw [LinearMap.toMatrix_apply, htEnd_b j, map_smul, Finsupp.smul_apply, smul_eq_mul,
+      rw [LinearMap.toMatrix_apply, htEnd_b j, map_smul, smul_apply, smul_eq_mul,
         Module.Basis.repr_self_apply]
       by_cases hij : i = j
       · subst hij; simp
@@ -1642,12 +1569,6 @@ private theorem ggK1As_uni_three_witness
       exact fun h => hω1 h.symm
     exact ggK1As_uni_three_witness_extra hE hBsym P b hborth hbdiag θ hθ0 hθ3 hθprod hθne
 
-private theorem ggK1As_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
 private theorem ggK1As_sesqUnitary_solvable
     {E W : Type} [Field E] [AddCommGroup W] [Module E W] [FiniteDimensional E W]
     (hE : UnitaryFieldData 2 1 E) {B : W →ₛₗ[hE.bar] W →ₗ[E] E}
@@ -1673,7 +1594,7 @@ private theorem ggK1As_sesqUnitary_solvable
       exact_mod_cast hcard.trans e
     refine isSolvable_of_card_primeFactors_le_two ?_
     rw [h18]
-    exact ggK1As_card_primeFactors_two_three 1 2 (by norm_num) (by norm_num)
+    exact card_primeFactors_two_three 1 2 (by norm_num) (by norm_num)
   · rw [hn] at hcard
     have e : (↑(2 ^ 1) : ℤ) ^ (3 * (3 - 1) / 2) *
         ∏ i ∈ Finset.Icc 1 3, ((↑(2 ^ 1) : ℤ) ^ i - (-1) ^ i) = 648 := by
@@ -1682,7 +1603,7 @@ private theorem ggK1As_sesqUnitary_solvable
       exact_mod_cast hcard.trans e
     refine isSolvable_of_card_primeFactors_le_two ?_
     rw [h648]
-    exact ggK1As_card_primeFactors_two_three 3 4 (by norm_num) (by norm_num)
+    exact card_primeFactors_two_three 3 4 (by norm_num) (by norm_num)
 
 private theorem ggK1As_perfect_subgroup_sesqUnitary_trivial
     {E W : Type} [Field E] [AddCommGroup W] [Module E W] [FiniteDimensional E W]
@@ -2356,32 +2277,10 @@ private theorem ggK1As_linear_of_mem_primaryFactors
     · exact key ω h
   · exact key (ω ^ 2) h
 
-private theorem ggK1As_glEnd_mul {N : ℕ} {K : Type} [Field K] (g g' : GL (Fin N) K) :
-    ggK1A_glEnd (g * g') = ggK1A_glEnd g * ggK1A_glEnd g' := by
-  unfold ggK1A_glEnd
-  rw [Units.val_mul, Matrix.toLin'_mul]
-  rfl
-
-private theorem ggK1As_glEnd_one {N : ℕ} {K : Type} [Field K] :
-    ggK1A_glEnd (1 : GL (Fin N) K) = 1 := by
-  unfold ggK1A_glEnd
-  rw [Units.val_one, Matrix.toLin'_one]
-  rfl
-
-private theorem ggK1As_glEnd_pow {N : ℕ} {K : Type} [Field K] (g : GL (Fin N) K) (n : ℕ) :
-    ggK1A_glEnd (g ^ n) = (ggK1A_glEnd g) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, ggK1As_glEnd_one]
-  | succ n ih => rw [pow_succ, ggK1As_glEnd_mul, ih, pow_succ]
-
-private theorem ggK1As_glEnd_pow_eq_one {p N : ℕ} {K : Type} [Field K]
-    {g : GL (Fin N) K} (hg : g ^ p = 1) : (ggK1A_glEnd g) ^ p = 1 := by
-  rw [← ggK1As_glEnd_pow, hg, ggK1As_glEnd_one]
-
 private theorem ggK1As_glEnd_cube {N : ℕ} {K : Type} [Field K]
     {xhat : ↥(LargeEvenSUGroup (Fin N) K 2)} (hxp : xhat ^ 3 = 1) :
     (ggK1A_glEnd xhat.1) ^ 3 = 1 :=
-  ggK1As_glEnd_pow_eq_one (p := 3) (by simpa using congrArg Subtype.val hxp)
+  cenLA_glEnd_pow_eq_one (p := 3) (by simpa using congrArg Subtype.val hxp)
 
 private theorem ggK1As_getD_three (a b c : ℕ) :
     ([a, b, c].getD 0 0 = a) ∧ ([a, b, c].getD 1 0 = b) ∧ ([a, b, c].getD 2 0 = c) :=
@@ -2797,7 +2696,7 @@ private theorem ggK1As_uni_hom_data {N : ℕ} {K : Type} [Field K] [Finite K]
     have hg_coe : (g : Module.End K (Fin N → K)) = gEnd := rfl
     refine ⟨g, ?_, ?_, ?_⟩
     · refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-      · apply ggK1As_commute_units_of_coe
+      · apply Commute.units_of_val
         change Commute gEnd T
         rw [Commute]
         apply LinearMap.ext

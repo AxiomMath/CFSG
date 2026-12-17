@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -71,18 +74,6 @@ omit [Finite G] in
 theorem i334_inv_eq {U : Subgroup G} (hU : IsPPlane 2 U) {x : G} (hx : x ∈ U) : x⁻¹ = x := by
   rw [inv_eq_iff_mul_eq_one, ← sq, hU.1.2 x hx]
 
-omit [Finite G] in
-theorem i334_mem_zpowers {b z : G} (hb : b ^ 2 = 1) (hz : z ∈ Subgroup.zpowers b) :
-    z = 1 ∨ z = b := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  rcases Int.even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩
-  · left
-    rw [hk, ← two_mul, zpow_mul]
-    simp [hb]
-  · right
-    rw [hk, zpow_add, zpow_mul]
-    simp [hb]
-
 theorem i334_conj_fix {U : Subgroup G} (hU : IsPPlane 2 U) {b g : G} (hb : b ∈ U) (hb1 : b ≠ 1)
     (hgU : ∀ x ∈ U, g * x * g⁻¹ ∈ U) (hgb : g * b * g⁻¹ = b) {u : G} (hu : u ∈ U) :
     g * u * g⁻¹ = u ∨ g * u * g⁻¹ = u * b := by
@@ -122,12 +113,12 @@ theorem i334_centralizer_eq {b : G} (hb1 : b ≠ 1) (hb2 : b ^ 2 = 1) :
     have hg : g * b * g⁻¹ = b := by rw [mul_inv_eq_iff_eq_mul, h]
     constructor
     · rintro hx
-      rcases i334_mem_zpowers hb2 hx with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hb2 hx with rfl | rfl
       · simp
       · rw [hg]
         exact Subgroup.mem_zpowers _
     · intro hx
-      rcases i334_mem_zpowers hb2 hx with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hb2 hx with h1 | h1
       · have : x = 1 := by
           have := congrArg (fun w => g⁻¹ * w * g) h1
           simpa [mul_assoc] using this
@@ -143,20 +134,12 @@ theorem i334_centralizer_eq {b : G} (hb1 : b ≠ 1) (hb2 : b ^ 2 = 1) :
   · intro h
     simp only [Set.mem_singleton_iff, forall_eq]
     have h1 := (h b).1 (Subgroup.mem_zpowers b)
-    rcases i334_mem_zpowers hb2 h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hb2 h1 with h2 | h2
     · exfalso
       apply hb1
       simpa using h2
     · rw [mul_inv_eq_iff_eq_mul] at h2
       exact h2.symm
-
-omit [Finite G] in
-theorem i334_conj_zpowers {b y z : G} (hy : y ∈ Subgroup.centralizer ({b} : Set G))
-    (hz : z ∈ Subgroup.zpowers b) : y * z * y⁻¹ = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  have hc : Commute y b := (Subgroup.mem_centralizer_iff.1 hy b rfl).symm
-  rw [mul_inv_eq_iff_eq_mul]
-  exact (hc.zpow_right n).eq
 
 def i334K (b : G) (Q : Subgroup G) : Subgroup G where
   carrier := {y | y ∈ Subgroup.centralizer ({b} : Set G) ∧
@@ -167,14 +150,14 @@ def i334K (b : G) (Q : Subgroup G) : Subgroup G where
     refine ⟨Subgroup.mul_mem _ hy1 hy2, fun q hq => ?_⟩
     have e : q * (y1 * y2) * q⁻¹ * (y1 * y2)⁻¹ =
         (q * y1 * q⁻¹ * y1⁻¹) * (y1 * (q * y2 * q⁻¹ * y2⁻¹) * y1⁻¹) := by group
-    rw [e, i334_conj_zpowers hy1 (h2 q hq)]
+    rw [e, conj_eq_of_mem_centralizer_of_mem_zpowers hy1 (h2 q hq)]
     exact Subgroup.mul_mem _ (h1 q hq) (h2 q hq)
   inv_mem' := by
     rintro y ⟨hy, h⟩
     refine ⟨Subgroup.inv_mem _ hy, fun q hq => ?_⟩
     have e : q * y⁻¹ * q⁻¹ * (y⁻¹)⁻¹ =
         y⁻¹ * (q * y * q⁻¹ * y⁻¹)⁻¹ * (y⁻¹)⁻¹ := by group
-    rw [e, i334_conj_zpowers (Subgroup.inv_mem _ hy) (Subgroup.inv_mem _ (h q hq))]
+    rw [e, conj_eq_of_mem_centralizer_of_mem_zpowers (Subgroup.inv_mem _ hy) (Subgroup.inv_mem _ (h q hq))]
     exact Subgroup.inv_mem _ (h q hq)
 
 omit [Finite G] in
@@ -188,7 +171,7 @@ theorem i334_isTwoLocal {b : G} (hb1 : b ≠ 1) (hb2 : b ^ 2 = 1) :
     simpa using this
   · refine fun x => ⟨1, ?_⟩
     obtain ⟨x, hx⟩ := x
-    rcases i334_mem_zpowers hb2 hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hb2 hx with rfl | rfl
     · ext
       simp
     · ext
@@ -216,7 +199,7 @@ theorem i334_le_pCore (hchar : IsCharTwoType G) {U : Subgroup G} (hU : IsPPlane 
         simpa using this
       have e : q * (c * y * c⁻¹) * q⁻¹ * (c * y * c⁻¹)⁻¹ =
           c * ((c⁻¹ * q * c) * y * (c⁻¹ * q * c)⁻¹ * y⁻¹) * c⁻¹ := by group
-      rw [e, i334_conj_zpowers hc (h _ hq')]
+      rw [e, conj_eq_of_mem_centralizer_of_mem_zpowers hc (h _ hq')]
       exact h _ hq'
   have hKn : C ≤ Subgroup.normalizer (i334K b Q : Set G) := by
     intro c hc
@@ -232,10 +215,10 @@ theorem i334_le_pCore (hchar : IsCharTwoType G) {U : Subgroup G} (hU : IsPPlane 
       intro q hq
       have hz := h q hq
       have hyz : y * (q * y * q⁻¹ * y⁻¹) = (q * y * q⁻¹ * y⁻¹) * y := by
-        have := i334_conj_zpowers hy hz
+        have := conj_eq_of_mem_centralizer_of_mem_zpowers hy hz
         rwa [mul_inv_eq_iff_eq_mul] at this
       have hzz : (q * y * q⁻¹ * y⁻¹) * (q * y * q⁻¹ * y⁻¹) = 1 := by
-        rcases i334_mem_zpowers hb2 hz with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_of_sq hb2 hz with h1 | h1
         · rw [h1, one_mul]
         · rw [h1, ← sq, hb2]
       have hqy : q * y * q⁻¹ = (q * y * q⁻¹ * y⁻¹) * y := by group
@@ -564,13 +547,6 @@ theorem i334_exists_sylow {C P : Subgroup G} (hPC : P ≤ C) (hP : IsPGroup 2 P)
     have hN : (CFSG.Open.pCore 2 C).Normal := CFSG.LieType.BorelTits.pCore_normal 2
     exact (CFSG.LieType.BorelTits.pCore_isPGroup (G := C) 2).le_sylow_of_normal S
 
-theorem i334_card_le (T : Sylow 2 G) {S : Subgroup G} (hS : IsPGroup 2 S) :
-    Nat.card S ≤ Nat.card (T : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hR⟩ := hS.exists_le_sylow
-  calc Nat.card S ≤ Nat.card (R : Subgroup G) := Subgroup.card_le_of_le hR
-    _ = Nat.card (T : Subgroup G) := by rw [R.card_eq_multiplicity, T.card_eq_multiplicity]
-
 theorem i334_caseB {T U : Subgroup G} (hT2 : IsPGroup 2 T)
     (hmax : ∀ S : Subgroup G, IsPGroup 2 S → Nat.card S ≤ Nat.card T)
     (hU : IsPPlane 2 U) (hUT : U ≤ T) (hTU : ∀ t ∈ T, ∀ x ∈ U, t * x * t⁻¹ ∈ U)
@@ -746,7 +722,7 @@ theorem i334_pCore_le_normalizer {T : Sylow 2 G} {U : Subgroup G}
     have hST : S = (T : Subgroup G) := le_antisymm (T.maximal_isPGroup.right hS2 hTS) hTS
     intro q hq
     exact hTN (hST ▸ hQS hq)
-  · obtain ⟨t0, ht0T, ht0C⟩ := IsConcreteLE.not_le_iff_exists.1 hTC
+  · obtain ⟨t0, ht0T, ht0C⟩ := not_le_iff_exists_mem_notMem.1 hTC
     have ht0b : t0 * b * t0⁻¹ ≠ b := by
       intro h
       apply ht0C
@@ -766,7 +742,7 @@ theorem i334_pCore_le_normalizer {T : Sylow 2 G} {U : Subgroup G}
         exact this
       rw [h2]
       group
-    exact i334_caseB hT2 (fun S hS => i334_card_le T hS) hplane hUT hTU hrk hb hb1 ht0T ht0b
+    exact i334_caseB hT2 (fun S hS => card_le_sylow T hS) hplane hUT hTU hrk hb hb1 ht0T ht0b
 
 theorem i334_le_pCore_centralizer (hchar : IsCharTwoType G) {T : Sylow 2 G} {U : Subgroup G}
     (hU : IsUGroup 2 (T : Subgroup G) U) {b : G} (hb : b ∈ U) (hb1 : b ≠ 1) :

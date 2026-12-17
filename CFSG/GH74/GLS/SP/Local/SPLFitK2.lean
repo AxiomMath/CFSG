@@ -12,20 +12,6 @@ open scoped Pointwise commutatorElement
 
 section FitK2
 
-theorem fitK2_le_pPrimeCoreOf {H : Type*} [Group H] {X W : Subgroup H}
-    (hWX : W ≤ X) (hnorm : ∀ c ∈ X, ∀ w ∈ W, c * w * c⁻¹ ∈ W) (hodd : Odd (Nat.card ↥W)) :
-    W ≤ pPrimeCoreOf 2 X := by
-  have hN : (W.subgroupOf X).Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hnorm g g.2 n hn⟩
-  have hodd' : Odd (Nat.card ↥(W.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWX).toEquiv]
-    exact hodd
-  have hle : W.subgroupOf X ≤ pPrimeCore 2 ↥X :=
-    le_sSup ⟨hN, Nat.coprime_two_left.mpr hodd'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hWX]
-  exact Subgroup.map_mono hle
-
 theorem fitK2_side₂ {G : Type} [Group G] {t : G} (htt : t * t = 1) {K₁ K₂ : Subgroup G}
     (hK₁ : ∀ x ∈ K₁, t * x * t⁻¹ ∈ K₂) (hK₂ : ∀ x ∈ K₂, t * x * t⁻¹ ∈ K₁) {y : G}
     (hy : ∃ k ∈ K₁, ∀ x ∈ K₁, (t * y * t⁻¹) * x * (t * y * t⁻¹)⁻¹ = k * x * k⁻¹) :

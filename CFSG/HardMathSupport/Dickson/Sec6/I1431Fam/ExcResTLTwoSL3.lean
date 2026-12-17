@@ -31,9 +31,9 @@ theorem excTL_two_sl3 {τ : Tag} (hτ : τ ≠ .G2) {K : Type} [Field K] [Finite
   have ns : iform (γ + δ) (γ + δ) = 2 * h := by
     simp only [iform_add_left, iform_add_right, nγ, nδ, hab, hδγ]
     omega
-  have nγ' : iform (-γ) (-γ) = 2 * h := by rw [excTL_iform_neg_neg, nγ]
-  have nδ' : iform (-δ) (-δ) = 2 * h := by rw [excTL_iform_neg_neg, nδ]
-  have ns' : iform (-(γ + δ)) (-(γ + δ)) = 2 * h := by rw [excTL_iform_neg_neg, ns]
+  have nγ' : iform (-γ) (-γ) = 2 * h := by rw [StandardType.LangRat.j4cSix_iform_neg_neg, nγ]
+  have nδ' : iform (-δ) (-δ) = 2 * h := by rw [StandardType.LangRat.j4cSix_iform_neg_neg, nδ]
+  have ns' : iform (-(γ + δ)) (-(γ + δ)) = 2 * h := by rw [StandardType.LangRat.j4cSix_iform_neg_neg, ns]
   have ha := pinnedX_add τ K γ
   have hb := pinnedX_add τ K δ
   have hc := pinnedX_add τ K (γ + δ)
@@ -46,28 +46,28 @@ theorem excTL_two_sl3 {τ : Tag} (hτ : τ ≠ .G2) {K : Type} [Field K] [Finite
     (fun s t => excTL_commute_pinnedX_pos hτ hγ hs nγ ns
       (by simp only [iform_add_right, nγ, hab]; omega) s t)
     (fun s t => excTL_commute_pinnedX_pos hτ hγ hδ' nγ nδ'
-      (by simp only [excTL_iform_neg_right, hab]; omega) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_snd, hab]; omega) s t)
     (fun s t => excTL_commute_pinnedX_pos hτ hδ hs nδ ns
       (by simp only [iform_add_right, nδ, hδγ]; omega) s t)
     (fun s t => excTL_commute_pinnedX_pos hτ hδ hγ' nδ nγ'
-      (by simp only [excTL_iform_neg_right, hδγ]; omega) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_snd, hδγ]; omega) s t)
     (fun s t => excTL_commute_pinnedX_pos hτ hγ' hs' nγ' ns'
-      (by simp only [excTL_iform_neg_left, excTL_iform_neg_right, iform_add_right, nγ, hab]; omega)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, nγ, hab]; omega)
       s t)
     (fun s t => excTL_commute_pinnedX_pos hτ hδ' hs' nδ' ns'
-      (by simp only [excTL_iform_neg_left, excTL_iform_neg_right, iform_add_right, nδ, hδγ]; omega)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, nδ, hδγ]; omega)
       s t)
     (fun s t => excTL_two_comm_pinnedX hτ hK hγ hδ nγ nδ hab rfl s t)
     (fun s t => excTL_two_comm_pinnedX hτ hK hγ' hs nγ' ns
-      (by simp only [excTL_iform_neg_left, iform_add_right, nγ, hab]; omega) (by abel) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_fst, iform_add_right, nγ, hab]; omega) (by abel) s t)
     (fun s t => excTL_two_comm_pinnedX hτ hK hγ hs' nγ ns'
-      (by simp only [excTL_iform_neg_right, iform_add_right, nγ, hab]; omega) (by abel) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, nγ, hab]; omega) (by abel) s t)
     (fun s t => excTL_two_comm_pinnedX hτ hK hγ' hδ' nγ' nδ'
-      (by simp only [excTL_iform_neg_left, excTL_iform_neg_right, hab]; omega) (by abel) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, hab]; omega) (by abel) s t)
     (fun s t => excTL_two_comm_pinnedX hτ hK hδ' hs nδ' ns
-      (by simp only [excTL_iform_neg_left, iform_add_right, nδ, hδγ]; omega) (by abel) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_fst, iform_add_right, nδ, hδγ]; omega) (by abel) s t)
     (fun s t => excTL_two_comm_pinnedX hτ hK hδ hs' nδ ns'
-      (by simp only [excTL_iform_neg_right, iform_add_right, nδ, hδγ]; omega) (by abel) s t)
+      (by simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, nδ, hδγ]; omega) (by abel) s t)
   obtain ⟨ρ, hρ⟩ := exists_hom_of_steinberg (fam_add ha hb hc ha' hb' hc') hfam
   refine ⟨ρ, fun α hα c => ?_⟩
   simp only [excTLHex, Set.mem_insert_iff, Set.mem_singleton_iff] at hα

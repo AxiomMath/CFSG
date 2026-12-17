@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L828TN1a
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TNLie
 public import CFSG.Quasithin.EmptyFaithful.SBc13JRaMain
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -23,17 +27,13 @@ private theorem star_simple_five_N1aGlue {X : Type} [Group X] {n : ℕ} (hsz : I
   obtain ⟨hs, hna⟩ := e22Simple_simple (show E22Simple X from Or.inl ⟨n, by omega, Or.inr hsz⟩)
   refine ⟨hs, hna, ?_⟩
   have hsq : (2 ^ n) ^ 2 % 5 = 4 := (CFSG.Quasithin.H13.sq_cube_mod_five
-    (CFSG.Quasithin.H13.two_pow_odd_mod_five hodd)).1
+    (two_pow_odd_mod_five hodd)).1
   have h5 : 5 ∣ (2 ^ n) ^ 2 + 1 := by
     apply Nat.dvd_of_mod_eq_zero
     generalize (2 ^ n) ^ 2 = s at hsq ⊢
     omega
   rw [CFSG.Quasithin.card_of_isSz hsz]
   exact Dvd.dvd.mul_right (Dvd.dvd.mul_right h5 _) _
-
-private theorem orderOf_conj_N1aGlue {B : Type} [Group B] (g x : B) :
-    orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulEquiv.injective (MulAut.conj g)) x
 
 private noncomputable def starToRad_N1aGlue {M H Y : Subgroup G}
     (hJ : (kerIn M H).subgroupOf H ≤ CFSG.solvableRadical ↥H) :
@@ -126,8 +126,8 @@ theorem s828N_case1a_false {H Y M : Subgroup G} {t : G} {n : ℕ}
     rw [heq]
     exact ha'
   have hbord : orderOf (QuotientGroup.mk' (CFSG.solvableRadical ↥H) (τ * a * τ⁻¹)) = 5 := by
-    rw [map_mul, map_mul, map_inv, orderOf_conj_N1aGlue, hord]
-  have hY'c : cjSub t Y ∈ cComp H := CFSG.Quasithin.SBc13.mem_cComp_conjSub_of_mem hYc htH
+    rw [map_mul, map_mul, map_inv, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hord]
+  have hY'c : cjSub t Y ∈ cComp H := L1233.conjSub_mem_cComp hYc htH
   have h2 := s828N_two_le_pRank_five hYc hY'c hne.symm
     ⟨a, ha, hord, y, hy, hnc⟩ ⟨τ * a * τ⁻¹, hbmem, hbord⟩
   omega

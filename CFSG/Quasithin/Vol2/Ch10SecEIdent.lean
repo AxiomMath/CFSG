@@ -13,10 +13,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem oTwoUpper_oTwoUpper (H : Subgroup G) : oTwoUpper (oTwoUpper H) = oTwoUpper H :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2)
-
 variable [Finite G]
 
 theorem oTwoUpper_autI {V : Subgroup G} (hV : IsElemAbelian 2 V) {H : Subgroup G}
@@ -79,7 +75,7 @@ theorem eq_oTwoUpper_of_e23 {V : Subgroup G} (hV : IsElemAbelian 2 V) {H T : Sub
     (oTwoUpper_mono (hKH K hK)).trans ((oTwoUpper_autI hV hHN).le.trans hN.le)
   have hNJ : A ⊔ B ≤ oTwoUpper (autI hV (thompsonJ H)) := by
     calc A ⊔ B = autI hV (oTwoUpper H) := hN.symm
-      _ = autI hV (oTwoUpper (oTwoUpper H)) := by rw [oTwoUpper_oTwoUpper]
+      _ = autI hV (oTwoUpper (oTwoUpper H)) := by rw [S15221.oTwoUpper_idem_eq]
       _ = oTwoUpper (autI hV (oTwoUpper H)) :=
         (oTwoUpper_autI hV ((oTwoUpper_le H).trans hHN)).symm
       _ ≤ oTwoUpper (autI hV (thompsonJ H)) := oTwoUpper_mono (autI_mono hV hJ)

@@ -50,7 +50,7 @@ theorem even_unitary_fieldBar_fixed_cases (h : UnitaryFieldData 2 f K) (hn : 3 �
         Nonempty (fixedSubgroup (primeFormFieldHom h hC σ) ≃* StatedSp r h.fixedField) := by
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨Cl, hCl⟩ : ∃ Cl : GL (Fin n) h.fixedField,
       (Cl : Matrix (Fin n) (Fin n) h.fixedField).map h.fixedField.subtype = C := by
@@ -111,10 +111,10 @@ theorem even_unitary_fieldBar_evenLieConclusion (h : UnitaryFieldData 2 f K) (hn
     EvenLieConclusion M := by
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   rcases even_unitary_fieldBar_fixed_cases h hn hq hC hcase σ hσ with hch | ⟨r, hr, -, ⟨Φ⟩⟩
-  · exact absurd hM (not_isPComponent_of_isCharacteristicP hch M)
+  · exact absurd hM (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch M)
   · exact evenLieConclusion_of_mulEquiv Φ (fun M' hM' =>
       evenLieConclusion_statedSp h.one_le (UnitaryFieldData.card_fixedField h) hr M' hM') hM
 
@@ -145,7 +145,7 @@ theorem even_unitary_outer_fixed_cases {J : Type} [Group J]
     (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective α).trans hα
   have hβo : MulAut.congr ψ α ∉
       inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨hcases, -, -, hDinner⟩ := even_unitary_involution_matrix_lifts h hC hn hq _ hβ
   rcases hcases with hid | hbar
@@ -175,7 +175,7 @@ theorem evenOuterFamilyInput_PSU : EvenOuterFamilyInput .PSU := by
   have : Finite J := Finite.of_equiv _ ψ.symm.toEquiv
   rcases even_unitary_outer_fixed_cases hadm hm α hα hαo with
     hch | ⟨k, _, _, hk, r, hr, -, ⟨Φ⟩⟩
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP hch P)
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P)
   · have : Finite (GL (Fin r ⊕ Fin r) k) := Finite.of_injective Units.val Units.val_injective
     exact evenLieConclusion_of_mulEquiv Φ
       (fun M hM => evenLieConclusion_statedSp hadm.2.1 hk hr M hM) hP

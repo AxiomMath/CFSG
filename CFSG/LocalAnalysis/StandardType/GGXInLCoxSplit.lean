@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Coxeter.Basic
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,16 +19,6 @@ private lemma lup8a_exists_sq_eq_of_mem_of_odd {G : Type*} [Group G] (A : Subgro
   refine ⟨x ^ (k + 1), pow_mem hx (k + 1), ?_⟩
   rw [← pow_mul, show (k + 1) * 2 = 2 * k + 1 + 1 by ring, pow_succ, ← hk,
     pow_orderOf_eq_one, one_mul]
-
-private lemma lup8a_eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] {a : G}
-    (hodd : Odd (orderOf a)) (h2 : a ^ 2 = 1) : a = 1 := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    obtain ⟨k, hk⟩ := hodd
-    rw [h] at hk
-    omega
 
 theorem exists_section_of_central_odd_coxeter
     {Q W : Type*} [Group Q] [Group W] {ι : Type*} {M : CoxeterMatrix ι}
@@ -78,7 +69,7 @@ theorem exists_section_of_central_odd_coxeter
         _ = ((t i * t j) ^ m)⁻¹ := inv_pow (t i * t j) m
     have hz2 : ((t i * t j) ^ m) ^ 2 = 1 := by
       rw [pow_two, eq_inv_iff_mul_eq_one.mp hz_inv]
-    exact lup8a_eq_one_of_sq_eq_one_of_odd (hodd _ hz_ker) hz2
+    exact OddStandard.AltStdSec.eq_one_of_odd_of_sq (hodd _ hz_ker) hz2
   refine ⟨cs.lift ⟨t, hlift⟩, ?_⟩
   apply CoxeterSystem.ext_simple cs
   intro i

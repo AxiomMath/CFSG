@@ -41,8 +41,6 @@ theorem spanOKL_eq (T : Array Nat) (D : Mf7Span) : mf7SpanOK T D = spanOKL T D :
   unfold mf7SpanOK spanOKL
   simp only [d6r_mf7All_eq]
 
-theorem tvCols_eq (k : Nat) : tvCols k = tvColsP (linePair k) := rfl
-
 section Model
 
 variable (hidx : ∀ x, wtIdx x < 75735 ↔ wtTree.memB x = true)

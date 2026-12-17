@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Fischer.Classification.PartII.Twins.Fourth
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -93,10 +96,6 @@ theorem exists_isTwin_ne (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
   obtain ⟨b, hb, rfl⟩ := hy
   exact ⟨a, b, (isChart_isTwin_iff hch ha hb).1 hxy, fun e => hne (by rw [e])⟩
 
-theorem conj_eq_of_mem_centralizer {d h : G} (hh : h ∈ Subgroup.centralizer ({d} : Set G)) :
-    h * d * h⁻¹ = d := by
-  rw [Subgroup.mem_centralizer_singleton_iff.1 hh, mul_inv_cancel_right]
-
 theorem ncard_twinClass_le (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     (hS : IsSimpleGroup (commutator G)) {d f g : G} (hd : d ∈ D) (hf : f ∈ LocalClass D d)
     (hg : g ∈ LocalClass D d) :
@@ -107,7 +106,7 @@ theorem ncard_twinClass_le (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
   refine Set.ncard_le_ncard ?_ (Set.toFinite _)
   rintro _ ⟨x, hx, rfl⟩
   have h' := LocalU.isTwin_conj hP h hx
-  rwa [conj_eq_of_mem_centralizer hh, hhg] at h'
+  rwa [t_conj_of_mem_C hh, hhg] at h'
 
 theorem ncard_twinClass_eq (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     (hS : IsSimpleGroup (commutator G)) {d f g : G} (hd : d ∈ D) (hf : f ∈ LocalClass D d)
@@ -141,7 +140,7 @@ theorem even_ncard_twinClass (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
   have hk : a * a' * (a * a') = 1 := mul_mul_mul_self hP h.1.1 h.2.1.1 h.2.2.1
   have hkinv : (a * a')⁻¹ = a * a' := inv_eq_of_mul_eq_one_right hk
   refine even_ncard_of_involution (Set.toFinite _) (fun x => a * a' * x * (a * a'))
-    (fun x hx => ?_) (fun x _ => conj_conj_of_mul_self hk x) (fun x hx => ?_)
+    (fun x hx => ?_) (fun x _ => tconj_tconj hk x) (fun x hx => ?_)
   · have h1 := LocalU.isTwin_conj hP (a * a') hx
     have e : a * a' * d = d * (a * a') := by
       rw [mul_assoc, h.2.1.2.2, ← mul_assoc, h.1.2.2, mul_assoc]

@@ -24,3 +24,38 @@ theorem xOp_yOp_mem_adjointGroup (τ : Tag) (K : Type*) [Field K] (i : Fin τ.ra
   ⟨exists_mem_adjointGroup_xOp i c, exists_mem_adjointGroup_yOp i c⟩
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag} {R : Type*} [CommRing R]
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_neg_single_eq (i : Fin τ.rank) (c : R) :
+    xOp τ R i c (rootVec τ R (-Pi.single i 1)) =
+      rootVec τ R (-Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (Pi.single i 1) := by
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
+    one_smul]
+  exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
+
+end CFSG.Blueprint.Chevalley
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag} {R : Type*} [CommRing R]
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_rootVec_single_eq (i : Fin τ.rank) (c : R) :
+    xOp τ R i c (rootVec τ R (Pi.single i 1)) = rootVec τ R (Pi.single i 1) := by
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), xOp, Finsupp.linearCombination_single, one_smul]
+  exact ite_eq_left rfl
+
+end CFSG.Blueprint.Chevalley
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag} {R : Type*} [CommRing R]
+
+public theorem _root_.CFSG.LieType.Chevalley.yOp_apply_rootVec_single (i : Fin τ.rank) (c : R) :
+    yOp τ R i c (rootVec τ R (Pi.single i 1)) =
+      rootVec τ R (Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (-Pi.single i 1) := by
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), yOp, Finsupp.linearCombination_single, one_smul]
+  exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
+
+end CFSG.Blueprint.Chevalley

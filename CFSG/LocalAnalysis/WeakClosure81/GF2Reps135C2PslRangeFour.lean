@@ -120,7 +120,7 @@ theorem w135c2_psl_range_four {f s d : ℕ} (hf : 2 ≤ f)
       by_contra h
       have h2 : 2 ≤ (ε r0).card := by
         have hpos : 0 < (ε r0).card :=
-          Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hSne)
+          Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hSne)
         omega
       have h12 := c2slr4_twelve_le_orbitSize (S := ε r0) (h0 r0) h2
       rw [hN4] at h12
@@ -178,7 +178,7 @@ theorem w135c2_psl_range_four {f s d : ℕ} (hf : 2 ≤ f)
       by_contra h
       have h2 : 2 ≤ (ε r0).card := by
         have hpos : 0 < (ε r0).card :=
-          Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hSne)
+          Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hSne)
         omega
       have h12 := c2slr4_twelve_le_orbitSize (S := ε r0) (h0 r0) h2
       have : 12 ≤ 6 := le_trans h12 hNr06

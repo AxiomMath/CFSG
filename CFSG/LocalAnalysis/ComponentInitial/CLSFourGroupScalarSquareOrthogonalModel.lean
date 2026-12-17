@@ -28,7 +28,7 @@ abbrev orthogonalOmega : Subgroup (V ≃ₗ[K] V) :=
     refine ⟨c * c', LinearMap.ext fun v => ?_⟩
     have h1 := LinearMap.congr_fun hc (((b : V ≃ₗ[K] V) : V →ₗ[K] V) v)
     have h2 := LinearMap.congr_fun hc' v
-    simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply] at h1 h2
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply] at h1 h2
     change (a : V ≃ₗ[K] V) ((b : V ≃ₗ[K] V) v) = (c * c') • v
     rw [h1, h2, smul_smul]
   inv_mem' := by
@@ -54,7 +54,7 @@ theorem mem_omegaScalars {g : orthogonalOmega Q} :
 instance omegaScalars_normal : (omegaScalars Q).Normal :=
   ⟨fun n ⟨c, hc⟩ g => ⟨c, LinearMap.ext fun v => by
     have h1 := LinearMap.congr_fun hc (((g⁻¹ : orthogonalOmega Q) : V ≃ₗ[K] V) v)
-    simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply] at h1
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply] at h1
     change (g : V ≃ₗ[K] V) ((n : V ≃ₗ[K] V) (((g⁻¹ : orthogonalOmega Q) : V ≃ₗ[K] V) v)) = c • v
     rw [h1, map_smul]
     change c • ((g * g⁻¹ : orthogonalOmega Q) : V ≃ₗ[K] V) v = c • v

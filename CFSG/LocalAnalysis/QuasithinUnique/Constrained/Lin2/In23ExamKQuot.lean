@@ -64,7 +64,7 @@ variable {G : Type} [Group G] [Finite G] {K B B' P R : Subgroup G} {m : ℕ}
 
 omit [Finite G] in
 theorem ExamConfig.blockU_le_B (h : ExamConfig K B B' P R m) : blockU B ≤ B :=
-  (C1.blockU_le_blockQ h.short).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 B)
+  (H13.Ch4.G2Ru.blockU_le_blockQ h.short).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 B)
 
 omit [Finite G] in
 theorem ExamConfig.not_isSolvable_B (h : ExamConfig K B B' P R m) : ¬ Group.IsSolvable ↥B := by

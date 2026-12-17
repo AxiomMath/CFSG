@@ -32,7 +32,7 @@ theorem sub_mem_of_fixes_totallyIsotropic_fin_three (F : ReflForm K (Fin 3 → K
   obtain ⟨hW1, hP2⟩ := finrank_totallyIsotropic_fin_three F hW hW0
   obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
   have hww : F.β w w = 0 := hW hwW w hwW
-  obtain ⟨m, hmP, hmW⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨m, hmP, hmW⟩ := exists_mem_notMem_of_lt
     (Submodule.lt_of_le_of_finrank_lt_finrank hW (by omega) : W < F.perp W)
   have hwm : F.β w m = 0 := hmP w hwW
   obtain ⟨v₀, hv₀⟩ : ∃ v₀, F.β w v₀ ≠ 0 := by

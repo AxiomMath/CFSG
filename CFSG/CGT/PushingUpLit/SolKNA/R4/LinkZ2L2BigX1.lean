@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big4
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigC4
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.ClassicalInvolution.Q3.TL4LinkZ2W0
 
 public section
 
@@ -32,7 +34,7 @@ theorem Z2SetR.innerModOdd_t_u (hs : Z2SetR r n R S t J u R₀ T₀ P) :
     InnerModOdd (linkLayer R t) u := by
   refine ⟨u, coreAt_le_linkLayerAt hs.hJ (Subgroup.subset_closure
     ⟨⟨hs.hu.mem, Subgroup.mem_centralizer_singleton_iff.mpr hs.tu_comm.symm⟩,
-      Balance.isPGroup_zpowers_of_mul_self_eq_one hs.u2⟩), actsLike_refl _ u⟩
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.u2⟩), actsLike_refl _ u⟩
 
 theorem Z2SetR.innerModOdd_u_u (_hs : Z2SetR r n R S t J u R₀ T₀ P) :
     InnerModOdd (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) u := by
@@ -49,14 +51,14 @@ theorem Z2SetR.innerModOdd_u_t (hs : Z2SetR r n R S t J u R₀ T₀ P) :
   refine ⟨t, coreAt_le_linkLayerAt hKJ (Subgroup.subset_closure
     ⟨⟨hs.large.datum.isUniqueInvolution_core.mem,
       Subgroup.mem_centralizer_singleton_iff.mpr hs.tu_comm⟩,
-      Balance.isPGroup_zpowers_of_mul_self_eq_one hs.t2⟩), actsLike_refl _ t⟩
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.t2⟩), actsLike_refl _ t⟩
 
 theorem Z2SetR.innerModOdd_t_of_mem_omegaNbr (_hs : Z2SetR r n R S t J u R₀ T₀ P) {y : Y}
     (hyA : y ∈ edgeCent (P : Subgroup Y) t u) {L : Subgroup Y}
     (hL : L ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))
     (hy : IsUniqueInvolution L y) : InnerModOdd (linkLayer R t) y := by
   have hyL : y ∈ coreAt t L := Subgroup.subset_closure
-    ⟨⟨hy.mem, hyA.1.2⟩, Balance.isPGroup_zpowers_of_mul_self_eq_one hy.sq⟩
+    ⟨⟨hy.mem, hyA.1.2⟩, RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hy.sq⟩
   refine ⟨y, coreAt_le_linkLayerAt hL hyL, fun z _ => ?_⟩
   rw [mul_inv_cancel]
   exact Subgroup.one_mem _
@@ -67,7 +69,7 @@ theorem Z2SetR.innerModOdd_u_of_mem_omegaNbr (_hs : Z2SetR r n R S t J u R₀ T�
     (hy : IsUniqueInvolution L y) :
     InnerModOdd (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) y := by
   have hyL : y ∈ coreAt u L := Subgroup.subset_closure
-    ⟨⟨hy.mem, hyA.2⟩, Balance.isPGroup_zpowers_of_mul_self_eq_one hy.sq⟩
+    ⟨⟨hy.mem, hyA.2⟩, RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hy.sq⟩
   refine ⟨y, coreAt_le_linkLayerAt hL hyL, fun z _ => ?_⟩
   rw [mul_inv_cancel]
   exact Subgroup.one_mem _
@@ -111,7 +113,7 @@ theorem Z2SetR.isSylow2In_edgeCent_t (hs : Z2SetR r n R S t J u R₀ T₀ P) :
       · intro h
         exact Subtype.ext (hfixA J'.1 J'.2 fun a ha => congrArg Subtype.val (h ⟨a, ha⟩))
       · rintro rfl a
-        exact Subtype.ext (hs.conjSub_J_fix (conj_eq_of_comm
+        exact Subtype.ext (hs.conjSub_J_fix (conj_of_comm
           (Subgroup.mem_centralizer_singleton_iff.mp a.2.2)))
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h1 := hA2.card_modEq_card_fixedPoints
@@ -123,7 +125,7 @@ theorem Z2SetR.isSylow2In_edgeCent_t (hs : Z2SetR r n R S t J u R₀ T₀ P) :
     rw [hFA, hc1] at h1
     have hne : (MulAction.fixedPoints ↥V
         ↥(omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro h
       have hc0 : Nat.card ↥(∅ : Set
           ↥(omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))) = 0 := by simp
@@ -142,7 +144,7 @@ theorem Z2SetR.isSylow2In_edgeCent_t (hs : Z2SetR r n R S t J u R₀ T₀ P) :
       (mem_normalizer_iff_conjSub_eq.mpr (hVJ v hv))
   obtain ⟨c, -, hcV⟩ := hs.exists_conj_le_edgeCent hV2 hVt hVu
   have hcard : Nat.card ↥V ≤ Nat.card ↥(edgeCent (P : Subgroup Y) t u) := by
-    rw [← natCard_conjSub' c V]
+    rw [← NDB.NDBG.card_conjSub c V]
     exact Subgroup.card_le_of_le hcV
   exact (Subgroup.eq_of_le_of_card_ge hAV hcard).symm
 
@@ -180,7 +182,7 @@ theorem Z2SetR.mem_E_of_conj_mem_E (hs : Z2SetR r n R S t J u R₀ T₀ P)
   have hoP : o ∈ (P : Subgroup Y) := by
     have h := mul_mem (inv_mem heP) hyP
     rwa [inv_mul_cancel_left] at h
-  rw [aux_eq_one_of_mem_odd (P := P) (odd_natCard_oddCoreOf _) ho hoP, mul_one]
+  rw [aux_eq_one_of_mem_odd (P := P) (Asc77.oddCoreOf_odd_natCard _) ho hoP, mul_one]
   exact he'
 
 theorem Z2SetR.mem_E_of_two_lt_card (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 ≤ r)
@@ -191,7 +193,7 @@ theorem Z2SetR.mem_E_of_two_lt_card (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr 
     y ∈ Subgroup.closure ({t, u} : Set Y) := by
   obtain ⟨c, hc, hcW⟩ := hs.exists_conj_le hW2 hWa
   have hcard : 2 < Nat.card ↥(conjSub c L ⊓ (P : Subgroup Y)) := by
-    refine lt_of_lt_of_le (by rwa [natCard_conjSub']) (Subgroup.card_le_of_le
+    refine lt_of_lt_of_le (by rwa [NDB.NDBG.card_conjSub]) (Subgroup.card_le_of_le
       (le_inf (conjSub_mono (n := c) hWL) hcW))
   rcases hs.eq_of_two_lt_card hr (hs.mem_cls_conj hL c) (hy.conj c) hcard with h | h
   · exact hs.mem_E_of_conj_mem_E h1 hc (Or.inl h) hyP
@@ -215,7 +217,7 @@ theorem Z2SetR.exists_sylow_E_invariant (hs : Z2SetR r n R S t J u R₀ T₀ P) 
   have hEW2 : IsPGroup 2 ↥(Subgroup.closure ({t, u} : Set Y) ⊔ W) :=
     (edgeCent_isPGroup P t u).to_le (sup_le hs.aux_E_le hWA)
   obtain ⟨X, hX, hEX⟩ := IsSylow2In.exists_ge hEW2 (sup_le hEy hWy)
-  have hRy := Asc77.isSylow2In_inf_of_le_normalizer hX (hTF.le_centralizer hL hyL)
+  have hRy := Sec7.isSylow2In_inf_of_normal hX (hTF.le_centralizer hL hyL)
     (hTF.tight L hL y hyL)
   refine ⟨X ⊓ L, hRy, le_inf (le_sup_right.trans hEX) hWL, fun z hz => ?_⟩
   have hzX : z ∈ X := (le_sup_left.trans hEX) hz

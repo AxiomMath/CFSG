@@ -55,8 +55,8 @@ theorem cube_le_sq_of_cubic {H A : Subgroup G} (hV : IsElemAbelian 2 V) (hAH : A
     (autI_eq_bot_iff hV hAN).not.2 hAV, isElemAbelian2_autI hV hAel hAN⟩
     (commSeries_autI_eq_bot_of_cubic hcub)
   rw [rAV_autI hAN] at h
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hV)
-  obtain ⟨l, hl⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hAel)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV)
+  obtain ⟨l, hl⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel)
   have hdx := hk ▸ relIndex_dvd_card (V ⊓ Subgroup.centralizer (A : Set G)) V inf_le_left
   have hdy := hl ▸ relIndex_dvd_card (A ⊓ Subgroup.centralizer (V : Set G)) A inf_le_left
   obtain ⟨β, -, hβ⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdx
@@ -122,7 +122,7 @@ theorem relIndex_eq_two_of_member {H : Subgroup G} (hel : IsElemAbelian 2 V)
     intro h1
     have hVB : V ≤ B := Subgroup.relIndex_eq_one.1 h1
     exact not_le_pCoreOf h hne
-      (h.le_pCoreOf_of_le_kerIn (B6.isPGroup_of_isElemAbelian hel) (hVB.trans inf_le_left))
+      (h.le_pCoreOf_of_le_kerIn (G92.isPGroup_two_of_elem hel) (hVB.trans inf_le_left))
   have hv2 : 2 ≤ B.relIndex V := by omega
   have hcardV : B.relIndex V * (Z.relIndex B * Nat.card Z) = 2 ^ 4 := by
     have e1 := Subgroup.relIndex_mul_card B V

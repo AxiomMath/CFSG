@@ -66,6 +66,6 @@ theorem inf_centralizer_sup_oddCoreIn_eq {L S : Subgroup G} (hS : IsPGroup 2 S)
     exact mul_mem hl (inv_mem (map_subtype_le _ hcoL))
   have hl' : l = (c : G) * ((c⁻¹ * x : ↥A) : G) := by simp [hx]
   rw [hl']
-  exact mul_mem (mem_sup_left ⟨hcL, hcS⟩) (mem_sup_right hcoL)
+  exact mul_mem (Subgroup.mem_sup_left ⟨hcL, hcS⟩) (Subgroup.mem_sup_right hcoL)
 
 end CFSG.ComponentClassification.Sol76

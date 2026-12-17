@@ -98,14 +98,14 @@ theorem faithful (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     intro g hg
     obtain ⟨g', hg', hgg⟩ := hg
     have h1 : ((g'⁻¹ * g : ↥H) : G) ∈ pCoreOf 2 H := by
-      rw [← mk_pCore_eq_one_iff, map_mul, map_inv, hgg, inv_mul_cancel]
+      rw [← NF314pt.yo2_mk_one_iff, map_mul, map_inv, hgg, inv_mul_cancel]
     have h2 := D.act_eq_one_of_mem h1
     rwa [map_mul, map_inv, MonoidHom.mem_ker.mp hg', inv_one, one_mul] at h2
   have hNK : N ⊓ Kb = ⊥ := by
     obtain ⟨hqX, -, -⟩ := kst_props C.hK C.hq hLie
     have hZ := C.center_eq_bot h28 h1222 h1332 h1334 hLie
     have : ((N ⊓ Kb).subgroupOf Kb).Normal := (Subgroup.normal_inf_normal N Kb).subgroupOf Kb
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqX
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqX
       ((N ⊓ Kb).subgroupOf Kb) with hc | ht
     · rw [eq_bot_iff]
       intro z hz
@@ -154,7 +154,7 @@ theorem faithful (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     exact le_inf le_rfl hNL'
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) h ∈ N := ⟨h, hh, rfl⟩
   rw [hNb, Subgroup.mem_bot] at h1
-  exact (mk_pCore_eq_one_iff h).mp h1
+  exact (NF314pt.yo2_mk_one_iff h).mp h1
 
 theorem pCoreOf_range (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) (h5 : Lemma14_7_5) {n : ℕ}
@@ -193,7 +193,7 @@ theorem pCoreOf_range (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_
     exact hr
   have hgO : (g : G) ∈ pCoreOf 2 H := by
     have := hPO hgP
-    rwa [← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at this
+    rwa [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at this
   rw [Subgroup.mem_bot, ← hg]
   exact D.act_eq_one_of_mem hgO
 
@@ -285,7 +285,7 @@ theorem d310 (h310 : D310) (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : St
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hBR : B ≤ pCoreOf 2 (l1 T L V ⊔ T) := hl1 ▸ hB.1
   have hBT : B ≤ T := hBR.trans (L32A.pCoreOf_le_of_le C.S.hyp le_sup_right)
-  have hKT : conjClosure K T = K := conjClosure_T_eq_self (C.hTH.trans C.hKn)
+  have hKT : conjClosure K T = K := L1295B.conjClosure_eq (C.hTH.trans C.hKn)
   have hfaith := C.faithful D h28 h1222 h1332 h1334 h5 hLie
   have hne := C.autOf_K_ne_bot D
   have hO2 := C.pCoreOf_range D h28 h1222 h1332 h1334 h5 hLie

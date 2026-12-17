@@ -56,7 +56,7 @@ theorem almostSpecialL3Hyp_star (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)
   have hV₁V := SecA.IsVi.le_fsuV hV₁
   have hlOne : LOf L V₁ ≤ lOne L V₁ := by
     have h1 : oTwoUpper (LOf L V₁) = LOf L V₁ :=
-      C2Nine.oTwoUpper_eq_of_perfect (perfectCore_perfect _)
+      A5.oTwoUpper_eq_of_perfect' (perfectCore_perfect _)
     rw [← h1]
     exact oTwoUpper_mono (perfectCore_le _)
   have hlOneL : lOne L V₁ ≤ L ⊓ Subgroup.normalizer (V₁ : Set G) := oTwoUpper_le _
@@ -84,7 +84,7 @@ theorem almostSpecialL3Hyp_star (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)
   have hO2ne : pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) ≠ ⊥ := fun hb =>
     SecA.IsVi.ne_bot h hV₁ le_rfl (le_bot_iff.mp (hb ▸ hV₁O))
   refine ⟨⟨SecA.isElemAbelian_fsuV h, SecA.IsVi.ne_bot h hV₁ le_rfl, hV₁V,
-    (C2Nine.oTwoUpper_eq_of_perfect (perfect_of_hyp11 h)).symm, SecA.fsuV_le_T h, hTN,
+    (A5.oTwoUpper_eq_of_perfect' (perfect_of_hyp11 h)).symm, SecA.fsuV_le_T h, hTN,
     SecA.T_le_normalizer_fsuV T I, h.normal,
     isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right, le_rfl,
     sup_le (hlOneL.trans inf_le_right) hTN, isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTN,

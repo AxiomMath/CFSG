@@ -14,33 +14,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem mem_of_congr_eq_conj {L : Subgroup G} [L.Normal]
-    (hC : Subgroup.centralizer (L : Set G) = ⊥) {X : Type} [Group X] (ψ : ↥L ≃* X) {t : G}
-    {g' : X} (h : MulAut.congr ψ (MulAut.conjNormal t) = MulAut.conj g') : t ∈ L := by
-  set l₀ : ↥L := ψ.symm g' with hl₀
-  have hσx : ∀ x : ↥L, MulAut.conjNormal t x = l₀ * x * l₀⁻¹ := by
-    intro x
-    have h1 : ψ (MulAut.conjNormal t x) = MulAut.congr ψ (MulAut.conjNormal t) (ψ x) := by
-      simp [MulAut.congr_apply]
-    rw [h, MulAut.conj_apply] at h1
-    apply ψ.injective
-    rw [h1, map_mul, map_mul, map_inv, hl₀, MulEquiv.apply_symm_apply]
-  have hc : (l₀ : G)⁻¹ * t ∈ Subgroup.centralizer (L : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have h1 := congrArg Subtype.val (hσx ⟨x, hx⟩)
-    rw [MulAut.conjNormal_apply] at h1
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h1
-    calc x * ((l₀ : G)⁻¹ * t) = (l₀ : G)⁻¹ * ((l₀ : G) * x * (l₀ : G)⁻¹) * t := by group
-      _ = (l₀ : G)⁻¹ * (t * x * t⁻¹) * t := by rw [h1]
-      _ = (l₀ : G)⁻¹ * t * x := by group
-  rw [hC, Subgroup.mem_bot] at hc
-  have ht : t = l₀ := by
-    calc t = (l₀ : G) * ((l₀ : G)⁻¹ * t) := by group
-      _ = l₀ := by rw [hc, mul_one]
-  rw [ht]
-  exact l₀.2
-
 variable {p : ℕ} [Fact p.Prime]
 
 theorem exists_graph_of_outer (hp2 : p ≠ 2) {L : Subgroup G} [L.Normal]
@@ -63,7 +36,7 @@ theorem exists_graph_of_outer (hp2 : p ≠ 2) {L : Subgroup G} [L.Normal]
     ⟨g, hg⟩ | ⟨A, hA, hβA⟩
   · exfalso
     apply hbL
-    refine mem_of_congr_eq_conj hC ψ (g' := g⁻¹) ?_
+    refine LocalAnalysis.WeakClosure81.PSpOuter.mem_of_congr_eq_conj hC ψ (g' := g⁻¹) ?_
     ext x
     rw [hg, MulAut.conj_apply, inv_inv]
   · exact ⟨A, hA, hβA⟩
@@ -88,6 +61,6 @@ theorem outer_pair_L3 (hp2 : p ≠ 2) {L : Subgroup G} [L.Normal]
       rw [(Commute.mul_pow hc 2), h1, h2', one_mul]
     rw [← hprod, ← map_pow, ← map_pow, pow_one, htt, map_one, map_one, map_one]
   obtain ⟨g', hg'⟩ := conjAut_inner_of_pow_inner _ hsq
-  exact mem_of_congr_eq_conj hC ψ (hprod.trans hg')
+  exact LocalAnalysis.WeakClosure81.PSpOuter.mem_of_congr_eq_conj hC ψ (hprod.trans hg')
 
 end CFSG.Quasithin.Vol2.Ch11.SecU1.L3I

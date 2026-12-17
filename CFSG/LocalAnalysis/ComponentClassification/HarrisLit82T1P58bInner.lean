@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bProps
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -113,7 +114,7 @@ theorem exists_psl2_component (hX : IsQuasisimple X) {S : Type} [Group S] [Finit
     rintro rfl
     simp at h5
   obtain ⟨e⟩ := nonempty_equiv_galoisField hk hSL
-  have hF2 : (2 : GaloisField p k) ≠ 0 := Burgoyne.C.two_ne_zero_galoisField hp2
+  have hF2 : (2 : GaloisField p k) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hπZ : ∀ {x : X}, π x = 1 ↔ x ∈ center X := fun {x} => by rw [← MonoidHom.mem_ker, hker]
   have hQt : Q ≤ centralizer {t} := hQ.1
   have hQc : IsPComponent 2 (Q.subgroupOf (centralizer {t})) :=
@@ -198,7 +199,7 @@ theorem exists_psl2_component (hX : IsQuasisimple X) {S : Type} [Group S] [Finit
     exact ⟨πQ x, hφ x⟩
   set c' : ↥Q := ⟨c, hcQ⟩ with hc'
   have hc'2 : orderOf c' = 2 := by rw [Subgroup.orderOf_mk]; exact hc2
-  have hc'O := Burgoyne.C.not_mem_pPrimeCore_of_orderOf hc'2
+  have hc'O := FooteLit.not_mem_pPrimeCore_two_of_orderOf hc'2
   have hec : e (QuotientGroup.mk c') = -1 := by
     have hcc : c' * c' = 1 := by
       have := pow_orderOf_eq_one c'
@@ -217,7 +218,7 @@ theorem exists_psl2_component (hX : IsQuasisimple X) {S : Type} [Group S] [Finit
     change QuotientGroup.mk (e (QuotientGroup.mk x)) = 1 at hr
     rw [QuotientGroup.eq_one_iff] at hr
     rcases Burgoyne.C.eq_one_or_eq_neg_one hF2 _ (by
-      rw [← pow_two]; exact Burgoyne.C.sq_eq_one_of_mem_center_SL hr) with h1 | h1
+      rw [← pow_two]; exact sq_eq_one_of_mem_center_SL hr) with h1 | h1
     · rw [map_eq_one_iff _ e.injective, QuotientGroup.eq_one_iff] at h1
       exact ⟨x, h1, rfl⟩
     · rw [← hec] at h1

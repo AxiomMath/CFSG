@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126f
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33a
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -49,9 +50,6 @@ theorem eq_bot_of_isPGroup {N : Subgroup (HStar H)} (hn : N.Normal) (hN : IsPGro
 theorem mk_mem_star {X : Subgroup G} {h : ↥H} (hx : (h : G) ∈ X) :
     (QuotientGroup.mk h : HStar H) ∈ star H X :=
   ⟨h, hx, rfl⟩
-
-theorem star_mono {X Y : Subgroup G} (h : X ≤ Y) : star H X ≤ star H Y :=
-  Subgroup.map_mono fun _ hx => h hx
 
 theorem star_self : star H H = ⊤ := by
   rw [eq_top_iff]
@@ -169,7 +167,7 @@ theorem eq_one_of_coprime_of_L1T (h1222 : Stmt12_2_2) (F : Frame126 T L V)
     (hx : x ∈ Li L F.V1 ⊔ T) {n : ℕ} (hn : x ^ n = 1) (hcop : Nat.Coprime n 6) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hH.hyp.normalizes
-  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow
+  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo hH.hyp.sylow
     (le_sup_right : T ≤ L ⊔ T)).2.1
   have hn2 : Nat.Coprime n 2 := Nat.Coprime.coprime_dvd_right (by norm_num) hcop
   set W : Subgroup G := L ⊔ T with hW
@@ -284,7 +282,7 @@ theorem three_le_pRank {A B C : Subgroup Q} (hA : Nat.card A = 3) (hB : Nat.card
     (Subgroup.mem_centralizer_iff.1 (hABC ha) c hc).symm
   set E := (A ⊔ B) ⊔ C with hE
   have hcard : Nat.card E = 3 ^ 3 := by
-    rw [hE, L1233.card_sup_of_commute hcABC hi', L1233.card_sup_of_commute hcAB hi, hA, hB, hC]
+    rw [hE, OddStandard.card_sup_of_commute hcABC hi', OddStandard.card_sup_of_commute hcAB hi, hA, hB, hC]
     norm_num
   have hBA : B ≤ Subgroup.centralizer (A : Set Q) := Subgroup.le_centralizer_iff.1 hAB
   have hCA : C ≤ Subgroup.centralizer (A : Set Q) := Subgroup.le_centralizer_iff.1 hAC

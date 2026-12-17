@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Background.F6GoldschmidtListCat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParG2
 public import CFSG.Quasithin.Recognition.F112RShapes
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2Cent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -22,57 +23,6 @@ section Abstract
 
 variable {G : Type} [Group G]
 
-theorem le_centralizer_of_perfect [Finite G] {L Z : Subgroup G} (hL : ⁅L, L⁆ = L)
-    (hLZ : L ≤ Subgroup.normalizer (Z : Set G)) (hZ : Nat.card Z ≤ 4) :
-    L ≤ Subgroup.centralizer (Z : Set G) := by
-  classical
-  have := Fintype.ofFinite ↥Z
-  let φ : ↥L →* Equiv.Perm ↥Z :=
-    { toFun := fun ℓ =>
-        { toFun := fun z => ⟨(ℓ : G) * z * (ℓ : G)⁻¹,
-            (Subgroup.mem_normalizer_iff.mp (hLZ ℓ.2) z).mp z.2⟩
-          invFun := fun z => ⟨(ℓ : G)⁻¹ * z * ℓ, by
-            have := (Subgroup.mem_normalizer_iff.mp (hLZ (L.inv_mem ℓ.2)) z).mp z.2
-            simpa using this⟩
-          left_inv := fun z => Subtype.ext (by simp only; group)
-          right_inv := fun z => Subtype.ext (by simp only; group) }
-      map_one' := Equiv.ext fun z => Subtype.ext (by simp)
-      map_mul' := fun a b => Equiv.ext fun z => Subtype.ext (by
-        simp only [Equiv.coe_fn_mk, Equiv.Perm.coe_mul, Function.comp_apply, Subgroup.coe_mul]
-        group) }
-  have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hL
-  have hsolv : Group.IsSolvable (Equiv.Perm ↥Z) := Equiv.Perm.isSolvable hZ
-  obtain ⟨n, hn⟩ := hsolv.solvable
-  have htop : ∀ k, Subgroup.derivedSeries ↥L k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
-      exact Group.IsPerfect.commutator_eq_top
-  intro ℓ hℓ
-  have h1 : φ ⟨ℓ, hℓ⟩ = 1 := by
-    have := Subgroup.map_derivedSeries_le_derivedSeries φ n
-    rw [htop, hn] at this
-    exact (Subgroup.mem_bot).mp (this ⟨⟨ℓ, hℓ⟩, Subgroup.mem_top _, rfl⟩)
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have h2 := congrArg Subtype.val (Equiv.ext_iff.mp h1 ⟨z, hz⟩)
-  have h3 : ℓ * z * ℓ⁻¹ = z := h2
-  calc z * ℓ = ℓ * z * ℓ⁻¹ * ℓ := by rw [h3]
-    _ = ℓ * z := by group
-
-theorem centerOf_eq_map_center (Q : Subgroup G) :
-    centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hc y y.2
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)
-
 theorem centerOf_le_centralizer [Finite G] {L P S : Subgroup G} (hL : ⁅L, L⁆ = L)
     (hLP : L ≤ P) (hct : CharTwo P) (hSP : S ≤ P) (hQS : pCoreOf 2 P ≤ S)
     (hZ : Nat.card (Subgroup.center ↥(pCoreOf 2 P)) ≤ 4) :
@@ -82,7 +32,7 @@ theorem centerOf_le_centralizer [Finite G] {L P S : Subgroup G} (hL : ⁅L, L⁆
     CFSG.Quasithin.H13.NQCat.G2Rad.mem_normalizer_centerOf
       (le_normalizer_pCoreOf 2 P (hLP hℓ))
   have hcard : Nat.card (centerOf Q) ≤ 4 := by
-    rw [centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective]
+    rw [SBd9.centerOf_eq_map, Subgroup.card_map_of_injective Q.subtype_injective]
     exact hZ
   have hLC := le_centralizer_of_perfect hL hLZ hcard
   rintro z ⟨hzS, hzc⟩
@@ -200,7 +150,7 @@ theorem isSpecialPow_radical_one (hK : Nat.card K = 4) :
       coord (x : ModGL Tag.G2 K) = 0 := fun x => mem_N1_iff x.2
   have hZ : Subgroup.center ↥Q = (N1 : Subgroup (ModGL Tag.G2 K)).subgroupOf Q := by
     ext z
-    rw [Subgroup.mem_subgroupOf, ← centerOf_parabolicRadical_one, centerOf_eq_map_center]
+    rw [Subgroup.mem_subgroupOf, ← centerOf_parabolicRadical_one, SBd9.centerOf_eq_map]
     exact (Subgroup.mem_map_iff_mem Q.subtype_injective).symm
   have hC : commutator ↥Q = Subgroup.center ↥Q := by
     apply le_antisymm
@@ -215,7 +165,7 @@ theorem isSpecialPow_radical_one (hK : Nat.card K = 4) :
     · intro z hz
       have h1 : (z : ModGL Tag.G2 K) ∈ ⁅Q, Q⁆ := by
         apply center_le_one
-        rw [← centerOf, centerOf_eq_map_center]
+        rw [← centerOf, SBd9.centerOf_eq_map]
         exact ⟨z, hz, rfl⟩
       rw [← Subgroup.map_subtype_commutator] at h1
       obtain ⟨w, hw, hwz⟩ := h1

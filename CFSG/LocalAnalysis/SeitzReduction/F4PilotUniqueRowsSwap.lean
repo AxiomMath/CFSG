@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueField
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -14,47 +19,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 section General
 
 variable {G : Type*} [Group G]
-
-theorem commutator_sup_eq_sup_of_perfect {A B : Subgroup G} (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) :
-    ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm (Subgroup.commutator_le.2 fun a ha b hb => ?_) (sup_le ?_ ?_)
-  · rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  · calc A = ⁅A, A⁆ := hA.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc B = ⁅B, B⁆ := hB.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
-theorem card_sup_eq_mul_of_le_centralizer {A B : Subgroup G} (hAB : B ≤ centralizer (A : Set G))
-    (hdisj : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hAN : A ≤ normalizer (B : Set G) :=
-    (le_centralizer_iff.1 hAB).trans (centralizer_le_normalizer _)
-  rw [← Nat.card_prod]
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun p : A × B => (⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
-      (A ⊔ B : Subgroup G))) ⟨fun p p' h => ?_, fun x => ?_⟩)).symm
-  · have h' : (p.1 : G) * p.2 = p'.1 * p'.2 := congrArg Subtype.val h
-    have hmem : (p'.1 : G)⁻¹ * p.1 ∈ A ⊓ B := by
-      refine mem_inf.2 ⟨mul_mem (inv_mem p'.1.2) p.1.2, ?_⟩
-      have e : (p'.1 : G)⁻¹ * p.1 = p'.2 * (p.2 : G)⁻¹ := by
-        calc (p'.1 : G)⁻¹ * p.1 = (p'.1 : G)⁻¹ * (p.1 * p.2) * (p.2 : G)⁻¹ := by group
-          _ = (p'.1 : G)⁻¹ * (p'.1 * p'.2) * (p.2 : G)⁻¹ := by rw [h']
-          _ = p'.2 * (p.2 : G)⁻¹ := by group
-      rw [e]
-      exact mul_mem p'.2.2 (inv_mem p.2.2)
-    rw [hdisj, mem_bot] at hmem
-    have h1 : (p.1 : G) = p'.1 := by
-      calc (p.1 : G) = p'.1 * ((p'.1 : G)⁻¹ * p.1) := by group
-        _ = p'.1 := by rw [hmem, mul_one]
-    have h2 : (p.2 : G) = p'.2 := by
-      have := h'
-      rw [h1] at this
-      exact mul_left_cancel this
-    exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
-  · have hx : (x : G) ∈ ((A ⊔ B : Subgroup G) : Set G) := x.2
-    rw [coe_mul_of_left_le_normalizer_right A B hAN] at hx
-    obtain ⟨a, ha, b, hb, hab⟩ := hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
 
 theorem isPGroup_sup_of_le_centralizer {p : ℕ} {A B : Subgroup G}
     (hAB : B ≤ centralizer (A : Set G)) (hA : IsPGroup p A) (hB : IsPGroup p B) :
@@ -142,8 +106,8 @@ theorem inf_centralizer_eq_of_swap_F4 (hset : StandardSetting G L) {f : ℕ} {K 
     [Field K₁] (hK₁ : Nat.card K₁ = 2 ^ f) (e₁ : M₁ ≃* adjointGroup .F4 K₁)
     (h₁₂ : M₂ ≤ centralizer (M₁ : Set G)) (hswap : M₁.map (MulAut.conj t).toMonoidHom = M₂) :
     (M₁ ⊔ M₂) ⊓ centralizer ({t} : Set G) = L := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨φ, hφinj, hφ⟩ :=
     exists_injective_eq_range_of_swap h₁₂ (inf_eq_bot_of_le_centralizer_F4 e₁ h₁₂) ht2 hswap
@@ -173,8 +137,8 @@ theorem exists_perfect_twoSubgroup_of_inner_F4 {t : G} (ht : orderOf t = 2) {M :
     (e₁ : M ≃* adjointGroup .F4 K₁) (hin : ∃ m ∈ M, ∀ x ∈ M, t * x * t⁻¹ = m * x * m⁻¹) :
     ∃ P Q : Subgroup G, ⁅P, P⁆ = P ∧ P ≤ centralizer ({t} : Set G) ∧ P ≤ M ∧ Q ≤ P ∧
       IsPGroup 2 Q ∧ Nat.card Q = 2 ^ (20 * f) := by
-  have := finite_of_natCard_eq_two_pow hK₁
-  have := charP_two_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK₁
+  have := charTwo_of_natCard_eq_two_pow hK₁
   obtain ⟨m₀, hm₀M, hm₀⟩ := hin
   obtain ⟨w, hwM, hw2, hwC⟩ := exists_involution_centralizer_le_of_inner ht e₁ hm₀M hm₀
   have hq : 4 ≤ Nat.card K₁ := by
@@ -205,23 +169,23 @@ theorem false_of_inner_inner_F4 (hset : StandardSetting G L) {f : ℕ} (hf : 2 �
     (h₁₂ : M₂ ≤ centralizer (M₁ : Set G))
     (hin₁ : ∃ m ∈ M₁, ∀ x ∈ M₁, t * x * t⁻¹ = m * x * m⁻¹)
     (hin₂ : ∃ m ∈ M₂, ∀ x ∈ M₂, t * x * t⁻¹ = m * x * m⁻¹) : False := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   obtain ⟨P₁, Q₁, hP₁, hP₁t, hP₁M, hQ₁P, hQ₁, hQ₁c⟩ :=
     exists_perfect_twoSubgroup_of_inner_F4 ht hf hK₁ e₁ hin₁
   obtain ⟨P₂, Q₂, hP₂, hP₂t, hP₂M, hQ₂P, hQ₂, hQ₂c⟩ :=
     exists_perfect_twoSubgroup_of_inner_F4 ht hf hK₂ e₂ hin₂
   have hPL : P₁ ⊔ P₂ ≤ L :=
-    std_perfect_le hset hOut htC ht (commutator_sup_eq_sup_of_perfect hP₁ hP₂) (sup_le hP₁t hP₂t)
+    std_perfect_le hset hOut htC ht (commutator_sup_eq_of_perfect hP₁ hP₂) (sup_le hP₁t hP₂t)
   have hQ₁₂ : Q₂ ≤ centralizer (Q₁ : Set G) := fun y hy =>
     (Subgroup.centralizer_le fun x hx => (hQ₁P.trans hP₁M) hx) (h₁₂ ((hQ₂P.trans hP₂M) hy))
   have hdisj : Q₁ ⊓ Q₂ = ⊥ := le_bot_iff.1 ((inf_le_inf (hQ₁P.trans hP₁M)
     (hQ₂P.trans hP₂M)).trans (inf_eq_bot_of_le_centralizer_F4 e₁ h₁₂).le)
   have hle := natCard_le_of_le_of_isPGroup_two_F4 e
     ((sup_le_sup hQ₁P hQ₂P).trans hPL) (isPGroup_sup_of_le_centralizer hQ₁₂ hQ₁ hQ₂)
-  rw [card_sup_eq_mul_of_le_centralizer hQ₁₂ hdisj, hQ₁c, hQ₂c, hK, ← pow_add, ← pow_mul] at hle
+  rw [card_sup_of_commute hQ₁₂ hdisj, hQ₁c, hQ₂c, hK, ← pow_add, ← pow_mul] at hle
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hle
   omega
 
@@ -263,9 +227,9 @@ theorem false_of_outer_inner_F4_even (hset : StandardSetting G L) {e' : ℕ} (he
     (htM₁ : t ∈ normalizer (M₁ : Set G))
     (hout₁ : ¬ ∃ m ∈ M₁, ∀ x ∈ M₁, t * x * t⁻¹ = m * x * m⁻¹)
     (hin₂ : ∃ m ∈ M₂, ∀ x ∈ M₂, t * x * t⁻¹ = m * x * m⁻¹) : False := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   set C₁ := M₁ ⊓ centralizer ({t} : Set G) with hC₁
@@ -286,14 +250,14 @@ theorem false_of_outer_inner_F4_even (hset : StandardSetting G L) {e' : ℕ} (he
     exact s.2
   have hS'M₁ : S' ≤ M₁ := hS'C₁.trans inf_le_left
   have hPL : C₁ ⊔ P₂ ≤ L := std_perfect_le hset hOut htC ht
-    (commutator_sup_eq_sup_of_perfect hC₁perf hP₂) (sup_le inf_le_right hP₂t)
+    (commutator_sup_eq_of_perfect hC₁perf hP₂) (sup_le inf_le_right hP₂t)
   have hQ₁₂ : Q₂ ≤ centralizer (S' : Set G) := fun y hy =>
     (Subgroup.centralizer_le fun x hx => hS'M₁ hx) (h₁₂ ((hQ₂P.trans hP₂M) hy))
   have hdisj : S' ⊓ Q₂ = ⊥ := le_bot_iff.1 ((inf_le_inf hS'M₁ (hQ₂P.trans hP₂M)).trans
     (inf_eq_bot_of_le_centralizer_F4 e₁ h₁₂).le)
   have hle := natCard_le_of_le_of_isPGroup_two_F4 e ((sup_le_sup hS'C₁ hQ₂P).trans hPL)
     (isPGroup_sup_of_le_centralizer hQ₁₂ hS'2 hQ₂)
-  rw [card_sup_eq_mul_of_le_centralizer hQ₁₂ hdisj, hS'card, hQ₂c, hK, ← pow_add,
+  rw [card_sup_of_commute hQ₁₂ hdisj, hS'card, hQ₂c, hK, ← pow_add,
     ← pow_mul] at hle
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hle
   omega
@@ -308,22 +272,22 @@ theorem false_of_outer_outer_F4_even (hset : StandardSetting G L) {e' : ℕ} (he
     (hout₁ : ¬ ∃ m ∈ M₁, ∀ x ∈ M₁, t * x * t⁻¹ = m * x * m⁻¹)
     (htM₂ : t ∈ normalizer (M₂ : Set G))
     (hout₂ : ¬ ∃ m ∈ M₂, ∀ x ∈ M₂, t * x * t⁻¹ = m * x * m⁻¹) : False := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   set C₁ := M₁ ⊓ centralizer ({t} : Set G) with hC₁
   set C₂ := M₂ ⊓ centralizer ({t} : Set G) with hC₂
   obtain ⟨hC₁perf, hC₁card⟩ := perfect_card_inf_centralizer_of_outer_F4 ht hK₁ e₁ htM₁ hout₁
   obtain ⟨hC₂perf, hC₂card⟩ := perfect_card_inf_centralizer_of_outer_F4 ht hK₂ e₂ htM₂ hout₂
   have hPL : C₁ ⊔ C₂ ≤ L := std_perfect_le hset hOut htC ht
-    (commutator_sup_eq_sup_of_perfect hC₁perf hC₂perf) (sup_le inf_le_right inf_le_right)
+    (commutator_sup_eq_of_perfect hC₁perf hC₂perf) (sup_le inf_le_right inf_le_right)
   have h12 : C₂ ≤ centralizer (C₁ : Set G) := fun y hy =>
     (Subgroup.centralizer_le fun x hx => (inf_le_left : C₁ ≤ M₁) hx)
       (h₁₂ ((inf_le_left : C₂ ≤ M₂) hy))
   have hdisj : C₁ ⊓ C₂ = ⊥ := le_bot_iff.1 ((inf_le_inf (inf_le_left : C₁ ≤ M₁)
     (inf_le_left : C₂ ≤ M₂)).trans (inf_eq_bot_of_le_centralizer_F4 e₁ h₁₂).le)
   have hdvd := Subgroup.card_dvd_of_le hPL
-  rw [card_sup_eq_mul_of_le_centralizer h12 hdisj, hC₁card, hC₂card, Nat.card_congr e.toEquiv,
+  rw [card_sup_of_commute h12 hdisj, hC₁card, hC₂card, Nat.card_congr e.toEquiv,
     CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hK,
     show (2 : ℕ) ^ (2 * e') = (2 ^ e') ^ 2 by rw [← pow_mul, mul_comm], ← sq] at hdvd
   exact not_sq_ordF4_dvd_ordF4_sq he hdvd

@@ -17,6 +17,7 @@ public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.Schreier.J4SThreeDataInputs
 public meta import CFSG.Sporadic.Schreier.J4SKCent
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem q3Elt_parent
   generalize (q3Par[k]!)[1]! = g at hg heq ⊢
   have h := actsBy_mul (q3Elt_spec (by omega : p < 27)).2 (q3gen_acts hg)
   rw [← heq] at h
-  exact eq_of_actsBy (Q3_le_K (q3Elt_spec hk).1)
+  exact CertificateChecks.KernelJ4Count.eq_of_actsBy' (Q3_le_K (q3Elt_spec hk).1)
     (K.mul_mem (Q3_le_K (q3Elt_spec (by omega : p < 27)).1) (q3gen_mem_K g)) (q3Elt_spec hk).2 h
 
 theorem rep_q3PairK :
@@ -57,16 +58,12 @@ theorem rep_q3PairK :
         by_contra hne
         exact h ⟨Nat.pos_of_ne_zero hne, ((q3_all k hk).2.2.1 (Nat.pos_of_ne_zero hne)).1⟩
       subst hk0
-      rw [q3Elt_zero]
+      rw [CertificateChecks.KernelJ4Count.q3Elt_zero']
       exact rep_oneP
-
-theorem card_J_eq :
-    Nat.card J = 2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43 := by
-  rw [card_J j4Facts]; norm_num
 
 theorem card_Q3_sylow_J :
     Nat.card Q3 = 3 ^ (Nat.card J).factorization 3 := by
-  rw [card_Q3, card_J_eq]
+  rw [CertificateChecks.KernelJ4Count.card_Q3', QT2.card_J_factored]
   have h2 : Nat.Prime 2 := Nat.prime_two
   have h3 : Nat.Prime 3 := Nat.prime_three
   have h5 : Nat.Prime 5 := by norm_num
@@ -78,7 +75,7 @@ theorem card_Q3_sylow_J :
   have h37 : Nat.Prime 37 := by norm_num
   have h43 : Nat.Prime 43 := by norm_num
   repeat rw [Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
+  simp only [add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
     Nat.Prime.factorization h5, Nat.Prime.factorization h7, Nat.Prime.factorization_pow h11,
     Nat.Prime.factorization h23, Nat.Prime.factorization h29, Nat.Prime.factorization h31,
     Nat.Prime.factorization h37, Nat.Prime.factorization h43, Finsupp.single_apply]
@@ -99,12 +96,12 @@ theorem R3E_J4_elements_of_order_two_or_three_have_rank_at_least_three :
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hP : IsPGroup 3 (Subgroup.zpowers g) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h3, pow_one])
-    obtain ⟨c, hc⟩ := exists_conj_mem_sylow (Sylow.ofCard Q3 card_Q3_sylow_J) hP
+    obtain ⟨c, hc⟩ := Schreier.Tits.exists_conj_mem_sylow (Sylow.ofCard Q3 card_Q3_sylow_J) hP
     rw [Sylow.coe_ofCard] at hc
-    obtain ⟨k, hk, hke⟩ := mem_Q3_iff.1 hc
+    obtain ⟨k, hk, hke⟩ := CertificateChecks.KernelJ4Count.mem_Q3_iff'.1 hc
     have hk0 : k ≠ 0 := by
       rintro rfl
-      rw [q3Elt_zero] at hke
+      rw [CertificateChecks.KernelJ4Count.q3Elt_zero'] at hke
       have : g = 1 := by
         have e : g = c⁻¹ * (c * g * c⁻¹) * c := by group
         rw [e, ← hke]; group

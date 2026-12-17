@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Certificates.Kernel.Sporadic.OddCore.Glue
@@ -13,16 +12,13 @@ namespace CFSG.KS.PEnum
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem penumSl_spec {n w m nw k cnt lo len : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat}
     (h : penumSlK n w m nw conj G GI k cnt T PL POS SRT SRI lo len = true) :
     ∀ i, lo ≤ i → i < lo + len → i < cnt →
       penumPtK n w m nw conj G GI k cnt T PL POS SRT SRI i = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_app'] at h'
+  rw [KC.C690.gcSB] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
@@ -35,7 +31,7 @@ theorem penumPt_canon {n w m nw k cnt i : Nat} {conj : Bool} {G GI T PL POS SRT 
     (h : penumPtK n w m nw conj G GI k cnt T PL POS SRT SRI i = true) :
     canonK n w m nw (T i) = true := by
   unfold penumPtK at h
-  rw [strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   exact ((bAnd_iff _ _).1 h).1
 
 @[expose] noncomputable def gensK (gs : Array (Array Nat)) (n w k : Nat) (G : Nat → Nat) : Bool :=
@@ -50,9 +46,6 @@ theorem gensOK_of {gs : Array (Array Nat)} {n w k : Nat} {G : Nat → Nat}
   obtain ⟨hb, hc⟩ := (bAnd_iff _ _).1 (allN_spec h2 j hj)
   exact ⟨unpack_eq_of_bindArrK hb, hc⟩
 
-theorem unpack_size (n w p : Nat) : (unpack n w p).size = n := by
-  simp [unpack]
-
 theorem beq_unpack {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
     (hq : canonK n w (mask w) (n * w) q = true) :
     (unpack n w p == unpack n w q) = Nat.beq p q := by
@@ -66,11 +59,11 @@ theorem beq_unpack {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
       exact absurd h (by decide)
     simpa using hne
   · have he : unpack n w p = unpack n w q := by
-      apply Array.ext (by rw [unpack_size, unpack_size])
+      apply Array.ext (by rw [SporSch.RuOrbKS.unpack_sizeR, SporSch.RuOrbKS.unpack_sizeR])
       intro i hi _
-      have := (CertificateChecks.KernelSpor.OddCore.eqA_iff n _ _).1 h i (by rwa [unpack_size] at hi)
+      have := (CertificateChecks.KernelSpor.OddCore.eqA_iff n _ _).1 h i (by rwa [SporSch.RuOrbKS.unpack_sizeR] at hi)
       have hi' : i < (unpack n w q).size := by
-        rw [unpack_size] at hi ⊢
+        rw [SporSch.RuOrbKS.unpack_sizeR] at hi ⊢
         exact hi
       rwa [getElem!_pos _ i hi, getElem!_pos _ i hi'] at this
     simp [he]

@@ -141,7 +141,7 @@ theorem card_T0 : Nat.card T0 = 32 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   Sylow.ofCard T0 (by
     rw [card_T0, card_G35, show (372000 : ℕ) = 2 ^ 5 * 11625 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp)

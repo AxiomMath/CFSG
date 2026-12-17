@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcBasic
 public import CFSG.LieType.Steinberg.CentralExt.G2FourMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.F4TwoMultiplier
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitE7
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,18 +15,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped commutatorElement
 
 namespace LayerCycExc
-
-theorem commutator_eq_top_of_simple {R : Type*} [Group R] (hs : IsSimpleGroup R)
-    (hnab : ∃ a b : R, a * b ≠ b * a) : commutator R = ⊤ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator R) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hmem : ⁅a, b⁆ ∈ commutator R := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp hmem)
-  · exact h
 
 theorem dvd_or_of_largeEvenSplit_untwisted {p : ℕ} {lab : LargeEvenLabel}
     (hu : LargeEvenUntwisted lab.tag) (hs : LargeEvenSplit p lab) :
@@ -139,35 +128,35 @@ theorem largeEvenLabelAll_layerCenterCyclic_adj
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, i1, i2, hK, hq⟩ := hQ
     refine ⟨K, i1, i2, hK, hq, fun hsimple hnab => ?_⟩
-    have := LayerCC.charP_two_of_natCard hK
+    have := charP_two_of_card hK
     exact ggLayerCenterCyclic_recipeChevalley_of_adj (τ := .G2) hp
       (TableB.torusSubgroup_eq_top_of_mul_eq_smul _ K TableB.cartanG2_inv fun s => ⟨s, pow_one s⟩)
-      (LayerCycExc.commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_G2 hp hp2)
+      (ssexc_commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_G2 hp hp2)
       (hG2 K n hn2 hK p hp hp2 hsplit)
   · dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, i1, i2, hK, hq⟩ := hQ
     refine ⟨K, i1, i2, hK, hq, fun hsimple hnab => ?_⟩
-    have := LayerCC.charP_two_of_natCard hK
+    have := charP_two_of_card hK
     exact ggLayerCenterCyclic_recipeChevalley_of_adj (τ := .F4) hp
       (TableB.torusSubgroup_eq_top_of_mul_eq_smul _ K TableB.cartanF4_inv fun s => ⟨s, pow_one s⟩)
-      (LayerCycExc.commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_F4 hp hp2)
+      (ssexc_commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_F4 hp hp2)
       (hF4 K n hn hK p hp hp2 hsplit)
   · dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, i1, i2, hK, hq⟩ := hQ
     refine ⟨K, i1, i2, hK, hq, fun hsimple hnab => ?_⟩
-    have := LayerCC.charP_two_of_natCard hK
+    have := charP_two_of_card hK
     exact ggLayerCenterCyclic_recipeChevalley_of_adj (τ := .E7) hp
       (TableB.torusSubgroup_eq_top_of_mul_eq_smul _ K TableB.cartanE7_adj
         (TableB.exists_sq_eq_of_charTwo K))
-      (LayerCycExc.commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_E7 hp hp2)
+      (ssexc_commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_E7 hp hp2)
       (hE7 K n hn hK p hp hp2 hsplit)
   · dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, i1, i2, hK, hq⟩ := hQ
     refine ⟨K, i1, i2, hK, hq, fun hsimple hnab => ?_⟩
-    have := LayerCC.charP_two_of_natCard hK
+    have := charP_two_of_card hK
     exact ggLayerCenterCyclic_recipeChevalley_of_adj (τ := .E8) hp
       (TableB.torusSubgroup_eq_top_of_mul_eq_smul _ K TableB.cartanE8_inv fun s => ⟨s, pow_one s⟩)
-      (LayerCycExc.commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_E8 hp hp2)
+      (ssexc_commutator_eq_top_of_simple hsimple hnab) (ggPSections_adjointGroup_E8 hp hp2)
       (hE8 K n hn hK p hp hp2 hsplit)
 
 end CFSG.StandardType

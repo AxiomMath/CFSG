@@ -23,19 +23,6 @@ private theorem coe_mem_of_mem_commutator {G : Type*} [Group G] {N : Subgroup G}
     tauto
   exact hle hx
 
-private theorem isElemAbelian_comap_of_inj {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {B : Subgroup H} (hB : IsElemAbelian p B) {f : G →* H} (hf : Function.Injective f) :
-    IsElemAbelian p (B.comap f) := by
-  have := hB.1
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩,
-    fun x hx => hf (by rw [map_pow, hB.2 _ hx, map_one])⟩
-  have hc := congrArg Subtype.val (mul_comm' (⟨f a, a.2⟩ : B) ⟨f b, b.2⟩)
-  simpa using hc
-
-private theorem mulAutCongr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) :=
-  MulEquiv.ext fun y => by simp
-
 private theorem exists_mulEquiv_of_index_two {A G H : Type} [Group A] [Group G] [Group H]
     (e : A ≃* H) (j : G →* H) (hj : Function.Injective j) (hcard : Nat.card H = 2 * Nat.card G)
     (hG : Nat.card G ≠ 0) {P : Subgroup A} (hinn : ∀ x ∈ P, e x ∈ j.range)
@@ -113,7 +100,7 @@ theorem exists_mulEquiv_fi24R {S : Type} [Group S] [Finite S]
     rw [range_jR]
     refine (fi24_mem_JR_iff _).2 ⟨(φ.trans b.symm) s, ?_⟩
     rw [MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-    exact @mulAutCongr_conj S _ _ Units.instGroup (φ.trans b.symm) s
+    exact @ComponentClassification.OuterAutomorphisms.congr_conj S _ _ Units.instGroup (φ.trans b.symm) s
   have key := exists_mulEquiv_of_index_two (A := MulAut S) (G := J) (H := R)
   exact key e₀ jR jR_injective (by rw [card_R, card_J]) (by rw [card_J]; norm_num) hinn hR0
     hR0c hz hzc hz1 hBi hB hBc hBz hBR fun t ht2 ht1 E T h1 h2 h3 h4 h5 h6 h7 =>

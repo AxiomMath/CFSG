@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrOddTimesTwoTransport
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitLocation
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -10,31 +12,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
-
-theorem Eight.le_normalizer_of_commute₂ {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : B ≤ normalizer (A : Set G) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rwa [← hAB x hx y hy, mul_inv_cancel_right]
-  · intro hx
-    have h1 := hAB _ hx y hy
-    have h2 : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * (y * x * y⁻¹ * y) := by group
-        _ = y⁻¹ * (y * (y * x * y⁻¹)) := by rw [h1]
-        _ = y * x * y⁻¹ := by group
-    rw [h2]
-    exact hx
-
-theorem Eight.exists_mul_of_mem_sup₂ {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ y ∈ A, ∃ w ∈ B, x = y * w := by
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_right_le_normalizer_left A B (Eight.le_normalizer_of_commute₂ hAB)] at hx'
-  obtain ⟨y, hy, w, hw, rfl⟩ := hx'
-  exact ⟨y, hy, w, hw, rfl⟩
 
 theorem eq_sup_inf_of_elemAb {G : Type*} [Group G] [Finite G] {A B E : Subgroup G}
     (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hdisj : A ⊓ B = ⊥) (hE : E ≤ A ⊔ B)
@@ -90,7 +67,7 @@ theorem eq_sup_inf_of_elemAb {G : Type*} [Group G] [Finite G] {A B E : Subgroup 
   have hcB := hB EB (fun y hy => hy.1) hEB2
   have hle : E ≤ EA ⊔ EB := by
     intro e he
-    obtain ⟨x, hx, y, hy, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hAB (hE he)
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hE he)
     exact mul_mem_sup ⟨hx, y, hy, he⟩ ⟨hy, x, hx, he⟩
   have hc : ∀ x ∈ EA, ∀ y ∈ EB, x * y = y * x := fun x hx y hy => hAB x hx.1 y hy.1
   have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute EA EB hc).1
@@ -104,9 +81,9 @@ theorem eq_sup_inf_of_elemAb {G : Type*} [Group G] [Finite G] {A B E : Subgroup 
   have heq : E = EA ⊔ EB := eq_of_le_of_card_ge hle h2
   refine le_antisymm ?_ (sup_le inf_le_left inf_le_left)
   have hA' : EA ≤ E ⊓ A := fun x hx =>
-    mem_inf.mpr ⟨heq ▸ (mem_sup_left hx : x ∈ EA ⊔ EB), hx.1⟩
+    mem_inf.mpr ⟨heq ▸ (Subgroup.mem_sup_left hx : x ∈ EA ⊔ EB), hx.1⟩
   have hB' : EB ≤ E ⊓ B := fun y hy =>
-    mem_inf.mpr ⟨heq ▸ (mem_sup_right hy : y ∈ EA ⊔ EB), hy.1⟩
+    mem_inf.mpr ⟨heq ▸ (Subgroup.mem_sup_right hy : y ∈ EA ⊔ EB), hy.1⟩
   calc E = EA ⊔ EB := heq
     _ ≤ (E ⊓ A) ⊔ (E ⊓ B) := sup_le_sup hA' hB'
 

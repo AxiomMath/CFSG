@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.KInputsLie
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811Centre
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -12,31 +13,6 @@ open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
   (LieFam811 IsLieFam811 IsLie811 qPlusPi qMinusPi center_eq_bot_of_isLie811_of_ne
     card_center_dvd_of_isLie811_l7)
-
-private theorem four_le_pRank_of_statedClassicalModel_psl {X : Type} [Group X] [Finite X]
-    {n r f : ℕ} (hr2 : r ≠ 2) (hn : 4 ≤ n) (h : StatedClassicalModel X .PSL n r f) :
-    4 ≤ CFSG.Open.pRank r (⊤ : Subgroup X) := by
-  rcases (CFSG.SectionRank.classical_model_rank (p := r) hr2 h).2.2 with
-    ⟨-, h⟩ | ⟨ht, -⟩ | ⟨ht, -⟩ | h4
-  · rcases h with ⟨h2, -⟩ | ⟨h3, -⟩ | h4
-    · omega
-    · omega
-    · exact h4
-  · cases ht
-  · cases ht
-  · exact h4
-
-private theorem four_le_pRank_of_statedClassicalModel_psu {X : Type} [Group X] [Finite X]
-    {n r f : ℕ} (hr2 : r ≠ 2) (hn : 4 ≤ n) (h : StatedClassicalModel X .PSU n r f) :
-    4 ≤ CFSG.Open.pRank r (⊤ : Subgroup X) := by
-  rcases (CFSG.SectionRank.classical_model_rank (p := r) hr2 h).2.2 with
-    ⟨ht, -⟩ | ⟨-, h⟩ | ⟨ht, -⟩ | h4
-  · cases ht
-  · rcases h with ⟨h3, -⟩ | h4
-    · omega
-    · exact h4
-  · cases ht
-  · exact h4
 
 private theorem four_le_pRank_of_statedClassicalModel_psp {X : Type} [Group X] [Finite X]
     {n r f : ℕ} (hr2 : r ≠ 2) (hn : 3 ≤ n) (h : StatedClassicalModel X .PSp n r f) :
@@ -124,16 +100,16 @@ private theorem four_le_pRank_of_isLieFam811 {X : Type} [Group X] [Finite X]
       (hm.statedClassicalModel (by decide))
   · obtain ⟨-, -, hm⟩ := hfam
     rcases hm with ⟨-, hm⟩ | ⟨-, hm⟩
-    · exact four_le_pRank_of_statedClassicalModel_psl hr2 (by norm_num)
+    · exact RankThree.PartTwo.Sec19.SimsC198.four_le_pRank_psl hr2 (by norm_num)
         (hm.statedClassicalModel (by decide))
-    · exact four_le_pRank_of_statedClassicalModel_psu hr2 (by norm_num)
+    · exact RankThree.PartTwo.Sec19.SimsC198.four_le_pRank_psu hr2 (by norm_num)
         (hm.statedClassicalModel (by decide))
   all_goals
     obtain ⟨-, hm⟩ := hfam
     rcases hm with ⟨-, hm⟩ | ⟨-, hm⟩
-    · exact four_le_pRank_of_statedClassicalModel_psl hr2 (by norm_num)
+    · exact RankThree.PartTwo.Sec19.SimsC198.four_le_pRank_psl hr2 (by norm_num)
         (hm.statedClassicalModel (by decide))
-    · exact four_le_pRank_of_statedClassicalModel_psu hr2 (by norm_num)
+    · exact RankThree.PartTwo.Sec19.SimsC198.four_le_pRank_psu hr2 (by norm_num)
         (hm.statedClassicalModel (by decide))
 
 theorem lieOddCharRank_holds :

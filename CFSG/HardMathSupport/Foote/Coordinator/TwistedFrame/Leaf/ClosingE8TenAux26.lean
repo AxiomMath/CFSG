@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux22
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenData6
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenNat
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -16,8 +19,6 @@ open E8TenTwo
 section F4
 
 variable {L : Type} [Field L] [CharP L 2]
-
-theorem two_eq_zero_L : (2 : L) = 0 := CharP.cast_eq_zero L 2
 
 @[expose] def emb (ω : L) (x : ℕ) : L :=
   if x = 1 then 1 else if x = 2 then ω else if x = 3 then ω + 1 else 0
@@ -33,14 +34,14 @@ omit [CharP L 2] in
 
 theorem char2_aux {ω : L} (hω : ω ^ 2 + ω + 1 = 0) :
     (2 : L) = 0 ∧ (3 : L) = 1 ∧ (4 : L) = 0 ∧ ω ^ 2 = ω + 1 ∧ ω ^ 3 = 1 := by
-  have h2 := two_eq_zero_L (L := L)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := L)
   refine ⟨h2, by linear_combination h2, by linear_combination 2 * h2,
     by linear_combination hω - (ω + 1) * h2, ?_⟩
   linear_combination (ω - 1) * hω
 
 theorem emb_xor {ω : L} {x y : ℕ} (hx : x < 4) (hy : y < 4) :
     emb ω (x ^^^ y) = emb ω x + emb ω y := by
-  have h2 := two_eq_zero_L (L := L)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := L)
   interval_cases x <;> interval_cases y <;> simp [emb] <;> ring_nf <;> simp [h2]
 
 theorem emb_f4mulW {ω : L} (hω : ω ^ 2 + ω + 1 = 0) {x : ℕ} (hx : x < 4) :
@@ -62,24 +63,12 @@ theorem emb_f4sq {ω : L} (hω : ω ^ 2 + ω + 1 = 0) {x : ℕ} (hx : x < 4) :
   interval_cases x <;> simp [emb, f4sq] <;> ring_nf <;> simp [h2, hω2] <;>
     first | done | ring1 | linear_combination (-1 : L) * h2
 
-omit [CharP L 2] in
-theorem omega_ne_zero {ω : L} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  rintro rfl
-  simp at hω
-
-theorem omega_add_one_ne_zero {ω : L} (hω : ω ^ 2 + ω + 1 = 0) : ω + 1 ≠ 0 := by
-  intro h
-  have h2 := two_eq_zero_L (L := L)
-  have : ω = -1 := by linear_combination h
-  rw [this] at hω
-  exact one_ne_zero (by linear_combination hω)
-
 theorem emb_eq_zero {ω : L} (hω : ω ^ 2 + ω + 1 = 0) {x : ℕ} (hx : x < 4) (h : emb ω x = 0) :
     x = 0 := by
   interval_cases x
   · rfl
   · simp at h
-  · exact absurd (by simpa using h) (omega_ne_zero hω)
+  · exact absurd (by simpa using h) (root_ne_zero hω)
   · exact absurd (by simpa using h) (omega_add_one_ne_zero hω)
 
 omit [CharP L 2] in
@@ -88,7 +77,7 @@ theorem quad_pow4 {z : L} (hz : z ^ 2 + z + 1 = 0) : z ^ 4 = z := by
 
 theorem emb_pow4 {ω : L} (hω : ω ^ 2 + ω + 1 = 0) {x : ℕ} (hx : x < 4) :
     emb ω x ^ 4 = emb ω x := by
-  have h2 := two_eq_zero_L (L := L)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := L)
   interval_cases x
   · simp
   · simp
@@ -98,7 +87,7 @@ theorem emb_pow4 {ω : L} (hω : ω ^ 2 + ω + 1 = 0) {x : ℕ} (hx : x < 4) :
 
 theorem F4_cases {ω : L} (hω : ω ^ 2 + ω + 1 = 0) {c : L} (hc : c ^ 4 = c) :
     ∃ a : ℕ, a < 4 ∧ c = emb ω a := by
-  have h2 := two_eq_zero_L (L := L)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := L)
   have h0 : c * ((c - 1) * (c ^ 2 + c + 1)) = 0 := by linear_combination hc
   rcases mul_eq_zero.1 h0 with h | h
   · exact ⟨0, by norm_num, by simpa using h⟩

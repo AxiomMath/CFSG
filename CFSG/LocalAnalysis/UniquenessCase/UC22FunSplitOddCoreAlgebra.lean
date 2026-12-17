@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.A3L3.StepsBase
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreFrame
 public import CFSG.Quasithin.EmptyFaithful.S152N2Grp
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,14 +23,14 @@ theorem odd_card_classicalInvolutionOddCore_map (H : Subgroup X) :
       (f := H.subtype) H.subtype_injective
   rw [hcard]
   change Odd (Nat.card ↥(CFSG.oddCore ↥H))
-  exact CFSG.Quasithin.A38.odd_card_oddCore ↥H
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥H
 
 omit [Finite X] in
 theorem normalizer_classicalInvolutionOddCore_map (H : Subgroup X) :
     H ≤ Subgroup.normalizer
       (((classicalInvolutionOddCore ↥H).map H.subtype : Subgroup X) : Set X) :=
-  CFSG.ASVolI.burnsideA315y_le_normalizer_map (H := H)
-    (R := classicalInvolutionOddCore ↥H)
+  burnsideA315y_le_normalizer_map (R := H)
+    (T := classicalInvolutionOddCore ↥H)
 
 theorem oddCore_map_le_of_permuting {B P H : Subgroup X}
     (hBo : Odd (Nat.card ↥B)) (hP : IsPGroup 2 P) (hH : H = B ⊔ P)
@@ -43,7 +44,7 @@ theorem oddCore_map_le_of_permuting {B P H : Subgroup X}
   have hBH : B ≤ H := hH.symm ▸ le_sup_left
   have hBN : B ≤ Subgroup.normalizer (O : Set X) := hBH.trans hHnorm
   have hNH : O ≤ B ⊔ P := hH ▸ hOH
-  exact CFSG.ASVolI.burnsideA315y_le_of_odd hBo hP hperm hNH hBN hOodd
+  exact Quasithin.H13.le_of_odd_of_le_sup hBo hP hperm hNH hBN hOodd
 
 theorem isSolvable_of_eq_sup {B P H : Subgroup X}
     (hBab : IsMulCommutative ↥B) (hBo : Odd (Nat.card ↥B)) (hP : IsPGroup 2 P)
@@ -58,8 +59,8 @@ theorem not_three_dvd_card_of_eq_sup {B P H : Subgroup X}
     (hperm : (B : Set X) * (P : Set X) = (P : Set X) * (B : Set X))
     (hB3 : ¬ 3 ∣ Nat.card ↥B) : ¬ 3 ∣ Nat.card ↥H := by
   have hcard : Nat.card ↥(B ⊔ P) = Nat.card ↥B * Nat.card ↥P :=
-    CFSG.ASVolI.burnsideA315x_card_sup hperm
-      (CFSG.ASVolI.burnsideA315y_inf_eq_bot_of_odd hBo hP)
+    Quasithin.H.Tri.card_sup_eq_mul hperm
+      (uc22p2214_inf_eq_bot_of_odd hBo hP)
   rw [hH, hcard]
   intro h3
   rcases Nat.prime_three.dvd_mul.mp h3 with h3B | h3P

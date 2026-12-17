@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -172,7 +173,7 @@ theorem le_of_isComponentOf_centralizer_inf {G : Type} [Group G] [Finite G]
         rw [hanti k₁ k₂, mul_inv_rev] }
   have : Group.IsPerfect ↥Kb := ⟨hK.2.2.1⟩
   have : Group.IsSolvable ↥Q := hQs
-  have hψ : ψ = 1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one ψ
+  have hψ : ψ = 1 := hom_eq_one ψ
   intro k hk
   have hval : (qf ⟨k, hk⟩)⁻¹ = 1 := by
     have h := congrArg (fun f : Kb →* ↥Q => (f ⟨k, hk⟩ : ↥Q)) hψ

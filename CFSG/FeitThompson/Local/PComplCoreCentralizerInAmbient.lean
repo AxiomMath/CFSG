@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Local.PiCoreQuotientPiCore
 import CFSG.FeitThompson.Local.PCoreSelfCentralizingNoNormalComplement
 import CFSG.FeitThompson.Local.PSubgroupCentralizersLiftQuotient
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG.FeitThompson
 
@@ -18,11 +19,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup QuotientGroup
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-theorem mem_normalizer_sup {g : G} {H K : Subgroup G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
 
 theorem eq_bot_of_le_normalizer_of_pComplCore_eq_bot [Finite G] [Group.IsSolvable G]
     (hp : p.Prime) (hG : pComplCore p G = ⊥) {R D : Subgroup G} (hR : IsPGroup p R)
@@ -43,7 +39,7 @@ theorem eq_bot_of_le_normalizer_of_pComplCore_eq_bot [Finite G] [Group.IsSolvabl
   have hinf : V ⊓ D = ⊥ := (Subgroup.disjoint_of_coprime_natCard hcop.symm).eq_bot
   have hDV : D ≤ normalizer (V : Set G) := by
     intro d hd
-    refine mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ (hDC hd)) ?_
+    refine i183_mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ (hDC hd)) ?_
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top d
   set φ : D →* MulAut V := (V.normalizerMonoidHom).comp (Subgroup.inclusion hDV) with hφ

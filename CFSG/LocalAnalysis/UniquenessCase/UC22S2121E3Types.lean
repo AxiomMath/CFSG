@@ -42,7 +42,7 @@ theorem uc22s2121e3_not_cartan_of_Sp_r847E3
     ((PartTwo.Three.dataOfSetup hS S).sig_prime p hp).1 hB h1
   exact uc22s2121e3_false_of_cartan_r847E3 hSE hThin hS S hS13 hSig h847T h847S hp hp5 hB hL hn
     hX hpn y.2 hyN hy
-    (hyc _ (PartTwo.s13_mem_compsP.mpr ⟨PartTwo.s13_barImage_isComponent hL, hpL⟩))
+    (hyc _ (PartTwo.s13_mem_compsP.mpr ⟨uc22p22l_barImage_isComponent hL, hpL⟩))
 
 theorem uc22s2121e3_isL2_of_isU3_r847E3 (hSE : StronglyEmbeddedFive)
     (hThin : PartTwo.ThinList13) (hS : Standing G) (S : Setup G)

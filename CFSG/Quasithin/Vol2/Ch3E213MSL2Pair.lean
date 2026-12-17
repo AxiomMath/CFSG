@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.QRCBenderSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,9 +37,9 @@ theorem eq_bot_of_normal_of_benderData {G : Type*} [Group G] [Finite G] {U P : S
     have h := (hD.isPGroup.toSylow hD.not_dvd_index).maximal_isPGroup.eq_of_ge
       (hP.to_sup_of_normal_left hD.isPGroup) le_sup_right
     exact le_sup_left.trans h.le
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hD.stronglyEmbedded.1)
+  obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hD.stronglyEmbedded.1)
   refine hx (mem_of_le_inf_conjugate hD.stronglyEmbedded hP hP1 fun p hp =>
-    ⟨le_normalizer (hPU hp), mem_conjugate_iff.2 ?_⟩)
+    ⟨le_normalizer (hPU hp), GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩)
   exact le_normalizer (hPU (hPn.conj_mem p hp x))
 
 variable {H : Type} [Group H] [Finite H]
@@ -68,7 +70,7 @@ theorem qrc_pair_of_sl2
   have hE4 : 4 ≤ Nat.card E := hEcard ▸ hVQ
   have hEel : IsElementaryAbelian 2 E := IsElementaryAbelian.map π
   have hES : E ≤ S := map_mono hVT
-  have : CharP k₀ 2 := CFSG.ShultStronglyClosedTI.LinearModel.charP_two_of_card hk₀
+  have : CharP k₀ 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk₀
   have hD₀ := benderData_sl2 hk₀
   have hco : IsCoatom (sl2Borel k₀) := sl2_normalizer_upperUnipotent (k := k₀) ▸ hD₀.isCoatom
   have hR2 : IsPGroup 2 (inSubgroup (pCore 2) B) := (pCore_isPGroup (p := 2) (G := B)).map _
@@ -152,6 +154,6 @@ theorem qrc_pair_of_sl2
       (p2PSLEquiv _).symm, ?_⟩
   rw [← map_map, hψM, hBL, map_mulEquiv_trans, map_mulEquiv_trans,
     map_subgroupOf_equivMapOfInjective, he₁B]
-  exact map_symm_eq_of_map_eq _ map_p2Equiv_projUpperTriangular
+  exact QuasiDihedralFusion.map_symm_eq_of_map_eq _ map_p2Equiv_projUpperTriangular
 
 end CFSG.Quasithin.Ch3E213M.SL2Pair

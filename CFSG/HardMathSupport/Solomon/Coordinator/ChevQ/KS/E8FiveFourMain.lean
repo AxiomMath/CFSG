@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest3
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveFourFrame
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveSylowRat
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveFourCount
+import CFSG.Shared.RankThree.PartOne.KE.CTStatement
 
 public noncomputable section
 

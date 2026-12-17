@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbSub
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEightFive
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5CompY
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5FourT
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,18 +138,18 @@ theorem Emb5Cfg.normal_of_component (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2
     have hlt : K < G := lt_of_le_of_ne hKG hKne
     have hadm : Adm5 K (Subgroup.zpowers z) Y :=
       { hTG := Subgroup.zpowers_le.mpr hzK
-        hT1 := zpowers_ne_bot hz1
-        hT2 := isPGroup_zpowers_of_sq hz2
+        hT1 := zpowers_ne_bot_of_ne_one hz1
+        hT2 := GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2
         hYC := by
           refine fun y' hy' => ⟨le_conjClosure.trans hNK hy', ?_⟩
-          rw [centralizer_zpowers_eq]
+          rw [centralizer_zpowers_om]
           exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
             rw [Set.mem_singleton_iff] at hh
             subst hh
             exact (Subgroup.mem_centralizer_iff.mp hzC.2 y' hy').symm
         hsub := by
           have hcent := cfg.cent z hzC hz1 hz2
-          rw [centralizer_zpowers_eq]
+          rw [centralizer_zpowers_om]
           refine CFSG.GroupTheory.isSubnormal_subgroupOf_of_le (inf_le_inf_right _ hKG) hcent
         h3 := cfg.adm.h3
         h4 := cfg.adm.h4 }

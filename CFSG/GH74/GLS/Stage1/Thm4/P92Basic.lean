@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm4.L97b
 public import CFSG.GH74.GLS.Bg.Iii2.Basic
 public import CFSG.GH74.GLS.C3.Layer1.St1RigOrd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,34 +17,6 @@ open scoped commutatorElement
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem comm_of_sq {E : Subgroup G} (h : ∀ x ∈ E, x * x = 1) :
-    ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := by
-  intro a ha b hb
-  have hab := h (a * b) (E.mul_mem ha hb)
-  have ha' := inv_eq_of_mul_eq_one_right (h a ha)
-  have hb' := inv_eq_of_mul_eq_one_right (h b hb)
-  have h1 : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-  rw [mul_inv_rev, ha', hb'] at h1
-  exact h1
-
-theorem isPGroup_two_of_sq {E : Subgroup G} (h : ∀ a ∈ E, a * a = 1) : IsPGroup 2 ↥E := by
-  rw [IsPGroup.iff_orderOf]
-  intro g
-  have hg : (g : G) * g = 1 := h g g.2
-  have hg2 : g ^ 2 = 1 := Subtype.ext (by rw [sq]; exact hg)
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hg2) with h | h
-  · exact ⟨0, by simpa using h⟩
-  · exact ⟨1, by simpa using h⟩
-
-theorem mem_zpowers_involution {y x : G} (hy : y * y = 1) (hx : x ∈ zpowers y) : x = 1 ∨ x = y := by
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hx
-  have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-  rcases Int.even_or_odd j with ⟨m, hm⟩ | ⟨m, hm⟩
-  · left
-    rw [hm, ← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 end Elementary
 
@@ -116,41 +89,6 @@ theorem exists_sylow_mem [Finite G] {C : Subgroup G} {x : G} (hxC : x ∈ C) (hx
     rw [← zpow_add, ← two_mul, zpow_mul, h2, one_zpow]
   obtain ⟨S, hS⟩ := hW.exists_le_sylow
   exact ⟨(S : Subgroup ↥C).map C.subtype, ⟨S, rfl⟩, ⟨⟨x, hxC⟩, hS (Subgroup.mem_zpowers _), rfl⟩⟩
-
-omit [Finite G] in
-theorem exists_sylow_ge [Finite G] {C S : Subgroup G} (hS : IsPGroup 2 ↥S) (hSC : S ≤ C) :
-    ∃ T : Subgroup G, IsSylowOf 2 T C ∧ S ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS' : IsPGroup 2 ↥(S.subgroupOf C) := hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSC).symm
-  obtain ⟨Q, hQ⟩ := hS'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥C).map C.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hSC hx⟩, hQ hx, rfl⟩
-
-theorem exists_involution_normal_center {T N : Subgroup G} (hT : IsPGroup 2 ↥T) (hNT : N ≤ T)
-    (hN : ∀ t ∈ T, ∀ n ∈ N, t * n * t⁻¹ ∈ N) (hne : N ≠ ⊥) :
-    ∃ w ∈ N, orderOf w = 2 ∧ ∀ t ∈ T, t * w = w * t := by
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  let N₀ : Subgroup ↥T := N.subgroupOf T
-  have hN₀ : N₀.Normal := ⟨fun n hn g => by
-    have := hN (g : G) g.2 (n : G) (Subgroup.mem_subgroupOf.mp hn)
-    exact Subgroup.mem_subgroupOf.mpr (by simpa using this)⟩
-  have hN₀ne : N₀ ≠ ⊥ := by
-    intro h
-    apply hne
-    rw [eq_bot_iff]
-    intro n hn
-    have hmem : (⟨n, hNT hn⟩ : ↥T) ∈ N₀ := Subgroup.mem_subgroupOf.mpr hn
-    rw [h, Subgroup.mem_bot] at hmem
-    have : n = 1 := congrArg Subtype.val hmem
-    rw [this]; exact Subgroup.one_mem _
-  have hX := Group.IsNilpotent.inf_center_ne_bot_of_normal hN₀ne
-  obtain ⟨w, hw, hwo⟩ := CFSG.ABGLocalTools.exists_mem_orderOf_eq_two
-    (hT.to_subgroup (N₀ ⊓ center ↥T)) hX
-  refine ⟨(w : G), Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hw).1, ?_, fun t ht => ?_⟩
-  · rw [Subgroup.orderOf_coe]
-    exact hwo
-  · have := Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp hw).2 ⟨t, ht⟩
-    exact congrArg Subtype.val this
 
 omit [Finite G] in
 theorem isRigidOfType_of_pumpUpLT {x u : G} {K J : Subgroup G} (hK : IsRigidOfType Lh x K)

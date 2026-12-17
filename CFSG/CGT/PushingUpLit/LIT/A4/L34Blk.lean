@@ -49,7 +49,7 @@ theorem pCoreOf_conjSub_le (g : G) (X : Subgroup G) :
     rw [e]
     exact this
   · have : IsPGroup 2 ↥((pCoreOf 2 X).map (MulAut.conj g).toMonoidHom) :=
-      (isPGroup_pCoreOf' X).map _
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X).map _
     exact this
 
 theorem pCoreOf_conjSub (g : G) (X : Subgroup G) :
@@ -68,12 +68,6 @@ theorem conj_mem_pCoreOf {k : G} {X : Subgroup G} (h : conjSub k X = X) {w : G}
 
 theorem conjSub_inv_conjSub (g : G) (H : Subgroup G) : conjSub g⁻¹ (conjSub g H) = H := by
   rw [conjSub_conjSub, inv_mul_cancel, conjSub_one]
-
-theorem conjSub_injective (g : G) : Function.Injective (conjSub g : Subgroup G → Subgroup G) := by
-  intro H K h
-  have h2 := congrArg (conjSub g⁻¹) h
-  rwa [conjSub_conjSub, inv_mul_cancel, conjSub_one, conjSub_conjSub, inv_mul_cancel,
-    conjSub_one] at h2
 
 theorem Blk3.conj {X : Subgroup G} {a : G} (h : Blk3 X a) (g : G) :
     Blk3 (conjSub g X) (g * a * g⁻¹) where

@@ -24,6 +24,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.OutU43Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Stages
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import Certificates.Kernel.CU43Aut.SylGlue
 
 public section
 
@@ -36,10 +37,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.CentBound
 open CFSG.KC.U43Case CFSG.KC.U43Wit CFSG.KC.BfsPin
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CertificateChecks.KernelCU43Aut CertificateChecks.KernelCU43Aut.CentG CertificateChecks.KernelU43B
-
-theorem hpid : PR (pidn 820 10) 1 := Raw.Orb.prep_pidn (by norm_num) (by norm_num)
-
-theorem cK_pid : cK (pidn 820 10) = true := by decide +kernel
 
 theorem perm_of_inv {g g' : Nat} (h : invEqK 820 10 (mask 10) (820 * 10) g g' = true) :
     ∃ G : Equiv.Perm (Fin 820), PR g G ∧ PR g' G⁻¹ :=
@@ -66,12 +63,12 @@ theorem ord3_spec {x : Nat} {X : Equiv.Perm (Fin 820)} (hx : PR x X) (cx : cK x 
   cases h3 : Nat.beq (ppw 820 10 x 3) (pidn 820 10) <;>
     cases h1 : Nat.beq (ppw 820 10 x 1) (pidn 820 10) <;> rw [h3, h1] at h <;>
     try exact absurd h (by decide)
-  refine ⟨pr_eq (pr_ppw hx 3) hpid (Nat.eq_of_beq_eq_true h3), fun hX1 => ?_⟩
+  refine ⟨pr_eq (pr_ppw hx 3) SylG.pr_pidn (Nat.eq_of_beq_eq_true h3), fun hX1 => ?_⟩
   have e1 : PR (ppw 820 10 x 1) 1 := by
     have := pr_ppw hx 1
     rwa [pow_one, hX1] at this
   have hx1 : PR x 1 := by rw [← hX1]; exact hx
-  have := pk_eq hx1 hpid cx (by decide)
+  have := pk_eq hx1 SylG.pr_pidn cx (by decide)
   have e2 : ppw 820 10 x 1 = pidn 820 10 := by rw [this]; rfl
   rw [e2] at h1
   exact absurd h1 (by rw [Nat.beq_refl]; decide)
@@ -119,7 +116,7 @@ theorem tree_facts {y₀ : Equiv.Perm (Fin 820)} (hy : PR (I4G 1) y₀) : ∀ i,
     by_cases h0 : i = 0
     · subst h0
       rw [Nat.eq_of_beq_eq_true kY0e]
-      exact ⟨cK_pid, 1, hpid, one_mem _⟩
+      exact ⟨KernelU43Cube.Glue.cK_pidn, 1, SylG.pr_pidn, one_mem _⟩
     · obtain ⟨hp, hl, he⟩ := tree_all i (Nat.pos_of_ne_zero h0) hi
       obtain ⟨cp, g, hg, hgD⟩ := ih (I4YP i) hp (by omega)
       obtain ⟨cl, g', hg', hg'D⟩ := hG (I4YL i) hl

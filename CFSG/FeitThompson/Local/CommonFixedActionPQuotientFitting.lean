@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Representations.AbelianNormalLayerDegreeBound
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Local.ChiefFactorCentralizationFittingBound
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -137,7 +138,7 @@ theorem commutator_le_fittingOfNormal_of_forall_inf_centralizer_eq [Finite G] [G
   set T : Subgroup G := zpowers t with hTdef
   have hTR : T ≤ R := zpowers_le.2 htR
   have hTcard : Nat.card ↥T = q := by rw [hTdef, Nat.card_zpowers, hord]
-  have hCT : centralizer (T : Set G) = centralizer ({t} : Set G) := centralizer_coe_zpowers t
+  have hCT : centralizer (T : Set G) = centralizer ({t} : Set G) := centralizer_zpowers_om t
   have hcentT : fittingOfNormal K ⊓ centralizer (T : Set G) = ⊥ := by
     rw [hCT, show fittingOfNormal K ⊓ centralizer ({t} : Set G)
         = fittingOfNormal K ⊓ (K ⊓ centralizer ({t} : Set G)) by

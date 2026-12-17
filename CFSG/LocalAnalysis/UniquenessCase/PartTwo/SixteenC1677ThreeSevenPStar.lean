@@ -53,7 +53,7 @@ theorem s168e3_seven_exists_inPStar {D : Data G} {V₀ V L : Subgroup G} {hV : I
         omega
       subst hr2
       obtain ⟨Δ, σ, hctx⟩ := s16e_d3_exists_ctx D hV c.setting hs hr hr5 hE
-        (by rw [s16c1610_dParam_seven]; exact hsym)
+        (by rw [s16n9b_dParam_seven]; exact hsym)
       have hY49 : Nat.card ↥(F11.Omega1p 7 (P ⊓ ⁅D.M, D.M⁆ ⊓
           F11.barPreimage11 D.M ⊥ V Xbar)) = 49 :=
         le_antisymm (not_lt.1 hbig) hcardY

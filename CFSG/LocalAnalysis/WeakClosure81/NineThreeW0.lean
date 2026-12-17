@@ -162,7 +162,7 @@ theorem not_A_le_sup (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts V K 
   rw [← Subgroup.inf_relIndex_right, inf_comm, hcomm, Subgroup.relIndex_bot_left] at h2
   have hcard : Nat.card A = Nat.card V := by
     obtain ⟨a, ha⟩ : IsGConj V A := hc.core.conj
-    rw [ha, E3.card_conjSubgroup]
+    rw [ha, S153E.card_conjSubgroup153]
   have hV3 : 2 < Nat.card V := hc.core.hyp7.2.1
   omega
 

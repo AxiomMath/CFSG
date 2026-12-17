@@ -43,7 +43,7 @@ theorem isKComp_top_of_equiv [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ 
     LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hcomp (fun hle => by
       rw [hbot2] at hle
       exact ht1 (Subgroup.mem_bot.mp (hle (Subgroup.mem_top t))))
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.topEquiv.symm : X ≃* ↥(⊤ : Subgroup X))
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.topEquiv.symm : X ≃* ↥(⊤ : Subgroup X))
   exact ⟨hPC, IsKType.congr (e1.symm.trans f) hXK⟩
 
 theorem SolCEx.false_of_equiv (hX : SolCEx X) {t : X} (ht : orderOf t = 2)

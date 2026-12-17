@@ -18,7 +18,7 @@ theorem false_of_twistedG2 (hO : LieOrderFormulasInput) {M : Type} [Group M] [Fi
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hLm : IsL4U4Mod4 (↥L ⧸ pPrimeCore 2 ↥L) p f) {r e : ℕ}
     (hS : ReeTitsModel (M ⧸ center M) .twistedG2 r e) : False := by
-  have hZL := center_eq_bot_of_isQuasisimple_of_isSimpleGroup hLq (isSimpleGroup hLm)
+  have hZL := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hLq (isSimpleGroup hLm)
   have hinj : Function.Injective ((QuotientGroup.mk' (center M)).comp L.subtype) := by
     refine (injective_iff_map_eq_one _).mpr fun l hl => ?_
     have hlZ : (l : M) ∈ center M := (QuotientGroup.eq_one_iff (l : M)).1 hl
@@ -48,7 +48,7 @@ theorem cfQPUJ6Exc_holds :
     (Subgroup.subgroupOfEquivOfLe hJle).symm
   have hJm' : LieModel (↥(J.subgroupOf (centralizer ({t} : Set M))) ⧸
       pPrimeCore 2 ↥(J.subgroupOf (centralizer ({t} : Set M)))) .PSL 2 p (2 * f) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJm
   rcases hexc with ⟨τ, r, e, hτ, hm⟩ | ⟨τ, r, e, hτ, hm⟩ | ⟨r, e, hm⟩
   ·

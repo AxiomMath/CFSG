@@ -47,7 +47,7 @@ theorem isCyclic_ringEquiv [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] : IsC
     { toFun := AlgEquiv.toRingEquiv
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
-  refine isCyclic_of_surjective ψ fun σ => ⟨AlgEquiv.ofRingEquiv (f := σ) fun x => ?_, rfl⟩
+  refine isCyclic_of_surjective ψ fun σ => ⟨AlgEquiv.ofCommutes (e := σ) fun x => ?_, rfl⟩
   have := RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod p) K)) (algebraMap (ZMod p) K)
   exact congrArg (fun g : ZMod p →+* K => g x) this
 

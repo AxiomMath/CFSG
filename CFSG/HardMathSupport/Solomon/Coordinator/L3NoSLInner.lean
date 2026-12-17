@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInnerLay
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -212,7 +214,7 @@ theorem inner_comp (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 <
         ⟨A, fun h => hΦA (by simpa using congrArg Subtype.val h)⟩
     have hqS : CFSG.Open.IsQuasisimple ↥(⁅fixSub β, fixSub β⁆) := by
       rw [hS0]
-      exact isQuasisimple_open hq0
+      exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq0
     have hperf := glaPComponent_perfect hJ
     have hJF : J ≤ fixSub β := hJ.1
     have hJS : J ≤ ⁅fixSub β, fixSub β⁆ := by
@@ -221,9 +223,9 @@ theorem inner_comp (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 <
     have hSF : ⁅fixSub β, fixSub β⁆ ≤ fixSub β := by
       rw [hS0]
       exact hΦ2le
-    have hsn := isSubnormal_of_le_of_le hJ.2.1 hJS hSF
+    have hsn := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJS hSF
     exact ⟨Φ2, hS0.symm.trans (eq_of_isSubnormal_of_quasisimple hqS hsn hperf
-      (glaPComponent_ne_bot hJ)).symm⟩
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ)).symm⟩
   · exact fun J hJ =>
       (hnone (isSolvable_centMod _ _ (by have := hcyc; exact inferInstance)) J hJ).elim
 

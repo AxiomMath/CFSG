@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLongRoot
 import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -915,7 +918,7 @@ theorem centralizer_twoCentralElt_eq_sup :
     have e : g = ((g' * m'⁻¹ : C) : StatedSp n K) * leviHom hpq a hb g' := by
       simp [g', m']
     rw [e]
-    exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right ⟨g', rfl⟩)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right ⟨g', rfl⟩)
   · rintro _ ⟨g, rfl⟩
     exact leviHom_mem_centralizer hpq hb g
 
@@ -1038,7 +1041,7 @@ theorem c2_blocks [CharP K 2] {g : StatedSp n K}
     have e' := (mul_eq_zero.1 e).resolve_left hAqq0
     linear_combination e'
   have hApp : App = Aqq := by linear_combination c1 + hDpp + hDqp - Apq * h2
-  have hApp1 : App = 1 := eq_one_of_mul_self_eq_one_of_charTwo (by
+  have hApp1 : App = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by
     linear_combination hAA + App * hApp)
   refine ⟨hApp1, hAqp, by rw [← hApp, hApp1], by rw [hDpp, ← hApp, hApp1], by rw [hDpq, hAqp],
     by rw [hDqq, hAqp, sub_zero, hApp1], ?_⟩
@@ -1081,7 +1084,7 @@ theorem commutator_wRadical_sup_spCompl12 (hK : 4 ≤ Nat.card K) :
     have h' := congrArg Fin.val h
     rw [Fin.val_one, Fin.val_two] at h'
     omega
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK
   have hκ1 : (κ : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => hκ (Units.ext h)
   have hκ2 : ((κ⁻¹ : Kˣ) : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => hκ (inv_eq_one.1 (Units.ext h))
   have hQP : wRadical K (1 : Fin (n + 3)) 2 ≤ P := le_sup_left
@@ -1255,7 +1258,7 @@ theorem perfectCore_centralizer_c2 (hK : 4 ≤ Nat.card K) :
         ((g * m'⁻¹ : C) : StatedSp (n + 3) K) * leviHom h12 1 one_ne_zero g := by
       simp [m']
     rw [e]
-    exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right hm)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hm)
   calc perfectCore C ≤ ⁅C, C⁆ := CFSG.Quasithin.perfectCore_le_derivedSeriesOf C 1
     _ ≤ wRadical K (1 : Fin (n + 3)) 2 ⊔ spCompl12 K n := by
       rw [Subgroup.commutator_le]
@@ -1274,7 +1277,7 @@ theorem eq_bot_of_normal_of_isPGroup_statedSp [CharP K 2] {m : ℕ} (hK : 4 ≤ 
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · exact h
   exfalso
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK
   set x := rootTorusHom K m ⟨0, by omega⟩ κ
   have hxN : x ∈ N := h ▸ Subgroup.mem_top x
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -1591,15 +1594,15 @@ theorem centralizer_a2_le :
     rw [e1, e2]
     group
   rw [e]
-  refine Subgroup.mul_mem _ (mem_sup_right (mem_sup_left ⟨A, rfl⟩)) ?_
-  exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right (mem_sup_right hm))
+  refine Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨A, rfl⟩)) ?_
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (Subgroup.mem_sup_right hm))
 
 
 omit [CharP K 2] in
 theorem commutator_range_shortBlock [Finite K] {p q : Fin n} (hpq : p ≠ q) (hK : 4 ≤ Nat.card K) :
     ⁅(shortBlock K hpq).range, (shortBlock K hpq).range⁆ = (shortBlock K hpq).range := by
   have : Group.IsPerfect (StatedSp 1 K) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp 1 K (Or.inl (exists_finset_card_four hK))
+    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp 1 K (Or.inl (exists_finset_four hK))
   have : Group.IsPerfect SL(2, K) :=
     Group.IsPerfect.ofSurjective (f := (longBlockEquivOne K).symm.toMonoidHom)
       (MulEquiv.surjective _)
@@ -1727,7 +1730,7 @@ theorem eq_bot_of_normal_of_isPGroup_a2Levi [Finite K] (hK : 4 ≤ Nat.card K)
     (a2Coord h12 (one_ne_zero (α := K))).comp (Subgroup.inclusion hMC) with hφdef
   have hφ : Function.Surjective φ := by
     intro B
-    refine ⟨⟨shortBlock K h12 B, mem_sup_left ⟨B, rfl⟩⟩, Subtype.ext ?_⟩
+    refine ⟨⟨shortBlock K h12 B, Subgroup.mem_sup_left ⟨B, rfl⟩⟩, Subtype.ext ?_⟩
     exact wBlock_shortBlock h12 B
   have hNφ : N.map φ = ⊥ := by
     have : (N.map φ).Normal := Subgroup.Normal.map hN φ hφ
@@ -1776,7 +1779,7 @@ theorem eq_bot_of_normal_of_isPGroup_a2Levi [Finite K] (hK : 4 ≤ Nat.card K)
     refine ⟨fun x hx s => ?_⟩
     obtain ⟨y, hyN, hyx⟩ := hx
     have hyx' : (y : StatedSp (n + 3) K) = x := hyx
-    have hsM : (s : StatedSp (n + 3) K) ∈ a2Levi K n := mem_sup_right s.2
+    have hsM : (s : StatedSp (n + 3) K) ∈ a2Levi K n := Subgroup.mem_sup_right s.2
     have hc := hN.conj_mem y hyN ⟨s, hsM⟩
     refine ⟨_, hc, ?_⟩
     change (s : StatedSp (n + 3) K) * y * (s : StatedSp (n + 3) K)⁻¹ = (s * x * s⁻¹ : spCompl12 K n)

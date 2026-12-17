@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.U6.Core
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeDataInputs
+import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,20 +34,6 @@ namespace Snd
 
 open CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.F4M
 
-theorem andB_iff {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.andB]
-
-theorem notB_iff {a : Bool} : CFSG.KLie.CT.notB a = true ↔ a = false := by
-  cases a <;> simp [CFSG.KLie.CT.notB]
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
 theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) true (fun l ih => CFSG.KLie.CT.andB (g l) ih) n = true ↔
       ∀ l < n, g l = true
@@ -51,7 +41,7 @@ theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
   | n + 1 => by
     change CFSG.KLie.CT.andB (g n) (Nat.rec (motive := fun _ => Bool) true (fun l ih => CFSG.KLie.CT.andB (g l) ih) n) =
       true ↔ _
-    rw [andB_iff, recAnd_iff g n]
+    rw [SortTree.andB_true_iff, recAnd_iff g n]
     constructor
     · rintro ⟨h1, h2⟩ l hl
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
@@ -77,46 +67,15 @@ theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = tru
     rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
     omega
   dsimp only at h2
-  rw [e, blt_iff.2 him] at h2
+  rw [e, blt_eq_true.2 him] at h2
   exact h2
-
-theorem fget_eq (X i w : ℕ) : fget X i w = X >>> (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
 
 theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
   rw [fget_eq]
   exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
-theorem getElem_of_ofFn {n : ℕ} {f : Fin n → ℕ} {L : List ℕ} (hL : L = List.ofFn f) (i : ℕ)
-    (h : i < L.length) (hn : i < n) : L[i] = f ⟨i, hn⟩ := by
-  subst hL
-  simp
-
 theorem decA_get (P w n i : ℕ) (hi : i < n) : (decA P w n)[i]! = fget P i w := by
   rw [decA, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem allIn_iff {n : ℕ} {p : ℕ → Bool} : allIn 0 n p = true ↔ ∀ i < n, p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    have := h ⟨i, by omega⟩ (List.mem_finRange _)
-    simpa using this
-  · intro h k _
-    simpa using h k.val (by have := k.isLt; omega)
-
-theorem coord_lt (c i : ℕ) : coord c i < 4 := Nat.mod_lt _ (by norm_num)
-
-theorem f4mul_lt (x y : ℕ) : f4mul x y < 4 := by
-  show (x % 2 * (y % 2) + x / 2 * (y / 2)) % 2 +
-    2 * ((x % 2 * (y / 2) + x / 2 * (y % 2) + x / 2 * (y / 2)) % 2) < 4
-  have h1 : (x % 2 * (y % 2) + x / 2 * (y / 2)) % 2 < 2 := Nat.mod_lt _ (by norm_num)
-  have h2 : (x % 2 * (y / 2) + x / 2 * (y % 2) + x / 2 * (y / 2)) % 2 < 2 :=
-    Nat.mod_lt _ (by norm_num)
-  generalize (x % 2 * (y % 2) + x / 2 * (y / 2)) % 2 = a at h1 ⊢
-  generalize (x % 2 * (y / 2) + x / 2 * (y % 2) + x / 2 * (y / 2)) % 2 = b at h2 ⊢
-  omega
 
 theorem crd_eq (c i : ℕ) : crd c i = coord c i := by
   show fget c i 2 = c / 4 ^ i % 4
@@ -183,7 +142,7 @@ theorem hermK_eq (c d : ℕ) : hermK c d = hermC c d := by
       f4mul (coord c i) (f4mul (coord d i) (coord d i)) := by
     intro i
     rw [sqC, crd_eq, crd_eq, fm_eq (coord_lt d i) (coord_lt d i),
-      fm_eq (coord_lt c i) (f4mul_lt _ _)]
+      fm_eq (coord_lt c i) (SmithE.K.f4mul_lt _ _)]
   rw [show hermK c d = xorN 6 (fun i => fm (crd c i) (sqC (crd d i))) from rfl, xorN_eq]
   simp only [e]
   rfl
@@ -238,7 +197,7 @@ theorem normK_eq (y : ℕ) : normK y = normC y ∧ normC y < 4096 := by
   obtain ⟨e, b⟩ := scaleK_eq (sqC (leadK y)) y (fm_lt _ _)
   have e2 : sqC (leadK y) = f4mul (leadC y) (leadC y) := by
     rw [sqC, fm_eq hl hl, leadK_eq]
-  have e3 : normK y = scaleK (sqC (leadK y)) y := strictN_eq _ _
+  have e3 : normK y = scaleK (sqC (leadK y)) y := KS.Ord.strictN_eqO _ _
   have e4 : normC y = scaleC (sqC (leadK y)) y := by
     rw [e2]
     rfl
@@ -253,7 +212,7 @@ theorem tvK_eq (v x : ℕ) : tvK v x = tvC v x := by
 theorem isPt_iff {iso norm : ℕ → ℕ} {c : ℕ} :
     isPt iso norm c = true ↔ c ≠ 0 ∧ iso c = 0 ∧ norm c = c := by
   unfold isPt
-  rw [andB_iff, andB_iff, notB_iff, Bool.eq_false_iff, Ne, beq_iff, beq_iff, beq_iff]
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, U45.notB45, Bool.eq_false_iff, Ne, GL62.beq_gl, GL62.beq_gl, GL62.beq_gl]
 
 end Snd
 
@@ -261,20 +220,20 @@ open Snd in
 theorem pts_sound {iso norm : Nat → Nat} {UP POS : Nat} (h : ptsOK iso norm UP POS = true) :
     decA UP 12 693 = uPtsG iso norm ∧ decA POS 10 4096 = uPosG (decA UP 12 693) := by
   unfold ptsOK at h
-  rw [andB_iff, andB_iff] at h
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   have H1 := allBelow_spec h1 (by norm_num)
   have H2 := allBelow_spec h2 (by norm_num)
   have H3 := allBelow_spec h3 (by norm_num)
   have hpt : ∀ i < 693, isPt iso norm (up UP i) = true ∧ pos POS (up UP i) = i := fun i hi => by
     have := H2 i hi
-    rw [andB_iff, beq_iff] at this
+    rw [SortTree.andB_true_iff, GL62.beq_gl] at this
     exact this
   have hup_lt : ∀ i, up UP i < 4096 := fun i => fget_lt UP i 12
   obtain ⟨L, hLd⟩ : ∃ L, L = List.ofFn (fun i : Fin 693 => up UP i.val) := ⟨_, rfl⟩
   have hLlen : L.length = 693 := by rw [hLd, List.length_ofFn]
   have hsorted : StrictMono (fun i : Fin 693 => up UP i.val) :=
-    Fin.strictMono_iff_lt_succ.2 fun i => blt_iff.1 (H1 i.val i.isLt)
+    Fin.strictMono_iff_lt_succ.2 fun i => blt_eq_true.1 (H1 i.val i.isLt)
   have hpw : L.Pairwise (· < ·) := by
     rw [hLd]
     exact List.sortedLT_iff_pairwise.1 (List.sortedLT_ofFn_iff.2 hsorted)
@@ -291,13 +250,13 @@ theorem pts_sound {iso norm : Nat → Nat} {UP POS : Nat} (h : ptsOK iso norm UP
     intro a ha hP
     have := H3 a ha
     dsimp only at this
-    rw [hP, andB_iff, beq_iff] at this
-    exact ⟨blt_iff.1 this.1, this.2⟩
+    rw [hP, SortTree.andB_true_iff, GL62.beq_gl] at this
+    exact ⟨blt_eq_true.1 this.1, this.2⟩
   have hbad : ∀ a < 4096, isPt iso norm a = false → pos POS a = 693 := by
     intro a ha hP
     have := H3 a ha
     dsimp only at this
-    rw [hP, beq_iff] at this
+    rw [hP, GL62.beq_gl] at this
     exact this
   have hL : (decA UP 12 693).toList = L := by
     rw [hLd, decA, Array.toList_ofFn]
@@ -341,7 +300,7 @@ open Snd in
 theorem tv_sound {wt : Nat → Bool} {UP TV : Nat} (h : tvOK wt UP TV = true) :
     decA TV 12 46 = tvGensG wt (decA UP 12 693) := by
   unfold tvOK at h
-  rw [andB_iff, beq_iff, beq_iff] at h
+  rw [SortTree.andB_true_iff, GL62.beq_gl, GL62.beq_gl] at h
   obtain ⟨h45, hR⟩ := h
   let F : ℕ → ℕ → ℕ := fun i j => Bool.rec (motive := fun _ => ℕ) j
     (Bool.rec (motive := fun _ => ℕ) 100000 (Nat.succ j) (Nat.beq (fget TV j 12) (up UP i)))
@@ -350,7 +309,7 @@ theorem tv_sound {wt : Nat → Bool} {UP TV : Nat} (h : tvOK wt UP TV = true) :
     (fun i j => CFSG.KC.Loop.strictN j fun j => (fun c => Bool.rec (motive := fun _ => Nat) j
       (Bool.rec (motive := fun _ => Nat) (nat_lit 100000) (Nat.succ j)
         (Nat.beq (fget TV j (nat_lit 12)) c)) (wt c)) (up UP i)) n
-  have hRs : ∀ n, R (n + 1) = F n (R n) := fun n => strictN_eq _ _
+  have hRs : ∀ n, R (n + 1) = F n (R n) := fun n => KS.Ord.strictN_eqO _ _
   have hR693 : R 693 = 45 := hR
   let filt : ℕ → List ℕ := fun n => ((List.range n).map (up UP)).filter wt
   have hbig : ∀ n, 100000 ≤ R n → 100000 ≤ R (n + 1) := by
@@ -392,7 +351,7 @@ theorem tv_sound {wt : Nat → Bool} {UP TV : Nat} (h : tvOK wt UP TV = true) :
         cases hb : Nat.beq (fget TV (R n) 12) (up UP n)
         · rw [hb] at hn
           exact absurd hn (lt_irrefl _)
-        · rw [beq_iff] at hb
+        · rw [GL62.beq_gl] at hb
           simp only [hf, hw, ite_true]
           refine ⟨by rw [List.length_append, ← hl]; rfl, fun j hj => ?_⟩
           rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
@@ -443,15 +402,15 @@ theorem letters_sound {UP POS TV LT : Nat} {pts pos tvg : Array Nat} (hu : decA 
   intro k hk
   have h := hl k hk
   unfold letOK at h
-  rw [strictB_eq, strictB_eq, andB_iff, beq_iff] at h
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, SortTree.andB_true_iff, GL62.beq_gl] at h
   obtain ⟨h1, h2⟩ := h
   have H := allBelow_spec h2 (by norm_num)
   refine ⟨by simp [tvTableG], h1, fun p hp => ?_⟩
   have hq := H p hp
   dsimp only at hq
-  rw [strictB_eq, andB_iff, andB_iff, beq_iff, beq_iff] at hq
+  rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, GL62.beq_gl] at hq
   obtain ⟨e1, e2, -⟩ := hq
-  have e2' : ap10 (letK LT k) p < 693 := blt_iff.1 e2
+  have e2' : ap10 (letK LT k) p < 693 := blt_eq_true.1 e2
   refine ⟨?_, e2'⟩
   obtain ⟨en, bn⟩ := normK_eq (tvC (fget TV k 12) (fget UP p 12))
   have hT : (tvTableG (decA UP 12 693) (decA POS 10 4096) (decA TV 12 46)[k]!)[p]! =
@@ -480,13 +439,13 @@ theorem sound3180 {UP POS TV LT : Nat} {pts pos tvg : Array Nat} (hu : decA UP 1
     intro p hp
     have h := hl k hk
     unfold letOK at h
-    rw [strictB_eq, strictB_eq, andB_iff] at h
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, SortTree.andB_true_iff] at h
     have hq := allBelow_spec h.2 (by norm_num) p hp
     dsimp only at hq
-    rw [strictB_eq, andB_iff, andB_iff, beq_iff, beq_iff] at hq
+    rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, GL62.beq_gl] at hq
     exact hq.2.2
   unfold involOK invoOK
-  rw [Bool.and_eq_true, allIn_iff, allIn_iff]
+  rw [Bool.and_eq_true, KS.TW.allIn_iff, KS.TW.allIn_iff]
   refine ⟨fun i hi => ?_, fun i hi => ?_⟩
   · rw [(H i hi).1]
     exact decide_eq_true (H i hi).2

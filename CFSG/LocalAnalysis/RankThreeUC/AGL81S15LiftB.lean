@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftLeaves
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -10,24 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open scoped commutatorElement
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding
-
-theorem exists_perfect_centralizing_aux1 {G : Type} [Group G] {a b c d : G}
-    (hab : Commute a b) (had : Commute a d) (hcb : Commute c b) (hcd : Commute c d) :
-    ⁅a * b, c * d⁆ = ⁅a, c⁆ * ⁅b, d⁆ := by
-  have h1 : Commute a⁻¹ (b * d * b⁻¹) :=
-    (hab.inv_left.mul_right had.inv_left).mul_right hab.inv_left.inv_right
-  have h2 : Commute c⁻¹ (b * d * b⁻¹ * d⁻¹) :=
-    ((hcb.inv_left.mul_right hcd.inv_left).mul_right hcb.inv_left.inv_right).mul_right
-      hcd.inv_left.inv_right
-  have h3 : b * c = c * b := hcb.symm.eq
-  calc ⁅a * b, c * d⁆ = a * (b * c) * (d * b⁻¹ * a⁻¹ * d⁻¹ * c⁻¹) := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = a * (c * b) * (d * b⁻¹ * a⁻¹ * d⁻¹ * c⁻¹) := by rw [h3]
-    _ = a * c * ((b * d * b⁻¹) * a⁻¹) * (d⁻¹ * c⁻¹) := by group
-    _ = a * c * (a⁻¹ * (b * d * b⁻¹)) * (d⁻¹ * c⁻¹) := by rw [← h1.eq]
-    _ = a * c * a⁻¹ * ((b * d * b⁻¹ * d⁻¹) * c⁻¹) := by group
-    _ = a * c * a⁻¹ * (c⁻¹ * (b * d * b⁻¹ * d⁻¹)) := by rw [← h2.eq]
-    _ = ⁅a, c⁆ * ⁅b, d⁆ := by simp only [commutatorElement_def]; group
 
 theorem perfect_le_sup_centralizer_component {Y : Type} [Group Y] [Finite Y]
     (hSch : KSch) (hY : CFSG.Open.IsKGroup Y) (E J : Subgroup Y) (hE : ⁅E, E⁆ = E)
@@ -66,31 +50,6 @@ theorem perfect_le_sup_centralizer_component {Y : Type} [Group Y] [Finite Y]
   rw [hmem]
   exact Subgroup.mul_mem_sup j.2 hcent
 
-theorem perfect_le_layer_sup_centralizer_aux1 {Y : Type} [Group Y] {A B C : Subgroup Y}
-    (h1 : CFSG.Open.IsSubnormal A B) (h2 : CFSG.Open.IsSubnormal B C) :
-    CFSG.Open.IsSubnormal A C := by
-  induction h1 with
-  | refl H => exact h2
-  | @step H M K hHM hnorm hMK ih => exact CFSG.Open.IsSubnormal.step hHM hnorm (ih h2)
-
-theorem perfect_le_layer_sup_centralizer_aux2 {Y : Type} [Group Y] (Chat : Subgroup Y) [Chat.Normal]
-    {J : Subgroup Y} (hJ : CFSG.Open.IsComponentOf J Chat) : CFSG.Open.IsComponentOf J ⊤ :=
-  ⟨le_top, perfect_le_layer_sup_centralizer_aux1 hJ.2.1
-    (CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl ⊤)), hJ.2.2⟩
-
-theorem perfect_le_layer_sup_centralizer_aux3 {Y : Type} [Group Y] (J : Subgroup Y) {e : Y}
-    (he : e ∈ J ⊔ Subgroup.centralizer (J : Set Y)) :
-    ∃ j ∈ J, ∀ y ∈ J, e * y * e⁻¹ = j * y * j⁻¹ := by
-  have h1 : e ∈ ((J ⊔ Subgroup.centralizer (J : Set Y) : Subgroup Y) : Set Y) := he
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left J _
-    (Subgroup.centralizer_le_normalizer _)] at h1
-  obtain ⟨j, hj, c, hc, rfl⟩ := h1
-  refine ⟨j, hj, fun y hy => ?_⟩
-  have h2 : y * c = c * y := Subgroup.mem_centralizer_iff.1 hc y hy
-  have h3 : c * y * c⁻¹ = y := by rw [← h2]; group
-  calc j * c * y * (j * c)⁻¹ = j * (c * y * c⁻¹) * j⁻¹ := by group
-    _ = j * y * j⁻¹ := by rw [h3]
-
 theorem perfect_le_layer_sup_centralizer_aux4 {Y : Type} [Group Y] [Finite Y]
     (hSch : KSch) (hY : CFSG.Open.IsKGroup Y) (E : Subgroup Y) (hE : ⁅E, E⁆ = E)
     (S : Finset (Subgroup Y)) (hS : ∀ J ∈ S, CFSG.Open.IsComponentOf J ⊤)
@@ -103,7 +62,7 @@ theorem perfect_le_layer_sup_centralizer_aux4 {Y : Type} [Group Y] [Finite Y]
     obtain ⟨x, hx, hxS⟩ := ih (fun J hJ => hS J (Finset.mem_insert_of_mem hJ))
       (fun J hJ => hn J (Finset.mem_insert_of_mem hJ))
     have hJ₀c : CFSG.Open.IsComponentOf J₀ ⊤ := hS J₀ (Finset.mem_insert_self _ _)
-    obtain ⟨j, hjJ, hj⟩ := perfect_le_layer_sup_centralizer_aux3 J₀
+    obtain ⟨j, hjJ, hj⟩ := exists_conj_eq_of_mem_sup_centralizer J₀
       (perfect_le_sup_centralizer_component hSch hY E J₀ hE hJ₀c
         (hn J₀ (Finset.mem_insert_self _ _)) he)
     have hcomm : ∀ J ∈ S, ⁅J, J₀⁆ = ⊥ := fun J hJ =>
@@ -147,7 +106,7 @@ theorem perfect_le_layer_sup_centralizer {Y : Type} [Group Y] [Finite Y]
     rw [Finset.sup_id_eq_sSup, hSdef, Set.Finite.coe_toFinset]
   intro e he
   obtain ⟨x, hx, hxS⟩ := perfect_le_layer_sup_centralizer_aux4 hSch hY E hE S
-    (fun J hJ => perfect_le_layer_sup_centralizer_aux2 Chat ((hmem J).1 hJ))
+    (fun J hJ => perfect_le_normalizer_component_aux4 Chat ((hmem J).1 hJ))
     (fun J hJ => hn J ((hmem J).1 hJ)) e he
   rw [hlayer]
   have hc : x⁻¹ * e ∈ Subgroup.centralizer ((S.sup id : Subgroup Y) : Set Y) := by
@@ -199,7 +158,7 @@ theorem exists_perfect_centralizing {Y : Type} [Group Y] [Finite Y] (L E : Subgr
       intro e₁ he₁ e₂ he₂
       obtain ⟨l₁, hl₁, c₁, hc₁, rfl⟩ := hdec e₁ he₁
       obtain ⟨l₂, hl₂, c₂, hc₂, rfl⟩ := hdec e₂ he₂
-      rw [exists_perfect_centralizing_aux1 (hCL c₁ hc₁.2 l₁ hl₁) (hCL c₂ hc₂.2 l₁ hl₁)
+      rw [fz_commutator_mul_mul (hCL c₁ hc₁.2 l₁ hl₁) (hCL c₂ hc₂.2 l₁ hl₁)
         (hCL c₁ hc₁.2 l₂ hl₂) (hCL c₂ hc₂.2 l₂ hl₂)]
       have hlL : ⁅l₁, l₂⁆ ∈ L :=
         Subgroup.commutator_le_of_le le_rfl le_rfl (Subgroup.commutator_mem_commutator hl₁ hl₂)
@@ -225,7 +184,7 @@ theorem exists_perfect_centralizing {Y : Type} [Group Y] [Finite Y] (L E : Subgr
     intro b₁ hb₁ b₂ hb₂
     obtain ⟨u₁, hu₁, z₁, hz₁, hz₁B, rfl⟩ := hB₀dec b₁ hb₁
     obtain ⟨u₂, hu₂, z₂, hz₂, hz₂B, rfl⟩ := hB₀dec b₂ hb₂
-    rw [exists_perfect_centralizing_aux1 (hCL u₁ (hE₂C hu₁) z₁ hz₁).symm
+    rw [fz_commutator_mul_mul (hCL u₁ (hE₂C hu₁) z₁ hz₁).symm
       (hCL u₁ (hE₂C hu₁) z₂ hz₂).symm (hCL u₂ (hE₂C hu₂) z₁ hz₁).symm
       (hCL u₂ (hE₂C hu₂) z₂ hz₂).symm]
     have hzz : ⁅z₁, z₂⁆ = 1 :=

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import TauCeti.GroupTheory.Sylow.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,22 +79,6 @@ theorem a6c_lemmaE [Finite Γ] (g : Γ) (S C : Finset Γ) (hS : ∀ s ∈ S, IsC
     have hcCF : c ∈ CF := (Subgroup.mem_centralizer_singleton_iff).mpr hc
     rw [← hCeqSet] at hcCF
     exact hcCF
-
-private lemma conj_pow_two_iterate {g0 n : Γ} (hn : n * g0 * n⁻¹ = g0 ^ 2) (m : ℕ) :
-    n ^ m * g0 * (n ^ m)⁻¹ = g0 ^ (2 ^ m) := by
-  have hφ : MulAut.conj n g0 = g0 ^ 2 := by
-    rw [MulAut.conj_apply]
-    exact hn
-  have hiter : ∀ m : ℕ, ((MulAut.conj n) ^ m) g0 = g0 ^ (2 ^ m) := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, MulAut.mul_apply, hφ, map_pow, ih, ← pow_mul, pow_succ]
-  calc
-    n ^ m * g0 * (n ^ m)⁻¹ = MulAut.conj (n ^ m) g0 := by rw [MulAut.conj_apply]
-    _ = ((MulAut.conj n) ^ m) g0 := by rw [map_pow]
-    _ = g0 ^ (2 ^ m) := hiter m
 
 private lemma exists_conj_zpow_of_lt_five {g0 n : Γ} (hg0 : g0 ^ 5 = 1)
     (hn : n * g0 * n⁻¹ = g0 ^ 2) {k : ℕ} (hk1 : 1 ≤ k) (hk5 : k < 5) :

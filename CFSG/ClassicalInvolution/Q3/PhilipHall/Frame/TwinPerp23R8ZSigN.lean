@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZSigCtx
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZSigAux
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8AAE7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -159,7 +163,7 @@ theorem oc (hA : MFA) :
   set P := oddCoreOf N with hP
   have hPN : P ≤ N := oddCoreOf_le_self N
   have hPnorm : ∀ n ∈ N, ∀ p ∈ P, n * p * n⁻¹ ∈ P := fun n hn p hp =>
-    T7R.conj_mem_oddCoreOf hn hp
+    conj_mem_oddCoreOf hn hp
   have hPodd : Odd (Nat.card P) := oddCoreOf_odd_natCard N
   have hEN : E ≤ N := le_sup_left
   have hE'N : conjSub x E ≤ N := le_sup_right
@@ -174,7 +178,7 @@ theorem oc (hA : MFA) :
   have heQ : e ∈ Q := H.eO2
   obtain ⟨A, hAE, hAab, hA4, hAcl⟩ := H.exists_four_group_E hA
   have hEe : ∀ y ∈ E, e * y = y * e := fun y hy =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (AAE7.rLayer_le_centralizer' (Om R) e hy)).symm
+    (Subgroup.mem_centralizer_singleton_iff.mp (TwinPerpV3.rLayer_le_centralizer (Om R) e hy)).symm
   have hEnorm : ∀ g ∈ Subgroup.centralizer ({e} : Set Y), ∀ y ∈ E, g * y * g⁻¹ ∈ E := by
     intro g hg y hy
     have := conj_mem_conjSub (n := g) hy
@@ -297,7 +301,7 @@ theorem comm_of_secImage_comm (hoc : classicalInvolutionOddCore ↥(p23XE R e x)
       secImage (p23XE R e x) J := ⟨⟨a, hJN ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
   have hmy : QuotientGroup.mk' (classicalInvolutionOddCore ↥(p23XE R e x)) ⟨b, hJ'N hb⟩ ∈
       secImage (p23XE R e x) J' := ⟨⟨b, hJ'N hb⟩, Subgroup.mem_subgroupOf.mpr hb, rfl⟩
-  obtain ⟨k, hk⟩ := OddQuot.two_elt (H.two J' hJ') hb
+  obtain ⟨k, hk⟩ := exists_two_pow_eq_one (H.two J' hJ') hb
   have hya : (⟨b, hJ'N hb⟩ : ↥(p23XE R e x)) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
   exact congrArg Subtype.val (AAE7.comm_of_mk_comm hoc
     (CFSG.ComponentClassification.OddCore.odd_card _) hya (hc _ hmx _ hmy))
@@ -307,7 +311,7 @@ theorem eq_K'_of_comm {J : Subgroup Y} (hJ : J ∈ Om R) (hne : J ≠ tightCore 
   have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
     H.cfg.std.perp.perp.trans (twinSet_eq_pair H.cfg.std.two H.cfg.std.hK' H.cfg.std.hne)
   have hJN : J ≤ Subgroup.normalizer (tightCore R : Set Y) :=
-    TC.Thin.le_normalizer_of_comm fun a ha b hb => (hc b hb a ha).symm
+    q_normalizes_of_comm fun a ha b hb => (hc b hb a ha).symm
   have hJn : J ∈ omegaNbr (Om R) (tightCore R) :=
     (TC.mem_omegaNbr_iff H.hΩ H.two).mpr ⟨hJ, hne, hJN⟩
   have hJp : J ∈ KPerp (Om R) (tightCore R) := Set.mem_insert_of_mem _ hJn

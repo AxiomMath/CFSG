@@ -57,7 +57,7 @@ theorem r2Gen_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : S
       _ ≤ Nat.card (K × K) := Finite.card_range_le _
       _ = 2 ^ (2 * n) := by rw [Nat.card_prod, hK, ← pow_add, two_mul]
   have hm : E3.mQuot A (A ⊓ Subgroup.centralizer (V : Set G)) ≤ 2 * n :=
-    mQuot_le_of_relIndex_le (by rw [← card_autOn_eq_relIndex hAV]; exact hcard)
+    mQuot_le_of_relIndex_le (by rw [← AutOn.card_autOn_eq_relIndex hAV]; exact hcard)
   intro v hv
   have hmem : v ∈ V ⊓ Subgroup.centralizer
       ((A ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=

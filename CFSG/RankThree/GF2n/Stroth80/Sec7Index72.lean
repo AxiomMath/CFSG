@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7IndexOrbit
 public import CFSG.RankThree.GF2n.Stroth80.Sec7VtQ
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Split72
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Orbit72
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +65,7 @@ theorem step72NormV_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
       (r⁻¹ * x' * r)).mp hbV
     have e : r * (r⁻¹ * x' * r) * r⁻¹ = x' := by group
     rwa [e] at h1
-  have hÃV : conjSubgroup r B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hCV sec39_Z_le_Vt
+  have hÃV : conjSubgroup r B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hCV aux_Z_le_Vt
   have hWcent : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ∀ v ∈ Vt M (LB M Q B) B Z t,
       w * v * w⁻¹ = v := fun w hw v hv => by
     have := Subgroup.mem_centralizer_iff.mp hw.2 v hv
@@ -183,7 +184,7 @@ theorem step72NormV_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
       have hq : Nat.card Z ≤ Nat.card (Ã ⧸ Z.subgroupOf Ã) := by
         have hcardB : Nat.card (conjSubgroup r B) = Nat.card Z := by
           obtain ⟨g', hg'⟩ := hc.conj
-          rw [card_conjSubgroup, hg', card_conjSubgroup]
+          rw [natCard_conjSubgroup, hg', natCard_conjSubgroup]
         have hinter : Z ⊓ conjSubgroup r B = ⊥ := (hc.conj_of_mem hrM).inf_eq_bot
         let f : ↥(conjSubgroup r B) → (Ã ⧸ Z.subgroupOf Ã) :=
           fun c => QuotientGroup.mk ⟨(c : G), Subgroup.mem_sup_left c.2⟩
@@ -207,7 +208,7 @@ theorem step72NormV_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
         hβV (c₁ * c₂) hcV hsplit_mem ⟨y, hyP, hyN, hβy⟩
     apply hvn
     exact Subgroup.mem_sup_right (hconj ▸ hv)
-  have hZVle : B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le (hc.B_le_Vt ht) sec39_Z_le_Vt
+  have hZVle : B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le (hc.B_le_Vt ht) aux_Z_le_Vt
   have hfixed : ∀ v ∈ conjSubgroup g (Vt M (LB M Q B) B Z t), ∀ l ∈ LB M Q B,
       ⁅l, v⁆ ∈ Vt M (LB M Q B) B Z t := by
     intro v hv l hl
@@ -223,9 +224,9 @@ theorem step72NormV_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
       have h1 := (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hlR) c).mp hc'
       rw [commutatorElement_def]
       exact (Vt M (LB M Q B) B Z t).mul_mem h1 ((Vt M (LB M Q B) B Z t).inv_mem hc')
-    rw [← hαc, comm_mul_right_expand, hWcent α hα.2 _ hlc]
+    rw [← hαc, cmE_mul_right, hWcent α hα.2 _ hlc]
     exact (Vt M (LB M Q B) B Z t).mul_mem (hZVle hlα) hlc
-  exact conjSubgroup_eq_self_iff.mp
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     (sec7Q7Fixed_of_inputs hA hPts hCVs G M Q Z B hc n t hs g hgM hgN hfixed)
 
 theorem step72Index_of_normV (hNV : Step72NormVStatement)

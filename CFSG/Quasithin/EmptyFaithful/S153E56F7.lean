@@ -122,7 +122,7 @@ theorem inf_F_le_P (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
   have hV := cx.c.hyp.elemAbelian
   have c' : Chain15353 cx N₁ N₂ := c.toChain15354.toChain15353
   obtain ⟨hyN, hybN₁, hyb1, hyb3, hybfix⟩ := yb_facts h113 cx c hy
-  obtain ⟨z, hzZ, hz1, hzu⟩ := exists_z cx
+  obtain ⟨z, hzZ, hz1, hzu⟩ := S153E54.exists_Z_gen cx
   obtain ⟨a, b, haU, hbU, haN, hbN, ha1, hb1, haa, hbb, hUb, hswap⟩ := ubdata cx c'
   obtain ⟨ht1N, htbT, htbU⟩ := tb_facts cx ht₁
   have hzV : z ∈ VZ T M := cx.c.hyp.Z_le_VZ hzZ

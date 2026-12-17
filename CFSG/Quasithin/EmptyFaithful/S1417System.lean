@@ -35,11 +35,6 @@ theorem BlockSystem.le_Y (hS : BlockSystem X Y I) {L : Subgroup (MulAut W)} (hL 
 theorem commV_le_iSup {L : Subgroup (MulAut W)} (hL : L ∈ I) : commV L ≤ ⨆ L ∈ I, commV L :=
   le_iSup₂ (f := fun (L : Subgroup (MulAut W)) (_ : L ∈ I) => commV L) L hL
 
-theorem inv_apply_eq_of_apply_eq {g : MulAut W} {u : W} (h : g u = u) : g⁻¹ u = u := by
-  have h1 : g⁻¹ (g u) = u := by simp
-  rw [h] at h1
-  exact h1
-
 theorem BlockSystem.apply_mem (hS : BlockSystem X Y I) {g : MulAut W} (hg : g ∈ X) {u : W}
     (hu : u ∈ ⨆ L ∈ I, commV L) : g u ∈ ⨆ L ∈ I, commV L := by
   have h : (⨆ L ∈ I, commV L) ≤ (⨆ L ∈ I, commV L).comap g.toMonoidHom := by
@@ -71,12 +66,12 @@ theorem BlockSystem.commute_of_trivial (hS : BlockSystem X Y I) (hYX : Y ≤ X)
     simpa using h
   have hcinv : ∀ u ∈ ⨆ L ∈ I, commV L, c⁻¹ u = u := by
     intro u hu
-    exact inv_apply_eq_of_apply_eq (hc u hu)
+    exact Asc81c.Pf.inv_apply_eq_of_apply_eq (hc u hu)
   set D : MulAut W := y⁻¹ * (c * y * c⁻¹) with hD
   have hfix : fixV Y ≤ MonoidHom.eqLocus D.toMonoidHom (MonoidHom.id W) := by
     intro w hw
     have h1 : (c * y * c⁻¹) w = w := hw _ hcy
-    have h2 : y⁻¹ w = w := inv_apply_eq_of_apply_eq (hw y hy)
+    have h2 : y⁻¹ w = w := Asc81c.Pf.inv_apply_eq_of_apply_eq (hw y hy)
     show D w = w
     rw [hD]
     show y⁻¹ ((c * y * c⁻¹) w) = w
@@ -111,7 +106,7 @@ theorem BlockSystem.apply_eq_of_commute (hS : BlockSystem X Y I) {c : MulAut W} 
     have hconj : B1.conjAut c L = L := conjAut_eq_of_commute (fun b hb => hcL b hb)
     have hmap := (hS.perm c hcX L hL).2
     rw [hconj] at hmap
-    have hstab : c ∈ stabSub (commV L) := mem_stabSub_of_map_eq hmap
+    have hstab : c ∈ stabSub (commV L) := LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hmap
     exact S1417.apply_eq_of_commute (hS.nat L hL) (fun l hl u hu => commV_stable L hl hu) hstab hcL u hu
   intro u hu
   exact (iSup₂_le hall) hu

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1315
 public import CFSG.GH74.KGroups.A6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.GH74.KGroups.L28
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -78,7 +80,7 @@ theorem card_lt_of_chev23 (S : Type) [Group S] [Finite S] (h2 : IsChevSimple 2 S
           omega
         · have := hle _ (small_card_psl32 hX)
           omega
-        · rw [I1431Z.card_eq_of_u4two (small_u42_of_model hX)]
+        · rw [CatB.U48.card_of_isU4two (small_u42_of_model hX)]
           norm_num
     · cases i with
       | cyclic _ _ => exact hi.elim
@@ -95,14 +97,14 @@ theorem card_lt_of_chev23 (S : Type) [Group S] [Finite S] (h2 : IsChevSimple 2 S
         rcases small_amb_lie (r := 3) (by norm_num) hv hi with
           ⟨q, rfl, hq8, -⟩ | ⟨q, rfl, hq2, -⟩
         · have hM := CFSG.Models.lieModel_A 1 q hv e
-          obtain ⟨hq2', hq3⟩ := primePower_eq_of_card_eq (r := 2) (s := 3) Nat.prime_two
+          obtain ⟨hq2', hq3⟩ := primePower_eq_of_card_pow (r := 2) (s := 3) Nat.prime_two
             (by norm_num) (hq8.trans (by norm_num))
           have hBP := CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
             (t := .PSL) (by simp [CFSG.Blueprint.classicalTags]) hM
           rw [hq2', hq3] at hBP
-          have := hle _ (small_card_psl28 hBP)
+          have := hle _ (GH74.KGroups.L28.card_mulAut hBP)
           omega
-        · rw [I1431Z.card_eq_of_u4two ⟨.lie ⟨.twistedA 3 q, hv⟩, hq2, ⟨e⟩⟩]
+        · rw [CatB.U48.card_of_isU4two ⟨.lie ⟨.twistedA 3 q, hv⟩, hq2, ⟨e⟩⟩]
           norm_num
   · obtain ⟨eQ⟩ := CFSG.GH74.KGroups.A6.equiv_of_alt6 e6
     have := hle _ (CFSG.GH74.KGroups.A6.card_mulAut eQ)

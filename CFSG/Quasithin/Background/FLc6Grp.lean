@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.FLcP0Ker
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.Background.FLcR2A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.BorelTits.Basic_3
 
 public section
 
@@ -20,15 +25,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_sup {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hA' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx)
-  have hB' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)
-  rw [Subgroup.map_sup, hA', hB']
-
 theorem oTwoUpper_le_of_le_sup {L S P : Subgroup G} (hS : IsPGroup 2 ↥S)
     (hn : ∀ s ∈ S, ∀ l ∈ L, s * l * s⁻¹ ∈ L) (hP : P ≤ L ⊔ S) : oTwoUpper P ≤ L := by
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
@@ -37,7 +33,7 @@ theorem oTwoUpper_le_of_le_sup {L S P : Subgroup G} (hS : IsPGroup 2 ↥S)
   have hsa : s ^ (2 ^ a) = 1 := by
     have := congrArg Subtype.val ha
     simpa using this
-  obtain ⟨l', hl', hm⟩ := exists_pow_mem_of_normalizes hn hl hs (2 ^ a)
+  obtain ⟨l', hl', hm⟩ := t6_pow_cf hn hl hs (2 ^ a)
   rw [hsa, mul_one] at hm
   exact ⟨a, by rw [hm]; exact hl'⟩
 
@@ -57,10 +53,6 @@ theorem yNode_le_parab (L S : Subgroup G) (n : ℕ) (W : ℕ → Subgroup G) (i 
     yNode L S n W i ≤ parab (L ⊔ S) n W i :=
   CFSG.Quasithin.oTwoUpper_le _
 
-theorem mem_stated_of_gl_two {n : ℕ} (g : GL (Fin n) (ZMod 2)) :
-    g ∈ CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
-
 namespace P0Setup
 
 variable {L S UL : Subgroup G} {n : ℕ} {W : ℕ → Subgroup G} (D : P0Setup L S UL n W)
@@ -76,7 +68,7 @@ theorem S_le_normalizer_yNode (i : ℕ) : S ≤ Subgroup.normalizer (yNode L S n
   (D.S_le_parab i).trans (le_normalizer_oTwoUpper _)
 
 theorem S_le_normalizer_kNode : S ≤ Subgroup.normalizer (kNode L S n W : Set G) :=
-  le_normalizer_sup (D.S_le_normalizer_yNode 1) (D.S_le_normalizer_yNode 2)
+  H13.Ch4.CentK.le_normalizer_sup_centKU5 (D.S_le_normalizer_yNode 1) (D.S_le_normalizer_yNode 2)
 
 theorem qNode_le_S [Finite G] : qNode L S n W ≤ S := D.pCoreOf_le_S_node 2
 
@@ -118,7 +110,7 @@ theorem S_le_normalizer_qNode : S ≤ Subgroup.normalizer (qNode L S n W : Set G
   (D.S_le_parab 2).trans (le_normalizer_pCoreOf 2 _)
 
 theorem S_le_normalizer_gNode : S ≤ Subgroup.normalizer (gNode L S n W : Set G) :=
-  le_normalizer_sup D.S_le_normalizer_kNode D.S_le_normalizer_qNode
+  H13.Ch4.CentK.le_normalizer_sup_centKU5 D.S_le_normalizer_kNode D.S_le_normalizer_qNode
 
 end P0Setup
 
@@ -379,7 +371,7 @@ theorem phiK_ker [Finite G] (hn : n = 4 ∨ n = 5) :
     (D.phiK hn).ker = CFSG.pCore 2 ↥(kNode L S n W) := by
   apply le_antisymm
   · refine le_sSup ⟨(D.phiK hn).normal_ker, ?_⟩
-    refine isPGroup_two_of_forall (G := ↥(kNode L S n W)) fun x hx => ?_
+    refine isPGroup_of_forall_pow (G := ↥(kNode L S n W)) fun x hx => ?_
     obtain ⟨k, hk⟩ := D.phiK_ker_two hn x hx
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
   · intro x hx
@@ -409,7 +401,7 @@ theorem phiK_ker [Finite G] (hn : n = 4 ∨ n = 5) :
 omit D in
 theorem isSolvable_of_two_elts {X : Subgroup G} [Finite G]
     (h : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k = 1) : Group.IsSolvable ↥X := by
-  have hp : IsPGroup 2 ↥X := isPGroup_two_of_forall h
+  have hp : IsPGroup 2 ↥X := isPGroup_of_forall_pow h
   have : Group.IsNilpotent ↥X := hp.isNilpotent
   infer_instance
 
@@ -518,47 +510,13 @@ theorem blk3_eq_one_of_centralizes (h3n : 3 < n) {l : ↥L}
 
 theorem inf_centralizer_isPGroup [Finite G] (hn : n = 4 ∨ n = 5) :
     IsPGroup 2 ↥(kNode L S n W ⊓ Subgroup.centralizer (W 3 : Set G)) := by
-  refine isPGroup_two_of_forall fun x hx => ?_
+  refine isPGroup_of_forall_pow fun x hx => ?_
   have h3n : 3 < n := by omega
   have hb := D.blk3_eq_one_of_centralizes h3n (l := ⟨x, D.kNode_le_L hx.1⟩) hx.2
   have h1 : D.phiK hn ⟨x, hx.1⟩ = 1 := Subtype.ext (by
     rw [phiK_val]
     exact hb)
   exact D.phiK_ker_two hn ⟨x, hx.1⟩ h1
-
-omit D in
-theorem inf_centralizer_le_pCoreOf_of_kernel [Finite G] {L' Q U : Subgroup G}
-    (hQL : Q ≤ Subgroup.normalizer (L' : Set G)) (hLQU : L' ⊔ Q ≤ Subgroup.normalizer (U : Set G))
-    (hker : IsPGroup 2 ↥(L' ⊓ Subgroup.centralizer (U : Set G))) (hQ : IsPGroup 2 ↥Q) :
-    (L' ⊔ Q) ⊓ Subgroup.centralizer (U : Set G) ≤ pCoreOf 2 (L' ⊔ Q) := by
-  have hXN : L' ⊔ Q ≤ Subgroup.normalizer
-      (((L' ⊔ Q) ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) := fun x hx =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
-      le_normalizer_of_conj_mem (X := Subgroup.normalizer (U : Set G))
-        (fun p hp y hy => conj_mem_centralizer hp hy) (hLQU hx)⟩
-  have hX2 : IsPGroup 2 ↥((L' ⊔ Q) ⊓ Subgroup.centralizer (U : Set G)) := by
-    rintro ⟨x, hxLQ, hxC⟩
-    have hxLQ' : x ∈ ((L' ⊔ Q : Subgroup G) : Set G) := hxLQ
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left L' Q hQL] at hxLQ'
-    obtain ⟨l, hl, q, hq, hlq⟩ := hxLQ'
-    obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hQ
-    obtain ⟨l', hl', hpow⟩ := A4.exists_pow_mul_eq hl (hQL hq) (Nat.card ↥Q)
-    have hq1 : q ^ Nat.card ↥Q = 1 := by
-      have : (⟨q, hq⟩ : ↥Q) ^ Nat.card ↥Q = 1 := pow_card_eq_one'
-      exact congrArg Subtype.val this
-    have hlq' : l * q = x := hlq
-    rw [hq1, mul_one, hlq'] at hpow
-    have hmem : x ^ Nat.card ↥Q ∈ L' ⊓ Subgroup.centralizer (U : Set G) :=
-      ⟨by rw [hpow]; exact hl', Subgroup.pow_mem _ hxC _⟩
-    obtain ⟨k, hk⟩ := hker ⟨_, hmem⟩
-    have h1 : (x ^ Nat.card ↥Q) ^ 2 ^ k = 1 := by
-      have := congrArg Subtype.val hk
-      simpa using this
-    refine ⟨a + k, Subtype.ext ?_⟩
-    have h2 : x ^ 2 ^ (a + k) = 1 := by
-      rw [← h1, ← pow_mul, ha, pow_add]
-    simpa using h2
-  exact le_pCoreOf_of_le_normalizer 2 inf_le_left hXN hX2
 
 theorem UL_sq {u : G} (hu : u ∈ UL) : u * u = 1 := by
   have h1 : D.β (⟨u, hu⟩ * ⟨u, hu⟩) = 1 := by
@@ -580,7 +538,7 @@ theorem UL_comm {u v : G} (hu : u ∈ UL) (hv : v ∈ UL) : u * v = v * u := by
   exact congrArg Subtype.val (D.β.injective h1)
 
 theorem UL_isPGroup : IsPGroup 2 ↥UL := by
-  refine isPGroup_two_of_forall fun x hx => ⟨1, ?_⟩
+  refine isPGroup_of_forall_pow fun x hx => ⟨1, ?_⟩
   simpa [pow_two] using D.UL_sq hx
 
 theorem UL_le_qNode [Finite G] (hUL : UL ≤ L ⊔ S) : UL ≤ qNode L S n W := by
@@ -602,7 +560,7 @@ theorem charTwo_gNode [Finite G] (hn : n = 4 ∨ n = 5) (hUL : UL ≤ L ⊔ S) :
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     exact Subgroup.mem_centralizer_iff.1 hx.2 w (hULO (D.W_le 3 (by norm_num) (by omega) hw))
-  exact inf_centralizer_le_pCoreOf_of_kernel D.qNode_le_normalizer_kNode
+  exact centralizer_le_pCore_of_kernel D.qNode_le_normalizer_kNode
     (D.gNode_le_normalizer_W 3 le_rfl (by omega)) (D.inf_centralizer_isPGroup hn) qNode_isPGroup
     ⟨hx.1, hxW⟩
 
@@ -848,7 +806,7 @@ theorem exists_isModO2Surj [Finite G] (hn : n = 4 ∨ n = 5) :
     ∃ α : ↥(kNode L S n W) →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)),
       IsModO2Surj (kNode L S n W) α := by
   refine ⟨((slEquivGLt 3).toMonoidHom.comp (D.phiK hn)).codRestrict _
-    (fun x => mem_stated_of_gl_two _), ?_, ?_⟩
+    (fun x => StatedAPI.mem_statedSL_zmod_two _), ?_, ?_⟩
   · intro y
     obtain ⟨x, hx⟩ := D.phiK_surjective hn ((slEquivGLt 3).symm y.1)
     refine ⟨x, Subtype.ext ?_⟩

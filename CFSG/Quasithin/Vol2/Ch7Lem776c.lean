@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch7Sec77Conf
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.Quasithin.Vol2.Ch7Sec77Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -14,20 +20,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.
 open scoped IsMulCommutative Matrix commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem map_conj_eq_of_commute {A : Subgroup G} {y : G} (h : ∀ a ∈ A, y * a = a * y) :
-    A.map (MulAut.conj y).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    change y * a * y⁻¹ ∈ A
-    rw [h a ha, mul_inv_cancel_right]
-    exact ha
-  · intro hx
-    refine ⟨x, hx, ?_⟩
-    change y * x * y⁻¹ = x
-    rw [h x hx, mul_inv_cancel_right]
 
 namespace Setup
 
@@ -85,10 +77,10 @@ theorem exists_E (h3108 : Stmt3_2_10_eight) (h755 : Input7_5_5) (h37c : Vol2Nati
     RankOneRecog.isSylowTwoOf_inf_of_subnormal C.sylH hK.1 hK.2.2
   set Pb : Subgroup (KBar K) := (TK.subgroupOf K).map (piK K) with hPb
   have hPbs : IsSylowTwoOf Pb ⊤ :=
-    isSylowTwoOf_map_top (piK K) (piK_surjective K) (isSylowTwoOf_subgroupOf_top hTKs)
+    isSylowTwoOf_map_top (piK K) (piK_surjective K) (AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hTKs)
   have hlist := C.a23List_KBar h23 hK hqQ
   obtain ⟨hs, hnab⟩ := isSimpleGroup_KBar hqQ
-  have hcenter : Subgroup.center (KBar K) = ⊥ := center_eq_bot_of_simple_ch625 hs hnab
+  have hcenter : Subgroup.center (KBar K) = ⊥ := sd_center_eq_bot_of_simple hs hnab
   have hconj : Function.Injective (MulAut.conj : KBar K →* MulAut (KBar K)) := by
     intro a b hab
     have h1 : MulAut.conj (a * b⁻¹) = 1 := by rw [map_mul, map_inv, hab, mul_inv_cancel]
@@ -234,7 +226,7 @@ theorem exists_E (h3108 : Stmt3_2_10_eight) (h755 : Input7_5_5) (h37c : Vol2Nati
       Subgroup.relIndex_le_of_le_left (le_inf hR'P hR'C)
         (Subgroup.index_ne_zero_of_finite (H := R'.subgroupOf Pb))
     have h2 : R'.relIndex Pb ≤ ((R ⊓ K).subgroupOf K).relIndex (TK.subgroupOf K) :=
-      relIndex_map_le_of_finite _ _ _
+      relIndex_map_le _ _ _
     have h3 : ((R ⊓ K).subgroupOf K).relIndex (TK.subgroupOf K) = (R ⊓ K).relIndex TK :=
       Subgroup.relIndex_subgroupOf (inf_le_right : TK ≤ K)
     have h4 : (R ⊓ K).relIndex TK ≤ R.relIndex Tp := by
@@ -266,7 +258,7 @@ theorem false_of_isComponentIn (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit
     RankOneRecog.isSylowTwoOf_inf_of_subnormal C.sylH hK.1 hK.2.2
   set Pb : Subgroup (KBar K) := (TK.subgroupOf K).map (piK K) with hPb
   have hPbs : IsSylowTwoOf Pb ⊤ :=
-    isSylowTwoOf_map_top (piK K) (piK_surjective K) (isSylowTwoOf_subgroupOf_top hTKs)
+    isSylowTwoOf_map_top (piK K) (piK_surjective K) (AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hTKs)
   obtain ⟨E, hEP, hEel, hEcard, hPN, hidx, hsv, hvs⟩ :=
     C.exists_E h3108 h755 h37c h38c kf1 h23 hK
   obtain ⟨hs, hnab⟩ := isSimpleGroup_KBar hqQ
@@ -319,7 +311,7 @@ theorem false_of_isComponentIn (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit
     apply hinj
     rw [map_mul, map_mul]
     exact Subgroup.mem_centralizer_iff.mp (hEZ hk) _ ⟨t, ht, rfl⟩
-  have hE'el : IsElemAbelian 2 E' := isElemAbelian_comap hinj hEel
+  have hE'el : IsElemAbelian 2 E' := ASVolI.burnsideF429_isElemAbelian_comap hinj hEel
   have hE'card : Nat.card E' = 16 := by
     rw [← hEcard, ← Subgroup.card_map_of_injective hinj, hE',
       Subgroup.map_comap_eq_self_of_surjective (piK_surjective K)]
@@ -343,7 +335,7 @@ theorem false_of_isComponentIn (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit
   have hQTp : Q ≤ Tp := inf_le_inf_left _ (Subgroup.centralizer_le
     (SetLike.coe_subset_coe.mpr C.vp_le_V))
   have hQK : Q ⊓ K = TK := le_antisymm (inf_le_inf_right _ hQTp) (le_inf hTKQ inf_le_right)
-  have hP's : IsSylowTwoOf P' ⊤ := isSylowTwoOf_subgroupOf_top hTKs
+  have hP's : IsSylowTwoOf P' ⊤ := AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hTKs
   set B' : Subgroup ↥K := Subgroup.normalizer (P' : Set ↥K) with hB'
   have hP'B' : P' ≤ B' := Subgroup.le_normalizer
   have hN₀ : (P'.subgroupOf B').Normal :=
@@ -444,7 +436,7 @@ theorem false_of_isComponentIn (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit
     have hLtype := hYdich hY0
     have hSQ : SQTKGroup ↥H := sqtkGroup_of_pCoreOf_ne_bot S.hyp.fsu.qtke S.hyp.fsu.simple
       S.hyp.fsu.nonabelian C.pCoreOf_ne_bot
-    have hcomp : K ∈ cComp H := Vol2Native.mem_cComp_of_isComponentIn hK
+    have hcomp : K ∈ cComp H := Sec1216Lv.cComp_of_isComponentIn hK
     have hA3 : A3Orbits G := a3Orbits_of_a37_a38 h37 h38
     obtain ⟨-, hcases⟩ := hA3 H Tp K hSQ C.sylH hcomp
     obtain ⟨K', hK'c, hQN⟩ : ∃ K' : Subgroup G, (K' = K ∨ ∃ r ∈ Q, K' = CFSG.conjugate K r ∧
@@ -479,7 +471,7 @@ theorem false_of_isComponentIn (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit
     have hQKs : IsSylowTwoOf (Q ⊓ K) K := hQK ▸ hTKs
     have hEQ : ∃ E₀ : Subgroup G, E₀ ≤ Q ⊓ K ∧ IsElemAbelian 2 E₀ ∧ Nat.card E₀ = 16 ∧
         E₀ ≤ Subgroup.centralizer ((Q ⊓ K : Subgroup G) : Set G) := by
-      refine ⟨E'.map K.subtype, ?_, isElemAbelian_map _ hE'el, ?_, ?_⟩
+      refine ⟨E'.map K.subtype, ?_, KC.FixBoundK.isElemAbelian_map _ hE'el, ?_, ?_⟩
       · rw [hQK]
         rintro _ ⟨k, hk, rfl⟩
         exact (hE'P' hk : k ∈ P')
@@ -515,13 +507,13 @@ theorem false_of_isComponentIn (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit
     have h2 : (Q ⊓ K').map (MulAut.conj (y : G)).toMonoidHom = Q ⊓ K' := by
       rcases hK'c with rfl | ⟨r, -, -, hcomm⟩
       · exact h1
-      · refine map_conj_eq_of_commute fun a ha => ?_
+      · refine map_conj_eq_of_forall_commute fun a ha => ?_
         exact (Subgroup.mem_centralizer_iff.mp
           (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm y.2) a ha.2).symm
     have h3 : (Q ⊓ Subgroup.centralizer ((K ⊔ K' : Subgroup G) : Set G)).map
         (MulAut.conj (y : G)).toMonoidHom =
         Q ⊓ Subgroup.centralizer ((K ⊔ K' : Subgroup G) : Set G) := by
-      refine map_conj_eq_of_commute fun a ha => ?_
+      refine map_conj_eq_of_forall_commute fun a ha => ?_
       exact Subgroup.mem_centralizer_iff.mp ha.2 y (Subgroup.mem_sup_left y.2)
     have hfinal : X.map (MulAut.conj (y : G)).toMonoidHom = X := by
       rw [hX, Subgroup.map_sup, Subgroup.map_sup, h1, h2, h3]
@@ -561,7 +553,7 @@ theorem charTwo (h3108 : Stmt3_2_10_eight) (h443 : Stmt4_4_3Orbit') (h37 : A37Fo
     (h755 : Input7_5_5) (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
     (hA23 : A23FourCentralFact) (hmult : LieMultiplierFact) (hcart : LieCartanFact)
     (hthom : LieThompsonFact) : CharTwo H :=
-  DoubleA3.charTwo_of_no_component
+  Sec1216Gen.charTwo_of_no_component
     (fun _ hK => C.false_of_isComponentIn h3108 h443 h37 h38 h37c h38c h755 kf1 h23 hA23 hmult
       hcart hthom hK)
     C.oddCoreIn_eq_bot

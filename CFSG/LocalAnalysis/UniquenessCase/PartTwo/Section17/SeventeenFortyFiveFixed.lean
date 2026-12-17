@@ -13,6 +13,9 @@ import CFSG.GroupTheory.InnerAutomorphismProd
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixAlt3
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Sz
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KRankOneBorel.ProductBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -103,7 +106,7 @@ theorem borel_order_data_of_case34 {D : Data G}
     subst p
     have hn3 : n = 3 := by
       rcases hshape0 with hN | hN
-      · exact isL2_field_unique hN hL2
+      · exact Inputs1719.Thm14_5.isL2_param_unique hN hL2
       · exact (P2214S.false_of_isSz_of_isL2 hN hL2).elim
     have hr7 : r = 7 := by
       have hdvd7 : r ∣ 7 := by simpa [hn3] using hrdvd
@@ -124,7 +127,7 @@ theorem borel_order_data_of_case34 {D : Data G}
       isSylowTwoOf_sylowBar2_of hSyl
     let S : Subgroup (A × B) := (barImage X (D.T ⊓ X)).map e.toMonoidHom
     have hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ := by
-      have h := CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_mulEquiv e hSbar
+      have h := Quasithin.H13.isSylowTwoOf_map_mulEquiv614 e hSbar
       rwa [Subgroup.map_top_of_surjective _ e.surjective] at h
     obtain ⟨hNp, hrel, hfacN, hfacX⟩ :=
       product_borel_data_isL2_square (A := A) (B := B) hAL2 hBL2 (S := S) hS
@@ -170,7 +173,7 @@ theorem borel_order_data_of_case34 {D : Data G}
       isSylowTwoOf_sylowBar2_of hSyl
     let S : Subgroup (A × B) := (barImage X (D.T ⊓ X)).map e.toMonoidHom
     have hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ := by
-      have h := CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_mulEquiv e hSbar
+      have h := Quasithin.H13.isSylowTwoOf_map_mulEquiv614 e hSbar
       rwa [Subgroup.map_top_of_surjective _ e.surjective] at h
     obtain ⟨hNp, hrel, hfacN, hfacX⟩ :=
       product_borel_data_isSz_square (A := A) (B := B) hASz hBSz (S := S) hS
@@ -249,7 +252,7 @@ theorem rhoL_maps_barImage {I L : Subgroup G} (_hLI : L ≤ I) {y : G}
     have hyw : y * (w : G) * y⁻¹ ∈ L :=
       (Subgroup.mem_normalizer_iff.mp hyL (w : G)).mp hwL
     refine Subgroup.mem_map.mpr ⟨Subgroup.normalizerMonoidHom I ⟨y, hyI⟩ w, ?_, ?_⟩
-    · rw [Subgroup.mem_subgroupOf, UC6S846.rhoL_mk_coe]
+    · rw [Subgroup.mem_subgroupOf, actN_mk_coe]
       exact hyw
     · rw [← hwv]
       change (QuotientGroup.mk' (CFSG.pCore 2 ↥I))
@@ -452,11 +455,11 @@ theorem fixed_point_clause_of_components
   have hαLnon : αL ∉
       CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(barImage X L) := by
     intro hin
-    exact hαL' (uc22p2214_out_mem_of_congr eL (by rwa [hαLeq] at hin))
+    exact hαL' (mem_range_conj_of_congr eL (by rwa [hαLeq] at hin))
   have hαKnon : αK ∉
       CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(barImage X K) := by
     intro hin
-    exact hαK' (uc22p2214_out_mem_of_congr eK (by rwa [hαKeq] at hin))
+    exact hαK' (mem_range_conj_of_congr eK (by rwa [hαKeq] at hin))
   have hpow : ∀ (n : ℕ) (z : ↥(barImage X L)),
       (((αL ^ n) z : ↥(barImage X L)) : Bar2 X) = (ρ ^ n) z := by
     intro n z
@@ -538,7 +541,7 @@ theorem fixed_point_clause_of_components
     rw [UC6S846.rhoL_mk]
     congr 1
     apply Subtype.ext
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     have hcommw : y * w' = w' * y :=
       Subgroup.mem_centralizer_iff.mp hw'C y (Subgroup.mem_zpowers y)
     calc y * w' * y⁻¹ = w' * y * y⁻¹ := by rw [hcommw]
@@ -622,7 +625,7 @@ theorem centOverO2_le_normalizer_of_component {D : Data G} {X L K : Subgroup G}
     F08.CentOverO2 D.M X ≤ Subgroup.normalizer (L : Set G) := by
   classical
   intro c hc
-  have hcM : c ∈ D.M := (mem_centOverO2_iff.mp hc).1
+  have hcM : c ∈ D.M := (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).1
   have hcX : c ∈ Subgroup.normalizer (X : Set G) := hMX hcM
   have hρc : UC6S846.rhoL X ⟨c, hcX⟩ = 1 := by
     ext u
@@ -630,7 +633,7 @@ theorem centOverO2_le_normalizer_of_component {D : Data G} {X L K : Subgroup G}
     | H x =>
       rw [MulAut.one_apply]
       exact (UC6S846.rhoL_fix_iff X ⟨c, hcX⟩ x).2
-        ((mem_centOverO2_iff.mp hc).2 x x.2)
+        ((Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).2 x x.2)
   have hLX : L ≤ X := by rw [hXeq]; exact le_sup_left
   have hmem : L.map (MulAut.conj c).toMonoidHom ∈ conjSetOf D.M L :=
     ⟨c, hcM, rfl⟩
@@ -685,7 +688,7 @@ theorem rhoL_eq_one_of_mem_centOverO2 {D : Data G} {X K : Subgroup G}
     refine ⟨?_, ?_⟩
     · simpa using K.mul_mem
         ((Subgroup.mem_normalizer_iff.mp hcK (x : G)).mp x.2) (K.inv_mem x.2)
-    · exact (mem_centOverO2_iff.mp hc).2 (x : G)
+    · exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).2 (x : G)
         (CFSG.Quasithin.A3.subnormal_le hKcal.1 x.2)
 
 theorem rhoL_eq_one_of_mem_component {M X L K : Subgroup G}
@@ -729,7 +732,7 @@ theorem rhoL_mem_inner_of_mem_sup_centOverO2 {D : Data G} {X L K : Subgroup G}
       CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 K) := by
   classical
   have hC_le_NX : F08.CentOverO2 D.M X ≤ Subgroup.normalizer (X : Set G) :=
-    fun c hc => hMX (mem_centOverO2_iff.mp hc).1
+    fun c hc => hMX (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).1
   obtain ⟨x, hxX, c, hcC, rfl⟩ :=
     (Subgroup.mem_sup_of_right_le_normalizer_left
       (H := X) (K := F08.CentOverO2 D.M X) hC_le_NX).mp hn
@@ -889,8 +892,8 @@ theorem exists_bar2_conj_intertwines_rhoL {L K : Subgroup G} {τ : G}
     rw [UC6S846.rhoL_mk K ⟨τ * y * τ⁻¹, hyK⟩ (eLK k)]
     congr 1
     apply Subtype.ext
-    rw [he_coe (L.normalizerMonoidHom ⟨y, hyL⟩ k), UC6S846.rhoL_mk_coe,
-      UC6S846.rhoL_mk_coe, he_coe k]
+    rw [he_coe (L.normalizerMonoidHom ⟨y, hyL⟩ k), actN_mk_coe,
+      actN_mk_coe, he_coe k]
     group
 
 theorem rhoL_mem_inner_of_component_actions {D : Data G} {X L K : Subgroup G}
@@ -1019,7 +1022,7 @@ theorem mem_sup_centOverO2_of_rhoL_mem_inner {D : Data G} {X : Subgroup G}
     rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.centOverO2_eq_ker_map hMX]
     exact ⟨⟨y * x⁻¹, hyxM⟩, hmemcomp, rfl⟩
   have hcomm : F08.CentOverO2 D.M X ≤ Subgroup.normalizer (X : Set G) :=
-    fun c hc => hMX (mem_centOverO2_iff.mp hc).1
+    fun c hc => hMX (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).1
   have hconjX : (y * x⁻¹) * x * (y * x⁻¹)⁻¹ ∈ X :=
     (Subgroup.mem_normalizer_iff.mp (hcomm hmap) x).mp hxX
   refine (Subgroup.mem_sup_of_right_le_normalizer_left
@@ -1137,7 +1140,7 @@ theorem outer_of_dihedral_quotient {D : Data G} {X L K : Subgroup G} {p : ℕ}
         ⟨(τ : G), hτM⟩ * ⟨y, hyM⟩ * ⟨(τ : G), hτM⟩⁻¹ := Subtype.ext rfl
     rw [harg, map_mul, map_mul, map_inv, hτ_conj]
   have hCM : F08.CentOverO2 D.M X ≤ D.M :=
-    fun c hc => (mem_centOverO2_iff.mp hc).1
+    fun c hc => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hc).1
   have hNM : X ⊔ F08.CentOverO2 D.M X ≤ D.M := sup_le hXM hCM
   have hτswap : L.map (MulAut.conj (τ : G)).toMonoidHom = K :=
     tau_map_conj_eq_swapped hNM hset hLKne hNleL hMLrel hp hp2 hφ hker hτM hτφ'
@@ -1474,7 +1477,7 @@ theorem fixed_point_clause_of_case34 {D : Data G}
     have hL2 : IsL2 (Bar2 L) 3 := hL2raw
     have hn3 : n = 3 := by
       rcases hshape0 with hN | hN
-      · exact isL2_field_unique hN hL2
+      · exact Inputs1719.Thm14_5.isL2_param_unique hN hL2
       · exact (P2214S.false_of_isSz_of_isL2 hN hL2).elim
     have hr7 : r = 7 := by
       have hdvd7 : r ∣ 7 := by simpa [hn3] using hrdvd

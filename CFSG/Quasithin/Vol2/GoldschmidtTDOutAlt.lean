@@ -22,7 +22,7 @@ theorem twoNilpotent_outer_of_alt {S : Type} [Group S] [Finite S] {n : ℕ} (hn5
       (twoNilpotent_of_comm fun a b => hc.is_comm.comm a b)
   · have hd := outer_card_dvd_two_of_equiv_outside_six (by omega : n = 5 ∨ 7 ≤ n) e
     rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2
-    · exact twoNilpotent_of_isPGroup_two (IsPGroup.of_card (n := 0) (by rw [h1]; rfl))
-    · exact twoNilpotent_of_isPGroup_two (IsPGroup.of_card (n := 1) (by rw [h2]; rfl))
+    · exact Ch838.twoNilpotent_of_isPGroup (IsPGroup.of_card (n := 0) (by rw [h1]; rfl))
+    · exact Ch838.twoNilpotent_of_isPGroup (IsPGroup.of_card (n := 1) (by rw [h2]; rfl))
 
 end CFSG.Quasithin.H13.OutTwoNilp

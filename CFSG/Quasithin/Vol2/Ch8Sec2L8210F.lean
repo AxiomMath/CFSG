@@ -99,7 +99,7 @@ theorem pCoreOf_eq_fsuV_of_82 (hsimp : HSimple82) (hcent : HCent82) (htype : HTy
     pCoreOf 2 L = fsuV T I := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLN : L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     rw [← hL0]
     exact le_sup_left.trans hN
@@ -162,7 +162,7 @@ theorem pCoreOf_eq_fsuV_of_82 (hsimp : HSimple82) (hcent : HCent82) (htype : HTy
       (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) hQC)
   have hVQ : V ≤ pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL hLN
-      (isPGroup_of_isElemAbelian_two hV)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV)
   have hperf : ⁅L, L⁆ = L := hyp.fsu.faithful.1.2.1.2.1
   have hM24 : ∀ _ : IsSporadic .M24 ↥(autOn L V), pCoreOf 2 L = V := fun hiso =>
     pCoreOf_eq_of_m24_82 hsimp hm24 hmod hiso hLN hperf hVQ hQL hCQ
@@ -197,7 +197,7 @@ theorem pCoreOf_eq_fsuV_of_82 (hsimp : HSimple82) (hcent : HCent82) (htype : HTy
     have hfix : fixV (autOn A V) = U.subgroupOf V := fixV_autOn_82 hAN
     have hUc : Nat.card ↥(fixV (autOn A V)) = 2 ^ 4 := by
       rw [hfix, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUV).toEquiv,
-        card_eq_two_pow_of_isPGroup ((isPGroup_of_isElemAbelian_two hV).to_le hUV), hrkU]
+        card_eq_two_pow_of_isPGroup ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).to_le hUV), hrkU]
     have hP : perfectCore (autOn L V ⊓ stabSub (fixV (autOn A V))) = autOn LU V := by
       rw [hfix, ← autOn_inf_normalizer_82 hUV, ← autOn_perfectCore_82 (inf_le_left.trans hLN)]
       rfl
@@ -212,7 +212,7 @@ theorem pCoreOf_eq_fsuV_of_82 (hsimp : HSimple82) (hcent : HCent82) (htype : HTy
       (autOn_le_normalizer_82 hAL) (isElemAbelian_autOn_82 hAe) hUc
     rw [hP] at h960 hO2 hK
     have hYimg : pCoreOf 2 (autOn LU V) ≤ autOn ⁅LU, A⁆ V := by
-      rw [autOn_commutator_82 hLUN hAN, Subgroup.commutator_comm]
+      rw [CGT.PushingUpLit.BHS7.autOn_commutator_eq hLUN hAN, Subgroup.commutator_comm]
       exact hO2
     have htype' : IsPSL 3 2 2 ↥(autOn L V) ∨ (IsSporadic .M22 ↥(autOn L V) ∧
         ∃ X : Subgroup G, LU ≤ X ∧ X ≤ L ∧ IsPSL 3 2 2 ↥(autOn X V)) := by

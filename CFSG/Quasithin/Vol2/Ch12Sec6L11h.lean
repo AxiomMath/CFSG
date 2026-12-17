@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L11g
 public import CFSG.Quasithin.H13.A7Nat1238YSetup
 public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -122,7 +123,7 @@ theorem stmt12_6_11_f_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma
   have h360 : Nat.card ↥K = 360 := by
     rw [Nat.card_congr eK.toEquiv, card_A6s]
   have hKq : CFSG.IsQuasisimple ↥K := by
-    refine A7.isQuasisimple_of_simple ⟨eK.symm ⟨cy 2 3 4, cy_mem (by decide) (by decide)
+    refine LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨eK.symm ⟨cy 2 3 4, cy_mem (by decide) (by decide)
       (by decide) (by decide) (by decide)⟩, eK.symm ⟨cy 3 4 5, cy_mem (by decide) (by decide)
       (by decide) (by decide) (by decide)⟩, fun h => ?_⟩
     rw [← map_mul, ← map_mul] at h
@@ -131,7 +132,7 @@ theorem stmt12_6_11_f_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma
   have hTv : CFSG.QuasithinUnique.IsSylowTwoOf (Tv T v) (Gv v) := hST ▸ hC.sylow
   have hTL : Tv T v ≤ Subgroup.normalizer (Lv L v : Set G) :=
     hC.tv_le.trans (hC.sylow.1.trans hGL)
-  obtain ⟨A, -, hA, hLA⟩ := A7.exists_offender_moving hTv hTL hred hLW hKs hLJ
+  obtain ⟨A, -, hA, hLA⟩ := AutOn.exists_isFFStarOffender_moving hTv hTL hred hLW hKs hLJ
   have hH2 : pCoreOf 2 (Gv v) ≠ ⊥ := pCoreOf_Gv_ne_bot h1222 F hH hv hβ
   have hSQ : SQTKGroup ↥(Gv v) :=
     sqtkGroup_of_pCoreOf_ne_bot hyp.qtke hyp.simple hyp.nonabelian hH2
@@ -149,8 +150,8 @@ theorem stmt12_6_11_f_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma
     exact hw
   have hPinv : ∀ x ∈ K, ∀ p ∈ P, x p ∈ P := by
     intro x hx p hp
-    obtain ⟨g, hgK, rfl⟩ := Setup.mem_autOn_iff.1 hx
-    rw [Subgroup.mem_subgroupOf, Setup.coe_conjAct_apply]
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
+    rw [Subgroup.mem_subgroupOf, F95gens_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.1 (Lv_le_normalizer_Vv hH v hgK) _).1
       (Subgroup.mem_subgroupOf.1 hp)
   have hPf : ¬ P ≤ fixV K := by
@@ -161,7 +162,7 @@ theorem stmt12_6_11_f_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma
     intro y hy
     have h1 := congrArg Subtype.val (hfix (show (⟨y, hVW hy⟩ : ↥W) ∈ P from hy)
       (conjAct W ⟨l, hLW hl⟩) (InternalSec.conjAct_mem_autOn hLW hl))
-    rw [Setup.coe_conjAct_apply] at h1
+    rw [F95gens_conjAct_apply] at h1
     calc y * l = l * y * l⁻¹ * l := by rw [h1]
       _ = l * y := by group
   have hP32 : Nat.card ↥P = 32 := by
@@ -174,6 +175,6 @@ theorem stmt12_6_11_f_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma
       _ = Vv L V v := Subgroup.map_subgroupOf_eq_of_le hVW
   intro g hg
   rw [← hWL]
-  exact A7.mem_normalizer_commutator (hGW hg) (hGL hg)
+  exact mem_normalizer_commutator_of_mem (hGW hg) (hGL hg)
 
 end CFSG.Quasithin.H13

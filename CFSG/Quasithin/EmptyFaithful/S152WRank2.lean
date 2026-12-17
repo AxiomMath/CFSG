@@ -15,7 +15,7 @@ theorem rank2_of_two_le_pRank {S : Type} [Group S] [Finite S] (h : 2 ≤ CFSG.pR
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let T : Set ℕ := {r | ∃ A : Subgroup S, CFSG.IsElementaryAbelian 3 ↥A ∧ Nat.card ↥A = 3 ^ r}
   have hbot : CFSG.IsElementaryAbelian 3 ↥(⊥ : Subgroup S) := by
-    rw [CFSG.RankThree.Asc83Table.isElementaryAbelian_iff]
+    rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall]
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · rw [Subgroup.mem_bot] at ha hb
       rw [ha, hb]
@@ -32,7 +32,7 @@ theorem rank2_of_two_le_pRank {S : Type} [Group S] [Finite S] (h : 2 ≤ CFSG.pR
   have hk : 2 ≤ sSup T := h
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥A) 3 (n := 2)
     (by rw [hcard]; exact pow_dvd_pow 3 hk)
-  have hA' := (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff).1 hA
+  have hA' := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall).1 hA
   refine ⟨K.map A.subtype, ⟨⟨fun a b => ?_⟩⟩, ?_, ?_⟩
   · obtain ⟨a', -, ha⟩ := a.2
     obtain ⟨b', -, hb⟩ := b.2
@@ -46,7 +46,7 @@ theorem rank2_of_two_le_pRank {S : Type} [Group S] [Finite S] (h : 2 ≤ CFSG.pR
     norm_num
 
 theorem rank2_of_E9Basis {L : Type*} [Group L] (E : CFSG.RankThree.Asc83Table.E9Basis L) : Rank2 L := by
-  have h := (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff).1 E.isElementaryAbelian
+  have h := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall).1 E.isElementaryAbelian
   refine ⟨E.sub, ⟨⟨fun a b => ?_⟩⟩, fun x hx => h.2 x hx, E.card⟩
   exact Subtype.ext (h.1 _ a.2 _ b.2)
 

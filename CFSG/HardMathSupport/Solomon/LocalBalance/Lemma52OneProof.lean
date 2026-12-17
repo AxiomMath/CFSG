@@ -22,7 +22,7 @@ theorem lemma52One_of_input (h : Input19_2_4) : Lemma52One := by
     intro b hb hb1 L hL hU
     have hle : L ≤ upsilonOf B b := le_sSup hU
     rw [hno' b hb hb1] at hle
-    exact glaPComponent_ne_bot hL (le_bot_iff.1 hle)
+    exact MovingAround.glaPComponent_ne_bot' hL (le_bot_iff.1 hle)
   have hΛ : ∀ b ∈ B, b ≠ 1 → lambdaOf 3 B b ≤ psiStarGroup 3 B := by
     intro b hb hb1
     refine sSup_le fun L hL => ?_

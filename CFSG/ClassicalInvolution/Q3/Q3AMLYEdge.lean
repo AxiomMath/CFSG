@@ -23,28 +23,6 @@ section Edge
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_commutes_self_of_isClassicalMember3 {Y : Type} [Group Y] {L : Subgroup Y} {z : Y}
-    (h : IsClassicalMember3 L z) : ¬ Commutes L L := by
-  intro hc
-  have hcomm : ∀ a b : L, a * b = b * a := fun a b => Subtype.ext (hc a a.2 b b.2)
-  obtain ⟨e⟩ := h.nonempty_equiv
-  have hab : ∀ a b : SL(2, ZMod 3), a * b = b * a := by
-    intro a b
-    obtain ⟨a', ha'⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore L) (e.symm a)
-    obtain ⟨b', hb'⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore L) (e.symm b)
-    apply e.symm.injective
-    rw [map_mul, map_mul, ← ha', ← hb', ← map_mul, ← map_mul, hcomm a' b']
-  exact sl2Three_not_comm hab
-
-theorem mem_normalizer_oddCoreOf {Y : Subgroup G} {y : G} (hy : y ∈ Y) :
-    y ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => conj_mem_oddCoreOf_of_mem_self hy hx, fun hx => ?_⟩
-  have h1 := conj_mem_oddCoreOf_of_mem_self (Y.inv_mem hy) hx
-  have e : y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ = x := by group
-  rwa [e] at h1
-
 theorem modOddIn_conjSub_oddCore {Y L : Subgroup G} {p : G} (hpO : p ∈ oddCoreOf Y) :
     modOddIn Y (conjSub p L) = modOddIn Y L := by
   obtain ⟨hpY, hpmem⟩ := mem_oddCoreOf_iff.mp hpO
@@ -140,8 +118,8 @@ theorem exists_nbr_of_commutes_layerFam [IsSimpleGroup G] {Ω : Set (Subgroup G)
     h.normalizer_eq_centralizer
   obtain ⟨hN₁Ω, hN₁K, T₁, hT₁R, hT₁N₁, hT₁nK⟩ := id hN₁
   obtain ⟨hN₂Ω, hN₂K, T₂, hT₂R, hT₂N₂, hT₂nK⟩ := id hN₂
-  have hT₁s : IsSylow2In T₁ N₁ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN₁Ω hT₁R hT₁N₁
-  have hT₂s : IsSylow2In T₂ N₂ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN₂Ω hT₂R hT₂N₂
+  have hT₁s : IsSylow2In T₁ N₁ := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN₁Ω hT₁R hT₁N₁
+  have hT₂s : IsSylow2In T₂ N₂ := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN₂Ω hT₂R hT₂N₂
   have hT₁C : T₁ ≤ exactCore3 z N₁ := le_inf hT₁N₁ (hNC ▸ hT₁nK)
   have hT₂C : T₂ ≤ exactCore3 z N₂ := le_inf hT₂N₂ (hNC ▸ hT₂nK)
   have hT₁Y : T₁ ≤ nbrLayer Ω K z := hT₁C.trans (exactCore3_le_nbrLayer hN₁)
@@ -160,14 +138,14 @@ theorem exists_nbr_of_commutes_layerFam [IsSimpleGroup G] {Ω : Set (Subgroup G)
     rw [commutatorElement_def]
     exact hc
   obtain ⟨p, hpO, hp⟩ := exists_conj_commutes_of_commutator_mem hT₁s.2.1 hT₂s.2.1
-    (oddCoreOf_odd_natCard _) (fun y hy => mem_normalizer_oddCoreOf (hT₁Y hy))
-    (fun y hy => mem_normalizer_oddCoreOf (hT₂Y hy)) hcomm'
+    (oddCoreOf_odd_natCard _) (fun y hy => mem_normalizer_oddCoreOf_of_mem (hT₁Y hy))
+    (fun y hy => mem_normalizer_oddCoreOf_of_mem (hT₂Y hy)) hcomm'
   have hpY : p ∈ nbrLayer Ω K z := oddCoreOf_le_self _ hpO
   have hpC : p ∈ Subgroup.centralizer ({z} : Set G) := hYC hpY
   have hN₃K : conjSub p N₂ ∈ omegaNbr Ω K := h.conjSub_mem_omegaNbr hpC hN₂
   have hcore : exactCore3 z (conjSub p N₂) = conjSub p (exactCore3 z N₂) := by
     have e := exactCore3_conjSub p z N₂
-    rw [conj_eq_of_mem_centralizer_singleton hpC] at e
+    rw [t_conj_of_mem_C hpC] at e
     exact e
   have himg : modOddIn (nbrLayer Ω K z) (exactCore3 z (conjSub p N₂)) =
       modOddIn (nbrLayer Ω K z) (exactCore3 z N₂) := by
@@ -209,7 +187,7 @@ theorem layerFam_noCommute [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : Subg
       modOddIn (nbrLayer Ω K z) (exactCore3 z N₂)
   · obtain ⟨ζ, hζ⟩ := exists_isClassicalMember3_modOddIn h hint hN₁
     rw [← hEq] at hAB
-    exact not_commutes_self_of_isClassicalMember3 hζ hAB
+    exact Q3W.not_commutes_self3 hζ hAB
   · obtain ⟨N₃, hN₃K, hN₃, himg⟩ := exists_nbr_of_commutes_layerFam h hN₁ hN₂ hAB
     rcases hN₃ with hN₃N₁ | hN₃N₁
     · exact hEq (hN₃N₁ ▸ himg)

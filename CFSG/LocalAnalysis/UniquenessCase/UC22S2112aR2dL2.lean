@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6AutL2
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846a
 import CFSG.RankThree.PartOne.K133.KillL2
 import CFSG.RankThree.PartTwo.KFacts.K71bOutAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,7 +60,7 @@ theorem uc22s2112r2d_fix_sylow {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p
   have hZ : Subgroup.center X = ⊥ :=
     CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_eq_bot_of_equiv_psl2 e
   have hxk : x ^ (p ^ k) = 1 :=
-    UC6.conj_injective_of_center_eq_bot hZ (by rw [map_pow, hk, map_one])
+    conj_inj_of_center_bot hZ (by rw [map_pow, hk, map_one])
   have hxN : x ∈ Subgroup.normalizer (S : Set X) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     refine Subgroup.eq_of_le_of_card_ge ?_
@@ -137,7 +138,7 @@ theorem uc22s2112r2d_card_le {X : Type} [Group X] {p : ℕ} [Fact p.Prime]
     (hRi : R ≤ (MulAut.conj : X →* MulAut X).range) : Nat.card R ≤ r := by
   have hp : p.Prime := Fact.out
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    UC6.conj_injective_of_center_eq_bot
+    conj_inj_of_center_bot
       (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_eq_bot_of_equiv_psl2 e)
   let A : Subgroup X := R.comap MulAut.conj
   have hAR : A.map MulAut.conj = R := Subgroup.map_comap_eq_self hRi

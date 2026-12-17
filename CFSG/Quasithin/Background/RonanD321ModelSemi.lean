@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanD321ModelSchur
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -291,7 +293,7 @@ theorem exists_fixed_lineSub [Finite K] (hK : ringChar K = 2) (hΨ : IsCoord π 
       rw [h1, ← hΨ.2, Matrix.mul_one, e]
     rw [smul_lineSub hact (hslu A), transpose_one, one_mulVec]
     rfl
-  have := isCyclic_ringEquiv (K := K)
+  have := isCyclic_ringAut (K := K)
   obtain ⟨⟨_, g₀, rfl⟩, hgen⟩ := IsCyclic.exists_generator (α := ↥s.range)
   obtain ⟨A₀, B₀, hB₀, hact₀, -⟩ := hform g₀
   have hCu : IsUnit B₀ᵀ := (Matrix.isUnit_transpose B₀).2 hB₀
@@ -312,7 +314,7 @@ theorem exists_fixed_lineSub [Finite K] (hK : ringChar K = 2) (hΨ : IsCoord π 
         mulVec_mulVec]
       congr 2
       ext i
-      exact (HardMathSupport.Foote.ModuleExclusions.pow_succ_apply (s g₀) k (r i)).symm
+      exact (pow_succ_apply (s g₀) k (r i)).symm
   have hm1 : s (g₀ ^ orderOf (s g₀)) = 1 := by rw [map_pow, pow_orderOf_eq_one]
   have hP : ∀ r : Fin 2 → K, ∃ c : K,
       HardMathSupport.Foote.ModuleExclusions.Ai (s g₀) B₀ᵀ (orderOf (s g₀)) *ᵥ r = c • r := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L9a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -142,8 +145,8 @@ theorem part2 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     apply hP
     have hmem : conjAct V ⟨m, hmN⟩ ∈ autOn L V := by
       rw [← S125L6a.autOn_normalizer_eq h12210 hyp F]
-      exact mem_autOn_iff_exists.mpr ⟨m, hmN, hmM, rfl⟩
-    obtain ⟨l', hl'N, hl'L, hl'⟩ := mem_autOn_iff_exists.mp hmem
+      exact FLc.mem_autOn_iff.mpr ⟨m, hmN, hmM, rfl⟩
+    obtain ⟨l', hl'N, hl'L, hl'⟩ := FLc.mem_autOn_iff.mp hmem
     have hml : ∀ v ∈ V, m * v * m⁻¹ = l' * v * l'⁻¹ := fun v hv => by
       have h := congrArg Subtype.val (DFunLike.congr_fun hl' (⟨v, hv⟩ : ↥V))
       exact h.symm
@@ -179,7 +182,7 @@ theorem part4 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     rw [h, Subgroup.card_bot] at this
     norm_num at this
   obtain ⟨x, hxV1, hx1⟩ := (Subgroup.bot_or_exists_ne_one F.V1).resolve_left hV1
-  have hV1z := S125L9a.eq_zpowers (S125L9a.card_V1 F) hxV1 hx1
+  have hV1z := eq_zpowers_of_card_two (S125L9a.card_V1 F) hxV1 hx1
   have hxV : x ∈ V := hV1V hxV1
   have hx2 : x * x = 1 := by
     have := hf.sq x hxV
@@ -202,7 +205,7 @@ theorem part4 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
         simpa [mul_assoc] using hxV1
       change g'⁻¹ * x * g' ∈ conjSubgroup F.V1 l at hy'
       rw [mem_conjSubgroup_iff, hV1z] at hy'
-      rcases S125L5a.mem_zpowers_of_sq hx2 hy' with h | h
+      rcases mem_zpowers_involution hx2 hy' with h | h
       · exfalso
         apply hx1
         calc x = g' * (l⁻¹ * (l * (g'⁻¹ * x * g') * l⁻¹) * l) * g'⁻¹ := by group

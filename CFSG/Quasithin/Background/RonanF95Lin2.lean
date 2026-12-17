@@ -8,6 +8,9 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,27 +21,6 @@ open Module
 namespace TwoInv
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finite E] (S : TwoInv E)
-
-omit [Finite E] in
-theorem add_self_E (y : E) : y + y = 0 := by
-  calc y + y = (2 : ZMod 2) • y := (two_smul (ZMod 2) y).symm
-    _ = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [Finite E] in
-theorem add_self_End (f : Module.End (ZMod 2) E) : f + f = 0 := by
-  rw [← two_mul, TwoInv.char_two, zero_mul]
-
-omit [Finite E] in
-theorem eq_of_add_eq_zero_E {u v : E} (h : u + v = 0) : u = v := by
-  calc u = u + (v + v) := by rw [add_self_E v, add_zero]
-    _ = (u + v) + v := by rw [add_assoc]
-    _ = v := by rw [h, zero_add]
-
-omit [Finite E] in
-theorem eq_of_add_eq_zero_End {u v : Module.End (ZMod 2) E} (h : u + v = 0) : u = v := by
-  calc u = u + (v + v) := by rw [add_self_End v, add_zero]
-    _ = (u + v) + v := by rw [add_assoc]
-    _ = v := by rw [h, zero_add]
 
 omit [Finite E] in
 theorem ni_apply (x : E) : S.ni x = S.i x + x := by
@@ -156,7 +138,7 @@ theorem tau_alt (x : E) (hx : x ∈ S.X) : S.b (S.D x) (S.ni x) = 0 := by
   have hvx : S.v x = x := (S.hXv x).mp hx
   have hDx : S.D x = S.v (S.ni x) + S.ni x := by
     calc S.D x = S.v (S.i x) + S.i x := by rw [S.D_apply x, hvx]
-      _ = S.v (S.i x) + S.i x + (x + x) := by rw [add_self_E, add_zero]
+      _ = S.v (S.i x) + S.i x + (x + x) := by rw [f2_add_self, add_zero]
       _ = S.v (S.i x) + x + (S.i x + x) := by abel
       _ = S.v (S.i x + x) + (S.i x + x) := by rw [map_add, hvx]
       _ = S.v (S.ni x) + S.ni x := by rw [S.ni_apply x]
@@ -338,10 +320,10 @@ theorem poly_pt (h : finrank (ZMod 2) S.X = 4) (x : E) (hx : x ∈ S.X) :
           rw [map_add]
           exact hrel
         have hxy : x + S.D x = 0 := S.D_inj_X (x + S.D x) (S.X.add_mem hx hy) h0
-        have hDx : S.D x = x := (eq_of_add_eq_zero_E hxy).symm
+        have hDx : S.D x = x := (eq_of_add_eq_zero_V hxy).symm
         left
         rw [hDx, hDx]
-        exact add_self_E x
+        exact f2_add_self x
   · rcases hz a₁ with rfl | rfl
     · rcases hz a₂ with rfl | rfl
       · simp only [zero_smul, one_smul, add_zero] at hrel
@@ -354,10 +336,10 @@ theorem poly_pt (h : finrank (ZMod 2) S.X = 4) (x : E) (hx : x ∈ S.X) :
         exact hrel
     · rcases hz a₂ with rfl | rfl
       · simp only [zero_smul, one_smul, add_zero] at hrel
-        have hDx : S.D x = x := (eq_of_add_eq_zero_E hrel).symm
+        have hDx : S.D x = x := (eq_of_add_eq_zero_V hrel).symm
         left
         rw [hDx, hDx]
-        exact add_self_E x
+        exact f2_add_self x
       · simp only [one_smul] at hrel
         right
         calc S.D (S.D x) + S.D x + x = x + S.D x + S.D (S.D x) := by abel
@@ -478,10 +460,10 @@ theorem t_pow_three_of_finrank_two (h : finrank (ZMod 2) S.X = 2) : S.t ^ 3 = 1 
   have hfi : (S.D + 1) * S.i = S.i * (S.D + 1) := (hc.add_left (Commute.one_left S.i)).eq
   have hf : ∀ x ∈ S.X, (S.D + 1) x = 0 := by
     intro x hx
-    rw [LinearMap.add_apply, one_apply_eq_self, hD1 x hx, add_self_E]
+    rw [LinearMap.add_apply, one_apply_eq_self, hD1 x hx, f2_add_self]
   have hkill : S.D + 1 = 0 := S.kills_E (S.D + 1) hfi hf
   have h11 : (1 : Module.End (ZMod 2) E) + 1 = 0 := by
-    rw [one_add_one_eq_two, TwoInv.char_two]
+    rw [one_add_one_eq_two, char_two]
   have hD : S.D = 1 := by
     calc S.D = S.D + (1 + 1) := by rw [h11, add_zero]
       _ = (S.D + 1) + 1 := by rw [add_assoc]

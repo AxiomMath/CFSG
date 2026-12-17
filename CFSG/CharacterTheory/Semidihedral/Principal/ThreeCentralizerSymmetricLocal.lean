@@ -25,6 +25,8 @@ public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -72,24 +74,6 @@ theorem nonempty_closure_mulEquiv_dihedralGroup_three [Finite G] {ρ σ : G} (h�
       exact (Subgroup.mem_zpowers_iff).mpr ⟨k, by simpa using congrArg Subtype.val hk⟩))
   rwa [Subgroup.orderOf_mk, hρ] at h
 
-theorem nonempty_perm_three_mulEquiv_dihedralGroup_three :
-    Nonempty (Equiv.Perm (Fin 3) ≃* DihedralGroup 3) := by
-  have hρ : orderOf (finRotate 3) = 3 := orderOf_eq_prime (by decide) (by decide)
-  have hσ : orderOf (Equiv.swap (0 : Fin 3) 1) = 2 := orderOf_eq_prime (by decide) (by decide)
-  have hgen : (⊤ : Subgroup (Equiv.Perm (Fin 3))) =
-      Subgroup.zpowers (finRotate 3) ⊔ Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
-      ← Subgroup.closure_union, Set.singleton_union]
-    have h := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 1))
-      (support_finRotate (n := 1)) 0
-    exact h.symm
-  have h := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem (finRotate 3)
-    (Equiv.swap (0 : Fin 3) 1) hgen (by decide) (by decide) (fun hmem => by
-      have hdvd := orderOf_dvd_of_mem_zpowers hmem
-      rw [hρ, hσ] at hdvd
-      norm_num at hdvd)
-  rwa [hρ] at h
-
 theorem orderOf_eq_six_iff {x : G} : orderOf x = 6 ↔ x ^ 6 = 1 ∧ x ^ 2 ≠ 1 ∧ x ^ 3 ≠ 1 := by
   constructor
   · intro h
@@ -107,12 +91,6 @@ theorem orderOf_eq_six_iff {x : G} : orderOf x = 6 ↔ x ^ 6 = 1 ∧ x ^ 2 ≠ 1
     have h3' : orderOf x ≠ 3 := fun h => h3 (by rw [← h, pow_orderOf_eq_one])
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     interval_cases h : orderOf x <;> omega
-
-theorem card_orderOf_eq_of_mulEquiv {H₁ H₂ : Type*} [Group H₁] [Group H₂] (e : H₁ ≃* H₂)
-    (k : ℕ) : Nat.card {x : H₁ // orderOf x = k} = Nat.card {x : H₂ // orderOf x = k} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    change orderOf x = k ↔ orderOf (e x) = k
-    rw [MulEquiv.orderOf_eq])
 
 theorem card_orderOf_eq_two_eq_fintype_card {H : Type*} [Group H] [Fintype H] [DecidableEq H] :
     Nat.card {x : H // orderOf x = 2} = Fintype.card {x : H // x ^ 2 = 1 ∧ x ≠ 1} := by
@@ -162,9 +140,6 @@ theorem card_orderOf_three_dihedralGroup_three_prod_two :
 theorem card_orderOf_six_dihedralGroup_three_prod_two :
     Nat.card {x : DihedralGroup 3 × Multiplicative (ZMod 2) // orderOf x = 6} = 2 := by
   rw [card_orderOf_eq_six_eq_fintype_card]; decide
-
-theorem dihedralGroup_three_eq_one_of_forall_commute :
-    ∀ x : DihedralGroup 3, (∀ y : DihedralGroup 3, x * y = y * x) → x = 1 := by decide
 
 theorem dihedralGroup_three_centralizer_involution :
     ∀ s : DihedralGroup 3, s ≠ 1 → s ^ 2 = 1 → ∀ y : DihedralGroup 3, y * s = s * y →
@@ -589,7 +564,7 @@ theorem three_centralizer_produces_two_S3_local_subgroups [Finite G] (t : G) (ht
     norm_num at this
   obtain ⟨ψ₁⟩ := nonempty_closure_mulEquiv_dihedralGroup_three ha hb2' hba hbnot
   obtain ⟨ψ₂⟩ := nonempty_closure_mulEquiv_dihedralGroup_three hl3 ht2' htl htnot
-  obtain ⟨θ⟩ := nonempty_perm_three_mulEquiv_dihedralGroup_three
+  obtain ⟨θ⟩ := Quasithin.E2.nonempty_perm_three_mulEquiv_dihedral
   obtain ⟨A₁, hA₁⟩ : ∃ A : Subgroup G, A = Subgroup.closure ({a, b} : Set G) := ⟨_, rfl⟩
   obtain ⟨A₂, hA₂⟩ : ∃ A : Subgroup G, A = Subgroup.closure ({l, t} : Set G) := ⟨_, rfl⟩
   rw [← hA₁] at ψ₁
@@ -664,13 +639,13 @@ theorem three_centralizer_produces_two_S3_local_subgroups [Finite G] (t : G) (ht
   have hMcard : Nat.card (Subgroup.closure ({a, l, t, b} : Set G)) = 36 := by
     rw [← Nat.card_congr e.toEquiv, Nat.card_prod, hA₁card, hA₂card]
   have hM2 : Nat.card {x : Subgroup.closure ({a, l, t, b} : Set G) // orderOf x = 2} = 15 := by
-    rw [card_orderOf_eq_of_mulEquiv eD]
+    rw [card_orderOf_congr eD]
     exact card_orderOf_two_dihedralGroup_three_prod
   have hM3 : Nat.card {x : Subgroup.closure ({a, l, t, b} : Set G) // orderOf x = 3} = 8 := by
-    rw [card_orderOf_eq_of_mulEquiv eD]
+    rw [card_orderOf_congr eD]
     exact card_orderOf_three_dihedralGroup_three_prod
   have hM6 : Nat.card {x : Subgroup.closure ({a, l, t, b} : Set G) // orderOf x = 6} = 12 := by
-    rw [card_orderOf_eq_of_mulEquiv eD]
+    rw [card_orderOf_congr eD]
     exact card_orderOf_six_dihedralGroup_three_prod
   have htA₂ : t ∈ A₂ := hA₂ ▸ Subgroup.subset_closure (by simp)
   have hA₁t : ∀ x ∈ A₁, x * t = t * x := fun x hx => hcomm12 x hx t htA₂
@@ -700,13 +675,13 @@ theorem three_centralizer_produces_two_S3_local_subgroups [Finite G] (t : G) (ht
   have hTcard : Nat.card (Subgroup.closure ({a, b, t} : Set G)) = 12 := by
     rw [← Nat.card_congr eT.toEquiv, Nat.card_prod, hA₁card, htcard]
   have hT2 : Nat.card {x : Subgroup.closure ({a, b, t} : Set G) // orderOf x = 2} = 7 := by
-    rw [card_orderOf_eq_of_mulEquiv eTD]
+    rw [card_orderOf_congr eTD]
     exact card_orderOf_two_dihedralGroup_three_prod_two
   have hT3 : Nat.card {x : Subgroup.closure ({a, b, t} : Set G) // orderOf x = 3} = 2 := by
-    rw [card_orderOf_eq_of_mulEquiv eTD]
+    rw [card_orderOf_congr eTD]
     exact card_orderOf_three_dihedralGroup_three_prod_two
   have hT6 : Nat.card {x : Subgroup.closure ({a, b, t} : Set G) // orderOf x = 6} = 2 := by
-    rw [card_orderOf_eq_of_mulEquiv eTD]
+    rw [card_orderOf_congr eTD]
     exact card_orderOf_six_dihedralGroup_three_prod_two
   have hA₁T : A₁ ≤ Subgroup.closure ({a, b, t} : Set G) := by
     rw [hA₁]

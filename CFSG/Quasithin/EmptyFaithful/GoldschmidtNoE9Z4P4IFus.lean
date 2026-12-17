@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F9
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,9 +77,9 @@ theorem e9_fusion (S : Setting146 G T M) (hH : IsHTM T M H) (hR₁ : R₁ ≤ H)
         _ = g * (s * y) * g⁻¹ := by rw [hys]
         _ = g * s * g⁻¹ * (g * y * g⁻¹) := by group
     have hX2 : IsPGroup 2 X := by
-      refine isPGroup_two_of_forall fun c hc => ?_
+      refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ?_
       obtain ⟨s, hs, rfl⟩ := hc
-      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hS'2 hs
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hS'2 hs
       refine ⟨k, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [conj_pow, hk]
@@ -117,7 +120,7 @@ theorem e9_transitive_on_conj (S : Setting146 G T M) (hH : IsHTM T M H) (hR₁ :
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     le_normalizer_conjClosure _ _
   have hHN : H ≤ Subgroup.normalizer (uK T M H : Set G) :=
-    S145.le_normalizer_commutator hHU Subgroup.le_normalizer
+    le_normalizer_commutator_of hHU Subgroup.le_normalizer
   refine (conjClass_inter_eq_iff_centralizer_transitive huK).mp ?_
   ext y
   constructor
@@ -154,7 +157,7 @@ theorem e9_not_centralizer_le_mcOf (S : Setting146 G T M) (hH : IsHTM T M H) (hR
   have hcG : c ∈ mcOf T := hC hc
   have hUKle : uK T M H ≤ uOfL22 T M := by
     have h₁ : uK T M H ≤ conjClosure (VZ T M) H :=
-      S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _)
+      commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _)
     exact h₁.trans (conjClosure_mono le_rfl (S.le_mcOf hH))
   have hconj : conjSubgroup (uK T M H) c ≤ uOfL22 T M := by
     intro x hx

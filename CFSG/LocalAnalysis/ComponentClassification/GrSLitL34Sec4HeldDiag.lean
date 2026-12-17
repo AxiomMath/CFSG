@@ -16,6 +16,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsSing
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5InputsCov
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45c
 public import CFSG.Sporadic.HeldB.AllFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,21 +31,6 @@ open scoped commutatorElement
 section Group
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjugate_eq {K : Subgroup G} {g : G} (h : conjugate K g = K) :
-    g ∈ normalizer (K : Set G) := by
-  have h1 : g⁻¹ ∈ normalizer (K : Set G) := Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-  simpa using inv_mem h1
-
-omit [Finite G] in
-theorem mem_conjugate_iff_held {K : Subgroup G} {g y : G} :
-    y ∈ conjugate K g ↔ g * y * g⁻¹ ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hk
-  · intro hy
-    exact ⟨_, hy, by simp [mul_assoc]⟩
 
 theorem even_card_heP : Even (Nat.card heP) := by
   rw [card_heP]
@@ -64,7 +53,7 @@ theorem exists_held_of_subgroupOf {M : Subgroup G} {a : G} (haM : a ∈ M)
       Nonempty (↥L' ⧸ pPrimeCore 2 ↥L' ≃* Q) := by
   have hmapC : (centralizer ({(⟨a, haM⟩ : ↥M)} : Set ↥M)).map M.subtype =
       centralizer ({a} : Set G) :=
-    (map_centralizer_subtype M ⟨a, haM⟩).trans (inf_eq_right.mpr hCM)
+    (fi24OutR_map_centralizer M ⟨a, haM⟩).trans (inf_eq_right.mpr hCM)
   refine ⟨L.map M.subtype, hmapC ▸ map_mono hLC, ?_,
     ⟨(Sol78.coreQuotCongr (L.equivMapOfInjective M.subtype M.subtype_injective)).symm.trans e⟩⟩
   rw [← hmapC]
@@ -96,7 +85,7 @@ theorem exists_held_of_mem_coreActionKernel
       have h2 := (mem_coreActionKernel.mp haK).2 k k.2
       rw [hai] at h2 ⊢
       simpa only [mul_assoc] using h2
-    obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (odd_card_map_pPrimeCore K) haa h1
+    obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) haa h1
     obtain ⟨o', ho', rfl⟩ := mem_map.mp ho
     refine ⟨⟨k * o', mem_inf.mpr ⟨mul_mem k.2 o'.2,
       mem_centralizer_singleton_iff.mpr hko.symm⟩⟩, ?_⟩
@@ -107,7 +96,7 @@ theorem exists_held_of_mem_coreActionKernel
       rintro _ ⟨y, hy, rfl⟩
       exact ⟨_, (heModelL_eq_one_iff e _).mp (MonoidHom.mem_ker.mp hy), rfl⟩
     rw [← Subgroup.card_map_of_injective H.subtype_injective]
-    exact (odd_card_map_pPrimeCore K).of_dvd_nat (Subgroup.card_dvd_of_le hle)
+    exact (UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (Subgroup.card_dvd_of_le hle)
   obtain ⟨L, hLH, hL, ⟨eL⟩⟩ := exists_isPComponent_of_surjective exists_mul_ne_heP
     even_card_heP (inf_le_right : H ≤ C) hsub ψ hψs hodd
   exact ⟨L, hLH.trans inf_le_right, hL, ⟨eL.trans heEquivP.symm⟩⟩
@@ -129,7 +118,7 @@ theorem exists_held_of_conjugate_ne_in {K : Subgroup X} {a : X} (haa : a * a = 1
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
   set K₂ : Subgroup X := conjugate K a with hK₂
   have hconj : ∀ {y : X}, y ∈ K → a * y * a⁻¹ ∈ K₂ := fun {y} hy => by
-    rw [mem_conjugate_iff_held, hai]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hai]
     simpa only [mul_assoc, haa, mul_one, ← mul_assoc a a, one_mul] using hy
   have hK₂c : IsPComponent 2 K₂ :=
     LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 (MulAut.conj a⁻¹) hKc
@@ -166,10 +155,10 @@ theorem exists_held_of_conjugate_ne_in {K : Subgroup X} {a : X} (haa : a * a = 1
         exact commutator_mem_commutator (inv_mem hk₂) (inv_mem hk)
       rw [h2, h3]
       exact (mem_inf.mp (hcomm h4)).1
-    obtain ⟨o, ho, hco⟩ := exists_commute_mul_mem (odd_card_map_pPrimeCore K) haa h1
+    obtain ⟨o, ho, hco⟩ := exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) haa h1
     have hoK : o ∈ K := map_subtype_le _ ho
     have hyN : k * (a * k * a⁻¹) * o ∈ N :=
-      mul_mem (mul_mem (mem_sup_left hk) (mem_sup_right hk₂)) (mem_sup_left hoK)
+      mul_mem (mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hk₂)) (Subgroup.mem_sup_left hoK)
     refine ⟨⟨_, mem_inf.mpr ⟨hyN, mem_centralizer_singleton_iff.mpr hco.symm⟩⟩, ?_⟩
     apply Subtype.ext
     change heN e (k * (a * k * a⁻¹) * o) = _
@@ -182,11 +171,11 @@ theorem exists_held_of_conjugate_ne_in {K : Subgroup X} {a : X} (haa : a * a = 1
     set O₂ : Subgroup X := conjugate O₁ a with hO₂
     have hO₂K₂ : O₂ ≤ K₂ := map_mono (map_subtype_le _)
     have hO₂N : O₂ ≤ normalizer (O₁ : Set X) := fun y hy =>
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 ↥K)
+      normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 ↥K)
         (h21 (hO₂K₂ hy))
     have hO₂odd : Odd (Nat.card O₂) := by
       rw [hO₂, conjugate, Subgroup.card_map_of_injective (MulAut.conj a⁻¹).injective]
-      exact odd_card_map_pPrimeCore K
+      exact UnbalancedGS.odd_card_map_pPrimeCore_two K
     have hle : ψ₀.ker.map H.subtype ≤ O₁ ⊔ O₂ := by
       rintro _ ⟨y, hy, rfl⟩
       have hy1 : heN e (y : X) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hy)
@@ -201,19 +190,19 @@ theorem exists_held_of_conjugate_ne_in {K : Subgroup X} {a : X} (haa : a * a = 1
         exact (heL_eq_one_iff hk₁).mp hy1
       have hya : a * (y : X) * a⁻¹ = y := by
         rw [← mem_centralizer_singleton_iff.mp (mem_inf.mp y.2).2, mul_inv_cancel_right]
-      have hk₂' : a * k₂ * a⁻¹ ∈ K := mem_conjugate_iff_held.mp hk₂
+      have hk₂' : a * k₂ * a⁻¹ ∈ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk₂
       have hk₁' : a * k₁ * a⁻¹ ∈ K₂ := hconj hk₁
       have h3 : heN e (y : X) = heL e (a * k₂ * a⁻¹) := by
         rw [← hya, ← hkk, show a * (k₁ * k₂) * a⁻¹ = a * k₁ * a⁻¹ * (a * k₂ * a⁻¹) by group,
           heN_mul (h21 hk₁') (le_normalizer hk₂'), (heN_eq_one_iff (h21 hk₁')).mpr (hK₂ker hk₁'),
           one_mul, heN_eq_heL hk₂']
       have hk₂O : a * k₂ * a⁻¹ ∈ O₁ := (heL_eq_one_iff hk₂').mp (h3 ▸ hy1)
-      have hk₂O₂ : k₂ ∈ O₂ := mem_conjugate_iff_held.mpr hk₂O
+      have hk₂O₂ : k₂ ∈ O₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr hk₂O
       show (y : X) ∈ O₁ ⊔ O₂
       rw [← hkk]
-      exact mul_mem (mem_sup_left hk₁O) (mem_sup_right hk₂O₂)
+      exact mul_mem (Subgroup.mem_sup_left hk₁O) (Subgroup.mem_sup_right hk₂O₂)
     rw [← Subgroup.card_map_of_injective H.subtype_injective]
-    exact (odd_card_sup_held hO₂N (odd_card_map_pPrimeCore K) hO₂odd).of_dvd_nat
+    exact (odd_card_sup hO₂N (UnbalancedGS.odd_card_map_pPrimeCore_two K) hO₂odd).of_dvd_nat
       (Subgroup.card_dvd_of_le hle)
   have hsub : (H.subgroupOf C).IsSubnormal := by
     rw [hH, inf_subgroupOf_right]
@@ -238,7 +227,7 @@ theorem exists_held_of_not_mem_normalizer {G : Type} [Group G] [Finite G]
     apply haK
     have h1 := congrArg (map M.subtype) h
     rw [map_conjugate_subtype, map_subgroupOf_subtype hKM] at h1
-    exact mem_normalizer_of_conjugate_eq h1
+    exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1
   obtain ⟨L, hLC, hL, ⟨eL⟩⟩ := exists_held_of_conjugate_ne_in haa' hKc
     ((Sol78.coreQuotCongr (subgroupOfEquivOfLe hKM)).trans e) hne
   exact exists_held_of_subgroupOf haM hCM hLC hL eL

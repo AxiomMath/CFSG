@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.C25Cent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.C25Degen
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -76,19 +78,6 @@ theorem eq_top_of_commutators_mem {Lg : Type*} [Group Lg] (α : Lg →* alternat
   rw [eq_top_iff]
   rw [← hMtop]
   exact hMN
-
-theorem exists_order_three_alt5 : ∃ c : alternatingGroup (Fin 5), orderOf c = 3 := by
-  let c : alternatingGroup (Fin 5) :=
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩
-  refine ⟨c, ?_⟩
-  apply orderOf_eq_prime
-  · apply Subtype.ext
-    show (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) ^ 3 = 1
-    decide
-  · intro h
-    have := congrArg Subtype.val h
-    revert this
-    decide
 
 theorem exists_order_three_lift {L A : Type*} [Group L] [Group A] (α : L →* A)
     (hker : ∀ z, α z = 1 → ∃ k : ℕ, z ^ 2 ^ k = 1) {c : A} (hc : orderOf c = 3) {z : L}
@@ -178,7 +167,7 @@ theorem le_of_modO2Image_le {Gi L K : Subgroup G} (hK : K ∈ cComp Gi) (hLGi : 
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKY]
     exact sup_le Subgroup.le_normalizer (P134.pCoreOf_le_normalizer_of_mem_cComp hK)
   have h1 : perfectCore (K ⊔ pCoreOf 2 Gi) ≤ K :=
-    perfectCore_le_of_sup_solvable hKY hnorm rfl (isSolvable_pCoreOf_two Gi)
+    perfectCore_le_of_sup_solvable hKY hnorm rfl (Vol2.Ch11.SecS.isSolvable_pCoreOf_two Gi)
   exact (le_perfectCore_of_perfect hLY hLperf).trans h1
 
 omit [Finite G] in
@@ -189,15 +178,6 @@ theorem mem_map_comap_mkO2 {Gi : Subgroup G} {N : Subgroup (Quo Gi)} {g : G} :
     exact ⟨h.2, hh⟩
   · rintro ⟨hg, h⟩
     exact ⟨⟨g, hg⟩, h, rfl⟩
-
-omit [Finite G] in
-theorem perfect_modO2Image {Gi L : Subgroup G} (hLGi : L ≤ Gi) (hLperf : ⁅L, L⁆ = L) :
-    ⁅modO2Image Gi L, modO2Image Gi L⁆ = modO2Image Gi L := by
-  have h1 : ⁅L.subgroupOf Gi, L.subgroupOf Gi⁆ = L.subgroupOf Gi := by
-    apply Subgroup.map_injective Gi.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hLGi, hLperf]
-  unfold modO2Image
-  rw [← Subgroup.map_commutator, h1]
 
 end Basic
 
@@ -263,7 +243,7 @@ theorem exists_cComp_of_order_three (h36 : A36ForSQTKCat) (h37 : A37ForSQTKCat)
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
     exact (Subgroup.mem_centralizer_iff.1 (hle hk) k' hk').symm
   have hLbperf : ⁅modO2Image Gi L, modO2Image Gi L⁆ = modO2Image Gi L :=
-    perfect_modO2Image hLGi hLperf
+    Vol2.Ch11.SecS.modO2Image_perfect hLGi hLperf
   have hLJ : modO2Image Gi L ≤ sSup (cComp (⊤ : Subgroup (Quo Gi))) := by
     have h39' := (h39 _ hQ).1
     have : modO2Image Gi L ≤ perfectCore (⊤ : Subgroup (Quo Gi)) :=

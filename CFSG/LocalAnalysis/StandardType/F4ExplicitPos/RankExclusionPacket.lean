@@ -79,22 +79,22 @@ theorem neighbor_kbar_attachment
     (hLangD : LangD = langDatumF4 (K := GaloisField 2 f) (L := Ω) Fr hFr w hg0C hg0)
     (a : Fin Tag.F4.rank → Ωˣ)
     (hThetaE : ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 ⟨e, hH_DB hH he⟩ = rootDiagUnit Tag.F4 a) :
     CFSG.Assembly.IsComponentOf
       ((K.subgroupOf G₀).map
         (etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0))
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0))
       (LangD.Γ ⊓
         Subgroup.centralizer ({rootDiagUnit Tag.F4 a} : Set (ModGL Tag.F4 Ω))) := by
   have hKcompG : CFSG.Assembly.IsComponentOf K
       (G₀ ⊓ Subgroup.centralizer ({e} : Set X)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKcomp
+    Assembly.IsComponentOf.of_le_of_le hKcomp
       (le_inf hKG hKcomp.1) inf_le_right
   rw [hLangD]
   exact CFSG.StandardType.F4ExplicitPos.ComponentAttach.isComponentOf_eta_single
     (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-    (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+    (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
     (f4_exists_inner_correction_hH hH) Fr hFr w hg0C hg0 D (hH_DB hH) he a hThetaE hKcompG
 
 theorem exists_selected_neighbor_data
@@ -119,34 +119,34 @@ theorem exists_selected_neighbor_data
     (ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)) (hρ : FrobRootMap LangD ρ)
     (a : Fin Tag.F4.rank → Ωˣ) (ha : ∀ j, a j ^ p = 1)
     (hThetaE : ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 ⟨e, hH_DB hH he⟩ = rootDiagUnit Tag.F4 a)
     (haD : rootDiagUnit Tag.F4 a ∈ LangD.torus)
     (hfix : ∀ b : B₁, LangD.step
       (ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 b) =
       ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 b) :
     ∃ i : KernelComponent (rootCharHom a),
       ((etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0).comp
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0).comp
         (Subgroup.inclusion hKG)).range ≤
         rootSpan Tag.F4 Ω (ratOrbit (fun u => ρ u) (componentRoots (rootCharHom a) i)) ∧
       ((etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0).comp
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0).comp
         (Subgroup.inclusion hKG)).range ≤
         rootSpan Tag.F4 Ω (componentRoots (rootCharHom a) i) ∧
       CFSG.Assembly.IsComponentOf
         ((K.subgroupOf G₀).map
           (etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH)
-            (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0))
+            (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0))
         (LangD.Γ ⊓
           Subgroup.centralizer ({rootDiagUnit Tag.F4 a} : Set (ModGL Tag.F4 Ω))) ∧
       3 ≤ compRank (componentRoots (rootCharHom a) i) := by
   have hH' := hH
-  let hcenter := center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)
+  let hcenter := CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)
   let η := etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH) hcenter g0
   let Θ := ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH) hcenter (hH_BN hH)
     (f4_exists_inner_correction_hH hH) g0
@@ -158,7 +158,7 @@ theorem exists_selected_neighbor_data
       (f4_exists_inner_correction_hH hH) g0
   have hKcompG : CFSG.Assembly.IsComponentOf K
       (G₀ ⊓ Subgroup.centralizer ({e} : Set X)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKcomp
+    Assembly.IsComponentOf.of_le_of_le hKcomp
       (le_inf hKG hKcomp.1) inf_le_right
   obtain ⟨i, hKorbit⟩ := RankExclusionFinish.exists_hKorbit_of_actual_component
     (Ω := Ω) (ψ := ψ) (hH_range hH) (hH_ker hH) hcenter (hH_BN hH)
@@ -210,34 +210,34 @@ theorem neighbor_rank_or_central_selected
     (coords : D → Fin Tag.F4.rank → Ωˣ)
     (hcoords : ∀ d : D,
       ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 ⟨d, hH_DB hH d.2⟩ = rootDiagUnit Tag.F4 (coords d))
     (hcoords_pow : ∀ (d : D) (j : Fin Tag.F4.rank), coords d j ^ p = 1)
     (hcoords_torus : ∀ d : D, rootDiagUnit Tag.F4 (coords d) ∈ LangD.torus)
     (hfix : ∀ b : B₁, LangD.step
       (ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 b) =
       ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 b) :
     K = G₀ ∨
       ∃ i : KernelComponent (rootCharHom (coords ⟨e, he⟩)),
         ((etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH)
-            (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0).comp
+            (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0).comp
           (Subgroup.inclusion hKG)).range ≤
           rootSpan Tag.F4 Ω
             (ratOrbit (fun u => ρ u)
               (componentRoots (rootCharHom (coords ⟨e, he⟩)) i)) ∧
         ((etaF4 (L := Ω) ψ G₀ (hH_range hH) (hH_ker hH)
-            (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0).comp
+            (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0).comp
           (Subgroup.inclusion hKG)).range ≤
           rootSpan Tag.F4 Ω (componentRoots (rootCharHom (coords ⟨e, he⟩)) i) ∧
         3 ≤ compRank (componentRoots (rootCharHom (coords ⟨e, he⟩)) i) ∧
         rootDiagUnit Tag.F4 (coords ⟨e, he⟩) ≠ 1 ∧
         coords ⟨e, he⟩ ≠ 1 := by
   by_cases hTheta : ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-      (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+      (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
       (f4_exists_inner_correction_hH hH) g0 ⟨e, hH_DB hH he⟩ = 1
   · left
     exact CFSG.StandardType.F4ExplicitPos.RankExclusionFinish.neighbor_eq_G0_of_theta_eq_one

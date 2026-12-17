@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagRee
 public import CFSG.Sporadic.Schreier.TitsIso
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -185,7 +186,7 @@ theorem largeEvenLabelAll_card_lt_twF4 (hF : GGTwF4RankInput) {p : ℕ} {lab : L
   refine ⟨K, i1, i2, hK, hq, fun X hXI hX => ?_⟩
   have : CharP K ReeTag.F4.prime := charP_two_of_card hK
   obtain ⟨e⟩ := nonempty_twF4_equiv ha K hK
-  have hZ := center_eq_bot_of_mulEquiv e (ReeTag.large_Ree_fixed_group_center_trivial _ K hK)
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (ReeTag.large_Ree_fixed_group_center_trivial _ K hK)
   have : Finite (ModGL Tag.F4 K) := finite_modGL
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K)) :=
     Finite.of_equiv _ e.symm.toEquiv
@@ -239,10 +240,10 @@ theorem largeEvenLabelAll_card_lt_twF4der
   obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv _ 2 1 hm
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H 0 K)) := Finite.of_equiv _ e.symm.toEquiv
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK2
-  have hI := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanF4)
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanF4)
     (LargeEvenTwF4H 0 K)
   refine card_lt_of_subset_inn
-    (center_eq_bot_of_mulEquiv e CFSG.Sporadic.Schreier.Tits.titsD_center)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Sporadic.Schreier.Tits.titsD_center)
     (fun A hA => card_lt_of_mulEquiv e (fun E hE => hT E hE) hA) (fun φ hφ => ?_) hX
   obtain ⟨r, hr⟩ := hI (hXI hφ)
   exact ⟨r, hr⟩

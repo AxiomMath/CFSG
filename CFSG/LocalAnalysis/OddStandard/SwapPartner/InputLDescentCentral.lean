@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,13 +62,6 @@ private lemma conjNormal_mul_inv_mem_center_of {X P : Type*} [Group X] [Group P]
   apply hker
   rw [MonoidHom.mem_ker, map_mul, map_inv, hq k]
   simp
-
-private lemma card_subgroupOf_eq {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup G) := by
-  have h := Subgroup.card_map_of_injective (K := H.subgroupOf K) (f := K.subtype)
-    K.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype] at h
-  exact h.symm
 
 theorem card_range_inf_centralizer_le {X : Type*} [Group X] [Finite X] {K : Subgroup X}
     [K.Normal] {t : X} {P : Type*} [Group P] (q : K →* P) (hker : q.ker ≤ Subgroup.center K)
@@ -153,7 +148,7 @@ theorem card_range_inf_centralizer_le {X : Type*} [Group X] [Finite X] {K : Subg
       _ = Nat.card ((Subgroup.centralizer ({t} : Set X)).subgroupOf K) :=
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCle).toEquiv
       _ = Nat.card ((Subgroup.centralizer ({t} : Set X)) ⊓ K : Subgroup X) :=
-          card_subgroupOf_eq _ _
+          Monster.B.TwoA.Fischer.natCard_subgroupOf _ _
       _ = Nat.card (K ⊓ centralizer ({t} : Set X) : Subgroup X) := by rw [inf_comm]
   have hq'range : MonoidHom.range q' = q.range ⊓ Subgroup.centralizer ({π} : Set P) := by
     calc MonoidHom.range q' = Kt.map q := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,18 +14,6 @@ section Standard
 
 variable {F : Type*} [Group F]
 
-theorem mem_centralizer_of_commutator_le {L M : Subgroup F} (hL : ⁅L, L⁆ = L)
-    (hLM : M ≤ centralizer (L : Set F)) {g : F} (hg : ⁅L, zpowers g⁆ ≤ M) :
-    g ∈ centralizer (L : Set F) := by
-  have hML : ⁅M, L⁆ = ⊥ := (commutator_eq_bot_iff_le_centralizer).mpr hLM
-  have h1 : ⁅⁅L, zpowers g⁆, L⁆ = ⊥ := le_bot_iff.mp (hML ▸ commutator_mono hg le_rfl)
-  have h2 : ⁅⁅zpowers g, L⁆, L⁆ = ⊥ := by rw [commutator_comm (zpowers g) L]; exact h1
-  have h3 : ⁅⁅L, L⁆, zpowers g⁆ = ⊥ := commutator_commutator_eq_bot_of_rotate h1 h2
-  rw [hL, commutator_eq_bot_iff_le_centralizer] at h3
-  rw [mem_centralizer_iff]
-  intro l hl
-  exact ((mem_centralizer_iff.mp (h3 hl)) g (mem_zpowers g)).symm
-
 theorem commutator_eq_bot_of_le {L L' M : Subgroup F} (hL : ⁅L, L⁆ = L)
     (hLM : M ≤ centralizer (L : Set F)) (hL'M : M ≤ centralizer (L' : Set F))
     (hle : ⁅L, L'⁆ ≤ M) : ⁅L, L'⁆ = ⊥ := by
@@ -33,13 +23,6 @@ theorem commutator_eq_bot_of_le {L L' M : Subgroup F} (hL : ⁅L, L⁆ = L)
   have h2 : ⁅⁅L', L⁆, L⁆ = ⊥ := by rw [commutator_comm L' L]; exact h1
   have h3 : ⁅⁅L, L⁆, L'⁆ = ⊥ := commutator_commutator_eq_bot_of_rotate h1 h2
   rwa [hL] at h3
-
-theorem map_conjugate {F' : Type*} [Group F'] (π : F →* F') (H : Subgroup F) (g : F) :
-    (conjugate H g).map π = conjugate (H.map π) (π g) := by
-  rw [conjugate, conjugate, map_map, map_map]
-  congr 1
-  ext x
-  simp
 
 theorem le_conjugate_of_normal {M C : Subgroup F} [M.Normal] (hMC : M ≤ C) (g : F) :
     M ≤ conjugate C g := by
@@ -55,30 +38,6 @@ theorem map_inf_of_ker_le {F' : Type*} [Group F'] (π : F →* F') {C D : Subgro
   refine ⟨d, mem_inf.mpr ⟨?_, hd⟩, hdc⟩
   have := mul_mem hc (hC hk)
   rwa [mul_inv_cancel_left] at this
-
-theorem mem_normalizer_centralizer {L : Subgroup F} {g : F} (hg : g ∈ normalizer (L : Set F)) :
-    g ∈ normalizer ((centralizer (L : Set F) : Subgroup F) : Set F) := by
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    simp only [SetLike.mem_coe, mem_centralizer_iff] at hc ⊢
-    intro l hl
-    have hl' : g⁻¹ * l * g ∈ L := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) l).mp hl
-      rwa [inv_inv] at this
-    have h1 := hc _ hl'
-    calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * l := by group
-  · intro hc
-    simp only [SetLike.mem_coe, mem_centralizer_iff] at hc ⊢
-    intro l hl
-    have hl' : g * l * g⁻¹ ∈ L := (mem_normalizer_iff.mp hg l).mp hl
-    have h1 := hc _ hl'
-    calc l * c = g⁻¹ * ((g * l * g⁻¹) * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * (g * l * g⁻¹)) * g := by rw [h1]
-      _ = c * l := by group
 
 variable [Finite F]
 
@@ -141,7 +100,7 @@ theorem isStandardSubgroup_map_of_surjective {F' : Type*} [Group F'] {L : Subgro
       apply hy
       exact le_normalizer_map π (mem_map_of_mem π hg)
     have h1 := htight g hgN
-    rw [← map_conjugate, ← map_inf_of_ker_le π hLM]
+    rw [← Quasithin.H13.NQRigid.map_conjugate_hom, ← map_inf_of_ker_le π hLM]
     exact Odd.of_dvd_nat h1 (Subgroup.card_map_dvd _ _)
   ·
     rw [hcen]
@@ -154,13 +113,13 @@ theorem isStandardSubgroup_map_of_surjective {F' : Type*} [Group F'] {L : Subgro
       rw [hnorm] at hg
       exact le_normalizer_map π (mem_map_of_mem π hg)
     · intro y hy
-      have := mem_normalizer_centralizer hy
+      have := mem_normalizer_centralizer_of_mem hy
       rwa [hcen] at this
   ·
     intro y
     obtain ⟨g, rfl⟩ := hπ y
     intro hbot
-    rw [← map_conjugate, ← map_commutator, Subgroup.map_eq_bot_iff] at hbot
+    rw [← Quasithin.H13.NQRigid.map_conjugate_hom, ← map_commutator, Subgroup.map_eq_bot_iff] at hbot
     have hLgM : π.ker ≤ centralizer ((conjugate L g : Subgroup F) : Set F) := by
       intro m hm
       rw [mem_centralizer_iff]

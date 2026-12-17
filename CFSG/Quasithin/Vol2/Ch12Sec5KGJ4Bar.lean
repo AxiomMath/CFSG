@@ -12,10 +12,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
 public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.HPairBridge
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1He
 public import CFSG.Quasithin.Vol2.KGFactAutSylowSpor
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Certificate7014
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -261,7 +264,7 @@ theorem alpha_J
   ·
     exfalso
     have := hcardle Hj (by rw [h, top_inf_eq] at hZH; exact hZH)
-    rw [card_Hj hF] at this
+    rw [J4Facts.cardHj hF] at this
     norm_num at this
   · exact (le_inf le_rfl h).trans hZH
   ·
@@ -355,12 +358,12 @@ theorem gamma_J :
   have hcard : ∀ j < 13, Nat.card ↥(lift (W j)) =
       2 ^ 11 * ([1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 * 1024) := by
     intro j hj
-    rw [card_bar (Eg_le_lift _) (lift_le_Hj _), bar_lift, hW, card_comap_mulEquiv,
+    rw [card_bar (Eg_le_lift _) (lift_le_Hj _), bar_lift, hW, card_comap_equiv,
       ← M24.member_lt M24.m24Lat_of_cert hj, M24.card_member M24.m24Lat_of_cert hj.le]
   have hsolv : ∀ j < 13, [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 = 3 →
       Group.IsSolvable ↥(lift (W j)) := by
     intro j hj h3
-    refine isSolvable_of_card_eq_two_pow_mul_three (k := 21) ((hcard j hj).trans ?_)
+    refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.onl_isSolvable_of_card (a := 21) ((hcard j hj).trans ?_)
     rw [h3]
     norm_num
   have hAB : lift (W 7) ⊔ lift (W 9) ≤ sSup {H : Subgroup J | P0 ≤ H ∧ Group.IsSolvable ↥H} :=

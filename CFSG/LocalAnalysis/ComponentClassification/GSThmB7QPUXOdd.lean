@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerGra
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOmegaField
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35LieChar
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,19 +17,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 namespace QPUJ.Odd
 
-theorem fixedSubgroup_conj {G : Type*} [Group G] (t : G) :
-    fixedSubgroup (MulAut.conj t) = centralizer ({t} : Set G) := by
-  ext x
-  rw [mem_centralizer_singleton_iff]
-  change t * x * t⁻¹ = x ↔ x * t = t * x
-  constructor
-  · intro h
-    calc x * t = t * x * t⁻¹ * t := by rw [h]
-      _ = t * x := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem inf_center_eq_bot {M : Type} [Group M] [Finite M] (hZ2 : IsPGroup 2 (center M))
     {J : Subgroup M} {p f : ℕ} (h5 : 5 ≤ p ^ f)
     (hJLie : Blueprint.LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 p f) [Group.IsPerfect ↥J] :
@@ -36,7 +24,7 @@ theorem inf_center_eq_bot {M : Type} [Group M] [Finite M] (hZ2 : IsPGroup 2 (cen
   have := QPUJ.Even.isSimpleGroup_of_lieModel_psl_two h5 hJLie
   have : Group.IsPerfect (↥J ⧸ pPrimeCore 2 ↥J) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  have hZq : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := Seven.center_eq_bot_of_isPerfect
+  have hZq : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   rw [eq_bot_iff]
   intro z hz
   obtain ⟨hzJ, hzZ⟩ := mem_inf.mp hz
@@ -58,7 +46,7 @@ theorem pPrimeCore_eq_center {J : Type} [Group J] (hJ : IsQuasisimple J)
     [IsSimpleGroup (J ⧸ pPrimeCore 2 J)] : pPrimeCore 2 J = center J := by
   have : Group.IsPerfect J := hJ.1
   apply le_antisymm
-  · rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hJ (pPrimeCore 2 J) with h | h
+  · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hJ (pPrimeCore 2 J) with h | h
     · exact h
     · exfalso
       obtain ⟨x, hx⟩ := exists_ne (1 : J ⧸ pPrimeCore 2 J)
@@ -70,7 +58,7 @@ theorem pPrimeCore_eq_center {J : Type} [Group J] (hJ : IsQuasisimple J)
   · intro z hz
     have : Group.IsPerfect (J ⧸ pPrimeCore 2 J) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-    have hZq : center (J ⧸ pPrimeCore 2 J) = ⊥ := Seven.center_eq_bot_of_isPerfect
+    have hZq : center (J ⧸ pPrimeCore 2 J) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
     have hzc : QuotientGroup.mk' (pPrimeCore 2 J) z ∈ center (J ⧸ pPrimeCore 2 J) := by
       rw [mem_center_iff]
       intro u
@@ -112,21 +100,6 @@ theorem family_facts {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       gls3OddFamilyInput_POmegaMinus oddOmegaMinusLinearInput_holds oddOmegaMinusFieldInput_holds⟩
   all_goals exact hM.2.elim
 
-theorem exists_mul_ne_quot {M : Type} [Group M] (hq : IsQuasisimple M) :
-    ∃ a b : M ⧸ center M, a * b ≠ b * a := by
-  have : IsSimpleGroup (M ⧸ center M) := hq.2.1
-  have : Group.IsPerfect M := hq.1
-  have : Group.IsPerfect (M ⧸ center M) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  have hZS : center (M ⧸ center M) = ⊥ := Seven.center_eq_bot_of_isPerfect
-  by_contra h
-  have hcomm : ∀ a b : M ⧸ center M, a * b = b * a := fun a b =>
-    Classical.byContradiction fun hab => h ⟨a, b, hab⟩
-  obtain ⟨x, hx⟩ := exists_ne (1 : M ⧸ center M)
-  have hxZ : x ∈ center (M ⧸ center M) := mem_center_iff.mpr fun g => hcomm g x
-  rw [hZS] at hxZ
-  exact hx (mem_bot.mp hxZ)
-
 section Certified
 
 
@@ -142,7 +115,7 @@ theorem false_of_config {M : Type} [Group M] [Finite M] {p' f' p f : ℕ}
   have : Group.IsPerfect M := hq.1
   have : Group.IsPerfect (M ⧸ center M) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  have hZS : center (M ⧸ center M) = ⊥ := Seven.center_eq_bot_of_isPerfect
+  have hZS : center (M ⧸ center M) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   obtain ⟨tb, htb⟩ : ∃ tb : M ⧸ center M, tb = t := ⟨_, rfl⟩
   have ht1 : tb ≠ 1 := by
     intro h1
@@ -167,7 +140,7 @@ theorem false_of_config {M : Type} [Group M] [Finite M] {p' f' p f : ℕ}
     exact mem_bot.mp hcen
   have hαo : orderOf (MulAut.conj tb) = 2 := orderOf_eq_prime (by rw [sq]; exact hα2) hα1
   obtain ⟨hJbC, hJbpc⟩ := QPUCl.isPComponent_map_centralizer t hJC hJpc
-  rw [← htb, ← fixedSubgroup_conj tb] at hJbC hJbpc
+  rw [← htb, ← AschbacherComponentInvolution.fixed_conjugation_eq_centralizer tb] at hJbC hJbpc
   have hKq := hB (MulAut.conj tb) hα2 hα1 _ hJbpc
   obtain ⟨-, -, hKs, -⟩ := hJbpc
   rcases hG (M ⧸ center M) n r e hadm.1 hr2 hadm hLie (MulAut.conj tb) hαo _ ⟨hKq, hKs⟩ with
@@ -189,7 +162,7 @@ theorem false_of_config {M : Type} [Group M] [Finite M] {p' f' p f : ℕ}
   have hJq : IsQuasisimple ↥J := (LocalAnalysis.ComponentInitial.isQuasisimple_congr eK).mpr hKq
   have := QPUJ.Even.isSimpleGroup_of_lieModel_psl_two h5 hJLie
   have hX : Blueprint.LieModel (↥J ⧸ center ↥J) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq (pPrimeCore_eq_center hJq)) hJLie
   obtain ⟨τ', n', f'', -, hL⟩ := CatLeafProof.oddLieCentralQuotient_of_mulEquiv eK hK
   exact hr ((HarrisLit.L35.char_eq_of_pslTwo hp hp2 h5 hr2 hX hL).trans hpp)
@@ -204,7 +177,7 @@ section Certified
 theorem cfQPUJCrossCharOdd_holds : CFQPUJCrossCharOdd := by
   intro M _ _ p' f' p f hc ⟨τ, n, r, e, hr, hr2, hM⟩
   have : IsSimpleGroup (M ⧸ center M) := hc.1.2.1
-  obtain ⟨hLie, hB, hG⟩ := QPUJ.Odd.family_facts (QPUJ.Odd.exists_mul_ne_quot hc.1) hr2 hM
+  obtain ⟨hLie, hB, hG⟩ := QPUJ.Odd.family_facts (EvenSporadicStandard.Induction.Closing.nonabelian_quotient_of_quasisimple hc.1) hr2 hM
   exact QPUJ.Odd.false_of_config hc hr hr2 hM.1 hLie hB hG
 
 theorem cfQPUJCrossChar_holds : CFQPUJCrossChar :=

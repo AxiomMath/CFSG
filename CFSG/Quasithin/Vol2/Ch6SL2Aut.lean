@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutPGammaL
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 
 public section
 
@@ -53,37 +55,6 @@ theorem coe_mulAut_eq_smul_conj_ch6 (α : MulAut SL(2, F)) (γ : PGammaL2 F)
   refine ⟨(w : F)⁻¹, inv_ne_zero w.ne_zero, ?_⟩
   rw [← hw', Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one,
     smul_smul, inv_mul_cancel₀ w.ne_zero, one_smul]
-
-theorem eq_one_of_sq_eq_one_ch6 [CharP F 2] {u : F} (hu : u ^ 2 = 1) : u = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h : (u + 1) * (u + 1) = 0 := by linear_combination hu + (u + 1) * h2
-  have h' : u + 1 = 0 := mul_self_eq_zero.mp h
-  have := eq_neg_of_add_eq_zero_left h'
-  rwa [CharTwo.neg_eq] at this
-
-theorem exists_conj_map_of_mulAut_ch6 [Finite F] [CharP F 2] (α : MulAut SL(2, F)) :
-    ∃ (G : GL (Fin 2) F) (σ : F ≃+* F), ∀ b : SL(2, F),
-      ((α b : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
-        (G : Matrix (Fin 2) (Fin 2) F) * (b : Matrix (Fin 2) (Fin 2) F).map σ *
-          ((G⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by
-  obtain ⟨γ, hγ⟩ := semilinearAction_surjective F (psl2MulAutOf α)
-  obtain ⟨G, hG⟩ := ProjGenLinGroup.mk_surjective γ.left
-  refine ⟨G, γ.right, fun b => ?_⟩
-  obtain ⟨u, -, hu⟩ := coe_mulAut_eq_smul_conj_ch6 α γ hγ G hG b
-  have hdet := congrArg Matrix.det hu
-  rw [(α b).2, Matrix.det_smul, Fintype.card_fin, Matrix.det_mul, Matrix.det_mul] at hdet
-  have hdG : (G : Matrix (Fin 2) (Fin 2) F).det * ((G⁻¹ : GL (Fin 2) F) :
-      Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
-  have hdb : ((b : Matrix (Fin 2) (Fin 2) F).map γ.right).det = 1 := by
-    rw [← RingEquiv.coe_toRingHom, ← RingHom.mapMatrix_apply, ← RingHom.map_det, b.2, map_one]
-  have hu2 : u ^ 2 = 1 := by
-    have : u ^ 2 * ((G : Matrix (Fin 2) (Fin 2) F).det *
-        ((G⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det) = 1 := by
-      rw [hdb, mul_one] at hdet
-      rw [← hdet]
-    rwa [hdG, mul_one] at this
-  rw [hu, eq_one_of_sq_eq_one_ch6 hu2, one_smul]
 
 end SL2
 
@@ -144,7 +115,7 @@ theorem exists_addEquiv_of_sl2_mulEquiv_ch6 [Finite F₁] [Finite F₂] [CharP F
   let e : F₁ ≃+* F₂ := FiniteField.ringEquivOfCardEq (K := F₁) (K' := F₂) (by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
     exact hcard)
-  obtain ⟨G, σ, hG⟩ := exists_conj_map_of_mulAut_ch6 (θ.trans (slMapEquivCh6 e).symm)
+  obtain ⟨G, σ, hG⟩ := H.Om4.exists_eq_conj_map (θ.trans (slMapEquivCh6 e).symm)
   refine ⟨((vecAddEquivCh6 σ).trans (glAddEquivCh6 G)).trans (vecAddEquivCh6 e),
     fun γ v => ?_⟩
   have hθ : θ γ = slMapEquivCh6 e ((θ.trans (slMapEquivCh6 e).symm) γ) := by

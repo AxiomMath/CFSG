@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 import CFSG.RankThree.PartOne.SP4GA.Unique
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_plane {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime) {a
   refine ⟨Subgroup.zpowers a ⊔ Subgroup.zpowers y, ?_, ?_, Subgroup.mem_sup_left
     (Subgroup.mem_zpowers a), Subgroup.mem_sup_right (Subgroup.mem_zpowers y)⟩
   · have hform : ∀ g ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers y, ∃ i j : ℤ, g = a ^ i * y ^ j :=
-      fun g hg => SP4GA.exists_zpow_mul_of_sup hcomm hg
+      fun g hg => lift_exists_zpow_mul hcomm hg
     have hcomm' : ∀ i j k l : ℤ, (a ^ i * y ^ j) * (a ^ k * y ^ l) = (a ^ k * y ^ l) * (a ^ i * y ^ j) := by
       intro i j k l
       have h1 : Commute a y := hcomm

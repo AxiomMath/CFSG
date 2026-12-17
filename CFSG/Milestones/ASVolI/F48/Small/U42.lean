@@ -8,6 +8,7 @@ public import CFSG.Milestones.ASVolI.F4K.Main
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Base
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -68,26 +69,12 @@ theorem burnsideF48s_u42_isLieParabolics : IsLieParabolics 2 (⊤ : Subgroup Y) 
   · exact Or.inr h
   · exact absurd h hQc.1
 
-theorem burnsideF48s_u42_conj_injective : Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  intro a b h
-  have hc : b⁻¹ * a ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h2 : (MulAut.conj (b⁻¹ * a) : MulAut Y) = 1 := by
-      rw [map_mul, map_inv, h, inv_mul_cancel]
-    have h3 := congrArg (fun φ : MulAut Y => φ y) h2
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-    calc y * (b⁻¹ * a) = (b⁻¹ * a * y * (b⁻¹ * a)⁻¹) * (b⁻¹ * a) := by rw [h3]
-      _ = (b⁻¹ * a) * y := by group
-  rw [center_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
 theorem burnsideF48s_u42_range :
     (MulAut.conj : Y →* MulAut Y).range = A0.N1 ⊔ A0.N2 :=
   A0_K.symm
 
 @[expose] noncomputable def burnsideF48s_u42_conjEquiv : Y ≃* ↥(A0.N1 ⊔ A0.N2) :=
-  (MonoidHom.ofInjective burnsideF48s_u42_conj_injective).trans
+  (MonoidHom.ofInjective U42.conj_injective).trans
     (MulEquiv.subgroupCongr burnsideF48s_u42_range)
 
 theorem burnsideF48s_u42_conjEquiv_coe (y : Y) :
@@ -97,12 +84,12 @@ theorem burnsideF48s_u42_conjEquiv_coe (y : Y) :
 theorem burnsideF48s_u42_mem_N1 (y : Y) :
     ((burnsideF48s_u42_conjEquiv y : ↥(A0.N1 ⊔ A0.N2)) : MulAut Y) ∈ A0.N1 ↔ y ∈ P1 := by
   rw [burnsideF48s_u42_conjEquiv_coe, A0_N1]
-  exact Subgroup.mem_map_iff_mem burnsideF48s_u42_conj_injective
+  exact Subgroup.mem_map_iff_mem U42.conj_injective
 
 theorem burnsideF48s_u42_mem_N2 (y : Y) :
     ((burnsideF48s_u42_conjEquiv y : ↥(A0.N1 ⊔ A0.N2)) : MulAut Y) ∈ A0.N2 ↔ y ∈ P2 := by
   rw [burnsideF48s_u42_conjEquiv_coe, A0_N2]
-  exact Subgroup.mem_map_iff_mem burnsideF48s_u42_conj_injective
+  exact Subgroup.mem_map_iff_mem U42.conj_injective
 
 end Model
 
@@ -127,7 +114,7 @@ theorem burnsideF48s_u42_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   subst hGp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := nonempty_mulEquiv_Y (burnsideF48_lieModel_U4 hyp.model)
   obtain ⟨ε, -, hε⟩ := burnsideF48_identify ε₀.symm burnsideF48s_u42_isLieParabolics hP
   set θ : ↥(M₁ ⊔ M₂) ≃* ↥(A0.N1 ⊔ A0.N2) :=

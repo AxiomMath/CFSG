@@ -163,10 +163,10 @@ theorem cl24_family_POmegaOdd : Cl24OddFamily .POmegaOdd := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   refine Or.inl ?_
   have hC : StatedClassicalModel J .POmegaOdd n p f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaOdd (Or.inl rfl)
-    (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK e
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK e
   refine cl24_of_semilinearRepresentation hrep (coordinateOddWitnessEquiv K e)
     (fun g hσ2 hord L hL => ?_) α hα hKc
   by_cases hσ : g.val.right = 1
@@ -179,10 +179,10 @@ theorem cl24_omegaPlus_involution {J : Type} [Group J] {n p f : ℕ} (hp : p.Pri
     (hKc : IsComponent Kc) :
     Cl24Q p (fun f' => f' = f ∨ f' = 2 * f ∨ (n = 4 ∧ f' = 4 * f) ∨ f = 2 * f') Kc := by
   have hC : StatedClassicalModel J .POmegaPlus n p f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaPlus
-    (Or.inr (Or.inl rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK e
+    (Or.inr (Or.inl rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK e
   refine cl24_of_semilinearRepresentation hrep (coordinatePlusWitnessEquiv K e)
     (fun g hσ2 hord L hL => ?_) α hα hKc
   by_cases hσ : g.val.right = 1
@@ -200,11 +200,11 @@ theorem cl24_family_POmegaMinus : Cl24OddFamily .POmegaMinus := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   refine Or.inl ?_
   have hC : StatedClassicalModel J .POmegaMinus n p f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   have hn : 1 ≤ n := by have := hadm.2.2; omega
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaMinus
-    (Or.inr (Or.inr rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) hn K hK b c
+    (Or.inr (Or.inr rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) hn K hK b c
     hirr e
   refine cl24_of_semilinearRepresentation hrep
     (coordinateMinusWitnessEquiv K hn b c e) (fun g hσ2 hord L hL => ?_) α hα hKc

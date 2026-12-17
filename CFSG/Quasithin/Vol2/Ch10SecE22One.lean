@@ -29,7 +29,7 @@ theorem le_normalizer_commutator_left [Finite G] (X K : Subgroup G) :
     have := hle hx
     rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
   intro h hh
-  exact B6.mem_normalizer_of_forall_mem (key h hh) (fun x hx => by
+  exact r5e_mem_normalizer_of_conj (key h hh) (fun x hx => by
     simpa using key h⁻¹ (X.inv_mem hh) x hx)
 
 theorem mem_normalizer_sup_of_commutator_mem {J N : Subgroup G} {g : G}
@@ -52,7 +52,7 @@ theorem mem_normalizer_sup_of_commutator_mem {J N : Subgroup G} {g : G}
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hj)
       (Subgroup.mem_sup_right (N.mul_mem h2 h1))
-  exact B6.mem_normalizer_of_forall_mem (key g hgN hg) fun x hx => by
+  exact r5e_mem_normalizer_of_conj (key g hgN hg) fun x hx => by
     simpa using key g⁻¹ (Subgroup.inv_mem _ hgN) (fun j hj => by simpa using hg' j hj) x hx
 
 variable [Finite G] {T L I : Subgroup G}
@@ -83,15 +83,5 @@ theorem not_thompsonJ_le_of_commutator_ne_bot (hC58 : TheoremC58) (h317 : AS317S
     apply hZH
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact (hZ H hH).trans inf_le_right
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {X J : Subgroup G}
-    (hJ : J ≤ Subgroup.normalizer (X : Set G)) : ⁅X, J⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx j hj
-  have h1 : j * x⁻¹ * j⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hJ hj) _).mp (X.inv_mem hx)
-  have h2 := X.mul_mem hx h1
-  rw [commutatorElement_def]
-  simpa [mul_assoc] using h2
 
 end CFSG.Quasithin.Vol2.Ch10.SecE

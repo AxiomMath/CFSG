@@ -33,7 +33,7 @@ theorem gramForm_eq_zero_of_forall_basis (h : UnitaryFieldData p f K) {d : ℕ}
   have hsum : ∑ i, (b.repr v i) • (b i : Fin d → K) = (v : Fin d → K) := by
     have h := congrArg Subtype.val (b.sum_repr v)
     rw [Submodule.coe_sum] at h
-    simpa using h
+    simpa only [Submodule.coe_smul] using h
   rw [← hsum, gramForm_sum_smul]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [hb i, mul_zero]
@@ -57,7 +57,7 @@ theorem eq_zero_of_mem_range_adjoint_of_orthogonal (h : UnitaryFieldData p f K) 
     rw [← hy]
     exact gramForm_mulVec_self_eq_zero h ((map_transpose_eq_iff h).1 hM') hMM' y u
   have h3 : gramForm h 1 w (u - M *ᵥ u - M' *ᵥ u) = 0 := by
-    rw [← hy, Matrix.toLin'_apply, gramForm_one_mulVec_left h M' y,
+    rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, gramForm_one_mulVec_left h M' y,
       (map_transpose_eq_iff h).1 hM']
     have hz : M *ᵥ (u - M *ᵥ u - M' *ᵥ u) = 0 := by
       rw [Matrix.mulVec_sub, Matrix.mulVec_sub, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
@@ -181,10 +181,10 @@ theorem exists_paired_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
     have h3 := congrArg Matrix.transpose h1
     simpa [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_one] using h3
   have hFstarP : (F.map h.bar)ᵀ * P = (F.map h.bar)ᵀ := by
-    have hlin : Matrix.toLin' ((F.map h.bar)ᵀ * P) = Matrix.toLin' ((F.map h.bar)ᵀ) := by
+    have hlin : ((F.map h.bar)ᵀ * P).mulVecLin = ((F.map h.bar)ᵀ).mulVecLin := by
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
       have hz : (F.map h.bar)ᵀ *ᵥ (v - P *ᵥ v) = 0 := by
         have h1 : (F.map h.bar)ᵀ *ᵥ (P' *ᵥ v) = 0 := by
           ext i
@@ -195,7 +195,7 @@ theorem exists_paired_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
           rw [Pi.zero_apply, conjTranspose_mulVec_apply h F (v - P *ᵥ v - P' *ᵥ v) i,
             hFcol i]
           obtain ⟨y, hy⟩ := (g i).2
-          rw [← hy, Matrix.toLin'_apply, gramForm_one_mulVec_left h P' y, hP'a]
+          rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, gramForm_one_mulVec_left h P' y, hP'a]
           have hz' : P *ᵥ (v - P *ᵥ v - P' *ᵥ v) = 0 := by
             rw [Matrix.mulVec_sub, Matrix.mulVec_sub, Matrix.mulVec_mulVec,
               Matrix.mulVec_mulVec, hP, hPP', Matrix.zero_mulVec]
@@ -208,12 +208,12 @@ theorem exists_paired_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
         rw [hneg, mulVec_neg, hz, neg_zero]
       rw [Matrix.mulVec_sub] at hz'
       exact sub_eq_zero.mp hz'
-    exact Matrix.toLin'.injective hlin
+    exact Matrix.mulVecLin_injective hlin
   have hEFP : E * (F.map h.bar)ᵀ = P := by
-    have hlin : Matrix.toLin' (E * (F.map h.bar)ᵀ) = Matrix.toLin' P := by
+    have hlin : (E * (F.map h.bar)ᵀ).mulVecLin = P.mulVecLin := by
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
       have hFP : (F.map h.bar)ᵀ *ᵥ (P *ᵥ v) = (F.map h.bar)ᵀ *ᵥ v := by
         rw [Matrix.mulVec_mulVec, hFstarP]
       rw [← hFP]
@@ -237,7 +237,7 @@ theorem exists_paired_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
           fun i => b.repr ⟨P *ᵥ v, hmem⟩ i := by
         rw [Matrix.mulVec_mulVec, hFstarE, Matrix.one_mulVec]
       rw [← hEc, hc]
-    exact Matrix.toLin'.injective hlin
+    exact Matrix.mulVecLin_injective hlin
   exact ⟨a, E, F, hEE, hFF, hEF, hEFP⟩
 
 end CFSG.LieType.SemisimpleCentralizers.OrderThree

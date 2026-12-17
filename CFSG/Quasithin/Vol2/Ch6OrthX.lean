@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34OrthFix
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513Sub
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516R
 public import CFSG.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -29,14 +34,6 @@ theorem xFiveCh6_eq_oTwoUpper (T L : Subgroup G) : xFiveCh6 T L = oTwoUpper (xFi
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
   exact mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) (by rw [hx.2]; decide)
 
-theorem mem_normalizer_inf_ch6 {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  simp only [Subgroup.mem_inf]
-  rw [hA y, hB y]
-
 theorem le_normalizer_xFiveCh6 {T L : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ≤ Subgroup.normalizer (xFiveCh6 T L : Set G) := by
   have key : ∀ t ∈ T, ∀ x ∈ xFiveCh6 T L, t * x * t⁻¹ ∈ xFiveCh6 T L := by
@@ -46,7 +43,7 @@ theorem le_normalizer_xFiveCh6 {T L : Subgroup G} (hTL : T ≤ Subgroup.normaliz
       apply Subgroup.subset_closure
       obtain ⟨⟨hyL, hyN⟩, hy5⟩ := hy
       have htN : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-        mem_normalizer_inf_ch6 (Subgroup.le_normalizer ht) (hTL ht)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
       refine ⟨⟨(Subgroup.mem_normalizer_iff.mp (hTL ht) y).mp hyL,
         Subgroup.mul_mem _ (Subgroup.mul_mem _ htN hyN) (Subgroup.inv_mem _ htN)⟩, ?_⟩
       have := orderOf_injective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective y
@@ -65,10 +62,6 @@ theorem le_normalizer_xFiveCh6 {T L : Subgroup G} (hTL : T ≤ Subgroup.normaliz
   refine ⟨key t ht x, fun hx => ?_⟩
   have := key t⁻¹ (T.inv_mem ht) _ hx
   simpa [mul_assoc] using this
-
-theorem conjAct_eq_one_iff_ch6 {W : Subgroup G} (g : ↥(Subgroup.normalizer (W : Set G))) :
-    conjAct W g = 1 ↔ (g : G) ∈ Subgroup.centralizer (W : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
 
 variable [Finite G] {T M L V : Subgroup G}
 
@@ -102,7 +95,7 @@ theorem xFiveCh6_le_centralizer_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 
   have hZV := h.omega_le_of_omegaOne_le_ch6 hVΩ
   have hZC : quasithinOmegaOneCenter T ≤ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
     fun z hz => Subgroup.centralizer_le inf_le_left
-      ((quasithinOmegaOneCenter_le_inf T).trans inf_le_right hz)
+      ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right hz)
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
   have hDm : Subgroup.zpowers x ≤ L ⊓ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr hx.1
@@ -142,7 +135,7 @@ theorem exists_delta_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4) :
   refine ⟨F, inferInstance, inferInstance, inferInstance, hF,
     ψ.toMonoidHom.comp (autHom hLV), ?_, ?_, ?_, ?_⟩
   · intro g
-    obtain ⟨ℓN, hℓL, hℓ⟩ := mem_autOn_iff.mp (ψ.symm g).2
+    obtain ⟨ℓN, hℓL, hℓ⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
     refine ⟨⟨ℓN, hℓL⟩, ?_⟩
     show ψ (autHom hLV ⟨ℓN, hℓL⟩) = g
     have : autHom hLV ⟨ℓN, hℓL⟩ = ψ.symm g := Subtype.ext hℓ
@@ -156,7 +149,7 @@ theorem exists_delta_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4) :
       show ψ (autHom hLV ℓ) = 1
       have : autHom hLV ℓ = 1 := by
         apply Subtype.ext
-        exact (conjAct_eq_one_iff_ch6 (W := V) ⟨(ℓ : G), hLV ℓ.2⟩).mpr h1
+        exact (a6br_conjAct_eq_one_iff (U := V) ⟨(ℓ : G), hLV ℓ.2⟩).mpr h1
       rw [this, map_one]
   · intro ℓ
     constructor
@@ -165,10 +158,10 @@ theorem exists_delta_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4) :
         (hP _).mpr ⟨b, hb⟩
       exact mem_of_conjAct_mem_autOn hC ⟨ℓ, hLV ℓ.2⟩ ((le_sup_left : L ≤ L ⊔ T) ℓ.2) hmem
     · intro hℓT
-      exact (hP _).mp (mem_autOn_iff.mpr ⟨⟨ℓ, hLV ℓ.2⟩, ⟨hℓT, ℓ.2⟩, rfl⟩)
+      exact (hP _).mp (Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨ℓ, hLV ℓ.2⟩, ⟨hℓT, ℓ.2⟩, rfl⟩)
   · intro ℓ hℓN
     exact upper_of_mem_normalizer ψ hP (autHom hLV ℓ) (by
-      have := conjAct_mem_normalizer_autOn (K := T ⊓ L) (W := V) ⟨(ℓ : G), hLV ℓ.2⟩ hℓN
+      have := S15223P4.B.conjAct_mem_normalizer_autOn (K := T ⊓ L) (W := V) ⟨(ℓ : G), hLV ℓ.2⟩ hℓN
       exact this)
 
 theorem exists_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4) :
@@ -201,7 +194,7 @@ theorem exists_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 
       rw [this, map_mul, map_mul, map_inv, hm, hb, diagSL_conj]
     exact (hδT ⟨_, hmt⟩).mp ⟨_, e⟩
   have hℓN : (ℓ : G) ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem (hconj ℓ ζ hζ0 hℓ)
+    mem_normalizer_of_forall_conj_mem (hconj ℓ ζ hζ0 hℓ)
   have hℓ5 : δ (ℓ ^ 5) = 1 := by
     rw [map_pow, hℓ]
     apply Subtype.ext
@@ -259,7 +252,7 @@ theorem relIndex_xFiveCh6_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4)
         rw [← map_pow]
         have : (⟨x, hx.1.1⟩ : ↥L) ^ 5 = 1 := Subtype.ext (by simpa using hx5)
         rw [this, map_one]
-      have := (upper_pow (hδN ⟨x, hx.1.1⟩ hx.1.2) 5).2
+      have := (pow_entries_of_lower_eq_zero (hδN ⟨x, hx.1.1⟩ hx.1.2) 5).2
       rw [h5] at this
       simpa using this.symm
     intro x hx
@@ -403,7 +396,7 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
   set xd := autHom hLV ⟨d, hd.1⟩ with hxd
   have hxdN : (xd : MulAut ↥V) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLV hd.1⟩ hd.2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLV hd.1⟩ hd.2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   have h5 : ψ xd ^ 5 = 1 := by
@@ -412,7 +405,7 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
       simpa using (hd5 ▸ pow_orderOf_eq_one d : d ^ 5 = 1))
     rw [this, map_one, map_one]
   have hc5 : c ^ 5 = 1 := by
-    have h2 := (upper_pow hxd10 5).2
+    have h2 := (pow_entries_of_lower_eq_zero hxd10 5).2
     rw [h5] at h2
     simpa using h2.symm
   have hc1 : c ≠ 1 := by
@@ -436,11 +429,11 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
   intro r hr
   have hrT := hRT hr
   set τ : Subgroup.normalizer ((autOn L V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    ⟨conjAct V ⟨r, hTV hrT⟩, conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩ (hTL hrT)⟩ with hτ
+    ⟨conjAct V ⟨r, hTV hrT⟩, S15223P4.B.conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩ (hTL hrT)⟩ with hτ
   have hτP : (τ : MulAut ↥V) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩
-      (mem_normalizer_inf_ch6 (Subgroup.le_normalizer hrT) (hTL hrT))
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨r, hTV hrT⟩
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hrT) (hTL hrT))
   obtain ⟨hh0, σ, hh, hασ, hσN⟩ :=
     exists_upper_of_normalizes (n := 2 * 2) (by omega) hF ψ hP τ hτP
   have hrdL : r * d * r⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hTL hrT) d).mp hd.1
@@ -470,7 +463,7 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
     rfl
   have hmem : ((xrd * xd⁻¹ : ↥(autOn L V)) : MulAut ↥V) ∈ autOn (T ⊓ L) V := by
     rw [hxeq]
-    exact mem_autOn_iff.mpr ⟨⟨r * d * r⁻¹ * d⁻¹, hLV hrd.2⟩, hrd, rfl⟩
+    exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨r * d * r⁻¹ * d⁻¹, hLV hrd.2⟩, hrd, rfl⟩
   obtain ⟨b, hb⟩ := (hP _).mp hmem
   rw [map_mul, map_inv] at hb
   obtain ⟨f1, f2⟩ := upper_inv hxd10
@@ -531,7 +524,7 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_pow, eq_inv_of_mul_eq_one_left heN]
       exact ((Commute.pow_left (hzc y) (2 ^ k)).inv_left).eq.symm
-    exact ψ.injective ((eq_one_of_mem_center hcent).trans (map_one ψ).symm)
+    exact ψ.injective ((eq_one_of_mem_center_sl2 hcent).trans (map_one ψ).symm)
   have hzN : z ^ 2 ^ k = 1 := by
     have h1 : ((e : ↥(autOn L V)) : MulAut ↥V) ^ 2 ^ k = 1 := by
       rw [← Subgroup.coe_pow, heN1, Subgroup.coe_one]
@@ -596,8 +589,8 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
     rw [map_pow, map_one, he, MulEquiv.apply_symm_apply] at this
     exact this
   have hh00 : (hh0 : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    apply eq_one_of_pow_two_pow_eq_one (f := k)
-    have := (upper_pow hh (2 ^ k)).2
+    apply eq_one_of_pow_two_pow (n := k)
+    have := (pow_entries_of_lower_eq_zero hh (2 ^ k)).2
     rw [hhN] at this
     simpa using this.symm
   have hU := eq_unipSL_of_upper hh hh00
@@ -606,7 +599,7 @@ theorem le_sup_of_orderOf_five_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L
       rw [he, MulEquiv.apply_symm_apply]
       exact hU⟩
   rw [← hτe] at heP
-  obtain ⟨p, hp, hpτ⟩ := mem_autOn_iff.mp heP
+  obtain ⟨p, hp, hpτ⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp heP
   have hcent := inv_mul_mem_centralizer (p := p) (c := ⟨r, hTV hrT⟩) hpτ
   have hcent' : (p : G)⁻¹ * r ∈ Subgroup.centralizer (V : Set G) := by
     simpa using hcent

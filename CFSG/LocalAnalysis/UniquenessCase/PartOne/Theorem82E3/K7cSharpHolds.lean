@@ -8,6 +8,7 @@ import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 import CFSG.GroupTheory.WeirSylow.CrossRankUnitary
 import CFSG.RankThree.PartOne.KF.F128OmegaRank
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCSp
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

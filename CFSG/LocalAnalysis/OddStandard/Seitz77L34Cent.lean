@@ -43,7 +43,7 @@ theorem centralizer_V_le {G : Type*} [Group G] [Finite G]
     refine (isSylowOf_map_subtype_iff (normalizer (A : Set G))).1 ?_
     rwa [Subgroup.map_subgroupOf_eq_of_le (hVA.trans le_normalizer),
       Subgroup.map_subgroupOf_eq_of_le le_normalizer]
-  have himg := L34.isSylowOf_map hVN g
+  have himg := ChengHeld.isSylowOf_map hVN g
   have hAimg : (A.subgroupOf (normalizer (A : Set G))).map g = S := by
     ext s
     constructor

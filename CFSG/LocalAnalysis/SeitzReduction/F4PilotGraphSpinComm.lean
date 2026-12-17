@@ -63,14 +63,14 @@ theorem e6ScLevi_end_le_map_centralizer
     refine ⟨Matrix.SpecialLinearGroup.transvection hne c,
       transvection_mem_centralizer_sp6Torus3 hne hw c, ?_⟩
     rw [graphParamHom_transvection, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-      E6Pilot.a5Root_castSucc_succ]
+      CFSG.SeitzReduction.E6Pilot.a5Root_castSucc_succ_check]
     rfl
   · intro z hz
     obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hz
     refine ⟨Matrix.SpecialLinearGroup.transvection hne.symm c,
       transvection_mem_centralizer_sp6Torus3 hne.symm (fun a b => (hw a b).symm) c, ?_⟩
     rw [graphParamHom_transvection, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-      E6Pilot.a5Root_succ_castSucc]
+      CFSG.SeitzReduction.E6Pilot.a5Root_succ_castSucc_check]
     rfl
 
 end Model

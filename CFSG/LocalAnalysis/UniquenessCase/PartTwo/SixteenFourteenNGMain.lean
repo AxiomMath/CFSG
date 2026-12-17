@@ -33,10 +33,10 @@ theorem s1614_no_min_not_gamma (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open
   have hm1 : 1 < mBar D.M ⊥ V hV := r1613g_one_lt_mBar_of_four D hx h61 h127 h1217 h153 h4 hc
   have hge : ∀ p ∈ D.sig, 3 ≤ CFSG.Open.pRank p (Mbar D.M ⊥ V hV) := fun p hp =>
     s16c1610_three_le_pRank_mBar_of_four D hx h61 h127 hc.setting.hyp16 hV h4 hp
-  have hk2 : D.k ≤ 2 := s16c167_k_le_two D
+  have hk2 : D.k ≤ 2 := TwelveSeven.k_le_two D
   rcases h13b ⊥ V L hV hc with h2 | h4w | h3 | h8 | h9 | h10 | h11
   ·
-    have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219
+    have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219
       (by rw [h2.2.2]; exact Set.mem_singleton 3)
     obtain ⟨J₀, J₁, -, -, -, -, h4J, -⟩ := s1614_row2_summand D h2
     have hJ : rk ↥J₀ ≤ rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) := rk_mono le_top
@@ -48,7 +48,7 @@ theorem s1614_no_min_not_gamma (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open
     obtain ⟨p, hp, h4At⟩ := h4w
     have hk : D.k < mBar D.M ⊥ V hV := by
       rcases hp with rfl | rfl
-      · have := Data.k_eq_one_of_three_mem D hSg h1219 h4At.2.2
+      · have := s16c13beta_main_k_eq_one D hSg h1219 h4At.2.2
         omega
       · have := s16c1610_two_lt_mBar_of_case4_seven D hx h61 h127 h4 hc (by norm_num : 1 < 3)
           h4At
@@ -59,7 +59,7 @@ theorem s1614_no_min_not_gamma (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open
     have h3σ : (3 : ℕ) ∈ D.sig := by
       rw [h3.2.2]
       exact Set.mem_singleton 3
-    have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 h3σ
+    have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 h3σ
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     rw [rk_top] at h6
     exact s1614_false_of_row D h61 hV hc hU hUΓ (by omega) (by omega)

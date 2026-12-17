@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.OutStructureA2
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

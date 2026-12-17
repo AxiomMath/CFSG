@@ -79,6 +79,6 @@ theorem exists_sylow_eq_of_weaklyClosed {G : Type*} [Group G] [Finite G] {p : â„
     sup_le hRP (zpowers_le.2 x.2)
   have hQ := hmax (R âŠ” zpowers (x : G)) (P.isPGroup.to_le hQP)
     (sup_le hRN (zpowers_le.2 hnN)) le_sup_left
-  exact hnR (hQ (mem_sup_right (mem_zpowers _)))
+  exact hnR (hQ (Subgroup.mem_sup_right (mem_zpowers _)))
 
 end CFSG.EvenSporadicStandard.M24Std

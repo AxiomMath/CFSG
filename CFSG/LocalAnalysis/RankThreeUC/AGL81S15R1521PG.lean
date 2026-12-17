@@ -6,6 +6,8 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.LieType.Simplicity.Classical
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,27 +16,12 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.Open Subgroup KFactsPair
 open KFactsSmall
 
-theorem small1522_simple_center_aux1 {S : Type} [Group S] [IsSimpleGroup S]
-    (hS : ¬ (Nat.card S).Prime) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative S := Subgroup.center_eq_top_iff.mp h
-    exact hS (Group.is_simple_iff_prime_card.mp ‹IsSimpleGroup S›)
-
-theorem small1522_simple_center_aux2 {q : TauCeti.PrimePower} {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (hq : q.card = ℓ) : q.p = ℓ ∧ q.exponent = 1 := by
-  have hpow : q.p ^ q.exponent = ℓ := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact hq
-  exact hℓ.pow_eq_iff.mp hpow
-
 theorem small1522_simple_center_aux3 {S : Type} [Group S] (h : IsLThreeTwo S) :
     IsSimpleGroup S ∧ Nat.card S = 168 := by
   obtain ⟨⟨i, hv⟩, ⟨q, hq, hd⟩, ⟨e⟩⟩ := h
   have hd' : i = .A 1 q := hd
   subst hd'
-  obtain ⟨hp, hn⟩ := small1522_simple_center_aux2 (by norm_num) hq
+  obtain ⟨hp, hn⟩ := primePower_eq_of_card (by norm_num) hq
   have hmod := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
   rw [hp, hn] at hmod
   exact ⟨(CFSG.LieType.Simplicity.fam_PSL_simplicity S _ _ _ hmod).2,
@@ -45,7 +32,7 @@ theorem small1522_simple_center_aux4 {S : Type} [Group S] (h : IsL5Two S) :
   obtain ⟨⟨i, hv⟩, ⟨q, hq, hd⟩, ⟨e⟩⟩ := h
   have hd' : i = .A 4 q := hd
   subst hd'
-  obtain ⟨hp, hn⟩ := small1522_simple_center_aux2 Nat.prime_two hq
+  obtain ⟨hp, hn⟩ := primePower_eq_of_card Nat.prime_two hq
   have hmod := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
   rw [hp, hn] at hmod
   exact ⟨(CFSG.LieType.Simplicity.fam_PSL_simplicity S _ _ _ hmod).2,
@@ -56,7 +43,7 @@ theorem small1522_simple_center_aux5 {S : Type} [Group S] (h : IsUThreeThree S) 
   obtain ⟨⟨i, hv⟩, ⟨q, hq, hd⟩, ⟨e⟩⟩ := h
   have hd' : i = .twistedA 2 q := hd
   subst hd'
-  obtain ⟨hp, hn⟩ := small1522_simple_center_aux2 Nat.prime_three hq
+  obtain ⟨hp, hn⟩ := primePower_eq_of_card Nat.prime_three hq
   have hmod := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hn] at hmod
   exact ⟨(CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity S _ _ _ hmod).2,
@@ -67,7 +54,7 @@ theorem small1522_simple_center {S : Type} [Group S] (h : Small1522 S) :
   rcases h with h | h | h | h | h
   · obtain ⟨hs, hc⟩ := small1522_simple_center_aux3 (isLThreeTwo_iff_isLThreeOfExp_one.2 h)
     have := hs
-    exact ⟨hs, small1522_simple_center_aux1 (by rw [hc]; norm_num)⟩
+    exact ⟨hs, center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num)⟩
   · obtain ⟨e⟩ := h
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact ⟨MulEquiv.isSimpleGroup e, center_eq_bot_of_alt (by norm_num) e⟩
@@ -76,10 +63,10 @@ theorem small1522_simple_center {S : Type} [Group S] (h : Small1522 S) :
     exact ⟨MulEquiv.isSimpleGroup e, center_eq_bot_of_alt (by norm_num) e⟩
   · obtain ⟨hs, hc⟩ := small1522_simple_center_aux4 (isL5Two_iff_isLinTwo_five.2 h)
     have := hs
-    exact ⟨hs, small1522_simple_center_aux1 (by rw [hc]; norm_num)⟩
+    exact ⟨hs, center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num)⟩
   · obtain ⟨hs, hc⟩ := small1522_simple_center_aux5 h
     have := hs
-    exact ⟨hs, small1522_simple_center_aux1 (by rw [hc]; norm_num)⟩
+    exact ⟨hs, center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num)⟩
 
 theorem primes_of_isLThreeOfExp_one {S : Type} [Group S] [Finite S] (h : IsLThreeOfExp 1 S)
     {p : ℕ} (hp : p.Prime) (hpS : p ∣ Nat.card S) : p = 2 ∨ p = 3 ∨ p = 7 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoTableTBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +13,6 @@ open Certificates.Data.E6TableT
 
 private lemma e6tCoset_threeVarpiOne_eq :
     Certificates.Data.E6TableTTwo.threeVarpiOne = List.ofFn e6ThreeVarpiOne := rfl
-
-private lemma e6tCoset_int_emod (x : ℤ) : (x % 3 == 0) = true ↔ ((x : ZMod 3) = 0) := by
-  rw [beq_iff_eq, ZMod.intCast_zmod_eq_zero_iff_dvd, Int.dvd_iff_emod_eq_zero]
-  exact Iff.rfl
 
 private lemma e6tCoset_threeVarpiOne_getD (k : ℕ) (hk : k < Tag.E6.rank) :
     Certificates.Data.E6TableTTwo.threeVarpiOne.getD k 0 = e6ThreeVarpiOne ⟨k, hk⟩ := by
@@ -44,7 +41,7 @@ private lemma e6tCoset_all_iff (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)) :
     have h2 : Certificates.Data.E6TableTTwo.threeVarpiOne.getD k.val 0 = e6ThreeVarpiOne k := by
       rw [e6tCoset_threeVarpiOne_getD _ hk]
     rw [h1, h2] at hb
-    exact (e6tCoset_int_emod _).mp hb
+    exact (emod3_iff _).mp hb
   · intro H k hk
     have hk' : k < Tag.E6.rank := List.mem_range.mp hk
     have h1 : (List.ofFn (ρ e6ThreeVarpiOne)).getD k 0 = ρ e6ThreeVarpiOne ⟨k, hk'⟩ :=
@@ -52,7 +49,7 @@ private lemma e6tCoset_all_iff (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)) :
     have h2 : Certificates.Data.E6TableTTwo.threeVarpiOne.getD k 0 =
         e6ThreeVarpiOne ⟨k, hk'⟩ := e6tCoset_threeVarpiOne_getD _ hk'
     rw [h1, h2]
-    exact (e6tCoset_int_emod _).mpr (H ⟨k, hk'⟩)
+    exact (emod3_iff _).mpr (H ⟨k, hk'⟩)
 
 theorem e6CosetW_iff_cosetW (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)) (hadd : ∀ x y, ρ (x + y) = ρ x + ρ y) :
     E6CosetW ρ ↔ Certificates.Data.E6TableTTwo.cosetW (bList fun i => ρ (Pi.single i 1)) = true := by

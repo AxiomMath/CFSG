@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-private lemma mul_eq_of_mem_zpowers {x y g : X} (hxy : x * y = y * x) (hg : g ∈ zpowers x) :
-    g * y = y * g := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-  exact (Commute.zpow_left (show Commute x y from hxy) n).eq
 
 omit [Finite X] in
 private lemma mul_eq_of_mem_sup {S T : Subgroup X} {y g : X} (hS : ∀ s ∈ S, s * y = y * s)
@@ -72,10 +67,10 @@ theorem le_rankThreeAschCore_of_commuting_triple {P K : Subgroup X} {z a t : X}
   have ht1 : t ^ 3 = 1 := ht3 ▸ pow_orderOf_eq_one t
   obtain ⟨hZ, hZc⟩ := isElemAbelian_zpowers_of_orderOf hz3
   obtain ⟨hY, hYc⟩ := isElemAbelian_sup_zpowers hZ hZc ha1 haz
-    (fun e he => mul_eq_of_mem_zpowers hza he)
+    (fun e he => commute_of_mem_zpowers189 hza he)
   obtain ⟨hE, hEc⟩ := isElemAbelian_sup_zpowers hY hYc ht1 htza
-    (fun e he => mul_eq_of_mem_sup (fun s hs => mul_eq_of_mem_zpowers hzt hs)
-      (fun s hs => mul_eq_of_mem_zpowers hat hs) he)
+    (fun e he => mul_eq_of_mem_sup (fun s hs => commute_of_mem_zpowers189 hzt hs)
+      (fun s hs => commute_of_mem_zpowers189 hat hs) he)
   have hEP : zpowers z ⊔ zpowers a ⊔ zpowers t ≤ P :=
     sup_le (sup_le (zpowers_le.2 hz) (zpowers_le.2 ha)) (zpowers_le.2 ht)
   have hE3 : 3 ≤ CFSG.Open.pRank 3 (zpowers z ⊔ zpowers a ⊔ zpowers t) :=
@@ -95,7 +90,7 @@ theorem mem_rankThreeAschCore_of_commute {P A : Subgroup X} {z f k : X} (hAP : A
   have hf1 : f ^ 3 = 1 := hA.2 f hf
   obtain ⟨hZ, hZc⟩ := isElemAbelian_zpowers_of_orderOf hz3
   obtain ⟨hY, hYc⟩ := isElemAbelian_sup_zpowers hZ hZc hf1 hfz
-    (fun e he => mul_eq_of_mem_zpowers (hzc f (hAP hf)) he)
+    (fun e he => commute_of_mem_zpowers189 (hzc f (hAP hf)) he)
   have hZA : zpowers z ≤ centralizer (A : Set X) :=
     zpowers_le.2 (mem_centralizer_iff.2 fun g hg => (hzc g (hAP hg)).symm)
   have hE : CFSG.Open.IsElemAbelian 3 (A ⊔ zpowers z) := by
@@ -114,8 +109,8 @@ theorem mem_rankThreeAschCore_of_commute {P A : Subgroup X} {z f k : X} (hAP : A
     CFSG.SectionRank.le_pRank (by norm_num) le_rfl hY hYc
   have hKY : zpowers k ≤ centralizer ((zpowers z ⊔ zpowers f : Subgroup X) : Set X) := by
     refine Subgroup.le_centralizer_iff.1 (sup_le ?_ ?_)
-    · exact zpowers_le.2 (mem_centralizer_iff.2 fun g hg => mul_eq_of_mem_zpowers hzk.symm hg)
-    · exact zpowers_le.2 (mem_centralizer_iff.2 fun g hg => mul_eq_of_mem_zpowers hfk.symm hg)
+    · exact zpowers_le.2 (mem_centralizer_iff.2 fun g hg => commute_of_mem_zpowers189 hzk.symm hg)
+    · exact zpowers_le.2 (mem_centralizer_iff.2 fun g hg => commute_of_mem_zpowers189 hfk.symm hg)
   exact le_rankThreeAschCore_of_le_centralizer hEP hE hE3 hYE hY2 hKY (mem_zpowers k)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

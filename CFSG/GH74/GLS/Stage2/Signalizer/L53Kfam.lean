@@ -43,20 +43,11 @@ theorem Kfam_succ_odd (P : Subgroup G) {n : ℕ} (hn : ¬ Even n) :
   show (if Even n then Klow P (gen (Kfam P n)) else Kup P (gen (Kfam P n))) = _
   simp only [hn, ↓reduceIte]
 
-theorem Kfam_subset_classTwo (P : Subgroup G) (n : ℕ) : Kfam P n ⊆ classTwo P := by
-  cases n with
-  | zero => exact fun B hB => hB
-  | succ n =>
-    show (if Even n then Klow P (gen (Kfam P n)) else Kup P (gen (Kfam P n))) ⊆ classTwo P
-    split_ifs
-    · exact fun B hB => hB.1
-    · exact fun B hB => hB.1
-
 theorem Kfam_mono_aux (P : Subgroup G) (j : ℕ) :
     Kfam P (2 * j + 2) ⊆ Kfam P (2 * j) ∧ Kfam P (2 * j + 1) ⊆ Kfam P (2 * j + 3) := by
   induction j with
   | zero =>
-    have h2 : Kfam P 2 ⊆ Kfam P 0 := Kfam_subset_classTwo P 2
+    have h2 : Kfam P 2 ⊆ Kfam P 0 := Bender.Thm2.Kfam_subset_classTwo P 2
     refine ⟨h2, ?_⟩
     have e1 : Kfam P 1 = Klow P (gen (Kfam P 0)) := Kfam_succ_even P (by decide)
     have e3 : Kfam P 3 = Klow P (gen (Kfam P 2)) := Kfam_succ_even P (by decide)
@@ -165,7 +156,7 @@ theorem sandwich [Finite G] {S T : Subgroup G} (hTS : T ≤ S)
     iInter_Kfam_eq S fun j hj => (hJ j hj).1
   have hU : (⋃ i : ℕ, Kfam S (2 * i + 1)) = Kfam S (2 * J + 1) :=
     iUnion_Kfam_eq S fun j hj => (hJ j hj).2
-  have hTT : ∀ n, gen (Kfam T n) ≤ T := fun n => gen_le fun B hB => (Kfam_subset_classTwo T n hB).1
+  have hTT : ∀ n, gen (Kfam T n) ≤ T := fun n => gen_le fun B hB => (Bender.Thm2.Kfam_subset_classTwo T n hB).1
   induction m with
   | zero =>
     refine ⟨fun _ => ⟨fun B hB => ⟨hB.1.trans hTS, hB.2⟩, ?_⟩, fun h => absurd (⟨0, rfl⟩ : Even 0) h⟩
@@ -204,7 +195,7 @@ theorem sandwich [Finite G] {S T : Subgroup G} (hTS : T ≤ S)
       · intro B hB
         have h2 : B ∈ Kfam S (2 * (J + 1)) := Set.mem_iInter.mp hB (J + 1)
         have hBT : B ≤ T := (le_gen h2).trans (hle (2 * (J + 1)) (by omega))
-        have hB2 : B ∈ classTwo S := Kfam_subset_classTwo S _ h2
+        have hB2 : B ∈ classTwo S := Bender.Thm2.Kfam_subset_classTwo S _ h2
         rw [Kfam_succ_odd T hm]
         have hlam : gen (Kfam T m) ≤ gen (Kfam S (2 * J + 1)) := by
           rw [← hU]; exact gen_mono (ih.2 hm).2

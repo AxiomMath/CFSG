@@ -12,10 +12,6 @@ namespace CFSG.Quasithin.B15P4
 
 variable {V : Type*} [CommGroup V]
 
-theorem cv_eq (v : V) (a : MulAut V) : B1.cv v a = a v * v⁻¹ := by
-  unfold B1.cv
-  rfl
-
 @[expose] noncomputable def wt (B : Subgroup (MulAut V)) : ℕ :=
   Nat.card B * Nat.card (fixV B)
 
@@ -28,10 +24,7 @@ theorem wt_le_of_isFFStarOffender {X A B : Subgroup (MulAut V)} (hA : IsFFStarOf
 
 theorem wt_bot [Finite V] : wt (⊥ : Subgroup (MulAut V)) = Nat.card V := by
   unfold wt
-  rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul]
-
-theorem fixV_sup (B₁ B₂ : Subgroup (MulAut V)) : fixV (B₁ ⊔ B₂) = fixV B₁ ⊓ fixV B₂ :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq B₁ B₂
+  rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul]
 
 theorem wt_mul_wt_le [Finite V] {A B₁ B₂ : Subgroup (MulAut V)}
     (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (h₁ : B₁ ≤ A) (h₂ : B₂ ≤ A) :
@@ -39,7 +32,7 @@ theorem wt_mul_wt_le [Finite V] {A B₁ B₂ : Subgroup (MulAut V)}
   have e1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute B₁ B₂
     (fun x hx y hy => hc x (h₁ hx) y (h₂ hy))).1
   have e2 := card_sup_mul_card_inf (fixV B₁) (fixV B₂)
-  rw [← fixV_sup] at e2
+  rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf] at e2
   have e3 : Nat.card ↥(fixV B₁ ⊔ fixV B₂) ≤ Nat.card ↥(fixV (B₁ ⊓ B₂)) :=
     Subgroup.card_le_of_le (sup_le (B1.fixV_le_fixV inf_le_left) (B1.fixV_le_fixV inf_le_right))
   unfold wt

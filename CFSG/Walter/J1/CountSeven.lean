@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1.CountSums
 public import CFSG.Walter.J1.Seven
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem sum_kap_mul_invOrd_seven [Fintype G] (Q : Sylow 2 G) {H : Subgroup G}
     simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and, X₃, X₇]
     tauto
   simp only [hprod]
-  rw [sum_card_filter_comm]
+  rw [cnt_dc]
   have hterm : ∀ p ∈ X₃ ×ˢ X₇, (U.filter (fun u => u * p.1 = p.1 * u ∧
       u * p.2 * u⁻¹ = p.2⁻¹)).card =
       if p.1 * p.2 * p.1⁻¹ ∈ Subgroup.zpowers p.2 then e else 0 := by

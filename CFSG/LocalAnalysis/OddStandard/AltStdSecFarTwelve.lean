@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenSmall
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltThree
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenFive
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbFinal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

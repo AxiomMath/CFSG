@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSetting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatural
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -121,11 +123,11 @@ theorem Ecore_commute_core {x y : G} (hx : x ∈ CFSG.pCore 2 G) (hy : y ∈ Eco
 theorem Ecore_sq {x : G} (hx : x ∈ Ecore G) : x ^ 2 = 1 := (mem_centerTorsion_iff.mp hx).2.2
 
 theorem isElemAbelian_Ecore : CFSG.Open.IsElemAbelian 2 (Ecore G) :=
-  isElemAbelian_iff.mpr ⟨fun _ hx _ hy => Ecore_commute hx hy, fun _ hx => Ecore_sq hx⟩
+  B6.isElemAbelian_iff.mpr ⟨fun _ hx _ hy => Ecore_commute hx hy, fun _ hx => Ecore_sq hx⟩
 
 theorem isElemAbelian_of_le_Ecore {Y : Subgroup G} (hY : Y ≤ Ecore G) :
     CFSG.Open.IsElemAbelian 2 Y :=
-  isElemAbelian_mono isElemAbelian_Ecore hY
+  RankThree.S4Free.isElemAbelian_of_le isElemAbelian_Ecore hY
 
 theorem Ecore_le_sylow {S : Sylow 2 G} : Ecore G ≤ (S : Subgroup G) :=
   Ecore_le_core.trans (core_le_sylow S)
@@ -158,14 +160,6 @@ theorem card_X [Finite G] [Finite k] (h : IsNatBase S ρ X ψ) :
   rw [hk, hker] at h1
   exact h1.symm
 
-theorem card_lineMult [Finite k] (ℓ : ℙ k (Fin 2 → k)) : Nat.card (lineMult ℓ) = Nat.card k := by
-  rw [← card_submodule_line ℓ]
-  exact Nat.card_congr
-    { toFun := fun x => ⟨Multiplicative.toAdd x.1, x.2⟩
-      invFun := fun y => ⟨Multiplicative.ofAdd y.1, y.2⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-
 theorem card_k_mul_card_centralizer_le [Finite G] [Finite k] (h : IsNatBase S ρ X ψ)
     {ℓ : ℙ k (Fin 2 → k)} {A : Subgroup G} {a : G} (haA : a ∈ A) (ha : ρ a ∈ rootGrp ℓ)
     (ha1 : ρ a ≠ 1) :
@@ -196,7 +190,7 @@ theorem card_k_mul_card_centralizer_le [Finite G] [Finite k] (h : IsNatBase S ρ
   have h1 := Subgroup.card_ker_mul_card_range ψC
   rw [hkcard] at h1
   have h2 : Nat.card ψC.range ≤ Nat.card k := by
-    rw [← card_lineMult ℓ]
+    rw [← IsNatPlane.card_lineMult ℓ]
     exact Subgroup.card_le_of_le hrange
   have h3 := h.card_X
   calc Nat.card k * Nat.card C = Nat.card k * (Nat.card (X ⊓ Subgroup.center G : Subgroup G) *
@@ -235,7 +229,7 @@ theorem max_outside [Finite G] [Finite k] (h : IsNatBase S ρ X ψ) {A : Subgrou
     have := card_eq_card_map_mul_card_inf_ker ρ A
     rw [hAker] at this
     exact this.symm
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hρa : ρ a ∈ rootGrp ℓ := by
     rw [← hℓ]; exact ⟨a, hAS haA, rfl⟩
   have hρa1 : ρ a ≠ 1 := by
@@ -332,7 +326,7 @@ theorem max_outside [Finite G] [Finite k] (h : IsNatBase S ρ X ψ) {A : Subgrou
     exact Nat.le_of_mul_le_mul_right this hcX
   have hEeq : q * cE = xE := le_antisymm hE_ge hE_le
   have hBel : CFSG.Open.IsElemAbelian 2 ((A ⊓ Q) ⊔ E : Subgroup G) :=
-    isElemAbelian_sup (isElemAbelian_mono hA.2.1 inf_le_left) isElemAbelian_Ecore
+    isElemAbelian_sup (RankThree.S4Free.isElemAbelian_of_le hA.2.1 inf_le_left) isElemAbelian_Ecore
       fun x hx y hy => Ecore_commute_core hx.2 hy
   have hBQ : (A ⊓ Q) ⊔ E ≤ Q := sup_le inf_le_right Ecore_le_core
   have hBS : (A ⊓ Q) ⊔ E ≤ (S : Subgroup G) := hBQ.trans (core_le_sylow S)

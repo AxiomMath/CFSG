@@ -98,8 +98,8 @@ theorem eq_bot_of_layers [Finite E] [Finite L] {π : E →* L} (hπ : Function.S
     rw [Subgroup.coe_pow, map_pow]
     exact hexp _ (γ_le Pt 0 x.2)
   have hcardV : Nat.card (LayerQ Pt 0) = 3 ^ n := by
-    have h0 := card_eq_card_map_mul_card_inf_ker π (γ Pt 0)
-    have h1 := card_eq_card_map_mul_card_inf_ker π (γ Pt 1)
+    have h0 := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker π (γ Pt 0)
+    have h1 := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker π (γ Pt 1)
     rw [map_γ hπ] at h0 h1
     have hk0 : γ Pt 0 ⊓ π.ker = Z := by rw [hker]; exact inf_eq_right.mpr hZPt
     have hk1 : γ Pt 1 ⊓ π.ker = Z := by rw [hker]; exact inf_eq_right.mpr hZ1

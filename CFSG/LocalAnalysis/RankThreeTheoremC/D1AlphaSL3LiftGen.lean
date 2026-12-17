@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearAction
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -56,21 +57,6 @@ private theorem diagonal_commute_transvection {n : Type*} [Fintype n] [Decidable
     Matrix.diagonal d * (1 + Matrix.single a b t) =
       (1 + Matrix.single a b t) * Matrix.diagonal d := by
   rw [mul_add, add_mul, mul_one, one_mul, diagonal_commute_single d hab t]
-
-private theorem commute_conj_of_commute {R : Type*} [Ring R] {P Q M D T : R} (h1 : P * Q = 1)
-    (h2 : Q * P = 1) (hD : Q * M * P = D) (hDT : D * T = T * D) :
-    M * (P * T * Q) = (P * T * Q) * M := by
-  have hM : M = P * D * Q := by
-    rw [← hD]
-    calc M = (P * Q) * M * (P * Q) := by rw [h1]; simp
-      _ = P * (Q * M * P) * Q := by simp only [mul_assoc]
-  have e1 : P * D * Q * (P * T * Q) = P * (D * T) * Q := by
-    calc _ = P * D * (Q * P) * T * Q := by simp only [mul_assoc]
-      _ = _ := by rw [h2, mul_one]; simp only [mul_assoc]
-  have e2 : P * T * Q * (P * D * Q) = P * (T * D) * Q := by
-    calc _ = P * T * (Q * P) * D * Q := by simp only [mul_assoc]
-      _ = _ := by rw [h2, mul_one]; simp only [mul_assoc]
-  rw [hM, e1, e2, hDT]
 
 private theorem conj_mul_aux {R : Type*} [Ring R] {P Q : R} (h1 : P * Q = 1) (X Y : R) :
     Q * (X * Y) * P = (Q * X * P) * (Q * Y * P) := by

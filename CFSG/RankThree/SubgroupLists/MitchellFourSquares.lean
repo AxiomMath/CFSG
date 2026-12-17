@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.MitchellNondegenerate
 public import CFSG.RankThree.SubgroupLists.MitchellPairOrder
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 

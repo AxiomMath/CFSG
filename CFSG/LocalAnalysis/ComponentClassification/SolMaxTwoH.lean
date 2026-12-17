@@ -34,7 +34,7 @@ theorem centralizer_le_of_two_of_oddCore
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ) {f : X}
     (hfH : f ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hf2 : f * f = 1)
-    (hft : f * t = t * f) (hf2pt : (ρ ⟨f, hHN hfH⟩).support.card = 2)
+    (hft : f * t = t * f) (hf2pt : (ρ ⟨f, hHN hfH⟩).supportFinset.card = 2)
     (hOf : (pPrimeCore 2 ↥(centralizer ({f} : Set X))).map (centralizer ({f} : Set X)).subtype ≤
       normalizer (Sol78.signalizerCompletion E E : Set X)) :
     centralizer ({f} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
@@ -49,14 +49,14 @@ theorem centralizer_le_of_two_of_oddCore
     rintro rfl
     have h1 : ρ ⟨1, hHN hfH⟩ = 1 := by
       rw [show (⟨1, hHN hfH⟩ : ↥(normalizer (M : Set X))) = 1 from rfl, map_one]
-    rw [h1, Perm.support_one, Finset.card_empty] at hf2pt
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hf2pt
     omega
   have hfo : orderOf f = 2 := orderOf_eq_prime (by rw [sq]; exact hf2) hf1
   have htf : t ∈ centralizer ({f} : Set X) := mem_centralizer_singleton_iff.mpr hft.symm
   have hfJ : f ∈ normalizer (J : Set X) :=
     S.centralizer_le_normalizer hT13 hML hSch (mem_centralizer_singleton_iff.mpr hft)
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) e
-  have hf2J : (ρJ ⟨f, hfJ⟩).support.card = 2 := by
+  have hf2J : (ρJ ⟨f, hfJ⟩).supportFinset.card = 2 := by
     rw [← card_support_rho_eq_rhoJ (by norm_num) hJM hsup hρ hρJ hfJ (hHN hfH)]
     exact hf2pt
   obtain ⟨L₀, F, χ, DY, hL₀J, hL₀C, hL₀pc, hFL₀, hFJ, hF4, hFsq, hFD, hDY4, hFY⟩ :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofCen
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -25,7 +27,7 @@ theorem ks1617Fus_of (hX : KS1617FusX) : KS1617Fus := by
   have hθ3 := Proof1617.not_three_dvd_card_thetaG L
   have hθL : θG ≤ L := Subgroup.map_subtype_le _
   have hθnorm : θ.Normal := by
-    have := Sec4.aschbacherSolvableCore_characteristic ↥L
+    have := Ronan148B.PS.theta_characteristic ↥L
     infer_instance
   have hD3 : IsPGroup 3 D := IsPGroup.of_card (n := 2) (by rw [hD9]; norm_num)
   set π : ↥L →* ↥L ⧸ θ := QuotientGroup.mk' θ with hπ
@@ -40,10 +42,10 @@ theorem ks1617Fus_of (hX : KS1617FusX) : KS1617Fus := by
   set DL : Subgroup ↥L := D.subgroupOf L with hDL'
   set Db : Subgroup (↥L ⧸ θ) := DL.map π with hDb
   have hDbab : CFSG.Assembly.IsElemAbelian 3 Db :=
-    Proof1617.isElemAbelian_map' π (Proof1617.isElemAbelian_subgroupOf hDab L)
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map π (Open.IsElemAbelian.subgroupOf hDab L)
   have hDb9 : Nat.card Db = 9 := by
     have hinj : Set.InjOn π DL := fun a ha b hb hab => hπinj a b ha hb hab
-    rw [hDb, Sec13.card_map_eq_of_injOn π hinj, Proof1617.card_subgroupOf_of_le hDL, hD9]
+    rw [hDb, Sec13.card_map_eq_of_injOn π hinj, natCard_subgroupOf hDL, hD9]
   set yL : ↥L := ⟨y, hDL hy⟩ with hyL
   set zL : ↥L := ⟨z, hDL hz⟩ with hzL
   have hyb : π yL ∈ Db := ⟨yL, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
@@ -97,7 +99,7 @@ theorem ks1617Fus_of (hX : KS1617FusX) : KS1617Fus := by
     · rintro _ ⟨d, hd, rfl⟩
       exact hw₁D d hd
     · rw [Subgroup.card_map_of_injective (MulAut.conj (w₁ : G)).injective, hDsyl.card_eq]
-  obtain ⟨m, hm, hmeq⟩ := Proof1617.exists_conj_eq_of_isSylowOf hDsyl hDw
+  obtain ⟨m, hm, hmeq⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hDsyl hDw
   have hm' : m ∈ (θG : Set G) * (D : Set G) := hMset ▸ hm
   obtain ⟨t, ht, d₀, hd₀, rfl⟩ := hm'
   have htL : t ∈ L := hθL ht

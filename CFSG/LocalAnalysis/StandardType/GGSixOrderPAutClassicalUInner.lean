@@ -88,13 +88,6 @@ theorem scalar_mem_of_pow [NeZero n] {l : Kˣ} (hl : l ^ (2 ^ f + 1) = 1) :
   rw [SUTorus.scalar_mem_primeFormUnitary_iff h l, UnitaryFieldData.bar_apply,
     ← Units.val_pow_eq_pow_val, ← Units.val_mul, ← pow_succ, hl, Units.val_one]
 
-theorem det_scalar_units (l : Kˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin n) l) = l ^ n := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    Units.val_pow_eq_pow_val]
-
 theorem mem_suPairs_self {G : Type*} [Group G] (φ : ↥(unitarySU 2 f K n) →* G)
     (s : ↥(unitarySU 2 f K n)) : (φ s, (s : GL (Fin n) K)) ∈ SUTorus.suPairs φ := by
   refine ⟨Subgroup.le_normalizer s.2, fun u v hv => ?_⟩
@@ -183,14 +176,14 @@ theorem exists_eq_of_mem_suPairs (h : UnitaryFieldData 2 f F) (hn : 4 ≤ n)
     rw [Units.val_pow_eq_pow_val, hδdef, Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
     exact det_pow_eq_one_of_mem h hBU
   have hδp : δ ^ p = l ^ n := by
-    rw [hδdef, ← map_pow, hl, det_scalar_units]
+    rw [hδdef, ← map_pow, hl, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl]
   obtain ⟨ν, hνq, hνn⟩ := exists_pow_eq_of_coprime hcop hδq hlq hδp
   set B' := Matrix.GeneralLinearGroup.scalar (Fin n) ν⁻¹ * B with hB'def
   have hB'U : B' ∈ primeFormUnitary h (idGram F n) :=
     mul_mem (scalar_mem_of_pow h (by rw [inv_pow, hνq, inv_one])) hBU
   have hB'det : (B' : Matrix (Fin n) (Fin n) F).det = 1 := by
     have e : Matrix.GeneralLinearGroup.det B' = 1 := by
-      rw [hB'def, map_mul, det_scalar_units, inv_pow, hνn, ← hδdef, inv_mul_cancel]
+      rw [hB'def, map_mul, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl, inv_pow, hνn, ← hδdef, inv_mul_cancel]
     have := congrArg Units.val e
     rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at this
   have hB'SU : B' ∈ unitarySU 2 f F n :=

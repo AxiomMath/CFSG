@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD4Five
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -201,7 +203,7 @@ theorem three_false {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     simpa using hmem
   have hw2 : w (w v) = v + w v := by
     have h1 : w (w v) = -(v + w v) := eq_neg_of_add_eq_zero_right hs
-    rw [h1, CntLin.zmod2_neg]
+    rw [h1, neg_V]
   let U : Submodule (ZMod 2) V := Submodule.span (ZMod 2) (({v, w v} : Finset V) : Set V)
   have hU2 : Module.finrank (ZMod 2) U ≤ 2 :=
     (finrank_span_finset_le_card _).trans Finset.card_le_two

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.J4.WordsSound
 public import CFSG.Certificates.Kernel.J4.NClosure
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem recAnd_spec (g : ℕ → Bool) : ∀ m, Nat.rec (motive := fun _ => Bool
     (fun l ih => andB (g l) ih) m = true → ∀ l < m, g l = true
   | 0, _, l, hl => absurd hl (Nat.not_lt_zero l)
   | m + 1, h, l, hl => by
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
+    obtain ⟨h1, h2⟩ := J4Chain.andB_iff.1 h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
     · exact recAnd_spec g m h2 l hl
     · exact h1
@@ -28,7 +29,7 @@ theorem rngAll_spec {a b : ℕ} {f : ℕ → Bool} : ∀ hi, rngAll a b hi f = t
     ∀ i, a ≤ i → i < b → i < a + 64 * hi → f i = true
   | 0, _, i, h1, _, h3 => by omega
   | hi + 1, h, i, h1, h2, h3 => by
-    obtain ⟨hin, hrest⟩ := andB_iff.1 h
+    obtain ⟨hin, hrest⟩ := J4Chain.andB_iff.1 h
     by_cases hlt : i < a + 64 * hi
     · exact rngAll_spec hi hrest i h1 h2 hlt
     · have hl := recAnd_spec (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
@@ -46,12 +47,12 @@ theorem rngAll_spec {a b : ℕ} {f : ℕ → Bool} : ∀ hi, rngAll a b hi f = t
 theorem wFits_spec {w n : ℕ} (h : wFits w n = true) : w < 256 ^ n := by
   have := Nat.blt_eq.mp h
   change w < 1 <<< (8 * n) at this
-  rwa [Nat.shiftLeft_eq, one_mul, two_pow_eight_mul] at this
+  rwa [Nat.shiftLeft_eq, one_mul, CFSG.two_pow_eight_mul] at this
 
 theorem letsBelow_spec {w m : ℕ} : ∀ n, letsBelow w n m = true → ∀ q < n, wLet w q < m
   | 0, _, q, hq => absurd hq (Nat.not_lt_zero q)
   | n + 1, h, q, hq => by
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
+    obtain ⟨h1, h2⟩ := J4Chain.andB_iff.1 h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hq with hq | rfl
     · exact letsBelow_spec n h1 q hq
     · exact Nat.blt_eq.mp h2
@@ -137,14 +138,14 @@ theorem lit_spec (f : ℕ → G) {c : ℕ} (hc : c < 255) :
 
 theorem same_val (f : ℕ → G) {INV R E : ℕ} (hI : ∀ c < 255, f (lInv INV c) = (f c)⁻¹)
     (h : same INV R E = true) : rv f E = rv f R := by
-  obtain ⟨-, h2⟩ := andB_iff.1 h
+  obtain ⟨-, h2⟩ := J4Chain.andB_iff.1 h
   exact freeRed_val' f hI (Nat.eq_of_beq_eq_true h2)
 
 theorem wrec_ok {WT : ℕ} (hw : wordsOK WT = true) :
     wrec WT 0 = 0 ∧ ∀ i < 11, RecOK (wrec WT i) ∧ ∀ q < wN (wrec WT i), wLet (wW (wrec WT i)) q < 4 := by
-  obtain ⟨h0, hall⟩ := andB_iff.1 hw
+  obtain ⟨h0, hall⟩ := J4Chain.andB_iff.1 hw
   refine ⟨Nat.eq_of_beq_eq_true h0, fun i hi => ?_⟩
-  obtain ⟨hf, hb⟩ := andB_iff.1 (rngAll_spec 1 hall i (Nat.zero_le i) hi (by omega))
+  obtain ⟨hf, hb⟩ := J4Chain.andB_iff.1 (rngAll_spec 1 hall i (Nat.zero_le i) hi (by omega))
   have hlet := letsBelow_spec _ hb
   refine ⟨⟨wFits_spec hf, fun d hd => ?_⟩, hlet⟩
   obtain ⟨q, hq, rfl⟩ := mem_bytes.1 hd

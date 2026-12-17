@@ -41,12 +41,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
 public import CFSG.RankThree.PartOne.KF.F128Count
@@ -81,6 +78,10 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8052
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -117,21 +118,6 @@ private theorem starImg_sSup (p : ℕ) (H : Subgroup G) (S : Set (Subgroup G))
     exact ⟨Z, hZ, rfl⟩
   · rintro ⟨Z, hZ, rfl⟩
     exact ⟨Z.subgroupOf H, ⟨Z, hZ, rfl⟩, rfl⟩
-
-private theorem inf_sup_le_of_normal_right {X : Type*} [Group X] {K B D : Subgroup X}
-    (hK : K.Normal) (hDB : D ≤ B) : B ⊓ (K ⊔ D) ≤ (B ⊓ K) ⊔ D := by
-  let := hK
-  intro x hx
-  have hxK : x ∈ K ⊔ D := hx.2
-  change x ∈ (↑(K ⊔ D) : Set X) at hxK
-  rw [Subgroup.normal_mul K D] at hxK
-  obtain ⟨k, hk, d, hd, rfl⟩ := hxK
-  have hdB : d ∈ B := hDB hd
-  have hkB : k ∈ B := by
-    have h1 : (k * d) * d⁻¹ ∈ B := B.mul_mem hx.1 (B.inv_mem hdB)
-    simpa [mul_assoc] using h1
-  exact Subgroup.mul_subset (SetLike.coe_subset_coe.mpr le_sup_left)
-    (SetLike.coe_subset_coe.mpr le_sup_right) ⟨k, ⟨hkB, hk⟩, d, hd, rfl⟩
 
 namespace NineSettingGen
 
@@ -189,7 +175,7 @@ theorem kSub_normal_of_top_le (h : NineSettingGen G M p Q H E k) (hL : ¬ pLayer
   have hO_le : O.map H.subtype ≤ H ⊓ M := by
     refine le_inf (Subgroup.map_subtype_le O) ?_
     change (primeComplementCore (G := ↥H) p).map H.subtype ≤ M
-    rw [← nineTenGen_relPPrimeCore_eq_map h.prime H]
+    rw [← relPPrimeCore_eq_map_self h.prime H]
     exact h.relPPrimeCore_le
   have hMcomap : Mstar.comap π = M.subgroupOf H ⊔ O := by
     change (starImg p H M).comap π = M.subgroupOf H ⊔ O
@@ -322,7 +308,7 @@ theorem eq_kSub_sup_of_top_le (h : NineSettingGen G M p Q H E k)
   have hO_le : O.map H.subtype ≤ H ⊓ M := by
     refine le_inf (Subgroup.map_subtype_le O) ?_
     change (primeComplementCore (G := ↥H) p).map H.subtype ≤ M
-    rw [← nineTenGen_relPPrimeCore_eq_map h.prime H]
+    rw [← relPPrimeCore_eq_map_self h.prime H]
     exact h.relPPrimeCore_le
   have hKcomap : Kstar.comap π = (kSub p M H).subgroupOf H ⊔ O := by
     change (starImg p H (kSub p M H)).comap π = (kSub p M H).subgroupOf H ⊔ O

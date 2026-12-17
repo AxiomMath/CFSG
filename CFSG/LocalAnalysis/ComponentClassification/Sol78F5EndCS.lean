@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Main
 public import CFSG.LocalAnalysis.ComponentInitial.OddQuadraticEmptyLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -92,7 +94,7 @@ theorem coreSep (h3 : Asc76.Asc76Theorem3Large) : CoreSep (S ⊓ L) (conjugate (
   ·
     set a' := s * a * s⁻¹ with ha'
     have ha'Rs : a' ∈ conjugate (S ⊓ L) s := H.conj_s_mem_Rs haR
-    have ha'2 : orderOf a' = 2 := by rw [ha', orderOf_conj', ha2]
+    have ha'2 : orderOf a' = 2 := by rw [ha', ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ha2]
     obtain ⟨M₀, hM₀, hM₀F, hRM₀, hRsM₀⟩ := H.exists_component_of_mem_Rs ha'Rs ha'2
     have hM : IsTwoComponentAt a (conjugate M₀ s) := by
       have h1 := isTwoComponentAt_map_mulEquiv (MulAut.conj s⁻¹) hM₀
@@ -101,11 +103,11 @@ theorem coreSep (h3 : Asc76.Asc76Theorem3Large) : CoreSep (S ⊓ L) (conjugate (
     refine (coreSep_at hM.2.1 (le_normalizer_of_mem_footeFamilyOf huniq hM hMF)
       (fun x hx => ?_) (fun y hy => ?_) hK).symm
     ·
-      rw [mem_conjugate_iff]
-      exact hRM₀ (mem_conjugate_iff.mp (mem_inf.mp hx).1)
+      rw [SolAltLit.mem_conjugate_iff_conj]
+      exact hRM₀ (SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hx).1)
     ·
       obtain ⟨hyR, hya⟩ := mem_inf.mp hy
-      rw [Foote47.coreActionKernel_conjugate, mem_conjugate_iff]
+      rw [Foote47.coreActionKernel_conjugate, SolAltLit.mem_conjugate_iff_conj]
       refine hRsM₀ (mem_inf.mpr ⟨H.conj_s_mem_Rs hyR, ?_⟩)
       rw [mem_centralizer_singleton_iff] at hya ⊢
       calc s * y * s⁻¹ * a' = s * (y * a) * s⁻¹ := by rw [ha']; group
@@ -117,7 +119,7 @@ theorem coreSep (h3 : Asc76.Asc76Theorem3Large) : CoreSep (S ⊓ L) (conjugate (
     have : Group.IsSolvable (centralizer ({a} : Set G) ⧸
         goldschmidtOddCore (centralizer ({a} : Set G))) :=
       Group.isSolvable_of_surjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    exact LocalAnalysis.ComponentInitial.not_isComponent_of_isSolvable K hK
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable K hK
 
 end Hyp
 

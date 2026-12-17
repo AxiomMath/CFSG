@@ -19,10 +19,6 @@ theorem phi6_W {N : Subgroup G} (E : SL2Pos H N root 4) :
   rw [sl2W_eq_sl2Wc]
   simp only [sl2Wc, map_mul, inv_one]
 
-theorem Rt6_one : Rt 6 0 = 1 := (Rt6_eq_pos (q := 0) (by norm_num) (by norm_num)).2 (by norm_num)
-
-theorem Rt6_five : Rt 6 4 = 5 := (Rt6_eq_pos (q := 4) (by norm_num) (by norm_num)).2 (by norm_num)
-
 theorem weyl_conj_eq {u l b : G} (hlbl : l * b * l⁻¹ = b) :
     (u * l * u) * b * (u * l * u)⁻¹ = (u * (l * ⁅u, b⁆ * l⁻¹) * u⁻¹ * ⁅u, b⁆) * b := by
   calc (u * l * u) * b * (u * l * u)⁻¹ = u * l * (u * b * u⁻¹) * l⁻¹ * u⁻¹ := by group
@@ -57,8 +53,8 @@ theorem short_ndU (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4) (hC 
   rw [← phi6_W E] at hWb
   have hn := Subgroup.mul_mem _ (hUN _ (hLN _ hk)) hk
   have h5 : phi6 r₁ r₂ E.φ (sl2W E.F) * b * (phi6 r₁ r₂ E.φ (sl2W E.F))⁻¹ ∈ root 5 := by
-    have h := actsPos_weylSix R E hO 0 b (by rw [Rt6_one]; exact hb)
-    simpa [Rt6_five] using h
+    have h := actsPos_weylSix R E hO 0 b (by rw [SP.bruhat_rt_0]; exact hb)
+    simpa [SP.bruhat_rt_4] using h
   rw [hWb] at h5
   have h1 := root1_norm R ((root 1).inv_mem hb) hn
   have h1' : b⁻¹ * ((phi6 r₁ r₂ E.φ (sl2U 1) * (phi6 r₁ r₂ E.φ (sl2L (-1)) *
@@ -91,8 +87,8 @@ theorem short_ndL (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4) (hC 
   have hWa := weyl_conj_eq' (l := phi6 r₁ r₂ E.φ (sl2L (-1))) hua
   rw [← phi6_W E] at hWa
   have h1 : phi6 r₁ r₂ E.φ (sl2W E.F) * a * (phi6 r₁ r₂ E.φ (sl2W E.F))⁻¹ ∈ root 1 := by
-    have h := actsPos_weylSix R E hO 4 a (by rw [Rt6_five]; exact ha)
-    simpa [Rt6_one] using h
+    have h := actsPos_weylSix R E hO 4 a (by rw [SP.bruhat_rt_4]; exact ha)
+    simpa [SP.bruhat_rt_0] using h
   rw [hWa] at h1
   have h2 : ((phi6 r₁ r₂ E.φ (sl2U 1) * ⁅phi6 r₁ r₂ E.φ (sl2L (-1)), a⁆ *
       (phi6 r₁ r₂ E.φ (sl2U 1))⁻¹) * a) * a⁻¹ ∈ Vsub root 2 4 := by

@@ -246,16 +246,6 @@ private theorem j4cSixVec4_neg (g : List ℤ) : vec4 (g.map (fun x => -x)) = -ve
   simp only [vec4, Pi.neg_apply, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases g[(i : ℕ)]? <;> simp
 
-private theorem j4cSix_iform_neg_right {τ : Tag}
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
-private theorem j4cSix_iform_neg_neg {τ : Tag}
-    (x y : Fin τ.rank → ℤ) : iform (-x) (-y) = iform x y := by
-  rw [← neg_one_smul ℤ x, ← neg_one_smul ℤ y, iform_smul_left, iform_smul_right]
-  ring
-
 private theorem j4cSixA2Pair
     {Ψ : Set V4} (hΨ : IsRootComponent Ψ) (h6 : Ψ.ncard = 6)
     (hn : ∀ γ ∈ Ψ, ∀ γ' ∈ Ψ, iform γ γ = iform γ' γ' ∧ iform γ γ' ≠ 0) :
@@ -281,7 +271,7 @@ private theorem j4cSixA2Pair
   · refine ⟨vec4 g, hγ, -vec4 d, hΨ.neg_mem _ hδ, ?_, ?_⟩
     · rw [j4cSix_iform_neg_neg]
       exact hlen
-    · rw [j4cSix_iform_neg_right, iform_F4, iform_F4, ipF4_vec4, ipF4_vec4]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_F4, iform_F4, ipF4_vec4, ipF4_vec4]
       omega
   · exact ⟨vec4 g, hγ, vec4 d, hδ, hlen, by rw [iform_F4, iform_F4, ipF4_vec4, ipF4_vec4]; exact h⟩
 

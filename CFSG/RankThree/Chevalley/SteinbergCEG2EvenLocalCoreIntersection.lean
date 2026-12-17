@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenLocalCoreCommutator
 public import CFSG.RankThree.Chevalley.SteinbergBMG2NoninnerLocalCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -76,7 +79,7 @@ theorem thetaT_eq_bot_split_of_charTwo {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
   have hPp : IsPGroup p P := IsPGroup.of_card hPcard
   obtain ⟨g, hg⟩ :=
-    exists_conj_map_le_of_not_dvd_index (not_dvd_index_torusGroup_G2 hp hp3 hpq) hPp
+    exists_conj_map_le (not_dvd_index_torusGroup_G2 hp hp3 hpq) hPp
   set F := (adjointGroup .G2 K).subtype.comp (MulAut.conj g).toMonoidHom with hFdef
   have hF : Function.Injective F := Subtype.val_injective.comp (MulAut.conj g).injective
   have hPH : P.map F = torusTorsion K p := by
@@ -141,9 +144,9 @@ theorem thetaT_eq_bot_split_of_charTwo {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
   have hfix₁ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₁ (hRY u₁)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₁
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₁
   have hfix₂ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₂ (hRY u₂)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₂
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₂
   rw [eq_bot_iff]
   intro s hs
   have hmem : ∀ a ∈ E, a ≠ 1 → s ∈ inSubgroup (aschbacherSolvableCore p)
@@ -328,7 +331,7 @@ theorem thetaT_eq_bot_qplus_of_charTwo {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K
     have hQq := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1
     have hmapF : (centralizer ({ui} : Set (adjointGroup .G2 K))).map F =
         conjEntrywiseImage K g ⊓ centralizer {rootDiagUnit .G2 c} := by
-      rw [SteinbergBN.map_centralizer_singleton_of_injective F hF ui, hFrange, hdu]
+      rw [map_centralizer_single F hF ui, hFrange, hdu]
     obtain ⟨hRmap, hRq, -⟩ :=
       SteinbergBN.derived_centralizer_data_of_map F hF hmapF hcomm hQq hZ hZH
     refine ⟨ui, hui, hui1, α, hα, ?_, hRmap, hRq, fun y hy hyR => ?_⟩
@@ -352,9 +355,9 @@ theorem thetaT_eq_bot_qplus_of_charTwo {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
   have hfix₁ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₁ (hRY u₁)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₁
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₁
   have hfix₂ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₂ (hRY u₂)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₂
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₂
   rw [eq_bot_iff]
   intro s hs
   have hmem : ∀ a ∈ E, a ≠ 1 → s ∈ inSubgroup (aschbacherSolvableCore p)
@@ -368,7 +371,7 @@ theorem thetaT_eq_bot_qplus_of_charTwo {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K
     by_cases h1 : u' = 1
     · rw [h1, map_one]
     · have hsC := Subgroup.map_subtype_le _ (hmem _ (hPE u' hu') (hb1 u' h1))
-      exact apply_eq_of_commute_conj hinj
+      exact apply_eq_of_commute hinj
         (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hsC))
   obtain ⟨⟨y, σ'⟩, hyσ, -⟩ := hNF0 (s : MulAut (adjointGroup .G2 K))
   obtain ⟨j, hj⟩ := SteinbergBN.exists_eq_pow_prime_pow Nat.prime_two (by omega) hK σ'
@@ -491,7 +494,7 @@ theorem thetaT_eq_bot_qplus_of_charTwo {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K
     rw [← rootChar_pi_single c i]
     rcases hαe with rfl | rfl
     · exact hcα
-    · rw [rootChar_neg'] at hcα
+    · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv] at hcα
       exact inv_eq_one.mp hcα
   have hc1 : c = 1 := funext fun i => by
     rcases fin_G2_cases i with rfl | rfl

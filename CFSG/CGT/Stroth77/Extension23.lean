@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension22Cocycle
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -425,7 +426,7 @@ theorem exists_square_root_c_t200
   let : CommGroup C :=
     { (inferInstance : Group C) with mul_comm := comm_of_le_centralizer_of_type D hBC hC hrel }
   have hlt : B < C := lt_of_le_of_ne hBC hne.symm
-  obtain ⟨d, hdC, hdB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨d, hdC, hdB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hindex : (B.subgroupOf C).index = 2 := index_two_of_relIndex hBC hrel
   let dC : C := ⟨d, hdC⟩
   have hd2B : d * d ∈ B := by
@@ -618,14 +619,6 @@ theorem dC_sq_of_type (D : StrothTypeData B τ) (hBC : B ≤ C) {d : S}
     (⟨d, hdC⟩ : C) * ⟨d, hdC⟩ = Subgroup.inclusion hBC D.c :=
   Subtype.ext hd2
 
-omit [Finite S] in
-theorem conj_dC_mul_of_type {g : S} (hBC : B ≤ C) {d : S} (hdC : d ∈ C)
-    (hgC : g ∈ Subgroup.normalizer C) (hgB : g ∈ Subgroup.normalizer B) {b : B}
-    (hb : conjBy hgC (⟨d, hdC⟩ : C) = ⟨d, hdC⟩ * Subgroup.inclusion hBC b) (β : B) :
-    conjBy hgC (⟨d, hdC⟩ * Subgroup.inclusion hBC β) =
-      ⟨d, hdC⟩ * Subgroup.inclusion hBC (b * conjBy hgB β) := by
-  rw [conjBy_mul, hb, conjBy_inclusion, mul_assoc, ← map_mul]
-
 theorem sq_rel_of_type (D : StrothTypeData B τ) (hBC : B ≤ C)
     (hC : C ≤ Subgroup.centralizer (B : Set S)) (hrel : Nat.card C = 2 * Nat.card B)
     {d : S} (hdC : d ∈ C) (hd2 : d * d = (D.c : S)) {g : S}
@@ -671,7 +664,7 @@ theorem inv_rel_of_type (D : StrothTypeData B τ) (hBC : B ≤ C)
     show g⁻¹ * (g⁻¹ * (d : S) * g) * g = d
     calc g⁻¹ * (g⁻¹ * (d : S) * g) * g = (g * g)⁻¹ * (d : S) * (g * g) := by group
       _ = d := by rw [hg2]; group
-  rw [hb, conj_dC_mul_of_type hBC hdC hgC hgB hb] at h2
+  rw [hb, conj_dC_mul hBC hdC hgC hgB hb] at h2
   have h3 : Subgroup.inclusion hBC (b * conjBy hgB b) = 1 := by
     have h4 := congrArg (fun x : C => (⟨d, hdC⟩ : C)⁻¹ * x) h2
     simpa [mul_assoc] using h4
@@ -700,8 +693,8 @@ theorem inv_rel_three_of_type (D : StrothTypeData B τ) (hBC : B ≤ C)
         = (g * g * g)⁻¹ * (d : S) * (g * g * g) := by group
       _ = d := by rw [hg3]; group
   rw [hb] at h2
-  rw [conj_dC_mul_of_type hBC hdC hgC hgB hb] at h2
-  rw [conj_dC_mul_of_type hBC hdC hgC hgB hb] at h2
+  rw [conj_dC_mul hBC hdC hgC hgB hb] at h2
+  rw [conj_dC_mul hBC hdC hgC hgB hb] at h2
   rw [conjBy_mul] at h2
   have h3 : Subgroup.inclusion hBC (b * (conjBy hgB b * conjBy hgB (conjBy hgB b))) = 1 := by
     have h4 := congrArg (fun x : C => (⟨d, hdC⟩ : C)⁻¹ * x) h2
@@ -729,10 +722,10 @@ theorem rel_uv_comm_u_of_type (D : StrothTypeData B τ) (hBC : B ≤ C)
     D.ec bU + φu (D.ec bUV) = D.ec bUV + φuv (D.ec bU) := by
   have h1 : conjBy hLu (conjBy hLuv (⟨d, hdC⟩ : C)) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC (bU * conjBy D.u_mem bUV) := by
-    rw [hbUV, conj_dC_mul_of_type hBC hdC hLu D.u_mem hbU]
+    rw [hbUV, conj_dC_mul hBC hdC hLu D.u_mem hbU]
   have h2 : conjBy hLuv (conjBy hLu (⟨d, hdC⟩ : C)) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC (bUV * conjBy D.uv_mem bU) := by
-    rw [hbU, conj_dC_mul_of_type hBC hdC hLuv D.uv_mem hbUV]
+    rw [hbU, conj_dC_mul hBC hdC hLuv D.uv_mem hbUV]
   have heq : conjBy hLu (conjBy hLuv (⟨d, hdC⟩ : C)) =
       conjBy hLuv (conjBy hLu (⟨d, hdC⟩ : C)) := by
     apply Subtype.ext
@@ -765,14 +758,14 @@ theorem rel_t_rho_of_type (D : StrothTypeData B τ) (hBC : B ≤ C)
     D.ec bR + φr (D.ec bT) = D.ec bT + φt (D.ec bUV) + φt (φuv (D.ec bR)) := by
   have h1 : conjBy hLr (conjBy hLt (⟨d, hdC⟩ : C)) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC (bR * conjBy D.ρ_mem bT) := by
-    rw [hbT, conj_dC_mul_of_type hBC hdC hLr D.ρ_mem hbR]
+    rw [hbT, conj_dC_mul hBC hdC hLr D.ρ_mem hbR]
   have h2 : conjBy hLt (conjBy hLuv (conjBy hLr (⟨d, hdC⟩ : C))) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC
         (bT * conjBy D.t_mem (bUV * conjBy D.uv_mem bR)) := by
     have hr : conjBy hLuv (conjBy hLr (⟨d, hdC⟩ : C)) =
         ⟨d, hdC⟩ * Subgroup.inclusion hBC (bUV * conjBy D.uv_mem bR) := by
-      rw [hbR, conj_dC_mul_of_type hBC hdC hLuv D.uv_mem hbUV]
-    rw [hr, conj_dC_mul_of_type hBC hdC hLt D.t_mem hbT]
+      rw [hbR, conj_dC_mul hBC hdC hLuv D.uv_mem hbUV]
+    rw [hr, conj_dC_mul hBC hdC hLt D.t_mem hbT]
   have heq : conjBy hLr (conjBy hLt (⟨d, hdC⟩ : C)) =
       conjBy hLt (conjBy hLuv (conjBy hLr (⟨d, hdC⟩ : C))) := by
     apply Subtype.ext
@@ -810,14 +803,14 @@ theorem rel_u_rho_of_type (D : StrothTypeData B τ) (hBC : B ≤ C)
       φr (φu (φr (D.ec bU))) = 0 := by
   have hX2 : conjBy hLr (conjBy hLu (⟨d, hdC⟩ : C)) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC (bR * conjBy D.ρ_mem bU) := by
-    rw [hbU, conj_dC_mul_of_type hBC hdC hLr D.ρ_mem hbR]
+    rw [hbU, conj_dC_mul hBC hdC hLr D.ρ_mem hbR]
   have hX3 : conjBy hLu (conjBy hLr (conjBy hLu (⟨d, hdC⟩ : C))) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC (bU * conjBy D.u_mem (bR * conjBy D.ρ_mem bU)) := by
-    rw [hX2, conj_dC_mul_of_type hBC hdC hLu D.u_mem hbU]
+    rw [hX2, conj_dC_mul hBC hdC hLu D.u_mem hbU]
   have hX4 : conjBy hLr (conjBy hLu (conjBy hLr (conjBy hLu (⟨d, hdC⟩ : C)))) =
       ⟨d, hdC⟩ * Subgroup.inclusion hBC
         (bR * conjBy D.ρ_mem (bU * conjBy D.u_mem (bR * conjBy D.ρ_mem bU))) := by
-    rw [hX3, conj_dC_mul_of_type hBC hdC hLr D.ρ_mem hbR]
+    rw [hX3, conj_dC_mul hBC hdC hLr D.ρ_mem hbR]
   have hfin : conjBy hLr (conjBy hLu (conjBy hLr (conjBy hLu (⟨d, hdC⟩ : C)))) =
       ⟨d, hdC⟩ := by
     apply Subtype.ext
@@ -1038,10 +1031,10 @@ theorem form_bt_t200 {m : ℕ} (hm : 1 ≤ m) {y : Torus (Type200.k m)}
   have hdvd4 : ((2 : ℤ) ^ (m + 2)) ∣ 4 * i :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd (4 * i) (2 ^ (m + 2))).1 h4i
   have hdvd2 : ((2 : ℤ) ^ (m + 1)) ∣ 2 * i := by
-    apply dvd_of_dvd_two_mul (k := m + 1)
+    apply dvd_of_dvd_two_mul (m := m + 1)
     simpa [show m + 1 + 1 = m + 2 by omega, show (2 : ℤ) * (2 * i) = 4 * i by ring] using hdvd4
   have hdvd : ((2 : ℤ) ^ m) ∣ i := by
-    apply dvd_of_dvd_two_mul (k := m)
+    apply dvd_of_dvd_two_mul (m := m)
     simpa using hdvd2
   have hi : (i : ZMod (2 ^ m)) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -1104,9 +1097,9 @@ theorem form_br_t200 {m : ℕ} (hm : 1 ≤ m) {z : Torus (Type200.k m)}
     norm_num at h'
     exact h'
   have hdvdj : ((2 : ℤ) ^ (m + 1)) ∣ j :=
-    dvd_of_dvd_two_mul (k := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2j)
+    dvd_of_dvd_two_mul (m := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2j)
   have hdvdl : ((2 : ℤ) ^ (m + 1)) ∣ l :=
-    dvd_of_dvd_two_mul (k := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2l)
+    dvd_of_dvd_two_mul (m := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2l)
   have hj0 : (j : ZMod (2 ^ m)) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact dvd_trans (pow_dvd_pow 2 (by omega : m ≤ m + 1)) hdvdj

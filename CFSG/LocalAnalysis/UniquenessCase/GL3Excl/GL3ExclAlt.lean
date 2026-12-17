@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsA6Perm
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
 import CFSG.CGT.Timmesfeld75.A6Basic
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.GL3Excl
 open Matrix CFSG.RepresentationTheory
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem neg_one_ne_one_zmod {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) : (-1 : ZMod r) ≠ 1 :=
-  haveI : Fact (2 < r) := ⟨lt_of_le_of_ne (Fact.out : r.Prime).two_le (Ne.symm hr2)⟩
-  ZMod.neg_one_ne_one
 
 private theorem commute_of_diagonal {r : ℕ} {g h : GL (Fin 3) (ZMod r)} {d d' : Fin 3 → ZMod r}
     (hg : (g : Matrix (Fin 3) (Fin 3) (ZMod r)) = diagonal d)
@@ -60,7 +58,7 @@ theorem false_of_alternating_five {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
     (hyd : (y : Matrix (Fin 3) (Fin 3) (ZMod r)) = diagonal α) (hyns : ∃ i j, α i ≠ α j) :
     False := by
   obtain ⟨e⟩ := e
-  have hneg := neg_one_ne_one_zmod hr2
+  have hneg := nt1_neg_one_ne_one hr2
   have hα5 := pow_eq_one_of_diagonal hyd hy5
   set β : Fin 3 → ZMod r := fun i => ![-1, 1, 1] i * α i with hβ
   have hgd : ((t₁ * y : GL (Fin 3) (ZMod r)) : Matrix (Fin 3) (Fin 3) (ZMod r)) = diagonal β := by
@@ -81,7 +79,7 @@ theorem false_of_alternating_five {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
     simpa using congrArg Subtype.val h1
   have hβ0 : β 0 = -α 0 := by simp [hβ]
   have hβ1 : β 1 = α 1 := by simp [hβ]
-  rcases CFSG.RankThree.PartOne.N1322.A5_pow (e ⟨h, hh⟩) with h5 | h5 | h5
+  rcases alt_five_orders (e ⟨h, hh⟩) with h5 | h5 | h5
   · obtain ⟨i, j, hij⟩ := hyns
     have hsq : ∀ k, β k ^ 2 = α k ^ 2 := by
       intro k
@@ -162,23 +160,6 @@ theorem false_of_mulAut_alternating_six {a a' v : MulAut (alternatingGroup (Fin 
       (by rw [(show Commute a a' from haa').mul_pow, ha, ha', one_mul]) haa'1
       (by rw [mul_assoc, ha'v, ← mul_assoc, hav, mul_assoc]) hvS
 
-private theorem exists_hom_mulAut_of_perfect {G Q : Type*} [Group G] [Group Q] {K W : Subgroup G}
-    [Group.IsPerfect K] (hWN : W ≤ Subgroup.normalizer (K : Set G))
-    (e : (K ⧸ Subgroup.center K) ≃* Q) :
-    ∃ θ : W →* MulAut Q, ∀ g : W, θ g = 1 → ∀ x ∈ K, (g : G) * x = x * g := by
-  refine ⟨(MulAut.congr e).toMonoidHom.comp
-    ((CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom K).comp
-      (K.normalizerMonoidHom.comp (Subgroup.inclusion hWN))), fun g hg x hx => ?_⟩
-  have h1 : Subgroup.inclusion hWN g ∈ K.normalizerMonoidHom.ker := by
-    rw [MonoidHom.mem_ker]
-    apply CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective K
-    apply (MulAut.congr e).injective
-    rw [map_one, map_one]
-    simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using hg
-  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_iff] at h1
-  exact (h1 x hx).symm
-
 theorem false_of_three_alt_six {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
     {W K : Subgroup (GL (Fin 3) (ZMod r))} (hnorm : ∀ g ∈ W, ∀ x ∈ K, g * x * g⁻¹ ∈ K)
     (hK : IsIrreducibleMatrixRep K.subtype) (hperf : Group.IsPerfect K)
@@ -190,7 +171,7 @@ theorem false_of_three_alt_six {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
     (hyd : (y : Matrix (Fin 3) (Fin 3) (ZMod r)) = diagonal α) (hyns : ∃ i j, α i ≠ α j) :
     False := by
   obtain ⟨e⟩ := e
-  have hneg := neg_one_ne_one_zmod hr2
+  have hneg := nt1_neg_one_ne_one hr2
   have hWN : W ≤ Subgroup.normalizer (K : Set (GL (Fin 3) (ZMod r))) := fun g hg =>
     Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => hnorm g hg x hx, fun hx => by
       have h := hnorm g⁻¹ (W.inv_mem hg) _ hx

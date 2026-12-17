@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.General
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpCoreA
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -33,18 +38,6 @@ variable {K : Type} [Group K] [Finite K]
 variable {p d : ℕ} {S : Subgroup K} {z t : K}
 
 omit [Finite K] in
-theorem setupBasic_mem_zpowers_involution {u x : K} (hu2 : u ^ 2 = 1) (hx : x ∈ zpowers u) :
-    x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul]
-    simp [hu2]
-  · right
-    rw [hm, zpow_add_one, zpow_mul]
-    simp [hu2]
-
-omit [Finite K] in
 theorem setupBasic_conj_t (h : Setup p d S z t) {g : K}
     (hg : g ∈ normalizer ((RR S z : Subgroup K) : Set K)) : g * t = t * g := by
   have hrR : g * t * g⁻¹ ∈ RR S z :=
@@ -61,7 +54,7 @@ theorem setupBasic_conj_t (h : Setup p d S z t) {g : K}
       _ = g * (g⁻¹ * r * g * t) * g⁻¹ := by rw [← key]
       _ = r * (g * t * g⁻¹) := by group
   have hmem : g * t * g⁻¹ ∈ zpowers t := h.shape.center_le _ hrR hcomm
-  rcases setupBasic_mem_zpowers_involution h.shape.t_sq hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq h.shape.t_sq hmem with h1 | h1
   · exfalso
     apply h.shape.t_ne
     calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -121,12 +114,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 variable {p d : ℕ} {S : Subgroup K} {z t : K}
-
-omit [Finite K] in
-theorem fixRR_commute_of_zpowers {a y w : K} (ha : Commute a y) (hw : w ∈ zpowers a) :
-    Commute w y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ha.zpow_left k
 
 omit [Finite K] in
 theorem fixRR_key {r s w c s' : K} (hc : c = r * s * r⁻¹ * s⁻¹) (hs' : s' = w * s⁻¹ * w⁻¹)
@@ -202,36 +189,6 @@ variable {K : Type} [Group K] [Finite K]
 variable {p d : ℕ} {S : Subgroup K} {z t : K}
 
 omit [Finite K] in
-theorem keyRR_fwd {A B : Subgroup K} {g : K} (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A)
-    (hB : ∀ x ∈ B, g * x * g⁻¹ ∈ B) : ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-  let W : Subgroup K := (A ⊔ B).comap (MulAut.conj g).toMonoidHom
-  have hle : A ⊔ B ≤ W := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_sup_left (hA a ha)
-    · exact Subgroup.mem_sup_right (hB b hb)
-  intro x hx
-  exact hle hx
-
-omit [Finite K] in
-theorem keyRR_mem_normalizer_of {A : Subgroup K} {g : K} (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A)
-    (hA' : ∀ x ∈ A, g⁻¹ * x * g⁻¹⁻¹ ∈ A) : g ∈ normalizer (A : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hA x hx, fun hx => ?_⟩
-  simpa [mul_assoc] using hA' (g * x * g⁻¹) hx
-
-omit [Finite K] in
-theorem keyRR_conj_mem {A : Subgroup K} {g : K} (hg : g ∈ normalizer (A : Set K)) :
-    ∀ x ∈ A, g * x * g⁻¹ ∈ A :=
-  fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
-omit [Finite K] in
-theorem keyRR_normalizer_sup {A B : Subgroup K} {g : K} (hA : g ∈ normalizer (A : Set K))
-    (hB : g ∈ normalizer (B : Set K)) : g ∈ normalizer ((A ⊔ B : Subgroup K) : Set K) :=
-  keyRR_mem_normalizer_of (keyRR_fwd (keyRR_conj_mem hA) (keyRR_conj_mem hB))
-    (keyRR_fwd (keyRR_conj_mem (inv_mem hA)) (keyRR_conj_mem (inv_mem hB)))
-
-omit [Finite K] in
 theorem keyRR_zpowers_conj {g t : K} (hc : Commute g t) :
     ∀ x ∈ zpowers t, g * x * g⁻¹ ∈ zpowers t := by
   intro x hx
@@ -241,39 +198,6 @@ theorem keyRR_zpowers_conj {g t : K} (hc : Commute g t) :
     simp
   rw [e]
   exact zpow_mem_zpowers t k
-
-omit [Finite K] in
-theorem keyRR_mem_normalizer_zpowers {g t : K} (hc : Commute g t) :
-    g ∈ normalizer ((zpowers t : Subgroup K) : Set K) :=
-  keyRR_mem_normalizer_of (keyRR_zpowers_conj hc) (keyRR_zpowers_conj hc.inv_left)
-
-omit [Finite K] in
-theorem keyRR_sq_zpowers {t b : K} (ht : t ^ 2 = 1) (hb : b ∈ zpowers t) : b ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-
-omit [Finite K] in
-theorem keyRR_mem_sup_of_comm {A B : Subgroup K} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let T : Subgroup K :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := fun {x y} hx hy => by
-        obtain ⟨a, ha, b, hb, rfl⟩ := hx
-        obtain ⟨a', ha', b', hb', rfl⟩ := hy
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have e : b * a' = a' * b := (hAB a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-          _ = a * (a' * b) * b' := by rw [e]
-          _ = a * a' * (b * b') := by simp only [mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := fun {x} hx => by
-        obtain ⟨a, ha, b, hb, rfl⟩ := hx
-        exact ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, by rw [hAB a ha b hb, mul_inv_rev]⟩ }
-  have hle : A ⊔ B ≤ T :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  intro x hx
-  exact hle hx
 
 theorem keyRR_arith {p d j : ℕ} (hpd : (p = 3 ∧ d = 2) ∨ (p = 5 ∧ d = 4)) (hj2 : 2 ≤ j)
     (hjd : j ≤ d + 1) (hmod : 2 ^ j ≡ 2 [MOD p]) : j = d + 1 := by
@@ -302,7 +226,7 @@ theorem Setup.key_RR (h : Setup p d S z t) {U : Subgroup K} (hU : U ≤ RR S z)
   have hzU : z ∈ normalizer (U : Set K) := hz (Subgroup.mem_zpowers z)
   have hzV : z ∈ normalizer (V : Set K) := by
     rw [hVdef]
-    exact keyRR_normalizer_sup hzU (keyRR_mem_normalizer_zpowers (show Commute z t from h.z_comm_t))
+    exact mem_normalizer_sup_of_mem hzU (keyRR_mem_normalizer_zpowers (show Commute z t from h.z_comm_t))
   obtain ⟨n, hn⟩ := IsPGroup.exists_card_eq h.two
   have hdvd : Nat.card V ∣ 2 ^ n := by
     rw [← hn]
@@ -355,7 +279,7 @@ theorem Setup.key_RR (h : Setup p d S z t) {U : Subgroup K} (hU : U ≤ RR S z)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact ((show Commute a t from h.shape.t_comm a (hU ha)).zpow_right k).eq
   obtain ⟨u, hu, b, hb, hieq⟩ := keyRR_mem_sup_of_comm hcomm i hiV
-  have hb2 : b ^ 2 = 1 := keyRR_sq_zpowers h.shape.t_sq hb
+  have hb2 : b ^ 2 = 1 := conclC_sq_one h.shape.t_sq hb
   have ht_eq : t = u ^ 2 := by
     calc t = i ^ 2 := hi2.symm
       _ = (u * b) ^ 2 := by rw [hieq]
@@ -425,13 +349,6 @@ theorem centZ_comm_conj {z c : K} (hcz : z * c = c * z) (n : K) :
   simp only [commutatorElement_def]
   rw [key]
   group
-
-omit [Finite K] in
-theorem centZ_conj_fix {z t x : K} (hzt : z * t = t * z) (hx : x ∈ zpowers t) :
-    z * x * z⁻¹ = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hc : Commute z (t ^ k) := Commute.zpow_right (show Commute z t from hzt) k
-  rw [hc.eq, mul_inv_cancel_right]
 
 omit [Finite K] in
 theorem centZ_conj_mem {z t x : K} (hzt : z * t = t * z) (hx : z * x * z⁻¹ ∈ zpowers t) :
@@ -574,13 +491,6 @@ variable {K : Type} [Group K] [Finite K]
 variable {p d : ℕ} {S : Subgroup K} {z t : K}
 
 omit [Finite K] in
-theorem ccStruct_sq_of_mem_zpowers {u x : K} (hu2 : u ^ 2 = 1) (hx : x ∈ zpowers u) :
-    x ^ 2 = 1 := by
-  have hu : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one hu2
-  have hx' : orderOf x ∣ 2 := (orderOf_dvd_of_mem_zpowers hx).trans hu
-  exact orderOf_dvd_iff_pow_eq_one.1 hx'
-
-omit [Finite K] in
 theorem Setup.RR_inf_CC (h : Setup p d S z t) : RR S z ⊓ CC S z = zpowers t := by
   apply le_antisymm
   · intro x hx
@@ -603,8 +513,8 @@ theorem Setup.CC_sup (h : Setup p d S z t) : RR S z ⊔ CC S z = S := by
     have hcop : Nat.Coprime (Nat.card ↥(zpowers z)) (Nat.card ↥S) := by
       rw [Nat.card_zpowers, h.orderOf_z, hn]
       exact Nat.Coprime.pow_right n hp2
-    have hmain := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.CoreA.le_commutator_sup_inf_centralizer
-      (A := K) (P := S) (X := zpowers z) h.zS hsolv hcop
+    have hmain := Quasithin.H13.S126Cop.le_comm_sup_inf
+      (G := K) (P := S) (X := zpowers z) h.zS hsolv hcop
     rw [Subgroup.commutator_comm S (zpowers z)] at hmain
     refine hmain.trans (sup_le_sup le_rfl ?_)
     intro c hc
@@ -669,7 +579,7 @@ theorem Setup.z_comm_CC (h : Setup p d S z t) : ∀ c ∈ CC S z, z * c = c * z 
     have e := hind p
     rw [h.zp, one_mul, mul_one] at e
     exact mul_right_cancel (e.symm.trans (one_mul c).symm)
-  have hw2 : w ^ 2 = 1 := ccStruct_sq_of_mem_zpowers h.shape.t_sq hwt
+  have hw2 : w ^ 2 = 1 := conclC_sq_one h.shape.t_sq hwt
   have hw1 : w = 1 := by
     obtain ⟨q, hq⟩ := h.prime.odd_of_ne_two h.odd
     have hwodd : w ^ p = w := by
@@ -688,17 +598,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 variable {p d : ℕ} {S : Subgroup K} {z t : K}
-
-omit [Finite K] in
-theorem conclC_comm_zpowers {z t σ : K} (hzt : z * t = t * z) (hσ : σ ∈ zpowers t) :
-    z * σ = σ * z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hσ
-  exact (show Commute z t from hzt).zpow_right k
-
-omit [Finite K] in
-theorem conclC_sq_one {t σ : K} (ht2 : t ^ 2 = 1) (hσ : σ ∈ zpowers t) : σ ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hσ
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht2, one_zpow]
 
 omit [Finite K] in
 theorem conclC_pow_conj {z a σ : K} (hza : z * a = σ * a * z) (hσz : z * σ = σ * z) (k : ℕ) :
@@ -736,11 +635,6 @@ theorem conclC_commute_of_mem {q : ℕ} (hodd : Odd q) {z t a : K} (hzq : z ^ q 
     simp only [commutatorElement_def]; group
   have hσ : (⁅a, z⁆)⁻¹ = 1 := conclC_sigma_eq_one hodd hzq ht2 hzt (inv_mem hτ) hza
   exact commutatorElement_eq_one_iff_mul_comm.mp (inv_eq_one.mp hσ)
-
-omit [Finite K] in
-theorem conclC_conj_mem {H : Subgroup K} {g : K} (hg : g ∈ normalizer (H : Set K)) (x : K) :
-    x ∈ H ↔ g * x * g⁻¹ ∈ H :=
-  Subgroup.mem_normalizer_iff.mp hg x
 
 theorem Setup.conclusion_C (h : Setup p d S z t) :
     ∀ A : Subgroup K, A ≤ S → zpowers z ≤ normalizer (A : Set K) → ⁅A, zpowers z⁆ ≠ ⊥ →

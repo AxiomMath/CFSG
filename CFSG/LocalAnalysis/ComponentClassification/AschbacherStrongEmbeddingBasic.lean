@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingDatum
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 
 variable {G : Type*} [Group G] {H : Subgroup G} {z : G}
 
-theorem smul_mk_eq_mk_iff (x g : G) :
-    x • (QuotientGroup.mk g : G ⧸ H) = QuotientGroup.mk g ↔ g⁻¹ * x * g ∈ H := by
-  rw [MulAction.Quotient.smul_mk, QuotientGroup.eq, smul_eq_mul, ← H.inv_mem_iff]
-  simp only [mul_inv_rev, inv_inv, mul_assoc]
-
 theorem conj_smul_eq_iff {Ω : Type*} [MulAction G Ω] (x g : G) (ω : Ω) :
     (g⁻¹ * x * g) • ω = ω ↔ x • (g • ω) = g • ω := by
   rw [mul_smul, mul_smul]
@@ -26,10 +23,6 @@ theorem conj_smul_eq_iff {Ω : Type*} [MulAction G Ω] (x g : G) (ω : Ω) :
     simpa only [smul_inv_smul] using h'
   · intro h
     rw [h, inv_smul_smul]
-
-theorem mk_eq_base_iff (g : G) :
-    (QuotientGroup.mk g : G ⧸ H) = QuotientGroup.mk 1 ↔ g ∈ H := by
-  rw [QuotientGroup.eq, mul_one, H.inv_mem_iff]
 
 theorem conj_mem_iff (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H) (g : G) :
     g⁻¹ * z * g ∈ H ↔ g ∈ H := by
@@ -59,7 +52,7 @@ theorem normalizer_eq_of_unique (huniq : ∀ g : G, z ∈ rightConjugate H g ↔
 theorem smul_eq_iff_eq_base (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H)
     (ω : G ⧸ H) : z • ω = ω ↔ ω = QuotientGroup.mk 1 := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective ω
-  rw [smul_mk_eq_mk_iff, conj_mem_iff huniq, mk_eq_base_iff]
+  rw [smul_mk_eq_iff, conj_mem_iff huniq, mk_eq_base_iff]
 
 theorem conj_smul_eq_iff_eq (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H)
     (g : G) (ω : G ⧸ H) :
@@ -79,7 +72,7 @@ theorem class_fixes_unique (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g �
 
 theorem class_mem_iff_fixes_base {s : G} :
     s ∈ H ↔ s • (QuotientGroup.mk 1 : G ⧸ H) = QuotientGroup.mk 1 := by
-  rw [smul_mk_eq_mk_iff, inv_one, one_mul, mul_one]
+  rw [smul_mk_eq_iff, inv_one, one_mul, mul_one]
 
 theorem class_mem_iff (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H) (g : G) :
     rightConjugateElem z g ∈ H ↔ g ∈ H :=
@@ -96,11 +89,5 @@ theorem class_inv (hz : orderOf z = 2) {s : G} (hs : s ∈ involutionPointClass 
 theorem class_mul_self (hz : orderOf z = 2) {s : G} (hs : s ∈ involutionPointClass z) :
     s * s = 1 := by
   simpa only [pow_two] using (orderOf_eq_prime_iff.mp (class_orderOf hz hs)).1
-
-theorem class_conj_mem {s : G} (hs : s ∈ involutionPointClass z) (g : G) :
-    g⁻¹ * s * g ∈ involutionPointClass z := by
-  obtain ⟨k, rfl⟩ := hs
-  refine ⟨k * g, ?_⟩
-  simp only [rightConjugateElem, mul_inv_rev, mul_assoc]
 
 end CFSG.ComponentClassification.AschbacherStrongEmbedding

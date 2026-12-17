@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1721ProofTools
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -112,15 +115,6 @@ theorem mem_centralizer_of_commutator_mem {p : ℕ} [hp : Fact p.Prime] (hp3 : p
   intro x hx
   exact Subgroup.mem_centralizer_singleton_iff.mp (hQC hx)
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_center (Q : Subgroup G) :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_of_map_conj_eq' ?_
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, Sec14.map_conj_centralizer,
-    Late.map_conj_eq_of_mem_normalizer hg]
-
 theorem card_map_mk_mul_card {H : Type} [Group H] [Finite H] {Z K : Subgroup H} [Z.Normal]
     (hZK : Z ≤ K) : Nat.card (K.map (QuotientGroup.mk' Z)) * Nat.card Z = Nat.card K := by
   rw [← Subgroup.relIndex_ker K (QuotientGroup.mk' Z), QuotientGroup.ker_mk',
@@ -157,7 +151,7 @@ theorem le_centralizer_of_extraspecial {p : ℕ} [hp : Fact p.Prime] (hp3 : p �
   have hZN : Z ≤ N := hZQ.trans hQN
   set Zn := Z.subgroupOf N with hZn
   have : Zn.Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hZN).mpr (normalizer_le_normalizer_center Q)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hZN).mpr (normalizer_le_normalizer_inf_centralizer Q)
   set π := QuotientGroup.mk' Zn with hπ
   set Qb := (Q.subgroupOf N).map π with hQb
   set Fb := (F.subgroupOf N).map π with hFb
@@ -294,23 +288,6 @@ theorem le_centralizer_of_extraspecial {p : ℕ} [hp : Fact p.Prime] (hp3 : p �
   exact mem_centralizer_of_commutator_mem hp3 hQ hZ (hF3 f hf) (hFQ hf)
     (hcomm_of f (hFQ hf) (hFbC ⟨⟨f, hFQ hf⟩, hf, rfl⟩))
 
-omit [Finite G] in
-theorem map_subtype_commutator (Q : Subgroup G) :
-    (commutator ↥Q).map Q.subtype = ⁅Q, Q⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-omit [Finite G] in
-theorem map_subtype_center (Q : Subgroup G) :
-    (Subgroup.center ↥Q).map Q.subtype = Q ⊓ Subgroup.centralizer (Q : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)
-  · rintro ⟨hxQ, hxC⟩
-    refine ⟨⟨x, hxQ⟩, Subgroup.mem_center_iff.mpr fun z => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hxC (z : G) z.2
-
 theorem le_centralizer_of_inverts_pGroup {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3)
     {P F : Subgroup G} (hP : IsPGroup p P)
     (hrank : ∀ E : Subgroup G, E ≤ P → (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) →
@@ -440,9 +417,9 @@ theorem le_centralizer_of_inverts_pGroup {p : ℕ} [hp : Fact p.Prime] (hp2 : p 
       intro a ha b hb
       exact congrArg Subtype.val (hel.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     · have hZ : ⁅Q, Q⁆ = Q ⊓ Subgroup.centralizer (Q : Set G) := by
-        rw [← map_subtype_commutator, hcz, map_subtype_center]
+        rw [← map_commutator_subtype, hcz, map_center]
       have hZcard : Nat.card (Q ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) = p := by
-        rw [← map_subtype_center, Subgroup.card_map_of_injective Q.subtype_injective, hZp]
+        rw [← map_center, Subgroup.card_map_of_injective Q.subtype_injective, hZp]
       exact le_centralizer_of_extraspecial hp3 hQp hQexp hQ3 hZ hZcard hF3 hFab hF9 hFQ hc3 hcF
         hcQ hcCQ hsQ hsc hsF htQ htc htF
 

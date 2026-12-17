@@ -35,7 +35,7 @@ theorem adAct_eq_self_of_triPairing {w : WeylGroup .E6} {x : Fin Tag.E6.rank →
     (hx : ∀ v, triPairing x (w • v) = triPairing x v) : adAct .E6 3 w x = x := by
   funext j
   have h := hx (w⁻¹ • (Pi.single j 1 : Fin Tag.E6.rank → ℤ))
-  rw [smul_inv_smul, triPairing_single] at h
+  rw [smul_inv_smul, KC.E6O2.tp_smul_single] at h
   rw [h]
   simp only [adAct, triPairing]
   exact Finset.sum_congr rfl fun m _ => mul_comm _ _
@@ -462,7 +462,7 @@ theorem card_stabPair_of_certificates
     have h := Nat.card_le_card_of_injective g hinj
     rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at h
   have hcard := Subgroup.card_mul_index (stabPair x y)
-  rw [← hstab, MulAction.index_stabilizer, hstab, CFSG.StandardType.NoOffExc.card_weyl_E6] at hcard
+  rw [← hstab, MulAction.index_stabilizer, hstab, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hcard
   have hpos : 0 < codes.length := by
     rcases Nat.eq_zero_or_pos codes.length with h0 | h0
     · rw [h0, zero_mul] at hprod

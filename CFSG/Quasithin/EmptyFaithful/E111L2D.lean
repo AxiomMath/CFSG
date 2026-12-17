@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.E111L2C
 public import CFSG.Quasithin.EmptyFaithful.E111L2R
 public import CFSG.Quasithin.EmptyFaithful.E22QRes
 public import CFSG.Quasithin.EmptyFaithful.S143Aux
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,7 +33,7 @@ theorem member_central {X T A S : Subgroup G} (hR : E111Reduced G X T) (hAT : A 
     by_contra hc
     push Not at hc
     exact hZ1 ((Subgroup.eq_bot_iff_forall Z).mpr hc)
-  have hZe := isElemAbelian_of_le hA hZA
+  have hZe := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hZA
   obtain ⟨C, hCZ, hCz, hCzZ⟩ := exists_compl hZe (Subgroup.zpowers_le.mpr hzZ)
   have hidx := relIndex_eq_two hA hZA hZV inf_le_left hzZ hz1 hCZ hCz hCzZ hZVA
   have hset : DiagSetting X T A S C :=
@@ -39,18 +44,12 @@ theorem member_central {X T A S : Subgroup G} (hR : E111Reduced G X T) (hAT : A 
     exact ⟨y, hset.diag_le_diagE.trans hset.diagE_le_diagK hy, hc⟩⟩
 
 omit [Finite G] in
-theorem card_mul_relIndex' {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  rw [Subgroup.relIndex, ← (H.subgroupOf K).card_mul_index,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
-omit [Finite G] in
 theorem card_sup_of_comm {A Z V₀ : Subgroup G} (hA : IsElemAbelian 2 A) (hZA : Z ≤ A)
     (hVA : V₀ ≤ A) (hZV : Z ⊓ V₀ = ⊥) : Nat.card ↥(Z ⊔ V₀) = Nat.card Z * Nat.card V₀ := by
   have hcomm : ∀ a ∈ V₀, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hA.1.is_comm.comm ⟨a, hVA ha⟩ ⟨b, hZA hb⟩)
-  have h := CFSG.Quasithin.S143.card_sup_mul_card_inf_of_le_normalizer
-    (R := Z) (U := V₀) (le_normalizer_of_comm hcomm)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (A := Z) (B := V₀) (CFSG.q_normalizes_of_comm hcomm)
   rw [hZV, Subgroup.card_bot, mul_one] at h
   exact h
 
@@ -96,7 +95,7 @@ theorem member_two {X T A S : Subgroup G} (hR : E111Reduced G X T) (hAT : A ≤ 
     have hc : Subgroup.centralizer (((diagE T A S Z hset.diagComm).subgroupOf K : Subgroup ↥K) :
         Set ↥K) = (Subgroup.centralizer (diagE T A S Z hset.diagComm : Set G)).subgroupOf K := by
       ext x
-      rw [mem_centralizer_subgroupOf_iff hset.diagE_le_diagK, Subgroup.mem_subgroupOf]
+      rw [C58.mem_centralizer_subgroupOf_iff' hset.diagE_le_diagK, Subgroup.mem_subgroupOf]
     unfold E1.barRad
     rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk', hset.solvableRadical_diagK, hc,
       Subgroup.relIndex_subgroupOf hset.A_le_diagK, ← Subgroup.inf_relIndex_right]
@@ -140,7 +139,7 @@ theorem e111CoreMultiL2_of
     have := hS.simple
     have hq : IsSimpleGroup (↥S ⧸ (⊥ : Subgroup ↥S)) :=
       (MulEquiv.isSimpleGroup_congr QuotientGroup.quotientBot).mpr this
-    have hP := hsec S ⊥ hsub hq (nonabelian_of_mulEquiv QuotientGroup.quotientBot hS.nonabelian)
+    have hP := hsec S ⊥ hsub hq (exists_noncomm_of_mulEquiv QuotientGroup.quotientBot hS.nonabelian)
     exact isoInv_isPSL_two p _ _ QuotientGroup.quotientBot.symm hP
   intro Ω hΩ
   by_cases hex : ∃ A ∈ Ω, A ≤ T ∧ A ≠ ⊥

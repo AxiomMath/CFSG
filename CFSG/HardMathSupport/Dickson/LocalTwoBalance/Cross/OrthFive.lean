@@ -37,10 +37,10 @@ private theorem isLocallyBalancedAbs_two_projOrth_of_three_lt
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   have : Finite P := Finite.of_equiv _ Ψ.toEquiv
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj ?_
-    ((hP (conj_injective_of_mulEquiv Ψ hinj)).of_mulEquiv Ψ)
+    ((hP (ComponentClassification.Burgoyne.D4.conj_injective_of_equiv Ψ hinj)).of_mulEquiv Ψ)
   intro E hEin hE hEc H hH
   set E₁ : Subgroup (ProjOrthDerived Q) :=
     E.comap (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) with hE₁
@@ -70,7 +70,7 @@ private theorem localTwoCrossFamAt_B_orth_of_three_lt {p : ℕ} (hp : p.Prime) (
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hring : ringChar F = q.p :=
@@ -116,7 +116,7 @@ private theorem localTwoCrossFamCat_D_of_three_lt {p : ℕ} (hp : p.Prime) (hp3 
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hring : ringChar F = q.p :=
@@ -158,7 +158,7 @@ private theorem localTwoCrossFamCat_twistedD_of_three_lt {p : ℕ} (hp : p.Prime
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hring : ringChar F = q.p :=

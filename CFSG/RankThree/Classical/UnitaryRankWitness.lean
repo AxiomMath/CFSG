@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical.UnitaryPairedRoot
 public import CFSG.RankThree.Classical.EvenSurvivingScalarRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,12 +15,6 @@ open scoped commutatorElement Matrix
 section General
 
 variable {Y X : Type*} [Group Y] [Group X]
-
-theorem commutatorElement_pow_right_of_mem_center {z x : Y} (h : ⁅z, x⁆ ∈ Subgroup.center Y)
-    (n : ℕ) : ⁅z, x ^ n⁆ = ⁅z, x⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, commutatorElement_mul_right_of_mem_center h, ih, pow_succ]
 
 theorem exists_involution_elemAbelian [Finite Y] (φ : Y →* X) (hφ : Function.Surjective φ)
     (hZ : φ.ker ≤ Subgroup.center Y) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
@@ -131,14 +126,6 @@ section Frames
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem exists_norm_eq_neg_one : ∃ α : K, h.norm α = -1 := by
-  obtain ⟨α, hα⟩ := h.normHom_surjective (-1 : h.fixedField)
-  refine ⟨α, ?_⟩
-  have := congrArg Subtype.val hα
-  rw [UnitaryFieldData.coe_normHom] at this
-  rw [this]
-  rfl
-
 theorem hadj_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι] (c : K) :
     hadj h (c • (1 : Matrix ι ι K)) = h.bar c • (1 : Matrix ι ι K) := by
   ext i j
@@ -176,7 +163,7 @@ theorem hadj_submatrix {ι ι' : Type*} [Fintype ι] {n : ℕ} (A : Matrix ι ι
 theorem exists_evenFrame (h2 : (2 : K) ≠ 0) {n r : ℕ} (hn : 2 * r ≤ n) :
     ∃ P : Matrix (Fin n) ((Fin r ⊕ Fin r) ⊕ Fin (n - 2 * r)) K,
       (P.map h.bar)ᵀ * P = Matrix.fromBlocks (Matrix.fromBlocks 0 1 1 0) 0 0 1 := by
-  obtain ⟨α, hα⟩ := exists_norm_eq_neg_one h
+  obtain ⟨α, hα⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
   have e : Fin n ≃ (Fin r ⊕ Fin r) ⊕ Fin (n - 2 * r) :=
     Fintype.equivOfCardEq (by simp [Fintype.card_sum]; omega)
   set P₀ : Matrix ((Fin r ⊕ Fin r) ⊕ Fin (n - 2 * r)) ((Fin r ⊕ Fin r) ⊕ Fin (n - 2 * r)) K :=
@@ -189,7 +176,7 @@ theorem exists_evenFrame (h2 : (2 : K) ≠ 0) {n r : ℕ} (hn : 2 * r ≤ n) :
 
 theorem exists_fourFrame (h2 : (2 : K) ≠ 0) :
     ∃ P : Matrix (Fin 4) (Fin 2 ⊕ Fin 2) K, (P.map h.bar)ᵀ * P = Matrix.fromBlocks 0 1 1 0 := by
-  obtain ⟨α, hα⟩ := exists_norm_eq_neg_one h
+  obtain ⟨α, hα⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
   have e : Fin 4 ≃ Fin 2 ⊕ Fin 2 := Fintype.equivOfCardEq (by simp)
   refine ⟨(hypBlock 2 α).submatrix e id, ?_⟩
   change hadj h ((hypBlock 2 α).submatrix e id) * (hypBlock 2 α).submatrix e id = _

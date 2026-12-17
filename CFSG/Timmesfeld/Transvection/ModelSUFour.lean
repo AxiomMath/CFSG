@@ -10,8 +10,8 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import CFSG.Timmesfeld.RankOne
 public import Certificates.Certificate43
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -62,13 +62,13 @@ private theorem diagonal_eq_smul_one_of_eq {d : Fin 4 → F} {c : F} (hd : ∀ i
 theorem exists_smul_one_of_commute_SU_four [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
     {M : Matrix (Fin 4) (Fin 4) F} (hM : ∀ g : SU σ 4, M * suMat σ 4 g = suMat σ 4 g * M) :
     ∃ c : F, M = c • 1 := by
-  obtain ⟨μ0, hμ0⟩ := exists_eigenvalue_of_commute hσ hM (single_one_ne_zero 0)
+  obtain ⟨μ0, hμ0⟩ := exists_eigenvalue_of_commute hσ hM (ProjectiveGeometry.single_ne_zero 0)
     (uForm_single_self (by decide))
-  obtain ⟨μ1, hμ1⟩ := exists_eigenvalue_of_commute hσ hM (single_one_ne_zero 1)
+  obtain ⟨μ1, hμ1⟩ := exists_eigenvalue_of_commute hσ hM (ProjectiveGeometry.single_ne_zero 1)
     (uForm_single_self (by decide))
-  obtain ⟨μ2, hμ2⟩ := exists_eigenvalue_of_commute hσ hM (single_one_ne_zero 2)
+  obtain ⟨μ2, hμ2⟩ := exists_eigenvalue_of_commute hσ hM (ProjectiveGeometry.single_ne_zero 2)
     (uForm_single_self (by decide))
-  obtain ⟨μ3, hμ3⟩ := exists_eigenvalue_of_commute hσ hM (single_one_ne_zero 3)
+  obtain ⟨μ3, hμ3⟩ := exists_eigenvalue_of_commute hσ hM (ProjectiveGeometry.single_ne_zero 3)
     (uForm_single_self (by decide))
   have hne01 : (Pi.single 0 1 + Pi.single 1 1 : Fin 4 → F) ≠ 0 := by
     intro h
@@ -323,7 +323,7 @@ private theorem exists_diagonal_data [CharP F 2] {T₀ T₁ T₂ T₃ : Subgroup
       have h := congrArg (suMat σ 4) hcomm
       rw [map_mul, map_mul, ht] at h
       exact h.symm
-    exact exists_smul_of_commute_uTrans (single_one_ne_zero i) one_ne_zero hmat
+    exact exists_smul_of_commute_uTrans (ProjectiveGeometry.single_ne_zero i) one_ne_zero hmat
   have hμ : ∀ i : Fin 4, ∃ μ : F, suMat σ 4 g *ᵥ Pi.single i 1 = μ • Pi.single i 1 := by
     intro i
     fin_cases i
@@ -498,7 +498,7 @@ theorem natCard_centralizer_coord_SU_four [Finite F] [CharP F 2] {f : ℕ}
       Subgroup (SU (unitaryInvolution F 2 f) 4)) : Set (SU (unitaryInvolution F 2 f) 4))) =
       2 ^ f + 1 := by
   let σ : F ≃+* F := unitaryInvolution F 2 f
-  let h : UnitaryFieldData 2 f F := RootDetectSU.unitaryFieldData_two hF hf
+  let h : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
   have hσ : ∀ c, σ (σ c) = c := fun c => unitaryInvolution_involutive hF c
   let Z := (Units.map h.normHom).ker
   have hq : Nat.card ↥Z = 2 ^ f + 1 :=

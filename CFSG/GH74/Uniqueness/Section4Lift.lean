@@ -133,11 +133,6 @@ theorem exists_commuting_involution_conj {N : Subgroup X} (hN : Odd (Nat.card N)
   rw [← hb]
   exact hcomm₁
 
-theorem pPrimeCore_quotient_pPrimeCore (X : Type*) [Group X] [Finite X] :
-    pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ :=
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 2
-
 omit [Finite X] in
 theorem pPrimeCore_quotient_central_two {A : Subgroup X} [A.Normal] (hA : A ≤ center X)
     (hA2 : Nat.card A = 2) (h : pPrimeCore 2 X = ⊥) : pPrimeCore 2 (X ⧸ A) = ⊥ := by
@@ -479,7 +474,7 @@ theorem isStronglyEmbedded_of_map {G K : Type*} [Group G] [Finite G] [Group K] (
     have hoddK := hodd (φ g) hφg
     have hkerH : φ.ker ≤ M ⊓ CFSG.conjugate M g := by
       refine le_inf hM fun x hx => ?_
-      rw [mem_conjugate_iff]
+      rw [Bender.mem_conjugate_iff_mul_inv]
       exact hM ((φ.normal_ker).conj_mem x hx g)
     have hHcard := card_eq_card_map_mul_card_ker_of_le hkerH
     have hmapH : (M ⊓ CFSG.conjugate M g).map φ ≤
@@ -487,8 +482,8 @@ theorem isStronglyEmbedded_of_map {G K : Type*} [Group G] [Finite G] [Group K] (
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨hxM, hxc⟩ := Subgroup.mem_inf.mp hx
       refine Subgroup.mem_inf.mpr ⟨⟨x, hxM, rfl⟩, ?_⟩
-      rw [mem_conjugate_iff]
-      refine ⟨g * x * g⁻¹, mem_conjugate_iff.mp hxc, ?_⟩
+      rw [Bender.mem_conjugate_iff_mul_inv]
+      refine ⟨g * x * g⁻¹, Bender.mem_conjugate_iff_mul_inv.mp hxc, ?_⟩
       simp
     rw [hHcard]
     exact (Odd.of_dvd_nat hoddK (Subgroup.card_dvd_of_le hmapH)).mul hker

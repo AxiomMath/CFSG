@@ -8,8 +8,8 @@ public section
 namespace CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf
 
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Fischer CFSG.RankThree.Native
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm wordPerm_mem getElem!_map'
-  letters_of_all mapWord_rep)
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm wordPerm_mem letters_of_all
+  mapWord_rep)
 
 theorem Q16Q16.of_map {G H : Type*} [Group G] [Group H] (f : G →* H) (hf : Function.Injective f)
     {x y x' y' : G} (h : Q16Q16 (f x) (f y) (f x') (f y')) : Q16Q16 x y x' y' := by

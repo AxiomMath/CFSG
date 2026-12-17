@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24X0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24QuotOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24QuotCenter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24QX0
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

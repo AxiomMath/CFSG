@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsStd
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -124,7 +125,7 @@ theorem stdPinnedSz_separated (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     CFSG.RankThree.Automorphisms.Suzuki_full_field_automorphism_splitting a ha K hK
   refine PinnedAut.Separated.of_graph_eq_empty _ rfl ?_ ?_
   · rintro _ ⟨σ, rfl⟩ _ ⟨g, rfl⟩
-    exact ⟨_, (mul_mulAutConj_mul_inv _ g).symm⟩
+    exact ⟨_, (Fischer.mul_conj_mul_inv _ g).symm⟩
   · rintro φ hφ hmem
     have h1 : φ ∈ (szFieldAut a K).range ⊓
         CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K) := ⟨hφ, hmem⟩

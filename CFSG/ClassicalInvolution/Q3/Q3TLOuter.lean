@@ -35,7 +35,7 @@ theorem smul_pointFamily_of_pow_four (hz : IsClassicalMember3 L z) {T : Subgroup
   set F := statedPointFamily (coe_quadPlus 4 (GaloisField 3 1)) with hF
   set O := MulAction.orbit
     (MulAut (StatedProj (StatedOmega (StatedQuadPlus 4 (GaloisField 3 1))))) F with hO
-  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [natCard_galoisField_three, pow_one]
+  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three, pow_one]
   have hT : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 (GaloisField 3 1))))
       .POmegaPlus 4 3 1 :=
     ⟨⟨Nat.prime_three, le_rfl, le_rfl⟩, GaloisField 3 1, inferInstance, inferInstance, hK,

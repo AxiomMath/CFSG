@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveScalar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -12,19 +16,6 @@ open CFSG.ComponentClassification.Asc75Lemma31
 namespace CFSG.ComponentClassification.RankTwoAltFive
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_card_eq_two [Finite G] {H : Subgroup G} (h2 : Nat.card H = 2) {a b : G}
-    (ha : a ∈ H) (ha1 : a ≠ 1) (hb : b ∈ H) : b = 1 ∨ b = a := by
-  have hle : zpowers a ≤ H := zpowers_le.mpr ha
-  have hdvd : orderOf a ∣ 2 := by
-    rw [← Nat.card_zpowers, ← h2]
-    exact card_dvd_of_le hle
-  have hord : orderOf a = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-    · exact absurd (orderOf_eq_one_iff.mp h1) ha1
-    · exact h1
-  have heq : zpowers a = H := eq_of_le_of_card_ge hle (by rw [h2, Nat.card_zpowers, hord])
-  exact eq_one_or_eq_of_mem_zpowers hord (heq ▸ hb)
 
 section ElemAbelian
 
@@ -310,7 +301,7 @@ include h
 
 theorem inf_R_T : R ⊓ T = ⊥ := by
   have hTN : T ≤ normalizer (R : Set G) := le_normalizer_of_le h.loc.elem le_sup_left le_sup_right
-  have hc := card_sup_mul_card_inf_of_le hTN
+  have hc := nfCard_sup_mul_card_inf hTN
   obtain ⟨c, hTc, -⟩ := Lemma36.exists_conj_eq h.sylowR h.loc.sylowT
   have hT4 : Nat.card T = 4 := by rw [hTc, rightConjugate_card, h.cardR]
   rw [sup_comm, h.loc.card, inf_comm, h.cardR, hT4] at hc
@@ -341,11 +332,11 @@ theorem rightConjugate_inf_eq_bot {a b : G} (ha : rightConjugate R a ≤ R ⊔ T
     rightConjugate R a ⊓ rightConjugate R b = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K := centralizer (A : Set G) with hK
-  have hKte := tightlyEmbedded_centralizer h.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard
   have hVK : ∀ c : G, rightConjugate R c ≤ R ⊔ T →
       (R ⊔ T) ⊓ rightConjugate K c = rightConjugate R c := by
     intro c hc
-    have hS := AschbacherTheorem3.isSylowOf_rightConjugate h.sylowR c
+    have hS := RankTwoSporadic.J2End.isSylowOf_conj h.sylowR c
     have hp : IsPGroup 2 ↥((R ⊔ T) ⊓ rightConjugate K c) :=
       (IsPGroup.of_card (n := 4) (by rw [h.loc.card]; rfl)).to_le inf_le_left
     exact hS.eq_of_le (le_inf hc (map_mono h.sylowR.le)) inf_le_right hp
@@ -387,13 +378,13 @@ theorem exists_mul_mem_rightConjugate {a : G} (ha : rightConjugate R a ≤ R ⊔
   have hL4 : Nat.card L = 4 := by rw [hL, rightConjugate_card, h.cardR]
   have hLV₀ : L ⊓ V₀ = ⊥ := h.loc.spread a ha
   have hV₀N : V₀ ≤ normalizer (L : Set G) := le_normalizer_of_le h.loc.elem ha h.V₀_le
-  have hc := card_sup_mul_card_inf_of_le hV₀N
+  have hc := nfCard_sup_mul_card_inf hV₀N
   rw [inf_comm, hLV₀, card_bot, mul_one, h.card_V₀, hL4] at hc
   have hsup : V₀ ⊔ L = R ⊔ T :=
     eq_of_le_of_card_ge (sup_le h.V₀_le ha) (by rw [hc, h.loc.card])
-  have hrV : r ∈ V₀ ⊔ L := hsup ▸ mem_sup_left hr
+  have hrV : r ∈ V₀ ⊔ L := hsup ▸ Subgroup.mem_sup_left hr
   rw [sup_comm] at hrV
-  obtain ⟨l, hl, w, hw, hlw⟩ := exists_mul_of_mem_sup_of_le_normalizer hV₀N hrV
+  obtain ⟨l, hl, w, hw, hlw⟩ := ABGTheoremB.exists_mul_of_mem_sup hV₀N hrV
   refine ⟨w⁻¹, inv_mem hw, ?_⟩
   rw [hlw, mul_inv_cancel_right]
   exact hl
@@ -406,7 +397,7 @@ theorem mem_centralizer_of_mem_centralizer_V₀ {n : G}
     rw [← mem_centralizer_iff.mp hnC w hw]; group
   obtain ⟨r₀, hr₀, hr₀1, hfix⟩ := exists_fixed_of_card_four h.cardR hn2 (zpowers_le.mpr hnR)
   have hr₀n : n * r₀ * n⁻¹ = r₀ := hfix n (mem_zpowers n)
-  obtain ⟨t₀, ht₀, w₀, hw₀, hr₀t⟩ := h.exists_mul_T (mem_sup_left hr₀)
+  obtain ⟨t₀, ht₀, w₀, hw₀, hr₀t⟩ := h.exists_mul_T (Subgroup.mem_sup_left hr₀)
   have ht₀e : t₀ = r₀ * w₀⁻¹ := by rw [hr₀t]; group
   have ht₀n : n * t₀ * n⁻¹ = t₀ := by
     rw [ht₀e]
@@ -444,7 +435,7 @@ theorem mem_centralizer_of_mem_centralizer_V₀ {n : G}
     group
   have hnr : ∀ r ∈ R, n * r * n⁻¹ = r := by
     intro r hr
-    obtain ⟨t, ht, w, hw', hrt⟩ := h.exists_mul_T (mem_sup_left hr)
+    obtain ⟨t, ht, w, hw', hrt⟩ := h.exists_mul_T (Subgroup.mem_sup_left hr)
     have hrn : n * r * n⁻¹ ∈ R := (mem_normalizer_iff.mp hnR r).mp hr
     have h1 : (n * r * n⁻¹) * r⁻¹ = (n * t * n⁻¹) * t⁻¹ := by
       rw [hrt]
@@ -475,7 +466,7 @@ theorem mem_centralizer_of_mem_centralizer_R {n : G}
   obtain ⟨w₀, hw₀, hw₀1, hfix⟩ := exists_fixed_of_card_four h.card_V₀ hn2 (zpowers_le.mpr hnV₀)
   have hw₀n : n * w₀ * n⁻¹ = w₀ := hfix n (mem_zpowers n)
   have hTN : T ≤ normalizer (R : Set G) := le_normalizer_of_le h.loc.elem le_sup_left le_sup_right
-  obtain ⟨r₀, hr₀, t₀, ht₀, hw₀rt⟩ := exists_mul_of_mem_sup_of_le_normalizer hTN (h.V₀_le hw₀)
+  obtain ⟨r₀, hr₀, t₀, ht₀, hw₀rt⟩ := ABGTheoremB.exists_mul_of_mem_sup hTN (h.V₀_le hw₀)
   have ht₀e : t₀ = r₀⁻¹ * w₀ := by rw [hw₀rt]; group
   have ht₀n : n * t₀ * n⁻¹ = t₀ := by
     rw [ht₀e]
@@ -513,7 +504,7 @@ theorem mem_centralizer_of_mem_centralizer_R {n : G}
     group
   have hnw : ∀ w ∈ V₀, n * w * n⁻¹ = w := by
     intro w hw
-    obtain ⟨r, hr', t, ht, hwrt⟩ := exists_mul_of_mem_sup_of_le_normalizer hTN (h.V₀_le hw)
+    obtain ⟨r, hr', t, ht, hwrt⟩ := ABGTheoremB.exists_mul_of_mem_sup hTN (h.V₀_le hw)
     have hwn : n * w * n⁻¹ ∈ V₀ := (mem_normalizer_iff.mp hnV₀ w).mp hw
     have h1 : w⁻¹ * (n * w * n⁻¹) = t⁻¹ * (n * t * n⁻¹) := by
       rw [hwrt]
@@ -579,7 +570,7 @@ theorem exists_mem_P_transvHom (hP64 : Nat.card P = 64) {r₀ : G} (hr₀ : r₀
 theorem exists_mul_mem_normalizer_R (hP64 : Nat.card P = 64) {n : G}
     (hn : n ∈ normalizer ((R ⊔ T : Subgroup G) : Set G)) :
     ∃ p ∈ P, n * p ∈ normalizer (R : Set G) := by
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   have hL : rightConjugate R n ≤ R ⊔ T := Lemma36.rightConjugate_le le_sup_left hn
   obtain ⟨w, hw, hrw⟩ := h.exists_mul_mem_rightConjugate hL hr₀
@@ -615,19 +606,19 @@ theorem card_le_of_le_normalizer_V (hP64 : Nat.card P = 64) {Q : Subgroup G} (hQ
   have hQNP : Q ≤ normalizer (P : Set G) := by
     intro q hq
     rw [← hQP]
-    exact mem_normalizer_inf (le_normalizer hq) (h.le_normalizer_transvGroup (hQV hq))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hq) (h.le_normalizer_transvGroup (hQV hq))
   set Q₂ := Q ⊓ normalizer (R : Set G) with hQ₂
   have hQ₂P : Q₂ ⊔ P = Q := by
     refine le_antisymm (sup_le inf_le_left hPQ) fun q hq => ?_
     obtain ⟨p, hp, hqp⟩ := h.exists_mul_mem_normalizer_R hP hPC hP64 (hQV hq)
     have : q = (q * p) * p⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨mul_mem hq (hPQ hp), hqp⟩))
-      (mem_sup_right (inv_mem hp))
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem hq (hPQ hp), hqp⟩))
+      (Subgroup.mem_sup_right (inv_mem hp))
   have hQ₂P' : Q₂ ⊓ P = R ⊔ T := by
     rw [hQ₂, inf_comm, ← inf_assoc, inf_eq_left.mpr hPQ]
     exact h.inf_normalizer_R_eq hP hPC
-  have hcard1 := card_sup_mul_card_inf_of_le (hQ₂.symm ▸ inf_le_left.trans hQNP :
+  have hcard1 := nfCard_sup_mul_card_inf (hQ₂.symm ▸ inf_le_left.trans hQNP :
     Q₂ ≤ normalizer (P : Set G))
   rw [hQ₂P, hQ₂P', h.loc.card, hP64] at hcard1
   have hQ₂p : IsPGroup 2 Q₂ := hQ.to_le inf_le_left
@@ -652,7 +643,7 @@ theorem card_le_of_le_normalizer_V (hP64 : Nat.card P = 64) {Q : Subgroup G} (hQ
       have h2 := card_le_of_le h1
       rw [h.loc.card] at h2
       omega
-    · obtain ⟨a, haQ, haC⟩ := IsConcreteLE.not_le_iff_exists.mp hall
+    · obtain ⟨a, haQ, haC⟩ := not_le_iff_exists_mem_notMem.mp hall
       have hidx : ((Q₂ ⊓ centralizer (V₀ : Set G)).subgroupOf Q₂).index = 2 := by
         rw [Subgroup.index_eq_two_iff_exists_notMem_and]
         refine ⟨⟨a, haQ⟩, fun h1 => haC (mem_subgroupOf.mp h1 |> fun h2 => (mem_inf.mp h2).2),

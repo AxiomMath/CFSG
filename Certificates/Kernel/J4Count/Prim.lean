@@ -9,6 +9,8 @@ public import Certificates.Kernel.J4Count.HOrder
 public import Certificates.Kernel.J4Hub.Card
 public import CFSG.Sporadic.J4.Simple
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.GroupTheory.GroupAction.Primitive
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -102,7 +104,7 @@ instance : Nontrivial X := by
 
 theorem isPreprimitive_X : IsPreprimitive J X := by
   classical
-  refine isPreprimitive_of_labels x0 Hj (fun h hh => by
+  refine CFSG.isPreprimitive_of_labels x0 Hj (fun h hh => by
       have : h ∈ stabilizer J x0 := by rw [stabilizer_x0]; exact hh
       exact this) lab lab_orb fun S hS hdvd => ?_
   rw [lab_x0] at hS ⊢

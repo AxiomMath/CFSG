@@ -107,7 +107,7 @@ theorem odd_card_core_of_mem_linearAutGroup [Finite K] {n : ℕ}
     have hconj1 : conjAut 3 K (A ^ 3) = 1 := by
       rw [map_pow]
       exact hx3pow
-    obtain ⟨c, hc⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff
+    obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le
       (F := K) (n := 3) (by norm_num) (A ^ 3)).1 hconj1
     rw [zPi_eq hπ0 hq0 hτ hτ1]
     refine Subgroup.mem_inf.2 ⟨mem_glPi_true _ _, ?_⟩
@@ -155,7 +155,7 @@ theorem odd_card_core_of_mem_psuConj_range {n : ℕ}
     ⟨Nat.prime_two, by omega, by
       show Nat.card K = (2 ^ n) ^ 2
       rw [h.card, show 2 * n = n * 2 by ring, ← pow_mul]⟩
-  have hq : ModThree false (2 ^ n) := CFSG.LocalAnalysis.GLTheoremA.KD1912.modThree_two_pow_odd hn
+  have hq : ModThree false (2 ^ n) := Res417Six.modThree_false_of_odd hn
   have hn2' : 2 < 2 ^ n := by
     calc 2 < 4 := by norm_num
       _ = 2 ^ 2 := by norm_num

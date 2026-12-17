@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepAFrame
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
 public import CFSG.LocalAnalysis.StandardType.GGTBFix
 public import CFSG.LocalAnalysis.StandardType.GGTBFixDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,33 +13,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem l05nDD1_x_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : x ≠ 1 := by
-  intro hx1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hyD : y ∈ D := by rw [hDgen]; exact Subgroup.subset_closure (by simp)
-  have hyp : y ^ p = 1 := hDea.2 y hyD
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hDgen, hx1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = 1 ∨ a = y := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers y
-  have hyle : Nat.card (Subgroup.zpowers y) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hyp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hyle
-  nlinarith [hcon, hp.two_le]
 
 private theorem l05nDD1_automizer_fixes_x {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -93,7 +67,7 @@ theorem l05nDD1_alpha_x {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     rw [hL j j, hCL.1 j]
     norm_num
   rw [map_smul, smul_eq_mul, hpair] at h3
-  exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero hp2)
+  exact (mul_eq_zero.mp h3).resolve_right (two_ne_zero_of_ne_two hp2)
 
 theorem l05nDD1_fix (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
@@ -161,7 +135,7 @@ theorem ggDepA_frame_of_config (hFix : GGTBFixInput) {G : Type} [Group G] [Finit
   refine ⟨N, e, hN3, hpN, hend, hCart, ?_⟩
   have hx1 : (⟨x, hx⟩ : Bs) ≠ 1 := by
     intro h1
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
   have hx'ne : ι (Additive.ofMul ⟨x, hx⟩) ≠ 0 := by
     intro h0
     apply hx1

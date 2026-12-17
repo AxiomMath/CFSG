@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SolD3.SylowSpecial
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.BenderSuzuki.PFAppendixIII
 open scoped Matrix LinearAlgebra.Projectivization
 
 noncomputable section
-
-theorem factorization_two_odd_mul {e a c : ℕ} (ha : Odd a) (hc : Odd c) :
-    (a * 2 ^ e * c).factorization 2 = e := by
-  have ha0 : a ≠ 0 := ha.pos.ne'
-  have hc0 : c ≠ 0 := hc.pos.ne'
-  have h2 : (2 : ℕ) ^ e ≠ 0 := by positivity
-  rw [Nat.factorization_mul (mul_ne_zero ha0 h2) hc0, Nat.factorization_mul ha0 h2]
-  have h1 : a.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using ha.not_two_dvd_nat)
-  have h3 : c.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using hc.not_two_dvd_nat)
-  simp [h1, h3, Nat.Prime.factorization_pow Nat.prime_two]
 
 theorem sylowSpecial_suzukiMatrixGroup (m : ℕ) (hm : 0 < m) :
     SylowSpecial (SuzukiMatrixGroup m) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFacts2
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Small
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -76,19 +77,9 @@ theorem caseASylow_comm_of_mult_one {φw φx : E ≃ₗ[K] E} {β : E →ₗ[K] 
 
 end Mult
 
-theorem caseASylow_eq_one_of_two_pow {K : Type} [Field K] [CharP K 2] {c : K} {k : ℕ}
-    (h : c ^ 2 ^ k = 1) : c = 1 := by
-  have h1 : (c - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff'.mp h1).1
-
 section Line
 
 variable {G : Type} [Group G] {M Q Z B : Subgroup G} {t : G}
-
-theorem caseASylow_Nt_isPGroup (M L : Subgroup G) (t : G) : IsPGroup 2 ↥(Nt M L t) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥(Rt M L t))).of_equiv
-    (Subgroup.equivMapOfInjective _ (Rt M L t).subtype (Subgroup.subtype_injective _))
 
 theorem caseASylow_comm_iff (AM : ActionModel M Q Z) {x y : G} (hx : x ∈ H0 M Z)
     (hy : y ∈ H0 M Z) :
@@ -167,7 +158,7 @@ theorem caseASylow_mult_one_of_two_pow (AM : ActionModel M Q Z) {β : AM.M₀.E 
     rw [h1, map_one]
   have h1 := caseASylow_Mult_pow hc (2 ^ k)
   rw [hpow] at h1
-  exact caseASylow_eq_one_of_two_pow (caseASylow_Mult_unique hβ h1 (caseASylow_Mult_one β))
+  exact eq_one_of_pow_two_pow (caseASylow_Mult_unique hβ h1 (caseASylow_Mult_one β))
 
 theorem caseASylow_beta_comm (AM : ActionModel M Q Z) {β : AM.M₀.E →ₗ[AM.K] AM.M₀.E}
     (hL3 : ∀ x : ↥(H0 M Z), (x : G) ∈ Nt M (LB M Q B) t →
@@ -210,13 +201,6 @@ end Line
 section SylowAux
 
 variable {X : Type} [Group X]
-
-theorem caseASylow_mem_conj_of_mem {A : Subgroup X} {g a : X} (ha : a ∈ A) :
-    g * a * g⁻¹ ∈ CFSG.CGT.Timmesfeld75.conjSubgroup g A :=
-  CFSG.CGT.Timmesfeld75.mem_conjSubgroup.mpr (by
-    have e : g⁻¹ * (g * a * g⁻¹) * g = a := by group
-    rw [e]
-    exact ha)
 
 theorem caseASylow_exists_max [Finite X] (C N : Subgroup X) (hN2 : IsPGroup 2 N) (hNC : N ≤ C) :
     ∃ S : Subgroup X, N ≤ S ∧ S ≤ C ∧ IsPGroup 2 S ∧
@@ -320,11 +304,11 @@ theorem caseASylow_of (hA1 : CaseA1Statement) (hLine : NtLineStatement) :
   have htN : t ∈ Nt M (LB M Q B) t := tMemNt_aux hH
   have htQ : t ∉ Q := hH.notQ
   have hNH : Nt M (LB M Q B) t ≤ H0 M Z :=
-    (orthE1_Nt_le_Rt M (LB M Q B) t).trans (hc.Rt_le_H0 t)
+    (SubCfg.Nt_le_Rt M (LB M Q B) t).trans (hc.Rt_le_H0 t)
   have htH : t ∈ H0 M Z := hNH htN
   have hLH : Lgen M (LB M Q B) ≤ H0 M Z := Lgen_le_H0 hc
   have hNL : Nt M (LB M Q B) t ≤ Lgen M (LB M Q B) :=
-    (orthE1_Nt_le_Rt M (LB M Q B) t).trans (Rt_le_Lgen M (LB M Q B) t)
+    (SubCfg.Nt_le_Rt M (LB M Q B) t).trans (Rt_le_Lgen M (LB M Q B) t)
   have hβ : ∃ e0, β e0 ≠ 0 := caseASylow_beta_ne AM hL3 htN htQ htH
   have hNab := (ntElemAbelian_of hLine G M Q Z B t hH).1
   have hH0M : H0 M Z ≤ M := inf_le_left
@@ -354,7 +338,7 @@ theorem caseASylow_of (hA1 : CaseA1Statement) (hLine : NtLineStatement) :
     intro x hx
     exact (hmemC x).mpr ⟨⟨hH0M (hNH hx), hNab x hx t htN⟩, hND hx⟩
   obtain ⟨S, hNS, hSC, hS2, hSmax⟩ :=
-    caseASylow_exists_max C (Nt M (LB M Q B) t) (caseASylow_Nt_isPGroup M (LB M Q B) t) hNC
+    caseASylow_exists_max C (Nt M (LB M Q B) t) (orth_Nt_isPGroup M (LB M Q B) t) hNC
   have hkey : ∀ y : G, y ∈ E1Dpre M Q B t → (∃ k : ℕ, y ^ 2 ^ k = 1) →
       (∀ s ∈ S, y * s * y⁻¹ ∈ S) → y ∈ C := by
     intro y hyD hyk hyS
@@ -374,7 +358,7 @@ theorem caseASylow_of (hA1 : CaseA1Statement) (hLine : NtLineStatement) :
     have hyN : ∀ n ∈ Nt M (LB M Q B) t, y * n * y⁻¹ ∈ Nt M (LB M Q B) t := by
       intro n hn
       rw [← hyw]
-      exact caseASylow_mem_conj_of_mem hn
+      exact Stroth80.endgE_conj_mem hn
     have hyQ : ⁅y, t⁆ ∈ Q :=
       caseASylow_comm_t_of_two AM hβ hL3 hL4 htN htQ htH hyH hk hyN
     exact (hmemC y).mpr ⟨⟨hH0M hyH, hyQ⟩, hyD⟩

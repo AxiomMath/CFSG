@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcE78
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264X1ExcF4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

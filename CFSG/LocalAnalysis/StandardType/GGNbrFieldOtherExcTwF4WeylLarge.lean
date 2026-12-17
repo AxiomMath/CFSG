@@ -10,6 +10,7 @@ import CFSG.RankThree.PartOne.K128.ReeShape
 import CFSG.RankThree.PartOne.SEITZ3.PlaneCount
 import CFSG.RankThree.PartOne.SEITZQ1.Plane
 import CFSG.RankThree.PartOne.KF.R9Perm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

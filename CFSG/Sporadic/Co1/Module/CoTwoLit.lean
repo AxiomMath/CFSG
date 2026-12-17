@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Co1.Module.CoTwoChain
 public import CFSG.Sporadic.Co1.Module.CoTwoLitInputs
 public import CFSG.Sporadic.Co1.Module.InvFam
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -66,10 +69,10 @@ theorem lit_rrS (hW : CoTwoOK W) {i : ℕ} (hi : i < 13) : rrS i = unpackR 24 (g
   simp [InvFam.getL_eq, hl, hi]
 
 theorem lit_trA (hW : CoTwoOK W) {i : ℕ} (hi : i < 24) : trK 24 (getL 0 W.RA i) = getL 0 W.RTA i :=
-  beq_iff.1 ((allN_iff _ _).1 hW.trA i (by rw [InvFam.lenL_eq, lit_lenA hW]; exact hi))
+  beq_eq_true.1 ((allN_iff _ _).1 hW.trA i (by rw [KC.Co1Sub.lenL_eq_length, lit_lenA hW]; exact hi))
 
 theorem lit_trS (hW : CoTwoOK W) {i : ℕ} (hi : i < 13) : trK 24 (getL 0 W.RS i) = getL 0 W.RTS i :=
-  beq_iff.1 ((allN_iff _ _).1 hW.trS i (by rw [InvFam.lenL_eq, lit_lenS hW]; exact hi))
+  beq_eq_true.1 ((allN_iff _ _).1 hW.trS i (by rw [KC.Co1Sub.lenL_eq_length, lit_lenS hW]; exact hi))
 
 
 theorem lit_pmA (hW : CoTwoOK W) {i : ℕ} (hi : i < 24) : PM (regA i) (getL 0 W.RA i) := by
@@ -102,9 +105,6 @@ theorem lit_fixAllS (hW : CoTwoOK W) {I vs : List ℕ} (hI : ∀ i ∈ I, i < 13
   intro i hi v hv
   rw [lit_actS hW (hI i hi), InvFam.fixAll_spec h i hi v hv]
 
-theorem lit_finite : Finite NativeSporadic.Co1 :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-
 theorem lit_fixP (hW : CoTwoOK W) : ∀ s ∈ [9, 10, 14, 15],
     co1Act (regA s) (toVecD 24 2) = toVecD 24 2 ∧
       co1Act (regA s) (toVecD 24 y₀code) = toVecD 24 y₀code := by
@@ -124,15 +124,9 @@ theorem lit_fixY (hW : CoTwoOK W) : ∀ s ∈ [13, 18],
   intro s hs
   exact lit_fixAllA hW hI hW.fixY s hs y₀code (by simp)
 
-theorem lit_pm_inv {x : NativeSporadic.Co1} {A B : ℕ} (hx : PM x A) (h : mulF 24 A B = idF 24) :
-    PM x⁻¹ B := by
-  unfold PM at *
-  refine matHom_inv_eq ?_
-  rw [hx, rM_mul, h, unpackR_idF, rowsMatrix_idRows]
-
 theorem lit_inv_of (hW : CoTwoOK W) {a b : ℕ} (ha : a < 24) (hb : b < 24)
     (h : mulF 24 (getL 0 W.RA a) (getL 0 W.RA b) = idF 24) : regA b = (regA a)⁻¹ :=
-  matHom_injective ((lit_pmA hW hb).trans (lit_pm_inv (lit_pmA hW ha) h).symm)
+  matHom_injective ((lit_pmA hW hb).trans (U6Odd.pm_inv_of (lit_pmA hW ha) h).symm)
 
 theorem lit_inv (hW : CoTwoOK W) : regA 11 = (regA 9)⁻¹ ∧ regA 12 = (regA 10)⁻¹ ∧
     regA 16 = (regA 14)⁻¹ ∧ regA 17 = (regA 15)⁻¹ ∧ regA 21 = (regA 19)⁻¹ ∧
@@ -140,7 +134,7 @@ theorem lit_inv (hW : CoTwoOK W) : regA 11 = (regA 9)⁻¹ ∧ regA 12 = (regA 1
   have h := (allN_iff _ _).1 (andB_true_iff.1 hW.inv).2
   have e : ∀ l < 6, mulF 24 (getL 0 W.RA (getL 0 [9, 10, 14, 15, 19, 20] l))
       (getL 0 W.RA (getL 0 [11, 12, 16, 17, 21, 22] l)) = idF 24 :=
-    fun l hl => beq_iff.1 (h l hl)
+    fun l hl => beq_eq_true.1 (h l hl)
   exact ⟨lit_inv_of hW (by norm_num) (by norm_num) (e 0 (by norm_num)),
     lit_inv_of hW (by norm_num) (by norm_num) (e 1 (by norm_num)),
     lit_inv_of hW (by norm_num) (by norm_num) (e 2 (by norm_num)),
@@ -155,7 +149,7 @@ theorem lit_comm_of (hW : CoTwoOK W) {c ia ib a b : ℕ} (hc : c < 24) (hia : ia
     (lit_pmA hW hb)
   have h1 := lit_pmA hW hc
   have e : getL 0 W.RA c = mulF 24 (mulF 24 (mulF 24 (getL 0 W.RA ia) (getL 0 W.RA ib))
-      (getL 0 W.RA a)) (getL 0 W.RA b) := beq_iff.1 h
+      (getL 0 W.RA a)) (getL 0 W.RA b) := beq_eq_true.1 h
   rw [e] at h1
   exact matHom_injective (h1.trans h2.symm)
 
@@ -199,34 +193,11 @@ theorem mem_chainC {H : Subgroup NativeSporadic.Co1} {g : NativeSporadic.Co1} :
     · rintro ⟨hH, hj⟩
       exact ⟨⟨hH, fun j h => hj j (by omega)⟩, hj n (by omega)⟩
 
-theorem take_mem' {base : List ℕ} {j n : ℕ} (hj : j < n) (hn : n ≤ base.length) :
-    base.getD j 0 ∈ base.take n := by
-  have hjt : j < (base.take n).length := by rw [List.length_take]; omega
-  have e : (base.take n)[j] = base.getD j 0 := by
-    rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-  rw [← e]
-  exact List.getElem_mem hjt
-
-theorem getD_mem' {α : Type*} {L : List α} {i : ℕ} (d : α) (hi : i < L.length) : L.getD i d ∈ L := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
-theorem le_ncard_of_inj' {α : Type*} {s : Set α} {n : ℕ} (f : ℕ → α) (hf : ∀ i < n, f i ∈ s)
-    (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) (hs : s.Finite) : n ≤ s.ncard := by
-  have hsub : f '' Set.Iio n ⊆ s := by
-    rintro _ ⟨i, hi, rfl⟩
-    exact hf i hi
-  have hinj' : Set.InjOn f (Set.Iio n) := fun i hi j hj e => hinj i hi j hj e
-  have hc : (f '' Set.Iio n).ncard = n := by
-    rw [hinj'.ncard_image, Set.ncard_Iio_nat]
-  calc n = (f '' Set.Iio n).ncard := hc.symm
-    _ ≤ s.ncard := Set.ncard_le_ncard hsub hs
-
 theorem lit_chain_card (hW : CoTwoOK W) :
     ∀ n ≤ baseS.length, ((List.range n).map fun j => W.SZ.getD j 0).prod *
       Nat.card (chainC (Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1)) n) ≤
         Nat.card (Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1)) := by
-  have hfin := lit_finite
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hcs := @card_step NativeSporadic.Co1 Vec24 _ co1Act hfin Odd.co1Act_mul' Odd.co1Act_one'
   have hbase := InvFam.bnd_spec hW.base
   set H := Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1) with hH
@@ -240,19 +211,19 @@ theorem lit_chain_card (hW : CoTwoOK W) :
     have hLV : W.LV.getD n [] ∈ W.LV := getD_mem' [] (by rw [hW.lenLV]; exact hn')
     have hIr : ∀ i ∈ W.LV.getD n [], i < 13 := fun i hi => by
       have := InvFam.bnd_spec hW.idx i (List.mem_flatten.2 ⟨_, hLV, hi⟩)
-      rwa [InvFam.lenL_eq, lit_lenS hW] at this
+      rwa [KC.Co1Sub.lenL_eq_length, lit_lenS hW] at this
     have hfix := lit_fixAllS hW hIr (hW.fix n hn')
     have hmem : ∀ l ∈ W.LV.getD n [], regS l ∈ chainC H n := by
       intro l hl
       rw [mem_chainC]
-      exact ⟨regS_mem_closure l, fun j hj => hfix l hl _ (take_mem' hj hn'.le)⟩
+      exact ⟨regS_mem_closure l, fun j hj => hfix l hl _ (KC.LQT.FU.mem_take_getD hj hn'.le)⟩
     obtain ⟨t, ht, hinj⟩ := InvFam.vec_family (chainC H n) (hW.tree n hn')
       (hbase _ (getD_mem' 0 hn')) (fun l => regS (getL 0 (W.LV.getD n []) l))
       (fun l hl => hmem _ (InvFam.getL_mem hl))
       (fun l hl v => lit_actS hW (hIr _ (InvFam.getL_mem hl)) v)
     have horb : W.SZ.getD n 0 ≤
         (orbitSet co1Act (chainC H n) (toVecD 24 (baseS.getD n 0))).ncard :=
-      le_ncard_of_inj' (fun i => co1Act (t i) (toVecD 24 (baseS.getD n 0)))
+      le_ncard_of_inj (fun i => co1Act (t i) (toVecD 24 (baseS.getD n 0)))
         (fun i hi => ⟨t i, (ht i hi).1, rfl⟩) hinj (Set.toFinite _)
     have hstep := hcs (H := chainC H n) (K := chainC H (n + 1)) inf_le_left
       (x := toVecD 24 (baseS.getD n 0)) (fun g hg => (Subgroup.mem_inf.1 hg).2) horb
@@ -268,7 +239,7 @@ theorem lit_chain_card (hW : CoTwoOK W) :
 
 theorem lit_two_ge (hW : CoTwoOK W) :
     898128000 ≤ Nat.card (Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1)) := by
-  have hfin := lit_finite
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have h := lit_chain_card hW baseS.length le_rfl
   have hpos : 1 ≤ Nat.card (chainC (Subgroup.closure ({regA 13, regA 18} :
       Set NativeSporadic.Co1)) baseS.length) := Nat.card_pos
@@ -281,7 +252,7 @@ theorem lit_two_ge (hW : CoTwoOK W) :
 theorem lit_three_ge (hW : CoTwoOK W) :
     47104 * Nat.card (Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1)) ≤
       Nat.card (Subgroup.closure ({regA 13, regA 18, regA 23} : Set NativeSporadic.Co1)) := by
-  have hfin := lit_finite
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hcs := @card_step NativeSporadic.Co1 Vec24 _ co1Act hfin Odd.co1Act_mul' Odd.co1Act_one'
   set H := Subgroup.closure ({regA 13, regA 18, regA 23} : Set NativeSporadic.Co1) with hH
   set K := Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1) with hK
@@ -309,7 +280,7 @@ theorem lit_three_ge (hW : CoTwoOK W) :
       · rw [h]; exact Or.inr (Or.inr rfl))
     (fun l hl v => lit_actA hW (hI _ (InvFam.getL_mem hl)) v)
   have horb : 47104 ≤ (orbitSet co1Act H (toVecD 24 y₀code)).ncard :=
-    le_ncard_of_inj' (fun i => co1Act (t i) (toVecD 24 y₀code))
+    le_ncard_of_inj (fun i => co1Act (t i) (toVecD 24 y₀code))
       (fun i hi => ⟨t i, (ht i hi).1, rfl⟩) hinj (Set.toFinite _)
   exact hcs hKH (fun g hg => hKy hg) horb
 

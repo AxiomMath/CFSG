@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.CharSum
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -49,13 +50,6 @@ section Parity
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
 
-theorem pow_two_mod_three (a : ℕ) : 2 ^ a % 3 = if a % 2 = 0 then 1 else 2 := by
-  induction a with
-  | zero => simp
-  | succ a ih =>
-    rw [pow_succ, Nat.mul_mod, ih]
-    split_ifs <;> omega
-
 theorem finrank_mod_two_eq_fixed (hK : Nat.card K = 2) {x : V ≃ₗ[K] V} (h3 : x ^ 3 = 1)
     {U : Submodule K V} (hU : ∀ u ∈ U, x u ∈ U) :
     finrank K U % 2 = finrank K ↥(U ⊓ fixedSpace x) % 2 := by
@@ -85,7 +79,7 @@ theorem finrank_mod_two_eq_fixed (hK : Nat.card K = 2) {x : V ≃ₗ[K] V} (h3 :
   rw [e1, e2] at h
   have h' := h
   unfold Nat.ModEq at h'
-  rw [pow_two_mod_three, pow_two_mod_three] at h'
+  rw [tc_two_pow_mod_three, tc_two_pow_mod_three] at h'
   split_ifs at h' <;> omega
 
 end Parity

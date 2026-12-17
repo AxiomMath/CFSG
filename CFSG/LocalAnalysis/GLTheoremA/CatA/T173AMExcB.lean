@@ -21,7 +21,7 @@ theorem uexc_B_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω Ω' : Type} [G
     (hB : IsElemAbelian p B) (hx : x ∈ B) (hx1 : x ≠ 1) :
     IsElemAbelian p (B.map π) ∧ Nat.card (B.map π) = Nat.card B ∧ π x ∈ B.map π ∧ π x ≠ 1 := by
   have hN := uexc_not_dvd_card_ker hp hp2 π hk
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   refine ⟨CFSG.SectionRank.isElemAbelian_map hB π, S267.card_map_of_isPGroup hp π hN hBp,
     Subgroup.mem_map_of_mem π hx, fun h => hx1 ?_⟩
   have h1 : x ∈ B ⊓ π.ker := ⟨hx, h⟩

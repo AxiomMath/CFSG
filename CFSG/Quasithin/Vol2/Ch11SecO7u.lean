@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7t
 public import CFSG.Quasithin.Vol2.Ch11SecO7s
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

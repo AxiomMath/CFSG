@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,19 +19,8 @@ variable {G : Type*} [Group G]
 
 abbrev SecQuot (A B : Subgroup G) : Type _ := ↥A ⧸ B.subgroupOf A
 
-theorem map_subtype_subgroupOf' {X : Subgroup G} (K : Subgroup X) :
-    (K.map X.subtype).subgroupOf X = K := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subgroup.subtype_apply]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 instance normal_pCoreOf_subgroupOf (X : Subgroup G) : ((pCoreOf 2 X).subgroupOf X).Normal := by
-  have h : (pCoreOf 2 X).subgroupOf X = pCore 2 X := map_subtype_subgroupOf' (pCore 2 X)
+  have h : (pCoreOf 2 X).subgroupOf X = pCore 2 X := map_subtype_subgroupOf_eq (pCore 2 X)
   rw [h]
   exact pCore_normal 2
 
@@ -152,11 +148,6 @@ theorem mem_omegaOneCenterOf {Y : Subgroup Γ} {x : Γ} (hxY : x ∈ Y)
     (hxC : ∀ y ∈ Y, y * x = x * y) (hx2 : x ^ 2 = 1) : x ∈ omegaOneCenterOf Y :=
   Subgroup.subset_closure ⟨⟨hxY, Subgroup.mem_centralizer_iff.2 hxC⟩, hx2⟩
 
-theorem omegaOneCenterOf_le (Y : Subgroup Γ) : omegaOneCenterOf Y ≤ Y := by
-  unfold omegaOneCenterOf omegaOneOf
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1.1
-
 theorem mem_centralizer_of_mem_omegaOneCenterOf {Y : Subgroup Γ} {x : Γ}
     (hx : x ∈ omegaOneCenterOf Y) {y : Γ} (hy : y ∈ Y) : y * x = x * y := by
   have hle : omegaOneCenterOf Y ≤ centerOf Y := by
@@ -164,10 +155,6 @@ theorem mem_centralizer_of_mem_omegaOneCenterOf {Y : Subgroup Γ} {x : Γ}
     rw [Subgroup.closure_le]
     exact fun x hx => hx.1
   exact Subgroup.mem_centralizer_iff.1 (hle hx).2 y hy
-
-theorem sq_eq_one_of_mem_omegaOneCenterOf {Y : Subgroup Γ} {x : Γ}
-    (hx : x ∈ omegaOneCenterOf Y) : x ^ 2 = 1 :=
-  sq_eq_one_of_mem_omegaOneCenter Y hx
 
 end Omega
 
@@ -251,50 +238,6 @@ structure AlmostSpecialHyp (V V₁ L T H : Subgroup G) : Prop where
   sylow_H : IsSylowTwoOf T H
   charTwo : CharTwo H
   irred : IsIrredOnSection (lOne L V₁ ⊔ T) V V₁
-
-theorem exists_pow_two_pow_eq_one_of_mem {K : Subgroup G} (hK : IsPGroup 2 K) {c : G}
-    (hc : c ∈ K) : ∃ k : ℕ, c ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hK ⟨c, hc⟩
-  refine ⟨k, ?_⟩
-  have := congrArg Subtype.val hk
-  simpa using this
-
-theorem isPGroup_two_of_forall {K : Subgroup G} (h : ∀ c ∈ K, ∃ k : ℕ, c ^ 2 ^ k = 1) :
-    IsPGroup 2 K := by
-  intro c
-  obtain ⟨k, hk⟩ := h c c.2
-  refine ⟨k, ?_⟩
-  apply Subtype.ext
-  simpa using hk
-
-theorem pCoreOf_two_le_of_isSylowTwoOf [Finite G] {T H : Subgroup G} (h : IsSylowTwoOf T H) :
-    pCoreOf 2 H ≤ T := by
-  have hT : IsPGroup 2 (T.subgroupOf H) :=
-    h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm
-  let S : Sylow 2 H := hT.toSylow h.2.2
-  have hn : (pCore 2 H).Normal := pCore_normal 2
-  have hle : pCore 2 H ≤ (S : Subgroup H) := (pCore_isPGroup 2).le_sylow_of_normal S
-  rintro _ ⟨y, hy, rfl⟩
-  have hy' := hle hy
-  change y ∈ T.subgroupOf H at hy'
-  exact hy'
-
-theorem eq_one_of_odd_orderOf_of_mem {K : Subgroup G} (hK : IsPGroup 2 K) {y : G}
-    (hy : y ∈ K) (ho : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hK hy
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (2 ^ k) (orderOf y) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 ho)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 dvd_rfl)
-
-theorem isPGroup_two_of_odd_orderOf_eq_one [Finite G] {K : Subgroup G}
-    (h : ∀ y ∈ K, Odd (orderOf y) → y = 1) : IsPGroup 2 K := by
-  refine isPGroup_two_of_forall fun c hc => ?_
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  refine ⟨k, h _ (K.pow_mem hc _) ?_⟩
-  have h2k : (2 ^ k : ℕ) ≠ 0 := by positivity
-  rw [orderOf_pow' _ h2k, hkm, Nat.gcd_mul_right_left, Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
 
 
 theorem le_normalizer_of_conj_mem {X W : Subgroup G}
@@ -400,7 +343,7 @@ theorem mem_pCoreOf_of_commutator_le [Finite G] {H V₁ : Subgroup G}
       have hcm : c ^ orderOf y = 1 := by
         have : c ^ orderOf y * q = 1 * q := by rw [← hm, one_mul]
         simpa using this
-      obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one_of_mem hV₁ hcV
+      obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one hV₁ hcV
       have hcop : Nat.Coprime (2 ^ a) (orderOf y) :=
         Nat.Coprime.pow_left a (Nat.coprime_two_left.2 ho)
       have hc1 : c = 1 := orderOf_eq_one_iff.1
@@ -410,46 +353,11 @@ theorem mem_pCoreOf_of_commutator_le [Finite G] {H V₁ : Subgroup G}
       have h4 : y * q * y⁻¹ = q := mul_inv_eq_one.1 h1
       exact (mul_inv_eq_iff_eq_mul.1 h4).symm
     have hyQ' : y ∈ Q := hchar ⟨hyH, Subgroup.mem_centralizer_iff.2 hcentQ⟩
-    exact eq_one_of_odd_orderOf_of_mem hQp hyQ' ho
-  have hKp : IsPGroup 2 K := isPGroup_two_of_odd_orderOf_eq_one hA
+    exact eq_one_of_odd_of_mem hQp hyQ' ho
+  have hKp : IsPGroup 2 K := isPGroup_two_of_forall_odd hA
   have hKQ : K ≤ Q := le_pCoreOf_of_le_normalizer 2 hKH hHK hKp
   exact hKQ ⟨hxH, hxV₁, hxQ⟩
 
-
-private theorem sq_eq_one_of_mem_closure_of_comm {S : Set G}
-    (hS : ∀ x ∈ S, x ^ 2 = 1)
-    (hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x)
-    {x : G} (hx : x ∈ Subgroup.closure S) : x ^ 2 = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (hc x hx y hy) 2, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-private theorem normalizer_le_normalizer_centralizer' (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.1 hg s).1 hs
-    have h1 := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * s := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  exact ⟨fun hc => key g hg c hc, fun hc => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc⟩
-
-private theorem relIndex_sup_eq_of_le_normalizer' {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
 
 private theorem not_two_dvd_relIndex_inf' [Finite G] {S H D : Subgroup G}
     (hS : IsSylowTwoOf S H) (hDH : D ≤ H) (hSN : S ≤ Subgroup.normalizer (D : Set G)) :
@@ -459,7 +367,7 @@ private theorem not_two_dvd_relIndex_inf' [Finite G] {S H D : Subgroup G}
   have h2 : (S ⊓ D).relIndex D * D.relIndex (S ⊔ D) = (S ⊓ D).relIndex (S ⊔ D) :=
     Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_right
   have h3 : D.relIndex (S ⊔ D) = (S ⊓ D).relIndex S :=
-    (relIndex_sup_eq_of_le_normalizer' hSN).trans (Subgroup.inf_relIndex_left S D).symm
+    (relIndex_sup_of_le_normalizer_ctl hSN).trans (Subgroup.inf_relIndex_left S D).symm
   have h4 : 0 < (S ⊓ D).relIndex S :=
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((S ⊓ D).subgroupOf S)))
   have h5 : (S ⊓ D).relIndex D = S.relIndex (S ⊔ D) := by
@@ -469,21 +377,6 @@ private theorem not_two_dvd_relIndex_inf' [Finite G] {S H D : Subgroup G}
   rw [h5]
   have h6 := Subgroup.relIndex_mul_relIndex S (S ⊔ D) H le_sup_left (sup_le hS.1 hDH)
   exact fun h => hS.2.2 (h.trans ⟨_, h6.symm⟩)
-
-private theorem exists_relIndex_eq_two_pow' [Finite G] {K D : Subgroup G}
-    (hDK : D ≤ Subgroup.normalizer (K : Set G)) (hD : ∀ d ∈ D, ∃ k : ℕ, d ^ (2 ^ k) ∈ K) :
-    ∃ n : ℕ, K.relIndex D = 2 ^ n := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hDK
-  have hp : IsPGroup 2 (D ⧸ K.subgroupOf D) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H d =>
-      obtain ⟨k, hk⟩ := hD d d.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using hk
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hp
-  exact ⟨n, hn⟩
 
 private theorem le_sup_inf_of_two_power' [Finite G] {K D S H : Subgroup G}
     (hS : IsSylowTwoOf S H) (hDH : D ≤ H) (hSD : S ≤ Subgroup.normalizer (D : Set G))
@@ -503,7 +396,7 @@ private theorem le_sup_inf_of_two_power' [Finite G] {K D S H : Subgroup G}
 theorem isTwoReducedIn_conjClosure_of_isSylowTwoOf [Finite G] {H T Z : Subgroup G}
     (hT : IsSylowTwoOf T H) (hZO : Z ≤ pCoreOf 2 H) (hZT : Z ≤ quasithinOmegaOneCenter T) :
     conjClosure Z H ≤ centerOf (pCoreOf 2 H) ∧ IsTwoReducedIn H (conjClosure Z H) := by
-  have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hT
+  have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hT
   have hZcT : ∀ z ∈ Z, ∀ t ∈ T, t * z = z * t := fun z hz t ht =>
     mem_centralizer_of_mem_omegaOneCenterOf (Y := T) (hZT hz) ht
   have hZc : Z ≤ centerOf (pCoreOf 2 H) := fun z hz =>
@@ -530,7 +423,7 @@ theorem isTwoReducedIn_conjClosure_of_isSylowTwoOf [Finite G] {H T Z : Subgroup 
       Subgroup.mem_centralizer_iff.2 fun t ht => hZcT z hz t ht
   have hDle := le_sup_inf_of_two_power' hT hDH (hT.1.trans hDN)
     (hDH.trans ((le_normalizer_conjClosure Z H).trans
-      (normalizer_le_normalizer_centralizer' _))) hD
+      (normalizer_le_centralizer_normalizer _))) hD
   have hDZ : D ≤ Subgroup.centralizer (Z : Set G) :=
     hDle.trans (sup_le (inf_le_left.trans (Subgroup.centralizer_le (le_conjClosure Z H)))
       (inf_le_left.trans hTZ))
@@ -641,7 +534,7 @@ variable [Finite G] {V V₁ L T H : Subgroup G} (h : AlmostSpecialHyp V V₁ L T
 
 include h
 
-theorem pCoreOf_le_T : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf h.sylow_H
+theorem pCoreOf_le_T : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow h.sylow_H
 
 theorem exists_fixed_element :
     ∃ z : Subgroup.normalizer (V₁ : Set G), (z : G) ∈ V ∧ (z : G) ∉ V₁ ∧
@@ -784,12 +677,12 @@ theorem G22_two : frattiniOf (conjClosure V H) ≤ V₁ := by
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
   refine frattiniOf_le_of_forall (fun x hx y hy => ?_) (fun x hx => ?_)
   · have hyQ : tmk V₁ ⟨y, hcc hy⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
-      omegaOneCenterOf_le _ (hmemY y hy)
+      RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY y hy)
     have hxy : tmk V₁ ⟨x, hcc hx⟩ * tmk V₁ ⟨y, hcc hy⟩ =
         tmk V₁ ⟨y, hcc hy⟩ * tmk V₁ ⟨x, hcc hx⟩ :=
       (mem_centralizer_of_mem_omegaOneCenterOf (hmemY x hx) hyQ).symm
     exact commutator_mem_of_secMk_commute hxy
-  · have h1 := sq_eq_one_of_mem_omegaOneCenterOf (hmemY x hx)
+  · have h1 := A4.sq_eq_one_of_mem_omegaOneCenterOf (hmemY x hx)
     rw [← map_pow] at h1
     simpa using secMk_eq_one_iff.1 h1
 
@@ -799,7 +692,7 @@ theorem G22_three :
   have hcc := h.conjClosure_le_N
   have hU := h.G22_one.2
   have hQ : tmk V₁ ⟨u, hcc hu⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
-    omegaOneCenterOf_le _ ((secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu)
   exact h.pCoreOf_le_T ((secMk_mem_secImg_iff h.V₁_le_pCoreOf).1 hQ)
 
 theorem G22_four : IsTwoReducedIn (tildeOf V₁ H) (tildeOf V₁ (conjClosure V H)) := by
@@ -863,3 +756,153 @@ end WithFinite
 end AlmostSpecialHyp
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.almostSpecial_commutator_mem_of_mem_pCoreOf [Finite G] {V V₁ L T H : Subgroup G}
+    (hA : AlmostSpecialHyp V V₁ L T H) {x y : G} (hx : x ∈ conjClosure V H)
+    (hy : y ∈ pCoreOf 2 H) : x * y * x⁻¹ * y⁻¹ ∈ V₁ := by
+  have hU := hA.G22_one.2
+  have hcc := hA.conjClosure_le_N
+  have hyN : y ∈ Subgroup.normalizer (V₁ : Set G) :=
+    hA.H_le (LieType.BorelTits.pCoreOf_le 2 H hy)
+  have hxY : tmk V₁ ⟨x, hcc hx⟩ ∈ omegaOneCenterOf (tildeOf V₁ (pCoreOf 2 H)) :=
+    (secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx
+  have hyQ : tmk V₁ ⟨y, hyN⟩ ∈ tildeOf V₁ (pCoreOf 2 H) := mem_secImg.2 ⟨⟨y, hyN⟩, hy, rfl⟩
+  exact commutator_mem_of_secMk_commute (mem_centralizer_of_mem_omegaOneCenterOf hxY hyQ).symm
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.L32A
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.RonanF918.tildeOf_commutator' {V₁ U K : Subgroup G} (hU : U ≤ Subgroup.normalizer (V₁ : Set G))
+    (hK : K ≤ Subgroup.normalizer (V₁ : Set G)) :
+    tildeOf V₁ ⁅U, K⁆ = ⁅tildeOf V₁ U, tildeOf V₁ K⁆ := by
+  have hc : ⁅U, K⁆.subgroupOf (Subgroup.normalizer (V₁ : Set G)) =
+      ⁅U.subgroupOf (Subgroup.normalizer (V₁ : Set G)),
+        K.subgroupOf (Subgroup.normalizer (V₁ : Set G))⁆ := by
+    apply Subgroup.map_injective (Subgroup.normalizer (V₁ : Set G)).subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hU,
+      Subgroup.map_subgroupOf_eq_of_le hK,
+      Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le.2 fun u hu k hk =>
+        Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hU hu) (hK hk))
+          (Subgroup.inv_mem _ (hU hu))) (Subgroup.inv_mem _ (hK hk)))]
+  unfold tildeOf secImg
+  rw [hc, Subgroup.map_commutator]
+
+end CFSG.Quasithin.H13.L32A
+
+namespace CFSG.Quasithin.SBc17
+open CFSG.Open
+open CFSG.LieType.BorelTits
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.Sec77.le_normalizer_omegaOneCenterOf_sup (J R : Subgroup G) :
+    J ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 (J ⊔ R)) : Set G) :=
+  fun _ hx => normalizer_le_normalizer_omegaOneCenterOf _
+    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
+      (Subgroup.le_normalizer (Subgroup.mem_sup_left hx)))
+
+end CFSG.Quasithin.SBc17
+
+namespace CFSG.Quasithin.RonanG25
+open CFSG.Quasithin
+open scoped MatrixGroups Pointwise commutatorElement
+variable {G : Type} [Group G] {V₁ : Subgroup G} {L : Subgroup G}
+
+public theorem lOne_le_L : lOne L V₁ ≤ L := (oTwoUpper_le _).trans inf_le_left
+
+end CFSG.Quasithin.RonanG25
+
+namespace CFSG.Quasithin.RonanG25
+open CFSG.Quasithin
+open scoped MatrixGroups Pointwise commutatorElement
+variable {G : Type} [Group G] {V₁ : Subgroup G} {L : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.VolI.G248.Setting.lOne_le_N : lOne L V₁ ≤ Subgroup.normalizer (V₁ : Set G) :=
+  (oTwoUpper_le _).trans inf_le_right
+
+end CFSG.Quasithin.RonanG25
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] {Z : Subgroup G}
+
+public theorem tildeOf_sup_eq {X X' : Subgroup G} (hX : X ≤ Subgroup.normalizer (Z : Set G))
+    (hX' : X' ≤ Subgroup.normalizer (Z : Set G)) :
+    tildeOf Z (X ⊔ X') = tildeOf Z X ⊔ tildeOf Z X' := by
+  unfold tildeOf secImg
+  rw [Subgroup.subgroupOf_sup hX hX', Subgroup.map_sup]
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.S153E57
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {y : G}
+
+omit [Finite G] in
+public theorem tildeOf_Z_eq_bot (Z : Subgroup G) : tildeOf Z Z = ⊥ := by
+  ext y
+  rw [Subgroup.mem_bot]
+  constructor
+  · intro hy
+    obtain ⟨x, hxZ, rfl⟩ := mem_secImg.1 hy
+    exact secMk_eq_one_iff.2 hxZ
+  · rintro rfl
+    exact one_mem _
+
+end CFSG.Quasithin.S153E57
+
+namespace CFSG.Quasithin.H13.S126L26
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.S153E59.card_tilde_mul {V₁ X : Subgroup G} (hV₁ : Nat.card V₁ = 2) (hV₁X : V₁ ≤ X)
+    (hXN : X ≤ Subgroup.normalizer (V₁ : Set G)) : Nat.card ↥(tildeOf V₁ X) * 2 = Nat.card X := by
+  have h := relIndex_secImg (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁) (T := V₁) (H := X)
+    le_rfl hV₁X hXN
+  have hbot : secImg (Subgroup.normalizer (V₁ : Set G)) V₁ V₁ = ⊥ := by
+    rw [eq_bot_iff]
+    intro y hy
+    obtain ⟨x, hx, rfl⟩ := mem_secImg.mp hy
+    exact Subgroup.mem_bot.mpr (secMk_eq_one_iff.mpr hx)
+  rw [hbot, Subgroup.relIndex_bot_left] at h
+  have e := Subgroup.relIndex_mul_card V₁ X
+  rw [inf_eq_left.2 hV₁X, hV₁] at e
+  change Nat.card ↥(secImg (Subgroup.normalizer (V₁ : Set G)) V₁ X) * 2 = Nat.card X
+  rw [h]
+  exact e
+
+end CFSG.Quasithin.H13.S126L26
+
+namespace CFSG.Quasithin.H13.L1233
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {V₁ : Subgroup G}
+
+omit [Finite G] in
+public theorem le_of_tildeOf_le {X Y : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V₁ : Set G))
+    (hV₁Y : V₁ ≤ Y) (hle : tildeOf V₁ X ≤ tildeOf V₁ Y) : X ≤ Y := fun x hx =>
+  (secMk_mem_secImg_iff hV₁Y).1 (hle (secMk_mem_secImg (x := ⟨x, hXN hx⟩) hx))
+
+end CFSG.Quasithin.H13.L1233
+
+namespace CFSG.Quasithin.FourCtx
+open scoped Pointwise
+variable {V : Type} [CommGroup V] {A : Subgroup (MulAut V)}
+
+public theorem P_conj {a x : MulAut V} (ha : a ∈ A) (hx : x ∈ oTwoUpper A) :
+    a * x * a⁻¹ ∈ oTwoUpper A :=
+  conj_mem_oTwoUpper (Subgroup.le_normalizer ha) hx
+
+end CFSG.Quasithin.FourCtx

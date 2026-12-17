@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.FrattiniExact
 public import CFSG.LocalAnalysis.LargeEvenClassification.NormObstruction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

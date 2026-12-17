@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Y14Check
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DHyp1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3LeviG
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Model
@@ -9,6 +8,10 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2FlagData
 import all CFSG.Fischer.F4
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3XSpec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.K3605
+public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Y14Data
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -225,10 +228,6 @@ theorem theta2G_mem_sS {u : SL3} (hu : u ∈ U3) : theta2G e u ∈ sS e := by
 
 end Members
 
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
-theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem y14Basis_lt : ∀ i < 9, y14Basis[i]! < 18 := by decide
 
 theorem single_eq_toVec : ∀ i : Fin 9, (Pi.single i 1 : Fin 9 → ZMod 2) = toVec 9 (2 ^ i.val) := by
@@ -335,7 +334,7 @@ variable {G : Type} [Group G] {L : Subgroup G}
   {e : L ≃* T46}
 
 theorem iotaY_mul_self (u : Fin 9 → ZMod 2) : iotaY e u * iotaY e u = 1 := by
-  rw [← iotaY_add, show u + u = 0 from funext fun i => zmod2_add_self (u i), iotaY_zero]
+  rw [← iotaY_add, show u + u = 0 from funext fun i => two_add_self (u i), iotaY_zero]
 
 theorem sA₂_subset_range : (sA₂ e : Set G) ⊆ Set.range (iotaY e) := by
   let R : Subgroup G :=
@@ -399,9 +398,9 @@ theorem gw_y14_conj (s : Fin 12) {i : ℕ} (hi : i < 9) :
     · exact y14V_lt s k hk
     · exact y14Basis_lt i hi
     · exact y14V_lt s k hk
-  refine gw_eq_gw hc (iotaWordOf_lt _) (eq_of_eqA (rep_wA tabs_check _ hc)
-    (rep_wA tabs_check _ (iotaWordOf_lt _)) ?_)
-  have h := y14_check
+  refine gw_eq_gw hc (iotaWordOf_lt _) (eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hc)
+    (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (iotaWordOf_lt _)) ?_)
+  have h := CertificateChecks.KernelU6.Sec3.y14_k
   unfold y14Check at h
   simp only [List.all_eq_true, List.mem_finRange, List.mem_range, true_implies] at h
   exact h s i hi

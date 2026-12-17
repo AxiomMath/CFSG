@@ -44,6 +44,6 @@ theorem not_isSolvable_SL32 : ¬ Group.IsSolvable (Matrix.SpecialLinearGroup (Fi
     CFSG.LinearGroups.linear_projective_perfect (by norm_num) (Or.inr ⟨t, ht⟩)
   have hnt : Nontrivial (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 7)) :=
     CFSG.LinearGroups.linear_projective_nontrivial (by norm_num)
-  exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect hsolv
+  exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect hsolv
 
 end CFSG.GH74.QTGen4.Recog.G23

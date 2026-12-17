@@ -16,7 +16,7 @@ theorem kf1All_of_packages (h22 : E2.E22StatementNoN) (hsolv : SolvableKF1)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_cases hns : Group.IsSolvable H
   · exact hsolv G H T M V hyp hchar hns
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian hyp.elem)
+  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hyp.elem)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (hv ▸ Subgroup.relIndex_dvd_card (V ⊓ pCoreOf 2 H) V)
   have hj0 : j ≠ 0 := by

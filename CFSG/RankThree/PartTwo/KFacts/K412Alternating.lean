@@ -41,10 +41,10 @@ theorem rFour_mem_normSevenAlt : rFour ∈ normSevenAlt := by
     rw [show x = rFour⁻¹ * (rFour * x * rFour⁻¹) * rFour by group, hij, h]
 
 @[expose] def GoodElt (x : Perm (Fin 10)) : Prop :=
-  x ≠ 1 ∧ (x.support.card = 3 ∨ x.support.card = 9)
+  x ≠ 1 ∧ (x.supportFinset.card = 3 ∨ x.supportFinset.card = 9)
 
 instance : DecidablePred GoodElt := fun x =>
-  inferInstanceAs (Decidable (x ≠ 1 ∧ (x.support.card = 3 ∨ x.support.card = 9)))
+  inferInstanceAs (Decidable (x ≠ 1 ∧ (x.supportFinset.card = 3 ∨ x.supportFinset.card = 9)))
 
 @[expose] def PairGood (x y : Perm (Fin 10)) : Prop :=
   ∃ a b : Fin 3, GoodElt (x ^ (a : ℕ) * y ^ (b : ℕ))
@@ -53,19 +53,19 @@ instance (x y : Perm (Fin 10)) : Decidable (PairGood x y) :=
   inferInstanceAs (Decidable (∃ a b : Fin 3, GoodElt (x ^ (a : ℕ) * y ^ (b : ℕ))))
 
 theorem hyperplane_check : ∀ p q : Fin 3 × Fin 3 × Fin 3,
-    (eTwentySevenF p.1 p.2.1 p.2.2).support.card = 6 → eTwentySevenF q.1 q.2.1 q.2.2 ≠ 1 →
+    (eTwentySevenF p.1 p.2.1 p.2.2).supportFinset.card = 6 → eTwentySevenF q.1 q.2.1 q.2.2 ≠ 1 →
     eTwentySevenF q.1 q.2.1 q.2.2 ≠ eTwentySevenF p.1 p.2.1 p.2.2 →
     eTwentySevenF q.1 q.2.1 q.2.2 ≠ eTwentySevenF p.1 p.2.1 p.2.2 ^ 2 →
     PairGood (eTwentySevenF p.1 p.2.1 p.2.2) (eTwentySevenF q.1 q.2.1 q.2.2) := by
   decide +kernel
 
 theorem support_card_cases : ∀ i j k : Fin 3, eTwentySevenF i j k ≠ 1 →
-    (eTwentySevenF i j k).support.card = 3 ∨ (eTwentySevenF i j k).support.card = 6 ∨
-      (eTwentySevenF i j k).support.card = 9 := by
+    (eTwentySevenF i j k).supportFinset.card = 3 ∨ (eTwentySevenF i j k).supportFinset.card = 6 ∨
+      (eTwentySevenF i j k).supportFinset.card = 9 := by
   decide +kernel
 
 theorem exists_support_card_of_card_nine {B : Subgroup (Perm (Fin 10))} (hB : B ≤ eTwentySeven)
-    (h9 : Nat.card B = 9) : ∃ b ∈ B, b ≠ 1 ∧ (b.support.card = 3 ∨ b.support.card = 9) := by
+    (h9 : Nat.card B = 9) : ∃ b ∈ B, b ≠ 1 ∧ (b.supportFinset.card = 3 ∨ b.supportFinset.card = 9) := by
   obtain ⟨x, hxB, hx1⟩ : ∃ x ∈ B, x ≠ 1 := by
     rcases B.bot_or_exists_ne_one with h | h
     · rw [h] at h9

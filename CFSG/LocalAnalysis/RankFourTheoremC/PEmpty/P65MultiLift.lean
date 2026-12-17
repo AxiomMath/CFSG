@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62Lift
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Extremal
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -132,7 +133,7 @@ theorem normalizer_map_le_map_normalizer (hp : p.Prime) (hf : f.Prime) (hfp : f 
   obtain ⟨c, hcK, hc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows (r := p) (q := f)
     hp hf (A := ⊥) (M := (T.map (QuotientGroup.mk' D)).comap (QuotientGroup.mk' D))
     (S := T) (S' := T.map (MulAut.conj w).toMonoidHom)
-    hbotp hK3 bot_le hsyl (K62.fusionIsSylowIn_map_conj hsyl hwK) bot_le bot_le
+    hbotp hK3 bot_le hsyl (p65_fusionIsSylowIn_conj hsyl hwK) bot_le bot_le
   have hcK' := (Subgroup.mem_inf.mp hcK).1
   have hn : c⁻¹ * w ∈ normalizer (T : Set X) := by
     rw [mem_normalizer_iff]
@@ -143,12 +144,12 @@ theorem normalizer_map_le_map_normalizer (hp : p.Prime) (hf : f.Prime) (hfp : f 
     constructor
     · intro hx
       have h1 : w * x * w⁻¹ ∈ T.map (MulAut.conj w).toMonoidHom :=
-        K62.mem_map_conj_iff.mpr (by rw [e1]; exact hx)
-      rw [hc, K62.mem_map_conj_iff] at h1
+        mem_conj_map.mpr (by rw [e1]; exact hx)
+      rw [hc, mem_conj_map] at h1
       exact h1
     · intro hx
-      have h1 : w * x * w⁻¹ ∈ T.map (MulAut.conj c).toMonoidHom := K62.mem_map_conj_iff.mpr hx
-      rw [← hc, K62.mem_map_conj_iff, e1] at h1
+      have h1 : w * x * w⁻¹ ∈ T.map (MulAut.conj c).toMonoidHom := mem_conj_map.mpr hx
+      rw [← hc, mem_conj_map, e1] at h1
       exact h1
   obtain ⟨t, ht, htc⟩ : ∃ t ∈ T, QuotientGroup.mk' D t = QuotientGroup.mk' D c := hcK'
   refine ⟨t * (c⁻¹ * w), ?_, ?_⟩

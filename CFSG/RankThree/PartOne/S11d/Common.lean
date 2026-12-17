@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.S12.Equivariance
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.Timmesfeld.Final.Simple
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -82,10 +83,6 @@ theorem mem_sup_zpowers_iff {B : Subgroup G} {c : G} (h : ∀ β ∈ B, Commute 
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hβ)
       (Subgroup.mem_sup_right (zpow_mem (mem_zpowers c) j))
 
-theorem conj_mem_of_mem_normalizer {H : Subgroup G} {x a : G} (hx : x ∈ normalizer (H : Set G))
-    (ha : a ∈ H) : x * a * x⁻¹ ∈ H :=
-  (mem_normalizer_iff.mp hx a).mp ha
-
 theorem centralizer_zpow_eq {p : ℕ} (hp : p.Prime) {b : G} (hb : b ^ p = 1) {lam : ℤ}
     (hlam : ¬ (p : ℤ) ∣ lam) :
     Subgroup.centralizer ({b ^ lam} : Set G) = Subgroup.centralizer ({b} : Set G) := by
@@ -111,19 +108,13 @@ theorem centralizer_zpow_eq {p : ℕ} (hp : p.Prime) {b : G} (hb : b ^ p = 1) {l
     have hc : Commute g b := hg
     exact (hc.zpow_right lam).eq
 
-theorem thetaComponentsAt_congr {p : ℕ} {a a' : G}
-    (h : Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({a'} : Set G)) :
-    thetaComponentsAt p a = thetaComponentsAt p a' := by
-  ext L
-  rw [mem_thetaComponentsAt_iff, mem_thetaComponentsAt_iff, h]
-
 theorem conjBy_mem_thetaComponentsAt_of_zpow [Finite G] {p : ℕ} (hp : p.Prime) {b x : G}
     {lam : ℤ} {K : Subgroup G} (hK : K ∈ thetaComponentsAt p b) (hb : b ^ p = 1)
     (hlam : ¬ (p : ℤ) ∣ lam) (hx : x * b * x⁻¹ = b ^ lam) :
     conjBy x K ∈ thetaComponentsAt p b := by
   have h := conjBy_mem_thetaComponentsAt hp x b hK
   rw [hx] at h
-  rwa [thetaComponentsAt_congr (p := p) (centralizer_zpow_eq hp hb hlam)] at h
+  rwa [PartTwo.Sec14.Ronan148D.thetaComponentsAt_congr (p := p) (centralizer_zpow_eq hp hb hlam)] at h
 
 theorem commutator_mem_theta_of_ne [Finite G] {p : ℕ} (hp : p.Prime) {b : G} {K K' : Subgroup G}
     (hK : K ∈ thetaComponentsAt p b) (hK' : K' ∈ thetaComponentsAt p b) (hne : K ≠ K') :
@@ -159,52 +150,10 @@ theorem commutator_mem_theta_of_ne [Finite G] {p : ℕ} (hp : p.Prime) {b : G} {
     exact h3
   exact ⟨_, h4, rfl⟩
 
-theorem isQuasisimple_of_perfect_of_simple {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hno
-  push Not at hno
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [commutatorElement_def, ← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm]
-    exact hno _ _
-  rw [hperf.commutator_eq_top, top_le_iff] at hle
-  have := hs
-  obtain ⟨y, hy⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  obtain ⟨y0, rfl⟩ := QuotientGroup.mk_surjective y
-  apply hy
-  rw [QuotientGroup.eq_one_iff, hle]
-  exact Subgroup.mem_top y0
-
 theorem isQuasisimple_of_evenLie {K : Subgroup G} (hperf : Group.IsPerfect K)
     (hE : CFSG.Blueprint.EvenLieType (↥K ⧸ Subgroup.center ↥K)) : CFSG.IsQuasisimple ↥K := by
   obtain ⟨t, n, f, -, hL⟩ := hE
-  exact isQuasisimple_of_perfect_of_simple hperf (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL)
-
-theorem mem_center_of_commutators_mem_center {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {v : Q} (hv : ∀ k : Q, v * k * v⁻¹ * k⁻¹ ∈ Subgroup.center Q) : v ∈ Subgroup.center Q := by
-  set Z := Subgroup.center Q with hZ
-  obtain ⟨hperf, hsimple, a, b, hab⟩ := hQ
-  have := hsimple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Q ⧸ Z)) with h | h
-  · have hmem : (QuotientGroup.mk v : Q ⧸ Z) ∈ Subgroup.center (Q ⧸ Z) := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective g
-      have h1 : ((v * k * v⁻¹ * k⁻¹ : Q) : Q ⧸ Z) = 1 := (QuotientGroup.eq_one_iff _).mpr (hv k)
-      simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
-      rw [← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1.symm
-    rw [h, Subgroup.mem_bot] at hmem
-    exact (QuotientGroup.eq_one_iff v).mp hmem
-  · exfalso
-    have ha : a ∈ Subgroup.center (Q ⧸ Z) := by
-      rw [h]
-      exact Subgroup.mem_top _
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
+  exact ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot hperf (Evidence.isSimpleGroup_of_lieModel hL)
 
 theorem eq_one_of_mem_center_of_pow {p : ℕ} (hp : p.Prime) {Q : Type*} [Group Q] [Finite Q]
     (hZ : ¬ p ∣ Nat.card (Subgroup.center Q)) {v : Q} (hv : v ∈ Subgroup.center Q)

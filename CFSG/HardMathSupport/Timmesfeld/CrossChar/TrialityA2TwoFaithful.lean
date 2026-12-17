@@ -20,7 +20,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -29,7 +28,9 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,7 +55,7 @@ theorem eq_one_of_mem_range_conj_of_center {Y : Type*} [Group Y]
   have hinj := mulAut_conj_injective_of_center_eq_bot hcen
   have hφz : φ z = z := by
     apply hinj
-    rw [← mul_conj_mul_inv φ z]
+    rw [← Fischer.mul_conj_mul_inv φ z]
     calc φ * MulAut.conj z * φ⁻¹ = MulAut.conj z * φ * φ⁻¹ := by rw [← hcomm]
       _ = MulAut.conj z := by group
   have hz1 : z = 1 := hcenφ z (mem_fixSub.2 hφz) fun x hx => by
@@ -103,10 +104,10 @@ theorem d4_card_fixSub_fieldActor_all {p f r : ℕ} (hp : p.Prime) (hf : 1 ≤ f
   have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
   have := hcyc
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hr.pos hδord hηpow))
+    (mem_zpowers_of_pow_eq_one hr.pos hδord hηpow))
   replace hk : δ ^ k = η := hk
   obtain ⟨s, -, hs⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hr.pos hη hδpow))
+    (mem_zpowers_of_pow_eq_one hr.pos hη hδpow))
   replace hs : η ^ s = δ := hs
   set α₀ : MulAut C := fieldActor σ δ with hα₀
   set φ' : MulAut C := fieldActor σ η with hφ'

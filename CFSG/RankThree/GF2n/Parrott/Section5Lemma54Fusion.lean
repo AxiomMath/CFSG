@@ -18,30 +18,19 @@ public section
 namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG CFSG.Open CFSG.ABGLocalTools Subgroup
-open CFSG.GH74.GLS.C3.Layer1.Back (mem_conjugate_iff' conjugate_mul' conjugate_inf'
-  conjugate_centralizer_singleton isSylowOf_conjugate exists_mem_conjugate_le_of_isSylowOf
-  card_conjugate' isPGroup_conjugate' isElementaryAbelian_of_forall
-  forall_of_isElementaryAbelian isElementaryAbelian_conjugate)
+open CFSG.GH74.GLS.C3.Layer1.Back (conjugate_mul' conjugate_centralizer_singleton
+  isSylowOf_conjugate exists_mem_conjugate_le_of_isSylowOf isPGroup_conjugate'
+  forall_of_isElementaryAbelian)
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-private theorem conj_z_eq_self_of_mem_H {c : G} (hc : c ∈ H z) : c * z * c⁻¹ = z :=
-  Commute.mul_inv_cancel
-    (Subgroup.mem_centralizer_singleton_iff.mp (show c ∈ Subgroup.centralizer ({z} : Set G) from hc))
 
 omit [Finite G] in
 private theorem eq_z_of_conj_eq_z_of_mem_H {c a : G} (hc : c ∈ H z) (h : c * a * c⁻¹ = z) :
     a = z := by
   calc a = c⁻¹ * (c * a * c⁻¹) * c := by group
     _ = c⁻¹ * z * c := by rw [h]
-    _ = c⁻¹ * (c * z * c⁻¹) * c := by rw [conj_z_eq_self_of_mem_H hc]
+    _ = c⁻¹ * (c * z * c⁻¹) * c := by rw [conj_z_eq_of_mem_H hc]
     _ = z := by group
-
-omit [Finite G] in
-private theorem z_mul_self (h : Tim79a.ParrottHyp z) : z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rwa [h.1, pow_two] at this
 
 omit [Finite G] in
 private theorem z_inv (h : Tim79a.ParrottHyp z) : z⁻¹ = z :=
@@ -119,7 +108,7 @@ private theorem sym_pair_B_le {y y' g : G} (hgy : g * z * g⁻¹ = y)
       _ = g⁻¹ * z * g := by rw [hy'rel]
   intro b hb
   have hbC : g⁻¹ * b * g ∈ J z ⊓ centralizer ({y'} : Set G) := by
-    have h := mem_conjugate_iff'.mp hb
+    have h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
     simpa only [inv_inv] using h
   have hb_eq : b = g * (g⁻¹ * b * g) * g⁻¹ := by group
   have hdH : g⁻¹ * b * g ∈ H z := J_le_H hbC.1
@@ -205,7 +194,7 @@ private theorem sym_pair_B_normal {y y' g : G} (hgy : g * z * g⁻¹ = y)
   have hcy : c * y * c⁻¹ = y :=
     Commute.mul_inv_cancel (Subgroup.mem_centralizer_singleton_iff.mp hcCy)
   have hbC : g⁻¹ * b * g ∈ J z ⊓ centralizer ({y'} : Set G) := by
-    have h := mem_conjugate_iff'.mp hb
+    have h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
     simpa only [inv_inv] using h
   have hdH := conj_mem_H_of_mem_H_of_mem_centralizer hcy hgy
   have hdCy' := conj_mem_centralizer_y' hcH hy'rel
@@ -224,7 +213,7 @@ private theorem sym_pair_B_normal {y y' g : G} (hgy : g * z * g⁻¹ = y)
       (show ((g⁻¹ * c * g) * (g⁻¹ * b * g) * (g⁻¹ * c * g)⁻¹) * y' =
         y' * ((g⁻¹ * c * g) * (g⁻¹ * b * g) * (g⁻¹ * c * g)⁻¹) from
         ((hdy.mul_left hey).mul_left hdy.inv_left).eq)
-  refine mem_conjugate_iff'.mpr ?_
+  refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
   have heq : (g⁻¹) * (c * b * c⁻¹) * (g⁻¹)⁻¹ =
       (g⁻¹ * c * g) * (g⁻¹ * b * g) * (g⁻¹ * c * g)⁻¹ := by
     rw [inv_inv]; group
@@ -248,14 +237,14 @@ private theorem sym_pair_B_mem (h : Tim79a.ParrottHyp z) {T₂ : Subgroup G}
     have hy'z : y' * z = z * y' := Subgroup.mem_centralizer_singleton_iff.mp hy'H
     exact Subgroup.mem_centralizer_singleton_iff.mpr hy'z.symm
   have hyB : y ∈ conjugate (J z ⊓ centralizer ({y'} : Set G)) g⁻¹ := by
-    refine mem_conjugate_iff'.mpr ?_
+    refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
     have h : (g⁻¹) * y * (g⁻¹)⁻¹ = z := by rw [inv_inv, ← hgy]; group
     rw [h]
     exact hzC
   have hzB : z ∉ conjugate (J z ⊓ centralizer ({y'} : Set G)) g⁻¹ := by
     intro hzB
     have hy'C : y' ∈ J z ⊓ centralizer ({y'} : Set G) := by
-      have h := mem_conjugate_iff'.mp hzB
+      have h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hzB
       simpa only [inv_inv, ← hy'eq] using h
     exact hy'ne (eq_z_of_mem_J_of_isConj hJT hSup hy'C.1 hy'ord hy'conj)
   exact ⟨hyB, hzB⟩
@@ -280,11 +269,11 @@ private theorem sym_pair_final_contradiction (h : Tim79a.ParrottHyp z) {T₂ : S
   have hB2 : IsPGroup 2 B := isPGroup_conjugate' (isPGroup_J h).to_inf_left g⁻¹
   obtain ⟨hyB, hzB⟩ := sym_pair_B_mem h hJT hSup hgy hgy' hy'H hy'ne hy'ord hy'conj
   have hBbig : Nat.card ↥(J z ⊓ centralizer ({y} : Set G)) ≤ Nat.card B := by
-    rw [card_conjugate']
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact hle
   obtain ⟨c, hcH, hcB, hcne⟩ := hbadB B hB_le hBnorm hB2 hyB hzB hBbig
   have hjC : g⁻¹ * (c * y * c⁻¹) * g ∈ J z ⊓ centralizer ({y'} : Set G) := by
-    have h := mem_conjugate_iff'.mp hcB
+    have h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hcB
     simpa only [inv_inv] using h
   have hjconj : IsConj z (g⁻¹ * (c * y * c⁻¹) * g) := by
     have h1 : IsConj (c * y * c⁻¹) (g⁻¹ * (c * y * c⁻¹) * g) := by
@@ -326,13 +315,6 @@ theorem exists_mem_T2_isConj_z (h : Tim79a.ParrottHyp z)
     have hg'y : g⁻¹ * y * g⁻¹⁻¹ = z := by rw [← hgy]; group
     exact sym_pair_final_contradiction h hJT hSup hg'y' hy'conj hg'y hyH hyne hyord hyconj hle
       (hbad y' hy'H hy'ord hy'ne hnotT₂')
-
-omit [Finite G] in
-private theorem z_ne_one (h : Tim79a.ParrottHyp z) : z ≠ 1 := by
-  rintro rfl
-  have h2 : orderOf (1 : G) = 2 := h.1
-  rw [orderOf_one] at h2
-  norm_num at h2
 
 omit [Finite G] in
 private theorem not_isConj_z_of_conj_mem_W {σ : G} {W : Subgroup G} {a : G}
@@ -477,7 +459,7 @@ private theorem normalizer_inf_le_H_of_Ktype (h : Tim79a.ParrottHyp z) {σ x : G
   have hnaz := conj_central_mem_pair hnZ hazK haz1 haz_nc hcover'
   have hdist : n * a * n⁻¹ ≠ n * (a * z) * n⁻¹ := by
     intro heq
-    apply z_ne_one h
+    apply z_ne_one_of_parrottHyp h
     have haz_eq : a = a * z := by
       calc a = n⁻¹ * (n * a * n⁻¹) * n := by group
         _ = n⁻¹ * (n * (a * z) * n⁻¹) * n := by rw [heq]
@@ -586,7 +568,7 @@ private theorem sylow_card_contradiction (h : Tim79a.ParrottHyp z) {σ x : G}
     isSylowOf_of_normalizer_inf_le hT hNle
   have hconjY : conjugate (centralizer ({σ} : Set G) ⊓ centralizer ({x} : Set G)) c⁻¹ =
       H z ⊓ centralizer ({σ} : Set G) := by
-    rw [conjugate_inf', conjugate_centralizer_singleton, conjugate_centralizer_singleton]
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_centralizer_singleton, conjugate_centralizer_singleton]
     rw [show (c⁻¹)⁻¹ * σ * c⁻¹ = σ from by rw [inv_inv, hcσ],
       show (c⁻¹)⁻¹ * x * c⁻¹ = z from by rw [inv_inv, hcx]]
     rw [H_eq_centralizer, inf_comm]
@@ -600,7 +582,7 @@ private theorem sylow_card_contradiction (h : Tim79a.ParrottHyp z) {σ x : G}
   have hcardConj : Nat.card (conjugate K c⁻¹) = 2 ^ 8 := by
     rw [hKconj.card_eq, hfac]
   have hcardK : Nat.card K = 2 ^ 8 := by
-    rw [← card_conjugate' K c⁻¹]
+    rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card K c⁻¹]
     exact hcardConj
   omega
 
@@ -652,7 +634,7 @@ private theorem conj_W_le_Y {σ : G} {T₂ W : Subgroup G} {c w : G}
       _ = w := by group
   intro x hx
   have hxW : c⁻¹ * x * c ∈ W := by
-    simpa using (mem_conjugate_iff'.mp hx : (c⁻¹) * x * (c⁻¹)⁻¹ ∈ W)
+    simpa using (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx : (c⁻¹) * x * (c⁻¹)⁻¹ ∈ W)
   obtain ⟨b, hbW, hxeq⟩ : ∃ b ∈ W, x = MulAut.conj c b := by
     refine ⟨c⁻¹ * x * c, hxW, ?_⟩
     rw [MulAut.conj_apply]
@@ -702,13 +684,13 @@ private theorem exists_conj_W_eq_W {σ : G} {T₂ W : Subgroup G} {c : G}
   set W'' : Subgroup G := conjugate (conjugate W c⁻¹) d with hW''def
   have hW''T : W'' ≤ T₂ := hdW'
   have hW''form : W'' = conjugate W (c⁻¹ * d) := (conjugate_mul' W c⁻¹ d).symm
-  have hWea : CFSG.IsElementaryAbelian 2 ↥W := isElementaryAbelian_of_forall hWab hW2
+  have hWea : CFSG.IsElementaryAbelian 2 ↥W := GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hWab hW2
   have hW''ea : CFSG.IsElementaryAbelian 2 ↥W'' := by
     rw [hW''form]
-    exact isElementaryAbelian_conjugate hWea (c⁻¹ * d)
+    exact GH74.Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hWea (c⁻¹ * d)
   obtain ⟨hW''ab, hW''2⟩ := forall_of_isElementaryAbelian hW''ea
   have hW''c : Nat.card W'' = 32 := by
-    rw [hW''form, card_conjugate', hWc]
+    rw [hW''form, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hWc]
   exact hWu W'' hW''T hW''ab hW''2 hW''c
 
 omit [Finite G] in
@@ -729,7 +711,7 @@ private theorem exists_normalizer_conj_of_W {σ : G} {W : Subgroup G} {c d w : G
     intro x
     have h1 : x ∈ W ↔ x ∈ conjugate W (c⁻¹ * d) := by
       conv_lhs => rw [hWeq]
-    exact h1.trans (mem_conjugate_iff' (H := W) (g := c⁻¹ * d) (x := x))
+    exact h1.trans (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := W) (g := c⁻¹ * d) (x := x))
   have hmCσ : c⁻¹ * d ∈ centralizer ({σ} : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hcCσ) hdY.2
   have hdz : d * z * d⁻¹ = z :=
@@ -800,6 +782,6 @@ theorem exists_mem_normalizer_not_mem_H (h : Tim79a.ParrottHyp z)
     exists_normalizer_conj_of_mem_W h hP4 hT₂ hWT hWab hW2 hWc hWu hwW hzw
   refine ⟨n, hn, ?_⟩
   intro hnH
-  exact hwne (by rw [← hnz, conj_z_eq_self_of_mem_H hnH])
+  exact hwne (by rw [← hnz, conj_z_eq_of_mem_H hnH])
 
 end CFSG.RankThree.GF2n.Parrott

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DN
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5EFF
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,31 +35,6 @@ theorem eq_top_of_upper_ch615 {F : Type} [Field F] {S : Subgroup (SL(2, F))}
   rw [e]
   exact S.mul_mem (S.mul_mem (hS _ (by simp [coe_unipSL])) hyS) (hS _ hB)
 
-theorem upper_conj_unipSL_ch615 {F : Type} [Field F] {A : SL(2, F)}
-    (hA : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (b : F) :
-    A * unipSL b * A⁻¹ = unipSL ((A : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b) := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    have := A.2
-    rw [Matrix.det_fin_two, hA, mul_zero, sub_zero] at this
-    exact this
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_unipSL, Matrix.mul_apply, Fin.sum_univ_two, Matrix.SpecialLinearGroup.coe_inv,
-      Matrix.adjugate_fin_two, hA]
-  all_goals first
-    | linear_combination hdet
-    | ring
-
-theorem eq_unipSL_of_upper_ch615 {F : Type} [Field F] {A : SL(2, F)}
-    (hA : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (h1 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 = 1) :
-    A = unipSL ((A : Matrix (Fin 2) (Fin 2) F) 0 1) := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    have := A.2
-    rw [Matrix.det_fin_two, hA, mul_zero, sub_zero, h1, one_mul] at this
-    exact this
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_unipSL, hA, h1, hdet]
-
 variable {G : Type} [Group G]
 
 namespace QCoord
@@ -70,12 +47,12 @@ theorem mem_borelL_of_upper_ch615 [Finite G] {T : Subgroup G} (hc : QCoord L N (
     (hup : (ψ (autHom hc.le_normalizer ⟨g, hg⟩) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     g ∈ borelL T L := by
   have hLN := hc.le_normalizer
-  refine Subgroup.mem_inf.mpr ⟨hg, mem_normalizer_of_conj_mem_ch6 fun s hs => ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨hg, mem_normalizer_of_forall_conj_mem fun s hs => ?_⟩
   have hsL : s ∈ L := (Subgroup.mem_inf.mp hs).2
   have hgs : g * s * g⁻¹ ∈ L := L.mul_mem (L.mul_mem hg hsL) (L.inv_mem hg)
   refine Subgroup.mem_inf.mpr ⟨?_, hgs⟩
   have hsS : ((autHom hLN ⟨s, hsL⟩ : ↥(autOn L N)) : MulAut ↥N) ∈ autOn (T ⊓ L) N :=
-    mem_autOn_iff.mpr ⟨⟨s, hLN hsL⟩, hs, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLN hsL⟩, hs, rfl⟩
   obtain ⟨b, hb⟩ := (hc.sylow _).mp hsS
   have hgsb : ψ (autHom hLN ⟨g * s * g⁻¹, hgs⟩) =
       unipSL ((ψ (autHom hLN ⟨g, hg⟩) : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b) := by
@@ -115,11 +92,11 @@ theorem exists_mem_borelL_eq_ch615 [Finite G] {T : Subgroup G} (hc : QCoord L N 
       Fin.sum_univ_two, hBup, hA]
     rw [← hgc]
     linear_combination hBdet
-  have hu := eq_unipSL_of_upper_ch615 hBA1 hBA0
+  have hu := eq_unipSL_of_upper hBA1 hBA0
   set b := ((B⁻¹ * A : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 1 with hbdef
   have hsS : ((ψ.symm (unipSL b) : ↥(autOn L N)) : MulAut ↥N) ∈ autOn (T ⊓ L) N :=
     (hc.sylow _).mpr ⟨b, by simp⟩
-  obtain ⟨p, hp, hpc⟩ := mem_autOn_iff.mp hsS
+  obtain ⟨p, hp, hpc⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hsS
   have hpL : (p : G) ∈ L := (Subgroup.mem_inf.mp hp).2
   have hps : autHom hLN ⟨p, hpL⟩ = ψ.symm (unipSL b) := Subtype.ext hpc
   refine ⟨g * p, (borelL T L).mul_mem hg (Hyp5_0_1.inf_le_borel T L hp), ?_⟩
@@ -206,14 +183,14 @@ theorem res615E_of (h432 : Stmt4_3_2) (hFF : Res615EFF) : Res615E := by
   have hloc : IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)) :=
     ⟨_, hPne, hP2, rfl⟩
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    sup_le (fun l hl => Cx615C.mem_normalizer_zpowers_ch615
+    sup_le (fun l hl => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_iff.mp hzL l hl))
-      (fun t ht => Cx615C.mem_normalizer_zpowers_ch615
+      (fun t ht => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
         (Subgroup.mem_centralizer_iff.mp hzZ.2.1 t ht))
   have hNM := le_of_isUniqueM_of_le_twoLocal (h.isUniqueM h432) hLT hloc
   intro x hx
   have hxz : x * z = z * x := (Subgroup.mem_centralizer_iff.mp hx.2 z rfl).symm
-  have hxM : x ∈ M := hNM (Cx615C.mem_normalizer_zpowers_ch615 hxz)
+  have hxM : x ∈ M := hNM (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hxz)
   have hxL : x ∈ Subgroup.normalizer (L : Set G) := h.normal hxM
   have hxX : x ∈ Subgroup.normalizer ((borelL T L ⊔ H : Subgroup G) : Set G) :=
     Subgroup.le_normalizer hx.1

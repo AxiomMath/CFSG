@@ -6,6 +6,7 @@ import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod3B
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod4G
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,7 +29,7 @@ theorem card_fixV_zpowers_code {C : Coding ↥V} (a : MulAut ↥V) :
   have := C.card_of_codes (fixV (Subgroup.zpowers a) : Set ↥V)
     ((List.range 64).filter fun c => (C.cB a).app c == c) (nodup_fixed _)
     (fun c hc => (mem_fixed.1 hc).1) (fun v => by
-      rw [SetLike.mem_coe, mem_fixV_zpowers, C.apply_eq_self_iff, mem_fixed]
+      rw [SetLike.mem_coe, Vol2.Ch10.SecB.KL7.mem_fixV_zp, C.apply_eq_self_iff, mem_fixed]
       exact ⟨fun h => ⟨C.cd_lt v, h⟩, fun h => h.2⟩)
   exact this
 
@@ -48,7 +49,7 @@ omit [IsMulCommutative ↥V] in
 theorem card_sub_V (h : Hyp1271 G T L V) (hV : Nat.card ↥V = 2 ^ 6) (H : Subgroup ↥V) :
     ∃ k ≤ 6, Nat.card H = 2 ^ k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 ↥H := (isPGroup_V' h).to_subgroup H
+  have hp : IsPGroup 2 ↥H := (isPGroup_V h).to_subgroup H
   have e := card_eq_two_pow_of_isPGroup hp
   refine ⟨rk ↥H, ?_, e⟩
   have hd : Nat.card H ∣ Nat.card ↥V := Subgroup.card_subgroup_dvd_card H
@@ -64,7 +65,7 @@ theorem mParam_MVbar
   have hR2 := R2_mem_aSet h1222 h
   have hTM : autOn T V ≤ h.hyp.MVbar := A4.autOn_mono (T_le_MV h1222 h)
   have hev := E3.even_card_of_isPGroup (hR2.1.trans hTM)
-    (E3.isPGroup_of_isElemAbelian2 hR2.2.2.1) hR2.2.1
+    (IsElemAbelian2.isPGroup hR2.2.2.1) hR2.2.1
   simp only [E3.mParam, hev, ↓reduceIte]
   have hlow : ∀ b ∈ h.hyp.MVbar, orderOf b = 2 → 2 ≤ rkIdx (fixV (Subgroup.zpowers b)) := by
     intro b hb hb2
@@ -146,7 +147,7 @@ theorem exists_oVecL_of_hyperplane (h : Hyp1271 G T L V)
   have hc64 := oVecL_lt c hc
   have hw64 := wV_lt c hc64
   have hidx : (U.subgroupOf V).index = 2 := by
-    have e := E3.relIndex_eq_two_pow (isPGroup_V' h) U
+    have e := E3.relIndex_eq_two_pow (isPGroup_V h) U
     rw [hm] at e
     exact e
   by_cases h1 : (C.dc c : G) ∈ U
@@ -191,7 +192,7 @@ theorem exists_invol_fix
   have hfix : ∀ u : ↥V, (u : G) ∈ U → a u = u := by
     intro u hu
     apply Subtype.ext
-    rw [had, conjAct_val]
+    rw [had, SimsF5.tr_conjAct_apply]
     have := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hmU).2 _ hu
     rw [← this, mul_inv_cancel_right]
   have hfixc : ∀ u : ↥V, (u : G) ∈ U → (C.cB a).app (C.cd u) = C.cd u := fun u hu =>
@@ -199,7 +200,7 @@ theorem exists_invol_fix
   obtain ⟨k, hk1, hk2⟩ := exists_invol_pow (MVbar_code h hC haM).1 hm1
     (h8.trans (card_le_fixCount hUV hfixc))
   refine ⟨k, hk1, hk2, Subgroup.pow_mem _ haM k, fun u hu => ?_⟩
-  exact (C.apply_eq_self_iff _ u).1 (pow_apply_eq_self (hfix u hu) k)
+  exact (C.apply_eq_self_iff _ u).1 (pow_apply_of_apply_eq (hfix u hu) k)
 
 theorem centralizer_le_M_of_mQuot_le_two
     (h331 : Stmt3_3_1)
@@ -208,7 +209,7 @@ theorem centralizer_le_M_of_mQuot_le_two
     Subgroup.centralizer (U : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   obtain ⟨C, hC⟩ := exists_std h1222 hS.hyp
   have hct := cd_t_mem_oVecL h1222 hS.hyp hC hS.t_mem hS.orbit_t
-  have hV2 := isPGroup_V' hS.hyp
+  have hV2 := isPGroup_V hS.hyp
   have hyper : ∀ {U₁ : Subgroup G}, E3.mQuot V U₁ = 1 →
       Subgroup.centralizer (U₁ : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     intro U₁ hU₁

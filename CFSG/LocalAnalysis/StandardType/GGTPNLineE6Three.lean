@@ -39,44 +39,6 @@ private theorem line_T4_bound {X : Type} [Group X] [Finite X]
   · rw [ite_eq_right hZ] at hmrank ⊢
     omega
 
-private theorem line_three_dvd_cube {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
-    3 ∣ 2 ^ (3 * n) + 1 := by
-  have hx : 2 ^ n % 3 = 2 := by
-    have h0 := Nat.dvd_iff_mod_eq_zero.mp h
-    have hlt := Nat.mod_lt (2 ^ n) (by norm_num : 0 < 3)
-    rw [Nat.add_mod, Nat.mod_eq_of_lt (by norm_num : 1 < 3)] at h0
-    interval_cases hx : 2 ^ n % 3 <;> simp_all
-  rw [Nat.dvd_iff_mod_eq_zero]
-  have hpow : 2 ^ (3 * n) = (2 ^ n) ^ 3 := by rw [mul_comm 3 n, pow_mul]
-  rw [hpow]
-  simp only [Nat.add_mod, Nat.pow_mod, hx, Nat.mod_eq_of_lt (by norm_num : 2 < 3),
-    Nat.mod_eq_of_lt (by norm_num : 1 < 3)]
-
-private theorem line_row_twD4_E6_qp1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
-    GGTablePRow 3 (⟨.twD, 4, n⟩ : LargeEvenLabel) ⟨.E6, 0, n⟩ := by
-  unfold GGTablePRow
-  right; right; right; right; right; right; right; right; right; right; right; right; right; left
-  exact ⟨rfl, h, by norm_num, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
-
-private theorem line_row_twA5_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
-    GGTablePRow 3 (⟨.twA, 5, n⟩ : LargeEvenLabel) ⟨.twE6, 0, n⟩ := by
-  unfold GGTablePRow
-  right; right; right; right; right; right; left
-  exact ⟨rfl, h, by norm_num, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
-
-private theorem line_row_twD4_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
-    GGTablePRow 3 (⟨.twD, 4, n⟩ : LargeEvenLabel) ⟨.twE6, 0, n⟩ := by
-  unfold GGTablePRow
-  right; right; right; right; right; right; right; right; right; right; right; right; left
-  exact ⟨rfl, h, by norm_num, Or.inr ⟨rfl, rfl⟩⟩
-
-private theorem line_row_twA2_twE6 {n : ℕ} (h : 3 ∣ 2 ^ (3 * n) + 1) :
-    GGTablePRow 3 (⟨.twA, 2, 3 * n⟩ : LargeEvenLabel) ⟨.twE6, 0, n⟩ := by
-  unfold GGTablePRow
-  right; right; right; right; right; right; right; left
-  exact ⟨rfl, h, by norm_num,
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))))))⟩
-
 theorem ggLineE6Three_holds
     (hBS : GGK0ExcBS) : GGLineE6ThreeRK := by
   intro p hp hp2 X _ _ A Ab σ J n hd hk labJ labX hΛJ hΛX hr hhJ hhX
@@ -145,7 +107,7 @@ theorem ggLineE6Three_holds
       ·
         refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXE6]
-        exact line_row_twD4_E6_qp1 hres
+        exact ltqE6c_row_twD4_E6_qp1 hres
       ·
         rw [hJ] at hiso
         exact (ltqSl_T4 ggE6TwoCenterBot_holds ggE6TwoLocalRankThree_holds hd
@@ -158,11 +120,11 @@ theorem ggLineE6Three_holds
       ·
         refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXTw]
-        exact line_row_twA5_twE6 hres
+        exact ltqE6c_row_twA5_twE6 hres
       ·
         refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXTw]
-        exact line_row_twD4_twE6 hres
+        exact ltqE6c_row_twD4_twE6 hres
     ·
       have hlabXTw : labX = ⟨.twE6, 0, labX.n⟩ := by
         rw [ltqE6c_label_eq hΛX (Or.inr hTwt), hTwt]
@@ -173,7 +135,7 @@ theorem ggLineE6Three_holds
       ·
         rw [hJ] at hTo
         cases T <;> simp [ggResLineJLabel] at hTo
-        all_goals exact (three_not_dvd_both_pow_two hTo hres).elim
+        all_goals exact (l04fHL5_not_both hTo hres).elim
       ·
         rw [hJ] at hTo
         cases T <;> simp [ggResLineJLabel] at hTo
@@ -183,7 +145,7 @@ theorem ggLineE6Three_holds
       ·
         refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXTw]
-        exact line_row_twA2_twE6 (line_three_dvd_cube hres)
+        exact ltqE6c_row_twA2_twE6 (line_three_dvd_cube hres)
       ·
         rw [hJ] at hTo
         cases T <;> simp [ggResLineJLabel] at hTo

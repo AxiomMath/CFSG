@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -14,25 +16,6 @@ namespace L32
 section Vectors
 
 variable {F : Type*} [Field F]
-
-theorem eq_zero_or_eq_one_of_natCard_two [Finite F] (hF : Nat.card F = 2) (a : F) :
-    a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rcases eq_or_ne a 0 with h0 | h0
-  · exact Or.inl h0
-  · right
-    have h := FiniteField.pow_card_sub_one_eq_one a h0
-    rwa [← Nat.card_eq_fintype_card, hF, show 2 - 1 = 1 from rfl, pow_one] at h
-
-theorem two_eq_zero_of_natCard_two [Finite F] (hF : Nat.card F = 2) : (2 : F) = 0 := by
-  rcases eq_zero_or_eq_one_of_natCard_two hF 2 with h | h
-  · exact h
-  · exfalso
-    have h1 : (1 : F) = 0 := by
-      calc (1 : F) = (1 + 1) - 1 := by ring
-        _ = 0 := by rw [one_add_one_eq_two, h, sub_self]
-    exact one_ne_zero h1
 
 theorem one_add_vecMulVec_mulVec (e φ x : Fin 3 → F) :
     (1 + Matrix.vecMulVec e φ) *ᵥ x = x + (φ ⬝ᵥ x) • e := by

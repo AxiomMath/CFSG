@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannTo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannUnit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderNatClass
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -206,7 +207,7 @@ theorem natural_baumann (ctx : FamilyCtx H T n F r Lc) (hnat : NaturalFamily H F
     (hT : IsPGroup 2 ↥T) (hU : ∀ i, IsSylowTwoOf (T ⊓ Lc i) (Lc i)) {t : V ≃ₗ[ZMod 2] V}
     (ht : t ∈ T) (hfix : ∀ v ∈ fixGL (⨆ i, T ⊓ Lc i), t v = v) : t ∈ ⨆ i, T ⊓ Lc i := by
   classical
-  have : CharP F 2 := charP_two_of_card_pow ctx.hF
+  have : CharP F 2 := charP_two_of_card_pow_nl2 ctx.hF
   refine eq_iSup_of_actions ctx (T_le_H ctx ht) (fun i => T ⊓ Lc i)
     (fun i => inf_le_right.trans (Lc_le_blockB ctx i)) fun i => ?_
   obtain ⟨θ, β, x, hcompat, hline⟩ := natural_coords hnat (hU i)

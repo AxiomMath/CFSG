@@ -3,6 +3,10 @@ module
 public import Certificates.Data.CFSGNative.MonsterVis.Frame
 public import CFSG.Certificates.Kernel.MonsterB.BfsCore
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Init.Data.Range.Basic
 
 public section
 
@@ -165,13 +169,10 @@ theorem zeros_fold : ∀ (l : List ℕ) (b : ByteArray), (∀ i, b.get! i = 0) �
     rw [e1, ByteArray.size_push, List.length_cons]
     omega
 
-theorem range_size (n : ℕ) : [:n].size = n := by
-  simp [Std.Legacy.Range.size]
-
 theorem zeros_eq (n : ℕ) :
     zeros n = (List.range' 0 n).foldl (fun b _ => b.push 0) (ByteArray.emptyWithCapacity n) := by
   unfold zeros
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', range_size, bind_pure]
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size, bind_pure]
   exact forIn_yield_eq _ _ _ _ fun _ _ => rfl
 
 theorem zeros_spec (n : ℕ) : (zeros n).size = n ∧ ∀ i, rd8 (zeros n) i = 0 := by
@@ -218,7 +219,7 @@ theorem kSearch_eq (tabs : Array (Array ℕ)) (seed : ℕ) :
   unfold kSearch
   dsimp only
   generalize (1 <<< 24 : ℕ) = n
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
   rw [forIn_break_eq _ _ _ (fun s : OState => s.2.2.2.2 < s.2.2.2.1.size)
     (kStep (fun g v => fastAct tabs[g]! v) tabs.size)]
   · rfl
@@ -368,7 +369,7 @@ theorem kInner_ext (v lv : ℕ) (s : IState) (g : ℕ) :
       ∀ i < s.2.2.2.size, (kInner F v lv s g).2.2.2[i]! = s.2.2.2[i]! := by
   unfold kInner
   split
-  · exact ⟨by simp, fun i hi => push_get_lt _ _ hi⟩
+  · exact ⟨by simp, fun i hi => get!_push_lt _ _ hi⟩
   · exact ⟨le_rfl, fun _ _ => rfl⟩
 
 theorem kInner_core (hF : ∀ g < m, ∀ v < N, F g v < N) (hm : m ≤ 256) (hN : N ≤ 2 ^ 32)
@@ -417,8 +418,8 @@ theorem kInner_core (hF : ∀ g < m, ∀ v < N, F g v < N) (hm : m ≤ 256) (hN 
       rd32_wr32_self (by rw [C.szP]; omega) (by omega)
     have Pu : ∀ u, u ≠ F k v → rd32 (wr32 par (F k v) v) u = rd32 par u := fun u e =>
       rd32_wr32_ne _ _ (Ne.symm e)
-    have Q : ∀ i < q.size, (q.push (F k v))[i]! = q[i]! := fun i hi => push_get_lt _ _ hi
-    have Qs : (q.push (F k v))[q.size]! = F k v := push_get_size _ _
+    have Q : ∀ i < q.size, (q.push (F k v))[i]! = q[i]! := fun i hi => get!_push_lt _ _ hi
+    have Qs : (q.push (F k v))[q.size]! = F k v := get!_push_eq _ _
     have Sz : (q.push (F k v)).size = q.size + 1 := Array.size_push _
     change Core F m seed N (wr8 lev (F k v) (lv + 1)) (wr8 lab (F k v) k) (wr32 par (F k v) v)
       (q.push (F k v)) (PIn c (k + 1)) (c + 1)
@@ -785,16 +786,16 @@ theorem push_fold {α : Type} [Inhabited α] (f : ℕ → α) : ∀ (k : ℕ) (t
       List.foldl_nil, List.range_eq_range']
     obtain ⟨h1, h2, h3⟩ := ih t
     refine ⟨by rw [Array.size_push, h1]; omega, fun i hi => ?_, fun x hx => ?_⟩
-    · rw [push_get_lt _ _ (by omega), h2 i hi]
+    · rw [get!_push_lt _ _ (by omega), h2 i hi]
     · rcases Nat.lt_succ_iff_lt_or_eq.1 hx with hx | rfl
-      · rw [push_get_lt _ _ (by omega), h3 x hx]
-      · rw [← h1, push_get_size]
+      · rw [get!_push_lt _ _ (by omega), h3 x hx]
+      · rw [← h1, get!_push_eq]
 
 theorem fastTables_eq (rows : Array ℕ) :
     fastTables rows = (List.range' 0 3).foldl (fun t b => (List.range' 0 256).foldl
       (fun t x => t.push (actRows rows (x <<< (8 * b)))) t) (Array.mkEmpty 768) := by
   unfold fastTables
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', range_size, bind_pure]
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size, bind_pure]
   refine forIn_yield_eq _ _ _ _ fun b t => ?_
   rw [forIn_yield_eq _ _ _ (fun t x => t.push (actRows rows (x <<< (8 * b))))]
   · rfl

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34CertInputs
-public import Certificates.Certificate2022Base
 
 public section
 

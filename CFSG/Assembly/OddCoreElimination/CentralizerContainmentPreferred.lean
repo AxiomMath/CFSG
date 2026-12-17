@@ -4,6 +4,11 @@ public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.Assembly.OddCoreEliminationStatements
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourGeometry
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,13 +30,6 @@ theorem mem_twoCorePreimage {G : Type*} [Group G] {t : G}
       pCore 2 (Subgroup.centralizer ({t} : Set G) ⧸
         oddCore (Subgroup.centralizer ({t} : Set G))) :=
   Iff.rfl
-
-theorem elemAbelian_commute {G : Type*} [Group G] {U : Subgroup G} (hU : IsElemAbelian 2 U)
-    {a b : G} (ha : a ∈ U) (hb : b ∈ U) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hU ha hb
-
-theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (oddCore X)) := by
-  rw [oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -69,13 +67,6 @@ private theorem card_le_two_mul_card_centralizer {S U : Subgroup G} (hS : IsPGro
         Nat.mul_le_mul_left _ hindex
     _ = 2 * Nat.card (S ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) := mul_comm _ _
 
-private theorem exists_conj_sylow {p : ℕ} [Fact p.Prime] (S S₁ : Sylow p G) :
-    ∃ g : G, ∀ y : G, y ∈ (S₁ : Subgroup G) ↔ g⁻¹ * y * g ∈ (S : Subgroup G) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S S₁
-  refine ⟨g, fun y => ?_⟩
-  rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 private theorem commutator_eq_one_or_eq {S : Sylow 2 G} {U : Subgroup G} (hUS : U ≤ S)
     (hSU : (S : Subgroup G) ≤ Subgroup.normalizer (U : Set G))
     (hU : IsElemAbelian 2 U) (hUcard : Nat.card U = 4)
@@ -88,7 +79,7 @@ private theorem commutator_eq_one_or_eq {S : Sylow 2 G} {U : Subgroup G} (hUS : 
     x * a * x⁻¹ * a⁻¹ = 1 ∨ x * a * x⁻¹ * a⁻¹ = u := by
   set T := (S : Subgroup G) ⊓ Subgroup.centralizer (U : Set G)
   have hUT : U ≤ T := fun b hb =>
-    ⟨hUS hb, Subgroup.mem_centralizer_iff.mpr fun c hc => elemAbelian_commute hU hc hb⟩
+    ⟨hUS hb, Subgroup.mem_centralizer_iff.mpr fun c hc => LocalAnalysis.RankThreeTheoremC.parity_comm hU hc hb⟩
   have hTU : ∀ t ∈ T, ∀ b ∈ U, t * b = b * t := fun t ht b hb =>
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp ht).2 b hb).symm
   have haT : a ∈ T := hUT ha
@@ -292,9 +283,9 @@ theorem preferred_normal_four_core_containment {G : Type} [Group G] [Finite G]
   set C := Subgroup.centralizer ({u} : Set G)
   set T := (S : Subgroup G) ⊓ Subgroup.centralizer (U : Set G)
   have hUC : U ≤ C := fun a ha =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (elemAbelian_commute hU ha hu)
+    Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.RankThreeTheoremC.parity_comm hU ha hu)
   have hUT : U ≤ T := fun b hb =>
-    ⟨hUS hb, Subgroup.mem_centralizer_iff.mpr fun c hc => elemAbelian_commute hU hc hb⟩
+    ⟨hUS hb, Subgroup.mem_centralizer_iff.mpr fun c hc => LocalAnalysis.RankThreeTheoremC.parity_comm hU hc hb⟩
   have hTC : T ≤ C := fun t ht => Subgroup.mem_centralizer_singleton_iff.mpr
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp ht).2 u hu).symm
   have huo : orderOf u = 2 := orderOf_eq_prime (hU.2 u hu) hu1
@@ -373,11 +364,11 @@ theorem preferred_normal_four_core_containment {G : Type} [Group G] [Finite G]
     rw [map_commutatorElement, commutatorElement_def]
     exact mul_mem ((pCore_normal_assembly 2 _).conj_mem _ ha₀ _) (inv_mem ha₀)
   have hodd : Odd (orderOf (π ⁅y₀, a₀⁆)) := by
-    refine Odd.of_dvd_nat (odd_orderOf_of_mem hY hcY) ((orderOf_map_dvd π _).trans ?_)
+    refine Odd.of_dvd_nat (ABGTheoremB.odd_orderOf_of_mem hY hcY) ((orderOf_map_dvd π _).trans ?_)
     rw [← Subgroup.orderOf_coe]
     rfl
   have h1 : π ⁅y₀, a₀⁆ = 1 :=
-    eq_one_of_mem_of_odd_orderOf (pCore_isPGroup_assembly 2 _) hπ hodd
+    eq_one_of_odd_of_mem (pCore_isPGroup_assembly 2 _) hπ hodd
   exact ⟨⁅y₀, a₀⁆, (QuotientGroup.eq_one_iff _).mp h1, rfl⟩
 
 end CFSG.Assembly.Dichotomy

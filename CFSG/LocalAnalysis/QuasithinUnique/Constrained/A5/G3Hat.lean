@@ -2,25 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.QuasithinUnique.A5.G3
 
 open Equiv CFSG.QuasithinUnique CFSG.Quasithin
-
-theorem center_alt5_eq_bot : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.alt5_simple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 5))) with
-    h | h
-  · exact h
-  · exfalso
-    apply not_solvable_alt5
-    apply Group.isSolvable_of_comm
-    intro σ τ
-    have hσ : σ ∈ Subgroup.center (alternatingGroup (Fin 5)) := h ▸ Subgroup.mem_top σ
-    exact (Subgroup.mem_center_iff.mp hσ τ).symm
 
 theorem IsDelta5Group.center_le_pCore {B : Type} [Group B] (hD : IsDelta5Group B) :
     Subgroup.center B ≤ CFSG.pCore 2 B := by
@@ -32,7 +20,7 @@ theorem IsDelta5Group.center_le_pCore {B : Type} [Group B] (hD : IsDelta5Group B
     intro σ
     obtain ⟨y, rfl⟩ := hαs σ
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz y)]
-  rw [center_alt5_eq_bot] at this
+  rw [center_alt_five] at this
   exact this
 
 theorem delta5_inf_center_eq_bot {X : Type} [Group X] [Finite X] {B Z : Subgroup X}

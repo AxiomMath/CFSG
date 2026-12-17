@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.NoncommPiCoprod
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -151,12 +153,6 @@ theorem perm_pow_minimalPeriod_apply (π : Equiv.Perm ι) (i : ι) :
   rw [← Equiv.Perm.iterate_eq_pow]
   exact Function.isPeriodicPt_minimalPeriod π i
 
-theorem mulAut_pow_apply_eq_self {g : MulAut S} {x : S} (h : g x = x) (q : ℕ) :
-    (g ^ q) x = x := by
-  induction q with
-  | zero => rfl
-  | succ q ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 omit [Fintype ι] in
 theorem coe_apply_perm_pow_of_fixed {t : ∀ i, H i} (ht : centralProductAut H F π hF t = t)
     (n : ℕ) (i : ι) : (t ((π ^ n) i) : S) = (F ^ n) (t i) := by
@@ -186,7 +182,7 @@ theorem pow_apply_eq_of_perm_pow_apply_eq {c : ι} {x : S}
       rw [Equiv.Perm.iterate_eq_pow]
       exact hm
     obtain ⟨q, rfl⟩ := hd
-    rw [pow_add, MulAut.mul_apply, pow_mul, mulAut_pow_apply_eq_self hx q]
+    rw [pow_add, MulAut.mul_apply, pow_mul, Quasithin.F112Crit.autPow_apply_eq hx q]
   rcases le_total a b with hab | hab
   · exact key a b hab h
   · exact (key b a hab h.symm).symm

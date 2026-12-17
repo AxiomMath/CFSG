@@ -3,20 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage4.T2SL2B
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma18iii
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Rest
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.Assembly.LowTwoRank
-
-theorem ng_two_ne_zero {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  have := Fintype.ofFinite K
-  refine Ring.two_ne_zero fun h => ?_
-  have h1 : Fintype.card K % 2 = 0 := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at h1
-  have h3 := Nat.odd_iff.mp hodd
-  omega
 
 theorem ng_even_card_L2 {F₀ : Type} [Field F₀] [Finite F₀]
     (hodd : GorensteinWalter.IsOddPrimePower (Nat.card F₀)) : 2 ∣ Nat.card (L2 F₀) := by
@@ -45,7 +38,7 @@ theorem sl2_exists_conj_neg_mem {F : Type} [Field F] [Finite F]
     ∃ g : Matrix.SpecialLinearGroup (Fin 2) F,
       Rest.T2.negOne F ∈ Subgroup.closure ({y, g * y * g⁻¹} : Set (Matrix.SpecialLinearGroup (Fin 2) F)) := by
   classical
-  have h2 : (2 : F) ≠ 0 := ng_two_ne_zero hF.1
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF.1
   let e' := specialLinearGroupEquivStatedSL 2 F
   let ψ : Matrix.SpecialLinearGroup (Fin 2) F →* L2 F :=
     (QuotientGroup.mk' ((StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F))).comp e'.toMonoidHom

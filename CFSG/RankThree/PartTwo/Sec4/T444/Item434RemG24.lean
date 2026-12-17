@@ -15,10 +15,14 @@ public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -31,24 +35,6 @@ open CFSG.ComponentClassification.RankTwoExceptional CFSG.LocalAnalysis.Componen
 namespace Item434RemG24
 
 abbrev SL3F : Type := SpecialLinearGroup (Fin 3) F4
-
-theorem mem_normalizer_of_conj {X : Type*} [Group X] [Finite X] (S : Subgroup X) {x : X}
-    (h : ∀ s ∈ S, x * s * x⁻¹ ∈ S) : x ∈ Subgroup.normalizer (S : Set X) := by
-  let f : ↥S → ↥S := fun s => ⟨x * (s : X) * x⁻¹, h s s.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have h : x * (a : X) * x⁻¹ = x * (b : X) * x⁻¹ := congrArg Subtype.val hab
-    simpa using h
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨s, hs⟩ := hsurj ⟨x * y * x⁻¹, hy⟩
-  have hs' : x * (s : X) * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hs
-  have : (s : X) = y := by simpa using hs'
-  rw [← this]
-  exact s.2
 
 theorem card_subtype_list {L : List Mat3} (hnd : L.Nodup) :
     Nat.card {m : Mat3 // m ∈ L} = L.length := by
@@ -197,7 +183,7 @@ theorem rGrp_ne_bot (i : Fin 4) : rGrp i ≠ ⊥ := by
 theorem eGrp_le_normalizer (i : Fin 4) :
     eGrp i ≤ Subgroup.normalizer (rGrp i : Set SL3F) := by
   intro e he
-  refine mem_normalizer_of_conj _ ?_
+  refine res1L2B_mem_normalizer _ ?_
   rintro _ ⟨t, rfl⟩
   have hc := List.all_eq_true.mp (normalizes_check i).2.2 _ he
   simp only [List.any_eq_true, decide_eq_true_eq] at hc
@@ -514,3 +500,97 @@ theorem item434SmallTwoOtherAtG24 :
 end Families
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open CFSG.Open
+
+public theorem normal_of_isComponentOf_of_center_eq_bot
+    {G : Type} [Group G] [Finite G] {X K : Subgroup G}
+    (hcomp : CFSG.Open.IsComponentOf X K) (hZ : Subgroup.center ↥X = ⊥)
+    (hrank : 2 ≤ CFSG.Open.pRank 3 X) (hKrank : CFSG.Open.pRank 3 K ≤ 3) :
+    (X.subgroupOf K).Normal := by
+  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hcomp.1]
+  by_contra hnot
+  simp only [_root_.IsMemLE.le_iff_mem_imp_mem, not_forall] at hnot
+  obtain ⟨g, hgK, hgnorm⟩ := hnot
+  set Xg : Subgroup G := X.map (MulAut.conj g).toMonoidHom with hXg
+  have hKg : K.map (MulAut.conj g).toMonoidHom = K :=
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hgK)
+  have hXgK : Xg ≤ K := by
+    rw [hXg]
+    exact (Subgroup.map_mono hcomp.1).trans hKg.le
+  have hXgNe : Xg ≠ X := fun h =>
+    hgnorm (Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hXg.symm.trans h))
+  have hsubXg : CFSG.Open.IsSubnormal Xg K := by
+    rw [hXg]
+    have h := CFSG.Open.IsSubnormal.map (MulAut.conj g).toMonoidHom hcomp.2.1
+    rwa [hKg] at h
+  have hqXg : CFSG.Open.IsQuasisimple ↥Xg := by
+    rw [hXg]
+    exact CFSG.Open.IsQuasisimple.of_mulEquiv
+      (Subgroup.equivMapOfInjective X (MulAut.conj g).toMonoidHom
+        (MulAut.conj g).injective).symm hcomp.2.2
+  have hcompXg : CFSG.Open.IsComponentOf Xg K := ⟨hXgK, hsubXg, hqXg⟩
+  have hXKcomp : CFSG.IsComponent (X.subgroupOf K) :=
+    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hcomp.1).1
+      (CFSG.Assembly.isComponentOf_iff_open.mpr hcomp)
+  have hXgKcomp : CFSG.IsComponent (Xg.subgroupOf K) :=
+    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hXgK).1
+      (CFSG.Assembly.isComponentOf_iff_open.mpr hcompXg)
+  rcases CFSG.LocalCores.distinct_components_commute hXKcomp hXgKcomp with heq | hcom
+  · exfalso
+    apply hXgNe
+    have h1 : (X.subgroupOf K).map K.subtype = (Xg.subgroupOf K).map K.subtype := by rw [heq]
+    rw [Subgroup.map_subgroupOf_eq_of_le hcomp.1,
+      Subgroup.map_subgroupOf_eq_of_le hXgK] at h1
+    exact h1.symm
+  · have hcommX : ⁅X, Xg⁆ = ⊥ := by
+      have hmap : (⁅X.subgroupOf K, Xg.subgroupOf K⁆).map K.subtype = ⁅X, Xg⁆ := by
+        rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hcomp.1,
+          Subgroup.map_subgroupOf_eq_of_le hXgK]
+      rw [← hmap, hcom, Subgroup.map_bot]
+    have hcommX' : ∀ x ∈ X, ∀ y ∈ Xg, x * y = y * x := by
+      have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommX
+      intro x hx y hy
+      exact (Subgroup.mem_centralizer_iff.mp (hle hx) y hy).symm
+    have hinfX : X ⊓ Xg = ⊥ := by
+      apply le_antisymm _ bot_le
+      intro z hz
+      rw [Subgroup.mem_bot]
+      have hzc : (⟨z, hz.1⟩ : ↥X) ∈ Subgroup.center ↥X := by
+        rw [Subgroup.mem_center_iff]
+        intro y
+        exact Subtype.ext (hcommX' (y : G) y.2 z hz.2)
+      rw [hZ, Subgroup.mem_bot] at hzc
+      exact Subtype.ext_iff.mp hzc
+    obtain ⟨E, hEX, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) X
+    obtain ⟨F, hFXg, hFel, hFcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) Xg
+    have h2Xg : 2 ≤ CFSG.Open.pRank 3 Xg := by
+      rw [hXg]
+      exact hrank.trans (CFSG.SectionRank.pRank_le_map (by norm_num)
+        (MulAut.conj g).toMonoidHom (MulAut.conj g).injective X)
+    have hcommEF : ∀ e ∈ E, ∀ f ∈ F, e * f = f * e :=
+      fun e he f hf => hcommX' e (hEX he) f (hFXg hf)
+    have hEsup_el : IsElemAbelian 3 (E ⊔ F) := hEel.sup_of_commute hFel hcommEF
+    have hEFbot : E ⊓ F = ⊥ := by
+      apply le_antisymm _ bot_le
+      intro z hz
+      have h1 : z ∈ X ⊓ Xg := ⟨hEX hz.1, hFXg hz.2⟩
+      rw [hinfX, Subgroup.mem_bot] at h1
+      exact h1
+    have hcard_sup : Nat.card ↥(E ⊔ F) = Nat.card E * Nat.card F := by
+      have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E F hcommEF).1
+      rwa [hEFbot, Subgroup.card_bot, mul_one] at h
+    have hcardEF : Nat.card ↥(E ⊔ F) =
+        3 ^ (CFSG.Open.pRank 3 X + CFSG.Open.pRank 3 Xg) := by
+      rw [hcard_sup, hEcard, hFcard, ← pow_add]
+    have hle := CFSG.SectionRank.le_pRank (p := 3) (by norm_num)
+      (le_rfl : E ⊔ F ≤ E ⊔ F) hEsup_el hcardEF
+    have h4 : 4 ≤ CFSG.Open.pRank 3 (E ⊔ F) := by omega
+    have hleK : CFSG.Open.pRank 3 (E ⊔ F) ≤ CFSG.Open.pRank 3 K :=
+      CFSG.SectionRank.pRank_mono (by norm_num) (sup_le (hEX.trans hcomp.1) (hFXg.trans hXgK))
+    omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

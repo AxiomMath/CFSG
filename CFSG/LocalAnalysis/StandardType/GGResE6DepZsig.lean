@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.Defs
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,42 +10,8 @@ namespace CFSG.StandardType
 
 open CFSG.Timmesfeld
 
-private lemma l05nL4z_orderOf_eq {p k : ℕ} (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) :
-    orderOf (2 : ZMod p) = k := by
-  have hp : p.Prime := h.prime
-  have : Fact p.Prime := ⟨hp⟩
-  have hpow : (2 : ZMod p) ^ k = 1 := (Bang.dvd_two_pow_sub_one_iff k).mp h.dvd
-  have hdvd : orderOf (2 : ZMod p) ∣ k := orderOf_dvd_of_pow_eq_one hpow
-  refine le_antisymm (Nat.le_of_dvd hk hdvd) ?_
-  by_contra hle
-  have hlt : orderOf (2 : ZMod p) < k := Nat.lt_of_not_le hle
-  have hpos : 0 < orderOf (2 : ZMod p) := Nat.pos_of_dvd_of_pos hdvd hk
-  exact h.2.2 _ hpos hlt
-    ((Bang.dvd_two_pow_sub_one_iff (orderOf (2 : ZMod p))).mpr (pow_orderOf_eq_one _))
-
-private lemma l05nL4z_ppd_dvd_sub_one {p k : ℕ} (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) :
-    k ∣ p - 1 := by
-  have hp : p.Prime := h.prime
-  have : Fact p.Prime := ⟨hp⟩
-  have hne : (2 : ZMod p) ≠ 0 := by
-    intro h0
-    exact h.ne_two hk ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
-      ((ZMod.natCast_eq_zero_iff 2 p).mp h0))
-  have hd := ZMod.orderOf_dvd_card_sub_one hne
-  rwa [l05nL4z_orderOf_eq h hk] at hd
-
 private lemma l05nL4z_not_dvd_div {r a b : ℕ} (hb : b ∣ a) (h : ¬ r ∣ a) : ¬ r ∣ a / b :=
   fun hr => h (hr.trans (Nat.div_dvd_of_dvd hb))
-
-private lemma l05nL4z_three_dvd_sq_sub_one (n : ℕ) : 3 ∣ ((2 : ℕ) ^ n) ^ 2 - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow (4 : ℕ) 1 n
-  rw [show 4 - 1 = 3 by norm_num, one_pow] at h
-  rw [show ((2 : ℕ) ^ n) ^ 2 = 4 ^ n by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-    conv_lhs => rw [← pow_mul]
-    conv_rhs => rw [← pow_mul]
-    rw [Nat.mul_comm n 2]]
-  exact h
 
 private lemma l05nL4z_a_factor {r n d : ℕ} (hr : IsPrimitivePrimeDivisor r (10 * n))
     (hn : 0 < n) (hd : ¬ 10 ∣ d) : ¬ r ∣ ((2 : ℕ) ^ n) ^ d - 1 := by
@@ -98,7 +65,7 @@ theorem ggResE6Dep_zsigmondy (n : ℕ) (hn : 1 ≤ n) :
     have hk10 : 0 < 10 * n := by omega
     have h11 : 11 ≤ r := by
       have hr2 : 2 ≤ r := hr.prime.two_le
-      have hdvd := l05nL4z_ppd_dvd_sub_one hr hk10
+      have hdvd := SeitzReduction.RankOne.LieTwo.dvd_sub_one_of_isPrimitivePrimeDivisor hr hk10
       have hle : 10 * n ≤ r - 1 := Nat.le_of_dvd (by omega) hdvd
       omega
     refine ⟨r, hr.prime, h11, hr.dvd, ?_⟩
@@ -116,7 +83,7 @@ theorem ggResE6Dep_zsigmondy (n : ℕ) (hn : 1 ≤ n) :
     rw [CFSG.Open.ordE6]
     refine l05nL4z_not_dvd_div ?_ ?_
     · exact (Nat.gcd_dvd_left 3 ((2 : ℕ) ^ n - 1)).trans
-        ((l05nL4z_three_dvd_sq_sub_one n).trans
+        ((three_dvd_sq_sub_one n).trans
           (dvd_mul_left (((2 : ℕ) ^ n) ^ 2 - 1) _))
     · exact Nat.Prime.not_dvd_mul hr.prime
         (Nat.Prime.not_dvd_mul hr.prime
@@ -127,7 +94,7 @@ theorem ggResE6Dep_zsigmondy (n : ℕ) (hn : 1 ≤ n) :
   · obtain ⟨r, hr⟩ :=
       exists_isPrimitivePrimeDivisor (k := 5 * n) (by omega) (by omega)
     have hk5 : 0 < 5 * n := by omega
-    have h11 : 11 ≤ r := l05nL4z_eleven_le hr.prime hn (l05nL4z_ppd_dvd_sub_one hr hk5)
+    have h11 : 11 ≤ r := l05nL4z_eleven_le hr.prime hn (SeitzReduction.RankOne.LieTwo.dvd_sub_one_of_isPrimitivePrimeDivisor hr hk5)
     refine ⟨r, hr.prime, h11, hr.dvd, ?_⟩
     have h0 : ¬ r ∣ ((2 : ℕ) ^ n) ^ 36 := by
       intro h
@@ -147,7 +114,7 @@ theorem ggResE6Dep_zsigmondy (n : ℕ) (hn : 1 ≤ n) :
     rw [CFSG.Open.ordTwistedE6]
     refine l05nL4z_not_dvd_div ?_ ?_
     · exact (Nat.gcd_dvd_left 3 ((2 : ℕ) ^ n + 1)).trans
-        ((l05nL4z_three_dvd_sq_sub_one n).trans
+        ((three_dvd_sq_sub_one n).trans
           (dvd_mul_left (((2 : ℕ) ^ n) ^ 2 - 1) _))
     · exact Nat.Prime.not_dvd_mul hr.prime
         (Nat.Prime.not_dvd_mul hr.prime

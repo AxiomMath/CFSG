@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.Catalog
 import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.RankThree.PartTwo.KFacts.L34Sylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -14,7 +15,7 @@ theorem card_centralizer_of_orderOf_three_psl_three_four {L : Type} [Group L]
     (hL : CFSG.Blueprint.LieModel L .PSL 3 2 2) {x : L} (hx : orderOf x = 3) :
     Nat.card (Subgroup.centralizer ({x} : Set L)) = 9 := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have : Finite K := LinearFieldFour.finite_of_card_eq_four hK4
   have : Finite (projectiveSL 3 K) := by

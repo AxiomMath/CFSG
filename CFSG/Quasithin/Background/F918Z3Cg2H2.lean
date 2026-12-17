@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.F918Z3Cg2Par
 public import CFSG.Quasithin.Background.F918Z3Cg2Fix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -10,10 +13,6 @@ namespace CFSG.Quasithin
 open scoped Matrix
 
 namespace Z3Cg2
-
-theorem card_fixV_conj {V : Type} [CommGroup V] (s y : MulAut V) :
-    Nat.card ↥(fixV (Subgroup.zpowers (s * y * s⁻¹))) = Nat.card ↥(fixV (Subgroup.zpowers y)) :=
-  card_fixV_zpowers_conj s y
 
 section Model
 
@@ -31,7 +30,7 @@ theorem card_fixV_sq_of_left (hM : IsMatModel D X β ρ σ) {I : Subgroup V} (hI
     (hyy : y * y = 1) (hxx : x * x = 1) :
     Nat.card ↥(fixV (Subgroup.zpowers (y * x))) ^ 2 = Nat.card V := by
   have hP := rho_mul_self (ρ := ρ) hy hyy
-  have hQ := sigma_mul_self (σ := σ) hx hxx
+  have hQ := rho_mul_self (ρ := σ) hx hxx
   have hfree := hO.free y hy hy1 hyy
   rw [Z3D.card_inf_fixV_zpowers_of_mem hM hI0 hIinv hImin hy,
     Z3D.card_eq_pow hM hI0 hIinv hImin] at hfree
@@ -45,7 +44,7 @@ theorem card_fixV_sq_of_mem_sup (hZ : Z37 D X G T' s) (hM : IsMatModel D X β ρ
     (hImin : ∀ U ≤ I, (∀ y ∈ D, ∀ v ∈ U, y v ∈ U) → U = ⊥ ∨ U = I) {a : ℕ}
     (hO : OrthMinusData D I a) {j : MulAut V} (hj : j ∈ D ⊔ X) (hj1 : j ≠ 1) (hjj : j * j = 1) :
     Nat.card ↥(fixV (Subgroup.zpowers j)) ^ 2 = Nat.card V := by
-  obtain ⟨y, hy, x, hx, rfl⟩ := exists_mul_of_mem_sup hZ.comm hj
+  obtain ⟨y, hy, x, hx, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZ.comm hj
   obtain ⟨hyy, hxx⟩ := sq_eq_one_of_mul_eq_one hZ hy hx hjj
   by_cases hy1 : y = 1
   · subst hy1
@@ -65,7 +64,7 @@ theorem card_fixV_sq_of_mem_sup (hZ : Z37 D X G T' s) (hM : IsMatModel D X β ρ
         _ = 1 := by rw [hxx]; group
     have h := card_fixV_sq_of_left hM hI0 hIinv hImin hO hy' X.one_mem hy'1 hy'y' (mul_one 1)
     rw [mul_one] at h
-    rw [card_fixV_conj]
+    rw [LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj]
     exact h
   · exact card_fixV_sq_of_left hM hI0 hIinv hImin hO hy hx hy1 hyy hxx
 
@@ -131,12 +130,12 @@ theorem fixV_ne_of_model (hM : IsMatModel D X β ρ σ) {y x : MulAut V} (hy : y
   set v : V := β.symm (Multiplicative.ofAdd M) with hv'
   have hv : Multiplicative.toAdd (β v) = M := by simp [hv']
   have h1 : v ∈ fixV (Subgroup.zpowers y) := by
-    rw [Z3D.mem_fixV_zpowers_iff]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16h_mem_fixV_zpowers_iff]
     apply β.injective
     apply Multiplicative.toAdd.injective
     rw [toAdd_left_apply hM hy, hv, hM1]
   have h2 : v ∈ fixV (Subgroup.zpowers x) := heq ▸ h1
-  rw [Z3D.mem_fixV_zpowers_iff] at h2
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16h_mem_fixV_zpowers_iff] at h2
   apply hM2
   have h3 := congrArg (fun u => Multiplicative.toAdd (β u)) h2
   simp only [toAdd_right_apply hM hx, hv] at h3

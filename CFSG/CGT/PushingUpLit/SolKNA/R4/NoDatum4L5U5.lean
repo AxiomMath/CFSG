@@ -21,7 +21,7 @@ theorem noDatum4_l5Ne3 : ∀ (F : Type) [Group F], SmallL5Ne3 F → NoDatum4 F :
   have : Finite F := Finite.of_equiv N eN.toEquiv
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC
     (Nobq.OutTwoCyclic.of_mulEquiv eN (outTwoCyclic_PSL5 hp hf h4 hm))
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   obtain ⟨hodd, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
   have hoddK : Odd (Nat.card K) := by rw [hK]; exact hodd
   have ht : orderOf (⟨t, htN⟩ : N) = 2 := by rw [Subgroup.orderOf_mk]; exact hD.order
@@ -36,7 +36,7 @@ theorem noDatum4_u5 : ∀ (F : Type) [Group F], SmallU5 F → NoDatum4 F := by
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h4, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC hgen R S t hD
-  have hsm := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  have hsm := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have hg : Odd (Nat.gcd 5 (p ^ f + 1)) :=
     (by decide : Odd 5).of_dvd_nat (Nat.gcd_dvd_left 5 _)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC

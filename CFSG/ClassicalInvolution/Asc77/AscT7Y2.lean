@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7Y1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -55,7 +58,7 @@ theorem not_mem_zStar (htcf : TwinCentralFact p) (hgen : E4TwinGen p)
     rwa [pow_two] at this
   obtain ⟨⟨ht1, htu⟩, -⟩ := T7L.B_ne hs hd
   have ht2 : (u * e) * (u * e) = 1 := sq _ htB
-  have hcomm := T7A.commutes_closure (T7K.comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (T7K.comm_gen hs hd)
   have hut : u * (u * e) = (u * e) * u := hcomm u huB (u * e) htB
   have hA : IsElemAbelian2 (Subgroup.closure ({u, u * e} : Set G)) 2 :=
     T7A.isElemAbelian2_closure_pair hd.hu2 ht2 hd.hu1 ht1 (Ne.symm htu) hut
@@ -69,7 +72,7 @@ theorem not_mem_zStar (htcf : TwinCentralFact p) (hgen : E4TwinGen p)
   have hαA : alphaOf (Subgroup.closure ({u, u * e} : Set G)) = ⊥ := (halpha _ hAB hA).trans hα
   have hBN : ∀ b ∈ Subgroup.centralizer ({u} : Set G),
       b ∈ Subgroup.normalizer (oddCoreOf (exactLayer Ω u) : Set G) := fun b hb =>
-    T7L.mem_normalizer_oddCoreOf (mem_normalizer_exactLayer hΩ.conjInvariant hb)
+    mem_normalizer_oddCore_of_mem_normalizer (mem_normalizer_exactLayer hΩ.conjInvariant hb)
   have hOY : oddCoreOf (exactLayer Ω u) ≤ oddCoreOf (Subgroup.centralizer ({u} : Set G)) :=
     le_oddCoreIn_of_normalizes ((oddCoreIn_le _).trans (exactLayer_le_centralizer Ω u)) hBN
       (oddCoreOf_odd_natCard _)
@@ -137,7 +140,7 @@ theorem not_mem_zStar (htcf : TwinCentralFact p) (hgen : E4TwinGen p)
       _ = (r * e) * c₀ := (mul_assoc _ _ _).symm
       _ = (e * r) * c₀ := by rw [hre]
       _ = e * (r * c₀) := mul_assoc _ _ _
-  refine hd.he1 (T7B.eq_one_of_central (exists_noncomm hst) (fun x => ?_))
+  refine hd.he1 (T7A.eq_one_of_central (exists_noncomm hst) (fun x => ?_))
   have hle : Subgroup.centralizer ({u} : Set G) ⊔ Subgroup.centralizer ({z} : Set G) ≤
       Subgroup.centralizer ({e} : Set G) :=
     sup_le (fun h hh => Subgroup.mem_centralizer_singleton_iff.mpr (hCue h hh))

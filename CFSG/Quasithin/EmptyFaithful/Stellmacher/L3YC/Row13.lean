@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row13Common
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row13M23
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M23
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_3
 
 public section
 
@@ -39,7 +40,7 @@ theorem center_trivial_M23
     obtain ⟨a, rfl⟩ := e'.surjective g
     rw [← map_mul, ← map_mul]
     exact congrArg e' (Subtype.ext (hzc a a.2).symm)
-  rw [CFSG.Sporadic.Schreier.m23_center_eq_bot', Subgroup.mem_bot] at hc
+  rw [ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot, Subgroup.mem_bot] at hc
   have := e'.injective (hc.trans (map_one e').symm)
   exact congrArg Subtype.val this
 
@@ -146,7 +147,7 @@ theorem row13_false_of_rank
     (t' := t') (x := x) hSH hxL hx₂H
     (fun s hs => (Subgroup.mem_normalizer_iff.mp (hTS ht'T) s).mp hs)
   obtain ⟨n₂, hn₂⟩ := card_sup_eq_two_pow_mul (L := L) hSyl.2.1 hSL
-  obtain ⟨c₂, hc₂⟩ := card_eq_modO2Image_mul hLH
+  obtain ⟨c₂, hc₂⟩ := Vol2.Ch11.SecS.exists_card_eq_mul hLH
   have hPc : ∃ K : ℕ, Nat.card ↥(Yb ⊓ N) ∣ 2 ^ K * 21 := by
     refine ⟨n₂ + c₂ + a, ?_⟩
     have h1 : Nat.card ↥(Yb ⊓ N) ∣ Nat.card ↥(L ⊔ Sgp153 T V₁) :=

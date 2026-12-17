@@ -35,7 +35,7 @@ theorem twE6ComponentShape_of_dim (K : Type) [Field K] [Finite K] (σ : K ≃+* 
   classical
   intro _
   have : Fintype K := Fintype.ofFinite K
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq hq2
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq hq2
   have hK' : Nat.card K = (ringChar K ^ f) ^ 2 := by rw [← hqf]; exact hKq
   have hσ' : ∀ c, σ c = c ^ (ringChar K ^ f) := by intro c; rw [← hqf]; exact hσ c
   have hpℓ : 3 ≠ ringChar K := fun h' => hK3 h'.symm
@@ -54,7 +54,7 @@ theorem twE6ComponentShape_of_dim (K : Type) [Field K] [Finite K] (σ : K ≃+* 
     omega
   have hL3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne hp Nat.prime_three hK' hpℓ
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
     hap h1
   rw [← fixSubgroup_eq_fixedPoints] at hJ
   obtain ⟨i, hQS, hi⟩ := components_of_langSetup S Nat.prime_three ι hinj hrange

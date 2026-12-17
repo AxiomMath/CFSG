@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.CoprimeAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -99,11 +100,6 @@ theorem commutator_mul_right {a x x' : P} (hw : a⁻¹ * x⁻¹ * a * x ∈ C) :
     _ = (a⁻¹ * x'⁻¹ * a * x') * (a⁻¹ * x⁻¹ * a * x) := by group
 
 end Commutators
-
-theorem mul_comm_of_commutator_eq_one {P : Type*} [Group P] {a x : P}
-    (h : a⁻¹ * x⁻¹ * a * x = 1) : a * x = x * a := by
-  calc a * x = x * a * (a⁻¹ * x⁻¹ * a * x) := by group
-    _ = x * a := by rw [h, mul_one]
 
 theorem commutator_eq_one_of_mul_comm {P : Type*} [Group P] {a x : P} (h : a * x = x * a) :
     a⁻¹ * x⁻¹ * a * x = 1 := by
@@ -204,7 +200,7 @@ theorem coprime_central_series_central_two_extension_splitting
         intro hj a ha y hy
         by_contra hne
         have hw := hcmC a ha y
-        have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (mul_comm_of_commutator_eq_one h)
+        have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (comm_of_commutator_eq_one h)
         obtain ⟨φ, hφ, hφw⟩ := exists_zmod_two_functional hcen hw (hcm2 a ha y) hw1
         have hφ1 : φ 1 = 0 := by
           have h := hφ 1 (one_mem _) 1 (one_mem _) (one_pow 2) (one_pow 2)
@@ -463,7 +459,7 @@ theorem coprime_central_series_central_two_extension_splitting
     · rw [codisjoint_iff, eq_top_iff]
       intro x _
       obtain ⟨c, hc, k, hk, rfl⟩ := hdec x
-      exact mul_mem (mem_sup_left hc) (mem_sup_right hk)
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hk)
     · rw [injective_iff_map_eq_one]
       intro k hk
       exact Subtype.ext (hdisj k hk k.2)

@@ -88,7 +88,7 @@ theorem s15_T7_alt5_normalizer {q : MulAut ↥(G6.coreMod 5)}
   have hcinj : Function.Injective c := s15_T7_coreAct_injective.comp Subtype.val_injective
   have hrange : c.range = s15T7AltImage := by
     ext x
-    simp [c, s15T7AltImage, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [c, s15T7AltImage, Subgroup.mem_map]
   have hq' : q ∈ normalizer (c.range : Set (MulAut ↥(G6.coreMod 5))) := by
     rw [hrange]; exact hq
   let e : ↥(alternatingGroup (Fin 5)) ≃* ↥c.range := MonoidHom.ofInjective hcinj
@@ -197,30 +197,6 @@ theorem s15_T7_alt5_model_card_le_two {Q : Subgroup (MulAut ↥(G6.coreMod 5))}
         (fun a ha => by rw [← hσ₀]; exact hfix q₀ hq₀ a ha)
       rw [hσ, hσ₀, this]
 
-theorem s15_T7_altDn5_ker : (FFModel.altDn 5).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 5 * G6.allOnes 5 = 1 := by decide +kernel
-  have hnot : G6.allOnes 5 ∉ G6.coreMod 5 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 5) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 5) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
-
 theorem s15_T7_exists_iso {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {U : Subgroup W}
     (hH : AlternatingNatural H U ⊥ 5) :
     ∃ (π : ↥(alternatingGroup (Fin 5)) →* ↥H) (ε : ↥U ≃* ↥(G6.coreMod 5)),
@@ -230,7 +206,7 @@ theorem s15_T7_exists_iso {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {U 
         ε ⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩ = G6.coreAct 5 γ (ε u) := by
   obtain ⟨π, hπs, -, -, hHU, -, -, -, β, hβs, hβk, hβe⟩ := hH
   have hkerbot : (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec = ⊥ := by
-    rw [s15_T7_altDn5_ker, Subgroup.bot_subgroupOf]
+    rw [H13.altDn5_ker_828, Subgroup.bot_subgroupOf]
   let E : ↥(FFModel.altDn 5).sec ⧸ (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec →*
       ↥(FFModel.altDn 5).sec :=
     QuotientGroup.lift _ (MonoidHom.id ↥(FFModel.altDn 5).sec) (by rw [hkerbot]; exact bot_le)

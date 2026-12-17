@@ -251,3 +251,17 @@ theorem ggTableBInputs_of_twisted
 end Labels
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem tm_labelAll_guard {lab : LargeEvenLabel} {P : LargeEvenRawCont}
+    (h : LargeEvenLabelAll lab P) :
+    LargeEvenLabelAll lab (LargeEvenSimpleGuard P) :=
+  fun Q hQ => largeEvenRawDatum_mono
+    (fun _ _ _ _ hp => ⟨hp.1, fun _ _ => hp.2⟩) (h Q hQ)
+
+end CFSG.StandardType

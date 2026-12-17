@@ -3,6 +3,7 @@ module
 public import CFSG.Dihedral.OriginalFourgroupsGeneral
 public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.Dihedral.GorensteinWalter.PSL2OddCentralizerNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem normalizer_eq_centralizer_of_psl2_model
   rw [Subgroup.map_equiv_normalizer_eq, d.centralizer]
   change Subgroup.normalizer (X : Set (PSL2 K)) =
     (Subgroup.centralizer ({d.t} : Set G)).map e.toMonoidHom
-  rw [CFSG.centralizer_singleton_map]
+  rw [map_centralizer_singleton_eq]
   exact hN
 
 theorem aSeven_model_of_strict_normalizer [IsSimpleGroup G]

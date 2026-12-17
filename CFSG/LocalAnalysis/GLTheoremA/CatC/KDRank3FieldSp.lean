@@ -63,7 +63,7 @@ theorem dvd_exponent_of_dvd_outer_PSp_two {K : Type} [Field K] [Finite K] {p f :
         (fieldAut 2 K σ)⁻¹
       simpa [mul_assoc] using this
     have h1 : D.relIndex E = Nat.card (↥E ⧸ D.subgroupOf E) := rfl
-    rw [h1, ← card_ringEquiv_eq hp hf hK]
+    rw [h1, ← RankThree.PartTwo.Sec4.card_ringAut_eq hp hf hK]
     exact Subgroup.card_dvd_of_surjective hΦ
   exact dvd_of_dvd_index_chain hID hDE hp hDI hED hE2 h
 
@@ -73,7 +73,7 @@ theorem kdRank3Field_B2 (q : PrimePower) (hv : (LieTypeIndex.B 2 q).Valid) :
     KDRank3FieldAt ⟨.B 2 q, hv⟩ := by
   intro p hp hp2 S _ _ ⟨e⟩ hchar hrank hout
   set d : ValidLieTypeIndex := ⟨.B 2 q, hv⟩ with hd
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have hfin := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hFact : Fact p.Prime := ⟨hp⟩
   have hchar' : d.characteristic = p := hchar
   have hKc : Nat.card ↥d.fixedField = p ^ q.exponent := by
@@ -105,7 +105,7 @@ theorem kdRank3Field_C (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.C r q).Val
   intro p hp hp2 S _ _ ⟨e⟩ hchar hrank hout
   have hr : 3 ≤ r := ((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).1
   set d : ValidLieTypeIndex := ⟨.C r q, hv⟩ with hd
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have hfin := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hFact : Fact p.Prime := ⟨hp⟩
   have hchar' : d.characteristic = p := hchar
   have hKc : Nat.card ↥d.fixedField = p ^ q.exponent := by

@@ -54,9 +54,9 @@ theorem exists_commute_of_E9 {S : Type} [Group S] [Finite S] {x0 y0 : S} (hx0 : 
     rw [h1, Sylow.coe_subgroup_smul]
     exact Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) _ hx
   have hx0P : g * x0 * g⁻¹ ∈ (P : Subgroup S) :=
-    hconj x0 (hEP1 (mem_sup_left (mem_zpowers x0)))
+    hconj x0 (hEP1 (Subgroup.mem_sup_left (mem_zpowers x0)))
   have hy0P : g * y0 * g⁻¹ ∈ (P : Subgroup S) :=
-    hconj y0 (hEP1 (mem_sup_right (mem_zpowers y0)))
+    hconj y0 (hEP1 (Subgroup.mem_sup_right (mem_zpowers y0)))
   have hzmem : z ∈ (P : Subgroup S) := hzP (mem_zpowers z)
   have hx0'o : orderOf (g * x0 * g⁻¹) = 3 := by
     have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x0
@@ -230,6 +230,6 @@ theorem listRow_of_cover_weyl {X : Type} [Group X] [Finite X] {Y : Type*} [Group
       x * w = w * x := fun x hx w hw =>
     setLike_mul_comm hx hw
   obtain ⟨g, hg, hg2⟩ := exists_weyl_of_cover π hπ hker hY hDcomm hDab.2 hD9
-  exact not_weaklyClosed_of_weyl hDcomm hz (mem_sup_left (mem_zpowers z)) hg hg2
+  exact not_weaklyClosed_of_weyl hDcomm hz (Subgroup.mem_sup_left (mem_zpowers z)) hg hg2
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

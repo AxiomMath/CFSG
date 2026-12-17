@@ -51,6 +51,7 @@ public import Certificates.Certificate121
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -107,7 +108,7 @@ theorem fund12_class (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f) :
   have hadmY : StatedLieAdmissible .POmegaPlus 6 p f :=
     ⟨hp, Nat.one_le_iff_ne_zero.2 (NeZero.ne f), by norm_num⟩
   refine ⟨fundamentalSingleClass .POmegaPlus 6 p f hp trivial hadmY (by decide) (by decide),
-    fun R hR => le_antisymm (commutator_self_le R)
+    fun R hR => le_antisymm (sd_commutator_self_le R)
       (fundPerfect_core .POmegaPlus 6 p f hp2 trivial hadmY hq R hR),
     rankOne_mem_fundamental _
       (ModelFacts.isLongestRoot_single .POmegaPlus 6 p f hp trivial hadmY _ trivial)⟩
@@ -191,14 +192,14 @@ theorem layer_equiv_conj {G : Type} [Group G] {F : Set (Subgroup G)}
     intro A A'
     refine ⟨fun h => h.conjSub g⁻¹, fun h => ?_⟩
     have := h.conjSub g
-    rwa [conjSub_conjSub_inv, conjSub_conjSub_inv] at this
+    rwa [Q3.Sec13.perpB_conj_conj_inv, Q3.Sec13.perpB_conj_conj_inv] at this
   let c : {A : Subgroup G // A ∈ F ∧ Commutes A (conjSub g S)} ≃
       {A : Subgroup G // A ∈ F ∧ Commutes A S} :=
     { toFun := fun A => ⟨conjSub g⁻¹ A.1, hF _ A.2.1 g⁻¹, by
         have := A.2.2.conjSub g⁻¹
         rwa [conjSub_inv_conjSub] at this⟩
       invFun := fun A => ⟨conjSub g A.1, hF _ A.2.1 g, A.2.2.conjSub g⟩
-      left_inv := fun A => Subtype.ext (conjSub_conjSub_inv g A.1)
+      left_inv := fun A => Subtype.ext (Q3.Sec13.perpB_conj_conj_inv g A.1)
       right_inv := fun A => Subtype.ext (conjSub_inv_conjSub g A.1) }
   refine ⟨c.trans e₀, fun A A' => ?_⟩
   exact (hconj A.1 A'.1).trans (he₀ (c A) (c A'))

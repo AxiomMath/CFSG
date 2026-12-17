@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150Defs
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Y
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableNormalProducts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -60,11 +62,6 @@ theorem eq_bot_of_normal_isSolvable {J : Type*} [Group J] (hJs : IsSimpleGroup J
         (Subgroup.topEquiv (G := J)).surjective
     exact Group.IsPerfect.not_isSolvable J inferInstance
 
-theorem center_eq_bot_of_simple {J : Type*} [Group J] (hJs : IsSimpleGroup J)
-    (hJp : Group.IsPerfect J) : Subgroup.center J = ⊥ :=
-  eq_bot_of_normal_isSolvable hJs hJp _
-    (Group.isSolvable_of_comm fun a b => Subtype.ext (Subgroup.mem_center_iff.mp b.2 a))
-
 theorem le_ker_of_solvable {J : Type*} [Group J] (hJs : IsSimpleGroup J)
     (hJp : Group.IsPerfect J) {H : Type*} [Group H] (φ : H →* J) (hφ : Function.Surjective φ)
     (K : Subgroup H) [K.Normal] (hK : Group.IsSolvable K) : K ≤ φ.ker := by
@@ -89,23 +86,6 @@ theorem le_ker_of_normalizes {J : Type*} [Group J] (hJs : IsSimpleGroup J)
       (fun a b hab => Subtype.ext (Subtype.ext (congrArg (fun x : K => (x : W)) hab)))
   exact le_ker_of_solvable hJs hJp φ hφ _ inferInstance
 
-theorem eq_top_of_perfect_subnormal {Q : Type*} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
-    {P : Subgroup Q} (hP : Group.IsPerfect P) (hsub : P.IsSubnormal) (hne : P ≠ ⊥) : P = ⊤ := by
-  have hcomp : CFSG.IsComponent (⊤ : Subgroup Q) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ,
-      Subgroup.IsSubnormal.top⟩
-  rcases CFSG.LocalCores.component_subnormal_subgroup hcomp hsub with h | h
-  · exact top_le_iff.mp h
-  · exfalso
-    apply hne
-    have hle : (⊤ : Subgroup Q) ≤ Subgroup.centralizer (P : Set Q) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    have hab : ∀ a b : P, a * b = b * a := fun a b =>
-      Subtype.ext ((Subgroup.mem_centralizer_iff.mp (hle (Subgroup.mem_top (b : Q))) a a.2))
-    have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-    have := hP
-    exact (Group.IsPerfect.not_isSolvable P (Group.isSolvable_of_comm hab)).elim
-
 section Action
 
 variable {Y : Type} [Group Y] [Finite Y]
@@ -123,7 +103,7 @@ theorem actOnS_ne_one {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y) {c : 
     actOnS Λ ⟨c, hcN⟩ ≠ 1 := by
   intro h1
   apply hc
-  refine mem_thetaQuotCentralizer_iff'.mpr ⟨hcN, ?_⟩
+  refine Sec14.Proof142Res.mem_thetaQuotCentralizer_iff'.mpr ⟨hcN, ?_⟩
   have : Group.IsPerfect (↥Λ ⧸ aschbacherSolvableCore 3 ↥Λ) := hΛ.2.2.1
   refine KFacts.eq_one_of_forall_mul_inv_mem_center fun x => ?_
   have h := congrArg (fun τ : MulAut (ThetaCenterQuot Λ) =>
@@ -245,7 +225,7 @@ theorem perfect_fixed_config {J : Type} [Group J] (hJs : IsSimpleGroup J)
     SubnormalIn.trans hPb_le hC0 (SubnormalIn.map hPC (QuotientGroup.mk' Z) hPsub) hnorm
   have hPbperf : Group.IsPerfect (P.map (QuotientGroup.mk' Z)) :=
     Group.IsPerfect.map (QuotientGroup.mk' Z)
-  have hJc : Subgroup.center J = ⊥ := center_eq_bot_of_simple hJs hJp
+  have hJc : Subgroup.center J = ⊥ := center_eq_bot_of_simple_perfect' hJs hJp
   have hker : ((QuotientGroup.mk' Z).subgroupMap P).ker ≤ ψ.ker := by
     intro p hp
     rw [MonoidHom.mem_ker] at hp ⊢
@@ -261,7 +241,7 @@ theorem perfect_fixed_config {J : Type} [Group J] (hJs : IsSimpleGroup J)
       exact Subtype.ext (Subgroup.mem_center_iff.mp hpZ q)
     rw [hJc] at hcen
     exact hcen
-  obtain ⟨ψb, hψb⟩ := exists_lift_of_surjective _ (MonoidHom.subgroupMap_surjective _ P) ψ hker
+  obtain ⟨ψb, hψb⟩ := exists_factor _ (MonoidHom.subgroupMap_surjective _ P) ψ hker
   have hψbs : Function.Surjective ψb := by
     intro j
     obtain ⟨p, rfl⟩ := hψ j
@@ -298,7 +278,7 @@ theorem acts_config {J : Type} [Group J] (hJs : IsSimpleGroup J) (hJp : Group.Is
     rw [← map_pow, h, map_one]
   let σ : MulAut (↥Λ ⧸ θΛ) := Sec4.thetaQuotMulAut ↥Λ τ
   have hσ3 : σ ^ 3 = 1 := by rw [← map_pow, hτ3, map_one]
-  have hσ1 : σ ≠ 1 := fun h => hc (mem_thetaQuotCentralizer_iff'.mpr ⟨hcN, h⟩)
+  have hσ1 : σ ≠ 1 := fun h => hc (Sec14.Proof142Res.mem_thetaQuotCentralizer_iff'.mpr ⟨hcN, h⟩)
   have hfix : fixedSubgroup σ = (fixedSubgroup τ).map (QuotientGroup.mk' θΛ) :=
     fixedSubgroup_thetaQuotMulAut τ hτ3
   set P : Subgroup (↥Λ ⧸ θΛ) := (M.subgroupOf Λ).map (QuotientGroup.mk' θΛ) with hP
@@ -360,7 +340,7 @@ theorem acts_config {J : Type} [Group J] (hJs : IsSimpleGroup J) (hJp : Group.Is
     have h3 : (⟨((m : ↥Λ) : Y), Subgroup.mem_subgroupOf.mp m.2⟩ : ↥M) ∈ θY.subgroupOf M :=
       Subgroup.mem_subgroupOf.mpr h2'
     exact hker0 h3
-  obtain ⟨ψ, hψ⟩ := exists_lift_of_surjective _ (MonoidHom.subgroupMap_surjective _ _) φ' hker
+  obtain ⟨ψ, hψ⟩ := exists_factor _ (MonoidHom.subgroupMap_surjective _ _) φ' hker
   have hψs : Function.Surjective ψ := by
     intro j
     obtain ⟨m, rfl⟩ := hφ' j
@@ -426,7 +406,7 @@ theorem image_eq_top {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y) {c : Y
       Subtype.ext (by simpa using hc3)
     rw [← map_pow, h, map_one]
   let σ : MulAut (↥Λ ⧸ θΛ) := Sec4.thetaQuotMulAut ↥Λ τ
-  have hσ1 : σ = 1 := (mem_thetaQuotCentralizer_iff'.mp hcΛ).choose_spec
+  have hσ1 : σ = 1 := (Sec14.Proof142Res.mem_thetaQuotCentralizer_iff'.mp hcΛ).choose_spec
   have hfix : fixedSubgroup σ = (fixedSubgroup τ).map π := fixedSubgroup_thetaQuotMulAut τ hτ3
   have hFtop : ∀ y : ↥Λ ⧸ θΛ, ∃ x ∈ fixedSubgroup τ, π x = y := by
     intro y
@@ -493,7 +473,7 @@ theorem image_eq_top {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y) {c : Y
     have : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot L).mpr hL1
     have : Nontrivial ↥M₁ := (Subgroup.subgroupOfEquivOfLe hLΛ).symm.injective.nontrivial
     exact Group.IsPerfect.not_isSolvable M₁ inferInstance
-  exact eq_top_of_perfect_subnormal hΛ.2.2 hPperf hPsub hne
+  exact Sec4.Item426.eq_top_of_isPerfect_of_isSubnormal hΛ.2.2 hPperf hPsub hne
 
 theorem mem_normalizer_of_mem {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y)
     {L X U : Subgroup Y} (hLperf : Group.IsPerfect L) (hLΛ : L ≤ Λ) (hL1 : L ≠ ⊥)
@@ -558,7 +538,7 @@ theorem mem_thetaQuotCentralizer_of_mem {Λ : Subgroup Y} (hΛ : Λ ∈ thetaCom
     (hXU : X ≤ Subgroup.normalizer (U : Set Y)) (hUsol : Group.IsSolvable U) {u : Y}
     (hu : u ∈ U) : u ∈ Sec4.thetaQuotCentralizer Λ := by
   have huN := mem_normalizer_of_mem hΛ hLperf hLΛ hL1 hLX hUX hXU hUsol hu
-  refine mem_thetaQuotCentralizer_iff'.mpr ⟨huN, ?_⟩
+  refine Sec14.Proof142Res.mem_thetaQuotCentralizer_iff'.mpr ⟨huN, ?_⟩
   set θΛ := aschbacherSolvableCore 3 ↥Λ with hθΛ
   have : Group.IsPerfect (↥Λ ⧸ θΛ) := hΛ.2.2.1
   have hquasi : CFSG.IsQuasisimple (↥Λ ⧸ θΛ) := hΛ.2.2

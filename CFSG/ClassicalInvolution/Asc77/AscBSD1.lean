@@ -17,11 +17,6 @@ local notation "𝒞" => CFSG.ClassicalInvolution.Generic.CoreAssembly.conjClass
 
 set_option linter.unusedSectionVars false
 
-theorem pos_exp_of_five_le {p f : ℕ} (hq : 5 ≤ p ^ f) : 0 < f := by
-  refine Nat.pos_of_ne_zero ?_
-  rintro rfl
-  simp at hq
-
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
 
 
@@ -41,8 +36,8 @@ theorem exists_conj_of_compMem {j : Fin C.D.card} (m : CompMem C j) :
   have h1 : IsClassicalMember p f m.N (g₁ * g₂⁻¹ * z * (g₁ * g₂⁻¹)⁻¹) := by
     rw [← hN]
     exact C.K_cl.conj (g₁ * g₂⁻¹)
-  exact (m.hn.eq_of_isCentralInvolution C.hp (pos_exp_of_five_le C.hq)
-    (isCentralInvolution_of_isClassicalMember h1)).symm
+  exact (m.hn.eq_of_isCentralInvolution C.hp (CFSG.ClassicalInvolution.Generic.CoreAssembly.pos_of_five_le C.hq)
+    (IsClassicalMember.isCentralInvolution h1)).symm
 
 variable {C}
 
@@ -73,8 +68,8 @@ theorem compMem_ne_K {j : Fin C.D.card} (hj : ¬ (C.D.tag j = .PSL ∧ C.D.rank 
   have hn := m.hn
   rw [h] at hn
   exact involution_ne hj m
-    (hn.eq_of_isCentralInvolution C.hp (pos_exp_of_five_le C.hq)
-      (isCentralInvolution_of_isClassicalMember C.K_cl)).symm
+    (hn.eq_of_isCentralInvolution C.hp (CFSG.ClassicalInvolution.Generic.CoreAssembly.pos_of_five_le C.hq)
+      (IsClassicalMember.isCentralInvolution C.K_cl)).symm
 
 theorem nb_comm_of_range {b j : Fin C.D.card} (hjb : j ≠ b) (mb : CompMem C b) {y : OddQuot z}
     (hy : y ∈ (C.psi j).range) : nb mb * y = y * nb mb := by
@@ -131,8 +126,8 @@ theorem exists_fund_conj_twin (hno : ∀ A : Subgroup G, ¬ Theorem5.FuzzyFrameO
     let m' : CompMem C j := ⟨conjSub g⁻¹ T, g⁻¹ * z * g, R, hT'tq, hT'cl, hR, himg.symm⟩
     obtain ⟨hcl, -⟩ := classical_of_nbar_eq C hj m' (hall m')
     have hzz : g⁻¹ * z * g = z :=
-      hcl.eq_of_isCentralInvolution C.hp (pos_exp_of_five_le C.hq)
-        (isCentralInvolution_of_isClassicalMember hT'cl)
+      hcl.eq_of_isCentralInvolution C.hp (CFSG.ClassicalInvolution.Generic.CoreAssembly.pos_of_five_le C.hq)
+        (IsClassicalMember.isCentralInvolution hT'cl)
     refine involution_ne hb mb ?_
     have e : z * g = g * z := by
       calc z * g = (g * (g⁻¹ * z * g)) := by group

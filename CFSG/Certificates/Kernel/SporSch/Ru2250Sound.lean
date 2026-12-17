@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.SporSch.MathieuBTSplit
 public import CFSG.Certificates.Kernel.Spor.RawSound
 import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -18,19 +20,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2.Native CFSG.Certificate
 
 variable {n w : Nat}
 
-theorem allN_iff {k : Nat} {f : Nat → Bool} : allN k f = true ↔ ∀ i < k, f i = true :=
-  ⟨allN_spec, PackFld.allN_of_forall⟩
-
-theorem allLt_eq_allN {k : Nat} {f g : Nat → Bool} (e : ∀ i < k, f i = g i) :
-    allLt k f = allN k g := by
-  apply Bool.eq_iff_iff.mpr
-  rw [CFSG.Monster.B.Co2.allLt_iff, allN_iff]
-  exact ⟨fun h i hi => (e i hi) ▸ h i hi, fun h i hi => (e i hi).symm ▸ h i hi⟩
-
-theorem nIf_eq (c : Bool) (a b : Nat) :
-    Bool.rec (motive := fun _ => Nat) b a c = if c = true then a else b := by
-  cases c <;> rfl
-
 theorem cntK_eq (TR : Nat → Nat) (o0 o1 c1 : Nat) (P : Nat → Nat → Nat → Nat → Bool)
     (lo len : Nat) : cntK TR o0 o1 c1 P lo len = ∑ i ∈ range len, ∑ b ∈ range c1,
       if P (lo + i) b (TR (o0 + (lo + i))) (TR (o1 + b)) = true then 1 else 0 := by
@@ -38,12 +27,12 @@ theorem cntK_eq (TR : Nat → Nat) (o0 o1 c1 : Nat) (P : Nat → Nat → Nat →
   rw [CFSG.KS.SporSch.MBT.foldN_add' (g := fun i => ∑ b ∈ range c1,
       if P (lo + i) b (TR (o0 + (lo + i))) (TR (o1 + b)) = true then 1 else 0), Nat.zero_add]
   intro i s
-  rw [PackFld.strictN_eqP, PackFld.strictN_eqP,
+  rw [QMdlK.strictN_q, QMdlK.strictN_q,
     CFSG.KS.SporSch.MBT.foldN_add' (g := fun b => if P (lo + i) b (TR (o0 + (lo + i))) (TR (o1 + b)) = true
       then 1 else 0), Nat.zero_add]
   · rfl
   · intro b s'
-    rw [PackFld.strictN_eqP, nIf_eq]
+    rw [QMdlK.strictN_q, KC.SlpM.chk_nIf]
     rfl
 
 theorem cntK_blocks (TR : Nat → Nat) (o0 o1 c1 : Nat) (P : Nat → Nat → Nat → Nat → Bool)
@@ -136,7 +125,7 @@ omit h0 in
 include h1 in
 theorem comp_get {x : Nat} (hx : x < n) :
     (compA n (unpack n w T0) (unpack n w T1))[x]! = tv w (mask w) T0 T1 x := by
-  rw [CFSG.Monster.B.Co2.compA_get hx, Orb.unpack_get hx, Orb.unpack_get (h1 x hx)]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, SporSch.unpack_getT hx, SporSch.unpack_getT (h1 x hx)]
   rfl
 
 include h0 h1 in
@@ -147,8 +136,8 @@ theorem sq_eq : eqA n (compA n (compA n (unpack n w T0) (unpack n w T1))
       (compA n (unpack n w T0) (unpack n w T1))) (idA n) =
     allN n (fun x => Nat.beq (tv w (mask w) T0 T1 (tv w (mask w) T0 T1 x)) x) := by
   unfold eqA
-  refine allLt_eq_allN fun x hx => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hx, comp_get h1 hx, comp_get h1 (tv_lt h0 h1 hx),
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun x hx => ?_
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, comp_get h1 hx, comp_get h1 (tv_lt h0 h1 hx),
     CFSG.Monster.B.Co2.idA_get hx]
   cases e : Nat.beq (tv w (mask w) T0 T1 (tv w (mask w) T0 T1 x)) x
   · simp only [beq_eq_false_iff_ne]
@@ -159,7 +148,7 @@ include h1 in
 theorem id_eq : eqA n (compA n (unpack n w T0) (unpack n w T1)) (idA n) =
     allN n (fun x => Nat.beq (tv w (mask w) T0 T1 x) x) := by
   unfold eqA
-  refine allLt_eq_allN fun x hx => ?_
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun x hx => ?_
   rw [comp_get h1 hx, CFSG.Monster.B.Co2.idA_get hx]
   cases e : Nat.beq (tv w (mask w) T0 T1 x) x
   · simp only [beq_eq_false_iff_ne]
@@ -174,20 +163,12 @@ theorem invol_eq : (eqA n (compA n (compA n (unpack n w T0) (unpack n w T1))
   cases allN n (fun x => Nat.beq (tv w (mask w) T0 T1 (tv w (mask w) T0 T1 x)) x) <;>
     cases allN n (fun x => Nat.beq (tv w (mask w) T0 T1 x) x) <;> rfl
 
-theorem length_filter_range (q : Nat → Bool) :
-    ∀ k, ((List.range k).filter q).length = ∑ i ∈ range k, if q i = true then 1 else 0
-  | 0 => rfl
-  | k + 1 => by
-    rw [List.range_succ, List.filter_append, List.length_append, length_filter_range q k,
-      sum_range_succ]
-    cases h : q k <;> simp [List.filter, h]
-
 include h1 in
 theorem fixedList_length :
     (fixedList n (compA n (unpack n w T0) (unpack n w T1))).length = fixK n w (mask w) T0 T1 := by
   unfold fixedList fixK
   rw [CFSG.KS.SporSch.MBT.foldN_add' (g := fun x => if Nat.beq (tv w (mask w) T0 T1 x) x = true then 1 else 0)
-    (fun x s => by rw [nIf_eq]; rfl), Nat.zero_add, length_filter_range]
+    (fun x s => by rw [KC.SlpM.chk_nIf]; rfl), Nat.zero_add, length_filter_range]
   refine sum_congr rfl fun x hx => ?_
   rw [comp_get h1 (mem_range.mp hx)]
   cases e : Nat.beq (tv w (mask w) T0 T1 x) x
@@ -201,9 +182,9 @@ theorem comm_eq {X : Nat} (hX : ∀ x < n, pg w (mask w) X x < n) :
       (compA n (unpack n w X) (compA n (unpack n w T0) (unpack n w T1))) =
     cmK n w (mask w) T0 T1 X := by
   unfold eqA cmK
-  refine allLt_eq_allN fun x hx => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hx, CFSG.Monster.B.Co2.compA_get hx, Orb.unpack_get hx,
-    comp_get h1 (hX x hx), comp_get h1 hx, Orb.unpack_get (tv_lt h0 h1 hx)]
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun x hx => ?_
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx, SporSch.unpack_getT hx,
+    comp_get h1 (hX x hx), comp_get h1 hx, SporSch.unpack_getT (tv_lt h0 h1 hx)]
   cases e : Nat.beq (tv w (mask w) T0 T1 (pg w (mask w) X x)) (pg w (mask w) X (tv w (mask w) T0 T1 x))
   · simp only [beq_eq_false_iff_ne]
     exact fun h => absurd (Nat.beq_eq.mpr h) (by simp [e])
@@ -219,9 +200,9 @@ theorem pair_eq {X Y : Nat} (hX : ∀ x < n, pg w (mask w) X x < n) :
       allN n (fun x => Nat.beq (tv w (mask w) T0 T1 (pg w (mask w) X x))
         (pg w (mask w) Y (tv w (mask w) T0 T1 x))) := by
     unfold eqA
-    refine allLt_eq_allN fun x hx => ?_
-    rw [CFSG.Monster.B.Co2.compA_get hx, CFSG.Monster.B.Co2.compA_get hx, Orb.unpack_get hx,
-      comp_get h1 (hX x hx), comp_get h1 hx, Orb.unpack_get (tv_lt h0 h1 hx)]
+    refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun x hx => ?_
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx, SporSch.unpack_getT hx,
+      comp_get h1 (hX x hx), comp_get h1 hx, SporSch.unpack_getT (tv_lt h0 h1 hx)]
     cases e : Nat.beq (tv w (mask w) T0 T1 (pg w (mask w) X x))
       (pg w (mask w) Y (tv w (mask w) T0 T1 x))
     · simp only [beq_eq_false_iff_ne]

@@ -22,6 +22,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -47,15 +48,6 @@ structure Hyp {A N : Type} [CommGroup A] [Group N] [MulDistribMulAction N A]
 
 variable {A N : Type} [CommGroup A] [Group N] [MulDistribMulAction N A]
   {T : Subgroup N} {v₀ : A} {Z₁ Z₂ : Subgroup A}
-
-private lemma eq_pair_of_ncard_eq_two {α : Type*} {s : Set α} {a : α}
-    (hs : s.ncard = 2) (ha : a ∈ s) : ∃ b, b ≠ a ∧ s = {a, b} := by
-  rw [Set.ncard_eq_two] at hs
-  obtain ⟨x, y, hxy, rfl⟩ := hs
-  rw [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with h | h
-  · rw [h]; exact ⟨y, hxy.symm, rfl⟩
-  · rw [h]; exact ⟨x, hxy, Set.pair_comm x y⟩
 
 private lemma mul_perm_three {M : Type*} [CommMonoid M] [DecidableEq M] {x y z : M} {f : M → M}
     (hf : Function.Injective f) (hx : f x ∈ ({x, y, z} : Finset M))

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.PaperSteps
 public import CFSG.CGT.Timmesfeld75.Sec3Odd
 public import CFSG.CGT.Timmesfeld75.Sec3Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem MaxPair.sec3_conj (hP : MaxPair T T₁) (hS : Sec3Global T) {h : G}
   rw [hconj]
   refine hS (h * x₀) (by rw [← hconj]; exact hP.conjSubgroup_ne hh) ?_
   rw [← hconj, normIn_conjSubgroup_of_mem_normalizer hh]
-  exact fun h0 => hP.nontriv (conjSubgroup_eq_bot_iff.1 h0)
+  exact fun h0 => hP.nontriv (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
 
 theorem Cfg.inf_centralizer_normIn (c : Cfg T T₁) :
     T ⊓ Subgroup.centralizer (normIn T₁ T : Set G) = normIn T T₁ := by
@@ -74,20 +75,20 @@ variable [Finite G]
 theorem Sec3.exists_swap (hS : Sec3 T T₁) :
     ∃ s ∈ T ⊔ T₁, s * s = 1 ∧ conjSubgroup s T = T₁ ∧ conjSubgroup s T₁ = T := by
   obtain ⟨x₀, hx₀X, hx₀⟩ := hS.conj
-  obtain ⟨a, haT, haM⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
-  obtain ⟨b, hbc, hbM⟩ := IsConcreteLE.not_le_iff_exists.1 (hS.not_conj_le_cfgM hx₀X)
+  obtain ⟨a, haT, haM⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
+  obtain ⟨b, hbc, hbM⟩ := not_le_iff_exists_mem_notMem.1 (hS.not_conj_le_cfgM hx₀X)
   have hbT₁ : b ∈ T₁ := hx₀ ▸ hbc
   have hT₁ne : conjSubgroup 1 T ≠ conjSubgroup x₀ T := by
     rw [conjSubgroup_one, ← hx₀]
     exact hS.cfg.left_ne_right
   have haX : a ∈ T ⊔ T₁ := Subgroup.mem_sup_left haT
   have hbX : b ∈ T ⊔ T₁ := Subgroup.mem_sup_right hbT₁
-  have haa : a * a = 1 := elemAbelian_mul_self hS.cfg.wc.1 haT
-  have hbb : b * b = 1 := elemAbelian_mul_self hS.cfg.wc₁.1 hbT₁
+  have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 haT
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc₁.1 hbT₁
   have hodd := hS.odd_orderOf_mul (one_mem _) hx₀X hT₁ne (by rwa [conjSubgroup_one]) haM hbc hbM
   obtain ⟨k, hk⟩ := hodd
   set w := a * b with hw
-  have hinv : a * w * a⁻¹ = w⁻¹ := left_invol_inverts haa hbb
+  have hinv : a * w * a⁻¹ = w⁻¹ := dihedral_conj haa hbb
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
   have hwn : w ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one _
   have hconj : a * w ^ k * a⁻¹ = (w ^ k)⁻¹ := by rw [← conj_pow, hinv, inv_pow]
@@ -131,7 +132,7 @@ theorem Sec3.card_normIn_swap (hS : Sec3 T T₁) :
   obtain ⟨s, -, -, hTs, hT₁s⟩ := hS.exists_swap
   have h := normIn_conj s T T₁
   rw [hTs, hT₁s] at h
-  rw [h, card_conjSubgroup]
+  rw [h, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 theorem Sec3.exists_mem_normIn₁_conj_eq (hS : Sec3 T T₁) {x u : G} (hx : x ∈ T)
     (hxM : x ∉ cfgM T T₁) (hu : u ∈ normIn T T₁) :

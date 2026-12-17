@@ -5,6 +5,7 @@ public import CFSG.Certificates.MergePrimitivity
 public import CFSG.Certificates.NativeInvariantMerge
 public import CFSG.Sporadic.ONOddCore.TreeOrbit
 public import CFSG.Sporadic.Co1Block.CompQuot
+import Certificates.Kernel.Co1B.Prim2045
 
 public noncomputable section
 
@@ -19,19 +20,11 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 theorem twoBStrong_size :
     twoBStrong.size = 6 := twoB_tri_parts.2.2.2.2.2.1
 
-theorem twoB_baseArr : baseArr 1365 twoBChainBase = twoBChainBase.toArray := by decide
-
 theorem twoB_chainOK :
     rawChainOK 1365 (twoBStrong.extract 0 2) twoBStrong
     (baseArr 1365 twoBChainBase) twoBW 4 = true := by
-  rw [twoB_baseArr]
+  rw [CertificateChecks.KernelCo1B.Tri2045.base_eq']
   exact twoB_tri_parts.2.2.2.2.2.2.2.2.1
-
-theorem twoB_allPerms : allPermsOK 1365 twoBStrong = true := by
-  rw [allPermsOK, allLt_iff]
-  intro j hj
-  have := (chainCheckFacts twoB_chainOK).strong_inv j hj
-  rwa [rawInvs, getElem!_map_of_lt hj] at this
 
 theorem twoB_nodup : (finList 1365 twoBChainBase).Nodup := by decide
 
@@ -52,17 +45,13 @@ abbrev yBar :
 abbrev twoBD :
     Subgroup (Equiv.Perm (Fin 1365)) := Subgroup.closure {xBar, yBar}
 
-theorem strong_rep {j : ℕ} (hj : j < 6) :
-    Rep 1365 twoBStrong[j]! (permOfArr 1365 twoBStrong[j]!) :=
-  rep_of_allPermsOK twoB_allPerms (by rw [twoBStrong_size]; exact hj)
-
 theorem strong0_eq :
     permOfArr 1365 twoBStrong[0]! = xBar :=
-  eq_of_eqA (strong_rep (by norm_num)) rep_x twoB_tri_parts.2.2.2.2.2.2.1
+  eq_of_eqA (CertificateChecks.KernelCo1B.Tri2045.strong_rep (by norm_num)) rep_x twoB_tri_parts.2.2.2.2.2.2.1
 
 theorem strong1_eq :
     permOfArr 1365 twoBStrong[1]! = yBar :=
-  eq_of_eqA (strong_rep (by norm_num)) rep_y twoB_tri_parts.2.2.2.2.2.2.2.1
+  eq_of_eqA (CertificateChecks.KernelCo1B.Tri2045.strong_rep (by norm_num)) rep_y twoB_tri_parts.2.2.2.2.2.2.2.1
 
 theorem range_strong :
     Set.range (fun i : Fin 2 => permOfArr 1365 twoBStrong[(i : ℕ)]!) = {xBar, yBar} := by
@@ -83,8 +72,8 @@ theorem twoBQ_original :
 
 theorem card_twoBD :
     Nat.card twoBD = 251596800 := by
-  rw [← twoBQ_original, card_ofArrays twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK,
-    twoB_baseArr, twoB_tri_parts.2.2.2.2.2.2.2.2.2.1]
+  rw [← twoBQ_original, card_ofArrays CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK,
+    CertificateChecks.KernelCo1B.Tri2045.base_eq', twoB_tri_parts.2.2.2.2.2.2.2.2.2.1]
   rfl
 
 theorem mem_twoBD_of_sift
@@ -92,25 +81,25 @@ theorem mem_twoBD_of_sift
     (h : siftA 1365 (rawLevels 1365 twoBStrong twoBChainBase.toArray) twoBChainBase.toArray 0 g =
       true) : G ∈ twoBD := by
   rw [← twoBQ_original]
-  rw [← twoB_baseArr] at h
-  exact (siftA_iff_mem_ofArrays twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK hG).1 h
+  rw [← CertificateChecks.KernelCo1B.Tri2045.base_eq'] at h
+  exact (siftA_iff_mem_ofArrays CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK hG).1 h
 
 theorem strong_mem
     {j : ℕ} (hj : j < 6) : permOfArr 1365 twoBStrong[j]! ∈ twoBD := by
   rw [← twoBQ_original]
-  exact strong_mem_ofArrays twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK
+  exact strong_mem_ofArrays CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK
     (by rw [twoBStrong_size]; exact hj)
 
 theorem twoBD_exists_apply
     (z : Fin 1365) : ∃ g ∈ twoBD, g 0 = z := by
   have hfull : ((rawLevels 1365 twoBStrong (baseArr 1365 twoBChainBase))[0]!).pts.size = 1365 := by
-    rw [twoB_baseArr]
+    rw [CertificateChecks.KernelCo1B.Tri2045.base_eq']
     exact levelSize_of_orbitSizes twoB_tri_parts.2.2.2.2.2.2.2.2.2.1 (by norm_num)
   have h0 : 0 < twoBQ.baseCount := by
     show 0 < (finList 1365 twoBChainBase).length
     decide
   obtain ⟨g, hg, hgz⟩ := exists_mem_ofArrays_apply_base (hn := by norm_num)
-    (hk := twoBStrong_two_le) (hb := twoB_nodup) twoB_allPerms (by norm_num : 0 < 4)
+    (hk := twoBStrong_two_le) (hb := twoB_nodup) CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4)
     twoB_chainOK h0 hfull z
   refine ⟨g, twoBQ_original ▸ hg, ?_⟩
   have hb0 : twoBQ.base.get ⟨0, h0⟩ = 0 := rfl
@@ -139,7 +128,7 @@ theorem twoB_prim_parts : twoBChainBase = [0, 1, 2] ∧
       (cbfs 1365 1 twoBHSteps).pos[z]! < (cbfs 1365 1 twoBHSteps).pts.size ∨
       (cbfs 1365 5 twoBHSteps).pos[z]! < (cbfs 1365 5 twoBHSteps).pts.size ∨
       (cbfs 1365 83 twoBHSteps).pos[z]! < (cbfs 1365 83 twoBHSteps).pts.size := by
-  have h := twoB_prim_check
+  have h := CertificateChecks.KernelCo1B.Prim2045.twoB_prim_check
   simp only [twoBPrimCheckOf, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hA, hB⟩, hC⟩, hD⟩, hE⟩ := h
   simp only [twoBHTrees, twoBSubReps, List.map_cons, List.map_nil, List.zip_cons_cons,
@@ -175,7 +164,7 @@ theorem twoBHSteps_rep {j : ℕ} (hj : j < twoBHSteps.size) :
     Rep 1365 twoBHSteps[j]! (permOfArr 1365 twoBHSteps[j]!) := by
   obtain ⟨i, hi, e⟩ := twoBHSteps_get hj
   rw [e]
-  exact strong_rep hi
+  exact CertificateChecks.KernelCo1B.Tri2045.strong_rep hi
 
 theorem twoBHGens_getD {j : ℕ} (hj : j < twoBHSteps.size) :
     twoBHGens.getD j 1 = permOfArr 1365 twoBHSteps[j]! := by
@@ -290,7 +279,7 @@ theorem twoB_merge (j : Fin 3) : ∃ L, ValidInvariantMerge
         getElem!_pos _ _ (by rw [twoBStrong_size]; omega)]
       simp
     rw [e]
-    exact strong_rep (by omega)
+    exact CertificateChecks.KernelCo1B.Tri2045.strong_rep (by omega)
   have hx : ∀ j : Fin 3, twoBSubReps[(j : ℕ)]! < 1365 ∧
       mergeOK 1365 (twoBStrong.extract 0 2) 0 twoBSubReps[(j : ℕ)]!
         (Native.mergeSearch 1365 (twoBStrong.extract 0 2) 0 twoBSubReps[(j : ℕ)]!) = true := by

@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanWeakGenU43
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicMultD1
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem kFactAlphaThreeWeak_of_multD1_residuals
     KFactAlphaThreeWeak := by
   intro K _ _ hq hcat hZ hZp hZc hout T hT
   obtain ⟨i, ⟨e⟩⟩ := hcat
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have h3 : 3 ∣ Nat.card (Subgroup.center K) :=
     dvd_card_center_of_isPGroup Nat.prime_three hZ hZp
   cases i with

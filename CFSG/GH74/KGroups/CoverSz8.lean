@@ -15,6 +15,7 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,7 +85,7 @@ theorem sz8_cover :
   have hA := preimage_elementary π hπ Z hker hZc hel E hT2 hconj e1 e2 e3 h1 h2 h3 i1 i2 i3 i12
     i13 i23 i123
   have hAcard : Nat.card (E.comap π) = 32 := by
-    rw [card_comap_of_surjective π hπ E, hEcard, hker, hZcard]
+    rw [card_comap_surj π hπ E, hEcard, hker, hZcard]
   exact fun hG => not_genLE4_of_elementary (E.comap π) hA hAcard hG
 
 end CFSG.GH74.KGroups.CoverSz8

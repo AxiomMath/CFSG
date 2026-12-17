@@ -26,6 +26,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Quasithin.Background.E1Sec7
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -85,14 +88,8 @@ theorem card_le_of_le_of_injective_GL {G : Type*} [Group G] {X : Subgroup G} {ι
     (hpK : (p : K) ≠ 0) {φ : X →* GL ι K} (hφ : Function.Injective φ) {E : Subgroup G}
     (hEX : E ≤ X) (hE : IsElemAbelian p E) :
     Nat.card E ≤ p ^ (Fintype.card ι / OrdPNS.ordQ K p) := by
-  have h := card_le_pow_of_injective_GL hp hpK hφ (isElemAbelian_subgroupOf X hE)
+  have h := card_le_pow_of_injective_GL hp hpK hφ (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf X hE)
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv] at h
-
-theorem natCast_ne_zero_of_charTwo {K : Type*} [Field K] [CharP K 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  rw [Ne, CharP.cast_eq_zero_iff K 2]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h).symm
 
 end Linear
 
@@ -161,7 +158,7 @@ theorem card_le_of_le_subsystemGroup_zero
     [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card K - 1)
     {E : Subgroup (ModGL .F4 K)} (hE : E ≤ subsystemGroup .F4 K {j | j ≠ 0})
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 3 := by
-  have hpK := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   have hle : rootSpan .F4 K c3LeviRoots ≤ adjointGroup .F4 K := rootSpan_le_adjointGroup K _
   let φ : rootSpan .F4 K c3LeviRoots →* GL (Fin 3 ⊕ Fin 3) K :=
     (Subgroup.subtype _).comp ((c3LeviEquiv K).symm.toMonoidHom.comp
@@ -176,7 +173,7 @@ theorem card_le_of_le_subsystemGroup_three
     [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card K - 1)
     {E : Subgroup (ModGL .F4 K)} (hE : E ≤ subsystemGroup .F4 K {j | j ≠ 3})
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 3 := by
-  have hpK := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   have hle : rootSpan .F4 K b3LeviRoots ≤ adjointGroup .F4 K := rootSpan_le_adjointGroup K _
   let φ : rootSpan .F4 K b3LeviRoots →* GL (Fin 3 ⊕ Fin 3) K :=
     (Subgroup.subtype _).comp ((b3LeviEquiv (K := K)).symm.toMonoidHom.comp
@@ -274,12 +271,6 @@ theorem cartan_F4_entries :
     Tag.F4.cartan 3 3 = 2 := by
   decide
 
-theorem eq_one_of_sq_eq_one [CharP K 2] {u : Kˣ} (hu : u ^ 2 = 1) : u = 1 := by
-  have hu' : (u : K) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, hu, Units.val_one]
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have h : ((u : K) - 1) ^ 2 = 0 := by linear_combination hu' - ((u : K) - 1) * h2
-  exact Units.ext (by rw [Units.val_one]; exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h))
-
 theorem eq_one_of_torus_long_eq_short
     [CharP K 2] {ω a b : Kˣ} (hω : ω ^ 3 = 1)
     (h : torusElt .F4 K 0 ω * torusElt .F4 K 1 ω⁻¹ = torusElt .F4 K 2 a * torusElt .F4 K 3 b) :
@@ -296,14 +287,14 @@ theorem eq_one_of_torus_long_eq_short
   have h13 : Tag.F4.cartan 1 3 = 0 := by decide
   rw [h03, h13] at h3
   have ha : a = 1 := by
-    apply eq_one_of_sq_eq_one
+    apply units_eq_one_of_sq_eq_one
     have e : ω ^ (-1 : ℤ) * ω⁻¹ ^ (2 : ℤ) = (ω ^ 3)⁻¹ := by group
     rw [e, hω, inv_one, zpow_zero, mul_one] at h1
     have : a ^ (2 : ℤ) = 1 := by rw [← _root_.inv_inj, ← _root_.zpow_neg, ← h1, inv_one]
     exact_mod_cast this
   subst ha
   have hb : b = 1 := by
-    apply eq_one_of_sq_eq_one
+    apply units_eq_one_of_sq_eq_one
     simp at h3
     exact_mod_cast h3.symm
   subst hb
@@ -329,11 +320,11 @@ theorem eq_one_of_torus_short_eq_long
     simpa using this
   subst hb
   have ha : a = 1 := by
-    apply eq_one_of_sq_eq_one
+    apply units_eq_one_of_sq_eq_one
     simp at h0
     exact_mod_cast h0.symm
   subst ha
-  apply eq_one_of_sq_eq_one
+  apply units_eq_one_of_sq_eq_one
   simpa using h1
 
 
@@ -445,8 +436,8 @@ theorem card_le_mul_of_le_sup {G : Type*} [Group G] [Finite G] {p : ℕ} {A B : 
     calc Nat.card Et = Nat.card (Et.map Φ) := (Subgroup.card_map_of_injective hΦ).symm
       _ = Nat.card E := by rw [Subgroup.map_comap_eq_self (hrange.symm ▸ hE)]
   have hel : IsElemAbelian p Et := isElemAbelian_comap hΦ hEel
-  have h1 := hA (Et.map (MonoidHom.fst A B)) (isElemAbelian_map _ hel)
-  have h2 := hB (Et.map (MonoidHom.snd A B)) (isElemAbelian_map _ hel)
+  have h1 := hA (Et.map (MonoidHom.fst A B)) (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hel)
+  have h2 := hB (Et.map (MonoidHom.snd A B)) (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hel)
   have hinj : Nat.card Et ≤
       Nat.card (Et.map (MonoidHom.fst A B)) * Nat.card (Et.map (MonoidHom.snd A B)) := by
     rw [← Nat.card_prod]
@@ -464,7 +455,7 @@ theorem card_le_of_le_A2 (κ : F4A2Kind) [Finite K] [CharP K 2] {p : ℕ} (hp : 
     (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card K - 1) {X : Subgroup (ModGL .F4 K)}
     (hX : X ≤ subsystemGroup .F4 K {κ.i, κ.j}) (F : Subgroup X) (hF : IsElemAbelian p F) :
     Nat.card F ≤ p := by
-  have hpK := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   let φ : X →* GL (Fin 3) K :=
     (Matrix.SpecialLinearGroup.toGL.comp (f4A2Equiv K κ).toMonoidHom).comp
       (Subgroup.inclusion hX)

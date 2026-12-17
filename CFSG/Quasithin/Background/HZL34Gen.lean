@@ -23,12 +23,6 @@ open CFSG.Fischer Matrix CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.ModChk
   [(A 0 0).code.val, (A 0 1).code.val, (A 0 2).code.val, (A 1 0).code.val, (A 1 1).code.val,
     (A 1 2).code.val, (A 2 0).code.val, (A 2 1).code.val, (A 2 2).code.val]
 
-theorem f4_eq_of_code {x y : F4} (h : x.code.val = y.code.val) : x = y := by
-  cases x
-  cases y
-  congr
-  exact Fin.ext h
-
 theorem mcode_injective {A B : Matrix (Fin 3) (Fin 3) F4} (h : mcode A = mcode B) : A = B := by
   simp only [mcode, List.cons.injEq, and_true] at h
   obtain ⟨h00, h01, h02, h10, h11, h12, h20, h21, h22⟩ := h

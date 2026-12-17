@@ -31,6 +31,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LE7In
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL35EMain
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxH35Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoFinal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ section Certified
 theorem harris82Theorem1KProper_of_ci (hCI : GSLit.ClassicalInvolutionInput) :
     Harris82Theorem1KProper := by
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
-  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := GrSLit.gls3OddLieAutComponentsInput_holds
+  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := SeitzReduction.gls3OddLieAutComponentsInput
   have hES : Harris81Lemma35IdentEvenSporFact :=
     harris81Lemma35IdentEvenSporFact_of_spor hGLS hGA
       SolMax.H35.harris81Lemma35IdentSporFact_holds

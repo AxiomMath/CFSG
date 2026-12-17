@@ -103,7 +103,7 @@ private theorem card_sup_eq_mul {U V₀ V : Subgroup G} (hU : U ≤ V) (hV₀ : 
   rw [← Nat.card_prod]
   symm
   refine Nat.card_congr (Equiv.ofBijective
-    (fun p : U × V₀ => (⟨p.1.1 * p.2.1, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
+    (fun p : U × V₀ => (⟨p.1.1 * p.2.1, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ :
       ↥(U ⊔ V₀))) ⟨?_, ?_⟩)
   · rintro ⟨⟨u, hu⟩, ⟨w, hw⟩⟩ ⟨⟨u', hu'⟩, ⟨w', hw'⟩⟩ h
     have h' : u * w = u' * w' := congrArg Subtype.val h
@@ -140,7 +140,7 @@ omit [Finite G] in
 theorem exists_mul_of_mem_sup (h : Cex16 M V₀ V U S) {_y : G} (hy : _y ∈ U ⊔ V₀) :
     ∃ u ∈ U, ∃ w ∈ V₀, u * w = _y :=
   CFSG.LocalAnalysis.WeakClosure81.exists_mul_of_mem_sup h.le h.hyp.h6.le
-    (fun _x hx _y hy => B2F.isElemAbelian_comm h.hyp.h6.elemAbelian hx hy) hy
+    (fun _x hx _y hy => RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian hx hy) hy
 
 omit [Finite G] in
 theorem V_le_S (h : Cex16 M V₀ V U S) : V ≤ S := by
@@ -149,7 +149,7 @@ theorem V_le_S (h : Cex16 M V₀ V U S) : V ≤ S := by
   have hVc : V ≤ centralizer (U : Set G) := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact (B2F.isElemAbelian_comm hH.h6.elemAbelian hv (h.le hw)).symm
+    exact (RankThreeTheoremC.parity_comm hH.h6.elemAbelian hv (h.le hw)).symm
   have hVK : V ≤ M ⊓ centralizer (U : Set G) := le_inf hH.le_M hVc
   have hVnorm : (V.subgroupOf (M ⊓ centralizer (U : Set G))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVK]
@@ -171,7 +171,7 @@ theorem mQuot_sup (h : Cex16 M V₀ V U S) : E3.mQuot (U ⊔ V₀) U = mSub V₀
   have hX2 : IsPGroup 2 ↥(U ⊔ V₀) := hH.isPGroup.to_le (sup_le h.le hH.h6.le)
   have h1 := E3.card_eq_two_pow_mul hX2 (le_sup_left : U ≤ U ⊔ V₀)
   have h2 : Nat.card ↥(U ⊔ V₀) = Nat.card U * Nat.card V₀ :=
-    card_sup_eq_mul h.le hH.h6.le (fun x hx y hy => B2F.isElemAbelian_comm hH.h6.elemAbelian hx hy)
+    card_sup_eq_mul h.le hH.h6.le (fun x hx y hy => RankThreeTheoremC.parity_comm hH.h6.elemAbelian hx hy)
       h.inf_eq_bot
   have h0 : Nat.card V₀ = 2 ^ mSub V₀ := card_eq_two_pow_mSub (hH.isPGroup.to_le hH.h6.le)
   have hpos : 0 < Nat.card U := Nat.card_pos

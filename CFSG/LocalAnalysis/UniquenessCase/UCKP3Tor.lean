@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Defs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Model3
 public import Certificates.Data.HuppertU38Fix.Check
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.
   CFSG.RankThree.PartTwo.Sec4.Item434U38 U38Sylow U38Fix
 
 section Group
-
-theorem toral_orderOf_conj {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := (MulAut.conj g).orderOf_eq x
-  simpa [MulAut.conj_apply] using this
 
 theorem toral_not_mem_zpowers {G : Type*} [Group G] {e f : G} (he : orderOf e = 3)
     (h1 : f ≠ 1) (h2 : f ≠ e) (h3 : f ≠ e * e) : f ∉ Subgroup.zpowers e := by
@@ -55,7 +53,7 @@ theorem yCoverPlus_of_sylow_cover {G : Type} [Group G] [Finite G] (P : Sylow 3 G
       rw [MulAut.smul_def, MulAut.conj_inv_apply]
     rwa [e] at htQ
   have hzo : orderOf (g₁⁻¹ * t * g₁) = 3 := by
-    have := toral_orderOf_conj g₁⁻¹ t
+    have := Monster.GMS.orderOf_conj_aux g₁⁻¹ t
     rwa [inv_inv, ht] at this
   obtain ⟨u, a, b, hu⟩ := hcov _ hz hzo
   set v : G := g₁ * u⁻¹ with hv

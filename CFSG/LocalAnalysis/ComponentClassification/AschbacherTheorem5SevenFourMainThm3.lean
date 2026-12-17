@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Seven
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainInner
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -126,7 +127,7 @@ theorem false_of_thm3 (hin : SectionSevenBase) (hC : Counterexample G D 2 Abar)
     (hmemP x).mpr ⟨le_sup_right (a := A) hx, Subgroup.le_normalizer (hLmB (hT₀L hx)),
       hcentj x (hT₀L hx)⟩
   have hTP : IsSylowOf 2 T₀ P := by
-    obtain ⟨P₂, hP₂, hTP₂⟩ := exists_isSylowOf_le hT₀P hT₀2
+    obtain ⟨P₂, hP₂, hTP₂⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hT₀P hT₀2
     have heq : P₂ = T₀ := by
       refine le_antisymm (fun x hx => ?_) hTP₂
       obtain ⟨s, hs, a, ha, rfl⟩ := hframe.mem_sup_iff.mp ((hmemP x).mp (hP₂.le hx)).1
@@ -251,7 +252,7 @@ theorem false_of_thm3 (hin : SectionSevenBase) (hC : Counterexample G D 2 Abar)
     · apply hnd
       obtain ⟨n, hn, ⟨e⟩⟩ := hdih
       obtain ⟨P', hP'⟩ := hR
-      exact hasDihedralSylowTwo_of_mulEquiv (factorEquiv D (Abar i)).symm
+      exact CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer (factorEquiv D (Abar i)).symm
         ⟨P', n, hn, ⟨((P' : Subgroup (bar D A)).equivMapOfInjective _
           (bar D A).subtype_injective).trans ((MulEquiv.subgroupCongr hP').trans e)⟩⟩
   ·

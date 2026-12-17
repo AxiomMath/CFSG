@@ -161,3 +161,25 @@ theorem modelClauseZero_sl2 (p e : ℕ) (hp : p.Prime)
       (GaloisField p e) hadm hcard
 
 end CFSG.ClassicalInvolution.Generic
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3W
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible StatedSU
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem isPerfect_su_three_le {n : ℕ} (hn3 : 3 ≤ n) :
+    Group.IsPerfect (Su (GaloisField 3 2) 3 1 n) := by
+  have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=
+    CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
+  have h := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (n := n) hK hn3
+    (by intro h; have := congrArg Prod.snd h; norm_num at this)).1
+  have h2 := LocalCores.isQuasisimple_of_mulEquiv
+    (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK n)).symm h
+  exact h2.1
+
+end CFSG.ClassicalInvolution.Q3.Q3W

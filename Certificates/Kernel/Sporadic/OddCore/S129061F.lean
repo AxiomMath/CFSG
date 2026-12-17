@@ -7,6 +7,7 @@ public import Certificates.Kernel.Sporadic.OddCore.S129061K3
 public import Certificates.Kernel.Sporadic.Suz.EndK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuzEndModel
 public import CFSG.Certificates.Kernel.Spor.PSlpSound
+import CFSG.Shared.Sporadic.SuzOddCore.InvPerms
 
 public section
 
@@ -17,9 +18,6 @@ namespace CertificateChecks.KernelSpor.S129061
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KC.PSlp CFSG.KS.PSlp CFSG.Sporadic.SuzOddCore
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.ComponentClassification.RankTwoSporadic.Suz
   CertificateChecks.KernelSpor
-
-theorem strictB_val (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem endK_spec {D : Nat} {R : List Nat} {a b : Nat} (h : endK D R a b = true) :
     nthD R a D = Suz2306.B0 ∧ nthD R b D = Suz2306.B1 := by
@@ -32,16 +30,6 @@ theorem endK_spec {D : Nat} {R : List Nat} {a b : Nat} (h : endK D R a b = true)
         Nat.beq (nthD (x :: xs) b D) Suz2306.B1) = true := h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h'
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
-
-theorem prep_eq {P : Nat} {x y : Equiv.Perm (Fin 1782)} (hx : PRep 1782 11 P x)
-    (hy : PRep 1782 11 P y) : x = y :=
-  Equiv.ext fun p => Fin.ext ((hx p).symm.trans (hy p))
-
-theorem prep_tP {i : Nat} (hi : i < 4) :
-    PRep 1782 11 (SuzTP i) (suzInv i) := by
-  have h := rep_suzInv hi
-  rw [(OddCore.rep_facts hi).1] at h
-  exact prep_of_rep h
 
 theorem prep_B0 : PRep 1782 11 Suz2306.B0 suzB0 := by
   have h := rep_b0
@@ -62,7 +50,7 @@ theorem genK_sound {i : Nat}
   obtain ⟨hH, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hsG, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hsH, h⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_val, strictB_val, strictB_val] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨e0, e1⟩ := endK_spec h
   have pG := SuzEnd.prep_of hG
   have pH := SuzEnd.prep_of hH
@@ -99,9 +87,9 @@ theorem genK_sound {i : Nat}
   refine ⟨g, mem_suzM_of (SuzEnd.inMA_of hG hsG), k, mem_suzM_of (SuzEnd.inMA_of hH hsH), ?_⟩
   rw [suzM, Subgroup.closure_le]
   rintro _ (rfl | rfl)
-  · rw [prep_eq prep_B0 px0]
+  · rw [CFSG.KD.SuzThree13637.prep_eq13637 prep_B0 px0]
     exact hx0
-  · rw [prep_eq prep_B1 px1]
+  · rw [CFSG.KD.SuzThree13637.prep_eq13637 prep_B1 px1]
     exact hx1
 
 theorem gen_facts :

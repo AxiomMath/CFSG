@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem144Ba
 public import CFSG.Quasithin.H13.L32NLem14411d
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -20,16 +23,16 @@ theorem form_of_quadOf {U : Subgroup G} (D : HatModelU U) (e : D.V ≃ₗ[ZMod 2
   obtain ⟨v, hv, rfl⟩ := D.π_surj y
   have hsq : ∀ w ∈ U, w * w ∈ centerOf U := fun w hw => by
     rw [← L128A.HatU.π_eq_zero_iff D (U.mul_mem hw hw), D.π_mul w hw w hw]
-    exact add_self_zmod2 _
+    exact f2_add_self _
   have hq' : ∀ w ∈ U, quadOf Q (e (D.π w)) = ind (w * w) := fun w hw =>
-    L128A.HatU.zmod_two_eq_of_iff (by rw [hq w hw, ind_eq_zero])
+    zmod_two_eq_of_iff (by rw [hq w hw, ind_eq_zero])
   have hB : D.B (D.π u) (D.π v) = ind (u * v * u⁻¹ * v⁻¹) :=
-    L128A.HatU.zmod_two_eq_of_iff (by rw [D.B_spec u hu v hv, ind_eq_zero])
+    zmod_two_eq_of_iff (by rw [D.B_spec u hu v hv, ind_eq_zero])
   have hc : u⁻¹ * v * u * v⁻¹ ∈ centerOf U := by
     have := hcomm u⁻¹ (U.inv_mem hu) v hv
     simpa using this
   have hcd : ind (u⁻¹ * v * u * v⁻¹) = ind (u * v * u⁻¹ * v⁻¹) := by
-    apply L128A.HatU.zmod_two_eq_of_iff
+    apply zmod_two_eq_of_iff
     rw [ind_eq_zero, ind_eq_zero]
     constructor
     · intro h
@@ -57,25 +60,6 @@ theorem form_of_quadOf {U : Subgroup G} (D : HatModelU U) (e : D.V ≃ₗ[ZMod 2
   revert p r s
   decide
 
-theorem img8_eq_of_iso {T V : Subgroup G} {D : HatModelU (fsuU T V)}
-    {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)} {Q : Matrix (Fin 8) (Fin 8) (ZMod 2)}
-    {Γ : Subgroup (GL (Fin 8) (ZMod 2))} (hiso : IsModelIso D (l32nH T V) e Q Γ) :
-    img8 D e (l32nH T V) = Γ := by
-  ext γ
-  rw [mem_img8]
-  constructor
-  · rintro ⟨y, hy, hyN, rfl⟩
-    obtain ⟨γ', hγ', hγ'e⟩ := (hiso.img _).mp (L128A.HatU.rho_mem_img D hy hyN)
-    rwa [(matOf_eq_iff e _ γ').mpr hγ'e]
-  · intro hγ
-    have hψ : e.trans ((linOf γ).trans e.symm) ∈ D.img (l32nH T V) :=
-      (hiso.img _).mpr ⟨γ, hγ, fun v => by simp [linOf_apply]⟩
-    obtain ⟨y, hy, hyN, hye⟩ := (L128A.HatU.mem_img D).mp hψ
-    refine ⟨y, hy, hyN, ?_⟩
-    rw [hye, matOf_eq_iff]
-    intro v
-    simp [linOf_apply]
-
 variable [Finite G] {T L V V₂ : Subgroup G} {g : G} {D : HatModelU (fsuU T V)}
 
 namespace Base
@@ -97,7 +81,7 @@ theorem card_img_eq (D : HatModelU (fsuU T V)) {Y : Subgroup G} (hYH : Y ≤ l32
 
 theorem QT : pCoreOf 2 (l32nH T V) ≤ T :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  le_of_normalizes (isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow C.TH)
+  le_of_normalizes (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.TH)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _)
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _)
     (C.TH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
@@ -113,7 +97,7 @@ theorem card_imgT (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) {Γ : Subgroup (GL
   have hmul := Subgroup.relIndex_mul_relIndex (pCoreOf 2 (l32nH T V)) T (l32nH T V) C.QT C.TH
   rw [hH, ← hT] at hmul
   have hodd : ¬ 2 ∣ T.relIndex (l32nH T V) :=
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow C.TH).2.2
+    (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.TH).2.2
   have h2 : IsPGroup 2 ↥(img8 D e T) := by
     rw [img8_eq_map]
     exact (C.hyp.fsu.sylow.1.of_equiv
@@ -271,9 +255,9 @@ theorem mulVec_add_mem_hatE (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) {a : G} 
     rw [h2]
     exact Subgroup.inv_mem _ (by simpa [commutatorElement_def] using h1)
   have hcU : w * u * w⁻¹ * u⁻¹ ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem hwN hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' hwN hu) (Subgroup.inv_mem _ hu)
   refine ⟨D.π (w * u * w⁻¹ * u⁻¹), L128A.HatU.π_mem_hat D hcommE hcU, ?_⟩
-  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self_zmod2, LinearEquiv.coe_coe,
+  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self', LinearEquiv.coe_toLinearMap,
     map_add, ← matOf_mulVec, hev]
 
 theorem T_L1 : T ≤ Subgroup.normalizer (lOne L (fsuV1 T V) : Set G) := by
@@ -288,9 +272,9 @@ theorem relIndex_L1_inf : (lOne L (fsuV1 T V) ⊓ T).relIndex (lOne L (fsuV1 T V
     exact S.Lp3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPT : pCoreOf 2 (lOne L (fsuV1 T V)) ≤ T :=
-    le_of_normalizes (isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow C.TH)
+    le_of_normalizes (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.TH)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _)
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans L14411.L1H)
+      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans L14332.lOne_le_l32nH)
       (C.T_L1.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
   have hPle : pCoreOf 2 (lOne L (fsuV1 T V)) ≤ lOne L (fsuV1 T V) ⊓ T :=
     le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) hPT
@@ -311,7 +295,7 @@ theorem relIndex_L1_inf : (lOne L (fsuV1 T V) ⊓ T).relIndex (lOne L (fsuV1 T V
   · exact h3
 
 theorem relIndex_L1T : T.relIndex (lOne L (fsuV1 T V) ⊔ T) = 3 := by
-  have h1 := L32NSet14.card_sup_mul_card_inf C.T_L1
+  have h1 := L32A.TJ1.card_sup_mul_card_inf C.T_L1
   rw [sup_comm, inf_comm] at h1
   have h2 := Subgroup.relIndex_mul_card (lOne L (fsuV1 T V) ⊓ T) (lOne L (fsuV1 T V))
   rw [C.relIndex_L1_inf, inf_right_comm, inf_idem] at h2
@@ -326,7 +310,7 @@ theorem relIndex_L1T : T.relIndex (lOne L (fsuV1 T V) ⊔ T) = 3 := by
   rw [h4] at h3
   exact Nat.eq_of_mul_eq_mul_right hTpos (by rw [h3])
 
-theorem L1TH : lOne L (fsuV1 T V) ⊔ T ≤ l32nH T V := sup_le L14411.L1H C.TH
+theorem L1TH : lOne L (fsuV1 T V) ⊔ T ≤ l32nH T V := sup_le L14332.lOne_le_l32nH C.TH
 
 theorem card_img_L1T (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
     Nat.card (img8 D e (lOne L (fsuV1 T V) ⊔ T)) = Nat.card (img8 D e T) * 3 := by
@@ -336,12 +320,12 @@ theorem card_img_L1T (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
 
 theorem exists_L1_move {a : G} (ha : a ∈ V₂) (haV : a ∉ fsuV1 T V) :
     ∃ l, ∃ hl : l ∈ lOne L (fsuV1 T V),
-      D.ρ ⟨l, HN (L14411.L1H hl)⟩ (D.π a) ≠ D.π a := by
+      D.ρ ⟨l, HN (L14332.lOne_le_l32nH hl)⟩ (D.π a) ≠ D.π a := by
   obtain ⟨_, S⟩ := C.set14
   by_contra hall
   push Not at hall
   have hN : ∀ l ∈ lOne L (fsuV1 T V), l ∈ Subgroup.normalizer (V₂ : Set G) := fun l hl =>
-    C.mem_normalizer_of_fix D ha haV (L14411.L1H hl) (hall l hl)
+    C.mem_normalizer_of_fix D ha haV (L14332.lOne_le_l32nH hl) (hall l hl)
   have hle : conjClosure V₂ (L₁Of L (fsuV1 T V)) ≤ V₂ :=
     conjClosure_le fun x hx v hv =>
       (Subgroup.mem_normalizer_iff.mp (hN x (by rw [lOne_eq_L₁Of]; exact hx)) v).mp hv

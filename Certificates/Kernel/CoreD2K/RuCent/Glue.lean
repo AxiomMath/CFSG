@@ -25,6 +25,7 @@ noncomputable def fG (j : Nat) : Bool :=
 theorem len_eW : ruCentK.base.eW.length = 7 := rfl
 theorem len_gWs : ruCentK.base.gWs.length = 9 := rfl
 
+set_option maxHeartbeats 1000000 in
 theorem all_fE : ∀ k < ruCentK.base.eW.length, fE k = true := by
   rw [len_eW]
   intro k hk
@@ -38,6 +39,7 @@ theorem all_fE : ∀ k < ruCentK.base.eW.length, fE k = true := by
   | 6, _ => exact (fE.eq_1 6).trans k_e6
   | _ + 7, h => omega
 
+set_option maxHeartbeats 1000000 in
 theorem all_fG : ∀ j < ruCentK.base.gWs.length, fG j = true := by
   rw [len_gWs]
   intro j hj

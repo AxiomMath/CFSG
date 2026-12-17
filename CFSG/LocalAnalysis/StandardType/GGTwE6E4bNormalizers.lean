@@ -55,12 +55,6 @@ theorem rootChar_gamma3 (a : Fin Tag.E6.rank → Lˣ) :
   rw [h, rootChar_add, rootChar_add, rootChar_add, rootChar_nsmul_single]
   simp [rootChar_pi_single]
 
-omit [IsAlgClosed L] [CharP L 2] in
-theorem rootChar_neg_eq_inv (a : Fin Tag.E6.rank → Lˣ) (α : Fin Tag.E6.rank → ℤ) :
-    rootChar a (-α) = (rootChar a α)⁻¹ := by
-  have h : -α = 0 - α := by abel
-  rw [h, rootChar_sub, rootChar_zero, one_mul]
-
 noncomputable def canonicalY : ModGL Tag.E6 L := canonicalRep (coxeterSystem Tag.E6) L cE6
 
 omit [IsAlgClosed L] [CharP L 2] in
@@ -228,8 +222,8 @@ theorem normRoute_PQ
   have hPfield : (((b 1 * b 2 * b 4 : Lˣ) : L)) = 1 := by
     have h := congrArg (fun w : RootModule Tag.E6 L =>
       w (Sum.inr ⟨Pi.single (1 : Fin Tag.E6.rank) 1, hroot1⟩)) hPvec
-    rw [rootVec_eq_single_of_isRoot hroot1] at h
-    simpa [Finsupp.smul_apply, Finsupp.single_eq_same] using h
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hroot1] at h
+    simpa [smul_apply, Finsupp.single_eq_same] using h
   have hcalc3 : (n : Module.End L (RootModule Tag.E6 L))
       ((n : Module.End L (RootModule Tag.E6 L))
         ((n : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L (Pi.single 3 1)))) =
@@ -248,8 +242,8 @@ theorem normRoute_PQ
   have hQfield : ((b 3 ^ 3 : Lˣ) : L) = 1 := by
     have h := congrArg (fun w : RootModule Tag.E6 L =>
       w (Sum.inr ⟨Pi.single (3 : Fin Tag.E6.rank) 1, hroot3⟩)) hQvec
-    rw [rootVec_eq_single_of_isRoot hroot3] at h
-    simpa [Finsupp.smul_apply, Finsupp.single_eq_same] using h
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hroot3] at h
+    simpa [smul_apply, Finsupp.single_eq_same] using h
   exact ⟨b, hb, Units.ext hPfield, Units.ext hQfield⟩
 
 noncomputable def actualn' (n : ModGL Tag.E6 L) (k : ℤ) : ModGL Tag.E6 L :=
@@ -376,7 +370,7 @@ theorem n1_scalar_eq_one {b : Fin Tag.E6.rank → Lˣ} {r : Fin 3}
       using congrArg (fun u : Lˣ => (u : L)) hunit
   · have hunit : rootChar b (-gamma1) *
         (rootChar (diagTuple (1 : Lˣ) (frameOmega (L := L))) (-gamma1)) ^ (r : ℕ) = 1 := by
-      rw [rootChar_neg_eq_inv, rootChar_neg_eq_inv, rootChar_gamma1,
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_gamma1,
         rootChar_diagTuple_gamma1]
       rw [inv_pow, ← mul_inv]
       rw [show b 3 * (frameOmega (L := L) ^ 2) ^ (r : ℕ) = 1 by
@@ -386,7 +380,7 @@ theorem n1_scalar_eq_one {b : Fin Tag.E6.rank → Lˣ} {r : Fin 3}
       using congrArg (fun u : Lˣ => (u : L)) hunit
   · have hunit : rootChar b (-gamma2) *
         (rootChar (diagTuple (1 : Lˣ) (frameOmega (L := L))) (-gamma2)) ^ (r : ℕ) = 1 := by
-      rw [rootChar_neg_eq_inv, rootChar_neg_eq_inv, rootChar_gamma2,
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_gamma2,
         rootChar_diagTuple_gamma2]
       rw [inv_pow, ← mul_inv]
       rw [show b 1 * b 2 * b 3 * b 4 * (frameOmega (L := L) ^ 2) ^ (r : ℕ) = 1 by
@@ -396,7 +390,7 @@ theorem n1_scalar_eq_one {b : Fin Tag.E6.rank → Lˣ} {r : Fin 3}
       using congrArg (fun u : Lˣ => (u : L)) hunit
   · have hunit : rootChar b (-gamma3) *
         (rootChar (diagTuple (1 : Lˣ) (frameOmega (L := L))) (-gamma3)) ^ (r : ℕ) = 1 := by
-      rw [rootChar_neg_eq_inv, rootChar_neg_eq_inv, rootChar_gamma3,
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_gamma3,
         rootChar_diagTuple_gamma3]
       rw [inv_pow, ← mul_inv]
       rw [show b 1 * b 2 * b 3 ^ 2 * b 4 * (frameOmega (L := L)) ^ (r : ℕ) = 1 by
@@ -428,11 +422,11 @@ theorem Vlong_eq_span_fixedA2E6 :
   constructor
   · rintro ⟨ℓ, hℓ, rfl⟩
     obtain ⟨α, hα, hmem, rfl⟩ := (longWeight_label_iff ℓ).mp hℓ
-    exact ⟨α, hmem, rootVec_eq_single_of_isRoot hα⟩
+    exact ⟨α, hmem, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα⟩
   · rintro ⟨α, hmem, rfl⟩
     exact ⟨Sum.inr ⟨α, isRoot_of_mem_fixedA2E6 hmem⟩,
       (longWeight_label_iff _).mpr ⟨α, isRoot_of_mem_fixedA2E6 hmem, hmem, rfl⟩,
-      (rootVec_eq_single_of_isRoot (isRoot_of_mem_fixedA2E6 hmem)).symm⟩
+      (Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_of_mem_fixedA2E6 hmem)).symm⟩
 
 theorem exists_norm_adjusted_generator
     {E : Subgroup (ModGL Tag.E6 L)} [Finite E]

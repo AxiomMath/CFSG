@@ -15,7 +15,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-private theorem mk_mem_bar_iff [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
+public theorem mk_mem_bar_iff [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
     (y : M) : QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q S ↔ (y : G) ∈ S := by
   constructor
   · intro hy
@@ -29,7 +29,7 @@ private theorem mk_mem_bar_iff [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS :
     exact Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
 
 omit [Finite G] in
-private theorem mk_mem_conj_bar_iff [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
+public theorem mk_mem_conj_bar_iff [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
     (m y : M) :
     QuotientGroup.mk' (Q.subgroupOf M) y ∈
         conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q S) ↔
@@ -37,7 +37,7 @@ private theorem mk_mem_conj_bar_iff [(Q.subgroupOf M).Normal] {S : Subgroup G} (
   rw [mem_conjSubgroup, mem_conjSubgroup, ← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff hQS]
   rfl
 
-private theorem mem_normalizer_of_mk_mem_normalizer [(Q.subgroupOf M).Normal] {L : Subgroup G}
+public theorem mem_normalizer_of_mk_mem_normalizer [(Q.subgroupOf M).Normal] {L : Subgroup G}
     (hQL : Q ≤ L) (hLM : L ≤ M) (y : M)
     (hN : QuotientGroup.mk' (Q.subgroupOf M) y ∈
       Subgroup.normalizer (bar M Q L : Set (Mbar M Q))) :
@@ -149,7 +149,7 @@ theorem stroth34_caseA_n3 (hT75 : TimmesfeldTransitivityTI) (hc : Ctx M Q Z B) {
       conjSubgroup m (LB M Q B) = LB M Q B)
     (hSQ : ¬ hc.Spure ≤ Q) :
     n = 3 ∧ hc.Spure = LB M Q B := by
-  obtain ⟨t, htS, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hSQ
+  obtain ⟨t, htS, htQ⟩ := not_le_iff_exists_mem_notMem.mp hSQ
   have hSL : hc.Spure = LB M Q B := by
     refine le_antisymm (fun s hs => hs.1) fun t' ht' => ?_
     by_cases ht'Q : t' ∈ Q
@@ -167,5 +167,24 @@ theorem stroth34_caseA_n3 (hT75 : TimmesfeldTransitivityTI) (hc : Ctx M Q Z B) {
   have h2 : Nat.card Z ^ (n - 1) ≤ Nat.card Z ^ 2 := Nat.le_of_mul_le_mul_left hle Nat.card_pos
   have h3 : n - 1 ≤ 2 := (Nat.pow_le_pow_iff_right (by omega)).mp h2
   omega
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G}
+
+omit [Finite G] in
+public theorem mk_mem_normalizer_bar_of_normalizer [(Q.subgroupOf M).Normal] {S : Subgroup G}
+    (hQS : Q ≤ S) (y : M) (hy : (y : G) ∈ Subgroup.normalizer (S : Set G)) :
+    QuotientGroup.mk' (Q.subgroupOf M) y ∈ Subgroup.normalizer (bar M Q S : Set (Mbar M Q)) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro n
+  obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) n
+  rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff hQS, mk_mem_bar_iff hQS]
+  exact Subgroup.mem_normalizer_iff.mp hy (z : G)
 
 end CFSG.RankThree.GF2n.Stroth80

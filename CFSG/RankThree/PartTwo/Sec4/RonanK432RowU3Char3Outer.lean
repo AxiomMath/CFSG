@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432OuterTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +40,7 @@ theorem unitaryProj_three_injective_of_not_dvd (h : UnitaryFieldData p f K)
 
 theorem center_unitaryPSU_eq_bot_of_not_dvd (h : UnitaryFieldData p f K) (hq : ¬ 3 ∣ p ^ f + 1)
     (hq2 : 2 < p ^ f) : Subgroup.center (unitaryPSU h 3) = ⊥ :=
-  center_eq_bot_of_mulEquiv_of_center_eq_bot (unitaryPSUEquivSU_of_not_dvd h hq).symm
+  GorensteinWalter.center_eq_bot_of_mulEquiv (unitaryPSUEquivSU_of_not_dvd h hq).symm
     (by rw [center_unitarySU_three (h := h) hq2, unitaryScalars_three_eq_bot_of_not_dvd h hq])
 
 theorem isInnerAut_of_mem_psuConj_range_of_mod (h : UnitaryFieldData p f K)
@@ -97,9 +99,6 @@ theorem exists_congr_eq_psuField_of_mod {X : Type} [Group X] (h : UnitaryFieldDa
 
 end Unitary
 
-theorem unitaryFieldData_three_three : UnitaryFieldData 3 3 (GaloisField 3 (2 * 3)) :=
-  ⟨Nat.prime_three, by norm_num, GaloisField.card 3 (2 * 3) (by norm_num)⟩
-
 end U3Char3
 
 open U3Char3
@@ -124,7 +123,7 @@ theorem exists_fix_card_unitary_char_three {K : Type} [Field K] (h : UnitaryFiel
     rw [hτ]
     exact mem_range_unitaryProj_comp_suIncl_iff_of_not_dvd h hq hf h₀ y
   refine ⟨α.toMonoidHom.eqLocus (MonoidHom.id _), fun x => Iff.rfl, ?_⟩
-  rw [Nat.card_congr eC.toEquiv, card_unitarySU_three h₀]
+  rw [Nat.card_congr eC.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h₀]
   norm_num
 
 theorem outerRow_unitaryPSU_gf_twentyseven :
@@ -136,7 +135,7 @@ theorem outerRow_unitaryPSU_gf_twentyseven :
   obtain ⟨H, hH, hcard⟩ := exists_fix_card_unitary_char_three unitaryFieldData_three_three hα hout
   refine ⟨H, 6048, hH, ⟨1, by rw [hcard, mul_one]⟩, ?_⟩
   rw [← Nat.card_congr (unitaryPSUEquivSU_of_not_dvd unitaryFieldData_three_three hq).toEquiv,
-    card_unitarySU_three unitaryFieldData_three_three]
+    GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three unitaryFieldData_three_three]
   norm_num
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

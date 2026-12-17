@@ -40,7 +40,7 @@ theorem pt_spec (i : Fin 693) : singVec i ≠ 0 ∧ hU (singVec i) (singVec i) =
   unfold ptsOK at h
   rw [allN_iff] at h
   have h' := h i i.2
-  simp only [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.blt_eq] at h'
+  simp only [KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.blt_eq] at h'
   have e : singVec i = vec6 (fget SGL i 12) := by
     unfold singVec
     rw [sing_get i.2]

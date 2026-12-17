@@ -8,6 +8,8 @@ import CFSG.Quasithin.EmptyFaithful.E22PTor
 import CFSG.Quasithin.EmptyFaithful.E22PTr
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +32,7 @@ theorem typeIIo_torus_pgl2 {K : Type} [Field K] [Finite K]
       (∀ x ∈ P₀, b * x = x * b) ∧ (∀ x ∈ P₀, z * x * z⁻¹ = x⁻¹) ∧
       (∀ a ∈ A, a ∈ Subgroup.normalizer (P₀ : Set (PGL2 K))) ∧
       (∀ t ∈ S, (∀ a ∈ A, t * a = a * t) → t ∈ Subgroup.normalizer (P₀ : Set (PGL2 K))) := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hcard3 : 3 < Nat.card K := by omega
   have : (pslRange K).Normal := pslRange_normal hodd hcard3
   obtain ⟨m, hm3, ⟨e⟩⟩ := e22pl2pgl_sylow_dihedral_q hodd hq8 hS
@@ -75,7 +77,7 @@ theorem typeIIo_torus_pgl2 {K : Type} [Field K] [Finite K]
     intro hzU
     exact hbJ ((e22pl2pgl_involution_unique hUc hzU hbU hz2' hb2' hz1 hb1) ▸ hzJ)
   have hvw : v = w := by
-    rcases e22pl2pgl_mem_zpowers_involution hww hv with h | h
+    rcases mem_zpowers_involution hww hv with h | h
     · exfalso
       apply hzU
       rw [← huv, h, mul_one]
@@ -93,7 +95,7 @@ theorem typeIIo_torus_pgl2 {K : Type} [Field K] [Finite K]
   have hbU' : ∀ x ∈ U, b * x = x * b := fun x hx => hUcomm b hbU x hx
   have hab : z ∉ Subgroup.zpowers b := by
     intro hzb'
-    rcases e22pl2pgl_mem_zpowers_involution (by rw [← sq]; exact hb2') hzb' with h | h
+    rcases mem_zpowers_involution (by rw [← sq]; exact hb2') hzb' with h | h
     · exact hz1 h
     · exact hbJ (h ▸ hzJ)
   have hCN : Subgroup.centralizer ({b} : Set (PGL2 K)) ≤
@@ -127,7 +129,7 @@ theorem typeIIo_torus_pgl2 {K : Type} [Field K] [Finite K]
   have hNP : ∀ t ∈ Subgroup.normalizer (U : Set (PGL2 K)),
       t ∈ Subgroup.normalizer (P₀ : Set (PGL2 K)) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hxU, k, hk⟩ := (hP₀ x).1 hx
     refine (hP₀ _).2 ⟨(Subgroup.mem_normalizer_iff.mp ht x).mp hxU, k, ?_⟩
@@ -158,7 +160,7 @@ theorem typeIIo_torus_pgl2 {K : Type} [Field K] [Finite K]
     have := Subgroup.pow_index_mem (pslRange K) (x ^ j)
     rwa [pslRange_index_eq_two hodd] at this
   · intro y hy
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     rcases hAact y hy x ((hP₀ x).1 hx).1 with h | h
     · rw [h]
@@ -228,7 +230,7 @@ theorem typeIIo_torus_abstract {p : ℕ} (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p %
     have hodd : IsOddPrimePower (Nat.card (ZMod p)) := e22pl2pgl_isOddPrimePower hp7 hK
     have hq8 : Nat.card (ZMod p) % 8 = 1 ∨ Nat.card (ZMod p) % 8 = 7 := by rwa [hK]
     have hq7 : 7 ≤ Nat.card (ZMod p) := by rwa [hK]
-    have := e22pl2pgl_finite (ZMod p)
+    have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
     have htop : (⊤ : Subgroup H).map e.toMonoidHom = ⊤ :=
       Subgroup.map_top_of_surjective _ e.surjective
     have hS' : IsSylowIn 2 (S.map e.toMonoidHom) ⊤ := by
@@ -240,7 +242,7 @@ theorem typeIIo_torus_abstract {p : ℕ} (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p %
       show e z * e t = e t * e z
       rw [← map_mul, ← map_mul, hzc t ht]
     have hAab' : IsElemAbelian 2 (A.map e.toMonoidHom) :=
-      isElemAbelian_map_hom e.toMonoidHom hAab
+      GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map e.toMonoidHom hAab
     have hcard : Nat.card (A.map e.toMonoidHom) = Nat.card A :=
       Subgroup.card_map_of_injective e.injective
     have hAJ' : ¬ A.map e.toMonoidHom ≤ pslRange (ZMod p) := by
@@ -285,7 +287,7 @@ theorem typeIIo_torus_abstract {p : ℕ} (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p %
       rw [map_mul, map_mul, map_inv, map_inv]
       exact hzP _ hx
     · intro a ha
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       have hx' : e x ∈ P₀ := hx
       have h1 := (Subgroup.mem_normalizer_iff.mp
@@ -293,7 +295,7 @@ theorem typeIIo_torus_abstract {p : ℕ} (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p %
       show e (a * x * a⁻¹) ∈ P₀
       simpa using h1
     · intro t ht htA
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       have hx' : e x ∈ P₀ := hx
       have hcomm : ∀ a' ∈ A.map e.toMonoidHom, e t * a' = a' * e t := by
@@ -442,7 +444,7 @@ theorem typeIIo_local {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     exact Subgroup.mem_subgroupOf.mpr (hATQ (Subgroup.mem_subgroupOf.mp ha))
   set AH : Subgroup (↥Q ⧸ Y) := AQ.map π with hAH
   have hAHT : AH ≤ TH := Subgroup.map_mono hAQ'
-  have hAHab : IsElemAbelian 2 AH := isElemAbelian_map_hom π (isElemAbelian_subgroupOf hAQ hAab)
+  have hAHab : IsElemAbelian 2 AH := GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map π (isElemAbelian_subgroupOf hAQ hAab)
   have hAinj : ∀ a b : ↥Q, a ∈ AQ → b ∈ AQ → π a = π b → a = b := by
     intro a b ha hb hab
     have h1 : a⁻¹ * b ∈ Y := QuotientGroup.eq.mp hab
@@ -524,7 +526,7 @@ theorem typeIIo_local {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
   have hnormP : ∀ s : ↥Q, π s ∈ Subgroup.normalizer (Pbar : Set (↥Q ⧸ Y)) →
       (s : G) ∈ Subgroup.normalizer (P₀ : Set G) := by
     intro s hs
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro g hg
     obtain ⟨q, hqP, hqD, rfl⟩ := (hP₀mem g).1 hg
     obtain ⟨h1, h2⟩ := hcj s q hqD

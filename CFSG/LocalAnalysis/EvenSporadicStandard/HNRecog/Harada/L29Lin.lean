@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,21 +14,6 @@ variable {X : Type} [Group X]
 private lemma mem_conj_iff {A : Subgroup X} {r x : X}
     (hr : r ∈ normalizer (A : Set X)) : r * x * r⁻¹ ∈ A ↔ x ∈ A :=
   ((mem_normalizer_iff.mp hr) x).symm
-
-private lemma conj_mem_centralizer {i r w : X}
-    (hw : w ∈ centralizer ({i} : Set X)) :
-    r * w * r⁻¹ ∈ centralizer ({r * i * r⁻¹} : Set X) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-  calc (r * w * r⁻¹) * (r * i * r⁻¹)
-      = r * (w * i) * r⁻¹ := by group
-    _ = r * (i * w) * r⁻¹ := by rw [hw]
-    _ = (r * i * r⁻¹) * (r * w * r⁻¹) := by group
-
-private lemma mul_comm_of_mem {A : Subgroup X} (hA : IsElemAbelian 2 A) {a b : X}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have : IsMulCommutative A := hA.1
-  have h := mul_comm' (⟨a, ha⟩ : A) (⟨b, hb⟩ : A)
-  simpa using Subtype.ext_iff.mp h
 
 private lemma inf_centralizer_eq_bot {A : Subgroup X} {i r z : X} (hA : IsElemAbelian 2 A)
     (hr : r ∈ normalizer (A : Set X)) (hi2 : i * i = 1) (hr5 : r ^ 5 = 1)
@@ -67,7 +53,7 @@ private lemma inf_centralizer_eq_bot {A : Subgroup X} {i r z : X} (hA : IsElemAb
     calc (α * (r ^ 2)⁻¹) * z * (r ^ 2 * α⁻¹)
         = α * ((r ^ 2)⁻¹ * z * r ^ 2) * α⁻¹ := by group
       _ = ((r ^ 2)⁻¹ * z * r ^ 2) * α * α⁻¹ := by
-            rw [mul_comm_of_mem hA hαA hbA]
+            rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hαA hbA]
       _ = (r ^ 2)⁻¹ * z * r ^ 2 := by group
   have hzsq : (r ^ 2)⁻¹ * z * r ^ 2 = z := by
     rw [← hfix_alpha, ← hii']

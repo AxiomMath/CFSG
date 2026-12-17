@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.CTP.OutEmbed
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
 import CFSG.GroupTheory.WielandtProductBasic
 import CFSG.Walter.J1.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -146,7 +147,7 @@ theorem eq_one_of_le_of_commute {p : ℕ} [Fact p.Prime] {K : Subgroup X} [K.Nor
       hNmap (Subgroup.mem_map_of_mem K.subtype hn)
     apply Subtype.ext
     simpa using (hx ((n : ↥K) : X) hnX).symm
-  have hz1 := CFSG.Walter.J1.eq_one_of_mem_sylow_of_commute_normalizer
+  have hz1 := eq_one_of_mem_sylow_of_commute_normalizer
     (G := ↥K) hKnab T hzT hzcomm
   simpa [z] using congrArg Subtype.val hz1
 

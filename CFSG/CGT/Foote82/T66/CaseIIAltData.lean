@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote82.T66.CaseIIAlt
 public import CFSG.CGT.Foote82.T66.CaseIIHeart
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -91,17 +92,17 @@ theorem dt₀_cycleType : dt₀.cycleType = {2, 2} := by
   have h1 : (swap (0 : Fin 6) 1).IsCycle := isCycle_swap (by decide)
   have h2 : (swap (2 : Fin 6) 3).IsCycle := isCycle_swap (by decide)
   have hd : Equiv.Perm.Disjoint (swap (0 : Fin 6) 1) (swap 2 3) := by
-    rw [disjoint_iff_disjoint_support]
+    rw [disjoint_iff_disjoint_supportFinset]
     decide
-  rw [dt₀, hd.cycleType_mul, h1.cycleType, h2.cycleType, card_support_swap (by decide),
-    card_support_swap (by decide)]
+  rw [dt₀, hd.cycleType_mul, h1.cycleType, h2.cycleType, card_supportFinset_swap (by decide),
+    card_supportFinset_swap (by decide)]
   rfl
 
 theorem d3₀_cycleType : d3₀.cycleType = {3, 3} := by
-  have h1 : (swap (0 : Fin 6) 1 * swap 1 2).IsThreeCycle := card_support_eq_three_iff.mp (by decide)
-  have h2 : (swap (3 : Fin 6) 4 * swap 4 5).IsThreeCycle := card_support_eq_three_iff.mp (by decide)
+  have h1 : (swap (0 : Fin 6) 1 * swap 1 2).IsThreeCycle := card_supportFinset_eq_three_iff.mp (by decide)
+  have h2 : (swap (3 : Fin 6) 4 * swap 4 5).IsThreeCycle := card_supportFinset_eq_three_iff.mp (by decide)
   have hd : Equiv.Perm.Disjoint (swap (0 : Fin 6) 1 * swap 1 2) (swap 3 4 * swap 4 5) := by
-    rw [disjoint_iff_disjoint_support]
+    rw [disjoint_iff_disjoint_supportFinset]
     decide
   rw [d3₀, hd.cycleType_mul, h1, h2]
   rfl

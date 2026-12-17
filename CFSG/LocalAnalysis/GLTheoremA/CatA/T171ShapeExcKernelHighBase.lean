@@ -104,7 +104,7 @@ theorem frobGL_step [CharP L 2] (g : ModGL τ L) :
       exact units_map_entrywiseHom_diagramMap (t := t) (K := L) (σ := frobeniusEquiv L 2)
   have hσn : Units.map (entrywiseHom (frobeniusEquiv L 2).toRingHom) S.D.n = S.D.n := by
     obtain ⟨w, hw⟩ := S.D.n_weyl
-    have h := CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8Lift.units_map_entrywiseHom_canonicalRep
+    have h := RankThree.PartOne.KE.frobenius_canonicalRep
       (frobeniusEquiv L 2).toRingHom w
     simpa only [hw] using h
   have hcomp : (frobeniusEquiv L 2).toRingHom.comp Fr =
@@ -272,7 +272,7 @@ theorem det_cartan_eq_three_of_rank_six
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨σ (w • (β : Fin τ.rank → ℤ)), hf'.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := by

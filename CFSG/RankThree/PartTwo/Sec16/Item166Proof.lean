@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item163ProofR
 import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 public import CFSG.RankThree.PartTwo.Sec14.Item1411Strong
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped Pointwise
 
 section Suzuki
-
-theorem suzukiModel_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H') {p f : ℕ}
-    (h : CFSG.Blueprint.SuzukiModel H' p f) : CFSG.Blueprint.SuzukiModel H p f := by
-  obtain ⟨hp, a, ha, K, hK, hKf, hf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK, hKf, hf, hcard, ⟨e.trans e'⟩⟩
 
 theorem isSimpleGroup_of_suzukiModel {H : Type} [Group H]
     {p f : ℕ} (h : CFSG.Blueprint.SuzukiModel H p f) : IsSimpleGroup H := by
@@ -78,7 +74,7 @@ theorem ker_eq_top_of_not_suzukiModel_section {K T : Type}
     have e : K ⧸ θ ≃* (φ.range ⧸ N) :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective χ hχs)
-    exact hT φ.range N (suzukiModel_of_mulEquiv e.symm hSz)
+    exact hT φ.range N (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm hSz)
   ·
     have hCθK : C ⊔ θ = ⊤ := by
       have := congrArg (Subgroup.comap (QuotientGroup.mk' θ)) h1
@@ -170,14 +166,6 @@ section One
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
 
-omit [Finite G] in
-theorem isPerfect_of_mem_thetaComponentsIn {X K : Subgroup G} (hK : K ∈ thetaComponentsIn X) :
-    Group.IsPerfect ↥K := by
-  obtain ⟨hKX, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
-  have : Group.IsPerfect ↥(K.subgroupOf X) := hK'.1
-  exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKX).toMonoidHom)
-    (Subgroup.subgroupOfEquivOfLe hKX).surjective
-
 theorem rank3II_16_6_1_of (h : Sec17Std G A c L Y₀)
     (htheta : Step166Theta) (hgen : Gen166 A c) (hnosz : NoSz166 Y₀) {X : Subgroup G}
     (hX : X ∈ scriptY A) (hXΔ : X = delta A (lB A) X) {K : Subgroup G}
@@ -194,7 +182,7 @@ theorem rank3II_16_6_1_of (h : Sec17Std G A c L Y₀)
     rw [hKU]
     refine sup_le (inf_le_left.trans h.normalizer_c_le) ?_
     exact HeadProof.le_M_of_mem_scriptQPi_two h ⟨⟨hU.prop.1.1, le_top⟩, hU.prop.2⟩
-  have : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
+  have : Group.IsPerfect ↥K := Sec18.isPerfect_of_mem_thetaComponentsIn189 hK
   set φ := (actQuotPCore Y₀).comp (Subgroup.inclusion hKM) with hφ
   have hker : φ.ker = ⊤ :=
     ker_eq_top_of_not_suzukiModel_section
@@ -304,7 +292,7 @@ theorem not_suzukiModel_section_of_j2
       (CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model).2.2.2.2.1]
       at h1
     exact h1
-  have : Finite (MulAut Q) := KFacts.KP7.finite_mulAut Q
+  have : Finite (MulAut Q) := finite_mulAut_of_finite Q
   refine KFacts.KP7.not_suzukiModel_section (fun h13 => ?_) (fun h2 => ?_) X N
   · have := h13.trans hcard
     norm_num at this

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Radical
 public import CFSG.LocalAnalysis.ComponentClassification.AS81PlaneTrans
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Line
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -19,7 +20,7 @@ theorem eq_commutator_of_mem_normalizer (hF : Frame G A A R g E F) {j : G}
     (hjR : ∀ r ∈ R, j * r = r * j) (hCV : ∀ v ∈ E ⊓ F, j * v = v * j → v ∈ R)
     {Q : Subgroup G} (hQ : Q ∈ pointsIn R (E ⊓ F)) (hQR : Q ≠ R)
     (hjQ : j ∈ normalizer (Q : Set G)) : Q = ⁅E ⊓ F, zpowers j⁆ := by
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hVab : ∀ a ∈ E ⊓ F, ∀ b ∈ E ⊓ F, a * b = b * a := fun a ha b hb =>
@@ -35,7 +36,7 @@ theorem eq_commutator_of_mem_normalizer (hF : Frame G A A R g E F) {j : G}
       hVab q (hQ.1 hq) r (hRV hr))
   have hsup : R ⊔ Q = E ⊓ F := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hRV hQ.1) ?_
-    have h := card_sup_mul_card_inf hN
+    have h := card_sup_mul_card_inf_ch62 hN
     rw [inf_comm, hRQ, Subgroup.card_bot, mul_one, hQ4, hF.cardR, sup_comm] at h
     rw [card_inf_of_frame hF, h]
   have hdec : ∀ v ∈ E ⊓ F, ∃ r ∈ R, ∃ q ∈ Q, v = r * q := by
@@ -210,7 +211,7 @@ theorem card_inf_eq_of_le_sup (c : L34Cover ↥A) (hR : IsSylowOf 2 R (centraliz
   have hN : R ≤ normalizer ((D ⊓ A : Subgroup G) : Set G) := fun r hr =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx =>
       mem_centralizer_iff.mp (hRA hr) x hx.2)
-  have h1 := card_sup_mul_card_inf hN
+  have h1 := card_sup_mul_card_inf_ch62 hN
   have h2 : D ⊓ A ⊓ R = R ⊓ A :=
     le_antisymm (fun x hx => ⟨hx.2, hx.1.2⟩) (fun x hx => ⟨⟨hRD hx.1, hx.2⟩, hx.1⟩)
   rw [← eq_inf_sup_of_le_sup hRA hRD hDAR, hD64, hR4, h2] at h1
@@ -288,7 +289,7 @@ theorem exists_mem_eq_of_card_four {d : L34E16Cert}
     omega
   have hEAS : E ⊓ A ≤ rightConjugate T a :=
     le_of_le_sup_centralizer hS inf_le_right
-      ((isPGroup_two_of_isElemAbelian hF.elemE).to_le inf_le_left) fun y hy =>
+      ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE).to_le inf_le_left) fun y hy =>
         mem_sup_centralizer_of_commute c hNZ hS hhS hhK hy.2 (hcommE y hy.1 h (hZE hhS))
   have hSB : rightConjugate T a ≤ normalizer ((E ⊓ A : Subgroup G) : Set G) :=
     (radical_of_le c hNZ hS hEAS hEAe hcardEA).1
@@ -446,7 +447,7 @@ theorem isAffinePlane_points_of_card_four {d : L34E16Cert}
     (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A))
     (h4 : Nat.card (pointsIn R (E ⊓ F)) = 4) :
     IsAffinePlane ↥(pointsIn R E) (linesOf (pointLine R E)) := by
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hne : ∀ {a b : ↥(pointsIn R E)}, a ≠ b → (a : Subgroup G) ≠ b := fun h e =>

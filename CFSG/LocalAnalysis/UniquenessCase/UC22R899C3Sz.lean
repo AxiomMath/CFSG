@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -176,7 +177,7 @@ theorem uc22r899c3_exists_comm_lift_Sz {M K₁ K₂ A₀ : Subgroup G}
   have hA₀el : IsElemAbelian p (barImage M A₀) := (hA₀.subgroupOf M).map (uc22p21cPi M)
   have hA₀card : Nat.card (barImage M A₀) = p ^ 4 := by
     rw [← hA₀c, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₀M).toEquiv]
-    exact UC6S846.card_map_of_disjoint_ker (uc22p21cPi M) (A₀.subgroupOf M) hdisj
+    exact RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint (uc22p21cPi M) (A₀.subgroupOf M) hdisj
   have hord : ∀ {a : G} (ha : a ∈ M), orderOf a = q → orderOf (uc22p21cPi M ⟨a, ha⟩) = q := by
     intro a ha hao
     have hx : orderOf (⟨a, ha⟩ : ↥M) = q := (Subgroup.orderOf_coe (⟨a, ha⟩ : ↥M)).symm.trans hao

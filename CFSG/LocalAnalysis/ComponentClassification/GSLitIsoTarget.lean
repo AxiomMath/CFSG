@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitReach
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,7 +21,7 @@ theorem map_pPrimeCore_le_of_sup_eq {B L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_map_pPrimeCore_of_sup_eq hB (map_subtype_le _) ?_ ?_
   · exact le_normalizer.trans
-      (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic B (pPrimeCore 2 B))
+      (normalizer_le_normalizer_map_characteristic B (pPrimeCore 2 B))
   · rw [card_map_of_injective B.subtype_injective]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
@@ -46,7 +48,7 @@ theorem map_pPrimeCore_eq_inf_of_sup_eq {B L : Subgroup G}
     · rw [mem_subgroupOf] at hx ⊢
       refine mem_inf.mpr ⟨(g * x * g⁻¹ : B).2, ?_⟩
       have hgL : (g : G) ∈ normalizer (((pPrimeCore 2 L).map L.subtype : Subgroup G) : Set G) :=
-        UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L)
+        normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L)
           (le_normalizer ((le_sup_left.trans hB.le) g.2))
       exact (mem_normalizer_iff.mp hgL _).mp (mem_inf.mp hx).2
     · refine Nat.Coprime.coprime_dvd_right ?_ (pPrimeCore_coprime_card (p := 2) (G := L))
@@ -151,11 +153,11 @@ theorem a_mem (h : B2Setting a J S) : a ∈ S := by
   obtain ⟨P₀, hP₀⟩ := h.isSylow
   have hle : (P₀ : Subgroup H) ≤ (zpowers a ⊔ S).subgroupOf H := by
     rw [hP₀]
-    exact fun x hx => mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hx))
+    exact fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hx))
   have heq := P₀.maximal_isPGroup.eq_of_ge hQ.comap_subtype hle
   rw [Subgroup.comap_subtype] at heq
   have h1 : (⟨a, haH⟩ : H) ∈ (zpowers a ⊔ S).subgroupOf H :=
-    mem_subgroupOf.mpr (mem_sup_left (mem_zpowers a))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_zpowers a))
   rw [heq, hP₀] at h1
   exact mem_subgroupOf.mp h1
 
@@ -179,28 +181,13 @@ theorem GSIsoCorr.target_unique {a e : G} {J L L' : Subgroup G} (h : GSIsoCorr a
   exact eq_of_isPComponent_cover hC.2.2.2.2.2.1 hC.2.2.2.2.2.2.1 hC'.2.2.2.2.2.1
     hC'.2.2.2.2.2.2.1 hsup hsup'
 
-omit [Finite G] in
-theorem map_centralizer_subgroup (φ : G ≃* G) (E : Subgroup G) :
-    (centralizer (E : Set G)).map φ.toMonoidHom =
-      centralizer ((E.map φ.toMonoidHom : Subgroup G) : Set G) := by
-  ext z
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro hz _ ⟨e, he, rfl⟩
-    have h1 := congrArg φ (hz e he)
-    rwa [map_mul, map_mul, φ.apply_symm_apply] at h1
-  · intro hz e he
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply]
-    exact hz (φ e) ⟨e, he, rfl⟩
-
 theorem map_fixedLayer (φ : G ≃* G) (Y E : Subgroup G) :
     (fixedLayer Y E).map φ.toMonoidHom =
       fixedLayer (Y.map φ.toMonoidHom) (E.map φ.toMonoidHom) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hY : (Y ⊓ centralizer (E : Set G)).map φ.toMonoidHom =
       Y.map φ.toMonoidHom ⊓ centralizer ((E.map φ.toMonoidHom : Subgroup G) : Set G) := by
-    rw [map_inf _ _ _ φ.injective, map_centralizer_subgroup]
+    rw [map_inf _ _ _ φ.injective, map_centralizer_mulAut]
   let ψ : ↥(Y ⊓ centralizer (E : Set G)) ≃*
       ↥(Y.map φ.toMonoidHom ⊓ centralizer ((E.map φ.toMonoidHom : Subgroup G) : Set G)) :=
     ((Y ⊓ centralizer (E : Set G)).equivMapOfInjective φ.toMonoidHom φ.injective).trans
@@ -219,7 +206,7 @@ theorem conjugate_fixedLayer (Y E : Subgroup G) (g : G) :
 
 theorem mem_normalizer_fixedLayer {Y E : Subgroup G} {g : G} (hY : g ∈ normalizer (Y : Set G))
     (hE : g ∈ normalizer (E : Set G)) : g ∈ normalizer (fixedLayer Y E : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   rw [conjugate_fixedLayer, conjugate_eq_of_mem_normalizer hY, conjugate_eq_of_mem_normalizer hE]
 
 omit [Finite G] in
@@ -313,7 +300,7 @@ theorem isCover_fixedLayer (h : B2Setting a J S) {E : Subgroup G}
   have hoOK : o ∈ (pPrimeCore 2 (fixedLayer L E)).map (fixedLayer L E).subtype := by
     rw [hOK]
     exact mem_inf.mpr ⟨hoK, ho⟩
-  exact mul_mem (mem_sup_left hj) (mem_sup_right hoOK)
+  exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hoOK)
 
 theorem exists_isCover (h : B2Setting a J S) {E : Subgroup G}
     (hE : E ≤ S ⊓ coreActionKernel J) (hne : E ≠ ⊥) : ∃ K : Subgroup G, IsCover J E K := by
@@ -341,8 +328,8 @@ theorem mem_coreActionKernel_cover_iff (h : B2Setting a J S) {F K : Subgroup G}
   obtain ⟨e, heF, he, hcomm⟩ := exists_involution_mem_center hD2 le_sup_left
     (sup_le le_normalizer (zpowers_le.mpr hgF)) hne
   have hFe : F ≤ centralizer ({e} : Set G) := fun d hd =>
-    mem_centralizer_singleton_iff.mpr (hcomm d (mem_sup_left hd))
-  have hge : g * e = e * g := hcomm g (mem_sup_right (mem_zpowers g))
+    mem_centralizer_singleton_iff.mpr (hcomm d (Subgroup.mem_sup_left hd))
+  have hge : g * e = e * g := hcomm g (Subgroup.mem_sup_right (mem_zpowers g))
   obtain ⟨L, hL⟩ := h.exists_isoTarget he (hF heF)
   obtain ⟨hFL, hcov⟩ := h.isCover_fixedLayer hF heF hFe hL
   have hKeq : K = fixedLayer L F := hK.unique hcov
@@ -376,7 +363,7 @@ theorem mem_coreActionKernel_cover_iff (h : B2Setting a J S) {F K : Subgroup G}
   obtain ⟨hKL, hOK⟩ := fixedLayer_sup_pPrimeCore hLq hFL hF2
   have hKle : fixedLayer L F ≤ L := (fixedLayer_le_inf L F).trans inf_le_left
   have hgOL : g ∈ normalizer (((pPrimeCore 2 L).map L.subtype : Subgroup G) : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L) hgL
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L) hgL
   constructor
   · intro hgQ
     refine mem_coreActionKernel.mpr ⟨hgK, fun k hk => ?_⟩
@@ -462,8 +449,8 @@ theorem gsIsoCorr_isoTarget (h : B2Setting a J S) {e f : G} (he : orderOf e = 2)
     · exact mem_centralizer_singleton_iff.mpr hcf.symm
   have hEe : E ≤ centralizer ({e} : Set G) := hcen e rfl hef
   have hEf : E ≤ centralizer ({f} : Set G) := hcen f hef.symm rfl
-  obtain ⟨hELe, hcove⟩ := h.isCover_fixedLayer hE (mem_sup_left (mem_zpowers e)) hEe hLe
-  obtain ⟨hELf, hcovf⟩ := h.isCover_fixedLayer hE (mem_sup_right (mem_zpowers f)) hEf hLf
+  obtain ⟨hELe, hcove⟩ := h.isCover_fixedLayer hE (Subgroup.mem_sup_left (mem_zpowers e)) hEe hLe
+  obtain ⟨hELf, hcovf⟩ := h.isCover_fixedLayer hE (Subgroup.mem_sup_right (mem_zpowers f)) hEf hLf
   have heq : fixedLayer Le E = fixedLayer Lf E := hcove.unique hcovf
   obtain ⟨hCe, -, -⟩ := gsIsoCorr_iff_sup.mp hLe
   obtain ⟨hCf, -, -⟩ := gsIsoCorr_iff_sup.mp hLf
@@ -471,8 +458,8 @@ theorem gsIsoCorr_isoTarget (h : B2Setting a J S) {e f : G} (he : orderOf e = 2)
   have hLff : Lf ≤ centralizer ({f} : Set G) := hCf.2.2.2.2.2.1
   have hCE : centralizer (E : Set G) = centralizer ({e} : Set G) ⊓ centralizer ({f} : Set G) := by
     apply le_antisymm
-    · exact le_inf (centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_left (mem_zpowers e))))
-        (centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers f))))
+    · exact le_inf (centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_left (mem_zpowers e))))
+        (centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (mem_zpowers f))))
     · intro x hx
       rw [mem_centralizer_iff]
       have hEx : E ≤ centralizer ({x} : Set G) := sup_le
@@ -492,8 +479,8 @@ theorem gsIsoCorr_isoTarget (h : B2Setting a J S) {e f : G} (he : orderOf e = 2)
     apply fixedLayer_congr
     rw [hCE, coe_zpowers, ← coe_zpowers, centralizer_zpowers_eq, inf_comm (centralizer _),
       ← inf_assoc, inf_eq_left.mpr hLff]
-  have hfLe := hELe (mem_sup_right (mem_zpowers f))
-  have heLf := hELf (mem_sup_left (mem_zpowers e))
+  have hfLe := hELe (Subgroup.mem_sup_right (mem_zpowers f))
+  have heLf := hELf (Subgroup.mem_sup_left (mem_zpowers e))
   have hconj : conjugate Lf e = Lf :=
     conjugate_eq_of_mem_normalizer (mem_coreActionKernel.mp heLf).1
   obtain ⟨-, -, hLfq⟩ :=

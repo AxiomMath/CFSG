@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.NoncyclicCent
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBFrontier
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TripleCoverWideHolds
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryCover
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 
@@ -93,7 +94,7 @@ theorem outFixCentralThreePRank_holds : OutFixCentralThreePRank := by
   · obtain ⟨e⟩ := hM22
     obtain ⟨f⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
     have h2 : Nat.card (Outer CFSG.Blueprint.NativeSporadic.M22) ≤ 2 :=
-      card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+      HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Quasithin.H13.J4.center_M22
         CFSG.Sporadic.Schreier.m22_mulAut_card
     exact fixCommInner_of_card_outer_le_four (e.trans f.symm) (h2.trans (by norm_num)) _
   · obtain ⟨e⟩ := hON

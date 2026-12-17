@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X35Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import Certificates.Certificate113
+import CFSG.Init.Core
 
 public section
 
@@ -102,17 +103,6 @@ theorem mem_la {lc rc la : List ℕ} (hl : A6Facts.Core.pslLit.map S.codeL = lc)
   rw [← A6Facts.autRepsP_code, List.map_map, codeL_comp]
   exact List.mem_map_of_mem hr'
 
-theorem of_mem_autL {c : List ℕ} (hc : c ∈ A6Facts.Core.autL) :
-    ∃ b ∈ A6Models.autA6, A6Facts.code b = c := by
-  unfold A6Facts.Core.autL at hc
-  obtain ⟨y, hy, hc⟩ := List.mem_flatMap.1 hc
-  obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hc
-  obtain ⟨Y, hY, rfl⟩ := A6Facts.exists_psl29_of_code hy
-  rw [← A6Facts.autRepsP_code] at hr
-  obtain ⟨R, hR, rfl⟩ := List.mem_map.1 hr
-  exact ⟨Y * R, Subgroup.mul_mem _ (A6Facts.psl29_le_autA6 hY) (reps_mem hR),
-    A6Facts.code_mul Y R⟩
-
 theorem gc_eq {gc : List ℕ} (hg : A6Facts.Core.pslGenC.map S.codeL = gc) :
     gc = A6Facts.pslGens.map (code : P10 → ℕ) := by
   subst hg
@@ -164,15 +154,15 @@ theorem bc_all {u b : P10} (hu : u ^ 4 = 1)
 
 theorem pcK_iff (U r : P10) :
     pcK (code U) (code (U * U)) (code (U * U * U)) (code r) = true ↔ PC U r := by
-  simp only [pcK, PC, letB_eq, andB_iff, notB_iff, beq_iff, I10_eq, code_mul h10,
+  simp only [pcK, PC, Misc.E6Std.letB_eq', andB_iff, notB_iff, beq_eq_true, I10_eq, code_mul h10,
     code_eq_iff h10, pow_succ, pow_zero, one_mul, mul_assoc, ne_eq]
 
 theorem dcK_iff (U d : P10) : dcK (code U) (code d) = true ↔ DC U d := by
-  simp only [dcK, DC, andB_iff, notB_iff, beq_iff, I10_eq, code_mul h10, code_eq_iff h10,
+  simp only [dcK, DC, andB_iff, notB_iff, beq_eq_true, I10_eq, code_mul h10, code_eq_iff h10,
     pow_succ, pow_zero, one_mul, mul_assoc, ne_eq]
 
 theorem cubeOne_iff (z : P10) : cubeOne (code z) = true ↔ z ^ 3 = 1 := by
-  simp only [cubeOne, letB_eq, beq_iff, I10_eq, code_mul h10, code_eq_iff h10, pow_succ,
+  simp only [cubeOne, Misc.E6Std.letB_eq', beq_eq_true, I10_eq, code_mul h10, code_eq_iff h10, pow_succ,
     pow_zero, one_mul]
 
 @[expose] def nine (u r : P10) : List P10 :=
@@ -181,7 +171,7 @@ theorem cubeOne_iff (z : P10) : cubeOne (code z) = true ↔ z ^ 3 = 1 := by
 
 theorem withNine_code (U r : P10) (F : List ℕ → Bool) :
     withNine (code U) (code (U * U * U)) (code r) F = F ((nine U r).map code) := by
-  simp only [withNine, letB_eq, code_mul h10, I10_eq]
+  simp only [withNine, Misc.E6Std.letB_eq', code_mul h10, I10_eq]
   congr 1
 
 theorem mem_nine {u r : P10} {i j : ℕ} (hi : i < 3) (hj : j < 3) : pEltP u r i j ∈ nine u r := by
@@ -203,14 +193,14 @@ theorem pow119 {b : P10} (h : b ^ 120 = 1) : b ^ 119 = b⁻¹ :=
 
 theorem relK_iff {b : P10} (hb : b ^ 120 = 1) (d e : P10) :
     relK (code b) (code d) (code e) = true ↔ RelP b d e := by
-  simp only [RelP, conjP, pow119 hb, relK, letB_eq, code_inv h10, code_mul h10, I10_eq, beq_iff,
+  simp only [RelP, conjP, pow119 hb, relK, Misc.E6Std.letB_eq', code_inv h10, code_mul h10, I10_eq, beq_eq_true,
     code_eq_iff h10, pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem bcK_of {gc : List ℕ} (hg : A6Facts.Core.pslGenC.map S.codeL = gc) {U d b : P10}
     (hbc : BC U d b) : bcK gc (code U) (code (U * U)) (code d) (code b) = true := by
   rw [gc_eq hg]
   obtain ⟨-, h2, h3⟩ := hbc
-  simp only [bcK, letB_eq, andB_iff, beq_iff, allL_map, code_mul h10, code_eq_iff h10]
+  simp only [bcK, Misc.E6Std.letB_eq', andB_iff, beq_eq_true, allL_map, code_mul h10, code_eq_iff h10]
   refine ⟨by rw [h2], fun x hx => ?_⟩
   have := h3 x hx
   simp only [pow_succ, pow_zero, one_mul] at this
@@ -223,7 +213,7 @@ theorem mul_pow_code (b : P10) (m n : ℕ) :
 theorem expB_iff (b : P10) : expB (code b) = true ↔ b ^ 120 = 1 := by
   have e : code b = P.code (b ^ 1) := by rw [pow_one]
   rw [e]
-  simp only [expB, letB_eq, mul_pow_code, Nat.reduceAdd, I10_eq, beq_iff, code_eq_iff h10]
+  simp only [expB, Misc.E6Std.letB_eq', mul_pow_code, Nat.reduceAdd, I10_eq, beq_eq_true, code_eq_iff h10]
 
 theorem exp_of {lc rc la : List ℕ} (hl : A6Facts.Core.pslLit.map S.codeL = lc)
     (hr : A6Facts.Core.autReps.map S.codeL = rc) (hla : la = prodL lc rc)
@@ -238,7 +228,7 @@ theorem ord_of {lc gx : List ℕ} (hl : A6Facts.Core.pslLit.map S.codeL = lc) {U
   obtain ⟨g, h⟩ := zipAll_mem hOrd _ ((mem_lc hl x).2 hx)
   have e : code x = P.code (x ^ 1) := by rw [pow_one]
   rw [e] at h
-  simp only [ordRow, letB_eq, andB_iff, orB_iff, notB_iff, impB_iff, beq_iff, I10_eq,
+  simp only [ordRow, Misc.E6Std.letB_eq', andB_iff, orB_iff, notB_iff, impB_iff, beq_eq_true, I10_eq,
     mul_pow_code, Nat.reduceAdd, code_eq_iff h10, S.memL_iff] at h
   obtain ⟨h6, h8, h4⟩ := h
   refine ⟨h6, h8, fun ⟨e4, e2⟩ => ?_⟩
@@ -335,7 +325,7 @@ theorem fix_of {lc rc gc la pcl dsl esl : List ℕ} (hl : A6Facts.Core.pslLit.ma
           RelP b d (eOfP U x) ∨ RelP (U ^ 2 * b) d (eOfP U x)) := by
     intro b hb
     have h := (allL_iff _ _).1 hFix _ (mem_la hl hr hla hb)
-    simp only [fixK, relBK, letB_eq, andB_iff, impB_iff, notB_iff, beq_iff, I10_eq,
+    simp only [fixK, relBK, Misc.E6Std.letB_eq', andB_iff, impB_iff, notB_iff, beq_eq_true, I10_eq,
       code_mul h10, code_eq_iff h10, allL_iff] at h
     obtain ⟨h1, h2⟩ := h
     refine ⟨fun hb1 hbu r hr hpc e => ?_, fun hbu d hd hdc hbc r hr hpc x hx hde => ?_⟩
@@ -356,12 +346,12 @@ theorem facts_of_check {lc rc gc la gx pcl dsl esl : List ℕ} {u0 u2 u3 : ℕ}
     (hl : A6Facts.Core.pslLit.map S.codeL = lc) (hr : A6Facts.Core.autReps.map S.codeL = rc)
     (hg : A6Facts.Core.pslGenC.map S.codeL = gc) (hu : u0 ∈ lc)
     (hk : c6151 lc rc gc la gx pcl dsl esl u0 u2 u3 = true) : ∃ U, Facts U := by
-  rw [c6151, S.allBs_cons, S.allBs_cons, S.allBs_cons, S.allBs_cons, S.allBs_cons,
-    S.allBs_cons, S.allBs_cons, S.allBs_cons, S.allBs_cons, S.allBs_cons, S.allBs_nil] at hk
+  rw [c6151, A6.allBs_cons', A6.allBs_cons', A6.allBs_cons', A6.allBs_cons', A6.allBs_cons',
+    A6.allBs_cons', A6.allBs_cons', A6.allBs_cons', A6.allBs_cons', A6.allBs_cons', S.allBs_nil] at hk
   simp only [andB_iff] at hk
   obtain ⟨hAut, hExp, hOrd, hU, hPc, hDist, hDs, hEs, hRelA, hFix, -⟩ := hk
   obtain ⟨U, hU0, rfl⟩ := of_mem_lc hl hu
-  rw [cU, andB_iff, andB_iff, beq_iff, beq_iff, beq_iff] at hU
+  rw [cU, andB_iff, andB_iff, beq_eq_true, beq_eq_true, beq_eq_true] at hU
   obtain ⟨-, h2, h3⟩ := hU
   rw [code_mul h10] at h2
   rw [h2, code_mul h10] at h3
@@ -390,7 +380,7 @@ theorem mirror_of_facts {U : P10} (hF : Facts U) : a6MirrorCheck = true := by
   ·
     rw [a6ExpCheck, List.all_eq_true]
     intro c hc
-    obtain ⟨b, hb, rfl⟩ := of_mem_autL hc
+    obtain ⟨b, hb, rfl⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hc
     rw [← A6Facts.code_pow, beq_code_cid]
     exact F1 b hb
   ·
@@ -464,7 +454,7 @@ theorem mirror_of_facts {U : P10} (hF : Facts U) : a6MirrorCheck = true := by
   ·
     rw [a6FixCheck, List.all_eq_true]
     intro c hc
-    obtain ⟨b, hb, rfl⟩ := of_mem_autL hc
+    obtain ⟨b, hb, rfl⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hc
     rw [Bool.or_eq_true]
     by_cases hb1 : b = 1
     · left
@@ -557,7 +547,7 @@ theorem mirror_of_facts {U : P10} (hF : Facts U) : a6MirrorCheck = true := by
       · exact key 2 (by norm_num) 1 (by norm_num) rfl
       · exact key 2 (by norm_num) 2 (by norm_num) rfl
     · intro c'' hc''
-      obtain ⟨b, hb, rfl⟩ := of_mem_autL hc''
+      obtain ⟨b, hb, rfl⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hc''
       rw [Bool.or_eq_true, Bool.not_eq_true']
       by_cases hbc : BC (φ U) (φ d0) b
       swap

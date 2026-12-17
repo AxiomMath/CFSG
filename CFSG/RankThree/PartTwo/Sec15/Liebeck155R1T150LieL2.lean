@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150Core
 import CFSG.CharacterTheory.Semidihedral.AllPrimeSL2Sections
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,15 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150
 open CFSG CFSG.BenderSuzuki.MatrixGroups CFSG.BenderSuzuki.External CFSG.Glauberman.Dickson
 open CFSG.Assembly.RankThreeEven (projSL)
 open scoped commutatorElement
-
-private theorem k150_not_isPerfect_of_surjective_comm {X A : Type*} [Group X] [CommGroup A]
-    [Nontrivial A] (φ : X →* A) (hφ : Function.Surjective φ) : ¬ Group.IsPerfect X := by
-  intro hperf
-  have hle := Group.Abelianization.commutator_le_ker φ
-  rw [@Group.IsPerfect.commutator_eq_top _ _ hperf, top_le_iff] at hle
-  obtain ⟨a, ha⟩ := exists_ne (1 : A)
-  obtain ⟨x, rfl⟩ := hφ a
-  exact ha ((MonoidHom.mem_ker).mp (hle ▸ Subgroup.mem_top x))
 
 private def k150DihedralParity (n : ℕ) : DihedralGroup n →* Multiplicative (ZMod 2) where
   toFun
@@ -34,31 +28,6 @@ private def k150DihedralParity (n : ℕ) : DihedralGroup n →* Multiplicative (
     · exact (mul_one _).symm
     · change Multiplicative.ofAdd (0 : ZMod 2) = Multiplicative.ofAdd (1 + 1)
       decide
-
-private theorem k150_dihedral_not_isPerfect (n : ℕ) : ¬ Group.IsPerfect (DihedralGroup n) := by
-  have : Nontrivial (Multiplicative (ZMod 2)) := by
-    refine ⟨⟨1, Multiplicative.ofAdd 1, ?_⟩⟩
-    decide
-  refine k150_not_isPerfect_of_surjective_comm (k150DihedralParity n) ?_
-  intro a
-  have ha : a = 1 ∨ a = Multiplicative.ofAdd 1 := by
-    revert a
-    decide
-  rcases ha with rfl | rfl
-  · exact ⟨1, rfl⟩
-  · exact ⟨DihedralGroup.sr 0, rfl⟩
-
-private theorem k150_card_alternating_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-private theorem k150_card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-private theorem k150_card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 private theorem k150_card_psl2_three {m : ℕ} (hm : m ≠ 0) :
     Nat.card (PSL2MatrixGroup (GaloisField 3 m)) * 2 = 3 ^ m * ((3 ^ m) ^ 2 - 1) := by
@@ -85,13 +54,13 @@ theorem k150_psl2_perfect_surj_false {F : Type} [Field F] [Finite F]
   · exact hcomm_false fun a b => hE.toIsMulCommutative.is_comm.comm a b
   · let : CommGroup X := IsCyclic.commGroup
     exact hcomm_false fun a b => mul_comm a b
-  · exact k150_dihedral_not_isPerfect z
+  · exact Semidihedral.AllPrime.SL2Sections.dihedral_not_isPerfect z
       (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
-  · rw [Nat.card_congr e.toEquiv, k150_card_alternating_four] at hbig
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at hbig
     omega
-  · rw [Nat.card_congr e.toEquiv, k150_card_perm_four] at hbig
+  · rw [Nat.card_congr e.toEquiv, card_perm_four] at hbig
     omega
-  · rw [Nat.card_congr e.toEquiv, k150_card_alternating_five] at hbig
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hbig
     omega
   ·
     have hNcomm : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := fun a ha b hb =>

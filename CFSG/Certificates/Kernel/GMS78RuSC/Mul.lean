@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.GMS78RuSCent
 import CFSG.Certificates.Kernel.GMS78RuSC.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_4
 
 public section
 
@@ -9,59 +12,33 @@ namespace CFSG.KC.GMS.SC
 
 open CFSG.KLie.CT CFSG.KC.Loop
 
-private theorem land255 (x : Nat) : Nat.land x 255 = x % 256 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 8
-  simpa using this
-
-private theorem land7 (x : Nat) : Nat.land x 7 = x % 8 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 3
-  simpa using this
-
-private theorem land3 (x : Nat) : Nat.land x 3 = x % 4 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 2
-  simpa using this
-
-private theorem shr (x k : Nat) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-
-private theorem pack_eq {c T D : Nat} (hc : c < 256) (hT : T < 8) (_hD : D < 8) :
-    Nat.lor c (Nat.lor (Nat.shiftLeft T 8) (Nat.shiftLeft D 11)) = c + 256 * T + 2048 * D := by
-  have e1 : T <<< 8 = T * 256 := Nat.shiftLeft_eq T 8
-  have e2 : D <<< 11 = D * 2048 := Nat.shiftLeft_eq D 11
-  have h1 : (T <<< 8 ||| c) = T * 256 + c := by
-    rw [← Nat.shiftLeft_add_eq_or_of_lt (by omega) T, e1]
-  have h2 : (D <<< 11 ||| (T * 256 + c)) = D * 2048 + (T * 256 + c) := by
-    rw [← Nat.shiftLeft_add_eq_or_of_lt (by omega) D, e2]
-  change c ||| (T <<< 8 ||| D <<< 11) = _
-  rw [Nat.or_comm (T <<< 8), ← Nat.or_assoc, Nat.or_comm c, Nat.or_assoc, Nat.or_comm c, h1, h2]
-  omega
-
 private theorem lift_pack (p : Nat) : sLift17 p =
     Nat.land p 255 + 256 * (2 * Nat.land (Nat.shiftRight p 8) 3) +
       2048 * Nat.land (Nat.shiftRight p 10) 7 := by
   unfold sLift17
   rw [pack_eq]
-  · simp only [land255, land3, land7, shr, Nat.mul_eq]
-  · simp only [land255]; omega
-  · simp only [land3, shr, Nat.mul_eq]; omega
-  · simp only [land7, shr]; omega
+  · simp only [land_255, land_three, ru16_land7, shr, Nat.mul_eq]
+  · simp only [land_255]; omega
+  · simp only [land_three, shr, Nat.mul_eq]; omega
+  · simp only [ru16_land7, shr]; omega
 
 private theorem dec17_c (p : Nat) : Nat.land (sLift17 p) 255 = Nat.land p 255 := by
-  rw [lift_pack]; simp only [land255, land3, land7, shr]; omega
+  rw [lift_pack]; simp only [land_255, land_three, ru16_land7, shr]; omega
 
 private theorem dec17_t (p : Nat) :
     Nat.land (Nat.shiftRight (sLift17 p) 8) 7 = Nat.mul 2 (Nat.land (Nat.shiftRight p 8) 3) := by
-  rw [lift_pack]; simp only [land255, land3, land7, shr, Nat.mul_eq]; omega
+  rw [lift_pack]; simp only [land_255, land_three, ru16_land7, shr, Nat.mul_eq]; omega
 
 private theorem dec17_d (p : Nat) :
     Nat.land (Nat.shiftRight (sLift17 p) 11) 7 = Nat.land (Nat.shiftRight p 10) 7 := by
-  rw [lift_pack]; simp only [land255, land3, land7, shr]; omega
+  rw [lift_pack]; simp only [land_255, land_three, ru16_land7, shr]; omega
 
 private theorem enc17_pack {c T D : Nat} (hc : c < 256) (hT : T < 8) (hD : D < 8) :
     sEnc17 (Nat.lor c (Nat.lor (Nat.shiftLeft T 8) (Nat.shiftLeft D 11))) =
       Nat.add c (Nat.add (Nat.mul 256 (Nat.land (Nat.shiftRight T 1) 3)) (Nat.mul 1024 D)) := by
   unfold sEnc17
   rw [pack_eq hc hT hD]
-  simp only [land255, land3, land7, shr, Nat.add_eq, Nat.mul_eq]
+  simp only [land_255, land_three, ru16_land7, shr, Nat.add_eq, Nat.mul_eq]
   omega
 
 theorem mul17K_eq_row (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO p q : Nat) :
@@ -72,11 +49,11 @@ theorem mul17K_eq_row (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO p q : N
   unfold mul17K sMulK sMulRow
   simp only [dec17_c, dec17_t, dec17_d]
   rw [enc17_pack]
-  · exact Nat.xor_lt_two_pow (n := 8) (by rw [land255]; omega) (by rw [land255]; omega)
+  · exact Nat.xor_lt_two_pow (n := 8) (by rw [land_255]; omega) (by rw [land_255]; omega)
   · have h11 := fget_lt (neGet 0 DPR (Nat.land (Nat.shiftRight p 10) 7)) (Nat.land q 255) 11
     refine Nat.xor_lt_two_pow (n := 3) (Nat.xor_lt_two_pow (n := 3) (Nat.xor_lt_two_pow (n := 3)
       (Nat.xor_lt_two_pow (n := 3) ?_ (fget_lt _ _ 3)) ?_) (fget_lt _ _ 3)) ?_
-    · simp only [land3, shr, Nat.mul_eq]; omega
+    · simp only [land_three, shr, Nat.mul_eq]; omega
     · rw [shr _ 8]; omega
     · have := fget_lt DO (Nat.add (Nat.mul 8 (Nat.land (Nat.shiftRight p 10) 7))
         (Nat.land (Nat.shiftRight q 10) 7)) 1
@@ -92,8 +69,8 @@ theorem mul17K_mod (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO p q : Nat)
   have h1 : Nat.xor (Nat.land p 255)
       (Nat.land (fget (neGet 0 DPR (Nat.land (Nat.shiftRight p 10) 7)) (Nat.land q 255) 11) 255) <
         256 :=
-    Nat.xor_lt_two_pow (n := 8) (by rw [land255]; omega) (by rw [land255]; omega)
-  have h2 := land3 (Nat.shiftRight (Nat.xor (Nat.xor (Nat.xor (Nat.xor
+    Nat.xor_lt_two_pow (n := 8) (by rw [land_255]; omega) (by rw [land_255]; omega)
+  have h2 := land_three (Nat.shiftRight (Nat.xor (Nat.xor (Nat.xor (Nat.xor
           (Nat.mul 2 (Nat.land (Nat.shiftRight p 8) 3))
           (fget LIN (Nat.add (Nat.mul 8 (Nat.land (Nat.shiftRight p 10) 7))
             (Nat.mul 2 (Nat.land (Nat.shiftRight q 8) 3))) 3))
@@ -118,8 +95,8 @@ theorem mul17K_div (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO p q : Nat)
     intro a b D ha hb
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  exact key _ _ _ (Nat.xor_lt_two_pow (n := 8) (by rw [land255]; omega) (by rw [land255]; omega))
-    (by rw [land3]; omega)
+  exact key _ _ _ (Nat.xor_lt_two_pow (n := 8) (by rw [land_255]; omega) (by rw [land_255]; omega))
+    (by rw [land_three]; omega)
 
 theorem comm_tests (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO p u : Nat)
     (h : mul17K GT DPR LIN DM DO p u = mul17K GT DPR LIN DM DO u p) :

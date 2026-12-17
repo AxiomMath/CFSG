@@ -176,7 +176,7 @@ private theorem blockSLE_apply (B : SpecialLinearGroup E VJ) (v : VJ) (w : V₀)
   have h : SpecialLinearGroup.toLinearEquiv
       (blockSLk (VJ := VJ) k V₀ (restrictSL (E := E) (VJ := VJ) k B)) (v, w) =
       ((restrictSL (E := E) (VJ := VJ) k B : VJ ≃ₗ[k] VJ) v, w) := by
-    simpa using blockSLk_apply (k := k) (V₀ := V₀)
+    simpa using blockSLk_apply_aux (k := k) (V₀ := V₀)
       (restrictSL (E := E) (VJ := VJ) k B) v w
   simpa [blockSLE] using h
 

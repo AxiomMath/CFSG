@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.StrongHSHe
 public import CFSG.Sporadic.HeldB.InnerClass
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,9 +14,9 @@ namespace CFSG.HardMathSupport.Dickson.I271.TabMSeven
 
 open CFSG.Blueprint CFSG.Open CFSG.Monster.Existence CFSG.HardMathSupport.Timmesfeld.Coordinator
   CFSG.HardMathSupport.Dickson.I271.TabMFive
-open CFSG.Sporadic.HeldB (heP card_heP heGenPerm heGenPerm_mem heT1P heT1P_mem orderOf_heA0
-  orderOf_heT1P heA0_ne_one heT1P_ne_one card_heP_cent0 card_heP_cent1 involution_conj_cases
-  heCentralizerEquiv centralizerEquiv heEquivP heP_simple heP_center_eq_bot)
+open CFSG.Sporadic.HeldB (heP card_heP heGenPerm heGenPerm_mem heT1P heT1P_mem orderOf_heT1P
+  heA0_ne_one heT1P_ne_one card_heP_cent0 card_heP_cent1 involution_conj_cases heCentralizerEquiv
+  centralizerEquiv heEquivP heP_simple heP_center_eq_bot)
 open CFSG.Sporadic.Bridge (wordProd presHom presGen presHom_presGen coe_wordProd)
 open CFSG.Sporadic.Bridge.TwoGen (img2)
 
@@ -56,7 +58,7 @@ theorem HeInvolutions.of_classData {K : Type} [Group K] (hK : HeClassData K) {H 
   obtain ⟨hcard, ⟨A, hAc, hAs, hA8⟩, tA, tB, sqA, neA, sqB, neB, hcov, hcA, hcB⟩ := hK
   have hcent : ∀ s : ↥H, Nat.card ↥(H ⊓ Subgroup.centralizer ({(s : G)} : Set G)) =
       Nat.card ↥(Subgroup.centralizer ({e s} : Set K)) := fun s =>
-    (card_centralizer_subtype s).symm.trans (Nat.card_congr (centralizerEquiv e s).toEquiv)
+    (card_centralizer_singleton s).symm.trans (Nat.card_congr (centralizerEquiv e s).toEquiv)
   have hcls : ∀ u : K, orderOf u = 2 →
       (IsConj tA u ∧ Nat.card ↥(Subgroup.centralizer ({u} : Set K)) = 161280) ∨
       (IsConj tB u ∧ Nat.card ↥(Subgroup.centralizer ({u} : Set K)) = 21504) := by
@@ -67,8 +69,8 @@ theorem HeInvolutions.of_classData {K : Type} [Group K] (hK : HeClassData K) {H 
       rw [h, orderOf_one] at hu
       norm_num at hu
     rcases hcov u hu2 hu1 with h | h
-    · exact Or.inl ⟨h, by rw [← card_centralizer_eq_of_isConj h]; exact hcA⟩
-    · exact Or.inr ⟨h, by rw [← card_centralizer_eq_of_isConj h]; exact hcB⟩
+    · exact Or.inl ⟨h, by rw [← natCard_centralizer_eq_of_isConj h]; exact hcA⟩
+    · exact Or.inr ⟨h, by rw [← natCard_centralizer_eq_of_isConj h]; exact hcB⟩
   have hord : ∀ (t : G) (ht : t ∈ H), orderOf t = 2 → orderOf (e ⟨t, ht⟩) = 2 := by
     intro t ht ho
     rw [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
@@ -142,7 +144,7 @@ theorem heClassData (hE8 : HePE8) : HeClassData ↥heP := by
   obtain ⟨A, hAP, hAc, hAs, hA8⟩ := hE8
   have hA2 : heGenPerm 0 ^ 2 = 1 := by
     have h := pow_orderOf_eq_one (heGenPerm 0)
-    rwa [orderOf_heA0] at h
+    rwa [Sporadic.Schreier.orderOf_heGenPerm_zero] at h
   have hB2 : heT1P ^ 2 = 1 := by
     have h := pow_orderOf_eq_one heT1P
     rwa [orderOf_heT1P] at h
@@ -244,7 +246,7 @@ theorem centSevenA_of_bounds (hE8 : HePE8) {G : Type} [Group G] [Finite G]
       Nat.card ↥(Subgroup.centralizer ({t} : Set G)) = twoBCentralizerOrder := by
     intro t ht ho hc
     obtain ⟨g, -, hgu⟩ := hHI.conj t ht u huH ho huo (hc.trans hu3.symm)
-    rw [← hgu, card_centralizer_conj]
+    rw [← hgu, natCard_centralizer_conj]
     exact huc
   have hup : ∀ t ∈ H, orderOf t = 2 →
       Nat.card ↥(Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer ({k} : Set G)) ≤
@@ -319,10 +321,10 @@ theorem tabMSeven_nonempty_mulEquiv_heP_of_relators {G : Type} [Group G] {x y : 
       (congrArg (fun f => wordProd f v) himg)).trans (hrel v hv))
   set ψ := presHom P (img2 x' y') hrel' with hψ
   have h0 : 0 < P.generatorCount := by
-    rw [hP, CFSG.Sporadic.Bridge.He.generatorCount_eq]
+    rw [hP, TauCeti.Sporadic.hePresentation_generatorCount]
     norm_num
   have h1 : 1 < P.generatorCount := by
-    rw [hP, CFSG.Sporadic.Bridge.He.generatorCount_eq]
+    rw [hP, TauCeti.Sporadic.hePresentation_generatorCount]
     norm_num
   have hψ0 : ψ (presGen P 0) = x' := by
     rw [hψ, presHom_presGen P _ hrel' h0]

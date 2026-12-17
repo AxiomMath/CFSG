@@ -18,7 +18,7 @@ namespace CFSG.ComponentClassification.PerfectCentralQuotient
   have hquotient : Function.Surjective quotient :=
     (QuotientGroup.mk'_surjective _).comp hsurjective
   have hquotientKernel : quotient.ker = Subgroup.center G := by
-    rw [← Quasisimple.center_comap_of_central_kernel homomorphism hsurjective hkernel]
+    rw [← comap_center_eq_center homomorphism hsurjective hkernel]
     ext member
     change (QuotientGroup.mk' (Subgroup.center H)) (homomorphism member) = 1 ↔
       homomorphism member ∈ Subgroup.center H

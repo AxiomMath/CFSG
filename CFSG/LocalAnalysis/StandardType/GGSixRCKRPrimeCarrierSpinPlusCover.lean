@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCarrierSL
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectSpinPlus
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.RecogD
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeLabelledD
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -181,7 +182,7 @@ theorem rckSpin_cover
         φ.ker ≤ Subgroup.center (ggU .POmegaPlus (compRank (componentRoots (rootCharHom a) i))
           (h * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i))).K := by
   obtain ⟨n, β, l, hnr, hβ, hroots, hgram, hframe⟩ :=
-    rckD_labelled hτ S hp (carrierSL_natCast_ne_zero hp hp2) hap i h4 hn
+    rckD_labelled hτ S hp (natCast_ne_zero_of_odd hp hp2) hap i h4 hn
   rw [← hnr]
   exact rckSpin_cover_of_tree hτ S hT i hinner (by rw [hnr]; exact h4) β hβ l hroots hgram
     hframe hq

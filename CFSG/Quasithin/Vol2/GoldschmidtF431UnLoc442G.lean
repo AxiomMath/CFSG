@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442F
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QShult
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLocal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem Loc442UCore.false_of_eq (D : Loc442UCore X Y V U R K P z t) (hlt : nS X 
       (subImg_le_normalizer (qmk (nS Y U) U) D.X_le_normalizer_V hx) v).mp hv
   have := centralizer_subgroupOf_normal hVn
   have hV1 : qimg (nS Y U) U V ≠ ⊥ := by
-    obtain ⟨v, hv, hvU⟩ := IsConcreteLE.not_le_iff_exists.mp D.not_V_le_U
+    obtain ⟨v, hv, hvU⟩ := not_le_iff_exists_mem_notMem.mp D.not_V_le_U
     intro h
     have hmem : qmk (nS Y U) U ⟨v, hVN hv⟩ ∈ qimg (nS Y U) U V :=
       mem_subImg_of_mem _ (hVN hv) hv

@@ -7,6 +7,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,7 +16,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
 theorem two_pow_three_le_of_dvd {v k x : ℕ} (hx : 0 < x) (h : 2 ^ v ∣ 2 ^ k * x) :
     2 ^ (3 * v) ≤ 2 ^ (3 * k) * x ^ 3 := by
   rcases Nat.lt_or_ge v k with hkv | hvk
-  · have h1 : 2 ^ (3 * v) ≤ 2 ^ (3 * k) := pow_le_pow_right' (by norm_num) (by omega)
+  · have h1 : 2 ^ (3 * v) ≤ 2 ^ (3 * k) := pow_le_pow_right (by norm_num) (by omega)
     have h2 : 1 ≤ x ^ 3 := Nat.one_le_pow _ _ (by omega)
     exact h1.trans (Nat.le_mul_of_pos_right _ (by omega))
   · have hvk' : v = k + (v - k) := by omega
@@ -44,30 +45,15 @@ theorem odd_psu_bracket {q : ℕ} (hq : q % 2 = 1) : Odd (q ^ 3 * (q ^ 2 - q + 1
   have hqo : Odd q := Nat.odd_iff.2 hq
   exact (hqo.pow (n := 3)).mul (((hqo.pow (n := 2)).tsub_odd hqo).add_one)
 
-theorem sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  simpa [mul_comm] using Nat.sq_sub_sq q 1
-
-theorem cube_sub_one (q : ℕ) (hq : 1 ≤ q) : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  have h := geom_sum_mul_of_one_le (x := q) hq 3
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  rw [← h]; ring
-
-theorem cube_add_one (q : ℕ) (hq : 1 ≤ q) : q ^ 3 + 1 = (q + 1) * (q ^ 2 - q + 1) := by
-  obtain ⟨u, rfl⟩ : ∃ u, q = u + 1 := ⟨q - 1, by omega⟩
-  have h : (u + 1) ^ 2 - (u + 1) + 1 = u ^ 2 + u + 1 := by
-    have e : (u + 1) ^ 2 = u ^ 2 + 2 * u + 1 := by ring
-    omega
-  rw [h]; ring
-
 theorem psl_factor (q : ℕ) (hq : 1 ≤ q) :
     q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1))
       = (q ^ 3 * (q ^ 2 + q + 1)) * ((q - 1) ^ 2 * (q + 1)) := by
-  rw [sq_sub_one q, cube_sub_one q hq]; ring
+  rw [sq_sub_one' q, cube_sub_one q hq]; ring
 
 theorem psu_factor (q : ℕ) (hq : 1 ≤ q) :
     q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1))
       = (q ^ 3 * (q ^ 2 - q + 1)) * ((q - 1) * (q + 1) ^ 2) := by
-  rw [sq_sub_one q, cube_add_one q hq]; ring
+  rw [sq_sub_one' q, cube_add_one q hq]; ring
 
 theorem psl_poly_one {q : ℕ} (h5 : 5 ≤ q) :
     8 * (q - 1) ^ 6 ≤ (q ^ 3 * (q ^ 2 + q + 1)) * ((q - 1) ^ 2 * (q + 1)) := by

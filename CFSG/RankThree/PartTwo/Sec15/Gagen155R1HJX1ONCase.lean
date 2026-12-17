@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Item125DiagSLE81
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofInner
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -73,7 +74,7 @@ theorem commutator_mem_theta_sSup {d : G} {𝒳 : Set (Subgroup G)}
       mul_inv_rev]
     group
   have hθmem : (⟨k * x * k⁻¹ * x⁻¹, hxHmem⟩ : ↥H) ∈ θH := hdivel ▸ hdiv
-  refine Sec12.Item125Diag.inf_le_inSubgroup_theta hXH ⟨?_, ?_⟩
+  refine Sec21.Item2130Res4Proof.inf_theta_le_theta hXH ⟨?_, ?_⟩
   · exact Subgroup.mem_map_of_mem H.subtype hθmem
   · exact (sSup 𝒳).mul_mem ((sSup 𝒳).mul_mem ((sSup 𝒳).mul_mem hkX hxX)
       ((sSup 𝒳).inv_mem hkX)) ((sSup 𝒳).inv_mem hxX)
@@ -173,7 +174,7 @@ theorem three_part_card_Kd {Kd : Subgroup G}
     27 ∣ Nat.card Kd ∧ ¬ 81 ∣ Nat.card Kd := by
   have hcard : Nat.card Kd = 1080 * Nat.card (aschbacherSolvableCore 3 ↥Kd) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥Kd),
-      HJRes2.card_of_isTripleCover_six hKd6]
+      Res7DescFix.card_eq_of_isTripleCover_a6 hKd6]
   have h3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 ↥Kd) :=
     (solvable_prime_complement_core_characterization (H := ↥Kd) Nat.prime_three).2.2.1
   refine ⟨?_, ?_⟩
@@ -266,7 +267,7 @@ theorem le_normalizer_sup_theta {d : G} {𝒳 : Set (Subgroup G)}
           X.mul_mem (X.mul_mem (X.mul_mem (le_sSup hY hy) (hKdX hk))
             (X.inv_mem (le_sSup hY hy))) (X.inv_mem (hKdX hk))
         have hθmem : y * k * y⁻¹ * k⁻¹ ∈ θX :=
-          Sec12.Item125Diag.inf_le_inSubgroup_theta hXH ⟨hcomm, hXmem⟩
+          Sec21.Item2130Res4Proof.inf_theta_le_theta hXH ⟨hcomm, hXmem⟩
         have hk' : y * k * y⁻¹ = (y * k * y⁻¹ * k⁻¹) * k := by group
         show y * k * y⁻¹ ∈ Kd ⊔ θX
         rw [hk']

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.RF4.LangData
 public import CFSG.RankThree.PartOne.KE.LangDescent
 public import CFSG.RankThree.SteinbergR3ESmallReeCosetDescent
 public import CFSG.LieType.Ree.LargeReeCenterTrivial
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.RankThree.PartOne.RF4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.LieType.AlgebraicGroups
 
-
-theorem det_transpose_cartan_F4 : Tag.F4.cartan.transpose.det = 1 := by
-  rw [Matrix.det_transpose, det_cartan_F4]
 
 theorem mem_range_baseChange_of_frobenius_fixed {K : Type} [Field K] [Finite K]
     (L : Type) [Field L] [Algebra K L] [IsAlgClosure K L]
@@ -177,7 +175,7 @@ theorem largeRee_fieldAut_coset_conj (a : ℕ) {K : Type} [Field K] [Finite K]
   set τh := ReeTag.F4.reeGammaFieldAut K a τ₀ with hτh
   set x' := ((List.range r).map fun i => (βh ^ i) x).prod with hx'
   have hβ₂ : (MulAut.conj x * βh) ^ r = MulAut.conj x' * τh := by
-    rw [CFSG.RankThree.PartOne.KE.conj_mul_pow_aut, hτh, ← hr]
+    rw [conj_mul_pow_aut, hτh, ← hr]
     congr 1
     exact (map_pow (ReeTag.F4.reeGammaFieldAutHom K a) β r).symm
   have hβ₂p : (MulAut.conj x' * τh) ^ p = 1 := by

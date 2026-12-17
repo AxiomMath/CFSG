@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGDepED4LowDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWKillXfer
+import CFSG.Shared.LocalAnalysis.StandardType.GGDepED4LowDefs
 
 public section
 
@@ -25,15 +26,6 @@ private lemma l05nKF_conj_eq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     simpa using h2
   rw [h1, θ.apply_symm_apply]
-
-private lemma l05nKFconj_rF {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6) (rF : Fin 6 → V ≃ₗ[ZMod 3] V)
-    (hrF : ∀ i v, θ (rF i v) = ggDepARefl (ggDepELh i) (ggDepELα i) (θ v)) (i : Fin 6) :
-    l05nKXconj (p := 3) (N := 7) θ (rF i) = ggDepELrefl i := by
-  apply LinearMap.ext; intro w
-  rw [← θ.apply_symm_apply w, l05nKXconj_apply (p := 3) (N := 7) θ (rF i) (θ.symm w),
-    hrF, θ.apply_symm_apply]
-  rfl
 
 private lemma l05nKF_frame_word {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6) (rF : Fin 6 → V ≃ₗ[ZMod 3] V)

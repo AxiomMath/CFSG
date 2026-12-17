@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryDiag
 public import CFSG.GH74.Uniqueness.Bender.UnitaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +88,7 @@ theorem BenderType.lemma_3_6_d_unitary
     rw [hFdef, Subgroup.card_map_of_injective φ.symm.injective,
       card_torusP J hJ n hn hcard hfixed, he]
   have hD₂ : fixCartan (Q : Subgroup K) t = F :=
-    eq_of_card_eq_of_cyclic hct.isCyclic (fixCartan_le_cartan _ t) hFle
+    eq_of_le_of_isCyclic hct.isCyclic (fixCartan_le_cartan _ t) hFle
       (by rw [hct.card_fixCartan, hFcard])
   have hmemFI : ∀ y : K, y ∈ F ⊔ I ↔ φ y ∈ sublineP J hJ ⊔ torusP J hJ := fun y => by
     rw [hFdef, hIdef, ← Subgroup.map_sup, Subgroup.mem_map_equiv, sup_comm]

@@ -105,7 +105,7 @@ theorem mem_of_pow_eq_one_of_isSCp {p : ℕ} {B : Subgroup G} (hB : IsSCp p ⊤ 
     obtain ⟨m, rfl⟩ := hy
     have hbc : Commute b c := Subgroup.mem_centralizer_iff.1 hc b hb
     exact (Commute.zpow_right hbc m).symm.eq
-  have hE := isElemAbelian_sup_of_commute hB.2.1 hz hBc
+  have hE := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hB.2.1 hz hBc
   have := hB.2.2 _ le_top hE le_sup_left
   rw [← this]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers c)

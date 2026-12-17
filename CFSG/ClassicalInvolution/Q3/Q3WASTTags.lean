@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3WAM11Comp
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainX
 public import CFSG.ClassicalInvolution.Uniform.U8Final
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -111,20 +112,6 @@ theorem modelTwinClass_of_comp3 {t : StatedLieTag} {n : ℕ} {c : CompData}
   subst hc
   exact ⟨F, hF, hinj, hcomm, htwin⟩
 
-theorem singleClass_of_kind3 {t : StatedLieTag} {n : ℕ} {c : CompData}
-    (hc : c = CompData.model t n) (hfund : Generic.IsFundTag t)
-    (hadm : StatedLieAdmissible t n 3 1) (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) :
-    ∀ R ∈ c.fund, ∀ R' ∈ c.fund, ∃ g, R' = conjSub g R := by
-  subst hc
-  exact CFSG.ClassicalInvolution.ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three hfund
-    hadm hG2 hD4
-
-theorem powCop3_of_kind3 {t : StatedLieTag} {n : ℕ} {c : CompData}
-    (hc : c = CompData.model t n) (hfund : Generic.IsFundTag t)
-    (hadm : StatedLieAdmissible t n 3 1) (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) : PowCop3 c := by
-  subst hc
-  exact powCop3_model hfund hadm hG2 hD4
-
 theorem model_false_of_central3 {t : StatedLieTag} {n : ℕ} {c : CompData}
     (hc : c = CompData.model t n) (hfund : Generic.IsFundTag t)
     (hadm : StatedLieAdmissible t n 3 1) (ht : t = .G2 ∨ t = .trialityD4) {X : Type} [Group X]
@@ -169,7 +156,7 @@ theorem tag_of_twins3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω) (hP1 : LocalO
       have hcomm : z * w = w * z := hKM z hz.mem w hw.mem
       have hx2 : orderOf x = 2 := by
         rw [← hxzw]
-        exact orderOf_mul_of_commute_involutions hz.orderOf_eq_two hw.orderOf_eq_two hcomm hzw
+        exact orderOf_mul_of_commute hz.orderOf_eq_two hw.orderOf_eq_two hcomm hzw
       have hxY : x ∈ locLayer Ω x := hxzw ▸ (locLayer Ω x).mul_mem hzY hwY
       have hmul : Gaps.locMk Ω x ⟨z, hzY⟩ * Gaps.locMk Ω x ⟨w, hwY⟩ = locElt Ω x x hxY := by
         have := locElt_mul hzY hwY
@@ -189,8 +176,8 @@ theorem tag_of_twins3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω) (hP1 : LocalO
     have hD4 : t ≠ .trialityD4 := fun h => hex2 (Or.inr h)
     by_cases hfe : t = .F4 ∨ t = .E6 ∨ t = .E7 ∨ t = .E8 ∨ t = .twistedE6
     · exfalso
-      have hsc := singleClass_of_kind3 hk hfund' hadm hG2 hD4
-      have hpc := powCop3_of_kind3 hk hfund' hadm hG2 hD4
+      have hsc := EX.singleClass_of_kind hk hfund' hadm hG2 hD4
+      have hpc := EX.powCop3_of_kind hk hfund' hadm hG2 hD4
       obtain ⟨F, hFmem, hFinj, hFcomm, hFtwin⟩ :=
         twinPair_of_members3 hΩ hex hP1 hO3 D hsc hpc hK hM hne hKM htwin
       exact Uniform.noTwinClass3_of_layer3 hfund' hadm hG2 hD4 (Uniform.excLayer3 t n hfe hadm)

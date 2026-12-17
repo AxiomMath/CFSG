@@ -114,16 +114,6 @@ theorem exists_lift_of_fixed {X : Type*} [Group X] [Finite X] {C : Subgroup X} {
   obtain ⟨s, hs⟩ := exists_fixed_of_pow_eq_one hp hf hS
   exact ⟨s.1, s.2.1, congrArg (fun t : S => ((t.1 : ↥C) : X)) hs⟩
 
-private lemma commutatorElement_mul_mem_center {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ center G) (hw : w ∈ center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := mem_center_iff.mp hz
-  have hw' := mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w)) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by rw [← hz' (b * w)]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [← hw' a⁻¹]; group
-
 theorem le_iSup_centralizer_of_closure_eq_top {X : Type*} [Group X] [Finite X]
     {C : Subgroup X} (hC : Group.IsPerfect ↥C) {p : ℕ} (hp : p.Prime) {E : Subgroup X}
     (_hEN : E ≤ Subgroup.normalizer (C : Set X)) (hE : IsPGroup p E)
@@ -152,7 +142,7 @@ theorem le_iSup_centralizer_of_closure_eq_top {X : Type*} [Group X] [Finite X]
     obtain ⟨r, hr, hra⟩ := hsurj a
     obtain ⟨s, hs, hsb⟩ := hsurj b
     rw [← mul_inv_cancel_left r a, ← mul_inv_cancel_left s b,
-      commutatorElement_mul_mem_center hra hsb, commutatorElement_def]
+      commutatorElement_mul_center hra hsb, commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hr hs) (inv_mem hr)) (inv_mem hs)
   intro c hc
   exact mem_subgroupOf.mp (hle (hC.commutator_eq_top ▸ mem_top (⟨c, hc⟩ : ↥C)))

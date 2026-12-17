@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinFacts
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinTrans
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinAbs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinSyl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,7 +63,7 @@ theorem emb_transport {S G : Type} [Group S] [Group G] (ε : S ≃* G) {x : S} {
       ψ.range ≤ Subgroup.centralizer ({x} : Set S) := by
   refine ⟨ε.symm.toMonoidHom.comp φ, ε.symm.injective.comp hφ, ?_⟩
   rintro _ ⟨s, rfl⟩
-  have h1 := centralizer_map_singleton ε.symm (ε x)
+  have h1 := lmap_centralizer ε.symm (ε x)
   rw [ε.symm_apply_apply] at h1
   rw [← h1]
   exact ⟨φ s, hle ⟨s, rfl⟩, rfl⟩
@@ -71,7 +74,7 @@ theorem facts_t0 (e : ℕ) (he : e ≤ 1) {x n : GG e} (hn : n * x * n⁻¹ = gR
       φ.range ≤ Subgroup.centralizer ({x} : Set (GG e)) := by
   obtain ⟨hc, φ, hφ, hle⟩ := cen_t0 e he
   refine ⟨?_, e + 4, by omega, emb_conj φ hφ hn hle⟩
-  rw [← card_centralizer_conj n x, hn, hc]
+  rw [← nat_card_centralizer_conj n x, hn, hc]
   rfl
 
 theorem facts_t1 (e : ℕ) (he : e ≤ 1) {x n : GG e} (hn : n * x * n⁻¹ = gRep e 1) :
@@ -80,7 +83,7 @@ theorem facts_t1 (e : ℕ) (he : e ≤ 1) {x n : GG e} (hn : n * x * n⁻¹ = gR
       Function.Injective φ ∧ φ.range ≤ Subgroup.centralizer ({x} : Set (GG e))) := by
   obtain ⟨hc, φ, hφ, hle⟩ := cen_t1 e he
   refine ⟨?_, fun he1 => ⟨e + 2, by omega, emb_conj φ hφ hn hle⟩⟩
-  rw [← card_centralizer_conj n x, hn, hc]
+  rw [← nat_card_centralizer_conj n x, hn, hc]
   rfl
 
 theorem facts_t2 (e : ℕ) (he : e ≤ 1) {x n : GG e} (hn : n * x * n⁻¹ = gRep e 2) :
@@ -89,7 +92,7 @@ theorem facts_t2 (e : ℕ) (he : e ≤ 1) {x n : GG e} (hn : n * x * n⁻¹ = gR
       φ.range ≤ Subgroup.centralizer ({x} : Set (GG e)) := by
   obtain ⟨hc, φ, hφ, hle⟩ := cen_t2 e he
   refine ⟨?_, 3, by omega, emb_conj φ hφ hn hle⟩
-  rw [← card_centralizer_conj n x, hn, hc]
+  rw [← nat_card_centralizer_conj n x, hn, hc]
   rfl
 
 theorem facts_of_type (e : ℕ) (he : e ≤ 1) (t : Fin 3) {x : GG e}
@@ -144,11 +147,11 @@ theorem data421_of_equiv {e : ℕ} (he : e ≤ 1) {S : Type} [Group S] [Finite S
   have hrank := rank_seven_le he ε
   refine ⟨?_, ?_⟩
   · intro Dsub hD
-    obtain ⟨x, hx, rfl⟩ := exists_zpowers_of_card_three hD
+    obtain ⟨x, hx, rfl⟩ := RankFourTheoremC.PEmpty.L617P.exists_zpowers_eq hD
     have hx' : orderOf (ε x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
     obtain ⟨t, hty⟩ := exists_type hk3 hk hSP hx'
     obtain ⟨hcard, hemb, hshape⟩ := facts_of_type e he t hty
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     by_cases hc : t ≠ 1 ∨ e = 1
     · left
       obtain ⟨m, hm, φ, hφ, hle⟩ := hemb hc
@@ -163,10 +166,10 @@ theorem data421_of_equiv {e : ℕ} (he : e ≤ 1) {S : Type} [Group S] [Finite S
         exact hc (Or.inr (by omega))
       obtain ⟨A, hAe, hA27, hAC⟩ := hshape ht he0
       have hcard' : Nat.card (Subgroup.centralizer ({x} : Set S)) = 27 * 40 := by
-        rw [← card_centralizer_map ε x, hcard, ht, he0]
+        rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv ε x, hcard, ht, he0]
         unfold cenOrd glc
         decide +kernel
-      have h1 := centralizer_map_singleton ε.symm (ε x)
+      have h1 := lmap_centralizer ε.symm (ε x)
       rw [ε.symm_apply_apply] at h1
       refine ⟨sylowShape_of_data hx (A := A.map ε.symm.toMonoidHom)
         (K21bTransProof.isElemAbelian_map_inj ε.symm.injective hAe)
@@ -186,7 +189,7 @@ theorem data421_of_equiv {e : ℕ} (he : e ≤ 1) {S : Type} [Group S] [Finite S
     have hty' : IsType (monoE (Fin e)) (ε c) t := hty
     obtain ⟨-, hemb, -⟩ := facts_of_type e he t hty'
     refine ⟨Subgroup.zpowers c, (Subgroup.zpowers_le).2 hcE, by rw [Nat.card_zpowers, hcord], ?_⟩
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     obtain ⟨m, hm, φ, hφ, hle⟩ := hemb (Or.inl ht1)
     obtain ⟨ψ, hψ, hψle⟩ := emb_transport ε φ hφ hle
     exact caseA_of_emb hrank hm ψ hψ hψle
@@ -212,9 +215,9 @@ theorem nonTrans_of_equiv {e : ℕ} (he : e ≤ 1) {S : Type} [Group S] [Finite 
   have hty₂' : IsType (monoE (Fin e)) (ε b) t₂ := hty₂
   obtain ⟨hc₁, -, -⟩ := facts_of_type e he t₁ hty₁'
   obtain ⟨hc₂, -, -⟩ := facts_of_type e he t₂ hty₂'
-  have h1 := card_centralizer_map ε a
-  have h2 := card_centralizer_map ε b
-  have h3 := card_centralizer_map φ a
+  have h1 := OddTranspositions.PartThree.card_centralizer_mulEquiv ε a
+  have h2 := OddTranspositions.PartThree.card_centralizer_mulEquiv ε b
+  have h3 := OddTranspositions.PartThree.card_centralizer_mulEquiv φ a
   rw [hφ] at h3
   apply ht12
   apply cenOrd_inj e he

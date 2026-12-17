@@ -34,7 +34,7 @@ theorem exists_Y1_iii_F4 (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : StageL
     simpa using congrArg Subtype.val this
   have hact := exists_nontrivial_action_of_comm_eq c3
   exact ⟨yOf152 T Mc M, isY1_Y h hK (by decide) hex
-    (isSmallQuot_of_Y_three h hK hcard3 (mul_self_eq_one_of_card_two hRc2) hact)
+    (isSmallQuot_of_Y_three h hK hcard3 (ClassicalInvolution.mul_self_eq_one_of_natCard_eq_two hRc2) hact)
     (isUniqueM_Y_of_five_F4 hs h h5 hK (by decide) hex hact)⟩
 
 end S152Y

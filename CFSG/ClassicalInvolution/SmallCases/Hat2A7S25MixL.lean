@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25MixF
 public import CFSG.ClassicalInvolution.Uniform.USylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -71,7 +72,7 @@ theorem four_le_card_inf_centralizer (hw : A7Witness K)
   set C' : Subgroup ↥D := C.subgroupOf D with hC'
   have hC'card : Nat.card C' = Nat.card C :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : C ≤ D)).toEquiv
-  have hcomap := QuaternionStructure.natCard_comap_eq ρ' hρ' C'
+  have hcomap := natCard_comap_eq_card_ker_mul ρ' hρ' C'
   rw [hker, hC'card] at hcomap
   set H₀ : Subgroup ↥R₁ := C'.comap ρ' with hH₀
   set HE : Subgroup (OddQuot K) := H₀.map R₁.subtype with hHE

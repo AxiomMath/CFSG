@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.NaturalThree
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Perf
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefKBase
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -64,7 +65,7 @@ private theorem KConfig.conclK_of_eSub_of_commutator_le {G : Type} [Group G] [Fi
   have hsurj : Function.Surjective (E16.eNHom hv hLN) := by
     rw [← MonoidHom.range_eq_top]
     rcases CFSG.Quasithin.J4Fam.eq_bot_or_top_of_isPerfect
-        (fun H hH => CFSG.Quasithin.J4Fam.solvable_of_ne_top_card168 E8.card_statedSL3 hH)
+        (fun H hH => CFSG.Quasithin.J4Fam.solvable_of_ne_top_card168 StatedAPI.card_statedSL_three_zmod_two hH)
         (Group.IsPerfect.range (E16.eNHom hv hLN)) with hb | ht
     · exfalso
       have hLC : L ≤ Subgroup.centralizer (eSub hv : Set G) := fun l hl =>
@@ -150,7 +151,7 @@ private theorem KConfig.conclK_of_eSub_of_commutator_le {G : Type} [Group G] [Fi
           refine (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥L) _).mp ?_
           show π ((q : ↥L) ^ 2) = 1
           rw [map_pow]
-          exact (isElemAbelian_zpowers (p := 2) hzE2).2 (π (q : ↥L)) hxP
+          exact (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hzE2).2 (π (q : ↥L)) hxP
         obtain ⟨m, hm⟩ :=
           (IsPGroup.iff_orderOf.mp (CFSG.LieType.BorelTits.pCore_isPGroup 2))
             ⟨(q : ↥L) ^ 2, hx2⟩
@@ -185,7 +186,7 @@ private theorem KConfig.conclK_of_eSub_of_commutator_le {G : Type} [Group G] [Fi
         (QuotientGroup.quotientQuotientEquivQuotient (N := CFSG.pCore 2 ↥L)
           (M := (E16.eNHom hv hLN).ker) hpc_le_ker).trans
           (QuotientGroup.quotientKerEquivOfSurjective (E16.eNHom hv hLN) hsurj)
-      rw [Nat.card_congr e.toEquiv, E8.card_statedSL3]
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_three_zmod_two]
     have hcyc : ∀ r : ℕ, r.Prime → r ∣ Nat.card Z →
         ∀ S : Sylow r (E ⧸ Z), IsCyclic S := by
       intro r hrprime hrZ S

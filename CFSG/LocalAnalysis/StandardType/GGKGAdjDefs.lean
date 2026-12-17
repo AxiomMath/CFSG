@@ -95,3 +95,36 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 end CFSG.StandardType.KGL
 
 end
+
+namespace CFSG.StandardType.KGL
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem kgExpVec_eq_cast_iform (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
+    kgExpVec x i = ((iform x (Pi.single i 1) : ℤ) : ZMod 3) := by
+  simp only [kgExpVec]
+  rw [← iform_E6_single_right x i]
+
+end CFSG.StandardType.KGL
+
+namespace CFSG.StandardType.KGL
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem corootPair_E6_single_eq_kgExpVec {γ : Fin Tag.E6.rank → ℤ}
+    (hγ : IsRoot Tag.E6 γ) (i : Fin Tag.E6.rank) :
+    ((corootPair γ (Pi.single i 1) : ℤ) : ZMod 3) = kgExpVec γ i := by
+  have hmul := corootPair_mul hγ (Pi.single i 1)
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ] at hmul
+  have hc : corootPair γ (Pi.single i 1) = iform γ (Pi.single i 1) := by
+    have h2 : corootPair γ (Pi.single i 1) * 2 = iform γ (Pi.single i 1) * 2 := by
+      rw [hmul]; ring
+    exact mul_right_cancel₀ (by norm_num : (2 : ℤ) ≠ 0) h2
+  rw [hc, kgExpVec_eq_cast_iform γ i]
+
+end CFSG.StandardType.KGL

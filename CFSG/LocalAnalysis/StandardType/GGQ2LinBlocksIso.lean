@@ -371,16 +371,6 @@ private theorem card_planeIdem_support (t : ℕ) (ε : Fin 2) (S : Finset (Fin t
 
 variable (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K) (t : ℕ) (ε : Fin 2)
 
-private theorem planeIdem_false_eq_fromBlocks (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
-    (planeIdem (K := K) t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks (CFSG.StandardType.GGQ2Frame.SpBlocks.planeIdem (K := K) t S) 0 0 0 := by
-  classical
-  ext x y
-  rcases x with (i | i) | j <;> rcases y with (k | k) | l <;>
-    simp [planeIdem, CFSG.StandardType.GGQ2Frame.SpBlocks.planeIdem, Matrix.fromBlocks_apply₁₁,
-      Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-      Matrix.diagonal_apply]
-
 theorem nonempty_blockGroup_zero_mulEquiv (S : Finset (Fin t)) :
     Nonempty (↥(blockGroup ζ t ε (PlaneRaw.Code.zero S)) ≃* GL (Fin (2 * S.card + ε.val)) K) := by
   classical
@@ -523,16 +513,6 @@ private theorem card_planeIdem_support_false (t : ℕ) (ε : Fin 2) (S : Finset 
   rw [Fintype.card_congr (planeSupportEquivFalse t ε S)]
   simp [Fintype.card_sum, two_mul]
 
-private theorem one_sub_planeIdem_false (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
-    (1 : Matrix (LinIdx t ε) (LinIdx t ε) K) - planeIdem (K := K) t ε S false =
-      Matrix.fromBlocks (1 - CFSG.StandardType.GGQ2Frame.SpBlocks.planeIdem (K := K) t S)
-        0 0 1 := by
-  rw [planeIdem_false_eq_fromBlocks]
-  ext x y
-  rcases x with (i | i) | j <;> rcases y with (k | k) | l <;>
-    simp [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-      Matrix.fromBlocks_apply₂₂, Matrix.sub_apply, Matrix.one_apply]
-
 private theorem one_sub_planeIdem_planes (t : ℕ) (S : Finset (Fin t)) :
     (1 : Matrix (Fin t ⊕ Fin t) (Fin t ⊕ Fin t) K) -
         CFSG.StandardType.GGQ2Frame.SpBlocks.planeIdem (K := K) t S =
@@ -576,10 +556,10 @@ private theorem tau_mem_levi_ext (t : ℕ) (ε : Fin 2) (S : Finset (Fin t))
     · rw [hM j hj]
       simp [hj]
   constructor
-  · rw [coe_tau_eq_fromBlocks_planeMat, one_sub_planeIdem_false, Matrix.fromBlocks_multiply,
+  · rw [coe_tau_eq_fromBlocks_planeMat, one_sub_planeIdem_apply_mat, Matrix.fromBlocks_multiply,
       hmul]
     simp
-  · rw [coe_tau_eq_fromBlocks_planeMat, one_sub_planeIdem_false, Matrix.fromBlocks_multiply,
+  · rw [coe_tau_eq_fromBlocks_planeMat, one_sub_planeIdem_apply_mat, Matrix.fromBlocks_multiply,
       hmul']
     simp
 
@@ -613,7 +593,7 @@ private theorem tau_sq_add_ext [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   have htau : ((tau ζ t ε e : GL (LinIdx t ε) K) :
       Matrix (LinIdx t ε) (LinIdx t ε) K) = Matrix.fromBlocks N0 0 0 1 :=
     coe_tau_eq_fromBlocks_planeMat ζ t ε e
-  rw [htau, planeIdem_false_eq_fromBlocks, Matrix.fromBlocks_multiply,
+  rw [htau, planeIdem_apply_mat, Matrix.fromBlocks_multiply,
     Matrix.fromBlocks_add, Matrix.fromBlocks_inj]
   refine ⟨?_, ?_, ?_, ?_⟩
   · simpa [mul_zero, zero_mul, add_assoc] using hblocks
@@ -647,7 +627,7 @@ private theorem centralizer_orderThree_mulEquiv {ι : Type} [Fintype ι] [Decida
   have hC : C * C + C + 1 = 0 := by
     have h : C * C + C = 1 := by
       have := congrArg (Matrix.toLin' (R := ZMod 2)) hU
-      rw [map_add, Matrix.toLin'_mul, Matrix.toLin'_one] at this
+      simp only [map_add, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_one] at this
       change toLin' (U : Matrix ι ι (ZMod 2)) ∘ₗ
         toLin' (U : Matrix ι ι (ZMod 2)) + toLin' (U : Matrix ι ι (ZMod 2)) = LinearMap.id
       exact this
@@ -683,11 +663,11 @@ private theorem centralizer_orderThree_mulEquiv {ι : Type} [Fintype ι] [Decida
     intro v
     change (Matrix.mulVecLin (U : Matrix ι ι (ZMod 2))) v =
       (Matrix.toLin' (U : Matrix ι ι (ZMod 2))) v
-    rw [Matrix.toLin'_apply, Matrix.mulVecLin_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have huCfun : (uC : W → W) = C := congrArg (fun f : W →ₗ[ZMod 2] W => (f : W → W)) huC
   have hmapU : (Subgroup.centralizer ({U} : Set (GL ι (ZMod 2)))).map φGL.toMonoidHom =
       Subgroup.centralizer ({uC} : Set (W ≃ₗ[ZMod 2] W)) :=
-    CFSG.centralizer_singleton_map φGL U
+    map_centralizer_singleton_eq φGL U
   let toC : (W ≃ₗ[CFSG.Fischer.F4] W) →*
       ↥(Subgroup.centralizer ({uC} : Set (W ≃ₗ[ZMod 2] W))) :=
     { toFun := fun e =>
@@ -834,7 +814,7 @@ private theorem extension_zmod2 (ζ : Multiplicative (ZMod 3) →*
       (MulEquiv.subgroupCongr hsub)
   have hClevi : ↥Clevi ≃* ↥(Subgroup.centralizer ({U} : Set (GL T (ZMod 2)))) :=
     (Subgroup.equivMapOfInjective Clevi Φ.toMonoidHom Φ.injective).trans
-      (MulEquiv.subgroupCongr (CFSG.centralizer_singleton_map Φ tauL))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq Φ tauL))
   exact ⟨hBiso.trans (hClevi.trans eC)⟩
 
 private noncomputable def mapGL {K L : Type} [Field K] [Field L] (φ : K ≃+* L)
@@ -950,7 +930,7 @@ private theorem blockGroup_extension_map {K L : Type} [Field K] [Field L] (φ : 
   change (levi (planeIdem (K := K) t ε S false)).map (mapGL φ (LinIdx t ε)).toMonoidHom ⊓
       (Subgroup.centralizer ({tau ζ t ε e} : Set (GL (LinIdx t ε) K))).map
         (mapGL φ (LinIdx t ε)).toMonoidHom = _
-  rw [levi_map φ, hP, CFSG.centralizer_singleton_map, htau]
+  rw [levi_map φ, hP, map_centralizer_singleton_eq, htau]
   rfl
 
 theorem exists_blockGroup_extension_mulEquiv [Finite K] [CharP K 2] (hK : Nat.card K = 2)

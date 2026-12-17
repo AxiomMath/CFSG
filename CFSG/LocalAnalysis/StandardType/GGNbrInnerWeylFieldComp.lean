@@ -46,7 +46,7 @@ theorem pow_succ_le_card_range_ggGamma_of_field {p r : ℕ} {B Bs : Subgroup G} 
       ggLAut_apply]
     congr 2
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe, hk]
+    rw [nmh_coe, hk]
     simp
   have hKC : ∀ g ∈ (K ⊔ Subgroup.centralizer (K : Set G) : Subgroup G),
       ∃ k : K, ∀ l : K, g * l * g⁻¹ = k * l * (k : G)⁻¹ := by
@@ -138,14 +138,14 @@ theorem pow_succ_le_card_range_ggGamma_of_field {p r : ℕ} {B Bs : Subgroup G} 
   have hby : b * y = y * b := IsElemAbelian.comm hBs hb (hBBs hyB)
   set EG := E.map K.subtype with hEG
   have hEGab : IsElemAbelian p EG := isElemAbelian_map hE K.subtype
-  have hYab : IsElemAbelian p (Subgroup.zpowers y) := isElemAbelian_zpowers hyp
-  have hBab : IsElemAbelian p (Subgroup.zpowers b) := isElemAbelian_zpowers hbp
+  have hYab : IsElemAbelian p (Subgroup.zpowers y) := LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hyp
+  have hBab : IsElemAbelian p (Subgroup.zpowers b) := LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hbp
   have hEY : ∀ a ∈ EG, ∀ c ∈ Subgroup.zpowers y, a * c = c * a := by
     rintro _ ⟨e, -, rfl⟩ c hc
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     exact Commute.zpow_right (hyK e e.2) i
   set M1 := EG ⊔ Subgroup.zpowers y with hM1
-  have hM1ab : IsElemAbelian p M1 := isElemAbelian_sup hEGab hYab hEY
+  have hM1ab : IsElemAbelian p M1 := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hEGab hYab hEY
   have hM1b : M1 ≤ Subgroup.centralizer ({b} : Set G) := by
     refine sup_le ?_ ?_
     · rintro _ ⟨e, he, rfl⟩
@@ -156,7 +156,7 @@ theorem pow_succ_le_card_range_ggGamma_of_field {p r : ℕ} {B Bs : Subgroup G} 
     intro a ha c hc
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     exact Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp (hM1b ha)) i
-  have hMab : IsElemAbelian p (M1 ⊔ Subgroup.zpowers b) := isElemAbelian_sup hM1ab hBab hMb
+  have hMab : IsElemAbelian p (M1 ⊔ Subgroup.zpowers b) := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hM1ab hBab hMb
   have hM1KC : M1 ≤ K ⊔ Subgroup.centralizer (K : Set G) := by
     refine sup_le ((Subgroup.map_subtype_le E).trans le_sup_left) ?_
     rw [Subgroup.zpowers_le]
@@ -214,7 +214,7 @@ theorem pow_succ_le_card_range_ggGamma_of_field {p r : ℕ} {B Bs : Subgroup G} 
         obtain ⟨u, hu, rfl⟩ := hg
         exact (hbK u (hfU u hu)).symm)
   have hrank : r + 2 ≤ LargeEvenTwoLocalRank p G :=
-    le_twoLocalRank hp.one_lt hTL (le_pRank_of_le hp.one_lt hle hMab hcard)
+    le_twoLocalRank hp.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hle hMab hcard)
   have hcA := card_range_ggGamma_mul_of_sHat hp hS hBN
   have hle' : Nat.card (ggGamma K hBN).range ≤ Nat.card (ggGamma K hN).range := by
     refine Subgroup.card_le_of_le ?_

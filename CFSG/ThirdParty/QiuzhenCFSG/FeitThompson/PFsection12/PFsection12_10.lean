@@ -40,45 +40,6 @@ universe u v
 
 /-! ## (12.10) -/
 
-private theorem theorem_12_10_centralizer_le_of_tiWithNormalizer
-    {G : Type u} [Group G]
-    {X : Set G} {N : Subgroup G} {y : G}
-    (hTI : section16TISubsetWithNormalizer X N)
-    (hyX : y ∈ X) (hyne : y ≠ 1) :
-    Subgroup.centralizer ({y} : Set G) ≤ N := by
-  intro c hc
-  rcases hTI with ⟨hTI, hNorm⟩
-  have hyConj : y ∈ section16ConjugateSet X c := by
-    refine ⟨y, hyX, ?_⟩
-    have hcomm : c * y = y * c :=
-      Subgroup.mem_centralizer_singleton_iff.mp hc
-    have hfix : c * y * c⁻¹ = y := by
-      rw [hcomm]
-      simp [mul_assoc]
-    exact hfix.symm
-  have hcNorm : c ∈ Subgroup.normalizer X := by
-    rcases hTI c with hsame | hsmall
-    · change ∀ z : G, z ∈ X ↔ c * z * c⁻¹ ∈ X
-      intro z
-      constructor
-      · intro hz
-        have hzConj : c * z * c⁻¹ ∈ section16ConjugateSet X c :=
-          ⟨z, hz, rfl⟩
-        rw [hsame] at hzConj
-        exact hzConj
-      · intro hz
-        rw [← hsame] at hz
-        rcases hz with ⟨w, hw, hwz⟩
-        have hzw : z = w := by
-          calc
-            z = c⁻¹ * (c * z * c⁻¹) * c := by group
-            _ = c⁻¹ * (c * w * c⁻¹) * c := by rw [hwz]
-            _ = w := by group
-        simpa [hzw] using hw
-    · have hyOne : y ∈ ({1} : Set G) := hsmall ⟨hyX, hyConj⟩
-      exact False.elim (hyne (by simpa using hyOne))
-  simpa [hNorm] using hcNorm
-
 private theorem theorem_12_10_p0_le_mf_of_typeIIIIV
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {L H P0 U W1 W2 : Subgroup G} {p : ℕ}
@@ -98,7 +59,7 @@ private theorem theorem_12_10_p0_le_mf_of_typeIIIIV
   have hHD : H ≤ D := by simpa [D] using hCompD.1
   have hUD : U ≤ D := by simpa [D] using hCompD.2.1
   have hDL : D ≤ L := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := L))
+    simpa [D] using (section15_ambientDerived_le (G := G) (M := L))
   have hHHallD :
       IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf D) := by
     have hHHallL :
@@ -108,7 +69,7 @@ private theorem theorem_12_10_p0_le_mf_of_typeIIIIV
       (H := H.subgroupOf D) ?_ ?_
     · intro q hq
       have hcardD : Nat.card (H.subgroupOf D) = Nat.card H :=
-        natCard_subgroupOf_eq H D hHD
+        rankThree_card_subgroupOf_eq H D hHD
       have hcardDF : Fintype.card (H.subgroupOf D) = Fintype.card H := by
         simpa [Nat.card_eq_fintype_card] using hcardD
       have hqH : q.val ∣ Fintype.card H := by
@@ -169,7 +130,7 @@ private theorem theorem_12_10_p0_le_mf_of_typeIIIIV
     simpa [Subgroup.mem_subgroupOf] using hzHloc
   · have hP0Dpi : IsPiSubgroup (subgroupPrimeSet H)ᶜ P0D := by
       have hsingle : IsPiSubgroup ({pp} : Set Nat.Primes) P0D :=
-        section8_isPiSubgroup_singleton_of_isPGroup (q := pp)
+        isPiSubgroup_singleton_of_isPGroup (q := pp)
           (by simpa [pp] using hP0Dp)
       intro q hqP0
       have hqpp : q ∈ ({pp} : Set Nat.Primes) := hsingle q hqP0
@@ -391,9 +352,9 @@ public theorem theorem_12_10_typeI_reduction_source_leaf
     exact hCnotL (by simpa [elementCentralizerIn] using hcent)
   rcases section16_type_exhaustive_of_maximal (G := G) hL hH with
     hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
-  · exact Section8.theorem_8_8_typeI_to_source_public (G := G) hL hH hTypeI
+  · exact Section8.theorem_8_8_typeI_to_source (G := G) hL hH hTypeI
   · have hSrcII : Section8.typeIIDefinitionData L H :=
-      Section8.theorem_8_8_typeII_to_source_public (G := G) hL hH hTypeII
+      Section8.theorem_8_8_typeII_to_source_of_canonical (G := G) hL hH hTypeII
     have hLsH : Ls = H := by
       rcases hLs with hEarly | hLate
       · exact hEarly.2
@@ -415,7 +376,7 @@ public theorem theorem_12_10_typeI_reduction_source_leaf
   · exact False.elim (hLateFalse (Or.inr hTypeIV))
   · have hSrcV : Section8.typeVDefinitionData L H :=
       Section8.theorem_8_8_typeV_to_source_public (G := G) hL hH hTypeV
-    exact False.elim (Section10.theorem_10_10 ⟨L, H, hL, hH, hSrcV⟩)
+    exact False.elim (Section10.theorem_10_10_source_bridge_supported ⟨L, H, hL, hH, hSrcV⟩)
 
 /-- Source leaf for the second PF `(12.10)` phase: the Type-I case forces
 `L` to be Frobenius with kernel `H`. -/
@@ -462,7 +423,7 @@ public theorem theorem_12_10_typeI_frobenius_source_leaf
       have hcard : Nat.card H = 1 := by
         calc
           Nat.card H = Nat.card (H.subgroupOf L) :=
-            (natCard_subgroupOf_eq H L hHL).symm
+            (rankThree_card_subgroupOf_eq H L hHL).symm
           _ = 1 := by simp [hbot]
       exact (ne_of_gt hF.2.2.2.1) ((Subgroup.eq_bot_iff_card (H := H)).2 hcard)
     have hTI2 :=
@@ -700,9 +661,9 @@ public theorem theorem_12_10_typeI_frobenius_source_leaf
       Section6.frobeniusComplement_card_dvd_normal_subgroup_card_sub_one
         hP1subleHsub hcentS
     have hcardU0S : Nat.card (U0.subgroupOf S) = Nat.card U0 :=
-      natCard_subgroupOf_eq U0 S hU0S
+      rankThree_card_subgroupOf_eq U0 S hU0S
     have hcardP1S : Nat.card (P1.subgroupOf S) = Nat.card P1 :=
-      natCard_subgroupOf_eq P1 S hP1S
+      rankThree_card_subgroupOf_eq P1 S hP1S
     have hdiv : Nat.card U0 ∣ Nat.card P1 - 1 := by
       rw [hcardU0S, hcardP1S] at hdivLocal
       exact hdivLocal

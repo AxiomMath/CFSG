@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.OddTranspCoreTwo
 import CFSG.RankThree.SubgroupLists.SymplecticFischerSp
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -18,7 +19,7 @@ private theorem exists_star_vectors {m : ℕ} (hm : 3 ≤ m)
     (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :
     ∃ v w₁ w₂ w₃ : Fin (2 * m) → ZMod 2, v ≠ 0 ∧ b w₁ v = 1 ∧ b w₂ v = 1 ∧ b w₃ v = 1 ∧
       b w₁ w₂ = 0 ∧ b w₁ w₃ = 0 ∧ b w₂ w₃ = 0 ∧ w₁ ≠ w₂ ∧ w₁ ≠ w₃ ∧ w₂ ≠ w₃ := by
-  have hsymm := CFSG.Fischer.Classification.Recognition.SpU.Sp.b_symm halt
+  have hsymm := b_symm halt
   obtain ⟨v, hv, -⟩ := CFSG.RankThree.SubgroupLists.SpFischer.exists_ne_zero_forall_eq_zero
     (b := b) (k := 0) (by omega) ![]
   obtain ⟨w₁, hw₁⟩ := CFSG.Fischer.Classification.Recognition.SpU.Sp.exists_b_eq_one halt hnd hv
@@ -80,14 +81,14 @@ theorem hasCoreStar_of_spModel {G : Type} [Group G] {t : G} (hP : Pair G {x | Is
   obtain ⟨v, w₁, w₂, w₃, hv, h1, h2, h3, h12, h13, h23, n12, n13, n23⟩ :=
     exists_star_vectors hm halt hnd
   obtain ⟨φ, hφ⟩ := hmod
-  have hsymm := CFSG.Fischer.Classification.Recognition.SpU.Sp.b_symm halt
+  have hsymm := b_symm halt
   have hne0 : ∀ w, b w v = 1 → w ≠ 0 := fun w hw h => by simp [h] at hw
   let g : (Fin (2 * m) → ZMod 2) → G := fun w =>
     φ.symm ⟨CFSG.Fischer.Classification.sympTransvectionGL b halt w,
-      CFSG.Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup (b := b)
+      Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux (b := b)
         (halt := halt) w⟩
   have hgD : ∀ w, w ≠ 0 → IsConj t (g w) := fun w hw => (hφ (g w)).mpr (by
-    simpa [g] using CFSG.Fischer.Classification.sympTransvectionGL_mem_fischerTransvections
+    simpa [g] using Fischer.Classification.sympTransvectionGL_mem_fischerTransvections_aux
       (b := b) (halt := halt) hw)
   have hgcomm : ∀ w w', b w w' = 0 → g w * g w' = g w' * g w := fun w w' h => by
     simp only [g, ← map_mul]
@@ -108,7 +109,7 @@ theorem hasCoreStar_of_spModel {G : Type} [Group G] {t : G} (hP : Pair G {x | Is
     have e := congrArg (fun z : GL (Fin (2 * m)) (ZMod 2) =>
       (z : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2)) *ᵥ v) h'
     simp only [Units.val_mul, ← Matrix.mulVec_mulVec,
-      CFSG.Fischer.Classification.sympTransvectionGL_mulVec] at e
+      Fischer.Classification.sympTransvectionGL_mulVec_aux] at e
     simp only [map_add, LinearMap.add_apply, halt v, hw, hsymm v w, zero_smul, add_zero,
       one_smul, zero_add] at e
     exact hv (by simpa using e)

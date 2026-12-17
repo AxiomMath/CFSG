@@ -10,6 +10,11 @@ import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Fi22LH.RowPhi
 import CFSG.Certificates.Kernel.Fi22LH.TreeSpec
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -19,20 +24,18 @@ open CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.Native CFSG.KC.Enum CFSG.KS
 
 variable {D : LHData}
 
-private theorem nland_eq (a b : Nat) : Nat.land a b = a &&& b := rfl
-
-private theorem muW_root (h : LHChecks D) {f : Nat} (hf : f < 3510)
+public theorem muW_root (h : LHChecks D) {f : Nat} (hf : f < 3510)
     (hb : (bs D.lb0).testBit f = true) : fd (D.P f) 14 4095 = 3510 := by
   have hs := h.mu (f / 880) (by omega)
   unfold muSlW muSl at hs
-  rw [strictB_eq, strictB_eq, strictB_eq] at hs
+  rw [KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcSB] at hs
   have := allN_iff.1 hs (f % 880) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.mul (nat_lit 880) (f / 880)) (f % 880) = f := by
     change 880 * (f / 880) + f % 880 = f
     omega
-  rw [strictB_eq, e, bIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
+  rw [KC.C690.gcSB, e, ON.bIfE, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
   unfold muK at this
-  rw [strictB_eq, strictB_eq, bIf_eq, memB_eq, ite_eq_left hb] at this
+  rw [KC.C690.gcSB, KC.C690.gcSB, ON.bIfE, memB_eq, ite_eq_left hb] at this
   exact Nat.eq_of_beq_eq_true this
 
 private noncomputable def mPos (mq f : Nat) : Nat := fld(mq, Nat.mul (nat_lit 10) f, nat_lit 1023)
@@ -52,14 +55,14 @@ private theorem posK_spec {pts pos : Nat → Nat} {none n N : Nat}
     (h : posK pts pos none n N = true) :
     (∀ k < N, pos (pts k) = k) ∧ ∀ x < n, pos x = none ∨ (pos x < N ∧ pts (pos x) = x) := by
   unfold posK at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   refine ⟨fun k hk => Nat.eq_of_beq_eq_true (allN_iff.1 h.1 k hk), fun x hx => ?_⟩
   have := allN_iff.1 h.2 x hx
-  rw [strictB_eq, bIf_eq] at this
+  rw [KC.C690.gcSB, ON.bIfE] at this
   by_cases e : pos x = none
   · exact Or.inl e
   · right
-    rw [beq_false e, ite_eq_right (by decide), bAnd_eq, Bool.and_eq_true, Nat.blt_eq,
+    rw [nbeqF e, ite_eq_right (by decide), KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq,
       Nat.beq_eq] at this
     exact this
 
@@ -79,8 +82,8 @@ private theorem muTree_spec (h : LHChecks D) :
         fd D.mt 70 1023 := by
   have hT := h.muTree
   unfold muTreeW muTreeK at hT
-  rw [strictB_eq, strictB_eq] at hT
-  simp only [bAnd_eq, Bool.and_eq_true] at hT
+  rw [KC.C690.gcSB, KC.C690.gcSB] at hT
+  simp only [KC.C690.gcBA, Bool.and_eq_true] at hT
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hT
   rw [Nat.beq_eq] at h1
   rw [Nat.blt_eq] at h2 h3
@@ -89,18 +92,18 @@ private theorem muTree_spec (h : LHChecks D) :
   · have := allN_iff.1 h4 f hf
     rw [notB_eq, Bool.not_eq_true'] at this
     intro hlt
-    rw [blt_true hlt] at this
+    rw [blt_t hlt] at this
     exact absurd this (by decide)
   · have := allN_iff.1 h5 k hk
-    rw [strictB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
+    rw [KC.C690.gcSB, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
     exact this
   · exact (posK_spec (pos := mPos D.mq) (pts := fun k => fd (D.M k) 0 4095) h6).1
   · exact (posK_spec (pos := mPos D.mq) (pts := fun k => fd (D.M k) 0 4095) h6).2
   · have := allN_iff.1 h7 f hf
-    rw [bIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hw), Nat.blt_eq] at this
+    rw [ON.bIfE, ite_eq_left (by rw [Nat.blt_eq]; exact hw), Nat.blt_eq] at this
     exact this
   · rw [Nat.beq_eq] at h8
-    simp only [foldUp_eq, nIf_eq, Nat.blt_eq, strictN_eq] at h8
+    simp only [foldUp_eq, KC.SlpM.chk_nIf, Nat.blt_eq, QMdlK.strictN_q] at h8
     exact h8
 
 private theorem ml_spec (h : LHChecks D) :
@@ -108,7 +111,7 @@ private theorem ml_spec (h : LHChecks D) :
       ∀ i < 648, mPos D.mq (ent D.ml i) < fd D.mt 70 1023 := by
   have hm := h.ml
   unfold mlK at hm
-  rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at hm
+  rw [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcBA, Bool.and_eq_true] at hm
   obtain ⟨h1, h2, h3, h4⟩ := hm
   refine ⟨Nat.eq_of_beq_eq_true h1, fun i hi => ?_, ?_, fun i hi => ?_⟩
   · have := allN_iff.1 h2 i hi
@@ -132,7 +135,7 @@ private theorem muHit_eq (R Z M G : Nat → Nat) (mk mq q a h f n : Nat) :
         else 0)
       else n := by
   unfold muHit mPos
-  simp only [nIf_eq, strictN_eq, Nat.beq_eq, Nat.blt_eq, bAnd_eq, Bool.and_eq_true]
+  simp only [KC.SlpM.chk_nIf, QMdlK.strictN_q, Nat.beq_eq, Nat.blt_eq, KC.C690.gcBA, Bool.and_eq_true]
 
 private theorem muHit_zero (R Z M G : Nat → Nat) (mk mq q a h f : Nat) :
     muHit R Z M G mk mq q a h f 0 = 0 := by
@@ -205,7 +208,7 @@ private theorem pts_lt (h : LHChecks D) : ∀ k < fd D.mt 70 1023, fd (D.M k) 0 
   rw [← hk', hpt i i.2]
   exact hlt i i.2
 
-private theorem muW_get {f : Nat} (hf : f < 3510) : (muWD D)[f]! = fd (D.P f) 14 4095 := by
+public theorem muW_get {f : Nat} (hf : f < 3510) : (muWD D)[f]! = fd (D.P f) 14 4095 := by
   unfold muWD
   rw [getElem!_pos _ f (by rw [Array.size_ofFn]; exact hf), Array.getElem_ofFn]
 
@@ -262,7 +265,7 @@ private theorem andPop_bitsOfNat {a b : Nat} (ha : a < 2 ^ 3510) :
     refine List.countP_congr fun y hy => ?_
     have hy' := List.mem_range.1 hy
     rw [Bool.eq_iff_iff.2 ((bitsIs_bitsOfNat a).2 y hy'),
-      Bool.eq_iff_iff.2 ((bitsIs_bitsOfNat b).2 y hy'), nland_eq, Nat.testBit_and]
+      Bool.eq_iff_iff.2 ((bitsIs_bitsOfNat b).2 y hy'), raw_land, Nat.testBit_and]
   rw [hbit]
   have hzero : ∀ i < 64, (Nat.land a b).testBit (3520 + i) = false := fun i hi =>
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hab (Nat.pow_le_pow_right (by decide) (by omega)))
@@ -597,15 +600,15 @@ private theorem muK_out (h : LHChecks D) {f : Nat} (hf : f < 3510)
       fd (D.P f) 14 4095 = 3510) := by
   have hs := h.mu (f / 880) (by omega)
   unfold muSlW muSl at hs
-  rw [strictB_eq, strictB_eq, strictB_eq] at hs
+  rw [KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcSB] at hs
   have := allN_iff.1 hs (f % 880) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.mul (nat_lit 880) (f / 880)) (f % 880) = f := by
     change 880 * (f / 880) + f % 880 = f
     omega
-  rw [strictB_eq, e, bIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
+  rw [KC.C690.gcSB, e, ON.bIfE, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
   unfold muK at this
-  rw [strictB_eq, strictB_eq, bIf_eq, memB_eq, hb, ite_eq_right (by decide), strictB_eq, strictB_eq,
-    bIf_eq] at this
+  rw [KC.C690.gcSB, KC.C690.gcSB, ON.bIfE, memB_eq, hb, ite_eq_right (by decide), KC.C690.gcSB, KC.C690.gcSB,
+    ON.bIfE] at this
   refine ⟨fun hp => ?_, fun hp => ?_⟩
   · rw [ite_eq_left (by rw [Nat.beq_eq]; exact hp)] at this
     exact this
@@ -615,11 +618,11 @@ private theorem muK_out (h : LHChecks D) {f : Nat} (hf : f < 3510)
 private theorem edgeK_not_mem {R Z : Nat → Nat} {q bA bB w : Nat}
     (he : edgeK R Z q bA bB w = true) : bA.testBit w = false := by
   unfold edgeK at he
-  rw [bAnd_eq, Bool.and_eq_true] at he
+  rw [KC.C690.gcBA, Bool.and_eq_true] at he
   have hmin := he.1
   unfold minWitK at hmin
-  rw [strictB_eq] at hmin
-  simp only [bAnd_eq, Bool.and_eq_true, memB_eq, notB_eq, Bool.not_eq_true'] at hmin
+  rw [KC.C690.gcSB] at hmin
+  simp only [KC.C690.gcBA, Bool.and_eq_true, memB_eq, notB_eq, Bool.not_eq_true'] at hmin
   exact hmin.2.2.1
 
 set_option exponentiation.threshold 3584 in
@@ -636,7 +639,7 @@ private theorem commonCount_bitsOfNat {a b : Nat} (ha : a < 2 ^ 3510) :
     refine List.countP_congr fun y hy => ?_
     have hy' : y < 3520 := by have := List.mem_range.1 hy; omega
     rw [Bool.eq_iff_iff.2 ((bitsIs_bitsOfNat a).2 y hy'),
-      Bool.eq_iff_iff.2 ((bitsIs_bitsOfNat b).2 y hy'), nland_eq, Nat.testBit_and]
+      Bool.eq_iff_iff.2 ((bitsIs_bitsOfNat b).2 y hy'), raw_land, Nat.testBit_and]
   rw [hbit]
   have hzero : ∀ i < 74, (Nat.land a b).testBit (3510 + i) = false := fun i hi =>
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hab (Nat.pow_le_pow_right (by decide) (by omega)))
@@ -803,7 +806,7 @@ theorem c_mu_of (hO : OrbOK) (h : LHChecks D) :
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨by simp [muWD], ?_⟩, by simp [hnm]⟩, by simp⟩, by simp⟩, ?_⟩, ?_⟩, ?_⟩
   ·
-    refine allIn_lo.2 fun f _ hf => ?_
+    refine PK.mth_allIn_iff.2 fun f _ hf => ?_
     rw [B0_at h hf, muW_get hf]
     cases hb : (bs D.lb0).testBit f
     · rw [Bool.false_or]
@@ -823,13 +826,13 @@ theorem c_mu_of (hO : OrbOK) (h : LHChecks D) :
         simpa using hp
     · rfl
   ·
-    refine allIn_lo.2 fun k _ hk => ?_
+    refine PK.mth_allIn_iff.2 fun k _ hk => ?_
     rw [Array.size_ofFn] at hk
     rw [hget (fun i => fd (D.M i) 0 4095) k hk, B0_at h (pts_lt h k hk), hout k hk,
       muW_get (pts_lt h k hk), decide_eq_true (pts_lt h k hk), decide_eq_true (hP3 k hk).1]
     rfl
   ·
-    refine allIn_lo.2 fun k hk1 hk => ?_
+    refine PK.mth_allIn_iff.2 fun k hk1 hk => ?_
     rw [Array.size_ofFn] at hk
     obtain ⟨hpar, hed⟩ := muTree_facts h k (by omega) hk
     have hpn : fd (D.M k) 12 1023 < fd D.mt 70 1023 := by omega
@@ -845,7 +848,7 @@ theorem c_mu_of (hO : OrbOK) (h : LHChecks D) :
     rw [decide_eq_true hpar, decide_eq_true hwl, hbit _ _ (by omega), hni, hmaps]
     rfl
   ·
-    refine allIn_lo.2 fun f _ hf => ?_
+    refine PK.mth_allIn_iff.2 fun f _ hf => ?_
     rw [B0_at h hf, muW_get hf]
     cases hb : (bs D.lb0).testBit f
     · rw [Bool.false_or]

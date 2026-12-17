@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -76,7 +79,7 @@ theorem card_centralizer_le_of_noncentral [Finite G] {q₁ q₂ : G} (hq₁ : q�
   have h2 : Nat.card C₂ ≤ 4 := card_inf_centralizer_le_four h.card_X' hn₂
   have hle : (X ⊔ X') ⊓ centralizer ({q₁ * q₂} : Set G) ≤ C₁ ⊔ C₂ := by
     intro y hy
-    obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := exists_mul_of_mem_sup_commute h.comm (mem_inf.mp hy).1
+    obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm (mem_inf.mp hy).1
     have hyu := mem_centralizer_singleton_iff.mp (mem_inf.mp hy).2
     have h3 : r₁ * q₁ * (r₂ * q₂) = q₁ * r₁ * (q₂ * r₂) := by
       calc r₁ * q₁ * (r₂ * q₂) = r₁ * (q₁ * r₂) * q₂ := by group
@@ -86,7 +89,7 @@ theorem card_centralizer_le_of_noncentral [Finite G] {q₁ q₂ : G} (hq₁ : q�
         _ = q₁ * (q₂ * r₁) * r₂ := by group
         _ = q₁ * (r₁ * q₂) * r₂ := by rw [h.comm r₁ hr₁ q₂ hq₂]
         _ = q₁ * r₁ * (q₂ * r₂) := by group
-    obtain ⟨h4, h5⟩ := eq_of_mul_eq_mul_of_disjoint h.bot (mul_mem hr₁ hq₁) (mul_mem hq₁ hr₁)
+    obtain ⟨h4, h5⟩ := eq_of_mul_eq_of_inf_eq_bot h.bot (mul_mem hr₁ hq₁) (mul_mem hq₁ hr₁)
       (mul_mem hr₂ hq₂) (mul_mem hq₂ hr₂) h3
     exact mul_mem_sup (mem_inf.mpr ⟨hr₁, mem_centralizer_singleton_iff.mpr h4⟩)
       (mem_inf.mpr ⟨hr₂, mem_centralizer_singleton_iff.mpr h5⟩)
@@ -94,7 +97,7 @@ theorem card_centralizer_le_of_noncentral [Finite G] {q₁ q₂ : G} (hq₁ : q�
     rw [disjoint_iff, eq_bot_iff, ← h.bot]
     exact inf_le_inf inf_le_left inf_le_left
   have hN : C₂ ≤ normalizer (C₁ : Set G) :=
-    le_normalizer_of_commute fun c hc d hd => h.comm c (mem_inf.mp hc).1 d (mem_inf.mp hd).1
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun c hc d hd => h.comm c (mem_inf.mp hc).1 d (mem_inf.mp hd).1
   have h6 := GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer C₁ C₂ hN hdisj
   have h7 := card_le_of_le hle
   rw [h6] at h7
@@ -112,7 +115,7 @@ theorem center_iff_of_commute {q₁ q₂ v : G} (hq₁ : q₁ ∈ X) (hq₂ : q�
           h.comm _ (hs₂ q₂ hq₂) _ (hs₁ q₁ hq₁)
       _ = v * (q₁ * q₂) * v⁻¹ := by group
       _ = q₁ * q₂ := by rw [hv, mul_inv_cancel_right]
-  obtain ⟨h2, h3⟩ := eq_of_mul_eq_mul_of_disjoint h.bot (hs₂ q₂ hq₂) hq₁ (hs₁ q₁ hq₁) hq₂ h1
+  obtain ⟨h2, h3⟩ := eq_of_mul_eq_of_inf_eq_bot h.bot (hs₂ q₂ hq₂) hq₁ (hs₁ q₁ hq₁) hq₂ h1
   constructor
   · intro hc d hd
     have h4 := hc _ (hs₄ d hd)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G11BridgeRestrict
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -179,7 +180,7 @@ theorem g119_endo_eq_zero_or_id_of_transvection [Finite V] (hJ : IsIrr H J)
   obtain ⟨a, ha⟩ := hc ⟨f (c : ↥J), hfc⟩
   have hc0' : (c : ↥J) ≠ 0 := fun h => hc0 (Subtype.ext h)
   have ha1 : a = 1 := by
-    have hz : ∀ a : ZMod 2, a = 0 ∨ a = 1 := zmod2_eq_zero_or_one
+    have hz : ∀ a : ZMod 2, a = 0 ∨ a = 1 := zmod2_cases
     rcases hz a with rfl | rfl
     · exfalso
       have : f (c : ↥J) = 0 := by
@@ -269,7 +270,7 @@ theorem g119_finrank_commMap_eq_of_commute [Finite V] {I : Submodule (ZMod 2) V}
   have hcomp : (commMap x J hxJ) ∘ₗ (φ : ↥I →ₗ[ZMod 2] ↥J) =
       (φ : ↥I →ₗ[ZMod 2] ↥J) ∘ₗ (commMap x I hxI) := by
     ext i
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [coe_commMap]
     have : (commMap x I hxI i : ↥I) = restrictEquiv x I hxI i - i := rfl
     rw [this, map_sub, Submodule.coe_sub, ← hcomm i]

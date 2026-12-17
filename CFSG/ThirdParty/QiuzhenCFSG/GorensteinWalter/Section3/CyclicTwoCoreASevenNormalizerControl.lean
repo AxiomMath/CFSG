@@ -65,13 +65,13 @@ public theorem firstCase_cyclic_normalizer_le_M_of_le_B_inter_M_of_componentLaye
   have hE_normal_N : IsNormalIn E N := by
     simpa [E, ← hEeq] using (componentLayerOf_isNormalIn N)
   have hNleNormalizerE : N ≤ Subgroup.normalizer (E : Set G) :=
-    le_normalizer_of_isNormalIn hE_normal_N
+    le_normalizer_of_isNormalIn_local hE_normal_N
   have hNormalizerE : Subgroup.normalizer (E : Set G) = M :=
     normalizer_eq_of_nontrivial_normal_in_coatom
       (minimalCounterexample_isSimple hmin) hMmax
       (componentLayerOf_isNormalIn M).1 hEne
       (Subgroup.normal_subgroupOf_of_le_normalizer (H := M) (N := E)
-        (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn M)))
+        (le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn M)))
   intro n hn
   exact hNormalizerE ▸ hNleNormalizerE hn
 

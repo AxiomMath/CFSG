@@ -31,9 +31,6 @@ theorem extCasesUnitFull_of_chain : ExtCasesUnitFull := by
   subst hℓ hk
   exact Or.inr (Or.inr (Or.inl (hc n (by have := hadm.1; omega) a c hac vx z hcent hkcent)))
 
-theorem extCasesUnitFull_holds : ExtCasesUnitFull :=
-  extCasesUnitFull_of_chain
-
 end CFSG.StandardType.GGQ2Frame
 
 end

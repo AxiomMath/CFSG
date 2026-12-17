@@ -8,11 +8,9 @@ public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.LocalAnalysis.ComponentInitial.LowRankFacts
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -91,36 +89,6 @@ theorem card_statedSp_two_zmod {p : ℕ} [Fact p.Prime] :
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
     show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
   norm_num
-
-theorem not_isPerfect_sl2_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    ¬ Group.IsPerfect SL(2, F) := by
-  classical
-  intro hperf
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = Fintype.card (ZMod 3) := by
-    rw [← Nat.card_eq_fintype_card, hF, ZMod.card]
-  set e := sl2CongrRingEquiv (FiniteField.ringEquivOfCardEq hcard)
-  have : Group.IsPerfect SL(2, ZMod 3) := Group.IsPerfect.ofSurjective (f := e.toMonoidHom)
-    e.surjective
-  set N := CFSG.ClassicalInvolution.sl2ThreeQ
-  have := CFSG.ClassicalInvolution.sl2ThreeQ_normal
-  have hc : Nat.card (SL(2, ZMod 3) ⧸ N) = 3 := by
-    have := CFSG.ClassicalInvolution.sl2ThreeQ_index
-    rw [Subgroup.index] at this
-    exact this
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have : IsCyclic (SL(2, ZMod 3) ⧸ N) := isCyclic_of_prime_card hc
-  have : IsMulCommutative (SL(2, ZMod 3) ⧸ N) := ⟨⟨fun a b => by
-    obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := SL(2, ZMod 3) ⧸ N)
-    obtain ⟨i, rfl⟩ := hg a
-    obtain ⟨j, rfl⟩ := hg b
-    rw [← _root_.zpow_add, ← _root_.zpow_add, add_comm]⟩⟩
-  have hle := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
-  rw [QuotientGroup.ker_mk', Group.IsPerfect.commutator_eq_top] at hle
-  have htop : N = ⊤ := eq_top_iff.mpr hle
-  have := CFSG.ClassicalInvolution.sl2ThreeQ_index
-  rw [show CFSG.ClassicalInvolution.sl2ThreeQ = N from rfl, htop, Subgroup.index_top] at this
-  omega
 
 @[expose] def rootHomSL2 (F : Type) [Field F] : Multiplicative F →* SL(2, F) where
   toFun b := rootSL2 (Multiplicative.toAdd b)
@@ -250,7 +218,7 @@ theorem quasisimple_sp4_of_unique_involution (hp2 : p ≠ 2) {G : Subgroup (GL V
       have hdvd : Nat.card SL(2, F) ∣ Nat.card (StatedSp 2 (ZMod p)) := by
         rw [← Nat.card_congr e'.toEquiv]
         exact Subgroup.card_dvd_of_le hGS
-      rw [card_sl2_field, card_statedSp_two_zmod, hNF, hrp] at hdvd
+      rw [BenderSuzuki.External.huppert614_card_specialLinearGroup, card_statedSp_two_zmod, hNF, hrp] at hdvd
       have hf2 := le_two_of_card_sl2_dvd_card_sp4 hp hp2 f.pos hdvd
       have hfpos := f.pos
       rcases (by omega : (f : ℕ) = 1 ∨ (f : ℕ) = 2) with hf | hf
@@ -312,7 +280,7 @@ theorem quasisimple_sp4_of_unique_involution (hp2 : p ≠ 2) {G : Subgroup (GL V
         · exact absurd hrprime (by norm_num)
       rcases hcases with ⟨hr3', hf1⟩ | ⟨hr3', hf2'⟩ | ⟨hr5, hf1⟩ | ⟨hr7, hf1⟩
       ·
-        exact absurd hperfF (not_isPerfect_sl2_three (by rw [hNF, hr3', hf1]; norm_num))
+        exact absurd hperfF (GH74.GLS.SP.Local.not_isPerfect_sl2_of_card_three (by rw [hNF, hr3', hf1]; norm_num))
       ·
         right; right; right; left
         have : Fintype (GaloisField 3 2) := Fintype.ofFinite _

@@ -5,6 +5,8 @@ public import CFSG.GH74.Uniqueness.Bender.FixedLinear
 public import CFSG.GH74.Uniqueness.Bender.UnitaryFixed
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -14,30 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Blueprint Subgroup
 open CFSG.GH74.Uniqueness.Bender CFSG.Assembly.LowTwoRank
 
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem not_sixteen_dvd {q : ℕ} (hq8 : q % 8 = 3 ∨ q % 8 = 5) : ¬ 16 ∣ q * (q ^ 2 - 1) := by
-  have hq1 : 1 ≤ q := by omega
-  have hQ : q * (q ^ 2 - 1) + q = q ^ 3 := by
-    have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq1
-    zify [h2]
-    ring
-  intro h
-  have h16 : q % 16 = 3 ∨ q % 16 = 5 ∨ q % 16 = 11 ∨ q % 16 = 13 := by omega
-  have hmod : q ^ 3 % 16 = (q % 16) ^ 3 % 16 := Nat.pow_mod q 3 16
-  rcases h16 with h' | h' | h' | h' <;> rw [h'] at hmod <;> norm_num at hmod <;> omega
-
-theorem three_dvd_of_card {N q : ℕ} (h : N * 2 = q * (q ^ 2 - 1)) : 3 ∣ N := by
-  have hq1 : 1 ≤ q ∨ q = 0 := by omega
-  rcases hq1 with hq1 | rfl
-  · have hQ : q * (q ^ 2 - 1) + q = q ^ 3 := by
-      have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq1
-      zify [h2]
-      ring
-    have hmod : q ^ 3 % 3 = (q % 3) ^ 3 % 3 := Nat.pow_mod q 3 3
-    have h3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases h3 with h' | h' | h' <;> rw [h'] at hmod <;> norm_num at hmod <;> omega
-  · simp at h
-    omega
 
 theorem two_pow_card_eq {N m q : ℕ} (hdvd : N ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1)) (hm : 1 ≤ m)
     (hq5 : 5 ≤ q) (hq8 : q % 8 = 3 ∨ q % 8 = 5) (h : N * 2 = q * (q ^ 2 - 1))
@@ -142,7 +120,7 @@ theorem false_of_inner_component [Finite S] (hZ : Subgroup.center S = ⊥)
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
-  exact isQuasisimple_of_simple_nonab hs hnab
+  exact OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hs hnab
 
 theorem false_of_inner_pgroup [Finite S] (hZ : Subgroup.center S = ⊥)
     (hP : ∀ u : S, orderOf u = 2 → IsPGroup 2 ↥(Subgroup.centralizer ({u} : Set S)))
@@ -163,7 +141,7 @@ theorem sl2_fixed_outcome [Finite S] {m : ℕ} (hm1 : 1 ≤ m) {ya : MulAut S} {
     m = 2 ∧ q = 5 := by
   have hcardC : Nat.card ↥(autFixed ya) = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
     rw [Nat.card_congr eC.toEquiv]
-    exact CFSG.Walter.psl2_even_card (by omega)
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
   have hdvd : Nat.card ↥Lb ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) := hcardC ▸ Subgroup.card_dvd_of_le hQ.le
   have hall : 2 ≤ m → Nat.card ↥Lb = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
     intro hm2

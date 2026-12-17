@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsNineOddInner
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qe
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +33,7 @@ theorem oddOuterInner_lieModel_sq {r : ℕ} (hr : r.Prime) :
   have hlo : Odd (orderOf (autEquiv e σ).left) := by
     rw [hx, orderOf_injective _ SemidirectProduct.inl_injective] at hxo
     exact hxo
-  obtain ⟨z, hz⟩ := mem_psl2Range_of_odd _ hlo
+  obtain ⟨z, hz⟩ := GH74.Generic.BProg.B2.GenLocL2Small.mem_psl2Range_of_odd _ hlo
   refine ⟨e.symm z, (autEquiv e).injective ?_⟩
   rw [autEquiv_conj, MulEquiv.apply_symm_apply, incl_apply, hz]
   exact hx
@@ -45,34 +48,6 @@ open CFSG.PSL2Table CFSG.GH74.GLS.IVK.L2Borel
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem commutator_borel_mem_unipotent {g h : PSL(2, F)} (hg : g ∈ borel F) (hh : h ∈ borel F) :
-    g * h * g⁻¹ * h⁻¹ ∈ unipotent F := by
-  obtain ⟨A, hA, rfl⟩ := hg
-  obtain ⟨B, hB, rfl⟩ := hh
-  have hA' : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hA
-  have hB' : (B : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hB
-  have hdA := det_entries A
-  have hdB := det_entries B
-  rw [hA', mul_zero, sub_zero] at hdA
-  rw [hB', mul_zero, sub_zero] at hdB
-  have hA0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdA
-  have hB0 : (B : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdB
-  rw [show mk A * mk B * (mk A)⁻¹ * (mk B)⁻¹ = mk (A * B * A⁻¹ * B⁻¹) by
-    simp only [map_mul, map_inv]]
-  rw [mk_mem_unipotent_iff]
-  have e1 : ((A : Matrix (Fin 2) (Fin 2) F) 1 1) = ((A : Matrix (Fin 2) (Fin 2) F) 0 0)⁻¹ :=
-    eq_inv_of_mul_eq_one_right hdA
-  have e2 : ((B : Matrix (Fin 2) (Fin 2) F) 1 1) = ((B : Matrix (Fin 2) (Fin 2) F) 0 0)⁻¹ :=
-    eq_inv_of_mul_eq_one_right hdB
-  constructor
-  · simp only [mul_apply_SL, coe_inv_SL, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.cons_val_one, hA', hB', neg_zero, mul_zero,
-      zero_mul, add_zero, zero_add]
-  · simp only [mul_apply_SL, coe_inv_SL, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.cons_val_one, hA', hB', neg_zero, mul_zero,
-      zero_mul, add_zero, zero_add, e1, e2]
-    field_simp
 
 theorem sylow_sup_zpowers_eq_top {r n : ℕ} [Fact r.Prime] [Finite F] (hF : Nat.card F = r ^ n)
     (h2 : (2 : F) ≠ 0) (W : Sylow r (PSL(2, F))) {x : PSL(2, F)}
@@ -167,7 +142,7 @@ theorem exists_mem_normalizer_zpowers_not_mem {r n p : ℕ} [Fact r.Prime] [Fini
       x ∉ Subgroup.normalizer ((W : Subgroup (PSL(2, F))) : Set PSL(2, F)) := by
   obtain ⟨w, hw⟩ := exists_inverting hF h2 hq hp hpr hl
   have hwN : w ∈ Subgroup.normalizer (Subgroup.zpowers l : Set PSL(2, F)) := by
-    refine CFSG.LocalAnalysis.UniquenessCase.UC6.mem_normalizer_of_forward_uc6 fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     have : w * l ^ k * w⁻¹ = (l⁻¹) ^ k := by rw [← hw, conj_zpow]
     rw [this]
@@ -183,7 +158,7 @@ theorem exists_mem_normalizer_zpowers_not_mem {r n p : ℕ} [Fact r.Prime] [Fini
   obtain ⟨b, hb, hbw⟩ := hwW
   obtain ⟨b', hb', hbl⟩ := hlW
   have hcomm : w * l * w⁻¹ * l⁻¹ ∈ (W : Subgroup (PSL(2, F))) := by
-    have := commutator_borel_mem_unipotent hb hb'
+    have := GH74.GLS.Stage2.Signalizer.Odd87.borel_commutator_mem_unipotent hb hb'
     rw [hc]
     refine ⟨_, this, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom] at hbw hbl
@@ -228,7 +203,7 @@ theorem sup_normalizer_zpowers_eq_top_of_lieModel {S : Type} [Group S] [Finite S
   have hodd : Odd (Nat.card F) := by
     rw [hFq]
     exact (hr.odd_of_ne_two hr2).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hq : 5 ≤ Nat.card F := by
     have h3 : 3 ≤ r := by
       have := hr.two_le

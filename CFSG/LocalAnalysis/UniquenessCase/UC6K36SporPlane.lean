@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +34,7 @@ theorem planeFix_map_conj (hZ : Subgroup.center K = ⊥) (A : Subgroup K) :
     calc a * k = (a * k * a⁻¹) * a := by group
       _ = k * a := by rw [hεk]
   · rintro ⟨a, ha, ha1, hak⟩
-    refine ⟨MulAut.conj a, ⟨a, ha, rfl⟩, fun h1 => ha1 (conj_injective hZ (h1.trans (map_one _).symm)), ?_⟩
+    refine ⟨MulAut.conj a, ⟨a, ha, rfl⟩, fun h1 => ha1 (conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)), ?_⟩
     rw [MulAut.conj_apply, hak, mul_inv_cancel_right]
 
 theorem image_centSet (σ : MulAut K) (A : Subgroup K) :
@@ -112,7 +113,7 @@ theorem planeGenOrExc_of_planeOK [Finite K] (hZ : Subgroup.center K = ⊥) {p : 
   have hEr : Ē ≤ (MulAut.conj : K →* MulAut K).range := fun ε hε => hinner ε (hE.2 ε hε)
   set A : Subgroup K := Ē.comap (MulAut.conj : K →* MulAut K) with hA
   have hAE : A.map (MulAut.conj : K →* MulAut K) = Ē := Subgroup.map_comap_eq_self hEr
-  have hinj := conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hAc : Nat.card A = p ^ 2 := by
     rw [← hEc, ← hAE, Subgroup.card_map_of_injective hinj]
   have hAe : IsElemAbelian p A := by
@@ -167,7 +168,7 @@ theorem mem_range_conj_of_card_mulAut_le [Finite K] (hZ : Subgroup.center K = �
     ε ∈ (MulAut.conj : K →* MulAut K).range := by
   set I := (MulAut.conj : K →* MulAut K).range with hI
   have hIc : Nat.card I = Nat.card K := by
-    rw [hI, ← Nat.card_congr (MonoidHom.ofInjective (conj_injective hZ)).toEquiv]
+    rw [hI, ← Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv]
   have hidx : I.index ≤ 2 := by
     have h1 := I.card_mul_index
     rw [hIc] at h1
@@ -198,7 +199,7 @@ theorem planeGenOrExc_of_not_dvd [Finite K] (hZ : Subgroup.center K = ⊥) {p : 
   apply hp
   have hEr : Ē ≤ (MulAut.conj : K →* MulAut K).range := fun ε hε => hinner ε (hE.2 ε hε)
   have hd : Nat.card Ē ∣ Nat.card (MulAut.conj : K →* MulAut K).range := Subgroup.card_dvd_of_le hEr
-  rwa [hEc, ← Nat.card_congr (MonoidHom.ofInjective (conj_injective hZ)).toEquiv] at hd
+  rwa [hEc, ← Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv] at hd
 
 end Group
 

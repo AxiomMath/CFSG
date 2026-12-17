@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.UnitaryFiveData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,25 +22,6 @@ theorem isPGroup_zpowers_of_pow_five {g : G} (h : g ^ 5 = 1) : IsPGroup 5 (zpowe
   IsPGroup.of_card_dvd_pow (n := 1) (by
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_dvd_of_pow_eq_one h)
-
-theorem zpowers_le_normalizer_of_commute {a b : G} (h : Commute a b) :
-    zpowers a ≤ normalizer (zpowers b : Set G) := by
-  have ha : a ∈ centralizer (zpowers b : Set G) := by
-    rw [mem_centralizer_iff]
-    intro g hg
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-    exact (h.symm.zpow_left n).eq
-  exact (zpowers_le).2 (centralizer_le_normalizer _ ha)
-
-theorem mem_normalizer_of_conj_mem {N : Subgroup G} {y : G}
-    (h1 : ∀ n ∈ N, y * n * y⁻¹ ∈ N) (h2 : ∀ n ∈ N, y⁻¹ * n * y ∈ N) :
-    y ∈ normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h1 g hg, fun hg => ?_⟩
-  have h3 := h2 _ hg
-  have e : y⁻¹ * (y * g * y⁻¹) * y = g := by group
-  rwa [e] at h3
 
 theorem isPGroup_closure_heisenberg {x y : G} (hx : x ^ 5 = 1) (hy : y ^ 5 = 1)
     (hzx : Commute ⁅y, x⁆ x) (hzy : Commute ⁅y, x⁆ y) (hz : ⁅y, x⁆ ^ 5 = 1) :
@@ -61,11 +44,11 @@ theorem isPGroup_closure_heisenberg {x y : G} (hx : x ^ 5 = 1) (hy : y ^ 5 = 1)
     calc y⁻¹ * x * y = z⁻¹ * (z * (y⁻¹ * x * y)) := by group
       _ = z⁻¹ * x := by rw [← h1]
   set N : Subgroup G := zpowers x ⊔ zpowers z with hN
-  have hxN : x ∈ N := mem_sup_left (mem_zpowers x)
-  have hzN : z ∈ N := mem_sup_right (mem_zpowers z)
+  have hxN : x ∈ N := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzN : z ∈ N := Subgroup.mem_sup_right (mem_zpowers z)
   have hNp : IsPGroup 5 N :=
     (isPGroup_zpowers_of_pow_five hx).to_sup_of_normal_right' (isPGroup_zpowers_of_pow_five hz)
-      (zpowers_le_normalizer_of_commute hzx.symm)
+      (PartTwo.Sec15.Liebeck159.zpowers_le_normalizer_zpowers hzx.symm)
   have h1 : ∀ n ∈ N, y * n * y⁻¹ ∈ N := by
     have hle : N ≤ N.comap (MulAut.conj y).toMonoidHom := by
       refine sup_le ((zpowers_le).2 ?_) ((zpowers_le).2 ?_)
@@ -89,55 +72,21 @@ theorem isPGroup_closure_heisenberg {x y : G} (hx : x ^ 5 = 1) (hy : y ^ 5 = 1)
     intro n hn
     have := hle hn
     simpa using this
-  have hyN : y ∈ normalizer (N : Set G) := mem_normalizer_of_conj_mem h1 h2
+  have hyN : y ∈ normalizer (N : Set G) := mem_normalizer_of_both h1 h2
   have hQ : IsPGroup 5 (zpowers y ⊔ N : Subgroup G) :=
     (isPGroup_zpowers_of_pow_five hy).to_sup_of_normal_right' hNp ((zpowers_le).2 hyN)
   refine hQ.to_le ?_
   rw [Subgroup.closure_le]
   intro g hg
   rcases hg with rfl | hg
-  · exact mem_sup_right hxN
+  · exact Subgroup.mem_sup_right hxN
   · rw [Set.mem_singleton_iff] at hg
     subst hg
-    exact mem_sup_left (mem_zpowers g)
+    exact Subgroup.mem_sup_left (mem_zpowers g)
 
 end Heisenberg
 
 section Sylow
-
-theorem exists_conj_le_of_card_dvd_pow {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} [Fact p.Prime]
-    (T : Subgroup Γ) (hT : p ^ (Nat.card Γ).factorization p ∣ Nat.card T) {A : Subgroup Γ}
-    (hA : IsPGroup p A) : ∃ c : Γ, ∀ x ∈ A, c * x * c⁻¹ ∈ T := by
-  classical
-  have hTΓ : Nat.card T ∣ Nat.card Γ := Subgroup.card_subgroup_dvd_card T
-  have hfac : (Nat.card T).factorization p = (Nat.card Γ).factorization p := by
-    have h1 : (Nat.card T).factorization p ≤ (Nat.card Γ).factorization p :=
-      ((Nat.factorization_le_iff_dvd (Nat.card_pos.ne') (Nat.card_pos.ne')).2 hTΓ) p
-    have h2 : (Nat.card Γ).factorization p ≤ (Nat.card T).factorization p :=
-      (Nat.Prime.pow_dvd_iff_le_factorization Fact.out (Nat.card_pos.ne')).1 hT
-    exact le_antisymm h1 h2
-  obtain ⟨P⟩ : Nonempty (Sylow p T) := inferInstance
-  set P' : Subgroup Γ := (P : Subgroup T).map T.subtype with hP'
-  have hP'card : Nat.card P' = p ^ (Nat.card Γ).factorization p := by
-    have h1 : Nat.card P' = Nat.card (P : Subgroup T) :=
-      Nat.card_congr (Subgroup.equivMapOfInjective _ _ T.subtype_injective).symm.toEquiv
-    rw [h1, P.card_eq_multiplicity, hfac]
-  let Q₀ : Sylow p Γ := Sylow.ofCard P' hP'card
-  obtain ⟨Q, hQ⟩ := hA.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ Q₀ Q
-  refine ⟨g⁻¹, fun x hx => ?_⟩
-  have hxQ : x ∈ (Q : Subgroup Γ) := hQ hx
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxQ
-  have hQ₀ : ((Q₀ : Subgroup Γ)) = P' := rfl
-  rw [hQ₀] at hxQ
-  obtain ⟨t, -, ht⟩ := hxQ
-  have h2 : g⁻¹ * x * g = (t : Γ) := by
-    have : (MulAut.conj g)⁻¹ • x = g⁻¹ * x * g := by
-      simp [MulAut.smul_def]
-    rw [← this, ← ht]
-    rfl
-  rw [inv_inv, h2]
-  exact t.2
 
 theorem fiveSubgroupsCommute_of_conj_abelian {C : Type*} [Group C] (H : Subgroup C)
     (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
@@ -157,7 +106,7 @@ theorem fiveSubgroupsCommute_of_abelian {Γ : Type*} [Group Γ] [Finite Γ] (T :
     (hab : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) : FiveSubgroupsCommute Γ := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact fiveSubgroupsCommute_of_conj_abelian T hab fun P hP =>
-    exists_conj_le_of_card_dvd_pow T hT hP
+    exists_conj_le_of_card_dvd T hT hP
 
 end Sylow
 

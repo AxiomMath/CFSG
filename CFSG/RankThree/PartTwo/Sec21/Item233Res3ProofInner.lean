@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item228ResProofZRoot
 public import CFSG.RankThree.PartTwo.Sec21.Item228U54
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG.Assembly (IsElemAbelian)
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem inf_centralizer_self_eq_bot {Z : Subgroup G} (hZc : Subgroup.center Z = ⊥) :
-    Z ⊓ Subgroup.centralizer (Z : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxZ, hxC⟩
-  have hx : (⟨x, hxZ⟩ : Z) ∈ Subgroup.center Z := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC y y.2)
-  rw [hZc, Subgroup.mem_bot] at hx
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hx)
 
 theorem card_inf_eq_nine [Finite G] {A Z : Subgroup G}
     (hA : Maximal (fun B : Subgroup G => IsElemAbelian 3 B) A) (hA27 : Nat.card A = 3 ^ 3)
@@ -54,7 +44,7 @@ theorem inf_sup_inf_centralizer_eq [Finite G] {A Z : Subgroup G} (hA27 : Nat.car
     intro h
     have h1 : C ≤ Z ⊓ Subgroup.centralizer (Z : Set G) :=
       le_inf (h.trans inf_le_right) inf_le_right
-    rw [inf_centralizer_self_eq_bot hZc] at h1
+    rw [inf_centralizer_eq_bot_of_center hZc] at h1
     have h2 := Subgroup.card_le_of_le h1
     rw [hC3, Subgroup.card_bot] at h2
     omega
@@ -71,17 +61,6 @@ theorem inf_sup_inf_centralizer_eq [Finite G] {A Z : Subgroup G} (hA27 : Nat.car
     · norm_num at hcard
     · rfl
   exact Subgroup.eq_of_le_of_card_ge hJA (by rw [h27, hA27])
-
-theorem isElemAbelian_of_le {p : ℕ} {E X : Subgroup G} (hE : IsElemAbelian p E) (hXE : X ≤ E) :
-    IsElemAbelian p X := CFSG.Open.IsElemAbelian.mono hE hXE
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem exists_mul_of_inf_sup_eq {A Z : Subgroup G}
     (hAZ : (A ⊓ Z) ⊔ (A ⊓ Subgroup.centralizer (Z : Set G)) = A) :
@@ -129,7 +108,7 @@ theorem exists_fourGroup_of_lines [Finite G] {A Z : Subgroup G} (hAe : IsElemAbe
   have hCZ : ∀ c ∈ C, c ∈ Z → c = 1 := by
     intro c hc hcZ
     have h1 : c ∈ Z ⊓ Subgroup.centralizer (Z : Set G) := ⟨hcZ, (Subgroup.mem_inf.mp hc).2⟩
-    rw [inf_centralizer_self_eq_bot hZc] at h1
+    rw [inf_centralizer_eq_bot_of_center hZc] at h1
     exact Subgroup.mem_bot.mp h1
   set ℓ := B ⊓ Z with hℓ
   have hℓF : ℓ ≤ F := le_inf (inf_le_left.trans hBA) inf_le_right

@@ -15,7 +15,7 @@ theorem l2out_two_elt_oddCore {H : Type} [Group H] [Finite H] {g : H}
   have h2 : orderOf g ∣ Nat.card (CFSG.oddCore H) :=
     Subgroup.orderOf_dvd_natCard (CFSG.oddCore H) hg
   have hcop : Nat.Coprime (2 ^ k) (Nat.card (CFSG.oddCore H)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (lit_odd_card_oddCore H))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H))
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem l2out_oddCore_le_center {H : Type} [Group H] [Finite H] (hq : CFSG.IsQuasisimple H)

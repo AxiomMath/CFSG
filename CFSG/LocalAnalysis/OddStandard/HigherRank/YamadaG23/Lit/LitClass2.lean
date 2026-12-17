@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -33,13 +34,6 @@ private lemma sq_mul_eq_of_commutator {x y c : X} (hxy : x * y = c * (y * x))
     _ = (x * c) * (x * y) * y := by group
     _ = (c * x) * (x * y) * y := by rw [← hcx]
     _ = c * x ^ 2 * y ^ 2 := by rw [pow_two, pow_two]; group
-
-omit [Finite X] in
-private lemma commutatorElement_mul_right_of_central {a b c : X}
-    (h : ⁅a, c⁆ * b = b * ⁅a, c⁆) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, mul_assoc ⁅a, b⁆ b ⁅a, c⁆, h.symm,
-    ← mul_assoc ⁅a, b⁆ ⁅a, c⁆ b, mul_inv_cancel_right]
 
 omit [Finite X] in
 private lemma ncard_mul_right_image (H : Subgroup X) (g : X) :
@@ -181,7 +175,7 @@ theorem lit_class2_abelian {B Z1 : Subgroup X} (_hZB : Z1 ≤ B)
   have keab : ⁅e, a * b⁆ = e ^ 2 :=
     key_claim hcent hsq1 hcomm hsq hconst heB (mul_mem ha hb) heZ habZ heabZ
   have hmult : ⁅e, a * b⁆ = ⁅e, a⁆ * ⁅e, b⁆ :=
-    commutatorElement_mul_right_of_central
+    mul_right_eq
       (hcent (⁅e, b⁆) (hcomm e heB b hb) a ha)
   have he2 : e ^ 2 = a ^ 2 := hconst e heB a ha heZ haZ
   have hsq_e : e ^ 2 = 1 := by

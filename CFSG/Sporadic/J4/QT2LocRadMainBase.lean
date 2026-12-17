@@ -14,7 +14,7 @@ theorem card_Cz_factorization_five (hC : Nat.card ↥(Subgroup.centralizer
     (Nat.card ↥(Subgroup.centralizer ({eta uJ 11 1131} : Set J))).factorization 5 = 1 := by
   rw [hC]
   have h : (21799895040 : ℕ) = 5 * 4359979008 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 5),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

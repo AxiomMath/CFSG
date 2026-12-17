@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.NQS13410C
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S135Gen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -47,9 +50,9 @@ theorem mem_L_of_orderOf_three_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4
       have := Nat.card_congr e5.toEquiv
       rw [h60] at this
       omega
-    · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+    · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
       have := Nat.card_congr e3.toEquiv
-      rw [HSType.card_SL_three_two] at this
+      rw [E9P2.FinL3.card_sl3] at this
       omega
   · rw [h]
     exact subset_closure ⟨hx, hx3⟩
@@ -78,9 +81,9 @@ theorem mem_L_of_pow_three_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4)
       have := Nat.card_congr e5.toEquiv
       rw [h60] at this
       omega
-    · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+    · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
       have := Nat.card_congr e3.toEquiv
-      rw [HSType.card_SL_three_two] at this
+      rw [E9P2.FinL3.card_sl3] at this
       omega
   · exfalso
     rw [hcen, Subgroup.card_bot] at hz
@@ -99,7 +102,7 @@ theorem mem_L1_of_pow_three_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4)
   have hxN : x ∈ normalizer (fsuV1 T V : Set G) :=
     centralizer_le_normalizer _ (centralizer_le (SetLike.coe_subset_coe.mpr
       (inf_le_right : fsuV1 T V ≤ quasithinOmegaOneCenter T)) hxZ)
-  exact U3.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, hxN⟩) (Odd.pow (by decide : Odd 3)) hxk
+  exact A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, hxN⟩) (Odd.pow (by decide : Odd 3)) hxk
 
 theorem L1_le_of_pow_three_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4)
     (S : A6.Setting134 G T L V)

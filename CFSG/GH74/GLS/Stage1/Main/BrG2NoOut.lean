@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -106,13 +109,6 @@ theorem noout_not_comm {G : Type} [Group G] {N : ℕ} (hN : 2 ≤ N) (e : G ≃*
     cases h
   · cases h
 
-theorem noout_comm_of_sq {A : Type*} [Group A] (hsq : ∀ a : A, a * a = 1) (a b : A) :
-    a * b = b * a := by
-  have hinv : ∀ x : A, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (hsq x)
-  calc a * b = (a * b)⁻¹ := (hinv _).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv, hinv]
-
 theorem noout_sup_eq_top {G : Type} [Group G] {H₁ H₂ : Subgroup G} (hne : H₁ ≠ H₂)
     (h₁ : H₁.index = 2) (h₂ : H₂.index = 2) : H₁ ⊔ H₂ = ⊤ := by
   have hc₁ : IsCoatom H₁ := Subgroup.isCoatom_of_index_prime (by rw [h₁]; exact Nat.prime_two)
@@ -146,7 +142,7 @@ theorem noout_exists_hom_of_not_cyclic {G : Type} [Group G] [Finite G] (hG : IsP
       rw [hc₂] at this
       simpa [sq] using this
   refine ⟨(G ⧸ H₁) × (G ⧸ H₂), inferInstance,
-    (QuotientGroup.mk' H₁).prod (QuotientGroup.mk' H₂), ?_, noout_comm_of_sq hsq, hsq, ?_⟩
+    (QuotientGroup.mk' H₁).prod (QuotientGroup.mk' H₂), ?_, Quasithin.SzN31.comm_of_sq_eq_one hsq, hsq, ?_⟩
   · rintro ⟨u, v⟩
     induction u using QuotientGroup.induction_on with | H a =>
     induction v using QuotientGroup.induction_on with | H b =>
@@ -214,15 +210,6 @@ theorem noout_exists_hom_central_product {T : Type} [Group T] {P C : Subgroup T}
   obtain ⟨c, rfl⟩ := hφ₂ b
   exact ⟨μ (p, c), by simp [Ψ]⟩
 
-theorem noout_mem_sup_of_commute {T : Type} [Group T] [Finite T] {A B : Subgroup T}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : T} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
-  have : x ∈ ((A ⊔ B : Subgroup T) : Set T) := hx
-  rw [h] at this
-  obtain ⟨a, ha, b, hb, hab⟩ := this
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
 theorem noout_not_isCyclic_of_noncomm {G : Type} [Group G] {x y : G} (h : x * y ≠ y * x) :
     ¬ IsCyclic G := by
   intro _
@@ -268,14 +255,14 @@ theorem no_outside_centralizer {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 
   have hdecomp : ∀ x : T, ∃ p ∈ P₁, ∃ c ∈ C, x = p * c := by
     intro x
     by_cases hx : x ∈ P₁ ⊔ P₂
-    · obtain ⟨p, hp, q, hq, rfl⟩ := noout_mem_sup_of_commute hc hx
+    · obtain ⟨p, hp, q, hq, rfl⟩ := y_mem_sup_of_commute hc hx
       exact ⟨p, hp, q, hP₂C hq, rfl⟩
     · have hxg : x * g⁻¹ ∈ P₁ ⊔ P₂ := by
         rw [Subgroup.mul_mem_iff_of_index_two hidx]
         constructor
         · intro h; exact absurd h hx
         · intro h; exact absurd (inv_mem_iff.1 h) hg
-      obtain ⟨p, hp, q, hq, hpq⟩ := noout_mem_sup_of_commute hc hxg
+      obtain ⟨p, hp, q, hq, hpq⟩ := y_mem_sup_of_commute hc hxg
       refine ⟨p, hp, q * g, C.mul_mem (hP₂C hq) hgC, ?_⟩
       calc x = x * g⁻¹ * g := by group
         _ = p * q * g := by rw [hpq]
@@ -317,7 +304,7 @@ theorem no_outside_centralizer {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 
   obtain ⟨Φ, hΦ⟩ := noout_exists_hom_central_product hPC hdecomp φ₁ φ₂ hker hφ₁ hφ₂
   have : Finite (A₁ × A₂) := Finite.of_surjective Φ hΦ
   have hsq : ∀ b : A₁ × A₂, b * b = 1 := fun b => Prod.ext (hsq₁ b.1) (hsq₂ b.2)
-  have h8 := noout_card_le_eight (noout_comm_of_sq hsq) hsq Φ hΦ hgen
+  have h8 := noout_card_le_eight (Quasithin.SzN31.comm_of_sq_eq_one hsq) hsq Φ hΦ hgen
   rw [Nat.card_prod, hcard₁, hcard₂] at h8
   omega
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenBaseW
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInOmGen
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.PrimaryConjScalar
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Conjugation
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -48,7 +49,7 @@ theorem specialFactor_of_isComponentOf
     have h2p : p = 2 := ((Nat.prime_dvd_prime_iff_eq (by norm_num) hw.prime).1 hdvd).symm
     exact hw.odd h2p
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hw.idiag hw.d_mem
+    S11.le_normalizer_of_innerDiag hw.idiag hw.d_mem
   have hJc : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer ({d} : Set G)) :=
     (CFSG.Assembly.isComponentOf_iff_open).2 hJ
   have hcomp := componentDescent_component θ hdN hDind hJc
@@ -81,7 +82,7 @@ theorem specialFactor_of_isComponentOf
       ((J.subgroupOf L).map (e.symm.toMonoidHom.comp (piCenterQuot θ)))
       (fixedSubgroup (conjAut N K D)) := by
     rw [← hmap, ← hfix]
-    exact CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e.symm
+    exact S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e.symm
       ((CFSG.Assembly.isComponentOf_iff_open).1 hcomp)
   have hDp' : D ^ p = Matrix.GeneralLinearGroup.scalar (Fin N) (1 : Kˣ) := by
     simpa using hDp

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2DConj
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Sq
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,7 +19,7 @@ variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 
 theorem natural_cT_eq [Finite D] {H T : Subgroup D} {z : D} {V : Subgroup D}
     (hn : IsNaturalAt H T z V) : T ⊓ Subgroup.centralizer (V : Set D) = pCoreOf 2 H := by
-  rw [hn.cT, hn.centralizer_eq, pCoreOf_eq_self_of_isPGroup (pCoreOf_isPGroup 2 H)]
+  rw [hn.cT, hn.centralizer_eq, EmptyFaithfulMultiple.L1547.pCoreOf_eq_self (pCoreOf_isPGroup 2 H)]
 
 theorem B2Setup.V'_le_QA [Finite D] (s : B2Setup A B z V) {z' : D} {V' : Subgroup D}
     (hn' : IsNaturalAt B (A ⊓ B) z' V') : V' ≤ pCoreOf 2 A := by
@@ -40,9 +41,9 @@ theorem B2Setup.norm_ne_z [Finite D] (s : B2Setup A B z V) {ω x' z' : D}
   have hQN : B ≤ Subgroup.normalizer (pCoreOf 2 B : Set D) := le_normalizer_pCoreOf 2 B
   have hωQ : ω ∈ centerOf (pCoreOf 2 B) :=
     ⟨hv.centerOf_le hωZ, Subgroup.centralizer_le hv.pCoreOf_le hωZ.2⟩
-  have heQ : x' * ω * x'⁻¹ ∈ centerOf (pCoreOf 2 B) := conj_mem_centerOf' (hQN hx'B) hωQ
+  have heQ : x' * ω * x'⁻¹ ∈ centerOf (pCoreOf 2 B) := F112R.St84.conj_mem_centerOf_tor (hQN hx'B) hωQ
   have he'Q : x' * x' * ω * (x' * x')⁻¹ ∈ centerOf (pCoreOf 2 B) := by
-    have := conj_mem_centerOf' (hQN hx'B) heQ
+    have := F112R.St84.conj_mem_centerOf_tor (hQN hx'B) heQ
     have e : x' * (x' * ω * x'⁻¹) * x'⁻¹ = x' * x' * ω * (x' * x')⁻¹ := by group
     rwa [e] at this
   have hcomm : x' * ω * x'⁻¹ * (x' * x' * ω * (x' * x')⁻¹) =
@@ -104,7 +105,7 @@ theorem conj_u_mem_QB {z' : D} {V' : Subgroup D} (hn' : IsNaturalAt B (A ⊓ B) 
       have hz'1 : z' ≠ 1 := hn'.z_ne
       rcases g.conj_u htT with hc | hc
       ·
-        have hcu : (k⁻¹ * a' * k) * (a₁ * a₂) = (a₁ * a₂) * (k⁻¹ * a' * k) := mul_eq_of_conj_eq hc
+        have hcu : (k⁻¹ * a' * k) * (a₁ * a₂) = (a₁ * a₂) * (k⁻¹ * a' * k) := CFSG.commute_of_conj_eq hc
         have h1 : a₁ * a₂ * (k⁻¹ * a' * k) * (a₁ * a₂)⁻¹ = k⁻¹ * a' * k := by
           rw [← hcu]; group
         have h2 : (k⁻¹ * z' * k) = 1 := by

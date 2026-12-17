@@ -61,7 +61,7 @@ theorem apply_mem_O1 {g : MulAut ↥Jc} (hg : g ∈ Qj) {x : ↥Jc} (hx : x ∈ 
 theorem exists_apply_tA_eq {x : ↥Jc} (hx : x ∈ O1) : ∃ g ∈ Qj, g tA = x := by
   obtain ⟨k, hk⟩ := hx
   obtain ⟨ℓ, hℓ, hconj⟩ := exists_LK_conj_eq_omK k
-  refine ⟨conjN (⊤ : Subgroup K) Jc ⟨ℓ, ⟨Subgroup.mem_top ℓ, LK_le_normalizer hℓ⟩⟩, ?_, ?_⟩
+  refine ⟨conjN (⊤ : Subgroup K) Jc ⟨ℓ, ⟨Subgroup.mem_top ℓ, CFSG.Sporadic.Co2Smith.LK_le_N hℓ⟩⟩, ?_, ?_⟩
   · rw [Qj, autImage]
     exact ⟨_, rfl⟩
   · apply Subtype.ext
@@ -75,7 +75,7 @@ theorem mem_Qj_of_preserves {g : MulAut ↥Jc} (hg : ∀ x ∈ O1, g x ∈ O1) :
     obtain ⟨k', hk'⟩ := hg _ hkO
     exact ⟨k', hk'⟩)
   rw [Qj, autImage]
-  refine ⟨⟨ℓ, ⟨Subgroup.mem_top ℓ, LK_le_normalizer hℓ⟩⟩, ?_⟩
+  refine ⟨⟨ℓ, ⟨Subgroup.mem_top ℓ, CFSG.Sporadic.Co2Smith.LK_le_N hℓ⟩⟩, ?_⟩
   apply MulEquiv.ext
   intro a
   apply Subtype.ext

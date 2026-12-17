@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.NZeroCube
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.CubeKernel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem three_dvd_card_of_isLnTwoQuot {L : Subgroup G} (hq : IsLnTwoQuot L 3) :
     3 ∣ Nat.card ↥L := by
-  have h168 := SBd5.card_quot_of_isLnTwoQuot hq
+  have h168 := S15223P4.K.card_quot_X hq
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L)
   rw [h168] at h1
   exact (by norm_num : 3 ∣ 168).trans (Dvd.intro _ h1.symm)
@@ -83,7 +84,7 @@ theorem c134CQ_card_four (hq : IsLnTwoQuot L 3) (h4 : MS93.IsC134Case4Corr (L �
     have h2 : 2 ^ n = 2 ^ 1 := by rw [← hFc, hF]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
   subst hn1
-  obtain ⟨hC4', hCsq'⟩ := isE2_card_sq hE2
+  obtain ⟨hC4', hCsq'⟩ := H13.C45.isE2_card_sq hE2
   exact ⟨by rw [hC4']; norm_num, fun c hc => congrArg Subtype.val (hCsq' ⟨c, hc⟩)⟩
 
 theorem N0_le_normalizer (hSL : S ≤ Subgroup.normalizer (L : Set G))
@@ -97,7 +98,7 @@ theorem N0_le_normalizer (hSL : S ≤ Subgroup.normalizer (L : Set G))
   intro z hz
   refine ⟨?_, Stellmacher.CD.L3YC.normalizer_le_normalizer_c134CQ_of_case4 hSL h4 hz.1⟩
   rw [hQeq]
-  exact SBd5.mem_normalizer_commutator_of (normalizer_le_normalizer_pCoreOf 2 L hz.1) hz.1
+  exact mem_normalizer_commutator_of_mem (normalizer_le_normalizer_pCoreOf 2 L hz.1) hz.1
 
 theorem cyclic_three_subgroup_N0 (hev : evenRank G ≤ 2) (hq : IsLnTwoQuot L 3)
     (hSL : S ≤ Subgroup.normalizer (L : Set G)) (h4 : MS93.IsC134Case4Corr (L ⊔ S) S L)

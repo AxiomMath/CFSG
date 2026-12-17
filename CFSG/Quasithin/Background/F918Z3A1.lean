@@ -25,7 +25,7 @@ theorem caseII_good_module {V : Type} [CommGroup V] [Finite V] {D X G T' : Subgr
     exact not_lt.mp hnlt
   have hHG : D ⊔ A ≤ G := sup_le (le_sup_left.trans hZ.DX_le) hAr.1.1.le
   obtain ⟨hHeq, hAH⟩ := Z3A1.QhatStar_of_le hHG le_sup_right hA
-  obtain ⟨-, -, hsup, -⟩ := D2_8 hZ.exp (hHeq.trans hr) hAH (Z3A1.le_stabSub_of_inv hIA)
+  obtain ⟨-, -, hsup, -⟩ := D2_8 hZ.exp (hHeq.trans hr) hAH (RonanD34.leStab_of_inv hIA)
     (Z3A1.commSub_ne_bot hZ hIne hID hAD hnc) hq
   exact Z3A1.false_of_sup_eq_top hZ hI hIA hnc hAD hsup
 

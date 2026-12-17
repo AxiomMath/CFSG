@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2113Res2ProofLStar
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res2ProofCases
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Proof
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,7 +29,7 @@ open CFSG.Blueprint
 namespace Item2113Res2Proof
 
 open Subgroup
-open Item2113Proof (commGroupOf map_subtype_zpowers)
+open Item2113Proof (commGroupOf)
 
 variable {G : Type} [Group G]
 
@@ -141,7 +143,7 @@ theorem exists_transvection_R [Finite G] (h211 : Item211) (h45 : Sec4.Item4_5)
     by_contra hcon
     have hfix : ∀ b ∈ B, σ b = b := fun b hb => not_not.mp fun h => hcon ⟨b, hb, h⟩
     apply hσ1
-    apply eq_one_of_forall_fix
+    apply eq_one_of_forall
     intro x
     have htop := Item2113Proof.sup_zpowers_eq_top h27 hB9 hcB
     have hle : B ⊔ zpowers (⟨c, hcA⟩ : A) ≤ Item2113Proof.fixSub σ := by
@@ -152,7 +154,7 @@ theorem exists_transvection_R [Finite G] (h211 : Item211) (h45 : Sec4.Item4_5)
   have huA' : (u : G) ∉ A := by
     intro huA
     apply hσ1
-    apply eq_one_of_forall_fix
+    apply eq_one_of_forall
     intro x
     apply Subtype.ext
     rw [hσ, normalizerMonoidHom_apply_apply_coe]
@@ -172,7 +174,7 @@ theorem exists_transvection_R [Finite G] (h211 : Item211) (h45 : Sec4.Item4_5)
     (mem_inf_subgroupOf.mp hdB) hud b.2 (mem_inf_subgroupOf.mp hbB) hub
   refine ⟨σ, hσL, isTransvectionOn_of_eq_zpowers h3 hd1 hσd hcomm, dA, dA.2,
     fun h => hd1 (Subtype.ext h), ?_, R, hRL, hR3, hRj, hdR, hdc, hnab⟩
-  rw [hcomm, map_subtype_zpowers]
+  rw [hcomm, map_zpowers_subtype]
 
 theorem card_nine_and_inv_of_central [Finite G] (h211 : Item211) (h45 : Sec4.Item4_5)
     {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L) (hL : IsList218 L)

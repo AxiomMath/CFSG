@@ -10,21 +10,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G))
-    {x : G} (hx : x ∈ ⁅A, B⁆) : g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-  have h : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    have h1 : g * a * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hA a).mp ha
-    have h2 : g * b * g⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hB b).mp hb
-    have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    show g * ⁅a, b⁆ * g⁻¹ ∈ ⁅A, B⁆
-    rw [e]
-    exact Subgroup.commutator_mem_commutator h1 h2
-  exact h hx
-
 theorem commutator_mem_of_normalizer {L : Subgroup G} {y : G}
     (hy : y ∈ Subgroup.normalizer (L : Set G)) {l : G} (hl : l ∈ L) : ⁅l, y⁆ ∈ L := by
   have h : y * l⁻¹ * y⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hy l⁻¹).mp (inv_mem hl)

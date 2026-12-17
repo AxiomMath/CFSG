@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84A8
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Small
 import CFSG.GH74.Exceptional.LinearFourTwo
 import CFSG.Adapters.LinearSmallCatalog
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -24,10 +26,6 @@ theorem ker_one (hker : ρ.ker = Subgroup.center Λ) (hZ : ∀ z ∈ Subgroup.ce
   have hz2 : z ^ 2 = 1 := hZ z (hker ▸ hz)
   have : z = z ^ 3 * (z ^ 2)⁻¹ := by group
   rw [this, h3, hz2]; simp
-
-omit [Finite Λ] in
-theorem zpow_cube {w : Λ} (hw : w ^ 3 = 1) (k : ℤ) : (w ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast (w ^ k) 3, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
 
 omit [Finite Λ] in
 theorem lift_comm (hker : ρ.ker = Subgroup.center Λ) (hZ : ∀ z ∈ Subgroup.center Λ, z ^ 2 = 1)
@@ -81,36 +79,6 @@ theorem card_cent (hρ : Function.Surjective ρ) (hker : ρ.ker = Subgroup.cente
   rw [this, card_comap_of_surjective ρ hρ, hker]
 
 end Lambda
-
-theorem exists_mul_of_mem_sup_zpowers {G : Type*} [Group G] {x : G} {H : Subgroup G}
-    (hH : H ≤ Subgroup.centralizer ({x} : Set G)) {a : G} (ha : a ∈ Subgroup.zpowers x ⊔ H) :
-    ∃ i : ℤ, ∃ h ∈ H, a = x ^ i * h := by
-  have hle : Subgroup.zpowers x ≤ Subgroup.normalizer (H : Set G) := by
-    rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-    intro h
-    have hc : ∀ k ∈ H, x * k = k * x := fun k hk =>
-      (Subgroup.mem_centralizer_singleton_iff.1 (hH hk)).symm
-    constructor
-    · intro hh
-      have : x * h * x⁻¹ = h := by rw [hc h hh]; group
-      rw [this]; exact hh
-    · intro hh
-      have h2 : x⁻¹ * (x * h * x⁻¹) * x = h := by group
-      have h3 : x⁻¹ * (x * h * x⁻¹) = (x * h * x⁻¹) * x⁻¹ := by
-        have := hc (x * h * x⁻¹) hh
-        calc x⁻¹ * (x * h * x⁻¹) = x⁻¹ * (x * h * x⁻¹) * x * x⁻¹ := by group
-          _ = x⁻¹ * (x * (x * h * x⁻¹)) * x⁻¹ := by rw [this]; group
-          _ = (x * h * x⁻¹) * x⁻¹ := by group
-      rw [h3] at h2
-      have h4 : (x * h * x⁻¹) * x⁻¹ * x = x * h * x⁻¹ := by group
-      rw [h4] at h2
-      rw [← h2]; exact hh
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers x) H hle
-  have ha' : a ∈ ((Subgroup.zpowers x ⊔ H : Subgroup G) : Set G) := ha
-  rw [hset] at ha'
-  obtain ⟨y, hy, h, hh, rfl⟩ := ha'
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ⟨i, h, hh, rfl⟩
 
 theorem mono_facts {G : Type} [Group G] {b b₁ b₂ : G} {B : Subgroup G} (hb : orderOf b = 3)
     (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (hmono : IsFullMonomial B b b₁ b₂) :
@@ -195,16 +163,6 @@ theorem card_inf_cen {G : Type} [Group G] {L : Subgroup G} {a : G} (ha : a ∈ L
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subtype.ext hy
   rw [← this, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-
-theorem statedModel_of_alt5 (X : Type) [Group X]
-    (h : Nonempty (X ≃* alternatingGroup (Fin 5))) : StatedClassicalModel X .PSL 2 2 2 := by
-  obtain ⟨e⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hcard]; norm_num))
-  exact ⟨⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hcard, ⟨e.trans e5.symm⟩⟩
 
 theorem center_alt5_trivial {H : Subgroup A8} (e5 : H ≃* alternatingGroup (Fin 5)) {z : H}
     (hz : z ∈ Subgroup.center H) : z = 1 := by
@@ -346,7 +304,7 @@ theorem ff84_2_2 :
       have := lift_comm ρ hker hZ hu3 (y := ⟨k, hkL⟩)
         (Subgroup.mem_centralizer_singleton_iff.1 (hHc hk'))
       exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
-    refine ⟨K, (memK v).2 hyH, statedModel_of_alt5 _ (quot_center_equiv hKL ρ hρ hker e5 hK1 hK2),
+    refine ⟨K, (memK v).2 hyH, QuasithinUnique.Ch1.statedClassicalModel_psl_two_four_of_alternating_five _ (quot_center_equiv hKL ρ hρ hker e5 hK1 hK2),
       ?_, ?_, hKc⟩
     · apply le_antisymm
       · refine sup_le ?_ (le_inf hKL hKc)
@@ -359,7 +317,7 @@ theorem ff84_2_2 :
         have hρw : ρ ⟨g, hgL⟩ ∈ Subgroup.centralizer ({ρ u} : Set A8) :=
           Subgroup.mem_centralizer_singleton_iff.2 (hw.map ρ)
         rw [← hsup] at hρw
-        obtain ⟨i, h, hh, hρeq⟩ := exists_mul_of_mem_sup_zpowers hHc hρw
+        obtain ⟨i, h, hh, hρeq⟩ := exists_eq_zpow_mul hHc hρw
         have hw' : ρ (u ^ (-i) * ⟨g, hgL⟩) = h := by
           rw [map_mul, map_zpow, hρeq]; group
         have hmem : (u ^ (-i) * (⟨g, hgL⟩ : ↥L) : ↥L).1 ∈ K :=

@@ -75,43 +75,6 @@ theorem exists_fixed_mem_diff_of_relIndex_two [Finite G] {R N : Subgroup G} (hRN
   obtain ⟨y, hy⟩ := hfix
   exact ⟨y.1, y.2.1, y.2.2, congrArg Subtype.val hy⟩
 
-theorem card_sup_mul_card_inf_of_le_normalizer {R U : Subgroup G}
-    (hU : U ≤ Subgroup.normalizer (R : Set G)) :
-    Nat.card ↥(R ⊔ U) * Nat.card ↥(R ⊓ U) = Nat.card R * Nat.card U := by
-  set S : Subgroup G := R ⊔ U with hS
-  have hRS : R ≤ S := le_sup_left
-  have hUS : U ≤ S := le_sup_right
-  have hSN : S ≤ Subgroup.normalizer (R : Set G) := sup_le Subgroup.le_normalizer hU
-  set R' : Subgroup S := R.subgroupOf S with hR'
-  set U' : Subgroup S := U.subgroupOf S with hU'
-  have : R'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hRS).2 hSN
-  have hrel := Subgroup.relIndex_sup_right U' R'
-  have htop : U' ⊔ R' = ⊤ := by
-    have h1 : (U ⊔ R).subgroupOf S = U' ⊔ R' := by
-      rw [hU', hR']
-      exact Subgroup.subgroupOf_sup hUS hRS
-    rw [← h1, sup_comm]
-    exact Subgroup.subgroupOf_self S
-  rw [htop] at hrel
-  have hR'card : Nat.card R' = Nat.card R :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRS).toEquiv
-  have hU'card : Nat.card U' = Nat.card U :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUS).toEquiv
-  have hinfcard : Nat.card ↥(R' ⊓ U') = Nat.card ↥(R ⊓ U) := by
-    have : R' ⊓ U' = (R ⊓ U).subgroupOf S := by
-      ext x
-      simp [hR', hU', Subgroup.mem_subgroupOf]
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hRS)).toEquiv
-  have e1 := Subgroup.relIndex_mul_card R' (⊤ : Subgroup S)
-  have e2 := Subgroup.relIndex_mul_card R' U'
-  rw [inf_top_eq, Subgroup.card_top] at e1
-  rw [hrel] at e1
-  rw [hU'card] at e2
-  rw [hR'card] at e1
-  rw [← e1, ← hinfcard, ← e2]
-  ring
-
 theorem exists_involution_mem_diff_sup [Finite G] {R N U : Subgroup G} {x : G} (hRN : R ≤ N)
     (hidx : R.relIndex N = 2) (hx3 : x ^ 3 = 1)
     (hxR : ∀ r ∈ R, x * r * x⁻¹ ∈ R) (hxN : ∀ n ∈ N, x * n * x⁻¹ ∈ N)

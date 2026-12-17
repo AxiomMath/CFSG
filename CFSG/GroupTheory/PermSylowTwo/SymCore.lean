@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.PermSylowTwo.Preserve
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,33 +11,6 @@ namespace CFSG.GroupTheory.PermSylowTwo
 open Equiv Equiv.Perm CFSG.QuasithinUnique
 
 variable {β γ : Type} [Fintype β] [DecidableEq β] [Fintype γ] [DecidableEq γ]
-
-theorem not_three_dvd_card_of_isPGroup_two {G : Type*} [Group G] [Finite G] {K : Subgroup G}
-    (hK : IsPGroup 2 K) : ¬ 3 ∣ Nat.card K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hK.exists_card_eq
-  rw [hk]
-  intro h3
-  have h32 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
-
-theorem le_of_isSylowTwoOf_of_isPGroup {G : Type*} [Group G] [Finite G] {S H M : Subgroup G}
-    (hS : IsSylowTwoOf S M) (hSH : S ≤ H) (hHM : H ≤ M) (hH : IsPGroup 2 H) : H ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSsub : IsPGroup 2 (S.subgroupOf M) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  have hHsub : IsPGroup 2 (H.subgroupOf M) :=
-    hH.of_equiv (Subgroup.subgroupOfEquivOfLe hHM).symm
-  let S' : Sylow 2 ↥M := hSsub.toSylow hS.2.2
-  have hS'coe : (S' : Subgroup ↥M) = S.subgroupOf M := IsPGroup.toSylow_coe hSsub hS.2.2
-  have hEq : H.subgroupOf M = S.subgroupOf M := by
-    have hle : (S' : Subgroup ↥M) ≤ H.subgroupOf M := by
-      rw [hS'coe]; exact Subgroup.subgroupOf_mono M hSH
-    exact le_antisymm (S'.maximal_isPGroup.le_of_ge hHsub hle) hle
-  intro x hx
-  have hx' : (⟨x, hHM hx⟩ : ↥M) ∈ H.subgroupOf M := Subgroup.mem_subgroupOf.mpr hx
-  rw [hEq] at hx'
-  exact Subgroup.mem_subgroupOf.mp hx'
 
 omit [Fintype β] [Fintype γ] in
 theorem isPGroup_two_pairSwaps_sup {R : Subgroup (Perm β)} (hR : IsPGroup 2 R) :
@@ -77,7 +51,7 @@ theorem isSylowTwoOf_map_pairHom {P : Subgroup (Perm ((β × Bool) ⊕ γ))} (hP
     have h := hP₀'.map (pairHom β γ)
     rwa [Subgroup.inf_subgroupOf_right] at h
   have hEq : (P.subgroupOf (pairCent β γ)).map (pairHom β γ) = R :=
-    le_antisymm (le_of_isSylowTwoOf_of_isPGroup hR hRle le_top hP₁) hRle
+    le_antisymm (Quasithin.H13.NQCore.le_of_sylowTwo hR hRle le_top hP₁) hRle
   refine ⟨le_top, hP₁, ?_⟩
   rw [hEq]
   exact hR.2.2
@@ -149,7 +123,7 @@ theorem isPGroup_two_of_pairing [Subsingleton γ]
         (fun b => hPH (hsw (pairSwap_mem_pairSwaps b)))
         (fun b => H.mul_mem (H.mul_mem hh (hPH (hsw (pairSwap_mem_pairSwaps b))))
           (H.inv_mem hh))
-    · refine mem_pairCent_of_swaps (not_three_dvd_card_of_isPGroup_two hP.2.1)
+    · refine mem_pairCent_of_swaps (not_three_dvd_of_isPGroup_two hP.2.1)
         (fun b => hsw (pairSwap_mem_pairSwaps b)) (fun b => ?_)
       exact (Subgroup.mem_normalizer_iff.mp (hN hh) (pairSwap β γ b)).mp
         (hsw (pairSwap_mem_pairSwaps b))

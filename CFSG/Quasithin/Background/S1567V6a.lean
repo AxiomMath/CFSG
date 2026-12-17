@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -66,12 +68,6 @@ theorem inv3_of_mem {B : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))} 
   rw [pow_two] at h2
   exact congrArg Units.val h2
 
-theorem card_subgroup_le_of_forall_mem {H : Type*} [Group H] [Finite H] (B : Subgroup H) (S : Finset H)
-    (h : ∀ x ∈ B, x ∈ S) : Nat.card B ≤ S.card := by
-  classical
-  calc Nat.card B ≤ Nat.card (S : Set H) := Nat.card_mono (Set.toFinite _) (fun x hx => h x hx)
-    _ = S.card := by simp
-
 theorem fix_card_mul_le_Z (B : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)))
     (hB : IsElemAbelian 2 B) (hB1 : B ≠ ⊥) :
     Set.ncard {v : Fin 3 → ZMod 2 | ∀ b ∈ B, (moduleAct false b).mulVec v = v} *
@@ -99,7 +95,7 @@ theorem fix_card_mul_le_Z (B : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod
     simpa [Fx3] using this
   by_cases hA : ∀ h ∈ B, h = 1 ∨ h = g
   · have hBc : Nat.card B ≤ 2 := by
-      refine (card_subgroup_le_of_forall_mem B {1, g} fun h hh => ?_).trans (Finset.card_le_two)
+      refine (card_subgroup_le_finset B {1, g} fun h hh => ?_).trans (Finset.card_le_two)
       rcases hA h hh with rfl | rfl <;> simp
     have c1 : Set.ncard {v : Fin 3 → ZMod 2 | ∀ b ∈ B, (moduleAct false b).mulVec v = v} ≤ 4 := by
       calc _ ≤ Set.ncard (↑(Fx3 (g : Mat3)) : Set (Fin 3 → ZMod 2)) :=
@@ -118,7 +114,7 @@ theorem fix_card_mul_le_Z (B : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod
     have hne : (g : Mat3) ≠ h := fun e => hhg (Units.ext e).symm
     have h2 := fix3_card_two _ hIg _ hIh hgh hne
     have hBc : Nat.card B ≤ 4 := by
-      refine (card_subgroup_le_of_forall_mem B {1, g, h, g * h} fun k hkB => ?_).trans
+      refine (card_subgroup_le_finset B {1, g, h, g * h} fun k hkB => ?_).trans
         Finset.card_le_four
       by_contra hk
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
@@ -241,17 +237,12 @@ theorem fix_card_mul_le [Fintype F] (hF : Fintype.card F = 2)
       (glMap (toZMod2 hF)).injective
   rwa [ncard_fix_map, ncard_fix_map, hc] at h
 
-theorem eq_one_of_card_two [Fintype F] (hF : Fintype.card F = 2) {x : F} (hx : x ≠ 0) : x = 1 := by
-  have h : toZMod2 hF x ≠ 0 := fun h => hx (by simpa using h)
-  have h1 : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-  exact (toZMod2 hF).injective (by simpa using h1 _ h)
-
 theorem mem_statedSL_of_card_two [Fintype F] (hF : Fintype.card F = 2)
     (g : Matrix.GeneralLinearGroup (Fin 3) F) : g ∈ StatedSL 3 F := by
   refine Subgroup.subset_closure ?_
   have hdet : (g : Matrix (Fin 3) (Fin 3) F).det ≠ 0 :=
     (Matrix.isUnit_iff_isUnit_det _).1 g.isUnit |>.ne_zero
-  exact eq_one_of_card_two hF hdet
+  exact nine3_card_two_eq_one hF hdet
 
 theorem exists_inv_mulVec [Fintype F] (hF : Fintype.card F = 2) (dual : Bool) (v w : Fin 3 → F)
     (hv : v ≠ 0) (hw : w ≠ 0) :
@@ -293,3 +284,29 @@ end Transport
 end S1567
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SzC4S8C
+open CFSG.Quasithin
+open scoped Matrix
+variable {F : Type} [Field F] [Fintype F]
+
+public theorem add_self (hF : Fintype.card F = 2) (a : F) : a + a = 0 := by
+  have h1 : ∀ b : ZMod 2, b + b = 0 := by decide
+  exact (S1567.toZMod2 hF).injective (by simpa using h1 (S1567.toZMod2 hF a))
+
+end CFSG.Quasithin.SzC4S8C
+
+namespace CFSG.Quasithin.SzC4S8C
+open CFSG.Quasithin
+open scoped Matrix
+variable {F : Type} [Field F] [Fintype F]
+
+public theorem mul_self_eq_one (hF : Fintype.card F = 2) {k : ℕ} {ι : Type}
+    (y : Multiplicative (Fin k → ι → F)) : y * y = 1 := by
+  apply Multiplicative.toAdd.injective
+  funext i j
+  simpa using add_self hF (Multiplicative.toAdd y i j)
+
+end CFSG.Quasithin.SzC4S8C

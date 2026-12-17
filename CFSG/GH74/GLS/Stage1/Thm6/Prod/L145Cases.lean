@@ -87,7 +87,7 @@ theorem not_oneClass (hc : Cfg x ψ T P)
 omit [Finite X] in
 theorem isSolvable_of_quot_pPrimeCore {Y : Type} [Group Y] [Finite Y]
     (h : Group.IsSolvable (Y ⧸ pPrimeCore 2 Y)) : Group.IsSolvable Y := by
-  have : Group.IsSolvable ↥(pPrimeCore 2 Y) := isSolvable_of_odd_card (odd_card_pPrimeCore Y)
+  have : Group.IsSolvable ↥(pPrimeCore 2 Y) := isSolvable_of_odd_card (OddStandard.ThmC.O2.A8.oc_odd_card Y)
   refine Group.isSolvable_of_ker_le_range (pPrimeCore 2 Y).subtype (QuotientGroup.mk' (pPrimeCore 2 Y)) ?_
   rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
 
@@ -101,17 +101,6 @@ theorem isSolvable_of_Qh (h : Group.IsSolvable (Qh x)) : Group.IsSolvable X := b
       exact (Commute.zpow_zpow_self x i j).eq)
   refine Group.isSolvable_of_ker_le_range (zpowers x).subtype (QuotientGroup.mk' (zpowers x)) ?_
   rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-
-omit [Finite X] [CentralInv x] in
-theorem three_le_of_isOddPrimePower {q : ℕ} (hK : IsOddPrimePower q) : 3 ≤ q := by
-  obtain ⟨p, n, hp, hpodd, hn, rfl⟩ := hK
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    exact (Nat.not_even_iff_odd.2 hpodd) even_two
-  have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  calc 3 ≤ p := hp3
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ n := Nat.pow_le_pow_right (by omega) hn
 
 end Cases
 
@@ -194,7 +183,7 @@ theorem main_abstract (hGW : gorensteinWalterStatement.{0})
           refine Group.isSolvable_of_ker_le_range L.subtype (QuotientGroup.mk' L) ?_
           rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
         exact hc.nonsolv (isSolvable_of_Qh (x := x) hQh)
-      · exact main_pgl2 hc hKpp (lt_of_le_of_ne (three_le_of_isOddPrimePower hKpp) (Ne.symm hK3))
+      · exact main_pgl2 hc hKpp (lt_of_le_of_ne (ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hKpp) (Ne.symm hK3))
           hLindex e h8
 
 end Main

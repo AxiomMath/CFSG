@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.LocalQTPermSound
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -35,12 +36,12 @@ theorem wit_all : ∀ i < 191, ∀ j < i, bit (CM i) j = false → fld (PR i) (8
   have h := slices_w (i / 16) (by omega)
   rw [ch318002w, allN_iff] at h
   have h2 := h (i % 16) (Nat.mod_lt _ (by norm_num))
-  rw [letB_eq, show Nat.add (Nat.mul 16 (i / 16)) (i % 16) = i by
+  rw [CFSG.KC.Misc.E6Std.letB_eq', show Nat.add (Nat.mul 16 (i / 16)) (i % 16) = i by
     change 16 * (i / 16) + i % 16 = i
-    omega, impB_iff, letB_eq, letB_eq, allN_iff] at h2
-  have h3 := h2 (blt_iff.2 hi) j hj
+    omega, impB_iff, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', allN_iff] at h2
+  have h3 := h2 (CFSG.blt_eq_true.2 hi) j hj
   rw [impB_iff, hb] at h3
-  exact blt_iff.1 (h3 rfl)
+  exact CFSG.blt_eq_true.1 (h3 rfl)
 
 end CertificateChecks.KernelEaLat318002
 

@@ -11,22 +11,6 @@ namespace CFSG.OddStandard.HigherRank.LinUnit
 open CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Open
 open CFSG.ComponentClassification.CatLeaf CFSG.ComponentClassification.CatLeafProof
 
-private theorem toNat_pow_sub_neg_one_pow {q : ℕ} (hq : 1 ≤ q) (i : ℕ) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = if Even i then q ^ i - 1 else q ^ i + 1 := by
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-    have h2 : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by
-      rw [Nat.cast_sub h1]
-      push_cast
-      ring
-    rw [h2, Int.toNat_natCast]
-  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hi), hi.neg_one_pow]
-    have h2 : ((q : ℤ) ^ i - -1) = ((q ^ i + 1 : ℕ) : ℤ) := by
-      push_cast
-      ring
-    rw [h2, Int.toNat_natCast]
-
 private theorem lu_card_mul {X : Type} [Group X] {t : StatedLieTag}
     (ht : t = .PSL ∨ t = .PSU) {n f : ℕ} (hadm : StatedLieAdmissible t n 3 f)
     (h : LieModel X t n 3 f) :
@@ -41,7 +25,7 @@ private theorem lu_card_mul {X : Type} [Group X] {t : StatedLieTag}
       rw [GH74.card_of_lieModel_PSU (by omega) (by norm_num) h, ordTwistedA,
         Nat.sub_add_cancel (by omega : 1 ≤ n), mul_comm (n - 1) n,
         Finset.prod_congr rfl fun i _ =>
-          toNat_pow_sub_neg_one_pow (Nat.one_le_pow _ _ (by norm_num : (0 : ℕ) < 3)) i]
+          ComponentClassification.CatLeafProof.toNat_pow_sub_neg_one_pow (Nat.one_le_pow _ _ (by norm_num : (0 : ℕ) < 3)) i]
       rfl
   rw [hc, Nat.div_mul_cancel (lieOrderDivisor_dvd_numerator hadm)]
 
@@ -61,7 +45,7 @@ private theorem lu_casework {X : Type} [Group X] {t : StatedLieTag}
   rw [hc] at hmul
   have hfac := congrArg (fun m => m.factorization 3) hmul
   rw [Nat.factorization_mul (by norm_num : (3265920 : ℕ) ≠ 0) (lieOrderDivisor_ne_zero hadm),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_lieOrderDivisor hadm),
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_lieOrderDivisor hadm),
       add_zero, factorization_lieOrderNumerator hadm] at hfac
   have hdvd : 3 ^ (lieSylowExponent t n * f) ∣ 3265920 := hfac ▸ Nat.ordProj_dvd 3265920 3
   have hb : lieSylowExponent t n * f ≤ 6 :=

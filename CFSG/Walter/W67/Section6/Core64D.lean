@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section5.Prop56N
 public import CFSG.Walter.W67.Section6.Core64B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,24 +14,6 @@ namespace Sec64
 open Sec56
 
 variable {Γ N : Type} [Group Γ] [Group N] [MulDistribMulAction Γ N] [Finite Γ] [Finite N]
-
-omit [MulDistribMulAction Γ N] [Finite N] in
-theorem mem_zpowers_of_ne_one' {x r : Γ} {ℓ : ℕ} (hℓ : ℓ.Prime) (hx : orderOf x = ℓ)
-    (hr : r ∈ Subgroup.zpowers x) (hr1 : r ≠ 1) : x ∈ Subgroup.zpowers r := by
-  have hle : Subgroup.zpowers r ≤ Subgroup.zpowers x := Subgroup.zpowers_le.mpr hr
-  have hdvd : Nat.card (Subgroup.zpowers r) ∣ ℓ := by
-    rw [← hx, ← Nat.card_zpowers x]
-    exact Subgroup.card_dvd_of_le hle
-  have hcard : Nat.card (Subgroup.zpowers r) = ℓ := by
-    rcases (Nat.dvd_prime hℓ).mp hdvd with h | h
-    · exfalso
-      rw [Nat.card_zpowers, orderOf_eq_one_iff] at h
-      exact hr1 h
-    · exact h
-  have heq : Subgroup.zpowers r = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, Nat.card_zpowers, hx])
-  rw [heq]
-  exact Subgroup.mem_zpowers x
 
 theorem card_fixQuot_pow_seven (A B : Subgroup N) [(B.subgroupOf A).Normal] (hBA : B ≤ A)
     (hA : ∀ g : Γ, ∀ a ∈ A, g • a ∈ A) (hB : ∀ g : Γ, ∀ b ∈ B, g • b ∈ B)
@@ -255,7 +239,7 @@ theorem card_inf_centralizer_pow_seven
     rw [hN₀card, σ.card_B f5]
     norm_num
   have hgN₀ : g' ∈ Subgroup.normalizer (N₀ : Set Γ) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro n hn
     rw [hmemN₀] at hn ⊢
     exact (Subgroup.mem_normalizer_iff.mp hgB n).mp hn

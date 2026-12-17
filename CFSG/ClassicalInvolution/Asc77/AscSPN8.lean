@@ -35,7 +35,7 @@ theorem centralizer_t_le_sigmaNorm (h : Hyp21 p f Ω K K' z u J t W) :
   have hz : IsUniqueInvolution K z := h.std.hz
   have hJΩ : J ∈ Ω := h.hJ.1
   have hJK : J ∈ omegaNbr Ω K := h.hJ.2 K (mem_twinSet_self hK hz)
-  have hJd : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hJK
+  have hJd : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hJK
   have hgt : g * t * g⁻¹ = t := by
     have := (Subgroup.mem_centralizer_singleton_iff.mp hg)
     calc g * t * g⁻¹ = (t * g) * g⁻¹ := by rw [this]
@@ -46,7 +46,7 @@ theorem centralizer_t_le_sigmaNorm (h : Hyp21 p f Ω K K' z u J t W) :
   have h1 : conjSub g J ∈ dComp Ω J :=
     T7A.mem_dComp_of_mem_kPerp (mem_kPerp_of_twin hΩ (hΩ.conjInvariant g J hJΩ) hJΩ hJgt h.ht)
   have h2 : conjSub g J ∈ dComp Ω K := by
-    rwa [T8.dComp_eq_of_mem hK hJd] at h1
+    rwa [T7A.dComp_eq_of_mem hK hJd] at h1
   exact T8.mem_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK hJd h2
 
 theorem oddCore_rLayer_le_sigmaNorm (h : Hyp21 p f Ω K K' z u J t W)

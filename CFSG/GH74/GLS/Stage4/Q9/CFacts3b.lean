@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.Q9.CFacts3a
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,19 +17,6 @@ open Subgroup
 section Model
 
 variable {G : Type} [Group G]
-
-theorem mem_of_mul_self_mem_of_odd {H : Subgroup G} {c : G} (hodd : Odd (orderOf c))
-    (h : c * c ∈ H) : c ∈ H := by
-  obtain ⟨j, hj⟩ := hodd
-  have h1 : c ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one c
-  have e2 : 2 * (j + 1) = (2 * j + 1) + 1 := by omega
-  have e : (c * c) ^ (j + 1) = c := by
-    calc (c * c) ^ (j + 1) = c ^ (2 * (j + 1)) := by rw [pow_mul, pow_two]
-      _ = c ^ ((2 * j + 1) + 1) := by rw [e2]
-      _ = c ^ (2 * j + 1) * c := pow_succ c _
-      _ = c := by rw [h1, one_mul]
-  rw [← e]
-  exact pow_mem h (j + 1)
 
 theorem exists_sylow3_containing {K : Subgroup G} (hK : Nat.card K = 720) {y : G} (hy : y ∈ K)
     (hy3 : orderOf y = 3) :
@@ -147,7 +140,7 @@ theorem orderOf_mixed {y₁ y₂ : G} (h₁ : y₁ ∈ K₁) (h₂ : y₂ ∈ K�
 theorem card_sup_sylow {P₁ P₂ : Subgroup G} (h₁ : P₁ ≤ K₁) (h₂ : P₂ ≤ K₂) (c₁ : Nat.card P₁ = 9)
     (c₂ : Nat.card P₂ = 9) : Nat.card ↥(P₁ ⊔ P₂) = 81 := by
   have hcomm : ∀ a ∈ P₁, ∀ b ∈ P₂, a * b = b * a := fun a ha b hb => S.comm a (h₁ ha) b (h₂ hb)
-  have h := card_sup_mul_card_inf_of_commute hcomm
+  have h := card_sup_mul_card_inf_of_comm hcomm
   have hbot : P₁ ⊓ P₂ = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -166,7 +159,7 @@ theorem mem_K_of_odd_order : ∀ c ∈ centralizer ({z} : Set G), Odd (orderOf c
   intro c hc hodd
   have hidx : ((K₁ ⊔ K₂).subgroupOf (centralizer ({z} : Set G))).index = 2 := S.index_two
   have h2 := Subgroup.mul_self_mem_of_index_two hidx (⟨c, hc⟩ : centralizer ({z} : Set G))
-  exact mem_of_mul_self_mem_of_odd hodd (Subgroup.mem_subgroupOf.mp h2)
+  exact mem_of_sq_mem_of_odd hodd (Subgroup.mem_subgroupOf.mp h2)
 
 theorem exists_cube_one_decomp {a b : G} (ha : a ∈ K₁) (hb : b ∈ K₂) (h3 : (a * b) ^ 3 = 1) :
     ∃ a' ∈ K₁, ∃ b' ∈ K₂, a' * b' = a * b ∧ a' ^ 3 = 1 ∧ b' ^ 3 = 1 := by
@@ -215,7 +208,7 @@ theorem inf_centralizer_le_sup_mixed
   · exact h
   · exfalso
     obtain ⟨ψ₁, ψ₂, hz₁, hz₂, ht₁, ht₂⟩ := q9_link S
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm hk
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm hk
     have h1 : k₁ * k₂ * S.t * (y₁ * y₂) = (y₁ * y₂) * (k₁ * k₂ * S.t) :=
       mem_centralizer_singleton_iff.mp hgy
     have hy₁' : S.t * y₁ * S.t⁻¹ ∈ K₁ := S.normal₁ S.t S.t_mem y₁ h₁
@@ -252,7 +245,7 @@ theorem inf_centralizer_mixed_eq
   apply le_antisymm
   · intro g hg
     have hgK : g ∈ K₁ ⊔ K₂ := S.inf_centralizer_le_sup_mixed h₁ h₂ o₁ hg
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm hgK
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm hgK
     have hgy : k₁ * k₂ * (y₁ * y₂) = (y₁ * y₂) * (k₁ * k₂) :=
       mem_centralizer_singleton_iff.mp hg.1
     have hconj : (k₁ * k₂) * (y₁ * y₂) * (k₁ * k₂)⁻¹ = y₁ * y₂ := by
@@ -268,7 +261,7 @@ theorem inf_centralizer_mixed_eq
       rw [conj_pow, hy13]
       group
     obtain ⟨hae, hbe⟩ := S.mixed_eq h₁ h₂ ha1 hb1 ha3 o₁ hconj
-    refine mul_mem (mem_sup_left ⟨hk₁, ?_⟩) (mem_sup_right ⟨hk₂, ?_⟩)
+    refine mul_mem (Subgroup.mem_sup_left ⟨hk₁, ?_⟩) (Subgroup.mem_sup_right ⟨hk₂, ?_⟩)
     · exact mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hae)
     · exact mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hbe)
   · refine sup_le ?_ ?_
@@ -305,8 +298,8 @@ theorem card_C_inf_centralizer_mixed
           (Commute.zpow_left (show Commute z y₁ from S.z_comm₁ h₁) n).eq
       · exact mem_centralizer_singleton_iff.mpr
           (Commute.zpow_left (show Commute z y₂ from S.comm z S.z_mem₁ y₂ h₂) n).eq
-  have h := card_sup_mul_card_inf_of_commute
-    (H₁ := K₁ ⊓ centralizer ({y₁} : Set G)) (H₂ := K₂ ⊓ centralizer ({y₂} : Set G))
+  have h := card_sup_mul_card_inf_of_comm
+    (A := K₁ ⊓ centralizer ({y₁} : Set G)) (B := K₂ ⊓ centralizer ({y₂} : Set G))
     (fun a ha b hb => S.comm a ha.1 b hb.1)
   rw [hinf, Nat.card_zpowers, S.z_ord, hc₁, hc₂] at h
   omega
@@ -345,7 +338,7 @@ theorem key3_mixed
     S.comm a (hP₁K ha) b (hP₂K hb)
   have hPy : ∀ p ∈ P₁ ⊔ P₂, p * (y₁ * y₂) = (y₁ * y₂) * p := by
     intro p hp
-    obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := Lemma82.mem_sup_of_commute hcommP hp
+    obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := mem_sup_of_comm hcommP hp
     have c1 : Commute p₁ y₁ := comm_of_card_nine hP₁9 p₁ hp₁ y₁ hy₁P
     have c2 : Commute p₁ y₂ := S.comm p₁ (hP₁K hp₁) y₂ h₂
     have c3 : Commute p₂ y₁ := (S.comm y₁ h₁ p₂ (hP₂K hp₂)).symm
@@ -368,8 +361,8 @@ theorem key3_mixed
       Odd (orderOf c) → c ∈ P₁ ⊔ P₂ := by
     intro c hc hodd
     rw [S.inf_centralizer_mixed_eq h₁ h₂ o₁] at hc
-    obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := Lemma82.mem_sup_of_commute
-      (K₁ := K₁ ⊓ centralizer ({y₁} : Set G)) (K₂ := K₂ ⊓ centralizer ({y₂} : Set G))
+    obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := mem_sup_of_comm
+      (H := K₁ ⊓ centralizer ({y₁} : Set G)) (K := K₂ ⊓ centralizer ({y₂} : Set G))
       (fun a ha b hb => S.comm a ha.1 b hb.1) hc
     have hs₁ := mul_self_mem_of_card hP₁H hP₁9 hH₁ c₁ hc₁
     have hs₂ := mul_self_mem_of_card hP₂H hP₂9 hH₂ c₂ hc₂
@@ -378,9 +371,9 @@ theorem key3_mixed
       calc c₁ * c₂ * (c₁ * c₂) = c₁ * (c₂ * c₁) * c₂ := by group
         _ = c₁ * (c₁ * c₂) * c₂ := by rw [hcc]
         _ = (c₁ * c₁) * (c₂ * c₂) := by group
-    refine mem_of_mul_self_mem_of_odd hodd ?_
+    refine mem_of_sq_mem_of_odd hodd ?_
     rw [hsq]
-    exact mul_mem (mem_sup_left hs₁) (mem_sup_right hs₂)
+    exact mul_mem (Subgroup.mem_sup_left hs₁) (Subgroup.mem_sup_right hs₂)
   exact key3m_inv S.z_ord hy3 hyz hu huz hune huy S.one_class S.card_C_prime_dvd S.card_C_five.le
     S.card_G_three.le S.sylow5.1.le S.h27 (P₁ ⊔ P₂) hP3 hP81 hPy hPz hC2 hoddC
 
@@ -390,7 +383,7 @@ theorem hK3
       ∀ e : G, orderOf e = 2 → e ∈ centralizer ({y} : Set G) → e = z := by
   intro y hyC hy3
   have hyK : y ∈ K₁ ⊔ K₂ := S.mem_K_of_odd_order y hyC (by rw [hy3]; exact ⟨1, rfl⟩)
-  obtain ⟨a, ha, b, hb, hab⟩ := Lemma82.mem_sup_of_commute S.comm hyK
+  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm S.comm hyK
   have h3 : (a * b) ^ 3 = 1 := by
     rw [hab]
     have := pow_orderOf_eq_one y

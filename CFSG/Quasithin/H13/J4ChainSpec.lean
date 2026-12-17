@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.H13.J4Chain
 public import CFSG.Sporadic.J4.Setup
 public import CFSG.Perm.VectorChain
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -240,16 +241,6 @@ theorem mkLevels_out (hlen : bs.length = ws.length + 1) :
   | _, [] => 1
   | i, k :: ks => trGL gs xs bs ws i k * prodTr gs xs bs ws (i + 1) ks
 
-theorem prod_map_toList {α : Type*} [Inhabited α] (L : Array α) (f : α → ℕ) :
-    (L.toList.map f).prod = ∏ j ∈ Finset.range L.size, f L[j]! := by
-  rw [Finset.prod_range fun j => f L[j]!, ← List.prod_ofFn]
-  congr 1
-  apply List.ext_getElem
-  · simp
-  · intro n h1 h2
-    simp only [List.getElem_map, Array.getElem_toList, List.getElem_ofFn]
-    rw [getElem!_pos L n (by simpa using h1)]
-
 theorem card_closure_of_chainOK (hxs : FamRep gs xs) (hlen : bs.length = ws.length + 1)
     (h : chainOK (mkLevels xs bs ws) = true) :
     Nat.card (Subgroup.closure {g | ∃ i < xs.size, gs i = g}) =
@@ -486,7 +477,7 @@ theorem card_closure_of_chainOK (hxs : FamRep gs xs) (hlen : bs.length = ws.leng
       obtain ⟨k'', hk'', e', hmem⟩ := hsch j hj k hk i hi
       rwa [hinj j hj k' hk' k'' hk'' (e.symm.trans e')])
     hlast
-  rw [← hg0, key, orbitSizes, prod_map_toList, hm]
+  rw [← hg0, key, orbitSizes, prod_map_toList12, hm]
 
 end Chain
 

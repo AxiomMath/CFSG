@@ -74,3 +74,19 @@ theorem IsL2EightIndex.exists {d : TauCeti.LieTypeIndex} (h : IsL2EightIndex d) 
       IsSixIndex d))
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh
+
+public theorem isTwoPow_of_card_eq {q : TauCeti.PrimePower} {k : ℕ} (h : q.card = 2 ^ k) :
+    IsTwoPow q k := by
+  have h' : q.p ^ q.exponent = 2 ^ k := by rw [← TauCeti.PrimePower.card_def, h]
+  have hp2 : q.p = 2 := by
+    have hd : q.p ∣ 2 ^ k := h' ▸ dvd_pow_self q.p q.exponent_pos.ne'
+    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hd)
+  refine ⟨hp2, ?_⟩
+  rw [hp2] at h'
+  exact Nat.pow_right_injective le_rfl h'
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh

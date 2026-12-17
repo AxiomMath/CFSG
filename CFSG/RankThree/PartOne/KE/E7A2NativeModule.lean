@@ -18,15 +18,13 @@ open scoped commutatorElement Pointwise
 
 @[expose] def e7RootVec (m : Fin 126) : Fin Tag.E7.rank → ℤ := e7Certificate.root m
 
-theorem length_e7Certificate_roots : e7Certificate.roots.length = 126 := by decide +kernel
-
 theorem isRoot_e7RootVec (m : Fin 126) : IsRoot Tag.E7 (e7RootVec m) :=
-  RootCertificate.isRoot_root e7Certificate_check m (by rw [length_e7Certificate_roots]; exact m.2)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.e7Certificate_check m (by rw [length_e7Certificate_roots]; exact m.2)
 
 theorem isRoot_iff_exists_e7RootVec {v : Fin Tag.E7.rank → ℤ} :
     IsRoot Tag.E7 v ↔ ∃ m : Fin 126, e7RootVec m = v := by
   refine ⟨fun h => ?_, fun ⟨m, hm⟩ => hm ▸ isRoot_e7RootVec m⟩
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq e7Certificate_check h
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e7Certificate_check h
   exact ⟨⟨k, length_e7Certificate_roots ▸ hk⟩, rfl⟩
 
 @[expose] def support13 : Set (Fin Tag.E7.rank) := {e7Index 0, e7Index 2}
@@ -69,7 +67,7 @@ variable (K : Type) [Field K]
 @[expose] def a2Vec (k : Fin 3) : RootModule Tag.E7 K := Finsupp.single (a2Label k) 1
 
 theorem rootVec_a2Weight (k : Fin 3) : rootVec Tag.E7 K (a2Weight k) = a2Vec K k :=
-  CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K (isRoot_a2Weight k)
+  LieType.Ree.rootVec_eq_single K (isRoot_a2Weight k)
 
 variable {K}
 
@@ -80,18 +78,18 @@ theorem rootVec_eq_zero_of_not_isRoot {β : Fin Tag.E7.rank → ℤ} (hβ : ¬Is
 theorem a2Vec_apply (k i : Fin 3) : a2Vec K k (a2Label i) = if i = k then 1 else 0 := by
   rw [a2Vec, Finsupp.single_apply]
   by_cases h : i = k
-  · rw [ite_eq_left (congrArg a2Label h).symm, ite_eq_left h]
-  · rw [ite_eq_right fun e => h (a2Label_injective e).symm, ite_eq_right h]
+  · rw [ite_eq_left (congrArg a2Label h), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (a2Label_injective e), ite_eq_right h]
 
 theorem rootVec_apply_a2Label (γ : Fin Tag.E7.rank → ℤ) (i : Fin 3) :
     rootVec Tag.E7 K γ (a2Label i) = if γ = a2Weight i then 1 else 0 := by
   by_cases hγ : IsRoot Tag.E7 γ
-  · rw [CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K hγ, Finsupp.single_apply]
+  · rw [LieType.Ree.rootVec_eq_single K hγ, Finsupp.single_apply]
     by_cases h : γ = a2Weight i
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [rootVec_eq_zero_of_not_isRoot hγ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm, ite_eq_right h]
+  · rw [rootVec_eq_zero_of_not_isRoot hγ, zero_apply, ite_eq_right]
     rintro rfl
     exact hγ (isRoot_a2Weight i)
 
@@ -114,12 +112,12 @@ theorem eq_sum_of_mem_a2Module {m : RootModule Tag.E7 K} (hm : m ∈ a2Module K)
     conv_lhs => rw [hx, hy]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.add_apply, add_smul]
+    rw [add_apply, add_smul]
   | smul c x _ hx =>
     conv_lhs => rw [hx]
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, mul_smul]
+    rw [smul_apply, smul_eq_mul, mul_smul]
 
 theorem rootVec_mem_a2Module {γ : Fin Tag.E7.rank → ℤ}
     (h : (∀ m : Fin 126, e7RootVec m ≠ γ) ∨ ∃ k, a2Weight k = γ) :
@@ -244,16 +242,16 @@ theorem a2Mat_mul {g h : ModGL Tag.E7 K} (_hg : g ∈ subsystemGroup Tag.E7 K su
     a2Mat (g * h) = a2Mat g * a2Mat h := by
   ext i j
   rw [a2Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_a2Vec hh, map_sum,
-    Finsupp.finsetSum_apply, Matrix.mul_apply]
+    sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 theorem a2Mat_xUnit {i₀ : Fin 7} (hi : e7Index i₀ ∈ support13) {p q : Fin 3}
     (hpq : ∀ i j : Fin 3, a2Weight j + Pi.single (e7Index i₀) 1 = a2Weight i ↔ (i = p ∧ j = q))
     (t : K) : a2Mat (xUnit Tag.E7 K (e7Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [a2Mat, Matrix.of_apply, coe_xUnit, xOp_a2Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [a2Mat, Matrix.of_apply, coe_xUnit, xOp_a2Vec hi, add_apply, smul_apply,
     rootVec_apply_a2Label, a2Vec_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   have key := hpq i j
   by_cases h : a2Weight j + Pi.single (e7Index i₀) 1 = a2Weight i
@@ -266,7 +264,7 @@ theorem a2Mat_yUnit {i₀ : Fin 7} (hi : e7Index i₀ ∈ support13) {p q : Fin 
     (hpq : ∀ i j : Fin 3, a2Weight j - Pi.single (e7Index i₀) 1 = a2Weight i ↔ (i = p ∧ j = q))
     (t : K) : a2Mat (yUnit Tag.E7 K (e7Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [a2Mat, Matrix.of_apply, coe_yUnit, yOp_a2Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [a2Mat, Matrix.of_apply, coe_yUnit, yOp_a2Vec hi, add_apply, smul_apply,
     rootVec_apply_a2Label, a2Vec_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   have key := hpq i j
   by_cases h : a2Weight j - Pi.single (e7Index i₀) 1 = a2Weight i
@@ -297,7 +295,7 @@ theorem a2Mat_torusElt (i : Fin Tag.E7.rank) (a : Kˣ) :
       ((a ^ (∑ j, Tag.E7.cartan i j * a2Weight k j) : Kˣ) : K) := by
   ext p q
   rw [a2Mat, Matrix.of_apply, ← rootVec_a2Weight, torusElt_rootVec i a (isRoot_a2Weight q),
-    rootVec_a2Weight, Finsupp.smul_apply, a2Vec_apply, Matrix.diagonal_apply]
+    rootVec_a2Weight, smul_apply, a2Vec_apply, Matrix.diagonal_apply]
   by_cases h : p = q
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul, mul_one]

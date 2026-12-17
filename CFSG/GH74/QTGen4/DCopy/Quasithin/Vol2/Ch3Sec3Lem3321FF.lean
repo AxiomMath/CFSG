@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321Steps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.Quasithin.H13.L3321
@@ -51,7 +54,7 @@ theorem inf_centralizer_eq_of_model_F4 (h9 : Stmt3_3_9) (h14 : Stmt3_3_14_F4) (h
   have hUPz : FLc.Ut 4 ≤ Pz := by
     rw [← hαU]
     refine Subgroup.map_mono (Subgroup.subgroupOf_mono L fun t ht => ⟨ht.2, ?_⟩)
-    exact CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1
+    exact A5.T_le_centralizer_omegaOneCenter T ht.1
   have hP2Pz : P2 ≤ Pz := by
     intro g hg
     obtain ⟨l, rfl⟩ := hαs g
@@ -110,8 +113,8 @@ theorem vPlus_inf_centralizer_eq_bot_F4 (he : Step3_3_21e_F4) (h : Hyp331 G T M 
   have hTV := Hyp331.le_normalizer_vPlus L T
   have hUn : T ≤ Subgroup.normalizer
       ((vPlus L T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
-    ChiefCount.mem_normalizer_inf (hTV ht) (mem_normalizer_centralizer (hTL ht))
-  obtain ⟨v, hv, hv1, hvC⟩ := exists_mem_center_of_ne_bot h.sylow.1
+    mem_normalizer_inf_of_mem (hTV ht) (mem_normalizer_centralizer_of_mem_normalizer (hTL ht))
+  obtain ⟨v, hv, hv1, hvC⟩ := exists_ne_one_mem_centralizer h.sylow.1
     (inf_le_left.trans (vPlus_le_T h)) hUn hne
   have hvZ : v ∈ quasithinOmegaOneCenter T :=
     Subgroup.subset_closure ⟨⟨vPlus_le_T h hv.1, hvC⟩, hVe.2 v hv.1⟩

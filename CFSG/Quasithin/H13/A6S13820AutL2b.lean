@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A6S13820AutL2a
 public import CFSG.Quasithin.H13.A6S13820AutG2a
 public import CFSG.Quasithin.H13.A6S13820AutL3b
 public import CFSG.Quasithin.H13.A6S13820AutT
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,11 +43,11 @@ theorem autBorelL2U20 [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.
       rw [hα, MulAut.mul_apply, MulAut.apply_inv_self, MulAut.conj_apply]
     rw [e]
     exact hαU _ (inv_apply_mem20 _ (fun y hy => slFieldAut_mem_U20 σ hy) hx)
-  have hMB := mem_upperTriangular_of_mem_normalizer2_20 (mem_normalizer_of_conj_le20 hMU)
+  have hMB := mem_upperTriangular_of_mem_normalizer2_20 (mem_normalizer_of_forall hMU)
   have hσ : ∀ t : Fˣ, σ ((t : F) ^ 3) = (t : F) ^ 3 := by
     intro t
     have hmem := mem_normalizer_of_upper2_20 (diag2_20_mem_upperTriangular (F := F) t)
-    have h1 := hcomm _ (pow_three_mem20 hCn hidx hmem)
+    have h1 := hcomm _ (pow_three_mem hCn hidx hmem)
     rw [diag2_20_pow, hα, MulAut.mul_apply, MulAut.conj_apply, slFieldAut_diag2_20] at h1
     have hc := comm_mem_unitriangular2_20 hMB
       (diag2_20_mem_upperTriangular (Units.map σ.toRingHom.toMonoidHom (t ^ 3)))
@@ -72,7 +74,7 @@ theorem autBorelL2_20 [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.
     (h : BorelAut13820 S C α) : (∃ g, α = MulAut.conj g) ∨ n = 2 := by
   classical
   have : Fintype F := Fintype.ofFinite F
-  obtain ⟨x, hx⟩ := exists_map_conj_eq20 h.1 (isSylowTwoOf_U2_20 (F := F))
+  obtain ⟨x, hx⟩ := F431.U42.exists_conj_isSylowTwoOf_top h.1 (L32A.C.SkPf.isSylowTwoOf_unitriangular_two (K := F))
   have h' := borelAut_mulEquiv20 (MulAut.conj x) h
   rw [hx] at h'
   rcases autBorelL2U20 hn hF h' with hi | h2

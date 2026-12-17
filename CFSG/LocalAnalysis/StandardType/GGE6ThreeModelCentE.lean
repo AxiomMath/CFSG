@@ -15,10 +15,6 @@ section Gen
 
 variable {k : Type} [Field k]
 
-private theorem rootChar_single_E6 (a : Fin Tag.E6.rank → kˣ) (i : Fin Tag.E6.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  simpa using rootChar_nsmul_single a i 1
-
 private theorem zetaVec_apply_ne_one {ζ : kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 = 1)
     {v : Fin Tag.E6.rank → ZMod 3} {j : Fin Tag.E6.rank} (hv : v j ≠ 0) :
     zetaVec ζ hζ v j ≠ 1 := by

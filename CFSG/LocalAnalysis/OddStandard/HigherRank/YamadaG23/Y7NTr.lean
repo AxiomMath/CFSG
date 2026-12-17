@@ -23,59 +23,6 @@ theorem RankFacts.elemCover {X : Subgroup G} (h : RankFacts X) : ElemCover 8 X :
   obtain ⟨E, hEX, hE, hcard, hyE⟩ := h.cover y hy hy2
   exact ⟨E, hEX, hE, hcard.ge, hyE⟩
 
-private lemma isElemAbelian_map_iff' {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] {f : Γ₁ →* Γ₂}
-    (hf : Function.Injective f) (p : ℕ) (E : Subgroup Γ₁) :
-    IsElemAbelian p (E.map f) ↔ IsElemAbelian p E := by
-  constructor
-  · intro h
-    have : IsMulCommutative (E.map f) := h.1
-    refine ⟨IsMulCommutative.of_setLike_mul_comm ?_, ?_⟩
-    · intro a ha b hb
-      apply hf
-      rw [map_mul, map_mul]
-      exact setLike_mul_comm (s := E.map f) ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    · intro x hx
-      apply hf
-      simpa using h.2 (f x) (show f x ∈ E.map f from ⟨x, hx, rfl⟩)
-  · intro h
-    have : IsMulCommutative E := h.1
-    refine ⟨inferInstance, ?_⟩
-    rintro y ⟨x, hx, rfl⟩
-    simpa using congrArg f (h.2 x hx)
-
-omit [Finite G] in
-private lemma transport_rank' {X Y : Subgroup G} (e : ↥X ≃* ↥Y) {E : Subgroup G} (hE : E ≤ X) :
-    ∃ E' : Subgroup G, E' ≤ Y ∧ Nat.card E' = Nat.card E ∧
-      (IsElemAbelian 2 E' ↔ IsElemAbelian 2 E) ∧
-      (∀ x (hx : x ∈ X), x ∈ E → ((e ⟨x, hx⟩ : ↥Y) : G) ∈ E') ∧
-      (∀ y ∈ E', ∃ (x : G) (hx : x ∈ X), x ∈ E ∧ ((e ⟨x, hx⟩ : ↥Y) : G) = y) := by
-  refine ⟨((E.subgroupOf X).map e.toMonoidHom).map Y.subtype, ?_, ?_, ?_, ?_, ?_⟩
-  · intro y hy
-    obtain ⟨z, -, hzy⟩ := Subgroup.mem_map.1 hy
-    rw [← hzy]
-    exact z.2
-  · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective Y),
-      Subgroup.card_map_of_injective e.injective]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
-  · calc IsElemAbelian 2 (((E.subgroupOf X).map e.toMonoidHom).map Y.subtype)
-        ↔ IsElemAbelian 2 ((E.subgroupOf X).map (Y.subtype.comp e.toMonoidHom)) := by
-          rw [Subgroup.map_map]
-      _ ↔ IsElemAbelian 2 (E.subgroupOf X) :=
-          isElemAbelian_map_iff'
-            (fun a b h => e.injective (Subgroup.subtype_injective Y h)) 2 _
-      _ ↔ IsElemAbelian 2 E :=
-          (isElemAbelian_map_iff' (Subgroup.subtype_injective X) 2 (E.subgroupOf X)).symm.trans
-            (by rw [Subgroup.map_subgroupOf_eq_of_le hE])
-  · intro x hx hxE
-    exact Subgroup.mem_map.2
-      ⟨e ⟨x, hx⟩, Subgroup.mem_map.2 ⟨⟨x, hx⟩, hxE, rfl⟩, rfl⟩
-  · intro y hy
-    obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.1 hy
-    obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.1 hz
-    refine ⟨(w : G), w.2, hw, ?_⟩
-    rw [← hzy, ← hwz]
-    rfl
-
 omit [Finite G] in
 theorem ElemCover.of_mulEquiv {X Y : Subgroup G} {n : ℕ} (e : ↥X ≃* ↥Y) (h : ElemCover n X) :
     ElemCover n Y := by
@@ -91,7 +38,7 @@ theorem ElemCover.of_mulEquiv {X Y : Subgroup G} {n : ℕ} (e : ↥X ≃* ↥Y) 
     have := congrArg (fun z : ↥X => (z : G)) hx2'
     simpa using this
   obtain ⟨E₀, hE₀X, hE₀, hnE₀, hxmem⟩ := h (x : G) x.2 hx2
-  obtain ⟨E', hE'Y, hcard', hiff', hfwd, -⟩ := transport_rank' e hE₀X
+  obtain ⟨E', hE'Y, hcard', hiff', hfwd, -⟩ := transport_rank e hE₀X
   refine ⟨E', hE'Y, hiff'.mpr hE₀, ?_, ?_⟩
   · rwa [hcard']
   · have hcoe : ((e ⟨(x : G), x.2⟩ : ↥Y) : G) = y := by

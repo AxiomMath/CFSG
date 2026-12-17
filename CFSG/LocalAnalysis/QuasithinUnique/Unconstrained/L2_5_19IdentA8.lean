@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -95,8 +96,8 @@ theorem tabIdentFor_l4Two
     set C := X ⊓ Subgroup.centralizer ({t} : Set G) with hCdef
     set R := CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf C with hRdef
     have hKR : K ≤ R := le_perfectResidualOf hs.perfect_K hs.comp.1
-    have hRC : R ≤ C := perfectResidualOf_le C
-    have hRperf : ⁅R, R⁆ = R := perfectResidualOf_perfect C
+    have hRC : R ≤ C := OddStandard.Seitz77.prOf_le C
+    have hRperf : ⁅R, R⁆ = R := OddStandard.Seitz77.prOf_perfect C
     have hRX : R ≤ X := hRC.trans inf_le_left
     have hRt : R ≤ Subgroup.centralizer ({t} : Set G) := hRC.trans inf_le_right
     have hR720 := hs.two_mul_card_le φ hσ hodd hRX hRt

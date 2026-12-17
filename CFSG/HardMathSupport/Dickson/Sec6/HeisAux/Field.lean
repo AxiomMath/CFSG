@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.Switch
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -11,20 +15,6 @@ open Matrix CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupp
   CFSG.Quasithin.A318P CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.HardMathSupport.Solomon.LocalBalance.AutL3
   CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] (hK : Nat.card K = 64) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hp : CharP K (ringChar K) := ringChar.charP K
-  obtain ⟨n, hpr, hcard⟩ := FiniteField.card K (ringChar K)
-  have hK' : Fintype.card K = 64 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rw [hK'] at hcard
-  have hdvd : ringChar K ∣ 2 ^ 6 := by
-    rw [show (2 : ℕ) ^ 6 = 64 by norm_num, hcard]
-    exact dvd_pow_self _ n.ne_zero
-  have h2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_two).1 (hpr.dvd_of_dvd_pow hdvd)
-  rw [h2] at hp
-  exact hp
 
 variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
 
@@ -90,9 +80,9 @@ theorem scalar_cube_data [CharP K 2] {ω : K} (hK : Nat.card K = 64) (hσ : orde
 theorem heis_gen_of_field [CharP K 2] (hK : Nat.card K = 64) (hσ : orderOf σ = 3)
     {A : Subgroup (MulAut (projectiveSL 3 K))} (hAel : IsElemAbelian 3 A) (hA27 : Nat.card A = 27)
     (hf : LinearFlag.fieldAut 3 K σ ∈ A) (hL : ¬ LiftsCommute A) : GenP A := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have h3 : 3 ∣ Nat.card K - 1 := by rw [hK]; norm_num
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_unity h3
+  obtain ⟨ω, hω3, hω1⟩ := rcfa_cube_root h3
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
   have hσω : σ ω = ω := ringEquiv_fix_cube_root hσ3 hω3 hω1
   have hω : ω ^ 2 + ω + 1 = 0 := by
@@ -138,7 +128,7 @@ theorem heis_gen_of_field [CharP K 2] (hK : Nat.card K = 64) (hσ : orderOf σ =
         (μ1 * μ2) • ((g' : Matrix (Fin 3) (Fin 3) K) * g) := by rw [← e1, ← e2, e]
     exact smul_right_injective _ hμ e'
   have hz3 : (c : K) ^ 3 = 1 := fixed_cube hK hσ hω hσω c.ne_zero hcσ
-  have hz : (c : K) ^ 2 + (c : K) + 1 = 0 := cube_root_nontrivial hz3 hc1'
+  have hz : (c : K) ^ 2 + (c : K) + 1 = 0 := kds_quad hz3 hc1'
   obtain ⟨t1, ht1, ht1c, ht1σ⟩ := scalar_cube_data hK hσ hω hσω hAel hr1 hc1
   obtain ⟨t2, ht2, ht2c, ht2σ⟩ := scalar_cube_data hK hσ hω hσω hAel hr2 hc2
   exact pair_gen hK hσ hω hσω hAel hA27 hf

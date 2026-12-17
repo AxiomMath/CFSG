@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl1521Sig
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
 public import CFSG.RankThree.PartOne.KC.SymplecticSemi
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -140,8 +141,8 @@ theorem sp_conjAut_proj_eq_of_comm (A : gsp 2 F) (g : StatedSp 2 F)
 theorem exists_blk_of_comm_sp [Finite F] (hF : Nat.card F = 3)
     {x : StatedProj (StatedSp 2 F)} (hx : ∀ y ∈ blockQ0Sp F, x * y = y * x) :
     ∃ g : StatedSp 2 F, proj 2 F g = x ∧ ∃ c p q r s : F, spMat (mat 2 F g) = blk c p q r s := by
-  have h2 := card3_two_ne_zero hF
-  have h3 := card3_three_eq_zero hF
+  have h2 := two_ne_zero_of_card_three hF
+  have h3 := three_eq_zero_of_card hF
   obtain ⟨g, rfl⟩ := proj_surjective (r := 2) (K := F) x
   have key : ∀ c ∈ commutator SL(2, F),
       conjAut 2 F ⟨(g : GL (Fin 2 ⊕ Fin 2) F), statedSp_le_gsp g.2⟩
@@ -162,10 +163,10 @@ theorem exists_blk_of_comm_sp [Finite F] (hF : Nat.card F = 3)
 theorem sig_psp4_false [Finite F] (hF : Nat.card F = 3) (α : MulAut (StatedProj (StatedSp 2 F)))
     (hα2 : α * α = 1) (hfix : ∀ x ∈ blockQ0Sp F, α x = x)
     (hmov : ∃ x, (∀ y ∈ blockQ0Sp F, x * y = y * x) ∧ α x ≠ x) : False := by
-  have h2 := card3_two_ne_zero hF
-  have h3 := card3_three_eq_zero hF
+  have h2 := two_ne_zero_of_card_three hF
+  have h3 := three_eq_zero_of_card hF
   obtain ⟨A, σ, hαeq⟩ := ModelFacts.Orth15.OuterSp4.exists_conjAut_fieldAut_sp4 h2 α
-  rw [card3_ringEquiv hF σ, show fieldAut 2 F (RingEquiv.refl F) = 1 from map_one _,
+  rw [ringEquiv_eq_refl_of_card_three hF σ, show fieldAut 2 F (RingEquiv.refl F) = 1 from map_one _,
     mul_one] at hαeq
   subst hαeq
   set Am : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F := ((A : GL (Fin 2 ⊕ Fin 2) F) :
@@ -186,7 +187,7 @@ theorem sig_psp4_false [Finite F] (hF : Nat.card F = 3) (α : MulAut (StatedProj
   have m01 := congrFun (congrFun hμ' 0) 1
   have m23 := congrFun (congrFun hμ' 2) 3
   simp [Matrix.mul_apply, Fin.sum_univ_four] at m01 m23
-  obtain ⟨c, hc⟩ := (RankThree.PartOne.KCSpComm.conjAut_eq_one_iff (by norm_num) (A * A)).mp
+  obtain ⟨c, hc⟩ := (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff (by norm_num) (A * A)).mp
     (by rw [map_mul]; exact hα2)
   have hAA : blk a p q r s * blk a p q r s = blk (c : F) c 0 0 c := by
     have h1 := congrArg (fun X : GL (Fin 2 ⊕ Fin 2) F =>

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.Recognition.McLASEnum
 public import CFSG.Sporadic.Recognition.McLASClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,24 +14,6 @@ namespace CFSG.Sporadic.Recognition.McLAS
 
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
-
-theorem eq_or_eq_inv_of_mem_zpowers {M : Type*} [Group M] {x y : M} (hx : orderOf x = 3)
-    (hy : y ∈ zpowers x) (hyo : orderOf y = 3) : y = x ∨ y = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  have hx3 : x ^ 3 = 1 := by rw [← hx, pow_orderOf_eq_one]
-  have hk : x ^ k = x ^ (k % 3) := by
-    rw [← zpow_mod_orderOf, hx]; rfl
-  have hcases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hcases with h0 | h1 | h2
-  · rw [hk, h0, zpow_zero, orderOf_one] at hyo
-    exact absurd hyo (by norm_num)
-  · left; rw [hk, h1, zpow_one]
-  · right
-    rw [hk, h2]
-    have : x ^ (2 : ℤ) * x = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by rfl, zpow_natCast, ← pow_succ]
-      exact hx3
-    exact eq_inv_of_mul_eq_one_left this
 
 theorem mem_normalizer_zpowers_iff {M : Type*} [Group M] {x g : M} :
     g ∈ normalizer (zpowers x : Set M) ↔ g * x * g⁻¹ ∈ zpowers x ∧ g⁻¹ * x * g ∈ zpowers x := by
@@ -103,7 +90,7 @@ theorem card_normalizer_zpowers_of_inverting {M : Type*} [Group M] [Finite M] {Q
     have hb1 := (mem_normalizer_zpowers_iff.1 (mem_inf.1 b.2).2).1
     have hbord : orderOf ((b : M) * x * (b : M)⁻¹) = 3 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hx]
-    have hbn := eq_or_eq_inv_of_mem_zpowers hx hb1 hbord
+    have hbn := eq_or_eq_inv_of_mem_zpowers_of_orderOf hx hb1 hbord
     simp only [mem_subgroupOf, Subgroup.coe_mul]
     rcases hbn with hb | hb
     · have hbC : (b : M) ∈ C := (hmemC _).2 ⟨hbQ, hb⟩
@@ -129,30 +116,12 @@ theorem card_normalizer_zpowers_of_inverting {M : Type*} [Group M] [Finite M] {Q
   rw [hidx, Nat.card_congr (subgroupOfEquivOfLe hCN).toEquiv] at hcard
   omega
 
-theorem centralizer_le_normalizer_zpowers {M : Type*} [Group M] (x : M) :
-    centralizer ({x} : Set M) ≤ normalizer (zpowers x : Set M) := by
-  intro g hg
-  have hgc : g * x = x * g := mem_centralizer_singleton_iff.1 hg
-  have h1 : g * x * g⁻¹ = x := by rw [hgc]; group
-  have h2 : g⁻¹ * x * g = x := by
-    calc g⁻¹ * x * g = g⁻¹ * (x * g) := by rw [mul_assoc]
-      _ = g⁻¹ * (g * x) := by rw [hgc]
-      _ = x := by rw [inv_mul_cancel_left]
-  rw [mem_normalizer_zpowers_iff, h1, h2]
-  exact ⟨mem_zpowers x, mem_zpowers x⟩
-
-theorem normalizer_zpowers_cases {M : Type*} [Group M] {x g : M} (hx : orderOf x = 3)
-    (hg : g ∈ normalizer (zpowers x : Set M)) : g * x * g⁻¹ = x ∨ g * x * g⁻¹ = x⁻¹ := by
-  have hord : orderOf (g * x * g⁻¹) = 3 := by
-    rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hx]
-  exact eq_or_eq_inv_of_mem_zpowers hx (mem_normalizer_zpowers_iff.1 hg).1 hord
-
 theorem mem_centralizer_or_of_mem_normalizer {M : Type*} [Group M] {Q : Subgroup M} {x h g : M}
     (hx : orderOf x = 3) (hh : h ∈ Q) (hinv : h * x * h⁻¹ = x⁻¹)
     (hg : g ∈ Q ⊓ normalizer (zpowers x : Set M)) :
     g ∈ Q ⊓ centralizer ({x} : Set M) ∨ h⁻¹ * g ∈ Q ⊓ centralizer ({x} : Set M) := by
   obtain ⟨hgQ, hgn⟩ := mem_inf.1 hg
-  rcases normalizer_zpowers_cases hx hgn with h1 | h1
+  rcases conj_eq_or_eq_inv hx hgn with h1 | h1
   · left
     exact mem_inf.2 ⟨hgQ, mem_centralizer_singleton_iff.2 (mul_inv_eq_iff_eq_mul.1 h1)⟩
   · right
@@ -208,7 +177,7 @@ theorem gxCheck_spec
     rw [← hmap]
     exact ⟨p, hp, rfl⟩
   have hUrep : Rep 275 mclOuterTbl mclU := rep_tp hu
-  refine ⟨⟨(hD.sift _ _ hh).1 h3, (tblEq_iff_eq (rep_conjT hh hhi hx) hxi).1 h4, hh, hhi⟩,
+  refine ⟨⟨(hD.sift _ _ hh).1 h3, (KS.Tbl.tblEq_iff_eq (rep_conjT hh hhi hx) hxi).1 h4, hh, hhi⟩,
     ?_, ?_, ?_⟩
   · exact mem_R_of_sift hD hU2 hUn hUrep hoR (by rw [h9, Bool.or_true])
   · intro hm
@@ -282,7 +251,7 @@ theorem memT_iff_mem_conjClass {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))}
     rw [memT, Array.any_eq_true]
     refine ⟨k, hk, ?_⟩
     rw [getElem!_pos o.1 k hk] at hkrep
-    exact (tblEq_iff_eq ht hkrep).2 rfl
+    exact (KS.Tbl.tblEq_iff_eq ht hkrep).2 rfl
 
 theorem threeEnumCheck_spec
     (hrows : ThreeFacts) (h : threeEnumCheck = true) :
@@ -296,25 +265,12 @@ theorem threeEnumCheck_spec
   simp only [threeEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h5'⟩, h6⟩, h7⟩, h8⟩ := h
   have hpgi : ∀ l < mclPGTbls.size, Rep 275 mclPGInvTbls[l]! (mclGen l)⁻¹ := fun l hl =>
-    Rep.inv_of_invOK (hD.rep l hl) (allIn_eq_true.1 h4 l (Nat.zero_le _) hl)
+    Rep.inv_of_invOK (hD.rep l hl) (KS.PK.mth_allIn_iff.1 h4 l (Nat.zero_le _) hl)
   have hx : Rep 275 (threeTbl 0) three₁ := rep_tp h5
   obtain ⟨-, -, -, k₁⟩ := three₁_facts hrows
   obtain ⟨horb, hcover⟩ := conjClosure_cover hD hpgi hx h6 h7 (by rw [k₁, h8])
   exact ⟨subEnumOK_spec hD h1, subEnumOK_spec hD h2, subEnumOK_spec hD h3, hx,
     Rep.inv_of_invOK hx h5', fun t g ht => memT_iff_mem_conjClass horb hcover ht⟩
-
-theorem mem_normalizer_of_map_le {M : Type*} [Group M] [Finite M] {H : Subgroup M} {g : M}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set M) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-
-theorem mem_normalizer_closure {M : Type*} [Group M] [Finite M] {S : Set M} {g : M}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ closure S) : g ∈ normalizer (closure S : Set M) := by
-  refine mem_normalizer_of_map_le ?_
-  rw [MonoidHom.map_closure, closure_le]
-  rintro _ ⟨s, hs, rfl⟩
-  exact h s hs
 
 theorem rInTCheck_spec
     (hrows : ThreeFacts) (he : threeEnumCheck = true) (h : rInTCheck = true) :
@@ -364,7 +320,7 @@ theorem rNormalCheck_spec
     simp only [Bool.and_eq_true] at hc1
     have hcrep : Rep 275 c (tp 275 c) := rep_tp hc1.1
     have hcirep : Rep 275 (invT 275 c) (tp 275 c)⁻¹ := Rep.inv_of_invOK hcrep hc1.2
-    apply mem_normalizer_closure
+    apply GroupTheory.mem_normalizer_closure
     rintro _ ⟨r, hr, rfl⟩
     have hmem := Array.all_eq_true'.1 (Array.all_eq_true'.1 h2 c hc) r hr
     exact hR.enum.mem_of_memT (rep_conjT hcrep hcirep (hR.rep r hr)) hmem
@@ -382,26 +338,6 @@ theorem rNormalCheck_spec
   · have := (normalizer (subR3 : Set (Equiv.Perm (Fin 275)))).mul_mem hhn (hC hg2)
     simpa using this
 
-theorem mem_normalizer_of_conj_eq {M : Type*} [Group M] {x g : M}
-    (h : g * x * g⁻¹ = x ∨ g * x * g⁻¹ = x⁻¹) : g ∈ normalizer (zpowers x : Set M) := by
-  rw [mem_normalizer_zpowers_iff]
-  rcases h with h | h
-  · have hgc : g * x = x * g := mul_inv_eq_iff_eq_mul.1 h
-    have h2 : g⁻¹ * x * g = x := by
-      calc g⁻¹ * x * g = g⁻¹ * (x * g) := by rw [mul_assoc]
-        _ = g⁻¹ * (g * x) := by rw [hgc]
-        _ = x := by rw [inv_mul_cancel_left]
-    rw [h, h2]
-    exact ⟨mem_zpowers x, mem_zpowers x⟩
-  · have h2 : g⁻¹ * x * g = x⁻¹ := by
-      have h1 : g * x⁻¹ * g⁻¹ = x := by
-        have := congrArg (fun z => z⁻¹) h
-        simpa [mul_assoc] using this
-      calc g⁻¹ * x * g = g⁻¹ * (g * x⁻¹ * g⁻¹) * g := by rw [h1]
-        _ = x⁻¹ := by group
-    rw [h, h2]
-    exact ⟨inv_mem (mem_zpowers x), inv_mem (mem_zpowers x)⟩
-
 theorem sylowIntCheck_spec
     (hrows : ThreeFacts) (he : threeEnumCheck = true) (h : sylowIntCheck = true) :
     tp 275 conjGTab ∈ gx ∧
@@ -414,10 +350,10 @@ theorem sylowIntCheck_spec
   have hgi : Rep 275 (invT 275 conjGTab) (tp 275 conjGTab)⁻¹ := Rep.inv_of_invOK hg h2
   have hgcj := rep_conjT hg hgi hx
   refine ⟨mem_inf.2 ⟨(hD.sift _ _ hg).1 h3, ?_⟩, fun y hy hy' => ?_⟩
-  · apply mem_normalizer_of_conj_eq
+  · apply LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.mem_normalizer_zpowers_of_conj
     rcases Bool.or_eq_true_iff.1 h4 with h4 | h4
-    · exact Or.inl ((tblEq_iff_eq hgcj hx).1 h4)
-    · exact Or.inr ((tblEq_iff_eq hgcj hxi).1 h4)
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq hgcj hx).1 h4)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq hgcj hxi).1 h4)
   · obtain ⟨k, hk, hkrep⟩ := hT.enum.cover y hy
     have hgi' : Rep 275 conjGTab ((tp 275 conjGTab)⁻¹)⁻¹ := by rw [inv_inv]; exact hg
     have hrep := rep_conjT hgi hgi' hkrep
@@ -432,8 +368,8 @@ theorem sylowT_le_gx
     sylowT ≤ gx ∧ subR3 ≤ gx := by
   obtain ⟨hT, hR, -, -, -, -⟩ := threeEnumCheck_spec hrows he
   obtain ⟨-, -, hRc, hTc⟩ := rInTCheck_spec hrows he hin
-  exact ⟨fun y hy => mem_inf.2 ⟨hT.le hy, centralizer_le_normalizer_zpowers _ (hTc hy)⟩,
-    fun y hy => mem_inf.2 ⟨hR.le hy, centralizer_le_normalizer_zpowers _ (hRc hy)⟩⟩
+  exact ⟨fun y hy => mem_inf.2 ⟨hT.le hy, ggSix_centralizer_le_normalizer_zpowers _ (hTc hy)⟩,
+    fun y hy => mem_inf.2 ⟨hR.le hy, ggSix_centralizer_le_normalizer_zpowers _ (hRc hy)⟩⟩
 
 theorem pCore_gx
     (hrows : ThreeFacts) (he : threeEnumCheck = true)
@@ -445,12 +381,12 @@ theorem pCore_gx
   obtain ⟨hgg, hint⟩ := sylowIntCheck_spec hrows he hs
   obtain ⟨hcardgx, -⟩ := card_gx hrows hg
   have hTgx : sylowT ≤ gx := fun y hy =>
-    mem_inf.2 ⟨hT.le hy, centralizer_le_normalizer_zpowers _ (hTc hy)⟩
+    mem_inf.2 ⟨hT.le hy, ggSix_centralizer_le_normalizer_zpowers _ (hTc hy)⟩
   have hRgx : subR3 ≤ gx := fun y hy =>
-    mem_inf.2 ⟨hR.le hy, centralizer_le_normalizer_zpowers _ (hRc hy)⟩
+    mem_inf.2 ⟨hR.le hy, ggSix_centralizer_le_normalizer_zpowers _ (hRc hy)⟩
   have hfac : (Nat.card ↥gx).factorization 3 = 6 := by
     rw [hcardgx, show (58320 : ℕ) = 3 ^ 6 * 80 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 3), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -571,15 +507,15 @@ theorem rStructCheck_spec
       have e1 : a * b * a⁻¹ * b⁻¹ = a * b * (a⁻¹ * b⁻¹) := by group
       rcases hc5 with (hc | hc) | hc
       · rw [e1, (tblEq_idT_iff hn hcrep).1 hc]; exact one_mem _
-      · rw [e1, (tblEq_iff_eq hcrep hx).1 hc]; exact mem_zpowers _
-      · rw [e1, (tblEq_iff_eq hcrep hxi).1 hc]; exact inv_mem (mem_zpowers _)
+      · rw [e1, (KS.Tbl.tblEq_iff_eq hcrep hx).1 hc]; exact mem_zpowers _
+      · rw [e1, (KS.Tbl.tblEq_iff_eq hcrep hxi).1 hc]; exact inv_mem (mem_zpowers _)
     · rw [zpowers_le]
       have hpa : Rep 275 commATab (tp 275 commATab) := rep_tp h6
       have hpb : Rep 275 commBTab (tp 275 commBTab) := rep_tp h7
       have hpai := Rep.inv_of_invOK hpa h10
       have hpbi := Rep.inv_of_invOK hpb h11
       have hrep := Rep.compT (Rep.compT hpa hpb) (Rep.compT hpai hpbi)
-      have heq := (tblEq_iff_eq hrep hx).1 h12
+      have heq := (KS.Tbl.tblEq_iff_eq hrep hx).1 h12
       have haR := hR.enum.mem_of_memT hpa h8
       have hbR := hR.enum.mem_of_memT hpb h9
       refine Subgroup.subset_closure ⟨tp 275 commATab, haR, tp 275 commBTab, hbR, ?_⟩
@@ -723,7 +659,7 @@ theorem aInvCheck_spec
       exact congrArg Subtype.val this
     refine inv_of_gens_of_comm hcomm ?_
     rintro _ ⟨g, hg, rfl⟩
-    exact (tblEq_iff_eq (rep_conjT hs hsi (hAe.rep g hg)) (hAe.repInv g hg)).1
+    exact (KS.Tbl.tblEq_iff_eq (rep_conjT hs hsi (hAe.rep g hg)) (hAe.repInv g hg)).1
       (Array.all_eq_true'.1 h7 g hg)
 
 theorem weakCheck_spec
@@ -737,8 +673,8 @@ theorem weakCheck_spec
   simp only [Bool.or_eq_true, Bool.not_eq_true', hmc] at hk'
   rcases hk' with (hk' | hk') | hk'
   · exact absurd hk' (by decide)
-  · exact Or.inl ((tblEq_iff_eq hkrep hx).1 hk')
-  · exact Or.inr ((tblEq_iff_eq hkrep hxi).1 hk')
+  · exact Or.inl ((KS.Tbl.tblEq_iff_eq hkrep hx).1 hk')
+  · exact Or.inr ((KS.Tbl.tblEq_iff_eq hkrep hxi).1 hk')
 
 theorem thompsonCheck_spec
     (hrows : ThreeFacts) (he : threeEnumCheck = true) (h : thompsonCheck = true) :

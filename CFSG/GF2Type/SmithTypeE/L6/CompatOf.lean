@@ -56,7 +56,7 @@ theorem exists_conj_mem_M_not_mem_QG [IsSimpleGroup G] (I : Inputs10) (S : Setti
       _ = g⁻¹ * ((g * S.z * g⁻¹) * (h * S.z * h⁻¹)) * g := by rw [hcomm]
       _ = S.z * (g⁻¹ * (h * S.z * h⁻¹) * g) := by group
   · intro hx
-    exact hnQa ((SME.mem_Qa_iff S g _).2 hx)
+    exact hnQa ((Quasithin.H13.AS91.mem_Qa_iff_conj S g _).2 hx)
 
 theorem exists_tv_of_clause4 {S : Setting G} {ψ : Mbar0 S ≃* T6} {φ : S.Qt ≃ₗ[ZMod 2] V}
     (hψ : ∀ m : S.M, ∀ h0 : rhoM S m ∈ Mbar0 S, Phi S φ m = rhoMod (ψ ⟨rhoM S m, h0⟩))

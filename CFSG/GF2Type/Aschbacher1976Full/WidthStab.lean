@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthTI
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -49,7 +50,7 @@ def stabSub (hD : Z4Data z w Z A) (hz : orderOf z = 2) : Subgroup G where
   inv_mem' := by
     rintro h ⟨hH, hc⟩
     refine ⟨(Hz z).inv_mem hH, fun a ha => ?_⟩
-    have ha1 : h * a * h⁻¹ ∈ Fz z := Fz_conj_mem hH ha
+    have ha1 : h * a * h⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem hH ha
     have hc1 := hc _ ha1
     have e : a⁻¹ * (h⁻¹⁻¹ * a * h⁻¹) =
         ((h * a * h⁻¹)⁻¹ * (h⁻¹ * (h * a * h⁻¹) * h))⁻¹ := by group
@@ -65,7 +66,7 @@ theorem stabSub_normal (hD : Z4Data z w Z A) (hz : orderOf z = 2) {g x : G}
   rw [mem_stabSub] at hx ⊢
   obtain ⟨hxH, hxc⟩ := hx
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hxH) ((Hz z).inv_mem hg), fun a ha => ?_⟩
-  have ha' : g⁻¹ * a * g⁻¹⁻¹ ∈ Fz z := Fz_conj_mem ((Hz z).inv_mem hg) ha
+  have ha' : g⁻¹ * a * g⁻¹⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem ((Hz z).inv_mem hg) ha
   have hc' := hxc _ ha'
   have e : a⁻¹ * ((g * x * g⁻¹)⁻¹ * a * (g * x * g⁻¹)) =
       g * ((g⁻¹ * a * g⁻¹⁻¹)⁻¹ * (x⁻¹ * (g⁻¹ * a * g⁻¹⁻¹) * x)) * g⁻¹ := by group

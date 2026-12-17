@@ -86,7 +86,7 @@ theorem le_oddCoreOf_of_odd {F S : Subgroup G} (hF : Group.IsNilpotent F) (hSF :
 theorem le_oddCoreOf_fittingSubgroupOf {N X : Subgroup G} (hN : IsNormalIn N X)
     (hNnil : Group.IsNilpotent N) (hNodd : Odd (Nat.card N)) :
     N ≤ oddCoreOf (CFSG.fittingSubgroupOf X) :=
-  le_oddCoreOf_of_odd (CFSG.fittingSubgroupOf_isNilpotent X)
+  le_oddCoreOf_of_odd (OddStandard.HigherRank.YamadaG23.litFit_nilpotent X)
     (le_fittingSubgroupOf_of_isNormalIn_nilpotent hN.1 hN hNnil) hNodd
 
 omit [Finite G] in
@@ -104,7 +104,7 @@ theorem oddCoreOf_fitting_inf_le {H X : Subgroup G} {t : G}
   refine le_oddCoreOf_fittingSubgroupOf ⟨inf_le_right, fun c hc x hx => ?_⟩ ?_ ?_
   · exact ⟨hOn.2 c (hXH hc) x hx.1, C.mul_mem (C.mul_mem hc hx.2) (C.inv_mem hc)⟩
   · have hO : O ≤ CFSG.fittingSubgroupOf H := Subgroup.map_subtype_le _
-    exact isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent H) (inf_le_left.trans hO)
+    exact isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent H) (inf_le_left.trans hO)
   · exact Odd.of_dvd_nat (odd_card_oddCoreOf _) (Subgroup.card_dvd_of_le inf_le_left)
 
 theorem exists_ne_one_mem_centralizer_of_isComponentOf

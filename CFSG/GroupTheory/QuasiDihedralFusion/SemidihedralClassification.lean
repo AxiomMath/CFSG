@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralAutomizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +74,7 @@ theorem conj_sdV_cases (hn : 4 ≤ n) (S : Subgroup H) (f : SemidihedralGroup n 
     Subgroup.zpowers_le.mpr (sdV_mem_rotationSubgroup n) hmem
   have ho : orderOf (t₀⁻¹ * r n ^ (2 ^ (n - 3)) * t₀) = 4 := by
     rw [← orderOf_sdV hn]
-    refine (conjugate_orderOf_eq (isConj_iff.mpr ⟨t₀⁻¹, ?_⟩)).symm
+    refine (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨t₀⁻¹, ?_⟩)).symm
     rw [inv_inv]
   rcases sd_rotation_orderFour hn _ hrot ho with h | h
   · exact Or.inl (by rw [h])
@@ -260,7 +262,7 @@ theorem centerOf_weaklyClosed (hn : 4 ≤ n) (S : Sylow 2 H) (f : SemidihedralGr
   have ho : orderOf y₀ = 2 := by
     rw [← orderOf_ambientHom (S : Subgroup H) f, hy₀]
     have hc : IsConj (ι (z n)) (g⁻¹ * ι (z n) * g) := isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩
-    rw [← conjugate_orderOf_eq hc, orderOf_ambientHom, orderOf_z n (by omega)]
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc, orderOf_ambientHom, orderOf_z n (by omega)]
   rcases sd_involution_cases hn y₀ ho with h | h
   · rw [← hy₀, h]
   · exfalso

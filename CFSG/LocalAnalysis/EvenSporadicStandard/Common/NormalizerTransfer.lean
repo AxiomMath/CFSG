@@ -1,7 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
-public import CFSG.Dihedral.DisconnectedInvolutionGraph.PGroupNormalizerExtension
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
 
 public section
 
@@ -24,7 +28,7 @@ theorem false_of_index_two_of_controls_fusion {G : Type*} [Group G] [Finite G] [
     by_contra hne
     have hproper : S < R := lt_of_le_of_ne hSR (Ne.symm hne)
     obtain ⟨E, hSE, hE2, hER⟩ :=
-      CFSG.DisconnectedInvolutionGraph.Helpers.pgroup_strict_normalizer_extension 2 S R hR hproper
+      exists_pgroup_lt_normalizer 2 S R hR hproper
     have hEN : E ≤ N := (hER.trans inf_le_right).trans hnorm
     exact hSE.ne' (hSmax E hE2 hSE.le hEN)
   let P : Sylow 2 G :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W172Local
 public import CFSG.LocalAnalysis.WeakClosure81.W172Single13
 public import CFSG.LocalAnalysis.WeakClosure81.W18PackMod
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,18 +14,13 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Quasithin C
   CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped commutatorElement
 
-private theorem w172_two5_mem_normalizer_iff_cj_eq {W : Type} [AddCommGroup W]
-    [Module (ZMod 2) W] {g : LGL 2 W} {A : Subgroup (LGL 2 W)} :
-    g ∈ Subgroup.normalizer (A : Set (LGL 2 W)) ↔ cj g A = A :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
-
 theorem w172_exists_odd_faithful {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup Γ}
     (hsolv : Group.IsSolvable ↥L) (hO2 : pCoreOf 2 L = ⊥) :
     ∃ X : Subgroup Γ, X ≤ L ∧ L ≤ Subgroup.normalizer (X : Set Γ) ∧ Odd (Nat.card X) ∧
       ∀ a ∈ L, a ∈ Subgroup.centralizer (X : Set Γ) → a ∈ X := by
   classical
   refine ⟨CFSG.fittingSubgroupOf L, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
-  · exact CFSG.GorensteinWalter.le_normalizer_of_isNormalIn
+  · exact GorensteinWalter.le_normalizer_of_isNormalIn_local
       (CFSG.GorensteinWalter.fittingSubgroupOf_isNormalIn L)
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     set F : Subgroup ↥L := CFSG.fittingSubgroup ↥L with hF
@@ -52,7 +48,7 @@ theorem w172_exists_odd_faithful {Γ : Type} [Group Γ] [Finite Γ] {L : Subgrou
       calc (⊤ : Subgroup ↥L) = Subgroup.normalizer (F : Set ↥L) := hFtop.symm
         _ ≤ Subgroup.normalizer (((S : Subgroup F).map F.subtype : Subgroup ↥L) :
               Set ↥L) :=
-            CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (S : Subgroup F)
+            Holt.General.NoRelevant.normalizer_le_normalizer_map (S : Subgroup F)
     have hN2 : IsPGroup 2 N := by
       rw [hNdef]
       exact S.isPGroup.map F.subtype
@@ -159,7 +155,7 @@ theorem w172_two5_hyps (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G}
       rw [M.img_conj (A := vInH V H g) hAH y, hconjA]
     have hnorm : M.ρ y ∈ Subgroup.normalizer
         ((M.img (vInH V H g) : Subgroup (LGL 2 M.W)) : Set (LGL 2 M.W)) :=
-      w172_two5_mem_normalizer_iff_cj_eq.mpr hcj
+      kpack_mem_normalizer_iff_cj_eq.mpr hcj
     rw [hxy] at hnorm
     exact hnorm
 

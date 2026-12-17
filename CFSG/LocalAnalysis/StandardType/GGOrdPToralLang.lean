@@ -38,6 +38,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpe
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate1952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -56,7 +57,7 @@ theorem ggOrdPToralMax_of_conj_mem {C : Type*} [Group C] {p : ℕ} {V : Subgroup
     GGOrdPToralMax C p := by
   intro s hs
   obtain ⟨u, hu⟩ := hconj s hs
-  refine ⟨V.map (MulAut.conj u⁻¹).toMonoidHom, OrdPInnerExc.isElemAbelian_map _ hV,
+  refine ⟨V.map (MulAut.conj u⁻¹).toMonoidHom, ExcFrames.isElemAbelian_map_frame _ hV,
     ⟨_, hu, ?_⟩, fun A hA => ?_⟩
   · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     group
@@ -97,7 +98,7 @@ theorem card_torsionTorus {τ : Tag}
   have hinj : Function.Injective
       ((rootDiagUnitHom τ L).comp (MonoidHom.compLeft (rootsOfUnity p L).subtype (Fin τ.rank))) :=
     fun b c h => funext fun i => Subtype.ext
-      (congrFun (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (τ := τ) h) i)
+      (congrFun (HardMathSupport.C14W1.rootDiagUnit_injective' (τ := τ) h) i)
   have : NeZero (p : L) := ⟨hpL⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L p
@@ -115,7 +116,7 @@ theorem entrywise_pow_rootDiagUnit
     Units.map (entrywiseHom (iterateFrobenius L 2 e)) (rootDiagUnit τ a) =
       rootDiagUnit τ a ^ (2 ^ e) := by
   change baseChangeGL (iterateFrobenius L 2 e) (rootDiagUnit τ a) = _
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have h : (fun i => Units.map (iterateFrobenius L 2 e).toMonoidHom (a i)) = a ^ (2 ^ e) := by
     funext i
     apply Units.ext
@@ -131,7 +132,7 @@ theorem frob_rootDiagUnit_eq
     Units.map (entrywiseHom (iterateFrobenius L 2 e)) (rootDiagUnit τ a) = rootDiagUnit τ a := by
   rw [entrywise_pow_rootDiagUnit]
   obtain ⟨k, hk⟩ := hpe
-  have hdp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall ha
+  have hdp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one ha
   have h2 : 2 ^ e = p * k + 1 := by
     have : 1 ≤ 2 ^ e := Nat.one_le_two_pow
     omega
@@ -147,7 +148,7 @@ theorem twFrob_neg_rootDiagUnit_eq
   rw [entrywise_pow_rootDiagUnit, ← conj_pow,
     SteinbergBT.TrialityPlane.canonicalRep_conj_rootDiagUnit_of_neg hw₀, inv_pow]
   obtain ⟨k, hk⟩ := hpe
-  have hdp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall ha
+  have hdp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one ha
   refine inv_eq_of_mul_eq_one_right ?_
   rw [← pow_succ, hk, pow_mul, hdp, one_pow]
 
@@ -186,7 +187,7 @@ theorem exists_conj_mem_torsionTorus
       rw [map_pow, map_one]
       change (rootDiagUnit τ a) ^ p = 1
       rw [← hta, htp]
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (τ := τ) (K := L) h1
+    have h2 := HardMathSupport.C14W1.rootDiagUnit_injective' (τ := τ) (K := L) h1
     intro i
     simpa using congrFun h2 i
   have hFt : F t = t := by rw [hta]; exact hfix a hap
@@ -271,7 +272,7 @@ theorem ggOrdPToralMax_adjointGroup_of_lang
   obtain ⟨f, -, hfK⟩ := FiniteField.card K 2
   have hKf : Nat.card K = 2 ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card, hfK]
   have halg : letI := ZMod.algebra L 2; Algebra.IsAlgebraic (ZMod 2) L :=
-    isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   have hpL : (p : L) ≠ 0 := by
     intro h0
     have h2p : (2 : ℕ) ∣ p := (CharP.cast_eq_zero_iff L 2 p).1 h0
@@ -297,7 +298,7 @@ theorem ggOrdPToralMax_adjointGroup_of_lang
         have := Nat.le_of_dvd (by omega) h
         omega
       · rw [SteinbergBT.TrialityPlane.canonicalRep_conj_rootDiagUnit_of_neg hw₀]
-        have hdp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall ha
+        have hdp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one ha
         refine inv_eq_of_mul_eq_one_left ?_
         rw [← pow_succ, Nat.sub_add_cancel hp.one_lt.le, hdp]
       · rw [frobTwistGL_apply]
@@ -332,7 +333,7 @@ theorem ggOrdPToralMax_adjointGroup_of_lang
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTW).toEquiv]
       exact card_torsionTorus hp hpL
     rw [hcard, ← Subgroup.card_map_of_injective (f := e.symm.toMonoidHom) e.symm.injective]
-    exact hmax _ (OrdPInnerExc.isElemAbelian_map _ hA)
+    exact hmax _ (ExcFrames.isElemAbelian_map_frame _ hA)
 
 end Assembly
 

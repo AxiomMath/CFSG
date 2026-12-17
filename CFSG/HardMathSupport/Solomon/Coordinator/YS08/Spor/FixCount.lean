@@ -124,19 +124,6 @@ theorem fixS_pow_eq {g : G} {n m : ℕ} (h : (g ^ n) ^ m = g) :
     exact fun i hi => this hi
   · exact fixS_subset_pow g n
 
-theorem exists_conj_le_sylow_of_card [Finite G] {p : ℕ} [Fact p.Prime] (P K : Subgroup G)
-    (hP : Nat.card P = p ^ (Nat.card G).factorization p) (hK : IsPGroup p K) :
-    ∃ g : G, ∀ k ∈ K, g * k * g⁻¹ ∈ P := by
-  obtain ⟨Q, hKQ⟩ := hK.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (Sylow.ofCard P hP)
-  have hP' : (P : Subgroup G) = MulAut.conj g • (Q : Subgroup G) := by
-    have := congrArg (fun S : Sylow p G => (S : Subgroup G)) hg
-    simpa [Sylow.coe_subgroup_smul, Sylow.coe_ofCard] using this.symm
-  refine ⟨g, fun k hk => ?_⟩
-  rw [hP']
-  exact (Subgroup.mem_smul_pointwise_iff_exists _ (MulAut.conj g) _).2
-    ⟨k, hKQ hk, by simp [MulAut.smul_def]⟩
-
 end General
 
 end CFSG.HardMathSupport.Solomon.Coordinator.YS08

@@ -76,6 +76,8 @@ import CFSG.ClassicalInvolution.AschTight.C195Wreath
 import CFSG.ClassicalInvolution.AschTight.Hall196Idx
 import CFSG.ClassicalInvolution.AschTight.Sec7L98J
 import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -288,7 +290,7 @@ theorem TwinA1Frame.rankThreeBalance [IsSimpleGroup G] (hp2 : p â‰  2) (hq : 5 â
       thm7 := thm7TypedBelow_of G2D4Models.ih8G2D4_unconditional hBelow
       frame := F.data }
   have hH51 : Hyp51 (Subgroup.closure ({z, u, n} : Set G)) :=
-    twinFrameHyp51_of (T3CII.T3U.twinSmallInner_proved' (p := p))
+    twinFrameHyp51_of (T7K.twinSmallInner_K (p := p))
       (twinSmallOuter_of_d4 (G2D4Models.Twin.twinSmallOuterD4_of_fixLift p
         (fun e => G2D4Models.Twin.d4FixLift_proved (p := p) (f := e))))
       g2d4VertexExcl_proved G _ K T N z u n hset

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6Sharp
 public import CFSG.Sporadic.Schreier.Enumeration
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public import Certificates.Certificate110
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -215,15 +216,6 @@ theorem kProp_of_mem {y : Perm (Fin 11)} (hy : y ∈ 𝓜) : KProp y := by
   rw [List.all_eq_true] at h2
   exact of_decide_eq_true (h2 t₃ ht₃)
 
-theorem closure_pair_eq_top' {M : Type*} [Group M] {K : Subgroup M} {x y : M}
-    (hK : K = Subgroup.closure {x, y}) (hx : x ∈ K) (hy : y ∈ K) :
-    Subgroup.closure ({⟨x, hx⟩, ⟨y, hy⟩} : Set K) = ⊤ := by
-  subst hK
-  refine Eq.trans ?_ (Subgroup.closure_closure_coe_preimage (k := {x, y}))
-  congr 1
-  ext ⟨g, hg⟩
-  simp [Subtype.ext_iff]
-
 @[expose] def gA : ↥𝓜 :=
   ⟨pA, by rw [pA_eq]; exact CFSG.Sporadic.Bridge.M11.gen_mem 0⟩
 
@@ -284,7 +276,7 @@ theorem closure_gA_gB : Subgroup.closure ({gA, gB} : Set ↥𝓜) = ⊤ := by
   have hK : 𝓜 = Subgroup.closure {pA, pB} := by
     rw [pA_eq, pB_eq]
     rfl
-  exact closure_pair_eq_top' hK gA.2 gB.2
+  exact closure_pair_top hK gA.2 gB.2
 
 theorem closure_gA_gC : Subgroup.closure ({gA, gC} : Set ↥𝓜) = ⊤ := by
   rw [eq_top_iff, ← closure_gA_gB]

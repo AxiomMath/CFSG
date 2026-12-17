@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationSimple
 import CFSG.ClassicalInvolution.Balance.LayerGenerationTorusModels
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
 public import CFSG.ClassicalInvolution.Balance.BootstrapGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -329,7 +332,7 @@ theorem LayerGenerationLie.of_triple (hp2 : p ≠ 2) (h0 : ModelClauseZero)
     have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
       intro g hg
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_sq_eq_one hA2 (hF₀A hg) ha
+      exact comm_of_sq hA2 (hF₀A hg) ha
     have hF2 : ∀ g ∈ F₀, g * g = 1 := fun g hg => hA2 g (hF₀A hg)
     exact OddCentralizerFree.of_le_layers (hmodel (D.tag j) (D.rank j) p (D.exp j) Fact.out
       (D.isFundTag j) (D.admissible j) hp2 h5 (OddQuot a) (componentHom hΩ D j)
@@ -500,14 +503,14 @@ theorem generation_of_triple (hmodel : LayerGenerationTriple) (hp2 : p ≠ 2)
   have hFbJ : modOdd a F' ≤ memberJoin Ω a := modOdd_le_memberJoin (hF'A.trans hAY)
   have hFbN : modOdd a F' ≤
       Subgroup.normalizer ((D.Q i : Subgroup (OddQuot a)) : Set (OddQuot a)) :=
-    hFbJ.trans (le_normalizer_of_normal_subgroupOf (D.le_join i) (D.normal_subgroupOf i))
+    hFbJ.trans (normalizer_of_normal_subgroupOf (D.le_join i) (D.normal_subgroupOf i))
   have hcompY : CFSG.IsComponent ((D.Q i).subgroupOf (memberJoin Ω a)) := by
     have : ((D.Q i).subgroupOf (memberJoin Ω a)).Normal := D.normal_subgroupOf i
     have hqs : CFSG.Open.IsQuasisimple ↥((D.Q i).subgroupOf (memberJoin Ω a)) :=
-      Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe (D.le_join i))
+      Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe (D.le_join i))
         (D.quasisimple i)
     rw [CFSG.isComponent_iff_open]
-    exact ⟨le_top, isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf, hqs⟩
+    exact ⟨le_top, Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf, hqs⟩
   have hQY : (componentHom hΩ Dsys j).range ≤ memberJoin Ω a := hj ▸ D.le_join i
   obtain ⟨𝓜, h𝓜f, h𝓜c, hact⟩ := exists_frame_data hΩ hT ha Dsys j
   rw [hj] at hFbN hfaith hcompY ⊢

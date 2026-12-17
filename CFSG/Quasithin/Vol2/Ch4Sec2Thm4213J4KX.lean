@@ -46,7 +46,7 @@ theorem false_of_inner6
   have hLHI : LH ≤ I := LH_le hy hIH c
   obtain ⟨-, -, -, x, hxLH, hx3, -, hq, hcard, hM22, hnot⟩ := blockFacts_of_case6 hBlk c h6
   set KX := perfectCore (K ⊓ Subgroup.centralizer ({x} : Set G)) with hKX'
-  obtain ⟨v, ⟨hvE, hvx⟩, hvK⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨v, ⟨hvE, hvx⟩, hvK⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨s₀, hs₀, hs₀v⟩ := hsurj v hvE
   have hxI : x ∈ I := hLHI hxLH
   have hxR₁ : x ∈ Subgroup.normalizer (R₁ : Set G) :=

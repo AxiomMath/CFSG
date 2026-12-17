@@ -18,46 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
 
 variable {G : Type} [Group G] [Finite G] {D : Data G}
 
-private theorem isLieFam811_psp6 {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
-    (h : LieModel X .PSp 3 r f) : IsLieFam811 X .psp6 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hr3, h⟩
-
-private theorem isLieFam811_omega7 {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
-    (h : LieModel X .POmegaOdd 3 r f) : IsLieFam811 X .omega7 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1,
-    (CFSG.Blueprint.LieModel.admissible h).2.2.2, hr3, h⟩
-
-private theorem isLieFam811_pomega8m {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
-    (h : LieModel X .POmegaMinus 4 r f) : IsLieFam811 X .pomega8m r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hr3, h⟩
-
-private theorem isLieFam811_l4_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
-    (h : LieModel X .PSL 4 r f) : IsLieFam811 X .l4 r f := by
-  refine ⟨(CFSG.Blueprint.LieModel.admissible h).1, ?_, Or.inl ⟨hmod, h⟩⟩
-  rintro h2
-  rw [h2] at hmod
-  norm_num at hmod
-
-private theorem isLieFam811_l4_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
-    (hne2 : r ^ f ≠ 2) (h : LieModel X .PSU 4 r f) : IsLieFam811 X .l4 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hne2, Or.inr ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l6_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
-    (h : LieModel X .PSL 6 r f) : IsLieFam811 X .l6 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inl ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l6_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
-    (h : LieModel X .PSU 6 r f) : IsLieFam811 X .l6 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inr ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l7_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
-    (h : LieModel X .PSL 7 r f) : IsLieFam811 X .l7 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inl ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l7_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
-    (h : LieModel X .PSU 7 r f) : IsLieFam811 X .l7 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inr ⟨hmod, h⟩⟩
-
 namespace Ctx82E3
 
 theorem case811Exit_of_quasisimpleModOTwo (c : Ctx82E3 D)
@@ -103,23 +63,23 @@ theorem case811Exit_of_quasisimpleModOTwo (c : Ctx82E3 D)
           refine Or.inr (Or.inr (Or.inr ?_))
           rcases hfour with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9
           · obtain ⟨r, f, hr3, hm⟩ := h1
-            exact ⟨.psp6, r, f, hqsC, hodd, isLieFam811_psp6 hr3 hm⟩
+            exact ⟨.psp6, r, f, hqsC, hodd, Theorem82.isLieFam811_psp6 hr3 hm⟩
           · obtain ⟨r, f, hr3, hm⟩ := h2
-            exact ⟨.pomega8m, r, f, hqsC, hodd, isLieFam811_pomega8m hr3 hm⟩
+            exact ⟨.pomega8m, r, f, hqsC, hodd, Theorem82.isLieFam811_pomega8m hr3 hm⟩
           · obtain ⟨r, f, hmod, hm⟩ := h3
-            exact ⟨.l4, r, f, hqsC, hodd, isLieFam811_l4_psl hmod hm⟩
+            exact ⟨.l4, r, f, hqsC, hodd, Theorem82.isLieFam811_l4_psl hmod hm⟩
           · obtain ⟨r, f, hmod, hne2, hm⟩ := h4
-            exact ⟨.l4, r, f, hqsC, hodd, isLieFam811_l4_psu hmod hne2 hm⟩
+            exact ⟨.l4, r, f, hqsC, hodd, Theorem82.isLieFam811_l4_psu hmod hne2 hm⟩
           · obtain ⟨r, f, hmod, hm⟩ := h5
-            exact ⟨.l6, r, f, hqsC, hodd, isLieFam811_l6_psl hmod hm⟩
+            exact ⟨.l6, r, f, hqsC, hodd, Theorem82.isLieFam811_l6_psl hmod hm⟩
           · obtain ⟨r, f, hmod, hm⟩ := h6
-            exact ⟨.l6, r, f, hqsC, hodd, isLieFam811_l6_psu hmod hm⟩
+            exact ⟨.l6, r, f, hqsC, hodd, Theorem82.isLieFam811_l6_psu hmod hm⟩
           · obtain ⟨r, f, hmod, hm⟩ := h7
-            exact ⟨.l7, r, f, hqsC, hodd, isLieFam811_l7_psl hmod hm⟩
+            exact ⟨.l7, r, f, hqsC, hodd, Theorem82.isLieFam811_l7_psl hmod hm⟩
           · obtain ⟨r, f, hmod, hm⟩ := h8
-            exact ⟨.l7, r, f, hqsC, hodd, isLieFam811_l7_psu hmod hm⟩
+            exact ⟨.l7, r, f, hqsC, hodd, Theorem82.isLieFam811_l7_psu hmod hm⟩
           · obtain ⟨r, f, hr3, hm⟩ := h9
-            exact ⟨.omega7, r, f, hqsC, hodd, isLieFam811_omega7 hr3 hm⟩
+            exact ⟨.omega7, r, f, hqsC, hodd, Theorem82.isLieFam811_omega7 hr3 hm⟩
         ·
           exact (c.false_of_small h811 hK2 hA9 hJ3 hU42 hZ hON h227 hp h76
             (Or.inr (Or.inl hj3))).elim

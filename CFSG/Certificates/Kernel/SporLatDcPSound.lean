@@ -27,22 +27,19 @@ theorem slotDc_packDc (w : Nat) : ∀ (xs : List Nat), (∀ a ∈ xs, a < 2 ^ w)
         Nat.add_mul_div_left _ _ (Nat.two_pow_pos w), Nat.div_eq_of_lt ha, Nat.zero_add]
       exact slotDc_packDc w l (fun b hb => h b (by simp [hb])) i
 
-theorem encSetDc_cons (n a : Nat) (l : List Nat) :
-    encodeSet n (a :: l) = (a + 1) + (n + 1) * encodeSet n l := rfl
-
 theorem encodeSet_inj (n : Nat) : ∀ xs ys : List Nat, (∀ a ∈ xs, a < n) → (∀ a ∈ ys, a < n) →
     encodeSet n xs = encodeSet n ys → xs = ys
   | [], [], _, _, _ => rfl
   | [], b :: m, _, _, h => by
-    rw [encSetDc_cons] at h
+    rw [QuasithinUnique.Ch1.SporLat.encodeSet_cons] at h
     change 0 = _ at h
     omega
   | a :: l, [], _, _, h => by
-    rw [encSetDc_cons] at h
+    rw [QuasithinUnique.Ch1.SporLat.encodeSet_cons] at h
     change _ = 0 at h
     omega
   | a :: l, b :: m, hx, hy, h => by
-    rw [encSetDc_cons, encSetDc_cons] at h
+    rw [QuasithinUnique.Ch1.SporLat.encodeSet_cons, QuasithinUnique.Ch1.SporLat.encodeSet_cons] at h
     have ha : a < n := hx a (by simp)
     have hb : b < n := hy b (by simp)
     have hm := congrArg (· % (n + 1)) h

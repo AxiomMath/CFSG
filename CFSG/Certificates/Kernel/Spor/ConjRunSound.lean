@@ -4,35 +4,15 @@ public import Certificates.Data.Kernel.Spor.ConjRun
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.ConjRun
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum
-
-theorem strictN_eq' (y : Nat) (f : Nat → Nat) : strictN y f = f y := by cases y <;> rfl
-
-theorem nIf_true {c : Bool} {t e : Nat} (h : c = true) :
-    Bool.rec (motive := fun _ => Nat) e t c = t := by subst h; rfl
-
-theorem nIf_false {c : Bool} {t e : Nat} (h : c = false) :
-    Bool.rec (motive := fun _ => Nat) e t c = e := by subst h; rfl
-
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := by simpa [Nat.blt_eq] using h
-
-theorem blt_f {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false :=
-  Bool.eq_false_iff.2 (by simpa [Nat.blt_eq] using h)
-
-theorem beq_t {a b : Nat} (h : a = b) : Nat.beq a b = true := by simpa [Nat.beq_eq] using h
-
-theorem beq_f {a b : Nat} (h : ¬ a = b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 (by simpa [Nat.beq_eq] using h)
-
-theorem ble_t {a b : Nat} (h : a ≤ b) : Nat.ble a b = true := by simpa [Nat.ble_eq] using h
-
-theorem ble_f {a b : Nat} (h : ¬ a ≤ b) : Nat.ble a b = false :=
-  Bool.eq_false_iff.2 (by simpa [Nat.ble_eq] using h)
 
 variable {n : Nat}
 
@@ -85,7 +65,7 @@ theorem cg_rep (hS : GensRep n w m k S SI g) {l : Nat} (hl : l < k + k) {p : Nat
   by_cases h : l < k
   · rw [nIf_true (blt_t h), nIf_true (blt_t h), ite_eq_left h]
     exact hS l h p hp
-  · rw [nIf_false (blt_f h), nIf_false (blt_f h), ite_eq_right h, ite_eq_left hl, inv_inv]
+  · rw [nIf_false (blt_false h), nIf_false (blt_false h), ite_eq_right h, ite_eq_left hl, inv_inv]
     exact (hS (l - k) (by omega) p hp).symm
 
 theorem cvK_zero (j p : Nat) :
@@ -103,7 +83,7 @@ theorem cvK_succ (d j p : Nat) :
     (fun l => nIf(Nat.blt l (Nat.add k k), strictN (pg w m (cgiK k S SI l) p) (fun q =>
       strictN (cvK n w m k R B S SI PL d (Nat.shiftRight e 4) q) (fun v =>
         nIf(Nat.blt v n, pg w m (cgK k S SI l) v, n))), n)))) = _
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
 
 theorem cvK_sound (hS : GensRep n w m k S SI g)
     (hB : ∀ p (hp : p < n), pg w m B p = (β ⟨p, hp⟩ : Nat)) (d : Nat) :
@@ -145,9 +125,9 @@ theorem cvK_sound (hS : GensRep n w m k S SI g)
             exact Fin.ext hg2
           rw [hfin]
           simp only [cW, ite_eq_right hj, ← hl_def, ← he_def, Equiv.Perm.mul_apply, mul_inv_rev]
-        · rw [nIf_false (blt_f hv)] at h
+        · rw [nIf_false (blt_false hv)] at h
           exact absurd h (Nat.lt_irrefl n)
-      · rw [nIf_false (blt_f (show ¬ l < Nat.add k k from hl))] at h
+      · rw [nIf_false (blt_false (show ¬ l < Nat.add k k from hl))] at h
         exact absurd h (Nat.lt_irrefl n)
 
 @[expose] noncomputable def keyGo (n w m k R B : Nat) (S SI PL : Nat → Nat) (d j F : Nat) :
@@ -163,7 +143,7 @@ theorem keyGo_succ (d j F i : Nat) : keyGo n w m k R B S SI PL d j F (i + 1) =
   change strictN (keyGo n w m k R B S SI PL d j F i) (fun a =>
     strictN (cvK n w m k R B S SI PL d j i) (fun v =>
       nIf(Nat.blt v n, Nat.add a (Nat.shiftLeft v (Nat.mul w i)), F))) = _
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
 
 theorem keyGo_spec (hS : GensRep n w m k S SI g)
     (hB : ∀ p (hp : p < n), pg w m B p = (β ⟨p, hp⟩ : Nat)) (d j F : Nat) :
@@ -185,7 +165,7 @@ theorem keyGo_spec (hS : GensRep n w m k S SI g)
         rw [h, keyP, keyP, Finset.sum_range_succ, Nat.add_eq]
         congr 2
         rw [cvK_sound hS hB d j i (by omega) hv, ptV, dite_eq_left (by omega)]
-    · rw [nIf_false (blt_f hv)]
+    · rw [nIf_false (blt_false hv)]
       left
       exact le_refl _
 
@@ -211,8 +191,8 @@ theorem runGo_zero (d r lo : Nat) : ∀ len, runGo n w m k R B S SI PL d r lo le
   | succ l ih =>
     change strictN (keyK n w m k R B S SI PL d r (Nat.add lo l)) (fun key =>
       strictN (nIf(Nat.blt key 0, key, nat_lit 0)) (runGo n w m k R B S SI PL d r lo l)) = 0
-    simp only [strictN_eq']
-    rw [nIf_false (blt_f (Nat.not_lt_zero _))]
+    simp only [QMdlK.strictN_q]
+    rw [nIf_false (blt_false (Nat.not_lt_zero _))]
     exact ih
 
 theorem runGo_spec (d r lo : Nat) : ∀ len s, 0 < runGo n w m k R B S SI PL d r lo len s →
@@ -225,7 +205,7 @@ theorem runGo_spec (d r lo : Nat) : ∀ len s, 0 < runGo n w m k R B S SI PL d r
     intro s h t ht
     change 0 < strictN (keyK n w m k R B S SI PL d r (Nat.add lo l)) (fun key =>
       strictN (nIf(Nat.blt key s, key, nat_lit 0)) (runGo n w m k R B S SI PL d r lo l)) at h
-    simp only [strictN_eq'] at h
+    simp only [QMdlK.strictN_q] at h
     by_cases hk : keyK n w m k R B S SI PL d r (Nat.add lo l) < s
     · rw [nIf_true (blt_t hk)] at h
       have ih' := ih _ h
@@ -241,7 +221,7 @@ theorem runGo_spec (d r lo : Nat) : ∀ len s, 0 < runGo n w m k R B S SI PL d r
         subst this
         rw [ite_eq_right (by omega)]
         exact hk
-    · rw [nIf_false (blt_f hk), runGo_zero] at h
+    · rw [nIf_false (blt_false hk), runGo_zero] at h
       exact absurd h (Nat.lt_irrefl 0)
 
 theorem runK_spec {d r N lo len : Nat} (h : runK n w m k R B S SI PL d r N lo len = true) :
@@ -250,8 +230,8 @@ theorem runK_spec {d r N lo len : Nat} (h : runK n w m k R B S SI PL d r N lo le
   intro t ht htN
   have hl' : nIf(Nat.ble len (Nat.sub N lo), len, Nat.sub N lo) = min len (N - lo) := by
     by_cases hc : len ≤ N - lo
-    · rw [nIf_true (ble_t (show len ≤ Nat.sub N lo from hc)), min_eq_left hc]
-    · rw [nIf_false (ble_f (show ¬ len ≤ Nat.sub N lo from hc)), min_eq_right (by omega)]
+    · rw [nIf_true (ble_true (show len ≤ Nat.sub N lo from hc)), min_eq_left hc]
+    · rw [nIf_false (ble_ne (show ¬ len ≤ Nat.sub N lo from hc)), min_eq_right (by omega)]
       rfl
   have h' : runAt n w m k R B S SI PL d r N lo (min len (N - lo)) = true := by
     rw [← hl']
@@ -272,7 +252,7 @@ theorem runK_spec {d r N lo len : Nat} (h : runK n w m k R B S SI PL d r N lo le
       rw [nIf_true (blt_t hN)] at h0
       exact h0
     · rw [ite_eq_right hN]
-      rw [nIf_false (blt_f hN)] at h0
+      rw [nIf_false (blt_false hN)] at h0
       exact h0
 
 theorem nextK_of_runs {d r N C L : Nat}

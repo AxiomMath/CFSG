@@ -127,3 +127,10 @@ variable {G : Type} [Group G]
               ⁅V, Subgroup.centralizer (V₃ : Set G)⁆ ≤ fsuV1 T V)
 
 end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.Quasithin.H13.L32A
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.H13.L32A

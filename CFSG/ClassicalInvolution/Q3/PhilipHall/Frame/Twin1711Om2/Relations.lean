@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.Basic
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem wFuse0_sub : ∀ w ∈ wFuse0, w ∈ allWordsY := by
   simp only [allWordsY, List.mem_append]
   tauto
 
-private theorem rel_word {w : List ℕ} (hw : w ∈ allWordsY) :
+public theorem rel_word {w : List ℕ} (hw : w ∈ allWordsY) :
     Rep 480 (wY (lettersY (reflTab ())) w) (phi (wordE w)) ∧
       CFSG.RankThree.Native.validA 480 (wY (lettersY (reflTab ())) w) = true :=
   ⟨rep_wordE (wordsCheckY_spec hw).1, (wordsCheckY_spec hw).2⟩
@@ -120,8 +121,6 @@ private theorem rel_fst_eq {u : HY} {a : Array ℕ} {m : ℕ} (hm : m < 256 ∧ 
 private theorem rel_coe_cK (k : ℕ) :
     ((cK k : HY) : WP × WP) =
       ((if k = 1 then 1 else zPlus : WP), (if k = 0 then 1 else zPlus : WP)) := rfl
-
-private theorem rel_zz : zPlus * zPlus = 1 := Subtype.ext zPerm_mul_self
 
 private theorem rel_split :
     eqA 240 (fstA (wY (lettersY (reflTab ())) wT0)) (eA 15) = true ∧
@@ -204,30 +203,12 @@ private theorem rel_q8 :
       (List.Forall₂.cons (rel_compY hj h2) (List.Forall₂.cons (rel_compY hj h3)
         List.Forall₂.nil)))))))
 
-private theorem rel_forall₂_left {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {a : α}, a ∈ l₁ → ∃ b ∈ l₂, R a b
-  | _, _, List.Forall₂.nil, _, h => absurd h List.not_mem_nil
-  | _, _, List.Forall₂.cons hab h, _, hm => by
-    rcases List.mem_cons.1 hm with rfl | hm
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨b, hb, h'⟩ := rel_forall₂_left h hm
-      exact ⟨b, List.mem_cons_of_mem _ hb, h'⟩
-
-private theorem rel_forall₂_right {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {b : β}, b ∈ l₂ → ∃ a ∈ l₁, R a b
-  | _, _, List.Forall₂.nil, _, h => absurd h List.not_mem_nil
-  | _, _, List.Forall₂.cons hab h, _, hm => by
-    rcases List.mem_cons.1 hm with rfl | hm
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨a, ha, h'⟩ := rel_forall₂_right h hm
-      exact ⟨a, List.mem_cons_of_mem _ ha, h'⟩
-
 private theorem rel_mem_r0 {a : Array ℕ} {x : HY} (ha : Rep 480 a (phi x))
     (h : inLY (q8ListY (wY (lettersY (reflTab ())) wI0) (wY (lettersY (reflTab ())) wJ0)) a =
       true) : x ∈ rel_r0 := by
   rw [inLY, List.any_eq_true] at h
   obtain ⟨b, hb, hab⟩ := h
-  obtain ⟨y, hy, hby⟩ := rel_forall₂_left rel_q8 hb
+  obtain ⟨y, hy, hby⟩ := exists_of_forall₂ rel_q8 hb
   have hxy : x = y := rel_eq_of_eqA ha hby hab
   rw [hxy]
   exact hy
@@ -238,13 +219,13 @@ private noncomputable def rel_r0Sub : Subgroup HY where
   mul_mem' := by
     intro x y hx hy
     obtain ⟨-, hmul, -⟩ := rel_r0_check
-    obtain ⟨a, ha, hax⟩ := rel_forall₂_right rel_q8 hx
-    obtain ⟨b, hb, hby⟩ := rel_forall₂_right rel_q8 hy
+    obtain ⟨a, ha, hax⟩ := exists_mem_of_forall₂ rel_q8 hx
+    obtain ⟨b, hb, hby⟩ := exists_mem_of_forall₂ rel_q8 hy
     exact rel_mem_r0 (rel_compY hax hby) (hmul a ha b hb)
   inv_mem' := by
     intro x hx
     obtain ⟨hval, -, hinv⟩ := rel_r0_check
-    obtain ⟨a, ha, hax⟩ := rel_forall₂_right rel_q8 hx
+    obtain ⟨a, ha, hax⟩ := exists_mem_of_forall₂ rel_q8 hx
     exact rel_mem_r0 (rel_invY hax (hval a ha)) (hinv a ha)
 
 private theorem rel_r0_sub {x : HY} (hx : x ∈ rel_r0) : x ∈ R0Y := by
@@ -292,7 +273,7 @@ theorem cK_comm (k : ℕ) (x : HY) : x * cK k = cK k * x := by
 theorem cK_mul_self (k : ℕ) : cK k * cK k = 1 := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_one, rel_coe_cK]
-  split_ifs <;> simp [Prod.ext_iff, rel_zz]
+  split_ifs <;> simp [Prod.ext_iff, Sporadic.Co1Patterson.TwistNative.zPlus_mul_self]
 theorem cK_ne_one {k : ℕ} (hk : k < 3) : cK k ≠ 1 := by
   intro h
   have h' := congrArg (fun u : HY => ((u : WP × WP))) h
@@ -322,7 +303,7 @@ theorem mul_cK_mem {k k' : ℕ} (hk : k < 3) (hk' : k' < 3) (h : k ≠ k') :
   apply Subtype.ext
   rw [Subgroup.coe_mul]
   interval_cases k <;> interval_cases k' <;>
-    simp_all [rel_coe_cK, rel_zz]
+    simp_all [rel_coe_cK, Sporadic.Co1Patterson.TwistNative.zPlus_mul_self]
 
 theorem fst_t0Y : ((t0Y : WP × WP).1 : WP) = Om1.t0 := by
   obtain ⟨h1, -⟩ := rel_split

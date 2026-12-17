@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Quat
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Lem510
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -49,21 +50,10 @@ theorem lemma_6_4 (h46 : Prop4_6) (h49 : Prop4_9) (h4hij : IVK_1_4hij_outer) (ht
         exact h7 h2
       inv_fAut := fun s hs _ hfa => by
         rw [h.Pz_eq]
-        exact mem_sup_right ⟨hs, ha s hs hfa⟩
+        exact Subgroup.mem_sup_right ⟨hs, ha s hs hfa⟩
       F_fAut := fun f hf => htriv G z S h.toStd6 K h.comp_rigid f hf.2 }
   have hnc : ¬ IsCyclic ↥(Qof S K) := h46 G z S K (Qof S K) hstd
   exact h49 G z S K (Qof S K) hstd h.Qz_eq (h.Q_quat hb hnc)
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_of_doubleCoverAlt7 {X : Type} [Group X] (h : IsDoubleCoverOfAlt X 7) :
-    Nat.card X = 5040 := by
-  obtain ⟨-, hc, ⟨e⟩⟩ := h
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center X)
-  rw [Nat.card_congr e.toEquiv, card_alt7, hc] at h1
-  omega
 
 theorem no_sol_5040 (q : ℕ) (h5 : 5 ≤ q) (h : q * (q ^ 2 - 1) = 5040) : False := by
   have h18 : q ≤ 18 := by
@@ -80,7 +70,7 @@ theorem not_2A7_of_G2Concl {G : Type} [Group G] [Finite G] {z : G} {S K : Subgro
     (hc : G2Concl G z S K) : ¬ IsDoubleCoverOfAlt (HatT K) 7 := by
   intro h7
   obtain ⟨q, -, h5, ⟨Fq, _, _, hq, ⟨e⟩⟩, -⟩ := hc
-  have h1 : Nat.card (HatT K) = 5040 := card_of_doubleCoverAlt7 h7
+  have h1 : Nat.card (HatT K) = 5040 := IVK.Lifted.card_of_double_cover_alt7 h7
   have h2 : Nat.card (HatT K) = Nat.card (IVK.SL2 Fq) := Nat.card_congr e.toEquiv
   have h3 : Nat.card (IVK.SL2 Fq) = Nat.card Fq * (Nat.card Fq ^ 2 - 1) := by
     rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 2 Fq).toEquiv]

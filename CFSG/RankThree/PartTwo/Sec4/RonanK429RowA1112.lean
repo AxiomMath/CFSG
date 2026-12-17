@@ -2,6 +2,9 @@ module
 
 public import CFSG.Models.PGL
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowA10
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,7 +17,7 @@ open CFSG.Quasithin.SteinbergCB (conjPerm conjPerm_surjective conjPerm_injective
 open scoped commutatorElement
 
 theorem exists_pow_eq_on_support {α : Type*} [Fintype α] [DecidableEq α] {τ x : Perm α}
-    (hτ : τ.IsCycle) (hx : Commute x τ) : ∃ i : ℕ, ∀ m ∈ τ.support, x m = (τ ^ i) m := by
+    (hτ : τ.IsCycle) (hx : Commute x τ) : ∃ i : ℕ, ∀ m ∈ τ.supportFinset, x m = (τ ^ i) m := by
   obtain ⟨m₀, hm₀, -⟩ := id hτ
   have hxm₀ : τ (x m₀) ≠ x m₀ := by
     intro h
@@ -25,7 +28,7 @@ theorem exists_pow_eq_on_support {α : Type*} [Fintype α] [DecidableEq α] {τ 
       _ = x m₀ := h
   obtain ⟨i, hi⟩ := hτ.exists_pow_eq hm₀ hxm₀
   refine ⟨i, fun m hm => ?_⟩
-  obtain ⟨j, hj⟩ := hτ.exists_pow_eq hm₀ (mem_support.mp hm)
+  obtain ⟨j, hj⟩ := hτ.exists_pow_eq hm₀ (mem_supportFinset_iff.mp hm)
   calc x m = x ((τ ^ j) m₀) := by rw [hj]
     _ = (x * τ ^ j) m₀ := rfl
     _ = (τ ^ j * x) m₀ := by rw [(hx.pow_right j).eq]
@@ -35,7 +38,7 @@ theorem exists_pow_eq_on_support {α : Type*} [Fintype α] [DecidableEq α] {τ 
 
 theorem commutatorElement_apply_of_commute {α : Type*} [Fintype α] [DecidableEq α]
     {τ x y : Perm α} (hτ : τ.IsCycle) (hx : Commute x τ) (hy : Commute y τ) {m : α}
-    (hm : m ∈ τ.support) : ⁅x, y⁆ m = m := by
+    (hm : m ∈ τ.supportFinset) : ⁅x, y⁆ m = m := by
   obtain ⟨i, hi⟩ := exists_pow_eq_on_support hτ hx
   obtain ⟨j, hj⟩ := exists_pow_eq_on_support hτ hy
   have hcx : Commute ((τ ^ i)⁻¹ * x) τ := (((Commute.refl τ).pow_left i).inv_left).mul_left hx
@@ -46,7 +49,7 @@ theorem commutatorElement_apply_of_commute {α : Type*} [Fintype α] [DecidableE
     rw [Perm.mul_apply, hj m hm, Perm.inv_eq_iff_eq]
   have hx' : x = τ ^ i * ((τ ^ i)⁻¹ * x) := by rw [mul_inv_cancel_left]
   have hy' : y = τ ^ j * ((τ ^ j)⁻¹ * y) := by rw [mul_inv_cancel_left]
-  rw [hx', hy', commutator_mul_mul_of_commute (hcx.pow_right i).symm (hcy.pow_right i).symm
+  rw [hx', hy', commutatorElement_mul_mul_of_commute (hcx.pow_right i).symm (hcy.pow_right i).symm
     (hcx.pow_right j).symm (hcy.pow_right j).symm ((Commute.refl τ).pow_pow i j)]
   have hix : ((τ ^ i)⁻¹ * x)⁻¹ m = m := Perm.inv_eq_iff_eq.mpr hfx.symm
   have hiy : ((τ ^ j)⁻¹ * y)⁻¹ m = m := Perm.inv_eq_iff_eq.mpr hfy.symm
@@ -54,7 +57,7 @@ theorem commutatorElement_apply_of_commute {α : Type*} [Fintype α] [DecidableE
 
 theorem le_range_ofSubtype_of_isPerfect {n : ℕ} {τ : Perm (Fin n)} (hτ : τ.IsCycle)
     {K : Subgroup (alternatingGroup (Fin n))} (hK : K ≤ autFix (conjPerm n τ))
-    [Group.IsPerfect K] : K ≤ (alternatingGroup.ofSubtype τ.supportᶜ).range := by
+    [Group.IsPerfect K] : K ≤ (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := by
   rw [← Subgroup.commutator_eq_self (H := K), Subgroup.commutator_le]
   intro a ha b hb
   rw [alternatingGroup.mem_range_ofSubtype_iff]
@@ -65,23 +68,23 @@ theorem le_range_ofSubtype_of_isPerfect {n : ℕ} {τ : Perm (Fin n)} (hτ : τ.
       ⁅(a : Perm (Fin n)), (b : Perm (Fin n))⁆ := by
     rw [commutatorElement_def, commutatorElement_def]
     rfl
-  rw [mem_support, hcoe] at hm
+  rw [mem_supportFinset_iff, hcoe] at hm
   exact hm (commutatorElement_apply_of_commute hτ (mem_autFix_conjPerm_iff.mp (hK ha))
     (mem_autFix_conjPerm_iff.mp (hK hb)) hmτ)
 
 theorem range_ofSubtype_le_autFix {n : ℕ} (τ : Perm (Fin n)) :
-    (alternatingGroup.ofSubtype τ.supportᶜ).range ≤ autFix (conjPerm n τ) := by
+    (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range ≤ autFix (conjPerm n τ) := by
   intro x hx
   rw [alternatingGroup.mem_range_ofSubtype_iff] at hx
   rw [mem_autFix_conjPerm_iff]
   have hd : Perm.Disjoint (x : Perm (Fin n)) τ := by
     intro m
-    by_cases hm : m ∈ τ.support
+    by_cases hm : m ∈ τ.supportFinset
     · left
       by_contra h
-      exact Finset.mem_compl.mp (hx (mem_support.mpr h)) hm
+      exact Finset.mem_compl.mp (hx (mem_supportFinset_iff.mpr h)) hm
     · right
-      exact notMem_support.mp hm
+      exact notMem_supportFinset_iff.mp hm
   exact hd.commute.eq
 
 theorem exists_mulEquiv_alternatingGroup_of_isThreeCycle
@@ -89,39 +92,39 @@ theorem exists_mulEquiv_alternatingGroup_of_isThreeCycle
     {τ : Perm (Fin n)} (hτ : τ.IsThreeCycle) {A : Subgroup (MulAut (alternatingGroup (Fin n)))}
     {K : Subgroup (alternatingGroup (Fin n))}
     (hc : CfgS429 (alternatingGroup (Fin n)) A (conjPerm n τ) K) :
-    Fintype.card ↥(τ.supportᶜ) = n - 3 ∧
-      Nonempty (K ⧸ CFSG.pCore 2 K ≃* alternatingGroup ↥(τ.supportᶜ)) := by
-  have hcard : Fintype.card ↥(τ.supportᶜ) = n - 3 := by
-    rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hτ.card_support]
+    Fintype.card ↥(τ.supportFinsetᶜ) = n - 3 ∧
+      Nonempty (K ⧸ CFSG.pCore 2 K ≃* alternatingGroup ↥(τ.supportFinsetᶜ)) := by
+  have hcard : Fintype.card ↥(τ.supportFinsetᶜ) = n - 3 := by
+    rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hτ.card_supportFinset]
   refine ⟨hcard, ?_⟩
   have hRC := range_ofSubtype_le_autFix τ
   have := hc.isPerfect
-  have hKR : K ≤ (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+  have hKR : K ≤ (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
     le_range_ofSubtype_of_isPerfect hτ.isCycle hc.le_autFix
-  let ψ : alternatingGroup ↥(τ.supportᶜ) ≃* (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+  let ψ : alternatingGroup ↥(τ.supportFinsetᶜ) ≃* (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
     MonoidHom.ofInjective alternatingGroup.ofSubtype_injective
-  have : IsSimpleGroup (alternatingGroup ↥(τ.supportᶜ)) :=
+  have : IsSimpleGroup (alternatingGroup ↥(τ.supportFinsetᶜ)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_finsetCard, Finset.card_compl,
-      Fintype.card_fin, hτ.card_support]; omega)
-  have hRs : IsSimpleGroup (alternatingGroup.ofSubtype τ.supportᶜ).range := ψ.symm.isSimpleGroup
-  have hsub : (K.subgroupOf (alternatingGroup.ofSubtype τ.supportᶜ).range).IsSubnormal := by
+      Fintype.card_fin, hτ.card_supportFinset]; omega)
+  have hRs : IsSimpleGroup (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := ψ.symm.isSimpleGroup
+  have hsub : (K.subgroupOf (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range).IsSubnormal := by
     have h := Subgroup.IsSubnormal.comap (Subgroup.inclusion hRC) hc.isSubnormal
     have heq : (K.subgroupOf (autFix (conjPerm n τ))).comap (Subgroup.inclusion hRC) =
-        K.subgroupOf (alternatingGroup.ofSubtype τ.supportᶜ).range := by
+        K.subgroupOf (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := by
       ext x
       simp [Subgroup.mem_subgroupOf]
     rwa [heq] at h
   have h1 := le_card_of_isType429 hc.isType
   have h2 : Nat.card (K ⧸ CFSG.pCore 2 K) ≤ Nat.card K :=
     Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
-  have hKeq : K = (alternatingGroup.ofSubtype τ.supportᶜ).range := by
+  have hKeq : K = (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := by
     rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hRs hsub with h | h
     · exfalso
       have hK : K = ⊥ := (Subgroup.subgroupOf_eq_bot.mp h).eq_bot_of_le hKR
       have : Nat.card K = 1 := by rw [hK, Subgroup.card_bot]
       omega
     · exact le_antisymm hKR (Subgroup.subgroupOf_eq_top.mp h)
-  let χ : K ≃* alternatingGroup ↥(τ.supportᶜ) := (MulEquiv.subgroupCongr hKeq).trans ψ.symm
+  let χ : K ≃* alternatingGroup ↥(τ.supportFinsetᶜ) := (MulEquiv.subgroupCongr hKeq).trans ψ.symm
   have : IsSimpleGroup K := χ.isSimpleGroup
   have hO : CFSG.pCore 2 K = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 K) with h | h
@@ -144,10 +147,6 @@ theorem nat_card_alternatingGroup_of_card {Ω : Type} [Fintype Ω] [DecidableEq 
 
 theorem checkSL_a8 : ∀ q < 40, 2 ≤ q →
     20160 * Nat.gcd 3 (q - 1) = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) → q = 4 := by
-  decide +kernel
-
-theorem checkSU_a8 : ∀ q < 28, 2 ≤ q → q ^ 3 ∣ 20160 →
-    20160 * Nat.gcd 3 (q + 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
   decide +kernel
 
 theorem not_isType429_of_alternating_eight
@@ -195,7 +194,7 @@ theorem not_isType429_of_alternating_eight
         (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_a8) p e he).false ψ
   · obtain ⟨ψ⟩ := h
     have := Nat.card_congr ψ.toEquiv
-    rw [hT, KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at this
+    rw [hT, card_altGroup (by norm_num)] at this
     exact absurd this (by decide)
   · obtain ⟨ψ⟩ := h
     have := Nat.card_congr ψ.toEquiv
@@ -232,7 +231,7 @@ theorem not_isType429_of_alternating_nine
       (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_a9) p e h
   · obtain ⟨ψ⟩ := h
     have := Nat.card_congr ψ.toEquiv
-    rw [hT, KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at this
+    rw [hT, card_altGroup (by norm_num)] at this
     exact absurd this (by decide)
   · obtain ⟨ψ⟩ := h
     have := Nat.card_congr ψ.toEquiv
@@ -292,7 +291,7 @@ theorem not_isType429_of_card_dvd
       have hle : Nat.card T ≤ Nat.card T * Nat.gcd 3 (p ^ e + 1) := Nat.le_mul_of_pos_right _ hg
       omega
   · obtain ⟨ψ⟩ := h
-    rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at hd
+    rw [Nat.card_congr ψ.toEquiv, card_altGroup (by norm_num)] at hd
     exact absurd hd (by decide)
   · obtain ⟨ψ⟩ := h
     rw [Nat.card_congr ψ.toEquiv, CFSG.Sporadic.Mathieu.card_M12] at hd

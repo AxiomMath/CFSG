@@ -10,6 +10,14 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44RankTwo
 import CFSG.RankThree.PartTwo.Sec4.T444.Step452
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -27,16 +35,6 @@ private def ExtFacts (B : Type) [Group B] : Prop :=
   (∀ u v : B, u ∈ Subgroup.center B → v ∈ Subgroup.center B → u * u = 1 → v * v = 1 →
       u ≠ 1 → v ≠ 1 → u = v) ∧
     (∀ S : Subgroup B, S ⊓ Subgroup.center B = ⊥ → Nat.card S ≤ 4)
-
-private theorem mem_zpowers_iff_of_mul_self_eq_one {G : Type*} [Group G] {z : G}
-    (hz2 : z * z = 1) {n : G} : n ∈ Subgroup.zpowers z ↔ n = 1 ∨ n = z := by
-  refine ⟨fun hn => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [zpow_eq_zpow_emod k (show z ^ (2 : ℤ) = 1 by rw [zpow_two, hz2])]
-    rcases Int.emod_two_eq_zero_or_one k with h | h <;> simp [h]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 private theorem not_mem_of_inf_center {B : Type} [Group B] {S : Subgroup B} {z : B}
     (hz : z ∈ Subgroup.center B) (hz1 : z ≠ 1) (hS : S ⊓ Subgroup.center B = ⊥) : z ∉ S :=
@@ -60,21 +58,6 @@ private theorem comm_of_inf_center {B : Type} [Group B] {z : B}
   fun _ hx _ hy => (hcomm _ _).resolve_right fun h =>
     not_mem_of_inf_center hz hz1 hS (mem_of_mul_eq_mul_mul hx hy h)
 
-private theorem card_le_two {G : Type*} [Group G] [Finite G] (S : Subgroup G)
-    (h : ∀ a ∈ S, ∀ b ∈ S, a ≠ 1 → b ≠ 1 → a = b) : Nat.card S ≤ 2 := by
-  classical
-  have := Nat.card_le_card_of_injective (fun a : S => decide ((a : G) ≠ 1)) fun a b hab => ?_
-  · simpa using this
-  · by_cases ha : (a : G) = 1
-    · have hb : (b : G) = 1 := by
-        by_contra hb
-        simp [ha, hb] at hab
-      exact Subtype.ext (ha.trans hb.symm)
-    · have hb : (b : G) ≠ 1 := by
-        intro hb
-        simp [ha, hb] at hab
-      exact Subtype.ext (h a a.2 b b.2 ha hb)
-
 private theorem two_mul_card_le {B : Type} [Group B] [Finite B] {z : B}
     (hz : z ∈ Subgroup.center B) (hz2 : z * z = 1) {S : Subgroup B} (hzS : z ∉ S)
     (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hsq : ∀ x ∈ S, x * x = 1) {m : ℕ}
@@ -90,7 +73,7 @@ private theorem two_mul_card_le {B : Type} [Group B] [Finite B] {z : B}
   have hmem : ∀ x ∈ S ⊔ Subgroup.zpowers z, ∃ s ∈ S, ∃ n, (n = 1 ∨ n = z) ∧ s * n = x := by
     intro x hx
     obtain ⟨s, hs, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-    exact ⟨s, hs, n, (mem_zpowers_iff_of_mul_self_eq_one hz2).mp hn, rfl⟩
+    exact ⟨s, hs, n, (wsup_mem_zpowers_iff hz2).mp hn, rfl⟩
   have hTc : ∀ x ∈ S ⊔ Subgroup.zpowers z, ∀ y ∈ S ⊔ Subgroup.zpowers z, x * y = y * x := by
     intro x hx y hy
     obtain ⟨s, hs, n, hn, rfl⟩ := hmem x hx
@@ -135,7 +118,7 @@ private instance (x : Pre) : Decidable (inK x) := inferInstanceAs (Decidable (x 
 private abbrev zb : Sec4.Q8D8 := QuotientGroup.mk zq
 
 private theorem mem_q8D8Kernel_iff (x : Pre) : x ∈ Sec4.q8D8Kernel ↔ inK x :=
-  mem_zpowers_iff_of_mul_self_eq_one (by decide)
+  wsup_mem_zpowers_iff (by decide)
 
 private theorem mk_eq_mk_iff {a b : Pre} :
     (QuotientGroup.mk a : Sec4.Q8D8) = QuotientGroup.mk b ↔ inK (a⁻¹ * b) := by
@@ -209,7 +192,7 @@ private theorem extFacts_q8D8 : ExtFacts Sec4.Q8D8 := by
       · exact (mul_left_cancel (h.trans (hS2 a ha).symm)).symm
       · exact absurd (h ▸ S.mul_mem ha hb) hzS
       · exact absurd (mem_of_mul_eq_mul_mul ha hb h) hzS
-    have := card_le_two S key
+    have := s12_card_le_two_of_forall_eq S key
     omega
 
 open CFSG.Quasithin.HSType (IsZ4Q8Q8 card_center_of_isZ4Q8Q8 card_le_eight_of_isZ4Q8Q8
@@ -252,7 +235,7 @@ private theorem le_center_of_card_le_four [Finite Y] (hYp : Group.IsPerfect Y)
   have : Group.IsSolvable (Y ⧸ φ.ker) :=
     Group.isSolvable_of_isSolvable_injective (QuotientGroup.kerLift_injective φ)
   have := hYp
-  have hker : φ.ker = ⊤ := Sec4.Census.eq_top_of_isSolvable_quotient inferInstance
+  have hker : φ.ker = ⊤ := eq_top_of_solvable_quotient inferInstance
   intro n hn
   rw [Subgroup.mem_center_iff]
   intro g
@@ -343,7 +326,7 @@ private theorem false_of_pCore_le_center (hYp : Group.IsPerfect Y)
       map_mul' := fun y z => Subtype.ext (hδ y z) }
   have : Group.IsSolvable (Y ⧸ δ.ker) :=
     Group.isSolvable_of_isSolvable_injective (QuotientGroup.kerLift_injective δ)
-  have hker : δ.ker = ⊤ := Sec4.Census.eq_top_of_isSolvable_quotient inferInstance
+  have hker : δ.ker = ⊤ := eq_top_of_solvable_quotient inferInstance
   have hτy : ∀ y, τ y = y₀ * y * y₀⁻¹ := by
     intro y
     have h1 : δ y = 1 := by
@@ -397,18 +380,6 @@ private structure Dat (P Y : Type) [Group P] [Finite P] [Group Y] [Finite Y] whe
 
 attribute [local instance] Dat.normal
 
-private theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-private theorem oddCore_characteristic (G : Type*) [Group G] :
-    (CFSG.oddCore G).Characteristic := by
-  refine Subgroup.characteristic_iff_le_comap.2 fun φ => sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ⟨hN.1.map _ φ.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective φ.injective]
-  exact hN.2
-
 namespace Dat
 
 variable {P Y : Type} [Group P] [Finite P] [Group Y] [Finite Y]
@@ -418,7 +389,7 @@ private theorem simple (D : Dat P Y) : IsSimpleGroup (P ⧸ D.K) := by
   exact D.eK.isSimpleGroup
 
 private theorem card_quotient (D : Dat P Y) : Nat.card (P ⧸ D.K) = 60 := by
-  rw [Nat.card_congr D.eK.toEquiv, card_alternatingGroup_five]
+  rw [Nat.card_congr D.eK.toEquiv, card_alternatingGroup_fin_five]
 
 private theorem eq_one_of_mem_oddCore (D : Dat P Y) {y : Y} (hy : y ∈ CFSG.pCore 2 Y)
     (hyO : D.j y ∈ CFSG.oddCore P) : y = 1 := by
@@ -430,7 +401,7 @@ private theorem eq_one_of_mem_oddCore (D : Dat P Y) {y : Y} (hy : y ∈ CFSG.pCo
   have h3 : orderOf (D.j y) ∣ Nat.card (CFSG.oddCore P) := by
     rw [← Subgroup.orderOf_mk (D.j y) hyO]
     exact orderOf_dvd_natCard _
-  have hodd : Odd (Nat.card (CFSG.oddCore P)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hodd : Odd (Nat.card (CFSG.oddCore P)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   rw [h2, h1] at h3
   have hk0 : k = 0 := by
     by_contra hk0
@@ -553,15 +524,8 @@ private theorem false_of_case_four_a (D : Dat P Y)
   have hdiv : Nat.card (P ⧸ D.K) ∣ Nat.card (P ⧸ Sec4.oTwoP 3 P) :=
     Subgroup.index_dvd_of_le hNK
   rw [D.card_quotient, Nat.card_congr e.toEquiv,
-    ← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, Sec4.Census.card_SL3_three] at hdiv
+    ← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, card_specialLinearGroup_fin_three_zmod_three] at hdiv
   norm_num at hdiv
-
-private theorem isPGroup_two_q8D8 : IsPGroup 2 Sec4.Q8D8 := by
-  have h64 : Nat.card (QuaternionGroup 2 × DihedralGroup 4) = 2 ^ 6 := by
-    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := QuaternionGroup 2), QuaternionGroup.card,
-      DihedralGroup.nat_card]
-    norm_num
-  exact (IsPGroup.of_card h64).to_quotient _
 
 private theorem false_of_case_four_b (D : Dat P Y)
     (h : Sec4.IsExtOf (P ⧸ Sec4.oTwoP 3 P) (alternatingGroup (Fin 5)) Sec4.Q8D8) : False := by
@@ -589,7 +553,7 @@ private theorem false_of_case_four_b (D : Dat P Y)
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) B
   have hBtB : B.comap f ≃* B :=
     ((B.comap f).equivMapOfInjective f hfinj).trans (MulEquiv.subgroupCongr hmapBt)
-  have hB2 : IsPGroup 2 B := isPGroup_two_q8D8.of_equiv eB.symm
+  have hB2 : IsPGroup 2 B := isPGroup_two_Q8D8.of_equiv eB.symm
   have hBt2 : IsPGroup 2 (B.comap f) := hB2.of_equiv hBtB.symm
   have hBtle : B.comap f ≤ CFSG.pCore 2 P :=
     CFSG.LieType.BorelTits.le_pCore 2 inferInstance hBt2
@@ -630,10 +594,6 @@ private theorem comap_eq_K (D : Dat P Y) {B' : Subgroup (P ⧸ CFSG.oddCore P)} 
     rw [h1, h2]
   exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq h3.symm)
 
-private theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 private theorem false_of_case_A6 (D : Dat P Y) {B' : Subgroup (P ⧸ CFSG.oddCore P)} [B'.Normal]
     (eA : (P ⧸ CFSG.oddCore P) ⧸ B' ≃* alternatingGroup (Fin 6)) : False := by
   have := D.hperf
@@ -654,7 +614,7 @@ private theorem false_of_case_A6 (D : Dat P Y) {B' : Subgroup (P ⧸ CFSG.oddCor
       rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
     have hKB : Bt = D.K := le_antisymm hle hKle
     have hc : Nat.card (P ⧸ Bt) = 360 := by
-      rw [Nat.card_congr eT.toEquiv, card_alternatingGroup_six]
+      rw [Nat.card_congr eT.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have hc' : Nat.card (P ⧸ Bt) = 60 := by
       rw [hKB, D.card_quotient]
     omega
@@ -668,20 +628,6 @@ private theorem false_of_case_A6 (D : Dat P Y) {B' : Subgroup (P ⧸ CFSG.oddCor
     omega
 
 end Dat
-
-private theorem exists_pow_orderOf_eq_two {A : Type*} [Group A] (hA : IsPGroup 2 A) {a : A}
-    (ha : a ≠ 1) : ∃ n : ℕ, orderOf (a ^ n) = 2 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hA a
-  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · exact absurd (orderOf_eq_one_iff.mp (by simpa using hk)) ha
-    · exact ⟨k - 1, by omega⟩
-  refine ⟨2 ^ m, ?_⟩
-  have hdvd : 2 ^ m ∣ orderOf a := by
-    rw [hk]
-    exact pow_dvd_pow 2 (Nat.le_succ m)
-  rw [orderOf_pow_of_dvd (by positivity) hdvd, hk, pow_succ,
-    Nat.mul_div_cancel_left _ (by positivity)]
 
 namespace Dat
 
@@ -701,7 +647,7 @@ private theorem card_le_four_of_ext (D : Dat P Y) {B : Type} [Group B] (hB : Ext
     hKB ▸ ⟨D.j y, D.hRK y hy, rfl⟩
   have hσO : ∀ x, D.σ x ∈ O ↔ x ∈ O := by
     intro x
-    have hc := (oddCore_characteristic P).fixed D.σ
+    have hc := (OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic P).fixed D.σ
     have : x ∈ O.comap D.σ.toMonoidHom ↔ x ∈ O := by rw [hc]
     exact this
   have hfσ : ∀ a b, f a = f b → f (D.σ a) = f (D.σ b) := by
@@ -884,10 +830,6 @@ private theorem false_of_data (h44 : Sec4.Item4_4)
 
 section Helpers
 
-private theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 private theorem le_of_normal_of_not_three_dvd {Y : Type} [Group Y] {R N : Subgroup Y}
     [R.Normal] [N.Normal] (e : Y ⧸ R ≃* alternatingGroup (Fin 5)) (hN : ¬ 3 ∣ Nat.card N) :
     N ≤ R := by
@@ -900,18 +842,12 @@ private theorem le_of_normal_of_not_three_dvd {Y : Type} [Group Y] {R N : Subgro
   · exfalso
     apply hN
     have h1 : Nat.card (N.map (QuotientGroup.mk' R)) ∣ Nat.card N := Subgroup.card_map_dvd _ _
-    have h2 : Nat.card (Y ⧸ R) = 60 := by rw [Nat.card_congr e.toEquiv, card_alt5]
+    have h2 : Nat.card (Y ⧸ R) = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     have h3 : Nat.card (N.map (QuotientGroup.mk' R)) = 60 := by
       rw [h, Subgroup.card_top, h2]
     exact (show 3 ∣ 60 by norm_num).trans (h3 ▸ h1)
 
 variable {G : Type} [Group G]
-
-private theorem normal_subgroupOf_of_le_normalizer {T G₀ : Subgroup G}
-    (h : G₀ ≤ Subgroup.normalizer (T : Set G)) : (T.subgroupOf G₀).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (h g.2) x).mp hx⟩
 
 private theorem exists_injective_subgroupOf (T G₀ : Subgroup G) :
     ∃ f : ↥(T.subgroupOf G₀) →* ↥T, Function.Injective f :=
@@ -1004,7 +940,7 @@ theorem pCoreOf_ne_bot_of_item44 (h44 : Sec4.Item4_4)
   obtain ⟨G₀, hG₀H, hYG₀, hperf, hTG₀, hcG₀⟩ := exists_perfect_core (T := T) hYp hcY hcT
   have hG₀T : G₀ ≤ Subgroup.normalizer (T : Set G) :=
     hG₀H.trans (sup_le Subgroup.le_normalizer hYT)
-  have : (T.subgroupOf G₀).Normal := normal_subgroupOf_of_le_normalizer hG₀T
+  have : (T.subgroupOf G₀).Normal := normal_subgroupOf_of_le_normalizer' hG₀T
   obtain ⟨eK⟩ := exists_isoA5 hT3 hYT hYG₀ hG₀H hRT hY5
   obtain ⟨f, hf⟩ := exists_injective_subgroupOf T G₀
   have := hperf

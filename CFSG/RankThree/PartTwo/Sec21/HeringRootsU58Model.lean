@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesU58
 public import CFSG.RankThree.PartTwo.Sec21.Item233RootsL44
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -234,7 +236,7 @@ theorem exists_permAut_of_mem_starOf {φ : MulAut A0} (hφ : φ ∈ starOf A0 (�
   obtain ⟨y, hy⟩ : (a : SUI) ∈ δ.range := a.2
   have hv : (a : SUI) = δ (Multiplicative.ofAdd (Multiplicative.toAdd y)) := by
     rw [ofAdd_toAdd, hy]
-  rw [normalizerMonoidHom_coe_apply_G, permAut_apply, hv, hσ]
+  rw [normalizerMonoidHom_val, permAut_apply, hv, hσ]
 
 theorem permAut_mem_starOf (σ : Equiv.Perm (Fin 5)) :
     permAut σ ∈ starOf A0 (⊤ : Subgroup SUI) := by
@@ -243,7 +245,7 @@ theorem permAut_mem_starOf (σ : Equiv.Perm (Fin 5)) :
   apply MulEquiv.ext
   intro a
   apply Subtype.ext
-  rw [normalizerMonoidHom_coe_apply_G, permAut_apply]
+  rw [normalizerMonoidHom_val, permAut_apply]
   exact permSU_conj σ a
 
 theorem A0_comm (x y : A0) : x * y = y * x := by
@@ -309,15 +311,6 @@ theorem isReflectionOn_permAut_imp (σ : Equiv.Perm (Fin 5)) (h : IsReflectionOn
 theorem swap_side_ne : ∀ i j a : Fin 5, i ≠ j → a ≠ Equiv.swap i a j := by
   decide
 
-theorem exists_perm_map_pair {i j a b : Fin 5} (hij : i ≠ j) (hab : a ≠ b) :
-    ∃ τ : Equiv.Perm (Fin 5), τ i = a ∧ τ j = b := by
-  have hside : a ≠ Equiv.swap i a j := swap_side_ne i j a hij
-  refine ⟨Equiv.swap (Equiv.swap i a j) b * Equiv.swap i a, ?_, ?_⟩
-  · simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hside hab
-  · simp only [Equiv.Perm.mul_apply]
-    rw [Equiv.swap_apply_left]
-
 theorem permAut_swap_ne_one {i j : Fin 5} (hij : i ≠ j) : permAut (Equiv.swap i j) ≠ 1 := by
   intro h
   obtain ⟨v, hv⟩ := ext_ne i j hij
@@ -344,7 +337,7 @@ theorem permAut_swap_mem_D (D : Set (MulAut A0)) (hrefl : ∀ φ ∈ D, IsReflec
   have hφS : φ0 ∈ starOf A0 (⊤ : Subgroup SUI) := hcl ▸ Subgroup.subset_closure hφ0
   obtain ⟨σ, rfl⟩ := exists_permAut_of_mem_starOf hφS
   obtain ⟨a, b, hab, rfl⟩ := isReflectionOn_permAut_imp σ (hrefl _ hφ0)
-  obtain ⟨τ, hτi, hτj⟩ := exists_perm_map_pair hij hab
+  obtain ⟨τ, hτi, hτj⟩ := OddStandard.SmallF3.Omega.exists_perm_pair hij hab
   have hτswap : Equiv.swap a b = τ * Equiv.swap i j * τ⁻¹ := by
     rw [← hτi, ← hτj]
     exact Equiv.swap_apply_apply τ i j
@@ -388,7 +381,7 @@ theorem diag_eq_one_of_perfect {P : Subgroup SUI} (hP : Group.IsPerfect P) (k : 
           rw [hrow _ g.2 l hl, zero_mul]
         · simp }
   intro g hg
-  exact perfect_hom_trivial hP f ⟨g, hg⟩
+  exact StandardType.GGHalf.perfect_hom_eq_one hP f ⟨g, hg⟩
 
 theorem isIdOutside_of_perfect {i j : Fin 5} (hij : i ≠ j) {P : Subgroup SUI}
     (hP : Group.IsPerfect P)

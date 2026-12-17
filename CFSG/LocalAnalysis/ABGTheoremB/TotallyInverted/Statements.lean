@@ -52,3 +52,15 @@ structure OmnibusAt (Δ : Data σ r) (H U : Subgroup G) : Prop where
   IsPGroup r (R Δ 0 ⊔ R Δ 2 : Subgroup G)
 
 end CFSG.ABGTheoremB.TotallyInverted
+
+end
+
+namespace CFSG.ABGTheoremB.TotallyInverted.Conjugacy
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {σ : Setting G}
+
+omit [Finite G] in
+public theorem comp_mono {U V : Subgroup G} (h : U ≤ V) (i : Fin 3) : comp σ U i ⊆ comp σ V i :=
+  fun _ hu => ⟨h hu.1, hu.2⟩
+
+end CFSG.ABGTheoremB.TotallyInverted.Conjugacy

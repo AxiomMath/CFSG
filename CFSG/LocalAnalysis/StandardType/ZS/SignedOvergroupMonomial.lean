@@ -26,13 +26,6 @@ private theorem pairUnit_comp_symm {i₀ i₁ : Fin n} (τ : Equiv.Perm (Fin n))
   funext k
   simp only [Function.comp_apply, pairUnit, Equiv.symm_apply_eq]
 
-private theorem permMap_conj_pairUnit (b : Module.Basis (Fin n) (ZMod p) U)
-    {i₀ i₁ i j : Fin n} (τ : Equiv.Perm (Fin n)) (hτ₀ : τ i₀ = i) (hτ₁ : τ i₁ = j)
-    (c : (ZMod p)ˣ) :
-    permMap p b τ * diagMap p b (pairUnit p i₀ i₁ c) * (permMap p b τ)⁻¹ =
-      diagMap p b (pairUnit p i j c) := by
-  rw [permMap_mul_diagMap_mul_inv, pairUnit_comp_symm, hτ₀, hτ₁]
-
 private theorem diagMap_f_eq_diagMap_b (b f : Module.Basis (Fin n) (ZMod p) U)
     (π : Equiv.Perm (Fin n)) (c : Fin n → (ZMod p)ˣ) (hf : ∀ i, f i = (c i : ZMod p) • b (π i))
     (d : Fin n → (ZMod p)ˣ) : diagMap p f d = diagMap p b (d ∘ π.symm) := by
@@ -42,7 +35,7 @@ private theorem diagMap_f_eq_diagMap_b (b f : Module.Basis (Fin n) (ZMod p) U)
   refine b.ext' fun i => ?_
   have hstep : diagMap p f d (b i) =
       ((c (π.symm i) : ZMod p))⁻¹ • diagMap p f d (f (π.symm i)) := by rw [hbk i, map_smul]
-  rw [hstep, diagMap_apply_basis, hf (π.symm i), Equiv.apply_symm_apply, diagMap_apply_basis]
+  rw [hstep, wMon_diagMap_apply, hf (π.symm i), Equiv.apply_symm_apply, wMon_diagMap_apply]
   have hsc : (((c (π.symm i) : ZMod p))⁻¹ * (d (π.symm i) : ZMod p)) * (c (π.symm i) : ZMod p)
       = (d (π.symm i) : ZMod p) := by
     rw [mul_assoc, mul_comm ((d (π.symm i) : ZMod p)) ((c (π.symm i) : ZMod p)), ← mul_assoc,
@@ -94,7 +87,7 @@ private theorem monomial_witness_of_gmmn (f : Module.Basis (Fin n) (ZMod p) U)
   intro a ha
   obtain ⟨d, σ, -, -, haeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_gmmn f hi (hA ▸ ha)
   exact ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => by
-    rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
+    rw [haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]⟩
 
 private theorem monomial_witness_of_g2mmn (f : Module.Basis (Fin n) (ZMod p) U)
     {A : Subgroup (U ≃ₗ[ZMod p] U)} {i₀ i₁ : Fin n} (hi : i₀ ≠ i₁) (ζ : (ZMod p)ˣ)
@@ -104,7 +97,7 @@ private theorem monomial_witness_of_g2mmn (f : Module.Basis (Fin n) (ZMod p) U)
   intro a ha
   obtain ⟨d, σ, -, -, haeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_g2mmn f hi (hA ▸ ha)
   exact ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => by
-    rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
+    rw [haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]⟩
 
 private theorem false_of_prod_eq_one_of_ite_neg_one {d : Fin n → (ZMod p)ˣ}
     {π : Equiv.Perm (Fin n)} {j₀ : Fin n} (hp : p ≠ 2) (hprod : ∏ k, d k = 1)
@@ -140,13 +133,13 @@ theorem false_of_gmmn_of_signed_le (hp : p ≠ 2) (hn : 3 ≤ n)
   have hsval : ∀ k, diagMap p b (fun j => if j = j₀ then (-1 : (ZMod p)ˣ) else 1) (f k) =
       (((fun j => if j = j₀ then (-1 : (ZMod p)ˣ) else 1) (π k)) : ZMod p) • f k := by
     intro k
-    rw [hf k, map_smul, diagMap_apply_basis]
+    rw [hf k, map_smul, wMon_diagMap_apply]
     simp only [smul_smul]
     rw [mul_comm]
   have hnorm : ∀ k, (d (σ k) : ZMod p) • f (σ k) =
       (((fun j => if j = j₀ then (-1 : (ZMod p)ˣ) else 1) (π k)) : ZMod p) • f k := by
     intro k
-    rw [← hsval k, heq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [← hsval k, heq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   have hdσ : ∀ k, σ k = k ∧
       d (σ k) = (fun j => if j = j₀ then (-1 : (ZMod p)ˣ) else 1) (π k) := by
     intro k
@@ -197,7 +190,7 @@ private theorem exists_twist_mem_of_gen (b f : Module.Basis (Fin n) (ZMod p) U)
   obtain ⟨τ, -, hτ₀, hτ₁⟩ := TauCeti.exists_pair_perm_fixed (s := ∅) hi hπne
     (Set.notMem_empty _) (Set.notMem_empty _) (Set.notMem_empty _) (Set.notMem_empty _)
   have hconj : diagMap p f (pairUnit p (π.symm a₁) (π.symm a₂) ζ) ∈ A := by
-    rw [← permMap_conj_pairUnit f τ hτ₀ hτ₁ ζ]
+    rw [← zsPermMapConjPairUnit f τ hτ₀ hτ₁ ζ]
     exact A.mul_mem (A.mul_mem (hperm_f τ) hgen) (A.inv_mem (hperm_f τ))
   have heq : diagMap p f (pairUnit p (π.symm a₁) (π.symm a₂) ζ) =
       diagMap p b (pairUnit p a₁ a₂ ζ) := by
@@ -242,14 +235,6 @@ theorem exists_twist_mem_of_g2mmn (hp : p ≠ 2) (hn : 3 ≤ n)
   · exact monomial_on_b_of_monomial_on_f b f hf hmon_f
   · exact exists_twist_mem_of_gen b f hperm hf hperm_f hi hm hord hgen
 
-theorem twist_apply_basis_of_ne (b : Module.Basis (Fin n) (ZMod p) U) {a₁ a₂ k : Fin n}
-    (h₁ : k ≠ a₁) (h₂ : k ≠ a₂) (ζ : (ZMod p)ˣ) :
-    (diagMap p b (pairUnit p a₁ a₂ ζ) * permMap p b (Equiv.swap a₁ a₂)) (b k) = b k := by
-  rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne h₁ h₂,
-    diagMap_apply_basis]
-  have h : pairUnit p a₁ a₂ ζ k = 1 := by simp only [pairUnit, h₁, h₂, ite_false]
-  rw [h, Units.val_one, one_smul]
-
 theorem twist_not_signed (b : Module.Basis (Fin n) (ZMod p) U) {a₁ a₂ : Fin n} (ha : a₁ ≠ a₂)
     {ζ : (ZMod p)ˣ} (hζ1 : (ζ : ZMod p) ≠ 1) (hζ2 : (ζ : ZMod p) ≠ -1) :
     ¬ ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i = 1 ∨ c i = -1) ∧
@@ -260,7 +245,7 @@ theorem twist_not_signed (b : Module.Basis (Fin n) (ZMod p) U) {a₁ a₂ : Fin 
     simp only [pairUnit, Ne.symm ha, ite_false, ite_true]
   have ht : (diagMap p b (pairUnit p a₁ a₂ ζ) * permMap p b (Equiv.swap a₁ a₂)) (b a₁) =
       ((ζ : ZMod p))⁻¹ • b a₂ := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_left, diagMap_apply_basis, h1,
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left, wMon_diagMap_apply, h1,
       Units.val_inv_eq_inv_val]
   obtain ⟨-, hcoef⟩ :=
     eq_of_smul_basis_eq_smul_basis b (inv_ne_zero (Units.ne_zero ζ)) (ht.symm.trans (h a₁))
@@ -330,7 +315,7 @@ private theorem diagMap_diagTuple_mem {m : ℕ} (b : Module.Basis (Fin n) (ZMod 
     have hτ₀ : Equiv.swap a₁ k a₁ = k := Equiv.swap_apply_left a₁ k
     have hτ₁ : Equiv.swap a₁ k a₂ = a₂ :=
       Equiv.swap_apply_of_ne_of_ne ha.symm (Ne.symm hk)
-    rw [← permMap_conj_pairUnit b (Equiv.swap a₁ k) hτ₀ hτ₁ ζ]
+    rw [← zsPermMapConjPairUnit b (Equiv.swap a₁ k) hτ₀ hτ₁ ζ]
     exact H.mul_mem (H.mul_mem (hperm _) hdiag) (H.inv_mem (hperm _))
   intro e
   refine diagMap_prod_mem b Finset.univ (fun k => (pairUnit p k.1 a₂ ζ) ^ (e k : ℕ)) ?_
@@ -348,7 +333,7 @@ private theorem diagTuple_mul_permMap_injective (b : Module.Basis (Fin n) (ZMod 
     have h3 : (diagTuple ζ e (σ i) : ZMod p) • b (σ i) =
         (diagTuple ζ e' (σ' i) : ZMod p) • b (σ' i) := by
       have h4 := congrArg (fun f : U ≃ₗ[ZMod p] U => f (b i)) hq
-      simpa only [mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis] using h4
+      simpa only [mul_apply_eq_comp, wMon_diagMap_apply, HdRo7C.hdRo7CGenAux_permMap_apply] using h4
     obtain ⟨hσ, hco⟩ := eq_of_smul_basis_eq_smul_basis b
       (Units.ne_zero (diagTuple ζ e (σ i))) h3
     rw [← hσ] at hco

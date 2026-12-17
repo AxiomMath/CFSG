@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc16FDec
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -33,79 +36,6 @@ section Commutators
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_commutator_left (P X : Subgroup G) :
-    P ≤ Subgroup.normalizer ((⁅P, X⁆ : Subgroup G) : Set G) := by
-  have key : ∀ h ∈ P, ∀ y ∈ ⁅P, X⁆, h * y * h⁻¹ ∈ ⁅P, X⁆ := by
-    intro h hh y hy
-    have hle : ⁅P, X⁆ ≤ (⁅P, X⁆ : Subgroup G).comap (MulAut.conj h).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha x hx
-      show h * ⁅a, x⁆ * h⁻¹ ∈ ⁅P, X⁆
-      rw [show h * ⁅a, x⁆ * h⁻¹ = ⁅h * a, x⁆ * ⁅h, x⁆⁻¹ by
-        simp only [commutatorElement_def]; group]
-      exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (P.mul_mem hh ha) hx)
-        (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hh hx))
-    exact hle hy
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key h hh y, fun hy => ?_⟩
-  have := key h⁻¹ (P.inv_mem hh) _ hy
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_commutator_right' (P X : Subgroup G) :
-    X ≤ Subgroup.normalizer ((⁅P, X⁆ : Subgroup G) : Set G) := by
-  have key : ∀ x ∈ X, ∀ y ∈ ⁅P, X⁆, x * y * x⁻¹ ∈ ⁅P, X⁆ := by
-    intro x hx y hy
-    have hle : ⁅P, X⁆ ≤ (⁅P, X⁆ : Subgroup G).comap (MulAut.conj x).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show x * ⁅a, b⁆ * x⁻¹ ∈ ⁅P, X⁆
-      rw [show x * ⁅a, b⁆ * x⁻¹ = ⁅a, x⁆⁻¹ * ⁅a, x * b⁆ by
-        simp only [commutatorElement_def]; group]
-      exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator ha hx))
-        (Subgroup.commutator_mem_commutator ha (X.mul_mem hx hb))
-    exact hle hy
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key x hx y, fun hy => ?_⟩
-  have := key x⁻¹ (X.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
-theorem coprime_commutator_commutator_eq' {P X : Subgroup G}
-    (hXP : X ≤ Subgroup.normalizer (P : Set G)) (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    ⁅⁅P, X⁆, X⁆ = ⁅P, X⁆ := by
-  classical
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have h2 : CFSG.commutatorAction₂ (A := ↥X) (G := ↥P) =
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) :=
-    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := ↥P) (A := ↥X) hcop
-  have hmap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hmap2 : (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype ≤ ⁅⁅P, X⁆, X⁆ := by
-    let C : Subgroup ↥P := CFSG.commutatorAction (A := ↥X) (G := ↥P)
-    let S : Set ↥P := {x : ↥P | ∃ a : ↥X, ∃ h : ↥P, h ∈ C ∧ x = h⁻¹ * (a • h)}
-    calc (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype =
-          (Subgroup.closure S).map P.subtype := rfl
-      _ = Subgroup.closure (P.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := P.subtype) S)
-      _ ≤ ⁅⁅P, X⁆, X⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅P, X⁆, X⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, h, hhC, rfl⟩
-        have hhcomm : (h : G) ∈ ⁅P, X⁆ := by
-          rw [← hmap]
-          exact Subgroup.mem_map_of_mem P.subtype hhC
-        have hcomm : ⁅(h : G)⁻¹, (a : G)⁆ ∈ ⁅⁅P, X⁆, X⁆ :=
-          Subgroup.commutator_mem_commutator ((⁅P, X⁆ : Subgroup G).inv_mem hhcomm) a.2
-        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
-          hXP, mul_assoc] using hcomm
-  refine le_antisymm ?_ fun x hx => ?_
-  · exact (Subgroup.le_normalizer_iff_commutator_le_left).mp (le_normalizer_commutator_right' P X)
-  · rw [← hmap, ← h2] at hx
-    exact hmap2 hx
-
 end Commutators
 
 private theorem rel_entries {M : Matrix (Fin 2) (Fin 2) (ZMod 5)} (hR : M * M + M + 1 = 0) :
@@ -125,9 +55,6 @@ private theorem rel_entries {M : Matrix (Fin 2) (Fin 2) (ZMod 5)} (hR : M * M + 
     exact (mul_eq_zero.1 h).resolve_left hq
   refine ⟨hq, hA, ?_⟩
   linear_combination M 0 0 * hA - e00
-
-private theorem comm_e01 {R : Type*} [CommRing R] (x u m : R) (hu : u * m = 1) : x = x * u * m := by
-  linear_combination (-x) * hu
 
 private theorem comm_e10 {R : Type*} [CommRing R] (x01 x10 u m01 m10 : R) (E1 : x01 * m10 = m01 * x10)
     (hu : u * m01 = 1) : x10 = x01 * u * m10 := by
@@ -160,7 +87,7 @@ private theorem commutant_form {M X : Matrix (Fin 2) (Fin 2) (ZMod 5)} (hq : M 0
       (X 0 1 * u) • M) 0 1
     simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
       smul_eq_mul, mul_zero, zero_add]
-    exact comm_e01 _ _ _ hu
+    exact suzukiBruhat_entry_23 _ _ _ hu
   · show X 1 0 = ((X 0 0 - X 0 1 * u * M 0 0) • (1 : Matrix (Fin 2) (Fin 2) (ZMod 5)) +
       (X 0 1 * u) • M) 1 0
     simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide),
@@ -303,7 +230,7 @@ private theorem sq_eq_one_mat : ∀ M : Matrix (Fin 2) (Fin 2) (ZMod 5),
     M.det = 1 → M * M = 1 → M = 1 ∨ M = -1 := by
   decide +kernel
 
-private theorem sq_eq_one_SL {x : GL25} (hx : x ∈ SL25) (h2 : x * x = 1) : x = 1 ∨ x = -1 := by
+public theorem sq_eq_one_SL {x : GL25} (hx : x ∈ SL25) (h2 : x * x = 1) : x = 1 ∨ x = -1 := by
   have h1 := congrArg Units.val (mem_SL25.1 hx)
   rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at h1
   have hM : (x : Matrix (Fin 2) (Fin 2) (ZMod 5)) * (x : Matrix (Fin 2) (Fin 2) (ZMod 5)) = 1 := by
@@ -723,7 +650,7 @@ theorem gl25_two_subgroup_normalized {T : Subgroup GL25} (hT : IsPGroup 2 T) {g 
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers g)) (Nat.card T) := by
     rw [hcardX, hn]; exact Nat.Coprime.pow_right _ (by norm_num)
   have hcomm : ⁅Q, Subgroup.zpowers g⁆ = Q := by
-    have := coprime_commutator_commutator_eq' hXT hcop
+    have := GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime hXT hcop
     rw [← hQ] at this
     exact this
   have hQne : Q ≠ ⊥ := by
@@ -759,7 +686,7 @@ theorem gl25_two_subgroup_normalized {T : Subgroup GL25} (hT : IsPGroup 2 T) {g 
   refine ⟨Q, hQT, ⟨φ⟩, rfl, ?_⟩
   intro t ht
   have htQ : t ∈ Subgroup.normalizer (Q : Set GL25) := by
-    rw [hQ]; exact le_normalizer_commutator_left T _ ht
+    rw [hQ]; exact le_normalizer_commutator_left' T _ ht
   have ht' := conj_normalizer_of hQSL hhSL hiff htQ
   have hg' := conj_normalizer_of hQSL hhSL hiff hgQ
   have hgpow : (h⁻¹ * g * h) ^ 3 = 1 := by

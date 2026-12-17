@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.NumTheory
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.NoKlein
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,17 +62,6 @@ theorem bigInv_conj_field {n : ℕ} (H : GL (Fin n) K) (σ : K ≃+* K) (y : pro
       rcases h11 with h | h <;> omega)
   rw [orderOf_inv, orderOf_pow, hx, hg, Nat.div_one]
 
-
-theorem not_two_dvd_card_sub_one (n : ℕ) : ¬ 2 ∣ Nat.gcd n (Nat.card K - 1) := by
-  intro h
-  have h2 : 2 ∣ Nat.card K - 1 := h.trans (Nat.gcd_dvd_right _ _)
-  have := Fintype.ofFinite K
-  obtain ⟨f, hp, hf⟩ := FiniteField.card K 2
-  have hK : Nat.card K = 2 ^ (f : ℕ) := by rw [← Nat.card_eq_fintype_card] at hf; exact hf
-  have hf1 : 1 ≤ (f : ℕ) := f.pos
-  have h2K : 2 ∣ Nat.card K := by rw [hK]; exact dvd_pow_self 2 (by omega)
-  have hK1 : 1 ≤ Nat.card K := Nat.card_pos
-  omega
 
 theorem kleinBigInv_projectiveSL {n : ℕ} (hn : 3 ≤ n) (hexc : ¬ (Nat.card K = 4 ∧ n ≤ 4)) :
     KleinBigInv (projectiveSL n K) := by

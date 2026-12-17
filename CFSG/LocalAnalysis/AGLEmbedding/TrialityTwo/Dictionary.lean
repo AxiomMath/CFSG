@@ -40,12 +40,6 @@ theorem statedProjectiveSubspaceStabilizer_map_conj
   CFSG.ComponentClassification.CatalogueBStabilizerFamily.pointStabilizer_conj
     (statedProjectiveSubspaceAction (StatedQuadPlus 4 K)) c W
 
-theorem toLinEquiv_mem_orthogonalGroup (g : StatedOmega (StatedQuadPlus 4 K)) :
-    CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 4 ⊕ Fin 4) K g.val ∈
-      TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) := by
-  have hg := (CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap (coe_quadPlus 4 K)).le g.2
-  exact Subgroup.commutator_le_self _ (Subgroup.mem_comap.mp hg)
-
 theorem statedProjectiveSubspaceAction_mem_singularSubspaces
     (c : StatedProj (StatedOmega (StatedQuadPlus 4 K))) {W : Submodule K (Fin 4 ⊕ Fin 4 → K)}
     (hW : W ∈ singularSubspaces (quadPlus 4 K) 4) :
@@ -53,7 +47,7 @@ theorem statedProjectiveSubspaceAction_mem_singularSubspaces
       singularSubspaces (quadPlus 4 K) 4 := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ c
   rw [statedProjectiveSubspaceAction_mk_apply]
-  exact map_mem_singularSubspaces (toLinEquiv_mem_orthogonalGroup g) hW
+  exact ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (toLinEquiv_mem_orthogonalGroup g) hW
 
 theorem mem_statedPointFamily_iff (Y : Subgroup (StatedProj (StatedOmega (StatedQuadPlus 4 K)))) :
     Y ∈ statedPointFamily (coe_quadPlus 4 K) ↔

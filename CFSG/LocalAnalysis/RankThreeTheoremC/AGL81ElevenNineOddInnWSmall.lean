@@ -11,6 +11,9 @@ import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CoverSU3
 import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -94,11 +97,6 @@ theorem isSubnormal_zpowers_of_gens {T : Subgroup Q} {x t : Q} (hx : x ∈ T)
   obtain ⟨i, j, rfl⟩ := hw y hy
   exact mul_mem (pow_mem (le_normalizer (mem_zpowers x)) _) (pow_mem ht _)
 
-omit [Finite Q] in
-theorem card_eq_six_of_mulEquiv {T : Subgroup Q} (e : T ≃* Perm (Fin 3)) : Nat.card T = 6 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem eq_of_isSubnormal_of_mulEquiv_perm_three (hO : CFSG.pCore 2 Q = ⊥)
     (hrk : Open.pRank 3 (wSup Q) ≤ 1) {T₁ T₂ : Subgroup Q} (h₁ : T₁.IsSubnormal)
     (h₂ : T₂.IsSubnormal) (e₁ : T₁ ≃* Perm (Fin 3)) (e₂ : T₂ ≃* Perm (Fin 3))
@@ -135,7 +133,7 @@ theorem eq_of_isSubnormal_of_mulEquiv_perm_three (hO : CFSG.pCore 2 Q = ⊥)
     calc t₂ * u * t₂⁻¹ = t₂ * t₁ := by rw [hu]; group
       _ = (t₁ * t₂)⁻¹ := by rw [mul_inv_rev, hi₁, hi₂]
   have hD : (T₁ ⊔ T₂).IsSubnormal := CFSG.GroupTheory.isSubnormal_sup h₁ h₂
-  have huD : u ∈ T₁ ⊔ T₂ := mul_mem (mem_sup_left ht₁) (mem_sup_right ht₂)
+  have huD : u ∈ T₁ ⊔ T₂ := mul_mem (Subgroup.mem_sup_left ht₁) (Subgroup.mem_sup_right ht₂)
   have hodd : Odd (orderOf u) := by
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
@@ -187,15 +185,15 @@ theorem eq_of_isSubnormal_of_mulEquiv_perm_three (hO : CFSG.pCore 2 Q = ⊥)
     set E := T₁ ⊔ zpowers u with hE
     have hT₁E : T₁ ≤ E := le_sup_left
     by_cases htop : T₁.subgroupOf E = ⊤
-    · have h1 : (⟨u, mem_sup_right (mem_zpowers u)⟩ : E) ∈ T₁.subgroupOf E := htop ▸ mem_top _
+    · have h1 : (⟨u, Subgroup.mem_sup_right (mem_zpowers u)⟩ : E) ∈ T₁.subgroupOf E := htop ▸ mem_top _
       exact h1
     · exfalso
       obtain ⟨K, hK, hTK, hKlt⟩ :=
         Subgroup.IsSubnormal.exists_normal_and_le_and_lt_top_of_ne h₁.subgroupOf htop
       have htt : (⟨t₁, hT₁E ht₁⟩ : E) ∈ K := hTK ht₁
-      have hUK : ∀ (c : Q) (hc : c ∈ zpowers u), (⟨c, mem_sup_right hc⟩ : E) ∈ K := by
+      have hUK : ∀ (c : Q) (hc : c ∈ zpowers u), (⟨c, Subgroup.mem_sup_right hc⟩ : E) ∈ K := by
         intro c hc
-        set ct : E := ⟨c, mem_sup_right hc⟩
+        set ct : E := ⟨c, Subgroup.mem_sup_right hc⟩
         set tt : E := ⟨t₁, hT₁E ht₁⟩
         have hc' : t₁ * c * t₁⁻¹ = c⁻¹ := by
           obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
@@ -222,7 +220,7 @@ theorem eq_of_isSubnormal_of_mulEquiv_perm_three (hO : CFSG.pCore 2 Q = ⊥)
       rw [eq_top_iff]
       intro y _
       have h1 : E ≤ K.map E.subtype := sup_le (fun z hz => ⟨⟨z, hT₁E hz⟩, hTK hz, rfl⟩)
-        (fun c hc => ⟨⟨c, mem_sup_right hc⟩, hUK c hc, rfl⟩)
+        (fun c hc => ⟨⟨c, Subgroup.mem_sup_right hc⟩, hUK c hc, rfl⟩)
       obtain ⟨y', hy', hyy⟩ := h1 y.2
       have : y' = y := Subtype.ext hyy
       rwa [← this]
@@ -245,7 +243,7 @@ theorem oddInnW_of_wSup_eq {T₀ : Subgroup Q} (h : wSup Q = T₀) (e : T₀ ≃
   have hfix : T₀.map α.toMonoidHom = T₀ := by rw [← h]; exact map_wSup_eq α
   let α' : MulAut T₀ := (α.subgroupMap T₀).trans (MulEquiv.subgroupCongr hfix)
   have hα' : ∀ y : T₀, (α' y : Q) = α y := fun y => rfl
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.SBd.perm_three_aut_inner (MulAut.congr e α')
+  obtain ⟨g, hg⟩ := perm_three_aut_inner (MulAut.congr e α')
   refine ⟨e.symm g, h ▸ (e.symm g).2, fun x hx => ?_⟩
   rw [h] at hx
   have h1 := hg (e ⟨x, hx⟩)

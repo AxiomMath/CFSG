@@ -18,12 +18,6 @@ namespace Res7MemFix
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem theta_le_of_mem {a : G} {X : Subgroup G} (hX : X ∈ thetaComponentsAt 3 a) :
-    inSubgroup (aschbacherSolvableCore 3) X ≤
-      pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
-  rw [Sec6.theta_eq_inf_of_mem_thetaComponentsIn (M := Subgroup.centralizer ({a} : Set G)) hX]
-  exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
-
 theorem inf_centralizer_le_pPrimeCoreOf {a : G} {D : Subgroup G} (haD : a ∈ D) :
     pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊓ Subgroup.centralizer (D : Set G) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer (D : Set G)) := by

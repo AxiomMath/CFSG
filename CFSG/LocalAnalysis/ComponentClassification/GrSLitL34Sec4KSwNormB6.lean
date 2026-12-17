@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOutSquare
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwNormB3
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5TW
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,7 +24,7 @@ theorem zStarIn_eq_oddIn_of_inf_eq_bot {J S : Subgroup G}
     (odd_card_zStarIn_of_inf_eq_bot hSsyl hZ1)
   have : (Open.fusionZStar ↥J).Characteristic := inferInstance
   exact (mem_normalizer_iff.mp
-    (normalizer_le_normalizer_map_of_characteristic J (Open.fusionZStar ↥J) (le_normalizer hk))
+    (normalizer_le_normalizer_map_characteristic J (Open.fusionZStar ↥J) (le_normalizer hk))
     z).mp hz
 
 theorem sq_not_mem_withKernel {W K T : Subgroup G} (hKM : K ≤ normalizer (W : Set G))
@@ -37,14 +38,14 @@ theorem sq_not_mem_withKernel {W K T : Subgroup G} (hKM : K ≤ normalizer (W : 
   intro hin
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hvM := hTM hvT
-  have hKv : conjugate K v ≠ K := fun e => hvK (mem_normalizer_of_conjugate_eq e)
+  have hKv : conjugate K v ≠ K := fun e => hvK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKvK : K ≤ normalizer (conjugate K v : Set G) :=
     (GrS5.commutator_le_of_ne (conjugate_le_of_mem hKM hvM)
       hKM (isPComponent_conjugate_subgroupOf hvM hKc) hKc hKv).2
   have hck : ∀ k ∈ K, v⁻¹ * k * v ∈ coreActionKernel K := fun k hk =>
     conj_mem_coreActionKernel_of_ne hKM hKc hk hvM hKv
   have hKk : ∀ k ∈ K, conjugate K (v * k) = conjugate K v := fun k hk => by
-    rw [← conjugate_conjugate, conjugate_eq_of_mem_normalizer (hKvK hk)]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer (hKvK hk)]
   obtain ⟨k, hk, p, hp, hkp⟩ :=
     exists_mul_of_mem_sup_kernel' hT2 hTK hKC (mul_mem hvT hvT) hvvK hin
   have hkT := (mem_inf.mp hk).1
@@ -78,11 +79,11 @@ theorem mem_conjugate_of_conj_mem_withKernel {W K T : Subgroup G}
     (hyN : t * y * t⁻¹ ∈ normalizer (K : Set G)) (hy : t * y * t⁻¹ ∈ withKernel K) :
     y ∈ conjugate K t := by
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   obtain ⟨k, hk, p, hp, hkp⟩ := exists_mul_of_mem_sup_kernel' hT2 hTK hKC
     (mul_mem (mul_mem htT hyT) (inv_mem htT)) hyN hy
   have hk'K : t⁻¹ * k * t ∈ conjugate K t := by
-    rw [mem_conjugate_iff, show t * (t⁻¹ * k * t) * t⁻¹ = k by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show t * (t⁻¹ * k * t) * t⁻¹ = k by group]
     exact (mem_inf.mp hk).2
   have hy' : y = t⁻¹ * k * t * (t⁻¹ * p * t) := by
     calc y = t⁻¹ * (t * y * t⁻¹) * t := by group
@@ -115,8 +116,8 @@ theorem sq_mem_sup_conjugate
     {w : G} (hwT : w ∈ T) (hwK : w ∈ normalizer (K : Set G))
     (hwKt : w ∈ normalizer (conjugate K t : Set G)) : w * w ∈ K ⊔ conjugate K t := by
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
-  have hKper : ⁅K, K⁆ = K := commutator_eq_of_isPComponent hKM hKc
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
+  have hKper : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKM hKc
   have hKtNK : conjugate K t ≤ normalizer (K : Set G) :=
     (GrS5.commutator_le_of_ne hKM (conjugate_le_of_mem hKM htM) hKc
       (isPComponent_conjugate_subgroupOf htM hKc) (Ne.symm hKt)).2
@@ -130,10 +131,10 @@ theorem sq_mem_sup_conjugate
   obtain ⟨k, hk, p, hp, hkp⟩ := exists_mul_of_mem_sup_kernel' hT2 hTK hKC (mul_mem hwT hwT)
     (mul_mem hwK hwK) (L34Facts.outSquare G K hKper hKL w hwK hw2)
   have h1 : conjugate K (t * w) = conjugate K t := by
-    rw [← conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact conjugate_eq_of_mem_normalizer hwKt
-  have htwK : t * w * t⁻¹ ∈ normalizer (K : Set G) := mem_normalizer_of_conjugate_eq (by
-    rw [← conjugate_conjugate, h1, conjugate_conjugate, mul_inv_cancel, conjugate_one])
+  have htwK : t * w * t⁻¹ ∈ normalizer (K : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (by
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'])
   have htwT : t * w * t⁻¹ ∈ T := mul_mem (mul_mem htT hwT) (inv_mem htT)
   have htw2 : IsPGroup 2 ↥(zpowers (t * w * t⁻¹)) := hT2.to_le (zpowers_le.mpr htwT)
   have hsq := L34Facts.outSquare G K hKper hKL (t * w * t⁻¹) htwK htw2
@@ -144,7 +145,7 @@ theorem sq_mem_sup_conjugate
     exact mul_mem htwK htwK
   obtain ⟨k₁, hk₁, p₁, hp₁, hkp₁⟩ := exists_mul_of_mem_sup_kernel' hT2 hTK hKC htw2T htw2K hsq
   have hk'Kt : t⁻¹ * k₁ * t ∈ conjugate K t := by
-    rw [mem_conjugate_iff, show t * (t⁻¹ * k₁ * t) * t⁻¹ = k₁ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show t * (t⁻¹ * k₁ * t) * t⁻¹ = k₁ by group]
     exact (mem_inf.mp hk₁).2
   have hp₁' : t⁻¹ * p₁ * t ∈ coreActionKernel (conjugate K t) := by
     rw [FooteLit.mem_coreActionKernel_conjugate_iff, show t * (t⁻¹ * p₁ * t) * t⁻¹ = p₁ by group]
@@ -179,6 +180,6 @@ theorem sq_mem_sup_conjugate
     rw [hd, inv_mul_eq_one] at this
     exact this.symm
   rw [e]
-  exact mul_mem (mem_sup_left (mem_inf.mp hk).2) (mem_sup_right hk'Kt)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mp hk).2) (Subgroup.mem_sup_right hk'Kt)
 
 end CFSG.ComponentClassification.GrSLit.KSw

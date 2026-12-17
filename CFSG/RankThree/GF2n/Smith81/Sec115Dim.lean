@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec115
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Zsig
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -13,24 +16,12 @@ section Lin
 
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
 
-omit [FiniteDimensional K E] in
-theorem B_symm (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0) (halt : ∀ e, B e e = 0)
-    (a b : E) : B a b = B b a := by
-  have h := halt (a + b)
-  simp only [map_add, LinearMap.add_apply, halt a, halt b, zero_add, add_zero] at h
-  linear_combination h - B b a * hK2
-
-omit [FiniteDimensional K E] in
-theorem nondeg_of (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0) (halt : ∀ e, B e e = 0)
-    (hnd : ∀ e, (∀ f, B e f = 0) → e = 0) : B.Nondegenerate :=
-  ⟨hnd, fun e he => hnd e fun f => by rw [B_symm B hK2 halt]; exact he f⟩
-
 theorem two_mul_finrank_le_of_iso (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0)
     (halt : ∀ e, B e e = 0) (hnd : ∀ e, (∀ f, B e f = 0) → e = 0) (W : Submodule K E)
     (hW : ∀ u ∈ W, ∀ v ∈ W, B u v = 0) : 2 * finrank K W ≤ finrank K E := by
   have hle : W ≤ B.orthogonal W := fun v hv =>
     (LinearMap.BilinForm.mem_orthogonal_iff).mpr fun u hu => hW u hu v hv
-  have h1 := LinearMap.BilinForm.finrank_orthogonal (nondeg_of B hK2 halt hnd) W
+  have h1 := LinearMap.BilinForm.finrank_orthogonal (LinGamma.nondeg_of B hK2 halt hnd) W
   have h2 := Submodule.finrank_mono hle
   have h3 := Submodule.finrank_le W
   omega
@@ -75,7 +66,7 @@ theorem lin_main (B : LinearMap.BilinForm K E) (Qf : E → K) (hK2 : (2 : K) = 0
   have hWperp : B.orthogonal W = W := by
     have hle : W ≤ B.orthogonal W := fun v hv =>
       (LinearMap.BilinForm.mem_orthogonal_iff).mpr fun u hu => hWiso u hu v hv
-    have h1 := LinearMap.BilinForm.finrank_orthogonal (nondeg_of B hK2 halt hnd) W
+    have h1 := LinearMap.BilinForm.finrank_orthogonal (LinGamma.nondeg_of B hK2 halt hnd) W
     exact (Submodule.eq_of_le_of_finrank_eq hle (by omega)).symm
   have hRW : LinearMap.range N ≤ W := by
     rw [← hWperp]
@@ -102,7 +93,7 @@ theorem lin_main (B : LinearMap.BilinForm K E) (Qf : E → K) (hK2 : (2 : K) = 0
     exact Subtype.ext (hnd _ hall)
   have hndβ : β.Nondegenerate :=
     ⟨hleft, fun s hs => hleft s fun r => halt'.eq_iff.mp (hs r)⟩
-  obtain ⟨k, hk⟩ := Stroth80.even_finrank_of_alt_nondegenerate β halt' hndβ
+  obtain ⟨k, hk⟩ := even_finrank_of_alt_nondegenerate β halt' hndβ
   exact ⟨⟨k, by omega⟩, hd1⟩
 
 end Lin

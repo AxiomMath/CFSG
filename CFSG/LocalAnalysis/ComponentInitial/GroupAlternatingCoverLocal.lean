@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverLift
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,20 +14,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
 variable {L G' : Type*} [Group L] [Group G']
-
-theorem commutatorElement_mul_of_central_left {r d : L} (hd : d ∈ Subgroup.center L) (b : L) :
-    ⁅r * d, b⁆ = ⁅r, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hd b
-  rw [commutatorElement_def, commutatorElement_def]
-  calc r * d * b * (r * d)⁻¹ * b⁻¹ = r * (d * b * d⁻¹) * r⁻¹ * b⁻¹ := by group
-    _ = r * b * r⁻¹ * b⁻¹ := by rw [← h, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_of_central_right (a : L) {r d : L}
-    (hd : d ∈ Subgroup.center L) : ⁅a, r * d⁆ = ⁅a, r⁆ := by
-  have h := Subgroup.mem_center_iff.mp hd a⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (r * d) * a⁻¹ * (r * d)⁻¹ = a * r * (d * a⁻¹ * d⁻¹) * r⁻¹ := by group
-    _ = a * r * a⁻¹ * r⁻¹ := by rw [← h, mul_inv_cancel_right]
 
 theorem card_ker_le_two_of_index_three [Finite L] {x y : L} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
     (hgen : Subgroup.closure {x, y} = ⊤) (ψ : L →* G') (hDZ : ψ.ker ≤ Subgroup.center L)
@@ -53,7 +42,7 @@ theorem card_ker_le_two_of_index_three [Finite L] {x y : L} (hx : x ^ 3 = 1) (hy
   have hA2 : IsPGroup 2 (Group.Abelianization S) :=
     hS2.of_surjective Group.Abelianization.of (QuotientGroup.mk'_surjective _)
   have hVx : ∀ g : L, g ^ 3 = 1 → V g = 1 := fun g hg =>
-    eq_one_of_pow_three_eq_one_of_isPGroup hA2 (by rw [← map_pow, hg, map_one])
+    eq_one_of_pow_three_of_isPGroup hA2 (by rw [← map_pow, hg, map_one])
   have hV : ∀ g : L, V g = 1 := by
     have hle : Subgroup.closure {x, y} ≤ V.ker := by
       rw [Subgroup.closure_le]
@@ -75,7 +64,7 @@ theorem card_ker_le_two_of_index_three [Finite L] {x y : L} (hx : x ^ 3 = 1) (hy
       refine Subtype.ext ?_
       change d ^ 3 = d ^ S.index
       rw [hS3]
-    have h1 := eq_one_of_pow_three_eq_one_of_isPGroup hA2 h3
+    have h1 := eq_one_of_pow_three_of_isPGroup hA2 h3
     rw [← Group.Abelianization.ker_of]
     exact h1
   have hrep : ∀ s ∈ S, ∃ r : L, (r = 1 ∨ r = u ∨ r = v ∨ r = u * v) ∧ r⁻¹ * s ∈ ψ.ker := by
@@ -128,7 +117,7 @@ theorem card_ker_le_two_of_index_three [Finite L] {x y : L} (hx : x ^ 3 = 1) (hy
     obtain ⟨r, hr, hrd⟩ := hrep s hs
     obtain ⟨r', hr', hrd'⟩ := hrep t ht
     rw [← mul_inv_cancel_left r s, ← mul_inv_cancel_left r' t,
-      commutatorElement_mul_of_central_left (hDZ hrd),
+      uc22p22j_comm_mul_central (hDZ hrd),
       commutatorElement_mul_of_central_right _ (hDZ hrd')]
     have m1 : c ∈ Subgroup.zpowers c := Subgroup.mem_zpowers c
     have m2 : c⁻¹ ∈ Subgroup.zpowers c := Subgroup.inv_mem _ m1

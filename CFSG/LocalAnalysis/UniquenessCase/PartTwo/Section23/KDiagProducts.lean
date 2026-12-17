@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KDiagL2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KDiagU3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rj
 public import CFSG.GroupTheory.IsComponentOfMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,31 +15,13 @@ open Subgroup CFSG.GorensteinWalter
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem map_fst_prod (C : Subgroup A) (D : Subgroup B) :
-    (C.prod D).map (MonoidHom.fst A B) = C := by
-  ext a
-  constructor
-  · rintro ⟨⟨a', b⟩, h, rfl⟩
-    exact h.1
-  · intro ha
-    exact ⟨(a, 1), ⟨ha, D.one_mem⟩, rfl⟩
-
-theorem map_snd_prod (C : Subgroup A) (D : Subgroup B) :
-    (C.prod D).map (MonoidHom.snd A B) = D := by
-  ext b
-  constructor
-  · rintro ⟨⟨a, b'⟩, h, rfl⟩
-    exact h.2
-  · intro hb
-    exact ⟨(1, b), ⟨C.one_mem, hb⟩, rfl⟩
-
 theorem prod_lt_prod_right {C : Subgroup A} {D E : Subgroup B} (h : D < E) :
     C.prod D < C.prod E := by
   refine lt_of_le_of_ne (Subgroup.prod_mono le_rfl h.le) ?_
   intro heq
   apply h.ne
   have := congrArg (Subgroup.map (MonoidHom.snd A B)) heq
-  simpa [map_snd_prod] using this
+  simpa [uc22r3e5c_map_snd_prod] using this
 
 theorem prod_lt_prod_left {C E : Subgroup A} {D : Subgroup B} (h : C < E) :
     C.prod D < E.prod D := by
@@ -46,49 +29,7 @@ theorem prod_lt_prod_left {C E : Subgroup A} {D : Subgroup B} (h : C < E) :
   intro heq
   apply h.ne
   have := congrArg (Subgroup.map (MonoidHom.fst A B)) heq
-  simpa [map_fst_prod] using this
-
-theorem normalizer_prod_eq' {C : Subgroup A} {D : Subgroup B} :
-    Subgroup.normalizer ((C.prod D : Subgroup (A × B)) : Set (A × B)) =
-      (Subgroup.normalizer (C : Set A)).prod (Subgroup.normalizer (D : Set B)) := by
-  ext x
-  rw [Subgroup.mem_prod]
-  constructor
-  · intro hx
-    rw [Subgroup.mem_normalizer_iff] at hx
-    constructor
-    · rw [Subgroup.mem_normalizer_iff]
-      intro a
-      constructor
-      · intro ha
-        have hmem : x * (a, 1) * x⁻¹ ∈ C.prod D :=
-          (hx (a, 1)).mp (Subgroup.mem_prod.mpr ⟨ha, by simp⟩)
-        exact (Subgroup.mem_prod.mp hmem).1
-      · intro ha
-        have hmem : x * (a, 1) * x⁻¹ ∈ C.prod D :=
-          Subgroup.mem_prod.mpr ⟨ha, by simp⟩
-        exact (Subgroup.mem_prod.mp ((hx (a, 1)).mpr hmem)).1
-    · rw [Subgroup.mem_normalizer_iff]
-      intro b
-      constructor
-      · intro hb
-        have hmem : x * (1, b) * x⁻¹ ∈ C.prod D :=
-          (hx (1, b)).mp (Subgroup.mem_prod.mpr ⟨by simp, hb⟩)
-        exact (Subgroup.mem_prod.mp hmem).2
-      · intro hb
-        have hmem : x * (1, b) * x⁻¹ ∈ C.prod D :=
-          Subgroup.mem_prod.mpr ⟨by simp, hb⟩
-        exact (Subgroup.mem_prod.mp ((hx (1, b)).mpr hmem)).2
-  · rintro ⟨hx1, hx2⟩
-    rw [Subgroup.mem_normalizer_iff] at hx1 hx2 ⊢
-    intro y
-    constructor
-    · intro hy
-      rw [Subgroup.mem_prod] at hy ⊢
-      exact ⟨(hx1 y.1).mp hy.1, (hx2 y.2).mp hy.2⟩
-    · intro hy
-      rw [Subgroup.mem_prod] at hy ⊢
-      exact ⟨(hx1 y.1).mpr hy.1, (hx2 y.2).mpr hy.2⟩
+  simpa [uc22r3e5c_map_fst_prod] using this
 
 theorem not_normal_of_isCoatom_of_normalizer_sylow {G : Type} [Group G] [Finite G]
     {C : Subgroup G} (hC : IsCoatom C) {S : Sylow 2 G}
@@ -127,10 +68,10 @@ theorem prod_overgroup_classification [Finite A] [Finite B]
     (hCn : ¬ C.Normal) (hDn : ¬ D.Normal) {H : Subgroup (A × B)} (hH : C.prod D ≤ H) :
     H = C.prod D ∨ H = C.prod ⊤ ∨ H = (⊤ : Subgroup A).prod D ∨ H = ⊤ := by
   have hCA : C ≤ H.map (MonoidHom.fst A B) := by
-    rw [← map_fst_prod C D]
+    rw [← uc22r3e5c_map_fst_prod C D]
     exact Subgroup.map_mono hH
   have hDB : D ≤ H.map (MonoidHom.snd A B) := by
-    rw [← map_snd_prod C D]
+    rw [← uc22r3e5c_map_snd_prod C D]
     exact Subgroup.map_mono hH
   have hAK : C ≤ H.comap (MonoidHom.inl A B) := by
     intro c hc
@@ -285,11 +226,6 @@ theorem card_top_prod_lt_top [Finite A] [Finite B] {D : Subgroup B} (hD : IsCoat
   refine Subgroup.card_lt_of_lt ?_
   have h := prod_lt_prod_right (C := (⊤ : Subgroup A)) (E := (⊤ : Subgroup B)) hD.lt_top
   simpa using h
-
-theorem map_mul_apply {G : Type} [Group G] (θ φ : MulAut G) (P : Subgroup G) :
-    P.map (θ * φ).toMonoidHom = (P.map φ.toMonoidHom).map θ.toMonoidHom := by
-  rw [show (θ * φ).toMonoidHom = θ.toMonoidHom.comp φ.toMonoidHom from rfl,
-    ← Subgroup.map_map]
 
 theorem overgroup_card_middle_of_ne [Finite A] [Finite B]
     {C : Subgroup A} {D : Subgroup B} (hC : IsCoatom C) (hD : IsCoatom D)
@@ -447,7 +383,7 @@ theorem map_fix_of_prod_overgroups [Finite A] [Finite B]
   have hB1neB2 : (C.prod ⊤ : Subgroup (A × B)) ≠ (⊤ : Subgroup A).prod D := by
     intro heq
     have h := congrArg (Subgroup.map (MonoidHom.fst A B)) heq
-    simp only [map_fst_prod] at h
+    simp only [uc22r3e5c_map_fst_prod] at h
     exact hC.ne_top h
   have hθPge : C.prod D ≤ P.map θ.toMonoidHom := by
     rw [← hθN]
@@ -488,7 +424,7 @@ theorem map_fix_of_prod_overgroups [Finite A] [Finite B]
           exact ne_of_lt h23
       rcases hQclass with hsq | hsq
       · have hsq' : (C.prod ⊤ : Subgroup (A × B)).map (θ * θ).toMonoidHom = C.prod ⊤ := by
-          rw [map_mul_apply, hsq]
+          rw [map_mul_aut, hsq]
         have hfix := map_eq_of_odd_order_of_sq hθodd hsq'
         have heq : (⊤ : Subgroup A).prod D = C.prod ⊤ := by
           rw [← h, hfix]
@@ -532,7 +468,7 @@ theorem map_fix_of_prod_overgroups [Finite A] [Finite B]
         exact absurd heq hB1neB2
       · have hsq' : ((⊤ : Subgroup A).prod D : Subgroup (A × B)).map (θ * θ).toMonoidHom =
             (⊤ : Subgroup A).prod D := by
-          rw [map_mul_apply, hsq]
+          rw [map_mul_aut, hsq]
         have hfix := map_eq_of_odd_order_of_sq hθodd hsq'
         have heq : C.prod ⊤ = (⊤ : Subgroup A).prod D := by
           rw [← h, hfix]
@@ -607,7 +543,7 @@ theorem kDiag_prod_of_coatom_normalizer [Finite A] [Finite B]
   have hN : Subgroup.normalizer ((S : Subgroup (A × B)) : Set (A × B)) =
       (Subgroup.normalizer (SA : Set A)).prod (Subgroup.normalizer (SB : Set B)) := by
     rw [hSsplit]
-    exact normalizer_prod_eq'
+    exact uc22s2122np_normalizer_prod_eq_of_isJ1
   have hSP' : (S : Subgroup (A × B)) ≤ P :=
     IsParabolicTwo.le_of_le_normalizer hP S.isPGroup hSP
   have hNP : Subgroup.normalizer ((S : Subgroup (A × B)) : Set (A × B)) ≤ P :=
@@ -808,20 +744,20 @@ theorem kDiag_of_isSU3CentralSquare {X : Type} [Group X] [Finite X]
   intro θ hθ S hSθ P hP hSP x hx
   have hθK₁or : K₁.map θ.toMonoidHom = K₁ ∨ K₁.map θ.toMonoidHom = K₂ := by
     have hcomp : CFSG.Open.IsComponentOf (K₁.map θ.toMonoidHom) ⊤ := by
-      have h := CFSG.isComponentOf_map_mulEquiv θ hc₁
+      have h := WeakClosure81.fourFive_isComponentOf_map θ hc₁
       rwa [Subgroup.map_top_of_surjective θ.toMonoidHom θ.surjective] at h
     rcases uc22p22r_component_le_or_le hsup hcomp with hle | hle
     · exact Or.inl (CFSG.ComponentClassification.LocalComponents.eq_of_le _ _ hcomp hc₁ hle)
     · exact Or.inr (CFSG.ComponentClassification.LocalComponents.eq_of_le _ _ hcomp hc₂ hle)
   have hθK₂or : K₂.map θ.toMonoidHom = K₂ ∨ K₂.map θ.toMonoidHom = K₁ := by
     have hcomp : CFSG.Open.IsComponentOf (K₂.map θ.toMonoidHom) ⊤ := by
-      have h := CFSG.isComponentOf_map_mulEquiv θ hc₂
+      have h := WeakClosure81.fourFive_isComponentOf_map θ hc₂
       rwa [Subgroup.map_top_of_surjective θ.toMonoidHom θ.surjective] at h
     rcases uc22p22r_component_le_or_le hsup hcomp with hle | hle
     · exact Or.inr (CFSG.ComponentClassification.LocalComponents.eq_of_le _ _ hcomp hc₁ hle)
     · exact Or.inl (CFSG.ComponentClassification.LocalComponents.eq_of_le _ _ hcomp hc₂ hle)
   have hθ2K₁ : K₁.map (θ * θ).toMonoidHom = K₁ := by
-    rw [map_mul_apply]
+    rw [map_mul_aut]
     rcases hθK₁or with h | h
     · rw [h]
       exact h
@@ -831,7 +767,7 @@ theorem kDiag_of_isSU3CentralSquare {X : Type} [Group X] [Finite X]
         exact ((Subgroup.map_injective θ.injective) (h.trans h2.symm)).symm
       · rw [h2]
   have hθ2K₂ : K₂.map (θ * θ).toMonoidHom = K₂ := by
-    rw [map_mul_apply]
+    rw [map_mul_aut]
     rcases hθK₂or with h | h
     · rw [h]
       exact h

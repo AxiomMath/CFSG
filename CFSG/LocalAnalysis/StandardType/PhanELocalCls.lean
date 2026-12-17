@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.Geometry.Points
 public import CFSG.LocalAnalysis.StandardType.PhanELocalFlag
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 

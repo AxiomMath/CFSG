@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.ExceptionalFieldFourCoverArith
 public import CFSG.LieType.Chevalley.RootCharacterKernelProduct
 public import CFSG.LieType.Ree.LargeReeRootInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeSeriesSplittingCommuting
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -40,9 +42,6 @@ theorem commute_mul_central {G : Type*} [Group G] {a b u v : G} (h : Commute a b
   (h.mul_right (hv a).symm).mul_left (hu (b * v))
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
-
-theorem two_eq_zero_of_charTwo : (2 : K) = 0 :=
-  CharTwo.two_eq_zero
 
 theorem pinnedX_sq
     (α : Fin τ.rank → ℤ) (c : K) : pinnedX τ K α c ^ 2 = 1 := by
@@ -189,7 +188,7 @@ theorem lift_commute_edge
     intro d
     have hcomm := (a2_simple_root_commutatorElement K hij hji d 1).1
     rw [mul_one, ← pinnedX_single τ K j d,
-      CFSG.LieType.Ree.weylElt_conj_pinnedX_of_two_eq_zero two_eq_zero_of_charTwo i
+      CFSG.LieType.Ree.weylElt_conj_pinnedX_of_two_eq_zero RankThree.GF2n.Smith81.seg_two i
         (isRoot_single τ j) d, hrefl] at hcomm
     rw [hαdef, pinnedX_single]
     calc xUnit τ K j 1 * xUnit τ K i d * (xUnit τ K j 1)⁻¹ =
@@ -265,7 +264,7 @@ theorem lift_commute_simple
         ∃ e : K, ((η (m * g * m⁻¹) : adjointGroup τ K) : ModGL τ K) =
           pinnedX τ K (Pi.single i 1 + Pi.single j 1) e := fun g d hg =>
     ⟨d, by rw [coe_map_mul_inv, hmM, hg,
-      CFSG.LieType.Ree.weylElt_conj_pinnedX_of_two_eq_zero two_eq_zero_of_charTwo i
+      CFSG.LieType.Ree.weylElt_conj_pinnedX_of_two_eq_zero RankThree.GF2n.Smith81.seg_two i
         (isRoot_single τ j) d, hrefl]⟩
   have h := lift_commute_edge hη hC hτ hK hij hji (m * y * m⁻¹) (m * y' * m⁻¹)
     (hconj y c hc) (hconj y' c' hc')

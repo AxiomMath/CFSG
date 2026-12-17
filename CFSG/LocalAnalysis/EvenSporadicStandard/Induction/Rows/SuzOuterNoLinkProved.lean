@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzOuterSou
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzOuterReduce
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OddCentralFacts
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -78,7 +79,7 @@ theorem suzOuterNoLink_proved : SuzOuterNoLink := by
   obtain ⟨e⟩ := hL.2.2
   have hKodd : Odd (Nat.card (center ↥K)) := odd_center_of_isKSuz_quot hKq hKs
   obtain ⟨e₁⟩ := cq_equiv_of_isKSuz_quot hKq hKs
-  obtain ⟨e₂⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel
+  obtain ⟨e₂⟩ := L34Q8.nonempty_equiv_S_of_lieModel
     suzD_lieModel
   let eS : (↥K ⧸ center ↥K) ≃* ↥S := e₁.trans e₂
   have hScard : Nat.card ↥S = 20160 := card_S

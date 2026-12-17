@@ -33,12 +33,6 @@ private theorem t_swap_two_three_eq {G : Type} [Group G]
   rw [show (Fin.succEmb 3) (1 : Fin 3) = (2 : Fin 4) from Fin.ext rfl,
     show (Fin.succEmb 3) (2 : Fin 3) = (3 : Fin 4) from Fin.ext rfl]
 
-private theorem ggConjAut_congr {G : Type} [Group G] {Bs : Subgroup G} {g g' : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (hg' : g' ∈ Subgroup.normalizer (Bs : Set G))
-    (h : g = g') : ggConjAut Bs hg = ggConjAut Bs hg' := by
-  subst h
-  rfl
-
 section Context
 
 

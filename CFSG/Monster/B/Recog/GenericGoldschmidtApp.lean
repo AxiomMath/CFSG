@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.Layer
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,67 +32,6 @@ theorem openPCore_characteristic (H : Type*) [Group H] :
   rw [CFSG.RankThreeCoreUniqueness.Helpers.pCore_eq_sSup]
   exact CFSG.pCore_characteristic (p := 2) (G := H)
 
-theorem natCard_sup_mul_natCard_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hrel := Subgroup.relIndex_mul_card A B
-  have hrel' := Subgroup.relIndex_mul_card A (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_left] at hrel'
-  have : (A.subgroupOf (B ⊔ A)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hB
-  have : (A.subgroupOf B).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B A hB
-  have hidx : A.relIndex B = A.relIndex (A ⊔ B) := by
-    rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.index, Subgroup.index, sup_comm]
-    exact Nat.card_congr e.toEquiv
-  rw [← hrel', ← hrel, hidx]
-  ring
-
-theorem conj_mem_centralizer {K : Subgroup G} {n c : G}
-    (hn : n ∈ Subgroup.normalizer (K : Set G)) (hc : c ∈ Subgroup.centralizer (K : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro k hk
-  have hk' : n⁻¹ * k * n ∈ K := by
-    have h := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) k).1 hk
-    rwa [inv_inv] at h
-  have e := hc _ hk'
-  calc k * (n * c * n⁻¹) = n * ((n⁻¹ * k * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * k * n)) * n⁻¹ := by rw [e]
-    _ = n * c * n⁻¹ * k := by group
-
-theorem mem_normalizer_inf [Finite G] {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  Subgroup.mem_normalizer_fintype fun x hx =>
-    ⟨(Subgroup.mem_normalizer_iff.1 hA x).1 hx.1, (Subgroup.mem_normalizer_iff.1 hB x).1 hx.2⟩
-
-theorem map_center_eq_inf_centralizer (K : Subgroup G) :
-    (Subgroup.center K).map K.subtype = K ⊓ Subgroup.centralizer (K : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, Subgroup.mem_centralizer_iff.2 fun k hk => ?_⟩
-    have := Subgroup.mem_center_iff.1 hz ⟨k, hk⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxK, hxC⟩
-    refine ⟨⟨x, hxK⟩, Subgroup.mem_center_iff.2 fun k => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.1 hxC k k.2
-
-theorem exists_sylow_eq_of_normalizer_le [Finite G] {p : ℕ} [Fact p.Prime] {P : Subgroup G}
-    (hP : IsPGroup p P) (hN : Subgroup.normalizer (P : Set G) ≤ P) :
-    ∃ Q : Sylow p G, (Q : Subgroup G) = P := by
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  refine ⟨Q, ?_⟩
-  have : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
-  have hself : Subgroup.normalizer ((P.subgroupOf Q : Subgroup Q) : Set Q) = P.subgroupOf Q := by
-    rw [← Subgroup.subgroupOf_normalizer_eq hPQ]
-    ext x
-    simp only [Subgroup.mem_subgroupOf]
-    exact ⟨fun hx => hN hx, fun hx => P.le_normalizer hx⟩
-  have htop := normalizerCondition_iff_only_full_group_self_normalizing.1
-    Group.normalizerCondition_of_isNilpotent _ hself
-  exact le_antisymm (Subgroup.subgroupOf_eq_top.1 htop) hPQ
-
 theorem card_dvd_card_quotient_center_of_inf_centralizer_eq_bot {Y : Type*} [Group Y] [Finite Y]
     {K : Subgroup Y} (hK : IsComponentOf K ⊤) {H : Subgroup Y} (hHE : H ≤ goldschmidtLayer Y)
     (hHK : H ⊓ Subgroup.centralizer (K : Set Y) = ⊥) :
@@ -99,7 +43,7 @@ theorem card_dvd_card_quotient_center_of_inf_centralizer_eq_bot {Y : Type*} [Gro
       ((goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y) : Subgroup Y) : Set Y) :=
     fun e he => Subgroup.mem_normalizer_fintype fun c hc =>
       ⟨(goldschmidtLayer Y).mul_mem ((goldschmidtLayer Y).mul_mem he hc.1)
-        ((goldschmidtLayer Y).inv_mem he), conj_mem_centralizer (hEK he) hc.2⟩
+        ((goldschmidtLayer Y).inv_mem he), conj_mem_centralizer_of_mem_normalizer (hEK he) hc.2⟩
   have hdisj : Disjoint (goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y)) H := by
     rw [disjoint_iff, ← le_bot_iff, ← hHK]
     exact fun x hx => ⟨hx.2, hx.1.2⟩
@@ -117,8 +61,8 @@ theorem card_dvd_card_quotient_center_of_inf_centralizer_eq_bot {Y : Type*} [Gro
           (LocalComponents.commute_of_ne K₂ K hK₂ hK hne)))
   have hinf : ((goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y)) ⊓ K : Subgroup Y) =
       (Subgroup.center K).map K.subtype := by
-    rw [map_center_eq_inf_centralizer, inf_comm, ← inf_assoc, inf_eq_left.mpr hKE]
-  have h2 := natCard_sup_mul_natCard_inf_of_le_normalizer (hKE.trans hEC)
+    rw [center_map_subtype_eq_inf_centralizer, inf_comm, ← inf_assoc, inf_eq_left.mpr hKE]
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hKE.trans hEC)
   rw [hsup, hinf, Subgroup.card_map_of_injective K.subtype_injective] at h2
   have h3 := (Subgroup.center K).card_mul_index
   obtain ⟨m, hm⟩ := h1'
@@ -266,7 +210,7 @@ theorem normal_of_goldschmidt_conclusion {X : Type} [Group X] [Finite X] (S : Sy
       fun A _ n => (Subgroup.normalizer_eq_top A).symm ▸ Subgroup.mem_top n
     have hVE : V ≤ E.map ι := by
       rcases hQB1' (V ⊓ E.map ι) inf_le_left
-          (fun n hn => mem_normalizer_inf hn (hnorm _ n)) with h | h
+          (fun n hn => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hn (hnorm _ n)) with h | h
       · have hmem : s ∈ V ⊓ E.map ι := ⟨hsV, ⟨t, htE, hts⟩⟩
         rw [h, Subgroup.mem_bot] at hmem
         exact absurd hmem hs1
@@ -285,7 +229,7 @@ theorem normal_of_goldschmidt_conclusion {X : Type} [Group X] [Finite X] (S : Sy
       have h1 : (⟨x, hx⟩ : E) = 1 := (Subgroup.mem_bot).1 (htop ▸ Subgroup.mem_top _)
       exact (Subgroup.mem_bot).2 (congrArg Subtype.val h1)
     have hVC : V ⊓ Subgroup.centralizer ((E.map ι : Subgroup X) : Set X) = ⊥ := by
-      rcases hQB1' _ inf_le_left (fun n hn => mem_normalizer_inf hn
+      rcases hQB1' _ inf_le_left (fun n hn => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hn
           (hnorm (Subgroup.centralizer ((E.map ι : Subgroup X) : Set X)) n)) with h | h
       · exact h
       · exfalso
@@ -307,7 +251,7 @@ theorem normal_of_goldschmidt_conclusion {X : Type} [Group X] [Finite X] (S : Sy
       rw [← hι he'y]
       exact he'
     rcases hQB2 (Subgroup.normalizer (V : Set X) ⊓ E.map ι) (le_inf Subgroup.le_normalizer hVE)
-        inf_le_left (fun n hn => mem_normalizer_inf (Subgroup.le_normalizer hn) (hnorm _ n))
+        inf_le_left (fun n hn => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (Subgroup.le_normalizer hn) (hnorm _ n))
       with hRV | hRN
     ·
       have hVYE : V.comap ι ≤ E := hcomapE hVE
@@ -330,7 +274,7 @@ theorem normal_of_goldschmidt_conclusion {X : Type} [Group X] [Finite X] (S : Sy
         rw [hRV] at hxR
         rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap]
         exact hxR
-      obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_normalizer_le hP₀ hP₀N
+      obtain ⟨Q, hQ⟩ := RankThree.Co2.exists_sylow_eq_of_normalizer_le hP₀ hP₀N
       have hQcomm : ∀ a ∈ (Q : Subgroup E), ∀ b ∈ (Q : Subgroup E), a * b = b * a := by
         intro a ha b hb
         rw [hQ, Subgroup.mem_subgroupOf, Subgroup.mem_comap] at ha hb
@@ -378,10 +322,10 @@ theorem normal_of_goldschmidt_conclusion {X : Type} [Group X] [Finite X] (S : Sy
             obtain ⟨e', he', rfl⟩ := hNE hn
             exact Subgroup.mem_normalizer_fintype fun x hx => by
               obtain ⟨c, hc, rfl⟩ := hx
-              exact ⟨e' * c * e'⁻¹, conj_mem_centralizer (hEK K hK he') hc,
+              exact ⟨e' * c * e'⁻¹, conj_mem_centralizer_of_mem_normalizer (hEK K hK he') hc,
                 by rw [map_mul, map_mul, map_inv]⟩
           rcases hQB1' (V ⊓ (Subgroup.centralizer (K : Set (M ⧸ goldschmidtOddCore M))).map ι)
-              inf_le_left (fun n hn => mem_normalizer_inf hn (hCK n hn)) with hW | hW
+              inf_le_left (fun n hn => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hn (hCK n hn)) with hW | hW
           · exfalso
             apply hall K hK
             rw [eq_bot_iff]

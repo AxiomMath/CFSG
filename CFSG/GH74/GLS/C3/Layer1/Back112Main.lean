@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back112Top
 public import CFSG.GH74.GLS.C3.Layer1.Back112Glue
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -23,9 +24,9 @@ theorem s_lemma112_of
   have hs : IsSimpleGroup (kBar K) := by
     rcases hlist with h | h
     · exact isSimpleGroup_of_hasL2Model h
-    · exact isSimpleGroup_of_alt7 h
+    · exact isSimpleGroup_of_A7 h
   have hn : ∃ a b : kBar K, a * b ≠ b * a :=
-    nonab_of_quasisimple (TwoThin.isQuasisimple_hat hA.twoTerminal.1.2.2)
+    C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' (TwoThin.isQuasisimple_hat hA.twoTerminal.1.2.2)
   have hconj : ∀ a b : kBar K, orderOf a = 2 → orderOf b = 2 → IsConj a b :=
     fun a b ha hb => involutions_conj_of_model hlist a b ha hb
   obtain ⟨hQe, ⟨g, -, hgR, hgQ⟩, -, -⟩ := p91
@@ -79,7 +80,7 @@ theorem s_lemma112_of
     have h4 := a5_no_order_four e5 _ h3
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h4
     have hO : p ^ 2 ∈ pPrimeCoreOf 2 K := by
-      refine Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.pow_mem hpK 2, ?_⟩
+      refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.pow_mem hpK 2, ?_⟩
       exact h4
     have hmem : p ^ 2 ∈ T ⊓ pPrimeCoreOf 2 K := ⟨T.pow_mem hp.1 2, hO⟩
     rw [Setup91.inf_pPrimeCoreOf_eq_bot K hTp, Subgroup.mem_bot] at hmem

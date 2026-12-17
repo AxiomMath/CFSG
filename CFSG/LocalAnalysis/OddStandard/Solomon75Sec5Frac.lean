@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneZ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,11 +88,11 @@ theorem Sec5Data.mem_Z_of_comm_mem (h : Sec5Data X n z Z S) {A : Subgroup X}
       rw [← map_mul]
       have : yD * yD = 1 := Subtype.ext hy2
       rw [this, map_one]
-    have hle := CFSG.LocalAnalysis.ComponentInitial.le_pCore hnorm
-      (isPGroup_zpowers_of_mul_self hsq)
+    have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnorm
+      (isPGroup_two_zpowers_of_mul_self hsq)
     exact ⟨yD, Subgroup.mem_comap.2 (hle (Subgroup.mem_zpowers _)), rfl⟩
   have hyN : y ∈ normalizer (Z : Set X) := hDN hyD
-  exact h.l52.a.2.mem_of_mem_normalizer hyW (isPGroup_zpowers_of_mul_self hy2) hyN
+  exact h.l52.a.2.mem_of_mem_normalizer hyW (isPGroup_two_zpowers_of_mul_self hy2) hyN
 
 theorem Sec5Data.comm_of_mem_Z_of_normalizes (h : Sec5Data X n z Z S) {s : X}
     (hsN : s ∈ normalizer (Z : Set X)) {A : Subgroup X}

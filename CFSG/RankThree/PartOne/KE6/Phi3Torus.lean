@@ -87,7 +87,7 @@ theorem rootChar_phi3Matrix_mulVec (q : ℕ)
   have : (Matrix.scalar (Fin Tag.E6.rank) (q : ℤ)) *ᵥ μ = (q : ℤ) • μ := by
     ext i
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  rw [this, rootChar_zsmul, zpow_natCast]
+  rw [this, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem mem_twistedTorus_rootDiagUnit_iff3 [IsAlgClosed L] {q : ℕ}
     (hFr : ∀ c, Fr c = c ^ q) (b : Fin Tag.E6.rank → Lˣ) :

@@ -18,33 +18,6 @@ theorem le_eight_of_dvd {n : ℕ} (hd : n ∣ 16) (hlt : n < 16) : n ≤ 8 := by
   obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
   interval_cases i <;> simp_all
 
-theorem card_of_a7Four_bot {U : Subgroup V} (h : A7Four L U ⊥) : Nat.card ↥U = 16 := by
-  obtain ⟨α, π, -, -, -, -, -, -, -, β, hβs, hβk, -⟩ := h
-  have hinj : Function.Injective β := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    have := (hβk u).1 hu
-    rw [Subgroup.mem_bot] at this
-    exact Subtype.ext this
-  rw [Nat.card_congr (Equiv.ofBijective β ⟨hinj, hβs⟩)]
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    ((FFModel.a7Four α).ker.subgroupOf (FFModel.a7Four α).sec)
-  have h2 : (FFModel.a7Four α).ker.subgroupOf (FFModel.a7Four α).sec = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx
-    rw [Subgroup.mem_bot]
-    exact Subtype.ext hx
-  have h2' : Nat.card ↥((FFModel.a7Four α).ker.subgroupOf (FFModel.a7Four α).sec) = 1 := by
-    rw [h2, Subgroup.card_bot]
-  rw [h2', mul_one] at h1
-  rw [← h1]
-  have h3 : (FFModel.a7Four α).sec = ⊤ := rfl
-  rw [h3, Subgroup.card_top]
-  change Nat.card (Fin 4 → ZMod 2) = 16
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
 theorem a7Four_fix_le [Finite V] (h : A7Four L (commV L) ⊥) (hdir : commV L ⊔ fixV L = ⊤)
     {R : Subgroup (MulAut V)} (hRL : R ≤ L) (hR : R ≠ ⊥) :
     Nat.card ↥(commV L ⊓ fixV R) ≤ 8 := by
@@ -76,7 +49,7 @@ theorem alt7_fix_le {U : Subgroup V} (h : AlternatingNatural L U ⊥ 7)
   let π : ↥(alternatingGroup (Fin 7)) →* ↥L := π₀
   have hπ : (FFModel.altDn 7).RealizesVia L U ⊥ π := hπ₀
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   obtain ⟨hsurj, -, -, -, -, -, -, β₀, -, hβk, hβe⟩ := hπ
   let K : Subgroup ↥(G6.coreMod 7) :=
     (Subgroup.zpowers (G6.allOnes 7) ⊓ G6.coreMod 7).subgroupOf (G6.coreMod 7)

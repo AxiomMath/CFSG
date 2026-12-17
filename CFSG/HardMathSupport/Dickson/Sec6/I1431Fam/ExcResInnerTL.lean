@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmall
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeASplit
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -88,7 +90,7 @@ theorem excres_inner_not_typeL2 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ =
     rintro rfl
     exact hL3 (by simpa using CharP.cast_eq_zero L 3)
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq', ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)

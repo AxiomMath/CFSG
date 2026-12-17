@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.Stage4.Q9.TablesInputs
 public meta import CFSG.GH74.GLS.Stage4.Q9.TablesInputs
 public import Certificates.Certificate5100
 public import Certificates.Certificate5102
+import Certificates.Kernel.Q9SL.Glue
 
 public section
 
@@ -105,44 +106,22 @@ theorem conjSL_eq (c M : SL2) : conjSL c M = c * M * c⁻¹ := by
 
 end Tables
 
-theorem mem_allSL2 : ∀ M : SL2, M ∈ allSL2 :=
-  Certificates.certificate5102.1
-
 namespace Tables
-
-theorem repIdx_repList_aux :
-    ∀ j : Fin 7, repIdx (repList j) = j :=
-  Certificates.certificate5102.2.1
-
-theorem repIdx_spec_aux :
-    ∀ M ∈ allSL2, ∃ c ∈ allSL2, IsRepOf (repList (repIdx M)) (conjSL c M) :=
-  Certificates.certificate5102.2.2.1
-
-theorem repIdx_neg_aux :
-    ∀ M ∈ allSL2, repIdx (M * minusOne) = repIdx M :=
-  Certificates.certificate5102.2.2.2.2.1
-
-theorem repIdx_sigma_aux :
-    ∀ M ∈ allSL2, repIdx (sigmaAut M) = classSwap (repIdx M) :=
-  Certificates.certificate5102.2.2.2.2.2.1
 
 end Tables
 
-theorem repIdx_repList
-    (j : Fin 7) : repIdx (repList j) = j := repIdx_repList_aux j
-
 theorem repIdx_spec (M : SL2) :
     ∃ c : SL2, c * M * c⁻¹ = repList (repIdx M) ∨ c * M * c⁻¹ = repList (repIdx M) * minusOne := by
-  obtain ⟨c, -, hc⟩ := repIdx_spec_aux M (mem_allSL2 M)
+  obtain ⟨c, -, hc⟩ := CertificateChecks.KernelQ9SL.c5102_spec M (CertificateChecks.KernelQ9SL.allSL2_mem M)
   exact ⟨c, by rwa [conjSL_eq] at hc⟩
 
 theorem repIdx_neg_mul
     (M : SL2) : repIdx (M * minusOne) = repIdx M :=
-  repIdx_neg_aux M (mem_allSL2 M)
+  CertificateChecks.KernelQ9SL.c5102_neg M (CertificateChecks.KernelQ9SL.allSL2_mem M)
 
 theorem repIdx_sigma
     (M : SL2) : repIdx (sigmaAut M) = classSwap (repIdx M) :=
-  repIdx_sigma_aux M (mem_allSL2 M)
+  CertificateChecks.KernelQ9SL.c5102_sigma M (CertificateChecks.KernelQ9SL.allSL2_mem M)
 
 theorem mkL_minusOne : mkL minusOne = 1 := by
   have h : minusOne = -1 := Subtype.ext (by
@@ -531,16 +510,12 @@ theorem rhoTab_conj (j : Fin 7) : starRingEnd ℂ (rhoTab j) = rhoTab j := by
 
 namespace Tables
 
-theorem repIdx_eq_zero_iff_aux :
-    ∀ M ∈ allSL2, (repIdx M = 0 ↔ M = 1 ∨ M = minusOne) :=
-  Certificates.certificate5102.2.2.2.2.2.2.2.2.1
-
 end Tables
 
 open Tables
 
 theorem repIdx_eq_zero_iff
     (M : SL2) : repIdx M = 0 ↔ M = 1 ∨ M = minusOne :=
-  repIdx_eq_zero_iff_aux M (mem_allSL2 M)
+  CertificateChecks.KernelQ9SL.c5102_zero M (CertificateChecks.KernelQ9SL.allSL2_mem M)
 
 end CFSG.GH74.GLS.Stage4.Q9

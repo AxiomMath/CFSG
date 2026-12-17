@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zNBrY
 public import CFSG.Quasithin.EmptyFaithful.S146E4
 public import CFSG.Quasithin.EmptyFaithful.S146zNCtx
 public import CFSG.Quasithin.EmptyFaithful.S146B0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -287,11 +289,11 @@ theorem a6amt_group (hA6 : A6Amt) {Z₀ E H K X U U₁ U₂ Q : Subgroup G} {s :
     mIdx E (centralizerMod Z₀ E X) = 2 * mIdx X (X ⊓ Q) ∧
       ∃ x ∈ X, mIdx X (X ⊓ Q) + 2 ≤ mIdx E (centralizerMod Z₀ E (Subgroup.zpowers x)) := by
   classical
-  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => isElemAbelian_comm hUab hx hy
+  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
   have hU₁E : U₁ ≤ E := hsup ▸ le_sup_left
   have hU₂E : U₂ ≤ E := hsup ▸ le_sup_right
   have hUN : ∀ W : Subgroup G, W ≤ U → W ≤ Subgroup.normalizer (Z₀ : Set G) := fun W hW =>
-    le_normalizer_of_forall_commute fun w hw z hz => hUc w (hW hw) z (hEU (hZE hz))
+    CFSG.q_normalizes_of_comm fun w hw z hz => hUc w (hW hw) z (hEU (hZE hz))
   have hEN : E ≤ Subgroup.normalizer (Z₀ : Set G) := hUN E hEU
   have hU₁N : U₁ ≤ Subgroup.normalizer (Z₀ : Set G) := hUN U₁ (hU₁E.trans hEU)
   have hU₂N : U₂ ≤ Subgroup.normalizer (Z₀ : Set G) := hUN U₂ (hU₂E.trans hEU)
@@ -305,7 +307,7 @@ theorem a6amt_group (hA6 : A6Amt) {Z₀ E H K X U U₁ U₂ Q : Subgroup G} {s :
   have hEsq : ∀ x ∈ E, x ^ 2 ∈ Z₀ := fun x hx => by
     rw [hUab.2 x (hEU hx)]; exact Z₀.one_mem
   have hV : IsElemAbelian 2 (tildeOf Z₀ E) := isElemAbelian_secImg_normalizer hEc hEsq
-  have hU₁2 : IsPGroup 2 U₁ := (isPGroup_of_isElemAbelian hUab).to_le (hU₁E.trans hEU)
+  have hU₁2 : IsPGroup 2 U₁ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab).to_le (hU₁E.trans hEU)
   have hCX : centralizerMod Z₀ X E = X ⊓ Q := by
     ext x
     constructor

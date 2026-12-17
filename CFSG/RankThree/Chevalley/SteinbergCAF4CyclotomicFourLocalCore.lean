@@ -250,7 +250,7 @@ theorem F4_four_odd_card_commutator {ℓ f : ℕ} (hℓ : ℓ.Prime)
         exact h1
     ·
       obtain ⟨-, hS, htor⟩ := F4_four_nonregular_actor K (AlgebraicClosure K) F hℓ hℓ2 hf hK
-        hF hp hp3 hpd B hB hg hgn hx hxp (Set.nonempty_iff_ne_empty.2 hR) hxx₁
+        hF hp hp3 hpd B hB hg hgn hx hxp (Set.ne_empty_iff_nonempty.1 hR) hxx₁
       obtain ⟨φ, hφ⟩ := exists_injective_pi_of_conj_mem K (AlgebraicClosure K) eT g _
         fun y hy => (htor y hy).1
       refine odd_card_commutator_of_invariant hinj hB x₁ inf_le_left (fun η hη z hz => ?_) φ hφ
@@ -263,7 +263,7 @@ theorem F4_four_odd_card_commutator {ℓ f : ℕ} (hℓ : ℓ.Prime)
         · rw [mem_centralizer_singleton_iff] at hz1 ⊢
           rw [← hη]
           exact hz1.map η
-        · have hr' := apply_mem_derived_centralizer hη' hr
+        · have hr' := HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη' hr
           have h1 := mem_centralizer_iff.1 hz2 _ hr'
           have h2 := congrArg η h1
           rwa [map_mul, map_mul, MulAut.apply_inv_self] at h2
@@ -326,7 +326,7 @@ theorem F4_four_nonregular_core {ℓ f : ℕ} (hℓ : ℓ.Prime)
     exists_lang_coordinate K (AlgebraicClosure K) F hF hp hp3 hpd hxp
   obtain ⟨⟨eT⟩, hreg⟩ := F4_four_torus_data K (AlgebraicClosure K) F hF hp hp3 hpd hg hgn
   have hR : {α | IsRoot Tag.F4 α ∧ torusRootChar x' α = 1}.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hR
     apply hRne
     have hX : ∀ y ∈ centralizer ({x} : Set (adjointGroup Tag.F4 K)),

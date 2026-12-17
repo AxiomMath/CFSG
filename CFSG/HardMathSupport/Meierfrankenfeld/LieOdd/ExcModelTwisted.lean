@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcModel
 public import CFSG.LieType.Steinberg.CentralExt.GriessTwistedE6
 public import CFSG.LieType.Steinberg.CentralExt.TrialityClosed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_twistedGroup_model_of_lie_trialityD4
     (σ := σ) (q := q.p ^ q.exponent) (by omega) hK hσ
   set eT := twistedGroupEquivDerived σ (q := q.p ^ q.exponent) (by omega) hK hσ
   have hZ : Subgroup.center ↥⁅twistedFixedGroup .D4 K σ, twistedFixedGroup .D4 K σ⁆ = ⊥ :=
-    CFSG.SectionRank.center_eq_bot_of_mulEquiv' eT hZtw
+    center_eq_bot_congr eT hZtw
   have hsub : Subsingleton (CFSG.Open.griessHopfMultiplier
       (CFSG.Blueprint.DerivedCentralQuotient (twistedFixedGroup .D4 K σ))) := by
     have : Group.IsPerfect (twistedGroup σ) :=

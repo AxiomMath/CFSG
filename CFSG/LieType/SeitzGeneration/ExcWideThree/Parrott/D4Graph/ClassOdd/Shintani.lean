@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4DiagLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Duality
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OddIdx
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.ClassOdd.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
 
 public section
 
@@ -14,18 +17,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Lang.D
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.StandardType.RecipeExcLang
   CFSG.GH74.GLS.Stage2.OddAut CFSG.RankThree.PartOne.KGD CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
-
-theorem conj_injective_of_center_eq_bot {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center Y := Subgroup.mem_center_iff.2 fun y => by
-    have e := congrArg (fun φ : MulAut Y => φ y) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at e
-    calc y * g = (g * y * g⁻¹) * g := by rw [e]
-      _ = g * y := by group
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.1 hc
 
 
 section Core
@@ -75,7 +66,7 @@ theorem shintani_core (hT : ThreeD4FixedNF) (hℓ5 : 5 ≤ ℓ) (hf : 1 ≤ f)
       rw [hydef]
       group
     rw [e]
-    exact mul_mem (mul_mem hg hx) (d4P_inv_conj_mem (inv_mem hg))
+    exact mul_mem (mul_mem hg hx) (HardMathSupport.Dickson.LocalTwoBalance.Cross.d4P_inv_conj_mem (inv_mem hg))
   have hyF : twistHom TwistTag.D4 L (iterateFrobenius L ℓ f) y = y := by
     rw [hF₂, hydef, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, hF₁g, hxF, hF₁P]
     group
@@ -108,8 +99,8 @@ theorem shintani_core (hT : ThreeD4FixedNF) (hℓ5 : 5 ≤ ℓ) (hf : 1 ≤ f)
       _ = 1 := by rw [hx3', hP3]; group
   obtain ⟨k, s₀, hs₀δ, hs₀3, hks⟩ := hT ℓ f hℓ hℓ5 hf K₃ hK₃ σ hσ y₀ hN
   have hks' : k * y₀ * (fieldActor (t := TwistTag.D4) σ σ k)⁻¹ = s₀ := by
-    rw [CFSG.GH74.GLS.Stage2.Bender.Thm1.conj_twist_eq] at hks
-    exact conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
+    rw [conj_twist] at hks
+    exact conj_injective_of_center_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
       (mul_right_cancel hks)
   set k' := triEmb K₃ σ L k
   set t₀ := triEmb K₃ σ L s₀
@@ -139,7 +130,7 @@ theorem shintani_core (hT : ThreeD4FixedNF) (hℓ5 : 5 ≤ ℓ) (hf : 1 ≤ f)
     have hcomm : (algebraMap K₃ L).comp σ.toRingHom =
         (iterateFrobenius L ℓ f).comp (algebraMap K₃ L) := by
       ext c
-      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       rw [hFr, hσ, map_pow]
     have h1 := triEmb_fixed (iterateFrobenius L ℓ f) hcomm k
     rw [hF₂] at h1
@@ -198,12 +189,12 @@ theorem graphShintaniNF_of (hT : ThreeD4FixedNF) : GraphShintaniNF := by
   have hFrι : (iterateFrobenius L (ringChar K) n).comp ι = ι := by
     ext c
     rw [RingHom.comp_apply, hFrK, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-  have hPι : baseChangeGL ι (d4P K) = d4P L := D4Dual.graphType_baseChangeGL_d4P ι
+  have hPι : baseChangeGL ι (d4P K) = d4P L := HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P ι
   have hxL : baseChangeGL ι x ∈ adjointGroup Tag.D4 L :=
     baseChangeGL_mem_adjointGroup_of_mem_inndiag ι hx
   have hxF : Units.map (entrywiseHom (iterateFrobenius L (ringChar K) n)) (baseChangeGL ι x) =
       baseChangeGL ι x := by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrι]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrι]
   have hx3L : (baseChangeGL ι x * (d4P L)⁻¹) ^ 3 = 1 := by
     rw [← hPι, ← map_inv, ← map_mul, ← map_pow, hx3, map_one]
   obtain ⟨u, hu, huF, t, ht, ht3, hut⟩ :=

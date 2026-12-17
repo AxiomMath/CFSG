@@ -41,7 +41,7 @@ theorem s1347_a6_of_K2 (h1332 : Stmt13_3_2)
   have hcN : c ∈ normalizer (V : Set G) := S.frame.L_le (o2Z_le_L hcZ)
   have hcH : c ∈ H₂ := by
     have hcL2 : c ∈ l2Of S := by
-      refine A6.oTwoRes_mono (fun y hy => mem_inf.2 ⟨o2Z_le_L hy, ?_⟩) hcl0
+      refine ASVolI.burnsideF4j_oTwoRes_mono (fun y hy => mem_inf.2 ⟨o2Z_le_L hy, ?_⟩) hcl0
       exact centralizer_le_normalizer _ (centralizer_le
         (SetLike.coe_subset_coe.2 (S.pre_le_V _)) (s134_o2Z_le_centralizer S hy))
     rw [← hK₂] at hcL2
@@ -61,7 +61,7 @@ theorem s1347_a6_of_K2 (h1332 : Stmt13_3_2)
   rw [h3] at hm
   rcases (Nat.dvd_prime Nat.prime_three).1 (Dvd.intro _ hm) with h1 | h1
   ·
-    have hcT : c ∈ T := relIndex_eq_one.1 h1 (mem_sup_right (mem_zpowers c))
+    have hcT : c ∈ T := relIndex_eq_one.1 h1 (Subgroup.mem_sup_right (mem_zpowers c))
     apply hcO
     have hco : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one hc3
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp S.h13.sylow.1) ⟨c, hcT⟩
@@ -101,12 +101,12 @@ theorem s1347_not_charNormal (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G
     exact baum_eq_baum_centralizer hred.2.2.1 (s1347_V0_le_T S hH₀) (by rw [hQ]; exact hJQ)
   rw [hbaum] at hCB hCchar
   have h2 : normalizer (baum (pCoreOf 2 (H₁ ⊔ H₂)) : Set G) ≤ normalizer (C : Set G) := by
-    have h3 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h3 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (baum (pCoreOf 2 (H₁ ⊔ H₂))))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at h3
   have hH₀C : H₁ ⊔ H₂ ≤ normalizer (C : Set G) :=
     (le_normalizer_pCoreOf 2 (H₁ ⊔ H₂)).trans ((normalizer_le_normalizer_baum _).trans h2)
-  have hCT : C ≤ T := hCB.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl₀))
+  have hCT : C ≤ T := hCB.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl₀))
   exact hH₀M (hH₀C.trans (s134_normalizer_le_M S hC1 (S.h13.sylow.1.to_le hCT) hCN))
 
 theorem s1347_J1_le_centralizer_V2 (S : A6.Setting134 G T L V)
@@ -143,7 +143,7 @@ theorem s1347_comm_J1 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h : 
   ·
     exfalso
     have hNT : N ≤ T := le_sup_left.trans (relIndex_eq_one.1 h1)
-    obtain ⟨j, hjJ, hjC⟩ := IsConcreteLE.not_le_iff_exists.1 hIII
+    obtain ⟨j, hjJ, hjC⟩ := not_le_iff_exists_mem_notMem.1 hIII
     obtain ⟨c, hcK, hcN, hcρ⟩ := s134_exists_c2_mem_L2 S
     rw [← hK₂] at hcK
     have hjT := hJT hjJ
@@ -160,7 +160,7 @@ theorem s1347_comm_J1 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h : 
     rw [h1] at hm
     have h2 : (N ⊔ T).relIndex H₂ = 1 := by omega
     refine le_antisymm hNK ?_
-    calc oTwoRes H₂ ≤ oTwoRes (N ⊔ T) := oTwoRes_mono' (relIndex_eq_one.1 h2)
+    calc oTwoRes H₂ ≤ oTwoRes (N ⊔ T) := ASVolI.burnsideF4j_oTwoRes_mono (relIndex_eq_one.1 h2)
       _ ≤ N := oTwoRes_sup_le' S.h13.sylow.1 hTN
 
 end CFSG.Quasithin.H13.U3

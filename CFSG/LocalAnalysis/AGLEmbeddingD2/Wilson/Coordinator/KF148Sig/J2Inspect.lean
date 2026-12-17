@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.J2Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -50,21 +52,6 @@ theorem mem_E0 {g : GJ} (hg : g ∈ Ej 0) : ∃ i < 3, ∃ j < 3, g = zJ ^ i * x
       exact h3
     rw [hinv, pow_mul_pow_mul_pow_mul_pow]
     exact ⟨_, Nat.mod_lt _ (by norm_num), _, Nat.mod_lt _ (by norm_num), rfl⟩
-
-theorem centralizer_sq_eq {G : Type*} [Group G] {w : G} (h : w ^ 3 = 1) :
-    centralizer ({w ^ 2} : Set G) = centralizer ({w} : Set G) := by
-  ext g
-  simp only [mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    have hc : Commute g (w ^ 2) := hg
-    have h4 : (w ^ 2) ^ 2 = w := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ, h, one_mul]
-    have := hc.pow_right 2
-    rw [h4] at this
-    exact this
-  · intro hg
-    exact (Commute.pow_right (hg : Commute g w) 2 : Commute g (w ^ 2))
 
 theorem wJ_cube (k : ℕ) : wJ k ^ 3 = 1 := by
   rw [wJ, ((zJ_comm_xJ.pow_left k)).mul_pow, ← pow_mul, mul_comm k, pow_mul, z_cube, one_pow,
@@ -176,7 +163,7 @@ theorem eq_top_of_E0 {K : Subgroup GJ} (hN : Ej 0 ≤ normalizer (K : Set GJ))
       · exact absurd h1 hu1
       · exact all_mem hj06 hp (hN (actJ_mem_E0 j0)) (hUK hu)
   have gen : ∀ s < 4, (∀ j ∈ genSets.getD s [], ∀ q < 3, tJ (3 * j + q) ∈ K) → K = ⊤ :=
-    fun s hs h => eq_top_of_gen hs h
+    fun s hs h => CFSG.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.J2.gen_spec hs h
   have two : ∀ s < 6, (∀ k < 3, (∀ u ∈ U k, u = 1) ∨ k ∈ twoSets.getD s []) →
       ((∀ u ∈ Uz, u = 1) ∨ j0 ∈ twoSets.getD s []) → False := by
     intro s hs hk hz
@@ -258,17 +245,6 @@ theorem eq_top_of_E0 {K : Subgroup GJ} (hN : Ej 0 ≤ normalizer (K : Set GJ))
         rcases hj with rfl | rfl
         exacts [h1, hz]
 
-theorem coe_smul_sylow {G : Type*} [Group G] {p : ℕ} (g : G) (S : Sylow p G) :
-    ((g • S : Sylow p G) : Subgroup G) = (S : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  rw [Sylow.coe_subgroup_smul]
-  ext y
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, mem_map]
-  constructor
-  · intro hy
-    exact ⟨_, hy, by rw [MulEquiv.coe_toMonoidHom, ← MulAut.smul_def, smul_inv_smul]⟩
-  · rintro ⟨z, hz, rfl⟩
-    rwa [MulEquiv.coe_toMonoidHom, ← MulAut.smul_def, inv_smul_smul]
-
 theorem exists_map_conj_eq_E0 {E : Subgroup GJ} (hE : Nat.card E = 9) :
     ∃ g : GJ, E.map (MulAut.conj g).toMonoidHom = Ej 0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -281,7 +257,7 @@ theorem exists_map_conj_eq_E0 {E : Subgroup GJ} (hE : Nat.card E = 9) :
     omega)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq GJ S P3s
   have hP : (P3 : Subgroup GJ) = (S : Subgroup GJ).map (MulAut.conj g).toMonoidHom := by
-    rw [← coe_smul_sylow, hg]
+    rw [← Glauberman.sylow_smul_subgroup_eq_map_conj, hg]
     rfl
   have hle : E.map (MulAut.conj g).toMonoidHom ≤ P3 := by
     rw [hP]

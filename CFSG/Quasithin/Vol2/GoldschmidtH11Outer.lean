@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.H11
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {a : ℕ} {h : Nat.card F = 2 ^ (2 * a)}
 
-theorem isElemAbelian2_mono {V : Type*} [CommGroup V] {A B : Subgroup (MulAut V)} (hBA : B ≤ A)
-    (hel : IsElemAbelian2 A) : IsElemAbelian2 B :=
-  ⟨fun x hx y hy => hel.1 x (hBA hx) y (hBA hy), fun x hx => hel.2 x (hBA hx)⟩
-
 theorem fixV_le_tau {A : Subgroup (MulAut (HV F a))} (hτ : tauAut a h ∈ A) :
     fixV A ≤ fixV (Subgroup.zpowers (tauAut a h)) :=
   fun _ hv x hx => hv x (Subgroup.zpowers_le.mpr hτ hx)
@@ -42,7 +38,7 @@ theorem concl_of_tau_U (ha : 1 < a) (h : Nat.card F = 2 ^ (2 * a))
     H11Concl a (Lh a h) A := by
   have ha0 : 0 < a := by omega
   have h1 := rk_le_rk_inf_add_one ha0 hMN hAM hel hτ
-  obtain ⟨hr, hs⟩ := outer_rank hU hB1 (isElemAbelian2_mono inf_le_left hel) ha0 hK
+  obtain ⟨hr, hs⟩ := outer_rank hU hB1 (H13.U3.GC137.C137FrameB.isElemAbelian2_mono_gc inf_le_left hel) ha0 hK
   have hle : fixV A ≤ fixV (A ⊓ Lh a h) := fun v hv x hx => hv x hx.1
   have hs' := rkIdx_anti hle
   have hsτ := rkIdx_fixV_tau ha0 h

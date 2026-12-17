@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeFieldMain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -117,8 +119,8 @@ theorem exists_injective_fieldRow_four_of_agree (hK : 4 ≤ Nat.card K) (e : L �
     exact ⟨⟨b, hB b.2⟩, mem_subgroupOf.2 b.2, rfl⟩
   have hfg : ∀ a b, Commute (fA a) (gB b) := fun a b => hcomm _ (hfM a) _ (hgM b)
   obtain ⟨ρ, hρA, hρB⟩ : ∃ ρ : ↥(simpleRootSL2 F (0 : Fin 4) ⊔ simpleRootSL2 F (2 : Fin 4)) →* G,
-      (∀ a : simpleRootSL2 F (0 : Fin 4), ρ ⟨a, mem_sup_left a.2⟩ = fA a) ∧
-      ∀ b : simpleRootSL2 F (2 : Fin 4), ρ ⟨b, mem_sup_right b.2⟩ = gB b :=
+      (∀ a : simpleRootSL2 F (0 : Fin 4), ρ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a) ∧
+      ∀ b : simpleRootSL2 F (2 : Fin 4), ρ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b :=
     ⟨F4Pilot.supLift commute_simpleRootSL2_zero_two simpleRootSL2_zero_inf_two fA gB hfg,
       F4Pilot.supLift_apply_left _ _ hfg, F4Pilot.supLift_apply_right _ _ hfg⟩
   obtain ⟨φ, hφne, hφ02⟩ : ∃ φ : ∀ J : {J : Finset (Fin 4) // J.card ≤ 2},
@@ -205,7 +207,7 @@ theorem exists_injective_fieldRow_four_of_agree (hK : 4 ≤ Nat.card K) (e : L �
         (P (kJ ⟨{0}, hJ1 0⟩ (hJ1ne 0))).Φ 1 :=
       ((hφJ 0 y y.2).symm.trans h1).trans (map_one _).symm
     exact Subtype.ext (congrArg Subtype.val ((P _).injective h2) :)
-  obtain ⟨g, hg1, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg1, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   have hadm : StatedLieAdmissible .PSp 4 2 g :=
     ⟨Nat.prime_two, hg1, by omega, fun h => by
       have := congrArg Prod.fst h
@@ -217,7 +219,7 @@ theorem exists_injective_fieldRow_four_of_agree (hK : 4 ≤ Nat.card K) (e : L �
   obtain ⟨ψ₀, hψ₀, -, hker, -⟩ := hrec G₀ φ' hcomp' hgen' hnt
   have hinj₀ : Function.Injective ψ₀ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot 4).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 4).le
   set ψ : StatedSp 4 F →* G := G₀.subtype.comp ψ₀ with hψdef
   have hψφ : ∀ J (x : (rootDatum 4 F).leviAmalgam J), ψ x = φ J x :=
     fun J x => congrArg Subtype.val (hψ₀ J x)

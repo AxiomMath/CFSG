@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStructEig
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.RowXUn.Struct
 open scoped commutatorElement
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-
-theorem exists_isPrimitiveRoot_three [Finite K] (hK : Nat.card K = 4) :
-    ∃ ζ : K, IsPrimitiveRoot ζ 3 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  rw [card_units_eq_three hK] at hg
-  exact ⟨(g : K), IsPrimitiveRoot.coe_units_iff.mpr (hg ▸ IsPrimitiveRoot.orderOf g)⟩
-
-theorem pow_three_of_ne_zero [Finite K] (hK : Nat.card K = 4) {a : K} (ha : a ≠ 0) :
-    a ^ 3 = 1 := by
-  have h := congrArg (fun u : Kˣ => (u : K)) (units_pow_three hK (Units.mk0 a ha))
-  simpa using h
 
 theorem toLinearMap_pow_three {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) : (g : V →ₗ[K] V) ^ 3 = 1 := by
   ext v
@@ -50,7 +41,7 @@ theorem exists_eq_smul_of_unique_weight {ι T : Type*} [Fintype ι] (b : Module.
     have h1 : b.repr (f t (x (b j))) i = μ t i * b.repr (x (b j)) i :=
       repr_apply_of_eigen b (f t) (μ t) (hf t) _ i
     have h2 : f t (x (b j)) = μ t j • x (b j) := by rw [hx, hf, map_smul]
-    rw [h2, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+    rw [h2, map_smul, smul_apply, smul_eq_mul] at h1
     have h3 : (μ t i - μ t j) * b.repr (x (b j)) i = 0 := by rw [sub_mul, ← h1, sub_self]
     rcases mul_eq_zero.1 h3 with h | h
     · exact absurd (sub_eq_zero.1 h) ht
@@ -167,7 +158,7 @@ theorem finrank_le_six_of_abelian [Finite K] (hK : Nat.card K = 4) [FiniteDimens
     rintro rfl
     have : (ω : K) = 0 := by rw [hωc]; ring
     exact ω.ne_zero this
-  have hω1 : (ω : K) = 1 := by rw [hωc, pow_three_of_ne_zero hK hc0]
+  have hω1 : (ω : K) = 1 := by rw [hωc, pow_three_of_card hK hc0]
   apply hx3
   refine LinearEquiv.ext fun v => ?_
   rw [hω, hω1, one_smul]

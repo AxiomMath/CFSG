@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSpDiagComm
 public import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSpDiagAnti
 import CFSG.RankThree.Classical.SteinbergBYSymplecticFieldDescent
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -68,68 +69,6 @@ private lemma conjAut_mem_range_of_isSquare {r : ℕ} {F : Type} [Field F] [Fini
   refine ⟨proj r F ⟨(A' : GL (Fin r ⊕ Fin r) F), hA'mem⟩, ?_⟩
   rw [← conjAut_statedSp]
   exact hceq
-
-private lemma isSquare_mul_of_not_isSquare {F : Type} [Field F] [Finite F] {a b : F}
-    (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) : IsSquare (a * b) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  have ha0 : a ≠ 0 := fun h => ha (h ▸ IsSquare.zero)
-  have hb0 : b ≠ 0 := fun h => hb (h ▸ IsSquare.zero)
-  have h1 : quadraticChar F a = -1 := quadraticChar_neg_one_iff_not_isSquare.mpr ha
-  have h2 : quadraticChar F b = -1 := quadraticChar_neg_one_iff_not_isSquare.mpr hb
-  have h3 : quadraticChar F (a * b) = 1 := by
-    rw [map_mul, h1, h2]
-    norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0)).mp h3
-
-private theorem mem_four' {G : Type*} [Group G] {E : Subgroup G} (hE : IsElemAbelian 2 E)
-    (h4 : Nat.card E = 4) {x y z : G} (hx : x ∈ E) (hy : y ∈ E) (hz : z ∈ E) (hx1 : x ≠ 1)
-    (hy1 : y ≠ 1) (hxy : x ≠ y) : z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hz1, hzx, hzy, hzxy⟩ := hcon
-  have hfin : Finite E := Nat.finite_of_card_ne_zero (by rw [h4]; norm_num)
-  have hxx : x * x = 1 := by rw [← sq]; exact hE.2 x hx
-  have hxy1 : x * y ≠ 1 := fun h => hxy (mul_left_cancel (hxx.trans h.symm))
-  have hxyx : x * y ≠ x := fun h => hy1 (mul_eq_left.mp h)
-  have hxyy : x * y ≠ y := fun h => hx1 (mul_eq_right.mp h)
-  set S : Finset G := {1, x, y, x * y, z} with hS
-  have hcard : S.card = 5 := by
-    rw [hS, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp only [Finset.mem_singleton]; exact Ne.symm hzxy
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hxyy, Ne.symm hzy⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hxy, Ne.symm hxyx, Ne.symm hzx⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hx1, Ne.symm hy1, Ne.symm hxy1, Ne.symm hz1⟩
-  have hsub : (S : Set G) ⊆ E := by
-    intro w hw
-    simp only [hS, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hw
-    rcases hw with rfl | rfl | rfl | rfl | rfl
-    · exact E.one_mem
-    · exact hx
-    · exact hy
-    · exact E.mul_mem hx hy
-    · exact hz
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, hcard, ← Nat.card_coe_set_eq] at hle
-  change 5 ≤ Nat.card E at hle
-  omega
-
-private lemma transpose_smul_one_mul_formJ {F : Type} [Field F] {r : ℕ} (c : F) :
-    (c • 1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F)ᵀ * formJ r F * (c • 1) =
-      (c * c) • formJ r F := by
-  rw [Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.one_mul,
-    Matrix.mul_smul, Matrix.mul_one, smul_smul]
-
-private lemma smul_formJ_eq {F : Type} [Field F] {r : ℕ} (i : Fin r) {c c' : F}
-    (h : c • formJ r F = c' • formJ r F) : c = c' := by
-  have h' := congrFun (congrFun h (Sum.inl i)) (Sum.inr i)
-  simpa [formJ] using h'
 
 private lemma beta_eq_or_neg {F : Type} [Field F] {r : ℕ} (i : Fin r)
     {B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}

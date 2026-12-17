@@ -71,7 +71,7 @@ theorem diagUnits_conj_rootU (a b c : Kˣ) (r : K) :
     diagUnits a b c * rootU r * (diagUnits a b c)⁻¹ = rootU ((a : K) * (b⁻¹ : Kˣ) * r) := by
   have hinv : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
     rw [inv_eq_iff_mul_eq_one, diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel,
-      diagUnits_self_eq_scalar, map_one]
+      Item434L34Seitz.diagUnits_self, map_one]
   rw [hinv]
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagUnits, coe_diagUnits, coe_rootU, coe_rootU]
@@ -157,7 +157,7 @@ theorem sLTwoData_exists_two_subgroup [Finite X] (D : SLTwoData X π p f K) {z :
     set s := diagUnits m m 1 with hs
     have hsL : s ∈ slPi π 3 (p ^ f) K := by
       refine (mem_slPi_iff hπ).mpr ⟨diagUnits_mem_glPi hK hmμ hmμ h1μ, ?_⟩
-      rw [hs, det_diagUnits, hm]
+      rw [hs, KFacts.KF163L3.det_coe_diagUnits, hm]
       simp
     obtain ⟨w, hw⟩ := hlift s hsL
     have hs1 : s ≠ 1 := by
@@ -166,8 +166,8 @@ theorem sLTwoData_exists_two_subgroup [Finite X] (D : SLTwoData X π p f K) {z :
       have := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) h1
       simpa [hs, coe_diagUnits, hm] using this
     have hs2 : s ^ 2 = 1 := by
-      rw [hs, diagUnits_pow, hm, neg_one_sq, one_pow]
-      have := diagUnits_self_eq_scalar (1 : Kˣ)
+      rw [hs, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, hm, neg_one_sq, one_pow]
+      have := Item434L34Seitz.diagUnits_self (1 : Kˣ)
       rw [this, map_one]
     refine ⟨Subgroup.zpowers (w : X), Subgroup.zpowers_le.mpr w.2, ?_, ?_, ?_⟩
     · intro hbot
@@ -193,7 +193,7 @@ theorem sLTwoData_exists_two_subgroup [Finite X] (D : SLTwoData X π p f K) {z :
     ·
       have hzw : zL * w = w * zL := hinj _ _ (by
         rw [hmapmul, hmapmul, hgD, hw, hs]
-        exact (diagUnits_commute_diagTau hτ m m 1).symm)
+        exact (Sec12.km4_diagUnits_comm hτ m m 1).symm)
       have hzw' : z * (w : X) = (w : X) * z := congrArg Subtype.val hzw
       refine Subgroup.mem_normalizer_fintype fun r hr => ?_
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hr

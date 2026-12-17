@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapPair
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionWork
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotSwapCT
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -187,8 +189,8 @@ theorem exists_swapFactors_E8_two (hO : E8TwoOverlapInput K) {t : G} (hw : E8Wor
           normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) →
         g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have : Finite (adjointGroup .E8 K) := by
     have : Finite (ModGL Tag.E8 K) := finite_modGL
     infer_instance
@@ -244,7 +246,7 @@ theorem exists_swapFactors_E8_two (hO : E8TwoOverlapInput K) {t : G} (hw : E8Wor
       exact (mapMapSymmEquiv e (overlapSpan K N N')).symm.isSimpleGroup
   have hcenter : ∀ N N' : E8Neighbour, N ≠ N' →
       center (((overlapSpan K N N').map e.symm.toMonoidHom).map L.subtype : Subgroup G) = ⊥ :=
-    fun N N' h => F4Pilot.center_eq_bot_congr (mapMapSymmEquiv e (overlapSpan K N N'))
+    fun N N' h => center_eq_bot_congr (mapMapSymmEquiv e (overlapSpan K N N'))
       (hO A hAJ hcycA hA N N' h).2.2
   set q : G := ((e.symm ⟨pinnedX .E8 K (Pi.single 0 1) 1, pinnedX_mem_adjointGroup _ 1⟩ : L) : G)
     with hqdef

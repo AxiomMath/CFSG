@@ -148,7 +148,7 @@ theorem p_twoLabel_empty_zero (hn : 1 ≤ n) (l : Fin 3) : p (twoLabel l ∅ {0}
       by_contra hl
       have := congrFun h l₁
       simp only [twoLabel, ite_eq_right hl] at this
-      exact Finset.singleton_ne_empty k₂ this.symm
+      exact (Finset.singleton_nonempty k₂).ne_empty this.symm
     subst hl
     obtain ⟨t, ht⟩ : ∃ t, t ≠ l₁ := ⟨l₁ + 1, by fin_cases l₁ <;> decide⟩
     have := congrFun h t
@@ -275,7 +275,7 @@ theorem p_slotLabel_pair {a : ℕ} (ha0 : 0 < a) (ha : a < n) (h2a : 2 * a ≠ n
       by_contra hl
       have := congrFun h l₁
       rw [slotLabel_self, slotLabel_of_ne hl] at this
-      exact Finset.insert_ne_empty _ _ this
+      exact (Finset.insert_nonempty _ _).ne_empty this
     subst hl
     have h' := congrFun h l₁
     rw [slotLabel_self, slotLabel_self] at h'
@@ -338,7 +338,8 @@ theorem p_threeLabel {a : ℕ} (ha : a < n) {s l : Fin 3} (hsl : s ≠ l) :
     have hj : j₁ = j₂ := by
       have h1 := congrFun h (j₁ + 2)
       simp only [threeLabel] at h1
-      fin_cases j₁ <;> fin_cases j₂ <;> simp_all
+      fin_cases j₁ <;> fin_cases j₂ <;> simp_all <;>
+        exact absurd h1 (Finset.singleton_nonempty _).ne_empty.symm
     subst hj
     have h1 := congrFun h j₁
     simp only [threeLabel] at h1

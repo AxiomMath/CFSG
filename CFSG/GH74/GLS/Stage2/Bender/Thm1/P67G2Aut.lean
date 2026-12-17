@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.Chevalley.DiagonalFieldActorData
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -51,7 +52,7 @@ theorem g2_three_odd_mem {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K
       exactNormalAut ReeTag.G2.tag K 1 (fr ^ j) 0 := by
     rw [hj, finiteExceptionalAut_pow_two_mul,
       exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2
-        (σ := fr ^ j) (ringAut_pow_apply_of_frobenius hfr j)]
+        (σ := fr ^ j) (pow_apply_eq_pow_of_frobenius hfr j)]
   refine mem_diagonalFieldActors_of_entrywise ReeTag.G2.tag K α g (fr ^ j) fun x => ?_
   have hx : (α x : ModGL ReeTag.G2.tag K) = (g : ModGL ReeTag.G2.tag K) *
       ((ReeTag.G2.finiteExceptionalAut K ^ (k : ℕ)) x : ModGL ReeTag.G2.tag K) *

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -98,7 +99,7 @@ theorem L_normalizes_of_proper_overgroup [Finite G] {S₀ X : Subgroup G} (ρ : 
     (fun x hx => hSX hx : S₀.subgroupOf L ≤ X.subgroupOf L) hX'
   intro x hx
   have hxL : x ∈ L := hXL hx
-  have h1 := (A312.mem_normalizer_map_subtype_iff L (S₀.subgroupOf L) ⟨x, hxL⟩).mp
+  have h1 := (mem_normalizer_subtype_iff L (S₀.subgroupOf L) ⟨x, hxL⟩).mp
     (h (show (⟨x, hxL⟩ : ↥L) ∈ X.subgroupOf L from hx))
   rwa [Subgroup.map_subgroupOf_eq_of_le hS.1] at h1
 

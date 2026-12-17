@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseII2
 public import CFSG.Quasithin.Recognition.Stroth.L2ChiefNatural
 public import CFSG.Quasithin.Vol2.Ch3g316Red
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Small
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -119,7 +121,7 @@ private theorem relIndex_centralizer_cjSub {G : Type} [Group G] (g : G) (X U : S
     (MulAut.conj g).injective
 
 omit [Finite G] in
-private theorem sup_eq_of_normal_not_le_pCoreOf {H K : Subgroup G}
+public theorem sup_eq_of_normal_not_le_pCoreOf {H K : Subgroup G}
     (hsim : IsSimpleGroup (oTwoQuot ↥H)) (hKH : K ≤ H)
     (hKn : H ≤ Subgroup.normalizer (K : Set G)) (hnot : ¬ K ≤ pCoreOf 2 H) :
     K ⊔ pCoreOf 2 H = H := by
@@ -140,7 +142,7 @@ private theorem sup_eq_of_normal_not_le_pCoreOf {H K : Subgroup G}
     rw [hbot] at hxmem
     have hx1 : π ⟨x, hxH⟩ = 1 := Subgroup.mem_bot.mp hxmem
     have hxR : (⟨x, hxH⟩ : ↥H) ∈ pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp hx1
-    exact (CFSG.mem_openPCoreOf_iff (⟨x, hxH⟩ : ↥H)).mpr hxR
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hxH⟩ : ↥H)).mpr hxR
   have htop : Kq = ⊤ :=
     (IsSimpleGroup.eq_bot_or_eq_top_of_normal Kq).resolve_left hKqne
   refine le_antisymm (sup_le hKH (pCoreOf_le 2 H)) ?_
@@ -153,7 +155,7 @@ private theorem sup_eq_of_normal_not_le_pCoreOf {H K : Subgroup G}
     change π (k⁻¹ * ⟨h, hh⟩) = 1
     rw [map_mul, map_inv, hkπ, inv_mul_cancel]
   have hq : (k : G)⁻¹ * h ∈ pCoreOf 2 H :=
-    (CFSG.mem_openPCoreOf_iff _).mpr hker
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hker
   rw [F1.mem_sup_iff_exists_mul_of_normalizes
     (H := K) (K := pCoreOf 2 H) ((pCoreOf_le 2 H).trans hKn)]
   exact ⟨(k : G), hkK, (k : G)⁻¹ * h, hq, by group⟩
@@ -340,8 +342,8 @@ theorem str83_partTwo_caseB_steps123
       rw [← hpCore2]
       exact le_of_eq hKQ2.symm
     have hO2K : oTwoUpper H ≤ K :=
-      CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup'
-        (X := H) (Y := K) (T := Q2 L1 L2 S) hHK
+      SBd2.oTwoUpper_le_of_le_sup_two
+        (X := H) (A := K) (B := Q2 L1 L2 S) hHK
         (pCoreOf_isPGroup 2 (P2 L1 L2 S)) (fun q hq => hKnormal (hSH (hQ2S hq)))
     have hcomm : ⁅X, oTwoUpper H⁆ = ⊥ := by
       rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -359,7 +361,7 @@ theorem str83_partTwo_caseB_steps123
   have hJ2 : ¬ thompsonJ S ≤ Q2 L1 L2 S :=
     not_thompsonJ_le_Q2_of_caseII hF hB hB1 hII
   obtain ⟨A, hAmax, hAnQ2⟩ :=
-    CFSG.Quasithin.Ch3g316.exists_isMaxElemAbelian_not_le_pCoreOf (T := S) (Q := Q2 L1 L2 S) hJ2
+    S15223.exists_isMaxElemAbelian_not_le (Q := S) (O := Q2 L1 L2 S) hJ2
   have hAS : A ≤ S := hAmax.1
   have hAe : IsElemAbelian 2 A := hAmax.2.1
   obtain ⟨t, htA, htQ2⟩ : ∃ t, t ∈ A ∧ t ∉ Q2 L1 L2 S := by
@@ -384,7 +386,7 @@ theorem str83_partTwo_caseB_steps123
   have hArel : B.relIndex A ≤ 2 ^ (2 * a + 1) := by
     rw [hBdef, Subgroup.inf_relIndex_left]
     calc (Q2 L1 L2 S).relIndex A ≤ (Q2 L1 L2 S).relIndex S :=
-          Subgroup.relIndex_le_of_le_right hAS (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_right hAS (relIndex_ne_zero_of_finite' _ _)
       _ = 2 ^ (2 * a + 1) := by
           have h := str86_relIndex_q2_s (n := 2 * a + 1) hF hB (by omega) hL2
           simpa using h
@@ -429,7 +431,7 @@ theorem str83_partTwo_caseB_steps123
       inf_le_inf_left E' (Q1_le_centralizer_Z1 L1 L2 S)
     have hrelCV : (E' ⊓ Subgroup.centralizer (V : Set G)).relIndex E' ≤
         (E' ⊓ Q1 L1 L2 S).relIndex E' :=
-      Subgroup.relIndex_le_of_le_left hCVE (D15Proof.relIndex_ne_zero _ _)
+      Subgroup.relIndex_le_of_le_left hCVE (relIndex_ne_zero_of_finite' _ _)
     have hbq : (Subgroup.centralizer (Z1 L1 L2 S : Set G)).relIndex E' ≤
         2 ^ (2 * a + 1) := by
       rw [← Subgroup.inf_relIndex_left E' (Subgroup.centralizer (Z1 L1 L2 S : Set G))]
@@ -441,7 +443,7 @@ theorem str83_partTwo_caseB_steps123
       exact Subgroup.relIndex_le_of_le_left
         (inf_le_inf_left (Z1 L1 L2 S)
           (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr huE')))
-        (D15Proof.relIndex_ne_zero _ _)
+        (relIndex_ne_zero_of_finite' _ _)
     have hsq : ((Subgroup.centralizer (Z1 L1 L2 S : Set G)).relIndex E') ^ 2 ≤
         (Subgroup.centralizer (E' : Set G)).relIndex (Z1 L1 L2 S) :=
       (Nat.pow_le_pow_left hbq 2).trans (hdispU.trans hmonoU)
@@ -475,7 +477,7 @@ theorem str83_partTwo_caseB_steps123
   have hmonoCA : (Subgroup.centralizer (B : Set G)).relIndex X ≤
       (Subgroup.centralizer (A : Set G)).relIndex X :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le hBA)
-      (D15Proof.relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   have hbeta_le : (B ⊓ Subgroup.centralizer (X : Set G)).relIndex B ≤ B.relIndex A := by
     have h1 : (B ⊓ Subgroup.centralizer (X : Set G)).relIndex B *
         (B ⊓ Subgroup.centralizer (X : Set G)).relIndex B ≤
@@ -489,7 +491,7 @@ theorem str83_partTwo_caseB_steps123
         _ = (B ⊓ Subgroup.centralizer (X : Set G)).relIndex B * B.relIndex A := hAlphaBeta
         _ = B.relIndex A * (B ⊓ Subgroup.centralizer (X : Set G)).relIndex B := by ring
     exact Nat.le_of_mul_le_mul_right h1
-      (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _))
+      (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
   have hAlphaBeta_le : (A ⊓ Subgroup.centralizer (X : Set G)).relIndex A ≤
       (2 ^ (2 * a + 1)) ^ 2 := by
     rw [hAlphaBeta]
@@ -509,7 +511,7 @@ theorem str83_partTwo_caseB_steps123
       (2 ^ (2 * a + 1)) ^ 2 :=
     (Subgroup.relIndex_le_of_le_left
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr htA))
-      (D15Proof.relIndex_ne_zero _ _)).trans hXCA_le_q2
+      (relIndex_ne_zero_of_finite' _ _)).trans hXCA_le_q2
   have hCount : ∀ c : ℕ, IsChiefSeriesFrom H X X c → c = 2 := by
     intro c hser
     have hc2 : 2 ≤ c := by

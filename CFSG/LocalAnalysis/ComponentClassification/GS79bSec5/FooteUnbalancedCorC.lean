@@ -21,6 +21,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceHe
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainEqualOrderComposition
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainRankDominant
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSwapReplacement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -71,7 +76,7 @@ theorem Config.alternating_of_target_of_footeUnbalanced
       (GrSLit.heldFixedInput_of_inner GrSLit.HeldFix.isL34Type_of_isPComponent_centralizer_heA0
           GrSLit.HeldFix.not_isPComponent_centralizer_heT1P)
       GrSLit.l34FixedInput GrSLit.a7FixedInput GrSLit.l2FixedInput hnonab hK hz hU hUM
-    have hs := FooteLit.isSimpleGroup_of_lieModel_psl_two hL
+    have hs := Blueprint.LieModel.isSimpleGroup_psl_two hL
     have hcard := GSThmB.card_of_lieModel_psl_two hp2 hL
     have hq : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
     rcases hR with hHe' | h34' | h7' | h5' | h7''
@@ -84,7 +89,7 @@ theorem Config.alternating_of_target_of_footeUnbalanced
     · exact GrSLit.false_of_psl34_of_psl_two h34' hp2 hL
     · obtain ⟨e7⟩ := h7'
       have hc : Nat.card (M ⧸ Open.fusionZStar M) = 2520 := by
-        rw [Nat.card_congr e7.toEquiv, GSThmB.card_alternatingGroup_seven]
+        rw [Nat.card_congr e7.toEquiv, card_alt7]
       have hZ := GrSLit.fusionZStar_eq_pPrimeCore_of_simple hs (fusionZStar_ne_top (by omega))
       rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv, hcard] at hc
       exact GSThmB.ordA_one_ne_2520 _ hc
@@ -285,7 +290,7 @@ theorem Config.eq_of_held_target_of_footeUnbalanced
     have : Nontrivial (alternatingGroup (Fin 7)) :=
       alternatingGroup.nontrivial_of_three_le_card (by simp)
     exact not_le_oddIn_of_nontrivial e.toEquiv.nontrivial
-  have hawN : a ∈ normalizer (M : Set X) := mem_normalizer_of_conjugate_eq hMa
+  have hawN : a ∈ normalizer (M : Set X) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hMa
   have houter : ∀ (w : X) (hw2 : orderOf w = 2), w ∈ S ⊓ coreActionKernel J → w * b = b * w →
       (∀ e ∈ E, e * w = w * e) → ∃ hwM : w ∈ normalizer (M : Set X),
         oddQuotConj M ⟨w, hwM⟩ ∉ (MulAut.conj : (↥M ⧸ pPrimeCore 2 ↥M) →*
@@ -302,9 +307,9 @@ theorem Config.eq_of_held_target_of_footeUnbalanced
     have hwT : w ∈ normalizer (T : Set X) := by
       have : (pLayer ↥(J ⊓ centralizer ({b} : Set X)) 2).Characteristic :=
         CatalogueBPrimeJoin.pLayer_characteristic
-      exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic
+      exact normalizer_le_normalizer_map_characteristic
         (J ⊓ centralizer ({b} : Set X)) (pLayer ↥(J ⊓ centralizer ({b} : Set X)) 2)
-        (normalizer_inf_mem hwN (Subgroup.le_normalizer hwCb))
+        (mem_normalizer_inf_of_mem hwN (Subgroup.le_normalizer hwCb))
     have hwM : w ∈ normalizer (M : Set X) :=
       mem_normalizer_of_le hMb hMc hTM hTperf hTO hwCb hwT
     refine ⟨hwM, ?_⟩
@@ -399,9 +404,9 @@ theorem Config.eq_of_diagonal_target_of_footeUnbalanced
   have hab : a * b = b * a := (mem_centralizer_singleton_iff.mp (mem_inf.mp (hSH hbS)).1).symm
   have hbZ : b ∉ center X := GSLit.not_mem_center_of_orderOf_eq_two hnonab hb
   have hcc : ∀ (K : Subgroup X) {g : X}, g * g = 1 → conjugate (conjugate K g) g = K :=
-    fun K g hg => by rw [conjugate_conjugate, hg, conjugate_one]
+    fun K g hg => by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hg, LiteratureLocal.conjugate_one']
   have hcmono : ∀ {K L : Subgroup X} (g : X), K ≤ L → conjugate K g ≤ conjugate L g :=
-    fun g hKL x hx => mem_conjugate_iff.mpr (hKL (mem_conjugate_iff.mp hx))
+    fun g hKL x hx => SolAltLit.mem_conjugate_iff_conj.mpr (hKL (SolAltLit.mem_conjugate_iff_conj.mp hx))
   obtain ⟨hMab, hMac⟩ := UGSChain.conjugate_isPComponent_centralizer hab hMb hMc
   have hW : GrSLit.GSWeakCorr a J b M := ⟨ha, hb, hab, hJa, hJ, hMb, hMc, hbN, hbc, hTM⟩
   have h7nt : Nontrivial (alternatingGroup (Fin 7)) :=
@@ -427,7 +432,7 @@ theorem Config.eq_of_diagonal_target_of_footeUnbalanced
       exact mem_coreActionKernel.mpr ⟨hAN hbA, h1.2⟩
     obtain ⟨⟨-, -, -, -, -, hKw, hKwc, -, -, -⟩, hKwa, -⟩ := id hKiso
     have hVM := fixedLayer_le_of_isoCorr hS hK hKiso hW hwb hbZ hbK hbK'
-    have hKww : conjugate Kw w = Kw := conjugate_eq_self_of_le_centralizer hKw
+    have hKww : conjugate Kw w = Kw := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hKw
     have hKe : ∀ k ∈ Kw ⊔ conjugate Kw w, k⁻¹ * b⁻¹ * k * b ∈
         (pPrimeCore 2 (centralizer ({w} : Set X))).map (centralizer ({w} : Set X)).subtype := by
       rw [hKww, sup_idem]
@@ -448,7 +453,7 @@ theorem Config.eq_of_diagonal_target_of_footeUnbalanced
       have h1 := hcmono a hKa
       rwa [hcc Kw haa] at h1)
     have hVa : conjugate V a = V := conjugate_eq_of_mem_normalizer
-      (UnbalancedGS.mem_normalizer_gsFixedLayer (mem_normalizer_of_conjugate_eq haKw)
+      (UnbalancedGS.mem_normalizer_gsFixedLayer (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq haKw)
         (mem_centralizer_singleton_iff.mpr hab))
     have key : ∀ {N₀ : Subgroup X}, N₀ ≤ centralizer ({b} : Set X) →
         IsPComponent 2 (N₀.subgroupOf (centralizer ({b} : Set X))) → N₀ ≠ conjugate N₀ a →
@@ -466,7 +471,7 @@ theorem Config.eq_of_diagonal_target_of_footeUnbalanced
       UGSChain.exists_orbit_component_of_le_pLayer hw2 hwb hVwb hVpc (hVV.trans hVE)
     obtain ⟨hNwb, hNwc⟩ := UGSChain.conjugate_isPComponent_centralizer hwb hNb hNc
     have hMaw : conjugate (conjugate M a) w = conjugate M a := by
-      rw [conjugate_conjugate, hwa, ← conjugate_conjugate, hMw]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hwa, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hMw]
     have hMa' : conjugate M a ≠ conjugate (conjugate M a) a := by
       rw [hcc M haa]
       exact hMa
@@ -498,7 +503,7 @@ theorem Config.eq_of_diagonal_target_of_footeUnbalanced
   obtain ⟨hMqb, hMqc⟩ := UGSChain.conjugate_isPComponent_centralizer hqb hMb hMc
   obtain ⟨hMaqb, hMaqc⟩ := UGSChain.conjugate_isPComponent_centralizer hqb hMab hMac
   have hTMq : gsFixedLayer J b ≤ conjugate M q ⊔ conjugate (conjugate M a) q := by
-    rw [← hTq, ← UnbalancedLayer.conjugate_sup]
+    rw [← hTq, ← SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate]
     exact hcmono q hTM
   have haS : a ∈ S := (mem_inf.mp (mem_inf_coreActionKernel_of_sylow ha hJa hSsyl)).1
   have haK : a ∈ coreActionKernel J :=
@@ -530,14 +535,14 @@ theorem Config.eq_of_diagonal_target_of_footeUnbalanced
     hh | hh | hh | hh
   · exact hMq hh.symm
   · apply hMaq
-    rw [← conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hh.symm
   · apply hMaq
-    rw [hqa', ← conjugate_conjugate, ← hh, hcc M haa]
+    rw [hqa', ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hh, hcc M haa]
   · apply hMq
     have h1 := congrArg (fun K => conjugate K a) hh
-    simp only [conjugate_conjugate] at h1
-    rw [haa, conjugate_one, hqa', mul_assoc, haa, mul_one] at h1
+    simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at h1
+    rw [haa, LiteratureLocal.conjugate_one', hqa', mul_assoc, haa, mul_one] at h1
     exact h1.symm
 
 theorem Config.isoCorr_of_weak_of_footeUnbalanced
@@ -627,7 +632,7 @@ theorem Config.gsMaximalUnbalancingTriple_of_steps_of_footeUnbalanced
       · exact hbH
       · exact hy
     obtain ⟨S, hSH, hSsyl, hbyS⟩ :=
-      UGSChain.exists_sylow_two_le hle (isPGroup_closure_pair hbb hyy hUL.2.2.1)
+      UGSChain.exists_sylow_two_le hle (isPGroup_two_closure_pair hbb hyy hUL.2.2.1)
     have hbS : b ∈ S := hbyS (subset_closure (Set.mem_insert b {y}))
     have hyS : y ∈ S := hbyS (subset_closure (Set.mem_insert_of_mem b (Set.mem_singleton y)))
     obtain ⟨E', hE', hE'S⟩ := h.exists_le_sylow hSsyl
@@ -647,7 +652,7 @@ theorem Config.gsMaximalUnbalancingTriple_of_steps_of_footeUnbalanced
       · exact hKL.symm
       · have haa : a * a = 1 := by rw [← pow_two, ← ha, pow_orderOf_eq_one]
         have hKa := conjugate_eq_of_sup_eq (UnbalancedGS.gsIsoCorr_iff_sup.mp hKiso).2.1
-        rw [← hKa, hKL, conjugate_conjugate, haa, conjugate_one]
+        rw [← hKa, hKL, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
     rw [hLK]
     exact centralLex hSol hE' hmax hSH hSsyl hE'S b K hb hcomm hKiso hbc
 
@@ -680,7 +685,7 @@ theorem Config.isoInput_of_steps_of_footeUnbalanced
     · exact hbH
     · exact hy
   obtain ⟨S, hSH, hSsyl, hbyS⟩ :=
-    UGSChain.exists_sylow_two_le hle (isPGroup_closure_pair hbb hyy hyb.symm)
+    UGSChain.exists_sylow_two_le hle (isPGroup_two_closure_pair hbb hyy hyb.symm)
   have hbS : b ∈ S := hbyS (subset_closure (Set.mem_insert b {y}))
   have hyS : y ∈ S := hbyS (subset_closure (Set.mem_insert_of_mem b (Set.mem_singleton y)))
   obtain ⟨E', hE', hE'S⟩ := h.exists_le_sylow hSsyl
@@ -750,7 +755,7 @@ theorem corollaryCStatement_of_steps_of_footeUnbalanced
     ⟨⟨p, f, -, hp2, -, hL⟩, -⟩ | ⟨hB2a, hB2b⟩
   · obtain ⟨e7⟩ := h.equiv
     have hc := GSThmB.card_of_lieModel_psl_two hp2 hL
-    rw [Nat.card_congr e7.toEquiv, GSThmB.card_alternatingGroup_seven] at hc
+    rw [Nat.card_congr e7.toEquiv, card_alt7] at hc
     exact GSThmB.ordA_one_ne_2520 _ hc.symm
   · have hE2 : IsPGroup 2 E := IsPGroup.of_card (n := 2) (by rw [h.card_eq]; norm_num)
     obtain ⟨S, hSH, hSsyl, -⟩ := UGSChain.exists_sylow_two_le h.le_H hE2

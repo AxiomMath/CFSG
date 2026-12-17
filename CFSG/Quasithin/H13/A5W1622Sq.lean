@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5W13616a
 public import CFSG.Quasithin.MS93.C134SqCond
 public import CFSG.Quasithin.Vol2.Ch11SecA15Z1d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem c134SqCond_Tv (h1222 : Stmt12_2_2)
     rw [hAdef, omegaOneCenterOf, omegaOneOf, Subgroup.closure_le]
     exact fun x hx => hx.1.1
   have hTA : T ≤ Subgroup.normalizer (A : Set G) :=
-    (hTvn.trans (CFSG.QuasithinUnique.normalizer_le_normalizer_of_characteristic hT₁ hchar)).trans
+    (hTvn.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hT₁ hchar)).trans
       (CFSG.Quasithin.Vol2.Ch11.SecA.normalizer_le_normalizer_omegaOneCenterOf T₁)
   obtain ⟨t, htT, htv⟩ : ∃ t ∈ T, t ∉ S.Tv := by
     by_contra hc
@@ -151,7 +152,7 @@ theorem c134SqCond_Tv (h1222 : Stmt12_2_2)
   have hDT : D ≤ T := fun y hy => hTvT (hT₁ (hAT₁ hy.1))
   have hD2 : IsPGroup 2 D := S.isPGroup_T.to_le hDT
   have hle : D ≤ pCoreOf 2 (K₀ ⊔ T) :=
-    CFSG.QuasithinUnique.le_pCoreOf_of_normalizes (hDT.trans le_sup_right) hDN hD2
+    GroupTheory.le_pCoreOf_of_le_normalizer' (hDT.trans le_sup_right) hDN hD2
   rw [hO] at hle
   exact (Subgroup.mem_bot.mp (hle ⟨hxA, hxK, htxK⟩))
 

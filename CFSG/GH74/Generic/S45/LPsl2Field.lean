@@ -1,8 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAction
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+public import CFSG.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.GH74.Generic.S45
 open CFSG CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.ComponentClassification.AutL2Facts
 open scoped MatrixGroups
-
-theorem odd_sq_mod_eight {m : ℕ} (hm : Odd m) : (m * m) % 8 = 1 := by
-  have h : m % 8 = 1 ∨ m % 8 = 3 ∨ m % 8 = 5 ∨ m % 8 = 7 := by
-    obtain ⟨k, hk⟩ := hm
-    omega
-  rw [Nat.mul_mod]
-  rcases h with h | h | h | h <;> rw [h]
 
 theorem isSquare_two_of_fieldAut {F : Type*} [Field F] [Finite F] (hF : ringChar F ≠ 2)
     (σ : F ≃+* F) (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) : IsSquare (2 : F) := by
@@ -30,7 +25,7 @@ theorem isSquare_two_of_fieldAut {F : Type*} [Field F] [Finite F] (hF : ringChar
   let _ : Algebra (ZMod p) F := ZMod.algebra F p
   let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) F) :
@@ -157,7 +152,7 @@ theorem exists_fixed_order_four_of_field {F : Type} [Field F] [Finite F]
     (hK : IsOddPrimePower (Nat.card F)) (hF : ringChar F ≠ 2) (g : PGammaL2 F) (hg : orderOf g = 2)
     (hfield : g.right ≠ 1) :
     ∃ x : PSL2 F, semilinearAction F g x = x ∧ orderOf x = 4 := by
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hK g hg hfield
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hK g hg hfield
   have hg2 : g * g = 1 := by
     have h := pow_orderOf_eq_one g
     rw [hg, pow_two] at h

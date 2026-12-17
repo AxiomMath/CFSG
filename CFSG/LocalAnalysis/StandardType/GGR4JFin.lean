@@ -142,10 +142,10 @@ private theorem r4f_case {G : Type} [Group G] {Bs : Subgroup G}
         = (bV.repr (h' (f j))) i - (α' (f o) (h' (f j))) * (bV.repr (h' (f o))) i := by
       calc (bV.repr (h' (f j)) - α' (f o) (h' (f j)) • bV.repr (h' (f o))) i
           = (bV.repr (h' (f j))) i - (α' (f o) (h' (f j)) • bV.repr (h' (f o))) i :=
-            Finsupp.sub_apply _ _ _
+            sub_apply _ _ _
         _ = (bV.repr (h' (f j))) i - (α' (f o) (h' (f j))) *
               (bV.repr (h' (f o))) i := by
-              rw [Finsupp.smul_apply, smul_eq_mul]
+              rw [smul_apply, smul_eq_mul]
     rw [hsub]
     have hj : (bV.repr (h' (f j))) i = if i = j then 1 else 0 := by
       rw [← congrArg bV.repr (hbV j), Module.Basis.repr_self_apply]

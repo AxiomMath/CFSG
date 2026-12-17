@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Util
 public import CFSG.Milestones.ASVolI.A2OddAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -148,42 +151,6 @@ end L2Model
 
 section InnGeneral
 
-theorem burnsideAut_inn_normal (S : Type*) [Group S] :
-    (MulAut.conj : S →* MulAut S).range.Normal :=
-  ⟨fun _ ⟨y, hy⟩ χ => ⟨χ y, by rw [← hy, burnsideAut_mul_conj_mul_inv]⟩⟩
-
-theorem burnsideAut_map_conj_map_conj {S : Type*} [Group S] (U : Subgroup S) (φ : MulAut S) :
-    (U.map (MulAut.conj : S →* MulAut S)).map (MulAut.conj φ).toMonoidHom =
-      (U.map φ.toMonoidHom).map (MulAut.conj : S →* MulAut S) := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext y : 1
-  exact burnsideAut_mul_conj_mul_inv φ y
-
-theorem burnsideAut_mem_normalizer_map_conj {S : Type*} [Group S] {U : Subgroup S} {φ : MulAut S}
-    (hφ : U.map φ.toMonoidHom = U) :
-    φ ∈ Subgroup.normalizer ((U.map (MulAut.conj : S →* MulAut S) : Subgroup (MulAut S)) :
-      Set (MulAut S)) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change Subgroup.map (MulAut.conj φ).toMonoidHom _ = _
-  rw [burnsideAut_map_conj_map_conj, hφ]
-
-theorem burnsideAut_conj_injective {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro y hy
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h1 := congrArg (fun φ : MulAut S => φ x) (MonoidHom.mem_ker.1 hy)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc x * y = y * x * y⁻¹ * y := by rw [h1]
-    _ = y * x := by group
-
-theorem burnsideAut_map_inn_congr {S M : Type*} [Group S] [Group M] (e : S ≃* M) :
-    (MulAut.conj : M →* MulAut M).range.map (MulAut.congr e.symm).toMonoidHom =
-      (MulAut.conj : S →* MulAut S).range :=
-  CFSG.RankThree.PartTwo.KFacts.map_innAut_congr e.symm
-
 end InnGeneral
 
 section L2Family
@@ -272,18 +239,18 @@ theorem burnsideAut_a315_L2 {G : Type} [Group G] {L T B : Subgroup G}
   have hLn : L.Normal := burnsideA315x_normal h
   have hLie : CFSG.Quasithin.A315.IsLieChar2 n ↥L := Or.inl hL
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := id hL
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Ψ := projectiveSpecialLinearGroupEquivStatedProj 2 K with hΨ
   set U : Subgroup (PSL2 K) := psl2UpperUnipotentSubgroup K with hU
   obtain ⟨Q, hQ⟩ := psl2UpperUnipotent_isSylow K hK
   have hUsyl : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤ := by
     rw [hU, ← hQ]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow (e₀.trans Ψ.symm)
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow Q
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq (e₀.trans Ψ.symm)
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hZ := psl2_center_eq_bot K
-  have hcinj := burnsideAut_conj_injective hZ
+  have hcinj := conj_injective_of_center_bot hZ
   set D : Subgroup (PSL2 K) := burnsideAut_psl2Diag K with hD
   have hn1 : 1 ≤ n := by omega
   refine burnsideAut_case5_of_model h n hn hLie e he
@@ -295,14 +262,14 @@ theorem burnsideAut_a315_L2 {G : Type} [Group G] {L T B : Subgroup G}
     rw [burnsideAut_map_inn_congr]
     exact burnsideAut_inn_le_innDiag ↥L
   ·
-    have := burnsideAut_inn_normal (PSL2 K)
+    have := normal_range_conj (PSL2 K)
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   ·
     rintro _ ⟨σ, rfl⟩
     exact burnsideAut_mem_normalizer_map_conj (burnsideAut_map_psl2FieldAut_upper σ)
   ·
-    rw [burnsideAut_range_inf_normalizer _ hcinj, psl2UpperUnipotent_normalizer_eq_borel,
+    rw [range_inf_normalizer_eq _ hcinj, psl2UpperUnipotent_normalizer_eq_borel,
       burnsideAut_psl2Borel_eq_sup, Subgroup.map_sup]
   ·
     refine burnsideAut_map_le_normalizer_map _ ?_

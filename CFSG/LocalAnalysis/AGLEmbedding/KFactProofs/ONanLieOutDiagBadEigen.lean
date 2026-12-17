@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBadBlock
 public import CFSG.RankThree.PartOne.KC.UnitaryOrthonormalEigenbasis
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -58,14 +59,6 @@ theorem exists_orthonormal_eigenvectors (h : UnitaryFieldData 2 2 K) {n : ℕ}
     simp only [stdHermForm_apply] at this
     rw [this]
     simp [Fin.cast_inj]
-
-theorem pow_mulVec_of_eigen {n : ℕ} {A : Matrix (Fin n) (Fin n) K} {w : Fin n → K} {μ : K}
-    (hw : A *ᵥ w = μ • w) (k : ℕ) : (A ^ k) *ᵥ w = μ ^ k • w := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hw, smul_smul, pow_succ',
-      mul_comm]
 
 theorem det_eq_prod_of_eigen {n : ℕ} (h : UnitaryFieldData 2 2 K) (A : Matrix (Fin n) (Fin n) K)
     (v : Fin n → Fin n → K) (μ : Fin n → K) (hv : ∀ j, A *ᵥ v j = μ j • v j)
@@ -131,7 +124,7 @@ theorem exists_frame {n : ℕ} (h : UnitaryFieldData 2 2 K) (hn : 10 ≤ n)
     simp [hj] at this
   have hμ5 : ∀ j, μ j ^ 5 = 1 := by
     intro j
-    have h1 := pow_mulVec_of_eigen (hv j) 5
+    have h1 := mulVec_pow_eigen (hv j) 5
     rw [hA5, Matrix.one_mulVec] at h1
     have h2 : (1 - μ j ^ 5) • v j = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
     rcases smul_eq_zero.1 h2 with h3 | h3

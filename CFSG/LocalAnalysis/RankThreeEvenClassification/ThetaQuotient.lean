@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaIntersection
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -23,15 +24,6 @@ theorem solvablePrimeComplementCore_map_le_of_surjective {G : Type u} {otherGrou
       (f := homomorphism.subgroupMap (solvablePrimeComplementCore G prime))
       (homomorphism.subgroupMap_surjective _)
   · exact fun hdiv => hcomplement (hdiv.trans (Subgroup.card_map_dvd _ homomorphism))
-
-theorem complement_normal_of_central_kernel {G : Type u} [Group G]
-    (kernel complement : Subgroup G) (hcentral : kernel ≤ Subgroup.center G)
-    (hcomplement : complement.IsComplement' kernel) : complement.Normal := by
-  apply Subgroup.normalizer_eq_top_iff.mp
-  apply top_le_iff.mp
-  rw [← hcomplement.sup_eq_top]
-  exact sup_le Subgroup.le_normalizer
-    (hcentral.trans (Subgroup.center_le_normalizer (complement : Set G)))
 
 theorem solvable_of_solvable_kernel_and_range {G : Type u} {otherGroup : Type v}
     [Group G] [Group otherGroup] (homomorphism : G →* otherGroup)

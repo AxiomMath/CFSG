@@ -7,6 +7,9 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreGW
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernel
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -112,8 +115,8 @@ theorem eq_t_of_mem_T (h : Setting G L D t) {c : G}
   right
   have := h.T_facts.1
   have hord : orderOf c = 2 := orderOf_eq_prime hc2 h1
-  have := ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic (a := (⟨c, hc⟩ :
-    (centralizer (L : Set G) ⊓ centralizer ({t} : Set G) : Subgroup G))) (b := ⟨t, h.t_mem_T⟩)
+  have := Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (u := (⟨c, hc⟩ :
+    (centralizer (L : Set G) ⊓ centralizer ({t} : Set G) : Subgroup G))) (v := ⟨t, h.t_mem_T⟩)
     (by rw [orderOf_mk, hord]) (by rw [orderOf_mk, h.order])
   exact congrArg Subtype.val this
 
@@ -156,7 +159,7 @@ theorem exists_conj_iff (h : Setting G L D t) (x : centralizer ({t} : Set G)) :
   · rintro ⟨m, hm⟩
     have e : (x : G) = m * ((m : G)⁻¹ * x) := by group
     rw [e]
-    exact mul_mem (mem_sup_left m.2) (mem_sup_right (h.inv_mul_mem_T x m hm))
+    exact mul_mem (Subgroup.mem_sup_left m.2) (Subgroup.mem_sup_right (h.inv_mul_mem_T x m hm))
   · intro hx
     obtain ⟨l, hl, c, hc, hlc⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute comm_T hx
     refine ⟨⟨l, hl⟩, MulEquiv.ext fun y => Subtype.ext ?_⟩
@@ -216,11 +219,6 @@ theorem eq_or_eq_mul_t (h : Setting G L D t) {y : G}
 
 end Setting
 
-omit [Finite G] in
-theorem card_eq_card_ker_mul_card_range' {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (ψ : X →* Y) : Nat.card X = Nat.card ψ.ker * Nat.card ψ.range := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-
 theorem card_le_of_theta' {Q : Type} [Group Q]
     (hconj : Function.Injective (MulAut.conj : Q →* MulAut Q)) {H C : Subgroup G}
     (θ : H →* MulAut Q) (hθ1 : ∀ h : H, θ h = 1 ↔ (h : G) ∈ C)
@@ -232,7 +230,7 @@ theorem card_le_of_theta' {Q : Type} [Group Q]
     Nat.card B ≤ 2 * 2 ^ 6 := by
   set ψ : B →* MulAut Q := θ.comp (Subgroup.inclusion hBH)
   have hψ : ∀ b : B, ψ b = θ ⟨b, hBH b.2⟩ := fun b => rfl
-  rw [card_eq_card_ker_mul_card_range' ψ]
+  rw [card_eq_ker_mul_range ψ]
   refine Nat.mul_le_mul ?_ ?_
   · have h := hC2 (ψ.ker.map B.subtype) (by
       rintro _ ⟨b, hb, rfl⟩
@@ -266,10 +264,6 @@ theorem card_le_of_theta' {Q : Type} [Group Q]
         exact hsq _ b.2)
       rw [this, map_one]
 
-omit [Finite G] in
-theorem isPGroup_of_sq {B : Subgroup G} (hsq : ∀ b ∈ B, b ^ 2 = 1) : IsPGroup 2 B :=
-  fun b => ⟨1, Subtype.ext (by simpa using hsq _ b.2)⟩
-
 theorem relIndex_le_two_of_dvd_six {H N B : Subgroup G} (hN : (N.subgroupOf H).Normal)
     (h6 : N.relIndex H ∣ 6) (hBH : B ≤ H) (hsq : ∀ b ∈ B, b ^ 2 = 1) : N.relIndex B ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -277,7 +271,7 @@ theorem relIndex_le_two_of_dvd_six {H N B : Subgroup G} (hN : (N.subgroupOf H).N
     have h1 := Subgroup.relIndex_dvd_index_of_normal (N.subgroupOf H) (B.subgroupOf H)
     rw [Subgroup.relIndex_subgroupOf hBH] at h1
     exact h1.trans h6
-  obtain ⟨n, hn⟩ := (isPGroup_of_sq hsq).exists_card_eq
+  obtain ⟨n, hn⟩ := (OddStandard.Solomon75.isPGroup_two_of_sq hsq).exists_card_eq
   have hdB : N.relIndex B ∣ 2 ^ n := hn ▸ Subgroup.index_dvd_card _
   obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdB
   rw [hk'] at hd6 ⊢

@@ -5,6 +5,7 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.Rank
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.GH74.E2
 
 open Subgroup
 open scoped Pointwise
-
-theorem isCyclic_of_rank_le_one {A : Type*} [Group A] [Finite A] (h : Group.rank A ≤ 1) :
-    IsCyclic A := by
-  obtain ⟨s, hs, hcl⟩ := Group.rank_spec A
-  obtain ⟨x, hx⟩ := Finset.card_le_one_iff_subset_singleton.mp (hs ▸ h : s.card ≤ 1)
-  rw [isCyclic_iff_exists_zpowers_eq_top]
-  refine ⟨x, top_unique ?_⟩
-  rw [← hcl, Subgroup.zpowers_eq_closure]
-  refine Subgroup.closure_mono fun y hy => ?_
-  have := hx hy
-  simpa using this
 
 theorem exists_noncyclic_sylow_two_of_quasisimple {Q : Type*} [Group Q] [Finite Q]
     (hQ : IsQuasisimple Q) : ∃ T : Subgroup Q, IsPGroup 2 T ∧ 2 ≤ Group.rank T := by
@@ -61,3 +51,20 @@ theorem exists_noncyclic_sylow_two_of_quasisimple {Q : Type*} [Group Q] [Finite 
   exact Group.IsPerfect.not_isSolvable Q hsolv
 
 end CFSG.GH74.E2
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public lemma rank_le_one_of_isCyclic {A : Type*} [Group A] [Finite A] (h : IsCyclic A) :
+    Group.rank A ≤ 1 := by
+  classical
+  obtain ⟨x, hx⟩ := isCyclic_iff_exists_zpowers_eq_top.mp h
+  have hS : Subgroup.closure ({x} : Set A) = ⊤ := by
+    rw [← Subgroup.zpowers_eq_closure]
+    exact hx
+  have hle : Group.rank A ≤ ({x} : Finset A).card :=
+    Group.rank_le (S := ({x} : Finset A)) (by simpa using hS)
+  simpa using hle
+
+end CFSG.OddStandard.SmallF3.Omega

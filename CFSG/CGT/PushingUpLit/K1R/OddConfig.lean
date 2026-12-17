@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.K1R.Defs
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem NoFourConfig.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {K : Type*}
     (e : P ≃* P') {β : MulAut P} {β' : MulAut P'} (hint : ∀ x, e (β x) = β' (e x))
     (h : NoFourConfig β K) : NoFourConfig β' K := by
   obtain ⟨S, hSn, hSs, ⟨a, b, hab⟩, ⟨φ⟩, hr⟩ := h
-  have hfix := OddClassSelector.map_fixedSubgroup_of_comm e β β' hint
+  have hfix := CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e β β' hint
   let eF : fixedSubgroup β ≃* fixedSubgroup β' :=
     ((fixedSubgroup β).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hfix)
@@ -65,7 +66,7 @@ theorem NoFourConfig.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {K : Type*}
       (fixedSubgroup β').subtype : Subgroup P') : Set P') =
       (fixedSubgroup β ⊓ centralizer ((S.map (fixedSubgroup β).subtype : Subgroup P) :
         Set P)).map e.toMonoidHom := by
-    rw [hmapS, ← CFSG.LocalAnalysis.SymplecticFourStandard.map_centralizer_mulEquiv, ← hfix,
+    rw [hmapS, ← map_centralizer_of_equiv, ← hfix,
       ← map_inf_eq _ _ _ e.injective]
   refine ⟨S.map eF.toMonoidHom, hSn.map _ eF.surjective, eS.symm.isSimpleGroup,
     ⟨eS a, eS b, fun h' => hab (eS.injective (by rw [map_mul, map_mul, h']))⟩,

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5MComp
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.CaseIIComp
 import CFSG.RankThree.PartOne.D4RC.Burnside
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem mem_normalizer_of_mem (h : Case2HypP p Y x) (hK : IsComponentOf K ⊤) (
   have hC : K.map (MulAut.conj s).toMonoidHom ≤ centralizer (K : Set Y) :=
     commutator_eq_bot_iff_le_centralizer.mp
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hK' hK hne)
-  exact h.ne_one (GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer (h.center_eq_bot hK) hxK
+  exact h.ne_one (thc_eq_one (h.center_eq_bot hK) hxK
     (hC ⟨x, hxK, hs⟩))
 
 theorem exists_decomp (h : Case2HypP p Y x) (hInn : KFactInnerAction) (hK : IsComponentOf K ⊤)
@@ -57,7 +58,7 @@ theorem exists_decomp (h : Case2HypP p Y x) (hInn : KFactInnerAction) (hK : IsCo
   have hZ := h.center_eq_bot hK
   obtain ⟨hsimple, hnonab⟩ := isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hZ
   have hxp : IsPGroup p (zpowers x) :=
-    elementary_isPGroup p _ (isElemAbelian_zpowers h.pow_eq_one)
+    elementary_isPGroup p _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.pow_eq_one)
   obtain ⟨Q, hQ, P, hP⟩ :=
     GL83Generic5MComp.exists_sylow_le_subgroupOf hxp (zpowers_le.mpr hxN)
   have hxQ : x ∈ (Q : Subgroup Y) := hQ (mem_zpowers x)
@@ -79,7 +80,7 @@ theorem exists_decomp (h : Case2HypP p Y x) (hInn : KFactInnerAction) (hK : IsCo
   have hrp : r ^ p = 1 := by
     have h1 : r ^ p * (r⁻¹ * x) ^ p = 1 := by
       rw [← hrc.mul_pow, mul_inv_cancel_left, h.pow_eq_one]
-    exact GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer hZ (pow_mem hrQK.2 p)
+    exact thc_eq_one hZ (pow_mem hrQK.2 p)
       ((eq_inv_of_mul_eq_one_left h1) ▸ inv_mem (pow_mem hc p))
   refine orderOf_eq_prime hrp fun hr1 => hxC ?_
   rwa [hr1, inv_one, one_mul] at hc

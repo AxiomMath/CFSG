@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75H.QuatZ
 public import CFSG.CGT.T75H.Rank1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.CGT.T75Q
 open CFSG.CGT.T75H
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {A C : Subgroup G} (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    {s : G} (hs : s ∈ A ⊔ C) : ∃ d ∈ A, ∃ c ∈ C, s = d * c := by
-  have hA : A ≤ Subgroup.centralizer (C : Set G) := fun a ha =>
-    Subgroup.mem_centralizer_iff.2 fun c hc => (hcomm a ha c hc).symm
-  have hs' : s ∈ ((A ⊔ C : Subgroup G) : Set G) := hs
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A C
-    (hA.trans (Subgroup.centralizer_le_normalizer _))] at hs'
-  obtain ⟨d, hd, c, hc, hdc⟩ := Set.mem_mul.1 hs'
-  exact ⟨d, hd, c, hc, hdc.symm⟩
 
 theorem false_of_sylow_split [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a)
     {S : Sylow 2 G} {A C : Subgroup G}
@@ -66,7 +57,7 @@ theorem false_of_sylow_split [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a 
     have hcS : (c : G) ∈ (S : Subgroup G) := hCS c.2
     have hdec : ∀ s ∈ (S : Subgroup G), ∃ d ∈ A, ∃ j : ℤ, s = d * (c : G) ^ j := by
       intro s hs
-      obtain ⟨d, hd, c', hc', rfl⟩ := exists_mul_of_mem_sup hcomm (hsup ▸ hs)
+      obtain ⟨d, hd, c', hc', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsup ▸ hs)
       obtain ⟨j, rfl⟩ := hCpow c' hc'
       exact ⟨d, hd, j, rfl⟩
     have hinf' : ∀ d ∈ A, ∀ j : ℤ, d * (c : G) ^ j = 1 → d = 1 ∧ (c : G) ^ j = 1 := by

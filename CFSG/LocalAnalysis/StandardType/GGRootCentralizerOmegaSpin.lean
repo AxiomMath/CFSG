@@ -70,11 +70,6 @@ theorem center_spinGroup_quadPlus_eq_bot_charTwo (hn : 3 ≤ n) :
     CharTwo.two_eq_zero
 
 omit [Finite K] in
-theorem spinAction_quadPlus_injective : Function.Injective (spinAction (quadPlus n K)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ← ker_spinMatrix, ker_spinMatrix_quadPlus_eq_bot
-    CharTwo.two_eq_zero]
-
-omit [Finite K] in
 theorem elementaryGroup_quadPlus_le_omegaGroup (hn : 3 ≤ n) :
     elementaryGroup (quadPlus n K) ≤
       omegaGroup (quadPlus n K) (nondegenerate_polarBilin_quadPlus n K) := by
@@ -203,3 +198,49 @@ end MinusLong
 end RootCentOmega
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.RCKC1
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+open CFSG.StandardType
+open CliffordAlgebra
+
+public theorem rckHOmM_exists_long {n : ℕ} {K : Type} [Field K] {b c : K}
+    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hn : 3 ≤ n)
+    {γ : Fin (minusDatum n hirr).rank → ℤ} (hγ : GGLongRoot (minusDatum n hirr) γ) :
+    ∃ (i j : Fin (n - 1)) (_ : i ≠ j) (s t : Bool),
+      toStdB (n - 1) γ = Pi.single i (boolSign s) + Pi.single j (boolSign t) := by
+  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hγ
+  refine CFSG.StandardType.RootCentOmega.exists_long_weylAction w ?_
+  rcases exists_toStdB_eq_of_mem_roots n hγ₀ with h | ⟨k, s, hk⟩
+  · exact h
+  · exfalso
+    set e : Fin (n - 1) → ℤ := Pi.single ⟨0, by omega⟩ 1 + Pi.single ⟨1, by omega⟩ 1 with he
+    have h01 : (⟨0, by omega⟩ : Fin (n - 1)) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
+    have hδ := ofStdB_mem_rootsB (n - 1) (e := e)
+      (Or.inl ⟨⟨0, by omega⟩, ⟨1, by omega⟩, 1, 1, h01, Or.inl rfl, Or.inl rfl, rfl⟩)
+    have h1 : @CFSG.LieType.Steinberg.ht (Fin (n - 1)) _ (ofStdB (n - 1) e) ≤
+        @CFSG.LieType.Steinberg.ht (Fin (n - 1)) _ γ₀ := hmax _ hδ
+    rw [ht_of_toStdB_eq_add (n - 1) (toStdB_ofStdB (n - 1) e),
+      ht_of_toStdB_eq_single (n - 1) hk] at h1
+    have hk' := k.isLt
+    cases s <;> simp [boolSign] at h1 <;> omega
+
+end CFSG.StandardType.RCKC1
+
+namespace CFSG.StandardType.GGOppRadOmega
+open CFSG.LieType.Universal.Spin
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem finite_spinGroup_quadPlus [Finite K] [CharP K 2] : Finite (spinGroup (quadPlus n K)) := by
+  have : Finite ((Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin n ⊕ Fin n → K)) :=
+    Finite.of_injective (fun e : (Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin n ⊕ Fin n → K) =>
+      (e : (Fin n ⊕ Fin n → K) → (Fin n ⊕ Fin n → K))) fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
+  exact Finite.of_injective _ RootCentOmega.spinAction_quadPlus_injective
+
+end CFSG.StandardType.GGOppRadOmega

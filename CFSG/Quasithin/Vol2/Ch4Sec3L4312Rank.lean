@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Rank
 public import CFSG.Quasithin.Vol2.KGNatSL3Lev
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -346,7 +347,7 @@ theorem exists_le_of_commuting' {𝓛 : Set (Subgroup Ω)}
       (A.map (MulAut.conj y).toMonoidHom = A → y * t = t * y) := by
     intro A hA hmvA
     obtain ⟨t, htA, hto, htj, hty⟩ := exists_t' (sSup_diff_le_centralizer hcomm hA)
-      (hKL.trans (sSup_eq_sup_sSup_diff hA).le) (hKL.trans (sSup_le_normalizer_sSup_diff hcomm A))
+      (hKL.trans (sSup_eq_sup_diff hA).le) (hKL.trans (sSup_le_normalizer_sSup_diff hcomm A))
       (hKB1 A hA hmvA) (hO2 A hA) hKp hn hF χ hχ hχk haK haodd
     refine ⟨t, htA, hto.trans hao, fun j hj => hao ▸ orderOf_dvd_of_pow_eq_one (htj j hj),
       fun hyA => hty y ?_ ?_ hyK hya⟩
@@ -537,7 +538,7 @@ theorem exists_le_of_commuting' {𝓛 : Set (Subgroup Ω)}
     have hdec : ∀ k ∈ K, ∃ x ∈ A₀, ∃ b ∈ B₀, x * b = k := by
       intro k hk
       have h1 : k ∈ ((A₀ ⊔ B₀ : Subgroup Ω) : Set Ω) := by
-        rw [← sSup_eq_sup_sSup_diff hA₀]
+        rw [← sSup_eq_sup_diff hA₀]
         exact hKL hk
       rw [Subgroup.coe_mul_of_left_le_normalizer_right A₀ B₀ hAN] at h1
       obtain ⟨x, hx, b, hb, hxb⟩ := h1

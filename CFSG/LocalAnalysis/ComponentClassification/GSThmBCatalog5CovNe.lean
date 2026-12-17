@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Recognition.HeMultiplier
 public import CFSG.GH74.Generic.GKFAlt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxRed
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerCase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,13 +15,6 @@ namespace CFSG.ComponentClassification.GSThmB.Cov
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.ComponentClassification.CatFactsL4U4
-
-theorem map_mem_center_of_surjective {A B : Type*} [Group A] [Group B] {π : A →* B}
-    (hπ : Function.Surjective π) {x : A} (hx : x ∈ center A) : π x ∈ center B := by
-  rw [mem_center_iff]
-  intro y
-  obtain ⟨w, rfl⟩ := hπ y
-  rw [← map_mul, ← map_mul, mem_center_iff.mp hx w]
 
 theorem nonempty_zStarBar_equiv_of_ne {H : Type} [Group H] [Finite H] (h : Hyp52 H)
     (hKa : conjugate h.K h.a ≠ h.K) (hZJ : center (OddBar h.J) = ⊥) :
@@ -40,10 +34,10 @@ theorem card_center_le_two_of_psl_two
     {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
     (hZ2 : IsPGroup 2 (center Q)) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hm : Blueprint.LieModel (Q ⧸ center Q) .PSL 2 p f) : Nat.card (center Q) ≤ 2 := by
-  have hdvd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess hQ.1
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hQ.1
     (MulEquiv.refl (Q ⧸ center Q))
   obtain ⟨-, ⟨e⟩⟩ := TBLit.griessMultipliersOdd_holds _ .PSL 2 p f
-    (HarrisLit.models_lieModel_of_lieModel_of_ne_zero (by norm_num) hm) hp2 (Or.inl rfl)
+    (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm) hp2 (Or.inl rfl)
   have hcard : Nat.card (Open.griessHopfMultiplier (Q ⧸ center Q)) =
       Nat.gcd 2 (p ^ f - 1) * ((Blueprint.Multiplier.exceptionalOrders .PSL 2 p f).1 *
         (Blueprint.Multiplier.exceptionalOrders .PSL 2 p f).2) := by
@@ -80,13 +74,13 @@ theorem table54_of_ne_cover
   obtain ⟨e⟩ := nonempty_zStarBar_equiv_of_ne h hKa hZJ
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hle : Nat.card (center (OddBar h.K)) ≤ 2 := by
     rcases hJ with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, -, -, hm⟩
     · exact GH74.Generic.alt_cover_of_central_kernel (by norm_num) h.isQuasisimple_K hZ2
         ((eZ.trans e).trans e7)
     · exact card_center_le_two_of_psl_two h.isQuasisimple_K hZ2 hp hp2
-        (OddQuot.lieModel_of_equiv (eZ.trans e).symm hm)
+        (Blueprint.LieModel.of_mulEquiv (eZ.trans e).symm hm)
   have hcard2 : Nat.card (center (OddBar h.K)) = 2 := by
     obtain ⟨n, hn⟩ := hZ2.exists_card_eq
     rcases n with _ | n
@@ -103,6 +97,6 @@ theorem table54_of_ne_cover
   rcases hJ with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, hq, hm⟩
   · exact Or.inl ⟨7, Or.inr (Or.inr rfl), ⟨e7⟩, Or.inr ⟨hKa, hcard2, ⟨e.trans e7⟩⟩⟩
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨p, f, hp, hp2, hf, hq, hm, hKa, hcard2, OddQuot.lieModel_of_equiv e.symm hm⟩)))))
+      ⟨p, f, hp, hp2, hf, hq, hm, hKa, hcard2, Blueprint.LieModel.of_mulEquiv e.symm hm⟩)))))
 
 end CFSG.ComponentClassification.GSThmB.Cov

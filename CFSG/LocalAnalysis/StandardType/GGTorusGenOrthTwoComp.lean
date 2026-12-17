@@ -21,14 +21,12 @@ public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -59,7 +57,7 @@ theorem ggTorusCompMeetSC_orthDerivedTwo {K : Type} [Field K] [Finite K] [CharP 
       (orthDerived Q).subtype =
       orthDerived Q ⊓ Subgroup.centralizer ({a} : Set (V ≃ₗ[K] V)) := by
     rw [ha]
-    exact map_subtype_centralizer_singleton (orthDerived Q) x
+    exact map_subtype_centralizer (orthDerived Q) x
   set L : Subgroup (V ≃ₗ[K] V) := J.map (orthDerived Q).subtype with hLdef
   have hL : CFSG.Assembly.IsComponentOf L
       (orthDerived Q ⊓ Subgroup.centralizer ({a} : Set (V ≃ₗ[K] V))) := by

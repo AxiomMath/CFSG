@@ -71,9 +71,9 @@ theorem harris82Lemma58bThreeRowAt_POmegaMinus_one (hGA : TBLit.GriessMultiplier
   exfalso
   have hz₁K : z₁ ∈ K := hO₁ (F3.mem_oPrimeResidualOf hz₁L hz₁)
   obtain ⟨hX, hO, hmX, -⟩ := P58b3.setting_facts hz₁ hz₂ hz₁L hKc hO₁ hz₂K hz₂Z hm
-  have hc2 := P58b.orderOf_mk_eq_two (K := ↥K) (z := ⟨z₁, hz₁K⟩)
+  have hc2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (K := ↥K) (z := ⟨z₁, hz₁K⟩)
     (by rw [Subgroup.orderOf_mk]; exact hz₁)
-  have ht2 := P58b.orderOf_mk_eq_two (K := ↥K) (z := ⟨z₂, hz₂K⟩)
+  have ht2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (K := ↥K) (z := ⟨z₂, hz₂K⟩)
     (by rw [Subgroup.orderOf_mk]; exact hz₂)
   have hcZ := mk_mem_center hKc.1 hz₁K
   have hcQ₁ : QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₁, hz₁K⟩ ∈
@@ -116,9 +116,9 @@ theorem harris82Lemma58bThreeRowAt_POmegaPlus_one (hGA : TBLit.GriessMultipliers
   exfalso
   have hz₁K : z₁ ∈ K := hO₁ (F3.mem_oPrimeResidualOf hz₁L hz₁)
   obtain ⟨hX, hO, hmX, -⟩ := P58b3.setting_facts hz₁ hz₂ hz₁L hKc hO₁ hz₂K hz₂Z hm
-  have hc2 := P58b.orderOf_mk_eq_two (K := ↥K) (z := ⟨z₁, hz₁K⟩)
+  have hc2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (K := ↥K) (z := ⟨z₁, hz₁K⟩)
     (by rw [Subgroup.orderOf_mk]; exact hz₁)
-  have ht2 := P58b.orderOf_mk_eq_two (K := ↥K) (z := ⟨z₂, hz₂K⟩)
+  have ht2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (K := ↥K) (z := ⟨z₂, hz₂K⟩)
     (by rw [Subgroup.orderOf_mk]; exact hz₂)
   have hcZ := mk_mem_center hKc.1 hz₁K
   have hcQ₁ : QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₁, hz₁K⟩ ∈

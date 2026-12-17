@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsLocal
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzRee
 public import CFSG.Quasithin.EmptyFaithful.R3c18G
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,20 +20,15 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.LieType.Ree.ReeTag CFSG.LieType.SeitzGeneration
 open CFSG.ComponentClassification.UnbalancedCatalog (ringAut_commute mem_zpowers_of_fixed
-  ringEquiv_eq_refl_of_card_two large_Ree_full_inner_field_automorphism_normal_form)
+  large_Ree_full_inner_field_automorphism_normal_form)
 
 
 section General
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem map_commutator_mulEquiv (e : A ≃* B) :
-    (commutator A).map e.toMonoidHom = commutator B := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
 @[expose] noncomputable def commutatorMulEquiv (e : A ≃* B) : commutator A ≃* commutator B :=
-  (e.subgroupMap (commutator A)).trans (MulEquiv.subgroupCongr (map_commutator_mulEquiv e))
+  (e.subgroupMap (commutator A)).trans (MulEquiv.subgroupCongr (sk_map_commutator e))
 
 theorem eq_one_of_centralizes_commutator {G : Type*} [Group G]
     (hZ : Subgroup.center G = ⊥) (hZD : Subgroup.center (commutator G) = ⊥) {g : G}
@@ -187,7 +186,7 @@ theorem reeGamma_commutator_core (hk : Nat.card k = 2 ^ (2 * b + 1)) (g : F4.ree
     have hZ : Subgroup.center (F4.reeGamma k 0) = ⊥ :=
       ReeTag.large_Ree_fixed_group_center_trivial 0 k hk
     have hZD : Subgroup.center (commutator (F4.reeGamma k 0)) = ⊥ := by
-      have h0 := CFSG.RankThree.PartTwo.KFacts.KS14.center_commutator_reeFixed_tits_eq_bot hk2
+      have h0 := LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hk2
       rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv
         (commutatorMulEquiv (ReeTag.reeFixedEquivReeGamma k 0)), h0, Subgroup.map_bot]
     refine eq_one_of_centralizes_commutator hZ hZD fun c hc => ?_
@@ -255,7 +254,7 @@ theorem fieldCoreAt_reeGammaFieldAut (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * 
     have hg : F4.reeGammaFieldAut K a σ g = g := by
       have e1 : F4.reeGammaFieldAut K a σ * MulAut.conj g =
           MulAut.conj (F4.reeGammaFieldAut K a σ g) * F4.reeGammaFieldAut K a σ := by
-        rw [← mul_conj_mul_inv (F4.reeGammaFieldAut K a σ) g, inv_mul_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv (F4.reeGammaFieldAut K a σ) g, inv_mul_cancel_right]
       have e2 : MulAut.conj (F4.reeGammaFieldAut K a σ g) * F4.reeGammaFieldAut K a (τ * σ) =
           MulAut.conj g * F4.reeGammaFieldAut K a (τ * σ) := by
         calc MulAut.conj (F4.reeGammaFieldAut K a σ g) * F4.reeGammaFieldAut K a (τ * σ)
@@ -303,7 +302,7 @@ theorem fieldCoreAt_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) 
   have hσp : σ ^ p = 1 := by
     obtain ⟨z, hz⟩ : ∃ z, (MulAut.conj y * F4.reeGammaFieldAut K a σ) ^ p =
         MulAut.conj z * F4.reeGammaFieldAut K a σ ^ p :=
-      ⟨_, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut y (F4.reeGammaFieldAut K a σ) p⟩
+      ⟨_, conj_mul_pow_aut y (F4.reeGammaFieldAut K a σ) p⟩
     have h' : MulAut.conj 1 * F4.reeGammaFieldAut K a 1 =
         MulAut.conj z * F4.reeGammaFieldAut K a (σ ^ p) := by
       rw [map_one, hone, one_mul, hpow, ← hz, hxp]

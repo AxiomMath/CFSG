@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTNP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,10 +26,10 @@ theorem mul_self_mem_normalizer
     ext y
     simp [MulAut.conj_apply, mul_assoc]
   by_cases h1 : J.map (MulAut.conj x).toMonoidHom = J
-  · have hx := mem_normalizer_of_map_conj_eq h1
+  · have hx := mem_normalizer_of_map_conj_eq' h1
     exact Subgroup.mul_mem _ hx hx
   · by_cases h2 : J.map (MulAut.conj (x * x)).toMonoidHom = J
-    · exact mem_normalizer_of_map_conj_eq h2
+    · exact mem_normalizer_of_map_conj_eq' h2
     · exfalso
       have h21 : J.map (MulAut.conj (x * x)).toMonoidHom ≠ J.map (MulAut.conj x).toMonoidHom := by
         intro h21

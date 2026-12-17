@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveU52Root
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdSmall
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,16 +14,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.SectionRank.OddCover CFSG.StandardType.LineU CFSG.StandardType.UnitTB CFSG.Assembly
   CFSG.RankThree.Classical CFSG.RankThree.Classical2 CFSG.StandardType.TableBUE
 
-theorem pow_three_eq_one_of_card {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ 1) ^ 2)
-    {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    norm_num
-  have h := FiniteField.pow_card_sub_one_eq_one c hc
-  rw [hcard] at h
-  simpa using h
-
 theorem pow_three_of_ker_proj {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ 1) ^ 2)
     (d : ℕ) : ∀ z ∈ (LargeEvenProjMk (unitarySU 2 1 K d)).ker, z ^ 3 = 1 := by
   intro z hz
@@ -31,7 +22,7 @@ theorem pow_three_of_ker_proj {K : Type} [Field K] [Finite K] (hK : Nat.card K =
   obtain ⟨u, hu⟩ := hz
   have hu3 : u ^ 3 = 1 := by
     apply Units.ext
-    simpa using pow_three_eq_one_of_card hK u.ne_zero
+    simpa using pow_three_eq_one_of_four hK u.ne_zero
   apply Subtype.ext
   rw [Subgroup.coe_pow, ← hu, ← map_pow, hu3, map_one]
   rfl
@@ -51,7 +42,7 @@ theorem injective_of_scalar {K : Type} [Field K] [Finite K] (hK : Nat.card K = (
     rintro rfl
     rw [zero_pow (by norm_num)] at hdet
     exact zero_ne_one hdet
-  have hc3 : c ^ 3 = 1 := pow_three_eq_one_of_card hK hc0
+  have hc3 : c ^ 3 = 1 := pow_three_eq_one_of_four hK hc0
   have h2 : c ^ 2 = 1 := by
     have h5 : c ^ 5 = c ^ 2 * c ^ 3 := by ring
     rw [h5, hc3, mul_one] at hdet
@@ -114,7 +105,7 @@ theorem layer_small_of_component {K : Type} [Field K] [Finite K] (hK : Nat.card 
     have hbq := isQuasisimple_blockSU (SmallU.cls σ i)
       (TableBU.unitaryFieldData_of_card hK le_rfl) hK hS3 hSq
     have hq : CFSG.Assembly.IsQuasisimple ↥((blockSU (SmallU.cls σ i)).map φ) :=
-      (TableBSymp.isQuasisimple_iff _).mpr
+      (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective _ φ hφ) hbq)
     rw [SmallU.layer_eq_block hM ha (SmallU.cls_isCls σ i) hq hcomp]
     refine Or.inl ?_

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KE.CoreInner
 public import CFSG.RankThree.PartOne.KE.PlaneOdd
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -9,8 +12,8 @@ namespace CFSG.RankThree.PartOne.KETw3
 
 open CFSG CFSG.RankThree.PartOne CFSG.RankThree.Chevalley CFSG.RankThree.GroupTheory
 open CFSG.RankThree.LocalRank CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.RankThree.PartOne.KE (aut_mul_conj_mul_inv fixes_of_commute_conj
-  commutes_of_quasisimple_embedding odd_card_inf_range_of_solvable conj_injective_of_center_eq_bot)
+open CFSG.RankThree.PartOne.KE (fixes_of_commute_conj commutes_of_quasisimple_embedding
+  odd_card_inf_range_of_solvable)
 open scoped Pointwise commutatorElement
 
 @[expose] def OddSolvNormal (D : Type*) [Group D] : Prop :=
@@ -85,7 +88,7 @@ theorem core_fixes_perfectResidual {C : Type*} [Group C] [Finite C] {p : ℕ}
       (Subgroup.centralizer ({x} : Set C)).subtype, η d = d := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set D : Subgroup C := Subgroup.centralizer ({x} : Set C) with hD
   set D₀ : Subgroup C := (CFSG.perfectResidual D).map D.subtype with hD₀
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
@@ -155,7 +158,7 @@ theorem core_fixes_perfectResidual {C : Type*} [Group C] [Finite C] {p : ℕ}
     rintro ⟨m, hm⟩ _ ⟨d, hd, rfl⟩
     refine ⟨m d, hmD₀ m hm d hd, ?_⟩
     change MulAut.conj (m d) = m * MulAut.conj d * m⁻¹
-    rw [aut_mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
   have hVn : (S.subgroupOf M).Normal := ⟨fun s hs m => by
     rw [Subgroup.mem_subgroupOf] at hs ⊢
     exact hSnorm m m.2 s hs⟩
@@ -167,7 +170,7 @@ theorem core_fixes_perfectResidual {C : Type*} [Group C] [Finite C] {p : ℕ}
   have h1 : ψ ⟨η, hSM hη⟩ * MulAut.conj d = MulAut.conj d * ψ ⟨η, hSM hη⟩ :=
     hcomm ⟨η, hSM hη⟩ (Subgroup.mem_subgroupOf.2 hη) _ ⟨d, hd, rfl⟩
   apply hinj
-  rw [← aut_mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   have h2 : η * MulAut.conj d = MulAut.conj d * η := h1
   rw [h2, mul_assoc, mul_inv_cancel, mul_one]
 

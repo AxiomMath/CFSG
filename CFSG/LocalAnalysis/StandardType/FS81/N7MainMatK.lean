@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.Defs
 public import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -20,14 +21,6 @@ open Finset
       (fun a acc2 => Nat.add acc2
         (Bool.rec (motive := fun _ => ℕ) 0 1 (f (wtN (Nat.add a (Nat.mul 81 b)))))) 81)) 81
 
-theorem rec_add_eq_sum (g : ℕ → ℕ) (k : ℕ) :
-    Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.add acc (g i)) k = ∑ i ∈ range k, g i := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [sum_range_succ, ← ih]
-    rfl
-
 theorem brec_beq_zero (x : ℕ) :
     Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq x 0) = if x = 0 then 0 else 1 := by
   cases hb : Nat.beq x 0
@@ -42,7 +35,7 @@ theorem brec_of_iff {p : Prop} [Decidable p] {b : Bool} (h : p ↔ b = true) :
 
 theorem wtN_eq (m : ℕ) : wtN m = ∑ i : Fin 8, if m / 3 ^ (i : ℕ) % 3 = 0 then 0 else 1 := by
   rw [Fin.sum_univ_eq_sum_range (fun i => if m / 3 ^ i % 3 = 0 then 0 else 1) 8, wtN,
-    rec_add_eq_sum]
+    rec_sum]
   exact Finset.sum_congr rfl fun i _ => brec_beq_zero _
 
 theorem wt_eq_wtN (v : Fin 8 → ZMod 3) :
@@ -77,9 +70,9 @@ theorem card_filter_wt (p : ℕ → Prop) [DecidablePred p] (f : ℕ → Bool)
     exact Iff.of_eq (congrArg p (wt_eq_wtN v))
   rw [h1, card_filter, Fin.sum_univ_eq_sum_range (fun m => if p (wtN m) then 1 else 0) (3 ^ 8)]
   have h2 : (3 : ℕ) ^ 8 = 81 * 81 := by norm_num
-  rw [h2, sum_range_mul81, cntW, rec_add_eq_sum]
+  rw [h2, sum_range_mul81, cntW, rec_sum]
   refine sum_congr rfl fun b _ => ?_
-  rw [rec_add_eq_sum]
+  rw [rec_sum]
   refine sum_congr rfl fun a _ => ?_
   rw [brec_of_iff (p := p (wtN (Nat.add a (Nat.mul 81 b)))) (hf _)]
   rfl

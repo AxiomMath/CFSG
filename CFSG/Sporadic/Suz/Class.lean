@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Suz.Minus
 public import CFSG.Sporadic.Th.OrbitSpec
 public import CFSG.Sporadic.Suz.W64Spec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -86,7 +88,7 @@ theorem actionChecks_parts :
     fun p hp => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hr
     exact h6 i hi
-  · have := (allIn_eq_true.1 h15) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 h15) p (Nat.zero_le _) hp
     simpa only [Bool.or_eq_true, beq_iff_eq, or_assoc] using this
 
 theorem orb_size : orb.keys.size = 22880 := actionChecks_parts.1
@@ -224,8 +226,6 @@ theorem commute_of_idx_fix
           mul_one]
     _ = toMatW orb.keys[r]! * mat g := by rw [e]
 
-private theorem zmod3_cases : ∀ c : ZMod 3, c = 0 ∨ c = 1 ∨ c = 2 := by decide
-
 theorem sep
     (g : J) (hg : ∀ t < chainQ.size, idx 22880 g chainQ[t]! = chainQ[t]!) : g = 1 := by
   obtain ⟨-, -, -, -, hsep, hlt, -⟩ := actionChecks_parts
@@ -239,7 +239,7 @@ theorem sep
     rw [e]
     exact commute_of_idx_fix hr (hg i hi'))
   have hunit : mat g * mat g⁻¹ = 1 := by rw [← mat_mul, mul_inv_cancel, mat_one]
-  rcases zmod3_cases c with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases c with rfl | rfl | rfl
   · rw [hc, zero_smul, zero_mul] at hunit
     have := congrFun (congrFun hunit 0) 0
     simp at this

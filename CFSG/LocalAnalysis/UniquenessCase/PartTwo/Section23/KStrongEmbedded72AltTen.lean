@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A15LocalSect
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LargeExtraspecial.S12TriG2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -24,7 +25,7 @@ theorem isAlt_five_of_sectionsOrder60 {Y S : Type} [Group Y] [Finite Y]
     exact Group.IsPerfect.not_isSolvable S (IsSimpleGroup.comm_iff_isSolvable.1 hcomm)
   have hcard : Nat.card S = 60 :=
     h60 Y S (MonoidHom.id Y) Function.injective_id inferInstance hna f hf
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     hcard
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

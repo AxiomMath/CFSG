@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,23 +42,6 @@ private def Base (W : Subgroup G) (x g : G) : Prop :=
 private theorem x_mul_x_mul {x u v : G} (hx2 : x * x = 1) (hxi : x⁻¹ = x) :
     x * (x * u * x⁻¹ * v) = u * x * v := by
   rw [show x * (x * u * x⁻¹ * v) = (x * x) * (u * x⁻¹ * v) by group, hx2, one_mul, hxi]
-
-private theorem card_le_two_of_cover [Finite G] {V W : Subgroup G} {g1 : G} (hg1 : g1 ∈ V)
-    (h : ∀ g ∈ V, g ∈ W ∨ g1⁻¹ * g ∈ W) :
-    Nat.card V ≤ 2 * Nat.card ↥(V ⊓ W) := by
-  refine sec11_card_le_of_cover (k := 2) (r := fun i : Fin 2 => if i = 0 then 1 else g1) ?_ ?_
-  · intro i
-    split_ifs
-    · exact V.one_mem
-    · exact hg1
-  · intro g hg
-    rcases h g hg with hgW | hgW
-    · refine ⟨0, ?_⟩
-      rw [ite_eq_left rfl]
-      simpa using hgW
-    · refine ⟨1, ?_⟩
-      rw [ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
-      simpa using hgW
 
 theorem sec11_type_cases [Finite G] {V W : Subgroup G} {a x : G} (hx2 : x * x = 1)
     (hWx : ∀ w ∈ W, x * w * x⁻¹ ∈ W)
@@ -179,7 +163,7 @@ theorem sec11_type_cases [Finite G] {V W : Subgroup G} {a x : G} (hx2 : x * x = 
             · refine Or.inr ?_
               have he : g1⁻¹ * g = w1⁻¹ * w := by rw [hg1, h]; group
               rw [he]; exact W.mul_mem (W.inv_mem hw1) hw
-      exact Or.inr (Or.inl ⟨g1, hg1V, ⟨w1, hw1, hg1form⟩, card_le_two_of_cover hg1V hcover⟩)
+      exact Or.inr (Or.inl ⟨g1, hg1V, ⟨w1, hw1, hg1form⟩, card_le_two_mul_card_inf_of_mem_or hg1V hcover⟩)
   · by_cases hB : ∃ g ∈ V, Base W x g
     ·
       obtain ⟨g2, hg2V, hg2base⟩ := hB
@@ -197,7 +181,7 @@ theorem sec11_type_cases [Finite G] {V W : Subgroup G} {a x : G} (hx2 : x * x = 
           · refine Or.inr ?_
             exact absurd ⟨g, hg, show Swap W a x g from ⟨w, hw, Or.inr h⟩⟩ hS
       exact Or.inr (Or.inr (Or.inl ⟨g2, hg2V, ⟨w2, hw2, hg2eq⟩,
-        card_le_two_of_cover hg2V hcover⟩))
+        card_le_two_mul_card_inf_of_mem_or hg2V hcover⟩))
     ·
       refine Or.inl fun g hg => ?_
       rcases hcov g hg with hgW | ⟨w, hw, hgw⟩

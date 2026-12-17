@@ -104,31 +104,6 @@ theorem card_barCenterX_of_heis {X S : Subgroup G} (hS : IsThreeOnePlusTwo S) (h
   exact hS.card_Zc
 
 omit [Finite G] in
-theorem center_quot_center_eq_bot {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := by
-  obtain ⟨hperf, hsimple⟩ := h
-  have := hsimple
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center (Q ⧸ Subgroup.center Q)) with h0 | h0
-  · exact h0
-  · exfalso
-    have hab : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top b : b ∈ Subgroup.center _) a)
-    have hcomm : commutator Q ≤ Subgroup.center Q := by
-      rw [commutator_eq_closure]
-      refine (Subgroup.closure_le _).2 ?_
-      rintro _ ⟨a, b, rfl⟩
-      rw [SetLike.mem_coe, ← QuotientGroup.eq_one_iff]
-      have h1 := map_commutatorElement (QuotientGroup.mk' (Subgroup.center Q)) a b
-      have h2 : (QuotientGroup.mk' (Subgroup.center Q)) ⁅a, b⁆ = 1 := by
-        rw [h1]; exact commutatorElement_eq_one_iff_mul_comm.2 (hab _ _)
-      exact h2
-    rw [hperf] at hcomm
-    obtain ⟨a, ha⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-    induction a using QuotientGroup.induction_on with | H q => ?_
-    apply ha
-    exact (QuotientGroup.eq_one_iff q).2 (hcomm (Subgroup.mem_top q))
-
-omit [Finite G] in
 theorem pow_three_eq_one_of_sylow {Q : Type*} [Group Q] [Finite Q] (P : Subgroup Q)
     (hP : Nat.card P = 3 ^ (Nat.card Q).factorization 3) (hexp : ∀ r ∈ P, r ^ 3 = 1)
     {q : Q} (hq : ∃ k : ℕ, q ^ (3 ^ k) = 1) : q ^ 3 = 1 := by

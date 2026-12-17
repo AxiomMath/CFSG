@@ -89,7 +89,7 @@ theorem exists_weyl_matrix (hKd : UnitaryFieldData 2 n K) (hpq : 3 ∣ 2 ^ n + 1
     push Not at hcon
     apply hZs
     have h1 : diagHom 6 ε = GeneralLinearGroup.scalar (Fin 6) (ε 0) :=
-      diagHom_eq_scalar_iff.mpr fun k => hcon k 0
+      HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff.mpr fun k => hcon k 0
     have h2 : Z = P * (P⁻¹ * Z * P) * P⁻¹ := by group
     rw [hε, h1] at h2
     refine ⟨ε 0, ?_⟩

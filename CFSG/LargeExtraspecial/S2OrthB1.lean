@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.S2OrthGen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -55,9 +60,9 @@ theorem fixed_mem_span_of_radFix (hq : q.polarBilin.Nondegenerate) {F : Submodul
     have h := hE u huK
     rw [eichler_apply_zmod2 hp hpu, add_assoc, add_eq_left] at h
     by_contra hne'
-    rw [zmod2_eq_one_of_ne_zero hne', one_smul] at h
+    rw [zmod_two_eq_one hne', one_smul] at h
     have hu : u = (polar q x u + q u * 1) • p := by
-      rw [add_eq_zero_iff_eq_neg, vec_neg] at h
+      rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h
       exact h
     have hp₁p : polar q p₁ p = 1 := by rw [polar_comm, hpp₁]
     rw [hu, polar_smul_right, hp₁p, smul_eq_mul, mul_one] at hp₁u
@@ -157,7 +162,7 @@ theorem radFix_inf_eq_bot_iff (hq : q.polarBilin.Nondegenerate) {F : Submodule (
   constructor
   · intro h
     by_contra hne
-    have h0 : polar q p p' = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right hne
+    have h0 : polar q p p' = 0 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right hne
     have hli : LinearIndependent (ZMod 2) ![p, p'] :=
       linearIndependent_pair_iff.mpr ⟨hp0, hp'0, hpp'⟩
     have hmem : eichler q p p' ∈ radFix q F p ⊓ radFix q F p' := by
@@ -218,12 +223,12 @@ theorem exists_mem_radGen_apply_eq_orth (hq : q.polarBilin.Nondegenerate)
     have hyp'0 : polar q y p' = 0 := by rw [polar_comm, hp'y]
     rw [hyp'0, zero_smul, sub_zero] at h
     refine ⟨h, ?_, ?_⟩
-    · rw [vec_sub, map_add_eq, hy, map_smul_zmod2, hp', mul_zero, polar_smul_right, hyp'0,
+    · rw [e_sub, map_add_eq, hy, map_smul_zmod2, hp', mul_zero, polar_smul_right, hyp'0,
         smul_zero]
       simp
     · intro h0
       rw [sub_eq_zero] at h0
-      rcases zmod2_eq_zero_or_eq_one (polar q y p₁') with hc | hc
+      rcases A2Mod.zmodTwo_eq_zero_or_one (polar q y p₁') with hc | hc
       · rw [hc, zero_smul] at h0
         exact hy0 h0
       · rw [hc, one_smul] at h0
@@ -244,8 +249,8 @@ theorem exists_mem_radGen_apply_eq_orth (hq : q.polarBilin.Nondegenerate)
     · rw [mul_apply_eq_comp, hg₁p, hg₂p']
     · rw [mul_apply_eq_comp, ← hx, hg₂x, hcc, sub_add_cancel]
   · have hc1 : c' = c + 1 := by
-      rcases zmod2_eq_zero_or_eq_one c with h | h <;>
-        rcases zmod2_eq_zero_or_eq_one c' with h' | h'
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with h | h <;>
+        rcases A2Mod.zmodTwo_eq_zero_or_one c' with h' | h'
       · exact absurd (h.trans h'.symm) hcc
       · rw [h, h']
         decide
@@ -293,7 +298,7 @@ theorem timmesfeld_2_4_omega (hq : q.polarBilin.Nondegenerate) {F : Submodule (Z
   set x₀ := x - polar q x p₁ • p₀ - polar q x p₀ • p₁ with hx₀def
   obtain ⟨hx₀F, hp₀x₀, hp₁x₀⟩ := mem_perp_sup_span_pair.mp hx₀
   have hφx₀ : φ x₀ = c • x₀ := by
-    rcases zmod2_eq_zero_or_eq_one (q x₀) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q x₀) with h | h
     · exact hsing x₀ hx₀F h
     · have hs : q (x₀ + p₀ + p₁) = 0 := by
         rw [map_add_eq, map_add_eq, h, hp₀, hp₁, polar_add_left, polar_comm, hp₀x₀,

@@ -6,18 +6,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 public import CFSG.LocalAnalysis.StandardType.GGTwE6FrameSF
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6FrameField
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Position
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
-
-private theorem mulAut_conj_mul_twE6 {R : Type*} [Group R] (t : MulAut R) (y : R) :
-    t * MulAut.conj y = MulAut.conj (t y) * t := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv]
 
 private theorem fieldRepresentative_recipe_twE6
     {n p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
@@ -44,7 +39,7 @@ private theorem fieldRepresentative_recipe_twE6
   calc
     (MulAut.conj r * f) * MulAut.conj r_e
         = MulAut.conj ((MulAut.conj r * f) r_e) * (MulAut.conj r * f) :=
-          mulAut_conj_mul_twE6 _ _
+          aut_mul_conj _ _
     _ = MulAut.conj r_e * (MulAut.conj r * f) := by
           rw [MulAut.mul_apply, hr r_e hr_e]
 

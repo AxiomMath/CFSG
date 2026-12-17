@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MonoIdx
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,7 +57,7 @@ theorem d4_monomial_stable_all (K : Type) [Field K] [Finite K] (σ δ : K ≃+* 
         = MulAut.conj g * (fieldActor σ δ * MulAut.conj g') * fieldActor σ δ' := by
           simp only [mul_assoc]
       _ = MulAut.conj g * (MulAut.conj (fieldActor σ δ g') * fieldActor σ δ) *
-            fieldActor σ δ' := by rw [mulAut_mul_conj]
+            fieldActor σ δ' := by rw [aut_mul_conj]
       _ = _ := by simp only [mul_assoc]
   one_mem' := ⟨1, one_mem _, 1, by rw [map_one, fieldActor_one, one_mul]⟩
   inv_mem' := by
@@ -66,7 +67,7 @@ theorem d4_monomial_stable_all (K : Type) [Field K] [Finite K] (σ δ : K ≃+* 
     have hinv : (fieldActor (t := TwistTag.D4) σ δ)⁻¹ = fieldActor σ δ⁻¹ :=
       (map_inv (fieldActorHom (t := TwistTag.D4) σ) δ).symm
     rw [mul_inv_rev, ← map_inv MulAut.conj g, hinv]
-    exact mulAut_mul_conj (fieldActor (t := TwistTag.D4) σ δ⁻¹) g⁻¹
+    exact aut_mul_conj (fieldActor (t := TwistTag.D4) σ δ⁻¹) g⁻¹
 
 theorem d4B0_conj_mem_iff {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)

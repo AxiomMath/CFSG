@@ -55,7 +55,7 @@ theorem exists_P1 {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
     have hne : (⟨v, hv⟩ : ↥V) ≠ 1 := fun h1 => hv1 (congrArg Subtype.val h1)
     refine hαfree _ hne ?_
     rw [← hcρ]
-    exact Subtype.ext (by rw [conj_coe_apply]; exact hcv)
+    exact Subtype.ext (by rw [H13.M22F.conjAct_apply_m22f]; exact hcv)
   have hc1 : c ≠ 1 := by
     intro h1
     apply hα1
@@ -68,7 +68,7 @@ theorem exists_P1 {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
   have hconj : ∀ t ∈ T, t * c * t⁻¹ ∈ h.Ak ⊔ Subgroup.zpowers c := by
     intro t ht
     have htN : t ∈ Subgroup.normalizer (V : Set G) := h.NV ▸ h.TM ht
-    have htM : conjAct V ⟨t, htN⟩ ∈ autOn M V := mem_autOn_iff_exists.mpr ⟨t, htN, h.TM ht, rfl⟩
+    have htM : conjAct V ⟨t, htN⟩ ∈ autOn M V := FLc.mem_autOn_iff.mpr ⟨t, htN, h.TM ht, rfl⟩
     have hcA' : t * c * t⁻¹ ∈ h.A := conj_mem_cenMod (h.TN ht) hcA
     have hN' : t * c * t⁻¹ ∈ Subgroup.normalizer (V : Set G) := h.NVn (cenMod_le hcA')
     have hρ : conjAct V ⟨t * c * t⁻¹, hN'⟩ =
@@ -144,7 +144,7 @@ theorem exists_P1 {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
     have hαi : α ^ i = 1 := by
       have hodd : Odd (orderOf (α ^ i)) :=
         Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one hα3i)
-      exact E2.eq_one_of_odd_orderOf_of_pow_two_pow hodd hpow
+      exact eq_one_of_odd_of_pow hodd hpow
     have hci1 : c ^ i ∈ Subgroup.centralizer (V : Set G) :=
       A4.conjAct_eq_one_iff.mp (by rw [hρc, hαi])
     have hci : c ^ i = 1 := h.zpow_eq_one hcA hcodd hci1
@@ -158,7 +158,7 @@ theorem exists_P1 {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
     rw [Subgroup.mem_bot]
     exact h.zpow_eq_one hcA hcodd hxA.2
   have hAkW : h.Ak.relIndex (h.Ak ⊔ Subgroup.zpowers c) = 3 := by
-    have e := relIndex_sup_eq (D := h.Ak) (T := Subgroup.zpowers c) hcAk
+    have e := H13.L32A.C.relIndex_sup_eq (A := h.Ak) (B := Subgroup.zpowers c) hcAk
     rw [sup_comm] at e
     rw [e]
     have h1 := Subgroup.relIndex_mul_card h.Ak (Subgroup.zpowers c)
@@ -172,7 +172,7 @@ theorem exists_P1 {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
   have hWP : h.Ak ⊔ Subgroup.zpowers c ≤ T ⊔ (h.Ak ⊔ Subgroup.zpowers c) := le_sup_right
   have e1 : (h.Ak ⊔ Subgroup.zpowers c).relIndex (T ⊔ (h.Ak ⊔ Subgroup.zpowers c)) =
       h.Ak.relIndex T := by
-    rw [relIndex_sup_eq hTW, ← Subgroup.inf_relIndex_right, hWT]
+    rw [H13.L32A.C.relIndex_sup_eq hTW, ← Subgroup.inf_relIndex_right, hWT]
   have f1 := Subgroup.relIndex_mul_card (h.Ak ⊔ Subgroup.zpowers c)
     (T ⊔ (h.Ak ⊔ Subgroup.zpowers c))
   have f2 := Subgroup.relIndex_mul_card h.Ak (h.Ak ⊔ Subgroup.zpowers c)
@@ -228,7 +228,7 @@ theorem exists_P1 {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
     have hodd : Odd (orderOf (α ^ 2)) :=
       Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one (by
         rw [← pow_mul, mul_comm, pow_mul, hα3, one_pow]))
-    have h22 : α ^ 2 = 1 := E2.eq_one_of_odd_orderOf_of_pow_two_pow hodd hpow
+    have h22 : α ^ 2 = 1 := eq_one_of_odd_of_pow hodd hpow
     apply hα1
     calc α = α ^ 3 * (α ^ 2)⁻¹ := by group
       _ = 1 := by rw [hα3, h22]; simp

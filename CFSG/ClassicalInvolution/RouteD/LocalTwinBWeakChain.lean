@@ -55,7 +55,7 @@ theorem PartnerPatternBPair.of_conj {m : ℕ} {Ω : Set (Subgroup G)} (hΩ : Con
     rw [← Subgroup.map_commutator, hjperf a]
   · intro a b hab hb
     obtain ⟨W, hW⟩ := hjp a b hab hb
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩
   · intro a b ha hb
     obtain ⟨W, hW⟩ := hjsp a b ha hb
     exact ⟨_, CFSG.ClassicalInvolution.Models.SymplecticPairs.symplecticBlockPair_map hW

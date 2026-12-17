@@ -101,14 +101,6 @@ theorem eq_of_digits_eq {b : ℕ} (hb : 0 < b) :
         rwa [pow_succ', ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul] at this
     rw [← Nat.div_add_mod x b, ← Nat.div_add_mod y b, hrec, h0]
 
-theorem root_injOn {k l : ℕ} (hk : k < τ.rootCertificate.roots.length)
-    (hl : l < τ.rootCertificate.roots.length)
-    (h : τ.rootCertificate.root k = τ.rootCertificate.root l) : k = l := by
-  have hn := τ.rootCertificate_checkNodup
-  simp only [RootCertificate.checkNodup, decide_eq_true_eq] at hn
-  exact List.inj_on_of_nodup_map hn (List.mem_range.2 hk) (List.mem_range.2 hl)
-    (congrArg List.ofFn h)
-
 theorem certificate_and :
     (τ.rank ≤ τ.rootCertificate.roots.length ∧
       ∀ j : Fin τ.rank, τ.rootCertificate.root j = Pi.single j 1) ∧
@@ -125,21 +117,9 @@ theorem certificate_and :
 
 theorem rank_le_length : τ.rank ≤ τ.rootCertificate.roots.length := certificate_and.1.1
 
-theorem root_basis (j : Fin τ.rank) : τ.rootCertificate.root j = Pi.single j 1 :=
-  certificate_and.1.2 j
-
-theorem image_lt {k : ℕ} (hk : k < τ.rootCertificate.roots.length) (i : Fin τ.rank) :
-    τ.rootCertificate.image k i < τ.rootCertificate.roots.length :=
-  (certificate_and.2 k hk i).1
-
-theorem root_image {k : ℕ} (hk : k < τ.rootCertificate.roots.length) (i : Fin τ.rank) :
-    τ.rootCertificate.root (τ.rootCertificate.image k i) =
-      reflect τ i (τ.rootCertificate.root k) :=
-  (certificate_and.2 k hk i).2
-
 theorem root_image_self (i : Fin τ.rank) :
     τ.rootCertificate.root (τ.rootCertificate.image i i) = -Pi.single i 1 := by
-  rw [root_image (lt_of_lt_of_le i.2 rank_le_length), root_basis, reflect_single_self]
+  rw [Chevalley.RootWalk.rootCertificate_root_image (lt_of_lt_of_le i.2 rank_le_length), Adjoint.root_simple, reflect_single_self]
 
 namespace Valid
 

@@ -4,6 +4,7 @@ import CFSG.Goldschmidt.Steps.G310TransQuot
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,23 +25,6 @@ open scoped commutatorElement
 theorem OddInvCent.mono {X : Type*} [Group X] {N N₁ D : Subgroup X} (h : OddInvCent N D) (hle : N₁ ≤ N) :
     OddInvCent N₁ D :=
   fun q hq hq2 Q hQ hQp hDQ => h q hq hq2 Q (hQ.trans hle) hQp hDQ
-
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {W : Subgroup X} {k : X}
-    (h : ∀ w ∈ W, k * w * k⁻¹ ∈ W) : k ∈ normalizer (W : Set X) := by
-  have hle : W.map (MulAut.conj k).toMonoidHom ≤ W := by
-    rintro _ ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply] using h w hw
-  have heq : W.map (MulAut.conj k).toMonoidHom = W :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj k).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨w, hw, hwx⟩ := hx
-  have : w = x := by
-    have h2 : k * w * k⁻¹ = k * x * k⁻¹ := by simpa [MulAut.conj_apply] using hwx
-    simpa using h2
-  exact this ▸ hw
 
 theorem exists_inv_sylow {X : Type*} [Group X] [Finite X] {q : ℕ} (hq : q.Prime) {D M : Subgroup X}
     (hD3 : Nat.card D = 3) (hM : Nat.Coprime 3 (Nat.card M)) (hDM : D ≤ normalizer (M : Set X)) :
@@ -86,7 +70,7 @@ theorem lemmaC_of_restrict {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsKGr
       exact hQN hx
     have hDQX : D ≤ normalizer ((Q.map A.subtype : Subgroup X) : Set X) := by
       intro d hd
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro _ ⟨x, hx, rfl⟩
       have hd' : (⟨d, hDA hd⟩ : A) ∈ D' := hd
       exact ⟨_, (mem_normalizer_iff.1 (hDQ hd') x).1 hx, rfl⟩
@@ -151,7 +135,7 @@ theorem card_eq_two_pow_mul {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsKG
       simpa using this
     have hDP : D ≤ normalizer (P : Set X) := by
       intro d hd
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       show π (d * x * d⁻¹) ∈ Q'
       rw [map_mul, map_mul, map_inv]
@@ -174,8 +158,8 @@ theorem card_eq_two_pow_mul {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsKG
 
 theorem factorization_two_pow_mul {k r q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
     (2 ^ k * q ^ r).factorization 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hq.ne_zero), Finsupp.add_apply,
-    Nat.factorization_pow, Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hq.ne_zero), add_apply,
+    Nat.factorization_pow, Nat.factorization_pow, smul_apply, smul_apply,
     Nat.prime_two.factorization, hq.factorization]
   simp [hq2]
 

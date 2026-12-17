@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.NineChoice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +66,7 @@ theorem normalizer_le_of_nineMax_of_le [Finite G] {T I M : Subgroup G} (hT : IsP
         have hle : I ≤ jIn P := by
           have := jIn_mono_of_pRank_eq hIP (h.trans (pRank_jIn P))
           rwa [hI.1.2.1] at this
-        exact card_lt_of_lt (lt_of_le_of_ne hle (Ne.symm heq))
+        exact r889_card_lt_of_lt (lt_of_le_of_ne hle (Ne.symm heq))
     have hle := hI.le_of_beats hI'2 (jIn_jIn P) ((jIn_le P).trans (hPT.trans hTM)) hlt
     obtain ⟨H'', hLH, hH''⟩ := exists_isMaximalTwoLocal_ge
       (isPLocal_normalizer_of_isPGroup hI2 hI1)

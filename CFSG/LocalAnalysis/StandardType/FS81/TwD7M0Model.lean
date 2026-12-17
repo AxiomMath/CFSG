@@ -27,7 +27,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.FOC.CompCommutator
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -224,8 +226,8 @@ theorem nonempty_mulEquiv_om12_m0_twD7 {G : Type} [Group G] [Finite G] {b₀ : G
       intro g hg g' hg'
       obtain ⟨i, hi⟩ := hdec g hg
       obtain ⟨i', hi'⟩ := hdec g' hg'
-      have key := commutatorElement_mul_mul_of_commute (c := x ^ i) (c' := x ^ i')
-        (a := (x ^ i)⁻¹ * g) (a' := (x ^ i')⁻¹ * g') (hcomm _ (hAC hi) i)
+      have key := CFSG.commutatorElement_mul_mul_of_commute (c := x ^ i) (d := x ^ i')
+        (k := (x ^ i)⁻¹ * g) (k' := (x ^ i')⁻¹ * g') (hcomm _ (hAC hi) i)
         (hcomm _ (hAC hi') i) (hcomm _ (hAC hi) i') (hcomm _ (hAC hi') i')
         ((Commute.refl x).pow_pow i i')
       rw [mul_inv_cancel_left, mul_inv_cancel_left] at key
@@ -257,7 +259,7 @@ theorem nonempty_mulEquiv_om12_m0_twD7 {G : Type} [Group G] [Finite G] {b₀ : G
   have hWm : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType ((quadMinus 7 (ZMod 2) 1 1).comp U.subtype) :=
     CFSG.RankThree.PartOne.S15K.not_isPlusType_of_aniso_plane hU2' hUa
   have hWnd : (polarBilin ((quadMinus 7 (ZMod 2) 1 1).comp U.subtype)).Nondegenerate :=
-    CFSG.RankThree.PartOne.S15K.polarBilin_comp_subtype_nondegenerate hnd
+    LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' hnd
   have hQminus : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType (quadMinus 7 (ZMod 2) 1 1) :=
     CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (n := 7) (by norm_num)
       (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)

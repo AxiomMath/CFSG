@@ -53,9 +53,12 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate41501
-public import Certificates.Certificate7233Base
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -129,7 +132,7 @@ section LiftSimple
 
 open CFSG.HardMathSupport.Solomon.LocalBalance (barAut barAut_mk barOf coprime_card_gLAPPrimeCore_aux)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
-open AltFacts2 (isPiGroup_of_mulEquiv le_Ke_of_component core_le_Ke)
+open AltFacts2 (le_Ke_of_component core_le_Ke)
 open AltFacts3 (fixedSub_barAut_eq_p ker_inclusion_le_core)
 
 variable {G : Type} [Group G] [Finite G]
@@ -254,7 +257,7 @@ theorem lift_simple {p : ℕ} (hp : p.Prime) {K : Subgroup G} {e : G}
       exact hy (h1 x)
   let e₂ : ↥A₀ ≃* ↥K' := MulEquiv.ofBijective f1 ⟨hf1i, hf1s⟩
   have hKq : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hPiA.1
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hPiA.1
   have hcomp : IsComponentOf K' (⊤ : Subgroup (↥C ⧸ NC)) := by
     refine ⟨le_top, ?_, hKq⟩
     have : K'.Normal := hPnorm.map _ (QuotientGroup.mk'_surjective NC)
@@ -262,7 +265,7 @@ theorem lift_simple {p : ℕ} (hp : p.Prime) {K : Subgroup G} {e : G}
   obtain ⟨J, hJ, hJK⟩ := exists_glaPComponent_barX_eq (p := p) C hcomp
   let φ : barOf p J ≃* ↥A₀ :=
     (barXEquiv hp hJ.2.1).trans ((MulEquiv.subgroupCongr hJK).trans e₂.symm)
-  have hPi : IsPiGroup p (barOf p J) := isPiGroup_of_mulEquiv φ.symm hPiA
+  have hPi : IsPiGroup p (barOf p J) := IsPiGroup.of_mulEquiv φ.symm hPiA
   have hJKe : J ≤ Prop1116.Ke p K e := le_Ke_of_component hJ hPi
   intro a ha
   obtain ⟨c, hc⟩ := hρsurj a (hA₀F ha)
@@ -485,17 +488,12 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (barAut barOf)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
 open AltFacts2 (Ke_le)
 
-theorem card_alternatingGroup_seven : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  have h := CFSG.HardMathSupport.Curtis.Coordinator.PLType.two_mul_card_alt_fin 7 (by norm_num)
-  have h7 : Nat.factorial 7 = 5040 := by decide
-  omega
-
 theorem not_isHatSeven_of_isOmegaTwo {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ε : Bool} {n : ℕ}
     (hn : 1 ≤ n) (hfp : HasFixedPointFreeOrder ε n p) {Y : Type} [Group Y] [Finite Y]
     (hY : IsOmegaTwo ε (n + 1) (Y ⧸ Subgroup.center Y)) : ¬ IsHatSeven Y := by
   rintro ⟨-, -, ⟨e⟩⟩
   have hc := card_eq_omegaOrd hp hp2 hn hfp hY
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven] at hc
+  rw [Nat.card_congr e.toEquiv, card_alt7] at hc
   rcases Nat.lt_or_ge n 2 with h2 | h2
   · obtain rfl : n = 1 := by omega
     cases ε
@@ -679,7 +677,7 @@ theorem two_le_pRank_inf_centralizer {X : Type} [Group X] [Finite X] {p : ℕ} (
     by_contra h
     exact hJp ((pow_dvd_pow p (by omega)).trans hrJ)
   set m := CFSG.Open.pRank p B with hm
-  have hBc : Nat.card ↥B = p ^ m := Claims138.card_eq_pow_pRank hp hB
+  have hBc : Nat.card ↥B = p ^ m := Claims1116.card_eq_pow_pRank' hp hB
   have hkr := Subgroup.card_ker_mul_card_range Yh
   rw [hBc, hr] at hkr
   have hkc : Nat.card ↥Yh.ker = p ^ (m - r) := by
@@ -752,7 +750,7 @@ theorem eq_gamma_of_isOmegaTwo {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨hsJ, hncJ, -, -⟩ := piDataOf_of_isOmegaTwo hp hp2 hn hfp hΩ
   have := hsJ
-  have hZJ : Subgroup.center ↥J = ⊥ := center_eq_bot_of_simple_nonabelian hncJ
+  have hZJ : Subgroup.center ↥J = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hncJ
   rcases Nat.lt_or_ge n 3 with hn3 | hn3
   ·
     refine Claims138.eq_gamma_of_two_le_pRank ?_
@@ -780,7 +778,7 @@ theorem eq_gamma_of_isOmegaTwo {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
     obtain ⟨hs, hnc, hdvd, hΩK⟩ := (piDataOf_of_isOmegaTwo hp hp2 hn hfp hΩ).of_mulEquiv eK.symm
     have := hs
     have hPiK : IsPiGroup p ↥K := isPiGroup_of_simple_data hp hnc hdvd hΩK
-    have hZK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_nonabelian hnc
+    have hZK : Subgroup.center ↥K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
     let eZ : (↥K ⧸ Subgroup.center ↥K) ≃* ↥K :=
       (QuotientGroup.quotientMulEquivOfEq hZK).trans QuotientGroup.quotientBot
     have hKn : K.Normal := Subgroup.normal_in_normalizer
@@ -810,7 +808,7 @@ theorem eq_gamma_of_isOmegaTwo {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
       rw [Subgroup.normalizer_eq_top_iff.2 hKn]
       exact le_top
     have hgen := hOCG (↥N) p hp hp2 K hcomp hPiK hOrth hnA A hAel hAK
-    have hBc : Nat.card ↥B = p ^ CFSG.Open.pRank p B := Claims138.card_eq_pow_pRank hp hB
+    have hBc : Nat.card ↥B = p ^ CFSG.Open.pRank p B := Claims1116.card_eq_pow_pRank' hp hB
     have hAc : Nat.card ↥A = Nat.card ↥B :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN).toEquiv
     have hmap : (GL83.CompFam.centGenI p A K).map N.subtype ≤
@@ -826,7 +824,7 @@ theorem eq_gamma_of_isOmegaTwo {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
       have hUc : Nat.card ↥U = Nat.card ↥E.1 := Subgroup.card_map_of_injective N.subtype_injective
       have hUel : IsElemAbelian p U := CFSG.Open.IsElemAbelian.mono hB hUB
       have hU2 : 2 ≤ CFSG.Open.pRank p U := by
-        have h1 := Claims138.card_eq_pow_pRank hp hUel
+        have h1 := Claims1116.card_eq_pow_pRank' hp hUel
         have h2 : p ^ CFSG.Open.pRank p B ≤ p * p ^ CFSG.Open.pRank p U := by
           rw [← hBc, ← hAc, ← h1, hUc]
           exact E.2.2
@@ -849,7 +847,7 @@ theorem eq_gamma_of_isOmegaTwo {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
 theorem nonempty_commutator_statedSp_two_mulEquiv_alt :
     Nonempty (↥(⁅(StatedSp 2 (ZMod 2)), (StatedSp 2 (ZMod 2))⁆ :
       Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 2))) ≃* ↥(alternatingGroup (Fin 6))) := by
-  obtain ⟨ψ⟩ := OmegaFacts.nonempty_statedSp_two_mulEquiv_perm_six
+  obtain ⟨ψ⟩ := HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
   set H : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 2)) := StatedSp 2 (ZMod 2) with hH
   have h1 : (commutator ↥H).map H.subtype = ⁅H, H⁆ := Subgroup.map_subtype_commutator H
   have h2 : (commutator ↥H).map ψ.toMonoidHom = alternatingGroup (Fin 6) := by
@@ -955,22 +953,11 @@ theorem not_dvd_index_of_card_le {X : Type*} [Group X] [Finite X] {p : ℕ} [Fac
   rw [hEq]
   exact P.not_dvd_index
 
-theorem isElemAbelian_zpowers {X : Type*} [Group X] {p : ℕ} {g : X} (hg : g ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers g) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    show (a : X) * b = b * a
-    rw [← hi, ← hj]
-    exact (Commute.zpow_zpow_self g i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
 theorem exists_sylow_ea_of_sq_not_dvd {X : Type*} [Group X] [Finite X] {p : ℕ} [hp : Fact p.Prime]
     (hd : p ∣ Nat.card X) (hd2 : ¬ p ^ 2 ∣ Nat.card X) :
     ∃ E₀ : Subgroup X, IsElemAbelian p E₀ ∧ ¬ p ∣ E₀.index := by
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' p hd
-  refine ⟨Subgroup.zpowers g, isElemAbelian_zpowers (hg ▸ pow_orderOf_eq_one g), fun hi => hd2 ?_⟩
+  refine ⟨Subgroup.zpowers g, Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hg ▸ pow_orderOf_eq_one g), fun hi => hd2 ?_⟩
   have h1 := (Subgroup.zpowers g).card_mul_index
   rw [Nat.card_zpowers, hg] at h1
   rw [← h1, pow_two]
@@ -1067,19 +1054,10 @@ theorem commute_reflect {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMa
     {w : V} (hw : Q w = 1) (hgw : g w = w) : g * reflect Q w = reflect Q w * g := by
   ext x
   simp only [mul_apply_eq_comp]
-  rw [reflect_apply_of_map_eq_one hw, reflect_apply_of_map_eq_one hw, map_add, map_smul, hgw]
+  rw [ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hw, ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hw, map_add, map_smul, hgw]
   have := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg x w
   rw [hgw] at this
   rw [this]
-
-theorem isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} {F : G →* H}
-    (hF : Function.Injective F) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap F) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hF ?_)⟩⟩, fun y hy => hF ?_⟩
-  · have := hE.1.is_comm.comm (⟨F a, a.2⟩ : ↥E) ⟨F b, b.2⟩
-    have h := congrArg Subtype.val this
-    simpa [map_mul] using h
-  · rw [map_pow, hE.2 _ hy, map_one]
 
 theorem conj_maxEA_of_isom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ε : Bool} {n : ℕ} (hn : 1 ≤ n)
     (hfp : HasFixedPointFreeOrder ε n p) (hnd : (polarBilin Q).Nondegenerate)
@@ -1141,7 +1119,7 @@ theorem conj_maxEA_of_isom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ε : Bool} 
       obtain ⟨x, hx⟩ := hFr z (hodd z (hF'O hz) (hF'.2 z hz))
       exact ⟨x, hx⟩
     have h1 : (F'.comap F).map F = F' := Subgroup.map_comap_eq_self hF'E
-    have h2 := hE (F'.comap F) (isElemAbelian_comap hFinj hF')
+    have h2 := hE (F'.comap F) (UniquenessCase.PartTwo.s16g_isElemAbelian_comap hFinj hF')
     rw [Subgroup.card_map_of_injective hFinj, ← h1, Subgroup.card_map_of_injective hFinj]
     exact h2
   obtain ⟨g, hgO, hg⟩ := hconj E₁' E₂' hE₁'O hE₂'O hE₁'el hE₂'el (hmax E₁ hm₁) (hmax E₂ hm₂)

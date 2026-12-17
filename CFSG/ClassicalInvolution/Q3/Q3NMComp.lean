@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMProd
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,10 +27,6 @@ theorem not_dvd_24_of_isPGroup {H : Type} [Group H] [Finite H] (hp : IsPGroup 2 
   have h3 : 3 ∣ 2 ^ k := (by norm_num : 3 ∣ 24).trans hd
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   omega
-
-theorem sl23_center_sq : ∀ g : SL(2, ZMod 3), (∀ y : SL(2, ZMod 3), y * g = g * y) →
-    g * g = 1 := by
-  decide +kernel
 
 theorem compFacts_sl23 : CompFacts CompData.sl23 := by
   refine ⟨inferInstanceAs (Finite SL(2, ZMod 3)), ?_, ?_, ?_⟩
@@ -200,7 +198,7 @@ theorem LieSystemData3.exists_perm [Finite ι] (hF : ∀ i, CompFacts (D.kind i)
     rw [Subgroup.map_map]
     have : (σ : X →* X).comp (σ : X →* X) = MonoidHom.id X := by
       ext x
-      exact apply_apply_of_mul_eq_one hσ x
+      exact aut_apply_apply hσ x
     rw [this, Subgroup.map_id]
   have hcont : ∀ i, ∃ j, compR D j ≤ (compR D i).map (σ : X →* X) := by
     intro i

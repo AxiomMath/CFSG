@@ -40,21 +40,6 @@ section CitL
 
 namespace S289
 
-theorem natCard_linkGrp_lt {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y}
-    {S : Sylow 2 R} {t : Y} (hL : TightLargeHypR r n Y R S t) :
-    Nat.card ↥(linkGrp R t) < n := by
-  have hz := hL.datum.isUniqueInvolution_core
-  have hx : ∃ g : Y, g * t ≠ t * g := by
-    by_contra hcon
-    have htc : t ∈ Subgroup.center Y :=
-      Subgroup.mem_center_iff.mpr fun g => by
-        by_contra h
-        exact hcon ⟨g, h⟩
-    rw [hL.center, Subgroup.mem_bot] at htc
-    exact hz.ne_one htc
-  exact (Subgroup.card_le_card_group _).trans_lt
-    ((natCard_secQuot_lt (Ω := CoreAssembly.conjClass (tightCore R)) hx).trans_eq hL.card)
-
 end S289
 
 end CitL
@@ -132,7 +117,7 @@ theorem tightStar289ZFreeR_of
   · exact hlie (Or.inl hk)
   · exact hlie (Or.inr hk)
   ·
-    obtain ⟨L₀, hL₀n, hinv, htype⟩ := hI _ (S289.natCard_linkGrp_lt hL) _ hΦ
+    obtain ⟨L₀, hL₀n, hinv, htype⟩ := hI _ (natCard_linkGrp_lt_of_large hL) _ hΦ
       (oddCore_linkGrp_eq_bot hL) omegaGen_linkRestrict htr hk
     have hau' := hinv _ hJm _ hau
     have hmuC : ∃ c ∈ (L.subgroupOf (modOdd t (linkLayer R t))).map e.toMonoidHom,
@@ -153,8 +138,8 @@ theorem tightStar289ZFreeR_of
         (Group.IsPerfect ↥L ∧ NativeSporadic.IsSporadic (↥L ⧸ Subgroup.center ↥L) .M12) := by
       rcases htype with ⟨hs, p, f, hp, hp2, hk'⟩ | ⟨-, he12⟩
       · exact Or.inl ⟨eF.isSimpleGroup, p, f, hp, hp2,
-          hk'.imp (LieType.CurtisTits.lieModel_of_mulEquiv eF.symm)
-            (LieType.CurtisTits.lieModel_of_mulEquiv eF.symm)⟩
+          hk'.imp (LieModel.of_mulEquiv eF.symm)
+            (LieModel.of_mulEquiv eF.symm)⟩
       · exact Or.inr ⟨hLc.1.1, Nonempty.map
           (fun e12 => (QuotientGroup.congr _ _ eF (Subgroup.map_center_eq eF)).trans e12) he12⟩
     exact S289.alphaOf_eq_bot_of_innerFour hB hutC hwtC (hα ↥L hLk) huL hwL hmu hmw hmuw

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearNative
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -144,7 +145,7 @@ theorem isComponentOf_classBlk {n s r : ℕ}
   have hQs : CFSG.Assembly.IsQuasisimple (classBlk ε k) := by
     refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native
       ↥(classBlk ε k)).2 ?_
-    have : Finite (AdjoinRoot phi3) := finite_adjoinRoot
+    have : Finite (AdjoinRoot phi3) := AGLEmbedding.ToralCensus.finite_adjoinRoot
     have hS2 : 2 ≤ (classSet (fun i => (k i : ZMod 3)) 1).card := by
       rw [card_classSet k hk]
       exact h2

@@ -4,17 +4,14 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSpin
 import CFSG.LocalAnalysis.AGLEmbeddingD2.CyclicSylowGL
 public import CFSG.Assembly.Subnormal
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -58,19 +55,13 @@ theorem plusVec_eq_single (m : Fin n) (r : Bool) :
     plusVec n F m r = Pi.single (frameCoord m r) 1 := by
   cases r <;> rfl
 
-theorem polar_quadPlus_single_swap (v : Fin n ⊕ Fin n → F) (z : Fin n ⊕ Fin n) :
-    polar (quadPlus n F) v (Pi.single z 1) = v z.swap := by
-  cases z
-  · exact polar_quadPlus_single_inl n F v _
-  · exact polar_quadPlus_single_inr n F v _
-
 theorem spinAction_longRoot_apply (hn : 3 ≤ n) {i j : Fin n} (hij : i ≠ j) (s t : Bool) (c : F)
     (v : Fin n ⊕ Fin n → F) :
     spinAction (quadPlus n F) ((plusFrame n F hn).longRoot hij s t (.ofAdd c)) v =
       v + (c * v (frameCoord j t).swap) • Pi.single (frameCoord i s) 1 -
         (c * v (frameCoord i s).swap) • Pi.single (frameCoord j t) 1 := by
   rw [HypFrame.spinAction_longRoot, plusFrame_vec, plusVec_eq_single, plusVec_eq_single,
-    polar_quadPlus_single_swap, polar_quadPlus_single_swap]
+    StandardType.GGOppRadOmega.polar_single_eq, StandardType.GGOppRadOmega.polar_single_eq]
 
 end Coordinates
 
@@ -142,10 +133,6 @@ theorem map_cspan_eq {T : Set (Fin n ⊕ Fin n)} {g : spinGroup (quadPlus n F)}
   map_one' := LinearEquiv.ext fun v => Subtype.ext (by simp)
   map_mul' g h := LinearEquiv.ext fun v => Subtype.ext (by simp)
 
-theorem spinAction_injective [CharP F 2] : Function.Injective (spinAction (quadPlus n F)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ← ker_spinMatrix]
-  exact ker_spinMatrix_quadPlus_eq_bot CharTwo.two_eq_zero
-
 theorem spinAction_eq_one_of_forall_single {g : spinGroup (quadPlus n F)}
     (h : ∀ z, spinAction (quadPlus n F) g (Pi.single z 1) = Pi.single z 1) :
     spinAction (quadPlus n F) g = 1 := by
@@ -174,7 +161,7 @@ theorem exists_injective_restrict [CharP F 2] {G : Subgroup (spinGroup (quadPlus
       by_cases hy : y ∈ T₂
       · have hys : y.swap ∈ T₁ := hdual y hy
         have hpol : polar (quadPlus n F) w (Pi.single y.swap 1) = w y := by
-          rw [polar_quadPlus_single_swap, Sum.swap_swap]
+          rw [StandardType.GGOppRadOmega.polar_single_eq, Sum.swap_swap]
         rw [← hpol, hw, polar_sub_left]
         have := polar_spinAction (quadPlus n F) g (Pi.single z 1) (Pi.single y.swap 1)
         rw [h1 _ hys] at this
@@ -192,7 +179,7 @@ theorem exists_injective_restrict [CharP F 2] {G : Subgroup (spinGroup (quadPlus
       · exact h1 z h
       · exact h2 z h
   have hone : spinAction (quadPlus n F) g = 1 := spinAction_eq_one_of_forall_single h3
-  have : g = 1 := spinAction_injective (by rw [hone, map_one])
+  have : g = 1 := StandardType.RootCentOmega.spinAction_quadPlus_injective (by rw [hone, map_one])
   exact Subtype.ext this
 
 end Restriction
@@ -405,11 +392,6 @@ theorem exists_finset_card_le_six {ι : Type*} (c : ι → ℕ) (I : Set ι)
     exact ⟨∅, by simp, fun k hk => by simp [hne] at hk⟩
 
 variable {n : ℕ}
-
-theorem val_rootIdxD (k : Fin n) :
-    (rootIdxD n k).val = if k.val + 1 < n then k.val else n - 2 := by
-  unfold rootIdxD
-  split_ifs <;> rfl
 
 theorem cartanD_eq_zero_of_not_adj {a b : Fin n} (hab : a ≠ b)
     (h : ¬ ((a.val + 1 = b.val ∧ b.val + 1 < n) ∨ (b.val + 1 = a.val ∧ a.val + 1 < n) ∨

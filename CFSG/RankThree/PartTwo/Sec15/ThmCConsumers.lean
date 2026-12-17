@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem step171CommQ_of_pCoreOf_mem
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAab b hbA a ha).symm)
   have hcA : c ∈ A := hD.mem_A
   have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    fun a ha => Sec14.centralizer_singleton_le_normalizer_zpowers c
+    fun a ha => ggCentralizer_le_normalizer_zpowers c
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAab c hcA a ha).symm)
   set W := CFSG.Open.pCoreOf 2 Y₀ ⊓ Subgroup.centralizer ({b} : Set G)
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
@@ -43,7 +44,7 @@ theorem step171CommQ_of_pCoreOf_mem
     (Subgroup.commutator_mono inf_le_left le_rfl).trans
       (Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr (hAV hcA)))
   have hP : ⁅W, Subgroup.zpowers c⁆ ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hV hle (Sec17.Proof171Steps.le_normalizer_commutator hAW hAc)
+    mem_scriptQ_of_le hV hle (le_normalizer_commutator_of hAW hAc)
   exact hP.2 B hB
 
 theorem lemma8_of_comm {A : Subgroup G} {Y : Subgroup G} (hA : IsE27 A)

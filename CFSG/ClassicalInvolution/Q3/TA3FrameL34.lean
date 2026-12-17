@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3FrameL34Fix
 public import CFSG.ClassicalInvolution.Q3.TA3FrameL34Mod
 public import CFSG.ClassicalInvolution.Q3.TA3FrameLayer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -16,7 +17,7 @@ variable {Y : Type} [Group Y] [Finite Y] {z : Y} {L T : Subgroup Y}
 theorem false_of_l34 [T.Normal] (hL : IsClassicalMember3 L z) (hTL : T ⊔ L = ⊤)
     (h3 : memberIndex L T = 3) (hC : Subgroup.centralizer (T : Set Y) = ⊥)
     (hT : Blueprint.LieModel ↥T .PSL 3 2 2) : False := by
-  obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hT
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hT
   set zT : T := ⟨z, mem_of_member hL hTL h3⟩ with hzT
   have hs2 : orderOf ((e zT : S) : Equiv.Perm (Fin 42)) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hzT, Subgroup.orderOf_mk]
@@ -31,7 +32,7 @@ theorem false_of_l34 [T.Normal] (hL : IsClassicalMember3 L z) (hTL : T ⊔ L = �
           Nat.card (Subgroup.centralizer ({zT} : Set T)) := by
           rw [← h1, Subgroup.card_map_of_injective T.subtype_injective]
       _ = Nat.card (Subgroup.centralizer ({e zT} : Set S)) := by
-          rw [← map_centralizer e zT, Subgroup.card_map_of_injective (f := e.symm.toMonoidHom)
+          rw [← f4lm_map_centralizer e zT, Subgroup.card_map_of_injective (f := e.symm.toMonoidHom)
             e.symm.injective]
       _ = 64 := by
           rw [← Subgroup.card_map_of_injective S.subtype_injective, h2]

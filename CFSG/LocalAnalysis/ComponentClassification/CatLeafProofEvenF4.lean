@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenG2
 public import CFSG.LieType.Ree.LargeReeModelSchreier
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -11,14 +13,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LieType.Ree CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center B = ⊥) : center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ center B := (MulEquivClass.apply_mem_center_iff e).2 hx
-  rw [h, Subgroup.mem_bot] at hx'
-  exact Subgroup.mem_bot.2 (e.injective (hx'.trans (map_one e).symm))
 
 variable {F : Type} [Field F]
 
@@ -98,7 +92,7 @@ theorem lieModel_tits_of_isPComponent
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
   have : Finite ↥(adjointGroup ReeTag.F4.tag F) := Subtype.finite
   set W := reeFixed ReeTag.F4 F 0 with hW
-  have hD : IsSimpleGroup (commutator ↥W) := ExcSelector.isSimpleGroup_commutator_reeFixed_tits hF
+  have hD : IsSimpleGroup (commutator ↥W) := Sporadic.Schreier.Tits.commutator_reeFixed_simple hF
   have hPeq := eq_commutator_of_isPComponent hD
     (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 Ψ hP)
   have hH : reeFixedGroup .F4 F reeF4Perm (fun i => if i ∈ reeF4Long then 2 ^ 0 else 2 ^ (0 + 1)) =
@@ -111,10 +105,10 @@ theorem lieModel_tits_of_isPComponent
   let EY : commutator ↥W ≃* ↥⁅H, H⁆ := (commutatorSubtypeEquiv W).trans
     ((⁅W, W⁆.equivMapOfInjective _ (adjointGroup ReeTag.F4.tag F).subtype_injective).trans
       (MulEquiv.subgroupCongr hHc.symm))
-  have hZD : center (commutator ↥W) = ⊥ := ExcSelector.center_eq_bot_of_isSimpleGroup' (by
+  have hZD : center (commutator ↥W) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (by
     obtain ⟨x, hx, y, hy, hxy⟩ := (LieType.Simplicity.titsData F hF).nonabelian
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy (congrArg Subtype.val h)⟩)
-  have hZY : center ↥⁅H, H⁆ = ⊥ := center_eq_bot_of_mulEquiv EY.symm hZD
+  have hZY : center ↥⁅H, H⁆ = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv EY.symm hZD
   obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     ((P.equivMapOfInjective Ψ.toMonoidHom Ψ.injective).trans (MulEquiv.subgroupCongr hPeq))
   have hadm : StatedLieAdmissible .Tits 0 2 1 := ⟨Nat.prime_two, le_refl 1, rfl, rfl, rfl⟩
@@ -129,7 +123,7 @@ theorem evenOuterFamilyInput_F4
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .F4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -139,7 +133,7 @@ theorem evenOuterFamilyInput_F4
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hF

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,10 +33,10 @@ theorem pResidual_two_eq_top [Finite X] [IsSimpleGroup X] (hnab : ∃ a b : X, a
   · rw [h]
 
 theorem sign_eq_neg_one_of_two {m : ℕ} {σ : Perm (Fin m)} (hσ : σ * σ = 1)
-    (h2 : σ.support.card = 2) : Perm.sign σ = -1 := by
+    (h2 : σ.supportFinset.card = 2) : Perm.sign σ = -1 := by
   have hne : σ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at h2
+    rw [Perm.supportFinset_one, Finset.card_empty] at h2
     omega
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσ) hne
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
@@ -65,7 +67,7 @@ theorem false_of_add_two (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)} (hρ : IsPermAction θ ρ)
     (hA : ∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)), x * x = 1 →
-      (ρ ⟨x, hHN hx⟩).support.card = 4 →
+      (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) :
     False := by
   classical
@@ -78,7 +80,7 @@ theorem false_of_add_two (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
   have ht2 : t * t = 1 := by rw [← sq, ← S.pair.1.1, pow_orderOf_eq_one]
   obtain ⟨θ', ρ', hρ', hcard⟩ :=
     S.exists_isPermAction_of_pumped hT13 hML hSch hMH hMpc (hHN htH) hJM (by omega) θ
-  have ht2' : (ρ ⟨t, hHN htH⟩).support.card = 2 := by
+  have ht2' : (ρ ⟨t, hHN htH⟩).supportFinset.card = 2 := by
     have h1 := hρ.card_support_eq hρ' (by omega) (by omega) ⟨t, hHN htH⟩
     omega
   have hsq : ∀ g : ↥(normalizer (M : Set X)), (g : X) * g = 1 → ρ g * ρ g = 1 := by
@@ -124,7 +126,7 @@ theorem false_of_add_two (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
           (Nat.card_pos (α := ↥H)).ne').mp h1
       · exact (Nat.factorization_le_iff_dvd (Nat.card_pos (α := ↥H)).ne'
           (Nat.card_pos (α := X)).ne').mpr h2 2)
-    (x := (⟨t, htH⟩ : ↥H)) (isPGroup_zpowers_of_mul_self (Subtype.ext ht2))
+    (x := (⟨t, htH⟩ : ↥H)) (isPGroup_two_zpowers_of_mul_self (Subtype.ext ht2))
   rw [mem_subgroupOf] at hh₀
   have hu : ((h₀ : X) * t * (h₀ : X)⁻¹) ∈ (P : Subgroup X) := by simpa using hh₀
   have hσu : σ ⟨_, hu⟩ = -1 := by
@@ -137,7 +139,7 @@ theorem false_of_add_two (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma3
     · exact one_mem _
     · exact ⟨_, hσu⟩
   have hidx : Q.relIndex (P : Subgroup X) = 2 := by
-    rw [hQdef, relIndex, subgroupOf_map_subtype_self, Subgroup.index_ker, hrange,
+    rw [hQdef, relIndex, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq, Subgroup.index_ker, hrange,
       Subgroup.card_top, Nat.card_eq_fintype_card, Fintype.card_units_int]
   have hT := CFSG.Quasithin.thompson_transfer_lemma P hQP hidx S.pair.1.1 (fun x hx => by
     have h1 := hnoconj x⁻¹

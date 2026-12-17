@@ -120,3 +120,17 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M
 end CFSG.KC.S23
 
 end
+
+namespace CFSG.KC.CTIBq.Aux
+open CFSG.KC.S23
+
+public theorem par_zero : par 0 = 0 := rfl
+
+end CFSG.KC.CTIBq.Aux
+
+namespace CFSG.KC.CTIBq.Aux
+open CFSG.KC.S23
+
+public theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
+
+end CFSG.KC.CTIBq.Aux

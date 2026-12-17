@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.GH74.Orders.LieType
 public import CFSG.GH74.Orders.Sporadic
 public import CFSG.Sporadic.Mathieu.M11
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -40,18 +41,6 @@ theorem hr_of_factors {N : ℕ} (l : List ℕ) (hl : l.prod = N) (hpr : ∀ q �
   subst hrq'
   exact hcheck r hq hr5 hr2
 
-theorem le_expr {p f : ℕ} (h5 : 5 ≤ p ^ f) :
-    7200 ≤ (p ^ f * (p ^ (2 * f) - 1) / 2) * (p ^ f * (p ^ (2 * f) - 1)) := by
-  have hpow : p ^ (2 * f) = (p ^ f) ^ 2 := by rw [← pow_mul, mul_comm]
-  rw [hpow]
-  generalize p ^ f = q at h5 ⊢
-  have h1 : 24 ≤ q ^ 2 - 1 := by
-    have := Nat.pow_le_pow_left h5 2
-    omega
-  have h2 : 120 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h5 h1
-  have h3 : 60 ≤ q * (q ^ 2 - 1) / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by omega)
-  exact Nat.mul_le_mul h3 h2
-
 end KG531Ord
 
 theorem KG531Cfg.false_of_order {S : Type} [Group S] {t : S} {B₁ B₂ : Subgroup S} {p f : ℕ}
@@ -70,14 +59,14 @@ theorem KG531Cfg.false_of_cent_card_lt {S : Type} [Group S] {t : S} {B₁ B₂ :
   have hd := h.card_dvd
   rw [hN] at hd
   have h1 := Nat.le_of_dvd hN0 hd
-  have h2 := KG531Ord.le_expr h.five
+  have h2 := le_expr h.five
   omega
 
 theorem kg531_m11 :
     KG531Empty (fun X _ => NativeSporadic.IsSporadic X .M11) := by
   intro S _ _ hS hnab hSp t B₁ B₂ p f h
   exact h.false_of_order (N := 7920)
-    (CFSG.GH74.card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hSp)
+    (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hSp)
     [2, 2, 2, 2, 3, 3, 5, 11] (by decide) (by decide) (by decide) (by decide) (by decide)
 
 theorem kg531_m12 :
@@ -139,7 +128,7 @@ theorem kg531_l34 : KG531Empty (fun X _ => LieModel X .PSL 3 2 2) := by
 theorem kg531_u34 : KG531Empty (fun X _ => LieModel X .PSU 3 2 2) := by
   intro S _ _ hS hnab hL t B₁ B₂ p f h
   have hc := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psu_three
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL)
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)
   exact h.false_of_order (N := 62400) (by norm_num at hc; exact hc)
     [2, 2, 2, 2, 2, 2, 3, 5, 5, 13] (by decide) (by decide) (by decide) (by decide)
     (by decide)

@@ -8,29 +8,25 @@ namespace CFSG.StandardType.QTwo
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma plnf_dBasis_apply (m : ℕ) (j i : Fin m) :
-    dBasis m j i = if i = j then 1 else 0 := by
-  simp [dBasis, Pi.single_apply]
-
 private lemma plnf_coord_left_basis (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) (j : Fin m) :
     dTau m ε a b (dBasis m j) a = (if ε then (-1 : ZMod 3) else 1) * dBasis m j b := by
   by_cases hja : j = a
-  · rw [hja, dTau_apply_left m ε hab, Pi.smul_apply, plnf_dBasis_apply, plnf_dBasis_apply]
+  · rw [hja, dTau_apply_left m ε hab, Pi.smul_apply, Sl.dBasis_apply, Sl.dBasis_apply]
     simp [hab, hab.symm]
   · by_cases hjb : j = b
-    · rw [hjb, dTau_apply_right m ε hab, Pi.smul_apply, plnf_dBasis_apply, plnf_dBasis_apply]
+    · rw [hjb, dTau_apply_right m ε hab, Pi.smul_apply, Sl.dBasis_apply, Sl.dBasis_apply]
       simp
-    · rw [dTau_apply_of_ne m ε hja hjb, plnf_dBasis_apply, plnf_dBasis_apply]
+    · rw [dTau_apply_of_ne m ε hja hjb, Sl.dBasis_apply, Sl.dBasis_apply]
       simp [Ne.symm hja, Ne.symm hjb]
 
 private lemma plnf_coord_of_ne_basis (m : ℕ) (ε : Bool) {a b i : Fin m} (hab : a ≠ b)
     (hia : i ≠ a) (hib : i ≠ b) (j : Fin m) :
     dTau m ε a b (dBasis m j) i = dBasis m j i := by
   by_cases hja : j = a
-  · rw [hja, dTau_apply_left m ε hab, Pi.smul_apply, plnf_dBasis_apply, plnf_dBasis_apply]
+  · rw [hja, dTau_apply_left m ε hab, Pi.smul_apply, Sl.dBasis_apply, Sl.dBasis_apply]
     simp [hia, hib]
   · by_cases hjb : j = b
-    · rw [hjb, dTau_apply_right m ε hab, Pi.smul_apply, plnf_dBasis_apply, plnf_dBasis_apply]
+    · rw [hjb, dTau_apply_right m ε hab, Pi.smul_apply, Sl.dBasis_apply, Sl.dBasis_apply]
       simp [hia, hib]
     · rw [dTau_apply_of_ne m ε hja hjb]
 
@@ -40,7 +36,7 @@ theorem dTau_coord_left (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) (v :
       (dTau m ε a b : DVec m →ₗ[ZMod 3] DVec m) =
       (if ε then (-1 : ZMod 3) else 1) • (LinearMap.proj b : DVec m →ₗ[ZMod 3] ZMod 3) := by
     refine (dBasis m).ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.proj_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.proj_apply,
       LinearMap.smul_apply, smul_eq_mul]
     exact plnf_coord_left_basis m ε hab j
   exact congrArg (fun f => f v) h
@@ -56,7 +52,7 @@ theorem dTau_coord_of_ne (m : ℕ) (ε : Bool) {a b i : Fin m} (hab : a ≠ b) (
       (dTau m ε a b : DVec m →ₗ[ZMod 3] DVec m) =
       (LinearMap.proj i : DVec m →ₗ[ZMod 3] ZMod 3) := by
     refine (dBasis m).ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.proj_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.proj_apply]
     exact plnf_coord_of_ne_basis m ε hab hia hib j
   exact congrArg (fun f => f v) h
 
@@ -127,7 +123,7 @@ theorem dTau_not_comm_of_share (m : ℕ) (ε ε' : Bool) {x y y' : Fin m} (hxy :
   intro h
   have h1 := congrFun (h (dBasis m x)) y'
   simp only [dTau_coord_of_ne m ε hxy (Ne.symm hxy') (Ne.symm hyy'), dTau_coord_right m ε' hxy',
-    dTau_coord_left m ε hxy, plnf_dBasis_apply, ite_eq_right hxy.symm] at h1
+    dTau_coord_left m ε hxy, Sl.dBasis_apply, ite_eq_right hxy.symm] at h1
   cases ε' <;> simp at h1
 
 theorem dTau_comm_iff (m : ℕ) (ε ε' : Bool) {c d c' d' : Fin m} (hcd : c ≠ d)

@@ -11,7 +11,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf10Wire
@@ -25,6 +24,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6DH51Twin
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSOrb
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51uC
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -295,7 +296,7 @@ theorem nonempty_equiv_UV (hΩ : TypeRHyp Ω) :
     have h0 : Multiplicative.toAdd p = 0 := Prod.ext ha hb
     exact h0
   have hcard : Nat.card ↥𝕌𝕍 = 16 := by
-    have h := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer
+    have h := nfCard_sup_mul_card_inf
       (AscL62.le_normalizer_of_commutes d.tor.hcomm)
     rw [d.tor.U_inf_V, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hu4,
       hv4] at h
@@ -356,7 +357,7 @@ theorem w_struct_gen (hΩ : TypeRHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) (hA : 
   have hWE := d.W_eq hΩ hall hsurj
   refine ⟨?_, d.centralizer_eq hXM hsurj hWE⟩
   obtain ⟨e⟩ := d.nonempty_equiv_UV hΩ
-  exact ⟨(AscQuot.quotRestrictEquiv (inf_oddCore_eq_bot d.hW2)).symm.trans
+  exact ⟨(AscQuot.quotRestrictEquiv (Disconnected.AschTight.inf_oddCore_eq_bot d.hW2)).symm.trans
     ((MulEquiv.subgroupCongr hWE).trans e)⟩
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.WR1

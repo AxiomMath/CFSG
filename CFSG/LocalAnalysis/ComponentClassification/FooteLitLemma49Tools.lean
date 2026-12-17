@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceCha
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -27,55 +29,7 @@ theorem exists_pow_mul_eq {Y : Subgroup B} {o : B} (ho : o ∈ normalizer (Y : S
     · rw [pow_succ, he]
       group
 
-theorem isQuasisimple_of_isSimpleGroup' [hs : IsSimpleGroup B] (hna : ∃ a b : B, a * b ≠ b * a) :
-    CFSG.IsQuasisimple B := by
-  obtain ⟨a, b, hab⟩ := hna
-  have hcen : center B = ⊥ := by
-    rcases (center B).normal_of_characteristic.eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      apply hab
-      have hb : b ∈ center B := h ▸ mem_top b
-      exact mem_center_iff.mp hb a
-  have hperf : commutator B = ⊤ := by
-    rcases (commutator_normal (⊤ : Subgroup B) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup B), ⊤⁆ :=
-        commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    · rw [commutator_def]
-      exact h
-  have e : B ⧸ center B ≃* B := (QuotientGroup.quotientMulEquivOfEq hcen).trans
-    QuotientGroup.quotientBot
-  refine ⟨⟨hperf⟩, e.isSimpleGroup_congr.mpr hs, ⟨e.symm a, e.symm b, fun h => hab ?_⟩⟩
-  apply e.symm.injective
-  rw [map_mul, map_mul, h]
-
 variable [Finite B]
-
-omit [Finite B] in
-theorem mem_of_mem_sup_of_le_normalizer {Y O : Subgroup B} (hYO : O ≤ normalizer (Y : Set B))
-    (hO : Odd (Nat.card O)) {x : B} (hx : x ∈ Y ⊔ O) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x ∈ Y := by
-  have hx' : x ∈ ((O ⊔ Y : Subgroup B) : Set B) := by
-    rw [sup_comm]
-    exact hx
-  rw [coe_mul_of_left_le_normalizer_right O Y hYO] at hx'
-  obtain ⟨o, ho, y, hy, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨y', hy', he⟩ := exists_pow_mul_eq (hYO ho) hy (2 ^ k)
-  rw [hk] at he
-  have hoY : o ^ 2 ^ k ∈ Y := by
-    rw [eq_inv_of_mul_eq_one_right he.symm]
-    exact inv_mem hy'
-  have hodd : Odd (orderOf o) := Odd.of_dvd_nat hO (Subgroup.orderOf_dvd_natCard O ho)
-  have hcop : Nat.Coprime (2 ^ k) (orderOf o) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime hcop
-  have hoY' : o ∈ Y := by
-    rw [← hj]
-    exact pow_mem hoY j
-  exact mul_mem hoY' hy
 
 theorem eq_of_commute_of_pRank_eq_one {C : Subgroup B} (hC : CFSG.pRank 2 ↥C = 1) {t u : B}
     (htC : t ∈ C) (huC : u ∈ C) (ht : orderOf t = 2) (hu : orderOf u = 2)
@@ -91,9 +45,9 @@ theorem eq_of_commute_of_pRank_eq_one {C : Subgroup B} (hC : CFSG.pRank 2 ↥C =
   have hVC : V ≤ C := sup_le (zpowers_le.mpr htC) (zpowers_le.mpr huC)
   have hel : Open.IsElemAbelian 2 (V.subgroupOf C) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => Subtype.ext ?_⟩
-    · exact commute_of_sq_eq_one (fun x hx => sq_eq_one_of_isKleinFour hV hx) a.2 b.2
+    · exact commute_of_sq_eq_one (fun x hx => kleinFour_sq hV hx) a.2 b.2
     · rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-      exact sq_eq_one_of_isKleinFour hV ha
+      exact kleinFour_sq hV ha
   have hcard : Nat.card (V.subgroupOf C) = 2 ^ 2 := by
     rw [← Nat.card_congr (subgroupOfEquivOfLe hVC).symm.toEquiv, hV.card_four]
     norm_num
@@ -159,11 +113,6 @@ theorem nonempty_quotientEquivMap {K : Subgroup B} (hK : IsPComponent 2 K) :
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker).trans
     ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))⟩
 
-theorem odd_card_pPrimeCore_two (B : Type*) [Group B] [Finite B] :
-    Odd (Nat.card (pPrimeCore 2 B)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := B))
-
 theorem mem_of_mk_mem_map {Y : Subgroup B} (hY : pPrimeCore 2 B ≤ normalizer (Y : Set B))
     {x : B} {k : ℕ} (hk : x ^ 2 ^ k = 1)
     (hx : QuotientGroup.mk' (pPrimeCore 2 B) x ∈ Y.map (QuotientGroup.mk' (pPrimeCore 2 B))) :
@@ -172,9 +121,9 @@ theorem mem_of_mk_mem_map {Y : Subgroup B} (hY : pPrimeCore 2 B ≤ normalizer (
   have ho : y⁻¹ * x ∈ pPrimeCore 2 B := by
     rw [← QuotientGroup.eq]
     exact hyx
-  refine mem_of_mem_sup_of_le_normalizer hY (odd_card_pPrimeCore_two B) ?_ hk
+  refine LocalAnalysis.EvenBN.TwoF4.mem_of_mem_sup_of_pow_two_eq_one hY (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore B) ?_ hk
   rw [show x = y * (y⁻¹ * x) by group]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right ho)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ho)
 
 theorem pPrimeCore_le_normalizer_sup {K : Subgroup B} (hK : IsPComponent 2 K) {t : B}
     (htZ : t ∈ center B) :

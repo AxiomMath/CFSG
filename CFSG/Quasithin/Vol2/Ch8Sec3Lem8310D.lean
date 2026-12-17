@@ -6,6 +6,12 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Facts15420Proof
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837B
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837E
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Quasithin.Vol2.Ch10SecABasicQuot
 
 public section
 
@@ -82,23 +88,6 @@ theorem pow_mem_centralizer_of_not_three_dvd (h326 : Stmt3_2_6C)
   have h3 := (convI_eq_one_iff hV _).1 (congrHom_injective e (h2.trans (map_one _).symm))
   simpa [hk] using h3
 
-omit [Finite G] in
-theorem mem_pCoreOf_of_forall_commutator_mem {K : Subgroup G}
-    (hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) {k : G} (hk : k ∈ K)
-    (h : ∀ a ∈ K, k * a * k⁻¹ * a⁻¹ ∈ pCoreOf 2 K) : k ∈ pCoreOf 2 K := by
-  have hz : ((⟨k, hk⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) ∈ Subgroup.center _ := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective g
-    have hcomm : ((⁅(⟨k, hk⟩ : ↥K), a⁆ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 := by
-      refine (Vol2.Ch10.SecA.mk_eq_one_iff _).mpr ?_
-      simpa [commutatorElement_def] using h a a.2
-    rw [← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm] at hcomm
-    exact hcomm.symm
-  rw [hc, Subgroup.mem_bot] at hz
-  exact (Vol2.Ch10.SecA.mk_eq_one_iff _).mp hz
-
 theorem mem_pCoreOf_of_commutator_mem_pair {K K' Kz : Subgroup G} (hKz : Kz = K ⊔ K')
     (hcomm : ⁅K, K'⁆ ≤ pCoreOf 2 K ⊓ pCoreOf 2 K')
     (hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥)
@@ -109,10 +98,10 @@ theorem mem_pCoreOf_of_commutator_mem_pair {K K' Kz : Subgroup G} (hKz : Kz = K 
   have hcomm' : ⁅K', K⁆ ≤ pCoreOf 2 K' := by
     rw [Subgroup.commutator_comm]
     exact hcomm.trans inf_le_right
-  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := Ch837.le_normalizer_of_commutator_le
+  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_le_self
     (hcomm.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K)))
   have hKNK' : K ≤ Subgroup.normalizer (K' : Set G) :=
-    Ch837.le_normalizer_of_commutator_le (hcomm'.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K'))
+    le_normalizer_of_commutator_le_self (hcomm'.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K'))
   have hON : K ⊔ K' ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ K') : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hO₁ : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ K') :=
@@ -169,32 +158,6 @@ theorem mem_pCoreOf_of_commutator_mem_pair {K K' Kz : Subgroup G} (hKz : Kz = K 
         ((pCoreOf 2 (K ⊔ K')).inv_mem (h b (Subgroup.mem_sup_right hb)))
   exact (pCoreOf 2 (K ⊔ K')).mul_mem (hO₁ hkO) (hO₂ hk'O)
 
-theorem isElemAbelian_of_isXi {T X P : Subgroup G} (hXi : IsXi T X) (hP : IsSylowIn 3 P X)
-    (hPc : Nat.card P = 9) : IsElemAbelian 3 P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨-, -, -, p, hp, -, hpow, -, -⟩ := hXi
-  have hPc' : Nat.card P = 3 ^ 2 := by rw [hPc]; norm_num
-  refine ⟨IsPGroup.isMulCommutative_of_card_eq_prime_sq hPc', fun x hx => ?_⟩
-  have h1 : x ^ p = 1 := by
-    have hd := IsPGroup.disjoint_of_ne 3 2 (by norm_num) P (pCoreOf 2 X) hP.isPGroup
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
-    exact Subgroup.disjoint_def.mp hd (P.pow_mem hx p) (hpow x (hP.le hx))
-  have hd : orderOf x ∣ Nat.gcd 9 p :=
-    Nat.dvd_gcd (hPc ▸ Subgroup.orderOf_dvd_natCard P hx) (orderOf_dvd_of_pow_eq_one h1)
-  have hg : Nat.gcd 9 p ∣ 3 := by
-    rcases Nat.coprime_or_dvd_of_prime Nat.prime_three p with hcop | h3p
-    · have h9 : Nat.Coprime 9 p := by
-        have := Nat.Coprime.pow_left 2 hcop
-        norm_num at this
-        exact this
-      rw [h9]
-      exact one_dvd _
-    · have hp3 : p = 3 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3p).symm
-      subst hp3
-      norm_num
-  exact orderOf_dvd_iff_pow_eq_one.mp (hd.trans hg)
-
 end Ch8310
 
 open Ch8310 in
@@ -237,7 +200,7 @@ theorem claim8310Gz_of
   have hres : twoResidual (ch83X T L z) = ch83X T L z :=
     twoResidual_twoResidual (fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G))
   have hTGz : IsSylowTwoOf T (Subgroup.centralizer ({z} : Set G)) :=
-    Ch837.isSylowTwoOf_of_le hyp.fsu.sylow hTz
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTz
   have hTsyl : IsSylowIn 2 T (Subgroup.centralizer ({z} : Set G)) :=
     ⟨hTz, hyp.fsu.sylow.1, fun h2 => hyp.fsu.sylow.2
       (h2.trans (Subgroup.relIndex_dvd_index_of_le hTz))⟩
@@ -259,7 +222,7 @@ theorem claim8310Gz_of
     conjSub_mem_cComp_of_mem hKc (Subgroup.inv_mem _ hsGz)
   have hne : K ≠ K' := fun h => hsN (by
     have h1 : conjByElt s⁻¹ K = K := hK'eq.trans h.symm
-    simpa using (Subgroup.normalizer (K : Set G)).inv_mem (A38.map_conj_eq_iff.mp h1))
+    simpa using (Subgroup.normalizer (K : Set G)).inv_mem (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1))
   have hcommKK' := (Vol2Native.lemma_1_2_1_two hKl h37 hPGz hKc hK'c hne).1
   have hmod : CFSG.Assembly.LowTwoRank.StatedClassicalModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 2 5 1 :=
     statedClassicalModel_psl25_of_sl24 hF eF
@@ -309,13 +272,13 @@ theorem claim8310Gz_of
   have hGzC : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (C : Set G) :=
     fun g hg => le_normalizer_centralizerSection _ _ ⟨hg, hGzKz hg⟩
   have hsup := B6.sup_eq_of_isTwoQuotient (sup_le hKzGz hCGz)
-    (Vol2.Ch10.SecA.le_normalizer_sup hGzKz hGzC) hpow hTGz
+    (le_normalizer_sup_of hGzKz hGzC) hpow hTGz
   by_cases hY : twoResidual C = ⊥
   ·
     have hC2 : IsPGroup 2 C := CFSG.Quasithin.H.twoResidual_eq_bot_iff.mp hY
     have hCT : C ≤ T :=
       (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hCGz hGzC hC2).trans
-        (B6.pCoreOf_two_le_of_isSylowTwoOf hTGz)
+        (pCoreOf_le_of_isSylowTwoOf hTGz)
     refine le_antisymm ?_ (sup_le hKzGz hTz)
     calc Subgroup.centralizer ({z} : Set G) = ch83Kz T L z ⊔ C ⊔ T := hsup.symm
       _ ≤ ch83Kz T L z ⊔ T := sup_le (sup_le le_sup_left (hCT.trans le_sup_right)) le_sup_right
@@ -327,20 +290,20 @@ theorem claim8310Gz_of
       Subgroup.normalizer (ch83X T L z : Set G) := fun m hm => by
     have h1 : m ∈ Subgroup.normalizer
         ((fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf hm.1 (Subgroup.le_normalizer hm.2)
+      mem_normalizer_inf_of_mem hm.1 (Subgroup.le_normalizer hm.2)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     rw [ch83X, E1.map_twoResidual, h1]
   have hOKz : pCoreOf 2 (ch83Kz T L z) ≤ Subgroup.normalizer (ch83X T L z : Set G) := by
     refine le_trans ?_ hTX
-    refine le_trans ?_ (B6.pCoreOf_two_le_of_isSylowTwoOf hTGz)
+    refine le_trans ?_ (pCoreOf_le_of_isSylowTwoOf hTGz)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKzGz)
       (hGzKz.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
   obtain ⟨e, he, hz, hez⟩ := exists_model_eW00 hyp hV hrow hz1 hzV
   have hA5 : Nonempty (OTwoQuot K ≃* alternatingGroup (Fin 5)) := by
-    obtain ⟨e₅⟩ := Ch8310.a5_of_psl25 hmod
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥K).symm).trans
+    obtain ⟨e₅⟩ := Setup.Family.alternating_five_of_model_five hmod
+    exact ⟨(QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K).symm).trans
       e₅⟩
   have hBM : ch83X T L z ⊔ (T ⊓ ch83Kz T L z) ≤ fsuM T L :=
     sup_le hXM (inf_le_left.trans hTM)
@@ -362,7 +325,7 @@ theorem claim8310Gz_of
       simpa using h1
     have hsY : s ∈ Subgroup.normalizer ((ch83Kz T L z ⊓
         Subgroup.normalizer (ch83X T L z : Set G) : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf (hGzKz hsGz) (Subgroup.le_normalizer (hTX hsT))
+      mem_normalizer_inf_of_mem (hGzKz hsGz) (Subgroup.le_normalizer (hTX hsT))
     rcases hdich _ (le_inf inf_le_right (inf_le_left.trans hTX)) inf_le_left hsY with h | h
     ·
       exfalso
@@ -374,7 +337,7 @@ theorem claim8310Gz_of
         (Subgroup.mem_normalizer_iff.mp (hGzX hg) x).mp hx).trans hXM)
     · exact (fsuM T L).mul_mem (hBM (h ⟨hk, hkX⟩)) hm.1
   obtain ⟨-, -, hXi, -, P, hP, hPc, -⟩ := Ch837.xi_data h37 h38 h326 hyp hV hrow hN hz2 hzV
-  have hPe : IsElemAbelian 3 P := isElemAbelian_of_isXi hXi hP hPc
+  have hPe : IsElemAbelian 3 P := S15223.isElemAbelian_of_isXi_sylow hXi hP hPc
   have hPKz : P ≤ ch83Kz T L z := hP.le.trans hXKz
   have hPC : P ⊓ C = ⊥ := by
     rw [eq_bot_iff]
@@ -399,7 +362,7 @@ theorem claim8310Gz_of
       (N := C ⊓ Subgroup.centralizer (fsuV T I : Set G)) inf_le_left ?_ ?_).trans inf_le_right
     · intro g hg
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-        normalizer_le_normalizer_centralizer _ (hMV (hCM hg))⟩
+        normalizer_le_centralizer_normalizer _ (hMV (hCM hg))⟩
     · intro y hy
       refine ⟨7, C.pow_mem hy _, pow_mem_centralizer_of_not_three_dvd h326 hyp hV hrow hz1 hzV
         (hCM hy) (hCGz hy) fun h3 => hC3 (h3.trans (Subgroup.orderOf_dvd_natCard C hy))⟩
@@ -426,7 +389,7 @@ theorem claim8310Gz_of
         (B6.isTwoQuotient_of_sup_eq (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hRY
           (sup_comm _ _))
     · calc twoResidual C = twoResidual (twoResidual C) := (twoResidual_twoResidual C).symm
-        _ ≤ twoResidual (twoResidual C ⊔ pCoreOf 2 (fsuL0 T L)) := F6.twoResidual_mono le_sup_left
+        _ ≤ twoResidual (twoResidual C ⊔ pCoreOf 2 (fsuL0 T L)) := E1.twoResidual_mono le_sup_left
   have hL0N : fsuL0 T L ≤ Subgroup.normalizer (fsuV T I : Set G) := le_sup_left.trans hN
   have key : ∀ l ∈ fsuL0 T L, twoResidual C ⊔ pCoreOf 2 (fsuL0 T L) ≤
       (twoResidual C ⊔ pCoreOf 2 (fsuL0 T L)).comap (MulAut.conj l).toMonoidHom := by
@@ -443,7 +406,7 @@ theorem claim8310Gz_of
       have h2 : l * y * l⁻¹ * y⁻¹ ∈ Subgroup.centralizer (fsuV T I : Set G) := by
         refine Subgroup.mul_mem _ ?_ (Subgroup.inv_mem _ (hYV hy))
         exact (Subgroup.mem_normalizer_iff.mp
-          (normalizer_le_normalizer_centralizer _ (hL0N hl)) y).mp (hYV hy)
+          (normalizer_le_centralizer_normalizer _ (hL0N hl)) y).mp (hYV hy)
       have e : l * y * l⁻¹ = (l * y * l⁻¹ * y⁻¹) * y := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hCL0 ⟨h1, h2⟩)) (Subgroup.mem_sup_left hy)
@@ -454,7 +417,7 @@ theorem claim8310Gz_of
     intro l hl
     have hR : l ∈ Subgroup.normalizer
         ((twoResidual C ⊔ pCoreOf 2 (fsuL0 T L) : Subgroup G) : Set G) :=
-      B6.mem_normalizer_of_forall_mem (fun r hr => key l hl hr) (fun r hr => by
+      r5e_mem_normalizer_of_conj (fun r hr => key l hl hr) (fun r hr => by
         have := key l⁻¹ ((fsuL0 T L).inv_mem hl) hr
         simpa using this)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hR ⊢

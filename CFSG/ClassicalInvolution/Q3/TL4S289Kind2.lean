@@ -62,20 +62,8 @@ theorem sp6_autOddFree [Finite X] (hS : LieModel (X ⧸ Subgroup.center X) .PSp 
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective θ hθ)
   have hEx : PhilipHall.QuaternionBridge.ExLie (↥C ⧸ Subgroup.center ↥C) :=
-    Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e.symm hS)
+    Or.inl (LieModel.of_mulEquiv e.symm hS)
   exact Vtx.autOddFree_of_quot_center hC.1.1 (Vtx.autOddFree_of_exLie hEx)
-
-theorem sq_mem_of_index_dvd_six [Finite X] {N : Subgroup X} [N.Normal] (hidx : N.index ∣ 6)
-    {σ : X} (hσ : σ ^ 4 = 1) : σ * σ ∈ N := by
-  have h1 : orderOf (σ : X ⧸ N) ∣ 4 :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hσ, QuotientGroup.mk_one])
-  have h2 : orderOf (σ : X ⧸ N) ∣ 6 :=
-    (orderOf_dvd_natCard _).trans (by rw [← Subgroup.index_eq_card]; exact hidx)
-  have h3 : orderOf (σ : X ⧸ N) ∣ Nat.gcd 4 6 := Nat.dvd_gcd h1 h2
-  rw [show Nat.gcd 4 6 = 2 by norm_num] at h3
-  have h4 : (σ : X ⧸ N) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp h3
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, pow_two] at h4
-  exact h4
 
 theorem exists_sq_eq_of_typeRFam [Finite X] {Φ : Set (Subgroup X)} (h : TypeRFam 3 Φ)
     {L : Subgroup X} (hL : L ∈ Φ) {a : X} (ha : IsUniqueInvolution L a) :

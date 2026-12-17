@@ -4,6 +4,13 @@ public import CFSG.GH74.GLS.LU.Local.Conj
 public import CFSG.GH74.GLS.LU.Local.Core3
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,27 +22,6 @@ open scoped commutatorElement
 section CompIn
 
 variable {G : Type*} [Group G]
-
-theorem isComponent_subgroupOf_iff' {K M H : Subgroup G} (hMH : M ≤ H) :
-    CFSG.IsComponent ((K.subgroupOf H).subgroupOf (M.subgroupOf H)) ↔
-      CFSG.IsComponent (K.subgroupOf M) := by
-  let e : ↥(M.subgroupOf H) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hMH
-  have hmap : ((K.subgroupOf H).subgroupOf (M.subgroupOf H)).map e.toMonoidHom =
-      K.subgroupOf M := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx
-    · intro hy
-      exact ⟨e.symm y, hy, e.apply_symm_apply y⟩
-  rw [(CFSG.LocalCores.component_isomorphism e).1, hmap]
-
-theorem isCompIn_mono' {A B K : Subgroup G} (h : IsCompIn A K) (hKB : K ≤ B) (hBA : B ≤ A) :
-    IsCompIn B K := by
-  refine ⟨hKB, ?_⟩
-  have h1 : CFSG.IsComponent ((K.subgroupOf A).subgroupOf (B.subgroupOf A)) :=
-    CFSG.LocalCores.component_overgroup h.2 (Subgroup.subgroupOf_mono A hKB)
-  exact (isComponent_subgroupOf_iff' hBA).1 h1
 
 theorem isCompIn_of_normal {C A K : Subgroup G} (h : IsCompIn A K) (hAC : A ≤ C)
     (hn : ∀ c ∈ C, ∀ a ∈ A, c * a * c⁻¹ ∈ A) : IsCompIn C K := by
@@ -93,11 +79,11 @@ theorem isCompIn_of_isComponent_X [Finite G] {z : G} {S K : Subgroup G} (hS : Is
       rw [← Subgroup.subgroupOf_sup hLX hSX, ← hXdef, Subgroup.subgroupOf_self]
     have hSp : IsPGroup 2 ↥(S.subgroupOf X) := hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSX).symm
     have hK0 : ⁅K.subgroupOf X, K.subgroupOf X⁆ = K.subgroupOf X :=
-      commutator_self_of_isPerfect _ hK.1.1
+      comm_eq_self_of_isPerfect _ hK.1.1
     have h1 := perfect_le_of_sup_eq_top_of_isPGroup hNS hSp hK0
     intro x hx
     exact h1 (show (⟨x, hKX hx⟩ : ↥X) ∈ K.subgroupOf X from hx)
-  have h1 : IsCompIn (Lay z) K := isCompIn_mono' ⟨hKX, hK⟩ hKL hLX
+  have h1 : IsCompIn (Lay z) K := E2.isCompIn_mono ⟨hKX, hK⟩ hKL hLX
   exact isCompIn_of_normal h1 (Lay_le z) (fun c hc a ha => Lay_conj hc ha)
 
 theorem isCompIn_of_isPCompIn_two [Finite G] {X L : Subgroup G}
@@ -106,7 +92,7 @@ theorem isCompIn_of_isPCompIn_two [Finite G] {X L : Subgroup G}
   set O : Subgroup ↥X := pPrimeCore 2 ↥X with hO
   set L' : Subgroup ↥X := L.subgroupOf X with hL'
   set π : ↥X →* ↥X ⧸ O := QuotientGroup.mk' O with hπ
-  have hKperf : ⁅K, K⁆ = K := commutator_self_of_isPerfect K hKcomp.1.1
+  have hKperf : ⁅K, K⁆ = K := comm_eq_self_of_isPerfect K hKcomp.1.1
   have hcn : (⁅L', L'⁆.subgroupOf L').Normal := by
     have := (inferInstance : (⁅L', L'⁆.subgroupOf (L' ⊔ L')).Normal)
     rwa [sup_idem] at this
@@ -166,16 +152,8 @@ structure CompatIso (G : Type) [Group G] (z : G) (S : Sylow 2 G) {Gs : Type} [Gr
       IsConj ((ψ x : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs)
         ((ψ y : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs))
 
-theorem mem_of_center_eq {S : Subgroup G} {z : G} (hz : (center ↥S).map S.subtype = zpowers z) :
-    z ∈ S ∧ ∀ s ∈ S, s * z = z * s := by
-  have h : z ∈ (center ↥S).map S.subtype := by rw [hz]; exact mem_zpowers z
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp h
-  refine ⟨y.2, fun s hs => ?_⟩
-  have := Subgroup.mem_center_iff.mp hy ⟨s, hs⟩
-  exact congrArg Subtype.val this
-
 theorem le_Cz_of_center_eq {S : Subgroup G} {z : G} (hz : (center ↥S).map S.subtype = zpowers z) :
-    S ≤ Cz z := fun s hs => mem_centralizer_singleton_iff.mpr ((mem_of_center_eq hz).2 s hs)
+    S ≤ Cz z := fun s hs => mem_centralizer_singleton_iff.mpr ((comm_of_center hz).2 s hs)
 
 theorem mem_center_of_comm {S : Subgroup G} {z : G} (hz : (center ↥S).map S.subtype = zpowers z)
     {w : G} (hwS : w ∈ S) (hw : ∀ s ∈ S, s * w = w * s) : w ∈ zpowers z := by
@@ -194,7 +172,7 @@ variable {G Gs : Type} [Group G] [Group Gs] {z : G} {S : Sylow 2 G} {z' : Gs} {S
 
 theorem z_mem_X (hz : (center ↥(S : Subgroup G)).map (S : Subgroup G).subtype = zpowers z) :
     z ∈ layerTimesSylow z (S : Subgroup G) :=
-  (le_sup_right : (S : Subgroup G) ≤ layerTimesSylow z (S : Subgroup G)) (mem_of_center_eq hz).1
+  (le_sup_right : (S : Subgroup G) ≤ layerTimesSylow z (S : Subgroup G)) (comm_of_center hz).1
 
 theorem S_le_X (z : G) (S : Subgroup G) : S ≤ layerTimesSylow z S := le_sup_right
 
@@ -203,8 +181,8 @@ theorem CompatIso.psi_z (I : CompatIso G z S z' S')
     (hz' : (center ↥(S' : Subgroup Gs)).map (S' : Subgroup Gs).subtype = zpowers z')
     (hz'2 : orderOf z' = 2) :
     ((I.ψ ⟨z, z_mem_X hz⟩ : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs) = z' := by
-  obtain ⟨hzS, hzc⟩ := mem_of_center_eq hz
-  obtain ⟨hz'S', hz'c⟩ := mem_of_center_eq hz'
+  obtain ⟨hzS, hzc⟩ := comm_of_center hz
+  obtain ⟨hz'S', hz'c⟩ := comm_of_center hz'
   have hz'X' : z' ∈ layerTimesSylow z' (S' : Subgroup Gs) := S_le_X _ _ hz'S'
   set ψ := I.ψ with hψ
   set w : ↥(layerTimesSylow z (S : Subgroup G)) := ψ.symm ⟨z', hz'X'⟩ with hw
@@ -293,7 +271,7 @@ theorem LUComps.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S 
       IsCompIn (Cz z) (pull ψ E) := by
     intro E hEc hEX'
     have hcomp : CFSG.IsComponent (E.subgroupOf (layerTimesSylow z' (S' : Subgroup Gs))) :=
-      (isCompIn_mono' hEc hEX' hX'C).2
+      (E2.isCompIn_mono hEc hEX' hX'C).2
     have hcompX : CFSG.IsComponent ((pull ψ E).subgroupOf (layerTimesSylow z (S : Subgroup G))) := by
       rw [pull_subgroupOf]
       exact CFSG.LocalCores.isComponent_map_mulEquiv ψ.symm hcomp
@@ -308,7 +286,7 @@ theorem LUComps.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S 
     have hLlay : L ≤ Lay z := le_layer_of_isCompIn hLc
     have hLX : L ≤ layerTimesSylow z (S : Subgroup G) := hLlay.trans le_sup_left
     have hLcX : CFSG.IsComponent (L.subgroupOf (layerTimesSylow z (S : Subgroup G))) :=
-      (isCompIn_mono' hLc hLX hXC).2
+      (E2.isCompIn_mono hLc hLX hXC).2
     have hEX' : push ψ L ≤ layerTimesSylow z' (S' : Subgroup Gs) := push_le ψ L
     have hEcomp : CFSG.IsComponent ((push ψ L).subgroupOf
         (layerTimesSylow z' (S' : Subgroup Gs))) := by
@@ -317,7 +295,7 @@ theorem LUComps.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S 
     have hEc : IsCompIn (Cz z') (push ψ L) :=
       isCompIn_of_isComponent_X S'.isPGroup hS'C hEX' hEcomp
     have hEp : IsPCompIn 2 (Cz z') (push ψ L) :=
-      ⟨hEc.1, CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hEc.2⟩
+      ⟨hEc.1, E2.isPComponent_two_of_component hEc.2⟩
     have hL' : pull ψ (push ψ L) = L := pull_push ψ hLX
     rcases hM.only _ hEp with h | h
     · left; rw [← hL', h]
@@ -355,15 +333,15 @@ theorem LUSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
     (le_layer_of_isCompIn hM.comp₂).trans le_sup_left
   have hzX := z_mem_X hz
   have hψz := I.psi_z hz hz' hz'2
-  have hzS : z ∈ (S : Subgroup G) := (mem_of_center_eq hz).1
+  have hzS : z ∈ (S : Subgroup G) := (comm_of_center hz).1
   have hz2 : orderOf z = 2 := by
     rw [← orderOf_psi ψ hzX, hψz]; exact hz'2
-  obtain ⟨t, ht, hψt⟩ := exists_psi_eq ψ (S_le_X _ _ hMS.t_mem)
-  obtain ⟨u, hu, hψu⟩ := exists_psi_eq ψ (S_le_X _ _ hMS.u_mem)
+  obtain ⟨t, ht, hψt⟩ := exists_elt ψ (S_le_X _ _ hMS.t_mem)
+  obtain ⟨u, hu, hψu⟩ := exists_elt ψ (S_le_X _ _ hMS.u_mem)
   have htS : t ∈ (S : Subgroup G) := (I.mem_S ⟨t, ht⟩).mpr (by rw [hψt]; exact hMS.t_mem)
   have huS : u ∈ (S : Subgroup G) := (I.mem_S ⟨u, hu⟩).mpr (by rw [hψu]; exact hMS.u_mem)
   have ht2 : orderOf t = 2 := by
-    rw [← orderOf_psi ψ ht, hψt, ← orderOf_eq_of_isConj hMS.t_conj]; exact hz'2
+    rw [← orderOf_psi ψ ht, hψt, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hMS.t_conj]; exact hz'2
   have hu2 : orderOf u = 2 := by
     rw [← orderOf_psi ψ hu, hψu]; exact hMS.u_ord
   refine ⟨t, u, ht, hu, hψt, hψu, ?_⟩
@@ -381,7 +359,7 @@ theorem LUSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
     have hψuz : ((ψ ⟨u * z, huzX⟩ : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs) = u' * z' := by
       rw [psi_mul ψ hu hzX, hψu, hψz]
     have huz2 : orderOf (u * z) = 2 := by
-      rw [← orderOf_psi ψ huzX, hψuz, ← orderOf_eq_of_isConj hMS.uz_conj]; exact hz'2
+      rw [← orderOf_psi ψ huzX, hψuz, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hMS.uz_conj]; exact hz'2
     exact (I.fusion ⟨z, hzX⟩ ⟨u * z, huzX⟩ hzS huzS hz2 huz2).mpr
       (by rw [hψz, hψuz]; exact hMS.uz_conj)
   · exact (mem_normalizer_pull ψ hE₁ hu).mpr (by rw [hψu]; exact hMS.u_norm)
@@ -394,7 +372,7 @@ theorem LUSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
     have hs'n : ((ψ ⟨s, hsX⟩ : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs) ∉
         normalizer (E₁ : Set Gs) := fun h => hsn ((mem_normalizer_pull ψ hE₁ hsX).mpr h)
     obtain ⟨k', hk', hkc⟩ := hMS.coset _ hs'S' hs'n
-    obtain ⟨k, hk, hψk⟩ := exists_psi_eq ψ (S_le_X _ _ hk'.1)
+    obtain ⟨k, hk, hψk⟩ := exists_elt ψ (S_le_X _ _ hk'.1)
     have hkS : k ∈ (S : Subgroup G) := (I.mem_S ⟨k, hk⟩).mpr (by rw [hψk]; exact hk'.1)
     have hkK : k ∈ pull ψ E₁ ⊔ pull ψ E₂ := by
       rw [← pull_sup ψ hE₁ hE₂, mem_pull ψ _ hk, hψk]; exact hk'.2
@@ -403,7 +381,7 @@ theorem LUSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
         k' * ((ψ ⟨s, hsX⟩ : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs) := by
       rw [psi_mul ψ hk hsX, hψk]
     have hks2 : orderOf (k * s) = 2 := by
-      rw [← orderOf_psi ψ hksX, hψks, ← orderOf_eq_of_isConj hkc]; exact hz'2
+      rw [← orderOf_psi ψ hksX, hψks, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hkc]; exact hz'2
     refine ⟨k, ⟨hkS, hkK⟩, ?_⟩
     exact (I.fusion ⟨z, hzX⟩ ⟨k * s, hksX⟩ hzS (Subgroup.mul_mem _ hkS hs) hz2 hks2).mpr
       (by rw [hψz, hψks]; exact hkc)
@@ -415,7 +393,7 @@ theorem LUSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
         k' * ((ψ ⟨s, hsX⟩ : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs) := by
       intro k' hk'
       have hk'X : k' ∈ layerTimesSylow z' (S' : Subgroup Gs) := sup_le hE₁ hE₂ hk'
-      obtain ⟨k, hk, hψk⟩ := exists_psi_eq ψ hk'X
+      obtain ⟨k, hk, hψk⟩ := exists_elt ψ hk'X
       have hkK : k ∈ pull ψ E₁ ⊔ pull ψ E₂ := by
         rw [← pull_sup ψ hE₁ hE₂, mem_pull ψ _ hk, hψk]; exact hk'
       have hsk := hsc k hkK

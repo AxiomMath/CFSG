@@ -12,6 +12,8 @@ public import Certificates.Kernel.LocalComp.L34Cert
 public import CFSG.Certificates.Kernel.L34ScanSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -53,9 +55,9 @@ theorem pairOK_of {j k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat} (hk : k 
       · have hi5 : i - 5 < 5 := by omega
         obtain ⟨hb, cb⟩ := hB.2 (i - 5) hi5
         rw [append_get_right (by rw [hB.1]; omega) (by rw [Array.size_map, hB.1]; omega), hB.1,
-          map_get _ (by rw [hB.1]; exact hi5), hb]
+          CFSG.map_get! _ (by rw [hB.1]; exact hi5), hb]
         unfold conjTab
-        rw [comp_unpack' cR cb, comp_unpack' (canonK_pcomp cR cb) cR]
+        rw [CFSG.KD.LQT.HO.comp_unp cR cb, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp cR cb) cR]
         have e := hc (i - 5) hi5
         rw [Nat.sub_add_cancel (by omega)] at e
         rw [e]
@@ -133,7 +135,7 @@ theorem scan_all : ∀ i < 241920, unK (pidn 42 6) R0 (L34R.T i) = true :=
   scanSl_spec (L := 1344) (K := 180) (by decide) (by decide) fun s hs => by
     have h1 := unAll s hs
     unfold un at h1
-    rwa [strictB_app, strictB_app] at h1
+    rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
 
 theorem unitary_true : l34UnitaryCheck (enumBFS 42 gensS 20160).tabs
     (enumBFS 42 gTabs 241920).tabs = true := by
@@ -149,12 +151,12 @@ theorem unitary_true : l34UnitaryCheck (enumBFS 42 gensS 20160).tabs
   rw [CFSG.KS.BfsReplay.allBelow_iff, size_pts]
   intro i hi
   have hx := pinR.canon i hi
-  rw [pts_get' hi]
+  rw [CFSG.KC.L34Inv.pts_get' hi]
   have h := scan_all i hi
   unfold unK at h
-  simp only [orB_eq, notB_eq] at h
+  simp only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at h
   have e1 : (unpack 42 6 (L34R.T i) == idTab 42) = Nat.beq (L34R.T i) (pidn 42 6) := by
-    rw [idTab_unpack' hsz42, CFSG.KC.L34KSnd.beq_unpack hx (canon_pidn hsz42)]
+    rw [PEnum.idTab_unpack hsz42, CFSG.KC.L34KSnd.beq_unpack hx (canon_pidn hsz42)]
   have e2 : (comp 42 (unpack 42 6 (L34R.T i)) (unpack 42 6 (L34R.T i)) == idTab 42) =
       invPt 42 6 (L34R.T i) := by
     rw [Bool.eq_iff_iff, beq_iff_eq, invPt_iff hx]

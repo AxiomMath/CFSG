@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_6
 
 public section
 
@@ -208,31 +210,6 @@ section Rank
 
 variable {p : ℕ} {P : Type*} [Group P]
 
-theorem isMulCommutative_zpowers (z : P) : IsMulCommutative (Subgroup.zpowers z) := by
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp a.2
-  obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.mp b.2
-  change (a : P) * b = b * a
-  rw [← hk, ← hl, ← zpow_add, ← zpow_add, add_comm]
-
-theorem zpowers_normal_of_mem_center {z : P} (hz : z ∈ Subgroup.center P) :
-    (Subgroup.zpowers z).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hnZ : n ∈ Subgroup.center P := Subgroup.zpowers_le.mpr hz hn
-  rw [Subgroup.mem_center_iff.mp hnZ g, mul_assoc, mul_inv_cancel, mul_one]
-  exact hn
-
-theorem isMulCommutative_quotient_commutator : IsMulCommutative (P ⧸ commutator P) := by
-  refine ⟨⟨fun a b => ?_⟩⟩
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-  have h : (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by
-    rw [commutatorElement_def]
-    group
-  rw [h, commutator_def]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-
 theorem commutator_le_of_isMulCommutative_quotient (N : Subgroup P) [N.Normal]
     (h : IsMulCommutative (P ⧸ N)) : commutator P ≤ N := by
   rw [commutator_def, Subgroup.commutator_le]
@@ -285,10 +262,10 @@ theorem pRank_eq_of_isMulCommutative (hp : p.Prime) (hexp : ∀ x : P, x ^ p = 1
 theorem quotient_commutator_rank (hp : p.Prime) (hexp : ∀ x : P, x ^ p = 1) {k : ℕ}
     (hk : Nat.card (P ⧸ commutator P) = p ^ k) :
     IsElementaryAbelian p (P ⧸ commutator P) ∧ CFSG.pRank p (P ⧸ commutator P) = k :=
-  ⟨isElementaryAbelian_of_isMulCommutative isMulCommutative_quotient_commutator
+  ⟨isElementaryAbelian_of_isMulCommutative instIsMulCommutativeQuotientSubgroupCommutator
       (quotient_pow_eq_one hexp _),
     pRank_eq_of_isMulCommutative hp (quotient_pow_eq_one hexp _)
-      isMulCommutative_quotient_commutator hk⟩
+      instIsMulCommutativeQuotientSubgroupCommutator hk⟩
 
 theorem exists_mem_center_ne_one (hP : IsPGroup p P) [Fact p.Prime] [Nontrivial P] :
     ∃ z ∈ Subgroup.center P, z ≠ 1 := by
@@ -309,7 +286,7 @@ theorem two_le_pRank (hP : IsPGroup p P) [hp : Fact p.Prime] (hexp : ∀ x : P, 
     have : Subgroup.zpowers z = ⊤ := eq_top_iff.mpr fun w _ => h w
     rw [← Subgroup.card_top (G := P), ← this, Nat.card_zpowers, hordz] at hcard
     exact lt_irrefl _ hcard
-  obtain ⟨hcomm, hcardE⟩ := sup_zpowers_card (isMulCommutative_zpowers z) hw (hexp w)
+  obtain ⟨hcomm, hcardE⟩ := sup_zpowers_card (Subgroup.zpowers_isMulCommutative z) hw (hexp w)
     fun a ha => (Subgroup.mem_center_iff.mp (Subgroup.zpowers_le.mpr hzZ ha) w).symm
   refine le_pRank_of_isMulCommutative hp.out hexp hcomm (k := 2) ?_
   rw [hcardE, Nat.card_zpowers, hordz, sq]
@@ -336,7 +313,7 @@ theorem card_le_pow_three_of_pRank_two (hP : IsPGroup p P) [hp : Fact p.Prime]
     exact lt_trans hp'.one_lt hp1
   obtain ⟨z, hzZ, hz1⟩ := exists_mem_center_ne_one hP
   have hordz : orderOf z = p := orderOf_eq_prime (hexp z) hz1
-  have hN : (Subgroup.zpowers z).Normal := zpowers_normal_of_mem_center hzZ
+  have hN : (Subgroup.zpowers z).Normal := normal_zpowers_of_mem_center hzZ
   have hQcard : Nat.card P = Nat.card (P ⧸ Subgroup.zpowers z) * p := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers z), Nat.card_zpowers,
       hordz]
@@ -360,7 +337,7 @@ theorem card_le_pow_three_of_pRank_two (hP : IsPGroup p P) [hp : Fact p.Prime]
     group
   have hzc : ∀ a ∈ Subgroup.zpowers z, a ∈ Subgroup.center P := fun a ha =>
     Subgroup.zpowers_le.mpr hzZ ha
-  obtain ⟨hEcomm, hEcard⟩ := sup_zpowers_card (isMulCommutative_zpowers z) hwz (hexp w)
+  obtain ⟨hEcomm, hEcard⟩ := sup_zpowers_card (Subgroup.zpowers_isMulCommutative z) hwz (hexp w)
     fun a ha => (Subgroup.mem_center_iff.mp (hzc a ha) w).symm
   rw [Nat.card_zpowers, hordz] at hEcard
   set E := Subgroup.zpowers z ⊔ Subgroup.zpowers w with hE_def
@@ -542,16 +519,6 @@ theorem frattini_eq_commutator (hP : IsPGroup p P) [Fact p.Prime] (hexp : ∀ x 
       exact one_mem _
   · exact fun y hy => Subgroup.subset_closure (Or.inl hy)
 
-omit [Finite P] in
-theorem exists_commutatorElement_ne_one {x : P} (hx : x ∉ Subgroup.center P) :
-    ∃ y : P, ⁅x, y⁆ ≠ 1 := by
-  by_contra h
-  push Not at h
-  apply hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact ((commutatorElement_eq_one_iff_mul_comm).mp (h y)).symm
-
 theorem rank_data_of_commutator_eq_center (hP : IsPGroup p P) [hp : Fact p.Prime]
     (hexp : ∀ x : P, x ^ p = 1) (hcomm : commutator P = Subgroup.center P)
     (hgen : ∀ x ∉ Subgroup.center P,
@@ -681,7 +648,7 @@ theorem card_eq_pow_five_of_card_center_eq (hP : IsPGroup p P) [hp : Fact p.Prim
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
     apply Subgroup.eq_of_le_of_card_ge hle
     rw [hZ]
-    obtain ⟨y, hy⟩ := exists_commutatorElement_ne_one hx
+    obtain ⟨y, hy⟩ := exists_comm_ne_one_of_not_mem hx
     have hne' : Subgroup.closure (Set.range fun y : P => ⁅x, y⁆) ≠ ⊥ := by
       intro hbot
       apply hy
@@ -762,7 +729,7 @@ theorem card_eq_pow_four_of_card_center_eq_sq (hP : IsPGroup p P) [hp : Fact p.P
     have := hlt (show 2 < 3 by norm_num)
     omega
   obtain ⟨hCx₀, hCx₀card⟩ := hC x₀ hx₀
-  obtain ⟨y, hy⟩ := exists_commutatorElement_ne_one hx₀
+  obtain ⟨y, hy⟩ := exists_comm_ne_one_of_not_mem hx₀
   have hyC : y ∉ Subgroup.centralizer {x₀} := by
     intro h
     apply hy
@@ -1078,7 +1045,7 @@ theorem rank3II_3_2 (hP : IsPGroup p P) [hp : Fact p.Prime] (hexp : ∀ x : P, x
       intro M
       rw [Subgroup.mem_iInf]
       exact fun hM => h M hM
-    have hMindex := CFSG.RankThreeEvenClassification.Helpers.pGroup_coatom_index p hp' hP M hM
+    have hMindex := SignalizerFunctor.Helpers.pgroup_maximal_subgroup_index p hp' hP M hM
     have hMcard : Nat.card M = p ^ 3 := by
       have h := Subgroup.card_mul_index M
       rw [hMindex, h4] at h

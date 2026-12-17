@@ -24,7 +24,7 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 theorem mem_That2_iff (hS : Sit H M S) {δ l : Geo H M} {x : G} :
     x ∈ That2 δ l ↔ x ∈ stab δ ⊓ stab l ∧ ∀ r ∈ Plane2 δ l, x * r * x⁻¹ * r⁻¹ ∈ Zv δ :=
-  F53B3.N37.mem_cSecIn_iff (inf_le_left.trans (stab_le_normalizer_Zv hS.glob.amalg δ))
+  F53Mod.mem_cSecIn_iff (inf_le_left.trans (stab_le_normalizer_Zv hS.glob.amalg δ))
 
 theorem That2_le_inf (hS : Sit H M S) (δ l : Geo H M) : That2 δ l ≤ stab δ ⊓ stab l :=
   fun _ hx => ((mem_That2_iff hS).mp hx).1

@@ -56,9 +56,9 @@ private theorem exists_three_normalizer_alt_eight
     have hsum_le : cp.cycleType.card * 7 ≤ 8 := by
       have h := Equiv.Perm.sum_cycleType cp
       rw [hrep, Multiset.sum_replicate] at h
-      have h' : cp.cycleType.card * 7 = cp.support.card := by simpa using h
+      have h' : cp.cycleType.card * 7 = cp.supportFinset.card := by simpa using h
       rw [h']
-      simpa using Finset.card_le_univ cp.support
+      simpa using Finset.card_le_univ cp.supportFinset
     have hcard1 : cp.cycleType.card = 1 := by omega
     rw [hcard1] at hrep
     simpa using hrep

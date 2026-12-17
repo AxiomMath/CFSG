@@ -39,7 +39,7 @@ theorem ggQ2s08_triv_setup (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
   have hBsC : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBstar.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hHyp.2.2.1.1
+    ggInnerDiagOn_le_normalizer hHyp.2.2.1.1
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hBsC hBle hDJ.1 hBsL

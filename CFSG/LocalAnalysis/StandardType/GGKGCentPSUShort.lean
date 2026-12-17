@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHyperbolic
 import CFSG.LieType.Universal.Unitary.Clause0
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,12 +26,6 @@ variable {F : Type} [Field F] {σ : F ≃+* F}
 
 @[expose] def coordDiag (ζ : F) (s i : Fin 6) : F :=
   if i = s then ζ else if i = Fin.rev s then ζ⁻¹ else 1
-
-theorem entry_of_mul_diagonal {M : Matrix (Fin 6) (Fin 6) F} {φ : F ≃+* F} {t : Fin 6 → F}
-    (h : M * (diagonal t).map φ = diagonal t * M) (i j : Fin 6) :
-    M i j * φ (t j) = t i * M i j := by
-  have h1 := congrFun (congrFun h i) j
-  rwa [diagonal_map (map_zero φ), mul_diagonal, diagonal_mul] at h1
 
 theorem rootMatrix_map (φ : F ≃+* F) (i j : Fin 6) (c : F) :
     (rootMatrix σ i j c).map φ =
@@ -87,7 +84,7 @@ theorem eq_one_of_fix_PSU [Fintype F] [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
       ∀ i j, M i j * φ (coordDiag ζ s j) = coordDiag ζ s i * M i j := by
     intro s
     obtain ⟨d, hd, ζ, hζ0, hζ, hdm⟩ := hT s
-    refine ⟨ζ, hζ0, hζ, fun i j => entry_of_mul_diagonal ?_ i j⟩
+    refine ⟨ζ, hζ0, hζ, fun i j => entry_rel ?_ i j⟩
     rw [← hdm]
     exact hfix d hd
   have hroot : ∀ c : F, M * (rootMatrix σ a b c).map φ = rootMatrix σ a b c * M := by
@@ -215,27 +212,6 @@ theorem exists_pos_toStd_weylAction_short {n : ℕ}
     · rw [← levelPerm_rev]
       exact (levelPerm k).injective.ne hji
     · rw [stdRefl_sub, weight_levelPerm, weight_levelPerm]
-
-theorem eq_one_of_mul_inv_mem_center {K : Type*} [Group K] (hK : commutator K = ⊤)
-    (β : MulAut K) (h : ∀ u, β u * u⁻¹ ∈ Subgroup.center K) : β = 1 := by
-  let z : K →* K :=
-    { toFun := fun u => β u * u⁻¹
-      map_one' := by simp
-      map_mul' := fun u v => by
-        have hv := Subgroup.mem_center_iff.mp (h v)
-        calc β (u * v) * (u * v)⁻¹ = β u * (β v * v⁻¹) * u⁻¹ := by rw [map_mul]; group
-          _ = β u * (u⁻¹ * (β v * v⁻¹)) := by rw [mul_assoc, ← hv u⁻¹]
-          _ = β u * u⁻¹ * (β v * v⁻¹) := by group }
-  have hz : commutator K ≤ z.ker := by
-    rw [commutator, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp (h a) (z b)).symm
-  refine MulEquiv.ext fun u => ?_
-  have hu : z u = 1 := hz (hK ▸ Subgroup.mem_top u)
-  change β u * u⁻¹ = 1 at hu
-  rw [MulAut.one_apply]
-  exact mul_inv_eq_one.mp hu
 
 section Torus
 
@@ -447,7 +423,7 @@ theorem mem_centralizer_of_tableBPos_PSU_short {G : Type} [Group G] [Finite G] {
       rw [map_mul, map_one, mat_apply, hc', ← map_mul (Matrix.scalar (Fin 6)),
         ← map_one (Matrix.scalar (Fin 6) : PSUF g →+* Matrix (Fin 6) (Fin 6) (PSUF g))] at h
       exact (Matrix.scalar_inj (n := Fin 6)).mp h
-    have hc1' : c' = 1 := MpStdSU.eq_one_of_mul_self_eq_one hc1
+    have hc1' : c' = 1 := eq_one_of_mul_self_charTwo hc1
     have hz1 : α x * x⁻¹ = 1 := by
       apply mat_injective
       rw [mat_apply, hc', hc1', map_one, map_one]

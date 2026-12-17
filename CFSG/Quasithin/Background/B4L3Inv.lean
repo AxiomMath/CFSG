@@ -10,25 +10,16 @@ namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
 
-theorem inv_eq_self_of_sq (hV : ∀ v : V, v ^ 2 = 1) (x : V) : x⁻¹ = x := by
-  have h := hV x
-  rw [pow_two, mul_eq_one_iff_eq_inv] at h
-  exact h.symm
-
 theorem commV_zpowers_le_fixV_b4 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {g : MulAut V} (hg : g ^ 2 = 1) :
     commV (Subgroup.zpowers g) ≤ fixV (Subgroup.zpowers g) :=
   CFSG.Quasithin.commV_zpowers_le_fixV_of_involution hV hg
-
-theorem card_eq_two_pow_top [Finite V] (hV : ∀ v : V, v ^ 2 = 1) : Nat.card V = 2 ^ rk V := by
-  have := card_eq_two_pow hV (⊤ : Subgroup V)
-  rwa [Subgroup.card_top, rk_top] at this
 
 theorem card_commV_mul_card_fixV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (g : MulAut V) :
     Nat.card (commV (Subgroup.zpowers g)) * Nat.card (fixV (Subgroup.zpowers g)) =
       Nat.card V := by
   rw [card_eq_two_pow hV (commV (Subgroup.zpowers g)),
     card_eq_two_pow hV (fixV (Subgroup.zpowers g)), ← pow_add, rk_commV_add_rk_fixV,
-    card_eq_two_pow_top hV]
+    card_eq_two_pow_rk hV]
 
 theorem commV_zpowers_eq_bot_iff {g : MulAut V} : commV (Subgroup.zpowers g) = ⊥ ↔ g = 1 := by
   rw [commV_eq_commSub, commSub_eq_bot_iff]
@@ -36,11 +27,11 @@ theorem commV_zpowers_eq_bot_iff {g : MulAut V} : commV (Subgroup.zpowers g) = �
   · intro h
     ext v
     have := h (Subgroup.mem_top v)
-    rw [mem_fixV_zpowers_iff] at this
+    rw [mem_fixV_zpowers_iff_apply] at this
     simpa using this
   · rintro rfl
     intro v _
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     simp
 
 theorem commHom_mem_commV (g : MulAut V) (v : V) :
@@ -97,9 +88,9 @@ theorem bounds_of_transvections [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hcard : 
       intro v hv g hg
       have hS : G ≤ MulAction.stabilizer (MulAut V) v := by
         refine hgen _ ?_ ?_ ?_
-        · exact (mem_fixV_zpowers_iff.mp hv.1.1)
-        · exact (mem_fixV_zpowers_iff.mp hv.1.2)
-        · exact (mem_fixV_zpowers_iff.mp hv.2)
+        · exact (mem_fixV_zpowers_iff_apply.mp hv.1.1)
+        · exact (mem_fixV_zpowers_iff_apply.mp hv.1.2)
+        · exact (mem_fixV_zpowers_iff_apply.mp hv.2)
       exact hS hg
     have hi : ∀ t : MulAut V, Nat.card (fixV (Subgroup.zpowers t)) = 8 →
         (fixV (Subgroup.zpowers t)).index = 2 := by
@@ -123,3 +114,18 @@ theorem bounds_of_transvections [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hcard : 
       _ = 8 * Nat.card (fixV G) := by ring
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.MS93.S46
+open CFSG.Quasithin
+variable {G : Type*} [Group G] {V : Type} [CommGroup V] {W : Subgroup V} {U : Subgroup V}
+
+omit [Group G] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecB.B48.sq_eq_one (hV2 : ∀ v : V, v ^ 2 = 1) (s : Sec W U) : s ^ 2 = 1 := by
+  obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective s
+  rw [← QuotientGroup.mk_pow]
+  have : w ^ 2 = 1 := Subtype.ext (by simpa using hV2 (w : V))
+  rw [this, QuotientGroup.mk_one]
+
+end CFSG.Quasithin.MS93.S46

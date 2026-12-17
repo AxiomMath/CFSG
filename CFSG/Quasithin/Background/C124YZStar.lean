@@ -37,7 +37,7 @@ theorem exists_starZ3 {X T V L R : Subgroup G} {m : ℕ} {hV : IsElemAbelian 2 V
   have hLsXs : autI hV L ≤ autI hV X := autI_mono hV hLX
   have hXsN := autI_normalizes hV E.normal
   have hUinv : ∀ g ∈ autI hV X, ∀ u ∈ commV (autI hV L), g u ∈ commV (autI hV L) :=
-    fun g hg u hu => apply_mem_commV (hXsN hg) hu
+    fun g hg u hu => commV_apply_mem_of_mem_normalizer (hXsN hg) hu
   have hAn : ∀ A : Subgroup G, IsMaxElemAbelian R A → autI hV A ≤ autI hV R :=
     fun A hA => autI_mono hV hA.1
   have hAX : ∀ A : Subgroup G, IsMaxElemAbelian R A → autI hV A ≤ autI hV X :=
@@ -84,7 +84,7 @@ theorem exists_starZ3 {X T V L R : Subgroup G} {m : ℕ} {hV : IsElemAbelian 2 V
       refine MF.pairModel.mem_of_fix hSG hpD' (MF.trichotomy D' hSG hpD' hD'ne hcardD) _ ?_
       intro q hq
       obtain ⟨u, rfl⟩ := hβs q
-      have hsu : s (u : IntMod V hV) = u := autI_baum_fix hV hVR hRN hs (hfixD u hq)
+      have hsu : s (u : IntMod V hV) = u := YL.fixes_of_baum hV hVR hRN hs (hfixD u hq)
       have h1 := hβe ⟨s, hsX⟩ u (hUinv s hsX u u.2)
       rw [← h1]
       congr 1

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1CaseIDim6
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Dim4
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -205,7 +207,7 @@ theorem CaseI.finrank_eq_four (hs : Setting hBN Qf ρ) (hI : CaseI hBN ρ)
   have hge : 4 ≤ finrank K V := hY₁4 ▸ Submodule.finrank_le Y₁
   have hev : Even (finrank K V) := by
     exact LinearMap.BilinForm.IsAlt.even_finrank (B := polarBilin Qf)
-      (fun x => polar_self_eq_zero x) (nondegenerate_polarBilin hs.nondeg)
+      (fun x => copl_polar_self x) (nondegenerate_polarBilin hs.nondeg)
   obtain ⟨r, hr⟩ := hev
   omega
 

@@ -36,6 +36,6 @@ theorem inf_centralizer_of_ker (hJN : J ≤ Subgroup.normalizer (V : Set Γ))
     (piJ_mk_eq_one_iff hV hJN hO ⟨x, hx.1⟩).2 hx.2
   have h2 : (QuotientGroup.mk ⟨x, hx.1⟩ : ↥J ⧸ CFSG.pCore 2 ↥J) ∈ (piJ hV hJN hO).ker := h1
   rw [hk, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h2
-  exact (C1Pack.coe_mem_pCoreOf_iff J ⟨x, hx.1⟩).mpr h2
+  exact (H13.U3.GC137.mem_pCoreOf_iff_gc J ⟨x, hx.1⟩).mpr h2
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

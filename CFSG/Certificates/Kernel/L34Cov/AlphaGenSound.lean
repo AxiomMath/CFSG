@@ -13,13 +13,6 @@ open CFSG.KC CFSG.KC.L34Cov CFSG.KC.L34W CFSG.LieType.Multipliers CFSG.LieType.M
 open CFSG.Certificates.CosetEnumeration CFSG.CosetTable CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.ComponentClassification.GrSLit.L34Facts.Real Subgroup
 
-theorem zpow3_eq_zHom (a b c : ℕ) :
-    z₁ ^ a * z₂ ^ b * z₃ ^ c = zHom (Multiplicative.ofAdd (a : ZMod 4),
-      Multiplicative.ofAdd (b : ZMod 4), Multiplicative.ofAdd (c : ZMod 3)) := by
-  rw [zHom_apply, mul_assoc]
-  simp only [toAdd_ofAdd, ZMod.val_natCast]
-  rw [← pow_eq_pow_mod a z₁_pow, ← pow_eq_pow_mod b z₂_pow, ← pow_eq_pow_mod c z₃_pow]
-
 theorem comp_corr {n : ℕ} (hn : n ∣ 12) {t c x y eA eB : ℕ} {E₀ E₁ : ℤ}
     (h₀ : (eA : ℤ) ≡ E₀ [ZMOD 12]) (h₁ : (eB : ℤ) ≡ E₁ [ZMOD 12]) (heA : eA ≤ 12) (heB : eB ≤ 12)
     (ht : (t : ZMod n) = (c : ZMod n) + ((12 - eA : ℕ) : ZMod n) * x +
@@ -54,7 +47,7 @@ theorem corr_spec {e vA vB eA eB : ℕ} {E₀ E₁ : ℤ}
   have c₁ : (t₁ + 4 * t₂ + 16 * t₃) % 4 = t₁ := by omega
   have c₂ : (t₁ + 4 * t₂ + 16 * t₃) / 4 % 4 = t₂ := by omega
   have c₃ : (t₁ + 4 * t₂ + 16 * t₃) / 16 = t₃ := by omega
-  rw [hc, zc, c₁, c₂, c₃, zpow3_eq_zHom, zc_eq_zHom, zc_eq_zHom, zpow3_eq_zHom, ← map_zpow,
+  rw [hc, zc, c₁, c₂, c₃, CertificateChecks.KernelL34Cov.zw_eq_zHom, zc_eq_zHom, zc_eq_zHom, CertificateChecks.KernelL34Cov.zw_eq_zHom, ← map_zpow,
     ← map_zpow, ← map_mul, ← map_mul]
   congr 1
   refine Prod.ext ?_ (Prod.ext ?_ ?_)

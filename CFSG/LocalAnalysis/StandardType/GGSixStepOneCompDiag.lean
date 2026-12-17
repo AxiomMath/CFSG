@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -177,7 +178,7 @@ theorem exists_diagonal_component {p : ℕ} (hp : p.Prime) {H K : Subgroup G} {y
       y ^ m * k * (y ^ m)⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
     intro m hm1 hmp k hk
     rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute (hKi m) hK with h | h
-    · exact absurd (ggMem_normalizer_of_pow_mem hp hyp hm1 hmp (mem_normalizer_of_map_conj_eq h))
+    · exact absurd (ggMem_normalizer_of_pow_mem hp hyp hm1 hmp (mem_normalizer_of_map_conj_eq' h))
         hyK
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ⟨k, hk, rfl⟩
   let φ : ↥K →* G :=
@@ -230,7 +231,7 @@ theorem exists_diagonal_component {p : ℕ} (hp : p.Prime) {H K : Subgroup G} {y
     rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hK' (hKi i) with h | h
     · exact absurd h (hne i hi)
     · exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
-  have hNE : N ≤ LargeEvenLayer H := iSup₂_le fun i _ => le_largeEvenLayer (hKi i)
+  have hNE : N ≤ LargeEvenLayer H := iSup₂_le fun i _ => ggLe_layer (hKi i)
   have hEN : LargeEvenLayer H ≤ Subgroup.normalizer (N : Set G) := by
     refine sSup_le fun K' hK' => ?_
     by_cases hex : ∃ i, i < p ∧ K' = K.map (MulAut.conj (y ^ i)).toMonoidHom
@@ -241,7 +242,7 @@ theorem exists_diagonal_component {p : ℕ} (hp : p.Prime) {H K : Subgroup G} {y
       have := hcomp_cent K' hK' hex
       rw [Subgroup.le_centralizer_iff] at this
       exact this.trans (Subgroup.centralizer_le_normalizer _)
-  have hEH : LargeEvenLayer H ≤ H := largeEvenLayer_le H
+  have hEH : LargeEvenLayer H ≤ H := ggLayer_le H
   have hHE : H ≤ Subgroup.normalizer (LargeEvenLayer H : Set G) := by
     intro h hh
     have key : ∀ g ∈ H,
@@ -255,14 +256,14 @@ theorem exists_diagonal_component {p : ℕ} (hp : p.Prime) {H K : Subgroup G} {y
         CFSG.LocalAnalysis.ComponentInitial.conjSub_eq_of_mem_normalizer
           (Subgroup.le_normalizer hg)
       rw [e] at h1
-      exact le_largeEvenLayer h1
+      exact ggLe_layer h1
     exact CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_conjSub_le (key h hh)
       (key h⁻¹ (H.inv_mem hh))
   have hNsn : IsSubnormal N H := by
     refine IsSubnormal.step hNE ?_ (ggIsSubnormal_of_normal hEH ?_)
     · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNE]; exact hEN
     · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hEH]; exact hHE
-  have hsub := ggIsSubnormal_inf hNsn (Subgroup.centralizer {y})
+  have hsub := IsSubnormal.inf hNsn (Subgroup.centralizer {y})
   have hΔle : φ.range ≤ N ⊓ Subgroup.centralizer {y} := le_inf hΔN hΔy
   have hΔn : (φ.range.subgroupOf (N ⊓ Subgroup.centralizer {y})).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hΔle]

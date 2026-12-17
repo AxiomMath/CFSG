@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,10 +20,10 @@ theorem normalizer_zpowers_le [Finite G] {L : Subgroup G} (hL : IsStandardSubgro
   intro n hn
   have hZC : zpowers x ≤ centralizer (L : Set G) := zpowers_le.mpr hxC
   have h1 : x ∈ (centralizer (L : Set G)).map (MulAut.conj (1 : G)).toMonoidHom := by
-    rw [mem_conj_iff]
+    rw [mem_map_conj_iff']
     simpa using hxC
   have h2 : x ∈ (centralizer (L : Set G)).map (MulAut.conj n).toMonoidHom := by
-    rw [mem_conj_iff]
+    rw [mem_map_conj_iff']
     have h := (mem_normalizer_iff.mp (inv_mem hn) x).mp (mem_zpowers x)
     simpa using hZC h
   have h3 := mem_normalizer_of_even_orderOf_mem hL hx h1 h2
@@ -53,7 +55,7 @@ theorem weaklyClosed_zpowers [Finite G] {L : Subgroup G} (hL : IsStandardSubgrou
     have := hall h hhN Zh (le_inf (Subgroup.map_mono hZC) (hh.trans hZN)) hZhp
     omega
   have hCh : (centralizer (L : Set G)).map (MulAut.conj h).toMonoidHom = centralizer (L : Set G) :=
-    map_conj_eq_of_mem_normalizer (by rw [hNC]; exact hhN)
+    map_conj_eq_of_mem_normalizer' (by rw [hNC]; exact hhN)
   have hZhC : Zh ≤ centralizer (L : Set G) := (Subgroup.map_mono hZC).trans hCh.le
   have hPp : IsPGroup 2 (Z ⊔ Zh : Subgroup G) := hZp.to_sup_of_normal_left' hZhp hh
   have hPC : Z ⊔ Zh ≤ centralizer (L : Set G) := sup_le hZC hZhC

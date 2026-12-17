@@ -38,3 +38,22 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
 @[expose] def fi22FiveKeyPts : List Nat := [0, 1, 2, 3, 6, 4]
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.RankThree.Native
+
+public theorem fi22FiveQGenArrs_size : fi22FiveQGenArrs.size = 2 := by
+  simp [fi22FiveQGenArrs]
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CertificateChecks.KernelI242
+open CFSG.RankThree.Native
+set_option maxRecDepth 400000
+
+public theorem dgen0 (i : Nat) : (fi22FiveDGenArrs i)[0]! =
+    commutatorA 3510 (fi22FiveCGenArrs i)[1]! (fi22FiveCGenArrs i)[2]! := rfl
+
+end CertificateChecks.KernelI242

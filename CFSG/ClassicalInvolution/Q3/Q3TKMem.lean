@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3SBasic
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -13,11 +14,6 @@ open scoped MatrixGroups
 theorem sl2Three_eq_mul_three : ∀ g : SL(2, ZMod 3), ∃ x y : SL(2, ZMod 3),
     x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ (x⁻¹ * g * y⁻¹) ^ 3 = 1 := by
   decide
-
-theorem mul_self_mod_three {m : ℕ} (hm : ¬ 3 ∣ m) : m * m % 3 = 1 := by
-  have h : m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rw [Nat.mul_mod]
-  rcases h with h | h <;> rw [h]
 
 theorem exists_three_pow_lift {G H : Type*} [Group G] [Finite G] [Group H] (ψ : G →* H)
     (hψ : Function.Surjective ψ) {s : H} (hs : s ^ 3 = 1) :

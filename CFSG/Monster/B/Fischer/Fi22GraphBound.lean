@@ -3,9 +3,11 @@ module
 
 public import CFSG.Monster.B.Fischer.Fi22GraphBoundBase
 
-public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheck
 public import CFSG.Sporadic.FischerOddCore.RefineSpec
 public import CFSG.Monster.B.Fischer.Fi22CoverBase1
+import Certificates.Kernel.Sporadic.Fi22.N3153Final
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ open CFSG.Sporadic.FischerOddCore CFSG.Sporadic.FischerOddCore.Native
 
 theorem fi22Nbr_facts :
     AdjFacts 3510 fi22OrigArrs fi22Nbr fi22N0List :=
-  adjFacts_of_adjOK fi22GraphBound_check.1
+  adjFacts_of_adjOK CertificateChecks.KernelSpor.N3153.facts3153.1
 
 theorem fi22Nbr_inv
     {σ : Equiv.Perm (Fin 3510)} (hσ : σ ∈ fi22P) : NbrInv fi22Nbr σ :=
@@ -56,7 +58,7 @@ theorem fi22Nbr_adj
     obtain ⟨g, hg, hgx⟩ := fi22P_exists_smul 0 x
     have hinv := fi22Nbr_inv (fi22P.inv_mem hg)
     have h1 := (hinv x y).1 h
-    have hx0 : g⁻¹ x = 0 := by rw [← hgx, perm_inv_apply_self]
+    have hx0 : g⁻¹ x = 0 := by rw [← hgx, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     rw [hx0] at h1
     exact ⟨g, hg, g⁻¹ y, (fi22Nbr_zero _).1 h1, Or.inl ⟨hgx, perm_apply_inv_self g y⟩⟩
   · rintro ⟨g, hg, i, hi, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
@@ -91,7 +93,7 @@ theorem fi22GraphStab_orbit
     {s : ℕ} (hs : s < 6) :
     (MulAction.orbit (fi22GraphStab s) (fi22GraphBasePt s)).ncard ≤
       fi22GraphOrbitBounds.getD s 0 := by
-  have hb := fi22GraphBound_check.2
+  have hb := CertificateChecks.KernelSpor.N3153.facts3153.2
   rw [boundsOK, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq] at hb
   have hc := allLt_spec hb.1.2 (by simpa [fi22GraphBase] using hs)
   rw [beq_iff_eq, cellCount_eq] at hc
@@ -107,7 +109,7 @@ theorem fi22GraphStab_six :
   intro σ hσ
   rw [Subgroup.mem_bot]
   have hc := colMap_of_stab hσ
-  have hb := fi22GraphBound_check.2
+  have hb := CertificateChecks.KernelSpor.N3153.facts3153.2
   rw [boundsOK, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq] at hb
   have ht : fi22GraphBase.take 6 = fi22GraphBase := rfl
   rw [ht] at hc

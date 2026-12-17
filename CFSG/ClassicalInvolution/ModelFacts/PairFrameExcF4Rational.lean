@@ -24,7 +24,7 @@ theorem map_corootDiagF4 (f : K →+* L) (δ : Fin (Tag.rank .F4) → ℤ) :
 theorem baseChangeGL_rootDiagUnit_corootDiagF4 (f : K →+* L) (δ : Fin (Tag.rank .F4) → ℤ) :
     baseChangeGL f (rootDiagUnit .F4 (corootDiagF4 δ (-1 : Kˣ))) =
       rootDiagUnit .F4 (corootDiagF4 δ (-1 : Lˣ)) := by
-  rw [baseChangeGL_rootDiagUnit, map_corootDiagF4]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, map_corootDiagF4]
 
 theorem baseChangeGL_rootSL2_uSL_one_F4 (f : K →+* L) :
     baseChangeGL f (rootSL2 .F4 K thetaF4 (uSL 1)) = rootSL2 .F4 L thetaF4 (uSL 1) := by
@@ -104,7 +104,7 @@ theorem exists_rational_conj_f4 (hK : Odd (Nat.card K)) {c g : ModGL .F4 K}
     set D := baseChangeGL ι (rootDiagUnit .F4 a) with hD
     have hDd : ∀ b : Fin (Tag.rank .F4) → kˣ,
         D * rootDiagUnit .F4 b = rootDiagUnit .F4 b * D := fun b => by
-      rw [hD, baseChangeGL_rootDiagUnit]
+      rw [hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact hdiag _ _
     refine ⟨δ, hδ, hδl, u₀, hu₀, ?_, ?_⟩
     · apply baseChangeGL_injective ι

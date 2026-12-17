@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModDCode
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JF4a
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -38,26 +39,10 @@ def s8dPomH : (EvW × EvW) →+ Sec12M where
 private theorem s8dPomH_dec_eq_zero : ∀ n < 256, s8dPomH (s8dDec n) = 0 → n = 0 := by
   decide +kernel
 
-private theorem s8d_zmod2_add_self' (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide +kernel
-
-private theorem s8d_vec_add_self (v : EvW × EvW) : v + v = 0 := by
-  obtain ⟨a, b⟩ := v
-  refine Prod.ext (Subtype.ext (funext fun i => ?_)) (Subtype.ext (funext fun i => ?_))
-  · exact s8d_zmod2_add_self' (a.1 i)
-  · exact s8d_zmod2_add_self' (b.1 i)
-
 private theorem s8d_mat_add_self (M : Sec12M) : M + M = 0 := by
   have h : ∀ x : Sec12F4, x + x = 0 := by decide
   ext i j
   exact h (M i j)
-
-theorem s8d_card_mat : Nat.card Sec12M = 256 := by
-  show Nat.card (Fin 2 → Fin 2 → Sec12F4) = 256
-  rw [Nat.card_fun, Nat.card_fun, sec12F4_card, Nat.card_eq_fintype_card (α := Fin 2),
-    Fintype.card_fin]
-  norm_num
 
 theorem s8dPomH_bijective : Function.Bijective s8dPomH := by
   have hinj : Function.Injective s8dPomH := by
@@ -66,7 +51,7 @@ theorem s8dPomH_bijective : Function.Bijective s8dPomH := by
     have h0 : s8dPomH (s8dDec n) = 0 := by
       rw [hpn, map_add, hpq, s8d_mat_add_self]
     have hz : p + q = 0 := by rw [← hpn, s8dPomH_dec_eq_zero n hn h0, s8dDec_zero]
-    calc p = p + (q + q) := by rw [s8d_vec_add_self, add_zero]
+    calc p = p + (q + q) := by rw [s8d_add_self, add_zero]
       _ = (p + q) + q := (add_assoc _ _ _).symm
       _ = q := by rw [hz, zero_add]
   refine hinj.bijective_of_nat_card_le ?_

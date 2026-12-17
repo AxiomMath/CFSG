@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverLift
 public import CFSG.CharacterTheory.Wreathed.OddNormalQuotientInvolutions
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXSp6TensorModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -109,7 +112,7 @@ include hω hωker hVcard in
 theorem card_comap_centralizer (u : H) :
     Nat.card ((centralizer ({ω u} : Set Ehat)).comap ω) =
       Nat.card (centralizer ({ω u} : Set Ehat)) * 512 := by
-  rw [FieldFourCover.card_comap_of_surjective hω, hωker, hVcard]
+  rw [FeitThompson.natCard_comap_of_surjective hω, hωker, hVcard]
 
 omit [Finite H] in
 theorem centralizer_le_comap (u : H) :
@@ -277,29 +280,6 @@ theorem not_two_part_ten_of_t1 {u : H} (hu : u * u = 1)
   have h4 : q.1.1 * (p.1.1)⁻¹ = 1 := congrArg Subtype.val hv1
   exact (mul_inv_eq_one.1 h4).symm
 
-omit [Finite H] in
-theorem card_centralizer_conj_eq (w f : H) :
-    Nat.card (centralizer ({w * f * w⁻¹} : Set H)) = Nat.card (centralizer ({f} : Set H)) := by
-  have h : centralizer ({w * f * w⁻¹} : Set H) =
-      (centralizer ({f} : Set H)).map (MulAut.conj w).toMonoidHom := by
-    ext x
-    rw [mem_centralizer_singleton_iff]
-    constructor
-    · intro hx
-      refine ⟨w⁻¹ * x * w, mem_centralizer_singleton_iff.2 ?_, by
-        change w * (w⁻¹ * x * w) * w⁻¹ = x
-        group⟩
-      calc w⁻¹ * x * w * f = w⁻¹ * (x * (w * f * w⁻¹)) * w := by group
-        _ = w⁻¹ * (w * f * w⁻¹ * x) * w := by rw [hx]
-        _ = f * (w⁻¹ * x * w) := by group
-    · rintro ⟨y, hy, rfl⟩
-      have hy' := mem_centralizer_singleton_iff.1 hy
-      change w * y * w⁻¹ * (w * f * w⁻¹) = w * f * w⁻¹ * (w * y * w⁻¹)
-      calc w * y * w⁻¹ * (w * f * w⁻¹) = w * (y * f) * w⁻¹ := by group
-        _ = w * (f * y) * w⁻¹ := by rw [hy']
-        _ = w * f * w⁻¹ * (w * y * w⁻¹) := by group
-  rw [h, Subgroup.card_map_of_injective (MulAut.conj w).injective]
-
 include hV2 hω hωker hVcard hμinj hμadd hμeq in
 theorem exact_two_part_ne_ten {u : H} (hu : u * u = 1) (huV : u ∉ V)
     (hur : (ω u).right = 1) :
@@ -321,7 +301,7 @@ theorem exact_two_part_ne_ten {u : H} (hu : u * u = 1) (huV : u ∉ V)
       mul_inv_cancel]
   have hωu' : ω u' = ω w * SemidirectProduct.inl k * (ω w)⁻¹ := by
     rw [hu', map_mul, map_mul, map_inv, hωu]
-  rw [← card_centralizer_conj_eq w u]
+  rw [← natCard_centralizer_conj w u]
   rcases he with he | he
   · exact not_two_part_ten_of_t1 hV2 ω hω hωker hVcard μ hμinj hμadd hμeq hu'2
       (hωu'.trans he)

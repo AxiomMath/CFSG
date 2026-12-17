@@ -14,40 +14,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-private theorem addEquiv_imgSub_smul {ι G Kg K' : Type} [Group G] [Field Kg] [Field K']
-    {Q Z V : Subgroup G} {γ : G → Kg} (M₀ : Tim79.QuadModel Q Z Kg γ) (_hVQ : V ≤ Q)
-    (hS : ∀ (c : Kg) (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V)
-    [(Z.subgroupOf V).Normal] (ψ : ↥V ⧸ Z.subgroupOf V ≃* Multiplicative (ι → K'))
-    (θ : Kg ≃+* K')
-    (hθ : ∀ (c : Kg) (v w : ↥V), M₀.π w = c • M₀.π v →
-      Multiplicative.toAdd (ψ (QuotientGroup.mk w)) =
-        θ c • Multiplicative.toAdd (ψ (QuotientGroup.mk v)))
-    (Ψ : ↥(imgSub M₀ V hS) ≃+ (ι → K'))
-    (hΨ : ∀ (v : ↥V) (h : M₀.π v ∈ imgSub M₀ V hS),
-      Ψ ⟨M₀.π v, h⟩ = Multiplicative.toAdd (ψ (QuotientGroup.mk v))) :
-    ∀ (c : Kg) (e : ↥(imgSub M₀ V hS)), Ψ (c • e) = θ c • Ψ e := by
-  intro c e
-  obtain ⟨v, hvV, hvQ, hv⟩ := M₀.mem_img.mp ((mem_imgSub (M₀ := M₀) (hS := hS)).mp e.2)
-  obtain ⟨v', hv'V, hv'Q, hv'⟩ :=
-    M₀.mem_img.mp (hS c _ ((mem_imgSub (M₀ := M₀) (hS := hS)).mpr (M₀.pi_mem_img hvV hvQ)))
-  have hve : (e : M₀.E) = M₀.π v := hv.symm
-  have hv'm : M₀.π v' = c • M₀.π v := by rw [hv']
-  have hce : c • e = ⟨M₀.π v', (mem_imgSub (M₀ := M₀)).mpr
-      (M₀.pi_mem_img hv'V hv'Q)⟩ := Subtype.ext (by
-    show c • (e : M₀.E) = M₀.π v'
-    rw [hve, ← hv'])
-  have he : e = ⟨M₀.π v, (mem_imgSub (M₀ := M₀)).mpr
-      (M₀.pi_mem_img hvV hvQ)⟩ := Subtype.ext hve
-  calc
-    Ψ (c • e) = Multiplicative.toAdd (ψ (QuotientGroup.mk ⟨v', hv'V⟩)) := by
-      rw [hce]
-      exact hΨ ⟨v', hv'V⟩ _
-    _ = θ c • Multiplicative.toAdd (ψ (QuotientGroup.mk ⟨v, hvV⟩)) :=
-      hθ c ⟨v, hvV⟩ ⟨v', hv'V⟩ hv'm
-    _ = θ c • Ψ e := by
-      rw [he]
-      exact congrArg (θ c • ·) (hΨ ⟨v, hvV⟩ _).symm
-
 private noncomputable def imgSubCoordsEquiv {ι G Kg K' : Type} [Group G] [Field Kg] [Field K']
     {Q Z V : Subgroup G} {γ : G → Kg} (M₀ : Tim79.QuadModel Q Z Kg γ)
     (hS : ∀ (c : Kg) (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V)

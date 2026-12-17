@@ -22,7 +22,7 @@ theorem component_eq_of_commutator_le {M : Type*} [Group M] {L : Subgroup M}
     rw [← hBperf]
     exact (Subgroup.commutator_mono le_top le_top).trans hcomm
   have hB' := component_overgroup hB hBL
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hL hB'.2 with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hL hB'.2 with
     htop | hle
   · exact le_antisymm hBL (Subgroup.subgroupOf_eq_top.1 htop)
   · exfalso

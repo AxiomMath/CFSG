@@ -66,7 +66,7 @@ theorem repOK_facts {O : ℕ} {R : List RepRec} {q : RepRec}
     fun s hs => lettersOK_iff.1 (hss s hs), fun s hs => Nat.eq_of_beq_eq_true (hsb s hs), hc,
     fun y hy hf => ?_⟩
   have := hall y hy
-  rw [bIf_eqC, ite_eq_left hf, anyL_iff] at this
+  rw [Raw.Orb.bIf_eq, ite_eq_left hf, anyL_iff] at this
   obtain ⟨c, hc', e⟩ := this
   exact ⟨c, hc', Nat.eq_of_beq_eq_true e⟩
 
@@ -142,7 +142,7 @@ theorem matchY_spec {m : ℕ} {Y : ℕ → ℕ} {E : List Ent} :
   | k + 1, h => by
     change bIf(allL (fun e => Nat.beq (pg w m (Y k) e.1) e.2.1) E, true, matchY w m Y k E) =
       true at h
-    rw [bIf_eqC] at h
+    rw [Raw.Orb.bIf_eq] at h
     split_ifs at h with h1
     · exact ⟨k, by omega, fun e he => Nat.eq_of_beq_eq_true (allL_iff.1 h1 e he)⟩
     · obtain ⟨j, hj, hj'⟩ := matchY_spec k h
@@ -183,7 +183,7 @@ theorem enum_sound (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) {Y : ℕ → ℕ} {
     rw [← hbx, ← wapp_eq hL hW]
     exact hWr.symm
   unfold leafOK at hleaf
-  rw [bIf_eqC, bIf_eqC] at hleaf
+  rw [Raw.Orb.bIf_eq, Raw.Orb.bIf_eq] at hleaf
   split_ifs at hleaf with h1 h2
   ·
     exfalso

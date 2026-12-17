@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddEndMat
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaMinus
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityHolds
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModelMinus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -69,37 +72,19 @@ theorem goodOuterInv_minus {n : ℕ} (hn4 : 4 ≤ n) {b c : K}
   rw [one_mul, inv_one, mul_one, h3]
   rfl
 
-omit [CharP K 2] in
-theorem ringEquiv_eq_one_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hsq : ∀ a : K, a = 0 ∨ a = 1 := by
-    intro a
-    have h := FiniteField.pow_card a
-    rw [← Nat.card_eq_fintype_card, hK, pow_two] at h
-    have h' : a * (a - 1) = 0 := by rw [mul_sub, mul_one, h, sub_self]
-    rcases mul_eq_zero.mp h' with h0 | h0
-    · exact Or.inl h0
-    · exact Or.inr (sub_eq_zero.mp h0)
-  refine RingEquiv.ext fun a => ?_
-  rcases hsq a with rfl | rfl
-  · rw [map_zero]
-    rfl
-  · rw [map_one]
-    rfl
-
 theorem goodOuterInv_plus (hK : Nat.card K = 2) {n : ℕ} (hn5 : 5 ≤ n) :
     GoodOuterInv (coordinateQuadPlus n K) := by
   intro u hu hu2
   obtain ⟨ι, hι, c, ⟨σ, hσ | hσ⟩, rfl⟩ := AutOm.exists_inner_mul_plusCompl hn5 u
   · exfalso
     apply hu
-    rw [hσ, ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one]
+    rw [hσ, LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one]
     exact hι
   · obtain ⟨g, rfl⟩ := hι
     refine ⟨1, g, ⟨reflMat _ (CFSG.SeitzReduction.OmegaPilot.plusUnitVector (by omega))
       (AutOm.plusUnitVector_form_ne_zero (by omega)), reflMat_mem_isometries _ _⟩,
       reflMat_mul_self _ _, ?_⟩
-    rw [hσ, ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one, one_mul, inv_one, mul_one]
+    rw [hσ, LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one, one_mul, inv_one, mul_one]
     rfl
 
 theorem goodOuterInv_plusFour (hK : Nat.card K = 2) :
@@ -110,7 +95,7 @@ theorem goodOuterInv_plusFour (hK : Nat.card K = 2) :
   intro u hu hu2
   obtain ⟨ι, hι, k, c, ⟨σ, hσ | hσ⟩, rfl⟩ := hgen u
   · exfalso
-    rw [hσ, ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one] at hu hu2
+    rw [hσ, LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one] at hu hu2
     have h2 : θ ^ (2 * k) * 1 ∈
         OuterAutomorphisms.inner (matrixDerived (coordinateQuadPlus 4 K)) := by
       rw [mul_one, pow_mul', sq_eq_of_mul_sq hu2]
@@ -124,12 +109,12 @@ theorem goodOuterInv_plusFour (hK : Nat.card K = 2) :
     rw [hk, mul_one]
     exact hι
   · obtain ⟨g, rfl⟩ := hι
-    rw [hσ, ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one]
+    rw [hσ, LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one]
     refine ⟨θ ^ k, (θ ^ k) g, ⟨reflMat _ (CFSG.SeitzReduction.OmegaPilot.plusUnitVector
       (by norm_num : 1 ≤ 4)) (AutOm.plusUnitVector_form_ne_zero (by norm_num)),
       reflMat_mem_isometries _ _⟩, reflMat_mul_self _ _, ?_⟩
     change θ ^ k * (MulAut.conj g * (θ ^ k * ρ)) * (θ ^ k)⁻¹ = MulAut.conj ((θ ^ k) g) * ρ
-    rw [← conj_map_mulAut]
+    rw [← Fischer.mul_conj_mul_inv]
     have hc := conj_inv_pow hρ hρθ k
     have h3k : θ ^ (3 * k) = 1 := by rw [pow_mul, hθ3, one_pow]
     calc θ ^ k * (MulAut.conj g * (θ ^ k * ρ)) * (θ ^ k)⁻¹ =

@@ -36,13 +36,13 @@ theorem t158m_spor_false (hTab : CFSG.HardMathSupport.Dickson.BMRows.I1416Chev2S
     obtain ⟨hB, hM⟩ := CFSG.HardMathSupport.Dickson.BMRows.kRows_of_isKGroup
       (CFSG.HardMathSupport.Dickson.BMRows.isKGroup_pSimple h.hyp.1.1 hK) e
     have hxp' : IsPGroup p (Subgroup.zpowers x₁) :=
-      isPGroup_of_isElemAbelian (t158m_elemAbelian_zpowers hx1p)
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThreeTheoremC.GL83P3U3RemarkAux.false_isElemAbelian_zpowers hx1p)
     have hα : chevAut p K ⟨x₁, hxN⟩ ^ p = 1 := chevAut_pow_eq_one p K hxN hx1p
     have hJ' := glaPComponent_chevTransfer hp hxN hxp' hL1
     obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer hp hxN hxp' hL1
     by_cases hα1 : chevAut p K ⟨x₁, hxN⟩ = 1
-    · rw [hα1, t158m_fixSubgroup_one] at hJ'
-      obtain ⟨eT⟩ := chevQ_pSimple_top_equiv hp hna hJ'
+    · rw [hα1, kdc_fixSubgroup_one] at hJ'
+      obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top hp hna hJ'
       exact hc (chev_isChevSimple_of_mulEquiv (eJ.trans eT).symm hc1)
     · have hLch : IsChevSimple 2 (PSimple p (chevTransfer p K L₁)) :=
         chev_isChevSimple_of_mulEquiv eJ.symm hc1

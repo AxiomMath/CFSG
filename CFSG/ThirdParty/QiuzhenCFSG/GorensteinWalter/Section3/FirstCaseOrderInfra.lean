@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Basic
 import Mathlib.Tactic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -24,61 +26,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-private theorem oddCore_normal
-    {G : Type u} [Group G] (H : Subgroup G) : IsNormalIn (oddCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem y hy (⟨h, hh⟩ : ↥H)
-
-private theorem twoCore_normal
-    {G : Type u} [Group G] (H : Subgroup G) :
-    IsNormalIn (twoCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pCore_normal (p := 2) (G := ↥H)).conj_mem y hy (⟨h, hh⟩ : ↥H)
-
-private theorem oddCore_card_eq_pPrimeCore
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
-    Nat.card (oddCoreOf H) = Nat.card (pPrimeCore 2 H) := by
-  simpa [oddCoreOf] using
-    (Subgroup.card_map_of_injective (K := pPrimeCore 2 H) H.subtype_injective)
-
 public theorem firstCase_Hhat_card_eq_three_mul_H
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -94,12 +41,12 @@ public theorem firstCase_Hhat_card_eq_three_mul_H
     fact_2_preamble_H_eq_SU hmin c
   have hUleH : c.U ≤ c.H := by
     change oddCoreOf c.H ≤ c.H
-    exact (oddCore_normal c.H).1
+    exact (oddCore_normal_in_local c.H).1
   have hUnormH : IsNormalIn c.U c.H := by
     change IsNormalIn (oddCoreOf c.H) c.H
-    exact oddCore_normal c.H
+    exact oddCore_normal_in_local c.H
   have hSnormal : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-    (centralizerSetup_S_le_H c).trans (le_normalizer_of_isNormalIn hUnormH)
+    (centralizerSetup_S_le_H c).trans (le_normalizer_of_isNormalIn_local hUnormH)
   have hUodd : Nat.Coprime 2 (Nat.card c.U) := by
     change Nat.Coprime 2 (Nat.card (oddCoreOf c.H))
     rw [oddCore_card_eq_pPrimeCore]
@@ -118,7 +65,7 @@ public theorem firstCase_Hhat_card_eq_three_mul_H
       Nat.card ((c.S : Subgroup G) ⊔ c.U : Subgroup G) =
           Nat.card (c.U ⊔ (c.S : Subgroup G) : Subgroup G) := by rw [sup_comm]
       _ = Nat.card c.U * Nat.card (c.S : Subgroup G) :=
-        card_sup_eq_mul_of_disjoint_of_le_normalizer c.U (c.S : Subgroup G)
+        lemma101_natCard_sup_eq_mul c.U (c.S : Subgroup G)
           hSnormal hSdisj.symm
       _ = Nat.card (c.S : Subgroup G) * Nat.card c.U := by ring
   have hS8 : Nat.card (c.S : Subgroup G) = 8 :=
@@ -140,9 +87,9 @@ public theorem firstCase_Hhat_card_eq_three_mul_H
       refine ⟨le_top, ?_⟩
       intro h _hh x hx
       exact (pCore_normal (p := 2) (G := ↥c.Hhat)).conj_mem x hx h
-    exact le_top.trans (le_normalizer_of_isNormalIn hVnorm)
+    exact le_top.trans (le_normalizer_of_isNormalIn_local hVnorm)
   have hKcard : Nat.card K = Nat.card V * Nat.card O := by
-    exact card_sup_eq_mul_of_disjoint_of_le_normalizer V O hOnorm hdisj
+    exact lemma101_natCard_sup_eq_mul V O hOnorm hdisj
   have hOcard : Nat.card O = Nat.card c.U := by
     calc
       Nat.card O = Nat.card (oddCoreOf c.Hhat) := by
@@ -176,9 +123,9 @@ public theorem firstCase_H_card_eq_cardS_mul_U
     fact_2_preamble_H_eq_SU hmin c
   have hUnormH : IsNormalIn c.U c.H := by
     change IsNormalIn (oddCoreOf c.H) c.H
-    exact oddCore_normal c.H
+    exact oddCore_normal_in_local c.H
   have hSnormal : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-    (centralizerSetup_S_le_H c).trans (le_normalizer_of_isNormalIn hUnormH)
+    (centralizerSetup_S_le_H c).trans (le_normalizer_of_isNormalIn_local hUnormH)
   have hUodd : Nat.Coprime 2 (Nat.card c.U) := by
     change Nat.Coprime 2 (Nat.card (oddCoreOf c.H))
     rw [oddCore_card_eq_pPrimeCore]
@@ -196,7 +143,7 @@ public theorem firstCase_H_card_eq_cardS_mul_U
     Nat.card ((c.S : Subgroup G) ⊔ c.U : Subgroup G) =
         Nat.card (c.U ⊔ (c.S : Subgroup G) : Subgroup G) := by rw [sup_comm]
     _ = Nat.card c.U * Nat.card (c.S : Subgroup G) :=
-      card_sup_eq_mul_of_disjoint_of_le_normalizer c.U (c.S : Subgroup G)
+      lemma101_natCard_sup_eq_mul c.U (c.S : Subgroup G)
         hSnormal hSdisj.symm
     _ = Nat.card (c.S : Subgroup G) * Nat.card c.U := by ring
 

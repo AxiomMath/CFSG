@@ -18,6 +18,8 @@ import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import CFSG.FeitThompson.Local.HighRankCentralTorsionLine
 import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -68,7 +70,7 @@ theorem FTS_normalizer_complement_plane_assembly
     hchar | ⟨A0, -, hA0ea, hA0card⟩
   ·
     exfalso
-    have h := normalizer_le_normalizer_map_subtype T (Q.subgroupOf T)
+    have h := normalizer_le_normalizer_map_characteristic T (Q.subgroupOf T)
     rw [Subgroup.map_subgroupOf_eq_of_le hQT] at h
     obtain ⟨S', hS'⟩ := hTN
     refine hqN (mem_sigmaPrimes_iff.2 ⟨hq, hQcard ▸ Subgroup.card_dvd_of_le hQN, S', ?_⟩)

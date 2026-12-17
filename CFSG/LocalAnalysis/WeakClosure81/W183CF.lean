@@ -16,6 +16,8 @@ public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Fi22.Simple
 public import CFSG.Sporadic.Fi24.Simple
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -71,50 +73,6 @@ open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput lieOrderNumerat
         (∃ n : ℕ, LieModel T' .POmegaOdd n q 1 ∨ LieModel T' .POmegaPlus n q 1 ∨
           LieModel T' .POmegaMinus n q 1)) →
       Nat.card T ≠ Nat.card T'
-
-private theorem w183_card_PSL_3_2_1 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : LieModel T .PSL 3 2 1) : Nat.card T = 168 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSL 3 2 1 h.admissible h
-  have hd : lieOrderDivisor .PSL 3 (2 ^ 1) = 1 := by decide
-  rw [hd, mul_one] at hM
-  rw [hM]
-  simp [lieOrderNumerator, show Finset.Icc 2 3 = {2, 3} by decide]
-
-private theorem w183_card_PSL_3_2_2 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : LieModel T .PSL 3 2 2) : Nat.card T = 20160 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSL 3 2 2 h.admissible h
-  have hd : lieOrderDivisor .PSL 3 (2 ^ 2) = 3 := by decide
-  rw [hd] at hM
-  have hnum : lieOrderNumerator .PSL 3 (2 ^ 2) = 60480 := by
-    simp [lieOrderNumerator, show Finset.Icc 2 3 = {2, 3} by decide]
-  rw [hnum] at hM
-  omega
-
-private theorem w183_card_PSU_3_2_2 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : LieModel T .PSU 3 2 2) : Nat.card T = 62400 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSU 3 2 2 h.admissible h
-  have hd : lieOrderDivisor .PSU 3 (2 ^ 2) = 1 := by decide
-  rw [hd, mul_one] at hM
-  rw [hM]
-  have h2 : Even (2 : ℕ) := by decide
-  have h3 : ¬ Even (3 : ℕ) := by decide
-  simp [lieOrderNumerator, show Finset.Icc 2 3 = {2, 3} by decide, h2, h3]
-
-private theorem w183_card_PSp_2_2_2 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : LieModel T .PSp 2 2 2) : Nat.card T = 979200 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSp 2 2 2 h.admissible h
-  have hd : lieOrderDivisor .PSp 2 (2 ^ 2) = 1 := by decide
-  rw [hd, mul_one] at hM
-  rw [hM]
-  simp [lieOrderNumerator, show Finset.Icc 1 2 = {1, 2} by decide]
-
-private theorem w183_card_PSL_2_2_2 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : LieModel T .PSL 2 2 2) : Nat.card T = 60 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSL 2 2 2 h.admissible h
-  have hd : lieOrderDivisor .PSL 2 (2 ^ 2) = 1 := by decide
-  rw [hd, mul_one] at hM
-  rw [hM]
-  simp [lieOrderNumerator]
 
 theorem w183_not_isSporadic_fischer
     (hO : LieOrderFormulasInput) {T : Type} [Group T]
@@ -380,20 +338,6 @@ theorem w183_not_psl34_equiv_alt8 {T : Type} [Group T]
     CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated T hX
   exact (hE (Fin 8) (by simp)).false e
 
-private theorem w183_factorial_eq_40320 {n : ℕ} (hn : 5 ≤ n) (h : n.factorial = 40320) : n = 8 := by
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-  · have hle : n.factorial ≤ 5040 := by
-      have := Nat.factorial_le (show n ≤ 7 by omega)
-      norm_num at this
-      exact this
-    omega
-  · have hle : 362880 ≤ n.factorial := by
-      have := Nat.factorial_le (show 9 ≤ n by omega)
-      norm_num at this
-      exact this
-    omega
-
 theorem w183_not_oddTranspFactor_PSL_3_2_2
     (hO : LieOrderFormulasInput) {T : Type} [Group T]
     (h : LieModel T .PSL 3 2 2) : ¬ OddTranspFactor T := by
@@ -405,7 +349,7 @@ theorem w183_not_oddTranspFactor_PSL_3_2_2
   have hcard : Nat.card T = 20160 := w183_card_PSL_3_2_2 hO h
   rcases hF with ⟨n, hn, ⟨e⟩⟩ | ⟨n, f, h2⟩ | ⟨q, n, f, hq, hf, h3⟩ | h4
   · have hn8 : n = 8 := by
-      refine w183_factorial_eq_40320 hn ?_
+      refine eq_eight_of_factorial hn ?_
       have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
       have h1 : Nat.card T = n.factorial / 2 := by
         rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
@@ -542,7 +486,7 @@ theorem w183_not_oddTranspFactor_IsL2
   have hadm_l := hmodel.admissible
   have hfin : Finite T := (hO T .PSL 2 p e hadm_l hmodel).1
   have : Finite T := hfin
-  have hsimp : IsSimpleGroup T := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h
+  have hsimp : IsSimpleGroup T := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h
   have hMl := (hO T .PSL 2 p e hadm_l hmodel).2.1
   have hfl : (Nat.card T).factorization p = e := by
     simpa [lieSylowExponent] using (hO T .PSL 2 p e hadm_l hmodel).2.2
@@ -768,13 +712,13 @@ theorem w183_not_oddTranspFactor_PSL_3_p_1
       · subst hpq
         have hfc : (Nat.card T).factorization p = n * (n - 1) := by
           simpa [lieSylowExponent] using (hO T .POmegaPlus n p 1 ht.admissible ht).2.2
-        exact w183_three_ne_rect (by rw [← hfc]; exact hfl)
+        exact mul_pred_ne_three (by rw [← hfc]; exact hfl)
       · exact diffChar _ _ _ ht hpq (Or.inr (Or.inr (Or.inr (Or.inr ⟨n, Or.inr (Or.inl ht)⟩))))
     · by_cases hpq : p = q
       · subst hpq
         have hfc : (Nat.card T).factorization p = n * (n - 1) := by
           simpa [lieSylowExponent] using (hO T .POmegaMinus n p 1 ht.admissible ht).2.2
-        exact w183_three_ne_rect (by rw [← hfc]; exact hfl)
+        exact mul_pred_ne_three (by rw [← hfc]; exact hfl)
       · exact diffChar _ _ _ ht hpq
           (Or.inr (Or.inr (Or.inr (Or.inr ⟨n, Or.inr (Or.inr ht)⟩))))
   · exact absurd h4 (w183_not_isSporadic_fischer hO
@@ -867,13 +811,13 @@ theorem w183_not_oddTranspFactor_PSU_3_p_1
       · subst hpq
         have hfc : (Nat.card T).factorization p = n * (n - 1) := by
           simpa [lieSylowExponent] using (hO T .POmegaPlus n p 1 ht.admissible ht).2.2
-        exact w183_three_ne_rect (by rw [← hfc]; exact hfl)
+        exact mul_pred_ne_three (by rw [← hfc]; exact hfl)
       · exact diffChar _ _ _ ht hpq (Or.inr (Or.inr (Or.inr (Or.inr ⟨n, Or.inr (Or.inl ht)⟩))))
     · by_cases hpq : p = q
       · subst hpq
         have hfc : (Nat.card T).factorization p = n * (n - 1) := by
           simpa [lieSylowExponent] using (hO T .POmegaMinus n p 1 ht.admissible ht).2.2
-        exact w183_three_ne_rect (by rw [← hfc]; exact hfl)
+        exact mul_pred_ne_three (by rw [← hfc]; exact hfl)
       · exact diffChar _ _ _ ht hpq
           (Or.inr (Or.inr (Or.inr (Or.inr ⟨n, Or.inr (Or.inr ht)⟩))))
   · exact absurd h4 (w183_not_isSporadic_fischer hO

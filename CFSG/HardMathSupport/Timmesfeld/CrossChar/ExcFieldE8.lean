@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldOrders
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldOdd
 public import CFSG.RankThree.Chevalley.SteinbergCFOddE8InnerField
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE8Twelve
 
 public section
 

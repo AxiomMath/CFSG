@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.ONan76Defs
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -49,14 +51,6 @@ theorem two_mul_eq_zero_iff (hn : 1 ≤ n) (x : ZMod (2 ^ n)) :
     · rw [← pow_succ']
       exact_mod_cast ZMod.natCast_self (2 ^ (m + 1))
 
-theorem two_pow_pred_ne_zero (hn : 1 ≤ n) : (2 : ZMod (2 ^ n)) ^ (n - 1) ≠ 0 := by
-  intro h
-  have h1 : ((2 ^ (n - 1) : ℕ) : ZMod (2 ^ n)) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  have := Nat.le_of_dvd (by positivity) h1
-  have h2 : 2 ^ (n - 1) < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  omega
-
 theorem two_mul_two_pow_pred (hn : 1 ≤ n) : (2 : ZMod (2 ^ n)) * 2 ^ (n - 1) = 0 :=
   (two_mul_eq_zero_iff hn _).mpr (Or.inr rfl)
 
@@ -77,9 +71,6 @@ theorem pow_val_zero : v ^ (0 : ZMod (2 ^ n)).val = 1 := by
 theorem pow_val_neg (hv : v ^ 2 ^ n = 1) (a : ZMod (2 ^ n)) :
     v ^ (-a).val = (v ^ a.val)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← pow_val_add hv, neg_add_cancel, pow_val_zero]
-
-theorem conj_pow_inv (g x : G) (k : ℕ) : (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := k)
 
 end Pow
 
@@ -206,12 +197,12 @@ theorem vec_eq_one_iff (hn : 1 ≤ n) {p : Vec n} : vec v₁ v₂ v₃ p = 1 ↔
 theorem vec_inj (hn : 1 ≤ n) {p q : Vec n} : vec v₁ v₂ v₃ p = vec v₁ v₂ v₃ q ↔ p = q :=
   (hF.vec_injective hn).eq_iff
 
-theorem conj_s_pow₁ (k : ℕ) : s⁻¹ * v₁ ^ k * s = v₂ ^ k := by rw [← conj_pow_inv, hF.s_v₁]
-theorem conj_s_pow₂ (k : ℕ) : s⁻¹ * v₂ ^ k * s = v₃ ^ k := by rw [← conj_pow_inv, hF.s_v₂]
+theorem conj_s_pow₁ (k : ℕ) : s⁻¹ * v₁ ^ k * s = v₂ ^ k := by rw [← Wreathed.BrauerWong.inv_conj_pow, hF.s_v₁]
+theorem conj_s_pow₂ (k : ℕ) : s⁻¹ * v₂ ^ k * s = v₃ ^ k := by rw [← Wreathed.BrauerWong.inv_conj_pow, hF.s_v₂]
 
 theorem conj_s_pow₃ (c : ZMod (2 ^ n)) :
     s⁻¹ * v₃ ^ c.val * s = v₁ ^ c.val * v₂ ^ (-c).val * v₃ ^ c.val := by
-  rw [← conj_pow_inv, hF.s_v₃, pow_val_neg hF.pow₂]
+  rw [← Wreathed.BrauerWong.inv_conj_pow, hF.s_v₃, pow_val_neg hF.pow₂]
   have h1 : Commute v₁ v₂⁻¹ := Commute.inv_right hF.comm₁₂
   have h2 : Commute (v₁ * v₂⁻¹) v₃ := Commute.mul_left hF.comm₁₃ (Commute.inv_left hF.comm₂₃)
   rw [h2.mul_pow, h1.mul_pow, inv_pow]
@@ -234,7 +225,7 @@ theorem conj_t (p : Vec n) : t⁻¹ * vec v₁ v₂ v₃ p * t = vec v₁ v₂ v
       (t⁻¹ * v₁ ^ p.1.val * t) * (t⁻¹ * v₂ ^ p.2.1.val * t) * (t⁻¹ * v₃ ^ p.2.2.val * t) := by
     simp only [vec]
     group
-  rw [e, ← conj_pow_inv, ← conj_pow_inv, ← conj_pow_inv, hF.t_v₁, hF.t_v₂, hF.t_v₃, inv_pow,
+  rw [e, ← Wreathed.BrauerWong.inv_conj_pow, ← Wreathed.BrauerWong.inv_conj_pow, ← Wreathed.BrauerWong.inv_conj_pow, hF.t_v₁, hF.t_v₂, hF.t_v₃, inv_pow,
     inv_pow, inv_pow]
   simp only [vec, actT, pow_val_neg hF.pow₁, pow_val_neg hF.pow₂, pow_val_neg hF.pow₃]
   have h1 := (hF.c13 (a := p.2.2.val) (b := p.1.val)).eq

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.FinModel
 import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -234,9 +235,6 @@ private theorem exists_f [Finite C] {K Q : Subgroup C} [Q.Normal] {ψ : C →* P
     · calc g₀ * q * q = (q * x * g₀) * q := by rw [h5]
         _ = q * x * (g₀ * q) := mul_assoc _ _ _
 
-private theorem invol_mul_cancel {f : C} (hf : f * f = 1) (y : C) : f * (f * y) = y := by
-  rw [← mul_assoc, hf, one_mul]
-
 private theorem invol_conj_mem {K : Subgroup C} [K.Normal] {f : C} (hf : f * f = 1) {k : C}
     (hk : k ∈ K) : f * k * f ∈ K := by
   have := Subgroup.Normal.conj_mem k hk f
@@ -253,12 +251,12 @@ private def rSub (K : Subgroup C) [K.Normal] (f : C) (hf : f * f = 1) : Subgroup
       exact K.mul_mem ha hb
     · refine Or.inr ?_
       have : a * b * f = (a * f) * (f * b * f) := by
-        simp only [mul_assoc, invol_mul_cancel hf]
+        simp only [mul_assoc, iii_e_mul_e hf]
       rw [this]
       exact K.mul_mem ha (invol_conj_mem hf hb)
     · refine Or.inl ?_
       have : a * b = (a * f) * (f * (b * f) * f) := by
-        simp only [mul_assoc, invol_mul_cancel hf, hf, mul_one]
+        simp only [mul_assoc, iii_e_mul_e hf, hf, mul_one]
       rw [this]
       exact K.mul_mem ha (invol_conj_mem hf hb)
   inv_mem' := by
@@ -268,7 +266,7 @@ private def rSub (K : Subgroup C) [K.Normal] (f : C) (hf : f * f = 1) : Subgroup
       have h1 : f * a⁻¹ = (a * f)⁻¹ := by
         rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hf]
       have : a⁻¹ * f = f * (f * a⁻¹) * f := by
-        simp only [invol_mul_cancel hf]
+        simp only [iii_e_mul_e hf]
       rw [this, h1]
       exact invol_conj_mem hf (K.inv_mem ha)
 
@@ -462,7 +460,7 @@ private theorem exists_mulEquiv_of_delta [Finite C] {ψ : C →* Perm (Fin n)}
     have h2 := Prod.ext_iff.mp h1
     exact hinj c h2.1 h2.2
   have hbij : Function.Bijective ((ψ.prod δ).codRestrict (Fgrp n) hmem) :=
-    (Nat.bijective_iff_injective_and_card _).2 ⟨hι₀inj, by rw [hcard, card_Fgrp]⟩
+    (Nat.bijective_iff_injective_and_card _).2 ⟨hι₀inj, by rw [hcard, CFSG.GH74.GLS.C3.Layer2.Model.card_Fgrp_eq]⟩
   exact ⟨MulEquiv.ofBijective _ hbij, fun c => rfl⟩
 
 end Aux

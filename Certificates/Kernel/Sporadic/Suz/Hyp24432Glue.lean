@@ -24,6 +24,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Sporadic.SuzOddCore.InvPerms
 
 public section
 
@@ -35,37 +37,14 @@ open CFSG.Sporadic.SuzOddCore CFSG.EvenSporadicStandard.HypOne
 
 abbrev Sym : Type := Equiv.Perm (Fin 1782)
 
-theorem band (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
 theorem prep_c {P Q : ℕ} {g h : Sym} (hP : PRep 1782 11 P g) (hQ : PRep 1782 11 Q h) :
     PRep 1782 11 (SuzH.c P Q) (g * h) :=
   prep_pcomp (by norm_num) hP hQ
-
-theorem prep_one : PRep 1782 11 (pidn 1782 11) 1 := prep_pidn (by norm_num) (by norm_num)
-
-theorem prep_tP {i : ℕ} (hi : i < 4) :
-    PRep 1782 11 (SuzTP i) (suzInv i) := by
-  have h := rep_suzInv hi
-  rw [(OddCore.rep_facts hi).1] at h
-  exact prep_of_rep h
 
 theorem prep_V : PRep 1782 11 Suz2306.V suzV := by
   have h := rep_v
   rw [Suz2306.vArr_eq] at h
   exact prep_of_rep h
-
-theorem suzInv_sq {i : ℕ} (hi : i < 4) :
-    suzInv i * suzInv i = 1 := by
-  have h := allN_spec OddCore.reps i hi
-  unfold OddCore.repK at h
-  rw [OddCore.strictB_app] at h
-  simp only [bAnd_iff] at h
-  have hs : bAnd(canonK 1782 11 (mask 11) (1782 * 11) (SuzTP i),
-      Nat.beq (pcomp 1782 11 (mask 11) (SuzTP i) (SuzTP i)) (pidn 1782 11)) = true := h.2.2.1
-  rw [bAnd_iff] at hs
-  have h2 := prep_c (prep_tP hi) (prep_tP hi)
-  rw [SuzH.c, Nat.eq_of_beq_eq_true hs.2] at h2
-  exact prep_unique h2 prep_one
 
 open scoped Classical in
 @[expose] noncomputable def permS (P : ℕ) : Sym :=
@@ -104,14 +83,14 @@ theorem comm_of_beq {P X : ℕ} {g x : Sym} (hg : PRep 1782 11 P g) (hx : PRep 1
   have h1 := prep_c hg hx
   have h2 := prep_c hx hg
   rw [Nat.eq_of_beq_eq_true h] at h1
-  exact prep_unique h1 h2
+  exact Suz27216.suzPrep_eq h1 h2
 
 theorem pow5_eq_one {P : ℕ} {g : Sym} (hP : PRep 1782 11 P g)
     (h : SuzH.pow5 P = pidn 1782 11) : g ^ 5 = 1 := by
   have h5 : PRep 1782 11 (SuzH.pow5 P) (g * (g * (g * (g * g)))) :=
     prep_c hP (prep_c hP (prep_c hP (prep_c hP hP)))
   rw [h] at h5
-  have e := prep_unique h5 prep_one
+  have e := Suz27216.suzPrep_eq h5 CFSG.KD.SuzThree13637.prep_one13637
   rw [← e]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -120,7 +99,7 @@ theorem letOK_facts {L : ℕ → ℕ} {R m : ℕ} (h : SuzH.letOK L R m = true) 
       OddCore.msift (L z) = true ∧ Nat.beq (SuzH.c (L z) R) (SuzH.c R (L z)) = true ∧
       SuzH.pow5 (L z) = pidn 1782 11 := by
   have h1 := allN_spec h z hz
-  simp only [band, Bool.and_eq_true] at h1
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨a, b, c, d, e⟩ := h1
   exact ⟨a, b, c, d, Nat.eq_of_beq_eq_true e⟩
 
@@ -137,7 +116,7 @@ theorem hL_of_letters {L : ℕ → ℕ} {R m : ℕ} {t : Sym} (hR : PRep 1782 11
     exact hR
   · have hi : z - (m + 1) < m := by omega
     have e : m + 1 + (z - (m + 1)) = z := by omega
-    have h := prep_inv_of_permOK (prep_permS (letOK_facts hl hi).2.1) (letOK_facts hl hi).2.1
+    have h := SporSch.MOC.prep_inv_of_permOK (prep_permS (letOK_facts hl hi).2.1) (letOK_facts hl hi).2.1
     rw [e] at h
     exact h
 
@@ -179,7 +158,7 @@ theorem fourClassesLarge_enum
       ∀ z < m + 1, Nat.beq (SuzH.c (Y k) (L z)) (SuzH.c (L z) (Y k)) = true := by
     intro k hk
     have h1 := allN_spec hy k hk
-    simp only [band, Bool.and_eq_true] at h1
+    simp only [Orb.bAnd_eq, Bool.and_eq_true] at h1
     obtain ⟨a, b, c, d, e⟩ := h1
     exact ⟨a, b, notB_true c, notB_true d, fun z hz => allN_spec e z hz⟩
   have hY : ∀ k < nY, PRep 1782 11 (Y k) (permS (Y k)) := fun k hk =>
@@ -204,32 +183,32 @@ theorem fourClassesLarge_enum
 
 theorem fourClassesLarge_M0 :
     FourClassesLarge ↥(centralizerIn suzM (suzInv 0)) :=
-  fourClassesLarge_enum le_rfl suzM_le_suzT (L := SuzH0.L) (prep_tP (by norm_num)) rfl
+  fourClassesLarge_enum le_rfl suzM_le_suzT (L := SuzH0.L) (S129061.prep_tP (by norm_num)) rfl
     SuzH0.lettersAll SuzH0.yAll SuzH0.enumAll
 
 theorem fourClassesLarge_T0 :
     FourClassesLarge ↥(centralizerIn suzT (suzInv 0)) :=
-  fourClassesLarge_enum suzM_le_suzT le_rfl (L := SuzH0.L) (prep_tP (by norm_num)) rfl
+  fourClassesLarge_enum suzM_le_suzT le_rfl (L := SuzH0.L) (S129061.prep_tP (by norm_num)) rfl
     SuzH0.lettersAll SuzH0.yAll SuzH0.enumAll
 
 theorem fourClassesLarge_M1 :
     FourClassesLarge ↥(centralizerIn suzM (suzInv 1)) :=
-  fourClassesLarge_base le_rfl (L := SuzH1.L) (prep_tP (by norm_num)) rfl SuzH1.lettersAll
+  fourClassesLarge_base le_rfl (L := SuzH1.L) (S129061.prep_tP (by norm_num)) rfl SuzH1.lettersAll
     SuzH1.baseAll
 
 theorem fourClassesLarge_T1 :
     FourClassesLarge ↥(centralizerIn suzT (suzInv 1)) :=
-  fourClassesLarge_base suzM_le_suzT (L := SuzH1.L) (prep_tP (by norm_num)) rfl
+  fourClassesLarge_base suzM_le_suzT (L := SuzH1.L) (S129061.prep_tP (by norm_num)) rfl
     SuzH1.lettersAll SuzH1.baseAll
 
 theorem fourClassesLarge_T2 :
     FourClassesLarge ↥(centralizerIn suzT (suzInv 2)) :=
-  fourClassesLarge_base suzM_le_suzT (L := SuzH2.L) (prep_tP (by norm_num)) rfl
+  fourClassesLarge_base suzM_le_suzT (L := SuzH2.L) (S129061.prep_tP (by norm_num)) rfl
     SuzH2.lettersAll SuzH2.baseAll
 
 theorem fourClassesLarge_T3 :
     FourClassesLarge ↥(centralizerIn suzT (suzInv 3)) :=
-  fourClassesLarge_base suzM_le_suzT (L := SuzH3.L) (prep_tP (by norm_num)) rfl
+  fourClassesLarge_base suzM_le_suzT (L := SuzH3.L) (S129061.prep_tP (by norm_num)) rfl
     SuzH3.lettersAll SuzH3.baseAll
 
 theorem fourClassesLarge_T :
@@ -256,8 +235,8 @@ theorem ne_of_neqP {P Q : ℕ} {g h : Sym} (hg : PRep 1782 11 P g) (hh : PRep 17
 
 theorem sq_of_perm {P : ℕ} (h : SuzH.perm P P = true) : permS P * permS P = 1 := by
   have h1 := prep_permS h
-  have hi := prep_inv_of_permOK h1 h
-  exact mul_eq_one_iff_eq_inv.2 (prep_unique h1 hi)
+  have hi := SporSch.MOC.prep_inv_of_permOK h1 h
+  exact mul_eq_one_iff_eq_inv.2 (Suz27216.suzPrep_eq h1 hi)
 
 theorem orderOf_two {g : Sym} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact h) h1
@@ -265,7 +244,7 @@ theorem orderOf_two {g : Sym} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
 theorem hasElemAbelianEight_suzM :
     HasElemAbelianEight ↥suzM := by
   have h := SuzHE.e8All
-  simp only [SuzH.e8OK, band, Bool.and_eq_true] at h
+  simp only [SuzH.e8OK, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨ca, cb, cd, pa, pb, pd, sa, sb, sd, cab, cad, cbd, na, nb, nd, nab, nad, nbd, ndab⟩ := h
   have ra := prep_permS pa
   have rb := prep_permS pb
@@ -276,9 +255,9 @@ theorem hasElemAbelianEight_suzM :
   have hab := comm_of_beq ra rb cab
   have had := comm_of_beq ra rd cad
   have hbd := comm_of_beq rb rd cbd
-  have a1 := ne_of_neqP ra prep_one na
-  have b1 := ne_of_neqP rb prep_one nb
-  have d1 := ne_of_neqP rd prep_one nd
+  have a1 := ne_of_neqP ra CFSG.KD.SuzThree13637.prep_one13637 na
+  have b1 := ne_of_neqP rb CFSG.KD.SuzThree13637.prep_one13637 nb
+  have d1 := ne_of_neqP rd CFSG.KD.SuzThree13637.prep_one13637 nd
   have eab := ne_of_neqP ra rb nab
   have ead := ne_of_neqP ra rd nad
   have ebd := ne_of_neqP rb rd nbd
@@ -310,26 +289,26 @@ theorem fours_of_ok {l li : ℕ}
     {i : ℕ} (hi : i < 4) (h : SuzH.foursOK l li (SuzTP i) = true) :
     ∃ g ∈ suzM, orderOf (g * suzInv i * g⁻¹ * (suzInv i)⁻¹) = 2 := by
   unfold SuzH.foursOK at h
-  rw [OddCore.strictB_app] at h
-  simp only [band, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hc, hp, hs, h2, hn⟩ := h
   have rl := prep_permS hp
-  have rli := prep_inv_of_permOK rl hp
-  have ht := prep_tP hi
-  have hti : (suzInv i)⁻¹ = suzInv i := (eq_inv_of_mul_eq_one_left (suzInv_sq hi)).symm
+  have rli := SporSch.MOC.prep_inv_of_permOK rl hp
+  have ht := S129061.prep_tP hi
+  have hti : (suzInv i)⁻¹ = suzInv i := (eq_inv_of_mul_eq_one_left (CFSG.Sporadic.SuzOddCore.suzInv_sq hi)).symm
   have rC : PRep 1782 11 (SuzH.c (SuzH.c (SuzH.c l (SuzTP i)) li) (SuzTP i))
       (permS l * suzInv i * (permS l)⁻¹ * (suzInv i)⁻¹) := by
     rw [hti]
     exact prep_c (prep_c (prep_c rl ht) rli) ht
-  refine ⟨permS l, mem_M rl hc hs, orderOf_two ?_ (ne_of_neqP rC prep_one hn)⟩
+  refine ⟨permS l, mem_M rl hc hs, orderOf_two ?_ (ne_of_neqP rC CFSG.KD.SuzThree13637.prep_one13637 hn)⟩
   have h3 := prep_c rC rC
   rw [Nat.eq_of_beq_eq_true h2] at h3
-  exact prep_unique h3 prep_one
+  exact Suz27216.suzPrep_eq h3 CFSG.KD.SuzThree13637.prep_one13637
 
 theorem fours_wit :
     ∀ i ∈ [2, 3], ∃ l ∈ suzM, orderOf (l * suzInv i * l⁻¹ * (suzInv i)⁻¹) = 2 := by
   have h := SuzHE.foursAll
-  rw [band, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   intro i hi
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
   rcases hi with rfl | rfl

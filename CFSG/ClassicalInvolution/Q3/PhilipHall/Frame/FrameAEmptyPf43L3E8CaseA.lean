@@ -66,12 +66,6 @@ theorem inv_Qconj (cfg : L3E8Cfg K z J zJ H Q E S) {x : T} (hx : x ∉ sigmaNorm
       _ = x⁻¹ * (l⁻¹ * z * l) * x := by rw [hlf]
       _ = (l * x)⁻¹ * z * (l * x) := by group
 
-private theorem caseA_isSylowOf {V P : Subgroup T} (h : IsSylow2In V P) :
-    CFSG.ABGLocalTools.IsSylowOf 2 V P :=
-  ⟨AscQuot.sylowOfIsSylow2In' h, by
-    show (V.subgroupOf P).map P.subtype = V
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h.1]⟩
-
 private theorem caseA_comm {F : Subgroup T} (hF : IsElemAbelian 2 F) {a b : T} (ha : a ∈ F)
     (hb : b ∈ F) : a * b = b * a := by
   have := hF.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩
@@ -109,9 +103,9 @@ theorem card_T_ge_four (cfg : L3E8Cfg K z J zJ H Q E S) {x : T} (hx : x ∉ sigm
   have hR : CFSG.ABGLocalTools.IsSylowOf 2 R Q := ⟨syl, rfl⟩
   have hcard : Nat.card (R ⊓ Subgroup.normalizer (T₀ : Set T) : Subgroup T) = Nat.card T₀ :=
     CFSG.ComponentClassification.Asc76.Lemma22.card_inf_normalizer htight
-      (rightConjugate_tightlyEmbedded Q htight x) hodd hfac (caseA_isSylowOf hT) hT1 hR hsyl
+      (rightConjugate_tightlyEmbedded Q htight x) hodd hfac (AscQuot.isSylowOf_of_isSylow2In' hT) hT1 hR hsyl
   have hR8 : Nat.card R = 8 := by
-    rw [hR.card_eq, ← (caseA_isSylowOf cfg.E_sylow).card_eq, cfg.E8.2]
+    rw [hR.card_eq, ← (AscQuot.isSylowOf_of_isSylow2In' cfg.E_sylow).card_eq, cfg.E8.2]
   obtain ⟨c, -, hc⟩ :=
     Disconnected.AschTight.Sec7.exists_conj_le_of_isSylow2In cfg.E_sylow hR.isPGroup hR.le
   have hRE : R ≤ rightConjugate E c⁻¹ := fun y hy => by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -136,7 +137,7 @@ public theorem quotient_card_eq_three_or_six_of_minimalNormal_kleinFour
     have hHtwo : IsPGroup 2 H :=
       IsPGroup.of_card (n := 2) (by simp)
     have hGtwo : IsPGroup 2 G :=
-      isPGroup_of_normal_subgroup_of_quotient H hHtwo hQtwo
+      hkt_isPGroup_of_normal_quotient H hHtwo hQtwo
     let : MulDistribMulAction G H :=
       MulDistribMulAction.compHom H (MulAut.conjNormal (H := H))
     let T : SubMulAction G H :=

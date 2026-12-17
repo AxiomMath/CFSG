@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S33F2
 public import CFSG.Quasithin.MS93.S33Trans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,19 +15,15 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem uq_subgroupOf_normal (h : PUHyp M T L) : ((Uq M T L).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Uq_le h.L_le)).2
-    (le_normalizer_Uq h.le_normalizer)
-
 theorem qv_inf_centralizer_puTrans (h : PUHyp M T L) {δ ρ : Vtx (puAmalgam h.le)}
     (hδ : IsMVtx _ δ) (hδρ : (puAmalgam h.le).treeGraph.Adj δ ρ) :
     Qv _ ρ ⊓ Subgroup.centralizer (puTrans h.le (Uq M T L) δ : Set (puAmalgam h.le).Universal) =
       Qv _ δ := by
   obtain ⟨g, rfl, rfl⟩ :=
     exists_smul_edge_of_isMVtx _ (PU.isMVtx_baseA _) (adj_baseA_baseB _) hδ hδρ
-  rw [qv_smul, puTrans_smul h.le (uq_subgroupOf_normal h), qv_smul, ← centralizer_map_mulEquiv,
+  rw [qv_smul, puTrans_smul h.le (S36.Uq_normal h), qv_smul, ← map_centralizer_mulAut,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    puTrans_baseA h.le (uq_subgroupOf_normal h),
+    puTrans_baseA h.le (S36.Uq_normal h),
     puAmalgam.qv_baseB, ← imM_inf_centralizer h.le T (Uq_le h.L_le), inf_centralizer_Uq h,
     puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le]
 
@@ -47,7 +44,7 @@ theorem relIndex_qv_zm_ne_two_of_four (h : PUHyp M T L)
     rw [← hrelM]
     exact Subgroup.relIndex_le_of_le_right (Uq_le_Z0q h.L_le) (by rw [hrelM]; norm_num)
   have hc' := ms22_iii _ h20 hb hC hc
-  obtain ⟨w, hwZ, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hc'.2.2
+  obtain ⟨w, hwZ, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hc'.2.2
   have hd : (puAmalgam h.le).treeGraph.dist (baseA _) α' = critDist (puAmalgam h.le) := hc.2.1
   have hρadj : (puAmalgam h.le).treeGraph.Adj (baseA _) (geo _ (baseA _) α' 1) :=
     adj_geo_one _ (by rw [hd]; exact hb)
@@ -73,7 +70,7 @@ theorem relIndex_qv_zm_ne_two_of_four (h : PUHyp M T L)
     intro hU
     apply hwQ
     rw [← qv_inf_centralizer_puTrans h (PU.isMVtx_baseA _) hρadj,
-      puTrans_baseA h.le (uq_subgroupOf_normal h)]
+      puTrans_baseA h.le (S36.Uq_normal h)]
     refine ⟨hZρ hwZ, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     obtain ⟨u, hu, rfl⟩ := hx
     have h1 := Subgroup.mem_centralizer_iff.mp (hU (Subgroup.mem_subgroupOf.mp hu)) m rfl

@@ -5,6 +5,9 @@ public import CFSG.Sporadic.ON.ActionBase
 
 public import CFSG.Sporadic.ON.Setup
 public import CFSG.Sporadic.Th.OrbitSpec
+import Certificates.Kernel.Sporadic.ON2.Assemble
+import Certificates.Kernel.Sporadic.ONC.GroupBase
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,13 +38,6 @@ theorem orbit_parts :
 theorem keys_wf
     {i : ℕ} (hi : i < nPts) : orb.keys[i]!.toV.wf = true :=
   wf_of_canon154 (orbit_parts.2.2.2 i hi).1
-
-theorem P_injective : ∀ i < nPts, ∀ j < nPts, P i = P j → i = j := by
-  intro i hi j hj h
-  have hi' := orbit_parts.2.2.2 i hi
-  have hj' := orbit_parts.2.2.2 j hj
-  have e := vecOf_inj hi'.1 hj'.1 h
-  rw [← hi'.2.1, ← hj'.2.1, e]
 
 theorem ga_smul_P :
     ∀ i < nPts, ap orb.alpha i < nPts ∧ ga • P i = P (ap orb.alpha i) := by
@@ -74,7 +70,7 @@ theorem smul_mem_ptSet (g : J) : ∀ v ∈ ptSet, g • v ∈ ptSet := by
 
 @[expose] noncomputable def ptEquiv : Fin nPts ≃ ptSub :=
   Equiv.ofBijective (fun i => ⟨P i, ⟨i, i.isLt, rfl⟩⟩)
-    ⟨fun i j h => Fin.ext (P_injective i i.isLt j j.isLt (congrArg Subtype.val h)), by
+    ⟨fun i j h => Fin.ext (CertificateChecks.KernelSpor.ONC.P_injective0 i i.isLt j j.isLt (congrArg Subtype.val h)), by
       rintro ⟨v, ⟨i, hi, rfl⟩⟩
       exact ⟨⟨i, hi⟩, rfl⟩⟩
 
@@ -103,7 +99,7 @@ theorem idx_eq_iff
   · intro h
     rw [← P_smul g ⟨i, hi⟩, h]
   · intro h
-    apply P_injective _ (g • (⟨i, hi⟩ : Fin nPts)).isLt _ hj
+    apply CertificateChecks.KernelSpor.ONC.P_injective0 _ (g • (⟨i, hi⟩ : Fin nPts)).isLt _ hj
     rw [P_smul g ⟨i, hi⟩]
     exact h
 
@@ -122,7 +118,7 @@ theorem neg_parts :
   have h := facts.neg
   unfold negOK at h
   intro i hi
-  have := (allIn_eq_true.1 h) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
   exact this
 
@@ -148,17 +144,12 @@ theorem basis_parts :
   · obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hx
     exact h4 i hi
 
-theorem chainQ_size : chainQ.size = 154 := basis_parts.1
-
-theorem chainQ_lt
-    {t : ℕ} (ht : t < chainQ.size) : chainQ[t]! < nPts := basis_parts.2.1 t ht
-
 theorem basisR_size : basisR.size = 154 := by
-  unfold basisR basisRows; rw [Array.size_map, chainQ_size]
+  unfold basisR basisRows; rw [Array.size_map, CertificateChecks.KernelSpor.ON2.chainQ_size]
 
 theorem basisR_getElem
     {t : ℕ} (ht : t < 154) : basisR[t]! = orb.keys[chainQ[t]!]! := by
-  have ht' : t < chainQ.size := by rw [chainQ_size]; exact ht
+  have ht' : t < chainQ.size := by rw [CertificateChecks.KernelSpor.ON2.chainQ_size]; exact ht
   unfold basisR basisRows
   rw [getElem!_pos _ t (by rw [Array.size_map]; exact ht'), Array.getElem_map,
     getElem!_pos chainQ t ht']
@@ -168,7 +159,7 @@ theorem rowsWF_basisR : RowsWF (toVM basisR) := by
   rw [toVM_getElem!]
   by_cases ht : t < 154
   · rw [basisR_getElem ht]
-    exact keys_wf (chainQ_lt (by rw [chainQ_size]; exact ht))
+    exact keys_wf (CertificateChecks.KernelSpor.ONC.chainQ_lt0 (by rw [CertificateChecks.KernelSpor.ON2.chainQ_size]; exact ht))
   · rw [getElem!_neg basisR t (by rw [basisR_size]; exact ht), W.toV_default]
     exact V.wf_zero
 
@@ -198,16 +189,16 @@ theorem sep
   rw [mat_one, ← one_smul (ZMod 3) (1 : Matrix (Fin 154) (Fin 154) (ZMod 3))]
   apply eq_smul_one_of_rows Xmat_mul_Umat
   intro t
-  have ht : t.val < chainQ.size := by rw [chainQ_size]; exact t.isLt
+  have ht : t.val < chainQ.size := by rw [CertificateChecks.KernelSpor.ON2.chainQ_size]; exact t.isLt
   rw [Umat_row, one_smul, ← smul_vec]
-  exact (idx_eq_iff (chainQ_lt ht) (chainQ_lt ht)).1 (hg t.val ht)
+  exact (idx_eq_iff (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht) (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht)).1 (hg t.val ht)
 
 instance faithful : FaithfulSMul J (Fin nPts) := by
   refine ⟨fun {g h} hgh => ?_⟩
   have : h⁻¹ * g = 1 := by
     apply sep
     intro t ht
-    rw [idx_of_lt _ (chainQ_lt ht), mul_smul, hgh, inv_smul_smul]
+    rw [idx_of_lt _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht), mul_smul, hgh, inv_smul_smul]
   rw [inv_mul_eq_one] at this
   exact this.symm
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11TypeXBase
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11TypeXStar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,13 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G}
   {K1 K2 T R : Subgroup G} {h : G}
-
-omit [Finite G] in
-private theorem t11b_isPGroup_zpowers {a : G} (ha : a * a = 1) : IsPGroup 2 (zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h1, pow_one])
 
 theorem t11_type_t (H : T11Hyp t L S z K1 K2 T R h) :
     InducesTypeSome (CFSG.conjugate L h) t 5 1 2 1 := by
@@ -55,7 +49,7 @@ theorem t11_type_t (H : T11Hyp t L S z K1 K2 T R h) :
   have huC : u ∈ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) :=
     Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr hut,
       Subgroup.mem_centralizer_singleton_iff.mpr huz⟩
-  obtain ⟨P, hP, huP⟩ := exists_isSylow2Of_ge (t11b_isPGroup_zpowers hu2)
+  obtain ⟨P, hP, huP⟩ := sec68_exists_sylow_ge (isPGroup_zpowers_of_mul_self hu2)
     (Subgroup.zpowers_le.mpr huC)
   obtain ⟨a, haC, ha⟩ := IsSylow2Of.exists_conj_mem hSC hP
   have hv : a⁻¹ * u * a ∈ S := (ha u).mp (huP (Subgroup.mem_zpowers u))

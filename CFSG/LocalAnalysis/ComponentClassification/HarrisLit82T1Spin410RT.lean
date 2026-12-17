@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -197,7 +198,7 @@ theorem reflection_perpIncl_apply (u w : Fin 1 ⊕ Fin 1 ⊕ Unit → K) [Invert
     TauCeti.QuadraticMap.reflection (quadOdd 3 K) (perpIncl u) (perpIncl w) =
       perpIncl (TauCeti.QuadraticMap.reflection (quadOdd 1 K) u w) := by
   rw [← perpEmb_reflection, perpEmb_apply, perpEmbLin_apply, perpCoords_perpIncl,
-    LinearEquiv.coe_coe, map_sub]
+    LinearEquiv.coe_toLinearMap, map_sub]
   abel
 
 omit hν in
@@ -303,7 +304,7 @@ include hp hp2 hK h5
 
 theorem spinE_le_ker_spinNormC [Invertible (2 : K)] :
     (spinE K).subgroupOf (centralizer {tSeven K}) ≤ (spinNormC K).ker := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨l1, l2, l3⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
   obtain ⟨s1, s2, s3⟩ := isSLTwoOver_spinJ (K := K) hK
   have hp1 := le_ker_of_commutator_eq_self (A := Multiplicative (TauCeti.SquareClassGroup K))
@@ -320,7 +321,7 @@ theorem spinE_le_ker_spinNormC [Invertible (2 : K)] :
 
 omit h5 in
 theorem exists_nonsquare_spin : ∃ ν : K, ν ≠ 0 ∧ ¬ IsSquare ν := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have hring : ringChar K ≠ 2 := by
     intro h
     apply h2
@@ -332,7 +333,7 @@ theorem exists_nonsquare_spin : ∃ ν : K, ν ≠ 0 ∧ ¬ IsSquare ν := by
 theorem index_spinE_eq_two :
     ((spinE K).subgroupOf (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))))).index =
       2 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   obtain ⟨ν, hν0, hνs⟩ := exists_nonsquare_spin hp hp2 hK
@@ -363,7 +364,7 @@ theorem index_spinE_eq_two :
 theorem card_centralizer_tSeven :
     Nat.card (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) =
       Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) ^ 3 := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hE := card_spinE hp hp2 hK h5
   have hEC := card_mul_index ((spinE K).subgroupOf
     (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))))
@@ -373,7 +374,7 @@ theorem card_centralizer_tSeven :
 
 theorem ker_spinNormC [Invertible (2 : K)] :
     (spinNormC K).ker = (spinE K).subgroupOf (centralizer {tSeven K}) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨ν, hν0, hνs⟩ := exists_nonsquare_spin hp hp2 hK
   have hτC := spinTau_mem_centralizer ν hν0
   have hle := spinE_le_ker_spinNormC hp hp2 hK h5

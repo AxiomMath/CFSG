@@ -45,6 +45,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Data.Nat.Prime.Factorial
 
 public section
 
@@ -229,7 +231,8 @@ theorem eq_one_of_monomial {p n : ℕ} [Fact p.Prime] (hpn : n < p)
           (g : Matrix (Fin n) (Fin n) (ZMod p)) * ((g ^ k : GL (Fin n) (ZMod p)) :
             Matrix (Fin n) (Fin n) (ZMod p)) := by
         rw [pow_succ', Units.val_mul]
-      rw [this, Matrix.toLin'_mul, Submodule.map_comp, ih, hσ, Function.iterate_succ_apply']
+      simp only [Matrix.toLin'_apply'] at ih hσ ⊢
+      rw [this, Matrix.mulVecLin_mul, Submodule.map_comp, ih, hσ, Function.iterate_succ_apply']
   have hper : ∀ i, σ^[p] i = i := by
     intro i
     apply hinj
@@ -250,41 +253,6 @@ theorem eq_one_of_monomial {p n : ℕ} [Fact p.Prime] (hpn : n < p)
     simpa using hmem
   exact gl_eq_one_of_fixes_iSup_eq_top L hint.submodule_iSup_eq_top
     (fun i v hv => gl_fixes_line (L i) (hdim i) hgp (hstab i) v hv)
-
-theorem card_modEq_card_fixed_perm {X : Type*} [Finite X] {p : ℕ} [Fact p.Prime]
-    (e : Equiv.Perm X) (he : e ^ p = 1) :
-    Nat.card X ≡ Nat.card {x : X // e x = x} [MOD p] := by
-  have hP : IsPGroup p (Subgroup.zpowers e) := by
-    intro x
-    refine ⟨1, ?_⟩
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp x.2
-    apply Subtype.ext
-    rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← _root_.zpow_mul, mul_comm,
-      _root_.zpow_mul, zpow_natCast, he, _root_.one_zpow]
-    rfl
-  have h1 := hP.card_modEq_card_fixedPoints X
-  have h2 : Nat.card (MulAction.fixedPoints (Subgroup.zpowers e) X) =
-      Nat.card {x : X // e x = x} := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun h => ?_)
-    constructor
-    · intro hh
-      exact hh ⟨e, Subgroup.mem_zpowers e⟩
-    · intro hh β
-      obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp β.2
-      have : ∀ n : ℤ, (e ^ n) h = h := by
-        intro n
-        induction n using Int.induction_on with
-        | zero => simp
-        | succ i ih => rw [_root_.zpow_add_one, Equiv.Perm.mul_apply, hh, ih]
-        | pred i ih =>
-          rw [_root_.zpow_sub_one, Equiv.Perm.mul_apply]
-          have : (e⁻¹) h = h := by
-            rw [Equiv.Perm.inv_def, Equiv.symm_apply_eq]
-            exact hh.symm
-          rw [this, ih]
-      show (β : Equiv.Perm X) h = h
-      rw [← hk, this]
-  rwa [h2] at h1
 
 theorem aut_eq_one_of_card_27 {H : Type*} [Group H] [Finite H] (hH : Nat.card H = 27)
     (hZ : Nat.card (Subgroup.center H) = 3) {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
@@ -323,7 +291,7 @@ theorem aut_eq_one_of_card_27 {H : Type*} [Group H] [Finite H] (hH : Nat.card H 
   have hcenter : ∀ z : Subgroup.center H, α z = z := by
     by_contra hcon
     obtain ⟨z0, hz0⟩ := not_forall.mp hcon
-    have h1 := card_modEq_card_fixed_perm e he
+    have h1 := card_modEq_card_fix e he
     have h2 : Nat.card {z : Subgroup.center H // e z = z} < Nat.card (Subgroup.center H) :=
       Finite.card_subtype_lt (x := z0) (by
         intro h
@@ -343,7 +311,7 @@ theorem aut_eq_one_of_card_27 {H : Type*} [Group H] [Finite H] (hH : Nat.card H 
   have h3 : 3 ∣ Nat.card F := hZ ▸ Subgroup.card_dvd_of_le hZF
   have h27 : Nat.card F ∣ 27 := hH ▸ Subgroup.card_subgroup_dvd_card F
   have hcount : Nat.card H ≡ Nat.card F [MOD p] := by
-    have h1 := card_modEq_card_fixed_perm (MulAut.toPerm H α) hpow
+    have h1 := card_modEq_card_fix (MulAut.toPerm H α) hpow
     have h2 : Nat.card {x : H // (MulAut.toPerm H α) x = x} = Nat.card F :=
       Nat.card_congr (Equiv.subtypeEquivRight fun h => Iff.rfl)
     rwa [h2] at h1

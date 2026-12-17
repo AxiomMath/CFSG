@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.KE.CTCasesE8Coxeter
 import CFSG.RankThree.PartOne.KE.CTCasesE8Explicit
 import CFSG.RankThree.PartOne.KE.CTMain
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -16,24 +18,9 @@ open CFSG.RankThree.Chevalley (exhaustionPhi exhaustionMinusFactors small_prime_
   exhaustionPhi_twenty_mod_five)
 
 
-theorem zmod5_phi7_ne : ∀ x : ZMod 5, x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + x ^ 2 + x + 1 ≠ 0 := by
-  decide
-
-theorem zmod5_phi9_ne : ∀ x : ZMod 5, x ^ 6 + x ^ 3 + 1 ≠ 0 := by decide
-
-theorem zmod5_phi14_ne : ∀ x : ZMod 5, x ^ 6 - x ^ 5 + x ^ 4 - x ^ 3 + x ^ 2 - x + 1 ≠ 0 := by
-  decide
-
-theorem zmod5_phi18_ne : ∀ x : ZMod 5, x ^ 6 - x ^ 3 + 1 ≠ 0 := by decide
-
 theorem zmod7_phi9_ne : ∀ x : ZMod 7, x ^ 6 + x ^ 3 + 1 ≠ 0 := by decide
 
 theorem zmod7_phi18_ne : ∀ x : ZMod 7, x ^ 6 - x ^ 3 + 1 ≠ 0 := by decide
-
-theorem E8_prime_five_or_seven {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h7 : ¬ 7 < p) :
-    p = 5 ∨ p = 7 := by
-  have hle : p ≤ 7 := by omega
-  interval_cases p <;> first | omega | (exfalso; revert hp; norm_num)
 
 section
 
@@ -60,10 +47,10 @@ theorem untwCrossRankStep_E8 (g7 : CyclicSylowGap Tag.E8 7) (g9 : CyclicSylowGap
   have hcong := natCast_card_eq_of_pow (p := p) hK hk
   have hpk : ¬ p ∣ Nat.card k := by
     rw [hk]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hlow : ∀ e : ℕ, (e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 5 ∨ e = 6 ∨ e = 8 ∨ e = 10 ∨ e = 12) →
       (p : ℤ) ∣ (exhaustionPhi e).eval (Nat.card K : ℤ) →
       2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (adjointGroup Tag.E8 k)) := by
@@ -88,7 +75,7 @@ theorem untwCrossRankStep_E8 (g7 : CyclicSylowGap Tag.E8 7) (g9 : CyclicSylowGap
     by_cases hp7 : 7 < p
     · have := g7 K hp hp7 hpm
       omega
-    · rcases E8_prime_five_or_seven hp hp5 hp7 with rfl | rfl
+    · rcases E7_p_eq_five_or_seven hp hp5 hp7 with rfl | rfl
       · exfalso
         have hz : (((exhaustionPhi 7).eval (Nat.card K : ℤ) : ℤ) : ZMod 5) = 0 :=
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).2 hpm
@@ -114,13 +101,13 @@ theorem untwCrossRankStep_E8 (g7 : CyclicSylowGap Tag.E8 7) (g9 : CyclicSylowGap
     by_cases hp7 : 7 < p
     · have := g9 K hp hp7 hpm
       omega
-    · rcases E8_prime_five_or_seven hp hp5 hp7 with rfl | rfl
+    · rcases E7_p_eq_five_or_seven hp hp5 hp7 with rfl | rfl
       · exfalso
         have hz : (((exhaustionPhi 9).eval (Nat.card K : ℤ) : ℤ) : ZMod 5) = 0 :=
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).2 hpm
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
           Polynomial.eval_one, Int.cast_add, Int.cast_pow, Int.cast_one] at hz
-        exact zmod5_phi9_ne _ hz
+        exact no_root5_phi9 _ hz
       · exfalso
         have hz : (((exhaustionPhi 9).eval (Nat.card K : ℤ) : ℤ) : ZMod 7) = 0 :=
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 7).2 hpm
@@ -133,7 +120,7 @@ theorem untwCrossRankStep_E8 (g7 : CyclicSylowGap Tag.E8 7) (g9 : CyclicSylowGap
     by_cases hp7 : 7 < p
     · have := g14 K hp hp7 hpm
       omega
-    · rcases E8_prime_five_or_seven hp hp5 hp7 with rfl | rfl
+    · rcases E7_p_eq_five_or_seven hp hp5 hp7 with rfl | rfl
       · exfalso
         have hz : (((exhaustionPhi 14).eval (Nat.card K : ℤ) : ℤ) : ZMod 5) = 0 :=
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).2 hpm
@@ -165,14 +152,14 @@ theorem untwCrossRankStep_E8 (g7 : CyclicSylowGap Tag.E8 7) (g9 : CyclicSylowGap
     by_cases hp7 : 7 < p
     · have := g18 K hp hp7 hpm
       omega
-    · rcases E8_prime_five_or_seven hp hp5 hp7 with rfl | rfl
+    · rcases E7_p_eq_five_or_seven hp hp5 hp7 with rfl | rfl
       · exfalso
         have hz : (((exhaustionPhi 18).eval (Nat.card K : ℤ) : ℤ) : ZMod 5) = 0 :=
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).2 hpm
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
           Polynomial.eval_X, Polynomial.eval_one, Int.cast_add, Int.cast_sub, Int.cast_pow,
           Int.cast_one] at hz
-        exact zmod5_phi18_ne _ hz
+        exact no_root5_phi18 _ hz
       · exfalso
         have hz : (((exhaustionPhi 18).eval (Nat.card K : ℤ) : ℤ) : ZMod 7) = 0 :=
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 7).2 hpm

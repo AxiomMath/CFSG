@@ -17,7 +17,7 @@ theorem noQ8Datum_u4Ne3 : ∀ (F : Type) [Group F], SmallU4Ne3 F → NoQ8Datum F
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h8, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC _ R S t hD _
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   let e : ↥N ≃* StatedProj (StatedSU 4 (p ^ f) K) := eN.trans e₀
   obtain ⟨-, h5⟩ := Q5L5U5.five_le hp hp2 hf h3

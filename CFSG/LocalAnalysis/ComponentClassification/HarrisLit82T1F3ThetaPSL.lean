@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSL
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -26,21 +29,6 @@ theorem blockScalarGL_one (J : Finset (Fin n)) : blockScalarGL J (1 : Kˣ) 1 = 1
   rw [coe_blockScalarGL]
   simp
 
-theorem units_pow_card_sub_one [Finite K] (α : Kˣ) : α ^ (Nat.card K - 1) = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card_sub_one_eq_one _ α.ne_zero
-
-theorem card_sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  refine ⟨q + 1, ?_⟩
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  ring_nf
-  omega
-
 theorem split_pow_card_sub_one [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
     (hinj : Function.Injective (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)))
     {B : Subgroup (MulAut (projectiveSL n K))}
@@ -48,7 +36,7 @@ theorem split_pow_card_sub_one [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
     {J : Finset (Fin n)} {a b : Fin n} (ha : a ∈ J) (hb : b ∉ J) {y : MulAut (projectiveSL n K)}
     (hy : y ∈ oddCoreIn B (conjAut n K (signGL K J))) : y ^ (Nat.card K - 1) = 1 := by
   obtain ⟨α, β, rfl⟩ := split_oddCoreIn hK hn hinj hB ha hb hy
-  rw [← map_pow, blockScalarGL_pow, units_pow_card_sub_one, units_pow_card_sub_one,
+  rw [← map_pow, blockScalarGL_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, GroupTheory.WeirSylow.units_pow_card_sub_one,
     blockScalarGL_one, map_one]
 
 theorem nonsplit_pow_card_sq_sub_one [Finite K] {l : K} (hl : ¬ IsSquare l) {m : ℕ}
@@ -128,7 +116,7 @@ theorem inner_pow_eq_one [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
       exact ⟨y, hy, rfl⟩
     have h1 := split_pow_card_sub_one hK hn hinj hInn' ha hb hy'
     have h3 : y ^ (Nat.card K - 1) = 1 := hinj' (by rw [map_pow, h1, map_one])
-    obtain ⟨c, hc⟩ := card_sub_one_dvd_sq_sub_one (Nat.card K)
+    obtain ⟨c, hc⟩ := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (Nat.card K)
     rw [hc, pow_mul, h3, one_pow]
   ·
     have hev := even_of_sq_eq_nonsquare hl.symm hsq

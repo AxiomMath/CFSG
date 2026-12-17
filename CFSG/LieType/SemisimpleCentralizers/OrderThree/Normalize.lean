@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangU64
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -16,15 +17,8 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 
 private theorem three_dvd_two_pow_add_two {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n + 2 := by
   have hmod : (2 ^ n + 2) % 3 = 0 := by
-    rw [Nat.add_mod, CFSG.two_pow_mod_three_of_even hn]
+    rw [Nat.add_mod, two_pow_mod_three_even hn]
   exact Nat.dvd_of_mod_eq_zero hmod
-
-private theorem not_three_dvd_two_pow_add_one_of_even {n : ℕ} (hn : Even n) : ¬ 3 ∣ 2 ^ n + 1 := by
-  have hmod : (2 ^ n + 1) % 3 = 2 := by
-    rw [Nat.add_mod, CFSG.two_pow_mod_three_of_even hn]
-  intro hdvd
-  rw [Nat.dvd_iff_mod_eq_zero] at hdvd
-  omega
 
 theorem exists_cube_eq_of_pow_succ_eq_one {M : Type*} [CommMonoid M] {n : ℕ} (hn : Even n) {ν : M}
     (hν : ν ^ (2 ^ n + 1) = 1) : ∃ ρ : M, ρ ^ (2 ^ n + 1) = 1 ∧ ρ ^ 3 = ν := by

@@ -40,7 +40,7 @@ theorem bounds16 : Bound 16 5 q47Rep16 K16.REP ∧
   have h := kB16
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  exact ⟨bound_of_bndK h1, ⟨bindA_eq (by rw [Bool.and_eq_true]; exact h2), h3⟩, bound_of_bndK h4,
+  exact ⟨bound_of_bndK h1, ⟨BindL.bindA_eq (by rw [Bool.and_eq_true]; exact h2), h3⟩, bound_of_bndK h4,
     bound_of_bndK h5, bound_of_bndK h6, fun i hi => bound_of_bndK (allN_spec h7 i hi),
     bound_of_bndK h8⟩
 
@@ -52,7 +52,7 @@ theorem bounds32 : Bound 32 6 q47Rep32 K32.REP ∧
   have h := kB32
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  exact ⟨bound_of_bndK h1, ⟨bindA_eq (by rw [Bool.and_eq_true]; exact h2), h3⟩, bound_of_bndK h4,
+  exact ⟨bound_of_bndK h1, ⟨BindL.bindA_eq (by rw [Bool.and_eq_true]; exact h2), h3⟩, bound_of_bndK h4,
     bound_of_bndK h5, bound_of_bndK h6, fun i hi => bound_of_bndK (allN_spec h7 i hi),
     bound_of_bndK h8⟩
 

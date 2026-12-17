@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Quot.Elem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -53,7 +56,7 @@ theorem lf_sup_conj_eq_conjClosure
   have hQqp : ⁅Li ⊔ Li.map (MulAut.conj (cq M s)).toMonoidHom,
       Li ⊔ Li.map (MulAut.conj (cq M s)).toMonoidHom⁆ =
       Li ⊔ Li.map (MulAut.conj (cq M s)).toMonoidHom :=
-    commutator_sup_of_perfect hLip (commutator_map_of_perfect _ hLip)
+    perfect_sup hLip (map_perfect _ hLip)
   have hQqM : Li ⊔ Li.map (MulAut.conj (cq M s)).toMonoidHom ≤ M.map (cq M) := sup_le hLiM hcM
   set Qq := Li ⊔ Li.map (MulAut.conj (cq M s)).toMonoidHom with hQq
   set Q := lf M Li ⊔ (lf M Li).map (MulAut.conj s).toMonoidHom with hQ
@@ -86,16 +89,16 @@ theorem lf_sup_conj_eq_conjClosure
       have hZq := isCompIn_map_cq M T hZM hZ
       rw [hT] at hZq
       have hZn : Z.map (cq M) ≤ normalizer (Qq : Set (CQ M)) := by
-        refine (le_layerIn_of_isCompIn hZq).trans ?_
+        refine (ThmU.IsCompIn.le_layerIn hZq).trans ?_
         rw [heq]
         exact le_normalizer_conjClosure _ _
       intro z hz
       have hz' : cq M z ∈ normalizer (Qq : Set (CQ M)) := hZn ⟨z, hz, rfl⟩
-      rw [Solomon78.mem_normalizer_iff_map_conj_eq]
+      rw [sz32b_mem_normalizer_iff_map]
       refine eq_of_map_eq_cq M (map_conj_le_of_normal M hQM z) hQM
         (by rw [← Subgroup.map_commutator, hQp]) hQp ?_
       rw [← Hyp.map_map_conj, hπQ]
-      exact Solomon78.mem_normalizer_iff_map_conj_eq.1 hz'
+      exact sz32b_mem_normalizer_iff_map.1 hz'
     · intro z hz
       refine Subgroup.centralizer_le_normalizer (Q : Set G) (mem_centralizer_iff.2 fun q hq => ?_)
       exact mem_centralizer_iff.1 (h1 hz) q (hQA hq)
@@ -109,7 +112,7 @@ theorem lf_sup_conj_eq_conjClosure
     intro Zq hZq
     have hZqM : Zq ≤ M.map (cq M) := hperf Zq (Subgroup.isPerfect_iff.1 hZq.isQuasisimple.1)
     have hlfZ := isCompIn_lf_of_map M hT hZqM hZq.isQuasisimple hZq
-    have := Subgroup.map_mono (le_layerIn_of_isCompIn hlfZ) (f := cq M)
+    have := Subgroup.map_mono (ThmU.IsCompIn.le_layerIn hlfZ) (f := cq M)
     rwa [map_lf M (Subgroup.isPerfect_iff.1 hZq.isQuasisimple.1) hZqM] at this
   have hcC : conjClosure Lp (layerIn (centralizer (Tq : Set (CQ M)))) ≤ C.map (cq M) := by
     refine iSup₂_le fun g hg => ?_

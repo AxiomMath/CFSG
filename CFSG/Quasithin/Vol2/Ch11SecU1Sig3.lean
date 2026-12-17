@@ -2,7 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Sig1
 public import CFSG.Quasithin.Vol2.Ch11SecU1Sig2
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public section
 
@@ -18,7 +18,7 @@ theorem sigmaPGammaL2_holds :
   have hodd : IsOddPrimePower (Nat.card K) :=
     ⟨p, 2, hp, hp.odd_of_ne_two (by omega), by norm_num, hK⟩
   have : (pGammaL2PSLRange K).Normal := pGammaL2PSLRange_normal K hodd (by rw [hK]; nlinarith)
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd v hv hvr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd v hv hvr
   have hσ : orderOf v.right = 2 := by
     have h2 : v ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hv])
     have h3 : v.right ^ 2 = 1 := by

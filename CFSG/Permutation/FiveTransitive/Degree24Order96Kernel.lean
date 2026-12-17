@@ -56,8 +56,8 @@ theorem eq_of_sameCycle_of_fixed_of_inverts_order_three
     (huOrder : orderOf u = 3)
     (hinverts : MulAut.conj t u = u⁻¹)
     {x y : X}
-    (hxSupport : x ∈ u.support)
-    (hySupport : y ∈ u.support)
+    (hxSupport : x ∈ u.supportFinset)
+    (hySupport : y ∈ u.supportFinset)
     (htx : t x = x)
     (hty : t y = y)
     (hxy : u.SameCycle x y) :
@@ -71,7 +71,7 @@ theorem eq_of_sameCycle_of_fixed_of_inverts_order_three
     exact pow_orderOf_eq_one u
   have hnotImage
       (a b : X)
-      (haSupport : a ∈ u.support)
+      (haSupport : a ∈ u.supportFinset)
       (hta : t a = a)
       (htb : t b = b)
       (hab : u a = b) :
@@ -99,7 +99,7 @@ theorem eq_of_sameCycle_of_fixed_of_inverts_order_three
           huSquareFix (-1)
       change (u ^ 2)⁻¹ a = a at hinvFix
       rwa [huSquareInv] at hinvFix
-    exact Equiv.Perm.mem_support.mp haSupport huFix
+    exact Equiv.Perm.mem_supportFinset_iff.mp haSupport huFix
   obtain ⟨i, hi⟩ := hxy
   let R : Subgroup (Equiv.Perm X) :=
     Subgroup.zpowers u
@@ -138,16 +138,16 @@ theorem twelve_le_support_of_inverts_order_three_of_fixed
     {X : Type} [Fintype X] [DecidableEq X]
     (u t : Equiv.Perm X)
     (huOrder : orderOf u = 3)
-    (huSupport : u.support.card = 18)
+    (huSupport : u.supportFinset.card = 18)
     (hinverts : MulAut.conj t u = u⁻¹)
     (hfix : ∀ x : X, u x = x → t x = x) :
-    12 ≤ t.support.card := by
+    12 ≤ t.supportFinset.card := by
   classical
-  have htSupportSubset : t.support ⊆ u.support := by
+  have htSupportSubset : t.supportFinset ⊆ u.supportFinset := by
     intro x hxt
     by_contra hxu
-    exact Equiv.Perm.mem_support.mp hxt
-      (hfix x (Equiv.Perm.notMem_support.mp hxu))
+    exact Equiv.Perm.mem_supportFinset_iff.mp hxt
+      (hfix x (Equiv.Perm.notMem_supportFinset_iff.mp hxu))
   obtain ⟨m, hm⟩ :=
     Equiv.Perm.cycleType_prime_order
       (by rw [huOrder]; norm_num)
@@ -163,7 +163,7 @@ theorem twelve_le_support_of_inverts_order_three_of_fixed
         (Equiv.Perm.cycleType_def u)
     rw [hm, Multiset.card_replicate, hmSix] at hcard
     simpa using hcard.symm
-  let B : Type := ↥(u.support \ t.support)
+  let B : Type := ↥(u.supportFinset \ t.supportFinset)
   let cycleMap :
       B → u.cycleFactorsFinset :=
     fun x =>
@@ -179,12 +179,12 @@ theorem twelve_le_support_of_inverts_order_three_of_fixed
         u t huOrder hinverts
     · exact (Finset.mem_sdiff.mp x.2).1
     · exact (Finset.mem_sdiff.mp y.2).1
-    · exact Equiv.Perm.notMem_support.mp
+    · exact Equiv.Perm.notMem_supportFinset_iff.mp
         (Finset.mem_sdiff.mp x.2).2
-    · exact Equiv.Perm.notMem_support.mp
+    · exact Equiv.Perm.notMem_supportFinset_iff.mp
         (Finset.mem_sdiff.mp y.2).2
     · apply
-        (Equiv.Perm.sameCycle_iff_cycleOf_eq_of_mem_support
+        (Equiv.Perm.sameCycle_iff_cycleOf_eq_of_mem_supportFinset
           (Finset.mem_sdiff.mp x.2).1
           (Finset.mem_sdiff.mp y.2).1).mpr
       exact congrArg Subtype.val hxy
@@ -194,7 +194,7 @@ theorem twelve_le_support_of_inverts_order_three_of_fixed
     Fintype.card_le_of_injective cycleMap
       hcycleMapInjective
   have hdiffLe :
-      (u.support \ t.support).card ≤ 6 := by
+      (u.supportFinset \ t.supportFinset).card ≤ 6 := by
     dsimp only [B] at hBcardLe
     rw [Fintype.card_coe, hcycleFactorCard] at hBcardLe
     exact hBcardLe

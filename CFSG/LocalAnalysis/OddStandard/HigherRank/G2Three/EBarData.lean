@@ -60,7 +60,7 @@ theorem exists_ebar_data {E : Type} [Group E] [Finite E] {K : Subgroup E} {u : E
     have hLieK : CFSG.Blueprint.LieModel (↥K ⧸ center ↥K) .PSU 4 3 1 :=
       lieModel_quotient_center_of_isSU43 hK hB
     obtain ⟨e⟩ := nonempty_quotient_center_equiv_map (K := K) hK
-    exact CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+    exact Blueprint.LieModel.of_mulEquiv
       (by simpa only [J, π] using e) hLieK
   have hZ4 : ∀ x ∈ center ↥J, orderOf x ≠ 4 := fun x hx =>
     not_orderOf_four_of_mem_center_map (K := K) hK hu2 htwo x hx

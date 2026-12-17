@@ -13,26 +13,7 @@ open Matrix CFSG.Monster.B.Geometry CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
 
-private theorem pls2a_isCut_013 : IsCut 3 [0, 1, 3] where
-  head := by decide
-  last := by decide
-  strict := by
-    intro i hi
-    have hi3 : i + 1 < 3 := by simpa using hi
-    have hi' : i = 0 ∨ i = 1 := by omega
-    rcases hi' with rfl | rfl <;> decide
-
-private theorem pls2a_isCut_02 : IsCut 2 [0, 2] where
-  head := by decide
-  last := by decide
-  strict := by
-    intro i hi
-    have hi2 : i + 1 < 2 := by simpa using hi
-    have hi' : i = 0 := by omega
-    subst hi'
-    decide
-
-private theorem pls2a_cutTypes_013 : cutTypes 2 [0, 1, 3] = {1} := by
+public theorem pls2a_cutTypes_013 : cutTypes 2 [0, 1, 3] = {1} := by
   ext j
   fin_cases j <;> simp [cutTypes] <;> decide
 
@@ -65,16 +46,6 @@ private theorem pls2a_blockSL_le_range
       simp [emb21, SpecialLinearGroup.transvection_coe, CFSG.LieType.Steinberg.CentralExt.SLClosed.tv_of_ne (by decide : (1:Fin 2) ≠ 0) c,
         CFSG.LieType.Steinberg.CentralExt.SLClosed.tv_of_ne (by decide : (2:Fin 3) ≠ 1) c]
 
-omit [Finite K] [CharP K 2] in
-private theorem pls2a_flagAct_mem_refSet_iff {n : ℕ} {d : List ℕ} {g : GL (Fin n) K}
-    (hg : StabV n d g) (x : FlagK K n) :
-    flagAct g x ∈ refSet K n d ↔ x ∈ refSet K n d := by
-  constructor
-  · intro hx
-    have h := StabV.flagAct_mem_refSet (StabV.inv hg) hx
-    rwa [flagAct_inv_flagAct] at h
-  · exact StabV.flagAct_mem_refSet hg
-
 private theorem pls2a_kapMat_false_one {m : ℕ} (B : SpecialLinearGroup (Fin (m + 1)) K) :
     kapMat (sg K f : K →+* K) false (1 : SpecialLinearGroup (Fin (m + 1)) K) B =
       SpecialLinearGroup.map (sg K f) B := by
@@ -103,7 +74,7 @@ private theorem pls2a_key_identity {I C : Type} (X : ChamberSystem I C)
       flagAct N₂ (psiA2A1 hK (Θ₀.Φ c)).2) := by
   intro c hc
   obtain ⟨A₁, hA₁, hA₁x⟩ := exists_blockSL_of_mem_refSet (K := K) (m := 2) (d := [0, 1, 3])
-    pls2a_isCut_013 ((hS c).mp hc)
+    Flag.q2cFA2_isCut_013 ((hS c).mp hc)
   obtain ⟨B₁, hB₁⟩ := pls2a_blockSL_le_range β hβ hA₁
   have hA₂x : (Θ₀.Φ c).2 ∈ refSet K 2 [0, 2] := by
     intro i hi

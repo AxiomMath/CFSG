@@ -10,9 +10,6 @@ open Subgroup Matrix CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.Om
 
 variable {G : Type*} [Group G]
 
-theorem prime_one_add_nCount (ε : Eps) : (1 + nCount ε).Prime := by
-  cases ε <;> norm_num [nCount]
-
 theorem not_modEq_one_add_nCount (ε : Eps) :
     ∀ d, d < 128 → d ∣ 128 → ¬ 128 ≡ d [MOD 1 + nCount ε] := by
   cases ε <;> decide
@@ -26,7 +23,7 @@ theorem exists_add_zero (ε : Eps) (v : V6) :
   refine ⟨toVec 6 s, ?_, ?_⟩
   · rw [qfV_toVec ε hs, hs1, bz_false]
   · have hlt : vecBits v ^^^ s < 64 := Nat.xor_lt_two_pow (n := 6) (vecBits_lt v) hs
-    rw [← toVec_vecBits v, ← toVec_xor, qfV_toVec ε hlt, hs2, bz_false]
+    rw [← toVec_vecBits v, ← KC.O8.DickPf.dtoVec_xor, qfV_toVec ε hlt, hs2, bz_false]
 
 theorem ne_zero_of_qfV_eq_one {ε : Eps} {u : V6} (hu : qfV ε u = 1) : u ≠ 0 := fun h => by
   rw [h, qfV_zero] at hu; exact zero_ne_one hu
@@ -49,7 +46,7 @@ theorem false_of_Zset_nonsing [Finite G] (hZ : ∀ v, v ∈ Zset t Q ψ ↔ v = 
         Set.mem_insert_iff, Set.mem_ofPred_eq]
     rw [hset, Nat.card_coe_set_eq, Set.ncard_coe_finset, Finset.card_insert_of_notMem (by
       simp [qfV_zero]), card_qfV_one, add_comm]
-  have hq := prime_one_add_nCount ε
+  have hq := CFSG.EvenSmallLie.OmegaEight.Stage1.prime_one_add_nCount ε
   have hdvd : 1 + nCount ε ∣ Nat.card (normalizer (E : Set G)) := by
     rw [hS.card_normalizer_E, hcardZ]
     exact dvd_mul_right _ _

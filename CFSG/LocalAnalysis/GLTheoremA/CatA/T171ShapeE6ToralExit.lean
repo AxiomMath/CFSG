@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfE6Toral
 import CFSG.LocalAnalysis.StandardType.GGTwE6LemmaKFinal
 import CFSG.LocalAnalysis.StandardType.GGTwE6KGA1RankSix
 import CFSG.GroupTheory.PGroup.RankTwoCommute
+import CFSG.Mathlib.RingTheory.Algebraic.Defs
 
 public section
 
@@ -23,24 +24,6 @@ private theorem three_not_dvd_sq_two_pow_of_dvd_add_one {n : ℕ} (h3 : 3 ∣ 2 
   have h1 : 3 ∣ (2 ^ n + 1) - 2 ^ n := Nat.dvd_sub h3 h2
   rw [Nat.add_sub_cancel_left] at h1
   exact Nat.prime_three.not_dvd_one h1
-
-theorem isAlgebraic_of_ringEquiv_algebraMap {k K Ω : Type*} [Field k] [Field K] [Field Ω]
-    [Algebra K Ω] [Algebra k Ω] (τ : k ≃+* K)
-    (halg : ∀ x, algebraMap k Ω x = algebraMap K Ω (τ x))
-    (h : Algebra.IsAlgebraic K Ω) : Algebra.IsAlgebraic k Ω := by
-  refine Algebra.IsAlgebraic.mk fun ω => ?_
-  obtain ⟨p, hp, hp0⟩ := h.isAlgebraic ω
-  refine ⟨p.map τ.symm.toRingHom, ?_, ?_⟩
-  · rw [Polynomial.map_ne_zero_iff τ.symm.injective]
-    exact hp
-  · rw [Polynomial.aeval_def] at hp0 ⊢
-    rw [Polynomial.eval₂_map]
-    have hcomp : (algebraMap k Ω).comp τ.symm.toRingHom = algebraMap K Ω := by
-      ext x
-      change (algebraMap k Ω) (τ.symm x) = (algebraMap K Ω) x
-      rw [halg (τ.symm x), RingEquiv.apply_symm_apply]
-    rw [hcomp]
-    exact hp0
 
 
 theorem twE6BigToralExit_of (h : TwE6W0TorusExit) : TwE6BigToralExit := by

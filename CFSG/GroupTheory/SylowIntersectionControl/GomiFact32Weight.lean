@@ -10,13 +10,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
@@ -29,6 +27,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 namespace CFSG.GroupTheory
 
@@ -394,26 +394,12 @@ private lemma four_mul_le_four_pow : ∀ n : ℕ, 1 ≤ n → 4 * n ≤ 4 ^ n
         _ = 4 * 4 ^ (n + 1) := by ring
         _ = 4 ^ (n + 2) := by ring
 
-private lemma four_mul_lt_four_pow : ∀ n : ℕ, 2 ≤ n → 4 * n < 4 ^ n
-  | 0, h => by omega
-  | 1, h => by omega
-  | n + 2, _ => by
-      have ih : 4 * (n + 1) ≤ 4 ^ (n + 1) := four_mul_le_four_pow (n + 1) (by omega)
-      have hpos : 0 < 4 ^ (n + 1) := pow_pos (by norm_num) _
-      calc 4 * (n + 2) = 4 * (n + 1) + 4 := by ring
-        _ ≤ 4 ^ (n + 1) + 4 := by omega
-        _ < 4 ^ (n + 1) + 3 * 4 ^ (n + 1) := by
-            have : 4 < 3 * 4 ^ (n + 1) := by nlinarith
-            omega
-        _ = 4 * 4 ^ (n + 1) := by ring
-        _ = 4 ^ (n + 2) := by ring
-
 private lemma four_mul_eq_four_pow {n : ℕ} (h : 4 * n = 4 ^ n) : n = 1 := by
   rcases n with _ | _ | n
   · simp at h
   · rfl
   · exfalso
-    exact (ne_of_lt (four_mul_lt_four_pow (n + 2) (by omega))) h
+    exact (ne_of_lt (sixK_k7_aux_four_mul_lt (n + 2) (by omega))) h
 
 private lemma prod_four_mul_le_four_pow_sum {ι : Type} [Fintype ι] (o : ι → ℕ)
     (hpos : ∀ ω, 1 ≤ o ω) :

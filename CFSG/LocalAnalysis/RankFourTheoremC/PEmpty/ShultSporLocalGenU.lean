@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalGenW
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_genU_witness_for {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 
     exact hns n hn
   · intro m hm
     obtain ⟨t, ht2, ht1, hzt, hmt⟩ := hms m hm
-    exact ⟨t, ht2, ht1, commute_of_mem_zpowers hzmem hzt, hmt⟩
+    exact ⟨t, ht2, ht1, mem_zpowers_comm hzmem hzt, hmt⟩
   · exact (zpowers_le.mpr hzU) hzmem
 
 theorem false_of_genUW {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Asc82Syl.Split
 public import CFSG.Certificates.Kernel.Asc82Syl.Sim
 public import CFSG.Certificates.Kernel.Asc82Syl.Ring
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFRankAutGrp
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -39,13 +40,6 @@ theorem eqC_of_PM {X Y : Nat} (hX : Canon3 36 X) (hY : Canon3 36 Y) (h : PM (mat
   exact Nat.beq_refl _
 
 theorem canonK_ONE : canonK ONE = ONE := by decide +kernel
-
-theorem bit_of_fld1 {X s : Nat} (h : fld(X, s, 1) = 1) : X.testBit s = true := by
-  rw [fld1_eq] at h
-  cases hb : X.testBit s
-  · rw [hb] at h
-    cases h
-  · rfl
 
 theorem brec_bit {a b t : Nat} {flag : Bool} (ha : a.testBit t = true)
     (hb : flag = true → b.testBit t = true) :
@@ -84,7 +78,7 @@ theorem side_group {WP p QM QF CT OM D k n m bound : Nat} {G : List (Nat × Nat)
     exact (hW _ hlen.ge e he).2
   have hpow : ∀ j < k + 4, 2 ^ j < 2 ^ (k + 4) := fun j hj => Nat.pow_lt_pow_right (by omega) hj
   have hple : ∀ j ≤ k + 4, 2 ^ j ≤ 2 ^ (k + 4) := fun j hj => Nat.pow_le_pow_right (by omega) hj
-  obtain ⟨-, henL⟩ := bAnd_a82 henum
+  obtain ⟨-, henL⟩ := SporSch.Pf.band_t henum
   have hstep : ∀ j < k + 4, ∀ e < 2 ^ j, w (e + 2 ^ j) = w e * A j := by
     intro j hj e he
     have h1 := enumL_sound G 0 (by omega) henL j (by omega) e (by rw [Nat.zero_add]; exact he)
@@ -250,7 +244,7 @@ theorem side_group {WP p QM QF CT OM D k n m bound : Nat} {G : List (Nat × Nat)
       rw [← (hMUL _ c.2 _ c.2).2, ← (ONE_sound hcs).2] at hpm
       have hom' := omK_sound hom hk c hc
       rw [canonK_eq (hMUL _ c.2 _ c.2).1 (ONE_sound hcs).1 hpm, canonK_ONE, Nat.beq_refl] at hom'
-      rw [land_eq3, Nat.testBit_and, hcen, bit_of_fld1 hom']
+      rw [raw_land, Nat.testBit_and, hcen, bit_of_fld1 hom']
       rfl
     · have hC : (Finset.univ.filter (fun c : Fin (2 ^ (k + 4)) =>
           c.val < 2 ^ k ∧ Z.testBit c.val = true)).card ≤ popK Z (pw k) := by

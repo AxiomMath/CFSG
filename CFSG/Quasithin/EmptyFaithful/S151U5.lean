@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3A6Cocycle
 public import CFSG.Quasithin.EmptyFaithful.A38cBasic
 public import CFSG.Quasithin.EmptyFaithful.S151ZC
 public import CFSG.Quasithin.H13.VolIA38Orders
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -182,7 +184,7 @@ theorem s151u_zl2_L3 [Finite G] {S L : Subgroup G} (h3 : IsLnBlock L 3) (hperf :
       Nat.card H = 3 * Nat.card (S ⊓ L : Subgroup G)) : ZL2 S L := by
   obtain ⟨e, β, hs⟩ := exists_lnStr h3
   have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := by
-    rw [card_quot_pCore_of_surjective e hs.surj hs.ker, card_SLt_three]
+    rw [SmithC27.card_quot_eq_of_surj e hs.surj hs.ker, card_SLt_three]
   obtain ⟨q, hq⟩ := s151u_card_L hc
   have hn := s151u_card_BlockN_L3 hs
   exact s151u_zl2_of_numerics (e := 3) (q := q) (o := 21) h3.1 hperf
@@ -196,7 +198,7 @@ theorem s151u_zl2_A6 [Finite G] {S L : Subgroup G} (h6 : IsAltBlockType L 6) (hp
       Nat.card H = 3 * Nat.card (S ⊓ L : Subgroup G)) : ZL2 S L := by
   obtain ⟨hsh, α, hα, hker, β, hβs, hβk, -⟩ := h6
   have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
-    rw [card_quot_pCore_of_surjective α hα hker, card_alt 6 (by norm_num)]
+    rw [SmithC27.card_quot_eq_of_surj α hα hker, card_alt 6 (by norm_num)]
     decide
   obtain ⟨q, hq⟩ := s151u_card_L hc
   have hn : Nat.card (BlockN L) = 16 := by
@@ -219,7 +221,7 @@ theorem s151u_zl2_G2 [Finite G] {S L : Subgroup G} (hg : IsG2Block L) (hperf : �
       Nat.card H = 3 * Nat.card (S ⊓ L : Subgroup G)) : ZL2 S L := by
   obtain ⟨hsh, hpsu, hidx, hnatural⟩ := hg
   have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 :=
-    CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three hpsu
+    StatedAPI.card_of_statedClassicalModel_psu_three_three hpsu
   obtain ⟨q, hq⟩ := s151u_card_L hc
   have hn : Nat.card (BlockN L) = 64 := hidx
   exact s151u_zl2_of_numerics (e := 5) (q := q) (o := 189) hsh hperf

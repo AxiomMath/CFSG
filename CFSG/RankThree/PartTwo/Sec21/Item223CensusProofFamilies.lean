@@ -10,7 +10,6 @@ public import CFSG.RankThree.CentralLiftU.UnitaryThreeEven
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
@@ -51,12 +50,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -181,7 +181,7 @@ theorem card_quotient_center_dvd_of_isExtOf {Y : Type} {S : Type*} [Group Y] [Gr
 theorem isPerfect_alternatingGroup_seven : Group.IsPerfect (alternatingGroup (Fin 7)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
-  exact isPerfect_of_isSimpleGroup
+  exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup
     ⟨⟨Equiv.swap 0 1 * Equiv.swap 0 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
       ⟨Equiv.swap 0 1 * Equiv.swap 0 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
       by decide⟩

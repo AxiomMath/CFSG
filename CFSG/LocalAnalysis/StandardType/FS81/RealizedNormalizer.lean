@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.AutMat
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalGen
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvOrth
 public import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -104,7 +106,7 @@ theorem realized_inf_normalizer_zpowers [Finite G] (B : Basis3 G k) (H : Subgrou
       · rw [h, B.vec_single]; exact Subgroup.mem_zpowers _
       · rw [h, hneg, B.vec_single]
         exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _)
-    exact ⟨g, ⟨hgH, Basis3.mem_normalizer_zpowers_of_conj hmem⟩, hActs⟩
+    exact ⟨g, ⟨hgH, CFSG.mem_normalizer_zpowers_of_conj_mem hmem⟩, hActs⟩
 
 end Basis3
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsBasic
 public import CFSG.LieType.SteinbergBRSuzukiNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelInterface
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -144,27 +145,10 @@ theorem exists_mulEquiv_szModelU_eq [Finite K]
     rw [mem_comap, MulEquiv.coe_toMonoidHom, he']
     exact hg _ (mem_map_of_mem _ hy)
   have hpg : IsPGroup 2 ((suzukiU a K).comap e'.toMonoidHom) :=
-    (CFSG.LieType.SteinbergBR.isPGroup_suzukiU hK).comap_of_injective _ e'.injective
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).comap_of_injective _ e'.injective
   have heq := (P.maximal_isPGroup.eq_of_le hpg hle).symm
   show ((suzukiU a K).comap e'.toMonoidHom).map L.subtype = T₁
   rw [heq, hP, subgroupOf_map_subtype, inf_of_le_left hT₁L]
-
-theorem coprime_theta_succ (a : ℕ) : Nat.Coprime (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1) := by
-  have hX : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
-  have hY : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
-  have key : (2 ^ (a + 1) + 1) * (2 ^ (a + 1) - 1) = 2 * (2 ^ (2 * a + 1) - 1) + 1 := by
-    have h3 : (2 : ℤ) ^ (a + 1) * 2 ^ (a + 1) = 2 * 2 ^ (2 * a + 1) := by
-      rw [← pow_add, ← pow_succ']
-      congr 1
-      ring
-    zify [hX, hY]
-    linear_combination h3
-  show Nat.gcd _ _ = 1
-  have hg1 := Nat.gcd_dvd_left (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1)
-  have hg2 := Nat.gcd_dvd_right (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1)
-  have h4 : Nat.gcd (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1) ∣ 2 * (2 ^ (2 * a + 1) - 1) + 1 :=
-    key ▸ dvd_mul_of_dvd_left hg1 _
-  exact Nat.dvd_one.mp ((Nat.dvd_add_right (dvd_mul_of_dvd_right hg2 2)).mp h4)
 
 theorem exists_eq_suzukiSElt_mul_suzukiDElt [Finite K]
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) {L : Subgroup G} (e : L ≃* suzukiGroup a K)
@@ -214,7 +198,7 @@ theorem pow_theta_succ_generator_of_generator [Finite K] (ha : 1 ≤ a)
     rw [Finset.card_univ, hcardK] at h4
     have h5 : 2 ^ 2 ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact absurd (h5.trans h4) (by norm_num)
-  obtain ⟨s, -, hs⟩ := Nat.exists_mul_mod_eq_one_of_coprime (coprime_theta_succ a) h1N
+  obtain ⟨s, -, hs⟩ := Nat.exists_mul_mod_eq_one_of_coprime (szTorus_coprime a) h1N
   have hq : l ^ (2 ^ (2 * a + 1) - 1) = 1 := by
     rw [← hcardK]
     exact FiniteField.pow_card_sub_one_eq_one l hl0

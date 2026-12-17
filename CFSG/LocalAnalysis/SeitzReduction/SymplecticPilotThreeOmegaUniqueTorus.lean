@@ -33,7 +33,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -43,6 +42,7 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -196,7 +196,7 @@ theorem pieceCore_zero_le_centralizer_omegaPlus {r f : ℕ} (hKc : Nat.card K = 
     H'.map (StatedOmega (StatedQuadPlus (r + 1) K)).subtype with hP
   have hPperf : ⁅P, P⁆ = P := by
     rw [hP, ← Subgroup.map_commutator, hH', ← Subgroup.map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self hHE hHperf]
+      commutator_subgroupOf_self hHE hHperf]
   set W : Set (Fin (r + 1) ⊕ Fin (r + 1) → K) :=
     {w | ∃ s ∈ leviTorusParam K ({j₀} : Finset (Fin r)), w = diagSpEntry (kOmegaSnoc K s)}
     with hW
@@ -204,7 +204,7 @@ theorem pieceCore_zero_le_centralizer_omegaPlus {r f : ℕ} (hKc : Nat.card K = 
     rintro _ ⟨s, -, rfl⟩
     simp [kOmegaA, kOmegaB, diagSpEntry_inl, diagSpEntry_inr]
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK4
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   have hconst : (fun _ : Fin r => κ) ∈ leviTorusParam K ({j₀} : Finset (Fin r)) := by
     intro j hj
     rw [Finset.mem_singleton] at hj
@@ -347,7 +347,7 @@ end Weyl
 theorem spThreeOmegaTorusInput_omegaPlus :
     SpThreeOmegaTorusInput .omegaPlus := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hglob
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   exact centralizerPerfectCore_spATorus_one_le (by norm_num) e htC
     (pieceCore_zero_le_centralizer_omegaPlus hKc hf (by norm_num) e htC ht hglob)
 

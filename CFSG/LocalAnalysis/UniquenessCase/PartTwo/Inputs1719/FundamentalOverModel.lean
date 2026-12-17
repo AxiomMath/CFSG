@@ -41,7 +41,7 @@ theorem inf_ker_eq_bot_of_mem_fundamentalSubgroups {X : Type} [Group X] {r f : �
   intro x hx
   obtain ⟨hxR, hxker⟩ := Subgroup.mem_inf.mp hx
   rw [Subgroup.mem_bot]
-  exact CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv hfund hadm hnA1 R hR x hxR
+  exact ClassicalInvolution.Asc77.S28.fund_noncentral_center hfund hadm hnA1 R hR x hxR
     (hker hxker)
 
 theorem exists_model_of_isFundamentalOver {X : Type} [Group X] [Finite X] {r f q : ℕ}
@@ -72,7 +72,7 @@ theorem exists_model_of_isFundamentalOver {X : Type} [Group X] [Finite X] {r f q
   have hp_eq' : hp = Fact.out := Subsingleton.elim _ _
   subst hp_eq'
   have hψ1 : ∃ x : (CFSG.ClassicalInvolution.Generic.modelUniv t n r f Fact.out).K, ψ x ≠ 1 := by
-    obtain ⟨y, ⟨x, -, rfl⟩, hy⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hKb_ne)
+    obtain ⟨y, ⟨x, -, rfl⟩, hy⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hKb_ne)
     exact ⟨x, fun h => hy (Subgroup.mem_bot.mpr h)⟩
   have hnA1 : ¬ (t = .PSL ∧ n = 2) := by
     rintro ⟨rfl, rfl⟩

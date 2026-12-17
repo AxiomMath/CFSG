@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8Close
 import CFSG.Quasithin.Background.C124Perf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8Rechoice
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueC
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -81,7 +82,7 @@ theorem c8_sect16_of_bar_all (D : Data G) (h1217 : R1217 D) (hSpA : RSp6SmallMod
   have h151 : Hyp151 D V₀ V Y :=
     { hyp125 := hS.setting.hyp151.hyp125
       le := hYM
-      twoResidual_eq := CFSG.Quasithin.C124.twoResidual_eq_self_of_perfect' hperf
+      twoResidual_eq := C126.Nat.twoResidual_eq_of_perfect hperf
       fstar_eq := by
         have := hS.setting.hyp151.fstar_eq
         change Fstar (lBar V₀ V hV Y) = lBar V₀ V hV Y

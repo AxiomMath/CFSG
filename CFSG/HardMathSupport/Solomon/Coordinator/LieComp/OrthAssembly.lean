@@ -18,28 +18,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.Assembly.LowTwoRank
 
-private theorem exists_statedClassicalModel_orth {S : Type} [Group S]
-    (idx : TauCeti.ValidLieTypeIndex)
-    (hor : (∃ r q, idx.1 = .B r q ∧ q.p ≠ 2 ∧ 3 ≤ r) ∨ (∃ r q, idx.1 = .D r q) ∨
-      ∃ r q, idx.1 = .twistedD r q)
-    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
-    ∃ (t : StatedLieTag) (n f : ℕ), (t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) ∧
-      StatedClassicalModel S t n (lieIndexChar idx.1) f := by
-  obtain ⟨d, hv⟩ := idx
-  rcases hor with ⟨r, q, hd, hq2, hr3⟩ | ⟨r, q, hd⟩ | ⟨r, q, hd⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨.POmegaOdd, r, q.exponent, Or.inl rfl,
-      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hq2 hr3 e⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨.POmegaPlus, r, q.exponent, Or.inr (Or.inl rfl),
-      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv e⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨.POmegaMinus, r, q.exponent, Or.inr (Or.inr rfl),
-      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv e⟩
-
 theorem lieCompCase_orthogonal (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConstrainedInner 3)
     (hD4 : D4OuterExport) {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (idx : TauCeti.ValidLieTypeIndex)
@@ -71,7 +49,7 @@ theorem lieCompCase_orthogonal (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConstra
     ·
       right
       have hS : IsChevOfChar 3 S :=
-        ⟨idx, YS08.isChevIndexOfChar_of_lieIndexChar_eq hℓ3, ⟨e⟩⟩
+        ⟨idx, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' hℓ3, ⟨e⟩⟩
       have ha1 : a ≠ 1 := by
         intro h1
         apply hβ1

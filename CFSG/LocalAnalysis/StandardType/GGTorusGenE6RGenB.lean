@@ -10,9 +10,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.ClassicalInvolution.Q3.Q3ExcPinned
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE7TwistMain
@@ -22,7 +19,18 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLAllInvolutions
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -30,13 +38,6 @@ namespace CFSG.StandardType.E6ThreeModel
 
 open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBExc.E6Three
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-private theorem isComponentOf_map_of_injective {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (hf : Function.Injective f) {K L : Subgroup G}
-    (h : IsComponentOf K L) : IsComponentOf (K.map f) (L.map f) := by
-  obtain ⟨hKL, hs, hq⟩ := h
-  exact ⟨Subgroup.map_mono hKL, CFSG.Assembly.IsSubnormal.map f hs,
-    CFSG.Assembly.IsQuasisimple.of_mulEquiv (K.equivMapOfInjective f hf).symm hq⟩
 
 private theorem map_baseChange_eq_derived
     {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -244,7 +245,7 @@ theorem tspec_exists_coroot_in_component
     intro l
     apply Subtype.ext
     rw [hb_apply, hψ_coe, hψ_coe, hdiag']
-    exact (rgrpConjAut_baseChangeGL hn hK σ hσ Fr hFr ⟨a', hxR'⟩ l).symm
+    exact (baseChange_rgrpConjAut hn hK σ hσ Fr hFr ⟨a', hxR'⟩ l).symm
   have hcomp := isComponentOf_map_ggFix_of_central hψ_surj hker hab hJ
   have hcomp' := isComponentOf_map_of_injective (Subgroup.subtype Γ') Subtype.val_injective hcomp
   have h1' : (J.map ψ).map (Subgroup.subtype Γ') = J.map bc := by

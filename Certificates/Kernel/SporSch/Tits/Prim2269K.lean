@@ -150,7 +150,7 @@ theorem segCG_of_segCM {n w kG Lc S TP PP s : Nat} {GS A M RI RU RV : Nat → Na
     segCG n w kG GS Lc S TP PP A RI RU RV s = true := by
   unfold segCM at h
   unfold segCG
-  simp only [strictB_eqM] at h ⊢
+  simp only [CFSG.KS.Raw.strictB_eq] at h ⊢
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   rw [h1, allN_of_forall fun y hy => ?_]

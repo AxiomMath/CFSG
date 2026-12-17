@@ -11,41 +11,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem sec11_exists_normalizing_of_lt [Finite G] {R R' : Subgroup G} (hR' : IsPGroup 2 R')
-    (hle : R ≤ R') (hne : R ≠ R') :
-    ∃ y ∈ R', y ∉ R ∧ y ∈ normalizer (R : Set G) := by
-  let H : Subgroup ↥R' := R.subgroupOf R'
-  have hHlt : H < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    exact hne (le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop))
-  have : Group.IsNilpotent ↥R' := hR'.isNilpotent
-  obtain ⟨y', hy'norm, hy'H⟩ :=
-    _root_.IsConcreteLE.exists_of_lt ((Group.normalizerCondition_of_isNilpotent (G := ↥R')) H hHlt)
-  refine ⟨(y' : G), y'.2, ?_, ?_⟩
-  · intro hyR
-    exact hy'H (by rwa [Subgroup.mem_subgroupOf])
-  · rw [Subgroup.mem_set_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have hx' : (⟨x, hle hx⟩ : ↥R') ∈ H := by
-        rw [Subgroup.mem_subgroupOf]; exact hx
-      have hmem := (Subgroup.mem_normalizer_iff.mp hy'norm (⟨x, hle hx⟩ : ↥R')).mp hx'
-      rw [Subgroup.mem_subgroupOf] at hmem
-      simpa using hmem
-    · intro hx
-      have hxR' : x ∈ R' := by
-        have h1 : (y' : G)⁻¹ * ((y' : G) * x * (y' : G)⁻¹) * (y' : G) ∈ R' :=
-          R'.mul_mem (R'.mul_mem (R'.inv_mem y'.2) (hle hx)) y'.2
-        have heq : (y' : G)⁻¹ * ((y' : G) * x * (y' : G)⁻¹) * (y' : G) = x := by group
-        rwa [heq] at h1
-      have hconj : (y' : ↥R') * (⟨x, hxR'⟩ : ↥R') * (y' : ↥R')⁻¹ ∈ H := by
-        rw [Subgroup.mem_subgroupOf]
-        simpa using hx
-      have hx'H := (Subgroup.mem_normalizer_iff.mp hy'norm (⟨x, hxR'⟩ : ↥R')).mpr hconj
-      rwa [Subgroup.mem_subgroupOf] at hx'H
-
 private lemma map_mem_zpowers_of_eq {z w : G} (e : G ≃* G) (hez : e z = z)
     (hw : w ∈ zpowers z) : e w ∈ zpowers z := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw

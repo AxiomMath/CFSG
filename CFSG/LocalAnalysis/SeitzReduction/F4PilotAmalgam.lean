@@ -203,10 +203,6 @@ theorem map_conj_n1242_map_subtype (H : Subgroup (adjointGroup .F4 K)) :
   rw [Subgroup.map_map, Subgroup.map_map]
   rfl
 
-theorem rootSpan_le_adjointGroup_F4 (S : Set (Fin (Tag.rank .F4) → ℤ)) :
-    rootSpan .F4 K S ≤ adjointGroup .F4 K :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
-
 theorem map_conj_n1242_subgroupOf_rootSpan {S : Set (Fin (Tag.rank .F4) → ℤ)}
     (hS : ∀ γ ∈ S, IsRoot .F4 γ) :
     ((rootSpan .F4 K S).subgroupOf (adjointGroup .F4 K)).map (MulAut.conj (n1242 K)).toMonoidHom =

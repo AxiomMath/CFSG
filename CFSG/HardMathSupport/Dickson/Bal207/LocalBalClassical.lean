@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCore
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Universal.Symplectic
 
 public section
 
@@ -31,7 +33,7 @@ theorem isLocallyBalancedAbs_one_of_inner_outer_good (hp : p.Prime)
     (hout : ∀ x : MulAut K, x ^ p = 1 → x ∉ innerAut K → FieldCoreAt p x ∨ CoreFreeAt p x) :
     IsLocallyBalancedAbs p 1 K := by
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   intro D hD hcard H hH _
   obtain ⟨d, hdD, hd1⟩ := exists_ne_one_of_card_eq_prime hp hcard
   have hdp : d ^ p = 1 := hD.2 d hdD
@@ -104,13 +106,13 @@ theorem isLocallyBalancedAbs_one_psp_three_two {r : ℕ} {K : Type} [Field K]
   have hNN : NoNormalPPrime 3 (Subgroup.centralizer ({proj r K x} :
       Set (StatedProj (StatedSp r K)))) := by
     have blocks := spBlocks_three_two hK hr hx3 hx1
-    rw [blocks.centralizer_eq, W2.noNormalPPrime_map_iff _ hprojinj]
+    rw [blocks.centralizer_eq, AQ2.noNormalPPrime_map_iff _ hprojinj]
     exact W2.noNormalPPrime_three_centralizer_statedSp hK hr hx3 hx1
   have hcore : GLAPPrimeCoreOf 3 (H ⊓ Subgroup.centralizer
       ({d} : Set (MulAut (StatedProj (StatedSp r K))))) = ⊥ := by
     rw [hCH]
-    exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three
-      ((W2.noNormalPPrime_map_iff _ hinj _).2 hNN)
+    exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three
+      ((AQ2.noNormalPPrime_map_iff _ hinj _).2 hNN)
   exact localDeltaIn_eq_bot_of_core_eq_bot hdD hd1 hcore
 
 theorem isLocallyBalancedAbs_three_one_B_two {r : ℕ} {q : TauCeti.PrimePower}
@@ -119,7 +121,7 @@ theorem isLocallyBalancedAbs_three_one_B_two {r : ℕ} {q : TauCeti.PrimePower}
   have hq2 : q.card = 2 := by
     rw [TauCeti.PrimePower.card_def, hq.1, hq.2]
     norm_num
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = 2 := by

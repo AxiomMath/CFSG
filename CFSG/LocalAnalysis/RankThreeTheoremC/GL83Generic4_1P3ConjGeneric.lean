@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCase
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_conj_isGenericPoint (hS : Setting G) (hU0 : FullCoreLocal G) {p :
       set Q : Subgroup G := S ⊓ normalizer (((P : Subgroup G) ⊓ C : Subgroup G) : Set G)
         with hQdef
       have hQ : (P : Subgroup G) ⊓ C < Q :=
-        pGroup_proper_subgroup_lt_internal_normalizer p hprime S _ hSsyl.isPGroup hlt
+        pgroup_normalizer_strict_growth p hprime S _ hSsyl.isPGroup hlt
       obtain ⟨m, hm⟩ := pGroup_conjugate_into_sylow_within_overgroup p hprime P M hPM Q
         hSsyl.isPGroup.to_inf_left (inf_le_right.trans hNM)
       have hxQ : x ∈ Q := hQ.le ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩

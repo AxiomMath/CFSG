@@ -19,30 +19,6 @@ open CFSG Subgroup
     IsPGroup 2 (center Q) → IsCyclic (center Q) → 3 ≤ CFSG.pRank 2 Q → GH74.Gen4 Q →
     Blueprint.Catalog (Q ⧸ center Q) → SylowFourJoined Q
 
-theorem center_isPGroup_two_of_pPrimeCore_eq_bot {Q : Type} [Group Q] [Finite Q]
-    (hO : pPrimeCore 2 Q = ⊥) : IsPGroup 2 (center Q) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card]
-  refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {d} hd hdvd => ?_⟩
-  by_contra hd2
-  have : Fact d.Prime := ⟨hd⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := center Q) d hdvd
-  have hK : zpowers (x : Q) ≤ center Q := by
-    rw [zpowers_le]
-    exact x.2
-  have hKn : (zpowers (x : Q)).Normal := normal_of_le_center hK
-  have hcard : Nat.card (zpowers (x : Q)) = d := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx]
-  have hcop : Nat.Coprime 2 (Nat.card (zpowers (x : Q))) := by
-    rw [hcard]
-    exact (Nat.coprime_primes Nat.prime_two hd).mpr (Ne.symm hd2)
-  have hbot : zpowers (x : Q) = ⊥ := pPrimeCore_eq_bot_iff.mp hO _ hKn hcop
-  have hx1 : (x : Q) = 1 := by
-    rwa [zpowers_eq_bot] at hbot
-  have hx1' : x = 1 := Subtype.ext hx1
-  rw [hx1', orderOf_one] at hx
-  exact hd.one_lt.ne hx
-
 theorem center_isCyclic_of_no_kleinFour {Q : Type} [Group Q] [Finite Q]
     (h2 : IsPGroup 2 (center Q)) (hZ : ∀ Z : Subgroup Q, Z ≤ center Q → ¬ IsKleinFour Z) :
     IsCyclic (center Q) := by
@@ -66,7 +42,7 @@ theorem quasisimpleSylowFourJoinedSCN_of_cases
     (hS : SimpleCase) (hC : CoverCase) : QuasisimpleSylowFourJoinedSCN := by
   intro Q _ _ hQ hO hcat hr hZ S _ hgen E F hE hES hF hFS
   have hgen4 : GH74.Gen4 Q := hgen
-  have h2 : IsPGroup 2 (center Q) := center_isPGroup_two_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 (center Q) := OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   by_cases hz : center Q = ⊥
   · obtain ⟨-, hsimp, hnonab⟩ := hQ
     let e : Q ≃* Q ⧸ center Q :=

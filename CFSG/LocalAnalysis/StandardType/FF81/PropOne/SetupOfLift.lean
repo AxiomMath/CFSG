@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aLiftX
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.LiftData
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.LMonomial
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.BtDichotomy
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 @[expose] public section
 
@@ -69,7 +71,7 @@ private theorem b2_elemAbelian {G : Type} [Group G] [Finite G]
   have hτinv : ∀ y ∈ B₁, τ * y * τ⁻¹ = y⁻¹ := conj_inv_of_closure D.B₁ab (by
     rintro s (rfl | rfl | rfl)
     exacts [M.inv.1, M.inv.2.1, M.inv.2.2])
-  obtain ⟨m, hm, hτ₂p⟩ := exists_odd_pow_two τ'
+  obtain ⟨m, hm, hτ₂p⟩ := exists_odd_pow_isPGroup_two τ'
   set τ₂ := τ' ^ m with hτ₂def
   have hτ₂N : τ₂ ∈ N := pow_mem hτ'N m
   have hτ₂A : ∀ x ∈ A0, τ₂ * x * τ₂⁻¹ ∈ A0 := pow_conj_mem hτ'A m
@@ -129,11 +131,11 @@ private theorem b2_elemAbelian {G : Type} [Group G] [Finite G]
       ∀ x ∈ B₂, g * x * g⁻¹ ∈ B₂ := by
     intro g hg hgA hδ x hx
     have hgA' : ∀ x ∈ A0, g⁻¹ * x * g⁻¹⁻¹ ∈ A0 := by
-      have hgn := CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem hgA
+      have hgn := mem_normalizer_of_forall hgA
       intro y hy
       exact (Subgroup.mem_normalizer_iff.mp (inv_mem hgn) y).mp hy
     have hτ₂A' : ∀ x ∈ A0, τ₂⁻¹ * x * τ₂⁻¹⁻¹ ∈ A0 := by
-      have hgn := CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem hτ₂A
+      have hgn := mem_normalizer_of_forall hτ₂A
       intro y hy
       exact (Subgroup.mem_normalizer_iff.mp (inv_mem hgn) y).mp hy
     refine H.conj_mem (fun y hy => hgA y hy) (fun y hy => D.B₁N g hg y hy) (fun y hy => ?_) hx
@@ -198,7 +200,7 @@ private theorem b2_elemAbelian {G : Type} [Group G] [Finite G]
   have hPp : IsPGroup 3 ↥(A0 ⊔ Subgroup.zpowers c : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' (CFSG.RankThree.PartTwo.Sec21.FF81.Lift.Data0.isPGroup_A0) hcp
       ((Subgroup.zpowers_le).2
-        (CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem hcA))
+        (mem_normalizer_of_forall hcA))
   have hPcard : 3 ^ 8 ≤ Nat.card ↥(A0 ⊔ Subgroup.zpowers c : Subgroup G) := by
     obtain ⟨k, hk⟩ := hPp.exists_card_eq
     have hdvd : 3 ^ 7 ∣ 3 ^ k := by
@@ -283,7 +285,7 @@ private theorem b2_elemAbelian {G : Type} [Group G] [Finite G]
       rw [hi0, pow_zero, orderOf_eq_one_iff] at hi
       exact hi
     have hKn : ∀ g ∈ N, g ∈ Subgroup.normalizer (K : Set G) := fun g hg =>
-      CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem (C.KN g hg)
+      mem_normalizer_of_forall (C.KN g hg)
     have hB₂N : B₂ ≤ N := hB₂A.trans hA0N
     have hBK : ∀ z ∈ BB b b₁ b₂ b₃ ⊔ K, ∃ y ∈ BB b b₁ b₂ b₃, ∃ k ∈ K, y * k = z := by
       intro z hz
@@ -420,7 +422,7 @@ private theorem b2_elemAbelian {G : Type} [Group G] [Finite G]
       exact key
     have hbM : b ∈ M := Subgroup.mem_subgroupOf.mp (hle hmem)
     have hcoe := Subgroup.coe_mul_of_right_le_normalizer_left M₀ NL
-      (fun l hl => CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem
+      (fun l hl => mem_normalizer_of_forall
         (hNM₀ l (C.NLN hl)))
     have hbM' : b ∈ ((M₀ ⊔ NL : Subgroup G) : Set G) := hbM
     rw [hcoe] at hbM'

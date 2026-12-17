@@ -10,7 +10,7 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 open Subgroup CFSG.Fischer Matrix
 
 theorem e₁SU_mem_normalizer_A₁sub : e₁SU ∈ normalizer (A₁sub : Set SU52) :=
-  normalizer_Ssub_le_normalizer_A₁sub (Esub_le_normalizer_Ssub (mem_sup_left (mem_zpowers _)))
+  normalizer_Ssub_le_normalizer_A₁sub (Esub_le_normalizer_Ssub (Subgroup.mem_sup_left (mem_zpowers _)))
 
 theorem mat_e₁SU_diag : mat e₁SU = Matrix.diagonal ![1, F4.ω, F4.ω, F4.ω, 1] := rfl
 
@@ -76,8 +76,8 @@ theorem mem_sup_of_conj_e₂ {a : SU52} (ha : a ∈ A₁sub) (h : e₂SU * a * e
   have ea : a = x₂SU a₂ * x₃SU a₃ * x₄SU 0 b₄ hv' := ext_mat (by
     rw [e, mat_mul, mat_mul, mat_x₂SU, mat_x₃SU, mat_x₄SU])
   rw [ea]
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (x₂SU_mem _)))
-    (mem_sup_left (mem_sup_right (x₃SU_mem _))))
-    (mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, rfl⟩))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (x₂SU_mem _)))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem _))))
+    (Subgroup.mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, rfl⟩))
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

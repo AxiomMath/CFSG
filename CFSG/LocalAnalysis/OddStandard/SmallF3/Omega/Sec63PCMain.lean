@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCSpecG
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTLemma
-public import Certificates.Certificate442264
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1LModel
 public import Certificates.Certificate22242
+import Certificates.Kernel.P1L43.FbarAll
+public import Certificates.Data.Asc82FbarData
 
 public section
 
@@ -24,7 +25,7 @@ theorem asc82FactOm6PA6Bar_of_certs :
   exact fbar_of_facts l43Model l43_groupData rfl (extra := [])
     (fun _ hu => absurd hu List.not_mem_nil) (by simp [l43Runs]) l43_cos
     Certificates.certificate22242.2.1 Certificates.certificate22242.2.2
-    Certificates.certificate442264 α hα
+    CertificateChecks.K442264.fbarCheck_true α hα
 
 theorem asc82Lemma63_of_certs
     (h33 : Asc82Lemma33) (h35 : Asc82Lemma35)

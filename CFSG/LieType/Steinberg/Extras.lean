@@ -43,3 +43,50 @@ structure SteinbergExtras (D : UniversalRootDatum K) (n : Fin D.rank → K)
   torus_inf_posPart : (⨆ i, H i) ⊓ (⨆ γ ∈ {γ | γ ∈ D.roots ∧ 0 < ht γ}, D.rootGroup γ) = ⊥
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.AGLEmbedding.ToralCensus
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable {K : Type*} [Group K] {D : UniversalRootDatum K}
+
+public theorem linIndepPair_neg_snd {γ δ : Fin D.rank → ℤ} (h : LinIndepPair γ δ) :
+    LinIndepPair γ (-δ) := fun a b hab => by
+  have := h a (-b) (by simpa [neg_smul, smul_neg] using hab)
+  exact ⟨this.1, neg_eq_zero.1 this.2⟩
+
+end CFSG.AGLEmbedding.ToralCensus
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable {K : Type} [Group K] {D : UniversalRootDatum K} {i : Fin D.rank} {j : Fin D.rank}
+
+public theorem hmbSP_linIndepPair_single {i j : Fin D.rank} (hij : i ≠ j) {σ τ : ℤ}
+    (hσ : σ = 1 ∨ σ = -1) (hτ : τ = 1 ∨ τ = -1) :
+    LinIndepPair (σ • (Pi.single i 1 : Fin D.rank → ℤ))
+      (τ • (Pi.single j 1 : Fin D.rank → ℤ)) := by
+  intro a b h
+  have h1 := congrFun h i
+  have h2 := congrFun h j
+  simp [hij, hij.symm] at h1 h2
+  rcases hσ with rfl | rfl <;> rcases hτ with rfl | rfl <;> simp_all
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res
+
+namespace CFSG.LieType.TitsSimplicity
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
+
+public theorem iSup_le_centralizer_iSup (hext : SteinbergExtras D n H) :
+    ⨆ i, H i ≤ Subgroup.centralizer ((⨆ i, H i : Subgroup K) : Set K) := by
+  refine iSup_le fun i => ?_
+  rw [Subgroup.le_centralizer_iff]
+  exact iSup_le fun j h' hh' h hh => (hext.torus_commute i j h hh h' hh').eq
+
+end CFSG.LieType.TitsSimplicity

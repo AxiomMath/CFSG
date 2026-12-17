@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongThreeSylow
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -8,33 +10,8 @@ namespace CFSG.Sporadic.Recognition.JankoWong
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74 CFSG.GH74.GLS
 
-theorem exists_fixed_of_sq_eq_one_odd {α : Type*} [Finite α] {f : α → α}
-    (hf : ∀ x, f (f x) = x) (hodd : Odd (Nat.card α)) : ∃ x, f x = x := by
-  classical
-  by_contra hno
-  push Not at hno
-  have : Fintype α := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let g : Function.End α := f
-  have hg2 : g ^ 2 ^ 1 = 1 := by
-    funext x
-    simp only [pow_one, pow_two]
-    exact hf x
-  have hfix : Function.fixedPoints g = ∅ := by
-    ext x
-    simp only [Set.mem_empty_iff_false, iff_false]
-    exact hno x
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := g) (p := 2) (n := 1) hg2
-  have : IsEmpty ↑(Function.fixedPoints g) := Set.isEmpty_coe_sort.mpr hfix
-  have hz0 : Fintype.card ↑(Function.fixedPoints g) = 0 := Fintype.card_eq_zero
-  rw [hz0] at hmod
-  have h0 : Fintype.card α % 2 = 0 := hmod
-  rw [← Nat.card_eq_fintype_card] at h0
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
 theorem odd_card_support_of_orderOf {c : Perm (Fin 8)} {p : ℕ} (hp : p = 5 ∨ p = 7)
-    (hc : orderOf c = p) : Odd c.support.card := by
+    (hc : orderOf c = p) : Odd c.supportFinset.card := by
   have hprime : p.Prime := by rcases hp with rfl | rfl <;> norm_num
   have hall : ∀ n ∈ c.cycleType, n = p := by
     intro n hn
@@ -45,12 +22,12 @@ theorem odd_card_support_of_orderOf {c : Perm (Fin 8)} {p : ℕ} (hp : p = 5 ∨
     · exact h
   have hrep : c.cycleType = Multiset.replicate (Multiset.card c.cycleType) p :=
     Multiset.eq_replicate.mpr ⟨rfl, hall⟩
-  have hsum : c.support.card = p * Multiset.card c.cycleType := by
+  have hsum : c.supportFinset.card = p * Multiset.card c.cycleType := by
     rw [← sum_cycleType]
     conv_lhs => rw [hrep]
     rw [Multiset.sum_replicate]; simp [mul_comm]
-  have hle : c.support.card ≤ 8 := by
-    have := Finset.card_le_univ c.support
+  have hle : c.supportFinset.card ≤ 8 := by
+    have := Finset.card_le_univ c.supportFinset
     simpa using this
   have hne : Multiset.card c.cycleType ≠ 0 := by
     intro h0
@@ -72,9 +49,9 @@ theorem exists_fixed_of_inverts {σ c : Perm (Fin 8)} (hσ : σ ^ 2 = 1) {p : �
   have h1 : σ * c = c⁻¹ * σ := by
     calc σ * c = (σ * c * σ⁻¹) * σ := by group
       _ = c⁻¹ * σ := by rw [hinv]
-  have hmem : ∀ x, x ∈ c.support → σ x ∈ c.support := by
+  have hmem : ∀ x, x ∈ c.supportFinset → σ x ∈ c.supportFinset := by
     intro x hx
-    rw [mem_support] at hx ⊢
+    rw [mem_supportFinset_iff] at hx ⊢
     intro hcx
     apply hx
     have h2 : σ (c x) = c⁻¹ (σ x) := by
@@ -83,9 +60,9 @@ theorem exists_fixed_of_inverts {σ c : Perm (Fin 8)} (hσ : σ ^ 2 = 1) {p : �
     have h3 : c⁻¹ (σ x) = σ x := (Equiv.Perm.inv_eq_iff_eq).mpr hcx.symm
     rw [h3] at h2
     exact σ.injective h2
-  let f : c.support → c.support := fun x => ⟨σ x, hmem x x.2⟩
+  let f : c.supportFinset → c.supportFinset := fun x => ⟨σ x, hmem x x.2⟩
   have hf : ∀ x, f (f x) = x := fun x => Subtype.ext (hσσ x)
-  have hcard : Odd (Nat.card c.support) := by
+  have hcard : Odd (Nat.card c.supportFinset) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     exact hodd
   obtain ⟨x, hx⟩ := exists_fixed_of_sq_eq_one_odd hf hcard
@@ -109,7 +86,7 @@ theorem false_of_involution_inverts (h : IsCover8 ρ z) {e r : E} (he : e ^ 2 = 
     calc r = r * z * z⁻¹ := by group
       _ = z * r * z⁻¹ := by rw [h.mul_z_comm r])
   have hty := h.type2222_of_involution he he1 hez
-  have hfpf := fpf_of_type2222 hty
+  have hfpf := ne_self_of_cycleType_two_four hty
   have hσ : ρ e ^ 2 = 1 := by rw [← map_pow, he, map_one]
   have hc1 : ρ r ≠ 1 := fun e1 => by
     rcases h.mem_ker_iff.mp e1 with e2 | e2

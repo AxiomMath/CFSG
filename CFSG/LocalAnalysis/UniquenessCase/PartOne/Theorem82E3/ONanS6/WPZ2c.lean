@@ -61,7 +61,7 @@ theorem exists_commutator_not_mem_theta {J : Subgroup G} {z : G}
     rw [hsub, map_mul, hc1, one_mul]
   rw [QuotientGroup.mk'_apply, hτ, CFSG.RankThree.PartTwo.Sec4.thetaQuotMulAut_mk,
     show J.normalizerMonoidHom ⟨z, hzN⟩ x = (⟨z * (x : G) * z⁻¹, hzxmem⟩ : ↥J) from
-      Subtype.ext (CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe hzN x)]
+      Subtype.ext (StandardType.GGRootNorm.coe_normalizerMonoidHom hzN x)]
   exact hmk
 
 theorem thetaQuotMulAut_eq_one_of_conj_mem_theta {J : Subgroup G} {n : G}
@@ -74,7 +74,7 @@ theorem thetaQuotMulAut_eq_one_of_conj_mem_theta {J : Subgroup G} {n : G}
     rw [CFSG.RankThree.PartTwo.Sec4.thetaQuotMulAut_mk, MulAut.one_apply]
     have hσ : J.normalizerMonoidHom ⟨n, hnN⟩ x =
         (⟨n * (x : G) * n⁻¹, (Subgroup.mem_normalizer_iff.mp hnN x).mp x.2⟩ : ↥J) :=
-      Subtype.ext (CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe hnN x)
+      Subtype.ext (StandardType.GGRootNorm.coe_normalizerMonoidHom hnN x)
     rw [hσ, QuotientGroup.eq]
     obtain ⟨y, hy, hyval⟩ := hn x x.2
     rw [show ((⟨n * (x : G) * n⁻¹,
@@ -297,7 +297,7 @@ theorem j0_iso_and_inner_aux {J : Subgroup G} (hJ : J ∈ thetaComponentsAt 3 a)
           J.normalizerMonoidHom ⟨((j0⁻¹ * ⟨z, hzG0⟩ : ↥(G0 c P J)) : G), hnN⟩ := by
       rw [hz_eq, map_mul]
     rw [hz_decomp, map_mul, hn_triv, mul_one,
-      CFSG.RankThree.PartTwo.Sec15.Proof156.thetaQuotMulAut_eq_conj (L := J) (y := (j0 : G)) hj0J]
+      PartTwo.Sec14.Proof142Res.thetaQuotMulAut_of_mem (L := J) (l := (j0 : G)) hj0J]
   exact ⟨_, hinner.symm⟩
 
 theorem j0_iso_and_inner'

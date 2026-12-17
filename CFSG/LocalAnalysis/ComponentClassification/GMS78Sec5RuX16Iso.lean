@@ -237,7 +237,7 @@ theorem commute_of_isolated_of_isPGroup {z : Γ} (hO : CFSG.oddCore Γ = ⊥)
       have : (⟨x, hx⟩ : P) ∈ H := by rw [htop]; exact mem_top _
       exact this
     obtain ⟨h, hhN, hhH⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hlt)
     have hzH : (⟨z, hCP hzC⟩ : P) ∈ H := hzC
     have h1 : h * ⟨z, hCP hzC⟩ * h⁻¹ ∈ H := (mem_normalizer_iff.mp hhN _).mp hzH
     have h2 : (h : Γ) * z * (h : Γ)⁻¹ = z := hiso h h1

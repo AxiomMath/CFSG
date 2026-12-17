@@ -106,3 +106,20 @@ structure StepHyp (T T₁ : Subgroup G) : Prop where
       ∃ g ∈ Subgroup.normalizer (T : Set K), g * x * g⁻¹ = y
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.CGT.A8S.N0
+open CFSG.CGT.Timmesfeld75
+variable {G : Type} [Group G] {T : Subgroup G}
+
+public theorem _root_.CFSG.CGT.A8S.card_T_of_naturalSL3 {H : Subgroup G} (hN : NaturalSL T H 3 1) : Nat.card T = 8 := by
+  obtain ⟨-, -, φ, -⟩ := hN
+  have hF : Nat.card (GaloisField 2 1) = 2 := by
+    have := GaloisField.card 2 1 one_ne_zero
+    simpa using this
+  rw [Nat.card_congr φ.toEquiv,
+    Nat.card_congr (Multiplicative.ofAdd (α := Fin 3 → GaloisField 2 1)).symm, Nat.card_pi]
+  simp [hF]
+
+end CFSG.CGT.A8S.N0

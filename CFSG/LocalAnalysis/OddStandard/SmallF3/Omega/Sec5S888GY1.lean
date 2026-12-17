@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,14 +69,14 @@ private theorem gy_construction_aux {Y : Type} [Group Y] [Finite Y] {P : Sylow 2
     exact V0.one_mem
   have hV'N1 : V' ≤ Subgroup.normalizer (V1 : Set Y) := by
     intro x hx
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     rw [hV'comm hx (hV1V' hy), mul_inv_cancel_right]
     exact hy
   have hV2N1 : V2 ≤ Subgroup.normalizer (V1 : Set Y) := by
     intro e he
     have heV := hV2V he
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : V1 ≤ V1.comap (MulAut.conj e).toMonoidHom := by
       refine sup_le ?_ ?_
       · intro z hz
@@ -97,7 +98,7 @@ private theorem gy_construction_aux {Y : Type} [Group Y] [Finite Y] {P : Sylow 2
   have hRN : R ≤ Subgroup.normalizer (V' : Set Y) := hV.le_normalizer_of_isPGroup hRp hV'R
   have hstep : rightConjugate (rightConjugate V2 a) k⁻¹ ≤ Subgroup.normalizer (V : Set Y) := by
     have h := rightConjugate_le_normalizer (hV2R.trans hRN) k⁻¹
-    rwa [hV'def, rightConjugate_rightConjugate_inv] at h
+    rwa [hV'def, AschbacherTightEmbedding.rightConjugate_inv_cancel] at h
   obtain ⟨n, hnN, R', hR'p, hPR', hnR'⟩ := exists_conj_le_of_isPGroup
     (isPGroup_rightConjugate (isPGroup_rightConjugate hV2p a) k⁻¹) P.isPGroup hstep
     hV.le_normalizer
@@ -113,7 +114,7 @@ private theorem gy_construction_aux {Y : Type} [Group Y] [Finite Y] {P : Sylow 2
         ≤ rightConjugate (rightConjugate V' k⁻¹) n :=
           rightConjugate_mono (rightConjugate_mono hV1V' _) _
       _ = V := by
-          rw [hV'def, rightConjugate_rightConjugate_inv, rightConjugate_of_mem_normalizer hnN]
+          rw [hV'def, AschbacherTightEmbedding.rightConjugate_inv_cancel, rightConjugate_of_mem_normalizer hnN]
   have huh : u ∈ rightConjugate V h⁻¹ := by
     rw [mem_rightConjugate_iff, inv_inv]
     exact hV1h (conj_mem_rightConjugate (Subgroup.mem_sup_right (Subgroup.mem_zpowers u)) h)

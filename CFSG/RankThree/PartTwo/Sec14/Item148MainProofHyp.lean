@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Transfer
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.CGT.Timmesfeld75.CentralQuotient
+import CFSG.Quasithin.Background.F7Basic
 
 public section
 
@@ -24,14 +26,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 namespace Main148
-
-theorem isElemAbelian_map148 {Γ Γ' : Type*} [Group Γ] [Group Γ'] {p : ℕ} {E : Subgroup Γ}
-    (hE : CFSG.Assembly.IsElemAbelian p E) (f : Γ →* Γ') :
-    CFSG.Assembly.IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
-theorem isElemAbelian_of_le148 {Γ : Type*} [Group Γ] {p : ℕ} {E F : Subgroup Γ}
-    (hF : CFSG.Assembly.IsElemAbelian p F) (hEF : E ≤ F) : CFSG.Assembly.IsElemAbelian p E :=
-  CFSG.Open.IsElemAbelian.mono hF hEF
 
 theorem mem_of_coprime_three_of_mem_sup {Γ : Type*} [Group Γ] [Finite Γ] {L Â : Subgroup Γ}
     (hÂL : Â ≤ Subgroup.normalizer (L : Set Γ)) (hÂ3 : ∀ a ∈ Â, a ^ 3 = 1) {g : Γ}
@@ -150,7 +144,7 @@ theorem eq_of_mem_partTwoE_of_le (hEF : partTwoF G = partTwoE G)
   obtain ⟨hEab, hE27, U, hU0, hU2, hEU⟩ := hE
   set Bh := B.map C.subtype with hBh
   set Eh := E.map C.subtype with hEh
-  have hBhab : CFSG.Assembly.IsElemAbelian 3 Bh := isElemAbelian_map148 hB C.subtype
+  have hBhab : CFSG.Assembly.IsElemAbelian 3 Bh := CGT.Timmesfeld75.isElemAbelian_map_of_hom hB C.subtype
   obtain ⟨S, hSB, hS, hScard⟩ := CFSG.RankThree.Classical2.exists_elemAbelian_lift N hN3 hBhab
   have hScardB : Nat.card S = Nat.card B := by
     rw [hScard, hBh, Subgroup.card_map_of_injective C.subtype_injective]
@@ -191,7 +185,7 @@ theorem eq_of_mem_partTwoE_of_le (hEF : partTwoF G = partTwoE G)
       rintro ⟨_, s, hs, rfl⟩
       exact ⟨⟨s, hs⟩, rfl⟩
     rw [← hcard, hSEmap, hEh, Subgroup.card_map_of_injective C.subtype_injective, hE27]
-  have hSEab : CFSG.Assembly.IsElemAbelian 3 SE := isElemAbelian_of_le148 hS inf_le_left
+  have hSEab : CFSG.Assembly.IsElemAbelian 3 SE := Sec5.isElemAbelian_of_le hS inf_le_left
   have hSE3 : IsPGroup 3 SE := fun x => ⟨1, Subtype.ext (by simpa using hSEab.2 x x.2)⟩
   set Uh := U.map C.subtype with hUh
   set D := Uh.comap π with hD
@@ -229,12 +223,12 @@ theorem eq_of_mem_partTwoE_of_le (hEF : partTwoF G = partTwoE G)
   set T' := (T : Subgroup D).map D.subtype with hT'
   have hT'2 : IsPGroup 2 T' := T.isPGroup.map D.subtype
   have hSG : SE.map f ∈ partTwoE G := by
-    refine ⟨isElemAbelian_map148 hSEab f, ?_, T'.map f, ?_, hT'2.map f, ?_⟩
+    refine ⟨CGT.Timmesfeld75.isElemAbelian_map_of_hom hSEab f, ?_, T'.map f, ?_, hT'2.map f, ?_⟩
     · rw [Subgroup.card_map_of_injective (Y ⊔ A).subtype_injective, hSEcard]
     · exact fun h => hT0 ((Subgroup.map_eq_bot_iff_of_injective _ (Y ⊔ A).subtype_injective).mp h)
     · exact (Subgroup.map_mono hSET).trans (Subgroup.le_normalizer_map f)
   rw [← hEF] at hSG
-  have hmax := hSG.2.1 (S.map f) (isElemAbelian_map148 hS f) (Subgroup.map_mono inf_le_left)
+  have hmax := hSG.2.1 (S.map f) (CGT.Timmesfeld75.isElemAbelian_map_of_hom hS f) (Subgroup.map_mono inf_le_left)
   have hcardS : Nat.card S = Nat.card SE := by
     have h1 : Nat.card (S.map f) = Nat.card S :=
       Subgroup.card_map_of_injective (Y ⊔ A).subtype_injective

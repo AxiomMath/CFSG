@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Cfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +35,7 @@ include h
 
 theorem lemma5 [Finite G] (hc : ∀ a ∈ t.A, ∀ b ∈ s.A, a * b = b * a) : False := by
   have hRmem : ∀ {x : G}, x ∈ t.A ⊔ s.A ↔ ∃ a ∈ t.A, ∃ b ∈ s.A, x = a * b :=
-    fun {x} => mem_sup_of_commute hc
+    fun {x} => mem_sup_iff_mul_of_commute hc
   have hAR : t.A ≤ t.A ⊔ s.A := le_sup_left
   have hBR : s.A ≤ t.A ⊔ s.A := le_sup_right
   have hAM : t.A ≤ t.M := h.cM.A_le_M

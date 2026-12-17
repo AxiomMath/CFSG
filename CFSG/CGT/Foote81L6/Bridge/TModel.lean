@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.Bridge.Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -46,22 +47,6 @@ theorem qr_ne_hf {n : ℕ} (hn : 2 ≤ n) : qr n ≠ hf n := by
   have h2 : 2 ^ (n - 1) < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) (by omega)
   rw [Nat.mod_eq_of_lt (h1.trans h2), Nat.mod_eq_of_lt h2]
   omega
-
-theorem mem_zpowers_of_mul_self_eq_one {G : Type*} [Group G] {g x : G} (hg : g * g = 1) :
-    x ∈ Subgroup.zpowers g ↔ x = 1 ∨ x = g := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have h2 : g ^ 2 = 1 := by rw [pow_two, hg]
-    rw [zpow_eq_zpow_emod' k h2]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-    · right
-      rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 namespace SD
 
@@ -245,7 +230,7 @@ theorem center_SModel {n : ℕ} (hn : 3 ≤ n) :
           exact SD.z_ne_one (n := n) (by omega) h2
     have hy₂ := SD.eq_one_or_eq_z_of_comm hn (hc1 _ (Or.inl rfl)) (hc1 _ (Or.inr rfl))
     have hy₃ := SD.eq_one_or_eq_z_of_comm hn (hc3 _ (Or.inl rfl)) (hc3 _ (Or.inr rfl))
-    rw [mem_zpowers_of_mul_self_eq_one (zS_mul_zS n)]
+    rw [mem_zpowers_iff_of_mul_self (zS_mul_zS n)]
     rcases hy₂ with rfl | rfl <;> rcases hy₃ with rfl | rfl
     · left
       exact (congrArg QuotientGroup.mk (Subtype.ext rfl : (⟨⟨1, 1, 1, 0⟩, hy⟩ : P n) = 1)).trans
@@ -277,7 +262,7 @@ theorem πT_eq_one_iff {n : ℕ} (y : P n) :
   have hcc := cP_mul_cP n
   have hcz : cP n * zP n = zP n * cP n :=
     (Subgroup.mem_center_iff.1 (cP_mem_center n) (zP n)).symm
-  rw [πT_apply, QuotientGroup.eq_one_iff, mem_zpowers_of_mul_self_eq_one (zS_mul_zS n),
+  rw [πT_apply, QuotientGroup.eq_one_iff, mem_zpowers_iff_of_mul_self (zS_mul_zS n),
     ← QuotientGroup.mk_one, zS, SModel.mk_eq_mk_iff, SModel.mk_eq_mk_iff]
   constructor
   · rintro ((h | h) | (h | h))

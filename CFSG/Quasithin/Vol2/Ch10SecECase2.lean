@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecECase1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -83,21 +86,10 @@ theorem mk_mem_commV_of_mem_commutator {V : Subgroup G} (hV : IsElemAbelian 2 V)
     convert this using 1
     exact IntMod.val_injective (by rw [IntMod.val_inv]; rfl)
 
-theorem eq_one_or_eq_of_mem_zpowers {X : Type*} [Group X] {a x : X} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  have e : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [e, h, zpow_zero]
-  · right; rw [e, h, zpow_one]
-
 theorem altDn_five_ker : ∀ x ∈ (FFModel.altDn 5).ker, x = 1 := by
   rintro x ⟨hx1, hx2⟩
   have ha : G6.allOnes 5 * G6.allOnes 5 = 1 := by decide +kernel
-  rcases eq_one_or_eq_of_mem_zpowers ha hx1 with h | h
+  rcases mem_zpowers_involution ha hx1 with h | h
   · exact h
   · exfalso
     rw [h] at hx2
@@ -146,7 +138,7 @@ theorem false_of_isL2Natural_case2 (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1Tw
     have h3 := hβinj _ w (Subtype.ext (h1.trans (congrArg Subtype.val hw).symm))
     have h4 := congrArg (fun u : ↥(⊤ : Subgroup ↥(fsuUL T L I)) => ((u : ↥(fsuUL T L I)) : G)) h3
     simp only at h4
-    rw [← hx, SecA.coe_conjAct_apply'] at h4
+    rw [← hx, Ch4.G2Ru.conjAct_apply_coe] at h4
     exact h4
   have hyw : (y : G) * ((w : ↥(fsuUL T L I)) : G) * (y : G)⁻¹ ≠ ((w : ↥(fsuUL T L I)) : G) := by
     intro h5
@@ -156,7 +148,7 @@ theorem false_of_isL2Natural_case2 (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1Tw
         (w : ↥(fsuUL T L I)), Subgroup.mem_top _⟩ : ↥(⊤ : Subgroup ↥(fsuUL T L I))) = w := by
       apply Subtype.ext
       apply Subtype.ext
-      rw [← hy, SecA.coe_conjAct_apply']
+      rw [← hy, Ch4.G2Ru.conjAct_apply_coe]
       exact h5
     rw [e, hw] at h1
     exact (Multiplicative.ofAdd.injective h1).symm
@@ -181,7 +173,7 @@ theorem false_of_isL2Natural_case2 (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1Tw
     intro v
     rw [← hx]
     apply Subtype.ext
-    rw [SecA.coe_conjAct_apply', SecA.coe_conjAct_apply']
+    rw [Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe]
     have h1 := Subgroup.mem_centralizer_iff.mp hxx (v : G) (hle v.2)
     simp only [Subgroup.coe_mul] at h1
     calc (x : G) * ((x : G) * (v : G) * (x : G)⁻¹) * (x : G)⁻¹ =
@@ -237,7 +229,7 @@ theorem ident_case2
         obtain ⟨m, hm⟩ := (htype K₀ hK₀).resolve_right hn
         obtain ⟨s, -, hs⟩ := htrans K₀ hK₀ K hK
         have hc := SecA.card_of_isL2Natural hm
-        rw [← SecA.card_conjAut s K₀, hs, SecA.card_of_isA5Module h5] at hc
+        rw [← B1.card_conjAut s K₀, hs, GE23.card_isA5Module h5] at hc
         exact two_pow_mul_ne_120 m hc.symm
     rcases hid with ⟨K, hK, -, -, hO⟩ | ⟨K₁, hK₁, -, -, -, -, -, hO₁, -, -, -⟩
     · obtain ⟨m, hm⟩ := hall K hK

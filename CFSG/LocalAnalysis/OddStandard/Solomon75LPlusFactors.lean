@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusQ
 public import Mathlib.GroupTheory.NoncommCoprod
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -86,64 +89,24 @@ section Commuting
 
 variable {F N : Subgroup G}
 
-theorem commute_of_commutator_eq_bot (h : ⁅F, N⁆ = ⊥) {a b : G} (ha : a ∈ F) (hb : b ∈ N) :
-    Commute a b :=
-  (mem_centralizer_iff.mp ((commutator_eq_bot_iff_le_centralizer.mp h) ha) b hb).symm
-
 theorem commutator_comm_eq_bot (h : ⁅F, N⁆ = ⊥) : ⁅N, F⁆ = ⊥ := by
   rw [Subgroup.commutator_comm]
   exact h
 
 noncomputable def prodHom (h : ⁅F, N⁆ = ⊥) : ↥F × ↥N →* G :=
-  F.subtype.noncommCoprod N.subtype fun a b => commute_of_commutator_eq_bot h a.2 b.2
+  F.subtype.noncommCoprod N.subtype fun a b => ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot h a.2 b.2
 
 theorem prodHom_apply (h : ⁅F, N⁆ = ⊥) (p : ↥F × ↥N) : prodHom h p = (p.1 : G) * (p.2 : G) :=
   MonoidHom.noncommCoprod_apply _ _ _ p
-
-theorem mem_sup_of_commutator_eq_bot (h : ⁅F, N⁆ = ⊥) {z : G} :
-    z ∈ F ⊔ N ↔ ∃ f ∈ F, ∃ n ∈ N, f * n = z := by
-  constructor
-  · intro hz
-    let P : Subgroup G :=
-      { carrier := {x | ∃ f ∈ F, ∃ n ∈ N, f * n = x}
-        mul_mem' := by
-          rintro _ _ ⟨f, hf, n, hn, rfl⟩ ⟨f', hf', n', hn', rfl⟩
-          refine ⟨f * f', F.mul_mem hf hf', n * n', N.mul_mem hn hn', ?_⟩
-          have := (commute_of_commutator_eq_bot h hf' hn).symm.eq
-          calc f * f' * (n * n') = f * (f' * n) * n' := by group
-            _ = f * (n * f') * n' := by rw [this.symm]
-            _ = f * n * (f' * n') := by group
-        one_mem' := ⟨1, F.one_mem, 1, N.one_mem, one_mul 1⟩
-        inv_mem' := by
-          rintro _ ⟨f, hf, n, hn, rfl⟩
-          refine ⟨f⁻¹, F.inv_mem hf, n⁻¹, N.inv_mem hn, ?_⟩
-          have := (commute_of_commutator_eq_bot h hf hn).inv_inv.eq
-          rw [mul_inv_rev]
-          exact this }
-    have hle : F ⊔ N ≤ P := sup_le (fun f hf => ⟨f, hf, 1, N.one_mem, mul_one f⟩)
-      (fun n hn => ⟨1, F.one_mem, n, hn, one_mul n⟩)
-    exact hle hz
-  · rintro ⟨f, hf, n, hn, rfl⟩
-    exact (F ⊔ N).mul_mem (mem_sup_left hf) (mem_sup_right hn)
 
 theorem commutator_mul_mul (h : ⁅F, N⁆ = ⊥) {f f' n n' : G} (hf : f ∈ F) (hf' : f' ∈ F)
     (hn : n ∈ N) (hn' : n' ∈ N) : ⁅f * n, f' * n'⁆ = ⁅f, f'⁆ * ⁅n, n'⁆ := by
   have := map_commutatorElement (prodHom h) (⟨f, hf⟩, ⟨n, hn⟩) (⟨f', hf'⟩, ⟨n', hn'⟩)
   simpa [prodHom_apply, commutatorElement_def] using this.symm
 
-theorem commutator_mem_of_normalizes {A B : Subgroup G} (hA : B ≤ normalizer (A : Set G))
-    {a b : G} (ha : a ∈ A) (hb : b ∈ B) : ⁅a, b⁆ ∈ A := by
-  have h1 : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-  rw [h1]
-  exact A.mul_mem ha ((mem_normalizer_iff.mp (hA hb) a⁻¹).mp (A.inv_mem ha))
-
 end Commuting
 
 section Family
-
-theorem commutator_mem_self {H : Subgroup G} {x y : G} (hx : x ∈ H) (hy : y ∈ H) : ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
 @[expose] def PComm (S : Finset (Subgroup G)) : Prop :=
   (S : Set (Subgroup G)).Pairwise fun A B => ⁅A, B⁆ = ⊥
@@ -189,12 +152,12 @@ theorem center_sq_of_commProd (hQ : ∀ A ∈ S, QFacts A) (hc : PComm S) :
   · intro F N hF _ hFN ihN z hz hzc
     obtain ⟨f, hf, n, hn, rfl⟩ := (mem_sup_of_commutator_eq_bot hFN).mp hz
     have hfn : ∀ a ∈ F, ∀ b ∈ N, Commute a b := fun a ha b hb =>
-      commute_of_commutator_eq_bot hFN ha hb
+      ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN ha hb
     have hf_c : ∀ g ∈ F, g * f = f * g := by
       intro g hg
       have : g * f * n = f * g * n := by
         calc g * f * n = g * (f * n) := by rw [mul_assoc]
-          _ = f * n * g := hzc g (mem_sup_left hg)
+          _ = f * n * g := hzc g (Subgroup.mem_sup_left hg)
           _ = f * (n * g) := by rw [mul_assoc]
           _ = f * (g * n) := by rw [(hfn g hg n hn).eq]
           _ = f * g * n := by rw [mul_assoc]
@@ -205,7 +168,7 @@ theorem center_sq_of_commProd (hQ : ∀ A ∈ S, QFacts A) (hc : PComm S) :
         calc f * (m * n) = (f * m) * n := by rw [mul_assoc]
           _ = (m * f) * n := by rw [(hfn f hf m hm).eq]
           _ = m * (f * n) := by rw [mul_assoc]
-          _ = f * n * m := hzc m (mem_sup_right hm)
+          _ = f * n * m := hzc m (Subgroup.mem_sup_right hm)
           _ = f * (n * m) := by rw [mul_assoc]
       exact mul_left_cancel this
     have h1 := hF.center_sq f hf hf_c
@@ -229,7 +192,7 @@ theorem comm_two_of_commProd (hQ : ∀ A ∈ S, QFacts A) (hc : PComm S) :
     obtain ⟨f', hf', n', hn', rfl⟩ := (mem_sup_of_commutator_eq_bot hFN).mp hy
     rw [commutator_mul_mul hFN hf hf' hn hn']
     have hcm : Commute ⁅f, f'⁆ ⁅n, n'⁆ :=
-      commute_of_commutator_eq_bot hFN (commutator_mem_self hf hf') (commutator_mem_self hn hn')
+      ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN (comm_mem_T hf hf') (comm_mem_T hn hn')
     rw [hcm.mul_pow, hF.comm_two f hf f' hf', ihN n hn n' hn', one_mul]
 
 variable {H : Subgroup G}
@@ -245,14 +208,14 @@ theorem two_mem_of_commProd (hQ : ∀ A ∈ S, QFacts A) (hc : PComm S)
     exact H.one_mem
   · intro F N hF hRF hFN ihN x hx hx4
     obtain ⟨f, hf, n, hn, rfl⟩ := (mem_sup_of_commutator_eq_bot hFN).mp hx
-    have hcm : Commute f n := commute_of_commutator_eq_bot hFN hf hn
+    have hcm : Commute f n := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN hf hn
     rw [hcm.mul_pow] at hx4
     have hfN : f ^ 4 ∈ N := by
       have : f ^ 4 = (n ^ 4)⁻¹ := eq_inv_of_mul_eq_one_left hx4
       rw [this]
       exact N.inv_mem (N.pow_mem hn 4)
     have hcen : ∀ g ∈ F, g * f ^ 4 = f ^ 4 * g := fun g hg =>
-      (commute_of_commutator_eq_bot hFN hg hfN).eq
+      (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN hg hfN).eq
     have hsq := hF.center_sq (f ^ 4) (F.pow_mem hf 4) hcen
     have hf8 : f ^ 8 = 1 := by
       calc f ^ 8 = f ^ 4 * f ^ 4 := by rw [← pow_add]
@@ -271,11 +234,11 @@ theorem le_of_three_of_commProd (hQ : ∀ A ∈ S, QFacts A) (hc : PComm S)
     · intro _
       simp
     · intro F N hF _ hFN ihN hall
-      refine sup_le ?_ (ihN fun x hx hx3 => hall x (mem_sup_right hx) hx3)
+      refine sup_le ?_ (ihN fun x hx hx3 => hall x (Subgroup.mem_sup_right hx) hx3)
       intro f hf
       obtain ⟨x, hx, y, hy, z, hz, hx3, hy3, hz3, rfl⟩ := hF.gen3 f hf
-      exact H.mul_mem (H.mul_mem (hall x (mem_sup_left hx) hx3) (hall y (mem_sup_left hy) hy3))
-        (hall z (mem_sup_left hz) hz3)
+      exact H.mul_mem (H.mul_mem (hall x (Subgroup.mem_sup_left hx) hx3) (hall y (Subgroup.mem_sup_left hy) hy3))
+        (hall z (Subgroup.mem_sup_left hz) hz3)
   exact key S hQ hc hH
 
 end Family
@@ -367,8 +330,8 @@ theorem mem_of_normal_isomorphic [Finite G] {Q : Type} [Group Q] (hQ : GoodQ Q)
       intro q hq
       obtain ⟨a, ha, b, hb, hqab⟩ := (hQF F hF).normal_dich d hd.1 ⟨g, hg, hne⟩ q hq.1 hq.2
       rw [hqab]
-      exact T.mul_mem (commutator_mem_of_normalizes (hFT F hF) hd.2 ha)
-        (commutator_mem_of_normalizes (hFT F hF) hd.2 hb)
+      exact T.mul_mem (comm_mem_of_normal (hFT F hF) hd.2 ha)
+        (comm_mem_of_normal (hFT F hF) hd.2 hb)
   have hex : ∃ F ∈ S, twoSet F ⊆ T := by
     by_contra hne
     push Not at hne
@@ -400,7 +363,7 @@ theorem mem_of_normal_isomorphic [Finite G] {Q : Type} [Group Q] (hQ : GoodQ Q)
       have := (hQF F₁ h₁).comm_two t⁻¹ (F₁.inv_mem ht) k⁻¹ (F₁.inv_mem hk)
       simpa [commutatorElement_def, mul_assoc] using this
     have hw2 : t⁻¹ * (k⁻¹ * t * k) ∈ F₂ := (u1.trans u2.symm ▸ hw : _ ∈ twoSet F₂).1
-    exact hgne (commute_of_commutator_eq_bot (hc (Finset.mem_coe.mpr h₁)
+    exact hgne (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot (hc (Finset.mem_coe.mpr h₁)
       (Finset.mem_coe.mpr h₂) hne) hg hw2).eq
   obtain ⟨F₀, hF₀, hsub⟩ := hex
   have hcomm_other : ∀ F ∈ S, F ≠ F₀ → ∀ t ∈ T, ∀ f ∈ F, t * f = f * t := fun F hF hne =>
@@ -423,10 +386,10 @@ theorem mem_of_normal_isomorphic [Finite G] {Q : Type} [Group Q] (hQ : GoodQ Q)
   have h3T : ∀ t ∈ T, t ^ 3 = 1 → t ∈ F₀ := by
     intro t ht ht3
     obtain ⟨f, hf, r, hr, rfl⟩ := (mem_sup_of_commutator_eq_bot hFR).mp (hsplit ▸ hTN ht)
-    have hfr : Commute f r := commute_of_commutator_eq_bot hFR hf hr
+    have hfr : Commute f r := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFR hf hr
     have hrc : ∀ m ∈ (S.erase F₀).sup id, m * r = r * m := by
       intro m hm
-      have hfm : Commute f m := commute_of_commutator_eq_bot hFR hf hm
+      have hfm : Commute f m := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFR hf hm
       have h1 := hTR _ ht m hm
       have : m * r = r * m := by
         have hr' : r = f⁻¹ * (f * r) := by group
@@ -473,7 +436,7 @@ theorem map_mem_of_map_eq [Finite G] {Q : Type} [Group Q] (hQ : GoodQ Q)
       obtain ⟨y, hy, rfl⟩ := this
       simpa using hy
     have hnorm := sup_le_normalizer_of_mem hc hF hx'
-    apply mem_normalizer_of_map_conj_eq
+    apply GH74.GLS.Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
     have key : (F.map φ.toMonoidHom).map (MulAut.conj x).toMonoidHom =
         (F.map (MulAut.conj (φ.symm x)).toMonoidHom).map φ.toMonoidHom := by
       rw [Subgroup.map_map, Subgroup.map_map]

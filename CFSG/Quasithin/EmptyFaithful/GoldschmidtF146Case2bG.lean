@@ -108,7 +108,7 @@ theorem isL2Quot_K1 {P1 : Subgroup (E2.StarQuot (H ⊓ M) H)} (hP1 : P1 ≤ E2.s
       exact Subgroup.mem_subgroupOf.mp
         ((QuotientGroup.eq_one_iff (Subgroup.inclusion hYH n)).mp h2)
     have h1 := ((c.ker n).mp hnJ).2 (y : G) (Subgroup.mem_sup_left (K1_le P1 y.2))
-    apply Case2a.mem_pCore_of_mem_pCoreOf
+    apply E2.BorelLift.mem_pCore_of_coe
     refine inf_pCore_le_pCoreOf hYH ⟨h1, ?_⟩
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ n.2 y.2)
       (Subgroup.inv_mem _ n.2)) (Subgroup.inv_mem _ y.2)

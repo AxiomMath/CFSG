@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCrossUnit
 import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Dict
 import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofHighWit
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -15,18 +19,11 @@ open CFSG.RankThree.PartTwo.Sec21.Item223CensusResProof CFSG.Timmesfeld.Classica
 
 variable {n m : ℕ}
 
-private theorem even_two_pow_pow {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Even ((2 ^ n) ^ k) :=
-  Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, by omega⟩, by omega⟩
-
-private theorem odd_two_pow_pow_sub_one {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
-    Odd ((2 ^ n) ^ k - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity)) (even_two_pow_pow hn hk) odd_one
-
 private theorem padicValNat_two_cube_mul {n : ℕ} (hn : 1 ≤ n) {s : ℕ} (hs : Odd s) :
     padicValNat 2 ((2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * s)) = 3 * n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq3 : (2 ^ n) ^ 3 ≠ 0 := pow_ne_zero _ (by positivity)
-  have hodd := odd_two_pow_pow_sub_one hn (by norm_num : 1 ≤ 2)
+  have hodd := odd_pow_sub_one_two_pow hn (by norm_num : 1 ≤ 2)
   have hq21 : (2 ^ n) ^ 2 - 1 ≠ 0 := fun h => Nat.not_odd_zero (h ▸ hodd)
   have hs0 : s ≠ 0 := fun h => Nat.not_odd_zero (h ▸ hs)
   rw [Nat.padicValNat_def, Nat.multiplicity_mul hq3 (mul_ne_zero hq21 hs0),
@@ -40,7 +37,7 @@ theorem padicValNat_two_card_psu {K : Type} [Field K] (hu : UnitaryFieldData 2 n
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hu.finite
   have hcard := card_unitaryPSU_three_mul hu
-  rw [card_unitarySU_three' hu, mul_assoc] at hcard
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hu, mul_assoc] at hcard
   have hM0 : Nat.card (unitaryPSU hu 3) ≠ 0 := Nat.card_pos.ne'
   have hg0 : Nat.gcd 3 (2 ^ n + 1) ≠ 0 := gcd_ne_zero_of_left (by norm_num)
   have hgz : multiplicity 2 (Nat.gcd 3 (2 ^ n + 1)) = 0 := by
@@ -69,7 +66,7 @@ theorem padicValNat_two_card_psl {K : Type} [Field K] [Finite K] {m : ℕ}
   have hmul : padicValNat 2 (Nat.card (StatedProj (StatedSL 3 K)) * Nat.gcd 3 (2 ^ m - 1)) =
       padicValNat 2 (Nat.card (StatedProj (StatedSL 3 K))) := by
     rw [Nat.padicValNat_def, Nat.multiplicity_mul hM0 hg0, hgz, add_zero, Nat.padicValNat_def]
-  rw [hcard, padicValNat_two_cube_mul hm (odd_two_pow_pow_sub_one hm (by norm_num))] at hmul
+  rw [hcard, padicValNat_two_cube_mul hm (odd_pow_sub_one_two_pow hm (by norm_num))] at hmul
   exact hmul.symm
 
 private theorem isConjByGL_of_isProjConjAut {q : ℕ} {F : Type} [Field F] [Finite F]
@@ -195,7 +192,7 @@ theorem not_exists_psl_model {K : Type} [Field K] (hu : UnitaryFieldData 2 n K) 
   have hcardPSL := card_psl_three_mul_gcd (K := K')
   rw [hK'] at hcardPSL
   have hcardPSU := card_unitaryPSU_three_mul hu
-  rw [card_unitarySU_three' hu, mul_assoc] at hcardPSU
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hu, mul_assoc] at hcardPSU
   set q := 2 ^ n with hq
   rw [hcard] at hcardPSL
   have hPSL : Nat.card (unitaryPSU hu 3) * Nat.gcd 3 (q - 1) =

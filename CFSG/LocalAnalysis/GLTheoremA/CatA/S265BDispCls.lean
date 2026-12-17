@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeSpDefs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeSpWitness
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BBridge
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeOmMinusHolds
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_twoLocal_five_A {n : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A n q).Valid) (hq : q.card = 2) (hn : 9 ≤ n) :
     ∃ E : Subgroup (TauCeti.CFSGIndex.lie ⟨.A n q, hv⟩).Group,
       IsElemAbelian 3 E ∧ 3 ^ 5 ≤ Nat.card E ∧ T171S.TwoLocal E := by
-  obtain ⟨hp2, hexp⟩ := I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp2, hexp⟩ := primePower_card_two hq
   have hcl := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.A n q, hv⟩).Group)
   rw [hp2, hexp] at hcl

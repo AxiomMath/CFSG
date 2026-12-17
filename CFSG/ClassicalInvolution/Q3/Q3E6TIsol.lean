@@ -46,7 +46,7 @@ theorem te6PartnerIsolated3_of_productP1 (hP : Q3TC.ProductP1Input3) {G : Type} 
     X.stdPair_model hKx hN hR_K hR_N hKimg hNimg pKN
   have hcKL : Commutes R_K R_L := (X.commutes_iff_fund hKx hLx hR_K hKimg hLimg).mp hKL
   have hcNL : Commutes R_N R_L := (X.commutes_iff_fund hN hLx hR_N hNimg hLimg).mp hNL
-  exact noCommonCommutant3_pOmegaMinus_five hR_K hR_N hR_L hlin (Gaps.commutes_symm hcKL)
-    (Gaps.commutes_symm hcNL)
+  exact noCommonCommutant3_pOmegaMinus_five hR_K hR_N hR_L hlin (Commutes.symm hcKL)
+    (Commutes.symm hcNL)
 
 end CFSG.ClassicalInvolution.Q3.Q3E6T

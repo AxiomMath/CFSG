@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.ExistsSolvablePair
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm33Transport
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.FittingMinimalNormal
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.ExistsComplementB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -77,7 +78,7 @@ theorem thetaSolFun_isFunctor
     have hDb : dsub A θ ≤ Subgroup.centralizer {b} :=
       (dsub_le_centralizer hθ).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb))
     have hAb : A ≤ Subgroup.centralizer {b} := fun g hg =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg hb)
+      Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg hb)
     have hadm : Admits (dsub A θ ⊔ A) (thetaSol p A θ (θ a) ⊓ Subgroup.centralizer {b}) :=
       (admits_thetaSol (θ a)).inf (admits_centralizer_singleton (sup_le hDb hAb))
     have hle : thetaSol p A θ (θ a) ⊓ Subgroup.centralizer {b} ≤ θ b :=
@@ -109,89 +110,10 @@ theorem thetaSolFun_complete
     nearASolvable_of_isSolvable hWsol hWcop⟩,
     fun X hX => hWmax X hX.1 hX.2.1 hX.2.2.1, hWsol⟩
 
-theorem exists_solvable_pair
-    (hθ : NearFunctor p A θ) {Y : Subgroup G} (hY : Y ∈ dset p A θ)
-    {X₁ X₂ : Subgroup G} (h : (X₁, X₂) ∈ pairsY p A θ Y) :
-    ∃ Z₁ Z₂ : Subgroup G, Z₁ ≤ X₁ ∧ Z₂ ≤ X₂ ∧ (Z₁, Z₂) ∈ pairsY p A θ Y ∧
-      Group.IsSolvable Z₂ ∧ CyclicMod A (secCenIn A Z₁ Z₂) :=
-  exists_solvable_pair' hθ hY h
-
 section Thm33
 
 variable {Y X Z : Subgroup G}
 
-theorem thetaU_mem_usetX
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) : thetaU p A θ Y X ∈ usetX p A θ Y X :=
-  thetaU_mem_usetX' hθ hY hX
-
-theorem thetaM_thetaL_mem_pairsYX
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) :
-    (thetaM p A θ Y X, thetaL p A θ Y X) ∈ pairsYX p A θ Y X :=
-  thetaM_thetaL_mem_pairsYX' hθ hY hX
-
-theorem kOf_le_thetaM
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) : kOf X ≤ thetaM p A θ Y X :=
-  kOf_le_thetaM' hθ hY hX
-
-theorem thetaY_mem_esetX
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) : thetaY p A θ Y X ∈ esetX p A θ Y X :=
-  thetaY_mem_esetX' hθ hY hX
-
-theorem thetaL_le_thetaY (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) : thetaL p A θ Y X ≤ thetaY p A θ Y X :=
-  thetaL_le_thetaY' hθ hY hX
-
-theorem thetaY_le_thetaM
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) : thetaY p A θ Y X ≤ thetaM p A θ Y X :=
-  thetaY_le_thetaM' hθ hY hX
-
-theorem thetaM_le_thetaU (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) : thetaM p A θ Y X ≤ thetaU p A θ Y X :=
-  thetaM_le_thetaU' hθ hY hX
-
-theorem thetaU_inf
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) (hZ : Z ∈ cset p A θ Y) :
-    thetaU p A θ Y X ⊓ Z = X ⊓ thetaU p A θ Y Z :=
-  thetaU_inf' hθ hY hX hZ
-
-theorem thetaY_inf
-    (hθ : NearFunctor p A θ) (hY : Y ∈ dset p A θ)
-    (hX : X ∈ cset p A θ Y) (hZ : Z ∈ cset p A θ Y) :
-    thetaY p A θ Y X ⊓ Z = X ⊓ thetaY p A θ Y Z :=
-  thetaY_inf' hθ hY hX hZ
-
 end Thm33
-
-theorem fitting_minimal_normal
-    (hθ : NearFunctor p A θ) {X₁ X₂ : Subgroup G}
-    (h : (X₁, X₂) ∈ pairsP p A θ)
-    [((dsub A θ ⊓ X₂).subgroupOf (dsub A θ)).Normal]
-    [((dsub A θ ⊓ X₂).subgroupOf (dsub A θ ⊓ X₁)).Normal] :
-    fittingPre (dsub A θ ⊓ X₁) (dsub A θ ⊓ X₂) = fittingPre (dsub A θ) (dsub A θ ⊓ X₂) ∧
-    IsChiefFactorOf (dsub A θ) (fittingPre (dsub A θ) (dsub A θ ⊓ X₂)) (dsub A θ ⊓ X₂) ∧
-    ∀ M : Subgroup G, IsChiefFactorOf (dsub A θ) M (dsub A θ ⊓ X₂) →
-      M = fittingPre (dsub A θ) (dsub A θ ⊓ X₂) :=
-  fitting_minimal_normal' hθ h
-
-theorem exists_complement_B
-    (hθ : NearFunctor p A θ) {D₂ : Subgroup G}
-    (hD₂ : D₂ ∈ dset p A θ) {X : Subgroup G} (hX : X ∈ cset p A θ D₂)
-    [(D₂.subgroupOf (dsub A θ)).Normal] {N L R : Subgroup G}
-    (hN : N ≤ X) (hL : L ≤ X) (hR : R ≤ X)
-    (ha : IsNormalIn N (R ⊔ dsub A θ ⊔ A) ∧ IsNormalIn L (R ⊔ dsub A θ ⊔ A) ∧
-      IsNormalIn R (R ⊔ dsub A θ ⊔ A))
-    (hb : IsChiefFactorOf (R ⊔ dsub A θ ⊔ A) L N ∧ L ≤ R)
-    (hc : A ⊔ R ≤ secCenIn (R ⊔ dsub A θ ⊔ A) L N)
-    (hd : R ⊓ dsub A θ = fittingPre (dsub A θ) D₂ ∧ dsub A θ ⊓ N ≤ D₂ ∧
-      IsDirectProductMod N (fittingPre (dsub A θ) D₂ ⊔ N) (D₂ ⊔ N) L) :
-    ∃ B : Subgroup G, B ≤ R ∧ IsNormalIn B (R ⊔ dsub A θ ⊔ A) ∧ B ⊓ dsub A θ = D₂ ∧
-      R = B ⊔ fittingPre (dsub A θ) D₂ :=
-  exists_complement_B' hθ hD₂ hX hN hL hR ha hb hc hd
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near

@@ -116,7 +116,7 @@ def schurRing : Subring (AddMonoidAlgebra R C) where
     rw [ha g hg hg0, ← hb k hk hk0 (x - y), hky, sub_add_cancel]
   one_mem' g _ hg0 x := by
     classical
-    have h : 0 = g x ↔ 0 = x := ⟨fun h => g.injective (hg0.trans h), by rintro rfl; exact hg0.symm⟩
+    have h : g x = 0 ↔ x = 0 := ⟨fun h => g.injective (h.trans hg0.symm), by rintro rfl; exact hg0⟩
     simp only [AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single, Finsupp.single_apply, h]
   add_mem' ha hb g hg hg0 x := by simp [ha g hg hg0, hb g hg hg0]
   zero_mem' := by simp

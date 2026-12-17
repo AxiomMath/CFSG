@@ -6,6 +6,9 @@ public import CFSG.GH74.Generic.BProg.B3.L2CompL2
 public import CFSG.GH74.Generic.BProg.B3.L2CompL3
 public import CFSG.GH74.Generic.BProg.B3.L2CompU3Data
 public import CFSG.GH74.Generic.BProg.B3.L2CompBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,18 +67,6 @@ theorem finite_V (ψ : V →* Q) (hψ : Function.Surjective ψ) (hodd : Odd (Nat
   have h2 : Nat.card Q ≠ 0 := Nat.card_pos.ne'
   have h3 := Subgroup.card_ker_mul_card_of_surjective hψ
   exact Nat.finite_of_card_ne_zero (by rw [← h3]; exact Nat.mul_ne_zero h1 h2)
-
-theorem eq_one_of_two_pow_of_mem_odd {G : Type} [Group G] {H : Subgroup G} (hH : Odd (Nat.card H)) {g : G}
-    (hg : g ∈ H) {k : ℕ} (hk : g ^ (2 ^ k) = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have h2 : orderOf g ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H hg
-  rcases Nat.eq_zero_or_pos j with h0 | hpos
-  · rw [h0, pow_zero] at hj
-    exact orderOf_eq_one_iff.1 hj
-  · exfalso
-    have h3 : 2 ∣ orderOf g := by rw [hj]; exact dvd_pow_self 2 hpos.ne'
-    exact (Nat.not_even_iff_odd.2 hH) (even_iff_two_dvd.2 (h3.trans h2))
 
 theorem psi_eq_one_of_mem_center {π : V →* X} {ψ : V →* Q} (hker : π.ker ≤ ψ.ker)
     (hψ : Function.Surjective ψ) (hQs : IsSimpleGroup Q) (hQn : ∃ a b : Q, a * b ≠ b * a) {v : V}
@@ -151,7 +142,7 @@ theorem false_of_alt7 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 7))
     omega
   set α : MulAut (alternatingGroup (Fin 7)) := MulAut.congr e y with hα
   have hα2 : α * α = 1 := by rw [hα, ← map_mul, hy2, map_one]
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (Or.inr (by norm_num)) α
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (Or.inr (by norm_num)) α
   have hσ2 : σ * σ = 1 := by
     apply L2CompAlt7.eq_one_of_comm_alt
     intro g
@@ -222,7 +213,7 @@ variable {X : Type} [Group X] [Finite X] {y : MulAut X}
 
 theorem false_of_l3 (hXs : IsSimpleGroup X) (hnab : ∃ a b : X, a * b ≠ b * a) {p f : ℕ}
     (hp2 : p ≠ 2) (hm : LieModel X .PSL 3 p f) (h5 : Hyp5w X y) : False := by
-  have hstated := CFSG.GH74.Generic.stated_of_lieModel_PSL hm
+  have hstated := B2.T4.T4OutCore.stated_PSL hm
   have hy2 : y * y = 1 := by
     have h := pow_orderOf_eq_one y
     rw [h5.ord, pow_two] at h
@@ -241,7 +232,7 @@ theorem false_of_u3 {p f : ℕ} (hp2 : p ≠ 2) (hm : LieModel X .PSU 3 p f) (h5
     have := pow_orderOf_eq_one y
     rwa [h5.ord, pow_two] at this
   obtain ⟨a, b, ha, hb, ha4, ha2, hb2, hba⟩ :=
-    L2CompU3Data.psu_fixed_data_D8 hp2 (stated_of_lieModel_PSU hm) hy2
+    L2CompU3Data.psu_fixed_data_D8 hp2 (B2.T4.T4OutCore.stated_PSU hm) hy2
   exact h5.false_of_dihedral ha hb ha4 ha2 hb2 hba
 
 end L3U3
@@ -289,8 +280,8 @@ theorem psl2_linear_false_w
   have hPinj : ∀ p ∈ P, ψ p = 1 → p = 1 := by
     intro p hp hψp
     obtain ⟨k, hk⟩ := hPp ⟨p, hp⟩
-    exact eq_one_of_two_pow_of_mem_odd hkerodd (MonoidHom.mem_ker.2 hψp)
-      (k := k) (congrArg Subtype.val hk)
+    exact eq_one_of_mem_odd_of_pow hkerodd (MonoidHom.mem_ker.2 hψp)
+      (n := k) (congrArg Subtype.val hk)
   have hπinj : ∀ p ∈ P, π p = 1 → p = 1 := fun p hp h1 =>
     hPinj p hp (MonoidHom.mem_ker.1 (hker (MonoidHom.mem_ker.2 h1)))
   let g : ↥P →* PGL2 F := (Φ.comp π).comp P.subtype
@@ -342,7 +333,7 @@ theorem psl2_linear_false_w
     calc ψ v * ψ (p₀ : V) = (ψ v * ψ (p₀ : V) * (ψ v)⁻¹ * (ψ (p₀ : V))⁻¹) * (ψ (p₀ : V) * ψ v) := by
           group
       _ = ψ (p₀ : V) * ψ v := by rw [h5, one_mul]
-  have hZ : Subgroup.center Q = ⊥ := center_eq_bot_of_simple_nonab hQs hQn
+  have hZ : Subgroup.center Q = ⊥ := center_eq_bot_of_simple' hQs hQn
   rw [hZ, Subgroup.mem_bot] at hzc
   have hp₀1 : (p₀ : V) = 1 := hPinj p₀ p₀.2 hzc
   have hC1 : C = 1 := by rw [← hp₀', hp₀1, map_one, map_one]
@@ -353,7 +344,7 @@ theorem psl2_linear_false_w
 theorem false_of_l2 {X : Type} [Group X] [Finite X]
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hm : LieModel X .PSL 2 p f) {y : MulAut X}
     (h5 : Hyp5w X y) : False := by
-  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hm
+  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := B2.T4.T4OutCore.stated_PSL hm
   have hodd : IsOddPrimePower (Nat.card F) := isOddPrimePower_of hp hp2 hf hF
   have hk : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq_pow hp hp2 hF
   let e : X ≃* PSL2 F := e₀.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm

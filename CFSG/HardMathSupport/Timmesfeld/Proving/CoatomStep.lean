@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -124,7 +125,7 @@ theorem map_GLAPPrimeCoreOf_centralizer_of_coatom [Finite G] {Z : Type*} [Group 
       rwa [e] at h
   have hnO : n ∈ Subgroup.normalizer
       ((GLAPPrimeCoreOf p (Subgroup.centralizer (A : Set G)) : Subgroup G) : Set G) :=
-    normalizer_GLAPPrimeCoreOf hp (mem_normalizer_centralizer_of_mem_normalizer hnN)
+    normalizer_GLAPPrimeCoreOf hp (mem_normalizer_centralizer_of_mem hnN)
   have hPn : IsPGroup p ↥(Subgroup.zpowers n) := by
     obtain ⟨k, hk⟩ := hP (⟨n, hnP⟩ : P)
     have hk' : n ^ (p ^ k) = 1 := by

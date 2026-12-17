@@ -25,7 +25,7 @@ structure Rank2Pkg (Y : Type) [Group Y] (U : Subgroup Y) (P : Fin 2 → Subgroup
 
 theorem charTwo_of_equiv {G G' : Type*} [Group G] [Group G'] {X : Subgroup G} {X' : Subgroup G'}
     (e : ↥X ≃* ↥X') (h : CharTwo X) : CharTwo X' := by
-  rw [charTwo_iff_internal] at h ⊢
+  rw [F6.charTwo_iff_centralizer_le] at h ⊢
   exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2 e h
 
 theorem Rank2Levi.map {Y Y' : Type} [Group Y] [Group Y'] [Finite Y] [Finite Y'] {P : Subgroup Y}

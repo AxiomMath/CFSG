@@ -13,6 +13,7 @@ import TauCeti.FieldTheory.SquareClassGroup.Basic
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.RankThree.GF2n.Tim79aSec2
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -51,9 +52,6 @@ theorem minusBilin_single_zero : minusBilin (Pi.single 0 1) (Pi.single 0 1) = 1 
 
 private theorem aniso_two (u v : ZMod 5) (h : u * u - 2 * (v * v) = 0) : u = 0 ∧ v = 0 := by
   revert u v
-  decide
-
-private theorem five_eq_zero : (5 : ZMod 5) = 0 := by
   decide
 
 private theorem minors_aux (x y z w x' y' z' w' : ZMod 5)
@@ -111,8 +109,6 @@ open QuadraticMap CFSG.ClassicalInvolution
 open CFSG.ClassicalGroups.Orthogonal (reflect reflect_mem_orthogonalGroup reflect_eq_reflection
   toLinEquiv toLinEquiv_apply)
 
-private instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-
 private instance : Invertible (2 : ZMod 5) := invertibleOfNonzero (by decide)
 
 private noncomputable def Qm : QuadraticForm (ZMod 5) (Fin 4 → ZMod 5) :=
@@ -126,7 +122,7 @@ private theorem Qm_polar (x y : Fin 4 → ZMod 5) : polar Qm x y = 2 * minusBili
 
 private theorem Qm_nondegenerate : Qm.Nondegenerate :=
   QuadraticMap.nondegenerate_polar_iff.mp
-    (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv =>
+    (nondegenerate_polarBilin fun v hv =>
       minusBilin_nondegenerate v fun w => by
         have := hv w
         rw [Qm_polar] at this

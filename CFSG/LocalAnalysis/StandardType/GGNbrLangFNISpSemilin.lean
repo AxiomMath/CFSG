@@ -50,7 +50,7 @@ theorem exists_semilinear_representatives {K : Type} [Field K] [Finite K] [CharP
   have hinn : h ∈ LargeEvenInnSet (LargeEvenProj (LargeEvenSpGroup K r)) :=
     RecipeFieldSp.mem_conjImage_iff_inn.mp hh
   have hZ : Subgroup.center ↥(LargeEvenSpGroup K r) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := K) r
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) r
   obtain ⟨u, hu, hup⟩ :=
     exists_conj_pow_eq_one_of_mem_innSet (Θ := Θ) hinn hZ hhp
   have hfield : MulAut.congr Θ (fieldAut r K σ) = fieldSp r K σ := by

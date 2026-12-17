@@ -27,7 +27,7 @@ theorem tabLy_coprime_outer (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges)
       Subgroup.center ↥(centralizer ({(x₁ : G)} : Set G))))) := by
   obtain ⟨e⟩ := tabLy_centerQuot D S
   obtain ⟨b⟩ := hBr .McL
-  have hq := tabLy_quasisimple D S
+  have hq := Sporadic.LyI301.isQuasisimple_centralizer D S
   have hs : IsSimpleGroup (↥(centralizer ({(x₁ : G)} : Set G)) ⧸
       Subgroup.center ↥(centralizer ({(x₁ : G)} : Set G))) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq
@@ -41,7 +41,7 @@ theorem tabLy_centShapeRk (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges) :
     CentShapeRk 3 (GoodSpor 3 [.McL]) (RkSpor 3 [.McL]) (NativeSporadic.Carrier .Ly) := by
   have : Finite (NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (NativeSporadic.Carrier .Ly ≃* NativeSporadic.Carrier .Ly) :=
     ⟨MulEquiv.refl _⟩

@@ -185,3 +185,37 @@ theorem aEmpty_quotFamily (hA : ∀ J ∈ Ω, AEmpty Ω J) :
 end CentQuotGen
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.ExitE4
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
+
+public theorem dStarConnected_of_quot (c : CentQuotGen Ω N)
+    (h : T3.DStarConnected (quotFamily Ω N)) : T3.DStarConnected Ω := by
+  intro K hK J hJ
+  have key : ∀ Jb, Relation.ReflTransGen (dstarAdj (quotFamily Ω N))
+      (K.map (QuotientGroup.mk' N)) Jb → Jb ∈ quotFamily Ω N ∧
+        ∀ J ∈ Ω, J.map (QuotientGroup.mk' N) = Jb → Relation.ReflTransGen (dstarAdj Ω) K J := by
+    intro Jb hJb
+    induction hJb with
+    | refl =>
+      exact ⟨map_mem_quotFamily hK, fun J hJ e => by rw [c.eq_of_map J hJ K hK e]⟩
+    | tail _ hstep ih =>
+      obtain ⟨hmem, ih⟩ := ih
+      obtain ⟨B, hB, rfl⟩ := hmem
+      refine ⟨hstep.1, fun J hJ e => (ih B hB rfl).tail ⟨hJ, ?_⟩⟩
+      have h2 := hstep.2
+      rw [← e] at h2
+      rcases h2 with h1 | h1
+      · exact Or.inl (c.omegaStarNbr_of_map hB hJ h1)
+      · exact Or.inr (c.omegaStarNbr_of_map hJ hB h1)
+  exact (key _ (h _ (map_mem_quotFamily hK) _ (map_mem_quotFamily hJ))).2 J hJ rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.ExitE4

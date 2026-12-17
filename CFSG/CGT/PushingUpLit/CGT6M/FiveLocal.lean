@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6M.FixSub
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -56,8 +57,6 @@ theorem c55_hom_ext {K : Type*} [Group K] {f g : C55 →* K}
 theorem inv_eq_pow_four {x : K} (h : x ^ 5 = 1) : x⁻¹ = x ^ 4 :=
   inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact h)
 
-theorem val_one_zmod5 : (1 : ZMod 5).val = 1 := rfl
-
 theorem val_zero_zmod5 : (0 : ZMod 5).val = 0 := rfl
 
 theorem val_two_zmod5 : (2 : ZMod 5).val = 2 := rfl
@@ -77,12 +76,12 @@ theorem phi_mapM (hA5 : A ^ 5 = 1) (hB5 : B ^ 5 = 1) (hAB : Commute A B)
     apply c55_hom_ext
     · simp only [MonoidHom.comp_apply, AddMonoidHom.toMultiplicative_apply_apply, mapM,
         AddMonoidHom.mk'_apply, phi_ofAdd]
-      simp [val_one_zmod5, hGA]
+      simp [CFSG.val_one_five, hGA]
     · simp only [MonoidHom.comp_apply, AddMonoidHom.toMultiplicative_apply_apply, mapM,
         AddMonoidHom.mk'_apply, phi_ofAdd]
       have hinv : (A * B)⁻¹ = A ^ 4 * B ^ 4 := by
         rw [mul_inv_rev, ← hAB.inv_inv.eq, inv_eq_pow_four hA5, inv_eq_pow_four hB5]
-      simp [val_one_zmod5, hGB, hinv]
+      simp [CFSG.val_one_five, hGB, hinv]
   exact DFunLike.congr_fun key u
 
 end PhiMap
@@ -217,10 +216,10 @@ theorem false_of_five_local {d : ℕ} (hV : Nat.card V = 2 ^ d) (hd : d ≤ 8)
     rw [map_one, fixSub_one, Subgroup.card_top, hV]
   have hA : Nat.card (fixSub (phi A B hA5 hB5 hAB (Multiplicative.ofAdd (1, 0)))) =
       Nat.card (fixSub A) := by
-    rw [phi_ofAdd, val_one_zmod5, val_zero_zmod5, pow_one, pow_zero, mul_one]
+    rw [phi_ofAdd, val_one_five, val_zero_zmod5, pow_one, pow_zero, mul_one]
   have hX : Nat.card (fixSub (phi A B hA5 hB5 hAB (Multiplicative.ofAdd (1, 2)))) =
       Nat.card (fixSub (A * B ^ 2)) := by
-    rw [phi_ofAdd, val_one_zmod5, val_two_zmod5, pow_one]
+    rw [phi_ofAdd, val_one_five, val_two_zmod5, pow_one]
   obtain ⟨e1, he1, hf1, hd1⟩ := exists_card_fixSub_five hV hA5 hA1
   have hX5 : (A * B ^ 2) ^ 5 = 1 := by
     rw [(hAB.pow_right 2).mul_pow, hA5, ← pow_mul, mul_comm 2 5, pow_mul, hB5, one_pow, one_mul]

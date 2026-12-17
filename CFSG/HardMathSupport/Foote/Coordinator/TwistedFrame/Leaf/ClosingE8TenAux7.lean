@@ -15,8 +15,6 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
 set_option linter.unusedSectionVars false
 
 
-theorem card_ge_two (K : Type) [Field K] [Finite K] : 2 ≤ Nat.card K := Finite.one_lt_card
-
 theorem exists_AS {K L : Type} [Field K] [Finite K] [Field L] [IsAlgClosed L] {a : L} (ha : a ≠ 0)
     (r : L) : ∃ z : L, z = r + a * z ^ Nat.card K := by
   have hq := card_ge_two K

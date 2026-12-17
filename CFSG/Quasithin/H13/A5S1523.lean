@@ -38,7 +38,7 @@ theorem tz_mul {x y : G} (hx : x ∈ V₁) (hy : y ∈ V₁) : tz (x * y) = tz x
   by_cases hy1 : y = 1
   · rw [hy1, mul_one, tz_one, add_zero]
   have hxy : x = y := by
-    have := A5.HypL1.eq_of_ne_one_of_card_two S.card_V1 (a := ⟨x, hx⟩) (c := ⟨y, hy⟩)
+    have := ComponentClassification.HarrisLit.L35.eq_of_card_eq_two S.card_V1 (a := ⟨x, hx⟩) (c := ⟨y, hy⟩)
       (fun h => hx1 (congrArg Subtype.val h)) (fun h => hy1 (congrArg Subtype.val h))
     exact congrArg Subtype.val this
   have hx2 : x * y = 1 := by
@@ -149,7 +149,7 @@ theorem polar_sqF_ne : ∃ x w : S.Ut, polarQ S.sqF x w ≠ 0 := by
   push Not at hall
   apply S.nonabelian
   rw [conjClosure]
-  refine F7.isElemAbelian_closure _ ?_ ?_
+  refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
   · rintro _ ⟨h, hh, z, hz, rfl⟩ _ ⟨h', hh', z', hz', rfl⟩
     have hx : h * z * h⁻¹ ∈ conjClosure V₃ H := mem_conjClosure hh hz
     have hy : h' * z' * h'⁻¹ ∈ conjClosure V₃ H := mem_conjClosure hh' hz'

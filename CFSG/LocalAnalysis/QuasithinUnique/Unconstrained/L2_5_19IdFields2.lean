@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNormC2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HS4
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdFields1
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section Group
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_eq_two_of_le_two {A B : Subgroup G} (h2 : A.relIndex B ≤ 2) (hne : ¬ B ≤ A) :
-    A.relIndex B = 2 := by
-  have h1 : A.relIndex B ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.mp h)
-  have h0 : A.relIndex B ≠ 0 := Subgroup.index_ne_zero_of_finite
-  omega
 
 end Group
 
@@ -57,7 +52,7 @@ theorem not_isComponentIn_of_r1 {K B Y₁ : Subgroup G}
   intro r hr _ _ hK
   have hAle : A ≤ Subgroup.centralizer ({r} : Set G) := by
     have h1 : A ≤ B ⊓ Subgroup.centralizer (Y₁ : Set G) := by
-      rw [hAdef]; exact perfectResidualOf_le _
+      rw [hAdef]; exact OddStandard.Seitz77.prOf_le _
     refine h1.trans (inf_le_right.trans (Subgroup.centralizer_le ?_))
     simp only [Set.singleton_subset_iff, SetLike.mem_coe]
     exact hr
@@ -154,7 +149,7 @@ theorem exists_R2_case2 (hI : Inputs2519) (h : Lv2518 N t zK) (hi : Hyp2519 N i)
       · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
     have hle2 := hI.autCent G Ki N.K t c.quasisimple c.tN c.t_sq c.comm c.K_eq hpat5
       (Rgrp2519 N i) hRN (Rgrp2519_le_centralizer_K N i)
-    have := relIndex_eq_two_of_le_two hle2 (by rw [← hKP]; exact htnot)
+    have := relIndex_eq_two_of_not_le hle2 (by rw [← hKP]; exact htnot)
     obtain ⟨R2, hle, hidx, hnorm, hnc⟩ := r0_requirements hi hsh c hKP (by rw [hKP]; exact this)
     exact ⟨R2, hle, hidx, fun _ _ _ _ => hnorm, hnc⟩
 
@@ -180,7 +175,7 @@ theorem ident_case2 (hI : Inputs2519) (h : Lv2518 N t zK) (hi : Hyp2519 N i)
           · exact Or.inr (Or.inl h')) (Rgrp2519 N i) hRN (Rgrp2519_le_centralizer_K N i)
     have htR : t ∈ Rgrp2519 N i := N.t_mem_R hf hi.mem_S
     rw [hKP]
-    refine relIndex_eq_two_of_le_two hle2 fun hle => c.not_le_centralizer ?_
+    refine relIndex_eq_two_of_not_le hle2 fun hle => c.not_le_centralizer ?_
     intro k hk
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp (hle htR).2 k hk)

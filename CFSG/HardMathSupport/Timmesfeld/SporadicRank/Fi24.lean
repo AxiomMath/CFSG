@@ -4,8 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.CoverRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Assembly
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MatOpsChecks
 public import CFSG.Sporadic.Bridge.Fi24Surj
-public import Certificates.Certificate13601
 public import Certificates.Certificate9602
+import Certificates.Kernel.Fi24Syl.Final
+public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Fi24Input
 
 public section
 
@@ -29,7 +30,7 @@ theorem pRank_Fi24_le :
     CFSG.Sporadic.Fi24.card_Fi24prime
   have : Finite NativeSporadic.Fi24prime := Nat.finite_of_card_ne_zero (by rw [hN]; norm_num)
   exact pRank_le_nine_of_cover (X := NativeSporadic.Fi24prime) sylowCover_Fi24
-    Certificates.certificate13601
+    KD.Fi24Syl.fi24syl_facts
 
 theorem bigCoverRankAt_Fi24 :
     BigCoverRankAt .Fi24Prime := by

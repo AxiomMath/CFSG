@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.LiftSquareMap
 public import CFSG.LocalAnalysis.LargeEvenClassification.DeepLiftCommutation
 public import CFSG.LocalAnalysis.LargeEvenClassification.LiftSquareInjection
 public import CFSG.LocalAnalysis.LargeEvenClassification.PrincipalNorm
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -201,7 +202,7 @@ theorem conjugation_square_injection_card_bound {Ambient : Type groupUniverse} [
     obtain ⟨lift, hlift⟩ := hlifts automorphism
     have hsquare : lift ^ 2 ∈ Normal := by
       have hkernel : (MulAut.conjNormal (H := Normal)).ker = Normal :=
-        (conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing
+        (ker_conjNormal Normal).trans hselfCentralizing
       apply hkernel.le
       change MulAut.conjNormal (H := Normal) (lift ^ 2) = 1
       rw [map_pow, hlift]

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.U3L15U
 public import CFSG.Quasithin.H13.U3L14Producers
 public import CFSG.Quasithin.H13.U3L14D6
 public import CFSG.Quasithin.H13.L32NModule
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.H13.U3L15Core
 
 public section
 
@@ -40,24 +42,6 @@ theorem exists_xCode {X : GL (Fin 6) (ZMod 2)} (hX : X = xGL ∨ X = xGL * xGL) 
   · exact ⟨(u6c 3, u6ci 3), by simp [xCodes], coe_xGL, coe_xGL_inv⟩
   · exact ⟨(u6ci 3, u6c 3), by simp [xCodes], coe_xGL_sq,
       coe_inv_of_code coe_xGL_sq (u6c_mul_inv 3).1⟩
-
-theorem pCoreOf_le_o2Z (L : Subgroup G) : pCoreOf 2 L ≤ A6.o2Z L := by
-  intro x hx
-  have hxL : x ∈ L := LieType.BorelTits.pCoreOf_le 2 L hx
-  have h1 : (⟨x, hxL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := coe_mem_pCoreOf_iff.1 hx
-  refine ⟨⟨x, hxL⟩, ?_, rfl⟩
-  show QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨x, hxL⟩ ∈ Subgroup.center _
-  rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff _).2 h1]
-  exact Subgroup.one_mem _
-
-theorem not_isHatA6_of_psu {L : Subgroup G}
-    (hU3 : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1) : ¬ A6.IsHatA6 L := by
-  rintro ⟨-, h3, ⟨e⟩⟩
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
-  rw [card_of_lieModel_PSU_three_three hU3, h3, Nat.card_congr e.toEquiv,
-    nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin] at h2
-  norm_num [Nat.factorial] at h2
 
 section Transport
 
@@ -106,7 +90,7 @@ theorem e53_mem
 
 theorem isElemAbelian_V₃
     (S : HullSetting G T L V z) : IsElemAbelian 2 S.V₃ :=
-  elemAb_of_le (isElemAbelian_of_isElementaryAbelian' V) S.le3
+  LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le (isElemAbelian_of_isElementaryAbelian' V) S.le3
 
 theorem inf_le_nX
     (S : HullSetting G T L V z) : L ⊓ normalizer (S.V₁ : Set G) ≤ U3P33.nX S.V₃ S.V₁ := by
@@ -135,7 +119,7 @@ theorem isPGroup_sup_inf_centralizer
     rw [← S.V₂_eq_pullSub]
     exact S.le23
   refine isPGroup_two_of_forall' fun c hc => ?_
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_of_mem_sup S.hH.sylow.1 S.hTL hc.1
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup S.hH.sylow.1 S.hTL hc.1
   have hmem : c ^ 2 ^ k ∈ L ⊓ centralizer (pullSub S.Φ V2sub : Set G) :=
     ⟨hk, Subgroup.centralizer_le h23 (pow_mem hc.2 _)⟩
   obtain ⟨m, hm⟩ := exists_two_pow_eq_one S.isPGroup_CL_V2 hmem
@@ -265,11 +249,11 @@ theorem comm3
     have hkv : k * elOf S.Φ (vecOf 18) * k⁻¹ = elOf S.Φ (vecOf 18) * z := by
       refine phi_injective' (Φ := S.Φ) ((mem_normalizer_iff.1 hkN _).1 (elOf_mem _))
         (mul_mem (elOf_mem _) S.hzV) ?_
-      rw [phi_conj' hkN (S.rho_spec ⟨k, hkN⟩) (elOf_mem _), phi_elOf, hk18,
+      rw [phi_conj hkN (S.rho_spec ⟨k, hkN⟩) (elOf_mem _), phi_elOf, hk18,
         phi_mul' (elOf_mem _) S.hzV, phi_elOf, S.phi_z, ← vecOf_xor, h15]
     have hcomm : ⁅k, elOf S.Φ (vecOf 18)⁆ = z := by
       rw [commutatorElement_def, hkv,
-        elemAb_comm (isElemAbelian_of_isElementaryAbelian' V) (elOf_mem _) S.hzV]
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_of_isElementaryAbelian' V) (elOf_mem _) S.hzV]
       group
     have hz : z ∈ ⁅S.V₃, pCoreOf 2 (L₁Of L S.V₁)⁆ := by
       have h1 := Subgroup.commutator_mem_commutator hkQ S.e18_mem
@@ -343,8 +327,8 @@ theorem bcase
     have hC := hNL G T L V z S.hH S.hU3 S.hF _ hprof.2.1 hprof.2.2.1
       (fun n x y => hprof.2.2.2.1 _ ⟨n, rfl⟩ x y) _ _ hu hv (by
         rw [LinearMap.compl₁₂_apply]
-        simp only [LinearEquiv.coe_coe]
-        rw [phi_elOf, phi_conj' hgN (S.rho_spec ⟨g, hgN⟩) hu, phi_elOf]
+        simp only [LinearEquiv.coe_toLinearMap]
+        rw [phi_elOf, phi_conj hgN (S.rho_spec ⟨g, hgN⟩) hu, phi_elOf]
         rcases hρg with h | h
         · rw [h, glLin_vecOf coe_yGL, b0_vecOf, sy_codes.2.2.1]
           decide
@@ -355,8 +339,8 @@ theorem bcase
     intro w hw
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
     rcases hw with rfl | rfl
-    · exact mem_sup_left S.e18_mem
-    · exact mem_sup_right ⟨_, S.e18_mem, rfl⟩
+    · exact Subgroup.mem_sup_left S.e18_mem
+    · exact Subgroup.mem_sup_right ⟨_, S.e18_mem, rfl⟩
 
 theorem exists_inv_mul_mem_centralizer
     (S : HullSetting G T L V z) {A : Subgroup G}
@@ -428,15 +412,15 @@ theorem genL
   have hg1 : A6.g1 T V = S.H := S.g1_eq_H
   intro l hl
   obtain ⟨a, ha, hal⟩ := S.exists_inv_mul_mem_centralizer (A := L₁Of L V₂ ⊔ L ⊓ S.H)
-    (fun t ht => mem_sup_right ⟨ht.2, S.T_le_H ht.1⟩) (mem_sup_right ⟨S.l₁_mem, S.l₁_H⟩)
-    ⟨x, mem_sup_left hxX, hx, hrho⟩ l hl
+    (fun t ht => Subgroup.mem_sup_right ⟨ht.2, S.T_le_H ht.1⟩) (Subgroup.mem_sup_right ⟨S.l₁_mem, S.l₁_H⟩)
+    ⟨x, Subgroup.mem_sup_left hxX, hx, hrho⟩ l hl
   have haH : L₁Of L V₂ ⊔ L ⊓ S.H ≤ A6.g1 T V ⊔ L₁Of L V₂ := by
     rw [hg1]
     exact sup_le le_sup_right (inf_le_right.trans le_sup_left)
   have hcH : a⁻¹ * l ∈ A6.g1 T V := by
     rw [hg1, S.H_eq]
     exact mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 hal) z S.hzV).symm
-  have := mul_mem (haH ha) (mem_sup_left hcH : a⁻¹ * l ∈ A6.g1 T V ⊔ L₁Of L V₂)
+  have := mul_mem (haH ha) (Subgroup.mem_sup_left hcH : a⁻¹ * l ∈ A6.g1 T V ⊔ L₁Of L V₂)
   rwa [mul_inv_cancel_left] at this
 
 theorem set14
@@ -467,7 +451,7 @@ theorem set14
     comm3 := by rw [h1]; exact S.comm3
     index2 := S.index2
     Lp3 := S.Lp3
-    Lp_def := ⟨fun h => absurd h (not_isHatA6_of_psu S.hU3), fun _ => by rw [h1]⟩
+    Lp_def := ⟨fun h => absurd h (not_isHatA6_of_U3 S.hU3), fun _ => by rw [h1]⟩
     cv3 := S.cv3
     clv := S.inf_centralizer_le.trans (pCoreOf_le_o2Z L)
     bcase := Or.inr ⟨g, by rw [h22]; exact hg, hg3, by rw [h1]; exact hg1, hgC⟩

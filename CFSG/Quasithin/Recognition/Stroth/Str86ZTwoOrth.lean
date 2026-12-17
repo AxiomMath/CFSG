@@ -89,7 +89,7 @@ theorem str86_exists_chiefStep_u3H {L1 L2 S : Subgroup G} {k : ℕ}
   have hZ2ne : Z2 L1 L2 S ≠ ⊥ := fun h =>
     hZ1ne (le_bot_iff.mp (hZ1Z2.trans (le_of_eq h)))
   have hnorm : IsNormalIn (u3H L1 L2 S) (Q2 L1 L2 S) (Z2 L1 L2 S) := by
-    refine ⟨omegaOneCenterOf_le (Q2 L1 L2 S), fun g hg x hx => ?_⟩
+    refine ⟨RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S), fun g hg x hx => ?_⟩
     exact (Subgroup.mem_normalizer_iff.mp (str86_z2_normal_u3H L1 L2 S hg) x).mp hx
   obtain ⟨W, hWmin⟩ := exists_minimalFor_of_wellFoundedLT
     (fun M : Subgroup G =>

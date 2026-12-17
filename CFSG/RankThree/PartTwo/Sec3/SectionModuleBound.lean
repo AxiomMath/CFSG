@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec3.ElemTwoModuleBound
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -63,23 +65,6 @@ theorem commute_of_odd_of_stabilizes {P W' : Subgroup G} (hP : IsPGroup 2 P) (hW
 section Section
 
 variable (W W' : Subgroup G) [W.Normal] [W'.Normal]
-
-theorem map_conjNormal_subgroupOf (g : G) :
-    (W'.subgroupOf W).map ((MulAut.conjNormal (H := W) g : MulAut W) : W →* W) =
-      W'.subgroupOf W := by
-  ext ⟨w, hw⟩
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨⟨x, hxW⟩, hx, hxw⟩
-    have h1 : g * x * g⁻¹ = w := congrArg Subtype.val hxw
-    rw [← h1]
-    exact Subgroup.Normal.conj_mem x hx g
-  · intro hw'
-    refine ⟨⟨g⁻¹ * w * g⁻¹⁻¹, Subgroup.Normal.conj_mem w hw g⁻¹⟩, ?_, ?_⟩
-    · exact Subgroup.Normal.conj_mem w hw' g⁻¹
-    · apply Subtype.ext
-      change g * (g⁻¹ * w * g⁻¹⁻¹) * g⁻¹ = w
-      group
 
 noncomputable def sectionAction : G →* MulAut (↥W ⧸ W'.subgroupOf W) where
   toFun g := QuotientGroup.congr (W'.subgroupOf W) (W'.subgroupOf W)
@@ -161,12 +146,6 @@ theorem relIndex_centralizer_eq_card_range {W : Subgroup G} [W.Normal]
     calc (w : G) * t = t * w * t⁻¹ * t := by rw [h'']
       _ = t * w := by group
 
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h
-  have := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h, zero_mul] at this
-  exact (Nat.card_pos (α := K)).ne' this.symm
-
 section Bounds
 
 variable [Finite G] {Q B : Subgroup G} [Q.Normal] (hQ : IsPGroup 2 Q)
@@ -207,7 +186,7 @@ theorem le_relIndex_of_section (k : ℕ) (t : G)
   have hcard : Nat.card ↥⁅W, Q⁆ < n := hn ▸ Subgroup.card_lt_of_lt hlt
   have := ih _ hcard ⁅W, Q⁆ hW'n (hW'W.trans hWQ)
     (fun a ha b hb => hWc a (hW'W ha) b (hW'W hb)) (fun w hw => hW2 w (hW'W hw)) hBW' rfl
-  exact this.trans (Subgroup.relIndex_le_of_le_right hW'W (relIndex_ne_zero_of_finite _ _))
+  exact this.trans (Subgroup.relIndex_le_of_le_right hW'W (relIndex_ne_zero_of_finite' _ _))
 
 end Bounds
 

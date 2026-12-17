@@ -28,7 +28,7 @@ theorem false_of_obl_alpha (hF : Sp4Facts) (hGen : FactSp4Gen) (hN : SecA.NatFac
     False := by
   have hRC : Subgroup.normalizer (pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) : Set G) ≤
       Subgroup.normalizer (Q₀ : Set G) := by
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (Q₀.subgroupOf (pCoreOf 2 (Subgroup.normalizer (V₁ : Set G))))
     rwa [Subgroup.map_subgroupOf_eq_of_le hQ₀] at this
   have hG₁ := (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hRC
@@ -67,7 +67,7 @@ theorem pCoreOf_eq_fsuV_of_le (hF : Sp4Facts) (hV3R1 : FactSp4V3R1) (hOpp : Fact
     · apply hV3R1 G T L I n V₁ V₃ hset hk hV₁ hV₃
       have hO : pCoreOf 2 (LOf L V₁) ≤ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) := by
         rw [← hK]
-        exact pCoreOf_le_pCoreOf_of_le_normalizer (kOf_le_normalizer_V₁ L V₁)
+        exact S1549D.pCoreOf_le_pCoreOf_of_normalizes (kOf_le_normalizer_V₁ L V₁)
           (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
       exact eq_bot_iff.mpr ((Subgroup.commutator_mono le_rfl hO).trans hVQ.le)
     · obtain ⟨Q₀, hQ₀, hQ₀1, hchar, hQ₀N⟩ :=

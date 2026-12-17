@@ -52,7 +52,7 @@ private theorem subgroupOf_le_twoLayer {B : Type} [Group B] [Finite B] {z t : B}
   have hLsub : CFSG.Open.IsSubnormal (J.subgroupOf W)
       (centralizer ((zpowers x : Subgroup ↥W) : Set ↥W)) := by
     have h1 : CFSG.Open.IsSubnormal (J.subgroupOf D) ⊤ :=
-      CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hJsub
+      Open.IsSubnormal.of_mathlib hJsub
     have h2 : CFSG.Open.IsSubnormal J D :=
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hJle).mp h1
     have h3 := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf h2 W
@@ -161,13 +161,13 @@ theorem commutator_oddCore_le_oddCore' (hB2 : B_B2_g4) {G : Type} [Group G] [Fin
   have hJ'sub : ((J.subgroupOf B₀).subgroupOf (centralizer ({(⟨z, hzB⟩ : ↥B₀)} : Set ↥B₀) ⊓
       centralizer ({(⟨t, htB⟩ : ↥B₀)} : Set ↥B₀))).IsSubnormal := by
     have h1 : CFSG.Open.IsSubnormal (J.subgroupOf D₀) ⊤ :=
-      CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hJsub
+      Open.IsSubnormal.of_mathlib hJsub
     have h2 : CFSG.Open.IsSubnormal J D₀ :=
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hJle).mp h1
     have h3 := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf h2 B₀
     rw [← hczt] at h3
     have h4 := (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hJ'le).mpr h3
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h4 .top
+    exact Open.IsSubnormal.mathlib h4 .top
   have hJ'q : IsQuasisimple (↥(J.subgroupOf B₀) ⧸ pPrimeCore 2 ↥(J.subgroupOf B₀)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (CFSG.ComponentClassification.UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e).symm

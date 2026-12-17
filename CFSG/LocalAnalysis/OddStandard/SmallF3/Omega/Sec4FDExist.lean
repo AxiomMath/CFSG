@@ -15,41 +15,6 @@ open CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma blockInr_commSp_apply {s : OGroup Q} (hs : s * s = 1)
-    (b : OGroup (Q.restrict (commSp s))) (x : commSp s) :
-    (((blockInr hs b : OGroup Q) : V ≃ₗ[ZMod 3] V) (x : V)) =
-      (((b : commSp s ≃ₗ[ZMod 3] commSp s) x : commSp s) : V) := by
-  have h := blockHom_apply hs (1, b) (0 : fixSp s) x
-  rw [blockInr_apply]
-  simpa using h
-
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma piOrth_mul_t_eq_blockHom {t : OGroup Q} (htt : t * t = 1) :
-    (piOrth Q * t : OGroup Q) =
-      blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-  have h1 := blockHom_piOrth_piOrth htt
-  have h2 := blockHom_one_piOrth htt
-  calc piOrth Q * t
-      = blockHom htt (piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          blockHom htt (1, piOrth (Q.restrict (commSp t))) := by rw [h1, h2]
-    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          (1, piOrth (Q.restrict (commSp t)))) := (map_mul _ _ _).symm
-    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-          rw [Prod.mk_mul_mk, mul_one, piOrth_mul_self]
-
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma piOrth_mul_t_mul_blockInr {t : OGroup Q} (htt : t * t = 1)
-    (b : OGroup (Q.restrict (commSp t))) :
-    (piOrth Q * t) * blockInr htt b =
-      blockHom htt (piOrth (Q.restrict (fixSp t)), b) := by
-  calc (piOrth Q * t) * blockInr htt b
-      = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) * blockHom htt (1, b) := by
-          rw [piOrth_mul_t_eq_blockHom htt, blockInr_apply]
-    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), 1) * (1, b)) := (map_mul _ _ _).symm
-    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), b) := by
-          rw [Prod.mk_mul_mk, mul_one, one_mul]
-
 private lemma piOrth_mul_t_mul_blockInr_commute (hQ : Q.Nondegenerate) {t : OGroup Q}
     (htt : t * t = 1) (b : OGroup (Q.restrict (commSp t))) :
     ((piOrth Q * t) * blockInr htt b) * t = t * ((piOrth Q * t) * blockInr htt b) := by
@@ -89,7 +54,7 @@ private lemma blockInr_neg_on_commSp {t : OGroup Q} (htt : t * t = 1)
     (hxneg : ((blockInr htt b₅ : OGroup Q) : V ≃ₗ[ZMod 3] V) x = -x) :
     (b₅ : commSp t ≃ₗ[ZMod 3] commSp t) ⟨x, hx⟩ = -⟨x, hx⟩ := by
   apply Subtype.ext
-  have h1 := blockInr_commSp_apply htt b₅ ⟨x, hx⟩
+  have h1 := blockInr_apply_commSp htt b₅ ⟨x, hx⟩
   rw [← h1]
   simpa using hxneg
 

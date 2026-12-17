@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,26 +14,6 @@ open Subgroup Equiv
 section Alt
 
 variable {A : Type*} [Group A] {m : ℕ}
-
-theorem isSimpleGroup_of_alt (hm : 5 ≤ m) (e : A ≃* alternatingGroup (Fin m)) :
-    IsSimpleGroup A := by
-  have : IsSimpleGroup (alternatingGroup (Fin m)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hm)
-  exact e.isSimpleGroup
-
-theorem center_eq_bot_of_alt (hm : 4 ≤ m) (e : A ≃* alternatingGroup (Fin m)) :
-    center A = ⊥ := by
-  have h := alternatingGroup.center_eq_bot (α := Fin m) (by simpa using hm)
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ center (alternatingGroup (Fin m)) := by
-    rw [mem_center_iff] at hx ⊢
-    intro g
-    have := hx (e.symm g)
-    simpa using congrArg e this
-  rw [h] at hx'
-  have h1 : e x = 1 := hx'
-  exact (e.injective (h1.trans (map_one e).symm))
 
 theorem exists_two_involutions_aux {α : Type*} [DecidableEq α] [Fintype α] (p0 p1 p2 p3 : α)
     (h01 : p0 ≠ p1) (h02 : p0 ≠ p2) (h03 : p0 ≠ p3) (h12 : p1 ≠ p2) (h13 : p1 ≠ p3)
@@ -97,7 +80,7 @@ theorem exists_two_involutions_of_alt (hm : 4 ≤ m) (e : A ≃* alternatingGrou
 
 theorem exists_noncomm_of_alt (hm : 4 ≤ m) (e : A ≃* alternatingGroup (Fin m)) :
     ∃ a b : A, a * b ≠ b * a := by
-  have hc := center_eq_bot_of_alt hm e
+  have hc := center_eq_bot_of_mulEquiv_alt hm e
   by_contra hcomm
   push Not at hcomm
   have hall : center A = ⊤ := by
@@ -117,7 +100,7 @@ theorem exists_noncomm_of_alt (hm : 4 ≤ m) (e : A ≃* alternatingGroup (Fin m
 theorem isQuasisimple_of_alt (hm : 5 ≤ m) (e : A ≃* alternatingGroup (Fin m)) :
     CFSG.Open.IsQuasisimple A := by
   have hs := isSimpleGroup_of_alt hm e
-  have hc := center_eq_bot_of_alt (by omega) e
+  have hc := center_eq_bot_of_mulEquiv_alt (by omega) e
   have hnc : ¬ ∀ a b : A, a * b = b * a := by
     obtain ⟨a, b, hab⟩ := exists_noncomm_of_alt (by omega) e
     exact fun h => hab (h a b)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327dS331
 public import CFSG.Quasithin.H13.A5S1327h
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 namespace CFSG.Quasithin.H13.A5
@@ -34,14 +36,14 @@ theorem exists_R1_not_comm_F4 (h331 : Stmt3_3_1_F4)
   push Not at hall
   by_cases hPR : pCoreOf 2 H ⊓ oTwoUpper H ≤ S.R1
   · exact S.false_of_P_le_R1_F4 h331 h311 hH hHZ hsolv hS3 hPR
-  obtain ⟨p, hpP, hpR⟩ := IsConcreteLE.not_le_iff_exists.1 hPR
+  obtain ⟨p, hpP, hpR⟩ := not_le_iff_exists_mem_notMem.1 hPR
   have hpT : p ∈ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH) hpP.1
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH) hpP.1
   have hpZ : ∀ z ∈ Zc, π ⟨p, hTI hpT⟩ * z * (π ⟨p, hTI hpT⟩)⁻¹ = z := by
     have hmem : π ⟨p, hTI hpT⟩ ∈ K ⊔ Zc := by
       rw [hc.sup_eq]
       exact S.map_oTwoUpper_le hpP.2
-    obtain ⟨k, hk, z', hz', he⟩ := exists_mul_of_mem_sup_comm hc.comm hmem
+    obtain ⟨k, hk, z', hz', he⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hmem
     intro z hz
     rw [he]
     have h1 : k * z = z * k := hc.comm k hk z hz

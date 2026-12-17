@@ -85,7 +85,7 @@ theorem pCharData_adjoint (τ : Tag) (K : Type) [Field K] [Finite K] (p : ℕ) [
     have key' := Subgroup.mem_subgroupOf.1 key
     refine Subgroup.mem_subgroupOf.2 (mem_parabolicRadicalIn.2 ?_)
     simpa using key'
-  have hQC : parabolicRadical τ K J ≤ adjointGroup τ K := parabolicRadical_le_adjointGroup J
+  have hQC : parabolicRadical τ K J ≤ adjointGroup τ K := HardMathSupport.Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' J
   have hQp : IsPGroup p (parabolicRadicalIn τ K J) := by
     obtain ⟨-, hQp, -⟩ := hLevi.2.2.2.2.2.2.2.2.2.2.2.2 p
     exact hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQC).symm

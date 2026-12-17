@@ -119,13 +119,6 @@ section Tern
 
 variable (h : UnitaryFieldData p f K)
 
-theorem ringChar_fixedField_ne_two (hp : p ≠ 2) : ringChar h.fixedField ≠ 2 := by
-  intro h2
-  have h3 : ((2 : ℕ) : h.fixedField) = 0 := (ringChar.spec h.fixedField 2).mpr (by rw [h2])
-  have h4 : ((2 : ℕ) : K) = 0 := by
-    rw [← map_natCast h.fixedField.subtype 2, h3, map_zero]
-  exact two_ne_zero_of_odd h hp (by exact_mod_cast h4)
-
 theorem exists_ternHom (hp : p ≠ 2) (d : Fin 3 → h.fixedField) (hd : ∀ i, d i ≠ 0) :
     ∃ Y : SpecialLinearGroup (Fin 2) h.fixedField →* Matrix (Fin 3) (Fin 3) K,
       (∀ x, (Y x).map h.bar = Y x) ∧
@@ -134,7 +127,7 @@ theorem exists_ternHom (hp : p ≠ 2) (d : Fin 3 → h.fixedField) (hd : ∀ i, 
       ∀ c : K, Y (QuaternionMatrices.slQuatI h.fixedField) ≠ c • 1 := by
   have := h.finite
   obtain ⟨ζ, hζ, hζs⟩ :=
-    LinearFlag.exists_ternary_isometry_hom (ringChar_fixedField_ne_two h hp) d hd
+    LinearFlag.exists_ternary_isometry_hom (GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp) d hd
   set ι : h.fixedField →+* K := h.fixedField.subtype with hι
   have hdet2 : ∀ x, ((ζ x : GL (Fin 3) h.fixedField) : Matrix (Fin 3) (Fin 3) h.fixedField).det ^ 2
       = 1 := fun x => by
@@ -323,7 +316,7 @@ theorem exists_comm_conj_of_bar (h : UnitaryFieldData p f K) (hp : p ≠ 2)
       simpa using this
     subst hc1
     obtain ⟨B, hBH, hBs, hBnd, -⟩ := hsym hμ1
-    have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => two_ne_zero_of_odd h hp (by
+    have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp (by
       rw [← map_ofNat h.fixedField.subtype 2, h0, map_zero])
     have : Invertible (2 : h.fixedField) := invertibleOfNonzero h2k
     obtain ⟨vb, hvb⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := B)

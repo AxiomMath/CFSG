@@ -10,15 +10,6 @@ open MulAction CFSG.Sporadic.Th CFSG.Sporadic.Mathieu.Native
 
 variable {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))} {D : Data} {a b : G}
 
-theorem closure_pair_eq_top {M : Type*} [Group M] {K : Subgroup M} {x y : M}
-    (hK : K = Subgroup.closure {x, y}) (hx : x ∈ K) (hy : y ∈ K) :
-    Subgroup.closure ({⟨x, hx⟩, ⟨y, hy⟩} : Set K) = ⊤ := by
-  subst hK
-  refine Eq.trans ?_ (Subgroup.closure_closure_coe_preimage (k := {x, y}))
-  congr 1
-  ext ⟨g, hg⟩
-  simp [Subtype.ext_iff]
-
 theorem card_stabilizer_eq {H X : Type*} [Group H] [MulAction H X] [IsPretransitive H X] (x : X)
     (hX : 0 < Nat.card X) : Nat.card (stabilizer H x) = Nat.card H / Nat.card X := by
   rw [← Subgroup.card_mul_index (stabilizer H x), index_stabilizer_of_transitive,

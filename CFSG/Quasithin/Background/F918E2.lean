@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.D2Offenders
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -14,13 +15,6 @@ namespace CFSG.Quasithin
 open SummandSwap
 
 variable {V : Type*} [CommGroup V]
-
-private theorem le_stabSub_of_forall {A : Subgroup (MulAut V)} {U : Subgroup V}
-    (h : ∀ g ∈ A, ∀ u ∈ U, g u ∈ U) : A ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hu => ?_, h g hg u⟩
-  have := h g⁻¹ (A.inv_mem hg) (g u) hu
-  simpa using this
 
 section TwoSummand
 
@@ -83,15 +77,10 @@ section Ranks
 
 variable [Finite V]
 
-omit [Finite V] in
-private theorem rk_map_aut (J : Subgroup V) (g : MulAut V) : rk ↥(J.map g.toMonoidHom) = rk J := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective (by exact g.injective)]
-
 private theorem rk_sup_map (hdisj : Disjoint I (I.map a.toMonoidHom)) :
     rk ↥(I ⊔ I.map a.toMonoidHom) = 2 * rk I := by
   have h := rk_sup_add_rk_inf I (I.map a.toMonoidHom)
-  rw [disjoint_iff.mp hdisj, rk_bot, rk_map_aut] at h
+  rw [disjoint_iff.mp hdisj, rk_bot, rk_map_aut_eq] at h
   omega
 
 private theorem two_summand_numerics (hAe : IsElemAbelian2 A) (haA : a ∈ A)
@@ -157,18 +146,9 @@ private theorem support_closed (hind : iSupIndep I) (hinj : Function.Injective I
   have h4 : g (y m₀) = 1 := Subgroup.disjoint_def.mp (hind (l m₀)) (hgy m₀) h3
   exact (hy m₀).2 (g.injective (by rw [h4, map_one]))
 
-private theorem map_mul_aut (g h : MulAut V) (J : Subgroup V) :
-    J.map (g * h).toMonoidHom = (J.map h.toMonoidHom).map g.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem mem_stabSub_iff_map {g : MulAut V} {J : Subgroup V} :
-    g ∈ stabSub J ↔ J.map g.toMonoidHom = J :=
-  CFSG.Quasithin.StabLat.mem_stabSub_iff_map
-
 private theorem inv_mul_mem_stabSub_of_map_eq {g h : MulAut V} {J : Subgroup V}
     (hgh : J.map g.toMonoidHom = J.map h.toMonoidHom) : g⁻¹ * h ∈ stabSub J := by
-  rw [mem_stabSub_iff_map, map_mul_aut, ← hgh, ← map_mul_aut, inv_mul_cancel]
+  rw [StabLat.mem_stabSub_iff_map, map_mul_aut', ← hgh, ← map_mul_aut', inv_mul_cancel]
   ext u
   simp
 
@@ -180,7 +160,7 @@ private theorem exists_partner (hind : iSupIndep I) {A : Subgroup (MulAut V)}
   obtain ⟨j, hj⟩ := hperm a haA i
   have hji : j ≠ i := by
     rintro rfl
-    exact haI (mem_stabSub_iff_map.mpr hj)
+    exact haI (StabLat.mem_stabSub_iff_map.mpr hj)
   exact ⟨j, hji, hj, by rw [hj]; exact hind.pairwiseDisjoint hji.symm⟩
 
 private theorem cosets_cover_of_fixed (hind : iSupIndep I)
@@ -214,7 +194,7 @@ private theorem cosets_cover_of_fixed (hind : iSupIndep I)
   obtain ⟨m', hm'⟩ := support_closed hind hinj hf hy hg' hk 0
   fin_cases m'
   · left
-    exact mem_stabSub_iff_map.mpr (by simpa using hm')
+    exact StabLat.mem_stabSub_iff_map.mpr (by simpa using hm')
   · right
     have h1 : (I i).map g.toMonoidHom = (I i).map a.toMonoidHom := by
       rw [hj]
@@ -248,16 +228,6 @@ private theorem commSub_ne_bot_of_moved {A : Subgroup (MulAut V)} {J : Subgroup 
     (haA : a ∈ A) {x : V} (hxJ : x ∈ J) (hmove : a x ≠ x) : commSub J A ≠ ⊥ := by
   rw [Ne, commSub_eq_bot_iff]
   exact fun h => hmove (h hxJ a haA)
-
-private theorem relIndex_le_two_of_cos {G : Type*} [Group G] {A S : Subgroup G} {a : G}
-    (haA : a ∈ A) (hcos : ∀ g ∈ A, g ∈ S ∨ a⁻¹ * g ∈ S) : (A ⊓ S).relIndex A ≤ 2 := by
-  refine relIndex_le_of_cover ![1, a] (fun m => ?_) (fun g hg => ?_)
-  · fin_cases m
-    · exact A.one_mem
-    · exact haA
-  · rcases hcos g hg with h | h
-    · exact ⟨0, by simpa using ⟨hg, h⟩⟩
-    · exact ⟨1, by simpa using ⟨A.mul_mem (A.inv_mem haA) hg, h⟩⟩
 
 private theorem rk_eq_add_one {A B : Subgroup (MulAut V)} (hBA : B < A)
     (hle : B.relIndex A ≤ 2) : rk A = rk B + 1 := by
@@ -306,7 +276,7 @@ theorem d29_quadratic (_hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
     (hB : A ⊓ stabSub (I i) < A) :
     commSub (commSub (I i) (A ⊓ stabSub (I i))) (A ⊓ stabSub (I i)) = ⊥ := by
   obtain ⟨⟨⟨hA2, -⟩, hAk⟩, -⟩ := hA
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt hB
+  obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt hB
   have haI : a ∉ stabSub (I i) := fun h => haB ⟨haA, h⟩
   obtain ⟨j, -, hj, hdisj⟩ := exists_partner hind hperm haA haI
   have hfixA : commSeries A 2 ≤ fixV A := commSub_eq_bot_iff.mp hAk
@@ -350,8 +320,8 @@ private theorem four_summands_absurd (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup
   obtain ⟨k₃, hk₃⟩ := hperm c hcA i
   obtain ⟨k₄, hk₄⟩ := hperm c hcA k₂
   rw [← hk₂] at hk₄
-  have hS₁ : (I i).map (1 : MulAut V).toMonoidHom = I i := mem_stabSub_iff_map.mp (one_mem _)
-  have hS₄ : (I i).map (c * a).toMonoidHom = I k₄ := (map_mul_aut c a (I i)).trans hk₄
+  have hS₁ : (I i).map (1 : MulAut V).toMonoidHom = I i := StabLat.mem_stabSub_iff_map.mp (one_mem _)
+  have hS₄ : (I i).map (c * a).toMonoidHom = I k₄ := (map_mul_aut' c a (I i)).trans hk₄
   have hne : ∀ g h : MulAut V, g⁻¹ * h ∉ stabSub (I i) →
       (I i).map g.toMonoidHom ≠ (I i).map h.toMonoidHom :=
     fun g h hgh heq => hgh (inv_mul_mem_stabSub_of_map_eq heq)
@@ -499,7 +469,7 @@ private theorem four_summands_absurd (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup
   have hrkU : rk ↥U = 2 * rk (I i) := by rw [hU]; exact rk_sup_map hdisj
   have hrkW : rk ↥W = 4 * rk (I i) := by
     have h := rk_sup_add_rk_inf U (U.map c.toMonoidHom)
-    rw [disjoint_iff.mp hdisjU, rk_bot, rk_map_aut, ← hW] at h
+    rw [disjoint_iff.mp hdisjU, rk_bot, rk_map_aut_eq, ← hW] at h
     omega
   have hfixW : ∀ v ∈ W ⊓ fixV A, ∃ y ∈ I i, (y * a y) * c (y * a y) = v := by
     rintro v ⟨hvW, hvA⟩
@@ -589,7 +559,7 @@ theorem d29_index_le_two (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
     (hperm : ∀ g ∈ A, ∀ i, ∃ j, (I i).map g.toMonoidHom = I j) (i : ι) :
     (A ⊓ stabSub (I i)).relIndex A ≤ 2 := by
   by_cases hB : A ⊓ stabSub (I i) < A
-  · obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt hB
+  · obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt hB
     have hcos := d29_cover hV hA hind hrank hperm i haA (fun h => haB ⟨haA, h⟩)
     exact relIndex_le_two_of_cos haA hcos
   · have : A ≤ A ⊓ stabSub (I i) := by
@@ -605,7 +575,7 @@ theorem d29_quadratic_case (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V
     (hperm : ∀ g ∈ A, ∀ i, ∃ j, (I i).map g.toMonoidHom = I j) (i : ι)
     (hq : commSeries A 2 = ⊥) (hB : A ⊓ stabSub (I i) < A) :
     rk (I i) = 2 ∧ rAV A = 2 ∧ (Nat.card A = 2 ∨ A ⊓ stabSub (I i) ∈ kRPlusLe X 2 2) := by
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt hB
+  obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt hB
   have haI : a ∉ stabSub (I i) := fun h => haB ⟨haA, h⟩
   obtain ⟨⟨⟨hA2, hAr⟩, -⟩, hAplus⟩ := hA
   have hAe : IsElemAbelian2 A := hA2.isElemAbelian2
@@ -699,7 +669,7 @@ theorem d29_rank_drop (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
     (hperm : ∀ g ∈ A, ∀ i, ∃ j, (I i).map g.toMonoidHom = I j) (i : ι)
     (hB : A ⊓ stabSub (I i) < A) (hi : 2 < rk (I i)) :
     ∃ ε : ℚ, 0 < ε ∧ autSub (A ⊓ stabSub (I i)) (I i) ∈ Rle (autSub X (I i)) (rAV A - ε) := by
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt hB
+  obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt hB
   have haI : a ∉ stabSub (I i) := fun h => haB ⟨haA, h⟩
   have hcos := d29_cover hV hA hind hrank hperm i haA haI
   obtain ⟨⟨⟨hA2, hAr⟩, -⟩, hAplus⟩ := hA

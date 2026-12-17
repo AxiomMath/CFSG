@@ -5,6 +5,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYStruct
 public import CFSG.GH74.GLS.C3.Layer1.Th2L84
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -20,11 +22,11 @@ theorem pPrimeCoreOf_HV (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     pPrimeCoreOf 2 (HV K V) = OV V := by
   refine le_antisymm ?_ ?_
   · show pPrimeCoreOf 2 (HV K V) ≤ pPrimeCoreOf 2 (normalizer (V : Set G))
-    refine le_pPrimeCoreOf_of_norm ((TwoThin.pPrimeCoreOf_le _).trans (HYSetup.HV_le_N K V)) ?_
-      (TwoThin.card_pPrimeCoreOf_odd _)
+    refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _).trans (HYSetup.HV_le_N K V)) ?_
+      (Stage2.Signalizer.L52Two.odd_card_O _)
     intro n hn o ho
     exact C3.Layer1.U1a.pPrimeCoreOf_norm (hS.hnormH hG) hn ho
-  · refine le_pPrimeCoreOf_of_norm le_sup_right ?_ (TwoThin.card_pPrimeCoreOf_odd _)
+  · refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' le_sup_right ?_ (Stage2.Signalizer.L52Two.odd_card_O _)
     intro h hh o ho
     exact HYSetup.OV_norm V h (HYSetup.HV_le_N K V hh) o ho
 
@@ -46,7 +48,7 @@ theorem exists_thetaHK (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     refine ⟨⟨l, hl⟩, ?_⟩
     show (QuotientGroup.mk ⟨l, hLK hl⟩ : kBar K) = QuotientGroup.mk k
     rw [QuotientGroup.eq]
-    obtain ⟨hoK, hocore⟩ := Setup91.mem_pPrimeCoreOf_iff.1 ho
+    obtain ⟨hoK, hocore⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
     have : (⟨l, hLK hl⟩ : ↥K)⁻¹ * k = ⟨o, hoK⟩ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -57,12 +59,12 @@ theorem exists_thetaHK (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     intro b
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective b
     obtain ⟨l, hl, o, ho, hho⟩ :=
-      (mem_sup_iff_mul_of_le_normalizer (HYSetup.lamV_le_normalizer_OV K V)).1 h.2
+      (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (HYSetup.lamV_le_normalizer_OV K V)).1 h.2
     refine ⟨⟨l, hl⟩, ?_⟩
     show (QuotientGroup.mk ⟨l, hLH hl⟩ : kBar (HV K V)) = QuotientGroup.mk h
     rw [QuotientGroup.eq]
     have hoO : o ∈ pPrimeCoreOf 2 (HV K V) := (pPrimeCoreOf_HV hG hS).symm ▸ ho
-    obtain ⟨hoH, hocore⟩ := Setup91.mem_pPrimeCoreOf_iff.1 hoO
+    obtain ⟨hoH, hocore⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 hoO
     have : (⟨l, hLH hl⟩ : ↥(HV K V))⁻¹ * h = ⟨o, hoH⟩ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -75,20 +77,20 @@ theorem exists_thetaHK (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
     rw [QuotientGroup.eq_one_iff]
     constructor
     · intro h
-      have : (l : G) ∈ pPrimeCoreOf 2 (HV K V) := Setup91.mem_pPrimeCoreOf_iff.2 ⟨hLH l.2, h⟩
+      have : (l : G) ∈ pPrimeCoreOf 2 (HV K V) := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hLH l.2, h⟩
       rwa [pPrimeCoreOf_HV hG hS] at this
     · intro h
       have : (l : G) ∈ pPrimeCoreOf 2 (HV K V) := by rwa [pPrimeCoreOf_HV hG hS]
-      exact (Setup91.mem_pPrimeCoreOf_iff.1 this).2
+      exact (Bg.Iii2.mem_pPrimeCoreOf_iff.1 this).2
   have hK1 : ∀ l : ↥(lamV K V), fK l = 1 ↔ (l : G) ∈ pPrimeCoreOf 2 K := by
     intro l
     show (QuotientGroup.mk (⟨l, hLK l.2⟩ : ↥K) : kBar K) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
     constructor
     · intro h
-      exact Setup91.mem_pPrimeCoreOf_iff.2 ⟨hLK l.2, h⟩
+      exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hLK l.2, h⟩
     · intro h
-      exact (Setup91.mem_pPrimeCoreOf_iff.1 h).2
+      exact (Bg.Iii2.mem_pPrimeCoreOf_iff.1 h).2
   have hker : fH.ker = fK.ker := by
     ext l
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, hH1, hK1]
@@ -147,7 +149,7 @@ theorem inf_HV_eq (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
   refine le_antisymm ?_ (le_inf le_sup_left hPH)
   rintro s ⟨hs, hsH⟩
   obtain ⟨p, hp, q, hq, rfl⟩ :=
-    C3.Layer1.Bk.mem_sup_of_commute (A := T ⊓ K) (B := normalizer (V : Set G) ⊓ (T ⊓ CxK x K))
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := T ⊓ K) (C := normalizer (V : Set G) ⊓ (T ⊓ CxK x K))
       (fun a ha b hb => hPQ.comm a ha b hb.2) hs
   have hqH : q ∈ HV K V := by
     have := (HV K V).mul_mem ((HV K V).inv_mem (hPH hp)) hsH
@@ -165,7 +167,7 @@ theorem inf_YV_eq (hG : C3Hyp G) (hS : HYSetup x y K T S V) :
   refine le_antisymm ?_ (le_inf le_sup_right (hS.Q₁_le_YV hG))
   rintro s ⟨hs, hsY⟩
   obtain ⟨p, hp, q, hq, rfl⟩ :=
-    C3.Layer1.Bk.mem_sup_of_commute (A := T ⊓ K) (B := normalizer (V : Set G) ⊓ (T ⊓ CxK x K))
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := T ⊓ K) (C := normalizer (V : Set G) ⊓ (T ⊓ CxK x K))
       (fun a ha b hb => hPQ.comm a ha b hb.2) hs
   have hqY : q ∈ YV K V := hS.Q₁_le_YV hG hq
   have hpY : p ∈ YV K V := by
@@ -186,9 +188,9 @@ theorem mem_normalizer_P_Q₁ (hG : C3Hyp G) (hS : HYSetup x y K T S V) {m : G}
   have hmY : m ∈ normalizer ((YV K V : Subgroup G) : Set G) :=
     C3.Layer1.U1a.mem_normalizer_of_norm (hS.YV_norm hG) hmN
   constructor
-  · have := Th2.mem_normalizer_inf' hmS hmH
+  · have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmS hmH
     rwa [inf_HV_eq hG hS] at this
-  · have := Th2.mem_normalizer_inf' hmS hmY
+  · have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmS hmY
     rwa [inf_YV_eq hG hS] at this
 
 theorem conj_mem_U (hG : C3Hyp G) (hS : HYSetup x y K T S V) {U : Subgroup G}
@@ -215,6 +217,6 @@ theorem mem_M_of_normalizes_S₀ (hG : C3Hyp G) (hS : HYSetup x y K T S V) {M U 
     refine ⟨fun hu => conj_mem_U hG hS hU hmN hmP u hu, fun hu => ?_⟩
     have := conj_mem_U hG hS hU (Subgroup.inv_mem _ hmN) (Subgroup.inv_mem _ hmP) _ hu
     simpa [mul_assoc] using this
-  exact hUQ₁ (Th2.mem_normalizer_sup hmU hmQ)
+  exact hUQ₁ (mem_normalizer_sup_of_mem hmU hmQ)
 
 end CFSG.GH74.GLS.Th2.NV7

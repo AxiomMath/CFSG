@@ -58,10 +58,6 @@ section Model
 
 variable {p e : ℕ} [Fact p.Prime] [NeZero e]
 
-theorem odd_natCard_galoisField_f4 (hp2 : p ≠ 2) : Odd (Nat.card (GaloisField p e)) := by
-  rw [GaloisField.card p e (NeZero.ne e)]
-  exact (Fact.out : p.Prime).odd_of_ne_two hp2 |>.pow
-
 theorem rootDiagUnit_corootDiagF4_mul_self {F : Type} [Field F] (δ : Fin (Tag.rank .F4) → ℤ) :
     rootDiagUnit .F4 (corootDiagF4 δ (-1 : Fˣ)) *
       rootDiagUnit .F4 (corootDiagF4 δ (-1 : Fˣ)) = 1 := by
@@ -103,7 +99,7 @@ theorem hbase_f4 (hp2 : p ≠ 2) :
         x * c * x⁻¹ ∈ excSignGroup .F4 p e := by
   intro c hcR hc2 ⟨g, z, hz, hzc, hcg⟩
   have hK : ringChar (GaloisField p e) ≠ 2 := ringChar_galoisField_ne_two hp2
-  have hKodd := odd_natCard_galoisField_f4 (p := p) (e := e) hp2
+  have hKodd := odd_natCard_galoisField_of_ne_two (p := p) (e := e) hp2
   rcases central_stdRankOne_f4 hK hz hzc with hz1 | hzd
   ·
     have hc1 : c = 1 := by

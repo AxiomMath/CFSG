@@ -35,7 +35,7 @@ theorem invOK_eq_tblEq (hn : n < 2 ^ 32) (P R : Table) :
     invOK n P R = tblEq n (compT n R P) (idT n) := by
   unfold invOK tblEq
   apply Bool.eq_iff_iff.2
-  rw [CFSG.KC.Misc.RuBase.allIn_iff, CFSG.KC.Misc.RuBase.allIn_iff]
+  rw [KS.TW.allIn_iff, KS.TW.allIn_iff]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   have e1 : ap (compT n R P) i = ap R (ap P i) := by
     unfold ap compT

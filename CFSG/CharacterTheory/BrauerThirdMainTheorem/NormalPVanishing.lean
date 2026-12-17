@@ -87,8 +87,8 @@ theorem normalPSubgroup_centralChar_vanishes (prime : ℕ) (hprime : prime.Prime
     intro quotient
     simp only [reduced, localCoefficientAlgebra, map_sum, MonoidAlgebra.mapRingHom_single,
       MonoidAlgebra.mapDomainAlgHom_apply, MonoidAlgebra.mapDomain_single, MonoidAlgebra.coeff_sum,
-      Finset.sum_apply', MonoidAlgebra.coeff_single, Finsupp.single_apply, MonoidAlgebra.coeff_zero,
-      Finsupp.zero_apply]
+      _root_.sum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply, MonoidAlgebra.coeff_zero,
+      zero_apply, @eq_comm _ quotient]
     let localWeights : G → localCoefficientSubring m hm := fun element =>
       if (QuotientGroup.mk' subgroup) element = quotient then
         ⟨coefficients element, hcoefficients.1 element⟩ else 0

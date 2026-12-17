@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontri
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowSupplements
 public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,30 +94,10 @@ theorem mem_normalizer_C_of_commute {g x : G} (hgx : g * x = x * g) :
     g ∈ normalizer ((C x : Subgroup G) : Set G) :=
   le_normalizer (mem_centralizer_singleton_iff.mpr hgx)
 
-theorem mem_normalizer_commutator_zpowers {K : Subgroup G} {g x : G}
-    (hgK : g ∈ normalizer (K : Set G)) (hgx : g * x = x * g) :
-    g ∈ normalizer ((⁅K, zpowers x⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hgK ⊢
-  rw [map_commutator, hgK, MonoidHom.map_zpowers]
-  congr 2
-  change g * x * g⁻¹ = x
-  rw [hgx, mul_inv_cancel_right]
-
 section Abelian
 
 variable {K : Subgroup G} (hab : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) (hodd : Odd (Nat.card K))
   {x : G} (hx : orderOf x = 2) (hxK : x ∈ normalizer (K : Set G))
-
-include hx in
-theorem eq_one_or_eq_of_mem_zpowers {g : G} (hg : g ∈ zpowers x) : g = 1 ∨ g = x := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
-  have hx2 : x ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← hx, pow_orderOf_eq_one]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' n
-  · left
-    rw [hm, zpow_mul, hx2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
 
 include hodd in
 theorem eq_one_of_conj_eq_self_of_conj_eq_inv {h : G} (hhK : h ∈ K) (h₁ : x * h * x⁻¹ = h)
@@ -375,7 +357,7 @@ theorem isSylowOf_inf_O_of_isMaxInvIn [Finite G] {p : ℕ} (hp : p.Prime) {A H P
         rw [hn]
         exact (hp.eq_two_or_odd'.resolve_left hp2).pow
       have hsup : Odd (Nat.card ((CFSG.oddCore H) ⊔ P.subgroupOf H : Subgroup H)) := by
-        refine ComponentClassification.OddCore.odd_card_sup _ _
+        refine GH74.GLS.SP.Local.zstar_odd_card_sup _ _
           (ComponentClassification.OddCore.odd_card H) ?_
         rw [Nat.card_congr (subgroupOfEquivOfLe hPH).toEquiv]
         exact hPodd
@@ -393,7 +375,7 @@ theorem isSylowOf_inf_O_of_isMaxInvIn [Finite G] {p : ℕ} (hp : p.Prime) {A H P
     let _action := SignalizerFunctor.Helpers.conjugationAction A R hAR
     obtain ⟨Q, hPQ, hQ⟩ := SignalizerFunctor.Helpers.invariant_sylow_containing 2 p
       Nat.prime_two hp hA hcop (P.subgroupOf R) hPp.comap_subtype
-      (SignalizerFunctor.Helpers.normalized_subgroup_invariant_subgroup A R P hAR hAP)
+      (SignalizerFunctor.Helpers.normalized_subgroupOf_invariant A R P hAR hAP)
     set Q' : Subgroup G := (Q : Subgroup R).map R.subtype with hQ'
     have hPQ' : P ≤ Q' := by
       rw [hQ', ← map_subgroupOf_eq_of_le (le_sup_right : P ≤ R)]

@@ -296,7 +296,7 @@ theorem sextDual_parts :
       (∀ a ∈ baseTrios, ∀ b ∈ baseTrios, a = b ∨
         Native.meets (Native.trioList ())[a]! (Native.trioList ())[b]! =
           !(baseSpreads.any fun D => D.contains a && D.contains b)) := by
-  have h : Native.sextDualCheck () = true := Certificates.certificate89017
+  have h : Native.sextDualCheck () = true := CertificateChecks.Batch89017.check_holds
   simp only [Native.sextDualCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,18 +13,6 @@ open CFSG.RankThree.PartTwo.KFacts
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 namespace RowV
-
-theorem prime_pow_eq_eight {p e : ℕ} (hp : p.Prime) (h : p ^ e = 8) : p = 2 ∧ e = 3 := by
-  have he : e ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp2 : p = 2 := by
-    have hdvd : p ∣ 2 ^ 3 := by
-      rw [show (2 : ℕ) ^ 3 = 8 from rfl, ← h]
-      exact dvd_pow_self p he
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (h.trans (by norm_num))⟩
 
 theorem isType429_u38_of_dvd {X : Type} [Group X] [Finite X] [Group.IsPerfect X] {N B : ℕ}
     (hN : 0 < N) (hd : Nat.card X ∣ N) (hB : 3 * N < B ^ 3 * ((B ^ 2 - 1) * (B ^ 3 - 1)))

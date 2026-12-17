@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B0a
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,23 +12,17 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
 
-private lemma y6_t_sq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t * t = 1 := by
+public lemma y6_t_sq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t * t = 1 := by
   have hpow := pow_orderOf_eq_one t
   rw [h.t_ord] at hpow
   simpa [pow_two] using hpow
 
-private lemma y6_t_inv_eq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t⁻¹ = t :=
+public lemma y6_t_inv_eq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t⁻¹ = t :=
   inv_eq_of_mul_eq_one_right (y6_t_sq h)
-
-private lemma y6_t_conj_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv : v ∈ V) :
-    t * v * t⁻¹ = v⁻¹ := by
-  rw [h.hV] at hv
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← conj_zpow, h.t_inv, inv_zpow]
 
 private lemma y6_t_mul_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv : v ∈ V) :
     t * v = v⁻¹ * t := by
-  have hc := congrArg (· * t) (y6_t_conj_V h hv)
+  have hc := congrArg (· * t) (y6_conj_t_eq_inv h hv)
   simpa [mul_assoc] using hc
 
 private lemma y6_V_ab (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {x y : G} (hx : x ∈ V)
@@ -50,14 +45,6 @@ private lemma y6_V_sq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv :
     exact zpow_mul' u k (2 : ℤ)
   rw [hthis]
 
-private lemma y6_comm_A_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
-    ∀ a ∈ A, ∀ v ∈ V, a * v = v * a := by
-  intro a ha v hv
-  rw [h.hV] at hv
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have hcomm : Commute a u := h.u_cent a ha
-  exact (hcomm.zpow_right k).eq
-
 private lemma y6_C0_elems (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ c ∈ C0, c ∈ V ∨ ∃ v ∈ V, c = v * t := by
   intro c hc
@@ -71,7 +58,7 @@ private lemma y6_C0_elems (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
 private lemma y6_comm_V_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv : v ∈ V) :
     ⁅v, t⁆ = v ^ 2 := by
   have hconj : t * v⁻¹ * t⁻¹ = v := by
-    simpa using y6_t_conj_V h (V.inv_mem hv)
+    simpa using y6_conj_t_eq_inv h (V.inv_mem hv)
   rw [commutatorElement_def]
   calc v * t * v⁻¹ * t⁻¹ = v * (t * v⁻¹ * t⁻¹) := by group
     _ = v * v := by rw [hconj]
@@ -150,19 +137,19 @@ private lemma y6_comm_mul_mul (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a a'
 theorem y6_C1_elems (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ x ∈ A ⊔ C0, ∃ a ∈ A, ∃ c ∈ C0, x = a * c := by
   intro x hx
-  exact CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute (y6_C0_comm h) hx
+  exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (y6_C0_comm h) hx
 
 theorem y6_AV_elems (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ x ∈ A ⊔ V, ∃ a ∈ A, ∃ v ∈ V, x = a * v := by
   intro x hx
-  exact CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute (y6_comm_A_V h) hx
+  exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (y6_A_comm_V h) hx
 
 theorem y6_C1_le_N_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     A ⊔ C0 ≤ normalizer (V : Set G) := by
   apply sup_le
   · rw [Subgroup.le_set_normalizer_iff]
     intro a ha v hv
-    rw [y6_comm_A_V h a ha v hv]
+    rw [y6_A_comm_V h a ha v hv]
     simpa [mul_assoc] using hv
   · rw [h.hC0, Subgroup.closure_le]
     intro x hx
@@ -175,7 +162,7 @@ theorem y6_C1_le_N_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
       intro v
       constructor
       · intro hv
-        rw [y6_t_conj_V h hv]
+        rw [y6_conj_t_eq_inv h hv]
         exact V.inv_mem hv
       · intro hv
         have h1 : t * (t * v * t⁻¹) * t⁻¹ = v := by
@@ -183,7 +170,7 @@ theorem y6_C1_le_N_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
           rw [show t * (t * v * t) * t = (t * t) * v * (t * t) by group]
           rw [y6_t_sq h]
           group
-        have h2 := y6_t_conj_V h hv
+        have h2 := y6_conj_t_eq_inv h hv
         rw [h1] at h2
         rw [h2]
         exact V.inv_mem hv
@@ -246,7 +233,7 @@ theorem y6_cent_C1_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     calc (a * v0) * v = a * (v0 * v) := by group
       _ = a * (v * v0) := by rw [y6_V_ab h hv0 hv]
       _ = (a * v) * v0 := by group
-      _ = (v * a) * v0 := by rw [y6_comm_A_V h a ha v hv]
+      _ = (v * a) * v0 := by rw [y6_A_comm_V h a ha v hv]
       _ = v * (a * v0) := by group
 
 theorem y6_cen_AV (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
@@ -260,7 +247,7 @@ theorem y6_cen_AV (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
   have hcomm_A : ∀ b ∈ A, a * b = b * a := by
     intro b hb
     have h1 : (a * v) * b = b * (a * v) := hcen' b (Subgroup.mem_sup_left hb)
-    have hvb : v * b = b * v := (y6_comm_A_V h b hb v hv).symm
+    have hvb : v * b = b * v := (y6_A_comm_V h b hb v hv).symm
     have h2 : (a * b) * v = (b * a) * v := by
       calc (a * b) * v = a * (b * v) := by group
         _ = a * (v * b) := by rw [← hvb]
@@ -274,7 +261,7 @@ theorem y6_cen_AV (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     intro b hb
     exact hcomm_A b (by rw [h.hA]; exact hb)
   rw [hxeq]
-  rcases y6q8_cen h.rel h.z_ne hA32 a haA hcomm_A' with ha1 | haz
+  rcases y6q8_cen_aux h.rel h.z_ne hA32 a haA hcomm_A' with ha1 | haz
   · rw [ha1, one_mul]
     exact hv
   · rw [haz]

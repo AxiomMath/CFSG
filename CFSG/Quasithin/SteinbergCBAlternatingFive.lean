@@ -1,16 +1,14 @@
 module
 
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
 namespace CFSG.Quasithin.SteinbergCB
 
 open Equiv Equiv.Perm Subgroup CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem sq_eq_one_of_pow_four_alternating_five :
-    ∀ g : alternatingGroup (Fin 5), g ^ 4 = 1 → g ^ 2 = 1 := by
-  decide +kernel
 
 theorem centralizer_involution_alternating_five :
     ∀ t : alternatingGroup (Fin 5), t ≠ 1 → t ^ 2 = 1 →
@@ -29,7 +27,7 @@ theorem involution_iff_cycleType_alternating_five (g : alternatingGroup (Fin 5))
     obtain ⟨n, hn⟩ := cycleType_prime_order (hord ▸ Nat.prime_two)
     rw [hord] at hn
     have hsum := sum_cycleType (g : Perm (Fin 5))
-    have hle : (g : Perm (Fin 5)).support.card ≤ 5 :=
+    have hle : (g : Perm (Fin 5)).supportFinset.card ≤ 5 :=
       (Finset.card_le_univ _).trans (Fintype.card_fin 5).le
     have hsign := sign_of_cycleType (g : Perm (Fin 5))
     rw [mem_alternatingGroup.1 g.2, hn, Multiset.sum_replicate, Multiset.card_replicate,
@@ -48,19 +46,6 @@ theorem involution_iff_cycleType_alternating_five (g : alternatingGroup (Fin 5))
     refine ⟨by rw [← hord]; exact pow_orderOf_eq_one g, fun h1 => ?_⟩
     rw [h1, orderOf_one] at hord
     exact absurd hord (by norm_num)
-
-theorem nat_card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem nat_card_sylow_two_alternating_five (P : Sylow 2 (alternatingGroup (Fin 5))) :
-    Nat.card P = 4 := by
-  rw [Sylow.card_eq_multiplicity, nat_card_alternating_five]
-  have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h60, Nat.factorization_mul_apply_of_coprime (by decide), Nat.factorization_pow,
-    Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by decide)]
-  norm_num
 
 theorem sylow_eq_centralizer (P : Sylow 2 (alternatingGroup (Fin 5)))
     {t : alternatingGroup (Fin 5)} (htP : t ∈ P) (ht1 : t ≠ 1) :
@@ -181,8 +166,8 @@ theorem alternating_five_unique_Sylow_two_containment_and_solvable_normalizer :
   have huniq : ∀ (P Q : Sylow 2 (alternatingGroup (Fin 5))) (t : alternatingGroup (Fin 5)),
       t ∈ P → t ∈ Q → t ≠ 1 → P = Q := fun P Q t htP htQ ht1 =>
     Sylow.ext ((sylow_eq_centralizer P htP ht1).trans (sylow_eq_centralizer Q htQ ht1).symm)
-  refine ⟨nat_card_alternating_five, fun P => ?_, fun H hH hH1 => ?_, fun P Q hPQ => ?_,
-    by rw [nat_card_alternating_five]; norm_num, isSolvable_outer_alternatingGroup (Or.inl rfl)⟩
+  refine ⟨card_alternatingGroup_fin_five, fun P => ?_, fun H hH hH1 => ?_, fun P Q hPQ => ?_,
+    by rw [card_alternatingGroup_fin_five]; norm_num, isSolvable_outer_alternatingGroup (Or.inl rfl)⟩
   · have hcard := nat_card_sylow_two_alternating_five P
     obtain ⟨α, hfix, hmem⟩ := sylow_two_alternating_five P
     have hcomm := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (G := P)

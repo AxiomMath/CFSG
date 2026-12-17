@@ -163,14 +163,10 @@ section WeylReps
 
 variable {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 
-theorem WSL_eq_td4 : (WSL : SL(2, K)) = uSL 1 * vSL (-1) * uSL 1 := by
-  apply SL2_ext <;> simp [coe_uSL, coe_vSL, Matrix.SpecialLinearGroup.coe_mul, WSL,
-    Matrix.mul_apply, Fin.sum_univ_two]
-
 include hσ in
 theorem slShort_WSL : slShort σ hσ WSL = nHat σ (ng 1) := by
   apply Subtype.ext
-  rw [WSL_eq_td4]
+  rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL]
   simp only [map_mul, Subgroup.coe_mul]
   rw [uSL_eq_sl2Upper, vSL_eq_sl2Lower, slShort_upper, slShort_lower, nHat_val, nHatE_one_eq]
   simp [map_one, map_neg]

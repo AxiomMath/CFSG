@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10ASet
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,29 +24,6 @@ theorem fzr_a_V_one : fzrAV t tau lam 1 = t := by
 
 theorem fzr_a_V_two : fzrAV t tau lam 2 = tau := by
   simp [fzrAV]
-
-private lemma fzrAux_three {a b c : G} (hab : a * b = b * a) (hac : a * c = c * a)
-    (hbc : b * c = c * b) (p q r p' q' r' : ℕ) :
-    a ^ p * b ^ q * c ^ r * (a ^ p' * b ^ q' * c ^ r') =
-      a ^ (p + p') * b ^ (q + q') * c ^ (r + r') := by
-  have hab' : Commute a b := hab
-  have hac' : Commute a c := hac
-  have hbc' : Commute b c := hbc
-  have hca : c ^ r * a ^ p' = a ^ p' * c ^ r := ((hac'.symm.pow_left r).pow_right p').eq
-  have hcb : c ^ r * b ^ q' = b ^ q' * c ^ r := ((hbc'.symm.pow_left r).pow_right q').eq
-  have hba : b ^ q * a ^ p' = a ^ p' * b ^ q := ((hab'.symm.pow_left q).pow_right p').eq
-  calc
-    a ^ p * b ^ q * c ^ r * (a ^ p' * b ^ q' * c ^ r')
-        = a ^ p * b ^ q * (c ^ r * a ^ p') * b ^ q' * c ^ r' := by group
-    _ = a ^ p * b ^ q * (a ^ p' * c ^ r) * b ^ q' * c ^ r' := by rw [hca]
-    _ = a ^ p * b ^ q * a ^ p' * c ^ r * b ^ q' * c ^ r' := by group
-    _ = a ^ p * b ^ q * a ^ p' * (c ^ r * b ^ q') * c ^ r' := by group
-    _ = a ^ p * b ^ q * a ^ p' * (b ^ q' * c ^ r) * c ^ r' := by rw [hcb]
-    _ = a ^ p * (b ^ q * a ^ p') * b ^ q' * c ^ r * c ^ r' := by group
-    _ = a ^ p * (a ^ p' * b ^ q) * b ^ q' * c ^ r * c ^ r' := by rw [hba]
-    _ = a ^ p * a ^ p' * (b ^ q * b ^ q') * (c ^ r * c ^ r') := by group
-    _ = a ^ (p + p') * b ^ (q + q') * c ^ (r + r') := by
-      rw [← pow_add a p p', ← pow_add b q q', ← pow_add c r r']
 
 private lemma fzrAux_xor_bits (v w : ℕ) (hv : v < 8) (hw : w < 8) :
     (v % 2 + w % 2) % 2 = (v ^^^ w) % 2 ∧
@@ -69,7 +49,7 @@ theorem fzr_a_V_mul (ht : t * t = 1) (htau : tau * tau = 1) (hlam : lam * lam = 
   have hl2 : lam ^ 2 = 1 := by simpa [pow_two] using hlam
   obtain ⟨hb0, hb1, hb2⟩ := fzrAux_xor_bits v w hv hw
   unfold fzrAV
-  rw [fzrAux_three (a := t) (b := tau) (c := lam) httau htlam htaulam
+  rw [mul_axes (a₀ := t) (a₁ := tau) (a₂ := lam) httau htlam htaulam
     (v % 2) (v / 2 % 2) (v / 4 % 2) (w % 2) (w / 2 % 2) (w / 4 % 2)]
   rw [fzrAux_pow_mod_two t ht2 (v % 2 + w % 2),
     fzrAux_pow_mod_two tau hs2 (v / 2 % 2 + w / 2 % 2),
@@ -83,10 +63,6 @@ private lemma fzrAux_step {a b s : G} {M : Mat} (hact : FzR10AAct a b s M) {e n 
   rcases he with rfl | rfl
   · simp
   · simpa using hact n hn
-
-private lemma fzrAux_conj_split (A B C X : G) :
-    (A * B * C) * X * (A * B * C)⁻¹ = A * (B * (C * X * C⁻¹) * B⁻¹) * A⁻¹ := by
-  group
 
 private lemma fzrAux_vAct_eq (Mt Ms Ml : Mat) (v q : ℕ) :
     vAct Mt Ms Ml v q =
@@ -154,11 +130,6 @@ private lemma fzrAux_lam_notin_R (S : FzR10ASet t tau lam rho Z E W Q R T P a b)
   intro hlamR
   obtain ⟨z, hzZ, hz⟩ := S.str.lam_Z
   exact hz (S.str.R_Z lam hlamR z hzZ)
-
-private lemma fzrAux_mul_mem_cancel {H : Subgroup G} {x y : G} (hx : x ∈ H)
-    (hxy : x * y ∈ H) : y ∈ H := by
-  have h := H.mul_mem (H.inv_mem hx) hxy
-  rwa [show x⁻¹ * (x * y) = y by group] at h
 
 theorem fzr_a_V_mem_P (S : FzR10ASet t tau lam rho Z E W Q R T P a b) (htP : t ∉ P) {u : ℕ}
     (hu : u < 8) (h : fzrAV t tau lam u ∈ P) : u = 0 := by

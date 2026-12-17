@@ -4,6 +4,8 @@ public import CFSG.Quasithin.AppendixH.H9.H93.S8CentSwap
 public import CFSG.Quasithin.AppendixH.H9.H93.S8CentTriple
 public import CFSG.Quasithin.AppendixH.H9.H93.S8Part1.CentralizerTransfer
 public import CFSG.Quasithin.AppendixH.H9.H93.S8Part1.OuterInvolutions
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 

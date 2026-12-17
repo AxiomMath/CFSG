@@ -28,8 +28,8 @@ theorem back_facts (hp : S34.PD β α') (hb : Back H M β α' m γ') :
     vtype m = true ∧ vtype γ' = false ∧ γ' ≠ α' ∧ dist β γ' + 3 = bMin H M := by
   obtain ⟨hm, hγ, d1, d2⟩ := hb
   have hd := hp.dist_eq
-  have hm' : vtype m = true := vtype_nbr_S5 hp.vδ' hm
-  refine ⟨hm', vtype_nbr_S3 hm' hγ, ?_, by omega⟩
+  have hm' : vtype m = true := S34.cii_vtype_true hp.vδ' hm
+  refine ⟨hm', Kleidman.F204.vtype_nbr_false hm' hγ, ?_, by omega⟩
   rintro rfl
   omega
 
@@ -127,7 +127,7 @@ theorem claim3_of (hS : Sit H M S) (hII : CaseII H M) (h3a : S35.II.Claim3a H M)
   have hg : (gq * gw) • α' = γ' := by rw [mul_smul, hgwα, hgqσ]
   have hRV : ⁅Vn β, Vn α'⁆ ≤ Vn α' := (PD_comm_le hS hp).trans inf_le_right
   have hRβ : ⁅Vn β, Vn α'⁆ ≤ Vn β := (PD_comm_le hS hp).trans inf_le_left
-  have hN : ⁅Vn β, Vn α'⁆ ⊔ Zv m ≤ Vn α' := sup_le hRV (Zv_le_Vn hmα)
+  have hN : ⁅Vn β, Vn α'⁆ ⊔ Zv m ≤ Vn α' := sup_le hRV (S34.Zv_le_Vn_nbr hmα)
   have h1 : conjSub ((gq * gw : ↥(H ⊔ M)) : G)⁻¹ (⁅Vn β, Vn α'⁆ ⊔ Zv m) ≤
       ⁅Vn β, Vn α'⁆ ⊔ Zv m := by
     have e : ((gq * gw : ↥(H ⊔ M)) : G)⁻¹ = w⁻¹ * q⁻¹ := by

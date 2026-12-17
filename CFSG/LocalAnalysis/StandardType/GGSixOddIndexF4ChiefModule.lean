@@ -83,7 +83,7 @@ theorem exists_fixed_of_module [Finite G] (χ : R →* G) {N V : Subgroup G} (hN
     | H v =>
       rw [← QuotientGroup.mk_pow, hmk1]
       exact hsq v v.2
-  obtain ⟨v₀, hv₀V, hv₀N⟩ := IsConcreteLE.exists_of_lt hNV
+  obtain ⟨v₀, hv₀V, hv₀N⟩ := exists_mem_notMem_of_lt hNV
   have hQnt : Nontrivial (V ⧸ N.subgroupOf V) :=
     ⟨⟨((⟨v₀, hv₀V⟩ : V) : V ⧸ N.subgroupOf V), 1, fun h => hv₀N ((hmk1 _).mp h)⟩⟩
   have hρirr : ∀ W : Subgroup (V ⧸ N.subgroupOf V),

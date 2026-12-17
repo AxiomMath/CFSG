@@ -6,6 +6,8 @@ import CFSG.Quasithin.Background.A3Structure312Iso
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -101,9 +103,9 @@ theorem RadicalOutcome.of_surjective_sl2 {L : Subgroup Y} {t : Y} (htL : t ∈ L
     (ρ : ↥L →* Matrix.SpecialLinearGroup (Fin 2) F) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ Subgroup.center ↥L) (hker2 : Nat.card ↥ρ.ker ∣ 2) :
     RadicalOutcome Y t := by
-  have hCharP : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have hCharP : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hcenterSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ :=
-    @CFSG.Walter.sl2_center_eq_bot_of_charTwo F _ hCharP
+    @ShultStronglyClosedTI.linearCover_sl_center_eq_bot F _ hCharP
   have hcenter_le : Subgroup.center ↥L ≤ ρ.ker := by
     intro z hz
     have hz' : ρ z ∈ Subgroup.map ρ (Subgroup.center ↥L) := ⟨z, hz, rfl⟩
@@ -140,9 +142,9 @@ theorem RadicalOutcome.of_injective_sl2 {F : Type} [Field F] [Finite F] {n : ℕ
     (hF : Nat.card F = 2 ^ n) (hn : 1 < n) (φ : Matrix.SpecialLinearGroup (Fin 2) F →* Y)
     (hφ : Function.Injective φ) {t : Y} (ht : t ∈ φ.range) (ht1 : t ≠ 1) :
     RadicalOutcome Y t := by
-  have hCharP : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have hCharP : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hcenterSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ :=
-    @CFSG.Walter.sl2_center_eq_bot_of_charTwo F _ hCharP
+    @ShultStronglyClosedTI.linearCover_sl_center_eq_bot F _ hCharP
   have h4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num

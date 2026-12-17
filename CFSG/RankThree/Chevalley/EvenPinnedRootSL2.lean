@@ -5,6 +5,10 @@ public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LieType.Chevalley.LangRootRankOneTorus
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -14,9 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem eq_one_of_mul_self_eq_one_of_charTwo [CharP K 2] {ε : K} (h : ε * ε = 1) : ε = 1 :=
-  CharTwo.sq_injective (show ε ^ 2 = 1 ^ 2 by rw [one_pow, sq, h])
 
 theorem simpleRootSL2_injective_of_charTwo [CharP K 2] (i : Fin τ.rank) :
     Function.Injective (simpleRootSL2 τ K i) := by
@@ -47,7 +48,7 @@ theorem list_prod_weylElt_conj_pinnedX_of_charTwo [CharP K 2] (ω : List (Fin τ
         = weylElt τ K i 1 * ((ω.map fun i => weylElt τ K i 1).prod * pinnedX τ K β c *
           ((ω.map fun i => weylElt τ K i 1).prod)⁻¹) * (weylElt τ K i 1)⁻¹ := by
           simp only [mul_assoc]
-      _ = _ := by rw [ih, h, eq_one_of_mul_self_eq_one_of_charTwo hε, one_mul]
+      _ = _ := by rw [ih, h, PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 theorem rootSL2_uSL_of_charTwo [CharP K 2] {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : K) :
     rootSL2 τ K α (uSL c) = pinnedX τ K α c := by
@@ -75,25 +76,6 @@ theorem baseChangeGL_rootSL2_of_charTwo [CharP K 2] {L : Type} [Field L] (f : K 
           rootSL2 τ L α (Matrix.SpecialLinearGroup.map f (vSL c))
         rw [rootSL2_vSL_of_charTwo hα, baseChangeGL_pinnedX, map_vSL, rootSL2_vSL_of_charTwo hα]
   exact DFunLike.congr_fun h A
-
-theorem units_map_entrywiseHom_eq_baseChangeGL_self (σ : K →+* K) (g : ModGL τ K) :
-    Units.map (entrywiseHom σ) g = baseChangeGL σ g :=
-  Units.ext rfl
-
-theorem uSL_mul_vSL_ne : (uSL 1 : SL2 K) * vSL 1 ≠ vSL 1 * uSL 1 := by
-  intro h
-  have h00 := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  change ((uSL 1 : SL2 K) * (vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) 0 0 =
-    ((vSL 1 : SL2 K) * (uSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) 0 0 at h00
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
-theorem exists_finset_card_four {F : Type*} [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have := Fintype.ofFinite F
-  have hle : 4 ≤ (Finset.univ : Finset F).card := by
-    rwa [Finset.card_univ, ← Nat.card_eq_fintype_card]
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq hle
-  exact ⟨s, hs⟩
 
 theorem even_Chevalley_pinned_root_SL2_maps (τ : Tag) (K : Type) [Field K] [CharP K 2]
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
@@ -144,19 +126,36 @@ theorem even_Chevalley_pinned_root_SL2_maps (τ : Tag) (K : Type) [Field K] [Cha
     fun a c => ⟨hconj a α hα c, ?_⟩, fun _ hK => ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [nSL, CharTwo.neg_eq]
-  · rw [units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_rootSL2_of_charTwo σ hα]
+  · rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_rootSL2_of_charTwo σ hα]
   · rw [hconj a (-α) (IsRoot.neg hα) c]
     congr 2
     simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
-  · have h4 := exists_finset_card_four hK
+  · have h4 := exists_finset_card_four_of_le hK
     obtain ⟨-, hsimple, -⟩ :=
       CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl (Or.inr h4)
     have : IsSimpleGroup (SL2 K) :=
       (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm.isSimpleGroup
     have : Group.IsPerfect (SL2 K) := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
     refine ⟨e.symm.isSimpleGroup, Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective,
-      e (uSL 1), e (vSL 1), fun h => uSL_mul_vSL_ne (K := K) ?_⟩
+      e (uSL 1), e (vSL 1), fun h => HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) ?_⟩
     rw [← map_mul, ← map_mul] at h
     exact e.injective h
+
+end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootSL2_injective_of_field (β : Fin τ.rank → ℤ) : Function.Injective (rootSL2 τ K β) := by
+  by_cases hK : ringChar K = 2
+  · have : CharP K 2 := ringChar.of_eq hK
+    intro A B h
+    rw [rootSL2_apply, rootSL2_apply] at h
+    exact simpleRootSL2_injective_of_charTwo _ (by simpa using h)
+  · exact ((exceptional_Lang_root_rank_one_data τ K β).2.2.2.2.2.2.2.1 hK).1
 
 end CFSG.RankThree.Chevalley

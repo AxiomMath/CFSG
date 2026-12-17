@@ -19,32 +19,6 @@ section Odd
 
 variable {H : Type} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
 
-theorem isSylow2In_sup_of_odd (hN : Odd (Nat.card N)) {P : Subgroup H} (hP : IsPGroup 2 P) :
-    IsSylow2In P (P ⊔ N) := by
-  set T := P ⊔ N with hT
-  obtain ⟨V₀, hV₀, -⟩ := IsSylow2In.exists_ge (T := ⊥) (P := T) IsPGroup.of_bot bot_le
-  have hTmap : T.map (QuotientGroup.mk' N) = P.map (QuotientGroup.mk' N) := by
-    have hNmap : N.map (QuotientGroup.mk' N) = ⊥ := by
-      rw [eq_bot_iff]
-      rintro _ ⟨x, hx, rfl⟩
-      simpa using hx
-    rw [hT, Subgroup.map_sup, hNmap, sup_bot_eq]
-  have hV₀N : V₀ ⊓ N = ⊥ :=
-    AscQuot.inf_eq_bot_of_isPGroup_of_odd N hV₀.2.1 hV₀.1 (odd_natCard_inf hN T)
-  have hPN : P ⊓ N = ⊥ :=
-    AscQuot.inf_eq_bot_of_isPGroup_of_odd N hP le_sup_left (odd_natCard_inf hN T)
-  have hs := isSylow2In_map_mk hN hV₀
-  rw [hTmap] at hs
-  have hVeq : V₀.map (QuotientGroup.mk' N) = P.map (QuotientGroup.mk' N) :=
-    hs.2.2 _ le_rfl (hP.map _) hs.1 |>.symm
-  have hc : Nat.card V₀ = Nat.card P := by
-    have e1 : Nat.card V₀ = Nat.card ↥(V₀.map (QuotientGroup.mk' N)) :=
-      Nat.card_congr (AscQuot.quotRestrictEquiv hV₀N).toEquiv
-    have e2 : Nat.card P = Nat.card ↥(P.map (QuotientGroup.mk' N)) :=
-      Nat.card_congr (AscQuot.quotRestrictEquiv hPN).toEquiv
-    rw [e1, e2, hVeq]
-  exact hV₀.of_natCard_le hP le_sup_left (by rw [hc])
-
 theorem exists_conj_of_isPGroup_map_eq (hN : Odd (Nat.card N)) {P Q : Subgroup H}
     (hP : IsPGroup 2 P) (hQ : IsPGroup 2 Q)
     (h : P.map (QuotientGroup.mk' N) = Q.map (QuotientGroup.mk' N)) :
@@ -61,10 +35,10 @@ theorem exists_conj_of_isPGroup_map_eq (hN : Odd (Nat.card N)) {P Q : Subgroup H
     rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h2
   have hT : Q ⊔ N = P ⊔ N :=
     le_antisymm (sup_le hQP le_sup_right) (sup_le hPQ le_sup_right)
-  have h1 := isSylow2In_sup_of_odd hN hP
-  have h2 := isSylow2In_sup_of_odd hN hQ
+  have h1 := Asc77.isSylow2In_sup_of_odd hN hP
+  have h2 := Asc77.isSylow2In_sup_of_odd hN hQ
   rw [hT] at h2
-  obtain ⟨x, hx, hxe⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In h1 h2
+  obtain ⟨x, hx, hxe⟩ := Thompson.exists_conj_of_isSylow2In h1 h2
   exact ⟨x, hx, hxe⟩
 
 end Odd
@@ -111,7 +85,7 @@ theorem exists_conj_sylow_of_secImg_conj (_hΩ : HypOmegaGen Ω)
   have hs2 := isSylow2In_map_mk hN hs1
   rw [hxm] at hs2
   have hs3 := isSylow2In_map_mk hN hsQ
-  obtain ⟨yb, hyb, hybe⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hs2 hs3
+  obtain ⟨yb, hyb, hybe⟩ := Thompson.exists_conj_of_isSylow2In hs2 hs3
   obtain ⟨y, hyCm, rfl⟩ := Subgroup.mem_map.mp hyb
   have hP2 : conjSub (y * x) P'' = conjSub y (conjSub x P'') := by rw [conjSub_mul]
   have hmapeq : (conjSub (y * x) P'').map (QuotientGroup.mk' N) = Q''.map (QuotientGroup.mk' N) := by

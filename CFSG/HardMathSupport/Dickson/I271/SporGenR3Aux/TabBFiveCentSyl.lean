@@ -128,34 +128,6 @@ theorem pow_eq_one_of_mem_closure {G : Type*} [Group G] {p : ℕ} {S : Set G}
   | mul x y hx hy ihx ihy => rw [(Commute.mul_pow (hc x hx y hy) p), ihx, ihy, one_mul]
   | inv x hx ih => rw [inv_pow, ih, inv_one]
 
-theorem closure_le_normalizer {G : Type*} [Group G] [Finite G] {S T : Set G}
-    (hT : ∀ n ∈ T, ∀ g ∈ S, n * g * n⁻¹ ∈ closure S) :
-    closure T ≤ Subgroup.normalizer ((closure S : Subgroup G) : Set G) := by
-  rw [closure_le]
-  intro n hn
-  set P := closure S with hP
-  have hmap : ∀ x ∈ P, n * x * n⁻¹ ∈ P := by
-    have hle : P ≤ P.comap (MulAut.conj n).toMonoidHom := by
-      rw [hP, closure_le]
-      intro g hg
-      exact hT n hn g hg
-    intro x hx
-    exact hle hx
-  let f : P → P := fun x => ⟨n * x * n⁻¹, hmap x x.2⟩
-  have hf : Function.Injective f := by
-    intro x y hxy
-    have h1 : n * (x : G) * n⁻¹ = n * y * n⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h1)
-  have hfs : Function.Surjective f := Finite.injective_iff_surjective.1 hf
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hmap h hh, fun hh => ?_⟩
-  obtain ⟨y, hy⟩ := hfs ⟨n * h * n⁻¹, hh⟩
-  have h1 : n * (y : G) * n⁻¹ = n * h * n⁻¹ := congrArg Subtype.val hy
-  have h2 : (y : G) = h := by simpa using h1
-  rw [← h2]
-  exact y.2
-
 theorem card_chainStab_le_step {n : ℕ} (S : Subgroup (Equiv.Perm (Fin n))) (β : ℕ → Fin n)
     (l : ℕ) :
     Nat.card (chainStab S β l) ≤

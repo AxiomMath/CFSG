@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7CSetup24
 public import CFSG.ClassicalInvolution.Asc77.AscT7CRecog
 public import CFSG.ClassicalInvolution.Asc77.AscT7BHyp23
 public import CFSG.ClassicalInvolution.Asc77.AscT7CHyp
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +21,7 @@ theorem mem_normalizer_of_orderOf_four (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     {K K₂ R : Subgroup G} {z u v : G} (hK : K ∈ Ω) (hK₂ : K₂ ∈ Ω) (hne : K₂ ≠ K)
     (hz : IsUniqueInvolution K z) (hu : IsUniqueInvolution K₂ u) (hR : IsSylow2In R K) (hvR : v ∈ R)
     (o : orderOf v = 4) (hvu : v * u = u * v) : z ∈ Subgroup.normalizer (K₂ : Set G) := by
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := T7A.isPGroup_zpowers_of_orderOf_four o
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_four o
   have hquat := hΩ.isQuatSub_of_mem_RSet hp (mem_RSet_of_isSylow2In hK hR)
   have hnc : ¬ ∀ w ∈ K, v * w = w * v := fun hall => by
     have h1 := hquat.sq_eq_one_of_central hvR (fun y hy => hall y (hR.1 hy))
@@ -30,7 +31,7 @@ theorem mem_normalizer_of_orderOf_four (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     omega
   have hvN : v ∈ Subgroup.normalizer (K₂ : Set G) :=
     hΩ.omega5 K₂ hK₂ K hK hne u hu v (hR.1 hvR) hnc hv2 hvu
-  rw [← T7A.sq_eq_of_orderOf_four hz (hR.1 hvR) o]
+  rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz (hR.1 hvR) o]
   exact Subgroup.mul_mem _ hvN hvN
 
 theorem exists_orderOf_four_mem_dGrp24 {K K' W : Subgroup G} {S : Sylow 2 G} {R R' : Subgroup G}

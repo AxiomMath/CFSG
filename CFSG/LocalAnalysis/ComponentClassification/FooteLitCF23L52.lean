@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Fus
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23L4
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -84,10 +86,6 @@ theorem map_castHom_injective {K : Type} [Field K] [CharP K 2] :
   have h := congrArg (fun z : GL (Fin 5) K => (z : Matrix (Fin 5) (Fin 5) K)) hxy
   exact Matrix.map_injective (ZMod.castHom (dvd_refl 2) K).injective h
 
-theorem card_of_lieModel_L52 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSL 5 2 1) :
-    Nat.card Y = 9999360 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_five_two (h.statedClassicalModel (by decide))
-
 theorem isEmpty_alt_of_card_L52 {Y : Type} [Group Y] (hY : Nat.card Y = 9999360) (m : ℕ)
     (hm : 5 ≤ m) : IsEmpty (Y ≃* alternatingGroup (Fin m)) := by
   refine ⟨fun e => ?_⟩
@@ -103,17 +101,10 @@ theorem isEmpty_alt_of_card_L52 {Y : Type} [Group Y] (hY : Nat.card Y = 9999360)
     rw [← h1] at this
     exact absurd this (by decide)
 
-theorem eq_one_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) {x : K} (hx : x ≠ 0) :
-    x = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hK, show 2 - 1 = 1 from rfl, pow_one] at h
-
 theorem l52 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSL 5 2 1 := by
   intro G _ _ N hN hC hY α J hα hJN hJα hJ _ hsmall hZ _
   have := hN
-  obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := RestrictedStd.statedClassicalModel_of_lieModel_PSL hY
+  obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hY
   have hK2 : Nat.card K = 2 := by rw [hK]; rfl
   have : CharP K 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by norm_num) hK
@@ -128,14 +119,14 @@ theorem l52 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSL 5 2 1 := b
     exact ⟨φ'.symm a, φ'.symm b, fun h => hab (by simpa using congrArg φ' h)⟩
   have hJc : Assembly.IsComponentOf J (centralizer ({α} : Set G)) :=
     (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJα).2 hJ
-  have hWalt := isEmpty_alt_of_card_L52 (card_of_lieModel_L52 hY)
+  have hWalt := isEmpty_alt_of_card_L52 (Quasithin.H13.S127.card_of_lieModel_psl_five_two hY)
   obtain ⟨p', f', hp', hp'2, hf', hsrc⟩ : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧
       (StatedClassicalModel (↥J ⧸ center ↥J) .PSL 2 p f ∨
         Nonempty (↥J ⧸ center ↥J ≃* alternatingGroup (Fin 7)) ∨
         StatedClassicalModel (↥J ⧸ center ↥J) .PSL 3 2 2) := by
     rcases hsmall with ⟨p', f', hp', hp'2, hf', -, hm'⟩ | h7
     · exact ⟨p', f', hp', hp'2, hf',
-        Or.inl (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm')⟩
+        Or.inl (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm')⟩
     · exact ⟨3, 1, Nat.prime_three, by decide, le_rfl, Or.inr (Or.inl h7)⟩
   obtain ⟨ρ, hρinj, hρW, -, -, -, -, c, hrows⟩ :=
     OutcomeLocal.faithful_even_higher_linear_socle_small_source_involution_selector hs hnab hC hα

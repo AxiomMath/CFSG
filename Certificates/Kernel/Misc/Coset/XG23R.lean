@@ -6,7 +6,6 @@ public import CFSG.Certificates.Kernel.Bounds.XG23R.T1vC0
 public import CFSG.Certificates.Kernel.Bounds.XG23R.T1vC1
 public import CFSG.Certificates.Kernel.Bounds.XG23R.T1vW0
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.XG23R.All
 import CFSG.Certificates.Kernel.Bounds.XG23R.T1vK000
 import CFSG.Certificates.Kernel.Bounds.XG23R.T1vK001
 import CFSG.Certificates.Kernel.Bounds.XG23R.T1vK002

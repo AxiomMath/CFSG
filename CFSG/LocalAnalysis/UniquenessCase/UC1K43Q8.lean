@@ -10,10 +10,11 @@ public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.Background.F2Equiv
+import CFSG.Mathlib.Algebra.Group.Basic
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -448,29 +449,6 @@ theorem center_ne_top {T : Subgroup G} (hT : CFSG.IsExtraspecial 2 ↥T) :
     Subgroup.center ↥T ≠ ⊤ := fun h =>
   (not_subsingleton_iff_nontrivial.mpr hT.quotient_nontrivial)
     (QuotientGroup.subsingleton_iff.mpr h)
-
-theorem abelian_of_forall_mul_self_eq_one {A : Type*} [Group A]
-    (h : ∀ y : A, y * y = 1) : IsMulCommutative A := by
-  refine IsMulCommutative.of_comm fun a b => ?_
-  have ha := h a
-  have hb := h b
-  have hab := h (a * b)
-  calc a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left hab
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by
-      rw [show a⁻¹ = a from inv_eq_of_mul_eq_one_right ha,
-        show b⁻¹ = b from inv_eq_of_mul_eq_one_right hb]
-
-omit [Finite G] in
-theorem d_conj_three {d x : G} (hd3 : d ^ 3 = 1) :
-    d * (d * (d * x * d⁻¹) * d⁻¹) * d⁻¹ = x := by
-  have hd3' : d * d * d = 1 := by rw [← pow_three']; exact hd3
-  have hd3inv : d⁻¹ * d⁻¹ * d⁻¹ = 1 := by
-    have h := congrArg Inv.inv hd3'
-    simpa [mul_inv_rev, mul_assoc] using h
-  rw [show d * (d * (d * x * d⁻¹) * d⁻¹) * d⁻¹
-      = d * d * d * x * (d⁻¹ * d⁻¹ * d⁻¹) by group, hd3', hd3inv]
-  group
 
 omit [Finite G] in
 theorem exists_conj_ne {D T : Subgroup G} {d : G} (hDgen : D = Subgroup.zpowers d)

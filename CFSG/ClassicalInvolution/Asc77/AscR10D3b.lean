@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10D3a
 public import CFSG.ClassicalInvolution.Asc77.AscR10QV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,7 +49,7 @@ theorem quotViol_false_of_dich3 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n :
   have h24 : Nat.card SL(2, GaloisField 3 1) = 24 := by
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hFcard]; norm_num
   have hMfin : Finite (Q3.CompData.model t n).G :=
-    ModelFacts.finite_modelUniv hp2 Nat.prime_three (ih8_isFundTag_mf hfund) hadm
+    ModelFacts.finite_modelUniv hp2 Nat.prime_three (isFundTag_modelFacts hfund) hadm
   obtain ⟨eR⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm ht2 ht4 hR
   obtain ⟨eS⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm ht2 ht4 hS
   have hRcard : Nat.card R = Nat.card (R.map ψ) := by
@@ -110,8 +112,8 @@ theorem quotViol_false_of_dich3 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n :
     have hinj' : Function.Injective (ψ.comp θ) :=
       comp_injective_of_center_bot θ ψ hθker hker (center_sl3_eq_bot hFcard)
     have h2F : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 hp2
-    have hRW : R ≤ W := (LinearBlockStandardPair.le_group hW).1
-    have hSW : S ≤ W := (LinearBlockStandardPair.le_group hW).2
+    have hRW : R ≤ W := (RouteD.Gaps.le_group_of_standardPair hW).1
+    have hSW : S ≤ W := (RouteD.Gaps.le_group_of_standardPair hW).2
     refine quotViol_false_of_centralizer_comm3 hΩ hcard h (W := W.map ψ)
       (Subgroup.map_mono hRW) (Subgroup.map_mono hSW) ?_
     intro x hx y hy hxc hyc

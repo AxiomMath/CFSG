@@ -11,13 +11,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -25,6 +22,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.OrderSylow
 
 public section
 
@@ -33,16 +36,6 @@ namespace CFSG.Quasithin.H13.L32A.C.SkPf
 open CFSG.QuasithinUnique CFSG.Quasithin
 
 section Count
-
-theorem mem_of_pow_three_mem {G : Type*} [Group G] {H : Subgroup G} {x : G} (h3 : x ^ 3 ∈ H)
-    (h2 : ∃ k : ℕ, x ^ 2 ^ k = 1) : x ∈ H := by
-  obtain ⟨k, hk⟩ := h2
-  have hc : Nat.Coprime 3 (orderOf x) :=
-    (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)).coprime_dvd_right
-      (orderOf_dvd_of_pow_eq_one hk)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hc
-  rw [← hm]
-  exact pow_mem h3 m
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -70,7 +63,7 @@ theorem card_le_sixtyFour {σ : K ≃+* K} (hσ : σ ≠ 1)
   classical
   have : Fintype K := Fintype.ofFinite K
   set E := Finset.univ.filter (fun x : K => σ x = x) with hE
-  have hsq : E.card ^ 2 ≤ Fintype.card K := card_fixed_sq_le σ hσ
+  have hsq : E.card ^ 2 ≤ Fintype.card K := CFSG.card_fix_sq_le σ hσ
   have e1 : (unitsFix σ) ≃ {x : K // σ x = x ∧ x ≠ 0} :=
     { toFun := fun t => ⟨(t : Kˣ), t.2, (t : Kˣ).ne_zero⟩
       invFun := fun x => ⟨Units.mk0 x.1 x.2.2, x.2.1⟩
@@ -375,13 +368,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem isSylowTwoOf_u3 (h : UnitaryFieldData 2 n K) :
-    IsSylowTwoOf (hypProjUnitriangular h 1 1) ⊤ := by
-  have := h.finite
-  obtain ⟨P, hP⟩ := (unitary_order_and_Sylow h le_rfl le_rfl).2.2.2.2.1
-  rw [← hP]
-  exact isSylowTwoOf_sylow P
-
 theorem n4At_u3 (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) :
     N4At (hypPSU h 1 1) (hypProjUnitriangular h 1 1) := by
   have := h.finite
@@ -413,7 +399,7 @@ theorem n2At_u3 (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n)
     intro hσ
     obtain ⟨y, hy⟩ := mem_of_pow_three_mem (h3 hσ) hα
     rw [← hy] at hαU hidx
-    have hyN := mem_normalizer_of_map_conj_eq hαU
+    have hyN := mem_normalizer_of_map_conj_eq_self hαU
     have hN : centMod (hypProjUnitriangular h 1 1) (MulAut.conj y) =
         Subgroup.normalizer ((hypProjUnitriangular h 1 1 : Subgroup (hypPSU h 1 1)) :
           Set (hypPSU h 1 1)) :=
@@ -482,7 +468,7 @@ theorem n2Model_n4Model_of_isPSU3 {M : Type} [Group M] {n : ℕ} (hn : 1 < n)
     e.trans (CFSG.ClassicalGroups.UnitaryFlag.hypPSUEquivStatedProj h hR (by norm_num)).symm
   have hE : n = 3 → ExcLie (CFSG.ClassicalGroups.UnitaryFlag.hypPSU h 1 1) := fun h3 =>
     ExcLie.map e' (Or.inr (Or.inl (h3 ▸ hM)))
-  exact ⟨(N2Model.of_at (isSylowTwoOf_u3 h) (n2At_u3 h hn hE)).of_mulEquiv e'.symm,
-    (N4Model.of_at (isSylowTwoOf_u3 h) (n4At_u3 h hn)).of_mulEquiv e'.symm⟩
+  exact ⟨(N2Model.of_at (Vol2.Ch11.SecD.BK10.U3.isSylowTwoOf_hyp h) (n2At_u3 h hn hE)).of_mulEquiv e'.symm,
+    (N4Model.of_at (Vol2.Ch11.SecD.BK10.U3.isSylowTwoOf_hyp h) (n4At_u3 h hn)).of_mulEquiv e'.symm⟩
 
 end CFSG.Quasithin.H13.L32A.C.SkPf

@@ -16,13 +16,6 @@ open scoped commutatorElement Pointwise
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem w16g_card_of_isElemAbelianOfRank {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin n → ZMod p) = p ^ n
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 omit [Finite W] in
 theorem w16g_le_normalizer_zpowers_of_le_normalizer
     {P : Subgroup (MulAut W)} {z : MulAut W}
@@ -61,9 +54,9 @@ theorem w16g_isPOnePlusTwo_sup {N M : Subgroup (MulAut W)}
   obtain ⟨hNab, hNe⟩ := CFSG.Quasithin.A36B.IsElemAbelianOfRank.comm_pow hN
   obtain ⟨hMab, hMe⟩ := CFSG.Quasithin.A36B.IsElemAbelianOfRank.comm_pow hM
   have hN9 : Nat.card ↥N = 9 := by
-    rw [w16g_card_of_isElemAbelianOfRank hN]; norm_num
+    rw [He16.card_isElemAbelianOfRank hN]; norm_num
   have hM9 : Nat.card ↥M = 9 := by
-    rw [w16g_card_of_isElemAbelianOfRank hM]; norm_num
+    rw [He16.card_isElemAbelianOfRank hM]; norm_num
   have hNab' : ∀ a ∈ N, ∀ a' ∈ N, a * a' = a' * a :=
     fun a ha a' ha' => congrArg Subtype.val (hNab ⟨a, ha⟩ ⟨a', ha'⟩)
   have hMab' : ∀ a ∈ M, ∀ a' ∈ M, a * a' = a' * a :=
@@ -113,7 +106,7 @@ theorem w16g_isPOnePlusTwo_sup {N M : Subgroup (MulAut W)}
         rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
         exact hMab' a ha b hb))
   have hcard : Nat.card ↥(N ⊔ M) = 27 := by
-    have hcm := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf
+    have hcm := H13.L32A.TJ1.card_sup_mul_card_inf
       (X := N) (N := M) hNM
     rw [hN9, hM9, hinf_card] at hcm
     omega

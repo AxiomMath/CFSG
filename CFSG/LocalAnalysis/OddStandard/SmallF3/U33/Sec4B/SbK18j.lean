@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Prod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC18
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF17b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -15,27 +18,10 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-omit [Finite G] in
-private lemma comm_of_conj_eq_self {a x : G} (h : a * x * a⁻¹ = x) : a * x = x * a := by
-  calc a * x = (a * x * a⁻¹) * a := by group
-    _ = x * a := by rw [h]
-
 private lemma fourGrp_le_baseGrp (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
   rw [(hc.wreath.fourGrp_eq_omega).1]
   exact (Subgroup.closure_le _).mpr (fun a ha => ha.1)
-
-omit [Finite G] in
-private lemma closure_pair_eq_sup_zpowers (a b : G) :
-    Subgroup.closure ({a, b} : Set G) = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro x (hx | hx)
-    · rw [hx]; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers a)
-    · rw [hx]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
-  · rw [sup_le_iff]
-    exact ⟨Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)),
-      Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))⟩
 
 private lemma u_z (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     (lam * t) * (x₁ * x₂) ^ 2 * (lam * t)⁻¹ = (x₁ * x₂) ^ 2 := by
@@ -81,7 +67,7 @@ theorem k18_W_eq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {V' : Subgroup G} {
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    exact comm_of_conj_eq_self (u_z hc)
+    exact comm_of_conj' (u_z hc)
   have hzW : (x₁ * x₂) ^ 2 ∈
       ctxYq t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G) := ⟨hzY, hzcent⟩
   have hv₁Y : v₁ ∈ ctxYq t tau x₁ x₂ rho := by
@@ -95,7 +81,7 @@ theorem k18_W_eq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {V' : Subgroup G} {
   have hv₁W : v₁ ∈ ctxYq t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G) :=
     ⟨hv₁Y, hv₁cent⟩
   have hcl : closure ({(x₁ * x₂) ^ 2, v₁} : Set G) =
-      zpowers ((x₁ * x₂) ^ 2) ⊔ zpowers v₁ := closure_pair_eq_sup_zpowers _ _
+      zpowers ((x₁ * x₂) ^ 2) ⊔ zpowers v₁ := ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers _ _
   refine le_antisymm ?_ ?_
   · intro w hw
     have hwY : w ∈ ctxYq t tau x₁ x₂ rho := hw.1
@@ -149,7 +135,7 @@ theorem k18_W_eq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {V' : Subgroup G} {
       exact mul_left_cancel h
     have hbzpow : b ∈ zpowers v₁ := by
       have hub : (lam * t) * b * (lam * t)⁻¹ = b := by rw [← hb'_def]; exact hbb
-      have hbu : (lam * t) * b = b * (lam * t) := comm_of_conj_eq_self hub
+      have hbu : (lam * t) * b = b * (lam * t) := comm_of_conj' hub
       have hbc : b ∈ centralizer ({lam * t} : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
         intro h hh
@@ -233,13 +219,13 @@ theorem k18_W_card (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {V' : Subgroup G}
     have hcomm := IsZ4Z4E4.comm hc.q_iso hkQ hhQ
     rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
     exact hh
-  rw [k18_W_eq hc hVc, closure_pair_eq_sup_zpowers]
+  rw [k18_W_eq hc hVc, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
   rw [card_sup_eq_mul (H := zpowers ((x₁ * x₂) ^ 2)) (K := zpowers v₁) hnorm hbot]
   rw [Nat.card_zpowers, Nat.card_zpowers, hzord, hvord]
 
 theorem k18_W_elem (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     CFSG.Open.IsElemAbelian 2 (ctxYq t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G)) := by
-  have hY := l17_Y_elem hc
+  have hY := Yq_elemAbelian hc
   refine ⟨?_, ?_⟩
   · refine IsMulCommutative.of_comm ?_
     intro x y
@@ -317,7 +303,7 @@ theorem k18_W_normal (hc : Ctx18S t L S x₁ x₂ lam rho tau om 𝒮) :
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    exact comm_of_conj_eq_self hconj
+    exact comm_of_conj' hconj
   exact ⟨hdwY, hdwcent⟩
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

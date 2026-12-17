@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4K
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4K6
 public import CFSG.Holt.Witt
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,26 +17,6 @@ open scoped Pointwise
 section PCore
 
 variable {Γ : Type*} [Group Γ]
-
-theorem pCoreOf_two_le (K : Subgroup Γ) : pCoreOf 2 K ≤ K := Subgroup.map_subtype_le _
-
-theorem isPGroup_pCoreOf_two (K : Subgroup Γ) : IsPGroup 2 (pCoreOf 2 K) :=
-  CFSG.pCore_isPGroup.map _
-
-theorem conj_mem_pCoreOf_two {K : Subgroup Γ} {k : Γ} (hk : k ∈ K) {r : Γ} (hr : r ∈ pCoreOf 2 K) :
-    k * r * k⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨o', ho', rfl⟩ := hr
-  exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
-
-theorem le_pCoreOf_two {K W : Subgroup Γ} (hWK : W ≤ K) (hWn : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W)
-    (hW2 : IsPGroup 2 W) : W ≤ pCoreOf 2 K := by
-  have hnorm : (W.subgroupOf K).Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact hWn g g.2 n hn⟩
-  have hp : IsPGroup 2 (W.subgroupOf K) := hW2.comap_subtype
-  have h1 : W.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨hnorm, hp⟩
-  have h2 := Subgroup.map_mono (f := K.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hWK] at h2
 
 end PCore
 
@@ -58,7 +39,7 @@ theorem U0s_le_Ks (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10
 
 theorem star_t_mem_Ks (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀) :
     star d d.t ∈ Ks d :=
-  U0s_le_Ks h49 hd hz h10 (mem_sup_right (mem_zpowers _))
+  U0s_le_Ks h49 hd hz h10 (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem exists_star_of_mem_Ks {k : MulAut ↥d.s56V} (hk : k ∈ Ks d) : ∃ g ∈ Hg d, star d g = k := by
   obtain ⟨g, hg, -, hgk⟩ := (mem_imgIn_iff d.s56V (Hg d)).1 hk.2
@@ -119,7 +100,7 @@ theorem node19_W0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09
   obtain ⟨y₁, hy⟩ := exists_V1_of_node09 h09
   obtain ⟨hF, hCe, hCbot, hCt⟩ := C_data h49 hd hz h10 h17s hy
   have hPle : IsF20.Pgrp (Us d) (star d d.x₅) (star d y₁) ≤ Ks d := fun p hp =>
-    C_le_Ks h49 hd hz h10 h17s hy (by rw [hCe]; exact mem_sup_right hp)
+    C_le_Ks h49 hd hz h10 h17s hy (by rw [hCe]; exact Subgroup.mem_sup_right hp)
   have htU : ∀ u ∈ Us d, star d d.t * u = u * star d d.t := fun u hu =>
     hCt u (IsF20.U_le_Pgrp _ _ _ hu)
   have htnU : star d d.t ∉ Us d := by
@@ -131,9 +112,9 @@ theorem node19_W0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09
       (Ks_trans_tU h18) (centralizer_Ks_le h49 hd hz h10 h17s h17 hy)
   have hWeq : W = W0s d := by
     apply le_antisymm
-    · exact le_pCoreOf_two hWK hWst hW2
-    · exact hWmax _ (pCoreOf_two_le _) (fun k hk m hm => conj_mem_pCoreOf_two hk hm)
-        (isPGroup_pCoreOf_two _)
+    · exact ASVolI.burnsideI22P7_le_pCoreOf hWK hWst hW2
+    · exact hWmax _ (StandardType.RCKC1.rckGL1_pCoreOf_le _) (fun k hk m hm => conj_mem_pCoreOf_two hk hm)
+        (ASVolI.burnsideI23x_pCoreOf_isPGroup _)
   subst hWeq
   exact ⟨hKcard, hWK, hWst, hW2, hU0W, hWcard, hWcomm, hWsq, hWreg, hWtr⟩
 
@@ -154,7 +135,7 @@ theorem node19_card (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h
   have hT := CFSG.Holt.card_eq_of_fusionIsSylowIn hT'
   have h640 : (Nat.factorization 640) 2 = 7 := by
     have h : (640 : ℕ) = 2 ^ 7 * 5 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 5)]
     simp

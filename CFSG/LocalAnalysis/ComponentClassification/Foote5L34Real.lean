@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Real
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,16 +57,6 @@ theorem conj_frame (hqS : ∀ y, q y ∈ S)
     · intro h
       rw [h]
       group
-
-theorem map_mem_center_iff (β : MulAut Y₀) (y : Y₀) : β y ∈ center Y₀ ↔ y ∈ center Y₀ := by
-  rw [mem_center_iff, mem_center_iff]
-  constructor
-  · intro h k
-    apply β.injective
-    rw [map_mul, map_mul, h]
-  · intro h k
-    obtain ⟨k, rfl⟩ := β.surjective k
-    rw [← map_mul, ← map_mul, h]
 
 theorem exists_realHom (hqS : ∀ y, q y ∈ S)
     (hqsurj : ∀ s ∈ S, ∃ y, q y = s) (hqker : q.ker = center Y₀) :

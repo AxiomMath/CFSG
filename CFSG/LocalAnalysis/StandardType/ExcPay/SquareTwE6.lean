@@ -19,18 +19,6 @@ open CFSG.Open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   ((powMonoidHom p : (Fin (langTag t).rank → GGLˣ) →* (Fin (langTag t).rank → GGLˣ)).ker.map
     (rootDiagUnitHom (langTag t) GGL)).subgroupOf M.D.Γ
 
-private lemma excPayY6_center_top_eq_bot {G : Type} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Subgroup.center ↥(⊤ : Subgroup G) = ⊥ := by
-  have hmap := Subgroup.map_center_eq
-    (Subgroup.topEquiv (G := G) : ↥(⊤ : Subgroup G) ≃* G)
-  rw [hZ] at hmap
-  have hinj : Function.Injective
-      ((Subgroup.topEquiv (G := G) : ↥(⊤ : Subgroup G) ≃* G) :
-        ↥(⊤ : Subgroup G) →* G) :=
-    (Subgroup.topEquiv (G := G) : ↥(⊤ : Subgroup G) ≃* G).injective
-  exact (Subgroup.map_eq_bot_iff_of_injective
-    (Subgroup.center ↥(⊤ : Subgroup G)) hinj).mp hmap
-
 private lemma excPayY6_mem_tp_iff {p f : ℕ} {ht : GGExcFive .twistedE6}
     (M : GGDatumModel .twistedE6 f p ht) (z : ↥M.D.Γ) :
     z ∈ excPayTp M ↔ ∃ a : Fin (langTag .twistedE6).rank → GGLˣ,
@@ -56,7 +44,7 @@ theorem exists_excPaySquareY_TwE6 {p f : ℕ} {ht : GGExcFive .twistedE6} (hp : 
         S.s k = ggConjAut (excPayTp M) hg := by
   have hp2 : p ≠ 2 := by omega
   have hZtop : Subgroup.center ↥(⊤ : Subgroup ↥M.D.Γ) = ⊥ :=
-    excPayY6_center_top_eq_bot hZ
+    center_top_eq_bot hZ
   have hsplit : ∀ b ∈ excPayTp M,
       ∃ x ∈ (⊤ : Subgroup ↥M.D.Γ) ⊓ excPayTp M,
         b * x⁻¹ ∈ Subgroup.centralizer ((⊤ : Subgroup ↥M.D.Γ) : Set ↥M.D.Γ) := by

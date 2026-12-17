@@ -98,13 +98,13 @@ theorem qtwoDL1_orthAut_of_fix_six_of_isometry {V : Type} [AddCommGroup V] [Modu
       change e.toLinearEquiv.symm
         (e.toLinearEquiv ((b : V ≃ₗ[K] V) (e.toLinearEquiv.symm v))) =
           e.toLinearEquiv.symm v at h
-      simpa only [LinearEquiv.symm_apply_apply, LinearEquiv.coe_coe] using h
+      simpa only [LinearEquiv.symm_apply_apply, LinearEquiv.coe_toLinearMap] using h
     · rintro ⟨w, hw, rfl⟩
       rw [he]
       change e.toLinearEquiv ((b : V ≃ₗ[K] V)
         (e.toLinearEquiv.symm (e.toLinearEquiv w))) = e.toLinearEquiv w
       rw [LinearEquiv.symm_apply_apply]
-      simpa only [LinearEquiv.coe_coe] using congrArg e.toLinearEquiv hw
+      simpa only [LinearEquiv.coe_toLinearMap] using congrArg e.toLinearEquiv hw
   have hb6' : finrank K (LinearMap.ker ((E b : (Fin (2 * 4) → K) ≃ₗ[K]
       (Fin (2 * 4) → K)).toLinearMap - 1)) = 6 := by
     rw [hker, LinearEquiv.finrank_map_eq]

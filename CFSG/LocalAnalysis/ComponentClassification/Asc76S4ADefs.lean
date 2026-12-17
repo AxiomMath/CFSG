@@ -50,3 +50,15 @@ structure Sec4Hyp (Ω : Set (Subgroup G)) : Prop where
           ∃ m ∈ MGrp Ω (sec4W Ω S), t * (m⁻¹ * z * m) = m⁻¹ * z * m * t
 
 end CFSG.ComponentClassification.Asc76.Sec4
+
+end
+
+namespace CFSG.ComponentClassification.Asc76.Sec4
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem DSet.le_mGrp {W T : Subgroup G} (hT : T ∈ DSet Ω W) : T ≤ MGrp Ω W :=
+  le_iSup₂_of_le (f := fun T (_ : T ∈ DSet Ω W) => T) T hT le_rfl
+
+end CFSG.ComponentClassification.Asc76.Sec4

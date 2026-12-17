@@ -21,17 +21,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {y : G}
 
-omit [Finite G] in
-private theorem nineStep6b_mQuot_inf_left (V U : Subgroup G) :
-    E3.mQuot V (V ⊓ U) = E3.mQuot V U := by
-  unfold E3.mQuot
-  rw [Subgroup.inf_relIndex_left]
-
-omit [Finite G] in
-private theorem nineStep6b_mQuot_bot (B : Subgroup G) : E3.mQuot B ⊥ = rk ↥B := by
-  unfold E3.mQuot rk
-  rw [Subgroup.relIndex_bot_left]
-
 private theorem nineStep6b_fixed_eq_one {A Ab U B M : Subgroup G}
     (S : CFSG.RankThree.GF2n.Tim77.Prop24Setup A Ab U B M) {a b c : G}
     (ha : a ∈ A) (haU : a ∉ U) (hb : b ∈ Ab) (hbB : b ∉ B) (hc : c ∈ M)
@@ -143,7 +132,7 @@ theorem nVSub_sup_bSub_le_twoResidual (hA : IsElemAbelian 2 A) (hTI : IsTI A) (h
     intro hbot
     have hmq : E3.mQuot A (nVSub A y) ≤ 1 := by
       show E3.mQuot A (A ⊓ normalizer ↑(conjSubgroup A y)) ≤ 1
-      rw [nineStep6b_mQuot_inf_left, ← conjSubgroup_normalizer A y]
+      rw [mQuot_inf_left, ← conjSubgroup_normalizer A y]
       exact h2
     rw [hbot, nineStep6b_mQuot_bot] at hmq
     omega
@@ -160,9 +149,9 @@ theorem nVSub_sup_bSub_le_twoResidual (hA : IsElemAbelian 2 A) (hTI : IsTI A) (h
   have S : CFSG.RankThree.GF2n.Tim77.Prop24Setup A Ab U B M0 := by
     rw [hUeq, hBeq, hAbeq, hM0eq]
     exact prop24Setup hA hTI hUbot hUne
-  obtain ⟨a, haA, haU⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hUle hUne)
+  obtain ⟨a, haA, haU⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hUle hUne)
   obtain ⟨b, hbAb, hbB⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne (inf_le_left : bSub A y ≤ conjSubgroup A y) hBne)
+    _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne (inf_le_left : bSub A y ≤ conjSubgroup A y) hBne)
   let s : G := a * b
   have hsL : s ∈ Lg :=
     Lg.mul_mem (show a ∈ Lg from Subgroup.mem_sup_left haA)

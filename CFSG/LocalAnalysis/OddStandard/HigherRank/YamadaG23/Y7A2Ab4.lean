@@ -22,37 +22,6 @@ private lemma relIndex_two_mul_mem {H K : Subgroup G} (_hH : H ≤ K)
   simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at key
   exact key.mpr ⟨fun h => absurd h haH, fun h => absurd h hbH⟩
 
-omit [Finite G] in
-private lemma conjSub_conjSub (a b : G) (Y : Subgroup G) :
-    conjSub a (conjSub b Y) = conjSub (a * b) Y := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_conjSub] at hx
-    obtain ⟨y, hy, hay⟩ := hx
-    rw [mem_conjSub] at hy
-    obtain ⟨z, hz, hbz⟩ := hy
-    rw [mem_conjSub]
-    exact ⟨z, hz, by rw [← hay, ← hbz]; group⟩
-  · intro hx
-    rw [mem_conjSub] at hx
-    obtain ⟨z, hz, haz⟩ := hx
-    rw [mem_conjSub]
-    refine ⟨b * z * b⁻¹, ?_, by rw [← haz]; group⟩
-    rw [mem_conjSub]
-    exact ⟨z, hz, rfl⟩
-
-omit [Finite G] in
-private lemma conjSub_one (Y : Subgroup G) : conjSub 1 Y = Y := by
-  ext x
-  rw [mem_conjSub]
-  constructor
-  · rintro ⟨y, hy, h⟩
-    rw [← h]
-    simpa using hy
-  · intro hx
-    exact ⟨x, hx, by group⟩
-
 private lemma conjSub_eq_self_of_maps {M : Subgroup G} {k : G}
     (hkM : ∀ x ∈ M, k * x * k⁻¹ ∈ M) : conjSub k M = M := by
   have hle : conjSub k M ≤ M := by

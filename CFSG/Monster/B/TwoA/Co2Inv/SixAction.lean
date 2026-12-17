@@ -77,8 +77,8 @@ theorem resGL_inv_cGenZ_zB
 
 theorem resGL_cGenZ_mem
     (k : Fin 21) :
-    resGL (cGenZ k) ∈ LinearMap.BilinForm.isometryGroup bZ := by
-  rw [← inv_mem_iff, ← map_inv, LinearMap.BilinForm.mem_isometryGroup_iff]
+    resGL (cGenZ k) ∈ LinearMap.isometryGroup bZ := by
+  rw [← inv_mem_iff, ← map_inv, LinearMap.mem_isometryGroup_iff]
   refine bZ_map_eq_of_basis _ fun i j => ?_
   calc bZ (resGL (cGenZ k)⁻¹ (zB i)) (resGL (cGenZ k)⁻¹ (zB j))
       = bZ ⟨_, zComb_mem (sixRows[(k : ℕ)]!)[(i : ℕ)]!⟩
@@ -90,11 +90,11 @@ theorem resGL_cGenZ_mem
 
 theorem cGen_mem_map_comap
     (j : Fin 21) :
-    cGen j ∈ ((LinearMap.BilinForm.isometryGroup bZ).comap resGL).map (wSetStab Zsp).subtype :=
+    cGen j ∈ ((LinearMap.isometryGroup bZ).comap resGL).map (wSetStab Zsp).subtype :=
   Subgroup.mem_map.2 ⟨cGenZ j, Subgroup.mem_comap.2 (resGL_cGenZ_mem j), rfl⟩
 
 theorem Cr_le_map_comap :
-    Cr ≤ ((LinearMap.BilinForm.isometryGroup bZ).comap resGL).map (wSetStab Zsp).subtype := by
+    Cr ≤ ((LinearMap.isometryGroup bZ).comap resGL).map (wSetStab Zsp).subtype := by
   rw [← G21_eq_Cr, G21_eq, Subgroup.closure_le]
   rintro _ ⟨j, rfl⟩
   exact cGen_mem_map_comap j
@@ -102,19 +102,19 @@ theorem Cr_le_map_comap :
 set_option maxHeartbeats 1000000 in
 theorem resGL_mem_isometryGroup
     (k : Cr) :
-    resGL (Subgroup.inclusion Cr_le_wSetStab k) ∈ LinearMap.BilinForm.isometryGroup bZ := by
+    resGL (Subgroup.inclusion Cr_le_wSetStab k) ∈ LinearMap.isometryGroup bZ := by
   obtain ⟨g, hg, e⟩ := Subgroup.mem_map.1 (Cr_le_map_comap k.2)
   have hk : Subgroup.inclusion Cr_le_wSetStab k = g := Subtype.ext e.symm
   rw [hk]
   exact Subgroup.mem_comap.1 hg
 
 @[expose] def resZ :
-    Cr →* LinearMap.BilinForm.isometryGroup bZ :=
+    Cr →* LinearMap.isometryGroup bZ :=
   (resGL.comp (Subgroup.inclusion Cr_le_wSetStab)).codRestrict _ resGL_mem_isometryGroup
 
 theorem coe_resZ_apply
     (k : Cr) (x : Zsp) :
-    (((resZ k : LinearMap.BilinForm.isometryGroup bZ) : Zsp ≃ₗ[ZMod 2] Zsp) x : Wv v0) =
+    (((resZ k : LinearMap.isometryGroup bZ) : Zsp ≃ₗ[ZMod 2] Zsp) x : Wv v0) =
       wAct v0 (k : Kstab v0)⁻¹ x := rfl
 
 theorem Mr_le_Cr :
@@ -124,7 +124,7 @@ theorem ker_resZ_le :
     resZ.ker ≤ Mr.subgroupOf Cr := by
   intro k hk
   rw [MonoidHom.mem_ker] at hk
-  have hw := congrArg (fun φ : LinearMap.BilinForm.isometryGroup bZ =>
+  have hw := congrArg (fun φ : LinearMap.isometryGroup bZ =>
     (((φ : Zsp ≃ₗ[ZMod 2] Zsp) ⟨wFr, wFr_mem_Zsp⟩ : Zsp) : Wv v0)) hk
   have hinv : (k : Kstab v0)⁻¹ ∈ Mfr := hw
   rw [Subgroup.mem_subgroupOf]
@@ -133,7 +133,7 @@ theorem ker_resZ_le :
   exact Mfr.inv_mem hinv
 
 @[expose] def resMr :
-    Mr.subgroupOf Cr →* LinearMap.BilinForm.isometryGroup bZ :=
+    Mr.subgroupOf Cr →* LinearMap.isometryGroup bZ :=
   resZ.comp (Mr.subgroupOf Cr).subtype
 
 theorem natCard_ker_resMr :
@@ -147,27 +147,27 @@ theorem natCard_ker_resMr :
 theorem natCard_range_resMr_ge :
     23040 ≤ Nat.card resMr.range := by
   have hsub : MulAction.orbit Mr zVec ⊆
-      (fun φ : LinearMap.BilinForm.isometryGroup bZ =>
+      (fun φ : LinearMap.isometryGroup bZ =>
         fun t => (((φ : Zsp ≃ₗ[ZMod 2] Zsp) (zB t) : Zsp) : Wv v0)) '' (resMr.range : Set _) := by
     rintro _ ⟨g, rfl⟩
     refine ⟨resMr ⟨⟨g, Mr_le_Cr g.2⟩, Subgroup.mem_subgroupOf.2 g.2⟩, ⟨_, rfl⟩, ?_⟩
     funext t
     change wAct v0 (g : Kstab v0)⁻¹ (zB t : Wv v0) = wAct v0 (g : Kstab v0)⁻¹ (zVec t)
     rw [coe_zB]
-  have hfin : (resMr.range : Set (LinearMap.BilinForm.isometryGroup bZ)).Finite := Set.toFinite _
+  have hfin : (resMr.range : Set (LinearMap.isometryGroup bZ)).Finite := Set.toFinite _
   calc 23040 = (MulAction.orbit Mr zVec).ncard := ncard_orbit_zVec.symm
     _ ≤ _ := Set.ncard_le_ncard hsub (hfin.image _)
-    _ ≤ (resMr.range : Set (LinearMap.BilinForm.isometryGroup bZ)).ncard := Set.ncard_image_le hfin
+    _ ≤ (resMr.range : Set (LinearMap.isometryGroup bZ)).ncard := Set.ncard_image_le hfin
     _ = Nat.card resMr.range := (Nat.card_coe_set_eq _).symm
 
 theorem resZ_surjective_natCard_ker :
     Function.Surjective resZ ∧ Nat.card resZ.ker = 512 ∧
     Nat.card resZ.range = 1451520 := by
   have h1 : Nat.card resZ.ker * Nat.card resZ.range = 743178240 :=
-    (natCard_ker_mul_range resZ).trans natCard_Cr
+    (Subgroup.card_ker_mul_card_range resZ).trans natCard_Cr
   have h2 : Nat.card resZ.ker * Nat.card resMr.range = 11796480 :=
     (congrArg (· * Nat.card resMr.range) natCard_ker_resMr.symm).trans
-      ((natCard_ker_mul_range resMr).trans
+      ((Subgroup.card_ker_mul_card_range resMr).trans
         ((Nat.card_congr (Subgroup.subgroupOfEquivOfLe Mr_le_Cr).toEquiv).trans M20_eq_Mr.2))
   have h3 := natCard_range_resMr_ge
   have h4 : Nat.card resZ.range ≤ 1451520 :=
@@ -206,10 +206,10 @@ theorem native_Co2_central_involution_symplectic_six_action :
     (∀ i j : Fin 6, bZ (zB i) (zB j) = bvec 6 gramSix[(i : ℕ)]! j) ∧
     bZ.IsAlt ∧ bZ.Nondegenerate ∧
     (∀ (k : Cr) (x : Zsp),
-      (((resZ k : LinearMap.BilinForm.isometryGroup bZ) : Zsp ≃ₗ[ZMod 2] Zsp) x : Wv v0) =
+      (((resZ k : LinearMap.isometryGroup bZ) : Zsp ≃ₗ[ZMod 2] Zsp) x : Wv v0) =
         wAct v0 (k : Kstab v0)⁻¹ x) ∧
     Function.Surjective resZ ∧ Nat.card resZ.ker = 512 ∧
-    Nat.card (LinearMap.BilinForm.isometryGroup bZ) = 1451520 ∧
+    Nat.card (LinearMap.isometryGroup bZ) = 1451520 ∧
     Nonempty (resZ.range ≃* CFSG.Assembly.LowTwoRank.StatedSp 3 (ZMod 2)) ∧
     Nat.card resZ.range = 1451520 := by
   exact ⟨rfl, fun _ => rfl, linearIndependent_zVec, coe_zB, finrank_Zsp, Zsp_diff_zero, rfl,

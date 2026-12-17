@@ -3,6 +3,7 @@ module
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.Algebra.Field.ZMod
+import Mathlib.RingTheory.TensorProduct.Finite
 
 public section
 

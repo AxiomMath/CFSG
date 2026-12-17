@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.M22MultiplierCert
 public import CFSG.Quasithin.Background.SmithB45M22HatHat
+public import Certificates.Kernel.MatCC.M22.TabCheck
+import Certificates.Kernel.Multipliers.M22Cov
 
 public section
 
@@ -15,17 +17,17 @@ section Cover
 
 theorem isPresentation_m22 :
     IsPresentation m22Gen (wordSet m22Rels) :=
-  isPresentation_m22Gen m22TabCheck_eq_true card_PG_m22Rels_le
+  isPresentation_m22Gen CertificateChecks.KernelM22Tab.m22TabCheck_true card_PG_m22Rels_le
 
 noncomputable abbrev m22Pi :
     M22Cover →* NativeSporadic.M22 :=
-  coverMap isPresentation_m22 (lift_m22CommWord m22TabCheck_eq_true)
+  coverMap isPresentation_m22 (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true)
 
 theorem m22Pi_ker :
     IsCyclic m22Pi.ker ∧ Nat.card m22Pi.ker = 12 := by
   obtain ⟨_, h1, h2⟩ := cover_ker_cyclic_of_bounds isPresentation_m22 m22Comm
-    (lift_m22CommWord m22TabCheck_eq_true) (N := 12)
-    (lift_m22B11 m22TabCheck_eq_true) cover_bounds (by rw [card_M22])
+    (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true) (N := 12)
+    (lift_m22B11 CertificateChecks.KernelM22Tab.m22TabCheck_true) CertificateChecks.KernelM22Cov.bounds (by rw [card_M22])
   exact ⟨h1, h2⟩
 
 theorem exists_lift {E : Type}
@@ -34,7 +36,7 @@ theorem exists_lift {E : Type}
     ∃ φ : M22Cover →* E, Function.Surjective φ ∧ φ.ker ≤ m22Pi.ker := by
   obtain ⟨φ, hφ, hcomp⟩ : ∃ φ : M22Cover →* E, Function.Surjective φ ∧ q.comp φ = m22Pi :=
     exists_surjective_lift isPresentation_m22
-      (fun i => mk_commWords_mem_commutator (m22Comm i)) (lift_m22CommWord m22TabCheck_eq_true) q
+      (fun i => mk_commWords_mem_commutator (m22Comm i)) (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true) q
       hq hker
   refine ⟨φ, hφ, fun x hx => ?_⟩
   have hx' : φ x = 1 := hx

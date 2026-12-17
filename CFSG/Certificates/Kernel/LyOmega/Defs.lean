@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -66,3 +67,17 @@ open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL
 @[expose] def firstCols (M : Matrix (Fin 7) (Fin 111) (ZMod 5)) : Matrix (Fin 7) (Fin 7) (ZMod 5) :=
   fun i j => M i ⟨j.val, by omega⟩
 
+end CFSG.KS.LyOm
+end
+
+namespace CertificateChecks.KernelLy.Omega
+
+end CertificateChecks.KernelLy.Omega
+
+namespace CFSG.KS.LyOm.SB6
+open CFSG.KC.LL
+
+public theorem fldW_lt (r o w : ℕ) : fldW r o w < 2 ^ w := by
+  rw [SporSch.HNXP.fldW_eq]; exact Nat.mod_lt _ (Nat.two_pow_pos _)
+
+end CFSG.KS.LyOm.SB6

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NSet14Act
 public import CFSG.Quasithin.Background.F8G2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -89,12 +92,12 @@ theorem genL : L ≤ A6.g1 T V ⊔ L₁Of L V₂ := by
         · exact absurd rfl hw1
         · exact ⟨1, one_mem _, by group⟩
       · obtain ⟨l, hl, hlz⟩ := S.exists_L2 hz hz1 hw2 hw1' hb hbV
-        exact ⟨l, mem_sup_right hl, hlz⟩
+        exact ⟨l, Subgroup.mem_sup_right hl, hlz⟩
     · obtain ⟨l₂, hl₂, hl₂z⟩ := S.exists_L2 hz hz1 ha haV hb hbV
       obtain ⟨n, -, -, hnz, hna, -⟩ := S.exists_rot hzV haV' hw
         (fun h => haV (h ▸ one_mem _)) hw1 (fun h => haV (h ▸ hz)) (fun h => hw2 (h ▸ hzV₂))
         (fun h => hw2 (h ▸ ha)) (fun h => hw2 (h ▸ mul_mem hzV₂ ha))
-      refine ⟨n * l₂, mul_mem (mem_sup_left (S.mem_g1 hz hz1 hnz)) (mem_sup_right hl₂), ?_⟩
+      refine ⟨n * l₂, mul_mem (Subgroup.mem_sup_left (S.mem_g1 hz hz1 hnz)) (Subgroup.mem_sup_right hl₂), ?_⟩
       calc n * l₂ * z * (n * l₂)⁻¹ = n * (l₂ * z * l₂⁻¹) * n⁻¹ := by group
         _ = w := by rw [hl₂z, hna]
   intro l hl
@@ -107,7 +110,7 @@ theorem genL : L ≤ A6.g1 T V ⊔ L₁Of L V₂ := by
     calc (h⁻¹ * l) * z * (h⁻¹ * l)⁻¹ = h⁻¹ * (l * z * l⁻¹) * h := by group
       _ = h⁻¹ * (h * z * h⁻¹) * h := by rw [hhz]
       _ = z := by group
-  have := mul_mem hh (mem_sup_left (S.mem_g1 hz hz1 hfix) : h⁻¹ * l ∈ A6.g1 T V ⊔ L₁Of L V₂)
+  have := mul_mem hh (Subgroup.mem_sup_left (S.mem_g1 hz hz1 hfix) : h⁻¹ * l ∈ A6.g1 T V ⊔ L₁Of L V₂)
   rwa [mul_inv_cancel_left] at this
 
 omit [Finite G] [IsMulCommutative ↥V] S in
@@ -132,10 +135,10 @@ theorem clv : L ⊓ centralizer (V : Set G) ≤ A6.o2Z L := by
 
 theorem not_isHatA6 : ¬ A6.IsHatA6 L := by
   rintro ⟨-, h3, ⟨e⟩⟩
-  obtain ⟨e'⟩ := nonempty_equiv_SL32_of_lieModel S.hlin
+  obtain ⟨e'⟩ := LieModel.nonempty_mulEquiv_SL_three_two S.hlin
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
-  rw [Nat.card_congr e'.toEquiv, HSType.card_SL_three_two, h3, Nat.card_congr e.toEquiv,
+  rw [Nat.card_congr e'.toEquiv, E9P2.FinL3.card_sl3, h3, Nat.card_congr e.toEquiv,
     nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin] at h2
   norm_num [Nat.factorial] at h2
 

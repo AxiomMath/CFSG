@@ -26,6 +26,9 @@ import CFSG.FeitThompson.Representations.NoInducedIrreducibleFixedOrbitOrder
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -41,29 +44,10 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem exists_isHallPiSubgroupOf_ge [Finite G] {π : Set ℕ} {M Q : Subgroup G}
-    (hsolv : Group.IsSolvable ↥M) (hQM : Q ≤ M) (hQ : IsPiSubgroup π Q) :
-    ∃ K : Subgroup G, IsHallPiSubgroupOf π K M ∧ Q ≤ K := by
-  have hcard : Nat.card ↥(Q.subgroupOf M) = Nat.card ↥Q :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQM).toEquiv
-  have hpi : IsPiNumber π (Nat.card ↥(Q.subgroupOf M)) := by
-    rw [hcard]; exact isPiSubgroup_iff_isPiNumber.1 hQ
-  obtain ⟨H, hH, hQH⟩ := exists_isHallSubgroup_ge (π := π) (G := ↥M) hpi
-  refine ⟨H.map M.subtype, ⟨Subgroup.map_subtype_le _, ?_⟩, ?_⟩
-  · have hmap : (H.map M.subtype).subgroupOf M = H :=
-      Subgroup.comap_map_eq_self_of_injective M.subtype_injective H
-    rw [hmap]
-    exact hH.isHallPiSubgroup
-  · intro y hy
-    have hmem : y ∈ (Q.subgroupOf M).map M.subtype := by
-      rw [Subgroup.subgroupOf_map_subtype]
-      exact ⟨hy, hQM hy⟩
-    exact Subgroup.map_mono hQH hmem
-
 theorem factorization_eq_of_isHallPiOf [Finite G] {π : Set ℕ} {A X : Subgroup G}
     (hA : Prep03.IsHallPiOf π A X) {p : ℕ} (hp : p.Prime) (hpπ : p ∈ π) :
     (Nat.card ↥A).factorization p = (Nat.card ↥X).factorization p := by
-  have hmul : Nat.card ↥A * A.relIndex X = Nat.card ↥X := natCard_mul_relIndex hA.1
+  have hmul : Nat.card ↥A * A.relIndex X = Nat.card ↥X := ComponentClassification.AutL2Facts.card_mul_relIndex hA.1
   have hAne : Nat.card ↥A ≠ 0 := Nat.card_pos.ne'
   have hIne : A.relIndex X ≠ 0 := by
     intro h0
@@ -152,7 +136,9 @@ theorem FTS_kappa_positive_support_sigma_primes_disjoint
   have hQL : Q ≤ L :=
     hg.trans (Subgroup.pointwise_smul_le_pointwise_smul_iff.2 (hQ₁le.trans (sigmaCore_le T)))
   have hLc : IsCoatom L := isCoatom_conj_smul hTc g
-  have hqβL : q ∈ betaPrimes ↥L := by rw [hLdef, betaPrimes_conj_smul]; exact hqβT
+  have hqβL : q ∈ betaPrimes ↥L := by
+    show q ∈ betaPrimes ↥(MulAut.conj g • T)
+    rw [betaPrimes_conj_smul]; exact hqβT
   have hcentL : centralizer (Q : Set G) ≤ L :=
     (h₆ G ⟨hodd, hsimple, hna, hsolv⟩ L Q hLc q hq hQL hQcard (Or.inl hqβL)).1.le
   set A : Subgroup G := Prep03.cent (sigmaCore M) (K : Set G) with hAdef

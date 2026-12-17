@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCL
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCLinGraph
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphField
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,7 +17,7 @@ theorem not_isPGroup_projectiveSL {p f n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = p ^ f)
     (α : MulAut (projectiveSL n K)) (hα : orderOf α = 2) :
     ¬ IsPGroup 2 (↥(fixedPoints α) ⧸ pPrimeCore 2 ↥(fixedPoints α)) := by
-  have : CharP K p := GSThmB.Cent516.charP_of_card hp hK
+  have : CharP K p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hK
   have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
   obtain ⟨A, σ, ε, hε, hαeq⟩ := (automorphism_generation (K := K) hn).2 α
   by_cases hσ : σ = 1
@@ -49,6 +51,6 @@ theorem oddClsRow_psl : OddClsRow .PSL := by
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K) with he'
   have : Finite (projectiveSL n K) := Finite.of_equiv _ e'.toEquiv
   exact absurd (L33.isPGroup_fixedPoints_congr e' a hP)
-    (not_isPGroup_projectiveSL hp hp2 hf hn hK _ ((L33.orderOf_congr e' a).trans ha))
+    (not_isPGroup_projectiveSL hp hp2 hf hn hK _ ((orderOf_congr e' a).trans ha))
 
 end CFSG.ComponentClassification.HarrisLit.L33.OC

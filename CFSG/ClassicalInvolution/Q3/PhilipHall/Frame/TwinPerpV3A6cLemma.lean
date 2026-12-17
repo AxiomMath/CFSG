@@ -127,7 +127,7 @@ theorem cent_of_V (F : AE6Fin) {g : Y} (hg : g ∈ Subgroup.centralizer ({c} : S
     have heC := S.E_le_C he
     show ρ (g * e * g⁻¹ * e⁻¹) = 1
     rw [S.rho_comm_el hg heC]
-    have hcm := V_comm hgV (S.rho_E he).2
+    have hcm := CFSG.ClassicalInvolution.Q3.TC.Thin.comm_of_mem_ker_permQ hgV (S.rho_E he).2
     calc ρ g * ρ e * (ρ g)⁻¹ * (ρ e)⁻¹ = (ρ e * ρ g) * (ρ g)⁻¹ * (ρ e)⁻¹ := by rw [hcm]
       _ = 1 := by group
   have hκker : ∀ e ∈ E, κ e = 1 ∨ κ e = c := fun e he => S.ker_E (hκE e he) (hκρ e he)

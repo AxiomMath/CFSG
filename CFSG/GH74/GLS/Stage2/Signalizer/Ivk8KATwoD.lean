@@ -6,6 +6,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85gGraph
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Stmt18
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.Quasithin.H13.J4Core
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -16,25 +19,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.ComponentClassification.PSL3Four
 open scoped commutatorElement
 
 local notation "Perm42" => Equiv.Perm (Fin 42)
-
-theorem mem_normalizer_map {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {P : Subgroup A} {g : A} (hg : g ∈ normalizer (P : Set A)) :
-    f g ∈ normalizer ((P.map f : Subgroup B) : Set B) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · rintro ⟨e, he, rfl⟩
-    exact ⟨g * e * g⁻¹, (hg e).1 he, by simp⟩
-  · rintro ⟨e', he', hx⟩
-    refine ⟨g⁻¹ * e' * g, ?_, ?_⟩
-    · apply (hg (g⁻¹ * e' * g)).2
-      have e : g * (g⁻¹ * e' * g) * g⁻¹ = e' := by group
-      rw [e]
-      exact he'
-    · have hx' : f g * x * (f g)⁻¹ = f e' := hx.symm
-      simp only [map_mul, map_inv]
-      rw [← hx']
-      group
 
 section Model
 
@@ -94,7 +78,7 @@ theorem pcfg_map {Y : Type} [Group Y] {i : Fin 4} (χ : Y ≃* ↥S) {α : MulAu
         exact hmem
       rw [hχ]
       exact h1
-    rw [← fixSub_congr] at hfix
+    rw [← Bender.Thm1.fixSub_congr] at hfix
     obtain ⟨y, hyfix, hyχ⟩ := hfix
     have hyodd : Odd (orderOf y) := by
       have h1 : orderOf (χ y) = orderOf y := MulEquiv.orderOf_eq χ y
@@ -104,7 +88,7 @@ theorem pcfg_map {Y : Type} [Group Y] {i : Fin 4} (χ : Y ≃* ↥S) {α : MulAu
         exact Subgroup.orderOf_mk s hs
       rw [← h1, h2]
       exact hso
-    have hn := mem_normalizer_map (toPerm χ) (hnorm y hyfix hyodd)
+    have hn := map_mem_normalizer (toPerm χ) (hnorm y hyfix hyodd)
     rw [toPerm_conj] at hn
     have hy : (χ y : Perm42) = s := congrArg Subtype.val hyχ
     rw [hy] at hn
@@ -117,13 +101,13 @@ theorem ka34_of_model {Y : Type} [Group Y] (hF : LieModel Y .PSL 3 2 2) {α : Mu
     (hnorm : ∀ c ∈ fixSub α, Odd (orderOf c) → MulAut.conj c ∈ normalizer (P : Set (MulAut Y))) :
     (∀ x : MulAut Y, ⁅x, α⁆ ∈ innSub Y) ∧
       (IsCyclic ↥P ∨ (p = 3 ∧ α ∉ innSub Y ∧ Nat.card ↥(fixSub α) = 72)) := by
-  obtain ⟨ψ⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hF
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hF
   have h2' : MulAut.congr ψ α * MulAut.congr ψ α = 1 := by rw [← map_mul, hα2, map_one]
   have h1' : MulAut.congr ψ α ≠ 1 := fun h =>
     hα1 ((MulAut.congr ψ).injective (h.trans (map_one _).symm))
   obtain ⟨i, β, hβ⟩ := exists_class_rep h2' h1'
   have hχ : MulAut.congr (ψ.trans β) α = Cls3.conjIso (rrR i) := by
-    rw [congr_trans]
+    rw [ksMulAut_congr_trans]
     exact hβ
   set χ : Y ≃* ↥S := ψ.trans β with hχdef
   have hcfg := pcfg_map χ hχ hp hp2 hP hP1 hcomm hnorm

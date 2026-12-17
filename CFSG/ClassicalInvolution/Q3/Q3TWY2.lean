@@ -66,7 +66,7 @@ theorem exists_twin_inv_three3
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
   have hY := yData3_odd hn3 hadm
-  obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame3 odd_gf3
+  obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame3 Quasithin.Ch3E213M.OLB.odd_card_gf3
     (range_spinAction_quadOdd h2 hn3) (centerScalar_quadOdd h2 hn3) (by omega)
     (fun F₁ F₂ h => ModelFacts.TG3.hproj_odd F₁ F₂ h) (cq.map_inj hR hR') (cq.map_mem R hR)
     (cq.map_mem R' hR') (hY.central R hR) (hY.central R' hR') hne hx hcx hx1 hx' hcx' hx'1 hsame

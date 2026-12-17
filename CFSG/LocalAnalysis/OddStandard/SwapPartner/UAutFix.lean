@@ -2,8 +2,12 @@ module
 
 public import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,11 +24,6 @@ variable {G : Type*} [Group G]
 
 private def u_Z2 (T : Subgroup G) (p : G) : Prop :=
   p ∈ T ∧ ∀ t ∈ T, IsCentralIn T ⁅p, t⁆
-
-private lemma u_commutator_mem_of_mem {H : Subgroup G} {a b : G} (ha : a ∈ H) (hb : b ∈ H) :
-    ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 private lemma u_centralIn_one (T : Subgroup G) : IsCentralIn T (1 : G) :=
   ⟨T.one_mem, fun b _ => by simp⟩
@@ -110,7 +109,7 @@ private lemma u_Z2_commutator_eq {T D Q : Subgroup G} {x : G}
   obtain ⟨d₂, hd₂, q₂, hq₂, rfl⟩ := hT s₂ hs₂T
   have hq1_cent : ∀ q ∈ Q, IsCentralIn Q ⁅q₁, q⁆ := by
     intro q hq
-    have hq1q_mem : ⁅q₁, q⁆ ∈ Q := u_commutator_mem_of_mem hq₁ hq
+    have hq1q_mem : ⁅q₁, q⁆ ∈ Q := commutatorElement_mem hq₁ hq
     have h_eq : ⁅d₁ * q₁, q⁆ = ⁅q₁, q⁆ := by
       rw [commutatorElement_mul_left_eq_conj_mul,
         commutatorElement_eq_one_iff_mul_comm.mpr (hDQ d₁ hd₁ q hq), mul_one,
@@ -121,7 +120,7 @@ private lemma u_Z2_commutator_eq {T D Q : Subgroup G} {x : G}
     simpa only [h_eq] using hc
   have hq2_cent : ∀ q ∈ Q, IsCentralIn Q ⁅q₂, q⁆ := by
     intro q hq
-    have hq2q_mem : ⁅q₂, q⁆ ∈ Q := u_commutator_mem_of_mem hq₂ hq
+    have hq2q_mem : ⁅q₂, q⁆ ∈ Q := commutatorElement_mem hq₂ hq
     have h_eq : ⁅d₂ * q₂, q⁆ = ⁅q₂, q⁆ := by
       rw [commutatorElement_mul_left_eq_conj_mul,
         commutatorElement_eq_one_iff_mul_comm.mpr (hDQ d₂ hd₂ q hq), mul_one,
@@ -142,7 +141,7 @@ theorem conj_eq_of_mem_normalizer {T D Q : Subgroup G} {a b x : G}
     (hQ : ∀ q₁ ∈ Q, ∀ q₂ ∈ Q, (∀ q ∈ Q, IsCentralIn Q ⁅q₁, q⁆) →
       (∀ q ∈ Q, IsCentralIn Q ⁅q₂, q⁆) → q₁ * q₂ = q₂ * q₁)
     {n : G} (hn : n ∈ normalizer (T : Set G)) : n * x * n⁻¹ = x := by
-  have hxD_mem : x ∈ D := hab ▸ u_commutator_mem_of_mem ha hb
+  have hxD_mem : x ∈ D := hab ▸ commutatorElement_mem ha hb
   have hxcent : IsCentralIn T x := u_isCentralIn_of_commutes hDT hT hDQ hxD hxD_mem
   have haS : u_Z2 T a := u_Z2_of_mem_D hDT hT hDQ ha hD2 hxcent
   have hbS : u_Z2 T b := u_Z2_of_mem_D hDT hT hDQ hb hD2 hxcent

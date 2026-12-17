@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S2SixAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +29,10 @@ theorem timmesfeld_2_4_omega_of_add (hq : q.polarBilin.Nondegenerate)
     ∃ c : ZMod 2, ∀ x ∈ perp q F, φ x = c • x := by
   have h0 : φ 0 = 0 := by
     have h := hadd 0 (Submodule.zero_mem _) 0 (Submodule.zero_mem _)
-    rwa [add_zero, vec_add_self] at h
+    rwa [add_zero, f2_add_self] at h
   have hsmul : ∀ (a : ZMod 2) (y : V), φ (a • y) = a • φ y := by
     intro a y
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul, zero_smul, h0]
     · rw [one_smul, one_smul]
   obtain ⟨p₀, hp₀F, hp₀0, hp₀⟩ := exists_singular_mem_perp (q := q) (F := F) (by omega)
@@ -52,7 +54,7 @@ theorem timmesfeld_2_4_omega_of_add (hq : q.polarBilin.Nondegenerate)
   set x₀ := x - polar q x p₁ • p₀ - polar q x p₀ • p₁ with hx₀def
   obtain ⟨hx₀F, hp₀x₀, hp₁x₀⟩ := mem_perp_sup_span_pair.mp hx₀
   have hφx₀ : φ x₀ = c • x₀ := by
-    rcases zmod2_eq_zero_or_eq_one (q x₀) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q x₀) with h | h
     · exact hsing x₀ hx₀F h
     · have hs : q (x₀ + p₀ + p₁) = 0 := by
         rw [map_add_eq, map_add_eq, h, hp₀, hp₁, polar_add_left, polar_comm, hp₀x₀,
@@ -208,7 +210,7 @@ theorem eq_self_of_forall_levi (hα : IsAutOn F α) (hF : F ⊓ perp q F = ⊥) 
     exact eq_of_eichler_eq hp hpp₁ (hφK _ hgx) hgφx (congrArg Subtype.val e)
   obtain ⟨c, hc⟩ := timmesfeld_2_4_omega_of_add hq hK (by omega) hφK hadd hcomm
   have hc1 : c = 1 := by
-    rcases zmod2_eq_zero_or_eq_one c with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with h0 | h1
     · exfalso
       obtain ⟨v, hvK, hv0⟩ : ∃ v ∈ perp q K, v ≠ 0 :=
         Submodule.exists_mem_ne_zero_of_ne_bot fun h => by
